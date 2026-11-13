@@ -1,0 +1,5 @@
+{
+  "outcome": "verdicts",
+  "reason": null,
+  "verdicts": "$REPO_ROOT/docs/ce-code-review/20261112-181851-76e48fc4/validator-verdicts.round2.json"
+}
