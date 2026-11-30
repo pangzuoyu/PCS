@@ -147,3 +147,62 @@ async def test_queue_depth_is_absent_when_redis_is_unreachable(client) -> None:
         "Redis 明明连不上 ⇒ ⇒ ⇒ 队列深度**不该**有序列"
         " ⇒ ⇒ ⇒（报 0 = 假零 ⇒ ⇒ ⇒ 告警会永远显示正常）"
     )
+
+
+# ---------------------------------------------------------------------------
+# ⑧ **共享密钥闸**（评审 #13 · P10-C）
+#
+# ⚠️ `/metrics` 原来无鉴权 ⇒ ⇒ ⇒ 前提是「不映射宿主端口」
+# ⇒ ⇒ ⇒ 而生产镜像绑 0.0.0.0 ⇒ ⇒ ⇒ 那个前提不成立
+# ⇒ ⇒ ⇒ 指标里的 `path` 标签**枚举全部路由模板** ⇒ ⇒ ⇒ 拓扑泄漏。
+# ---------------------------------------------------------------------------
+
+
+def _patch_settings(monkeypatch, **kwargs) -> None:
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    for key, value in kwargs.items():
+        monkeypatch.setattr(settings, key, value, raising=False)
+
+
+async def test_metrics_requires_the_bearer_token_when_configured(
+    client, monkeypatch
+) -> None:
+    """⚠️ 配了 `METRICS_TOKEN` ⇒ ⇒ ⇒ 没令牌**不给数据**（401）。"""
+    _patch_settings(monkeypatch, metrics_token="s3cr3t")
+
+    resp = await client.get("/metrics")
+    assert resp.status_code == 401, resp.text
+
+    resp = await client.get("/metrics", headers={"Authorization": "Bearer wrong"})
+    assert resp.status_code == 401, resp.text
+
+    resp = await client.get("/metrics", headers={"Authorization": "Bearer s3cr3t"})
+    assert resp.status_code == 200, resp.text
+    assert "pcs_http_requests_total" in resp.text
+
+
+async def test_metrics_is_open_in_development_without_a_token(
+    client, monkeypatch
+) -> None:
+    """⚠️ 开发态（没配令牌）⇒ ⇒ ⇒ **不拦** ⇒ ⇒ ⇒ 本地 Prometheus 直接抓。"""
+    _patch_settings(monkeypatch, metrics_token=None, env="development")
+
+    resp = await client.get("/metrics")
+    assert resp.status_code == 200, resp.text
+
+
+async def test_metrics_fails_closed_in_production_without_a_token(
+    client, monkeypatch
+) -> None:
+    """⚠️⚠️ **production + 没配令牌 ⇒ ⇒ ⇒ 503**（fail-closed）。
+
+    ⇒ ⇒ ⇒ 不是「先放开着」⇒ ⇒ ⇒ 是**明确失败** ⇒ ⇒ ⇒
+    运维一眼知道「要配令牌」⇒ ⇒ ⇒ 而不是「指标怎么没了」。
+    """
+    _patch_settings(monkeypatch, metrics_token=None, env="production")
+
+    resp = await client.get("/metrics")
+    assert resp.status_code == 503, resp.text
+    assert "METRICS_TOKEN" in resp.text

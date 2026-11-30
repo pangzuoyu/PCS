@@ -1414,10 +1414,16 @@ export const handlers = [
       queue: {
         status: "ok",
         depth: 0,
-        worker_last_heartbeat: "Nov-24 15:39:00 j_complete=12 j_failed=0 j_retried=0 j_ongoing=0 queued=0",
+        // ⚠️ **只给「心跳时刻」**（后端口径变了 · 评审 #15）—— 以前回的是
+        // ⇒ ⇒ ⇒ ARQ 的整段 payload（`Nov-24 15:39:00 j_complete=12 …`）
+        // ⇒ ⇒ ⇒ 后端现在**解析时间戳**并只回时刻 ⇒ ⇒ ⇒ mock 必须跟着改
+        // ⇒ ⇒ ⇒ ⇒ 否则 mock 与契约漂移（Do-Not-Repeat：契约组必须照抄形状）。
+        worker_last_heartbeat: "2026-11-24 15:39:00",
         worker_alive: true,
       },
-      ldap: { status: "ok", detail: "已配置（ldap://localhost:389）", latency_ms: null },
+      // ⚠️ **LDAP 是「已配置但未探测」⇒ ⇒ `unknown`**（评审 #16）——
+      // ⇒ ⇒ ⇒ 后端不再报 `ok`（那把「已配置」当成了「可达」⇒ ⇒ ⇒ 假绿）。
+      ldap: { status: "unknown", detail: "已配置（未探测）：ldap://localhost:389", latency_ms: null },
     });
   }),
   // === 设备台账（P10-C · T3 · TODO-157）===

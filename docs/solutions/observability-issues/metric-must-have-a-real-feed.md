@@ -15,6 +15,13 @@ framework_version: prometheus-client 0.26 / FastAPI 0.141 / ARQ
 related_components:
   - monitoring
   - api
+# ⚠️ **`tags` 必填**（CLAUDE.md 的知识库约定：frontmatter 带 module / tags /
+#    problem_type / severity）⇒ ⇒ ⇒ 靠 tags 检索这份解法的流程在它身上失效。
+tags:
+  - prometheus
+  - monitoring
+  - fake-zero
+  - observability
 ---
 
 # 指标「定义了」≠「有值」—— 三种**假零**

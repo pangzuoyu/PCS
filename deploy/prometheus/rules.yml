@@ -22,6 +22,25 @@
 groups:
   - name: pcs-backend
     rules:
+      # ⚠️⚠️ **「后端整体挂掉」必须是**第一条**告警**（评审 #10）
+      #
+      # ⇒ ⇒ ⇒ 下面四条都基于后端**自己的指标**（`rate(...)` / `increase(...)`）
+      # ⇒ ⇒ ⇒ 后端挂了 ⇒ ⇒ ⇒ 序列变 stale ⇒ ⇒ ⇒ 表达式**结果为空**
+      # ⇒ ⇒ ⇒ ⇒ Prometheus 对空结果**不触发** `for` 计时器 ⇒ ⇒ ⇒ **静默**。
+      # ⇒ ⇒ ⇒ 唯一会响的是「队列测不到」（`absent(...)`）⇒ ⇒ ⇒ 但它的文案
+      # ⇒ ⇒ ⇒ 写的是「查 Redis」⇒ ⇒ ⇒ **把排查方向指错**（真因是后端没了）。
+      #
+      # ⇒ ⇒ ⇒ 所以先加这条 **`up` 告警** ⇒ ⇒ ⇒ 它是**唯一**在「后端死了」
+      # ⇒ ⇒ ⇒ 时还能响的信号（`up` 由 Prometheus 自己产生 ⇒ ⇒ 不依赖后端）。
+      - alert: BackendDown
+        expr: up{job="pcs-backend"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: PCS 后端抓不到（进程挂了 / 端口变了 / 没绑 0.0.0.0）
+          description: "抓取目标 down ⇒ ⇒ **不是队列问题，是后端本身不可达** ⇒ ⇒ 查进程与端口（宿主后端必须绑 --host 0.0.0.0）"
+
       - alert: BackendHighErrorRate
         expr: |
           sum(rate(pcs_http_requests_total{status=~"5.."}[5m]))
@@ -61,14 +80,19 @@ groups:
       # ⇒ ⇒ ⇒ Redis 读不到 ⇒ ⇒ ⇒ **序列不产出**（而不是报 0）
       # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 于是「序列消失」= **测不到** ⇒ ⇒ ⇒ 这条告警抓它
       # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 而 `ArqQueueBacklog` 抓的是「**测到了**但积压」
+      #
+      # ⚠️ **`and on() (up == 1)`**（评审 #10）—— 后端**不可达**时
+      # ⇒ ⇒ ⇒ 序列也不存在 ⇒ ⇒ ⇒ 这条也会响 ⇒ ⇒ ⇒ ⇒ 与 `BackendDown`
+      # ⇒ ⇒ ⇒ **重复报**且**指错方向**（真因是后端没了，不是 Redis 挂了）
+      # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 所以限定「**后端可达**但读不到 Redis」。
       - alert: ArqQueueUnmeasurable
-        expr: absent(pcs_arq_queue_depth)
+        expr: absent(pcs_arq_queue_depth) and on() (up{job="pcs-backend"} == 1)
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: ARQ 队列深度**测不到**（Redis 读不到）
-          description: "序列缺失 ⇒ ⇒ 不是「队列空」，是「读不到」⇒ ⇒ 查 Redis 连通性"
+          summary: ARQ 队列深度**测不到**（后端可达但 Redis 读不到）
+          description: "序列缺失 ⇒ ⇒ 不是「队列空」，是「读不到」⇒ ⇒ 查 Redis 连通性（后端不可达的话 ⇒ ⇒ 看 BackendDown）"
 
       - alert: StateMachineTransitionFailures
         expr: increase(pcs_state_machine_transition_failures_total[5m]) > 10

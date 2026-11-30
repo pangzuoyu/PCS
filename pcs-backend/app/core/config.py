@@ -42,6 +42,14 @@ class Settings(BaseSettings):
     secret_key: str = ""
     database_url: str = "postgresql+psycopg://pcs:pcs_dev@localhost:5432/pcs"
     redis_url: str = "redis://localhost:6379/0"
+    # === Prometheus 抓取闸（评审 #13 · P10-C）===
+    # `/metrics` 的**共享密钥**（Bearer）⇒ ⇒ 设了就必须带对才给数据。
+    # ⚠️ **production 必填**（fail-closed）—— 生产镜像的 CMD 绑 0.0.0.0
+    # ⇒ ⇒ ⇒ `/metrics` 与业务 API **同端口** ⇒ ⇒ ⇒ 映射出去 = 暴露给整个
+    #    局域网 ⇒ ⇒ ⇒ 而 `pcs_http_requests_total` 的 `path` 标签
+    #    **枚举了全部路由模板**（拓扑泄漏）⇒ ⇒ ⇒ ⇒ 生产不许裸奔。
+    # ⇒ ⇒ ⇒ 留空 = 开发态（不拦）⇒ ⇒ ⇒ production 下留空 ⇒ ⇒ **503**。
+    metrics_token: str | None = None
     cors_allow_origins: str = "http://localhost:5173"
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 7

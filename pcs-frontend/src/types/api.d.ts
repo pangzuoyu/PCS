@@ -81,13 +81,18 @@ export interface paths {
          * Status
          * @description 系统状态（**恒 200** ⇒ ⇒ ⇒ 页面永远打得开）。
          *
-         *     ⚠️ **要登录**（`current_user`）—— 本端点吐的是**运维内部信息**
+         *     ⚠️ **要登录**（`current_user_no_db_check`）—— 本端点吐的是**运维内部信息**
          *     （队列深度 / worker 心跳 / LDAP 主机 / DB 与 Redis 延迟）
          *     ⇒ ⇒ ⇒ 匿名可读 ⇒ ⇒ ⇒ 等于给外人一张**内部拓扑图**
          *     ⇒ ⇒ ⇒ ⇒ ⇒ （`/health` 匿名是可以的 —— 它只说「活着」）
          *
          *     ⚠️ **恒 200 的范围**：**组件**挂了仍 200 ⇒ ⇒ ⇒ 但**没登录**仍 401
          *     ⇒ ⇒ ⇒ ⇒ ⇒ 两个「恒 200」说的是不同的事。
+         *
+         *     ⚠️ **鉴权**刻意**不查库**（评审 #2）—— 查库的依赖在 DB 挂时抛异常
+         *     ⇒ ⇒ ⇒ 端点 500 ⇒ ⇒ ⇒ 「DB 挂了 ⇒ 状态页也打不开」
+         *     ⇒ ⇒ ⇒ 而 `database.status == "down"` 这个分支**永远不可达**
+         *     ⇒ ⇒ ⇒ 见 `auth.py::current_user_no_db_check` 的取舍说明。
          */
         get: operations["status_api_v1_status_get"];
         put?: never;

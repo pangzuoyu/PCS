@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -43,6 +44,22 @@ IMAGE_NAME = "pcs-backend:local"
 
 #: 要抢锁的一次性写者。
 WRITE_SERVICES = ("migrate", "seed")
+
+#: ⚠️ **持锁的 helper 必须是「不 fork 子进程」的**（真跑抓到的坑）——
+#: `flock -x <file> <cmd>` 会**把锁 fd 传给子进程** ⇒ ⇒ ⇒ 杀掉 `flock`
+#: ⇒ ⇒ ⇒ **锁不释放**（子进程还开着那个 fd）⇒ ⇒ ⇒ 后面那条「锁空闲时容器
+#: ⇒ ⇒ ⇒ 必须能跑」的用例**被上一条用例的孤儿 `sleep` 卡住**⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ 失败 ⇒ ⇒ ⇒ ⇒ 而失败原因跟被测的代码**毫无关系**。
+#:
+#: ⇒ ⇒ ⇒ 用 Python 直接 `fcntl.flock` 持锁 ⇒ ⇒ ⇒ **没有子进程**
+#: ⇒ ⇒ ⇒ ⇒ 进程一死 ⇒ ⇒ ⇒ fd 关闭 ⇒ ⇒ ⇒ 锁**立刻释放** ✔
+_LOCK_HOLDER_PY = """
+import fcntl, sys, time
+path, seconds = sys.argv[1], float(sys.argv[2])
+with open(path, "a+") as handle:
+    fcntl.flock(handle, fcntl.LOCK_EX)
+    time.sleep(seconds)
+"""
 
 
 @pytest.fixture(scope="module")
@@ -86,6 +103,72 @@ def test_lock_directory_is_mounted_writable(compose, service: str) -> None:
         )
 
 
+# ---------------------------------------------------------------------------
+# ①·bis **「同一 inode」不变量**（评审 #20）
+#
+# ⚠️ 以前的守卫只要求「有某个含 `.tmp` 的卷且不是 `:ro`」⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ 把卷指向**别的宿主目录**（或宿主脚本指向别的 `.tmp`）
+# ⇒ ⇒ ⇒ ⇒ **每条现有测试照样绿** ⇒ ⇒ ⇒ ⇒ 而互斥已经**静默失效**
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 那正是 TODO-163 开出来的洞。
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **三处必须指向同一个文件**：
+#   ① compose 的挂载：`./pcs-backend/.tmp:/app/.tmp`
+#   ② 容器侧默认：`/app/.tmp/lane.lock`（在 ① 的挂载点**之下**）
+#   ③ 宿主侧默认：`${BACKEND_DIR}/.tmp/lane.lock`（= `pcs-backend/.tmp/lane.lock`
+#      ⇒ ⇒ ⇒ ⇒ 就是 ① 的**宿主那一侧**）
+# ---------------------------------------------------------------------------
+
+#: compose 里必须出现的**那一条**挂载（宿主目录 → 容器目录）
+EXPECTED_LOCK_MOUNT = "./pcs-backend/.tmp:/app/.tmp"
+
+#: 容器侧锁脚本的默认锁路径（**必须落在上面那个挂载点之下**）
+EXPECTED_CONTAINER_LOCK = "/app/.tmp/lane.lock"
+
+
+@pytest.mark.parametrize("service", WRITE_SERVICES)
+def test_the_lock_mount_is_pinned_to_the_host_tmp_directory(
+    compose, service: str
+) -> None:
+    """⚠️ **挂载必须钉死** ⇒ ⇒ ⇒ 不能是「某个含 .tmp 的卷」。"""
+    volumes = [str(v) for v in compose["services"][service].get("volumes", [])]
+    assert EXPECTED_LOCK_MOUNT in volumes, (
+        f"{service} 的锁挂载不是 {EXPECTED_LOCK_MOUNT!r}：{volumes}"
+        f" ⇒ ⇒ ⇒ 宿主与容器**锁的不是同一个文件** ⇒ ⇒ ⇒ 互斥静默失效"
+    )
+
+
+def test_the_container_side_lock_path_is_under_the_mounted_directory() -> None:
+    """⚠️ **容器侧默认锁路径**必须在 `/app/.tmp` 之下 ⇒ ⇒ ⇒ 同一个 inode。"""
+    text = LOCK_SCRIPT.read_text(encoding="utf-8")
+    assert EXPECTED_CONTAINER_LOCK in text, (
+        f"容器侧锁脚本的默认锁路径不是 {EXPECTED_CONTAINER_LOCK!r}"
+        f" ⇒ ⇒ ⇒ 锁文件不在 compose 的挂载点之下 ⇒ ⇒ ⇒ 两边各锁各的"
+    )
+
+
+@pytest.mark.parametrize(
+    "script", ["pytest_pg.sh", "compose_test_stack.sh"]
+)
+def test_the_host_side_lock_path_is_the_same_file(script: str) -> None:
+    """⚠️ **宿主侧锁路径**必须落在 `pcs-backend/.tmp/lane.lock`。
+
+    ⇒ ⇒ ⇒ 它与 compose 的 `./pcs-backend/.tmp:/app/.tmp` **必须是同一个文件**
+    ⇒ ⇒ ⇒ ⇒ 否则宿主持锁时容器照样能抢 ⇒ ⇒ ⇒ ⇒ 互斥失效。
+    """
+    text = (BACKEND / "scripts" / script).read_text(encoding="utf-8")
+    assert "${BACKEND_DIR}/.tmp/lane.lock" in text, (
+        f"{script} 的默认锁路径不是 `${{BACKEND_DIR}}/.tmp/lane.lock`："
+        f"⇒ ⇒ ⇒ 与 compose 的挂载可能不是同一个文件 ⇒ ⇒ ⇒ 互斥失效"
+    )
+
+
 @pytest.mark.parametrize("service", WRITE_SERVICES)
 def test_services_use_the_self_built_image(compose, service: str) -> None:
     """⚠️ 镜像**必须自建** ⇒ ⇒ uv 官方镜像里**没有** `flock`。"""
@@ -125,7 +208,7 @@ def test_lock_script_refuses_when_the_lock_is_held(tmp_path) -> None:
     lock_file = tmp_path / "lane.lock"
     # 后台持锁 5 秒
     holder = subprocess.Popen(
-        ["flock", "-x", str(lock_file), "sh", "-c", "sleep 5"],
+        [sys.executable, "-c", _LOCK_HOLDER_PY, str(lock_file), "5"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -155,7 +238,7 @@ def test_lock_script_yields_when_the_host_already_holds_the_lock(tmp_path) -> No
     """⚠️ `PCS_LANE_LOCK_HELD=1` ⇒ ⇒ **放行**（宿主脚本已持锁 ⇒ ⇒ 否则自锁）。"""
     lock_file = tmp_path / "lane.lock"
     holder = subprocess.Popen(
-        ["flock", "-x", str(lock_file), "sh", "-c", "sleep 5"],
+        [sys.executable, "-c", _LOCK_HOLDER_PY, str(lock_file), "5"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -185,6 +268,75 @@ def test_dockerfile_installs_util_linux_for_flock() -> None:
 # ---------------------------------------------------------------------------
 # ④ 容器实测（`docker` 标记 · 默认 deselect）
 # ---------------------------------------------------------------------------
+
+
+@pytest.mark.docker
+def test_the_container_refuses_to_run_while_the_host_holds_the_lock() -> None:
+    """⚠️⚠️ **本批的验收口径**（评审 #20）：容器与跑着的车道并发时**必须被拒**。
+
+    ⇒ ⇒ ⇒ 以前这个文件只测了「镜像里有 `flock`」⇒ ⇒ ⇒ 那是**代理指标**
+    ⇒ ⇒ ⇒ ⇒ 真正的不变量（**同一把锁**）**从没验过** ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+
+    ⚠️ **注意**：`docker` 标记的用例默认 **deselect** ⇒ ⇒ ⇒ 「绿灯」证明不了
+    ⇒ ⇒ ⇒ ⇒ 它跑过 ⇒ ⇒ ⇒ ⇒ ⇒ 所以跑过之后必须写进 QA 报告。
+    """
+    lock_file = BACKEND / ".tmp" / "lane.lock"
+    lock_file.parent.mkdir(parents=True, exist_ok=True)
+    lock_file.touch(exist_ok=True)
+
+    holder = subprocess.Popen(
+        [sys.executable, "-c", _LOCK_HOLDER_PY, str(lock_file), "60"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        time.sleep(1)
+        result = subprocess.run(
+            ["docker", "compose", "-f", str(COMPOSE_FILE), "run", "--rm", "migrate"],
+            capture_output=True,
+            text=True,
+            timeout=300,
+            cwd=str(REPO_ROOT),
+        )
+        assert result.returncode != 0, (
+            "宿主持锁时容器**仍然执行了** ⇒ ⇒ ⇒ 两边不是同一把锁"
+            f"（stdout={result.stdout!r}）"
+        )
+        assert "另一条车道" in (result.stdout + result.stderr), (
+            f"没看到「另一条车道」提示：{result.stdout!r} {result.stderr!r}"
+        )
+    finally:
+        holder.terminate()
+        holder.wait(timeout=10)
+
+
+@pytest.mark.docker
+def test_the_container_runs_when_the_lock_is_free() -> None:
+    """⚠️ **反向用例**：锁空闲 ⇒ ⇒ ⇒ 容器**能跑**（别把正常流程锁死）。
+
+    ⇒ ⇒ ⇒ 上一条只验「被拒」⇒ ⇒ ⇒ ⇒ 万一脚本永远拒绝 ⇒ ⇒ ⇒ ⇒ 也是绿的
+    ⇒ ⇒ ⇒ ⇒ ⇒ 所以要配一条「该放行时必须放行」。
+    """
+    lock_file = BACKEND / ".tmp" / "lane.lock"
+    lock_file.parent.mkdir(parents=True, exist_ok=True)
+    lock_file.touch(exist_ok=True)
+
+    result = subprocess.run(
+        ["docker", "compose", "-f", str(COMPOSE_FILE), "run", "--rm", "migrate"],
+        capture_output=True,
+        text=True,
+        timeout=600,
+        cwd=str(REPO_ROOT),
+    )
+    assert result.returncode == 0, (
+        f"锁空闲时容器**没跑成**：{result.stdout!r} {result.stderr!r}"
+    )
 
 
 @pytest.mark.docker

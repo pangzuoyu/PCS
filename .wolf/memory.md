@@ -4457,3 +4457,47 @@
 | 18:32 | Edited pcs-frontend/src/pages/wizard/ProjectWizardPage.tsx | " ⇒ ⇒ ⇒ 以**你的选择**为准（模板的单位制" → " ⇒ ⇒ ⇒ 以「你的选择」为准（模板的单位制只是" | ~16 |
 | 18:33 | Edited .gstack/qa-reports/qa-report-pcs-frontend-2026-11-25-todo210.md | 10→11 lines | ~68 |
 | 18:33 | Edited .gstack/qa-reports/qa-report-pcs-frontend-2026-11-25-todo210.md | 4→4 lines | ~59 |
+| 22:55 | Session end: 109 writes across 39 files (2026-11-24-p10-j-t1-company-template-execute.md, 2026-11-24-p10-k-spec75-project-wizard.md, TODOS.md, test_report_builder.py, report_builder.py) | 103 reads | ~235985 tok |
+| 08:44 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | expanded (+16 lines) | ~404 |
+| 08:44 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | expanded (+42 lines) | ~414 |
+| 08:44 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | added error handling | ~515 |
+| 08:45 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | modified _remaining_references() | ~533 |
+| 08:55 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | expanded (+14 lines) | ~453 |
+| 08:56 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | modified migrate_one() | ~34 |
+| 08:56 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | 1→2 lines | ~29 |
+| 08:56 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | inline fix | ~19 |
+| 08:56 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | expanded (+16 lines) | ~330 |
+| 08:56 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | modified _write_mapping() | ~184 |
+| 09:33 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | expanded (+6 lines) | ~97 |
+| 09:33 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | modified migrate_one() | ~40 |
+| 09:33 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | 2→3 lines | ~38 |
+| 09:33 | Edited pcs-backend/tests/scripts/test_migrate_legacy_user_ids.py | modified test_remap_targets_cover_non_fk_user_id_columns() | ~685 |
+| 09:46 | Edited pcs-backend/tests/scripts/test_migrate_legacy_user_ids.py | modified test_no_reference_is_left_behind_on_the_legacy_id() | ~751 |
+| 09:46 | Edited pcs-backend/tests/scripts/test_migrate_legacy_user_ids.py | added 2 import(s) | ~85 |
+| 11:12 | Edited pcs-backend/tests/scripts/test_migrate_legacy_user_ids.py | 6→7 lines | ~52 |
+| 11:14 | Created pcs-backend/.dockerignore | — | ~385 |
+| 11:14 | Created pcs-backend/Dockerfile | — | ~1369 |
+| 11:17 | Created pcs-backend/scripts/compose_lane_lock.sh | — | ~692 |
+| 11:20 | Edited pcs-backend/app/api/v1/auth.py | modified current_user_no_db_check() | ~308 |
+| 11:20 | Edited pcs-backend/app/api/v1/status.py | added 2 import(s) | ~80 |
+| 11:20 | Edited pcs-backend/app/api/v1/status.py | modified _probe_database() | ~1697 |
+| 11:21 | Edited pcs-backend/app/api/v1/status.py | expanded (+9 lines) | ~124 |
+| 11:21 | Edited pcs-backend/app/api/v1/status.py | expanded (+6 lines) | ~154 |
+| 11:21 | Edited pcs-backend/app/api/v1/status.py | modified status() | ~198 |
+| 11:21 | Edited pcs-backend/app/workers/worker.py | expanded (+7 lines) | ~130 |
+| 11:21 | Edited pcs-backend/tests/api/v1/test_status_endpoint.py | added 2 import(s) | ~64 |
+| 11:24 | Edited pcs-backend/app/core/config.py | expanded (+8 lines) | ~154 |
+| 11:24 | Created pcs-backend/app/api/v1/metrics.py | — | ~932 |
+| 11:25 | Created deploy/prometheus/prometheus.yml | — | ~633 |
+| 11:25 | Created deploy/prometheus/entrypoint.sh | — | ~493 |
+| 11:25 | Edited deploy/prometheus/rules.yml | expanded (+19 lines) | ~240 |
+| 11:26 | Created deploy/grafana/dashboards/pcs-overview.json | — | ~1805 |
+| 11:26 | Edited deploy/prometheus/entrypoint.sh | expanded (+8 lines) | ~101 |
+| 11:26 | Created pcs-backend/tests/scripts/test_prometheus_entrypoint.py | — | ~1059 |
+| 11:27 | Edited pcs-backend/tests/scripts/test_prometheus_entrypoint.py | expanded (+7 lines) | ~112 |
+| 11:28 | Created pcs-backend/scripts/backup_restore_drill.py | — | ~3350 |
+| 11:28 | Created pcs-backend/tests/scripts/test_backup_restore_drill.py | — | ~2297 |
+| 11:29 | Edited pcs-backend/scripts/migrate_legacy_user_ids.py | 3→7 lines | ~73 |
+| 11:32 | Created pcs-backend/tests/db/test_pool_metrics.py | — | ~656 |
+| 12:40 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-p10c-review-fixes.md | — | ~16525 |
+| 12:43 | Created .tmp/buglog_p10c.py | — | ~19115 |

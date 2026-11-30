@@ -24,6 +24,26 @@ _async_engine: AsyncEngine | None = None
 _async_session_factory: async_sessionmaker[AsyncSession] | None = None
 
 
+def _pool_ceiling(pool) -> int:
+    """池的**真实上限**（评审 #25）—— `pool_size + max_overflow`。
+
+    ⚠️ **为什么不能用 `pool.size()`**：SQLAlchemy 的 `QueuePool.size()`
+    ⇒ ⇒ ⇒ 返回的是 **`maxsize`（= `pool_size`）**⇒ ⇒ ⇒ **不含 overflow**
+    ⇒ ⇒ ⇒ 而本仓的引擎是 `pool_size=5, max_overflow=45`（同步）
+    ⇒ ⇒ ⇒ 与 `pool_size=10, max_overflow=20`（异步）⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ 真实上限是 **50 / 30** ⇒ ⇒ ⇒ 而 gauge 报的是 **5 / 10**
+    ⇒ ⇒ ⇒ ⇒ ⇒ **差 10 倍 / 3 倍** ⇒ ⇒ ⇒ ⇒ ⇒ 而 `checkedout()` **计入**
+    ⇒ ⇒ ⇒ ⇒ ⇒ overflow ⇒ ⇒ ⇒ ⇒ ⇒ 「已借出 > 上限」⇒ ⇒ ⇒ ⇒ ⇒ 读起来自相矛盾。
+
+    ⚠️ `_max_overflow` 是**私有**属性 ⇒ ⇒ ⇒ 但 SQLAlchemy **没有**公开的
+    ⇒ ⇒ ⇒ getter ⇒ ⇒ ⇒ ⇒ 取不到 ⇒ ⇒ ⇒ ⇒ 只能这么读（2.0 里稳定）。
+    ⇒ ⇒ ⇒ 拿不到时退化成 `pool.size()` ⇒ ⇒ ⇒ 至少不是**错的**。
+    """
+    size = int(pool.size())
+    overflow = getattr(pool, "_max_overflow", 0) or 0
+    return size + max(0, int(overflow))
+
+
 def _bind_pool_metrics(engine: Engine | AsyncEngine, name: str) -> None:
     """把**连接池**指标接上 Prometheus（P10-C · T1a）。
 
@@ -46,7 +66,7 @@ def _bind_pool_metrics(engine: Engine | AsyncEngine, name: str) -> None:
 
     def _refresh() -> None:
         DB_POOL_CHECKED_OUT.labels(engine=name).set(pool.checkedout())
-        DB_POOL_SIZE.labels(engine=name).set(pool.size())
+        DB_POOL_SIZE.labels(engine=name).set(_pool_ceiling(pool))
 
     event.listen(pool, "checkout", lambda *a, **k: _refresh())
     event.listen(pool, "checkin", lambda *a, **k: _refresh())

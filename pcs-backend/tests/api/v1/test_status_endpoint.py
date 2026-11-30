@@ -13,10 +13,12 @@
 """
 from __future__ import annotations
 
+import asyncio
 import uuid
 
 import pytest
 
+from app.api.v1 import status as status_module
 from app.api.v1.status import StatusResponse
 from app.core.security import create_access_token
 
@@ -116,3 +118,179 @@ async def test_health_endpoint_does_not_grow_the_status_dependencies(client) -> 
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert set(body) == {"status", "database", "realtime", "realtime_reason"}
+
+
+# ---------------------------------------------------------------------------
+# ⑦ **失败分支**（评审 #19 · P10-C）—— 「恒 200」的另一半
+#
+# ⚠️ 上面那些用例只钉了**成功路径**的形状 ⇒ ⇒ ⇒ 「组件挂了仍 200」
+# 这条承诺**没人验** ⇒ ⇒ ⇒ 恰恰是**最该验**的那条（它只在故障时成立）。
+# ---------------------------------------------------------------------------
+
+
+async def test_status_stays_200_when_the_database_is_down(client) -> None:
+    """⚠️ **DB 挂 ⇒ ⇒ 状态页仍 200** ⇒ ⇒ ⇒ `database.status == "down"`。
+
+    ⇒ ⇒ 这是评审 #2 的核心断言：**最可能挂的组件（DB）恰恰不能让
+    状态页整个打不开**（人看到的应是「数据库：不可用」，不是「读取失败」）。
+    """
+    async def _boom() -> bool:
+        raise RuntimeError("连接被拒")
+
+    import app.db.session as session_module
+
+    original = session_module.check_database_async
+    session_module.check_database_async = _boom  # type: ignore[assignment]
+    try:
+        resp = await client.get("/api/v1/status", headers=_auth_headers())
+    finally:
+        session_module.check_database_async = original  # type: ignore[assignment]
+
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["database"]["status"] == "down"
+
+
+async def test_status_does_not_query_the_database_for_authentication(
+    client, monkeypatch
+) -> None:
+    """⚠️ **鉴权不查库**（评审 #2）⇒ ⇒ ⇒ DB 挂时端点仍 200。
+
+    ⇒ ⇒ ⇒ 若鉴权链里还留着 `is_account_disabled` 的查询 ⇒ ⇒ ⇒
+    DB 一挂 ⇒ ⇒ ⇒ 依赖解析抛异常 ⇒ ⇒ ⇒ 500 ⇒ ⇒ ⇒ 状态页打不开。
+    """
+    from app.api.v1 import auth as auth_module
+
+    async def _never_called(*_args, **_kwargs) -> bool:
+        raise AssertionError("鉴权不该查 users 表")
+
+    monkeypatch.setattr(auth_module, "is_account_disabled", _never_called)
+
+    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    assert resp.status_code == 200, resp.text
+
+
+async def test_status_reports_a_hanging_database_as_down(client, monkeypatch) -> None:
+    """⚠️ **DB 黑洞 ⇒ ⇒ 超时 ⇒ ⇒ 报 down**（评审 #17）。
+
+    ⇒ ⇒ ⇒ libpq 的 `connect_timeout` 默认**无限等** ⇒ ⇒ ⇒
+    不兜超时 ⇒ ⇒ ⇒ 状态页**挂死**（恰在最需要它的时候）。
+    """
+    async def _hang() -> bool:
+        await asyncio.sleep(30)
+        return True
+
+    import app.db.session as session_module
+
+    monkeypatch.setattr(session_module, "check_database_async", _hang)
+    monkeypatch.setattr(status_module, "_DB_PROBE_TIMEOUT", 0.05)
+
+    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    assert resp.status_code == 200, resp.text
+    database = resp.json()["database"]
+    assert database["status"] == "down"
+    assert "超时" in database["detail"]
+
+
+class _FakeRedis:
+    """最小 Redis 替身（只实现 status 页用到的那两个读 + 关闭）。"""
+
+    def __init__(self, depth: int = 0, heartbeat: str | None = None) -> None:
+        self._depth = depth
+        self._heartbeat = heartbeat
+
+    async def zcard(self, _name: str) -> int:
+        return self._depth
+
+    async def get(self, _key: str) -> str | None:
+        return self._heartbeat
+
+    async def aclose(self) -> None:
+        return None
+
+
+def _patch_redis(monkeypatch, fake: _FakeRedis) -> None:
+    import redis.asyncio as aioredis
+
+    monkeypatch.setattr(
+        aioredis.Redis, "from_url", staticmethod(lambda *_a, **_k: fake)
+    )
+
+
+async def test_status_marks_the_queue_down_when_the_worker_heartbeat_is_stale(
+    client, monkeypatch
+) -> None:
+    """⚠️ **心跳过期 ⇒ ⇒ 判 worker 不存活**（评审 #15）。
+
+    ⇒ ⇒ ⇒ 光看「键在不在」⇒ ⇒ ⇒ SIGKILL 的 worker 在 TTL 内**一直是绿的**
+    ⇒ ⇒ ⇒ 必须**再判心跳时刻的新鲜度**。
+    """
+    from datetime import datetime, timedelta
+
+    stale = datetime.now() - timedelta(hours=1)
+    _patch_redis(
+        monkeypatch,
+        _FakeRedis(depth=3, heartbeat=stale.strftime("%b-%d %H:%M:%S")),
+    )
+
+    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    assert resp.status_code == 200, resp.text
+    queue = resp.json()["queue"]
+    assert queue["worker_alive"] is False
+    assert queue["status"] == "down"
+    assert queue["depth"] == 3
+
+
+async def test_status_marks_the_queue_ok_for_a_fresh_heartbeat(
+    client, monkeypatch
+) -> None:
+    """⚠️ **心跳新鲜 ⇒ ⇒ worker 存活** ⇒ ⇒ ⇒ 队列组件 ok。"""
+    from datetime import datetime
+
+    fresh = datetime.now()
+    _patch_redis(
+        monkeypatch,
+        _FakeRedis(depth=0, heartbeat=fresh.strftime("%b-%d %H:%M:%S") + " j_complete=3"),
+    )
+
+    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    assert resp.status_code == 200, resp.text
+    queue = resp.json()["queue"]
+    assert queue["worker_alive"] is True
+    assert queue["status"] == "ok"
+    # ⇒ ⇒ 「最近心跳」只给**时刻**（不是 ARQ 的整段 payload）
+    assert "j_complete=" not in (queue["worker_last_heartbeat"] or "")
+
+
+async def test_status_treats_an_unparseable_heartbeat_as_unknown(
+    client, monkeypatch
+) -> None:
+    """⚠️ **键在但时间戳解不出来 ⇒ ⇒ `worker_alive=None`**（**不是** True）。
+
+    ⇒ ⇒ ⇒ 「看着正常的读数比没有读数更糟」⇒ ⇒ ⇒ 判不出来就说判不出来。
+    """
+    _patch_redis(monkeypatch, _FakeRedis(depth=0, heartbeat="not-a-timestamp"))
+
+    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    assert resp.status_code == 200, resp.text
+    queue = resp.json()["queue"]
+    assert queue["worker_alive"] is None
+    assert queue["status"] == "degraded"
+
+
+async def test_status_reports_ldap_as_unknown_when_it_is_not_probed(
+    client, monkeypatch
+) -> None:
+    """⚠️ **「已配置」≠「可达」**（评审 #16）⇒ ⇒ ⇒ LDAP 报 **unknown**。
+
+    ⇒ ⇒ ⇒ 以前报 `ok` ⇒ ⇒ ⇒ 目录整个不可达时页面照样**绿** ⇒ ⇒ ⇒ 假绿。
+    """
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "ldap_url", "ldap://ldap.internal:389", raising=False)
+
+    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    assert resp.status_code == 200, resp.text
+    ldap = resp.json()["ldap"]
+    assert ldap["status"] == "unknown"
+    assert "未探测" in ldap["detail"]

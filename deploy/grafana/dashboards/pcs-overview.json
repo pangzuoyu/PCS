@@ -1,0 +1,185 @@
+{
+  "uid": "pcs-overview",
+  "title": "PCS 后端总览",
+  "description": "P10-C 监控栈预置仪表盘 —— 对应 deploy/prometheus/rules.yml 的告警口径。指标清单见 pcs-backend/app/core/metrics.py 的模块 docstring。",
+  "tags": ["pcs", "p10-c"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "instance",
+        "label": "实例",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "query": "label_values(pcs_http_requests_total, instance)",
+        "includeAll": true,
+        "multi": true,
+        "current": { "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "请求速率（req/s）",
+      "description": "pcs_http_requests_total —— ⚠️ 标签是**路由模板**（不是原始 URL）⇒ ⇒ ⇒ 基数有上界。",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(pcs_http_requests_total{instance=~\"$instance\"}[5m]))",
+          "legendFormat": "全部"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "reqps", "custom": { "fillOpacity": 10 } },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "5xx 率",
+      "description": "对应告警 BackendHighErrorRate（阈值 1% · 5 分钟窗口）。",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(pcs_http_requests_total{status=~\"5..\",instance=~\"$instance\"}[5m])) / sum(rate(pcs_http_requests_total{instance=~\"$instance\"}[5m]))",
+          "legendFormat": "5xx 占比"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "custom": { "fillOpacity": 10, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 0.01 }] } }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "P95 延迟",
+      "description": "pcs_http_request_duration_seconds_bucket —— 对应告警 BackendHighLatency（阈值 2s）。",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(pcs_http_request_duration_seconds_bucket{instance=~\"$instance\"}[5m])))",
+          "legendFormat": "P95"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "队列深度",
+      "description": "pcs_arq_queue_depth —— ⚠️ **scrape 时现读 Redis** ⇒ ⇒ ⇒ 读不到 ⇒ ⇒ ⇒ **序列消失**（不是 0）⇒ ⇒ ⇒ 对应告警 ArqQueueUnmeasurable。",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "pcs_arq_queue_depth{instance=~\"$instance\"}",
+          "legendFormat": "{{queue}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "fillOpacity": 10, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 50 }] } }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "DB 连接池（已借出 / 上限）",
+      "description": "pcs_db_pool_checked_out 与 pcs_db_pool_size —— 打满 ⇒ ⇒ ⇒ 性能问题的先行指标。",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "pcs_db_pool_checked_out{instance=~\"$instance\"}",
+          "legendFormat": "{{engine}} 已借出"
+        },
+        {
+          "refId": "B",
+          "expr": "pcs_db_pool_size{instance=~\"$instance\"}",
+          "legendFormat": "{{engine}} 上限"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "状态机转移失败（5 分钟）",
+      "description": "increase(pcs_state_machine_transition_failures_total[5m]) —— 对应告警 StateMachineTransitionFailures。",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(pcs_state_machine_transition_failures_total{instance=~\"$instance\"}[5m])",
+          "legendFormat": "{{transition}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "在飞请求数",
+      "description": "pcs_http_requests_in_flight —— 并发压力。",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "pcs_http_requests_in_flight{instance=~\"$instance\"}",
+          "legendFormat": "in flight"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "后端可达（up）",
+      "description": "up{job=\"pcs-backend\"} —— ⚠️ 0 ⇒ ⇒ ⇒ 对应告警 BackendDown ⇒ ⇒ ⇒ **后端本身不可达**（不是队列问题）。",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"pcs-backend\"}",
+          "legendFormat": "pcs-backend"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "不可达", "color": "red" }, "1": { "text": "可达", "color": "green" } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      }
+    }
+  ]
+}
