@@ -33,7 +33,7 @@ R1 fix（additive 精度护栏升级；不改 P4-2-5 已落地契约）：
 - fluid_phase='TWO_PHASE' → 直接短路 need_two_phase=True（不进入单相计算）
 
 K 值表来源（Crane TP-410 / Idelchik 'Handbook of Hydraulic Resistance' 第 4 版）：
-- 加载自 tests/services/pipe/fixtures/fittings_k_default.json
+- 加载自 `data/fittings_k_default.json`（**运行时数据** ⇒ ⇒ ⇒ 不在 `tests/`）
 - 单元测试与 service 共享同一 fixture → 单一真源
 - 用户可在 Fitting(type=..., K=...) 显式覆盖默认 K
 
@@ -240,15 +240,23 @@ _DEFAULT_PHASE_PROPERTIES: Final[dict[str, tuple[float, float]]] = {
 }
 
 
-# fittings K 值表 JSON 路径（tests/services/pipe/fixtures 共享；与单测同一 fixture
-# → 单一真源；service 模块位于 app/services/pipe/，向上 3 级到 pcs-backend/）
+# fittings K 值表 JSON 路径（**运行时数据** ⇒ ⇒ ⇒ 落 `data/`，**不是** `tests/`）
+#
+# ⚠️⚠️ **为什么不在 `tests/`**（TODO-212 · 生产镜像实测）：
+# 生产镜像的 `.dockerignore` **排除 `tests/`** ⇒ ⇒ ⇒ 而这张表在**模块导入期**
+# 就要读（`_K_TABLE` 是模块级常量）⇒ ⇒ ⇒ ⇒ ⇒ 留在 `tests/` ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ **容器起不来**（实测：ImportError → `fixture 缺失` ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⚠️ **落点惯例**：`pcs-backend/data/`（与 `behr_coefficients.json` /
+# `nielsen_1988_constants.json` 同处 ⇒ ⇒ ⇒ **运行时数据**都在那儿）
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⚠️ **与单测共用同一份** ⇒ ⇒ ⇒ 单一真源（单测从这里读，见
+# `tests/services/pipe/test_pressure_drop.py`）。
 _K_TABLE_FIXTURE_PATH: Final[Path] = (
-    Path(__file__).resolve().parents[3]
-    / "tests"
-    / "services"
-    / "pipe"
-    / "fixtures"
-    / "fittings_k_default.json"
+    Path(__file__).resolve().parents[3] / "data" / "fittings_k_default.json"
 )
 
 
