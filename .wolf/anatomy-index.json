@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-30T08:11:12.917Z",
+    "lastScanned": "2026-11-30T09:13:19.837Z",
     "fileCount": 1539,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "0ef73d0d96d55149cc08854a35a1d19d1887e268c57d29edace1341eff98fa12",
-    "storeUpdatedAt": "2026-11-30T08:11:12.930Z",
-    "rootHash": "b6e8ceac2a251456"
+    "renderedHash": "d5ed184820d075999fb4165995151a6442e3ea28ea73c976142c977f94a655d3",
+    "storeUpdatedAt": "2026-11-30T09:13:19.850Z",
+    "rootHash": "12e3377fb818124c"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12349,11 +12349,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 5993,
-      "hash": "671acfb6af9fb65c",
-      "size": 34842,
-      "mtimeMs": 1795416545243.3152,
-      "updatedAt": "2026-11-23T06:49:05.292Z",
+      "tokens": 3208,
+      "hash": "d6c0fc093b5b38ea",
+      "size": 19632,
+      "mtimeMs": 1796029999789.652,
+      "updatedAt": "2026-11-30T09:13:19.837Z",
       "source": "hook"
     },
     "TODOS.md": {

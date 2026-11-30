@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T08:11:12.917Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T09:13:19.837Z
 > Files: 1539 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
@@ -13,7 +13,7 @@
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~2974 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
-- `README.md` — Project documentation (~5993 tok)
+- `README.md` — Project documentation (~3208 tok)
 - `TODOS.md` — TODOS.md — PCS 延后工作清单 (~23999 tok)
 
 ## .claude/rules/

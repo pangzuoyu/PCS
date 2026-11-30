@@ -4527,3 +4527,6 @@
 | 15:58 | Edited docs/superpowers/plans/2026-11-30-p10-batch-e-docs-knowledge-transfer.md | expanded (+49 lines) | ~786 |
 | 16:09 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-p10e-docs.md | — | ~1355 |
 | 16:11 | Edited pcs-backend/pyproject.toml | 3→3 lines | ~43 |
+| 17:12 | Created README.md | — | ~3345 |
+| 17:13 | Edited README.md | inline fix | ~32 |
+| 17:13 | Edited README.md | 10→15 lines | ~161 |
