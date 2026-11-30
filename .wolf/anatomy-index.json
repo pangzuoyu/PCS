@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-30T09:13:19.837Z",
-    "fileCount": 1539,
+    "lastScanned": "2026-11-30T11:23:36.908Z",
+    "fileCount": 1544,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d5ed184820d075999fb4165995151a6442e3ea28ea73c976142c977f94a655d3",
-    "storeUpdatedAt": "2026-11-30T09:13:19.850Z",
-    "rootHash": "12e3377fb818124c"
+    "renderedHash": "a2344539e409c4cdf207a1f977fd0bf23ceb4bb433ead431bbd2f7ef9cc44196",
+    "storeUpdatedAt": "2026-11-30T11:23:36.922Z",
+    "rootHash": "2e8cc3b0ed6d6cf6"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -1086,11 +1086,11 @@
     },
     "docs/adr/README.md": {
       "description": "Project documentation",
-      "tokens": 704,
-      "hash": "65f154d31f3f5c44",
-      "size": 4950,
-      "mtimeMs": 1796025422660.128,
-      "updatedAt": "2026-11-30T07:57:02.711Z",
+      "tokens": 750,
+      "hash": "835579bbbea00e1b",
+      "size": 5280,
+      "mtimeMs": 1796035320656.9192,
+      "updatedAt": "2026-11-30T10:42:00.711Z",
       "source": "hook"
     },
     "docs/adr/signatures/0028-acceptance-resolution.md": {
@@ -12358,11 +12358,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 23999,
-      "hash": "caba56d3ba48b27a",
-      "size": 157598,
-      "mtimeMs": 1795567583743.1213,
-      "updatedAt": "2026-11-25T00:46:23.793Z",
+      "tokens": 26643,
+      "hash": "6241323fccf92036",
+      "size": 176424,
+      "mtimeMs": 1796037263290.113,
+      "updatedAt": "2026-11-30T11:14:23.345Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -16356,11 +16356,11 @@
     },
     "pcs-backend/tests/api/v1/test_meta.py": {
       "description": "Meta API 测试（P4.5 P45-0-4 / P45-0-4.5 V1.1）。",
-      "tokens": 3030,
-      "hash": "68d0254edc6df5d3",
-      "size": 11014,
-      "mtimeMs": 1791094827129.5269,
-      "updatedAt": "2026-10-04T06:20:27.175Z",
+      "tokens": 3128,
+      "hash": "43bc49be4b29653a",
+      "size": 11572,
+      "mtimeMs": 1796035955547.2153,
+      "updatedAt": "2026-11-30T10:52:35.596Z",
       "source": "hook",
       "symbols": [
         {
@@ -16374,133 +16374,133 @@
           "name": "test_get_enums_returns_required_groups",
           "kind": "fn",
           "startLine": 17,
-          "endLine": 47,
-          "tokens": 311
+          "endLine": 48,
+          "tokens": 327
         },
         {
           "name": "test_record_sign_status_9_with_meta",
           "kind": "fn",
-          "startLine": 48,
-          "endLine": 61,
+          "startLine": 49,
+          "endLine": 62,
           "tokens": 162
         },
         {
           "name": "test_get_state_machine_with_full_fields",
           "kind": "fn",
-          "startLine": 62,
-          "endLine": 82,
+          "startLine": 63,
+          "endLine": 83,
           "tokens": 291
         },
         {
           "name": "test_state_machine_uses_real_state_transition_names",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 95,
+          "startLine": 84,
+          "endLine": 96,
           "tokens": 163
         },
         {
           "name": "test_get_error_codes_full_set",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 115,
+          "startLine": 97,
+          "endLine": 116,
           "tokens": 218
         },
         {
           "name": "test_get_permissions_7_roles_full",
           "kind": "fn",
-          "startLine": 116,
-          "endLine": 134,
+          "startLine": 117,
+          "endLine": 135,
           "tokens": 242
         },
         {
           "name": "test_get_permissions_csv",
           "kind": "fn",
-          "startLine": 135,
-          "endLine": 149,
+          "startLine": 136,
+          "endLine": 150,
           "tokens": 144
         },
         {
           "name": "test_enums_anonymous_denied",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 154,
+          "startLine": 151,
+          "endLine": 155,
           "tokens": 37
         },
         {
           "name": "test_permissions_anonymous_denied",
           "kind": "fn",
-          "startLine": 155,
-          "endLine": 159,
+          "startLine": 156,
+          "endLine": 160,
           "tokens": 40
         },
         {
           "name": "test_error_codes_anonymous_denied",
           "kind": "fn",
-          "startLine": 160,
-          "endLine": 164,
+          "startLine": 161,
+          "endLine": 165,
           "tokens": 40
         },
         {
           "name": "test_state_machine_anonymous_denied",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 169,
+          "startLine": 166,
+          "endLine": 170,
           "tokens": 41
         },
         {
           "name": "test_permissions_csv_anonymous_denied",
           "kind": "fn",
-          "startLine": 170,
-          "endLine": 177,
+          "startLine": 171,
+          "endLine": 178,
           "tokens": 58
         },
         {
           "name": "test_ui_schema_stream",
           "kind": "fn",
-          "startLine": 178,
-          "endLine": 201,
-          "tokens": 311
+          "startLine": 179,
+          "endLine": 207,
+          "tokens": 392
         },
         {
           "name": "test_ui_schema_workspace",
           "kind": "fn",
-          "startLine": 202,
-          "endLine": 214,
+          "startLine": 208,
+          "endLine": 220,
           "tokens": 171
         },
         {
           "name": "test_ui_schema_record",
           "kind": "fn",
-          "startLine": 215,
-          "endLine": 228,
+          "startLine": 221,
+          "endLine": 234,
           "tokens": 193
         },
         {
           "name": "test_ui_schema_pipe_class",
           "kind": "fn",
-          "startLine": 229,
-          "endLine": 243,
+          "startLine": 235,
+          "endLine": 249,
           "tokens": 207
         },
         {
           "name": "test_ui_schema_equipment",
           "kind": "fn",
-          "startLine": 244,
-          "endLine": 257,
+          "startLine": 250,
+          "endLine": 263,
           "tokens": 191
         },
         {
           "name": "test_ui_schema_unknown_resource_404",
           "kind": "fn",
-          "startLine": 258,
-          "endLine": 263,
+          "startLine": 264,
+          "endLine": 269,
           "tokens": 78
         },
         {
           "name": "test_ui_schema_anonymous_denied",
           "kind": "fn",
-          "startLine": 264,
-          "endLine": 266,
+          "startLine": 270,
+          "endLine": 272,
           "tokens": 40
         }
       ]
@@ -16602,47 +16602,54 @@
     },
     "pcs-frontend/tests/mocks/handlers.test.ts": {
       "description": "MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5)",
-      "tokens": 8536,
-      "hash": "8fd695d2a32e612f",
-      "size": 35269,
-      "mtimeMs": 1795043343080.5305,
-      "updatedAt": "2026-11-18T23:09:03.131Z",
+      "tokens": 9738,
+      "hash": "bd859abedfa05f12",
+      "size": 40290,
+      "mtimeMs": 1796036296970.4177,
+      "updatedAt": "2026-11-30T10:58:17.023Z",
       "source": "hook",
       "symbols": [
         {
           "name": "stripComments",
           "kind": "fn",
-          "startLine": 48,
-          "endLine": 51,
+          "startLine": 51,
+          "endLine": 54,
           "tokens": 38
         },
         {
           "name": "resolveRef",
           "kind": "fn",
-          "startLine": 52,
-          "endLine": 67,
+          "startLine": 55,
+          "endLine": 70,
           "tokens": 143
         },
         {
           "name": "inlineRefs",
           "kind": "fn",
-          "startLine": 68,
-          "endLine": 83,
-          "tokens": 170
+          "startLine": 71,
+          "endLine": 87,
+          "tokens": 185
+        },
+        {
+          "name": "validateAgainstPath",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 99,
+          "tokens": 168
         },
         {
           "name": "validateAgainst",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 231,
-          "tokens": 1664
+          "startLine": 100,
+          "endLine": 264,
+          "tokens": 1861
         },
         {
           "name": "schemaFor",
           "kind": "fn",
-          "startLine": 232,
-          "endLine": 772,
-          "tokens": 6009
+          "startLine": 265,
+          "endLine": 863,
+          "tokens": 6765
         }
       ]
     },
@@ -39776,29 +39783,29 @@
     },
     "pcs-frontend/src/mocks/seed/meta.ts": {
       "description": "Meta seed fixture — 与 pcs-backend Task 4.5 V1.1 一致（P45-0-5）",
-      "tokens": 4390,
-      "hash": "b622cf65b332414e",
-      "size": 16634,
-      "mtimeMs": 1793075043526.9958,
-      "updatedAt": "2026-10-27T04:24:03.575Z",
+      "tokens": 3041,
+      "hash": "742a27ba93a9439b",
+      "size": 12174,
+      "mtimeMs": 1796036151832.2715,
+      "updatedAt": "2026-11-30T10:55:51.882Z",
       "source": "hook",
       "symbols": [
         {
           "name": "enumToDict",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 239,
-          "tokens": 3643
+          "startLine": 63,
+          "endLine": 172,
+          "tokens": 2223
         }
       ]
     },
     "pcs-frontend/src/api/meta.ts": {
       "description": "Meta API 客户端（状态机 + 权限矩阵）—— P9B-2 · T4 的数据源。",
-      "tokens": 324,
-      "hash": "4617e05ede9c35b1",
-      "size": 1482,
-      "mtimeMs": 1793075328899.492,
-      "updatedAt": "2026-10-27T04:28:48.945Z",
+      "tokens": 590,
+      "hash": "9def4359a92ec399",
+      "size": 2750,
+      "mtimeMs": 1796036118661.7688,
+      "updatedAt": "2026-11-30T10:55:18.717Z",
       "source": "hook"
     },
     "pcs-frontend/src/api/recordActions.ts": {
@@ -54339,11 +54346,11 @@
     },
     "pcs-backend/app/api/v1/meta.py": {
       "description": "Meta API 路由 — 4 端点 + 1 CSV 导出（enums / permissions / error-codes /",
-      "tokens": 2066,
-      "hash": "edccbe32594bb24f",
-      "size": 8707,
-      "mtimeMs": 1795567826896.9937,
-      "updatedAt": "2026-11-25T00:50:26.948Z",
+      "tokens": 2075,
+      "hash": "8cec0d81a0912032",
+      "size": 8738,
+      "mtimeMs": 1796036039701.551,
+      "updatedAt": "2026-11-30T10:53:59.757Z",
       "source": "hook",
       "symbols": [
         {
@@ -54357,98 +54364,98 @@
           "name": "EnumsResponse",
           "kind": "class",
           "startLine": 37,
-          "endLine": 64,
-          "tokens": 236
+          "endLine": 65,
+          "tokens": 245
         },
         {
           "name": "PermissionItem",
           "kind": "class",
-          "startLine": 65,
-          "endLine": 78,
+          "startLine": 66,
+          "endLine": 79,
           "tokens": 88
         },
         {
           "name": "ErrorCodeItem",
           "kind": "class",
-          "startLine": 79,
-          "endLine": 91,
+          "startLine": 80,
+          "endLine": 92,
           "tokens": 79
         },
         {
           "name": "StateTransition",
           "kind": "class",
-          "startLine": 92,
-          "endLine": 110,
+          "startLine": 93,
+          "endLine": 111,
           "tokens": 127
         },
         {
           "name": "StateMachineResponse",
           "kind": "class",
-          "startLine": 111,
-          "endLine": 121,
+          "startLine": 112,
+          "endLine": 122,
           "tokens": 69
         },
         {
           "name": "UnitDisplay",
           "kind": "class",
-          "startLine": 122,
-          "endLine": 140,
+          "startLine": 123,
+          "endLine": 141,
           "tokens": 150
         },
         {
           "name": "UiSchemaField",
           "kind": "class",
-          "startLine": 141,
-          "endLine": 169,
+          "startLine": 142,
+          "endLine": 170,
           "tokens": 248
         },
         {
           "name": "UiSchemaResponse",
           "kind": "class",
-          "startLine": 170,
-          "endLine": 185,
+          "startLine": 171,
+          "endLine": 186,
           "tokens": 96
         },
         {
           "name": "get_enums",
           "kind": "fn",
-          "startLine": 186,
-          "endLine": 194,
+          "startLine": 187,
+          "endLine": 195,
           "tokens": 80
         },
         {
           "name": "get_permissions",
           "kind": "fn",
-          "startLine": 195,
-          "endLine": 202,
+          "startLine": 196,
+          "endLine": 203,
           "tokens": 84
         },
         {
           "name": "get_permissions_csv",
           "kind": "fn",
-          "startLine": 203,
-          "endLine": 215,
+          "startLine": 204,
+          "endLine": 216,
           "tokens": 116
         },
         {
           "name": "get_error_codes",
           "kind": "fn",
-          "startLine": 216,
-          "endLine": 223,
+          "startLine": 217,
+          "endLine": 224,
           "tokens": 89
         },
         {
           "name": "get_state_machine",
           "kind": "fn",
-          "startLine": 224,
-          "endLine": 235,
+          "startLine": 225,
+          "endLine": 236,
           "tokens": 125
         },
         {
           "name": "get_ui_schema",
           "kind": "fn",
-          "startLine": 236,
-          "endLine": 260,
+          "startLine": 237,
+          "endLine": 261,
           "tokens": 236
         }
       ]
@@ -54716,26 +54723,26 @@
     },
     "pcs-frontend/src/pages/bedd/UnitSystemSwitch.tsx": {
       "description": "单位制切换（P10-K · W-4 · SPEC §7.5 单位制切换）。",
-      "tokens": 800,
-      "hash": "96605535402569c3",
-      "size": 3601,
-      "mtimeMs": 1795568556530.5862,
-      "updatedAt": "2026-11-25T01:02:36.583Z",
+      "tokens": 1220,
+      "hash": "67f77cabfd78f2a1",
+      "size": 5886,
+      "mtimeMs": 1796036144518.1611,
+      "updatedAt": "2026-11-30T10:55:44.569Z",
       "source": "hook",
       "symbols": [
         {
           "name": "UnitSystemSwitchProps",
           "kind": "section",
-          "startLine": 28,
-          "endLine": 43,
+          "startLine": 51,
+          "endLine": 66,
           "tokens": 116
         },
         {
           "name": "UnitSystemSwitch",
           "kind": "fn",
-          "startLine": 44,
-          "endLine": 102,
-          "tokens": 484
+          "startLine": 67,
+          "endLine": 145,
+          "tokens": 680
         }
       ]
     },
@@ -55497,11 +55504,11 @@
     },
     "scripts/check_docs_complete.sh": {
       "description": "文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6）",
-      "tokens": 863,
-      "hash": "472c4adb06b2865f",
-      "size": 4511,
-      "mtimeMs": 1796024722168.999,
-      "updatedAt": "2026-11-30T07:45:22.216Z",
+      "tokens": 983,
+      "hash": "ca482e394078d20e",
+      "size": 5194,
+      "mtimeMs": 1796035864243.714,
+      "updatedAt": "2026-11-30T10:51:04.292Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-p10e-docs.md": {
@@ -55511,6 +55518,169 @@
       "size": 7270,
       "mtimeMs": 1796026196987.8022,
       "updatedAt": "2026-11-30T08:09:57.035Z",
+      "source": "hook"
+    },
+    "docs/adr/0052-observability-stack-decisions.md": {
+      "description": "ADR-0052：观测栈的三条长期决策 —— `/metrics` 生产 fail-closed · `/status` 恒 200 · 车道锁同一 inode",
+      "tokens": 2014,
+      "hash": "32a528fb7a15540f",
+      "size": 13999,
+      "mtimeMs": 1796035283037.991,
+      "updatedAt": "2026-11-30T10:41:23.096Z",
+      "source": "hook"
+    },
+    "scripts/check_route_doc_coverage.py": {
+      "description": "前端路由 → 用户手册落点 的**覆盖闸**（P10-E · D-E4 · `TODOS.md` TODO-215）。",
+      "tokens": 1758,
+      "hash": "715f126dfaa42417",
+      "size": 8194,
+      "mtimeMs": 1796035627951.498,
+      "updatedAt": "2026-11-30T10:47:08.004Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "extract_routes",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 132,
+          "tokens": 541
+        },
+        {
+          "name": "_skip_string",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 147,
+          "tokens": 96
+        },
+        {
+          "name": "collect_anchors",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 157,
+          "tokens": 109
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 212,
+          "tokens": 436
+        }
+      ]
+    },
+    "pcs-backend/app/services/meta_service.py": {
+      "description": "Meta API 服务层 — 枚举字典 + 状态机 + 权限码 + 错误码（P4.5 V1.1）。",
+      "tokens": 4106,
+      "hash": "70dfbabf3bcb21be",
+      "size": 16120,
+      "mtimeMs": 1796036061649.8926,
+      "updatedAt": "2026-11-30T10:54:21.700Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_enum_to_dict",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 144,
+          "tokens": 245
+        },
+        {
+          "name": "get_enums",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 174,
+          "tokens": 529
+        },
+        {
+          "name": "_preconditions_for",
+          "kind": "fn",
+          "startLine": 175,
+          "endLine": 190,
+          "tokens": 166
+        },
+        {
+          "name": "_side_effects_for",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 204,
+          "tokens": 144
+        },
+        {
+          "name": "get_state_machine",
+          "kind": "fn",
+          "startLine": 205,
+          "endLine": 233,
+          "tokens": 297
+        },
+        {
+          "name": "_scan_permissions",
+          "kind": "fn",
+          "startLine": 234,
+          "endLine": 275,
+          "tokens": 434
+        },
+        {
+          "name": "get_permissions",
+          "kind": "fn",
+          "startLine": 276,
+          "endLine": 295,
+          "tokens": 229
+        },
+        {
+          "name": "seen_keys",
+          "kind": "fn",
+          "startLine": 296,
+          "endLine": 299,
+          "tokens": 41
+        },
+        {
+          "name": "get_permissions_csv",
+          "kind": "fn",
+          "startLine": 300,
+          "endLine": 318,
+          "tokens": 182
+        },
+        {
+          "name": "_scan_error_codes",
+          "kind": "fn",
+          "startLine": 319,
+          "endLine": 367,
+          "tokens": 564
+        },
+        {
+          "name": "get_error_codes",
+          "kind": "fn",
+          "startLine": 368,
+          "endLine": 370,
+          "tokens": 30
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/bedd/UnitSystemSwitch.test.tsx": {
+      "description": "`UnitSystemSwitch` 的**词表来源**测试（TODO-213 · P10-K 验收唯一未达成项）。",
+      "tokens": 870,
+      "hash": "f33a7313883a9b54",
+      "size": 4031,
+      "mtimeMs": 1796036186759.7954,
+      "updatedAt": "2026-11-30T10:56:26.814Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "openDropdown",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 91,
+          "tokens": 628
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-todo213-214-215.md": {
+      "description": "QA 报告 · TODO-213 / 214 / 215 三条零散债清理 · 2026-11-30",
+      "tokens": 1291,
+      "hash": "c0c8171b5f0d7caf",
+      "size": 7395,
+      "mtimeMs": 1796037816854.4685,
+      "updatedAt": "2026-11-30T11:23:36.908Z",
       "source": "hook"
     }
   }

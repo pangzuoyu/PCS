@@ -1319,7 +1319,7 @@ export interface paths {
         };
         /**
          * Get Enums
-         * @description 19 组枚举字典；前端 StateBadge / Select / 筛选用。
+         * @description 20 组枚举字典；前端 StateBadge / Select / 筛选用。
          */
         get: operations["get_enums_api_v1_meta_enums_get"];
         put?: never;
@@ -10862,7 +10862,7 @@ export interface components {
         };
         /**
          * EnumsResponse
-         * @description 19 组枚举字典响应（meta/enums 端点）。
+         * @description 20 组枚举字典响应（meta/enums 端点）。
          *
          *     业务：一次性下发全部 enum 给前端（含 9 态/StreamSignStatus 等全部）；
          *     前端通过 enum_group 字段名查表，避免硬编码。
@@ -10906,6 +10906,8 @@ export interface components {
             StreamCaseType: components["schemas"]["EnumItem"][];
             /** Statepointcasetype */
             StatePointCaseType: components["schemas"]["EnumItem"][];
+            /** Unitsystem */
+            UnitSystem: components["schemas"]["EnumItem"][];
         };
         /**
          * EquipLibSettleRequest

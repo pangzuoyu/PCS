@@ -38,6 +38,7 @@ async def test_get_enums_returns_required_groups(client, sample_user_token):
         "StreamDataMode",        # CHEMICAL/PETROLEUM/SOLID
         "StreamCaseType",        # 物流级 4 值
         "StatePointCaseType",    # 状态点级 4 值
+        "UnitSystem",            # P10-K · 单位制词表（前端不许手写）
     }
     missing = required - set(data.keys())
     assert not missing, f"missing enum groups: {missing}"
@@ -269,3 +270,20 @@ async def test_ui_schema_unknown_resource_404(client, sample_user_token):
 async def test_ui_schema_anonymous_denied(client):
     r = await client.get("/api/v1/meta/ui-schema/stream")
     assert r.status_code == 401
+
+async def test_get_enums_includes_unit_system_vocabulary(client, sample_user_token):
+    """`UnitSystem` 组必须在词表里 ⇒ ⇒ ⇒ 前端不许再手写单位制（TODO-213）。
+
+    ⚠️ **为什么这是回归闸**：前端 `UnitSystemSwitch` 一旦改成从
+    `/meta/enums` 取词表 ⇒ ⇒ ⇒ 后端**漏了这一组** ⇒ ⇒ ⇒ 前端**静默退回**
+    fallback ⇒ ⇒ ⇒ ⇒ **页面看着正常** ⇒ ⇒ ⇒ ⇒ ⇒ 而「后端新增第三套单位制
+    时前端不会跟着变」这个缺口**又回来了** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 所以这里钉死。
+    """
+    r = await client.get("/api/v1/meta/enums", headers=_auth(sample_user_token))
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert "UnitSystem" in data, "单位制词表缺失 ⇒ ⇒ ⇒ 前端只能手写（TODO-213 回归）"
+    values = [item["value"] for item in data["UnitSystem"]]
+    assert values == ["SI", "US"], f"单位制词表变了：{values}"
+    labels = {item["value"]: item["label"] for item in data["UnitSystem"]}
+    assert labels["SI"] and labels["US"], "词表项必须有中文 label"

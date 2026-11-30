@@ -3283,7 +3283,7 @@
           "meta"
         ],
         "summary": "Get Enums",
-        "description": "19 组枚举字典；前端 StateBadge / Select / 筛选用。",
+        "description": "20 组枚举字典；前端 StateBadge / Select / 筛选用。",
         "operationId": "get_enums_api_v1_meta_enums_get",
         "parameters": [
           {
@@ -29198,6 +29198,13 @@
             },
             "type": "array",
             "title": "Statepointcasetype"
+          },
+          "UnitSystem": {
+            "items": {
+              "$ref": "#/components/schemas/EnumItem"
+            },
+            "type": "array",
+            "title": "Unitsystem"
           }
         },
         "type": "object",
@@ -29220,10 +29227,11 @@
           "TwoPhaseCheck",
           "StreamDataMode",
           "StreamCaseType",
-          "StatePointCaseType"
+          "StatePointCaseType",
+          "UnitSystem"
         ],
         "title": "EnumsResponse",
-        "description": "19 组枚举字典响应（meta/enums 端点）。\n\n业务：一次性下发全部 enum 给前端（含 9 态/StreamSignStatus 等全部）；\n前端通过 enum_group 字段名查表，避免硬编码。"
+        "description": "20 组枚举字典响应（meta/enums 端点）。\n\n业务：一次性下发全部 enum 给前端（含 9 态/StreamSignStatus 等全部）；\n前端通过 enum_group 字段名查表，避免硬编码。"
       },
       "EquipLibSettleRequest": {
         "properties": {

@@ -110,6 +110,20 @@ else
   fi
 fi
 
+echo "=== ⑤ 每个前端路由都有手册落点（P10-E · D-E4 · TODO-215）"
+# ⚠️ 复用 ④ 解析出来的 `$py`（④ 的 if/elif/else **三个分支都赋值** ⇒ ⇒ ⇒ 一定已定义）
+if [[ -z "$py" ]]; then
+  echo "[SKIP] 找不到 python ⇒ ⇒ ⇒ 路由覆盖检查本机跑不了（CI 会跑）"
+else
+  if "$py" scripts/check_route_doc_coverage.py; then
+    echo "[OK]   路由 → 手册落点全覆盖"
+  else
+    echo "[FAIL] 有前端路由**没有手册落点** ⇒ ⇒ ⇒ 新增页面而不写手册 ⇒ ⇒ ⇒ 闸门必须拦" >&2
+    echo "       ⇒ ⇒ ⇒ 跑：$py scripts/check_route_doc_coverage.py 看缺哪几条" >&2
+    FAIL=1
+  fi
+fi
+
 if (( FAIL != 0 )); then
   echo ""
   echo "[FAIL] 文档交付物不完整 ⇒ ⇒ ⇒ SPEC §3.2.5「文档未完成不得合并 P10」" >&2

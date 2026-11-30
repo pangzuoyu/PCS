@@ -35,7 +35,7 @@ class EnumItem(BaseModel):
 
 
 class EnumsResponse(BaseModel):
-    """19 组枚举字典响应（meta/enums 端点）。
+    """20 组枚举字典响应（meta/enums 端点）。
 
     业务：一次性下发全部 enum 给前端（含 9 态/StreamSignStatus 等全部）；
     前端通过 enum_group 字段名查表，避免硬编码。
@@ -60,6 +60,7 @@ class EnumsResponse(BaseModel):
     StreamDataMode: list[EnumItem]
     StreamCaseType: list[EnumItem]
     StatePointCaseType: list[EnumItem]
+    UnitSystem: list[EnumItem]
 
 
 class PermissionItem(BaseModel):
@@ -186,7 +187,7 @@ class UiSchemaResponse(BaseModel):
 def get_enums(
     _user: Annotated[dict[str, Any], Depends(current_user)],
 ) -> EnumsResponse:
-    """19 组枚举字典；前端 StateBadge / Select / 筛选用。"""
+    """20 组枚举字典；前端 StateBadge / Select / 筛选用。"""
     data = meta_service.get_enums()
     return EnumsResponse(**data)
 

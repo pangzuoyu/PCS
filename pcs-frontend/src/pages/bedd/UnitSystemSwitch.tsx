@@ -16,7 +16,14 @@
  * ⚠️ **为什么**：切换是**看数据的姿势**（"这组数据按 psi 看一遍"），
  * 不是**改配置**⇒ ⇒ ⇒ 顺手写库 ⇒ ⇒ ⇒ ⇒ 用户下次进来发现默认变了、
  * 却不知道自己改过 ⇒ ⇒ ⇒ ⇒ 那就是「幽灵改动」。
+ *
+ * ## ⚠️ **词表从后端取**（TODO-213）
+ *
+ * 下拉的**选项**来自 `GET /meta/enums` 的 `UnitSystem` 组 ⇒ ⇒ ⇒
+ * 后端加一套单位制 ⇒ ⇒ ⇒ 前端**自动跟上** ⇒ ⇒ ⇒ ⇒ ⇒ 与其它词表（状态徽章等）同源
+ * ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
  */
+import { useEffect, useState } from 'react';
 import { Select, Space, Tag, Tooltip, Typography } from 'antd';
 
 import {
@@ -24,6 +31,22 @@ import {
   type UnitAwareField,
   type UnitSystem,
 } from '../../utils/units';
+import { metaApi } from '../../api/meta';
+
+/**
+ * **老后端兼容**用的兜底词表。
+ *
+ * ⚠️ **为什么保留手写**：后端**还没升级**时（滚动发布 / 混版本）`/meta/enums`
+ * **没有** `UnitSystem` 组 ⇒ ⇒ ⇒ 前端直接空掉下拉 ⇒ ⇒ ⇒ ⇒ 页面**用不了**
+ * ⇒ ⇒ ⇒ ⇒ ⇒ 所以「拉不到 ⇒ ⇒ ⇒ 退回这份」是**必需**的，不是冗余。
+ *
+ * ⚠️ **但它只是兜底**：新词表一到 ⇒ ⇒ ⇒ 下面的 `useEffect` 会**换掉**它
+ * ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+ */
+const FALLBACK_OPTIONS: { value: UnitSystem; label: string }[] = [
+  { value: 'SI', label: 'SI（kPa · ℃ · m）' },
+  { value: 'US', label: 'US（psi · ℉ · ft）' },
+];
 
 export interface UnitSystemSwitchProps {
   /** 当前生效的单位制（页面 state）。 */
@@ -47,6 +70,29 @@ export function UnitSystemSwitch({
   fields = [],
   projectDefault,
 }: UnitSystemSwitchProps): JSX.Element {
+  // ⚠️ **词表从后端取**（TODO-213）⇒ ⇒ ⇒ 「后端加一套单位制 ⇒ ⇒ ⇒ 前端自动跟上」
+  // ⇒ ⇒ ⇒ 拿不到 ⇒ ⇒ ⇒ 退回 `FALLBACK_OPTIONS`（老后端兼容）⇒ ⇒ ⇒ ⇒ 不阻断页面。
+  const [options, setOptions] = useState(FALLBACK_OPTIONS);
+  useEffect(() => {
+    let cancelled = false;
+    metaApi
+      .enums()
+      .then((res) => {
+        const group = res.UnitSystem;
+        // ⚠️ **不按已知值过滤** ⇒ ⇒ ⇒ 后端加第三套 ⇒ ⇒ ⇒ 前端**也要显示**
+        // ⇒ ⇒ ⇒ （过滤掉 = 前端跟不上的老问题，换个地方复发）
+        if (cancelled || !group || group.length === 0) return;
+        setOptions(group.map((item) => ({ value: item.value as UnitSystem, label: item.label })));
+      })
+      .catch(() => {
+        // ⚠️ **静默退回**（不是报错）⇒ ⇒ ⇒ 老后端 / 网络抖动 ⇒ ⇒ ⇒ 页面照能用
+        // ⇒ ⇒ ⇒ ⇒ 若这里抛错 ⇒ ⇒ ⇒ BEDD 页面直接白屏 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const convertible = fields.filter(
     (f) => f.unit_display && f.unit_display.factor !== 0,
   );
@@ -68,10 +114,7 @@ export function UnitSystemSwitch({
         value={value}
         style={{ width: 140 }}
         onChange={(next: UnitSystem) => onChange(next)}
-        options={[
-          { value: 'SI', label: 'SI（kPa · ℃ · m）' },
-          { value: 'US', label: 'US（psi · ℉ · ft）' },
-        ]}
+        options={options}
       />
       {projectDefault && projectDefault !== value ? (
         <Tag color="blue" data-testid="unit-system-override-tag">

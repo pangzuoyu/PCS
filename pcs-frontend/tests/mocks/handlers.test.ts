@@ -117,10 +117,10 @@ function validateAgainst(name: string, data: unknown) {
 }
 
 describe("meta seed fixture 形状 ↔ OpenAPI", () => {
-  it("enums — 19 组 + 9 态 + 颜色 icon + StreamDataMode/Case", () => {
+  it("enums — 20 组 + 9 态 + 颜色 icon + StreamDataMode/Case + UnitSystem", () => {
     const data = metaSeed.enums;
     validateAgainst("enums", data);
-    expect(Object.keys(data)).toHaveLength(19);
+    expect(Object.keys(data)).toHaveLength(20);
     expect(data.RecordSignStatus).toHaveLength(9);
     expect(data.RecordSignStatus[0].value).toBe("DRAFT");
     expect(data.RecordSignStatus[0].color).toBe("state-draft");
@@ -132,6 +132,13 @@ describe("meta seed fixture 形状 ↔ OpenAPI", () => {
     expect(data.StatePointCaseType.map((e) => e.value))
       .toEqual(["NORMAL", "MIN", "MAX", "ALTERNATE"]);
     expect(data.EquipmentStatus.map((e) => e.value)).toEqual(["N", "E", "D", "M", "F"]);
+    // ⚠️ **单位制**（TODO-213）⇒ ⇒ ⇒ mock seed 必须与后端**逐字**一致
+    // ⇒ ⇒ ⇒ 否则前端下拉的 label 与真后端**对不上** ⇒ ⇒ ⇒ ⇒ 用户看得见。
+    expect(data.UnitSystem.map((e) => e.value)).toEqual(["SI", "US"]);
+    expect(data.UnitSystem.map((e) => e.label)).toEqual([
+      "SI（kPa · ℃ · m）",
+      "US（psi · ℉ · ft）",
+    ]);
   });
 
   it("state-machine — transitions 字段 + allowed 9 态", () => {

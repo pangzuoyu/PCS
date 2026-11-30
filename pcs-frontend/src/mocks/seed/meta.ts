@@ -1,14 +1,14 @@
 /**
  * Meta seed fixture — 与 pcs-backend Task 4.5 V1.1 一致（P45-0-5）
  *
- * 19 组 enum + 13 事件状态机 + 7 角色权限矩阵 + 94 错误码
+ * 20 组 enum + 13 事件状态机 + 7 角色权限矩阵 + 94 错误码
  *
  * 与 backend meta_service.py 单一来源派生；前端 seed 在 MSW 离线开发时
  * 返同样的数据结构（前端能完全离线跑 13 组件 + SchemaForm）。
  *
  * ## 标注（2026-10-18，评审 #24 / TODO-041）
  *
- * 四个分片按**生成的 OpenAPI 类型**标注：`EnumsResponse` 的 19 个键是
+ * 四个分片按**生成的 OpenAPI 类型**标注：`EnumsResponse` 的 20 个键是
  * 全列举的 —— 后端加/删一组枚举，`tsc` 立刻红。这正是这份 fixture 最容易
  * 漂的地方（19 组枚举 + 22 条迁移 + 20 行权限矩阵），而 docstring 里
  * 「与 backend meta_service.py 单一来源派生」说的是**意图**，
@@ -55,6 +55,9 @@ const LABEL_ZH: Record<string, string> = {
   PUMP_SUCTION: "泵吸入管", PUMP_DISCHARGE: "泵排出管",
   SELF_FLOW: "自流", HEATING_STEAM: "蒸汽伴热", TWO_PHASE: "两相流",
   PASS: "合格", FAIL: "不合格", WARNING: "警告",
+  // ⚠️ **单位制**（TODO-213）—— 与后端 `meta_service._UNIT_SYSTEM_LABEL_ZH` 逐字一致
+  // ⇒ ⇒ ⇒ ⇒ ⇒ 后端改 label ⇒ ⇒ ⇒ 这里要跟着改 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+  SI: "SI（kPa · ℃ · m）", US: "US（psi · ℉ · ft）",
 };
 
 function enumToDict(values: string[], withMeta = false) {
@@ -101,6 +104,8 @@ export const metaSeed: {
     StreamDataMode: enumToDict(["CHEMICAL", "PETROLEUM", "SOLID"]),
     StreamCaseType: enumToDict(["NORMAL", "END_OF_RUN", "START_OF_RUN", "TURN_DOWN"]),
     StatePointCaseType: enumToDict(["NORMAL", "MIN", "MAX", "ALTERNATE"]),
+    // ⚠️ **单位制**（TODO-213）⇒ ⇒ ⇒ 前端下拉**不再手写** ⇒ ⇒ ⇒ 从这儿取
+    UnitSystem: enumToDict(["SI", "US"]),
   },
 
   // ⚠️ **R-19**：状态机 seed **不是手写的** —— 它由后端 `get_state_machine()`
