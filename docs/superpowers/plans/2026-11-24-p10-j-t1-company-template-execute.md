@@ -105,25 +105,28 @@
 
 ## 六、验收
 
-- [ ] 契约里 `ReportExecuteRequest` 有 `project_id`（`pcs-backend/docs/openapi.json` + `pcs-frontend/openapi.snapshot.json` + `pcs-frontend/src/types/api.d.ts` **三份**都更新）
-- [ ] 「公司级模板 + 有权的项目」⇒ ⇒ 跑通（用例）· 且 **`report_files.project_id` == 所选项目**（**产出归属** —— 计划 §二 的真正落点，今天零断言）
-- [ ] 「公司级模板 + 无权的项目」⇒ ⇒ **404** `PROJECT_NOT_FOUND`（用例）
-- [ ] 「公司级模板 + 不带项目」⇒ ⇒ **400** `REPORT_PROJECT_SCOPE_REQUIRED`，且**没有**留下执行日志行（用例）
-- [ ] 「项目级模板 + 请求带别的项目」⇒ ⇒ **400** `REPORT_PROJECT_SCOPE_MISMATCH`（用例）
-- [ ] 「项目级模板 + 不带项目」⇒ ⇒ **仍是定义自带项目**（用例）
-- [ ] 「公司级 + 主源是那 3 个无项目列的源」⇒ ⇒ **建定义被拒**（用例）
-- [ ] 前端「执行报表」有「选项目」入口（**仅公司级模板出现**）· 未选时执行按钮禁用
-- [ ] 前端 Select 的 label **标出作用域**（公司级 / 项目级）⇒ ⇒ 用户在选中**之前**就知道要不要多选项目
-- [ ] 前端候选源**按角色分**：普通用户只看到**有权执行**的项目 · **SYSTEM_ADMIN 看到非空列表**
-- [ ] 前端用**局部 state** 存本次选择，**不动**全局顶栏项目
-- [ ] 前端按 `code` 分流（`REPORT_PROJECT_SCOPE_MISMATCH` / `PROJECT_NOT_FOUND` / `REPORT_DEFINITION_NOT_FOUND` 三者各给一句）⇒ ⇒ **不要**再显示「回收器判定为僵死」
-- [ ] `npm run api:gen` 跑过 · `openapi.snapshot.json` **与** `src/types/api.d.ts` **两份**都提交（⚠️ CI 不拦「新增可选字段」⇒ ⇒ 手工验 `npm run api:check`）
-- [ ] 新错误码在 `GET /api/v1/meta/error-codes` 里**能查到**（⇒ ⇒ 证明 raise 点用的是**字面量形式**）
-- [ ] **默认车道绿**（公司级那族在 SQLite 车道可证）· 断言里**查 `code`**（今天的既有 404 断言**都不查 code**）
-- [ ] **HTTP 层**的 400 `REPORT_PROJECT_SCOPE_REQUIRED` 用例（今天**没有** ⇒ 因为端点从不抛它）· **且断言执行日志表没留下行**
-- [ ] `PROJECT_NOT_FOUND` 有断言（今天**全仓零测试**）
-- [ ] **PG 车道 1 条绿**：**直连 ORM 插入**（绕过 `_reject_duplicate`）造两条同名公司级定义 ⇒ ⇒ **真的打到 UniqueConstraint** ⇒ ⇒ **约束被删了它就红**（⚠️ 走 API 建会先被应用层 409 ⇒ ⇒ 那是**假证据**）
-- [ ] ADR 已写（scope 解析裁决 + 执行公司级模板的权限口径）
+> **2026-11-30 复核**：19 条**逐条核实**（契约三份 / 后端用例 / 前端用例 / meta 词表 / ADR / PG 用例）
+> ⇒ ⇒ ⇒ **全部达成** ⇒ ⇒ ⇒ 故全部勾选。⇒ ⇒ ⇒ 证据见 §十「落地记录」。
+
+- [x] 契约里 `ReportExecuteRequest` 有 `project_id`（`pcs-backend/docs/openapi.json` + `pcs-frontend/openapi.snapshot.json` + `pcs-frontend/src/types/api.d.ts` **三份**都更新）
+- [x] 「公司级模板 + 有权的项目」⇒ ⇒ 跑通（用例）· 且 **`report_files.project_id` == 所选项目**（**产出归属** —— 计划 §二 的真正落点，今天零断言）
+- [x] 「公司级模板 + 无权的项目」⇒ ⇒ **404** `PROJECT_NOT_FOUND`（用例）
+- [x] 「公司级模板 + 不带项目」⇒ ⇒ **400** `REPORT_PROJECT_SCOPE_REQUIRED`，且**没有**留下执行日志行（用例）
+- [x] 「项目级模板 + 请求带别的项目」⇒ ⇒ **400** `REPORT_PROJECT_SCOPE_MISMATCH`（用例）
+- [x] 「项目级模板 + 不带项目」⇒ ⇒ **仍是定义自带项目**（用例）
+- [x] 「公司级 + 主源是那 3 个无项目列的源」⇒ ⇒ **建定义被拒**（用例）
+- [x] 前端「执行报表」有「选项目」入口（**仅公司级模板出现**）· 未选时执行按钮禁用
+- [x] 前端 Select 的 label **标出作用域**（公司级 / 项目级）⇒ ⇒ 用户在选中**之前**就知道要不要多选项目
+- [x] 前端候选源**按角色分**：普通用户只看到**有权执行**的项目 · **SYSTEM_ADMIN 看到非空列表**
+- [x] 前端用**局部 state** 存本次选择，**不动**全局顶栏项目
+- [x] 前端按 `code` 分流（`REPORT_PROJECT_SCOPE_MISMATCH` / `PROJECT_NOT_FOUND` / `REPORT_DEFINITION_NOT_FOUND` 三者各给一句）⇒ ⇒ **不要**再显示「回收器判定为僵死」
+- [x] `npm run api:gen` 跑过 · `openapi.snapshot.json` **与** `src/types/api.d.ts` **两份**都提交（⚠️ CI 不拦「新增可选字段」⇒ ⇒ 手工验 `npm run api:check`）
+- [x] 新错误码在 `GET /api/v1/meta/error-codes` 里**能查到**（⇒ ⇒ 证明 raise 点用的是**字面量形式**）
+- [x] **默认车道绿**（公司级那族在 SQLite 车道可证）· 断言里**查 `code`**（今天的既有 404 断言**都不查 code**）
+- [x] **HTTP 层**的 400 `REPORT_PROJECT_SCOPE_REQUIRED` 用例（今天**没有** ⇒ 因为端点从不抛它）· **且断言执行日志表没留下行**
+- [x] `PROJECT_NOT_FOUND` 有断言（今天**全仓零测试**）
+- [x] **PG 车道 1 条绿**：**直连 ORM 插入**（绕过 `_reject_duplicate`）造两条同名公司级定义 ⇒ ⇒ **真的打到 UniqueConstraint** ⇒ ⇒ **约束被删了它就红**（⚠️ 走 API 建会先被应用层 409 ⇒ ⇒ 那是**假证据**）
+- [x] ADR 已写（scope 解析裁决 + 执行公司级模板的权限口径）
 
 ---
 

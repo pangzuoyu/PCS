@@ -2332,6 +2332,31 @@ admin 腿**真跑起来**会不会空、会不会 401，**没有端到端证据*
 
 ---
 
+## TODO-213: `meta/enums` **缺 `UnitSystem` 组** ⇒ ⇒ ⇒ 前端**手写**单位制词表 🟡
+
+**来源**：2026-11-30 · P10-K 计划的验收逐条复核（§六 第 16 条）
+
+**现状**：`GET /api/v1/meta/enums` 返回 **19 组**枚举（`meta_service.get_enums()`
+是一个**手写的 dict**）⇒ ⇒ ⇒ **没有** `UnitSystem` 组
+⇒ ⇒ ⇒ 而前端 `src/pages/bedd/UnitSystemSwitch.tsx:71-73` 把
+`SI（kPa · ℃ · m）` / `US（psi · ℉ · ft）` **手写**在组件里
+⇒ ⇒ ⇒ ⇒ 计划要的「前端从它取词表（**不手写**）」**没达成**
+⇒ ⇒ ⇒ ⇒ 后端加一个词表值（将来 SI/US 之外再加一套）⇒ ⇒ ⇒ 前端**不会跟着变**
+⇒ ⇒ ⇒ ⇒ ⇒ 而前端各处状态徽章（`StateBadge` 等）**都是从 meta/enums 取的**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 这一个**成了唯一的例外**。
+
+**要做的**：① `app/services/meta_service.py::get_enums()` 加
+`"UnitSystem": _enum_to_dict(UnitSystem, with_meta=False)`（`UnitSystem`
+在 `app/models/enums.py:200`）⇒ ⇒ ② 前端 `metaApi` 加 `enums()`
+（`GET /meta/enums`）⇒ ⇒ ③ `UnitSystemSwitch` 改成**从它取**，
+拉失败时**退回**当前的 SI/US（老后端兼容）⇒ ⇒ ④ mock 的
+`/api/v1/meta/enums` 补这一组 ⇒ ⇒ ⑤ 契约**不变**（`meta/enums` 的响应模型
+已是 `EnumsResponse` ⇒ ⇒ ⇒ 只多一组 key）。
+
+**归属**：小批（前端一处 + 后端一处 + mock 一处）⇒ ⇒ ⇒ 可与下一批搭车
+
+---
+
 ## TODO-212: **生产镜像重建**未在本机完成 ⇒ ⇒ ⇒ 新 Dockerfile **未经真镜像验证** 🟠
 
 **来源**：2026-11-30 · P10-C 评审批（#1 / #3 / #26 的配套）
@@ -2534,3 +2559,4 @@ admin 腿**真跑起来**会不会空、会不会 401，**没有端到端证据*
 | `TODO-210` | ✅ **已关闭**（2026-11-25 · P10-K · TODO-210 批：D1 模板默认单位制 + D3 BEDD 默认值**落库**（迁移 `p10_007`）· D2 已把「默认模块启用状态」**划掉**）| 2026-11-25 |
 | `TODO-211` | 「测试报告页」的**页面形态待裁** ⇒ ⇒ P10-C 的 T1e **本批不实现**（产品裁决）| 2026-11-30 |
 | `TODO-212` | **生产镜像重建**未在本机完成 ⇒ ⇒ ⇒ 新 Dockerfile **未经真镜像验证**（其余 4 项已实测 ✔）| 2026-11-30 |
+| `TODO-213` | `meta/enums` 缺 `UnitSystem` 组 ⇒ ⇒ ⇒ 前端**手写**单位制词表（P10-K 验收唯一未达成项）| 2026-11-30 |
