@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-30T12:16:01.588Z",
-    "fileCount": 1545,
+    "lastScanned": "2026-11-30T14:35:03.567Z",
+    "fileCount": 1546,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "70282171cd352b230436c0dd804e2a86ad81c23e50ff8835c9552badd4ba4566",
-    "storeUpdatedAt": "2026-11-30T12:16:01.602Z",
-    "rootHash": "acddf5376d891fae"
+    "renderedHash": "ccdfc768d29b2ab07b242a4f99db758e9b185922b1a0ec263ff23c7f3aaddf4a",
+    "storeUpdatedAt": "2026-11-30T14:35:03.580Z",
+    "rootHash": "a123f7ed1cb4db41"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -53158,11 +53158,11 @@
     },
     "pcs-backend/Dockerfile": {
       "description": "Docker container definition",
-      "tokens": 1796,
-      "hash": "3a9b43379e4f1c5a",
-      "size": 10208,
-      "mtimeMs": 1796040288931.4949,
-      "updatedAt": "2026-11-30T12:04:48.991Z",
+      "tokens": 1977,
+      "hash": "8d60c5656dc27496",
+      "size": 11527,
+      "mtimeMs": 1796049303513.5537,
+      "updatedAt": "2026-11-30T14:35:03.566Z",
       "source": "hook"
     },
     "pcs-backend/scripts/compose_lane_lock.sh": {
@@ -55805,6 +55805,15 @@
           "tokens": 110
         }
       ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md": {
+      "description": "QA 报告 · TODO-212 生产镜像真机验证 · 2026-11-30",
+      "tokens": 523,
+      "hash": "6b4f93eb244e8dc0",
+      "size": 3260,
+      "mtimeMs": 1796049275706.1309,
+      "updatedAt": "2026-11-30T14:34:35.760Z",
+      "source": "hook"
     }
   }
 }

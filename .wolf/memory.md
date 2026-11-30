@@ -4576,3 +4576,5 @@
 | 20:12 | Created pcs-backend/tests/scripts/test_check_route_doc_coverage.py | — | ~1698 |
 | 20:12 | Edited pcs-backend/tests/scripts/test_check_route_doc_coverage.py | 3→3 lines | ~40 |
 | 20:16 | Edited pcs-frontend/src/utils/units.ts | expanded (+11 lines) | ~136 |
+| 22:34 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md | — | ~558 |
+| 22:35 | Edited pcs-backend/Dockerfile | expanded (+12 lines) | ~232 |
