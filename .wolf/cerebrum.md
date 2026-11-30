@@ -57,7 +57,7 @@
 | **B 数据 · 迁移 · 事务** | 22 | savepoint / get-or-create / 加锁 / FOR UPDATE / populate_existing / 回滚 / expire / 迁移 / FK / 唯一约束 / 布尔 / 硬上限 / project_id |
 | **C 测试 · 守门 · 假绿** | 29 | 假绿 / 变异 / 观测 / 正向对照 / strict_client / SQLite / 注释骗人 / docstring / 守卫 / 断言 / 到达 / inode / **棘轮自己有洞** / **变异要跑对文件** |
 | **D 前端 · 契约派生 · 可空性** | 17 | 词表 / 契约派生 / mock / 可空性 / rowKey / 选中集 / 权威 / 类型检查 / 手写类型 / or 兜底 / **DeepKeys 被数组污染** |
-| **E 工具 · 命令 · 浏览器** | 8 (+4 延伸) | 退出码 / 管道 / CI 步骤 / 基线 / page.goto / @eN / 空转 / 门禁 / **抓不到 ≠ 没发生** / URL 过滤 / 掉登录 |
+| **E 工具 · 命令 · 浏览器** | 9 (+4 延伸) | 退出码 / 管道 / CI 步骤 / 基线 / page.goto / @eN / 空转 / 门禁 / **抓不到 ≠ 没发生** / URL 过滤 / 掉登录 / **uv lock 镜像** / pypi |
 | **F 流程 · 断言 · 协作** | 14 | 断言前先实测 / grep 既存 / 口径 / 评审结论 / 落点 / 逃生口 / 反向变更 / 真实可判定 |
 | **G 领域 · 技术速查** | 10 (+1 指针) | Alias / chemicals / IAPWS / PropertyAutoCompleter / JSONB / mixin 必填 / API 520 / GB/T 12241 / Two-Point Omega / SIM 范围 |
 
@@ -1487,6 +1487,37 @@ server ⇒ 「真后端」用例**打到 MSW** ⇒ **假绿**（看着通过，�
 ⇒ **两个 server 各起各的**（`webServer` 数组）+ **每个 project 各自的 `baseURL`**
 ⇒ 「真后端」在**结构上不可能**是 mock。
 ⚠️ 同族：**通道相关的开关要能「结构性地」保证**，别指望操作者记得带 env。
+
+#### **`uv lock` 走官方源会超时 ⇒ ⇒ ⇒ 用镜像解析 + 手工把 URL 改回官方域名**（2026-11-30 · P10-E · E3）
+
+本机 **`pypi.org/simple` 不可达**（实测 connection reset / 超时）⇒ ⇒ ⇒
+`uv lock` / `uv add` 跑不完（`timeout 550` 被打死 ⇒ **exit 124**）
+⇒ ⇒ ⇒ 但 **`pypi.org/pypi/<pkg>/<ver>/json`（JSON API）可达**
+⇒ ⇒ ⇒ 且 **`files.pythonhosted.org`（CDN）可达** ⇒ ⇒ ⇒ ⇒ ⇒ **官方源不是全挂，是「索引挂」**。
+
+⇒ ⇒ ⇒ 配方（三步）：
+① `UV_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ uv lock`
+   ⇒ ⇒ ⇒ **阿里镜像是 pypi 的纯透传**（`packages/<xx>/<yy>/…` 路径 + sha256
+   ⇒ ⇒ ⇒ 与官方 JSON API **逐字一致**）⇒ ⇒ ⇒ ⇒ ⇒ 解析结果**可信**；
+② 解析完把 URL **改回官方域名** ⇒ ⇒ ⇒ ⇒ ⇒
+   `https://mirrors.aliyun.com/pypi/simple/` → `https://pypi.org/simple`
+   `https://mirrors.aliyun.com/pypi/packages/` → `https://files.pythonhosted.org/packages/`
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **仓库里不留镜像**（写死第三方源是**信任决策**，不是便利）；
+③ ⚠️ **本机 uv 0.11.2 写的锁会丢 `size` / `upload-time` 字段**
+   ⇒ ⇒ ⇒ ⇒ ⇒ 全量重写 ⇒ ⇒ ⇒ ⇒ ⇒ diff **1792 行**（纯噪声）
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **正确做法 = 只把新增的包块搬进旧锁**
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 本次 **4 个包**
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （attrs / interrogate / py / tabulate）
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **diff 130 行**。
+
+⚠️ **搬包块必须把新增包的「全部传递依赖」一起搬** ⇒ ⇒ ⇒
+第一次只搬了 3 个（漏了 `attrs`）⇒ ⇒ ⇒ `uv lock --check` 报
+「Dependency `attrs` has missing `source` field but has more than one matching package」
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **判据 = `uv lock --check` exit 0**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （不是「看起来对」）
+
+⚠️ `size` / `upload-time` 要从**官方 JSON API**取（镜像的 simple 索引**不提供**这两个字段）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 用 `curl` 取（`urllib` 会被 reset）。
 
 ### F 流程 · 断言 · 协作
 

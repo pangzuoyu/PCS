@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T04:43:06.084Z
-> Files: 1524 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T08:11:12.917Z
+> Files: 1539 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -156,7 +156,7 @@
 
 ## .github/workflows/
 
-- `check-api-drift.yml` — F-P3-002 集成: check-api-drift.sh + check_migration_idempotency.sh CI (~1298 tok)
+- `check-api-drift.yml` — F-P3-002 集成: check-api-drift.sh + check_migration_idempotency.sh CI (~1560 tok)
 
 ## .gstack/
 
@@ -213,6 +213,7 @@
 - `qa-report-pcs-frontend-2026-11-25-p10k.md` — QA 报告 —— P10-K（SPEC §7.5 项目向导 · 25 个任务）（2026-11-25） (~1929 tok)
 - `qa-report-pcs-frontend-2026-11-25-todo210.md` — QA 报告 —— TODO-210 批（D1 模板默认单位制 + D3 BEDD 默认值落库）（2026-11-25） (~1058 tok)
 - `qa-report-pcs-frontend-2026-11-30-p10c-review-fixes.md` — QA 报告 —— P10-C 评审修复批（ce-code-review 的 29 条发现）（2026-11-30） (~15492 tok)
+- `qa-report-pcs-frontend-2026-11-30-p10e-docs.md` — QA 报告 · P10-E（用户文档 + 知识转移）· 2026-11-30 (~1270 tok)
 - `qa-report-pcs-frontend-per-batch-2026-09-16.md` — PCS Frontend Per-Batch QA Report (~1293 tok)
 
 ## .superpowers/sdd/
@@ -399,6 +400,7 @@
 
 ## docs/
 
+- `ARCHITECTURE.md` — PCS 架构文档 (~2642 tok)
 - `ce-code-review-p5-p6-summary.md` — ce-code-review P5+P6 全范围 Summary (~1831 tok)
 - `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~1010 tok)
 - `P45-BATCH3-TYPE-MIGRATION.md` — P45 BATCH3 前端类型手动迁移登记 (~248 tok)
@@ -449,6 +451,7 @@
 - `PCS-T5-R1-ACCEPTANCE-2026-10-02.md` — PCS T5 ≤2% 验收报告 — F-P0-001 R1 综合能耗汇总 (~978 tok)
 - `PCS-UI-SPEC.md` (~23798 tok)
 - `PROD-CHECKLIST-F-P3-001-2026-10-02.md` — F-P3-001 Production 前置 Checklist (~1321 tok)
+- `RUNBOOK.md` — PCS Runbook（运维手册） (~3730 tok)
 - `sprint3-plan-2026-10-02.md` — Sprint 3 计划: Production 前置 + Audit 可观测性 (~5668 tok)
 - `sprint4-plan-2026-10-05.md` — Sprint 4 计划：供应商数据闭环 + 事件骨架 + 真实算例验收 (2026-10-05) (~2408 tok)
 - `tasks.md` — tasks.md — PCS 工艺计算 + 代码债务分类跟踪 (~4357 tok)
@@ -491,7 +494,7 @@
 - `0051-report-execution-scope-resolution.md` — ADR-0051：报表执行的项目作用域解析 —— 公司级模板「执行时选项目」 (~1821 tok)
 - `ADR-0023：EquipmentTypeCode项目级可配置.md` (~927 tok)
 - `ADR-P8-004：报表任务队列与文件生命周期.md` — ADR-P8-004：报表任务队列隔离与文件生命周期 (~1231 tok)
-- `README.md` — Project documentation (~298 tok)
+- `README.md` — Project documentation (~704 tok)
 
 ## docs/adr/signatures/
 
@@ -604,6 +607,12 @@
 
 - `p45-contract-reconciliation-2026-09-16.md` — 后端 ↔ PCS-UI-SPEC 契约对账报告 (~1285 tok)
 
+## docs/manual/
+
+- `admin-guide.md` — PCS 管理员手册 (~2027 tok)
+- `faq.md` — PCS 常见问题（FAQ） (~2101 tok)
+- `user-guide.md` — PCS 用户手册 (~2378 tok)
+
 ## docs/p6-gate-reports/
 
 - `gate-01-open-channel-api.json` (~179 tok)
@@ -707,10 +716,18 @@
 - `2026-11-24-p10-j-t1-company-template-execute.md` — P10-J-T1 · 公司级模板「执行时选项目」 —— 计划 (~5081 tok)
 - `2026-11-24-p10-j-t2-reject-action.md` — P10-J-T2 · 「拒绝 / 打回」动作 —— 计划 (~873 tok)
 - `2026-11-24-p10-k-spec75-project-wizard.md` — P10-K · SPEC §7.5 项目向导 —— 计划 (~8421 tok)
+- `2026-11-30-p10-batch-e-docs-knowledge-transfer.md` — P10-E 实施计划：用户文档 + 知识转移（10.5 + 10.6）· 2026-11-30 (~2241 tok)
 
 ## docs/superpowers/specs/
 
 - `2026-09-02-p2-plan-design.md` — P2 Plan Design (~2715 tok)
+
+## docs/training/
+
+- `course-outline.md` — PCS 培训课件大纲 (~1456 tok)
+- `instructor-guide.md` — PCS 培训讲师手册 (~1168 tok)
+- `practice-data.md` — PCS 培训练习数据（**指针**） (~932 tok)
+- `video-script.md` — PCS 操作视频脚本 (~1150 tok)
 
 ## infra/ldap/
 
@@ -1360,7 +1377,7 @@
 - `.dockerignore` — ⚠️ **这个文件是「镜像不装凭据」的闸**（P10-C · 评审 #3 · P0/P1） (~385 tok)
 - `.tmp_probe_write.txt` (~2 tok)
 - `Dockerfile` — Docker container definition (~1369 tok)
-- `pyproject.toml` — ", "**/migrations/**"] (~1088 tok)
+- `pyproject.toml` — ", "**/migrations/**"] (~1382 tok)
 
 ## pcs-backend/alembic/
 
@@ -1672,6 +1689,7 @@
 - `audit_list_endpoints.py` — **守卫覆盖审计**的端点枚举（P10-F · F3）。 (~3639 tok)
 - `backup_restore_drill.py` — 备份**演练**：把库 dump 出来 ⇒ 再恢复到一个临时库 ⇒ ⇒ **验证恢复出来的库能用**。 (~3350 tok)
 - `build_report_font.py` — 从 OFL 可变字体派生 reportlab 能用的静态 CJK 字体。 (~995 tok)
+- `check_docstring_coverage.py` — **代码注释覆盖率**闸门（双 gate）—— P10-E · E3 · SPEC §3.2.6（P10-KT-001）。 (~1223 tok)
 - `check_migration_idempotency.py` — 检查 alembic migrations 是否用 if_exists / if_not_exists (F-P3-002 fix). (~1778 tok)
 - `check_openapi_payload_coverage.py` — API 载荷结构覆盖率闸 —— 前端类型能不能自动生成，就看这里。 (~1243 tok)
 - `check_payload_model_coverage.py` — 描述文本覆盖率闸 —— 本体论 §3.4 约束② 的可落地形态. (~1620 tok)
@@ -1681,6 +1699,7 @@
 - `compose_test_stack.sh` — **真跑一遍**测试栈（migrate + seed）并**直查库**验证结果。 (~1298 tok)
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)
 - `gen_compact_orm.py` — 从 ORM metadata 生成 `docs/schema_compact_orm.md`（TODO-103 · P9B-3 · T1）。 (~1644 tok)
+- `gen_module_dependencies.py` — /*.py` ⇒ ⇒ ⇒ 返回 (层→层依赖, 模块→模块依赖)。""" (~1785 tok)
 - `migrate_legacy_user_ids.py` — 迁移「遗留账号」（`user_id` ≠ 派生值）⇒ ⇒ 授权与审计都转到派生 id。 (~4854 tok)
 - `p7_open_009_t0_seed_energy_conversion_factors.py` — t**) GB 30251-2024 附录A 序号4 — " (~3764 tok)
 - `p7_open_012_t5_r1_verification.py` — P7 Sprint 2 T5 ≤2% 验收脚本（蜡油加氢 XLS R1 重算对比）。 (~4491 tok)
@@ -1895,6 +1914,7 @@
 - `lane_script_body.py` — 脚本「可执行部分」的**一处真相源**（P10-F · 评审 #27）。 (~419 tok)
 - `test_audit_list_endpoints.py` — 守卫覆盖审计的端点枚举脚本（P10-F · F3）的守卫。 (~1961 tok)
 - `test_backup_restore_drill.py` — 备份演练脚本的守卫（P10-C · T1 · 评审 #18 / #21 / #27）。 (~2297 tok)
+- `test_check_docstring_coverage.py` — 注释覆盖率闸门脚本的守卫（P10-E · E3 · SPEC §3.2.6）。 (~814 tok)
 - `test_check_migration_idempotency.py` — F-P3-002 fix: 测试 check_migration_idempotency 脚本行为. (~1748 tok)
 - `test_check_openapi_payload_coverage.py` — API 载荷结构覆盖率闸的测试. (~957 tok)
 - `test_check_payload_model_coverage.py` — 覆盖率闸 check_payload_model_coverage 的测试. (~975 tok)
@@ -2427,6 +2447,7 @@
 
 ## scripts/
 
+- `check_docs_complete.sh` — 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6） (~863 tok)
 - `slim_todos.py` — TODOS.md 瘦身 —— 把**已关闭**的条目搬进归档文件，正文只留**还开着**的。 (~2666 tok)
 
 ## spec/

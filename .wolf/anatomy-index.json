@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-30T04:43:06.084Z",
-    "fileCount": 1524,
+    "lastScanned": "2026-11-30T08:11:12.917Z",
+    "fileCount": 1539,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "5f2f8ad3cb575abd076c62e35151e3c596e2afd414f306da584f0f3b48f94851",
-    "storeUpdatedAt": "2026-11-30T04:43:06.097Z",
-    "rootHash": "a2835e492cede6e4"
+    "renderedHash": "0ef73d0d96d55149cc08854a35a1d19d1887e268c57d29edace1341eff98fa12",
+    "storeUpdatedAt": "2026-11-30T08:11:12.930Z",
+    "rootHash": "b6e8ceac2a251456"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -1086,11 +1086,11 @@
     },
     "docs/adr/README.md": {
       "description": "Project documentation",
-      "tokens": 298,
-      "hash": "04119099eb83c4ef",
-      "size": 2258,
-      "mtimeMs": 1795566322147.135,
-      "updatedAt": "2026-11-25T00:25:22.194Z",
+      "tokens": 704,
+      "hash": "65f154d31f3f5c44",
+      "size": 4950,
+      "mtimeMs": 1796025422660.128,
+      "updatedAt": "2026-11-30T07:57:02.711Z",
       "source": "hook"
     },
     "docs/adr/signatures/0028-acceptance-resolution.md": {
@@ -12436,11 +12436,11 @@
     },
     ".github/workflows/check-api-drift.yml": {
       "description": "F-P3-002 集成: check-api-drift.sh + check_migration_idempotency.sh CI",
-      "tokens": 1298,
-      "hash": "4b31c001778ac1db",
-      "size": 5404,
-      "mtimeMs": 1791863113091.6729,
-      "updatedAt": "2026-10-13T03:45:13.144Z",
+      "tokens": 1560,
+      "hash": "793da7e28b6790e6",
+      "size": 6777,
+      "mtimeMs": 1796024738088.9102,
+      "updatedAt": "2026-11-30T07:45:38.140Z",
       "source": "hook"
     },
     "docs/sprint3-plan-2026-10-02.md": {
@@ -40898,11 +40898,11 @@
     },
     "pcs-backend/pyproject.toml": {
       "description": "\", \"**/migrations/**\"]",
-      "tokens": 1088,
-      "hash": "adc9525d852e864c",
-      "size": 5389,
-      "mtimeMs": 1795479705038.4387,
-      "updatedAt": "2026-11-24T00:21:45.091Z",
+      "tokens": 1382,
+      "hash": "806e8dc466ad1fac",
+      "size": 6918,
+      "mtimeMs": 1796026272855.3525,
+      "updatedAt": "2026-11-30T08:11:12.916Z",
       "source": "hook"
     },
     "pcs-frontend/tests/components/common/StateBadge.test.tsx": {
@@ -55258,6 +55258,259 @@
       "size": 124579,
       "mtimeMs": 1796013786033.0303,
       "updatedAt": "2026-11-30T04:43:06.084Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-11-30-p10-batch-e-docs-knowledge-transfer.md": {
+      "description": "P10-E 实施计划：用户文档 + 知识转移（10.5 + 10.6）· 2026-11-30",
+      "tokens": 2241,
+      "hash": "c5dff44776e8f4a3",
+      "size": 14041,
+      "mtimeMs": 1796025492824.913,
+      "updatedAt": "2026-11-30T07:58:12.872Z",
+      "source": "hook"
+    },
+    "pcs-backend/scripts/check_docstring_coverage.py": {
+      "description": "**代码注释覆盖率**闸门（双 gate）—— P10-E · E3 · SPEC §3.2.6（P10-KT-001）。",
+      "tokens": 1223,
+      "hash": "c5dd463444c9d2c2",
+      "size": 5467,
+      "mtimeMs": 1796022949871.8804,
+      "updatedAt": "2026-11-30T07:15:49.924Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_interrogate_config",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 64,
+          "tokens": 80
+        },
+        {
+          "name": "_fail_under",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 73,
+          "tokens": 77
+        },
+        {
+          "name": "_core_dirs",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 81,
+          "tokens": 81
+        },
+        {
+          "name": "_run_gate",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 115,
+          "tokens": 336
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 136,
+          "tokens": 170
+        }
+      ]
+    },
+    "pcs-backend/tests/scripts/test_check_docstring_coverage.py": {
+      "description": "注释覆盖率闸门脚本的守卫（P10-E · E3 · SPEC §3.2.6）。",
+      "tokens": 814,
+      "hash": "5f96cab5f589875b",
+      "size": 3809,
+      "mtimeMs": 1796023525662.8774,
+      "updatedAt": "2026-11-30T07:25:25.716Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_threshold_and_core_dirs_come_from_pyproject",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 29,
+          "tokens": 103
+        },
+        {
+          "name": "test_the_configured_core_dirs_all_exist",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 39,
+          "tokens": 104
+        },
+        {
+          "name": "test_fail_under_is_at_least_the_spec_threshold",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 44,
+          "tokens": 51
+        },
+        {
+          "name": "test_a_failing_gate_returns_non_zero",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 62,
+          "tokens": 196
+        },
+        {
+          "name": "test_a_missing_tool_is_fail_closed",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 74,
+          "tokens": 101
+        },
+        {
+          "name": "test_both_gates_pass_returns_zero",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 83,
+          "tokens": 86
+        }
+      ]
+    },
+    "pcs-backend/scripts/gen_module_dependencies.py": {
+      "description": "/*.py` ⇒ ⇒ ⇒ 返回 (层→层依赖, 模块→模块依赖)。\"\"\"",
+      "tokens": 1785,
+      "hash": "c12fe6fcb67dd434",
+      "size": 7257,
+      "mtimeMs": 1796023839024.3538,
+      "updatedAt": "2026-11-30T07:30:39.074Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_layers",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 46,
+          "tokens": 37
+        },
+        {
+          "name": "_module_name",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 54,
+          "tokens": 70
+        },
+        {
+          "name": "collect",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 86,
+          "tokens": 388
+        },
+        {
+          "name": "render",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 150,
+          "tokens": 656
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 151,
+          "endLine": 182,
+          "tokens": 299
+        }
+      ]
+    },
+    "docs/ARCHITECTURE.md": {
+      "description": "PCS 架构文档",
+      "tokens": 2642,
+      "hash": "c04ac7e274705159",
+      "size": 14258,
+      "mtimeMs": 1796024130927.0996,
+      "updatedAt": "2026-11-30T07:35:30.981Z",
+      "source": "hook"
+    },
+    "docs/RUNBOOK.md": {
+      "description": "PCS Runbook（运维手册）",
+      "tokens": 3730,
+      "hash": "6fc0beb3ffa5d5c8",
+      "size": 22990,
+      "mtimeMs": 1796024333301.847,
+      "updatedAt": "2026-11-30T07:38:53.348Z",
+      "source": "hook"
+    },
+    "docs/manual/user-guide.md": {
+      "description": "PCS 用户手册",
+      "tokens": 2378,
+      "hash": "f8d18fcf911c5ba8",
+      "size": 16623,
+      "mtimeMs": 1796024404713.2036,
+      "updatedAt": "2026-11-30T07:40:04.771Z",
+      "source": "hook"
+    },
+    "docs/manual/admin-guide.md": {
+      "description": "PCS 管理员手册",
+      "tokens": 2027,
+      "hash": "7c0852f7b5e8d0f8",
+      "size": 13061,
+      "mtimeMs": 1796024450880.8218,
+      "updatedAt": "2026-11-30T07:40:50.928Z",
+      "source": "hook"
+    },
+    "docs/manual/faq.md": {
+      "description": "PCS 常见问题（FAQ）",
+      "tokens": 2101,
+      "hash": "55bc61620d3b2662",
+      "size": 15825,
+      "mtimeMs": 1796024521316.2844,
+      "updatedAt": "2026-11-30T07:42:01.362Z",
+      "source": "hook"
+    },
+    "docs/training/course-outline.md": {
+      "description": "PCS 培训课件大纲",
+      "tokens": 1456,
+      "hash": "a804429310401b1e",
+      "size": 10749,
+      "mtimeMs": 1796024563054.9895,
+      "updatedAt": "2026-11-30T07:42:43.104Z",
+      "source": "hook"
+    },
+    "docs/training/video-script.md": {
+      "description": "PCS 操作视频脚本",
+      "tokens": 1150,
+      "hash": "53851561328fe802",
+      "size": 8782,
+      "mtimeMs": 1796024588396.818,
+      "updatedAt": "2026-11-30T07:43:08.452Z",
+      "source": "hook"
+    },
+    "docs/training/practice-data.md": {
+      "description": "PCS 培训练习数据（**指针**）",
+      "tokens": 932,
+      "hash": "4bea9ba9d42d178a",
+      "size": 6036,
+      "mtimeMs": 1796024608090.689,
+      "updatedAt": "2026-11-30T07:43:28.141Z",
+      "source": "hook"
+    },
+    "docs/training/instructor-guide.md": {
+      "description": "PCS 培训讲师手册",
+      "tokens": 1168,
+      "hash": "98cb46c32fd2be3e",
+      "size": 8754,
+      "mtimeMs": 1796024639429.4897,
+      "updatedAt": "2026-11-30T07:43:59.481Z",
+      "source": "hook"
+    },
+    "scripts/check_docs_complete.sh": {
+      "description": "文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6）",
+      "tokens": 863,
+      "hash": "472c4adb06b2865f",
+      "size": 4511,
+      "mtimeMs": 1796024722168.999,
+      "updatedAt": "2026-11-30T07:45:22.216Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-p10e-docs.md": {
+      "description": "QA 报告 · P10-E（用户文档 + 知识转移）· 2026-11-30",
+      "tokens": 1270,
+      "hash": "0711d95c882bf5d2",
+      "size": 7270,
+      "mtimeMs": 1796026196987.8022,
+      "updatedAt": "2026-11-30T08:09:57.035Z",
       "source": "hook"
     }
   }
