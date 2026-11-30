@@ -4579,3 +4579,5 @@
 | 22:34 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md | — | ~558 |
 | 22:35 | Edited pcs-backend/Dockerfile | expanded (+12 lines) | ~232 |
 | 22:40 | TODO-212 真镜像验证：查出并修 3 个缺陷（镜像起不来=运行时读 tests/ · compose migrate 挂死 6 分钟=uv run 等缓存锁 · 同类第二处） | pcs-backend/app/services/pipe/pressure_drop_service.py · pcs-backend/data/fittings_k_default.json · docker-compose.yml · pcs-backend/Dockerfile · docs/deploy-prerequisites.md | ✅ 五项验证全过（fail-closed / uv 缓存 / flock / migrate+seed exit 0 / 车道锁被拒）· 后端 6253 · 前端 1162 · ⚠️ **从零重建仍下不完**（pypi 极不稳）· bug-2250/2251 | ~41k |
+| 07:47 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md | — | ~628 |
+| 07:50 | TODO-212 闭合：canonical 镜像**从零重建 exit 0**（镜像源 build-arg + 60s 超时 ⇒ 几分钟下完） + 五项验证全过 ⇒ ⇒ 证据 + QA 报告 + TODO-212 归档 + STATUS 刷新 | pcs-backend/Dockerfile · docs/deploy-prerequisites.md · TODOS.md · docs/archives/TODOS-closed.md | ✅ TODO-212 已闭 · 镜像 2.87GB · ENV=production · build-arg 生效 | ~12k |
