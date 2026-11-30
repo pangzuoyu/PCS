@@ -5,6 +5,11 @@
 apiVersion: 1
 datasources:
   - name: Prometheus
+    # ⚠️ **`uid` 必须钉死**（评审 #7）—— 预置仪表盘的每个 panel 都
+    # ⇒ ⇒ ⇒ 用 `datasource: {type: prometheus, uid: prometheus}` 引用它
+    # ⇒ ⇒ ⇒ 不写 uid ⇒ ⇒ ⇒ Grafana **自己生成**一个随机 uid
+    # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 面板就会「找不到数据源」（红「No data」/ 无图）。
+    uid: prometheus
     type: prometheus
     access: proxy
     url: http://prometheus:9090

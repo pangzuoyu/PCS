@@ -64,12 +64,16 @@ from __future__ import annotations
 
 import time
 from collections.abc import Awaitable, Callable, Generator
+from typing import Any
 
 from prometheus_client import REGISTRY, Counter, Gauge, Histogram
 from prometheus_client.core import GaugeMetricFamily
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.requests import Request
-from starlette.responses import Response
+
+#: ASGI 的几个类型别名（与 `app/core/ai_audit_middleware.py` 同一套写法）
+Scope = dict[str, Any]
+Receive = Callable[[], Awaitable[dict[str, Any]]]
+Send = Callable[[dict[str, Any]], Awaitable[None]]
+ASGIApp = Callable[[Scope, Receive, Send], Awaitable[None]]
 
 #: 未匹配到路由的请求（404）⇒ ⇒ **不能**把原始 URL 当标签（基数无上界）
 UNMATCHED_ROUTE = "__unmatched__"
@@ -181,40 +185,74 @@ class ARQQueueDepthCollector:
 REGISTRY.register(ARQQueueDepthCollector())
 
 
-def route_template(request: Request) -> str:
-    """请求的**路由模板**（不是原始 URL）⇒ ⇒ ⇒ 标签基数有上界。
+def route_template(scope: dict[str, Any]) -> str:
+    """请求的**路由模板**（不是原始 URL）⇒ ⇒ 标签基数有上界。
 
     ⚠️ 404（没匹配到路由）⇒ ⇒ `scope["route"]` 不存在 ⇒ ⇒ 退回固定串
     ⇒ ⇒ ⇒ **不**把原始 URL 写进标签。
+
+    ⚠️ **入参是 `scope`（不是 `Request`）** —— 纯 ASGI 中间件拿到的就是
+    `scope` ⇒ ⇒ ⇒ 而 `scope["route"]` 是**同一个 dict**（FastAPI 路由时
+    ⇒ ⇒ ⇒ `scope.update(child_scope)` 就地改）⇒ ⇒ ⇒ 响应回来后照样读得到。
     """
-    route = request.scope.get("route")
+    route = scope.get("route")
     path = getattr(route, "path", None)
     return path or UNMATCHED_ROUTE
 
 
-class PrometheusMiddleware(BaseHTTPMiddleware):
-    """记录请求量 / 延迟 / 在飞数。
+class PrometheusMiddleware:
+    """记录请求量 / 延迟 / 在飞数（**纯 ASGI** · 评审 #24）。
 
-    ⚠️ **用 `BaseHTTPMiddleware`**（而不是裸 ASGI）⇒ ⇒ 因为要读
-    `scope["route"]` ⇒ ⇒ ⇒ 那是**响应之后**才有的 ⇒ ⇒ ⇒ 裸 ASGI
-    中间件在响应回来前拿不到路由模板。
+    ## ⚠️ **为什么是纯 ASGI**（不是 `BaseHTTPMiddleware`）
+
+    ① **家规** —— `app/core/ai_audit_middleware.py` 的开头就写着
+       「为什么是**纯 ASGI**（不是 `BaseHTTPMiddleware`）」⇒ ⇒ ⇒ 本仓
+       **基础设施中间件**一律纯 ASGI。
+    ② **开销** —— `BaseHTTPMiddleware.__call__` 每个请求要额外分配
+       一个 `anyio.Event` + 一个内存对象流 + 一个 task group + 一个
+       spawn 出来的 task ⇒ ⇒ ⇒ 而这是**每个请求**都要付的。
+
+    ## ⚠️ **「纯 ASGI 拿不到路由模板」是错的**（原来的注释就是这么写的）
+
+    FastAPI 在**路由时**就把 `scope["route"]` 设好
+    （`fastapi/routing.py`：`scope.update(child_scope)` / `scope["route"] =
+    original_route`）⇒ ⇒ ⇒ 而那是**同一个 scope dict** ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ 所以 `await self.app(scope, receive, send)` **返回之后**
+    ⇒ ⇒ ⇒ 纯 ASGI 中间件读到的**就是同一个**路由模板 ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
     """
 
-    async def dispatch(
-        self, request: Request, call_next: Callable[[Request], Awaitable[Response]]
-    ) -> Response:
-        method = request.method
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        # ⚠️ **只管 http**（websocket / lifespan 原样透传）
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        method = scope.get("method", "")
         HTTP_REQUESTS_IN_FLIGHT.inc()
         started = time.perf_counter()
         status = 500  # ⇒ 未捕获异常 ⇒ ⇒ 由下游 handler 兜成 500
+
+        async def send_wrapper(message: dict[str, Any]) -> None:
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = int(message["status"])
+            await send(message)
+
         try:
-            response = await call_next(request)
-            status = response.status_code
-            return response
+            await self.app(scope, receive, send_wrapper)
         finally:
             elapsed = time.perf_counter() - started
             HTTP_REQUESTS_IN_FLIGHT.dec()
-            path = route_template(request)
+            path = route_template(scope)
             HTTP_REQUESTS_TOTAL.labels(method=method, path=path, status=str(status)).inc()
             HTTP_REQUEST_DURATION_SECONDS.labels(method=method, path=path).observe(elapsed)
 

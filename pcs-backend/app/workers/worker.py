@@ -128,6 +128,13 @@ class WorkerSettings:
     # 症状与「job 没被消费」完全一样（实测踩过）。
     redis_settings: RedisSettings = RedisSettings.from_dsn(
         get_settings().redis_url)
+    # ⚠️ **心跳周期收窄到 60 秒**（评审 #15 · P10-C）—— ARQ 的默认是
+    # **3600 秒** ⇒ ⇒ ⇒ 键 TTL ≈ 1 小时 ⇒ ⇒ ⇒ worker 被 SIGKILL
+    # （**不优雅退出** ⇒ ⇒ ⇒ 键不会被删）⇒ ⇒ ⇒ **一小时内**
+    # `/status` 都报「worker 存活」⇒ ⇒ ⇒ 假绿。
+    # ⇒ ⇒ ⇒ 60 秒 ⇒ ⇒ 键 TTL ≈ 61 秒 ⇒ ⇒ ⇒ 崩溃**最多 1 分钟**被看穿。
+    # ⇒ ⇒ ⇒ Redis 侧成本：每分钟写一个带 TTL 的键 ⇒ ⇒ ⇒ 可忽略。
+    health_check_interval = 60
     on_startup = _on_startup
     on_shutdown = _on_shutdown
     functions = [

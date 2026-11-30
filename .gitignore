@@ -34,10 +34,20 @@ pcs-backend/fonts/
 pcs-backend/var/
 # 车道互斥锁文件（P10-B 评审 #15）—— 必须在**项目内**（`/tmp` 会被清理 ⇒
 # inode 换新 ⇒ 互斥静默失效）⇒ ⇒ 不入库。
-pcs-backend/.tmp/
+# ⚠️ **但目录本身要随 clone 出现**（评审 #11）—— 全新克隆里没有 `.tmp/` ⇒ ⇒
+#    Docker 以 **root** 建 bind mount 源目录 ⇒ ⇒ ⇒ 容器（uid 10001）建不出
+#    锁文件 ⇒ ⇒ ⇒ 两侧都开不了锁 ⇒ ⇒ ⇒ 只留 `.gitkeep`（空文件）。
+pcs-backend/.tmp/*
+!pcs-backend/.tmp/.gitkeep
 
 # superpowers 计划执行工作区（ledger / briefs / review package）
 .superpowers/
+
+# ⚠️ **Prometheus 抓取令牌**（评审 #13）—— 真令牌**绝不入库**
+# ⇒ ⇒ ⇒ 只留 `.gitkeep`（让挂载目录存在）与 `.example`（模板）
+deploy/prometheus/secrets/*
+!deploy/prometheus/secrets/.gitkeep
+!deploy/prometheus/secrets/metrics_token.example
 
 # claude-mem MCP 工具在本仓自动 clone 的**独立 git 仓库**（57MB）——
 # 不是本仓的源码，也不随仓库分发 ⇒ 不入库（防 `git add -A` 误提交）。

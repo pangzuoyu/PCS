@@ -69,9 +69,27 @@ mkdir -p "$(dirname "$LOCK_FILE")"
 # ⚠️ **容器侧也要抢这把锁**（P10-C · T0-2）⇒ ⇒ 容器里的 uid 未必能写这个目录
 # ⇒ ⇒ ⇒ 目录与锁文件都放开权限（`.tmp/` 已 gitignore ⇒ ⇒ 只是本机产物）
 # ⇒ ⇒ ⇒ 不放开 ⇒ ⇒ 容器建的锁文件宿主改不动 ⇒ ⇒ 宿主脚本**开不了锁**。
-chmod 777 "$(dirname "$LOCK_FILE")" 2>/dev/null || true
-touch "$LOCK_FILE" 2>/dev/null || true
-chmod 666 "$LOCK_FILE" 2>/dev/null || true
+# ⚠️ **但 chmod 失败要出声**（评审 #6 / #11）—— 以前是 `|| true`（静默吞掉）
+# ⇒ ⇒ ⇒ 后面 `exec 9>` 才炸 ⇒ ⇒ ⇒ 报错与锁**毫无关系**（运维查错方向）。
+# ⚠️ **chmod 需要属主** ⇒ ⇒ 容器（uid 10001）建的锁文件 ⇒ ⇒ 宿主
+# **chmod 不掉** ⇒ ⇒ ⇒ 只能由**建文件的一方**放开权限（容器侧脚本已做）。
+if ! chmod 777 "$(dirname "$LOCK_FILE")" 2>/dev/null; then
+  echo "WARN: 锁目录 $(dirname "$LOCK_FILE") 权限放开失败（属主可能是容器 uid 10001）⇒ ⇒ 宿主脚本可能开不了锁" >&2
+fi
+if ! touch "$LOCK_FILE" 2>/dev/null; then
+  echo "WARN: 锁文件 $LOCK_FILE 建不出来 ⇒ ⇒ 请先 mkdir -p pcs-backend/.tmp && chmod 777 pcs-backend/.tmp" >&2
+fi
+if ! chmod 666 "$LOCK_FILE" 2>/dev/null; then
+  echo "WARN: 锁文件 $LOCK_FILE 权限放开失败（属主可能是容器 uid 10001 · 模式 0644）⇒ ⇒ 宿主以**写**方式打开会失败" >&2
+fi
+# ⚠️ **必须能「写」打开**（评审 #6）—— `flock` 的**独占**锁要求 fd 以写方式
+#    打开 ⇒ ⇒ ⇒ 容器建的 0644 锁文件 ⇒ ⇒ 宿主**只读**打开**也不够**
+#    ⇒ ⇒ ⇒ 只能由容器侧放开权限（`compose_lane_lock.sh` 里 touch + chmod 666）。
+if ! ( exec 9>"$LOCK_FILE" ) 2>/dev/null; then
+  echo "FAIL: 锁文件 $LOCK_FILE 打不开（写方式）⇒ ⇒ 它的属主可能是容器 uid 10001（模式 0644）" >&2
+  echo "      ⇒ ⇒ 修一次：sudo chmod 666 $LOCK_FILE（或删掉它让宿主重建）" >&2
+  exit 1
+fi
 exec 9>"$LOCK_FILE"
 if ! flock -n 9; then
   echo "FAIL: 另一条车道（PG 车道 / E2E 车道 / 测试栈）正在跑 ⇒ 同一个库不能并发建 schema" >&2

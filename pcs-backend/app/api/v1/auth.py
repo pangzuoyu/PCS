@@ -197,6 +197,39 @@ async def current_user(
     return payload
 
 
+async def current_user_no_db_check(
+    authorization: Annotated[str | None, Header()] = None,
+) -> dict[str, Any]:
+    """FastAPI 依赖：**只**解 JWT，**不查库**（评审 #2 · P10-C）。
+
+    ## ⚠️ 为什么需要它（**别**把 `current_user` 的判断搬回这里）
+
+    `current_user` 会调 `is_account_disabled` ⇒ ⇒ ⇒ **真查 `users` 表**
+    ⇒ ⇒ ⇒ DB 挂掉时这条查询抛异常 ⇒ ⇒ ⇒ 依赖解析失败 ⇒ ⇒ ⇒ **500**。
+
+    ⇒ ⇒ ⇒ 用在 `/status` 上 ⇒ ⇒ ⇒ 「**DB 挂了 ⇒ 状态页打不开**」
+    ⇒ ⇒ ⇒ 而状态页的全部意义就是「**告诉你哪里挂了**」
+    ⇒ ⇒ ⇒ 恰在最需要的时候最不可用（且 `database.status == "down"`
+    这个分支在真实 DB 故障下**不可达**）。
+
+    ⇒ ⇒ ⇒ 本依赖**不查库** ⇒ ⇒ ⇒ DB 挂了也能打开页面。
+
+    ## ⚠️ 取舍（**人裁**：停用账号能否看状态页）
+
+    - 本端点只回**系统级聚合状态**（DB/Redis/LDAP/队列）⇒ ⇒ ⇒ **无用户维度**
+    - 停用账号看到它 ⇒ 与看到 `/health`（匿名可读）的差别可忽略
+    - ⇒ ⇒ ⇒ 接受这个取舍；**若将来不接受** ⇒ ⇒ ⇒ 改成「解 JWT（不查库）
+      + 用 `asyncio.wait_for(…, 2s)` 查账号状态 + **查库失败放行**」
+
+    ⚠️ **仅供只读聚合运维端点使用**（当前只有 `/status`）。
+    """
+    if not authorization:
+        raise PcsError(
+            code="MISSING_BEARER", message="Authorization: Bearer <token>", status=401
+        )
+    return _decode_bearer(authorization)
+
+
 def _normalize_ip(raw: str | None) -> str | None:
     """把 client host 规整成 INET 列能接受的形式，非法则返回 None。
 

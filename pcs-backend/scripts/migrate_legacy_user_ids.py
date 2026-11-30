@@ -29,7 +29,7 @@
    （`ensure_user_row` 建行写 `roles=[]`，那是给**新**用户的 ⇒ 这里不适用）。
 3. **把引用全部改指派生 id**，然后**删掉遗留行**。
 
-## 引用列**从 ORM metadata 推导**（不手抄 ⇒ ⇒ 不会漂）
+## 引用列：机械推导 **+ 显式登记**（P10-C · TODO-210 · 评审 #5）
 
 判据 = ① 列有 FK 指向 `users.user_id`　**或**　② 列名含 `user_id`
 （`actor_user_id` / `user_id`）⇒ ⇒ 实测 9 列：
@@ -39,8 +39,24 @@
     project_calculation_standard_profiles.approved_by
     user_projects.user_id / granted_by / revoked_by
 
-⚠️ **漏一列的后果**：那一列仍指向遗留 id ⇒ ⇒ 授权 / 审计 / 通知**留在**
-遗留身份上 ⇒ ⇒ 迁移「看起来成功」但那个人**依旧没权限**。
+⚠️ **但机械判据有盲区**（评审 #5）：本仓有一批**无 FK**（⇒ ⇒ 机械判据看不见）
+**且列名不含 `user_id`** 的用户引用列 —— `TimestampMixin.created_by`（几乎每张
+业务表都有）· `RecordMixin.obsoleted_by / reversal_requested_by /
+reversal_approved_by` · `workspaces.owner_id` · `record_comments.author_id`
+· `equipment_deletion_audit.deleted_by` · `deliverables.customer_approval_proxy_by`
+· `sim_imports.committed_by` · `streams.checked_by / last_changed_by`
+· `equipment_list` / `customer_approval_attachments.uploaded_by` 等。
+
+⇒ ⇒ 所以**列名级**显式登记一份（`USER_ID_COLUMN_NAMES`）⇒ ⇒ 机械判据 **并上** 它。
+
+## ⚠️ **两份清单必须分开**（评审 #5 的核心）
+
+- **改指清单**（`remap_targets()`）= 机械判据 ∪ 显式登记 ⇒ ⇒ 决定**哪些列被改指**；
+- **残留扫描清单**（`audit_targets()`）= **规则**推导（UUID 型 ∧ 列名以 `_by` /
+  `_id` 结尾）⇒ ⇒ **不依赖**上面那份清单 ⇒ ⇒ ⇒ **登记漏了一列 ⇒ ⇒ 残留扫描
+  看得见 ⇒ ⇒ ⇒ 迁移**中止**（而不是删行后留下悬空引用）**。
+
+⇒ ⇒ **失败方向被翻过来了**：漏登记 ⇒ ⇒ 「响亮地停」而不是「静默丢数据」。
 
 用法：
 
@@ -77,6 +93,7 @@ from app.services.token_issuer import derive_user_id  # noqa: E402
 LEGACY_USERNAME_PREFIX = "legacy:"
 
 #: 身份字段：**从遗留行复制到派生行**（同一个人 ⇒ 不丢身份）。
+#: ⚠️ **唯一来源**（评审 #29）—— 派生行**按这份清单**建 ⇒ ⇒ 不会再手抄第二份。
 IDENTITY_FIELDS = (
     "display_name",
     "email",
@@ -87,6 +104,47 @@ IDENTITY_FIELDS = (
     "last_login_at",
     "token_version",
 )
+
+#: JSONB 列（拷贝时要 `list()` —— 免得两个行共享同一个 list 对象）。
+IDENTITY_JSON_FIELDS = frozenset({"roles", "ad_groups"})
+
+#: **显式登记**的「用户 id 列」（**无 FK** ⇒ ⇒ 机械判据看不见 ⇒ ⇒ 必须手写）。
+#:
+#: ⚠️ **列名级**登记（不是 `(表, 列)` 对）—— 本仓这些名字**恒指用户 id**
+#: （`created_by` / `owner_id` / `author_id` …）⇒ ⇒ 一处登记 ⇒ ⇒ 全表覆盖。
+#: ⚠️ **只登记 UUID 型列** ⇒ ⇒ 名字列（`confirmed_by` 是「工艺室签字人」的**字符串**
+#: · `loading_by` 是 VARCHAR）**不进** ⇒ ⇒ 否则会把人名当 id 改指。
+USER_ID_COLUMN_NAMES = frozenset(
+    {
+        # —— mixin 带来的（几乎每张业务表都有）——
+        "created_by",  # TimestampMixin
+        "obsoleted_by",  # RecordMixin
+        "reversal_requested_by",
+        "reversal_approved_by",
+        # —— 业务模型自己的 ——
+        "actor_id",
+        "approved_by",
+        "approver_id",
+        "author_id",
+        "checked_by",
+        "committed_by",
+        "customer_approval_proxy_by",
+        "deleted_by",
+        "executed_by",
+        "human_approver_id",
+        "last_changed_by",
+        "owner_id",
+        "rejected_by",
+        "uploaded_by",
+        "verified_by",
+    }
+)
+
+#: **残留扫描**用的列名规则（**独立**于改指清单 ⇒ ⇒ 登记漏了也看得见）。
+#:
+#: 判据 = ① 列是 UUID 型 ∧ ② 列名以 `_by` / `_id` 结尾。
+#: ⇒ ⇒ **⊇ 改指清单**（机械判据的 9 列 + 登记的列**全部**满足这两条）。
+AUDIT_COLUMN_NAME_SUFFIXES = ("_by", "_id")
 
 
 @dataclass
@@ -118,12 +176,21 @@ class MigrationReport:
         return sum(n for _, _, n in self.remapped)
 
 
-def remap_targets() -> tuple[tuple[str, str], ...]:
-    """要改指的 `(表名, 列名)` 列表 —— **从 ORM metadata 推导**。
+def _is_uuid_column(col) -> bool:
+    """该列是不是 **UUID 型**（⇒ ⇒ 装的是 id，不是名字/文本）。"""
+    try:
+        return col.type.python_type is uuid.UUID
+    except NotImplementedError:  # pragma: no cover — 极少见的自定义类型
+        return False
 
-    判据 = ① 有 FK 指向 `users.user_id`　**或**　② 列名含 `user_id`。
-    ⚠️ **`users` 表本身排除**（它的 `user_id` 是 PK ⇒ 靠**改名 + 删行**处理，
-    不是靠改指）。
+
+def remap_targets() -> tuple[tuple[str, str], ...]:
+    """要改指的 `(表名, 列名)` 列表 = 机械判据 **∪** 显式登记。
+
+    机械判据 = ① 有 FK 指向 `users.user_id`　**或**　② 列名含 `user_id`
+    ⚠️ **盲区**（评审 #5）⇒ ⇒ ② 之外**还要**并上 `USER_ID_COLUMN_NAMES`
+    （无 FK 且列名不含 `user_id` 的用户引用列）。
+    ⚠️ **`users` 表本身排除**（它的 `user_id` 是 PK ⇒ 靠**改名 + 删行**处理）。
     """
     targets: list[tuple[str, str]] = []
     for table in Base.metadata.sorted_tables:
@@ -133,7 +200,33 @@ def remap_targets() -> tuple[tuple[str, str], ...]:
             is_fk = any(
                 fk.target_fullname == "users.user_id" for fk in col.foreign_keys
             )
-            if is_fk or "user_id" in col.name:
+            if (
+                is_fk
+                or "user_id" in col.name
+                or col.name in USER_ID_COLUMN_NAMES
+            ):
+                targets.append((table.name, col.name))
+    return tuple(targets)
+
+
+def audit_targets() -> tuple[tuple[str, str], ...]:
+    """**残留扫描**清单（**独立**于 `remap_targets()` —— 评审 #5 的核心）。
+
+    判据 = ① 列是 UUID 型 ∧ ② 列名以 `_by` / `_id` 结尾。
+    ⇒ ⇒ **⊇ 改指清单** ⇒ ⇒ ⇒ 显式登记漏了一列 ⇒ ⇒ **这里看得见**
+    ⇒ ⇒ ⇒ 迁移**中止**（而不是删行后留下悬空引用）。
+
+    ⚠️ 这份清单**故意**比改指清单宽（多出来的列绝大多数装的是**别的** id
+    ⇒ ⇒ 计数恒 0 ⇒ ⇒ 无副作用）⇒ ⇒ 它的唯一职责是**兜住改指清单的盲区**。
+    """
+    targets: list[tuple[str, str]] = []
+    for table in Base.metadata.sorted_tables:
+        if table.name == "users":
+            continue
+        for col in table.columns:
+            if not col.name.endswith(AUDIT_COLUMN_NAME_SUFFIXES):
+                continue
+            if _is_uuid_column(col):
                 targets.append((table.name, col.name))
     return tuple(targets)
 
@@ -175,9 +268,14 @@ async def _remap_references(
 async def _remaining_references(
     session: AsyncSession, legacy_id: uuid.UUID
 ) -> list[tuple[str, str, int]]:
-    """遗留 id 上**还剩**多少引用（⇒ ⇒ 应当为空 ⇒ ⇒ 否则不许删行）。"""
+    """遗留 id 上**还剩**多少引用（⇒ ⇒ 应当为空 ⇒ ⇒ 否则不许删行）。
+
+    ⚠️ **用 `audit_targets()`（独立清单）**，**不是** `remap_targets()`
+    ⇒ ⇒ ⇒ 改指清单漏登记的列**在这里看得见** ⇒ ⇒ ⇒ 失败方向 =
+    「响亮地停」而不是「静默留悬空引用」（评审 #5）。
+    """
     leftovers: list[tuple[str, str, int]] = []
-    for table_name, column_name in remap_targets():
+    for table_name, column_name in audit_targets():
         table = Base.metadata.tables[table_name]
         column = table.c[column_name]
         count = (
@@ -190,8 +288,50 @@ async def _remaining_references(
     return leftovers
 
 
+async def _dedupe_grants(
+    session: AsyncSession, legacy: LegacyUser, derived_id: uuid.UUID
+) -> int:
+    """**重复授权行**去重（评审 #28）—— 派生 id 已有同项目授权 ⇒ ⇒ 遗留那条冗余。
+
+    ⚠️ **为什么必须先处理**：`user_projects` 有
+    `uq_user_projects_user_project (user_id, project_id)` ⇒ ⇒ ⇒ 「派生 id 已有
+    同项目授权 + 遗留 id 也有」的局面下 ⇒ ⇒ 改指那条 UPDATE **直接撞唯一约束**
+    ⇒ ⇒ ⇒ 整笔迁移**硬失败**（不是优雅跳过）。
+    ⇒ ⇒ ⇒ 这里先把**冗余那条**删掉 ⇒ ⇒ ⇒ 改指才不会撞约束。
+
+    ⇒ ⇒ ⇒ 返回删掉的行数（写进 `report.deduped_grants`）。
+    """
+    derived_projects = {
+        pid
+        for (pid,) in (
+            await session.execute(
+                select(UserProject.project_id).where(
+                    UserProject.user_id == derived_id
+                )
+            )
+        ).all()
+    }
+    if not derived_projects:
+        return 0
+    rows = (
+        await session.execute(
+            select(UserProject).where(
+                UserProject.user_id == legacy.user_id,
+                UserProject.project_id.in_(derived_projects),
+            )
+        )
+    ).scalars().all()
+    for row in rows:
+        await session.delete(row)
+    if rows:
+        await session.flush()
+    return len(rows)
+
+
 async def migrate_one(
-    session: AsyncSession, legacy: LegacyUser
+    session: AsyncSession,
+    legacy: LegacyUser,
+    report: MigrationReport | None = None,
 ) -> tuple[bool, str]:
     """迁移一条遗留行。Returns `(是否成功, 说明)`。
 
@@ -225,38 +365,58 @@ async def migrate_one(
     row.username = temp_name
 
     # ③ 建派生 id 的行（身份字段从遗留行复制 ⇒ ⇒ 同一个人）
+    #    ⚠️ **按 `IDENTITY_FIELDS` 这份唯一清单建**（评审 #29）⇒ ⇒ 不再手抄第二份
+    #    ⇒ ⇒ ⇒ 将来给 User 加列只改清单一处 ⇒ ⇒ ⇒ 不会静默丢身份字段。
+    identity = {
+        name: (
+            list(getattr(row, name) or [])
+            if name in IDENTITY_JSON_FIELDS
+            else getattr(row, name)
+        )
+        for name in IDENTITY_FIELDS
+    }
     new_row = User(
         user_id=derived_id,
         username=legacy.username,
-        display_name=row.display_name,
-        email=row.email,
-        department=row.department,
-        roles=list(row.roles or []),
-        ad_groups=list(row.ad_groups or []),
-        status=row.status,
-        last_login_at=row.last_login_at,
-        token_version=row.token_version,
+        **identity,
     )
     session.add(new_row)
     await session.flush()
 
-    # ④ 引用改指
+    # ④ 重复授权行去重（评审 #28）—— **必须在改指之前**
+    #    ⇒ 否则「派生 id 已有同项目授权」的局面下改指会撞
+    #    `uq_user_projects_user_project` ⇒ ⇒ ⇒ 整笔迁移硬失败。
+    deduped = await _dedupe_grants(session, legacy, derived_id)
+    if report is not None:
+        report.deduped_grants += deduped
+
+    # ⑤ 引用改指
     detail = await _remap_references(session, legacy, derived_id)
+    # ⚠️ **报告里的「改指明细」也要填**（评审 #29）—— 否则 `report.remapped`
+    # ⇒ ⇒ ⇒ 恒为空 ⇒ ⇒ ⇒ 报告说「改指 0 行」⇒ ⇒ ⇒ ⇒ 而实际改了十几行
+    if report is not None:
+        report.remapped.extend(detail)
 
     # ⚠️ **残留引用** ⇒ ⇒ 不许删行（否则 FK 悬空 ⇒ ⇒ PG 会拒 / SQLite 会静默）
+    #    ⚠️ 扫描用**独立**清单（`audit_targets()`）⇒ ⇒ ⇒ 改指漏登记的列
+    #    **在这里看得见** ⇒ ⇒ ⇒ 失败方向 =「响亮地停」而不是「静默留悬空」。
     leftovers = await _remaining_references(session, legacy.user_id)
     if leftovers:
         raise RuntimeError(
             f"{legacy.username}: 遗留 id {legacy.user_id} 上仍有引用 {leftovers}"
             f" ⇒ ⇒ **拒绝删行**（否则引用悬空）"
+            f" ⇒ ⇒ 若这些列不在改指清单里 ⇒ ⇒ 请把它们加进"
+            f" `USER_ID_COLUMN_NAMES` 再重跑"
         )
 
-    # ⑤ 删掉遗留行（引用已全部转走 ⇒ ⇒ 删得掉 ⇒ ⇒ 发布闸才绿）
+    # ⑥ 删掉遗留行（引用已全部转走 ⇒ ⇒ 删得掉 ⇒ ⇒ 发布闸才绿）
     await session.delete(row)
     await session.flush()
     return True, (
         f"{legacy.username}: {legacy.user_id} → {derived_id}"
-        f"（改指 {sum(n for _, _, n in detail)} 行）"
+        f"（改指 {sum(n for _, _, n in detail)} 行"
+        + (f" · 去重授权 {deduped} 行" if deduped else "")
+        + "）"
     )
 
 
@@ -271,7 +431,7 @@ async def run_migration(
                 (legacy.username, f"将迁移 {legacy.user_id} → {legacy.derived_user_id}")
             )
             continue
-        ok, message = await migrate_one(session, legacy)
+        ok, message = await migrate_one(session, legacy, report)
         if ok:
             report.migrated.append(legacy)
             print(f"[OK] {message}")
@@ -279,6 +439,22 @@ async def run_migration(
             report.skipped.append((legacy.username, message))
             print(f"[SKIP] {message}", file=sys.stderr)
     return report
+
+
+def _write_mapping(report: MigrationReport, path: Path) -> None:
+    """把「旧 id → 新 id」映射**落盘**（评审 #12 · 第三条）。
+
+    ⚠️ **为什么**：迁移**删掉**遗留行 ⇒ ⇒ ⇒ 旧 id **再也无法从库里读出**
+    ⇒ ⇒ ⇒ 万一某列漏改（悬空引用）⇒ ⇒ ⇒ **没有映射表就不可修**
+    ⇒ ⇒ ⇒ 映射必须**留在磁盘上**。
+
+    ⚠️ 默认落 `.tmp/`（**已 gitignore**）⇒ ⇒ 不会误进仓库 ⇒ ⇒ 但**别删它**。
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write("# legacy_user_id\tderived_user_id\tusername\n")
+        for legacy in report.migrated:
+            fh.write(f"{legacy.user_id}\t{legacy.derived_user_id}\t{legacy.username}\n")
 
 
 async def _run(args: argparse.Namespace) -> int:
@@ -299,21 +475,37 @@ async def _run(args: argparse.Namespace) -> int:
             return 0
 
         report = await run_migration(session)
-        await session.commit()
 
-        # 复核：迁移后不该再有遗留行（⇒ ⇒ 发布闸的 `= 0`）
+        # ⚠️ **复核在 commit 之前**（评审 #8）—— 同一事务内看得见未提交的改动
+        #    ⇒ ⇒ ⇒ 不一致就**真回滚**（commit 之后的 rollback 是**空操作**
+        #    ⇒ ⇒ ⇒ 运维读到的「已回滚」是假的）。
         remaining = await find_legacy_users(session)
         if remaining:
             print(
-                f"[ERROR] 迁移后仍有 {len(remaining)} 条遗留账号 ⇒ ⇒ **回滚**",
+                f"[ERROR] 迁移后仍有 {len(remaining)} 条遗留账号 ⇒ ⇒ "
+                f"**未提交 ⇒ 已回滚**（数据库回到迁移前）",
+                file=sys.stderr,
+            )
+            for item in remaining:
+                print(f"  - {item.username}（{item.user_id}）", file=sys.stderr)
+            print(
+                "  ⇒ ⇒ 这些账号**没能迁移**（见上面的 [SKIP] 行）⇒ ⇒ "
+                "先处理它们再重跑（脚本幂等）",
                 file=sys.stderr,
             )
             await session.rollback()
             return 1
+
+        # ✅ 复核通过 ⇒ ⇒ 才提交（⇒ ⇒ 「回滚」这句话从此为真）
+        await session.commit()
+
+        _write_mapping(report, args.mapping_out)
         print(
             f"[OK] 迁移完成 ⇒ ⇒ 遗留账号行数 = 0"
-            f"（已迁 {len(report.migrated)} 条 · 跳过 {len(report.skipped)} 条）"
+            f"（已迁 {len(report.migrated)} 条 · 跳过 {len(report.skipped)} 条"
+            f" · 去重授权 {report.deduped_grants} 行）"
         )
+        print(f"     旧→新 id 映射已写：{args.mapping_out}")
         return 0
 
 
@@ -323,6 +515,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--dry-run", action="store_true", help="只列出将要迁移的行，不写库"
+    )
+    parser.add_argument(
+        "--mapping-out",
+        type=Path,
+        default=_BACKEND_ROOT / ".tmp" / "legacy_user_id_mapping.tsv",
+        help="旧→新 user_id 映射的落盘路径（**默认在 .tmp/（已 gitignore）**）",
     )
     args = parser.parse_args(argv)
 

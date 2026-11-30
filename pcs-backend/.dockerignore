@@ -1,0 +1,50 @@
+# ⚠️ **这个文件是「镜像不装凭据」的闸**（P10-C · 评审 #3 · P0/P1）
+#
+# ## 为什么必须有
+#
+# `Dockerfile` 的 `COPY . /app` 拷的是**构建上下文 = 工作目录** ⇒ ⇒ ⇒
+# **`.gitignore` 不管用**（Docker 只认 `.dockerignore`）⇒ ⇒ ⇒
+# `pcs-backend/.env`（含 **数据库口令** + **JWT 签名密钥** + `ENV=development`
+# + `PCS_ENABLE_MOCK_LOGIN=true`）**会被烘进镜像层** ⇒ ⇒ ⇒
+# ① 任何能 `docker save` / pull 镜像的人都能取出**库口令**与**签名密钥**
+#    ⇒ ⇒ ⇒ **可签任意 JWT**（`jwt.encode(payload, settings.secret_key, HS256)`）；
+# ② `ENV=development` + mock 登录开关 ⇒ ⇒ ⇒ 镜像里的 `/api/v1/auth/mock-login`
+#    是**一条完整的鉴权旁路**（`dan` ⇒ SYSTEM_ADMIN，无口令）。
+#
+# ## ⚠️ **不要**排除这些（会直接把构建或运行时打断）
+#
+# - `data/`（**根级**）—— `pcs-backend/data/behr_coefficients.json` ·
+#   `nielsen_1988_constants.json` 是**运行时数据**（`app/services/psychro/` 读它）；
+# - `app/services/psychro/data/` —— hatchling 的 `force-include` 要读
+#   `behr_coefficients.json` ⇒ ⇒ 排除它 ⇒ ⇒ `uv sync` 直接失败
+#   （实测：FileNotFoundError: Forced include not found）；
+# - `fonts/` —— PDF 渲染的字体（`NotoSansSC-Regular.ttf`）；
+# - `scripts/` —— 容器侧的**车道锁**与 seed 脚本都要它；
+# - `alembic/` + `alembic.ini` —— `migrate` 服务要跑 `alembic upgrade`。
+
+# ① **凭据** ⇒ ⇒ 绝不能进镜像层
+.env
+.env.*
+!.env.example
+.env.test
+
+# ② **本地虚拟环境与缓存**（`.venv` 662MB ⇒ 构建上下文 1.2GB）
+.venv/
+.hypothesis/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.superpowers/
+__pycache__/
+*.pyc
+.coverage
+
+# ③ **车道锁目录**（本机产物 · 与车道互斥锁同目录）
+.tmp/
+
+# ④ **运行时产物**（`var/reports` 由 `report_service.py` 现场 mkdir ⇒ ⇒ 可排除）
+var/
+
+# ⑤ **测试与文档**（镜像只跑 migrate / seed ⇒ ⇒ 用不到）
+tests/
+docs/

@@ -133,9 +133,26 @@ services:
     # ⇒ ⇒ ⇒ 直接 `docker compose run --rm migrate` 也会被拒。
     command: ["sh", "/app/scripts/compose_lane_lock.sh", "uv", "run", "--frozen", "alembic", "upgrade", "head"]
     environment:
+      # ⚠️ **一次性写者显式声明 `ENV=development`**（评审 #1）—— 镜像默认
+      #    `ENV=production` ⇒ ⇒ ⇒ 生产断言（`SECRET_KEY` 必填 · CORS · JWT
+      #    iss/aud）**全部生效** ⇒ ⇒ ⇒ migrate/seed **不发令牌** ⇒ ⇒ ⇒
+      #    不该去触发它们 ⇒ ⇒ ⇒ 显式降级（**只对这两个一次性写者**）。
+      ENV: development
       UV_PROJECT_ENVIRONMENT: /opt/venv
       UV_CACHE_DIR: /opt/uvcache
       PYTHONDONTWRITEBYTECODE: "1"
+      # ⚠️ **`PCS_LANE_LOCK_HELD` 必须在这里声明**（评审 #4）—— 宿主脚本
+      #    `PCS_LANE_LOCK_HELD=1 dc run …` 设的是**宿主**环境变量 ⇒ ⇒ ⇒
+      #    Compose **只**把服务 `environment:` 里声明的变量送进容器 ⇒ ⇒ ⇒
+      #    不声明 ⇒ ⇒ ⇒ 容器**收不到** ⇒ ⇒ ⇒ 容器照抢锁 ⇒ ⇒ ⇒ 与宿主
+      #    **自锁**（同一个 inode）⇒ ⇒ ⇒ `flock -n` 立刻失败 ⇒ ⇒ ⇒ 测试栈
+      #    第 ② 步就死，还甩锅给「幻影并发车道」。
+      #    ⚠️ 默认 **0** ⇒ ⇒ ⇒ 裸 `docker compose run --rm seed` 仍会抢锁
+      #    ⇒ ⇒ ⇒ **容器侧锁的保护不被削弱**。
+      PCS_LANE_LOCK_HELD: ${PCS_LANE_LOCK_HELD:-0}
+      # ⚠️ 锁路径**显式声明** ⇒ ⇒ ⇒ 宿主/容器**同一个文件**的映射写在
+      #    一处（评审 #4 · 可维护性）。
+      PCS_LANE_LOCK: ${PCS_LANE_LOCK:-/app/.tmp/lane.lock}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-pcs}:${POSTGRES_PASSWORD:-pcs_dev}@postgres-pgtest:5432/pcs_pgtest
     volumes:
       - ./pcs-backend:/app:ro
@@ -184,9 +201,26 @@ services:
         uv run --frozen python scripts/seed_e2e_data.py &&
         uv run --frozen python scripts/seed_e2e_flows.py
     environment:
+      # ⚠️ **一次性写者显式声明 `ENV=development`**（评审 #1）—— 镜像默认
+      #    `ENV=production` ⇒ ⇒ ⇒ 生产断言（`SECRET_KEY` 必填 · CORS · JWT
+      #    iss/aud）**全部生效** ⇒ ⇒ ⇒ migrate/seed **不发令牌** ⇒ ⇒ ⇒
+      #    不该去触发它们 ⇒ ⇒ ⇒ 显式降级（**只对这两个一次性写者**）。
+      ENV: development
       UV_PROJECT_ENVIRONMENT: /opt/venv
       UV_CACHE_DIR: /opt/uvcache
       PYTHONDONTWRITEBYTECODE: "1"
+      # ⚠️ **`PCS_LANE_LOCK_HELD` 必须在这里声明**（评审 #4）—— 宿主脚本
+      #    `PCS_LANE_LOCK_HELD=1 dc run …` 设的是**宿主**环境变量 ⇒ ⇒ ⇒
+      #    Compose **只**把服务 `environment:` 里声明的变量送进容器 ⇒ ⇒ ⇒
+      #    不声明 ⇒ ⇒ ⇒ 容器**收不到** ⇒ ⇒ ⇒ 容器照抢锁 ⇒ ⇒ ⇒ 与宿主
+      #    **自锁**（同一个 inode）⇒ ⇒ ⇒ `flock -n` 立刻失败 ⇒ ⇒ ⇒ 测试栈
+      #    第 ② 步就死，还甩锅给「幻影并发车道」。
+      #    ⚠️ 默认 **0** ⇒ ⇒ ⇒ 裸 `docker compose run --rm seed` 仍会抢锁
+      #    ⇒ ⇒ ⇒ **容器侧锁的保护不被削弱**。
+      PCS_LANE_LOCK_HELD: ${PCS_LANE_LOCK_HELD:-0}
+      # ⚠️ 锁路径**显式声明** ⇒ ⇒ ⇒ 宿主/容器**同一个文件**的映射写在
+      #    一处（评审 #4 · 可维护性）。
+      PCS_LANE_LOCK: ${PCS_LANE_LOCK:-/app/.tmp/lane.lock}
       # ⚠️ 连 **pcs_pgtest**（postgres-pgtest 的库名，硬编码）——
       #    连 `pcs_test` 会报 database does not exist；
       #    连开发库 `pcs` 会**污染开发数据**。
@@ -208,12 +242,25 @@ services:
     # ⇒ ⇒ 后端 API 在**宿主**上跑 ⇒ ⇒ ⇒ 用 `host.docker.internal` 才够得着
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    # ⚠️ **抓取目标不写死端口**（评审 #9）—— 宿主上的后端**不一定**在 8000
+    # ⇒ ⇒ ⇒ 「改仓库里的 YAML」不是运维该做的事 ⇒ ⇒ ⇒ 环境变量给：
+    #     PCS_BACKEND_TARGET=host.docker.internal:8010 docker compose up -d prometheus
+    # ⚠️ **宿主后端必须绑 0.0.0.0**（uvicorn 默认只绑 127.0.0.1 ⇒ ⇒ ⇒ 容器连不上）
+    environment:
+      PCS_BACKEND_TARGET: ${PCS_BACKEND_TARGET:-host.docker.internal:8000}
     volumes:
-      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      # ⚠️ **配置是「模板」** ⇒ ⇒ ⇒ 容器启动时由 `entrypoint.sh` 渲染
+      # ⇒ ⇒ ⇒（`sed` 替换 `__PCS_BACKEND_TARGET__` ⇒ ⇒ ⇒ 免 envsubst 依赖）
+      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml.template:ro
+      - ./deploy/prometheus/entrypoint.sh:/etc/prometheus/entrypoint.sh:ro
       - ./deploy/prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+      # ⚠️ **`/metrics` 的 Bearer 闸**（评审 #13）—— 令牌文件在 ⇒ ⇒ ⇒ Prometheus
+      #    自动带上 `bearer_token_file` ⇒ ⇒ ⇒ 与后端的 `METRICS_TOKEN` 对齐
+      # ⇒ ⇒ ⇒ 不在 ⇒ ⇒ ⇒ 后端侧（生产）就是 503 ⇒ ⇒ ⇒ 抓不到 ⇒ ⇒ ⇒ 响亮地坏
+      - ./deploy/prometheus/secrets:/etc/prometheus/secrets:ro
       - promdata:/prometheus
+    entrypoint: ["/bin/sh", "/etc/prometheus/entrypoint.sh"]
     command:
-      - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
     # ⚠️ **不依赖任何服务** ⇒ ⇒ ⇒ Prometheus 抓的是**宿主**上的后端
@@ -228,6 +275,11 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
     volumes:
       - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      # ⚠️ **仪表盘目录必须挂**（评审 #7）—— provisioning 的 provider 声明从
+      # ⇒ ⇒ ⇒ `/etc/grafana/dashboards` 加载 ⇒ ⇒ ⇒ 不挂 ⇒ ⇒ ⇒ 那个目录**不存在**
+      # ⇒ ⇒ ⇒ ⇒ Grafana 启动时报目录错误并跳过 ⇒ ⇒ ⇒ ⇒ **仪表盘数为 0**
+      # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （而 compose 自己的注释承诺「一起来就有仪表盘」）。
+      - ./deploy/grafana/dashboards:/etc/grafana/dashboards:ro
       - grafanadata:/var/lib/grafana
     depends_on:
       - prometheus

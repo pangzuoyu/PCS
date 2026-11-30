@@ -24,10 +24,13 @@ const OK_STATUS = {
   queue: {
     status: 'ok',
     depth: 3,
-    worker_last_heartbeat: 'Nov-24 15:39:00 j_complete=12 j_failed=0',
+    // ⚠️ **只给时刻**（后端已改成解析心跳时间戳 ⇒ ⇒ 不再回整段 payload）
+    worker_last_heartbeat: '2026-11-24 15:39:00',
     worker_alive: true,
   },
-  ldap: { status: 'ok', detail: '已配置（ldap://localhost:389）', latency_ms: null },
+  // ⚠️ **LDAP 是「已配置但未探测」⇒ ⇒ `unknown`**（评审 #16）——
+  // ⇒ ⇒ 「已配置」**不等于**「可达」⇒ ⇒ ⇒ 报 `ok` 就是**假绿**。
+  ldap: { status: 'unknown', detail: '已配置（未探测）：ldap://localhost:389', latency_ms: null },
 };
 
 describe('StatusPage', () => {
@@ -63,6 +66,57 @@ describe('StatusPage', () => {
     expect(text).not.toContain('postgres://');
     expect(text).not.toContain('redis://');
     expect(text).not.toContain('password');
+  });
+
+  it('renders component failures as red tags instead of a blank page', async () => {
+    // ⚠️ **失败分支也要有守卫**（评审 #19）—— 上面几个用例只覆盖「一切正常」
+    // ⇒ ⇒ ⇒ 而状态页的**全部价值**在故障时（页面必须**打得开**且**说清哪坏了**）。
+    server.use(
+      http.get('/api/v1/status', () =>
+        HttpResponse.json({
+          ...OK_STATUS,
+          status: 'degraded',
+          database: { status: 'down', detail: 'DB 探测失败', latency_ms: 12.3 },
+          redis: { status: 'down', detail: 'Redis 探测超时（>3s）', latency_ms: null },
+          queue: {
+            status: 'down',
+            depth: null,
+            worker_last_heartbeat: null,
+            worker_alive: false,
+          },
+        }),
+      ),
+    );
+    render(<StatusPage />);
+    await waitFor(() => expect(screen.getByText('总体状态')).toBeTruthy());
+    // ⇒ ⇒ 「不可用」至少出现三次（DB / Redis / 队列）
+    expect(screen.getAllByText('不可用').length).toBeGreaterThanOrEqual(3);
+    // ⇒ ⇒ 「总体」也要降级（不是「正常」）
+    expect(screen.getByText('降级')).toBeTruthy();
+    // ⇒ ⇒ worker 明确「否」
+    expect(screen.getByText('否')).toBeTruthy();
+  });
+
+  it('shows an unknown worker liveness as a dash, not as alive', async () => {
+    // ⚠️ **判不出来 ≠ 活着**（评审 #15）⇒ ⇒ ⇒ `worker_alive: null` ⇒ ⇒ 渲染 '—'
+    server.use(
+      http.get('/api/v1/status', () =>
+        HttpResponse.json({
+          ...OK_STATUS,
+          queue: {
+            status: 'degraded',
+            depth: 0,
+            worker_last_heartbeat: 'not-a-timestamp',
+            worker_alive: null,
+          },
+        }),
+      ),
+    );
+    render(<StatusPage />);
+    await waitFor(() => expect(screen.getByText('总体状态')).toBeTruthy());
+    expect(screen.getByText('Worker 存活')).toBeTruthy();
+    expect(screen.queryByText('是')).toBeNull();
+    expect(screen.queryByText('否')).toBeNull();
   });
 
   it('shows an error message when the read fails', async () => {

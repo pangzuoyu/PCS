@@ -1,7 +1,30 @@
 # 部署前置清单（每个环境各跑一次 · P10-C · T0-5）
 
-> 面向**运维动作**（不是开发步骤）。四条，**按顺序**做 ⇒ ⇒ 顺序错会白做。
+> 面向**运维动作**（不是开发步骤）。**五步**（⓪ + ①~④），**按顺序**做 ⇒ ⇒ 顺序错会白做。
 > ⚠️ **口令不要写命令行** ⇒ ⇒ 下面所有脚本都从 `.env` 的 `DATABASE_URL` 读。
+
+---
+
+## ⓪ 先留恢复点（**不可跳过** · 评审 #12）
+
+**为什么**：① 那个迁移是**删行式**的（遗留行被删 ⇒ ⇒ 引用转走 ⇒ ⇒ 闸才绿）
+⇒ ⇒ ⇒ ⇒ **不可回滚** ⇒ ⇒ ⇒ ⇒ 而同批交付的 `backup_restore_drill.py`
+⇒ ⇒ ⇒ ⇒ **产不出可留存的备份**（dump 落在临时目录 ⇒ ⇒ ⇒ 演练完连恢复点都不剩）
+
+⇒ ⇒ ⇒ **一条命令同时得到「演练」与「恢复点」**（`--keep-dump`）：
+
+```bash
+cd pcs-backend
+mkdir -p ../backups
+uv run python scripts/backup_restore_drill.py \
+    --keep-dump ../backups/pcs-$(date +%F-%H%M%S).dump
+```
+
+⇒ ⇒ ⇒ ⚠️ **演练期间停掉写库的应用**（否则行数结论作废 ⇒ ⇒ ⇒ 脚本会自己报）
+⇒ ⇒ ⇒ ⚠️ 恢复点**保留到 ① 做完并复核通过**为止（那是唯一的退路）
+⇒ ⇒ ⇒ ⚠️ 迁移脚本另外把 `旧 id → 新 id` 的映射落盘
+⇒ ⇒ ⇒ ⇒ （`pcs-backend/.tmp/legacy_user_id_mapping.tsv`）⇒ ⇒ ⇒ 万一漏改一列
+⇒ ⇒ ⇒ ⇒ ⇒ 映射还在 ⇒ ⇒ ⇒ ⇒ 可事后修。
 
 ---
 
@@ -107,19 +130,66 @@ docker compose -f docker-compose.yml up -d prometheus grafana
 ```
 
 ⇒ ⇒ 两个服务**都不映射宿主端口** ⇒ ⇒ ⇒ 只在 compose 内网可达
-⇒ ⇒ ⇒ （`/metrics` 无鉴权 ⇒ ⇒ ⇒ 映射出去 = 把指标暴露给整个局域网）。
+⇒ ⇒ ⇒ ⇒ ⇒ **但后端 API 在宿主上 ⇒ ⇒ ⇒ `/metrics` 跟着宿主端口一起暴露**
+⇒ ⇒ ⇒
+
+### ⚠️ **两个必做项**（评审 #9 / #13）
+
+**① 宿主后端必须绑 `0.0.0.0`** —— uvicorn 默认只绑 `127.0.0.1`
+⇒ ⇒ ⇒ 容器经 host-gateway 访问宿主的 127.0.0.1 **连不上**
+⇒ ⇒ ⇒ 抓取目标永远 down ⇒ ⇒ ⇒ 四条指标告警全哑：
+
+```bash
+uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+**② 抓取目标可配**（端口不必与仓库一致）：
+
+```bash
+PCS_BACKEND_TARGET=host.docker.internal:8010 \
+    docker compose -f docker-compose.yml up -d prometheus
+```
+
+⇒ ⇒ ⇒ 模板在 `deploy/prometheus/prometheus.yml`（占位符 `__PCS_BACKEND_TARGET__`）
+⇒ ⇒ ⇒ 渲染在 `deploy/prometheus/entrypoint.sh`（`sed` ⇒ ⇒ ⇒ 免 envsubst 依赖）。
+
+**③ 生产必须配 `METRICS_TOKEN`**（评审 #13）—— `/metrics` 与业务 API 同端口
+⇒ ⇒ ⇒ 映射出去 = 整个局域网可读 ⇒ ⇒ ⇒ 而 `path` 标签**枚举全部路由模板**
+⇒ ⇒ ⇒ ⇒ 拓扑泄漏 ⇒ ⇒ ⇒ 后端侧：配了就要 Bearer 令牌；
+⇒ ⇒ ⇒ ⇒ **production 且没配 ⇒ ⇒ ⇒ 503**（fail-closed）。
+
+```bash
+# 后端
+export METRICS_TOKEN='<随机长串>'
+# Prometheus（令牌文件存在 ⇒ ⇒ ⇒ entrypoint 自动加 bearer_token_file）
+install -m 600 /dev/null deploy/prometheus/secrets/metrics_token
+printf '%s' "$METRICS_TOKEN" > deploy/prometheus/secrets/metrics_token
+```
 
 ### ⚠️ 两个**环境事实**（2026-11-24 实测 · 不是配置问题）
 
 | # | 事实 | 影响 | 处置 |
 |---|---|---|---|
-| 1 | ⚠️ **宿主 8000 端口被别的服务占着**（实测 `main:app` · 不是本仓）⇒ ⇒ Prometheus 抓 `host.docker.internal:8000` ⇒ ⇒ **404** | 抓取目标 down | **换端口**：后端跑在别的端口 ⇒ ⇒ 改 `deploy/prometheus/prometheus.yml` 的 target ⇒ ⇒ （或停掉占端口的服务）|
+| 1 | ⚠️ **宿主 8000 端口被别的服务占着**（实测 `main:app` · 不是本仓）⇒ ⇒ 抓 `host.docker.internal:8000` ⇒ ⇒ **404** | 抓取目标 down | **换端口** ⇒ ⇒ ⇒ `PCS_BACKEND_TARGET=host.docker.internal:<端口>`（**不再改仓库里的 YAML**）⇒ ⇒ （或停掉占端口的服务）|
 | 2 | ⚠️ **docker.io 本机不可达**（`registry-1.docker.io` IPv6 超时）⇒ ⇒ `prom/prometheus` · `grafana/grafana` 拉不动 | 监控栈起不来 | **镜像源是运营侧决定** ⇒ ⇒ ⇒ 仓库里**不写死**第三方镜像 ⇒ ⇒ ⇒ 需要时用 daemon 的 `registry-mirrors` 或 `docker tag` 改本地标签 |
 
 ⇒ ⇒ ⇒ 端到端已验：抓取目标 **up** · 抓到 `pcs_http_requests_total` · 标签是**路由模板** ✔
-⇒ ⇒ ⇒ 告警规则 **5 条**（5xx 率 · P95 延迟 · 队列积压 · **队列测不到** · 状态机失败）
-⇒ ⇒ ⇒ ⚠️ **前 4 条**在真 Prometheus 上验过（`/api/v1/rules` 可见 · `state=inactive`）
-⇒ ⇒ ⇒ ⇒ 第 5 条（`absent()`）是本批新增 ⇒ ⇒ 镜像已不在本机 ⇒ ⇒ **未经 promtool 复核**
+⇒ ⇒ ⇒ 告警规则 **6 条**（**后端不可达** · 5xx 率 · P95 延迟 · 队列积压 · **队列测不到** · 状态机失败）
+⇒ ⇒ ⇒ ⚠️ 「后端不可达」那条（`up{job="pcs-backend"} == 0`）是评审 #10 新增
+⇒ ⇒ ⇒ ⇒ ⇒ 没有它 ⇒ ⇒ ⇒ 后端整体挂掉时**五条全静默**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 只剩「队列测不到」那条会响 ⇒ ⇒ ⇒ ⇒ 而它把锅甩给 Redis
+⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⚠️ 「队列测不到」那条限定了 `and on() (up == 1)`
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 后端不可达时**由 BackendDown 报**（不重复报、不指错方向）
+⇒ ⇒ ⇒ ⇒ ⚠️ ⚠️ **本机 docker.io 不可达 ⇒ ⇒ ⇒ 6 条规则未经 promtool 复核**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒（`absent()` 那条本批已改写 ⇒ ⇒ ⇒ 表达式也变了）
+⇒ ⇒ ⇒
+⇒ ⇒ ⇒ Grafana 仪表盘**已预置**（`deploy/grafana/dashboards/pcs-overview.json` · 8 个面板）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 容器一起来就有 ⇒ ⇒ ⇒ 不用手工导入 JSON ✔
+⇒ ⇒ ⇒ ⚠️ **旧 grafana 卷要处理** —— 数据源现在**钉了 `uid: prometheus`**
+⇒ ⇒ ⇒ ⇒ 旧卷里那条数据源的 uid 是 Grafana **随机生成**的 ⇒ ⇒ ⇒ 撞名
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ Grafana 启动会报 `Datasource provisioning error: data source not found`
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 处置：删旧卷（`docker compose down -v grafana`）或删掉旧数据源
 ⇒ ⇒ ⇒ ⚠️ 「队列测不到」那条是因为队列深度是 **scrape 时现读 Redis** 的
 ⇒ ⇒ ⇒ ⇒ ⇒ 读不到 ⇒ ⇒ ⇒ **序列不产出**（不是报 0）⇒ ⇒ ⇒ ⇒ ⇒ 「测不到」与「真的是 0」可区分 ✔
 
