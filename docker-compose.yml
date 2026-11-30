@@ -131,7 +131,20 @@ services:
     working_dir: /app
     # ⚠️ **容器侧抢车道锁**（TODO-163）⇒ ⇒ 抢不到 ⇒ ⇒ 非零退出
     # ⇒ ⇒ ⇒ 直接 `docker compose run --rm migrate` 也会被拒。
-    command: ["sh", "/app/scripts/compose_lane_lock.sh", "uv", "run", "--frozen", "alembic", "upgrade", "head"]
+    # ⚠️⚠️ **不用 `uv run`**（TODO-212 · 真镜像实测）—— 直用 **镜像里装好的 venv**：
+    # ⇒ ⇒ ⇒ `uv run` 会**校验 / 同步**环境 ⇒ ⇒ ⇒ 要动缓存（`/opt/uvcache` 的**锁**）
+    # ⇒ ⇒ ⇒ ⇒ ⇒ 而容器网络到 pypi 镜像**被限速**（P10-C 坑 #2）⇒ ⇒ ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ ⇒ ⇒ 实测：`uv run --frozen` ⇒ ⇒ ⇒ **挂死 6 分钟**（futex 等锁）
+    # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 而 `/opt/venv/bin/alembic` ⇒ ⇒ ⇒ ⇒ ⇒ **秒过 exit 0**
+    # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    # ⚠️ **venv 在 `/opt/venv`**（镜像 ENV `UV_PROJECT_ENVIRONMENT`）⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ `PYTHONPATH=/app` ⇒ ⇒ ⇒ 挂载的源码照样被 import ⇒ ⇒ ⇒ ⇒ ⇒ 单一真相源 ✔
+    command: ["sh", "/app/scripts/compose_lane_lock.sh", "/opt/venv/bin/alembic", "upgrade", "head"]
     environment:
       # ⚠️ **一次性写者显式声明 `ENV=development`**（评审 #1）—— 镜像默认
       #    `ENV=production` ⇒ ⇒ ⇒ 生产断言（`SECRET_KEY` 必填 · CORS · JWT
@@ -198,8 +211,8 @@ services:
       - sh
       - -c
       - >-
-        uv run --frozen python scripts/seed_e2e_data.py &&
-        uv run --frozen python scripts/seed_e2e_flows.py
+        /opt/venv/bin/python scripts/seed_e2e_data.py &&
+        /opt/venv/bin/python scripts/seed_e2e_flows.py
     environment:
       # ⚠️ **一次性写者显式声明 `ENV=development`**（评审 #1）—— 镜像默认
       #    `ENV=production` ⇒ ⇒ ⇒ 生产断言（`SECRET_KEY` 必填 · CORS · JWT
