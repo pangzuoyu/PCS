@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6）
+#
+# ## 为什么要有它
+#
+# SPEC §3.2.5 明写：**「文档未完成不得合并 P10」** ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ 那「完成」必须有**可执行的判据** ⇒ ⇒ ⇒ ⇒ 否则这句话就是**口号**
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **人工检查 = 一定会漏**
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ 本脚本就是那个判据 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 缺件 ⇒ ⇒ ⇒ ⇒ **非零退出**
+#
+# ## ⚠️ 判据的形状（**故意**不是「文件存在」）
+#
+# 只查「文件在不在」⇒ ⇒ ⇒ ⇒ 空文件也算过 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **等于没查**
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 所以每个文件都带**最小行数**（防「空壳交差」）
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ 阈值定在**当前实际值的 ~70%** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **是「回归护栏」，不是「当前值快照」**
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#
+# ## 用法
+#
+#     bash scripts/check_docs_complete.sh          # 退出码 0 = 过
+#
+# ⚠️ 阈值写在**下面这张表**里 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 调阈值 = 有意放宽标准 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **要有意识地改**（不要为了变绿而改）
+set -uo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
+
+FAIL=0
+
+# 文件 ⇒ 最小行数（见上面的说明：阈值是护栏，不是快照）
+REQUIRED_DOCS=(
+  "docs/ARCHITECTURE.md:150"
+  "docs/RUNBOOK.md:250"
+  "docs/architecture/module-dependencies.md:60"
+  "docs/manual/user-guide.md:200"
+  "docs/manual/admin-guide.md:180"
+  "docs/manual/faq.md:200"
+  "docs/training/course-outline.md:180"
+  "docs/training/video-script.md:110"
+  "docs/training/practice-data.md:100"
+  "docs/training/instructor-guide.md:110"
+)
+
+echo "=== ① 交付物存在且达到最小行数"
+for entry in "${REQUIRED_DOCS[@]}"; do
+  file="${entry%%:*}"
+  min="${entry##*:}"
+  if [[ ! -f "$file" ]]; then
+    echo "[FAIL] 缺件：$file" >&2
+    FAIL=1
+    continue
+  fi
+  lines="$(wc -l < "$file")"
+  if (( lines < min )); then
+    echo "[FAIL] $file 只有 $lines 行（要求 ≥ $min）⇒ ⇒ ⇒ 空壳交差" >&2
+    FAIL=1
+  else
+    echo "[OK]   $file（$lines 行 ≥ $min）"
+  fi
+done
+
+echo "=== ② FAQ 条数 ≥ 20（SPEC §3.2.5 硬指标）"
+if [[ -f docs/manual/faq.md ]]; then
+  q_count="$(grep -c '^### Q\.' docs/manual/faq.md || true)"
+  if (( q_count < 20 )); then
+    echo "[FAIL] FAQ 只有 $q_count 条（要求 ≥ 20）" >&2
+    FAIL=1
+  else
+    echo "[OK]   FAQ $q_count 条"
+  fi
+fi
+
+echo "=== ③ ADR 索引在位"
+if [[ ! -f docs/adr/README.md ]]; then
+  echo "[FAIL] 缺 docs/adr/README.md（ADR 索引）" >&2
+  FAIL=1
+else
+  adr_count="$(find docs/adr -maxdepth 1 -name '*.md' ! -name 'README.md' | wc -l | tr -d ' ')"
+  if (( adr_count < 30 )); then
+    echo "[FAIL] ADR 只有 $adr_count 份（要求 ≥ 30）" >&2
+    FAIL=1
+  else
+    echo "[OK]   ADR $adr_count 份 + 索引"
+  fi
+fi
+
+echo "=== ④ 模块依赖图与代码一致（可再生成的图不许过期）"
+if [[ -x "$REPO_ROOT/pcs-backend/.venv/bin/python" ]]; then
+  # ⚠️ **必须绝对路径** —— 下一行会 `cd pcs-backend` ⇒ ⇒ ⇒ 相对路径会变成
+  # ⇒ ⇒ ⇒ `pcs-backend/pcs-backend/.venv/bin/python` ⇒ ⇒ ⇒ ⇒ 直接「文件不存在」
+  py="$REPO_ROOT/pcs-backend/.venv/bin/python"
+elif command -v python3 >/dev/null 2>&1; then
+  py="$(command -v python3)"
+else
+  py=""
+fi
+if [[ -z "$py" ]]; then
+  echo "[SKIP] 找不到 python ⇒ ⇒ ⇒ 依赖图漂移检查本机跑不了（CI 会跑）"
+else
+  if (cd pcs-backend && "$py" scripts/gen_module_dependencies.py --check); then
+    echo "[OK]   依赖图与代码一致"
+  else
+    echo "[FAIL] 依赖图过期 ⇒ ⇒ ⇒ 跑：cd pcs-backend && uv run python scripts/gen_module_dependencies.py" >&2
+    FAIL=1
+  fi
+fi
+
+if (( FAIL != 0 )); then
+  echo ""
+  echo "[FAIL] 文档交付物不完整 ⇒ ⇒ ⇒ SPEC §3.2.5「文档未完成不得合并 P10」" >&2
+  exit 1
+fi
+
+echo ""
+echo "[OK] 文档交付物完整"
+exit 0

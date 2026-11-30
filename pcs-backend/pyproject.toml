@@ -63,7 +63,32 @@ dev = [
     "pypdf>=5.0",
     "fonttools>=4.50",
     "pillow>=10.0",
+    # P10-E · E3：SPEC §3.2.6 的「代码注释覆盖率」闸门工具（interrogate）
+    # ⇒ ⇒ ⇒ 实测（2026-11-30）app/ **96.4%** · 核心四目录 **96.4%** ⇒ ⇒ ⇒ ⇒ 只做**接线**，不补注释
+    "interrogate>=1.7",
 ]
+
+# P10-E · E3 · SPEC §3.2.6（P10-KT-001）「代码注释」交付物
+# ⇒ ⇒ ⇒ interrogate 配置（SPEC §3.2.6 给的那份 + 偏离登记 **D-E1** 的目录修正）
+# ⇒ ⇒ ⇒ ⚠️ **本节是闸门的唯一真相源** —— `scripts/check_docstring_coverage.py`
+# ⇒ ⇒ ⇒ 读这里的 `fail-under` 与 `core-paths` 再**显式**传给 CLI
+# ⇒ ⇒ ⇒ ⇒ ⇒ （interrogate 自己的 `-c` 对 `fail-under` 的读取在不同版本上不一致
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 实测：给了 50 仍报 minimum 80 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 真相源必须在本仓）
+[tool.interrogate]
+ignore-init-module = true
+ignore-init-method = true
+ignore-magic = true
+ignore-semiprivate = true
+ignore-private = true
+ignore-property-decorators = true
+ignore-module = false
+ignore-nested-functions = true
+fail-under = 50
+exclude = ["tests", "migrations", "venv", ".venv"]
+# ⚠️ **核心模块**（偏离 D-E1）—— SPEC 写的是 app/core · app/modules · app/services · app/api
+# ⇒ ⇒ ⇒ 本仓**没有 app/modules**（实际分层：api · core · db · models · schemas · seeds · services · workers）
+# ⇒ ⇒ ⇒ ⇒ 取真正是「业务逻辑层」的三处 + ORM 层
+core-paths = ["app/core", "app/services", "app/api", "app/models"]
 
 [tool.ruff]
 line-length = 100

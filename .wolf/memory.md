@@ -4501,3 +4501,29 @@
 | 11:32 | Created pcs-backend/tests/db/test_pool_metrics.py | — | ~656 |
 | 12:40 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-p10c-review-fixes.md | — | ~16525 |
 | 12:43 | Created .tmp/buglog_p10c.py | — | ~19115 |
+| 13:54 | Created docs/superpowers/plans/2026-11-30-p10-batch-e-docs-knowledge-transfer.md | — | ~1668 |
+| 15:15 | Created pcs-backend/scripts/check_docstring_coverage.py | — | ~1223 |
+| 15:25 | Edited pcs-backend/pyproject.toml | expanded (+25 lines) | ~305 |
+| 15:25 | Edited .github/workflows/check-api-drift.yml | expanded (+11 lines) | ~205 |
+| 15:25 | Created pcs-backend/tests/scripts/test_check_docstring_coverage.py | — | ~814 |
+| 15:27 | Created pcs-backend/scripts/gen_module_dependencies.py | — | ~1814 |
+| 15:30 | Edited pcs-backend/scripts/gen_module_dependencies.py | 4→2 lines | ~27 |
+| 15:35 | Created docs/ARCHITECTURE.md | — | ~2818 |
+| 15:38 | Created docs/RUNBOOK.md | — | ~3979 |
+| 15:40 | Created docs/manual/user-guide.md | — | ~2536 |
+| 15:40 | Created docs/manual/admin-guide.md | — | ~2162 |
+| 15:41 | Created docs/manual/faq.md | — | ~2242 |
+| 15:42 | Edited docs/manual/faq.md | 3→3 lines | ~16 |
+| 15:42 | Edited docs/manual/faq.md | inline fix | ~5 |
+| 15:42 | Created docs/training/course-outline.md | — | ~1554 |
+| 15:43 | Created docs/training/video-script.md | — | ~1226 |
+| 15:43 | Created docs/training/practice-data.md | — | ~995 |
+| 15:43 | Created docs/training/instructor-guide.md | — | ~1246 |
+| 15:44 | Created scripts/check_docs_complete.sh | — | ~819 |
+| 15:45 | Edited scripts/check_docs_complete.sh | 11→13 lines | ~130 |
+| 15:45 | Edited .github/workflows/check-api-drift.yml | expanded (+8 lines) | ~150 |
+| 15:56 | Edited docs/adr/README.md | expanded (+32 lines) | ~645 |
+| 15:57 | Edited docs/adr/README.md | inline fix | ~16 |
+| 15:58 | Edited docs/superpowers/plans/2026-11-30-p10-batch-e-docs-knowledge-transfer.md | expanded (+49 lines) | ~786 |
+| 16:09 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-p10e-docs.md | — | ~1355 |
+| 16:11 | Edited pcs-backend/pyproject.toml | 3→3 lines | ~43 |

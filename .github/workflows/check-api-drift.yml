@@ -72,6 +72,25 @@ jobs:
         working-directory: pcs-backend
         run: uv run python scripts/check_migration_idempotency.py
 
+      # P10-E · E3 · SPEC §3.2.6（P10-KT-001）「代码注释」交付物：
+      # interrogate **双 gate**（全仓库 + 核心模块，各 fail-under=50）。
+      # ⚠️ **不新建流水线**（既有裁决：CI 只做「让现有闸门覆盖新代码」）
+      # ⇒ ⇒ ⇒ 所以是**现有**工作流里的**新 step**。
+      # ⚠️ 阈值与核心目录的**唯一真相源** = `pyproject.toml` 的 `[tool.interrogate]`
+      # ⇒ ⇒ ⇒ 脚本读它再显式传给 CLI（interrogate 自己读 `fail-under` 不可靠）。
+      # ⚠️ 工具缺失 ⇒ ⇒ ⇒ 脚本 **fail-closed**（守门没跑 ≠ 通过）。
+      - name: Run docstring coverage gate (P10-E · SPEC 3.2.6)
+        working-directory: pcs-backend
+        run: uv run python scripts/check_docstring_coverage.py
+
+      # P10-E · E8 · SPEC §3.2.5「**文档未完成不得合并 P10**」
+      # ⇒ ⇒ ⇒ 那「完成」必须有**可执行的判据** ⇒ ⇒ ⇒ ⇒ 这个脚本就是它
+      # ⇒ ⇒ ⇒ ⇒ 缺件 / 空壳（行数不足）/ FAQ 不足 20 条 / 依赖图过期 ⇒ ⇒ ⇒ 非零退出
+      # ⚠️ **不新建流水线**（既有裁决）⇒ ⇒ ⇒ 所以是**现有**工作流里的**新 step**。
+      - name: Run docs completeness gate (P10-E · SPEC 3.2.5)
+        working-directory: .
+        run: bash scripts/check_docs_complete.sh
+
       # 2026-10-13 新增（TODO-046）：visual 渲染测试 —— 0.37s、零 Postgres
       # 依赖（内存 SQLite + pdftoppm）。此前 `-m visual` 默认被 pyproject 的
       # addopts 排除（`-m 'not visual'`），CI 从未跑过；CLI 显式 `-m visual`
