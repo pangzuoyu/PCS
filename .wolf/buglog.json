@@ -7755,6 +7755,38 @@
         "P10-零散批",
         "评审批-HIGH-2"
       ]
+    },
+    {
+      "severity": "critical",
+      "error_message": "生产镜像起不来：docker run pcs-backend:local 报「fittings K 值表 fixture 缺失」，而不是 SECRET_KEY 的生产断言",
+      "file": "pcs-backend/app/services/pipe/pressure_drop_service.py",
+      "root_cause": "_K_TABLE 是模块级常量 ⇒ import 该模块就执行 load_fittings_k_default() ⇒ 它读 tests/services/pipe/fixtures/fittings_k_default.json ⇒ 而生产镜像的 .dockerignore 排除 tests/ ⇒ 整个 app 在导入期就死",
+      "fix": "已修：fixture 迁到 pcs-backend/data/（仓库既有的运行时数据落点）⇒ service 与单测共用同一份 ⇒ 实测：新镜像里 /app/data/fittings_k_default.json 在、/app/tests 不存在 ⇒ 容器起不来的原因变成 SECRET_KEY 的生产断言 ⇒ 说明 fail-closed 生效",
+      "fix_commit": "4dfd6e6a",
+      "tags": [
+        "TODO-212",
+        "生产镜像",
+        "P10-C",
+        "启动阻塞"
+      ],
+      "id": "bug-2250",
+      "timestamp": "2026-11-30T13:40:00.000Z"
+    },
+    {
+      "severity": "high",
+      "error_message": "compose 的 migrate/seed 在容器里挂死 6 分钟（uv run 停在 futex 等 /opt/uvcache 的缓存锁）",
+      "file": "docker-compose.yml",
+      "root_cause": "uv run 会校验/同步环境 ⇒ 要动缓存拿锁 ⇒ 而容器网络到 pypi 镜像被限速（P10-C 坑 #2）⇒ 镜像里 venv 其实已装好 ⇒ uv run 纯属多余",
+      "fix": "已修：migrate 改用 /opt/venv/bin/alembic、seed 改用 /opt/venv/bin/python ⇒ 与 Dockerfile 自己的「不用 uv run ⇒ 不碰网络」原则一致 ⇒ 实测：migrate exit 0、seed exit 0",
+      "fix_commit": "a206cd28",
+      "tags": [
+        "TODO-212",
+        "生产镜像",
+        "compose",
+        "P10-C"
+      ],
+      "id": "bug-2251",
+      "timestamp": "2026-11-30T13:40:00.000Z"
     }
   ]
 }
