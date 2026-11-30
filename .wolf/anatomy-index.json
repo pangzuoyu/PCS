@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-30T14:35:03.567Z",
+    "lastScanned": "2026-11-30T23:47:58.530Z",
     "fileCount": 1546,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ccdfc768d29b2ab07b242a4f99db758e9b185922b1a0ec263ff23c7f3aaddf4a",
-    "storeUpdatedAt": "2026-11-30T14:35:03.580Z",
-    "rootHash": "a123f7ed1cb4db41"
+    "renderedHash": "6ef3f6c0c31be35170f40cf69dd60bd09a0a33ae6ef71ec2b8b4f90c39940ab9",
+    "storeUpdatedAt": "2026-11-30T23:47:58.545Z",
+    "rootHash": "a2c7c02838797a1b"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -55807,12 +55807,12 @@
       ]
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md": {
-      "description": "QA 报告 · TODO-212 生产镜像真机验证 · 2026-11-30",
-      "tokens": 523,
-      "hash": "6b4f93eb244e8dc0",
-      "size": 3260,
-      "mtimeMs": 1796049275706.1309,
-      "updatedAt": "2026-11-30T14:34:35.760Z",
+      "description": "QA 报告 · TODO-212 生产镜像真机验证 · 2026-11-30（补 · canonical 重建）",
+      "tokens": 589,
+      "hash": "f09a55a59e057279",
+      "size": 3490,
+      "mtimeMs": 1796082478472.2,
+      "updatedAt": "2026-11-30T23:47:58.530Z",
       "source": "hook"
     }
   }
