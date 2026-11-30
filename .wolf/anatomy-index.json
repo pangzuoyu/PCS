@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-30T11:23:36.908Z",
-    "fileCount": 1544,
+    "lastScanned": "2026-11-30T12:16:01.588Z",
+    "fileCount": 1545,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "a2344539e409c4cdf207a1f977fd0bf23ceb4bb433ead431bbd2f7ef9cc44196",
-    "storeUpdatedAt": "2026-11-30T11:23:36.922Z",
-    "rootHash": "2e8cc3b0ed6d6cf6"
+    "renderedHash": "70282171cd352b230436c0dd804e2a86ad81c23e50ff8835c9552badd4ba4566",
+    "storeUpdatedAt": "2026-11-30T12:16:01.602Z",
+    "rootHash": "acddf5376d891fae"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -53158,11 +53158,11 @@
     },
     "pcs-backend/Dockerfile": {
       "description": "Docker container definition",
-      "tokens": 1369,
-      "hash": "fe9c8ec1bbb54342",
-      "size": 7344,
-      "mtimeMs": 1796008494470.6438,
-      "updatedAt": "2026-11-30T03:14:54.519Z",
+      "tokens": 1796,
+      "hash": "3a9b43379e4f1c5a",
+      "size": 10208,
+      "mtimeMs": 1796040288931.4949,
+      "updatedAt": "2026-11-30T12:04:48.991Z",
       "source": "hook"
     },
     "pcs-backend/scripts/compose_lane_lock.sh": {
@@ -54656,67 +54656,67 @@
     },
     "pcs-frontend/src/utils/units.ts": {
       "description": "单位制换算（P10-K · W-5 / W-19 · SPEC §7.5 单位制切换）。",
-      "tokens": 1066,
-      "hash": "4e41d318a614170f",
-      "size": 4971,
-      "mtimeMs": 1795568346089.9343,
-      "updatedAt": "2026-11-25T00:59:06.138Z",
+      "tokens": 1175,
+      "hash": "df67f8eb38459ba1",
+      "size": 5760,
+      "mtimeMs": 1796040961536.9026,
+      "updatedAt": "2026-11-30T12:16:01.588Z",
       "source": "hook",
       "symbols": [
         {
           "name": "UnitDisplay",
           "kind": "section",
-          "startLine": 35,
-          "endLine": 41,
+          "startLine": 46,
+          "endLine": 52,
           "tokens": 39
         },
         {
           "name": "UnitAwareField",
           "kind": "section",
-          "startLine": 42,
-          "endLine": 54,
+          "startLine": 53,
+          "endLine": 65,
           "tokens": 75
         },
         {
           "name": "canConvert",
           "kind": "fn",
-          "startLine": 55,
-          "endLine": 62,
+          "startLine": 66,
+          "endLine": 73,
           "tokens": 74
         },
         {
           "name": "toDisplay",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 75,
+          "startLine": 74,
+          "endLine": 86,
           "tokens": 116
         },
         {
           "name": "fromDisplay",
           "kind": "fn",
-          "startLine": 76,
-          "endLine": 93,
+          "startLine": 87,
+          "endLine": 104,
           "tokens": 156
         },
         {
           "name": "displayUnit",
           "kind": "fn",
-          "startLine": 94,
-          "endLine": 104,
+          "startLine": 105,
+          "endLine": 115,
           "tokens": 90
         },
         {
           "name": "conversionHint",
           "kind": "fn",
-          "startLine": 105,
-          "endLine": 127,
+          "startLine": 116,
+          "endLine": 138,
           "tokens": 195
         },
         {
           "name": "trim",
           "kind": "fn",
-          "startLine": 128,
-          "endLine": 133,
+          "startLine": 139,
+          "endLine": 144,
           "tokens": 44
         }
       ]
@@ -55531,40 +55531,61 @@
     },
     "scripts/check_route_doc_coverage.py": {
       "description": "前端路由 → 用户手册落点 的**覆盖闸**（P10-E · D-E4 · `TODOS.md` TODO-215）。",
-      "tokens": 1758,
-      "hash": "715f126dfaa42417",
-      "size": 8194,
-      "mtimeMs": 1796035627951.498,
-      "updatedAt": "2026-11-30T10:47:08.004Z",
+      "tokens": 2608,
+      "hash": "dc373abf7783e585",
+      "size": 12395,
+      "mtimeMs": 1796040683510.2266,
+      "updatedAt": "2026-11-30T12:11:23.562Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "extract_routes",
+          "name": "ParseProblem",
+          "kind": "class",
+          "startLine": 79,
+          "endLine": 87,
+          "tokens": 74
+        },
+        {
+          "name": "_blank",
           "kind": "fn",
-          "startLine": 68,
-          "endLine": 132,
-          "tokens": 541
+          "startLine": 88,
+          "endLine": 118,
+          "tokens": 230
         },
         {
           "name": "_skip_string",
           "kind": "fn",
-          "startLine": 133,
-          "endLine": 147,
+          "startLine": 119,
+          "endLine": 133,
           "tokens": 96
+        },
+        {
+          "name": "_read_literal",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 161,
+          "tokens": 236
+        },
+        {
+          "name": "extract_routes",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 226,
+          "tokens": 566
         },
         {
           "name": "collect_anchors",
           "kind": "fn",
-          "startLine": 148,
-          "endLine": 157,
+          "startLine": 227,
+          "endLine": 236,
           "tokens": 109
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 158,
-          "endLine": 212,
-          "tokens": 436
+          "startLine": 237,
+          "endLine": 301,
+          "tokens": 514
         }
       ]
     },
@@ -55682,6 +55703,108 @@
       "mtimeMs": 1796037816854.4685,
       "updatedAt": "2026-11-30T11:23:36.908Z",
       "source": "hook"
+    },
+    "pcs-backend/tests/scripts/test_check_route_doc_coverage.py": {
+      "description": "`scripts/check_route_doc_coverage.py` 的守卫（P10-E · TODO-215）。",
+      "tokens": 1692,
+      "hash": "255696617e8c5782",
+      "size": 6991,
+      "mtimeMs": 1796040772951.0188,
+      "updatedAt": "2026-11-30T12:12:53.002Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_load_module",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 45,
+          "tokens": 87
+        },
+        {
+          "name": "_write",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 51,
+          "tokens": 40
+        },
+        {
+          "name": "test_the_script_exists_at_the_expected_place",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 55,
+          "tokens": 32
+        },
+        {
+          "name": "test_relative_child_paths_are_resolved_to_full_paths",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 73,
+          "tokens": 169
+        },
+        {
+          "name": "test_an_absolute_child_path_overrides_the_parent",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 88,
+          "tokens": 115
+        },
+        {
+          "name": "test_double_quotes_are_recognised",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 103,
+          "tokens": 121
+        },
+        {
+          "name": "test_a_template_literal_without_interpolation_is_recognised",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 117,
+          "tokens": 108
+        },
+        {
+          "name": "test_a_template_literal_with_interpolation_fails_loudly",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 130,
+          "tokens": 96
+        },
+        {
+          "name": "test_a_non_literal_value_fails_loudly",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 143,
+          "tokens": 91
+        },
+        {
+          "name": "test_path_inside_a_comment_or_a_string_is_not_a_key",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 159,
+          "tokens": 139
+        },
+        {
+          "name": "test_the_key_count_is_independent_of_the_parsed_routes",
+          "kind": "fn",
+          "startLine": 160,
+          "endLine": 176,
+          "tokens": 149
+        },
+        {
+          "name": "test_indentation_does_not_change_the_result",
+          "kind": "fn",
+          "startLine": 177,
+          "endLine": 195,
+          "tokens": 165
+        },
+        {
+          "name": "test_the_real_app_tsx_parses_to_the_documented_route_count",
+          "kind": "fn",
+          "startLine": 196,
+          "endLine": 203,
+          "tokens": 110
+        }
+      ]
     }
   }
 }

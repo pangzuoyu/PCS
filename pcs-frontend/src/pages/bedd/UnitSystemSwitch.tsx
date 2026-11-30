@@ -20,8 +20,11 @@
  * ## ⚠️ **词表从后端取**（TODO-213）
  *
  * 下拉的**选项**来自 `GET /meta/enums` 的 `UnitSystem` 组 ⇒ ⇒ ⇒
- * 后端加一套单位制 ⇒ ⇒ ⇒ 前端**自动跟上** ⇒ ⇒ ⇒ ⇒ ⇒ 与其它词表（状态徽章等）同源
- * ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+ * 后端加一套单位制 ⇒ ⇒ ⇒ 前端**自动跟上**
+ * ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **别把这句写成「所有词表都从这儿取」** ⇒ ⇒ ⇒ ⇒ ⇒
+ * ⇒ ⇒ ⇒ ⇒ ⇒ 仓库里**没有**共享的枚举管线 ⇒ ⇒ ⇒ ⇒ ⇒ 状态徽章（`StateBadge`）
+ * ⇒ ⇒ ⇒ ⇒ ⇒ **仍然手写**自己的 label（它文件头明写「开发期间 fallback 写死」）
+ * ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
  */
 import { useEffect, useState } from 'react';
 import { Select, Space, Tag, Tooltip, Typography } from 'antd';
@@ -82,7 +85,16 @@ export function UnitSystemSwitch({
         // ⚠️ **不按已知值过滤** ⇒ ⇒ ⇒ 后端加第三套 ⇒ ⇒ ⇒ 前端**也要显示**
         // ⇒ ⇒ ⇒ （过滤掉 = 前端跟不上的老问题，换个地方复发）
         if (cancelled || !group || group.length === 0) return;
-        setOptions(group.map((item) => ({ value: item.value as UnitSystem, label: item.label })));
+        // ⚠️⚠️ **值可能落在契约之外**（后端加第三套而契约还没更新）
+        // ⇒ ⇒ ⇒ 这里 cast 是**故意的** ⇒ ⇒ ⇒ 因为**换算侧**只认 `US`
+        // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+        // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+        // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+        // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+        // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+        setOptions(
+          group.map((item) => ({ value: item.value as UnitSystem, label: item.label })),
+        );
       })
       .catch(() => {
         // ⚠️ **静默退回**（不是报错）⇒ ⇒ ⇒ 老后端 / 网络抖动 ⇒ ⇒ ⇒ 页面照能用
@@ -105,6 +117,12 @@ export function UnitSystemSwitch({
   const nonConvertible = fields.filter(
     (f) => f.unit && (!f.unit_display || f.unit_display.factor === 0),
   );
+  // ⚠️⚠️ **契约外的单位制**（后端加了第三套）⇒ ⇒ ⇒ **换算侧只认 `US`**
+  // ⇒ ⇒ ⇒ ⇒ ⇒ 所以它**不会**被换算 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+  // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 必须**显式告诉用户**「按原值显示」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+  // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+  // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+  const unknownSystem = value !== 'SI' && value !== 'US';
 
   return (
     <Space size={12} wrap data-testid="unit-system-switch">
@@ -126,7 +144,12 @@ export function UnitSystemSwitch({
           {hint}
         </Typography.Text>
       ) : null}
-      {value !== 'SI' && nonConvertible.length > 0 ? (
+      {unknownSystem ? (
+        <Tag color="orange" data-testid="unit-system-unknown-tag">
+          该单位制没有换算因子 ⇒ 按原值（SI）显示
+        </Tag>
+      ) : null}
+      {value !== 'SI' && !unknownSystem && nonConvertible.length > 0 ? (
         <Tooltip
           title={`这些字段没有换算因子（后端未下发）⇒ 按原值显示：${nonConvertible
             .map((f) => f.path)

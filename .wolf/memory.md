@@ -4571,3 +4571,8 @@
 | 19:14 | Edited TODOS.md | expanded (+22 lines) | ~265 |
 | 19:23 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-todo213-214-215.md | — | ~1377 |
 | 19:40 | P10-零散批：TODO-213/214/215 三条零散债闭合（meta/enums 补 UnitSystem 组 + ADR-0052 观测栈三条决策 + 路由手册落点自动化闸） | pcs-backend/app/services/meta_service.py · app/api/v1/meta.py · pcs-frontend/src/pages/bedd/UnitSystemSwitch.tsx · src/api/meta.ts · src/mocks/seed/meta.ts · docs/adr/0052-*.md · scripts/check_route_doc_coverage.py · scripts/check_docs_complete.sh · docs/manual/*.md · TODOS.md | ✅ 闸门全绿（前端 1154 · 后端 6242 · 契约 exit 0 · 裸载荷 71 未涨）· 浏览器 49 路由全通 / 311 请求全 200 / 0 error · commit 3de91e4d（**未 push**）· bug-2247（缩进不是结构）| ~34k |
+| 20:04 | Edited pcs-backend/Dockerfile | expanded (+9 lines) | ~180 |
+| 20:11 | Created scripts/check_route_doc_coverage.py | — | ~2608 |
+| 20:12 | Created pcs-backend/tests/scripts/test_check_route_doc_coverage.py | — | ~1698 |
+| 20:12 | Edited pcs-backend/tests/scripts/test_check_route_doc_coverage.py | 3→3 lines | ~40 |
+| 20:16 | Edited pcs-frontend/src/utils/units.ts | expanded (+11 lines) | ~136 |

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T11:23:36.908Z
-> Files: 1544 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T12:16:01.588Z
+> Files: 1545 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1378,7 +1378,7 @@
 
 - `.dockerignore` — ⚠️ **这个文件是「镜像不装凭据」的闸**（P10-C · 评审 #3 · P0/P1） (~385 tok)
 - `.tmp_probe_write.txt` (~2 tok)
-- `Dockerfile` — Docker container definition (~1369 tok)
+- `Dockerfile` — Docker container definition (~1796 tok)
 - `pyproject.toml` — ", "**/migrations/**"] (~1382 tok)
 
 ## pcs-backend/alembic/
@@ -1922,6 +1922,7 @@
 - `test_check_openapi_payload_coverage.py` — API 载荷结构覆盖率闸的测试. (~957 tok)
 - `test_check_payload_model_coverage.py` — 覆盖率闸 check_payload_model_coverage 的测试. (~975 tok)
 - `test_check_report_font.py` — `scripts/check_report_font.py` —— 部署侧字体自检（TODO-045）。 (~870 tok)
+- `test_check_route_doc_coverage.py` — `scripts/check_route_doc_coverage.py` 的守卫（P10-E · TODO-215）。 (~1692 tok)
 - `test_check_schema_parity.py` — `scripts/check_schema_parity.py` 的测试 —— 它唯一的产出是「一个退出码」。 (~764 tok)
 - `test_compose_lane_lock.py` — compose **容器侧**车道锁的守卫（P10-C · T0-3 · TODO-163）。 (~1968 tok)
 - `test_compose_test_profile.py` — `docker-compose.yml` 的 **test profile** 守卫（P10-A · Task T1）。 (~2314 tok)
@@ -2293,7 +2294,7 @@
 
 ## pcs-frontend/src/utils/
 
-- `units.ts` — 单位制换算（P10-K · W-5 / W-19 · SPEC §7.5 单位制切换）。 (~1066 tok)
+- `units.ts` — 单位制换算（P10-K · W-5 / W-19 · SPEC §7.5 单位制切换）。 (~1175 tok)
 
 ## pcs-frontend/tests/api/
 
@@ -2452,7 +2453,7 @@
 ## scripts/
 
 - `check_docs_complete.sh` — 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6） (~983 tok)
-- `check_route_doc_coverage.py` — 前端路由 → 用户手册落点 的**覆盖闸**（P10-E · D-E4 · `TODOS.md` TODO-215）。 (~1758 tok)
+- `check_route_doc_coverage.py` — 前端路由 → 用户手册落点 的**覆盖闸**（P10-E · D-E4 · `TODOS.md` TODO-215）。 (~2608 tok)
 - `slim_todos.py` — TODOS.md 瘦身 —— 把**已关闭**的条目搬进归档文件，正文只留**还开着**的。 (~2666 tok)
 
 ## spec/

@@ -28,8 +28,21 @@
  * （**不是 100** —— `14.5 × 6.894757293168361 = 99.973980746…`）。
  */
 
-/** 单位制（与后端 `app/models/enums.py::UnitSystem` 同词表）。 */
-export type UnitSystem = 'SI' | 'US';
+import type { components } from '../types/api';
+
+/**
+ * 单位制（**契约派生** —— 不是手写副本）。
+ *
+ * ⚠️ **为什么从契约派生**：后端加第三套 ⇒ ⇒ ⇒ 契约变 ⇒ ⇒ ⇒ 这个类型**自动变宽**
+ * ⇒ ⇒ ⇒ ⇒ ⇒ 于是 TS 会逼着**所有**比较 / 分支**重新审视**
+ * ⇒ ⇒ ⇒ ⇒ ⇒ 「后端加了前端不认识的东西」**编译期暴露**（不是运行时静默）。
+ *
+ * ⚠️ **但类型是契约、运行时是词表** —— `/meta/enums` 的 `UnitSystem` 组
+ * ⇒ ⇒ ⇒ 才是**值**的来源 ⇒ ⇒ ⇒ 若后端加了第三套而契约还没更新
+ * ⇒ ⇒ ⇒ ⇒ ⇒ 运行时就会出现**契约外**的值 ⇒ ⇒ ⇒ ⇒ ⇒ 那时**换算必须拒绝**
+ * ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+ */
+export type UnitSystem = components['schemas']['UnitSystem'];
 
 /** 后端下发的显示单位变换（契约 `UnitDisplay`）。 */
 export interface UnitDisplay {
@@ -66,7 +79,11 @@ export function toDisplay(
   system: UnitSystem,
 ): number | null | undefined {
   if (value === null || value === undefined) return value;
-  if (system === 'SI') return value;
+  // ⚠️⚠️ **只认 `US`** —— 不是「非 SI 就换算」（评审 H2）：
+  // 后端 `unit_display` **只描述非 SI（US）那一侧**
+  // ⇒ ⇒ ⇒ 契约外的第三套若按 US 因子换算 ⇒ ⇒ ⇒ **静默错值、无报错**
+  // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 未知单位制 ⇒ ⇒ ⇒ **一律不换算**（显示 canonical 值）
+  if (system !== 'US') return value;
   const d = field?.unit_display;
   if (!d || !canConvert(field)) return value;
   return value * d.factor + d.offset;
@@ -79,7 +96,8 @@ export function fromDisplay(
   system: UnitSystem,
 ): number | null | undefined {
   if (value === null || value === undefined) return value;
-  if (system === 'SI') return value;
+  // ⚠️ **只认 `US`**（同 `toDisplay` · 评审 H2）⇒ ⇒ ⇒ 未知单位制**不换算**
+  if (system !== 'US') return value;
   const d = field?.unit_display;
   if (!d || !canConvert(field)) return value;
   return (value - d.offset) / d.factor;
@@ -97,7 +115,9 @@ export function displayUnit(
 ): string | null {
   const unit = field?.unit;
   if (!unit) return null;
-  if (system === 'SI') return unit;
+  // ⚠️ **只认 `US`** ⇒ ⇒ ⇒ 未知单位制显示 **canonical 单位**
+  // ⇒ ⇒ ⇒ ⇒ ⇒ 否则标签写 US 的单位、值却是 SI 的 ⇒ ⇒ ⇒ ⇒ ⇒ **标签在骗人**
+  if (system !== 'US') return unit;
   return field?.unit_display?.display_unit ?? unit;
 }
 
@@ -106,7 +126,9 @@ export function conversionHint(
   field: UnitAwareField | null | undefined,
   system: UnitSystem,
 ): string | null {
-  if (system === 'SI') return null;
+  // ⚠️ **只认 `US`** ⇒ ⇒ ⇒ 未知单位制**不出换算提示**
+  // ⇒ ⇒ ⇒ ⇒ ⇒ 否则提示写「已按 1 psi = 6.89 kPa 转换」⇒ ⇒ ⇒ ⇒ ⇒ 而**根本没转**
+  if (system !== 'US') return null;
   if (!canConvert(field)) return null;
   const d = field!.unit_display!;
   const unit = field!.unit!;

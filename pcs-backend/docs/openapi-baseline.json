@@ -49,6 +49,56 @@
         }
       }
     },
+    "/api/v1/status": {
+      "get": {
+        "tags": [
+          "status"
+        ],
+        "summary": "Status",
+        "description": "系统状态（**恒 200** ⇒ ⇒ ⇒ 页面永远打得开）。\n\n⚠️ **要登录**（`current_user_no_db_check`）—— 本端点吐的是**运维内部信息**\n（队列深度 / worker 心跳 / LDAP 主机 / DB 与 Redis 延迟）\n⇒ ⇒ ⇒ 匿名可读 ⇒ ⇒ ⇒ 等于给外人一张**内部拓扑图**\n⇒ ⇒ ⇒ ⇒ ⇒ （`/health` 匿名是可以的 —— 它只说「活着」）\n\n⚠️ **恒 200 的范围**：**组件**挂了仍 200 ⇒ ⇒ ⇒ 但**没登录**仍 401\n⇒ ⇒ ⇒ ⇒ ⇒ 两个「恒 200」说的是不同的事。\n\n⚠️ **鉴权**刻意**不查库**（评审 #2）—— 查库的依赖在 DB 挂时抛异常\n⇒ ⇒ ⇒ 端点 500 ⇒ ⇒ ⇒ 「DB 挂了 ⇒ 状态页也打不开」\n⇒ ⇒ ⇒ 而 `database.status == \"down\"` 这个分支**永远不可达**\n⇒ ⇒ ⇒ 见 `auth.py::current_user_no_db_check` 的取舍说明。",
+        "operationId": "status_api_v1_status_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ai/intent": {
       "post": {
         "tags": [
@@ -3233,7 +3283,7 @@
           "meta"
         ],
         "summary": "Get Enums",
-        "description": "19 组枚举字典；前端 StateBadge / Select / 筛选用。",
+        "description": "20 组枚举字典；前端 StateBadge / Select / 筛选用。",
         "operationId": "get_enums_api_v1_meta_enums_get",
         "parameters": [
           {
@@ -7819,9 +7869,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Create State Point Api V1 Streams  Stream Id  State Points Post"
+                  "$ref": "#/components/schemas/StreamStatePointResponse"
                 }
               }
             }
@@ -7881,8 +7929,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "$ref": "#/components/schemas/StreamStatePointResponse"
                   },
                   "title": "Response List State Points Api V1 Streams  Stream Id  State Points Get"
                 }
@@ -7944,9 +7991,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Get State Point Api V1 State Points  State Point Id  Get"
+                  "$ref": "#/components/schemas/StreamStatePointResponse"
                 }
               }
             }
@@ -8016,9 +8061,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Update State Point Api V1 State Points  State Point Id  Patch"
+                  "$ref": "#/components/schemas/StreamStatePointResponse"
                 }
               }
             }
@@ -8129,9 +8172,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Submit Stream Api V1 Streams  Stream Id  Submit Post"
+                  "$ref": "#/components/schemas/StreamTransitionResponse"
                 }
               }
             }
@@ -8541,9 +8582,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Get Stream Properties Api V1 Streams  Stream Id  Properties Get"
+                  "$ref": "#/components/schemas/StreamPropertiesResponse"
                 }
               }
             }
@@ -8613,9 +8652,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Estimate Properties Api V1 Streams  Stream Id  Properties Estimate Post"
+                  "$ref": "#/components/schemas/StreamPropertiesEstimateResponse"
                 }
               }
             }
@@ -13792,6 +13829,272 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/unit-system": {
+      "patch": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "设置项目默认显示单位制（SYSTEM_ADMIN · P10-K · W-2b）",
+        "description": "设置项目的**默认显示单位制**（SI / US）。\n\n⚠️ **它不动任何已存的值** —— 存储**恒为 canonical（SI）**\n⇒ ⇒ ⇒ 本字段只决定「这个项目默认按哪套单位显示」\n⇒ ⇒ ⇒ ⇒ 历史数据**不受影响**（换算是**视图变换**）。\n\n⚠️ **不要抄 `product-category` 的 422 保护** —— 那个是因为产品类别有\n**冻结下游值**（已生成的综合能耗汇总固化了当时的折标口径）\n⇒ ⇒ ⇒ 而 `unit_system` **没有**冻结下游值 ⇒ ⇒ ⇒ ⇒ 抄过来就是\n⇒ ⇒ ⇒ 一条**永远不该触发**的拒绝。",
+        "operationId": "set_unit_system_api_v1_projects__project_id__unit_system_patch",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitSystemUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/status": {
+      "patch": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "设置项目状态（SYSTEM_ADMIN · P10-K · W-2d）",
+        "description": "把项目从 `DRAFT` 转成 `ACTIVE`（向导第 4 步「确认」）。\n\n⚠️ **只允许单向 `DRAFT → ACTIVE`** ⇒ ⇒ ⇒ `ACTIVE → DRAFT`（回退）\n⇒ ⇒ ⇒ **409** —— 因为 `DRAFT` 的语义是「**向导没走完**」\n⇒ ⇒ ⇒ 已经走完的项目退回去 = 「说它没走完」⇒ ⇒ ⇒ 没有这种需求\n⇒ ⇒ ⇒ ⇒ 而允许它 ⇒ ⇒ ⇒ 弃单项目的识别口径（「`status='DRAFT'`」）\n⇒ ⇒ ⇒ 就**不再可靠**。\n\n⚠️ **已经是 ACTIVE 再激活 ⇒ ⇒ ⇒ 409**（不是 200 空转）⇒ ⇒ ⇒\n因为静默 200 会让人**以为没生效**。",
+        "operationId": "set_project_status_api_v1_projects__project_id__status_patch",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectStatusUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/project-templates": {
+      "get": {
+        "tags": [
+          "project-templates"
+        ],
+        "summary": "列已发布的项目模板（SYSTEM_ADMIN · P10-K · W-3）",
+        "description": "列**已发布**（`status='PUBLISHED'`）的项目模板。\n\n⚠️ **只列 PUBLISHED** —— 模板**没有发布端点**（本批只有 seed 写\nPUBLISHED · 运营流程另开 · TODO-206）⇒ ⇒ ⇒ ⇒ 列 DRAFT/OBSOLETE\n⇒ ⇒ ⇒ 会让用户选到**没人审核过**的模板。",
+        "operationId": "list_project_templates_api_v1_project_templates_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectTemplateSummary"
+                  },
+                  "title": "Response List Project Templates Api V1 Project Templates Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/apply-template": {
+      "post": {
+        "tags": [
+          "project-templates"
+        ],
+        "summary": "把模板应用到项目（SYSTEM_ADMIN · P10-K · W-3d）",
+        "description": "把模板应用到项目（**同一事务** · **幂等**）。\n\n⚠️ **7 段任一段失败 ⇒ ⇒ ⇒ 全部回滚** ⇒ ⇒ ⇒ 项目不会被配成\n「一半模板、一半默认」⇒ ⇒ ⇒ ⇒ 所以端点**只 commit 一次**\n（在服务层返回之后）⇒ ⇒ ⇒ 任一段抛错 ⇒ ⇒ ⇒ 事务回滚 ⇒ ⇒ ⇒ 零残留。\n\n⚠️ **`record_approval` 只替「自动绑的默认」** ⇒ ⇒ ⇒ 人工改过的\n签署矩阵绑定**不被夺走**（见 `ProjectTemplateService.apply_to_project`）。\n\n⚠️ **写一条审计**（W-17）—— 模板应用 = **改变「谁该签」**的治理动作\n⇒ ⇒ ⇒ 而 `signature_matrix_service` 里**零审计** ⇒ ⇒ ⇒ 这一条\n**由本端点补上**。",
+        "operationId": "apply_template_api_v1_projects__project_id__apply_template_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Apply Template Api V1 Projects  Project Id  Apply Template Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/pipe-line-list": {
       "get": {
         "tags": [
@@ -13862,6 +14165,433 @@
                     "$ref": "#/components/schemas/PipeLineListRow"
                   },
                   "title": "Response List Pipe Line List Api V1 Projects  Project Id  Pipe Line List Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/pms": {
+      "get": {
+        "tags": [
+          "pms"
+        ],
+        "summary": "List Pms",
+        "description": "列项目的 PMS 条目（默认只返 DRAFT / CHECKED ⇒ 排除作废等门禁态）。",
+        "operationId": "list_pms_api_v1_projects__project_id__pms_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PmsItemListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "pms"
+        ],
+        "summary": "Create Pms",
+        "description": "新建一条 PMS 条目（**DRAFT** ⇒ ⇒ 送审走通用工作流）。",
+        "operationId": "create_pms_api_v1_projects__project_id__pms_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PmsItemCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PmsItemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/pms/{item_id}": {
+      "get": {
+        "tags": [
+          "pms"
+        ],
+        "summary": "Get Pms",
+        "description": "取一条 PMS 条目（**别的项目的条目 ⇒ 404** ⇒ 不泄漏存在性）。",
+        "operationId": "get_pms_api_v1_projects__project_id__pms__item_id__get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PmsItemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "pms"
+        ],
+        "summary": "Update Pms",
+        "description": "改一条 PMS 条目（**仅 DRAFT** ⇒ 锁定态 409）。",
+        "operationId": "update_pms_api_v1_projects__project_id__pms__item_id__patch",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PmsItemUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PmsItemResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/bedd": {
+      "get": {
+        "tags": [
+          "bedd"
+        ],
+        "summary": "Get Bedd",
+        "description": "读项目的 BEDD 文档（**没有 ⇒ 空文档**，不是 404）。",
+        "operationId": "get_bedd_api_v1_projects__project_id__bedd_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeddResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "bedd"
+        ],
+        "summary": "Put Bedd",
+        "description": "整份写入 BEDD 文档（**未知分组 / 未知字段 ⇒ 422**）。",
+        "operationId": "put_bedd_api_v1_projects__project_id__bedd_put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeddDocument"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeddResponse"
                 }
               }
             }
@@ -14013,7 +14743,7 @@
           "user-projects"
         ],
         "summary": "List My Projects",
-        "description": "当前用户可见项目列表 (DESIGNER+ 即可).",
+        "description": "当前用户可见项目列表 (任何已登录用户).",
         "operationId": "list_my_projects_api_v1_user_projects_me_get",
         "parameters": [
           {
@@ -19597,6 +20327,56 @@
         }
       }
     },
+    "/api/v1/report-builder/definitions/pending-review": {
+      "get": {
+        "tags": [
+          "report-builder"
+        ],
+        "summary": "List Pending Review",
+        "description": "「待我审核」队列 —— **只读视图**（2026-11-23 · P10-I · T1 · TODO-197）。\n\n## 它解的是哪个洞\n\n「创建 ⇒ 交给审核者 ⇒ 审核者发布」这条链，**在 UI 上断在第二环**：\n- 创建人 ⇒ ⇒ **403 自审**（`publish()` 禁自审）\n- 审核者 ⇒ ⇒ **在列表页看不见别人的草稿**（`visible_clause`：草稿只有创建人可见）\n⇒ ⇒ ⇒ 「那个发布按钮对所有角色 100% 死」⇒ ⇒ ⇒ SPEC §3.2.2 在 UI 上不成立。\n\n⇒ ⇒ 本端点给审核者**一条能看见可审草稿的路**（只读元数据）⇒ ⇒\n⇒ ⇒ 配合编辑器页外的「发布」动作（不进编辑器）⇒ ⇒ 链就通了。\n\n## 口径（**与 `visible_clause` 分离** —— 人裁约束 2）\n\n| 草稿类型 | 我可见 | 条件 |\n|---|---|---|\n| 公司级（`project_id IS NULL`）| ✔ | `REVIEWER+` |\n| 项目级 | ✔ | `REVIEWER+` ∧ 我在该项目有 `user_projects` 授权 |\n| 项目级 · 我无授权 | ✘ | ——（即使我是 `REVIEWER`）|\n| `created_by == 我` | ✘ | ——（自审禁止 ⇒ 与 `publish()` 的 **403** 一致）|\n| `shared_with == CREATOR_ONLY` | ✘ | ——（它没有「发布」这个动作）|\n\n⚠️ **这组规则同时写进了 service 层 `pending_review()` 的 docstring**\n⇒ ⇒ 不是只写在实现里 ⇒ ⇒ 下一个维护者不会误以为「队列 = 所有 DRAFT」。\n\n## ⚠️ **路由顺序**（FastAPI 按声明顺序匹配）\n\n本端点**必须**声明在 `GET /definitions/{def_id}` **之前**\n⇒ ⇒ 否则 `/definitions/pending-review` 会先撞上 `{def_id}`\n⇒ ⇒ ⇒ 表现是 **422**（`def_id` 不是 UUID）而不是「队列」。\n\n## ⚠️ **为什么这里不调 `require_roles`**\n\n角色闸在 **service 层**（与过滤同处一地 ⇒ ⇒ 端点漏调也绕不过）\n⇒ ⇒ 同一条件**只有一个错误码** `REPORT_DEFINITION_ROLE_REQUIRED`\n⇒ ⇒ （若端点也 `require_roles` ⇒ ⇒ HTTPException 的 `HTTP_403`\n⇒ ⇒ 与 service 的码**并存** ⇒ ⇒ 前端按 code 分流要处理两个 ⇒ ⇒ 口径分裂）。",
+        "operationId": "list_pending_review_api_v1_report_builder_definitions_pending_review_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportDefinitionReviewList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/report-builder/definitions/{def_id}": {
       "get": {
         "tags": [
@@ -19759,6 +20539,76 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportDefinitionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/report-builder/definitions/{def_id}/reject": {
+      "post": {
+        "tags": [
+          "report-builder"
+        ],
+        "summary": "Reject Definition",
+        "description": "**打回**一份草稿（P10-J · T2 · TODO-197b · 2026-11-24 人裁四问全定）。\n\n## ⚠️ **状态不变** —— 只加「被退回」标记\n\n人裁 ① = 「退回 DRAFT + 一个『被退回』标记」⇒ ⇒ ⇒ 草稿本来就在 DRAFT\n⇒ ⇒ ⇒ **9 态机一个字不改** ⇒ ⇒ ⇒ 可见性 / 执行资格 / 列表过滤都不用改。\n\n## ⚠️ **打完回它就不在审核队列里了**\n\n队列口径 = `rejected_at IS NULL` ⇒ ⇒ ⇒ 审核者刚打完回 ⇒ ⇒ 它若还在队列里\n⇒ ⇒ ⇒ 就是「点了必失败」⇒ ⇒ ⇒ 等创建人改稿（`update()` 清标记）⇒ ⇒ ⇒ 自动回来。\n\n## 角色闸在**端点层**（与 `publish` 同款）⇒ ⇒ 职责分离（禁自审 / 项目授权）\n在 **service 层** ⇒ ⇒ ⇒ 端点漏调也绕不过。",
+        "operationId": "reject_definition_api_v1_report_builder_definitions__def_id__reject_post",
+        "parameters": [
+          {
+            "name": "def_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Def Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDefinitionRejectRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -22159,6 +23009,27 @@
         "title": "ApplicableConditions",
         "description": "设备适用工况区间（equip_lib.applicable_conditions_json 内嵌段）。\n\n业务：标准化沉淀时记录设备适用的压力/温度/介质区间（自由文本格式如\n\"0.1~2.5 MPa\"/\"-20~200 °C\"）；便于后续项目选型快速匹配复用。"
       },
+      "ApplyTemplateRequest": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Template Id",
+            "description": "要应用的模板"
+          },
+          "unit_system_source": {
+            "$ref": "#/components/schemas/UnitSystemSource",
+            "description": "「单位制由谁决定」—— FORM = 用户在创建表单里**显式选过** ⇒ ⇒ ⇒ **不覆盖**项目的单位制；TEMPLATE = 用户**没动过** ⇒ ⇒ ⇒ 模板的默认单位制**生效**（模板没带默认单位制 ⇒ ⇒ ⇒ 什么都不做）",
+            "default": "FORM"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id"
+        ],
+        "title": "ApplyTemplateRequest",
+        "description": "把模板应用到项目的请求体（P10-K · W-3d + TODO-210 · D1）。\n\n⚠️ **同一个项目可以重复应用**（幂等）⇒ ⇒ ⇒ 重试安全。"
+      },
       "ApprovalStepRequest": {
         "properties": {
           "decision": {
@@ -22476,6 +23347,789 @@
         ],
         "title": "BatchSucceededItem",
         "description": "一条成功的物流。\n\n⚠️ `status` 是**判别字段**（discriminator）—— 成功与失败是**两个类型**的\nunion ⇒ 前端与调用方都靠 `status` 分流，不必靠「在哪个数组里」判断\n（委员会 2026-11-03 · D5 裁决）。"
+      },
+      "BeddDesignCriteria": {
+        "properties": {
+          "design_life": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Design Life"
+          },
+          "operation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation"
+          },
+          "transportation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transportation"
+          },
+          "noise": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BeddDesignCriteria",
+        "description": "BEDD 分组「设计准则」（SPEC §7.5）。"
+      },
+      "BeddDocument": {
+        "properties": {
+          "meteorology": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeddMeteorology"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hydrology_geology": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeddHydrologyGeology"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seismic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeddSeismic"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "utilities": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeddUtilities"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "emission_limits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeddEmissionLimits"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "design_criteria": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeddDesignCriteria"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "safety_fire": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeddSafetyFire"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeddFlare"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interface_conditions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeddInterfaceConditions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BeddDocument",
+        "description": "BEDD 文档（9 个分组 · SPEC §7.5）。"
+      },
+      "BeddEmissionLimits": {
+        "properties": {
+          "gas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gas"
+          },
+          "incineration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incineration"
+          },
+          "dust": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dust"
+          },
+          "wastewater": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wastewater"
+          },
+          "noise": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise"
+          },
+          "workplace_air": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workplace Air"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BeddEmissionLimits",
+        "description": "BEDD 分组「排放限值」（SPEC §7.5）。"
+      },
+      "BeddFlare": {
+        "properties": {
+          "back_pressure": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Back Pressure"
+          },
+          "radiation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radiation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BeddFlare",
+        "description": "BEDD 分组「火炬」（SPEC §7.5）。"
+      },
+      "BeddHydrologyGeology": {
+        "properties": {
+          "tidal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tidal"
+          },
+          "river": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "River"
+          },
+          "geology": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geology"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BeddHydrologyGeology",
+        "description": "BEDD 分组「水文地质」（SPEC §7.5）。"
+      },
+      "BeddInterfaceConditions": {
+        "properties": {
+          "inlet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inlet"
+          },
+          "outlet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outlet"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BeddInterfaceConditions",
+        "description": "BEDD 分组「界面条件」（SPEC §7.5）。"
+      },
+      "BeddMeteorology": {
+        "properties": {
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature"
+          },
+          "humidity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity"
+          },
+          "pressure": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pressure"
+          },
+          "wind": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind"
+          },
+          "rainfall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rainfall"
+          },
+          "snowfall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snowfall"
+          },
+          "evaporation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaporation"
+          },
+          "thunderstorm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thunderstorm"
+          },
+          "fog": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fog"
+          },
+          "sunshine": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sunshine"
+          },
+          "solar_radiation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solar Radiation"
+          },
+          "soil": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soil"
+          },
+          "dust": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dust"
+          },
+          "altitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Altitude"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BeddMeteorology",
+        "description": "BEDD 分组「气象」（SPEC §7.5）。"
+      },
+      "BeddResponse": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "document": {
+            "$ref": "#/components/schemas/BeddDocument",
+            "description": "BEDD 文档（9 个分组）"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "项目行的更新时间（bedd_json 的写入时刻）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id"
+        ],
+        "title": "BeddResponse",
+        "description": "`GET /projects/{project_id}/bedd` 响应。"
+      },
+      "BeddSafetyFire": {
+        "properties": {
+          "fire_pump": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fire Pump"
+          },
+          "fire_truck": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fire Truck"
+          },
+          "foam": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foam"
+          },
+          "sprinkler": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sprinkler"
+          },
+          "detection": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detection"
+          },
+          "isolation_valve": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isolation Valve"
+          },
+          "safety_shower": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safety Shower"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BeddSafetyFire",
+        "description": "BEDD 分组「安全消防」（SPEC §7.5）。"
+      },
+      "BeddSeismic": {
+        "properties": {
+          "intensity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intensity"
+          },
+          "acceleration": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceleration"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "site_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Category"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BeddSeismic",
+        "description": "BEDD 分组「地震」（SPEC §7.5）。"
+      },
+      "BeddUtilities": {
+        "properties": {
+          "steam": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steam"
+          },
+          "water": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water"
+          },
+          "air": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Air"
+          },
+          "nitrogen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nitrogen"
+          },
+          "fuel_gas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Gas"
+          },
+          "fuel_oil": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Oil"
+          },
+          "hydrogen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hydrogen"
+          },
+          "chemicals": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chemicals"
+          },
+          "heat_transfer_oil": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat Transfer Oil"
+          },
+          "condensate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condensate"
+          },
+          "electrical": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electrical"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BeddUtilities",
+        "description": "BEDD 分组「公用工程」（SPEC §7.5）。"
       },
       "Body_import_htri_api_v1_heat_import_htri_post": {
         "properties": {
@@ -23661,6 +25315,51 @@
         ],
         "title": "CommitByImportIdRequest",
         "description": "commit 请求体：仅含 import_id（preview 阶段已返回并持久化到 sim_imports）。"
+      },
+      "ComponentStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded",
+              "down",
+              "unknown"
+            ],
+            "title": "Status",
+            "description": "ok / degraded / down / unknown"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail",
+            "description": "补充说明（**不含敏感值**）"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms",
+            "description": "探测耗时（毫秒）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ComponentStatus",
+        "description": "单个组件的状态。"
       },
       "ConfigAssetReport": {
         "properties": {
@@ -27499,6 +29198,13 @@
             },
             "type": "array",
             "title": "Statepointcasetype"
+          },
+          "UnitSystem": {
+            "items": {
+              "$ref": "#/components/schemas/EnumItem"
+            },
+            "type": "array",
+            "title": "Unitsystem"
           }
         },
         "type": "object",
@@ -27521,10 +29227,11 @@
           "TwoPhaseCheck",
           "StreamDataMode",
           "StreamCaseType",
-          "StatePointCaseType"
+          "StatePointCaseType",
+          "UnitSystem"
         ],
         "title": "EnumsResponse",
-        "description": "19 组枚举字典响应（meta/enums 端点）。\n\n业务：一次性下发全部 enum 给前端（含 9 态/StreamSignStatus 等全部）；\n前端通过 enum_group 字段名查表，避免硬编码。"
+        "description": "20 组枚举字典响应（meta/enums 端点）。\n\n业务：一次性下发全部 enum 给前端（含 9 态/StreamSignStatus 等全部）；\n前端通过 enum_group 字段名查表，避免硬编码。"
       },
       "EquipLibSettleRequest": {
         "properties": {
@@ -35253,6 +36960,210 @@
         "title": "PipeNetSolveResponse",
         "description": "POST /pipe-net/solve 响应。"
       },
+      "PmsItemCreate": {
+        "properties": {
+          "pms_no": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Pms No",
+            "description": "PMS 编号（项目内唯一）"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Description",
+            "description": "描述",
+            "default": ""
+          },
+          "pms_class": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Pms Class",
+            "description": "材料等级 / 类别",
+            "default": ""
+          },
+          "hazard_level": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "title": "Hazard Level",
+            "description": "危险等级（驱动审批层级）",
+            "default": "LOW"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pms_no"
+        ],
+        "title": "PmsItemCreate",
+        "description": "`POST /projects/{project_id}/pms` 请求体。"
+      },
+      "PmsItemListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PmsItemResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "default": 100
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "PmsItemListResponse",
+        "description": "`GET /projects/{project_id}/pms` 响应。"
+      },
+      "PmsItemResponse": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Item Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "pms_no": {
+            "type": "string",
+            "title": "Pms No"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "pms_class": {
+            "type": "string",
+            "title": "Pms Class"
+          },
+          "hazard_level": {
+            "type": "string",
+            "title": "Hazard Level"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "记录门禁 9 态（RecordSignStatus9）"
+          },
+          "record_hash": {
+            "type": "string",
+            "title": "Record Hash",
+            "description": "内容哈希（16 hex）",
+            "default": ""
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "project_id",
+          "pms_no",
+          "description",
+          "pms_class",
+          "hazard_level",
+          "sign_status"
+        ],
+        "title": "PmsItemResponse",
+        "description": "`PmsItem` 响应（`GET` 列表 / 详情 / `POST` / `PATCH`）。"
+      },
+      "PmsItemUpdate": {
+        "properties": {
+          "pms_no": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Pms No",
+            "description": "PMS 编号（项目内唯一）"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Description",
+            "description": "描述",
+            "default": ""
+          },
+          "pms_class": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Pms Class",
+            "description": "材料等级 / 类别",
+            "default": ""
+          },
+          "hazard_level": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "title": "Hazard Level",
+            "description": "危险等级（驱动审批层级）",
+            "default": "LOW"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pms_no"
+        ],
+        "title": "PmsItemUpdate",
+        "description": "`PATCH /projects/{project_id}/pms/{item_id}` 请求体。"
+      },
       "ProductCategory": {
         "type": "string",
         "enum": [
@@ -35322,11 +37233,8 @@
             "description": "设计阶段"
           },
           "unit_system": {
-            "type": "string",
-            "maxLength": 20,
-            "minLength": 1,
-            "title": "Unit System",
-            "description": "单位制（SI 等）"
+            "$ref": "#/components/schemas/UnitSystem",
+            "description": "默认**显示**单位制 (SI/US) —— 存储恒为 canonical(SI)，本字段只决定显示"
           },
           "workspace_id": {
             "type": "string",
@@ -35335,10 +37243,8 @@
             "description": "所属 FORMAL 工作区（必须已存在）"
           },
           "status": {
-            "type": "string",
-            "maxLength": 20,
-            "title": "Status",
-            "description": "项目状态",
+            "$ref": "#/components/schemas/ProjectStatus",
+            "description": "项目两态 (DRAFT/ACTIVE) —— ⚠️ 向导第 1 步显式传 DRAFT（DRAFT 只是「没走完」的标签，不改变任何行为）",
             "default": "ACTIVE"
           },
           "product_category": {
@@ -35427,6 +37333,12 @@
           "electricity_value_type": {
             "type": "string",
             "title": "Electricity Value Type"
+          },
+          "unit_system": {
+            "$ref": "#/components/schemas/UnitSystem"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProjectStatus"
           }
         },
         "type": "object",
@@ -35436,7 +37348,9 @@
           "project_name",
           "project_type",
           "product_category",
-          "electricity_value_type"
+          "electricity_value_type",
+          "unit_system",
+          "status"
         ],
         "title": "ProjectOut",
         "description": "项目只读响应 (product_category 视角的最小字段集)."
@@ -35582,6 +37496,29 @@
         "title": "ProjectPipeClassOverrideRequest",
         "description": "项目级管号等级字段覆盖请求体（PATCH /project-pipe-classes/{id}）。\n\n业务：override 仅覆盖同名字段（与公司级 fork 后合并）；不影响 snapshot_json。"
       },
+      "ProjectStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "ACTIVE"
+        ],
+        "title": "ProjectStatus",
+        "description": "项目**两态**（P10-K · W-2c · 兑现 SPEC §12.4 V1.6 的旧承诺）。\n\n⚠️ **`DRAFT` 不是状态机** —— 它是「**由向导建了但没走完**」的**标签**\n⇒ ⇒ ⇒ 今天**没有任何守卫读 `Project.status`** ⇒ ⇒ ⇒ 加它**零行为影响**\n⇒ ⇒ ⇒ 转换**只单向** `DRAFT → ACTIVE`（没有「DRAFT → 取消/删除」）\n⇒ ⇒ ⇒ 弃单项目**可被识别、可被清理**（运维只需 `status='DRAFT'` 一句）。\n\n⚠️ 历史上 `Project.status` 的 docstring 写过「ARCHIVED / IN_PROGRESS /\nCLOSED 等 5-state 设计待业务需求驱动落地」⇒ ⇒ ⇒ 本枚举**只落 2 值**\n⇒ ⇒ ⇒ 其余那些**没有实现** ⇒ ⇒ ⇒ 也不在 CHECK 里。"
+      },
+      "ProjectStatusUpdate": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ProjectStatus",
+            "description": "目标状态 (DRAFT/ACTIVE)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ProjectStatusUpdate",
+        "description": "设置项目**状态**的请求体（P10-K · W-2d）。\n\n⚠️ **只允许 `DRAFT → ACTIVE`**（单向）⇒ ⇒ ⇒ 没有「DRAFT → 取消/删除」\n⇒ ⇒ ⇒ 弃单项目**可被识别、可被清理**（运维只需 `status='DRAFT'` 一句）\n⇒ ⇒ ⇒ 端点对**已经是 ACTIVE** 的项目 ⇒ ⇒ ⇒ **409**（不是 200 空转）\n⇒ ⇒ ⇒ 因为「已激活」再激活一次 = 用户以为没生效、其实生效了 ⇒ ⇒ ⇒\n⇒ ⇒ ⇒ 静默 200 会让人**以为失败**。"
+      },
       "ProjectSymbolRequest": {
         "properties": {
           "symbol": {
@@ -35657,6 +37594,70 @@
         "type": "object",
         "title": "ProjectSymbolUpdateRequest",
         "description": "项目级流股符号更新请求体（PUT /projects/{id}/stream-symbols/{id}）。\n\n业务：override 字段重写 + name/category/is_active 增量更新；\npayload.model_dump(exclude_none=True) 排除 None 避免无意清空。"
+      },
+      "ProjectTemplateSummary": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Template Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "default_pipe_class_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Default Pipe Class Ids"
+          },
+          "unit_system": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit System"
+          },
+          "checklist_item_count": {
+            "type": "integer",
+            "title": "Checklist Item Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id",
+          "name",
+          "version",
+          "status"
+        ],
+        "title": "ProjectTemplateSummary",
+        "description": "项目模板**摘要**（P10-K · W-3 · `GET /api/v1/project-templates` 的响应）。\n\n⚠️ **为什么是「命名响应模型」而不是裸 object** ——\n`scripts/check_openapi_payload_coverage.py` 的棘轮是「裸字段数 ≤ 基线」\n⇒ ⇒ ⇒ 而基线**恰好顶满**（71）⇒ ⇒ ⇒ ⇒ **任何新增的裸 object 端点**\n⇒ ⇒ ⇒ **立刻爆** ⇒ ⇒ ⇒ ⇒ 所以新端点**必须**有命名响应模型\n⇒ ⇒ ⇒（⚠️ **不要照抄** `pipe_codes.py:131` 那个**没有 `response_model`**\n的端点 —— 那是最容易抄到的形状 ⇒ ⇒ ⇒ 抄它就把棘轮推爆。）\n\n⚠️ **不含 `default_config_json`** —— 那是**完整配置**（7 段）\n⇒ ⇒ ⇒ 列表端点只给「够选择的信息」⇒ ⇒ ⇒ 完整配置在应用模板时才读。"
       },
       "PsychroResultCreateRequest": {
         "properties": {
@@ -36417,6 +38418,62 @@
         ],
         "title": "PumpCurveRequest",
         "description": "厂家泵曲线请求。"
+      },
+      "QueueStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded",
+              "down",
+              "unknown"
+            ],
+            "title": "Status"
+          },
+          "depth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth",
+            "description": "队列里待处理的任务数"
+          },
+          "worker_last_heartbeat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker Last Heartbeat",
+            "description": "worker 最近一次心跳（ARQ 的 health-check 键的内容）"
+          },
+          "worker_alive": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker Alive",
+            "description": "心跳键是否存在（TTL 内 ⇒ ⇒ worker 活着）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "QueueStatus",
+        "description": "ARQ 队列状态。"
       },
       "RadiationCheckInfo": {
         "properties": {
@@ -37263,6 +39320,41 @@
               }
             ],
             "title": "Updated At"
+          },
+          "rejected_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejected At"
+          },
+          "rejected_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejected By"
+          },
+          "reject_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reject Reason"
           }
         },
         "type": "object",
@@ -37281,6 +39373,123 @@
           "created_by"
         ],
         "title": "ReportDefinitionOut"
+      },
+      "ReportDefinitionRejectRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "description": "打回原因（**创建人要看得懂要改什么** ⇒ ⇒ 不能为空）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ReportDefinitionRejectRequest",
+        "description": "「打回」的请求体 —— **只有原因**（P10-J · T2 · TODO-197b）。"
+      },
+      "ReportDefinitionReviewItem": {
+        "properties": {
+          "def_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Def Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "def_id",
+          "name",
+          "category",
+          "description",
+          "created_by"
+        ],
+        "title": "ReportDefinitionReviewItem",
+        "description": "「待我审核」队列的一行 —— **只带元数据**（2026-11-23 · P10-I · T1）。\n\n⚠️ **为什么不复用 `ReportDefinitionOut`**：那份带 `definition_json`\n（报表正文）⇒ ⇒ 队列是**只读视图**（人裁约束 1：审核者**不能进编辑器**）\n⇒ ⇒ 正文不给 ⇒ ⇒ 也不给 `version`（改草稿不动版本号 ⇒ ⇒ 恒值）\n⇒ ⇒ 也不给 `status`（队列里恒为 `DRAFT`）⇒ ⇒ 也不给 `output_format` / `max_rows`\n⇒ ⇒ ⇒ **只带够做动作的字段**（先例：SPEC §6.22 的待办 item 同款口径）。"
+      },
+      "ReportDefinitionReviewList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportDefinitionReviewItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "ReportDefinitionReviewList"
       },
       "ReportDefinitionUpsert": {
         "properties": {
@@ -37410,6 +39619,18 @@
               }
             ],
             "title": "Output Format"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
           }
         },
         "type": "object",
@@ -41318,6 +43539,17 @@
         "title": "StateMachineResponse",
         "description": "状态机完整响应（meta/state-machine 端点）。\n\n业务：transitions 全迁移列表 + allowed 各源态允许的事件集合；\n前端用此渲染 9 态机按钮矩阵 + 提示前置条件。"
       },
+      "StatePointCaseType": {
+        "type": "string",
+        "enum": [
+          "NORMAL",
+          "MIN",
+          "MAX",
+          "ALTERNATE"
+        ],
+        "title": "StatePointCaseType",
+        "description": "状态点级 case_type（spec V1.6 §3.2.2）：操作边界 4 值。"
+      },
       "StateTransition-Input": {
         "type": "string",
         "enum": [
@@ -41409,6 +43641,49 @@
         ],
         "title": "StatefulPreviewResponse",
         "description": "stateful preview 响应：import_id + 预览内容。"
+      },
+      "StatusResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded",
+              "down",
+              "unknown"
+            ],
+            "title": "Status",
+            "description": "总体状态（任一组件 down ⇒ ⇒ degraded）"
+          },
+          "checked_at": {
+            "type": "number",
+            "title": "Checked At",
+            "description": "探测时刻（unix 秒）"
+          },
+          "database": {
+            "$ref": "#/components/schemas/ComponentStatus"
+          },
+          "redis": {
+            "$ref": "#/components/schemas/ComponentStatus"
+          },
+          "queue": {
+            "$ref": "#/components/schemas/QueueStatus"
+          },
+          "ldap": {
+            "$ref": "#/components/schemas/ComponentStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "checked_at",
+          "database",
+          "redis",
+          "queue",
+          "ldap"
+        ],
+        "title": "StatusResponse",
+        "description": "系统状态（**给状态页用的**）。"
       },
       "StreamBatchSubmitRequest": {
         "properties": {
@@ -41580,6 +43855,344 @@
         ],
         "title": "StreamPhase",
         "description": "物流主相态 4 态（`streams.phase`，可空）。\n\n## 为什么是 4 值而不是 SPEC P3-SIM 写的 3 值\n\nSPEC「SIM 模块 输入」只列 VAPOR/LIQUID/MIXED，**漏了 SOLID**，而后端\n`import_service._phase_norm` 会把 P&ID/文件里的 `S`/`SOLID` 归一成\n`SOLID`（实测存在于真实导入路径）。砍掉它 ⇒ 固相在客户端渲染成空标签。\n按 CLAUDE.md「与 SPEC 冲突时以 OpenAPI 为准并登记 SPEC 修订」，本枚举\n是权威；SPEC 的三值表登记为待修订（见 `TODOS.md`）。\n\n与 `conflict_resolver._VALID_PHASES` 逐字一致（那处是校验侧的唯一来源，\n本枚举是声明侧的 —— 已加一致性测试锁住两者）。\n\n⚠️ `import_service._phase_norm` 把 **MIXED 映射成 None**（避免 SIM-V01\nBLOCK：MIXED 必填两相组成，而 PRO/II parser 不抽组成），另用\n`is_mixed_phase` 布尔列保留「原始是混相」这一事实。所以 **MIXED 是\n合法值但导入路径暂不产出**，两者不矛盾。"
+      },
+      "StreamPropertiesEstimateResponse": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/StreamPropertyEstimate"
+            },
+            "type": "array",
+            "title": "Results",
+            "description": "每个 CAS 一条"
+          }
+        },
+        "type": "object",
+        "title": "StreamPropertiesEstimateResponse",
+        "description": "`POST /streams/{stream_id}/properties/estimate` 响应（**不入库**）。"
+      },
+      "StreamPropertiesResponse": {
+        "properties": {
+          "stream_id": {
+            "type": "string",
+            "title": "Stream Id",
+            "description": "物流 ID"
+          },
+          "user_provided": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StreamPropertyBag"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "用户提供（手工 / Excel 入口）"
+          },
+          "calculated": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StreamPropertyBag"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SIM-3 自动补全（Joback / Lee-Kesler / Rackett / CoolProp）"
+          },
+          "effective": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StreamPropertyBag"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "实际生效（user_provided > calculated > default）"
+          },
+          "conflict_resolutions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StreamPropertyBag"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "冲突消解输出（`PropertyConflictResolver`）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stream_id"
+        ],
+        "title": "StreamPropertiesResponse",
+        "description": "`GET /streams/{stream_id}/properties` 响应（SIM-26）。"
+      },
+      "StreamPropertyBag": {
+        "properties": {
+          "acentric_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acentric Factor",
+            "description": "物性 acentric_factor"
+          },
+          "estimated_acentric_factor": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Acentric Factor",
+            "description": "acentric_factor 是否为估算值"
+          },
+          "liquid_density": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Density",
+            "description": "物性 liquid_density"
+          },
+          "estimated_liquid_density": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Liquid Density",
+            "description": "liquid_density 是否为估算值"
+          },
+          "mw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mw",
+            "description": "物性 mw"
+          },
+          "estimated_mw": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Mw",
+            "description": "mw 是否为估算值"
+          },
+          "pc_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pc Pa",
+            "description": "物性 pc_pa"
+          },
+          "estimated_pc_pa": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Pc Pa",
+            "description": "pc_pa 是否为估算值"
+          },
+          "tb_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tb K",
+            "description": "物性 tb_k"
+          },
+          "estimated_tb_k": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Tb K",
+            "description": "tb_k 是否为估算值"
+          },
+          "tc_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tc K",
+            "description": "物性 tc_k"
+          },
+          "estimated_tc_k": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Tc K",
+            "description": "tc_k 是否为估算值"
+          },
+          "thermal_conductivity_gas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thermal Conductivity Gas",
+            "description": "物性 thermal_conductivity_gas"
+          },
+          "estimated_thermal_conductivity_gas": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Thermal Conductivity Gas",
+            "description": "thermal_conductivity_gas 是否为估算值"
+          },
+          "tm_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tm K",
+            "description": "物性 tm_k"
+          },
+          "estimated_tm_k": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Tm K",
+            "description": "tm_k 是否为估算值"
+          },
+          "viscosity_gas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viscosity Gas",
+            "description": "物性 viscosity_gas"
+          },
+          "estimated_viscosity_gas": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Viscosity Gas",
+            "description": "viscosity_gas 是否为估算值"
+          },
+          "estimated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated",
+            "description": "是否**含**估算值（总标记）"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "StreamPropertyBag",
+        "description": "物性袋（COMMON 物性 + 逐字段估算标记）。字段表由 `PropertyAutoCompleter` 的字段集生成 ⇒ ⇒ 唯一真相源。"
+      },
+      "StreamPropertyEstimate": {
+        "properties": {
+          "cas": {
+            "type": "string",
+            "title": "Cas",
+            "description": "CAS 号"
+          },
+          "estimated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated",
+            "description": "是否含估算值（总标记）"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "cas"
+        ],
+        "title": "StreamPropertyEstimate",
+        "description": "`POST /streams/{id}/properties/estimate` 的**单条**结果。"
       },
       "StreamResponse": {
         "properties": {
@@ -42661,6 +45274,266 @@
         "title": "StreamSourceType",
         "description": "物流来源类型 13 值（`streams.source_type`，String(30)）。\n\n3 类人工/导入来源 + 10 类设备计算出口流。\n\n⚠️ 契约的 description 此前只列了 5 个（SIM_IMPORT/MANUAL_ENTRY/\nLAB_REPORT/FLASH_CALCULATED/DEVICE_CALCULATED），**漏掉其中 10 个\n`*_CALCULATED`** —— 而 `outlet_stream.py` 的每个 persist 模块都在写它们。\n若当初有人照 description「收窄」枚举，13 个合法值会只剩 3 个。\n这正是「词表只写在散文里」的危害：散文既可能写少，也可能写错\n（`StreamResponse.sign_status` 的 description 就把 9 态写成了 4 态）。\n\n出口流那 10 个值由 `app/services/outlet_stream.py` 产出，引用本枚举而\n非散落字面量 —— `DEVICE_CALCULATED` 曾因散落写法被 Literal 遗漏过一次\n（A-03/C-05 LOW 修复记录在 outlet_stream 的注释里）。"
       },
+      "StreamStatePointResponse": {
+        "properties": {
+          "state_label": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "State Label",
+            "description": "状态点标签，如 设计工况/最大负荷"
+          },
+          "case_type": {
+            "$ref": "#/components/schemas/StatePointCaseType",
+            "description": "状态点级工况：NORMAL/MIN/MAX/ALTERNATE"
+          },
+          "temp": {
+            "type": "number",
+            "title": "Temp",
+            "description": "温度 °C"
+          },
+          "press": {
+            "type": "number",
+            "title": "Press",
+            "description": "压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4 `pressure_mpag → press`；后端其余压力字段一律 MPaG）"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/StreamPhase",
+            "description": "相态（与 Stream.phase 同一词表）"
+          },
+          "vapor_fraction": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Fraction",
+            "description": "气相分率"
+          },
+          "mass_flow": {
+            "type": "number",
+            "title": "Mass Flow",
+            "description": "质量流量 kg/h"
+          },
+          "composition_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Composition Json",
+            "description": "组成 CAS→摩尔分率（DB NOT NULL ⇒ 实际不为 null）"
+          },
+          "vapor_composition_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Composition Json",
+            "description": "气相组成"
+          },
+          "liquid_composition_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Composition Json",
+            "description": "液相组成"
+          },
+          "density": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Density",
+            "description": "密度 kg/m³"
+          },
+          "viscosity_dynamic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viscosity Dynamic",
+            "description": "动力粘度 Pa·s"
+          },
+          "enthalpy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enthalpy",
+            "description": "焓 kJ/kg"
+          },
+          "entropy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entropy",
+            "description": "熵 kJ/(kg·K)"
+          },
+          "estimated_flags_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Flags Json",
+            "description": "估算标记 {field: true if estimated}"
+          },
+          "profile_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Json",
+            "description": "沿程剖面 distance/pressures/temperatures"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/StreamSourceType",
+            "description": "来源类型（与 Stream.source_type 同一词表）"
+          },
+          "state_point_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "State Point Id",
+            "description": "状态点 ID"
+          },
+          "stream_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Stream Id",
+            "description": "所属物流 ID"
+          },
+          "record_hash": {
+            "type": "string",
+            "title": "Record Hash",
+            "description": "SHA-256 实质变更判别"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At",
+            "description": "创建时间"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state_label",
+          "case_type",
+          "temp",
+          "press",
+          "phase",
+          "mass_flow",
+          "source_type",
+          "state_point_id",
+          "stream_id",
+          "record_hash",
+          "created_at"
+        ],
+        "title": "StreamStatePointResponse",
+        "description": "完整响应：含 ID + 审计字段。\n\n⚠️ **`composition_json` 在**响应侧**放宽成可空**（P10-H · TODO-199）：\n\n- **请求侧不变**（`StreamStatePointBase` 里它**仍必填**）⇒ ⇒ 写入语义不变；\n- 响应侧放宽 ⇒ ⇒ 契约里它不是「必填」⇒ ⇒ **不给「裸载荷字段」闸添债**\n  （`dict` 类型的**必填**字段在 OpenAPI 里是**裸 object** ⇒ ⇒ 闸会记一笔\n  ⇒ ⇒ 实测：挂上这个响应模型后闸从 71 涨到 72 ⇒ ⇒ **倒退**）。\n\n⚠️ DB 列是 **NOT NULL** ⇒ ⇒ 实际值不会是 null ⇒ ⇒ 这是**契约层的宽松**，\n**不是行为变化**（响应里的值仍来自那一行）。"
+      },
+      "StreamTransitionResponse": {
+        "properties": {
+          "stream_id": {
+            "type": "string",
+            "title": "Stream Id",
+            "description": "物流 ID"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "记录门禁 9 态（转移后）"
+          },
+          "approval_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Step",
+            "description": "IN_APPROVAL 当前步骤（1-based）"
+          },
+          "change_pending_since": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Pending Since",
+            "description": "变更待处理起始时间（ISO 8601）"
+          },
+          "change_resolved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Resolved At",
+            "description": "变更处理完成时间（ISO 8601）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stream_id",
+          "sign_status"
+        ],
+        "title": "StreamTransitionResponse",
+        "description": "`POST /streams/{stream_id}/submit`（送审校对）的响应。\n\n⚠️ **只有 5 个字段** —— 这是「转移后**这条记录**的状态」⇒ ⇒ 页面据此\n刷新状态列 ⇒ ⇒ 字段名与 `StreamResponse` 里那几列**逐字一致**（同源）。"
+      },
       "StylePatch": {
         "properties": {
           "page_size": {
@@ -43444,6 +46317,16 @@
             ],
             "title": "Unit"
           },
+          "unit_display": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnitDisplay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "min_length": {
             "anyOf": [
               {
@@ -43496,7 +46379,7 @@
           "widget"
         ],
         "title": "UiSchemaField",
-        "description": "UI 表单 schema 单字段（meta/ui-schemas/{resource} 端点）。\n\n业务：path 字段路径 + label 中文标签 + widget 控件类型 + enum_group 关联枚举\n+ visible/hidden_when 条件可见性；驱动前端 SchemaForm 动态生成。"
+        "description": "UI 表单 schema 单字段（meta/ui-schemas/{resource} 端点）。\n\n业务：path 字段路径 + label 中文标签 + widget 控件类型 + enum_group 关联枚举\n+ visible/hidden_when 条件可见性；驱动前端 SchemaForm 动态生成。\n\n⚠️ **必须显式声明 `unit_display`**（P10-K · W-1b）—— `meta.py` 的\n`UiSchemaField(**f)` 走的是 pydantic 默认 `extra=\"ignore\"`\n⇒ ⇒ ⇒ **静默丢弃**未声明的键 ⇒ ⇒ ⇒ 症状 = 字段永远标灰、无任何报错\n⇒ ⇒ ⇒ ⇒ 所以「契约里有没有这个字段」= 「前端能不能换算」⇒ ⇒ ⇒ 必须声明。"
       },
       "UiSchemaResponse": {
         "properties": {
@@ -43524,6 +46407,62 @@
         ],
         "title": "UiSchemaResponse",
         "description": "UI Schema 响应（meta/ui-schemas/{resource} 端点）。\n\n业务：schema_version 版本号 + resource 资源名 + fields 字段列表；\n前端 SchemaForm 直接消费，无需本地硬编码字段。"
+      },
+      "UnitDisplay": {
+        "properties": {
+          "factor": {
+            "type": "number",
+            "title": "Factor"
+          },
+          "offset": {
+            "type": "number",
+            "title": "Offset"
+          },
+          "display_unit": {
+            "type": "string",
+            "title": "Display Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "factor",
+          "offset",
+          "display_unit"
+        ],
+        "title": "UnitDisplay",
+        "description": "字段的**显示单位变换**（P10-K · W-1b · SPEC §7.5 单位制切换）。\n\n⚠️ **canonical 恒为 SI** ⇒ ⇒ ⇒ 所以这里描述的是**非 SI（US）**那一侧\n⇒ ⇒ ⇒ SI 那一侧是**恒等**（`display = canonical`，单位名 = `UiSchemaField.unit`）。\n\n- `factor` / `offset`：`display = canonical × factor + offset`\n- `display_unit`：显示单位名（如 `psi` / `degF` / `ft`）\n\n⚠️ **这个字段缺了 ⇒ ⇒ ⇒ 前端必须标灰 + 提示**（不是静默不换）\n⇒ ⇒ ⇒ 理由：它是**约定不是类型** ⇒ ⇒ ⇒ 后端新增带单位的字段却忘了填\n⇒ ⇒ ⇒ ⇒ 前端必须**明确**怎么办。"
+      },
+      "UnitSystem": {
+        "type": "string",
+        "enum": [
+          "SI",
+          "US"
+        ],
+        "title": "UnitSystem",
+        "description": "项目的**默认显示单位制**（P10-K · W-2 · SPEC §7.5 单位制切换）。\n\n⚠️ **它不是存储单位** —— 存储**恒为 canonical（SI）** ⇒ ⇒ ⇒ 本枚举只决定\n「**这个项目默认按哪套单位显示**」⇒ ⇒ ⇒ 换算是**双向视图变换**\n（读 `canonical→display` · 写 `display→canonical`）⇒ ⇒ ⇒\n⇒ ⇒ **后端永远不因为本枚举改写已存的值**。\n\n⚠️ **与 `app/schemas/psychro.py` 的 `METRIC`/`IMPERIAL` 是同一个轴、\n只是拼写不同** —— psychro 那套的 docstring 明写「METRIC 公制 SI /\nIMPERIAL 英制」⇒ ⇒ ⇒ ⇒ **两套不要合并**（psychro 的 docstring 还写\n「不影响算法，仅标注」⇒ ⇒ ⇒ 而本枚举**要**驱动真实换算）\n⇒ ⇒ ⇒ 合并会让 psychro 的「仅标注」语义被悄悄升级。"
+      },
+      "UnitSystemSource": {
+        "type": "string",
+        "enum": [
+          "FORM",
+          "TEMPLATE"
+        ],
+        "title": "UnitSystemSource",
+        "description": "「单位制由谁决定」（P10-K · TODO-210 · **D1 裁决**）。\n\n⚠️ **为什么由调用方说、而不是后端猜** —— 「**用户动没动过**单位制」这个\n信息**只有向导有**（它持有表单状态 ⇒ antd Form 的 `onValuesChange` 能知道\n哪个字段被碰过）⇒ ⇒ ⇒ 后端**猜不出来** ⇒ ⇒ ⇒ 猜错 ⇒ ⇒ ⇒\n要么**静默覆盖**用户的显式选择（= 本仓最恨的那类事故）⇒ ⇒ ⇒\n要么**永远不覆盖**（模板的默认值形同虚设）⇒ ⇒ ⇒ ⇒\n⇒ ⇒ ⇒ **调用方明说** ⇒ ⇒ ⇒ 后端照办。"
+      },
+      "UnitSystemUpdate": {
+        "properties": {
+          "unit_system": {
+            "$ref": "#/components/schemas/UnitSystem",
+            "description": "默认显示单位制 (SI/US)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit_system"
+        ],
+        "title": "UnitSystemUpdate",
+        "description": "设置项目**默认显示单位制**的请求体（P10-K · W-2b）。\n\n⚠️ **它不是「把库里的值换算一遍」** —— 存储**恒为 canonical（SI）**\n⇒ ⇒ ⇒ 本字段只决定「**这个项目默认按哪套单位显示**」⇒ ⇒ ⇒\n⇒ ⇒ ⇒ 改它**不动任何已存的值**。"
       },
       "UpdateProjectConfigRequest": {
         "properties": {

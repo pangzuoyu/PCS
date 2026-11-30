@@ -145,10 +145,12 @@ P10-C（部署与可观测性 · 2026-11-25 闭环）落地了三个**长期性*
 | 宿主持锁时容器**也抢**（不设开关）| **同锁自锁** ⇒ ⇒ ⇒ `flock -n` 立刻失败 ⇒ ⇒ ⇒ 测试栈第 ② 步就死 |
 | 锁文件放 **DB**（`pg_advisory_lock`）| 跨进程/跨容器要用**连接**⇒ ⇒ ⇒ 连接池 / 事务 / 断线重连都会影响锁的持有 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 文件锁的「进程死了锁自动释放」语义更简单 |
 
-⚠️ **已知残留（不在本 ADR 范围）**：`compose` 的 `environment:` 必须**显式声明**
-`PCS_LANE_LOCK_HELD`（否则宿主设的环境变量**到不了容器**⇒ ⇒ ⇒ 容器照抢
-⇒ ⇒ ⇒ 同锁自锁）⇒ ⇒ ⇒ 该声明是**实现约束**，不是决策 ⇒ ⇒ ⇒ 见
-`docker-compose.yml` 与 bug-2220。
+✅ **已实现的约束（不是残留）**：`compose` 的 `environment:` **已显式声明**
+`PCS_LANE_LOCK_HELD`（`docker-compose.yml` 的 `migrate` / `seed` 两个服务）
+⇒ ⇒ ⇒ 否则宿主设的环境变量**到不了容器**⇒ ⇒ ⇒ 容器照抢 ⇒ ⇒ ⇒ 同锁自锁
+⇒ ⇒ ⇒ 该声明是**实现约束**（不是决策）⇒ ⇒ ⇒ ⇒ ⇒ 出处：bug-2220（评审批 #4）
+⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **默认 `0`** ⇒ ⇒ ⇒ ⇒ ⇒ 裸 `docker compose run --rm seed`
+⇒ ⇒ ⇒ ⇒ ⇒ 仍抢锁 ⇒ ⇒ ⇒ ⇒ ⇒ **保护不被削弱**。
 
 ---
 
@@ -190,10 +192,18 @@ P10-C（部署与可观测性 · 2026-11-25 闭环）落地了三个**长期性*
 #   生产 + 留空 ⇒ 503（fail-closed）· 生产 + 设了 ⇒ 200
 #   ⇒ ⇒ ⇒ 注意：pydantic settings 是**缓存实例**⇒ ⇒ ⇒ 同一进程内改 env 不生效
 #   ⇒ ⇒ ⇒ ⇒ 四种行为要么分进程，要么直接调 _is_production/_metrics_token
+#   ⇒ ⇒ ⇒ 四条用例（**逐条点名** ⇒ ⇒ ⇒ 别只写文件名）：
+#   ⇒ ⇒ ⇒   test_metrics_fails_closed_in_production_without_a_token   ← 503
+#   ⇒ ⇒ ⇒   test_metrics_requires_the_bearer_token_when_configured   ← 401
+#   ⇒ ⇒ ⇒   test_metrics_is_open_in_development_without_a_token       ← 开发不拦
 uv run pytest tests/api/v1/test_metrics_endpoint.py -v
 
 # D2 · 组件挂了仍 200；DB 挂了仍 200；没登录仍 401
 #   ⇒ ⇒ ⇒ 「DB 挂了仍 200」靠「鉴权不查库」⇒ ⇒ ⇒ users 查询被 patch 成抛异常
+#   ⇒ ⇒ ⇒ 三条用例（**逐条点名**）：
+#   ⇒ ⇒ ⇒   test_status_stays_200_when_the_database_is_down          ← 恒 200
+#   ⇒ ⇒ ⇒   test_status_does_not_query_the_database_for_authentication ← 鉴权不查库
+#   ⇒ ⇒ ⇒   test_status_requires_authentication                     ← 401
 uv run pytest tests/api/v1/test_status_endpoint.py -v
 
 # D3 · 同一 inode（静态守卫钉死三处路径）+ 容器实测（docker 标记 · 默认 deselect）
