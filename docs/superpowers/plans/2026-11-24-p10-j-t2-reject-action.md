@@ -101,3 +101,33 @@
 - **「被退回」的定义在创建人列表里怎么显示**：badge + Tooltip 原因 ⇒ ⇒ 形态随实现定
 - **审核者能否看到「这条之前被打回过」** ⇒ ⇒ 本批**不给**（队列只装「待审」）
 - ⚠️ **P10-J-T1（公司级模板执行时选项目）** ⇒ ⇒ 要滚契约 ⇒ ⇒ **另批**
+
+---
+
+## 八、落地记录（2026-11-25 · 2026-11-30 复核）
+
+**落地 commit**：`90fd4a56`（`feat(P10-J): 「打回」动作 —— 被退回标记（TODO-197b · 人裁四问全定）`）
+
+| 任务 | 落点 | 证据 |
+|---|---|---|
+| **T2-1** | `app/models/report.py`（`rejected_at` / `rejected_by` / `reject_reason` 三列）· `alembic/versions/p10_005_*.py` | ✅ 两库各一次（**独立进程**）+ `check` exit 0 + 直查库 + 幂等自检 0 violations |
+| **T2-2** | `app/services/report/definition_service.py`（`reject()` + `update()` 清三标记 + `pending_review()` 排除被打回的 + `publish()` 拒绝被打回的）| ✅ |
+| **T2-3** | `app/api/v1/report_builder.py`（`POST /definitions/{def_id}/reject` · `notify` → commit → `publish`）| ✅ 通知 kind 复用 `STEP_RETURNED` |
+| **T2-4** | `app/schemas/report_builder.py`（`ReportDefinitionOut` + 3 字段）· `pcs-frontend/src/types/api.d.ts` | ✅ 纯增量 · `api:check` 一致 |
+| **T2-5** | `pcs-frontend/src/pages/report/ReportReviewQueuePage.tsx`（队列页「打回」+ 原因 Modal）· 定义列表「被退回」badge + 原因 | ✅ |
+| **T2-6** | `docs/PCS-UI-SPEC.md` **§7.18.1** + §12.4 **V2.19** + 断言（后端 13 · 前端 5）| ✅ 棘轮台账 +1 / MIN 172→184 |
+
+**2026-11-30 复核**（逐条直查代码，不只信文档）：
+
+| 判据 | 复核结果 |
+|---|---|
+| 三列在 ORM 里 | ✅ `app/models/report.py:251` `rejected_at` · `:255` `reject_reason` |
+| 端点在 | ✅ `app/api/v1/report_builder.py:350` `POST /definitions/{def_id}/reject` |
+| 队列口径排除被打回的 | ✅ `app/models/report.py:245`（`pending_review()` 里 `rejected_at IS NULL`）|
+| 契约把这三个字段吐出来 | ✅ `app/api/v1/report_builder.py:295-299` |
+| 前端有「打回」 | ✅ `src/pages/report/ReportReviewQueuePage.tsx` + `src/api/reportBuilder.ts` + `src/mocks/reportBuilder.ts` |
+
+⇒ ⇒ ⇒ **T2-1 ~ T2-6 六条全部达成** ⇒ ⇒ ⇒ 本批**已闭环**。
+
+⚠️ **本计划的验收（§五）是表格形态、没有勾选框** ⇒ ⇒ ⇒ 与 P10-J-T1 / P10-K 的
+`- [ ]` 体例**不一致** ⇒ ⇒ ⇒ ⇒ 2026-11-30 统一为「**表格 + 落地记录**」这一种。

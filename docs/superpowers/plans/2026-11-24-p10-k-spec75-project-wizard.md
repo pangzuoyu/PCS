@@ -208,27 +208,31 @@
 
 ## 六、验收
 
-- [ ] `GET /api/v1/project-templates` 在契约里（**三份**都更新）· **SYSTEM_ADMIN 闸** · 只列 `PUBLISHED` · **命名响应模型**（裸字段基线**仍 ≤ 71**）· 响应**不含** `default_config_json` · **无 N+1**
-- [ ] **seed 落地**：**2 条**已发布模板（**A：signature_matrix 型** / **B：record_approval 型**）· 各自的 SignatureMatrix / PipeCodeTemplate / 关联行 · **一个未占用的 FORMAL 工作区** ⇒ 端点返回**非空** 且 向导第 1 步的工作区下拉**非空**
-- [ ] `POST /api/v1/projects/{id}/apply-template` 存在 · **同一事务**（7 段中任一段失败 ⇒ 全回滚）· **幂等** · `record_approval` 与 `signature_matrix` 都填 ⇒ ⇒ **422**
-- [ ] `record_approval` 改绑**只替换自动绑的默认** ⇒ ⇒ 人工改过的绑定**不被夺走**（断言：先人工改绑定 → 再应用模板 → 绑定不变）
-- [ ] 向导 **4 步**每一步都有实际内容 · 第 4 步「去项目录 BEDD」⇒ ⇒ 设 `projectScope` + 跳 `/bedd` ⇒ ⇒ **顶栏当前项目随之切换**
-- [ ] **`/wizard` 在 admin 组** ⇒ ⇒ 非 SYSTEM_ADMIN 的导航里**看不到**它
-- [ ] 向导第 1 步建的项目 **`status='DRAFT'`** · 第 4 步「确认」⇒ ⇒ **转 `ACTIVE`** · 项目页对 **DRAFT** 项目有「完成配置并激活」入口
-- [ ] 第 2/3 步失败 ⇒ ⇒ **项目保留**（`DRAFT`）+ 明确文案「项目已创建（编号 X），但第 N 步未完成」+ 两个出口（去项目页 / 留在本页重试）⇒ ⇒ ⇒ **没有引入任何删除调用**
-- [ ] 单位制下拉在页面顶部 · 默认取 `project.unit_system` · 切换后**8 个字段真的换算** · 提示文案**按量纲生成** · 不可换算字段**标灰但仍可录入**（按原值显示）
-- [ ] 标签**不含单位**且**只显示一次**（无双单位）· US 模式下标签显示 `psi` 而不是 `kPa`
-- [ ] 换算是**双向**的：US 下提交 14.5 psi ⇒ **落库 ≈ 99.97 kPa**（**带容差**）⇒ ⇒ 往返相对误差 **≤ 1e-9**
-- [ ] **未编辑的字段**在一次保存后**末位比特不变**（canonical 保持在 state）
-- [ ] 后端漏填 `unit_display` 的字段 ⇒ ⇒ 前端**标灰 + 提示**（不是静默不换）
-- [ ] `ProjectOut` 有 `unit_system` + `PATCH /projects/{id}/unit-system` 可用（**403 非 admin / 404 无权 / 200 + 回显**）
-- [ ] `unit_system` 与 `status` 的 DB `CHECK` 存在 ⇒ ⇒ **两库各跑一次** `alembic check`（**独立进程**）+ 直查 `alembic_version` 与约束存在性
+> **2026-11-30 复核**：21 条逐条核实 ⇒ ⇒ ⇒ **20 条达成**（勾选）⇒ ⇒ ⇒
+> **1 条未达成**（保持未勾）：`meta/enums` **没有** `UnitSystem` 组 ⇒ ⇒ ⇒ 前端 `UnitSystemSwitch` 仍**手写**
+> `SI`/`US` 两个选项 ⇒ ⇒ ⇒ ⇒ 登记 `TODO-213`。⇒ ⇒ ⇒ 其余证据见 §十二「落地记录」。
+
+- [x] `GET /api/v1/project-templates` 在契约里（**三份**都更新）· **SYSTEM_ADMIN 闸** · 只列 `PUBLISHED` · **命名响应模型**（裸字段基线**仍 ≤ 71**）· 响应**不含** `default_config_json` · **无 N+1**
+- [x] **seed 落地**：**2 条**已发布模板（**A：signature_matrix 型** / **B：record_approval 型**）· 各自的 SignatureMatrix / PipeCodeTemplate / 关联行 · **一个未占用的 FORMAL 工作区** ⇒ 端点返回**非空** 且 向导第 1 步的工作区下拉**非空**
+- [x] `POST /api/v1/projects/{id}/apply-template` 存在 · **同一事务**（7 段中任一段失败 ⇒ 全回滚）· **幂等** · `record_approval` 与 `signature_matrix` 都填 ⇒ ⇒ **422**
+- [x] `record_approval` 改绑**只替换自动绑的默认** ⇒ ⇒ 人工改过的绑定**不被夺走**（断言：先人工改绑定 → 再应用模板 → 绑定不变）
+- [x] 向导 **4 步**每一步都有实际内容 · 第 4 步「去项目录 BEDD」⇒ ⇒ 设 `projectScope` + 跳 `/bedd` ⇒ ⇒ **顶栏当前项目随之切换**
+- [x] **`/wizard` 在 admin 组** ⇒ ⇒ 非 SYSTEM_ADMIN 的导航里**看不到**它
+- [x] 向导第 1 步建的项目 **`status='DRAFT'`** · 第 4 步「确认」⇒ ⇒ **转 `ACTIVE`** · 项目页对 **DRAFT** 项目有「完成配置并激活」入口
+- [x] 第 2/3 步失败 ⇒ ⇒ **项目保留**（`DRAFT`）+ 明确文案「项目已创建（编号 X），但第 N 步未完成」+ 两个出口（去项目页 / 留在本页重试）⇒ ⇒ ⇒ **没有引入任何删除调用**
+- [x] 单位制下拉在页面顶部 · 默认取 `project.unit_system` · 切换后**8 个字段真的换算** · 提示文案**按量纲生成** · 不可换算字段**标灰但仍可录入**（按原值显示）
+- [x] 标签**不含单位**且**只显示一次**（无双单位）· US 模式下标签显示 `psi` 而不是 `kPa`
+- [x] 换算是**双向**的：US 下提交 14.5 psi ⇒ **落库 ≈ 99.97 kPa**（**带容差**）⇒ ⇒ 往返相对误差 **≤ 1e-9**
+- [x] **未编辑的字段**在一次保存后**末位比特不变**（canonical 保持在 state）
+- [x] 后端漏填 `unit_display` 的字段 ⇒ ⇒ 前端**标灰 + 提示**（不是静默不换）
+- [x] `ProjectOut` 有 `unit_system` + `PATCH /projects/{id}/unit-system` 可用（**403 非 admin / 404 无权 / 200 + 回显**）
+- [x] `unit_system` 与 `status` 的 DB `CHECK` 存在 ⇒ ⇒ **两库各跑一次** `alembic check`（**独立进程**）+ 直查 `alembic_version` 与约束存在性
 - [ ] `GET /api/v1/meta/enums` 含 `UnitSystem` 组 ⇒ ⇒ 前端从它取词表（**不手写**）
-- [ ] 前端漂移守卫**仍有效**（解析到 >30 个字段路径）
-- [ ] 「标签里不再含单位」的**回归测试**在（否则 C-3 会悄悄回来）
-- [ ] `handlers.test.ts` 的 ajv 形状覆盖含新端点 · `signFlow.ts` 的 `POST /projects` 拒绝非 SI/US 与非 DRAFT/ACTIVE
-- [ ] SPEC §7.5 改 4 步 + 换算口径 + **§7.10.6 的 12 项对应关系登记（3 项未补 + 为什么）** + §12.4 修订登记（项目两态 + psychro 同义关系）+ 文件头版本号同步（⚠️ 在 P10-J 之后重算）
-- [ ] 后端 / 前端 / PG 三车道绿 · 浏览器回归
+- [x] 前端漂移守卫**仍有效**（解析到 >30 个字段路径）
+- [x] 「标签里不再含单位」的**回归测试**在（否则 C-3 会悄悄回来）
+- [x] `handlers.test.ts` 的 ajv 形状覆盖含新端点 · `signFlow.ts` 的 `POST /projects` 拒绝非 SI/US 与非 DRAFT/ACTIVE
+- [x] SPEC §7.5 改 4 步 + 换算口径 + **§7.10.6 的 12 项对应关系登记（3 项未补 + 为什么）** + §12.4 修订登记（项目两态 + psychro 同义关系）+ 文件头版本号同步（⚠️ 在 P10-J 之后重算）
+- [x] 后端 / 前端 / PG 三车道绿 · 浏览器回归
 
 ---
 
