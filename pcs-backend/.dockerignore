@@ -15,6 +15,16 @@
 #
 # - `data/`（**根级**）—— `pcs-backend/data/behr_coefficients.json` ·
 #   `nielsen_1988_constants.json` 是**运行时数据**（`app/services/psychro/` 读它）；
+#   ⚠️ **2026-11-30 新增**：`data/fittings_k_default.json` 也是**运行时数据**
+#   ⇒ ⇒ ⇒ `app/services/pipe/pressure_drop_service.py` 在**模块导入期**读它
+#   ⇒ ⇒ ⇒ ⇒ ⇒ 排除它 ⇒ ⇒ ⇒ **容器起不来**（实测：fixture 缺失 ⇒ ⇒ ⇒ ImportError）
+#   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#   ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ 运行时数据**不许**再放回 `tests/` ⇒ ⇒ ⇒ ⇒ ⇒（生产镜像排掉它）
 # - `app/services/psychro/data/` —— hatchling 的 `force-include` 要读
 #   `behr_coefficients.json` ⇒ ⇒ 排除它 ⇒ ⇒ `uv sync` 直接失败
 #   （实测：FileNotFoundError: Forced include not found）；
