@@ -41,7 +41,12 @@ from app.services.pipe.pressure_drop_service import (
 
 
 _FIXTURE_PATH = Path(__file__).parent / "fixtures" / "golden_pressure_drop.json"
-_K_TABLE_PATH = Path(__file__).parent / "fixtures" / "fittings_k_default.json"
+# ⚠️ **运行时数据** ⇒ ⇒ ⇒ 落 `data/`（**不是** `tests/`）⇒ ⇒ ⇒ 生产镜像
+# ⇒ ⇒ ⇒ `.dockerignore` 排掉 `tests/` ⇒ ⇒ ⇒ 留在那儿 ⇒ ⇒ ⇒ **容器起不来**
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+_K_TABLE_PATH = Path(__file__).resolve().parents[3] / "data" / "fittings_k_default.json"
 GOLDEN = json.loads(_FIXTURE_PATH.read_text(encoding="utf-8"))
 K_DEFAULT = json.loads(_K_TABLE_PATH.read_text(encoding="utf-8"))
 

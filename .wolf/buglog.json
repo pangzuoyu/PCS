@@ -7720,6 +7720,41 @@
         "假绿",
         "P10-零散批"
       ]
+    },
+    {
+      "id": "bug-2248",
+      "timestamp": "2026-11-30T12:40:00.000Z",
+      "severity": "high",
+      "error_message": "路由落点闸门 `check_route_doc_coverage.py` 的「自检」**恒真** ⇒ ⇒ ⇒ 前端用**双引号**写路由 ⇒ ⇒ ⇒ 该路由被**静默漏掉** ⇒ ⇒ ⇒ 闸门**不要求**手册为它写锚点 ⇒ ⇒ ⇒ 手册没写也**照样绿**（闸门假绿）",
+      "file": "scripts/check_route_doc_coverage.py",
+      "root_cause": "`raw_count += 1` 与 `routes.append(full)` 在**同一个 `if match:` 分支**里无条件成对执行 ⇒ ⇒ ⇒ 两者**永远相等** ⇒ ⇒ ⇒ ⇒ ⇒ `if len(routes) != raw_count: return 1` **永远不会触发** ⇒ ⇒ ⇒ ⇒ ⇒ 而 `_PATH_RE` 只认**单引号** ⇒ ⇒ ⇒ ⇒ ⇒ 双引号 / 模板字面量写的 `path:` **既不被计入键数、也不被解析** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「自检」形同虚设 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒",
+      "fix": "✅ **已修**：① 键数**独立**统计（在**去字符串 / 去注释**后的源码上 `findall(r'\\bpath\\s*:')`）⇒ ⇒ ⇒ ② 取值认三种引号（'…' / \"…\" / `…`）⇒ ⇒ ⇒ ③ 取不到字面量值 ⇒ ⇒ **fail hard**（`ParseProblem` ⇒ ⇒ 闸门拒绝运行）⇒ ⇒ ⇒ ④ 自检文案改成「解析器漏了」（原文写「缩进栈漏了」已过期）| **实测**：注入双引号路由 ⇒ ⇒ ⇒ 闸门红并点名缺哪一条 ⇒ ⇒ ⇒ 还原 ⇒ ⇒ ⇒ 绿 | 单测 11 例（`tests/scripts/test_check_route_doc_coverage.py`）",
+      "fix_commit": "19a1a447",
+      "tags": [
+        "TODO-215",
+        "闸门",
+        "假绿",
+        "解析",
+        "P10-零散批",
+        "评审批-HIGH-1"
+      ]
+    },
+    {
+      "id": "bug-2249",
+      "timestamp": "2026-11-30T12:40:00.000Z",
+      "severity": "high",
+      "error_message": "单位制下拉**显示**后端词表里的第三套 ⇒ ⇒ ⇒ 但换算侧「**非 SI 就换算**」⇒ ⇒ ⇒ 第三套被**按 US 因子**换算 ⇒ ⇒ ⇒ 页面在「第三套」标签下显示 **US 数值** ⇒ ⇒ ⇒ 提示还写「已按 1 psi = 6.89 kPa 转换」⇒ ⇒ ⇒ **静默错值、无报错**",
+      "file": "pcs-frontend/src/utils/units.ts",
+      "root_cause": "后端 `unit_display` **只描述非 SI（US）那一侧**（`app/services/unit_conversion.py`）⇒ ⇒ ⇒ 而前端 `toDisplay` / `fromDisplay` / `displayUnit` / `conversionHint` 一律「`system === 'SI'` 就返回，其余**套 `unit_display` 因子**」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 契约外的第三套 ⇒ ⇒ ⇒ ⇒ ⇒ 被当成 US 换算 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒",
+      "fix": "✅ **已修**：换算侧改成「**只认 `US`**」（SI 与契约外都**不换算**）⇒ ⇒ ⇒ 显示 canonical 值 + canonical 单位（标签不骗人）⇒ ⇒ ⇒ 契约外的单位制 ⇒ ⇒ ⇒ `UnitSystemSwitch` 显式 Tag「该单位制没有换算因子 ⇒ 按原值（SI）显示」⇒ ⇒ ⇒ `UnitSystem` 类型改**契约派生**（`components['schemas']['UnitSystem']`）⇒ ⇒ ⇒ 后端加第三套 ⇒ ⇒ ⇒ 类型自动变宽 ⇒ ⇒ ⇒ TS 逼着全部比较重新审视 | 单测 6 例（`tests/utils/units.test.ts`）+ 组件 1 例",
+      "fix_commit": "19a1a447",
+      "tags": [
+        "TODO-213",
+        "单位制",
+        "静默错值",
+        "P10-零散批",
+        "评审批-HIGH-2"
+      ]
     }
   ]
 }
