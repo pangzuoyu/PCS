@@ -7201,6 +7201,507 @@
     "projects",
     "P10-K"
    ]
+  },
+  {
+   "id": "bug-2217",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "critical",
+   "error_message": "生产镜像默认跑开发模式 ⇒ ⇒ ⇒ `/api/v1/auth/mock-login`（dan ⇒ SYSTEM_ADMIN · 无口令）在生产可用",
+   "file": "pcs-backend/Dockerfile",
+   "root_cause": "镜像**没有** `ENV` 声明 ⇒ ⇒ ⇒ `app/core/config.py` 的默认值 `development` 生效 ⇒ ⇒ ⇒ 生产断言（SECRET_KEY 必填 · CORS · JWT iss/aud）**全部不触发** ⇒ ⇒ ⇒ mock 登录开关也开着",
+   "fix": "✅ **已修**：镜像默认 `ENV=production`（fail-closed）⇒ ⇒ ⇒ compose 的 `migrate` / `seed` 两个一次性写者显式声明 `ENV: development`（它们不发令牌 ⇒ ⇒ ⇒ 不该触发生产断言）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "docker",
+    "production",
+    "mock-login",
+    "P10-C",
+    "review-1"
+   ]
+  },
+  {
+   "id": "bug-2218",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "critical",
+   "error_message": "生产镜像把开发机 `.env`（库口令 + JWT 签名密钥 + ENV=development + mock 开关）一起烤进镜像层 ⇒ ⇒ ⇒ `docker save` 就能取出**可签任意 JWT** 的密钥",
+   "file": "pcs-backend/.dockerignore",
+   "root_cause": "`Dockerfile` 的 `COPY . /app` 拷的是**构建上下文** ⇒ ⇒ ⇒ **`.gitignore` 不管用**（Docker 只认 `.dockerignore`）⇒ ⇒ ⇒ 仓库里**没有** `.dockerignore` ⇒ ⇒ ⇒ `.env` 进镜像层",
+   "fix": "✅ **已修**：新增 `pcs-backend/.dockerignore`（排除 `.env*` / `.venv` / 缓存 / `tests/` / `docs/`，**保留** `data/` · `app/services/psychro/data/` · `fonts/` · `scripts/` · `alembic/`）⇒ ⇒ ⇒ 实测验证：构建上下文里 `.env` **不存在**、`.venv` 不存在、`data/` 与 psychro 数据**在**",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "docker",
+    "secret",
+    "dockerignore",
+    "P10-C",
+    "review-3"
+   ]
+  },
+  {
+   "id": "bug-2219",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "high",
+   "error_message": "`GET /api/v1/status` 鉴权依赖查 DB ⇒ ⇒ ⇒ DB 挂掉时端点 **500** ⇒ ⇒ ⇒ 「恒 200」不成立 ⇒ ⇒ ⇒ `database.status == 'down'` 这个分支**在真实 DB 故障下不可达**",
+   "file": "pcs-backend/app/api/v1/status.py",
+   "root_cause": "`current_user` 依赖里调 `is_account_disabled` ⇒ ⇒ ⇒ 真查 `users` 表 ⇒ ⇒ ⇒ DB 异常 ⇒ ⇒ ⇒ 依赖解析失败 ⇒ ⇒ ⇒ 落到全局 500 handler",
+   "fix": "✅ **已修**：新增 `auth.py::current_user_no_db_check`（只解 JWT · **不查库**）⇒ ⇒ ⇒ `status.py` 改用它 ⇒ ⇒ ⇒ 并补测试「users 查询被 patch 成抛异常 ⇒ ⇒ ⇒ /status 仍 200 且 database=down」",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "status",
+    "auth",
+    "resilience",
+    "P10-C",
+    "review-2"
+   ]
+  },
+  {
+   "id": "bug-2220",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "high",
+   "error_message": "compose 的 `PCS_LANE_LOCK_HELD` 到不了容器 ⇒ ⇒ ⇒ 宿主脚本已持锁时容器**照抢** ⇒ ⇒ ⇒ 同锁自锁 ⇒ ⇒ ⇒ 测试栈第 ② 步就死，还甩锅给「幻影并发车道」",
+   "file": "docker-compose.yml",
+   "root_cause": "宿主脚本 `PCS_LANE_LOCK_HELD=1 dc run …` 设的是**宿主**环境变量 ⇒ ⇒ ⇒ Compose **只**把服务 `environment:` 里声明的变量送进容器 ⇒ ⇒ ⇒ 不声明 ⇒ ⇒ ⇒ 容器收不到",
+   "fix": "✅ **已修**：compose 的 `migrate` / `seed` 的 `environment:` 里显式声明 `PCS_LANE_LOCK_HELD`（默认 **0** ⇒ ⇒ ⇒ 裸 `docker compose run --rm seed` 仍抢锁 ⇒ ⇒ ⇒ 保护不被削弱）与 `PCS_LANE_LOCK`（默认 `/app/.tmp/lane.lock`）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "compose",
+    "lane-lock",
+    "P10-C",
+    "review-4"
+   ]
+  },
+  {
+   "id": "bug-2221",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "high",
+   "error_message": "遗留账号迁移漏改**无 FK** 的用户引用列（`created_by` / `owner_id` / `author_id` / `deleted_by` …）⇒ ⇒ ⇒ 删掉遗留行后那些引用**悬空**（DB 不拦 ⇒ ⇒ ⇒ 静默丢授权/审计链）",
+   "file": "pcs-backend/scripts/migrate_legacy_user_ids.py",
+   "root_cause": "改指清单**只**由机械判据推导（FK→users.user_id 或列名含 `user_id`）⇒ ⇒ ⇒ `created_by` 这类列**全漏** ⇒ ⇒ ⇒ 而残留扫描用的也是同一份清单 ⇒ ⇒ ⇒ 漏了**也查不出来**",
+   "fix": "✅ **已修**：改指清单 = 机械判据 ∪ **独立白名单**（`USER_ID_COLUMN_NAMES`，19 列）⇒ ⇒ ⇒ 残留扫描改用**独立的规则集**（UUID 型 ∧ 列名以 `_by`/`_id` 结尾 ⇒ ⇒ ⇒ 241 列，⊇ 改指清单）⇒ ⇒ ⇒ ⇒ **漏登记 ⇒ ⇒ ⇒ 迁移响亮地中止**（而不是静默留悬空引用）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "migration",
+    "data-integrity",
+    "P10-C",
+    "review-5"
+   ]
+  },
+  {
+   "id": "bug-2222",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "high",
+   "error_message": "容器建的锁文件宿主**打不开** ⇒ ⇒ ⇒ PG 车道直接死（`flock`: cannot open lock file: Permission denied）",
+   "file": "pcs-backend/scripts/compose_lane_lock.sh",
+   "root_cause": "`flock` 的**独占**锁要求 fd 以**写**方式打开 ⇒ ⇒ ⇒ 容器（uid 10001）建的 0644 锁文件 ⇒ ⇒ ⇒ 宿主**只读**打开**也不够** ⇒ ⇒ ⇒ 且宿主**不是属主** ⇒ ⇒ ⇒ chmod 不掉",
+   "fix": "✅ **已修**：**建文件的一方负责放开权限**（容器侧 `touch` + `chmod 666` ⇒ ⇒ ⇒ 容器是属主 ⇒ ⇒ ⇒ 一定成功 ⇒ ⇒ ⇒ 宿主随后能**写**打开）⇒ ⇒ ⇒ 宿主脚本侧：锁文件开不了 ⇒ ⇒ ⇒ **带处置提示地 FAIL**（不再静默 `|| true`）⇒ ⇒ ⇒ `.tmp/` 随 clone 出现（`.gitkeep`）⇒ ⇒ ⇒ 避免 Docker 以 root 建目录",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "lane-lock",
+    "flock",
+    "permissions",
+    "P10-C",
+    "review-6"
+   ]
+  },
+  {
+   "id": "bug-2223",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "Grafana 仪表盘目录未挂载 ⇒ ⇒ ⇒ provider 报目录错误并跳过 ⇒ ⇒ ⇒ **仪表盘数为 0**（而 compose 注释承诺「一起来就有仪表盘」）",
+   "file": "deploy/grafana/provisioning/dashboards/dashboards.yml",
+   "root_cause": "provider 声明从 `/etc/grafana/dashboards` 加载 ⇒ ⇒ ⇒ compose 只挂了 `provisioning/` ⇒ ⇒ ⇒ 那个目录**不存在** ⇒ ⇒ ⇒ 且仓库里**也没有任何仪表盘 JSON**",
+   "fix": "✅ **已修**：新增 `deploy/grafana/dashboards/pcs-overview.json`（8 个面板）⇒ ⇒ ⇒ compose 挂 `./deploy/grafana/dashboards:/etc/grafana/dashboards:ro` ⇒ ⇒ ⇒ 数据源钉 `uid: prometheus`（否则面板引用不到）⇒ ⇒ ⇒ **实测**：Grafana API 查到 `uid=pcs-overview`",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "grafana",
+    "monitoring",
+    "P10-C",
+    "review-7"
+   ]
+  },
+  {
+   "id": "bug-2224",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "遗留账号迁移脚本 **commit 之后**才复核 ⇒ ⇒ ⇒ 报「已回滚」但数据**没回滚**",
+   "file": "pcs-backend/scripts/migrate_legacy_user_ids.py",
+   "root_cause": "复核（残留引用扫描）在 `session.commit()` **之后**⇒ ⇒ ⇒ 失败时已经提交 ⇒ ⇒ ⇒ 报出的「已回滚」是假的",
+   "fix": "✅ **已修**：复核挪到 **commit 之前** ⇒ ⇒ ⇒ 失败 ⇒ ⇒ ⇒ `session.rollback()` + 「未提交 ⇒ ⇒ ⇒ 已回滚」⇒ ⇒ ⇒ 复核通过才 commit ⇒ ⇒ ⇒ 另加 `--mapping-out`（旧 id → 新 id 落盘 ⇒ ⇒ ⇒ 漏改一列时可事后修）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "migration",
+    "transaction",
+    "P10-C",
+    "review-8"
+   ]
+  },
+  {
+   "id": "bug-2225",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "Prometheus 抓取目标**写死 8000** ⇒ ⇒ ⇒ 宿主后端不在 8000 时四条指标告警**全哑**（而唯一会响的那条把锅甩给 Redis）",
+   "file": "deploy/prometheus/prometheus.yml",
+   "root_cause": "配置里写死 `host.docker.internal:8000` ⇒ ⇒ ⇒ 换端口要改**仓库里的 YAML** ⇒ ⇒ ⇒ ⇒ 监控栈「交付即哑」",
+   "fix": "✅ **已修**：配置改成**模板**（占位符 `__PCS_BACKEND_TARGET__`）⇒ ⇒ ⇒ 容器启动时由 `deploy/prometheus/entrypoint.sh` 用 `sed` 渲染（免 envsubst 依赖）⇒ ⇒ ⇒ 端口由 `PCS_BACKEND_TARGET` 环境变量给 ⇒ ⇒ ⇒ **实测**：渲染结果 = `host.docker.internal:8000`（默认）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "prometheus",
+    "config",
+    "P10-C",
+    "review-9"
+   ]
+  },
+  {
+   "id": "bug-2226",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "后端整体挂掉时**五条告警全静默**，唯一响的那条（`absent(pcs_arq_queue_depth)`）把锅甩给 Redis",
+   "file": "deploy/prometheus/rules.yml",
+   "root_cause": "五条规则都基于后端**自己的指标** ⇒ ⇒ ⇒ 后端挂 ⇒ ⇒ ⇒ 序列 stale ⇒ ⇒ ⇒ 表达式结果为空 ⇒ ⇒ ⇒ Prometheus 对空结果**不触发** `for` 计时器 ⇒ ⇒ ⇒ 静默",
+   "fix": "✅ **已修**：加 `BackendDown`（`up{job=\"pcs-backend\"} == 0` · 2m · critical）⇒ ⇒ ⇒ 并把 `ArqQueueUnmeasurable` 限定 `and on() (up{job=\"pcs-backend\"} == 1)`（后端不可达时由 BackendDown 报 ⇒ ⇒ ⇒ 不重复报 · 不指错方向）⇒ ⇒ ⇒ **实测**：6 条规则在真 Prometheus 里全部加载",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "prometheus",
+    "alerting",
+    "observability",
+    "P10-C",
+    "review-10"
+   ]
+  },
+  {
+   "id": "bug-2227",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "无鉴权 `/metrics` 被抓取拓扑推到**宿主 LAN 面**（`path` 标签枚举全部 API 路由模板）",
+   "file": "pcs-backend/app/api/v1/metrics.py",
+   "root_cause": "「不映射宿主端口 ⇒ ⇒ ⇒ 只在容器内网可达」的前提**不成立** —— 生产镜像绑 `0.0.0.0` 且业务 API 必须发布 ⇒ ⇒ ⇒ `/metrics` 跟着一起发布",
+   "fix": "✅ **已修**：加**共享密钥闸**（`METRICS_TOKEN`）⇒ ⇒ ⇒ 设了就要 `Authorization: Bearer`（常量时间比较）⇒ ⇒ ⇒ **production 且没配 ⇒ ⇒ ⇒ 503**（fail-closed）⇒ ⇒ ⇒ Prometheus 侧：`bearer_token_file`（令牌文件存在时由 entrypoint 自动加上）⇒ ⇒ ⇒ **实测**：渲染出的配置在 job 内部且 Prometheus 正常启动",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "metrics",
+    "security",
+    "prometheus",
+    "P10-C",
+    "review-13"
+   ]
+  },
+  {
+   "id": "bug-2228",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "`/status` 的 Redis 探测没有 connect/socket 超时 ⇒ ⇒ ⇒ Redis 被**黑洞**（丢包不回 RST）⇒ ⇒ ⇒ 状态页**挂死**（恰在 Redis 挂了的时候）",
+   "file": "pcs-backend/app/api/v1/status.py",
+   "root_cause": "`redis.asyncio.Redis.from_url()` 默认 `socket_connect_timeout=None` / `socket_timeout=None` ⇒ ⇒ ⇒ `await` **永不返回**",
+   "fix": "✅ **已修**：与 `app/core/metrics.py` 同一套超时（connect/socket 各 2s）⇒ ⇒ ⇒ 再加一层 `asyncio.wait_for`（3s）⇒ ⇒ ⇒ 超时 ⇒ ⇒ ⇒ 报 `down`（不是挂死）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "status",
+    "redis",
+    "timeout",
+    "P10-C",
+    "review-14"
+   ]
+  },
+  {
+   "id": "bug-2229",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "`worker_alive` 假阳性：心跳键 TTL ≈ **1 小时** ⇒ ⇒ ⇒ worker 被 SIGKILL 后**一小时内**仍报「存活」",
+   "file": "pcs-backend/app/api/v1/status.py",
+   "root_cause": "ARQ 的 `health_check_interval` 默认 **3600 秒**（本仓没覆盖）⇒ ⇒ ⇒ 键 TTL ≈ 3610 秒 ⇒ ⇒ ⇒ 且**优雅退出**才删键 ⇒ ⇒ ⇒ 崩溃 ⇒ ⇒ ⇒ 键一直在 ⇒ ⇒ ⇒ 而状态页**只看键在不在**",
+   "fix": "✅ **已修**：① `WorkerSettings.health_check_interval = 60`（键 TTL ⇒ 61 秒）⇒ ⇒ ⇒ ② 状态页**解析心跳时间戳**并判新鲜度（>300 秒 ⇒ ⇒ ⇒ 不存活）⇒ ⇒ ⇒ 键在但时间戳解不出来 ⇒ ⇒ ⇒ `worker_alive=None`（**未知**，不是「活着」）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "status",
+    "arq",
+    "worker",
+    "P10-C",
+    "review-15"
+   ]
+  },
+  {
+   "id": "bug-2230",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "LDAP **从不探测**却报 `ok` ⇒ ⇒ ⇒ 「已配置」被当成「可达」⇒ ⇒ ⇒ 目录整个不可达时页面照样**绿色「正常」**（假绿）",
+   "file": "pcs-backend/app/api/v1/status.py",
+   "root_cause": "`_probe_ldap` 只读配置 ⇒ ⇒ ⇒ 却返回 `ok` ⇒ ⇒ ⇒ 而 `ok` 同时承载「未配置为 false」与「可达为 true」两种语义 ⇒ ⇒ ⇒ 总体状态也汇总成「正常」",
+   "fix": "✅ **已修**：已配置但未探测 ⇒ ⇒ ⇒ 报 **`unknown`**（枚举里本来就有）⇒ ⇒ ⇒ detail 写明「未探测」⇒ ⇒ ⇒ 前端 mock 与测试 fixture 同步改",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "status",
+    "ldap",
+    "observability",
+    "P10-C",
+    "review-16"
+   ]
+  },
+  {
+   "id": "bug-2231",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "`/status` 的 DB 探测**无建连超时** ⇒ ⇒ ⇒ DB 黑洞时状态页**挂死**（而 `pool_timeout=30` 只管借池位 · 管不了建连）",
+   "file": "pcs-backend/app/api/v1/status.py",
+   "root_cause": "`create_async_engine` 没给 `connect_args` ⇒ ⇒ ⇒ libpq 的 `connect_timeout` 默认**无限等**（由 OS TCP 重传决定）⇒ ⇒ ⇒ 异常兜底只覆盖「快速失败」，覆盖不了「不失败也不返回」",
+   "fix": "✅ **已修**：`_probe_database` 用 `asyncio.wait_for` 兜 5 秒 ⇒ ⇒ ⇒ 超时 ⇒ ⇒ ⇒ 报 `down`（「DB 探测超时」）⇒ ⇒ ⇒ `TimeoutError` 被吃掉（否则端点 500 ⇒ ⇒ ⇒ 比原来更糟）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "status",
+    "database",
+    "timeout",
+    "P10-C",
+    "review-17"
+   ]
+  },
+  {
+   "id": "bug-2232",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "`backup_restore_drill.py` **零测试** ⇒ ⇒ ⇒ 三条断言分支从没在自动车道跑过 ⇒ ⇒ ⇒ 万一某条退化成 `return 0`，验收口径仍会被声称是绿",
+   "file": "pcs-backend/tests/scripts/test_backup_restore_drill.py",
+   "root_cause": "同批交付的另两个脚本（`compose_lane_lock.sh` · `migrate_legacy_user_ids.py`）都各有了测试文件 ⇒ ⇒ ⇒ 唯独这个没有",
+   "fix": "✅ **已修**：新增 11 条测试（`_run` / `_scalar` 打桩 ⇒ ⇒ ⇒ 不用真 PG）⇒ ⇒ ⇒ 覆盖：行数不符 / revision 不符 / `alembic check` 非零 / 正常路径 / `pg_dump` 失败 / `--dry-run` 不建库 / 失败路径也 dropdb / `--keep-dump` 落盘 / `_db_parts` 解析",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "backup",
+    "drill",
+    "testing",
+    "P10-C",
+    "review-18"
+   ]
+  },
+  {
+   "id": "bug-2233",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "车道锁的「**同一 inode**」不变量**只测了代理** ⇒ ⇒ ⇒ 把挂载指向别的目录仍**全绿** ⇒ ⇒ ⇒ 互斥已**静默失效**",
+   "file": "pcs-backend/tests/scripts/test_compose_lane_lock.py",
+   "root_cause": "静态守卫只要求「有某个含 `.tmp` 的卷且不是 `:ro`」⇒ ⇒ ⇒ 不钉宿主路径、不钉容器路径、不钉宿主脚本路径 ⇒ ⇒ ⇒ docker 标记的用例只断言「镜像里有 flock」⇒ ⇒ ⇒ 从没跑过「容器对着被占的锁**拒绝执行**」",
+   "fix": "✅ **已修**：静态守卫**钉死**三处（compose 挂载 `./pcs-backend/.tmp:/app/.tmp` · 容器侧默认 `/app/.tmp/lane.lock` · 宿主侧 `${BACKEND_DIR}/.tmp/lane.lock`）⇒ ⇒ ⇒ 加 2 条 `docker` 标记的容器实测 ⇒ ⇒ ⇒ **实测**：宿主持锁时容器**非零退出**且 stderr 有「另一条车道」✔",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "lane-lock",
+    "testing",
+    "docker",
+    "P10-C",
+    "review-20"
+   ]
+  },
+  {
+   "id": "bug-2234",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "low",
+   "error_message": "备份演练的断言① 文案说「== code head」，代码比的是**源库** revision ⇒ ⇒ ⇒ 同样落后的库照样通过并打印「revision = … ✔」",
+   "file": "pcs-backend/scripts/backup_restore_drill.py",
+   "root_cause": "断言实现与文案不符 ⇒ ⇒ ⇒ 而 `alembic check` 在落后 head 时**拒绝运行**（那不是「通过」的证据）",
+   "fix": "✅ **已修**：断言① **真的**比 code head（独立进程跑 `alembic heads` ⇒ ⇒ ⇒ 绕开 alembic 的 pydantic settings 缓存坑）⇒ ⇒ ⇒ 「恢复库 == 源库」保留为**另一条**断言（恢复完整性）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "backup",
+    "alembic",
+    "assertion",
+    "P10-C",
+    "review-21"
+   ]
+  },
+  {
+   "id": "bug-2235",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "low",
+   "error_message": "`flock -n -E 99` 与被包裹命令自己的退出码 **99** 撞车 ⇒ ⇒ ⇒ 真因（命令失败）被报成「另一条车道在跑」",
+   "file": "pcs-backend/scripts/compose_lane_lock.sh",
+   "root_cause": "用**退出码**区分「锁冲突」与「命令失败」⇒ ⇒ ⇒ 而 99 不是保留值",
+   "fix": "✅ **已修**：锁挂在 **fd 8** 上（`exec 8>\"$LOCK_FILE\"; flock -n 8`）⇒ ⇒ ⇒ 拿不到就退出 ⇒ ⇒ ⇒ 命令**原样执行** ⇒ ⇒ ⇒ 退出码**原样透传**（不需要 `-E`）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "lane-lock",
+    "flock",
+    "exit-code",
+    "P10-C",
+    "review-22"
+   ]
+  },
+  {
+   "id": "bug-2236",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "low",
+   "error_message": "备份演练的行数比对在 **dump 之后**读源库 ⇒ ⇒ ⇒ 并发写入即**误报丢数据** ⇒ ⇒ ⇒ 久而久之运维会学会忽略非零退出",
+   "file": "pcs-backend/scripts/backup_restore_drill.py",
+   "root_cause": "`pg_dump` 取的是它**启动时刻**的快照 ⇒ ⇒ ⇒ 而源库计数在 dump 之后查 ⇒ ⇒ ⇒ 演练期间应用还在写 ⇒ ⇒ ⇒ 源库计数 > 快照",
+   "fix": "✅ **已修**：行数在 dump **之前**取（`before`）⇒ ⇒ ⇒ 恢复库与它比 ⇒ ⇒ ⇒ 演练**结束**时再取一次（`after`）⇒ ⇒ ⇒ 若 `before != after` ⇒ ⇒ ⇒ 计数不可比 ⇒ ⇒ ⇒ 本次结论作废 ⇒ ⇒ ⇒ 退出码 1",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "backup",
+    "drill",
+    "consistency",
+    "P10-C",
+    "review-27"
+   ]
+  },
+  {
+   "id": "bug-2237",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "low",
+   "error_message": "`deduped_grants` 声明了去重但**从未实现** ⇒ ⇒ ⇒ 「派生 id 已有同项目授权 + 遗留 id 也有」时改指**撞唯一约束** ⇒ ⇒ ⇒ 整笔迁移硬失败",
+   "file": "pcs-backend/scripts/migrate_legacy_user_ids.py",
+   "root_cause": "`MigrationReport.deduped_grants` 字段与注释都在 ⇒ ⇒ ⇒ 但没有去重逻辑 ⇒ ⇒ ⇒ `uq_user_projects_user_project` 在改指那一刻才炸",
+   "fix": "✅ **已修**：改指**之前**先 `_dedupe_grants`（删掉冗余那条）⇒ ⇒ ⇒ 计数写进 `report.deduped_grants` ⇒ ⇒ ⇒ 另加一条测试（三列无 FK 引用端到端改指）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "migration",
+    "data-integrity",
+    "P10-C",
+    "review-28"
+   ]
+  },
+  {
+   "id": "bug-2238",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "low",
+   "error_message": "`IDENTITY_FERS` 是**死常量**（身份字段清单被手抄成两份）⇒ ⇒ ⇒ 将来加列忘了改清单 ⇒ ⇒ ⇒ 派生行**静默丢**身份字段",
+   "file": "pcs-backend/scripts/migrate_legacy_user_ids.py",
+   "root_cause": "常量被列出来了 ⇒ ⇒ ⇒ 但 `migrate_one` 里**手抄**了同一份八字段字面量 ⇒ ⇒ ⇒ 常量约束不了任何东西",
+   "fix": "✅ **已修**：派生行**按 `IDENTITY_FIELDS` 建**（JSON 列保留 `list(...)` 拷贝）⇒ ⇒ ⇒ 加守卫测试：`set(IDENTITY_FIELDS) == set(users 表除 PK/username 外的列)` ⇒ ⇒ ⇒ 加列忘了改清单 ⇒ ⇒ ⇒ 测试红",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "migration",
+    "maintainability",
+    "P10-C",
+    "review-29"
+   ]
+  },
+  {
+   "id": "bug-2239",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "low",
+   "error_message": "Prometheus 中间件用 `BaseHTTPMiddleware` ⇒ ⇒ ⇒ 与仓库「纯 ASGI」家规相悖（每请求多分配 Event + 对象流 + task group）⇒ ⇒ ⇒ 且注释里那句理由**是错的**",
+   "file": "pcs-backend/app/core/metrics.py",
+   "root_cause": "注释写「裸 ASGI 中间件在响应回来前拿不到路由模板」⇒ ⇒ ⇒ 但 FastAPI 在**路由时**就把 `scope[\"route\"]` 设好 ⇒ ⇒ ⇒ 而那是**同一个 scope dict**",
+   "fix": "✅ **已修**：改成**纯 ASGI**（`async def __call__(scope, receive, send)` · 从 `http.response.start` 取状态码 · `scope.get(\"route\")` 取模板）⇒ ⇒ ⇒ 标签语义不变（`test_metric_labels_use_the_route_template_not_the_raw_url` 仍绿）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "metrics",
+    "asgi",
+    "performance",
+    "P10-C",
+    "review-24"
+   ]
+  },
+  {
+   "id": "bug-2240",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "low",
+   "error_message": "`pcs_db_pool_size` 报的是 `pool.size()`（= `pool_size`）⇒ ⇒ ⇒ 真实上限是 **50 / 30**（含 `max_overflow`）而 gauge 报 **5 / 10** ⇒ ⇒ ⇒ 「已借出 > 上限」自相矛盾",
+   "file": "pcs-backend/app/db/session.py",
+   "root_cause": "SQLAlchemy 的 `QueuePool.size()` 返回 `maxsize`（**不含** overflow）⇒ ⇒ ⇒ 而 `checkedout()` **计入** overflow ⇒ ⇒ ⇒ 两个 gauge 互相打架",
+   "fix": "✅ **已修**：新增 `_pool_ceiling(pool)` = `pool.size() + _max_overflow`（拿不到私有属性时退回 `pool.size()`）⇒ ⇒ ⇒ 并加 3 条测试（含端到端 gauge 值 = 50）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "metrics",
+    "database",
+    "pool",
+    "P10-C",
+    "review-25"
+   ]
+  },
+  {
+   "id": "bug-2241",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "low",
+   "error_message": "新增解法文档的 frontmatter 缺 `tags` 键 ⇒ ⇒ ⇒ 与 CLAUDE.md 的知识库约定不一致 ⇒ ⇒ ⇒ 靠 tags 检索这份解法的流程在它身上失效",
+   "file": "docs/solutions/observability-issues/metric-must-have-a-real-feed.md",
+   "root_cause": "frontmatter 写了 `module` / `problem_type` / `severity` ⇒ ⇒ ⇒ 独缺 `tags` ⇒ ⇒ ⇒（25 份解法文档里 19 份有 `tags`）",
+   "fix": "✅ **已修**：补 `tags: [prometheus, monitoring, fake-zero, observability]`（与文末登记的 bug 标签一致）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "docs",
+    "frontmatter",
+    "P10-C",
+    "review-23"
+   ]
+  },
+  {
+   "id": "bug-2242",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "high",
+   "error_message": "删行式迁移（遗留账号）**没有回滚点** ⇒ ⇒ ⇒ 部署前置清单只要求「先干跑」⇒ ⇒ ⇒ 干跑不解数据风险 ⇒ ⇒ ⇒ 而演练脚本产不出可留存的备份（dump 落在临时目录 ⇒ ⇒ ⇒ 演练完连恢复点都不剩）",
+   "file": "pcs-backend/scripts/backup_restore_drill.py",
+   "root_cause": "演练的 dump 写在 `tempfile.TemporaryDirectory` 里 ⇒ ⇒ ⇒ `with` 块退出即删 ⇒ ⇒ ⇒ 运维没有任何可留存的退路",
+   "fix": "✅ **已修**：加 `--keep-dump <path>`（dump 写到该路径且**不删**）⇒ ⇒ ⇒ `docs/deploy-prerequisites.md` 加 **⓪ 先留恢复点**（不可跳过）⇒ ⇒ ⇒ 迁移脚本另落盘旧 id → 新 id 的映射（`--mapping-out`）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "backup",
+    "deploy",
+    "rollback",
+    "P10-C",
+    "review-12"
+   ]
+  },
+  {
+   "id": "bug-2243",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "low",
+   "error_message": "生产镜像**写死第三方镜像源** ⇒ ⇒ ⇒ 与本仓既有决策（「不写死镜像源」）相悖 ⇒ ⇒ ⇒ 全仓依赖的 URL 都指向第三方镜像 ⇒ ⇒ ⇒ 那是**信任决策**",
+   "file": "pcs-backend/Dockerfile",
+   "root_cause": "镜像源直接写在 Dockerfile 里 ⇒ ⇒ ⇒ 与 `pyproject.toml` 的约定相悖",
+   "fix": "✅ **已修**：默认**官方源**（`pypi.org` / `deb.debian.org`）⇒ ⇒ ⇒ 第三方镜像只作为**可覆盖的 build-arg**（`UV_INDEX_URL` / `DEBIAN_MIRROR`）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "docker",
+    "mirror",
+    "P10-C",
+    "review-26"
+   ]
+  },
+  {
+   "id": "bug-2244",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "high",
+   "error_message": "生产镜像里 `UV_CACHE_DIR` 指的目录被 `rm -rf` ⇒ ⇒ ⇒ 非 root 用户（uid 10001）**建不出来** ⇒ ⇒ ⇒ `uv run` 报 `Failed to initialize cache at /opt/uvcache: Permission denied` ⇒ ⇒ ⇒ compose 的 `migrate` / `seed` **在生产镜像里跑不起来**",
+   "file": "pcs-backend/Dockerfile",
+   "root_cause": "为「镜像小」把 `/opt/uvcache` 删了 ⇒ ⇒ ⇒ 而 `UV_CACHE_DIR` 仍指着它 ⇒ ⇒ ⇒ `/opt` 属 root ⇒ ⇒ ⇒ 非 root 的 `pcs` 建不出该目录 ⇒ ⇒ ⇒ 容器里任何 `uv run` 都起不来",
+   "fix": "✅ **已修**：`RUN rm -rf /opt/uvcache && mkdir -p /opt/uvcache && … chown -R pcs:pcs /app /opt/venv /opt/uvcache` ⇒ ⇒ ⇒ （**空目录** ⇒ ⇒ ⇒ 镜像照样小 ✔）",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "docker",
+    "permissions",
+    "uv",
+    "P10-C",
+    "review-image"
+   ]
+  },
+  {
+   "id": "bug-2245",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "Prometheus 配置模板的占位符放在**列 0** ⇒ ⇒ ⇒ 替换后 `bearer_token_file` 落到 job **之外** ⇒ ⇒ ⇒ Prometheus **拒绝启动**（`yaml: line 59: did not find expected '-' indicator`）⇒ ⇒ ⇒ 而「字符串在不在」的断言**照样绿**",
+   "file": "deploy/prometheus/entrypoint.sh",
+   "root_cause": "占位符 `# __METRICS_BEARER__` 写在**列 0** ⇒ ⇒ ⇒ `sed` 替换成 `  bearer_token_file: …`（2 空格）⇒ ⇒ ⇒ 而 job 的键在 **4 空格** ⇒ ⇒ ⇒ YAML 层级错",
+   "fix": "✅ **已修**：占位符挪进 job 内部（4 空格）⇒ ⇒ ⇒ 替换也用 4 空格 ⇒ ⇒ ⇒ 并把守卫改成**解析级**（`yaml.safe_load` + 断言键在 `job` 里）⇒ ⇒ ⇒ ⇒ 字符串断言看不出这个错 ⇒ ⇒ ⇒ 必须解析",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "prometheus",
+    "yaml",
+    "config",
+    "P10-C",
+    "review-image"
+   ]
+  },
+  {
+   "id": "bug-2246",
+   "timestamp": "2026-11-30T05:00:00.000Z",
+   "severity": "medium",
+   "error_message": "`flock -x <file> <cmd>` 的子进程**继承锁 fd** ⇒ ⇒ ⇒ 杀掉 `flock` **不释放锁** ⇒ ⇒ ⇒ 测试里的持锁 helper 变成孤儿 ⇒ ⇒ ⇒ 下一条用例被**上一条**的残留卡住",
+   "file": "pcs-backend/tests/scripts/test_compose_lane_lock.py",
+   "root_cause": "`flock <file> <cmd>` 会 fork 子进程并把锁 fd 传给它 ⇒ ⇒ ⇒ `kill` 掉 `flock` 本身 ⇒ ⇒ ⇒ 锁仍在（子进程还开着那个 fd）⇒ ⇒ ⇒ `sleep` 变成孤儿继续占着",
+   "fix": "✅ **已修**：持锁 helper 改成**不 fork** 的 Python（`fcntl.flock` 直接持锁）⇒ ⇒ ⇒ 进程一死 ⇒ ⇒ ⇒ fd 关闭 ⇒ ⇒ ⇒ 锁**立刻释放** ✔",
+   "fix_commit": "cbb305d2",
+   "tags": [
+    "flock",
+    "testing",
+    "lane-lock",
+    "P10-C",
+    "review-image"
+   ]
   }
  ]
 }
