@@ -4578,3 +4578,4 @@
 | 20:16 | Edited pcs-frontend/src/utils/units.ts | expanded (+11 lines) | ~136 |
 | 22:34 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md | — | ~558 |
 | 22:35 | Edited pcs-backend/Dockerfile | expanded (+12 lines) | ~232 |
+| 22:40 | TODO-212 真镜像验证：查出并修 3 个缺陷（镜像起不来=运行时读 tests/ · compose migrate 挂死 6 分钟=uv run 等缓存锁 · 同类第二处） | pcs-backend/app/services/pipe/pressure_drop_service.py · pcs-backend/data/fittings_k_default.json · docker-compose.yml · pcs-backend/Dockerfile · docs/deploy-prerequisites.md | ✅ 五项验证全过（fail-closed / uv 缓存 / flock / migrate+seed exit 0 / 车道锁被拒）· 后端 6253 · 前端 1162 · ⚠️ **从零重建仍下不完**（pypi 极不稳）· bug-2250/2251 | ~41k |
