@@ -4,73 +4,54 @@ budget_tokens: 1200
 ---
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-11-30（第 51 轮：
-> **P10-E · 用户文档 + 知识转移** + **README 改生产向** —— 两批**均已 push**）。
+> Read this FIRST when starting a session. Last updated: 2026-11-30（第 52 轮：
+> **TODO-213 / 214 / 215 三条零散债清理** —— commit `3de91e4d` · **未 push**）。
 > 保持 <2k tokens。历史细节查 `git log` / `docs/` / `TODOS.md` / `.wolf/memory.md`。
 
 ---
 
-## ✅ Done（第 51 轮 · **P10-E + README 改生产向** · 2026-11-30 · **已 push**）
+## ✅ Done（第 52 轮 · 2026-11-30 · **未 push**）
 
-**范围**：SPEC §3.2.5（用户文档 · P10-DOC-001）+ §3.2.6（知识转移 · P10-KT-001）
-⇒ ⇒ ⇒ **9 批（E0~E8）全部落地** ⇒ ⇒ ⇒ **零运行时代码改动**（前端 `src/` 与后端 `app/` 都零改动）。
+**范围**：用户裁决「先清三个零散 TODO」⇒ ⇒ ⇒ **TODO-213 / 214 / 215 全部闭合**
+⇒ ⇒ ⇒ commit **`3de91e4d`**（pre-commit 的 **G-08 契约闸**自动跑过）。
 
-- **E1 架构**：`docs/ARCHITECTURE.md`（312 行 · 组件图 / 交互时序 / 部署拓扑 / 分层守卫）
-  ＋ `docs/architecture/module-dependencies.md`（391 行 · **由代码生成**）
-  ＋ `pcs-backend/scripts/gen_module_dependencies.py`（AST 扫 import · `--check` 漂移闸）。
-- **E2 Runbook**：`docs/RUNBOOK.md`（460 行）⇒ ⇒ ⇒ **SPEC 点名的 6 条逐条写**
-  （AI_ENABLED 切换 · CIDR 校验失败 · pgvector 迁移失败 · PgBouncer 故障 · 备份恢复 · 回滚）
-  ⇒ ⇒ ⇒ 每条命令都标 **✅已验 / ⚠️未验**。
-- **E3 注释闸**：`interrogate>=1.7` 进 dev 依赖 ＋ `[tool.interrogate]`（**唯一真相源**）
-  ＋ `scripts/check_docstring_coverage.py`（**双 gate** · 工具缺失 ⇒ **fail-closed**）
-  ＋ 守卫测试 6 passed ＋ CI 新 step ⇒ ⇒ ⇒ **实测 96.4% / 96.4%**（阈值各 50）。
-- **E4~E7 文档**：`docs/manual/user-guide.md`（308 · SPEC 9 模块 + 速查表）·
-  `docs/manual/admin-guide.md`（254 · AD 同步 / 角色 / 审计 / 备份 / 排障）·
-  `docs/manual/faq.md`（299 · **33 条** ≥20）· `docs/training/`（课件大纲 272 / 视频脚本 154 /
-  练习数据指针 134 / 讲师手册 152）。
-- **E8 收口**：`scripts/check_docs_complete.sh`（**合并前 gate** · 10 交付物 + 最小行数
-  + FAQ 条数 + ADR 索引 + 依赖图漂移 ⇒ exit 0）· `docs/adr/README.md` **补齐审计**
-  （索引**补进 12 份**漏掉的 ADR）· SPEC **偏离回写 D41~D45** · TODO-214 / TODO-215。
+- **TODO-213**（`meta/enums` 补 `UnitSystem` 组 · 19 → **20** 组）：
+  后端 `meta_service.get_enums()` 加组（**独立的** `_UNIT_SYSTEM_LABEL_ZH` ⇒ 不混进
+  「状态标签表」）· `EnumsResponse` 加字段（**契约增量** ⇒ `types/api.d.ts` 已重生成）
+  · 前端 `metaApi.enums()` + `UnitSystemSwitch` **从后端取**（拉不到 / 缺组 ⇒ **退回兜底**
+  ⇒ 页面不白屏；**不按已知值过滤** ⇒ 后端加第三套前端也跟着显示）· mock seed 补第 20 组。
+- **TODO-214**（观测栈三条决策**升格为 ADR**）：`docs/adr/0052-observability-stack-decisions.md`
+  ⇒ ⇒ ⇒ `/metrics` 生产 fail-closed 503 · `/status` 恒 200 且鉴权与 **DB 解耦**
+  ⇒ ⇒ ⇒ 车道锁**同一 inode** ⇒ ⇒ ⇒ 各带「**被否决的替代方案**」+ 复核命令
+  ⇒ ⇒ ⇒ **权衡取自 buglog 里 P10-C 评审批的原始发现**（不是凭记忆反推）
+  ⇒ ⇒ ⇒ `docs/adr/README.md` 补齐审计第 8 行 ❌ → ✅。
+- **TODO-215**（「每个前端路由都有手册落点」**有闸**了）：新 `scripts/check_route_doc_coverage.py`
+  ⇒ ⇒ ⇒ **括号嵌套**解析 `App.tsx`（**不靠缩进** · 自检「还原条数 == 源码 `path:` 条数」）
+  ⇒ ⇒ ⇒ 手册 **54 条**路由各加稳定锚点（落在**真正讲它的那一节**）+ 补 **7 行**此前无落点的路由
+  ⇒ ⇒ ⇒ `check_docs_complete.sh` 加第 **⑤** 档 ⇒ ⇒ ⇒ **负向验收**：删一个锚点 ⇒ **exit 1**。
 
-**车道**：后端 **6241 passed / 166 skipped / 7 deselected / 1 xfailed**（11:56）· 前端
-**1151 passed** · typecheck / lint clean · **文档闸 exit 0** · **注释闸 exit 0**
-⇒ ⇒ ⇒ 浏览器回归：**48 条路由全通**（30 菜单 + 18 非菜单）· 500 个请求**全 200**
-· 控制台只有 1 条**既有** Router v7 警告 ⇒ ⇒ ⇒ **CRITICAL/HIGH 0 条**。
-⚠️ **7 条 deselected（docker/visual）不算通过**（docker 那条仍是 **TODO-212** 的最后 1 项）。
-
-⚠️ **本批没做的**（**已登记偏离**，不假装做过）：`.pptx` 二进制（D-E3/D42 ⇒ 只有课件大纲）·
-独立练习数据文件（D-E5/D43 ⇒ 只有指针）· CI 没新建流水线（D-E2 ⇒ 现有工作流加 step）·
-「每个前端路由都有手册落点」的**自动化**（⇒ **TODO-215**）· P10-C 观测栈的 ADR（⇒ **TODO-214**）。
-
-**README 改生产向**（`e956b398`）：330 行 → 344 行 · 主体重排为 10 节
-（部署 / 运行与运维 / 身份与权限 / 接口与契约 / 文档地图 / **已知限制 7 条** / 当前状态 / 开发者入口）
-⇒ ⇒ ⇒ 仓库结构树 · 本地起服务 · Playwright 双通道 · 40 行批次流水 · BACKLOG
-⇒ ⇒ ⇒ ⇒ 压缩到末尾「开发者入口」一节 ⇒ ⇒ ⇒ 其余指向 `docs/` · `TODOS.md` · `.wolf/`。
-⇒ ⇒ ⇒ ⚠️ 顺带纠正一处口径：`CORS_ALLOW_ORIGINS` 按 `validate_cors_for_production`
-⇒ ⇒ ⇒ ⇒ 改成「**空或 `*` ⇒ 启动即失败**」（原写「运行时全站 403」不准确）。
-
----
-
-## ✅ Done（第 43~50 轮 · 2026-11-23~30）
-
-P10-J·T2「打回」· P10-J·T1 · P10-K · TODO-210 · P10-C 主体批 · P10-C 评审批 **29 条**
-⇒ ⇒ 细节查 `git log`。
+**闸门**：前端 **131 files / 1154 passed**（上批 130/1151）· 后端 **6242 passed**（上批 6241）
+· 契约漂移 exit 0 · 裸载荷 **71 未涨** · 文档闸 exit 0 · 注释闸 **96.4%**
+· 浏览器 **49 条路由全通** · **311 请求全 200** · **0 console error**。
+⚠️ QA 报告 `.gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-todo213-214-215.md`（本地 · gitignored）。
 
 ---
 
 ## 🚀 Next quest
 
-1. ✅ P10-C 主体批 · ✅ 评审批 29 条 · ✅ P10-J / P10-K / TODO-210 · ✅ **P10-E**
-2. ⏭ **P10-F**（总纲 §四之二）⇒ ⇒ ⇒ **F4 的前置已由 P10-E 满足** ⇒ ⇒ ⇒ ⇒ ⇒
-   **待用户定范围**（F1~F4 四段）⇒ ⇒ ⇒ 可考虑先做 **TODO-214**（观测栈 ADR）·
-   **TODO-215**（路由落点闸）· **TODO-213**（meta/enums 补 `UnitSystem` 组）
-   ⇒ ⇒ ⇒ ⚠️ 本仓**没有前端镜像 / nginx 编排** ⇒ ⇒ ⇒ ⇒ ⇒ 前端生产托管方式**待定**
-   ⇒ ⇒ ⇒ ⇒ ⇒ （README §七 第 1 条已明写为已知限制）
-3. ⚠️ **裸载荷棘轮仍顶满 71** ⇒ ⇒ 新增端点**照样**必须用命名响应模型（TODO-209 常设）
-4. ⚠️ **SPEC 版本号从 V2.24 起算**（V2.23 已被 TODO-210 占用）
-5. **推送**：✅ 本批两个 commit **已推**（`98615f3a..e956b398`）⇒ ⇒ ⇒ 下一批**待授权**
-   ⇒ ⇒ ⇒ ⚠️ `/etc/hosts` 把 `github.com` 指到 `127.0.0.1` ⇒ ⇒ ⇒ push 用
-   ⇒ ⇒ ⇒ ⇒ `git -c http.curloptResolve=github.com:443:20.205.243.166 push origin main`（**不改 hosts**）
+1. ⏳ **本批的独立评审**（后台 `ce-code-review` 式审查）在跑 ⇒ ⇒ ⇒ **发现即另起一个修复批**
+   （照 **P10-C 评审批 29 条** 的形状）⇒ ⇒ ⇒ 那是**下一个**动作。
+2. ⏭ **P10-F · F4**（生产就绪**技术项**：bandit / `uv audit` / `npm audit` / 回滚演练 /
+   迁移演练）⇒ ⇒ ⇒ 前置（P10-C 落地）**已满足**；详细计划在
+   `docs/superpowers/plans/2026-11-17-p10-batch-f-production-readiness.md`（**现成**）
+   ⇒ ⇒ ⇒ ⚠️ **F4-T3 镜像扫描受阻**：本机 **docker.io 不可达** ⇒ ⇒ ⇒ 且新镜像**从未构建过**（**TODO-212**）。
+   ⇒ ⇒ ⇒ 替代候选：**P10-D 压测**（⚠️ **无细计划** ⇒ 要先写）· **F5 运维项**（前置已全满足）。
+3. ⚠️ **前端生产托管方式仍待定**（本仓**没有**前端镜像 / nginx 编排）⇒ ⇒ ⇒ README §七 第 1 条。
+4. ⚠️ **裸载荷棘轮顶满 71** ⇒ ⇒ ⇒ 新增端点**照样**必须用命名响应模型（TODO-209 常设）。
+5. ⚠️ **SPEC 版本号从 V2.24 起算**（V2.23 已被 TODO-210 占用）。
+6. **推送**：本批 commit **未 push** ⇒ ⇒ ⇒ 需**用户授权**
+   ⇒ ⇒ ⇒ ⚠️ `/etc/hosts` 把 `github.com` 指到 `127.0.0.1` ⇒ ⇒ ⇒ 用
+   ⇒ ⇒ ⇒ ⇒ `git -c http.curloptResolve=github.com:443:20.205.243.166 push origin main`（**不改 hosts**）。
 
 ---
 
@@ -78,26 +59,25 @@ P10-J·T2「打回」· P10-J·T1 · P10-K · TODO-210 · P10-C 主体批 · P10
 
 - main。**不要建 worktree** · **不要 `git checkout <commit> --detach`**。**不得擅自 push**。
   `.wolf/*` 里 `anatomy.md` / `memory.md` / `anatomy-index.json` 由 hook 维护。
-- ⚠️ **每轮开工先查残留**：`pgrep -af "uvicorn app.main:app"` · `ss -ltnp | grep 5173`。
-  ⚠️ **宿主 8000 端口被别的服务占着** ⇒ ⇒ ⇒ 本机回归把后端跑在 **8010**
-  ⇒ ⇒ ⇒ `VITE_API_PROXY_TARGET=http://127.0.0.1:8010 npm run dev`。
-- ⚠️ **默认车道零连真 PG** ⇒ ⇒ 跑 `pg` 用例**必须**走 `bash scripts/pytest_pg.sh`。
-- ⚠️ **`.env` 口令不要写命令行** ⇒ `dotenv_values('.env')` 进程内派生 URL
-  ⇒ ⇒ **一库一个进程**（alembic settings 是 pydantic 缓存实例）⇒ ⇒ **退出码 255 不是 1**。
-- ⚠️ **`uv lock` 走官方源会超时**（`pypi.org/simple` 不可达）⇒ ⇒ ⇒ 用镜像解析
-  ＋ **手工把 URL 改回官方域名**（详见 `.wolf/cerebrum.md` 的 E 段那一条）。
-- ⚠️ **mock 会话只在内存里** ⇒ ⇒ ⇒ `goto`（整页导航）⇒ **掉登录** ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ 全程用**页面内导航**（点菜单 / `pushState` + `popstate`）⇒ ⇒ ⇒ 多步用 `chain`。
-- ⚠️ **后台任务容易被杀** ⇒ 跑长车道用 `setsid nohup … > /tmp/x.log 2>&1 < /dev/null &`。
+- ⚠️ **本轮起的两个 dev server 还在跑**（权限分类器拒杀 ⇒ 需用户手动）：
+  后端 **8010**（pid **3464953**）· vite **5173**（pid **3469824**）。
+- ⚠️ **`scripts/slim_todos.py` 会误归档**（TODO-197b / 204 / 205 的正文有一行 `✅` 状态行
+  ⇒ ⇒ ⇒ 工具判定「已闭合」⇒ ⇒ ⇒ 但 **204 正文自认「仍然没有删除能力」**）
+  ⇒ ⇒ ⇒ **本轮手工搬了三条** ⇒ ⇒ ⇒ 搬条目时注意：标题里**别写**「✅ 已关闭（」
+  ⇒ ⇒ ⇒ （那是工具自己的生成块标记 ⇒ ⇒ ⇒ 会让它看不见你的条目）。
+- ⚠️ **默认车道零连真 PG** ⇒ ⇒ ⇒ 跑 `pg` 用例**必须**走 `bash scripts/pytest_pg.sh`。
+- ⚠️ **`.env` 口令不要写命令行** ⇒ ⇒ **一库一个进程**（alembic settings 是 pydantic 缓存实例）
+  ⇒ ⇒ ⇒ **退出码 255 不是 1**。
+- ⚠️ **mock 会话只在内存里** ⇒ ⇒ ⇒ `goto`（整页导航）⇒ **掉登录** ⇒ ⇒ ⇒ 全程用
+  **页面内导航**（点菜单 / `pushState` + `popstate`）⇒ ⇒ ⇒ 多步用 `chain`。
+- ⚠️ **后台任务容易被杀** ⇒ ⇒ 跑长车道用 `setsid nohup … > /tmp/x.log 2>&1 < /dev/null &`。
 
 ---
 
 ## 教训（**已进 cerebrum**，此处只留最新）
 
-- ⚠️ **`uv lock` 全量重写 = 噪声**（uv 版本差异会丢 `size`/`upload-time` ⇒ diff 1792 行）
-  ⇒ ⇒ ⇒ **只把新增的包块搬进旧锁**（本次 4 个 ⇒ diff 130 行）⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ 搬的时候**必须带上全部传递依赖**（漏 `attrs` ⇒ `uv lock --check` 直接报错）。
-- ⚠️ **文档里的锚点会骗人** ⇒ ⇒ ⇒ `·` 会让 slug 变成**双连字符** ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ 标题里别用 `·` ⇒ ⇒ ⇒ 引用前用脚本**逐条验锚点**（本批验出 2 个坏锚点）。
-- ⚠️ **闸门脚本自己也会坏** ⇒ ⇒ ⇒ `cd` 之后**相对路径**就失效了
-  ⇒ ⇒ ⇒ 脚本里用**绝对路径** ⇒ ⇒ ⇒ 且闸门**必须自己被跑过一次**（本批第一次跑就红了）。
+- ⚠️ **缩进不是结构** ⇒ ⇒ ⇒ `App.tsx` 有一行只缩进 **2** 个空格 ⇒ ⇒ ⇒ 「按缩进还原父子」
+  ⇒ ⇒ ⇒ 把它后面三行算成**子路由** ⇒ ⇒ ⇒ 改用**括号嵌套**（跳过字符串 / 注释）。
+- ⚠️ **`EnumsResponse` 是全列举模型** ⇒ ⇒ ⇒ 后端加一组枚举 ⇒ ⇒ ⇒ 前端 `tsc` **立刻红**
+  ⇒ ⇒ ⇒ ⇒ 这是**好闸**（mock seed 少补一组 ⇒ ⇒ ⇒ `handlers.test.ts` 当场抓到 19 ≠ 20）。
+- ⚠️ **文档里的锚点会骗人** ⇒ ⇒ ⇒ 用**脚本**从 `App.tsx` 算路由清单 ⇒ ⇒ ⇒ 别手抄。
