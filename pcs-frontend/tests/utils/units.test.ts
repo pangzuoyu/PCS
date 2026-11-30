@@ -19,6 +19,7 @@ import {
   fromDisplay,
   toDisplay,
   type UnitAwareField,
+  type UnitSystem,
 } from '../../src/utils/units';
 
 /** 气压字段（kPa ⇄ psi）。 */
@@ -102,5 +103,52 @@ describe('units —— 双向视图变换（canonical 恒 SI）', () => {
     expect(hint).not.toContain('bar');
     // ⇒ ⇒ ⇒ SI 侧没有提示（没换算 ⇒ ⇒ ⇒ 不用提示）
     expect(conversionHint(pressure, 'SI')).toBeNull();
+  });
+});
+
+describe('单位制 —— 契约外的第三套（评审 H2）', () => {
+  /**
+   * ⚠️⚠️ **为什么要有这组用例**（评审 H2 · HIGH）：
+   * 后端 `unit_display` **只描述非 SI（US）那一侧** ⇒ ⇒ ⇒ ⇒
+   * 而词表（`/meta/enums` 的 `UnitSystem` 组）**可以**出现第三套
+   * ⇒ ⇒ ⇒ ⇒ 若换算写成「**非 SI 就换算**」⇒ ⇒ ⇒ ⇒
+   * ⇒ ⇒ ⇒ ⇒ 第三套会**按 US 因子换算** ⇒ ⇒ ⇒ ⇒ **静默错值、无报错**
+   * ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+   * ⇒ ⇒ ⇒ ⇒ ⇒ 现在改成「**只认 `US`**」⇒ ⇒ ⇒ ⇒ ⇒ 契约外的值**一律不换算**
+   * ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+   */
+  const FIELD = {
+    unit: 'kPa',
+    unit_display: { factor: 0.14503773773, offset: 0, display_unit: 'psi' },
+  };
+  // ⚠️ **契约外的值** ⇒ ⇒ ⇒ 用 `as` 强转（运行时确实可能是它）
+  const UNKNOWN = 'METRIC' as UnitSystem;
+
+  it('`toDisplay` ⇒ **不换算**（返回 canonical 值，不是 US 因子算出来的）', () => {
+    expect(toDisplay(100, FIELD, UNKNOWN)).toBe(100);
+  });
+
+  it('`fromDisplay` ⇒ **不换算**（往返仍回到同一个 canonical 值）', () => {
+    expect(fromDisplay(100, FIELD, UNKNOWN)).toBe(100);
+  });
+
+  it('`displayUnit` ⇒ 显示 **canonical 单位**（不是 US 的单位名 ⇒ 标签不骗人）', () => {
+    expect(displayUnit(FIELD, UNKNOWN)).toBe('kPa');
+  });
+
+  it('`conversionHint` ⇒ **不出换算提示**（提示写「已按 1 psi = 6.89 kPa 转换」而根本没转 ⇒ 骗人）', () => {
+    expect(conversionHint(FIELD, UNKNOWN)).toBeNull();
+  });
+
+  it('对照：**US 仍然照常换算**（这次改动不许碰 US 的行为）', () => {
+    expect(toDisplay(100, FIELD, 'US')).toBeCloseTo(14.503773773, 6);
+    expect(displayUnit(FIELD, 'US')).toBe('psi');
+    expect(conversionHint(FIELD, 'US')).toContain('已按');
+  });
+
+  it('对照：**SI 仍然返回 canonical 值**', () => {
+    expect(toDisplay(100, FIELD, 'SI')).toBe(100);
+    expect(displayUnit(FIELD, 'SI')).toBe('kPa');
+    expect(conversionHint(FIELD, 'SI')).toBeNull();
   });
 });

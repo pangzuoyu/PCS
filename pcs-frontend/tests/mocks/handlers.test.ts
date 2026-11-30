@@ -18,6 +18,7 @@ import { handlers, devOnlyMockHandlers, buildNotificationList, buildTodoList, bu
 import { signatureMatrixHandlers } from "../../src/mocks/signatureMatrices";
 import { changeNoticeHandlers } from "../../src/mocks/changeNotices";
 import { signFlowHandlers } from "../../src/mocks/signFlow";
+import { UNIT_SYSTEMS } from "../../src/api/projects";
 import { metaSeed } from "../../src/mocks/seed/meta";
 import { seedProjectTemplates } from "../../src/mocks/seed/pms";
 import { seedPipeLineRows } from "../../src/mocks/seed/pipe-line";
@@ -139,6 +140,28 @@ describe("meta seed fixture 形状 ↔ OpenAPI", () => {
       "SI（kPa · ℃ · m）",
       "US（psi · ℉ · ft）",
     ]);
+  });
+
+  it("单位制词表 ↔ 前端**第二份手写副本**（`projectsApi.UNIT_SYSTEMS`）不许漂", () => {
+    // ⚠️ **为什么这条存在**（评审 M4）：`api/projects.ts` 的 `UNIT_SYSTEMS`
+    // ⇒ ⇒ ⇒ 是**手写**的（建项目表单在**还没有项目作用域**时就要用
+    // ⇒ ⇒ ⇒ ⇒ ⇒ 拿不到 `/meta/enums`）⇒ ⇒ ⇒ ⇒ ⇒ 后端加第三套 ⇒ ⇒ ⇒ ⇒ ⇒ 它不会变
+    // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    // ⇒ ⇒ ⇒ ⇒ ⇒ mock seed 是后端词表的**镜像** ⇒ ⇒ ⇒ 这里比它 ⇒ ⇒ ⇒ ⇒ ⇒
+    // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    // ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    expect(UNIT_SYSTEMS.map((u) => u.value)).toEqual(
+      metaSeed.enums.UnitSystem.map((e) => e.value),
+    );
+    expect(UNIT_SYSTEMS.map((u) => u.label)).toEqual(
+      metaSeed.enums.UnitSystem.map((e) => e.label),
+    );
   });
 
   it("state-machine — transitions 字段 + allowed 9 态", () => {

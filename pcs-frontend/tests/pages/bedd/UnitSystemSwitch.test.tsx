@@ -14,7 +14,7 @@
  * 只断 ② ⇒ ⇒ ⇒ 「拉不到就白屏」也能过 ⇒ ⇒ ⇒ ⇒ 那滚动发布时 BEDD 页面直接死。
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 vi.mock('../../../src/api/client', () => ({
   api: { get: vi.fn() },
@@ -23,6 +23,7 @@ vi.mock('../../../src/api/client', () => ({
 
 import { UnitSystemSwitch } from '../../../src/pages/bedd/UnitSystemSwitch';
 import { api } from '../../../src/api/client';
+import type { UnitSystem } from '../../../src/utils/units';
 
 const get = vi.mocked(api.get);
 
@@ -75,6 +76,19 @@ describe('UnitSystemSwitch — 词表从后端取（TODO-213）', () => {
 
     expect(within(dropdown).getByText('SI（kPa · ℃ · m）')).toBeTruthy();
     expect(within(dropdown).getByText('US（psi · ℉ · ft）')).toBeTruthy();
+  });
+
+  it('当前单位制**不在契约内** ⇒ ⇒ ⇒ 显示「没有换算因子」的提示（评审 H2）', async () => {
+    // ⚠️ **为什么**：后端加第三套 ⇒ ⇒ ⇒ 换算侧**只认 `US`** ⇒ ⇒ ⇒
+    // ⇒ ⇒ ⇒ 第三套**不会被换算** ⇒ ⇒ ⇒ ⇒ ⇒ 那用户必须**看得见**这件事
+    // ⚠️ **契约外的值** ⇒ ⇒ ⇒ 用 `as` 强转（运行时确实可能是它）
+    get.mockResolvedValue({
+      data: { UnitSystem: [{ value: 'XX', label: '第三套（后端新增）', order: 1 }] },
+    } as never);
+    render(<UnitSystemSwitch value={'XX' as UnitSystem} onChange={() => {}} />);
+    await waitFor(() =>
+      expect(screen.getByTestId('unit-system-unknown-tag')).toBeTruthy(),
+    );
   });
 
   it('`/meta/enums` 回来了但**没有** `UnitSystem` 组 ⇒ ⇒ ⇒ 也退回兜底', async () => {
