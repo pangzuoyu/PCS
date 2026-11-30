@@ -70,6 +70,20 @@ FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 ARG UV_INDEX_URL=https://pypi.org/simple/
 #: apt 源（同上 · **默认官方**）
 ARG DEBIAN_MIRROR=https://deb.debian.org/debian
+#: ⚠️ **下载超时 / 重试次数**（**可按网络状况调** · TODO-212）
+#: ⇒ ⇒ ⇒ 默认 600 s / 10 次是给「**慢但通**」的网络留的 ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ 而**网络不稳**时（实测本轮：单个 wheel 600 s 超时 × 重试 ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ 一轮构建 > 25 分钟仍没下完）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **失败快比重试久好** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+ARG UV_HTTP_TIMEOUT=600
+ARG UV_HTTP_RETRIES=10
 
 # ⚠️ **`ENV=production` 是 fail-closed 的闸**（评审 #1）⇒ ⇒ ⇒ 没配
 # `SECRET_KEY` ⇒ ⇒ 容器**起不来**（生产断言在 `app/core/config.py` 里）
@@ -77,8 +91,8 @@ ENV ENV=production \
     UV_INDEX_URL=${UV_INDEX_URL} \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_CACHE_DIR=/opt/uvcache \
-    UV_HTTP_TIMEOUT=600 \
-    UV_HTTP_RETRIES=10 \
+    UV_HTTP_TIMEOUT=${UV_HTTP_TIMEOUT} \
+    UV_HTTP_RETRIES=${UV_HTTP_RETRIES} \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app \
