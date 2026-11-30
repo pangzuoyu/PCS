@@ -62,7 +62,7 @@ cd pcs-frontend && npm run dev
 ⇒ ⇒ ⇒ 「账号有效」**不等于**「有项目授权」⇒ ⇒ ⇒ ⇒
 ⇒ ⇒ ⇒ 两者**分开判定** ⇒ ⇒ ⇒ 两套口径不会互相污染。
 
-### 2.2 用户列表与停用（页面 `/admin/users`）
+### 2.2 用户列表与停用（页面 <a id="route-/admin/users"></a>`/admin/users`）
 
 | 动作 | 端点 | 说明 |
 |---|---|---|
@@ -132,7 +132,7 @@ cd pcs-frontend && npm run dev
 
 ### 2.5 项目授权（**最常见的「一片 404」根因**）
 
-- **谁被授权** ⇒ ⇒ ⇒ `user_projects` 表 ⇒ ⇒ ⇒ 页面 `/admin/projects`。
+- **谁被授权** ⇒ ⇒ ⇒ `user_projects` 表 ⇒ ⇒ ⇒ 页面 <a id="route-/admin/projects"></a>`/admin/projects`。
 - **给用户授权** ⇒ ⇒ ⇒ `POST /api/v1/user-projects` ⇒ ⇒ ⇒ 或脚本：
   ```bash
   cd pcs-backend
@@ -154,11 +154,11 @@ cd pcs-frontend && npm run dev
 
 | 页面 | 路径 | 管什么 | 影响面 |
 |---|---|---|---|
-| **审批面板** | `/config/approval-panel` | 审批链的展示配置 | 签署 UI |
-| **公式编辑器** | `/config/formula-editor` | 计算公式 | ⚠️ **改公式 ⇒ 历史结果不重算** |
-| **模板文件** | `/config/template-file` | 导入/导出模板 | 导入解析 |
-| **系数编辑器** | `/config/coefficient-editor` | 系数表（按类别分）| ⚠️ **改系数 ⇒ 历史结果不重算** |
-| **资产清单** | `/config/asset-list` | 资产清单 | 设备/记录引用 |
+| **审批面板** | <a id="route-/config/approval-panel"></a>`/config/approval-panel` | 审批链的展示配置 | 签署 UI |
+| **公式编辑器** | <a id="route-/config/formula-editor"></a>`/config/formula-editor` | 计算公式 | ⚠️ **改公式 ⇒ 历史结果不重算** |
+| **模板文件** | <a id="route-/config/template-file"></a>`/config/template-file` | 导入/导出模板 | 导入解析 |
+| **系数编辑器** | <a id="route-/config/coefficient-editor"></a>`/config/coefficient-editor` | 系数表（按类别分）| ⚠️ **改系数 ⇒ 历史结果不重算** |
+| **资产清单** | <a id="route-/config/asset-list"></a>`/config/asset-list` | 资产清单 | 设备/记录引用 |
 
 ⚠️ **配置改动有「审计 + 生效范围」** ⇒ ⇒ ⇒ 配置类改动都写审计日志（见 §四）
 ⇒ ⇒ ⇒ ⇒ **回滚配置前先看审计里当时改了什么**。
@@ -168,7 +168,7 @@ cd pcs-frontend && npm run dev
 ⇒ ⇒ ⇒ ⇒ ⇒ 这是**设计如此**（重算会破坏已签署记录）⇒ ⇒ ⇒ ⇒ ⇒
 ⇒ ⇒ ⇒ ⇒ 要重算 ⇒ ⇒ ⇒ ⇒ ⇒ **新建记录**。
 
-### 3.2 系统参数（`/admin/system-settings`）
+### 3.2 系统参数（<a id="route-/admin/system-settings"></a>`/admin/system-settings`）
 
 系统参数是**数据库里的键值对** ⇒ ⇒ ⇒ **运行时可改**（部分）⇒ ⇒ ⇒ ⇒
 ⚠️ **不是所有键都能运行时改** ⇒ ⇒ ⇒ 分两类：
@@ -193,7 +193,7 @@ cd pcs-frontend && npm run dev
 
 ---
 
-## 四、审计日志（`/audit/logs`）
+## 四、审计日志（<a id="route-/audit/logs"></a>`/audit/logs`）
 
 | 端点 | 看什么 |
 |---|---|

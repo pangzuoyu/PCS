@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T09:13:19.837Z
-> Files: 1539 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T11:23:36.908Z
+> Files: 1544 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~2974 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~23999 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~26643 tok)
 
 ## .claude/rules/
 
@@ -214,6 +214,7 @@
 - `qa-report-pcs-frontend-2026-11-25-todo210.md` — QA 报告 —— TODO-210 批（D1 模板默认单位制 + D3 BEDD 默认值落库）（2026-11-25） (~1058 tok)
 - `qa-report-pcs-frontend-2026-11-30-p10c-review-fixes.md` — QA 报告 —— P10-C 评审修复批（ce-code-review 的 29 条发现）（2026-11-30） (~15492 tok)
 - `qa-report-pcs-frontend-2026-11-30-p10e-docs.md` — QA 报告 · P10-E（用户文档 + 知识转移）· 2026-11-30 (~1270 tok)
+- `qa-report-pcs-frontend-2026-11-30-todo213-214-215.md` — QA 报告 · TODO-213 / 214 / 215 三条零散债清理 · 2026-11-30 (~1291 tok)
 - `qa-report-pcs-frontend-per-batch-2026-09-16.md` — PCS Frontend Per-Batch QA Report (~1293 tok)
 
 ## .superpowers/sdd/
@@ -492,9 +493,10 @@
 - `0049-notification-and-todo-data-model.md` — ADR-0049：通知与待办数据模型 —— 通知建表 / 待办实时计算 (~2557 tok)
 - `0050-sign-responsibility-and-task-participation.md` — ADR-0050：签署职责与任务参与 —— 词表分层、资格上限、项目生命周期 (~5162 tok)
 - `0051-report-execution-scope-resolution.md` — ADR-0051：报表执行的项目作用域解析 —— 公司级模板「执行时选项目」 (~1821 tok)
+- `0052-observability-stack-decisions.md` — ADR-0052：观测栈的三条长期决策 —— `/metrics` 生产 fail-closed · `/status` 恒 200 · 车道锁同一 inode (~2014 tok)
 - `ADR-0023：EquipmentTypeCode项目级可配置.md` (~927 tok)
 - `ADR-P8-004：报表任务队列与文件生命周期.md` — ADR-P8-004：报表任务队列隔离与文件生命周期 (~1231 tok)
-- `README.md` — Project documentation (~704 tok)
+- `README.md` — Project documentation (~750 tok)
 
 ## docs/adr/signatures/
 
@@ -1456,7 +1458,7 @@
 - `health.py` — Health endpoint（async via check_database_async，Sprint 1）。 (~1932 tok)
 - `lineage.py` — Lineage API（Sprint 3）。 (~3731 tok)
 - `locks.py` — 编辑锁 API（ADR-0048 §①⑤ · SPEC §6.21 EditLockIndicator）。 (~1958 tok)
-- `meta.py` — Meta API 路由 — 4 端点 + 1 CSV 导出（enums / permissions / error-codes / (~2066 tok)
+- `meta.py` — Meta API 路由 — 4 端点 + 1 CSV 导出（enums / permissions / error-codes / (~2075 tok)
 - `metrics.py` — `GET /metrics` —— Prometheus 抓取端点（P10-C · T1a（exporters）· 计划 `docs/superpowers/plans/2026-11-23-p10- (~932 tok)
 - `mock_auth.py` — Mock 登录：仅 env != production 时挂载。固定 4 个角色账号，无 LDAP 依赖。 (~816 tok)
 - `notifications.py` — 通知读 / 标已读 API（SPEC P9A-NOT-001/005 / ADR-0049 §① + §⑤ 约束 1）。 (~654 tok)
@@ -1581,6 +1583,7 @@
 - `ldap_client.py` — LDAP 简易封装。Task 9 用，Task 10 引入 mock 旁路。 (~1910 tok)
 - `lineage_registry.py` — 血缘守卫的记录类型注册表（**派生**，不手抄）—— P9B-4 T0-D（TODO-136）。 (~780 tok)
 - `lineage.py` — 血缘追踪（Sprint 3）。 (~3101 tok)
+- `meta_service.py` — Meta API 服务层 — 枚举字典 + 状态机 + 权限码 + 错误码（P4.5 V1.1）。 (~4106 tok)
 - `notification_query_service.py` — 通知读 / 标已读（ADR-0049 §① + §⑤ 约束 1）。 (~938 tok)
 - `notification_recipients.py` — 角色 → 收件人解析（通知接线 C1b 与待办实时计算 C4 的**共用** helper）。 (~808 tok)
 - `numbering_service.py` — NumberingService — 文档编号原子自增 + UNIQUE 约束防并发（Task 2.7）。 (~1617 tok)
@@ -1782,7 +1785,7 @@
 - `test_lineage_by_source_ref.py` — 物流血缘的「按源引用查」+ 合成 root —— P9B-4 T0-D（TODO-136）。 (~5134 tok)
 - `test_lineage_guard.py` — 血缘端点的项目守卫 —— P9B-4 紧急批次 T5（TODO-114）。 (~1817 tok)
 - `test_lineage_review_fixes.py` — P9B-4 评审的**血缘面**修复（#3 / #4 / #9 / #11）。 (~3948 tok)
-- `test_meta.py` — Meta API 测试（P4.5 P45-0-4 / P45-0-4.5 V1.1）。 (~3030 tok)
+- `test_meta.py` — Meta API 测试（P4.5 P45-0-4 / P45-0-4.5 V1.1）。 (~3128 tok)
 - `test_metrics_endpoint.py` — `/metrics` 端点的守卫（P10-C · T1a（exporters）· 计划 `docs/superpowers/plans/2026-11-23-p10-c-deploy-observab (~1425 tok)
 - `test_notification_list_budget.py` — P9A 收口：通知列表的 500ms 预算（ADR-0049 §③ / SPEC §7.2「待办/通知 ≤500ms」）。 (~1813 tok)
 - `test_p9a_dlv_011_authorization.py` — P9A-DLV-011 新端点的**项目授权**测试（评审 I-6）。 (~2299 tok)
@@ -2092,7 +2095,7 @@
 - `errors.ts` — 统一错误信封的解析（P9B-1 · SPEC §6.21 P9A-LCK-006）。 (~1318 tok)
 - `health.ts` — 健康检查客户端（P9B-1 · SPEC §6.23 / P9A-NOT-006）。 (~189 tok)
 - `locks.ts` — 编辑锁**操作**客户端（P9B-1 · SPEC §6.21 · ADR-0048）。 (~941 tok)
-- `meta.ts` — Meta API 客户端（状态机 + 权限矩阵）—— P9B-2 · T4 的数据源。 (~324 tok)
+- `meta.ts` — Meta API 客户端（状态机 + 权限矩阵）—— P9B-2 · T4 的数据源。 (~590 tok)
 - `notifications.ts` — 通知 API 客户端（P9A Z 收口 · SPEC §6.20 · ADR-0049 §①）。 (~634 tok)
 - `pms.ts` — PMS / BEDD API 客户端（P10-H · T2 · TODO-195）。 (~644 tok)
 - `projects.ts` — 项目 API 客户端（P9B-2 · 延后的 minor · Batch F）。 (~925 tok)
@@ -2164,7 +2167,7 @@
 
 - `deliverables.ts` — 交付物的 seed（P9B-1 · SPEC §6.24 · 交付物进度页）。 (~680 tok)
 - `equipment.ts` — 设备台账 seed — 3 行（P10-C · T3 · TODO-157） (~743 tok)
-- `meta.ts` — Meta seed fixture — 与 pcs-backend Task 4.5 V1.1 一致（P45-0-5） (~4390 tok)
+- `meta.ts` — Meta seed fixture — 与 pcs-backend Task 4.5 V1.1 一致（P45-0-5） (~3041 tok)
 - `pipe-classes.ts` — PipeClass seed — 4 条（QA 11 组件实例化 P1） (~1043 tok)
 - `pipe-line.ts` — PipeLineList seed — 5 行（QA 11 组件实例化 P1 · **P10-C · T2 重塑**） (~1872 tok)
 - `pms.ts` — PMS / BEDD seed（P10-H · T2 · TODO-195）。 (~1811 tok)
@@ -2191,7 +2194,7 @@
 ## pcs-frontend/src/pages/bedd/
 
 - `BeddPage.tsx` — BeddPage — BEDD 文档（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~1573 tok)
-- `UnitSystemSwitch.tsx` — 单位制切换（P10-K · W-4 · SPEC §7.5 单位制切换）。 (~800 tok)
+- `UnitSystemSwitch.tsx` — 单位制切换（P10-K · W-4 · SPEC §7.5 单位制切换）。 (~1220 tok)
 
 ## pcs-frontend/src/pages/common/
 
@@ -2336,7 +2339,7 @@
 
 ## pcs-frontend/tests/mocks/
 
-- `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~8536 tok)
+- `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~9738 tok)
 - `reportBuilderStatusFilter.test.ts` — MSW 的 `/report-builder/definitions` 必须**遵守 `status` 查询参数**。 (~782 tok)
 - `signFlow.test.ts` — mock 保真度（P9B-2 · 延后的 minor · Batch D）。 (~1878 tok)
 - `systemSettings.test.tsx` — 系统参数 MSW handlers 真跑测试（P9B-3 · T5 · 评审 I-2）。 (~754 tok)
@@ -2362,6 +2365,7 @@
 ## pcs-frontend/tests/pages/bedd/
 
 - `BeddPage.test.tsx` — `BeddPage` 测试（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~998 tok)
+- `UnitSystemSwitch.test.tsx` — `UnitSystemSwitch` 的**词表来源**测试（TODO-213 · P10-K 验收唯一未达成项）。 (~870 tok)
 
 ## pcs-frontend/tests/pages/common/
 
@@ -2447,7 +2451,8 @@
 
 ## scripts/
 
-- `check_docs_complete.sh` — 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6） (~863 tok)
+- `check_docs_complete.sh` — 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6） (~983 tok)
+- `check_route_doc_coverage.py` — 前端路由 → 用户手册落点 的**覆盖闸**（P10-E · D-E4 · `TODOS.md` TODO-215）。 (~1758 tok)
 - `slim_todos.py` — TODOS.md 瘦身 —— 把**已关闭**的条目搬进归档文件，正文只留**还开着**的。 (~2666 tok)
 
 ## spec/

@@ -4,7 +4,7 @@
 错误码 / 权限门禁。
 
 V1.1 改进：
-- enum 字典：19 组（含 P0–P4 全部 enum 类）
+- enum 字典：20 组（含 P0–P4 全部 enum 类 + UnitSystem）
 - state-machine：13 StateTransition 事件 × 9 态 → 含 from/action/to/
   allowed_roles/preconditions/side_effects；从 app/services/state_machine
   派生（单一来源）
@@ -41,6 +41,7 @@ from app.models.enums import (
     SnapshotStatus,
     StreamSignStatus,
     TwoPhaseCheck,
+    UnitSystem,
     WorkspaceType,
 )
 from app.models.enums import StreamDataMode
@@ -99,14 +100,39 @@ _STATE_LABEL_ZH: dict[str, str] = {
 }
 
 
-def _enum_to_dict(enum_cls: type, *, with_meta: bool = True) -> list[dict[str, Any]]:
-    """把 enum 类转成 [{value, label, color?, icon?, order?}, ...] 列表。"""
+#: **单位制**的显示名（TODO-213 · P10-K 验收唯一未达成项）。
+#:
+#: ⚠️ **为什么单独一张表**：`_STATE_LABEL_ZH` 是「**状态**标签」表
+#: ⇒ ⇒ ⇒ 而 `SI` / `US` **不是状态** ⇒ ⇒ ⇒ ⇒ ⇒ 混进去 ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ 「状态标签表」就不再是状态表 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ 而单位制的 label 里带**这套制的单位**（kPa · ℃ · m）
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 那是**词表的一部分** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ 前端**手写**它 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 后端新增第三套 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 前端不会变
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+_UNIT_SYSTEM_LABEL_ZH: dict[str, str] = {
+    "SI": "SI（kPa · ℃ · m）",
+    "US": "US（psi · ℉ · ft）",
+}
+
+
+def _enum_to_dict(
+    enum_cls: type,
+    *,
+    with_meta: bool = True,
+    labels: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
+    """把 enum 类转成 [{value, label, color?, icon?, order?}, ...] 列表。
+
+    ⚠️ `labels` 用来给**非状态**词表单独配显示名（默认走 `_STATE_LABEL_ZH`）
+    ⇒ ⇒ ⇒ ⇒ 不传 ⇒ ⇒ ⇒ 就是状态表那套。
+    """
+    label_map = _STATE_LABEL_ZH if labels is None else labels
     out: list[dict[str, Any]] = []
     for order, member in enumerate(enum_cls.__members__.values(), start=1):
         value = member.value
         item: dict[str, Any] = {
             "value": value,
-            "label": _STATE_LABEL_ZH.get(value, value),
+            "label": label_map.get(value, value),
             "order": order,
         }
         if with_meta and value in _STATE_META:
@@ -117,8 +143,9 @@ def _enum_to_dict(enum_cls: type, *, with_meta: bool = True) -> list[dict[str, A
 
 
 def get_enums() -> dict[str, list[dict[str, Any]]]:
-    """19 组枚举字典（含 RecordSignStatus 9 态全集 + StreamDataMode +
-    StreamCaseType/StatePointCaseType + P2 配置资产 + SUP-008 管道/泵）。"""
+    """20 组枚举字典（含 RecordSignStatus 9 态全集 + StreamDataMode +
+    StreamCaseType/StatePointCaseType + P2 配置资产 + SUP-008 管道/泵 +
+    **UnitSystem**（单位制 · TODO-213））。"""
     return {
         "RecordSignStatus":     _enum_to_dict(RecordSignStatus9),
         "StreamSignStatus":     _enum_to_dict(StreamSignStatus),
@@ -139,6 +166,9 @@ def get_enums() -> dict[str, list[dict[str, Any]]]:
         "StreamDataMode":       _enum_to_dict(StreamDataMode, with_meta=False),
         "StreamCaseType":       _enum_to_dict(StreamCaseType, with_meta=False),
         "StatePointCaseType":   _enum_to_dict(StatePointCaseType, with_meta=False),
+        "UnitSystem":           _enum_to_dict(
+            UnitSystem, with_meta=False, labels=_UNIT_SYSTEM_LABEL_ZH
+        ),
     }
 
 

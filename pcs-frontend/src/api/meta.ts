@@ -21,12 +21,24 @@ import type { UiSchemaResponse } from '../components/common/SchemaForm';
 export type StateMachineResponse = components['schemas']['StateMachineResponse'];
 export type StateTransition = components['schemas']['StateTransition-Output'];
 export type PermissionItem = components['schemas']['PermissionItem'];
+/** 枚举字典（`GET /meta/enums`）—— 20 组（TODO-213 补了 `UnitSystem`）。 */
+export type EnumsResponse = components['schemas']['EnumsResponse'];
 
 export const metaApi = {
   stateMachine: (): Promise<StateMachineResponse> =>
     api.get<StateMachineResponse>('/meta/state-machine').then((r) => r.data),
   permissions: (): Promise<PermissionItem[]> =>
     api.get<PermissionItem[]>('/meta/permissions').then((r) => r.data),
+  /**
+   * `GET /meta/enums`（枚举词表）。
+   *
+   * ⚠️ **为什么前端要它**：单位制词表（`UnitSystem`）此前**手写**在
+   * `UnitSystemSwitch.tsx` 里 ⇒ ⇒ ⇒ 后端新增第三套单位制 ⇒ ⇒ ⇒ 前端**不会跟着变**
+   * ⇒ ⇒ ⇒ ⇒ ⇒ 别的词表（状态徽章等）都从这儿取 ⇒ ⇒ ⇒ ⇒ ⇒ 这一组成了**唯一的例外**
+   * ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+   */
+  enums: (): Promise<EnumsResponse> =>
+    api.get<EnumsResponse>('/meta/enums').then((r) => r.data),
   /**
    * `GET /meta/ui-schema/{resource}`（表单节点契约 ⇒ ⇒ 驱动 SchemaForm）。
    *

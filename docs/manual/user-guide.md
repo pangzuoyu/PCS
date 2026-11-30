@@ -33,7 +33,7 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 
 ## 二、快速入门（第一次用照着做）
 
-### 2.1 登录
+### 2.1 登录（<a id="route-/login"></a>）
 
 1. 浏览器打开系统地址（开发环境 `http://localhost:5173`）。
 2. 输账号密码 → 登录。
@@ -45,7 +45,7 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 
 | 菜单 | 是什么 | 页面 |
 |---|---|---|
-| **仪表盘** | 概览 | `/` |
+| **仪表盘** | 概览 | <a id="route-/"></a>`/` |
 | **配置** | 管道等级 / 系数 / 公式 / 模板 / 审批面板 / 资产清单 | `/config/*` |
 | **物流** | Stream 列表 · 新建向导 · 导入向导 | `/sim/streams` |
 | **设备** | 设备清单 | `/equipment-list` |
@@ -59,7 +59,7 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 
 ### 2.3 第一个项目（推荐走向导）
 
-`/wizard`（**项目向导**）会按步骤带你建项目、选模板、绑定签署矩阵、授权用户。
+<a id="route-/wizard"></a>`/wizard`（**项目向导**）会按步骤带你建项目、选模板、绑定签署矩阵、授权用户。
 ⇒ ⇒ ⇒ **第一次做项目请走向导**，不要手工拼步骤。
 
 ### 2.4 第一条记录
@@ -81,17 +81,17 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 > 2. **改动已签署的记录 ⇒ ⇒ ⇒ 记录会变 `STALE`（失效）** ⇒ ⇒ ⇒ 需要**变更单**流程。
 > 3. **列表页右上角**一般有「新建 / 导入 / 导出」⇒ ⇒ ⇒ 批量数据优先用**导入**。
 
-### 3.1 PMS 管道材料规格（`/pms`）
+### 3.1 PMS 管道材料规格（<a id="route-/pms"></a>`/pms`）
 
 - **是什么**：PMS = **P**ipe **M**aterial **S**pecification ⇒ ⇒ ⇒ 管子 / 管件 / 阀门的**材质与规格**清单。
 - **典型操作**：新建一条材料规格 → 填代号、材质、规格 → 提交签署。
 - ⚠️ 本模块**只**负责「建 / 改 / 列」⇒ ⇒ ⇒ **不碰签署状态**
   ⇒ ⇒ ⇒ 状态迁移一律走通用记录工作流（§四）⇒ ⇒ ⇒ ⇒ **不会有两处真相源**。
 
-### 3.2 SIM 物流（`/sim/streams`）
+### 3.2 SIM 物流（<a id="route-/sim/streams"></a>`/sim/streams`）
 
 - **是什么**：物流（**Stream**）= 物料从某设备到某设备的**一条流** ⇒ ⇒ ⇒ 系统的**数据骨架**。
-- **页面**：列表 `/sim/streams` · 新建向导 `/sim/streams/new` · 导入向导 `/sim/import` · 详情 `/sim/streams/{id}`。
+- **页面**：列表 `/sim/streams` · 新建向导 <a id="route-/sim/streams/new"></a>`/sim/streams/new` · 导入向导 <a id="route-/sim/import"></a>`/sim/import` · 详情 <a id="route-/sim/streams/:id"></a>`/sim/streams/:id`。
 - **典型操作**：
   1. **手工建一条** ⇒ 走新建向导（分步 ⇒ ⇒ ⇒ 比表单省错）。
   2. **批量建** ⇒ 走导入向导（Excel 模板）⇒ ⇒ ⇒ ⚠️ 导入**先校验再落库**，报错的行会单独列出。
@@ -99,48 +99,48 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
      ⇒ ⇒ ⇒ ⇒ **部分失败不影响其他条目** ⇒ ⇒ ⇒ ⇒ 失败项的 `reason` 会写清楚为什么。
 - ⚠️ **物流面有项目级守卫** ⇒ ⇒ ⇒ 没授权 ⇒ ⇒ ⇒ 列表页也是空的（404）。
 
-### 3.3 PIPE 管道（`/pipe` `/pipe/line-list` `/pipe-net`）
+### 3.3 PIPE 管道（<a id="route-/pipe"></a>`/pipe` <a id="route-/pipe/line-list"></a>`/pipe/line-list` <a id="route-/pipe-net"></a>`/pipe-net`）
 
 - **三个页面，别搞混**：
 
   | 页面 | 管什么 |
   |---|---|
-  | `/pipe-class` | **管道等级**（Pipe Class）= 管径 × 压力等级 × 材质 ⇒ ⇒ ⇒ 报价与采购的基准 |
+  | <a id="route-/pipe-class"></a>`/pipe-class` | **管道等级**（Pipe Class）= 管径 × 压力等级 × 材质 ⇒ ⇒ ⇒ 报价与采购的基准 |
   | `/pipe/line-list` | **管线清单**（Line List）= 一条条具体的管线 |
   | `/pipe-net` | **管网**（Pipe Network）= 管线的连接关系 |
 
-- **关联页面**：`/pipe-class/symbols`（符号表）· `/pipe-class/code-format`（**编号格式**）
+- **关联页面**：<a id="route-/pipe-class/symbols"></a>`/pipe-class/symbols`（符号表）· <a id="route-/pipe-class/code-format"></a>`/pipe-class/code-format`（**编号格式**）
   ⇒ ⇒ ⇒ 编号是**自动生成**的 ⇒ ⇒ ⇒ **不要手工改编号**。
 
-### 3.4 PUMP 泵（`/pump`）
+### 3.4 PUMP 泵（<a id="route-/pump"></a>`/pump`）
 
 - **典型操作**：填流量、扬程、介质 → 选曲线/效率 → 算 → 落结果记录 → 签署。
 - ⚠️ **泵与电机的匹配**要看**曲线交点**（不是单独看任一条曲线）⇒ ⇒ ⇒
   页面上会给交点结果 ⇒ ⇒ ⇒ 若没有交点 ⇒ ⇒ ⇒ 说明选型不成立。
 
-### 3.5 PSV 安全阀（`/psv` `/psv/standard-profile`）
+### 3.5 PSV 安全阀（<a id="route-/psv"></a>`/psv` <a id="route-/psv/standard-profile"></a>`/psv/standard-profile`）
 
 - **是什么**：安全阀泄放能力计算 ⇒ ⇒ ⇒ 直接关系**合规**。
 - **两个页面**：计算页 `/psv` · **标准廓线** `/psv/standard-profile`（标准规格的泄放能力表）。
 - ⚠️ **标准廓线**是查表（不是算）⇒ ⇒ ⇒ 标准外的口径要选**自定义** ⇒ ⇒ ⇒ ⚠️ 别把两者混用。
 
-### 3.6 VESSEL 容器（`/vessel`）
+### 3.6 VESSEL 容器（<a id="route-/vessel"></a>`/vessel`）
 
 - **典型操作**：填直径/高度/材质/设计参数 → 算容积与壁厚 → 落结果 → 签署。
 - ⚠️ 容器与**安全阀**的结果要**一起看** ⇒ ⇒ ⇒ 泄放量与容器存量对不上 ⇒ ⇒ ⇒
   设计上不成立（这是审图时的常见驳回点）。
 
-### 3.7 HEAT 换热（`/heat`）
+### 3.7 HEAT 换热（<a id="route-/heat"></a>`/heat`）
 
 - **是什么**：换热器（管壳式 / 板式）选型与负荷计算。
 
-### 3.8 CV 调节阀（`/cv`）
+### 3.8 CV 调节阀（<a id="route-/cv"></a>`/cv`）
 
 - **是什么**：控制阀口径计算（**IEC 60534-2-1**）⇒ ⇒ ⇒ 含**液体 / 气体 / 噪音 SIL**。
 - ⚠️ **闪蒸修正**（Masonelian fl）会改口径 ⇒ ⇒ ⇒
   ⇒ ⇒ ⇒ 页面上给的**修正后**结果才是最终值。
 
-### 3.9 UTIL 公用工程（`/util/cooling-water` `/util/energy-summary`）
+### 3.9 UTIL 公用工程（<a id="route-/util/cooling-water"></a>`/util/cooling-water` <a id="route-/util/energy-summary"></a>`/util/energy-summary`）
 
 - **两个页面**：冷却水计算 `/util/cooling-water` · 能量汇总 `/util/energy-summary`。
 - ⚠️ 公用工程的结果**挂在项目上**（不按单个设备）⇒ ⇒ ⇒ ⇒ 做能量汇总前先确认项目范围。
@@ -149,10 +149,17 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 
 | 模块 | 页面 | 说明 |
 |---|---|---|
-| **闪蒸** | `/flash` | 单点闪蒸 / 汽液平衡 |
-| **湿空气** | `/psychro/saturation-water-content` | 饱和含水量 |
-| **设备表** | `/equipment-list` | 全项目设备清单（`CHECKED` 后会**自动同步**）|
-| **结果列表** | `/results/*` | 各模块的计算结果（按模块分 tab）|
+| **闪蒸** | <a id="route-/flash"></a>`/flash` | 单点闪蒸 / 汽液平衡 |
+| **湿空气** | <a id="route-/psychro/saturation-water-content"></a>`/psychro/saturation-water-content` | 饱和含水量 |
+| **设备表** | <a id="route-/equipment-list"></a>`/equipment-list` | 全项目设备清单（`CHECKED` 后会**自动同步**）|
+| **分离设备** | <a id="route-/sep-equip"></a>`/sep-equip` | 分离设备计算 |
+| **物性** | <a id="route-/common/properties"></a>`/common/properties` | 物性检索 |
+| **许用应力** | <a id="route-/common/stress"></a>`/common/stress` | 材料许用应力 |
+| **热值** | <a id="route-/common/heating-value"></a>`/common/heating-value` | 燃料热值 |
+| **毒性爆炸** | <a id="route-/common/toxicity"></a>`/common/toxicity` | 毒性 / 爆炸极限 |
+| **BEDD** | <a id="route-/bedd"></a>`/bedd` | 基本设计数据（页顶可切单位制）|
+| **状态页** | <a id="route-/status"></a>`/status` | 系统状态（DB / Redis / 队列 / worker）|
+| **结果列表** | <a id="route-/results/cool-tower"></a>`/results/cool-tower` · <a id="route-/results/filtration"></a>`/results/filtration` · <a id="route-/results/flare"></a>`/results/flare` · <a id="route-/results/open-channel"></a>`/results/open-channel` · <a id="route-/results/psychro"></a>`/results/psychro` · <a id="route-/results/cost-est"></a>`/results/cost-est` | 各模块的计算结果（按模块分 tab）|
 
 ---
 
@@ -164,7 +171,7 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 |---|---|---|
 | **签什么** | 一条**计算记录** | 一个**交付物的某个版本** |
 | **状态** | **9 态**（见下） | 4 态（`DRAFT` / `PENDING` / …）|
-| **入口页面** | 各模块的结果详情 | `/deliverables/progress` |
+| **入口页面** | 各模块的结果详情 | <a id="route-/deliverables/progress"></a>`/deliverables/progress` |
 | **推进方式** | 记录动作（提交 / 签署步 / 冲销 / 变更）| 签发 → 签署步 |
 
 ### 4.1 记录层 9 态
@@ -219,7 +226,7 @@ DRAFT ──提交──→ IN_APPROVAL ──通过──→ CHECKED
 
 ### 4.3 签署矩阵（谁签哪一步）
 
-- 页面：`/deliverables/signature-matrices`。
+- 页面：<a id="route-/deliverables/signature-matrices"></a>`/deliverables/signature-matrices`。
 - 矩阵有两类绑定：`module = 'RECORD'`（**记录层**用）· 其它模块（**交付物**用）。
 - **项目绑定矩阵** ⇒ ⇒ ⇒ **换项目就是换批准链** ⇒ ⇒ ⇒
   ⇒ ⇒ ⇒ ⚠️ 「为什么这个人这次不用签」⇒ ⇒ ⇒ ⇒ 先看**这个项目**绑的矩阵。
@@ -239,13 +246,14 @@ DRAFT ──提交──→ IN_APPROVAL ──通过──→ CHECKED
 ③ 下载（/report/{reportFileId}/download）
 ```
 
+- **三个页面**：定义列表 <a id="route-/report/definitions"></a>`/report/definitions` · 定义编辑器 <a id="route-/report/definitions/:defId"></a>`/report/definitions/:defId` · 执行 <a id="route-/report/execute/:defId"></a>`/report/execute/:defId`。
 - ⚠️ **执行是异步的** ⇒ ⇒ ⇒ 返回 202 **不代表文件好了** ⇒ ⇒ ⇒
   ⇒ ⇒ ⇒ 必须轮询任务状态 ⇒ ⇒ ⇒ ⇒ 查到 404 ⇒ ⇒ ⇒ ⇒ **立刻停止轮询**（任务不存在，不是还在跑）。
 - ⚠️ **定义必须先「发布」才能执行** ⇒ ⇒ ⇒ 草稿不能跑。
 - ⚠️ **过滤操作符第一批只开放 `EQ`** ⇒ ⇒ ⇒
   ⇒ ⇒ ⇒ 页面上只有「等于」**是有意分批**，不是 bug ⇒ ⇒ ⇒ ⇒ 其余 14 个（`IN` / `BETWEEN` / `CONTAINS` …）后续批次接。
 
-### 5.2 「待我审核」队列（`/report/review`）
+### 5.2 「待我审核」队列（<a id="route-/report/review"></a>`/report/review`）
 
 - ⚠️ **队列 ≠ 列表页** ⇒ ⇒ ⇒
   - 列表页 = 「**我能看**的定义」（草稿**只有创建人可见**）
@@ -255,7 +263,7 @@ DRAFT ──提交──→ IN_APPROVAL ──通过──→ CHECKED
 - **打回（reject）** ⇒ ⇒ ⇒ **状态不变**（仍是 `DRAFT`）⇒ ⇒ ⇒
   ⇒ ⇒ ⇒ 改的是「被退回」标记（`rejected_at` / `reject_reason`）⇒ ⇒ ⇒ ⇒ 创建人看得到并改。
 
-### 5.3 报表样式（`/report/styles`）
+### 5.3 报表样式（<a id="route-/report/styles"></a>`/report/styles`）
 
 - **改样式 = 新增一个版本**（version + 1）⇒ ⇒ ⇒ 旧行保留为 `SUPERSEDED`。
 - **回滚 = 把历史版本重新置为 ACTIVE** ⇒ ⇒ ⇒ **不删数据**。

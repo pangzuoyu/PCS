@@ -4530,3 +4530,43 @@
 | 17:12 | Created README.md | — | ~3345 |
 | 17:13 | Edited README.md | inline fix | ~32 |
 | 17:13 | Edited README.md | 10→15 lines | ~161 |
+| 18:24 | Session end: 181 writes across 77 files (2026-11-24-p10-j-t1-company-template-execute.md, 2026-11-24-p10-k-spec75-project-wizard.md, TODOS.md, test_report_builder.py, report_builder.py) | 124 reads | ~377129 tok |
+
+## Session: 2026-11-30 18:24
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 18:41 | Created docs/adr/0052-observability-stack-decisions.md | — | ~2148 |
+| 18:41 | Edited docs/adr/README.md | inline fix | ~47 |
+| 18:41 | Edited docs/adr/README.md | inline fix | ~43 |
+| 18:42 | Edited docs/adr/README.md | 2→3 lines | ~44 |
+| 18:44 | Created scripts/check_route_doc_coverage.py | — | ~1412 |
+| 18:46 | Edited scripts/check_route_doc_coverage.py | modified extract_routes() | ~636 |
+| 18:47 | Edited scripts/check_route_doc_coverage.py | 16→19 lines | ~183 |
+| 18:51 | Edited scripts/check_docs_complete.sh | expanded (+14 lines) | ~127 |
+| 18:52 | Edited pcs-backend/tests/api/v1/test_meta.py | 2→3 lines | ~31 |
+| 18:53 | Edited pcs-backend/app/services/meta_service.py | 4→5 lines | ~22 |
+| 18:53 | Edited pcs-backend/app/services/meta_service.py | modified _enum_to_dict() | ~349 |
+| 18:53 | Edited pcs-backend/app/services/meta_service.py | modified get_enums() | ~66 |
+| 18:53 | Edited pcs-backend/app/services/meta_service.py | 2→5 lines | ~62 |
+| 18:53 | Edited pcs-backend/app/api/v1/meta.py | modified EnumsResponse() | ~46 |
+| 18:53 | Edited pcs-backend/app/api/v1/meta.py | 1→2 lines | ~20 |
+| 18:53 | Edited pcs-backend/app/api/v1/meta.py | "19 组枚举字典；前端 StateBadge / " → "20 组枚举字典；前端 StateBadge / " | ~14 |
+| 18:54 | Edited pcs-backend/app/services/meta_service.py | inline fix | ~14 |
+| 18:55 | Edited pcs-frontend/src/api/meta.ts | expanded (+12 lines) | ~295 |
+| 18:55 | Edited pcs-frontend/src/pages/bedd/UnitSystemSwitch.tsx | expanded (+17 lines) | ~208 |
+| 18:55 | Edited pcs-frontend/src/pages/bedd/UnitSystemSwitch.tsx | CSS: value, label | ~276 |
+| 18:55 | Edited pcs-frontend/src/pages/bedd/UnitSystemSwitch.tsx | 6→3 lines | ~26 |
+| 18:55 | Edited pcs-frontend/src/pages/bedd/UnitSystemSwitch.tsx | expanded (+6 lines) | ~98 |
+| 18:55 | Edited pcs-frontend/src/mocks/seed/meta.ts | 2→5 lines | ~67 |
+| 18:55 | Edited pcs-frontend/src/mocks/seed/meta.ts | 2→4 lines | ~51 |
+| 18:56 | Created pcs-frontend/tests/pages/bedd/UnitSystemSwitch.test.tsx | — | ~870 |
+| 18:58 | Edited pcs-frontend/tests/mocks/handlers.test.ts | 4→4 lines | ~56 |
+| 18:58 | Edited pcs-frontend/tests/mocks/handlers.test.ts | expanded (+7 lines) | ~113 |
+| 19:12 | Edited TODOS.md | inline fix | ~18 |
+| 19:13 | Edited TODOS.md | expanded (+24 lines) | ~286 |
+| 19:13 | Edited TODOS.md | inline fix | ~17 |
+| 19:13 | Edited TODOS.md | expanded (+30 lines) | ~443 |
+| 19:14 | Edited TODOS.md | inline fix | ~22 |
+| 19:14 | Edited TODOS.md | expanded (+22 lines) | ~265 |
+| 19:23 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-todo213-214-215.md | — | ~1377 |
