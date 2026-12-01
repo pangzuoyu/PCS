@@ -124,6 +124,21 @@ else
   fi
 fi
 
+echo "=== ⑥ TODO 台账自洽（TODO-217）"
+# ⚠️ 「已关闭 N 条」这类**声明**最容易漂 ⇒ ⇒ ⇒ 而漂了没人知道
+# ⇒ ⇒ ⇒ 闸门断的是**集合**（不是数量）⇒ ⇒ ⇒ 数量相等但内容错位 ⇒ ⇒ ⇒ 也红
+if [[ -z "$py" ]]; then
+  echo "[SKIP] 找不到 python ⇒ ⇒ ⇒ 台账检查本机跑不了（CI 会跑）"
+else
+  if "$py" scripts/check_todo_ledger.py; then
+    echo "[OK]   TODO 台账自洽"
+  else
+    echo "[FAIL] TODO 台账**不自洽**（声明与表对不上 / 两份真相源 / 漏列 / 幽灵行）" >&2
+    echo "       ⇒ ⇒ ⇒ 跑：$py scripts/check_todo_ledger.py 看是哪几条" >&2
+    FAIL=1
+  fi
+fi
+
 if (( FAIL != 0 )); then
   echo ""
   echo "[FAIL] 文档交付物不完整 ⇒ ⇒ ⇒ SPEC §3.2.5「文档未完成不得合并 P10」" >&2
