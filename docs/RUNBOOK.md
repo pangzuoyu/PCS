@@ -95,11 +95,18 @@ docker compose -f docker-compose.yml up -d prometheus grafana  # ✅ 已验（20
 cd pcs-backend
 mkdir -p ../backups
 uv run python scripts/backup_restore_drill.py \
-    --keep-dump ../backups/pcs-$(date +%F-%H%M%S).dump   # ⚠️ 未验（需 pg_dump · 本机有 /usr/bin/pg_dump）
+    --keep-dump ../backups/pcs-$(date +%F-%H%M%S).dump   # ✅ 实测通过（2026-12-01 · F5-T2 · 7 秒）
 ```
 
 ⇒ ⇒ ⇒ `--keep-dump` 指定的文件**不会被删** ⇒ ⇒ ⇒ 那是**可留存的恢复点**
 ⇒ ⇒ ⇒ 恢复步骤见 [§3.5](#35-备份恢复)。
+
+⚠️⚠️ **「周期」这件事目前是空的**（2026-12-01 · F5-T2 实测发现）：
+
+- 上面的命令**要人去跑** ⇒ ⇒ ⇒ 全仓**没有** cron / systemd timer / 备份服务
+  ⇒ ⇒ ⇒ ⇒ **RPO 无界**（SPEC §3.2.7 要求 **≤ 30 min**）⇒ ⇒ ⇒ ⇒ ⇒ **TODO-224**（交人）
+- **恢复**那一侧是好的（F5-T2 实测 **7 秒** ⇒ 远低于 RTO ≤ 2h）
+  ⇒ ⇒ ⇒ ⇒ **缺的只有「多久备一次」**（周期 · 保留策略 · 存哪 ⇒ ⇒ ⇒ 同机 = 同一次故障就没了）
 
 ---
 

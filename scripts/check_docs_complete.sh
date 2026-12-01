@@ -44,6 +44,12 @@ REQUIRED_DOCS=(
   "docs/training/video-script.md:110"
   "docs/training/practice-data.md:100"
   "docs/training/instructor-guide.md:110"
+  # ⚠️ 生产就绪的两档证据 + 上线清单（2026-12-01 · P10-F · F4/F5）
+  # ⇒ ⇒ ⇒ **每一行都是「命令 + 输出 + 结论」** ⇒ ⇒ ⇒ 缺了就等于「没验过」
+  "docs/production-readiness-F4-evidence.md:200"
+  "docs/production-readiness-F5-evidence.md:90"
+  "docs/release-checklist.md:100"
+  "docs/go-no-go-template.md:80"
 )
 
 echo "=== ① 交付物存在且达到最小行数"
