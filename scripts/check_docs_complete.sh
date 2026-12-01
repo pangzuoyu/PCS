@@ -50,7 +50,8 @@ REQUIRED_DOCS=(
   "docs/production-readiness-F5-evidence.md:90"
   "docs/release-checklist.md:100"
   "docs/go-no-go-template.md:80"
-)
+  "docs/production-readiness-F6-closeout.md:70"
+)}
 
 echo "=== ① 交付物存在且达到最小行数"
 for entry in "${REQUIRED_DOCS[@]}"; do
