@@ -4616,3 +4616,5 @@
 | 08:52 | Created scripts/check_todo_ledger.py | — | ~2328 |
 | 08:53 | Edited scripts/slim_todos.py | 2→4 lines | ~50 |
 | 10:20 | TODO-217 闭合（TODO 台账的**一致性闸** + **单一真相源**） + 登记 TODO-218（`slim_todos.py` 仍会误归档） | scripts/check_todo_ledger.py · scripts/slim_todos.py · scripts/check_docs_complete.sh · pcs-backend/tests/scripts/test_check_todo_ledger.py · TODOS.md · docs/archives/TODOS-closed.md | ✅ 口径定死 + 归档第二张索引表**删掉** + 头部数字脚本算 + 新闸 **8 条**判据（自测 **17 passed**） + 文档闸第 ⑥ 档 exit 0 · 台账 **还开着 74 / 已关闭 118 / 归档 88** · 后端全量 6274 passed · 166 skipped · 1 xfailed · 11:55 · bug-2254 | ~38k |
+| 10:12 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-todo218.md | — | ~723 |
+| 11:40 | TODO-218 闭合（归档判据改成**唯一判据** + 台账与正文的矛盾修完） | scripts/slim_todos.py · pcs-backend/tests/scripts/test_check_todo_ledger.py · TODOS.md · docs/archives/TODOS-closed.md | ✅ 旧启发式全删（根因：TODO-197b 正文里**恰好只有一个** ✅ 小节 ⇒ 台账与脚本两个真相） · 5 条矛盾条目移回 open 表（保守方向）· 047/048/049 提升为 level-2 · 干跑 **0 条** · 台账 **78 / 114 / 归档 91** · 零丢失 · 自测 **19 passed** · 后端全量 6276 passed · 166 skipped · 1 xfailed · 11:15 · bug-2255 | ~34k |

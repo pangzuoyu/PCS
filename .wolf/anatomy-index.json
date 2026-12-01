@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T00:53:45.701Z",
-    "fileCount": 1550,
+    "lastScanned": "2026-12-01T02:12:47.520Z",
+    "fileCount": 1551,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "8623cbdacd78e7ede1ab68c7dbc6941b1827783ed247a26cbbace41c354a79e9",
-    "storeUpdatedAt": "2026-12-01T00:53:45.715Z",
-    "rootHash": "bf9f4cda961d1dee"
+    "renderedHash": "619bd5f62e516bcbb6f2a3c4a4c1966356719ff92eb23dd9d44d8d4530e5def1",
+    "storeUpdatedAt": "2026-12-01T02:12:47.535Z",
+    "rootHash": "60c3abca09449df2"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -56100,6 +56100,15 @@
       "size": 4424,
       "mtimeMs": 1796086076456.7322,
       "updatedAt": "2026-12-01T00:47:56.506Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-01-todo218.md": {
+      "description": "QA 报告 · TODO-218 归档判据改成「唯一判据」· 2026-12-01",
+      "tokens": 678,
+      "hash": "fcfccafbd8de2f9e",
+      "size": 4888,
+      "mtimeMs": 1796091167465.6277,
+      "updatedAt": "2026-12-01T02:12:47.520Z",
       "source": "hook"
     }
   }
