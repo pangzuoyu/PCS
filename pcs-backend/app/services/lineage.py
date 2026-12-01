@@ -290,6 +290,21 @@ class lineage_ctx:
     用法：
         with lineage_ctx(sources=("AI",), parent_lineage_id=parent.id):
             await some_service.do_change(record)
+
+    ## ⚠️ **事务回滚的语义**（TODO-015 文档化）
+
+    ctx 块内写下的血缘行（`data_lineage`）与**块内其余写操作**同属**调用方
+    那个 session 的事务** ⇒ ⇒ ⇒ `session.rollback()` 会把它们**一起回滚**
+    ⇒ ⇒ ⇒ **P4 开发者无需手写清理**（也不该手写 ⇒ ⇒ ⇒ 手写会**二次回滚**
+    或把别人的行删掉）。
+
+    ⚠️ **ctx 本身**（ContextVar）与事务**无关** ⇒ ⇒ ⇒ `__exit__` 一定会
+    reset（异常路径也走）⇒ ⇒ ⇒ ⇒ 上下文**不会泄漏到下一个请求**
+    ⇒ ⇒ ⇒ ⇒ 哪怕事务后来回滚了，ctx 也已经出栈。
+
+    ⚠️ **签名以本文件为准** ⇒ ⇒ ⇒ 早期计划里写的
+    `lineage_ctx(db, target_type, target_id)` 是**旧形状**（P1 计划文档里的
+    那一段）⇒ ⇒ ⇒ **现在没有** `db` / `target_type` / `target_id` 三个位置参数。
     """
 
     def __init__(

@@ -206,6 +206,17 @@ class ProjectTemplate(TimestampMixin, Base):
     )
     name: Mapped[str] = mapped_column(String(200))
     industry: Mapped[str | None] = mapped_column(String(50))
+    # ⚠️ **SQL 注释里的 7 个名字全是旧名**（`record_approval_config` /
+    # ⚠️ `stream_approval_config` / `signature_matrices` / `numbering_config` /
+    # ⚠️ `customer_approval_config` / `doc_no_config` / `equipment_type_codes_config`）
+    # ⚠️ ⇒ ⇒ ⇒ **真实**的 7 段（`schemas/project_template.py::ProjectTemplateConfig`）是
+    # ⚠️ ⇒ ⇒ ⇒ `record_approval` / `stream_approval` / `numbering` /
+    # ⚠️ ⇒ ⇒ ⇒ `customer_approval` / `signature_matrix` / `version_sequence` /
+    # ⚠️ ⇒ ⇒ ⇒ `reversal_role` ⇒ ⇒ ⇒ **对不上**（⇒ ⇒ ⇒ 正好证明这些旧名**没在用**）。
+    # ⚠️ **改注释 = 改 schema** ⇒ ⇒ ⇒ 要写迁移 ⇒ ⇒ ⇒ **不划算**
+    # ⚠️ ⇒ ⇒ ⇒ ⇒ 所以这里**只注明漂移**（TODO-091）⇒ ⇒ ⇒ 改 schema 留给迁移批。
+    # ⚠️ 另：`record_approval` 这个字段**已无消费方**（R-17 裁决把「记录侧多级
+    # ⚠️ 批准链」的定义源改成**项目绑定的签署矩阵**）⇒ ⇒ ⇒ 删它 = 破坏契约 ⇒ ⇒ ⇒ 交人裁。
     default_config_json: Mapped[dict] = mapped_column(
         JSONB,
         comment=(

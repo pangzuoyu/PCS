@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 129 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 133 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（71 条）⇒ ⇒ **已关闭**的 129 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（67 条）⇒ ⇒ **已关闭**的 133 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -36,10 +36,7 @@
 | `TODO-017` |  | P4 接入验收 e2e 从 1 扩到 4 |
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
-| `TODO-044` |  | Per-Batch QA Gate —— ⚠️ 闸门写在了错误的层级 |
 | `TODO-014` | 🟡 | 设备联动「设备同步中」前端标记（🟡 PARTIAL） |
-| `TODO-015` |  | lineage_ctx 事务回滚清理语义文档化 |
-| `TODO-023` |  | 计算函数签名约定写入 CLAUDE.md |
 | `bug-190` |  | `ConfigAsset` 的 category / updated_by / hash / tags 全是前端编的 |
 | `TODO-045` | 🟡 | `StrictColumns` 的数组形式不校验「段间路径」（🟡 已知边界，2026-10-19） |
 | `TODO-046` | 🟡 | 其它表的裸串词表尚未系统排查（🟡，2026-10-19） |
@@ -60,7 +57,6 @@
 | `TODO-111` | 🟡 | 物流详情三个端点的响应是**裸 dict / 裸 object 数组** ⇒ 前端手写本地类型 |
 | `TODO-115` | 🟢 | 多数物流在 `data_lineage` 里**没有行** ⇒ 血缘 Tab 显示 404 报错 |
 | `TODO-119` | 🟢 | 加锁读只泛化了**物流**一种记录型表 |
-| `TODO-120` | 🟢 | e2e 进批末闸门的**触发条件** |
 | `TODO-128` | 🟡 | 全测试迁移到 `strict_client` —— 默认 client **测不到守卫缺陷** |
 | `TODO-129` | 🟡 | 物流面**之外**的模块守卫覆盖审计 |
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
@@ -328,14 +324,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - **证据**: `package.json` 无 reactflow/dagre/elkjs 依赖；`PipeNetTopologyPage.tsx` 仍手写 SVG。
 - **Owner**: 待认领
 
-### TODO-044: Per-Batch QA Gate —— ⚠️ 闸门写在了错误的层级
-
-- **现状**: `gstack-qa` 在 `~/.claude/settings.json` 已 `"on"` ✓；`.gstack/qa-reports/` 6 份报告 ✓。
-- **⚠️ 问题**: 流程写在**全局** `~/.claude/CLAUDE.md`，项目根 `CLAUDE.md` grep 0 命中。
-  换机器/换人/重新 clone 即失效，实际靠人肉记忆维持，且无自动化钩子。
-- **修法**: 把闸门流程写进**项目根** `CLAUDE.md`（可入库、可 review），全局只留指针。
-- **Owner**: 待认领
-
 ### TODO-014: 设备联动「设备同步中」前端标记（🟡 PARTIAL）
 
 - **What**: ADR-0025 已声明 CHECKED 状态变化的 ≤5 分钟一致性窗口 + 「状态 CHECKED 但设备记录 STALE」中间态，
@@ -344,19 +332,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
   `grep -rn "设备同步|同步中|syncing" pcs-frontend/src/` **0 命中**。
 - **注意**: 这个窗口现在对用户**不可见** —— 用户看到「已 CHECKED 但设备显示 STALE」时无从判断是同步中还是出问题。
 - **Owner**: 待认领
-
-### TODO-015: lineage_ctx 事务回滚清理语义文档化
-
-- **What**: docstring + SPEC 说明 ctxmgr 内 entry 在 `session.rollback()` 时自动清理，P4 开发者无需手写清理。
-- **证据**: `app/services/lineage.py` / `lineage_extension.py` grep `rollback|回滚|事务` 0 命中。
-- **Owner**: 待认领
-
-### TODO-023: 计算函数签名约定写入 CLAUDE.md
-
-- **证据**: `docs/p4-template.md` 不存在；项目根 `CLAUDE.md` 无该章节。装饰器从 `kwargs["db"]` 取值，签名是硬契约。
-- **Owner**: 待认领
-
----
 
 ## bug-190: `ConfigAsset` 的 category / updated_by / hash / tags 全是前端编的
 
@@ -621,6 +596,17 @@ typecheck）。优先迁「零消费方」的（它们连棘轮都判死，会�
 **Depends on / blocked by:** 无（独立）。**归属：** 项目模板相关批次（PMS / P2）；
 **触发条件：** 下次改 `project_templates` 表 / 模板默认配置时一并删。
 
+### ⚠️ 2026-12-01 复核：**只剩「字段」那一半**（键与注释已无误导）
+
+| 原描述 | 实测（2026-12-01）|
+|---|---|
+| `default_config_json` 里有 `record_approval_config` 键 | ❌ **没有** —— `ProjectTemplateConfig` 的 7 段是 `record_approval` / `stream_approval` / `numbering` / `customer_approval` / `signature_matrix` / `version_sequence` / `reversal_role` ⇒ ⇒ ⇒ **键名都对不上** |
+| SQL 注释列的那 7 个名字 | ❌ **全是旧名** ⇒ ⚠️ **改注释 = 改 schema** ⇒ ⇒ ⇒ 要迁移 ⇒ ⇒ ⇒ **不划算** ⇒ ⇒ ⇒ 改为在**代码里注明**这处漂移 |
+| 字段 `ProjectTemplateConfig.record_approval` | ⚠️ **还在**（且**只有 schema 内部**引用它：与 `signature_matrix` 的互斥校验）⇒ ⇒ ⇒ **无消费方** ⇒ ⇒ ⇒ **删它 = 破坏契约** ⇒ ⇒ ⇒ ⇒ **交人裁** |
+
+⇒ ⇒ ⇒ **本条现在只剩「`record_approval` 这个无消费方的字段」** ⇒ ⇒ ⇒
+其余（键 · 注释的误导）**已处理**：键名对不上这件事**反而证明了**它没在用。
+
 ## TODO-092: ADMIN「角色分配」没有后端端点 🟡
 
 **What:** `GET /admin/users` / `PUT /admin/users/{id}/disable` /
@@ -833,34 +819,6 @@ select_stream_for_update()`（物流专用），但仓里还有别的记录型�
 `app/db/locking.py`（届时两个模块的需求是否一致已有答案）。
 
 **归属**：再下一批或独立 ADR（不急）。
-
-## TODO-120: e2e 进批末闸门的**触发条件** 🟢
-
-**现状**（2026-11-03 · P9B-3b D6 裁决 A）：7 个 e2e spec（现有 6 + P9B-3b 新增 1）
-**不进批末闸门**，理由是它们依赖 playwright 浏览器（本地未装时无法运行）。
-这与 PG 车道**处境类似** —— 但 PG 车道有 `scripts/pytest_pg.sh` 的 **fail-closed**
-（PG 没起 ⇒ 明确退出非零）。
-
-⚠️ **核实结论**（2026-11-03）：现有 6 个 spec 最后一次改动在 2026-10-04 ~ 10-28
-⇒ **近一个月内活跃**，且有 `fix(e2e): 17/17 全通过` 的提交 ⇒ **有人真的在跑**
-⇒ 「写完就忘」的腐化**尚未发生** ⇒ 本批不急着动闸门。
-
-**触发条件**（出现任一情况时，e2e 应进闸门）：
-1. 连续 3 批里，**批末 QA 阶段**发现 e2e 相关 bug（说明「靠人记得跑」失效）；
-2. 本仓**有了 CI**（与「不做 CI/CD」裁决冲突时需重新裁决）；
-3. 有人**主动发起**「e2e 腐化」专项（发现现有 spec 已经不可信）。
-
-**如果触发，怎么做**：
-- 新建 `pcs-frontend/scripts/run_e2e.sh`，**fail-closed**（浏览器没装 ⇒ 明确提示
-  + 非零退出）；
-- 在 `CLAUDE.md` §发布前检查加一行 `bash pcs-frontend/scripts/run_e2e.sh`
-  （**发布前检查**，不是「每批闸门」—— 这两个概念在 P9B-3 T0 已经区分过）。
-
-**为什么现在不做**：e2e 的「接线验证」是**低频**的（列表页不常改），而 PG 车道的
-「迁移 / 并发验证」是**每次改迁移都需要**的 ⇒ e2e 的紧迫性低一档。
-
-**归属**：触发时再做（本批不做 —— 它需要基础设施：fail-closed 脚本 + 发布前
-检查清单更新，与 T0 的 PG 车道同量级）。
 
 ## TODO-128: 全测试迁移到 `strict_client` —— 默认 client **测不到守卫缺陷** 🟡
 
@@ -2104,7 +2062,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（129 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（133 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2240,3 +2198,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-047` | advisory lock 跨进程不串行（Python hash 加盐）⇒ ⇒ ✅ 已闭（2026-12-01 · `f7a7ccc7` · 键改成**字符串** · 哈希交给 PG 的 `hashtext`（与 `acquire_equip_list_lock` 同款）⇒ ⇒ ⇒ 守卫：unit 5 例（**两个不同 PYTHONHASHSEED 子进程**实测 ⇒ 旧实现必红）+ **PG 车道** 1 例（真 PG 上 SQL 合法 + 两连接取同一把锁 ⇒ 第二个被挡住）） | 2026-12-01 |
 | `TODO-162` | 公式编辑器的参数表用了 antd `rowKey` 回调的 **index** 参数 ⇒ ⇒ ✅ 已闭（**早已修** · `be707f05` · rowKey 改成 `(r) => r.__rowKey`（内部 key · **不进**保存的载荷）+ **rowKey 棘轮**禁 index 型 ⇒ ⇒ ⇒ 复核：全仓 `rowKey={(_r, idx) …}` 0 命中） | 2026-11-17 |
 | `TODO-170` | `report_definitions.project_id` 是**死字段** ⇒ ⇒ ✅ 已闭（**人裁选项 ③** · `bc881fae` · 可见性**三态**（公司级 `project_id IS NULL` / 项目级 `project_id IS NOT NULL` ∧ 项目内授权）+ `ALL_USERS` 语义随 `project_id` 变 ⇒ ⇒ ⇒ ⚠️ 兄弟条 **TODO-174**（执行时的跨项目读）**仍开着**） | 2026-11-18 |
+| `TODO-044` | Per-Batch QA Gate —— ⚠️ 闸门写在了错误的层级 ⇒ ⇒ ✅ 已闭（**早已落地** · 闸门流程**已写进项目根 `CLAUDE.md`**（`# Per-Batch QA Gate（每批落地强制浏览器回归）` · 含流程 / 注意事项 / 现有报告）⇒ ⇒ ⇒ 全局只留指针 ⇒ ⇒ ⇒ 换机器 / 换人 / 重新 clone **不再失效**） | 2026-11-01 |
+| `TODO-023` | 计算函数签名约定写入 CLAUDE.md ⇒ ⇒ ✅ 已闭（2026-12-01 · 项目根 `CLAUDE.md` 新增「**计算函数的落库约定**」⇒ ⇒ ⇒ ⚠️ 复核发现**原文的前提已过期**：`@lineage()` 装饰器在 `app/` 里**零使用** ⇒ ⇒ ⇒ 生产收口**只有一条路** = `finalize_calc_record` ⇒ ⇒ ⇒ 文档按**实测口径**写（先 flush 再收口 · 缺列被拒 · ctx 块随事务回滚）） | 2026-12-01 |
+| `TODO-015` | lineage_ctx 事务回滚清理语义文档化 ⇒ ⇒ ✅ 已闭（2026-12-01 · `app/services/lineage.py::lineage_ctx` 的 docstring 写清：① ctx 块内写的血缘行**随事务一起回滚** ⇒ **不要手写清理** ② ctx 本身（ContextVar）**异常路径也一定 reset** ⇒ 不会泄漏 ③ **签名以本文件为准**（旧计划里的 `lineage_ctx(db, target_type, target_id)` 是**旧形状**）） | 2026-12-01 |
+| `TODO-120` | e2e 进批末闸门的**触发条件** ⇒ ⇒ ✅ 已闭（**触发条件已兑现**：①「连续 3 批里批末 QA 阶段发现 e2e 相关 bug」⇒ ⇒ ⇒ **真的发生了**（bug-2256 · E2E 车道红了三批才被发现）⇒ ⇒ ⇒ ⇒ 处置 = **E2E 车道进批末闸门**（`scripts/pytest_e2e.sh` · fail-closed）+ **TODO-222** 登记闸门清单） | 2026-12-01 |

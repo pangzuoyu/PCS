@@ -4942,3 +4942,52 @@ There is no guarantee that it will work as expected.
 
 ```python
 
+### TODO-044: Per-Batch QA Gate —— ⚠️ 闸门写在了错误的层级
+
+- **现状**: `gstack-qa` 在 `~/.claude/settings.json` 已 `"on"` ✓；`.gstack/qa-reports/` 6 份报告 ✓。
+- **⚠️ 问题**: 流程写在**全局** `~/.claude/CLAUDE.md`，项目根 `CLAUDE.md` grep 0 命中。
+  换机器/换人/重新 clone 即失效，实际靠人肉记忆维持，且无自动化钩子。
+- **修法**: 把闸门流程写进**项目根** `CLAUDE.md`（可入库、可 review），全局只留指针。
+- **Owner**: 待认领
+
+### TODO-015: lineage_ctx 事务回滚清理语义文档化
+
+- **What**: docstring + SPEC 说明 ctxmgr 内 entry 在 `session.rollback()` 时自动清理，P4 开发者无需手写清理。
+- **证据**: `app/services/lineage.py` / `lineage_extension.py` grep `rollback|回滚|事务` 0 命中。
+- **Owner**: 待认领
+
+### TODO-023: 计算函数签名约定写入 CLAUDE.md
+
+- **证据**: `docs/p4-template.md` 不存在；项目根 `CLAUDE.md` 无该章节。装饰器从 `kwargs["db"]` 取值，签名是硬契约。
+- **Owner**: 待认领
+
+---
+
+## TODO-120: e2e 进批末闸门的**触发条件** 🟢
+
+**现状**（2026-11-03 · P9B-3b D6 裁决 A）：7 个 e2e spec（现有 6 + P9B-3b 新增 1）
+**不进批末闸门**，理由是它们依赖 playwright 浏览器（本地未装时无法运行）。
+这与 PG 车道**处境类似** —— 但 PG 车道有 `scripts/pytest_pg.sh` 的 **fail-closed**
+（PG 没起 ⇒ 明确退出非零）。
+
+⚠️ **核实结论**（2026-11-03）：现有 6 个 spec 最后一次改动在 2026-10-04 ~ 10-28
+⇒ **近一个月内活跃**，且有 `fix(e2e): 17/17 全通过` 的提交 ⇒ **有人真的在跑**
+⇒ 「写完就忘」的腐化**尚未发生** ⇒ 本批不急着动闸门。
+
+**触发条件**（出现任一情况时，e2e 应进闸门）：
+1. 连续 3 批里，**批末 QA 阶段**发现 e2e 相关 bug（说明「靠人记得跑」失效）；
+2. 本仓**有了 CI**（与「不做 CI/CD」裁决冲突时需重新裁决）；
+3. 有人**主动发起**「e2e 腐化」专项（发现现有 spec 已经不可信）。
+
+**如果触发，怎么做**：
+- 新建 `pcs-frontend/scripts/run_e2e.sh`，**fail-closed**（浏览器没装 ⇒ 明确提示
+  + 非零退出）；
+- 在 `CLAUDE.md` §发布前检查加一行 `bash pcs-frontend/scripts/run_e2e.sh`
+  （**发布前检查**，不是「每批闸门」—— 这两个概念在 P9B-3 T0 已经区分过）。
+
+**为什么现在不做**：e2e 的「接线验证」是**低频**的（列表页不常改），而 PG 车道的
+「迁移 / 并发验证」是**每次改迁移都需要**的 ⇒ e2e 的紧迫性低一档。
+
+**归属**：触发时再做（本批不做 —— 它需要基础设施：fail-closed 脚本 + 发布前
+检查清单更新，与 T0 的 PG 车道同量级）。
+

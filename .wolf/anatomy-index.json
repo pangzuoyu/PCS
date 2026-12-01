@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T13:19:00.983Z",
+    "lastScanned": "2026-12-01T13:58:18.873Z",
     "fileCount": 1576,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "88266b61858b843419c88080d4d01de51cbd1e02a1456fb726f9a6a0eacf6402",
-    "storeUpdatedAt": "2026-12-01T13:19:00.997Z",
-    "rootHash": "21ed8d9e5ba91d59"
+    "renderedHash": "9453b28a2a6a44247d7d1873b156566321a0d2316893a6e45e72f29ee47d3aa9",
+    "storeUpdatedAt": "2026-12-01T13:58:18.888Z",
+    "rootHash": "ce51a61a3ecb97c1"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -769,11 +769,11 @@
     },
     "CLAUDE.md": {
       "description": "OpenWolf",
-      "tokens": 1960,
-      "hash": "4edac4c8032ee792",
-      "size": 12422,
-      "mtimeMs": 1795439247258.071,
-      "updatedAt": "2026-11-23T13:07:27.308Z",
+      "tokens": 2260,
+      "hash": "c0414fa21ab64f3b",
+      "size": 14299,
+      "mtimeMs": 1796133396147.7388,
+      "updatedAt": "2026-12-01T13:56:36.200Z",
       "source": "hook"
     },
     "CONTEXT.md": {
@@ -20786,11 +20786,11 @@
     },
     "pcs-backend/app/models/config_domain.py": {
       "description": "配置域 ORM 模型（公司/工程级共享配置）。",
-      "tokens": 4967,
-      "hash": "f2d70a4b669f03b2",
-      "size": 20006,
-      "mtimeMs": 1796129434074.464,
-      "updatedAt": "2026-12-01T12:50:34.125Z",
+      "tokens": 5184,
+      "hash": "ef61708e7887c109",
+      "size": 21116,
+      "mtimeMs": 1796133498824.6587,
+      "updatedAt": "2026-12-01T13:58:18.873Z",
       "source": "hook",
       "symbols": [
         {
@@ -20839,49 +20839,49 @@
           "name": "ProjectTemplate",
           "kind": "class",
           "startLine": 195,
-          "endLine": 260,
-          "tokens": 829
+          "endLine": 271,
+          "tokens": 1045
         },
         {
           "name": "PipeClass",
           "kind": "class",
-          "startLine": 261,
-          "endLine": 301,
+          "startLine": 272,
+          "endLine": 312,
           "tokens": 530
         },
         {
           "name": "ProjectPipeClass",
           "kind": "class",
-          "startLine": 302,
-          "endLine": 331,
+          "startLine": 313,
+          "endLine": 342,
           "tokens": 305
         },
         {
           "name": "NumberingTemplate",
           "kind": "class",
-          "startLine": 332,
-          "endLine": 362,
+          "startLine": 343,
+          "endLine": 373,
           "tokens": 403
         },
         {
           "name": "DocNoSequence",
           "kind": "class",
-          "startLine": 363,
-          "endLine": 389,
+          "startLine": 374,
+          "endLine": 400,
           "tokens": 258
         },
         {
           "name": "ToeConversionFactor",
           "kind": "class",
-          "startLine": 390,
-          "endLine": 413,
+          "startLine": 401,
+          "endLine": 424,
           "tokens": 337
         },
         {
           "name": "PipeClassImportPreview",
           "kind": "class",
-          "startLine": 414,
-          "endLine": 438,
+          "startLine": 425,
+          "endLine": 449,
           "tokens": 308
         }
       ]
@@ -44192,11 +44192,11 @@
     },
     "pcs-backend/app/services/lineage.py": {
       "description": "血缘追踪（Sprint 3）。",
-      "tokens": 3101,
-      "hash": "ec1bc5fc8e3d1450",
-      "size": 11770,
-      "mtimeMs": 1794353918185.6694,
-      "updatedAt": "2026-11-10T23:38:38.233Z",
+      "tokens": 3315,
+      "hash": "0b437c6679e91076",
+      "size": 13105,
+      "mtimeMs": 1796133332706.1567,
+      "updatedAt": "2026-12-01T13:55:32.754Z",
       "source": "hook",
       "symbols": [
         {
@@ -44217,42 +44217,42 @@
           "name": "LineageTracker",
           "kind": "class",
           "startLine": 88,
-          "endLine": 240,
-          "tokens": 1330
+          "endLine": 242,
+          "tokens": 1395
         },
         {
           "name": "lineage",
           "kind": "fn",
-          "startLine": 241,
-          "endLine": 284,
+          "startLine": 243,
+          "endLine": 286,
           "tokens": 494
         },
         {
           "name": "lineage_ctx",
           "kind": "class",
-          "startLine": 285,
-          "endLine": 324,
-          "tokens": 327
+          "startLine": 287,
+          "endLine": 341,
+          "tokens": 475
         },
         {
           "name": "_resolve_session",
           "kind": "fn",
-          "startLine": 325,
-          "endLine": 332,
+          "startLine": 342,
+          "endLine": 349,
           "tokens": 75
         },
         {
           "name": "_resolve_actor",
           "kind": "fn",
-          "startLine": 333,
-          "endLine": 340,
+          "startLine": 350,
+          "endLine": 357,
           "tokens": 64
         },
         {
           "name": "_iter_records",
           "kind": "fn",
-          "startLine": 341,
-          "endLine": 356,
+          "startLine": 358,
+          "endLine": 373,
           "tokens": 85
         }
       ]

@@ -88,6 +88,38 @@ For the full operating protocol (session handoff, memory discipline, bug logging
      那条延迟迁移得有人手写，否则 DB 上压根没这个约束（`projects` 曾整表零外键，
      bug-146）。
 
+## 计算函数的**落库约定**（血缘 + 哈希 · TODO-023）
+
+⚠️ **实测口径**（2026-12-01 复核）：`@lineage()` **装饰器在 `app/` 里零使用**
+⇒ ⇒ ⇒ 生产里计算结果的收口**只有一条路** ⇒ ⇒ ⇒ **`finalize_calc_record`**
+（`app/services/calc_lineage.py`）：
+
+```python
+await finalize_calc_record(
+    db,                       # ← AsyncSession（**同一个**事务）
+    record,                   # ← 刚落库的 ORM 行（**已 flush** ⇒ hash 才算得对）
+    source_stream_ids=[...],  # ← 本次计算读了哪些物流（血缘的「上游」）
+    formula_version="...",     # ← 公式版本（进 change_diff）
+)
+```
+
+⇒ ⇒ ⇒ 它做**三件事**：`record_hash`（并发令牌）· `data_lineage` 血缘行 ·
+审计列（`stale_resolution_path` / `hash_changed` / `changed_fields`）
+⇒ ⇒ ⇒ **ADR-0031 唯一的收口入口** ⇒ ⇒ ⇒ 别的路径**不许**自己算 hash。
+
+⚠️ **必须先 flush 再收口** ⇒ ⇒ ⇒ hash 读的是**库里的值**（不是内存里的旧值）
+⇒ ⇒ ⇒ `record` 刚 `add` 完就调 ⇒ ⇒ ⇒ 算出来的 hash **是错的**。
+
+⚠️ **缺 `record_hash` 列的表会被拒** ⇒ ⇒ ⇒ 抛带模型名的 `TypeError`
+（不是裸 `AttributeError`）⇒ ⇒ ⇒ 新表要接收口 ⇒ ⇒ ⇒ **先补列**
+⇒ ⇒ ⇒ ⇒ 注册表 `RECORD_TYPE_REGISTRY` **只是「名字 → 类」的映射**
+⇒ ⇒ ⇒ ⇒ **在表里 ≠ 能收口**（见 `calc_lineage.py` 的 docstring）。
+
+⚠️ **多步来源**用 `lineage_ctx(sources=..., parent_lineage_id=...)`
+⇒ ⇒ ⇒ **没有** `db` / `target_type` / `target_id` 三个位置参数（旧计划文档里
+那一段是**旧形状**）⇒ ⇒ ⇒ 且 ctx 块内写的血缘行**随事务一起回滚**
+⇒ ⇒ ⇒ **不要手写清理**（见 `app/services/lineage.py::lineage_ctx`）。
+
 ## 物流面项目守卫（部署前置 · 2026-11-09 起）
 
 物流的 **20 个端点/路径**已补上**项目级访问守卫** ⇒ **任何没有 `UserProject`
