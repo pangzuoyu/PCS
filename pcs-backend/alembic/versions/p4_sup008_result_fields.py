@@ -305,7 +305,7 @@ def downgrade() -> None:
     design_stage 跨 3 表 + two_phase_results 整表逆向清理。倒序 DROP 便于排查。
     """
     # 反向：先删表/列，再 drop enum
-    op.drop_table("two_phase_results")
+    op.drop_table("two_phase_results", if_exists=True)
 
     for table in ("vessel_results", "psv_results", "pump_results"):
         op.drop_column(table, "design_stage")

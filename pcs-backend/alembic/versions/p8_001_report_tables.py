@@ -57,7 +57,9 @@ def upgrade() -> None:
         sa.UniqueConstraint("report_type", "project_id", "version",
                            name="uq_report_styles_scope_version"),
     )
-    op.create_index("ix_report_styles_report_type", "report_styles", ["report_type"])
+    op.create_index(
+        "ix_report_styles_report_type", "report_styles", ["report_type"], if_not_exists=True
+    )
 
     # --- report_files --------------------------------------------------------
     op.create_table(
@@ -85,8 +87,10 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("report_file_id", name="pk_report_files"),
         sa.UniqueConstraint("content_hash", name="uq_report_files_content_hash"),
     )
-    op.create_index("ix_report_files_project_id", "report_files", ["project_id"])
-    op.create_index("ix_report_files_status", "report_files", ["status"])
+    op.create_index(
+        "ix_report_files_project_id", "report_files", ["project_id"], if_not_exists=True
+    )
+    op.create_index("ix_report_files_status", "report_files", ["status"], if_not_exists=True)
 
     # --- report_definitions --------------------------------------------------
     op.create_table(
@@ -110,7 +114,9 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("def_id", name="pk_report_definitions"),
         sa.UniqueConstraint("project_id", "name", name="uq_report_definitions_project_name"),
     )
-    op.create_index("ix_report_definitions_status", "report_definitions", ["status"])
+    op.create_index(
+        "ix_report_definitions_status", "report_definitions", ["status"], if_not_exists=True
+    )
 
     # --- report_execution_logs ----------------------------------------------
     op.create_table(
@@ -130,7 +136,9 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=True),
         sa.PrimaryKeyConstraint("log_id", name="pk_report_execution_logs"),
     )
-    op.create_index("ix_report_execution_logs_def_id", "report_execution_logs", ["def_id"])
+    op.create_index(
+        "ix_report_execution_logs_def_id", "report_execution_logs", ["def_id"], if_not_exists=True
+    )
 
 
 def downgrade() -> None:

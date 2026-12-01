@@ -57,4 +57,4 @@ def downgrade():
     业务：与 upgrade 互逆；空冷器/管壳式换热器模板列定义 + TEMA 类型 + 版本管理
     数据全清。
     """
-    op.drop_table("htri_template_schemas")
+    op.drop_table("htri_template_schemas", if_exists=True)
