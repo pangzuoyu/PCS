@@ -19,9 +19,9 @@
 | **F4-T4 回滚演练** | ① 代码：`git revert` **真跑过**（新克隆 ⇒ ⇒ ⇒ **两个坑**：缺 `user.email` + 失败留**半截还原** ⇒ ⇒ ⇒ 第二次报「本地修改将被覆盖」）⇒ ⇒ ⇒ ② 镜像：**v2 → v1 → v2** 换 tag 真跑 ⇒ ⇒ ⇒ 每次 `/api/v1/health` 200 + `database:up` ⇒ ⇒ ⇒ ③ 两个旧 tag 都留着（`pre-f4` / `fixcheck`）⇒ ⇒ ⇒ 全部写进 `RUNBOOK` §3.6 |
 | **F4-T5 迁移演练** | **隔离 schema**（`mig_drill`）上 `upgrade head`（146 条 · EXIT=0 · 109 表）⇒ ⇒ ⇒ `downgrade -1`（直查 revision 变了）⇒ ⇒ ⇒ 再 `upgrade head` ⇒ ⇒ ⇒ ⚠️ **`downgrade base` 走不到底**（第 116 条 `NotImplementedError`：PG enum 不可逆）⇒ ⇒ ⇒ ✅ 但**失败整个回滚**（PG 事务性 DDL）⇒ ⇒ ⇒ **不留半截 schema** ⇒ ⇒ ⇒ 146 条里 143 有动作 / 3 是 `pass` / 1 显式拒绝 |
 | **F4-T6 证据落盘** | `docs/production-readiness-F4-evidence.md`（**每项「命令 + 输出 + 结论」** · 严格区分「真跑过」/「按步骤跑通」）⇒ ⇒ ⇒ `RUNBOOK` §3.6 的「⚠️ 未验」全换成实测结论 |
-| **顺带** | 🔴 **E2E 车道自 2026-11-23 起红**（P10-I 的 publish 补洞 ⇒ 用例没跟）⇒ ⇒ ⇒ **三批没人看见**（批末闸门只跑默认车道）⇒ ⇒ ⇒ 用例修好（`shared_with: "ALL_USERS"` · **产品规则没动**）⇒ ⇒ ⇒ **40 passed** ⇒ ⇒ ⇒ **TODO-222**（闸门清单要逐条列名字）· bug-2256/2257/2258/2259 |
+| **顺带** | 🔴 **E2E 车道自 2026-11-23 起红**（P10-I 的 publish 补洞 ⇒ 用例没跟）⇒ ⇒ ⇒ **三批没人看见**（批末闸门只跑默认车道）⇒ ⇒ ⇒ 用例修好（`shared_with: "ALL_USERS"` · **产品规则没动**）⇒ ⇒ ⇒ **40 passed** ⇒ ⇒ ⇒ **TODO-222**（闸门清单要逐条列名字）· 🔴 **`uv.lock` 里全是镜像 URL**（`registry` + **包体 URL**）⇒ ⇒ ⇒ 违反「不写死镜像源」⇒ ⇒ ⇒ `docker build --frozen` 会去镜像拉包 ⇒ ⇒ ⇒ ⇒ 改回**官方域名**（含 P10-E 的 12 处旧债）⇒ ⇒ ⇒ diff 3697 → **366 行** ⇒ ⇒ ⇒ **新守卫 5 例** · bug-2256/2257/2258/2259/2260 |
 
-**闸门**：后端 **6294 passed**（+18）· 视觉 **4 passed** · PG 车道 **48 passed** · E2E 车道 **40 passed**（修后）
+**闸门**：后端 **6310 passed**（+34）· 视觉 **4 passed** · PG 车道 **48 passed** · E2E 车道 **40 passed**（修后）
 · 前端 **131 files / 1162 passed** · typecheck / lint clean · 文档闸 exit 0 · 台账闸 exit 0（83 开着）·
 SAST 闸 exit 0 · 镜像扫描 exit 0 · 浏览器回归 **7 条路由全通 · 控制台无 error · 网络无 404**（只有 React Router v7 future flag 警告 ⇒ ⇒ ⇒ 那是 TODO-220 的可见信号）
 

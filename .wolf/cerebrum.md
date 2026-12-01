@@ -57,7 +57,7 @@
 | **B 数据 · 迁移 · 事务** | 22 | savepoint / get-or-create / 加锁 / FOR UPDATE / populate_existing / 回滚 / expire / 迁移 / FK / 唯一约束 / 布尔 / 硬上限 / project_id |
 | **C 测试 · 守门 · 假绿** | 30 | 假绿 / 变异 / 观测 / 正向对照 / strict_client / SQLite / 注释骗人 / docstring / 守卫 / 断言 / 到达 / inode / **棘轮自己有洞** / **变异要跑对文件** / **错位** / **两份真相** |
 | **D 前端 · 契约派生 · 可空性** | 17 | 词表 / 契约派生 / mock / 可空性 / rowKey / 选中集 / 权威 / 类型检查 / 手写类型 / or 兜底 / **DeepKeys 被数组污染** |
-| **E 工具 · 命令 · 浏览器** | 9 (+5 延伸) | 退出码 / 管道 / CI 步骤 / 基线 / page.goto / @eN / 空转 / 门禁 / **抓不到 ≠ 没发生** / URL 过滤 / 掉登录 / **uv lock 镜像** / pypi / **缩进不是结构** |
+| **E 工具 · 命令 · 浏览器** | 9 (+6 延伸) | 退出码 / 管道 / CI 步骤 / 基线 / page.goto / @eN / 空转 / 门禁 / **抓不到 ≠ 没发生** / URL 过滤 / 掉登录 / **uv lock 镜像** / pypi / **缩进不是结构** |
 | **F 流程 · 断言 · 协作** | 15 | 断言前先实测 / grep 既存 / 口径 / 评审结论 / 落点 / 逃生口 / 反向变更 / 真实可判定 |
 | **G 领域 · 技术速查** | 10 (+1 指针) | Alias / chemicals / IAPWS / PropertyAutoCompleter / JSONB / mixin 必填 / API 520 / GB/T 12241 / Two-Point Omega / SIM 范围 |
 
@@ -1583,6 +1583,24 @@ server ⇒ 「真后端」用例**打到 MSW** ⇒ **假绿**（看着通过，�
 
 ⇒ ⇒ ⇒ **通用形状**：**「0 条发现」先问「读到了吗」** ⇒ ⇒ ⇒
 ⇒ ⇒ ⇒ 判据要有**「空清单 ⇒ 报错」**这条（扫出 0 个包不许「通过」）。
+
+
+#### **`files.pythonhosted.org` 从 docker 的 **bridge 网络**拉不动 ⇒ ⇒ ⇒ 手工 `docker build` 必须 `--network host`**（2026-12-01 · P10-F · F4-T2 · bug-2260）
+
+锁里的包体 URL 指的是**官方域名** `files.pythonhosted.org`（⇒ ⇒ ⇒ 「不写死镜像源」的正解）
+⇒ ⇒ ⇒ 而 `docker build` 默认走 **bridge** 网络 ⇒ ⇒ ⇒ 实测**从 bridge 拉不动**
+⇒ ⇒ ⇒ 构建被**静默中断**（日志停在 `Downloading …` 那一行 ⇒ ⇒ ⇒ 没有报错 ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ **看起来像「构建卡住」**，实际是**网络不通**）
+⇒ ⇒ ⇒ ⇒ ⇒ **`--network host` 就正常**（宿主到 CDN 可达）。
+
+⚠️ **两个已存在的正确做法**（别重复踩）：
+① `docker-compose.yml` 的 `build.network: host` ✔（早就这么设了）
+② `Dockerfile` 头部的**用法注释**以前**没写** `--network host` ⇒ ⇒ ⇒ **已补**（2026-12-01）。
+
+⚠️ **顺带**：本机 `pypi.org/simple` **不可达** ⇒ ⇒ ⇒ `uv lock` 只能带
+`UV_INDEX_URL=…/mirrors.aliyun.com/pypi/simple/` 跑 ⇒ ⇒ ⇒ ⇒ **写出来的锁会带镜像 URL**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **必须按三步配方回改**（镜像解析 → **URL 改回官方** → **只搬变更的包块**）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 细节见本节上面那条（§E 的 `uv lock` 条目）。
 
 
 ### F 流程 · 断言 · 协作

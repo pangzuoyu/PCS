@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T04:16:01.026Z",
-    "fileCount": 1558,
+    "lastScanned": "2026-12-01T04:36:14.667Z",
+    "fileCount": 1559,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "42e4db5f28c42581b3a9c84e4c8cf44c4c50bd4f883d80fea483cc00dd951721",
-    "storeUpdatedAt": "2026-12-01T04:16:01.039Z",
-    "rootHash": "4e654576046dde81"
+    "renderedHash": "79cc02a99175fd273279c564938f90c84eb4deb0a8fa5da5656ee7400ff78e26",
+    "storeUpdatedAt": "2026-12-01T04:36:14.681Z",
+    "rootHash": "d213e08f08865afb"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -48729,11 +48729,11 @@
     },
     "docs/superpowers/plans/2026-11-17-p10-batch-f-production-readiness.md": {
       "description": "P10-F 实施计划：生产就绪评审（10.7）· 2026-11-17",
-      "tokens": 19491,
-      "hash": "ef1a74aa865aceca",
-      "size": 119075,
-      "mtimeMs": 1795402872098.6963,
-      "updatedAt": "2026-11-23T03:01:12.151Z",
+      "tokens": 20193,
+      "hash": "40cd41b9f8855302",
+      "size": 123478,
+      "mtimeMs": 1796098821697.6875,
+      "updatedAt": "2026-12-01T04:20:21.750Z",
       "source": "hook"
     },
     "docs/ce-code-review/20261117-013829-7e9fbabe/hermes-adjudication.md": {
@@ -53186,11 +53186,11 @@
     },
     "pcs-backend/Dockerfile": {
       "description": "Docker container definition",
-      "tokens": 1977,
-      "hash": "8d60c5656dc27496",
-      "size": 11527,
-      "mtimeMs": 1796049303513.5537,
-      "updatedAt": "2026-11-30T14:35:03.566Z",
+      "tokens": 2310,
+      "hash": "4e86d7f3d8a0d478",
+      "size": 13728,
+      "mtimeMs": 1796099753565.4495,
+      "updatedAt": "2026-12-01T04:35:53.616Z",
       "source": "hook"
     },
     "pcs-backend/scripts/compose_lane_lock.sh": {
@@ -56530,21 +56530,67 @@
     },
     "docs/production-readiness-F4-evidence.md": {
       "description": "P10-F · F4 证据档（生产就绪 · **技术项**）· 2026-12-01",
-      "tokens": 4205,
-      "hash": "cb5c06c079d2125f",
-      "size": 24688,
-      "mtimeMs": 1796098547363.4592,
-      "updatedAt": "2026-12-01T04:15:47.416Z",
+      "tokens": 4583,
+      "hash": "409a58f4e32d14d3",
+      "size": 27147,
+      "mtimeMs": 1796099774611.3494,
+      "updatedAt": "2026-12-01T04:36:14.667Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f4.md": {
       "description": "QA 报告 —— PCS 后端 + 前端 · P10-F「F4 批（生产就绪 · 技术项）」",
-      "tokens": 916,
-      "hash": "d53439f462ce4544",
-      "size": 5497,
-      "mtimeMs": 1796098526623.5251,
-      "updatedAt": "2026-12-01T04:15:26.678Z",
+      "tokens": 1003,
+      "hash": "c0043e7b600ea73f",
+      "size": 6116,
+      "mtimeMs": 1796099268385.3704,
+      "updatedAt": "2026-12-01T04:27:48.434Z",
       "source": "hook"
+    },
+    "pcs-backend/tests/architecture/test_lock_no_third_party_index.py": {
+      "description": "`uv.lock` 里**不许有第三方索引/镜像 URL**（P10-F · F4-T2 收尾）。",
+      "tokens": 699,
+      "hash": "704664c96b80bf30",
+      "size": 3447,
+      "mtimeMs": 1796099168021.1924,
+      "updatedAt": "2026-12-01T04:26:08.074Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_lock_text",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 48,
+          "tokens": 32
+        },
+        {
+          "name": "test_lock_has_no_third_party_registry",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 61,
+          "tokens": 104
+        },
+        {
+          "name": "test_lock_has_no_third_party_package_urls",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 71,
+          "tokens": 109
+        },
+        {
+          "name": "test_lock_has_no_known_mirror_hosts",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 76,
+          "tokens": 46
+        },
+        {
+          "name": "test_lock_still_has_real_packages",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 81,
+          "tokens": 53
+        }
+      ]
     }
   }
 }
