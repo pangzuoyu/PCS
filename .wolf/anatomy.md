@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T16:44:43.661Z
-> Files: 1578 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T16:46:34.033Z
+> Files: 1579 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1882,6 +1882,7 @@
 - `test_db_guard.py` — 目标库白名单守卫（P10-B 评审 #8 · P1）。 (~1278 tok)
 - `test_outbound_ai_client.py` — `AINotImplementedError` + 全局 501 handler + `OutboundAIClient`（P10-A · Task T8）。 (~1123 tok)
 - `test_pcs_error_unified.py` — **全仓只有一个 `PcsError`**（TODO-089）。 (~1134 tok)
+- `test_validation_echo_truncation.py` — 422 信封的**回显深度截断**（TODO-151 · bug-2161）。 (~746 tok)
 
 ## pcs-backend/tests/db/
 
