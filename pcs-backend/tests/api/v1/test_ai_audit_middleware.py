@@ -327,13 +327,13 @@ async def test_deeply_nested_body_still_leaves_an_audit_row(
 ) -> None:
     """⚠️ **评审 #17** —— 深层嵌套 body ⇒ **审计行照写**（不被异常打断）。
 
-    ⚠️ 这里的响应码可能是 **500** —— 但**不是审计路径造成的**：
-    FastAPI 的 422 信封会把**整个非法输入**回显出来 ⇒ `jsonable_encoder`
-    对 ~1000 层嵌套**自己**就 `RecursionError` ⇒ 500。
-    那是**既有的**通用缺陷（任何端点收到深层 JSON 都一样），与本批无关
-    ⇒ 已登记 bug-2161 / TODO-151。
+    ⚠️ 这里的响应码**现在是 422**（2026-12-02 修 · TODO-151）：FastAPI 的 422
+    信封原本把**整个非法输入**回显出来 ⇒ `jsonable_encoder` 对 ~1000 层嵌套
+    **自己**就 `RecursionError` ⇒ 500（bug-2161）⇒ ⇒ ⇒ 现在**回显前先截断深度**
+    ⇒ ⇒ ⇒ 状态码回到 **422** ⇒ ⇒ ⇒ ⇒ 跨端点的回归用例见
+    `tests/core/test_validation_echo_truncation.py`。
 
-    ⇒ 本用例只钉 #17 的契约：**审计行必须落**（异常不得逃出审计记录路径）。
+    ⇒ 本用例钉 #17 的契约：**审计行必须落**（异常不得逃出审计记录路径）。
     """
     payload = "[" * 1000 + "]" * 1000
 
@@ -345,15 +345,15 @@ async def test_deeply_nested_body_still_leaves_an_audit_row(
         )
         status = resp.status_code
     except RecursionError:
-        # ⚠️ **既有的**通用缺陷（bug-2161）：FastAPI 的 422 信封会把**整个
-        # 非法输入**回显 ⇒ `jsonable_encoder` 对 ~1000 层嵌套自己就
-        # `RecursionError` ⇒ 异常**逃出 app**（任何端点收到深层 JSON 都一样，
-        # 与本批无关）。⇒ 这里只关心：**审计路径没被它打断**。
+        # ⚠️ **不该再走到这里**（回显已截断）⇒ ⇒ ⇒ 走到 ⇒ ⇒ ⇒ 修法失效
         status = 500
 
     assert recorded_audits, "深层 body 也必须留审计行"
-    assert recorded_audits[-1]["status_code"] in (422, 500), recorded_audits[-1]
-    assert status < 600
+    assert recorded_audits[-1]["status_code"] == 422, recorded_audits[-1]
+    assert status == 422, (
+        f"深层 body 拿到 {status}（应为 422）⇒ ⇒ ⇒ 422 回显没被截断 ⇒ ⇒ ⇒ "
+        "编码器 RecursionError ⇒ ⇒ ⇒ 异常逃出 app"
+    )
 
 
 async def test_audit_hash_is_computed_off_the_event_loop(

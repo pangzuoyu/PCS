@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T16:44:43.661Z",
-    "fileCount": 1578,
+    "lastScanned": "2026-12-01T16:46:34.033Z",
+    "fileCount": 1579,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "03bdebdff01ffe77567b27f1473ac50f16d156a823f81e4592ac8a61c25fc5d9",
-    "storeUpdatedAt": "2026-12-01T16:44:43.675Z",
-    "rootHash": "53672970ca822222"
+    "renderedHash": "8fe811913f7028083e1ffb34ef74b7e27b7db8f88eec21600033650003bffa59",
+    "storeUpdatedAt": "2026-12-01T16:46:34.047Z",
+    "rootHash": "04141848ddf3d707"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -57109,6 +57109,38 @@
       "mtimeMs": 1796134430766.4678,
       "updatedAt": "2026-12-01T14:13:50.816Z",
       "source": "hook"
+    },
+    "pcs-backend/tests/core/test_validation_echo_truncation.py": {
+      "description": "422 信封的**回显深度截断**（TODO-151 · bug-2161）。",
+      "tokens": 746,
+      "hash": "278fe52b23621406",
+      "size": 3534,
+      "mtimeMs": 1796143593982.056,
+      "updatedAt": "2026-12-01T16:46:34.033Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_deep",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 38,
+          "tokens": 48
+        },
+        {
+          "name": "TestTruncateDeep",
+          "kind": "class",
+          "startLine": 39,
+          "endLine": 66,
+          "tokens": 299
+        },
+        {
+          "name": "test_deep_body_gives_422_not_500",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 88,
+          "tokens": 211
+        }
+      ]
     }
   }
 }

@@ -31,6 +31,38 @@ logger = logging.getLogger(__name__)
 _RBAC_DENIED_LIMIT = 5
 _RBAC_DENIED_WINDOW_S = 60.0
 
+#: 422 回显的**嵌套深度上限**（TODO-151 · bug-2161）。
+#: ⚠️ FastAPI 在请求体不合法时把**整个非法输入**回显进 422 信封
+#: ⇒ ⇒ ⇒ `jsonable_encoder` 对 ~1000 层嵌套**自己**就 `RecursionError`
+#: ⇒ ⇒ ⇒ 异常**逃出 app** ⇒ ⇒ ⇒ 客户端拿到 **500**（而不是 422）。
+#: ⇒ ⇒ ⇒ 修法 = **回显前先截断深度**（不是改编码器 ⇒ ⇒ ⇒ 那是全局行为）。
+_VALIDATION_ECHO_MAX_DEPTH = 8
+
+
+def _truncate_deep(
+    value: Any, *, max_depth: int = _VALIDATION_ECHO_MAX_DEPTH, _depth: int = 0
+) -> Any:
+    """把**深层嵌套**的值截断成占位符 ⇒ ⇒ ⇒ 编码器不会再 RecursionError。
+
+    ⚠️ **只截深度，不改内容** ⇒ ⇒ ⇒ 校验错误的位置/类型/消息**原样保留**
+    ⇒ ⇒ ⇒ 只丢掉「非法输入**长什么样**」的深层部分（那部分对客户端无用，
+    但对**编码器**是致命的）。
+
+    ⚠️ 递归**有界**（`max_depth`）⇒ ⇒ ⇒ 本函数自己也不会 RecursionError。
+    """
+    if _depth >= max_depth:
+        return "<truncated: too deep>"
+    if isinstance(value, dict):
+        return {
+            k: _truncate_deep(v, max_depth=max_depth, _depth=_depth + 1)
+            for k, v in value.items()
+        }
+    if isinstance(value, (list, tuple)):
+        return [
+            _truncate_deep(v, max_depth=max_depth, _depth=_depth + 1) for v in value
+        ]
+    return value
+
 
 async def _audit_target_is_lane() -> bool:
     """pytest 下：审计行**只**写「车道隔离上下文」（P10-B 评审 #10）。
@@ -319,7 +351,9 @@ def install_exception_handlers(app: FastAPI) -> None:
             content=ErrorResponse(
                 code="VALIDATION_ERROR",
                 message="request validation failed",
-                detail=jsonable_encoder(exc.errors()),
+                # ⚠️ **回显前先截断深度**（TODO-151）—— 否则深层 body ⇒
+                # ⇒ ⇒ ⇒ `jsonable_encoder` 自己 RecursionError ⇒ ⇒ ⇒ 500
+                detail=jsonable_encoder(_truncate_deep(exc.errors())),
                 trace_id=getattr(request.state, "trace_id", ""),
             ).model_dump(),
         )
