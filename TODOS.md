@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 127 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 129 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（73 条）⇒ ⇒ **已关闭**的 127 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（71 条）⇒ ⇒ **已关闭**的 129 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -79,9 +79,7 @@
 | `TODO-153` | 🟡 | AUTH-E2E-11/12（`TEST_VIEWER` 看测试报告页） |
 | `TODO-154` | 🟢 | E2E 流程级数据落在 `pcs_pgtest` 的 public schema |
 | `TODO-155` | 🟡 | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） |
-| `TODO-162` | 🟡 | 公式编辑器的参数表用了 antd `rowKey` 回调的 **index** 参数 |
 | `TODO-167` | 🟡 | 前端还有别处把**占位常量**当真项目 id 用 |
-| `TODO-170` | 🟠 | `report_definitions.project_id` 是**死字段**（数据模型说项目级 · 授权说创建人级） |
 | `TODO-177` | 🟢 | **公司级模板（`project_id IS NULL`）当前不可执行**（已知限制） |
 | `TODO-184` | 🟢 | `GET /report/styles` 的 `project_id` 是**死参数** |
 | `TODO-192` | 🟠 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批） |
@@ -1278,48 +1276,6 @@ job 被 ARQ 当场判死），这两条断言**照样绿**。
 ⇒ 补法：在 E2E 车道里真起 Redis + `app/workers/worker.py` ⇒ 走完整链路
 ⇒ **一次补两条**（AI 审计 + 报表生成）⇒ 别只补 AI 审计那条。
 
-## TODO-162: 公式编辑器的参数表用了 antd `rowKey` 回调的 **index** 参数 🟡
-
-**现状**（2026-11-17 · P10-B 评审 #7 的路由扫描撞出来的）：
-
-`src/pages/config/FormulaEditorPage.tsx:241` 写
-`rowKey={(_r, idx) => String(idx)}` ⇒ antd **5.29 起弃用**回调的 `index`
-参数 ⇒ 控制台出**错误级**告警：
-
-```
-[antd: Table] `index` parameter of `rowKey` function is deprecated.
-There is no guarantee that it will work as expected.
-```
-
-⚠️ **当前不炸**（antd 5 仍会传 index）⇒ 但 antd 6 可能**移除** ⇒ ⇒
-参数表的行 key 会变成 `undefined` ⇒ 行渲染错乱。
-
-⚠️ **为什么不能简单改成 `rowKey={(r) => r.name}`** —— 参数行的 `name`
-**允许为空**（新建的行）且**允许重复** ⇒ antd 会报「Duplicate row key」
-⇒ 换成另一种告警。⇒ ⇒ 仓里已有同款解法
-（`src/pages/sim/tabs/StreamStatePointsTab.tsx`：**取数时**把 key 算好 ⇒
-`rowKey="key"` 用字符串形式）⇒ 参数表要改成同款（**给每行一个内部 key**
-⇒ ⚠️ 不能加进 `FormulaParam` 公开形状 ⇒ 会漏进保存的载荷）。
-
-**何时做**：**P10-C**（前端改造）⇒ 改造后**删掉**路由扫描里那条白名单
-（`e2e/real_backend_route_sweep.spec.ts::ALLOWED_CONSOLE_ERRORS`）。
-
-**归属**：P10-C
-
-**2026-11-17 · P10-F 的 F2-T4 关闭** ⇒ ⇒ **根因已消除**（不是「页面改好了」）：
-
-- **组件**：`FormulaEditorPage` 的参数表 `rowKey` 改成**只收一个参数**的回调
-  （`rowKey={(r) => r.__rowKey}`）⇒ ⇒ 行**自带稳定 key**（内部类型
-  `EditableParam`）⇒ ⇒ **出参时剥掉**（`toPublicEditor`）⇒ ⇒
-  `FormulaEditor`（公开形状 / 保存的载荷）**不受影响** ⇒ ⇒ **无契约变化**。
-- **棘轮**：`tests/pages/rowKey_contract.test.ts` 扩展到**函数形式**
-  ⇒ ⇒ 判据 = **回调的参数个数**（antd 的告警判据是 `rowKey.length > 1`
-  ⇒ ⇒ **参数叫 `i` / `pos` 也一样告警** ⇒ ⇒ 断名字不够）⇒ ⇒
-  ⇒ **一处复发即红**（而不是一页一断言）。
-- **白名单**：`ALLOWED_CONSOLE_ERRORS` **删掉那条** ⇒ ⇒ 现在这张表
-  **是空的** ⇒ ⇒ 真后端通道的路由扫描**照旧全绿** ⇒ ⇒
-  ⇒ 这就是「组件修好后删白名单条目」这条纪律的**验证本身**。
-
 ## TODO-167: 前端还有别处把**占位常量**当真项目 id 用 🟡
 
 **现状**（2026-11-17 · P10-F 的 F2-T2 期间发现）：
@@ -1376,15 +1332,6 @@ There is no guarantee that it will work as expected.
 
 ---
 
-## TODO-170: `report_definitions.project_id` 是**死字段**（数据模型说项目级 · 授权说创建人级）🟠
-
-**现状**（2026-11-18 · P10-F 的 F3-T2a 审计发现）：
-
-`ReportDefinition` **有** `project_id` 列（可空 ⇒ 注释明写「`project_id IS NULL`
-= 公司级模板作用域」）⇒ ⇒ **看起来**是项目级资源 ⇒ ⇒ **但可见性规则
-完全不看它**：
-
-```python
 # app/services/report/definition_service.py::visible_clause
 (ReportDefinition.created_by == user_id) | (status == "PUBLISHED" & shared_with == "ALL_USERS")
 ```
@@ -2157,7 +2104,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（127 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（129 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2291,3 +2238,5 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-130` | `user_project_service.py` 的既有 ruff 债（F821 / UP035 / UP037）⇒ ✅ 已闭（2026-12-01 · `862bbc02` · 该文件**现在 ruff 全绿**（另修 E501 ×3 + B904）⇒ ⇒ ⇒ F821：`_now()` 的标注 `"datetime.datetime"` 引用的 `datetime` **没导入** ⇒ ⇒ ⇒ 提到模块级） | 2026-12-01 |
 | `TODO-097` | MSW edits mock 忽略 `limit/offset` ⇒ ⇒ ✅ 已闭（2026-12-01 · 与 `/audit-logs` mock 同款：`items` 走 `slice(offset, offset+limit)` · `total` 仍是**总数**（与后端 `RecordEditsResponse` 同口径）⇒ ⇒ ⇒ 守卫 1 例 · **变异验证**：去掉 slice ⇒ 该例红） | 2026-12-01 |
 | `TODO-047` | advisory lock 跨进程不串行（Python hash 加盐）⇒ ⇒ ✅ 已闭（2026-12-01 · `f7a7ccc7` · 键改成**字符串** · 哈希交给 PG 的 `hashtext`（与 `acquire_equip_list_lock` 同款）⇒ ⇒ ⇒ 守卫：unit 5 例（**两个不同 PYTHONHASHSEED 子进程**实测 ⇒ 旧实现必红）+ **PG 车道** 1 例（真 PG 上 SQL 合法 + 两连接取同一把锁 ⇒ 第二个被挡住）） | 2026-12-01 |
+| `TODO-162` | 公式编辑器的参数表用了 antd `rowKey` 回调的 **index** 参数 ⇒ ⇒ ✅ 已闭（**早已修** · `be707f05` · rowKey 改成 `(r) => r.__rowKey`（内部 key · **不进**保存的载荷）+ **rowKey 棘轮**禁 index 型 ⇒ ⇒ ⇒ 复核：全仓 `rowKey={(_r, idx) …}` 0 命中） | 2026-11-17 |
+| `TODO-170` | `report_definitions.project_id` 是**死字段** ⇒ ⇒ ✅ 已闭（**人裁选项 ③** · `bc881fae` · 可见性**三态**（公司级 `project_id IS NULL` / 项目级 `project_id IS NOT NULL` ∧ 项目内授权）+ `ALL_USERS` 语义随 `project_id` 变 ⇒ ⇒ ⇒ ⚠️ 兄弟条 **TODO-174**（执行时的跨项目读）**仍开着**） | 2026-11-18 |
