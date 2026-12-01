@@ -148,21 +148,34 @@ $ cd pcs-frontend && npm audit --production
 ⚠️ **dev 依赖另有 12 条**（`tinypool` **critical** 等）⇒ ⇒ ⇒ **不进生产**
 ⇒ ⇒ ⇒ 不在 `--production` 口径内 ⇒ ⇒ ⇒ 处置结论 = 「不进生产」。
 
+⚠️ **浏览器里看得见的「还在 v6」**：控制台有一条 React Router 的
+**future flag 警告**（`v7_startTransition`）⇒ ⇒ ⇒ 那是 v6 的迁移提示
+⇒ ⇒ ⇒ ⇒ ⇒ 与 TODO-220 说的「本仓还在 v6」**对得上** ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ **别把它当噪声删掉** —— 它是那条债的**可见信号**。
+
 ---
 
 ## F4-T3 · 容器镜像扫描
 
 ### 工具选型的**偏离**（及理由）
 
-⚖️ 计划原写「`trivy` 二进制可从 github 下载」⇒ ⇒ ⇒ **实测**：
+⚖️ 计划原写「`trivy` 二进制可从 github 下载」⇒ ⇒ ⇒ **实测三条路全断**：
 
-- `docker.io` **不可达**（`docker pull` 拉不动）⇒ ⇒ ⇒ 装不了 trivy 容器；
-- GitHub release 的 tarball **中途断流**（HTTP/2 error 92 · 536 KB 处断）；
-- `ghcr.io` **可达** ⇒ ⇒ ⇒ 改从 `ghcr.io/aquasecurity/trivy` 拉容器 ⇒ ⇒ ⇒ **拉到了**。
+| 路径 | 结果 |
+|---|---|
+| `docker.io` 拉 trivy 容器 | ❌ **不可达**（拉不动）|
+| GitHub release 的 tarball | ❌ **中途断流**（HTTP/2 error 92 · 536 KB 处断）|
+| `ghcr.io/aquasecurity/trivy`（容器） | ❌ **层一直拉不下来**（实测两轮：`Pulling fs layer` 后**无进展**、进程静默退出 ⇒ ⇒ ⇒ 镜像**不存在**）|
 
-⇒ ⇒ ⇒ **最终用 trivy 扫**（官方工具）⇒ ⇒ ⇒
-⇒ ⇒ ⇒ **另写了一个 OSV 版扫描器**（`scripts/scan_image_vulns.py`）作为**可离线复跑**的补充
-⇒ ⇒ ⇒ （它扫的是**镜像里真实装的包** —— 不是从 lock 文件推的）。
+⇒ ⇒ ⇒ ⇒ **`trivy` 本机拿不到** ⇒ ⇒ ⇒ ⇒ 且它的漏洞库同样要下 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **替代方案 = OSV.dev**（`api.osv.dev` · 实测 **200**）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ `scripts/scan_image_vulns.py`
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （它扫的是**镜像里真实装的包** —— 不是从 lock 文件推的）。
+
+⚠️ **它替代不了 trivy 的一切**（没有镜像层 diff、没有 reachability、没有 SBOM 签名）
+⇒ ⇒ ⇒ ⇒ 但对「这个镜像里装的东西有没有已知漏洞」这个问题
+⇒ ⇒ ⇒ ⇒ ⇒ 它给的是**可复跑、可核对**的答案
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **trivy 的坑已登记**（工具到位后要补一次官方扫描）。
 
 ⚠️ ⚠️ **OSV 扫描器踩过的坑（写在这里，因为它是「假绿」的典型）**：
 
