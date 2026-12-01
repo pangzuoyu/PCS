@@ -81,20 +81,30 @@ cd pcs-backend && uv run python scripts/backup_restore_drill.py \
 | 残留 | 特征 | 来自 |
 |---|---|---|
 | 流程级用户 | `users.username LIKE 'e2e-%'`（`e2e-admin` / `e2e-designer` / `e2e-checker` / `e2e-reviewer` / `e2e-approver` / `e2e-outsider`）| `scripts/seed_e2e_flows.py` |
-| 流程级项目 | `projects.project_no LIKE 'E2E-%'`（`E2E-FLOW-0001`）| 同上 |
+| 流程级项目 | `projects.project_no LIKE 'E2E-FLOW%'`（`E2E-FLOW-0001`）| 同上 |
 | 其余（交付物 · 签署矩阵 · 报表定义 · 观测行）| 挂在那个项目下 | 同上 |
 
 ```sql
 -- ① 先看清有哪些残留（**只读** ⇒ 可随时跑）
 SELECT username FROM users WHERE username LIKE 'e2e-%';
-SELECT project_no, project_id FROM projects WHERE project_no LIKE 'E2E-%';
+SELECT project_no, project_id FROM projects WHERE project_no LIKE 'E2E-FLOW%';
 ```
+
+⚠️⚠️⚠️ **项目判据必须是 `E2E-FLOW%`，不能是 `E2E-%`**（2026-12-02 实测订正）——
+**PG 车道自己的种子项目叫 `E2E-0001`**（`scripts/seed_e2e_data.py`）⇒ ⇒ ⇒
+`LIKE 'E2E-%'` **把它也框进来** ⇒ ⇒ ⇒ 按那条判据去清 ⇒ ⇒ ⇒ **PG 车道自己的种子
+被删** ⇒ ⇒ ⇒ ⇒ **PG 车道下次跑不起来**（而本节下面那条警告说的正是这件事
+⇒ ⇒ ⇒ ⇒ **自己踩自己写的坑**）。
+⇒ ⇒ ⇒ ⇒ 两个种子的号码**必须分得开**：`E2E-FLOW-*`（流程级）· `E2E-0001`（PG 车道）。
 
 ⚠️⚠️ **不要 `TRUNCATE` 整个 schema** ⇒ ⇒ ⇒ **`pcs_pgtest` 的 public schema 里还住着
 PG 车道自己的种子**（`scripts/seed_e2e_data.py` ⇒ workspaces / projects / users /
 user_projects / streams）⇒ ⇒ ⇒ 全清 ⇒ ⇒ ⇒ **PG 车道下次跑不起来**
 ⇒ ⇒ ⇒ ⇒ 要清就**只清流程级那一组**（按 `project_id` 逐表删 ⇒ ⇒ ⇒ **顺序要按外键**）
 ⇒ ⇒ ⇒ ⇒ ⚠️ **清理脚本还没写**（TODO-154 剩的那一半）。
+
+⚠️ **别删 `alice` / `erin`** —— `seed_e2e_flows.py` 也建了这两个用户（UI 通道用），
+但它们**与流程级残留无关** ⇒ ⇒ ⇒ 清理判据只认 `e2e-%`（`alice` / `erin` 不匹配）✓。
 
 ---
 

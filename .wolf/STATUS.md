@@ -143,11 +143,16 @@ E2E 40 · 前端 typecheck/lint/**1163** · 文档闸 0 · 台账闸 0 · SAST �
 | **buglog** | 新增 **bug-2267**（rowKey 撞车）· `fix_commit 836aeccc` |
 
 ⇒ **台账：还开着 58 → 55 条** · 已关闭 142 → **145** 条 · 台账闸 exit 0 · 文档闸 exit 0
-⇒ **闸门**：默认车道 **____** · **PG 51 passed** · **E2E 40 passed** · **视觉 4 passed**
+⇒ **闸门**：默认车道 **6353 passed**（169 skipped · 8 deselected · 1 xfailed · 13m55s · EXIT=0
+· 收集口径核对 **6523/6531 collected** ⇒ 与逐项对得上）· **PG 51 passed** · **E2E 40 passed** · **视觉 4 passed**
 · 前端 typecheck/lint clean + **1164 passed**（131 files · +1）· **A-08 契约闸** exit 0（裸载荷 **71** = 阈值）
+· **A-08 `--check-baseline`** 抓到**旧欠账**（TODO-095 的枚举化 · 批 1 改的 · baseline 当时没滚）⇒ **批末滚 baseline** ⇒ exit 0
 · **浏览器回归**（本批前端有改动 ⇒ 真跑）：login 200 · `/sim/streams` · `/sim/streams/s-101` · `/sim/streams/s-102`
 · **「校核记录」Tab 渲染 3 行**（= 新 `rowKey` 路径真跑过）· **「血缘」Tab 1 行 · 0 错误条**（印证 TODO-115）
 · 控制台**无 error**（只有 React Router v7 future flag 警告 = TODO-220 的可见信号）· 网络**无 404**
+⚠️ **顺带订正**：`docs/release-checklist.md` §「二·bis」的**残留判据写错了**
+（`project_no LIKE 'E2E-%'` 会框住 **PG 车道自己的种子** `E2E-0001` ⇒ 按它清 ⇒ **PG 车道跑不起来**）
+⇒ ⇒ ⇒ 改成 **`E2E-FLOW%`** ⇒ 并在台账 TODO-154 正文里记下这条订正。
 ⚠️ QA 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-4.md`（本地 · gitignored）
 
 ---

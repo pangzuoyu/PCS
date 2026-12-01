@@ -4763,3 +4763,8 @@
 | 01:07 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-3.md | expanded (+10 lines) | ~130 |
 | 01:07 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-4.md | — | ~570 |
 | 01:11 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-4.md | expanded (+9 lines) | ~142 |
+| 01:12 | Edited docs/release-checklist.md | expanded (+10 lines) | ~332 |
+| 01:15 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-3.md | 2→2 lines | ~24 |
+| 01:15 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-3.md | expanded (+7 lines) | ~130 |
+| 01:16 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-4.md | 4→9 lines | ~94 |
+| 02:05 | TODO 清理批 4 —— 关 **3** 条（TODO-142 前端 rowKey 撞车 · TODO-184 报表样式 project_id 死参数 · TODO-115 早已由 T0-D 修）⇒ 台账 58 → **55** 条 · 默认车道 **6353 passed** · PG **51** · E2E **40** · 视觉 **4** · 前端 **1164** · 浏览器回归（校核记录 Tab 3 行 / 血缘 Tab 1 行 0 错）· A-08 滚 baseline（抓到 TODO-095 旧欠账）· 上线清单 §二·bis 残留判据订正（E2E-% → E2E-FLOW%） | TODOS.md · docs/release-checklist.md · pcs-backend/app/api/v1/report.py · pcs-backend/tests/api/v1/test_report_styles_project_filter.py · pcs-frontend/src/pages/sim/tabs/StreamReviewLogTab.tsx · pcs-frontend/tests/pages/sim/tabs/StreamReviewLogTab.test.tsx · .wolf/{STATUS.md,buglog.json} | 闸门全绿（台账/文档/PP-5/A-08 exit 0）· bug-2267 已记 · commit 836aeccc + 55a2355d | ~120k |
