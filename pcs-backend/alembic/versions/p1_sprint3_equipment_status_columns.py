@@ -97,12 +97,12 @@ def upgrade() -> None:
     op.create_index(
         "ix_equipment_list_calc_status",
         "equipment_list",
-        ["calc_status"],
+        ["calc_status"], if_not_exists=True,
     )
     op.create_index(
         "ix_equipment_list_actual_data_status",
         "equipment_list",
-        ["actual_data_status"],
+        ["actual_data_status"], if_not_exists=True,
     )
 
 
@@ -122,8 +122,8 @@ def downgrade() -> None:
     业务：与 upgrade 互逆；equipment_list 3 状态机字段（equipment_status /
     calc_status / actual_data_status）+ 2 索引 + 3 enum 全清。
     """
-    op.drop_index("ix_equipment_list_actual_data_status", table_name="equipment_list")
-    op.drop_index("ix_equipment_list_calc_status", table_name="equipment_list")
+    op.drop_index("ix_equipment_list_actual_data_status", table_name="equipment_list", if_exists=True)
+    op.drop_index("ix_equipment_list_calc_status", table_name="equipment_list", if_exists=True)
     op.drop_column("equipment_list", "actual_data_status")
     op.drop_column("equipment_list", "calc_status")
     op.drop_column("equipment_list", "equipment_status")

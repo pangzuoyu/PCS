@@ -18,22 +18,20 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 147 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 150 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（55 条）⇒ ⇒ **已关闭**的 147 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（52 条）⇒ ⇒ **已关闭**的 150 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
 | `TODO-032` |  | 真库测试文件迁 conftest SQLite fixture |
 | `TODO-035` |  | 物流校验规则 22 条补全 —— ♻️ 描述与实现脱节，先定扩展点 |
 | `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（9/10 未做） |
-| `TODO-029` |  | CIA 传播性能预算测试 |
 | `TODO-034` |  | Excel 导入模板版本管理 |
 | `TODO-016` |  | ARQ 失败注入 + DLQ 测试 |
-| `TODO-017` |  | P4 接入验收 e2e 从 1 扩到 4 |
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
 | `TODO-014` | 🟡 | 设备联动「设备同步中」前端标记（🟡 PARTIAL） |
@@ -81,7 +79,6 @@
 | `TODO-224` | 🔴 | **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** |
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
-| `TODO-063` | 🟡 | 迁移幂等守门的**遗留盲区**：`p1`~`p6` / `p8` 共 93 个文件从未被检查（🟡） |
 
 
 
@@ -140,13 +137,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
   **现成模板**: `CoolingTowerResult` 已按 DICT-007 §SUP-012 加了 14 子结构（`calc.py:949-980`），照它做剩下 9 张。
 - **Owner**: 待认领
 
-### TODO-029: CIA 传播性能预算测试
-
-- **What**: `test_cia_propagation_perf_budget` —— 100 下游 record / depth 8 / ≤500ms。
-- **证据**: 全仓 `perf_budget` 只命中 `tests/services/test_export_service.py:53`（导出预算），CIA 那个从无。
-  **对照**: 同批的 TODO-030 导出预算已落地并触发了 write_only 改造 —— 同一个 D26/D28 决议，一落地一没落地。
-- **Owner**: 待认领
-
 ### TODO-034: Excel 导入模板版本管理
 
 - **What**: 导入模板加 `template_version`；导入时校验，不兼容返 `STREAM_TEMPLATE_VERSION_MISMATCH`。
@@ -162,13 +152,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
   （`.githooks/pre-commit` + `pcs-backend/scripts/gate_alembic_check.py`）管的是
   **ORM ↔ 迁移漂移**，与 worker 失败路径**无关**，不要因为「闸门已自动化」把本条读成已覆盖。
   ARQ 失败路径仍为零覆盖，归 P9A-NOT-004（通知 30 天清理任务的失败注入测试）。
-- **Owner**: 待认领
-
-### TODO-017: P4 接入验收 e2e 从 1 扩到 4
-
-- **现状**: 只有 `tests/test_lineage.py:423 test_p4_flash_full_path`。PUMP/PIPE/PIPE_NET 只有单元/persist 测试，
-  无「计算 → DRAFT → CHECKED + @lineage 写血缘 + 状态机落审计」全路径。
-- **性质**: P4 已收口，这条是**当时遗漏的验收缺口**，不是未来项。
 - **Owner**: 待认领
 
 ### TODO-039 + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**）
@@ -1777,51 +1760,12 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 ⑤ 「谁有权批准上线」（Go/No-Go 的签字人）
 
 **归属**：**交人**（本批**不代填** · 模板已就位）
-## TODO-063: 迁移幂等守门的**遗留盲区**：`p1`~`p6` / `p8` 共 93 个文件从未被检查（🟡）
-
-2026-10-20 实测（P9A-5 Task B 顺带发现）：
-
-- `scripts/check_migration_idempotency.py` 原先只扫 `p7_*.py` ⇒ **`p9_*` 的
-  7 个文件也从未被检查**，其中 3 个共 **17 处**违规，而守门每次都报 `OK`。
-  ⇒ 本次已把 `p9_*` 纳入并补掉那 17 处（见提交「迁移幂等守门覆盖 p9_*」）。
-- 但把 glob 开到 `*.py` 会暴露 **93 个文件 / 350 处**违规（含
-  `dd47298c9c38` 全 schema 迁移的几十个 `op.drop_table`）⇒ 一次补 350 处会
-  淹没 diff，且每处都要确认语义（某些 `drop` 上加 `if_exists=True` 会掩盖
-  真实错误）⇒ 有意留在覆盖外，脚本里以 `LEGACY_PREFIXES` 显式列出。
-- **新增守卫**：`tests/scripts/test_check_migration_idempotency.py::
-  test_covered_globs_include_every_migration_prefix` 断言「不在 `GLOBS`
-  也不在 `LEGACY_PREFIXES` 的迁移文件数为 0」⇒ **加新一波前缀却忘了加 glob
-  会立刻红**。
-- **建议**：下一批迁移开工前，先跑一遍并把该批前缀加进 `GLOBS`；遗留的 93 个
-  按 sprint 逐步消化（每个 sprint 顺手补自己那一段）。
-- **严重度**：LOW（存量迁移已跑过，幂等 guard 只影响「重跑同一迁移」的场景）
-- **关联**：`docs/PCS-PLAN-P9A-5-债项清理.md` Task B
-
-### ⚠️ 2026-12-01 · **消化了一批**（本条**仍开着** · 剩 342 处）
-
-已补 **8 处**（`p8_` / `p4_` / `2026_` 三段）⇒ ⇒ ⇒ 三段前缀**移进 `GLOBS`**
-⇒ ⇒ ⇒ **守门覆盖从 3 段 → 6 段（72 个迁移文件）** ⇒ ⇒ ⇒ 实测 **0 违规**
-⇒ ⇒ ⇒ PG 车道 51 passed（真库 `alembic upgrade head` 照跑）。
-
-剩余（**仍开着**）：
-
-| 前缀 | 违规数 | 说明 |
-|---|---|---|
-| `dd47298c9c38` | **213** | v3.1 全 schema 迁移 ⇒ 占全部的 **61%** ⇒ 一次补会淹没 diff |
-| `p6_` | 45 | 32 个文件 |
-| `p5_` | 35 | 7 个文件 |
-| `p3s` | 26 | 7 个文件 |
-| `p2_` | 17 | 14 个文件 |
-| `p1_` | 6 | 5 个文件 |
-
-⇒ ⇒ ⇒ **仍然按「每批顺手补自己那段」推进** ⇒ ⇒ ⇒ ⚠️ **不要**一次补 300+ 处
-⇒ ⇒ ⇒ （每处都要确认语义：某些 `drop` 上加 `if_exists=True` 会掩盖真实错误）。
 
 ---
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（147 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（150 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1970,6 +1914,9 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-151` | FastAPI 的 422 信封对深层嵌套 JSON 自己就 RecursionError ⇒ ⇒ ✅ 已闭（2026-12-02 · **回显前先截断深度**：`app/core/errors.py::_truncate_deep`（深度上限 8 · 只截深度 · **不改内容** ⇒ 校验错误的位置/类型/消息原样保留）⇒ ⇒ ⇒ 守卫：unit 4 例（浅层一字不改 · 深层被截 · **本函数自己也有界** · list 同样截）+ **跨端点**回归 1 例（任意端点 + 1000 层 body ⇒ **422**，不是 500）⇒ ⇒ ⇒ 连带把 AI 审计那条用例**从「422/500 都行」收紧成「必须 422」**） | 2026-12-02 |
 | `TODO-222` | **批末闸门没跑 E2E 车道** ⇒ ⇒ ⇒ E2E 车道红了**三批**才被发现 ⇒ ⇒ ⇒ 闸门清单要补 ⇒ ⇒ ✅ 已闭（2026-12-02 · **项目根 `CLAUDE.md` 的「Per-Batch QA Gate」流程重写** ⇒ ⇒ ⇒ **四条车道逐条列名**（默认 / **PG** / **E2E** / 视觉）⇒ ⇒ ⇒ 每条要求写出「**跑没跑 + 多少 passed**」⇒ ⇒ ⇒ **不许**只写「车道绿」⇒ ⇒ ⇒ + **五道闸门**逐条列出（文档闸含台账闸 / SAST / 镜像扫描 / 告警规则 / 裸载荷覆盖率）⇒ ⇒ ⇒ + 写明 **PG 与 E2E 互斥**与「`pg`/`e2e` 标记平时被静默 skip ⇒ ⇒ ⇒ 默认车道绿灯**证明不了**它们跑过」⇒ ⇒ ⇒ ⇒ 报告路径也改成**后端批 / 前端批**两个 ⇒ ⇒ ⇒ ⇒ ⚠️ 教训写进清单：**「清单漏一条 = 漏三批」**） | 2026-12-02 |
 | `TODO-209` | 裸载荷棘轮**已顶满基线** ⇒ ⇒ **下一批新增端点必须跑覆盖率脚本** ⇒ ⇒ ✅ 已闭（2026-12-02 · 纪律**从文档接进闸门**：`gate_08_openapi_contract.sh` 新增**阶段 4**「裸载荷棘轮」⇒ ⇒ ⇒ ⇒ ⚠️ **必跑**（不是只在 `--check-baseline` 时跑 ⇒ ⇒ ⇒ 否则「新增端点」那一刻照样没人跑它）⇒ ⇒ ⇒ ⇒ A-08 本来就在 `app/api/v1/` 改动时触发 ⇒ ⇒ ⇒ ⇒ 正好是「新增端点」的时刻 ⇒ ⇒ ⇒ ⇒ 接线守卫 3 例（新 `tests/scripts/test_gate_08_openapi_contract.py`：① 必须调它 ② **必须在 `--check-baseline` 块之前** ③ 加一道闸**不许**把原有的几道挤掉）⇒ ⇒ ⇒ ⇒ 实测基线 **71** = 阈值 ⇒ ⇒ ⇒ ⇒ 闸门通过） | 2026-12-02 |
+| `TODO-063` | 迁移幂等守门的**遗留盲区**（93 个文件 / 350 处违规从未被检查）⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **盲区清零** + **覆盖度断言**）⇒ ① **补 178 处真违规**（`op.create_index` → `if_not_exists=True` · `op.drop_index`/`op.drop_table` → `if_exists=True`；34 个文件）⇒ ② **查出 164 处是**守门的**假违规**：alembic 的 **batch 代理**（`with op.batch_alter_table(...) as batch_op:`）**静默吞掉** `if_not_exists`/`if_exists`（实测：预建同名索引 ⇒ batch 版带 guard **不报错** ⇒ 裸 `op` 同样场景会跳过 ⇒ 语义不同）⇒ 要求 batch 调用带 guard ＝ 逼人写**假 guard**（**看着加了、其实没加**）⇒ ⇒ ⇒ 守门改为**按 AST 识别 batch 接收者**（不靠名字）并归入「无法幂等化」那一类⇒ ③ **`GLOBS` 列全**（15 个前缀 ⇒ **146 个文件**）⇒ ④ **覆盖度断言**：每个 `alembic/versions/*.py` 都必须被某个 glob 命中 ⇒ 否则**直接 FAIL**（**结构性**堵「守门没跑却看着是绿的」）⇒ ⇒ ⇒ 守卫 **+4 例**（batch 不要求 / 裸 op 仍要求 / 判据是 AST 不是名字 / 漏覆盖必须 FAIL）⇒ ⇒ ⇒ **迁移演练实测**（隔离 schema `mig_drill` · `pcs_pgtest` 实例）：`upgrade head` **EXIT=0** · revision `p10_007` · **109 张表**（与 F4-T5 基线一致）· `downgrade base` 在**同一处** `p3_sim_stream_sign_status_extend` 因 PG enum 不可逆而 EXIT=1（**与既有记录一致** ⇒ 178 处改动**没把迁移搞坏**）） | 2026-12-02 |
+| `TODO-017` | P4 接入验收 e2e 从 1 扩到 4 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · 补 **3** 条全路径验收（`tests/test_lineage.py::test_p4_pump_full_path` · `test_p4_pipe_full_path` · `test_p4_pipe_net_full_path`）⇒ ⇒ ⇒ 每条断言**三件事**：① `@lineage` **自动落血缘**（source / summary / actor 三样）② 状态机走完 **DRAFT → IN_APPROVAL → CHECKED** ③ **状态机落审计**（两条转移各一行 · detail 带 transition 名）⇒ ⇒ ⇒ ⚠️ **第 ③ 件是这条的增量**（FLASH 那条**只**断言了 ①② ⇒ ⇒ ⇒ 审计那半**从没人测过**）⇒ ⇒ ⇒ **变异验证**：`@lineage` 不落血缘 ⇒ **4 例红**（含 FLASH）· 审计 resource_type 写错 ⇒ **3 例红**） | 2026-12-02 |
+| `TODO-029` | CIA 传播性能预算测试（100 下游 / depth 8 / ≤500ms）⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · 新增 `tests/services/test_cia_propagation.py::test_cia_propagation_perf_budget` ⇒ 1 → 10 → 90 = **100** 个下游（深度 2 ≤ `MAX_DEPTH=8`）⇒ ⇒ ⇒ ⚠️ **只计传播本身**（建数据是夹具开销 ⇒ 算进去就变成「测 SQLite 插 100 行」）⇒ ⇒ ⇒ ⚠️ **数量断言在前**（`n == 100` ⇒ 图建对了才谈预算 ⇒ 否则「0 个 0ms」也是快 ⇒ **恒真比不写更糟**）⇒ ⇒ ⇒ 实测 **104ms**（预算 500ms ⇒ ≈5× 余量 ⇒ 5× 回归能抓住）⇒ ⇒ ⇒ 模板沿用导出预算那条（`resource.getrusage` 不用 tracemalloc）） | 2026-12-02 |
 | `TODO-154` | E2E 流程级数据落在 `pcs_pgtest` 的 public schema ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **两半都做完**：① **清单那半**（`docs/release-checklist.md` §「二·bis」· 残留特征 + 只读查看 SQL + ⚠️ 判据订正）② **脚本那半**（`pcs-backend/scripts/clean_e2e_residue.py` · 默认干跑 · 逐行身份 · 外键顺序自动算 · 循环引用改指 · 库白名单 · 单事务原子）⇒ ⇒ ⇒ 守卫 **6 例**（含**变异验证**）⇒ ⇒ ⇒ **真库干跑**（16 张表 · 全是 E2E 残留 · PG 车道自己的数据不在列表里）⇒ ⇒ ⇒ **首次真删已执行**（用户 2026-12-02 授权）⇒ ⇒ ⇒ ⇒ **删完 PG 车道 51 passed + E2E 车道 40 passed** ⇒ ⇒ ⇒ ⇒ 共享测试库**照常跑两条车道**） | 2026-12-02 |
 | `TODO-228` | `pcs_pgtest` 的**首次清理**待人批 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · 用户明确授权「现在执行 --apply」⇒ ⇒ ⇒ 真删**已执行**：断环 2 处（`projects.workspace_id` / `workspaces.project_id` 互指 ⇒ 改指）⇒ ⇒ ⇒ **删掉 25 行** ⇒ ⇒ ⇒ ⇒ 直查库核验：E2E-FLOW 项目 **0** · `e2e-%` 用户 **0** · 交付物 **0** ⇒ ⇒ ⇒ ⇒ ⚠️ **PG 车道自己的完好**：`E2E-0001` 项目在 · `alice/bob/carol/dan/erin` 在 · `E2E-S-001/002` 两条物流在 ⇒ ⇒ ⇒ ⇒ ⇒ **两条车道复跑全绿**（PG 51 · E2E 40）） | 2026-12-02 |
 | `TODO-115` | 多数物流没有血缘行 ⇒ 血缘 Tab 显示 **404 报错** ⇒ ⇒ ⇒ ✅ 已闭（**早已修** · `a1c3da1f` · P9B-4 **T0-D** · 2026-11-12 · `/lineage/streams/{id}/graph` 走**合成 root** ⇒ **没有血缘行也返 200 + 空图**（不是 404）⇒ ⇒ ⇒ 守卫 `tests/api/v1/test_lineage_by_source_ref.py::test_graph_without_any_lineage_row_is_still_200` ⇒ ⇒ ⇒ ⚠️ 本条写的「现状」是 **2026-11-03** 实测 ⇒ **T0-D 之后已不成立**） | 2026-12-02 |

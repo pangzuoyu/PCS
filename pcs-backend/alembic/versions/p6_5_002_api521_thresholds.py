@@ -81,4 +81,4 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """删除 ``compound_api521_thresholds`` 表（C5 测试 / 回滚用）."""
-    op.drop_table("compound_api521_thresholds")
+    op.drop_table("compound_api521_thresholds", if_exists=True)

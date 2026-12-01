@@ -172,14 +172,14 @@ def upgrade() -> None:
         ["project_id", "discipline"],
         postgresql_where=sa.text(
             "is_default = TRUE AND migrated_default = FALSE AND effective_to IS NULL"
-        ),
+        ), if_not_exists=True,
     )
     # migrated_default 部分索引（供 §11.4 复核队列查询）
     op.create_index(
         "idx_pcs_profile_migrated_default",
         "project_calculation_standard_profiles",
         ["project_id", "discipline"],
-        postgresql_where=sa.text("migrated_default = TRUE"),
+        postgresql_where=sa.text("migrated_default = TRUE"), if_not_exists=True,
     )
 
     # 4. psv_results 加 7 列
@@ -235,13 +235,13 @@ def upgrade() -> None:
         "idx_psv_results_pending_review",
         "psv_results",
         ["project_id"],
-        postgresql_where=sa.text("pending_review = TRUE"),
+        postgresql_where=sa.text("pending_review = TRUE"), if_not_exists=True,
     )
     op.create_index(
         "idx_psv_results_migrated_default",
         "psv_results",
         ["project_id"],
-        postgresql_where=sa.text("migrated_default = TRUE"),
+        postgresql_where=sa.text("migrated_default = TRUE"), if_not_exists=True,
     )
 
     # 5. relief_results 加 7 列（与 psv_results 同模式）
@@ -295,13 +295,13 @@ def upgrade() -> None:
         "idx_relief_results_pending_review",
         "relief_results",
         ["project_id"],
-        postgresql_where=sa.text("pending_review = TRUE"),
+        postgresql_where=sa.text("pending_review = TRUE"), if_not_exists=True,
     )
     op.create_index(
         "idx_relief_results_migrated_default",
         "relief_results",
         ["project_id"],
-        postgresql_where=sa.text("migrated_default = TRUE"),
+        postgresql_where=sa.text("migrated_default = TRUE"), if_not_exists=True,
     )
 
 
@@ -310,10 +310,10 @@ def downgrade() -> None:
     # 1. relief_results 回退
     op.drop_index(
         "idx_relief_results_migrated_default", table_name="relief_results"
-    )
+    , if_exists=True)
     op.drop_index(
         "idx_relief_results_pending_review", table_name="relief_results"
-    )
+    , if_exists=True)
     op.drop_constraint(
         "relief_override_paired_chk", "relief_results", type_="check"
     )
@@ -328,10 +328,10 @@ def downgrade() -> None:
     # 2. psv_results 回退
     op.drop_index(
         "idx_psv_results_migrated_default", table_name="psv_results"
-    )
+    , if_exists=True)
     op.drop_index(
         "idx_psv_results_pending_review", table_name="psv_results"
-    )
+    , if_exists=True)
     op.drop_constraint(
         "psv_override_paired_chk", "psv_results", type_="check"
     )
@@ -346,12 +346,12 @@ def downgrade() -> None:
     # 3. project_calculation_standard_profiles 回退
     op.drop_index(
         "idx_pcs_profile_migrated_default",
-        table_name="project_calculation_standard_profiles",
+        table_name="project_calculation_standard_profiles", if_exists=True,
     )
     op.drop_index(
         "idx_pcs_project_discipline_default",
-        table_name="project_calculation_standard_profiles",
+        table_name="project_calculation_standard_profiles", if_exists=True,
     )
-    op.drop_table("project_calculation_standard_profiles")
+    op.drop_table("project_calculation_standard_profiles", if_exists=True)
 
     # 4. btree_gist 扩展保留（DBA 预装，本迁移不卸载；DBA 统一管理）

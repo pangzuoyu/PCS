@@ -88,7 +88,7 @@ def upgrade() -> None:
         "ix_compound_delta_h_vap_natural_gas_convention",
         "compound_delta_h_vap_natural_gas",
         ["convention"],
-        unique=True,
+        unique=True, if_not_exists=True,
     )
 
 
@@ -96,6 +96,6 @@ def downgrade() -> None:
     """删除 ``compound_delta_h_vap_natural_gas`` 表（T12 测试 / 回滚用）."""
     op.drop_index(
         "ix_compound_delta_h_vap_natural_gas_convention",
-        table_name="compound_delta_h_vap_natural_gas",
+        table_name="compound_delta_h_vap_natural_gas", if_exists=True,
     )
-    op.drop_table("compound_delta_h_vap_natural_gas")
+    op.drop_table("compound_delta_h_vap_natural_gas", if_exists=True)

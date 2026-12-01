@@ -353,9 +353,9 @@ def downgrade() -> None:
     手工矫正过的库），不还原；upgrade 侧 if_exists=True 与此对称。
     """
     # 逆序 drop（3 张表之间无 FK）
-    op.drop_table("psychro_results")
-    op.drop_table("cooling_tower_results")
-    op.drop_table("flare_system_results")
+    op.drop_table("psychro_results", if_exists=True)
+    op.drop_table("cooling_tower_results", if_exists=True)
+    op.drop_table("flare_system_results", if_exists=True)
 
     # 还原 v3_1 stub（p5_0_4a 改名后 PK；psychro 多 calc_type）
     _create_calc_table(

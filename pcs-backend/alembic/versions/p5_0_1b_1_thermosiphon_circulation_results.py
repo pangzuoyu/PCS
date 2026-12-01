@@ -245,12 +245,12 @@ def upgrade() -> None:
     op.create_index(
         "ix_thermosiphon_circulation_results_project_id",
         "thermosiphon_circulation_results",
-        ["project_id"],
+        ["project_id"], if_not_exists=True,
     )
     op.create_index(
         "ix_thermosiphon_circulation_results_workspace_id",
         "thermosiphon_circulation_results",
-        ["workspace_id"],
+        ["workspace_id"], if_not_exists=True,
     )
 
 
@@ -258,10 +258,10 @@ def downgrade() -> None:
     """回退：drop 索引 → drop 表；本表不建 enum，无 enum 清理."""
     op.drop_index(
         "ix_thermosiphon_circulation_results_workspace_id",
-        table_name="thermosiphon_circulation_results",
+        table_name="thermosiphon_circulation_results", if_exists=True,
     )
     op.drop_index(
         "ix_thermosiphon_circulation_results_project_id",
-        table_name="thermosiphon_circulation_results",
+        table_name="thermosiphon_circulation_results", if_exists=True,
     )
-    op.drop_table("thermosiphon_circulation_results")
+    op.drop_table("thermosiphon_circulation_results", if_exists=True)

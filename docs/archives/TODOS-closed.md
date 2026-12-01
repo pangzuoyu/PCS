@@ -5351,3 +5351,57 @@ uv run python scripts/clean_e2e_residue.py --apply    # 真删
 ⇒ ⇒ ⇒ ⚠️ 删完之后 **E2E 车道不受影响**（它在隔离 schema 里自己灌种子）
 ⇒ ⇒ ⇒ ⚠️ **PG 车道也不受影响**（它用 `seed_e2e_data.py` 的自己那套种子）。
 
+### TODO-029: CIA 传播性能预算测试
+
+- **What**: `test_cia_propagation_perf_budget` —— 100 下游 record / depth 8 / ≤500ms。
+- **证据**: 全仓 `perf_budget` 只命中 `tests/services/test_export_service.py:53`（导出预算），CIA 那个从无。
+  **对照**: 同批的 TODO-030 导出预算已落地并触发了 write_only 改造 —— 同一个 D26/D28 决议，一落地一没落地。
+- **Owner**: 待认领
+
+### TODO-017: P4 接入验收 e2e 从 1 扩到 4
+
+- **现状**: 只有 `tests/test_lineage.py:423 test_p4_flash_full_path`。PUMP/PIPE/PIPE_NET 只有单元/persist 测试，
+  无「计算 → DRAFT → CHECKED + @lineage 写血缘 + 状态机落审计」全路径。
+- **性质**: P4 已收口，这条是**当时遗漏的验收缺口**，不是未来项。
+- **Owner**: 待认领
+
+## TODO-063: 迁移幂等守门的**遗留盲区**：`p1`~`p6` / `p8` 共 93 个文件从未被检查（🟡）
+
+2026-10-20 实测（P9A-5 Task B 顺带发现）：
+
+- `scripts/check_migration_idempotency.py` 原先只扫 `p7_*.py` ⇒ **`p9_*` 的
+  7 个文件也从未被检查**，其中 3 个共 **17 处**违规，而守门每次都报 `OK`。
+  ⇒ 本次已把 `p9_*` 纳入并补掉那 17 处（见提交「迁移幂等守门覆盖 p9_*」）。
+- 但把 glob 开到 `*.py` 会暴露 **93 个文件 / 350 处**违规（含
+  `dd47298c9c38` 全 schema 迁移的几十个 `op.drop_table`）⇒ 一次补 350 处会
+  淹没 diff，且每处都要确认语义（某些 `drop` 上加 `if_exists=True` 会掩盖
+  真实错误）⇒ 有意留在覆盖外，脚本里以 `LEGACY_PREFIXES` 显式列出。
+- **新增守卫**：`tests/scripts/test_check_migration_idempotency.py::
+  test_covered_globs_include_every_migration_prefix` 断言「不在 `GLOBS`
+  也不在 `LEGACY_PREFIXES` 的迁移文件数为 0」⇒ **加新一波前缀却忘了加 glob
+  会立刻红**。
+- **建议**：下一批迁移开工前，先跑一遍并把该批前缀加进 `GLOBS`；遗留的 93 个
+  按 sprint 逐步消化（每个 sprint 顺手补自己那一段）。
+- **严重度**：LOW（存量迁移已跑过，幂等 guard 只影响「重跑同一迁移」的场景）
+- **关联**：`docs/PCS-PLAN-P9A-5-债项清理.md` Task B
+
+### ⚠️ 2026-12-01 · **消化了一批**（本条**仍开着** · 剩 342 处）
+
+已补 **8 处**（`p8_` / `p4_` / `2026_` 三段）⇒ ⇒ ⇒ 三段前缀**移进 `GLOBS`**
+⇒ ⇒ ⇒ **守门覆盖从 3 段 → 6 段（72 个迁移文件）** ⇒ ⇒ ⇒ 实测 **0 违规**
+⇒ ⇒ ⇒ PG 车道 51 passed（真库 `alembic upgrade head` 照跑）。
+
+剩余（**仍开着**）：
+
+| 前缀 | 违规数 | 说明 |
+|---|---|---|
+| `dd47298c9c38` | **213** | v3.1 全 schema 迁移 ⇒ 占全部的 **61%** ⇒ 一次补会淹没 diff |
+| `p6_` | 45 | 32 个文件 |
+| `p5_` | 35 | 7 个文件 |
+| `p3s` | 26 | 7 个文件 |
+| `p2_` | 17 | 14 个文件 |
+| `p1_` | 6 | 5 个文件 |
+
+⇒ ⇒ ⇒ **仍然按「每批顺手补自己那段」推进** ⇒ ⇒ ⇒ ⚠️ **不要**一次补 300+ 处
+⇒ ⇒ ⇒ （每处都要确认语义：某些 `drop` 上加 `if_exists=True` 会掩盖真实错误）。
+

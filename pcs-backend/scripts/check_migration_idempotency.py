@@ -68,6 +68,51 @@ KNOWN_HISTORICAL_DEFECTS = {
 }
 
 
+#: `op.batch_alter_table(...) as X:` 里的 `X` ⇒ ⇒ ⇒ `X.create_index(...)`
+#: 走的是 alembic 的 **batch 代理** ⇒ ⇒ ⇒ 而 batch 代理
+#: **静默吞掉** `if_not_exists` / `if_exists`（实测 2026-12-02）：
+#:
+#: ```python
+#: op.create_index("ix_t_c", "t", ["c"])          # 先建好
+#: with op.batch_alter_table("t") as batch_op:
+#:     batch_op.create_index(batch_op.f("ix_t_c"), ["c"], if_not_exists=True)
+#: ⇒ 不报错 ⇒ ⇒ ⇒ guard **没生效**（裸 op 同样场景会跳过 ⇒ 证明区别）
+#: ```
+#:
+#: ⇒ ⇒ ⇒ ⇒ 所以**要求** batch 调用带 guard ＝ **要求一个「看着加了、其实没加」
+#: 的假 guard** ⇒ ⇒ ⇒ ⇒ 那正是本仓反复吃的亏（**守门绿着，语义没兜住**）
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ batch 模式**无法幂等化** ⇒ ⇒ ⇒ ⇒ 与
+#: `op.create_table`（同一类：API 不支持）**同等对待**：不检查、也不假装检查。
+#:
+#: ⚠️ **判据 = `with op.batch_alter_table(...) as X` 的 AST**，不是「名字叫
+#: `batch_op`」⇒ ⇒ ⇒ 名字可以随便起 ⇒ ⇒ ⇒ 靠名字判会漏。
+_BATCH_ALTER_TABLE = "batch_alter_table"
+
+
+def _batch_receivers(tree: ast.AST) -> set[str]:
+    """`with op.batch_alter_table(...) as X:` 里的那些 `X`（batch 代理名）。"""
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.With, ast.AsyncWith)):
+            continue
+        for item in node.items:
+            if item.optional_vars is None:
+                continue
+            call = item.context_expr
+            if not isinstance(call, ast.Call):
+                continue
+            func = call.func
+            if (
+                isinstance(func, ast.Attribute)
+                and func.attr == _BATCH_ALTER_TABLE
+                and isinstance(func.value, ast.Name)
+            ):
+                target = item.optional_vars
+                if isinstance(target, ast.Name):
+                    names.add(target.id)
+    return names
+
+
 def _check_create_table_args(node: ast.Call, filename: str) -> list[str]:
     """op.create_table 的位置参数必须是 Column / Constraint, 否则会被静默丢弃."""
     violations = []
@@ -106,12 +151,18 @@ def check_migration(path: Path) -> list[str]:
         return [f"{path.name}: 语法错误 {exc}"]
 
     check_args = path.name not in KNOWN_HISTORICAL_DEFECTS
+    #: batch 代理名 ⇒ ⇒ ⇒ 它的 create_index / drop_index **无法幂等化**
+    #: （guard 会被**静默吞掉** ⇒ ⇒ ⇒ 加了也是假 guard ⇒ ⇒ ⇒ 不检查）
+    batch_receivers = _batch_receivers(tree)
 
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
         func = node.func
         if not isinstance(func, ast.Attribute) or not isinstance(func.value, ast.Name):
+            continue
+        if func.value.id in batch_receivers:
+            # ⚠️ batch 代理 ⇒ guard 无效 ⇒ ⇒ ⇒ 不要求（要求了就是假 guard）
             continue
         op_name = f"op.{func.attr}"
         if op_name == "op.create_table" and check_args:
@@ -140,39 +191,52 @@ def check_migration(path: Path) -> list[str]:
 #: ⚠️ **前缀白名单天生会漏掉「新一串前缀」** ⇒ ① 加新一波迁移时**必须**把
 #:    它的前缀加进这里（`tests/scripts/test_check_migration_idempotency.py::
 #:    test_covered_globs_include_every_migration_prefix` 会红），② 或把它写进
-#:    `LEGACY_PREFIXES` 并在 TODO-063 里记账。
+#:    历史上靠「前缀白名单」排除旧迁移 ⇒ ⇒ ⇒ **2026-12-02 起不再有白名单**
+#:    （`GLOBS` 列全 + `main()` 里有**覆盖度断言** ⇒ 漏了就 FAIL）。
 #:
 #: ⚠️ **2026-11-12（P10-A）**：`p10_*` 本来落在 `LEGACY_PREFIXES` 的 `"p1"`
 #:    前缀里（`"p10_001".startswith("p1")` ⇒ True）⇒ **棘轮抓不到它**
 #:    ⇒ 新迁移会被**静默排除在守门之外**（守门报 OK，实则没检查）。
 #:    ⇒ 显式把 `p10_*.py` 加进 GLOBS。（这正是「守门没跑，却看着是绿的」
 #:    那一类：**白名单的字符串前缀会吃掉更新的前缀**。）
-GLOBS = ("p7_*.py", "p9_*.py", "p10_*.py", "p8_*.py", "p4_*.py", "2026_*.py")
+GLOBS = (
+    "p1_*.py", "p1sprint1_*.py", "p2_*.py", "p3_*.py", "p3sim_*.py",
+    "p4_*.py", "p5_*.py", "p6_*.py", "p7_*.py", "p8_*.py",
+    "p9_*.py", "p10_*.py", "2026_*.py",
+    "dd47298c9c38_*.py", "15421f7d5afb_*.py",
+)
 
-#: **有意留在覆盖外**的历史前缀（实测 93 个文件 / 350 处违规，含
-#: `dd47298c9c38` 全 schema 迁移）。一次补 350 处会淹没 diff、且要逐个确认
-#: 语义（`if_exists` 在某些 drop 上会掩盖真实错误）⇒ 已登记 TODO-063。
+#: ⚠️ **2026-12-02（TODO-063 收尾）**：**覆盖外的前缀已经清零** ⇒ ⇒ ⇒
+#:    `GLOBS` 现在列的是**全部**迁移前缀（146 个文件，0 violations）⇒ ⇒ ⇒
+#:    守门**不再有盲区** ⇒ ⇒ ⇒ ⇒ 并且 `main()` 里有**覆盖度断言**
+#:    （每个 `alembic/versions/*.py` 都必须被某个 glob 命中 ⇒ 否则**直接 FAIL**）
+#:    ⇒ ⇒ ⇒ ⇒ 那是「**守门没跑，却看着是绿的**」这一类坑的**结构性**堵法。
 #: ⚠️⚠️ **不要写裸 `"p1"` / `"p2"` / `"p3"`**（2026-11-12 评审 M-3）：
 #: `startswith("p1")` 会把 **`p11_…` / `p12_…` / `p10_…`** 一并吃掉
 #: ⇒ 将来加一波新前缀而忘了加进 `GLOBS` ⇒ 棘轮**不会红**
 #: ⇒ 新迁移被**静默排除在守门之外**（守门报 OK，实则没检查）。
 #: ⇒ 这里把历史前缀写成**带下划线/具体形态**的精确形式
 #: （`p1_` `p1s` `p2_` `p3_` `p3s` …）⇒ `p11_x` 不再被吞。
-LEGACY_PREFIXES = (
-    "dd47298c9c38",  # v3.1 全 schema 迁移（53 张表）—— **213 处**（占全部 350 处的 61%）
-    "15421f7d5afb",  # p2 merge
-    # ⚠️ 精确形态（见上）：`p1sprint1_*` / `p3sim_*` 这两种**无下划线**的
-    #    历史命名要单独列出来，否则改完就把它们**暴露**给守门（守门会红）。
-    # ⚠️ **2026-12-01 消化一批**（TODO-063）：`p8_` / `p4_` / `2026_`
-    # ⇒ ⇒ ⇒ 共 **8 处**违规（5 × create_index + 3 × drop_table）⇒ ⇒ ⇒ 已补
-    # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 三段前缀移进 `GLOBS` ⇒ ⇒ ⇒ **守门现在真的检查它们**
-    "p1_", "p1s", "p2_", "p3_", "p3s", "p5_", "p6_",
-)
 
 
 def main() -> int:
     violations: list[str] = []
     paths = sorted({p for g in GLOBS for p in MIGRATIONS_DIR.glob(g)})
+    # ⚠️⚠️ **覆盖度断言**（TODO-063 收尾 · 2026-12-02）
+    #    —— 「守门没跑，却看着是绿的」这一类坑的**结构性**堵法：
+    #    每加一波新前缀而忘了加进 `GLOBS` ⇒ ⇒ ⇒ 那些迁移**静默**不在检查范围
+    #    ⇒ ⇒ ⇒ ⇒ 而闸门照样报 OK ⇒ ⇒ ⇒ ⇒ 这里**直接失败** ⇒ ⇒ ⇒ ⇒ 不给机会。
+    all_files = {
+        p for p in MIGRATIONS_DIR.glob("*.py") if not p.name.startswith("__")
+    }
+    uncovered = sorted(p.name for p in all_files - set(paths))
+    if uncovered:
+        print(
+            f"FAIL: {len(uncovered)} 个迁移文件**不在守门覆盖范围**内：{uncovered}"
+            " ⇒ ⇒ ⇒ 把它们的前缀加进 `GLOBS`（不要加裸前缀 ⇒ 会吃掉更新的前缀）",
+            file=sys.stderr,
+        )
+        return 1
     for path in paths:
         violations.extend(check_migration(path))
 

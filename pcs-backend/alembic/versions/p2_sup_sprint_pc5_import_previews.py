@@ -53,7 +53,7 @@ def upgrade() -> None:
     op.create_index(
         "ix_pc_import_previews_expires_at",
         "pipe_class_import_previews",
-        ["expires_at"],
+        ["expires_at"], if_not_exists=True,
     )
 
 
@@ -66,5 +66,5 @@ def downgrade() -> None:
 
     业务：与 upgrade 互逆；管架导入预览批次表 + expires_at 索引清理。
     """
-    op.drop_index("ix_pc_import_previews_expires_at", "pipe_class_import_previews")
-    op.drop_table("pipe_class_import_previews")
+    op.drop_index("ix_pc_import_previews_expires_at", "pipe_class_import_previews", if_exists=True)
+    op.drop_table("pipe_class_import_previews", if_exists=True)

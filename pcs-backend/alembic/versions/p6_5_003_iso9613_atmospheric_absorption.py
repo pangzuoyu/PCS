@@ -85,4 +85,4 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """删除 ``compound_iso9613_atmospheric_absorption`` 表（C5 测试 / 回滚用）."""
-    op.drop_table("compound_iso9613_atmospheric_absorption")
+    op.drop_table("compound_iso9613_atmospheric_absorption", if_exists=True)

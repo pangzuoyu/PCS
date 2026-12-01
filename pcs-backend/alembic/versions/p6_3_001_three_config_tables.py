@@ -241,6 +241,6 @@ def downgrade() -> None:
     顺序：flare_radiation_limits → filtration_media_library →
     cooling_tower_curves（与创建顺序反向）。
     """
-    op.drop_table("flare_radiation_limits")
-    op.drop_table("filtration_media_library")
-    op.drop_table("cooling_tower_curves")
+    op.drop_table("flare_radiation_limits", if_exists=True)
+    op.drop_table("filtration_media_library", if_exists=True)
+    op.drop_table("cooling_tower_curves", if_exists=True)

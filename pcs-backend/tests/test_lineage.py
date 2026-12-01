@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 
 import pytest
+from sqlalchemy import select
 
 pytestmark = pytest.mark.asyncio
 
@@ -489,3 +490,191 @@ async def test_p4_flash_full_path(db_session):
         reason="calculation verified",
     )
     assert flare.sign_status == RecordSignStatus9.CHECKED
+
+
+# === P4 接入验收 e2e：从 1 扩到 4（TODO-017）===========================
+#
+# ⚠️ **为什么要有这三条** —— P4 收口时只留了 **FLASH** 一条全路径验收
+# （`test_p4_flash_full_path`）⇒ ⇒ ⇒ PUMP / PIPE / PIPE_NET **只有**单元 /
+# persist 测试 ⇒ ⇒ ⇒ 「计算 → DRAFT → CHECKED + 写血缘 + 落审计」这条
+# **全路径**在那三个模块上**从没跑过** ⇒ ⇒ ⇒ ⇒ 而那正是 P4 的**验收口径**。
+#
+# ⚠️ **每条都断言三件事**（缺一件就等于没测）：
+# ① `@lineage` 装饰器**自动落了血缘**（source / summary / actor 三样）
+# ② 状态机走完 **DRAFT → IN_APPROVAL → CHECKED**
+# ③ 状态机**落了审计**（`AuditLog` 行 ⇒ 两条转移各一条 ⇒ detail 带 transition）
+
+
+async def _assert_p4_full_path(
+    db,
+    *,
+    record,
+    record_type: str,
+    record_pk,
+    table_name: str,
+    source: str,
+    summary: str,
+    mutate,
+):
+    """P4 三模块共用的全路径断言（PUMP / PIPE / PIPE_NET 形状一致）。"""
+    from app.models.enums import RecordSignStatus9, StateTransition
+    from app.models.system import AuditLog
+    from app.services.lineage import LineageTracker, lineage
+    from app.services.state_machine import StateMachineService
+
+    # 1) 初始态 = DRAFT
+    assert record.sign_status == RecordSignStatus9.DRAFT
+
+    # 2) 计算模块用 @lineage 装饰器 ⇒ 自动落血缘
+    @lineage(sources=(source,), summary=summary)
+    async def run_calc(session, rec, actor_user_id):
+        mutate(rec)
+        return rec
+
+    user_id = uuid.uuid4()
+    await run_calc(db, record, user_id)
+    await db.flush()
+
+    # 3) 血缘行：source / summary / actor 三样都要对
+    latest = await LineageTracker(db).latest(
+        record_type=record_type, record_id=record_pk
+    )
+    assert latest is not None, f"{record_type} 没落血缘行"
+    assert latest.source == source
+    assert latest.change_summary == summary
+    assert latest.actor_user_id == user_id
+
+    # 4) 状态机：DRAFT → IN_APPROVAL → CHECKED
+    fsm = StateMachineService(db)
+    designer_id, checker_id = uuid.uuid4(), uuid.uuid4()
+
+    await fsm.transition(
+        record=record,
+        transition=StateTransition.SUBMIT_FOR_CHECK,
+        actor_user_id=designer_id,
+        actor_role="DESIGNER",
+        reason="submit for review",
+    )
+    assert record.sign_status == RecordSignStatus9.IN_APPROVAL
+
+    await fsm.transition(
+        record=record,
+        transition=StateTransition.PASS_CHECK,
+        actor_user_id=checker_id,
+        actor_role="CHECKER",
+        reason="calculation verified",
+    )
+    assert record.sign_status == RecordSignStatus9.CHECKED
+
+    # 5) 审计：两条转移各一行 ⇒ detail 带 transition 名
+    rows = (
+        (
+            await db.execute(
+                select(AuditLog)
+                .where(
+                    AuditLog.resource_type == table_name,
+                    AuditLog.resource_id == str(record_pk),
+                )
+                .order_by(AuditLog.occurred_at.asc(), AuditLog.audit_id.asc())
+            )
+        )
+        .scalars()
+        .all()
+    )
+    transitions = [
+        (r.detail_json or {}).get("transition")
+        for r in rows
+        if isinstance(r.detail_json, dict)
+    ]
+    assert StateTransition.SUBMIT_FOR_CHECK.value in transitions, rows
+    assert StateTransition.PASS_CHECK.value in transitions, rows
+
+
+async def test_p4_pump_full_path(db_session):
+    """PUMP 模块接入：@lineage 落血缘 + DRAFT→CHECKED + 落审计。"""
+    from app.models.calc import PumpResult
+
+    pump = PumpResult(
+        project_id=uuid.uuid4(),
+        workspace_id=uuid.uuid4(),
+        tag_number="P-001",
+        basic_info_json={"model": "X"},
+        fluid_properties_json={},
+        flow_rates_json={},
+        suction_calculation_json={},
+        discharge_calculation_json={},
+        differential_pressure_json={},
+        design_pressure_json={},
+        power_consumption_json={},
+    )
+    db_session.add(pump)
+    await db_session.flush()
+    await db_session.refresh(pump)
+
+    def _mutate(rec) -> None:
+        rec.power_consumption_json = {"shaft_power_kw": 55.2}
+
+    await _assert_p4_full_path(
+        db_session,
+        record=pump,
+        record_type="PumpResult",
+        record_pk=pump.pump_id,
+        table_name="pump_results",
+        source="PUMP",
+        summary="PUMP hydraulic calculation",
+        mutate=_mutate,
+    )
+    assert pump.power_consumption_json["shaft_power_kw"] == 55.2
+
+
+async def test_p4_pipe_full_path(db_session):
+    """PIPE 模块接入：@lineage 落血缘 + DRAFT→CHECKED + 落审计。"""
+    pipe = _make_pipe(line_no="P-101")
+    await _flush(db_session, pipe)
+    await db_session.refresh(pipe)
+
+    def _mutate(rec) -> None:
+        rec.actual_head = 32.5
+
+    await _assert_p4_full_path(
+        db_session,
+        record=pipe,
+        record_type="PipingResult",
+        record_pk=pipe.pipe_id,
+        table_name="piping_results",
+        source="PIPE",
+        summary="PIPE line sizing calculation",
+        mutate=_mutate,
+    )
+    assert pipe.actual_head == 32.5
+
+
+async def test_p4_pipe_net_full_path(db_session):
+    """PIPE_NET 模块接入：@lineage 落血缘 + DRAFT→CHECKED + 落审计。"""
+    from app.models.calc import PipeNetworkResult
+
+    net = PipeNetworkResult(
+        project_id=uuid.uuid4(),
+        workspace_id=uuid.uuid4(),
+        tag_number="NET-001",
+        input_json={"nodes": 3},
+        output_json={},
+    )
+    db_session.add(net)
+    await db_session.flush()
+    await db_session.refresh(net)
+
+    def _mutate(rec) -> None:
+        rec.output_json = {"loop_detected": False, "path_length_m": 120.0}
+
+    await _assert_p4_full_path(
+        db_session,
+        record=net,
+        record_type="PipeNetworkResult",
+        record_pk=net.network_id,
+        table_name="pipe_network_results",
+        source="PIPE_NET",
+        summary="PIPE_NET topology calculation",
+        mutate=_mutate,
+    )
+    assert net.output_json["loop_detected"] is False

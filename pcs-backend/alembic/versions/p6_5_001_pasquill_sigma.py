@@ -94,4 +94,4 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """删除 ``compound_pasquill_sigma`` 表（C5 测试 / 回滚用）."""
-    op.drop_table("compound_pasquill_sigma")
+    op.drop_table("compound_pasquill_sigma", if_exists=True)

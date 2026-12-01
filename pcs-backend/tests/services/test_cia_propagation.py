@@ -247,3 +247,65 @@ async def test_propagate_skips_missing_record(db, make_asset):
         "config_version", cfg_v.version_id
     )
     assert n == 0  # 找不到 record，不标记任何东西
+
+
+# === 性能预算（TODO-029）===============================================
+#
+# 预算：**100 个下游 record · 深度 ≤ 8 · ≤ 500ms**
+#
+# ⚠️ **先说清「测的是什么」** —— 这条测的是**传播本身**（加载下游 record
+# + 逐个标 STALE + 写血缘）的**墙钟时间**，**不含**建数据的开销
+# ⇒ ⇒ ⇒ 因为建 100 行是**夹具**的事（每个用例都要做）⇒ ⇒ ⇒ 把它算进预算
+# ⇒ ⇒ ⇒ 等于测「SQLite 插 100 行多快」⇒ ⇒ ⇒ ⇒ 与「传播会不会 N+1 爆炸」无关。
+#
+# ⚠️ **不许变成空断言** —— 断言「标了 100 个」**在前**（数量对 ⇒ 才说明
+# 图真的建对了）⇒ ⇒ ⇒ 预算断言才有意义（否则 0 个 0ms 也是"快"）。
+
+
+async def test_cia_propagation_perf_budget(db, make_asset):
+    """100 个下游 record（深度 2 ≤ MAX_DEPTH=8）⇒ 传播 ≤ 500ms。"""
+    import time
+
+    from app.services.cia_engine import CIAEngine
+
+    bundle = await make_asset(status="PUBLISHED")
+    cfg_v = bundle.version
+
+    # 1 → 10 → 90 = **100** 个下游（深度 2，远小于 MAX_DEPTH=8）
+    level1 = [_make_equipment() for _ in range(10)]
+    await _flush(db, *level1)
+    level2 = [_make_equipment() for _ in range(90)]
+    await _flush(db, *level2)
+
+    rows = [
+        _lineage(
+            source_ref_type="config_version",
+            source_ref_id=cfg_v.version_id,
+            record_type="equipment_list",
+            record_id=r.equipment_id,
+        )
+        for r in level1
+    ]
+    for i, parent in enumerate(level1):
+        for child in level2[i * 9 : (i + 1) * 9]:
+            rows.append(_lineage(
+                source_ref_type="equipment_list",
+                source_ref_id=parent.equipment_id,
+                record_type="equipment_list",
+                record_id=child.equipment_id,
+            ))
+    db.add_all(rows)
+    await db.flush()
+
+    start = time.monotonic()
+    n = await CIAEngine(db).propagate_from_source(
+        "config_version", cfg_v.version_id
+    )
+    elapsed = time.monotonic() - start
+
+    # ⚠️ **数量先断言**（预算断言的前提：图真的建对了 ⇒ 真的传播了 100 个）
+    assert n == 100, f"传播数不对：{n}（期望 100）⇒ ⇒ ⇒ 预算断言就没意义了"
+    assert elapsed < 0.5, (
+        f"CIA 传播超预算：100 个下游用了 {elapsed:.3f}s（预算 0.5s）"
+        "⇒ ⇒ ⇒ 大概率是 N+1（每条下游都单独查一次）⇒ ⇒ ⇒ 该改批量查询"
+    )

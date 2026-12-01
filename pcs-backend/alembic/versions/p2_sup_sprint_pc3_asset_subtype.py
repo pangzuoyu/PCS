@@ -45,7 +45,7 @@ def upgrade() -> None:
     op.create_index(
         "ix_config_assets_asset_subtype",
         "config_assets",
-        ["asset_subtype"],
+        ["asset_subtype"], if_not_exists=True,
     )
 
 
@@ -59,5 +59,5 @@ def downgrade() -> None:
     业务：与 upgrade 互逆；PC-3 配置资产子类型字段（pipe_class / project /
     stream_symbol 等细分）清理。
     """
-    op.drop_index("ix_config_assets_asset_subtype", table_name="config_assets")
+    op.drop_index("ix_config_assets_asset_subtype", table_name="config_assets", if_exists=True)
     op.drop_column("config_assets", "asset_subtype")

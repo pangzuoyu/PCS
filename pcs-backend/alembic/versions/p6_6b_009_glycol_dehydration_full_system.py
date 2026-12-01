@@ -105,7 +105,7 @@ def upgrade() -> None:
         "ix_glycol_dehydration_full_system_parameter",
         "glycol_dehydration_full_system",
         ["parameter"],
-        unique=True,
+        unique=True, if_not_exists=True,
     )
 
 
@@ -113,6 +113,6 @@ def downgrade() -> None:
     """删除 ``glycol_dehydration_full_system`` 表（T9 测试 / 回滚用）."""
     op.drop_index(
         "ix_glycol_dehydration_full_system_parameter",
-        table_name="glycol_dehydration_full_system",
+        table_name="glycol_dehydration_full_system", if_exists=True,
     )
-    op.drop_table("glycol_dehydration_full_system")
+    op.drop_table("glycol_dehydration_full_system", if_exists=True)

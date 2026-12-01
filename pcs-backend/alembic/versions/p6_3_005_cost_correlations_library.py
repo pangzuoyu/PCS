@@ -103,4 +103,4 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """删除 ``cost_correlations`` 表（Task 35 测试 / 回滚用）."""
-    op.drop_table("cost_correlations")
+    op.drop_table("cost_correlations", if_exists=True)

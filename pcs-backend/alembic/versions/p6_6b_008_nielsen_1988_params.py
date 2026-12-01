@@ -92,7 +92,7 @@ def upgrade() -> None:
         "ix_compound_nielsen_1988_params_component",
         "compound_nielsen_1988_params",
         ["component"],
-        unique=True,
+        unique=True, if_not_exists=True,
     )
 
 
@@ -100,6 +100,6 @@ def downgrade() -> None:
     """删除 ``compound_nielsen_1988_params`` 表（T8 测试 / 回滚用）."""
     op.drop_index(
         "ix_compound_nielsen_1988_params_component",
-        table_name="compound_nielsen_1988_params",
+        table_name="compound_nielsen_1988_params", if_exists=True,
     )
-    op.drop_table("compound_nielsen_1988_params")
+    op.drop_table("compound_nielsen_1988_params", if_exists=True)
