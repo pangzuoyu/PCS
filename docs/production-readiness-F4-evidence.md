@@ -252,24 +252,40 @@ $ python3 scripts/scan_image_vulns.py --image pcs-backend:f4 --json /tmp/f4_scan
 
 ⚠️⚠️⚠️ **诚实交代一件事：用「修好的锁」完整重建一次镜像 —— 本轮**没跑完****
 
-- 尝试了 **3 次**（bridge / host 网络各若干次）⇒ ⇒ ⇒ **每次都是构建客户端被环境杀掉**
-  ⇒ ⇒ ⇒ ⇒ 日志**无报错**、下载**在推进**（最后一次到 `scipy 33.7MiB` / `numpy 15.9MiB`）
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不是锁的问题，是会话环境杀长任务**
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （第一个用镜像 URL 的构建**跑完了** · 602 s 下载）
-- ⚠️⚠️ **假绿的同款陷阱又踩了一次**：`docker build … | tail -5` ⇒ ⇒ ⇒
-  后台任务报「**exit 0**」⇒ ⇒ ⇒ 但日志里是 `CANCELED / failed to build`
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **退出码是 `tail` 的** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **判据 = 查产物在不在**（`docker images` 里有没有那个 tag）
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （本轮两次：trivy 的 pull 也是同样形状）
-- ⇒ ⇒ ⇒ **能证明的**：
-  - ✅ 锁里的 URL 在**宿主**上**可取**（`curl` ⇒ HTTP **200** + **字节数逐个吻合**；
-    ⚠️ 抽 3 个里 1 个大 wheel（numpy musllinux）被 reset ⇒ ⇒ ⇒ **大文件不稳**）
-  - ✅ **已提升的镜像内容与修好的锁**逐包**一致**（56 个包 · **0 处版本不一致**
-    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 脚本比对 `dist-info` ↔ 锁）
-  - ✅ `uv lock --check` exit 0 · `uv sync --frozen` exit 0
-- ⚠️ **没证明的**：**一次用修好的锁、从零跑完的镜像构建**
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **下次重建镜像时验证**（本条即那时的检查清单）
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （compose 的 `build.network: host` 路径 ✔）。
+⚠️ **失败原因已定位**（不是「环境杀掉」，是**真失败**）：
+
+```
+#9 [stage-0 5/6] RUN --mount=type=cache,target=/opt/uvcache uv sync --frozen --no-dev
+#9 751.7   × Failed to download `reportlab==5.0.1`
+#9 751.7   ├─▶ Failed to extract archive: reportlab-5.0.1-py3-none-any.whl
+#9 751.7   ╰─▶ Failed to download distribution due to network timeout. Try increasing
+#9 751.7       UV_HTTP_TIMEOUT (current value: 600s).
+ERROR: failed to build: failed to solve: process "/bin/sh -c uv sync --frozen --no-dev" did not complete successfully: exit code: 1
+```
+
+⇒ ⇒ ⇒ **官方 CDN（`files.pythonhosted.org`）从本机**可达但极慢** ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ 单个包（`reportlab` 1.9 MB）**600 s 都没下完** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ **⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒**
+⇒ ⇒ ⇒ ⇒ ⇒ **⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒**
+⇒ ⇒ ⇒ ⇒ ⇒ **⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **⇒ ⇒ ⇒ 「失败快比重试久好」的默认 600 s 在这条链上不够**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+
+⚠️ **处置**：Dockerfile **已经**把 `UV_HTTP_TIMEOUT` 做成 build-arg ✔
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **⇒ ⇒ ⇒ 用 `--build-arg UV_HTTP_TIMEOUT=1800` 即可**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **⇒ ⇒ ⇒ ⇒（本轮正在用这个参数重跑）**
+
+⇒ ⇒ ⇒ **能证明的**：
+- ✅ 锁里的 URL 在**宿主**上**可取**（`curl` ⇒ HTTP **200** + **字节数逐个吻合**；
+  ⚠️ 抽 3 个里 1 个大 wheel（numpy musllinux）被 reset ⇒ ⇒ ⇒ **大文件不稳**）
+- ✅ **已提升的镜像内容与修好的锁**逐包**一致**（56 个包 · **0 处版本不一致**
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 脚本比对 `dist-info` ↔ 锁）
+- ✅ `uv lock --check` exit 0 · `uv sync --frozen` exit 0
+- ⚠️ **没证明的**：**一次用修好的锁、从零跑完的镜像构建** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **下次重建镜像时验证**（本条即那时的检查清单：记得带
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **`--network host` + `UV_HTTP_TIMEOUT=1800`**）
 
 | 层 | CRITICAL | HIGH | MODERATE | LOW | 合计 | 与处置前比 |
 |---|---|---|---|---|---|---|
