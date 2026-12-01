@@ -7854,6 +7854,81 @@
       ],
       "id": "bug-2255",
       "timestamp": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "id": "bug-2256",
+      "timestamp": "2026-12-01T12:30:00+08:00",
+      "severity": "high",
+      "error_message": "E2E 车道 `test_e2e_015_custom_report_definition_executes_and_returns_data` ⇒ ⇒ ⇒ 403 `REPORT_DEFINITION_NOT_SHAREABLE`（「该定义不能由他人发布」）⇒ ⇒ ⇒ **自 2026-11-23 起一直红**（三批都没人看见）",
+      "file": "pcs-backend/tests/e2e_flows/test_e2e_report.py",
+      "root_cause": "**用例过期，不是产品错**：P10-I（commit `209b2d61` · 2026-11-23）给 `DefinitionService.publish()` 加了「`shared_with == CREATOR_ONLY` 的草稿**不能由他人发布**」⇒ ⇒ ⇒ 而这条 E2E 用例（写于 2026-11-13）建定义时**没给 `shared_with`** ⇒ ⇒ ⇒ 取默认值 `CREATOR_ONLY` ⇒ ⇒ ⇒ 发布者是 SYSTEM_ADMIN ≠ 创建人（DESIGNER）⇒ ⇒ ⇒ ⇒ 403。⚠️ **更深一层**：最近三轮（第 53~58 轮）的批末闸门记录里**只有默认车道** ⇒ ⇒ ⇒ PG 车道 / E2E 车道**都没跑** ⇒ ⇒ ⇒ ⇒ ⇒ 「E2E 是红的」三批都没被看见",
+      "fix": "已修（用例层 · **产品规则一个字没改**）：建定义时显式给 `shared_with: \"ALL_USERS\"`（这本来就是这条用例该有的共享档 —— 它要让**别人**发布）⇒ ⇒ ⇒ E2E 车道 **40 passed**。⚠️ **流程缺口另行登记 TODO-222**（批末闸门清单必须**逐条列名字** ⇒ 否则「写『车道』」= 允许只跑默认车道）",
+      "fix_commit": "902d2517",
+      "tags": [
+        "E2E",
+        "P10-F",
+        "F4-T2",
+        "publish",
+        "CREATOR_ONLY",
+        "假绿",
+        "TODO-222"
+      ]
+    },
+    {
+      "id": "bug-2257",
+      "timestamp": "2026-12-01T12:30:00+08:00",
+      "severity": "high",
+      "error_message": "OSV 扫描器用 **`/v1/querybatch`**（批量）⇒ ⇒ ⇒ 返回**裁剪过的**对象 ⇒ ⇒ ⇒ **没有 `database_specific`** ⇒ ⇒ ⇒ 严重度读不到 ⇒ ⇒ ⇒ 全部落 `UNKNOWN` ⇒ ⇒ ⇒ 闸门显示「HIGH/CRITICAL = **0 条**」⇒ ⇒ ⇒ ⇒ **那不是 0，是「读不到」**（假绿）",
+      "file": "scripts/scan_image_vulns.py",
+      "root_cause": "OSV 的批量接口**只返回 advisory 的子集**（id/aliases/affected 等）⇒ ⇒ ⇒ 而**严重度档**（`HIGH`/`CRITICAL`）在 `database_specific.severity` 里 ⇒ ⇒ ⇒ 批量路径**拿不到** ⇒ ⇒ ⇒ `severity_of()` 回落成 `UNKNOWN`。⚠️ **连锁**：Debian 公告**根本没有** `database_specific.severity`（只有 CVSS 向量）⇒ ⇒ ⇒ 不自己算 base 分 ⇒ ⇒ ⇒ 系统层 77 条也全是 `UNKNOWN` ⇒ ⇒ ⇒ 而 `UNKNOWN` **既不是 HIGH 也不是 LOW** ⇒ ⇒ ⇒ 判据对系统层**形同虚设**",
+      "fix": "已修：① 改用**单查** `/v1/query`（8 线程并发 ⇒ 166 个包 ~30 s）⇒ ⇒ ⇒ `database_specific.severity` 拿得到；② 实现 **`cvss3_base_score`**（CVSS v3.1 官方公式：AV/AC/PR/UI 权重 · ISS · Impact · Exploitability · roundup）⇒ ⇒ ⇒ Debian 公告的档位**自己算**；③ `severity_of()` 两级回落（`database_specific` → CVSS 向量 → UNKNOWN）；④ **空清单直接报错**（扫出 0 个包不许「0 条漏洞 · 通过」）；⑤ 守卫 `tests/scripts/test_scan_image_vulns.py`（16 例）⇒ CVSS 期望值用 **CVSS v3.1 规范里的官方例子**（9.8 / 7.5 / 5.3）⇒ ⇒ ⇒ 公式写错会红",
+      "fix_commit": "97563123",
+      "tags": [
+        "P10-F",
+        "F4-T3",
+        "OSV",
+        "CVSS",
+        "假绿",
+        "扫描器",
+        "严重度"
+      ]
+    },
+    {
+      "id": "bug-2258",
+      "timestamp": "2026-12-01T12:30:00+08:00",
+      "severity": "medium",
+      "error_message": "`alembic downgrade base` **走不到底** ⇒ ⇒ ⇒ 实测退到第 116 条时抛 `NotImplementedError: PG enum streamsignstatus ADD VALUE 不可逆` ⇒ ⇒ ⇒ ⇒ 整链**不可逆**（RUNBOOK §3.6 原来写「⚠️ 未验」）",
+      "file": "pcs-backend/alembic/versions/p3_sim_stream_sign_status_extend.py",
+      "root_cause": "**不是缺陷，是事实**：146 条迁移里 ① `p3sim_stream_sign_status_extend` 的 `downgrade()` **显式抛**（PG enum `ADD VALUE` 不可逆 —— 要退得手动 `ALTER COLUMN … TYPE varchar(20)` + `DROP TYPE`）② 另有 **3 条** `downgrade()` 是 `pass`（空操作 ⇒ ⇒ ⇒ **revision 会退、schema 不会退** ⇒ ⇒ ⇒ 退完必须 `alembic check` 看漂移）③ 其余 143 条有实际动作",
+      "fix": "不修代码（**事实不是 bug**）⇒ ⇒ ⇒ 改为**落证据 + 改手册**：① `docs/RUNBOOK.md` §3.6 把「⚠️ 未验」换成实测结论（**回滚只能逐版本退** · 退到哪一版由人定）② `docs/production-readiness-F4-evidence.md` 记 F4-T5 的完整命令 + 输出 + 直查 revision ③ ✅ **好消息也记进去**：PG 是**事务性 DDL** + alembic 一次 `downgrade` 跑**一个事务** ⇒ ⇒ ⇒ 那次失败**整个命令回滚**（实测 revision 仍是 `p10_007`、109 张表原样在）⇒ ⇒ ⇒ ⇒ **不会留下「半截 schema」** ⇒ ⇒ ⇒ 这是安全网",
+      "fix_commit": "d417e97b",
+      "tags": [
+        "P10-F",
+        "F4-T5",
+        "alembic",
+        "downgrade",
+        "迁移回滚",
+        "不可逆",
+        "RUNBOOK"
+      ]
+    },
+    {
+      "id": "bug-2259",
+      "timestamp": "2026-12-01T12:30:00+08:00",
+      "severity": "low",
+      "error_message": "`git revert` 在**新克隆**里失败（`fatal: 无法自动探测邮件地址`）⇒ ⇒ ⇒ 且失败时**工作区已被改**（反向修改进了暂存区）⇒ ⇒ ⇒ 再跑一次报 `error: 您的本地修改将被 还原 覆盖` ⇒ ⇒ ⇒ ⇒ 看起来像「revert 坏了」，其实是**残留没清**",
+      "file": "docs/RUNBOOK.md",
+      "root_cause": "本仓的 `user.name` / `user.email` 是**仓库级配置**（`git config --local`）⇒ ⇒ ⇒ **新克隆里没有**（`git clone` 不复制 local config）⇒ ⇒ ⇒ `git revert` 在**提交之前**就失败 ⇒ ⇒ ⇒ 但**反向修改已经落到工作区/暂存区** ⇒ ⇒ ⇒ 下一次 `git revert` 因为「有本地修改」而被拒 ⇒ ⇒ ⇒ ⇒ 症状指向错误的方向（⇒ ⇒ ⇒ 「revert 不可用」）",
+      "fix": "已修（写进手册 + 演练复核）：`docs/RUNBOOK.md` §3.6 增「实测踩到的坑」小节 ⇒ ⇒ ⇒ 正解 = **先配身份**（`git config user.name/user.email`）⇒ ⇒ ⇒ **再清残留**（`git reset --hard HEAD` · ⚠️ 只在演练克隆里做）⇒ ⇒ ⇒ 然后 `git revert --no-edit <commit>`。F4-T4 演练已验证：revert ⇒ ⇒ ⇒ 干净反向提交（579 deletions 对上 579 insertions）⇒ ⇒ ⇒ 再 revert 回去 ⇒ ⇒ ⇒ **与原提交逐字一致**",
+      "fix_commit": "d417e97b",
+      "tags": [
+        "P10-F",
+        "F4-T4",
+        "git",
+        "revert",
+        "回滚",
+        "RUNBOOK"
+      ]
     }
   ]
 }
