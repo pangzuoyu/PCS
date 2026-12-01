@@ -186,7 +186,7 @@ async def archive_workspace(
     """
     require_roles(user, "SYSTEM_ADMIN")
     # D2 2A: 事务级 advisory lock (同 workspace_id 串行 archive, 防并发竞态).
-    # 复用 advisory_lock.acquire_record_lock (classid/objid 双参, PG+SQLite 兼容).
+    # 复用 advisory_lock.acquire_record_lock (PG 侧 hashtext 算键 ⇒ 跨进程一致, PG+SQLite 兼容).
     await acquire_record_lock(
         session, record_table="workspaces", record_id=str(workspace_id)
     )
