@@ -18,8 +18,9 @@ UserProject ACL 校验"。
 
 from __future__ import annotations
 
+import datetime as dt
 import uuid
-from typing import Sequence
+from collections.abc import Sequence
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -108,7 +109,8 @@ class UserProjectService:
             #    flush pending ⇒ savepoint 之外的 INSERT 撞约束时会**中止整个
             #    事务** —— 调用方（POST /projects）的项目 INSERT 与本插入同
             #    事务 ⇒ 整体回滚）。
-            #    配方来源：`docs/solutions/database-issues/get-or-create-default-row-race-savepoint-reread.md`
+            #    配方来源：`docs/solutions/database-issues/`
+            #    `get-or-create-default-row-race-savepoint-reread.md`
             #    （同文件里已修好的同族方法 `_get_or_create_default_record_matrix`）。
             async with session.begin_nested():
                 session.add(record)
@@ -205,10 +207,16 @@ class UserProjectService:
         return result
 
 
-def _now() -> "datetime.datetime":  # type: ignore[name-defined]
-    """轻量 helper 避免循环 import。"""
-    import datetime as dt
+def _now() -> dt.datetime:
+    """当前时间（UTC）。
 
+    ⚠️ 原注释写「轻量 helper **避免循环 import**」⇒ ⇒ ⇒ 但 `datetime` 是
+    **标准库** ⇒ ⇒ ⇒ **不可能**成环 ⇒ ⇒ ⇒ 那条理由不成立（TODO-130）。
+    ⇒ ⇒ ⇒ 原来把 import 藏在函数里 + 标注写成 `"datetime.datetime"`
+    ⇒ ⇒ ⇒ 而 `datetime` 在模块里**根本没导入** ⇒ ⇒ ⇒ ruff F821
+    ⇒ ⇒ ⇒ （标注在 `from __future__ import annotations` 下不会在运行期炸
+    ⇒ ⇒ ⇒ ⇒ 但 `typing.get_type_hints()` 读它就会炸）⇒ ⇒ ⇒ 现在提到模块级。
+    """
     return dt.datetime.now(dt.UTC)
 
 
@@ -315,11 +323,12 @@ async def ensure_user_row(
         #    flush pending ⇒ savepoint 之外的 INSERT 撞 `users.username` 唯一
         #    约束时会**中止整个事务** —— 调用方（POST /projects）的项目 INSERT
         #    与本插入同事务 ⇒ 整体回滚）。
-        #    配方来源：`docs/solutions/database-issues/get-or-create-default-row-race-savepoint-reread.md`
+        #    配方来源：`docs/solutions/database-issues/`
+        #    `get-or-create-default-row-race-savepoint-reread.md`
         async with session.begin_nested():
             session.add(row)
             await session.flush()
-    except IntegrityError:
+    except IntegrityError as err:
         # ⚠️ 并发首建撞车（两个请求都「库为空 + 都要建」）⇒ **重读赢家**。
         #    ⚠️ **只读不写**：绝不改赢家的列（那会把赢家的身份改回自己的版本）。
         winner = (
@@ -339,7 +348,7 @@ async def ensure_user_row(
                     "请先按迁移步骤把遗留账号的授权转到派生 id"
                 ),
                 status=409,
-            )
+            ) from err
         return winner
     return row
 
@@ -369,9 +378,12 @@ async def require_project_access_or_404(
 
     | | API 层那份 | 本份（服务层） |
     |---|---|---|
-    | 无权 | `HTTPException(404, "Project not found: …")` | `PcsError("项目不存在：…", code="PROJECT_NOT_FOUND", status=404)` |
+    | 无权 | `HTTPException(404, "…")` | `PcsError("项目不存在：…", code="PROJECT_NOT_FOUND")` |
     | SYSTEM_ADMIN | **全局 bypass** | **全局 bypass** |
     | 存在性 | **不泄露**（404 与「不存在」同形） | **不泄露** |
+
+    ⇒ ⇒ 两份的**消息文本**不同（`"Project not found: …"` vs `"项目不存在：…"`）
+    ⇒ ⇒ ⇒ 但**状态码（404）与不泄露存在性的形状一致** ⇒ ⇒ ⇒ 这才是要守的语义。
 
     ⇒ ⇒ 403 **不行** ⇒ ⇒ 403 会泄露「这个项目存在」。
 

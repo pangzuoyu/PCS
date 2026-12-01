@@ -35,7 +35,11 @@ from app.services.audit_service import AuditService
 
 
 async def verify_secondary_auth(
-    *, session: AsyncSession, username: str, password: str
+    *,
+    session: AsyncSession,
+    username: str,
+    password: str,
+    expected_username: str,
 ) -> None:
     """校验操作者本人的 AD 密码。失败抛 401 `SECONDARY_AUTH_FAILED`。
 
@@ -47,6 +51,10 @@ async def verify_secondary_auth(
     Args:
         username: 被验证的用户名（代录人本人，不是被代录的客户的）。
         password: 其 AD 密码。**绝不写入审计或日志。**
+        expected_username: **操作者本人的**用户名（从 token 取 ⇒ 不可伪造）。
+            ⚠️ **必填**：少了它就退化成「调用者知道某个密码」而不是
+            「调用者就是他声称的人」（TODO-094）⇒ ⇒ ⇒ 故**不设默认值**，
+            让每个调用方**被迫**回答「我期望的是谁」。
     """
     if not username or not password:
         # 在进 LDAP 之前就拒：空密码在某些 LDAP 配置下会被当作匿名绑定并
@@ -54,6 +62,21 @@ async def verify_secondary_auth(
         raise PcsError(
             code="SECONDARY_AUTH_FAILED",
             message="二次认证需要用户名与密码",
+            status=401,
+        )
+
+    # ⚠️ **必须与操作者本人一致**（TODO-094）——
+    # ⚠️ 少了这道 ⇒ ⇒ ⇒ 任何人可拿**别人的** AD 密码通过 ⇒ ⇒ ⇒
+    # ⚠️ ⇒ 门证明的是「调用者知道某个密码」而不是「调用者就是他声称的人」
+    # ⚠️ ⇒ ⇒ ⇒ 而审计行（`SIGN_2FA_FALLBACK` · `resource_id=username`）
+    # ⚠️ ⇒ ⇒ ⇒ 指向**被借用的账号** ⇒ ⇒ ⇒ 污染的恰是代录要建立的证据链。
+    # ⚠️ **比较不分大小写**：AD 用户名**本就不分大小写** ⇒ ⇒ ⇒ 「Alice」与
+    # ⚠️ 「alice」是**同一个人** ⇒ ⇒ ⇒ 分大小写比会把**本人**判成「不是本人」。
+    # ⚠️ 报错文案与「密码错」**完全一样** ⇒ ⇒ ⇒ 不泄漏「用户名对不上」这一步。
+    if not expected_username or username.strip().casefold() != expected_username.strip().casefold():
+        raise PcsError(
+            code="SECONDARY_AUTH_FAILED",
+            message="二次认证失败：用户名或密码错误",
             status=401,
         )
 

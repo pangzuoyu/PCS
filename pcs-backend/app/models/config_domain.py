@@ -348,7 +348,12 @@ class NumberingTemplate(TimestampMixin, Base):
     )
     template_name: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(String(30), comment="PIPE/EQUIP/DELIVERABLE/...")
-    segments_json: Mapped[dict] = mapped_column(JSONB)
+    # ⚠️ **真实内容是列表**（TODO-056）—— P2 计划设计 §3.5 的示例是
+    # `["project_no", "-", "doc_type", "-", "seq"]` ⇒ ⇒ ⇒ 原标注 `Mapped[dict]`
+    # ⇒ ⇒ ⇒ 是在**骗 mypy 和下一个消费者**（`deliverable_service.py:760`
+    # ⇒ ⇒ ⇒ 只能拿 `Any` 绕过 ⇒ ⇒ ⇒ 那正是「标注错了」的后果）。
+    # ⚠️ 列**类型不变**（还是 JSONB）⇒ ⇒ ⇒ 只改**标注** ⇒ ⇒ ⇒ **零迁移**。
+    segments_json: Mapped[list[str]] = mapped_column(JSONB)
     separator: Mapped[str] = mapped_column(String(5), default="-")
     revision_separate: Mapped[bool] = mapped_column(Boolean, default=True)
     deliverable_mappings_json: Mapped[dict | None] = mapped_column(JSONB)

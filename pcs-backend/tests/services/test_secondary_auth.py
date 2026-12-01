@@ -58,7 +58,10 @@ class TestSecondaryAuth:
         _ok_authenticator(monkeypatch)
 
         await verify_secondary_auth(
-            session=db_session, username="alice", password="correct-password"
+            session=db_session,
+            username="alice",
+            password="correct-password",
+            expected_username="alice",
         )
 
     async def test_writes_sign_2fa_fallback_audit(self, db_session, monkeypatch):
@@ -66,7 +69,10 @@ class TestSecondaryAuth:
         _ok_authenticator(monkeypatch)
 
         await verify_secondary_auth(
-            session=db_session, username="alice", password="correct-password"
+            session=db_session,
+            username="alice",
+            password="correct-password",
+            expected_username="alice",
         )
         await db_session.commit()
 
@@ -87,7 +93,10 @@ class TestSecondaryAuth:
 
         with pytest.raises(PcsError):
             await verify_secondary_auth(
-                session=db_session, username="alice", password="wrong"
+                session=db_session,
+                username="alice",
+                password="wrong",
+                expected_username="alice",
             )
 
     async def test_rejects_empty_credentials(self, db_session, monkeypatch):
@@ -100,7 +109,10 @@ class TestSecondaryAuth:
 
         with pytest.raises(PcsError):
             await verify_secondary_auth(
-                session=db_session, username="alice", password=""
+                session=db_session,
+                username="alice",
+                password="",
+                expected_username="alice",
             )
 
         assert calls == [], "空凭据仍打到了 LDAP"
@@ -110,7 +122,10 @@ class TestSecondaryAuth:
         _ok_authenticator(monkeypatch)
 
         await verify_secondary_auth(
-            session=db_session, username="alice", password="correct-password"
+            session=db_session,
+            username="alice",
+            password="correct-password",
+            expected_username="alice",
         )
         await db_session.rollback()
 
@@ -121,10 +136,93 @@ class TestSecondaryAuth:
         _ok_authenticator(monkeypatch)
 
         await verify_secondary_auth(
-            session=db_session, username="alice", password="super-secret-pw"
+            session=db_session,
+            username="alice",
+            password="super-secret-pw",
+            expected_username="alice",
         )
         await db_session.commit()
 
         rows = (await db_session.execute(select(AuditLog))).scalars().all()
         for row in rows:
             assert "super-secret-pw" not in str(row.detail_json)
+
+
+class TestSecondaryAuthMustBeTheOperator:
+    """TODO-094：二次认证必须验「**就是操作者本人**」。
+
+    ⚠️ **旧行为**：只做 LDAP bind ⇒ ⇒ ⇒ 任何人拿**别人的** AD 密码都能过
+    ⇒ ⇒ ⇒ 门证明的是「调用者知道某个密码」而不是「调用者就是他声称的人」
+    ⇒ ⇒ ⇒ 而审计行（`SIGN_2FA_FALLBACK`）指向**被借用的账号**
+    ⇒ ⇒ ⇒ ⇒ 污染的恰是代录要建立的证据链。
+    """
+
+    async def test_rejects_other_users_credentials(self, db_session, monkeypatch):
+        """用户名与操作者对不上 ⇒ 401，**且 LDAP 一次都没被调用**。"""
+        calls = _ok_authenticator(monkeypatch)
+
+        with pytest.raises(PcsError) as exc:
+            await verify_secondary_auth(
+                session=db_session,
+                username="bob",
+                password="bob-password",
+                expected_username="alice",
+            )
+
+        assert exc.value.status == 401
+        assert exc.value.code == "SECONDARY_AUTH_FAILED"
+        assert calls == [], "用户名对不上仍打到了 LDAP"
+
+    async def test_error_message_does_not_leak_which_step_failed(
+        self, db_session, monkeypatch
+    ):
+        """报错文案与「密码错」**逐字相同** ⇒ ⇒ ⇒ 不泄漏「用户名对不上」这一步。"""
+        _ok_authenticator(monkeypatch)
+
+        with pytest.raises(PcsError) as mismatch:
+            await verify_secondary_auth(
+                session=db_session,
+                username="bob",
+                password="whatever",
+                expected_username="alice",
+            )
+
+        _failing_authenticator(monkeypatch)
+        with pytest.raises(PcsError) as wrong_password:
+            await verify_secondary_auth(
+                session=db_session,
+                username="alice",
+                password="wrong",
+                expected_username="alice",
+            )
+
+        assert mismatch.value.message == wrong_password.value.message
+
+    async def test_username_comparison_is_case_insensitive(self, db_session, monkeypatch):
+        """AD 用户名**本就不分大小写** ⇒ ⇒ ⇒ 「Alice」与「alice」是**同一个人**
+        ⇒ ⇒ ⇒ 分大小写比会把**本人**判成「不是本人」⇒ ⇒ ⇒ 那是误拒。"""
+        calls = _ok_authenticator(monkeypatch)
+
+        await verify_secondary_auth(
+            session=db_session,
+            username="ALICE",
+            password="correct-password",
+            expected_username="alice",
+        )
+
+        assert len(calls) == 1
+
+    async def test_writes_no_audit_when_username_mismatches(self, db_session, monkeypatch):
+        """失败**不写审计** ⇒ ⇒ ⇒ 审计里不会留下一条「某某人做二次认证」的假记录。"""
+        _ok_authenticator(monkeypatch)
+
+        with pytest.raises(PcsError):
+            await verify_secondary_auth(
+                session=db_session,
+                username="bob",
+                password="bob-password",
+                expected_username="alice",
+            )
+        await db_session.commit()
+
+        assert await _actions(db_session) == []

@@ -77,6 +77,12 @@ from app.services.lineage_extension import attach_lineage_d45
 # P6-3 Task 30 扩展 3 类：OpenChannelResult / FiltrationResult / CostEstResult
 # （SPEC §3.2.6/§3.2.7/§3.2.8）→ 20 类
 # Stream 不登记（Stream 是物流不是计算记录）。
+#
+# ⚠️ **这不是「finalize 支持哪些类型」的清单**（TODO-048 · 2026-12-01 补）：
+# 它只是「**record_type 字符串 → ORM 类**」的映射（血缘 Tab / 守卫按名字找类）。
+# `finalize_calc_record` **从不查它**（靠鸭子类型 `record.record_hash = ...`）。
+# ⇒ 在注册表里 **≠** 能 finalize：例如 `CostEstResult` 在表里，
+# 但它**没有** `record_hash` 列 ⇒ 调用会抛 `AttributeError`。
 # 后续扩展：
 #   P5-0-1b T1 已登记 ThermosiphonCirculationResult（SUP-010 §3.5）→ 21 类
 #   P5-0-1b T2-T5（3 蒸汽表）后 +3 = 24 类（Q4 约束 3 修订：原 13 → 14 因

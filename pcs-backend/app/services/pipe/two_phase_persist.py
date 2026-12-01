@@ -3,10 +3,15 @@
 只写入 P4-0-2 已落的 two_phase_results 13 字段（PK + input/output JSONB + 业务 + 时间戳）。
 
 不写 record_hash / DataLineage：
-- TwoPhaseResult 模型无 record_hash 列（模型注释明确：bit_number / record_hash /
-  审批等门禁由 P4-TASK0 批次按需扩展；当前仅"纯计算结果落库"）。
-- finalize_calc_record 调用 RECORD_TYPE_REGISTRY，TwoPhaseResult 未注册；
-  本批不引入新注册，避免破坏 P4-0-2 既有契约。
+- ⚠️ TODO-049（2026-12-01 修 · **原注释两句话都不成立**）：
+  ① 原写「TwoPhaseResult 模型**无** record_hash 列」⇒ ⇒ ⇒ **假的** ——
+  P4-TASK0 **已补**该列（模型注释自陈「接入 calc_lineage 收口」）。
+  ⇒ ⇒ ⇒ 这里确实**不写**它，但理由是「`record_hash` 由 **CIA 引擎**写
+  （业务模块禁直写）」⇒ ⇒ ⇒ **不是「没这列」**。
+  ② 原写「`finalize_calc_record` 调用 RECORD_TYPE_REGISTRY，TwoPhaseResult
+  **未注册**」⇒ ⇒ ⇒ **也是假的** —— `TwoPhaseResult` **在**注册表的 21 条里
+  （`app/services/calc_lineage.py:90`）；而 `finalize_calc_record` **从不查注册表**
+  （它接 `record` 对象 ⇒ ⇒ ⇒ 见 TODO-048）。
 
 PG enum 字符串直接传：SQLAlchemy native_enum 接受 enum 值或 enum 实例（按字符串名匹配）；
 本批选择直接传 result.flow_pattern / two_phase_check 字符串（P4-0-2 模型注释明确）。

@@ -50,7 +50,7 @@ from app.schemas.deliverable_write import (
     SignStepRequest,
     SignStepResponse,
 )
-from app.models.enums import StateTransition
+from app.models.enums import DeliverableSignStatus, StateTransition
 from app.services.deliverable_service import DeliverableService
 from app.services.state_machine import TRANSITION_ROLES
 from app.services.todo_service import compute_todos
@@ -129,7 +129,11 @@ async def list_deliverables(
     deliverable_type: str | None = Query(
         None, description="按类型过滤，如 CHANGE_NOTICE；不传则含全部"
     ),
-    sign_status: str | None = Query(None, description="按签署状态过滤"),
+    # ⚠️ **枚举参数**（TODO-095）—— 原来收 `str` ⇒ ⇒ ⇒ 非法值会**穿过 API 层**
+    # ⇒ ⇒ ⇒ 落到 service 里裸比 PG 原生枚举列 ⇒ ⇒ ⇒ 行为在「静默空表」与
+    # ⇒ ⇒ ⇒ 「DB 查询报错」之间 ⇒ ⇒ ⇒ **未实测 ⇒ ⇒ ⇒ 不确定**。
+    # ⇒ ⇒ ⇒ 改成枚举 ⇒ ⇒ ⇒ 非法值在**契约层**就被拒（422）⇒ ⇒ ⇒ 行为确定。
+    sign_status: DeliverableSignStatus | None = Query(None, description="按签署状态过滤"),
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
 ) -> DeliverableListResponse:
@@ -394,6 +398,9 @@ async def proxy_customer_approval(
         secondary_username=body.secondary_username,
         secondary_password=body.secondary_password,
         actor_user_id=actor.user_id,
+        # ⚠️ 二次认证必须校验「**就是操作者本人**」（TODO-094）⇒ ⇒ ⇒
+        # ⇒ ⇒ ⇒ `actor.username` 来自 **token** ⇒ ⇒ ⇒ 客户端改不了
+        actor_username=actor.username,
     )
     deliverable = outcome.deliverable
     # 响应字段取**请求体**的值而不是回读 ORM：`deliverable.customer_approval_*`
