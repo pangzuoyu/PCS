@@ -8005,6 +8005,43 @@
         "假红",
         "退化"
       ]
+    },
+    {
+      "id": "bug-2264",
+      "timestamp": "2026-12-01T21:04:58+08:00",
+      "severity": "high",
+      "error_message": "二次认证（代录客户批准）**接受任意 AD 凭据** ⇒ ⇒ ⇒ 任何人的有效密码都能通过 ⇒ ⇒ ⇒ 门证明的是「调用者知道某个密码」而不是「调用者就是他声称的人」⇒ ⇒ ⇒ 审计行 `SIGN_2FA_FALLBACK` 指向**被借用的账号** ⇒ ⇒ ⇒ 污染的恰是代录要建立的证据链",
+      "file": "pcs-backend/app/services/secondary_auth.py",
+      "root_cause": "`verify_secondary_auth` 只做 LDAP bind（`ldap_client.authenticate`）⇒ ⇒ ⇒ **从不与操作者身份比对** ⇒ ⇒ ⇒ 调用点（`deliverable_service.record_customer_approval_proxy`）手里**有** `actor`（含 `username` · 来自 token ⇒ 不可伪造）⇒ ⇒ ⇒ ⇒ 却**没传** ⇒ ⇒ ⇒ ⇒ 门只证明「知道某个密码」",
+      "fix": "① `verify_secondary_auth` 新增**必填** keyword 参数 `expected_username`（**不设默认值** ⇒ 逼每个调用方回答「我期望的是谁」）⇒ ⇒ ⇒ 对不上 ⇒ 401 `SECONDARY_AUTH_FAILED` 且**不打 LDAP**；② 比对**不分大小写**（AD 用户名本就不分大小写 ⇒ 分大小写比会把**本人**判成「不是本人」）；③ 报错文案与「密码错」**逐字相同** ⇒ 不泄漏是哪一步失败；④ service 传 `actor_username` · API 传 `actor.username`（**从 token 取**）；⑤ 守卫：unit 5 例 + **API 边界 1 例**（LDAP 桩恒成功 ⇒ 用别人的凭据仍被拒）",
+      "fix_commit": "862bbc02",
+      "tags": [
+        "TODO-094",
+        "认证",
+        "二次认证",
+        "代录",
+        "审计",
+        "ADR-0007",
+        "安全"
+      ]
+    },
+    {
+      "id": "bug-2265",
+      "timestamp": "2026-12-01T21:04:58+08:00",
+      "severity": "high",
+      "error_message": "`sign_step` 并发无行锁 ⇒ ⇒ ⇒ 两个签署者几乎同时签同一步 ⇒ ⇒ ⇒ READ COMMITTED 下**都**读到旧快照 ⇒ ⇒ ⇒ 各自重建整列 ⇒ ⇒ ⇒ **后提交者把先签者的签名条目从快照里抹掉** ⇒ ⇒ ⇒ 而 `audit_logs` / `workflow_progress` 两条都留着 ⇒ ⇒ ⇒ ⇒ **签署证据（快照）与审计轨迹永久不一致**",
+      "file": "pcs-backend/app/services/deliverable_service.py",
+      "root_cause": "`sign_step` 对 `DeliverableVersion` 是**读-改-写**（`signature_summary_json` **整列覆盖**）⇒ ⇒ ⇒ 但读用 `db.get(...)`（**无锁**）⇒ ⇒ ⇒ 窗口内两个事务各拿旧快照 ⇒ ⇒ ⇒ 「后写的覆盖先写的」⇒ ⇒ ⇒ 快照是**法定签署证据** ⇒ ⇒ ⇒ 静默丢一条比报错严重得多",
+      "fix": "① 读版本行改用 `SELECT ... FOR UPDATE`（`select(...).where(...).with_for_update()`）⇒ ⇒ ⇒ 第二个签署者**阻塞**到第一个提交 ⇒ ⇒ ⇒ 醒来**重读**到已提交的新快照 ⇒ ⇒ ⇒ 两条签名都在；② 新增 **PG 车道**并发用例（真库 · 隔离 schema · **两个连接**）⇒ 判据 = **集合级**（快照签名条数 == 审计条数）⇒ ⇒ ⇒ 「行锁被绕过」的样子（两次都成功 + 快照 1 条 + 审计 2 条）当场红；③ ⚠️ SQLite 把 `FOR UPDATE` 编译成空串 ⇒ ⇒ ⇒ **单测车道证明不了行锁** ⇒ ⇒ ⇒ 必须走 `scripts/pytest_pg.sh`",
+      "fix_commit": "862bbc02",
+      "tags": [
+        "TODO-093",
+        "并发",
+        "行锁",
+        "签署",
+        "证据链",
+        "PG车道"
+      ]
     }
   ]
 }

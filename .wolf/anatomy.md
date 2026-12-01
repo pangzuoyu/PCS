@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T12:34:08.725Z
-> Files: 1569 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T13:06:33.910Z
+> Files: 1573 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~24752 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~24019 tok)
 
 ## .claude/rules/
 
@@ -1462,7 +1462,7 @@
 - `change_impact.py` — Change Impact API（Sprint 3 + P9A-4 D3）。 (~3916 tok)
 - `config.py` — Config API — 7 端点（Task 2.8 / P2 Sprint 1.7）。 (~6108 tok)
 - `cost_est.py` — P6-3 COST_EST API（SPEC §3.2.8 + Task 36）。 (~5520 tok)
-- `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5133 tok)
+- `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5250 tok)
 - `equip_lib.py` — equip-lib 端点（Task 1.9.5 / P2-EQL-001）。 (~724 tok)
 - `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~3426 tok)
 - `filtration.py` — P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。 (~5529 tok)
@@ -1530,7 +1530,7 @@
 
 - `__init__.py` — 全部 ORM 模型。alembic/env.py 依赖本包导入即注册全部表。 (~334 tok)
 - `calc.py` — 计算结果 ORM 模型（P5-3 计算引擎持久化）。 (~17119 tok)
-- `config_domain.py` — 配置域 ORM 模型（公司/工程级共享配置）。 (~4593 tok)
+- `config_domain.py` — 配置域 ORM 模型（公司/工程级共享配置）。 (~4967 tok)
 - `config.py` — 成本指数 / 元数据型 CONFIG 表（与 config_domain 的业务配置域区分）。 (~11754 tok)
 - `deliverable.py` — 交付物 ORM 模型（P5-3 报告/文档输出）。 (~3084 tok)
 - `enums.py` — 业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。 (~5932 tok)
@@ -1583,10 +1583,10 @@
 - `advisory_lock.py` — Postgres advisory lock（事务级）防止并发状态转移。 (~862 tok)
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
-- `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~2794 tok)
+- `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~2918 tok)
 - `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~10750 tok)
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1302 tok)
-- `deliverable_service.py` — 交付物读服务（P1-7+ D 模块 / P8 前置）。 (~14142 tok)
+- `deliverable_service.py` — 交付物读服务（P1-7+ D 模块 / P8 前置）。 (~14538 tok)
 - `edit_guard.py` — 编辑冲突 guard：**能力声明 + 阶梯判定 + 编辑审计**（ADR-0048 §⑥ §⑦）。 (~3348 tok)
 - `edit_lock.py` — 编辑锁：Redis 层的**悲观**互斥（ADR-0048 §①~⑤）。 (~2813 tok)
 - `equip_lib_similarity.py` — 设备库相似度计算（UI-SPEC §7.16 / P7 S3-2）。 (~1485 tok)
@@ -1606,7 +1606,7 @@
 - `record_capabilities.py` — 记录能力谓词（TODO-058 裁决，2026-10-20）。 (~922 tok)
 - `record_snapshot_codec.py` — 记录快照的**数据编解码**（TODO-087）。 (~1917 tok)
 - `reversal_approval_service.py` — ReversalApprovalService — 反向签署 (REVERSAL_APPROVAL) 闭环（ADR-0010 + ADR-0002）。 (~3082 tok)
-- `secondary_auth.py` — 二次认证（MFA 决议路径 B：AD 密码二次输入）。 (~632 tok)
+- `secondary_auth.py` — 二次认证（MFA 决议路径 B：AD 密码二次输入）。 (~882 tok)
 - `signature_matrix_service.py` — 签署矩阵服务（P9A-DLV-007 · SUP-005 · ADR-0008）。 (~8562 tok)
 - `state_machine.py` — 状态机（Sprint 2 核心）。 (~5842 tok)
 - `stream_batch_service.py` — 批量「提交校对」（P9B-3b · 委员会裁决 5 的 D1~D6）。 (~5708 tok)
@@ -1617,7 +1617,7 @@
 - `token_issuer.py` — 登录签发的**唯一**路径（ADR-0046 §③）。 (~2413 tok)
 - `ui_schema_service.py` — uiSchema 服务 — 表单节点契约（P45-2-0 / Task 18.5）。 (~3261 tok)
 - `unit_conversion.py` — 单位制换算因子（P10-K · W-1 · SPEC §7.5 单位制切换）。 (~944 tok)
-- `user_project_service.py` — UserProjectService — 用户-项目关联管理 + 访问守卫 (P7-7+ BLOCKER-3 修复)。 (~3146 tok)
+- `user_project_service.py` — UserProjectService — 用户-项目关联管理 + 访问守卫 (P7-7+ BLOCKER-3 修复)。 (~3710 tok)
 - `user_status_service.py` — 用户**账号状态**判定（P9B-4 T0-B · TODO-132 · 评审 #10）。 (~740 tok)
 - `workflow_progress_writer.py` — workflow_progress 的**唯一**写入口（ADR-0047 §① 🔒 / P9A-OBS-002）。 (~1082 tok)
 - `workspace_service.py` — WorkspaceService（Sprint 1）。 (~2712 tok)
@@ -1659,6 +1659,10 @@
 ## pcs-backend/app/services/open_channel/
 
 - `open_channel_persist_service.py` — OPEN_CHANNEL 计算结果持久化服务（SPEC §3.2.6 P6-OPEN-001）。 (~4929 tok)
+
+## pcs-backend/app/services/pipe/
+
+- `two_phase_persist.py` — P4-2-4：两相压降落库 helper（two_phase_results 表）。 (~800 tok)
 
 ## pcs-backend/app/services/psychro/
 
@@ -1781,8 +1785,9 @@
 - `test_config_role_gates.py` — `config.py` **每一条**角色闸都要有 403 断言（TODO-173）。 (~1585 tok)
 - `test_cost_est_project_isolation.py` — `CostEstResult` 的项目隔离 —— P9A-5 Task B（TODO-061）。 (~3042 tok)
 - `test_deliverable_actions.py` — `GET /deliverables/{id}/actions` 测试（P9A B4d）。 (~2733 tok)
-- `test_deliverable_customer_approval_proxy.py` — 代录客户批准端点测试（P9A B3 / SPEC P9A-DLV-008 / ADR-0007）。 (~2878 tok)
+- `test_deliverable_customer_approval_proxy.py` — 代录客户批准端点测试（P9A B3 / SPEC P9A-DLV-008 / ADR-0007）。 (~3792 tok)
 - `test_deliverable_issue.py` — 交付物 issue 端点测试（P9A B1 / SPEC P9A-DLV-001·002·003）。 (~3920 tok)
+- `test_deliverable_sign_concurrency_pg.py` — `sign_step` 并发的**真行锁**验证（PG 车道 · TODO-093）。 (~2984 tok)
 - `test_deliverable_sign_status_vocabulary.py` — 交付物 `sign_status` 的**词表必须在契约产物里** —— P9B-2F（评审 #6）。 (~674 tok)
 - `test_deliverable_sign_step.py` — 交付物 sign-step 端点测试（P9A B2 / SPEC P9A-DLV-007）。 (~4590 tok)
 - `test_deliverables_current_version.py` — 交付物「当前版本 id」（P9B-1 Task T0）。 (~2829 tok)
@@ -1889,7 +1894,7 @@
 - `test_e2e_ai_audit.py` — E2E-017：AI 端点 501 + 审计行落库（P10-B · T6）。 (~792 tok)
 - `test_e2e_calc_chains.py` — E2E-003~006：计算链（管道 / 泵 / 安全阀 / 容器）—— P10-B · T3。 (~1115 tok)
 - `test_e2e_change_impact.py` — WF-PATH-01C + E2E-013：上游变更 ⇒ 下游 STALE ⇒ 确认重算（P10-B · T5 补做）。 (~1901 tok)
-- `test_e2e_deliverable_rev.py` — WF-PATH-02/03 + E2E-011/012：交付物 Rev 与代录客户批准（P10-B · T5）。 (~1301 tok)
+- `test_e2e_deliverable_rev.py` — WF-PATH-02/03 + E2E-011/012：交付物 Rev 与代录客户批准（P10-B · T5）。 (~1850 tok)
 - `test_e2e_equipment_util.py` — E2E-007/008：设备表 · 能耗汇总（P10-B · T4）。 (~929 tok)
 - `test_e2e_global_session_isolation.py` — 进程级 session factory 的隔离 —— P10-B 评审 **#19** · P1。 (~1171 tok)
 - `test_e2e_permission_matrix.py` — E2E-016 + AUTH-E2E-01~10 + WF-PATH-04：权限矩阵（P10-B · T6）。 (~2528 tok)
@@ -1965,6 +1970,7 @@
 - `test_ad_sync.py` — AD 同步（SPEC P9A-USR-001/002/003，2026-10-19 用户裁决：加服务账号配置）。 (~2406 tok)
 - `test_ai_settings.py` — AI 开关与配置（P10-A · Task T4）。 (~893 tok)
 - `test_broadcaster.py` — P9A C2：Redis pub/sub 推送（ADR-0049 §⑤ 的四条约束）。 (~2647 tok)
+- `test_calc_lineage.py` — P4-0-1 calc_lineage 收口单测（fake session，无 DB）。 (~2638 tok)
 - `test_change_notice_close_real_db.py` — 变更单**关闭路径**的真库用例（TODO-080 第 2 条 · TODO-081）。 (~3056 tok)
 - `test_change_notice_notification.py` — 变更单审批触发通知（真 DB 路径，P9A C1b / 用户 2026-10-20 最小接线集合）。 (~991 tok)
 - `test_change_notice_numbering.py` — 变更单的**可读编号**（TODO-073）。 (~1393 tok)
@@ -1978,12 +1984,13 @@
 - `test_edit_lock.py` — 编辑锁（Redis 层）测试 —— P9A-4 D1（ADR-0048 §①~⑤）。 (~3260 tok)
 - `test_notification_triggers.py` — P9A C1b：通知**触发接线**（用户 2026-10-20 裁决的最小集合）。 (~1502 tok)
 - `test_notifications_channel.py` — P9A C1：通知通道抽象（ADR-0049 §①）。 (~2860 tok)
+- `test_numbering_service.py` — NumberingService tests (Task 2.7). (~1356 tok)
 - `test_proii_composition_mole.py` — PRO/II 组成 → **摩尔分率**（P10-C · T4 · TODO-156）。 (~1367 tok)
 - `test_record_capabilities.py` — `record_capabilities` 测试（TODO-058 裁决的落地契约）。 (~1308 tok)
 - `test_record_hash_invariant.py` — record_hash 不变式（P9A-4 D0 · ADR-0048 §⑥）。 (~3104 tok)
 - `test_record_publication_gate.py` — 「记录已对外生效」的两道门（TODO-082）。 (~2044 tok)
 - `test_record_snapshot_codec.py` — 记录快照**数据编解码**（TODO-087）。 (~1629 tok)
-- `test_secondary_auth.py` — 二次认证单测（MFA 决议 §4：路径 B = AD 密码二次输入 + `SIGN_2FA_FALLBACK`）。 (~1176 tok)
+- `test_secondary_auth.py` — 二次认证单测（MFA 决议 §4：路径 B = AD 密码二次输入 + `SIGN_2FA_FALLBACK`）。 (~2054 tok)
 - `test_signature_matrix_service.py` — 签署矩阵服务的守卫（P9A-DLV-007 · SUP-005 · ADR-0008）。 (~5024 tok)
 - `test_stream_batch_service.py` — 批次「提交校对」的地基能力（P9B-3b · T1）。 (~11179 tok)
 - `test_stream_reference_count.py` — 物流「被引用数」的口径（P9B-4 · TODO-108）。 (~2544 tok)
@@ -2181,7 +2188,7 @@
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1436 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 的 MSW handlers + fixtures（b10–b12 / c6）。 (~3384 tok)
 - `signatureMatrices.ts` — 签署矩阵的 seed + MSW handlers（TODO-079 · P9A-DLV-011 T3 的前端）。 (~1919 tok)
-- `signFlow.ts` — 签署流程 + ADMIN 的 MSW handlers（P9B-2 · T10）。 (~4273 tok)
+- `signFlow.ts` — 签署流程 + ADMIN 的 MSW handlers（P9B-2 · T10）。 (~4758 tok)
 - `systemSettings.ts` — 系统参数的 seed + MSW handlers（P9B-3 · T5）。 (~1312 tok)
 
 ## pcs-frontend/src/mocks/seed/

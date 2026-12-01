@@ -329,10 +329,18 @@ export const signFlowHandlers = [
     if (!isAuthed(request)) {
       return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
     }
+    // ⚠️ **认 limit / offset**（TODO-097）—— 原先恒回全部 ⇒ ⇒ ⇒ 前端做
+    //    **服务端分页**时，mock 给的永远是第 1 页 ⇒ ⇒ ⇒ dev 里翻页看不到变化。
+    //    与 `/audit-logs` mock 同款（那里早就修过了）。
+    // ⚠️ `total` 是**总数**（不是本页条数）⇒ 与后端 `RecordEditsResponse` 同口径。
+    const url = new URL(request.url);
+    const limit = Number(url.searchParams.get('limit') ?? '50');
+    const offset = Number(url.searchParams.get('offset') ?? '0');
     return HttpResponse.json({
       ...seedRecordEdits,
       record_type: String(params['module']),
       record_id: String(params['record_id']),
+      items: seedRecordEdits.items.slice(offset, offset + limit),
     });
   }),
 

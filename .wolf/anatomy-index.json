@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T12:34:08.725Z",
-    "fileCount": 1569,
+    "lastScanned": "2026-12-01T13:06:33.910Z",
+    "fileCount": 1573,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "c50579ccc701e18d75783a98fe147e78bb242963a8f9ed9be7d3e561028c573b",
-    "storeUpdatedAt": "2026-12-01T12:34:08.739Z",
-    "rootHash": "853cada23972bd01"
+    "renderedHash": "259e676cb32e60ae9172bae9055c75fcdb75f457abeb648dd6ec2f75e9cf3a6d",
+    "storeUpdatedAt": "2026-12-01T13:06:33.924Z",
+    "rootHash": "577c0f273237788f"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12358,11 +12358,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 24752,
-      "hash": "a035bb38ac07cda7",
-      "size": 163800,
-      "mtimeMs": 1796128448670.3186,
-      "updatedAt": "2026-12-01T12:34:08.725Z",
+      "tokens": 24019,
+      "hash": "3e5dcc5f2b658835",
+      "size": 158528,
+      "mtimeMs": 1796129271468.5635,
+      "updatedAt": "2026-12-01T12:47:51.522Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -20779,11 +20779,11 @@
     },
     "pcs-backend/app/models/config_domain.py": {
       "description": "配置域 ORM 模型（公司/工程级共享配置）。",
-      "tokens": 4593,
-      "hash": "0002e03020400935",
-      "size": 18009,
-      "mtimeMs": 1795568023429.0493,
-      "updatedAt": "2026-11-25T00:53:43.477Z",
+      "tokens": 4967,
+      "hash": "f2d70a4b669f03b2",
+      "size": 20006,
+      "mtimeMs": 1796129434074.464,
+      "updatedAt": "2026-12-01T12:50:34.125Z",
       "source": "hook",
       "symbols": [
         {
@@ -20832,49 +20832,49 @@
           "name": "ProjectTemplate",
           "kind": "class",
           "startLine": 195,
-          "endLine": 241,
-          "tokens": 540
+          "endLine": 260,
+          "tokens": 829
         },
         {
           "name": "PipeClass",
           "kind": "class",
-          "startLine": 242,
-          "endLine": 282,
+          "startLine": 261,
+          "endLine": 301,
           "tokens": 530
         },
         {
           "name": "ProjectPipeClass",
           "kind": "class",
-          "startLine": 283,
-          "endLine": 312,
+          "startLine": 302,
+          "endLine": 331,
           "tokens": 305
         },
         {
           "name": "NumberingTemplate",
           "kind": "class",
-          "startLine": 313,
-          "endLine": 338,
-          "tokens": 318
+          "startLine": 332,
+          "endLine": 362,
+          "tokens": 403
         },
         {
           "name": "DocNoSequence",
           "kind": "class",
-          "startLine": 339,
-          "endLine": 365,
+          "startLine": 363,
+          "endLine": 389,
           "tokens": 258
         },
         {
           "name": "ToeConversionFactor",
           "kind": "class",
-          "startLine": 366,
-          "endLine": 389,
+          "startLine": 390,
+          "endLine": 413,
           "tokens": 337
         },
         {
           "name": "PipeClassImportPreview",
           "kind": "class",
-          "startLine": 390,
-          "endLine": 414,
+          "startLine": 414,
+          "endLine": 438,
           "tokens": 308
         }
       ]
@@ -21552,11 +21552,11 @@
     },
     "pcs-backend/app/services/deliverable_service.py": {
       "description": "交付物读服务（P1-7+ D 模块 / P8 前置）。",
-      "tokens": 14142,
-      "hash": "a66657d721197ce9",
-      "size": 59094,
-      "mtimeMs": 1793098689048.255,
-      "updatedAt": "2026-10-27T10:58:09.102Z",
+      "tokens": 14538,
+      "hash": "903c69ceae5638bc",
+      "size": 61180,
+      "mtimeMs": 1796129584651.918,
+      "updatedAt": "2026-12-01T12:53:04.698Z",
       "source": "hook",
       "symbols": [
         {
@@ -21591,18 +21591,18 @@
           "name": "DeliverableService",
           "kind": "class",
           "startLine": 133,
-          "endLine": 1412,
-          "tokens": 13034
+          "endLine": 1440,
+          "tokens": 13431
         }
       ]
     },
     "pcs-backend/app/api/v1/deliverables.py": {
       "description": "交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。",
-      "tokens": 5133,
-      "hash": "5414e0b156abfe9a",
-      "size": 22535,
-      "mtimeMs": 1795437059412.393,
-      "updatedAt": "2026-11-23T12:30:59.471Z",
+      "tokens": 5250,
+      "hash": "75cfd62f2cfba86d",
+      "size": 23225,
+      "mtimeMs": 1796129581474.7383,
+      "updatedAt": "2026-12-01T12:53:01.527Z",
       "source": "hook",
       "symbols": [
         {
@@ -21616,70 +21616,70 @@
           "name": "list_deliverables",
           "kind": "fn",
           "startLine": 125,
-          "endLine": 174,
-          "tokens": 440
+          "endLine": 178,
+          "tokens": 508
         },
         {
           "name": "get_deliverable",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 200,
+          "startLine": 179,
+          "endLine": 204,
           "tokens": 239
         },
         {
           "name": "list_deliverable_versions",
           "kind": "fn",
-          "startLine": 201,
-          "endLine": 222,
+          "startLine": 205,
+          "endLine": 226,
           "tokens": 208
         },
         {
           "name": "get_deliverable_snapshot",
           "kind": "fn",
-          "startLine": 223,
-          "endLine": 266,
+          "startLine": 227,
+          "endLine": 270,
           "tokens": 470
         },
         {
           "name": "issue_deliverable",
           "kind": "fn",
-          "startLine": 267,
-          "endLine": 310,
+          "startLine": 271,
+          "endLine": 314,
           "tokens": 459
         },
         {
           "name": "sign_step",
           "kind": "fn",
-          "startLine": 311,
-          "endLine": 360,
+          "startLine": 315,
+          "endLine": 364,
           "tokens": 519
         },
         {
           "name": "proxy_customer_approval",
           "kind": "fn",
-          "startLine": 361,
-          "endLine": 418,
-          "tokens": 631
+          "startLine": 365,
+          "endLine": 425,
+          "tokens": 673
         },
         {
           "name": "get_deliverable_progress",
           "kind": "fn",
-          "startLine": 419,
-          "endLine": 445,
+          "startLine": 426,
+          "endLine": 452,
           "tokens": 268
         },
         {
           "name": "list_deliverable_actions",
           "kind": "fn",
-          "startLine": 446,
-          "endLine": 500,
+          "startLine": 453,
+          "endLine": 507,
           "tokens": 558
         },
         {
           "name": "list_todos",
           "kind": "fn",
-          "startLine": 501,
-          "endLine": 528,
+          "startLine": 508,
+          "endLine": 535,
           "tokens": 234
         }
       ]
@@ -29885,11 +29885,11 @@
     },
     "pcs-backend/tests/services/test_secondary_auth.py": {
       "description": "二次认证单测（MFA 决议 §4：路径 B = AD 密码二次输入 + `SIGN_2FA_FALLBACK`）。",
-      "tokens": 1176,
-      "hash": "524e3c93befea288",
-      "size": 5034,
-      "mtimeMs": 1792451049703.4526,
-      "updatedAt": "2026-10-19T23:04:09.754Z",
+      "tokens": 2054,
+      "hash": "a98d0350bf157c67",
+      "size": 8622,
+      "mtimeMs": 1796128786883.5386,
+      "updatedAt": "2026-12-01T12:39:46.939Z",
       "source": "hook",
       "symbols": [
         {
@@ -29917,18 +29917,25 @@
           "name": "TestSecondaryAuth",
           "kind": "class",
           "startLine": 56,
-          "endLine": 131,
-          "tokens": 747
+          "endLine": 150,
+          "tokens": 864
+        },
+        {
+          "name": "TestSecondaryAuthMustBeTheOperator",
+          "kind": "class",
+          "startLine": 151,
+          "endLine": 229,
+          "tokens": 761
         }
       ]
     },
     "pcs-backend/tests/api/v1/test_deliverable_customer_approval_proxy.py": {
       "description": "代录客户批准端点测试（P9A B3 / SPEC P9A-DLV-008 / ADR-0007）。",
-      "tokens": 2878,
-      "hash": "d7dde9d52a978785",
-      "size": 11121,
-      "mtimeMs": 1792451120423.9072,
-      "updatedAt": "2026-10-19T23:05:20.478Z",
+      "tokens": 3792,
+      "hash": "4458eeebb7d9ac85",
+      "size": 14960,
+      "mtimeMs": 1796128857885.9343,
+      "updatedAt": "2026-12-01T12:40:57.936Z",
       "source": "hook",
       "symbols": [
         {
@@ -29991,54 +29998,61 @@
           "name": "_proxy",
           "kind": "fn",
           "startLine": 146,
-          "endLine": 165,
-          "tokens": 175
+          "endLine": 167,
+          "tokens": 207
         },
         {
           "name": "TestProxyRecordsApproval",
           "kind": "class",
-          "startLine": 166,
-          "endLine": 258,
-          "tokens": 965
+          "startLine": 168,
+          "endLine": 288,
+          "tokens": 1249
         },
         {
           "name": "TestProxyAudit",
           "kind": "class",
-          "startLine": 259,
-          "endLine": 272,
+          "startLine": 289,
+          "endLine": 302,
           "tokens": 153
         },
         {
           "name": "TestProxyObservation",
           "kind": "class",
-          "startLine": 273,
-          "endLine": 293,
+          "startLine": 303,
+          "endLine": 323,
           "tokens": 210
         },
         {
           "name": "TestProxyResponseContract",
           "kind": "class",
-          "startLine": 294,
-          "endLine": 321,
+          "startLine": 324,
+          "endLine": 352,
           "tokens": 264
+        },
+        {
+          "name": "TestProxyNotificationTrigger",
+          "kind": "class",
+          "startLine": 353,
+          "endLine": 407,
+          "tokens": 597
         }
       ]
     },
     "pcs-backend/app/services/secondary_auth.py": {
       "description": "二次认证（MFA 决议路径 B：AD 密码二次输入）。",
-      "tokens": 632,
-      "hash": "375d22a513cf35af",
-      "size": 3315,
-      "mtimeMs": 1792451150315.6484,
-      "updatedAt": "2026-10-19T23:05:50.367Z",
+      "tokens": 882,
+      "hash": "435fc7d8d1afc8cc",
+      "size": 4809,
+      "mtimeMs": 1796128649212.7263,
+      "updatedAt": "2026-12-01T12:37:29.266Z",
       "source": "hook",
       "symbols": [
         {
           "name": "verify_secondary_auth",
           "kind": "fn",
           "startLine": 37,
-          "endLine": 77,
-          "tokens": 337
+          "endLine": 100,
+          "tokens": 587
         }
       ]
     },
@@ -30781,53 +30795,53 @@
     },
     "pcs-backend/app/services/calc_lineage.py": {
       "description": "P4-0-1 统一计算记录收口（ADR-0031）。",
-      "tokens": 2794,
-      "hash": "193a8b0268ac713a",
-      "size": 12523,
-      "mtimeMs": 1792486790818.146,
-      "updatedAt": "2026-10-20T08:59:50.864Z",
+      "tokens": 2918,
+      "hash": "4dbeb80bc7fa64a2",
+      "size": 13193,
+      "mtimeMs": 1796129809645.9075,
+      "updatedAt": "2026-12-01T12:56:49.699Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_round_sig",
           "kind": "fn",
-          "startLine": 137,
-          "endLine": 143,
+          "startLine": 146,
+          "endLine": 152,
           "tokens": 58
         },
         {
           "name": "compute_record_hash",
           "kind": "fn",
-          "startLine": 144,
-          "endLine": 183,
+          "startLine": 153,
+          "endLine": 192,
           "tokens": 404
         },
         {
           "name": "apply_record_hash",
           "kind": "fn",
-          "startLine": 184,
-          "endLine": 201,
+          "startLine": 193,
+          "endLine": 210,
           "tokens": 144
         },
         {
           "name": "backfill_record_hash",
           "kind": "fn",
-          "startLine": 202,
-          "endLine": 214,
+          "startLine": 211,
+          "endLine": 223,
           "tokens": 112
         },
         {
           "name": "_require_record_hash_column",
           "kind": "fn",
-          "startLine": 215,
-          "endLine": 237,
+          "startLine": 224,
+          "endLine": 246,
           "tokens": 233
         },
         {
           "name": "finalize_calc_record",
           "kind": "fn",
-          "startLine": 238,
-          "endLine": 288,
+          "startLine": 247,
+          "endLine": 297,
           "tokens": 479
         }
       ]
@@ -40180,33 +40194,33 @@
     },
     "pcs-frontend/src/mocks/signFlow.ts": {
       "description": "签署流程 + ADMIN 的 MSW handlers（P9B-2 · T10）。",
-      "tokens": 4273,
-      "hash": "20992ac1cd222dff",
-      "size": 16569,
-      "mtimeMs": 1793392462416.2468,
-      "updatedAt": "2026-10-30T20:34:22.464Z",
+      "tokens": 4758,
+      "hash": "37f2ed546902ca45",
+      "size": 18698,
+      "mtimeMs": 1796130393861.444,
+      "updatedAt": "2026-12-01T13:06:33.910Z",
       "source": "hook",
       "symbols": [
         {
           "name": "isAuthed",
           "kind": "fn",
-          "startLine": 38,
-          "endLine": 58,
+          "startLine": 39,
+          "endLine": 59,
           "tokens": 185
         },
         {
           "name": "resetMockSignState",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 67,
+          "startLine": 60,
+          "endLine": 68,
           "tokens": 82
         },
         {
           "name": "currentSignSection",
           "kind": "fn",
-          "startLine": 68,
-          "endLine": 445,
-          "tokens": 3612
+          "startLine": 69,
+          "endLine": 485,
+          "tokens": 4083
         }
       ]
     },
@@ -42834,40 +42848,47 @@
     },
     "pcs-backend/app/services/user_project_service.py": {
       "description": "UserProjectService — 用户-项目关联管理 + 访问守卫 (P7-7+ BLOCKER-3 修复)。",
-      "tokens": 3146,
-      "hash": "277426014e9afc29",
-      "size": 14139,
-      "mtimeMs": 1794279746785.312,
-      "updatedAt": "2026-11-10T03:02:26.860Z",
+      "tokens": 3710,
+      "hash": "719b06d74389406e",
+      "size": 17017,
+      "mtimeMs": 1796129990842.26,
+      "updatedAt": "2026-12-01T12:59:50.899Z",
       "source": "hook",
       "symbols": [
         {
           "name": "UserProjectService",
           "kind": "class",
-          "startLine": 51,
-          "endLine": 207,
+          "startLine": 52,
+          "endLine": 208,
           "tokens": 1480
         },
         {
           "name": "_now",
           "kind": "fn",
-          "startLine": 208,
-          "endLine": 214,
-          "tokens": 46
+          "startLine": 209,
+          "endLine": 221,
+          "tokens": 124
         },
         {
           "name": "has_project_access",
           "kind": "fn",
-          "startLine": 215,
-          "endLine": 250,
+          "startLine": 222,
+          "endLine": 257,
           "tokens": 338
         },
         {
           "name": "ensure_user_row",
           "kind": "fn",
-          "startLine": 251,
-          "endLine": 345,
-          "tokens": 914
+          "startLine": 258,
+          "endLine": 358,
+          "tokens": 967
+        },
+        {
+          "name": "require_project_access_or_404",
+          "kind": "fn",
+          "startLine": 359,
+          "endLine": 404,
+          "tokens": 425
         }
       ]
     },
@@ -47904,11 +47925,11 @@
     },
     "pcs-backend/tests/e2e_flows/test_e2e_deliverable_rev.py": {
       "description": "WF-PATH-02/03 + E2E-011/012：交付物 Rev 与代录客户批准（P10-B · T5）。",
-      "tokens": 1301,
-      "hash": "7738b4bf7e1763af",
-      "size": 5290,
-      "mtimeMs": 1794828574551.3442,
-      "updatedAt": "2026-11-16T11:29:34.607Z",
+      "tokens": 1850,
+      "hash": "4f2a7771135c497f",
+      "size": 7765,
+      "mtimeMs": 1796128823430.7126,
+      "updatedAt": "2026-12-01T12:40:23.487Z",
       "source": "hook",
       "symbols": [
         {
@@ -47916,14 +47937,14 @@
           "kind": "fn",
           "startLine": 26,
           "endLine": 75,
-          "tokens": 545
+          "tokens": 548
         },
         {
           "name": "test_wf_path_03_proxy_customer_approval_records_who_recorded_it",
           "kind": "fn",
           "startLine": 76,
-          "endLine": 135,
-          "tokens": 584
+          "endLine": 175,
+          "tokens": 1130
         }
       ]
     },
@@ -56748,6 +56769,232 @@
       "mtimeMs": 1796124762848.7786,
       "updatedAt": "2026-12-01T11:32:42.899Z",
       "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_deliverable_sign_concurrency_pg.py": {
+      "description": "`sign_step` 并发的**真行锁**验证（PG 车道 · TODO-093）。",
+      "tokens": 2984,
+      "hash": "a6b3f1f317c14fcc",
+      "size": 11773,
+      "mtimeMs": 1796129199776.762,
+      "updatedAt": "2026-12-01T12:46:39.825Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_pg_url",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 57,
+          "tokens": 113
+        },
+        {
+          "name": "test_concurrent_sign_step_one_wins_snapshot_keeps_one_signature",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 90,
+          "tokens": 308
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 221,
+          "tokens": 1223
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 222,
+          "endLine": 293,
+          "tokens": 656
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 294,
+          "endLine": 313,
+          "tokens": 188
+        },
+        {
+          "name": "_parse",
+          "kind": "fn",
+          "startLine": 314,
+          "endLine": 323,
+          "tokens": 91
+        },
+        {
+          "name": "_parse_counts",
+          "kind": "fn",
+          "startLine": 324,
+          "endLine": 331,
+          "tokens": 95
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_numbering_service.py": {
+      "description": "NumberingService tests (Task 2.7).",
+      "tokens": 1356,
+      "hash": "3811808e5967d885",
+      "size": 5577,
+      "mtimeMs": 1796129517123.109,
+      "updatedAt": "2026-12-01T12:51:57.176Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "db",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 40,
+          "tokens": 42
+        },
+        {
+          "name": "sample_sequence",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 54,
+          "tokens": 101
+        },
+        {
+          "name": "actor",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 60,
+          "tokens": 27
+        },
+        {
+          "name": "project_id",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 65,
+          "tokens": 21
+        },
+        {
+          "name": "template_id",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 69,
+          "tokens": 17
+        },
+        {
+          "name": "test_change_notice_template_segments_json_is_a_list",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 91,
+          "tokens": 238
+        },
+        {
+          "name": "test_next_value_increments",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 98,
+          "tokens": 89
+        },
+        {
+          "name": "test_next_value_creates_sequence_if_missing",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 104,
+          "tokens": 58
+        },
+        {
+          "name": "test_concurrent_calls_yield_unique_values",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 132,
+          "tokens": 349
+        },
+        {
+          "name": "test_reset_clears_counter",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 141,
+          "tokens": 126
+        }
+      ]
+    },
+    "pcs-backend/app/services/pipe/two_phase_persist.py": {
+      "description": "P4-2-4：两相压降落库 helper（two_phase_results 表）。",
+      "tokens": 800,
+      "hash": "7ddc85ae0614f1f4",
+      "size": 3507,
+      "mtimeMs": 1796129655670.9473,
+      "updatedAt": "2026-12-01T12:54:15.720Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "persist_two_phase_result",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 83,
+          "tokens": 425
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_calc_lineage.py": {
+      "description": "P4-0-1 calc_lineage 收口单测（fake session，无 DB）。",
+      "tokens": 2638,
+      "hash": "25ab5c0247f75080",
+      "size": 10835,
+      "mtimeMs": 1796129902405.2666,
+      "updatedAt": "2026-12-01T12:58:22.457Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_FakeSession",
+          "kind": "class",
+          "startLine": 24,
+          "endLine": 41,
+          "tokens": 118
+        },
+        {
+          "name": "_make_record",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 63,
+          "tokens": 186
+        },
+        {
+          "name": "test_registry_contains_all_calc_record_types",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 123,
+          "tokens": 706
+        },
+        {
+          "name": "test_finalize_writes_record_hash_and_lineage",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 150,
+          "tokens": 313
+        },
+        {
+          "name": "test_finalize_idempotent_same_hash",
+          "kind": "fn",
+          "startLine": 151,
+          "endLine": 174,
+          "tokens": 228
+        },
+        {
+          "name": "test_hash_deterministic_same_input",
+          "kind": "fn",
+          "startLine": 175,
+          "endLine": 188,
+          "tokens": 115
+        },
+        {
+          "name": "test_hash_stable_at_7th_significant_digit",
+          "kind": "fn",
+          "startLine": 189,
+          "endLine": 223,
+          "tokens": 365
+        },
+        {
+          "name": "TestFinalizeRejectsModelsWithoutRecordHash",
+          "kind": "class",
+          "startLine": 224,
+          "endLine": 265,
+          "tokens": 468
+        }
+      ]
     }
   }
 }

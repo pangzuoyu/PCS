@@ -212,3 +212,27 @@ describe('mock 保真度 —— 枚举合法', () => {
     expect(legal).toContain(seedDeliverableSnapshot.sign_status);
   });
 });
+
+describe('mock 保真度 —— 编辑审计分页', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
+  beforeEach(() => {
+    useAuth.setState({ role: 'SYSTEM_ADMIN', accessToken: 'test-token' });
+  });
+
+  it('⚠️ `/records/:module/:record_id/edits` mock **认 limit / offset**（TODO-097）', async () => {
+    const first = await api.get('/records/cooling_tower_result/r-1/edits', {
+      params: { limit: 1, offset: 0 },
+    });
+    const second = await api.get('/records/cooling_tower_result/r-1/edits', {
+      params: { limit: 1, offset: 1 },
+    });
+
+    // ⚠️ limit=1&offset=0 ⇒ 第 1 条
+    expect((first.data as { items: unknown[] }).items.length).toBe(1);
+    // ⚠️ offset=1 ⇒ **没有第 2 条**（种子里只有 1 条）⇒ ⇒ ⇒ 证明 offset 真被认
+    expect((second.data as { items: unknown[] }).items.length).toBe(0);
+    // ⚠️ `total` 是**总数**（不是本页条数）⇒ 与后端 `RecordEditsResponse` 同口径
+    expect((second.data as { total: number }).total).toBe(1);
+  });
+});

@@ -1,8 +1,8 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-01（第 61 轮：
-> **P10-F 整批收口（F4+F5+F6）** —— 生产就绪 3 批全做完 ⇒ ⇒ ⇒ **SPEC §3.2.7 的 9 条
-> 验收标准 = 3 条未达成 + 2 条有条件 ⇒ ⇒ ⇒ 现在还不满足上线条件**）
+> Read this FIRST when starting a session. Last updated: 2026-12-01（第 62 轮：
+> **TODO 清理批 1** —— 台账还开着 **86 → 74 条** ⇒ ⇒ ⇒ 关掉 **12 条**
+> （4 条「正文早写闭合、索引表没登记」· 2 条真实缺陷 · 6 条小修）⇒ ⇒ ⇒ **2 个 🔴 已修**）
 > ⇒ ⇒ ⇒ **未 push**。保持 <2k tokens。
 
 ---
@@ -67,14 +67,40 @@ SAST 闸 exit 0 · 镜像扫描 exit 0 · 浏览器回归 **7 条路由全通 ·
 
 ---
 
+## ✅ Done（第 62 轮 · 2026-12-01 · **TODO 清理批 1** · **未 push**）
+
+⚖️ 用户指令：**「开始清理 todos 的未完成项」** ⇒ ⇒ ⇒ 不是「全做完」，是**先分类再动手**。
+
+| 类 | 条数 | 处置 |
+|---|---|---|
+| **台账漂移**（正文早写闭合 · 索引表没登记）| 4 | TODO-158 · 161 · 197b · 131 ⇒ **关掉**（按 `slim_todos.py` 两步工作流：文末表加行 → `--write` 归档正文）|
+| **真实缺陷**（🔴）| 2 | TODO-094（二次认证**不校验「就是操作者本人」**）· TODO-093（`sign_step` **并发无行锁**）⇒ **已修 + 有守卫** |
+| **小修**（标注 / 注释 / 词表 / lint）| 6 | TODO-095 · 056 · 048 · 049 · 130 · 097 ⇒ **已修 + 有断言** |
+
+| 任务 | 落地 |
+|---|---|
+| **TODO-094**（🔴 认证强度塌缩）| `verify_secondary_auth` 新增**必填** `expected_username`（**从 token 取** ⇒ 客户端改不了）⇒ 对不上 ⇒ 401 且**不打 LDAP** ⇒ 文案与「密码错」**逐字相同** ⇒ 守卫 unit 5 例 + **API 边界 1 例**（LDAP 桩恒成功 ⇒ 用别人的凭据仍被拒）|
+| **TODO-093**（🔴 签署证据被静默抹掉）| 读 `DeliverableVersion` 改用 `SELECT ... FOR UPDATE` ⇒ 第二个签署者**阻塞**到第一个提交 ⇒ 醒来**重读**新快照 ⇒ 两条签名都在 ⇒ 新增 **PG 车道**并发用例（真库 · 隔离 schema · 两个连接 · 判据 = **快照条数 == 审计条数**）|
+| **TODO-095** | `?sign_status=` 改**枚举参数** ⇒ 非法值 **422**（行为确定）⇒ 契约产物已同步（openapi.json + 前端 snapshot + api.d.ts）|
+| **TODO-056 / 048 / 049 / 130 / 097** | ORM 标注 `Mapped[dict]`→`Mapped[list[str]]`（零迁移）· 注册表 docstring 写明「**不是 finalize 支持清单**」· `two_phase_persist` 注释改实测口径 · `user_project_service.py` **ruff 全绿** · MSW edits mock **认 limit/offset**（**变异验证**）|
+
+⇒ **台账：还开着 86 → 74 条** · **已关闭 114 → 126 条** · 台账闸 exit 0 · 文档闸 exit 0
+⇒ **账簿**：buglog 新增 **bug-2263~2265**（3 条）· 计划外的**顺手发现**（未改）：`app/api/v1/deliverables.py`
+   有**既有** ruff I001（import 顺序）⇒ ⇒ ⇒ **非本批引入** ⇒ ⇒ ⇒ 留给 ruff 债批次
+
+⚠️ **纪律**：**产品规则一个字没改**（094 只加校验 · 093 只加锁 · 095 只收窄入参）
+
+---
+
 ## 🚀 Next quest
 
-1. ⏭ **P10-D 压测**（⚠️ 无细计划 · **需要先写计划** ⇒ ⇒ ⇒ 写完**须经用户批准**才能执行）
-2. ⚠️ **前端生产托管方式仍待定**（无前端镜像 / nginx 编排）· ⚠️ 裸载荷棘轮顶满 71 · ⚠️ SPEC 从 **V2.24** 起算
-3. ⚠️ **上线前置的 3 项未达成**（**交人**）：TODO-224 周期性备份（RPO 无界）· TODO-225 告警静默/升级路径（无 Alertmanager）· TODO-226 应急联系人（待填）
-4. **推送**：**25 个 commit 未 push**（P10-F 三批 + 闸门修复 + 账簿；实际数以 `git log --oneline origin/main..HEAD | wc -l` 为准）⇒ ⇒ ⇒ 需**用户授权**
-   ⇒ ⇒ ⇒ ⚠️ `/etc/hosts` 把 `github.com` 指到 `127.0.0.1` ⇒ ⇒ ⇒ 用
-   ⇒ ⇒ ⇒ ⇒ `git -c http.curloptResolve=github.com:443:20.205.243.166 push origin main`
+1. ⏭ **TODO 清理批 2**（**还开着 74 条**）⇒ ⇒ ⇒ 先把剩下的**分类**：① 交人（TODO-224/225/226 等）② 需独立批（TODO-039/192#9/207…）③ 可立即做（🟢 小修）
+2. ⏭ **P10-D 压测**（⚠️ 无细计划 · **需要先写计划** ⇒ ⇒ ⇒ 写完**须经用户批准**才能执行）
+3. ⚠️ **前端生产托管方式仍待定**（无前端镜像 / nginx 编排）· ⚠️ 裸载荷棘轮顶满 71 · ⚠️ SPEC 从 **V2.24** 起算
+4. ⚠️ **上线前置的 3 项未达成**（**交人**）：TODO-224 周期性备份（RPO 无界）· TODO-225 告警静默/升级路径（无 Alertmanager）· TODO-226 应急联系人（待填）
+5. **推送**：本轮起**全部未 push**（实际数以 `git log --oneline origin/main..HEAD | wc -l` 为准）⇒ ⇒ ⇒ 需**用户授权**
+   ⇒ ⇒ ⇒ ⚠️ **`http.curloptResolve` 那条路走不通**（那个 IP 连不上 · connect 超时 132 秒）⇒ ⇒ ⇒ **直接 `git push origin main`**
+   ⇒ ⇒ ⇒ （`/etc/hosts` 里已有可达的 GitHub IP 列表 + 本机 WattToolkit TLS 中间层）
 
 ---
 
