@@ -4618,3 +4618,44 @@
 | 10:20 | TODO-217 闭合（TODO 台账的**一致性闸** + **单一真相源**） + 登记 TODO-218（`slim_todos.py` 仍会误归档） | scripts/check_todo_ledger.py · scripts/slim_todos.py · scripts/check_docs_complete.sh · pcs-backend/tests/scripts/test_check_todo_ledger.py · TODOS.md · docs/archives/TODOS-closed.md | ✅ 口径定死 + 归档第二张索引表**删掉** + 头部数字脚本算 + 新闸 **8 条**判据（自测 **17 passed**） + 文档闸第 ⑥ 档 exit 0 · 台账 **还开着 74 / 已关闭 118 / 归档 88** · 后端全量 6274 passed · 166 skipped · 1 xfailed · 11:55 · bug-2254 | ~38k |
 | 10:12 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-todo218.md | — | ~723 |
 | 11:40 | TODO-218 闭合（归档判据改成**唯一判据** + 台账与正文的矛盾修完） | scripts/slim_todos.py · pcs-backend/tests/scripts/test_check_todo_ledger.py · TODOS.md · docs/archives/TODOS-closed.md | ✅ 旧启发式全删（根因：TODO-197b 正文里**恰好只有一个** ✅ 小节 ⇒ 台账与脚本两个真相） · 5 条矛盾条目移回 open 表（保守方向）· 047/048/049 提升为 level-2 · 干跑 **0 条** · 台账 **78 / 114 / 归档 91** · 零丢失 · 自测 **19 passed** · 后端全量 6276 passed · 166 skipped · 1 xfailed · 11:15 · bug-2255 | ~34k |
+| 10:41 | Session end: 76 writes across 25 files (0052-observability-stack-decisions.md, README.md, check_route_doc_coverage.py, check_docs_complete.sh, test_meta.py) | 32 reads | ~44067 tok |
+
+## Session: 2026-12-01 10:41
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:52 | Created scripts/check_sast.py | — | ~2301 |
+| 10:53 | Created scripts/sast_exemptions.json | — | ~232 |
+| 10:53 | Edited TODOS.md | 1→3 lines | ~75 |
+| 10:53 | Edited TODOS.md | 78 → 80 | ~33 |
+| 10:53 | Edited TODOS.md | expanded (+61 lines) | ~614 |
+| 10:53 | Edited scripts/check_sast.py | added 2 condition(s) | ~202 |
+| 10:54 | Edited scripts/check_sast.py | 7→11 lines | ~106 |
+| 10:55 | Created pcs-backend/tests/scripts/test_check_sast.py | — | ~1670 |
+| 10:58 | Edited scripts/check_sast.py | modified exists() | ~114 |
+| 10:58 | Edited scripts/check_sast.py | expanded (+7 lines) | ~184 |
+| 10:58 | Edited scripts/check_sast.py | modified run_bandit() | ~296 |
+| 10:58 | Edited scripts/check_sast.py | added 1 condition(s) | ~163 |
+| 10:59 | Edited pcs-backend/tests/scripts/test_check_sast.py | "这里没有 TODO-219\n" → "这里没有任何条目\n" | ~21 |
+| 11:02 | Edited pcs-backend/pyproject.toml | 3→5 lines | ~55 |
+| 11:12 | Edited pcs-backend/tests/test_jwt_production.py | modified test_development_without_jwt_iss_aud_ok() | ~565 |
+| 11:54 | Edited pcs-backend/tests/e2e_flows/test_e2e_report.py | expanded (+9 lines) | ~215 |
+| 11:56 | Created scripts/scan_image_vulns.py | — | ~3134 |
+| 11:58 | Edited scripts/scan_image_vulns.py | modified osv_query() | ~461 |
+| 11:59 | Edited scripts/scan_image_vulns.py | added error handling | ~720 |
+| 12:01 | Created pcs-backend/tests/scripts/test_scan_image_vulns.py | — | ~1262 |
+| 12:03 | Edited pcs-backend/tests/services/report/test_renderer_visual.py | 2→7 lines | ~121 |
+| 12:03 | Edited pcs-backend/tests/services/report/test_renderer_visual.py | 3→5 lines | ~74 |
+| 12:03 | Edited pcs-backend/tests/services/report/test_renderer_visual.py | getdata() → tobytes() | ~26 |
+| 12:03 | Edited pcs-backend/tests/services/report/test_renderer_visual.py | 2→2 lines | ~21 |
+| 12:04 | Edited docs/RUNBOOK.md | expanded (+47 lines) | ~777 |
+| 12:05 | Edited TODOS.md | 1→3 lines | ~76 |
+| 12:05 | Edited TODOS.md | expanded (+69 lines) | ~666 |
+| 12:07 | Created docs/production-readiness-F4-evidence.md | — | ~3847 |
+| 12:09 | Edited docs/production-readiness-F4-evidence.md | expanded (+38 lines) | ~519 |
+| 12:15 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f4.md | — | ~977 |
+| 12:15 | Edited docs/production-readiness-F4-evidence.md | 2→7 lines | ~82 |
+| 12:15 | Edited docs/production-readiness-F4-evidence.md | expanded (+8 lines) | ~310 |
+| 12:15 | Edited TODOS.md | 1→2 lines | ~46 |
+| 12:16 | Edited TODOS.md | expanded (+32 lines) | ~278 |
+| 12:40 | **P10-F · F4 批收口**：SAST 闸（`scripts/check_sast.py`）+ 依赖漏洞清零（`uv audit` 112 → 0）+ OSV 镜像扫描器（处置前 44 → 处置后 0）+ 回滚演练（代码/镜像）+ 迁移演练（隔离 schema）⇒ ⇒ ⇒ 证据档 `docs/production-readiness-F4-evidence.md` + `RUNBOOK` §3.6 改实测 + TODO-219~223 + bug-2256~2259 | scripts/check_sast.py · scripts/scan_image_vulns.py · pcs-backend/{pyproject.toml,uv.lock,requirements.txt} · pcs-frontend/package-lock.json · docs/{RUNBOOK.md,production-readiness-F4-evidence.md} · TODOS.md · .wolf/{STATUS.md,cerebrum.md,buglog.json} | ✅ 后端 6294 passed · 视觉 4 · PG 48 · E2E 40（修了三批前就红的那条）· 前端 1162 · 浏览器 7 路由无 error · **4 个提交未 push** | ~48k |

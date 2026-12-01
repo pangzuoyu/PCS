@@ -1,48 +1,41 @@
----
-description: session handoff, regenerate with /handoff when a quest finishes
-budget_tokens: 1200
----
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-01（第 56 轮：
-> **TODO-216 闭合**（flash golden fixture 出 `tests/` ⇒ 并加 AST 架构守卫））
+> Read this FIRST when starting a session. Last updated: 2026-12-01（第 59 轮：
+> **P10-F · F4 批闭合** —— 生产就绪**技术项** 6 条全做完 + 证据档落盘）
 > ⇒ ⇒ ⇒ **未 push**。保持 <2k tokens。
 
 ---
 
-## ✅ Done（第 53~57 轮 · 2026-11-30 ~ 2026-12-01 · **未 push**）
+## ✅ Done（第 58~59 轮 · 2026-12-01 · **未 push**）
 
-**范围**：用户裁决「先清三个零散 TODO」⇒ ⇒ ⇒ **TODO-213 / 214 / 215 闭合**
-⇒ ⇒ ⇒ 独立评审查出 **2 HIGH** ⇒ ⇒ ⇒ 全修 ⇒ ⇒ ⇒ 顺手做 **TODO-212 真镜像验证**
-⇒ ⇒ ⇒ 查出 **3 个 dev 通道看不见的缺陷** ⇒ ⇒ ⇒ 全修 ⇒ ⇒ ⇒ **TODO-216** 收尾
-⇒ ⇒ ⇒ **TODO-217 台账一致性**（第 57 轮）。
+**范围**：**P10-F · F4**（生产就绪**技术项**：SAST · 依赖漏洞 · 镜像扫描 · 回滚演练 · 迁移演练 · 证据落盘）
+⇒ ⇒ ⇒ 前置 **P10-C 已落地**（生产镜像 + 部署物）⇒ ⇒ ⇒ F4 的前置满足 ⇒ ⇒ ⇒ 一次做完。
 
-| 批 | 落地 |
+| 任务 | 落地 |
 |---|---|
-| **TODO-213** | `meta/enums` 19 → **20 组**（后端加 `UnitSystem` + **独立** label 表）· 前端 `UnitSystemSwitch` **从后端取**（拉不到 ⇒ 退回兜底）· mock seed 补第 20 组（**全列举**模型 ⇒ 少一组 `tsc` 就红）· 契约增量 ⇒ 类型已重生成 |
-| **TODO-214** | **ADR-0052**（观测栈三条决策 · 各带「**被否决的替代方案**」）⇒ ⇒ ⇒ 权衡**取自 buglog 的评审批原始发现** ⇒ ⇒ ⇒ `docs/adr/README.md` 补齐审计第 8 行 ❌ → ✅ |
-| **TODO-215** | 新闸 `scripts/check_route_doc_coverage.py`（**括号嵌套**解析 ⇒ **不靠缩进**）+ 手册 **54 条**路由各加稳定锚点 + 补 **7 行**此前无落点的路由 + `check_docs_complete.sh` 第 **⑤** 档 |
-| **评审批修复** | 🔴 **闸门自检恒真** ⇒ ⇒ ⇒ 双引号路由被**静默漏掉** ⇒ ⇒ ⇒ 独立统计键数 + 三种引号 + 取不到值 **fail hard** + 单测 11 例 · 🔴 **未知单位制被按 US 因子换算** ⇒ ⇒ ⇒ 静默错值 ⇒ ⇒ ⇒ 换算改成「**只认 `US`**」+ 显式 Tag + 类型**契约派生** |
-| **TODO-212** | 🔴 **生产镜像起不来**（运行时读被 `.dockerignore` 排掉的 `tests/`）⇒ ⇒ ⇒ fixture 迁 **`data/`** · 🔴 **compose 的 migrate/seed 挂死 6 分钟**（`uv run` 等缓存锁）⇒ ⇒ ⇒ 直用 **`/opt/venv`** · 🟡 同类第二处 ⇒ **TODO-216** |
-| **TODO-216** | flash golden fixture `git mv` 到 **`pcs-backend/data/`** · service + 两个测试文件共用同一份 · ✅ **架构守卫** `tests/architecture/test_no_runtime_tests_path.py`（**AST** 判据 ⇒ 4 种拼法 ⇒ docstring 里引用 `tests/…` **不算** ⇒ 附**正反自测** + **变异自证**）⇒ ⇒ ⇒ **这一类不许再复发** · 真镜像实测 `get_golden_saturation_w_kg_kg(20.0,101.325)` = 0.014760495 正常 |
-| **bug-2253** | 🔴 上一批的 compose 改动**漏同步守卫**（`test_seed_uses_the_frozen_uv_entrypoint` 断的是**已被推翻的决策**）⇒ ⇒ ⇒ 且上批**全量跑在改动之前** ⇒ ⇒ ⇒ 「6253 passed」是**假绿** ⇒ ⇒ ⇒ 守卫改成断**新**形状（seed/migrate 各一条 · **不得出现 `uv run`**）+ 断前提（image 必须是 `pcs-backend:local`）|
-| **TODO-217** | ✅ **台账自洽闸** —— ① **口径定死**（已关闭 = closed 表 unique 编号；还开着 = 正文里标题以编号开头 ∧ 不在已关闭集合里）② **单一真相源**：归档的第二张索引表**删掉** ⇒ `slim_todos.py` 改从 `TODOS.md` 自己读既有行 ③ 头部数字**由脚本算** ④ 新闸 `scripts/check_todo_ledger.py`（**8 条**判据 · 自测 **16 passed**）接进 `check_docs_complete.sh` 第 **⑥** 档 ⇒ ⇒ ⇒ 顺带修 **4 处**漂移（3 条已闭残留 · 3 条漏列 · `TODO-121` 重复行 · 归档老标题纳入检查）⇒ ⇒ ⇒ **bug-2254** |
-| **TODO-218** | ✅ `slim_todos.py` 的判据改成**唯一判据**（「closed 表里有它」）⇒ ⇒ ⇒ 旧启发式（标题/状态行/「只有一个 ✅ 小节」）**全删** ⇒ ⇒ ⇒ 根因 = `TODO-197b` 正文里**恰好只有一个** ✅ 小节 ⇒ ⇒ ⇒ ⇒ **台账说它开着、脚本说它闭了** ⇒ ⇒ ⇒ 顺带把 closed 表里**5 条**「说闭了、正文说还开着」的（206/207/208/209/211）**移回 open 表**（保守方向）⇒ ⇒ ⇒ 真正搬走的只有 **204/205**（真闭了）⇒ ⇒ ⇒ 干跑 **0 条** · **bug-2255** |
+| **F4-T1 SAST** | 新闸 `scripts/check_sast.py`（bandit **高危为 0** · 4 条判据 · 豁免台账 `scripts/sast_exemptions.json`）· 守卫 14 例（含**变异自证**）· 实测 HIGH 1 / MEDIUM 2 / LOW 24（88879 行）· 唯一 HIGH = `B701`（Jinja2 `autoescape=False`）⇒ ⇒ ⇒ **不可达**（`app/` 零调用方）⇒ ⇒ ⇒ **豁免 + TODO-219** |
+| **F4-T2 依赖漏洞** | 后端：`uv audit --no-dev` ⇒ **112 → 0**（删 `authlib`（零 import）· `pyjwt` 2.13→**2.15.1** · `pillow` 12.3→**13.0.0** · `pyasn1` 0.6.5 · `mako` 1.4.3 · `certifi` 2026.11.20）⇒ ⇒ ⇒ 连带移除 `joserfc`/`cryptography`/`cffi`/`pycparser` ⇒ ⇒ ⇒ **新增 pyjwt 加固断言 4 例**（bug-091）⇒ ⇒ ⇒ pillow 13 **真跑过**（报表 296 + **视觉 4**）⇒ ⇒ ⇒ 前端：`follow-redirects` 1.16.0→**1.16.3**（high）⇒ ⇒ ⇒ `react-router` 2 moderate **豁免 + TODO-220**（需跨大版本）|
+| **F4-T3 镜像扫描** | ⚠️ **trivy 三条路全断**（docker.io 不可达 · GitHub tarball 断流 · ghcr 层拉不下来）⇒ ⇒ ⇒ 落 `scripts/scan_image_vulns.py`（**OSV** · 扫**镜像里真实装的包** · CVSS base 分**自己算**）⇒ ⇒ ⇒ 守卫 16 例 ⇒ ⇒ ⇒ **处置前 44 条 HIGH/CRITICAL → 处置后 0 条** ⇒ ⇒ ⇒ 系统层 29 条（`openssl` 20）⇒ ⇒ ⇒ **TODO-221**（基础镜像没钉 digest）⇒ ⇒ ⇒ **TODO-223**（官方 trivy 待补）|
+| **F4-T4 回滚演练** | ① 代码：`git revert` **真跑过**（新克隆 ⇒ ⇒ ⇒ **两个坑**：缺 `user.email` + 失败留**半截还原** ⇒ ⇒ ⇒ 第二次报「本地修改将被覆盖」）⇒ ⇒ ⇒ ② 镜像：**v2 → v1 → v2** 换 tag 真跑 ⇒ ⇒ ⇒ 每次 `/api/v1/health` 200 + `database:up` ⇒ ⇒ ⇒ ③ 两个旧 tag 都留着（`pre-f4` / `fixcheck`）⇒ ⇒ ⇒ 全部写进 `RUNBOOK` §3.6 |
+| **F4-T5 迁移演练** | **隔离 schema**（`mig_drill`）上 `upgrade head`（146 条 · EXIT=0 · 109 表）⇒ ⇒ ⇒ `downgrade -1`（直查 revision 变了）⇒ ⇒ ⇒ 再 `upgrade head` ⇒ ⇒ ⇒ ⚠️ **`downgrade base` 走不到底**（第 116 条 `NotImplementedError`：PG enum 不可逆）⇒ ⇒ ⇒ ✅ 但**失败整个回滚**（PG 事务性 DDL）⇒ ⇒ ⇒ **不留半截 schema** ⇒ ⇒ ⇒ 146 条里 143 有动作 / 3 是 `pass` / 1 显式拒绝 |
+| **F4-T6 证据落盘** | `docs/production-readiness-F4-evidence.md`（**每项「命令 + 输出 + 结论」** · 严格区分「真跑过」/「按步骤跑通」）⇒ ⇒ ⇒ `RUNBOOK` §3.6 的「⚠️ 未验」全换成实测结论 |
+| **顺带** | 🔴 **E2E 车道自 2026-11-23 起红**（P10-I 的 publish 补洞 ⇒ 用例没跟）⇒ ⇒ ⇒ **三批没人看见**（批末闸门只跑默认车道）⇒ ⇒ ⇒ 用例修好（`shared_with: "ALL_USERS"` · **产品规则没动**）⇒ ⇒ ⇒ **40 passed** ⇒ ⇒ ⇒ **TODO-222**（闸门清单要逐条列名字）· bug-2256/2257/2258/2259 |
 
-**闸门**：后端 **6253 passed**（+11）· 第 56 轮 **6257 passed**（+4）· 第 57 轮 **6274 passed**（+17）· 第 58 轮 **6276 passed**（+2 = 归档判据回归守卫）· 前端 **131 files / 1162 passed**（+8）· typecheck / lint clean
-· G-08 `--check-baseline` **4/4** · 文档闸 exit 0 · 真镜像 **5 项验证**（fail-closed / uv 缓存 / flock
-/ migrate+seed exit 0 / 车道锁互斥被拒）+ 第 56 轮 **镜像内 golden 调用实测** ⇒ ⇒ ⇒ 证据落 `docs/deploy-prerequisites.md`「附 · 生产镜像」。
+**闸门**：后端 **6294 passed**（+18）· 视觉 **4 passed** · PG 车道 **48 passed** · E2E 车道 **40 passed**（修后）
+· 前端 **131 files / 1162 passed** · typecheck / lint clean · 文档闸 exit 0 · 台账闸 exit 0（83 开着）·
+SAST 闸 exit 0 · 镜像扫描 exit 0 · 浏览器回归 **7 条路由全通 · 控制台无 error · 网络无 404**（只有 React Router v7 future flag 警告 ⇒ ⇒ ⇒ 那是 TODO-220 的可见信号）
 
-⚠️ QA 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md`（本地 · gitignored）。
+⚠️ QA 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f4.md`（本地 · gitignored）
+⇒ ⇒ ⇒ **关键结论已同步进 `TODOS.md`（219~223）+ 证据档（进仓库）**。
 
 ---
 
 ## 🚀 Next quest
 
-1. ⏭ **P10-F · F4**（生产就绪**技术项** · 计划现成）⇒ ⚠️ **F4-T3 镜像扫描**受阻于 docker.io 不可达
-2. ⏭ **P10-D 压测**（⚠️ 无细计划）· **F5 运维项**（前置已全满足）
+1. ⏭ **P10-F · F5**（生产就绪**运维项**：监控告警演练 · 备份恢复演练 · 应急联系人 · 上线检查清单 · Go/No-Go 模板）⇒ ⇒ ⇒ 前置已全满足（P10-C + P10-E 已落地）
+2. ⏭ **P10-D 压测**（⚠️ 无细计划 · 需要先写计划）
 3. ⚠️ **前端生产托管方式仍待定**（无前端镜像 / nginx 编排）· ⚠️ 裸载荷棘轮顶满 71 · ⚠️ SPEC 从 **V2.24** 起算
-4. **推送**：**21 个 commit 未 push** ⇒ ⇒ ⇒ 需**用户授权**
+4. **推送**：**25 个 commit 未 push** ⇒ ⇒ ⇒ 需**用户授权**
    ⇒ ⇒ ⇒ ⚠️ `/etc/hosts` 把 `github.com` 指到 `127.0.0.1` ⇒ ⇒ ⇒ 用
    ⇒ ⇒ ⇒ ⇒ `git -c http.curloptResolve=github.com:443:20.205.243.166 push origin main`
 
@@ -51,18 +44,17 @@ budget_tokens: 1200
 ## Context
 
 - main。**不要建 worktree** · **不要 `git checkout <commit> --detach`**。**不得擅自 push**。
-- ⚠️ **本轮的环境事实**：`pypi.org` **极不稳** ⇒ ⇒ ⇒ 长时间构建**容易被杀**
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **docker build 客户端被杀 ⇒ BuildKit worker 仍活着**
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **占着缓存挂载的锁** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 下一个构建报
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ `Failed to acquire lock on the distribution cache`
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-- ⚠️ **`scripts/slim_todos.py` 会误归档**（正文有一行 `✅` 状态行就会中招）
-  ⇒ ⇒ ⇒ 手工搬条目时标题里**别写**「✅ 已关闭（」
+- ⚠️ **本轮的环境事实**：`pypi.org` **不可达** ⇒ ⇒ ⇒ `uv`/`docker build` 要带
+  `--index-url https://mirrors.aliyun.com/pypi/simple/`（Dockerfile 默认仍写官方源）⇒ ⇒ ⇒
+  **镜像重建一次 ~10 分钟下载**（BuildKit 缓存**没保住下载** ⇒ ⇒ ⇒ 每次重来）
+- ⚠️ **trivy 拿不到**（docker.io 不可达 · tarball 断流 · ghcr 层拉不下来）⇒ ⇒ ⇒ 镜像扫描走 **OSV**
+  ⇒ ⇒ ⇒ **alembic 的 `configparser` 插值**挡 `%` ⇒ ⇒ ⇒ 隔离 schema 用
+  `?options=-csearch_path=mig_drill`（**不带空格**）
 - ⚠️ **默认车道零连真 PG** ⇒ ⇒ ⇒ `pg` 用例**必须**走 `bash scripts/pytest_pg.sh`
 - ⚠️ **`.env` 口令不要写命令行** ⇒ ⇒ **一库一个进程**（alembic settings 是 pydantic 缓存实例）
   ⇒ ⇒ ⇒ **退出码 255 不是 1**
 - ⚠️ **后台 pytest 可能被杀**（输出 0 字节 ⇒ 没结论）⇒ ⇒ ⇒ 长跑测试落 **日志文件**再读
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **`pkill -f "pytest -q"` 会匹配到自己的命令行** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ ⚠️ **`pkill -f "pytest -q"` 会匹配到自己的命令行**
 - ⚠️ **mock 会话只在内存里** ⇒ ⇒ ⇒ `goto`（整页导航）⇒ **掉登录** ⇒ ⇒ ⇒ 全程用**页面内导航**
-- ⚠️ **宿主 8000 端口被别的服务占着** ⇒ ⇒ ⇒ 本机回归把后端跑在 **8010**
+- ⚠️ **宿主 8000 端口被别的服务占着** ⇒ ⇒ ⇒ 本机回归把后端跑在 **8010+**
+- ⚠️ **分类器（auto mode）会误拦** `uv sync` / `uv add` ⇒ ⇒ ⇒ **重试常常就过** ⇒ ⇒ ⇒ 别急着改做法

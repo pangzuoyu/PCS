@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T02:12:47.520Z",
-    "fileCount": 1551,
+    "lastScanned": "2026-12-01T04:16:01.026Z",
+    "fileCount": 1558,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "619bd5f62e516bcbb6f2a3c4a4c1966356719ff92eb23dd9d44d8d4530e5def1",
-    "storeUpdatedAt": "2026-12-01T02:12:47.535Z",
-    "rootHash": "60c3abca09449df2"
+    "renderedHash": "42e4db5f28c42581b3a9c84e4c8cf44c4c50bd4f883d80fea483cc00dd951721",
+    "storeUpdatedAt": "2026-12-01T04:16:01.039Z",
+    "rootHash": "4e654576046dde81"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12358,11 +12358,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 22752,
-      "hash": "b5bad9f443cfb4d1",
-      "size": 149274,
-      "mtimeMs": 1796085706882.8198,
-      "updatedAt": "2026-12-01T00:41:46.938Z",
+      "tokens": 23531,
+      "hash": "abafe1a7264e1e21",
+      "size": 154921,
+      "mtimeMs": 1796098560972.4165,
+      "updatedAt": "2026-12-01T04:16:01.025Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -13093,54 +13093,61 @@
     },
     "pcs-backend/tests/test_jwt_production.py": {
       "description": "F-P3-001 Sprint 3: JWT production hardening + LDAP fail-closed 测试.",
-      "tokens": 2697,
-      "hash": "10e60ff5e214d2da",
-      "size": 10379,
-      "mtimeMs": 1791343311960.432,
-      "updatedAt": "2026-10-07T03:21:52.015Z",
+      "tokens": 3253,
+      "hash": "b88b279440a43e79",
+      "size": 12867,
+      "mtimeMs": 1796094726044.3723,
+      "updatedAt": "2026-12-01T03:12:06.096Z",
       "source": "hook",
       "symbols": [
         {
           "name": "prod_settings",
           "kind": "fn",
           "startLine": 30,
-          "endLine": 46,
-          "tokens": 161
+          "endLine": 49,
+          "tokens": 220
         },
         {
           "name": "dev_settings",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 62,
+          "startLine": 50,
+          "endLine": 65,
           "tokens": 154
         },
         {
           "name": "TestJwtConfigDriven",
           "kind": "class",
-          "startLine": 63,
-          "endLine": 108,
+          "startLine": 66,
+          "endLine": 111,
           "tokens": 576
         },
         {
           "name": "TestRoleClaimFailClosed",
           "kind": "class",
-          "startLine": 109,
-          "endLine": 163,
+          "startLine": 112,
+          "endLine": 166,
           "tokens": 582
         },
         {
           "name": "TestLdapRoleFailClosed",
           "kind": "class",
-          "startLine": 164,
-          "endLine": 198,
+          "startLine": 167,
+          "endLine": 201,
           "tokens": 399
         },
         {
           "name": "TestJwtIssuerProductionFailFast",
           "kind": "class",
-          "startLine": 199,
-          "endLine": 249,
-          "tokens": 594
+          "startLine": 202,
+          "endLine": 259,
+          "tokens": 655
+        },
+        {
+          "name": "TestRequiredClaimsStillEnforced",
+          "kind": "class",
+          "startLine": 260,
+          "endLine": 298,
+          "tokens": 437
         }
       ]
     },
@@ -22774,11 +22781,11 @@
     },
     "pcs-backend/tests/services/report/test_renderer_visual.py": {
       "description": "**像素级**验证：关键模板元素必须真的画在纸上。",
-      "tokens": 1288,
-      "hash": "8990bf4c7f553b96",
-      "size": 6133,
-      "mtimeMs": 1791510331343.012,
-      "updatedAt": "2026-10-09T01:45:31.387Z",
+      "tokens": 1393,
+      "hash": "78fc8bf71f722c2f",
+      "size": 6703,
+      "mtimeMs": 1796097834396.972,
+      "updatedAt": "2026-12-01T04:03:54.445Z",
       "source": "hook",
       "symbols": [
         {
@@ -22799,43 +22806,43 @@
           "name": "_ink_ratio",
           "kind": "fn",
           "startLine": 74,
-          "endLine": 84,
-          "tokens": 83
+          "endLine": 86,
+          "tokens": 114
         },
         {
           "name": "_crop_bottom_strip",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 94,
+          "startLine": 87,
+          "endLine": 96,
           "tokens": 84
         },
         {
           "name": "test_both_pages_render",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 100,
+          "startLine": 97,
+          "endLine": 102,
           "tokens": 61
         },
         {
           "name": "test_footer_strip_has_ink",
           "kind": "fn",
-          "startLine": 101,
-          "endLine": 112,
+          "startLine": 103,
+          "endLine": 114,
           "tokens": 118
         },
         {
           "name": "test_page_numbers_differ_between_pages",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 125,
-          "tokens": 107
+          "startLine": 115,
+          "endLine": 127,
+          "tokens": 103
         },
         {
           "name": "test_qr_code_present_on_page",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 149,
-          "tokens": 251
+          "startLine": 128,
+          "endLine": 156,
+          "tokens": 328
         }
       ]
     },
@@ -40905,11 +40912,11 @@
     },
     "pcs-backend/pyproject.toml": {
       "description": "\", \"**/migrations/**\"]",
-      "tokens": 1382,
-      "hash": "806e8dc466ad1fac",
-      "size": 6918,
-      "mtimeMs": 1796026272855.3525,
-      "updatedAt": "2026-11-30T08:11:12.916Z",
+      "tokens": 1419,
+      "hash": "f0e060c34d8cc793",
+      "size": 7171,
+      "mtimeMs": 1796094162740.474,
+      "updatedAt": "2026-12-01T03:02:42.793Z",
       "source": "hook"
     },
     "pcs-frontend/tests/components/common/StateBadge.test.tsx": {
@@ -47801,26 +47808,26 @@
     },
     "pcs-backend/tests/e2e_flows/test_e2e_report.py": {
       "description": "E2E-009/015：计算书 · 自定义报表（P10-B · T4）。",
-      "tokens": 1511,
-      "hash": "82edb5e1e7c688cc",
-      "size": 6251,
-      "mtimeMs": 1794825294153.8738,
-      "updatedAt": "2026-11-16T10:34:54.206Z",
+      "tokens": 2295,
+      "hash": "e806c9be67dd1241",
+      "size": 10322,
+      "mtimeMs": 1796097271639.138,
+      "updatedAt": "2026-12-01T03:54:31.687Z",
       "source": "hook",
       "symbols": [
         {
           "name": "test_e2e_009_report_generation_produces_a_hashed_report_file",
           "kind": "fn",
           "startLine": 28,
-          "endLine": 88,
-          "tokens": 564
+          "endLine": 103,
+          "tokens": 799
         },
         {
           "name": "test_e2e_015_custom_report_definition_executes_and_returns_data",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 168,
-          "tokens": 742
+          "startLine": 104,
+          "endLine": 219,
+          "tokens": 1291
         }
       ]
     },
@@ -55453,11 +55460,11 @@
     },
     "docs/RUNBOOK.md": {
       "description": "PCS Runbook（运维手册）",
-      "tokens": 3730,
-      "hash": "6fc0beb3ffa5d5c8",
-      "size": 22990,
-      "mtimeMs": 1796024333301.847,
-      "updatedAt": "2026-11-30T07:38:53.348Z",
+      "tokens": 4188,
+      "hash": "4a5b1de1067e7d3d",
+      "size": 25885,
+      "mtimeMs": 1796097891584.5486,
+      "updatedAt": "2026-12-01T04:04:51.636Z",
       "source": "hook"
     },
     "docs/manual/user-guide.md": {
@@ -56109,6 +56116,434 @@
       "size": 4888,
       "mtimeMs": 1796091167465.6277,
       "updatedAt": "2026-12-01T02:12:47.520Z",
+      "source": "hook"
+    },
+    "scripts/check_sast.py": {
+      "description": "class: key, find_bandit, run_bandit, normalize_path + 4 more",
+      "tokens": 2616,
+      "hash": "c903b2d226f45612",
+      "size": 11619,
+      "mtimeMs": 1796093936707.6494,
+      "updatedAt": "2026-12-01T02:58:56.768Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Exemption",
+          "kind": "class",
+          "startLine": 60,
+          "endLine": 75,
+          "tokens": 88
+        },
+        {
+          "name": "find_bandit",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 95,
+          "tokens": 202
+        },
+        {
+          "name": "run_bandit",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 124,
+          "tokens": 296
+        },
+        {
+          "name": "normalize_path",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 143,
+          "tokens": 164
+        },
+        {
+          "name": "load_exemptions",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 169,
+          "tokens": 266
+        },
+        {
+          "name": "evaluate",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 214,
+          "tokens": 408
+        },
+        {
+          "name": "summarize",
+          "kind": "fn",
+          "startLine": 215,
+          "endLine": 222,
+          "tokens": 71
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 223,
+          "endLine": 299,
+          "tokens": 691
+        }
+      ]
+    },
+    "scripts/sast_exemptions.json": {
+      "description": "",
+      "tokens": 232,
+      "hash": "6fbecfba52374be6",
+      "size": 1243,
+      "mtimeMs": 1796093588154.1536,
+      "updatedAt": "2026-12-01T02:53:08.208Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/scripts/test_check_sast.py": {
+      "description": "`scripts/check_sast.py` 的守卫（P10-F · F4-T1）。",
+      "tokens": 1668,
+      "hash": "ba7c6f175ef74e0d",
+      "size": 7360,
+      "mtimeMs": 1796093976350.5842,
+      "updatedAt": "2026-12-01T02:59:36.408Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_load_module",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 48,
+          "tokens": 83
+        },
+        {
+          "name": "_finding",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 63,
+          "tokens": 102
+        },
+        {
+          "name": "_exemption",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 78,
+          "tokens": 106
+        },
+        {
+          "name": "test_clean_case_has_no_problems",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 85,
+          "tokens": 55
+        },
+        {
+          "name": "test_unexempted_high_is_reported",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 90,
+          "tokens": 47
+        },
+        {
+          "name": "test_medium_finding_is_not_gated",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 96,
+          "tokens": 53
+        },
+        {
+          "name": "test_stale_exemption_is_reported",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 102,
+          "tokens": 62
+        },
+        {
+          "name": "test_exemption_without_todo_is_reported",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 108,
+          "tokens": 63
+        },
+        {
+          "name": "test_exemption_without_reachability_is_reported",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 114,
+          "tokens": 70
+        },
+        {
+          "name": "test_different_file_does_not_match_exemption",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 124,
+          "tokens": 105
+        },
+        {
+          "name": "test_normalize_path_is_repo_relative",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 131,
+          "tokens": 53
+        },
+        {
+          "name": "test_normalize_path_keeps_absolute_outside_repo",
+          "kind": "fn",
+          "startLine": 132,
+          "endLine": 138,
+          "tokens": 54
+        },
+        {
+          "name": "test_exemptions_file_parses",
+          "kind": "fn",
+          "startLine": 139,
+          "endLine": 147,
+          "tokens": 64
+        },
+        {
+          "name": "test_exemptions_file_bad_shape_raises",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 160,
+          "tokens": 110
+        },
+        {
+          "name": "test_script_passes_on_real_repo",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 172,
+          "tokens": 95
+        },
+        {
+          "name": "test_script_fails_when_exemption_removed",
+          "kind": "fn",
+          "startLine": 173,
+          "endLine": 194,
+          "tokens": 202
+        },
+        {
+          "name": "test_todos_contains_exemption_todos",
+          "kind": "fn",
+          "startLine": 195,
+          "endLine": 200,
+          "tokens": 72
+        }
+      ]
+    },
+    "scripts/scan_image_vulns.py": {
+      "description": "python_packages, debian_packages, debian_release, osv_query",
+      "tokens": 3892,
+      "hash": "786f882f50bbf728",
+      "size": 15921,
+      "mtimeMs": 1796097599188.176,
+      "updatedAt": "2026-12-01T03:59:59.240Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_docker_run",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 76,
+          "tokens": 127
+        },
+        {
+          "name": "python_packages",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 110,
+          "tokens": 327
+        },
+        {
+          "name": "debian_packages",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 129,
+          "tokens": 157
+        },
+        {
+          "name": "debian_release",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 135,
+          "tokens": 76
+        },
+        {
+          "name": "osv_query",
+          "kind": "fn",
+          "startLine": 136,
+          "endLine": 168,
+          "tokens": 284
+        },
+        {
+          "name": "osv_query_all",
+          "kind": "fn",
+          "startLine": 169,
+          "endLine": 186,
+          "tokens": 178
+        },
+        {
+          "name": "cvss3_base_score",
+          "kind": "fn",
+          "startLine": 187,
+          "endLine": 231,
+          "tokens": 470
+        },
+        {
+          "name": "score_to_severity",
+          "kind": "fn",
+          "startLine": 232,
+          "endLine": 246,
+          "tokens": 98
+        },
+        {
+          "name": "severity_of",
+          "kind": "fn",
+          "startLine": 247,
+          "endLine": 264,
+          "tokens": 154
+        },
+        {
+          "name": "fixed_versions",
+          "kind": "fn",
+          "startLine": 265,
+          "endLine": 275,
+          "tokens": 102
+        },
+        {
+          "name": "cve_ids",
+          "kind": "fn",
+          "startLine": 276,
+          "endLine": 280,
+          "tokens": 44
+        },
+        {
+          "name": "summarize",
+          "kind": "fn",
+          "startLine": 281,
+          "endLine": 307,
+          "tokens": 252
+        },
+        {
+          "name": "load_exemptions",
+          "kind": "fn",
+          "startLine": 308,
+          "endLine": 316,
+          "tokens": 92
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 317,
+          "endLine": 415,
+          "tokens": 1011
+        }
+      ]
+    },
+    "pcs-backend/tests/scripts/test_scan_image_vulns.py": {
+      "description": "`scripts/scan_image_vulns.py` 的守卫（P10-F · F4-T3）。",
+      "tokens": 1262,
+      "hash": "f17bfedd78438f09",
+      "size": 5572,
+      "mtimeMs": 1796097693593.19,
+      "updatedAt": "2026-12-01T04:01:33.643Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_load_module",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 55,
+          "tokens": 206
+        },
+        {
+          "name": "test_cvss3_base_score_matches_spec_examples",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 59,
+          "tokens": 39
+        },
+        {
+          "name": "test_cvss3_base_score_rejects_non_cvss3",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 64,
+          "tokens": 42
+        },
+        {
+          "name": "test_cvss3_base_score_rejects_incomplete_vector",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 78,
+          "tokens": 90
+        },
+        {
+          "name": "test_score_to_severity",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 85,
+          "tokens": 48
+        },
+        {
+          "name": "test_severity_prefers_database_specific",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 93,
+          "tokens": 75
+        },
+        {
+          "name": "test_severity_falls_back_to_cvss_vector",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 103,
+          "tokens": 87
+        },
+        {
+          "name": "test_severity_unknown_when_nothing_available",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 110,
+          "tokens": 52
+        },
+        {
+          "name": "test_fixed_versions_collected",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 128,
+          "tokens": 120
+        },
+        {
+          "name": "test_cve_ids_only_cve",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 133,
+          "tokens": 41
+        },
+        {
+          "name": "test_empty_package_list_is_an_error",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 143,
+          "tokens": 81
+        },
+        {
+          "name": "test_scan_real_image_passes",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 163,
+          "tokens": 156
+        }
+      ]
+    },
+    "docs/production-readiness-F4-evidence.md": {
+      "description": "P10-F · F4 证据档（生产就绪 · **技术项**）· 2026-12-01",
+      "tokens": 4205,
+      "hash": "cb5c06c079d2125f",
+      "size": 24688,
+      "mtimeMs": 1796098547363.4592,
+      "updatedAt": "2026-12-01T04:15:47.416Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f4.md": {
+      "description": "QA 报告 —— PCS 后端 + 前端 · P10-F「F4 批（生产就绪 · 技术项）」",
+      "tokens": 916,
+      "hash": "d53439f462ce4544",
+      "size": 5497,
+      "mtimeMs": 1796098526623.5251,
+      "updatedAt": "2026-12-01T04:15:26.678Z",
       "source": "hook"
     }
   }
