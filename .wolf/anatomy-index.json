@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-30T23:47:58.530Z",
-    "fileCount": 1546,
+    "lastScanned": "2026-12-01T00:29:40.736Z",
+    "fileCount": 1547,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "6ef3f6c0c31be35170f40cf69dd60bd09a0a33ae6ef71ec2b8b4f90c39940ab9",
-    "storeUpdatedAt": "2026-11-30T23:47:58.545Z",
-    "rootHash": "a2c7c02838797a1b"
+    "renderedHash": "cf7d20a6a92705ebac76c9b5255b9b4f7008948b6c992ca52b9e86d0f5c1fa54",
+    "storeUpdatedAt": "2026-12-01T00:29:40.750Z",
+    "rootHash": "ec089832dffea7b9"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -788,11 +788,11 @@
     },
     "docker-compose.yml": {
       "description": "Docker Compose services",
-      "tokens": 2974,
-      "hash": "22ffb37b7f3a5ef0",
-      "size": 14018,
-      "mtimeMs": 1795486100194.1855,
-      "updatedAt": "2026-11-24T02:08:20.251Z",
+      "tokens": 4101,
+      "hash": "3f65ff41dd092a11",
+      "size": 20287,
+      "mtimeMs": 1796084096567.6152,
+      "updatedAt": "2026-12-01T00:14:56.617Z",
       "source": "hook"
     },
     "docs/adr/0001-two-layer-signing-model.md": {
@@ -12358,11 +12358,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 26643,
-      "hash": "6241323fccf92036",
-      "size": 176424,
-      "mtimeMs": 1796037263290.113,
-      "updatedAt": "2026-11-30T11:14:23.345Z",
+      "tokens": 23977,
+      "hash": "eab68d2afa9bdfa6",
+      "size": 158145,
+      "mtimeMs": 1796084378378.4548,
+      "updatedAt": "2026-12-01T00:19:38.432Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -45017,11 +45017,11 @@
     },
     "pcs-backend/tests/scripts/test_compose_test_profile.py": {
       "description": "`docker-compose.yml` 的 **test profile** 守卫（P10-A · Task T1）。",
-      "tokens": 2314,
-      "hash": "c626c95ce9568fb0",
-      "size": 10048,
-      "mtimeMs": 1794922007118.89,
-      "updatedAt": "2026-11-17T13:26:47.169Z",
+      "tokens": 2723,
+      "hash": "3439e6d574e41bfe",
+      "size": 11980,
+      "mtimeMs": 1796084093497.6025,
+      "updatedAt": "2026-12-01T00:14:53.545Z",
       "source": "hook",
       "symbols": [
         {
@@ -45053,66 +45053,73 @@
           "tokens": 118
         },
         {
-          "name": "test_seed_uses_the_frozen_uv_entrypoint",
+          "name": "test_seed_uses_the_baked_venv_entrypoint",
           "kind": "fn",
           "startLine": 65,
-          "endLine": 76,
-          "tokens": 143
+          "endLine": 93,
+          "tokens": 348
+        },
+        {
+          "name": "test_migrate_uses_the_baked_venv_entrypoint",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 111,
+          "tokens": 205
         },
         {
           "name": "test_seed_depends_only_on_services_reachable_with_the_test_profile",
           "kind": "fn",
-          "startLine": 77,
-          "endLine": 96,
+          "startLine": 112,
+          "endLine": 131,
           "tokens": 203
         },
         {
           "name": "test_seed_points_at_the_pgtest_database",
           "kind": "fn",
-          "startLine": 97,
-          "endLine": 107,
+          "startLine": 132,
+          "endLine": 142,
           "tokens": 104
         },
         {
           "name": "test_daily_dev_services_are_not_moved_into_a_profile",
           "kind": "fn",
-          "startLine": 108,
-          "endLine": 120,
+          "startLine": 143,
+          "endLine": 155,
           "tokens": 147
         },
         {
           "name": "test_migrate_service_is_in_the_test_profile",
           "kind": "fn",
-          "startLine": 121,
-          "endLine": 131,
+          "startLine": 156,
+          "endLine": 166,
           "tokens": 112
         },
         {
           "name": "test_seed_runs_after_migrate",
           "kind": "fn",
-          "startLine": 132,
-          "endLine": 139,
+          "startLine": 167,
+          "endLine": 174,
           "tokens": 95
         },
         {
           "name": "test_migrate_points_at_the_pgtest_database",
           "kind": "fn",
-          "startLine": 140,
-          "endLine": 155,
+          "startLine": 175,
+          "endLine": 190,
           "tokens": 152
         },
         {
           "name": "test_compose_test_stack_takes_the_lane_lock_before_invoking_compose",
           "kind": "fn",
-          "startLine": 156,
-          "endLine": 174,
+          "startLine": 191,
+          "endLine": 209,
           "tokens": 242
         },
         {
           "name": "test_compose_test_stack_fails_when_the_lane_lock_is_held",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 228,
+          "startLine": 210,
+          "endLine": 263,
           "tokens": 537
         }
       ]
@@ -55808,12 +55815,65 @@
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md": {
       "description": "QA 报告 · TODO-212 生产镜像真机验证 · 2026-11-30（补 · canonical 重建）",
-      "tokens": 589,
-      "hash": "f09a55a59e057279",
-      "size": 3490,
-      "mtimeMs": 1796082478472.2,
-      "updatedAt": "2026-11-30T23:47:58.530Z",
+      "tokens": 1402,
+      "hash": "a051afcbd4fe18db",
+      "size": 8742,
+      "mtimeMs": 1796084980682.9385,
+      "updatedAt": "2026-12-01T00:29:40.736Z",
       "source": "hook"
+    },
+    "pcs-backend/tests/architecture/test_no_runtime_tests_path.py": {
+      "description": "架构守卫：**运行时代码不许去读 `tests/` 树**（TODO-212 / TODO-216）。",
+      "tokens": 1906,
+      "hash": "2e7a678798d6ed60",
+      "size": 9388,
+      "mtimeMs": 1796084251192.1458,
+      "updatedAt": "2026-12-01T00:17:31.244Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_tests_segments",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 61,
+          "tokens": 153
+        },
+        {
+          "name": "_path_like",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 93,
+          "tokens": 320
+        },
+        {
+          "name": "_offenders",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 113,
+          "tokens": 214
+        },
+        {
+          "name": "test_runtime_code_never_points_at_the_tests_tree",
+          "kind": "fn",
+          "startLine": 114,
+          "endLine": 123,
+          "tokens": 96
+        },
+        {
+          "name": "test_the_guard_actually_catches_something",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 166,
+          "tokens": 377
+        },
+        {
+          "name": "test_the_guard_does_not_flag_plain_mentions",
+          "kind": "fn",
+          "startLine": 167,
+          "endLine": 183,
+          "tokens": 167
+        }
+      ]
     }
   }
 }
