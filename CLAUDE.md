@@ -183,15 +183,36 @@ uv run python scripts/seed_user_project_access.py --username <用户名> --proje
 ## 流程
 
 1. **定位批末 commit**：`git log --oneline -20 | grep '<本批前缀>' | head -1`
-2. **回归**（先 `npm run dev` 起 vite，端口 5173）：
+2. **后端车道**（**逐条列名** ⇒ 每条都要写出「**跑没跑 + 多少 passed**」——
+   ⚠️ **不许**只写「车道绿」⇒ 那样等于没跑）：
+   - `cd pcs-backend && uv run pytest`（默认车道）
+   - `cd pcs-backend && bash scripts/pytest_pg.sh`（**PG 车道 · 唯一入口**）
+   - `cd pcs-backend && bash scripts/pytest_e2e.sh`（**E2E 车道 · 唯一入口**）
+   - `cd pcs-backend && uv run pytest -m visual`（视觉车道）
+   - ⚠️ **PG 车道与 E2E 车道互斥** ⇒ ⇒ ⇒ **不许并发跑**（同一个库 ⇒ DDL 等锁）
+   - ⚠️ `pg` / `e2e` 标记的用例平时被 `pytest.skip` **静默跳过** ⇒ ⇒ ⇒
+     **默认车道的绿灯证明不了它们跑过** ⇒ ⇒ ⇒ ⇒ 必须走上面两个脚本
+3. **闸门**（改动相关时才跑，但**每个批末都要过一遍**）：
+   `bash scripts/check_docs_complete.sh`（含台账闸）·
+   `pcs-backend/scripts/check_sast.py` ·
+   `pcs-backend/scripts/scan_image_vulns.py --image <tag>` ·
+   `bash pcs-backend/scripts/check_alert_rules.sh` ·
+   `pcs-backend/scripts/check_openapi_payload_coverage.py`
+4. **前端回归**（先 `npm run dev` 起 vite，端口 5173）：
    - `npm run typecheck` clean（= `tsc --noEmit`）
    - `npm run lint` clean（自带 `--max-warnings 0` 与 `.` 范围，**别用裸 `npx eslint src/` 替代**）
    - `npm run test` ≥ 上批 baseline（= `vitest run`）
    - 浏览器：login 200 + dashboard 渲染 + 各 Page 路由可达
    - 控制台：无 antd / React / TypeScript error
    - 网络：核心 mock 端点（mock-login、meta 5 端点）无 404
-3. **报告**：`.gstack/qa-reports/qa-report-pcs-frontend-YYYY-MM-DD-<batch>.md`
-4. **CRITICAL / HIGH 必修完**才能开下一批；MEDIUM / LOW 登记到 `TODOS.md` 延后
+5. **报告**：`.gstack/qa-reports/qa-report-pcs-backend-YYYY-MM-DD-<batch>.md`
+   （后端批）· `…-pcs-frontend-…`（纯前端批）⇒ ⇒ ⇒ **关键结论同步进 `TODOS.md`**
+6. **CRITICAL / HIGH 必修完**才能开下一批；MEDIUM / LOW 登记到 `TODOS.md` 延后
+
+⚠️ **为什么车道必须逐条列名**（TODO-222 的教训）：2026-11-23 起**连续三批**的
+E2E 车道是红的 ⇒ ⇒ ⇒ 而「批末闸门」清单里**没有 E2E 车道** ⇒ ⇒ ⇒
+⇒ **红了三批才被发现** ⇒ ⇒ ⇒ ⇒ 清单**漏一条 = 漏三批** ⇒ ⇒ ⇒ ⇒ 故现在：
+**车道逐条列出 + 每条写「跑没跑 + 多少 passed」**。
 
 ## 注意事项
 

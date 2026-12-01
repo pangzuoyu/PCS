@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T16:46:34.033Z",
-    "fileCount": 1579,
+    "lastScanned": "2026-12-01T16:52:07.978Z",
+    "fileCount": 1580,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "8fe811913f7028083e1ffb34ef74b7e27b7db8f88eec21600033650003bffa59",
-    "storeUpdatedAt": "2026-12-01T16:46:34.047Z",
-    "rootHash": "04141848ddf3d707"
+    "renderedHash": "04a746c45462a995a5013f9f7eb52357b48abdba4c9bd6d92f3179a9bbdda50d",
+    "storeUpdatedAt": "2026-12-01T16:52:07.992Z",
+    "rootHash": "7f2654de1caa995b"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -769,11 +769,11 @@
     },
     "CLAUDE.md": {
       "description": "OpenWolf",
-      "tokens": 2260,
-      "hash": "c0414fa21ab64f3b",
-      "size": 14299,
-      "mtimeMs": 1796133396147.7388,
-      "updatedAt": "2026-12-01T13:56:36.200Z",
+      "tokens": 2519,
+      "hash": "70d8535bd1c4a35b",
+      "size": 15928,
+      "mtimeMs": 1796143927926.4937,
+      "updatedAt": "2026-12-01T16:52:07.977Z",
       "source": "hook"
     },
     "CONTEXT.md": {
@@ -57141,6 +57141,15 @@
           "tokens": 211
         }
       ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-3.md": {
+      "description": "QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 3**（2026-12-02）",
+      "tokens": 453,
+      "hash": "68ad1a8d2f449be0",
+      "size": 2955,
+      "mtimeMs": 1796143850289.952,
+      "updatedAt": "2026-12-01T16:50:50.341Z",
+      "source": "hook"
     }
   }
 }
