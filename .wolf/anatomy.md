@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T04:50:19.638Z
-> Files: 1559 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T10:49:45.936Z
+> Files: 1566 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -182,6 +182,7 @@
 - `qa-report-pcs-backend-2026-11-24-p10c-t1.md` — QA 报告 · P10-C · T1（exporters · 状态页 · 监控栈 · 备份演练）· 2026-11-24 (~1433 tok)
 - `qa-report-pcs-backend-2026-11-30-p10c-image.md` — QA 报告 · TODO-212 生产镜像真机验证 · 2026-11-30（补 · canonical 重建） (~1402 tok)
 - `qa-report-pcs-backend-2026-12-01-p10f-f4.md` — QA 报告 —— PCS 后端 + 前端 · P10-F「F4 批（生产就绪 · 技术项）」 (~1123 tok)
+- `qa-report-pcs-backend-2026-12-01-p10f-f5.md` — QA 报告 —— PCS 后端 + 前端 · P10-F「F5 批（生产就绪 · 运维项）」 (~566 tok)
 - `qa-report-pcs-backend-2026-12-01-todo217.md` — QA 报告 · TODO-217 台账一致性 · 2026-12-01 (~633 tok)
 - `qa-report-pcs-backend-2026-12-01-todo218.md` — QA 报告 · TODO-218 归档判据改成「唯一判据」· 2026-12-01 (~678 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
@@ -401,6 +402,7 @@
 
 - `entrypoint.sh` — Prometheus 容器的**入口脚本**（P10-C · 评审 #9 / #13）。 (~559 tok)
 - `prometheus.yml` — Prometheus 抓取配置（P10-C · T1d（监控栈）· 计划 `docs/superpowers/plans/2026-11-23-p10-c-deploy-observability.m (~633 tok)
+- `rules.test.yml` — 告警规则的**可执行断言**（P10-F · F5-T1 · 2026-12-01） (~1613 tok)
 - `rules.yml` — 告警规则（P10-C · T1d（监控栈）· 计划 `docs/superpowers/plans/2026-11-23-p10-c-deploy-observability.md`）。 (~933 tok)
 
 ## docs/
@@ -408,6 +410,7 @@
 - `ARCHITECTURE.md` — PCS 架构文档 (~2642 tok)
 - `ce-code-review-p5-p6-summary.md` — ce-code-review P5+P6 全范围 Summary (~1831 tok)
 - `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~1010 tok)
+- `go-no-go-template.md` — Go/No-Go 会议纪要模板（P10-F · F5-T5） (~798 tok)
 - `P45-BATCH3-TYPE-MIGRATION.md` — P45 BATCH3 前端类型手动迁移登记 (~248 tok)
 - `P6-9-PICKUP-4.md` — P6-9-PICKUP-4 — ce-code-review P5+P6 残留 debt 闭环 (~2054 tok)
 - `P6-9-PICKUP-6.md` — P6-9-PICKUP-5 工艺债务批 archive (~2281 tok)
@@ -457,7 +460,9 @@
 - `PCS-UI-SPEC.md` (~23798 tok)
 - `PROD-CHECKLIST-F-P3-001-2026-10-02.md` — F-P3-001 Production 前置 Checklist (~1321 tok)
 - `production-readiness-F4-evidence.md` — P10-F · F4 证据档（生产就绪 · **技术项**）· 2026-12-01 (~5043 tok)
-- `RUNBOOK.md` — PCS Runbook（运维手册） (~4188 tok)
+- `production-readiness-F5-evidence.md` — P10-F · F5 证据档（生产就绪 · **运维项**）· 2026-12-01 (~967 tok)
+- `release-checklist.md` — 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4） (~1400 tok)
+- `RUNBOOK.md` — PCS Runbook（运维手册） (~4260 tok)
 - `sprint3-plan-2026-10-02.md` — Sprint 3 计划: Production 前置 + Audit 可观测性 (~5668 tok)
 - `sprint4-plan-2026-10-05.md` — Sprint 4 计划：供应商数据闭环 + 事件骨架 + 真实算例验收 (2026-10-05) (~2408 tok)
 - `tasks.md` — tasks.md — PCS 工艺计算 + 代码债务分类跟踪 (~4357 tok)
@@ -1697,6 +1702,7 @@
 - `audit_list_endpoints.py` — **守卫覆盖审计**的端点枚举（P10-F · F3）。 (~3639 tok)
 - `backup_restore_drill.py` — 备份**演练**：把库 dump 出来 ⇒ 再恢复到一个临时库 ⇒ ⇒ **验证恢复出来的库能用**。 (~3350 tok)
 - `build_report_font.py` — 从 OFL 可变字体派生 reportlab 能用的静态 CJK 字体。 (~995 tok)
+- `check_alert_rules.sh` — 告警规则的**可执行断言**（P10-F · F5-T1 · 2026-12-01） (~448 tok)
 - `check_docstring_coverage.py` — **代码注释覆盖率**闸门（双 gate）—— P10-E · E3 · SPEC §3.2.6（P10-KT-001）。 (~1223 tok)
 - `check_migration_idempotency.py` — 检查 alembic migrations 是否用 if_exists / if_not_exists (F-P3-002 fix). (~1778 tok)
 - `check_openapi_payload_coverage.py` — API 载荷结构覆盖率闸 —— 前端类型能不能自动生成，就看这里。 (~1243 tok)
@@ -1924,6 +1930,7 @@
 - `lane_script_body.py` — 脚本「可执行部分」的**一处真相源**（P10-F · 评审 #27）。 (~419 tok)
 - `test_audit_list_endpoints.py` — 守卫覆盖审计的端点枚举脚本（P10-F · F3）的守卫。 (~1961 tok)
 - `test_backup_restore_drill.py` — 备份演练脚本的守卫（P10-C · T1 · 评审 #18 / #21 / #27）。 (~2297 tok)
+- `test_check_alert_rules.py` — 告警规则断言的守卫（P10-F · F5-T1）。 (~693 tok)
 - `test_check_docstring_coverage.py` — 注释覆盖率闸门脚本的守卫（P10-E · E3 · SPEC §3.2.6）。 (~814 tok)
 - `test_check_migration_idempotency.py` — F-P3-002 fix: 测试 check_migration_idempotency 脚本行为. (~1748 tok)
 - `test_check_openapi_payload_coverage.py` — API 载荷结构覆盖率闸的测试. (~957 tok)
@@ -2462,7 +2469,7 @@
 
 ## scripts/
 
-- `check_docs_complete.sh` — 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6） (~1100 tok)
+- `check_docs_complete.sh` — 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6） (~1171 tok)
 - `check_route_doc_coverage.py` — 前端路由 → 用户手册落点 的**覆盖闸**（P10-E · D-E4 · `TODOS.md` TODO-215）。 (~2608 tok)
 - `check_sast.py` — class: key, find_bandit, run_bandit, normalize_path + 4 more (~2616 tok)
 - `check_todo_ledger.py` — ParseProblem: parse_ledger, check, main (~2328 tok)

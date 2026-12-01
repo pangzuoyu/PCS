@@ -4675,3 +4675,14 @@
 | 12:46 | Edited docs/production-readiness-F4-evidence.md | 4→9 lines | ~152 |
 | 12:50 | Edited docs/production-readiness-F4-evidence.md | expanded (+16 lines) | ~490 |
 | 12:50 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f4.md | "uv lock --check" → "uv sync --frozen" | ~128 |
+| 18:10 | Created deploy/prometheus/rules.test.yml | — | ~1613 |
+| 18:11 | Created pcs-backend/scripts/check_alert_rules.sh | — | ~448 |
+| 18:13 | Created pcs-backend/tests/scripts/test_check_alert_rules.py | — | ~693 |
+| 18:29 | Created docs/release-checklist.md | — | ~1472 |
+| 18:29 | Created docs/go-no-go-template.md | — | ~851 |
+| 18:34 | Edited docs/RUNBOOK.md | expanded (+7 lines) | ~126 |
+| 18:37 | Created docs/production-readiness-F5-evidence.md | — | ~1031 |
+| 18:37 | Edited scripts/check_docs_complete.sh | expanded (+6 lines) | ~83 |
+| 18:46 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f5.md | — | ~604 |
+| 18:49 | Edited docs/release-checklist.md | inline fix | ~43 |
+| 19:05 | **P10-F · F5 批收口**：告警规则的**可执行断言**（`promtool test rules` · 六条规则全覆盖）+ 备份恢复演练**真跑过**（7 秒 · revision == code head · 行数一致）+ 上线检查清单（SPEC §3.2.7 的 9 条逐条带证据）+ Go/No-Go 模板（决策栏留空）⇒ ⇒ ⇒ **缺口 3 条交人**（TODO-224 无周期性备份 ⇒ RPO 无界 · TODO-225 静默/升级路径不存在 · TODO-226 应急联系人待填）⇒ ⇒ ⇒ **⇒ 现在还不满足上线条件** | deploy/prometheus/rules.test.yml · pcs-backend/scripts/check_alert_rules.sh · pcs-backend/tests/scripts/test_check_alert_rules.py · docs/{release-checklist.md,go-no-go-template.md,production-readiness-F5-evidence.md} · TODOS.md · .wolf/{STATUS.md,cerebrum.md,buglog.json} | ✅ 告警规则闸 exit 0 · 备份演练 EXIT=0 · PG 48 · E2E 40 · 文档闸 exit 0 · 台账 86 · **未 push** | ~26k |
