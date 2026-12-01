@@ -23,7 +23,7 @@
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（78 条）⇒ ⇒ **已关闭**的 114 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（80 条）⇒ ⇒ **已关闭**的 114 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -105,6 +105,8 @@
 | `TODO-208` | 🟡 | P10-J-T1 的 **admin 候选腿**（`GET /workspaces`）**未在浏览器通道验过** |
 | `TODO-209` | 🟠 | 裸载荷棘轮**已顶满基线** ⇒ ⇒ **下一批新增端点必须跑覆盖率脚本** |
 | `TODO-211` | 🟠 | 「测试报告页」的**页面形态待裁** ⇒ ⇒ **本批不实现** |
+| `TODO-219` | 🟠 | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 |
+| `TODO-220` | 🟡 | 前端 `react-router` v6 → v7 的**破坏性升级**（moderate CVE ×2）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** |
 
 
 
@@ -2162,6 +2164,67 @@ admin 腿**真跑起来**会不会空、会不会 401，**没有端到端证据*
 ② 数据来源（实时执行结果 / 历史执行记录 / 两者合并）③ 谁能看到」。
 
 **归属**：下一批的产品口径裁决（与 TODO-206「模板发布流程」同类）
+
+---
+
+## TODO-219: `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 🟠
+
+**来源**：2026-12-01 · P10-F · F4-T1（SAST 闸门扫出来的**唯一一条**高危）
+
+**现状**：`app/services/template_service.py:48` 建 `Environment(undefined=StrictUndefined)`
+⇒ ⇒ ⇒ bandit 判 `B701`（**HIGH**）⇒ ⇒ ⇒ 上下文值不转义 ⇒ ⇒ ⇒ 模板注入 = XSS。
+
+⚠️ **为什么现在不修**（**可达性**判据 · D14 同款口径）：
+
+- `grep -rn "TemplateService\|\.render(" pcs-backend/app/` ⇒ ⇒ ⇒ **只命中定义处**
+  ⇒ ⇒ ⇒ `app/` 下**零调用方**（全仓只有 `tests/services/test_template_service.py` 调它）
+  ⇒ ⇒ ⇒ **没有任何 HTTP 端点能触发它** ⇒ ⇒ ⇒ 高危**当前不可达**。
+- 打开 `autoescape=True` 是**产品语义变更** ⇒ ⇒ ⇒ 模板产出到底是
+  「**纯文本**（报告正文）」还是「**HTML**」至今**没有定义**
+  ⇒ ⇒ ⇒ 开了会把 `P&ID` 变成 `P&amp;ID` ⇒ ⇒ ⇒ 连现有断言都过不了
+  ⇒ ⇒ ⇒ ⇒ 那是**产品口径**，不是扫描项 ⇒ ⇒ ⇒ F4 不顺手改产品代码 ⇒ ⇒ ⇒ 登记。
+
+**豁免落点**：`scripts/sast_exemptions.json`（唯一真相源）⇒ ⇒ ⇒ 条目挂着**本条**。
+
+**要做的**（触发条件 ⇒ ⇒ 一旦 `render` 被接上端点**立刻**做）：
+
+1. 先裁「模板产出是文本还是 HTML」⇒ ⇒ ⇒ 文本 ⇒ ⇒ ⇒ 显式 `autoescape=False` **并写清理由**
+   （bandit 仍会报 ⇒ ⇒ ⇒ 那时改用 `# nosec B701` + 注释说明）
+   ⇒ ⇒ ⇒ HTML ⇒ ⇒ ⇒ `autoescape=select_autoescape(...)`。
+2. 做完 ⇒ ⇒ ⇒ **删掉豁免**（`scripts/check_sast.py` 的 C2 会逼你删 —— 豁免不许囤积）。
+
+**归属**：下一个把「模板渲染」接上端点的批（**触发即做**，不是「有空再做」）
+
+---
+
+## TODO-220: 前端 `react-router` v6 → v7 的**破坏性升级**（moderate CVE ×2）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** 🟡
+
+**来源**：2026-12-01 · P10-F · F4-T2（`npm audit --production`）
+
+**现状**：两条 moderate：
+
+| advisory | 内容 |
+|---|---|
+| `GHSA-wrjc-x8rr-h8h6` | `<Link>` / `useNavigate` 的**反斜杠**绕过 ⇒ open redirect |
+| `GHSA-337j-9hxr-rhxg` | `deserializeErrors()` 的**任意构造器注入**（**SSR hydration** 路径）|
+
+- 修复版本都要求 **`react-router-dom` 7.18.7** ⇒ ⇒ ⇒ `npm audit fix --force`
+  ⇒ ⇒ ⇒ **跨大版本**（v6 → v7）⇒ ⇒ ⇒ **破坏性变更**。
+- ⚠️ **可达性**：第二条限定 **SSR hydration** ⇒ ⇒ ⇒ 本仓前端是**纯 SPA**（`vite` + `createRoot`）
+  ⇒ ⇒ ⇒ 那条**不可达**；第一条（open redirect）需要「把用户可控字符串喂给 `to=`」
+  ⇒ ⇒ ⇒ 本仓的导航目标**全是代码里的常量路由** ⇒ ⇒ ⇒ **当前不可达**。
+
+**为什么不自己拍**：v6 → v7 会动**路由实现**（`createBrowserRouter` 的 data API、
+`errorElement` 语义变化…）⇒ ⇒ ⇒ 那是一次**独立的重构批**，不是扫描批的顺手活
+⇒ ⇒ ⇒ F4 的纪律是「**产出证据与清单，不偷偷加功能**」⇒ ⇒ ⇒ 登记。
+
+**要做的**（人裁）：
+
+- 选项①：**升 v7**（独立批 ⇒ ⇒ ⇒ 跑全量 vitest + 浏览器回归 + 逐条路由核对）
+- 选项②：**豁免**（写进 `docs/production-readiness-F4-evidence.md` 的处置表
+  ⇒ ⇒ ⇒ 理由 = 两条都**不可达** ⇒ ⇒ ⇒ 触发条件 = 前端接 SSR / 接用户可控跳转）
+
+**归属**：下一批的产品口径裁决（与 TODO-206 同类 · **交人**）
 
 ---
 
