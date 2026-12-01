@@ -4750,3 +4750,13 @@
 | 00:50 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-3.md | — | ~484 |
 | 00:52 | Edited CLAUDE.md | expanded (+21 lines) | ~429 |
 | 00:54 | Created pcs-backend/tests/scripts/test_gate_08_openapi_contract.py | — | ~577 |
+| 00:58 | Edited pcs-frontend/src/pages/sim/tabs/StreamReviewLogTab.tsx | CSS: key | ~182 |
+| 00:58 | Edited pcs-frontend/src/pages/sim/tabs/StreamReviewLogTab.tsx | 5→6 lines | ~35 |
+| 00:58 | Edited pcs-frontend/src/pages/sim/tabs/StreamReviewLogTab.tsx | 6→5 lines | ~32 |
+| 00:58 | Edited pcs-frontend/src/pages/sim/tabs/StreamReviewLogTab.tsx | CSS: keyedRows, key | ~250 |
+| 00:58 | Edited pcs-frontend/tests/pages/sim/tabs/StreamReviewLogTab.test.tsx | expanded (+57 lines) | ~612 |
+| 00:58 | Edited pcs-frontend/tests/pages/sim/tabs/StreamReviewLogTab.test.tsx | 2→2 lines | ~21 |
+| 00:59 | Edited pcs-backend/app/api/v1/report.py | 2→2 lines | ~10 |
+| 00:59 | Edited pcs-backend/app/api/v1/report.py | expanded (+14 lines) | ~226 |
+| 01:00 | Created pcs-backend/tests/api/v1/test_report_styles_project_filter.py | — | ~1054 |
+| 01:00 | Edited pcs-backend/tests/api/v1/test_report_styles_project_filter.py | modified test_no_project_id_returns_every_visible_style() | ~138 |

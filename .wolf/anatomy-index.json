@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T16:54:12.903Z",
-    "fileCount": 1581,
+    "lastScanned": "2026-12-01T17:00:08.249Z",
+    "fileCount": 1582,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "74e3177ec28ec3833fc1757b2bf9b921dd04425cdae8390e48270df5dbc55da0",
-    "storeUpdatedAt": "2026-12-01T16:54:12.918Z",
-    "rootHash": "915ca39499579705"
+    "renderedHash": "12deeb9aa533e38d98192beb981771b3b02c20deaa8231cc147e80b23bff33a6",
+    "storeUpdatedAt": "2026-12-01T17:00:08.269Z",
+    "rootHash": "bd51b3c9fcec91aa"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -24301,11 +24301,11 @@
     },
     "pcs-backend/app/api/v1/report.py": {
       "description": "`/api/v1/report` 路由。",
-      "tokens": 5474,
-      "hash": "92a16f1bcd5d78c3",
-      "size": 24165,
-      "mtimeMs": 1794894138374.6978,
-      "updatedAt": "2026-11-17T05:42:18.425Z",
+      "tokens": 5614,
+      "hash": "377da970dbff3acc",
+      "size": 24910,
+      "mtimeMs": 1796144371133.7585,
+      "updatedAt": "2026-12-01T16:59:31.201Z",
       "source": "hook",
       "symbols": [
         {
@@ -24382,70 +24382,70 @@
           "name": "list_styles",
           "kind": "fn",
           "startLine": 317,
-          "endLine": 336,
-          "tokens": 240
+          "endLine": 350,
+          "tokens": 380
         },
         {
           "name": "get_style",
           "kind": "fn",
-          "startLine": 337,
-          "endLine": 354,
+          "startLine": 351,
+          "endLine": 368,
           "tokens": 192
         },
         {
           "name": "_style_readable",
           "kind": "fn",
-          "startLine": 355,
-          "endLine": 366,
+          "startLine": 369,
+          "endLine": 380,
           "tokens": 97
         },
         {
           "name": "_summary",
           "kind": "fn",
-          "startLine": 367,
-          "endLine": 376,
+          "startLine": 381,
+          "endLine": 390,
           "tokens": 130
         },
         {
           "name": "create_style",
           "kind": "fn",
-          "startLine": 377,
-          "endLine": 388,
+          "startLine": 391,
+          "endLine": 402,
           "tokens": 163
         },
         {
           "name": "revise_style",
           "kind": "fn",
-          "startLine": 389,
-          "endLine": 404,
+          "startLine": 403,
+          "endLine": 418,
           "tokens": 170
         },
         {
           "name": "activate_style",
           "kind": "fn",
-          "startLine": 405,
-          "endLine": 418,
+          "startLine": 419,
+          "endLine": 432,
           "tokens": 132
         },
         {
           "name": "_style_call",
           "kind": "fn",
-          "startLine": 419,
-          "endLine": 470,
+          "startLine": 433,
+          "endLine": 484,
           "tokens": 588
         },
         {
           "name": "_file_intact",
           "kind": "fn",
-          "startLine": 471,
-          "endLine": 485,
+          "startLine": 485,
+          "endLine": 499,
           "tokens": 115
         },
         {
           "name": "_expected_digest",
           "kind": "fn",
-          "startLine": 486,
-          "endLine": 510,
+          "startLine": 500,
+          "endLine": 524,
           "tokens": 268
         }
       ]
@@ -42023,19 +42023,26 @@
     },
     "pcs-frontend/src/pages/sim/tabs/StreamReviewLogTab.tsx": {
       "description": "物流详情 —— 「校核记录」Tab（SPEC §7.7.2 · P9B-3 · T8 · TODO-112 改）。",
-      "tokens": 835,
-      "hash": "4b0dcc814f515ff0",
-      "size": 3341,
-      "mtimeMs": 1794207657275.661,
-      "updatedAt": "2026-11-09T07:00:57.323Z",
+      "tokens": 1054,
+      "hash": "9c1db153937c0765",
+      "size": 4476,
+      "mtimeMs": 1796144307019.7178,
+      "updatedAt": "2026-12-01T16:58:27.066Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "ReviewLogRow",
+          "kind": "section",
+          "startLine": 40,
+          "endLine": 43,
+          "tokens": 19
+        },
+        {
           "name": "StreamReviewLogTab",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 99,
-          "tokens": 600
+          "startLine": 44,
+          "endLine": 123,
+          "tokens": 677
         }
       ]
     },
@@ -43650,11 +43657,11 @@
     },
     "pcs-frontend/tests/pages/sim/tabs/StreamReviewLogTab.test.tsx": {
       "description": "「校核记录」Tab 测试（TODO-112 · P9B-4 紧急批次 T6）。",
-      "tokens": 793,
-      "hash": "d7cdd32d81bc646b",
-      "size": 3202,
-      "mtimeMs": 1794207703918.213,
-      "updatedAt": "2026-11-09T07:01:43.966Z",
+      "tokens": 1276,
+      "hash": "bf5f5912c7038b96",
+      "size": 5085,
+      "mtimeMs": 1796144314494.7244,
+      "updatedAt": "2026-12-01T16:58:34.555Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-09-stream-guard.md": {
@@ -57187,6 +57194,59 @@
           "startLine": 53,
           "endLine": 63,
           "tokens": 126
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_report_styles_project_filter.py": {
+      "description": "`GET /report/styles` 的 `project_id` **不再是死参数**（TODO-184）。",
+      "tokens": 948,
+      "hash": "2fd3ee14e33ae8c7",
+      "size": 3935,
+      "mtimeMs": 1796144408183.7666,
+      "updatedAt": "2026-12-01T17:00:08.248Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "admin_headers",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 36,
+          "tokens": 51
+        },
+        {
+          "name": "_style",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 52,
+          "tokens": 109
+        },
+        {
+          "name": "_seed",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 60,
+          "tokens": 88
+        },
+        {
+          "name": "test_no_project_id_returns_every_visible_style",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 78,
+          "tokens": 138
+        },
+        {
+          "name": "test_project_id_filters_to_that_project_plus_company_level",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 97,
+          "tokens": 167
+        },
+        {
+          "name": "test_company_level_style_is_not_readable_by_non_admin",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 116,
+          "tokens": 183
         }
       ]
     }
