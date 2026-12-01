@@ -72,6 +72,10 @@ def _todos(
     ]
     for num, title in open_rows:
         lines.append(f"| `{num}` |  | {title} |")
+    # ⚠️ **正文必须在「已关闭」段之前** ⇒ ⇒ ⇒ 真文件就是这个布局
+    # ⇒ ⇒ ⇒ 脚本的 `strip_generated_blocks` 遇到「## ✅ 已关闭」就**截断**
+    # ⇒ ⇒ ⇒ ⇒ 正文若放在它后面 ⇒ ⇒ ⇒ 会被**整个截掉**（2026-12-01 踩过）
+    lines += bodies
     lines += [
         "",
         "---",
@@ -85,8 +89,6 @@ def _todos(
     ]
     for num, title, date in closed_rows:
         lines.append(f"| `{num}` | {title} | {date} |")
-    lines.append("")
-    lines += bodies
     lines.append("")
     return "\n".join(lines)
 
@@ -372,3 +374,63 @@ def test_slim_todos_write_on_a_copy_keeps_everything(tmp_path, monkeypatch) -> N
     slim.main()
     second = (src.read_text(encoding="utf-8"), arch.read_text(encoding="utf-8"))
     assert second == first, "跑两次结果不同 ⇒ ⇒ ⇒ 不是幂等"
+
+
+def test_slim_todos_does_not_archive_a_merely_checkmarked_entry(tmp_path, monkeypatch) -> None:
+    """⚠️ **TODO-218 的回归守卫**：正文里**有 ✅** ⇒ ⇒ ⇒ **不等于**已关闭。
+
+    ⇒ ⇒ ⇒ 旧判据（「正文里只有一个 ✅ 小节 ⇒ 整条已闭合」）⇒ ⇒ ⇒ 会把它搬进归档
+    ⇒ ⇒ ⇒ 而它**不在** closed 表里 ⇒ ⇒ ⇒ ⇒ **台账说它开着、脚本说它闭了**
+    ⇒ ⇒ ⇒ ⇒ 同一件事两个真相 ⇒ ⇒ ⇒ ⇒ 本条钉住「**只有 closed 表说了算**」。
+    """
+    slim = _load_slim()
+    src = tmp_path / "TODOS.md"
+    arch = tmp_path / "TODOS-closed.md"
+    src.write_text(
+        _todos(
+            open_rows=[("TODO-001", "还开着")],
+            closed_rows=[],  # ★ closed 表里**没有**它
+            bodies=[
+                "## TODO-001: 还开着",
+                "",
+                "✅ **已落地**（某次裁决）",
+                "",
+                "正文。",
+                "",
+            ],
+        ),
+        encoding="utf-8",
+    )
+    arch.write_text(_archive([]), encoding="utf-8")
+
+    monkeypatch.setattr(slim, "SRC", src)
+    monkeypatch.setattr(slim, "ARCHIVE", arch)
+    monkeypatch.setattr(sys, "argv", ["slim_todos.py", "--write"])
+    slim.main()
+    assert "## TODO-001" in src.read_text(encoding="utf-8"), (
+        "正文里有 ✅ 就被搬进归档了 ⇒ ⇒ ⇒ 旧判据还在生效 ⇒ ⇒ ⇒ 台账与脚本两个真相"
+    )
+    assert "TODO-001" not in arch.read_text(encoding="utf-8")
+
+
+def test_slim_todos_archives_an_entry_that_is_in_the_closed_table(tmp_path, monkeypatch) -> None:
+    """⚠️ **反过来**：closed 表里**有**它 ⇒ ⇒ ⇒ 它的正文**该**被搬进归档。"""
+    slim = _load_slim()
+    src = tmp_path / "TODOS.md"
+    arch = tmp_path / "TODOS-closed.md"
+    src.write_text(
+        _todos(
+            open_rows=[("TODO-001", "还开着")],
+            closed_rows=[("TODO-002", "已关", "2026-01-01")],
+            bodies=["## TODO-001: 还开着", "", "正文。", "", "## TODO-002: 已关", "", "正文。", ""],
+        ),
+        encoding="utf-8",
+    )
+    arch.write_text(_archive([]), encoding="utf-8")
+
+    monkeypatch.setattr(slim, "SRC", src)
+    monkeypatch.setattr(slim, "ARCHIVE", arch)
+    monkeypatch.setattr(sys, "argv", ["slim_todos.py", "--write"])
+    slim.main()
+    assert "## TODO-002" not in src.read_text(encoding="utf-8"), "closed 表里有它 ⇒ ⇒ ⇒ 该搬"
+    assert "## TODO-002" in arch.read_text(encoding="utf-8"), "正文该搬进归档"

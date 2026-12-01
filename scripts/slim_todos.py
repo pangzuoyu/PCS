@@ -7,19 +7,25 @@
 ⇒ ⇒ 而其中 **~55%** 是**已经关闭**的条目（正文里还带着完整的取证过程、
 裁决叙事、变异自证记录）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 只要**编号可追溯**。
 
-## 判定口径（保守）
+## 判定口径（**唯一判据** · 2026-12-01 · TODO-218）
 
-一条目被搬进归档，必须满足**其一**：
+一条目被搬进归档 ⇒ ⇒ ⇒ **当且仅当**它的编号**在 `TODOS.md` 文末的
+「已关闭」表里**（那张表 = **唯一真相源**）⇒ ⇒ ⇒ 脚本**不再自己猜**。
 
-1. **标题**里有关闭标记（`✅` / `已关闭` / `已裁决并落地` / `已闭环` / `已修（` / `已闭：`）；
-2. **紧跟标题的状态行**以 `✅` 开头（本仓 2026-11-23 起加的那种一行状态）；
-3. 条目正文里**只有一个**关闭小节 ⇒ ⇒ 整条已闭合。
+⚠️ **旧判据已删**（标题里的 `✅` / 紧跟标题的状态行 / 「正文里只有一个 ✅ 小节」）
+⇒ ⇒ ⇒ 因为它实测**误归档**：`TODO-197b` 的正文里**恰好只有一个** ✅ 小节
+⇒ ⇒ ⇒ ⇒ 被判成「整条已闭合」⇒ ⇒ ⇒ 而它**根本不在** closed 表里
+⇒ ⇒ ⇒ ⇒ **台账说它开着、脚本说它闭了** ⇒ ⇒ ⇒ ⇒ 同一件事有两个真相。
 
-⚠️ **第 3 条有两个例外**（脚本里显式列出）：
-- `TODO-143` ⇒ ⇒ 只闭了**子项 3**（两个缺索引仍在）⇒ ⇒ **留正文**
-- `TODO-192` ⇒ ⇒ #9 仍 `⏸ 独立批` ⇒ ⇒ **留正文**
+⇒ ⇒ ⇒ **两个「否决」**（保守方向 ⇒ ⇒ ⇒ **不搬**）：
+- `KEEP_OPEN` 里的条目（`TODO-143` / `TODO-192` ⇒ 只闭了子项 ⇒ 仍要看得到）；
+- 正文里写着「本条**不**关闭」或还有「⏸」子项。
 
-⚠️ **带 `↪️` 的（转批）不算关闭** ⇒ ⇒ 那类条目**仍在账上**（只是归属变了）。
+⇒ ⇒ ⇒ **工作流**（两步）：
+1. 手工关闭一个条目 ⇒ ⇒ ⇒ 在 `TODOS.md` 文末的「已关闭」表里**加一行**；
+2. 跑本脚本（`--write`）⇒ ⇒ ⇒ 它的正文被搬进归档。
+
+⇒ ⇒ ⇒ 闸门：`scripts/check_todo_ledger.py`（口径与本脚本**一致**）。
 
 ## 产物
 
@@ -80,42 +86,49 @@ def extent(lines: list[str], heads: list[int], i: int) -> int:
     return len(lines)
 
 
-def is_closed(lines: list[str], heads: list[int], i: int) -> bool:
+def is_closed(lines: list[str], heads: list[int], i: int, closed_ids: set[str]) -> bool:
+    """这条**算不算已关闭**（⇒ ⇒ ⇒ 该搬进归档）？
+
+    ⚠️⚠️ **2026-12-01 改判据（TODO-218）**：**唯一判据 = 「已关闭」表里有它**
+    ⇒ ⇒ ⇒ 脚本**不再自己猜**「正文里有没有 ✅」。
+
+    ⇒ ⇒ ⇒ 旧判据（标题 / 状态行 / 「只有一个 ✅ 小节」）实测**误归档**：
+    `TODO-197b` 的正文里**恰好只有一个** ✅ 小节 ⇒ ⇒ ⇒ 被判成「整条已闭合」
+    ⇒ ⇒ ⇒ 而它**根本不在** closed 表里 ⇒ ⇒ ⇒ ⇒ **台账说它开着，脚本说它闭了**
+    ⇒ ⇒ ⇒ ⇒ **同一件事有两个真相** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+
+    ⇒ ⇒ ⇒ **工作流**（两步）：① 手工关闭 ⇒ ⇒ ⇒ 在 `TODOS.md` 文末的
+    「已关闭」表里**加一行**（= 声明它闭了）⇒ ⇒ ⇒ ② 跑 `--write` 搬正文。
+
+    ⚠️ **两个「否决」**（保守方向 ⇒ ⇒ ⇒ **不搬**）：
+    ① `KEEP_OPEN` 里的条目（只闭了子项 ⇒ ⇒ ⇒ 仍要看得到）；
+    ② 正文里写着「本条**不**关闭」/ 还有「⏸」子项。
+    """
     head = lines[i]
     end = extent(lines, heads, i)
-    subs = [lines[j] for j in heads if i < j < end]
-
-    if level(head) <= 2:
-        # ⚠️ **正文里还有「⏸」标记** ⇒ ⇒ 那些子项**仍在账上** ⇒ ⇒ 整条**不搬**
-        body = "\n".join(lines[i:end])
-        if "⏸" in body:
-            return False
-        # ⚠️ **条目自己写了「本条关闭 / 本条不关闭」** ⇒ ⇒ 以**最后一句**为准
-        # （P10-H 那批条目在正文深处写了「✅ 已落地 ⇒ ⇒ 本条关闭」）
-        closes = [m.start() for m in re.finditer(r"本条\*{0,2}关闭", body)]
-        keeps = [m.start() for m in re.finditer(r"本条\*{0,2}不关闭", body)]
-        if closes or keeps:
-            return (max(closes) if closes else -1) > (max(keeps) if keeps else -1)
-        if CLOSE_RE.search(head):
-            return True
-        # 紧跟标题的状态行（本仓 2026-11-23 起加的一行裁决）
-        for j in range(i + 1, min(end, i + 4)):
-            text = lines[j].strip()
-            if not text:
-                continue
-            if text.startswith("↪️"):  # 转批 ⇒ ⇒ 仍在账上
-                return False
-            if text.startswith("✅"):
-                return True
-            break
-        # 正文里只有一个关闭小节 ⇒ ⇒ 整条已闭合
-        if not any(n in head for n in KEEP_OPEN):
-            closed = [s for s in subs if CLOSE_RE.search(s)]
-            if closed and len(closed) == len(subs):
-                return True
+    m = NUM_RE.search(head)
+    if not m:
         return False
-
-    return bool(CLOSE_RE.search(head))
+    num = m.group(1)
+    if num in KEEP_OPEN:
+        return False
+    if num not in closed_ids:
+        return False  # ★ 唯一判据：**closed 表里没有它 ⇒ 它还开着**
+    body = "\n".join(lines[i:end])
+    if "⏸" in body:
+        return False
+    if re.search(r"本条\*{0,2}不关闭", body):
+        return False
+    return True
 
 
 def strip_generated_blocks(lines: list[str]) -> list[str]:
@@ -196,6 +209,8 @@ def main() -> None:
     # ⚠️ **剥之前**读「已关闭」表 ⇒ ⇒ ⇒ 下面 `strip_generated_blocks` 会把它剥掉
     # ⇒ ⇒ ⇒ ⇒ 重生成时**以它为准** ⇒ ⇒ ⇒ ⇒ 不会丢历史条目。
     existing_rows: list[tuple[str, str, str]] = parse_closed_rows(raw_text)
+    # ★ **唯一判据**：「已关闭」= closed 表里有它 ⇒ ⇒ ⇒ 脚本不再自己猜
+    closed_ids = {n for n, _t, _d in existing_rows if n.startswith(("TODO-", "bug-"))}
     lines = raw_text.splitlines()
     # ⚠️ **先剥掉上一次生成的索引块** ⇒ ⇒ 之后的行号/标题索引才对得上
     # ⇒ ⇒ 否则 `heads` 指向的是**剥之前**的行号 ⇒ ⇒ ⇒ IndexError。
@@ -215,7 +230,7 @@ def main() -> None:
     for i in heads:
         if not is_entry(lines[i]):
             continue
-        if not is_closed(lines, heads, i):
+        if not is_closed(lines, heads, i, closed_ids):
             continue
         archived.append((i, extent(lines, heads, i)))
         archived_starts.add(i)
@@ -268,7 +283,6 @@ def main() -> None:
     # ⚠️ **口径**：「还开着」= 正文里**标题以编号开头** ∧ **不在**「已关闭」表里
     # ⇒ ⇒ ⇒ ⇒ 与闸门 `scripts/check_todo_ledger.py` **完全一致**（2026-12-01）
     # ⇒ ⇒ ⇒ ⇒ 否则本脚本生成的表 ⇒ ⇒ ⇒ 闸门 C3 / C5 会红 ⇒ ⇒ ⇒ 两边必须同口径
-    closed_ids = {n for n, _t, _d in existing_rows if n.startswith(("TODO-", "bug-"))}
     open_rows: list[tuple[str, str, str]] = []
     for i in heads:
         if not is_entry(lines[i]):
