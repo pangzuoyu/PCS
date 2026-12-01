@@ -140,7 +140,7 @@ class DeliverableService:
         *,
         project_id: uuid.UUID,
         deliverable_type: str | None = None,
-        sign_status: str | None = None,
+        sign_status: DeliverableSignStatus | None = None,
         limit: int = 100,
         offset: int = 0,
     ) -> tuple[list[Deliverable], int]:
@@ -754,10 +754,10 @@ class DeliverableService:
             "seq": str(seq),
         }
         # `segments_json` 的真实内容是**列表**（P2 计划设计 §3.5：
-        # `["project_no","-","doc_type","-","seq"]`），但模型把它标成了 `Mapped[dict]`
-        # —— 那个标注是错的（P8 遗留）。此处用 Any 而不去改模型标注：
-        # 改它会牵动别的消费者，而它不在本轮范围内。已登记待修。
-        segments: Any = template.segments_json or []
+        # `["project_no","-","doc_type","-","seq"]`）⇒ ⇒ ⇒ 模型标注**已改成**
+        # `Mapped[list[str]]`（TODO-056 · 2026-12-01 修）⇒ ⇒ ⇒ 这里不再需要 `Any`。
+        # ⚠️ 但**运行时仍逐段校验**（JSONB 不约束形状 ⇒ 历史脏数据仍可能进来）。
+        segments: list[str] = list(template.segments_json or [])
         parts: list[str] = []
         for segment in segments:
             if not isinstance(segment, str):
@@ -838,7 +838,22 @@ class DeliverableService:
                 409 `SIGN_STEP_NOT_IN_APPROVAL` / 409 `SIGN_STEP_SKIP_FORBIDDEN`
         """
         deliverable = await cls.get_or_404(db, deliverable_id=deliverable_id)
-        version = await db.get(DeliverableVersion, version_id)
+        # ⚠️ **行锁**（TODO-093）—— 这一行是**读-改-写**（`signature_summary_json`
+        # ⚠️ **整列覆盖**：读出旧快照 ⇒ 加一条签名条目 ⇒ 整列写回）
+        # ⚠️ ⇒ ⇒ ⇒ 没有行锁 ⇒ ⇒ ⇒ 两个签署者几乎同时签同一步 ⇒ ⇒ ⇒
+        # ⚠️ ⇒ ⇒ ⇒ READ COMMITTED 下**都**读到旧快照 ⇒ ⇒ ⇒ 各自重建整列
+        # ⚠️ ⇒ ⇒ ⇒ ⇒ **后提交者把先签者的签名条目从快照里抹掉**
+        # ⚠️ ⇒ ⇒ ⇒ ⇒ 而 `audit_logs` / `workflow_progress` 两条都留着
+        # ⚠️ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **签署证据（快照）与审计轨迹永久不一致**。
+        # ⚠️ `SELECT ... FOR UPDATE` ⇒ ⇒ ⇒ 第二个签署者阻塞到第一个提交
+        # ⚠️ ⇒ ⇒ ⇒ ⇒ 醒来后**重读**到已提交的新快照 ⇒ ⇒ ⇒ 两条签名都在。
+        version = (
+            await db.execute(
+                select(DeliverableVersion)
+                .where(DeliverableVersion.version_id == version_id)
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
         if version is None or version.deliverable_id != deliverable_id:
             raise PcsError(
                 code="SIGN_STEP_NOT_FOUND",
@@ -1195,6 +1210,7 @@ class DeliverableService:
         secondary_username: str,
         secondary_password: str,
         actor_user_id: uuid.UUID,
+        actor_username: str,
     ) -> CustomerApprovalProxyOutcome:
         """代录客户批准（SPEC P9A-DLV-008 / ADR-0007）。
 
@@ -1239,6 +1255,9 @@ class DeliverableService:
             session=db,
             username=secondary_username,
             password=secondary_password,
+            # ⚠️ **必须是操作者本人**（TODO-094）⇒ ⇒ ⇒ 少了它 ⇒ ⇒ ⇒
+            # ⇒ ⇒ ⇒ 任何人的 AD 密码都能通过 ⇒ ⇒ ⇒ 审计指向**被借用的账号**
+            expected_username=actor_username,
         )
 
         payload, file_hash = _read_credential(file_path)

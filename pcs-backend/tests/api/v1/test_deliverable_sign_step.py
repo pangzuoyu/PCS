@@ -809,3 +809,51 @@ class TestCheckerCanReadDeliverables:
         )
 
         assert resp.status_code == 403, resp.text
+
+
+class TestDeliverableListSignStatusFilter:
+    """TODO-095：`?sign_status=` 的**词表校验**。
+
+    ⚠️ **原行为**：端点收 `str` ⇒ ⇒ ⇒ 非法值**穿过 API 层** ⇒ ⇒ ⇒ 落到
+    service 里裸比 PG 原生枚举列 ⇒ ⇒ ⇒ 表现介于「静默空表」与「DB 查询报错」
+    ⇒ ⇒ ⇒ **未实测 ⇒ ⇒ ⇒ 不确定** ⇒ ⇒ ⇒ 契约上不可依赖。
+    ⇒ ⇒ ⇒ 改成**枚举参数** ⇒ ⇒ ⇒ 非法值在**契约层**就被拒（422）⇒ ⇒ ⇒ 行为确定。
+    """
+
+    async def test_invalid_sign_status_is_422(
+        self, client, db_session, project_id
+    ):
+        """非法值 ⇒ 422（**不是** 200 空表 · **不是** 500）。"""
+        await _issued(db_session, project_id)
+        await _grant_project(db_session, _actor_id("chk"), project_id)
+
+        resp = await client.get(
+            f"/api/v1/deliverables?project_id={project_id}&sign_status=NOT_A_STATUS",
+            headers=_token(subject="chk", role="CHECKER"),
+        )
+
+        assert resp.status_code == 422, resp.text
+
+    async def test_valid_sign_status_is_accepted_and_filters(
+        self, client, db_session, project_id
+    ):
+        """正对照：合法值 ⇒ 200 且**真的在筛**（不是「带参数但没筛」）。"""
+        d, _ = await _issued(db_session, project_id)
+        await _grant_project(db_session, _actor_id("chk"), project_id)
+
+        hit = await client.get(
+            f"/api/v1/deliverables?project_id={project_id}&sign_status=PENDING",
+            headers=_token(subject="chk", role="CHECKER"),
+        )
+        miss = await client.get(
+            f"/api/v1/deliverables?project_id={project_id}&sign_status=APPROVED",
+            headers=_token(subject="chk", role="CHECKER"),
+        )
+
+        assert hit.status_code == 200, hit.text
+        assert miss.status_code == 200, miss.text
+        assert hit.json()["total"] >= 1
+        assert miss.json()["total"] == 0, (
+            "sign_status=APPROVED 却把 PENDING 的交付物也列出来了 ⇒ 过滤没生效"
+        )
+        assert d.sign_status.value == "PENDING"

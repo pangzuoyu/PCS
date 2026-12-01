@@ -133,8 +133,11 @@ async def test_wf_path_03_proxy_customer_approval_records_who_recorded_it(
             "approver_name": "客户方代表",
             "approval_date": "2026-11-16",
             "approval_method": "EMAIL",
-            # ⚠️ 二次认证是**操作者本人**（代录人）的凭据 ⇒ 用另一个 PCS 账号
-            "secondary_username": "e2e-reviewer",
+            # ⚠️ 二次认证是**操作者本人**（代录人）的凭据 ⇒ ⇒ ⇒
+            # ⚠️ 且服务端会校验「**就是操作者本人**」（TODO-094）⇒ ⇒ ⇒
+            # ⚠️ ⇒ 这里必须用**代录人自己**的账号（SYSTEM_ADMIN ⇒ `e2e-admin`）
+            # ⚠️ ⇒ ⇒ ⇒ 用别的账号会被 401 拒（那正是修掉的那个洞）
+            "secondary_username": "e2e-admin",
             "secondary_password": "e2e-lane-placeholder",
         },
         headers=headers,

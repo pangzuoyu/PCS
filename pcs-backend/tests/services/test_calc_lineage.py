@@ -214,3 +214,51 @@ async def test_hash_stable_at_7th_significant_digit() -> None:
         db1, bump1, source_stream_ids=[uuid.uuid4()], formula_version="v"
     )
     assert bump1.record_hash != base.record_hash
+
+
+# ============================================================================
+# 6. TODO-048：缺 `record_hash` 列的模型 ⇒ **带类型名**的明确异常
+# ============================================================================
+
+
+class TestFinalizeRejectsModelsWithoutRecordHash:
+    """TODO-048 ①：`finalize_calc_record` 开头有**显式校验**（不是鸭子类型）。
+
+    ⚠️ **为什么必须有**：原实现靠鸭子类型（`record.record_hash = ...`）
+    ⇒ ⇒ ⇒ 缺列时抛裸 `AttributeError` ⇒ ⇒ ⇒ 读报错的人猜不到
+    「这个模型不支持收口」⇒ ⇒ ⇒ 当年**靠一条注释**挡着 ⇒ ⇒ ⇒ 防线是注释不是代码。
+    """
+
+    async def test_raises_type_error_naming_the_model(self):
+        """缺列 ⇒ `TypeError` 且**带上模型名**（不是裸 `AttributeError`）。"""
+        from app.services.calc_lineage import finalize_calc_record
+
+        class _NoHashRecord:
+            """没有 `record_hash` 列的模型替身。"""
+
+        with pytest.raises(TypeError) as exc:
+            await finalize_calc_record(
+                _FakeSession(),
+                _NoHashRecord(),
+                source_stream_ids=[],
+                formula_version="v1",
+            )
+
+        assert "_NoHashRecord" in str(exc.value)
+        assert "record_hash" in str(exc.value)
+
+    async def test_registry_is_a_name_to_class_mapping_only(self):
+        """⚠️ 注册表只是「**record_type 字符串 → ORM 类**」，**不是** finalize 支持清单。
+
+        ⇒ ⇒ ⇒ 这条测试把它的**形状**钉住（**值都是 ORM 类** · 键是「名字」）
+        ⇒ ⇒ ⇒ 免得有人后来把它当成「支持清单」往里加类型。
+
+        ⚠️ **键有两种风格**（类名 `PipingResult` 与蛇形 `cv_result`）
+        ⇒ ⇒ ⇒ 那是 **TODO-055**（暴露在 `/records/{module}/{id}/…` 的 URL 形状上）
+        ⇒ ⇒ ⇒ ⇒ 本测试**不断言**「键 == 类名」⇒ ⇒ ⇒ **那是还不成立的不变式**
+        ⇒ ⇒ ⇒ ⇒（断它会立刻红 ⇒ ⇒ ⇒ ⇒ 而它正是 TODO-055 要修的东西）
+        """
+        assert RECORD_TYPE_REGISTRY["PipingResult"] is PipingResult
+        for name, cls in RECORD_TYPE_REGISTRY.items():
+            assert isinstance(cls, type), f"注册表 {name} 的值不是类：{cls!r}"
+            assert hasattr(cls, "__table__"), f"注册表 {name} 的值不是 ORM 模型：{cls!r}"

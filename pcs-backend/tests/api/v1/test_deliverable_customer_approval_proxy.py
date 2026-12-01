@@ -152,7 +152,9 @@ def _proxy(client, auth, deliverable_id, version_id, **overrides):
         "approver_name": "张工",
         "approval_date": date(2026, 10, 20).isoformat(),
         "approval_method": "SIGNED_DOC",
-        "secondary_username": "alice",
+        # ⚠️ 二次认证必须验「**就是操作者本人**」（TODO-094）⇒ ⇒ ⇒
+        # ⇒ ⇒ ⇒ token 的 `sub` 是 `test-user` ⇒ ⇒ ⇒ 二次认证也得是它
+        "secondary_username": "test-user",
         "secondary_password": "correct-password",
         **overrides,
     }
@@ -250,6 +252,34 @@ class TestProxyRecordsApproval:
         resp = await _proxy(client, auth, d.deliverable_id, v.version_id)
 
         assert resp.status_code == 401, resp.text
+        await db_session.refresh(d)
+        assert d.customer_approver_name is None
+        rows = (await db_session.execute(select(CustomerApprovalAttachment))).scalars().all()
+        assert rows == []
+
+    async def test_rejects_secondary_auth_of_another_account(
+        self, client, auth, db_session, project_id, ldap_ok, credential
+    ):
+        """TODO-094：**用别人的 AD 凭据**做二次认证 ⇒ 401。
+
+        ⚠️ **旧行为**：只做 LDAP bind ⇒ ⇒ ⇒ 拿**任何人的**有效凭据都能过
+        ⇒ ⇒ ⇒ 门证明的是「调用者知道某个密码」而不是「调用者就是他声称的人」
+        ⇒ ⇒ ⇒ 而审计指向**被借用的账号** ⇒ ⇒ ⇒ 污染代录的证据链。
+        ⇒ ⇒ ⇒ 这里用 `bob` 的凭据（LDAP 桩**恒成功**）⇒ ⇒ ⇒ 旧行为会放行。
+        """
+        d, v = await _pending(db_session, project_id)
+
+        resp = await _proxy(
+            client,
+            auth,
+            d.deliverable_id,
+            v.version_id,
+            secondary_username="bob",
+            secondary_password="bob-password",
+        )
+
+        assert resp.status_code == 401, resp.text
+        assert resp.json()["code"] == "SECONDARY_AUTH_FAILED"
         await db_session.refresh(d)
         assert d.customer_approver_name is None
         rows = (await db_session.execute(select(CustomerApprovalAttachment))).scalars().all()

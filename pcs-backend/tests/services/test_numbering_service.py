@@ -67,6 +67,28 @@ def template_id() -> uuid.UUID:
     return uuid.uuid4()
 
 
+async def test_change_notice_template_segments_json_is_a_list(db):
+    """TODO-056：`segments_json` 的真实内容是**列表**，不是 dict。
+
+    ⚠️ 模型曾把它标成 `Mapped[dict]` ⇒ ⇒ ⇒ 那是**骗 mypy 和下一个消费者**
+    ⇒ ⇒ ⇒ 而 `deliverable_service._allocate_doc_no` 只能拿 `Any` 绕过
+    ⇒ ⇒ ⇒ ⇒ 那正是「标注错了」的可观测后果。
+
+    ⇒ ⇒ ⇒ 标注已改成 `Mapped[list[str]]`（**零迁移** · JSONB 列类型不变）
+    ⇒ ⇒ ⇒ 这里补上**内容形状**的断言 ⇒ ⇒ ⇒ 下一个写错形状的人当场红。
+    """
+    service = NumberingService(db)
+    template = await service.get_or_create_change_notice_template()
+
+    assert isinstance(template.segments_json, list), (
+        f"segments_json 应是列表，实际 {type(template.segments_json).__name__}"
+    )
+    assert all(isinstance(seg, str) for seg in template.segments_json), (
+        f"每一段都必须是字符串，实际 {template.segments_json!r}"
+    )
+    assert template.segments_json == list(service.CHANGE_NOTICE_SEGMENTS)
+
+
 async def test_next_value_increments(db, sample_sequence):
     svc = NumberingService(db)
     v1 = await svc.next_value(sample_sequence.project_id, sample_sequence.template_id, "scope_A")
