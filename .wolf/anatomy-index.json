@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T11:31:38.766Z",
+    "lastScanned": "2026-12-01T11:32:42.899Z",
     "fileCount": 1569,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "56290a321301231dd493f68e660b0bf362c2cf9ae7bd0d45aeaaa23565b09ca9",
-    "storeUpdatedAt": "2026-12-01T11:31:38.781Z",
-    "rootHash": "e9cf4e40e9d15a4a"
+    "renderedHash": "9569d8dbe3ef68926712a3775e542d94928000a92404393237432fde09a8237b",
+    "storeUpdatedAt": "2026-12-01T11:32:42.913Z",
+    "rootHash": "7ff58e402bb806bf"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -56742,11 +56742,11 @@
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f6.md": {
       "description": "QA 报告 —— PCS 后端 + 前端 · P10-F「F6 批（生产就绪 · 收口）」",
-      "tokens": 689,
-      "hash": "ab7b6d93099b3918",
-      "size": 4247,
-      "mtimeMs": 1796124698717.6445,
-      "updatedAt": "2026-12-01T11:31:38.766Z",
+      "tokens": 694,
+      "hash": "4abc535bc285fe45",
+      "size": 4288,
+      "mtimeMs": 1796124762848.7786,
+      "updatedAt": "2026-12-01T11:32:42.899Z",
       "source": "hook"
     }
   }

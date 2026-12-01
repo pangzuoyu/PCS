@@ -72,7 +72,7 @@ SAST 闸 exit 0 · 镜像扫描 exit 0 · 浏览器回归 **7 条路由全通 ·
 1. ⏭ **P10-D 压测**（⚠️ 无细计划 · **需要先写计划** ⇒ ⇒ ⇒ 写完**须经用户批准**才能执行）
 2. ⚠️ **前端生产托管方式仍待定**（无前端镜像 / nginx 编排）· ⚠️ 裸载荷棘轮顶满 71 · ⚠️ SPEC 从 **V2.24** 起算
 3. ⚠️ **上线前置的 3 项未达成**（**交人**）：TODO-224 周期性备份（RPO 无界）· TODO-225 告警静默/升级路径（无 Alertmanager）· TODO-226 应急联系人（待填）
-4. **推送**：**22 个 commit 未 push** ⇒ ⇒ ⇒ 需**用户授权**
+4. **推送**：**25 个 commit 未 push**（P10-F 三批 + 闸门修复 + 账簿；实际数以 `git log --oneline origin/main..HEAD | wc -l` 为准）⇒ ⇒ ⇒ 需**用户授权**
    ⇒ ⇒ ⇒ ⚠️ `/etc/hosts` 把 `github.com` 指到 `127.0.0.1` ⇒ ⇒ ⇒ 用
    ⇒ ⇒ ⇒ ⇒ `git -c http.curloptResolve=github.com:443:20.205.243.166 push origin main`
 
