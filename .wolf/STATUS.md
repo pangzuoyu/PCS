@@ -1,7 +1,7 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-01（第 59 轮：
-> **P10-F · F4 批闭合** —— 生产就绪**技术项** 6 条全做完 + 证据档落盘）
+> Read this FIRST when starting a session. Last updated: 2026-12-01（第 60 轮：
+> **P10-F · F5 批闭合** —— 生产就绪**运维项** 5 条全做完 + 上线清单 + Go/No-Go 模板）
 > ⇒ ⇒ ⇒ **未 push**。保持 <2k tokens。
 
 ---
@@ -30,12 +30,32 @@ SAST 闸 exit 0 · 镜像扫描 exit 0 · 浏览器回归 **7 条路由全通 ·
 
 ---
 
+## ✅ Done（第 60 轮 · 2026-12-01 · **未 push**）—— **P10-F · F5 批**（生产就绪**运维项**）
+
+| 任务 | 落地 |
+|---|---|
+| **F5-T1 告警演练** | ✅ **触发/恢复两条路径已验** ⇒ ⇒ ⇒ 新增 `deploy/prometheus/rules.test.yml`（**六条规则**的合成输入断言）+ `pcs-backend/scripts/check_alert_rules.sh`（`promtool`，跑在**一次性容器**里 ⇒ **不碰运行中的栈**）+ 守卫 4 例 ⇒ ⇒ ⇒ 运行中的 `BackendDown` **真在 firing**（真信号）⇒ ⇒ ⇒ ⚠️ **静默**（admin API 关着 ⇒ `/api/v1/silences` **404**）与**升级**（无 Alertmanager）两条路径**不存在** ⇒ ⇒ ⇒ **TODO-225** |
+| **F5-T2 备份恢复演练** | ✅ **真跑过**（EXIT=0 · **7 秒**）⇒ ⇒ ⇒ 恢复库 revision == code head · 5 张关键表行数一致 · `alembic check` exit 0 · 恢复点已留存 ⇒ ⇒ ⇒ **RTO 远低于 2h** ⇒ ⇒ ⇒ ⚠️ **RPO 无界**（全仓无 cron / timer / 备份服务）⇒ ⇒ ⇒ **TODO-224** |
+| **F5-T3 应急联系人** | 模板落 `docs/release-checklist.md` §四（8 个角色）⇒ ⇒ ⇒ ⚠️ **不代填**（涉及真实人员）⇒ ⇒ ⇒ **TODO-226** |
+| **F5-T4 上线检查清单** | `docs/release-checklist.md` ⇒ §⓪ **当前未满足上线条件**（3 项）· §一 SPEC §3.2.7 的 **9 条验收标准**逐条（带命令 + 证据链接）· §二 每环境必跑命令（车道**逐条列名**）· §三 镜像与部署物 · §五 证据位置 ⇒ ⚠️ **不得写「CI 会跑 E2E」**（D25：本仓没有 CI） |
+| **F5-T5 Go/No-Go 模板** | `docs/go-no-go-template.md` ⇒ 决策与签字栏**留空**（不代填 / 不代签）· 逐条过 9 条验收标准（任一条不过 ⇒ 只能 NO-GO）· **回退条件**上线前先说好 · 填完**存进仓库** |
+| **F5 证据档 + 闸门** | `docs/production-readiness-F5-evidence.md` ⇒ 文档闸新增 **4 份必检文档**（阈值 90~200 行 ⇒ 防「空壳交差」）⇒ ⇒ ⇒ 台账闸 86 开着 |
+
+⚠️ **SPEC §3.2.7 验收标准第 6 条（「静默与升级验证」）当前不可能达成**
+⇒ ⇒ ⇒ 「全部通过后才允许上线」⇒ ⇒ ⇒ **现在还不满足上线条件**（已写进清单 §⓪）。
+
+⚠️ QA 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f5.md`（本地 · gitignored）
+⇒ ⇒ ⇒ **关键结论已同步进 `TODOS.md`（224~226）+ 证据档（进仓库）**。
+
+---
+
 ## 🚀 Next quest
 
-1. ⏭ **P10-F · F5**（生产就绪**运维项**：监控告警演练 · 备份恢复演练 · 应急联系人 · 上线检查清单 · Go/No-Go 模板）⇒ ⇒ ⇒ 前置已全满足（P10-C + P10-E 已落地）
+1. ⏭ **P10-F · F6 收口**（部署前置清单 + **SPEC 偏离回写**（D41 起 · 含「静默/升级」这条）+ 账簿 + 全量闸门）
 2. ⏭ **P10-D 压测**（⚠️ 无细计划 · 需要先写计划）
 3. ⚠️ **前端生产托管方式仍待定**（无前端镜像 / nginx 编排）· ⚠️ 裸载荷棘轮顶满 71 · ⚠️ SPEC 从 **V2.24** 起算
-4. **推送**：**25 个 commit 未 push** ⇒ ⇒ ⇒ 需**用户授权**
+4. ⚠️ **上线前置的 3 项未达成**（**交人**）：TODO-224 周期性备份（RPO 无界）· TODO-225 告警静默/升级路径（无 Alertmanager）· TODO-226 应急联系人（待填）
+5. **推送**：**27 个 commit 未 push** ⇒ ⇒ ⇒ 需**用户授权**
    ⇒ ⇒ ⇒ ⚠️ `/etc/hosts` 把 `github.com` 指到 `127.0.0.1` ⇒ ⇒ ⇒ 用
    ⇒ ⇒ ⇒ ⇒ `git -c http.curloptResolve=github.com:443:20.205.243.166 push origin main`
 

@@ -7948,6 +7948,44 @@
         "uv lock",
         "P10-E"
       ]
+    },
+    {
+      "id": "bug-2261",
+      "timestamp": "2026-12-01T18:40:00+08:00",
+      "severity": "high",
+      "error_message": "告警的**静默**路径不存在（`web.enable-admin-api=false` ⇒ `POST /api/v1/silences` ⇒ 404）且**升级**路径不存在（无 Alertmanager ⇒ 告警只在 Prometheus 面板上）⇒ ⇒ ⇒ SPEC §3.2.7 验收标准第 6 条「静默与升级验证」**不可能达成**",
+      "file": "deploy/prometheus/prometheus.yml",
+      "root_cause": "① **静默**：Prometheus 的 silences API 属于 **admin API** ⇒ ⇒ ⇒ 默认**关着**（实测 `web.enable-admin-api = false`）⇒ ⇒ ⇒ 运维**没法在 Prometheus 上静默告警** ② **升级**：人裁 2026-11-24 裁决 ④「**不配 Alertmanager**」⇒ ⇒ ⇒ 告警**不外发** ⇒ ⇒ ⇒ **没人会被通知** ③ 顺带 `web.enable-lifecycle = false` ⇒ ⇒ ⇒ 改规则**不能热重载** ⇒ ⇒ ⇒ 只能重建容器 ⇒ ⇒ ⇒ ⇒ ⇒ **这也是本轮演练不去改运行中栈的原因**",
+      "fix": "**触发 / 恢复**两条路径已验（`deploy/prometheus/rules.test.yml` · `promtool test rules` · 六条规则全覆盖 · 守卫 4 例）；**静默 / 升级**两条路径**本批不做** ⇒ ⇒ ⇒ 登记 **TODO-225**（交人：装不装 Alertmanager —— 它天生有 silence + 路由 + 接收器，一次解决两条路；或只开 admin API，但 `/api/v1/admin/tsdb/*` 能删 TSDB ⇒ 安全面变大且仍没有「升级」）",
+      "fix_commit": "",
+      "tags": [
+        "P10-F",
+        "F5-T1",
+        "告警",
+        "静默",
+        "Alertmanager",
+        "SPEC偏离",
+        "TODO-225"
+      ]
+    },
+    {
+      "id": "bug-2262",
+      "timestamp": "2026-12-01T18:40:00+08:00",
+      "severity": "high",
+      "error_message": "**没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（SPEC §3.2.7 要求 ≤ 30 min）⇒ ⇒ ⇒ 备份只有手动一条命令 ⇒ ⇒ ⇒ 出了事最坏情况是「上次有人手动备份」到现在",
+      "file": "docs/RUNBOOK.md",
+      "root_cause": "`RUNBOOK` §1.4 只给了**一条手动命令**（`backup_restore_drill.py --keep-dump`）⇒ ⇒ ⇒ 全仓**没有** cron / systemd timer / 备份服务 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「周期」这件事**从来没被定义**",
+      "fix": "**恢复**那一侧是好的（F5-T2 实测 **7 秒** · 恢复库 revision == code head · 5 张关键表行数一致 · `alembic check` exit 0 ⇒ ⇒ ⇒ RTO 远低于 2h 目标）⇒ ⇒ ⇒ 缺的**只有「多久备一次」** ⇒ ⇒ ⇒ 登记 **TODO-224**（交人：① 装什么（cron / timer / compose 服务）② 周期（≤ 30 min）③ 保留策略 + 存哪（同机 = 同一次故障就没了 ⇒ ⇒ ⇒ 异机 / 对象存储才是真的恢复点））。本批**没加**任何定时器",
+      "fix_commit": "",
+      "tags": [
+        "P10-F",
+        "F5-T2",
+        "备份",
+        "RPO",
+        "RTO",
+        "交人",
+        "TODO-224"
+      ]
     }
   ]
 }
