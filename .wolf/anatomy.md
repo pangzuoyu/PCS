@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T11:31:38.766Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T11:32:42.899Z
 > Files: 1569 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
@@ -183,7 +183,7 @@
 - `qa-report-pcs-backend-2026-11-30-p10c-image.md` — QA 报告 · TODO-212 生产镜像真机验证 · 2026-11-30（补 · canonical 重建） (~1402 tok)
 - `qa-report-pcs-backend-2026-12-01-p10f-f4.md` — QA 报告 —— PCS 后端 + 前端 · P10-F「F4 批（生产就绪 · 技术项）」 (~1123 tok)
 - `qa-report-pcs-backend-2026-12-01-p10f-f5.md` — QA 报告 —— PCS 后端 + 前端 · P10-F「F5 批（生产就绪 · 运维项）」 (~594 tok)
-- `qa-report-pcs-backend-2026-12-01-p10f-f6.md` — QA 报告 —— PCS 后端 + 前端 · P10-F「F6 批（生产就绪 · 收口）」 (~689 tok)
+- `qa-report-pcs-backend-2026-12-01-p10f-f6.md` — QA 报告 —— PCS 后端 + 前端 · P10-F「F6 批（生产就绪 · 收口）」 (~694 tok)
 - `qa-report-pcs-backend-2026-12-01-todo217.md` — QA 报告 · TODO-217 台账一致性 · 2026-12-01 (~633 tok)
 - `qa-report-pcs-backend-2026-12-01-todo218.md` — QA 报告 · TODO-218 归档判据改成「唯一判据」· 2026-12-01 (~678 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
