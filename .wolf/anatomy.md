@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T14:13:50.816Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T16:44:43.661Z
 > Files: 1578 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
@@ -465,7 +465,7 @@
 - `production-readiness-F4-evidence.md` — P10-F · F4 证据档（生产就绪 · **技术项**）· 2026-12-01 (~5043 tok)
 - `production-readiness-F5-evidence.md` — P10-F · F5 证据档（生产就绪 · **运维项**）· 2026-12-01 (~967 tok)
 - `production-readiness-F6-closeout.md` — P10-F · F6 收口（生产就绪 · **收口批**）· 2026-12-01 (~1110 tok)
-- `release-checklist.md` — 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4） (~1400 tok)
+- `release-checklist.md` — 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4） (~1648 tok)
 - `RUNBOOK.md` — PCS Runbook（运维手册） (~4260 tok)
 - `sprint3-plan-2026-10-02.md` — Sprint 3 计划: Production 前置 + Audit 可观测性 (~5668 tok)
 - `sprint4-plan-2026-10-05.md` — Sprint 4 计划：供应商数据闭环 + 事件骨架 + 真实算例验收 (2026-10-05) (~2408 tok)

@@ -72,6 +72,30 @@ cd pcs-backend && uv run python scripts/backup_restore_drill.py \
 ⚠️ **PG 车道 / E2E 车道是唯一入口** ⇒ ⇒ ⇒ ⇒ **不得**在别处教「直接 DATABASE_URL=… pytest」
 ⚠️ **口令不要写命令行** ⇒ ⇒ ⇒ 所有脚本从 `.env` 读
 
+### 二·bis · 测试库的**测试残留**（`pcs_pgtest` 的 public schema · TODO-154）
+
+⚠️ **`pcs_pgtest` 是**测试库**，但它的 public schema 里会留下**流程级测试数据**
+⇒ ⇒ ⇒ **那不是业务数据** ⇒ ⇒ ⇒ 以后有人查这个库会看到它们 ⇒ ⇒ ⇒ 分不清 ⇒ ⇒ ⇒
+**这一节就是用来消歧的**：
+
+| 残留 | 特征 | 来自 |
+|---|---|---|
+| 流程级用户 | `users.username LIKE 'e2e-%'`（`e2e-admin` / `e2e-designer` / `e2e-checker` / `e2e-reviewer` / `e2e-approver` / `e2e-outsider`）| `scripts/seed_e2e_flows.py` |
+| 流程级项目 | `projects.project_no LIKE 'E2E-%'`（`E2E-FLOW-0001`）| 同上 |
+| 其余（交付物 · 签署矩阵 · 报表定义 · 观测行）| 挂在那个项目下 | 同上 |
+
+```sql
+-- ① 先看清有哪些残留（**只读** ⇒ 可随时跑）
+SELECT username FROM users WHERE username LIKE 'e2e-%';
+SELECT project_no, project_id FROM projects WHERE project_no LIKE 'E2E-%';
+```
+
+⚠️⚠️ **不要 `TRUNCATE` 整个 schema** ⇒ ⇒ ⇒ **`pcs_pgtest` 的 public schema 里还住着
+PG 车道自己的种子**（`scripts/seed_e2e_data.py` ⇒ workspaces / projects / users /
+user_projects / streams）⇒ ⇒ ⇒ 全清 ⇒ ⇒ ⇒ **PG 车道下次跑不起来**
+⇒ ⇒ ⇒ ⇒ 要清就**只清流程级那一组**（按 `project_id` 逐表删 ⇒ ⇒ ⇒ **顺序要按外键**）
+⇒ ⇒ ⇒ ⇒ ⚠️ **清理脚本还没写**（TODO-154 剩的那一半）。
+
 ---
 
 ## 三 · 镜像与部署物

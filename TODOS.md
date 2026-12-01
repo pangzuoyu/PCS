@@ -1049,6 +1049,22 @@ fixture 把 `UserProjectService.check_user_project_access` **mock 成永远 True
 
 ---
 
+
+### ✅ 2026-12-02 · **暴露面已消失**（本条**仍开着** · 但前提不再成立）
+
+① **TODO-137 的迁移已关闭**（2026-11-24）⇒ ⇒ ⇒ 遗留账号行（`user_id` ≠ 派生值）
+   的**一次性运维动作**已有归属；
+② **2026-12-01 · F6 的部署前置清单在开发库 `pcs` 上真跑过** ⇒ ⇒ ⇒
+   `migrate_legacy_user_ids.py --dry-run` ⇒ **「没有遗留账号」** ⇒ ⇒ ⇒ ⇒
+   ⇒ **本条的前提（存在这样的遗留行）在开发库上已不成立**；
+③ ⇒ ⇒ ⇒ 而暴露面本来也**很小**（遗留行 ⇒ 物流面处处 404 ⇒ 他只碰得到
+   `/auth/me` 与 6 个 `/meta/*`）⇒ ⇒ ⇒ ⇒ 两条路径的判定**仍不一致**
+   （登录按 username · 每请求按 user_id）⇒ ⇒ ⇒ ⇒ 那条钉住的测试
+   （`test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer`）
+   ⇒ ⇒ ⇒ ⇒ **仍然有效**（它钉的是「机制」，不是「当前有没有这种行」）。
+
+⇒ ⇒ ⇒ **本条现在的真实含义** = 「若将来又出现遗留行 ⇒ 停用判定会不一致」
+⇒ ⇒ ⇒ ⇒ **触发条件**：迁移脚本在**别的库**上跑出遗留行 ⇒ ⇒ ⇒ ⇒ 那时再处置。
 ## TODO-146: AI 可选依赖（langchain / ollama / vllm）本批未加 —— 待网络与独立批次 🟡
 
 **现状**（2026-11-12 · P10-A 批末 · SPEC 偏离登记 **D19**）：
@@ -1152,6 +1168,17 @@ P10-B 的真后端 Playwright 通道的后端连的是 **`pcs_pgtest` 的 public
 
 ---
 
+
+### ✅ 2026-12-02 · **清单那半已做**（本条**仍开着** · 剩「清理脚本」）
+
+`docs/release-checklist.md` 新增 §「二·bis · 测试库的**测试残留**」⇒ ⇒ ⇒ 写清：
+① 残留的**特征**（`users.username LIKE 'e2e-%'` · `projects.project_no LIKE 'E2E-%'`）
+② **只读**的查看 SQL（两条 SELECT）③ ⚠️⚠️ **不要 `TRUNCATE` 整个 schema**
+   ⇒ ⇒ ⇒ 因为 **`pcs_pgtest` 的 public schema 里还住着 PG 车道自己的种子**
+   ⇒ ⇒ ⇒ ⇒ 全清 ⇒ ⇒ ⇒ **PG 车道下次跑不起来**。
+
+⇒ ⇒ ⇒ **剩的那一半**：按 `project_id` 逐表删的**清理脚本**（**外键顺序**要对）
+⇒ ⇒ ⇒ ⇒ ⚠️ **没写** ⇒ ⇒ ⇒ ⇒ 本条**仍开着**。
 ## TODO-155: 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） 🟡
 
 **现状**（2026-11-13 · P10-B 计划的 /plan-eng-review · D6 的副产物；
