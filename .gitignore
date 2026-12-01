@@ -52,3 +52,9 @@ deploy/prometheus/secrets/*
 # claude-mem MCP 工具在本仓自动 clone 的**独立 git 仓库**（57MB）——
 # 不是本仓的源码，也不随仓库分发 ⇒ 不入库（防 `git add -A` 误提交）。
 claude-mem/
+
+# 备份**恢复点**（P10-F · F5-T2 演练留下的 dump）——
+# ⚠️ **绝不入库**：里面是**开发库的完整数据**（用户行 · 哈希 · 业务数据）
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 而且体积大（0.7 MB 起）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+backups/
+*.dump
