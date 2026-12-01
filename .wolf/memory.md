@@ -4733,3 +4733,4 @@
 | 21:10 | Created pcs-backend/tests/services/test_advisory_lock.py | — | ~1222 |
 | 21:10 | Edited pcs-backend/app/api/v1/workspaces.py | inline fix | ~24 |
 | 21:11 | Created pcs-backend/tests/services/test_advisory_lock_pg.py | — | ~726 |
+| 21:13 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-todo-cleanup-1.md | — | ~669 |

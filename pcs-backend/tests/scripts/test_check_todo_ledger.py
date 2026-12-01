@@ -434,3 +434,98 @@ def test_slim_todos_archives_an_entry_that_is_in_the_closed_table(tmp_path, monk
     slim.main()
     assert "## TODO-002" not in src.read_text(encoding="utf-8"), "closed 表里有它 ⇒ ⇒ ⇒ 该搬"
     assert "## TODO-002" in arch.read_text(encoding="utf-8"), "正文该搬进归档"
+
+
+# ---------------------------------------------------------------------------
+# 9 · C9：正文已写闭合、却还在 open 表里 ⇒ ⇒ ⇒ 索引漏登记（台账漂移）
+# ---------------------------------------------------------------------------
+
+
+def test_c9_body_already_closed_but_still_open_is_reported() -> None:
+    """⚠️ **C1~C8 断不了的盲区**：正文里写着「已闭合」，索引表却没登记。
+
+    ⇒ ⇒ ⇒ 这正是本批人工核出来的 4 条（TODO-158 / 161 / 197b / 131）
+    ⇒ ⇒ ⇒ 台账闸必须自己抓住它 ⇒ ⇒ ⇒ 不能只靠人记得登记。
+    """
+    text = _todos(
+        open_rows=[("TODO-001", "其实已闭合的一条")],
+        closed_rows=[],
+        bodies=[
+            "## TODO-001: 其实已闭合的一条",
+            "",
+            "**现状**（2026-11-17）：真根因已定位 ⇒ ⇒ **2026-11-17 关闭 · `cebf48d`**。",
+            "",
+        ],
+    )
+    led = mod.parse_ledger(text, _archive())
+    problems = mod.check(led)
+    assert "C9" in _codes(problems), problems
+    assert any("TODO-001" in p for p in problems), problems
+
+
+def test_c9_recognises_the_human_ruling_subsection_shape() -> None:
+    """人裁后落地的形状：`### ✅ 2026-11-24 · **已裁 + 已落地**` ⇒ ⇒ ⇒ 也算闭合。"""
+    text = _todos(
+        open_rows=[("TODO-002", "人裁后已落地")],
+        closed_rows=[],
+        bodies=[
+            "## TODO-002: 人裁后已落地",
+            "",
+            "### ✅ 2026-11-24 · **已裁 + 已落地**（P10-J · T2）",
+            "",
+            "⇒ ⇒ 落地：迁移 `p10_005` + 端点。",
+            "",
+        ],
+    )
+    led = mod.parse_ledger(text, _archive())
+    assert "C9" in _codes(mod.check(led))
+
+
+def test_c9_does_not_fire_for_a_plain_mention_of_a_sibling() -> None:
+    """⚠️ **不得**把正文里随便一句「已落地」当闭合 ⇒ ⇒ ⇒ 假阳性会淹没闸门。
+
+    ⇒ ⇒ ⇒ 判据只用「**带日期 + 动作**」的两种形状。
+    """
+    text = _todos(
+        open_rows=[("TODO-003", "还开着")],
+        closed_rows=[],
+        bodies=[
+            "## TODO-003: 还开着",
+            "",
+            "兄弟条目 TODO-100 已落地 ⇒ ⇒ ⇒ 但**本条**只闭了子项 ⇒ ⇒ ⇒ 仍开着。",
+            "",
+        ],
+    )
+    led = mod.parse_ledger(text, _archive())
+    assert "C9" not in _codes(mod.check(led))
+
+
+def test_c9_does_not_read_the_closed_table_as_the_last_item_body() -> None:
+    """⚠️ **最后一条**的正文不得包含文末那张 closed 表 ⇒ ⇒ ⇒ 否则 C9 误报。
+
+    （closed 表的行里写着「（2026-11-03 关闭 · `b127495`）」⇒ ⇒ ⇒ 若把它算进
+    最后一条的正文 ⇒ ⇒ ⇒ C9 会对**最后一条**误报。）
+    """
+    text = _todos(
+        open_rows=[("TODO-004", "最后一条还开着")],
+        closed_rows=[("TODO-005", "已关的一条", "2026-11-03 关闭 · `b127495`")],
+        bodies=["## TODO-004: 最后一条还开着", "", "正文。", ""],
+    )
+    led = mod.parse_ledger(text, _archive())
+    assert "C9" not in _codes(mod.check(led)), mod.check(led)
+
+
+def test_c9_respects_the_keep_open_escape_hatch() -> None:
+    """`KEEP_OPEN` 里的条目（只闭了子项）⇒ ⇒ ⇒ 不许被 C9 咬。"""
+    text = _todos(
+        open_rows=[("TODO-143", "只闭了子项")],
+        closed_rows=[],
+        bodies=[
+            "## TODO-143: 只闭了子项",
+            "",
+            "**已落地**（零迁移）⇒ ⇒ ⇒ 但整条仍有另一半 ⇒ ⇒ ⇒ 仍开着。",
+            "",
+        ],
+    )
+    led = mod.parse_ledger(text, _archive())
+    assert "C9" not in _codes(mod.check(led)), mod.check(led)
