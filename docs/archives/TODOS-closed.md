@@ -5405,3 +5405,13 @@ uv run python scripts/clean_e2e_residue.py --apply    # 真删
 ⇒ ⇒ ⇒ **仍然按「每批顺手补自己那段」推进** ⇒ ⇒ ⇒ ⚠️ **不要**一次补 300+ 处
 ⇒ ⇒ ⇒ （每处都要确认语义：某些 `drop` 上加 `if_exists=True` 会掩盖真实错误）。
 
+### TODO-016: ARQ 失败注入 + DLQ 测试
+
+- **⚠️ 命名陷阱**: `tests/test_arq_failure.py` **存在**，但内容是 workspace 清理测试，
+  与失败路径/DLQ 无关。`worker.py` 无 `max_tries` 配置。**失败路径覆盖为零。**
+- **⚠️ 与 P9-Prep PP-5 的边界**（2026-10-19 补）：PP-5 落地的 alembic 漂移闸门
+  （`.githooks/pre-commit` + `pcs-backend/scripts/gate_alembic_check.py`）管的是
+  **ORM ↔ 迁移漂移**，与 worker 失败路径**无关**，不要因为「闸门已自动化」把本条读成已覆盖。
+  ARQ 失败路径仍为零覆盖，归 P9A-NOT-004（通知 30 天清理任务的失败注入测试）。
+- **Owner**: 待认领
+
