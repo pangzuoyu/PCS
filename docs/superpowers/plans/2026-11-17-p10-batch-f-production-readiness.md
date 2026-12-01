@@ -1266,6 +1266,7 @@ Expected: 全绿且**不挂** ⇒ ⇒ ⚠️ 2026-11-17 那次跑到 22% 卡死 
   ⇒ ⇒ ⚠️ **「跑过」≠「按步骤跑通」** ⇒ ⇒ 两者的措辞必须分开写）
   ⇒ ⇒ ⇒ **落地（2026-12-01）**：`docs/production-readiness-F4-evidence.md`
 
+
 ---
 
 # F5 · 生产就绪的**运维项**（前置：P10-C + P10-E 落地）
@@ -1281,7 +1282,7 @@ Expected: 全绿且**不挂** ⇒ ⇒ ⚠️ 2026-11-17 那次跑到 22% 卡死 
 
 # F6 · 收口
 
-- **F6-T1 部署前置清单**（⚖️ D5：**就在开发库 `pcs` 上跑一次**）
+- ✅ **F6-T1 部署前置清单**（⚖️ D5：**就在开发库 `pcs` 上跑一次**）
   - **只读部分**（进发布前闸门，一条**只读**脚本，不写库）：
     `SELECT count(*) FROM users WHERE user_id <> uuid5_derived(username)` = 0
     ⇒ ⇒ 授权行计数（`user_projects` 的行数 vs 期望的环境矩阵）⇒ ⇒ 两条都**只读**
@@ -1291,10 +1292,24 @@ Expected: 全绿且**不挂** ⇒ ⇒ ⚠️ 2026-11-17 那次跑到 22% 卡死 
     （先查后改 ⇒ 已在目标形态的行**跳过**）⇒ ⇒ 否则重跑会把 id 改两次
   - ⚠️ **跑之前**：`SELECT count(*)` 的基线先记下来 ⇒ ⇒ 跑完再查一次 ⇒ ⇒ 两条数对得上才算过
   - ⚠️ **写库的库名必须显式写出来**（`.env` 的 `DATABASE_URL` 指向 `pcs` ⇒ ⇒ **不要**用默认值蒙混）
-- **F6-T2 SPEC 偏离回写**（F1~F5 产生的偏离 ⇒ 写进 **权威** `spec/PCS-SPEC-P10 V1.3.1 …md` 的「第六部分：偏离登记」⇒
+- ✅ **F6-T2 SPEC 偏离回写**（F1~F5 产生的偏离 ⇒ 写进 **权威** `spec/PCS-SPEC-P10 V1.3.1 …md` 的「第六部分：偏离登记」⇒
 ⇒ **编号续 D41 起** ⇒ ⇒ V1.0 那份只留历史）
-- **F6-T3 账簿**（`.wolf/STATUS.md` · `TODOS.md` · `.wolf/buglog.json`（每个新缺陷一条，`fix_commit` 必填）⇒ ⇒ 本计划的勾选框）
-- **F6-T4 全量闸门 + 浏览器回归报告**（跑 §〇 的五组闸门 ⇒ ⇒ 报告落 `.gstack/qa-reports/qa-report-pcs-frontend-YYYY-MM-DD-p10f.md`
+- ✅ **F6-T3 账簿**（`.wolf/STATUS.md` · `TODOS.md` · `.wolf/buglog.json`（每个新缺陷一条，`fix_commit` 必填）⇒ ⇒ 本计划的勾选框）
+- ✅ **F6-T4 全量闸门 + 浏览器回归报告**（跑 §〇 的五组闸门 ⇒ ⇒ 报告落 `.gstack/qa-reports/qa-report-pcs-frontend-YYYY-MM-DD-p10f.md`
+
+> ✅ **F6 批已落地（2026-12-01）** ⇒ ⇒ ⇒ 证据 = `docs/production-readiness-F6-closeout.md`
+>
+> - **F6-T1** 部署前置清单在**开发库 `pcs`** 上真跑一遍：① 遗留账号迁移（**无遗留账号** ⇒ no-op）
+>   ② seed 授权行（4 用户 × 1 项目 · **幂等** ⇒ 复核 4 → 4 · 重复授权对 **0**）
+>   ③ **两库各跑一次**（独立进程 · 进程内派生 URL）⇒ `pcs` 与 `pcs_test` **都在 `p10_007` (head)**
+>   ⇒ ⇒ ⇒ `alembic check` **两库都 exit 0**
+> - **F6-T2** **D46~D50** 登记进权威 SPEC 的「第六部分：偏离登记」
+>   （系统层 CVE · 扫描工具口径 · 静默/升级未达成 · RPO 未达成 · 应急联系人待填）
+>   ⇒ ⇒ ⇒ ⚠️ 编号**续 D46**（D41~D45 是 P10-E 批已登记的 ⇒ ⇒ ⇒ 计划里写的「D41 起」已过期）
+> - **F6-T3** 账簿：`.wolf/STATUS.md` · `TODOS.md`（83 → **86** 条）· `.wolf/buglog.json`（**bug-2256~2262**）· 本计划勾选框
+> - **F6-T4** 全量闸门：后端 **6319 passed** · 视觉 4 · PG 48 · E2E 40 · 前端 1162 ·
+>   文档闸 / 台账闸 / SAST 闸 / 镜像扫描闸 / **告警规则闸** 全 exit 0 · 浏览器回归 6 路由无 error
+
 ⇒ ⇒ ⚠️ **关键结论必须同步进 `TODOS.md` / `STATUS.md`**（`.gstack/` 是 gitignored ⇒ 报告随磁盘蒸发））
 
 ---
