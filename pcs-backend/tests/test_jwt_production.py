@@ -250,3 +250,49 @@ class TestJwtIssuerProductionFailFast:
         settings = get_settings()
         assert settings.jwt_issuer is None
         assert settings.jwt_audience is None
+
+
+# ---------------------------------------------------------------------------
+# P10-F · F4-T2: pyjwt 升级 ⇒ ⇒ ⇒ **加固必须还在**（bug-091）
+# ---------------------------------------------------------------------------
+
+
+class TestRequiredClaimsStillEnforced:
+    """`decode_token` 的 `options={"require": [...]}` **必须还在**。
+
+    ## 为什么单独钉一条
+
+    P10-F · F4-T2 要把 `pyjwt` 从 2.13.0 升到 2.15.x（29 条 CVE）⇒ ⇒ ⇒
+    **升级库时最容易丢的不是「漏洞」，是「加固」** ⇒ ⇒ ⇒
+    `app/core/security.py` 里的 `options={"require": required}`
+    （`exp` / `iat` / `sub` 必填）⇒ ⇒ ⇒ **一旦被拆掉 ⇒ ⇒ ⇒
+    没有 claim 的 token 会被**静默接受** ⇒ ⇒ ⇒ 而外部**看不出任何异常**
+    ⇒ ⇒ ⇒ ⇒ 所以必须有**独立断言**证明它还在。
+
+    ⚠️ 这条断言**与版本无关** ⇒ ⇒ ⇒ 升级前绿、升级后仍绿 ⇒ ⇒ ⇒
+    若某次升级把它搞坏了 ⇒ ⇒ ⇒ 这条会红 ⇒ ⇒ ⇒ 那才是闸门该干的事。
+    """
+
+    @pytest.mark.parametrize("missing", ["exp", "iat", "sub"])
+    def test_decode_rejects_token_missing_required_claim(self, dev_settings, missing):
+        """缺 exp / iat / sub 任一 ⇒ ⇒ ⇒ decode 必须抛（不许静默接受）."""
+        settings = get_settings()
+        payload = {"sub": "alice", "role": "DESIGNER", "iat": 0, "exp": 9999999999}
+        payload.pop(missing)
+        token = pyjwt.encode(payload, settings.secret_key, algorithm="HS256")
+        with pytest.raises(pyjwt.MissingRequiredClaimError):
+            decode_token(token)
+
+    def test_decode_accepts_token_with_all_required_claims(self, dev_settings):
+        """正对照：三个必填 claim 都在 ⇒ ⇒ ⇒ decode 通过。
+
+        ⚠️ **必须有正对照** ⇒ ⇒ ⇒ 否则「永远抛异常」的假实现也能让上一条绿。
+        """
+        settings = get_settings()
+        token = pyjwt.encode(
+            {"sub": "alice", "role": "DESIGNER", "iat": 0, "exp": 9999999999},
+            settings.secret_key,
+            algorithm="HS256",
+        )
+        decoded = decode_token(token)
+        assert decoded["sub"] == "alice"
