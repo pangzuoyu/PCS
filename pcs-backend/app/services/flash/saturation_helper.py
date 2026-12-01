@@ -24,12 +24,21 @@ from pathlib import Path
 from app.services.chedl_wrapper import humid_air_humidity_ratio
 
 # GOLDEN_FIXTURE 路径（P6-4 Task 4 cross-check 主用 fixture）
+#
+# ⚠️⚠️ **落 `data/`，不是 `tests/`**（TODO-216 · 生产镜像实测）：
+# 生产镜像的 `.dockerignore` **排除 `tests/`** ⇒ ⇒ ⇒ 而这是**懒加载**
+# ⇒ ⇒ ⇒ ⇒ ⇒ 导入不炸 ⇒ ⇒ ⇒ ⇒ ⇒ **调用到才炸** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⚠️ **守卫**：`tests/architecture/test_no_runtime_tests_path.py`
+# ⇒ ⇒ ⇒ ⇒ ⇒ 「`app/` 里不许有指向 `tests/` 的路径拼接」（AST 判据 ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ docstring 里**提到** `tests/…` 不算 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒）
+# ⚠️ **落点惯例**：`pcs-backend/data/`（与 `behr_coefficients.json` 同处 ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ **运行时数据**都在那儿）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
 _FIXTURE_PATH = (
     Path(__file__).resolve().parents[3]
-    / "tests"
-    / "services"
-    / "psychro"
-    / "fixtures"
+    / "data"
     / "golden_saturation_w_ashrae.json"
 )
 

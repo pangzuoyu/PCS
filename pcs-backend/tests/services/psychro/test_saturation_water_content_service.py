@@ -35,7 +35,11 @@ from app.services.psychro.saturation_water_content_service import (  # noqa: E40
     _calc_saturation_w_cached,
 )
 
-_FIXTURE_PATH = Path(__file__).parent / "fixtures" / "golden_saturation_w_ashrae.json"
+# ⚠️ **运行时数据** ⇒ ⇒ ⇒ 落 `data/`（**不是** `tests/`）⇒ ⇒ ⇒ 生产镜像
+# ⇒ ⇒ ⇒ `.dockerignore` 排掉 `tests/` ⇒ ⇒ ⇒ 留在那儿 ⇒ ⇒ ⇒ 调用时才炸
+_FIXTURE_PATH = (
+    Path(__file__).resolve().parents[3] / "data" / "golden_saturation_w_ashrae.json"
+)
 
 
 # ============================================================================
@@ -215,7 +219,7 @@ def test_ashrae_table_1_golden_cross_check(idx: int) -> None:
     """ASHRAE Fundamentals 2021 Table 1 黄金对账（10 点）。
 
     验收口径：rel ≤ 1e-3（0.1%；D5 三级验收"强公式"口径）。
-    fixture 路径：tests/services/psychro/fixtures/golden_saturation_w_ashrae.json。
+    fixture 路径：data/golden_saturation_w_ashrae.json（运行时数据 ⇒ ⇒ ⇒ 不在 tests/）。
     """
     with _FIXTURE_PATH.open(encoding="utf-8") as f:
         fixture = json.load(f)

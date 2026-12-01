@@ -47,7 +47,7 @@ service（``calc_behr_natural_gas_water_content``）以覆盖 XLS-PR-019 物理
 ashrae 黄金对账（SPEC §3.2.5 D5 三级验收）：
 - 10 点 ASHRAE Fundamentals 2021 Table 1（温度 -10~80°C × 101.325 kPa）
 - 强公式 ASHRAE_RP-1845_CoolProp（HAPropsSI）参考值 rel=1e-3（<0.1%）。
-- fixture 路径：``tests/services/psychro/fixtures/golden_saturation_w_ashrae.json``。
+- fixture 路径：``data/golden_saturation_w_ashrae.json``（**运行时数据** ⇒ ⇒ ⇒ 不在 `tests/` ⇒ ⇒ ⇒ 生产镜像有它）。
 
 注：lru_cache 包裹 dataclass 实例对象时需注意 hashability — 这里
 ``SaturationWaterContentInput`` 含酸性气 composition dict（unhashable），

@@ -33,10 +33,10 @@ from app.services.flash.saturation_helper import (  # noqa: E402
 )
 
 _FIXTURE_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "services"
-    / "psychro"
-    / "fixtures"
+    # ⚠️ **运行时数据** ⇒ ⇒ ⇒ 落 `data/`（**不是** `tests/`）⇒ ⇒ ⇒ 生产镜像
+    # ⇒ ⇒ ⇒ `.dockerignore` 排掉 `tests/` ⇒ ⇒ ⇒ 留在那儿 ⇒ ⇒ ⇒ 调用时才炸
+    Path(__file__).resolve().parents[3]
+    / "data"
     / "golden_saturation_w_ashrae.json"
 )
 

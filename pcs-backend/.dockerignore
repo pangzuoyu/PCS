@@ -25,6 +25,12 @@
 #   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
 #   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
 #   ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ 运行时数据**不许**再放回 `tests/` ⇒ ⇒ ⇒ ⇒ ⇒（生产镜像排掉它）
+#   ⚠️ **2026-12-01 新增**：`data/golden_saturation_w_ashrae.json` 也是**运行时数据**
+#   ⇒ ⇒ ⇒ ⇒ ⇒ `app/services/flash/saturation_helper.py` **懒加载**读它
+#   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 导入不炸 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **调用到才炸** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#   ⚠️ **守卫**：`tests/architecture/test_no_runtime_tests_path.py`
+#   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「`app/` 里不许有指向 `tests/` 的路径拼接」（AST 判据）
 # - `app/services/psychro/data/` —— hatchling 的 `force-include` 要读
 #   `behr_coefficients.json` ⇒ ⇒ 排除它 ⇒ ⇒ `uv sync` 直接失败
 #   （实测：FileNotFoundError: Forced include not found）；
