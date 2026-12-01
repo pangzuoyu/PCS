@@ -15,6 +15,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 logger = logging.getLogger(__name__)
 
 
+def _record_lock_key(record_table: str, record_id: str) -> str:
+    """advisory lock 的**复合键**（原样交给 PG 的 `hashtext` 算）。
+
+    ⚠️ **绝不能在 Python 侧算哈希**（TODO-047）—— Python 的 `str.__hash__`
+    **按进程随机加盐**（`PYTHONHASHSEED`）⇒ ⇒ ⇒ 同一 `(table, id)` 在不同
+    worker 进程算出**不同** key ⇒ ⇒ ⇒ **锁静默失效** ⇒ ⇒ ⇒ 并发状态转移
+    **不被串行化** ⇒ ⇒ ⇒ 而单进程测试**全绿**（失败无声）。
+    ⇒ ⇒ ⇒ 所以这里只拼**字符串**，哈希交给 PG（`hashtext`）⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ 跨进程必然一致（同集群内 `hashtext` 是稳定的）。
+    """
+    return f"{record_table}::{record_id}"
+
+
 async def acquire_record_lock(
     session: AsyncSession, *, record_table: str, record_id: str
 ) -> None:
@@ -23,13 +36,13 @@ async def acquire_record_lock(
     dialect-aware: SQLite → no-op (test path OK). PostgreSQL → re-raise on error
     (production 必须有锁, 不容 silent no-op 否则 race condition silently un-protected).
     与 acquire_equip_list_lock 模式一致 (F-P3-003 Sprint 3 workspace archive 用).
+
+    ⚠️ 键的哈希**在 PG 侧**做（`hashtext`）⇒ ⇒ ⇒ 跨进程一致（TODO-047）。
     """
-    classid = abs(hash(record_table)) % (2**31)
-    objid = abs(hash(record_id)) % (2**31)
     try:
         await session.execute(
-            text("SELECT pg_advisory_xact_lock(:c, :o)"),
-            {"c": classid, "o": objid},
+            text("SELECT pg_advisory_xact_lock(hashtext(:key))"),
+            {"key": _record_lock_key(record_table, record_id)},
         )
     except OperationalError as e:
         dialect = session.bind.dialect.name if session.bind else "unknown"
