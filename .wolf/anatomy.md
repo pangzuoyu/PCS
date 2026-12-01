@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T13:06:33.910Z
-> Files: 1573 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T13:11:38.620Z
+> Files: 1575 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1500,7 +1500,7 @@
 - `system_settings.py` — 系统参数端点（§7.20.1）。 (~586 tok)
 - `user_projects.py` — UserProject 管理 API（P7-7+ BLOCKER-3 admin 端点）。 (~1356 tok)
 - `util.py` — S1-5b UTIL API endpoints。 (~8191 tok)
-- `workspaces.py` — Workspace API（Sprint 1）。 (~2232 tok)
+- `workspaces.py` — Workspace API（Sprint 1）。 (~2234 tok)
 - `ws.py` — WebSocket 实时推送端点（ADR-0049 §⑤ / P9-OPEN-006 关键路径）。 (~1864 tok)
 
 ## pcs-backend/app/api/v1/ai/
@@ -1580,7 +1580,7 @@
 
 - `ad_sync.py` — AD 同步（SPEC P9A-USR-001/002/003，ADR-0046 §⑤）。 (~1791 tok)
 - `admin_user_service.py` — ADMIN 用户管理的**写入层**（SPEC P9A-ADM-002，ADR-0046 §⑤）。 (~681 tok)
-- `advisory_lock.py` — Postgres advisory lock（事务级）防止并发状态转移。 (~862 tok)
+- `advisory_lock.py` — Postgres advisory lock（事务级）防止并发状态转移。 (~1000 tok)
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~2918 tok)
@@ -1968,6 +1968,8 @@
 ## pcs-backend/tests/services/
 
 - `test_ad_sync.py` — AD 同步（SPEC P9A-USR-001/002/003，2026-10-19 用户裁决：加服务账号配置）。 (~2406 tok)
+- `test_advisory_lock_pg.py` — advisory lock 在**真 PG** 上的行为（PG 车道 · TODO-047）。 (~726 tok)
+- `test_advisory_lock.py` — advisory lock 的**跨进程一致性**守卫（TODO-047）。 (~1222 tok)
 - `test_ai_settings.py` — AI 开关与配置（P10-A · Task T4）。 (~893 tok)
 - `test_broadcaster.py` — P9A C2：Redis pub/sub 推送（ADR-0049 §⑤ 的四条约束）。 (~2647 tok)
 - `test_calc_lineage.py` — P4-0-1 calc_lineage 收口单测（fake session，无 DB）。 (~2638 tok)

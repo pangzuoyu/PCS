@@ -4876,3 +4876,17 @@ service 裸 `==` 比对 PG 原生枚举列）⇒ 传非法值时的行为介于�
 
 **Fix 方向:** 照 audit-logs mock 的 `slice(offset, offset+limit)` 同款补上。
 
+## TODO-047: advisory_lock.acquire_record_lock 跨进程不串行（Python hash 加盐）
+
+`pcs-backend/app/services/advisory_lock.py:27-28` 用 `abs(hash(record_table))` /
+`abs(hash(record_id))` 作 `pg_advisory_xact_lock` 的 classid/objid。
+Python `str.__hash__` 默认按进程随机加盐（`PYTHONHASHSEED`），多 worker 部署下
+同一 `(table, id)` 在不同进程算出不同 key ⇒ 锁静默失效、并发状态转移不被串行化。
+
+同文件 `acquire_equip_list_lock`（`:67`）用 PG `hashtext(:key)`，是正确的。
+裁定方向：统一到 `hashtext()`。
+
+- **发现**：2026-10-19，P9-Prep 编写 ADR-0048 时
+- **归属**：P9A-LCK 或独立修复；**不在 P9-Prep 修**（改动面在 P7 已验收代码）
+- **严重度**：HIGH（并发正确性，且失败无声 —— 单进程测试全绿）
+

@@ -8042,6 +8042,24 @@
         "证据链",
         "PG车道"
       ]
+    },
+    {
+      "id": "bug-2266",
+      "timestamp": "2026-12-01T21:12:14+08:00",
+      "severity": "high",
+      "error_message": "advisory lock 的键**跨进程不一致** ⇒ ⇒ ⇒ 多 worker 部署下同一 `(table, id)` 拿到**不同**的锁 ⇒ ⇒ ⇒ **锁静默失效** ⇒ ⇒ ⇒ 并发状态转移**不被串行化** ⇒ ⇒ ⇒ 而单进程测试**全绿**（失败无声）",
+      "file": "pcs-backend/app/services/advisory_lock.py",
+      "root_cause": "`acquire_record_lock` 用 `abs(hash(record_table))` / `abs(hash(record_id))` 作 `pg_advisory_xact_lock` 的 classid/objid ⇒ ⇒ ⇒ 而 Python 的 `str.__hash__` **按进程随机加盐**（`PYTHONHASHSEED`）⇒ ⇒ ⇒ ⇒ 同一对键在不同进程算出不同的 classid/objid ⇒ ⇒ ⇒ ⇒ ⇒ 锁退化成「各进程各锁各的」",
+      "fix": "哈希**交给 PG**：`SELECT pg_advisory_xact_lock(hashtext(:key))`（与同文件的 `acquire_equip_list_lock` **同款** —— 那条一直是对的）⇒ ⇒ ⇒ 键在 Python 侧只拼**字符串** ⇒ ⇒ ⇒ 跨进程**按构造**一致。守卫：① unit 5 例（含**两个不同 PYTHONHASHSEED 子进程**实测 ⇒ 旧实现必红）② **PG 车道** 1 例（真 PG 上 SQL 合法 + **两个连接**取同一把锁 ⇒ 第二个被挡住）",
+      "fix_commit": "f7a7ccc7",
+      "tags": [
+        "TODO-047",
+        "advisory_lock",
+        "并发",
+        "跨进程",
+        "哈希加盐",
+        "PG车道"
+      ]
     }
   ]
 }
