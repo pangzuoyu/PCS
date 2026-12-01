@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T10:49:45.936Z",
-    "fileCount": 1566,
+    "lastScanned": "2026-12-01T11:18:08.980Z",
+    "fileCount": 1569,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "5384abb3b57065480991169a3fa66a6435b8258479fd0012770e0feb2a2bb7f1",
-    "storeUpdatedAt": "2026-12-01T10:49:45.951Z",
-    "rootHash": "aa1419b64ff9e2f4"
+    "renderedHash": "25a99d4074f56852b1271e6fd0fe24d9fe38ac3d0121817598d38d00c8af6625",
+    "storeUpdatedAt": "2026-12-01T11:18:08.995Z",
+    "rootHash": "c4ea6e1916e4e945"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -55532,11 +55532,11 @@
     },
     "scripts/check_docs_complete.sh": {
       "description": "文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6）",
-      "tokens": 1171,
-      "hash": "d3884e9d0882d3fd",
-      "size": 6239,
-      "mtimeMs": 1796121454179.8782,
-      "updatedAt": "2026-12-01T10:37:34.226Z",
+      "tokens": 1184,
+      "hash": "a84e5a736e6cf33e",
+      "size": 6287,
+      "mtimeMs": 1796123484136.051,
+      "updatedAt": "2026-12-01T11:11:24.201Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-p10e-docs.md": {
@@ -56692,11 +56692,61 @@
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f5.md": {
       "description": "QA 报告 —— PCS 后端 + 前端 · P10-F「F5 批（生产就绪 · 运维项）」",
-      "tokens": 566,
-      "hash": "e139075e87c90d2a",
-      "size": 3490,
-      "mtimeMs": 1796122000581.565,
-      "updatedAt": "2026-12-01T10:46:40.638Z",
+      "tokens": 594,
+      "hash": "0636865e88fb2b63",
+      "size": 3589,
+      "mtimeMs": 1796122519624.1533,
+      "updatedAt": "2026-12-01T10:55:19.673Z",
+      "source": "hook"
+    },
+    "docs/production-readiness-F6-closeout.md": {
+      "description": "P10-F · F6 收口（生产就绪 · **收口批**）· 2026-12-01",
+      "tokens": 1106,
+      "hash": "3b4cd934f7ca3abf",
+      "size": 7461,
+      "mtimeMs": 1796123888922.825,
+      "updatedAt": "2026-12-01T11:18:08.980Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/scripts/test_check_docs_complete.py": {
+      "description": "`scripts/check_docs_complete.sh` 的守卫（P10-F · F6 收口）。",
+      "tokens": 652,
+      "hash": "7f93453b7870988e",
+      "size": 3187,
+      "mtimeMs": 1796123511973.7087,
+      "updatedAt": "2026-12-01T11:11:52.027Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_array_terminator_is_a_standalone_line",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 47,
+          "tokens": 100
+        },
+        {
+          "name": "test_required_docs_parses_into_multiple_entries",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 59,
+          "tokens": 140
+        },
+        {
+          "name": "test_gate_exits_zero",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 73,
+          "tokens": 111
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f6.md": {
+      "description": "QA 报告 —— PCS 后端 + 前端 · P10-F「F6 批（生产就绪 · 收口）」",
+      "tokens": 685,
+      "hash": "c4ad33abf4fbecea",
+      "size": 4212,
+      "mtimeMs": 1796123885816.819,
+      "updatedAt": "2026-12-01T11:18:05.868Z",
       "source": "hook"
     }
   }
