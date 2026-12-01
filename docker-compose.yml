@@ -176,8 +176,11 @@ services:
       postgres-pgtest: {condition: service_healthy}
   seed:
     # 一次性任务：灌 E2E 种子数据（P10-A · Task T2 的脚本）。
-    # 与 worker 同款（uv 官方镜像 + 源码挂载 + `uv run --frozen`）——
-    # ⚠️ **不要**用裸 `python`：uv 官方镜像里没有项目依赖 ⇒ 立刻 ModuleNotFoundError。
+    # ⚠️ **直用镜像里装好的 venv**（`/opt/venv/bin/python`）—— **不是 `uv run`**
+    # ⇒ ⇒ ⇒ TODO-212 真镜像实测：`uv run` 要动缓存拿锁 ⇒ ⇒ ⇒ 容器网络到 pypi 被限速
+    # ⇒ ⇒ ⇒ ⇒ ⇒ 实测**挂死 6 分钟** ⇒ ⇒ ⇒ ⇒ ⇒ `/opt/venv/bin/python` 秒过。
+    # ⚠️ 与 worker **不同款**：worker 仍用 uv 官方镜像（`uv run --frozen`）
+    # ⇒ ⇒ ⇒ 但 seed / migrate 用**自建镜像**（带 flock ⇒ 容器侧拿得到车道锁）。
     # ⚠️ **必须经 `pcs-backend/scripts/compose_test_stack.sh` 起**（P10-F · F2-T3）
     # ⇒ ⇒ 那个脚本**先抢车道锁**（`pcs-backend/.tmp/lane.lock`）⇒ ⇒ 与
     # ⇒ PG 车道 / E2E 车道**互斥** ⇒ ⇒ 直接 `docker compose run --rm seed`

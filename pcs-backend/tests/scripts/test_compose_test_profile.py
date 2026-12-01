@@ -62,16 +62,51 @@ def test_seed_service_mounts_the_backend_source(compose: dict) -> None:
     assert any("pcs-backend" in m for m in mounts), f"seed 没挂源码：{volumes}"
 
 
-def test_seed_uses_the_frozen_uv_entrypoint(compose: dict) -> None:
-    """⚠️ 与 `worker` 同款：`uv run --frozen`（不是裸 `python`）
-    ⇒ 依赖由 uv 装好，且版本与本地一致。
+def test_seed_uses_the_baked_venv_entrypoint(compose: dict) -> None:
+    """⚠️ **直用镜像里装好的 venv**（`/opt/venv/bin/python`）—— **不是 `uv run`**。
 
-    ⚠️ 裸 `python` 在 uv 官方镜像里**没有**项目依赖 ⇒ 立刻 ModuleNotFoundError。
+    ⚠️ **决策已在 TODO-212 翻转**（真镜像实测）：`uv run` 会**校验 / 同步**环境
+    ⇒ ⇒ ⇒ 要动缓存（`/opt/uvcache` 的**锁**）⇒ ⇒ ⇒ 而容器网络到 pypi 镜像
+    ⇒ ⇒ ⇒ **被限速** ⇒ ⇒ ⇒ 实测 `uv run --frozen` **挂死 6 分钟**（futex 等锁）
+    ⇒ ⇒ ⇒ ⇒ 而 `/opt/venv/bin/python` ⇒ ⇒ ⇒ **秒过 exit 0**。
+
+    ⇒ ⇒ ⇒ ⇒ 下面这条断言**就是**那个决策的守卫 ⇒ ⇒ ⇒ 谁再把 `uv run` 写回去
+    ⇒ ⇒ ⇒ ⇒ 这条就红（⇒ ⇒ ⇒ 那 6 分钟的挂死又回来了）。
+
+    ⚠️ **前提也要断**：`/opt/venv` 只存在于**自建镜像** ⇒ ⇒ ⇒ seed 用的镜像
+    ⇒ ⇒ ⇒ 必须是 `pcs-backend:local` ⇒ ⇒ ⇒ 否则路径根本不存在。
     """
-    command = _services(compose)["seed"].get("command") or []
+    services = _services(compose)
+    command = services["seed"].get("command") or []
     joined = " ".join(command) if isinstance(command, list) else str(command)
-    assert "uv" in joined and "run" in joined and "--frozen" in joined, joined
+    assert "/opt/venv/bin/python" in joined, joined
+    assert "uv run" not in joined, (
+        f"seed 又用 `uv run` 了 ⇒ ⇒ ⇒ 容器里会**挂死 6 分钟**（等缓存锁）⇒ ⇒ ⇒ "
+        f"直用镜像里装好的 venv：{joined}"
+    )
     assert "scripts/seed_e2e_data.py" in joined, joined
+    assert "scripts/seed_e2e_flows.py" in joined, joined
+    assert services["seed"].get("image") == "pcs-backend:local", (
+        f"seed 不用自建镜像 ⇒ ⇒ ⇒ `/opt/venv` 不存在：{services['seed'].get('image')}"
+    )
+
+
+def test_migrate_uses_the_baked_venv_entrypoint(compose: dict) -> None:
+    """⚠️ **同款**：migrate 也**不用 `uv run`**（TODO-212 真镜像实测 · 6 分钟挂死）。
+
+    ⇒ ⇒ ⇒ 直用 `/opt/venv/bin/alembic` ⇒ ⇒ ⇒ 与 seed 同一个道理。
+    """
+    services = _services(compose)
+    command = services["migrate"].get("command") or []
+    joined = " ".join(command) if isinstance(command, list) else str(command)
+    assert "/opt/venv/bin/alembic" in joined, joined
+    assert "uv run" not in joined, (
+        f"migrate 又用 `uv run` 了 ⇒ ⇒ ⇒ 容器里会**挂死 6 分钟**：{joined}"
+    )
+    assert services["migrate"].get("image") == "pcs-backend:local", (
+        f"migrate 不用自建镜像 ⇒ ⇒ ⇒ `/opt/venv` 与 `flock` 都没有："
+        f"{services['migrate'].get('image')}"
+    )
 
 
 def test_seed_depends_only_on_services_reachable_with_the_test_profile(
