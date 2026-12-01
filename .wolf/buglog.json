@@ -8060,6 +8060,24 @@
         "哈希加盐",
         "PG车道"
       ]
+    },
+    {
+      "id": "bug-2267",
+      "timestamp": "2026-12-02T01:07:21.385173+08:00",
+      "severity": "low",
+      "error_message": "物流详情「校核记录」Tab 的 `rowKey` = `${transition}-${occurred_at}` ⇒ ⇒ ⇒ **同一事务里的两条同转移** ⇒ key **完全撞车** ⇒ ⇒ ⇒ React 报「Encountered two children with the same key」⇒ ⇒ ⇒ **复用错行**（显示成上一行的动作/操作人/说明）",
+      "file": "pcs-frontend/src/pages/sim/tabs/StreamReviewLogTab.tsx",
+      "root_cause": "后端 `AuditLog.occurred_at` 是 `server_default=func.now()` ⇒ ⇒ ⇒ PostgreSQL 的 `now()` = **事务时间戳**（不是语句时间戳）⇒ ⇒ ⇒ **同一事务里写的所有审计行 `occurred_at` 逐字相同** ⇒ ⇒ ⇒ ⇒ 前端把「转移名 + 时间戳」当唯一键 ⇒ ⇒ ⇒ ⇒ 在「同一事务两条同转移」时必然撞车（不是理论问题 · 后端的时间戳**按构造**就没有行级区分度）",
+      "fix": "`rowKey` 改成 `${transition}-${occurred_at}-${index}`（**行号兜底** ⇒ 必唯一）⇒ ⇒ ⇒ 行号是**服务端排序**后的确定位置（后端按 `occurred_at ASC, audit_id ASC` 排）⇒ ⇒ ⇒ 追加在末尾**不会**让已渲染的行换 key。守卫 1 例（**变异验证**：改回旧 key ⇒ React 报「Encountered two children with the same key」⇒ 该例红 ⇒ 还原后绿）",
+      "fix_commit": "836aeccc",
+      "tags": [
+        "TODO-142",
+        "前端",
+        "rowKey",
+        "React",
+        "事务时间戳",
+        "审计"
+      ]
     }
   ]
 }

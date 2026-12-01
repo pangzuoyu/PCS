@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T17:00:08.249Z
-> Files: 1582 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T17:11:19.168Z
+> Files: 1583 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -188,7 +188,8 @@
 - `qa-report-pcs-backend-2026-12-01-todo-cleanup-2.md` — QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 2**（2026-12-01） (~464 tok)
 - `qa-report-pcs-backend-2026-12-01-todo217.md` — QA 报告 · TODO-217 台账一致性 · 2026-12-01 (~633 tok)
 - `qa-report-pcs-backend-2026-12-01-todo218.md` — QA 报告 · TODO-218 归档判据改成「唯一判据」· 2026-12-01 (~678 tok)
-- `qa-report-pcs-backend-2026-12-02-todo-cleanup-3.md` — QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 3**（2026-12-02） (~453 tok)
+- `qa-report-pcs-backend-2026-12-02-todo-cleanup-3.md` — QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 3**（2026-12-02） (~568 tok)
+- `qa-report-pcs-backend-2026-12-02-todo-cleanup-4.md` — QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 4**（2026-12-02） (~649 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
