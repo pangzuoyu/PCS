@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T00:29:40.736Z
-> Files: 1547 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T00:53:45.701Z
+> Files: 1550 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~23977 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~22752 tok)
 
 ## .claude/rules/
 
@@ -181,6 +181,7 @@
 - `qa-report-pcs-backend-2026-11-24-p10c-t0.md` — QA 报告 · P10-C · T0（容器侧车道锁 + 部署前置清单）· 2026-11-24 (~861 tok)
 - `qa-report-pcs-backend-2026-11-24-p10c-t1.md` — QA 报告 · P10-C · T1（exporters · 状态页 · 监控栈 · 备份演练）· 2026-11-24 (~1433 tok)
 - `qa-report-pcs-backend-2026-11-30-p10c-image.md` — QA 报告 · TODO-212 生产镜像真机验证 · 2026-11-30（补 · canonical 重建） (~1402 tok)
+- `qa-report-pcs-backend-2026-12-01-todo217.md` — QA 报告 · TODO-217 台账一致性 · 2026-12-01 (~633 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -1926,6 +1927,7 @@
 - `test_check_report_font.py` — `scripts/check_report_font.py` —— 部署侧字体自检（TODO-045）。 (~870 tok)
 - `test_check_route_doc_coverage.py` — `scripts/check_route_doc_coverage.py` 的守卫（P10-E · TODO-215）。 (~1692 tok)
 - `test_check_schema_parity.py` — `scripts/check_schema_parity.py` 的测试 —— 它唯一的产出是「一个退出码」。 (~764 tok)
+- `test_check_todo_ledger.py` — `scripts/check_todo_ledger.py` 的守卫（TODO-217）。 (~2877 tok)
 - `test_compose_lane_lock.py` — compose **容器侧**车道锁的守卫（P10-C · T0-3 · TODO-163）。 (~1968 tok)
 - `test_compose_test_profile.py` — `docker-compose.yml` 的 **test profile** 守卫（P10-A · Task T1）。 (~2723 tok)
 - `test_compose_test_stack_pg.py` — **执行级**的测试栈守卫（评审 #22 · 2026-11-12）。 (~1330 tok)
@@ -2454,9 +2456,10 @@
 
 ## scripts/
 
-- `check_docs_complete.sh` — 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6） (~983 tok)
+- `check_docs_complete.sh` — 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6） (~1100 tok)
 - `check_route_doc_coverage.py` — 前端路由 → 用户手册落点 的**覆盖闸**（P10-E · D-E4 · `TODOS.md` TODO-215）。 (~2608 tok)
-- `slim_todos.py` — TODOS.md 瘦身 —— 把**已关闭**的条目搬进归档文件，正文只留**还开着**的。 (~2666 tok)
+- `check_todo_ledger.py` — ParseProblem: parse_ledger, check, main (~2328 tok)
+- `slim_todos.py` — TODOS.md 瘦身 —— 把**已关闭**的条目搬进归档文件，正文只留**还开着**的。 (~4121 tok)
 
 ## spec/
 

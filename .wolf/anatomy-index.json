@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T00:29:40.736Z",
-    "fileCount": 1547,
+    "lastScanned": "2026-12-01T00:53:45.701Z",
+    "fileCount": 1550,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "cf7d20a6a92705ebac76c9b5255b9b4f7008948b6c992ca52b9e86d0f5c1fa54",
-    "storeUpdatedAt": "2026-12-01T00:29:40.750Z",
-    "rootHash": "ec089832dffea7b9"
+    "renderedHash": "8623cbdacd78e7ede1ab68c7dbc6941b1827783ed247a26cbbace41c354a79e9",
+    "storeUpdatedAt": "2026-12-01T00:53:45.715Z",
+    "rootHash": "bf9f4cda961d1dee"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12358,11 +12358,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 23977,
-      "hash": "eab68d2afa9bdfa6",
-      "size": 158145,
-      "mtimeMs": 1796084378378.4548,
-      "updatedAt": "2026-12-01T00:19:38.432Z",
+      "tokens": 22752,
+      "hash": "b5bad9f443cfb4d1",
+      "size": 149274,
+      "mtimeMs": 1796085706882.8198,
+      "updatedAt": "2026-12-01T00:41:46.938Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -52249,47 +52249,61 @@
     },
     "scripts/slim_todos.py": {
       "description": "TODOS.md 瘦身 —— 把**已关闭**的条目搬进归档文件，正文只留**还开着**的。",
-      "tokens": 2666,
-      "hash": "724607c27662e408",
-      "size": 12168,
-      "mtimeMs": 1795416557738.1438,
-      "updatedAt": "2026-11-23T06:49:17.798Z",
+      "tokens": 4121,
+      "hash": "fc4557f8efda2058",
+      "size": 19875,
+      "mtimeMs": 1796086425646.7493,
+      "updatedAt": "2026-12-01T00:53:45.701Z",
       "source": "hook",
       "symbols": [
         {
           "name": "level",
           "kind": "fn",
-          "startLine": 55,
-          "endLine": 58,
-          "tokens": 22
+          "startLine": 58,
+          "endLine": 66,
+          "tokens": 60
         },
         {
           "name": "is_entry",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 63,
-          "tokens": 30
+          "startLine": 67,
+          "endLine": 73,
+          "tokens": 54
         },
         {
           "name": "extent",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 72,
+          "startLine": 74,
+          "endLine": 82,
           "tokens": 66
         },
         {
           "name": "is_closed",
           "kind": "fn",
-          "startLine": 73,
-          "endLine": 110,
+          "startLine": 83,
+          "endLine": 120,
           "tokens": 396
+        },
+        {
+          "name": "strip_generated_blocks",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 156,
+          "tokens": 313
+        },
+        {
+          "name": "parse_closed_rows",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 192,
+          "tokens": 382
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 295,
-          "tokens": 1778
+          "startLine": 193,
+          "endLine": 419,
+          "tokens": 2431
         }
       ]
     },
@@ -55511,11 +55525,11 @@
     },
     "scripts/check_docs_complete.sh": {
       "description": "文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6）",
-      "tokens": 983,
-      "hash": "ca482e394078d20e",
-      "size": 5194,
-      "mtimeMs": 1796035864243.714,
-      "updatedAt": "2026-11-30T10:51:04.292Z",
+      "tokens": 1100,
+      "hash": "35745b7637ef235b",
+      "size": 5878,
+      "mtimeMs": 1796085924564.677,
+      "updatedAt": "2026-12-01T00:45:24.618Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-p10e-docs.md": {
@@ -55874,6 +55888,219 @@
           "tokens": 167
         }
       ]
+    },
+    "scripts/check_todo_ledger.py": {
+      "description": "ParseProblem: parse_ledger, check, main",
+      "tokens": 2328,
+      "hash": "a6e12d3a9fc78585",
+      "size": 11332,
+      "mtimeMs": 1796086337147.71,
+      "updatedAt": "2026-12-01T00:52:17.207Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ParseProblem",
+          "kind": "class",
+          "startLine": 83,
+          "endLine": 87,
+          "tokens": 26
+        },
+        {
+          "name": "Ledger",
+          "kind": "class",
+          "startLine": 88,
+          "endLine": 100,
+          "tokens": 136
+        },
+        {
+          "name": "_table_rows",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 123,
+          "tokens": 225
+        },
+        {
+          "name": "parse_ledger",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 168,
+          "tokens": 544
+        },
+        {
+          "name": "check",
+          "kind": "fn",
+          "startLine": 169,
+          "endLine": 227,
+          "tokens": 518
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 255,
+          "tokens": 214
+        }
+      ]
+    },
+    "pcs-backend/tests/scripts/test_check_todo_ledger.py": {
+      "description": "`scripts/check_todo_ledger.py` 的守卫（TODO-217）。",
+      "tokens": 2877,
+      "hash": "00242859addb9cb5",
+      "size": 11825,
+      "mtimeMs": 1796085884603.2188,
+      "updatedAt": "2026-12-01T00:44:44.657Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_load_module",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 43,
+          "tokens": 85
+        },
+        {
+          "name": "_todos",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 91,
+          "tokens": 380
+        },
+        {
+          "name": "_archive",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 112,
+          "tokens": 134
+        },
+        {
+          "name": "_codes",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 121,
+          "tokens": 81
+        },
+        {
+          "name": "test_a_synthetic_consistent_ledger_has_no_problems",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 141,
+          "tokens": 187
+        },
+        {
+          "name": "test_c1_open_count_mismatch_is_reported",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 153,
+          "tokens": 119
+        },
+        {
+          "name": "test_c2_closed_count_mismatch_is_reported",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 165,
+          "tokens": 95
+        },
+        {
+          "name": "test_c3_closed_entry_left_in_open_table_is_reported",
+          "kind": "fn",
+          "startLine": 166,
+          "endLine": 177,
+          "tokens": 123
+        },
+        {
+          "name": "test_c4_duplicate_number_in_closed_table_is_reported",
+          "kind": "fn",
+          "startLine": 178,
+          "endLine": 190,
+          "tokens": 106
+        },
+        {
+          "name": "test_c5_open_entry_missing_from_index_is_reported",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 201,
+          "tokens": 121
+        },
+        {
+          "name": "test_c5_does_not_fire_for_a_range_row",
+          "kind": "fn",
+          "startLine": 202,
+          "endLine": 216,
+          "tokens": 145
+        },
+        {
+          "name": "test_c6_ghost_row_in_open_table_is_reported",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 227,
+          "tokens": 105
+        },
+        {
+          "name": "test_c7_second_index_table_in_archive_is_reported",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 239,
+          "tokens": 124
+        },
+        {
+          "name": "test_c8_archive_entry_missing_from_closed_table_is_reported",
+          "kind": "fn",
+          "startLine": 240,
+          "endLine": 250,
+          "tokens": 101
+        },
+        {
+          "name": "test_c8_recognises_the_legacy_done_heading",
+          "kind": "fn",
+          "startLine": 251,
+          "endLine": 267,
+          "tokens": 171
+        },
+        {
+          "name": "test_equal_counts_but_wrong_members_is_still_reported",
+          "kind": "fn",
+          "startLine": 268,
+          "endLine": 287,
+          "tokens": 215
+        },
+        {
+          "name": "test_missing_open_section_raises",
+          "kind": "fn",
+          "startLine": 288,
+          "endLine": 292,
+          "tokens": 45
+        },
+        {
+          "name": "test_missing_closed_table_raises",
+          "kind": "fn",
+          "startLine": 293,
+          "endLine": 299,
+          "tokens": 75
+        },
+        {
+          "name": "test_missing_count_declaration_raises",
+          "kind": "fn",
+          "startLine": 300,
+          "endLine": 311,
+          "tokens": 128
+        },
+        {
+          "name": "test_the_real_ledger_is_consistent",
+          "kind": "fn",
+          "startLine": 312,
+          "endLine": 318,
+          "tokens": 105
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-01-todo217.md": {
+      "description": "QA 报告 · TODO-217 台账一致性 · 2026-12-01",
+      "tokens": 633,
+      "hash": "22d865c2426b630d",
+      "size": 4424,
+      "mtimeMs": 1796086076456.7322,
+      "updatedAt": "2026-12-01T00:47:56.506Z",
+      "source": "hook"
     }
   }
 }

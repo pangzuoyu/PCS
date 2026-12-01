@@ -10,11 +10,12 @@ budget_tokens: 1200
 
 ---
 
-## ✅ Done（第 53~56 轮 · 2026-11-30 ~ 2026-12-01 · **未 push**）
+## ✅ Done（第 53~57 轮 · 2026-11-30 ~ 2026-12-01 · **未 push**）
 
 **范围**：用户裁决「先清三个零散 TODO」⇒ ⇒ ⇒ **TODO-213 / 214 / 215 闭合**
 ⇒ ⇒ ⇒ 独立评审查出 **2 HIGH** ⇒ ⇒ ⇒ 全修 ⇒ ⇒ ⇒ 顺手做 **TODO-212 真镜像验证**
-⇒ ⇒ ⇒ 查出 **3 个 dev 通道看不见的缺陷** ⇒ ⇒ ⇒ 全修 ⇒ ⇒ ⇒ **TODO-216** 收尾。
+⇒ ⇒ ⇒ 查出 **3 个 dev 通道看不见的缺陷** ⇒ ⇒ ⇒ 全修 ⇒ ⇒ ⇒ **TODO-216** 收尾
+⇒ ⇒ ⇒ **TODO-217 台账一致性**（第 57 轮）。
 
 | 批 | 落地 |
 |---|---|
@@ -25,9 +26,10 @@ budget_tokens: 1200
 | **TODO-212** | 🔴 **生产镜像起不来**（运行时读被 `.dockerignore` 排掉的 `tests/`）⇒ ⇒ ⇒ fixture 迁 **`data/`** · 🔴 **compose 的 migrate/seed 挂死 6 分钟**（`uv run` 等缓存锁）⇒ ⇒ ⇒ 直用 **`/opt/venv`** · 🟡 同类第二处 ⇒ **TODO-216** |
 | **TODO-216** | flash golden fixture `git mv` 到 **`pcs-backend/data/`** · service + 两个测试文件共用同一份 · ✅ **架构守卫** `tests/architecture/test_no_runtime_tests_path.py`（**AST** 判据 ⇒ 4 种拼法 ⇒ docstring 里引用 `tests/…` **不算** ⇒ 附**正反自测** + **变异自证**）⇒ ⇒ ⇒ **这一类不许再复发** · 真镜像实测 `get_golden_saturation_w_kg_kg(20.0,101.325)` = 0.014760495 正常 |
 | **bug-2253** | 🔴 上一批的 compose 改动**漏同步守卫**（`test_seed_uses_the_frozen_uv_entrypoint` 断的是**已被推翻的决策**）⇒ ⇒ ⇒ 且上批**全量跑在改动之前** ⇒ ⇒ ⇒ 「6253 passed」是**假绿** ⇒ ⇒ ⇒ 守卫改成断**新**形状（seed/migrate 各一条 · **不得出现 `uv run`**）+ 断前提（image 必须是 `pcs-backend:local`）|
-| **TODO-217** | 🟢 台账的「已关闭 N 条」**与两份索引表对不上**（声明 108 · 本文件表 117 · 归档表 105）⇒ ⇒ ⇒ **登记，不顺手改**（口径未定义 + `slim_todos.py` 会误归档）⇒ ⇒ ⇒ open 表 **73** 条 ↔ 声明 73 ✔ |
+| **TODO-217** | ✅ **台账自洽闸** —— ① **口径定死**（已关闭 = closed 表 unique 编号；还开着 = 正文里标题以编号开头 ∧ 不在已关闭集合里）② **单一真相源**：归档的第二张索引表**删掉** ⇒ `slim_todos.py` 改从 `TODOS.md` 自己读既有行 ③ 头部数字**由脚本算** ④ 新闸 `scripts/check_todo_ledger.py`（**8 条**判据 · 自测 **16 passed**）接进 `check_docs_complete.sh` 第 **⑥** 档 ⇒ ⇒ ⇒ 顺带修 **4 处**漂移（3 条已闭残留 · 3 条漏列 · `TODO-121` 重复行 · 归档老标题纳入检查）⇒ ⇒ ⇒ **bug-2254** |
+| **TODO-218** | 🟡 `slim_todos.py` **仍会误归档**（197b / 204 / 205）⇒ ⇒ ⇒ 本批**只干跑**、**没 `--write`** ⇒ ⇒ ⇒ 需人裁哪些该搬 |
 
-**闸门**：后端 **6253 passed**（+11）· 第 56 轮 **6257 passed**（+4 = 守卫 3 + migrate 守卫 1）· 前端 **131 files / 1162 passed**（+8）· typecheck / lint clean
+**闸门**：后端 **6253 passed**（+11）· 第 56 轮 **6257 passed**（+4）· 第 57 轮 **6274 passed**（+17 = 台账闸自测）· 前端 **131 files / 1162 passed**（+8）· typecheck / lint clean
 · G-08 `--check-baseline` **4/4** · 文档闸 exit 0 · 真镜像 **5 项验证**（fail-closed / uv 缓存 / flock
 / migrate+seed exit 0 / 车道锁互斥被拒）+ 第 56 轮 **镜像内 golden 调用实测** ⇒ ⇒ ⇒ 证据落 `docs/deploy-prerequisites.md`「附 · 生产镜像」。
 
