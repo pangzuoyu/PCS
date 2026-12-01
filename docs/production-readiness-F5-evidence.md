@@ -120,3 +120,19 @@ EXIT=0 · 耗时 7 秒
 | **TODO-226** | 应急联系人未明确 | 涉及**真实人员** ⇒ 不代填 |
 
 ⚠️ 本批**没有**顺手做的事：没装 Alertmanager、没开 admin API、没加 cron、没填任何人的联系方式。
+
+---
+
+## 批末闸门（全绿）
+
+| 闸门 | 结果 |
+|---|---|
+| 后端默认车道（`uv run pytest`） | **6319 passed, 166 skipped, 8 deselected, 1 xfailed** · EXIT=0 · 12m03s |
+| PG 车道（`scripts/pytest_pg.sh`） | **48 passed** |
+| E2E 车道（`scripts/pytest_e2e.sh`） | **40 passed** |
+| 前端 typecheck / lint / vitest | clean · clean · **131 files / 1162 passed** |
+| 文档闸（`scripts/check_docs_complete.sh`） | exit 0（新增 4 份必检文档）|
+| TODO 台账闸 | exit 0（还开着 86 条）|
+| SAST 闸 / 镜像扫描闸 | exit 0 / exit 0 |
+| **告警规则闸**（`scripts/check_alert_rules.sh` · 新） | exit 0（6 条规则语法 + 行为断言）|
+| 浏览器回归 | 6 条路由全通 · 控制台无 error · 网络无 404/500 |
