@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T04:50:19.638Z",
-    "fileCount": 1559,
+    "lastScanned": "2026-12-01T10:49:45.936Z",
+    "fileCount": 1566,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "188933a684c5d55e6d693ebde051eba18abf36867e520c040d64e5e2e29abccd",
-    "storeUpdatedAt": "2026-12-01T04:50:19.652Z",
-    "rootHash": "be6517f8924067b9"
+    "renderedHash": "5384abb3b57065480991169a3fa66a6435b8258479fd0012770e0feb2a2bb7f1",
+    "storeUpdatedAt": "2026-12-01T10:49:45.951Z",
+    "rootHash": "aa1419b64ff9e2f4"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -55460,11 +55460,11 @@
     },
     "docs/RUNBOOK.md": {
       "description": "PCS Runbook（运维手册）",
-      "tokens": 4188,
-      "hash": "4a5b1de1067e7d3d",
-      "size": 25885,
-      "mtimeMs": 1796097891584.5486,
-      "updatedAt": "2026-12-01T04:04:51.636Z",
+      "tokens": 4260,
+      "hash": "df44ffc558bbfe2f",
+      "size": 26412,
+      "mtimeMs": 1796121283250.5625,
+      "updatedAt": "2026-12-01T10:34:43.303Z",
       "source": "hook"
     },
     "docs/manual/user-guide.md": {
@@ -55532,11 +55532,11 @@
     },
     "scripts/check_docs_complete.sh": {
       "description": "文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6）",
-      "tokens": 1100,
-      "hash": "35745b7637ef235b",
-      "size": 5878,
-      "mtimeMs": 1796085924564.677,
-      "updatedAt": "2026-12-01T00:45:24.618Z",
+      "tokens": 1171,
+      "hash": "d3884e9d0882d3fd",
+      "size": 6239,
+      "mtimeMs": 1796121454179.8782,
+      "updatedAt": "2026-12-01T10:37:34.226Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-p10e-docs.md": {
@@ -56591,6 +56591,113 @@
           "tokens": 53
         }
       ]
+    },
+    "deploy/prometheus/rules.test.yml": {
+      "description": "告警规则的**可执行断言**（P10-F · F5-T1 · 2026-12-01）",
+      "tokens": 1613,
+      "hash": "2a2fd8fd241b72e2",
+      "size": 7654,
+      "mtimeMs": 1796119804966.7678,
+      "updatedAt": "2026-12-01T10:10:05.017Z",
+      "source": "hook"
+    },
+    "pcs-backend/scripts/check_alert_rules.sh": {
+      "description": "告警规则的**可执行断言**（P10-F · F5-T1 · 2026-12-01）",
+      "tokens": 448,
+      "hash": "7d2566e9aa5cb3c5",
+      "size": 2436,
+      "mtimeMs": 1796119911962.4792,
+      "updatedAt": "2026-12-01T10:11:52.012Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/scripts/test_check_alert_rules.py": {
+      "description": "告警规则断言的守卫（P10-F · F5-T1）。",
+      "tokens": 693,
+      "hash": "d65032ead284ff81",
+      "size": 3322,
+      "mtimeMs": 1796120008742.6414,
+      "updatedAt": "2026-12-01T10:13:28.797Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_rule_names",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 31,
+          "tokens": 40
+        },
+        {
+          "name": "_tested_names",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 36,
+          "tokens": 40
+        },
+        {
+          "name": "test_every_alert_rule_has_a_behaviour_assertion",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 48,
+          "tokens": 107
+        },
+        {
+          "name": "test_assertions_only_reference_existing_rules",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 57,
+          "tokens": 89
+        },
+        {
+          "name": "test_check_script_does_not_touch_running_stack",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 67,
+          "tokens": 124
+        },
+        {
+          "name": "test_check_script_uses_promtool_in_container",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 72,
+          "tokens": 69
+        }
+      ]
+    },
+    "docs/release-checklist.md": {
+      "description": "上线检查清单（**每个环境各跑一次** · P10-F · F5-T4）",
+      "tokens": 1400,
+      "hash": "9c694d1d6ebe1d5e",
+      "size": 8355,
+      "mtimeMs": 1796122185883.6943,
+      "updatedAt": "2026-12-01T10:49:45.936Z",
+      "source": "hook"
+    },
+    "docs/go-no-go-template.md": {
+      "description": "Go/No-Go 会议纪要模板（P10-F · F5-T5）",
+      "tokens": 798,
+      "hash": "6ee4b67e7337e660",
+      "size": 5896,
+      "mtimeMs": 1796120974263.8594,
+      "updatedAt": "2026-12-01T10:29:34.314Z",
+      "source": "hook"
+    },
+    "docs/production-readiness-F5-evidence.md": {
+      "description": "P10-F · F5 证据档（生产就绪 · **运维项**）· 2026-12-01",
+      "tokens": 967,
+      "hash": "fc390dff9e7cd807",
+      "size": 6357,
+      "mtimeMs": 1796121448433.8027,
+      "updatedAt": "2026-12-01T10:37:28.481Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f5.md": {
+      "description": "QA 报告 —— PCS 后端 + 前端 · P10-F「F5 批（生产就绪 · 运维项）」",
+      "tokens": 566,
+      "hash": "e139075e87c90d2a",
+      "size": 3490,
+      "mtimeMs": 1796122000581.565,
+      "updatedAt": "2026-12-01T10:46:40.638Z",
+      "source": "hook"
     }
   }
 }
