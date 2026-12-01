@@ -100,8 +100,28 @@ SELECT project_no, project_id FROM projects WHERE project_no LIKE 'E2E-FLOW%';
 ⚠️⚠️ **不要 `TRUNCATE` 整个 schema** ⇒ ⇒ ⇒ **`pcs_pgtest` 的 public schema 里还住着
 PG 车道自己的种子**（`scripts/seed_e2e_data.py` ⇒ workspaces / projects / users /
 user_projects / streams）⇒ ⇒ ⇒ 全清 ⇒ ⇒ ⇒ **PG 车道下次跑不起来**
-⇒ ⇒ ⇒ ⇒ 要清就**只清流程级那一组**（按 `project_id` 逐表删 ⇒ ⇒ ⇒ **顺序要按外键**）
-⇒ ⇒ ⇒ ⇒ ⚠️ **清理脚本还没写**（TODO-154 剩的那一半）。
+⇒ ⇒ ⇒ ⇒ 要清就**只清流程级那一组**（按 `project_id` 逐表删 ⇒ ⇒ ⇒ **顺序要按外键**）。
+
+### 二·bis·bis · 清理脚本（**已交付** · 2026-12-02）
+
+```bash
+cd pcs-backend
+uv run python scripts/clean_e2e_residue.py            # 干跑（打印**逐行**身份）
+uv run python scripts/clean_e2e_residue.py --apply    # 真删
+```
+
+⚠️ **默认干跑** ⇒ ⇒ ⇒ 干跑打印什么、真删就删什么 ⇒ ⇒ ⇒ 建议**先看一遍干跑**。
+
+| 能力 | 说明 |
+|---|---|
+| **范围** | 只删 `E2E-FLOW%` 的项目 + `e2e-%` 的用户**挂着的行** ⇒ ⇒ ⇒ **PG 车道自己的 `E2E-0001` / `alice` / 物流一行不动** |
+| **外键顺序** | **自动算**（从 ORM metadata 推导子表 ⇒ 广度扩散 ⇒ 按真依赖拓扑排序 ⇒ 子表先删）⇒ ⇒ ⇒ 不用人排 |
+| **循环引用** | `projects ↔ workspaces` **互指** ⇒ ⇒ ⇒ 脚本先**改指**再删（可空就置 NULL · 否则改指到存活行）|
+| **库白名单** | 开发库 `pcs` **一律拒绝**（fail-closed）|
+| **原子性** | 整个删除在**一个事务**里 ⇒ ⇒ ⇒ 中途失败 ⇒ **一条都不删** |
+
+⇒ ⇒ ⇒ ⚠️ **首次真删待人批**（TODO-228）—— 删的是**共享测试库** ⇒ ⇒ ⇒ 需明确授权。
+⇒ ⇒ ⇒ ⇒ 删完之后 **E2E 车道不受影响**（它在隔离 schema 里自己灌种子）· **PG 车道不受影响**（它用自己那套种子）。
 
 ⚠️ **别删 `alice` / `erin`** —— `seed_e2e_flows.py` 也建了这两个用户（UI 通道用），
 但它们**与流程级残留无关** ⇒ ⇒ ⇒ 清理判据只认 `e2e-%`（`alice` / `erin` 不匹配）✓。

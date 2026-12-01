@@ -23,7 +23,7 @@
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（55 条）⇒ ⇒ **已关闭**的 145 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（57 条）⇒ ⇒ **已关闭**的 145 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -67,7 +67,7 @@
 | `TODO-147` | 🟡 | pgvector 扩展与 `document_chunks.embedding_vector` 的维度（待裁决） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
 | `TODO-150` | 🟡 | AI 端点的权限模型待定（现在任何已认证用户都能调，但一律 501） |
-| `TODO-154` | 🟢 | E2E 流程级数据落在 `pcs_pgtest` 的 public schema |
+| `TODO-154` | 🟢 | E2E 流程级数据落在 `pcs_pgtest` 的 public schema ⇒ ⇒ ⇒ **清理脚本已交付**（2026-12-02）⇒ ⇒ ⇒ 剩**首次清理待人批**（TODO-228）|
 | `TODO-155` | 🟡 | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） |
 | `TODO-167` | 🟡 | 前端还有别处把**占位常量**当真项目 id 用 |
 | `TODO-177` | 🟢 | **公司级模板（`project_id IS NULL`）当前不可执行**（已知限制） |
@@ -82,6 +82,8 @@
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-063` | 🟡 | 迁移幂等守门的**遗留盲区**：`p1`~`p6` / `p8` 共 93 个文件从未被检查（🟡） |
+| `TODO-227` | 🟡 | `seed_e2e_flows.py --reset` 在**真 PG** 上**必炸**（外键顺序错）⇒ ⇒ ⇒ 流程级种子**没法自己重置** |
+| `TODO-228` | 🟢 | `pcs_pgtest` 的**首次清理**待人批（删共享测试库 ⇒ ⇒ ⇒ 需明确授权） |
 
 
 
@@ -1098,52 +1100,106 @@ SPEC §3.2.1(1) 只写了 `Depends(current_user)`，**没说什么角色能调**
 
 ## TODO-154: E2E 流程级数据落在 `pcs_pgtest` 的 public schema 🟢
 
-**现状**（2026-11-13 · P10-B 计划的 /plan-eng-review · D3 的副产物）：
+**What**：`seed_e2e_flows.py` 把**流程级**种子（项目 / 物流 / 交付物 / 签署矩阵 /
+报表定义 / `e2e-*` 用户）灌进 `pcs_pgtest` 的 **public schema** ⇒ ⇒ ⇒ 那个库里
+从此**住着测试数据** ⇒ ⇒ ⇒ 以后有人查这个库**分不清**业务数据与测试残留。
 
-P10-B 的真后端 Playwright 通道的后端连的是 **`pcs_pgtest` 的 public schema**
-⇒ 而 E2E 车道的数据在**隔离 schema** 里 ⇒ 两个房间不通
-⇒ ⇒ **flows 种子也要在 public schema 跑一遍**（脚本幂等）
-⇒ 于是 `pcs_pgtest` 的 public schema 里会多一份**流程级测试数据**
-（6 个 `e2e-*` 用户 · 1 个项目 · 交付物 · 签署矩阵 · 报表定义）。
-
-**风险**：低（`pcs_pgtest` 是**测试库**，不是 `pcs` 开发库）
-⇒ 但**以后有人查这个库**时会看到它们 ⇒ 分不清是业务数据还是测试残留。
-
-**何时做**：发布前检查清单**目前没有 `pcs_pgtest` 这一项**
-⇒ 写清单时一并加：① 「public schema 里的 `e2e-*` 数据是测试残留，不是业务数据」
-⇒ ② 一个清理脚本（或一条 `TRUNCATE` 清单）。
+**交付**：
+① **清单那半**（`docs/release-checklist.md` §「二·bis」）—— 残留的特征 + 只读查看 SQL；
+② **脚本那半**（`pcs-backend/scripts/clean_e2e_residue.py`，2026-12-02 交付）
+   —— 按 `project_id` 逐表删、**外键顺序自动算**、**默认干跑**、**库白名单**。
 
 ---
 
+### ✅ 2026-12-02 · **脚本那半已交付**（本条**仍开着** · 剩「首次清理待人批」）
 
-### ✅ 2026-12-02 · **清单那半已做**（本条**仍开着** · 剩「清理脚本」）
+**脚本**：`pcs-backend/scripts/clean_e2e_residue.py`
 
-`docs/release-checklist.md` 新增 §「二·bis · 测试库的**测试残留**」⇒ ⇒ ⇒ 写清：
-① 残留的**特征**（`users.username LIKE 'e2e-%'` · `projects.project_no LIKE 'E2E-%'`）
-② **只读**的查看 SQL（两条 SELECT）③ ⚠️⚠️ **不要 `TRUNCATE` 整个 schema**
-   ⇒ ⇒ ⇒ 因为 **`pcs_pgtest` 的 public schema 里还住着 PG 车道自己的种子**
-   ⇒ ⇒ ⇒ ⇒ 全清 ⇒ ⇒ ⇒ **PG 车道下次跑不起来**。
+| 能力 | 怎么做的 |
+|---|---|
+| **范围窄** | 判据 = `project_no LIKE 'E2E-FLOW%'` + `username LIKE 'e2e-%'`（⚠️ **不能**用 `E2E-%` ⇒ 会框住 **PG 车道自己的** `E2E-0001`）|
+| **外键顺序自动算** | 从 **ORM metadata** 推导出子表 ⇒ **广度扩散**出全部 doomed 行 ⇒ **按真依赖拓扑排序**（子表先删）|
+| **循环引用能解** | `projects ↔ workspaces` **互指**（DB 里两个 FK 都在）⇒ ⇒ ⇒ 先**改指**（可空就置 NULL · 否则改指到存活行）再删 |
+| **默认干跑** | 只打印**逐行身份**（`项目号 / 用户名 / 主键`）⇒ ⇒ ⇒ 要真删必须 `--apply` |
+| **库白名单** | `app.core.db_guard` ⇒ 开发库 `pcs` **一律拒绝**（fail-closed）|
+| **原子** | 整个删除在**一个事务**里 ⇒ ⇒ ⇒ 中途失败 ⇒ **一条都不删**（实测撞过 3 次外键 ⇒ 每次都回滚干净）|
 
-⇒ ⇒ ⇒ **剩的那一半**：按 `project_id` 逐表删的**清理脚本**（**外键顺序**要对）
-⇒ ⇒ ⇒ ⇒ ⚠️ **没写** ⇒ ⇒ ⇒ ⇒ 本条**仍开着**。
+**守卫**：`pcs-backend/tests/scripts/test_clean_e2e_residue.py`（**6 例**）——
+① 判据**不含**宽判据 `E2E-%` ② `alice` / `erin` **不**被匹配 ③ 脚本**必须**调白名单守卫
+④ 默认干跑 ⑤ **真跑一遍删法**：流程级删干净 · **`E2E-0001` 那一套一行不动**
+⑥ **子表先于父表**（SQLite 上**显式开 `PRAGMA foreign_keys=ON`** ⇒ 否则顺序错了也测不出来）。
+
+**变异验证**：判据放宽成 `E2E-%` ⇒ **2 例红**；删除顺序不按拓扑 ⇒ **外键报错、该例红**。
+
+**真库干跑**（`pcs_pgtest`，2026-12-02 实测）：**16 张表** ·
+`deliverables` 1 · `equipment_list` 1 · `equipment_type_codes` 1 · `piping_results` 1 ·
+`pipe_classes` 1 · `pms_items` 1 · `project_signature_matrix_bindings` 1 ·
+`report_definitions` 1 · `signature_matrices` 1 · `streams` **2**（`E2E-FLOW-S-001/002`）·
+`user_projects` 6 · `users` **6**（`e2e-*`）· `projects` 1（`E2E-FLOW-0001`）· `workspaces` 1
+⇒ ⇒ ⇒ ⚠️ **PG 车道自己的 `E2E-0001` / `alice` / 另两条物流**都**不在**列表里 ✓
+
+⚠️ **首次真删待人批**（TODO-228）—— 删的是**共享测试库** ⇒ ⇒ ⇒ 需明确授权
+⇒ ⇒ ⇒ ⇒ 授权后一条命令：`uv run python scripts/clean_e2e_residue.py --apply`
+⇒ ⇒ ⇒ ⇒ （**默认干跑** ⇒ ⇒ ⇒ 建议先看一遍干跑输出）
+
 
 ---
 
-### ⚠️ 2026-12-02 · **判据订正**（本条**仍开着** · 剩「清理脚本」）
+### ⚠️ 2026-12-02 · **顺带查出**：`seed_e2e_flows.py --reset` **在真 PG 上必炸**（⇒ TODO-227）
 
-⚠️ **清单里那条判据写错了**（实测发现）——
-`docs/release-checklist.md` §「二·bis」原写「流程级项目 = `project_no LIKE 'E2E-%'`」
-⇒ ⇒ ⇒ **PG 车道自己的种子项目叫 `E2E-0001`**（`scripts/seed_e2e_data.py`）
-⇒ ⇒ ⇒ `LIKE 'E2E-%'` **把它也框进来** ⇒ ⇒ ⇒ 按那条判据去清
-⇒ ⇒ ⇒ **PG 车道自己的种子被删** ⇒ ⇒ ⇒ ⇒ **PG 车道下次跑不起来**
-⇒ ⇒ ⇒ ⇒ 而同一节下面那条警告说的**正是这件事** ⇒ ⇒ ⇒ ⇒ **自己踩自己写的坑**。
+实测：对 `pcs_pgtest` 跑 `seed_flows(reset=True)` ⇒ ⇒ ⇒ **ForeignKeyViolation**
+（`fk_pms_items_project_id_projects`）⇒ ⇒ ⇒ 种子脚本自己那份**手抄**的删除清单
+⇒ ⇒ ⇒ **既漏表**（`pms_items` 根本不在清单里）**又顺序错**
+⇒ ⇒ ⇒ ⇒ 而 E2E 车道**不走** `--reset`（它在**隔离 schema** 里自己灌种子）
+⇒ ⇒ ⇒ ⇒ 所以这条路径**一直没被跑到** ⇒ ⇒ ⇒⇒ 一直没暴露。
 
-⇒ ⇒ ⇒ **已订正**：判据改成 **`project_no LIKE 'E2E-FLOW%'`**（流程级那个是
-`E2E-FLOW-0001`）⇒ ⇒ ⇒ 两个种子的号码**分得开**。
-⇒ ⇒ ⇒ 另补一条：**`alice` / `erin` 不能删**（`seed_e2e_flows.py` 也建它们，
-但它们是 **UI 通道**用的 ⇒ 判据只认 `e2e-%` ⇒ 天然不匹配 ✓）。
+⇒ ⇒ ⇒ ⇒ 新脚本 `clean_e2e_residue.py` 的做法（**从 metadata 推导出子表**
+⇒ ⇒ ⇒ ⇒ 而不是手抄清单）就是修它的路子 ⇒ ⇒ ⇒ ⇒ 但**改种子脚本**是**另一件事**
+⇒ ⇒ ⇒ ⇒ 登记 **TODO-227**（不夹带）。
 
-⇒ ⇒ ⇒ **剩的那一半不变**：按 `project_id` 逐表删的**清理脚本**（**外键顺序**要对）。
+## TODO-227: `seed_e2e_flows.py --reset` 在**真 PG** 上**必炸** 🟡
+
+**现状**（2026-12-02 · TODO-154 清理残留时**顺手实测**）：
+
+对 `pcs_pgtest` 跑 `seed_flows(session, reset=True)` ⇒ ⇒ ⇒ **ForeignKeyViolation**：
+
+```
+update or delete on table "projects" violates foreign key constraint
+"fk_pms_items_project_id_projects" on table "pms_items"
+```
+
+⇒ ⇒ ⇒ 种子脚本里那份**手抄**的删除清单（`_delete_own_rows`）**既漏表**
+（`pms_items` 根本不在清单里）**又顺序错** ⇒ ⇒ ⇒ ⇒ 真库上一删就炸。
+
+⚠️ **为什么一直没暴露**：E2E 车道**不走** `--reset`（它在**隔离 schema** 里
+自己调 `seed_flows(session)` 灌种子）⇒ ⇒ ⇒ ⇒ `--reset` 这条路径
+⇒ ⇒ ⇒ ⇒ **从来没被跑到过** ⇒ ⇒ ⇒⇒ 没炸过 ⇒ ⇒ ⇒⇒ 也就没人知道。
+
+**建议改法**：**别再手抄清单** ⇒ ⇒ ⇒ 复用 `scripts/clean_e2e_residue.py`
+已经验证过的那套（**从 ORM metadata 推导子表** ⇒ **广度扩散**出 doomed 行
+⇒ **按真依赖拓扑排序** ⇒ 子表先删 ⇒ **循环引用先改指**）。
+
+**归属**：独立小批（不夹带进 TODO-154）。
+
+## TODO-228: `pcs_pgtest` 的**首次清理**待人批 🟢
+
+**现状**（2026-12-02）：清理脚本 `scripts/clean_e2e_residue.py` 已交付并**干跑实测**
+（16 张表 · 全部是 E2E 流程级残留 · **PG 车道自己的 `E2E-0001` / `alice` / 物流
+一行不在列表里**）⇒ ⇒ ⇒ 但**第一次真删**没做。
+
+⚠️ **为什么没做**：删的是**共享测试库**（PG 车道 / E2E 车道都用它）
+⇒ ⇒ ⇒ ⇒ 属于「**对外可见、不好回滚**」的操作 ⇒ ⇒ ⇒ ⇒ **需明确授权**。
+
+⇒ ⇒ ⇒ ⇒ 授权后**一条命令**（默认干跑 ⇒ 建议先看一遍）：
+
+```bash
+cd pcs-backend
+uv run python scripts/clean_e2e_residue.py            # 干跑（打印逐行身份）
+uv run python scripts/clean_e2e_residue.py --apply    # 真删
+```
+
+⇒ ⇒ ⇒ ⚠️ 删完之后 **E2E 车道不受影响**（它在隔离 schema 里自己灌种子）
+⇒ ⇒ ⇒ ⚠️ **PG 车道也不受影响**（它用 `seed_e2e_data.py` 的自己那套种子）。
 
 ## TODO-155: 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） 🟡
 
