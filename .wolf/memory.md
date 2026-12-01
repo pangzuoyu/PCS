@@ -4696,3 +4696,4 @@
 | 19:31 | Edited docs/production-readiness-F6-closeout.md | inline fix | ~26 |
 | 19:31 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f6.md | inline fix | ~31 |
 | 19:32 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f6.md | inline fix | ~20 |
+| 20:34 | Edited TODOS.md | 1→4 lines | ~158 |
