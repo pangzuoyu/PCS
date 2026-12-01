@@ -825,6 +825,22 @@ fixture 把 `UserProjectService.check_user_project_access` **mock 成永远 True
 ⚠️ 与 TODO-128 是一对：**没有 strict_client 就测不出**（TODO-128），
 **没有审计就不知道有多少缺口**（本条）⇒ 一起做才有效。
 
+
+### ⚠️ 2026-12-01 复核：**枚举面已全覆盖**（本条仍开着 · 剩「判 role_only 候选」）
+
+`scripts/audit_list_endpoints.py --counts`（**可复跑**）⇒ 实测：
+
+| 项 | 实测 |
+|---|---|
+| 端点总数 | **327** |
+| 模块数 | **60** |
+| 守卫四态 | `authz` **126** · `role_only` **190** · `type_only` **0** · `none` **11** |
+
+⇒ ⇒ ⇒ **物流面之外的模块**（`config` / `report_builder` / `psychro` / `pms` …）
+⇒ ⇒ ⇒ **枚举层已经全覆盖**（脚本扫的是**整个 `app/api/v1`**）⇒ ⇒ ⇒ ⇒ 缺的**不是清单**
+⇒ ⇒ ⇒ ⇒ 是**逐个判「role_only / none 是不是真缺口」**（守卫可能在 service 层
+⇒ ⇒ ⇒ ⇒ ⇒ 脚本的 docstring 明写「候选缺口 ≠ 真缺口」）⇒ ⇒ ⇒ ⇒ **仍是大工作量**
+⇒ ⇒ ⇒ ⇒ ⇒ 与 TODO-128（`strict_client`）**一起做才有效**。
 **归属**：独立技术债。
 
 **T0-A 快照结果**（2026-11-10 · P9B-4 开工前实测 · 关键词
