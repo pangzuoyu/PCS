@@ -7787,6 +7787,39 @@
       ],
       "id": "bug-2251",
       "timestamp": "2026-11-30T13:40:00.000Z"
+    },
+    {
+      "severity": "medium",
+      "error_message": "app/services/flash/saturation_helper.py 运行时去读 tests/services/psychro/fixtures/golden_saturation_w_ashrae.json ⇒ 生产镜像 .dockerignore 排除 tests/ ⇒ 导入期不炸（懒加载）⇒ 生产路径一旦调用该函数就 FileNotFoundError",
+      "file": "pcs-backend/app/services/flash/saturation_helper.py",
+      "root_cause": "运行时数据被放在 tests/ 树里 ⇒ 与 TODO-212 第一处（pipe 的 K 值表 · 模块级常量 ⇒ 导入期就炸）同源 ⇒ 只是这处是函数内懒加载 ⇒ 导入期看不出来 ⇒ dev 通道（挂载宿主源码）也看不出来 ⇒ 只有真镜像能暴露",
+      "fix": "已修：fixture 用 git mv 从 tests/ 迁到 pcs-backend/data/golden_saturation_w_ashrae.json；_FIXTURE_PATH 改指 parents[3]/data ⇒ 另加 AST 架构守卫 tests/architecture/test_no_runtime_tests_path.py（扫 app/ 禁止指向 tests/ 的路径拼接 + 自测证明判据能报出来）⇒ 真镜像实测 get_golden_saturation_w_kg_kg(20.0, 101.325) = 0.014760495 正常返回",
+      "fix_commit": "5040317f",
+      "tags": [
+        "TODO-216",
+        "生产镜像",
+        "运行时数据",
+        "架构守卫"
+      ],
+      "id": "bug-2252",
+      "timestamp": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "severity": "medium",
+      "error_message": "tests/scripts/test_compose_test_profile.py::test_seed_uses_the_frozen_uv_entrypoint 失败（断言 seed 的 command 里要有 `uv run --frozen`）⇒ 上批（TODO-212 · a206cd28）已把 compose 的 seed/migrate 改成直用 /opt/venv ⇒ ⇒ ⇒ 守卫仍在断**已被推翻的旧决策**",
+      "file": "pcs-backend/tests/scripts/test_compose_test_profile.py",
+      "root_cause": "守卫断的是「entrypoint 长什么样」⇒ ⇒ ⇒ 而 TODO-212 的真镜像实测**推翻了**那个决策（uv run 在容器里挂死 6 分钟）⇒ ⇒ ⇒ compose 改了、守卫没改 ⇒ ⇒ ⇒ 且上批的全量测试是在改动**之前**跑的 ⇒ ⇒ ⇒ 「6253 passed / exit 0」不覆盖这次改动 ⇒ ⇒ ⇒ ⇒ 假绿",
+      "fix": "已修：守卫改成断**新**决策 —— seed 必须用 /opt/venv/bin/python 且不得出现 `uv run`，migrate 必须用 /opt/venv/bin/alembic 且不得出现 `uv run`；并断**前提**（image 必须是 pcs-backend:local ⇒ 否则 /opt/venv 与 flock 都不存在）⇒ 顺带修 docker-compose.yml 里那段已过时的注释（还在说「uv 官方镜像 + uv run --frozen」）",
+      "fix_commit": "eaf55759",
+      "tags": [
+        "TODO-212",
+        "TODO-216",
+        "compose",
+        "守卫",
+        "假绿"
+      ],
+      "id": "bug-2253",
+      "timestamp": "2026-12-01T00:00:00.000Z"
     }
   ]
 }

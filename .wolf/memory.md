@@ -4581,3 +4581,18 @@
 | 22:40 | TODO-212 真镜像验证：查出并修 3 个缺陷（镜像起不来=运行时读 tests/ · compose migrate 挂死 6 分钟=uv run 等缓存锁 · 同类第二处） | pcs-backend/app/services/pipe/pressure_drop_service.py · pcs-backend/data/fittings_k_default.json · docker-compose.yml · pcs-backend/Dockerfile · docs/deploy-prerequisites.md | ✅ 五项验证全过（fail-closed / uv 缓存 / flock / migrate+seed exit 0 / 车道锁被拒）· 后端 6253 · 前端 1162 · ⚠️ **从零重建仍下不完**（pypi 极不稳）· bug-2250/2251 | ~41k |
 | 07:47 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md | — | ~628 |
 | 07:50 | TODO-212 闭合：canonical 镜像**从零重建 exit 0**（镜像源 build-arg + 60s 超时 ⇒ 几分钟下完） + 五项验证全过 ⇒ ⇒ 证据 + QA 报告 + TODO-212 归档 + STATUS 刷新 | pcs-backend/Dockerfile · docs/deploy-prerequisites.md · TODOS.md · docs/archives/TODOS-closed.md | ✅ TODO-212 已闭 · 镜像 2.87GB · ENV=production · build-arg 生效 | ~12k |
+| 07:53 | Created pcs-backend/tests/architecture/test_no_runtime_tests_path.py | — | ~1258 |
+| 08:01 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md | 4→5 lines | ~70 |
+| 08:01 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md | expanded (+24 lines) | ~518 |
+| 08:02 | Edited pcs-backend/tests/architecture/test_no_runtime_tests_path.py | added 1 condition(s) | ~320 |
+| 08:02 | Edited pcs-backend/tests/architecture/test_no_runtime_tests_path.py | modified test_the_guard_actually_catches_something() | ~465 |
+| 08:14 | Edited pcs-backend/tests/scripts/test_compose_test_profile.py | modified test_seed_uses_the_baked_venv_entrypoint() | ~552 |
+| 08:14 | Edited docker-compose.yml | 4→7 lines | ~108 |
+| 08:17 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md | expanded (+22 lines) | ~393 |
+| 08:17 | Edited pcs-backend/tests/architecture/test_no_runtime_tests_path.py | modified _tests_segments() | ~152 |
+| 08:17 | Edited pcs-backend/tests/architecture/test_no_runtime_tests_path.py | expanded (+8 lines) | ~115 |
+| 08:19 | Edited TODOS.md | 73 → 72 | ~27 |
+| 08:19 | Edited TODOS.md | expanded (+31 lines) | ~311 |
+| 08:20 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md | expanded (+7 lines) | ~181 |
+| 08:29 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md | inline fix | ~36 |
+| 09:10 | TODO-216 闭合（flash golden fixture 迁 `data/` + **AST 架构守卫**） + 顺带修上一批的**陈旧守卫**（bug-2253）+ 登记 TODO-217（台账计数漂移） | pcs-backend/app/services/flash/saturation_helper.py · pcs-backend/data/golden_saturation_w_ashrae.json · pcs-backend/tests/architecture/test_no_runtime_tests_path.py · pcs-backend/tests/scripts/test_compose_test_profile.py · docker-compose.yml · TODOS.md | ✅ 真镜像内调用 0.014760495（修复前必 FileNotFoundError）· 守卫 3 passed（含**变异自证**） · compose 守卫 12 passed · 文档闸 exit 0 · 后端全量 6257 passed · 166 skipped · 1 xfailed · bug-2252/2253 | ~31k |

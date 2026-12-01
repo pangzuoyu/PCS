@@ -4,17 +4,17 @@ budget_tokens: 1200
 ---
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-11-30（第 53~55 轮：
-> **TODO-213/214/215 零散批 + 评审批修复 + TODO-212 真镜像验证**）⇒ ⇒ ⇒
-> **全部已 commit · 未 push**。保持 <2k tokens。
+> Read this FIRST when starting a session. Last updated: 2026-12-01（第 56 轮：
+> **TODO-216 闭合**（flash golden fixture 出 `tests/` ⇒ 并加 AST 架构守卫））
+> ⇒ ⇒ ⇒ **未 push**。保持 <2k tokens。
 
 ---
 
-## ✅ Done（第 53~55 轮 · 2026-11-30 · **未 push**）
+## ✅ Done（第 53~56 轮 · 2026-11-30 ~ 2026-12-01 · **未 push**）
 
 **范围**：用户裁决「先清三个零散 TODO」⇒ ⇒ ⇒ **TODO-213 / 214 / 215 闭合**
 ⇒ ⇒ ⇒ 独立评审查出 **2 HIGH** ⇒ ⇒ ⇒ 全修 ⇒ ⇒ ⇒ 顺手做 **TODO-212 真镜像验证**
-⇒ ⇒ ⇒ 查出 **3 个 dev 通道看不见的缺陷** ⇒ ⇒ ⇒ 全修。
+⇒ ⇒ ⇒ 查出 **3 个 dev 通道看不见的缺陷** ⇒ ⇒ ⇒ 全修 ⇒ ⇒ ⇒ **TODO-216** 收尾。
 
 | 批 | 落地 |
 |---|---|
@@ -23,10 +23,13 @@ budget_tokens: 1200
 | **TODO-215** | 新闸 `scripts/check_route_doc_coverage.py`（**括号嵌套**解析 ⇒ **不靠缩进**）+ 手册 **54 条**路由各加稳定锚点 + 补 **7 行**此前无落点的路由 + `check_docs_complete.sh` 第 **⑤** 档 |
 | **评审批修复** | 🔴 **闸门自检恒真** ⇒ ⇒ ⇒ 双引号路由被**静默漏掉** ⇒ ⇒ ⇒ 独立统计键数 + 三种引号 + 取不到值 **fail hard** + 单测 11 例 · 🔴 **未知单位制被按 US 因子换算** ⇒ ⇒ ⇒ 静默错值 ⇒ ⇒ ⇒ 换算改成「**只认 `US`**」+ 显式 Tag + 类型**契约派生** |
 | **TODO-212** | 🔴 **生产镜像起不来**（运行时读被 `.dockerignore` 排掉的 `tests/`）⇒ ⇒ ⇒ fixture 迁 **`data/`** · 🔴 **compose 的 migrate/seed 挂死 6 分钟**（`uv run` 等缓存锁）⇒ ⇒ ⇒ 直用 **`/opt/venv`** · 🟡 同类第二处 ⇒ **TODO-216** |
+| **TODO-216** | flash golden fixture `git mv` 到 **`pcs-backend/data/`** · service + 两个测试文件共用同一份 · ✅ **架构守卫** `tests/architecture/test_no_runtime_tests_path.py`（**AST** 判据 ⇒ 4 种拼法 ⇒ docstring 里引用 `tests/…` **不算** ⇒ 附**正反自测** + **变异自证**）⇒ ⇒ ⇒ **这一类不许再复发** · 真镜像实测 `get_golden_saturation_w_kg_kg(20.0,101.325)` = 0.014760495 正常 |
+| **bug-2253** | 🔴 上一批的 compose 改动**漏同步守卫**（`test_seed_uses_the_frozen_uv_entrypoint` 断的是**已被推翻的决策**）⇒ ⇒ ⇒ 且上批**全量跑在改动之前** ⇒ ⇒ ⇒ 「6253 passed」是**假绿** ⇒ ⇒ ⇒ 守卫改成断**新**形状（seed/migrate 各一条 · **不得出现 `uv run`**）+ 断前提（image 必须是 `pcs-backend:local`）|
+| **TODO-217** | 🟢 台账的「已关闭 N 条」**与两份索引表对不上**（声明 108 · 本文件表 117 · 归档表 105）⇒ ⇒ ⇒ **登记，不顺手改**（口径未定义 + `slim_todos.py` 会误归档）⇒ ⇒ ⇒ open 表 **73** 条 ↔ 声明 73 ✔ |
 
-**闸门**：后端 **6253 passed**（+11）· 前端 **131 files / 1162 passed**（+8）· typecheck / lint clean
+**闸门**：后端 **6253 passed**（+11）· 第 56 轮 **6257 passed**（+4 = 守卫 3 + migrate 守卫 1）· 前端 **131 files / 1162 passed**（+8）· typecheck / lint clean
 · G-08 `--check-baseline` **4/4** · 文档闸 exit 0 · 真镜像 **5 项验证**（fail-closed / uv 缓存 / flock
-/ migrate+seed exit 0 / 车道锁互斥被拒）⇒ ⇒ ⇒ 证据落 `docs/deploy-prerequisites.md`「附 · 生产镜像」。
+/ migrate+seed exit 0 / 车道锁互斥被拒）+ 第 56 轮 **镜像内 golden 调用实测** ⇒ ⇒ ⇒ 证据落 `docs/deploy-prerequisites.md`「附 · 生产镜像」。
 
 ⚠️ QA 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md`（本地 · gitignored）。
 
@@ -34,13 +37,10 @@ budget_tokens: 1200
 
 ## 🚀 Next quest
 
-1. ✅ **TODO-212 已闭合**（2026-12-01）⇒ ⇒ ⇒ **从零重建 exit 0**（镜像源 build-arg + 60 s 超时
-   ⇒ ⇒ ⇒ **几分钟**下完）⇒ ⇒ ⇒ 五项验证全过 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-2. ⏭ **TODO-216**（flash golden fixture 仍在 `tests/` ⇒ 懒加载 ⇒ 不阻塞 ⇒ 单独一批）
-3. ⏭ **P10-F · F4**（生产就绪**技术项** · 计划现成）⇒ ⚠️ **F4-T3 镜像扫描**受阻于 docker.io 不可达
-4. ⏭ **P10-D 压测**（⚠️ 无细计划）· **F5 运维项**（前置已全满足）
-5. ⚠️ **前端生产托管方式仍待定**（无前端镜像 / nginx 编排）· ⚠️ 裸载荷棘轮顶满 71 · ⚠️ SPEC 从 **V2.24** 起算
-6. **推送**：**7 个 commit 未 push** ⇒ ⇒ ⇒ 需**用户授权**
+1. ⏭ **P10-F · F4**（生产就绪**技术项** · 计划现成）⇒ ⚠️ **F4-T3 镜像扫描**受阻于 docker.io 不可达
+2. ⏭ **P10-D 压测**（⚠️ 无细计划）· **F5 运维项**（前置已全满足）
+3. ⚠️ **前端生产托管方式仍待定**（无前端镜像 / nginx 编排）· ⚠️ 裸载荷棘轮顶满 71 · ⚠️ SPEC 从 **V2.24** 起算
+4. **推送**：**16 个 commit 未 push** ⇒ ⇒ ⇒ 需**用户授权**
    ⇒ ⇒ ⇒ ⚠️ `/etc/hosts` 把 `github.com` 指到 `127.0.0.1` ⇒ ⇒ ⇒ 用
    ⇒ ⇒ ⇒ ⇒ `git -c http.curloptResolve=github.com:443:20.205.243.166 push origin main`
 
@@ -49,17 +49,18 @@ budget_tokens: 1200
 ## Context
 
 - main。**不要建 worktree** · **不要 `git checkout <commit> --detach`**。**不得擅自 push**。
-- ⚠️ **本轮的环境事实**：`pypi.org` **极不稳**（构建要下的 wheel 反复重下）⇒ ⇒ ⇒
-  ⇒ 长时间构建**容易被杀**（用了 `setsid nohup` / harness 后台都可能被杀）⇒ ⇒ ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ ⚠️ **docker build 客户端被杀 ⇒ BuildKit worker 仍活着** ⇒ ⇒ ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **占着缓存挂载的锁** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 下一个构建报
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ `Failed to acquire lock on the distribution cache` ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-- ⚠️ **`scripts/slim_todos.py` 会误归档**（TODO-197b / 204 / 205 的正文有一行 `✅` 状态行）
-  ⇒ ⇒ ⇒ **本轮手工搬的条目** ⇒ ⇒ ⇒ 搬时注意：标题里**别写**「✅ 已关闭（」
-  ⇒ ⇒ ⇒ （那是工具自己的生成块标记 ⇒ ⇒ ⇒ 会让它看不见你的条目）
+- ⚠️ **本轮的环境事实**：`pypi.org` **极不稳** ⇒ ⇒ ⇒ 长时间构建**容易被杀**
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **docker build 客户端被杀 ⇒ BuildKit worker 仍活着**
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **占着缓存挂载的锁** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 下一个构建报
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ `Failed to acquire lock on the distribution cache`
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+- ⚠️ **`scripts/slim_todos.py` 会误归档**（正文有一行 `✅` 状态行就会中招）
+  ⇒ ⇒ ⇒ 手工搬条目时标题里**别写**「✅ 已关闭（」
 - ⚠️ **默认车道零连真 PG** ⇒ ⇒ ⇒ `pg` 用例**必须**走 `bash scripts/pytest_pg.sh`
 - ⚠️ **`.env` 口令不要写命令行** ⇒ ⇒ **一库一个进程**（alembic settings 是 pydantic 缓存实例）
   ⇒ ⇒ ⇒ **退出码 255 不是 1**
-- ⚠️ **mock 会话只在内存里** ⇒ ⇒ ⇒ `goto`（整页导航）⇒ **掉登录** ⇒ ⇒ ⇒ 全程用
-  **页面内导航**（点菜单 / `pushState` + `popstate`）⇒ ⇒ ⇒ 多步用 `chain`
+- ⚠️ **后台 pytest 可能被杀**（输出 0 字节 ⇒ 没结论）⇒ ⇒ ⇒ 长跑测试落 **日志文件**再读
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **`pkill -f "pytest -q"` 会匹配到自己的命令行** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+- ⚠️ **mock 会话只在内存里** ⇒ ⇒ ⇒ `goto`（整页导航）⇒ **掉登录** ⇒ ⇒ ⇒ 全程用**页面内导航**
 - ⚠️ **宿主 8000 端口被别的服务占着** ⇒ ⇒ ⇒ 本机回归把后端跑在 **8010**
