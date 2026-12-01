@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T04:16:01.026Z
-> Files: 1558 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T04:36:14.667Z
+> Files: 1559 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -181,7 +181,7 @@
 - `qa-report-pcs-backend-2026-11-24-p10c-t0.md` — QA 报告 · P10-C · T0（容器侧车道锁 + 部署前置清单）· 2026-11-24 (~861 tok)
 - `qa-report-pcs-backend-2026-11-24-p10c-t1.md` — QA 报告 · P10-C · T1（exporters · 状态页 · 监控栈 · 备份演练）· 2026-11-24 (~1433 tok)
 - `qa-report-pcs-backend-2026-11-30-p10c-image.md` — QA 报告 · TODO-212 生产镜像真机验证 · 2026-11-30（补 · canonical 重建） (~1402 tok)
-- `qa-report-pcs-backend-2026-12-01-p10f-f4.md` — QA 报告 —— PCS 后端 + 前端 · P10-F「F4 批（生产就绪 · 技术项）」 (~916 tok)
+- `qa-report-pcs-backend-2026-12-01-p10f-f4.md` — QA 报告 —— PCS 后端 + 前端 · P10-F「F4 批（生产就绪 · 技术项）」 (~1003 tok)
 - `qa-report-pcs-backend-2026-12-01-todo217.md` — QA 报告 · TODO-217 台账一致性 · 2026-12-01 (~633 tok)
 - `qa-report-pcs-backend-2026-12-01-todo218.md` — QA 报告 · TODO-218 归档判据改成「唯一判据」· 2026-12-01 (~678 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
@@ -456,7 +456,7 @@
 - `PCS-T5-R1-ACCEPTANCE-2026-10-02.md` — PCS T5 ≤2% 验收报告 — F-P0-001 R1 综合能耗汇总 (~978 tok)
 - `PCS-UI-SPEC.md` (~23798 tok)
 - `PROD-CHECKLIST-F-P3-001-2026-10-02.md` — F-P3-001 Production 前置 Checklist (~1321 tok)
-- `production-readiness-F4-evidence.md` — P10-F · F4 证据档（生产就绪 · **技术项**）· 2026-12-01 (~4205 tok)
+- `production-readiness-F4-evidence.md` — P10-F · F4 证据档（生产就绪 · **技术项**）· 2026-12-01 (~4583 tok)
 - `RUNBOOK.md` — PCS Runbook（运维手册） (~4188 tok)
 - `sprint3-plan-2026-10-02.md` — Sprint 3 计划: Production 前置 + Audit 可观测性 (~5668 tok)
 - `sprint4-plan-2026-10-05.md` — Sprint 4 计划：供应商数据闭环 + 事件骨架 + 真实算例验收 (2026-10-05) (~2408 tok)
@@ -712,7 +712,7 @@
 - `2026-11-13-p10-batch-b-fullflow-e2e.md` — P10-B 实施计划：全流程 E2E（10.2） (~16021 tok)
 - `2026-11-15-p6-8-glycol-dehydration-extensions.md` — P6-8 批 — Glycol Dehydration Service 扩展（OPEN-P6-6A-6 关闭） (~2024 tok)
 - `2026-11-15-p6-9-pickup-3-debt-cleanup.md` — P6-9-PICKUP-3 — Debt cleanup (DB orphan + schema drift + ruff 18 + 21 LOW/INFO) (~736 tok)
-- `2026-11-17-p10-batch-f-production-readiness.md` — P10-F 实施计划：生产就绪评审（10.7）· 2026-11-17 (~19491 tok)
+- `2026-11-17-p10-batch-f-production-readiness.md` — P10-F 实施计划：生产就绪评审（10.7）· 2026-11-17 (~20193 tok)
 - `2026-11-18-p10-c-frontend-closure.md` — P10-C 子批「前端收口」：P10-B 扫描留下的四条缺口 · 2026-11-18 (~1699 tok)
 - `2026-11-18-p10-f-guard-hole-batch.md` — P10-F「守卫补洞批」：ce-code-review 出的 3 条 P1 + 8 条 P2 · 2026-11-18 (~1464 tok)
 - `2026-11-23-p10-c-deploy-observability.md` — P10-C 主体 · 部署与可观测性 · 计划 (~1580 tok)
@@ -1383,7 +1383,7 @@
 
 - `.dockerignore` — ⚠️ **这个文件是「镜像不装凭据」的闸**（P10-C · 评审 #3 · P0/P1） (~385 tok)
 - `.tmp_probe_write.txt` (~2 tok)
-- `Dockerfile` — Docker container definition (~1977 tok)
+- `Dockerfile` — Docker container definition (~2310 tok)
 - `pyproject.toml` — ", "**/migrations/**"] (~1419 tok)
 
 ## pcs-backend/alembic/
@@ -1851,6 +1851,7 @@
 - `test_change_request_schema.py` — 变更动作的**入参 schema 名字**必须说得清（TODO-084 第 5 条）。 (~508 tok)
 - `test_edit_conflict_contract.py` — 编辑冲突的 409 契约必须**在 OpenAPI 里**（P9A-5 追加）。 (~962 tok)
 - `test_frontend_state_machine_seed.py` — 前端 MSW 的状态机 seed ↔ 后端真身（P9B-2 · T10 · R-19）。 (~648 tok)
+- `test_lock_no_third_party_index.py` — `uv.lock` 里**不许有第三方索引/镜像 URL**（P10-F · F4-T2 收尾）。 (~699 tok)
 - `test_no_direct_ai_sdk.py` — AI SDK 的**架构守卫**（P10-A · Task T14 · 评审 #7 修过）。 (~2063 tok)
 - `test_no_runtime_tests_path.py` — 架构守卫：**运行时代码不许去读 `tests/` 树**（TODO-212 / TODO-216）。 (~1906 tok)
 - `test_record_hash_invariant.py` — record_hash 不变式的**集合关系**契约（P9A-4 D0 · ADR-0048 §⑥）。 (~1536 tok)

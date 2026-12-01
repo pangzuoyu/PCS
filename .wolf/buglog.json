@@ -7929,6 +7929,25 @@
         "回滚",
         "RUNBOOK"
       ]
+    },
+    {
+      "id": "bug-2260",
+      "timestamp": "2026-12-01T13:05:00+08:00",
+      "severity": "high",
+      "error_message": "`pcs-backend/uv.lock` 里 `source = { registry = … }` 与**所有包体 URL**都指着 `mirrors.aliyun.com` ⇒ ⇒ ⇒ 违反本仓「**不写死镜像源**」决策 ⇒ ⇒ ⇒ 且 **`docker build --frozen` 会去那个镜像拉包** ⇒ ⇒ ⇒ ⇒ 镜像不可达的环境里**构建直接失败** ⇒ ⇒ ⇒ ⇒ （本批实测：`uv lock` 只能走镜像 ⇒ ⇒ ⇒ 写出来的锁**整份**都是镜像 URL）",
+      "file": "pcs-backend/uv.lock",
+      "root_cause": "**两个来源**：① 本机 `pypi.org/simple` **不可达**（实测 connection reset）⇒ ⇒ ⇒ `uv lock` 只能带 `UV_INDEX_URL=…/mirrors.aliyun.com/pypi/simple/` 跑 ⇒ ⇒ ⇒ ⇒ uv 把索引域名**原样写进锁** ⇒ ⇒ ⇒ ⇒ ⇒ 且**丢 `size` / `upload-time` 字段**（镜像的 simple 索引不提供）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 全量重写 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **3697 行纯噪声 diff** ② **P10-E 留下的旧债**：那批**手工把包块搬进旧锁**（attrs / interrogate / py / tabulate）⇒ ⇒ ⇒ ⇒ **把镜像 URL 一起搬进去了**（12 处）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 而那批只搬了包、**没做域名的回改**",
+      "fix": "已修：① 照 `.wolf/cerebrum.md` §E 的**三步配方**（镜像解析 → **URL 改回官方域名** → **只搬变更的包块**进旧锁）⇒ ⇒ ⇒ `registry` 改回 `https://pypi.org/simple` · 包体 URL 改回 `https://files.pythonhosted.org/packages/` ⇒ ⇒ ⇒ **哈希与官方 JSON API 逐一核对一致**（`urllib` 会被 reset ⇒ ⇒ ⇒ 用 `curl`）⇒ ⇒ ⇒ `size` / `upload-time` 从**官方 JSON API**取回 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **diff 从 3697 行降到 366 行** ② **新增守卫** `tests/architecture/test_lock_no_third_party_index.py`（5 例）：`registry` 域名 + **包体 URL** 域名（⚠️ 只断 registry 不够 ⇒ 包体 URL 才是**真正下载**的地方）+ 两个已知镜像域名 + **锁不许空** ③ 判据：`uv lock --check` exit 0 · `uv sync --frozen` exit 0 · `docker build --frozen` exit 0",
+      "fix_commit": "25d0641f",
+      "tags": [
+        "P10-F",
+        "F4-T2",
+        "uv.lock",
+        "镜像源",
+        "供应链",
+        "uv lock",
+        "P10-E"
+      ]
     }
   ]
 }

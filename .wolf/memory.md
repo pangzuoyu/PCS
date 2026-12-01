@@ -4659,3 +4659,14 @@
 | 12:15 | Edited TODOS.md | 1→2 lines | ~46 |
 | 12:16 | Edited TODOS.md | expanded (+32 lines) | ~278 |
 | 12:40 | **P10-F · F4 批收口**：SAST 闸（`scripts/check_sast.py`）+ 依赖漏洞清零（`uv audit` 112 → 0）+ OSV 镜像扫描器（处置前 44 → 处置后 0）+ 回滚演练（代码/镜像）+ 迁移演练（隔离 schema）⇒ ⇒ ⇒ 证据档 `docs/production-readiness-F4-evidence.md` + `RUNBOOK` §3.6 改实测 + TODO-219~223 + bug-2256~2259 | scripts/check_sast.py · scripts/scan_image_vulns.py · pcs-backend/{pyproject.toml,uv.lock,requirements.txt} · pcs-frontend/package-lock.json · docs/{RUNBOOK.md,production-readiness-F4-evidence.md} · TODOS.md · .wolf/{STATUS.md,cerebrum.md,buglog.json} | ✅ 后端 6294 passed · 视觉 4 · PG 48 · E2E 40（修了三批前就红的那条）· 前端 1162 · 浏览器 7 路由无 error · **4 个提交未 push** | ~48k |
+| 12:18 | Edited docs/superpowers/plans/2026-11-17-p10-batch-f-production-readiness.md | expanded (+26 lines) | ~1003 |
+| 12:19 | Edited docs/superpowers/plans/2026-11-17-p10-batch-f-production-readiness.md | 2→2 lines | ~77 |
+| 12:19 | Edited docs/superpowers/plans/2026-11-17-p10-batch-f-production-readiness.md | expanded (+10 lines) | ~346 |
+| 12:20 | Edited docs/superpowers/plans/2026-11-17-p10-batch-f-production-readiness.md | 2→6 lines | ~93 |
+| 12:26 | Created pcs-backend/tests/architecture/test_lock_no_third_party_index.py | — | ~699 |
+| 12:27 | Edited docs/production-readiness-F4-evidence.md | expanded (+31 lines) | ~411 |
+| 12:27 | Edited docs/production-readiness-F4-evidence.md | reduced (-13 lines) | ~47 |
+| 12:27 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f4.md | 3→3 lines | ~50 |
+| 12:27 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f4.md | 1→2 lines | ~104 |
+| 12:35 | Edited pcs-backend/Dockerfile | expanded (+7 lines) | ~162 |
+| 12:36 | Edited docs/production-readiness-F4-evidence.md | expanded (+11 lines) | ~314 |
