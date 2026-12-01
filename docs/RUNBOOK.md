@@ -376,12 +376,16 @@ pg_restore -h <host> -p <port> -U <user> -d <db> --no-owner ../backups/<file>.du
 
 ### 3.6 回滚
 
+> ✅ **本节已在 P10-F · F4-T4 真跑过一遍**（2026-12-01）⇒ ⇒ ⇒ 命令 + 输出见
+> [`production-readiness-F4-evidence.md`](production-readiness-F4-evidence.md) ⇒ ⇒ ⇒
+> 下面标「**实测**」的都是**真跑过**的（不是「按步骤跑通」）。
+
 #### 回滚**代码**（不碰 schema）
 
 ```bash
 cd pcs-backend
 git log --oneline -10                  # 找到要回到的 commit
-git revert <commit>                   # ⚠️ 未验（推荐：revert 而不是 reset）
+git revert <commit>                   # ✅ 实测可用（推荐：revert 而不是 reset）
 ```
 
 ⚠️ **不要 `git reset --hard`**（丢未提交的工作）⇒ ⇒ ⇒ ⇒ 用 `revert` 生成反向提交
@@ -390,13 +394,30 @@ git revert <commit>                   # ⚠️ 未验（推荐：revert 而不�
 ⚠️ **本仓的纪律**：**不在 agent 会话里 `git checkout <commit> --detach`**
 ⇒ ⇒ ⇒ 历史上切 HEAD 把会话卡死过 ⇒ ⇒ ⇒ ⇒ 要验某个 commit ⇒ ⇒ ⇒ ⇒ ⇒ **用 worktree 或新克隆**。
 
+⚠️⚠️ **实测踩到的坑（新克隆里 revert 会失败）**：
+
+- 本仓的 `user.name` / `user.email` 是**仓库级配置**（`git config --local`）
+  ⇒ ⇒ ⇒ **新克隆里没有** ⇒ ⇒ ⇒ `git revert` 直接报
+  `fatal: 无法自动探测邮件地址` ⇒ ⇒ ⇒ **revert 失败**。
+- ⚠️ **更要命的是**：它在**提交之前**失败 ⇒ ⇒ ⇒ 但**工作区已经被改了**
+  （反向修改已进暂存区）⇒ ⇒ ⇒ ⇒ 再跑一次 `git revert` ⇒ ⇒ ⇒
+  报 `error: 您的本地修改将被 还原 覆盖` ⇒ ⇒ ⇒ ⇒ ⇒ **看起来像「revert 不能用」**
+  ⇒ ⇒ ⇒ ⇒ 其实是「上一次的残留还没清」。
+- ⇒ ⇒ ⇒ **正解**：先配身份，再清残留：
+  ```bash
+  git config user.name  "<你的名字>"
+  git config user.email "<你的邮箱>"
+  git reset --hard HEAD     # ⚠️ 只在**演练克隆**里做（会丢未提交的工作）
+  git revert --no-edit <commit>
+  ```
+
 #### 回滚**迁移**（改 schema）
 
 ```bash
 cd pcs-backend
 uv run alembic current                              # 先看现在在哪
 uv run alembic history --verbose                    # 看清这条链
-uv run alembic downgrade -1                         # 退一版   ⚠️ 未验
+uv run alembic downgrade -1                         # 退一版   ✅ 实测可用
 ```
 
 ⚠️⚠️ **回滚迁移前必做**：
@@ -410,6 +431,32 @@ uv run alembic downgrade -1                         # 退一版   ⚠️ 未验
    uv run alembic check        # 退出码 255 = 真有漂移
    ```
 4. ⚠️ **一库一个进程**（[§2.5](#25-迁移失败或怀疑-schema-漂移)）。
+
+⚠️⚠️⚠️ **实测结论（2026-12-01 · F4-T5）—— `downgrade base` 走不到底**：
+
+- 整链 **146** 条迁移里，**143** 条的 `downgrade()` 有实际动作、**3** 条是空操作
+  （`pass` ⇒ ⇒ ⇒ revision 会退、schema 不会退）、**1** 条**显式拒绝**
+  （`p3sim_stream_sign_status_extend` ⇒ ⇒ ⇒ `NotImplementedError`：
+  「PG enum ADD VALUE 不可逆」）。
+- ⇒ ⇒ ⇒ **`alembic downgrade base` 必然失败**（实测：退到第 116 条时炸）
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **回滚只能逐版本退**（`downgrade -1` 循环）⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 退到哪一版**由人定**，别指望一条命令回到原点。
+- ✅ **好消息**：PostgreSQL 是**事务性 DDL** + alembic 一次 `downgrade` 跑**一个事务**
+  ⇒ ⇒ ⇒ ⇒ 上面那次失败**整个回滚**（实测：revision 仍是 `p10_007`、109 张表原样在）
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不会留下「半截 schema」** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 这是安全网。
+
+#### 回滚**镜像**（换部署物）
+
+```bash
+# 演练过的手法（2026-12-01 · F4-T4）：两个 tag 换着起 + 健康探针
+docker run --rm -d --name pcs-drill --network host \
+    -e ENV=production -e SECRET_KEY=... -e DATABASE_URL=... \
+    pcs-backend:<上一个 tag> uvicorn app.main:app --host 127.0.0.1 --port 8011
+curl -s http://127.0.0.1:8011/api/v1/health     # ⇒ {"status":"ok","database":"up",...}
+```
+
+⚠️ **`/api/v1/health` 恒 200**（职责是**报告**不是**拒绝**）⇒ ⇒ ⇒
+**别只看 HTTP 码** ⇒ ⇒ ⇒ 要看 body 里的 `status` / `database` 两个字段。
 
 ---
 
