@@ -154,9 +154,49 @@ def strip_generated_blocks(lines: list[str]) -> list[str]:
     return out
 
 
+def parse_closed_rows(text: str) -> list[tuple[str, str, str]]:
+    """解析 `TODOS.md` **文末**的「已关闭」表 ⇒ ⇒ ⇒ [(编号, 标题, 日期)]。
+
+    ⚠️ **唯一真相源**（2026-12-01 · TODO-217）：「已关闭」这个事实**只**在这张表里
+    ⇒ ⇒ ⇒ 归档文件**不再**有第二张 ⇒ ⇒ ⇒ 手工关闭条目时 ⇒ ⇒ ⇒ **改这一张**。
+
+    ⚠️ **标题里可能含 `|`** ⇒ ⇒ ⇒ 不能用固定三段正则 ⇒ ⇒ ⇒ 也不该按 `" | "` 切
+    ⇒ ⇒ ⇒ （标题末尾常是「…）|」，**没有空格** ⇒ ⇒ ⇒ 按 `" | "` 切会把**日期**
+    ⇒ ⇒ ⇒ 并进标题 ⇒ ⇒ ⇒ 那样的行被**整行丢掉**）⇒ ⇒ ⇒ 见下面的实现注释。
+    """
+    idx = text.rfind("| 编号 | 条目 | 关闭日期 |")
+    if idx < 0:
+        return []
+    rows: list[tuple[str, str, str]] = []
+    for line in text[idx:].splitlines():
+        if not line.startswith("|"):
+            continue
+        # ⚠️ **按 `|` 切**（不是按 " | "）⇒ ⇒ ⇒ 标题里可能含 `|`（**更**可能
+        # 末尾是「…）|」—— **没有空格**）⇒ ⇒ ⇒ 按 " | " 切会把
+        # ⇒ ⇒ ⇒ 「日期」并进标题 ⇒ ⇒ ⇒ 那样的行会被**整行丢掉**（2026-12-01
+        # ⇒ ⇒ ⇒ 实测丢了 10 行）⇒ ⇒ ⇒ 改成：**首格 = 编号 · 末格 = 日期 ·
+        # ⇒ ⇒ ⇒ 中间全拼回标题**。
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        num = cells[0].strip().strip("`")
+        if not num or num in ("编号", "---") or set(num) <= set("-"):
+            continue
+        date = cells[-1].strip()
+        title = "|".join(cells[1:-1]).strip() if len(cells) > 2 else ""
+        if not title:
+            continue
+        rows.append((num, title, date))
+    return rows
+
+
 def main() -> None:
     write = "--write" in sys.argv
-    lines = SRC.read_text(encoding="utf-8").splitlines()
+    raw_text = SRC.read_text(encoding="utf-8")
+    # ⚠️ **剥之前**读「已关闭」表 ⇒ ⇒ ⇒ 下面 `strip_generated_blocks` 会把它剥掉
+    # ⇒ ⇒ ⇒ ⇒ 重生成时**以它为准** ⇒ ⇒ ⇒ ⇒ 不会丢历史条目。
+    existing_rows: list[tuple[str, str, str]] = parse_closed_rows(raw_text)
+    lines = raw_text.splitlines()
     # ⚠️ **先剥掉上一次生成的索引块** ⇒ ⇒ 之后的行号/标题索引才对得上
     # ⇒ ⇒ 否则 `heads` 指向的是**剥之前**的行号 ⇒ ⇒ ⇒ IndexError。
     lines = strip_generated_blocks(lines)
@@ -225,6 +265,10 @@ def main() -> None:
     kept.extend(lines[cursor:])
 
     # ── 正文顶部的「还开着」索引（一眼看完） ───────────────────────────────
+    # ⚠️ **口径**：「还开着」= 正文里**标题以编号开头** ∧ **不在**「已关闭」表里
+    # ⇒ ⇒ ⇒ ⇒ 与闸门 `scripts/check_todo_ledger.py` **完全一致**（2026-12-01）
+    # ⇒ ⇒ ⇒ ⇒ 否则本脚本生成的表 ⇒ ⇒ ⇒ 闸门 C3 / C5 会红 ⇒ ⇒ ⇒ 两边必须同口径
+    closed_ids = {n for n, _t, _d in existing_rows if n.startswith(("TODO-", "bug-"))}
     open_rows: list[tuple[str, str, str]] = []
     for i in heads:
         if not is_entry(lines[i]):
@@ -237,6 +281,8 @@ def main() -> None:
                 continue  # 祖先条目已经代表它了
         head = lines[i]
         num = NUM_RE.search(head)
+        if num and num.group(1) in closed_ids:
+            continue  # **已关闭** ⇒ ⇒ ⇒ 不得留在「还开着」表里（闸门 C3）
         sev = ""
         m = re.search(r"[🔴🟡🟠🟢⚪]", head)
         if m:
@@ -250,32 +296,25 @@ def main() -> None:
     # ── 既有归档（**追加**，不是重建）────────────────────────────────────
     # ⚠️⚠️ **2026-11-23 修**：本工具原先**重建**归档文件 ⇒ ⇒ 第二次跑
     # ⇒ ⇒ 把**已归档的 98 条**抹掉（只剩本次搬的）⇒ ⇒ **数据丢失**。
-    # ⇒ ⇒ 现在：**读既有归档** ⇒ ⇒ 索引行合并 + 正文块**追加** ⇒ ⇒ 可复跑。
-    existing_rows: list[tuple[str, str, str]] = []
+    # ⇒ ⇒ 现在：**读既有归档** ⇒ ⇒ 正文块**追加** ⇒ ⇒ 可复跑。
+    #
+    # ⚠️⚠️ **2026-12-01 改（TODO-217）**：本工具原先**也**给归档文件写一张
+    # 「已关闭」索引表 ⇒ ⇒ ⇒ 于是「已关闭」这个事实有**两份** ⇒ ⇒ ⇒ 手工关闭
+    # 只改 `TODOS.md` 的表 ⇒ ⇒ ⇒ 归档的表**永远是旧的** ⇒ ⇒ ⇒ ⇒ **漂移的根源**。
+    # ⇒ ⇒ ⇒ **现在：索引只有一份**（`TODOS.md` 文末那张 = 唯一真相源）
+    # ⇒ ⇒ ⇒ 归档文件**只留正文** ⇒ ⇒ ⇒ `existing_rows` 改从 **`TODOS.md` 自己**
+    # ⇒ ⇒ ⇒ 的「已关闭」表里读（**剥之前**读 ⇒ ⇒ ⇒ 因为下面要把它剥掉重生成）。
     existing_body: list[str] = []
     if ARCHIVE.exists():
         raw = ARCHIVE.read_text(encoding="utf-8").splitlines()
         sep = next((i for i, l in enumerate(raw) if l.strip() == "---"), None)
-        head_part = raw[:sep] if sep is not None else raw
-        body_part = raw[sep + 1:] if sep is not None else []
-        for line in head_part:
-            # ⚠️ **标题里可能含 `|`** ⇒ ⇒ 不能用固定三段正则
-            # ⇒ ⇒ 按 ` | ` 切 ⇒ ⇒ 首段 = 编号 · 末段 = 日期 · 中间 = 标题
-            parts = line.strip().strip("|").split(" | ")
-            if len(parts) < 3:
-                continue
-            num = parts[0].strip().strip("`")
-            date = parts[-1].strip()
-            title = " | ".join(parts[1:-1]).strip()
-            if num in ("编号", "---") or not title:
-                continue
-            existing_rows.append((num, title, date))
+        body_part = raw[sep + 1:] if sep is not None else raw
         existing_body = body_part
         # ⚠️ 去掉正文开头的空行 ⇒ ⇒ 否则**每次跑都多插一行**（归档文件逐次膨胀）
         while existing_body and not existing_body[0].strip():
             existing_body.pop(0)
 
-    # ── 归档文件 ──────────────────────────────────────────────────────────
+    # ── 归档文件（**只留正文** · 不再有第二张索引表）────────────────────────
     arch: list[str] = [
         "# TODOS 归档 —— **已关闭**的条目（正文逐字保留）",
         "",
@@ -285,19 +324,25 @@ def main() -> None:
         "> ⇒ ⇒ 新条目请写进 `TODOS.md`；**关闭**时把它搬回这里"
         "（并在 `TODOS.md` 文末的「已关闭」表里加一行）。",
         ">",
+        "> ⚠️ **索引只有一份**：`TODOS.md` 文末的「已关闭」表 = **唯一真相源**"
+        "⇒ ⇒ ⇒ 本文件**不再**有第二张索引表（2026-12-01 删 · TODO-217）"
+        "⇒ ⇒ ⇒ 闸门 `scripts/check_todo_ledger.py` 断这件事。",
+        ">",
         "> ⚠️ **搬动造成的指向变化**：条目正文里若写「详见**本文件末尾**的 X」"
         "⇒ ⇒ 那句话原本指的是 `TODOS.md` ⇒ ⇒ 现在 X 可能留在 `TODOS.md` 里"
         "（例如「F4-PRE 裁决表」）⇒ ⇒ **以 `TODOS.md` 为准**。",
         "",
-        "## 索引",
-        "",
-        "| 编号 | 条目 | 关闭日期 |",
-        "|---|---|---|",
     ]
-    merged_rows = existing_rows + index_rows
-    for num, title, date in merged_rows:
-        arch.append(f"| `{num}` | {title} | {date} |")
-    arch.append("")
+    # ⚠️ **去重**：已关闭的条目**可能既在旧表里、又在本批被归档**
+    # ⇒ ⇒ ⇒ 不去重 ⇒ ⇒ ⇒ closed 表里出现**重复编号** ⇒ ⇒ ⇒ 闸门 C4 会红
+    _existing_ids = {n for n, _t, _d in existing_rows}
+    merged_rows = existing_rows + [r for r in index_rows if r[0] not in _existing_ids]
+    # ⚠️ **计数口径** = **unique 的条目编号**（与闸门 `check_todo_ledger.py` 一致）
+    # ⇒ ⇒ ⇒ 「（批次汇总）」与 `TODO-121~127` 这种**范围行****不算编号**
+    # ⇒ ⇒ ⇒ ⇒ 否则头部数字与表里的 unique 数**对不上**（2026-12-01 实测漂了 9 条）
+    closed_n = len(
+        {n for n, _t, _d in merged_rows if re.fullmatch(r"TODO-\d+[a-z]?", n)}
+    )
     arch.append("---")
     arch.append("")
     arch.extend(existing_body)
@@ -312,7 +357,7 @@ def main() -> None:
         "",
         f"⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / "
         f"变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ "
-        f"原文逐字保留在 **`docs/archives/TODOS-closed.md`**（{len(merged_rows)} 条）。",
+        f"原文逐字保留在 **`docs/archives/TODOS-closed.md`**（{closed_n} 条）。",
         "",
         "| 编号 | 条目 | 关闭日期 |",
         "|---|---|---|",
@@ -327,8 +372,8 @@ def main() -> None:
         "## 📋 还开着的条目（**一眼看完**）",
         "",
         f"⚠️ **正文里只有还开着的条目**（{len(open_rows)} 条）⇒ ⇒ "
-        f"**已关闭**的 {len(merged_rows)} 条在 `docs/archives/TODOS-closed.md`"
-        f"（编号可追溯 ⇒ ⇒ 文末有「已关闭」索引表）。",
+        f"**已关闭**的 {closed_n} 条在 `docs/archives/TODOS-closed.md`"
+        f"（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。",
         "",
         "| 编号 | 严重度 | 条目 |",
         "|---|---|---|",
@@ -347,13 +392,13 @@ def main() -> None:
     note = [
         "",
         "> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ "
-        f"**已关闭**的 {len(merged_rows)} 条整体搬进 **`docs/archives/TODOS-closed.md`**"
+        f"**已关闭**的 {closed_n} 条整体搬进 **`docs/archives/TODOS-closed.md`**"
         "（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。",
-        f"⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。",
+        f"> ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。",
     ]
     kept = kept[:insert_at] + note + head_index + kept[insert_at:]
 
-    print(f"本次归档条目: {len(index_rows)} 条（累计 {len(merged_rows)} 条）")
+    print(f"本次归档条目: {len(index_rows)} 条（累计 {closed_n} 条）")
     print(f"TODOS.md: {len(lines)} 行 → {len(kept) + len(tail)} 行")
     print(f"归档文件: {sum(e - s for s, e in archived)} 行 → docs/archives/TODOS-closed.md")
 
