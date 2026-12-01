@@ -250,9 +250,9 @@ $ python3 scripts/scan_image_vulns.py --image pcs-backend:f4 --json /tmp/f4_scan
   ⇒ ⇒ ⇒ ⇒ 但**手工 `docker build`** 这条命令（`Dockerfile` 头部）以前**没写**
   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **已补**（2026-12-01）。
 
-⚠️⚠️⚠️ **诚实交代一件事：用「修好的锁」完整重建一次镜像 —— 本轮**没跑完****
+⚠️⚠️⚠️ **用「修好的锁」从零重建镜像 —— 本轮**最终跑成了**（含一次真失败 ⇒ ⇒ ⇒ 失败原因）****
 
-⚠️ **失败原因已定位**（不是「环境杀掉」，是**真失败**）：
+⚠️ **第一次真失败**（不是「环境杀掉」，是**真失败**）：
 
 ```
 #9 [stage-0 5/6] RUN --mount=type=cache,target=/opt/uvcache uv sync --frozen --no-dev
@@ -264,28 +264,34 @@ ERROR: failed to build: failed to solve: process "/bin/sh -c uv sync --frozen --
 ```
 
 ⇒ ⇒ ⇒ **官方 CDN（`files.pythonhosted.org`）从本机**可达但极慢** ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ 单个包（`reportlab` 1.9 MB）**600 s 都没下完** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ **⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒**
-⇒ ⇒ ⇒ ⇒ ⇒ **⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒**
-⇒ ⇒ ⇒ ⇒ ⇒ **⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **⇒ ⇒ ⇒ 「失败快比重试久好」的默认 600 s 在这条链上不够**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ 单个包（`reportlab` **1.9 MB**）**600 s 都没下完** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ **⇒ 「失败快比重试久好」的默认 600 s 在这条链上不够**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **⇒ Dockerfile 已经把 `UV_HTTP_TIMEOUT` 做成 build-arg** ✔
 
-⚠️ **处置**：Dockerfile **已经**把 `UV_HTTP_TIMEOUT` 做成 build-arg ✔
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **⇒ ⇒ ⇒ 用 `--build-arg UV_HTTP_TIMEOUT=1800` 即可**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **⇒ ⇒ ⇒ ⇒（本轮正在用这个参数重跑）**
+✅ **第二次跑成**（把超时调大 + 走宿主网络）：
 
-⇒ ⇒ ⇒ **能证明的**：
-- ✅ 锁里的 URL 在**宿主**上**可取**（`curl` ⇒ HTTP **200** + **字节数逐个吻合**；
-  ⚠️ 抽 3 个里 1 个大 wheel（numpy musllinux）被 reset ⇒ ⇒ ⇒ **大文件不稳**）
-- ✅ **已提升的镜像内容与修好的锁**逐包**一致**（56 个包 · **0 处版本不一致**
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 脚本比对 `dist-info` ↔ 锁）
-- ✅ `uv lock --check` exit 0 · `uv sync --frozen` exit 0
-- ⚠️ **没证明的**：**一次用修好的锁、从零跑完的镜像构建** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **下次重建镜像时验证**（本条即那时的检查清单：记得带
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **`--network host` + `UV_HTTP_TIMEOUT=1800`**）
+```bash
+$ docker build --network host --build-arg UV_HTTP_TIMEOUT=1800 \
+      --build-arg UV_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ \
+      --build-arg DEBIAN_MIRROR=https://mirrors.aliyun.com/debian \
+      -t pcs-backend:f4b pcs-backend
+EXIT=0        # ⇒ ⇒ ⇒ **从零**（新锁 · 官方 URL）跑完
+$ docker run --rm -d --network host … pcs-backend:f4b uvicorn app.main:app --port 8013
+$ curl -s http://127.0.0.1:8013/api/v1/health
+{"status":"ok","database":"up","realtime":"ok","realtime_reason":null}      # HTTP 200
+$ python3 scripts/scan_image_vulns.py --image pcs-backend:f4b
+[OK] 镜像扫描：应用层 HIGH/CRITICAL 未处置 = 0     （应用层 **0 条** · 系统层 29 条 ⇒ TODO-221）
+```
+
+⇒ ⇒ ⇒ **`pcs-backend:f4b` 已提升为 `pcs-backend:local`**（当前生产镜像）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 旧的三个 tag 都留着（`f4` / `pre-f4` / `fixcheck`）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **回滚目标不缺**。
+
+⚠️⚠️ **假绿的同款陷阱又踩了一次**：`docker build … | tail -5` ⇒ ⇒ ⇒
+后台任务报「**exit 0**」⇒ ⇒ ⇒ 但日志里是 `CANCELED / failed to build`
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **退出码是 `tail` 的** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **判据 = 查产物在不在**（`docker images` 里有没有那个 tag）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （本轮两次：trivy 的 pull 也是同样形状）
 
 | 层 | CRITICAL | HIGH | MODERATE | LOW | 合计 | 与处置前比 |
 |---|---|---|---|---|---|---|
