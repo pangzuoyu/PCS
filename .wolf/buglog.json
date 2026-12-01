@@ -7986,6 +7986,25 @@
         "交人",
         "TODO-224"
       ]
+    },
+    {
+      "id": "bug-2263",
+      "timestamp": "2026-12-01T19:12:58+08:00",
+      "severity": "medium",
+      "error_message": "bash scripts/check_docs_complete.sh ⇒ ⇒ ⇒ [FAIL] 缺件：(docs/ARCHITECTURE.md ⇒ ⇒ ⇒ **文件名里带着一个左括号** ⇒ ⇒ ⇒ 闸门恒红",
+      "file": "scripts/check_docs_complete.sh",
+      "root_cause": "REQUIRED_DOCS 数组字面量的收尾写成 `)}`（`)` 后面紧跟 `}`）⇒ ⇒ ⇒ bash **不**把 `(`…`)` 当数组字面量（`)` 后必须跟空白/换行 ⇒ ⇒ ⇒ 否则 bash 回退成普通 word）⇒ ⇒ ⇒ 整个数组退化成**一个标量字符串** ⇒ ⇒ ⇒ `\"${REQUIRED_DOCS[@]}\"` 只展开成**一个**元素 ⇒ ⇒ ⇒ 闸门去查一个叫 `(docs/ARCHITECTURE.md:150 docs/RUNBOOK.md:250 …)` 的**根本不存在的文件** ⇒ ⇒ ⇒ ⇒ ⇒ **恒红**，且报错文本看不出是脚本自己坏了（⇒ ⇒ ⇒ 「缺件」看着像「文档没写」）",
+      "fix": "`)` 独占一行 ⇒ 数组恢复成 15 条 ⇒ 闸门 exit 0。⇒ ⇒ ⇒ 加守卫 `pcs-backend/tests/scripts/test_check_docs_complete.py`（3 例：① 数组收尾必须独占一行（`)}` 直接判红）② 必须解析出 ≥15 条「路径:最小行数」③ 真跑一次闸门 ⇒ exit 0）⇒ ⇒ ⇒ **变异验证**：把 `)` 改回 `)}` ⇒ 3 例全红 ⇒ ⇒ ⇒ 说明守卫真的能抓住这个形状",
+      "fix_commit": "96a2c584",
+      "tags": [
+        "P10-F",
+        "F6",
+        "文档闸",
+        "bash",
+        "数组",
+        "假红",
+        "退化"
+      ]
     }
   ]
 }

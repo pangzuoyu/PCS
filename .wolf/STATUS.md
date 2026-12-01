@@ -1,7 +1,8 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-01（第 60 轮：
-> **P10-F · F5 批闭合** —— 生产就绪**运维项** 5 条全做完 + 上线清单 + Go/No-Go 模板）
+> Read this FIRST when starting a session. Last updated: 2026-12-01（第 61 轮：
+> **P10-F 整批收口（F4+F5+F6）** —— 生产就绪 3 批全做完 ⇒ ⇒ ⇒ **SPEC §3.2.7 的 9 条
+> 验收标准 = 3 条未达成 + 2 条有条件 ⇒ ⇒ ⇒ 现在还不满足上线条件**）
 > ⇒ ⇒ ⇒ **未 push**。保持 <2k tokens。
 
 ---
@@ -49,13 +50,29 @@ SAST 闸 exit 0 · 镜像扫描 exit 0 · 浏览器回归 **7 条路由全通 ·
 
 ---
 
+## ✅ Done（第 61 轮 · 2026-12-01 · **P10-F 整批收口** · **未 push**）
+
+| 任务 | 落地 |
+|---|---|
+| **F6-T1 部署前置清单** | 在**开发库 `pcs`** 上真跑一遍：① 遗留账号迁移（**无遗留账号** ⇒ no-op）② seed 授权行（**幂等** · users 4→4 · user_projects 4→4 · 重复授权 0）③ 迁移 ↔ ORM 一致（**两库各跑一次 · 独立进程**）⇒ `pcs` / `pcs_test` 均 `p10_007 (head)` · `alembic check` **exit 0** ④ 遗留账号行数 = **0** |
+| **F6-T2 SPEC 偏离回写** | **D46~D50** 写进权威 `spec/PCS-SPEC-P10 V1.3.1 …md`「第六部分：偏离登记」（⚠️ 续 **D46**，不是计划里写的 D41 —— D41~D45 已被 P10-E 占）⇒ D46 系统层镜像漏洞不为 0（TODO-221）· D47 工具偏离 trivy→OSV（TODO-223）· D48 静默/升级路径不存在（TODO-225）· D49 RPO 无界（TODO-224）· D50 应急联系人待填（TODO-226） |
+| **F6-T3 账簿** | `TODOS.md` 78 → **86** 条 · `buglog.json` 新增 7 条（bug-2256~2262）+ **bug-2263**（文档闸数组退化）· `cerebrum.md` 新增 4 条 Do-Not-Repeat（E2E 车道红三批 · OSV 批量接口裁剪 · 管道吃退出码 · 告警规则要写成断言）+ 1 条（数组收尾） |
+| **F6-T4 全量闸门** | 后端默认车道 **6319 passed** · 视觉 4 · PG 48 · E2E 40 · 前端 1162 · 文档闸 / 台账闸 / SAST 闸 / 镜像扫描闸 / **告警规则闸** 全 exit 0 · 浏览器 6 条路由全通 |
+| **F6 收口文档** | `docs/production-readiness-F6-closeout.md`（100 行）· 证据档 `docs/production-readiness-F4-evidence.md`（487 行）· `docs/production-readiness-F5-evidence.md`（122 行）· `docs/release-checklist.md` · `docs/go-no-go-template.md` |
+| **顺手修的闸门事故** | `scripts/check_docs_complete.sh` 的 `REQUIRED_DOCS` 数组收尾写成 `)}` ⇒ bash **不**认数组 ⇒ 数组退化成**一个标量** ⇒ 闸门**恒红**且报错像「文档缺件」⇒ 已修 + 加守卫 `pcs-backend/tests/scripts/test_check_docs_complete.py`（3 例 · **变异验证**：改回 `)}` ⇒ 全红）· commit `96a2c584` |
+
+⚠️ **SPEC §3.2.7 的 9 条验收标准：✅ 4 · ⚠️ 2（有条件）· ❌ 3**
+⇒ ⇒ ⇒ 「全部通过后才允许上线」⇒ ⇒ ⇒ **现在还不满足上线条件**
+⇒ ⇒ ⇒ 3 条未达成**全是「需要人决策/需要人填」** ⇒ ⇒ ⇒ 不靠 agent 能补上。
+
+---
+
 ## 🚀 Next quest
 
-1. ⏭ **P10-F · F6 收口**（部署前置清单 + **SPEC 偏离回写**（D41 起 · 含「静默/升级」这条）+ 账簿 + 全量闸门）
-2. ⏭ **P10-D 压测**（⚠️ 无细计划 · 需要先写计划）
-3. ⚠️ **前端生产托管方式仍待定**（无前端镜像 / nginx 编排）· ⚠️ 裸载荷棘轮顶满 71 · ⚠️ SPEC 从 **V2.24** 起算
-4. ⚠️ **上线前置的 3 项未达成**（**交人**）：TODO-224 周期性备份（RPO 无界）· TODO-225 告警静默/升级路径（无 Alertmanager）· TODO-226 应急联系人（待填）
-5. **推送**：**27 个 commit 未 push** ⇒ ⇒ ⇒ 需**用户授权**
+1. ⏭ **P10-D 压测**（⚠️ 无细计划 · **需要先写计划** ⇒ ⇒ ⇒ 写完**须经用户批准**才能执行）
+2. ⚠️ **前端生产托管方式仍待定**（无前端镜像 / nginx 编排）· ⚠️ 裸载荷棘轮顶满 71 · ⚠️ SPEC 从 **V2.24** 起算
+3. ⚠️ **上线前置的 3 项未达成**（**交人**）：TODO-224 周期性备份（RPO 无界）· TODO-225 告警静默/升级路径（无 Alertmanager）· TODO-226 应急联系人（待填）
+4. **推送**：**22 个 commit 未 push** ⇒ ⇒ ⇒ 需**用户授权**
    ⇒ ⇒ ⇒ ⚠️ `/etc/hosts` 把 `github.com` 指到 `127.0.0.1` ⇒ ⇒ ⇒ 用
    ⇒ ⇒ ⇒ ⇒ `git -c http.curloptResolve=github.com:443:20.205.243.166 push origin main`
 

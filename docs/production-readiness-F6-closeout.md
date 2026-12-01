@@ -64,7 +64,10 @@
 | E2E 车道 | **40 passed** |
 | 前端 typecheck / lint / vitest | clean · clean · **131 files / 1162 passed** |
 | 文档闸 / 台账闸 / SAST 闸 / 镜像扫描闸 / **告警规则闸** | 全 exit 0 |
-| 浏览器回归 | 6 条路由全通 · 控制台无 error · 网络无 404/500 |
+| 浏览器回归 | 6 条路由全通 · **逐条核对主区域内容** · 控制台无 error · 网络 **212 个请求全 200**（无 404/500）|
+
+⚠️ QA 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f6.md`（本地 · **gitignored**）
+⇒ ⇒ ⇒ 关键结论已同步进 `TODOS.md`（219~226）+ **本文件**（进仓库）。
 
 ---
 
