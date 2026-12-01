@@ -4991,3 +4991,25 @@ There is no guarantee that it will work as expected.
 **归属**：触发时再做（本批不做 —— 它需要基础设施：fail-closed 脚本 + 发布前
 检查清单更新，与 T0 的 PG 车道同量级）。
 
+## TODO-207: `postgresql_nulls_not_distinct` 的约束在 SQLite **不生效** ⇒ ⇒ 默认车道照绿、真库 500 🟠
+
+**来源**：2026-11-24 · plan-eng-review · P10-J-T1 评审
+
+**现状**（实测）：
+
+| 事实 | 位置 |
+|---|---|
+| `UniqueConstraint("project_id", "name", postgresql_nulls_not_distinct=True)` ⇒ **Postgres 拒两条同名 NULL 行，SQLite 允许** | `pcs-backend/app/models/report.py:210-217`（ORM 注释明写「不加 NULLS NOT DISTINCT 就能有两个同名公司级定义」）|
+| ⇒ ⇒ ⇒ **默认单测车道（内存 SQLite）照绿，真库直接 500** | — |
+| 同仓已有同类假绿前科：`config_energy_conversion_factors` 的 4 个列从未迁移（bug-137）| `docs/PCS-UI-SPEC.md` 相关记录 |
+
+**人裁（2026-11-24）**：P10-J-T1 **只加 1 条 PG 用例**钉住这一处 ⇒ ⇒ ⇒
+**其余表上的同类约束没人管** ⇒ ⇒ ⇒ 本条另开
+
+**建议改法**：枚举出所有用了 `postgresql_nulls_not_distinct` 的表 ⇒ ⇒ ⇒
+给每条加一条 PG 车道断言（或一条统一的「NULLS 语义差异」守卫）
+
+**归属**：通用债务 · 与 P10-J-T1 无耦合
+
+---
+
