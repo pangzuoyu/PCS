@@ -25,6 +25,22 @@ const TRANSITION_LABEL: Record<string, string> = {
   REJECT_CHECK: '校对驳回',
 };
 
+/**
+ * 一行 + **唯一 key**（TODO-142）。
+ *
+ * ⚠️ **为什么不能只用 `${transition}-${occurred_at}`**：后端 `AuditLog.occurred_at`
+ * 是 `server_default=func.now()` ⇒ PostgreSQL 的 `now()` = **事务时间戳**
+ * ⇒ ⇒ ⇒ **同一事务里写的所有审计行时间戳逐字相同** ⇒ ⇒ ⇒ 同一事务里出现
+ * **两条同 `transition`** 的记录时 ⇒ key **完全撞车** ⇒ React 复用错行。
+ *
+ * ⇒ ⇒ ⇒ 行号（`index`）是**服务端排序**后的确定位置（后端按
+ * `occurred_at ASC, audit_id ASC` 排）⇒ ⇒ ⇒ 追加在末尾 ⇒ **既能破同值**，
+ * 又不会让已渲染的行换 key（换 key = 整表重建）。
+ */
+interface ReviewLogRow extends ReviewLogItem {
+  key: string;
+}
+
 export function StreamReviewLogTab({ streamId }: { streamId: string }): JSX.Element {
   const [rows, setRows] = useState<ReviewLogItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -50,22 +66,30 @@ export function StreamReviewLogTab({ streamId }: { streamId: string }): JSX.Elem
     };
   }, [streamId]);
 
+  // ⚠️ **key 必须唯一**：后端 `occurred_at` 是**事务时间戳**（`func.now()`）
+  //    ⇒ 同一事务里的两条同 `transition` 记录**时间戳逐字相同** ⇒
+  //    `${transition}-${occurred_at}` 会撞车 ⇒ 追加**行号**兜底（TODO-142）。
+  const keyedRows: ReviewLogRow[] = rows.map((row, index) => ({
+    ...row,
+    key: `${row.transition}-${row.occurred_at}-${index}`,
+  }));
+
   return (
     <div data-testid="stream-tab-review-log">
       {errorMsg && (
         <Alert type="error" showIcon message={errorMsg} data-testid="stream-review-log-error" />
       )}
       <Card title="校核记录" size="small">
-        {rows.length === 0 ? (
+        {keyedRows.length === 0 ? (
           <Typography.Text type="secondary">
             {loading ? '加载中…' : '（无校核记录）'}
           </Typography.Text>
         ) : (
           <Table
             size="small"
-            rowKey={(row: ReviewLogItem) => `${row.transition}-${row.occurred_at}`}
+            rowKey="key"
             loading={loading}
-            dataSource={rows}
+            dataSource={keyedRows}
             pagination={false}
             columns={[
               {

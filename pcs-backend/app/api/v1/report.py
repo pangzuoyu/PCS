@@ -37,7 +37,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import FileResponse
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -322,10 +322,24 @@ async def list_styles(db: DbDep, actor: ActorDep,
     ⚠️ 修复：原先**完全没有权限过滤** —— 任何登录用户都能列出全部
     公司标准与他人项目样式。写入面（c6）按破坏面分两档，读面必须对齐，
     否则权限模型只在写的那半边存在。
+
+    ⚠️ `project_id` **曾经是死参数**（声明了但查询里从不用 ⇒ TODO-184）
+    ⇒ ⇒ ⇒ **契约说有、行为没有** ⇒ ⇒ ⇒ 现在**实现**它（契约不变）：
+    给了 `project_id` ⇒ 只返回「**该项目自己的** + **公司级**」的样式
+    ⇒ ⇒ ⇒ 公司级样式对所有项目都适用 ⇒ 不该被过滤掉
+    ⇒ ⇒ ⇒ ⚠️ **不构成越权面**：`_style_readable` 仍在**后面**过滤
+    ⇒ ⇒ ⇒ ⇒ 公司级样式依旧只有 SYSTEM_ADMIN 看得见。
     """
     stmt = select(ReportStyleRow).order_by(ReportStyleRow.created_at.desc())
     if report_type:
         stmt = stmt.where(ReportStyleRow.report_type == report_type)
+    if project_id is not None:
+        stmt = stmt.where(
+            or_(
+                ReportStyleRow.project_id == project_id,
+                ReportStyleRow.project_id.is_(None),
+            )
+        )
     rows = (await db.execute(stmt)).scalars().all()
     visible = [r for r in rows
                if _style_readable(r, actor_roles=actor.roles, user_id=actor.user_id)]

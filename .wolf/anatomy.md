@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T16:54:12.903Z
-> Files: 1581 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T17:00:08.249Z
+> Files: 1582 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1491,7 +1491,7 @@
 - `records_actions.py` — records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。 (~11161 tok)
 - `records.py` — Records API（Sprint 2）。 (~3916 tok)
 - `report_builder.py` — `/api/v1/report-builder` 路由（Phase 2，REPORT_BUILDER）。 (~6991 tok)
-- `report.py` — `/api/v1/report` 路由。 (~5474 tok)
+- `report.py` — `/api/v1/report` 路由。 (~5614 tok)
 - `sep_equip.py` — P5-2-4 SEP_EQUIP API：POST /calculate 端点契约。 (~1773 tok)
 - `signature_matrices.py` — 签署矩阵管理端点（TODO-070 · P9A-DLV-011 T3）。 (~3071 tok)
 - `sim_imports_query.py` — P3.x SIM-27：sim_imports 9 类查询端点（spec §5.5）。 (~4438 tok)
@@ -1832,6 +1832,7 @@
 - `test_report_definition_ruling_2026_11_19.py` — **2026-11-19 人裁决落地** —— 报表定义的可见性 / 作废 / 工作区守卫。 (~3939 tok)
 - `test_report_definition_scope_uniqueness_pg.py` — 公司级报表定义的**同名唯一性**（PG 车道 · P10-J-T1 · T1-6）。 (~2371 tok)
 - `test_report_project_guard.py` — `report.py` 的**项目守卫**必须真的拦住无权用户（TODO-181）。 (~1327 tok)
+- `test_report_styles_project_filter.py` — `GET /report/styles` 的 `project_id` **不再是死参数**（TODO-184）。 (~948 tok)
 - `test_report_styles_write.py` — c6：样式写入端点契约。 (~2215 tok)
 - `test_report.py` — `/api/v1/report` 路由契约。 (~6052 tok)
 - `test_signature_matrix_api.py` — 签署矩阵管理面端点测试（TODO-070 · P9A-DLV-011 T3）。 (~2526 tok)
@@ -2301,7 +2302,7 @@
 - `StreamConnectionsTab.tsx` — 物流详情 —— 「设备连接」Tab（SPEC §7.7.2 · P9B-3 · T8）。 (~334 tok)
 - `StreamLineageTab.tsx` — 物流详情 —— 「血缘」Tab（SPEC §7.7.2 · P9B-3 · T8）。 (~1376 tok)
 - `StreamPropertiesTab.tsx` — 物流详情 —— 「物性」Tab（SPEC §7.7.2 · P9B-3 · T8）。 (~904 tok)
-- `StreamReviewLogTab.tsx` — 物流详情 —— 「校核记录」Tab（SPEC §7.7.2 · P9B-3 · T8 · TODO-112 改）。 (~835 tok)
+- `StreamReviewLogTab.tsx` — 物流详情 —— 「校核记录」Tab（SPEC §7.7.2 · P9B-3 · T8 · TODO-112 改）。 (~1054 tok)
 - `StreamStatePointsTab.tsx` — 物流详情 —— 「状态点」Tab（SPEC §7.7.2 · P9B-3 · T8）。 (~836 tok)
 
 ## pcs-frontend/src/pages/system/
@@ -2460,7 +2461,7 @@
 ## pcs-frontend/tests/pages/sim/tabs/
 
 - `StreamLineageTab.test.tsx` — 「血缘」Tab 测试（P9B-4 T0-D · TODO-136）。 (~768 tok)
-- `StreamReviewLogTab.test.tsx` — 「校核记录」Tab 测试（TODO-112 · P9B-4 紧急批次 T6）。 (~793 tok)
+- `StreamReviewLogTab.test.tsx` — 「校核记录」Tab 测试（TODO-112 · P9B-4 紧急批次 T6）。 (~1276 tok)
 
 ## pcs-frontend/tests/pages/system/
 

@@ -9,7 +9,7 @@
  * ⚠️ **过滤在后端**：端点只返回 SUBMIT_FOR_CHECK / PASS_CHECK / REJECT_CHECK
  * 三条 ⇒ 前端**不得**再过滤一遍（两处过滤 = 两个口径 = 迟早漂移）。
  */
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -87,5 +87,62 @@ describe('StreamReviewLogTab（TODO-112）', () => {
     render(<StreamReviewLogTab streamId="s-1" />);
 
     await waitFor(() => expect(screen.getByTestId('stream-review-log-error')).toBeTruthy());
+  });
+});
+
+/**
+ * ⚠️ **TODO-142**：`rowKey` **不能**只用 `${transition}-${occurred_at}`。
+ *
+ * 后端 `AuditLog.occurred_at` 是 `server_default=func.now()` ⇒ PostgreSQL 的
+ * `now()` = **事务时间戳** ⇒ ⇒ ⇒ **同一事务里写的所有审计行时间戳逐字相同**
+ * ⇒ ⇒ ⇒ 同一事务里出现**两条同 `transition`** 的记录时 ⇒ key **完全撞车**
+ * ⇒ ⇒ ⇒ React 报「Encountered two children with the same key」并**复用错行**。
+ */
+describe('StreamReviewLogTab · rowKey 唯一性（TODO-142）', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
+
+  it('两行 transition + occurred_at 完全相同 ⇒ 不报「重复 key」且渲染 2 行', async () => {
+    server.resetHandlers();
+    server.use(
+      http.get('/api/v1/streams/:stream_id/review-log', () =>
+        HttpResponse.json([
+          {
+            transition: 'PASS_CHECK',
+            operator: 'u-1',
+            occurred_at: '2026-09-15T14:00:00+08:00',
+            detail: null,
+          },
+          {
+            transition: 'PASS_CHECK',
+            operator: 'u-1',
+            occurred_at: '2026-09-15T14:00:00+08:00',
+            detail: null,
+          },
+        ]),
+      ),
+    );
+
+    const errors: unknown[][] = [];
+    const spy = vi
+      .spyOn(console, 'error')
+      .mockImplementation((...args: unknown[]) => {
+        errors.push(args);
+      });
+
+    try {
+      render(<StreamReviewLogTab streamId="s-1" />);
+
+      await waitFor(() =>
+        expect(document.querySelectorAll('.ant-table-tbody tr.ant-table-row')).toHaveLength(2),
+      );
+
+      const duplicateKey = errors.filter((args) =>
+        args.some((a) => typeof a === 'string' && a.includes('same key')),
+      );
+      expect(duplicateKey).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
