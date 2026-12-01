@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T13:06:33.910Z",
-    "fileCount": 1573,
+    "lastScanned": "2026-12-01T13:11:38.620Z",
+    "fileCount": 1575,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "259e676cb32e60ae9172bae9055c75fcdb75f457abeb648dd6ec2f75e9cf3a6d",
-    "storeUpdatedAt": "2026-12-01T13:06:33.924Z",
-    "rootHash": "577c0f273237788f"
+    "renderedHash": "4a00c349a3d53968bb96335e0800f6e08a3712ec274ee4b245ea97a29426a223",
+    "storeUpdatedAt": "2026-12-01T13:11:38.636Z",
+    "rootHash": "591062f6d4a7e59b"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -13054,11 +13054,11 @@
     },
     "pcs-backend/app/api/v1/workspaces.py": {
       "description": "Workspace API（Sprint 1）。",
-      "tokens": 2232,
-      "hash": "19bb6602a08b5e85",
-      "size": 9528,
-      "mtimeMs": 1795064151061.2717,
-      "updatedAt": "2026-11-19T04:55:51.110Z",
+      "tokens": 2234,
+      "hash": "84dacece9e958707",
+      "size": 9550,
+      "mtimeMs": 1796130652552.5605,
+      "updatedAt": "2026-12-01T13:10:52.604Z",
       "source": "hook",
       "symbols": [
         {
@@ -13087,7 +13087,7 @@
           "kind": "fn",
           "startLine": 171,
           "endLine": 214,
-          "tokens": 492
+          "tokens": 494
         }
       ]
     },
@@ -13234,25 +13234,32 @@
     },
     "pcs-backend/app/services/advisory_lock.py": {
       "description": "Postgres advisory lock（事务级）防止并发状态转移。",
-      "tokens": 862,
-      "hash": "a5dbf203485774c3",
-      "size": 3187,
-      "mtimeMs": 1790959486633.3618,
-      "updatedAt": "2026-10-02T16:44:46.683Z",
+      "tokens": 1000,
+      "hash": "5c9052edd37a738d",
+      "size": 3979,
+      "mtimeMs": 1796130595508.245,
+      "updatedAt": "2026-12-01T13:09:55.556Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "acquire_record_lock",
+          "name": "_record_lock_key",
           "kind": "fn",
           "startLine": 18,
-          "endLine": 50,
+          "endLine": 30,
+          "tokens": 138
+        },
+        {
+          "name": "acquire_record_lock",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 63,
           "tokens": 338
         },
         {
           "name": "acquire_equip_list_lock",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 86,
+          "startLine": 64,
+          "endLine": 99,
           "tokens": 425
         }
       ]
@@ -56993,6 +57000,63 @@
           "startLine": 224,
           "endLine": 265,
           "tokens": 468
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_advisory_lock.py": {
+      "description": "advisory lock 的**跨进程一致性**守卫（TODO-047）。",
+      "tokens": 1222,
+      "hash": "68a99f0873420a72",
+      "size": 5146,
+      "mtimeMs": 1796130609070.5508,
+      "updatedAt": "2026-12-01T13:10:09.121Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_SpySession",
+          "kind": "class",
+          "startLine": 35,
+          "endLine": 51,
+          "tokens": 119
+        },
+        {
+          "name": "TestRecordLockKey",
+          "kind": "class",
+          "startLine": 52,
+          "endLine": 93,
+          "tokens": 458
+        },
+        {
+          "name": "TestRecordLockSql",
+          "kind": "class",
+          "startLine": 94,
+          "endLine": 127,
+          "tokens": 390
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_advisory_lock_pg.py": {
+      "description": "advisory lock 在**真 PG** 上的行为（PG 车道 · TODO-047）。",
+      "tokens": 726,
+      "hash": "d1c241f68e233f9c",
+      "size": 3257,
+      "mtimeMs": 1796130698569.6729,
+      "updatedAt": "2026-12-01T13:11:38.620Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_lane_url",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 38,
+          "tokens": 134
+        },
+        {
+          "name": "test_record_lock_runs_and_serializes_on_real_postgres",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 80,
+          "tokens": 418
         }
       ]
     }
