@@ -4717,3 +4717,162 @@ B 档的结论密度**（人裁决）⇒ ⇒ ⇒ **不并入**。
 
 ---
 
+## TODO-131: 部署前置 —— 各环境必须先 seed 授权行，否则**全站物流 404** 🔴
+
+**现状**（2026-11-09 · P9B-4 紧急批次 T0 的结论）：补上物流面项目守卫后，
+**任何没有 `UserProject` 授权行的用户访问任何物流端点都 404**。
+
+⇒ 仓里**没有一条能持续产生授权行的路径**（除了 SYSTEM_ADMIN only、
+前端无页面的 `POST /user-projects/grant`）⇒ 本批交付了两条：
+① `POST /projects` ⇒ **自动授权创建者**；② `scripts/seed_user_project_access.py`
+（幂等，**用户不在 `users` 表时建行**）。
+
+⚠️ **mock 登录不落 `users` 表**（ADR-0046 §③b）⇒ dev 环境的 alice / bob /
+carol / dan **必须靠 seed 脚本**拿到授权 ⇒ **上线前每个环境跑一次**：
+
+```bash
+cd pcs-backend
+uv run python scripts/seed_user_project_access.py --username alice --project <该环境的项目 UUID>
+```
+
+⚠️ **生产库的用户必须先在 `users` 表里存在**（FK 约束）⇒ 走真实登录路径即可。
+
+## TODO-048: RECORD_TYPE_REGISTRY 名不副实 —— 它不是 finalize 的支持清单
+
+`pcs-backend/app/services/calc_lineage.py:68` 的 `RECORD_TYPE_REGISTRY: dict[str, type]`
+看起来像「`finalize_calc_record` 支持哪些 record 类型」的清单。**它不是。** 2026-10-19 实测：
+
+| 查什么 | 结果 |
+|---|---|
+| `finalize_calc_record` 体内引用注册表几次？ | **0 次** —— 它靠鸭子类型（`record.record_hash = ...`），从不查注册表 |
+| `app/` 里除定义与 `__all__` 外的消费者？ | **0 个** —— 只有测试断言成员与数量 |
+
+**为什么有害**：`CostEstResult` 在注册表里 ⇒ 读者以为它被 finalize 支持 ⇒
+实际调用会抛 `AttributeError`（该表无 `record_hash` 列）。
+目前靠 `app/services/cost_est/cost_est_persist_service.py:15` 的一句注释挡着 ——
+**防线是注释不是代码**，而「注释防不住已进过记录的 bug」这条已进 cerebrum。
+
+**裁定方向**（待 P9A 或独立修复）：
+① `finalize_calc_record` 开头加显式校验：目标对象无 `record_hash` 列时抛带类型名的
+   明确异常，取代裸 `AttributeError`；② 在注册表 docstring 里写明它是「名称 → 类」映射，
+   **不表示 finalize 支持**。
+
+⚠️ **不要加「registry ⇒ 有 record_hash 列」的一致性测试** —— 那是**不存在的不变式**，
+加了会立刻红在 `CostEstResult` 上。
+
+- **发现**：2026-10-19，P9-Prep 裁决会澄清注册表语义时
+- **归属**：P9A（`cost_est_results` 补列时一并处理）或独立修复
+- **严重度**：MEDIUM（当前无 bug，但给出假安全感；首次误用会抛 AttributeError 而非静默）
+- **关联**：ADR-0048 §⑥ 语义澄清块
+
+## TODO-049: two_phase_persist.py 的两处注释与代码不符
+
+`pcs-backend/app/services/pipe/two_phase_persist.py:6-8` 写着：
+
+- 「TwoPhaseResult 模型无 record_hash 列」
+- 「finalize_calc_record 调用 RECORD_TYPE_REGISTRY，TwoPhaseResult 未注册」
+
+**两句都不成立**（2026-10-19 实测）：该表**有** `record_hash` 列
+（P4-TASK0 补的，模型注释自陈「接入 calc_lineage 收口」），且 `TwoPhaseResult`
+**在注册表的 21 条里**。第二句还叠了一个错误前提：`finalize_calc_record`
+**从不查注册表**（见 TODO-048）。
+
+- **发现**：2026-10-19，P9-Prep 裁决会核实「two_phase 是否需要补 updated_at」时
+- **归属**：独立修复（与三条裁决无耦合，**不阻塞 P9A 开工**）
+- **严重度**：LOW（注释误导，但该表已登记且有列，无实际缺陷）
+- **关联**：TODO-048
+
+---
+
+## TODO-056: `NumberingTemplate.segments_json` 的 ORM 标注是错的（`Mapped[dict]`）
+
+真实内容是**列表**（P2 计划设计 §3.5 的示例 `["project_no","-","doc_type","-","seq"]`），
+但模型标注成 `Mapped[dict]`。P9A B1 的 `_allocate_doc_no` 因此在自己的代码里用
+`Any` 绕过（改那个标注会牵动别的消费者，且不在 P9A 范围）。
+
+按 CLAUDE.md「发现无关缺陷要说、不要顺手改」登记在此。
+下一个碰这个字段的人请顺手改掉标注并补一条断言（内容是 list）。
+
+- **发现**：2026-10-20，P9A B1
+- **归属**：独立修复（一个标注 + 一条断言）
+- **严重度**：LOW（无运行期缺陷；只误导 mypy 与下一个消费者）
+
+---
+
+---
+
+## TODO-093: `sign_step` 并发无行锁 —— 两个签署者同时签，**后写的把先写的签名覆盖掉** 🔴
+
+**What:** `DeliverableService.sign_step`（`deliverable_service.py:694` 起）对
+`DeliverableVersion` 的读-改-写（`signature_summary_json` 整列覆盖）**没有行锁**：
+两个同角色用户（或一次重试）几乎同时签同一步 ⇒ READ COMMITTED 下都通过
+`_assert_step_order` ⇒ 各自基于读到的旧快照重建整列 ⇒ **后提交者把先签者的
+签名条目从版本快照里抹掉**——而 `audit_logs` / `workflow_progress` 两条都留着 ⇒
+**签署证据（快照）与审计轨迹永久不一致**。同文件编号路径已经用
+`SELECT ... FOR UPDATE`（:706），`sign_step` 没跟上。
+
+**Why:** 签名快照是**法定签署证据**；静默丢一条比报错严重得多。P9B-2 整批评审
+（2026-10-29，`docs/ce-code-review/20261028-074842-e15c26e8/`）由 adversarial 提出、
+验证者经**出处核查**判为 **pre-existing**（base `346c696` 的 :694 即如此，本批只加了
+`reason` 字段）⇒ 不阻塞 P9B-2，但**必须跟踪**。
+
+**Pros:** 按编号路径同款：`select(DeliverableVersion).where(...).with_for_update()`
+先锁行再校验 ⇒ 第二个签署者阻塞到第一个提交后吃 409。补一个双会话并发签测试。
+
+**Cons:** 无意义冲突窗口变窄（可忽略）；测试要起两个并发事务。
+
+**Context:** 评审报告 finding #2（REJECTED-as-pre-existing，证据链见该 run 的
+`validator-verdicts.json`）。**归属：** 下一批签署流程修复；**触发条件：** 任何时候
+（真实缺陷，双人签署即可能触发）。
+
+## TODO-094: 二次认证接受**任意** AD 凭据，不校验「就是操作者本人」 🔴
+
+**What:** `verify_secondary_auth`（`services/secondary_auth.py:61`）用客户端提交的
+`secondary_username`/`secondary_password` 直接 LDAP bind，**从不与操作者身份比对**
+（`actor.username` 在调用点就有，`deliverables.py:382` 原样转发未校验）⇒
+代录客户批准（ADR-0007 路径 B「重输本人 AD 密码」）可以用**任何人的**有效凭据通过
+⇒ 审计行（`SIGN_2FA_FALLBACK`，`resource_id=username`）指向**被借用的账号**，
+污染的恰是代录规则要建立的证据链。门现在证明的是「调用者知道某个密码」，
+不是「调用者就是他声称的人」。
+
+**Why:** 认证强度塌缩 + 审计指向错误 ⇒ 两层都失守。P9B-2 整批评审 finding #3，
+验证者经**出处核查**判 **pre-existing**（`77d2e78` / P9A 引入 `secondary_auth.py`
+全 76 行，本批 diff 未触及）⇒ 不阻塞 P9B-2，但**必须跟踪**。
+
+**Pros:** bind 前加一道：`secondary_username != actor.username` ⇒ 401
+`SECONDARY_AUTH_FAILED`（报错文案保持笼统，不泄漏是哪一步失败）。
+
+**Cons:** 几乎无（共享/服务账号被用于代录的场景本就该被拒）。
+
+**Context:** 评审报告 finding #3（REJECTED-as-pre-existing）。与 TODO-076 的
+fail-open、mock 登录生产守卫共同构成代录面，见报告 Residual risks。
+**归属：** P9B-3 或安全加固批；**触发条件：** 任何时候（真实缺陷）。
+
+## TODO-095: `GET /deliverables?sign_status=` 接受任意字符串 🟢
+
+**What:** 列表端点对 `sign_status` 查询参数不做词表校验（deliverables.py:126 →
+service 裸 `==` 比对 PG 原生枚举列）⇒ 传非法值时的行为介于「静默空表」与
+「DB 查询错误」之间（未实测）。**Pre-existing**（P9B-2 评审 api-contract 登记）。
+
+**Fix 方向:** Pydantic `Literal`/枚举参数化 ⇒ 非法值 422 + 一条负向测试。
+
+## TODO-130: `user_project_service.py` 的既有 ruff 债（F821 / UP035 / UP037） 🟢
+
+**现状**（2026-11-09 顺带发现 · **非本批引入**）：
+`uv run ruff check app/services/user_project_service.py` 报 3 条 ——
+`F821 Undefined name 'datetime'`（`_now()` 的返回标注 `"datetime.datetime"` 而
+`datetime` 未导入）、`UP035`（`Sequence` 应从 `collections.abc` 导入）、
+`UP037`（多余的引号）。
+
+⚠️ 本批**只**在同文件追加了新函数 ⇒ 按「不顺手改无关代码」的纪律**没动**它们。
+
+**归属**：独立技术债（顺手可修，但别混进功能批）。
+
+## TODO-097: MSW edits mock 忽略 `limit/offset` 🟢
+
+**What:** `GET /records/:module/:record_id/edits` 的 mock（signFlow.ts）不认分页参数，
+而同批已把 audit-logs mock 修成认分页 ⇒ 未来的分页 UI 在 dev 里静默看到未分页种子。
+当前调用方不传分页 ⇒ 无可观察漂移。**Pre-existing**（P9B-2 评审 api-contract 登记）。
+
+**Fix 方向:** 照 audit-logs mock 的 `slice(offset, offset+limit)` 同款补上。
+

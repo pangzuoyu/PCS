@@ -4697,3 +4697,35 @@
 | 19:31 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f6.md | inline fix | ~31 |
 | 19:32 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f6.md | inline fix | ~20 |
 | 20:34 | Edited TODOS.md | 1→4 lines | ~158 |
+| 20:37 | Edited pcs-backend/app/services/secondary_auth.py | modified verify_secondary_auth() | ~504 |
+| 20:37 | Edited pcs-backend/app/services/deliverable_service.py | 4→5 lines | ~48 |
+| 20:37 | Edited pcs-backend/app/services/deliverable_service.py | 5→8 lines | ~89 |
+| 20:37 | Edited pcs-backend/app/api/v1/deliverables.py | 4→7 lines | ~84 |
+| 20:38 | Edited pcs-backend/tests/services/test_secondary_auth.py | 2→5 lines | ~44 |
+| 20:38 | Edited pcs-backend/tests/services/test_secondary_auth.py | 2→5 lines | ~46 |
+| 20:38 | Edited pcs-backend/tests/services/test_secondary_auth.py | 2→5 lines | ~45 |
+| 20:38 | Edited pcs-backend/tests/services/test_secondary_auth.py | modified test_rejects_other_users_credentials() | ~861 |
+| 20:39 | Edited pcs-backend/tests/services/test_secondary_auth.py | 2→2 lines | ~28 |
+| 20:39 | Edited pcs-backend/tests/services/test_secondary_auth.py | 11→13 lines | ~128 |
+| 20:39 | Edited pcs-backend/tests/api/v1/test_deliverable_customer_approval_proxy.py | 2→4 lines | ~58 |
+| 20:40 | Edited pcs-backend/tests/e2e_flows/test_e2e_deliverable_rev.py | 3→6 lines | ~91 |
+| 20:40 | Edited pcs-backend/tests/api/v1/test_deliverable_customer_approval_proxy.py | modified test_rejects_secondary_auth_of_another_account() | ~355 |
+| 20:40 | Edited pcs-backend/tests/api/v1/test_deliverable_customer_approval_proxy.py | 3→3 lines | ~35 |
+| 20:43 | Edited pcs-backend/app/services/deliverable_service.py | expanded (+15 lines) | ~325 |
+| 20:46 | Created pcs-backend/tests/api/v1/test_deliverable_sign_concurrency_pg.py | — | ~2984 |
+| 20:47 | Edited TODOS.md | inline fix | ~29 |
+| 20:47 | Edited TODOS.md | 1→2 lines | ~136 |
+| 20:50 | Edited pcs-backend/app/models/config_domain.py | 1→6 lines | ~101 |
+| 20:50 | Edited pcs-backend/app/services/deliverable_service.py | 5→5 lines | ~90 |
+| 20:51 | Edited pcs-backend/tests/services/test_numbering_service.py | modified test_change_notice_template_segments_json_is_a_list() | ~255 |
+| 20:52 | Edited pcs-backend/app/api/v1/deliverables.py | 1→5 lines | ~87 |
+| 20:53 | Edited pcs-backend/app/api/v1/deliverables.py | inline fix | ~20 |
+| 20:53 | Edited pcs-backend/app/services/deliverable_service.py | inline fix | ~17 |
+| 20:54 | Edited pcs-backend/app/services/pipe/two_phase_persist.py | 6→11 lines | ~146 |
+| 20:56 | Edited pcs-backend/app/services/calc_lineage.py | expanded (+6 lines) | ~92 |
+| 20:57 | Edited pcs-backend/tests/services/test_calc_lineage.py | modified test_raises_type_error_naming_the_model() | ~378 |
+| 20:58 | Edited pcs-backend/tests/services/test_calc_lineage.py | modified test_registry_is_a_name_to_class_mapping_only() | ~216 |
+| 20:59 | Edited pcs-backend/app/services/user_project_service.py | added 1 import(s) | ~20 |
+| 20:59 | Edited pcs-backend/app/services/user_project_service.py | modified _now() | ~124 |
+| 21:06 | Edited pcs-frontend/src/mocks/signFlow.ts | added nullish coalescing | ~234 |
+| 21:10 | **TODO 清理批 1**：台账还开着 **86 → 74 条** ⇒ ⇒ ⇒ ① **4 条台账漂移**（正文早写闭合 · 索引表没登记：TODO-158/161/197b/131 ⇒ 按 `slim_todos.py` 两步工作流关掉）② **2 条 🔴 真实缺陷**（TODO-094 二次认证**不校验「就是操作者本人」** ⇒ 加**必填** `expected_username`（从 token 取）+ 文案与「密码错」逐字相同 + 守卫 6 例 · TODO-093 `sign_step` **并发无行锁** ⇒ 改 `SELECT ... FOR UPDATE` + **PG 车道**并发用例（真库 · 两连接 · 判据=快照条数==审计条数））③ **6 条小修**（TODO-095 枚举参数 ⇒ 422 · 056 ORM 标注 · 048/049 注释 · 130 ruff 全绿 · 097 MSW 分页）⇒ ⇒ ⇒ 台账闸 exit 0 · 文档闸 exit 0 · PG 49 · E2E 40 · 前端 1163 | pcs-backend/app/{services/secondary_auth.py,services/deliverable_service.py,api/v1/deliverables.py,models/config_domain.py,services/calc_lineage.py,services/pipe/two_phase_persist.py,services/user_project_service.py} · pcs-backend/tests/{services/test_secondary_auth.py,api/v1/test_deliverable_customer_approval_proxy.py,api/v1/test_deliverable_sign_concurrency_pg.py,api/v1/test_deliverable_sign_step.py,services/test_calc_lineage.py,services/test_numbering_service.py,e2e_flows/test_e2e_deliverable_rev.py} · pcs-frontend/src/mocks/signFlow.ts · pcs-frontend/tests/mocks/signFlow.test.ts · TODOS.md · .wolf/{STATUS.md,buglog.json} | ✅ 12 条关掉 · **86 → 74** · 闸门全绿 · **未 push** | ~46k |

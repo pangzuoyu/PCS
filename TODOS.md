@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 117 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 126 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（83 条）⇒ ⇒ **已关闭**的 117 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（74 条）⇒ ⇒ **已关闭**的 126 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -44,20 +44,13 @@
 | `TODO-045` | 🟡 | `StrictColumns` 的数组形式不校验「段间路径」（🟡 已知边界，2026-10-19） |
 | `TODO-046` | 🟡 | 其它表的裸串词表尚未系统排查（🟡，2026-10-19） |
 | `TODO-047` |  | advisory_lock.acquire_record_lock 跨进程不串行（Python hash 加盐） |
-| `TODO-048` |  | RECORD_TYPE_REGISTRY 名不副实 —— 它不是 finalize 的支持清单 |
-| `TODO-049` |  | two_phase_persist.py 的两处注释与代码不符 |
 | `TODO-055` |  | `RECORD_TYPE_REGISTRY` 的键风格不统一（P9A B4a 登记） |
-| `TODO-056` |  | `NumberingTemplate.segments_json` 的 ORM 标注是错的（`Mapped[dict]`） |
 | `TODO-062` | 🟡 | `cia_engine.REGISTRY` 是 `record_type` 的**第 6 套词表**，且自相矛盾（🟡） |
 | `TODO-063` | 🟡 | 迁移幂等守门的**遗留盲区**：`p1`~`p6` / `p8` 共 93 个文件从未被检查（🟡） |
 | `TODO-064` | 🟡 | 全仓 **57 个**手写类型与生成契约 schema 同名（🟡 长期债，已有棘轮守卫） |
 | `TODO-091` | 🟡 | `project_templates.record_approval_config` 作废（**只有注释、无消费方**） |
 | `TODO-092` | 🟡 | ADMIN「角色分配」没有后端端点 |
-| `TODO-093` | 🔴 | `sign_step` 并发无行锁 —— 两个签署者同时签，**后写的把先写的签名覆盖掉** |
-| `TODO-094` | 🔴 | 二次认证接受**任意** AD 凭据，不校验「就是操作者本人」 |
-| `TODO-095` | 🟢 | `GET /deliverables?sign_status=` 接受任意字符串 |
 | `TODO-096` | 🟢 | 新工作流业务错误码未在 OpenAPI `responses=` 声明 |
-| `TODO-097` | 🟢 | MSW edits mock 忽略 `limit/offset` |
 | `TODO-098` | 🟢 | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 |
 | `TODO-100` | 🟢 | 下一轮 review **必须**覆盖的未深审部分（复审追问 2） |
 | `TODO-105` | 🟡 | `streams.source`（4 值 · 录入通道）与 `streams.source_type`（13 值 · 产出方式）长期是否合并 |
@@ -71,8 +64,6 @@
 | `TODO-120` | 🟢 | e2e 进批末闸门的**触发条件** |
 | `TODO-128` | 🟡 | 全测试迁移到 `strict_client` —— 默认 client **测不到守卫缺陷** |
 | `TODO-129` | 🟡 | 物流面**之外**的模块守卫覆盖审计 |
-| `TODO-130` | 🟢 | `user_project_service.py` 的既有 ruff 债（F821 / UP035 / UP037） |
-| `TODO-131` | 🔴 | 部署前置 —— 各环境必须先 seed 授权行，否则**全站物流 404** |
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
 | `TODO-139` | ⚪ | 物流来源 vs 计算来源是不是**同一个概念** |
 | `TODO-141` | 🟡 | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） |
@@ -94,7 +85,7 @@
 | `TODO-170` | 🟠 | `report_definitions.project_id` 是**死字段**（数据模型说项目级 · 授权说创建人级） |
 | `TODO-177` | 🟢 | **公司级模板（`project_id IS NULL`）当前不可执行**（已知限制） |
 | `TODO-184` | 🟢 | `GET /report/styles` 的 `project_id` 是**死参数** |
-| `TODO-192` | 🔴 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** |
+| `TODO-192` | 🟠 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批） |
 | `TODO-196` | 🟡 | DMC 专用组分的 CAS 号**待工艺室签字**（P10-C · T4 引入） |
 | `TODO-198` | 🟠 | 「待办 500ms 预算」测的是 **pytest harness 开销**，不是查询 ⇒ ⇒ 车道假红 |
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
@@ -517,53 +508,6 @@ Python `str.__hash__` 默认按进程随机加盐（`PYTHONHASHSEED`），多 wo
 - **归属**：P9A-LCK 或独立修复；**不在 P9-Prep 修**（改动面在 P7 已验收代码）
 - **严重度**：HIGH（并发正确性，且失败无声 —— 单进程测试全绿）
 
-## TODO-048: RECORD_TYPE_REGISTRY 名不副实 —— 它不是 finalize 的支持清单
-
-`pcs-backend/app/services/calc_lineage.py:68` 的 `RECORD_TYPE_REGISTRY: dict[str, type]`
-看起来像「`finalize_calc_record` 支持哪些 record 类型」的清单。**它不是。** 2026-10-19 实测：
-
-| 查什么 | 结果 |
-|---|---|
-| `finalize_calc_record` 体内引用注册表几次？ | **0 次** —— 它靠鸭子类型（`record.record_hash = ...`），从不查注册表 |
-| `app/` 里除定义与 `__all__` 外的消费者？ | **0 个** —— 只有测试断言成员与数量 |
-
-**为什么有害**：`CostEstResult` 在注册表里 ⇒ 读者以为它被 finalize 支持 ⇒
-实际调用会抛 `AttributeError`（该表无 `record_hash` 列）。
-目前靠 `app/services/cost_est/cost_est_persist_service.py:15` 的一句注释挡着 ——
-**防线是注释不是代码**，而「注释防不住已进过记录的 bug」这条已进 cerebrum。
-
-**裁定方向**（待 P9A 或独立修复）：
-① `finalize_calc_record` 开头加显式校验：目标对象无 `record_hash` 列时抛带类型名的
-   明确异常，取代裸 `AttributeError`；② 在注册表 docstring 里写明它是「名称 → 类」映射，
-   **不表示 finalize 支持**。
-
-⚠️ **不要加「registry ⇒ 有 record_hash 列」的一致性测试** —— 那是**不存在的不变式**，
-加了会立刻红在 `CostEstResult` 上。
-
-- **发现**：2026-10-19，P9-Prep 裁决会澄清注册表语义时
-- **归属**：P9A（`cost_est_results` 补列时一并处理）或独立修复
-- **严重度**：MEDIUM（当前无 bug，但给出假安全感；首次误用会抛 AttributeError 而非静默）
-- **关联**：ADR-0048 §⑥ 语义澄清块
-
-## TODO-049: two_phase_persist.py 的两处注释与代码不符
-
-`pcs-backend/app/services/pipe/two_phase_persist.py:6-8` 写着：
-
-- 「TwoPhaseResult 模型无 record_hash 列」
-- 「finalize_calc_record 调用 RECORD_TYPE_REGISTRY，TwoPhaseResult 未注册」
-
-**两句都不成立**（2026-10-19 实测）：该表**有** `record_hash` 列
-（P4-TASK0 补的，模型注释自陈「接入 calc_lineage 收口」），且 `TwoPhaseResult`
-**在注册表的 21 条里**。第二句还叠了一个错误前提：`finalize_calc_record`
-**从不查注册表**（见 TODO-048）。
-
-- **发现**：2026-10-19，P9-Prep 裁决会核实「two_phase 是否需要补 updated_at」时
-- **归属**：独立修复（与三条裁决无耦合，**不阻塞 P9A 开工**）
-- **严重度**：LOW（注释误导，但该表已登记且有列，无实际缺陷）
-- **关联**：TODO-048
-
----
-
 ## TODO-055: `RECORD_TYPE_REGISTRY` 的键风格不统一（P9A B4a 登记）
 
 `app/services/calc_lineage.py:68` 的注册表键混用两种风格：
@@ -581,23 +525,6 @@ P9A B4a 的 `POST /records/{module}/{id}/...` **直接以该注册表的键作�
 - **归属**：独立一轮（改注册表键 + 全部调用方 + 迁移注释同步）
 - **严重度**：LOW（功能无缺陷 —— 两种写法都能解析；代价是 URL 形状不统一）
 - **关联**：TODO-048（同一注册表的另一处语义问题）
-
----
-
-## TODO-056: `NumberingTemplate.segments_json` 的 ORM 标注是错的（`Mapped[dict]`）
-
-真实内容是**列表**（P2 计划设计 §3.5 的示例 `["project_no","-","doc_type","-","seq"]`），
-但模型标注成 `Mapped[dict]`。P9A B1 的 `_allocate_doc_no` 因此在自己的代码里用
-`Any` 绕过（改那个标注会牵动别的消费者，且不在 P9A 范围）。
-
-按 CLAUDE.md「发现无关缺陷要说、不要顺手改」登记在此。
-下一个碰这个字段的人请顺手改掉标注并补一条断言（内容是 list）。
-
-- **发现**：2026-10-20，P9A B1
-- **归属**：独立修复（一个标注 + 一条断言）
-- **严重度**：LOW（无运行期缺陷；只误导 mypy 与下一个消费者）
-
----
 
 ---
 
@@ -742,61 +669,6 @@ typecheck）。优先迁「零消费方」的（它们连棘轮都判死，会�
 SPEC §7.20 的「角色分配」标 ⏳；
 ③ 独立 ADR 的**编号与立项时机**待定（下一批开工前立）。
 
-## TODO-093: `sign_step` 并发无行锁 —— 两个签署者同时签，**后写的把先写的签名覆盖掉** 🔴
-
-**What:** `DeliverableService.sign_step`（`deliverable_service.py:694` 起）对
-`DeliverableVersion` 的读-改-写（`signature_summary_json` 整列覆盖）**没有行锁**：
-两个同角色用户（或一次重试）几乎同时签同一步 ⇒ READ COMMITTED 下都通过
-`_assert_step_order` ⇒ 各自基于读到的旧快照重建整列 ⇒ **后提交者把先签者的
-签名条目从版本快照里抹掉**——而 `audit_logs` / `workflow_progress` 两条都留着 ⇒
-**签署证据（快照）与审计轨迹永久不一致**。同文件编号路径已经用
-`SELECT ... FOR UPDATE`（:706），`sign_step` 没跟上。
-
-**Why:** 签名快照是**法定签署证据**；静默丢一条比报错严重得多。P9B-2 整批评审
-（2026-10-29，`docs/ce-code-review/20261028-074842-e15c26e8/`）由 adversarial 提出、
-验证者经**出处核查**判为 **pre-existing**（base `346c696` 的 :694 即如此，本批只加了
-`reason` 字段）⇒ 不阻塞 P9B-2，但**必须跟踪**。
-
-**Pros:** 按编号路径同款：`select(DeliverableVersion).where(...).with_for_update()`
-先锁行再校验 ⇒ 第二个签署者阻塞到第一个提交后吃 409。补一个双会话并发签测试。
-
-**Cons:** 无意义冲突窗口变窄（可忽略）；测试要起两个并发事务。
-
-**Context:** 评审报告 finding #2（REJECTED-as-pre-existing，证据链见该 run 的
-`validator-verdicts.json`）。**归属：** 下一批签署流程修复；**触发条件：** 任何时候
-（真实缺陷，双人签署即可能触发）。
-
-## TODO-094: 二次认证接受**任意** AD 凭据，不校验「就是操作者本人」 🔴
-
-**What:** `verify_secondary_auth`（`services/secondary_auth.py:61`）用客户端提交的
-`secondary_username`/`secondary_password` 直接 LDAP bind，**从不与操作者身份比对**
-（`actor.username` 在调用点就有，`deliverables.py:382` 原样转发未校验）⇒
-代录客户批准（ADR-0007 路径 B「重输本人 AD 密码」）可以用**任何人的**有效凭据通过
-⇒ 审计行（`SIGN_2FA_FALLBACK`，`resource_id=username`）指向**被借用的账号**，
-污染的恰是代录规则要建立的证据链。门现在证明的是「调用者知道某个密码」，
-不是「调用者就是他声称的人」。
-
-**Why:** 认证强度塌缩 + 审计指向错误 ⇒ 两层都失守。P9B-2 整批评审 finding #3，
-验证者经**出处核查**判 **pre-existing**（`77d2e78` / P9A 引入 `secondary_auth.py`
-全 76 行，本批 diff 未触及）⇒ 不阻塞 P9B-2，但**必须跟踪**。
-
-**Pros:** bind 前加一道：`secondary_username != actor.username` ⇒ 401
-`SECONDARY_AUTH_FAILED`（报错文案保持笼统，不泄漏是哪一步失败）。
-
-**Cons:** 几乎无（共享/服务账号被用于代录的场景本就该被拒）。
-
-**Context:** 评审报告 finding #3（REJECTED-as-pre-existing）。与 TODO-076 的
-fail-open、mock 登录生产守卫共同构成代录面，见报告 Residual risks。
-**归属：** P9B-3 或安全加固批；**触发条件：** 任何时候（真实缺陷）。
-
-## TODO-095: `GET /deliverables?sign_status=` 接受任意字符串 🟢
-
-**What:** 列表端点对 `sign_status` 查询参数不做词表校验（deliverables.py:126 →
-service 裸 `==` 比对 PG 原生枚举列）⇒ 传非法值时的行为介于「静默空表」与
-「DB 查询错误」之间（未实测）。**Pre-existing**（P9B-2 评审 api-contract 登记）。
-
-**Fix 方向:** Pydantic `Literal`/枚举参数化 ⇒ 非法值 422 + 一条负向测试。
-
 ## TODO-096: 新工作流业务错误码未在 OpenAPI `responses=` 声明 🟢
 
 **What:** 422 `RECORD_APPROVAL_MATRIX_NOT_BOUND` / 403 `APPROVAL_SELF_REVIEW_FORBIDDEN` /
@@ -805,14 +677,6 @@ service 裸 `==` 比对 PG 原生枚举列）⇒ 传非法值时的行为介于�
 **Pre-existing、族群一致**（全部 workflow 端点都这样）⇒ 要做就整族做。
 
 **Fix 方向:** 批量补 `responses={4xx: {"model": ErrorResponse}}` + baseline 滚动。
-
-## TODO-097: MSW edits mock 忽略 `limit/offset` 🟢
-
-**What:** `GET /records/:module/:record_id/edits` 的 mock（signFlow.ts）不认分页参数，
-而同批已把 audit-logs mock 修成认分页 ⇒ 未来的分页 UI 在 dev 里静默看到未分页种子。
-当前调用方不传分页 ⇒ 无可观察漂移。**Pre-existing**（P9B-2 评审 api-contract 登记）。
-
-**Fix 方向:** 照 audit-logs mock 的 `slice(offset, offset+limit)` 同款补上。
 
 ## TODO-098: `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 🟢
 
@@ -1059,39 +923,6 @@ fixture 把 `UserProjectService.check_user_project_access` **mock 成永远 True
 「项目归属从哪来」⇒ 审计工作量比「加一行守卫」大。
 
 **归属**：独立技术债。
-
-## TODO-130: `user_project_service.py` 的既有 ruff 债（F821 / UP035 / UP037） 🟢
-
-**现状**（2026-11-09 顺带发现 · **非本批引入**）：
-`uv run ruff check app/services/user_project_service.py` 报 3 条 ——
-`F821 Undefined name 'datetime'`（`_now()` 的返回标注 `"datetime.datetime"` 而
-`datetime` 未导入）、`UP035`（`Sequence` 应从 `collections.abc` 导入）、
-`UP037`（多余的引号）。
-
-⚠️ 本批**只**在同文件追加了新函数 ⇒ 按「不顺手改无关代码」的纪律**没动**它们。
-
-**归属**：独立技术债（顺手可修，但别混进功能批）。
-
-## TODO-131: 部署前置 —— 各环境必须先 seed 授权行，否则**全站物流 404** 🔴
-
-**现状**（2026-11-09 · P9B-4 紧急批次 T0 的结论）：补上物流面项目守卫后，
-**任何没有 `UserProject` 授权行的用户访问任何物流端点都 404**。
-
-⇒ 仓里**没有一条能持续产生授权行的路径**（除了 SYSTEM_ADMIN only、
-前端无页面的 `POST /user-projects/grant`）⇒ 本批交付了两条：
-① `POST /projects` ⇒ **自动授权创建者**；② `scripts/seed_user_project_access.py`
-（幂等，**用户不在 `users` 表时建行**）。
-
-⚠️ **mock 登录不落 `users` 表**（ADR-0046 §③b）⇒ dev 环境的 alice / bob /
-carol / dan **必须靠 seed 脚本**拿到授权 ⇒ **上线前每个环境跑一次**：
-
-```bash
-cd pcs-backend
-uv run python scripts/seed_user_project_access.py --username alice --project <该环境的项目 UUID>
-```
-
-⚠️ **生产库的用户必须先在 `users` 表里存在**（FK 约束）⇒ 走真实登录路径即可。
-
 
 ## TODO-138: `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 🟡
 
@@ -1708,7 +1539,7 @@ if scope is None:
 
 ---
 
-## TODO-192: **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** 🔴
+## TODO-192: **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批）🟠
 
 **来源**：`ce-code-review` 审 P10-F 整批（43 commit · base `2618f46`）⇒ ⇒
 **10 个评审员全部返回**（correctness · security · adversarial · testing ·
@@ -2341,7 +2172,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（117 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（126 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2465,3 +2296,12 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-158` | 报表审计哈希的**根因未闭环**（bug-2165 的残余）⇒ ⇒ ✅ 已闭（2026-11-17 · `cebf48d` · 端点改读 `content_hash` · A1 裁决 · E2E-009 的 xfail 已去掉） | 2026-11-17 |
 | `TODO-161` | 管道链计算**在运行时写配置表**（占位管级 `CS-STD`）⇒ ⇒ ✅ 已闭（2026-11-17 · `062110a` · 改「迁移种子 + lifespan 幂等 ensure」⇒ 请求路径不再写配置主表） | 2026-11-17 |
 | `TODO-197b` | 「待我审核」队列需要**「拒绝」动作** ⇒ ⇒ ✅ 已闭（2026-11-24 · P10-J · T2 · 人裁四问全定 · 退回 DRAFT + 被退回标记 · 迁移 `p10_005` + `POST /report-builder/definitions/{def_id}/reject`） | 2026-11-24 |
+| `TODO-131` | 部署前置 —— 各环境必须先 seed 授权行，否则**全站物流 404** ⇒ ⇒ ✅ 已闭（机制已交付：`POST /projects` 自动授权创建者 + `scripts/seed_user_project_access.py`（幂等 · 用户不在 `users` 表时建行）⇒ ⇒ ⇒ **每环境上线前跑一次**的步骤落在 `docs/deploy-prerequisites.md` §②（那是**清单**的事 · 不是台账的事）⇒ ⇒ ⇒ 2026-12-01 在开发库 `pcs` 实跑过：幂等（users 4→4 · user_projects 4→4 · 重复授权 0）） | 2026-12-01 |
+| `TODO-093` | `sign_step` 并发无行锁 ⇒ 后写的把先写的签名覆盖掉 ⇒ ✅ 已闭（2026-12-01 · `862bbc02` · 读 `DeliverableVersion` 改用 `SELECT ... FOR UPDATE` ⇒ ⇒ ⇒ 第二个签署者阻塞到第一个提交后**重读**新快照 ⇒ ⇒ ⇒ 配 **PG 车道**并发用例（真库 · 隔离 schema · 两个连接 · 判据=快照条数==审计条数）） | 2026-12-01 |
+| `TODO-094` | 二次认证接受**任意** AD 凭据 ⇒ ✅ 已闭（2026-12-01 · `862bbc02` · `verify_secondary_auth` 新增**必填** `expected_username`（从 token 取 ⇒ 客户端改不了）⇒ ⇒ ⇒ 对不上 ⇒ 401 且不打 LDAP ⇒ ⇒ ⇒ 文案与「密码错」逐字相同 ⇒ ⇒ ⇒ 守卫 5 例 unit + 1 例 API 边界） | 2026-12-01 |
+| `TODO-095` | `GET /deliverables?sign_status=` 接受任意字符串 ⇒ ✅ 已闭（2026-12-01 · `862bbc02` · 改成**枚举参数** ⇒ ⇒ ⇒ 非法值 **422**（行为确定）⇒ ⇒ ⇒ 契约产物已同步（openapi.json + 前端 snapshot + api.d.ts）） | 2026-12-01 |
+| `TODO-048` | `RECORD_TYPE_REGISTRY` 名不副实 —— 它不是 finalize 的支持清单 ⇒ ✅ 已闭（2026-12-01 · `862bbc02` · ① 守卫（`_require_record_hash_column` → 带模型名的 `TypeError`）本就在 ⇒ ⇒ ⇒ ② 补注册表 docstring：**它只是「名字 → 类」的映射** ⇒ ⇒ ⇒ 补 2 例（缺列报错 · 注册表形状）） | 2026-12-01 |
+| `TODO-049` | `two_phase_persist.py` 的两处注释与代码不符 ⇒ ✅ 已闭（2026-12-01 · `862bbc02` · 改成实测口径：`record_hash` 列**已存在**（P4-TASK0 补）· `TwoPhaseResult` **在**注册表 21 条里 · `finalize_calc_record` **从不查**注册表） | 2026-12-01 |
+| `TODO-056` | `NumberingTemplate.segments_json` 的 ORM 标注是错的（`Mapped[dict]`）⇒ ✅ 已闭（2026-12-01 · `862bbc02` · 改成 `Mapped[list[str]]`（**零迁移**）⇒ ⇒ ⇒ consumer 不用再拿 `Any` 绕过 ⇒ ⇒ ⇒ 补「内容是 list」的断言） | 2026-12-01 |
+| `TODO-130` | `user_project_service.py` 的既有 ruff 债（F821 / UP035 / UP037）⇒ ✅ 已闭（2026-12-01 · `862bbc02` · 该文件**现在 ruff 全绿**（另修 E501 ×3 + B904）⇒ ⇒ ⇒ F821：`_now()` 的标注 `"datetime.datetime"` 引用的 `datetime` **没导入** ⇒ ⇒ ⇒ 提到模块级） | 2026-12-01 |
+| `TODO-097` | MSW edits mock 忽略 `limit/offset` ⇒ ⇒ ✅ 已闭（2026-12-01 · 与 `/audit-logs` mock 同款：`items` 走 `slice(offset, offset+limit)` · `total` 仍是**总数**（与后端 `RecordEditsResponse` 同口径）⇒ ⇒ ⇒ 守卫 1 例 · **变异验证**：去掉 slice ⇒ 该例红） | 2026-12-01 |
