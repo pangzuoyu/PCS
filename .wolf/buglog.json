@@ -7820,6 +7820,23 @@
       ],
       "id": "bug-2253",
       "timestamp": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "severity": "medium",
+      "error_message": "TODO 台账的「已关闭 N 条」与两张索引表对不上（声明 108 · TODOS.md 的表 117 unique · 归档的表 105 unique）⇒ ⇒ ⇒ 且 open 表里留着 3 条**已关闭**的条目（060/172/175）· 漏列 3 条真开着的（047/048/049）· closed 表里 TODO-121 重复一行",
+      "file": "TODOS.md",
+      "root_cause": "**两份索引表 = 两份真相** ⇒ scripts/slim_todos.py 对两张表都做「合并」⇒ 手工关闭条目时只改 TODOS.md 的表 ⇒ 归档的表永远是旧的 ⇒ 且「已关闭」这个事实**只靠状态行/标题里的 ✅ 判定** ⇒ 与表里的事实脱节 ⇒ 叠加出：声明数字没人算 · open 表残留 · 漏列 · 重复编号",
+      "fix": "已修：① 口径定死（已关闭 = closed 表里匹配 TODO-\\d+[a-z]? 的 unique 编号；还开着 = 正文里标题以编号开头 ∧ 不在已关闭集合里）② 归档的第二张索引表删掉 ⇒ 唯一真相源 = TODOS.md 文末那张；slim_todos.py 改从 TODOS.md 自己读既有行、且不再写归档索引 ③ 头部数字由脚本重算 ④ 新闸门 scripts/check_todo_ledger.py（8 条判据 + 自测 16 passed）接进 check_docs_complete.sh 第 ⑥ 档 ⑤ 顺带修 4 处漂移（3 条已闭残留移出 open 表并搬进归档 · 3 条漏列补进 open 表 · TODO-121 重复行改范围写法 · 归档老格式标题纳入 C8）",
+      "fix_commit": "8ec94bdb",
+      "tags": [
+        "TODO-217",
+        "TODO-218",
+        "台账",
+        "假绿",
+        "闸门"
+      ],
+      "id": "bug-2254",
+      "timestamp": "2026-12-01T00:00:00.000Z"
     }
   ]
 }

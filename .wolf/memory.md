@@ -4596,3 +4596,23 @@
 | 08:20 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md | expanded (+7 lines) | ~181 |
 | 08:29 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-11-30-p10c-image.md | inline fix | ~36 |
 | 09:10 | TODO-216 闭合（flash golden fixture 迁 `data/` + **AST 架构守卫**） + 顺带修上一批的**陈旧守卫**（bug-2253）+ 登记 TODO-217（台账计数漂移） | pcs-backend/app/services/flash/saturation_helper.py · pcs-backend/data/golden_saturation_w_ashrae.json · pcs-backend/tests/architecture/test_no_runtime_tests_path.py · pcs-backend/tests/scripts/test_compose_test_profile.py · docker-compose.yml · TODOS.md | ✅ 真镜像内调用 0.014760495（修复前必 FileNotFoundError）· 守卫 3 passed（含**变异自证**） · compose 守卫 12 passed · 文档闸 exit 0 · 后端全量 6257 passed · 166 skipped · 1 xfailed · bug-2252/2253 | ~31k |
+| 08:37 | Created scripts/check_todo_ledger.py | — | ~2396 |
+| 08:37 | Edited scripts/check_todo_ledger.py | 2→2 lines | ~19 |
+| 08:37 | Edited scripts/check_todo_ledger.py | 2→4 lines | ~72 |
+| 08:41 | Edited TODOS.md | inline fix | ~44 |
+| 08:42 | Edited scripts/check_todo_ledger.py | 4→9 lines | ~130 |
+| 08:42 | Edited scripts/check_todo_ledger.py | 5→3 lines | ~47 |
+| 08:42 | Edited scripts/slim_todos.py | modified is_entry() | ~350 |
+| 08:42 | Edited scripts/slim_todos.py | expanded (+6 lines) | ~169 |
+| 08:42 | Edited scripts/slim_todos.py | modified exists() | ~117 |
+| 08:42 | Edited scripts/slim_todos.py | modified parse_closed_rows() | ~339 |
+| 08:42 | Edited scripts/slim_todos.py | 27→24 lines | ~260 |
+| 08:43 | Edited scripts/slim_todos.py | modified splitlines() | ~264 |
+| 08:44 | Created pcs-backend/tests/scripts/test_check_todo_ledger.py | — | ~2877 |
+| 08:45 | Edited scripts/check_todo_ledger.py | 4→6 lines | ~101 |
+| 08:45 | Edited scripts/check_docs_complete.sh | expanded (+15 lines) | ~124 |
+| 08:47 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-todo217.md | — | ~676 |
+| 08:51 | Edited scripts/check_todo_ledger.py | modified _table_rows() | ~3994 |
+| 08:52 | Created scripts/check_todo_ledger.py | — | ~2328 |
+| 08:53 | Edited scripts/slim_todos.py | 2→4 lines | ~50 |
+| 10:20 | TODO-217 闭合（TODO 台账的**一致性闸** + **单一真相源**） + 登记 TODO-218（`slim_todos.py` 仍会误归档） | scripts/check_todo_ledger.py · scripts/slim_todos.py · scripts/check_docs_complete.sh · pcs-backend/tests/scripts/test_check_todo_ledger.py · TODOS.md · docs/archives/TODOS-closed.md | ✅ 口径定死 + 归档第二张索引表**删掉** + 头部数字脚本算 + 新闸 **8 条**判据（自测 **17 passed**） + 文档闸第 ⑥ 档 exit 0 · 台账 **还开着 74 / 已关闭 118 / 归档 88** · 后端全量 6274 passed · 166 skipped · 1 xfailed · 11:55 · bug-2254 | ~38k |
