@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T11:32:42.899Z",
+    "lastScanned": "2026-12-01T12:34:08.725Z",
     "fileCount": 1569,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "9569d8dbe3ef68926712a3775e542d94928000a92404393237432fde09a8237b",
-    "storeUpdatedAt": "2026-12-01T11:32:42.913Z",
-    "rootHash": "7ff58e402bb806bf"
+    "renderedHash": "c50579ccc701e18d75783a98fe147e78bb242963a8f9ed9be7d3e561028c573b",
+    "storeUpdatedAt": "2026-12-01T12:34:08.739Z",
+    "rootHash": "853cada23972bd01"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12358,11 +12358,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 23531,
-      "hash": "abafe1a7264e1e21",
-      "size": 154921,
-      "mtimeMs": 1796098560972.4165,
-      "updatedAt": "2026-12-01T04:16:01.025Z",
+      "tokens": 24752,
+      "hash": "a035bb38ac07cda7",
+      "size": 163800,
+      "mtimeMs": 1796128448670.3186,
+      "updatedAt": "2026-12-01T12:34:08.725Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
