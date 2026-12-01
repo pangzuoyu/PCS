@@ -117,6 +117,7 @@
 | `TODO-214` | P10-C 观测栈的三条长期决策**升格为 ADR-0052** | 2026-11-30 |
 | `TODO-215` | 「每个前端路由都有手册落点」**有自动化闸**了（54 条路由逐条查锚点） | 2026-11-30 |
 | `TODO-212` | 生产镜像**从零重建 + 真镜像验证** ✅ 已闭（2026-12-01 · 查出并修 3 个缺陷）| 2026-12-01 |
+| `TODO-216` | `flash/saturation_helper.py` 的 golden fixture 迁 `data/` ✅ 已闭（2026-12-01）| 2026-12-01 |
 
 ---
 
@@ -4415,3 +4416,53 @@ UPDATE user_projects SET user_id = <派生 id> WHERE user_id = <遗留 id>;
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+
+---
+
+## TODO-216: `flash/saturation_helper.py` 的 golden fixture 迁 `data/` ✅ 已关闭（2026-12-01）
+
+**来源**：2026-11-30 · TODO-212 的**真镜像实测**（生产镜像起不来 ⇒ ⇒ ⇒ 顺藤摸到的同类）
+
+**现状**：`app/services/flash/saturation_helper.py:27-33` 的 `_FIXTURE_PATH` 指向
+`tests/services/psychro/fixtures/golden_saturation_w_ashrae.json`
+⇒ ⇒ ⇒ 而生产镜像的 `.dockerignore` **排除 `tests/`**
+⇒ ⇒ ⇒ ⇒ ⇒ **但它是懒加载**（`_load_golden_fixture()` 在函数里）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **导入不炸** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ **今天不炸的原因**：`verify_saturation_w` / `get_golden_saturation_w_kg_kg`
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **只被测试调用**（`tests/services/psychro/…`）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+
+**为什么现在不修**：它**不阻塞**镜像启动 ⇒ ⇒ ⇒ ⇒ ⇒ 而 TODO-212 的镜像重建
+⇒ ⇒ ⇒ ⇒ ⇒ 已经在跑 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ **单独一批**做（跟 TODO-212 的**构建**解耦 ⇒ ⇒ ⇒ 免得构建被改动打断）
+
+**要做的**：fixture 迁 `pcs-backend/data/`（与 TODO-212 修的那个**同落点**）
+⇒ ⇒ ⇒ service 与单测共用同一份 ⇒ ⇒ ⇒ 顺手扫一遍 `app/` 里**还有没有**别的
+「运行时读 `tests/`」⇒ ⇒ ⇒（TODO-212 修的那两处已扫过 ⇒ ⇒ ⇒ 但**全仓**只扫了
+`app/services/pipe` 与 `app/services/flash` ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+
+**闭合记录（2026-12-01）**：
+
+| 项 | 落地 |
+|---|---|
+| fixture 迁移 | `git mv tests/services/psychro/fixtures/golden_saturation_w_ashrae.json` → `pcs-backend/data/golden_saturation_w_ashrae.json` |
+| service | `app/services/flash/saturation_helper.py` 的 `_FIXTURE_PATH` → `parents[3] / "data" / …` |
+| 单测 | `tests/services/flash/test_saturation_helper.py` + `tests/services/psychro/test_saturation_water_content_service.py` 共用同一份 |
+| **架构守卫** | `tests/architecture/test_no_runtime_tests_path.py` —— **AST** 判据（扫 `app/**/*.py`，凡「路径拼接」节点里出现 `"tests"` / `"tests/…"` ⇒ ⇒ ⇒ 报红）⇒ ⇒ ⇒ docstring 里**提到** `tests/…`（当出处引用）**不算** ⇒ ⇒ ⇒ 附**自测**（喂造出来的违规代码 ⇒ ⇒ ⇒ 判据必须报出来）⇒ ⇒ ⇒ **这一类不许再复发** |
+| 真镜像实测 | 镜像重建 exit 0 ⇒ ⇒ ⇒ 镜像内 `/app/data/golden_saturation_w_ashrae.json` **在** · `/app/tests` **不存在** ⇒ ⇒ ⇒ `get_golden_saturation_w_kg_kg(20.0, 101.325)` = **0.014760495**（修复前此处必是 FileNotFoundError）|
+| buglog | `bug-2252` |

@@ -208,7 +208,7 @@ printf '%s' "$METRICS_TOKEN" > deploy/prometheus/secrets/metrics_token
 |---|---|---|---|---|
 | 1 | 🔴 **镜像根本起不来** | `PressureDropInputError: fittings K 值表 fixture 缺失` | `app/services/pipe/pressure_drop_service.py` 的 `_K_TABLE` 是**模块级常量** ⇒ ⇒ ⇒ **导入期**就读 `tests/…/fixtures/fittings_k_default.json` ⇒ ⇒ ⇒ 而 `.dockerignore` **排掉 `tests/`** ⇒ ⇒ ⇒ ⇒ ⇒ 整个 app ImportError | fixture 迁 **`data/`**（仓库既有的**运行时数据**落点）· service 与单测共用同一份 |
 | 2 | 🔴 **compose 的 migrate/seed 挂死 6 分钟** | 容器内 `uv run` 停在 `futex_do_wait`（等 `/opt/uvcache` 的**缓存锁**）| `uv run` 要**校验 / 同步**环境 ⇒ ⇒ ⇒ 要动缓存 ⇒ ⇒ ⇒ 而容器网络到 pypi 镜像**被限速**（P10-C 坑 #2）| 两个一次性写者**直用镜像里装好的 venv**（`/opt/venv/bin/…`）⇒ ⇒ ⇒ 与 Dockerfile 自己的原则一致 |
-| 3 | 🟡 **同类第二处** | —— | `app/services/flash/saturation_helper.py` 也读 `tests/` 里的 golden fixture（**懒加载** ⇒ ⇒ ⇒ 导入不炸 ⇒ ⇒ ⇒ 但生产路径一旦调用就炸）| **TODO-216**（不阻塞启动 ⇒ ⇒ ⇒ 单独一批）|
+| 3 | 🟡 **同类第二处** | —— | `app/services/flash/saturation_helper.py` 也读 `tests/` 里的 golden fixture（**懒加载** ⇒ ⇒ ⇒ 导入不炸 ⇒ ⇒ ⇒ 但生产路径一旦调用就炸）| ✅ **已闭**（2026-12-01 · fixture 迁 `data/`）⇒ ⇒ ⇒ **并加了架构守卫**（`tests/architecture/test_no_runtime_tests_path.py` ⇒ ⇒ ⇒ AST 判据 ⇒ ⇒ ⇒ 「`app/` 里不许有指向 `tests/` 的路径拼接」）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 复发即红 |
 
 ⇒ ⇒ ⇒ ⇒ ⇒ **共同教训**：**dev 通道（挂载源码）验证不了生产镜像**
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
