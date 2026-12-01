@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T13:58:18.873Z",
-    "fileCount": 1576,
+    "lastScanned": "2026-12-01T14:00:59.049Z",
+    "fileCount": 1577,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "9453b28a2a6a44247d7d1873b156566321a0d2316893a6e45e72f29ee47d3aa9",
-    "storeUpdatedAt": "2026-12-01T13:58:18.888Z",
-    "rootHash": "ce51a61a3ecb97c1"
+    "renderedHash": "8e7ca8bb410af299f63bd309c185b31a3be73e838c162730380a7356ee0a2ed5",
+    "storeUpdatedAt": "2026-12-01T14:00:59.063Z",
+    "rootHash": "bc5205606a75dde6"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -57068,6 +57068,38 @@
       "mtimeMs": 1796131140934.0486,
       "updatedAt": "2026-12-01T13:19:00.983Z",
       "source": "hook"
+    },
+    "pcs-backend/tests/models/test_nulls_not_distinct_pg.py": {
+      "description": "`postgresql_nulls_not_distinct` 的**真库**守卫（PG 车道 · TODO-207）。",
+      "tokens": 1049,
+      "hash": "759e5c04a03ad8c0",
+      "size": 4664,
+      "mtimeMs": 1796133658991.0493,
+      "updatedAt": "2026-12-01T14:00:59.049Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_lane_url",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 42,
+          "tokens": 96
+        },
+        {
+          "name": "_expected",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 58,
+          "tokens": 162
+        },
+        {
+          "name": "test_every_nulls_not_distinct_constraint_exists_on_real_postgres",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 109,
+          "tokens": 518
+        }
+      ]
     }
   }
 }

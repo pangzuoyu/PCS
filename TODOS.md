@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 133 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 134 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（67 条）⇒ ⇒ **已关闭**的 133 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（66 条）⇒ ⇒ **已关闭**的 134 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -82,7 +82,6 @@
 | `TODO-196` | 🟡 | DMC 专用组分的 CAS 号**待工艺室签字**（P10-C · T4 引入） |
 | `TODO-198` | 🟠 | 「待办 500ms 预算」测的是 **pytest harness 开销**，不是查询 ⇒ ⇒ 车道假红 |
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
-| `TODO-207` | 🟠 | `postgresql_nulls_not_distinct` 的约束在 SQLite **不生效** ⇒ ⇒ 默认车道照绿、真库 500 |
 | `TODO-208` | 🟡 | P10-J-T1 的 **admin 候选腿**（`GET /workspaces`）**未在浏览器通道验过** |
 | `TODO-209` | 🟠 | 裸载荷棘轮**已顶满基线** ⇒ ⇒ **下一批新增端点必须跑覆盖率脚本** |
 | `TODO-211` | 🟠 | 「测试报告页」的**页面形态待裁** ⇒ ⇒ **本批不实现** |
@@ -1707,28 +1706,6 @@ PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导�
 
 ---
 
-## TODO-207: `postgresql_nulls_not_distinct` 的约束在 SQLite **不生效** ⇒ ⇒ 默认车道照绿、真库 500 🟠
-
-**来源**：2026-11-24 · plan-eng-review · P10-J-T1 评审
-
-**现状**（实测）：
-
-| 事实 | 位置 |
-|---|---|
-| `UniqueConstraint("project_id", "name", postgresql_nulls_not_distinct=True)` ⇒ **Postgres 拒两条同名 NULL 行，SQLite 允许** | `pcs-backend/app/models/report.py:210-217`（ORM 注释明写「不加 NULLS NOT DISTINCT 就能有两个同名公司级定义」）|
-| ⇒ ⇒ ⇒ **默认单测车道（内存 SQLite）照绿，真库直接 500** | — |
-| 同仓已有同类假绿前科：`config_energy_conversion_factors` 的 4 个列从未迁移（bug-137）| `docs/PCS-UI-SPEC.md` 相关记录 |
-
-**人裁（2026-11-24）**：P10-J-T1 **只加 1 条 PG 用例**钉住这一处 ⇒ ⇒ ⇒
-**其余表上的同类约束没人管** ⇒ ⇒ ⇒ 本条另开
-
-**建议改法**：枚举出所有用了 `postgresql_nulls_not_distinct` 的表 ⇒ ⇒ ⇒
-给每条加一条 PG 车道断言（或一条统一的「NULLS 语义差异」守卫）
-
-**归属**：通用债务 · 与 P10-J-T1 无耦合
-
----
-
 ## TODO-208: P10-J-T1 的 **admin 候选腿**（`GET /workspaces`）**未在浏览器通道验过** 🟡
 
 **来源**：2026-11-25 · P10-J-T1 的浏览器回归（QA 报告
@@ -2062,7 +2039,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（133 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（134 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2202,3 +2179,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-023` | 计算函数签名约定写入 CLAUDE.md ⇒ ⇒ ✅ 已闭（2026-12-01 · 项目根 `CLAUDE.md` 新增「**计算函数的落库约定**」⇒ ⇒ ⇒ ⚠️ 复核发现**原文的前提已过期**：`@lineage()` 装饰器在 `app/` 里**零使用** ⇒ ⇒ ⇒ 生产收口**只有一条路** = `finalize_calc_record` ⇒ ⇒ ⇒ 文档按**实测口径**写（先 flush 再收口 · 缺列被拒 · ctx 块随事务回滚）） | 2026-12-01 |
 | `TODO-015` | lineage_ctx 事务回滚清理语义文档化 ⇒ ⇒ ✅ 已闭（2026-12-01 · `app/services/lineage.py::lineage_ctx` 的 docstring 写清：① ctx 块内写的血缘行**随事务一起回滚** ⇒ **不要手写清理** ② ctx 本身（ContextVar）**异常路径也一定 reset** ⇒ 不会泄漏 ③ **签名以本文件为准**（旧计划里的 `lineage_ctx(db, target_type, target_id)` 是**旧形状**）） | 2026-12-01 |
 | `TODO-120` | e2e 进批末闸门的**触发条件** ⇒ ⇒ ✅ 已闭（**触发条件已兑现**：①「连续 3 批里批末 QA 阶段发现 e2e 相关 bug」⇒ ⇒ ⇒ **真的发生了**（bug-2256 · E2E 车道红了三批才被发现）⇒ ⇒ ⇒ ⇒ 处置 = **E2E 车道进批末闸门**（`scripts/pytest_e2e.sh` · fail-closed）+ **TODO-222** 登记闸门清单） | 2026-12-01 |
+| `TODO-207` | `postgresql_nulls_not_distinct` 的约束在 SQLite **不生效** ⇒ ⇒ 默认车道照绿、真库 500 ⇒ ⇒ ✅ 已闭（2026-12-01 · 新增 **PG 车道**守卫 `tests/models/test_nulls_not_distinct_pg.py` ⇒ ⇒ ⇒ **从 ORM 自动枚举**（不是手抄清单 ⇒ 新增约束自动被覆盖）⇒ ⇒ ⇒ 断两件事：① 约束**在真库里存在吗**（缺 ⇒ **迁移漂移** · bug-137 同款）② **带 `indnullsnotdistinct` 标志吗**（不带 ⇒ 退化成普通 UNIQUE ⇒ 同名公司级行能插进去）⇒ ⇒ ⇒ 实测 4 处全过 ⇒ ⇒ ⇒ 台账闸 exit 0 · **PG 车道 51 passed**） | 2026-12-01 |

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T13:58:18.873Z
-> Files: 1576 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T14:00:59.049Z
+> Files: 1577 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1921,6 +1921,7 @@
 
 ## pcs-backend/tests/models/
 
+- `test_nulls_not_distinct_pg.py` — `postgresql_nulls_not_distinct` 的**真库**守卫（PG 车道 · TODO-207）。 (~1049 tok)
 - `test_report_models.py` — P8 报表 4 张表的 ORM 契约。 (~439 tok)
 - `test_sim_tower_model.py` — P3.x SIM-16: sim_tower_results 表 + COLUMN SUMMARY 解析 测试。 (~1470 tok)
 - `test_sim_unit_op_model.py` — P3.x SIM-15: sim_unit_op_results + 6 专用结果表 测试。 (~2888 tok)

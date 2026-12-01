@@ -4741,3 +4741,4 @@
 | 21:56 | Edited CLAUDE.md | expanded (+21 lines) | ~226 |
 | 21:56 | Edited CLAUDE.md | expanded (+11 lines) | ~329 |
 | 21:58 | Edited pcs-backend/app/models/config_domain.py | expanded (+11 lines) | ~306 |
+| 22:00 | Created pcs-backend/tests/models/test_nulls_not_distinct_pg.py | — | ~1049 |
