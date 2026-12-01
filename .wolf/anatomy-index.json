@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T14:13:50.816Z",
+    "lastScanned": "2026-12-01T16:44:43.661Z",
     "fileCount": 1578,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d5a0c0b5e0a7c80760310d1e82e848046169a00cccf54a3885417fdce9e8c631",
-    "storeUpdatedAt": "2026-12-01T14:13:50.831Z",
-    "rootHash": "2c4e86fae3a3f1a9"
+    "renderedHash": "03bdebdff01ffe77567b27f1473ac50f16d156a823f81e4592ac8a61c25fc5d9",
+    "storeUpdatedAt": "2026-12-01T16:44:43.675Z",
+    "rootHash": "53672970ca822222"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -56693,11 +56693,11 @@
     },
     "docs/release-checklist.md": {
       "description": "上线检查清单（**每个环境各跑一次** · P10-F · F5-T4）",
-      "tokens": 1400,
-      "hash": "9c694d1d6ebe1d5e",
-      "size": 8355,
-      "mtimeMs": 1796122185883.6943,
-      "updatedAt": "2026-12-01T10:49:45.936Z",
+      "tokens": 1648,
+      "hash": "7654ab757c27de31",
+      "size": 9830,
+      "mtimeMs": 1796143483609.1082,
+      "updatedAt": "2026-12-01T16:44:43.661Z",
       "source": "hook"
     },
     "docs/go-no-go-template.md": {
