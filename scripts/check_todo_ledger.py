@@ -74,6 +74,27 @@ ARCH_ID_RE = re.compile(
 OPEN_COUNT_RE = re.compile(r"还开着的条目\*\*（(\d+) 条）")
 CLOSED_COUNT_RE = re.compile(r"已关闭\*\*的 (\d+) 条")
 
+#: **闭合标记** —— open 条目的正文里出现它 ⇒ ⇒ ⇒ 这条**其实已经闭合**
+#: ⇒ ⇒ ⇒ 而索引表（唯一真相源）**没登记** ⇒ ⇒ ⇒ ⇒ 台账漂移。
+#:
+#: ① `**2026-11-17 关闭 · `cebf48d`**`（修复合入时写的）
+#: ② `### ✅ 2026-11-24 · **已裁 + 已落地**`（人裁后落地的裁决小节）
+#:
+#: ⚠️ **判据只用这两种「带日期 + 动作」的形状** ⇒ ⇒ ⇒ 不碰正文里随便一句
+#: 「已落地」（那可能是**兄弟条目**的 ⇒ ⇒ ⇒ 假阳性一片）。
+#: ⚠️ **必须带 `re.M`** ⇒ ⇒ ⇒ 否则 `^` 只匹配**整段开头**
+#: ⇒ ⇒ ⇒ `### ✅ <date> · **已裁 + 已落地**` 那个小节**根本匹配不到**。
+CLOSED_MARK_RE = re.compile(
+    r"\d{4}-\d{2}-\d{2}\s*关闭\s*·"
+    r"|^#{3,4}\s*✅\s*\d{4}-\d{2}-\d{2}\s*·.*(?:已裁|已落地|已闭)",
+    re.M,
+)
+
+#: **明知闭合却仍开着**的条目（正文里提到闭合标记，但**只闭了子项**）
+#: ⇒ ⇒ ⇒ 与 `scripts/slim_todos.py` 的 `KEEP_OPEN` **同一份名单**
+#: ⇒ ⇒ ⇒ 两条脚本对「哪些条目开着」的口径必须一致。
+KEEP_OPEN: frozenset[str] = frozenset({"TODO-143", "TODO-192"})
+
 OPEN_HEAD = "## 📋 还开着的条目"
 OPEN_TABLE_HEAD = "| 编号 | 严重度 | 条目 |"
 CLOSED_TABLE_HEAD = "| 编号 | 条目 | 关闭日期 |"
@@ -96,6 +117,9 @@ class Ledger:
     declared_closed: list[int] = field(default_factory=list)
     archive_ids: list[str] = field(default_factory=list)
     archive_has_index: bool = False
+    #: open 条目 ⇒ 它**自己**的正文（到下一个 `## ` 标题为止 ⇒ ⇒ ⇒
+    #: **不**含文末那张 closed 表）
+    body_texts: dict[str, str] = field(default_factory=dict)
 
 
 def _table_rows(section: str) -> list[tuple[str, str]]:
@@ -150,6 +174,22 @@ def parse_ledger(src_text: str, archive_text: str) -> Ledger:
 
     # ── 正文条目（标题以编号开头）────────────────────────────────────────
     led.body_ids = sorted({m.group(2) for m in HEAD_ID_RE.finditer(src_text)})
+
+    # ── 每条 open 条目**自己**的正文 ─────────────────────────────────────
+    # ⚠️ 边界 = **下一个 `## ` 标题** ⇒ ⇒ ⇒ 免得把文末那张 closed 表
+    # ⇒ ⇒ ⇒ 算进最后一条的正文里（那会让 C9 误报）。
+    _heads = [m for m in HEAD_ID_RE.finditer(src_text)]
+    for _i, _m in enumerate(_heads):
+        _num = _m.group(2)
+        _end = len(src_text)
+        for _n in _heads[_i + 1 :]:
+            _end = _n.start()
+            break
+        # 下一个 **同级或更高级**的 `## ` 标题才收尾（`###` 小节属于本条）
+        _nxt = re.search(r"^## ", src_text[_m.end() : _end], re.M)
+        if _nxt:
+            _end = _m.end() + _nxt.start()
+        led.body_texts.setdefault(_num, src_text[_m.start() : _end])
 
     # ── 头部声明的两个数字 ───────────────────────────────────────────────
     mo = OPEN_COUNT_RE.search(src_text)
@@ -222,6 +262,21 @@ def check(led: Ledger) -> list[str]:
         problems.append(
             f"C8 归档正文里的 `{num}` ⇒ ⇒ ⇒ **不在** closed 表里 ⇒ ⇒ ⇒ 索引漏了它"
         )
+
+    # C9 ⚠️ **正文已写闭合、却还在 open 表里** ⇒ ⇒ ⇒ 索引漏登记（台账漂移）
+    # ⚠️ 这是 C1~C8 **断不了**的盲区（那 8 条只断「表 vs 表」的自洽）
+    # ⇒ ⇒ ⇒ 本条断的是「**正文的事实** vs **索引的事实**」。
+    for num in sorted(open_set):
+        if num in KEEP_OPEN:
+            continue
+        body = led.body_texts.get(num, "")
+        m = CLOSED_MARK_RE.search(body)
+        if m:
+            problems.append(
+                f"C9 `{num}` 正文里写着「{m.group(0)[:40]}」⇒ ⇒ ⇒ "
+                "这条**其实已闭合** ⇒ ⇒ ⇒ 却还在 open 表里 ⇒ ⇒ ⇒ "
+                "⇒ ⇒ 在文末 closed 表加一行（唯一真相源）"
+            )
     return problems
 
 
