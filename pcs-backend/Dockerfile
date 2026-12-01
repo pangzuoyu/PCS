@@ -53,9 +53,16 @@
 #
 # ## 用法
 #
-#     docker build -t pcs-backend:local pcs-backend
+#     docker build --network host -t pcs-backend:local pcs-backend
 #     docker run --rm -p 8000:8000 -e SECRET_KEY=<>=32 字节> -e DATABASE_URL=... \
 #         pcs-backend:local
+#
+# ⚠️⚠️ **`--network host` 是必需的**（2026-12-01 · P10-F · F4 实测）：
+# 锁里的包体 URL 指的是 **`files.pythonhosted.org`**（官方域名 ⇒ ⇒ ⇒ 「不写死镜像源」）
+# ⇒ ⇒ ⇒ 而 docker build 默认走**bridge 网络** ⇒ ⇒ ⇒ 实测**从 bridge 拉不动
+# `files.pythonhosted.org`**（构建被静默中断）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **必须** `--network host`
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （`docker-compose.yml` 的 `build.network: host` **已经这么设了** ✔
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 但**手工 docker build** 这条命令以前没写 ⇒ ⇒ ⇒ ⇒ ⇒ 补上）。
 #
 # ⚠️ **不要**再 `--env-file pcs-backend/.env` ⇒ ⇒ 那正是把开发态（含
 # `PCS_ENABLE_MOCK_LOGIN=true`）灌进「生产镜像」的路径（评审 #1）⇒ ⇒ ⇒

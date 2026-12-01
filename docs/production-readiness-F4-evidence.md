@@ -132,6 +132,24 @@ $ cd pcs-backend && uv run pytest -m visual -q      # 像素级渲染（需 pdft
 `Image.getdata()`（Pillow 13 弃用 / **Pillow 14 移除**）⇒ ⇒ ⇒ 改成 `tobytes()`
 （"L" 模式下一像素一字节 ⇒ ⇒ ⇒ 语义等价）⇒ ⇒ ⇒ 免得下次升 pillow 时这个用例先炸。
 
+#### ⚠️ 锁文件的**卫生**（本批顺手修掉的一条**旧债**）
+
+`uv lock` 在本机只能走**镜像**（`pypi.org/simple` 不可达）⇒ ⇒ ⇒ 写出来的锁：
+
+| 问题 | 后果 | 处置 |
+|---|---|---|
+| `registry` 与**所有包体 URL** 指着 `mirrors.aliyun.com` | 违反「**不写死镜像源**」⇒ ⇒ ⇒ 且 **`docker build --frozen` 会去那个镜像拉包** ⇒ ⇒ ⇒ ⇒ 镜像不可达的环境里**构建直接失败** | ✅ 改回**官方域名**（`pypi.org` / `files.pythonhosted.org`）⇒ ⇒ ⇒ **哈希与官方 JSON API 逐一核对一致** |
+| 丢了 `size` / `upload-time` 字段 | 全量重写 ⇒ ⇒ ⇒ **3697 行纯噪声 diff** | ✅ 照 cerebrum 配方：**只搬变更的包块**进旧锁 ⇒ ⇒ ⇒ **diff 366 行** |
+| **P10-E 留下的旧债**：4 个包块（`attrs` / `interrogate` / `py` / `tabulate`）**当时手工搬进锁时把镜像 URL 一起搬进来了**（12 处） | 同上 | ✅ 本批一并改回官方域名 |
+
+⇒ ⇒ ⇒ **新增守卫** `tests/architecture/test_lock_no_third_party_index.py`（5 例）
+⇒ ⇒ ⇒ ① `registry` 必须是 `pypi.org` ② **包体 URL** 必须是 `files.pythonhosted.org`
+（⚠️ **只断 registry 不够** ⇒ ⇒ ⇒ 包体 URL 才是**真正下载**的地方）③ 两个已知镜像域名逐个钉死
+④ **锁不许空**（空锁 ⇒ ⇒ ⇒ 上面两条都「绿」）。
+
+⇒ ⇒ ⇒ **判据**：`uv lock --check` **exit 0** · `uv sync --frozen` exit 0 ·
+`docker build --frozen` **exit 0**（锁里是官方域名 ⇒ ⇒ ⇒ 走 `files.pythonhosted.org`）。
+
 ### 前端（`pcs-frontend`）
 
 ```bash
@@ -210,7 +228,7 @@ $ python3 scripts/scan_image_vulns.py --image pcs-backend:local --json /tmp/f4_s
 ### 扫描结果（**处置后**的 `pcs-backend:f4` · 本批重建）
 
 ```bash
-$ docker build --build-arg UV_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ \
+$ docker build --network host --build-arg UV_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ \
       --build-arg DEBIAN_MIRROR=https://mirrors.aliyun.com/debian \
       -t pcs-backend:f4 pcs-backend
 # EXIT=0（下载阶段 ~600 s · 本机 pypi 慢 · 见 Dockerfile 的 build-arg 说明）
@@ -220,6 +238,17 @@ $ python3 scripts/scan_image_vulns.py --image pcs-backend:f4 --json /tmp/f4_scan
 [INFO] 镜像 pcs-backend:f4 ⇒ Python 包 56 个 · Debian 包 105 个
 [OK] 镜像扫描：应用层 HIGH/CRITICAL 未处置 = 0
 ```
+
+⚠️⚠️ **`--network host` 是必需的**（本轮实测抓到的**第三个**坑）：
+
+- 锁里的包体 URL 是**官方域名** `files.pythonhosted.org`（⇒ ⇒ ⇒ 「不写死镜像源」的正解）
+  ⇒ ⇒ ⇒ 而 `docker build` 默认走 **bridge** 网络 ⇒ ⇒ ⇒ **从 bridge 拉不动 CDN**
+  ⇒ ⇒ ⇒ ⇒ 构建被**静默中断**（日志停在 `Downloading …` 那一行、**没有报错**）
+  ⇒ ⇒ ⇒ ⇒ ⇒ **看起来像「构建卡住」**，实际是**网络不通**。
+- ⇒ ⇒ ⇒ `--network host` ⇒ ⇒ ⇒ 正常（宿主到 CDN 可达）。
+- ⇒ ⇒ ⇒ `docker-compose.yml` 的 `build.network: host` **早就这么设了** ✔
+  ⇒ ⇒ ⇒ ⇒ 但**手工 `docker build`** 这条命令（`Dockerfile` 头部）以前**没写**
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **已补**（2026-12-01）。
 
 | 层 | CRITICAL | HIGH | MODERATE | LOW | 合计 | 与处置前比 |
 |---|---|---|---|---|---|---|
