@@ -1,0 +1,18 @@
+{
+  "_comment": [
+    "SAST 高危豁免台账（P10-F · F4-T1）—— 唯一真相源。",
+    "判据见 scripts/check_sast.py：① 每条必须挂**活着的** TODO（债还在 TODOS.md 里）",
+    "② 必须写可达性 ③ 指向的发现一旦消失 ⇒ 这条豁免必须删（C2）",
+    "⚠️ 新增前先问「能不能修」—— 豁免是**兜底**，不是**默认**。"
+  ],
+  "exemptions": [
+    {
+      "test_id": "B701",
+      "path": "pcs-backend/app/services/template_service.py",
+      "severity": "HIGH",
+      "reason": "Jinja2 Environment 默认 autoescape=False ⇒ 模板里的上下文值不转义。**当前不可达**：`TemplateService.render` 在 app/ 下**零调用方**（全仓只有 tests/services/test_template_service.py 调它）⇒ ⇒ ⇒ 没有任何 HTTP 端点能触发它 ⇒ ⇒ ⇒ 打开 autoescape=True 是**产品语义变更**（模板产出是「文本」还是「HTML」至今无定义）⇒ ⇒ ⇒ 本批不改产品代码 ⇒ ⇒ ⇒ 登记 TODO-219。",
+      "reachability": "不可达 —— `grep -rn 'TemplateService\\|\\.render(' app/` 只命中定义处；无 API 模块 import 它 ⇒ ⇒ ⇒ 无端点 ⇒ ⇒ ⇒ 无生产路径。",
+      "todo": "TODO-219"
+    }
+  ]
+}
