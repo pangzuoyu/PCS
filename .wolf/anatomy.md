@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T17:37:47.486Z
-> Files: 1585 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T22:46:47.380Z
+> Files: 1586 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -190,6 +190,7 @@
 - `qa-report-pcs-backend-2026-12-01-todo218.md` — QA 报告 · TODO-218 归档判据改成「唯一判据」· 2026-12-01 (~678 tok)
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-3.md` — QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 3**（2026-12-02） (~648 tok)
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-4.md` — QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 4**（2026-12-02） (~729 tok)
+- `qa-report-pcs-backend-2026-12-02-todo-cleanup-5.md` — QA 报告 —— PCS 后端 · **TODO 清理批 5**（2026-12-02） (~652 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -467,7 +468,7 @@
 - `production-readiness-F4-evidence.md` — P10-F · F4 证据档（生产就绪 · **技术项**）· 2026-12-01 (~5043 tok)
 - `production-readiness-F5-evidence.md` — P10-F · F5 证据档（生产就绪 · **运维项**）· 2026-12-01 (~967 tok)
 - `production-readiness-F6-closeout.md` — P10-F · F6 收口（生产就绪 · **收口批**）· 2026-12-01 (~1110 tok)
-- `release-checklist.md` — 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4） (~1946 tok)
+- `release-checklist.md` — 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4） (~2017 tok)
 - `RUNBOOK.md` — PCS Runbook（运维手册） (~4260 tok)
 - `sprint3-plan-2026-10-02.md` — Sprint 3 计划: Production 前置 + Audit 可观测性 (~5668 tok)
 - `sprint4-plan-2026-10-05.md` — Sprint 4 计划：供应商数据闭环 + 事件骨架 + 真实算例验收 (2026-10-05) (~2408 tok)

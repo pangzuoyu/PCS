@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T17:37:47.486Z",
-    "fileCount": 1585,
+    "lastScanned": "2026-12-01T22:46:47.380Z",
+    "fileCount": 1586,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "7eafb9981bc2ea6551675ca7a96b6c4cdf72e9db2ea4e0772db0b62fed8ef582",
-    "storeUpdatedAt": "2026-12-01T17:37:47.500Z",
-    "rootHash": "d0fa1a66121dee9e"
+    "renderedHash": "9faa6e3db4818b733e804a40bd4c1e9b3ee317ff7edd24ba2356ad6ca46e87a8",
+    "storeUpdatedAt": "2026-12-01T22:46:47.395Z",
+    "rootHash": "a22abc7415ecfe7d"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -56700,11 +56700,11 @@
     },
     "docs/release-checklist.md": {
       "description": "上线检查清单（**每个环境各跑一次** · P10-F · F5-T4）",
-      "tokens": 1946,
-      "hash": "336e51f0c9dfb6f6",
-      "size": 11907,
-      "mtimeMs": 1796146667432.7798,
-      "updatedAt": "2026-12-01T17:37:47.486Z",
+      "tokens": 2017,
+      "hash": "73f12ec81d19bf55",
+      "size": 12375,
+      "mtimeMs": 1796165188604.1296,
+      "updatedAt": "2026-12-01T22:46:28.652Z",
       "source": "hook"
     },
     "docs/go-no-go-template.md": {
@@ -57420,6 +57420,15 @@
           "tokens": 207
         }
       ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-5.md": {
+      "description": "QA 报告 —— PCS 后端 · **TODO 清理批 5**（2026-12-02）",
+      "tokens": 652,
+      "hash": "894246994c3d3d80",
+      "size": 4111,
+      "mtimeMs": 1796165207332.8337,
+      "updatedAt": "2026-12-01T22:46:47.380Z",
+      "source": "hook"
     }
   }
 }

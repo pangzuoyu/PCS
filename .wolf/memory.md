@@ -4781,3 +4781,6 @@
 | 01:37 | Edited TODOS.md | 1→2 lines | ~52 |
 | 01:37 | Edited TODOS.md | 55 → 57 | ~33 |
 | 01:37 | Edited docs/release-checklist.md | expanded (+20 lines) | ~313 |
+| 06:46 | Edited docs/release-checklist.md | 3→8 lines | ~112 |
+| 06:46 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-5.md | — | ~695 |
+| 03:40 | TODO 清理批 5 —— **TODO-154 整条闭合**（清单 + 清理脚本 ：默认干跑 · 外键顺序自动算 · 循环引用改指 · 库白名单 · 单事务原子）+ **首次真删已执行**（用户授权 · 删 25 行 · PG 车道自己的数据一行不动 · PG/E2E 两车道复跑全绿）+ 顺带查出  在真 PG 上必炸（登记 TODO-227）⇒ 台账还开 55 条 / 已关闭 147 条 | pcs-backend/scripts/clean_e2e_residue.py · pcs-backend/tests/scripts/test_clean_e2e_residue.py · TODOS.md · docs/release-checklist.md · .wolf/{STATUS.md,buglog.json} | 四条车道全绿（默认 6359 · PG 51 · E2E 40 · 视觉 4）· 台账/文档闸 exit 0 | ~150k |
