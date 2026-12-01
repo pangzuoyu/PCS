@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T17:00:08.249Z",
-    "fileCount": 1582,
+    "lastScanned": "2026-12-01T17:11:19.168Z",
+    "fileCount": 1583,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "12deeb9aa533e38d98192beb981771b3b02c20deaa8231cc147e80b23bff33a6",
-    "storeUpdatedAt": "2026-12-01T17:00:08.269Z",
-    "rootHash": "bd51b3c9fcec91aa"
+    "renderedHash": "d19aaa01011cb7c773837e1e1dbe0ea7c054527e9705dd0c4fee5c2b7316bafb",
+    "storeUpdatedAt": "2026-12-01T17:11:19.182Z",
+    "rootHash": "87cd02df094a58d2"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -57151,11 +57151,11 @@
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-3.md": {
       "description": "QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 3**（2026-12-02）",
-      "tokens": 453,
-      "hash": "68ad1a8d2f449be0",
-      "size": 2955,
-      "mtimeMs": 1796143850289.952,
-      "updatedAt": "2026-12-01T16:50:50.341Z",
+      "tokens": 568,
+      "hash": "951bd5fc824cf8c5",
+      "size": 3611,
+      "mtimeMs": 1796144862734.196,
+      "updatedAt": "2026-12-01T17:07:42.784Z",
       "source": "hook"
     },
     "pcs-backend/tests/scripts/test_gate_08_openapi_contract.py": {
@@ -57249,6 +57249,15 @@
           "tokens": 183
         }
       ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-4.md": {
+      "description": "QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 4**（2026-12-02）",
+      "tokens": 649,
+      "hash": "f52d13bfd07e62a4",
+      "size": 4046,
+      "mtimeMs": 1796145079120.154,
+      "updatedAt": "2026-12-01T17:11:19.168Z",
+      "source": "hook"
     }
   }
 }

@@ -14901,7 +14901,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "$ref": "#/components/schemas/DeliverableSignStatus"
                 },
                 {
                   "type": "null"
@@ -19832,7 +19832,7 @@
           "report"
         ],
         "summary": "List Styles",
-        "description": "列出样式。**只列调用者看得见的**。\n\n⚠️ 修复：原先**完全没有权限过滤** —— 任何登录用户都能列出全部\n公司标准与他人项目样式。写入面（c6）按破坏面分两档，读面必须对齐，\n否则权限模型只在写的那半边存在。",
+        "description": "列出样式。**只列调用者看得见的**。\n\n⚠️ 修复：原先**完全没有权限过滤** —— 任何登录用户都能列出全部\n公司标准与他人项目样式。写入面（c6）按破坏面分两档，读面必须对齐，\n否则权限模型只在写的那半边存在。\n\n⚠️ `project_id` **曾经是死参数**（声明了但查询里从不用 ⇒ TODO-184）\n⇒ ⇒ ⇒ **契约说有、行为没有** ⇒ ⇒ ⇒ 现在**实现**它（契约不变）：\n给了 `project_id` ⇒ 只返回「**该项目自己的** + **公司级**」的样式\n⇒ ⇒ ⇒ 公司级样式对所有项目都适用 ⇒ 不该被过滤掉\n⇒ ⇒ ⇒ ⚠️ **不构成越权面**：`_style_readable` 仍在**后面**过滤\n⇒ ⇒ ⇒ ⇒ 公司级样式依旧只有 SYSTEM_ADMIN 看得见。",
         "operationId": "list_styles_api_v1_report_styles_get",
         "parameters": [
           {
