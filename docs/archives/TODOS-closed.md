@@ -4890,3 +4890,55 @@ Python `str.__hash__` 默认按进程随机加盐（`PYTHONHASHSEED`），多 wo
 - **归属**：P9A-LCK 或独立修复；**不在 P9-Prep 修**（改动面在 P7 已验收代码）
 - **严重度**：HIGH（并发正确性，且失败无声 —— 单进程测试全绿）
 
+## TODO-162: 公式编辑器的参数表用了 antd `rowKey` 回调的 **index** 参数 🟡
+
+**现状**（2026-11-17 · P10-B 评审 #7 的路由扫描撞出来的）：
+
+`src/pages/config/FormulaEditorPage.tsx:241` 写
+`rowKey={(_r, idx) => String(idx)}` ⇒ antd **5.29 起弃用**回调的 `index`
+参数 ⇒ 控制台出**错误级**告警：
+
+```
+[antd: Table] `index` parameter of `rowKey` function is deprecated.
+There is no guarantee that it will work as expected.
+```
+
+⚠️ **当前不炸**（antd 5 仍会传 index）⇒ 但 antd 6 可能**移除** ⇒ ⇒
+参数表的行 key 会变成 `undefined` ⇒ 行渲染错乱。
+
+⚠️ **为什么不能简单改成 `rowKey={(r) => r.name}`** —— 参数行的 `name`
+**允许为空**（新建的行）且**允许重复** ⇒ antd 会报「Duplicate row key」
+⇒ 换成另一种告警。⇒ ⇒ 仓里已有同款解法
+（`src/pages/sim/tabs/StreamStatePointsTab.tsx`：**取数时**把 key 算好 ⇒
+`rowKey="key"` 用字符串形式）⇒ 参数表要改成同款（**给每行一个内部 key**
+⇒ ⚠️ 不能加进 `FormulaParam` 公开形状 ⇒ 会漏进保存的载荷）。
+
+**何时做**：**P10-C**（前端改造）⇒ 改造后**删掉**路由扫描里那条白名单
+（`e2e/real_backend_route_sweep.spec.ts::ALLOWED_CONSOLE_ERRORS`）。
+
+**归属**：P10-C
+
+**2026-11-17 · P10-F 的 F2-T4 关闭** ⇒ ⇒ **根因已消除**（不是「页面改好了」）：
+
+- **组件**：`FormulaEditorPage` 的参数表 `rowKey` 改成**只收一个参数**的回调
+  （`rowKey={(r) => r.__rowKey}`）⇒ ⇒ 行**自带稳定 key**（内部类型
+  `EditableParam`）⇒ ⇒ **出参时剥掉**（`toPublicEditor`）⇒ ⇒
+  `FormulaEditor`（公开形状 / 保存的载荷）**不受影响** ⇒ ⇒ **无契约变化**。
+- **棘轮**：`tests/pages/rowKey_contract.test.ts` 扩展到**函数形式**
+  ⇒ ⇒ 判据 = **回调的参数个数**（antd 的告警判据是 `rowKey.length > 1`
+  ⇒ ⇒ **参数叫 `i` / `pos` 也一样告警** ⇒ ⇒ 断名字不够）⇒ ⇒
+  ⇒ **一处复发即红**（而不是一页一断言）。
+- **白名单**：`ALLOWED_CONSOLE_ERRORS` **删掉那条** ⇒ ⇒ 现在这张表
+  **是空的** ⇒ ⇒ 真后端通道的路由扫描**照旧全绿** ⇒ ⇒
+  ⇒ 这就是「组件修好后删白名单条目」这条纪律的**验证本身**。
+
+## TODO-170: `report_definitions.project_id` 是**死字段**（数据模型说项目级 · 授权说创建人级）🟠
+
+**现状**（2026-11-18 · P10-F 的 F3-T2a 审计发现）：
+
+`ReportDefinition` **有** `project_id` 列（可空 ⇒ 注释明写「`project_id IS NULL`
+= 公司级模板作用域」）⇒ ⇒ **看起来**是项目级资源 ⇒ ⇒ **但可见性规则
+完全不看它**：
+
+```python
+
