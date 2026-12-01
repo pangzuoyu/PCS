@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T17:16:02.244Z",
-    "fileCount": 1583,
+    "lastScanned": "2026-12-01T17:37:47.486Z",
+    "fileCount": 1585,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "5f6b7dae0e548b1db14b3ee62e4cb4f2a65d8e78e59b6a5cd884ec15f1ddc388",
-    "storeUpdatedAt": "2026-12-01T17:16:02.258Z",
-    "rootHash": "4d5e42952fce0ef0"
+    "renderedHash": "7eafb9981bc2ea6551675ca7a96b6c4cdf72e9db2ea4e0772db0b62fed8ef582",
+    "storeUpdatedAt": "2026-12-01T17:37:47.500Z",
+    "rootHash": "d0fa1a66121dee9e"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12358,11 +12358,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 24019,
-      "hash": "3e5dcc5f2b658835",
-      "size": 158528,
-      "mtimeMs": 1796129271468.5635,
-      "updatedAt": "2026-12-01T12:47:51.522Z",
+      "tokens": 22536,
+      "hash": "f015d491f024206e",
+      "size": 147601,
+      "mtimeMs": 1796146658507.6902,
+      "updatedAt": "2026-12-01T17:37:38.561Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -56700,11 +56700,11 @@
     },
     "docs/release-checklist.md": {
       "description": "上线检查清单（**每个环境各跑一次** · P10-F · F5-T4）",
-      "tokens": 1762,
-      "hash": "9cc62a6cecab7561",
-      "size": 10655,
-      "mtimeMs": 1796145170207.7622,
-      "updatedAt": "2026-12-01T17:12:50.260Z",
+      "tokens": 1946,
+      "hash": "336e51f0c9dfb6f6",
+      "size": 11907,
+      "mtimeMs": 1796146667432.7798,
+      "updatedAt": "2026-12-01T17:37:47.486Z",
       "source": "hook"
     },
     "docs/go-no-go-template.md": {
@@ -57258,6 +57258,168 @@
       "mtimeMs": 1796145362186.1033,
       "updatedAt": "2026-12-01T17:16:02.244Z",
       "source": "hook"
+    },
+    "pcs-backend/scripts/clean_e2e_residue.py": {
+      "description": "清理 **E2E 流程级测试残留**（`pcs_pgtest` 的 public schema）—— TODO-154 剩的那一半。",
+      "tokens": 4616,
+      "hash": "84a486c07be068c1",
+      "size": 19730,
+      "mtimeMs": 1796146287405.4802,
+      "updatedAt": "2026-12-01T17:31:27.459Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_seed_targets",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 125,
+          "tokens": 476
+        },
+        {
+          "name": "_children_of",
+          "kind": "fn",
+          "startLine": 126,
+          "endLine": 137,
+          "tokens": 191
+        },
+        {
+          "name": "_select_pks",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 157,
+          "tokens": 158
+        },
+        {
+          "name": "_select_values",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 177,
+          "tokens": 157
+        },
+        {
+          "name": "_collect_doomed",
+          "kind": "fn",
+          "startLine": 178,
+          "endLine": 226,
+          "tokens": 508
+        },
+        {
+          "name": "_edge_rows",
+          "kind": "fn",
+          "startLine": 227,
+          "endLine": 261,
+          "tokens": 396
+        },
+        {
+          "name": "_delete_order",
+          "kind": "fn",
+          "startLine": 262,
+          "endLine": 298,
+          "tokens": 389
+        },
+        {
+          "name": "_break_circular_refs",
+          "kind": "fn",
+          "startLine": 299,
+          "endLine": 352,
+          "tokens": 599
+        },
+        {
+          "name": "_apply",
+          "kind": "fn",
+          "startLine": 353,
+          "endLine": 387,
+          "tokens": 301
+        },
+        {
+          "name": "_identity",
+          "kind": "fn",
+          "startLine": 388,
+          "endLine": 407,
+          "tokens": 181
+        },
+        {
+          "name": "_main",
+          "kind": "fn",
+          "startLine": 408,
+          "endLine": 469,
+          "tokens": 671
+        }
+      ]
+    },
+    "pcs-backend/tests/scripts/test_clean_e2e_residue.py": {
+      "description": "`scripts/clean_e2e_residue.py` 的守卫（TODO-154 剩的那一半）。",
+      "tokens": 2216,
+      "hash": "1c7f1cb558d92580",
+      "size": 8857,
+      "mtimeMs": 1796146057548.1663,
+      "updatedAt": "2026-12-01T17:27:37.597Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_project_pattern_excludes_the_pg_lane_seed",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 59,
+          "tokens": 157
+        },
+        {
+          "name": "test_username_pattern_does_not_match_alice_or_erin",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 70,
+          "tokens": 110
+        },
+        {
+          "name": "test_script_refuses_non_test_databases",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 77,
+          "tokens": 72
+        },
+        {
+          "name": "test_dry_run_is_the_default",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 89,
+          "tokens": 103
+        },
+        {
+          "name": "_mk_project",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 111,
+          "tokens": 158
+        },
+        {
+          "name": "_mk_user",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 120,
+          "tokens": 66
+        },
+        {
+          "name": "_mk_stream",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 140,
+          "tokens": 141
+        },
+        {
+          "name": "test_only_the_flow_residue_is_deleted",
+          "kind": "fn",
+          "startLine": 141,
+          "endLine": 232,
+          "tokens": 848
+        },
+        {
+          "name": "test_children_are_deleted_before_parents",
+          "kind": "fn",
+          "startLine": 233,
+          "endLine": 250,
+          "tokens": 207
+        }
+      ]
     }
   }
 }
