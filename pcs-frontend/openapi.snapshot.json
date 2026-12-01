@@ -14901,7 +14901,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "$ref": "#/components/schemas/DeliverableSignStatus"
                 },
                 {
                   "type": "null"
