@@ -126,6 +126,15 @@ async def test_e2e_015_custom_report_definition_executes_and_returns_data(
                 "OutputFormat": "xlsx",
             },
             "output_format": "xlsx",
+            # ⚠️ **`shared_with` 必须显式给 `ALL_USERS`**（2026-12-01 · P10-F · F4 批末闸门）
+            # ⇒ 默认值是 `CREATOR_ONLY` ⇒ ⇒ ⇒ 而 `CREATOR_ONLY` 的草稿
+            # ⇒ ⇒ ⇒ **不能由他人发布**（P10-I · TODO-197 的 publish 补洞：
+            # ⇒ ⇒ ⇒ `REPORT_DEFINITION_NOT_SHAREABLE` · 403）
+            # ⇒ ⇒ ⇒ 而本用例的发布者是 **SYSTEM_ADMIN ≠ 创建人（DESIGNER）**
+            # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 403 ⇒ ⇒ ⇒ 用例红。
+            # ⇒ ⇒ ⇒ ⇒ 修法 = 让这条定义**本来就该有的共享档**（`ALL_USERS`）
+            # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 不是「放宽产品规则」。
+            "shared_with": "ALL_USERS",
         },
         headers=headers,
     )

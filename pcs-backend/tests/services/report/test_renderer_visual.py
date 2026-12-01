@@ -78,7 +78,9 @@ def _ink_ratio(png_bytes: bytes) -> float:
     from PIL import Image
 
     img = Image.open(BytesIO(png_bytes)).convert("L")
-    dark = sum(1 for px in img.getdata() if px < 128)
+    # ⚠️ **不用 `getdata()`**（Pillow 13 弃用 / 14 移除）⇒ ⇒ ⇒ `tobytes()` 在
+    # ⇒ ⇒ ⇒ "L" 模式下一像素一字节 ⇒ ⇒ ⇒ 语义等价且不弃用
+    dark = sum(1 for px in img.tobytes() if px < 128)
     return dark / (img.width * img.height)
 
 
@@ -102,7 +104,7 @@ def test_footer_strip_has_ink(page_pngs):
     """页脚区域必须有墨 —— 这是「页码有没有画出来」的**像素级**判据。"""
     for page, png in page_pngs.items():
         strip = _crop_bottom_strip(png)
-        dark = sum(1 for px in strip.getdata() if px < 128)
+        dark = sum(1 for px in strip.tobytes() if px < 128)
         assert dark > 20, (
             f"第 {page} 页页脚区域几乎没有墨 —— 页码/页眉没画出来？\n"
             f"⚠️ 文本层断言此时仍然是绿的：模板串里的「第」「页」两个字还在，"
@@ -119,7 +121,7 @@ def test_page_numbers_differ_between_pages(page_pngs):
     """
     s1 = _crop_bottom_strip(page_pngs[1])
     s2 = _crop_bottom_strip(page_pngs[2])
-    assert list(s1.getdata()) != list(s2.getdata()), \
+    assert s1.tobytes() != s2.tobytes(), \
         "两页页脚像素完全相同 —— 页码没有随页变化"
 
 
@@ -142,7 +144,12 @@ def test_qr_code_present_on_page(page_pngs):
     for gy in range(int(h * 0.55), h - cell, cell):
         for gx in range(int(w * 0.55), w - cell, cell):
             box = img.crop((gx, gy, gx + cell, gy + cell))  # 边界由 range 保证不越界
-            best = max(best, sum(1 for px in box.getdata() if px < 128) / (cell * cell))
+            # ⚠️ **不用 `getdata()`**（P10-F · F4-T2 把 pillow 升到 13 ⇒ ⇒ ⇒
+            # ⇒ ⇒ ⇒ `getdata` 在 13 里**弃用**、**Pillow 14（2027-10）移除**
+            # ⇒ ⇒ ⇒ 而 `tobytes()`（"L" 模式 ⇒ 一像素一字节）语义等价且不弃用
+            # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 免得升级 pillow 时这个用例先炸。
+            dark = sum(1 for px in box.tobytes() if px < 128)
+            best = max(best, dark / (cell * cell))
     assert best > 0.30, (
         f"右下象限最密的一格墨迹仅 {best:.1%}，找不到二维码那种密排黑块。"
         f"⚠️ extract_text() 此时仍然是绿的 —— 少画一个码不改变任何文本断言。"
