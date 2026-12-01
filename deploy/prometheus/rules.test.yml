@@ -1,0 +1,202 @@
+# 告警规则的**可执行断言**（P10-F · F5-T1 · 2026-12-01）
+#
+# ## 为什么要有这个文件
+#
+# 「告警规则写了六条」**不等于**「它们该响的时候会响」⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ 规则里一个表达式写错（指标名拼错 / 比较符反了 / `for` 太长）
+# ⇒ ⇒ ⇒ ⇒ 线上就**静默失灵** ⇒ ⇒ ⇒ ⇒ 而那正是最需要它响的时候
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#
+# ⇒ ⇒ ⇒ `promtool test rules` 把这件事变成**一条可复跑的断言**
+# ⇒ ⇒ ⇒ ⇒ 合成输入序列 ⇒ ⇒ ⇒ 断言「某条告警在第几分钟应该 firing」
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#
+# ## ⚠️ 为什么**不**动运行中的 Prometheus 来演练
+#
+# 演练告警的「触发」有两条路：
+# ① **改 `rules.yml` + reload** ⇒ ⇒ ⇒ 改的是**仓库文件**+**运行中的栈**
+#    ⇒ ⇒ ⇒ ⇒ 而 Prometheus 的 `web.enable-lifecycle` **关着**（实测）
+#    ⇒ ⇒ ⇒ ⇒ ⇒ reload 不可用 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 只能**重建容器** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **代价大 + 会打断正在跑的监控** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ② **合成输入**（本文件）⇒ ⇒ ⇒ **零副作用**、**可复跑**、**能进 CI**
+#    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#
+# ⇒ ⇒ ⇒ **选 ②** ⇒ ⇒ ⇒ 而「运行中的栈」的证据另取（见证据档 F5-T1）：
+# ⇒ ⇒ ⇒ ⇒ ⇒ `BackendDown` **真的在 firing**（真信号 · 目标确实不可达）
+#
+# ## 跑法
+#
+#     docker run --rm -v "$PWD/deploy/prometheus:/w:ro" prom/prometheus:v3.5.0 \
+#         promtool test rules /w/rules.test.yml
+#
+# ⚠️ **promtool 只在镜像里**（宿主没装）⇒ ⇒ ⇒ ⇒ 所以要用 `docker run`
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ 封装见 `pcs-backend/scripts/check_alert_rules.sh`。
+#
+# ## ⚠️ `exp_annotations` 必须**逐字**匹配
+#
+# `promtool` 比的是**渲染后**的注解 ⇒ ⇒ ⇒ 所以模板里的 `{{ $value }}`
+# ⇒ ⇒ ⇒ 要写成**期望值**（不是模板）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 写错就红（这正是我们要的）。
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  # ── BackendDown：后端抓不到（`for: 2m`）──────────────────────────────
+  - interval: 1m
+    input_series:
+      - series: 'up{job="pcs-backend"}'
+        values: '0x5'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: BackendDown
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: BackendDown
+        exp_alerts:
+          - exp_labels:
+              alertname: BackendDown
+              severity: critical
+              job: pcs-backend
+            exp_annotations:
+              summary: "PCS 后端抓不到（进程挂了 / 端口变了 / 没绑 0.0.0.0）"
+              description: "抓取目标 down ⇒ ⇒ **不是队列问题，是后端本身不可达** ⇒ ⇒ 查进程与端口（宿主后端必须绑 --host 0.0.0.0）"
+
+  # ── BackendDown 的**恢复**面：up 回到 1 ⇒ ⇒ ⇒ 告警必须消失 ──────────
+  - interval: 1m
+    input_series:
+      - series: 'up{job="pcs-backend"}'
+        values: '0x3 1x3'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: BackendDown
+        exp_alerts:
+          - exp_labels:
+              alertname: BackendDown
+              severity: critical
+              job: pcs-backend
+            exp_annotations:
+              summary: "PCS 后端抓不到（进程挂了 / 端口变了 / 没绑 0.0.0.0）"
+              description: "抓取目标 down ⇒ ⇒ **不是队列问题，是后端本身不可达** ⇒ ⇒ 查进程与端口（宿主后端必须绑 --host 0.0.0.0）"
+      - eval_time: 5m
+        alertname: BackendDown
+        exp_alerts: []
+
+  # ── BackendHighErrorRate：5xx 占比 > 1%（`for: 5m`）──────────────────
+  - interval: 1m
+    input_series:
+      # ⚠️ **计数器必须单调递增** ⇒ ⇒ ⇒ `rate()` 才是「每分钟增量」
+      # ⇒ ⇒ ⇒ 恒定值 ⇒ ⇒ ⇒ `rate` = 0 ⇒ ⇒ ⇒ 比率 = 0 ⇒ ⇒ ⇒ **告警会自己灭掉**
+      # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （本轮第一版就踩了这个 ⇒ ⇒ ⇒ 一开始红）
+      - series: 'pcs_http_requests_total{status="500",job="pcs-backend"}'
+        values: '0 10 20 30 40 50 60 70 80 90 100 110'
+      - series: 'pcs_http_requests_total{status="200",job="pcs-backend"}'
+        values: '0 90 180 270 360 450 540 630 720 810 900 990'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: BackendHighErrorRate
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: BackendHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              alertname: BackendHighErrorRate
+              severity: critical
+            exp_annotations:
+              summary: "PCS 后端 5xx 率超过 1%（5 分钟窗口）"
+              description: "5xx 占比 10% ⇒ ⇒ 代码炸了或依赖挂了"
+
+  # ── ArqQueueBacklog：队列深度 > 50（`for: 10m`）──────────────────────
+  - interval: 1m
+    input_series:
+      - series: 'pcs_arq_queue_depth'
+        values: '0 60 60 60 60 60 60 60 60 60 60 60 60'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ArqQueueBacklog
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: ArqQueueBacklog
+        exp_alerts:
+          - exp_labels:
+              alertname: ArqQueueBacklog
+              severity: warning
+            exp_annotations:
+              summary: "ARQ 队列积压超过 50 个任务"
+              description: "队列深度 60 ⇒ ⇒ 报表生成会滞后（worker 停了？）"
+
+  # ── ArqQueueUnmeasurable：序列**缺失**（不是 0）且后端可达 ───────────
+  # ⚠️ 「测不到」与「真的是 0」必须可区分 ⇒ ⇒ ⇒ 这条抓的是**序列缺失**
+  - interval: 1m
+    input_series:
+      - series: 'up{job="pcs-backend"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: ArqQueueUnmeasurable
+        exp_alerts:
+          - exp_labels:
+              alertname: ArqQueueUnmeasurable
+              severity: warning
+            exp_annotations:
+              summary: "ARQ 队列深度**测不到**（后端可达但 Redis 读不到）"
+              description: "序列缺失 ⇒ ⇒ 不是「队列空」，是「读不到」⇒ ⇒ 查 Redis 连通性（后端不可达的话 ⇒ ⇒ 看 BackendDown）"
+
+  # ── ArqQueueUnmeasurable 的**另一面**：序列**在**（哪怕是 0）⇒ ⇒ ⇒ 不该响 ──
+  - interval: 1m
+    input_series:
+      - series: 'up{job="pcs-backend"}'
+        values: '1x10'
+      - series: 'pcs_arq_queue_depth'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: ArqQueueUnmeasurable
+        exp_alerts: []
+
+  # ── StateMachineTransitionFailures：5 分钟内 > 10 次 ─────────────────
+  - interval: 1m
+    input_series:
+      - series: 'pcs_state_machine_transition_failures_total{job="pcs-backend"}'
+        values: '0 20 40 60 80 100 120 140'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: StateMachineTransitionFailures
+        exp_alerts:
+          - exp_labels:
+              alertname: StateMachineTransitionFailures
+              severity: critical
+              job: pcs-backend
+            exp_annotations:
+              summary: "状态机转移被拒 5 分钟内超过 10 次"
+              description: "签署链可能被卡住 ⇒ ⇒ 查 transition 标签定位是哪一步"
+
+  # ── BackendHighLatency：P95 > 2s（`for: 5m`）─────────────────────────
+  # ⚠️ 直方图：**每个 `le` 一条序列** ⇒ ⇒ ⇒ 计数必须**单调递增**
+  # ⇒ ⇒ ⇒ 且要让 P95 落在 (2, 5] 这一桶 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+  - interval: 1m
+    input_series:
+      - series: 'pcs_http_request_duration_seconds_bucket{job="pcs-backend",le="0.5"}'
+        values: '0x12'
+      - series: 'pcs_http_request_duration_seconds_bucket{job="pcs-backend",le="1"}'
+        values: '0x12'
+      - series: 'pcs_http_request_duration_seconds_bucket{job="pcs-backend",le="2"}'
+        values: '0x12'
+      - series: 'pcs_http_request_duration_seconds_bucket{job="pcs-backend",le="5"}'
+        values: '0 100 200 300 400 500 600 700 800 900 1000 1100 1200'
+      - series: 'pcs_http_request_duration_seconds_bucket{job="pcs-backend",le="+Inf"}'
+        values: '0 100 200 300 400 500 600 700 800 900 1000 1100 1200'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: BackendHighLatency
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: BackendHighLatency
+        exp_alerts:
+          - exp_labels:
+              alertname: BackendHighLatency
+              severity: warning
+            exp_annotations:
+              summary: "PCS 后端 P95 延迟超过 2 秒"
+              description: "P95 = 4.85s ⇒ ⇒ 用户会觉得卡"
