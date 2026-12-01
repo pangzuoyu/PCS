@@ -78,7 +78,7 @@ cd pcs-backend && uv run python scripts/backup_restore_drill.py \
 
 | 项 | 判据 | 备注 |
 |---|---|---|
-| 镜像 tag | **不可变**（`pcs-backend:<git-sha>`）⇒ ⇒ ⇒ 不用 `latest` | 回滚 = 换 tag（演练已验）|
+| 镜像 tag | **不可变**（`pcs-backend:<git-sha>`）⇒ ⇒ ⇒ 不用 `latest` | 回滚 = 换 tag（演练已验）· ⚠️ **当前 compose 用的是 `pcs-backend:local`（可变）** ⇒ ⇒ ⇒ ⇒ ⇒ 要改成 `<git-sha>` 才满足本行 |
 | 基础镜像 | ⚠️ **当前没钉 digest** ⇒ ⇒ ⇒ ⇒ **TODO-221** | 系统层 29 条 HIGH/CRITICAL（`openssl` 20）|
 | 构建命令 | `docker build --network host --build-arg UV_HTTP_TIMEOUT=1800 …` | ⚠️ **bridge 拉不动官方 CDN** · 默认 600 s 不够 |
 | 健康探针 | `GET /api/v1/health` ⇒ ⇒ ⇒ **恒 200** ⇒ ⇒ ⇒ 看 body 的 `status` / `database` | 恒 200 ⇒ **不能只看 HTTP 码** |
