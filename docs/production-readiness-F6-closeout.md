@@ -58,7 +58,7 @@
 
 | 闸门 | 结果 |
 |---|---|
-| 后端默认车道 | **6319 passed, 166 skipped, 8 deselected, 1 xfailed** · EXIT=0 · 12m03s |
+| 后端默认车道 | **6322 passed, 166 skipped, 8 deselected, 1 xfailed** · EXIT=0 · 11m39s（含新加的 3 例闸门守卫）|
 | 视觉车道 | **4 passed** |
 | PG 车道 | **48 passed** |
 | E2E 车道 | **40 passed** |

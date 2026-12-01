@@ -57,7 +57,7 @@ SAST 闸 exit 0 · 镜像扫描 exit 0 · 浏览器回归 **7 条路由全通 ·
 | **F6-T1 部署前置清单** | 在**开发库 `pcs`** 上真跑一遍：① 遗留账号迁移（**无遗留账号** ⇒ no-op）② seed 授权行（**幂等** · users 4→4 · user_projects 4→4 · 重复授权 0）③ 迁移 ↔ ORM 一致（**两库各跑一次 · 独立进程**）⇒ `pcs` / `pcs_test` 均 `p10_007 (head)` · `alembic check` **exit 0** ④ 遗留账号行数 = **0** |
 | **F6-T2 SPEC 偏离回写** | **D46~D50** 写进权威 `spec/PCS-SPEC-P10 V1.3.1 …md`「第六部分：偏离登记」（⚠️ 续 **D46**，不是计划里写的 D41 —— D41~D45 已被 P10-E 占）⇒ D46 系统层镜像漏洞不为 0（TODO-221）· D47 工具偏离 trivy→OSV（TODO-223）· D48 静默/升级路径不存在（TODO-225）· D49 RPO 无界（TODO-224）· D50 应急联系人待填（TODO-226） |
 | **F6-T3 账簿** | `TODOS.md` 78 → **86** 条 · `buglog.json` 新增 7 条（bug-2256~2262）+ **bug-2263**（文档闸数组退化）· `cerebrum.md` 新增 4 条 Do-Not-Repeat（E2E 车道红三批 · OSV 批量接口裁剪 · 管道吃退出码 · 告警规则要写成断言）+ 1 条（数组收尾） |
-| **F6-T4 全量闸门** | 后端默认车道 **6319 passed** · 视觉 4 · PG 48 · E2E 40 · 前端 1162 · 文档闸 / 台账闸 / SAST 闸 / 镜像扫描闸 / **告警规则闸** 全 exit 0 · 浏览器 6 条路由全通 |
+| **F6-T4 全量闸门** | 后端默认车道 **6322 passed**（EXIT=0 · 11m39s）· 视觉 4 · PG 48 · E2E 40 · 前端 1162 · 文档闸 / 台账闸 / SAST 闸 / 镜像扫描闸 / **告警规则闸** 全 exit 0 · 浏览器 6 条路由全通（**212 请求全 200**）|
 | **F6 收口文档** | `docs/production-readiness-F6-closeout.md`（100 行）· 证据档 `docs/production-readiness-F4-evidence.md`（487 行）· `docs/production-readiness-F5-evidence.md`（122 行）· `docs/release-checklist.md` · `docs/go-no-go-template.md` |
 | **顺手修的闸门事故** | `scripts/check_docs_complete.sh` 的 `REQUIRED_DOCS` 数组收尾写成 `)}` ⇒ bash **不**认数组 ⇒ 数组退化成**一个标量** ⇒ 闸门**恒红**且报错像「文档缺件」⇒ 已修 + 加守卫 `pcs-backend/tests/scripts/test_check_docs_complete.py`（3 例 · **变异验证**：改回 `)}` ⇒ 全红）· commit `96a2c584` |
 
