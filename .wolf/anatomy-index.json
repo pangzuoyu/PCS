@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T16:52:07.978Z",
-    "fileCount": 1580,
+    "lastScanned": "2026-12-01T16:54:12.903Z",
+    "fileCount": 1581,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "04a746c45462a995a5013f9f7eb52357b48abdba4c9bd6d92f3179a9bbdda50d",
-    "storeUpdatedAt": "2026-12-01T16:52:07.992Z",
-    "rootHash": "7f2654de1caa995b"
+    "renderedHash": "74e3177ec28ec3833fc1757b2bf9b921dd04425cdae8390e48270df5dbc55da0",
+    "storeUpdatedAt": "2026-12-01T16:54:12.918Z",
+    "rootHash": "915ca39499579705"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -57150,6 +57150,45 @@
       "mtimeMs": 1796143850289.952,
       "updatedAt": "2026-12-01T16:50:50.341Z",
       "source": "hook"
+    },
+    "pcs-backend/tests/scripts/test_gate_08_openapi_contract.py": {
+      "description": "`gate_08_openapi_contract.sh` 的**接线**守卫（TODO-209）。",
+      "tokens": 577,
+      "hash": "c004b634a059fdf9",
+      "size": 2922,
+      "mtimeMs": 1796144052846.1238,
+      "updatedAt": "2026-12-01T16:54:12.903Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_script",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 27,
+          "tokens": 20
+        },
+        {
+          "name": "test_gate_calls_the_payload_coverage_check",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 47
+        },
+        {
+          "name": "test_payload_coverage_is_mandatory_not_baseline_only",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 52,
+          "tokens": 197
+        },
+        {
+          "name": "test_gate_still_has_the_contract_drift_check",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 63,
+          "tokens": 126
+        }
+      ]
     }
   }
 }
