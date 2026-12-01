@@ -42,7 +42,6 @@
 | `TODO-046` | 🟡 | 其它表的裸串词表尚未系统排查（🟡，2026-10-19） |
 | `TODO-055` |  | `RECORD_TYPE_REGISTRY` 的键风格不统一（P9A B4a 登记） |
 | `TODO-062` | 🟡 | `cia_engine.REGISTRY` 是 `record_type` 的**第 6 套词表**，且自相矛盾（🟡） |
-| `TODO-063` | 🟡 | 迁移幂等守门的**遗留盲区**：`p1`~`p6` / `p8` 共 93 个文件从未被检查（🟡） |
 | `TODO-064` | 🟡 | 全仓 **57 个**手写类型与生成契约 schema 同名（🟡 长期债，已有棘轮守卫） |
 | `TODO-091` | 🟡 | `project_templates.record_approval_config` 作废（**只有注释、无消费方**） |
 | `TODO-092` | 🟡 | ADMIN「角色分配」没有后端端点 |
@@ -93,6 +92,7 @@
 | `TODO-224` | 🔴 | **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** |
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
+| `TODO-063` | 🟡 | 迁移幂等守门的**遗留盲区**：`p1`~`p6` / `p8` 共 93 个文件从未被检查（🟡） |
 
 
 
@@ -510,28 +510,6 @@ app/services/cia_engine.py:160    data_lineage.record_type 写的是 cls.__name_
 - **严重度**：MEDIUM（当前静默跳过，无数据损坏）
 - **关联**：TODO-060（已闭环，本次把它收敛到 `RECORD_TYPE_REGISTRY` 的键）·
   ADR-0050 §未决 2
-
----
-
-## TODO-063: 迁移幂等守门的**遗留盲区**：`p1`~`p6` / `p8` 共 93 个文件从未被检查（🟡）
-
-2026-10-20 实测（P9A-5 Task B 顺带发现）：
-
-- `scripts/check_migration_idempotency.py` 原先只扫 `p7_*.py` ⇒ **`p9_*` 的
-  7 个文件也从未被检查**，其中 3 个共 **17 处**违规，而守门每次都报 `OK`。
-  ⇒ 本次已把 `p9_*` 纳入并补掉那 17 处（见提交「迁移幂等守门覆盖 p9_*」）。
-- 但把 glob 开到 `*.py` 会暴露 **93 个文件 / 350 处**违规（含
-  `dd47298c9c38` 全 schema 迁移的几十个 `op.drop_table`）⇒ 一次补 350 处会
-  淹没 diff，且每处都要确认语义（某些 `drop` 上加 `if_exists=True` 会掩盖
-  真实错误）⇒ 有意留在覆盖外，脚本里以 `LEGACY_PREFIXES` 显式列出。
-- **新增守卫**：`tests/scripts/test_check_migration_idempotency.py::
-  test_covered_globs_include_every_migration_prefix` 断言「不在 `GLOBS`
-  也不在 `LEGACY_PREFIXES` 的迁移文件数为 0」⇒ **加新一波前缀却忘了加 glob
-  会立刻红**。
-- **建议**：下一批迁移开工前，先跑一遍并把该批前缀加进 `GLOBS`；遗留的 93 个
-  按 sprint 逐步消化（每个 sprint 顺手补自己那一段）。
-- **严重度**：LOW（存量迁移已跑过，幂等 guard 只影响「重跑同一迁移」的场景）
-- **关联**：`docs/PCS-PLAN-P9A-5-债项清理.md` Task B
 
 ---
 
@@ -2034,6 +2012,45 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 ⑤ 「谁有权批准上线」（Go/No-Go 的签字人）
 
 **归属**：**交人**（本批**不代填** · 模板已就位）
+## TODO-063: 迁移幂等守门的**遗留盲区**：`p1`~`p6` / `p8` 共 93 个文件从未被检查（🟡）
+
+2026-10-20 实测（P9A-5 Task B 顺带发现）：
+
+- `scripts/check_migration_idempotency.py` 原先只扫 `p7_*.py` ⇒ **`p9_*` 的
+  7 个文件也从未被检查**，其中 3 个共 **17 处**违规，而守门每次都报 `OK`。
+  ⇒ 本次已把 `p9_*` 纳入并补掉那 17 处（见提交「迁移幂等守门覆盖 p9_*」）。
+- 但把 glob 开到 `*.py` 会暴露 **93 个文件 / 350 处**违规（含
+  `dd47298c9c38` 全 schema 迁移的几十个 `op.drop_table`）⇒ 一次补 350 处会
+  淹没 diff，且每处都要确认语义（某些 `drop` 上加 `if_exists=True` 会掩盖
+  真实错误）⇒ 有意留在覆盖外，脚本里以 `LEGACY_PREFIXES` 显式列出。
+- **新增守卫**：`tests/scripts/test_check_migration_idempotency.py::
+  test_covered_globs_include_every_migration_prefix` 断言「不在 `GLOBS`
+  也不在 `LEGACY_PREFIXES` 的迁移文件数为 0」⇒ **加新一波前缀却忘了加 glob
+  会立刻红**。
+- **建议**：下一批迁移开工前，先跑一遍并把该批前缀加进 `GLOBS`；遗留的 93 个
+  按 sprint 逐步消化（每个 sprint 顺手补自己那一段）。
+- **严重度**：LOW（存量迁移已跑过，幂等 guard 只影响「重跑同一迁移」的场景）
+- **关联**：`docs/PCS-PLAN-P9A-5-债项清理.md` Task B
+
+### ⚠️ 2026-12-01 · **消化了一批**（本条**仍开着** · 剩 342 处）
+
+已补 **8 处**（`p8_` / `p4_` / `2026_` 三段）⇒ ⇒ ⇒ 三段前缀**移进 `GLOBS`**
+⇒ ⇒ ⇒ **守门覆盖从 3 段 → 6 段（72 个迁移文件）** ⇒ ⇒ ⇒ 实测 **0 违规**
+⇒ ⇒ ⇒ PG 车道 51 passed（真库 `alembic upgrade head` 照跑）。
+
+剩余（**仍开着**）：
+
+| 前缀 | 违规数 | 说明 |
+|---|---|---|
+| `dd47298c9c38` | **213** | v3.1 全 schema 迁移 ⇒ 占全部的 **61%** ⇒ 一次补会淹没 diff |
+| `p6_` | 45 | 32 个文件 |
+| `p5_` | 35 | 7 个文件 |
+| `p3s` | 26 | 7 个文件 |
+| `p2_` | 17 | 14 个文件 |
+| `p1_` | 6 | 5 个文件 |
+
+⇒ ⇒ ⇒ **仍然按「每批顺手补自己那段」推进** ⇒ ⇒ ⇒ ⚠️ **不要**一次补 300+ 处
+⇒ ⇒ ⇒ （每处都要确认语义：某些 `drop` 上加 `if_exists=True` 会掩盖真实错误）。
 
 ---
 
