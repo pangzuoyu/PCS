@@ -1443,204 +1443,204 @@ def downgrade() -> None:
     with op.batch_alter_table('stream_state_points', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_stream_state_points_stream_id'))
 
-    op.drop_table('stream_state_points')
+    op.drop_table('stream_state_points', if_exists=True)
     with op.batch_alter_table('flash_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_flash_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_flash_results_stream_id'))
         batch_op.drop_index(batch_op.f('ix_flash_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_flash_results_project_id'))
 
-    op.drop_table('flash_results')
+    op.drop_table('flash_results', if_exists=True)
     with op.batch_alter_table('deliverable_record_bindings', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_deliverable_record_bindings_record_id'))
         batch_op.drop_index(batch_op.f('ix_deliverable_record_bindings_deliverable_version_id'))
 
-    op.drop_table('deliverable_record_bindings')
+    op.drop_table('deliverable_record_bindings', if_exists=True)
     with op.batch_alter_table('customer_approval_attachments', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_customer_approval_attachments_deliverable_version_id'))
 
-    op.drop_table('customer_approval_attachments')
-    op.drop_table('cost_est_results')
+    op.drop_table('customer_approval_attachments', if_exists=True)
+    op.drop_table('cost_est_results', if_exists=True)
     with op.batch_alter_table('vessel_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_vessel_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_vessel_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_vessel_results_project_id'))
 
-    op.drop_table('vessel_results')
+    op.drop_table('vessel_results', if_exists=True)
     with op.batch_alter_table('streams', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_streams_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_streams_sign_status'))
         batch_op.drop_index(batch_op.f('ix_streams_project_id'))
 
-    op.drop_table('streams')
+    op.drop_table('streams', if_exists=True)
     with op.batch_alter_table('sep_equip_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_sep_equip_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_sep_equip_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_sep_equip_results_project_id'))
 
-    op.drop_table('sep_equip_results')
+    op.drop_table('sep_equip_results', if_exists=True)
     with op.batch_alter_table('restriction_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_restriction_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_restriction_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_restriction_results_project_id'))
 
-    op.drop_table('restriction_results')
+    op.drop_table('restriction_results', if_exists=True)
     with op.batch_alter_table('report_execution_logs', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_report_execution_logs_report_id'))
 
-    op.drop_table('report_execution_logs')
+    op.drop_table('report_execution_logs', if_exists=True)
     with op.batch_alter_table('pump_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_pump_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_pump_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_pump_results_project_id'))
 
-    op.drop_table('pump_results')
+    op.drop_table('pump_results', if_exists=True)
     with op.batch_alter_table('psychro_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_psychro_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_psychro_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_psychro_results_project_id'))
 
-    op.drop_table('psychro_results')
+    op.drop_table('psychro_results', if_exists=True)
     with op.batch_alter_table('psv_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_psv_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_psv_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_psv_results_project_id'))
 
-    op.drop_table('psv_results')
+    op.drop_table('psv_results', if_exists=True)
     with op.batch_alter_table('piping_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_piping_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_piping_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_piping_results_project_id'))
 
-    op.drop_table('piping_results')
+    op.drop_table('piping_results', if_exists=True)
     with op.batch_alter_table('pipe_network_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_pipe_network_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_pipe_network_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_pipe_network_results_project_id'))
 
-    op.drop_table('pipe_network_results')
+    op.drop_table('pipe_network_results', if_exists=True)
     with op.batch_alter_table('open_channel_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_open_channel_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_open_channel_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_open_channel_results_project_id'))
 
-    op.drop_table('open_channel_results')
+    op.drop_table('open_channel_results', if_exists=True)
     with op.batch_alter_table('heat_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_heat_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_heat_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_heat_results_project_id'))
 
-    op.drop_table('heat_results')
+    op.drop_table('heat_results', if_exists=True)
     with op.batch_alter_table('flare_system_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_flare_system_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_flare_system_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_flare_system_results_project_id'))
 
-    op.drop_table('flare_system_results')
+    op.drop_table('flare_system_results', if_exists=True)
     with op.batch_alter_table('filtration_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_filtration_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_filtration_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_filtration_results_project_id'))
 
-    op.drop_table('filtration_results')
+    op.drop_table('filtration_results', if_exists=True)
     with op.batch_alter_table('equipment_list', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_equipment_list_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_equipment_list_sign_status'))
         batch_op.drop_index(batch_op.f('ix_equipment_list_project_id'))
 
-    op.drop_table('equipment_list')
+    op.drop_table('equipment_list', if_exists=True)
     with op.batch_alter_table('deliverable_versions', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_deliverable_versions_deliverable_id'))
 
-    op.drop_table('deliverable_versions')
+    op.drop_table('deliverable_versions', if_exists=True)
     with op.batch_alter_table('cv_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_cv_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_cv_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_cv_results_project_id'))
 
-    op.drop_table('cv_results')
+    op.drop_table('cv_results', if_exists=True)
     with op.batch_alter_table('cooling_tower_results', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_cooling_tower_results_workspace_id'))
         batch_op.drop_index(batch_op.f('ix_cooling_tower_results_sign_status'))
         batch_op.drop_index(batch_op.f('ix_cooling_tower_results_project_id'))
 
-    op.drop_table('cooling_tower_results')
+    op.drop_table('cooling_tower_results', if_exists=True)
     with op.batch_alter_table('config_approvals', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_config_approvals_version_id'))
 
-    op.drop_table('config_approvals')
-    op.drop_table('change_notice_details')
+    op.drop_table('config_approvals', if_exists=True)
+    op.drop_table('change_notice_details', if_exists=True)
     with op.batch_alter_table('workspaces', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_workspaces_project_id'))
 
-    op.drop_table('workspaces')
+    op.drop_table('workspaces', if_exists=True)
     with op.batch_alter_table('report_definitions', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_report_definitions_project_id'))
 
-    op.drop_table('report_definitions')
+    op.drop_table('report_definitions', if_exists=True)
     with op.batch_alter_table('project_signature_matrix_bindings', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_project_signature_matrix_bindings_project_id'))
         batch_op.drop_index(batch_op.f('ix_project_signature_matrix_bindings_matrix_id'))
 
-    op.drop_table('project_signature_matrix_bindings')
-    op.drop_table('project_pipe_classes')
+    op.drop_table('project_signature_matrix_bindings', if_exists=True)
+    op.drop_table('project_pipe_classes', if_exists=True)
     with op.batch_alter_table('project_input_checklist', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_project_input_checklist_project_id'))
 
-    op.drop_table('project_input_checklist')
-    op.drop_table('equipment_type_codes')
+    op.drop_table('project_input_checklist', if_exists=True)
+    op.drop_table('equipment_type_codes', if_exists=True)
     with op.batch_alter_table('document_chunks', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_document_chunks_project_id'))
 
-    op.drop_table('document_chunks')
+    op.drop_table('document_chunks', if_exists=True)
     with op.batch_alter_table('doc_no_sequences', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_doc_no_sequences_template_id'))
 
-    op.drop_table('doc_no_sequences')
+    op.drop_table('doc_no_sequences', if_exists=True)
     with op.batch_alter_table('deliverables', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_deliverables_sign_status'))
         batch_op.drop_index(batch_op.f('ix_deliverables_project_id'))
         batch_op.drop_index(batch_op.f('ix_deliverables_doc_no'))
 
-    op.drop_table('deliverables')
+    op.drop_table('deliverables', if_exists=True)
     with op.batch_alter_table('config_versions', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_config_versions_asset_id'))
 
-    op.drop_table('config_versions')
-    op.drop_table('users')
-    op.drop_table('template_files')
-    op.drop_table('system_settings')
-    op.drop_table('suppliers')
-    op.drop_table('signature_matrices')
+    op.drop_table('config_versions', if_exists=True)
+    op.drop_table('users', if_exists=True)
+    op.drop_table('template_files', if_exists=True)
+    op.drop_table('system_settings', if_exists=True)
+    op.drop_table('suppliers', if_exists=True)
+    op.drop_table('signature_matrices', if_exists=True)
     with op.batch_alter_table('record_change_snapshots', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_record_change_snapshots_record_type'))
         batch_op.drop_index(batch_op.f('ix_record_change_snapshots_record_id'))
 
-    op.drop_table('record_change_snapshots')
-    op.drop_table('projects')
-    op.drop_table('project_templates')
-    op.drop_table('pipe_classes')
-    op.drop_table('numbering_templates')
-    op.drop_table('license_configs')
-    op.drop_table('formula_definitions')
-    op.drop_table('equipment_lib')
+    op.drop_table('record_change_snapshots', if_exists=True)
+    op.drop_table('projects', if_exists=True)
+    op.drop_table('project_templates', if_exists=True)
+    op.drop_table('pipe_classes', if_exists=True)
+    op.drop_table('numbering_templates', if_exists=True)
+    op.drop_table('license_configs', if_exists=True)
+    op.drop_table('formula_definitions', if_exists=True)
+    op.drop_table('equipment_lib', if_exists=True)
     with op.batch_alter_table('data_lineage', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_data_lineage_record_type'))
         batch_op.drop_index(batch_op.f('ix_data_lineage_record_id'))
         batch_op.drop_index(batch_op.f('ix_data_lineage_occurred_at'))
 
-    op.drop_table('data_lineage')
-    op.drop_table('config_assets')
-    op.drop_table('coefficient_tables')
+    op.drop_table('data_lineage', if_exists=True)
+    op.drop_table('config_assets', if_exists=True)
+    op.drop_table('coefficient_tables', if_exists=True)
     with op.batch_alter_table('audit_logs', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_audit_logs_occurred_at'))
         batch_op.drop_index(batch_op.f('ix_audit_logs_action'))
 
-    op.drop_table('audit_logs')
+    op.drop_table('audit_logs', if_exists=True)
     with op.batch_alter_table('ai_audit_log', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_ai_audit_log_session_id'))
         batch_op.drop_index(batch_op.f('ix_ai_audit_log_occurred_at'))
         batch_op.drop_index(batch_op.f('ix_ai_audit_log_agent_id'))
 
-    op.drop_table('ai_audit_log')
+    op.drop_table('ai_audit_log', if_exists=True)
     # ### end Alembic commands ###

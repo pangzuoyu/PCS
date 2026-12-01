@@ -50,11 +50,11 @@ def test_covered_globs_include_every_migration_prefix():
     real_dir = SCRIPT_PATH.parent.parent / "alembic" / "versions"
     mod = _load_check_module(real_dir)
     covered = {p.name for g in mod.GLOBS for p in real_dir.glob(g)}
-    # 已知遗留（有意留在覆盖外，见 TODO-063；清单在脚本的 LEGACY_PREFIXES）
-    legacy_prefixes = mod.LEGACY_PREFIXES
+    # ⚠️ **2026-12-02（TODO-063 收尾）**：**不再有「遗留豁免」**
+    #    ⇒ ⇒ ⇒ 覆盖外**一个都不许有** ⇒ ⇒ ⇒ ⇒ 比原来更严。
     uncovered = {
         p.name for p in real_dir.glob("*.py")
-        if p.name not in covered and not p.name.startswith(legacy_prefixes)
+        if p.name not in covered and not p.name.startswith("__")
     }
     assert not uncovered, (
         f"这些迁移不在守门覆盖范围内（前缀白名单漏掉了新一波）: {sorted(uncovered)}"
@@ -195,3 +195,100 @@ def test_real_migrations_have_no_bare_positional_constraints():
     mod = _load_check_module(real_dir)
     for path in sorted(real_dir.glob("p7_*.py")):
         assert mod.check_migration(path) == [], path.name
+
+
+# ---------------------------------------------------------------------------
+# TODO-063 收尾（2026-12-02）：**batch 模式**的 create_index / drop_index
+# ---------------------------------------------------------------------------
+#
+# ⚠️ **为什么 batch 模式要单独处理**：alembic 的 batch 代理
+# （`with op.batch_alter_table(...) as batch_op:`）**静默吞掉**
+# `if_not_exists` / `if_exists` ⇒ ⇒ ⇒ 加上 guard **看着加了、其实没加**
+# ⇒ ⇒ ⇒ ⇒ 那正是本仓反复吃的亏（**守门绿着，语义没兜住**）
+# ⇒ ⇒ ⇒ ⇒ 实测（2026-12-02）：预建同名索引 ⇒ batch 版带 guard **不报错**
+# ⇒ ⇒ ⇒ ⇒ 而裸 `op.create_index` 同样场景会**跳过** ⇒ ⇒ ⇒ ⇒ 证明两者语义不同。
+#
+# ⇒ ⇒ ⇒ ⇒ 所以守门**不能要求** batch 调用带 guard（要求了就是逼人写假 guard）
+# ⇒ ⇒ ⇒ ⇒ 但**也不能假装它幂等** ⇒ ⇒ ⇒ ⇒ 归入「该 op 无法幂等化」那一类。
+
+
+def test_batch_mode_calls_are_not_required_to_carry_guards(tmp_path):
+    """batch 代理的 create_index / drop_index **不要求** guard（加了也没用）。"""
+    (tmp_path / "p7_s2_test_batch.py").write_text(
+        '"""batch 模式"""\n'
+        'from alembic import op\n'
+        'revision = "p7_s2_test_batch"\n'
+        'down_revision = "p7_s2_002"\n\n'
+        'def upgrade():\n'
+        '    with op.batch_alter_table("tbl") as batch_op:\n'
+        '        batch_op.create_index(batch_op.f("ix_bad"), ["col"], unique=False)\n'
+        '        batch_op.drop_index(batch_op.f("ix_old"))\n',
+        encoding="utf-8",
+    )
+    mod = _load_check_module(tmp_path)
+    violations = mod.check_migration(tmp_path / "p7_s2_test_batch.py")
+    assert violations == [], f"batch 模式不该被判违规：{violations}"
+
+
+def test_non_batch_calls_are_still_required_to_carry_guards(tmp_path):
+    """⚠️ **对照**：裸 `op.create_index` 仍**必须**带 guard（别把判据放太宽）。"""
+    (tmp_path / "p7_s2_test_plain.py").write_text(
+        '"""裸 op"""\n'
+        'from alembic import op\n'
+        'revision = "p7_s2_test_plain"\n'
+        'down_revision = "p7_s2_002"\n\n'
+        'def upgrade():\n'
+        '    op.create_index("ix_bad", "tbl", ["col"], unique=False)\n',
+        encoding="utf-8",
+    )
+    mod = _load_check_module(tmp_path)
+    violations = mod.check_migration(tmp_path / "p7_s2_test_plain.py")
+    assert any("if_not_exists" in v for v in violations), violations
+
+
+def test_batch_receiver_detection_is_by_ast_not_by_name(tmp_path):
+    """⚠️ 判据 = **AST 里的 `with op.batch_alter_table(...) as X`** ⇒ 不是名字。
+
+    ⇒ ⇒ ⇒ 名字可以随便起（`bm` / `b` / …）⇒ ⇒ ⇒ 靠名字判会漏。
+    """
+    (tmp_path / "p7_s2_test_batch_name.py").write_text(
+        '"""名字不叫 batch_op 也一样"""\n'
+        'from alembic import op\n'
+        'revision = "p7_s2_test_batch_name"\n'
+        'down_revision = "p7_s2_002"\n\n'
+        'def upgrade():\n'
+        '    with op.batch_alter_table("tbl") as bm:\n'
+        '        bm.create_index(bm.f("ix_bad"), ["col"], unique=False)\n',
+        encoding="utf-8",
+    )
+    mod = _load_check_module(tmp_path)
+    violations = mod.check_migration(tmp_path / "p7_s2_test_batch_name.py")
+    assert violations == [], f"batch 模式不该被判违规：{violations}"
+
+
+# ---------------------------------------------------------------------------
+# 覆盖度断言：**每个迁移文件都必须被某个 glob 命中**
+# ---------------------------------------------------------------------------
+
+
+def test_gate_fails_when_a_migration_is_not_covered(tmp_path, capsys):
+    """⚠️⚠️ 「守门没跑，却看着是绿的」这一类坑的**结构性**堵法。
+
+    ⇒ ⇒ ⇒ 加了一波新前缀却忘了加进 `GLOBS` ⇒ ⇒ ⇒ 那些迁移**静默**不在
+    ⇒ ⇒ ⇒ ⇒ 检查范围 ⇒ ⇒ ⇒ ⇒ 而闸门照样报 OK ⇒ ⇒ ⇒ ⇒ 这里**直接失败**。
+    """
+    (tmp_path / "p99_new_wave.py").write_text(
+        '"""新一波前缀"""\n'
+        'from alembic import op\n'
+        'revision = "p99_new_wave"\n'
+        'down_revision = None\n\n'
+        'def upgrade():\n'
+        '    op.create_index("ix_ok", "tbl", ["col"], unique=False, if_not_exists=True)\n',
+        encoding="utf-8",
+    )
+    mod = _load_check_module(tmp_path)
+    rc = mod.main()
+    assert rc == 1, "有迁移不在覆盖范围 ⇒ 守门必须 FAIL（不能看着是绿的）"
+    err = capsys.readouterr().err
+    assert "不在守门覆盖范围" in err, err
+    assert "p99_new_wave" in err, err

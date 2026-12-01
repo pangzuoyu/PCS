@@ -58,7 +58,7 @@ def upgrade() -> None:
         "pipe_code_templates", "config_assets",
         ["asset_id"], ["asset_id"],
     )
-    op.create_index("ix_pipe_code_templates_status", "pipe_code_templates", ["status"])
+    op.create_index("ix_pipe_code_templates_status", "pipe_code_templates", ["status"], if_not_exists=True)
 
     op.create_table(
         "project_pipe_code_configs",
@@ -92,7 +92,7 @@ def upgrade() -> None:
     )
     op.create_index(
         "ix_project_pipe_code_configs_project_id",
-        "project_pipe_code_configs", ["project_id"],
+        "project_pipe_code_configs", ["project_id"], if_not_exists=True,
     )
 
 
@@ -107,7 +107,7 @@ def downgrade() -> None:
 
     业务：与 upgrade 互逆；管架模板主表 + 项目级配置表 + 2 索引全清。
     """
-    op.drop_index("ix_project_pipe_code_configs_project_id", "project_pipe_code_configs")
-    op.drop_table("project_pipe_code_configs")
-    op.drop_index("ix_pipe_code_templates_status", "pipe_code_templates")
-    op.drop_table("pipe_code_templates")
+    op.drop_index("ix_project_pipe_code_configs_project_id", "project_pipe_code_configs", if_exists=True)
+    op.drop_table("project_pipe_code_configs", if_exists=True)
+    op.drop_index("ix_pipe_code_templates_status", "pipe_code_templates", if_exists=True)
+    op.drop_table("pipe_code_templates", if_exists=True)

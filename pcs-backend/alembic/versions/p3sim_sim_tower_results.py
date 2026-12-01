@@ -87,7 +87,7 @@ def upgrade() -> None:
             ["import_id"], ["sim_imports.import_id"], ondelete="CASCADE"
         ),
     )
-    op.create_index("ix_sim_tower_results_import_id", "sim_tower_results", ["import_id"])
+    op.create_index("ix_sim_tower_results_import_id", "sim_tower_results", ["import_id"], if_not_exists=True)
 
 
 def downgrade() -> None:
@@ -99,5 +99,5 @@ def downgrade() -> None:
 
     业务：与 upgrade 互逆；SIM 塔结果主表 + import_id 索引清理。
     """
-    op.drop_index("ix_sim_tower_results_import_id", table_name="sim_tower_results")
-    op.drop_table("sim_tower_results")
+    op.drop_index("ix_sim_tower_results_import_id", table_name="sim_tower_results", if_exists=True)
+    op.drop_table("sim_tower_results", if_exists=True)

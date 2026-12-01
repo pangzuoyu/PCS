@@ -87,11 +87,11 @@ def upgrade() -> None:
         "ix_pipe_e_modulus_grade",
         "pipe_e_modulus",
         ["grade"],
-        unique=True,
+        unique=True, if_not_exists=True,
     )
 
 
 def downgrade() -> None:
     """删除 ``pipe_e_modulus`` 表（T3 测试 / 回滚用）."""
-    op.drop_index("ix_pipe_e_modulus_grade", table_name="pipe_e_modulus")
-    op.drop_table("pipe_e_modulus")
+    op.drop_index("ix_pipe_e_modulus_grade", table_name="pipe_e_modulus", if_exists=True)
+    op.drop_table("pipe_e_modulus", if_exists=True)

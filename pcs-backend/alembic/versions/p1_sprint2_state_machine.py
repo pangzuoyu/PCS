@@ -45,7 +45,7 @@ def upgrade() -> None:
     op.create_index(
         "ix_record_change_snapshots_snapshot_status",
         "record_change_snapshots",
-        ["snapshot_status"],
+        ["snapshot_status"], if_not_exists=True,
     )
 
 
@@ -61,6 +61,6 @@ def downgrade() -> None:
     """
     op.drop_index(
         "ix_record_change_snapshots_snapshot_status",
-        table_name="record_change_snapshots",
+        table_name="record_change_snapshots", if_exists=True,
     )
     op.drop_column("record_change_snapshots", "snapshot_status")

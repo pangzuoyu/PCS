@@ -207,15 +207,15 @@ def upgrade() -> None:
     )
     op.create_index(
         "ix_relief_results_project_id", "relief_results", ["project_id"]
-    )
+    , if_not_exists=True)
     op.create_index(
         "ix_relief_results_source_equipment_id",
         "relief_results",
-        ["source_equipment_id"],
+        ["source_equipment_id"], if_not_exists=True,
     )
     op.create_index(
         "ix_relief_results_workspace_id", "relief_results", ["workspace_id"]
-    )
+    , if_not_exists=True)
 
     # 3. CREATE TABLE column_sizing（12 业务 + design_stage + 27 RecordMixin + project/workspace）
     op.create_table(
@@ -266,10 +266,10 @@ def upgrade() -> None:
     )
     op.create_index(
         "ix_column_sizing_project_id", "column_sizing", ["project_id"]
-    )
+    , if_not_exists=True)
     op.create_index(
         "ix_column_sizing_workspace_id", "column_sizing", ["workspace_id"]
-    )
+    , if_not_exists=True)
 
     # 4. CREATE TABLE mixer_results（9 业务 + 27 RecordMixin + project/workspace）
     op.create_table(
@@ -304,26 +304,26 @@ def upgrade() -> None:
     )
     op.create_index(
         "ix_mixer_results_project_id", "mixer_results", ["project_id"]
-    )
+    , if_not_exists=True)
     op.create_index(
         "ix_mixer_results_workspace_id", "mixer_results", ["workspace_id"]
-    )
+    , if_not_exists=True)
 
 
 def downgrade() -> None:
     """回退 P5-OPEN-005 模型扩展迁移."""
     # 顺序与 upgrade 相反：drop tables → drop enum
-    op.drop_index("ix_mixer_results_workspace_id", table_name="mixer_results")
-    op.drop_index("ix_mixer_results_project_id", table_name="mixer_results")
-    op.drop_table("mixer_results")
+    op.drop_index("ix_mixer_results_workspace_id", table_name="mixer_results", if_exists=True)
+    op.drop_index("ix_mixer_results_project_id", table_name="mixer_results", if_exists=True)
+    op.drop_table("mixer_results", if_exists=True)
 
-    op.drop_index("ix_column_sizing_workspace_id", table_name="column_sizing")
-    op.drop_index("ix_column_sizing_project_id", table_name="column_sizing")
-    op.drop_table("column_sizing")
+    op.drop_index("ix_column_sizing_workspace_id", table_name="column_sizing", if_exists=True)
+    op.drop_index("ix_column_sizing_project_id", table_name="column_sizing", if_exists=True)
+    op.drop_table("column_sizing", if_exists=True)
 
-    op.drop_index("ix_relief_results_workspace_id", table_name="relief_results")
-    op.drop_index("ix_relief_results_source_equipment_id", table_name="relief_results")
-    op.drop_index("ix_relief_results_project_id", table_name="relief_results")
-    op.drop_table("relief_results")
+    op.drop_index("ix_relief_results_workspace_id", table_name="relief_results", if_exists=True)
+    op.drop_index("ix_relief_results_source_equipment_id", table_name="relief_results", if_exists=True)
+    op.drop_index("ix_relief_results_project_id", table_name="relief_results", if_exists=True)
+    op.drop_table("relief_results", if_exists=True)
 
     op.execute("DROP TYPE IF EXISTS relief_scenario_enum")

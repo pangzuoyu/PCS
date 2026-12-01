@@ -119,8 +119,8 @@ def upgrade() -> None:
     )
     op.create_index(
         "ix_sim_imports_project_status", "sim_imports", ["project_id", "status"]
-    )
-    op.create_index("ix_sim_imports_expires_at", "sim_imports", ["expires_at"])
+    , if_not_exists=True)
+    op.create_index("ix_sim_imports_expires_at", "sim_imports", ["expires_at"], if_not_exists=True)
 
     op.create_table(
         "sim_import_warnings",
@@ -165,10 +165,10 @@ def downgrade() -> None:
 
     业务：与 upgrade 互逆；SIM 导入批次主表 + 警告表 + 2 索引 + 3 enum 全清。
     """
-    op.drop_table("sim_import_warnings")
-    op.drop_index("ix_sim_imports_expires_at", table_name="sim_imports")
-    op.drop_index("ix_sim_imports_project_status", table_name="sim_imports")
-    op.drop_table("sim_imports")
+    op.drop_table("sim_import_warnings", if_exists=True)
+    op.drop_index("ix_sim_imports_expires_at", table_name="sim_imports", if_exists=True)
+    op.drop_index("ix_sim_imports_project_status", table_name="sim_imports", if_exists=True)
+    op.drop_table("sim_imports", if_exists=True)
     op.execute("DROP TYPE IF EXISTS simimportwarningseverity")
     op.execute("DROP TYPE IF EXISTS simimportstatus")
     op.execute("DROP TYPE IF EXISTS simimporttype")

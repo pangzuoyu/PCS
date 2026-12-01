@@ -93,14 +93,14 @@ def upgrade() -> None:
         "ix_restriction_results_record_hash",
         "restriction_results",
         ["record_hash"],
-        unique=False,
+        unique=False, if_not_exists=True,
     )
 
 
 def downgrade() -> None:
     """restriction_results 净增 13 列 + 1 索引回退（P6-1 Task 7 逆向)."""
     # 1. DROP INDEX × 1（先 drop 索引避免依赖残留）
-    op.drop_index("ix_restriction_results_record_hash", "restriction_results")
+    op.drop_index("ix_restriction_results_record_hash", "restriction_results", if_exists=True)
 
     # 2. DROP COLUMN × 13（逆序与 upgrade 对称）
     for _name, col in reversed(_RES_NEW_COLUMNS):

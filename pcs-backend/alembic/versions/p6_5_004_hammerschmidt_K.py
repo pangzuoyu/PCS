@@ -80,4 +80,4 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """删除 ``compound_hammerschmidt_K`` 表（C5 测试 / 回滚用）."""
-    op.drop_table("compound_hammerschmidt_K")
+    op.drop_table("compound_hammerschmidt_K", if_exists=True)

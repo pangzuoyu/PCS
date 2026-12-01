@@ -103,7 +103,7 @@ def upgrade() -> None:
         "ix_drain_orifice_Cd_Y_cr_fluid",
         "drain_orifice_Cd_Y_cr",
         ["fluid"],
-        unique=True,
+        unique=True, if_not_exists=True,
     )
 
 
@@ -111,6 +111,6 @@ def downgrade() -> None:
     """删除 ``drain_orifice_Cd_Y_cr`` 表（T13 测试 / 回滚用）."""
     op.drop_index(
         "ix_drain_orifice_Cd_Y_cr_fluid",
-        table_name="drain_orifice_Cd_Y_cr",
+        table_name="drain_orifice_Cd_Y_cr", if_exists=True,
     )
-    op.drop_table("drain_orifice_Cd_Y_cr")
+    op.drop_table("drain_orifice_Cd_Y_cr", if_exists=True)

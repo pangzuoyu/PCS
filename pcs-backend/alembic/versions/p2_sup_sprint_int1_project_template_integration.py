@@ -93,7 +93,7 @@ def downgrade() -> None:
 
     业务：与 upgrade 互逆；PC-OPEN-04 关联表 + pipe_code_template_id 外键清理。
     """
-    op.drop_table("project_template_pipe_classes")
+    op.drop_table("project_template_pipe_classes", if_exists=True)
     op.drop_constraint(
         "fk_project_templates_pct_id_pct",
         "project_templates",

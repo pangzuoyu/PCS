@@ -93,7 +93,7 @@ def upgrade() -> None:
     op.create_index(
         "ix_compound_heating_values_hhv",
         "compound_heating_values",
-        ["hhv_mj_kg"],
+        ["hhv_mj_kg"], if_not_exists=True,
     )
 
 
@@ -101,6 +101,6 @@ def downgrade() -> None:
     """删除 ``compound_heating_values`` 表（Task 1 测试 / 回滚用）."""
     op.drop_index(
         "ix_compound_heating_values_hhv",
-        table_name="compound_heating_values",
+        table_name="compound_heating_values", if_exists=True,
     )
-    op.drop_table("compound_heating_values")
+    op.drop_table("compound_heating_values", if_exists=True)

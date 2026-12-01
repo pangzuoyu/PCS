@@ -115,21 +115,21 @@ def upgrade() -> None:
         "ix_cv_results_record_hash",
         "cv_results",
         ["record_hash"],
-        unique=False,
+        unique=False, if_not_exists=True,
     )
     op.create_index(
         "ix_cv_results_standard_profile_code",
         "cv_results",
         ["standard_profile_code"],
-        unique=False,
+        unique=False, if_not_exists=True,
     )
 
 
 def downgrade() -> None:
     """cv_results 净增 21 列 + 2 索引回退（P6-1 Task 7 逆向)."""
     # 1. DROP INDEX × 2（先 drop 索引避免依赖残留）
-    op.drop_index("ix_cv_results_standard_profile_code", "cv_results")
-    op.drop_index("ix_cv_results_record_hash", "cv_results")
+    op.drop_index("ix_cv_results_standard_profile_code", "cv_results", if_exists=True)
+    op.drop_index("ix_cv_results_record_hash", "cv_results", if_exists=True)
 
     # 2. DROP COLUMN × 21（逆序与 upgrade 对称）
     for _name, col in reversed(_CV_NEW_COLUMNS):

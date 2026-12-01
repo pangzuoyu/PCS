@@ -63,7 +63,7 @@ def upgrade() -> None:
         "ix_cepci_year",
         "cepci_index_series",
         ["year"],
-        unique=True,
+        unique=True, if_not_exists=True,
     )
 
 
@@ -72,5 +72,5 @@ def downgrade() -> None:
 
     当前表无外键引用，downgrade 仅做 DDL 逆序即可。
     """
-    op.drop_index("ix_cepci_year", table_name="cepci_index_series")
-    op.drop_table("cepci_index_series")
+    op.drop_index("ix_cepci_year", table_name="cepci_index_series", if_exists=True)
+    op.drop_table("cepci_index_series", if_exists=True)

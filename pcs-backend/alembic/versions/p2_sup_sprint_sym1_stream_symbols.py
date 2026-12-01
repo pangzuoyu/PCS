@@ -62,7 +62,7 @@ def upgrade() -> None:
         "stream_symbols", "config_assets",
         ["asset_id"], ["asset_id"],
     )
-    op.create_index("ix_stream_symbols_status", "stream_symbols", ["status"])
+    op.create_index("ix_stream_symbols_status", "stream_symbols", ["status"], if_not_exists=True)
 
     op.create_table(
         "project_stream_symbols",
@@ -109,6 +109,6 @@ def downgrade() -> None:
 
     业务：与 upgrade 互逆；流号符号主表 + 项目级符号映射表 + 状态索引全清。
     """
-    op.drop_table("project_stream_symbols")
-    op.drop_index("ix_stream_symbols_status", "stream_symbols")
-    op.drop_table("stream_symbols")
+    op.drop_table("project_stream_symbols", if_exists=True)
+    op.drop_index("ix_stream_symbols_status", "stream_symbols", if_exists=True)
+    op.drop_table("stream_symbols", if_exists=True)

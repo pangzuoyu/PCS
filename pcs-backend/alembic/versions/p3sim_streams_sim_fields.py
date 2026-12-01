@@ -115,8 +115,8 @@ def upgrade() -> None:
     )
 
     # 索引（SIM-21/SIM-27 查询加速）
-    op.create_index("ix_streams_simulation_status", "streams", ["simulation_status"])
-    op.create_index("ix_streams_estimated", "streams", ["estimated"])
+    op.create_index("ix_streams_simulation_status", "streams", ["simulation_status"], if_not_exists=True)
+    op.create_index("ix_streams_estimated", "streams", ["estimated"], if_not_exists=True)
 
 
 def downgrade() -> None:
@@ -137,8 +137,8 @@ def downgrade() -> None:
     业务：与 upgrade 互逆；streams SIM-17/18 8 字段（4 JSONB properties +
     conflict_resolutions + 3 SIM 状态字段）+ 2 索引清理。
     """
-    op.drop_index("ix_streams_estimated", table_name="streams")
-    op.drop_index("ix_streams_simulation_status", table_name="streams")
+    op.drop_index("ix_streams_estimated", table_name="streams", if_exists=True)
+    op.drop_index("ix_streams_simulation_status", table_name="streams", if_exists=True)
     op.drop_column("streams", "conflict_resolutions_json")
     op.drop_column("streams", "effective_properties_json")
     op.drop_column("streams", "calculated_properties_json")

@@ -79,8 +79,8 @@ def upgrade() -> None:
         ),
         sa.UniqueConstraint("import_id", "unit_uid", name="uq_sim_unit_op_results_import_uid"),
     )
-    op.create_index("ix_sim_unit_op_results_import_id", "sim_unit_op_results", ["import_id"])
-    op.create_index("ix_sim_unit_op_results_unit_type", "sim_unit_op_results", ["unit_type"])
+    op.create_index("ix_sim_unit_op_results_import_id", "sim_unit_op_results", ["import_id"], if_not_exists=True)
+    op.create_index("ix_sim_unit_op_results_unit_type", "sim_unit_op_results", ["unit_type"], if_not_exists=True)
 
     # 6 专用表（PK 同时作 FK 到 sim_unit_op_results）
     op.create_table(
@@ -173,12 +173,12 @@ def downgrade() -> None:
     stca/splitter/compressor/cstr/reactor）+ 2 索引全清。先删子表（FK CASCADE
     兜底）后删主表。
     """
-    op.drop_table("sim_calculator_results")
-    op.drop_table("sim_stca_results")
-    op.drop_table("sim_splitter_results")
-    op.drop_table("sim_compressor_results")
-    op.drop_table("sim_cstr_results")
-    op.drop_table("sim_reactor_results")
-    op.drop_index("ix_sim_unit_op_results_unit_type", table_name="sim_unit_op_results")
-    op.drop_index("ix_sim_unit_op_results_import_id", table_name="sim_unit_op_results")
-    op.drop_table("sim_unit_op_results")
+    op.drop_table("sim_calculator_results", if_exists=True)
+    op.drop_table("sim_stca_results", if_exists=True)
+    op.drop_table("sim_splitter_results", if_exists=True)
+    op.drop_table("sim_compressor_results", if_exists=True)
+    op.drop_table("sim_cstr_results", if_exists=True)
+    op.drop_table("sim_reactor_results", if_exists=True)
+    op.drop_index("ix_sim_unit_op_results_unit_type", table_name="sim_unit_op_results", if_exists=True)
+    op.drop_index("ix_sim_unit_op_results_import_id", table_name="sim_unit_op_results", if_exists=True)
+    op.drop_table("sim_unit_op_results", if_exists=True)

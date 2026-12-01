@@ -54,4 +54,4 @@ def downgrade() -> None:
 
     业务：与 upgrade 互逆；项目级管架编号序列计数器表清理。
     """
-    op.drop_table("project_pipe_code_sequences")
+    op.drop_table("project_pipe_code_sequences", if_exists=True)

@@ -64,7 +64,7 @@ def upgrade() -> None:
     )
 
     # 索引（按液相分率过滤；与 vapor_fraction 查询模式对称）
-    op.create_index("ix_streams_liquid_fraction", "streams", ["liquid_fraction"])
+    op.create_index("ix_streams_liquid_fraction", "streams", ["liquid_fraction"], if_not_exists=True)
 
 
 def downgrade() -> None:
@@ -77,6 +77,6 @@ def downgrade() -> None:
 
     业务：与 upgrade 互逆；液相分率 + 比重字段清理，与 vapor_fraction 对称。
     """
-    op.drop_index("ix_streams_liquid_fraction", table_name="streams")
+    op.drop_index("ix_streams_liquid_fraction", table_name="streams", if_exists=True)
     op.drop_column("streams", "specific_gravity")
     op.drop_column("streams", "liquid_fraction")
