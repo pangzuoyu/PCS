@@ -31179,7 +31179,7 @@ export interface operations {
                 /** @description 按类型过滤，如 CHANGE_NOTICE；不传则含全部 */
                 deliverable_type?: string | null;
                 /** @description 按签署状态过滤 */
-                sign_status?: string | null;
+                sign_status?: components["schemas"]["DeliverableSignStatus"] | null;
                 limit?: number;
                 offset?: number;
             };
