@@ -1,0 +1,117 @@
+# 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4）
+
+> **用法**：上线前逐项核对 ⇒ ⇒ ⇒ **每项都要能指出「证据在哪」**
+> ⇒ ⇒ ⇒ 没证据 ⇒ ⇒ ⇒ 那一项就是**未完成**（不是「应该没问题」）。
+>
+> ⚠️ **不得写「CI 会跑 E2E」** ⇒ ⇒ ⇒ 既有裁决「**不新建 CI 流水线**」（D25）
+> ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本仓没有 CI** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+> ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+> ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+> ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+> ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+
+---
+
+## ⓪ 当前状态：**❌ 未满足上线条件**
+
+⚠️ SPEC §3.2.7 说「**全部通过后才允许上线**」⇒ ⇒ ⇒ 而现在**有 3 项未达成**：
+
+| # | 未达成项 | 证据 | 归属 |
+|---|---|---|---|
+| 1 | **告警的「静默」与「升级」两条路径不存在**（验收标准第 6 条）| `web.enable-admin-api=false` ⇒ `/api/v1/silences` **404** · **无 Alertmanager** | **TODO-225**（交人裁）|
+| 2 | **没有周期性备份** ⇒ ⇒ ⇒ **RPO 无界**（要求 ≤ 30 min）| 全仓**无** cron / timer / 备份服务 | **TODO-224**（交人）|
+| 3 | **应急联系人未明确**（验收标准第 8 条）| §四 的表格**空着** ⇒ ⇒ ⇒ **本批不代填**（涉及真实人员）| **TODO-226** |
+
+⇒ ⇒ ⇒ **⇒ 这三项落地之前，不要上线**（⇒ ⇒ ⇒ 不是「风险可控」，是**验收标准没达成**）。
+
+---
+
+## 一 · 验收标准逐条核对（SPEC §3.2.7 的 9 条）
+
+| # | SPEC 条目 | 判据（**命令**） | 证据 | 结果 |
+|---|---|---|---|---|
+| 1 | 安全扫描通过 | `python3 scripts/check_sast.py` | 应用层 SAST 闸：bandit **HIGH 未处置 = 0**（豁免台账 `scripts/sast_exemptions.json` · 每条挂活着的 TODO）| ✅ |
+| 2 | 依赖漏洞扫描通过 | `cd pcs-backend && uv audit --no-dev`<br>`cd pcs-frontend && npm audit --production` | 后端 **no known vulnerabilities**（112 → 0）· 前端剩 2 moderate（**豁免 + TODO-220** · 不可达）| ✅ |
+| 3 | 容器镜像扫描通过 | `python3 scripts/scan_image_vulns.py --image <tag>` | 应用层 **HIGH/CRITICAL 未处置 = 0**（处置前 44 → 0）· 系统层 29 条 ⇒ **TODO-221** | ⚠️ **有条件通过**（见 §三）|
+| 4 | 回滚演练成功 | 见 `docs/production-readiness-F4-evidence.md` §F4-T4 | 代码 `git revert` + 镜像 **v2→v1→v2** 真跑（每次 `/api/v1/health` 200 + `database:up`）| ✅ |
+| 5 | 数据迁移演练成功 | 见同档 §F4-T5 | 隔离 schema 上 `upgrade→downgrade→upgrade` · **直查 revision 真变** | ✅ |
+| 6 | 监控告警演练成功，**静默与升级验证** | `bash pcs-backend/scripts/check_alert_rules.sh` | **触发/恢复 ✅**（`promtool test rules` SUCCESS · 6 条规则全覆盖）· **静默/升级 ❌ 路径不存在** | ❌ **TODO-225** |
+| 7 | 备份恢复演练成功，记录模板完整 | `cd pcs-backend && uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date +%F-%H%M%S).dump` | 实测 **7 秒** · 恢复库 revision == code head · 5 张关键表行数一致 · `alembic check` exit 0 · 恢复点已留存 | ✅（**但 RPO 无界 ⇒ TODO-224**）|
+| 8 | 应急联系人明确 | —— | §四 的表格**空着** | ❌ **TODO-226** |
+| 9 | 上线检查清单 + Go/No-Go 模板输出 | —— | **本文件** + [`go-no-go-template.md`](go-no-go-template.md) | ✅ |
+
+---
+
+## 二 · 每个环境上线前**必跑**的命令（按顺序）
+
+```bash
+# ① 契约（改了 OpenAPI 才需要）
+bash pcs-backend/scripts/gate_08_openapi_contract.sh --check-baseline
+uv run python pcs-backend/scripts/check_openapi_payload_coverage.py      # 裸载荷不涨
+# ② 迁移（改了 alembic/versions 才需要 ⇒ **一库一个进程**）
+uv run python pcs-backend/scripts/check_schema_parity.py                  # 每个库 == code head
+uv run python pcs-backend/scripts/check_migration_idempotency.py
+# ③ 车道（**逐条列** ⇒ 每条都要写出「跑没跑 + 多少 passed」）
+cd pcs-backend && bash scripts/pytest_pg.sh                              # PG 车道
+cd pcs-backend && bash scripts/pytest_e2e.sh                             # E2E 车道
+cd pcs-backend && uv run pytest                                          # 默认车道
+cd pcs-backend && uv run pytest -m visual                               # 视觉车道
+cd pcs-frontend && npm run typecheck && npm run lint && npm run test
+cd pcs-frontend && npm run e2e:real && npm run e2e
+# ④ 生产就绪闸（改了 app/ 或依赖或镜像就要跑）
+python3 scripts/check_sast.py
+python3 scripts/scan_image_vulns.py --image <tag>
+bash pcs-backend/scripts/check_alert_rules.sh
+# ⑤ 备份与恢复演练（**留恢复点**）
+cd pcs-backend && uv run python scripts/backup_restore_drill.py \
+    --keep-dump ../backups/pcs-$(date +%F-%H%M%S).dump
+# ⑥ 浏览器回归报告 ⇒ 落 .gstack/qa-reports/（gitignored ⇒ **关键结论进 TODOS/STATUS**）
+```
+
+⚠️ **两条车道互斥** ⇒ ⇒ ⇒ ⇒ **不许并发跑**（同一个库 ⇒ DDL 等锁 ⇒「偶发卡住」）
+⚠️ **PG 车道 / E2E 车道是唯一入口** ⇒ ⇒ ⇒ ⇒ **不得**在别处教「直接 DATABASE_URL=… pytest」
+⚠️ **口令不要写命令行** ⇒ ⇒ ⇒ 所有脚本从 `.env` 读
+
+---
+
+## 三 · 镜像与部署物
+
+| 项 | 判据 | 备注 |
+|---|---|---|
+| 镜像 tag | **不可变**（`pcs-backend:<git-sha>`）⇒ ⇒ ⇒ 不用 `latest` | 回滚 = 换 tag（演练已验）|
+| 基础镜像 | ⚠️ **当前没钉 digest** ⇒ ⇒ ⇒ ⇒ **TODO-221** | 系统层 29 条 HIGH/CRITICAL（`openssl` 20）|
+| 构建命令 | `docker build --network host --build-arg UV_HTTP_TIMEOUT=1800 …` | ⚠️ **bridge 拉不动官方 CDN** · 默认 600 s 不够 |
+| 健康探针 | `GET /api/v1/health` ⇒ ⇒ ⇒ **恒 200** ⇒ ⇒ ⇒ 看 body 的 `status` / `database` | 恒 200 ⇒ **不能只看 HTTP 码** |
+
+---
+
+## 四 · 应急联系人（**模板 · 待人填** ⇒ ⇒ ⇒ 本批**不代填**）
+
+⚠️ **涉及真实人员** ⇒ ⇒ ⇒ **代填 = 编造** ⇒ ⇒ ⇒ ⇒ ⇒ **TODO-226**。
+
+| 角色 | 姓名 | 联系方式（电话 / IM） | 响应时限 | 备注 |
+|---|---|---|---|---|
+| 值班工程师（一线）| | | | 首响 ≤ 15 min | |
+| 升级联系人（二线）| | | | ≤ 30 min | |
+| 研发负责人（三线）| | | | ≤ 60 min | |
+| DBA（库 / 迁移）| | | | | |
+| 运维（部署 / 镜像）| | | | | |
+| **备份接收人** | | | | ⚠️ **周期性备份缺失 ⇒ TODO-224** ⇒ ⇒ ⇒ 备份**没人收** |
+| **告警接收人** | | | | ⚠️ **无 Alertmanager ⇒ 告警只在面板上 ⇒ TODO-225** |
+| **上线批准人**（Go/No-Go 签字）| | | | 见 [`go-no-go-template.md`](go-no-go-template.md) |
+
+⇒ ⇒ ⇒ **「按角色」先定下来**（名字可后补）⇒ ⇒ ⇒ 但**接收人不能空**
+⇒ ⇒ ⇒ ⇒ ⇒ 尤其**备份**与**告警**这两条 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 没人收 ⇒ ⇒ ⇒ ⇒ ⇒ 等于没有。
+
+---
+
+## 五 · 证据落在哪（**别只写「已验证」**）
+
+| 证据 | 位置 |
+|---|---|
+| 生产就绪技术项（F4）| [`docs/production-readiness-F4-evidence.md`](production-readiness-F4-evidence.md) |
+| 生产就绪运维项（F5）| [`docs/production-readiness-F5-evidence.md`](production-readiness-F5-evidence.md) |
+| 部署前置清单 | [`docs/deploy-prerequisites.md`](deploy-prerequisites.md) |
+| 运维手册（回滚 / 应急）| [`docs/RUNBOOK.md`](RUNBOOK.md) |
+| 浏览器回归报告 | `.gstack/qa-reports/`（**gitignored** ⇒ ⇒ ⇒ 关键结论要抄进 `TODOS.md` / `.wolf/STATUS.md`）|
+| 未完成的事 | `TODOS.md`（**唯一真相源**）|
