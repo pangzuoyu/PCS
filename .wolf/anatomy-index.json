@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T04:40:37.880Z",
+    "lastScanned": "2026-12-01T04:46:55.739Z",
     "fileCount": 1559,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "aedbe8f9190ae8b4bb70396d80bbe5fde976b4c89f69404004fb1653a3a765b1",
-    "storeUpdatedAt": "2026-12-01T04:40:37.894Z",
-    "rootHash": "bd75db9143618eb9"
+    "renderedHash": "96183123524819604ce31d52ba6a46d01bd81e67643d7efb0c3c28397c6d9a36",
+    "storeUpdatedAt": "2026-12-01T04:46:55.752Z",
+    "rootHash": "052cb9f347524af5"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -56530,11 +56530,11 @@
     },
     "docs/production-readiness-F4-evidence.md": {
       "description": "P10-F · F4 证据档（生产就绪 · **技术项**）· 2026-12-01",
-      "tokens": 4791,
-      "hash": "ecf251f14c3d8779",
-      "size": 28687,
-      "mtimeMs": 1796100030523.236,
-      "updatedAt": "2026-12-01T04:40:30.577Z",
+      "tokens": 4871,
+      "hash": "2f7252dba67a4c82",
+      "size": 29257,
+      "mtimeMs": 1796100415691.8047,
+      "updatedAt": "2026-12-01T04:46:55.739Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f4.md": {

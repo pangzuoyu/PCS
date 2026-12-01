@@ -256,6 +256,11 @@ $ python3 scripts/scan_image_vulns.py --image pcs-backend:f4 --json /tmp/f4_scan
   ⇒ ⇒ ⇒ ⇒ 日志**无报错**、下载**在推进**（最后一次到 `scipy 33.7MiB` / `numpy 15.9MiB`）
   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不是锁的问题，是会话环境杀长任务**
   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （第一个用镜像 URL 的构建**跑完了** · 602 s 下载）
+- ⚠️⚠️ **假绿的同款陷阱又踩了一次**：`docker build … | tail -5` ⇒ ⇒ ⇒
+  后台任务报「**exit 0**」⇒ ⇒ ⇒ 但日志里是 `CANCELED / failed to build`
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **退出码是 `tail` 的** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **判据 = 查产物在不在**（`docker images` 里有没有那个 tag）
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （本轮两次：trivy 的 pull 也是同样形状）
 - ⇒ ⇒ ⇒ **能证明的**：
   - ✅ 锁里的 URL 在**宿主**上**可取**（`curl` ⇒ HTTP **200** + **字节数逐个吻合**；
     ⚠️ 抽 3 个里 1 个大 wheel（numpy musllinux）被 reset ⇒ ⇒ ⇒ **大文件不稳**）
