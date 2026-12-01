@@ -4670,3 +4670,5 @@
 | 12:27 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f4.md | 1→2 lines | ~104 |
 | 12:35 | Edited pcs-backend/Dockerfile | expanded (+7 lines) | ~162 |
 | 12:36 | Edited docs/production-readiness-F4-evidence.md | expanded (+11 lines) | ~314 |
+| 12:40 | Edited docs/production-readiness-F4-evidence.md | expanded (+16 lines) | ~356 |
+| 12:40 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f4.md | 1→2 lines | ~143 |
