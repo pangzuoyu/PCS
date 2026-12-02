@@ -60,8 +60,19 @@ import asyncio
 import sys
 from typing import Any
 
-from sqlalchemy import delete, select, tuple_, update
+from sqlalchemy import select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
+
+#: ⚠️ **共用核心**（TODO-227）—— 删除顺序 / 广度扩散 / 断环**只有一份实现**
+#: ⇒ ⇒ ⇒ `seed_e2e_flows.py --reset` 与本脚本**同一套**机制
+#: ⇒ ⇒ ⇒ 不会再出现「一边手抄清单、另一边手抄清单」的漏表。
+#:
+#: ⚠️ 两种导入路径：被当**模块**导入时走 `scripts._purge`；
+#: ⚠️ **直接跑脚本**时（`sys.path[0]` = `scripts/`）走 `_purge`。
+try:
+    from scripts import _purge
+except ImportError:  # pragma: no cover —— 直接跑脚本时路径可能不在
+    import _purge  # type: ignore[no-redef]
 
 #: **流程级项目**的判据 ⇒ ⚠️ **不能**写成 `E2E-%`（会框住 PG 车道自己的 `E2E-0001`）。
 FLOW_PROJECT_NO_PATTERN = "E2E-FLOW%"
@@ -135,247 +146,22 @@ def _children_of(metadata: Any) -> dict[str, list[tuple[str, tuple[str, ...], tu
     return out
 
 
-async def _select_pks(
-    db: AsyncSession,
-    metadata: Any,
-    table_name: str,
-    match_cols: tuple[str, ...],
-    values: set[tuple],
-) -> set[tuple]:
-    """「这张表里，这些列匹配给定值的行」⇒ 返回它们的**主键元组**。"""
-    table = metadata.tables[table_name]
-    pk_cols = tuple(c.name for c in table.primary_key.columns)
-    rows = (
-        await db.execute(
-            select(*[table.c[c] for c in pk_cols]).where(
-                tuple_(*[table.c[c] for c in match_cols]).in_(list(values))
-            )
-        )
-    ).all()
-    return {tuple(r) for r in rows}
-
-
-async def _select_values(
-    db: AsyncSession,
-    metadata: Any,
-    table_name: str,
-    pk_values: set[tuple],
-    cols: tuple[str, ...],
-) -> set[tuple]:
-    """「这张表里这些主键的行」⇒ 返回它们在 `cols` 上的值元组。"""
-    table = metadata.tables[table_name]
-    pk_cols = tuple(c.name for c in table.primary_key.columns)
-    rows = (
-        await db.execute(
-            select(*[table.c[c] for c in cols]).where(
-                tuple_(*[table.c[c] for c in pk_cols]).in_(list(pk_values))
-            )
-        )
-    ).all()
-    return {tuple(r) for r in rows}
-
-
 async def _collect_doomed(
     db: AsyncSession, metadata: Any
 ) -> dict[str, set[tuple]]:
-    """算出**要删的行**（`{表名: {主键元组, …}}`）。
+    """算出**要删的行**（`{表名: {主键元组, …}}`）—— **本脚本的范围**。
 
-    ## 算法（广度优先 + 不动点）
+    ⚠️ **范围** = 流程级项目（`E2E-FLOW%`）+ 流程级用户（`e2e-%`）
+    ⇒ ⇒ ⇒ 计算在 `_purge.collect_doomed`（**共用核心**）里做
+    ⇒ ⇒ ⇒ 本函数只负责**给出种子**。
 
-    ① **种子**：`E2E-FLOW%` 的项目 · `e2e-%` 的用户 · 种子自己的
-       签署矩阵 / 管级（判据取 `seed_e2e_flows` 的常量 ⇒ 单一真相源）；
-    ② **扩散**：凡是**外键指向** doomed 行的行 ⇒ 也是 doomed
-       （逐层往下 ⇒ ⇒ ⇒ 新表**自动**被覆盖）；
-    ③ 迭代到**不动点**（每轮只加 ⇒ ⇒ ⇒ 必然收敛）。
-
-    ⚠️ **必须按「主键」记**（不是按列组）⇒ ⇒ ⇒ 因为同一张表可以因
-    **不同的外键列**被判死刑 ⇒ ⇒ ⇒ 列组记法会把它们混在一起
-    ⇒ ⇒ ⇒ ⇒ 删错行 / 顺序算错（实测踩过）。
+    ⚠️ **不要在这里手抄删除顺序** ⇒ ⇒ ⇒ 顺序由 `_purge` 从 ORM metadata 算。
     """
-    doomed: dict[str, set[tuple]] = {}
     seeds = await _seed_targets(db)
-    for (table_name, cols), values in seeds.items():
-        pks = await _select_pks(db, metadata, table_name, cols, values)
-        if pks:
-            doomed.setdefault(table_name, set()).update(pks)
-
-    for _round in range(_MAX_ROUNDS):
-        changed = False
-        for table in metadata.tables.values():
-            tname = table.name
-            for constraint in table.foreign_key_constraints:
-                parent = constraint.elements[0].column.table.name
-                if parent not in doomed:
-                    continue
-                parent_cols = tuple(e.column.name for e in constraint.elements)
-                child_cols = tuple(e.parent.name for e in constraint.elements)
-                src = await _select_values(
-                    db, metadata, parent, doomed[parent], parent_cols
-                )
-                if not src:
-                    continue
-                matched = await _select_pks(db, metadata, tname, child_cols, src)
-                new = matched - doomed.get(tname, set())
-                if new:
-                    doomed.setdefault(tname, set()).update(new)
-                    changed = True
-        if not changed:
-            break
-    return doomed
+    return await _purge.collect_doomed(db, metadata, seeds)
 
 
-async def _edge_rows(
-    db: AsyncSession, metadata: Any, doomed: dict[str, set[tuple]]
-) -> list[tuple[str, tuple[str, ...], str, tuple[str, ...], set[tuple]]]:
-    """doomed 集合**内部**的真实引用边。
-
-    ⇒ `(子表, 子列, 父表, 父列, 那些子行的主键)` —— 只收「子行**确实**指向
-    doomed 父行」的边 ⇒ ⇒ ⇒ **断环之后重算一次** ⇒ ⇒ ⇒ 剩下的就是真依赖。
-
-    ⚠️ **为什么用「数据」而不是「metadata 的静态图」** —— metadata 说的是
-    「表之间有 FK」⇒ ⇒ ⇒ 而**表级**的 FK 图**有环**
-    （`projects ↔ workspaces` 互指）⇒ ⇒ ⇒ 静态图排不出顺序
-    ⇒ ⇒ ⇒ ⇒ 真依赖得看**行**。
-    """
-    edges: list[tuple[str, tuple[str, ...], str, tuple[str, ...], set[tuple]]] = []
-    for table in metadata.tables.values():
-        tname = table.name
-        if tname not in doomed:
-            continue
-        for constraint in table.foreign_key_constraints:
-            parent = constraint.elements[0].column.table.name
-            if parent not in doomed:
-                continue
-            parent_cols = tuple(e.column.name for e in constraint.elements)
-            child_cols = tuple(e.parent.name for e in constraint.elements)
-            src = await _select_values(
-                db, metadata, parent, doomed[parent], parent_cols
-            )
-            if not src:
-                continue
-            child_pks = await _select_pks(db, metadata, tname, child_cols, src)
-            if child_pks:
-                edges.append((tname, child_cols, parent, parent_cols, child_pks))
-    return edges
-
-
-def _delete_order(
-    doomed: dict[str, set[tuple]],
-    edges: list[tuple[str, tuple[str, ...], str, tuple[str, ...], set[tuple]]],
-) -> tuple[list[str], list[tuple[str, tuple[str, ...], str, tuple[str, ...], set[tuple]]]]:
-    """⇒ 返回 `(删除顺序, 需要断开的环边)`。
-
-    ⚠️ **Kahn 算法**：反复取「**没有子表指向它**」的表
-    ⇒ ⇒ ⇒ 叶子先删 ⇒ ⇒ ⇒ ⇒ 子表一定排在父表**前面**。
-    """
-    indeg: dict[str, int] = {name: 0 for name in doomed}
-    adjacency: dict[str, set[str]] = {name: set() for name in doomed}
-    for child, _ccols, parent, _pcols, _pks in edges:
-        if parent in indeg and child in indeg:
-            indeg[parent] += 1
-            adjacency[child].add(parent)
-    ready = sorted(n for n in doomed if indeg[n] == 0)
-    order: list[str] = []
-    while ready:
-        name = ready.pop(0)
-        order.append(name)
-        for parent in sorted(adjacency.get(name, ())):
-            indeg[parent] -= 1
-            if indeg[parent] == 0:
-                ready.append(parent)
-                ready.sort()
-    if len(order) < len(doomed):
-        missing = set(doomed) - set(order)
-        # ⚠️ **排不出来 = 有环** ⇒ ⇒ ⇒ 把环**内部的边**挑出来（⇒ 要断的）
-        cycles = [e for e in edges if e[0] in missing and e[2] in missing]
-        if not cycles:
-            raise RuntimeError(
-                f"删除顺序排不出来，且找不到环边：{sorted(missing)}"
-            )
-        # ⚠️ **环上的表排不出来** ⇒ ⇒ ⇒ 它们的**子表**已经排完 ⇒ ⇒ ⇒
-        #    ⇒ 把它们**放到最后** ⇒ ⇒ ⇒ ⇒ 断环之后就能删了
-        order.extend(sorted(missing))
-        return order, cycles
-    return order, []
-
-
-async def _break_circular_refs(
-    db: AsyncSession,
-    metadata: Any,
-    doomed: dict[str, set[tuple]],
-    edges: list[tuple[str, tuple[str, ...], str, tuple[str, ...], set[tuple]]],
-) -> list[str]:
-    """解开「doomed 集合**内部**的循环引用」⇒ 返回解开说明（供打印）。
-
-    ## 为什么需要
-
-    `projects.workspace_id → workspaces.workspace_id` **且**
-    `workspaces.project_id → projects.project_id` ⇒ ⇒ ⇒ **互指**
-    ⇒ ⇒ ⇒ 删哪一个都会被另一个挡 ⇒ ⇒ ⇒ ⇒ 而 `projects.workspace_id`
-    是 **NOT NULL** ⇒ ⇒ ⇒ ⇒ 不能置空 ⇒ ⇒ ⇒ ⇒ 只能**改指**到还活着的行。
-
-    ⇒ ⇒ ⇒ 处置：把**子方**那一列**改指**（可空就置 NULL · 否则改指到
-    ⇒ ⇒ ⇒ ⇒ 一个存活的父行）⇒ ⇒ ⇒ ⇒ 这些行反正要删 ⇒ ⇒ ⇒ ⇒ 改指无副作用。
-    ⇒ ⇒ ⇒ 断环之后**重算**边 ⇒ ⇒ ⇒ 剩下的就是真依赖 ⇒ ⇒ ⇒ ⇒ 才有拓扑序。
-    """
-    notes: list[str] = []
-    for child_table, child_cols, parent, parent_cols, child_pks in edges:
-        table = metadata.tables[child_table]
-        pk_cols = tuple(c.name for c in table.primary_key.columns)
-        for idx, col in enumerate(child_cols):
-            column = table.c[col]
-            if column.nullable:
-                stmt = (
-                    update(table)
-                    .where(tuple_(*[table.c[c] for c in pk_cols]).in_(list(child_pks)))
-                    .values({col: None})
-                )
-            else:
-                # ⇒ 改指到一个**还活着**的父行（NOT NULL ⇒ 不能置空）
-                alive = (
-                    await db.execute(
-                        select(*[metadata.tables[parent].c[c] for c in parent_cols])
-                    )
-                ).all()
-                alive = [r for r in alive if tuple(r) not in doomed[parent]]
-                if not alive:
-                    raise RuntimeError(
-                        f"{child_table}.{col} → {parent}：doomed 集合内部成环，"
-                        f"且 {parent} 没有存活的行可改指 ⇒ 无法安全删除"
-                    )
-                stmt = (
-                    update(table)
-                    .where(tuple_(*[table.c[c] for c in pk_cols]).in_(list(child_pks)))
-                    .values({col: alive[0][idx]})
-                )
-            await db.execute(stmt)
-            notes.append(f"{child_table}.{col} → {parent}（改指 · 断环）")
-    return notes
-
-
-async def _apply(
-    db: AsyncSession,
-    metadata: Any,
-    doomed: dict[str, set[tuple]],
-    edges: list[tuple[str, tuple[str, ...], str, tuple[str, ...], set[tuple]]],
-) -> int:
-    """按 doomed 集合**真删** ⇒ 返回删掉的行数。"""
-    total = 0
-    order, cycles = _delete_order(doomed, edges)
-    if cycles:
-        raise RuntimeError(f"还有没断开的环：{[(c[0], c[2]) for c in cycles]}")
-    for table_name in order:
-        table = metadata.tables[table_name]
-        pk_cols = tuple(c.name for c in table.primary_key.columns)
-        stmt = delete(table).where(
-            tuple_(*[table.c[c] for c in pk_cols]).in_(list(doomed[table_name]))
-        )
-        result = await db.execute(stmt)
-        total += result.rowcount or 0
-    return total
-
-
-#: 每张表用哪个列当「人看的身份」（⇒ 干跑时能看懂要删的是**哪一行**）
+#: 干跑时**给人看**的一行身份（哪一列能代表「这是哪一行」）。
 _IDENTITY_COLUMN = {
     "projects": "project_no",
     "users": "username",
@@ -409,15 +195,13 @@ async def _identity(
 
 
 async def _main(apply: bool) -> int:
+    import app.models  # noqa: F401 —— 导入即注册全部表（metadata 要 mapper 就绪）
     from app.core.db_guard import (
-        LaneDatabaseNotAllowed,
         assert_allowed_lane_database,
         current_database_name,
     )
-    from app.db.session import get_async_session_factory
-
-    import app.models  # noqa: F401 —— 导入即注册全部表（metadata 要 mapper 就绪）
     from app.db.base import Base
+    from app.db.session import get_async_session_factory
 
     factory = get_async_session_factory()
     async with factory() as session:
@@ -426,8 +210,8 @@ async def _main(apply: bool) -> int:
             await current_database_name(session), purpose="E2E 残留清理脚本"
         )
         doomed = await _collect_doomed(session, Base.metadata)
-        edges = await _edge_rows(session, Base.metadata, doomed)
-        order, cycles = _delete_order(doomed, edges)
+        edges = await _purge.edge_rows(session, Base.metadata, doomed)
+        order, cycles = _purge.delete_order(doomed, edges)
         print(f"删除计划（{len(doomed)} 张表 · {len(edges)} 条内部引用）：")
         for table_name in order:
             print(f"  · {table_name} ← {len(doomed[table_name])} 行")
@@ -441,12 +225,13 @@ async def _main(apply: bool) -> int:
         if not apply:
             print("\n干跑（未删任何东西）⇒ 要真删请加 --apply")
             return 0
-        notes = await _break_circular_refs(session, Base.metadata, doomed, cycles)
-        for note in notes:
-            print(f"  （断环）{note}")
         # ⚠️ **断环之后重算边** ⇒ ⇒ ⇒ 剩下的才是真依赖 ⇒ ⇒ ⇒ ⇒ 才有拓扑序
-        edges = await _edge_rows(session, Base.metadata, doomed)
-        deleted = await _apply(session, Base.metadata, doomed, edges)
+        edges, break_notes = await _purge.break_circular_refs(
+            session, Base.metadata, doomed, edges
+        )
+        for note in break_notes:
+            print(f"  （断环）{note}")
+        deleted = await _purge.apply(session, Base.metadata, doomed, edges)
         await session.commit()
         print(f"\n已删除 {deleted} 行")
     return 0

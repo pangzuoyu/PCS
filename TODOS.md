@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 155 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 156 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（48 条）⇒ ⇒ **已关闭**的 155 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（47 条）⇒ ⇒ **已关闭**的 156 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -62,7 +62,6 @@
 | `TODO-147` | 🟡 | pgvector 扩展与 `document_chunks.embedding_vector` 的维度（待裁决） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
 | `TODO-150` | 🟡 | AI 端点的权限模型待定（现在任何已认证用户都能调，但一律 501） |
-| `TODO-227` | 🟡 | `seed_e2e_flows.py --reset` 在**真 PG** 上**必炸** |
 | `TODO-155` | 🟡 | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） |
 | `TODO-167` | 🟡 | 前端还有别处把**占位常量**当真项目 id 用 |
 | `TODO-192` | 🟠 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批） |
@@ -1040,30 +1039,6 @@ SPEC §3.2.1(1) 只写了 `Depends(current_user)`，**没说什么角色能调**
 
 ---
 
-## TODO-227: `seed_e2e_flows.py --reset` 在**真 PG** 上**必炸** 🟡
-
-**现状**（2026-12-02 · TODO-154 清理残留时**顺手实测**）：
-
-对 `pcs_pgtest` 跑 `seed_flows(session, reset=True)` ⇒ ⇒ ⇒ **ForeignKeyViolation**：
-
-```
-update or delete on table "projects" violates foreign key constraint
-"fk_pms_items_project_id_projects" on table "pms_items"
-```
-
-⇒ ⇒ ⇒ 种子脚本里那份**手抄**的删除清单（`_delete_own_rows`）**既漏表**
-（`pms_items` 根本不在清单里）**又顺序错** ⇒ ⇒ ⇒ ⇒ 真库上一删就炸。
-
-⚠️ **为什么一直没暴露**：E2E 车道**不走** `--reset`（它在**隔离 schema** 里
-自己调 `seed_flows(session)` 灌种子）⇒ ⇒ ⇒ ⇒ `--reset` 这条路径
-⇒ ⇒ ⇒ ⇒ **从来没被跑到过** ⇒ ⇒ ⇒⇒ 没炸过 ⇒ ⇒ ⇒⇒ 也就没人知道。
-
-**建议改法**：**别再手抄清单** ⇒ ⇒ ⇒ 复用 `scripts/clean_e2e_residue.py`
-已经验证过的那套（**从 ORM metadata 推导子表** ⇒ **广度扩散**出 doomed 行
-⇒ **按真依赖拓扑排序** ⇒ 子表先删 ⇒ **循环引用先改指**）。
-
-**归属**：独立小批（不夹带进 TODO-154）。
-
 ## TODO-155: 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） 🟡
 
 **现状**（2026-11-13 · P10-B 计划的 /plan-eng-review · D6 的副产物；
@@ -1649,7 +1624,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（155 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（156 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1811,3 +1786,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `bug-190` | `ConfigAsset` 的 category / updated_by / hash / tags 全是前端编的 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **读面 2026-10-19 就修好了**（`ConfigAsset` 并进契约的 `AssetResponse` · `ConfigCategory` = CATEGORY_1~6 · 「更新人」列与详情的 hash/tags 三块已删 · 后端 `AssetResponse.category` 补枚举）⇒ ⇒ ⇒ ⚠️ **但写面还漏着**：`CreateAssetRequest.category` 仍是裸 `str`，description 里还写着**前端编的**语义名（`PIPE_CLASS / STREAM_SYMBOL / TEMPLATE`）⇒ ⇒ ⇒ 契约主动教客户端发**发不进去**的值 ⇒ ⇒ ⇒ DB 的 `config_assets_category_chk` 兜底 ⇒ 客户端拿到的是 **IntegrityError / 500**（不是 422）⇒ ⇒ ⇒ 本批补：**写面**收窄成 `ConfigCategory`（非法值在**进 service 之前**就是干净的 422）· **读面**的 `CATEGORIES` 改为**派生**（`get_args(ConfigCategory)` ⇒ 不再两份手抄）· 页面与测试的**过期 docstring / 测试名**改准（还在说「更新人」列 / 4 态 / `IN_APPROVAL` / hash+tags）· 守卫：后端 3 例（非法 category ⇒ 422 / 契约列出 6 值 / 读写同一真相源）· 前端 5 例（两张标签表 = 契约枚举 · tab 顺序 = 枚举序 · 契约没有那三个幽灵字段 · 类型就是 `AssetResponse`）⇒ ⇒ ⇒ **变异验证**：写面退回裸 `str` ⇒ 2 例红（`IntegrityError`）· 前端标签表少一态 ⇒ 1 例红 ⇒ ⇒ ⇒ 还原后全绿） | 2026-12-02 |
 | `TODO-177` | **公司级模板（`project_id IS NULL`）当前不可执行**（已知限制）⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **早已落地**（2026-11-25 · **P10-J-T1**）⇒ ⇒ ⇒ `ReportExecuteRequest` 加**可选** `project_id` ⇒ ⇒ ⇒ 端点解析 scope（定义自带项目优先 · 不一致 ⇒ **400** `REPORT_PROJECT_SCOPE_MISMATCH` · 都没给 ⇒ **400** `REPORT_PROJECT_SCOPE_REQUIRED`）⇒ ⇒ ⇒ 对解析出的 scope 做授权判定 ⇒ ⇒ ⇒ 无权 ⇒ ⇒ **404** `PROJECT_NOT_FOUND`（与「不存在」同形）⇒ ⇒ ⇒ 入队与快照都传**解析后的 scope** ⇒ ⇒ ⇒ 产出文件**有项目归属** ⇒ ⇒ ⇒ 计划 `docs/superpowers/plans/2026-11-24-p10-j-t1-company-template-execute.md` · 裁决 `docs/adr/0051-report-execution-scope-resolution.md` · SPEC §7.18.2（+ §12.4 V2.20）⇒ ⇒ ⇒ ⚠️ **它在 open 表里躺了 7 天** ⇒ 因为闭合标记的**形状**（`↪️ **已关闭**（日期 · …）`）没被闸门认出来 ⇒ ⇒ ⇒ 本批给 `scripts/check_todo_ledger.py` 的 C9 补了**第三种形状** ⇒ ⇒ ⇒ ⇒ 闸门现在会自己咬出这类漂移（守卫 2 例：认得新形状 / 不误伤「行内提及兄弟条目」）⇒ ⇒ ⇒ ⚠️ 核过 SPEC §12.4 修订表末尾的 `Claude Code` ⇒ ⇒ ⇒ **那是「编制」列的取值**（表头 = 版本/日期/修改/**编制**）⇒ ⇒ ⇒ **不是**游离的归属串 ⇒ ⇒ ⇒ ⇒ 不动） | 2026-12-02 |
 | `TODO-096` | 新工作流业务错误码未在 OpenAPI `responses=` 声明 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **整族做**（按本条原话「要做就整族做」）⇒ **30 个端点**（`records_actions` 13 · `deliverables` 10 · `signature_matrices` 7）全部显式声明 `responses=WORKFLOW_ERRORS` ⇒ ⇒ ⇒ 契约里能查到 400/401/403/404/409/422 **六个状态码** + 统一错误信封 `ErrorResponse`（`{code, message, detail, trace_id}`）⇒ ⇒ ⇒ ⚠️ **顺带查出一个更大的问题**：FastAPI 自动加的 422 引用的是 `HTTPValidationError`（`{detail: ValidationError[]}`）⇒ ⇒ ⇒ **与运行时不符**（本仓的 `RequestValidationError` 处理器返回的是 `ErrorResponse` 信封）⇒ ⇒ ⇒ ⇒ **全局那条另立 TODO-229**（315 个端点 · 独立批）⇒ ⇒ ⇒ 本条只管**家族**⇒ ⇒ ⇒ 状态码集合**不是拍的**：从 service 层实际抛出的状态码统计而来（`deliverable_service` 400×4/403×3/404×5/409×6 · `signature_matrix_service` 422×6/409×3/404×1）+ 401（全局 `current_actor`）⇒ ⇒ ⇒ 守卫 3 例（`tests/api/v1/test_workflow_error_responses.py`）：端点清单**从 router 派生**（下次加端点**自动**被要求声明）· 每个状态码都必须是 `ErrorResponse` · **反向断言**「422 不能是 `HTTPValidationError`」⇒ ⇒ ⇒ **变异验证**：去掉**一个**端点的声明 ⇒ 2 例红 ⇒ 还原后绿 ⇒ ⇒ ⇒ baseline 已滚动 · 前端类型已重生成（typecheck / lint clean）） | 2026-12-02 |
+| `TODO-227` | `seed_e2e_flows.py --reset` 在**真 PG** 上**必炸** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **根因**：`_delete_own_rows` 用的是一份**手抄**的表清单 + 手抄顺序 ⇒ ⇒ ⇒ **既漏表**（`pms_items` 引用 `projects` ⇒ 不在清单里）**又顺序错** ⇒ ⇒ ⇒ 真库一删就炸（`fk_pms_items_project_id_projects`）⇒ ⇒ ⇒ ⇒ 而这条路径**从没被跑到过**（E2E 车道**不走** `--reset` ⇒ 它在隔离 schema 自己灌种子）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **没人知道它坏了** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **修法**：把 `clean_e2e_residue.py` 那套**已验证**的机制抽成**共用核心** `scripts/_purge.py`（从 ORM metadata 推导「哪些表引用了目标」⇒ **广度扩散** ⇒ **拓扑排序** ⇒ **断环**）⇒ ⇒ ⇒ 两个脚本**同一套实现** ⇒ ⇒ ⇒ 不会「一边手抄、一边手抄」⇒ ⇒ ⇒ ⚠️ **`users` 表受保护**（`protected_tables`）⇒ ⇒ ⇒ `user_id` 是**派生值**⇒ ⇒ ⇒ 与真实 LDAP 账号**完全相同** ⇒ ⇒ ⇒ 按 id 删 = **删真实账号** ⇒ ⇒ ⇒ ⇒ 只删它的**授权行** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **守卫 4 例**：默认车道 3 例（功能：那句挡住项目删除的 `pms_items` 行**被删掉**且**不炸** · `users` 幸存 · 两个脚本**共用**核心 · 手抄清单不许回来）+ **PG 车道 1 例**（**真 PG** 的外键强制真的生效 ⇒ 派生顺序被 PG 接受 ⇒ 整个测试**回滚** ⇒ ⇒ ⇒ ⇒ **共享库零残留**（实测 `pms_items`/`users`/`projects`/`workspaces` 四处**都是 0**）⇒ ⇒ ⇒ ⇒ **变异验证**：把旧的手抄清单放回去 ⇒ ⇒ ⇒ `sqlite3.IntegrityError: FOREIGN KEY constraint failed` ⇒ ⇒ ⇒ 还原后全绿） | 2026-12-02 |

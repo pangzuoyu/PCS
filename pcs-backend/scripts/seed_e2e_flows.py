@@ -44,7 +44,7 @@ import uuid
 from collections.abc import Callable
 from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -66,6 +66,16 @@ from app.models.project import (
 from app.models.report import ReportDefinition
 from app.services.equip_list.pump_design_data import PUMP_DESIGN
 from app.services.token_issuer import derive_user_id
+
+#: ⚠️ **共用核心**（TODO-227）—— 删除顺序 / 广度扩散 / 断环**只有一份实现**
+#: ⇒ ⇒ ⇒ 与 `scripts/clean_e2e_residue.py` **同一套** ⇒ ⇒ ⇒ 不会两边分叉。
+#:
+#: ⚠️ 两种导入路径：被当**模块**导入时走 `scripts._purge`；
+#: ⚠️ **直接跑脚本**时（`sys.path[0]` = `scripts/`）走 `_purge`。
+try:
+    from scripts._purge import purge_scope
+except ImportError:  # pragma: no cover —— 直接跑脚本时路径可能不在
+    from _purge import purge_scope  # type: ignore[no-redef]
 
 
 def _uid(name: str) -> uuid.UUID:
@@ -294,54 +304,57 @@ async def _get_or_create(db: AsyncSession, match: Any, build: Callable[[], Any])
 async def _delete_own_rows(db: AsyncSession) -> None:
     """删掉**种子集合**的行（不碰业务数据）。
 
-    ⚠️ **删除顺序必须遵守外键约束**：
+    ⚠️ **删除顺序不再手抄**（TODO-227 · 2026-12-02）：
 
-        deliverables → piping_results → report_definitions
-        → project_signature_matrix_bindings → streams → user_projects
-        → signature_matrices → projects → workspaces
+    此前这里是一份**手抄**的表清单 + 顺序 ⇒ ⇒ ⇒ **既漏表**
+    （`pms_items` 引用 `projects` ⇒ 不在清单里）**又顺序错**
+    ⇒ ⇒ ⇒ 真库上一删就炸（`ForeignKeyViolation: fk_pms_items_project_id_projects`）
+    ⇒ ⇒ ⇒ ⇒ 而这条路径**从没被跑到过**（E2E 车道**不走** `--reset`
+    ⇒ ⇒ ⇒ ⇒ 它在**隔离 schema** 里自己灌种子）⇒ ⇒ ⇒ ⇒ 所以**没人知道**它坏了。
 
-    ⚠️ **`users` 表一个都不删**（评审 #1 · 2026-11-12）—— `user_id` 是**派生值**
-    ⇒ 与真实 LDAP 账号的 id **完全相同** ⇒ 按 id 删 = **删掉真实账号**
-    ⇒ 其 `user_projects` 授权行被 `ondelete="CASCADE"` 连带删掉
-    ⇒ 而下次登录会把这个行**重建为 ACTIVE** ⇒ **被停用的账号被悄悄启用**。
-    ⇒ 已存在的用户行连 `status` / `roles` 都不许改。
+    ⇒ ⇒ ⇒ 现在用**共用核心**（`scripts/_purge.py`，与
+    `scripts/clean_e2e_residue.py` **同一套**实现）：
+
+    ① **种子** = 本种子自己造的 id（项目 / 签署矩阵 / 管级 / 两个工作区）；
+    ② **广度扩散** ⇒ 凡是外键指向它们的行也是 doomed
+       ⇒ ⇒ ⇒ **新表自动被覆盖**（`pms_items` / `bedd_documents` / …）；
+    ③ **拓扑排序**（Kahn）⇒ 子表先删 ⇒ 不撞外键；
+    ④ **断环**（`projects ↔ workspaces` 互指）⇒ 可空就置空、否则改指。
+
+    ⚠️ **`users` 表受保护**（`protected_tables`）：`user_id` 是**派生值**
+    ⇒ ⇒ ⇒ 与真实 LDAP 账号的 id **完全相同** ⇒ ⇒ ⇒ 按 id 删 = **删掉真实账号**
+    ⇒ ⇒ ⇒ 其 `user_projects` 授权行被 `ondelete="CASCADE"` 连带删掉
+    ⇒ ⇒ ⇒ 而下次登录会把这个行**重建为 ACTIVE** ⇒ ⇒ ⇒ **被停用的账号被悄悄启用**
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 所以 `users` **不进** doomed 集合
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （只删它的**授权行** —— 那是 doomed 的）。
+
+    ⚠️ **边界**：扩散会删掉「引用了我们的行」的**任何**行 ⇒ ⇒ ⇒ 若别的项目
+    的行引用了我们的项目行 ⇒ ⇒ ⇒ 那一行**也**会被删
+    ⇒ ⇒ ⇒ ⇒ 但那种行**本来就活不下去**（父行没了它就是孤儿）
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
     """
-    project_ids = [FLOW_PROJECT_ID]
+    import app.models  # noqa: F401 —— 导入即注册全部表（metadata 要 mapper 就绪）
+    from app.db.base import Base
 
-    await db.execute(delete(Deliverable).where(Deliverable.project_id.in_(project_ids)))
-    await db.execute(delete(PipingResult).where(PipingResult.project_id.in_(project_ids)))
-    await db.execute(
-        delete(ReportDefinition).where(ReportDefinition.project_id.in_(project_ids))
+    seeds: dict[tuple[str, tuple[str, ...]], set[tuple]] = {
+        ("projects", ("project_id",)): {(FLOW_PROJECT_ID,)},
+        ("signature_matrices", ("matrix_id",)): {(FLOW_MATRIX_ID,)},
+        ("pipe_classes", ("class_id",)): {(FLOW_PIPE_CLASS_ID,)},
+        ("workspaces", ("workspace_id",)): {
+            (FLOW_WORKSPACE_ID,),
+            (FLOW_PERSONAL_WORKSPACE_ID,),
+        },
+    }
+    deleted, notes = await purge_scope(
+        db,
+        Base.metadata,
+        seeds,
+        protected_tables=frozenset({"users"}),
     )
-    await db.execute(
-        delete(ProjectSignatureMatrixBinding).where(
-            ProjectSignatureMatrixBinding.project_id.in_(project_ids)
-        )
-    )
-    await db.execute(delete(EquipmentList).where(EquipmentList.project_id.in_(project_ids)))
-    await db.execute(
-        delete(EquipmentTypeCode).where(
-            EquipmentTypeCode.project_id.in_(project_ids)
-        )
-    )
-    await db.execute(delete(Stream).where(Stream.project_id.in_(project_ids)))
-    await db.execute(delete(UserProject).where(UserProject.project_id.in_(project_ids)))
-    await db.execute(
-        delete(SignatureMatrix).where(SignatureMatrix.matrix_id == FLOW_MATRIX_ID)
-    )
-    await db.execute(delete(PipeClass).where(PipeClass.class_id == FLOW_PIPE_CLASS_ID))
-    await db.execute(delete(Project).where(Project.project_id.in_(project_ids)))
-    await db.execute(
-        delete(Workspace).where(
-            Workspace.workspace_id.in_([FLOW_WORKSPACE_ID, FLOW_PERSONAL_WORKSPACE_ID])
-        )
-    )
+    for note in notes:
+        print(f"  （断环）{note}")
     await db.commit()
-
-
-# ---------------------------------------------------------------------------
-# 各类实体
-# ---------------------------------------------------------------------------
+    print(f"  已清理种子集合 {deleted} 行（users 表**未动**）")
 
 
 async def _correct_workspace(db: AsyncSession, ws: Workspace, **fields: Any) -> Workspace:
