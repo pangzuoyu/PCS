@@ -42,6 +42,7 @@ graph LR
 | `api` | `app.api.v1` |
 | `api.deps` | `app.db.session` · `app.models.enums` · `app.models.project` · `app.services.exceptions` |
 | `api.v1` | `app.api.v1` |
+| `api.v1._errors` | `app.core.errors` |
 | `api.v1._guard` | `app.models.enums` · `app.models.project` · `app.services.exceptions` · `app.services.user_project_service` |
 | `api.v1.admin_users` | `app.api.v1` · `app.db.session` · `app.services.ad_sync` · `app.services.admin_user_service` |
 | `api.v1.ai` | `app.api.v1` |
