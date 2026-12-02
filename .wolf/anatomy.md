@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-02T00:53:34.494Z
-> Files: 1592 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-02T09:59:32.982Z
+> Files: 1596 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -191,7 +191,7 @@
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-3.md` — QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 3**（2026-12-02） (~648 tok)
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-4.md` — QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 4**（2026-12-02） (~729 tok)
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-5.md` — QA 报告 —— PCS 后端 · **TODO 清理批 5**（2026-12-02） (~652 tok)
-- `qa-report-pcs-backend-2026-12-02-todo-cleanup-6.md` — QA 报告 —— PCS 后端 · **TODO 清理批 6**（2026-12-02） (~858 tok)
+- `qa-report-pcs-backend-2026-12-02-todo-cleanup-6.md` — QA 报告 —— PCS 后端 · **TODO 清理批 6 + 批 7**（2026-12-02） (~1238 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -659,6 +659,7 @@
 ## docs/solutions/framework-integration-issues/
 
 - `arq-028-worker-silent-failure-modes.md` — ARQ 0.28 worker: five silent failure modes from misread framework semantics (~1515 tok)
+- `openapi-422-shape-must-match-the-runtime-envelope.md` — 契约里的 **422 形状**必须与**运行时**一致 —— FastAPI 的默认值**不是**你的信封 (~1016 tok)
 - `serialization-must-go-through-the-response-model.md` — 序列化**必须走声明好的响应模型** —— 否则字段会**静默**少掉 (~739 tok)
 
 ## docs/solutions/frontend-issues/
@@ -689,6 +690,10 @@
 - `narrow-declaration-is-not-a-constraint.md` — 「窄的类型声明」是有意的约束，还是无意的遗漏？ (~842 tok)
 - `sqlite-staticpool-hides-uncommitted.md` — `sqlite+aiosqlite:///:memory:` is StaticPool: "read it from another session" proves nothing (~1111 tok)
 - `test-lane-driver-must-match-production-driver.md` — 测试车道的驱动必须与生产**同一个** —— 否则一整类缺陷隐形 (~534 tok)
+
+## docs/solutions/workflow-patterns/
+
+- `new-module-must-regenerate-the-generated-docs.md` — 新增模块 ⇒ ⇒ ⇒ **可再生成的图**必须重生成（否则批末闸红在一个**不相干**的测试上） (~613 tok)
 
 ## docs/superpowers/plans/
 
@@ -1461,6 +1466,7 @@
 ## pcs-backend/app/api/v1/
 
 - `__init__.py` (~2055 tok)
+- `_errors.py` — 工作流家族的 **4xx 响应声明**（TODO-096）。 (~727 tok)
 - `_guard.py` — API endpoint 守卫 helper（BLOCKER-3 修复共享函数）。 (~2202 tok)
 - `admin_users.py` — ADMIN 用户管理端点（SPEC P9A-ADM-001/002，ADR-0046 §⑤）。 (~1088 tok)
 - `audit.py` — Audit Query API (F-P2-009 Sprint 3 / Issue 7 混合 RBAC). (~2535 tok)
@@ -1860,6 +1866,7 @@
 - `test_todos.py` — P9A C4：待办实时计算（ADR-0049 §② / SPEC P9A-NOT-002）。 (~3325 tok)
 - `test_user_disabled_guard.py` — 禁用用户不得访问物流面 —— P9B-4 T0-B（TODO-132）。 (~2443 tok)
 - `test_user_projects_me_roles.py` — `GET /user-projects/me` 的**角色闸**与**角色白名单唯一真相源**（TODO-188）。 (~983 tok)
+- `test_workflow_error_responses.py` — 工作流家族的 4xx 响应**必须**在契约里声明成 `ErrorResponse`（TODO-096）。 (~1362 tok)
 - `test_workflow_progress_api.py` — 观测层读 API 测试（P9A B5 / SPEC P9A-OBS-003）。 (~2564 tok)
 - `test_workspace_access_guard.py` — **工作区访问守卫** —— P10-F · F3 修复批（TODO-179 / 180 / 182 / 185 / 186）。 (~5646 tok)
 - `test_workspace_type_guard.py` — **工作区类型门禁**的覆盖面（TODO-076 · UI-SPEC §5.3）。 (~2293 tok)

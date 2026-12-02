@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-02T00:53:34.494Z",
-    "fileCount": 1592,
+    "lastScanned": "2026-12-02T09:59:32.982Z",
+    "fileCount": 1596,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "2bf668462dc93bd11f4db51760ce0e7fb9d5df6b861a40ce7706b68e1ff6445c",
-    "storeUpdatedAt": "2026-12-02T00:53:34.509Z",
-    "rootHash": "4bd6c8aa8d89c604"
+    "renderedHash": "556bf78e94f6e8e2808b6f0a28bd9d0f892fb8a842d96948d220d5fd9411f46d",
+    "storeUpdatedAt": "2026-12-02T09:59:32.996Z",
+    "rootHash": "53347fe7920093f9"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -57666,12 +57666,85 @@
       ]
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-6.md": {
-      "description": "QA 报告 —— PCS 后端 · **TODO 清理批 6**（2026-12-02）",
-      "tokens": 858,
-      "hash": "7fca91dedd8565c4",
-      "size": 5485,
-      "mtimeMs": 1796172814438.6602,
-      "updatedAt": "2026-12-02T00:53:34.494Z",
+      "description": "QA 报告 —— PCS 后端 · **TODO 清理批 6 + 批 7**（2026-12-02）",
+      "tokens": 1238,
+      "hash": "c0bdf8ab04eb0b42",
+      "size": 7897,
+      "mtimeMs": 1796173588800.3098,
+      "updatedAt": "2026-12-02T01:06:28.852Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/api/v1/_errors.py": {
+      "description": "工作流家族的 **4xx 响应声明**（TODO-096）。",
+      "tokens": 727,
+      "hash": "d29caeca48e71e21",
+      "size": 3893,
+      "mtimeMs": 1796173262845.864,
+      "updatedAt": "2026-12-02T01:01:02.903Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_workflow_error_responses.py": {
+      "description": "工作流家族的 4xx 响应**必须**在契约里声明成 `ErrorResponse`（TODO-096）。",
+      "tokens": 1362,
+      "hash": "30e3e3d07d885f8d",
+      "size": 5829,
+      "mtimeMs": 1796173287626.6353,
+      "updatedAt": "2026-12-02T01:01:27.676Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_spec_operations",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 59,
+          "tokens": 125
+        },
+        {
+          "name": "_family_operations",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 74,
+          "tokens": 155
+        },
+        {
+          "name": "test_family_endpoints_are_discovered",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 84,
+          "tokens": 118
+        },
+        {
+          "name": "test_every_workflow_endpoint_declares_the_error_envelope",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 119,
+          "tokens": 350
+        },
+        {
+          "name": "test_422_is_not_the_framework_shape",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 146,
+          "tokens": 289
+        }
+      ]
+    },
+    "docs/solutions/framework-integration-issues/openapi-422-shape-must-match-the-runtime-envelope.md": {
+      "description": "契约里的 **422 形状**必须与**运行时**一致 —— FastAPI 的默认值**不是**你的信封",
+      "tokens": 1016,
+      "hash": "b159f4890d6c9887",
+      "size": 5914,
+      "mtimeMs": 1796205538032.8943,
+      "updatedAt": "2026-12-02T09:58:58.088Z",
+      "source": "hook"
+    },
+    "docs/solutions/workflow-patterns/new-module-must-regenerate-the-generated-docs.md": {
+      "description": "新增模块 ⇒ ⇒ ⇒ **可再生成的图**必须重生成（否则批末闸红在一个**不相干**的测试上）",
+      "tokens": 613,
+      "hash": "1ed2b2e2cb914ee6",
+      "size": 3713,
+      "mtimeMs": 1796205572928.9717,
+      "updatedAt": "2026-12-02T09:59:32.982Z",
       "source": "hook"
     }
   }
