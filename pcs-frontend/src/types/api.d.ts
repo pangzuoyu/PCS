@@ -24437,13 +24437,58 @@ export interface operations {
                     "application/json": components["schemas"]["RecordActionResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -24475,13 +24520,58 @@ export interface operations {
                     "application/json": components["schemas"]["RecordActionResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -24513,13 +24603,58 @@ export interface operations {
                     "application/json": components["schemas"]["RecordActionResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -24551,13 +24686,58 @@ export interface operations {
                     "application/json": components["schemas"]["SubmitApprovalResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -24589,13 +24769,58 @@ export interface operations {
                     "application/json": components["schemas"]["ApprovalStepResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -24627,13 +24852,58 @@ export interface operations {
                     "application/json": components["schemas"]["RecordActionResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -24664,13 +24934,58 @@ export interface operations {
                     "application/json": components["schemas"]["CommentListResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -24702,13 +25017,58 @@ export interface operations {
                     "application/json": components["schemas"]["CommentResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -24740,13 +25100,58 @@ export interface operations {
                     "application/json": components["schemas"]["RecordActionResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -24778,13 +25183,58 @@ export interface operations {
                     "application/json": components["schemas"]["RecordActionResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -24812,13 +25262,58 @@ export interface operations {
                     "application/json": components["schemas"]["ChangeNoticeOpenResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -24850,13 +25345,58 @@ export interface operations {
                     "application/json": components["schemas"]["ChangeNoticeResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -24888,13 +25428,58 @@ export interface operations {
                     "application/json": components["schemas"]["ChangeNoticeCancelResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31208,13 +31793,58 @@ export interface operations {
                     "application/json": components["schemas"]["DeliverableListResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31241,13 +31871,58 @@ export interface operations {
                     "application/json": components["schemas"]["DeliverableResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31274,13 +31949,58 @@ export interface operations {
                     "application/json": components["schemas"]["DeliverableVersionResponse"][];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31308,13 +32028,58 @@ export interface operations {
                     "application/json": components["schemas"]["DeliverableSnapshotResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31345,13 +32110,58 @@ export interface operations {
                     "application/json": components["schemas"]["DeliverableIssueResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31382,13 +32192,58 @@ export interface operations {
                     "application/json": components["schemas"]["SignStepResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31419,13 +32274,58 @@ export interface operations {
                     "application/json": components["schemas"]["CustomerApprovalProxyResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31452,13 +32352,58 @@ export interface operations {
                     "application/json": components["schemas"]["DeliverableProgressResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31488,13 +32433,58 @@ export interface operations {
                     "application/json": components["schemas"]["DeliverableActionsListResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31519,13 +32509,58 @@ export interface operations {
                     "application/json": components["schemas"]["TodoListResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31557,13 +32592,58 @@ export interface operations {
                     "application/json": components["schemas"]["SignatureMatrixListResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31592,13 +32672,58 @@ export interface operations {
                     "application/json": components["schemas"]["SignatureMatrixResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31625,13 +32750,58 @@ export interface operations {
                     "application/json": components["schemas"]["SignatureMatrixResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31662,13 +32832,58 @@ export interface operations {
                     "application/json": components["schemas"]["SignatureMatrixResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31695,13 +32910,58 @@ export interface operations {
                     "application/json": components["schemas"]["ProjectMatrixBindingOut"][];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31732,13 +32992,58 @@ export interface operations {
                     "application/json": components["schemas"]["MatrixBindingResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -31766,13 +33071,58 @@ export interface operations {
                     "application/json": components["schemas"]["MatrixUnbindResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

@@ -21,6 +21,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import WORKFLOW_ERRORS
 from app.api.v1._guard import (
     check_project_access_or_404,
     require_formal_project_workspace,
@@ -121,6 +122,7 @@ async def _authorize(
     "/deliverables",
     response_model=DeliverableListResponse,
     summary="列项目下交付物",
+    responses=WORKFLOW_ERRORS,
 )
 async def list_deliverables(
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -175,6 +177,7 @@ async def list_deliverables(
     "/deliverables/{deliverable_id}",
     response_model=DeliverableResponse,
     summary="交付物详情",
+    responses=WORKFLOW_ERRORS,
 )
 async def get_deliverable(
     deliverable_id: uuid.UUID,
@@ -201,6 +204,7 @@ async def get_deliverable(
     "/deliverables/{deliverable_id}/versions",
     response_model=list[DeliverableVersionResponse],
     summary="Rev 历史",
+    responses=WORKFLOW_ERRORS,
 )
 async def list_deliverable_versions(
     deliverable_id: uuid.UUID,
@@ -223,6 +227,7 @@ async def list_deliverable_versions(
     "/deliverables/{deliverable_id}/versions/{rev}/snapshot",
     response_model=DeliverableSnapshotResponse,
     summary="某 Rev 的快照（含记录绑定明细）",
+    responses=WORKFLOW_ERRORS,
 )
 async def get_deliverable_snapshot(
     deliverable_id: uuid.UUID,
@@ -267,6 +272,7 @@ async def get_deliverable_snapshot(
     "/deliverables/{deliverable_id}/issue",
     response_model=DeliverableIssueResponse,
     summary="签发交付物版本（送审）",
+    responses=WORKFLOW_ERRORS,
 )
 async def issue_deliverable(
     deliverable_id: uuid.UUID,
@@ -311,6 +317,7 @@ async def issue_deliverable(
     "/deliverables/{deliverable_id}/sign-step",
     response_model=SignStepResponse,
     summary="推进签署矩阵的一步（签 / 退 / 跳）",
+    responses=WORKFLOW_ERRORS,
 )
 async def sign_step(
     deliverable_id: uuid.UUID,
@@ -361,6 +368,7 @@ async def sign_step(
     "/deliverables/{deliverable_id}/customer-approval/proxy",
     response_model=CustomerApprovalProxyResponse,
     summary="代录客户批准（凭证 + 二次认证）",
+    responses=WORKFLOW_ERRORS,
 )
 async def proxy_customer_approval(
     deliverable_id: uuid.UUID,
@@ -422,6 +430,7 @@ async def proxy_customer_approval(
     "/deliverables/{deliverable_id}/progress",
     response_model=DeliverableProgressResponse,
     summary="交付物的工作流进度聚合（两类工作流一次拿全）",
+    responses=WORKFLOW_ERRORS,
 )
 async def get_deliverable_progress(
     deliverable_id: uuid.UUID,
@@ -449,6 +458,7 @@ async def get_deliverable_progress(
     "/deliverables/{deliverable_id}/actions",
     response_model=DeliverableActionsListResponse,
     summary="交付物动作时间线（数据源 = 审计日志）",
+    responses=WORKFLOW_ERRORS,
 )
 async def list_deliverable_actions(
     deliverable_id: uuid.UUID,
@@ -504,7 +514,12 @@ async def list_deliverable_actions(
 # ---------------------------------------------------------------------------
 
 
-@router.get("/todos", response_model=TodoListResponse, summary="我的待办（实时计算）")
+@router.get(
+    "/todos",
+    response_model=TodoListResponse,
+    summary="我的待办（实时计算）",
+    responses=WORKFLOW_ERRORS,
+)
 async def list_todos(
     db: Annotated[AsyncSession, Depends(get_db)],
     actor: Annotated[_Actor, Depends(current_actor)],

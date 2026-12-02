@@ -30,6 +30,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import WORKFLOW_ERRORS
 from app.api.v1._guard import (
     check_record_access_or_404,
     require_formal_project_workspace,
@@ -276,6 +277,7 @@ def _response(module: str, record_id: uuid.UUID, result: dict[str, Any]) -> Reco
     "/records/{module}/{record_id}/obsolete",
     response_model=RecordActionResponse,
     summary="弃用记录（已绑定者须走变更单）",
+    responses=WORKFLOW_ERRORS,
 )
 async def obsolete_record(
     module: str,
@@ -309,6 +311,7 @@ async def obsolete_record(
     "/records/{module}/{record_id}/request-reversal",
     response_model=RecordActionResponse,
     summary="发起撤销申请（CHANGED → REVERSAL_PENDING）",
+    responses=WORKFLOW_ERRORS,
 )
 async def request_reversal(
     module: str,
@@ -339,6 +342,7 @@ async def request_reversal(
     "/records/{module}/{record_id}/reversal-decision",
     response_model=RecordActionResponse,
     summary="撤销裁决（批准 → CHECKED / 拒绝 → 维持 CHANGED）",
+    responses=WORKFLOW_ERRORS,
 )
 async def reversal_decision(
     module: str,
@@ -525,6 +529,7 @@ async def _legacy_chain_snapshot(
     "/records/{module}/{record_id}/submit-approval",
     response_model=SubmitApprovalResponse,
     summary="提交送审（DRAFT / CHECK_REJECTED → IN_APPROVAL）",
+    responses=WORKFLOW_ERRORS,
 )
 async def submit_approval(
     module: str,
@@ -649,6 +654,7 @@ async def submit_approval(
     "/records/{module}/{record_id}/approval-step",
     response_model=ApprovalStepResponse,
     summary="推进/退回当前批准步骤",
+    responses=WORKFLOW_ERRORS,
 )
 async def approval_step(
     module: str,
@@ -812,6 +818,7 @@ async def approval_step(
     "/records/{module}/{record_id}/abandon-change",
     response_model=RecordActionResponse,
     summary="放弃变更（CHANGE_PENDING → CHECKED，恢复快照）",
+    responses=WORKFLOW_ERRORS,
 )
 async def abandon_change(
     module: str,
@@ -853,6 +860,7 @@ async def abandon_change(
     "/records/{module}/{record_id}/comments",
     response_model=CommentResponse,
     summary="新增记录批注",
+    responses=WORKFLOW_ERRORS,
 )
 async def create_comment(
     module: str,
@@ -891,6 +899,7 @@ async def create_comment(
     "/records/{module}/{record_id}/comments",
     response_model=CommentListResponse,
     summary="列记录批注（按时间正序，分页）",
+    responses=WORKFLOW_ERRORS,
 )
 async def list_comments(
     module: str,
@@ -955,6 +964,7 @@ async def list_comments(
     "/records/{module}/{record_id}/initiate-change",
     response_model=RecordActionResponse,
     summary="发起变更（CHECKED → CHANGE_PENDING）",
+    responses=WORKFLOW_ERRORS,
 )
 async def initiate_change(
     module: str,
@@ -991,6 +1001,7 @@ async def initiate_change(
     "/records/{module}/{record_id}/apply-change",
     response_model=RecordActionResponse,
     summary="提交变更完成（CHANGE_PENDING → CHANGED，等待变更单关闭）",
+    responses=WORKFLOW_ERRORS,
 )
 async def apply_change(
     module: str,
@@ -1036,6 +1047,7 @@ async def apply_change(
     "/records/{module}/{record_id}/change-notice",
     response_model=ChangeNoticeOpenResponse,
     summary="该记录当前**开着**的变更单（没有 ⇒ has_open_notice=false）",
+    responses=WORKFLOW_ERRORS,
 )
 async def read_open_change_notice(
     module: str,
@@ -1068,6 +1080,7 @@ async def read_open_change_notice(
     "/records/{module}/{record_id}/change-notice/cancel",
     response_model=ChangeNoticeCancelResponse,
     summary="作废该记录开着的变更单（记录本身不动）",
+    responses=WORKFLOW_ERRORS,
 )
 async def cancel_change_notice(
     module: str,
@@ -1108,6 +1121,7 @@ async def cancel_change_notice(
     "/records/{module}/{record_id}/change-notice",
     response_model=ChangeNoticeResponse,
     summary="发起变更单（记录须为 CHANGED）",
+    responses=WORKFLOW_ERRORS,
 )
 async def create_change_notice(
     module: str,
