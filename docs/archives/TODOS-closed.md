@@ -5566,3 +5566,12 @@ if scope is None:
 ---
 
 ---
+
+## TODO-096: 新工作流业务错误码未在 OpenAPI `responses=` 声明 🟢
+
+**What:** 422 `RECORD_APPROVAL_MATRIX_NOT_BOUND` / 403 `APPROVAL_SELF_REVIEW_FORBIDDEN` /
+409 `SIGN_STEP_OUT_OF_ORDER` 等业务码只活在代码里，baseline 的 responses 段查不到
+⇒ 契约消费者无法从 OpenAPI 发现它们（前端是按信封泛解析的，不受影响）。
+**Pre-existing、族群一致**（全部 workflow 端点都这样）⇒ 要做就整族做。
+
+**Fix 方向:** 批量补 `responses={4xx: {"model": ErrorResponse}}` + baseline 滚动。
