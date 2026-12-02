@@ -5575,3 +5575,27 @@ if scope is None:
 **Pre-existing、族群一致**（全部 workflow 端点都这样）⇒ 要做就整族做。
 
 **Fix 方向:** 批量补 `responses={4xx: {"model": ErrorResponse}}` + baseline 滚动。
+
+## TODO-227: `seed_e2e_flows.py --reset` 在**真 PG** 上**必炸** 🟡
+
+**现状**（2026-12-02 · TODO-154 清理残留时**顺手实测**）：
+
+对 `pcs_pgtest` 跑 `seed_flows(session, reset=True)` ⇒ ⇒ ⇒ **ForeignKeyViolation**：
+
+```
+update or delete on table "projects" violates foreign key constraint
+"fk_pms_items_project_id_projects" on table "pms_items"
+```
+
+⇒ ⇒ ⇒ 种子脚本里那份**手抄**的删除清单（`_delete_own_rows`）**既漏表**
+（`pms_items` 根本不在清单里）**又顺序错** ⇒ ⇒ ⇒ ⇒ 真库上一删就炸。
+
+⚠️ **为什么一直没暴露**：E2E 车道**不走** `--reset`（它在**隔离 schema** 里
+自己调 `seed_flows(session)` 灌种子）⇒ ⇒ ⇒ ⇒ `--reset` 这条路径
+⇒ ⇒ ⇒ ⇒ **从来没被跑到过** ⇒ ⇒ ⇒⇒ 没炸过 ⇒ ⇒ ⇒⇒ 也就没人知道。
+
+**建议改法**：**别再手抄清单** ⇒ ⇒ ⇒ 复用 `scripts/clean_e2e_residue.py`
+已经验证过的那套（**从 ORM metadata 推导子表** ⇒ **广度扩散**出 doomed 行
+⇒ **按真依赖拓扑排序** ⇒ 子表先删 ⇒ **循环引用先改指**）。
+
+**归属**：独立小批（不夹带进 TODO-154）。

@@ -29,13 +29,11 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from scripts import _purge
 from scripts.clean_e2e_residue import (
     FLOW_PROJECT_NO_PATTERN,
     FLOW_USERNAME_PATTERN,
-    _apply,
     _collect_doomed,
-    _delete_order,
-    _edge_rows,
 )
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "clean_e2e_residue.py"
@@ -180,8 +178,8 @@ async def test_only_the_flow_residue_is_deleted(db: AsyncSession, db_engine) -> 
         await raw.execute(text("PRAGMA foreign_keys=ON"))
         await raw.commit()
 
-    edges = await _edge_rows(db, Base.metadata, doomed)
-    deleted = await _apply(db, Base.metadata, doomed, edges)
+    edges = await _purge.edge_rows(db, Base.metadata, doomed)
+    deleted = await _purge.apply(db, Base.metadata, doomed, edges)
     await db.commit()
     assert deleted > 0
 
@@ -241,8 +239,8 @@ async def test_children_are_deleted_before_parents(db: AsyncSession) -> None:
     stream_id = await _mk_stream(db, project_id=project_id, workspace_id=ws)
 
     doomed = await _collect_doomed(db, Base.metadata)
-    edges = await _edge_rows(db, Base.metadata, doomed)
-    order, cycles = _delete_order(doomed, edges)
+    edges = await _purge.edge_rows(db, Base.metadata, doomed)
+    order, cycles = _purge.delete_order(doomed, edges)
 
     assert "streams" in order and "projects" in order
     assert order.index("streams") < order.index("projects"), (
