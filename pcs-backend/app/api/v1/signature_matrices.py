@@ -40,6 +40,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import WORKFLOW_ERRORS
 from app.api.v1._guard import (
     check_project_access_or_404,
     require_project_role,
@@ -120,6 +121,7 @@ def _to_response(matrix: SignatureMatrix) -> SignatureMatrixResponse:
     "/signature-matrices",
     response_model=SignatureMatrixListResponse,
     summary="列签署矩阵模板",
+    responses=WORKFLOW_ERRORS,
 )
 async def list_signature_matrices(
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -143,6 +145,7 @@ async def list_signature_matrices(
     "/signature-matrices",
     response_model=SignatureMatrixResponse,
     summary="建签署矩阵模板（SYSTEM_ADMIN）",
+    responses=WORKFLOW_ERRORS,
 )
 async def create_signature_matrix(
     body: SignatureMatrixRequest,
@@ -172,6 +175,7 @@ async def create_signature_matrix(
     "/signature-matrices/{matrix_id}",
     response_model=SignatureMatrixResponse,
     summary="签署矩阵详情",
+    responses=WORKFLOW_ERRORS,
 )
 async def get_signature_matrix(
     matrix_id: uuid.UUID,
@@ -188,6 +192,7 @@ async def get_signature_matrix(
     "/signature-matrices/{matrix_id}",
     response_model=SignatureMatrixResponse,
     summary="改签署矩阵模板（SYSTEM_ADMIN）",
+    responses=WORKFLOW_ERRORS,
 )
 async def update_signature_matrix(
     matrix_id: uuid.UUID,
@@ -222,6 +227,7 @@ async def update_signature_matrix(
     "/projects/{project_id}/signature-matrices",
     response_model=list[ProjectMatrixBindingOut],
     summary="列项目绑定的矩阵（带归一化的步骤）",
+    responses=WORKFLOW_ERRORS,
 )
 async def list_project_matrix_bindings(
     project_id: uuid.UUID,
@@ -272,6 +278,7 @@ async def list_project_matrix_bindings(
     "/projects/{project_id}/signature-matrices",
     response_model=MatrixBindingResponse,
     summary="把矩阵绑到项目（项目负责人侧）",
+    responses=WORKFLOW_ERRORS,
 )
 async def bind_project_matrix(
     project_id: uuid.UUID,
@@ -314,6 +321,7 @@ async def bind_project_matrix(
     "/projects/{project_id}/signature-matrices/{module}",
     response_model=MatrixUnbindResponse,
     summary="解绑项目的矩阵（项目负责人侧）",
+    responses=WORKFLOW_ERRORS,
 )
 async def unbind_project_matrix(
     project_id: uuid.UUID,
