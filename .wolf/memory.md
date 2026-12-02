@@ -4797,3 +4797,9 @@
 | 08:47 | Edited pcs-backend/tests/scripts/test_check_todo_ledger.py | modified test_c9_respects_the_keep_open_escape_hatch() | ~504 |
 | 08:52 | Edited pcs-backend/app/schemas/config.py | 3→5 lines | ~80 |
 | 08:53 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-6.md | — | ~915 |
+| 09:01 | Created pcs-backend/app/api/v1/_errors.py | — | ~727 |
+| 09:01 | Created pcs-backend/tests/api/v1/test_workflow_error_responses.py | — | ~1362 |
+| 09:06 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-6.md | — | ~1320 |
+| 17:58 | Created docs/solutions/framework-integration-issues/openapi-422-shape-must-match-the-runtime-envelope.md | — | ~1083 |
+| 17:59 | Created docs/solutions/workflow-patterns/new-module-must-regenerate-the-generated-docs.md | — | ~654 |
+| 18:15 | TODO 清理批 6+7：bug-190 写面收窄（bug-2268）+ 两条台账漂移闭合（TODO-177 / bug-190）+ 台账闸 C9 补第三种形状 + TODO-096 闭合（30 个工作流端点的 4xx 进契约）+ 新登记 TODO-229（422 形状全局写错）| TODOS.md · app/schemas/config.py · app/api/v1/_errors.py · scripts/check_todo_ledger.py · docs/solutions/ | 台账 48 开着 / 155 关闭 · 四车道全绿（默认 6375 passed）· 浏览器回归 0 error | ~90k |

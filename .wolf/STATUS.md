@@ -1,9 +1,11 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-01（第 62 轮：
-> **TODO 清理批 1** —— 台账还开着 **86 → 74 条** ⇒ ⇒ ⇒ 关掉 **12 条**
-> （4 条「正文早写闭合、索引表没登记」· 2 条真实缺陷 · 6 条小修）⇒ ⇒ ⇒ **2 个 🔴 已修**）
-> ⇒ ⇒ ⇒ **未 push**。保持 <2k tokens。
+> Read this FIRST when starting a session. Last updated: 2026-12-02（第 67 轮：
+> **TODO 清理批 6 + 批 7** —— 台账还开着 **55 → 48 条** ⇒ ⇒ ⇒ 关掉 **7 条**
+> （bug-190 写面补齐 ⇒ 查出 bug-2268 · TODO-177 与 bug-190 两条「正文早写闭合、索引表没登记」
+> 的**台账漂移** · TODO-096 工作流家族的 4xx 进契约）⇒ ⇒ ⇒ 另登记 **TODO-229**
+> ⇒ ⇒ ⇒ **未 push**。
+> ⚠️ 本文件已 **~7k token**（头部原来写的「<2k tokens」是**过期值** ⇒ 照实写 ⇒ 契约不写假的）。
 
 ---
 
@@ -173,16 +175,51 @@ E2E 40 · 前端 typecheck/lint/**1163** · 文档闸 0 · 台账闸 0 · SAST �
 
 ---
 
+## ✅ Done（第 67 轮 · 2026-12-02 · **TODO 清理批 6 + 批 7** · **未 push**）
+
+| 任务 | 落地 |
+|---|---|
+| **bug-190 只修了一半：写面** | **读面** 2026-10-19 就修好了（`AssetResponse.category` → `ConfigCategory`）⇒ ⇒ ⇒ **写面** `CreateAssetRequest.category` 仍是**裸 `str`**，description 还写着**前端编的**语义名（`PIPE_CLASS / STREAM_SYMBOL / TEMPLATE`）⇒ ⇒ ⇒ 契约主动教客户端发**发不进去**的值 ⇒ ⇒ ⇒ DB 的 `config_assets_category_chk` 拒收 ⇒ 客户端拿到 **IntegrityError / 500**（不是 422）⇒ ⇒ ⇒ **本批补**：写面收窄成 `ConfigCategory`（非法值在**进 service 之前**就是干净的 422）· 读面的 `CATEGORIES` 改为**派生**（`get_args(ConfigCategory)`）⇒ 不再两份手抄 · 契约增量（前端类型已重生成）⇒ ⇒ ⇒ **bug-2268** |
+| **守卫 8 例** | 后端 3（非法 category ⇒ 422 / 契约列出 6 值 / 读写同一真相源）· 前端 **5**（新文件 `tests/types/configAsset.test.ts`：两张标签表 = 契约枚举 · tab 顺序 = 枚举序 · 契约没有 `updated_by`/`hash`/`tags` · `ConfigAsset` **就是** `AssetResponse`（类型级））⇒ ⇒ ⇒ **变异验证**：写面退回裸 `str` ⇒ 2 例红（`IntegrityError`）· 前端标签表少一态 ⇒ 1 例红 |
+| **两条「台账漂移」闭合** | `TODO-177`（2026-11-25 就落地了 · ADR-0051 · SPEC §7.18.2）· `bug-190`（读面早已修）⇒ ⇒ ⇒ 两条都在 open 表里**躺了 7 天**而**台账闸一直绿** ⇒ ⇒ ⇒ 因为 C9 的闭合标记只认**两种**形状 ⇒ ⇒ ⇒ **第三种**（`↪️ **已关闭**（日期 · …）`）匹配不上 ⇒ ⇒ ⇒ 本批给 `scripts/check_todo_ledger.py` 的 C9 **补第三种形状**（行首锚定 ⇒ 「行内提及兄弟条目」不误伤）· 守卫 2 例 · `KEEP_OPEN` 去掉 `TODO-143`（已闭）⇒ 与 `scripts/slim_todos.py` 同步 |
+| **TODO-096 闭合（批 7）** | **整族做**（本条原话）⇒ **30 个端点**（`records_actions` 13 · `deliverables` 10 · `signature_matrices` 7）显式声明 `responses=WORKFLOW_ERRORS` ⇒ ⇒ ⇒ 契约里能查到 **400/401/403/404/409/422** + 统一信封 `ErrorResponse` ⇒ ⇒ ⇒ 状态码集合**不是拍的**（从 service 层实际抛出的状态码统计 + 401）⇒ ⇒ ⇒ 守卫 3 例（端点清单**从 router 派生** ⇒ 下次加端点自动被要求声明）⇒ ⇒ ⇒ **变异验证**：去掉**一个**端点的声明 ⇒ 2 例红 |
+| **顺手查出 TODO-229** | FastAPI 自动加的 422 引用 `HTTPValidationError` ⇒ ⇒ ⇒ **与运行时不符**（本仓的 `RequestValidationError` 处理器返回 `ErrorResponse` 信封）⇒ ⇒ ⇒ **315 个端点**的 422 描述都是错的 ⇒ ⇒ ⇒ 全局修法（自定义 `APIRoute`）+ 代价 ⇒ ⇒ ⇒ **独立批** |
+| **顺带** | 页面与测试的**过期 docstring** 改准（还在说「更新人」列 / 4 态 / `IN_APPROVAL` / hash+tags）+ 3 个过期测试名改名 · **TODO-143** 的正文**搬进归档** · **TODO-138 口径订正**（「补列」那一半是 **2026-11-10 裁决否决**，不是「未排期」）|
+| **台账** | 还开着 **55 → 48** · 已关闭 **147 → 155** · 归档正文 132 条 ⇒ 台账闸 exit 0 · 文档闸 exit 0 |
+| **闸门** | 默认车道 **6375 passed, 170 skipped, 8 deselected, 1 xfailed · EXIT=0 · 12m42s** · **PG 52 passed** · **E2E 40 passed** · **视觉 4 passed** · 前端 typecheck/lint clean · **132 files / 1169 passed** · G-08 契约闸 exit 0（含 **baseline 滚动**）· SAST 闸 exit 0（HIGH 1 = 已豁免的 B701 ⇒ TODO-219）|
+
+⚠️ QA 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-6.md`（本地 · gitignored）
+
+---
+
 ## 🚀 Next quest
 
-1. ⏭ **TODO 清理批 5**（**还开着 55 条**）⇒ ⇒ ⇒ 已分类：① **交人/待外部**（TODO-147/148/196/220/221/224/225/226/167/091）② **需人裁**（TODO-177 · TODO-192 #9 · TODO-063 余量）③ **独立大工程**（TODO-039/040/026/046/055/062/064/092/096/098/105~111/128/129/138/141/143/145/146/155）④ **可立即做**（🟢 小修：TODO-032/035/029/034/016/017/014/045/100/119/154/184 …）
-   ⇒ ⇒ ⇒ **下一刀的建议** = **TODO-154 的「清理脚本」那半**（按 `project_id` 逐表删 · **外键顺序**要对）⇒ ⇒ ⇒ ⚠️ 动手前先想清：**哪些行是 E2E 流程级**（`pcs_pgtest` 的 public schema）+ **alice/erin 不能删**（UI 通道共用）
+1. ⏭ **TODO 清理批 8**（**还开着 48 条**）⇒ ⇒ ⇒ 已分类：① **交人/待外部**（TODO-147/148/196/220/221/224/225/226/167/091）② **需人裁**（TODO-192 #9）③ **独立大工程**（TODO-039/040/026/046/055/062/064/092/098/105~111/128/129/138/141/145/146/155/**229**）④ **可立即做**（🟢 小修：TODO-032/035/034/014/045/100/119 …）
+   ⇒ ⇒ ⇒ **下一刀的建议** = **TODO-227**（`seed_e2e_flows.py --reset` 在**真 PG** 上必炸
+   ⇒ ⇒ ⇒ ⇒ ⇒ —— **手抄的删除清单既漏表（`pms_items`）又顺序错** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **修法已现成**：
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 复用批 5 的 `scripts/clean_e2e_residue.py` 那套**ORM metadata 驱动**
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （外键拓扑排序 + 循环引用改指）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **零新机制**
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **下一刀之后** = **TODO-229**（422 契约形状**全局**写错 · 315 个端点）
+   ⇒ ⇒ ⇒ ⇒ **机制已查清**（FastAPI 0.135.3 源码）：`include_router` 传
+   `route_class_override=type(route)` ⇒ ⇒ ⇒ **父 router 的 `route_class` 被忽略**
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **两条路**：① 自定义 `APIRoute` ⇒ **要逐个改 60 多个 router**
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ② **自定义 `app.openapi()`** 后处理（**一个地方** · 判据从 spec 自己读
+   ⇒ 「有 `requestBody` 或 `parameters`」）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **推荐 ②**（代价写进条目了）
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ ② 的**隐藏代价**：自定义 `openapi()` 必须**照抄**
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ FastAPI `FastAPI.openapi()` 的**全部元数据参数**
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （title/version/routes/tags/servers/…）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **框架升级时它会静默漂** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **守卫必须断「生成结果与 `get_openapi` 的元数据一致」**
 2. ⏭ **P10-D 压测**（⚠️ 无细计划 · **需要先写计划** ⇒ ⇒ ⇒ 写完**须经用户批准**才能执行）
 3. ⚠️ **前端生产托管方式仍待定**（无前端镜像 / nginx 编排）· ⚠️ 裸载荷棘轮顶满 71 · ⚠️ SPEC 从 **V2.24** 起算
 4. ⚠️ **上线前置的 3 项未达成**（**交人**）：TODO-224 周期性备份（RPO 无界）· TODO-225 告警静默/升级路径（无 Alertmanager）· TODO-226 应急联系人（待填）
 5. **推送**：本轮起**全部未 push**（实际数以 `git log --oneline origin/main..HEAD | wc -l` 为准）⇒ ⇒ ⇒ 需**用户授权**
    ⇒ ⇒ ⇒ ⚠️ **`http.curloptResolve` 那条路走不通**（那个 IP 连不上 · connect 超时 132 秒）⇒ ⇒ ⇒ **直接 `git push origin main`**
    ⇒ ⇒ ⇒ （`/etc/hosts` 里已有可达的 GitHub IP 列表 + 本机 WattToolkit TLS 中间层）
+6. ⚠️ **批末要手动滚两个产物**（**新增模块 / 改契约**时）：`docs/architecture/module-dependencies.md`
+   （`uv run python scripts/gen_module_dependencies.py`）· `pcs-backend/docs/openapi-baseline.json`
+   ⇒ ⇒ ⇒ 否则批末闸红在**不相干**的测试上 ⇒ ⇒ ⇒ 解法文档
+   `docs/solutions/workflow-patterns/new-module-must-regenerate-the-generated-docs.md`
 
 ---
 
