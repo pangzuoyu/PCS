@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 152 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 154 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（50 条）⇒ ⇒ **已关闭**的 152 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（48 条）⇒ ⇒ **已关闭**的 154 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -34,7 +34,6 @@
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
 | `TODO-014` | 🟡 | 设备联动「设备同步中」前端标记（🟡 PARTIAL） |
-| `bug-190` |  | `ConfigAsset` 的 category / updated_by / hash / tags 全是前端编的 |
 | `TODO-045` | 🟡 | `StrictColumns` 的数组形式不校验「段间路径」（🟡 已知边界，2026-10-19） |
 | `TODO-046` | 🟡 | 其它表的裸串词表尚未系统排查（🟡，2026-10-19） |
 | `TODO-055` |  | `RECORD_TYPE_REGISTRY` 的键风格不统一（P9A B4a 登记） |
@@ -66,7 +65,6 @@
 | `TODO-227` | 🟡 | `seed_e2e_flows.py --reset` 在**真 PG** 上**必炸** |
 | `TODO-155` | 🟡 | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） |
 | `TODO-167` | 🟡 | 前端还有别处把**占位常量**当真项目 id 用 |
-| `TODO-177` | 🟢 | **公司级模板（`project_id IS NULL`）当前不可执行**（已知限制） |
 | `TODO-192` | 🟠 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批） |
 | `TODO-196` | 🟡 | DMC 专用组分的 CAS 号**待工艺室签字**（P10-C · T4 引入） |
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
@@ -314,40 +312,6 @@ ADR-0025 的窗口是「**来源**已 STALE / CHANGE_PENDING / CHANGED，但**�
 ⇒ ⇒ ⇒ ⚠️ **别把两件事混成一件**：ADR 里另有一条「设备一览表发布时必须等待 CIA 扫描完成
 ⇒ ⇒ ⇒ ⇒ **或显式声明接受窗口期**」⇒ ⇒ ⇒ ⇒ 那一条是**发布流程**的要求（不是前端）
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒
-
-## bug-190: `ConfigAsset` 的 category / updated_by / hash / tags 全是前端编的
-
-补 TODO-040 时接上真端点才发现，`AssetListPage` 读的数据没有一个字段对得上真表：
-
-| 前端字段 | 真相 |
-|---|---|
-| `category: FORMULA/COEFFICIENT/TEMPLATE/STANDARD_DB/PROJECT_TEMPLATE/EQUIPMENT_LIB` | DB 的 CheckConstraint `config_assets_category_chk` **只允许 CATEGORY_1~6**。真实数据永远是 `CATEGORY_N` ⇒ **按类别过滤的 Tabs 在生产上一档都命中不了**；六个语义名里只有 `EQUIPMENT_LIB→CATEGORY_6` 碰巧对上 |
-| `updated_by: string` | `config_assets` **没有这一列**（只有 `created_by`/`created_at`/`updated_at`）⇒ 「更新人」列恒空 |
-| `hash` / `tags` | 表里没有，`AssetResponse` 也没有 ⇒ 详情里的哈希/标签恒不显示 |
-
-⇒ 已把 `ConfigAsset` 并成 `components['schemas']['AssetResponse']`，
-`ConfigCategory` 改成 CATEGORY_1~6 并给每值标注**依据出处**（不是猜的），
-删掉两列与详情里三块。后端 `AssetResponse.category` 也补上枚举
-（此前裸 `str`，bug-188 同型）。
-
-⚠️ SPEC §7.10.1 列的展示顺序（公式/系数表/模板文件/标准数据库/项目模板/
-复用设备库）**不是编号顺序**，且其中「标准数据库」在 CATEGORY_1~6 里**没有
-对应项** —— 别照那个顺序生成 tab 顺序，也别以为 6 个语义名对应 6 个编号。
-
-### CATEGORY_N 的业务含义（依据可追）
-
-| 值 | 含义 | 依据 |
-|---|---|---|
-| 1 | 项目模板 | `版本与版次管理增补规格说明书.md` §3.2.7 |
-| 2 | 公式 | `…开发计划.md` 2.2；`config.py:337`；`DOUBLE_SIGNOFF_CATEGORIES` |
-| 3 | 系数表 | `coefficient_service.py` |
-| 4 | 模板文件 | `…Web版 P8.md:66` |
-| 5 | 管道等级/符号 | `pipe_class_service:402`、`stream_symbol_service:139` |
-| 6 | 复用设备库 | `equip_lib_service:64` |
-
----
-
----
 
 ## 仍未解决（本会话结束时的状态）
 
@@ -894,47 +858,6 @@ fixture 把 `UserProjectService.check_user_project_access` **mock 成永远 True
 
 ⇒ 归属：独立技术债（不进本批）。
 
-## TODO-143: 两处**缺索引**的聚合查询（要迁移 ⇒ 独立批） 🟡
-
-**现状**（2026-11-11 · P9B-4 体验批 T2 的整批评审 Minor #1 / #2）：
-
-| # | 位置 | 问题 | 影响 |
-|---|---|---|---|
-| 1 | `streams.upstream_stream_id`（`app/models/project.py:442`） | **无索引** | `reference_counts` 的第一条聚合（下游物流数）⇒ **每次列表请求全表扫** |
-| 2 | `data_lineage.source_ref_type` / `source_ref_id`（`app/models/system.py:46-47`） | **无索引** | 物流血缘 Tab 的「按源引用查」⇒ **每次开 Tab 扫 `data_lineage` 全表**（该表**只增不删**） |
-
-⚠️ 两条都要**改 `alembic/versions/*`** ⇒ **本批不动迁移**（P9B-4 的硬约束）
-⇒ 独立批处理（**P10-D** · 压测驱动 ⇒ 同 TODO-104）。
-
-✅ **原第 3 条（「`reference_count` 未按项目过滤」）已闭**（2026-11-11）——
-见下节。
-
-⇒ 归属：独立技术债（不进本批）。
-
-### 已闭：TODO-143-3「`reference_count` 是否按项目过滤」 ✅（Q7 = ① 只算同项目）
-
-**裁决**（2026-11-11 · 用户裁决 **Q7 = ① 只算同项目**）：`reference_count`
-**只统计同项目**的引用（别的项目的引用**不计入**）。
-
-**已落地**（**零迁移** —— `Stream.project_id` 与 `FlashResult.project_id` 两列
-本来就存在）：
-- `StreamService.reference_counts(db, ids, *, project_id)` —— `project_id`
-  是**必填关键字参数**（没有默认值 ⇒ 忘传编译期就红）
-  ⇒ 两条聚合各带一个 `project_id` 谓词；
-- `list_project_streams` 传 `project_id=project_id`（路径参数）；
-- 用例：`test_reference_count_excludes_cross_project_downstream_streams` /
-  `..._excludes_cross_project_flash_results` /
-  `..._still_counts_same_project_references`（三条全 RED→GREEN）。
-
-⚠️ **今天的数值一个都没变** ⇒ 这不是修现存 bug，是**前瞻性保护**：
-`create_outlet_stream`（强制 `source.project_id == project_id`）与
-`flash_persist`（用 `stream.project_id`）都保证**同项目**
-⇒ **跨项目引用造不出来**；而 DB 层**允许**
-（`streams.upstream_stream_id` 只是 FK 到 `streams.stream_id`，没有 project
-约束）⇒ 过滤必须落在**查询**上，不能指望写入方。
-
-⇒ SPEC §7.7.1 已同步（V2.15）。
-
 ## TODO-144: WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） 🟡
 
 **现状**（2026-11-12 · P9B-4 评审 **#24** 的**剩余一半** · 评审给的两个选项里
@@ -1226,83 +1149,6 @@ job 被 ARQ 当场判死），这两条断言**照样绿**。
 **何时做**：下一批（**不阻塞** T2a ⇒ ⇒ 当前实现**自洽且可测**）
 
 **归属**：P10-F（F3-T2a · G1 · **交人裁决**）
-
----
-
----
-
-## TODO-177: **公司级模板（`project_id IS NULL`）当前不可执行**（已知限制）🟢
-
-↪️ **已关闭**（2026-11-25 · **P10-J-T1 落地**）—— 公司级模板**现在可执行**了：
-`ReportExecuteRequest` 加了**可选** `project_id` ⇒ ⇒ ⇒ 端点解析 scope
-（定义自带项目优先 · 不一致 ⇒ **400** `REPORT_PROJECT_SCOPE_MISMATCH` · 都没给 ⇒
-**400** `REPORT_PROJECT_SCOPE_REQUIRED`）⇒ ⇒ ⇒ 对解析出的 scope 做授权判定
-⇒ ⇒ ⇒ 无权 ⇒ ⇒ **404** `PROJECT_NOT_FOUND`（与「不存在」同形）⇒ ⇒ ⇒
-入队与快照都传**解析后的 scope** ⇒ ⇒ ⇒ 产出文件**有项目归属**。
-
-⇒ ⇒ ⇒ 计划 `docs/superpowers/plans/2026-11-24-p10-j-t1-company-template-execute.md`
-⇒ ⇒ ⇒ 裁决 `docs/adr/0051-report-execution-scope-resolution.md`
-⇒ ⇒ ⇒ SPEC §7.18.2（+ §12.4 V2.20）
-⇒ ⇒ ⇒ 车道：后端默认 6172（+6）· PG 47（+1）· 前端 1139（+5）⇒ ⇒ ⇒ **全绿**
-⇒ ⇒ ⇒ ⚠️ **本条下面那三段「现状」是历史记录**（2026-11-18 核实）⇒ ⇒ ⇒ **已过期** ⇒ ⇒ ⇒
-**保留原文**（当现场）⇒ ⇒ ⇒ 现状见上面那段关闭说明。
-
-↪️ **已裁决 · 转批**（2026-11-23 · F4-PRE · FP-T1）—— **P10-J**（`docs/superpowers/plans/2026-11-23-p10-j-feature-backlog.md`）⇒ ⇒ 属新功能（要改契约）⇒ ⇒ 待人裁决后开工。
-
-
-**现状**（2026-11-18 · F3-T2a 核实 · 人裁决要求登记）：
-
-`execute_definition` 里：
-
-```python
-scope = project_id or row.project_id
-if scope is None:
-    raise PcsError(..., code="REPORT_PROJECT_SCOPE_REQUIRED", status=400)
-```
-
-⇒ ⇒ 而端点传的是 `project_id=str(row.project_id or "")` ⇒ ⇒ **恒为空串**
-⇒ ⇒ ⇒ **`project_id IS NULL` 的公司级模板 ⇒ ⇒ 永远 400**
-⇒ ⇒ （既有测试 `test_company_level_definition_cannot_execute_without_a_project`
-断的正是这个 ⇒ ⇒ **不是回归，是现状**）。
-
-⚠️ **为什么「执行时指定项目」这条路走不通**：`ReportExecuteRequest`
-**没有 `project_id` 字段** ⇒ ⇒ **没有任何入口能传项目 id**
-⇒ ⇒ ⇒ 「逼执行时指定项目」⇒ ⇒ **是死路**。
-
-**要让它可执行需要**（**属新功能 ⇒ ⇒ 不在评审批范围**）：
-
-① 给 `ReportExecuteRequest` 加 `project_id` 字段 ⇒ ⇒ **契约变化**
-⇒ ⇒ 滚 OpenAPI baseline + 同步前端类型；
-② 实现「指定的项目对执行者有授权」的判定（与 TODO-174 的 ③ 同款）。
-
-⇒ ⇒ ⇒ **这两件事都是新功能** ⇒ ⇒ 计划明写「**不许在评审批里偷偷加功能**」
-⇒ ⇒ ⇒ 本批**不做** ⇒ ⇒ ⇒ 登记为**已知限制**（不是缺陷）。
-
-**归属**：P10-F 之外的独立批（新功能）⇒ ⇒ **P10-J · T1**
-（`docs/superpowers/plans/2026-11-23-p10-j-feature-backlog.md`）
-
-### ⚖️ hermes 第三方意见（2026-11-23）—— 技术侧只剩**一个**选项
-
-⇒ ⇒ **3.1 是产品决定**（需人裁）⇒ ⇒ 但技术侧**只剩一个选项**：
-**不存在「无项目地执行」** ⇒ ⇒ `execute_definition` 的 `scope is None` ⇒ 恒 400
-（`builder_service.py:179-185`；注释：「**不能默认全库查询** —— 那会把别的项目的数据一起导出去」）
-⇒ ⇒ ⇒ 「① 可执行 vs ② 只做模板、执行时选项目」**其实是同一件事**
-⇒ ⇒ ⇒ **真问句是「要不要把『执行时选项目』做成 UI 流程」**。
-
-⇒ ⇒ **三条技术约束（落地时必须满足）**：
-- **a** 前端地基已在（P10-H · TODO-194）⇒ ⇒ 但执行页**完全不认项目** ⇒ ⇒ 要接
-- **b** ⚠️ **必须把 scope 顺序倒过来：`scope = row.project_id or body.project_id`**
-  （现状 `project_id or row.project_id`）⇒ ⇒ 一旦请求体带 `project_id`，前端**总是**
-  发当前选中项目 ⇒ ⇒ **绑在项目 B 的定义会被拿项目 A 的数据执行** ⇒ ⇒ 不是越权，
-  而是「定义名叫 B、出来的是 A 的数据」的**静默语义事故**
-  ⇒ ⇒ ⚠️ **这是「实现时必须做」，不是「要不要」**
-- **c** ⚠️ **入队必须传「解析后的 scope」**（现状传 `str(row.project_id or "")`
-  （`report_builder.py:463`）⇒ ⇒ 否则公司级模板一执行 ⇒ ⇒ `report_files.project_id` 落
-  NULL ⇒ ⇒ **产出文件无项目归属**
-
-⇒ ⇒ **3.2 = 404**（**技术决定** · 非产品决定）⇒ ⇒ ⚠️ **钉子**：须走 **service 层**那份
-（`code="PROJECT_NOT_FOUND"`）⇒ ⇒ **不能**用 api 层那份（`HTTP_404`）⇒ ⇒ 否则
-**code 不同仍可枚举** ⇒ ⇒ **403 的合法位置只剩「角色闸」**。
 
 ---
 
@@ -1776,7 +1622,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（152 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（154 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1935,3 +1781,5 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-115` | 多数物流没有血缘行 ⇒ 血缘 Tab 显示 **404 报错** ⇒ ⇒ ⇒ ✅ 已闭（**早已修** · `a1c3da1f` · P9B-4 **T0-D** · 2026-11-12 · `/lineage/streams/{id}/graph` 走**合成 root** ⇒ **没有血缘行也返 200 + 空图**（不是 404）⇒ ⇒ ⇒ 守卫 `tests/api/v1/test_lineage_by_source_ref.py::test_graph_without_any_lineage_row_is_still_200` ⇒ ⇒ ⇒ ⚠️ 本条写的「现状」是 **2026-11-03** 实测 ⇒ **T0-D 之后已不成立**） | 2026-12-02 |
 | `TODO-142` | 前端 review-log 的 `rowKey` 可能撞（同一事务两行） ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **根因**：后端 `AuditLog.occurred_at` 是 `server_default=func.now()` ⇒ PG 的 `now()` = **事务时间戳** ⇒ ⇒ ⇒ **同一事务里写的所有审计行时间戳逐字相同** ⇒ ⇒ ⇒ 同一事务里出现两条同 `transition` ⇒ key **完全撞车**（React 复用错行）⇒ ⇒ ⇒ 修法：`rowKey` 改成 `${transition}-${occurred_at}-${index}`（行号兜底 ⇒ 必唯一）⇒ ⇒ ⇒ 守卫 1 例（**变异验证**：改回旧 key ⇒ React 报「Encountered two children with the same key」⇒ 该例红 ⇒ 还原后绿）） | 2026-12-02 |
 | `TODO-184` | `GET /report/styles` 的 `project_id` 是**死参数** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **实现它**（契约不变 · 不用改 OpenAPI）⇒ 给了 `project_id` ⇒ 只返回「**该项目自己的** + **公司级**」的样式（公司级对所有项目都适用 ⇒ 不该被过滤掉）⇒ ⇒ ⇒ ⚠️ **不构成越权面**：`_style_readable` 仍在**后面**过滤 ⇒ 公司级依旧只对 SYSTEM_ADMIN 可见 ⇒ ⇒ ⇒ 守卫 3 例（不传 = 行为不变 / 传 = 只剩该项目 + 公司级 / 非 ADMIN 看不到公司级）⇒ ⇒ ⇒ **变异验证**：去掉过滤器 ⇒ 第 2 例红 ⇒ 还原后绿） | 2026-12-02 |
+| `bug-190` | `ConfigAsset` 的 category / updated_by / hash / tags 全是前端编的 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **读面 2026-10-19 就修好了**（`ConfigAsset` 并进契约的 `AssetResponse` · `ConfigCategory` = CATEGORY_1~6 · 「更新人」列与详情的 hash/tags 三块已删 · 后端 `AssetResponse.category` 补枚举）⇒ ⇒ ⇒ ⚠️ **但写面还漏着**：`CreateAssetRequest.category` 仍是裸 `str`，description 里还写着**前端编的**语义名（`PIPE_CLASS / STREAM_SYMBOL / TEMPLATE`）⇒ ⇒ ⇒ 契约主动教客户端发**发不进去**的值 ⇒ ⇒ ⇒ DB 的 `config_assets_category_chk` 兜底 ⇒ 客户端拿到的是 **IntegrityError / 500**（不是 422）⇒ ⇒ ⇒ 本批补：**写面**收窄成 `ConfigCategory`（非法值在**进 service 之前**就是干净的 422）· **读面**的 `CATEGORIES` 改为**派生**（`get_args(ConfigCategory)` ⇒ 不再两份手抄）· 页面与测试的**过期 docstring / 测试名**改准（还在说「更新人」列 / 4 态 / `IN_APPROVAL` / hash+tags）· 守卫：后端 3 例（非法 category ⇒ 422 / 契约列出 6 值 / 读写同一真相源）· 前端 5 例（两张标签表 = 契约枚举 · tab 顺序 = 枚举序 · 契约没有那三个幽灵字段 · 类型就是 `AssetResponse`）⇒ ⇒ ⇒ **变异验证**：写面退回裸 `str` ⇒ 2 例红（`IntegrityError`）· 前端标签表少一态 ⇒ 1 例红 ⇒ ⇒ ⇒ 还原后全绿） | 2026-12-02 |
+| `TODO-177` | **公司级模板（`project_id IS NULL`）当前不可执行**（已知限制）⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **早已落地**（2026-11-25 · **P10-J-T1**）⇒ ⇒ ⇒ `ReportExecuteRequest` 加**可选** `project_id` ⇒ ⇒ ⇒ 端点解析 scope（定义自带项目优先 · 不一致 ⇒ **400** `REPORT_PROJECT_SCOPE_MISMATCH` · 都没给 ⇒ **400** `REPORT_PROJECT_SCOPE_REQUIRED`）⇒ ⇒ ⇒ 对解析出的 scope 做授权判定 ⇒ ⇒ ⇒ 无权 ⇒ ⇒ **404** `PROJECT_NOT_FOUND`（与「不存在」同形）⇒ ⇒ ⇒ 入队与快照都传**解析后的 scope** ⇒ ⇒ ⇒ 产出文件**有项目归属** ⇒ ⇒ ⇒ 计划 `docs/superpowers/plans/2026-11-24-p10-j-t1-company-template-execute.md` · 裁决 `docs/adr/0051-report-execution-scope-resolution.md` · SPEC §7.18.2（+ §12.4 V2.20）⇒ ⇒ ⇒ ⚠️ **它在 open 表里躺了 7 天** ⇒ 因为闭合标记的**形状**（`↪️ **已关闭**（日期 · …）`）没被闸门认出来 ⇒ ⇒ ⇒ 本批给 `scripts/check_todo_ledger.py` 的 C9 补了**第三种形状** ⇒ ⇒ ⇒ ⇒ 闸门现在会自己咬出这类漂移（守卫 2 例：认得新形状 / 不误伤「行内提及兄弟条目」）⇒ ⇒ ⇒ ⚠️ 核过 SPEC §12.4 修订表末尾的 `Claude Code` ⇒ ⇒ ⇒ **那是「编制」列的取值**（表头 = 版本/日期/修改/**编制**）⇒ ⇒ ⇒ **不是**游离的归属串 ⇒ ⇒ ⇒ ⇒ 不动） | 2026-12-02 |
