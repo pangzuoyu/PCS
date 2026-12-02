@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-02T09:59:32.982Z",
-    "fileCount": 1596,
+    "lastScanned": "2026-12-02T11:07:16.636Z",
+    "fileCount": 1599,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "556bf78e94f6e8e2808b6f0a28bd9d0f892fb8a842d96948d220d5fd9411f46d",
-    "storeUpdatedAt": "2026-12-02T09:59:32.996Z",
-    "rootHash": "53347fe7920093f9"
+    "renderedHash": "c2c431f721f94a89fe6fff2129b6234ee348357b1cd5ca80bd27f69875b51fab",
+    "storeUpdatedAt": "2026-12-02T11:07:16.650Z",
+    "rootHash": "06434a79971f3630"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -57338,163 +57338,121 @@
     },
     "pcs-backend/scripts/clean_e2e_residue.py": {
       "description": "清理 **E2E 流程级测试残留**（`pcs_pgtest` 的 public schema）—— TODO-154 剩的那一半。",
-      "tokens": 4616,
-      "hash": "84a486c07be068c1",
-      "size": 19730,
-      "mtimeMs": 1796146287405.4802,
-      "updatedAt": "2026-12-01T17:31:27.459Z",
+      "tokens": 2417,
+      "hash": "3bf1fbf9721b4353",
+      "size": 10991,
+      "mtimeMs": 1796209613152.5518,
+      "updatedAt": "2026-12-02T11:06:53.203Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_seed_targets",
           "kind": "fn",
-          "startLine": 76,
-          "endLine": 125,
+          "startLine": 87,
+          "endLine": 136,
           "tokens": 476
         },
         {
           "name": "_children_of",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 137,
+          "startLine": 137,
+          "endLine": 148,
           "tokens": 191
-        },
-        {
-          "name": "_select_pks",
-          "kind": "fn",
-          "startLine": 138,
-          "endLine": 157,
-          "tokens": 158
-        },
-        {
-          "name": "_select_values",
-          "kind": "fn",
-          "startLine": 158,
-          "endLine": 177,
-          "tokens": 157
         },
         {
           "name": "_collect_doomed",
           "kind": "fn",
-          "startLine": 178,
-          "endLine": 226,
-          "tokens": 508
-        },
-        {
-          "name": "_edge_rows",
-          "kind": "fn",
-          "startLine": 227,
-          "endLine": 261,
-          "tokens": 396
-        },
-        {
-          "name": "_delete_order",
-          "kind": "fn",
-          "startLine": 262,
-          "endLine": 298,
-          "tokens": 389
-        },
-        {
-          "name": "_break_circular_refs",
-          "kind": "fn",
-          "startLine": 299,
-          "endLine": 352,
-          "tokens": 599
-        },
-        {
-          "name": "_apply",
-          "kind": "fn",
-          "startLine": 353,
-          "endLine": 387,
-          "tokens": 301
+          "startLine": 149,
+          "endLine": 176,
+          "tokens": 214
         },
         {
           "name": "_identity",
           "kind": "fn",
-          "startLine": 388,
-          "endLine": 407,
+          "startLine": 177,
+          "endLine": 196,
           "tokens": 181
         },
         {
           "name": "_main",
           "kind": "fn",
-          "startLine": 408,
-          "endLine": 469,
-          "tokens": 671
+          "startLine": 197,
+          "endLine": 257,
+          "tokens": 662
         }
       ]
     },
     "pcs-backend/tests/scripts/test_clean_e2e_residue.py": {
       "description": "`scripts/clean_e2e_residue.py` 的守卫（TODO-154 剩的那一半）。",
-      "tokens": 2216,
-      "hash": "1c7f1cb558d92580",
-      "size": 8857,
-      "mtimeMs": 1796146057548.1663,
-      "updatedAt": "2026-12-01T17:27:37.597Z",
+      "tokens": 2287,
+      "hash": "1a8095050334410e",
+      "size": 9126,
+      "mtimeMs": 1796209636588.44,
+      "updatedAt": "2026-12-02T11:07:16.636Z",
       "source": "hook",
       "symbols": [
         {
           "name": "test_project_pattern_excludes_the_pg_lane_seed",
           "kind": "fn",
-          "startLine": 48,
-          "endLine": 59,
+          "startLine": 51,
+          "endLine": 62,
           "tokens": 157
         },
         {
           "name": "test_username_pattern_does_not_match_alice_or_erin",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 70,
+          "startLine": 63,
+          "endLine": 73,
           "tokens": 110
         },
         {
           "name": "test_script_refuses_non_test_databases",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 77,
+          "startLine": 74,
+          "endLine": 80,
           "tokens": 72
         },
         {
           "name": "test_dry_run_is_the_default",
           "kind": "fn",
-          "startLine": 78,
-          "endLine": 89,
+          "startLine": 81,
+          "endLine": 92,
           "tokens": 103
         },
         {
           "name": "_mk_project",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 111,
+          "startLine": 93,
+          "endLine": 114,
           "tokens": 158
         },
         {
           "name": "_mk_user",
           "kind": "fn",
-          "startLine": 112,
-          "endLine": 120,
+          "startLine": 115,
+          "endLine": 123,
           "tokens": 66
         },
         {
           "name": "_mk_stream",
           "kind": "fn",
-          "startLine": 121,
-          "endLine": 140,
+          "startLine": 124,
+          "endLine": 143,
           "tokens": 141
         },
         {
           "name": "test_only_the_flow_residue_is_deleted",
           "kind": "fn",
-          "startLine": 141,
-          "endLine": 232,
-          "tokens": 848
+          "startLine": 144,
+          "endLine": 236,
+          "tokens": 866
         },
         {
           "name": "test_children_are_deleted_before_parents",
           "kind": "fn",
-          "startLine": 233,
-          "endLine": 250,
-          "tokens": 207
+          "startLine": 237,
+          "endLine": 256,
+          "tokens": 236
         }
       ]
     },
@@ -57746,6 +57704,165 @@
       "mtimeMs": 1796205572928.9717,
       "updatedAt": "2026-12-02T09:59:32.982Z",
       "source": "hook"
+    },
+    "pcs-backend/scripts/_purge.py": {
+      "description": "按外键**自动**算出删除顺序 ⇒ 删掉「种子集合」的行（**共用核心**）。",
+      "tokens": 3495,
+      "hash": "8df7cd253ad327ea",
+      "size": 15414,
+      "mtimeMs": 1796209607683.0823,
+      "updatedAt": "2026-12-02T11:06:47.737Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "select_pks",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 81,
+          "tokens": 158
+        },
+        {
+          "name": "select_values",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 101,
+          "tokens": 157
+        },
+        {
+          "name": "collect_doomed",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 159,
+          "tokens": 582
+        },
+        {
+          "name": "edge_rows",
+          "kind": "fn",
+          "startLine": 160,
+          "endLine": 185,
+          "tokens": 289
+        },
+        {
+          "name": "delete_order",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 224,
+          "tokens": 393
+        },
+        {
+          "name": "_pick_cycle_edge",
+          "kind": "fn",
+          "startLine": 225,
+          "endLine": 248,
+          "tokens": 246
+        },
+        {
+          "name": "_alive_parent_row",
+          "kind": "fn",
+          "startLine": 249,
+          "endLine": 263,
+          "tokens": 131
+        },
+        {
+          "name": "_break_edge",
+          "kind": "fn",
+          "startLine": 264,
+          "endLine": 297,
+          "tokens": 330
+        },
+        {
+          "name": "break_circular_refs",
+          "kind": "fn",
+          "startLine": 298,
+          "endLine": 331,
+          "tokens": 312
+        },
+        {
+          "name": "apply",
+          "kind": "fn",
+          "startLine": 332,
+          "endLine": 353,
+          "tokens": 194
+        },
+        {
+          "name": "purge_scope",
+          "kind": "fn",
+          "startLine": 354,
+          "endLine": 374,
+          "tokens": 202
+        }
+      ]
+    },
+    "pcs-backend/tests/scripts/test_seed_e2e_flows_reset.py": {
+      "description": "`seed_e2e_flows.py --reset` 的守卫（TODO-227）。",
+      "tokens": 1746,
+      "hash": "cdd24a893aa16d9b",
+      "size": 7523,
+      "mtimeMs": 1796206781115.7715,
+      "updatedAt": "2026-12-02T10:19:41.171Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_mk_workspace",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 71,
+          "tokens": 90
+        },
+        {
+          "name": "_mk_project",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 92,
+          "tokens": 164
+        },
+        {
+          "name": "test_reset_deletes_the_fk_blocking_row_and_spares_users",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 175,
+          "tokens": 769
+        },
+        {
+          "name": "test_both_scripts_use_the_shared_purge_core",
+          "kind": "fn",
+          "startLine": 176,
+          "endLine": 188,
+          "tokens": 161
+        },
+        {
+          "name": "test_shared_core_exists_and_is_importable",
+          "kind": "fn",
+          "startLine": 189,
+          "endLine": 195,
+          "tokens": 92
+        }
+      ]
+    },
+    "pcs-backend/tests/scripts/test_seed_e2e_flows_reset_pg.py": {
+      "description": "`seed_e2e_flows.py --reset` 的**真 PG** 守卫（TODO-227 · PG 车道）。",
+      "tokens": 1669,
+      "hash": "b0bfb729aed9213b",
+      "size": 6544,
+      "mtimeMs": 1796207630344.1567,
+      "updatedAt": "2026-12-02T10:33:50.395Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_lane_url",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 47,
+          "tokens": 107
+        },
+        {
+          "name": "test_purge_scope_satisfies_real_postgres_foreign_keys",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 168,
+          "tokens": 1333
+        }
+      ]
     }
   }
 }
