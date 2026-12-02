@@ -518,12 +518,56 @@ def test_c9_does_not_read_the_closed_table_as_the_last_item_body() -> None:
 def test_c9_respects_the_keep_open_escape_hatch() -> None:
     """`KEEP_OPEN` 里的条目（只闭了子项）⇒ ⇒ ⇒ 不许被 C9 咬。"""
     text = _todos(
-        open_rows=[("TODO-143", "只闭了子项")],
+        open_rows=[("TODO-192", "只闭了子项")],
         closed_rows=[],
         bodies=[
-            "## TODO-143: 只闭了子项",
+            "## TODO-192: 只闭了子项",
             "",
             "**已落地**（零迁移）⇒ ⇒ ⇒ 但整条仍有另一半 ⇒ ⇒ ⇒ 仍开着。",
+            "",
+        ],
+    )
+    led = mod.parse_ledger(text, _archive())
+    assert "C9" not in _codes(mod.check(led)), mod.check(led)
+
+
+def test_c9_recognises_the_ruling_pointer_shape() -> None:
+    """**条目前置的裁决结论**也算闭合标记（2026-12-02 补的形状③）。
+
+    ⚠️ **为什么补这条**：TODO-177 的正文**第一行**就写着
+    `↪️ **已关闭**（2026-11-25 · **P10-J-T1 落地**）`（下面三段明确标注
+    是历史记录）⇒ ⇒ ⇒ 但此前两种形状都**匹配不上它**
+    ⇒ ⇒ ⇒ 它在 open 表里躺了 7 天，闸门一直绿 ⇒ ⇒ ⇒ 登记漏了没人知道。
+    """
+    text = _todos(
+        open_rows=[("TODO-177", "正文已写已关闭")],
+        closed_rows=[],
+        bodies=[
+            "## TODO-177: 正文已写已关闭",
+            "",
+            "↪️ **已关闭**（2026-11-25 · **P10-J-T1 落地**）—— 现在可执行了：",
+            "",
+            "**现状**（历史记录）：……",
+            "",
+        ],
+    )
+    led = mod.parse_ledger(text, _archive())
+    assert "C9" in _codes(mod.check(led)), mod.check(led)
+
+
+def test_c9_does_not_fire_for_a_pointer_mentioning_a_sibling() -> None:
+    """⚠️ **不得**把「提到别人的关闭结论」当闭合 ⇒ ⇒ ⇒ 假阳性会淹没闸门。
+
+    ⇒ 形状③ 必须**行首锚定**（`^↪️`）⇒ ⇒ ⇒ 「① **TODO-137 的迁移已关闭**」
+    这种**行内**提及**不**匹配（实测：TODO-145 就是这个形状 ⇒ 它仍开着）。
+    """
+    text = _todos(
+        open_rows=[("TODO-145", "提到了兄弟条目的关闭")],
+        closed_rows=[],
+        bodies=[
+            "## TODO-145: 提到了兄弟条目的关闭",
+            "",
+            "① **TODO-137 的迁移已关闭**（2026-11-24）⇒ ⇒ ⇒ 但**本条**仍开着。",
             "",
         ],
     )
