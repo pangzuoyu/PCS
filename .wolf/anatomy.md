@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-02T09:59:32.982Z
-> Files: 1596 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-02T11:07:16.636Z
+> Files: 1599 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1719,6 +1719,7 @@
 ## pcs-backend/scripts/
 
 - `_apply_guard_msgs.py` — **一次性**工具：给 29 处守卫调用补 `not_found_message` / `not_found_code`。 (~1376 tok)
+- `_purge.py` — 按外键**自动**算出删除顺序 ⇒ 删掉「种子集合」的行（**共用核心**）。 (~3495 tok)
 - `audit_list_endpoints.py` — **守卫覆盖审计**的端点枚举（P10-F · F3）。 (~3639 tok)
 - `backup_restore_drill.py` — 备份**演练**：把库 dump 出来 ⇒ 再恢复到一个临时库 ⇒ ⇒ **验证恢复出来的库能用**。 (~3350 tok)
 - `build_report_font.py` — 从 OFL 可变字体派生 reportlab 能用的静态 CJK 字体。 (~995 tok)
@@ -1729,7 +1730,7 @@
 - `check_payload_model_coverage.py` — 描述文本覆盖率闸 —— 本体论 §3.4 约束② 的可落地形态. (~1620 tok)
 - `check_report_font.py` — 部署侧报表字体自检（TODO-045）。 (~715 tok)
 - `check_schema_parity.py` — 两库 schema 版本**与代码 head** 对齐的发布前闸门 —— P10-B 评审 **#20 / #21**。 (~1644 tok)
-- `clean_e2e_residue.py` — 清理 **E2E 流程级测试残留**（`pcs_pgtest` 的 public schema）—— TODO-154 剩的那一半。 (~4616 tok)
+- `clean_e2e_residue.py` — 清理 **E2E 流程级测试残留**（`pcs_pgtest` 的 public schema）—— TODO-154 剩的那一半。 (~2417 tok)
 - `compose_lane_lock.sh` — 一次性写者（compose 的 `migrate` / `seed`）的**容器侧**车道锁。 (~692 tok)
 - `compose_test_stack.sh` — **真跑一遍**测试栈（migrate + seed）并**直查库**验证结果。 (~1298 tok)
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)
@@ -1968,7 +1969,7 @@
 - `test_check_sast.py` — `scripts/check_sast.py` 的守卫（P10-F · F4-T1）。 (~1668 tok)
 - `test_check_schema_parity.py` — `scripts/check_schema_parity.py` 的测试 —— 它唯一的产出是「一个退出码」。 (~764 tok)
 - `test_check_todo_ledger.py` — `scripts/check_todo_ledger.py` 的守卫（TODO-217）。 (~5272 tok)
-- `test_clean_e2e_residue.py` — `scripts/clean_e2e_residue.py` 的守卫（TODO-154 剩的那一半）。 (~2216 tok)
+- `test_clean_e2e_residue.py` — `scripts/clean_e2e_residue.py` 的守卫（TODO-154 剩的那一半）。 (~2287 tok)
 - `test_compose_lane_lock.py` — compose **容器侧**车道锁的守卫（P10-C · T0-3 · TODO-163）。 (~1968 tok)
 - `test_compose_test_profile.py` — `docker-compose.yml` 的 **test profile** 守卫（P10-A · Task T1）。 (~2723 tok)
 - `test_compose_test_stack_pg.py` — **执行级**的测试栈守卫（评审 #22 · 2026-11-12）。 (~1330 tok)
@@ -1984,6 +1985,8 @@
 - `test_run_gate.py` — `scripts/run_gate.py` 的测试 —— 它唯一的产出是「一个退出码」。 (~817 tok)
 - `test_scan_image_vulns.py` — `scripts/scan_image_vulns.py` 的守卫（P10-F · F4-T3）。 (~1262 tok)
 - `test_seed_e2e_data.py` — `scripts/seed_e2e_data.py` 的测试 —— 核心是**幂等**（P10-A · Review Focus #4）。 (~966 tok)
+- `test_seed_e2e_flows_reset_pg.py` — `seed_e2e_flows.py --reset` 的**真 PG** 守卫（TODO-227 · PG 车道）。 (~1669 tok)
+- `test_seed_e2e_flows_reset.py` — `seed_e2e_flows.py --reset` 的守卫（TODO-227）。 (~1746 tok)
 - `test_seed_e2e_flows.py` — 流程级种子（P10-B · T2）的守卫。 (~5278 tok)
 - `test_serve_e2e_backend_lock.py` — 真后端通道的**后端**也要进车道锁（P10-F · 整支评审 I3）。 (~930 tok)
 

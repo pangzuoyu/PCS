@@ -4803,3 +4803,24 @@
 | 17:58 | Created docs/solutions/framework-integration-issues/openapi-422-shape-must-match-the-runtime-envelope.md | — | ~1083 |
 | 17:59 | Created docs/solutions/workflow-patterns/new-module-must-regenerate-the-generated-docs.md | — | ~654 |
 | 18:15 | TODO 清理批 6+7：bug-190 写面收窄（bug-2268）+ 两条台账漂移闭合（TODO-177 / bug-190）+ 台账闸 C9 补第三种形状 + TODO-096 闭合（30 个工作流端点的 4xx 进契约）+ 新登记 TODO-229（422 形状全局写错）| TODOS.md · app/schemas/config.py · app/api/v1/_errors.py · scripts/check_todo_ledger.py · docs/solutions/ | 台账 48 开着 / 155 关闭 · 四车道全绿（默认 6375 passed）· 浏览器回归 0 error | ~90k |
+| 18:17 | Created pcs-backend/scripts/_purge.py | — | ~3099 |
+| 18:19 | Created pcs-backend/tests/scripts/test_seed_e2e_flows_reset.py | — | ~1746 |
+| 18:20 | Created pcs-backend/tests/scripts/test_seed_e2e_flows_reset_pg.py | — | ~1617 |
+| 18:33 | Created pcs-backend/tests/scripts/test_seed_e2e_flows_reset_pg.py | — | ~1669 |
+
+## Session: 2026-12-02 19:02
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 19:05 | Edited pcs-backend/scripts/_purge.py | modified _pick_cycle_edge() | ~1019 |
+| 19:05 | Edited pcs-backend/scripts/_purge.py | 12→8 lines | ~103 |
+| 19:05 | Edited pcs-backend/scripts/clean_e2e_residue.py | 29→25 lines | ~229 |
+| 19:05 | Edited pcs-backend/scripts/clean_e2e_residue.py | expanded (+12 lines) | ~112 |
+| 19:05 | Edited pcs-backend/scripts/clean_e2e_residue.py | 6→6 lines | ~85 |
+| 19:05 | Edited pcs-backend/scripts/clean_e2e_residue.py | 6→7 lines | ~88 |
+| 19:05 | Edited pcs-backend/scripts/clean_e2e_residue.py | modified _main() | ~88 |
+| 19:06 | Edited pcs-backend/scripts/clean_e2e_residue.py | reduced (-12 lines) | ~39 |
+| 19:06 | Edited pcs-backend/scripts/_purge.py | 4→4 lines | ~77 |
+| 19:06 | Edited pcs-backend/scripts/_purge.py | 4→5 lines | ~77 |
+| 19:06 | Edited pcs-backend/scripts/clean_e2e_residue.py | modified _main() | ~88 |
+| 19:07 | Edited pcs-backend/tests/scripts/test_clean_e2e_residue.py | added 1 import(s) | ~67 |
