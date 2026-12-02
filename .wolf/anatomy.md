@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T22:46:47.380Z
-> Files: 1586 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-02T00:03:13.130Z
+> Files: 1588 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1411,6 +1411,7 @@
 - `p10_005_report_definition_rejection.py` — p10_005：给 `report_definitions` 加「被退回」三列（P10-J · T2 · TODO-197b）。 (~600 tok)
 - `p10_006_project_wizard_fields.py` — p10_006：项目向导的字段 —— 单位制词表 + 项目两态 + 模板落库的 7 列（P10-K）。 (~1335 tok)
 - `p10_007_template_unit_and_bedd_defaults.py` — p10_007：模板的「默认单位制」+「BEDD 默认值」两列（P10-K · TODO-210 · D1/D3 裁决）。 (~603 tok)
+- `p10_008_lineage_and_stream_indexes.py` — p10_008：两处**缺索引**的聚合查询（TODO-143）。 (~546 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1930,6 +1931,7 @@
 
 - `test_nulls_not_distinct_pg.py` — `postgresql_nulls_not_distinct` 的**真库**守卫（PG 车道 · TODO-207）。 (~1049 tok)
 - `test_report_models.py` — P8 报表 4 张表的 ORM 契约。 (~439 tok)
+- `test_required_indexes_pg.py` — **两处缺索引的聚合查询**（TODO-143）—— 真库守卫（PG 车道）。 (~1422 tok)
 - `test_sim_tower_model.py` — P3.x SIM-16: sim_tower_results 表 + COLUMN SUMMARY 解析 测试。 (~1470 tok)
 - `test_sim_unit_op_model.py` — P3.x SIM-15: sim_unit_op_results + 6 专用结果表 测试。 (~2888 tok)
 - `test_streams_sim_fields.py` — P3.x SIM-17 + SIM-18: streams 表 8 字段扩展 测试。 (~1426 tok)

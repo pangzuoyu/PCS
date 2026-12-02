@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T22:46:47.380Z",
-    "fileCount": 1586,
+    "lastScanned": "2026-12-02T00:03:13.130Z",
+    "fileCount": 1588,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "9faa6e3db4818b733e804a40bd4c1e9b3ee317ff7edd24ba2356ad6ca46e87a8",
-    "storeUpdatedAt": "2026-12-01T22:46:47.395Z",
-    "rootHash": "a22abc7415ecfe7d"
+    "renderedHash": "fbb09c9df8c5837167089e43f55002205f4b577230f4be96016a1b7d5cdbd980",
+    "storeUpdatedAt": "2026-12-02T00:03:13.143Z",
+    "rootHash": "4453c8f90af4833f"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -57429,6 +57429,63 @@
       "mtimeMs": 1796165207332.8337,
       "updatedAt": "2026-12-01T22:46:47.380Z",
       "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_008_lineage_and_stream_indexes.py": {
+      "description": "p10_008：两处**缺索引**的聚合查询（TODO-143）。",
+      "tokens": 546,
+      "hash": "bf79e9131b244246",
+      "size": 2531,
+      "mtimeMs": 1796169262110.338,
+      "updatedAt": "2026-12-01T23:54:22.164Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 57,
+          "tokens": 124
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 62,
+          "tokens": 70
+        }
+      ]
+    },
+    "pcs-backend/tests/models/test_required_indexes_pg.py": {
+      "description": "**两处缺索引的聚合查询**（TODO-143）—— 真库守卫（PG 车道）。",
+      "tokens": 1422,
+      "hash": "57246ab1c911abc3",
+      "size": 6374,
+      "mtimeMs": 1796169793071.4797,
+      "updatedAt": "2026-12-02T00:03:13.129Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_lane_url",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 59,
+          "tokens": 96
+        },
+        {
+          "name": "_orm_declares",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 73,
+          "tokens": 109
+        },
+        {
+          "name": "test_required_indexes_exist_on_real_postgres",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 147,
+          "tokens": 816
+        }
+      ]
     }
   }
 }
