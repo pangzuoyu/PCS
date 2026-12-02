@@ -39,8 +39,10 @@ class CreateAssetRequest(BaseModel):
     # ⇒ 收窄成 `ConfigCategory`（Literal）⇒ 契约列出 6 个合法值
     # ⇒ ⇒ ⇒ 非法值在**进 service 之前**就被 Pydantic 挡住 ⇒ 干净的 422。
     #
-    # ⚠️ **读面**（`GET /assets?category=`）**故意不收窄**：那是**过滤器**，
-    # 未知值 ⇒ 空列表（不是错误）⇒ 收窄会把「查不到」变成 422。
+    # ⚠️ **读面**（`GET /assets?category=`）**故意不收窄**：它已经**自己**校验
+    # （非法值 ⇒ **400** `CONFIG_ASSET_INVALID_CATEGORY` · 带业务 code）⇒
+    # 收窄成 `Literal` 会把那个业务 400 变成框架的 422（**不带 code**）
+    # ⇒ ⇒ ⇒ 读面保持 `str` + 函数体里显式校验（见 `app/api/v1/config.py`）。
     category: ConfigCategory = Field(
         ...,
         description="资产类别（CATEGORY_1~6；各值的业务含义见 `src/types/configAsset.ts` 的映射表）",

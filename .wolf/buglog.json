@@ -8078,6 +8078,24 @@
         "事务时间戳",
         "审计"
       ]
+    },
+    {
+      "id": "bug-2268",
+      "timestamp": "2026-12-02T08:52:42.668770+08:00",
+      "severity": "medium",
+      "error_message": "`POST /api/v1/config/assets` 的请求体 `category` 是**裸 `str`** ⇒ ⇒ ⇒ 契约的 description 写着**前端编的**语义名（`PIPE_CLASS / STREAM_SYMBOL / TEMPLATE`）⇒ ⇒ ⇒ 客户端照着契约发 ⇒ ⇒ ⇒ DB 的 `config_assets_category_chk` 拒收 ⇒ ⇒ ⇒ **IntegrityError / 500**（不是 422）⇒ ⇒ ⇒ 「资产类别不合法」变成了**服务端内部错误**",
+      "file": "pcs-backend/app/schemas/config.py",
+      "root_cause": "bug-190 只修了**读面**（`AssetResponse.category` → `ConfigCategory` 枚举）⇒ ⇒ ⇒ **写面** `CreateAssetRequest.category` 仍是裸 `str` ⇒ ⇒ ⇒ 且 DB 侧有 CheckConstraint 兜底 ⇒ ⇒ ⇒ **两层不一致**：契约说「随便一个字符串」，DB 说「只能 CATEGORY_1~6」⇒ ⇒ ⇒ ⇒ 冲突落在**最贵的一层**（插入时）⇒ ⇒ ⇒ ⇒ 且**前端还编过**那批语义名（FORMULA/COEFFICIENT/…）⇒ ⇒ ⇒ ⇒ 契约里的示例值**恰好**是历史上真出现过的错值",
+      "fix": "写面收窄成 `ConfigCategory`（`Literal`）⇒ ⇒ ⇒ 非法值在**进 service 之前**被 Pydantic 挡住 ⇒ 干净的 **422 `VALIDATION_ERROR`** ⇒ ⇒ ⇒ 契约列出 6 个合法值（前端类型已重生成）· 读面的 `CATEGORIES` 改为**派生**（`get_args(ConfigCategory)`）⇒ 不再两份手抄 · 守卫：后端 3 例 + 前端 5 例（两张标签表 = 契约枚举 · 契约没有 `updated_by`/`hash`/`tags` · `ConfigAsset` 就是 `AssetResponse`）⇒ ⇒ ⇒ **变异验证**：写面退回裸 `str` ⇒ 2 例红（`IntegrityError`）· 前端标签表少一态 ⇒ 1 例红",
+      "fix_commit": "e93f7ed3",
+      "tags": [
+        "bug-190",
+        "配置资产",
+        "契约",
+        "写面",
+        "CheckConstraint",
+        "422"
+      ]
     }
   ]
 }

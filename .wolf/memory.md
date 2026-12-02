@@ -4786,3 +4786,14 @@
 | 03:40 | TODO 清理批 5 —— **TODO-154 整条闭合**（清单 + 清理脚本 `scripts/clean_e2e_residue.py`：默认干跑 · 外键顺序自动算 · 循环引用改指 · 库白名单 · 单事务原子）+ **首次真删已执行**（用户授权 · 删 25 行 · PG 车道自己的数据一行不动 · PG/E2E 两车道复跑全绿）+ 顺带查出 `seed_e2e_flows.py --reset` 在真 PG 上必炸（登记 TODO-227）⇒ 台账还开 55 条 / 已关闭 147 条 | pcs-backend/scripts/clean_e2e_residue.py · pcs-backend/tests/scripts/test_clean_e2e_residue.py · TODOS.md · docs/release-checklist.md · .wolf/{STATUS.md,buglog.json} | 四条车道全绿（默认 6359 · PG 51 · E2E 40 · 视觉 4）· 台账/文档闸 exit 0 | ~150k |
 | 07:54 | Created pcs-backend/alembic/versions/p10_008_lineage_and_stream_indexes.py | — | ~546 |
 | 08:03 | Created pcs-backend/tests/models/test_required_indexes_pg.py | — | ~1422 |
+| 08:42 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | 7→11 lines | ~155 |
+| 08:42 | Edited pcs-frontend/tests/pages/config/AssetListPage.test.tsx | 15→13 lines | ~163 |
+| 08:42 | Edited pcs-frontend/tests/pages/config/AssetListPage.test.tsx | inline fix | ~6 |
+| 08:43 | Created pcs-frontend/tests/types/configAsset.test.ts | — | ~906 |
+| 08:43 | Created pcs-frontend/tests/types/configAsset.test.ts | — | ~879 |
+| 08:44 | Edited pcs-backend/app/schemas/config.py | modified CreateAssetRequest() | ~224 |
+| 08:45 | Edited pcs-backend/tests/api/v1/test_config_assets_list.py | modified test_shape_matches_contract() | ~723 |
+| 08:47 | Edited scripts/check_todo_ledger.py | expanded (+10 lines) | ~334 |
+| 08:47 | Edited pcs-backend/tests/scripts/test_check_todo_ledger.py | modified test_c9_respects_the_keep_open_escape_hatch() | ~504 |
+| 08:52 | Edited pcs-backend/app/schemas/config.py | 3→5 lines | ~80 |
+| 08:53 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-6.md | — | ~915 |
