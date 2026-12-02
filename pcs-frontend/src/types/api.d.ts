@@ -9516,9 +9516,10 @@ export interface components {
         CreateAssetRequest: {
             /**
              * Category
-             * @description 资产类别（如 PIPE_CLASS / STREAM_SYMBOL / TEMPLATE）
+             * @description 资产类别（CATEGORY_1~6；各值的业务含义见 `src/types/configAsset.ts` 的映射表）
+             * @enum {string}
              */
-            category: string;
+            category: "CATEGORY_1" | "CATEGORY_2" | "CATEGORY_3" | "CATEGORY_4" | "CATEGORY_5" | "CATEGORY_6";
             /**
              * Name
              * @description 资产名称（公司内唯一）

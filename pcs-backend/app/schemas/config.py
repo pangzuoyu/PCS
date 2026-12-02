@@ -31,11 +31,19 @@ ConfigCategory = Literal[
 class CreateAssetRequest(BaseModel):
     """POST /assets 请求体。"""
 
-    category: str = Field(
+    # ⚠️ **写面也必须收窄**（bug-190 · 2026-12-02）：此前是裸 `str`，
+    # description 里还写着**前端编的**语义名（PIPE_CLASS / STREAM_SYMBOL / TEMPLATE）
+    # ⇒ ⇒ ⇒ 契约主动教客户端发**发不进去**的值（DB 的 `config_assets_category_chk`
+    # 只允许 CATEGORY_1~6）⇒ ⇒ ⇒ 客户端拿到的是 **500**（约束冲突）而不是 **422**。
+    #
+    # ⇒ 收窄成 `ConfigCategory`（Literal）⇒ 契约列出 6 个合法值
+    # ⇒ ⇒ ⇒ 非法值在**进 service 之前**就被 Pydantic 挡住 ⇒ 干净的 422。
+    #
+    # ⚠️ **读面**（`GET /assets?category=`）**故意不收窄**：那是**过滤器**，
+    # 未知值 ⇒ 空列表（不是错误）⇒ 收窄会把「查不到」变成 422。
+    category: ConfigCategory = Field(
         ...,
-        min_length=1,
-        max_length=50,
-        description="资产类别（如 PIPE_CLASS / STREAM_SYMBOL / TEMPLATE）",
+        description="资产类别（CATEGORY_1~6；各值的业务含义见 `src/types/configAsset.ts` 的映射表）",
     )
     name: str = Field(
         ..., min_length=1, max_length=200, description="资产名称（公司内唯一）"

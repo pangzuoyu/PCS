@@ -115,3 +115,56 @@ class TestResponseShape:
         for a in r.json():
             assert set(a) >= {"asset_id", "category", "name", "status", "current_version"}
             assert a["status"] in allowed, f"{a['status']} 不在 ConfigStatus 里"
+
+
+class TestWritePathCategoryIsNarrowed:
+    """**写面**的 `category` 也必须收窄成 6 个合法值（bug-190 · 2026-12-02）。
+
+    ## 为什么读面已经严了、写面还松着
+
+    读面（`GET /assets?category=`）早就有业务 400（`CONFIG_ASSET_INVALID_CATEGORY`），
+    但**写面**（`POST /assets` 的请求体）此前是**裸 `str`**，description 里还写着
+    **前端编的**语义名（`PIPE_CLASS / STREAM_SYMBOL / TEMPLATE`）
+    ⇒ ⇒ ⇒ 契约主动教客户端发**发不进去**的值
+    ⇒ ⇒ ⇒ DB 的 `config_assets_category_chk` 兜底 ⇒ 客户端拿到 **500**（约束冲突）
+    ⇒ ⇒ ⇒ 而不是干净的 **422**。
+    """
+
+    async def test_frontend_invented_category_is_422_not_500(
+        self, client, sample_user_token
+    ):
+        r = await client.post(
+            "/api/v1/config/assets",
+            json={"category": "FORMULA", "name": "前端编的类别"},
+            headers={"Authorization": f"Bearer {sample_user_token}"},
+        )
+        assert r.status_code == 422, (
+            f"非法 category 应在**进 service 之前**被 Pydantic 挡住（422）"
+            f"⇒ 实际 {r.status_code}：{r.text}"
+        )
+        assert r.json()["code"] == "VALIDATION_ERROR"
+
+    async def test_contract_lists_the_six_categories_for_the_write_path(self):
+        """契约里 `CreateAssetRequest.category` 必须是**枚举**，不是裸 str。"""
+        from app.main import create_app
+
+        spec = create_app().openapi()
+        schema = spec["components"]["schemas"]["CreateAssetRequest"]
+        field = schema["properties"]["category"]
+        assert field.get("enum") == [
+            "CATEGORY_1",
+            "CATEGORY_2",
+            "CATEGORY_3",
+            "CATEGORY_4",
+            "CATEGORY_5",
+            "CATEGORY_6",
+        ], f"写面的词表没进契约：{field}"
+
+    async def test_read_and_write_use_one_source_of_truth(self):
+        """读面的 `CATEGORIES` 必须**派生**自写面的词表 ⇒ 不是两份手抄。"""
+        from app.api.v1.config import CATEGORIES
+        from app.schemas.config import ConfigCategory
+        from typing import get_args
+
+        assert CATEGORIES == get_args(ConfigCategory)
+
