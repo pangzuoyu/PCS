@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-02T00:03:13.130Z",
-    "fileCount": 1588,
+    "lastScanned": "2026-12-02T00:53:34.494Z",
+    "fileCount": 1592,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "fbb09c9df8c5837167089e43f55002205f4b577230f4be96016a1b7d5cdbd980",
-    "storeUpdatedAt": "2026-12-02T00:03:13.143Z",
-    "rootHash": "4453c8f90af4833f"
+    "renderedHash": "2bf668462dc93bd11f4db51760ce0e7fb9d5df6b861a40ce7706b68e1ff6445c",
+    "storeUpdatedAt": "2026-12-02T00:53:34.509Z",
+    "rootHash": "4bd6c8aa8d89c604"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -28292,58 +28292,65 @@
     },
     "pcs-frontend/src/pages/config/AssetListPage.tsx": {
       "description": "AssetListPage — CONFIG 资产列表 + 详情（P45-2-3 / Task 21）。",
-      "tokens": 2370,
-      "hash": "213810d4db59d113",
-      "size": 9021,
-      "mtimeMs": 1794917660728.8247,
-      "updatedAt": "2026-11-17T12:14:20.781Z",
+      "tokens": 2451,
+      "hash": "e5e65bcd800b79fd",
+      "size": 9558,
+      "mtimeMs": 1796172160542.7544,
+      "updatedAt": "2026-12-02T00:42:40.593Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 43,
-          "endLine": 59,
+          "startLine": 47,
+          "endLine": 63,
           "tokens": 113
         },
         {
           "name": "AssetListPage",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 278,
+          "startLine": 64,
+          "endLine": 282,
           "tokens": 1962
         }
       ]
     },
     "pcs-backend/tests/api/v1/test_config_assets_list.py": {
       "description": "`GET /api/v1/config/assets` 列表端点（2026-10-19，TODO-040）。",
-      "tokens": 1172,
-      "hash": "d492ff8c67761738",
-      "size": 4863,
-      "mtimeMs": 1792377932634.6938,
-      "updatedAt": "2026-10-19T02:45:32.683Z",
+      "tokens": 1729,
+      "hash": "fbe5c611081211f1",
+      "size": 7086,
+      "mtimeMs": 1796172310952.5847,
+      "updatedAt": "2026-12-02T00:45:11.005Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_mk",
           "kind": "fn",
-          "startLine": 35,
-          "endLine": 44,
+          "startLine": 34,
+          "endLine": 43,
           "tokens": 80
         },
         {
           "name": "TestListAssets",
           "kind": "class",
-          "startLine": 45,
-          "endLine": 105,
-          "tokens": 675
+          "startLine": 44,
+          "endLine": 104,
+          "tokens": 689
         },
         {
           "name": "TestResponseShape",
           "kind": "class",
-          "startLine": 106,
+          "startLine": 105,
           "endLine": 119,
-          "tokens": 191
+          "tokens": 188
+        },
+        {
+          "name": "TestWritePathCategoryIsNarrowed",
+          "kind": "class",
+          "startLine": 120,
+          "endLine": 171,
+          "tokens": 536
         }
       ]
     },
@@ -55932,65 +55939,65 @@
       ]
     },
     "scripts/check_todo_ledger.py": {
-      "description": "ParseProblem: parse_ledger, check, main",
-      "tokens": 2328,
-      "hash": "a6e12d3a9fc78585",
-      "size": 11332,
-      "mtimeMs": 1796086337147.71,
-      "updatedAt": "2026-12-01T00:52:17.207Z",
+      "description": "ParseProblem: parse_ledger, check",
+      "tokens": 3035,
+      "hash": "4e73d6fc9fc75c94",
+      "size": 15198,
+      "mtimeMs": 1796172448477.5234,
+      "updatedAt": "2026-12-02T00:47:28.529Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ParseProblem",
           "kind": "class",
-          "startLine": 83,
-          "endLine": 87,
+          "startLine": 114,
+          "endLine": 118,
           "tokens": 26
         },
         {
           "name": "Ledger",
           "kind": "class",
-          "startLine": 88,
-          "endLine": 100,
-          "tokens": 136
+          "startLine": 119,
+          "endLine": 134,
+          "tokens": 175
         },
         {
           "name": "_table_rows",
           "kind": "fn",
-          "startLine": 101,
-          "endLine": 123,
+          "startLine": 135,
+          "endLine": 157,
           "tokens": 225
         },
         {
           "name": "parse_ledger",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 168,
-          "tokens": 544
+          "startLine": 158,
+          "endLine": 218,
+          "tokens": 726
         },
         {
           "name": "check",
           "kind": "fn",
-          "startLine": 169,
-          "endLine": 227,
-          "tokens": 518
+          "startLine": 219,
+          "endLine": 292,
+          "tokens": 669
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 228,
-          "endLine": 255,
+          "startLine": 293,
+          "endLine": 320,
           "tokens": 214
         }
       ]
     },
     "pcs-backend/tests/scripts/test_check_todo_ledger.py": {
       "description": "`scripts/check_todo_ledger.py` 的守卫（TODO-217）。",
-      "tokens": 2877,
-      "hash": "00242859addb9cb5",
-      "size": 11825,
-      "mtimeMs": 1796085884603.2188,
-      "updatedAt": "2026-12-01T00:44:44.657Z",
+      "tokens": 5272,
+      "hash": "b53fcb98d48b90d0",
+      "size": 22694,
+      "mtimeMs": 1796172460997.1206,
+      "updatedAt": "2026-12-02T00:47:41.053Z",
       "source": "hook",
       "symbols": [
         {
@@ -56004,134 +56011,204 @@
           "name": "_todos",
           "kind": "fn",
           "startLine": 44,
-          "endLine": 91,
-          "tokens": 380
+          "endLine": 95,
+          "tokens": 432
         },
         {
           "name": "_archive",
           "kind": "fn",
-          "startLine": 92,
-          "endLine": 112,
+          "startLine": 96,
+          "endLine": 116,
           "tokens": 134
         },
         {
           "name": "_codes",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 121,
+          "startLine": 117,
+          "endLine": 125,
           "tokens": 81
         },
         {
           "name": "test_a_synthetic_consistent_ledger_has_no_problems",
           "kind": "fn",
-          "startLine": 122,
-          "endLine": 141,
+          "startLine": 126,
+          "endLine": 145,
           "tokens": 187
         },
         {
           "name": "test_c1_open_count_mismatch_is_reported",
           "kind": "fn",
-          "startLine": 142,
-          "endLine": 153,
+          "startLine": 146,
+          "endLine": 157,
           "tokens": 119
         },
         {
           "name": "test_c2_closed_count_mismatch_is_reported",
           "kind": "fn",
-          "startLine": 154,
-          "endLine": 165,
+          "startLine": 158,
+          "endLine": 169,
           "tokens": 95
         },
         {
           "name": "test_c3_closed_entry_left_in_open_table_is_reported",
           "kind": "fn",
-          "startLine": 166,
-          "endLine": 177,
+          "startLine": 170,
+          "endLine": 181,
           "tokens": 123
         },
         {
           "name": "test_c4_duplicate_number_in_closed_table_is_reported",
           "kind": "fn",
-          "startLine": 178,
-          "endLine": 190,
+          "startLine": 182,
+          "endLine": 194,
           "tokens": 106
         },
         {
           "name": "test_c5_open_entry_missing_from_index_is_reported",
           "kind": "fn",
-          "startLine": 191,
-          "endLine": 201,
+          "startLine": 195,
+          "endLine": 205,
           "tokens": 121
         },
         {
           "name": "test_c5_does_not_fire_for_a_range_row",
           "kind": "fn",
-          "startLine": 202,
-          "endLine": 216,
+          "startLine": 206,
+          "endLine": 220,
           "tokens": 145
         },
         {
           "name": "test_c6_ghost_row_in_open_table_is_reported",
           "kind": "fn",
-          "startLine": 217,
-          "endLine": 227,
+          "startLine": 221,
+          "endLine": 231,
           "tokens": 105
         },
         {
           "name": "test_c7_second_index_table_in_archive_is_reported",
           "kind": "fn",
-          "startLine": 228,
-          "endLine": 239,
+          "startLine": 232,
+          "endLine": 243,
           "tokens": 124
         },
         {
           "name": "test_c8_archive_entry_missing_from_closed_table_is_reported",
           "kind": "fn",
-          "startLine": 240,
-          "endLine": 250,
+          "startLine": 244,
+          "endLine": 254,
           "tokens": 101
         },
         {
           "name": "test_c8_recognises_the_legacy_done_heading",
           "kind": "fn",
-          "startLine": 251,
-          "endLine": 267,
+          "startLine": 255,
+          "endLine": 271,
           "tokens": 171
         },
         {
           "name": "test_equal_counts_but_wrong_members_is_still_reported",
           "kind": "fn",
-          "startLine": 268,
-          "endLine": 287,
+          "startLine": 272,
+          "endLine": 291,
           "tokens": 215
         },
         {
           "name": "test_missing_open_section_raises",
           "kind": "fn",
-          "startLine": 288,
-          "endLine": 292,
+          "startLine": 292,
+          "endLine": 296,
           "tokens": 45
         },
         {
           "name": "test_missing_closed_table_raises",
           "kind": "fn",
-          "startLine": 293,
-          "endLine": 299,
+          "startLine": 297,
+          "endLine": 303,
           "tokens": 75
         },
         {
           "name": "test_missing_count_declaration_raises",
           "kind": "fn",
-          "startLine": 300,
-          "endLine": 311,
+          "startLine": 304,
+          "endLine": 315,
           "tokens": 128
         },
         {
           "name": "test_the_real_ledger_is_consistent",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 318,
-          "tokens": 105
+          "startLine": 316,
+          "endLine": 328,
+          "tokens": 167
+        },
+        {
+          "name": "_load_slim",
+          "kind": "fn",
+          "startLine": 329,
+          "endLine": 337,
+          "tokens": 83
+        },
+        {
+          "name": "test_slim_todos_write_on_a_copy_keeps_everything",
+          "kind": "fn",
+          "startLine": 338,
+          "endLine": 378,
+          "tokens": 394
+        },
+        {
+          "name": "test_slim_todos_does_not_archive_a_merely_checkmarked_entry",
+          "kind": "fn",
+          "startLine": 379,
+          "endLine": 415,
+          "tokens": 342
+        },
+        {
+          "name": "test_slim_todos_archives_an_entry_that_is_in_the_closed_table",
+          "kind": "fn",
+          "startLine": 416,
+          "endLine": 443,
+          "tokens": 320
+        },
+        {
+          "name": "test_c9_body_already_closed_but_still_open_is_reported",
+          "kind": "fn",
+          "startLine": 444,
+          "endLine": 465,
+          "tokens": 192
+        },
+        {
+          "name": "test_c9_recognises_the_human_ruling_subsection_shape",
+          "kind": "fn",
+          "startLine": 466,
+          "endLine": 483,
+          "tokens": 150
+        },
+        {
+          "name": "test_c9_does_not_fire_for_a_plain_mention_of_a_sibling",
+          "kind": "fn",
+          "startLine": 484,
+          "endLine": 502,
+          "tokens": 143
+        },
+        {
+          "name": "test_c9_does_not_read_the_closed_table_as_the_last_item_body",
+          "kind": "fn",
+          "startLine": 503,
+          "endLine": 517,
+          "tokens": 156
+        },
+        {
+          "name": "test_c9_respects_the_keep_open_escape_hatch",
+          "kind": "fn",
+          "startLine": 518,
+          "endLine": 533,
+          "tokens": 130
+        },
+        {
+          "name": "test_c9_recognises_the_ruling_pointer_shape",
+          "kind": "fn",
+          "startLine": 534,
+          "endLine": 576,
+          "tokens": 374
         }
       ]
     },
@@ -57486,6 +57563,116 @@
           "tokens": 816
         }
       ]
+    },
+    "pcs-frontend/tests/pages/config/AssetListPage.test.tsx": {
+      "description": "AssetListPage 测试（P45-2-3 / Task 21）。",
+      "tokens": 2928,
+      "hash": "22107428959f80b8",
+      "size": 12147,
+      "mtimeMs": 1796172173842.0386,
+      "updatedAt": "2026-12-02T00:42:53.891Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/types/configAsset.test.ts": {
+      "description": "CONFIG 资产的**两张词表**必须与契约**逐字一致**（bug-190 · 2026-12-02）。",
+      "tokens": 879,
+      "hash": "7dd0a4385f330404",
+      "size": 3982,
+      "mtimeMs": 1796172201879.5852,
+      "updatedAt": "2026-12-02T00:43:21.944Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "OpenApiSchema",
+          "kind": "section",
+          "startLine": 37,
+          "endLine": 41,
+          "tokens": 25
+        },
+        {
+          "name": "schema",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 50,
+          "tokens": 102
+        },
+        {
+          "name": "enumOf",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 57,
+          "tokens": 63
+        },
+        {
+          "name": "categoryEnum",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 93,
+          "tokens": 389
+        }
+      ]
+    },
+    "pcs-backend/app/schemas/config.py": {
+      "description": "Config API request/response schemas（Pydantic v2；Task 2.8）。",
+      "tokens": 1079,
+      "hash": "414da553dc6dcac5",
+      "size": 4836,
+      "mtimeMs": 1796172774838.3823,
+      "updatedAt": "2026-12-02T00:52:54.889Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CreateAssetRequest",
+          "kind": "class",
+          "startLine": 31,
+          "endLine": 54,
+          "tokens": 265
+        },
+        {
+          "name": "AssetResponse",
+          "kind": "class",
+          "startLine": 55,
+          "endLine": 76,
+          "tokens": 200
+        },
+        {
+          "name": "CreateVersionRequest",
+          "kind": "class",
+          "startLine": 77,
+          "endLine": 82,
+          "tokens": 49
+        },
+        {
+          "name": "ForkVersionRequest",
+          "kind": "class",
+          "startLine": 83,
+          "endLine": 88,
+          "tokens": 45
+        },
+        {
+          "name": "VersionResponse",
+          "kind": "class",
+          "startLine": 89,
+          "endLine": 102,
+          "tokens": 160
+        },
+        {
+          "name": "DiffResponse",
+          "kind": "class",
+          "startLine": 103,
+          "endLine": 108,
+          "tokens": 104
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-cleanup-6.md": {
+      "description": "QA 报告 —— PCS 后端 · **TODO 清理批 6**（2026-12-02）",
+      "tokens": 858,
+      "hash": "7fca91dedd8565c4",
+      "size": 5485,
+      "mtimeMs": 1796172814438.6602,
+      "updatedAt": "2026-12-02T00:53:34.494Z",
+      "source": "hook"
     }
   }
 }
