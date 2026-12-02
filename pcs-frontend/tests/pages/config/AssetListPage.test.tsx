@@ -1,20 +1,18 @@
 /**
  * AssetListPage 测试（P45-2-3 / Task 21）。
  *
- * 覆盖 SPEC §7.10.1 资产列表：
- * - 6 类分组的 Tabs（CATEGORY_1~6：FORMULA/COEFFICIENT/TEMPLATE/
- *   STANDARD_DB/PROJECT_TEMPLATE/EQUIPMENT_LIB）
+ * 覆盖 SPEC §7.10.1 资产列表（⚠️ **以代码实际行为为准** · bug-190 · 2026-12-02 校准）：
+ * - 6 类分组的 Tabs：**CATEGORY_1~6**（标签取自 `CONFIG_CATEGORY_LABEL`；
+ *   此前前端用 FORMULA/COEFFICIENT/… 六个自造值，而 DB 的 CheckConstraint
+ *   只允许 CATEGORY_N ⇒ 过滤 tab 生产上一档都不命中）
  * - 表格列：名称 / 当前版本 / 状态 / 操作
  *   （⚠️ 「更新人 / 更新时间」两列已删 —— `config_assets` 表**没有**这两列，
  *    恒为空；2026-10-19 随 `ConfigAsset` 并进契约一起去掉，bug-188/190 同族）
  * - 状态：契约的 5 态（草稿/待审批/已批准/已发布/已作废）
- * - 类别：CATEGORY_1~6（此前前端用 FORMULA/COEFFICIENT/… 六个自造值，
- *   而 DB 的 CheckConstraint 只允许 CATEGORY_N ⇒ 过滤 tab 生产上一档都不命中）
  * - 操作按钮：查看/编辑/审批/版本
- * - 行点击 → 详情 Drawer
- * - 详情展示元数据 + hash + tags
+ * - 行点击 → 详情 Drawer（只显示**契约里真实存在**的字段）
  * - 编辑按钮：仅 DRAFT 启用
- * - 审批按钮：仅 IN_APPROVAL 启用
+ * - 审批按钮：仅 **PENDING** 启用（此前这里写的是前端编的 `IN_APPROVAL`）
  * - 版本按钮：始终启用
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -82,7 +80,7 @@ describe('AssetListPage — 渲染 (P45-2-3)', () => {
     expect(document.querySelectorAll('[data-testid="asset-row"]').length).toBe(assets.length);
   });
 
-  it('点击 FORMULA tab → 仅显示公式类', () => {
+  it('点击「公式」tab（CATEGORY_2）→ 仅显示公式类', () => {
     render(<AssetListPage assets={assets} />);
     const tabs = screen.getByTestId('config-asset-tabs');
     const formulaTab = Array.from(tabs.querySelectorAll('.ant-tabs-tab')).find(
@@ -93,7 +91,7 @@ describe('AssetListPage — 渲染 (P45-2-3)', () => {
     expect(document.querySelector('[data-testid="asset-row"]')?.textContent).toContain('蒸汽压力公式');
   });
 
-  it('点击 COEFFICIENT tab → 仅显示系数类', () => {
+  it('点击「系数表」tab（CATEGORY_3）→ 仅显示系数类', () => {
     render(<AssetListPage assets={assets} />);
     const tabs = screen.getByTestId('config-asset-tabs');
     const tab = Array.from(tabs.querySelectorAll('.ant-tabs-tab')).find(
@@ -147,7 +145,7 @@ describe('AssetListPage — 操作按钮', () => {
 
   it('DRAFT 行：编辑启用 / 审批禁用 / 版本启用 / 查看启用', () => {
     render(<AssetListPage assets={assets} />);
-    // a-1 是 FORMULA DRAFT，需要先切到 FORMULA tab
+    // a-1 是 CATEGORY_2 的 DRAFT 行，需要先切到「公式」tab
     const tabs = screen.getByTestId('config-asset-tabs');
     const formulaTab = Array.from(tabs.querySelectorAll('.ant-tabs-tab')).find(
       (el) => el.textContent?.includes('公式'),
@@ -164,7 +162,7 @@ describe('AssetListPage — 操作按钮', () => {
     expect(versionBtn).toBeTruthy();
   });
 
-  it('IN_APPROVAL 行：审批启用 / 编辑禁用', () => {
+  it('PENDING 行：审批启用 / 编辑禁用', () => {
     render(<AssetListPage assets={assets} />);
     const tabs = screen.getByTestId('config-asset-tabs');
     const tab = Array.from(tabs.querySelectorAll('.ant-tabs-tab')).find(
@@ -213,7 +211,7 @@ describe('AssetListPage — 操作按钮', () => {
   it('点击「审批」按钮 → onApprove 回调收到 asset', () => {
     const onApprove = vi.fn();
     render(<AssetListPage assets={assets} onApprove={onApprove} />);
-    // 切到 IN_APPROVAL 那条
+    // 切到 PENDING 那条
     const tabs = screen.getByTestId('config-asset-tabs');
     const tab = Array.from(tabs.querySelectorAll('.ant-tabs-tab')).find(
       (el) => el.textContent?.includes('系数表'),

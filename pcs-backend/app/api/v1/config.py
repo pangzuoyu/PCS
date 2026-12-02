@@ -41,7 +41,7 @@ from __future__ import annotations
 import uuid as _uuid
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, get_args
 from uuid import UUID
 
 import jwt as _jwt
@@ -59,6 +59,7 @@ from app.models.config_domain import ConfigAsset, ConfigVersion
 from app.models.enums import ConfigStatus, ConfigTransition
 from app.schemas.config import (
     AssetResponse,
+    ConfigCategory,
     CreateAssetRequest,
     CreateVersionRequest,
     DiffResponse,
@@ -171,10 +172,12 @@ async def _load_current_version(
 #: `config_assets_category_chk` 兜底，这里再做一层是为了**早失败**：
 #: 过滤值非法时 400 + 明确 code，而不是返回空数组让调用方以为「没有资产」。
 #: 取值域见 `合并数据字典.md:905`（`ConfigCategory`）。
-CATEGORIES: tuple[str, ...] = (
-    "CATEGORY_1", "CATEGORY_2", "CATEGORY_3",
-    "CATEGORY_4", "CATEGORY_5", "CATEGORY_6",
-)
+#:
+#: ⚠️ **派生**（不手抄 · bug-190 · 2026-12-02）：此前这里是**手写的 6 个字符串**
+#: ⇒ ⇒ ⇒ 与 `app/schemas/config.py::ConfigCategory` 是**两份**真相源
+#: ⇒ ⇒ ⇒ 改一边忘另一边 ⇒ ⇒ ⇒ 契约与守卫就会各说各话。
+#: ⇒ ⇒ ⇒ 现在单一真相源 = `ConfigCategory`（写面也用它收窄）。
+CATEGORIES: tuple[str, ...] = get_args(ConfigCategory)
 
 
 @router.get("/assets", response_model=list[AssetResponse])
