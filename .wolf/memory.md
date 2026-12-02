@@ -4824,3 +4824,4 @@
 | 19:06 | Edited pcs-backend/scripts/_purge.py | 4→5 lines | ~77 |
 | 19:06 | Edited pcs-backend/scripts/clean_e2e_residue.py | modified _main() | ~88 |
 | 19:07 | Edited pcs-backend/tests/scripts/test_clean_e2e_residue.py | added 1 import(s) | ~67 |
+| 19:52 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-227.md | — | ~795 |

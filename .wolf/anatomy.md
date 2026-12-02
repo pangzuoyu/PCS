@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-02T11:07:16.636Z
-> Files: 1599 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-02T11:52:11.755Z
+> Files: 1600 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -188,6 +188,7 @@
 - `qa-report-pcs-backend-2026-12-01-todo-cleanup-2.md` — QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 2**（2026-12-01） (~464 tok)
 - `qa-report-pcs-backend-2026-12-01-todo217.md` — QA 报告 · TODO-217 台账一致性 · 2026-12-01 (~633 tok)
 - `qa-report-pcs-backend-2026-12-01-todo218.md` — QA 报告 · TODO-218 归档判据改成「唯一判据」· 2026-12-01 (~678 tok)
+- `qa-report-pcs-backend-2026-12-02-todo-227.md` — QA 报告 —— PCS 后端 · TODO-227 闭合批 (~745 tok)
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-3.md` — QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 3**（2026-12-02） (~648 tok)
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-4.md` — QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 4**（2026-12-02） (~729 tok)
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-5.md` — QA 报告 —— PCS 后端 · **TODO 清理批 5**（2026-12-02） (~652 tok)
