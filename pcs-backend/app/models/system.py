@@ -32,6 +32,13 @@ class DataLineage(Base):
     """任何记录的修改都应落库；SUP-006 可追溯。"""
 
     __tablename__ = "data_lineage"
+
+    #: ⚠️ TODO-143 #2：物流血缘 Tab 的「按源引用查」（`source_ref_type` +
+    #: `source_ref_id`）⇒ ⇒ ⇒ 无索引 ⇒ ⇒ ⇒ **每次开 Tab 扫 `data_lineage` 全表**
+    #: ⇒ ⇒ ⇒ 而这张表**只增不删** ⇒ ⇒ ⇒ ⇒ 补**复合**索引（迁移 `p10_008`）。
+    __table_args__ = (
+        Index("ix_data_lineage_source_ref", "source_ref_type", "source_ref_id"),
+    )
     lineage_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, primary_key=True, default=uuid.uuid4
     )

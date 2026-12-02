@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 151 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 152 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（51 条）⇒ ⇒ **已关闭**的 151 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（50 条）⇒ ⇒ **已关闭**的 152 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -57,7 +57,6 @@
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
 | `TODO-139` | ⚪ | 物流来源 vs 计算来源是不是**同一个概念** |
 | `TODO-141` | 🟡 | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） |
-| `TODO-143` | 🟡 | 两处**缺索引**的聚合查询（要迁移 ⇒ 独立批） |
 | `TODO-144` | 🟡 | WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） |
 | `TODO-145` | 🟡 | 遗留账号行上，登录路径与每请求路径的停用判定**相反** |
 | `TODO-146` | 🟡 | AI 可选依赖（langchain / ollama / vllm）本批未加 —— 待网络与独立批次 |
@@ -1777,7 +1776,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（151 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（152 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1926,6 +1925,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-151` | FastAPI 的 422 信封对深层嵌套 JSON 自己就 RecursionError ⇒ ⇒ ✅ 已闭（2026-12-02 · **回显前先截断深度**：`app/core/errors.py::_truncate_deep`（深度上限 8 · 只截深度 · **不改内容** ⇒ 校验错误的位置/类型/消息原样保留）⇒ ⇒ ⇒ 守卫：unit 4 例（浅层一字不改 · 深层被截 · **本函数自己也有界** · list 同样截）+ **跨端点**回归 1 例（任意端点 + 1000 层 body ⇒ **422**，不是 500）⇒ ⇒ ⇒ 连带把 AI 审计那条用例**从「422/500 都行」收紧成「必须 422」**） | 2026-12-02 |
 | `TODO-222` | **批末闸门没跑 E2E 车道** ⇒ ⇒ ⇒ E2E 车道红了**三批**才被发现 ⇒ ⇒ ⇒ 闸门清单要补 ⇒ ⇒ ✅ 已闭（2026-12-02 · **项目根 `CLAUDE.md` 的「Per-Batch QA Gate」流程重写** ⇒ ⇒ ⇒ **四条车道逐条列名**（默认 / **PG** / **E2E** / 视觉）⇒ ⇒ ⇒ 每条要求写出「**跑没跑 + 多少 passed**」⇒ ⇒ ⇒ **不许**只写「车道绿」⇒ ⇒ ⇒ + **五道闸门**逐条列出（文档闸含台账闸 / SAST / 镜像扫描 / 告警规则 / 裸载荷覆盖率）⇒ ⇒ ⇒ + 写明 **PG 与 E2E 互斥**与「`pg`/`e2e` 标记平时被静默 skip ⇒ ⇒ ⇒ 默认车道绿灯**证明不了**它们跑过」⇒ ⇒ ⇒ ⇒ 报告路径也改成**后端批 / 前端批**两个 ⇒ ⇒ ⇒ ⇒ ⚠️ 教训写进清单：**「清单漏一条 = 漏三批」**） | 2026-12-02 |
 | `TODO-209` | 裸载荷棘轮**已顶满基线** ⇒ ⇒ **下一批新增端点必须跑覆盖率脚本** ⇒ ⇒ ✅ 已闭（2026-12-02 · 纪律**从文档接进闸门**：`gate_08_openapi_contract.sh` 新增**阶段 4**「裸载荷棘轮」⇒ ⇒ ⇒ ⇒ ⚠️ **必跑**（不是只在 `--check-baseline` 时跑 ⇒ ⇒ ⇒ 否则「新增端点」那一刻照样没人跑它）⇒ ⇒ ⇒ ⇒ A-08 本来就在 `app/api/v1/` 改动时触发 ⇒ ⇒ ⇒ ⇒ 正好是「新增端点」的时刻 ⇒ ⇒ ⇒ ⇒ 接线守卫 3 例（新 `tests/scripts/test_gate_08_openapi_contract.py`：① 必须调它 ② **必须在 `--check-baseline` 块之前** ③ 加一道闸**不许**把原有的几道挤掉）⇒ ⇒ ⇒ ⇒ 实测基线 **71** = 阈值 ⇒ ⇒ ⇒ ⇒ 闸门通过） | 2026-12-02 |
+| `TODO-143` | 两处**缺索引**的聚合查询（要迁移 ⇒ 独立批）⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · 迁移 `p10_008` + ORM 同步 + **PG 车道**真库守卫）⇒ ① `streams.upstream_stream_id` 补索引 `ix_streams_upstream_stream_id`（`reference_counts` 的「下游物流数」聚合 ⇒ 此前**每次列表请求全表扫**）⇒ ② `data_lineage.source_ref_type` + `source_ref_id` 补**复合**索引 `ix_data_lineage_source_ref`（物流血缘 Tab 的「按源引用查」⇒ 此前**每次开 Tab 扫全表** ⇒ 而该表**只增不删** ⇒ 只索引首列的话另一列仍要过滤 ⇒ 等于没建）⇒ ③ 守卫 `tests/models/test_required_indexes_pg.py`（PG 车道）：断**在库里 + 表对 + 列对** ⇒ ⚠️ 查的是 **`current_schema()`** 而不是 `'public'`（车道在**隔离 schema** 里跑 ⇒ 写死 public ⇒ **假失败**）⇒ ⇒ ⇒ **迁移演练实测**：隔离 schema `mig_drill` ⇒ `upgrade head` EXIT=0 · revision `p10_008` · **109 张表**（与基线一致）· `downgrade base` 仍在**同一处**因 PG enum 不可逆而 EXIT=1（**与既有记录一致**）⇒ ⇒ ⇒ **开发库已升级**到 `p10_008` ⇒ PP-5 漂移闸恢复 **exit 0**（此前报「DB 落后 code head ⇒ 闸门没真跑」）⇒ ⇒ ⇒ 幂等闸：**147 个迁移 / 0 违规**（`if_not_exists` / `if_exists` 齐了 ⇒ 见 TODO-063）） | 2026-12-02 |
 | `TODO-016` | ARQ 失败注入 + DLQ 测试 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **本条的三条主张都已被后来的工作推翻** ⇒ 口径写准后关闭）⇒ ① 「`worker.py` 无 `max_tries` 配置」⇒ **假**：有 `MAX_TRIES = 3`（ADR-P8-004）且 `WorkerSettings.max_tries == 3` **有断言**（`tests/workers/test_worker_registers_all_enqueued_tasks.py:496`）⇒ ② 「失败路径覆盖为零」⇒ **假**：`tests/workers/test_report_tasks.py` 有 **8** 条失败路径用例（失败 ⇒ FAILED + 审计 · **每次失败写一条**审计 · 重试**复用同一行** · 重试与终态失败**可区分** · 失败状态**已提交** · 僵死 PENDING **被回收**）+ `tests/workers/test_notification_cleanup.py`（**明写「TODO-016 显示失败路径覆盖率为零，本文件补这条缺口」**· 通知清理 `max_tries >= 2` 有断言）⇒ ③ 「DLQ」⇒ ⚠️ **本仓没有独立的死信表** ⇒ ⇒ ⇒ 终态由「**行（status=FAILED）+ REPORT_FAILED 审计行**」承担 ⇒ ⇒ ⇒ ⇒ 而**这两样都有测试** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒⇒ 若将来要「列出所有死信任务」的入口 ⇒ 那是**新端点**（SPEC 未要求）⇒ ⇒ ⇒⇒ **另立条目再说**，不夹带） | 2026-12-02 |
 | `TODO-063` | 迁移幂等守门的**遗留盲区**（93 个文件 / 350 处违规从未被检查）⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **盲区清零** + **覆盖度断言**）⇒ ① **补 178 处真违规**（`op.create_index` → `if_not_exists=True` · `op.drop_index`/`op.drop_table` → `if_exists=True`；34 个文件）⇒ ② **查出 164 处是**守门的**假违规**：alembic 的 **batch 代理**（`with op.batch_alter_table(...) as batch_op:`）**静默吞掉** `if_not_exists`/`if_exists`（实测：预建同名索引 ⇒ batch 版带 guard **不报错** ⇒ 裸 `op` 同样场景会跳过 ⇒ 语义不同）⇒ 要求 batch 调用带 guard ＝ 逼人写**假 guard**（**看着加了、其实没加**）⇒ ⇒ ⇒ 守门改为**按 AST 识别 batch 接收者**（不靠名字）并归入「无法幂等化」那一类⇒ ③ **`GLOBS` 列全**（15 个前缀 ⇒ **146 个文件**）⇒ ④ **覆盖度断言**：每个 `alembic/versions/*.py` 都必须被某个 glob 命中 ⇒ 否则**直接 FAIL**（**结构性**堵「守门没跑却看着是绿的」）⇒ ⇒ ⇒ 守卫 **+4 例**（batch 不要求 / 裸 op 仍要求 / 判据是 AST 不是名字 / 漏覆盖必须 FAIL）⇒ ⇒ ⇒ **迁移演练实测**（隔离 schema `mig_drill` · `pcs_pgtest` 实例）：`upgrade head` **EXIT=0** · revision `p10_007` · **109 张表**（与 F4-T5 基线一致）· `downgrade base` 在**同一处** `p3_sim_stream_sign_status_extend` 因 PG enum 不可逆而 EXIT=1（**与既有记录一致** ⇒ 178 处改动**没把迁移搞坏**）） | 2026-12-02 |
 | `TODO-017` | P4 接入验收 e2e 从 1 扩到 4 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · 补 **3** 条全路径验收（`tests/test_lineage.py::test_p4_pump_full_path` · `test_p4_pipe_full_path` · `test_p4_pipe_net_full_path`）⇒ ⇒ ⇒ 每条断言**三件事**：① `@lineage` **自动落血缘**（source / summary / actor 三样）② 状态机走完 **DRAFT → IN_APPROVAL → CHECKED** ③ **状态机落审计**（两条转移各一行 · detail 带 transition 名）⇒ ⇒ ⇒ ⚠️ **第 ③ 件是这条的增量**（FLASH 那条**只**断言了 ①② ⇒ ⇒ ⇒ 审计那半**从没人测过**）⇒ ⇒ ⇒ **变异验证**：`@lineage` 不落血缘 ⇒ **4 例红**（含 FLASH）· 审计 resource_type 写错 ⇒ **3 例红**） | 2026-12-02 |

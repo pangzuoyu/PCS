@@ -479,7 +479,10 @@ class Stream(TimestampMixin, Base):
     pseudo_components_json: Mapped[list | None] = mapped_column(JSONB)
     lab_report_ref: Mapped[str | None] = mapped_column(String(200))
     upstream_stream_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("streams.stream_id")
+        ForeignKey("streams.stream_id"),
+        # ⚠️ TODO-143 #1：没有索引 ⇒ ⇒ ⇒ `reference_counts` 的「下游物流数」
+        #    聚合**每次列表请求全表扫** ⇒ ⇒ ⇒ 补索引（迁移 `p10_008`）。
+        index=True,
     )
     upstream_equipment_type: Mapped[str | None] = mapped_column(
         String(30), comment="PUMP/CV/PIPE/HEAT/RESTRICTION/FLASH"
