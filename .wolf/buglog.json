@@ -8198,6 +8198,25 @@
     "测试纪律",
     "conftest"
    ]
+  },
+  {
+   "id": "bug-2275",
+   "timestamp": "2026-12-05T20:33:10.226378+08:00",
+   "severity": "medium",
+   "error_message": "全仓**全部 8 处**嵌套 `dataIndex`（`PsvComputePage` 4 处 + `StreamLineageTab` 4 处）**根本不在编译期闸（`StrictColumns`）的覆盖范围内** ⇒ ⇒ ⇒ 写错一个段名**完全静默** ⇒ ⇒ ⇒ ⇒ **与 bug-180 同形**（整列在生产上是空的）⇒ ⇒ ⇒ ⇒ 类型错、组件测试、浏览器回归**全绿**",
+   "file": "pcs-frontend/src/types/strictColumns.ts",
+   "root_cause": "**类型闸只能约束已经套上它的类型** ⇒ ⇒ ⇒ 那两个文件**没用** `StrictColumns` ⇒ ⇒ ⇒ 它们的 `dataIndex` 是 antd 的 `string | string[]`。⚠️ **闸本身没坏**（`StrictColumns` 对**已套上**的列是有效的）⇒ ⇒ ⇒ 坏的是**覆盖面** ⇒ ⇒ ⇒ ⇒ 且**antd 自己的类型也救不了**（探针实测：`DataIndex<T>` 含 `(SpecialString<T>|number)[]` ⇒ **任意 `string[]` 合法**）。⚠️ **没有任何关卡会红**：类型错不在闸内 · 组件测试与页面**共用同一份手写类型**（互不设防）· 浏览器回归只看**渲染出来的**东西。",
+   "fix": "三件一起（缺一件都不成立）：① **边界**：新 `path()`（**逐层 `keyof` 推导** · **零 `as`**）⇒ 「段名合法但**路径不存在**」⇒ 类型错误（这是 TODO-045 记的已知边界 ⇒ **到此关闭**）② **形状**：`StrictColumn.dataIndex` **不再接受裸数组**（`DeepKeys<T> | [DeepKeys<T>] | PathTupleOf<T>`）⇒ 裸数组（写错 / 路径不存在）**都红**；⚠️ 标记里带 `T` ⇒ 「拿错对象去 path()」也红 ③ ⚠️ **棘轮**（**最关键**）：src/ 里不许有「裸的嵌套数组」`dataIndex`（源码扫描 · **先剥注释**，否则闸自己的 docstring 示例会被当成真用法）⇒ ⇒ ⇒ 否则下一个嵌套列又从闸外溜进来。⇒ 那两个文件**纳入闸下**。**守卫 15 例**（含原「已知边界」用例**保留但翻转** —— 条目要求「别当重复而删掉」）· **变异验证 3 处**：退回宽松 `dataIndex` ⇒ tsc 红 · 放松 `path()` 逐层约束 ⇒ tsc 红（`@ts-expect-error` 变未使用）· 生产站点退回裸数组 ⇒ tsc 红 **且** 棘轮红",
+   "fix_commit": "7fbc1962",
+   "tags": [
+    "TODO-045",
+    "frontend",
+    "dataIndex",
+    "type-gate",
+    "覆盖面",
+    "silent-drift",
+    "false-green"
+   ]
   }
  ]
 }
