@@ -33,6 +33,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import PcsError
+from app.db.locking import apply_row_lock
 from app.models.config_domain import NumberingTemplate
 from app.models.deliverable import (
     CustomerApprovalAttachment,
@@ -128,6 +129,32 @@ class CustomerApprovalProxyOutcome:
     attachment: CustomerApprovalAttachment
     signed_at: datetime
 
+
+def build_version_for_update_stmt(version_id: uuid.UUID):
+    """构造「加锁读一个交付物版本」的 SELECT（**只构造，不执行**）。
+
+    ## 为什么单独抽一个「只构造」的函数（TODO-119）
+
+    两条断言都要钉**生产路径实际用的那条语句**：
+    - **方言级**：`with_for_update()` 在 SQLite 上被**方言省略**（单测里等于
+      压根没有锁）⇒ 只能靠「用 PG 方言编译这条语句、断言 SQL 里含
+      `FOR UPDATE`」来钉住机制；
+    - **`populate_existing`**：它是 **C-1 的修复点** ⇒ 删掉它测试仍然绿
+      ⇒ 必须单独断言。
+
+    ⚠️ 若把 select 写在执行函数里，测试只能**照抄**一遍 ⇒ 照抄的那份与生产
+    代码可以各改各的 ⇒ 删掉锁 / 删掉 populate_existing，测试照样绿。
+
+    ⚠️ **加锁 + `populate_existing` 由共用核心 `apply_row_lock` 一并施加**
+    ⇒ ⇒ ⇒ 本仓**唯一**能写 `with_for_update()` 的地方是 `app/db/locking.py`
+    ⇒ ⇒ ⇒ 铁律（C-1）由**结构**保证，不靠人记住。
+
+    ⚠️ 本函数**只管锁**（不查归属）—— 归属校验在 `sign_step` 里、**锁之后**
+    （⚠️ 那是「先锁后查归属」，登记为独立条目，本批不改）。
+    """
+    return apply_row_lock(
+        select(DeliverableVersion).where(DeliverableVersion.version_id == version_id)
+    )
 
 
 class DeliverableService:
@@ -848,11 +875,7 @@ class DeliverableService:
         # ⚠️ `SELECT ... FOR UPDATE` ⇒ ⇒ ⇒ 第二个签署者阻塞到第一个提交
         # ⚠️ ⇒ ⇒ ⇒ ⇒ 醒来后**重读**到已提交的新快照 ⇒ ⇒ ⇒ 两条签名都在。
         version = (
-            await db.execute(
-                select(DeliverableVersion)
-                .where(DeliverableVersion.version_id == version_id)
-                .with_for_update()
-            )
+            await db.execute(build_version_for_update_stmt(version_id))
         ).scalar_one_or_none()
         if version is None or version.deliverable_id != deliverable_id:
             raise PcsError(

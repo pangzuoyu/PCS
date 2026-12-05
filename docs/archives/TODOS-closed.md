@@ -5681,3 +5681,71 @@ const p = path<Stream>('result', 'relief_scenario');
 
 ---
 
+## TODO-119: 加锁读只泛化了**物流**一种记录型表 🟢
+
+**✅ 已闭（2026-12-06 · TODO-119 收口批）**
+
+**触发条件已兑现**：`select_stream_for_update` 自 2026-11-03（`252f25a2`）起
+**正文一次没改** ⇒ 此后已过 12+ 批 ⇒ 原条目写的「等 2~3 批稳定后再评估」已到期。
+
+**⚠️ 实测发现的真问题比条目写的更大** —— 不是「要不要通用化」，而是
+**4 处加锁读里 2 处正在违反一条站着的铁律**
+（`.wolf/cerebrum.md:478` · C-1 / bug-2122）：
+
+> **凡是用 `with_for_update()` 的 select，都必须加
+> `.execution_options(populate_existing=True)`**
+> —— 加锁读的**目的**就是读「锁住的那一行」⇒ 那行**永远赢**。
+
+**实测清单**（`app/` 共 **4 处** `with_for_update()` / **5 个调用点**）：
+
+| 站点 | 锁的行 | 当时有没有 `populate_existing` |
+|---|---|---|
+| `app/services/stream_service.py::build_stream_for_update_stmt` | `Stream`（单 PK） | ✅ 有 |
+| `app/api/v1/records_actions.py::_locked_select` | 记录型表的当前行（mapper 派生 PK）| ✅ 有 |
+| `app/services/deliverable_service.py::sign_step`（**内联**）| `DeliverableVersion`（单 PK）| ❌ **漏** |
+| `app/services/numbering_service.py::next_value` / `reset`（**内联**）| `DocNoSequence`（**复合 WHERE**）| ❌ **漏** |
+
+⇒ ⇒ ⇒ 那两处**今天无害**（没人预读过那两行 ⇒ identity map 里没有旧副本）
+⇒ ⇒ ⇒ **但离 C-1 只差一次预读** ⇒ ⇒ ⇒ ⇒ 而 C-1 的后果是
+「行锁形同虚设 ⇒ 并发两次都成功」（bug-2122）⇒ ⇒ ⇒ **静默、且只在并发下现形**。
+
+⇒ ⇒ ⇒ **分叉本身就是缺陷**：4 处各写各的 ⇒ ⇒ ⇒ 下一个人照抄第 3/4 处
+⇒ ⇒ ⇒ ⇒ 铁律就破了 ⇒ ⇒ ⇒ ⇒ 而**没有任何东西会红**
+⇒ ⇒ ⇒ ⇒ （今天 2 处漏了 ⇒ 就是这么漏的）。
+
+**落地**：
+
+1. **共用核心** `app/db/locking.py::apply_row_lock(stmt)`
+   ⇒ ⇒ ⇒ `with_for_update()` 与 `populate_existing=True` **绑死**
+   ⇒ ⇒ ⇒ **不提供**「只加锁不 populate」的开关（那等于把闸门留了个口子）
+   ⇒ ⇒ ⇒ 零 `app.*` import ⇒ **不新增任何分层边**；
+2. **4 处全部迁移** ⇒ 站点 3/4 顺带**抽具名 builder**
+   （`build_version_for_update_stmt` / `build_sequence_for_update_stmt`）
+   ⇒ ⇒ ⇒ 这是 `.wolf/cerebrum.md:1016` 的要求（方言级断言必须打**生产语句**）
+   ⇒ ⇒ ⇒ 各站点**保留自己的查询形状**（单 PK / mapper 派生 PK / 复合 WHERE）
+   ⇒ ⇒ ⇒ ⇒ **差异在「条件」，不在「锁机制」**（用户 2026-12-06 裁决）；
+3. **棘轮**（新 `tests/architecture/test_no_hand_rolled_for_update.py`）
+   ⇒ ⇒ ⇒ `app/` 里**唯一**能写 `with_for_update()` 的地方是 `app/db/locking.py`
+   ⇒ ⇒ ⇒ 手写一条 ⇒ **立刻红**（含裸 SQL `text("... FOR UPDATE")`）
+   ⇒ ⇒ ⇒ ⇒ **铁律由「结构」保证，不靠人记住**。
+
+**守卫**（新增 **24 例**）：核心单元 7 例 · 棘轮 7 例（含 4 条负控）·
+站点 3 的 4 例（方言级 + `populate_existing` + 接线 + **陈旧读行为**）·
+站点 4 的 6 例（+ 复合 WHERE 断言）· 站点 2 **补** 1 条 `populate_existing` 断言。
+
+**变异验证 6 处（实测全红）**：核心里去掉 `populate_existing`（8 红）·
+核心里去掉 `with_for_update`（8 红）· 站点 3 绕过核心（3 红）·
+站点 4 绕过核心（4 红）· 在 `app/` 手写一条 `with_for_update()`（棘轮红）·
+站点 2 去掉 `populate_existing`（2 红）。
+
+**本批**只登记**不做**（不夹带行为变更）⇒ ⇒ ⇒ **另立条目**：
+`TODO-230`（`sign_step` 的 `deliverable.sign_status` 闸读**陈旧**行 ⇒ 真缺陷）·
+`TODO-231`（`next_value` 对**不存在**的行加锁无效 ⇒ 撞唯一约束 ⇒ 500）·
+`TODO-232`（`_locked_select` 假定**单列** PK）·
+`TODO-233`（`sign_step` **先锁后查归属**）·
+`TODO-234`（`app/db` 不在 `test_imports.py` 的 `LAYERS` 里）。
+
+⚠️ **另记**：`numbering_service.reset()` 在 `app/` 里**没有调用方**
+（只有测试 `test_reset_clears_counter` 用）⇒ 本批**仍迁移**它
+⇒ ⇒ ⇒ 免得「没人调的那条」成为下一个人抄错的模板。
+

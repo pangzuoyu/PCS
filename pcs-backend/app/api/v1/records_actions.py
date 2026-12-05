@@ -37,6 +37,7 @@ from app.api.v1._guard import (
 )
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.errors import PcsError
+from app.db.locking import apply_row_lock
 from app.db.session import get_db
 from app.models.enums import (
     AuditAction,
@@ -51,8 +52,8 @@ from app.schemas.records_actions import (
     ApprovalStepResponse,
     ChangeActionRequest,
     ChangeNoticeCancelResponse,
-    ChangeNoticeOpenResponse,
     ChangeNoticeDetailResponse,
+    ChangeNoticeOpenResponse,
     ChangeNoticeRequest,
     ChangeNoticeResponse,
     CommentCreateRequest,
@@ -151,14 +152,13 @@ def _locked_select(model: Any, record_id: uuid.UUID) -> Any:
 
     `populate_existing` ⇒ 绕过 identity map 读到**已提交**的新状态
     （第二个并发事务阻塞到第一个提交后，必须重读）。
+
+    ⚠️ **加锁 + `populate_existing` 由共用核心 `apply_row_lock` 一并施加**
+    （TODO-119）⇒ ⇒ ⇒ 本仓**唯一**能写 `with_for_update()` 的地方是
+    `app/db/locking.py` ⇒ ⇒ ⇒ 铁律（C-1）由**结构**保证，不靠人记住。
     """
     pk = model.__mapper__.primary_key[0]
-    return (
-        select(model)
-        .where(pk == record_id)
-        .with_for_update()
-        .execution_options(populate_existing=True)
-    )
+    return apply_row_lock(select(model).where(pk == record_id))
 
 
 async def load_record(
