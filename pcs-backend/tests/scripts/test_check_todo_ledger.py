@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -573,3 +574,47 @@ def test_c9_does_not_fire_for_a_pointer_mentioning_a_sibling() -> None:
     )
     led = mod.parse_ledger(text, _archive())
     assert "C9" not in _codes(mod.check(led)), mod.check(led)
+
+
+# ---------------------------------------------------------------------------
+# `scripts/slim_todos.py` 的**计数口径**必须与闸门一致（2026-12-02 实测踩到）
+# ---------------------------------------------------------------------------
+
+
+def test_slim_todos_counts_bug_ids_like_the_gate() -> None:
+    r"""⚠️ **脚本写的头部数字 == 闸门数的口径** ⇒ ⇒ ⇒ 否则「脚本一跑就把闸门跑红」。
+
+    **实测（2026-12-02）**：`slim_todos.py` 的计数口径只数 `TODO-*`
+    ⇒ ⇒ ⇒ closed 表里有 `bug-*` 行时（当时有 `bug-190`）
+    ⇒ ⇒ ⇒ 头部写 **156** · 闸门数 **157** ⇒ ⇒ ⇒ ⇒ **闸门红**
+    ⇒ ⇒ ⇒ ⇒ 根因 = 两边口径不同（闸门 `ID_RE` 含 `bug-\d+[a-z]?`）。
+
+    ⇒ ⇒ ⇒ 本例**实跑**脚本的干跑输出 ⇒ ⇒ ⇒ 拿它写的「累计 N 条」
+    ⇒ ⇒ ⇒ 与闸门从**当前** `TODOS.md` 数出来的 unique 编号数比对。
+    """
+    import subprocess
+
+    slim = REPO_ROOT / "scripts" / "slim_todos.py"
+    out = subprocess.run(
+        [sys.executable, str(slim)], capture_output=True, text=True, check=False
+    )
+    assert out.returncode == 0, out.stderr
+    assert "累计" in out.stdout, out.stdout
+
+    # ⚠️ 脚本写的那个数
+    m = re.search(r"累计 (\d+) 条", out.stdout)
+    assert m, out.stdout
+    script_n = int(m.group(1))
+
+    # ⚠️ 闸门口径数出来的那个数（**同一份** `TODOS.md`）
+    text = (REPO_ROOT / "TODOS.md").read_text(encoding="utf-8")
+    tail = text[text.index("## ✅ 已关闭") :]
+    ids = {
+        raw
+        for raw in re.findall(r"^\|\s*`([^`]+)`\s*\|", tail, re.M)
+        if mod.ID_RE.match(raw)
+    }
+
+    assert script_n == len(ids), (
+        f"slim_todos 写「累计 {script_n} 条」· 闸门数 {len(ids)} 条 ⇒ 口径不一致"
+    )

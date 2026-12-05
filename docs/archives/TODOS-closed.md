@@ -5599,3 +5599,37 @@ update or delete on table "projects" violates foreign key constraint
 ⇒ **按真依赖拓扑排序** ⇒ 子表先删 ⇒ **循环引用先改指**）。
 
 **归属**：独立小批（不夹带进 TODO-154）。
+## TODO-229: 全端点的 **422 契约写错了**（运行时是 `ErrorResponse` 信封 · 契约写的是 FastAPI 的 `HTTPValidationError`） 🟡
+
+**现状**（2026-12-02 · TODO 清理批 6 顺手查出）：
+
+FastAPI 自动给每个「有参数或有请求体」的端点加一条 422 ⇒ 引用
+`components.schemas.HTTPValidationError` = `{detail: ValidationError[]}`。
+**但本仓的运行时不是这样**：`app/core/errors.py` 注册的 `RequestValidationError`
+处理器渲染的是**统一错误信封** ⇒ `{code: "VALIDATION_ERROR", message, detail, trace_id}`
+⇒ ⇒ ⇒ **契约描述的 422 响应体与实际返回的 422 响应体不是同一个形状**。
+
+⚠️ **证据**：`tests/api/v1/test_records_actions_statemachine.py:151`
+断言 `resp.json()["code"] == "VALIDATION_ERROR"` ⇒ 运行时**确实**是信封
+⇒ ⇒ ⇒ 而 `docs/openapi.json` 里那 315 个端点的 422 仍写着 `HTTPValidationError`。
+
+**影响面**：**315 个端点**（实测：`docs/openapi.json` 里声明了 422 的端点数）
+⇒ ⇒ ⇒ 契约消费者（前端类型生成器 / 外部集成）按 `HTTPValidationError`
+理解 422 ⇒ ⇒ ⇒ 拿到 `{code, message, ...}` 时**对不上**。
+
+**修法（全局）**：自定义 `APIRoute` 子类 ⇒ 默认给「有参数或有请求体」的路由
+注入 `responses={422: {"model": ErrorResponse}}`
+⇒ ⇒ ⇒ FastAPI 的 `get_openapi` 只在 **422 未被声明**时才补那条 `HTTPValidationError`
+（`fastapi/openapi/utils.py`）⇒ ⇒ ⇒ 声明了就**不再**生成 ⇒ ⇒ ⇒ 契约与运行时对齐。
+
+⚠️ **代价 / 风险**（⇒ ⇒ ⇒ 所以**独立批**）：
+- 前端生成的 `api.d.ts` 会把 422 响应体从 `HTTPValidationError` 变成 `ErrorResponse`
+  ⇒ `detail` 从 `ValidationError[]` 变成 `any` ⇒ **前端少了一层类型**；
+- 需要**按 FastAPI 的同一判据**（`get_flat_params(dependant) or body_field`）
+  决定要不要加 ⇒ 否则会给「无参数的 GET」也加一条 422 ⇒ 契约噪声；
+- `include_router` 的 `route_class` 归属要**逐个 router** 核（否则漏一半）。
+
+⇒ 归属：独立批（**契约面大改** ⇒ 前后端类型都要重生成 + 全量回归）。
+
+**关联**：TODO-096（workflow 家族的 4xx 声明 · 本条是它的**全局版**）。
+

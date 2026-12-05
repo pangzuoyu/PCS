@@ -355,8 +355,17 @@ def main() -> None:
     # ⚠️ **计数口径** = **unique 的条目编号**（与闸门 `check_todo_ledger.py` 一致）
     # ⇒ ⇒ ⇒ 「（批次汇总）」与 `TODO-121~127` 这种**范围行****不算编号**
     # ⇒ ⇒ ⇒ ⇒ 否则头部数字与表里的 unique 数**对不上**（2026-12-01 实测漂了 9 条）
+    # ⚠️⚠️ **2026-12-02 修**：口径必须**连 `bug-*` 一起算** ⇒ ⇒ ⇒
+    #    闸门的 `ID_RE` 是 `^(TODO-\d+[a-z]?|bug-\d+[a-z]?)$`
+    # ⇒ ⇒ ⇒ ⇒ 本脚本原先**只数 `TODO-*`** ⇒ ⇒ ⇒ ⇒ closed 表里**有** `bug-` 行时
+    # ⇒ ⇒ ⇒ ⇒ 头部数字比闸门**少** ⇒ ⇒ ⇒ ⇒ **脚本一跑就把闸门跑红**
+    # ⇒ ⇒ ⇒ ⇒ （2026-12-02 实测：closed 表里有 `bug-190` ⇒ 头部 156 · 闸门 157）
     closed_n = len(
-        {n for n, _t, _d in merged_rows if re.fullmatch(r"TODO-\d+[a-z]?", n)}
+        {
+            n
+            for n, _t, _d in merged_rows
+            if re.fullmatch(r"TODO-\d+[a-z]?|bug-\d+[a-z]?", n)
+        }
     )
     arch.append("---")
     arch.append("")

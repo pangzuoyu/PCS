@@ -97,12 +97,12 @@ WORKFLOW_ERRORS: dict[int | str, dict[str, Any]] = {
 ⇒ ⇒ ⇒ 路由上 `responses=WORKFLOW_ERRORS` ⇒ ⇒ ⇒ **框架不再生成那条默认的**
 ⇒ ⇒ ⇒ 契约里就是 `ErrorResponse`。
 
-### ② 全局：**两条路，第二条更现实**（TODO-229 · 未落地）
+### ② 全局：**两条路，第二条更现实**（TODO-229 · ✅ **已落地** 2026-12-02）
 
 | 路线 | 做法 | 代价 |
 |---|---|---|
 | **① 自定义 `APIRoute`** | 给路由类加默认 `responses` | ⚠️ **`include_router` 传的是 `route_class_override=type(route)`** ⇒ ⇒ ⇒ **子路由自己的类说了算** ⇒ ⇒ ⇒ 父 router 的 `route_class` **被忽略** ⇒ ⇒ ⇒ ⇒ 得给 **60 多个** `APIRouter(...)` **逐个**加 `route_class=` |
-| **② 改生成的 OpenAPI** | 自定义 `app.openapi()` ⇒ 把「有 `requestBody` 或 `parameters`」的操作的 422 **替换**成 `ErrorResponse` | **一个地方** ⇒ ⇒ ⇒ 判据可从**已生成的 spec** 里读 ⇒ ⇒ ⇒ ⚠️ 代价：spec 与路由声明**不再逐字对应**（必须写清楚，否则下一个人会「修」回去）|
+| **② 改生成的 OpenAPI**（**采用**） | 包一层 `app.openapi()` ⇒ 把「有 `requestBody` 或 `parameters`」的操作的 422 **替换**成 `ErrorResponse` | **一个地方** ⇒ ⇒ ⇒ 判据可从**已生成的 spec** 里读 ⇒ ⇒ ⇒ ⚠️ 代价：spec 与路由声明**不再逐字对应**（必须写清楚，否则下一个人会「修」回去）|
 
 ⚠️ **路线① 的坑值得单独记一笔**：`APIRouter.include_router` 的源码里是
 
@@ -116,14 +116,49 @@ self.add_api_route(
 ⇒ ⇒ ⇒ 所以「给顶层 router 加 `route_class=` 就全局生效」是**错的**
 ⇒ ⇒ ⇒ 要做就得**逐个** router 改（或者走路线②）。
 
+#### ⚠️⚠️ 路线② 的**隐藏代价**有解：**别照抄框架的元数据参数**
+
+若照着「自定义 `app.openapi()`」的字面意思做 ⇒ ⇒ ⇒ 就得自己调
+`fastapi.openapi.utils.get_openapi(title=…, version=…, routes=…, …)`
+⇒ ⇒ ⇒ ⇒ **必须照抄 `FastAPI.openapi()` 的全部元数据参数**
+⇒ ⇒ ⇒ ⇒ 框架升级时**新增**的参数会**静默丢失** ⇒ ⇒ ⇒ ⇒ 契约悄悄漂
+⇒ ⇒ ⇒ ⇒ ⇒ **且没有任何一道关卡会红**。
+
+⇒ ⇒ ⇒ **解法**：**不调** `get_openapi`，而是**调用框架自己的** `app.openapi()`
+（保存原始绑定方法再包一层）⇒ ⇒ ⇒ ⇒ **全部元数据参数由框架负责**
+⇒ ⇒ ⇒ ⇒ ⇒ **框架升级不会漂**。
+
+```python
+original_openapi = app.openapi          # ← 框架自己的（全部元数据由它负责）
+
+def openapi_with_error_envelope() -> dict:
+    spec = original_openapi()           # ← 框架生成（并缓存）
+    rewrite_validation_responses(spec)  # ← 就地后处理 422
+    return spec
+
+app.openapi = openapi_with_error_envelope
+```
+
+⇒ ⇒ ⇒ 落地：`app/core/openapi_envelope.py`（`install_error_envelope_openapi`）
+⇒ ⇒ ⇒ ⇒ 挂在 `app/main.py::create_app()`（与 `install_exception_handlers` **成对**）
+⇒ ⇒ ⇒ ⇒ 实测：330 个 422 全部引用 `ErrorResponse`（改前 299 个引用 `HTTPValidationError`）
+⇒ ⇒ ⇒ ⇒ **除 422 外 spec 逐字未变**。
+
 ## 4. 守卫
 
 - **家族级**（`tests/api/v1/test_workflow_error_responses.py`）：
   端点清单**从 router 对象派生**（下次给家族加端点 ⇒ **自动**被要求声明）
   + 每个状态码都必须引用 `ErrorResponse`
   + **反向断言**「422 不能是 `HTTPValidationError`」；
-- **全局级**（TODO-229 落地时要加）：遍历 `app.openapi()` 的**所有**操作
+- **全局级**（✅ **已落地** 2026-12-02 · `tests/api/v1/test_openapi_error_envelope.py`）：
+  遍历 `app.openapi()` 的**所有**操作
   ⇒ ⇒ ⇒ 凡是有 `requestBody` 或 `parameters` 的 ⇒ 422 必须是 `ErrorResponse`
-  ⇒ ⇒ ⇒ **判据从 spec 自己读** ⇒ ⇒ ⇒ 不用维护端点清单。
+  ⇒ ⇒ ⇒ **判据从 spec 自己读** ⇒ ⇒ ⇒ 不用维护端点清单
+  ⇒ ⇒ ⇒ ⇒ 另加 4 条：
+  ① **反向断言**「没有操作还引用 `HTTPValidationError`」；
+  ② `ErrorResponse` 必须在 `components.schemas`（否则 `$ref` 悬空）；
+  ③ ⚠️ **发布出去的 spec == 框架原始 spec + 我们的改写**
+  （⇒ 同时证明「没动别的」+「没照抄元数据参数」⇒ **框架升级不会漂**）；
+  ④ **运行时 ↔ 契约**：真打一个 422 ⇒ 响应体字段**就是**契约里那个信封的字段。
 
 ⇒ ⇒ ⇒ **变异验证**：去掉**一个**端点的声明 ⇒ 守卫红 ⇒ ⇒ ⇒ 还原后绿。
