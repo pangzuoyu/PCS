@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-05T18:22:30.656Z",
+    "lastScanned": "2026-12-05T18:23:06.562Z",
     "fileCount": 1613,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ed3d74f00078a804a92de2731eda5e944006285f77cd02fa5278fca4b6586f59",
-    "storeUpdatedAt": "2026-12-05T18:22:30.670Z",
-    "rootHash": "6e304b5fb990ba91"
+    "renderedHash": "0afc1e171c8c258fe0b5634e364c6b414c19de384336940490ad5ffe72850cec",
+    "storeUpdatedAt": "2026-12-05T18:23:06.577Z",
+    "rootHash": "7ddb0cbf8215f7a0"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -58391,11 +58391,11 @@
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-119.md": {
       "description": "QA 报告 —— PCS 后端 · TODO-119 闭合批",
-      "tokens": 1710,
-      "hash": "2350c3ba9a9a33f9",
-      "size": 10537,
-      "mtimeMs": 1796494873411.0886,
-      "updatedAt": "2026-12-05T18:21:13.459Z",
+      "tokens": 1713,
+      "hash": "e6e8ea5280840d23",
+      "size": 10553,
+      "mtimeMs": 1796494986509.5933,
+      "updatedAt": "2026-12-05T18:23:06.562Z",
       "source": "hook"
     }
   }
