@@ -114,7 +114,7 @@ graph LR
 | `core.security` | `app.core.config` |
 | `core.upload_size_limit` | `app.core.errors` |
 | `db.session` | `app.core.config` · `app.core.metrics` |
-| `main` | `app.api.v1` · `app.core.ai_audit_middleware` · `app.core.ai_cidr` · `app.core.ai_sanitizer` · `app.core.config` · `app.core.errors` · `app.core.logging` · `app.core.metrics` · `app.db.session` · `app.services.ai` · `app.services.broadcaster` · `app.services.coefficient_service` · `app.services.edit_lock` · `app.services.pipe_class_service` · `app.services.system_setting_service` |
+| `main` | `app.api.v1` · `app.core.ai_audit_middleware` · `app.core.ai_cidr` · `app.core.ai_sanitizer` · `app.core.config` · `app.core.errors` · `app.core.logging` · `app.core.metrics` · `app.core.openapi_envelope` · `app.db.session` · `app.services.ai` · `app.services.broadcaster` · `app.services.coefficient_service` · `app.services.edit_lock` · `app.services.pipe_class_service` · `app.services.system_setting_service` |
 | `models` | `app.models.calc` · `app.models.config` · `app.models.config_domain` · `app.models.deliverable` · `app.models.equipment` · `app.models.htri_template` · `app.models.notification` · `app.models.pipe_code_template` · `app.models.pms` · `app.models.project` · `app.models.project_template_pipe_class` · `app.models.psv_standards` · `app.models.record_comment` · `app.models.report` · `app.models.sim_import` · `app.models.sim_tower` · `app.models.sim_unit_op` · `app.models.stream_symbol` · `app.models.system` · `app.models.util` · `app.models.workflow_progress` |
 | `models.calc` | `app.db.base` · `app.models.enums` · `app.models.mixins` |
 | `models.config` | `app.db.base` |

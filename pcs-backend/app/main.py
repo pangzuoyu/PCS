@@ -26,6 +26,7 @@ from app.core.config import (
 )
 from app.core.errors import install_exception_handlers
 from app.core.logging import _trace_id_var, setup_logging
+from app.core.openapi_envelope import install_error_envelope_openapi
 from app.db.session import (
     dispose_engines_async,
     dispose_sync_engine,
@@ -229,8 +230,9 @@ def create_app() -> FastAPI:
     2. 挂载 `CORSMiddleware`（读 `cors_allow_origins`）
     3. 注册 `add_trace_id` 中间件（每次请求生成 trace_id 写入 contextvar + state）
     4. 注册全局异常处理器（`install_exception_handlers`）
-    5. 挂载 `api_router`（v1 路由）
-    6. 非生产环境追加 `mock_auth_router`（开发态 mock 登录）
+    5. 让**契约**的 422 形状与运行时一致（`install_error_envelope_openapi` · TODO-229）
+    6. 挂载 `api_router`（v1 路由）
+    7. 非生产环境追加 `mock_auth_router`（开发态 mock 登录）
     """
     settings = get_settings()
     setup_logging()
@@ -279,6 +281,14 @@ def create_app() -> FastAPI:
             _trace_id_var.reset(token)
 
     install_exception_handlers(app)
+    # ⚠️ **契约的 422 形状必须与运行时一致**（TODO-229）——
+    #    运行时渲染的是**统一错误信封** `ErrorResponse`
+    #    ⇒ ⇒ ⇒ 而 FastAPI 自动生成的 422 引用 `HTTPValidationError`
+    #    ⇒ ⇒ ⇒ ⇒ 两者**分叉** ⇒ ⇒ ⇒ ⇒ ⇒ 契约消费者按错形状理解 422
+    #    ⇒ ⇒ ⇒ ⇒ ⇒ 这里把 spec 的 422 **后处理**成 `ErrorResponse`
+    #    ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ 与上面的 `install_exception_handlers` **必须成对**
+    #    ⇒ ⇒ ⇒ ⇒ ⇒ （一个改运行时 · 一个改契约 ⇒ ⇒ ⇒ 同一个信封）
+    install_error_envelope_openapi(app)
     # ⚠️ **`/metrics` 挂根路径**（不是 `/api/v1/metrics`）—— Prometheus 抓的是
     # ⇒ ⇒ 服务根 ⇒ ⇒ ⇒ 挂进 `api_router` 会被 `/api/v1` 前缀带走 ⇒ ⇒ ⇒ 404。
     app.include_router(metrics_router)
