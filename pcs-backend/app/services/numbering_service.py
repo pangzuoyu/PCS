@@ -18,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.db.locking import apply_row_lock
 from app.models.config_domain import DocNoSequence, NumberingTemplate
 from app.models.enums import AuditAction
 from app.services.audit_service import AuditService
@@ -25,6 +26,39 @@ from app.services.audit_service import AuditService
 
 class SequenceNotFoundError(Exception):
     """查不到指定 DocNoSequence 时抛出。"""
+
+
+def build_sequence_for_update_stmt(
+    project_id: UUID, template_id: UUID, scope_key: str
+):
+    """构造「加锁读一个文档号序列」的 SELECT（**只构造，不执行**）。
+
+    ## 为什么单独抽一个「只构造」的函数（TODO-119）
+
+    两条断言都要钉**生产路径实际用的那条语句**：
+    - **方言级**：`with_for_update()` 在 SQLite 上被**方言省略**（单测里等于
+      压根没有锁）⇒ 只能靠「用 PG 方言编译这条语句、断言 SQL 里含
+      `FOR UPDATE`」来钉住机制；
+    - **`populate_existing`**：它是 **C-1 的修复点** ⇒ 删掉它测试仍然绿
+      ⇒ 必须单独断言。
+
+    ⚠️ 若把 select 写在执行函数里，测试只能**照抄**一遍 ⇒ 照抄的那份与生产
+    代码可以各改各的 ⇒ 删掉锁 / 删掉 populate_existing，测试照样绿。
+
+    ⚠️ **加锁 + `populate_existing` 由共用核心 `apply_row_lock` 一并施加**
+    ⇒ ⇒ ⇒ 本仓**唯一**能写 `with_for_update()` 的地方是 `app/db/locking.py`
+    ⇒ ⇒ ⇒ 铁律（C-1）由**结构**保证，不靠人记住。
+
+    ⚠️ **复合 WHERE**（`(project_id, template_id, scope_key)`）—— 本仓唯一
+    一处不是单 PK 的加锁读 ⇒ ⇒ ⇒ 「各站点保留自己的查询形状」的实证。
+    """
+    return apply_row_lock(
+        select(DocNoSequence).where(
+            DocNoSequence.project_id == project_id,
+            DocNoSequence.template_id == template_id,
+            DocNoSequence.scope_key == scope_key,
+        )
+    )
 
 
 class NumberingService:
@@ -111,11 +145,7 @@ class NumberingService:
         """
         # SELECT ... FOR UPDATE 行锁 — Postgres 串行化同 scope 的并发
         row = (await self.session.execute(
-            select(DocNoSequence).where(
-                DocNoSequence.project_id == project_id,
-                DocNoSequence.template_id == template_id,
-                DocNoSequence.scope_key == scope_key,
-            ).with_for_update()
+            build_sequence_for_update_stmt(project_id, template_id, scope_key)
         )).scalar_one_or_none()
         if row is None:
             row = DocNoSequence(
@@ -143,11 +173,7 @@ class NumberingService:
         不主动 commit（flush + Audit.write 后调用方负责）。
         """
         row = (await self.session.execute(
-            select(DocNoSequence).where(
-                DocNoSequence.project_id == project_id,
-                DocNoSequence.template_id == template_id,
-                DocNoSequence.scope_key == scope_key,
-            ).with_for_update()
+            build_sequence_for_update_stmt(project_id, template_id, scope_key)
         )).scalar_one_or_none()
         if row is None:
             raise SequenceNotFoundError(f"未找到 scope={scope_key}")

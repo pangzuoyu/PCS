@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 158 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 159 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（45 条）⇒ ⇒ **已关闭**的 158 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（49 条）⇒ ⇒ **已关闭**的 159 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -48,7 +48,11 @@
 | `TODO-109` | 🟡 | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 |
 | `TODO-110` | 🟡 | `CreateStreamRequest.payload` 与 state-points body 是**裸 object** ⇒ 前端拿不到具名类型 |
 | `TODO-111` | 🟡 | 物流详情三个端点的响应是**裸 dict / 裸 object 数组** ⇒ 前端手写本地类型 |
-| `TODO-119` | 🟢 | 加锁读只泛化了**物流**一种记录型表 |
+| `TODO-230` | 🟠 | `sign_step` 的 `deliverable.sign_status` 闸读的是**陈旧**行 |
+| `TODO-231` | 🟡 | `next_value` 对**不存在**的行加锁 ⇒ 撞唯一约束 ⇒ 500 |
+| `TODO-232` | 🟢 | `_locked_select` 假定记录型表是**单列**主键 |
+| `TODO-233` | 🟢 | `sign_step` **先锁后查归属** ⇒ 与「访问检查早于加锁」相悖 |
+| `TODO-234` | 🟢 | `app/db` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 |
 | `TODO-128` | 🟡 | 全测试迁移到 `strict_client` —— 默认 client **测不到守卫缺陷** |
 | `TODO-129` | 🟡 | 物流面**之外**的模块守卫覆盖审计 |
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
@@ -652,22 +656,97 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
 
 **归属**：下一批（契约面统一收口时一并做 · 与 TODO-110 同族）。
 
-## TODO-119: 加锁读只泛化了**物流**一种记录型表 🟢
+## TODO-230: `sign_step` 的 `deliverable.sign_status` 闸读的是**陈旧**行 🟠
 
-**现状**（2026-11-03 · P9B-3b · D4 裁决 A 明确**不**在本批做通用化）：
-本批把「加锁读」抽成了 `app/services/stream_service.py::
-select_stream_for_update()`（物流专用），但仓里还有别的记录型表各自写着
-自己的加锁读（如 `app/api/v1/records_actions.py::_locked_select`，锁的是
-`PipingResult`，**模型泛型**版本）。
+**证据**（2026-12-06 · TODO-119 收口时实测）：
 
-⚠️ **为什么不现在通用化**：通用化要么泛型化（typing 复杂度上升）要么参数化
-（可读性下降），且**未来两个模块的需求可能分叉**（有的表要 `populate_existing`，
-有的可能不要）⇒ 违背「不为未来可能的复用现在就做通用化」。
+- `app/api/v1/deliverables.py:341` ⇒ `DeliverableService.get_or_404(...)`
+  ⇒ ⇒ ⇒ 内部是 `db.get(Deliverable, ...)`（`app/services/deliverable_service.py:272`）
+  ⇒ ⇒ ⇒ **实体进 identity map**；
+- `app/services/deliverable_service.py:864` ⇒ `sign_step` 里的
+  `if deliverable.sign_status != DeliverableSignStatus.PENDING:` 读的
+  **就是那个 identity-map 里的对象** ⇒ ⇒ ⇒ **从不重查**；
+- ⚠️ **`Deliverable` 行从来不被加锁**（本仓 4 处加锁读锁的是
+  `Stream` / 记录型表当前行 / `DeliverableVersion` / `DocNoSequence`）
+  ⇒ ⇒ ⇒ **这条闸与它守护的写操作之间没有原子性**。
 
-**建议**：等 `select_stream_for_update` 在 **2~3 批**里稳定后，再评估抽到
-`app/db/locking.py`（届时两个模块的需求是否一致已有答案）。
+⇒ ⇒ ⇒ 并发下另一个事务若把交付物推进到 `APPROVED` / 退回成 `DRAFT`，
+本请求**仍**按旧的 `PENDING` 放行 ⇒ ⇒ ⇒ ⇒ **在已被退回的交付物上继续签署**。
 
-**归属**：再下一批或独立 ADR（不急）。
+⚠️ **TODO-119 给 `DeliverableVersion` 加锁 + `populate_existing` 修不了它**
+⇒ ⇒ ⇒ 因为被读陈旧的是**另一张表**（`Deliverable`）⇒ ⇒ ⇒ ⇒ 需**单独**修。
+
+**为什么本批不做**：修它要**给 `Deliverable` 行也加锁** ⇒ ⇒ ⇒ 那是
+**锁序变更**（`Deliverable` 与 `DeliverableVersion` 的加锁顺序）⇒ ⇒ ⇒
+可能引入**死锁** ⇒ ⇒ ⇒ ⇒ 属**行为变更** ⇒ ⇒ ⇒ ⇒ 须单独批 + 并发用例。
+
+**建议**：① 先把「先锁后查归属」的顺序问题（`TODO-233`）一起裁决
+⇒ ⇒ ⇒ ② 再决定 `Deliverable` 行要不要锁 / 用 `populate_existing` 重读
+⇒ ⇒ ⇒ ③ 配 **PG 车道**并发用例（两个连接 · 真库）判「第二个签署者被拒」。
+
+## TODO-231: `next_value` 对**不存在**的行加锁 ⇒ 撞唯一约束 ⇒ 500 🟡
+
+**证据**（2026-12-06 · TODO-119 收口时实测）：
+
+- `app/services/numbering_service.py::next_value` ⇒ 先
+  `SELECT ... FOR UPDATE` 那个 `(project_id, template_id, scope_key)` 行
+  ⇒ ⇒ ⇒ **行不存在 ⇒ 锁不到任何东西**（`FOR UPDATE` 锁的是**已存在的行**）；
+- ⇒ ⇒ ⇒ `row is None` ⇒ `add()` + `flush()` ⇒ ⇒ ⇒ **两个并发首调**
+  ⇒ ⇒ ⇒ ⇒ **都**走到 `add()` ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ `uq_doc_no_sequences_proj_template_scope`
+  撞唯一约束 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ `IntegrityError`；
+- ⚠️ **`IntegrityError` 没有被捕获** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 冒到 API 层 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **500**。
+
+⇒ ⇒ ⇒ 而 `numbering_service.py` **import 了** `IntegrityError`
+⇒ ⇒ ⇒ ⇒ 但**只**用于 `get_or_create_change_notice_template`（模板那侧）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **序列这条路径没兜**。
+
+**建议**：① 捕获 `IntegrityError` ⇒ 回滚该 savepoint ⇒ 重读那行 ⇒ 重试
+（`get_or_create_change_notice_template` 已有类似形状 ⇒ 可照抄）
+⇒ ⇒ ⇒ ② 或改用 `INSERT ... ON CONFLICT DO UPDATE RETURNING`
+⇒ ⇒ ⇒ ③ 配 **PG 车道**并发用例（两个连接 · 同一 scope 的首调）。
+
+## TODO-232: `_locked_select` 假定记录型表是**单列**主键 🟢
+
+**证据**（2026-12-06 · TODO-119 收口时实测）：
+
+- `app/api/v1/records_actions.py::_locked_select` ⇒
+  `pk = model.__mapper__.primary_key[0]` ⇒ ⇒ ⇒ **只取第 0 列**；
+- ⇒ ⇒ ⇒ 复合主键的表 ⇒ ⇒ ⇒ `pk == record_id`（**UUID** vs **元组**）⇒ ⇒ ⇒
+  **静默锁不到行**（`FOR UPDATE` 变成全表锁）或直接类型错。
+
+⚠️ **当前潜伏非现行**：已核 `RECORD_TYPE_REGISTRY` 的 **22 个**模型
+**全部**是单列主键 ⇒ ⇒ ⇒ 所以今天是**潜伏**的。
+
+**建议**：① 加一条断言「注册表里每个模型 `len(primary_key) == 1`」
+⇒ ⇒ ⇒ ② 将来引入复合主键的记录型表时**这条断言会红** ⇒ ⇒ ⇒
+③ 或改成用 `inspect(model).identity` 从 `record_id` 反推全部 PK 列。
+
+## TODO-233: `sign_step` **先锁后查归属** ⇒ 与「访问检查早于加锁」相悖 🟢
+
+**证据**（2026-12-06 · TODO-119 收口时实测）：
+
+- `app/services/deliverable_service.py::sign_step` ⇒ 先
+  `SELECT ... FOR UPDATE` 锁 `DeliverableVersion` ⇒ ⇒ ⇒ **之后**才判
+  `version.deliverable_id != deliverable_id` ⇒ ⇒ ⇒ ⇒ 归属检查落在**锁窗口内**；
+- ⇒ ⇒ ⇒ 与 `app/services/stream_batch_service.py:258` 修过的那个问题
+  （「锁序侧信道」+ 守卫查询落在锁窗口内）**同形**。
+
+⇒ ⇒ ⇒ 与 `TODO-230` 是**同一处**的两面 ⇒ ⇒ ⇒ ⇒ 建议**同批**裁决。
+
+## TODO-234: `app/db` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 🟢
+
+**证据**（2026-12-06 · TODO-119 收口时实测）：
+
+- `tests/architecture/test_imports.py:19` ⇒ `LAYERS = ("api", "services", "models", "core")`
+  ⇒ ⇒ ⇒ **`app/db` 不在受管层里**；
+- ⇒ ⇒ ⇒ `app/db/*` 可以 import 任何东西 ⇒ ⇒ ⇒ ⇒ 包括 `core`（合法）
+  **与 `api`/`services`（也合法，但不受管）**；
+- ⚠️ 本批新增 `app/db/locking.py`（零 `app.*` import ⇒ 本身没问题）
+  ⇒ ⇒ ⇒ 但**机制**上「`app/db` 是不受管区」这件事**一直存在**。
+
+**建议**：把 `db` 加进 `LAYERS`（`db → core` 合法 · `core → db` 禁止）
+⇒ ⇒ ⇒ ⇒ 需要先核 `app/db/session.py` 现有的 import 面（它已经 import `core`）
+⇒ ⇒ ⇒ ⚠️ 别一次性加太多层 ⇒ ⇒ ⇒ ⇒ 先加 `db` 一层即可。
 
 ## TODO-128: 全测试迁移到 `strict_client` —— 默认 client **测不到守卫缺陷** 🟡
 
@@ -1540,7 +1619,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（158 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（159 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1705,3 +1784,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-227` | `seed_e2e_flows.py --reset` 在**真 PG** 上**必炸** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **根因**：`_delete_own_rows` 用的是一份**手抄**的表清单 + 手抄顺序 ⇒ ⇒ ⇒ **既漏表**（`pms_items` 引用 `projects` ⇒ 不在清单里）**又顺序错** ⇒ ⇒ ⇒ 真库一删就炸（`fk_pms_items_project_id_projects`）⇒ ⇒ ⇒ ⇒ 而这条路径**从没被跑到过**（E2E 车道**不走** `--reset` ⇒ 它在隔离 schema 自己灌种子）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **没人知道它坏了** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **修法**：把 `clean_e2e_residue.py` 那套**已验证**的机制抽成**共用核心** `scripts/_purge.py`（从 ORM metadata 推导「哪些表引用了目标」⇒ **广度扩散** ⇒ **拓扑排序** ⇒ **断环**）⇒ ⇒ ⇒ 两个脚本**同一套实现** ⇒ ⇒ ⇒ 不会「一边手抄、一边手抄」⇒ ⇒ ⇒ ⚠️ **`users` 表受保护**（`protected_tables`）⇒ ⇒ ⇒ `user_id` 是**派生值**⇒ ⇒ ⇒ 与真实 LDAP 账号**完全相同** ⇒ ⇒ ⇒ 按 id 删 = **删真实账号** ⇒ ⇒ ⇒ ⇒ 只删它的**授权行** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **守卫 4 例**：默认车道 3 例（功能：那句挡住项目删除的 `pms_items` 行**被删掉**且**不炸** · `users` 幸存 · 两个脚本**共用**核心 · 手抄清单不许回来）+ **PG 车道 1 例**（**真 PG** 的外键强制真的生效 ⇒ 派生顺序被 PG 接受 ⇒ 整个测试**回滚** ⇒ ⇒ ⇒ ⇒ **共享库零残留**（实测 `pms_items`/`users`/`projects`/`workspaces` 四处**都是 0**）⇒ ⇒ ⇒ ⇒ **变异验证**：把旧的手抄清单放回去 ⇒ ⇒ ⇒ `sqlite3.IntegrityError: FOREIGN KEY constraint failed` ⇒ ⇒ ⇒ 还原后全绿） | 2026-12-02 |
 | `TODO-229` | 全端点的 **422 契约写错了**（运行时是 `ErrorResponse` 信封 · 契约写的是 FastAPI 的 `HTTPValidationError`） ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **全局后处理**（路线②）⇒ 新模块 `app/core/openapi_envelope.py` ⇒ `install_error_envelope_openapi(app)` **包一层** `app.openapi()` ⇒ 把「有 `requestBody` 或 `parameters`」的操作的 422 **就地**换成 `ErrorResponse` ⇒ ⇒ ⇒ ⚠️ **不照抄** `FastAPI.openapi()` 的元数据参数（那是解法文档点名的**隐藏代价**：框架升级会**静默漂**）⇒ ⇒ ⇒ ⇒ 改为**调用框架自己的** `app.openapi()`（原始绑定方法）⇒ **全部元数据由框架负责** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **框架升级不会漂** ⇒ ⇒ ⇒ ⇒ **判据从 spec 自己读**（`requestBody` / `parameters`）⇒ 不用维护端点清单 ⇒ ⇒ ⇒ ⇒ 新增端点**自动**被覆盖 ⇒ ⇒ ⇒ ⇒ **不改**声明了 `4XX`/`default` 的操作（框架语义）· **不改**人写的 422 描述（只补 schema） ⇒ ⇒ ⇒ ⇒ 实测：330 个 422 全部引用 `ErrorResponse`（改前 **299** 个引用 `HTTPValidationError`）⇒ ⇒ ⇒ ⇒ **除 422 外 spec 逐字未变**（前后 diff 校验）⇒ ⇒ ⇒ **守卫 5 例**（`tests/api/v1/test_openapi_error_envelope.py`）：① 有输入的操作 ⇒ 422 必须引用 `ErrorResponse`（**下限 300** ⇒ 判据不许空跑）② **反向断言**「没有操作还引用 `HTTPValidationError`」③ `ErrorResponse` 必须在 `components.schemas`（否则 `$ref` 悬空）④ ⚠️ **发布出去的 spec == 框架原始 spec + 我们的改写**（⇒ 同时证明「没动别的」+「没照抄元数据参数」）⑤ **运行时 ↔ 契约**：真打一个 422 ⇒ 响应体字段**就是**契约里那个信封的字段 ⇒ ⇒ ⇒ ⇒ **变异验证** 2 处：不安装后处理 ⇒ 4 例红 · 改写函数空转 ⇒ 4 例红 ⇒ ⇒ ⇒ ⇒ 契约产物已重生成（`openapi.json` · `openapi.snapshot.json` · `api.d.ts` · **baseline 已滚**）⇒ ⇒ ⇒ ⇒ 前端 typecheck / lint clean · **1169 passed** ⇒ ⇒ ⇒ ⇒ **A-08 契约闸 exit 0**（裸载荷 71 = 基线）· 模块依赖图已重生成） | 2026-12-02 |
 | `TODO-045` | `StrictColumns` 的数组形式不校验「段间路径」（🟡 已知边界，2026-10-19） ⇒ ⇒ ⇒ ✅ 已闭（2026-12-05 · **边界关闭 + 覆盖面补齐**（两件事一起做） ⇒ ⇒ ⇒ **① 边界**：新 `path()`（**逐层 `keyof` 推导** · 零 `as`）⇒ `path(r,'mid','name')` ⇒ `name` 必须 ∈ `keyof T['mid']` ⇒ ⇒ ⇒ 「**段名合法但路径不存在**」⇒ **类型错误** ⇒ ⇒ ⇒ ⇒ `StrictColumn.dataIndex` **不再接受裸数组**（`DeepKeys<T>|[DeepKeys<T>]|PathTupleOf<T>`） ⇒ ⇒ ⇒ 裸数组（写错 / 路径不存在）**都红** ⇒ ⇒ ⇒ ⇒ ⚠️ 标记里带 `T` ⇒ 「拿错对象去 path()」也红 ⇒ ⇒ ⇒ **② 覆盖面**（**这才是实测发现的真问题**）：全仓**全部 8 处**嵌套 `dataIndex`（`PsvComputePage` 4 处 + `StreamLineageTab` 4 处）**根本没用** `StrictColumns` ⇒ ⇒ ⇒ 它们的 `dataIndex` 是 antd 的 `string|string[]` ⇒ ⇒ ⇒ **写错一个段名完全静默** ⇒ ⇒ ⇒ ⇒ **与 bug-180 同形**（整列在生产上是空的）⇒ ⇒ ⇒ ⇒ 那两个文件**纳入闸下** ⇒ ⇒ ⇒ ⇒ ⚠️ **antd 自己的类型救不了**（探针实测：`DataIndex<T>` 含 `(SpecialString<T>|number)[]` ⇒ 任意 `string[]` 合法 ⇒ ⇒ ⇒ ⇒ **必须自己写闸**）⇒ ⇒ ⇒ ⇒ **③ 棘轮**（**覆盖面要另有一条闸**）：src/ 里不许有「裸的嵌套数组」`dataIndex`（源码扫描 · **先剥注释**）⇒ ⇒ ⇒ ⇒ 否则下一个嵌套列又从闸外溜进来 ⇒ ⇒ ⇒ ⇒ **守卫 15 例**（`tests/types/strictColumns.test.ts`）⇒ ⇒ ⇒ ⇒ ⚠️ 原「已知边界：抓不住」那条用例**保留但翻转**（条目要求「别当重复而删掉」）⇒ ⇒ ⇒ ⇒ **变异验证 3 处**：退回宽松 `dataIndex` ⇒ tsc 红 · 放松 `path()` 逐层约束 ⇒ tsc 红（`@ts-expect-error` 变未使用）· 生产站点退回裸数组 ⇒ tsc 红 **且** 棘轮红 ⇒ ⇒ ⇒ ⇒ 前端 typecheck / lint clean · **132 files / 1173 passed**（+4）· 浏览器回归：/psv 与 /sim/streams/s-101（血缘 Tab）渲染正常 · 控制台无 error · **410 请求全 2xx**（无 404） ⇒ ⇒ ⇒ ⇒ **解法文档**：`docs/solutions/frontend-issues/type-gate-only-covers-what-is-under-it.md`） | 2026-12-05 |
+| `TODO-119` | 加锁读只泛化了**物流**一种记录型表 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-06 · **触发条件已兑现**（`select_stream_for_update` 自 2026-11-03 `252f25a2` 起正文一次没改 · 此后 12+ 批）⇒ ⇒ ⇒ **实测发现真问题更大**：不是「要不要通用化」，而是 **4 处加锁读里 2 处正在违反站着的铁律**（`.wolf/cerebrum.md:478` · C-1 / bug-2122：「凡 `with_for_update()` 的 select 都必须加 `populate_existing=True`」）⇒ ⇒ ⇒ 漏的是 `deliverable_service.sign_step`（内联）+ `numbering_service.next_value`/`reset`（内联）⇒ ⇒ ⇒ **今天无害**（没人预读过那两行）⇒ ⇒ ⇒ **但离 C-1 只差一次预读** ⇒ ⇒ ⇒ ⇒ 而 C-1 的后果是「行锁形同虚设 ⇒ 并发两次都成功」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **分叉本身就是缺陷**（4 处各写各的 ⇒ 下一个人照抄第 3/4 处 ⇒ 铁律就破 ⇒ 而**没有任何东西会红** ⇒ 今天 2 处漏了就是这么漏的）⇒ ⇒ ⇒ **落地**：① **共用核心** `app/db/locking.py::apply_row_lock`（两个子句**绑死** · **不提供**「只加锁不 populate」的开关 · 零 `app.*` import ⇒ 不新增分层边）② **4 处全部迁移**（站点 3/4 顺带**抽具名 builder** ⇒ `.wolf/cerebrum.md:1016` 要求方言级断言打**生产语句** ⇒ 各站点**保留自己的查询形状** ⇒ **差异在「条件」不在「锁机制」** · 用户 2026-12-06 裁决）③ **棘轮** `tests/architecture/test_no_hand_rolled_for_update.py`（`app/` 里**唯一**能写 `with_for_update()` 的地方是核心 · 手写一条 ⇒ 立刻红 · 含裸 SQL `text("... FOR UPDATE")`）⇒ ⇒ ⇒ **铁律由「结构」保证，不靠人记住** ⇒ ⇒ ⇒ **守卫新增 24 例**（核心单元 7 · 棘轮 7 含 4 条负控 · 站点 3 的 4 含**陈旧读行为** · 站点 4 的 6 含复合 WHERE · 站点 2 **补** 1 条 `populate_existing`）⇒ ⇒ ⇒ **变异验证 6 处实测全红**（核心去 populate_existing 8 红 · 核心去 with_for_update 8 红 · 站点 3 绕过核心 3 红 · 站点 4 绕过核心 4 红 · `app/` 手写一条 ⇒ 棘轮红 · 站点 2 去 populate_existing 2 红）⇒ ⇒ ⇒ **本批只登记不做**（不夹带行为变更）⇒ **另立** `TODO-230`（`sign_step` 的 `deliverable.sign_status` 闸读**陈旧**行 ⇒ **真缺陷** · 本批给 Version 加锁**修不了它** · 修它要动**锁序** ⇒ 可能死锁）· `TODO-231`（`next_value` 对**不存在**的行加锁无效 ⇒ 并发首调撞唯一约束 ⇒ `IntegrityError` **未捕获** ⇒ **500**）· `TODO-232`（`_locked_select` 假定**单列** PK · 已核 22 个模型全是单列 ⇒ **潜伏非现行**）· `TODO-233`（`sign_step` **先锁后查归属** ⇒ 与 `stream_batch_service.py:258` 修过的**同形**）· `TODO-234`（`app/db` 不在 `test_imports.py` 的 `LAYERS` 里）⇒ ⇒ ⇒ ⚠️ **另记**：`numbering_service.reset()` 在 `app/` **无调用方**（只有测试用）⇒ 本批**仍迁移**它 ⇒ 免得它成为下一个人抄错的模板） | 2026-12-06 |

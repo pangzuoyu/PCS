@@ -44,6 +44,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.db.locking import apply_row_lock
 from app.models.enums import StateTransition, StreamSignStatus
 from app.models.project import Stream, StreamStatePoint
 from app.schemas.stream import (
@@ -102,13 +103,12 @@ def build_stream_for_update_stmt(stream_id: uuid.UUID):
     ⚠️ 若把 select 写在执行函数里，测试只能**照抄**一遍 ⇒ 照抄的那份与生产
     代码可以各改各的 ⇒ 删掉锁 / 删掉 populate_existing，测试照样绿
     （与 `app/api/v1/records_actions.py::_locked_select` 同一个道理）。
+
+    ⚠️ **加锁 + `populate_existing` 由共用核心 `apply_row_lock` 一并施加**
+    （TODO-119）⇒ ⇒ ⇒ 本仓**唯一**能写 `with_for_update()` 的地方是
+    `app/db/locking.py` ⇒ ⇒ ⇒ 铁律（C-1）由**结构**保证，不靠人记住。
     """
-    return (
-        select(Stream)
-        .where(Stream.stream_id == stream_id)
-        .with_for_update()
-        .execution_options(populate_existing=True)
-    )
+    return apply_row_lock(select(Stream).where(Stream.stream_id == stream_id))
 
 
 async def select_stream_for_update(

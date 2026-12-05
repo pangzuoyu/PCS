@@ -574,6 +574,22 @@ async def test_locking_select_emits_for_update_on_postgres():
     assert "FOR UPDATE" in sql, sql
 
 
+async def test_locking_select_sets_populate_existing():
+    """⚠️ **单独**断言 `populate_existing` —— 它是 **C-1 的修复点**（TODO-119）。
+
+    ⚠️ 删掉它 ⇒ SQLite 上**行为看着正常**（方言省略 `FOR UPDATE`）
+    ⇒ ⇒ ⇒ 上面那条**照样绿** ⇒ ⇒ ⇒ ⇒ 「删掉 `populate_existing`」在套件里
+    **完全不可见** ⇒ ⇒ ⇒ ⇒ 而那正是 bug-2122 的根因
+    （行锁形同虚设 ⇒ 并发两次都成功）。
+
+    ⇒ ⇒ ⇒ 必须**单独**钉一条。
+    """
+    from app.api.v1.records_actions import _locked_select
+
+    stmt = _locked_select(PipingResult, uuid.uuid4())
+    assert stmt.get_execution_options().get("populate_existing") is True
+
+
 async def test_write_paths_request_row_lock(
     client, auth, db_session, project_id, workspace, monkeypatch
 ):
