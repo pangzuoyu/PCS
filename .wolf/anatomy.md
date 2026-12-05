@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-02T11:52:11.755Z
-> Files: 1600 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-05T03:15:10.846Z
+> Files: 1603 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -193,6 +193,7 @@
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-4.md` — QA 报告 —— PCS 后端 + 前端 · **TODO 清理批 4**（2026-12-02） (~729 tok)
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-5.md` — QA 报告 —— PCS 后端 · **TODO 清理批 5**（2026-12-02） (~652 tok)
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-6.md` — QA 报告 —— PCS 后端 · **TODO 清理批 6 + 批 7**（2026-12-02） (~1238 tok)
+- `qa-report-pcs-backend-2026-12-05-todo-229.md` — QA 报告 —— PCS 后端 · TODO-229 闭合批 (~1005 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -660,7 +661,7 @@
 ## docs/solutions/framework-integration-issues/
 
 - `arq-028-worker-silent-failure-modes.md` — ARQ 0.28 worker: five silent failure modes from misread framework semantics (~1515 tok)
-- `openapi-422-shape-must-match-the-runtime-envelope.md` — 契约里的 **422 形状**必须与**运行时**一致 —— FastAPI 的默认值**不是**你的信封 (~1016 tok)
+- `openapi-422-shape-must-match-the-runtime-envelope.md` — 契约里的 **422 形状**必须与**运行时**一致 —— FastAPI 的默认值**不是**你的信封 (~1338 tok)
 - `serialization-must-go-through-the-response-model.md` — 序列化**必须走声明好的响应模型** —— 否则字段会**静默**少掉 (~739 tok)
 
 ## docs/solutions/frontend-issues/
@@ -1458,7 +1459,7 @@
 
 ## pcs-backend/app/
 
-- `main.py` — FastAPI 应用入口（lifespan + 路由挂载 + 异常处理器注册）。 (~2890 tok)
+- `main.py` — FastAPI 应用入口（lifespan + 路由挂载 + 异常处理器注册）。 (~3276 tok)
 
 ## pcs-backend/app/api/
 
@@ -1533,6 +1534,7 @@
 - `db_guard.py` — 目标库白名单守卫 —— E2E 车道 / 种子脚本（P10-B 评审 #8 · P1）。 (~1183 tok)
 - `errors.py` — FastAPI 全局异常处理器 + 统一 PcsError 信封。 (~3688 tok)
 - `metrics.py` — Prometheus 指标（**exporters**）—— P10-C · T1a（exporters）· 计划 `docs/superpowers/plans/2026-11-23-p10-c-d (~2076 tok)
+- `openapi_envelope.py` — 契约里的 **422 形状**必须与**运行时**一致（TODO-229）。 (~1816 tok)
 - `outbound_ai_client.py` — **唯一**允许调 AI 端点的出口（P10-A · Task T8）。 (~716 tok)
 - `security.py` — JWT 编解码 + 密码哈希 + JTI 吊销。HS256，密钥由 Settings.secret_key 提供。 (~1249 tok)
 
@@ -1823,6 +1825,7 @@
 - `test_meta.py` — Meta API 测试（P4.5 P45-0-4 / P45-0-4.5 V1.1）。 (~3128 tok)
 - `test_metrics_endpoint.py` — `/metrics` 端点的守卫（P10-C · T1a（exporters）· 计划 `docs/superpowers/plans/2026-11-23-p10-c-deploy-observab (~1425 tok)
 - `test_notification_list_budget.py` — P9A 收口：通知列表的 500ms 预算（ADR-0049 §③ / SPEC §7.2「待办/通知 ≤500ms」）。 (~1813 tok)
+- `test_openapi_error_envelope.py` — **全端点**的 422 契约形状必须与**运行时**一致（TODO-229 · 全局守卫）。 (~1815 tok)
 - `test_p9a_dlv_011_authorization.py` — P9A-DLV-011 新端点的**项目授权**测试（评审 I-6）。 (~2299 tok)
 - `test_pipe_line_list.py` — **管道一览表端点**（`GET /projects/{project_id}/pipe-line-list`）—— P10-C · T2。 (~1725 tok)
 - `test_pms_bedd_api.py` — PMS / BEDD 端点（P10-H · T2 · TODO-195）。 (~3304 tok)
@@ -2518,7 +2521,7 @@
 - `check_todo_ledger.py` — ParseProblem: parse_ledger, check (~3035 tok)
 - `sast_exemptions.json` (~232 tok)
 - `scan_image_vulns.py` — python_packages, debian_packages, debian_release, osv_query (~3892 tok)
-- `slim_todos.py` — TODOS.md 瘦身 —— 把**已关闭**的条目搬进归档文件，正文只留**还开着**的。 (~4121 tok)
+- `slim_todos.py` — TODOS.md 瘦身 —— 把**已关闭**的条目搬进归档文件，正文只留**还开着**的。 (~4432 tok)
 
 ## spec/
 
