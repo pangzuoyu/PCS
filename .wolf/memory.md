@@ -4825,3 +4825,21 @@
 | 19:06 | Edited pcs-backend/scripts/clean_e2e_residue.py | modified _main() | ~88 |
 | 19:07 | Edited pcs-backend/tests/scripts/test_clean_e2e_residue.py | added 1 import(s) | ~67 |
 | 19:52 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-02-todo-227.md | — | ~795 |
+| 19:54 | Created pcs-backend/app/core/openapi_envelope.py | — | ~1589 |
+| 19:54 | Edited pcs-backend/app/main.py | expanded (+8 lines) | ~147 |
+| 19:54 | Edited pcs-backend/app/main.py | added 1 import(s) | ~52 |
+| 19:54 | Edited pcs-backend/app/main.py | 4→5 lines | ~59 |
+| 19:55 | Created pcs-backend/tests/api/v1/test_openapi_error_envelope.py | — | ~1763 |
+| 19:56 | Edited pcs-backend/app/core/openapi_envelope.py | modified _has_input() | ~270 |
+| 19:56 | Edited pcs-backend/tests/api/v1/test_openapi_error_envelope.py | 11→13 lines | ~128 |
+| 20:02 | Edited scripts/slim_todos.py | expanded (+9 lines) | ~186 |
+| 20:03 | Edited pcs-backend/app/core/openapi_envelope.py | 4→4 lines | ~123 |
+| 20:03 | Edited pcs-backend/app/core/openapi_envelope.py | 4→8 lines | ~124 |
+| 20:03 | Edited docs/solutions/framework-integration-issues/openapi-422-shape-must-match-the-runtime-envelope.md | modified openapi_with_error_envelope() | ~461 |
+| 20:03 | Edited docs/solutions/framework-integration-issues/openapi-422-shape-must-match-the-runtime-envelope.md | expanded (+7 lines) | ~193 |
+| 15:12 | Session end: 25 writes across 9 files (_purge.py, clean_e2e_residue.py, test_clean_e2e_residue.py, qa-report-pcs-backend-2026-12-02-todo-227.md, openapi_envelope.py) | 9 reads | ~11587 tok |
+| 11:11 | Edited pcs-backend/tests/api/v1/test_openapi_error_envelope.py | modified test_runtime_422_body_is_the_contract_envelope() | ~341 |
+| 11:14 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-05-todo-229.md | — | ~1072 |
+| 11:15 | Edited pcs-backend/app/core/openapi_envelope.py | expanded (+9 lines) | ~127 |
+| 12:07 | Session end: 28 writes across 10 files (_purge.py, clean_e2e_residue.py, test_clean_e2e_residue.py, qa-report-pcs-backend-2026-12-02-todo-227.md, openapi_envelope.py) | 11 reads | ~13203 tok |
+| 18:07 | **TODO-229 闭合**（第 69 轮）：全端点 422 契约形状与运行时对齐 —— 新模块 `app/core/openapi_envelope.py`（**路线②：后处理 spec** · 不照抄框架元数据参数 ⇒ 调框架自己的 `app.openapi()` 再包一层）⇒ 330 个 422 全部引用 `ErrorResponse`（改前 299 引用 `HTTPValidationError`）· **除 422 外 spec 逐字未变** · 守卫 5 例 + 变异 3 处 · 闸门拦下两处（自建 ASGI client ⇒ strict_client 棘轮红；`slim_todos.py` 与 `check_todo_ledger.py` 计数正则不同 ⇒ 台账闸 C2 红）⇒ 台账 46 开 / 157 闭 | pcs-backend/app/core/openapi_envelope.py · app/main.py · tests/api/v1/test_openapi_error_envelope.py · tests/scripts/test_check_todo_ledger.py · scripts/slim_todos.py · TODOS.md · docs/solutions/…/openapi-422-shape-…md · .wolf/{cerebrum.md,buglog.json} | 四车道全绿（默认 6384 · PG 53 · E2E 40 · 视觉 4）· 前端 typecheck/lint clean + 1169 · A-08（baseline 已滚）/ 文档闸 / SAST / 镜像扫描 / 告警规则 全 exit 0 · 浏览器回归 209 请求全 2xx · commit `fd82abe2` · **未 push** | ~260k |

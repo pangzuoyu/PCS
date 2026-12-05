@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-02T11:52:11.755Z",
-    "fileCount": 1600,
+    "lastScanned": "2026-12-05T03:15:10.846Z",
+    "fileCount": 1603,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "964a4237a87a4992d599c68d7b35a0020cbb142efeb9e62149db4b7fe77ecbc9",
-    "storeUpdatedAt": "2026-12-02T11:52:11.782Z",
-    "rootHash": "c85a9601ff10ff8a"
+    "renderedHash": "da93f305f17cbe065ebd352e3de802c63bf28dcf509054c1fd6fc462b0edb307",
+    "storeUpdatedAt": "2026-12-05T03:15:10.860Z",
+    "rootHash": "41d12eb8f94b629a"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -32328,54 +32328,54 @@
     },
     "pcs-backend/app/main.py": {
       "description": "FastAPI 应用入口（lifespan + 路由挂载 + 异常处理器注册）。",
-      "tokens": 2890,
-      "hash": "f3733894af4c66e5",
-      "size": 13355,
-      "mtimeMs": 1794525572913.9922,
-      "updatedAt": "2026-11-12T23:19:32.960Z",
+      "tokens": 3276,
+      "hash": "47121b122f502bb4",
+      "size": 15280,
+      "mtimeMs": 1796212490964.43,
+      "updatedAt": "2026-12-02T11:54:51.026Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_iter_mounted_paths",
           "kind": "fn",
-          "startLine": 36,
-          "endLine": 62,
+          "startLine": 39,
+          "endLine": 65,
           "tokens": 305
         },
         {
           "name": "assert_mock_auth_not_exposed",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 93,
+          "startLine": 66,
+          "endLine": 96,
           "tokens": 369
         },
         {
           "name": "_validate_ai_startup_config",
           "kind": "fn",
-          "startLine": 94,
-          "endLine": 126,
+          "startLine": 97,
+          "endLine": 129,
           "tokens": 312
         },
         {
           "name": "lifespan",
           "kind": "fn",
-          "startLine": 127,
-          "endLine": 187,
-          "tokens": 716
+          "startLine": 130,
+          "endLine": 196,
+          "tokens": 794
         },
         {
           "name": "_close_redis_connections",
           "kind": "fn",
-          "startLine": 188,
-          "endLine": 215,
+          "startLine": 197,
+          "endLine": 224,
           "tokens": 272
         },
         {
           "name": "create_app",
           "kind": "fn",
-          "startLine": 216,
-          "endLine": 276,
-          "tokens": 600
+          "startLine": 225,
+          "endLine": 302,
+          "tokens": 859
         }
       ]
     },
@@ -52298,61 +52298,61 @@
     },
     "scripts/slim_todos.py": {
       "description": "TODOS.md 瘦身 —— 把**已关闭**的条目搬进归档文件，正文只留**还开着**的。",
-      "tokens": 4121,
-      "hash": "fc4557f8efda2058",
-      "size": 19875,
-      "mtimeMs": 1796086425646.7493,
-      "updatedAt": "2026-12-01T00:53:45.701Z",
+      "tokens": 4432,
+      "hash": "807026d420e69b4a",
+      "size": 22441,
+      "mtimeMs": 1796212934251.2683,
+      "updatedAt": "2026-12-02T12:02:14.305Z",
       "source": "hook",
       "symbols": [
         {
           "name": "level",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 66,
+          "startLine": 65,
+          "endLine": 73,
           "tokens": 60
         },
         {
           "name": "is_entry",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 73,
+          "startLine": 74,
+          "endLine": 80,
           "tokens": 54
         },
         {
           "name": "extent",
           "kind": "fn",
-          "startLine": 74,
-          "endLine": 82,
+          "startLine": 81,
+          "endLine": 89,
           "tokens": 66
         },
         {
           "name": "is_closed",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 120,
-          "tokens": 396
+          "startLine": 90,
+          "endLine": 134,
+          "tokens": 502
         },
         {
           "name": "strip_generated_blocks",
           "kind": "fn",
-          "startLine": 121,
-          "endLine": 156,
+          "startLine": 135,
+          "endLine": 170,
           "tokens": 313
         },
         {
           "name": "parse_closed_rows",
           "kind": "fn",
-          "startLine": 157,
-          "endLine": 192,
+          "startLine": 171,
+          "endLine": 206,
           "tokens": 382
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 193,
-          "endLine": 419,
-          "tokens": 2431
+          "startLine": 207,
+          "endLine": 443,
+          "tokens": 2552
         }
       ]
     },
@@ -57689,11 +57689,11 @@
     },
     "docs/solutions/framework-integration-issues/openapi-422-shape-must-match-the-runtime-envelope.md": {
       "description": "契约里的 **422 形状**必须与**运行时**一致 —— FastAPI 的默认值**不是**你的信封",
-      "tokens": 1016,
-      "hash": "b159f4890d6c9887",
-      "size": 5914,
-      "mtimeMs": 1796205538032.8943,
-      "updatedAt": "2026-12-02T09:58:58.088Z",
+      "tokens": 1338,
+      "hash": "47b341a3b8c7fe86",
+      "size": 7950,
+      "mtimeMs": 1796213030682.917,
+      "updatedAt": "2026-12-02T12:03:50.762Z",
       "source": "hook"
     },
     "docs/solutions/workflow-patterns/new-module-must-regenerate-the-generated-docs.md": {
@@ -57871,6 +57871,142 @@
       "size": 4472,
       "mtimeMs": 1796212331680.4417,
       "updatedAt": "2026-12-02T11:52:11.755Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/core/openapi_envelope.py": {
+      "description": "契约里的 **422 形状**必须与**运行时**一致（TODO-229）。",
+      "tokens": 1816,
+      "hash": "d269d9f9755f1d4b",
+      "size": 8794,
+      "mtimeMs": 1796440510796.137,
+      "updatedAt": "2026-12-05T03:15:10.845Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_has_input",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 80,
+          "tokens": 75
+        },
+        {
+          "name": "_is_default_validation_response",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 94,
+          "tokens": 134
+        },
+        {
+          "name": "_error_response_422",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 102,
+          "tokens": 72
+        },
+        {
+          "name": "rewrite_validation_responses",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 145,
+          "tokens": 497
+        },
+        {
+          "name": "assert_error_response_registered",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 163,
+          "tokens": 190
+        },
+        {
+          "name": "install_error_envelope_openapi",
+          "kind": "fn",
+          "startLine": 164,
+          "endLine": 181,
+          "tokens": 200
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_openapi_error_envelope.py": {
+      "description": "**全端点**的 422 契约形状必须与**运行时**一致（TODO-229 · 全局守卫）。",
+      "tokens": 1815,
+      "hash": "013730e8b28bdda5",
+      "size": 8140,
+      "mtimeMs": 1796440315526.971,
+      "updatedAt": "2026-12-05T03:11:55.580Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_operations",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 54,
+          "tokens": 106
+        },
+        {
+          "name": "_spec",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 61,
+          "tokens": 46
+        },
+        {
+          "name": "_strip_422",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 69,
+          "tokens": 76
+        },
+        {
+          "name": "_response_ref",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 79,
+          "tokens": 98
+        },
+        {
+          "name": "test_every_input_operation_declares_the_envelope_422",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 104,
+          "tokens": 287
+        },
+        {
+          "name": "test_no_operation_references_the_framework_default_shape",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 116,
+          "tokens": 130
+        },
+        {
+          "name": "test_error_response_schema_is_registered",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 129,
+          "tokens": 137
+        },
+        {
+          "name": "test_published_spec_is_the_framework_spec_plus_only_the_422_rewrite",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 160,
+          "tokens": 276
+        },
+        {
+          "name": "test_runtime_422_body_is_the_contract_envelope",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 190,
+          "tokens": 335
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-05-todo-229.md": {
+      "description": "QA 报告 —— PCS 后端 · TODO-229 闭合批",
+      "tokens": 1005,
+      "hash": "f6db79dcaa4f18da",
+      "size": 6278,
+      "mtimeMs": 1796440455958.6702,
+      "updatedAt": "2026-12-05T03:14:16.008Z",
       "source": "hook"
     }
   }

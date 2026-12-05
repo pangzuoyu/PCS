@@ -8146,6 +8146,58 @@
     "ruff",
     "干跑路径"
    ]
+  },
+  {
+   "id": "bug-2272",
+   "timestamp": "2026-12-05T11:01:48.365384+08:00",
+   "severity": "medium",
+   "error_message": "`docs/openapi.json` 里 **299 个端点**的 422 响应体写的是 FastAPI 的 `HTTPValidationError`（`{detail: ValidationError[]}`）⇒ ⇒ ⇒ 而**运行时**返回的是统一错误信封 `ErrorResponse`（`{code, message, detail, trace_id}`）⇒ ⇒ ⇒ 契约描述的 422 与实际返回的 422 **不是同一个形状**",
+   "file": "pcs-backend/app/main.py",
+   "root_cause": "**框架的默认值被应用覆盖了，契约却还留着默认值**：`app/core/errors.py` 注册的 `RequestValidationError` 处理器渲染 `ErrorResponse` 信封，而 FastAPI 的 `get_openapi` 不知道有全局 handler ⇒ ⇒ ⇒ 仍按默认形状生成 422。⚠️ **分叉是静默的**：ORM↔迁移闸看不见 · 前后端 drift 闸看不见（两边用**同一份**生成物）· 裸载荷棘轮也看不见（`ErrorResponse` 不是裸字段）⇒ ⇒ ⇒ **没有任何一道关卡会红**。单端点看「契约有 422」⇒ 像是声明过的 ⇒ 没人去核对**形状**。",
+   "fix": "新模块 `app/core/openapi_envelope.py::install_error_envelope_openapi`（**路线②：后处理 spec**）⇒ ⇒ ⇒ 包一层 `app.openapi()` ⇒ 把「有 `requestBody` 或 `parameters`」的操作的 422 **就地**换成 `ErrorResponse`（判据从 spec 自己读 ⇒ 新增端点**自动**覆盖）⇒ ⇒ ⇒ ⚠️ **不照抄** `FastAPI.openapi()` 的元数据参数（解法文档点名的隐藏代价：框架升级会**静默漂**）⇒ ⇒ ⇒ ⇒ 改为**调用框架自己的** `app.openapi()` 原始绑定方法 ⇒ ⇒ ⇒ ⇒ **全部元数据由框架负责** ⇒ ⇒ ⇒ ⇒ ⇒ **升级不会漂**。不改声明了 `4XX`/`default` 的操作（框架语义）· 不改人写的 422 描述（只补 schema）。实测：330 个 422 全部引用 `ErrorResponse` · **除 422 外 spec 逐字未变**。守卫 5 例 + **变异验证 2 处**（不安装后处理 ⇒ 4 例红 · 改写函数空转 ⇒ 4 例红）",
+   "fix_commit": "fd82abe2",
+   "tags": [
+    "TODO-229",
+    "openapi",
+    "422",
+    "契约",
+    "silent-drift",
+    "false-green"
+   ]
+  },
+  {
+   "id": "bug-2273",
+   "timestamp": "2026-12-05T11:01:48.365384+08:00",
+   "severity": "medium",
+   "error_message": "`[FAIL] TODO 台账不自洽：C2 头部声明「已关闭 156 条」⇒ ⇒ ⇒ 但 closed 表有 **157** 个唯一编号` —— **跑完 `scripts/slim_todos.py --write` 之后**",
+   "file": "scripts/slim_todos.py",
+   "root_cause": "**两个脚本的计数口径不同** ⇒ ⇒ ⇒ `slim_todos.py` 的 `closed_n` 只数 `TODO-\\d+[a-z]?` ⇒ ⇒ ⇒ 而闸门 `check_todo_ledger.py` 的 `ID_RE` 是 `^(TODO-\\d+[a-z]?|bug-\\d+[a-z]?)$`（**含 `bug-`**）⇒ ⇒ ⇒ closed 表里有 `bug-190` 一行 ⇒ ⇒ ⇒ ⇒ 脚本写进头部的是 **156** · 闸门数出来 **157** ⇒ ⇒ ⇒ ⇒ ⇒ **脚本一跑就把闸门跑红**。⚠️ 这不是台账真漂了 ⇒ ⇒ ⇒ 是**生成器与校验器口径不一致** ⇒ ⇒ ⇒ ⇒ 修台账没用（改数字只是把不一致藏到下一次）。",
+   "fix": "把 `slim_todos.py` 的 `closed_n` 口径**对齐闸门的 `ID_RE`**（`TODO-\\d+[a-z]?|bug-\\d+[a-z]?`）⇒ ⇒ ⇒ 头部数字与闸门数的一致。新增守卫 `tests/scripts/test_check_todo_ledger.py::test_slim_todos_counts_bug_ids_like_the_gate`：**实跑**脚本干跑输出里的「累计 N 条」⇒ ⇒ ⇒ 与闸门从**同一份** `TODOS.md` 数出来的 unique 编号数比对 ⇒ ⇒ ⇒ 口径再分叉就红。",
+   "fix_commit": "fd82abe2",
+   "tags": [
+    "TODO-229",
+    "台账",
+    "slim_todos",
+    "口径不一致",
+    "闸门"
+   ]
+  },
+  {
+   "id": "bug-2274",
+   "timestamp": "2026-12-05T11:13:56.017972+08:00",
+   "severity": "low",
+   "error_message": "`tests/test_strict_client_ratchet.py::test_no_new_file_may_build_its_own_client` 红：\"这些文件**自建**了 ASGI client：['api/v1/test_openapi_error_envelope.py']\" —— 本批新增的守卫文件自建了 `AsyncClient(transport=ASGITransport(app=create_app()))`",
+   "file": "pcs-backend/tests/api/v1/test_openapi_error_envelope.py",
+   "root_cause": "为了「真打一个 422」而自建 app + client ⇒ ⇒ ⇒ 但 `tests/test_strict_client_ratchet.py` 把「自建 ASGI client 的文件集合」**冻结**了（判据 = 源码里有 `ASGITransport(`）⇒ ⇒ ⇒ 新增一个就红。⚠️ 这不是误报：自建 client 的守卫用例对 strict_client 棘轮**隐形** ⇒ ⇒ ⇒ 正是棘轮要防的「第三个 client」。",
+   "fix": "改用 conftest 的 `client` fixture 打 422（`POST /api/v1/auth/login` 空体 ⇒ 必填字段缺失 ⇒ 422 · 该端点**不需要认证** ⇒ 不会被 401 抢在前面）⇒ ⇒ ⇒ 运行时侧 = fixture 的 app · 契约侧 = `create_app().openapi()` ⇒ ⇒ ⇒ 两边**不是同一个 app 实例**但**异常处理器是同一套**（`install_exception_handlers` 两边都装）⇒ ⇒ ⇒ docstring 里写明这条边界。⇒ ⇒ ⇒ **教训**：新测试文件要打 HTTP ⇒ ⇒ ⇒ **先看 conftest 有没有现成 fixture**（`client` / `strict_client`）⇒ ⇒ ⇒ 别先自建。",
+   "fix_commit": "fd82abe2",
+   "tags": [
+    "TODO-229",
+    "strict_client",
+    "棘轮",
+    "测试纪律",
+    "conftest"
+   ]
   }
  ]
 }
