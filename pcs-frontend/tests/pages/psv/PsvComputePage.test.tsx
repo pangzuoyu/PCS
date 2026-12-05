@@ -181,6 +181,14 @@ describe('PsvComputePage — 多工况 P5-3-7', () => {
     // 多工况对比表中应有"最大（主导）"标签（对应 CLOSED_VALVE）
     const tableCard = screen.getByTestId('psv-multi-scenario-table-card');
     expect(within(tableCard).getByText('最大（主导）')).toBeTruthy();
+
+    // ⚠️ **嵌套 dataIndex 的取值必须真的到单元格**（2026-12-05 · TODO-045 收口）——
+    //    这 4 条路径现在走 `path()` ⇒ ⇒ ⇒ 若路径写错 ⇒ **单元格是空的**
+    //    ⇒ ⇒ ⇒ 而那正是 bug-180 的形态 ⇒ ⇒ ⇒ ⇒ **必须断言取值本身**，
+    //    不能只断言「标签在」（标签来自 row，不来自 dataIndex）。
+    //    `makeResponse('CLOSED_VALVE', 0.005, 'F')` ⇒ 孔口尺寸 = 'F'
+    //    ⇒ ⇒ ⇒ 它只可能来自 `['result','orifice','selected_size']` 这条路径。
+    expect(within(tableCard).getByText('F')).toBeTruthy();
   }, 15000);
 });
 

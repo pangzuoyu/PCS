@@ -34,6 +34,23 @@
  * antd 的 `dataIndex` 是**可变**数组（`string[]`）。写成 `readonly DeepKeys<T>[]`
  * 会让 `StrictColumns<T>` 不再可赋值给 `ColumnsType<T>`，`Table` 直接报错 ——
  * 那是把闸变成了障碍，人就会去绕它。可赋值性是这套设计的前提，不是巧合。
+ *
+ * ## ⚠️ 嵌套路径必须走 `path()`（2026-12-05 · TODO-045 收口）
+ *
+ * ⚠️ **实测发现（TODO-045 收口时）**：仓里**全部 8 处**嵌套 `dataIndex`
+ * （`PsvComputePage` 4 处 + `StreamLineageTab` 4 处）**压根不在本闸的覆盖范围内**
+ * —— 那两个文件**没用** `StrictColumns` ⇒ ⇒ ⇒ 它们的 `dataIndex` 是
+ * antd 的 `string | string[]` ⇒ ⇒ ⇒ **写错一个段名完全静默**
+ * ⇒ ⇒ ⇒ 而那正是 bug-180 的形态（**整列在生产上是空的**）。
+ *
+ * ⇒ ⇒ ⇒ 两件事一起做（缺一件都不成立）：
+ * ① **覆盖**：那两个文件的列数组改用 `StrictColumns<T>`；
+ * ② **形状**：`dataIndex` 的数组形式**不再接受裸数组** ⇒ 只有
+ *    `path()` 的产物（带**路径证明**）才合法 ⇒ ⇒ ⇒ 裸数组
+ *    `['entry','typo']` / `['mid','name']`（段间路径不存在）**都红**。
+ *
+ * ⇒ ⇒ ⇒ `path()` 内部**必须真的是逐层 `keyof` 推导**（**不许 `as`**）——
+ * 那才是「洞从闸挪进 helper」的失败形态。
  */
 import type { ColumnType } from 'antd/es/table';
 
@@ -78,8 +95,80 @@ export type DeepKeys<T> = T extends readonly unknown[]
 
 /** `dataIndex` 收窄到「行类型的 key 或由 key 组成的路径」的列定义。 */
 export type StrictColumn<T> = Omit<ColumnType<T>, 'dataIndex'> & {
-  dataIndex?: DeepKeys<T> | DeepKeys<T>[];
+  // ⚠️ **数组形式不再接受裸数组**（2026-12-05 · TODO-045）——
+  //    `[DeepKeys<T>]` = **单元素**数组（antd 也支持）·
+  //    `PathTupleOf<T>` = `path()` 的产物（**带路径证明**）·
+  //    ⇒ ⇒ ⇒ 裸数组 `['entry','typo']`（写错）**与**
+  //    ⇒ ⇒ ⇒ `['mid','name']`（**段间路径不存在**）**都红**。
+  //    ⇒ ⇒ ⇒ 旧边界（数组形式只校验「每段都是某层的 key」）**到此关闭**。
+  dataIndex?: DeepKeys<T> | [DeepKeys<T>] | PathTupleOf<T>;
 };
+
+/**
+ * 「路径证明」的**标记**（`unique symbol` ⇒ 外部造不出来）。
+ *
+ * ⚠️ 标记里放的是**行类型 T** ⇒ ⇒ ⇒ `path()` 拿到的对象类型与**列的行类型**
+ * 必须**兼容** ⇒ ⇒ ⇒ 「拿错对象去 path()」会被**类型系统**挡住
+ * ⇒ ⇒ ⇒ ⇒ 而不是靠「调用方记得传对」。
+ */
+declare const PATH_BRAND: unique symbol;
+
+/**
+ * `path()` 的产物：**可变**元组 + 路径标记（仍可赋值给 antd 的 `string[]`）。
+ *
+ * ⚠️ **为什么标记里带 `T`**：见上面 `PATH_BRAND` 的说明 ⇒ ⇒ ⇒ 跨类型错配会红。
+ * ⚠️ **为什么是 `string[]` 而不是 `readonly string[]`**：antd 的 `dataIndex`
+ * 是**可变**数组 ⇒ 写成 readonly 会让 `StrictColumns<T>` 不再可赋值给
+ * `ColumnsType<T>` ⇒ ⇒ ⇒ 闸变成障碍 ⇒ ⇒ ⇒ 人就会去绕它（见文件头「为什么不写 readonly」）。
+ */
+export type PathTupleOf<T> = { readonly [PATH_BRAND]: T } & string[];
+
+/**
+ * 构造「**真的存在**」的嵌套路径（**逐层 `keyof` 推导**）。
+ *
+ * ## 为什么需要它（TODO-045）
+ *
+ * `DeepKeys<T>[]` 只能校验「每一段都是树中某层的 key」⇒ ⇒ ⇒
+ * 「段名合法但**路径不存在**」抓不住（`['mid','name']` 会过）⇒ ⇒ ⇒
+ * 而那正是 TODO-045 记的**已知边界**。
+ *
+ * ## 它怎么把边界关掉
+ *
+ * 每一段的约束**依赖前一段的类型**：
+ * `K2 extends keyof NonNullable<T[K1]>` ⇒ ⇒ ⇒
+ * `path(r, 'mid', 'name')` ⇒ `name` 必须 ∈ `keyof T['mid']`
+ * ⇒ ⇒ ⇒ 段间路径不存在 ⇒ **类型错误** ✔。
+ *
+ * ⚠️ **helper 内部不许有 `as`** —— 那只是把洞从闸挪进 helper。
+ * 本实现**没有任何** `as`（探针实测：4 个反例全部红）。
+ */
+export function path<T, K1 extends keyof T & string>(
+  obj: T,
+  k1: K1,
+): [K1] & { readonly [PATH_BRAND]: T };
+export function path<
+  T,
+  K1 extends keyof T & string,
+  K2 extends keyof NonNullable<T[K1]> & string,
+>(
+  obj: T,
+  k1: K1,
+  k2: K2,
+): [K1, K2] & { readonly [PATH_BRAND]: T };
+export function path<
+  T,
+  K1 extends keyof T & string,
+  K2 extends keyof NonNullable<T[K1]> & string,
+  K3 extends keyof NonNullable<NonNullable<T[K1]>[K2]> & string,
+>(
+  obj: T,
+  k1: K1,
+  k2: K2,
+  k3: K3,
+): [K1, K2, K3] & { readonly [PATH_BRAND]: T };
+export function path(_obj: unknown, ...keys: string[]): string[] {
+  return keys;
+}
 
 /**
  * 列定义数组。**可赋值给 antd 的 `ColumnsType<T>`**，所以

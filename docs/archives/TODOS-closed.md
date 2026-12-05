@@ -5633,3 +5633,51 @@ FastAPI 自动给每个「有参数或有请求体」的端点加一条 422 ⇒ 
 
 **关联**：TODO-096（workflow 家族的 4xx 声明 · 本条是它的**全局版**）。
 
+## TODO-045: `StrictColumns` 的数组形式不校验「段间路径」（🟡 已知边界，2026-10-19）
+
+### 边界是什么
+
+`DeepKeys<T>` 的数组形式只校验**每一段都是行类型某层的 key**，不校验
+**这些段能串成一条真实的路径**：
+
+```ts
+// ✅ 通过（每段都是合法 key，但串不成一条路）
+{ dataIndex: ['class_id', 'class_name'] }   // 契约里两者都是 string，无子字段
+{ dataIndex: ['result', 'relief_scenario'] }  // 正确用法
+// ❌ 也会通过（真正的错误，但闸抓不住）
+{ dataIndex: ['result', 'orifice', 'nope'] } // 'nope' 若在别的层出现过
+```
+
+⇒ **词表内的拼写错误抓得住**（那正是 bug-180 的形态）；
+「段名合法但路径不存在」抓不住。
+
+### 为什么不修
+
+严格路径要求 `dataIndex: ['result','relief_scenario'] as const`（让 TS 推断成
+tuple 而非 `string[]`）。本仓只有 4 处嵌套 `dataIndex`（都在 `PsvComputePage`），
+加 `as const` 本身不贵 —— **贵的是它会成为一种「让闸闭嘴」的惯用写法**：
+下次有人为了让闸通过而加 `as`，闸就没了，而且看不出区别。
+
+### 补法（想收口时按此做）
+
+定义一个路径构造 helper，让类型在编译期就能表达「这条路径存在」：
+
+```ts
+// 只有 'result' 下真有 relief_scenario 时，这个调用才成立
+const p = path<Stream>('result', 'relief_scenario');
+// → 类型是 ['result','relief_scenario'] 而不是 string[]
+```
+然后 `dataIndex: p`。**helper 内部必须真的是逐层 `keyof` 推导**，
+不能内部 `as` —— 那样只是把洞从闸挪进 helper。
+
+### 什么时候值得做
+
+出现**第二处**嵌套 `dataIndex` 时。现在只有 4 处、都在一个文件，
+收益不抵「引入一个可能被误用的 helper」的成本。
+
+⚠️ 相关：`tests/types/strictColumns.test.ts` 里有一条
+`test_⚠️_已知边界_段间路径不存在时抓不住` 的**显式用例**记着这件事 ——
+别把它当重复而删掉。
+
+---
+
