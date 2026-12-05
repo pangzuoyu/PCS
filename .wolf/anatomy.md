@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-05T03:15:10.846Z
-> Files: 1603 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-05T12:41:58.067Z
+> Files: 1605 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -229,6 +229,7 @@
 - `qa-report-pcs-frontend-2026-11-30-p10c-review-fixes.md` — QA 报告 —— P10-C 评审修复批（ce-code-review 的 29 条发现）（2026-11-30） (~15492 tok)
 - `qa-report-pcs-frontend-2026-11-30-p10e-docs.md` — QA 报告 · P10-E（用户文档 + 知识转移）· 2026-11-30 (~1270 tok)
 - `qa-report-pcs-frontend-2026-11-30-todo213-214-215.md` — QA 报告 · TODO-213 / 214 / 215 三条零散债清理 · 2026-11-30 (~1291 tok)
+- `qa-report-pcs-frontend-2026-12-05-todo-045.md` — QA 报告 —— PCS 前端 · TODO-045 闭合批 (~820 tok)
 - `qa-report-pcs-frontend-per-batch-2026-09-16.md` — PCS Frontend Per-Batch QA Report (~1293 tok)
 
 ## .superpowers/sdd/
@@ -667,6 +668,7 @@
 ## docs/solutions/frontend-issues/
 
 - `raw-fetch-bypasses-axios-token-interceptor.md` — 裸 `fetch` 绕开了 axios 拦截器 ⇒ 两条取数通道 ⇒ 只有一条被测过 (~503 tok)
+- `type-gate-only-covers-what-is-under-it.md` — 类型闸只管「**已经在闸下**的东西」⇒ ⇒ ⇒ 覆盖面要**另有一条**闸 (~780 tok)
 
 ## docs/solutions/observability-issues/
 
@@ -2348,7 +2350,7 @@
 
 - `pipe.ts` — PIPE 模块类型（P45-3-5 / Task 32）。 (~617 tok)
 - `stream.ts` — Stream 类型定义（P45-3-1 / Task 28）。 (~1025 tok)
-- `strictColumns.ts` — `dataIndex` 的编译期闸（2026-10-19，TODO-041）。 (~933 tok)
+- `strictColumns.ts` — `dataIndex` 的编译期闸（2026-10-19，TODO-041）。 (~1699 tok)
 
 ## pcs-frontend/src/utils/
 

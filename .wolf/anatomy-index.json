@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-05T03:15:10.846Z",
-    "fileCount": 1603,
+    "lastScanned": "2026-12-05T12:41:58.067Z",
+    "fileCount": 1605,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "da93f305f17cbe065ebd352e3de802c63bf28dcf509054c1fd6fc462b0edb307",
-    "storeUpdatedAt": "2026-12-05T03:15:10.860Z",
-    "rootHash": "41d12eb8f94b629a"
+    "renderedHash": "ce441f078f381bb811b8d8f6e77602d0e380c93d266a9abd141ad9bcc6c3b28c",
+    "storeUpdatedAt": "2026-12-05T12:41:58.081Z",
+    "rootHash": "aed34e6af626b140"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -28402,18 +28402,46 @@
     },
     "pcs-frontend/src/types/strictColumns.ts": {
       "description": "`dataIndex` 的编译期闸（2026-10-19，TODO-041）。",
-      "tokens": 933,
-      "hash": "f68114e4ac6edc3f",
-      "size": 4984,
-      "mtimeMs": 1795043428287.7256,
-      "updatedAt": "2026-11-18T23:10:28.338Z",
+      "tokens": 1699,
+      "hash": "dbd06c9ea24f9de4",
+      "size": 9013,
+      "mtimeMs": 1796473299957.2656,
+      "updatedAt": "2026-12-05T12:21:40.012Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "path",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 148,
+          "tokens": 33
+        },
+        {
+          "name": "path",
+          "kind": "fn",
+          "startLine": 149,
+          "endLine": 157,
+          "tokens": 52
+        },
+        {
+          "name": "path",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 168,
+          "tokens": 75
+        },
+        {
+          "name": "path",
+          "kind": "fn",
+          "startLine": 169,
+          "endLine": 186,
+          "tokens": 136
+        },
+        {
           "name": "strictColumns",
           "kind": "fn",
-          "startLine": 98,
-          "endLine": 101,
+          "startLine": 187,
+          "endLine": 190,
           "tokens": 27
         }
       ]
@@ -58007,6 +58035,24 @@
       "size": 6278,
       "mtimeMs": 1796440455958.6702,
       "updatedAt": "2026-12-05T03:14:16.008Z",
+      "source": "hook"
+    },
+    "docs/solutions/frontend-issues/type-gate-only-covers-what-is-under-it.md": {
+      "description": "类型闸只管「**已经在闸下**的东西」⇒ ⇒ ⇒ 覆盖面要**另有一条**闸",
+      "tokens": 780,
+      "hash": "6ad136df76fb8a6a",
+      "size": 5177,
+      "mtimeMs": 1796473904602.82,
+      "updatedAt": "2026-12-05T12:31:44.649Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-frontend-2026-12-05-todo-045.md": {
+      "description": "QA 报告 —— PCS 前端 · TODO-045 闭合批",
+      "tokens": 820,
+      "hash": "6e02e1de1d1e6ff3",
+      "size": 5485,
+      "mtimeMs": 1796474518013.2341,
+      "updatedAt": "2026-12-05T12:41:58.067Z",
       "source": "hook"
     }
   }
