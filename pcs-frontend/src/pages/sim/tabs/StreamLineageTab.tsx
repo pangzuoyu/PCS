@@ -17,6 +17,7 @@ import { Alert, Card, Table, Tooltip, Typography } from 'antd';
 import { streamApi, type LineageGraph, type LineageNode } from '../../../api/stream';
 import { describePcsError } from '../../../api/errors';
 import { STREAM_SOURCE_LABEL, type StreamSource } from '../../../types/stream';
+import { path, type StrictColumns } from '../../../types/strictColumns';
 
 interface Row {
   key: string;
@@ -73,6 +74,61 @@ export function StreamLineageTab({ streamId }: { streamId: string }): JSX.Elemen
 
   const rows = toRows(graph);
 
+  // ⚠️ **嵌套 `dataIndex` 走 `path()`**（2026-12-05 · TODO-045 收口）——
+  //    此前本文件**根本没用** `StrictColumns` ⇒ ⇒ ⇒ 这 4 条嵌套路径的
+  //    `dataIndex` 是 antd 的 `string | string[]` ⇒ ⇒ ⇒ **写错一个段名完全静默**
+  //    ⇒ ⇒ ⇒ 而那正是 bug-180 的形态（**整列在生产上是空的**）。
+  //
+  //    `path()` 的第一个参数**只用于类型推导**（运行时不看它）⇒ ⇒ ⇒ 传
+  //    `rows[0]`（空数组时是 `undefined`，但**不会被解引用**）。
+  const columns: StrictColumns<Row> = [
+    { title: '关系', dataIndex: 'relation', width: 80 },
+    {
+      title: '记录',
+      dataIndex: path(rows[0], 'entry', 'record_type'),
+      width: 140,
+      render: (_: unknown, row: Row) =>
+        `${text(row.entry.record_type)} / ${text(row.entry.record_id)}`,
+    },
+    {
+      title: '来源',
+      dataIndex: path(rows[0], 'entry', 'source'),
+      width: 140,
+      render: (_: unknown, row: Row) => {
+        const value = text(row.entry.source);
+        // ⚠️ 根行是**合成**的 ⇒ 它的 source 是**物流来源**（录入通道），
+        //    其余行的 source 是**计算来源**（CALC 等）⇒ 两套词表 ⇒
+        //    根行加 tooltip 说清是哪一种（SPEC §7.7.2）。
+        if (row.relation !== '当前') return value;
+        // ⚠️ 契约的 `source` 是 `string | null`（血缘行的来源可能是
+        //    `CALC` 等**计算来源**，不在录入通道词表里）⇒ 收窄后再查表。
+        const label = STREAM_SOURCE_LABEL[value as StreamSource] ?? undefined;
+        return (
+          <Tooltip
+            title={
+              label
+                ? `物流来源（录入通道）：${value} = ${label}`
+                : `物流来源（录入通道）：${value}`
+            }
+          >
+            <span>{value}</span>
+          </Tooltip>
+        );
+      },
+    },
+    {
+      title: '变更摘要',
+      dataIndex: path(rows[0], 'entry', 'change_summary'),
+      render: (_: unknown, row: Row) => text(row.entry.change_summary),
+    },
+    {
+      title: '时间',
+      dataIndex: path(rows[0], 'entry', 'occurred_at'),
+      width: 180,
+      render: (_: unknown, row: Row) => text(row.entry.occurred_at),
+    },
+  ];
+
   return (
     <div data-testid="stream-tab-lineage">
       {errorMsg && (
@@ -90,54 +146,7 @@ export function StreamLineageTab({ streamId }: { streamId: string }): JSX.Elemen
             loading={loading}
             dataSource={rows}
             pagination={false}
-            columns={[
-              { title: '关系', dataIndex: 'relation', width: 80 },
-              {
-                title: '记录',
-                dataIndex: ['entry', 'record_type'],
-                width: 140,
-                render: (_: unknown, row: Row) =>
-                  `${text(row.entry.record_type)} / ${text(row.entry.record_id)}`,
-              },
-              {
-                title: '来源',
-                dataIndex: ['entry', 'source'],
-                width: 140,
-                render: (_: unknown, row: Row) => {
-                  const value = text(row.entry.source);
-                  // ⚠️ 根行是**合成**的 ⇒ 它的 source 是**物流来源**（录入通道），
-                  //    其余行的 source 是**计算来源**（CALC 等）⇒ 两套词表 ⇒
-                  //    根行加 tooltip 说清是哪一种（SPEC §7.7.2）。
-                  if (row.relation !== '当前') return value;
-                  // ⚠️ 契约的 `source` 是 `string | null`（血缘行的来源可能是
-                  //    `CALC` 等**计算来源**，不在录入通道词表里）⇒ 收窄后再查表。
-                  const label =
-                    STREAM_SOURCE_LABEL[value as StreamSource] ?? undefined;
-                  return (
-                    <Tooltip
-                      title={
-                        label
-                          ? `物流来源（录入通道）：${value} = ${label}`
-                          : `物流来源（录入通道）：${value}`
-                      }
-                    >
-                      <span>{value}</span>
-                    </Tooltip>
-                  );
-                },
-              },
-              {
-                title: '变更摘要',
-                dataIndex: ['entry', 'change_summary'],
-                render: (_: unknown, row: Row) => text(row.entry.change_summary),
-              },
-              {
-                title: '时间',
-                dataIndex: ['entry', 'occurred_at'],
-                width: 180,
-                render: (_: unknown, row: Row) => text(row.entry.occurred_at),
-              },
-            ]}
+            columns={columns}
           />
         )}
       </Card>

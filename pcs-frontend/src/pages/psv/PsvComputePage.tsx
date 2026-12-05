@@ -64,6 +64,7 @@ import type {
   ReliefPhase,
   ScenarioParams,
 } from '../../types/psv';
+import { path, type StrictColumns } from '../../types/strictColumns';
 
 interface StreamLite {
   stream_id: string;
@@ -1441,6 +1442,47 @@ function ResultPanel({ result, allResults, designStage, error }: ResultPanelProp
   const detail = designStage === 'DETAIL';
   const dominantScenario = r.aggregate.dominant_scenario;
 
+  // ⚠️ **多工况对比的行类型** = 契约类型 + 一个**派生**字段 `is_dominant`
+  type ScenarioRow = PsvCalculateResponse & { is_dominant: boolean };
+  const scenarioRows: ScenarioRow[] = (allResults ?? []).map((r2) => ({
+    ...r2,
+    is_dominant: r2.result.orifice.actual_area_m2 === result.result.orifice.actual_area_m2,
+  }));
+  // ⚠️ **嵌套 `dataIndex` 走 `path()`**（2026-12-05 · TODO-045 收口）——
+  //    此前本文件**根本没用** `StrictColumns` ⇒ ⇒ ⇒ 这 4 条嵌套路径的
+  //    `dataIndex` 是 antd 的 `string | string[]` ⇒ ⇒ ⇒ **写错一个段名完全静默**
+  //    ⇒ ⇒ ⇒ 而那正是 bug-180 的形态（**整列在生产上是空的**）。
+  //
+  //    `path()` 的第一个参数**只用于类型推导**（运行时不看它）。
+  const scenarioColumns: StrictColumns<ScenarioRow> = [
+    {
+      title: '工况',
+      dataIndex: path(scenarioRows[0], 'result', 'relief_scenario'),
+      render: (s: ReliefScenario) => SCENARIO_LABELS[s] ?? s,
+    },
+    {
+      title: '孔口',
+      dataIndex: path(scenarioRows[0], 'result', 'orifice', 'selected_size'),
+      render: (v: string, row: ScenarioRow) => (
+        <Space>
+          <Tag color="cyan">{v}</Tag>
+          {row.is_dominant && <Tag color="gold">最大（主导）</Tag>}
+        </Space>
+      ),
+    },
+    {
+      title: 'actual_area_m2',
+      dataIndex: path(scenarioRows[0], 'result', 'orifice', 'actual_area_m2'),
+      render: (v: number) => v.toExponential(4),
+    },
+    {
+      title: '泄放面积 m²',
+      dataIndex: path(scenarioRows[0], 'result', 'relief_area', 'area_required_m2'),
+      render: (v: number) => v.toExponential(4),
+    },
+    { title: 'record_hash', dataIndex: 'record_hash' },
+  ];
+
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
       <Row gutter={16}>
@@ -1575,38 +1617,8 @@ function ResultPanel({ result, allResults, designStage, error }: ResultPanelProp
             size="small"
             rowKey={(r2) => r2.result.relief_scenario}
             pagination={false}
-            dataSource={allResults.map((r2) => ({
-              ...r2,
-              is_dominant: r2.result.orifice.actual_area_m2 === result.result.orifice.actual_area_m2,
-            }))}
-            columns={[
-              {
-                title: '工况',
-                dataIndex: ['result', 'relief_scenario'],
-                render: (s: ReliefScenario) => SCENARIO_LABELS[s] ?? s,
-              },
-              {
-                title: '孔口',
-                dataIndex: ['result', 'orifice', 'selected_size'],
-                render: (v: string, row: PsvCalculateResponse & { is_dominant: boolean }) => (
-                  <Space>
-                    <Tag color="cyan">{v}</Tag>
-                    {row.is_dominant && <Tag color="gold">最大（主导）</Tag>}
-                  </Space>
-                ),
-              },
-              {
-                title: 'actual_area_m2',
-                dataIndex: ['result', 'orifice', 'actual_area_m2'],
-                render: (v: number) => v.toExponential(4),
-              },
-              {
-                title: '泄放面积 m²',
-                dataIndex: ['result', 'relief_area', 'area_required_m2'],
-                render: (v: number) => v.toExponential(4),
-              },
-              { title: 'record_hash', dataIndex: 'record_hash' },
-            ]}
+            dataSource={scenarioRows}
+            columns={scenarioColumns}
           />
         </Card>
       )}

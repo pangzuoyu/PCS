@@ -14,9 +14,11 @@
  * 所以这些用例同时钉住了「闸有效」与「错误信息确实存在」。
  */
 import { describe, it, expect } from 'vitest';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import type { ColumnsType } from 'antd/es/table';
 
-import { strictColumns, type StrictColumns } from '../../src/types/strictColumns';
+import { path, strictColumns, type StrictColumns } from '../../src/types/strictColumns';
 import type { PipeClass } from '../../src/types/pipeClass';
 import type { Stream } from '../../src/types/stream';
 
@@ -50,10 +52,11 @@ describe('StrictColumns —— dataIndex 收窄到 key', () => {
     expect(cols[0].dataIndex).toBe('pipe_class_id');
   });
 
-  it('嵌套路径通过（antd 的 dataIndex: [a, b] 形态）', () => {
+  it('嵌套路径通过（走 path() ⇒ 带路径证明）', () => {
+    const row = {} as Row;
     const cols: StrictColumns<Row> = [
-      { dataIndex: ['result', 'relief_scenario'], title: '场景' },
-      { dataIndex: ['result', 'orifice', 'selected_size'], title: '口径' },
+      { dataIndex: path(row, 'result', 'relief_scenario'), title: '场景' },
+      { dataIndex: path(row, 'result', 'orifice', 'selected_size'), title: '口径' },
     ];
     expect(cols).toHaveLength(2);
   });
@@ -66,16 +69,40 @@ describe('StrictColumns —— dataIndex 收窄到 key', () => {
     expect(cols).toHaveLength(1);
   });
 
-  it('⚠️ 已知边界：段间路径不存在时**抓不住**', () => {
-    // ['result', 'orifice', 'selected_size'] 是真实路径；
-    // 若把它写成 ['class_id', 'class_name']（两个都是合法 key，但不是一条路径），
-    // 本闸**不会**报 —— 因为数组形式只校验「每段都是某层的 key」，
-    // 不校验「这些段能串成一条路」。
-    //
-    // 这是有意的取舍：改成严格路径需要 `as const`（4 处），而 `as const`
-    // 那种写法一旦为了「让闸闭嘴」而加回 `as`，闸就没了。
-    // 真实的书写错误（段名拼错）仍然会被抓住。
+  it('path() 自己也拒「拼错的段」', () => {
+    const row = {} as Row;
     const cols: StrictColumns<Row> = [
+      // @ts-expect-error 'typo' 不在 Row 的任何一层
+      { dataIndex: path(row, 'result', 'typo'), title: 'x' },
+    ];
+    expect(cols).toHaveLength(1);
+  });
+
+  it('⚠️ path() 拒「段间路径不存在」—— 这正是旧闸抓不住的那一种', () => {
+    // ['result', 'relief_scenario'] 与 ['result', 'orifice', 'selected_size']
+    // 是两条真路径；而 ['result', 'class_name'] 的两段**各自都合法**
+    // （'result' 在 Row 上 · 'class_name' 也在 Row 上）⇒ ⇒ ⇒ **不是一条路径**
+    // ⇒ ⇒ ⇒ 旧闸（只校验「每段都是某层的 key」）放行 ⇒ ⇒ ⇒ `path()` 拒绝。
+    const row = {} as Row;
+    const cols: StrictColumns<Row> = [
+      // @ts-expect-error 'class_name' 不是 Row['result'] 的 key ⇒ 不是一条路径
+      { dataIndex: path(row, 'result', 'class_name'), title: 'x' },
+    ];
+    expect(cols).toHaveLength(1);
+  });
+
+  it('✅ 已知边界**已关闭**（2026-12-05 · TODO-045 收口）：段间路径不存在时**抓得住**', () => {
+    // ⚠️ **本条原来断言的是「抓不住」**（边界本身）⇒ ⇒ ⇒ **2026-12-05 翻转**
+    //    （TODOS.md TODO-045 收口）⇒ 但**不删**（条目明确要求「别当重复而删掉」）
+    //    ⇒ ⇒ ⇒ 保留在这里、**断言方向翻转**、并写明为什么翻转。
+    //
+    // 旧边界：数组形式只校验「每段都是树中某层的 key」⇒ ⇒ ⇒
+    //   ['class_id', 'class_name']（两段都合法、但**不是一条路径**）会**放行**。
+    // 现在：数组形式**不再接受裸数组** ⇒ ⇒ ⇒ 嵌套路径**必须**走 `path()`
+    //   ⇒ ⇒ ⇒ 而 `path()` 的证明在**它的签名**里（逐层 `keyof`）
+    //   ⇒ ⇒ ⇒ ⇒ 「段名合法但路径不存在」⇒ **编译期红**。
+    const cols: StrictColumns<Row> = [
+      // @ts-expect-error 裸数组不再是合法形状 ⇒ 必须走 path()
       { dataIndex: ['class_id', 'class_name'], title: '不是一条路径' },
     ];
     expect(cols).toHaveLength(1);
@@ -148,5 +175,66 @@ describe('DeepKeys 不会被索引签名毒化', () => {
       { dataIndex: 'tag_number' },
     ];
     expect(cols).toHaveLength(2);
+  });
+});
+
+describe('⚠️ 棘轮：src/ 里的嵌套 dataIndex **必须**走 path()', () => {
+  // ⚠️ **为什么需要这条**（2026-12-05 · TODO-045 收口时实测）：
+  //
+  // 收紧 `StrictColumn.dataIndex` 只对**已经在闸下**的列有效 ⇒ ⇒ ⇒
+  // 而实测发现：**全仓 8 处嵌套 `dataIndex`（`PsvComputePage` 4 处 +
+  // `StreamLineageTab` 4 处）压根不在闸下** —— 那两个文件**没用**
+  // `StrictColumns` ⇒ ⇒ ⇒ 它们的 `dataIndex` 是 antd 的 `string | string[]`
+  // ⇒ ⇒ ⇒ **写错一个段名完全静默** ⇒ ⇒ ⇒ 而那正是 bug-180 的形态
+  // （**整列在生产上是空的**）。
+  //
+  // ⇒ ⇒ ⇒ 类型闸只能管「已经在闸下的列」⇒ ⇒ ⇒ **覆盖面**要另有一条闸
+  // ⇒ ⇒ ⇒ ⇒ 否则下一个嵌套列又会从闸外溜进来。
+  const SRC_DIR = join(process.cwd(), 'src');
+
+  function walk(dir: string): string[] {
+    const out: string[] = [];
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry);
+      if (statSync(full).isDirectory()) {
+        out.push(...walk(full));
+      } else if (/\.tsx?$/.test(entry)) {
+        out.push(full);
+      }
+    }
+    return out;
+  }
+
+  /** ⚠️ **先剥注释** —— 否则本闸自己的 docstring 里的**示例**会被当成真用法。 */
+  function stripComments(src: string): string {
+    return src
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      // ⚠️ 行注释：`//` 前面不是 `:`（避开 URL 里的 `https://`）
+      .replace(/(^|[^:])\/\/.*$/gm, '$1');
+  }
+
+  it('src/ 里没有「裸的嵌套数组」dataIndex（≥2 段）', () => {
+    const offenders: string[] = [];
+    for (const file of walk(SRC_DIR)) {
+      const src = stripComments(readFileSync(file, 'utf-8'));
+      // ⚠️ 只看**多段**数组（`['a']` 单段是合法的 `dataIndex` 形态）
+      const matches = src.matchAll(/dataIndex:\s*\[([^\]]*)\]/g);
+      for (const m of matches) {
+        const inner = m[1] ?? '';
+        if (!inner.includes(',')) continue; // 单段 ⇒ 合法
+        const line = src.slice(0, m.index).split('\n').length;
+        offenders.push(
+          `${relative(process.cwd(), file)}:${line} ⇒ dataIndex: [${inner}]`,
+        );
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('嵌套路径**确实**在用 path()（防「把闸拆了」）', () => {
+    const users = walk(SRC_DIR).filter((f) =>
+      readFileSync(f, 'utf-8').includes('dataIndex: path('),
+    );
+    expect(users.length).toBeGreaterThan(0);
   });
 });
