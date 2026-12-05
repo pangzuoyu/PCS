@@ -8217,6 +8217,46 @@
     "silent-drift",
     "false-green"
    ]
+  },
+  {
+   "id": "bug-2276",
+   "timestamp": "2026-12-06T02:22:32.403066+08:00",
+   "severity": "high",
+   "error_message": "`sign_step`（`DeliverableVersion`）与 `next_value`/`reset`（`DocNoSequence`）两处加锁读**没有** `.execution_options(populate_existing=True)` ⇒ ⇒ ⇒ 违反站着的铁律（`.wolf/cerebrum.md:478` · C-1 / bug-2122：「凡是用 `with_for_update()` 的 select，都必须加 `populate_existing=True`」） ⇒ ⇒ ⇒ **今天无害**（没人预读过那两行 ⇒ identity map 里没有旧副本） ⇒ ⇒ ⇒ **但离 C-1 只差一次预读** ⇒ ⇒ ⇒ ⇒ 而 C-1 的后果是「行锁形同虚设 ⇒ 并发两次都成功」（bug-2122）⇒ ⇒ ⇒ **静默、且只在并发下现形** ⇒ ⇒ ⇒ ⇒ 且 `next_value` 那条是**读-改-写**（`current_value += 1`） ⇒ ⇒ ⇒ ⇒ 陈旧读 ⇒ ⇒ ⇒ ⇒ **增量丢一次** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 并发取号**重号**",
+   "file": "pcs-backend/app/services/deliverable_service.py",
+   "root_cause": "**「写对了」不等于「有护栏」** ⇒ ⇒ ⇒ 那条铁律当时**全靠人记住** ⇒ ⇒ ⇒ 4 处各写各的 ⇒ ⇒ ⇒ 下一个人照抄漏掉的那 2 处 ⇒ ⇒ ⇒ ⇒ 铁律就破了 ⇒ ⇒ ⇒ ⇒ 而**没有任何东西会红**：① **SQLite 把 `FOR UPDATE` 编译掉** ⇒ ⇒ ⇒ 删掉锁 / 删掉 `populate_existing`，**行为看着正常** ⇒ ⇒ ⇒ ⇒ 方言级断言只断 SQL 形状，断不到 `populate_existing`；② **那两处是内联 select** ⇒ ⇒ ⇒ 测试要钉它只能**照抄**一份 ⇒ ⇒ ⇒ ⇒ 照抄的那份与生产代码各改各的 ⇒ ⇒ ⇒ ⇒ 删掉锁照样绿。⚠️ **分叉本身就是缺陷**：实测 4 处里 **2 处**漏了 ⇒ ⇒ ⇒ ⇒ 「没人预读过那两行」是**运气**，不是**保证**。",
+   "fix": "① **共用核心** `app/db/locking.py::apply_row_lock(stmt)` ⇒ ⇒ ⇒ `with_for_update()` 与 `populate_existing=True` **绑死** ⇒ ⇒ ⇒ ⚠️ **不提供**「只加锁不 populate」的开关 ⇒ ⇒ ⇒ 零 `app.*` import ⇒ ⇒ ⇒ 不新增分层边；② **4 处全部迁移**（站点 3/4 顺带**抽具名 builder** ⇒ ⇒ ⇒ `.wolf/cerebrum.md:1016` 要求方言级断言打**生产语句**）⇒ ⇒ ⇒ 各站点**保留自己的查询形状** ⇒ ⇒ ⇒ ⇒ **差异在「条件」不在「锁机制」**；③ ⚠️ **静态棘轮** `tests/architecture/test_no_hand_rolled_for_update.py` ⇒ ⇒ ⇒ `app/` 里**唯一**能写 `with_for_update()` 的地方是核心 ⇒ ⇒ ⇒ 手写一条 ⇒ **立刻红**（含裸 SQL `text(\"... FOR UPDATE\")`）⇒ ⇒ ⇒ ⇒ **铁律由「结构」保证，不靠人记住**。**守卫 24 例**（核心单元 7 · 棘轮 7 含 4 条负控 · 站点 3 的 4 含**陈旧读行为** · 站点 4 的 6 含复合 WHERE · 站点 2 **补** 1 条 `populate_existing`）⇒ ⇒ ⇒ **变异验证 6 处实测全红**（核心去 populate_existing **8 红** · 核心去 with_for_update **8 红** · 站点 3 绕过核心 **3 红** · 站点 4 绕过核心 **4 红** · `app/` 手写一条 ⇒ **棘轮红** · 站点 2 去 populate_existing **2 红**）。⚠️ 本批**只登记不做**（不夹带行为变更）⇒ ⇒ ⇒ **另立** `TODO-230`（`sign_step` 的 `deliverable.sign_status` 闸读**陈旧**行 ⇒ **真缺陷** ⇒ 给 Version 加锁**修不了它**）· `TODO-231`（`next_value` 对**不存在**的行加锁无效 ⇒ 撞唯一约束 ⇒ `IntegrityError` **未捕获** ⇒ **500**）· `TODO-232`（`_locked_select` 假定**单列** PK）· `TODO-233`（`sign_step` **先锁后查归属**）· `TODO-234`（`app/db` 不在 `LAYERS` 里）。⇒ 解法文档 `docs/solutions/database-issues/row-lock-must-include-populate-existing.md`",
+   "fix_commit": "e9bd111",
+   "tags": [
+    "TODO-119",
+    "row-lock",
+    "for-update",
+    "populate-existing",
+    "identity-map",
+    "stale-read",
+    "false-green",
+    "共用核心",
+    "静态棘轮"
+   ]
+  },
+  {
+   "id": "bug-2277",
+   "timestamp": "2026-12-06T02:22:32.403066+08:00",
+   "severity": "medium",
+   "error_message": "**同一个机制在 4 处各写各的** ⇒ ⇒ ⇒ **4 处里 2 处漏了铁律** ⇒ ⇒ ⇒ ⇒ 而**没有任何东西会红** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「4 处各写各的」这个**分叉本身**才是缺陷（不是那 2 处写错）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 任何「加锁读」的新增/复制都会从**抄错的那份**开始 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **下一批**还会漏",
+   "file": "pcs-backend/app/db/locking.py",
+   "root_cause": "仓里的加锁读**没有共用核心** ⇒ ⇒ ⇒ 每个站点自己写 `select(...).where(...).with_for_update()` ⇒ ⇒ ⇒ 铁律（`populate_existing=True`）**靠人记住** ⇒ ⇒ ⇒ ⇒ 而「靠人记住」的准确率实测 = **2/4**。⚠️ **更早的信号被忽略了**：这条铁律是 **bug-2122**（并发两次提交都成功）的**修复点** ⇒ ⇒ ⇒ 它**已经被写进 `.wolf/cerebrum.md` 了** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **写进文档 ≠ 有护栏** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 而「抽 helper」这条建议（TODO-119 原条目）在台账里躺了 **12+ 批** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「触发条件已兑现却没人动」本身也是信号。",
+   "fix": "① **共用核心** `app/db/locking.py::apply_row_lock`（**语句级** ⇒ ⇒ ⇒ 进语句 / 出语句 ⇒ ⇒ ⇒ **不是**「锁一行并返回」那种会把预读藏起来的封装 ⇒ ⇒ ⇒ ⇒ 访问检查仍然**早于**加锁）；② ⚠️ **机制与条件分离** ⇒ ⇒ ⇒ 核心只管「**怎么锁**」⇒ ⇒ ⇒ 各站点保留「**锁哪一行**」（单 PK / mapper 派生 PK / 复合 WHERE）⇒ ⇒ ⇒ ⇒ 差异在条件不在机制 ⇒ ⇒ ⇒ ⇒ 免得把「机制」和「条件」一起泛化（那会让 typing 复杂度上升 ⇒ ⇒ ⇒ ⇒ 反而劝退人）；③ ⚠️ **静态棘轮** ⇒ ⇒ ⇒ 让「绕过核心」在**静态检查期**就红 ⇒ ⇒ ⇒ ⇒ 而不是靠 code review ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **代码评审抓不到的** （「抄了漏掉的那份」在 diff 里看着完全正常）；④ **文档回写**：解法文档 `docs/solutions/database-issues/row-lock-must-include-populate-existing.md` + `.wolf/cerebrum.md` 新增一条（「必须成对出现」的写法 ⇒ 抽成共用核心 + 静态棘轮）⇒ ⇒ ⇒ ⇒ ⚠️ **光有文档没有棘轮 ⇒ 下一批还会漏** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 这条**教训**就是本条 buglog 存在的理由。",
+   "fix_commit": "e9bd111",
+   "tags": [
+    "TODO-119",
+    "共用核心",
+    "静态棘轮",
+    "分叉",
+    "copy-paste",
+    "false-green",
+    "机制与条件分离"
+   ]
   }
  ]
 }

@@ -4851,3 +4851,34 @@
 | 20:31 | Created docs/solutions/frontend-issues/type-gate-only-covers-what-is-under-it.md | — | ~832 |
 | 20:41 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-12-05-todo-045.md | — | ~874 |
 | 20:45 | **TODO-045 闭合**（第 70 轮 · 前端批）：`dataIndex` 闸 —— **边界关闭 + 覆盖面补齐** ⇒ 实测发现**真问题比条目大**：全仓嵌套 `dataIndex` 实测 **8 处**（条目写「4 处」**已漂移**）且**在闸下的 = 0 处** ⇒ 那两个文件没用 `StrictColumns` ⇒ **写错一个段名完全静默**（bug-180 同形）⇒ ⇒ ⇒ 修法三件一起：`path()`（逐层 `keyof` 推导 · 零 `as`）· `dataIndex` 不再接受裸数组（标记带 `T`）· ⚠️ **棘轮**（src/ 不许有裸嵌套数组 · 先剥注释）⇒ 守卫 15 例 + **变异 4 处** + 顺带补「孔口尺寸 = 'F'」断言（原断言只看 row 的标签、**不证明 dataIndex 取到值**）⇒ 台账 45 开 / 158 闭 | pcs-frontend/src/types/strictColumns.ts · src/pages/psv/PsvComputePage.tsx · src/pages/sim/tabs/StreamLineageTab.tsx · tests/types/strictColumns.test.ts · tests/pages/psv/PsvComputePage.test.tsx · TODOS.md · docs/solutions/frontend-issues/type-gate-only-covers-what-is-under-it.md · .wolf/{cerebrum.md,buglog.json} | 前端 typecheck/lint clean + **1173** · 后端默认车道 **6384** · 文档闸 exit 0 · 浏览器 410 请求全 2xx · commit `7fbc1962` · **未 push** | ~180k |
+| 02:01 | Created pcs-backend/app/db/locking.py | — | ~720 |
+| 02:01 | Edited pcs-backend/app/services/stream_service.py | execution_options() → apply_row_lock() | ~121 |
+| 02:02 | Edited pcs-backend/app/services/stream_service.py | added 1 import(s) | ~30 |
+| 02:02 | Edited pcs-backend/app/api/v1/records_actions.py | added 1 import(s) | ~32 |
+| 02:02 | Edited pcs-backend/app/api/v1/records_actions.py | execution_options() → apply_row_lock() | ~107 |
+| 02:02 | Edited pcs-backend/app/services/deliverable_service.py | modified build_version_for_update_stmt() | ~319 |
+| 02:02 | Edited pcs-backend/app/services/deliverable_service.py | added 1 import(s) | ~38 |
+| 02:02 | Edited pcs-backend/app/services/deliverable_service.py | 7→3 lines | ~35 |
+| 02:02 | Edited pcs-backend/app/services/numbering_service.py | modified build_sequence_for_update_stmt() | ~374 |
+| 02:02 | Edited pcs-backend/app/services/numbering_service.py | 8→4 lines | ~62 |
+| 02:02 | Edited pcs-backend/app/services/numbering_service.py | 9→5 lines | ~70 |
+| 02:03 | Created pcs-backend/tests/db/test_locking.py | — | ~1033 |
+| 02:03 | Created pcs-backend/tests/architecture/test_no_hand_rolled_for_update.py | — | ~1913 |
+| 02:04 | Created pcs-backend/tests/services/test_deliverable_sign_step_lock.py | — | ~2113 |
+| 02:04 | Edited pcs-backend/tests/services/test_deliverable_sign_step_lock.py | 31→34 lines | ~398 |
+| 02:04 | Created pcs-backend/tests/services/test_numbering_lock_guard.py | — | ~2001 |
+| 02:04 | Edited pcs-backend/tests/services/test_numbering_lock_guard.py | modified _sequence() | ~34 |
+| 02:04 | Edited pcs-backend/tests/services/test_numbering_lock_guard.py | 3→3 lines | ~48 |
+| 02:04 | Edited pcs-backend/tests/api/v1/test_record_approval_chain.py | modified test_locking_select_sets_populate_existing() | ~191 |
+| 02:08 | Edited TODOS.md | expanded (+143 lines) | ~1697 |
+| 02:09 | Created docs/solutions/database-issues/row-lock-must-include-populate-existing.md | — | ~1153 |
+| 02:10 | Edited pcs-backend/tests/architecture/test_no_hand_rolled_for_update.py | 1→5 lines | ~38 |
+| 02:10 | Edited pcs-backend/tests/services/test_deliverable_sign_step_lock.py | inline fix | ~9 |
+| 02:13 | Created pcs-backend/.tmp/add_buglog_todo119.py | — | ~1848 |
+| 02:13 | Edited pcs-backend/.tmp/add_buglog_todo119.py | 3→3 lines | ~29 |
+| 02:13 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-119.md | — | ~1481 |
+| 02:13 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-119.md | 3→8 lines | ~115 |
+| 02:17 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-119.md | expanded (+16 lines) | ~162 |
+| 02:17 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-119.md | 1→4 lines | ~89 |
+| 02:21 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-119.md | inline fix | ~50 |
+| 02:22 | Edited pcs-backend/.tmp/add_buglog_todo119.py | inline fix | ~19 |
