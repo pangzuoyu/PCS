@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T05:27:06.649Z",
-    "fileCount": 1649,
+    "lastScanned": "2026-12-06T13:30:11.576Z",
+    "fileCount": 1655,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d04b9b6e0047dd1b9819f7923df8adfe0ccf2d8a54c52190eec85671a70b4938",
-    "storeUpdatedAt": "2026-12-06T05:27:06.663Z",
-    "rootHash": "ebd5919101e2da8c"
+    "renderedHash": "5d862016e0ca7120090cd03b0f81f9d15269cfca4fc37be83d53a8926139560d",
+    "storeUpdatedAt": "2026-12-06T13:30:11.590Z",
+    "rootHash": "10c280ce6c0c88da"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -50867,19 +50867,33 @@
     },
     "pcs-frontend/src/pages/equip/EquipmentListPage.tsx": {
       "description": "EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。",
-      "tokens": 2108,
-      "hash": "01692974eb1ba71f",
-      "size": 8160,
-      "mtimeMs": 1795044005227.5857,
-      "updatedAt": "2026-11-18T23:20:05.281Z",
+      "tokens": 2726,
+      "hash": "0e38ab59a2800514",
+      "size": 11049,
+      "mtimeMs": 1796560065057.0376,
+      "updatedAt": "2026-12-06T12:27:45.106Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 52,
+          "endLine": 77,
+          "tokens": 191
+        },
+        {
+          "name": "syncTag",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 102,
+          "tokens": 171
+        },
+        {
           "name": "EquipmentListPage",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 245,
-          "tokens": 1629
+          "startLine": 103,
+          "endLine": 319,
+          "tokens": 1866
         }
       ]
     },
@@ -50894,63 +50908,84 @@
     },
     "pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx": {
       "description": "EquipmentListPage 测试（P10-C · T3 · TODO-157）。",
-      "tokens": 1137,
-      "hash": "3af0938df2e490ec",
-      "size": 4459,
-      "mtimeMs": 1795044055923.6682,
-      "updatedAt": "2026-11-18T23:20:55.975Z",
+      "tokens": 2020,
+      "hash": "4fc58391c7e6efc3",
+      "size": 8020,
+      "mtimeMs": 1796560287990.0122,
+      "updatedAt": "2026-12-06T12:31:28.038Z",
       "source": "hook"
     },
     "pcs-backend/app/api/v1/equip_list.py": {
       "description": "S1-4b EQUIP_LIST API endpoints。",
-      "tokens": 3426,
-      "hash": "a5a0ec852ab729eb",
-      "size": 12869,
-      "mtimeMs": 1795044314504.1646,
-      "updatedAt": "2026-11-18T23:25:14.552Z",
+      "tokens": 4812,
+      "hash": "06a19a2114041765",
+      "size": 18509,
+      "mtimeMs": 1796560003507.7803,
+      "updatedAt": "2026-12-06T12:26:43.563Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "_source_project_allowed",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 81,
+          "tokens": 306
+        },
+        {
+          "name": "_guard_source_project",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 102,
+          "tokens": 164
+        },
+        {
           "name": "_to_response",
           "kind": "fn",
-          "startLine": 44,
-          "endLine": 74,
-          "tokens": 364
+          "startLine": 103,
+          "endLine": 138,
+          "tokens": 436
+        },
+        {
+          "name": "_source_status_map",
+          "kind": "fn",
+          "startLine": 139,
+          "endLine": 159,
+          "tokens": 183
         },
         {
           "name": "list_equipment",
           "kind": "fn",
-          "startLine": 75,
-          "endLine": 136,
-          "tokens": 681
+          "startLine": 160,
+          "endLine": 230,
+          "tokens": 749
         },
         {
           "name": "get_equipment",
           "kind": "fn",
-          "startLine": 137,
-          "endLine": 173,
-          "tokens": 380
+          "startLine": 231,
+          "endLine": 273,
+          "tokens": 435
         },
         {
           "name": "delete_equipment",
           "kind": "fn",
-          "startLine": 174,
-          "endLine": 266,
-          "tokens": 889
+          "startLine": 274,
+          "endLine": 367,
+          "tokens": 896
         },
         {
           "name": "sync_equipment",
           "kind": "fn",
-          "startLine": 267,
-          "endLine": 319,
-          "tokens": 488
+          "startLine": 368,
+          "endLine": 441,
+          "tokens": 703
         },
         {
           "name": "bulk_sync_equipment",
           "kind": "fn",
-          "startLine": 320,
-          "endLine": 336,
-          "tokens": 193
+          "startLine": 442,
+          "endLine": 492,
+          "tokens": 498
         }
       ]
     },
@@ -59173,6 +59208,292 @@
       "size": 7782,
       "mtimeMs": 1796533660408.241,
       "updatedAt": "2026-12-06T05:07:40.457Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-06-todo-014-034-035.md": {
+      "description": "第 75~77 轮 —— push + TODO-014 / TODO-034 / TODO-035 三批",
+      "tokens": 3356,
+      "hash": "31c6ac6118465a27",
+      "size": 19574,
+      "mtimeMs": 1796559920856.6616,
+      "updatedAt": "2026-12-06T12:25:20.918Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/services/equip_list/source_resolver.py": {
+      "description": "S1-4 R3: SourceModule → ORM class dispatcher。",
+      "tokens": 1020,
+      "hash": "5708372566d3f685",
+      "size": 4136,
+      "mtimeMs": 1796559977717.4578,
+      "updatedAt": "2026-12-06T12:26:17.765Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "UnsupportedSourceModuleError",
+          "kind": "class",
+          "startLine": 31,
+          "endLine": 47,
+          "tokens": 152
+        },
+        {
+          "name": "get_source_record",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 73,
+          "tokens": 266
+        },
+        {
+          "name": "get_source_sign_statuses",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 113,
+          "tokens": 410
+        }
+      ]
+    },
+    "pcs-backend/app/schemas/equip_list.py": {
+      "description": "S1-4b EQUIP_LIST API schemas。",
+      "tokens": 1441,
+      "hash": "3c750b9443f710eb",
+      "size": 5923,
+      "mtimeMs": 1796560033005.9421,
+      "updatedAt": "2026-12-06T12:27:13.056Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "EquipListSyncRequest",
+          "kind": "class",
+          "startLine": 27,
+          "endLine": 55,
+          "tokens": 278
+        },
+        {
+          "name": "EquipListBulkSyncRequest",
+          "kind": "class",
+          "startLine": 56,
+          "endLine": 67,
+          "tokens": 90
+        },
+        {
+          "name": "EquipListListFilter",
+          "kind": "class",
+          "startLine": 68,
+          "endLine": 89,
+          "tokens": 256
+        },
+        {
+          "name": "EquipListResponse",
+          "kind": "class",
+          "startLine": 90,
+          "endLine": 133,
+          "tokens": 394
+        },
+        {
+          "name": "EquipListListResponse",
+          "kind": "class",
+          "startLine": 134,
+          "endLine": 142,
+          "tokens": 64
+        },
+        {
+          "name": "EquipListSyncResponse",
+          "kind": "class",
+          "startLine": 143,
+          "endLine": 154,
+          "tokens": 76
+        },
+        {
+          "name": "EquipListBulkSyncResponse",
+          "kind": "class",
+          "startLine": 155,
+          "endLine": 163,
+          "tokens": 86
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_equip_list.py": {
+      "description": "S1-4b EQUIP_LIST API 测试（in-memory SQLite + httpx async client）。",
+      "tokens": 5943,
+      "hash": "511e0d4fb72395ae",
+      "size": 22608,
+      "mtimeMs": 1796560233395.3972,
+      "updatedAt": "2026-12-06T12:30:33.443Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "pws_setup_with_pump",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 128,
+          "tokens": 696
+        },
+        {
+          "name": "test_api_list_equipment_200",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 164,
+          "tokens": 329
+        },
+        {
+          "name": "test_api_get_equipment_404_when_missing",
+          "kind": "fn",
+          "startLine": 165,
+          "endLine": 173,
+          "tokens": 92
+        },
+        {
+          "name": "test_api_sync_equipment_200",
+          "kind": "fn",
+          "startLine": 174,
+          "endLine": 202,
+          "tokens": 278
+        },
+        {
+          "name": "test_api_bulk_sync_equipment_partial_failure",
+          "kind": "fn",
+          "startLine": 203,
+          "endLine": 235,
+          "tokens": 353
+        },
+        {
+          "name": "test_api_list_equipment_process_controller_allowed",
+          "kind": "fn",
+          "startLine": 236,
+          "endLine": 259,
+          "tokens": 218
+        },
+        {
+          "name": "test_api_list_equipment_unauthenticated_401",
+          "kind": "fn",
+          "startLine": 260,
+          "endLine": 270,
+          "tokens": 120
+        },
+        {
+          "name": "test_api_delete_equipment_writes_audit_log_f_p2_009",
+          "kind": "fn",
+          "startLine": 271,
+          "endLine": 351,
+          "tokens": 764
+        },
+        {
+          "name": "test_api_delete_equipment_requires_admin_f_p2_009",
+          "kind": "fn",
+          "startLine": 352,
+          "endLine": 391,
+          "tokens": 369
+        },
+        {
+          "name": "select_counter",
+          "kind": "fn",
+          "startLine": 392,
+          "endLine": 404,
+          "tokens": 124
+        },
+        {
+          "name": "_equip_with_source",
+          "kind": "fn",
+          "startLine": 405,
+          "endLine": 437,
+          "tokens": 292
+        },
+        {
+          "name": "test_api_list_equipment_exposes_source_sign_status",
+          "kind": "fn",
+          "startLine": 438,
+          "endLine": 463,
+          "tokens": 258
+        },
+        {
+          "name": "test_api_get_equipment_exposes_source_sign_status",
+          "kind": "fn",
+          "startLine": 464,
+          "endLine": 481,
+          "tokens": 190
+        },
+        {
+          "name": "test_api_equipment_source_sign_status_null_when_source_missing",
+          "kind": "fn",
+          "startLine": 482,
+          "endLine": 510,
+          "tokens": 281
+        },
+        {
+          "name": "test_api_equipment_source_sign_status_null_for_unsupported_module",
+          "kind": "fn",
+          "startLine": 511,
+          "endLine": 543,
+          "tokens": 302
+        },
+        {
+          "name": "test_api_equipment_exposes_actual_data_status",
+          "kind": "fn",
+          "startLine": 544,
+          "endLine": 566,
+          "tokens": 222
+        },
+        {
+          "name": "test_api_list_equipment_source_status_no_n_plus_one",
+          "kind": "fn",
+          "startLine": 567,
+          "endLine": 613,
+          "tokens": 421
+        },
+        {
+          "name": "test_api_sync_equipment_response_has_source_sign_status",
+          "kind": "fn",
+          "startLine": 614,
+          "endLine": 637,
+          "tokens": 228
+        }
+      ]
+    },
+    "pcs-backend/tests/services/equip_list/test_source_sign_statuses_pg.py": {
+      "description": "**真库专属**：`get_source_sign_statuses` 在**真 PG** 上的枚举语义。",
+      "tokens": 1623,
+      "hash": "d33d491b2d4d81b9",
+      "size": 6568,
+      "mtimeMs": 1796561808877.1687,
+      "updatedAt": "2026-12-06T12:56:48.934Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_reset_async_engine",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 57,
+          "tokens": 62
+        },
+        {
+          "name": "pg_pump",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 138,
+          "tokens": 776
+        },
+        {
+          "name": "test_source_sign_statuses_returns_bare_value_on_pg",
+          "kind": "fn",
+          "startLine": 139,
+          "endLine": 158,
+          "tokens": 214
+        },
+        {
+          "name": "test_source_sign_statuses_missing_and_unsupported_on_pg",
+          "kind": "fn",
+          "startLine": 159,
+          "endLine": 172,
+          "tokens": 131
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-014.md": {
+      "description": "QA 报告 —— PCS 后端 + 前端 · 2026-12-06 · 批 A（TODO-014 设备「同步中」标记）",
+      "tokens": 1639,
+      "hash": "595f9e5f739c57be",
+      "size": 9702,
+      "mtimeMs": 1796563811522.7231,
+      "updatedAt": "2026-12-06T13:30:11.576Z",
       "source": "hook"
     }
   }

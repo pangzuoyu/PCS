@@ -144,6 +144,7 @@ graph LR
 | `schemas.deliverable` | `app.models.enums` |
 | `schemas.deliverable_progress` | `app.schemas.workflow_progress` |
 | `schemas.equip_lib` | `app.schemas.config` |
+| `schemas.equip_list` | `app.models.enums` |
 | `schemas.filtration` | `app.schemas.edit_conflict` |
 | `schemas.flare` | `app.schemas.edit_conflict` |
 | `schemas.notification` | `app.services.notifications` |
@@ -199,7 +200,7 @@ graph LR
 | `services.equip_lib_service` | `app.models.config_domain` · `app.models.enums` · `app.models.equipment` · `app.schemas.equip_lib` · `app.services.audit_service` · `app.services.equip_lib_similarity` |
 | `services.equip_list.persist_service` | `app.models.equipment` · `app.services.equip_list` |
 | `services.equip_list.pump_design_data` | `app.models.equipment` |
-| `services.equip_list.source_resolver` | `app.models.calc` |
+| `services.equip_list.source_resolver` | `app.models.calc` · `app.models.enums` |
 | `services.equip_list.sync_service` | `app.models.enums` · `app.models.equipment` · `app.services.advisory_lock` · `app.services.equip_list` |
 | `services.equip_list.type_code_map` | `app.services.equip_list` |
 | `services.equipment_type_code_service` | `app.models.equipment` |

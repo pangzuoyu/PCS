@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 160 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 161 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（51 条）⇒ ⇒ **已关闭**的 160 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（53 条）⇒ ⇒ **已关闭**的 161 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -32,7 +32,6 @@
 | `TODO-034` |  | Excel 导入模板版本管理 |
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
-| `TODO-014` | 🟡 | 设备联动「设备同步中」前端标记（🟡 PARTIAL） |
 | `TODO-046` | 🟡 | 其它表的裸串词表尚未系统排查（🟡，2026-10-19） |
 | `TODO-055` |  | `RECORD_TYPE_REGISTRY` 的键风格不统一（P9A B4a 登记） |
 | `TODO-062` | 🟡 | `cia_engine.REGISTRY` 是 `record_type` 的**第 6 套词表**，且自相矛盾（🟡） |
@@ -54,6 +53,9 @@
 | `TODO-234` | 🟢 | `app/db` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 |
 | `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
 | `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
+| `TODO-238` | 🟠 | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 |
+| `TODO-239` | 🟡 | 设备台账的「设备状态」筛选器**永不命中**（A/B/C/D vs N/E/D/M/F） |
+| `TODO-240` | 🟡 | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 |
 | `TODO-237` | 🟡 | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 |
 | `TODO-128` | 🟡 | 全测试迁移到 `strict_client` —— 默认 client **测不到守卫缺陷** |
 | `TODO-129` | 🟡 | 物流面**之外**的模块守卫覆盖审计 |
@@ -277,37 +279,75 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - **证据**: `package.json` 无 reactflow/dagre/elkjs 依赖；`PipeNetTopologyPage.tsx` 仍手写 SVG。
 - **Owner**: 待认领
 
-### TODO-014: 设备联动「设备同步中」前端标记（🟡 PARTIAL）
+### TODO-238: ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 🟠
 
-- **What**: ADR-0025 已声明 CHECKED 状态变化的 ≤5 分钟一致性窗口 + 「状态 CHECKED 但设备记录 STALE」中间态，
-  并要求 CI/前端展示「设备同步中」标记。**ADR 写完了，前端没跟。**
-- **证据**: `docs/adr/0025-equipment-eventual-consistency-window.md:6,13,24` 已写；
-  `grep -rn "设备同步|同步中|syncing" pcs-frontend/src/` **0 命中**。
-- **注意**: 这个窗口现在对用户**不可见** —— 用户看到「已 CHECKED 但设备显示 STALE」时无从判断是同步中还是出问题。
-- **Owner**: 待认领
+**证据**（2026-12-06 · 批 A 实测 · 逐条量过，不是推测）：
 
-### ⚠️ 2026-12-02 复核：**前端拿不到判定所需的第二个事实**（本条**仍开着**）
+- `app/services/cia_engine.py:241::propagate_to_equipment` 是**唯一**把来源状态
+  联动到设备行的函数 ⇒ ⇒ 但它第一行就 `if record_type != "PipingResult": return 0`
+  ⇒ ⇒ ⇒ **只处理 PIPING**；
+- ⇒ ⇒ 而 `EquipmentList.source_module` 的取值域里 **PIPING 不在
+  `_MODULE_DISPATCH`**（`app/services/equip_list/source_resolver.py:36-45`
+  只有 PUMP / VESSEL / HEAT / PSV / CV / COOL_TOWER / PSYCHRO / OPEN_CHANNEL）
+  ⇒ ⇒ ⇒ **同步路径写不出 PIPING 的设备行** ⇒ ⇒ ⇒ 两条路**互不相交**
+  ⇒ ⇒ ⇒ 传播函数在生产上**永远返回 0**；
+- cron 侧（`app/workers/cia_tasks.py::scan_stale_incremental/full`）只调
+  `engine.scan_stale()` ⇒ ⇒ 而 `scan_stale`（`cia_engine.py:125`）
+  **只扫 `PipingResult`** 且**从不调** `propagate_to_equipment`
+  ⇒ ⇒ ⇒ 定时任务**不触发**设备联动；
+- `propagate_to_equipment` 的另一个入口 `mark_stale_then_propagate`（:475）
+  只被 `app/api/v1/change_impact.py:323` 调用 ⇒ ⇒ ⇒ 即**手动**确认变更才联动；
+- `scan_attempts` 参数默认 0 且**无任何调用方传值** ⇒ ⇒ ⇒ ADR-0025:15 的
+  「CIA 扫描失败 3 次 ⇒ `actual_data_status=NEED_RECALC`」分支**永不触发**；
+- `equip_list.auto_sync_enabled`（`app/services/system_setting_service.py:38`）
+  是系统设置默认值 ⇒ ⇒ **零消费方**（全仓只有定义 + 前端 mock 一条）。
 
-⚠️ **先纠一个方向**（本条原描述与 ADR-0025 **相反**）：
-ADR-0025 的窗口是「**来源**已 STALE / CHANGE_PENDING / CHANGED，但**设备**记录仍为 CHECKED」
-⇒ ⇒ ⇒ ⇒ CIA 是**从来源往设备**传播（设备是**下游**）⇒ ⇒ ⇒ ⇒ 中间态是
-「**来源变了、设备还没跟上**」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒
+**后果**：批 A 做出来的「同步中」标记**忠实反映事实**（来源已变、设备未跟上）
+⇒ ⇒ ⇒ 但由于传播链缺失，**设备行几乎永远是 CHECKED** ⇒ ⇒ ⇒ 标记要么
+**不出现**（来源没变）要么**长期为真**（来源变了但没人把设备改成 STALE）
+⇒ ⇒ ⇒ **不是「≤5 分钟窗口」**。
 
-⇒ ⇒ ⇒ 前端要显示「设备同步中」，**得同时知道**：
-① **设备**自己的状态（✅ 前端有：`EquipmentListPage` 的 `sign_status` 列）
-② **来源记录**的状态（❌ **前端拿不到**）
+**建议**：① 先裁决「联动范围」—— 扩展 `propagate_to_equipment` 到 8 个模块
+（把 `_MODULE_DISPATCH` 提成**共享真相源**），还是把设备行当**独立记录**
+走 CIA；② 修完再谈「5 分钟窗口」；③ `scan_attempts` 由谁来传
+（cron 得**真的**记录扫描次数）。
 
-⇒ ⇒ ⇒ **实测**：`GET /equip-list` 的响应**只带设备自己的 `sign_status`**
-⇒ ⇒ ⇒ ⇒ 「来源已变、设备还没变」这个中间态在 **API 层根本没暴露**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒
-⇒ ⇒ ⇒ **要做这条 ⇒ 先要后端多给一个事实**（设备行上带「来源已非 CHECKED」的信号
-⇒ ⇒ ⇒ 最小改法 = 设备列表响应加一个**派生字段**）⇒ ⇒ ⇒ ⇒ **这是后端契约变更**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒
+### TODO-239: 设备台账的「设备状态」筛选器**永不命中**（A/B/C/D vs N/E/D/M/F） 🟡
 
-⇒ ⇒ ⇒ ⚠️ **别把两件事混成一件**：ADR 里另有一条「设备一览表发布时必须等待 CIA 扫描完成
-⇒ ⇒ ⇒ ⇒ **或显式声明接受窗口期**」⇒ ⇒ ⇒ ⇒ 那一条是**发布流程**的要求（不是前端）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒
+**证据**（2026-12-06 · 批 A 实测）：
+
+- 前端 `pcs-frontend/src/pages/equip/EquipmentListPage.tsx:44-50` 的
+  `STATUS_OPTIONS` = **A / B / C / D**；
+- 后端 `EquipmentList.equipment_status` 的词表是 `EquipmentStatus` =
+  **N**（New）/ **E**（Existing）/ **D**（Delete）/ **M**（Modified）/ **F**（Future）
+  （`app/models/equipment.py:155-162` + 契约 `EquipListListFilter.equipment_status`
+  的 description）；
+- ⇒ ⇒ ⇒ 两边**没有交集** ⇒ ⇒ ⇒ 用户在任何状态下筛选都返回**空列表**
+  ⇒ ⇒ ⇒ 而且**不报错**（静默空 ⇒ 比报错更难发现）；
+- ⚠️ 前端 seed（`src/mocks/seed/equipment.ts`）也用的 `'A'` / `'B'`
+  ⇒ ⇒ ⇒ mock 模式下「筛选器有值」看起来**能用** ⇒ ⇒ ⇒ **假绿**；
+- ⚠️ 后端 `equipment_status` 的 Query 参数**不校验词表**（只有 `max_length=2`）
+  ⇒ ⇒ ⇒ 后端也拦不住。
+
+**建议**：① 前端选项改成后端词表（N/E/D/M/F + 中文标签）并**由生成类型派生**
+—— ⚠️ `EquipListResponse['equipment_status']` 现在是**裸 `string`**
+⇒ ⇒ ⇒ 要类型级派生就得**契约枚举化**（又一条契约变更）；
+② 或后端加词表校验（非法值 422）⇒ ⇒ ⇒ 与 TODO-046（裸串词表）同族。
+
+### TODO-240: ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 🟡
+
+**证据**：
+
+- `docs/adr/0025-equipment-eventual-consistency-window.md:14`
+  「设备一览表（EQUIP_LIST）发布时必须等待 CIA 扫描完成**或显式声明接受窗口期**」；
+  `:26`「设备一览表发布的 SPEC-P1 V1.3 §3.2.5 需声明窗口期」；
+- ⇒ ⇒ ⇒ 这两条是**发布流程**要求（不是前端标记）⇒ ⇒ ⇒ 批 A（TODO-014）
+  **只做前端标记** ⇒ ⇒ ⇒ **不在本批范围**（⇒ ⇒ ⇒ 登记在此，不假装做了）；
+- ⇒ ⇒ ⇒ 且与 **TODO-238 耦合**：扫描链路本身**不触发**设备联动
+  ⇒ ⇒ ⇒ 「等待扫描完成」现在**没有意义**。
+
+**建议**：等 TODO-238 修完再落地发布期闸门（发布确认里显式列出
+「本次发布接受的窗口期」）。
 
 ## 仍未解决（本会话结束时的状态）
 
@@ -1715,6 +1755,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-014` | 设备联动「设备同步中」前端标记 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 A · ① 后端 `EquipListResponse` 加 `actual_data_status`（必填枚举）+ `source_sign_status`（可空枚举）—— 补上「第二个事实」· ② 新增 `get_source_sign_statuses` **按模块分组** ⇒ 查询数 ≤ 8 且**与行数无关**（禁 N+1）· ③ 前端「同步」列三态（需重算 / 同步中 / —）· ④ 契约产物 + baseline 已滚 · ⑤ 后端 +7 例（裸值断言 + N+1 棘轮）+ 前端 +4 例 · ⑥ **不修传播**（TODO-238）· **不编造 5 分钟到期**（无数据源）· **不做发布期**（TODO-240）） | 2026-12-06 |
 | `TODO-032` | 真库用例的「车道归属」与 `db_session` 化 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 8 + 批 9 · ① 新建 `pcs_test` 真库车道 ⇒ ⇒ 22 文件 / 50 个「从不跑」的用例**第一次真跑**（99 passed / 0 skipped）· ② 默认车道不再写开发库（AST 棘轮 3 条规则）· ③ 守卫收敛到 `tests/lane_guards.pcs_test_only` · ④ 并发 advisory lock 用例 ⇒ ⇒ 给了它**真 PG 的 session 对**（两个独立连接 + 真 `pg_advisory_xact_lock`）· ⑤ `template_version_seq`（**全局** max+1）不再被推高（用例自清理 + 断言 max 回到原值）· ⑥ 顺带修「引擎活过 event loop」缺陷） | 2026-12-06 |
 | `TODO-004` | CORS middleware 已挂载（2026-10-06） | 2026-10-06 |
 | `TODO-006` | 认证端点限流 + 登录审计（2026-10-07，`d196daa`） | 2026-10-07 |
