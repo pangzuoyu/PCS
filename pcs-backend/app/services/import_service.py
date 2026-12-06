@@ -34,6 +34,7 @@ from app.services.proii_composition import to_mole_fractions
 from app.services.proii_parser import (
     ConvergenceStatus,
     parse_proii_files,
+    parse_proii_out_sections,
 )
 from app.services.property_completion import ParsedStream
 from app.services.stream_service import StreamService
@@ -246,6 +247,28 @@ def _serialize_report(report: Any) -> dict[str, Any]:
     }
 
 
+def _merge_reports(*reports: dict[str, Any]) -> dict[str, Any]:
+    """合并多份冲突报告（blocks/warnings/infos 拼接 · stats 按合并后的桶**重算**）。
+
+    ⚠️ **stats 不能用 `update()` 合并**（2026-12-06 · 批 C 自查）：
+    两份报告的 stats 键**同名**（BLOCK/WARN/INFO/TOTAL）⇒ ⇒ ⇒ `update()` 会让
+    **后一份的计数覆盖前一份的** ⇒ ⇒ ⇒ 合并后的统计**会说谎**
+    （比如 PRO/II 规则没有冲突 ⇒ stats 全 0 ⇒ 看着像「整份报告零冲突」）。
+    ⇒ ⇒ ⇒ 改为**按合并后的桶长度重算**。
+    """
+    merged: dict[str, Any] = {"blocks": [], "warnings": [], "infos": [], "stats": {}}
+    for report in reports:
+        for key in ("blocks", "warnings", "infos"):
+            merged[key].extend(report.get(key) or [])
+    merged["stats"] = {
+        "BLOCK": len(merged["blocks"]),
+        "WARN": len(merged["warnings"]),
+        "INFO": len(merged["infos"]),
+        "TOTAL": len(merged["blocks"]) + len(merged["warnings"]) + len(merged["infos"]),
+    }
+    return merged
+
+
 class ImportService:
     """PRO/II + Excel 导入预览与落库（无状态：classmethod 直调）。"""
 
@@ -292,6 +315,12 @@ class ImportService:
             for tag, s in result.streams.items()
         ]
         report = ConflictResolver().resolve_batch(parsed, block_on_error=False)
+        # ⚠️ 2026-12-06（TODO-035 批 C）：PRO/II 专属的 22 条规则（PR-V01~V14 +
+        # PRX-V01~V08）**并入同一份 conflict_report** ⇒ 桶是 dict[str, Any]
+        # ⇒ ⇒ ⇒ **零 OpenAPI 变更**。
+        # ⚠️ 只接**预览**：BLOCK 级冲突在预览里**可见但不拦截**（commit 阶段
+        #    仍只靠 StreamService 的 SIM_STREAM_BLOCKED ⇒ 已登记 TODO）。
+        proii_conflicts = cls._resolve_proii_conflicts(inp_path, out_path, result)
         preview_streams = [
             _proii_preview_entry(
                 p,
@@ -319,8 +348,40 @@ class ImportService:
             "warnings": warnings,
             "preview_streams": preview_streams,
             "preview_towers": [result.column_summary] if result.column_summary else [],
-            "conflict_report": _serialize_report(report),
+            "conflict_report": _merge_reports(
+                _serialize_report(report), proii_conflicts
+            ),
         }
+
+    @classmethod
+    def _resolve_proii_conflicts(
+        cls,
+        inp_path: Path | str,
+        out_path: Path | str,
+        result: object,
+    ) -> dict[str, Any]:
+        """跑 PRO/II 的 22 条规则 → 冲突报告 dict（失败时返回空报告）。
+
+        ⚠️ **不让校验失败把预览整个打挂**：`.out` 解析器缺 section / 文件读不到
+        ⇒ 只退化成「没有 proii 冲突」，不抛异常（预览仍可用）。
+        """
+        empty = {"blocks": [], "warnings": [], "infos": [], "stats": {}}
+        try:
+            inp_text = Path(inp_path).read_text(encoding="utf-8", errors="replace")
+            out_text = Path(out_path).read_text(encoding="utf-8", errors="replace")
+            out_sections = parse_proii_out_sections(out_path)
+        except (OSError, ValueError) as exc:
+            # ⚠️ **不让校验失败把预览整个打挂**：`.out` 解析器缺 section / 文件读不到
+            # ⇒ 只退化成「没有 proii 冲突」（预览仍可用）⇒ 但**必须留下痕迹**。
+            logger.warning("PRO/II 交叉校验跳过（out 解析失败）：%s", exc)
+            return empty
+        proii_report = ConflictResolver().resolve_proii_import(
+            result,
+            inp_text=inp_text,
+            out_text=out_text,
+            out_sections=out_sections,
+        )
+        return _serialize_report(proii_report)
 
     @classmethod
     async def commit_proii(
