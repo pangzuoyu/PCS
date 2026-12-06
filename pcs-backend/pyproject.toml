@@ -134,6 +134,7 @@ markers = [
     "docker: 需要**真 Docker 镜像**的用例（compose 侧车道锁的容器实测）。用 `pytest -m docker` 单独跑 ⇒ ⇒ 跑完必须记进 QA 报告。",
     "pg: PG 专属用例（需真 PostgreSQL）。只能经 scripts/pytest_pg.sh 跑 —— 平时被 skipif 静默跳过。",
     "e2e: 全流程 E2E（隔离 schema · 真 PG）。只能经 scripts/pytest_e2e.sh 跑 —— 默认车道被 conftest 的闸门跳过。",
+    "pcs_test: 真库专属用例（迁移验证 · drift 守卫 · G-07 落库）。只能经 scripts/pytest_pcs_test.sh 跑 —— 默认车道（库名=pcs）被 lane_guards.pcs_test_only 的 skipif 跳过。",
 ]
 
 # P4-TASK0 架构层依赖约束（ADR-0031 残余）。

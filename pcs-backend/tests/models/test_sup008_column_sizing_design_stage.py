@@ -14,15 +14,13 @@ import pytest
 from sqlalchemy import inspect as _inspect
 from sqlalchemy import text
 
-from app.core.config import get_settings
 from app.db.session import dispose_engines_async, get_async_session_factory
 from app.models.calc import ColumnSizingResult
+from tests.lane_guards import pcs_test_only
 
 # 仅 pcs_test 库生效（防误查 pcs 开发库）
-_ONLY_PCS_TEST = pytest.mark.skipif(
-    not get_settings().database_url.rstrip("/").endswith("pcs_test"),
-    reason="DB schema 校验仅允许 pcs_test 库（防误查 pcs 开发库）；"
-    "需 DATABASE_URL=postgresql+psycopg://pcs:pcs_dev@localhost:5432/pcs_test",
+_ONLY_PCS_TEST = pcs_test_only(
+    "DB schema 校验仅允许 pcs_test 库（防误查 pcs 开发库）；跑法：bash scripts/pytest_pcs_test.sh"
 )
 
 

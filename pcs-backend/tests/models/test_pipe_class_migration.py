@@ -23,6 +23,12 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
 from app.db.session import dispose_engines_async, get_async_session_factory
+from tests.lane_guards import pcs_test_only
+
+# 真库专属守卫（默认车道 ⇒ 跳过 ⇒ 绝不连开发库 `pcs`）。
+_ONLY_PCS_TEST = pcs_test_only(
+    "真库专属用例（真 schema / 真约束）；跑法：bash scripts/pytest_pcs_test.sh"
+)
 
 
 @pytest_asyncio.fixture(autouse=True)
@@ -34,6 +40,7 @@ async def _reset_async_engine() -> AsyncIterator[None]:
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_pipe_classes_class_id_widened_to_50():
     """A.1 class_id 列宽验证（varchar(50)）。"""
     factory = get_async_session_factory()
@@ -53,6 +60,7 @@ async def test_pipe_classes_class_id_widened_to_50():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_pipe_classes_base_material_column_exists():
     """A.2 base_material 列已加（varchar(100)，nullable=False 由种子保证）。"""
     factory = get_async_session_factory()
@@ -73,6 +81,7 @@ async def test_pipe_classes_base_material_column_exists():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_pipe_classes_asset_id_fk_exists():
     """A.3 asset_id FK → config_assets 已建。"""
     factory = get_async_session_factory()
@@ -102,6 +111,7 @@ async def test_pipe_classes_asset_id_fk_exists():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_pipe_classes_no_legacy_active_status():
     """C. ACTIVE → PUBLISHED：不存在 ACTIVE，存在 PUBLISHED。"""
     factory = get_async_session_factory()
@@ -122,6 +132,7 @@ async def test_pipe_classes_no_legacy_active_status():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_piping_results_fk_to_pipe_classes_intact():
     """piping_results.material_class FK 仍指向 pipe_classes.class_id（V1.4 §0.5 PC-OPEN-07）。"""
     factory = get_async_session_factory()
@@ -148,6 +159,7 @@ async def test_piping_results_fk_to_pipe_classes_intact():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_project_pipe_classes_has_uuid_pk():
     """D. project_pipe_classes PK 为单列 UUID project_class_id。"""
     factory = get_async_session_factory()
@@ -171,6 +183,7 @@ async def test_project_pipe_classes_has_uuid_pk():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_project_pipe_classes_target_columns_exist():
     """D. source_class_id/class_name/snapshot_json/override_json/status 列均存在。"""
     factory = get_async_session_factory()
@@ -205,6 +218,7 @@ async def test_project_pipe_classes_target_columns_exist():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_project_pipe_classes_no_legacy_columns():
     """D. enabled / custom_override_json / class_id 列已删除。"""
     factory = get_async_session_factory()
@@ -228,6 +242,7 @@ async def test_project_pipe_classes_no_legacy_columns():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_project_pipe_classes_unique_constraint():
     """D. UNIQUE(project_id, class_name) 存在。"""
     factory = get_async_session_factory()
@@ -249,6 +264,7 @@ async def test_project_pipe_classes_unique_constraint():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_config_approvals_project_class_id_fk():
     """E. config_approvals.project_class_id FK → project_pipe_classes.project_class_id。"""
     factory = get_async_session_factory()
@@ -287,6 +303,7 @@ async def test_config_approvals_project_class_id_fk():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_unique_constraint_triggers_on_duplicate():
     """UNIQUE(project_id, class_name) 在 ORM 插入重复时报 IntegrityError。"""
     import uuid as _uuid

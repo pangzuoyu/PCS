@@ -16,6 +16,12 @@ import pytest
 from app.db.session import get_async_session_factory
 from app.models.config_domain import ConfigAsset
 from app.services.template_service import TemplateService
+from tests.lane_guards import pcs_test_only
+
+# 真库专属守卫（默认车道 ⇒ 跳过 ⇒ 绝不连开发库 `pcs`）。
+_ONLY_PCS_TEST = pcs_test_only(
+    "真库专属用例（真 schema / 真约束）；跑法：bash scripts/pytest_pcs_test.sh"
+)
 
 
 async def _create_asset(session) -> uuid.UUID:
@@ -32,6 +38,7 @@ async def _create_asset(session) -> uuid.UUID:
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_upload_auto_increments_seq():
     """模板上传时 template_version_seq 自动递增（async instance method）"""
     factory = get_async_session_factory()

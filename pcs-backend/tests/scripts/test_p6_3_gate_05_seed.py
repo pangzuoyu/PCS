@@ -33,7 +33,6 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
-from app.core.config import get_settings  # noqa: E402
 from app.db.session import (  # noqa: E402
     dispose_engines_async,
     get_async_session_factory,
@@ -42,15 +41,12 @@ from app.models.config import FiltrationMediaLibrary  # noqa: E402
 from scripts.p6_3_gate_05_filtration_media_library_seed import (  # noqa: E402
     SYNTHETIC_FILTER_MEDIA,
 )
+from tests.lane_guards import pcs_test_only  # noqa: E402
 
 # 安全守卫：仅 pcs_test 库允许跑（防误触 pcs 开发库；与
 # tests/models/test_alembic_roundtrip.py:_ONLY_PCS_TEST 同源约束）。
-_ONLY_PCS_TEST = pytest.mark.skipif(
-    not get_settings().database_url.rstrip("/").endswith("pcs_test"),
-    reason=(
-        "seed 测试仅允许 pcs_test 库（防误触 pcs 开发库）；"
-        "需 DATABASE_URL=postgresql+psycopg://pcs:pcs_dev@localhost:5432/pcs_test"
-    ),
+_ONLY_PCS_TEST = pcs_test_only(
+    "seed 测试仅允许 pcs_test 库（防误触 pcs 开发库）；跑法：bash scripts/pytest_pcs_test.sh"
 )
 
 

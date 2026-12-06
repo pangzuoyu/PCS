@@ -25,8 +25,8 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import text
 
-from app.core.config import get_settings
 from app.db.session import dispose_engines_async, get_async_session_factory
+from tests.lane_guards import pcs_test_only
 
 # 列名 → (data_type, character_maximum_length)
 _PIPING_COLS = {
@@ -96,10 +96,8 @@ _ENUM_VALUES = {
 }
 
 # 安全守卫：仅当 database_url 指向 pcs_test 才执行（仿 test_calc_audit_fields）
-_ONLY_PCS_TEST = pytest.mark.skipif(
-    not get_settings().database_url.rstrip("/").endswith("pcs_test"),
-    reason="迁移验证仅允许 pcs_test 库；"
-           "需 DATABASE_URL=postgresql+psycopg://pcs:pcs_dev@localhost:5432/pcs_test",
+_ONLY_PCS_TEST = pcs_test_only(
+    "迁移验证仅允许 pcs_test 库；跑法：bash scripts/pytest_pcs_test.sh"
 )
 
 

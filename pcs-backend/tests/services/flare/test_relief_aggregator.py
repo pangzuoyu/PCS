@@ -41,7 +41,6 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[3]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
-from app.core.config import get_settings  # noqa: E402
 from app.db.session import dispose_engines_async  # noqa: E402
 from app.models.enums import RecordSignStatus9, ReliefScenario  # noqa: E402
 from app.services.flare import (  # noqa: E402
@@ -50,15 +49,12 @@ from app.services.flare import (  # noqa: E402
     FlarePsvContribution,
     aggregate_flare_load,
 )
+from tests.lane_guards import pcs_test_only  # noqa: E402
 
 # 安全守卫：仅 pcs_test 库允许跑 G-07（防误触 pcs 开发库；与
 # tests/services/test_cepci_seed.py:_ONLY_PCS_TEST 同源约束）。
-_ONLY_PCS_TEST = pytest.mark.skipif(
-    not get_settings().database_url.rstrip("/").endswith("pcs_test"),
-    reason=(
-        "G-07 集成测试仅允许 pcs_test 库（防误触 pcs 开发库）；"
-        "需 DATABASE_URL=postgresql+psycopg://pcs:pcs_dev@localhost:5432/pcs_test"
-    ),
+_ONLY_PCS_TEST = pcs_test_only(
+    "G-07 集成测试仅允许 pcs_test 库（防误触 pcs 开发库）；跑法：bash scripts/pytest_pcs_test.sh"
 )
 
 
@@ -484,7 +480,11 @@ async def test_g07_end_to_end_real_pcs_test() -> None:
             design_phase="BASIC",
             unit_system="SI",
         )
-        session.add_all([workspace, project])
+        # 环形 FK（projects.workspace_id ⇄ workspaces.project_id）⇒ 必须先插 workspace
+        # 并 flush ⇒ 否则同一个 flush 里 projects 先于 workspaces 插入 ⇒ 撞 FK。
+        session.add(workspace)
+        await session.flush()
+        session.add(project)
         await session.flush()
 
         # 建 3 个 PsvResult（raw SQL —— 避免 ORM 模型与 DB schema 漂移

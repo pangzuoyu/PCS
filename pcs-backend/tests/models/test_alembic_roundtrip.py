@@ -6,23 +6,24 @@
   其 downgrade 抛 NotImplementedError，round-trip 不得跨越）
 - 该设计覆盖 head 侧全部新迁移（P3.x SIM 批次活跃段）的可逆性
 
-跑前需（CLAUDE.md 测试前检查）：
-    DATABASE_URL=postgresql+psycopg://pcs:pcs_dev@localhost:5432/pcs_test \\
-        uv run alembic upgrade head
+跑法：`bash scripts/pytest_pcs_test.sh`（真库车道 · 库名 `pcs_test`）。
 
 安全守卫：仅当 database_url 指向 pcs_test 才执行（防误降 pcs 开发库）。
 """
 from __future__ import annotations
 
+import uuid
 from pathlib import Path
 
 import pytest
 from alembic.config import Config
 from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 
-from alembic import command
 from app.core.config import get_settings
+from scripts.lane_db import create_database, drop_database, run_alembic
+from tests.lane_guards import pcs_test_only
 
 # 不可逆锚点：enum ADD VALUE 迁移（round-trip 下界，不 downgrade 它本身）
 IRREVERSIBLE_ANCHOR = "p3sim_stream_sign_status_extend"
@@ -30,10 +31,8 @@ IRREVERSIBLE_ANCHOR = "p3sim_stream_sign_status_extend"
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 # 安全守卫：round-trip 仅允许 pcs_test 库（防误降 pcs 开发库）
-_ONLY_PCS_TEST = pytest.mark.skipif(
-    not get_settings().database_url.rstrip("/").endswith("pcs_test"),
-    reason="round-trip 仅允许 pcs_test 库（防误降 pcs 开发库）；"
-           "需 DATABASE_URL=postgresql+psycopg://pcs:pcs_dev@localhost:5432/pcs_test",
+_ONLY_PCS_TEST = pcs_test_only(
+    "round-trip 仅允许 pcs_test 库（防误降 pcs 开发库）；跑法：bash scripts/pytest_pcs_test.sh"
 )
 
 
@@ -43,6 +42,11 @@ def _alembic_config() -> Config:
     return cfg
 
 
+def _url_with_db(base_url: str, db_name: str) -> str:
+    """同一台服务器上的另一个库（口令原样保留，不进命令行）。"""
+    return make_url(base_url).set(database=db_name).render_as_string(hide_password=False)
+
+
 # ============================================================================
 # 可逆段 round-trip（TODO-040 核心）
 # ============================================================================
@@ -50,7 +54,17 @@ def _alembic_config() -> Config:
 
 @_ONLY_PCS_TEST
 def test_reversible_segment_roundtrip() -> None:
-    """head → downgrade 到不可逆锚点 → upgrade head：版本还原 + schema 抽查。"""
+    """head → downgrade 到不可逆锚点 → upgrade head：版本还原 + schema 抽查。
+
+    ⚠️ **每次现建一个空 scratch 库**（2026-12-06 改）—— 过去这个用例直接跑在
+    **环境库**上 ⇒ ⇒ 结果**依赖库里有没有数据**：
+    只要有 1 行 `piping_results` 引用 `pipe_classes.CS-STD`
+    ⇒ ⇒ `p10_002.downgrade()` 删 `CS-STD` ⇒ ⇒ 撞 FK ⇒ ⇒ 用例红。
+    ⇒ ⇒ 现在跑在**空库**上 ⇒ ⇒ **与数据无关** ⇒ ⇒ 不会「随库变脏而再次失效」。
+
+    ⚠️ scratch 库建在**车道所在的那台实例**上（`:5433` 的 lane 实例）⇒ ⇒
+    跑完即删 ⇒ ⇒ 开发实例（`:5432`）一个字节都不碰。
+    """
     cfg = _alembic_config()
     script = ScriptDirectory.from_config(cfg)
     head = script.get_current_head()
@@ -58,37 +72,42 @@ def test_reversible_segment_roundtrip() -> None:
     if head == IRREVERSIBLE_ANCHOR:
         pytest.skip("head 即不可逆锚点，无可逆段")
 
-    # 起点对齐 head（幂等）
-    command.upgrade(cfg, "head")
-
-    # round-trip：downgrade 到锚点（不含锚点自身）再升回 head
-    command.downgrade(cfg, IRREVERSIBLE_ANCHOR)
-    command.upgrade(cfg, "head")
-
-    # DB 版本还原 + schema 抽查（同步 engine 直查，与 alembic 驱动一致）
-    engine = create_engine(get_settings().database_url)
+    lane_url = get_settings().database_url
+    scratch_name = f"pcs_rt_{uuid.uuid4().hex[:10]}"
+    scratch_url = _url_with_db(lane_url, scratch_name)
+    create_database(lane_url, scratch_name)
     try:
-        with engine.connect() as conn:
-            version = conn.execute(
-                text("SELECT version_num FROM alembic_version")
-            ).scalar()
-            stream_cols = {
-                row[0]
-                for row in conn.execute(
-                    text(
-                        "SELECT column_name FROM information_schema.columns "
-                        "WHERE table_name = 'streams'"
+        # 空库 → head → downgrade 到锚点（不含锚点自身）→ 再升回 head
+        run_alembic(scratch_url, "upgrade", "head")
+        run_alembic(scratch_url, "downgrade", IRREVERSIBLE_ANCHOR)
+        run_alembic(scratch_url, "upgrade", "head")
+
+        # DB 版本还原 + schema 抽查（同步 engine 直查，与 alembic 驱动一致）
+        engine = create_engine(scratch_url)
+        try:
+            with engine.connect() as conn:
+                version = conn.execute(
+                    text("SELECT version_num FROM alembic_version")
+                ).scalar()
+                stream_cols = {
+                    row[0]
+                    for row in conn.execute(
+                        text(
+                            "SELECT column_name FROM information_schema.columns "
+                            "WHERE table_name = 'streams'"
+                        )
                     )
-                )
-            }
-            enum_labels = {
-                row[0]
-                for row in conn.execute(
-                    text("SELECT unnest(enum_range(NULL::streamsignstatus))::text")
-                )
-            }
+                }
+                enum_labels = {
+                    row[0]
+                    for row in conn.execute(
+                        text("SELECT unnest(enum_range(NULL::streamsignstatus))::text")
+                    )
+                }
+        finally:
+            engine.dispose()
     finally:
-        engine.dispose()
+        drop_database(lane_url, scratch_name)
 
     assert version == head, f"round-trip 后版本未还原：{version} != {head}"
     # SIM-34 新列仍在（round-trip 不破坏 head schema）

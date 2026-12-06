@@ -18,6 +18,12 @@ from app.db.session import dispose_engines_async, get_async_session_factory
 from app.models.config_domain import ToeConversionFactor
 from app.services.exceptions import PcsError
 from app.services.toe_conversion_service import ToeConversionService
+from tests.lane_guards import pcs_test_only
+
+# 真库专属守卫（默认车道 ⇒ 跳过 ⇒ 绝不连开发库 `pcs`）。
+_ONLY_PCS_TEST = pcs_test_only(
+    "真库专属用例（真 schema / 真约束）；跑法：bash scripts/pytest_pcs_test.sh"
+)
 
 
 @pytest_asyncio.fixture(autouse=True)
@@ -42,6 +48,7 @@ async def seed_toe() -> AsyncIterator[None]:
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_seed_defaults_creates_six_fuels():
     """默认 seed 6 个 fuel_type（GAS/DIESEL/COAL/STEAM/ELECTRICITY/OTHER）"""
     factory = get_async_session_factory()
@@ -53,6 +60,7 @@ async def test_seed_defaults_creates_six_fuels():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_query_by_fuel_year_returns_latest():
     """按 fuel_type + year 查询返回该年份生效值"""
     factory = get_async_session_factory()
@@ -63,6 +71,7 @@ async def test_query_by_fuel_year_returns_latest():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_query_missing_year_returns_latest_known():
     """未来年份无 seed 时返回已知的最近一年"""
     factory = get_async_session_factory()
@@ -72,6 +81,7 @@ async def test_query_missing_year_returns_latest_known():
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_unique_constraint_on_fuel_year():
     """同一 fuel_type + effective_year 唯一"""
     factory = get_async_session_factory()
