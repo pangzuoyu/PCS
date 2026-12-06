@@ -4975,3 +4975,38 @@
 | 20:31 | Edited pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx | added optional chaining | ~778 |
 | 20:56 | Created pcs-backend/tests/services/equip_list/test_source_sign_statuses_pg.py | — | ~1623 |
 | 21:30 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-014.md | — | ~1748 |
+| 21:32 | Edited pcs-backend/app/services/excel_parser.py | expanded (+31 lines) | ~394 |
+| 21:32 | Edited pcs-backend/app/services/excel_parser.py | modified _norm_header() | ~203 |
+| 21:32 | Edited pcs-backend/app/services/excel_parser.py | modified _row_to_dict() | ~300 |
+| 21:33 | Edited pcs-backend/app/services/excel_parser.py | modified ValueError() | ~134 |
+| 21:33 | Edited pcs-backend/app/services/excel_parser.py | _norm_header() → _canon_header() | ~33 |
+| 21:33 | Edited pcs-backend/app/services/excel_parser.py | 5→6 lines | ~70 |
+| 21:33 | Edited pcs-backend/app/services/excel_parser.py | 6→9 lines | ~58 |
+| 21:33 | Edited pcs-backend/app/services/import_service.py | Name() → Temp() | ~345 |
+| 21:33 | Edited pcs-backend/app/services/import_service.py | modified generate_excel_template() | ~332 |
+| 21:33 | Edited pcs-backend/app/services/import_service.py | 7→10 lines | ~120 |
+| 21:33 | Edited pcs-backend/app/services/import_service.py | expanded (+22 lines) | ~504 |
+| 21:33 | Edited pcs-backend/app/models/sim_import.py | 3→8 lines | ~136 |
+| 21:33 | Created pcs-backend/alembic/versions/p10_009_sim_imports_template_version.py | — | ~302 |
+| 21:33 | Edited pcs-backend/app/api/v1/sim_imports_query.py | modified SimImportDetailResponse() | ~112 |
+| 21:33 | Edited pcs-backend/app/api/v1/sim_imports_query.py | 7→8 lines | ~93 |
+| 21:33 | Edited pcs-backend/app/api/v1/imports.py | expanded (+7 lines) | ~216 |
+| 21:34 | Created pcs-backend/tests/services/test_excel_template_version.py | — | ~2886 |
+| 21:34 | Edited pcs-backend/app/services/import_service.py | "模板未标注版本（缺「模板信息」sheet）⇒ 按 " → "模板未标注模板版本（缺「模板信息」sheet）⇒ " | ~15 |
+| 21:34 | Edited pcs-backend/app/services/import_service.py | "模板未标注模板版本（缺「模板信息」sheet）⇒ " → "未标注模板版本（缺「模板信息」sheet）⇒ 按 " | ~14 |
+| 21:34 | Created pcs-backend/tests/api/v1/test_imports_excel_template_version.py | — | ~1164 |
+| 21:35 | Edited pcs-backend/tests/api/v1/test_sim_imports_template_endpoint.py | modified test_get_excel_template_sheet1_headers() | ~259 |
+| 21:35 | Created pcs-backend/.tmp/check_lane_migration.py | — | ~680 |
+| 21:46 | Edited TODOS.md | 2→1 lines | ~6 |
+| 21:46 | Edited TODOS.md | 2→6 lines | ~101 |
+| 21:46 | Edited TODOS.md | inline fix | ~33 |
+| 21:46 | Edited TODOS.md | expanded (+98 lines) | ~1287 |
+| 21:47 | Edited TODOS.md | 1→2 lines | ~277 |
+| 21:47 | Edited TODOS.md | 160 → 162 | ~15 |
+| 21:48 | Edited pcs-backend/app/services/import_service.py | 1→4 lines | ~28 |
+| 21:49 | Edited pcs-backend/app/services/import_service.py | 9→12 lines | ~130 |
+| 21:49 | Edited pcs-backend/app/services/import_service.py | inline fix | ~17 |
+| 22:02 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-034.md | — | ~2011 |
+| 22:08 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-034.md | 7→7 lines | ~226 |
+| 22:08 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-034.md | expanded (+6 lines) | ~137 |
+| 22:29 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-034.md | inline fix | ~40 |

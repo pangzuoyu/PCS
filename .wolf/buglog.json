@@ -8393,6 +8393,26 @@
         "false-green",
         "bug-2132"
       ]
+    },
+    {
+      "id": "bug-2286",
+      "timestamp": "2026-12-06T22:30:00+08:00",
+      "severity": "high",
+      "error_message": "Excel 导入模板「下载→上传」必失败：模板表头写 Temperature (°C) / Component Name (alias ok)，而 parser 要求精确 Temp (°C) / Component Name ⇒ POST /imports/excel/preview 返回 422 SIM_IMPORT_PARSE_ERROR（Sheet 1 missing required column(s)）",
+      "file": "pcs-backend/app/services/import_service.py",
+      "root_cause": "generate_excel_template() 的 _STREAM_COLUMNS / _COMPONENT_COLUMNS 照 **spec 附录 A** 写列名，而 excel_parser.REQUIRED_STREAM_COLS 实现的是 **spec §2.2** ⇒ ⇒ ⇒ spec 自己两处矛盾（§2.2 line 117 = Temp (°C) / Component Name；附录 A line 659 = Temperature (°C) / Component Name；`Component Name (alias ok)` 两份 spec 都没有 ⇒ 是模板生成器自己发明的）⇒ ⇒ ⇒ 生成物与解析器对不上 ⇒ ⇒ ⇒ 而 tests/api/v1/test_sim_imports_template_endpoint.py:150-166 断言的是错名字 `Temperature` ⇒ ⇒ ⇒ **单测全绿**（模板测试只断言「有这几个列名」· parser 测试只喂手写行）⇒ ⇒ ⇒ 缺陷对测试**隐形**",
+      "fix": "① 模板表头改回 spec §2.2（Temp (°C) / Component Name）并新增第 4 个 sheet「模板信息」；② excel_parser 加 COLUMN_ALIASES（Temperature (°C) → Temp (°C)；Component Name (alias ok) → Component Name）且在**三处**都过别名（Sheet 1 必填列集 / _row_to_dict 的键 / Sheet 2 的 index() 查找）⇒ 存量用户文件继续可导；③ 改钉旧断言（Temp (°C)）并写明为什么；④ 补**往返用例**（模板产物 → 填一行 → parse_excel_file 必须过）⇒ 这条在缺陷修复前是红的 ⇒ 它能抓住「生成物 ↔ 解析器」不一致；⑤ 顺带做 TODO-034 本体（版本从「模板信息」sheet 读 ⇒ 不匹配 422 STREAM_TEMPLATE_VERSION_MISMATCH ⇒ 无版本警告但接受 ⇒ 落库 sim_imports.template_version，迁移 p10_009）；⑥ 端点补 except PcsError（原来只 catch ValueError ⇒ 422 会漏成 500）",
+      "fix_commit": "3a18b8cd",
+      "tags": [
+        "import",
+        "excel",
+        "template",
+        "contract-drift",
+        "spec-contradiction",
+        "false-green",
+        "todo-034",
+        "round-trip"
+      ]
     }
   ]
 }

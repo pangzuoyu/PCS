@@ -18,20 +18,26 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 161 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 162 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（53 条）⇒ ⇒ **已关闭**的 161 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（56 条）⇒ ⇒ **已关闭**的 162 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
 | `TODO-035` |  | 物流校验规则 22 条补全 —— ♻️ 描述与实现脱节，先定扩展点 |
 | `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（9/10 未做） |
-| `TODO-034` |  | Excel 导入模板版本管理 |
+| `TODO-241` | 🟡 | Excel 导入模板的**列名 spec 自相矛盾** |
+| `TODO-242` | 🟡 | `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** |
+| `TODO-243` | 🟢 | 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 |
+| `TODO-244` | 🟡 | Excel 导入的**多余列仍静默丢弃**（本批只加了 warning） |
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
+| `TODO-238` | 🟠 | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 |
+| `TODO-239` | 🟡 | 设备台账的「设备状态」筛选器**永不命中**（A/B/C/D vs N/E/D/M/F） |
+| `TODO-240` | 🟡 | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 |
 | `TODO-046` | 🟡 | 其它表的裸串词表尚未系统排查（🟡，2026-10-19） |
 | `TODO-055` |  | `RECORD_TYPE_REGISTRY` 的键风格不统一（P9A B4a 登记） |
 | `TODO-062` | 🟡 | `cia_engine.REGISTRY` 是 `record_type` 的**第 6 套词表**，且自相矛盾（🟡） |
@@ -53,9 +59,6 @@
 | `TODO-234` | 🟢 | `app/db` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 |
 | `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
 | `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
-| `TODO-238` | 🟠 | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 |
-| `TODO-239` | 🟡 | 设备台账的「设备状态」筛选器**永不命中**（A/B/C/D vs N/E/D/M/F） |
-| `TODO-240` | 🟡 | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 |
 | `TODO-237` | 🟡 | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 |
 | `TODO-128` | 🟡 | 全测试迁移到 `strict_client` —— 默认 client **测不到守卫缺陷** |
 | `TODO-129` | 🟡 | 物流面**之外**的模块守卫覆盖审计 |
@@ -131,12 +134,57 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
   **现成模板**: `CoolingTowerResult` 已按 DICT-007 §SUP-012 加了 14 子结构（`calc.py:949-980`），照它做剩下 9 张。
 - **Owner**: 待认领
 
-### TODO-034: Excel 导入模板版本管理
+### TODO-241: Excel 导入模板的**列名 spec 自相矛盾** 🟡
 
-- **What**: 导入模板加 `template_version`；导入时校验，不兼容返 `STREAM_TEMPLATE_VERSION_MISMATCH`。
-- **证据**: `STREAM_TEMPLATE_VERSION_MISMATCH` 全仓 0 命中；现有 `template_version_seq` 是 DB 侧序列，与模板文件无关。
-- **Why**: P4 起字段增减后，旧模板导入会**静默**缺列/多列丢数据。
-- **Owner**: 待认领
+**证据**（2026-12-06 · 批 B 实测 · 逐行量过，不是推测）：
+
+- `spec/PCS-SPEC-P3-SIM SIM 模块 输入.md` **§2.2**（line 117）写
+  `Temp (°C)` / `Component Name`；
+- 同一份 spec 的 **附录 A**（line 659）写 `Temperature (°C)` / `Component Name`；
+- `Component Name (alias ok)` 在**两份里都没有** ⇒ ⇒ ⇒ 而它是
+  `generate_excel_template()` 实际发出去的表头 ⇒ ⇒ ⇒ **模板三个名字里有两个不在 spec 里**；
+- parser（`app/services/excel_parser.py`）实现的是 **§2.2** 口径
+  ⇒ ⇒ ⇒ 与 §2.2 一致、与附录 A 不一致 ⇒ ⇒ ⇒ **今天下发的那份模板导不进去**。
+
+**后果**：批 B 已用**别名表**让三种写法都能导 ⇒ ⇒ ⇒ 运行时不再炸；
+但 **spec 仍自相矛盾** ⇒ ⇒ ⇒ 下一个人照附录 A 改 parser ⇒ 又炸。
+
+**建议**：修订 spec —— ① §2.2 与附录 A **二选一**（建议以 §2.2 为准 · 与 parser 一致）；
+② 附录 A 补 `Component Name (alias ok)` 的说明或**删掉**它；
+③ 修订后同步 `docs/PCS-UI-SPEC.md` 的修订记录。
+
+### TODO-242: `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** 🟡
+
+**证据**（2026-12-06 · 批 B 实测）：
+
+- 批 B 起，`STREAM_TEMPLATE_VERSION_MISMATCH` 在**代码里**只被 Excel 物流导入模板用
+  （`app/services/import_service.py` · `app/api/v1/imports.py` · 落库列 `sim_imports.template_version`）；
+- 但 **spec 的 P8 报表模板域**（spec P8:713/731）**已把同一个码预留**给报表模板；
+- ⇒ ⇒ ⇒ 将来 P8 落地时 ⇒ ⇒ ⇒ **一个码挂在两个不相关的域上**
+  ⇒ ⇒ ⇒ 客户端按 `code` 分支处理时**无法区分**是导入模板不兼容还是报表模板不兼容；
+- ⚠️ spec 里那个预留**还带着 `ui_behavior`** ⇒ ⇒ ⇒ 前端按 `ui_behavior` 渲染也会撞车。
+
+**建议**：裁决 —— ① 拆成两个码（`SIM_TEMPLATE_VERSION_MISMATCH` /
+`REPORT_TEMPLATE_VERSION_MISMATCH`）⇒ ⇒ ⇒ **推荐**（错误码是**领域专属**的）；
+或 ② 保留一个码但**按领域分 `ui_behavior`**。裁决后同步 spec P8 的预留条目。
+
+### TODO-243: 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 🟢
+
+**证据**（2026-12-06 · 批 B 实测）：前端 `pcs-frontend/src/pages/sim/` 的导入页
+**零网络调用**（不下载模板 · 不上传预览）⇒ ⇒ ⇒ 批 B 新增的「模板信息」sheet
+与 `template_version` 在**前端完全不可见** ⇒ ⇒ ⇒ 用户不会知道自己上传的是哪个版本的文件。
+
+**建议**：等前端真正接上模板下载/上传时一起做（⇒ 届时 `template_version`
+与 `warnings`（含「未标注模板版本」）需要在前端有呈现位）。
+
+### TODO-244: Excel 导入的**多余列仍静默丢弃**（本批只加了 warning） 🟡
+
+**证据**（2026-12-06 · 批 B 实测）：parser 对**缺必填列**是硬失败（好），
+但对**多余列**只是忽略 ⇒ ⇒ ⇒ 用户表格里改名/加列的那部分**无声丢失**。
+批 B 只在 warning 里点名（版本缺失那类），**多余列仍未点名**。
+
+**建议**：解析时收集「表中出现但不在白名单的列名」⇒ ⇒ ⇒ 一并进 `warnings`
+⇒ ⇒ ⇒ 让用户看见丢了什么；再决定是否升级成硬失败。
 
 ### TODO-039 + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**）
 
@@ -1751,11 +1799,12 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（160 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（162 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
 | `TODO-014` | 设备联动「设备同步中」前端标记 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 A · ① 后端 `EquipListResponse` 加 `actual_data_status`（必填枚举）+ `source_sign_status`（可空枚举）—— 补上「第二个事实」· ② 新增 `get_source_sign_statuses` **按模块分组** ⇒ 查询数 ≤ 8 且**与行数无关**（禁 N+1）· ③ 前端「同步」列三态（需重算 / 同步中 / —）· ④ 契约产物 + baseline 已滚 · ⑤ 后端 +7 例（裸值断言 + N+1 棘轮）+ 前端 +4 例 · ⑥ **不修传播**（TODO-238）· **不编造 5 分钟到期**（无数据源）· **不做发布期**（TODO-240）） | 2026-12-06 |
+| `TODO-034` | Excel 导入模板版本管理 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 B · ⛔ 动手前实测推翻前提：**下发的模板今天根本导不进去**（模板 `Temperature (°C)` vs parser `Temp (°C)`）⇒ ① 模板表头对齐 **spec §2.2** + 加「模板信息」sheet（`template_version=1`）· ② parser 加**列名别名表** ⇒ **存量文件继续可导** · ③ 版本**从文件里读**（不放在请求表单 ⇒ 校验不可绕过）· ④ 不兼容 ⇒ **422** `STREAM_TEMPLATE_VERSION_MISMATCH`（⚠️ 端点原来只 catch `ValueError` ⇒ 会漏成 500 ⇒ 已补 `except PcsError`）· 无版本 ⇒ **警告但接受** · ⑤ 落库（迁移 `p10_009` + 同批改 ORM ⇒ bug-137）· ⑥ 测试 **+14 例**（含**往返**）· ⑦ **三库各独立进程**核对迁移（`pcs` / `pcs_test` / `pcs_pgtest`）+ 直查列存在 + `alembic check` RC=0）· ⑧ **不做** semver / 前端 / 多余列硬失败（⇒ TODO-243 / TODO-244）） | 2026-12-06 |
 | `TODO-032` | 真库用例的「车道归属」与 `db_session` 化 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 8 + 批 9 · ① 新建 `pcs_test` 真库车道 ⇒ ⇒ 22 文件 / 50 个「从不跑」的用例**第一次真跑**（99 passed / 0 skipped）· ② 默认车道不再写开发库（AST 棘轮 3 条规则）· ③ 守卫收敛到 `tests/lane_guards.pcs_test_only` · ④ 并发 advisory lock 用例 ⇒ ⇒ 给了它**真 PG 的 session 对**（两个独立连接 + 真 `pg_advisory_xact_lock`）· ⑤ `template_version_seq`（**全局** max+1）不再被推高（用例自清理 + 断言 max 回到原值）· ⑥ 顺带修「引擎活过 event loop」缺陷） | 2026-12-06 |
 | `TODO-004` | CORS middleware 已挂载（2026-10-06） | 2026-10-06 |
 | `TODO-006` | 认证端点限流 + 登录审计（2026-10-07，`d196daa`） | 2026-10-07 |

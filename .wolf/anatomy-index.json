@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T13:30:11.576Z",
-    "fileCount": 1655,
+    "lastScanned": "2026-12-06T14:29:22.403Z",
+    "fileCount": 1664,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "5d862016e0ca7120090cd03b0f81f9d15269cfca4fc37be83d53a8926139560d",
-    "storeUpdatedAt": "2026-12-06T13:30:11.590Z",
-    "rootHash": "10c280ce6c0c88da"
+    "renderedHash": "94573e6a2c44fbaf258b1689323592592177aaff795423209b31f8f2a1d29efa",
+    "storeUpdatedAt": "2026-12-06T14:29:22.417Z",
+    "rootHash": "a2c79dbf6107b1fd"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12358,11 +12358,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 24347,
-      "hash": "d9f4dbe06ae718f2",
-      "size": 160485,
-      "mtimeMs": 1796534826590.0415,
-      "updatedAt": "2026-12-06T05:27:06.649Z",
+      "tokens": 26259,
+      "hash": "db11a8b5ff1dfde6",
+      "size": 172552,
+      "mtimeMs": 1796564832469.0325,
+      "updatedAt": "2026-12-06T13:47:12.523Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -15619,11 +15619,11 @@
     },
     "pcs-backend/app/api/v1/sim_imports_query.py": {
       "description": "P3.x SIM-27：sim_imports 9 类查询端点（spec §5.5）。",
-      "tokens": 4438,
-      "hash": "26c4d92d744b2ced",
-      "size": 16731,
-      "mtimeMs": 1794918064080.116,
-      "updatedAt": "2026-11-17T12:21:04.130Z",
+      "tokens": 4596,
+      "hash": "b3c7a0da6fcca3b8",
+      "size": 17337,
+      "mtimeMs": 1796564015596.601,
+      "updatedAt": "2026-12-06T13:33:35.648Z",
       "source": "hook",
       "symbols": [
         {
@@ -15644,78 +15644,78 @@
           "name": "SimImportDetailResponse",
           "kind": "class",
           "startLine": 85,
-          "endLine": 104,
-          "tokens": 133
+          "endLine": 106,
+          "tokens": 160
         },
         {
           "name": "SimImportWarningItem",
           "kind": "class",
-          "startLine": 105,
-          "endLine": 117,
+          "startLine": 107,
+          "endLine": 119,
           "tokens": 86
         },
         {
           "name": "SimImportWarningListResponse",
           "kind": "class",
-          "startLine": 118,
-          "endLine": 127,
+          "startLine": 120,
+          "endLine": 129,
           "tokens": 52
         },
         {
           "name": "SimImportPreviewStreamsResponse",
           "kind": "class",
-          "startLine": 128,
-          "endLine": 146,
+          "startLine": 130,
+          "endLine": 148,
           "tokens": 178
         },
         {
           "name": "_to_list_item",
           "kind": "fn",
-          "startLine": 147,
-          "endLine": 165,
+          "startLine": 149,
+          "endLine": 167,
           "tokens": 207
         },
         {
           "name": "_to_detail",
           "kind": "fn",
-          "startLine": 166,
-          "endLine": 192,
-          "tokens": 311
+          "startLine": 168,
+          "endLine": 195,
+          "tokens": 324
         },
         {
           "name": "list_imports",
           "kind": "fn",
-          "startLine": 193,
-          "endLine": 274,
+          "startLine": 196,
+          "endLine": 277,
           "tokens": 985
         },
         {
           "name": "list_expired",
           "kind": "fn",
-          "startLine": 275,
-          "endLine": 306,
+          "startLine": 278,
+          "endLine": 309,
           "tokens": 359
         },
         {
           "name": "get_import_by_id",
           "kind": "fn",
-          "startLine": 307,
-          "endLine": 339,
-          "tokens": 362
+          "startLine": 310,
+          "endLine": 346,
+          "tokens": 401
         },
         {
           "name": "get_preview_streams",
           "kind": "fn",
-          "startLine": 340,
-          "endLine": 394,
-          "tokens": 640
+          "startLine": 347,
+          "endLine": 405,
+          "tokens": 680
         },
         {
           "name": "list_warnings_for_import",
           "kind": "fn",
-          "startLine": 395,
-          "endLine": 444,
-          "tokens": 462
+          "startLine": 406,
+          "endLine": 459,
+          "tokens": 501
         }
       ]
     },
@@ -41319,117 +41319,117 @@
     },
     "pcs-backend/app/services/import_service.py": {
       "description": "P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。",
-      "tokens": 7743,
-      "hash": "e5bf7b53803af868",
-      "size": 30263,
-      "mtimeMs": 1793636150724.359,
-      "updatedAt": "2026-11-02T16:15:50.772Z",
+      "tokens": 8762,
+      "hash": "a747bda8d11a16fa",
+      "size": 35384,
+      "mtimeMs": 1796564951142.3416,
+      "updatedAt": "2026-12-06T13:49:11.189Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_phase_norm",
           "kind": "fn",
-          "startLine": 50,
-          "endLine": 85,
+          "startLine": 52,
+          "endLine": 87,
           "tokens": 289
         },
         {
           "name": "_phase_and_raw",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 109,
+          "startLine": 88,
+          "endLine": 111,
           "tokens": 213
         },
         {
           "name": "_is_mixed_phase_raw",
           "kind": "fn",
-          "startLine": 110,
-          "endLine": 121,
+          "startLine": 112,
+          "endLine": 123,
           "tokens": 95
         },
         {
           "name": "_k_to_c",
           "kind": "fn",
-          "startLine": 122,
-          "endLine": 126,
+          "startLine": 124,
+          "endLine": 128,
           "tokens": 36
         },
         {
           "name": "_pa_to_kpa",
           "kind": "fn",
-          "startLine": 127,
-          "endLine": 131,
+          "startLine": 129,
+          "endLine": 133,
           "tokens": 37
         },
         {
           "name": "_proii_lite_to_parsed",
           "kind": "fn",
-          "startLine": 132,
-          "endLine": 149,
-          "tokens": 157
+          "startLine": 134,
+          "endLine": 162,
+          "tokens": 252
         },
         {
           "name": "_proii_preview_entry",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 180,
-          "tokens": 304
+          "startLine": 163,
+          "endLine": 196,
+          "tokens": 350
         },
         {
           "name": "_excel_preview_entry",
           "kind": "fn",
-          "startLine": 181,
-          "endLine": 210,
+          "startLine": 197,
+          "endLine": 226,
           "tokens": 320
         },
         {
           "name": "_serialize_report",
           "kind": "fn",
-          "startLine": 211,
-          "endLine": 232,
+          "startLine": 227,
+          "endLine": 248,
           "tokens": 222
         },
         {
           "name": "ImportService",
           "kind": "class",
-          "startLine": 233,
-          "endLine": 686,
-          "tokens": 4723
+          "startLine": 249,
+          "endLine": 744,
+          "tokens": 5257
         },
         {
           "name": "_SimImportModel",
           "kind": "fn",
-          "startLine": 687,
-          "endLine": 693,
+          "startLine": 745,
+          "endLine": 751,
           "tokens": 35
         },
         {
           "name": "_entry_to_stream_create",
           "kind": "fn",
-          "startLine": 694,
-          "endLine": 715,
+          "startLine": 752,
+          "endLine": 773,
           "tokens": 185
         },
         {
           "name": "write_temp_upload",
           "kind": "fn",
-          "startLine": 716,
-          "endLine": 750,
-          "tokens": 274
+          "startLine": 774,
+          "endLine": 828,
+          "tokens": 508
         },
         {
           "name": "_component_alias_rows",
           "kind": "fn",
-          "startLine": 751,
-          "endLine": 767,
+          "startLine": 829,
+          "endLine": 845,
           "tokens": 177
         },
         {
           "name": "generate_excel_template",
           "kind": "fn",
-          "startLine": 768,
-          "endLine": 804,
-          "tokens": 278
+          "startLine": 846,
+          "endLine": 888,
+          "tokens": 359
         }
       ]
     },
@@ -59494,6 +59494,493 @@
       "size": 9702,
       "mtimeMs": 1796563811522.7231,
       "updatedAt": "2026-12-06T13:30:11.576Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/services/excel_parser.py": {
+      "description": "P3.2 SIM-5：Excel 批量导入解析器（spec 第二部分）。",
+      "tokens": 3487,
+      "hash": "2740ddb52ec64fb4",
+      "size": 14070,
+      "mtimeMs": 1796563987201.4924,
+      "updatedAt": "2026-12-06T13:33:07.251Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ExcelParseResult",
+          "kind": "class",
+          "startLine": 89,
+          "endLine": 99,
+          "tokens": 101
+        },
+        {
+          "name": "_norm_header",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 104,
+          "tokens": 33
+        },
+        {
+          "name": "_canon_header",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 114,
+          "tokens": 67
+        },
+        {
+          "name": "_find_sheet",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 126,
+          "tokens": 78
+        },
+        {
+          "name": "_row_to_dict",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 137,
+          "tokens": 98
+        },
+        {
+          "name": "_read_template_version",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 160,
+          "tokens": 203
+        },
+        {
+          "name": "_parse_stream_meta",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 189,
+          "tokens": 311
+        },
+        {
+          "name": "_alias",
+          "kind": "fn",
+          "startLine": 190,
+          "endLine": 194,
+          "tokens": 31
+        },
+        {
+          "name": "parse_excel_file",
+          "kind": "fn",
+          "startLine": 195,
+          "endLine": 367,
+          "tokens": 1849
+        }
+      ]
+    },
+    "pcs-backend/app/models/sim_import.py": {
+      "description": "P3.x SIM-14: sim_imports + sim_import_warnings 表（stateful preview，D-4 等价闭环）。",
+      "tokens": 1398,
+      "hash": "7b86ac6d993542fc",
+      "size": 5404,
+      "mtimeMs": 1796564004042.5574,
+      "updatedAt": "2026-12-06T13:33:24.094Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "SimImportType",
+          "kind": "class",
+          "startLine": 34,
+          "endLine": 40,
+          "tokens": 28
+        },
+        {
+          "name": "SimImportStatus",
+          "kind": "class",
+          "startLine": 41,
+          "endLine": 48,
+          "tokens": 40
+        },
+        {
+          "name": "SimImportWarningSeverity",
+          "kind": "class",
+          "startLine": 49,
+          "endLine": 56,
+          "tokens": 38
+        },
+        {
+          "name": "SimImport",
+          "kind": "class",
+          "startLine": 57,
+          "endLine": 124,
+          "tokens": 774
+        },
+        {
+          "name": "SimImportWarning",
+          "kind": "class",
+          "startLine": 125,
+          "endLine": 160,
+          "tokens": 311
+        }
+      ]
+    },
+    "pcs-backend/alembic/versions/p10_009_sim_imports_template_version.py": {
+      "description": "p10_009：`sim_imports.template_version`（TODO-034 · Excel 模板版本管理）。",
+      "tokens": 302,
+      "hash": "aa3ef63054e260a7",
+      "size": 1570,
+      "mtimeMs": 1796564007450.5703,
+      "updatedAt": "2026-12-06T13:33:27.500Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/api/v1/imports.py": {
+      "description": "P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API。",
+      "tokens": 3028,
+      "hash": "d4deda0ce7d1607d",
+      "size": 11360,
+      "mtimeMs": 1796564018285.6113,
+      "updatedAt": "2026-12-06T13:33:38.342Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CommitByImportIdRequest",
+          "kind": "class",
+          "startLine": 58,
+          "endLine": 65,
+          "tokens": 63
+        },
+        {
+          "name": "StatefulPreviewResponse",
+          "kind": "class",
+          "startLine": 66,
+          "endLine": 81,
+          "tokens": 146
+        },
+        {
+          "name": "preview_proii",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 145,
+          "tokens": 683
+        },
+        {
+          "name": "commit_proii",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 176,
+          "tokens": 302
+        },
+        {
+          "name": "preview_excel",
+          "kind": "fn",
+          "startLine": 177,
+          "endLine": 237,
+          "tokens": 671
+        },
+        {
+          "name": "commit_excel",
+          "kind": "fn",
+          "startLine": 238,
+          "endLine": 265,
+          "tokens": 298
+        },
+        {
+          "name": "get_excel_template",
+          "kind": "fn",
+          "startLine": 266,
+          "endLine": 296,
+          "tokens": 270
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_excel_template_version.py": {
+      "description": "TODO-034：Excel 模板版本管理（parser + 模板 + service 三层）。",
+      "tokens": 2886,
+      "hash": "f218f0797520a8db",
+      "size": 11221,
+      "mtimeMs": 1796564047759.7197,
+      "updatedAt": "2026-12-06T13:34:07.810Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_build_xlsx",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 79,
+          "tokens": 219
+        },
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 106,
+          "tokens": 231
+        },
+        {
+          "name": "test_generated_template_headers_cover_parser_required_cols",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 126,
+          "tokens": 229
+        },
+        {
+          "name": "_norm",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 130,
+          "tokens": 18
+        },
+        {
+          "name": "test_generated_template_round_trips_through_parser",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 151,
+          "tokens": 201
+        },
+        {
+          "name": "test_generated_template_carries_version_sheet",
+          "kind": "fn",
+          "startLine": 152,
+          "endLine": 170,
+          "tokens": 185
+        },
+        {
+          "name": "test_parser_reads_template_version",
+          "kind": "fn",
+          "startLine": 171,
+          "endLine": 180,
+          "tokens": 87
+        },
+        {
+          "name": "test_parser_version_none_when_no_version_sheet",
+          "kind": "fn",
+          "startLine": 181,
+          "endLine": 187,
+          "tokens": 63
+        },
+        {
+          "name": "test_parser_version_none_when_version_cell_empty",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 200,
+          "tokens": 140
+        },
+        {
+          "name": "test_parser_accepts_appendix_a_column_names",
+          "kind": "fn",
+          "startLine": 201,
+          "endLine": 228,
+          "tokens": 301
+        },
+        {
+          "name": "test_preview_stateful_rejects_version_mismatch",
+          "kind": "fn",
+          "startLine": 229,
+          "endLine": 250,
+          "tokens": 219
+        },
+        {
+          "name": "test_preview_stateful_accepts_missing_version_with_warning",
+          "kind": "fn",
+          "startLine": 251,
+          "endLine": 270,
+          "tokens": 181
+        },
+        {
+          "name": "test_preview_stateful_persists_template_version",
+          "kind": "fn",
+          "startLine": 271,
+          "endLine": 295,
+          "tokens": 222
+        },
+        {
+          "name": "test_preview_stateful_persists_none_for_unversioned",
+          "kind": "fn",
+          "startLine": 296,
+          "endLine": 315,
+          "tokens": 196
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_imports_excel_template_version.py": {
+      "description": "TODO-034：Excel 模板版本的**端点层**契约（API 层）。",
+      "tokens": 1164,
+      "hash": "275f93f3ba00b68e",
+      "size": 4293,
+      "mtimeMs": 1796564063443.7761,
+      "updatedAt": "2026-12-06T13:34:23.503Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 49,
+          "tokens": 180
+        },
+        {
+          "name": "designer_headers",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 54,
+          "tokens": 48
+        },
+        {
+          "name": "_build_xlsx",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 75,
+          "tokens": 211
+        },
+        {
+          "name": "_post",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 91,
+          "tokens": 140
+        },
+        {
+          "name": "test_excel_preview_version_mismatch_422",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 104,
+          "tokens": 118
+        },
+        {
+          "name": "test_excel_preview_matching_version_200",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 118,
+          "tokens": 143
+        },
+        {
+          "name": "test_excel_preview_no_version_200_with_warning",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 130,
+          "tokens": 127
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_sim_imports_template_endpoint.py": {
+      "description": "P3.x SIM-25：GET /imports/excel/template 模板下载端点测试。",
+      "tokens": 1818,
+      "hash": "23267cab8d715aff",
+      "size": 6908,
+      "mtimeMs": 1796564102672.132,
+      "updatedAt": "2026-12-06T13:35:02.726Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 50,
+          "tokens": 180
+        },
+        {
+          "name": "designer_headers",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 52
+        },
+        {
+          "name": "viewer_headers",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 61,
+          "tokens": 46
+        },
+        {
+          "name": "_parse_template",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 81,
+          "tokens": 186
+        },
+        {
+          "name": "test_get_excel_template_200_designer",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 98,
+          "tokens": 150
+        },
+        {
+          "name": "test_get_excel_template_viewer_can_read",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 111,
+          "tokens": 101
+        },
+        {
+          "name": "test_get_excel_template_missing_bearer_401",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 120,
+          "tokens": 76
+        },
+        {
+          "name": "test_get_excel_template_unknown_project_404",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 134,
+          "tokens": 124
+        },
+        {
+          "name": "test_get_excel_template_has_three_sheets",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 150,
+          "tokens": 127
+        },
+        {
+          "name": "test_get_excel_template_sheet1_headers",
+          "kind": "fn",
+          "startLine": 151,
+          "endLine": 175,
+          "tokens": 260
+        },
+        {
+          "name": "test_get_excel_template_alias_sheet_has_at_least_17",
+          "kind": "fn",
+          "startLine": 176,
+          "endLine": 194,
+          "tokens": 167
+        },
+        {
+          "name": "test_get_excel_template_alias_includes_h2o_and_ch4",
+          "kind": "fn",
+          "startLine": 195,
+          "endLine": 210,
+          "tokens": 150
+        }
+      ]
+    },
+    "pcs-backend/.tmp/check_lane_migration.py": {
+      "description": "一库一进程 · 迁移核对（临时工具，不入 git）。",
+      "tokens": 680,
+      "hash": "4154a3d9517a13fa",
+      "size": 2723,
+      "mtimeMs": 1796564149192.1409,
+      "updatedAt": "2026-12-06T13:35:49.245Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_alembic",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 46,
+          "tokens": 144
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 82,
+          "tokens": 335
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-034.md": {
+      "description": "QA 报告 —— PCS 后端 + 前端 · 2026-12-06 · 批 B（TODO-034 Excel 模板版本管理）",
+      "tokens": 2038,
+      "hash": "2b4e4f8996c32f6e",
+      "size": 12145,
+      "mtimeMs": 1796567362355.2083,
+      "updatedAt": "2026-12-06T14:29:22.403Z",
       "source": "hook"
     }
   }
