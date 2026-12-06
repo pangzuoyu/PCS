@@ -100,10 +100,14 @@ async def _guard_source_project(
     raise HTTPException(status_code=404, detail=f"Source record not found: {source_record_id}")
 
 
-def _to_response(record) -> EquipListResponse:
+def _to_response(record, *, source_sign_status: str | None = None) -> EquipListResponse:
     """ORM → Pydantic response mapper。
 
     sign_status 接受 enum 或 str（per bug-116 lesson：跨 DB dual-format）。
+
+    ⚠️ `source_sign_status` = **来源记录**的签署状态（ADR-0025 的第二个事实）
+    ⇒ ⇒ **设备自己**的 `sign_status` 表达不了「来源已变、设备还没跟上」
+    ⇒ ⇒ ⇒ 传 None = 来源行不存在 / 来源模块不受支持。
     """
     ss_value = to_value(record.sign_status)
     return EquipListResponse(
@@ -123,11 +127,33 @@ def _to_response(record) -> EquipListResponse:
         net_weight=record.net_weight,
         equipment_status=record.equipment_status,
         sign_status=ss_value,
+        actual_data_status=to_value(record.actual_data_status),
+        source_sign_status=source_sign_status,
         project_id=record.project_id,
         workspace_id=record.workspace_id,
         created_at=record.created_at.isoformat() if record.created_at else None,
         updated_at=record.updated_at.isoformat() if record.updated_at else None,
     )
+
+
+async def _source_status_map(
+    db: AsyncSession, records: list
+) -> dict[tuple[str, uuid.UUID], str]:
+    """批量取这些设备行对应的**来源记录**签署状态（ADR-0025）。
+
+    ⚠️ **只查有 source 的行**（``source_module`` + ``source_record_id`` 都齐）
+    ⇒ ⇒ ⇒ 查询条数 ≤ 模块数（**不许 N+1**）。
+    """
+    from app.services.equip_list.source_resolver import get_source_sign_statuses
+
+    pairs = [
+        (r.source_module, r.source_record_id)
+        for r in records
+        if r.source_module and r.source_record_id is not None
+    ]
+    if not pairs:
+        return {}
+    return await get_source_sign_statuses(db, pairs)
 
 
 @router.get("", response_model=EquipListListResponse)
@@ -184,8 +210,17 @@ async def list_equipment(
         limit=limit,
         offset=offset,
     )
+    source_statuses = await _source_status_map(db, rows)
     return EquipListListResponse(
-        items=[_to_response(r) for r in rows],
+        items=[
+            _to_response(
+                r,
+                source_sign_status=source_statuses.get(
+                    (r.source_module, r.source_record_id)
+                ),
+            )
+            for r in rows
+        ],
         total=total,
         limit=limit,
         offset=offset,
@@ -226,7 +261,13 @@ async def get_equipment(
             status_code=404,
             detail=f"EquipmentList not found: {equipment_id}",  # 不泄漏存在性
         )
-    return _to_response(record)
+    source_statuses = await _source_status_map(db, [record])
+    return _to_response(
+        record,
+        source_sign_status=source_statuses.get(
+            (record.source_module, record.source_record_id)
+        ),
+    )
 
 
 @router.delete("/{equipment_id}", status_code=204)
@@ -381,8 +422,14 @@ async def sync_equipment(
         db=db,
     )
     was_created = (record.equipment_id != existing.equipment_id)
+    source_statuses = await _source_status_map(db, [record])
     return EquipListSyncResponse(
-        item=_to_response(record),
+        item=_to_response(
+            record,
+            source_sign_status=source_statuses.get(
+                (record.source_module, record.source_record_id)
+            ),
+        ),
         was_created=was_created,
     )
 
@@ -426,9 +473,18 @@ async def bulk_sync_equipment(
             )
     succeeded, failed = await persist_service.bulk_sync_from_sources(allowed, db)
     failed = denied + failed
+    source_statuses = await _source_status_map(db, succeeded)
     return EquipListBulkSyncResponse(
         succeeded=[
-            EquipListSyncResponse(item=_to_response(r), was_created=True)
+            EquipListSyncResponse(
+                item=_to_response(
+                    r,
+                    source_sign_status=source_statuses.get(
+                        (r.source_module, r.source_record_id)
+                    ),
+                ),
+                was_created=True,
+            )
             for r in succeeded
         ],
         failed=failed,

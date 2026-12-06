@@ -17,6 +17,8 @@ import uuid
 
 from pydantic import BaseModel, Field
 
+from app.models.enums import ActualDataStatus, RecordSignStatus9
+
 # ---------------------------------------------------------------------------
 # Request schemas
 # ---------------------------------------------------------------------------
@@ -108,6 +110,21 @@ class EquipListResponse(BaseModel):
     net_weight: float | None = None
     equipment_status: str
     sign_status: str
+    actual_data_status: ActualDataStatus = Field(
+        ...,
+        description=(
+            "供应商实际数据录入状态：NOT_ENTERED/PENDING_CONFIRM/CONFIRMED/NEED_RECALC"
+            "（ADR-0025 用 NEED_RECALC 表达「需要重新计算/同步」）"
+        ),
+    )
+    source_sign_status: RecordSignStatus9 | None = Field(
+        None,
+        description=(
+            "**来源记录**的签署状态；为 null 表示来源行不存在或来源模块不受支持。"
+            "ADR-0025 的「设备同步中」中间态 = 来源已 STALE/CHANGE_PENDING/CHANGED "
+            "而本设备仍为 CHECKED"
+        ),
+    )
     project_id: uuid.UUID
     workspace_id: uuid.UUID
     created_at: str | None = None

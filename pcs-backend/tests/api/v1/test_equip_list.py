@@ -25,7 +25,9 @@ from __future__ import annotations
 import uuid
 from collections.abc import AsyncIterator
 
+import pytest
 import pytest_asyncio
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.calc import PumpResult
@@ -371,3 +373,288 @@ async def test_api_delete_equipment_requires_admin_f_p2_009(
     )
     # sample_user_token 是 DESIGNER, 应 403 (SYSTEM_ADMIN only)
     assert r.status_code == 403, f"got {r.status_code}: {r.text}"
+
+
+# ---------------------------------------------------------------------------
+# ADR-0025：「设备同步中」标记需要的**两个事实**
+#
+# ⚠️ 背景（实测，不是推测）：ADR-0025 承诺「来源已 STALE/CHANGE_PENDING/CHANGED
+# 而设备记录仍为 CHECKED」的中间态 ⇒ ⇒ ⇒ 前端要显示「设备同步中」**必须同时知道**
+# ① **设备**自己的状态（设备行上有）
+# ② **来源记录**的状态（**别处没有** ⇒ 本批由后端补 `source_sign_status`）
+#
+# ⚠️ 同时暴露 `actual_data_status` —— ADR-0025 §失败路径复用 `NEED_RECALC`
+# 表达「需要重新计算/同步」⇒ ⇒ ⇒ 前端据此显示「需重算」。
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def select_statements(db_engine):
+    """收集所有 SELECT 语句（禁 N+1 的守卫用）。"""
+    seen: list[str] = []
+
+    def _hook(conn, cursor, statement, parameters, context, executemany):  # noqa: ANN001
+        if statement.lstrip().upper().startswith("SELECT"):
+            seen.append(statement)
+
+    event.listen(db_engine.sync_engine, "before_cursor_execute", _hook)
+    yield seen
+    event.remove(db_engine.sync_engine, "before_cursor_execute", _hook)
+
+
+async def _equip_with_source(
+    db: AsyncSession,
+    pws: dict,
+    *,
+    source_sign_status: str,
+    equipment_actual_data_status: str = "NOT_ENTERED",
+):
+    """造一条设备行 + 一条源记录（源状态可指定）。
+
+    ⚠️ **设备行的 sign_status 固定 CHECKED**（`sync_from_source` 抄来源状态
+    ⇒ 源是 CHECKED 时设备就是 CHECKED）⇒ ⇒ ⇒ 要造「来源已变、设备还没跟上」
+    的中间态 ⇒ ⇒ ⇒ **先 sync 再改源状态**。
+
+    ⚠️ 改状态走 **ORM 属性赋值**（不是 Core `update()`）—— 枚举列
+    （`Enum(RecordSignStatus9, native_enum=True)`）的 bind processor 只认
+    枚举成员 ⇒ ⇒ ⇒ 传裸字符串会 LookupError。
+    """
+    from app.models.calc import PumpResult
+    from app.models.enums import ActualDataStatus, RecordSignStatus9
+
+    record = await sync_from_source(
+        source_module="PUMP",
+        source_service="pump_service",
+        source_record_id=pws["pump_id"],
+        db=db,
+    )
+    pump = await db.get(PumpResult, pws["pump_id"])
+    pump.sign_status = RecordSignStatus9(source_sign_status)
+    record.actual_data_status = ActualDataStatus(equipment_actual_data_status)
+    await db.commit()
+    return record
+
+
+async def test_api_list_equipment_exposes_source_sign_status(
+    client, db_session, sample_user_token, pws_setup_with_pump, grant_project
+):
+    """列表端点给出**来源侧**签署状态（ADR-0025 的第二个事实）。
+
+    ⚠️ 断言用**裸值** `"STALE"`（不含 `"RecordSignStatus9."` 类名前缀）——
+    bug-2105：baseline 滚动会把错值锁死。
+    """
+    pws = pws_setup_with_pump
+    from app.services.token_issuer import derive_user_id
+
+    await grant_project(derive_user_id("test-user"), pws["project_id"])
+    await _equip_with_source(db_session, pws, source_sign_status="STALE")
+
+    r = await client.get(
+        "/api/v1/equipment-list",
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+    )
+    assert r.status_code == 200
+    items = r.json()["items"]
+    assert items, "设备列表不应为空"
+    row = next(i for i in items if i["tag_number"] == "P-1001")
+    assert row["source_sign_status"] == "STALE"
+    assert row["sign_status"] == "CHECKED"
+
+
+async def test_api_get_equipment_exposes_source_sign_status(
+    client, db_session, sample_user_token, pws_setup_with_pump, grant_project
+):
+    """单条端点也给出来源侧状态（不能只有列表有）。"""
+    pws = pws_setup_with_pump
+    from app.services.token_issuer import derive_user_id
+
+    await grant_project(derive_user_id("test-user"), pws["project_id"])
+    record = await _equip_with_source(db_session, pws, source_sign_status="CHANGED")
+
+    r = await client.get(
+        f"/api/v1/equipment-list/{record.equipment_id}",
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+    )
+    assert r.status_code == 200
+    assert r.json()["source_sign_status"] == "CHANGED"
+
+
+async def test_api_equipment_source_sign_status_null_when_source_missing(
+    client, db_session, sample_user_token, pws_setup_with_pump, grant_project
+):
+    """源行不存在 ⇒ `source_sign_status` 为 null（**不是**「同步中」）。"""
+    pws = pws_setup_with_pump
+    from app.models.calc import PumpResult
+    from app.services.token_issuer import derive_user_id
+
+    await grant_project(derive_user_id("test-user"), pws["project_id"])
+
+    record = await sync_from_source(
+        source_module="PUMP",
+        source_service="pump_service",
+        source_record_id=pws["pump_id"],
+        db=db_session,
+    )
+    await db_session.execute(
+        PumpResult.__table__.delete().where(PumpResult.pump_id == pws["pump_id"])
+    )
+    await db_session.commit()
+
+    r = await client.get(
+        f"/api/v1/equipment-list/{record.equipment_id}",
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+    )
+    assert r.status_code == 200
+    assert r.json()["source_sign_status"] is None
+
+
+async def test_api_equipment_source_sign_status_null_for_unsupported_module(
+    client, db_session, sample_user_token, pws_setup_with_pump, grant_project
+):
+    """来源模块不在 dispatch 表内（如 PIPING）⇒ `source_sign_status` 为 null。
+
+    ⚠️ 不抛错 —— 「不知道」与「同步中」必须能区分。
+    """
+    pws = pws_setup_with_pump
+    from app.services.token_issuer import derive_user_id
+
+    await grant_project(derive_user_id("test-user"), pws["project_id"])
+    eq = EquipmentList(
+        type_code="X-PIPING",
+        equipment_name="管路设备",
+        tag_number="PIP-001",
+        project_id=pws["project_id"],
+        workspace_id=pws["workspace_id"],
+        source_module="PIPING",
+        source_service="piping_service",
+        source_record_id=uuid.uuid4(),
+        sign_status="CHECKED",
+    )
+    db_session.add(eq)
+    await db_session.commit()
+
+    r = await client.get(
+        f"/api/v1/equipment-list/{eq.equipment_id}",
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+    )
+    assert r.status_code == 200
+    assert r.json()["source_sign_status"] is None
+
+
+async def test_api_equipment_exposes_actual_data_status(
+    client, db_session, sample_user_token, pws_setup_with_pump, grant_project
+):
+    """`actual_data_status` 透传（ADR-0025 的 NEED_RECALC 语义）。"""
+    pws = pws_setup_with_pump
+    from app.services.token_issuer import derive_user_id
+
+    await grant_project(derive_user_id("test-user"), pws["project_id"])
+    record = await _equip_with_source(
+        db_session,
+        pws,
+        source_sign_status="CHECKED",
+        equipment_actual_data_status="NEED_RECALC",
+    )
+
+    r = await client.get(
+        f"/api/v1/equipment-list/{record.equipment_id}",
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+    )
+    assert r.status_code == 200
+    assert r.json()["actual_data_status"] == "NEED_RECALC"
+
+
+async def test_api_list_equipment_source_status_no_n_plus_one(
+    client,
+    db_session,
+    sample_user_token,
+    pws_setup_with_pump,
+    grant_project,
+    select_statements,
+):
+    """**禁 N+1**：来源状态查询**每个模块一条**（与行数无关）。
+
+    ⚠️ 造 **3 条**设备行、同一个 source_module（PUMP）⇒ ⇒ 若按行查 ⇒ 3 次
+    `pump_results` SELECT ⇒ ⇒ ⇒ 按模块分组 ⇒ ⇒ **1 次**。
+    ⇒ ⇒ ⇒ 断言「查来源表的 SELECT 恰好 1 条」⇒ ⇒ ⇒ 比「总数 ≤ N」更抗行数漂移。
+    """
+    pws = pws_setup_with_pump
+    from app.services.token_issuer import derive_user_id
+
+    await grant_project(derive_user_id("test-user"), pws["project_id"])
+    await _equip_with_source(db_session, pws, source_sign_status="STALE")
+    # ⚠️ **3 行必须指向 3 个不同的源记录** ⇒ ⇒ ⇒ 否则来源 id 去重后只剩 1 个
+    #    ⇒ ⇒ ⇒ 「按行查」也只发 1 条 ⇒ ⇒ ⇒ 棘轮会**假绿**（变异验证实测过）。
+    extra_pump_ids = []
+    for i in range(2):
+        extra_id = uuid.uuid4()
+        extra_pump_ids.append(extra_id)
+        db_session.add(
+            PumpResult(
+                pump_id=extra_id,
+                project_id=pws["project_id"],
+                workspace_id=pws["workspace_id"],
+                tag_number=f"P-900{i}",
+                sign_status=RecordSignStatus9.CHECKED,
+                approval_depth=2,
+                basic_info_json={},
+                fluid_properties_json={},
+                flow_rates_json={},
+                suction_calculation_json={},
+                discharge_calculation_json={},
+                differential_pressure_json={},
+                design_pressure_json={},
+                power_consumption_json={},
+            )
+        )
+        db_session.add(
+            EquipmentList(
+                type_code="PUMP",
+                equipment_name=f"额外泵 {i}",
+                tag_number=f"P-900{i}",
+                project_id=pws["project_id"],
+                workspace_id=pws["workspace_id"],
+                source_module="PUMP",
+                source_service="pump_service",
+                source_record_id=extra_id,
+                sign_status="CHECKED",
+            )
+        )
+    await db_session.commit()
+
+    select_statements.clear()
+    r = await client.get(
+        "/api/v1/equipment-list",
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+    )
+    assert r.status_code == 200
+    assert len(r.json()["items"]) >= 3
+    source_selects = [q for q in select_statements if "pump_results" in q]
+    assert len(source_selects) == 1, (
+        f"来源状态疑似 N+1：3 行同模块设备却查了 {len(source_selects)} 次 pump_results"
+    )
+
+
+async def test_api_sync_equipment_response_has_source_sign_status(
+    client, db_session, sample_user_token, pws_setup_with_pump
+):
+    """sync 端点的响应体也带来源侧状态（契约一致性）。"""
+    pws = pws_setup_with_pump
+    record = await sync_from_source(
+        source_module="PUMP",
+        source_service="pump_service",
+        source_record_id=pws["pump_id"],
+        db=db_session,
+    )
+
+    r = await client.post(
+        f"/api/v1/equipment-list/{record.equipment_id}/sync",
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+        json={
+            "source_module": "PUMP",
+            "source_service": "pump_service",
+            "source_record_id": str(pws["pump_id"]),
+        },
+    )
+    assert r.status_code == 200
+    assert r.json()["item"]["source_sign_status"] == "CHECKED"
