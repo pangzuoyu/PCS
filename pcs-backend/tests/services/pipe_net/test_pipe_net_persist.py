@@ -21,7 +21,6 @@ import pytest_asyncio
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import get_settings
 from app.db.session import dispose_engines_async, get_async_session_factory
 from app.models.enums import StreamSignStatus
 from app.models.project import Project, Stream, Workspace
@@ -39,15 +38,14 @@ from app.services.pipe_net import (
     persist_pipe_network_result,
     solve_network,
 )
+from tests.lane_guards import pcs_test_only
 
 # ---------------------------------------------------------------------------
 # 守卫：仅 pcs_test 库允许（与 P4-2-5 一致）
 # ---------------------------------------------------------------------------
 
-_ONLY_PCS_TEST = pytest.mark.skipif(
-    not get_settings().database_url.rstrip("/").endswith("pcs_test"),
-    reason="落库 roundtrip 仅允许 pcs_test 库；"
-    "需 DATABASE_URL=postgresql+psycopg://pcs:pcs_dev@localhost:5432/pcs_test",
+_ONLY_PCS_TEST = pcs_test_only(
+    "落库 roundtrip 仅允许 pcs_test 库；跑法：bash scripts/pytest_pcs_test.sh"
 )
 
 

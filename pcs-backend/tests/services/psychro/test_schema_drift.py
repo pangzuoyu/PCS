@@ -38,19 +38,15 @@ ORM↔DB 全库 drift 由 ``tests/models/test_orm_db_drift.py`` 覆盖；
 """
 from __future__ import annotations
 
-import pytest
 from sqlalchemy import create_engine
 
 from app.core.config import get_settings
 from app.models.calc import PsychroResult
+from tests.lane_guards import pcs_test_only
 
 # 安全守卫：仅当 database_url 指向 pcs_test 才执行（与 G-07 三件套同源约束）
-_ONLY_PCS_TEST = pytest.mark.skipif(
-    not get_settings().database_url.rstrip("/").endswith("pcs_test"),
-    reason=(
-        "G-07 psychro schema drift 守护仅允许 pcs_test 库；"
-        "需 DATABASE_URL=postgresql+psycopg://pcs:pcs_dev@localhost:5432/pcs_test"
-    ),
+_ONLY_PCS_TEST = pcs_test_only(
+    "G-07 psychro schema drift 守护仅允许 pcs_test 库；跑法：bash scripts/pytest_pcs_test.sh"
 )
 
 

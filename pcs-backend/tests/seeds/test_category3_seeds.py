@@ -13,6 +13,7 @@ from sqlalchemy import delete, select
 from app.db.session import dispose_engines_async, get_async_session_factory
 from app.models.config_domain import CoefficientTable
 from app.services.coefficient_service import CoefficientService
+from tests.lane_guards import pcs_test_only
 
 EXPECTED_TABLES = [
     "souders_brown_k",
@@ -28,6 +29,12 @@ V12_PETROLEUM_TABLES = [
     "property_estimation_params",
     "pseudo_component_cutting",
 ]
+
+
+# 真库专属守卫（默认车道 ⇒ 跳过 ⇒ 绝不连开发库 `pcs`）。
+_ONLY_PCS_TEST = pcs_test_only(
+    "真库专属用例（真 schema / 真约束）；跑法：bash scripts/pytest_pcs_test.sh"
+)
 
 
 @pytest_asyncio.fixture(autouse=True)
@@ -55,6 +62,7 @@ async def clean_seed_tables() -> AsyncIterator[None]:
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_seed_default_tables_creates_six(clean_seed_tables):
     factory = get_async_session_factory()
     async with factory() as session:
@@ -65,6 +73,7 @@ async def test_seed_default_tables_creates_six(clean_seed_tables):
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_seed_default_tables_idempotent(clean_seed_tables):
     factory = get_async_session_factory()
     async with factory() as session:
@@ -75,6 +84,7 @@ async def test_seed_default_tables_idempotent(clean_seed_tables):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("table_name", EXPECTED_TABLES)
+@_ONLY_PCS_TEST
 async def test_seed_table_queryable(clean_seed_tables, table_name):
     factory = get_async_session_factory()
     async with factory() as session:
@@ -91,6 +101,7 @@ async def test_seed_table_queryable(clean_seed_tables, table_name):
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_seed_adds_v12_petroleum_tables(clean_seed_tables):
     factory = get_async_session_factory()
     async with factory() as session:

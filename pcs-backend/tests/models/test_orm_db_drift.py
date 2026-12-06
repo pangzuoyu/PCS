@@ -20,18 +20,16 @@
 """
 from __future__ import annotations
 
-import pytest
 from sqlalchemy import create_engine
 
 import app.models  # noqa: F401  # 触发全部 ORM 注册
 from app.core.config import get_settings
 from app.db.base import Base
+from tests.lane_guards import pcs_test_only
 
 # 安全守卫：仅当 database_url 指向 pcs_test 才执行（与 roundtrip 测试同模式）
-_ONLY_PCS_TEST = pytest.mark.skipif(
-    not get_settings().database_url.rstrip("/").endswith("pcs_test"),
-    reason="drift 守卫需已对齐的 pcs_test 真库；"
-           "需 DATABASE_URL=postgresql+psycopg://pcs:pcs_dev@localhost:5432/pcs_test",
+_ONLY_PCS_TEST = pcs_test_only(
+    "drift 守卫需已对齐的 pcs_test 真库；跑法：bash scripts/pytest_pcs_test.sh"
 )
 
 

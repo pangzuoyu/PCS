@@ -17,7 +17,6 @@
 from __future__ import annotations
 
 import asyncio
-import os
 import uuid
 from collections.abc import AsyncIterator
 
@@ -27,18 +26,22 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.calc import PumpResult
-from app.models.equipment import EquipmentList, EquipmentTypeCode
 from app.models.enums import RecordSignStatus9, to_value
+from app.models.equipment import EquipmentList, EquipmentTypeCode
 from app.models.project import Project, Stream, Workspace
 from app.services.equip_list.source_resolver import UnsupportedSourceModuleError
 from app.services.equip_list.sync_service import sync_from_source
 from app.services.equipment_type_code_service import EquipmentTypeCodeService
-
+from tests.lane_guards import pcs_test_db_active
 
 # Module-level gate: 并发测试需 pcs_test PG 库（SQLite 无 pg_advisory_xact_lock）
-_RUNS_AGAINST_PCS_TEST = os.environ.get("DATABASE_URL", "").endswith("pcs_test")
+# ⚠️ 判据走 `tests/lane_guards.pcs_test_db_active`（**一处真相源**）⇒ ⇒ 不再
+#    自己读 `os.environ`（2026-12-06：判据分叉 = 「一处改了一处没改」）。
+# ⚠️ **没有** `pcs_test` marker ⇒ ⇒ 它**不进**真库车道（`scripts/pytest_pcs_test.sh`）
+#    ⇒ ⇒ 因为它的 `db_engine`/`db_session` 是 SQLite ⇒ ⇒ 结构上就跑不了
+#    ⇒ ⇒ 另批处理（需要 lane 专用的**真 PG session 对**）—— 已登记进 TODOS.md。
 skip_unless_pcs_test = pytest.mark.skipif(
-    not _RUNS_AGAINST_PCS_TEST,
+    not pcs_test_db_active(),
     reason="concurrent advisory lock test requires pcs_test (Postgres); SQLite 无 pg_advisory_xact_lock",
 )
 

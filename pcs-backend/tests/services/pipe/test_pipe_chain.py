@@ -32,7 +32,6 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import text
 
-from app.core.config import get_settings
 from app.db.session import dispose_engines_async, get_async_session_factory
 from app.services.pipe.pipe_chain_persist import persist_pipe_chain_result
 from app.services.pipe.pipe_chain_service import (
@@ -43,6 +42,7 @@ from app.services.pipe.pipe_chain_service import (
     calc_chain,
 )
 from app.services.pipe.pressure_drop_service import Fitting
+from tests.lane_guards import pcs_test_only
 
 # ---------------------------------------------------------------------------
 # Golden fixture 加载
@@ -531,10 +531,8 @@ def test_calc_chain_two_phase_segment_missing_props_raises():
 # ---------------------------------------------------------------------------
 
 
-_ONLY_PCS_TEST = pytest.mark.skipif(
-    not get_settings().database_url.rstrip("/").endswith("pcs_test"),
-    reason="落库 roundtrip 仅允许 pcs_test 库；"
-    "需 DATABASE_URL=postgresql+psycopg://pcs:pcs_dev@localhost:5432/pcs_test",
+_ONLY_PCS_TEST = pcs_test_only(
+    "落库 roundtrip 仅允许 pcs_test 库；跑法：bash scripts/pytest_pcs_test.sh"
 )
 
 

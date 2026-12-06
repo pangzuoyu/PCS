@@ -14,6 +14,12 @@ import pytest_asyncio
 
 from app.db.session import dispose_engines_async, get_async_session_factory
 from app.services.template_service import TemplateService
+from tests.lane_guards import pcs_test_only
+
+# 真库专属守卫（默认车道 ⇒ 跳过 ⇒ 绝不连开发库 `pcs`）。
+_ONLY_PCS_TEST = pcs_test_only(
+    "真库专属用例（真 schema / 真约束）；跑法：bash scripts/pytest_pcs_test.sh"
+)
 
 
 @pytest_asyncio.fixture(autouse=True)
@@ -29,6 +35,7 @@ async def _reset_async_engine() -> AsyncIterator[None]:
 
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_register_htri_schema_ache():
     factory = get_async_session_factory()
     async with factory() as session:
@@ -41,6 +48,7 @@ async def test_register_htri_schema_ache():
     assert schema.column_count == 33
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_register_htri_schema_shell_tube():
     factory = get_async_session_factory()
     async with factory() as session:
@@ -53,6 +61,7 @@ async def test_register_htri_schema_shell_tube():
     assert schema.tema_type == "BEM"
 
 @pytest.mark.asyncio
+@_ONLY_PCS_TEST
 async def test_register_htri_schema_invalid_device_type():
     from app.services.exceptions import PcsError
     factory = get_async_session_factory()
