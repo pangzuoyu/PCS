@@ -5866,3 +5866,56 @@ ADR-0025 的窗口是「**来源**已 STALE / CHANGE_PENDING / CHANGED，但**�
 但**传播链缺失**（TODO-238）⇒ ⇒ ⇒ 设备行几乎永远是 CHECKED ⇒ ⇒ ⇒
 「同步中」要么不出现、要么**长期为真** ⇒ ⇒ ⇒ **不是「≤5 分钟窗口」**。
 
+### TODO-034: Excel 导入模板版本管理
+
+- **What**: 导入模板加 `template_version`；导入时校验，不兼容返 `STREAM_TEMPLATE_VERSION_MISMATCH`。
+- **证据**: `STREAM_TEMPLATE_VERSION_MISMATCH` 全仓 0 命中；现有 `template_version_seq` 是 DB 侧序列，与模板文件无关。
+- **Why**: P4 起字段增减后，旧模板导入会**静默**缺列/多列丢数据。
+- **Owner**: 待认领
+
+- **✅ 2026-12-06 已闭（批 B · TODO-034 · 三批计划里的第二批）**：
+  - **⛔ 动手前实测推翻了条目的前提**：**下发的模板今天根本导不进去** ——
+    模板写 `Temperature (°C)` / `Component Name (alias ok)`（**附录 A** 口径），
+    而 parser 要求精确 `Temp (°C)` / `Component Name`（**spec §2.2** 口径）
+    ⇒ ⇒ ⇒ 下载→上传必 **422 `SIM_IMPORT_PARSE_ERROR`**；
+    而 `tests/api/v1/test_sim_imports_template_endpoint.py:150-166` **把错名字锁死了**
+    ⇒ ⇒ ⇒ 本批改钉它（不是「加个字段」，是**先修好模板本身**）。
+  - **① 模板 ↔ parser 契约修好**：模板表头改 `Temp (°C)` / `Component Name`；
+    新增第 4 个 sheet「模板信息」（`A1=template_version` · `B1=1`）；
+    parser 加**列名别名表** `COLUMN_ALIASES`（Sheet 1 必填列集 · `_row_to_dict` 键 ·
+    Sheet 2 索引查找三处都过别名）⇒ ⇒ ⇒ **存量用户文件（附录 A 口径）继续可导**。
+  - **② 版本从文件里读**（**不是**请求表单字段 —— 请求字段可以与文件脱节 ⇒ 校验会被绕过）
+    ⇒ ⇒ ⇒ parser 读「模板信息」sheet ⇒ `ExcelParseResult.template_version`
+    ⇒ ⇒ ⇒ 缺 sheet / 缺键 / 空值 ⇒ **一律 `None`**（**不猜 "1"**）。
+  - **③ 校验**：版本 ≠ `STREAM_TEMPLATE_VERSION` ⇒ **字面量**
+    `raise PcsError(code="STREAM_TEMPLATE_VERSION_MISMATCH", status=422)`
+    （⚠️ `meta_service._scan_error_codes()` 只认 `ast.Name id == "PcsError"`
+    ⇒ ⇒ ⇒ 用别名 / 工厂函数会**静默漏注册**）；
+    **无版本 ⇒ 警告但接受**（存量文件没这个 sheet ⇒ 不能一刀切拒）。
+  - **④ 端点层不漏成 500**：`app/api/v1/imports.py` 的 excel preview 端点原来只 catch
+    `ValueError` / `FileNotFoundError` ⇒ ⇒ ⇒ service 抛的 `PcsError` 会**漏成 500**
+    ⇒ ⇒ ⇒ 补 `except PcsError → _to_http(e)` ⇒ ⇒ ⇒ 现在是 **422 + 错误码**。
+  - **⑤ 落库可审计**：迁移 `p10_009`（`sim_imports.template_version` · `String(50)` · nullable）
+    + **同批**改 ORM（bug-137 漂移盲区：迁移改了 schema 而 ORM 没跟上 ⇒ 单测照绿 · 真库会炸）
+    ⇒ ⇒ ⇒ `SimImportDetailResponse.template_version`（**标量** ⇒ 不触裸字段棘轮）
+    ⇒ ⇒ ⇒ 契约产物已重生成 + `docs/openapi-baseline.json` **已滚**。
+  - **⑥ 测试**：后端 **+14 例**
+    （`tests/services/test_excel_template_version.py` 11 例 +
+    `tests/api/v1/test_imports_excel_template_version.py` 3 例）——
+    **往返**（模板产物 → 填一行 → parser **必须过**）· 别名兼容 ·
+    版本匹配（200）/ 不匹配（422 + `code`）/ 无版本（200 + warning）·
+    落库值（`None` vs `"1"`）· 改钉旧模板表头断言。
+  - **⑦ 三库迁移核对**：`pcs` / `pcs_test` / `pcs_pgtest` **各起独立进程**
+    （⚠️ alembic 的 `settings` 是 **pydantic 缓存实例** ⇒ 同进程换库**不生效**
+    ⇒ ⇒ ⇒ 且必须**直查库**确认列存在，不能只信命令输出）
+    ⇒ ⇒ ⇒ 各自 `p10_009` + `sim_imports.template_version` **存在** + `alembic check` **RC=0**
+    （⚠️ 退出码是 **255** 不是 1）。
+  - **⑧ 刻意不做**：❌ 不做 semver / 兼容矩阵（parser 对缺必填列已硬失败）
+    · ❌ 不做前端（`/sim/import` 仍是**纯骨架** ⇒ 登记 TODO-243）
+    · ❌ 多余列仍**只给 warning** 不硬失败（⇒ 登记 TODO-244）。
+- **Owner**: ✅ 已闭（2026-12-06 · 批 B）
+
+⚠️ **本条关闭后的残留**：① 错误码 `STREAM_TEMPLATE_VERSION_MISMATCH` 在 **spec 层面已被
+P8 报表模板域预留**（spec P8:713/731）⇒ ⇒ ⇒ **一个码两个域**（⇒ 登记 TODO-242）；
+② spec 自身 **§2.2 与 附录 A 的列名互相矛盾**（⇒ 登记 TODO-241）。
+
