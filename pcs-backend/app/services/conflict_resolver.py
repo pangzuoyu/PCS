@@ -16,12 +16,13 @@
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from enum import Enum
+from collections.abc import Mapping
 from typing import Any, Protocol
 
 from app.models.enums import StreamPhase
+from app.services.conflict_types import Conflict, ConflictLevel, ConflictReport
 from app.services.proii_parser import ProiiParseResult
+from app.services.proii_rules import PROII_RULES, ProiiRuleContext
 from app.services.property_completion import (
     VALID_STATE_POINT_CASE_TYPES,
     ParsedStatePoint,
@@ -29,74 +30,12 @@ from app.services.property_completion import (
     complete_properties,
 )
 
-
-class ConflictLevel(str, Enum):
-    """冲突三级。"""
-
-    BLOCK = "BLOCK"
-    WARN = "WARN"
-    INFO = "INFO"
-
-
-@dataclass(frozen=True)
-class Conflict:
-    """单条冲突。code 前缀：SIM-V / SIM-E / PR-V / PRX-V。"""
-
-    level: ConflictLevel
-    code: str
-    message: str
-    stream_name: str | None = None
-    unit_id: str | None = None
-    field: str | None = None
-
-
-@dataclass
-class ConflictReport:
-    """冲突报告：分三级聚合 + 统计。"""
-
-    blocks: list[Conflict] = field(default_factory=list)
-    warnings: list[Conflict] = field(default_factory=list)
-    infos: list[Conflict] = field(default_factory=list)
-    stats: dict[str, int] = field(default_factory=dict)
-
-    def __post_init__(self) -> None:
-        # 自动统计（避免调用方手工维护）
-        self.stats = {
-            "BLOCK": len(self.blocks),
-            "WARN": len(self.warnings),
-            "INFO": len(self.infos),
-            "TOTAL": len(self.blocks) + len(self.warnings) + len(self.infos),
-        }
-
-    @property
-    def has_blocks(self) -> bool:
-        return bool(self.blocks)
-
-    @property
-    def has_warnings(self) -> bool:
-        return bool(self.warnings)
-
-    def add(self, c: Conflict) -> None:
-        """添加一条 Conflict 到 Report（按 level 分桶）。
-
-        步骤：
-        1. 按 c.level 分发到 blocks/warnings/infos 三个桶
-           - BLOCK：阻断级（必须解决才能继续）
-           - WARN：警告级（不阻断，UI 提示）
-           - 其他（INFO）：信息级
-        2. stats 计数：对应 level 自增 + TOTAL 自增
-
-        调用方应保证 c 已通过 Conflict 构造校验；add 不做 schema 二次校验。
-        """
-        if c.level == ConflictLevel.BLOCK:
-            self.blocks.append(c)
-        elif c.level == ConflictLevel.WARN:
-            self.warnings.append(c)
-        else:
-            self.infos.append(c)
-        # 维护 stats
-        self.stats[c.level.value] += 1
-        self.stats["TOTAL"] += 1
+__all__ = [
+    "Conflict",
+    "ConflictLevel",
+    "ConflictReport",
+    "ConflictResolver",
+]
 
 
 class _StreamLike(Protocol):
@@ -164,113 +103,38 @@ class ConflictResolver:
 
     def resolve_proii_import(
         self,
-        inp_result: ProiiParseResult,
-        out_result: ProiiParseResult,
+        parsed: ProiiParseResult,
         *,
+        inp_text: str,
+        out_text: str | None = None,
+        out_sections: Mapping[str, Any] | None = None,
         block_on_error: bool = True,
     ) -> ConflictReport:
-        """PRO/II .inp + .out 双文件交叉校验（spec V1.6 §4.3 + §4.4）。
+        """PRO/II .inp + .out 双文件交叉校验（spec V1.6 §4.3 + §4.4 · 22 条）。
 
-        涵盖 PR-V01~V14（结构）+ PRX-V01~V08（交叉）。
-        parser 层已经做的正则/语法校验不在此处重复；本方法只覆盖
-        在解析后结构上仍可检测的 22 条业务规则。
+        规则本体在 `app/services/proii_rules.py` 的**模块级元组** `PROII_RULES`
+        （PR-V01~V14 结构 + PRX-V01~V08 交叉）⇒ 本方法只做「造 ctx → 逐条跑 → 收报告」。
 
-        PR-V01~V06/V09/V11~V14 需要原始 .inp 文本扫描——本接口只接收结构化
-        ProiiParseResult，故这些规则由 parser 层保证（parser 内已 raise
-        PcsError 或在 warnings 列表）。resolver 端检测以「结构 + 数值」可判的
-        子集（PRX 系列 + PR-V05/V10 等少量规则）。
+        ⚠️ 2026-12-06（TODO-035 批 C）**签名改了**：
+        - 旧签名 `(inp_result, out_result, *, block_on_error)` **拿不到原文** ⇒
+          PR-V01~V14 只能拿到「结构」⇒ 14 条里 12 条无法实现 ⇒ 而旧实现**把
+          inp 侧当 out 侧读**（PRX-V01/V03/V05 读的「out」其实全是 inp 侧）⇒ 语义是错的。
+        - 新签名带 `inp_text`（必需）+ `out_text` / `out_sections`（可选 ⇒ 无 `.out` 时
+          只跑 PR-V 侧与不需要 out 的 PRX 侧）。
+        - `parsed` = `parse_proii_files()` 的**合并**结果（inp 侧结构化 + out 侧零流量/收敛）。
+
+        ⚠️ `block_on_error` 仍是 **no-op**（三个入口都如此 ⇒ 已登记 TODO，本批不改语义）。
         """
+        ctx = ProiiRuleContext(
+            inp_text=inp_text,
+            out_text=out_text,
+            parsed=parsed,
+            out_sections=out_sections or {},
+        )
         report = ConflictReport()
-        self._check_prx_v01_components_match(inp_result, out_result, report)
-        self._check_prx_v03_unit_ops_match(inp_result, out_result, report)
-        self._check_prx_v05_stream_complete(inp_result, report)
-        self._check_prx_v05_stream_complete(out_result, report)
-        self._check_prx_v06_zero_flow_confirmed(out_result, report)
+        for rule in PROII_RULES:
+            rule.check(ctx, report)
         return report
-
-    def _check_prx_v01_components_match(
-        self,
-        inp: ProiiParseResult,
-        out: ProiiParseResult,
-        report: ConflictReport,
-    ) -> None:
-        """PRX-V01：.inp 组件集合 = .out 组件集合。"""
-        diff_inp = set(inp.components) - set(out.components)
-        diff_out = set(out.components) - set(inp.components)
-        if diff_inp or diff_out:
-            extras = diff_inp | diff_out
-            report.add(
-                Conflict(
-                    level=ConflictLevel.BLOCK,
-                    code="PRX-V01",
-                    message=(
-                        f".inp/.out 组件不一致：差异 {','.join(sorted(extras))}"
-                    ),
-                    field="components",
-                )
-            )
-
-    def _check_prx_v03_unit_ops_match(
-        self,
-        inp: ProiiParseResult,
-        out: ProiiParseResult,
-        report: ConflictReport,
-    ) -> None:
-        """PRX-V03：.inp UIDs = .out UNIT SUMMARY UIDs。"""
-        diff = set(inp.unit_ops) - set(out.unit_ops)
-        if diff:
-            report.add(
-                Conflict(
-                    level=ConflictLevel.WARN,
-                    code="PRX-V03",
-                    message=f".out 缺这些 UID：{','.join(sorted(diff))}",
-                    field="unit_ops",
-                )
-            )
-
-    def _check_prx_v05_stream_complete(
-        self,
-        r: ProiiParseResult,
-        report: ConflictReport,
-    ) -> None:
-        """PRX-V05：每条物流有 T/P/flow（非零流量时）。"""
-        for tag, s in r.streams.items():
-            if s.zero_flow:
-                continue  # 零流量物流跳过 T/P 必填
-            missing: list[str] = []
-            if s.temperature_k is None:
-                missing.append("temperature_k")
-            if s.pressure_pa is None:
-                missing.append("pressure_pa")
-            if s.mass_flow_kg_h is None or s.mass_flow_kg_h <= 0:
-                missing.append("mass_flow_kg_h")
-            if missing:
-                report.add(
-                    Conflict(
-                        level=ConflictLevel.BLOCK,
-                        code="PRX-V05",
-                        message=f"物流 {tag} 缺 {','.join(missing)}",
-                        stream_name=tag,
-                        field="streams",
-                    )
-                )
-
-    def _check_prx_v06_zero_flow_confirmed(
-        self,
-        r: ProiiParseResult,
-        report: ConflictReport,
-    ) -> None:
-        """PRX-V06：zero_flow_streams 标记确认（INFO）。"""
-        for tag in r.zero_flow_streams:
-            report.add(
-                Conflict(
-                    level=ConflictLevel.INFO,
-                    code="PRX-V06",
-                    message=f"物流 {tag} 已标记 zero_flow=True",
-                    stream_name=tag,
-                    field="zero_flow",
-                )
-            )
 
     # -----------------------------------------------------------------
     # 单 stream 规则
