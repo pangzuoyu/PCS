@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { App, Button, Card, Form, Input, Select, Space, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { authApi } from '../api/client';
-import { useAuth } from '../store/auth';
+import { saveMockSession, useAuth } from '../store/auth';
 
 const MOCK_ACCOUNTS = [
   { value: 'alice', label: 'alice (DESIGNER)' },
@@ -34,6 +34,9 @@ export default function LoginPage() {
       // (与 Depends(current_actor) 派生保持一致, 避免前后端分叉)
       const me = await authApi.me();
       setSession({ ...tokens, user_id: me.user_id });
+      // ⚠️ **只记用户名**（不记 token）⇒ ⇒ ⇒ 整页刷新后能自动恢复 mock 会话
+      //    ⇒ ⇒ ⇒ 而真实登录（LDAP）**不写**这个标记 ⇒ ⇒ ⇒ 真 token 仍只存内存。
+      saveMockSession(me.username);
       message.success(`已登录：${me.username} / ${me.role} (${me.user_id.slice(0, 8)}…)`);
       nav('/');
     } catch (e) {
