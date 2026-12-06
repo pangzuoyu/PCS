@@ -4913,3 +4913,23 @@
 | 09:04 | Edited pcs-backend/tests/lane_guards.py | modified pcs_test_db_active() | ~342 |
 | 09:39 | Created docs/solutions/testing-issues/guard-without-a-lane-never-runs.md | — | ~1378 |
 | 09:43 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-cleanup-batch8.md | — | ~1123 |
+| 09:51 | Edited pcs-backend/app/services/supplier/deviation_report.py | added 1 import(s) | ~23 |
+| 09:52 | Edited pcs-backend/tests/api/v1/test_equip_list_access.py | 3→2 lines | ~7 |
+| 09:52 | Edited pcs-backend/tests/scripts/test_check_sast.py | 3→2 lines | ~15 |
+| 09:52 | Edited pcs-backend/tests/services/report/test_concurrent_upsert_transaction.py | 3→2 lines | ~9 |
+| 09:52 | Edited pcs-backend/tests/services/test_stream_batch_service.py | modified boom_after_commit() | ~30 |
+| 09:52 | Edited pcs-backend/tests/api/v1/test_ws_notifications.py | 2→2 lines | ~26 |
+| 09:52 | Edited pcs-backend/app/api/v1/user_projects.py | 3→3 lines | ~28 |
+| 09:53 | Edited pcs-backend/tests/api/v1/test_equip_list_access.py | 4→5 lines | ~50 |
+| 10:05 | Created pcs-backend/tests/services/equip_list/test_sync_service_concurrent_pg.py | — | ~1999 |
+| 10:06 | Edited pcs-backend/tests/seeds/test_detail_templates.py | modified _create_asset() | ~954 |
+| 10:09 | Edited pcs-backend/tests/services/equip_list/test_sync_service_concurrent_pg.py | 10→12 lines | ~153 |
+| 10:10 | Edited pcs-backend/tests/services/equip_list/test_sync_service_concurrent_pg.py | expanded (+8 lines) | ~239 |
+| 10:11 | Edited pcs-backend/tests/seeds/test_detail_templates.py | modified _reset_async_engine() | ~296 |
+| 10:22 | Edited pcs-backend/tests/services/equip_list/test_sync_service_concurrent_pg.py | modified test_sync_from_source_concurrent_same_tag_serializes() | ~1108 |
+| 10:24 | Edited TODOS.md | expanded (+20 lines) | ~693 |
+| 10:28 | Created docs/solutions/testing-issues/concurrency-assertion-does-not-prove-the-lock.md | — | ~766 |
+| 10:28 | Created docs/solutions/testing-issues/test-must-clean-up-global-sequences.md | — | ~578 |
+| 10:28 | Created docs/solutions/workflow-patterns/ruff-e501-measures-display-width.md | — | ~399 |
+| 10:40 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-cleanup-batch9.md | — | ~1111 |
+| 10:45 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-cleanup-batch9.md | expanded (+22 lines) | ~272 |

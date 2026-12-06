@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T01:43:58.206Z
-> Files: 1635 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T02:45:23.549Z
+> Files: 1642 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~23421 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~24034 tok)
 
 ## .claude/rules/
 
@@ -196,6 +196,7 @@
 - `qa-report-pcs-backend-2026-12-05-todo-229.md` — QA 报告 —— PCS 后端 · TODO-229 闭合批 (~1005 tok)
 - `qa-report-pcs-backend-2026-12-06-todo-119.md` — QA 报告 —— PCS 后端 · TODO-119 闭合批 (~1713 tok)
 - `qa-report-pcs-backend-2026-12-06-todo-cleanup-batch8.md` — QA 报告 —— PCS 后端 · TODO 清理批 8 (~1052 tok)
+- `qa-report-pcs-backend-2026-12-06-todo-cleanup-batch9.md` — QA 报告 · pcs-backend · TODO 清理批 9（2026-12-06） (~1292 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -690,6 +691,7 @@
 
 - `assertion-must-be-sensitive-to-named-defect.md` — 断言必须对它**命名的那个缺陷**敏感 —— 用变异测试证明 (~516 tok)
 - `autouse-fixture-must-be-lane-scoped.md` — autouse fixture 会作用于**所有**车道 ⇒ ⇒ 隔离必须**按车道限定** (~646 tok)
+- `concurrency-assertion-does-not-prove-the-lock.md` — 并发用例的断言 ≠ 并发机制被证明 (~718 tok)
 - `engine-level-migration-tests-skipif-pg.md` — 引擎级迁移测试：隔离 schema + 子进程 alembic（本仓无自动化 PG 通道） (~736 tok)
 - `guard-patched-definition-site-consumer-imported-by-value.md` — 守卫 patch 了「定义处」，而消费者是「按值导入」的 ⇒ 守卫是空壳 (~981 tok)
 - `guard-test-fooled-by-lying-comment.md` — 守门测试会被它所守护的那行注释骗过 (~926 tok)
@@ -698,10 +700,12 @@
 - `narrow-declaration-is-not-a-constraint.md` — 「窄的类型声明」是有意的约束，还是无意的遗漏？ (~842 tok)
 - `sqlite-staticpool-hides-uncommitted.md` — `sqlite+aiosqlite:///:memory:` is StaticPool: "read it from another session" proves nothing (~1111 tok)
 - `test-lane-driver-must-match-production-driver.md` — 测试车道的驱动必须与生产**同一个** —— 否则一整类缺陷隐形 (~534 tok)
+- `test-must-clean-up-global-sequences.md` — 测试留下的行会**永久**推高全局序号 (~542 tok)
 
 ## docs/solutions/workflow-patterns/
 
 - `new-module-must-regenerate-the-generated-docs.md` — 新增模块 ⇒ ⇒ ⇒ **可再生成的图**必须重生成（否则批末闸红在一个**不相干**的测试上） (~613 tok)
+- `ruff-e501-measures-display-width.md` — ruff E501 按**显示宽度**算，不按字符数 (~374 tok)
 
 ## docs/superpowers/plans/
 
@@ -1538,7 +1542,7 @@
 - `streams.py` — P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。 (~8840 tok)
 - `supplier.py` — 供应商实际数据录入 API (P7 Sprint 4 S4-1 / ADR-0025). (~2527 tok)
 - `system_settings.py` — 系统参数端点（§7.20.1）。 (~586 tok)
-- `user_projects.py` — UserProject 管理 API（P7-7+ BLOCKER-3 admin 端点）。 (~1356 tok)
+- `user_projects.py` — UserProject 管理 API（P7-7+ BLOCKER-3 admin 端点）。 (~1358 tok)
 - `util.py` — S1-5b UTIL API endpoints。 (~8191 tok)
 - `workspaces.py` — Workspace API（Sprint 1）。 (~2234 tok)
 - `ws.py` — WebSocket 实时推送端点（ADR-0049 §⑤ / P9-OPEN-006 关键路径）。 (~1864 tok)
@@ -1731,6 +1735,10 @@
 - `style.py` — 报表样式配置 —— ADR-P8-001：样式驱动生成，替代 .dotx/.xltx 模板。 (~1176 tok)
 - `watermark.py` — 导出水印与格式分发（P8b b8）。 (~1301 tok)
 
+## pcs-backend/app/services/supplier/
+
+- `deviation_report.py` — 偏差报告组装 + 确认门禁 + 导出 (P7 Sprint 4 S4-2 / SPEC V1.4 §3.2.4). (~3949 tok)
+
 ## pcs-backend/app/services/util/
 
 - `utility_energy_summary_service.py` — P7 Sprint 2 T5: 综合能耗汇总 service (utility_energy_summary). (~10715 tok)
@@ -1844,7 +1852,7 @@
 - `test_edit_acl_order.py` — 编辑端点的**鉴权顺序**守卫 —— P9A-4 D2 修的既有越权洞。 (~1157 tok)
 - `test_edit_conflict.py` — 编辑冲突的**接线**测试 —— P9A-4 D2（ADR-0048 §⑥ §⑦）。 (~2340 tok)
 - `test_edit_lock_api.py` — 编辑锁 API 测试 —— P9A-4 D1（ADR-0048 §①⑤ · SPEC §6.21）。 (~2367 tok)
-- `test_equip_list_access.py` — **设备台账的项目授权**（P10-C · T3 · 2026-11-19）。 (~1584 tok)
+- `test_equip_list_access.py` — **设备台账的项目授权**（P10-C · T3 · 2026-11-19）。 (~2928 tok)
 - `test_execution_poll_contract.py` — b11：执行时序契约 —— `task_id` 必须能查到 `report_file_id`。 (~663 tok)
 - `test_gas_media_and_low_temp_heat_api.py` — 工艺气体 / 低温热 CRUD API 测试 (P7-6B 收尾). (~2562 tok)
 - `test_health_ai.py` — `GET /api/v1/health/ai`（P10-A · Task T12）。 (~1282 tok)
@@ -1904,7 +1912,7 @@
 - `test_workflow_progress_api.py` — 观测层读 API 测试（P9A B5 / SPEC P9A-OBS-003）。 (~2564 tok)
 - `test_workspace_access_guard.py` — **工作区访问守卫** —— P10-F · F3 修复批（TODO-179 / 180 / 182 / 185 / 186）。 (~5646 tok)
 - `test_workspace_type_guard.py` — **工作区类型门禁**的覆盖面（TODO-076 · UI-SPEC §5.3）。 (~2293 tok)
-- `test_ws_notifications.py` — P9A C2：WebSocket 推送 + 断线兜底 API + `/health` 降级信号 (~6372 tok)
+- `test_ws_notifications.py` — P9A C2：WebSocket 推送 + 断线兜底 API + `/health` 降级信号 (~6362 tok)
 - `test_zz_demo_scope_gap.py` — ⚠️ **演示测试**（F3-T2a · TODO-174 的取证）—— **不是**仓库资产，用完移走。 (~635 tok)
 - `test_zz_demo_t2b_gap.py` — ⚠️ **演示测试**（F3-T2b · 取证）—— **不是**仓库资产，用完移走。 (~1622 tok)
 - `test_zz_demo_t3a_gap.py` — ⚠️ **演示测试**（F3-T3a · 取证）—— **不是**仓库资产，用完移走。 (~867 tok)
@@ -2003,7 +2011,7 @@
 - `test_check_payload_model_coverage.py` — 覆盖率闸 check_payload_model_coverage 的测试. (~975 tok)
 - `test_check_report_font.py` — `scripts/check_report_font.py` —— 部署侧字体自检（TODO-045）。 (~870 tok)
 - `test_check_route_doc_coverage.py` — `scripts/check_route_doc_coverage.py` 的守卫（P10-E · TODO-215）。 (~1692 tok)
-- `test_check_sast.py` — `scripts/check_sast.py` 的守卫（P10-F · F4-T1）。 (~1668 tok)
+- `test_check_sast.py` — `scripts/check_sast.py` 的守卫（P10-F · F4-T1）。 (~1651 tok)
 - `test_check_schema_parity.py` — `scripts/check_schema_parity.py` 的测试 —— 它唯一的产出是「一个退出码」。 (~764 tok)
 - `test_check_todo_ledger.py` — `scripts/check_todo_ledger.py` 的守卫（TODO-217）。 (~5272 tok)
 - `test_clean_e2e_residue.py` — `scripts/clean_e2e_residue.py` 的守卫（TODO-154 剩的那一半）。 (~2287 tok)
@@ -2026,6 +2034,10 @@
 - `test_seed_e2e_flows_reset.py` — `seed_e2e_flows.py --reset` 的守卫（TODO-227）。 (~1746 tok)
 - `test_seed_e2e_flows.py` — 流程级种子（P10-B · T2）的守卫。 (~5278 tok)
 - `test_serve_e2e_backend_lock.py` — 真后端通道的**后端**也要进车道锁（P10-F · 整支评审 I3）。 (~930 tok)
+
+## pcs-backend/tests/seeds/
+
+- `test_detail_templates.py` — DETAIL 模板资产入库测试（Task 1.10.2, V1.4 P2-OPEN-005）。 (~1370 tok)
 
 ## pcs-backend/tests/services/
 
@@ -2058,7 +2070,7 @@
 - `test_record_snapshot_codec.py` — 记录快照**数据编解码**（TODO-087）。 (~1629 tok)
 - `test_secondary_auth.py` — 二次认证单测（MFA 决议 §4：路径 B = AD 密码二次输入 + `SIGN_2FA_FALLBACK`）。 (~2054 tok)
 - `test_signature_matrix_service.py` — 签署矩阵服务的守卫（P9A-DLV-007 · SUP-005 · ADR-0008）。 (~5024 tok)
-- `test_stream_batch_service.py` — 批次「提交校对」的地基能力（P9B-3b · T1）。 (~11179 tok)
+- `test_stream_batch_service.py` — 批次「提交校对」的地基能力（P9B-3b · T1）。 (~11176 tok)
 - `test_stream_reference_count.py` — 物流「被引用数」的口径（P9B-4 · TODO-108）。 (~2544 tok)
 - `test_stream_transition.py` — P3.2 SIM-13：StreamService.transition() 状态机集成测试（闭环审计 D-1）。 (~2982 tok)
 - `test_user_status_service.py` — **账号停用判定**的单一判定点（P9B-4 评审 #10）。 (~1734 tok)
@@ -2081,6 +2093,10 @@
 ## pcs-backend/tests/services/cost_est/
 
 - `test_cost_est_persist_service.py` — P6-3 Task 36 COST_EST cost_est_persist_service 测试（SPEC §3.2.8）。 (~6111 tok)
+
+## pcs-backend/tests/services/equip_list/
+
+- `test_sync_service_concurrent_pg.py` — **真 PG 车道专属**：并发 `sync_from_source` 同 tag ⇒ advisory lock 串行化。 (~2739 tok)
 
 ## pcs-backend/tests/services/filtration/
 
@@ -2106,7 +2122,7 @@
 ## pcs-backend/tests/services/report/
 
 - `test_collector.py` — 10 类报表 collector —— SPEC §3.2.1(2) 的类型表。 (~1095 tok)
-- `test_concurrent_upsert_transaction.py` — 并发同内容导出不得连带回滚调用方的事务（评审 #22）。 (~1682 tok)
+- `test_concurrent_upsert_transaction.py` — 并发同内容导出不得连带回滚调用方的事务（评审 #22）。 (~1828 tok)
 - `test_datasource_registry.py` — 数据源注册表契约（纯元数据）。 (~1167 tok)
 - `test_golden.py` — 10 类报表的 Golden 基线 —— 输出**稳定性**的回归闸。 (~948 tok)
 - `test_join_project_scope.py` — JOIN 的项目隔离 —— b6 遗漏（用户 2026-10-13 分析发现）。 (~3086 tok)

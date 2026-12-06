@@ -8308,6 +8308,56 @@
         "false-green",
         "lane-isolation"
       ]
+    },
+    {
+      "id": "bug-2281",
+      "timestamp": "2026-12-06T11:00:00+08:00",
+      "severity": "high",
+      "error_message": "并发 advisory lock 用例（`test_sync_from_source_concurrent_same_tag_serializes`）**对「锁没了」不敏感** ⇒ ⇒ ⇒ 把 `acquire_equip_list_lock` 换成 no-op ⇒ ⇒ ⇒ 断言**照样绿** ⇒ ⇒ ⇒ 假绿",
+      "file": "pcs-backend/tests/services/equip_list/test_sync_service_concurrent_pg.py",
+      "root_cause": "① 断言写的是**终态**（同 tag 只有 1 行 + 状态 `E`）⇒ ⇒ ⇒ 而缺陷改的是**中间过程** ⇒ ⇒ ⇒ 两路 SELECT 的**交错**由事件循环决定 ⇒ ⇒ ⇒ 常见交错「A 先提交、B 才 SELECT」⇒ ⇒ ⇒ 终态与有锁时**完全一样**；② 该用例还**用 SQLite**（`db_engine`/`db_session` 在**任何车道里**都是 SQLite）⇒ ⇒ ⇒ 结构上跑不了 `pg_advisory_xact_lock` ⇒ ⇒ ⇒ 且没有 `pcs_test` marker ⇒ ⇒ ⇒ **收集得到但永远 skip** ⇒ ⇒ ⇒ 死代码",
+      "fix": "① 迁到**真 PG 车道**（`pcs_test`）：自建 session 对（`get_async_session_factory()` ⇒ asyncpg ⇒ 两个独立连接）+ setup 行写进**真 PG**（SQLite 里的行 PG 看不见）⇒ ⇒ ⇒ 清理按 `workspaces` ↔ `projects` 互相引用的 FK 顺序（先摘 `project_id` 再删）；② 补一条**直接**证明锁生效的用例（连接 A 显式持锁不提交 ⇒ 断言 B **被挡住** + `pg_locks` 里有 `granted=false` 的 advisory lock ⇒ A 提交后 B 立刻拿到）⇒ ⇒ ⇒ 变异（no-op 锁）实测**红**；③ 端到端那条的 docstring **如实标注**「对锁的移除不敏感」，不再假装它证明了并发机制",
+      "fix_commit": "de65e6a",
+      "tags": [
+        "TODO-032",
+        "false-green",
+        "concurrency",
+        "advisory-lock",
+        "lane-isolation"
+      ]
+    },
+    {
+      "id": "bug-2282",
+      "timestamp": "2026-12-06T11:00:00+08:00",
+      "severity": "medium",
+      "error_message": "`tests/seeds/test_detail_templates.py::test_upload_auto_increments_seq` 每次跑**永久**推高 `template_version_seq` ⇒ ⇒ ⇒ 且把 `template_files` / `config_assets` 垃圾行留在真库 `pcs_test` 里",
+      "file": "pcs-backend/tests/seeds/test_detail_templates.py",
+      "root_cause": "`template_version_seq` 是**全局** `max(template_version_seq) + 1`（`app/services/template_service.py`）⇒ ⇒ ⇒ 不是按 asset/project 分段 ⇒ ⇒ ⇒ 用例不删自己建的行 ⇒ ⇒ ⇒ 下一行续号就更大；且原断言只写「第二次比第一次大 1」⇒ ⇒ ⇒ **对「全局序号有没有被推高」完全不敏感**",
+      "fix": "用例改为：记录 `seq_before` ⇒ 建行 + 上传 ⇒ **finally** 里先删 `template_files` 再删 `config_assets`（FK 方向）⇒ ⇒ ⇒ 清理后**断言全局 max 回到原值** ⇒ ⇒ ⇒ 这条断言才对「序号被推高」敏感（变异实测红：`assert 8 == (8 + 1)`）",
+      "fix_commit": "de65e6a",
+      "tags": [
+        "TODO-032",
+        "test-isolation",
+        "sequence",
+        "cleanup",
+        "false-green"
+      ]
+    },
+    {
+      "id": "bug-2283",
+      "timestamp": "2026-12-06T11:00:00+08:00",
+      "severity": "medium",
+      "error_message": "`RuntimeError: Task got Future attached to a different loop` / `Event loop is closed` ⇒ ⇒ ⇒ 用例之间互相污染（一个文件建出来的全局 async 引擎活过了它创建的 event loop）",
+      "file": "pcs-backend/tests/seeds/test_detail_templates.py",
+      "root_cause": "`get_async_session_factory()` 是**模块级单例**（跨事件循环不能复用 · bug-2162）⇒ ⇒ ⇒ pytest-asyncio 默认 **function 级** loop ⇒ ⇒ ⇒ 引擎**活过**创建它的 loop ⇒ ⇒ ⇒ 下一个文件 dispose 它时连接属于**上一个（已关的）loop** ⇒ ⇒ ⇒ asyncpg 抛「Future attached to a different loop」",
+      "fix": "给真库 session 的测试文件加 **autouse** 夹具：每个用例前后各 `await dispose_engines_async()`（与 `tests/seeds/test_category3_seeds.py` 同款）⇒ ⇒ ⇒ 引擎不再跨 loop",
+      "fix_commit": "de65e6a",
+      "tags": [
+        "TODO-032",
+        "event-loop",
+        "asyncpg",
+        "test-isolation"
+      ]
     }
   ]
 }

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T01:43:58.206Z",
-    "fileCount": 1635,
+    "lastScanned": "2026-12-06T02:45:23.549Z",
+    "fileCount": 1642,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "82b372b0ffacc9c80598dc122f5530db037dddf4955e15efb404f03c39948bc2",
-    "storeUpdatedAt": "2026-12-06T01:43:58.221Z",
-    "rootHash": "0812fc66ace91359"
+    "renderedHash": "419b5f31a852555501f3d2c000bfea28798b3db8e2f8a2f32a2fcd180ac3f77c",
+    "storeUpdatedAt": "2026-12-06T02:45:23.563Z",
+    "rootHash": "a62823f376c2e6ad"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12358,11 +12358,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 23421,
-      "hash": "62db7e64a6d90321",
-      "size": 153715,
-      "mtimeMs": 1796494131257.9822,
-      "updatedAt": "2026-12-05T18:08:51.311Z",
+      "tokens": 24034,
+      "hash": "8402f2ef542ebf37",
+      "size": 157688,
+      "mtimeMs": 1796523897577.5059,
+      "updatedAt": "2026-12-06T02:24:57.628Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -27697,47 +27697,54 @@
     },
     "pcs-backend/tests/services/report/test_concurrent_upsert_transaction.py": {
       "description": "并发同内容导出不得连带回滚调用方的事务（评审 #22）。",
-      "tokens": 1682,
-      "hash": "d21b180d7641f487",
-      "size": 7152,
-      "mtimeMs": 1792340288800.6157,
-      "updatedAt": "2026-10-18T16:18:08.852Z",
+      "tokens": 1828,
+      "hash": "da7079e922d8f8b5",
+      "size": 8376,
+      "mtimeMs": 1796521931804.477,
+      "updatedAt": "2026-12-06T01:52:11.852Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_content_hash",
           "kind": "fn",
-          "startLine": 53,
-          "endLine": 56,
+          "startLine": 68,
+          "endLine": 71,
           "tokens": 17
         },
         {
           "name": "_engine",
           "kind": "fn",
-          "startLine": 57,
-          "endLine": 63,
+          "startLine": 72,
+          "endLine": 78,
           "tokens": 70
         },
         {
           "name": "_EmptyScalar",
           "kind": "class",
-          "startLine": 64,
-          "endLine": 73,
-          "tokens": 50
+          "startLine": 79,
+          "endLine": 85,
+          "tokens": 36
+        },
+        {
+          "name": "_first_call_short_circuited",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 108,
+          "tokens": 181
         },
         {
           "name": "test_concurrent_collision_does_not_discard_the_callers_pending_writes",
           "kind": "fn",
-          "startLine": 74,
-          "endLine": 143,
-          "tokens": 726
+          "startLine": 109,
+          "endLine": 168,
+          "tokens": 638
         },
         {
           "name": "test_collision_still_returns_the_winners_row",
           "kind": "fn",
-          "startLine": 144,
-          "endLine": 186,
-          "tokens": 450
+          "startLine": 169,
+          "endLine": 203,
+          "tokens": 376
         }
       ]
     },
@@ -31488,214 +31495,214 @@
     },
     "pcs-backend/tests/api/v1/test_ws_notifications.py": {
       "description": "P9A C2：WebSocket 推送 + 断线兜底 API + `/health` 降级信号",
-      "tokens": 6372,
-      "hash": "6a81a0d5ee5a80c7",
-      "size": 25751,
-      "mtimeMs": 1795401992250.7908,
-      "updatedAt": "2026-11-23T02:46:32.299Z",
+      "tokens": 6362,
+      "hash": "e506b0b1bef820b4",
+      "size": 25718,
+      "mtimeMs": 1796521933578.5076,
+      "updatedAt": "2026-12-06T01:52:13.629Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_token",
           "kind": "fn",
-          "startLine": 37,
-          "endLine": 47,
+          "startLine": 35,
+          "endLine": 45,
           "tokens": 99
         },
         {
           "name": "_seed",
           "kind": "fn",
-          "startLine": 48,
-          "endLine": 71,
+          "startLine": 46,
+          "endLine": 69,
           "tokens": 223
         },
         {
           "name": "test_messages_during_disconnect_are_recoverable_via_api",
           "kind": "fn",
-          "startLine": 72,
-          "endLine": 85,
+          "startLine": 70,
+          "endLine": 83,
           "tokens": 130
         },
         {
           "name": "test_after_excludes_older_notifications",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 116,
+          "startLine": 84,
+          "endLine": 114,
           "tokens": 348
         },
         {
           "name": "test_get_notifications_returns_only_my_own",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 129,
+          "startLine": 115,
+          "endLine": 127,
           "tokens": 130
         },
         {
           "name": "test_get_notifications_respects_limit",
           "kind": "fn",
-          "startLine": 130,
-          "endLine": 139,
+          "startLine": 128,
+          "endLine": 137,
           "tokens": 97
         },
         {
           "name": "test_get_notifications_rejects_oversized_limit",
           "kind": "fn",
-          "startLine": 140,
-          "endLine": 148,
+          "startLine": 138,
+          "endLine": 146,
           "tokens": 90
         },
         {
           "name": "test_get_notifications_requires_auth",
           "kind": "fn",
-          "startLine": 149,
-          "endLine": 154,
+          "startLine": 147,
+          "endLine": 152,
           "tokens": 56
         },
         {
           "name": "test_mark_read_sets_read_at",
           "kind": "fn",
-          "startLine": 155,
-          "endLine": 165,
+          "startLine": 153,
+          "endLine": 163,
           "tokens": 120
         },
         {
           "name": "test_mark_read_of_other_users_notification_is_404",
           "kind": "fn",
-          "startLine": 166,
-          "endLine": 182,
+          "startLine": 164,
+          "endLine": 180,
           "tokens": 181
         },
         {
           "name": "test_mark_read_of_nonexistent_id_is_404_with_same_code",
           "kind": "fn",
-          "startLine": 183,
-          "endLine": 192,
+          "startLine": 181,
+          "endLine": 190,
           "tokens": 113
         },
         {
           "name": "test_mark_read_is_idempotent",
           "kind": "fn",
-          "startLine": 193,
-          "endLine": 203,
+          "startLine": 191,
+          "endLine": 201,
           "tokens": 165
         },
         {
           "name": "test_mark_read_requires_auth",
           "kind": "fn",
-          "startLine": 204,
-          "endLine": 216,
+          "startLine": 202,
+          "endLine": 214,
           "tokens": 135
         },
         {
           "name": "test_ws_accepts_a_valid_token",
           "kind": "fn",
-          "startLine": 217,
-          "endLine": 235,
+          "startLine": 215,
+          "endLine": 233,
           "tokens": 173
         },
         {
           "name": "test_ws_requires_a_token",
           "kind": "fn",
-          "startLine": 236,
-          "endLine": 273,
+          "startLine": 234,
+          "endLine": 271,
           "tokens": 356
         },
         {
           "name": "test_ws_authenticate_rejects_disabled_user",
           "kind": "fn",
-          "startLine": 274,
-          "endLine": 316,
+          "startLine": 272,
+          "endLine": 314,
           "tokens": 398
         },
         {
           "name": "test_ws_authenticate_allows_user_without_users_row",
           "kind": "fn",
-          "startLine": 317,
-          "endLine": 339,
+          "startLine": 315,
+          "endLine": 337,
           "tokens": 218
         },
         {
           "name": "test_ws_rejects_invalid_token",
           "kind": "fn",
-          "startLine": 340,
-          "endLine": 356,
+          "startLine": 338,
+          "endLine": 354,
           "tokens": 168
         },
         {
           "name": "test_ws_handshake_db_failure_closes_instead_of_500",
           "kind": "fn",
-          "startLine": 357,
-          "endLine": 382,
+          "startLine": 355,
+          "endLine": 380,
           "tokens": 256
         },
         {
           "name": "_FakeWS",
           "kind": "class",
-          "startLine": 383,
-          "endLine": 396,
+          "startLine": 381,
+          "endLine": 394,
           "tokens": 107
         },
         {
           "name": "test_ws_sink_stops_delivering_to_a_disabled_user",
           "kind": "fn",
-          "startLine": 397,
-          "endLine": 437,
+          "startLine": 395,
+          "endLine": 435,
           "tokens": 329
         },
         {
           "name": "test_ws_sink_still_delivers_to_an_active_user",
           "kind": "fn",
-          "startLine": 438,
-          "endLine": 472,
+          "startLine": 436,
+          "endLine": 470,
           "tokens": 281
         },
         {
           "name": "test_ws_delivers_notification_published_by_another_worker",
           "kind": "fn",
-          "startLine": 473,
-          "endLine": 520,
+          "startLine": 471,
+          "endLine": 518,
           "tokens": 447
         },
         {
           "name": "test_health_realtime_reflects_broadcaster_without_blocking",
           "kind": "fn",
-          "startLine": 521,
-          "endLine": 549,
+          "startLine": 519,
+          "endLine": 547,
           "tokens": 292
         },
         {
           "name": "test_health_returns_200_even_when_realtime_degraded",
           "kind": "fn",
-          "startLine": 550,
-          "endLine": 575,
+          "startLine": 548,
+          "endLine": 573,
           "tokens": 242
         },
         {
           "name": "test_health_realtime_reason_is_null_when_ok",
           "kind": "fn",
-          "startLine": 576,
-          "endLine": 595,
+          "startLine": 574,
+          "endLine": 593,
           "tokens": 185
         },
         {
           "name": "test_health_still_has_the_pre_existing_fields",
           "kind": "fn",
-          "startLine": 596,
-          "endLine": 608,
+          "startLine": 594,
+          "endLine": 606,
           "tokens": 124
         },
         {
           "name": "test_old_detail_json_does_not_break_the_whole_list",
           "kind": "fn",
-          "startLine": 609,
-          "endLine": 642,
+          "startLine": 607,
+          "endLine": 640,
           "tokens": 294
         },
         {
           "name": "test_lifespan_closes_the_redis_connections",
           "kind": "fn",
-          "startLine": 643,
-          "endLine": 670,
+          "startLine": 641,
+          "endLine": 668,
           "tokens": 285
         }
       ]
@@ -42275,11 +42282,11 @@
     },
     "pcs-backend/tests/services/test_stream_batch_service.py": {
       "description": "批次「提交校对」的地基能力（P9B-3b · T1）。",
-      "tokens": 11179,
-      "hash": "ffad491936a92833",
-      "size": 47875,
-      "mtimeMs": 1794267214797.5928,
-      "updatedAt": "2026-11-09T23:33:34.848Z",
+      "tokens": 11176,
+      "hash": "5355c4ef7cad2583",
+      "size": 47865,
+      "mtimeMs": 1796521931992.4805,
+      "updatedAt": "2026-12-06T01:52:12.045Z",
       "source": "hook",
       "symbols": [
         {
@@ -42482,15 +42489,15 @@
           "name": "test_guard_db_failure_does_not_poison_the_rest_of_the_batch",
           "kind": "fn",
           "startLine": 775,
-          "endLine": 829,
-          "tokens": 574
+          "endLine": 828,
+          "tokens": 573
         },
         {
           "name": "test_project_guard_rejection_happens_before_the_row_lock",
           "kind": "fn",
-          "startLine": 830,
-          "endLine": 1212,
-          "tokens": 3471
+          "startLine": 829,
+          "endLine": 1211,
+          "tokens": 3468
         }
       ]
     },
@@ -50949,11 +50956,11 @@
     },
     "pcs-backend/tests/api/v1/test_equip_list_access.py": {
       "description": "**设备台账的项目授权**（P10-C · T3 · 2026-11-19）。",
-      "tokens": 1584,
-      "hash": "7d82dc54e2e4f471",
-      "size": 6234,
-      "mtimeMs": 1795044335288.466,
-      "updatedAt": "2026-11-18T23:25:35.342Z",
+      "tokens": 2928,
+      "hash": "2109c93301d7c6b1",
+      "size": 11804,
+      "mtimeMs": 1796522016056.8313,
+      "updatedAt": "2026-12-06T01:53:36.108Z",
       "source": "hook",
       "symbols": [
         {
@@ -50967,50 +50974,71 @@
           "name": "_mk_project_with_equipment",
           "kind": "fn",
           "startLine": 39,
-          "endLine": 99,
-          "tokens": 481
+          "endLine": 105,
+          "tokens": 516
         },
         {
           "name": "test_equipment_list_without_any_grant_sees_nothing",
           "kind": "fn",
-          "startLine": 100,
-          "endLine": 111,
-          "tokens": 135
+          "startLine": 106,
+          "endLine": 117,
+          "tokens": 137
         },
         {
           "name": "test_equipment_list_only_shows_authorized_projects",
           "kind": "fn",
-          "startLine": 112,
-          "endLine": 130,
-          "tokens": 199
+          "startLine": 118,
+          "endLine": 136,
+          "tokens": 203
         },
         {
           "name": "test_equipment_list_of_an_unauthorized_project_is_404",
           "kind": "fn",
-          "startLine": 131,
-          "endLine": 146,
-          "tokens": 162
+          "startLine": 137,
+          "endLine": 151,
+          "tokens": 160
         },
         {
           "name": "test_equipment_list_with_grant_and_project_filter_is_200",
           "kind": "fn",
-          "startLine": 147,
-          "endLine": 163,
-          "tokens": 156
+          "startLine": 152,
+          "endLine": 168,
+          "tokens": 158
         },
         {
           "name": "test_equipment_list_system_admin_sees_everything",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 174,
-          "tokens": 131
+          "startLine": 169,
+          "endLine": 179,
+          "tokens": 133
         },
         {
           "name": "test_equipment_list_requires_authentication",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 179,
-          "tokens": 60
+          "startLine": 180,
+          "endLine": 190,
+          "tokens": 122
+        },
+        {
+          "name": "_mk_checked_pump",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 216,
+          "tokens": 225
+        },
+        {
+          "name": "test_sync_of_another_projects_source_record_is_404",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 265,
+          "tokens": 478
+        },
+        {
+          "name": "test_bulk_sync_skips_records_of_unauthorized_projects",
+          "kind": "fn",
+          "startLine": 266,
+          "endLine": 319,
+          "tokens": 538
         }
       ]
     },
@@ -52115,11 +52143,11 @@
     },
     "pcs-backend/app/api/v1/user_projects.py": {
       "description": "UserProject 管理 API（P7-7+ BLOCKER-3 admin 端点）。",
-      "tokens": 1356,
-      "hash": "f6cca11368c43d04",
-      "size": 5343,
-      "mtimeMs": 1795402341374.7676,
-      "updatedAt": "2026-11-23T02:52:21.425Z",
+      "tokens": 1358,
+      "hash": "dc4ede6765b4b293",
+      "size": 5350,
+      "mtimeMs": 1796521972383.151,
+      "updatedAt": "2026-12-06T01:52:52.430Z",
       "source": "hook",
       "symbols": [
         {
@@ -52155,7 +52183,7 @@
           "kind": "fn",
           "startLine": 80,
           "endLine": 100,
-          "tokens": 201
+          "tokens": 203
         },
         {
           "name": "revoke_user_project_access",
@@ -56387,11 +56415,11 @@
     },
     "pcs-backend/tests/scripts/test_check_sast.py": {
       "description": "`scripts/check_sast.py` 的守卫（P10-F · F4-T1）。",
-      "tokens": 1668,
-      "hash": "ba7c6f175ef74e0d",
-      "size": 7360,
-      "mtimeMs": 1796093976350.5842,
-      "updatedAt": "2026-12-01T02:59:36.408Z",
+      "tokens": 1651,
+      "hash": "20d4bac186c469f1",
+      "size": 7299,
+      "mtimeMs": 1796521927709.4067,
+      "updatedAt": "2026-12-06T01:52:07.759Z",
       "source": "hook",
       "symbols": [
         {
@@ -56503,14 +56531,14 @@
           "name": "test_script_fails_when_exemption_removed",
           "kind": "fn",
           "startLine": 173,
-          "endLine": 194,
-          "tokens": 202
+          "endLine": 193,
+          "tokens": 185
         },
         {
           "name": "test_todos_contains_exemption_todos",
           "kind": "fn",
-          "startLine": 195,
-          "endLine": 200,
+          "startLine": 194,
+          "endLine": 199,
           "tokens": 72
         }
       ]
@@ -58818,6 +58846,215 @@
       "size": 6347,
       "mtimeMs": 1796521438155.506,
       "updatedAt": "2026-12-06T01:43:58.206Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/services/supplier/deviation_report.py": {
+      "description": "偏差报告组装 + 确认门禁 + 导出 (P7 Sprint 4 S4-2 / SPEC V1.4 §3.2.4).",
+      "tokens": 3949,
+      "hash": "104adb0fc9230f00",
+      "size": 17509,
+      "mtimeMs": 1796521887872.6992,
+      "updatedAt": "2026-12-06T01:51:27.923Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_required_parameter_names",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 75,
+          "tokens": 286
+        },
+        {
+          "name": "DeviationRow",
+          "kind": "class",
+          "startLine": 76,
+          "endLine": 97,
+          "tokens": 131
+        },
+        {
+          "name": "DeviationReport",
+          "kind": "class",
+          "startLine": 98,
+          "endLine": 109,
+          "tokens": 70
+        },
+        {
+          "name": "_extract",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 121,
+          "tokens": 117
+        },
+        {
+          "name": "build_report",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 214,
+          "tokens": 970
+        },
+        {
+          "name": "_blocking_reason",
+          "kind": "fn",
+          "startLine": 215,
+          "endLine": 227,
+          "tokens": 132
+        },
+        {
+          "name": "can_confirm",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 285,
+          "tokens": 492
+        },
+        {
+          "name": "_safe_cell",
+          "kind": "fn",
+          "startLine": 286,
+          "endLine": 296,
+          "tokens": 78
+        },
+        {
+          "name": "export_excel",
+          "kind": "fn",
+          "startLine": 297,
+          "endLine": 339,
+          "tokens": 408
+        },
+        {
+          "name": "export_pdf",
+          "kind": "fn",
+          "startLine": 340,
+          "endLine": 423,
+          "tokens": 898
+        }
+      ]
+    },
+    "pcs-backend/tests/services/equip_list/test_sync_service_concurrent_pg.py": {
+      "description": "**真 PG 车道专属**：并发 `sync_from_source` 同 tag ⇒ advisory lock 串行化。",
+      "tokens": 2739,
+      "hash": "692abc96ecd66bbf",
+      "size": 11662,
+      "mtimeMs": 1796523738528.8596,
+      "updatedAt": "2026-12-06T02:22:18.579Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_reset_async_engine",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 63,
+          "tokens": 100
+        },
+        {
+          "name": "pg_sync_setup",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 178,
+          "tokens": 1088
+        },
+        {
+          "name": "test_sync_from_source_concurrent_same_tag_serializes",
+          "kind": "fn",
+          "startLine": 179,
+          "endLine": 230,
+          "tokens": 555
+        },
+        {
+          "name": "test_equip_list_advisory_lock_blocks_second_connection",
+          "kind": "fn",
+          "startLine": 231,
+          "endLine": 284,
+          "tokens": 543
+        }
+      ]
+    },
+    "pcs-backend/tests/seeds/test_detail_templates.py": {
+      "description": "DETAIL 模板资产入库测试（Task 1.10.2, V1.4 P2-OPEN-005）。",
+      "tokens": 1370,
+      "hash": "8dd16fafb2a62b70",
+      "size": 5524,
+      "mtimeMs": 1796523061511.7844,
+      "updatedAt": "2026-12-06T02:11:01.562Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_reset_async_engine",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 43,
+          "tokens": 139
+        },
+        {
+          "name": "_create_asset",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 56,
+          "tokens": 87
+        },
+        {
+          "name": "_max_seq",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 67,
+          "tokens": 96
+        },
+        {
+          "name": "test_upload_auto_increments_seq",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 119,
+          "tokens": 605
+        },
+        {
+          "name": "test_detail_121_a_101_metadata_loadable",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 128,
+          "tokens": 96
+        },
+        {
+          "name": "test_detail_131_e_102_eor_metadata_loadable",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 133,
+          "tokens": 78
+        }
+      ]
+    },
+    "docs/solutions/testing-issues/concurrency-assertion-does-not-prove-the-lock.md": {
+      "description": "并发用例的断言 ≠ 并发机制被证明",
+      "tokens": 718,
+      "hash": "0f50eaaf2a239ac0",
+      "size": 4155,
+      "mtimeMs": 1796524096079.2927,
+      "updatedAt": "2026-12-06T02:28:16.125Z",
+      "source": "hook"
+    },
+    "docs/solutions/testing-issues/test-must-clean-up-global-sequences.md": {
+      "description": "测试留下的行会**永久**推高全局序号",
+      "tokens": 542,
+      "hash": "ae40414fe6d7d8c2",
+      "size": 2973,
+      "mtimeMs": 1796524107287.3367,
+      "updatedAt": "2026-12-06T02:28:27.334Z",
+      "source": "hook"
+    },
+    "docs/solutions/workflow-patterns/ruff-e501-measures-display-width.md": {
+      "description": "ruff E501 按**显示宽度**算，不按字符数",
+      "tokens": 374,
+      "hash": "95cc574e5daf77f5",
+      "size": 2208,
+      "mtimeMs": 1796524117879.3782,
+      "updatedAt": "2026-12-06T02:28:37.926Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-cleanup-batch9.md": {
+      "description": "QA 报告 · pcs-backend · TODO 清理批 9（2026-12-06）",
+      "tokens": 1292,
+      "hash": "9c15d72493f10c67",
+      "size": 7430,
+      "mtimeMs": 1796525123498.2256,
+      "updatedAt": "2026-12-06T02:45:23.548Z",
       "source": "hook"
     }
   }
