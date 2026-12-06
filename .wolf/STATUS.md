@@ -1,23 +1,21 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-06（第 73 轮：
-> **TODO 清理批 9** —— 并发用例真 PG 车道 + 序号自清理 + **ruff 312 红全清**）
-> ⇒ 台账还开 **48 条** · ✅ **已 push**（批 9 = `de65e6ac` + `e5819cf8`）。⚠️ 本文件 ~2k token。
+> Read this FIRST when starting a session. Last updated: 2026-12-06（第 74 轮：
+> **QA 遗留清理** —— 5 处 docstring raw 化 + dev 的 **mock 会话可刷新恢复**）
+> ⇒ 台账还开 **48 条** · ⚠️ 本批**未 push**（等授权）。⚠️ 本文件 ~2k token。
 
 ---
 
-## ✅ Done（第 73 轮 · 2026-12-06 · ✅ **已 push**）—— **TODO 清理批 9**（后端批 · 闭合 TODO-032）
+## ✅ Done（第 74 轮 · 2026-12-06 · ⚠️ **未 push**）—— **QA 遗留清理**（后端 docstring + 前端会话恢复）
 
 | 任务 | 落地 |
 |---|---|
-| **① 并发用例 ⇒ 真 PG 车道** | `tests/services/equip_list/test_sync_service_concurrent_pg.py`（新文件）· 原用例用 `db_engine`/`db_session`（**任何车道里都是 SQLite**）⇒ 结构上跑不了 `pg_advisory_xact_lock` ⇒ ⇒ 自建 session 对（`get_async_session_factory()` ⇒ asyncpg ⇒ **两个独立连接**）+ setup 行写进**真 PG**（SQLite 里的行 PG 看不见）⇒ ⇒ 清理按 `workspaces` ↔ `projects` **互相引用**的 FK 顺序（先摘 `project_id` 再删 project）⇒ ⇒ 归 `pcs_test` 车道 |
-| **② 「断言 ≠ 机制被证明」** | ⚠️ **变异实测**：端到端那条（两路并发 `sync_from_source` ⇒ 同 tag 只有 1 行 + 状态 `E`）对「锁没了」**不敏感**（no-op 锁照样绿 ⇒ 两路 SELECT 的交错由事件循环决定）⇒ ⇒ 补一条**直接**证明机制的用例（连接 A 显式持锁不提交 ⇒ 断言 B **被挡住** + `pg_locks` 有 `granted=false` ⇒ A 提交后 B 立刻拿到）⇒ ⇒ 变异实测**红** ⇒ ⇒ 端到端那条的 docstring **如实标注**「不敏感」 |
-| **③ `template_version_seq` 自清理** | 它是**全局** `max+1` ⇒ 不删行就**永久**推高 ⇒ 用例 finally 删自己建的行（先 `template_files` 后 `config_assets`）+ 断言**全局 max 回到原值**（变异实测红：`assert 8 == (8+1)`）|
-| **④ 跨 event loop 的引擎** | `get_async_session_factory()` 是模块级单例 ⇒ 引擎活过创建它的 loop ⇒ asyncpg 报「Future attached to a different loop」⇒ 加 autouse `dispose_engines_async` 夹具 |
-| **⑤ ruff 312 红全清** | `uv run ruff check app tests` ⇒ **All checks passed!** ⇒ 根因：**E501 按显示宽度算**（CJK 2 列 ⇒ `len()`/`awk length` 都骗人）· docstring 里的 **Markdown 表格没法折行** ⇒ 统一改 bullet · 顺带 UP041（`asyncio.TimeoutError` ⇒ `TimeoutError`）|
-| **闸门（车道逐条列名）** | 默认 **6384 passed / 200 skipped / 8 deselected / 1 xfailed**（749 s）· **pcs_test 101 passed / 0 skipped** · PG **53 passed** · E2E **40 passed** · 视觉 **4 passed** · SAST / 镜像漏洞 / 告警规则 / 裸字段 / 模块依赖 / 文档闸 / 台账闸 全 RC=0 · ⚠️ **OpenAPI baseline 有 1 处漂移**（equipment-list 的 description 因表格改 bullet）⇒ 已按闸门规则**滚动更新** baseline ⇒ `--check-baseline` RC=0 |
+| **① docstring `SyntaxWarning`** | QA 报告只列 **2 处** ⇒ ⇒ ⇒ **实测 5 处**（全量复扫 `app/`+`tests/`+`scripts/`）⇒ ⇒ ⇒ 全部改 `r"""`（内容与语义一字未改）⇒ ⇒ ⇒ 复扫 remaining = **0** · ruff `All checks passed!` · commit `ed1d21e` · bug-2284 |
+| **② mock 会话刷新恢复** | 症状：整页刷新后 `/sim/streams`、`/deliverables/progress` 弹回 `/login`（**不报错不红** ⇒ bug-2132 当年「e2e 改走菜单点击」= **绕开**了症状）⇒ ⇒ ⇒ 做法：另存**不是凭据**的标记（mock 通道存**用户名**，`sessionStorage`）⇒ `RequireAuth` 无 token 时**同步**读标记并在 mock 通道恢复（重打 `mock-login` + `/auth/me`）⇒ 新增 `src/mocks/mode.ts::isMockMode()`（`main.tsx` 与 `RequireAuth` **共用同一判据**）⇒ `clearSession()`（登出/401）**必须**连标记一起清 ⇒ ⇒ ⇒ commit `62045c1` · bug-2285 · 解法文档 `docs/solutions/frontend-issues/in-memory-token-session-cannot-survive-reload.md` |
+| **③ 新增测试 8 例** | `tests/store/mock_session.test.ts`（5：只存用户名 / 往返 / 清 / **`clearSession` 必清标记** / 存储抛异常不炸）+ `tests/components/require_auth.test.tsx`（3：有标记⇒恢复 / 无标记⇒弹登录页 / 失败⇒清标记且**只试一次**）|
+| **闸门（车道逐条列名）** | 默认 **6384 passed / 200 skipped / 8 deselected / 1 xfailed**（749 s）· **pcs_test 101 passed / 0 skipped**（27.8 s）· PG **53 passed**（54.3 s）· E2E **40 passed**（18.5 s）· 视觉 **4 passed**（5.2 s）· 前端 typecheck clean · lint RC=0 · **vitest 1181 passed**（134 文件）· Playwright mock **23 passed** · **真后端 9 passed**（首轮 3/9 ⇒ 根因 `pcs_pgtest` 缺流程级种子 ⇒ 灌 `seed_e2e_flows.py` 后 9/9 绿）· SAST RC=0 · 裸字段 RC=0 · **OpenAPI `--check-baseline` RC=0（无漂移）** · 文档闸 + 台账闸 RC=0 · ⚠️ **PG 与 E2E 顺序跑**（互斥 ⇒ 同一库 DDL 锁）⇒ 中间撞到「**残留 `serve_e2e_backend.sh` 持 `flock`**」⇒ 停掉后复跑才过 |
 
-**更早**：第 72 轮 = **TODO 清理批 8**（真库车道 `pcs_test`）· 第 71 轮 = **TODO-119** · 第 70 轮 = **TODO-045** · 第 69 轮 = **TODO-229** · 第 68 轮 = **TODO-227** · 第 67 轮 = 批 6+7 · 第 66 轮 = 批 5 · 第 62~65 轮 = 批 1~4 · 第 58~61 轮 = **P10-F**。
+**更早**：第 73 轮 = **TODO 清理批 9**（并发用例真 PG 车道 + 序号自清理 + ruff 312 红全清 · ✅ 已 push）· 第 72 轮 = **TODO 清理批 8**（真库车道 `pcs_test`）· 第 71 轮 = **TODO-119** · 第 70 轮 = **TODO-045** · 第 69 轮 = **TODO-229** · 第 68 轮 = **TODO-227** · 第 67 轮 = 批 6+7 · 第 66 轮 = 批 5 · 第 62~65 轮 = 批 1~4 · 第 58~61 轮 = **P10-F**。
 
 ---
 
@@ -37,7 +35,7 @@
    ⇒ ⇒ ⇒ 修它要动**锁序** ⇒ ⇒ ⇒ 可能死锁 ⇒ ⇒ ⇒ **独立批 + 先量死锁面**。
 3. ⏭ **P10-D 压测**（⚠️ 无细计划 ⇒ **须先写计划** ⇒ 写完**须经用户批准**才能执行）
 4. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份（RPO 无界）· TODO-225 告警静默/升级路径 · TODO-226 应急联系人
-5. ~~**推送**~~：批 9 已 push（`de65e6ac` + `e5819cf8`）⇒ 后续批次仍**需用户授权**才推
+5. ⚠️ **推送**：批 9 已 push（`de65e6ac` + `e5819cf8`）⇒ **第 74 轮（`ed1d21e` + `62045c1`）未 push** ⇒ **需用户授权**才推
 6. ⚠️ **批末要手动滚两个产物**（**新增模块 / 改契约**时）：`docs/architecture/module-dependencies.md`
    （`cd pcs-backend && uv run python scripts/gen_module_dependencies.py`）· `pcs-backend/docs/openapi-baseline.json`
 
@@ -62,3 +60,6 @@
 - ⚠️ `.env` 口令不要写命令行 ⇒ **一库一个进程**（alembic settings 是 pydantic 缓存实例）· **退出码 255 不是 1**
 - ⚠️ **新测试文件不许自建 ASGI client**（strict_client 棘轮）⇒ 先看 conftest 有没有 `client` / `strict_client`
 - ⚠️ **接线断言 spy 的是「消费方模块自己的」绑定名**（`from … import` ⇒ spy 源模块是 no-op ⇒ **恒绿** ⇒ 假闸门 · bug-2131）
+- ⚠️ **「报告/清单里写了 N 处」不是事实** ⇒ ⇒ ⇒ 缺陷清单**必须自己复扫**（本轮 QA 写 2 处 ⇒ 实测 5 处）
+- ⚠️ **前端会话只存内存（刻意）** ⇒ ⇒ ⇒ 刷新掉登录是**设计**不是缺陷 ⇒ ⇒ ⇒ 要「免重登」只能存**不是凭据**的东西
+  （本轮：mock 通道存**用户名** ⇒ 真后端通道 `isMockMode()` 为假 ⇒ **绝不恢复**）

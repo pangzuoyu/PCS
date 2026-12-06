@@ -8358,6 +8358,41 @@
         "asyncpg",
         "test-isolation"
       ]
+    },
+    {
+      "id": "bug-2284",
+      "timestamp": "2026-12-06T13:00:00+08:00",
+      "severity": "low",
+      "error_message": "SyntaxWarning: invalid escape sequence '\\s' / '\\|' / '\\d' ⇒ ⇒ ⇒ 5 处 docstring 在 import 时发警告（QA 报告只列出 2 处 ⇒ **清单不全**）",
+      "file": "pcs-backend/app/schemas/records_actions.py",
+      "root_cause": "docstring 里写了正则片段（`(^(?!\\s*$).+)`）与 Markdown 表格转义（`\\|`）⇒ ⇒ ⇒ 普通三引号字符串会把 `\\s` / `\\d` 当成**非法转义** ⇒ ⇒ ⇒ Python 3.12 起发 SyntaxWarning。**实测不是 2 处而是 5 处** ⇒ ⇒ ⇒ 「报告里写了几个」不能当「有几个」的依据 ⇒ ⇒ ⇒ 必须全量复扫（app/ + tests/ + scripts/）",
+      "fix": "5 处 docstring 前缀改 `r`（raw 字符串）⇒ ⇒ ⇒ 内容与语义一字未改 ⇒ ⇒ ⇒ 复扫 remaining = 0",
+      "fix_commit": "ed1d21e",
+      "tags": [
+        "syntax-warning",
+        "docstring",
+        "raw-string",
+        "false-green",
+        "TODO-032"
+      ]
+    },
+    {
+      "id": "bug-2285",
+      "timestamp": "2026-12-06T13:00:00+08:00",
+      "severity": "medium",
+      "error_message": "整页刷新后 /sim/streams、/deliverables/progress **弹回 /login** ⇒ ⇒ ⇒ dev 每次刷新都要重新登录；e2e 的 `page.goto('/sim/streams')` 落地在 /login",
+      "file": "pcs-frontend/src/components/RequireAuth.tsx",
+      "root_cause": "token **只存 zustand 内存**（防 XSS，刻意为之）⇒ ⇒ ⇒ 整页刷新清空会话 ⇒ ⇒ ⇒ `RequireAuth` 读到无 token ⇒ ⇒ ⇒ `<Navigate to='/login'>`。⇒ bug-2132 当年的处置是「e2e 改走 SPA 菜单点击」⇒ ⇒ ⇒ **绕开**了症状，没治它 ⇒ ⇒ ⇒ 缺陷长期隐形",
+      "fix": "新增 dev-only 的 mock 会话标记（**只存用户名**，`sessionStorage`）⇒ ⇒ ⇒ `RequireAuth` 无 token 时**同步**读标记并在 **mock 通道**恢复（重打 mock-login + /auth/me）⇒ ⇒ ⇒ 真后端通道**绝不**恢复；`clearSession()`（登出 / 401）**必须**连标记一起清 ⇒ ⇒ ⇒ 否则「登出后刷新又变登录态」⇒ ⇒ ⇒ 登出形同虚设",
+      "fix_commit": "62045c1",
+      "tags": [
+        "frontend",
+        "auth",
+        "session",
+        "mock-mode",
+        "false-green",
+        "bug-2132"
+      ]
     }
   ]
 }
