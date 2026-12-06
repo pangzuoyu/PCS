@@ -2,11 +2,11 @@
 
 > Read this FIRST when starting a session. Last updated: 2026-12-06（第 73 轮：
 > **TODO 清理批 9** —— 并发用例真 PG 车道 + 序号自清理 + **ruff 312 红全清**）
-> ⇒ 台账还开 **48 条** · **未 push**（`e9bd1114` 起）。⚠️ 本文件 ~2k token。
+> ⇒ 台账还开 **48 条** · ✅ **已 push**（批 9 = `de65e6ac` + `e5819cf8`）。⚠️ 本文件 ~2k token。
 
 ---
 
-## ✅ Done（第 73 轮 · 2026-12-06 · **未 push**）—— **TODO 清理批 9**（后端批 · 闭合 TODO-032）
+## ✅ Done（第 73 轮 · 2026-12-06 · ✅ **已 push**）—— **TODO 清理批 9**（后端批 · 闭合 TODO-032）
 
 | 任务 | 落地 |
 |---|---|
@@ -37,7 +37,7 @@
    ⇒ ⇒ ⇒ 修它要动**锁序** ⇒ ⇒ ⇒ 可能死锁 ⇒ ⇒ ⇒ **独立批 + 先量死锁面**。
 3. ⏭ **P10-D 压测**（⚠️ 无细计划 ⇒ **须先写计划** ⇒ 写完**须经用户批准**才能执行）
 4. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份（RPO 无界）· TODO-225 告警静默/升级路径 · TODO-226 应急联系人
-5. **推送**：`e9bd1114` 起**未 push**（以 `git log --oneline origin/main..HEAD | wc -l` 为准）⇒ 需**用户授权**
+5. ~~**推送**~~：批 9 已 push（`de65e6ac` + `e5819cf8`）⇒ 后续批次仍**需用户授权**才推
 6. ⚠️ **批末要手动滚两个产物**（**新增模块 / 改契约**时）：`docs/architecture/module-dependencies.md`
    （`cd pcs-backend && uv run python scripts/gen_module_dependencies.py`）· `pcs-backend/docs/openapi-baseline.json`
 
