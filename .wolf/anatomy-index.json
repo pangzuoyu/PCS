@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-05T18:23:06.562Z",
-    "fileCount": 1613,
+    "lastScanned": "2026-12-06T01:43:58.206Z",
+    "fileCount": 1635,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "0afc1e171c8c258fe0b5634e364c6b414c19de384336940490ad5ffe72850cec",
-    "storeUpdatedAt": "2026-12-05T18:23:06.577Z",
-    "rootHash": "7ddb0cbf8215f7a0"
+    "renderedHash": "82b372b0ffacc9c80598dc122f5530db037dddf4955e15efb404f03c39948bc2",
+    "storeUpdatedAt": "2026-12-06T01:43:58.221Z",
+    "rootHash": "0812fc66ace91359"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -40989,11 +40989,11 @@
     },
     "pcs-backend/pyproject.toml": {
       "description": "\", \"**/migrations/**\"]",
-      "tokens": 1419,
-      "hash": "f0e060c34d8cc793",
-      "size": 7171,
-      "mtimeMs": 1796094162740.474,
-      "updatedAt": "2026-12-01T03:02:42.793Z",
+      "tokens": 1456,
+      "hash": "fa5e04b11c69e755",
+      "size": 7385,
+      "mtimeMs": 1796518392780.6545,
+      "updatedAt": "2026-12-06T00:53:12.836Z",
       "source": "hook"
     },
     "pcs-frontend/tests/components/common/StateBadge.test.tsx": {
@@ -49262,13 +49262,43 @@
       ]
     },
     "pcs-backend/tests/lane_guards.py": {
-      "description": "**默认车道**的隔离守卫（P10-F · F2-T5）—— 一处真相源。",
-      "tokens": 281,
-      "hash": "e57c7505c028ad4f",
-      "size": 1517,
-      "mtimeMs": 1794923583050.0918,
-      "updatedAt": "2026-11-17T13:53:03.099Z",
-      "source": "hook"
+      "description": "**车道守卫** —— 一处真相源。",
+      "tokens": 755,
+      "hash": "a98c3e2a764d337c",
+      "size": 3928,
+      "mtimeMs": 1796519082139.5986,
+      "updatedAt": "2026-12-06T01:04:42.190Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "settings_redis_isolated",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 46,
+          "tokens": 64
+        },
+        {
+          "name": "pcs_test_db_active",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 59,
+          "tokens": 100
+        },
+        {
+          "name": "pcs_test_only",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 86,
+          "tokens": 242
+        },
+        {
+          "name": "require_real_redis",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 98,
+          "tokens": 93
+        }
+      ]
     },
     ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-18-p10f-f2.md": {
       "description": "QA 报告 —— PCS 前端 · P10-F 批 2（F2）",
@@ -58396,6 +58426,398 @@
       "size": 10553,
       "mtimeMs": 1796494986509.5933,
       "updatedAt": "2026-12-05T18:23:06.562Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/pcs_test_probe.py": {
+      "description": "只读探针：`pcs_test` 库的 alembic revision（口令不落命令行、不落盘）。",
+      "tokens": 114,
+      "hash": "f9bf3a89fd484800",
+      "size": 439,
+      "mtimeMs": 1796496394085.6914,
+      "updatedAt": "2026-12-05T18:46:34.133Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/probe_pcs_test_guards.py": {
+      "description": "**只读探针**：把「永远不跑的守卫」在 `pcs_test` 上真跑一次。",
+      "tokens": 220,
+      "hash": "acea424d0e95dd70",
+      "size": 939,
+      "mtimeMs": 1796496476271.6987,
+      "updatedAt": "2026-12-05T18:47:56.325Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/probe_drift_only.py": {
+      "description": "**只读探针**：只跑 drift 守卫（**不跑 roundtrip** —— 那个会改库）。",
+      "tokens": 158,
+      "hash": "86ad05791ae9e414",
+      "size": 633,
+      "mtimeMs": 1796496497708.5679,
+      "updatedAt": "2026-12-05T18:48:17.756Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/probe_default_lane_db.py": {
+      "description": "**只读探针**：默认车道里，`get_async_session_factory()` 到底连哪个库？",
+      "tokens": 199,
+      "hash": "6bbea9551f19b988",
+      "size": 764,
+      "mtimeMs": 1796496667658.987,
+      "updatedAt": "2026-12-05T18:51:07.712Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/probe_dev_db_residue.py": {
+      "description": "**只读探针**：默认车道跑完之后，开发库 `pcs` 里留下了什么？",
+      "tokens": 363,
+      "hash": "29bfebfcae60bf79",
+      "size": 1336,
+      "mtimeMs": 1796496688577.259,
+      "updatedAt": "2026-12-05T18:51:28.628Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/probe_dev_db_write.py": {
+      "description": "**只读探针**：默认车道跑一个「会写」的文件 ⇒ 开发库 `pcs` 里多几行？",
+      "tokens": 147,
+      "hash": "cd271cad90f8a3ed",
+      "size": 601,
+      "mtimeMs": 1796496742425.3132,
+      "updatedAt": "2026-12-05T18:52:22.474Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/probe_default_lane_leak.py": {
+      "description": "**只读探针**：默认车道里，哪些测试文件**真的**连了开发库 `pcs`？",
+      "tokens": 399,
+      "hash": "2f73f31de049a9b6",
+      "size": 1611,
+      "mtimeMs": 1796496782481.3945,
+      "updatedAt": "2026-12-05T18:53:02.533Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/probe_leak_exact.py": {
+      "description": "**只读探针**：逐个文件测「默认车道往开发库写了多少行」。",
+      "tokens": 473,
+      "hash": "e8d4c80fc9e7c8db",
+      "size": 1736,
+      "mtimeMs": 1796496871391.4978,
+      "updatedAt": "2026-12-05T18:54:31.441Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/probe_test_gating.py": {
+      "description": "**只读探针**：逐个测试文件数「装饰的 vs 没装饰的」+ 「有没有裸用真 factory」。",
+      "tokens": 528,
+      "hash": "2bd88f5f2b0aeda6",
+      "size": 2021,
+      "mtimeMs": 1796496998142.3025,
+      "updatedAt": "2026-12-05T18:56:38.190Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "analyze",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 61,
+          "tokens": 385
+        }
+      ]
+    },
+    "pcs-backend/.tmp/probe_per_test_factory.py": {
+      "description": "**只读探针**：**逐个测试函数**判定它是否会裸调真 factory（= 默认车道连开发库）。",
+      "tokens": 514,
+      "hash": "516b1f7370a73a28",
+      "size": 1968,
+      "mtimeMs": 1796497069119.548,
+      "updatedAt": "2026-12-05T18:57:49.173Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "calls_real_factory",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 24,
+          "tokens": 74
+        },
+        {
+          "name": "gates",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 60,
+          "tokens": 348
+        }
+      ]
+    },
+    "pcs-backend/.tmp/probe_realtest_lane.py": {
+      "description": "**只读为主**的探针：把 `_ONLY_PCS_TEST` 的 22 个文件**指向 `pcs_test`** 跑一遍。",
+      "tokens": 524,
+      "hash": "382bd9ed8c3ea138",
+      "size": 1975,
+      "mtimeMs": 1796497240417.9321,
+      "updatedAt": "2026-12-05T19:00:40.470Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "run",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 73,
+          "tokens": 272
+        }
+      ]
+    },
+    "pcs-backend/.tmp/probe_realtest_failures.py": {
+      "description": "**只读**：把 8 个失败的 `_ONLY_PCS_TEST` 用例的失败原因打出来。",
+      "tokens": 374,
+      "hash": "970d3d877788ec26",
+      "size": 1346,
+      "mtimeMs": 1796497347680.0825,
+      "updatedAt": "2026-12-05T19:02:27.729Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/probe_roundtrip_scratch.py": {
+      "description": "**只读性探针**：在**一次性 scratch 库**上验「roundtrip 的 CS-STD FK 违规」是不是**数据依赖**的。",
+      "tokens": 619,
+      "hash": "959d87027e981a68",
+      "size": 2318,
+      "mtimeMs": 1796498277276.1858,
+      "updatedAt": "2026-12-05T19:17:57.341Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/rewrite_guards.py": {
+      "description": "**一次性机械改写**：把 22 个文件里各抄一份的 `_ONLY_PCS_TEST` 收敛到",
+      "tokens": 816,
+      "hash": "05cf4d9e4af909cb",
+      "size": 3133,
+      "mtimeMs": 1796518354772.206,
+      "updatedAt": "2026-12-06T00:52:34.824Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/guard_unguarded.py": {
+      "description": "**一次性机械改写**：给 5 个文件里**裸调真 factory** 的用例加",
+      "tokens": 1074,
+      "hash": "7d34ed26718f2df7",
+      "size": 4112,
+      "mtimeMs": 1796518399116.7275,
+      "updatedAt": "2026-12-06T00:53:19.166Z",
+      "source": "hook"
+    },
+    "pcs-backend/scripts/lane_db.py": {
+      "description": "真库车道的**库管理**（建库 · 删库 · 跑 alembic）—— 一处真相源。",
+      "tokens": 827,
+      "hash": "14d54230373cf23c",
+      "size": 3701,
+      "mtimeMs": 1796518494808.7783,
+      "updatedAt": "2026-12-06T00:54:54.861Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "database_url",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 46,
+          "tokens": 55
+        },
+        {
+          "name": "_admin_conninfo",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 53,
+          "tokens": 70
+        },
+        {
+          "name": "_connect_admin",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 60,
+          "tokens": 53
+        },
+        {
+          "name": "database_exists",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 67,
+          "tokens": 76
+        },
+        {
+          "name": "create_database",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 75,
+          "tokens": 80
+        },
+        {
+          "name": "drop_database",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 85,
+          "tokens": 85
+        },
+        {
+          "name": "run_alembic",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 100,
+          "tokens": 116
+        }
+      ]
+    },
+    "pcs-backend/scripts/ensure_lane_db.py": {
+      "description": "真库车道的**库自检**（幂等）—— 建库 + 对齐到 head。",
+      "tokens": 478,
+      "hash": "52cfb270589f3d17",
+      "size": 2079,
+      "mtimeMs": 1796518500922.8423,
+      "updatedAt": "2026-12-06T00:55:00.971Z",
+      "source": "hook"
+    },
+    "pcs-backend/scripts/pytest_pcs_test.sh": {
+      "description": "真库专属车道（库名 `pcs_test`）的唯一入口。",
+      "tokens": 327,
+      "hash": "1f7a1b08ff741a33",
+      "size": 1886,
+      "mtimeMs": 1796518506765.903,
+      "updatedAt": "2026-12-06T00:55:06.820Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/models/test_alembic_roundtrip.py": {
+      "description": "P3.x SIM-39 / TODO-040: Alembic migration round-trip 单测（可逆段）。",
+      "tokens": 1484,
+      "hash": "21ae0f16ad2eb7a7",
+      "size": 6107,
+      "mtimeMs": 1796518520155.0413,
+      "updatedAt": "2026-12-06T00:55:20.207Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_alembic_config",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 45,
+          "tokens": 50
+        },
+        {
+          "name": "_url_with_db",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 56,
+          "tokens": 112
+        },
+        {
+          "name": "test_reversible_segment_roundtrip",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 132,
+          "tokens": 807
+        },
+        {
+          "name": "test_enum_migration_downgrade_raises_not_implemented",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 150,
+          "tokens": 176
+        }
+      ]
+    },
+    "pcs-backend/tests/architecture/test_no_unguarded_real_db.py": {
+      "description": "棘轮：默认车道**不许**碰真库。",
+      "tokens": 2450,
+      "hash": "d39da0df3709fe29",
+      "size": 9636,
+      "mtimeMs": 1796518657944.3752,
+      "updatedAt": "2026-12-06T00:57:37.998Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_Module",
+          "kind": "class",
+          "startLine": 50,
+          "endLine": 72,
+          "tokens": 268
+        },
+        {
+          "name": "_load_modules",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 81,
+          "tokens": 79
+        },
+        {
+          "name": "_module_key",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 85,
+          "tokens": 28
+        },
+        {
+          "name": "_resolve_import",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 102,
+          "tokens": 168
+        },
+        {
+          "name": "_called_names",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 123,
+          "tokens": 205
+        },
+        {
+          "name": "_calls_factory",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 132,
+          "tokens": 66
+        },
+        {
+          "name": "_reaches_real_db",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 149,
+          "tokens": 163
+        },
+        {
+          "name": "_is_guarded",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 169,
+          "tokens": 201
+        },
+        {
+          "name": "_reaching_modules",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 206,
+          "tokens": 380
+        },
+        {
+          "name": "test_no_unguarded_real_db_access",
+          "kind": "fn",
+          "startLine": 207,
+          "endLine": 233,
+          "tokens": 281
+        },
+        {
+          "name": "test_guard_comes_from_single_source",
+          "kind": "fn",
+          "startLine": 234,
+          "endLine": 263,
+          "tokens": 283
+        }
+      ]
+    },
+    "docs/solutions/testing-issues/guard-without-a-lane-never-runs.md": {
+      "description": "守卫**没有车道可住** ⇒ 它守护的用例永远不跑 —— 判据必须与「可达性」绑在一起",
+      "tokens": 1291,
+      "hash": "c258f3462890b732",
+      "size": 8225,
+      "mtimeMs": 1796521147822.6858,
+      "updatedAt": "2026-12-06T01:39:07.872Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-cleanup-batch8.md": {
+      "description": "QA 报告 —— PCS 后端 · TODO 清理批 8",
+      "tokens": 1052,
+      "hash": "df3b83f0e107a871",
+      "size": 6347,
+      "mtimeMs": 1796521438155.506,
+      "updatedAt": "2026-12-06T01:43:58.206Z",
       "source": "hook"
     }
   }
