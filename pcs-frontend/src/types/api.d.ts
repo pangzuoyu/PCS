@@ -7337,6 +7337,14 @@ export interface components {
             } | null;
         };
         /**
+         * ActualDataStatus
+         * @description 供应商实际数据录入状态。
+         *
+         *     NOT_ENTERED 未录入 / PENDING_CONFIRM 待确认 / CONFIRMED 已确认 / NEED_RECALC 需重算（ADR-0025）
+         * @enum {string}
+         */
+        ActualDataStatus: "NOT_ENTERED" | "PENDING_CONFIRM" | "CONFIRMED" | "NEED_RECALC";
+        /**
          * AdSyncResultOut
          * @description AD 同步结果（P9A-USR-002 手动触发）。
          *
@@ -11072,6 +11080,10 @@ export interface components {
             equipment_status: string;
             /** Sign Status */
             sign_status: string;
+            /** @description 供应商实际数据录入状态：NOT_ENTERED/PENDING_CONFIRM/CONFIRMED/NEED_RECALC（ADR-0025 用 NEED_RECALC 表达「需要重新计算/同步」） */
+            actual_data_status: components["schemas"]["ActualDataStatus"];
+            /** @description **来源记录**的签署状态；为 null 表示来源行不存在或来源模块不受支持。ADR-0025 的「设备同步中」中间态 = 来源已 STALE/CHANGE_PENDING/CHANGED 而本设备仍为 CHECKED */
+            source_sign_status?: components["schemas"]["RecordSignStatus9"] | null;
             /**
              * Project Id
              * Format: uuid
@@ -16739,6 +16751,16 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * RecordSignStatus9
+         * @description 记录签审 9 态全集（核心 9 态机，P3 锁定）。
+         *
+         *     业务：DRAFT/IN_APPROVAL/CHECKED/CHECK_REJECTED/STALE/CHANGE_PENDING/
+         *     CHANGED/REVERSAL_PENDING/OBSOLETE 共 9 态；state_machine.ALLOWED_TRANSITIONS
+         *     派生迁移表；前端 meta API 用此 enum 渲染状态色 + 按钮。
+         * @enum {string}
+         */
+        RecordSignStatus9: "DRAFT" | "IN_APPROVAL" | "CHECKED" | "CHECK_REJECTED" | "STALE" | "CHANGE_PENDING" | "CHANGED" | "REVERSAL_PENDING" | "OBSOLETE";
         /**
          * RecordTransitionRequest
          * @description 记录状态机迁移请求体（POST /records/{type}/{id}/transitions）。

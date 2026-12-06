@@ -54,6 +54,52 @@ interface Props {
   onSelect?: (row: EquipListItem) => void;
 }
 
+/**
+ * ADR-0025 的「设备同步中」标记。
+ *
+ * ⚠️ **判据必须同时看两个事实**：
+ * ① **设备**自己的 `sign_status`（本行已有）；
+ * ② **来源记录**的 `sign_status`（后端新加的 `source_sign_status`）。
+ *
+ * ⇒ 只有「来源已变（STALE / CHANGE_PENDING / CHANGED）**且**设备仍 CHECKED」
+ *   才是 ADR 说的**中间态** ⇒ ⇒ ⇒ 显示「同步中」。
+ *
+ * ⚠️ **不编造 5 分钟到期**：ADR-0025 承诺的 ≤5 分钟窗口**没有数据源**
+ * （设备行上没有「上次同步时间」，来源侧也没有）⇒ ⇒ ⇒ **不按时间消失**。
+ * ⇒ 「需重算」是另一回事：`actual_data_status == NEED_RECALC`（ADR-0025 §失败路径
+ *   复用 `NEED_RECALC` 表达「需要重新计算/同步」）。
+ */
+const SYNCING_SOURCE_STATES: readonly RecordSignStatus[] = [
+  'STALE',
+  'CHANGE_PENDING',
+  'CHANGED',
+];
+
+function syncTag(
+  sourceSignStatus: RecordSignStatus | null | undefined,
+  row: EquipListItem,
+): JSX.Element {
+  if (row.actual_data_status === 'NEED_RECALC') {
+    return (
+      <Tag color="warning" data-testid="equipment-sync-needs-recalc">
+        需重算
+      </Tag>
+    );
+  }
+  if (
+    sourceSignStatus &&
+    SYNCING_SOURCE_STATES.includes(sourceSignStatus) &&
+    row.sign_status === 'CHECKED'
+  ) {
+    return (
+      <Tag color="processing" data-testid="equipment-sync-in-progress">
+        同步中
+      </Tag>
+    );
+  }
+  return <Typography.Text type="secondary">—</Typography.Text>;
+}
+
 export function EquipmentListPage({ onSelect }: Props = {}): JSX.Element {
   const { projectId, error: scopeError, loading: scopeLoading } = useProjectScope();
   const [typeFilter, setTypeFilter] = useState('');
@@ -172,6 +218,17 @@ export function EquipmentListPage({ onSelect }: Props = {}): JSX.Element {
       render: (s: string) => (
         <StateBadge status={s as RecordSignStatus} module="CONFIG" />
       ),
+    },
+    {
+      title: '同步',
+      dataIndex: 'source_sign_status',
+      width: 110,
+      // ⚠️ ADR-0025 的中间态 =「**来源**已 STALE / CHANGE_PENDING / CHANGED，
+      //    但**设备**记录仍为 CHECKED」⇒ ⇒ ⇒ 必须**同时**看两个事实。
+      //    `source_sign_status` 为 null = 来源行不存在 / 来源模块不受支持 ⇒
+      //    ⇒ ⇒ **不显示任何标记**（不是「同步中」，是「不知道」）。
+      render: (v: RecordSignStatus | null | undefined, row: EquipListItem) =>
+        syncTag(v, row),
     },
   ];
 
