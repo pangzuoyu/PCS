@@ -45,7 +45,10 @@ class CreateAssetRequest(BaseModel):
     # ⇒ ⇒ ⇒ 读面保持 `str` + 函数体里显式校验（见 `app/api/v1/config.py`）。
     category: ConfigCategory = Field(
         ...,
-        description="资产类别（CATEGORY_1~6；各值的业务含义见 `src/types/configAsset.ts` 的映射表）",
+        description=(
+            "资产类别（CATEGORY_1~6；各值的业务含义见"
+            " `src/types/configAsset.ts` 的映射表）"
+        ),
     )
     name: str = Field(
         ..., min_length=1, max_length=200, description="资产名称（公司内唯一）"

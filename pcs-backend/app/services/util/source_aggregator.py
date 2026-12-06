@@ -6,13 +6,16 @@ source_aggregator 读取 source module ORM 结果，转换为 flat
 
 聚合规则（per SPEC V1.4 §4.4）：
 
-| UtilityCategory     | SourceModule      | Source Field(s)                          | Unit  | 年化约定       |
-|---------------------|-------------------|------------------------------------------|-------|----------------|
-| ELECTRICITY         | PUMP              | power_consumption_json.selected_motor_power_kw | kW → kWh | × 8000 hr/yr |
-| STEAM_HP/MP/LP      | HEAT              | output_json.steam_pressure_mpa + duty_legacy    | t/h   | × 8000 hr/yr |
-| CONDENSATE          | HEAT              | output_json.return_condensate_t                | t/h   | × 8000 hr/yr |
-| COOLING_WATER       | COOL_TOWER        | water_flow (Float, m³/h)                  | t/h   | × 8000 hr/yr |
-| MAKEUP_WATER        | OPEN_CHANNEL      | flow_rate (Float, m³/s → t/h)             | t/h   | × 8000 hr/yr |
+- ELECTRICITY ← PUMP · `power_consumption_json.selected_motor_power_kw`
+  ⇒ kW → kWh · 年化 × 8000 hr/yr
+- STEAM_HP/MP/LP ← HEAT · `output_json.steam_pressure_mpa + duty_legacy`
+  ⇒ t/h · 年化 × 8000 hr/yr
+- CONDENSATE ← HEAT · `output_json.return_condensate_t`
+  ⇒ t/h · 年化 × 8000 hr/yr
+- COOLING_WATER ← COOL_TOWER · `water_flow`（Float, m³/h）
+  ⇒ t/h · 年化 × 8000 hr/yr
+- MAKEUP_WATER ← OPEN_CHANNEL · `flow_rate`（Float, m³/s → t/h）
+  ⇒ t/h · 年化 × 8000 hr/yr
 | (CHILLED_WATER / FUEL_GAS / NITROGEN / INSTRUMENT_AIR / PLANT_AIR) — manual entry, 0.0 |
 
 年化约定 8000 hr/yr 是 PCS 工艺工程师典型假设（与 SPEC §4.4 一致）。
@@ -32,8 +35,6 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-logger = logging.getLogger(__name__)
-
 from app.models.calc import (
     CoolingTowerResult,
     HeatResult,
@@ -42,6 +43,7 @@ from app.models.calc import (
 )
 from app.services.util.category_map import UtilityCategory
 
+logger = logging.getLogger(__name__)
 # PCS 工艺工程师典型年操作小时数；后续可改 per-record
 _DEFAULT_OPERATING_HOURS_PER_YEAR = 8000
 

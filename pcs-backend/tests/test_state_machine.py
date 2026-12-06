@@ -292,7 +292,8 @@ async def test_invalid_transition_is_counted_for_prometheus(db_session):
 
 @pytest.mark.asyncio
 async def test_stale_resolved_audit_contains_three_fields(db_session):
-    """R-03 T0 (D8 9A): STALE_RESOLVED 转移写 audit 含 stale_resolution_path / hash_changed / changed_fields 三字段"""
+    """R-03 T0 (D8 9A): STALE_RESOLVED 转移写 audit 含
+    stale_resolution_path / hash_changed / changed_fields 三字段"""
     import uuid
 
     from app.models.calc import PipingResult
@@ -337,8 +338,9 @@ async def test_stale_resolved_audit_contains_three_fields(db_session):
     )
 
     # 验证 audit 含三字段
-    from app.models.system import AuditLog
     from sqlalchemy import select
+
+    from app.models.system import AuditLog
     audit = (
         await db_session.execute(
             select(AuditLog).where(
@@ -405,8 +407,9 @@ async def test_stale_resolved_changed_audit_path(db_session):
         actor_role="CHECKER",
     )
 
-    from app.models.system import AuditLog
     from sqlalchemy import select
+
+    from app.models.system import AuditLog
 
     audit = (
         await db_session.execute(
@@ -472,8 +475,9 @@ async def test_stale_resolved_changed_fields_list_format(db_session):
         actor_role="CHECKER",
     )
 
-    from app.models.system import AuditLog
     from sqlalchemy import select
+
+    from app.models.system import AuditLog
 
     audit = (
         await db_session.execute(

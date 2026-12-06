@@ -127,7 +127,6 @@ def test_isolation_does_not_apply_inside_a_lane(monkeypatch) -> None:
     """
     import app.db.session as db_session
     from app.core.config import get_settings
-
     from tests.conftest import apply_default_lane_isolation
 
     settings = get_settings()
@@ -185,7 +184,6 @@ def test_pg_marked_tests_are_skipped_in_the_default_lane(monkeypatch) -> None:
     `_pg_url()` 读 `.env` ⇒ ⇒ 那是**开发库** ⇒ ⇒ 默认车道在开发库里建 schema
     ⇒ ⇒ ⇒ 闸门必须挂在**收集期**（运行时 skip ⇒ ⇒ 连接照样建了）。
     """
-    import pytest
 
     from tests.conftest import pytest_collection_modifyitems
 

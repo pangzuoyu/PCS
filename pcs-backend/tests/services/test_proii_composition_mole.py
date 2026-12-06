@@ -241,7 +241,6 @@ async def test_composition_total_passes_the_submit_gate_tolerance():
     #    整条链走不通。
     from types import SimpleNamespace
 
-    from app.api.v1.streams import _composition_gate
 
     stream = SimpleNamespace(
         stream_id=uuid.uuid4(),

@@ -222,7 +222,6 @@ async def _mk_lib_entry(
     db, *, name, equipment_type, type_code, material, weight_kg,
     key_dimensions, status="PUBLISHED",
 ):
-    import uuid
 
     from app.models.config_domain import ConfigAsset
 

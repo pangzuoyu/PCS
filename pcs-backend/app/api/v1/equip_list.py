@@ -20,7 +20,7 @@ from __future__ import annotations
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
@@ -150,10 +150,10 @@ async def list_equipment(
 
     ⇒ ⇒ 现在两种口径：
 
-    | 请求 | 行为 |
-    |---|---|
-    | 传了 `project_id` | 该项目必须对我**有授权** ⇒ 否则 **404**（与「不存在」同形 ⇒ 枚举不出项目） |
-    | **没传** | 只返回**我有授权的项目**的设备（`user_projects` 有效行）⇒ SYSTEM_ADMIN 全局 bypass（看得到全部） |
+    - **传了 `project_id`** ⇒ 该项目必须对我**有授权**
+      ⇒ 否则 **404**（与「不存在」同形 ⇒ 枚举不出项目）
+    - **没传** ⇒ 只返回**我有授权的项目**的设备（`user_projects` 有效行）
+      ⇒ SYSTEM_ADMIN 全局 bypass（看得到全部）
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     actor_roles = list(user.roles)
@@ -205,10 +205,10 @@ async def get_equipment(
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     from fastapi import HTTPException
+    from sqlalchemy import select
 
     from app.models.equipment import EquipmentList
     from app.services.user_project_service import UserProjectService
-    from sqlalchemy import select
 
     record = (
         await db.execute(
@@ -248,7 +248,8 @@ async def delete_equipment(
     ACL: SYSTEM_ADMIN (设备删除是不可逆数据丢失, 仅 admin 可操作).
     """
     from fastapi import HTTPException
-    from sqlalchemy import delete as sa_delete, select
+    from sqlalchemy import delete as sa_delete
+    from sqlalchemy import select
 
     from app.models.equipment import EquipmentDeletionAudit, EquipmentList
     from app.models.util import (
@@ -337,10 +338,10 @@ async def sync_equipment(
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     from fastapi import HTTPException
+    from sqlalchemy import select
 
     from app.api.v1._guard import check_record_access_or_404
     from app.models.equipment import EquipmentList
-    from sqlalchemy import select
 
     # 验证 equipment_id 存在（404 fast-fail）
     existing = (

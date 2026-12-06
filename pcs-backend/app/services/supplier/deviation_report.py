@@ -17,13 +17,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from io import BytesIO
+from typing import Any
 
 from app.services.supplier.deviation_service import (
     SPEC_RULES,
     UNQUALIFIED,
     UNVERDICTABLE,
-    find_rule,
     evaluate,
+    find_rule,
     verdict_color,
     verdict_label,
 )
@@ -274,7 +275,10 @@ _FONT_COLOR = {
 
 # SPEC §3.2.4(3) 原文列名：对比项、设计值、实际值、偏差、结论。不得改写成
 # 「偏差%」—— 工艺室按 SPEC 认列名。
-_HEADERS = ("设备位号", "对比项", "设计值", "实际值", "单位", "偏差", "结论", "颜色", "说明", "SPEC 依据")
+_HEADERS = (
+    "设备位号", "对比项", "设计值", "实际值", "单位",
+    "偏差", "结论", "颜色", "说明", "SPEC 依据",
+)
 
 
 # 公式注入的中和字符集（OWASP CSV/XLS Injection）。openpyxl 不转义前导 `=`，
@@ -338,13 +342,14 @@ def export_excel(report: DeviationReport) -> bytes:
 
 def export_pdf(report: DeviationReport) -> bytes:
     """导出 PDF（reportlab）。中文字体用内置 STSong-Light，不引外部 ttf。"""
+    from xml.sax.saxutils import escape
+
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.cidfonts import UnicodeCIDFont
     from reportlab.platypus import Paragraph, SimpleDocTemplate, Table, TableStyle
-    from xml.sax.saxutils import escape
 
     # `Paragraph` 默认把实参当 mini-HTML markup 解析，参数名/单位里的
     # `<img src="...">` 会让服务端去打开攻击者命名的路径（CWE-73 本地文件读取 /
@@ -385,7 +390,10 @@ def export_pdf(report: DeviationReport) -> bytes:
                 Paragraph(escape(str(row.design_value)), cell_style),
                 Paragraph(escape(str(row.actual_value)), cell_style),
                 Paragraph(escape(row.unit), cell_style),
-                Paragraph("—" if row.deviation_pct is None else f"{row.deviation_pct:.3f}%", cell_style),
+                Paragraph(
+                    "—" if row.deviation_pct is None else f"{row.deviation_pct:.3f}%",
+                    cell_style,
+                ),
                 Paragraph(escape(row.label), cell_style),
                 Paragraph(escape(row.color), cell_style),
                 Paragraph(escape(row.note), cell_style),

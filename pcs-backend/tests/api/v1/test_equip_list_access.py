@@ -139,7 +139,6 @@ async def test_equipment_list_of_an_unauthorized_project_is_404(
 ):
     """⚠️ **传别人的 project_id ⇒ ⇒ 404**（与「不存在」同形 ⇒ 枚举不出项目）。"""
     me = uuid.uuid4()
-    other = uuid.uuid4()
     pid_other, _tag, _eid = await _mk_project_with_equipment(db_session, "OTHER")
     pid_mine, _tag2, mine_eid = await _mk_project_with_equipment(db_session, "MINE")
     await grant_project(me, pid_mine)
@@ -231,7 +230,6 @@ async def test_sync_of_another_projects_source_record_is_404(
       ⇒ ⇒ 删掉新守卫 ⇒ ⇒ sync 照常执行 ⇒ ⇒ **断言变红**（这才是敏感）。
     """
     me = uuid.uuid4()
-    other = uuid.uuid4()
     pid_other, _tag, _eid = await _mk_project_with_equipment(db_session, "OTHER")
     pid_mine, _tag2, mine_equipment_id = await _mk_project_with_equipment(
         db_session, "MINE"
@@ -253,8 +251,9 @@ async def test_sync_of_another_projects_source_record_is_404(
     assert r.status_code == 404, r.text
 
     # ⇒ ⇒ **没写进别人项目**（源记录那台泵**不该**变成设备行）
-    from app.models.equipment import EquipmentList
     from sqlalchemy import select
+
+    from app.models.equipment import EquipmentList
 
     rows = (
         await db_session.execute(
@@ -273,7 +272,6 @@ async def test_bulk_sync_skips_records_of_unauthorized_projects(
     ⇒ ⇒ 在别人项目里写出设备行。
     """
     me = uuid.uuid4()
-    other = uuid.uuid4()
     pid_other, _tag, _eid = await _mk_project_with_equipment(db_session, "OTHER")
     pid_mine, _tag2, mine_eid = await _mk_project_with_equipment(db_session, "MINE")
     await grant_project(me, pid_mine)
@@ -308,8 +306,9 @@ async def test_bulk_sync_skips_records_of_unauthorized_projects(
     assert body["failed"][0]["error_code"] == "PROJECT_ACCESS_DENIED"
 
     # ⇒ ⇒ **库里不能有别人项目的那条设备**
-    from app.models.equipment import EquipmentList
     from sqlalchemy import select
+
+    from app.models.equipment import EquipmentList
 
     rows = (
         await db_session.execute(

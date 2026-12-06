@@ -35,11 +35,12 @@ CAS 号是**公开登记号** ⇒ ⇒ 可以核 ⇒ ⇒ 核法 = **三源互证*
 
 ⇒ ⇒ **查出 3 条错号**（bug-2197）：
 
-| 组分 | 错号（错在哪） | 正号 | 依据 |
-|---|---|---|---|
-| `ISO_BUTANE` | `106-98-3` —— **校验位不过**（真值算出来是 `…-9`）| `75-28-5` | PubChem / `chemicals` |
-| `DIPROPYLENE_GLYCOL` | `25265-29-4` —— **校验位不过**（真值 `…-6`）| `25265-71-8` | **CAS Common Chemistry（官方）** · OECD SIDS · NOAA CAMEO |
-| `TRIPROPYLENE_GLYCOL` | `2463-75-4` —— 校验位**过**，但**没有任何源**把它指向三丙二醇 | `24800-44-0` | OECD SIDS · NOAA CAMEO · Sigma-Aldrich |
+- `ISO_BUTANE` —— 错号 `106-98-3`（**校验位不过** ⇒ 真值算出来是 `…-9`）
+  ⇒ 正号 `75-28-5`（PubChem / `chemicals`）
+- `DIPROPYLENE_GLYCOL` —— 错号 `25265-29-4`（**校验位不过** ⇒ 真值 `…-6`）
+  ⇒ 正号 `25265-71-8`（**CAS Common Chemistry（官方）** · OECD SIDS · NOAA CAMEO）
+- `TRIPROPYLENE_GLYCOL` —— 错号 `2463-75-4`（校验位**过** ⇒ 但**没有任何源**
+  把它指向三丙二醇）⇒ 正号 `24800-44-0`（OECD SIDS · NOAA CAMEO · Sigma-Aldrich）
 
 ⇒ ⇒ ⚠️ **错号的实际后果 = 组成被静默作废**（不是「算出错结果」）：
 `mw_by_cas` 取不到 MW ⇒ ⇒ `composition_json = None` + 告警

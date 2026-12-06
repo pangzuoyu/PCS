@@ -93,7 +93,7 @@ async def grant_user_project_access(
             granted_by=actor.user_id,
         )
     except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
+        raise HTTPException(status_code=422, detail=str(e)) from e
     return _to_response(record)
 
 

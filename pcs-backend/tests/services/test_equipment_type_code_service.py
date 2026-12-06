@@ -9,8 +9,7 @@
 from __future__ import annotations
 
 import pytest
-import pytest_asyncio
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.equipment import EquipmentTypeCode
@@ -18,7 +17,6 @@ from app.services.equipment_type_code_service import (
     KEY_TYPE_CODES,
     EquipmentTypeCodeService,
 )
-
 
 # ---------------------------------------------------------------------------
 # Tests

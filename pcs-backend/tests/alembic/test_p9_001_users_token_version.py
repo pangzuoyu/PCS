@@ -3,8 +3,8 @@
 ⚠️ 迁移与 ORM 漂移时，**单测照绿、真库会炸**（CLAUDE.md 漂移盲区）。
 本文件断言的是**元数据与迁移产物一致**，不是运行时行为。
 """
-from app.db.base import Base
 import app.models  # noqa: F401  触发全部 model 注册
+from app.db.base import Base
 
 
 def _cols(table: str) -> set[str]:

@@ -191,10 +191,11 @@ class PcsError(Exception):
 
     ## 两种调用风格（历史遗留 ⇒ 都得支持）
 
-    | 风格 | 形状 | status 缺省 |
-    |---|---|---|
-    | **service** | `PcsError("消息", code="X", status=404, details={...})` | **类属性**（422 / 子类自己的） |
-    | **core** | `PcsError("X", "消息", 404, {...})` 或 `PcsError(code="X", message="消息")` | **400**（历史 core 变体的缺省） |
+    - **service 风格**：`PcsError("消息", code="X", status=404, details={...})`
+      ⇒ status 缺省 = **类属性**（422 / 子类自己的）
+    - **core 风格**：`PcsError("X", "消息", 404, {...})`
+      或 `PcsError(code="X", message="消息")`
+      ⇒ status 缺省 = **400**（历史 core 变体的缺省）
 
     ⇒ 判定规则：**≥2 个位置参数** ⇒ core 风格；**1 个位置参数** ⇒ service 风格
     （core 风格至少要 code + message 两个）；**全关键字且 code+message 都在** ⇒

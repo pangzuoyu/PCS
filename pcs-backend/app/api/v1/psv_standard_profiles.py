@@ -36,8 +36,8 @@ from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.config import _Actor, current_actor, require_roles
 from app.api.v1._guard import check_project_access_or_404
+from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.models.psv_standards import ProjectCalculationStandardProfile

@@ -245,7 +245,10 @@ class UserProject(TimestampMixin, Base):
     )
     role_in_project: Mapped[str] = mapped_column(
         String(32), nullable=False,
-        comment="项目内角色: DESIGNER/CHECKER/APPROVER/REVIEWER/VIEWER/PROJECT_LEAD (与全局 roles 区分)"
+        comment=(
+            "项目内角色: DESIGNER/CHECKER/APPROVER/REVIEWER/VIEWER/PROJECT_LEAD"
+            " (与全局 roles 区分)"
+        )
     )
     granted_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.user_id"), nullable=True,

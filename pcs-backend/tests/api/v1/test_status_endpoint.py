@@ -16,8 +16,6 @@ from __future__ import annotations
 import asyncio
 import uuid
 
-import pytest
-
 from app.api.v1 import status as status_module
 from app.api.v1.status import StatusResponse
 from app.core.security import create_access_token

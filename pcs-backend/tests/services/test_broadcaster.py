@@ -31,7 +31,6 @@ from app.services.broadcaster import (
     get_broadcaster,
     set_broadcaster,
 )
-
 from tests.lane_guards import require_real_redis
 
 REDIS_URL = "redis://localhost:6379/9"
@@ -356,7 +355,7 @@ async def test_failed_subscribe_does_not_leak_the_pubsub():
 
     registry._sub_client = _sub_client  # type: ignore[method-assign]
     try:
-        with pytest.raises(Exception):
+        with pytest.raises(ConnectionError):
             await registry.add(uuid.uuid4(), lambda _m: asyncio.sleep(0))
     finally:
         await registry.aclose()
@@ -381,7 +380,7 @@ async def test_failed_subscribe_leaves_registry_clean_for_retry():
 
     registry._sub_client = _sub_client  # type: ignore[method-assign]
     try:
-        with pytest.raises(Exception):
+        with pytest.raises(ConnectionError):
             await registry.add(user_id, lambda _m: asyncio.sleep(0))
         assert user_id not in registry._pub_subs
         assert user_id not in registry._tasks

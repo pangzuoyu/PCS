@@ -44,12 +44,12 @@ from app.services.exceptions import PcsError
 from app.services.notifications.notify import publish
 from app.services.report import watermark
 from app.services.report.datasource_registry import DATASOURCES, JOINS
-from app.services.user_project_service import require_project_access_or_404
 from app.services.report.definition_service import (
     DEFINITION_STATUSES,
     MAX_ROWS_CEILING,
     DefinitionService,
 )
+from app.services.user_project_service import require_project_access_or_404
 
 router = APIRouter(prefix="/report-builder", tags=["report-builder"])
 

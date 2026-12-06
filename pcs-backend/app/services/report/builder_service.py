@@ -23,8 +23,9 @@ dict lookup 关联。**不生成 SQL JOIN** —— 白名单是声明，不是�
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Sequence
+from typing import Any
 
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession

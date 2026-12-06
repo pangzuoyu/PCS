@@ -3170,10 +3170,10 @@ export interface paths {
          *
          *     ⇒ ⇒ 现在两种口径：
          *
-         *     | 请求 | 行为 |
-         *     |---|---|
-         *     | 传了 `project_id` | 该项目必须对我**有授权** ⇒ 否则 **404**（与「不存在」同形 ⇒ 枚举不出项目） |
-         *     | **没传** | 只返回**我有授权的项目**的设备（`user_projects` 有效行）⇒ SYSTEM_ADMIN 全局 bypass（看得到全部） |
+         *     - **传了 `project_id`** ⇒ 该项目必须对我**有授权**
+         *       ⇒ 否则 **404**（与「不存在」同形 ⇒ 枚举不出项目）
+         *     - **没传** ⇒ 只返回**我有授权的项目**的设备（`user_projects` 有效行）
+         *       ⇒ SYSTEM_ADMIN 全局 bypass（看得到全部）
          */
         get: operations["list_equipment_api_v1_equipment_list_get"];
         put?: never;

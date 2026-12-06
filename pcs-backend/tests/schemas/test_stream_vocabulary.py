@@ -8,12 +8,14 @@
 
 ## 为什么这四个特别危险
 
-| 字段 | description 写的 | 实际 |
-|---|---|---|
-| `phase` | VAPOR/LIQUID/MIXED/SOLID | ✅ 对（但 SPEC P3 是 3 值，漏 SOLID） |
-| `sign_status` | DRAFT/IN_APPROVAL/CHECKED/OBSOLETE | ❌ **只写了 4 个，实际 9 个** —— DB 的 PG enum `streamsignstatus` 有 9 值 |
-| `data_mode` | CHEMICAL/PETROLEUM/SOLID | ✅ 对 |
-| `source_type` | 5 个 | ❌ **实际 13 个**，漏掉全部 10 个 `*_CALCULATED` |
+- `phase` —— description 写 VAPOR/LIQUID/MIXED/SOLID
+  ⇒ ✅ 对（但 SPEC P3 是 3 值，漏 SOLID）
+- `sign_status` —— description 写 DRAFT/IN_APPROVAL/CHECKED/OBSOLETE
+  ⇒ ❌ **只写了 4 个，实际 9 个**
+  —— DB 的 PG enum `streamsignstatus` 有 9 值
+- `data_mode` —— description 写 CHEMICAL/PETROLEUM/SOLID ⇒ ✅ 对
+- `source_type` —— description 写 5 个
+  ⇒ ❌ **实际 13 个**，漏掉全部 10 个 `*_CALCULATED`
 
 ⇒ 「description 里的词表」既可能**写少**也可能**写错**，所以它不能当规格用。
 本测试把四个词表钉进类型，并**与代码里的其他定义做一致性检查** ——
@@ -22,10 +24,9 @@
 from __future__ import annotations
 
 import uuid
-
-import pytest
 from typing import get_args
 
+import pytest
 from pydantic import ValidationError
 
 from app.models.enums import (

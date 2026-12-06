@@ -13,10 +13,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import api_router
+from app.api.v1.metrics import router as metrics_router
 from app.api.v1.mock_auth import router as mock_auth_router
 from app.core.ai_audit_middleware import AIAuditMiddleware
-from app.api.v1.metrics import router as metrics_router
-from app.core.metrics import PrometheusMiddleware
 from app.core.config import (
     Settings,
     assert_secret_key_configured,
@@ -26,6 +25,7 @@ from app.core.config import (
 )
 from app.core.errors import install_exception_handlers
 from app.core.logging import _trace_id_var, setup_logging
+from app.core.metrics import PrometheusMiddleware
 from app.core.openapi_envelope import install_error_envelope_openapi
 from app.db.session import (
     dispose_engines_async,
@@ -258,7 +258,7 @@ def create_app() -> FastAPI:
     #    ⇒ 必须在路由挂载**之前**注册（`add_middleware` 在 app 启动前生效）。
     app.add_middleware(AIAuditMiddleware)
 
-    # ⚠️ **Prometheus 指标中间件**（P10-C · T1a · 计划 docs/superpowers/plans/2026-11-23-p10-c-deploy-observability.md）
+    # ⚠️ **Prometheus 指标中间件**（P10-C · T1a · 计划见 P10-C 计划文档）
     # ⇒ ⇒ 记录请求量 / 延迟 / 在飞数 ⇒ ⇒ `/metrics` 抓得到。
     # ⇒ ⇒ 标签用**路由模板**（不是原始 URL）⇒ ⇒ ⇒ 基数有上界。
     app.add_middleware(PrometheusMiddleware)

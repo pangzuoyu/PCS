@@ -14,11 +14,8 @@ Per P7 SPEC V1.4 §3.2.1 + R8 ruling 补 API 层；与 sync_service (S1-4) 协�
 from __future__ import annotations
 
 import uuid
-from datetime import date
-from typing import Literal
 
 from pydantic import BaseModel, Field
-
 
 # ---------------------------------------------------------------------------
 # Request schemas

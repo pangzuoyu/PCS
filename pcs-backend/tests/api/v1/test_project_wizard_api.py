@@ -2,14 +2,17 @@
 
 ## 这组测什么
 
-| 端点 | 钉住的断言 |
-|---|---|
-| `GET /api/v1/project-templates` | **SYSTEM_ADMIN 闸** · 只列 `PUBLISHED` · **不含** `default_config_json` · **命名响应模型** |
-| `POST /api/v1/projects/{id}/apply-template` | **同一事务**（失败 ⇒ 全回滚）· **幂等** · `record_approval` **不夺人工绑定** |
-| `PATCH /api/v1/projects/{id}/unit-system` | 403 非 admin · 404 无权 · 200 + 回显 · 非法值 422 |
-| `PATCH /api/v1/projects/{id}/status` | `DRAFT → ACTIVE` ✓ · `ACTIVE → ACTIVE` 409 · `ACTIVE → DRAFT` 409 |
-| `POST /api/v1/projects` | `status='DRAFT'` 可传（向导第 1 步） |
-| `GET /api/v1/meta/ui-schema/bedd` | 每个数值字段**带 `unit`** · 标签**不含单位** · 可换算字段**带 `unit_display`** |
+- `GET /api/v1/project-templates` ⇒ **SYSTEM_ADMIN 闸** · 只列 `PUBLISHED`
+  · **不含** `default_config_json` · **命名响应模型**
+- `POST /api/v1/projects/{id}/apply-template` ⇒ **同一事务**（失败 ⇒ 全回滚）
+  · **幂等** · `record_approval` **不夺人工绑定**
+- `PATCH /api/v1/projects/{id}/unit-system` ⇒ 403 非 admin · 404 无权
+  · 200 + 回显 · 非法值 422
+- `PATCH /api/v1/projects/{id}/status` ⇒ `DRAFT → ACTIVE` ✓
+  · `ACTIVE → ACTIVE` 409 · `ACTIVE → DRAFT` 409
+- `POST /api/v1/projects` ⇒ `status='DRAFT'` 可传（向导第 1 步）
+- `GET /api/v1/meta/ui-schema/bedd` ⇒ 每个数值字段**带 `unit`**
+  · 标签**不含单位** · 可换算字段**带 `unit_display`**
 
 ## ⚠️ 为什么用 `strict_client`（**不**用默认 `client`）
 
@@ -155,7 +158,9 @@ async def test_list_templates_only_published_and_hides_config(db_engine, db_sess
 # ---------------------------------------------------------------------------
 
 
-async def test_apply_template_applies_typed_columns_and_provenance(db_engine, db_session, strict_client):
+async def test_apply_template_applies_typed_columns_and_provenance(
+    db_engine, db_session, strict_client
+):
     tpl = await _make_template(db_session, name="T-typed")
     project_id = await _make_project(db_session)
 
@@ -236,7 +241,9 @@ async def test_apply_template_rejects_both_approval_segments(db_engine, db_sessi
     assert r.status_code == 422, r.text
 
 
-async def test_apply_template_does_not_steal_manual_matrix_binding(db_engine, db_session, strict_client):
+async def test_apply_template_does_not_steal_manual_matrix_binding(
+    db_engine, db_session, strict_client
+):
     """⚠️ **人工改过的绑定不被夺走**（既有不变量 · bug-2211）。"""
     project_id = await _make_project(db_session)
     manual = SignatureMatrix(

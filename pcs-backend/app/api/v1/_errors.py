@@ -21,13 +21,16 @@ TODO-096 的原话：「族群一致（全部 workflow 端点都这样）⇒ 要
 
 工作流家族（记录审批 + 交付物签署 + 签署矩阵）的 service 层实际抛出的状态码：
 
-| 状态 | 出处 | 典型业务码 |
-|---|---|---|
-| **400** | `deliverable_service`（4 处）| `PROXY_ATTACHMENT_MISSING` · `NUMBERING_TEMPLATE_INVALID` |
-| **403** | `deliverable_service`（3 处）· 角色门 | `SIGN_STEP_SELF_CHECK_FORBIDDEN` · `SIGN_STEP_ROLE_MISMATCH` |
-| **404** | `deliverable_service`（5 处）· `signature_matrix_service`（1 处）| `DELIVERABLE_NOT_FOUND` · `SIGNATURE_MATRIX_NOT_FOUND` |
-| **409** | `deliverable_service`（6 处）· `signature_matrix_service`（3 处）| `SIGN_STEP_OUT_OF_ORDER` · `SIGNATURE_MATRIX_NAME_CONFLICT` |
-| **422** | `signature_matrix_service`（6 处）· 框架校验 | `SIGNATURE_MATRIX_INVALID` · `VALIDATION_ERROR` |
+- **400**（`deliverable_service` 4 处）：
+  `PROXY_ATTACHMENT_MISSING` · `NUMBERING_TEMPLATE_INVALID`
+- **403**（`deliverable_service` 3 处 · 角色门）：
+  `SIGN_STEP_SELF_CHECK_FORBIDDEN` · `SIGN_STEP_ROLE_MISMATCH`
+- **404**（`deliverable_service` 5 处 · `signature_matrix_service` 1 处）：
+  `DELIVERABLE_NOT_FOUND` · `SIGNATURE_MATRIX_NOT_FOUND`
+- **409**（`deliverable_service` 6 处 · `signature_matrix_service` 3 处）：
+  `SIGN_STEP_OUT_OF_ORDER` · `SIGNATURE_MATRIX_NAME_CONFLICT`
+- **422**（`signature_matrix_service` 6 处 · 框架校验）：
+  `SIGNATURE_MATRIX_INVALID` · `VALIDATION_ERROR`
 
 **401**（未认证）来自全局的 `current_actor` 依赖 ⇒ 家族内**每个**端点都可能。
 

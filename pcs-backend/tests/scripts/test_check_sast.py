@@ -175,7 +175,6 @@ def test_script_fails_when_exemption_removed():
 
     ⇒ ⇒ ⇒ 否则「闸门一直绿」可能只是「它什么都没查」。
     """
-    raw = json.loads(EXEMPTIONS.read_text(encoding="utf-8"))
     backup = EXEMPTIONS.read_text(encoding="utf-8")
     try:
         EXEMPTIONS.write_text(json.dumps({"exemptions": []}), encoding="utf-8")

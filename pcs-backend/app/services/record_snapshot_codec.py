@@ -50,6 +50,7 @@ from sqlalchemy.orm import MappedColumn
 
 from app.models.mixins import RecordMixin, TimestampMixin
 
+
 def _mixin_columns(*mixins: type) -> set[str]:
     """mixin 上声明的列名（`mapped_column` 那些）。
 

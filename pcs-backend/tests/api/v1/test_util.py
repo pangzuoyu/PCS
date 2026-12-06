@@ -29,7 +29,6 @@ from __future__ import annotations
 import uuid
 from collections.abc import AsyncIterator
 
-import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -363,7 +362,6 @@ async def test_workspace_id_fk_uses_restrict_f_p3_003(db_session):
         UtilityFuelGas,
         UtilityHeatExchange,
         UtilityPowerItem,
-        UtilResults,
     )
 
     expected_tables = {

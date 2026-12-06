@@ -259,9 +259,7 @@ async def _seed_tags(db, tags):
 @pytest.mark.asyncio
 async def test_sort_direction_desc_is_honoured(db):
     """`direction="DESC"` 必须真的倒序。"""
-    from sqlalchemy import select
 
-    from app.models.equipment import EquipmentList
     from app.services.report.query_engine import build_select
 
     await _seed_tags(db, ("A-3", "A-1", "A-2"))

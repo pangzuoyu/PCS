@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
@@ -129,7 +128,7 @@ class ReportStyleCreate(BaseModel):
 
     report_type: str = Field(max_length=64)
     project_id: uuid.UUID | None = None
-    style: "StylePatch" = Field(default_factory=dict)
+    style: StylePatch = Field(default_factory=dict)
 
 
 class StylePatch(BaseModel):
@@ -163,7 +162,7 @@ class StylePatch(BaseModel):
     heat_exchanger_type: Literal["AIR_COOLER", "SHELL_TUBE"] | None = None
 
     @model_validator(mode="after")
-    def _no_non_writable(self) -> "StylePatch":
+    def _no_non_writable(self) -> StylePatch:
         given = self.model_fields_set & STYLE_FIELDS_NOT_WRITABLE
         if given:
             raise ValueError(

@@ -17,16 +17,14 @@ import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-logger = logging.getLogger(__name__)
-
 from app.models.util import UtilResults
 from app.services.toe_conversion_service import ToeConversionService
 from app.services.util.category_map import (
     TOE_FUEL_TYPE_BY_CATEGORY,
-    UtilityCategory,
     utility_categories,
 )
 
+logger = logging.getLogger(__name__)
 
 async def summarize(
     util_result: UtilResults,

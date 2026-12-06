@@ -20,9 +20,8 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import PcsError
-from app.models.equipment import EquipmentList
 from app.models.enums import ActualDataStatus
-
+from app.models.equipment import EquipmentList
 
 # 单台设备参数集上限 —— 与 `ActualDataEntryRequest.entries` 的 max_length 同源。
 # 泵应检集 6-7 项，取约 7 倍余量；非泵设备应检参数表落地后复核（审查 #1）。

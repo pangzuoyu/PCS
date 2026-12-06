@@ -40,6 +40,11 @@ from app.services.pipe.pipe_chain_service import (
     PipeChainResult,
 )
 
+# ⚠️ **占位管级 id 从 `pipe_class_service` 取**（P10-B 评审 #2 · P1）——
+# ⇒ 它的**行**由**迁移 `p10_002`** 种、启动时**幂等 ensure** 兜底
+# ⇒ ⇒ **计算端点不再写配置主表**（请求路径写主数据 = 越权 + 并发撞主键）。
+from app.services.pipe_class_service import PLACEHOLDER_MATERIAL_CLASS
+
 
 def _json_safe(obj: Any) -> Any:
     """递归把 dataclass / UUID 容器转 JSON 安全的 dict / list / str / 标量。
@@ -80,12 +85,6 @@ _COL_LINE_DESCRIPTION: Final[str] = "line_description"
 _COL_PRESSURE_DROP_PER_100M: Final[str] = "pressure_drop_per_100m"
 _COL_SELECTED_DIAMETER: Final[str] = "selected_diameter"
 _COL_CLEANING_METHOD: Final[str] = "cleaning_method"
-
-
-# ⚠️ **占位管级 id 从 `pipe_class_service` 取**（P10-B 评审 #2 · P1）——
-# ⇒ 它的**行**由**迁移 `p10_002`** 种、启动时**幂等 ensure** 兜底
-# ⇒ ⇒ **计算端点不再写配置主表**（请求路径写主数据 = 越权 + 并发撞主键）。
-from app.services.pipe_class_service import PLACEHOLDER_MATERIAL_CLASS
 
 
 async def persist_pipe_chain_result(

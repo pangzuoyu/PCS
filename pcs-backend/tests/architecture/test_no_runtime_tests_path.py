@@ -8,10 +8,12 @@
 
 已经**复发两次**（都发生在 2026-11-30 的真镜像验证里）：
 
-| # | 位置 | 形状 | 后果 |
-|---|---|---|---|
-| 1 | `app/services/pipe/pressure_drop_service.py` | **模块级常量** ⇒ **导入期**就读 | **整个 app 起不来**（`fixture 缺失` ⇒ ImportError）|
-| 2 | `app/services/flash/saturation_helper.py` | **函数内懒加载** ⇒ 导入不炸 | 生产路径**一旦调用**就炸 |
+- 1 `app/services/pipe/pressure_drop_service.py`
+  ⇒ 形状：**模块级常量** ⇒ **导入期**就读
+  ⇒ 后果：**整个 app 起不来**（`fixture 缺失` ⇒ ImportError）
+- 2 `app/services/flash/saturation_helper.py`
+  ⇒ 形状：**函数内懒加载** ⇒ 导入不炸
+  ⇒ 后果：生产路径**一旦调用**就炸
 
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒

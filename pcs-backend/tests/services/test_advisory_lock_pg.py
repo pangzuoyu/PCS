@@ -66,7 +66,7 @@ async def test_record_lock_runs_and_serializes_on_real_postgres() -> None:
                         ),
                         timeout=2,
                     )
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     blocked = True
             assert blocked, (
                 "第二个连接**没被挡住** ⇒ ⇒ ⇒ 锁没串行 ⇒ ⇒ ⇒ "

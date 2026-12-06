@@ -28,10 +28,13 @@
 
 ## 为什么这**两个**索引要单独点名
 
-| 索引 | 谁在扫它 | 缺了会怎样 |
-|---|---|---|
-| `ix_streams_upstream_stream_id` | `StreamService.reference_counts` 的「下游物流数」聚合 | ⇒ ⇒ ⇒ **每次列表请求全表扫 `streams`** |
-| `ix_data_lineage_source_ref` | `LineageTracker.by_source_ref`（物流血缘 Tab 的「按源引用查」）| ⇒ ⇒ ⇒ **每次开 Tab 扫 `data_lineage` 全表** ⇒ ⇒ ⇒ 而这张表**只增不删** |
+- `ix_streams_upstream_stream_id`
+  —— 扫它的是 `StreamService.reference_counts` 的「下游物流数」聚合
+  ⇒ 缺了：**每次列表请求全表扫 `streams`**
+- `ix_data_lineage_source_ref`
+  —— 扫它的是 `LineageTracker.by_source_ref`（物流血缘 Tab 的「按源引用查」）
+  ⇒ 缺了：**每次开 Tab 扫 `data_lineage` 全表**
+  ⇒ 而这张表**只增不删**
 """
 from __future__ import annotations
 

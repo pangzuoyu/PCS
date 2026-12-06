@@ -55,7 +55,7 @@ async def test_grant_overwrites_existing_role(db_session: AsyncSession):
         role_in_project="APPROVER",
     )
     # 行数应为 1 (覆盖)
-    from sqlalchemy import select, func
+    from sqlalchemy import func, select
     cnt = (await db_session.execute(
         select(func.count()).select_from(UserProject).where(
             UserProject.user_id == user_id,

@@ -8,7 +8,8 @@
 
 设计：
 - 用 conftest.py:118 db_session (AsyncSession, SQLite in-memory) 驱动
-- ToeConversionFactor 用 ToeConversionService.seed_defaults (per task test_toe_conversion_service.py 模式)
+- ToeConversionFactor 用 ToeConversionService.seed_defaults
+  (per task test_toe_conversion_service.py 模式)
 - 13 类公用工程清单 per SPEC V1.4 §4.4 + plan brief Step 3
 """
 
@@ -25,7 +26,6 @@ from app.models.util import UtilResults
 from app.services.toe_conversion_service import ToeConversionService
 from app.services.util.category_map import UtilityCategory, utility_categories
 from app.services.util.summary_service import summarize
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -145,8 +145,9 @@ async def test_summarize_steam_subcategories_share_steam_toe(
 async def test_summarize_non_energy_categories_excluded_from_toe(
     db_session, seeded_toe, util_result
 ):
-    """7 类非能源（COOLING_WATER/CHILLED_WATER/MAKEUP_WATER/NITROGEN/INSTRUMENT_AIR/PLANT_AIR + 总计占位）
-    不参与 TOE 折算（无 ToeConversionFactor 映射）。"""
+    """7 类非能源（COOLING_WATER/CHILLED_WATER/MAKEUP_WATER/NITROGEN/
+    INSTRUMENT_AIR/PLANT_AIR + 总计占位）不参与 TOE 折算
+    （无 ToeConversionFactor 映射）。"""
     summary = await summarize(util_result, db=db_session, year=2026)
 
     # 仅 ELECTRICITY + STEAM(×4) + FUEL_GAS = 6 类进 TOE

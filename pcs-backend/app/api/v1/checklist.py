@@ -140,6 +140,7 @@ async def update_item(
     BLOCKER-3 P7-7+ 集成：Depends(current_actor) + check_record_access_or_404
     """
     from sqlalchemy import select as _sa_select
+
     from app.models.system import ProjectInputChecklist
 
     pre = (await db.execute(

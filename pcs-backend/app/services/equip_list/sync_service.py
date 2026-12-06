@@ -22,8 +22,8 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.equipment import EquipmentList, EquipmentTypeCode
 from app.models.enums import to_value
+from app.models.equipment import EquipmentList, EquipmentTypeCode
 from app.services.advisory_lock import acquire_equip_list_lock
 from app.services.equip_list.source_resolver import get_source_record
 from app.services.equip_list.type_code_map import derive_type_code

@@ -17,8 +17,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.config import _Actor, current_actor, require_roles
 from app.api.v1._guard import check_project_access_or_404
+from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
 from app.models.equipment import EquipmentDeletionAudit
 from app.models.system import AuditLog

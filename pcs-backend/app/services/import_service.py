@@ -13,14 +13,13 @@
 """
 from __future__ import annotations
 
+import logging
 import tempfile
 import uuid
 from datetime import UTC
 from io import BytesIO
 from pathlib import Path
 from typing import Any
-
-import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -33,11 +32,10 @@ from app.services.proii_parser import (
     ConvergenceStatus,
     parse_proii_files,
 )
-
-logger = logging.getLogger(__name__)
 from app.services.property_completion import ParsedStream
 from app.services.stream_service import StreamService
 
+logger = logging.getLogger(__name__)
 # CONVERGED / WARNINGS / NOT_SOLVED 全量入库
 _RELIABLE_STATUSES = frozenset(
     {

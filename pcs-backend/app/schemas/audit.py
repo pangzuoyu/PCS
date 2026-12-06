@@ -24,7 +24,9 @@ class AuditLogResponse(BaseModel):
     audit_id: uuid.UUID = Field(..., description="audit 行 UUID")
     user_id: uuid.UUID | None = Field(None, description="操作者 user_id")
     action: str = Field(..., description="动作类型 (CREATE/UPDATE/DELETE/...)")
-    resource_type: str | None = Field(None, description="资源类型 (config_energy_conversion_factors/...)")
+    resource_type: str | None = Field(
+        None, description="资源类型 (config_energy_conversion_factors/...)"
+    )
     resource_id: str | None = Field(None, description="资源 ID (String, 表内 BIGINT/UUID 通用)")
     detail_json: dict | None = Field(None, description="详情 JSON")
     occurred_at: datetime = Field(..., description="发生时间 (UTC)")

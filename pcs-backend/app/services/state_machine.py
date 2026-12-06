@@ -452,9 +452,13 @@ class StateMachineService:
         )
         # TODO-044 结构化：审计回链快照（CREATED/RESTORED 互斥，同一转移不并存）
         snapshot = created_snapshot or restored_snapshot
-        # R-03 T0 / D8 9A：STALE_RESOLVED 转移追加三字段（stale_resolution_path / hash_changed / changed_fields）
+        # R-03 T0 / D8 9A：STALE_RESOLVED 转移追加三字段
+        # （stale_resolution_path / hash_changed / changed_fields）
         extra: dict | None = None
-        if transition in (StateTransition.RESOLVE_STALE_NO_CHANGE, StateTransition.RESOLVE_STALE_CHANGED):
+        if transition in (
+            StateTransition.RESOLVE_STALE_NO_CHANGE,
+            StateTransition.RESOLVE_STALE_CHANGED,
+        ):
             new_hash = getattr(record, "record_hash", None)
             cf = getattr(record, "changed_fields", None) or {}
             # M2 fix: changed_fields 双格式兼容 — dict (legacy) emit sorted keys,

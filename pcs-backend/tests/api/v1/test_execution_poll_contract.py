@@ -76,7 +76,6 @@ async def test_execution_log_row_carries_the_two_link_columns(client, db_session
 @pytest.mark.asyncio
 async def test_task_id_is_indexed(client):
     """轮询是每 2 秒一次、并发多个用户 —— 没有索引就是全表扫。"""
-    from sqlalchemy import Index
 
     from app.models.report import ReportExecutionLog
 

@@ -792,7 +792,6 @@ async def test_guard_db_failure_does_not_poison_the_rest_of_the_batch(
     「需要 rollback」⇒ 后面任何 DB 操作都抛 `PendingRollbackError`。
     """
     from app.models.system import AuditLog
-
     from app.services import stream_batch_service
     from app.services.stream_batch_service import submit_batch
 
@@ -1003,7 +1002,7 @@ async def test_item_whose_commit_succeeded_is_reported_as_success(
     orig = stream_service.StreamService.transition
 
     async def boom_after_commit(db, stream_id, **kwargs):
-        result = await orig(db, stream_id, **kwargs)
+        await orig(db, stream_id, **kwargs)
         # ⚠️ 原 transition 已经 commit（数据已落库）⇒ 现在抛错
         raise RuntimeError("refresh failed after commit")
 
@@ -1045,8 +1044,8 @@ async def test_batch_limit_treats_boolean_as_garbage(db_session, batch_project):
     ⇒ 修法：`int(raw)` 之前先排除 bool（`isinstance(raw, bool)`）。
     ⚠️ **不能靠 `int()` 抛异常来兜** —— `int(True)` **不抛** ⇒ 兜不住。
     """
-    from app.services.system_setting_service import seed_defaults, update_batch
     from app.services.stream_batch_service import submit_batch
+    from app.services.system_setting_service import seed_defaults, update_batch
 
     await seed_defaults(db_session)
     await db_session.commit()

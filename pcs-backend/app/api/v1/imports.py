@@ -33,12 +33,12 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.api.v1.streams import _load_project, _to_http
 from app.core.errors import PcsError as CorePcsError
 from app.core.upload_size_limit import enforce_upload_size
 from app.db.session import get_db
-from app.api.v1._guard import check_project_access_or_404
 from app.schemas.stream import StreamImportResult
 from app.services.exceptions import PcsError
 from app.services.import_service import (

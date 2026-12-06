@@ -74,7 +74,6 @@ async def test_snapshot_skip_list_covers_every_mixin_column():
     变红 ⇒ 不会出现「快照把流程状态一起回滚」这种**没人发现**的 bug。
     """
     from app.models.mixins import RecordMixin, TimestampMixin
-
     from app.services.record_snapshot_codec import (
         _MIXIN_SNAPSHOT_EXCEPTIONS,
         SNAPSHOT_SKIP_COLUMNS,

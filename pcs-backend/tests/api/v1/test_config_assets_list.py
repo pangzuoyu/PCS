@@ -162,9 +162,10 @@ class TestWritePathCategoryIsNarrowed:
 
     async def test_read_and_write_use_one_source_of_truth(self):
         """读面的 `CATEGORIES` 必须**派生**自写面的词表 ⇒ 不是两份手抄。"""
+        from typing import get_args
+
         from app.api.v1.config import CATEGORIES
         from app.schemas.config import ConfigCategory
-        from typing import get_args
 
         assert CATEGORIES == get_args(ConfigCategory)
 

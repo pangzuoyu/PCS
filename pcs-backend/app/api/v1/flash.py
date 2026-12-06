@@ -19,12 +19,12 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.config import _Actor, current_actor, require_roles
 from app.api.v1._guard import check_project_access_or_404
+from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.services.exceptions import PcsError
@@ -157,6 +157,7 @@ async def calculate_flash(
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     # BLOCKER-3 守卫: 先查 stream 拿 project_id
     from sqlalchemy import select as _sa_select
+
     from app.models.project import Stream
     stream_row = (await db.execute(
         _sa_select(Stream).where(Stream.stream_id == req.stream_id)
@@ -217,6 +218,7 @@ async def calculate_bubble(
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     # BLOCKER-3 守卫: 先查 stream 拿 project_id
     from sqlalchemy import select as _sa_select
+
     from app.models.project import Stream
     stream_row = (await db.execute(
         _sa_select(Stream).where(Stream.stream_id == req.stream_id)
@@ -274,6 +276,7 @@ async def calculate_dew(
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     # BLOCKER-3 守卫: 先查 stream 拿 project_id
     from sqlalchemy import select as _sa_select
+
     from app.models.project import Stream
     stream_row = (await db.execute(
         _sa_select(Stream).where(Stream.stream_id == req.stream_id)

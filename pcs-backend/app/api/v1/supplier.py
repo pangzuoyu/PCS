@@ -39,6 +39,7 @@ from app.schemas.supplier import (
     DeviationRowOut,
 )
 from app.services.supplier.actual_data_service import record_actual_data
+
 # 别名: 端点函数与 service 函数同名 (confirm_actual_data), 直接 import 会把
 # service 覆盖掉 —— 端点体内调到的就成了自己。
 from app.services.supplier.confirmation_service import (

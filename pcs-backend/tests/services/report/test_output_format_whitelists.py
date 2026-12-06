@@ -5,12 +5,12 @@
 评审 #19 的原话是「两份输出格式白名单不一致：generate 拒 csv，execute 收
 csv」。修的时候数出来的是**四份**：
 
-| # | 位置 | 内容 |
-|---|---|---|
-| 1 | `schemas/report.py` `SUPPORTED_OUTPUT_FORMATS` | 无 csv |
-| 2 | `services/report/report_service.py` `SUPPORTED_FORMATS` | 有 csv，但**是硬编码字面量** |
-| 3 | `services/report/watermark.py` `EXPORT_FORMATS` | 有 csv |
-| 4 | `api/v1/report_builder.py` `_RENDERABLE_FORMATS` | 有 csv（`frozenset(watermark.EXPORT_FORMATS)`，正确派生） |
+- 1 —— `schemas/report.py` `SUPPORTED_OUTPUT_FORMATS` ⇒ 无 csv
+- 2 —— `services/report/report_service.py` `SUPPORTED_FORMATS`
+  ⇒ 有 csv，但**是硬编码字面量**
+- 3 —— `services/report/watermark.py` `EXPORT_FORMATS` ⇒ 有 csv
+- 4 —— `api/v1/report_builder.py` `_RENDERABLE_FORMATS`
+  ⇒ 有 csv（`frozenset(watermark.EXPORT_FORMATS)`，正确派生）
 
 第 2 份的注释写着「取自 `watermark.EXPORT_FORMATS`」—— 那是**愿望不是事实**，
 它是字面量。注释比代码乐观这件事在本仓出现过不止一次

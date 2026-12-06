@@ -113,7 +113,7 @@ async def test_resolve_excludes_disabled_users(db, make_user, project_id):
 
 async def test_notify_persists_one_row_per_recipient(db, make_user, project_id):
     """`notify_role()` 给该角色下**每个**收件人各写一行。"""
-    from app.services.notifications.notify import notify_role, publish
+    from app.services.notifications.notify import notify_role
 
     a = await make_user("a", ["REVIEWER"])
     b = await make_user("b", ["REVIEWER"])
@@ -137,7 +137,7 @@ async def test_notify_persists_one_row_per_recipient(db, make_user, project_id):
 
 async def test_notify_with_no_recipients_is_not_an_error(db, project_id):
     """角色下没人时返回空列表，**不抛**。抛会让「暂时没人有权限」变成 500。"""
-    from app.services.notifications.notify import notify_role, publish
+    from app.services.notifications.notify import notify_role
 
     assert await notify_role(
         db,
@@ -222,7 +222,7 @@ async def test_recipient_without_project_access_does_not_get_project_notificatio
     通知按全局角色圈人。两条规则漂移的症状是「待办里没有他，通知里有他」。
     """
     from app.models.project import UserProject
-    from app.services.notifications.notify import notify_role, publish
+    from app.services.notifications.notify import notify_role
 
     outsider = await make_user("outsider", ["DESIGNER"])  # 全局 DESIGNER，无项目授权
     insider = await make_user("insider", ["DESIGNER"])
@@ -325,7 +325,7 @@ async def test_commit_failure_leaves_no_phantom_push(db, make_user, project_id):
     点进去却 404（行被回滚了）。那比没推更糟。
     """
     from app.services.broadcaster import set_broadcaster
-    from app.services.notifications.notify import notify, publish
+    from app.services.notifications.notify import notify
 
     a = await make_user("a", ["REVIEWER"])
     await _grant(db, a, project_id)

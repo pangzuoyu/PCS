@@ -103,7 +103,7 @@ class ProiiParseResult:
     # P10-C · T4（2026-11-19）：PRO/II 的组成（**未归一** · 百分数 · 带 M/W 基准）
     # ⇒ ⇒ 此前解析器**读不出**组成 ⇒ ⇒ 导入的物流 `composition_json is None`
     # ⇒ ⇒ 「导入 ⇒ 物性补全」那条链断在这里。
-    compositions: dict[str, "ProiiComposition"] = field(default_factory=dict)
+    compositions: dict[str, ProiiComposition] = field(default_factory=dict)
 
 
 # 复用 property_completion.ParsedStream（避免重复定义）—— 但为了测试简便，

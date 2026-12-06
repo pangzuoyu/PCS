@@ -14,8 +14,8 @@ from app.models.deliverable import (
     SignatureMatrix,
 )
 from app.models.enums import ProjectTemplateStatus
-from app.models.project import Project
 from app.models.pipe_code_template import PipeCodeTemplate, ProjectPipeCodeConfig
+from app.models.project import Project
 from app.models.project_template_pipe_class import ProjectTemplatePipeClass
 from app.models.system import ProjectInputChecklist
 from app.schemas.project_template import (
@@ -133,7 +133,7 @@ class ProjectTemplateService:
     # ------------------------------------------------------------------
 
     @classmethod
-    async def list_published(cls, db: AsyncSession) -> list["ProjectTemplateSummary"]:
+    async def list_published(cls, db: AsyncSession) -> list[ProjectTemplateSummary]:
         """**已发布**模板列表（`status='PUBLISHED'`）+ 批量取默认等级（**无 N+1**）。
 
         ⚠️ **为什么批量**：`get_default_pipe_class_ids`（`:52-61`）**每模板一次
@@ -190,7 +190,7 @@ class ProjectTemplateService:
         cls,
         db: AsyncSession,
         *,
-        project_id: uuid.UUID,
+        project_id: UUID,
         template_id: UUID,
         actor: Any,
         unit_system_source: str = UnitSystemSource.FORM.value,
@@ -207,8 +207,8 @@ class ProjectTemplateService:
         | `numbering` | **对齐**（随管号 fork 落）⇒ ⇒ ⇒ **不另建**（与管号子系统语义重叠）|
         | `checklist_json` | `project_input_checklist` 行（**按 item_key 幂等**）|
         | `stream_approval` | `projects.stream_approval_max_depth` |
-        | `customer_approval` | `projects.customer_approval_proxy_allowed` + `_attachment_required` |
-        | `version_sequence` | `projects.version_sequence_skip_alpha_versions` + `_allowed_purposes` |
+        | `customer_approval` | `projects.customer_approval_proxy_allowed`+`_attachment_required` |
+        | `version_sequence` | `projects.version_sequence_skip_alpha_versions`+`_allowed_purposes` |
         | `reversal_role` | `projects.reversal_role_reversal_approver_role` |
 
         ⚠️ **同一事务**：任一段失败 ⇒ ⇒ ⇒ **全部回滚** ⇒ ⇒ ⇒ 项目不会被
@@ -354,7 +354,7 @@ class ProjectTemplateService:
 
     @classmethod
     async def _upsert_binding(
-        cls, db: AsyncSession, *, project_id: uuid.UUID, module: str, matrix_id: uuid.UUID
+        cls, db: AsyncSession, *, project_id: UUID, module: str, matrix_id: UUID
     ) -> None:
         """绑（或改绑）项目 × 模块的签署矩阵（**幂等**）。
 
@@ -397,7 +397,7 @@ class ProjectTemplateService:
 
     @classmethod
     async def _apply_record_approval(
-        cls, db: AsyncSession, *, project_id: uuid.UUID, project: Project, cfg: ProjectTemplateConfig
+        cls, db: AsyncSession, *, project_id: UUID, project: Project, cfg: ProjectTemplateConfig
     ) -> str:
         """`record_approval` 段 ⇒ ⇒ ⇒ **条件化改绑**。
 
@@ -422,7 +422,8 @@ class ProjectTemplateService:
         default_matrix = (
             await db.execute(
                 select(SignatureMatrix).where(
-                    SignatureMatrix.matrix_name == SignatureMatrixService.DEFAULT_RECORD_MATRIX_NAME,
+                    SignatureMatrix.matrix_name
+                    == SignatureMatrixService.DEFAULT_RECORD_MATRIX_NAME,
                     SignatureMatrix.status == "ACTIVE",
                 )
             )
@@ -481,8 +482,8 @@ class ProjectTemplateService:
         cls,
         db: AsyncSession,
         *,
-        project_id: uuid.UUID,
-        template_id: uuid.UUID,
+        project_id: UUID,
+        template_id: UUID,
         config_name: str,
         actor: Any,
     ) -> str:
@@ -585,7 +586,7 @@ class ProjectTemplateService:
 
     @classmethod
     async def _seed_checklist(
-        cls, db: AsyncSession, *, project_id: uuid.UUID, checklist_json: dict
+        cls, db: AsyncSession, *, project_id: UUID, checklist_json: dict
     ) -> str:
         """把模板的输入清单**种进**项目（**按 item_key 幂等**）。
 

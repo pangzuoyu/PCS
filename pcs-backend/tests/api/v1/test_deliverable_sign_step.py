@@ -27,9 +27,10 @@ from app.models.deliverable import (
     SignatureMatrix,
 )
 from app.models.enums import DeliverableSignStatus, WorkflowProgressState, WorkflowType
-from app.models.workflow_progress import WorkflowProgress
 from app.models.notification import Notification, NotificationKind
+from app.models.workflow_progress import WorkflowProgress
 from app.services.deliverable_service import DeliverableService
+from app.services.exceptions import PcsError
 
 pytestmark = pytest.mark.asyncio
 
@@ -546,7 +547,7 @@ class TestSingleTransactionBoundary:
 
         db_session.commit = _counting_commit
         try:
-            with pytest.raises(Exception):
+            with pytest.raises(PcsError):
                 await DeliverableService.sign_step(
                     db_session,
                     deliverable_id=d.deliverable_id,

@@ -29,6 +29,7 @@ from app.api.v1._guard import (
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
 from app.models.deliverable import Deliverable
+from app.models.enums import DeliverableSignStatus, StateTransition
 from app.schemas.deliverable import (
     DeliverableListResponse,
     DeliverableResponse,
@@ -51,7 +52,6 @@ from app.schemas.deliverable_write import (
     SignStepRequest,
     SignStepResponse,
 )
-from app.models.enums import DeliverableSignStatus, StateTransition
 from app.services.deliverable_service import DeliverableService
 from app.services.state_machine import TRANSITION_ROLES
 from app.services.todo_service import compute_todos

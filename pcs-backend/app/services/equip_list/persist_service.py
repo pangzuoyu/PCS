@@ -13,7 +13,7 @@ Per R8 ruling 补 API 层；sync_service (S1-4) 是主入口，本文件是批�
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import func, select

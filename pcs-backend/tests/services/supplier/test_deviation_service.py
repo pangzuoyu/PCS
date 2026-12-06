@@ -22,8 +22,8 @@ from __future__ import annotations
 import pytest
 
 from app.services.supplier.deviation_service import (
-    UNVERDICTABLE,
     UNQUALIFIED,
+    UNVERDICTABLE,
     WARNING,
     DeviationRule,
     evaluate,

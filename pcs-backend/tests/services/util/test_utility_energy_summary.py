@@ -39,22 +39,6 @@ def _clear_async_ttl_cache():
     yield
     clear_all_caches()
 
-import json
-import uuid
-from pathlib import Path
-
-import pytest
-import pytest_asyncio
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.models.config import ConfigEnergyConversionFactor
-from app.models.util import (
-    UtilityEnergySummary,
-    UtilityFuelGas,
-    UtilityHeatExchange,
-    UtilityPowerItem,
-)
-from app.services.util.utility_energy_summary_service import summarize_energy_year
 
 _FIXTURE_PATH = (
     Path(__file__).resolve().parent
@@ -323,6 +307,7 @@ async def test_no_hardcoded_unit_constants_f_p2_004(
     不可回退到 38 MJ/Nm³ (NM3_FUEL_GAS_TO_MJ) 或 2778 MJ/t (T_STEAM_TO_MJ).
     """
     import inspect
+
     from app.services.util import utility_energy_summary_service as svc
 
     # 1. 检查源代码不存在 NM3_FUEL_GAS_TO_MJ / T_STEAM_TO_MJ 硬编码
@@ -567,7 +552,7 @@ async def test_service_aggregates_by_pressure_level(
     验证: 注入 2 个 pressure_level 各 1 条记录, 聚合 dict 含 2 个 key 且合计正确.
     """
     from app.services.util.utility_energy_summary_service import (
-        _aggregate_util_subtables, EnergyAggregation,
+        _aggregate_util_subtables,
     )
 
     project_id = uuid.uuid4()
@@ -657,7 +642,8 @@ async def test_compute_totals_uses_classified_factors(
     (不是按 fallback 单值 76.0).
     """
     from app.services.util.utility_energy_summary_service import (
-        _aggregate_util_subtables, _compute_totals,
+        _aggregate_util_subtables,
+        _compute_totals,
         _get_factors_by_classification,
     )
 
@@ -834,7 +820,10 @@ async def test_service_persists_r1_classification_on_idempotent_overwrite(
     )
     first_id = s1.id
     assert s1.r1_classification_json is not None
-    assert s1.r1_classification_json["steam_by_pressure_level"]["0_8_TO_1_2_MPA"] == pytest.approx(1000.0)
+    assert (
+        s1.r1_classification_json["steam_by_pressure_level"]["0_8_TO_1_2_MPA"]
+        == pytest.approx(1000.0)
+    )
 
     # 第二次: 加 HP 蒸汽
     db_session.add(
@@ -858,8 +847,14 @@ async def test_service_persists_r1_classification_on_idempotent_overwrite(
     # 同 ID (覆盖更新)
     assert s2.id == first_id
     # 分类聚合覆盖更新 (含新增 HP)
-    assert s2.r1_classification_json["steam_by_pressure_level"]["0_8_TO_1_2_MPA"] == pytest.approx(1000.0)
-    assert s2.r1_classification_json["steam_by_pressure_level"]["GE_7_0_MPA"] == pytest.approx(2000.0)
+    assert (
+        s2.r1_classification_json["steam_by_pressure_level"]["0_8_TO_1_2_MPA"]
+        == pytest.approx(1000.0)
+    )
+    assert (
+        s2.r1_classification_json["steam_by_pressure_level"]["GE_7_0_MPA"]
+        == pytest.approx(2000.0)
+    )
 
 
 @pytest.mark.asyncio
@@ -931,8 +926,10 @@ async def test_compute_totals_uses_water_classified_factors(
     分类计算 (80000*0.06 + 4000*0.15 / 1000 = 5.4 tonne).
     """
     from app.services.util.utility_energy_summary_service import (
-        _aggregate_util_subtables, _compute_totals,
-        _get_factors_by_classification, _get_factors_default,
+        _aggregate_util_subtables,
+        _compute_totals,
+        _get_factors_by_classification,
+        _get_factors_default,
     )
 
     project_id = uuid.uuid4()
