@@ -174,7 +174,7 @@ graph LR
 | `services.common_service` | `app.services.exceptions` |
 | `services.config_service` | `app.models.config_domain` · `app.models.enums` · `app.services.audit_service` |
 | `services.config_state_machine` | `app.models.config_domain` · `app.models.enums` · `app.services.audit_service` |
-| `services.conflict_resolver` | `app.models.enums` · `app.services.proii_parser` · `app.services.property_completion` |
+| `services.conflict_resolver` | `app.models.enums` · `app.services.conflict_types` · `app.services.proii_parser` · `app.services.proii_rules` · `app.services.property_completion` |
 | `services.cool_tower` | `app.services.cool_tower` |
 | `services.cool_tower.cool_tower_persist_service` | `app.models.calc` · `app.models.enums` · `app.services.calc_lineage` |
 | `services.cool_tower.fan_power` | `app.services.exceptions` |
@@ -280,6 +280,7 @@ graph LR
 | `services.proii_composition` | `app.services.component_cas` · `app.services.composition_normalizer` · `app.services.proii_parser` |
 | `services.proii_parser` | `app.services.alias_registry` |
 | `services.proii_refstream_tray_sizing_parser` | `app.services.proii_assay_d86_parser` |
+| `services.proii_rules` | `app.services.conflict_types` · `app.services.proii_parser` |
 | `services.proii_tbp_lightend_parser` | `app.services.proii_assay_d86_parser` |
 | `services.proii_tray_compositions_parser` | `app.services.proii_tray_compositions_poc` |
 | `services.project_template_service` | `app.models.config_domain` · `app.models.deliverable` · `app.models.enums` · `app.models.pipe_code_template` · `app.models.project` · `app.models.project_template_pipe_class` · `app.models.system` · `app.schemas.bedd` · `app.schemas.project_template` · `app.services.exceptions` · `app.services.signature_matrix_service` |

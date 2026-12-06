@@ -14,7 +14,7 @@
 | 全量回归 | 900+ 测试 | **1219 passed** + 1 flake（TODO-041 偶发）+ 1 skip（pcs_test 守卫） | ✅ |
 | 覆盖率 | ≥ 88% | **88%**（--cov=app TOTAL） | ✅ |
 | Ruff lint | 0 errors | **445 基线持平**（每 commit 不净增，用户裁决基线制） | ⚠️ 偏离见 §5.1 |
-| spec §4 36 条规则 | 36/36 | SIM-28（SIM-V03~V10）+ SIM-29（PR-V01~V14 + PRX-V01~V08）落地 | ✅ |
+| spec §4 36 条规则 | 36/36 | SIM-28（SIM-V03~V10）+ SIM-29（PRX-V01/V03/V05/V06 **4 条**）⇒ **PR-V01~V14 与其余 4 条 PRX 到 2026-12-06 才补齐**（⚠️ 本行原写「36/36 ✅」是**假**） | ⚠️ 见 §2.3 / §4 |
 | spec §5.5 7 张表 | 全部建表 | SIM-14/15/16 落地（sim_imports/6 专用结果表/sim_tower_results） | ✅ |
 | spec §6 端点 | 4 缺失补齐 | SIM-24 validate / SIM-25 template / SIM-26 properties+estimate / SIM-27 9 类查询 | ✅ |
 | spec §5.6 物性补全 | 6 类 | SIM-21（chemicals HEOS/Lee-Kesler/Rackett/Gharagheizi…） | ✅ |
@@ -55,7 +55,7 @@
 | SIM-25 | 9ba4d10 | GET /imports/excel/template + 别名表 |
 | SIM-26 | 8bc7e40 | GET /streams/{id}/properties + POST /properties/estimate |
 | SIM-28 | 8ba602e | SIM-V03~V10 8 条 |
-| SIM-29 | be46f4d | PR/PRX 22 条交叉校验（闭环 TODO-035） |
+| SIM-29 | be46f4d | ⚠️ **只交 4 条**（PRX-V01/V03/V05/V06），且读的「out 侧」**实为 inp 侧** ⇒ 语义错 ⇒ **22 条 2026-12-06 才补齐** |
 | SIM-30 | 46bc343 | alias_registry 单源 4 组 70 条（55 ALIAS ≥ §8.3） |
 | SIM-31 | 647cbdd | composition_mass→mole + 2 液相字段 |
 | SIM-32 | 9c75b1b | update 端点状态限制（锁定态 409） |
@@ -102,7 +102,7 @@
 | TODO | 内容 | 终态 |
 |---|---|---|
 | TODO-034 | Excel 模板版本管理 | **P4 裁决保留**（SIM-25 已交模板端点；版本管理后置） |
-| TODO-035 | 物流校验 22 条 | ✅ SIM-29 闭环（be46f4d） |
+| TODO-035 | 物流校验 22 条 | ⚠️ **原写「✅ SIM-29 闭环」是假**（SIM-29 只交 4 条且读错侧）⇒ **2026-12-06 才补齐 22 条**（`app/services/proii_rules.py`）|
 | TODO-037 | 不可靠流下游拒绝 | ✅ SIM-39 提前闭环（UnreliableStreamGuard，422 STREAM_UNRELIABLE_BLOCKED） |
 | TODO-040 | alembic round-trip | ✅ SIM-39（可逆段 + pcs_test 守卫 + 锚点契约） |
 | TODO-041 | export perf 偶发超时 | **P4 裁决保留**（低优 flake，本报告 §3 实测复现 1 次） |

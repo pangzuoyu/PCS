@@ -5010,3 +5010,51 @@
 | 22:08 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-034.md | 7→7 lines | ~226 |
 | 22:08 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-034.md | expanded (+6 lines) | ~137 |
 | 22:29 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-034.md | inline fix | ~40 |
+| 23:06 | Edited pcs-backend/app/services/proii_parser.py | modified _parse_component_data() | ~501 |
+| 23:06 | Edited pcs-backend/app/services/proii_parser.py | modified _out_page_sections() | ~2015 |
+| 23:06 | Edited pcs-backend/app/services/proii_parser.py | 1→5 lines | ~60 |
+| 23:06 | Edited pcs-backend/app/services/proii_parser.py | 1→5 lines | ~68 |
+| 23:06 | Edited pcs-backend/app/services/proii_parser.py | modified _looks_like_proii_out() | ~155 |
+| 23:06 | Edited pcs-backend/app/services/proii_parser.py | modified _parse_banner() | ~158 |
+| 23:07 | Edited pcs-backend/app/services/proii_parser.py | modified startswith() | ~87 |
+| 23:07 | Edited pcs-backend/app/services/proii_parser.py | modified in() | ~35 |
+| 23:07 | Edited pcs-backend/app/services/proii_parser.py | 5→5 lines | ~58 |
+| 23:08 | Created pcs-backend/app/services/proii_rules.py | — | ~8048 |
+| 23:09 | Edited pcs-backend/app/services/conflict_resolver.py | modified resolve_proii_import() | ~426 |
+| 23:09 | Edited pcs-backend/app/services/conflict_resolver.py | added 1 import(s) | ~38 |
+| 23:09 | Edited pcs-backend/app/services/import_service.py | expanded (+6 lines) | ~130 |
+| 23:09 | Edited pcs-backend/app/services/import_service.py | added error handling | ~287 |
+| 23:09 | Edited pcs-backend/app/services/import_service.py | expanded (+17 lines) | ~192 |
+| 23:09 | Edited pcs-backend/app/services/import_service.py | removed 20 lines | ~38 |
+| 23:09 | Edited pcs-backend/app/services/import_service.py | modified _merge_reports() | ~190 |
+| 23:09 | Edited pcs-backend/app/services/import_service.py | 5→6 lines | ~34 |
+| 23:11 | Edited pcs-backend/app/services/proii_parser.py | modified _summary_type() | ~158 |
+| 23:11 | Edited pcs-backend/app/services/proii_parser.py | 3→6 lines | ~42 |
+| 23:11 | Edited pcs-backend/app/services/proii_parser.py | modified _parse_unit_summary_index() | ~395 |
+| 23:11 | Edited pcs-backend/app/services/proii_parser.py | 2→7 lines | ~76 |
+| 23:12 | Edited pcs-backend/app/services/proii_rules.py | 10→11 lines | ~82 |
+| 23:12 | Edited pcs-backend/app/services/proii_rules.py | 4→5 lines | ~45 |
+| 23:12 | Edited pcs-backend/app/services/proii_rules.py | modified _rule_pr_v13() | ~290 |
+| 23:12 | Created pcs-backend/tests/services/test_pr_v_and_prx_v_rules.py | — | ~3370 |
+| 23:13 | Edited pcs-backend/app/services/proii_rules.py | modified _rule_prx_v07() | ~248 |
+| 23:15 | Edited docs/PCS-P3.2-SIM-P3X-CLOSE-REPORT.md | 2→2 lines | ~46 |
+| 23:15 | Edited docs/PCS-P3.2-SIM-P3X-CLOSE-REPORT.md | 2→2 lines | ~31 |
+| 23:15 | Edited docs/PCS-P3.2-SIM-P3X-CLOSE-REPORT.md | 2→2 lines | ~34 |
+| 23:15 | Edited docs/PCS-P3.2-SIM-AUDIT-V2.md | expanded (+9 lines) | ~124 |
+| 23:17 | Created pcs-backend/app/services/conflict_types.py | — | ~686 |
+| 23:17 | Edited pcs-backend/app/services/conflict_resolver.py | removed 69 lines | ~15 |
+| 23:17 | Edited pcs-backend/app/services/conflict_resolver.py | modified _StreamLike() | ~151 |
+| 23:17 | Edited pcs-backend/app/services/conflict_resolver.py | 5→3 lines | ~20 |
+| 23:17 | Edited pcs-backend/app/services/proii_rules.py | 3→3 lines | ~39 |
+| 23:18 | Edited pcs-backend/app/services/conflict_resolver.py | removed 6 lines | ~10 |
+| 23:18 | Edited pcs-backend/app/services/conflict_resolver.py | added 1 import(s) | ~70 |
+| 23:18 | Edited pcs-backend/app/services/proii_parser.py | modified flush() | ~197 |
+| 23:18 | Edited pcs-backend/app/services/proii_parser.py | 3→3 lines | ~20 |
+| 23:19 | Edited pcs-backend/app/services/import_service.py | 8→11 lines | ~162 |
+| 23:26 | Edited pcs-backend/app/services/import_service.py | modified _merge_reports() | ~244 |
+| 23:26 | Edited pcs-backend/tests/services/test_pr_v_and_prx_v_rules.py | modified test_resolve_proii_conflicts_degrades_when_out_sections_fail() | ~460 |
+| 23:26 | Edited pcs-backend/app/services/proii_rules.py | modified _rule_pr_v07() | ~84 |
+| 23:27 | Created pcs-backend/.tmp/add_bugs_batch_c.py | — | ~1485 |
+| 02:00 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-035.md | — | ~2373 |
+| 02:03 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-035.md | 6→11 lines | ~221 |
+| 02:03 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-035.md | 3→3 lines | ~49 |

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T14:29:22.403Z",
-    "fileCount": 1664,
+    "lastScanned": "2026-12-06T18:03:09.644Z",
+    "fileCount": 1671,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "94573e6a2c44fbaf258b1689323592592177aaff795423209b31f8f2a1d29efa",
-    "storeUpdatedAt": "2026-12-06T14:29:22.417Z",
-    "rootHash": "a2c79dbf6107b1fd"
+    "renderedHash": "8adcb5f8c02994552858e5b1ded44ef34b4f3b2e58bc8d7ec8fa7c69931600ed",
+    "storeUpdatedAt": "2026-12-06T18:03:09.658Z",
+    "rootHash": "b05d37ea0e0d0c32"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -1605,13 +1605,12 @@
     },
     "docs/PCS-P3.2-SIM-AUDIT-V2.md": {
       "description": "PCS P3.2 SIM 全量审计报告 V2.0（Post-SIM-13 闭环）",
-      "tokens": 5875,
-      "hash": "410dfd15653e7859",
-      "size": 32342,
-      "mtimeMs": 1788912102049.199,
-      "updatedAt": "2026-10-02T12:43:34.558Z",
-      "source": "scan",
-      "importance": 0.1842
+      "tokens": 5976,
+      "hash": "8f860a363f3d3044",
+      "size": 32994,
+      "mtimeMs": 1796570150789.0344,
+      "updatedAt": "2026-12-06T15:15:50.837Z",
+      "source": "hook"
     },
     "docs/PCS-P3.2-SIM-CLOSE-REPORT.md": {
       "description": "PCS P3.2 SIM Sprint 收口报告 V1.1",
@@ -1625,13 +1624,12 @@
     },
     "docs/PCS-P3.2-SIM-P3X-CLOSE-REPORT.md": {
       "description": "PCS P3.x SIM 收口报告 V1.0",
-      "tokens": 1489,
-      "hash": "0285f6df52564d7a",
-      "size": 8217,
-      "mtimeMs": 1789230437628.598,
-      "updatedAt": "2026-10-02T12:43:34.558Z",
-      "source": "scan",
-      "importance": 0.1842
+      "tokens": 1545,
+      "hash": "7a29da4fa7bca616",
+      "size": 8565,
+      "mtimeMs": 1796570146320.0273,
+      "updatedAt": "2026-12-06T15:15:46.375Z",
+      "source": "hook"
     },
     "docs/PCS-P3.3-COMMON-CLOSE-REPORT.md": {
       "description": "PCS P3.3 COMMON 平 收口报告（2026-09-08）",
@@ -41319,116 +41317,123 @@
     },
     "pcs-backend/app/services/import_service.py": {
       "description": "P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。",
-      "tokens": 8762,
-      "hash": "a747bda8d11a16fa",
-      "size": 35384,
-      "mtimeMs": 1796564951142.3416,
-      "updatedAt": "2026-12-06T13:49:11.189Z",
+      "tokens": 9467,
+      "hash": "b1eeace74b99a51b",
+      "size": 38480,
+      "mtimeMs": 1796570776731.8135,
+      "updatedAt": "2026-12-06T15:26:16.863Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_phase_norm",
           "kind": "fn",
-          "startLine": 52,
-          "endLine": 87,
+          "startLine": 53,
+          "endLine": 88,
           "tokens": 289
         },
         {
           "name": "_phase_and_raw",
           "kind": "fn",
-          "startLine": 88,
-          "endLine": 111,
+          "startLine": 89,
+          "endLine": 112,
           "tokens": 213
         },
         {
           "name": "_is_mixed_phase_raw",
           "kind": "fn",
-          "startLine": 112,
-          "endLine": 123,
+          "startLine": 113,
+          "endLine": 124,
           "tokens": 95
         },
         {
           "name": "_k_to_c",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 128,
+          "startLine": 125,
+          "endLine": 129,
           "tokens": 36
         },
         {
           "name": "_pa_to_kpa",
           "kind": "fn",
-          "startLine": 129,
-          "endLine": 133,
+          "startLine": 130,
+          "endLine": 134,
           "tokens": 37
         },
         {
           "name": "_proii_lite_to_parsed",
           "kind": "fn",
-          "startLine": 134,
-          "endLine": 162,
+          "startLine": 135,
+          "endLine": 163,
           "tokens": 252
         },
         {
           "name": "_proii_preview_entry",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 196,
+          "startLine": 164,
+          "endLine": 197,
           "tokens": 350
         },
         {
           "name": "_excel_preview_entry",
           "kind": "fn",
-          "startLine": 197,
-          "endLine": 226,
+          "startLine": 198,
+          "endLine": 227,
           "tokens": 320
         },
         {
           "name": "_serialize_report",
           "kind": "fn",
-          "startLine": 227,
-          "endLine": 248,
+          "startLine": 228,
+          "endLine": 249,
           "tokens": 222
+        },
+        {
+          "name": "_merge_reports",
+          "kind": "fn",
+          "startLine": 250,
+          "endLine": 271,
+          "tokens": 245
         },
         {
           "name": "ImportService",
           "kind": "class",
-          "startLine": 249,
-          "endLine": 744,
-          "tokens": 5257
+          "startLine": 272,
+          "endLine": 805,
+          "tokens": 5709
         },
         {
           "name": "_SimImportModel",
           "kind": "fn",
-          "startLine": 745,
-          "endLine": 751,
+          "startLine": 806,
+          "endLine": 812,
           "tokens": 35
         },
         {
           "name": "_entry_to_stream_create",
           "kind": "fn",
-          "startLine": 752,
-          "endLine": 773,
+          "startLine": 813,
+          "endLine": 834,
           "tokens": 185
         },
         {
           "name": "write_temp_upload",
           "kind": "fn",
-          "startLine": 774,
-          "endLine": 828,
+          "startLine": 835,
+          "endLine": 889,
           "tokens": 508
         },
         {
           "name": "_component_alias_rows",
           "kind": "fn",
-          "startLine": 829,
-          "endLine": 845,
+          "startLine": 890,
+          "endLine": 906,
           "tokens": 177
         },
         {
           "name": "generate_excel_template",
           "kind": "fn",
-          "startLine": 846,
-          "endLine": 888,
+          "startLine": 907,
+          "endLine": 949,
           "tokens": 359
         }
       ]
@@ -59981,6 +59986,753 @@
       "size": 12145,
       "mtimeMs": 1796567362355.2083,
       "updatedAt": "2026-12-06T14:29:22.403Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/services/proii_parser.py": {
+      "description": "P3.2 SIM-2：PRO/II .inp + .out 双文件解析器（spec V1.6 §3.2 + §3.3.2）。",
+      "tokens": 33034,
+      "hash": "f620af0a3cd0e4cf",
+      "size": 126497,
+      "mtimeMs": 1796570307521.254,
+      "updatedAt": "2026-12-06T15:18:27.571Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ConvergenceStatus",
+          "kind": "class",
+          "startLine": 40,
+          "endLine": 50,
+          "tokens": 72
+        },
+        {
+          "name": "UnitOp",
+          "kind": "class",
+          "startLine": 51,
+          "endLine": 59,
+          "tokens": 64
+        },
+        {
+          "name": "Reaction",
+          "kind": "class",
+          "startLine": 60,
+          "endLine": 88,
+          "tokens": 347
+        },
+        {
+          "name": "ProiiParseResult",
+          "kind": "class",
+          "startLine": 89,
+          "endLine": 111,
+          "tokens": 276
+        },
+        {
+          "name": "_ParsedStreamLite",
+          "kind": "class",
+          "startLine": 112,
+          "endLine": 209,
+          "tokens": 1137
+        },
+        {
+          "name": "map_libid_to_alias",
+          "kind": "fn",
+          "startLine": 210,
+          "endLine": 235,
+          "tokens": 242
+        },
+        {
+          "name": "parse_proii_files",
+          "kind": "fn",
+          "startLine": 236,
+          "endLine": 321,
+          "tokens": 906
+        },
+        {
+          "name": "_parse_banner",
+          "kind": "fn",
+          "startLine": 322,
+          "endLine": 328,
+          "tokens": 64
+        },
+        {
+          "name": "_looks_like_proii_out",
+          "kind": "fn",
+          "startLine": 329,
+          "endLine": 342,
+          "tokens": 95
+        },
+        {
+          "name": "_parse_convergence_status",
+          "kind": "fn",
+          "startLine": 343,
+          "endLine": 353,
+          "tokens": 105
+        },
+        {
+          "name": "_parse_unit_convergences",
+          "kind": "fn",
+          "startLine": 354,
+          "endLine": 386,
+          "tokens": 329
+        },
+        {
+          "name": "_parse_warnings",
+          "kind": "fn",
+          "startLine": 387,
+          "endLine": 396,
+          "tokens": 75
+        },
+        {
+          "name": "_parse_zero_flow_streams",
+          "kind": "fn",
+          "startLine": 397,
+          "endLine": 421,
+          "tokens": 190
+        },
+        {
+          "name": "_parse_unreliable_streams",
+          "kind": "fn",
+          "startLine": 422,
+          "endLine": 437,
+          "tokens": 152
+        },
+        {
+          "name": "_parse_reactions",
+          "kind": "fn",
+          "startLine": 438,
+          "endLine": 596,
+          "tokens": 1634
+        },
+        {
+          "name": "_split_top_level_commas",
+          "kind": "fn",
+          "startLine": 597,
+          "endLine": 628,
+          "tokens": 247
+        },
+        {
+          "name": "_parse_components",
+          "kind": "fn",
+          "startLine": 629,
+          "endLine": 681,
+          "tokens": 532
+        },
+        {
+          "name": "_parse_streams",
+          "kind": "fn",
+          "startLine": 682,
+          "endLine": 723,
+          "tokens": 391
+        },
+        {
+          "name": "_parse_unit_ops",
+          "kind": "fn",
+          "startLine": 724,
+          "endLine": 779,
+          "tokens": 626
+        },
+        {
+          "name": "parse_column_summary",
+          "kind": "fn",
+          "startLine": 780,
+          "endLine": 799,
+          "tokens": 236
+        },
+        {
+          "name": "parse_proii_out",
+          "kind": "fn",
+          "startLine": 800,
+          "endLine": 829,
+          "tokens": 243
+        },
+        {
+          "name": "parse_proii_unit_op_summaries",
+          "kind": "fn",
+          "startLine": 830,
+          "endLine": 846,
+          "tokens": 162
+        },
+        {
+          "name": "_parse_unit_op_summaries_text",
+          "kind": "fn",
+          "startLine": 847,
+          "endLine": 878,
+          "tokens": 308
+        },
+        {
+          "name": "_parse_one_unit_summary",
+          "kind": "fn",
+          "startLine": 879,
+          "endLine": 974,
+          "tokens": 969
+        },
+        {
+          "name": "_parse_column_summary_text",
+          "kind": "fn",
+          "startLine": 975,
+          "endLine": 1103,
+          "tokens": 1497
+        },
+        {
+          "name": "ProiiComposition",
+          "kind": "class",
+          "startLine": 1104,
+          "endLine": 1119,
+          "tokens": 128
+        },
+        {
+          "name": "parse_compositions",
+          "kind": "fn",
+          "startLine": 1120,
+          "endLine": 1137,
+          "tokens": 167
+        },
+        {
+          "name": "_parse_compositions_text",
+          "kind": "fn",
+          "startLine": 1138,
+          "endLine": 1200,
+          "tokens": 608
+        },
+        {
+          "name": "_join_continued_lines",
+          "kind": "fn",
+          "startLine": 1201,
+          "endLine": 1242,
+          "tokens": 470
+        },
+        {
+          "name": "parse_proii_out_sections",
+          "kind": "fn",
+          "startLine": 1243,
+          "endLine": 3198,
+          "tokens": 20379
+        }
+      ]
+    },
+    "pcs-backend/app/services/proii_rules.py": {
+      "description": "TODO-035：PRO/II 导入校验规则（spec §4.3 PR-V01~V14 + §4.4 PRX-V01~V08 · 共 22 条）。",
+      "tokens": 8092,
+      "hash": "89ea87289438a5de",
+      "size": 30788,
+      "mtimeMs": 1796570818192.7202,
+      "updatedAt": "2026-12-06T15:26:58.246Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ProiiRuleContext",
+          "kind": "class",
+          "startLine": 39,
+          "endLine": 56,
+          "tokens": 147
+        },
+        {
+          "name": "ProiiRule",
+          "kind": "class",
+          "startLine": 57,
+          "endLine": 96,
+          "tokens": 442
+        },
+        {
+          "name": "_inp_section",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 112,
+          "tokens": 118
+        },
+        {
+          "name": "_join_continued",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 133,
+          "tokens": 135
+        },
+        {
+          "name": "InpUnit",
+          "kind": "class",
+          "startLine": 134,
+          "endLine": 144,
+          "tokens": 79
+        },
+        {
+          "name": "_clean_uid",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 149,
+          "tokens": 42
+        },
+        {
+          "name": "_stream_tokens",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 164,
+          "tokens": 139
+        },
+        {
+          "name": "_inp_units",
+          "kind": "fn",
+          "startLine": 165,
+          "endLine": 198,
+          "tokens": 399
+        },
+        {
+          "name": "_inp_component_ids",
+          "kind": "fn",
+          "startLine": 199,
+          "endLine": 207,
+          "tokens": 99
+        },
+        {
+          "name": "_inp_composition_refs",
+          "kind": "fn",
+          "startLine": 208,
+          "endLine": 219,
+          "tokens": 123
+        },
+        {
+          "name": "_inp_normalized_streams",
+          "kind": "fn",
+          "startLine": 220,
+          "endLine": 230,
+          "tokens": 120
+        },
+        {
+          "name": "_inp_rates",
+          "kind": "fn",
+          "startLine": 231,
+          "endLine": 253,
+          "tokens": 235
+        },
+        {
+          "name": "_rule_pr_v01",
+          "kind": "fn",
+          "startLine": 254,
+          "endLine": 271,
+          "tokens": 184
+        },
+        {
+          "name": "_rule_pr_v02",
+          "kind": "fn",
+          "startLine": 272,
+          "endLine": 282,
+          "tokens": 101
+        },
+        {
+          "name": "_rule_pr_v03",
+          "kind": "fn",
+          "startLine": 283,
+          "endLine": 303,
+          "tokens": 198
+        },
+        {
+          "name": "_rule_pr_v04",
+          "kind": "fn",
+          "startLine": 304,
+          "endLine": 314,
+          "tokens": 102
+        },
+        {
+          "name": "_rule_pr_v05",
+          "kind": "fn",
+          "startLine": 315,
+          "endLine": 329,
+          "tokens": 145
+        },
+        {
+          "name": "_rule_pr_v06",
+          "kind": "fn",
+          "startLine": 330,
+          "endLine": 354,
+          "tokens": 238
+        },
+        {
+          "name": "_rule_pr_v07",
+          "kind": "fn",
+          "startLine": 355,
+          "endLine": 377,
+          "tokens": 228
+        },
+        {
+          "name": "_rule_pr_v08",
+          "kind": "fn",
+          "startLine": 378,
+          "endLine": 395,
+          "tokens": 188
+        },
+        {
+          "name": "_rule_pr_v09",
+          "kind": "fn",
+          "startLine": 396,
+          "endLine": 414,
+          "tokens": 191
+        },
+        {
+          "name": "_rule_pr_v10",
+          "kind": "fn",
+          "startLine": 415,
+          "endLine": 435,
+          "tokens": 238
+        },
+        {
+          "name": "_rule_pr_v11",
+          "kind": "fn",
+          "startLine": 436,
+          "endLine": 448,
+          "tokens": 117
+        },
+        {
+          "name": "_rule_pr_v12",
+          "kind": "fn",
+          "startLine": 449,
+          "endLine": 491,
+          "tokens": 399
+        },
+        {
+          "name": "_rule_pr_v13",
+          "kind": "fn",
+          "startLine": 492,
+          "endLine": 530,
+          "tokens": 456
+        },
+        {
+          "name": "_rule_pr_v14",
+          "kind": "fn",
+          "startLine": 531,
+          "endLine": 554,
+          "tokens": 257
+        },
+        {
+          "name": "_out_component_names",
+          "kind": "fn",
+          "startLine": 555,
+          "endLine": 560,
+          "tokens": 66
+        },
+        {
+          "name": "_rule_prx_v01",
+          "kind": "fn",
+          "startLine": 561,
+          "endLine": 576,
+          "tokens": 151
+        },
+        {
+          "name": "_rule_prx_v02",
+          "kind": "fn",
+          "startLine": 577,
+          "endLine": 617,
+          "tokens": 428
+        },
+        {
+          "name": "_rule_prx_v03",
+          "kind": "fn",
+          "startLine": 618,
+          "endLine": 795,
+          "tokens": 1913
+        }
+      ]
+    },
+    "pcs-backend/app/services/conflict_resolver.py": {
+      "description": "P3.2 SIM-7：三级冲突检测服务（spec V1.6 §3.4）。",
+      "tokens": 7559,
+      "hash": "c12a7c8eb2c1413f",
+      "size": 30408,
+      "mtimeMs": 1796570285914.453,
+      "updatedAt": "2026-12-06T15:18:05.968Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_StreamLike",
+          "kind": "class",
+          "startLine": 41,
+          "endLine": 47,
+          "tokens": 30
+        },
+        {
+          "name": "ConflictResolver",
+          "kind": "class",
+          "startLine": 48,
+          "endLine": 785,
+          "tokens": 7195
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_pr_v_and_prx_v_rules.py": {
+      "description": "TODO-035：PR-V01~V14 + PRX-V01~V08 共 22 条 PRO/II 校验规则。",
+      "tokens": 4243,
+      "hash": "59463a291ac4ee25",
+      "size": 15837,
+      "mtimeMs": 1796570814505.728,
+      "updatedAt": "2026-12-06T15:26:54.553Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_stream",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 117,
+          "tokens": 90
+        },
+        {
+          "name": "_parsed",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 134,
+          "tokens": 123
+        },
+        {
+          "name": "_run",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 156,
+          "tokens": 230
+        },
+        {
+          "name": "_case_pr_v01",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 160,
+          "tokens": 28
+        },
+        {
+          "name": "_case_pr_v02",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 167,
+          "tokens": 50
+        },
+        {
+          "name": "_case_pr_v03",
+          "kind": "fn",
+          "startLine": 168,
+          "endLine": 176,
+          "tokens": 72
+        },
+        {
+          "name": "_case_pr_v04",
+          "kind": "fn",
+          "startLine": 177,
+          "endLine": 183,
+          "tokens": 50
+        },
+        {
+          "name": "_case_pr_v05",
+          "kind": "fn",
+          "startLine": 184,
+          "endLine": 188,
+          "tokens": 42
+        },
+        {
+          "name": "_case_pr_v06",
+          "kind": "fn",
+          "startLine": 189,
+          "endLine": 196,
+          "tokens": 66
+        },
+        {
+          "name": "_case_pr_v07",
+          "kind": "fn",
+          "startLine": 197,
+          "endLine": 203,
+          "tokens": 50
+        },
+        {
+          "name": "_case_pr_v08",
+          "kind": "fn",
+          "startLine": 204,
+          "endLine": 213,
+          "tokens": 84
+        },
+        {
+          "name": "_case_pr_v09",
+          "kind": "fn",
+          "startLine": 214,
+          "endLine": 217,
+          "tokens": 30
+        },
+        {
+          "name": "_case_pr_v10",
+          "kind": "fn",
+          "startLine": 218,
+          "endLine": 222,
+          "tokens": 40
+        },
+        {
+          "name": "_case_pr_v11",
+          "kind": "fn",
+          "startLine": 223,
+          "endLine": 226,
+          "tokens": 24
+        },
+        {
+          "name": "_case_pr_v12",
+          "kind": "fn",
+          "startLine": 227,
+          "endLine": 234,
+          "tokens": 52
+        },
+        {
+          "name": "_case_pr_v13",
+          "kind": "fn",
+          "startLine": 235,
+          "endLine": 243,
+          "tokens": 76
+        },
+        {
+          "name": "_case_pr_v14",
+          "kind": "fn",
+          "startLine": 244,
+          "endLine": 248,
+          "tokens": 36
+        },
+        {
+          "name": "_case_prx_v01",
+          "kind": "fn",
+          "startLine": 249,
+          "endLine": 254,
+          "tokens": 48
+        },
+        {
+          "name": "_case_prx_v02",
+          "kind": "fn",
+          "startLine": 255,
+          "endLine": 266,
+          "tokens": 103
+        },
+        {
+          "name": "_case_prx_v03",
+          "kind": "fn",
+          "startLine": 267,
+          "endLine": 272,
+          "tokens": 48
+        },
+        {
+          "name": "_case_prx_v04",
+          "kind": "fn",
+          "startLine": 273,
+          "endLine": 280,
+          "tokens": 70
+        },
+        {
+          "name": "_case_prx_v05",
+          "kind": "fn",
+          "startLine": 281,
+          "endLine": 292,
+          "tokens": 103
+        },
+        {
+          "name": "_case_prx_v06",
+          "kind": "fn",
+          "startLine": 293,
+          "endLine": 297,
+          "tokens": 33
+        },
+        {
+          "name": "_case_prx_v07",
+          "kind": "fn",
+          "startLine": 298,
+          "endLine": 303,
+          "tokens": 49
+        },
+        {
+          "name": "_case_prx_v08",
+          "kind": "fn",
+          "startLine": 304,
+          "endLine": 347,
+          "tokens": 386
+        },
+        {
+          "name": "test_rule_triggers_on_violating_input",
+          "kind": "fn",
+          "startLine": 348,
+          "endLine": 358,
+          "tokens": 119
+        },
+        {
+          "name": "test_rule_silent_on_clean_input",
+          "kind": "fn",
+          "startLine": 359,
+          "endLine": 363,
+          "tokens": 41
+        },
+        {
+          "name": "test_clean_input_triggers_nothing",
+          "kind": "fn",
+          "startLine": 364,
+          "endLine": 372,
+          "tokens": 72
+        },
+        {
+          "name": "test_ratchet_all_rules_registered_and_exercised",
+          "kind": "fn",
+          "startLine": 373,
+          "endLine": 382,
+          "tokens": 113
+        },
+        {
+          "name": "test_resolve_proii_import_method_exists",
+          "kind": "fn",
+          "startLine": 383,
+          "endLine": 490,
+          "tokens": 1178
+        }
+      ]
+    },
+    "pcs-backend/app/services/conflict_types.py": {
+      "description": "冲突检测的**公共类型**（Conflict / ConflictLevel / ConflictReport）。",
+      "tokens": 686,
+      "hash": "096f25322f5602f7",
+      "size": 2953,
+      "mtimeMs": 1796570252932.7766,
+      "updatedAt": "2026-12-06T15:17:32.981Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ConflictLevel",
+          "kind": "class",
+          "startLine": 21,
+          "endLine": 29,
+          "tokens": 38
+        },
+        {
+          "name": "Conflict",
+          "kind": "class",
+          "startLine": 30,
+          "endLine": 41,
+          "tokens": 67
+        },
+        {
+          "name": "ConflictReport",
+          "kind": "class",
+          "startLine": 42,
+          "endLine": 88,
+          "tokens": 397
+        }
+      ]
+    },
+    "pcs-backend/.tmp/add_bugs_batch_c.py": {
+      "description": "把批 C（TODO-035）的 4 条 bug 追加进 .wolf/buglog.json。",
+      "tokens": 1485,
+      "hash": "9575b9a20b6bbbbf",
+      "size": 7080,
+      "mtimeMs": 1796570864038.6328,
+      "updatedAt": "2026-12-06T15:27:44.090Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 85,
+          "tokens": 1406
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-035.md": {
+      "description": "QA 报告 —— pcs-backend · 批 C（TODO-035 物流校验 22 条）",
+      "tokens": 2338,
+      "hash": "87071a5ea89e3165",
+      "size": 13760,
+      "mtimeMs": 1796580189593.1018,
+      "updatedAt": "2026-12-06T18:03:09.644Z",
       "source": "hook"
     }
   }

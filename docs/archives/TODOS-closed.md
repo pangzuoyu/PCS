@@ -5919,3 +5919,58 @@ ADR-0025 的窗口是「**来源**已 STALE / CHANGE_PENDING / CHANGED，但**�
 P8 报表模板域预留**（spec P8:713/731）⇒ ⇒ ⇒ **一个码两个域**（⇒ 登记 TODO-242）；
 ② spec 自身 **§2.2 与 附录 A 的列名互相矛盾**（⇒ 登记 TODO-241）。
 
+
+---
+
+### TODO-035: 物流校验规则 22 条补全 —— ♻️ 描述与实现脱节，先定扩展点
+
+- **What**: P3.2 SIM-7 只实现 3 条典型；P4 需补齐剩余（饱和蒸汽压、临界压缩因子、Cv 边界、热力学一致性…）。
+- **⚠️ 条目描述与代码不符**: 条目说「新增 `ConflictResolver.check_<rule>()` 方法」——
+  实测 `app/services/conflict_resolver.py` **0 个 `def check_`**，实际是 4 个私有 `_check_prx_v01/v03/v05/v06`
+  + `resolve_proii_import`。**扩展点不存在，19 条规则无处挂载。动手前必须先裁决扩展点形态。**
+- **Owner**: 待认领
+
+**关闭说明**（2026-12-06 · 批 C）：
+
+⛔ **动手前实测推翻了条目的前提**（连续第 4 轮的教训）：
+- 条目点名的「饱和蒸汽压 / 临界压缩因子 / Cv 边界 / 热力学一致性」
+  **不在这 22 条里** ⇒ 「22 条」的真实定义是 **spec §4.3 PR-V01~V14 + §4.4 PRX-V01~V08**；
+- 旧实现**只有 4 条**（PRX-V01/V03/V05/V06），且**读的「out 侧」其实全是 inp 侧**
+  ⇒ 语义是错的（PRX-V05「`.out` 中每个物流有 T/P/流量」实际查的是 **inp** 侧物流）；
+- `resolve_proii_import` **零生产调用方**（死代码）⇒ ⇒ ⇒ 签名可自由改。
+
+**本批做了什么**：
+- ① **扩展点 = 模块级规则元组**：`app/services/proii_rules.py` 的
+  `PROII_RULES: tuple[ProiiRule, ...]`（22 条）+ `ProiiRuleContext`
+  （`inp_text` / `out_text` / `parsed` / `out_sections`）⇒ 不建注册表 / 不用装饰器；
+- ② **`resolve_proii_import` 签名扩成带原文**：
+  `resolve_proii_import(parsed, *, inp_text, out_text=None, out_sections=None)`
+  ⇒ 14 条 PR-V 规则才拿得到原文（PR-V01~V06/V09/V11~V14 全都定义在 **`.inp` 原文**上）；
+- ③ **parser 补 out 侧解析**（`app/services/proii_parser.py`）：
+  `mass_balance`（REACTOR MASS BALANCE 的 TOTAL 行 · **不是** CALCULATION HISTORY 那 201 条标记）·
+  `unit_summary_index`（uid→类型）· `stream_summary`（T/P/流量）
+  ⇒ 并**修好三处真缺陷**：`_parse_component_data` 在真实 `.out` 上**永远解析出 0 行**
+  （TOC 抢占 + `***` 提前 break ⇒ 真表在 dmc.out:4920）·
+  `parse_proii_files` 因真实 `.out` **没有 banner** 而直接拒绝导入 ·
+  `.inp` 的 `CSTR` 单元类型**没被识别**；
+- ④ **接上 `preview_proii`**：22 条的冲突并入既有 `conflict_report` ⇒ **零 OpenAPI 变更**；
+- ⑤ **测试文件共 52 例**：22 条各**一正一负**真断言（删掉了 8 条 `hasattr` 自跳的假用例）
+  + **棘轮**「22 个 rule_id 全在册且**各被至少一条用例命中**」+ 真实样本冒烟
+  （`sample/dmc.inp` + `sample/dmc.out` ⇒ **0 BLOCK**）；
+- ⑥ **文档修正**：`PCS-P3.2-SIM-P3X-CLOSE-REPORT.md`（三处**假闭环声明**）
+  + `PCS-P3.2-SIM-AUDIT-V2.md`（`0/14`/`0/8` 的快照说明 + PRX-V05 严重度）。
+
+⚠️ **三处口径裁决**（spec 没写死，按实测定的）：
+1. **PR-V07 只管「没有 NORMALIZE」的组成**（PRO/II 会归一化带 NORMALIZE 的流
+   ⇒ 实测真实样本的 11 条流**全部**带 NORMALIZE）；
+2. **PRX-V02 只比「外部进料」的质量基准速率**（被单元产出的流的 `.inp` 速率只是**初值**
+   ⇒ 比了就是假阳性）；
+3. **PRX-V04 用 REACTOR MASS BALANCE 的 TOTAL 行**（实测 dmc.out 有 201 条
+   "OVERALL MATERIAL BALANCE NOT SATISFIED" 标记 ⇒ 用它们会变成 201 条假冲突）。
+
+⚠️ **本条关闭后的残留**：
+① `commit_proii` **不拒 BLOCK** ⇒ 22 条规则只在**预览**可见（⇒ 登记 TODO-245）；
+② 冲突契约三处债（`block_on_error` no-op · `unit_id` 从不填充却序列化 ·
+`_StreamLike` 死代码 ⇒ 登记 TODO-246）；
+③ `.inp` **压力单位歧义**（parser 假定 kPa · 真实 `DIMENSION METRIC` 是 kg/cm²
+⇒ 登记 TODO-247）。
