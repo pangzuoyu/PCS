@@ -51,7 +51,7 @@ def _add_page_field(paragraph) -> None:
 
 
 def _write_hf_parts(hf, parts, context: dict, content_width) -> None:
-    """页眉/页脚**单段 + 制表位**：左 \| 中 \| 右 同一行。
+    r"""页眉/页脚**单段 + 制表位**：左 \| 中 \| 右 同一行。
 
     多段写法每段独占一行（页眉 3 行、页脚 2 行），白占页眉高度。Word 惯例是
     一个段落 + 中/右制表位。tab 位置按**当前版面正文宽**算，不能吃模板默认值

@@ -141,7 +141,7 @@ class ApprovalStepResponse(BaseModel):
 
 
 class CommentCreateRequest(BaseModel):
-    """新增批注。
+    r"""新增批注。
 
     `body` 额外拒纯空白（`"   "`）：`min_length=1` 拦不住它，
     而一屏空行等于这一屏没内容 —— 却会让人以为「有人回过」。
