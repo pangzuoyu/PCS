@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T05:27:06.649Z
-> Files: 1649 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T13:30:11.576Z
+> Files: 1655 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -195,6 +195,7 @@
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-6.md` — QA 报告 —— PCS 后端 · **TODO 清理批 6 + 批 7**（2026-12-02） (~1238 tok)
 - `qa-report-pcs-backend-2026-12-05-todo-229.md` — QA 报告 —— PCS 后端 · TODO-229 闭合批 (~1005 tok)
 - `qa-report-pcs-backend-2026-12-06-qa-cleanup-docstring-and-mock-session.md` — QA 报告 —— PCS 后端 + 前端 · 2026-12-06 · QA 遗留清理（docstring raw + mock 会话恢复） (~1341 tok)
+- `qa-report-pcs-backend-2026-12-06-todo-014.md` — QA 报告 —— PCS 后端 + 前端 · 2026-12-06 · 批 A（TODO-014 设备「同步中」标记） (~1639 tok)
 - `qa-report-pcs-backend-2026-12-06-todo-119.md` — QA 报告 —— PCS 后端 · TODO-119 闭合批 (~1713 tok)
 - `qa-report-pcs-backend-2026-12-06-todo-cleanup-batch8.md` — QA 报告 —— PCS 后端 · TODO 清理批 8 (~1052 tok)
 - `qa-report-pcs-backend-2026-12-06-todo-cleanup-batch9.md` — QA 报告 · pcs-backend · TODO 清理批 9（2026-12-06） (~1292 tok)
@@ -756,6 +757,7 @@
 - `2026-11-24-p10-j-t2-reject-action.md` — P10-J-T2 · 「拒绝 / 打回」动作 —— 计划 (~873 tok)
 - `2026-11-24-p10-k-spec75-project-wizard.md` — P10-K · SPEC §7.5 项目向导 —— 计划 (~8421 tok)
 - `2026-11-30-p10-batch-e-docs-knowledge-transfer.md` — P10-E 实施计划：用户文档 + 知识转移（10.5 + 10.6）· 2026-11-30 (~2241 tok)
+- `2026-12-06-todo-014-034-035.md` — 第 75~77 轮 —— push + TODO-014 / TODO-034 / TODO-035 三批 (~3356 tok)
 
 ## docs/superpowers/specs/
 
@@ -1510,7 +1512,7 @@
 - `cost_est.py` — P6-3 COST_EST API（SPEC §3.2.8 + Task 36）。 (~5520 tok)
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5250 tok)
 - `equip_lib.py` — equip-lib 端点（Task 1.9.5 / P2-EQL-001）。 (~724 tok)
-- `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~3426 tok)
+- `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~4812 tok)
 - `filtration.py` — P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。 (~5529 tok)
 - `flare.py` — P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing + (~5836 tok)
 - `health.py` — Health endpoint（async via check_database_async，Sprint 1）。 (~1932 tok)
@@ -1605,6 +1607,7 @@
 - `deliverable_write.py` — 交付物写面 schema（P9A B1 `issue` 端点）。 (~1290 tok)
 - `deliverable.py` — 交付物 API schema（P1-7+ D 模块 / P8 前置）。 (~1340 tok)
 - `edit_conflict.py` — 编辑冲突的请求/响应契约（ADR-0048 §⑥ §⑦ · SPEC §6.21 P9A-LCK-005）。 (~775 tok)
+- `equip_list.py` — S1-4b EQUIP_LIST API schemas。 (~1441 tok)
 - `lineage.py` — 血缘图的契约（**具名 schema**）—— P9B-4 T0-D（TODO-136 · TODO-111 的一半）。 (~831 tok)
 - `lock.py` — 编辑锁 API 的响应 schema（ADR-0048 §①⑤ · SPEC §6.21）。 (~404 tok)
 - `notification.py` — 通知读 / 标已读 API 的响应 schema（SPEC P9A-NOT-001/005）。 (~312 tok)
@@ -1683,6 +1686,10 @@
 ## pcs-backend/app/services/cost_est/
 
 - `cost_est_persist_service.py` — COST_EST 计算结果持久化服务（SPEC §3.2.8，P6-3 Task 36）。 (~5989 tok)
+
+## pcs-backend/app/services/equip_list/
+
+- `source_resolver.py` — S1-4 R3: SourceModule → ORM class dispatcher。 (~1020 tok)
 
 ## pcs-backend/app/services/filtration/
 
@@ -1855,6 +1862,7 @@
 - `test_edit_conflict.py` — 编辑冲突的**接线**测试 —— P9A-4 D2（ADR-0048 §⑥ §⑦）。 (~2340 tok)
 - `test_edit_lock_api.py` — 编辑锁 API 测试 —— P9A-4 D1（ADR-0048 §①⑤ · SPEC §6.21）。 (~2367 tok)
 - `test_equip_list_access.py` — **设备台账的项目授权**（P10-C · T3 · 2026-11-19）。 (~2928 tok)
+- `test_equip_list.py` — S1-4b EQUIP_LIST API 测试（in-memory SQLite + httpx async client）。 (~5943 tok)
 - `test_execution_poll_contract.py` — b11：执行时序契约 —— `task_id` 必须能查到 `report_file_id`。 (~663 tok)
 - `test_gas_media_and_low_temp_heat_api.py` — 工艺气体 / 低温热 CRUD API 测试 (P7-6B 收尾). (~2562 tok)
 - `test_health_ai.py` — `GET /api/v1/health/ai`（P10-A · Task T12）。 (~1282 tok)
@@ -2098,6 +2106,7 @@
 
 ## pcs-backend/tests/services/equip_list/
 
+- `test_source_sign_statuses_pg.py` — **真库专属**：`get_source_sign_statuses` 在**真 PG** 上的枚举语义。 (~1623 tok)
 - `test_sync_service_concurrent_pg.py` — **真 PG 车道专属**：并发 `sync_from_source` 同 tag ⇒ advisory lock 串行化。 (~2739 tok)
 
 ## pcs-backend/tests/services/filtration/
@@ -2328,7 +2337,7 @@
 
 ## pcs-frontend/src/pages/equip/
 
-- `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~2108 tok)
+- `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~2726 tok)
 
 ## pcs-frontend/src/pages/pipe/
 
@@ -2504,7 +2513,7 @@
 
 ## pcs-frontend/tests/pages/equip/
 
-- `EquipmentListPage.test.tsx` — EquipmentListPage 测试（P10-C · T3 · TODO-157）。 (~1137 tok)
+- `EquipmentListPage.test.tsx` — EquipmentListPage 测试（P10-C · T3 · TODO-157）。 (~2020 tok)
 
 ## pcs-frontend/tests/pages/pipe/
 

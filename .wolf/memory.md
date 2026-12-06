@@ -4953,3 +4953,25 @@
 | 13:07 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-qa-cleanup-docstring-and-mock-session.md | 17→16 lines | ~175 |
 | 13:27 | Edited TODOS.md | expanded (+84 lines) | ~939 |
 | 13:27 | Edited TODOS.md | 1→4 lines | ~73 |
+| 20:25 | Created docs/superpowers/plans/2026-12-06-todo-014-034-035.md | — | ~3580 |
+| 20:26 | Edited pcs-backend/app/services/equip_list/source_resolver.py | modified get_source_record() | ~675 |
+| 20:26 | Edited pcs-backend/app/services/equip_list/source_resolver.py | added 1 import(s) | ~59 |
+| 20:26 | Edited pcs-backend/app/services/equip_list/source_resolver.py | added 1 import(s) | ~62 |
+| 20:26 | Edited pcs-backend/app/schemas/equip_list.py | expanded (+15 lines) | ~155 |
+| 20:26 | Edited pcs-backend/app/api/v1/equip_list.py | modified _to_response() | ~602 |
+| 20:26 | Edited pcs-backend/app/api/v1/equip_list.py | expanded (+9 lines) | ~116 |
+| 20:26 | Edited pcs-backend/app/api/v1/equip_list.py | expanded (+6 lines) | ~65 |
+| 20:26 | Edited pcs-backend/app/api/v1/equip_list.py | expanded (+6 lines) | ~111 |
+| 20:26 | Edited pcs-backend/app/api/v1/equip_list.py | expanded (+9 lines) | ~174 |
+| 20:27 | Edited pcs-backend/app/schemas/equip_list.py | 15→15 lines | ~142 |
+| 20:27 | Edited pcs-backend/app/schemas/equip_list.py | added 1 import(s) | ~30 |
+| 20:27 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | CSS: v, row | ~210 |
+| 20:27 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | CSS: SYNCING_SOURCE_STATES, sourceSignStatus | ~362 |
+| 20:28 | Edited pcs-backend/tests/api/v1/test_equip_list.py | modified test_api_delete_equipment_requires_admin_f_p2_009() | ~2552 |
+| 20:29 | Edited pcs-backend/tests/api/v1/test_equip_list.py | modified _equip_with_source() | ~292 |
+| 20:30 | Edited pcs-backend/tests/api/v1/test_equip_list.py | added 1 import(s) | ~28 |
+| 20:30 | Edited pcs-backend/tests/api/v1/test_equip_list.py | added 1 import(s) | ~19 |
+| 20:30 | Edited pcs-backend/tests/api/v1/test_equip_list.py | 3→3 lines | ~33 |
+| 20:31 | Edited pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx | added optional chaining | ~778 |
+| 20:56 | Created pcs-backend/tests/services/equip_list/test_source_sign_statuses_pg.py | — | ~1623 |
+| 21:30 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-014.md | — | ~1748 |

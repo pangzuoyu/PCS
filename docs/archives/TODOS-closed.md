@@ -5795,3 +5795,74 @@ const p = path<Stream>('result', 'relief_scenario');
   `get_async_session_factory` 的文件；32 = 提到该名字的全部文件）。不是 4 文件修补，是全测试目录级别的工程。
 - **Owner**: ✅ 已闭（批 8 + 批 9）
 
+
+### TODO-014: 设备联动「设备同步中」前端标记（🟡 PARTIAL）
+
+- **What**: ADR-0025 已声明 CHECKED 状态变化的 ≤5 分钟一致性窗口 + 「状态 CHECKED 但设备记录 STALE」中间态，
+  并要求 CI/前端展示「设备同步中」标记。**ADR 写完了，前端没跟。**
+- **证据**: `docs/adr/0025-equipment-eventual-consistency-window.md:6,13,24` 已写；
+  `grep -rn "设备同步|同步中|syncing" pcs-frontend/src/` **0 命中**。
+- **注意**: 这个窗口现在对用户**不可见** —— 用户看到「已 CHECKED 但设备显示 STALE」时无从判断是同步中还是出问题。
+- **Owner**: 待认领
+
+### ⚠️ 2026-12-02 复核：**前端拿不到判定所需的第二个事实**（本条**仍开着**）
+
+⚠️ **先纠一个方向**（本条原描述与 ADR-0025 **相反**）：
+ADR-0025 的窗口是「**来源**已 STALE / CHANGE_PENDING / CHANGED，但**设备**记录仍为 CHECKED」
+⇒ ⇒ ⇒ ⇒ CIA 是**从来源往设备**传播（设备是**下游**）⇒ ⇒ ⇒ ⇒ 中间态是
+「**来源变了、设备还没跟上**」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒
+
+⇒ ⇒ ⇒ 前端要显示「设备同步中」，**得同时知道**：
+① **设备**自己的状态（✅ 前端有：`EquipmentListPage` 的 `sign_status` 列）
+② **来源记录**的状态（❌ **前端拿不到**）
+
+⇒ ⇒ ⇒ **实测**：`GET /equip-list` 的响应**只带设备自己的 `sign_status`**
+⇒ ⇒ ⇒ ⇒ 「来源已变、设备还没变」这个中间态在 **API 层根本没暴露**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒
+⇒ ⇒ ⇒ **要做这条 ⇒ 先要后端多给一个事实**（设备行上带「来源已非 CHECKED」的信号
+⇒ ⇒ ⇒ 最小改法 = 设备列表响应加一个**派生字段**）⇒ ⇒ ⇒ ⇒ **这是后端契约变更**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒
+
+⇒ ⇒ ⇒ ⚠️ **别把两件事混成一件**：ADR 里另有一条「设备一览表发布时必须等待 CIA 扫描完成
+⇒ ⇒ ⇒ ⇒ **或显式声明接受窗口期**」⇒ ⇒ ⇒ ⇒ 那一条是**发布流程**的要求（不是前端）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒ ⇒ ⇒ ⇒⇒
+
+
+- **✅ 2026-12-06 已闭（批 A · TODO-014 · 三批计划里的第一批）**：
+  - **① 后端补上「第二个事实」**：`EquipListResponse` 加两个**标量**字段
+    —— `actual_data_status`（**必填** · 枚举 · 契约带词表）与
+    `source_sign_status`（**可空** · `RecordSignStatus9` 枚举）；
+    ⇒ ⇒ 新增 `app/services/equip_list/source_resolver.py::get_source_sign_statuses`，
+    **按 `source_module` 分组** ⇒ ⇒ ⇒ **每个模块一条** `select(id_col, sign_status)`
+    ⇒ ⇒ ⇒ 查询条数 ≤ 8，**与行数无关**（禁 N+1）；
+    ⚠️ 返回值统一过 `to_value()`（bug-116 · SQLite 存 str / PG 存 enum）；
+  - **② 4 个响应面全给值**（列表 / 详情 / `POST /{id}/sync` / `POST /bulk-sync`
+    —— 后两个内嵌 `EquipListSyncResponse.item` ⇒ ⇒ ⇒ 同属契约变更）；
+  - **③ 前端加「同步」列**：`EquipmentListPage.tsx` ⇒ ⇒ `syncTag()` 三态 ——
+    `actual_data_status == NEED_RECALC` ⇒ 「需重算」（**优先**）·
+    `source_sign_status ∈ {STALE, CHANGE_PENDING, CHANGED}` **且** 本行
+    `sign_status == CHECKED` ⇒ 「同步中」· 否则 `—`；
+    ⚠️ **`source_sign_status == null` 不显示任何标记**（「不知道」≠「同步中」）；
+  - **④ 契约产物已重生成**：`openapi.json`（270 paths / 418 schemas）·
+    `openapi.snapshot.json` · `src/types/api.d.ts` ⇒ ⇒ ⇒ `docs/openapi-baseline.json`
+    **已滚动** ⇒ ⇒ ⇒ `gate_08 --check-baseline` 绿；
+  - **⑤ 测试**：后端 `tests/api/v1/test_equip_list.py` **+7 例**
+    （源 CHECKED 透传 · 源 STALE/CHANGED 可见 · 源行不存在 ⇒ null ·
+    不支持的模块 ⇒ null · `actual_data_status` 透传 · **N+1 棘轮**
+    —— 3 行同模块 ⇒ 查 `pump_results` 的 SELECT **恰好 1 条** ·
+    sync 端点响应体也带来源状态）
+    ⇒ ⇒ ⚠️ **断言一律用裸值**（`== "STALE"`）⇒ ⇒ ⇒ 不含 `"RecordSignStatus9."`
+    类名前缀（bug-2105 · baseline 滚动会把错值锁死）；
+    前端 `tests/pages/equip/EquipmentListPage.test.tsx` **+4 例**
+    （需重算优先 · 同步中 · **两个事实缺一不可** · 无源 ⇒ `—`）；
+  - **⑥ 刻意不做**：❌ 不修传播机制（⇒ ⇒ ⇒ **登记 TODO-238**）·
+    ❌ **不编造「5 分钟到期」**（设备行上没有「上次同步时间」· 来源侧也没有
+    ⇒ ⇒ ⇒ **没有数据源** ⇒ ⇒ ⇒ 不按时间消失）·
+    ❌ 不做发布期要求（⇒ ⇒ ⇒ **登记 TODO-240**）。
+- **Owner**: ✅ 已闭（2026-12-06 · 批 A）
+
+⚠️ **本条关闭后的残留**：标记**忠实反映事实**（来源已变 + 设备未跟上）⇒ ⇒ ⇒
+但**传播链缺失**（TODO-238）⇒ ⇒ ⇒ 设备行几乎永远是 CHECKED ⇒ ⇒ ⇒
+「同步中」要么不出现、要么**长期为真** ⇒ ⇒ ⇒ **不是「≤5 分钟窗口」**。
+
