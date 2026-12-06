@@ -4883,3 +4883,33 @@
 | 02:21 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-119.md | inline fix | ~50 |
 | 02:22 | Edited pcs-backend/.tmp/add_buglog_todo119.py | inline fix | ~19 |
 | 02:23 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-119.md | "<COMMIT>" → "e9bd1114" | ~18 |
+| 02:46 | Created pcs-backend/.tmp/pcs_test_probe.py | — | ~114 |
+| 02:47 | Created pcs-backend/.tmp/probe_pcs_test_guards.py | — | ~220 |
+| 02:48 | Created pcs-backend/.tmp/probe_drift_only.py | — | ~158 |
+| 02:51 | Created pcs-backend/.tmp/probe_default_lane_db.py | — | ~199 |
+| 02:51 | Created pcs-backend/.tmp/probe_dev_db_residue.py | — | ~363 |
+| 02:52 | Created pcs-backend/.tmp/probe_dev_db_write.py | — | ~147 |
+| 02:53 | Created pcs-backend/.tmp/probe_default_lane_leak.py | — | ~399 |
+| 02:54 | Created pcs-backend/.tmp/probe_leak_exact.py | — | ~473 |
+| 02:56 | Created pcs-backend/.tmp/probe_test_gating.py | — | ~528 |
+| 02:57 | Created pcs-backend/.tmp/probe_per_test_factory.py | — | ~514 |
+| 03:00 | Created pcs-backend/.tmp/probe_realtest_lane.py | — | ~524 |
+| 03:02 | Created pcs-backend/.tmp/probe_realtest_failures.py | — | ~374 |
+| 03:17 | Created pcs-backend/.tmp/probe_roundtrip_scratch.py | — | ~619 |
+| 08:52 | Edited pcs-backend/tests/lane_guards.py | added 1 condition(s) | ~264 |
+| 08:52 | Edited pcs-backend/tests/lane_guards.py | added 2 condition(s) | ~278 |
+| 08:52 | Created pcs-backend/.tmp/rewrite_guards.py | — | ~816 |
+| 08:53 | Edited pcs-backend/tests/lane_guards.py | 7→7 lines | ~63 |
+| 08:53 | Edited pcs-backend/pyproject.toml | 2→3 lines | ~62 |
+| 08:53 | Created pcs-backend/.tmp/guard_unguarded.py | — | ~1074 |
+| 08:54 | Created pcs-backend/scripts/lane_db.py | — | ~827 |
+| 08:55 | Created pcs-backend/scripts/ensure_lane_db.py | — | ~478 |
+| 08:55 | Created pcs-backend/scripts/pytest_pcs_test.sh | — | ~327 |
+| 08:55 | Edited pcs-backend/tests/models/test_alembic_roundtrip.py | modified _alembic_config() | ~1257 |
+| 08:56 | Created pcs-backend/tests/architecture/test_no_unguarded_real_db.py | — | ~2227 |
+| 08:56 | Edited pcs-backend/tests/architecture/test_no_unguarded_real_db.py | modified test_no_unguarded_real_db_access() | ~564 |
+| 08:57 | Edited pcs-backend/tests/architecture/test_no_unguarded_real_db.py | modified walk() | ~163 |
+| 08:57 | Edited pcs-backend/tests/architecture/test_no_unguarded_real_db.py | modified _calls_factory() | ~229 |
+| 09:04 | Edited pcs-backend/tests/lane_guards.py | modified pcs_test_db_active() | ~342 |
+| 09:39 | Created docs/solutions/testing-issues/guard-without-a-lane-never-runs.md | — | ~1378 |
+| 09:43 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-cleanup-batch8.md | — | ~1123 |

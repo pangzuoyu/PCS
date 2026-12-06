@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-05T18:23:06.562Z
-> Files: 1613 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T01:43:58.206Z
+> Files: 1635 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -195,6 +195,7 @@
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-6.md` — QA 报告 —— PCS 后端 · **TODO 清理批 6 + 批 7**（2026-12-02） (~1238 tok)
 - `qa-report-pcs-backend-2026-12-05-todo-229.md` — QA 报告 —— PCS 后端 · TODO-229 闭合批 (~1005 tok)
 - `qa-report-pcs-backend-2026-12-06-todo-119.md` — QA 报告 —— PCS 后端 · TODO-119 闭合批 (~1713 tok)
+- `qa-report-pcs-backend-2026-12-06-todo-cleanup-batch8.md` — QA 报告 —— PCS 后端 · TODO 清理批 8 (~1052 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -693,6 +694,7 @@
 - `guard-patched-definition-site-consumer-imported-by-value.md` — 守卫 patch 了「定义处」，而消费者是「按值导入」的 ⇒ 守卫是空壳 (~981 tok)
 - `guard-test-fooled-by-lying-comment.md` — 守门测试会被它所守护的那行注释骗过 (~926 tok)
 - `guard-test-must-use-its-own-lane-lock.md` — 守门测试必须与**它守护的那把锁**隔离 (~436 tok)
+- `guard-without-a-lane-never-runs.md` — 守卫**没有车道可住** ⇒ 它守护的用例永远不跑 —— 判据必须与「可达性」绑在一起 (~1291 tok)
 - `narrow-declaration-is-not-a-constraint.md` — 「窄的类型声明」是有意的约束，还是无意的遗漏？ (~842 tok)
 - `sqlite-staticpool-hides-uncommitted.md` — `sqlite+aiosqlite:///:memory:` is StaticPool: "read it from another session" proves nothing (~1111 tok)
 - `test-lane-driver-must-match-production-driver.md` — 测试车道的驱动必须与生产**同一个** —— 否则一整类缺陷隐形 (~534 tok)
@@ -1408,11 +1410,26 @@
 - `.dockerignore` — ⚠️ **这个文件是「镜像不装凭据」的闸**（P10-C · 评审 #3 · P0/P1） (~385 tok)
 - `.tmp_probe_write.txt` (~2 tok)
 - `Dockerfile` — Docker container definition (~2310 tok)
-- `pyproject.toml` — ", "**/migrations/**"] (~1419 tok)
+- `pyproject.toml` — ", "**/migrations/**"] (~1456 tok)
 
 ## pcs-backend/.tmp/
 
 - `add_buglog_todo119.py` — 把 TODO-119 收口批的 2 条 buglog 追加进 `.wolf/buglog.json`。 (~1846 tok)
+- `guard_unguarded.py` — **一次性机械改写**：给 5 个文件里**裸调真 factory** 的用例加 (~1074 tok)
+- `pcs_test_probe.py` — 只读探针：`pcs_test` 库的 alembic revision（口令不落命令行、不落盘）。 (~114 tok)
+- `probe_default_lane_db.py` — **只读探针**：默认车道里，`get_async_session_factory()` 到底连哪个库？ (~199 tok)
+- `probe_default_lane_leak.py` — **只读探针**：默认车道里，哪些测试文件**真的**连了开发库 `pcs`？ (~399 tok)
+- `probe_dev_db_residue.py` — **只读探针**：默认车道跑完之后，开发库 `pcs` 里留下了什么？ (~363 tok)
+- `probe_dev_db_write.py` — **只读探针**：默认车道跑一个「会写」的文件 ⇒ 开发库 `pcs` 里多几行？ (~147 tok)
+- `probe_drift_only.py` — **只读探针**：只跑 drift 守卫（**不跑 roundtrip** —— 那个会改库）。 (~158 tok)
+- `probe_leak_exact.py` — **只读探针**：逐个文件测「默认车道往开发库写了多少行」。 (~473 tok)
+- `probe_pcs_test_guards.py` — **只读探针**：把「永远不跑的守卫」在 `pcs_test` 上真跑一次。 (~220 tok)
+- `probe_per_test_factory.py` — **只读探针**：**逐个测试函数**判定它是否会裸调真 factory（= 默认车道连开发库）。 (~514 tok)
+- `probe_realtest_failures.py` — **只读**：把 8 个失败的 `_ONLY_PCS_TEST` 用例的失败原因打出来。 (~374 tok)
+- `probe_realtest_lane.py` — **只读为主**的探针：把 `_ONLY_PCS_TEST` 的 22 个文件**指向 `pcs_test`** 跑一遍。 (~524 tok)
+- `probe_roundtrip_scratch.py` — **只读性探针**：在**一次性 scratch 库**上验「roundtrip 的 CS-STD FK 违规」是不是**数据依赖**的。 (~619 tok)
+- `probe_test_gating.py` — **只读探针**：逐个测试文件数「装饰的 vs 没装饰的」+ 「有没有裸用真 factory」。 (~528 tok)
+- `rewrite_guards.py` — **一次性机械改写**：把 22 个文件里各抄一份的 `_ONLY_PCS_TEST` 收敛到 (~816 tok)
 
 ## pcs-backend/alembic/
 
@@ -1745,15 +1762,18 @@
 - `clean_e2e_residue.py` — 清理 **E2E 流程级测试残留**（`pcs_pgtest` 的 public schema）—— TODO-154 剩的那一半。 (~2417 tok)
 - `compose_lane_lock.sh` — 一次性写者（compose 的 `migrate` / `seed`）的**容器侧**车道锁。 (~692 tok)
 - `compose_test_stack.sh` — **真跑一遍**测试栈（migrate + seed）并**直查库**验证结果。 (~1298 tok)
+- `ensure_lane_db.py` — 真库车道的**库自检**（幂等）—— 建库 + 对齐到 head。 (~478 tok)
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)
 - `gen_compact_orm.py` — 从 ORM metadata 生成 `docs/schema_compact_orm.md`（TODO-103 · P9B-3 · T1）。 (~1644 tok)
 - `gen_module_dependencies.py` — /*.py` ⇒ ⇒ ⇒ 返回 (层→层依赖, 模块→模块依赖)。""" (~1785 tok)
+- `lane_db.py` — 真库车道的**库管理**（建库 · 删库 · 跑 alembic）—— 一处真相源。 (~827 tok)
 - `migrate_legacy_user_ids.py` — 迁移「遗留账号」（`user_id` ≠ 派生值）⇒ ⇒ 授权与审计都转到派生 id。 (~4854 tok)
 - `p7_open_009_t0_seed_energy_conversion_factors.py` — t**) GB 30251-2024 附录A 序号4 — " (~3764 tok)
 - `p7_open_012_t5_r1_verification.py` — P7 Sprint 2 T5 ≤2% 验收脚本（蜡油加氢 XLS R1 重算对比）。 (~4491 tok)
 - `p7_open_016_config_conformance_audit.py` — PCS 折标系数 vs GB 30251-2024 附录A 表A.1 一致性审计. (~3146 tok)
 - `p7_s3_003_backfill_config_audit.py` — F-P0-001 R1 audit backfill (P7 Sprint 3 / Issue 6). (~1249 tok)
 - `pytest_e2e.sh` — E2E 车道（隔离 schema · 真 PG）的唯一入口 —— P10-B。 (~246 tok)
+- `pytest_pcs_test.sh` — 真库专属车道（库名 `pcs_test`）的唯一入口。 (~327 tok)
 - `pytest_pg.sh` — 唯一的 PG 车道入口（TODO-099 · 委员会 2026-11-02 裁决 4）。 (~1083 tok)
 - `report_heat_coverage.py` — c5：HEAT DETAIL 字段覆盖率（目标 ≥95%）。 (~6477 tok)
 - `run_gate.py` — 跑一条闸门命令并报告**它自己**的退出码（TODO-050）。 (~752 tok)
@@ -1767,7 +1787,7 @@
 ## pcs-backend/tests/
 
 - `conftest.py` — Sprint 1 + P2 共享测试 fixtures。 (~9339 tok)
-- `lane_guards.py` — **默认车道**的隔离守卫（P10-F · F2-T5）—— 一处真相源。 (~281 tok)
+- `lane_guards.py` — **车道守卫** —— 一处真相源。 (~755 tok)
 - `mutation.py` — 变异测试的元断言工具（用户 2026-10-09 审查引入；2026-10-13 扩充）。 (~1499 tok)
 - `test_audit_guard.py` — P7-7+ BLOCKER-3 guard 集成测试 — /equipment-deletion-audit 端点. (~1038 tok)
 - `test_audit_query.py` — F-P2-009 Sprint 3: Audit Query 后端测试 (Issue 5 错误路径 + Issue 7 混合 RBAC). (~3389 tok)
@@ -1899,6 +1919,7 @@
 - `test_no_direct_ai_sdk.py` — AI SDK 的**架构守卫**（P10-A · Task T14 · 评审 #7 修过）。 (~2063 tok)
 - `test_no_hand_rolled_for_update.py` — 行锁的**架构棘轮**：只有共用核心能写 `with_for_update()`（TODO-119）。 (~1922 tok)
 - `test_no_runtime_tests_path.py` — 架构守卫：**运行时代码不许去读 `tests/` 树**（TODO-212 / TODO-216）。 (~1906 tok)
+- `test_no_unguarded_real_db.py` — 棘轮：默认车道**不许**碰真库。 (~2450 tok)
 - `test_record_hash_invariant.py` — record_hash 不变式的**集合关系**契约（P9A-4 D0 · ADR-0048 §⑥）。 (~1536 tok)
 
 ## pcs-backend/tests/benchmarks/
@@ -1954,6 +1975,7 @@
 
 ## pcs-backend/tests/models/
 
+- `test_alembic_roundtrip.py` — P3.x SIM-39 / TODO-040: Alembic migration round-trip 单测（可逆段）。 (~1484 tok)
 - `test_nulls_not_distinct_pg.py` — `postgresql_nulls_not_distinct` 的**真库**守卫（PG 车道 · TODO-207）。 (~1049 tok)
 - `test_report_models.py` — P8 报表 4 张表的 ORM 契约。 (~439 tok)
 - `test_required_indexes_pg.py` — **两处缺索引的聚合查询**（TODO-143）—— 真库守卫（PG 车道）。 (~1422 tok)
