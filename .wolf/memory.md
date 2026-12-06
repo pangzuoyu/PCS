@@ -4933,3 +4933,21 @@
 | 10:28 | Created docs/solutions/workflow-patterns/ruff-e501-measures-display-width.md | — | ~399 |
 | 10:40 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-cleanup-batch9.md | — | ~1111 |
 | 10:45 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-todo-cleanup-batch9.md | expanded (+22 lines) | ~272 |
+| 12:13 | Created pcs-frontend/src/store/auth.ts | — | ~356 |
+| 12:13 | Created pcs-frontend/src/store/auth.ts | — | ~880 |
+| 12:13 | Created pcs-frontend/src/mocks/mode.ts | — | ~133 |
+| 12:13 | Edited pcs-frontend/src/main.tsx | added 1 import(s) | ~92 |
+| 12:13 | Edited pcs-frontend/src/pages/LoginPage.tsx | 5→5 lines | ~75 |
+| 12:14 | Edited pcs-frontend/src/pages/LoginPage.tsx | 3→6 lines | ~95 |
+| 12:14 | Created pcs-frontend/src/components/RequireAuth.tsx | — | ~652 |
+| 12:14 | Edited pcs-frontend/src/store/auth.ts | 8→13 lines | ~96 |
+| 12:15 | Edited pcs-frontend/src/components/RequireAuth.tsx | 3→2 lines | ~27 |
+| 12:15 | Created pcs-frontend/tests/store/mock_session.test.ts | — | ~629 |
+| 12:16 | Created pcs-frontend/tests/components/require_auth.test.tsx | — | ~855 |
+| 12:48 | Edited pcs-frontend/tests/components/require_auth.test.tsx | CSS: role, username | ~64 |
+| 12:53 | Created docs/solutions/frontend-issues/in-memory-token-session-cannot-survive-reload.md | — | ~884 |
+| 12:53 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-qa-cleanup-docstring-and-mock-session.md | — | ~1351 |
+| 12:57 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-qa-cleanup-docstring-and-mock-session.md | 12→15 lines | ~332 |
+| 12:57 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-qa-cleanup-docstring-and-mock-session.md | 16→17 lines | ~170 |
+| 13:07 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-qa-cleanup-docstring-and-mock-session.md | 6→6 lines | ~130 |
+| 13:07 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-06-qa-cleanup-docstring-and-mock-session.md | 17→16 lines | ~175 |

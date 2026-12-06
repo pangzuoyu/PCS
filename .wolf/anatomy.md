@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T02:45:23.549Z
-> Files: 1642 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T05:07:40.457Z
+> Files: 1649 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -194,6 +194,7 @@
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-5.md` — QA 报告 —— PCS 后端 · **TODO 清理批 5**（2026-12-02） (~652 tok)
 - `qa-report-pcs-backend-2026-12-02-todo-cleanup-6.md` — QA 报告 —— PCS 后端 · **TODO 清理批 6 + 批 7**（2026-12-02） (~1238 tok)
 - `qa-report-pcs-backend-2026-12-05-todo-229.md` — QA 报告 —— PCS 后端 · TODO-229 闭合批 (~1005 tok)
+- `qa-report-pcs-backend-2026-12-06-qa-cleanup-docstring-and-mock-session.md` — QA 报告 —— PCS 后端 + 前端 · 2026-12-06 · QA 遗留清理（docstring raw + mock 会话恢复） (~1341 tok)
 - `qa-report-pcs-backend-2026-12-06-todo-119.md` — QA 报告 —— PCS 后端 · TODO-119 闭合批 (~1713 tok)
 - `qa-report-pcs-backend-2026-12-06-todo-cleanup-batch8.md` — QA 报告 —— PCS 后端 · TODO 清理批 8 (~1052 tok)
 - `qa-report-pcs-backend-2026-12-06-todo-cleanup-batch9.md` — QA 报告 · pcs-backend · TODO 清理批 9（2026-12-06） (~1292 tok)
@@ -671,6 +672,7 @@
 
 ## docs/solutions/frontend-issues/
 
+- `in-memory-token-session-cannot-survive-reload.md` — token 只存内存 ⇒ 整页刷新必然掉登录 ⇒ 「恢复」要靠**不是凭据**的东西 (~829 tok)
 - `raw-fetch-bypasses-axios-token-interceptor.md` — 裸 `fetch` 绕开了 axios 拦截器 ⇒ 两条取数通道 ⇒ 只有一条被测过 (~503 tok)
 - `type-gate-only-covers-what-is-under-it.md` — 类型闸只管「**已经在闸下**的东西」⇒ ⇒ ⇒ 覆盖面要**另有一条**闸 (~780 tok)
 
@@ -2189,7 +2191,7 @@
 ## pcs-frontend/src/
 
 - `App.tsx` — router — renders form (~1733 tok)
-- `main.tsx` — Dev 环境挂载 MSW worker；prod 构建时本 if 块被 tree-shake 移除 (~283 tok)
+- `main.tsx` — Dev 环境挂载 MSW worker；prod 构建时本 if 块被 tree-shake 移除 (~280 tok)
 - `vite-env.d.ts` — 是否挂 MSW（评审 #23 · 2026-11-12）。 (~196 tok)
 
 ## pcs-frontend/src/api/
@@ -2221,6 +2223,7 @@
 ## pcs-frontend/src/components/
 
 - `ProjectCreateForm.tsx` — 建项目表单（P10-K · W-6c）—— **项目页与向导共用**。 (~1700 tok)
+- `RequireAuth.tsx` — 登录闸：没有 token ⇒ 跳 `/login`。 (~637 tok)
 
 ## pcs-frontend/src/components/common/
 
@@ -2268,6 +2271,7 @@
 - `changeNotices.ts` — 变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。 (~1166 tok)
 - `handlers.ts` — MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16） (~18783 tok)
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1436 tok)
+- `mode.ts` — **mock 通道**的判定（一处真相源）。 (~133 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 的 MSW handlers + fixtures（b10–b12 / c6）。 (~3384 tok)
 - `signatureMatrices.ts` — 签署矩阵的 seed + MSW handlers（TODO-079 · P9A-DLV-011 T3 的前端）。 (~1919 tok)
 - `signFlow.ts` — 签署流程 + ADMIN 的 MSW handlers（P9B-2 · T10）。 (~4758 tok)
@@ -2288,7 +2292,7 @@
 ## pcs-frontend/src/pages/
 
 - `DashboardPage.tsx` — DashboardPage (~584 tok)
-- `LoginPage.tsx` — MOCK_ACCOUNTS — renders form (~808 tok)
+- `LoginPage.tsx` — MOCK_ACCOUNTS — renders form (~857 tok)
 - `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~5519 tok)
 
 ## pcs-frontend/src/pages/admin/
@@ -2392,6 +2396,7 @@
 
 ## pcs-frontend/src/store/
 
+- `auth.ts` — Zustand auth store 形状（双 token + 用户身份 + setSession 写入 + clear 清理）。 (~933 tok)
 - `degradation.ts` — 降级横幅的全局状态（P9B-1 · SPEC §6.21 P9A-LCK-004）。 (~182 tok)
 - `projectScope.ts` — 项目作用域 store（P10-H · T1 · TODO-194）。 (~1542 tok)
 
@@ -2417,6 +2422,10 @@
 - `records_api.test.ts` — 记录域 API 客户端的**请求契约**（P9B-1 Task T1）。 (~1821 tok)
 - `session_over_codes.test.ts` — 401「会话结束码」白名单（P9B-4 评审 #1）。 (~1244 tok)
 - `signature_matrices_api.test.ts` — 签署矩阵管理 API 客户端的**请求契约**（TODO-079 · P9A-DLV-011 T3 的前端）。 (~1650 tok)
+
+## pcs-frontend/tests/components/
+
+- `require_auth.test.tsx` — `RequireAuth` —— 登录闸 + dev 的 **mock 会话恢复**（2026-12-06）。 (~869 tok)
 
 ## pcs-frontend/tests/components/common/
 
@@ -2553,6 +2562,10 @@
 - `definitionBody.test.ts` — 定义体 ⇄ 编辑态转换的单测。 (~3334 tok)
 - `filterTreeNodeIdentity.test.ts` — 过滤条件行必须有**稳定身份**，不能拿数组下标当 React key（评审 #26）。 (~1034 tok)
 - `missingSourceNotFabricated.test.ts` — 缺 `source` 的条件**不得被伪造**成 `EQUIP_LIST` —— 评审 #30。 (~767 tok)
+
+## pcs-frontend/tests/store/
+
+- `mock_session.test.ts` — dev-only mock 会话标记（2026-12-06）。 (~629 tok)
 
 ## pcs-frontend/tests/types/
 
