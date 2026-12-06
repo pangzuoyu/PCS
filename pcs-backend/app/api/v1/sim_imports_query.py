@@ -93,6 +93,8 @@ class SimImportDetailResponse(BaseModel):
     source_file_name: str
     convergence_status: str | None
     banner_version: str | None
+    #: Excel 模板版本（TODO-034）⇒ None = 没标版本（存量文件 / PRO/II 导入）
+    template_version: str | None
     created_at: datetime
     created_by: uuid.UUID
     committed_at: datetime | None
@@ -174,6 +176,7 @@ def _to_detail(imp: SimImport) -> SimImportDetailResponse:
         source_file_name=imp.source_file_name,
         convergence_status=imp.convergence_status,
         banner_version=imp.banner_version,
+        template_version=imp.template_version,
         created_at=imp.created_at,
         created_by=imp.created_by,
         committed_at=imp.committed_at,

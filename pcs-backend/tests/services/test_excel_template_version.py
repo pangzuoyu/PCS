@@ -1,0 +1,314 @@
+"""TODO-034：Excel 模板版本管理（parser + 模板 + service 三层）。
+
+## 本文件钉的规则
+
+1. **模板能导进去**（回归真实缺陷）：`generate_excel_template()` 产物的表头
+   **必须**覆盖 parser 的必填列 ⇒ ⇒ ⇒ 否则「下载 → 上传」必 422。
+   ⚠️ 缺陷实测：模板发的是 `Temperature (°C)` / `Component Name (alias ok)`
+   ⇒ parser 要 `Temp (°C)` / `Component Name` ⇒ ⇒ ⇒ **模板导不进去**。
+2. **存量文件继续可导**（附录 A 口径的列名**也认**）⇒ ⇒ ⇒ 兼容存量用户文件。
+3. **版本从文件里读**（「模板信息」sheet）⇒ ⇒ ⇒ 请求体改不了版本。
+4. **版本不匹配 ⇒ 422 + 明确错误码**；**无版本 ⇒ 警告但接受**（存量文件没版本 sheet）。
+5. **版本落库**（`sim_imports.template_version`）⇒ ⇒ ⇒ 可审计。
+"""
+from __future__ import annotations
+
+import uuid
+from pathlib import Path
+
+import pytest
+import pytest_asyncio
+from openpyxl import Workbook, load_workbook
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.project import Project, Workspace
+from app.services.excel_parser import (
+    COMPONENT_COL_MASS,
+    COMPONENT_COL_MOLE,
+    COMPONENT_COL_NAME,
+    COMPONENT_COL_STREAM,
+    REQUIRED_STREAM_COLS,
+    parse_excel_file,
+)
+from app.services.exceptions import PcsError
+from app.services.import_service import (
+    STREAM_TEMPLATE_VERSION,
+    ImportService,
+    generate_excel_template,
+)
+
+# spec §2.2（parser 实现的口径）
+_SHEET1_ROWS = [
+    list(REQUIRED_STREAM_COLS),
+    ["S-101", 80.0, 200.0, "L", 1000.0, 50.0, "test"],
+]
+_SHEET2_ROWS = [
+    [COMPONENT_COL_STREAM, COMPONENT_COL_NAME, COMPONENT_COL_MOLE, COMPONENT_COL_MASS],
+    ["S-101", "H2O", 1.0, ""],
+]
+
+
+def _build_xlsx(
+    path: Path,
+    *,
+    sheet1: list[list] | None = None,
+    sheet2: list[list] | None = None,
+    version: str | None = None,
+    version_sheet: bool = False,
+) -> None:
+    """构造 xlsx。
+
+    ⚠️ `version` **只在** `version_sheet=True` 时写进「模板信息」sheet
+    ⇒ ⇒ ⇒ 「有版本」与「没有版本 sheet」是**两种不同的文件形态**（要分别测）。
+    """
+    wb = Workbook()
+    ws1 = wb.active
+    ws1.title = "物流列表"
+    for row in sheet1 or []:
+        ws1.append(row)
+    ws2 = wb.create_sheet("组分组成")
+    for row in sheet2 or []:
+        ws2.append(row)
+    if version_sheet:
+        ws3 = wb.create_sheet("模板信息")
+        ws3.append(["template_version", version if version is not None else ""])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(path)
+
+
+@pytest_asyncio.fixture
+async def make_project(db: AsyncSession):
+    async def _make() -> Project:
+        ws = Workspace(workspace_type="FORMAL", name=f"ws-{uuid.uuid4().hex[:8]}")
+        db.add(ws)
+        await db.flush()
+        proj = Project(
+            project_no=f"P-{uuid.uuid4().hex[:8]}",
+            project_name="测试项目",
+            owner_company="测试业主",
+            location="测试地点",
+            project_type="CHEMICAL",
+            design_phase="FEED",
+            unit_system="SI",
+            workspace_id=ws.workspace_id,
+        )
+        db.add(proj)
+        await db.commit()
+        return proj
+
+    return _make
+
+
+# ---------------------------------------------------------------------------
+# ① 模板 ↔ parser 契约（**这条是真实缺陷的回归**）
+# ---------------------------------------------------------------------------
+
+
+def test_generated_template_headers_cover_parser_required_cols(tmp_path):
+    """模板表头 **必须** 覆盖 parser 的必填列（否则模板导不进去）。"""
+    p = tmp_path / "tpl.xlsx"
+    p.write_bytes(generate_excel_template())
+    wb = load_workbook(p, read_only=True, data_only=True)
+    try:
+        s1 = {_norm(h) for h in next(wb["物流列表"].iter_rows(values_only=True))}
+        s2 = {_norm(h) for h in next(wb["组分组成"].iter_rows(values_only=True))}
+    finally:
+        wb.close()
+    missing1 = [c for c in REQUIRED_STREAM_COLS if c not in s1]
+    missing2 = [
+        c
+        for c in (COMPONENT_COL_STREAM, COMPONENT_COL_NAME, COMPONENT_COL_MOLE, COMPONENT_COL_MASS)
+        if c not in s2
+    ]
+    assert not missing1, f"模板 Sheet 1 缺 parser 必填列：{missing1}"
+    assert not missing2, f"模板 Sheet 2 缺 parser 必填列：{missing2}"
+
+
+def _norm(h: object) -> str:
+    return str(h or "").strip()
+
+
+def test_generated_template_round_trips_through_parser(tmp_path):
+    """**往返**：模板 → 填一行数据 → parser ⇒ ⇒ ⇒ 能解析出物流 + 组分。
+
+    ⚠️ 这一条**在缺陷修复前是红的**：模板表头对不上 ⇒ ⇒ ⇒
+    parser 直接抛 `Sheet 1 missing required column(s)`。
+    """
+    p = tmp_path / "roundtrip.xlsx"
+    p.write_bytes(generate_excel_template())
+    wb = load_workbook(p)
+    wb["物流列表"].append(["S-101", "P-1", 80.0, 200.0, "L", 1000.0, 50.0, "test"])
+    wb["组分组成"].append(["S-101", "H2O", 1.0, ""])
+    wb.save(p)
+
+    r = parse_excel_file(p)
+    assert len(r.streams) == 1
+    assert r.streams[0].tag == "S-101"
+    assert r.streams[0].composition == {"WATER": 1.0}
+    # 温度 °C → K
+    assert r.streams[0].temperature_k == pytest.approx(353.15)
+
+
+def test_generated_template_carries_version_sheet(tmp_path):
+    """模板带「模板信息」sheet ⇒ 版本 = 当前常量。"""
+    p = tmp_path / "tpl2.xlsx"
+    p.write_bytes(generate_excel_template())
+    wb = load_workbook(p, read_only=True, data_only=True)
+    try:
+        assert "模板信息" in wb.sheetnames
+        rows = list(wb["模板信息"].iter_rows(values_only=True))
+    finally:
+        wb.close()
+    assert rows[0][0] == "template_version"
+    assert str(rows[0][1]) == STREAM_TEMPLATE_VERSION
+
+
+# ---------------------------------------------------------------------------
+# ② 版本读取（parser）
+# ---------------------------------------------------------------------------
+
+
+def test_parser_reads_template_version(tmp_path):
+    p = tmp_path / "v1.xlsx"
+    _build_xlsx(
+        p, sheet1=_SHEET1_ROWS, sheet2=_SHEET2_ROWS,
+        version=STREAM_TEMPLATE_VERSION, version_sheet=True,
+    )
+    r = parse_excel_file(p)
+    assert r.template_version == STREAM_TEMPLATE_VERSION
+
+
+def test_parser_version_none_when_no_version_sheet(tmp_path):
+    p = tmp_path / "nov.xlsx"
+    _build_xlsx(p, sheet1=_SHEET1_ROWS, sheet2=_SHEET2_ROWS)
+    r = parse_excel_file(p)
+    assert r.template_version is None
+
+
+def test_parser_version_none_when_version_cell_empty(tmp_path):
+    """版本 sheet 在但值是空 ⇒ **仍然算「没标版本」**（不猜）。"""
+    p = tmp_path / "emptyv.xlsx"
+    _build_xlsx(p, sheet1=_SHEET1_ROWS, sheet2=_SHEET2_ROWS, version="", version_sheet=True)
+    r = parse_excel_file(p)
+    assert r.template_version is None
+
+
+# ---------------------------------------------------------------------------
+# ③ 别名兼容（附录 A 口径的存量文件继续可导）
+# ---------------------------------------------------------------------------
+
+
+def test_parser_accepts_appendix_a_column_names(tmp_path):
+    """存量文件（`Temperature (°C)` / `Component Name (alias ok)`）⇒ **照样能导**。"""
+    p = tmp_path / "legacy.xlsx"
+    _build_xlsx(
+        p,
+        sheet1=[
+            ["Stream Name", "Stream No", "Temperature (°C)", "Pressure (kPa)", "Phase",
+             "Total Mass Flow (kg/h)", "Total Molar Flow (kmol/h)", "Description"],
+            ["S-101", "P-1", 80.0, 200.0, "L", 1000.0, 50.0, "test"],
+        ],
+        sheet2=[
+            ["Stream Name", "Component Name (alias ok)", "Mole Fraction", "Mass Flow (kg/h)"],
+            ["S-101", "H2O", 1.0, ""],
+        ],
+    )
+    r = parse_excel_file(p)
+    assert len(r.streams) == 1
+    assert r.streams[0].tag == "S-101"
+    assert r.streams[0].temperature_k == pytest.approx(353.15)
+    assert r.streams[0].composition == {"WATER": 1.0}
+
+
+# ---------------------------------------------------------------------------
+# ④ service 层：版本校验 + 落库
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_preview_stateful_rejects_version_mismatch(db, make_project, tmp_path):
+    """版本 ≠ 常量 ⇒ **抛 PcsError(422)**，错误码 = `STREAM_TEMPLATE_VERSION_MISMATCH`。"""
+    proj = await make_project()
+    p = tmp_path / "bad.xlsx"
+    _build_xlsx(
+        p, sheet1=_SHEET1_ROWS, sheet2=_SHEET2_ROWS,
+        version="999", version_sheet=True,
+    )
+    with pytest.raises(PcsError) as exc:
+        await ImportService.preview_excel_stateful(
+            db,
+            project_id=proj.project_id,
+            workspace_id=proj.workspace_id,
+            path=p,
+            source_file_name="bad.xlsx",
+            actor=uuid.uuid4(),
+        )
+    assert exc.value.code == "STREAM_TEMPLATE_VERSION_MISMATCH"
+    assert exc.value.status == 422
+
+
+@pytest.mark.asyncio
+async def test_preview_stateful_accepts_missing_version_with_warning(
+    db, make_project, tmp_path
+):
+    """无版本 ⇒ **不抛**，warnings 里点名「未标注模板版本」。"""
+    proj = await make_project()
+    p = tmp_path / "nov.xlsx"
+    _build_xlsx(p, sheet1=_SHEET1_ROWS, sheet2=_SHEET2_ROWS)
+    result = await ImportService.preview_excel_stateful(
+        db,
+        project_id=proj.project_id,
+        workspace_id=proj.workspace_id,
+        path=p,
+        source_file_name="nov.xlsx",
+        actor=uuid.uuid4(),
+    )
+    warnings = result["preview"]["warnings"]
+    assert any("未标注模板版本" in w for w in warnings), warnings
+
+
+@pytest.mark.asyncio
+async def test_preview_stateful_persists_template_version(db, make_project, tmp_path):
+    """版本**落库**（可审计）。"""
+    proj = await make_project()
+    p = tmp_path / "v1.xlsx"
+    _build_xlsx(
+        p, sheet1=_SHEET1_ROWS, sheet2=_SHEET2_ROWS,
+        version=STREAM_TEMPLATE_VERSION, version_sheet=True,
+    )
+    result = await ImportService.preview_excel_stateful(
+        db,
+        project_id=proj.project_id,
+        workspace_id=proj.workspace_id,
+        path=p,
+        source_file_name="v1.xlsx",
+        actor=uuid.uuid4(),
+    )
+    await db.commit()
+    from app.models.sim_import import SimImport
+
+    row = await db.get(SimImport, result["import_id"])
+    assert row is not None
+    assert row.template_version == STREAM_TEMPLATE_VERSION
+
+
+@pytest.mark.asyncio
+async def test_preview_stateful_persists_none_for_unversioned(db, make_project, tmp_path):
+    """无版本文件 ⇒ 落库 **None**（不是「假装是 1」）。"""
+    proj = await make_project()
+    p = tmp_path / "nov2.xlsx"
+    _build_xlsx(p, sheet1=_SHEET1_ROWS, sheet2=_SHEET2_ROWS)
+    result = await ImportService.preview_excel_stateful(
+        db,
+        project_id=proj.project_id,
+        workspace_id=proj.workspace_id,
+        path=p,
+        source_file_name="nov2.xlsx",
+        actor=uuid.uuid4(),
+    )
+    await db.commit()
+    from app.models.sim_import import SimImport
+
+    row = await db.get(SimImport, result["import_id"])
+    assert row is not None
+    assert row.template_version is None

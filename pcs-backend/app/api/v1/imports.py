@@ -203,6 +203,13 @@ async def preview_excel(
                 source_file_name=file_xlsx.filename or "streams.xlsx",
                 actor=user.user_id,
             )
+        except PcsError as e:
+            # ⚠️ **必须显式接住**（TODO-034）：`preview_excel_stateful` 会抛
+            # `PcsError(code="STREAM_TEMPLATE_VERSION_MISMATCH", status=422)`
+            # ⇒ ⇒ ⇒ 而下面只 catch 了 `ValueError` / `FileNotFoundError`
+            # ⇒ ⇒ ⇒ **漏掉它 ⇒ 未捕获异常 ⇒ 500**（不是 422）⇒ ⇒ ⇒ 客户端
+            # **看不到错误码** ⇒ ⇒ ⇒ 前端只能显示「服务器错误」。
+            raise _to_http(e) from e
         except ValueError as e:
             raise CorePcsError(
                 code="SIM_IMPORT_PARSE_ERROR",
