@@ -9,13 +9,10 @@
 """
 from __future__ import annotations
 
-import uuid
-
 import jwt as pyjwt
 import pytest
 
-from app.core.config import Settings, get_settings
-from app.core.errors import PcsError
+from app.core.config import get_settings
 from app.core.security import (
     create_access_token,
     create_refresh_token,
@@ -23,7 +20,15 @@ from app.core.security import (
 )
 from app.services.ldap_client import LdapAuthError, resolve_role
 
-_ALLOWED_ROLES = {"DESIGNER", "PROCESS_CONTROLLER", "REVIEWER", "APPROVER", "SYSTEM_ADMIN", "VIEWER", "CHECKER"}
+_ALLOWED_ROLES = {
+    "DESIGNER",
+    "PROCESS_CONTROLLER",
+    "REVIEWER",
+    "APPROVER",
+    "SYSTEM_ADMIN",
+    "VIEWER",
+    "CHECKER",
+}
 
 
 @pytest.fixture

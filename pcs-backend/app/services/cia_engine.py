@@ -36,9 +36,8 @@ from app.models.equipment import EquipmentList
 from app.models.system import DataLineage
 from app.services.audit_service import AuditService
 from app.services.events import emit_event, has_listener, register_listener
-from app.services.state_machine import InvalidTransition, RoleForbidden
 from app.services.lineage import LineageTracker, _compute_hash
-from app.services.state_machine import StateMachineService
+from app.services.state_machine import InvalidTransition, RoleForbidden, StateMachineService
 
 # MVP 阶段纳入 CIA 扫描的 record 类型
 CIA_TRACKED_TYPES: tuple[str, ...] = ("PipingResult",)

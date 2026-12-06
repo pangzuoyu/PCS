@@ -9,12 +9,10 @@
 """
 from __future__ import annotations
 
-import json
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime
 
 import pytest
-from sqlalchemy import insert
 
 from app.core.security import create_access_token
 from app.models.equipment import EquipmentDeletionAudit
@@ -65,7 +63,7 @@ async def _insert_audit_log(
         resource_type=resource_type,
         resource_id=resource_id,
         detail_json=detail_json or {},
-        occurred_at=occurred_at or datetime.now(timezone.utc),
+        occurred_at=occurred_at or datetime.now(UTC),
     )
     db.add(row)
     await db.flush()
@@ -204,9 +202,8 @@ class TestAuditLogsEndpoint:
         拿到的是残缺数据。`audit_id` 决胜列（audit.py:87）钉住全序。
         断言：两页不相交、并集 = 全集。
         """
-        from datetime import timezone
 
-        same = datetime(2026, 10, 27, 12, 0, 0, tzinfo=timezone.utc)
+        same = datetime(2026, 10, 27, 12, 0, 0, tzinfo=UTC)
         for i in range(5):
             await _insert_audit_log(db, resource_id=f"tie-{i}", occurred_at=same)
         await db.commit()

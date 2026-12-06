@@ -108,7 +108,7 @@ async def _probe_database() -> ComponentStatus:
     started = time.perf_counter()
     try:
         ok = await asyncio.wait_for(check_database_async(), timeout=_DB_PROBE_TIMEOUT)
-    except asyncio.TimeoutError:
+    except TimeoutError:
         return ComponentStatus(
             status="down",
             detail=f"DB 探测超时（>{_DB_PROBE_TIMEOUT:g}s）",
@@ -198,7 +198,7 @@ async def _probe_redis_and_queue() -> tuple[ComponentStatus, QueueStatus]:
             status="ok",
             latency_ms=round((time.perf_counter() - started) * 1000, 2),
         )
-    except asyncio.TimeoutError:
+    except TimeoutError:
         redis_status = ComponentStatus(
             status="down",
             detail=f"Redis 探测超时（>{_REDIS_PROBE_TIMEOUT:g}s）",

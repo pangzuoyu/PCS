@@ -22,6 +22,8 @@ import uuid
 from enum import Enum
 from typing import Any
 
+from pydantic import BaseModel, Field
+
 from app.models.enums import (
     StreamDataMode,
     StreamPhase,
@@ -29,8 +31,6 @@ from app.models.enums import (
     StreamSource,
     StreamSourceType,
 )
-
-from pydantic import BaseModel, Field
 
 
 class StreamCaseType(str, Enum):
@@ -93,7 +93,13 @@ class StreamBase(BaseModel):
         ),
     )
     temp: float | None = Field(None, description="温度 °C")
-    press: float | None = Field(None, description="压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4 `pressure_mpag → press`；后端其余压力字段一律 MPaG）")
+    press: float | None = Field(
+        None,
+        description=(
+            "压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4"
+            " `pressure_mpag → press`；后端其余压力字段一律 MPaG）"
+        ),
+    )
     mass_flow: float | None = Field(None, description="质量流量 kg/h")
     molar_flow: float | None = Field(None, description="摩尔流量 kmol/h")
     volumetric_flow: float | None = Field(None, description="标准体积流量 m³/h")
@@ -302,7 +308,13 @@ class StreamUpdate(BaseModel):
     description: str | None = Field(None, max_length=500, description="物流描述")
     phase: StreamPhase | None = Field(None, description="主相态")
     temp: float | None = Field(None, description="温度 °C")
-    press: float | None = Field(None, description="压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4 `pressure_mpag → press`；后端其余压力字段一律 MPaG）")
+    press: float | None = Field(
+        None,
+        description=(
+            "压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4"
+            " `pressure_mpag → press`；后端其余压力字段一律 MPaG）"
+        ),
+    )
     mass_flow: float | None = Field(None, description="质量流量 kg/h")
     molar_flow: float | None = Field(None, description="摩尔流量 kmol/h")
     actual_vol_flow: float | None = Field(None, description="工况体积流量 m³/h")
@@ -361,7 +373,13 @@ class StreamStatePointBase(BaseModel):
         ..., description="状态点级工况：NORMAL/MIN/MAX/ALTERNATE"
     )
     temp: float = Field(..., description="温度 °C")
-    press: float = Field(..., description="压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4 `pressure_mpag → press`；后端其余压力字段一律 MPaG）")
+    press: float = Field(
+        ...,
+        description=(
+            "压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4"
+            " `pressure_mpag → press`；后端其余压力字段一律 MPaG）"
+        ),
+    )
     phase: StreamPhase = Field(..., description="相态（与 Stream.phase 同一词表）")
     vapor_fraction: float | None = Field(None, ge=0.0, le=1.0, description="气相分率")
     mass_flow: float = Field(..., description="质量流量 kg/h")
@@ -395,7 +413,13 @@ class StreamStatePointUpdate(BaseModel):
     state_label: str | None = Field(None, min_length=1, max_length=50, description="状态点标签")
     case_type: StatePointCaseType | None = Field(None, description="状态点级工况")
     temp: float | None = Field(None, description="温度 °C")
-    press: float | None = Field(None, description="压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4 `pressure_mpag → press`；后端其余压力字段一律 MPaG）")
+    press: float | None = Field(
+        None,
+        description=(
+            "压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4"
+            " `pressure_mpag → press`；后端其余压力字段一律 MPaG）"
+        ),
+    )
     mass_flow: float | None = Field(None, description="质量流量 kg/h")
     source_type: StreamSourceType | None = Field(None, description="来源类型")
 

@@ -30,9 +30,10 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Sequence
+from typing import Any
 
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -584,11 +585,12 @@ class DefinitionService:
 
         ## 职责分离（**人裁决 2026-11-18 · TODO-172 / TODO-178**）
 
-        | # | 裁决 | 这里怎么落 |
-        |---|---|---|
-        | ① | **审核者不能审自己创建的** | `created_by == actor` ⇒ ⇒ **403** `REPORT_DEFINITION_SELF_REVIEW_FORBIDDEN` |
-        | ② | **审核者需要对定义的项目有授权** | `project_id` 非空 ⇒ ⇒ 查 `user_projects` ⇒ ⇒ 无授权 ⇒ ⇒ **404** |
-        | ③ | **允许公司级审核者** | `project_id IS NULL`（公司级模板）⇒ ⇒ **不做项目判定** ⇒ ⇒ 任何审核角色（且非创建人）都能审 |
+        - ① **审核者不能审自己创建的** ⇒ ⇒ `created_by == actor`
+          ⇒ ⇒ **403** `REPORT_DEFINITION_SELF_REVIEW_FORBIDDEN`
+        - ② **审核者需要对定义的项目有授权** ⇒ ⇒ `project_id` 非空
+          ⇒ ⇒ 查 `user_projects` ⇒ ⇒ 无授权 ⇒ ⇒ **404**
+        - ③ **允许公司级审核者** ⇒ ⇒ `project_id IS NULL`（公司级模板）
+          ⇒ ⇒ **不做项目判定** ⇒ ⇒ 任何审核角色（且非创建人）都能审
 
         ⚠️ **① 放在 service 层**（不是端点层）⇒ ⇒ 端点漏调一次就绕过
         ⇒ ⇒ ⇒ 而这正是 TODO-178 的根因（断言在、但不敏感于缺陷）。
@@ -668,7 +670,7 @@ class DefinitionService:
                      actor_user_id: uuid.UUID,
                      actor_roles: Sequence[str] | None = None,
                      actor_username: str | None = None,
-                     reason: str) -> "RejectOutcome":
+                     reason: str) -> RejectOutcome:
         """**打回**一份草稿（P10-J · T2 · TODO-197b · 2026-11-24 人裁）。
 
         ## ⚠️ **状态不变** —— 只加「被退回」标记
@@ -680,14 +682,17 @@ class DefinitionService:
 
         ## 判定顺序（**照抄 `publish()`** ⇒ ⇒ ⇒ 同一族动作同一套口径）
 
-        | # | 判定 | 错误码 | 状态码 |
-        |---|---|---|---|
-        | 1 | 定义不存在 | `REPORT_DEFINITION_NOT_FOUND` | 404 |
-        | 2 | **禁自审**（创建人自己不能打回自己的）| `REPORT_DEFINITION_SELF_REVIEW_FORBIDDEN` | 403 |
-        | 3 | 项目级 ⇒ 打回者要**对该项目有授权** | `REPORT_DEFINITION_NOT_FOUND`（**逐字同形**）| 404 |
-        | 4 | `CREATOR_ONLY` ⇒ 不能由他人打回 | `REPORT_DEFINITION_NOT_SHAREABLE` | 403 |
-        | 5 | 不是 `DRAFT` | `REPORT_DEFINITION_STATE` / `..._OBSOLETE` | 409 |
-        | 6 | **已经打过回** ⇒ 不静默覆盖 | `REPORT_DEFINITION_ALREADY_REJECTED` | 409 |
+        - 1 定义不存在 ⇒ `REPORT_DEFINITION_NOT_FOUND` ⇒ 404
+        - 2 **禁自审**（创建人自己不能打回自己的）
+          ⇒ `REPORT_DEFINITION_SELF_REVIEW_FORBIDDEN` ⇒ 403
+        - 3 项目级 ⇒ 打回者要**对该项目有授权**
+          ⇒ `REPORT_DEFINITION_NOT_FOUND`（**逐字同形**）⇒ 404
+        - 4 `CREATOR_ONLY` ⇒ 不能由他人打回
+          ⇒ `REPORT_DEFINITION_NOT_SHAREABLE` ⇒ 403
+        - 5 不是 `DRAFT`
+          ⇒ `REPORT_DEFINITION_STATE` / `..._OBSOLETE` ⇒ 409
+        - 6 **已经打过回** ⇒ 不静默覆盖
+          ⇒ `REPORT_DEFINITION_ALREADY_REJECTED` ⇒ 409
 
         ⚠️ **② 先于状态判定** ⇒ ⇒ ⇒ 不让无权者靠「这条已被打回了吗」探状态
         （与 `publish()` 同款：先判身份，后判状态）。

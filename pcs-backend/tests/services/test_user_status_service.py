@@ -121,7 +121,7 @@ def test_shared_predicate_only_rejects_the_disabled_literal(status, expected):
 
 def test_shared_predicate_is_used_by_the_per_request_path():
     """每请求路径（actor 层）走共享谓词。"""
-    from app.services.user_status_service import is_account_disabled, is_disabled_status
+    from app.services.user_status_service import is_account_disabled
 
     src = Path(is_account_disabled.__code__.co_filename).read_text(encoding="utf-8")
     assert "is_disabled_status" in src, "每请求路径没走共享谓词"

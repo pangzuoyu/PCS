@@ -41,7 +41,7 @@ from __future__ import annotations
 import uuid as _uuid
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Annotated, Any, Literal, get_args
+from typing import Annotated, Any, get_args
 from uuid import UUID
 
 import jwt as _jwt

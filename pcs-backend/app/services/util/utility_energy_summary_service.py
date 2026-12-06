@@ -41,7 +41,7 @@ from app.models.util import (
 )
 
 # F-P1-002 fix: 5-min TTL 缓存 (仿 _compound_config_cache 异步版)
-from app.services._async_ttl_cache import clear_all_caches, get_or_reload_async  # noqa: E402
+from app.services._async_ttl_cache import get_or_reload_async  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -413,7 +413,8 @@ async def _get_factors_by_classification(
         if r.energy_type == "ELECTRICITY":
             key = r.value_type  # EQUIVALENT / EQUIVALENT_VALUE
         elif r.energy_type in ("FUEL_GAS", "INSTRUMENT_AIR"):
-            key = r.sub_type  # OILFIELD_GAS / GASFIELD_GAS / REFINERY_FUEL_GAS / PURIFIED / NON_PURIFIED
+            # OILFIELD_GAS / GASFIELD_GAS / REFINERY_FUEL_GAS / PURIFIED / NON_PURIFIED
+            key = r.sub_type
         elif r.energy_type == "STEAM":
             key = r.pressure_level  # 9 档
         elif r.energy_type == "WATER":
@@ -493,7 +494,8 @@ def _get_factor_with_classification(
         factors: 全 R1 系数 dict (含分类字段)
         energy_type: 必填 (ELECTRICITY/STEAM/WATER/...)
         value_type: ELECTRICITY 用 (EQUIVALENT/EQUIVALENT_VALUE)
-        sub_type: FUEL_GAS/INSTRUMENT_AIR 用 (OILFIELD_GAS/GASFIELD_GAS/REFINERY_FUEL_GAS/PURIFIED/NON_PURIFIED)
+        sub_type: FUEL_GAS/INSTRUMENT_AIR 用
+            (OILFIELD_GAS/GASFIELD_GAS/REFINERY_FUEL_GAS/PURIFIED/NON_PURIFIED)
         pressure_level: STEAM 用 (9 档)
         water_type: WATER 用 (9 类)
 

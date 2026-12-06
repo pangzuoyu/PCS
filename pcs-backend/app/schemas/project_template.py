@@ -127,7 +127,7 @@ class ProjectTemplateConfigMutuallyExclusiveError(ValueError):
 # ⚠️ **为什么互斥**：`SignatureMatrixBinding` 的 docstring 明写
 #   「**与 record_approval 互斥（用其一即可）**」
 #   ⇒ ⇒ ⇒ 两个都填 ⇒ ⇒ ⇒ 「该谁签」有**两个答案** ⇒ ⇒ ⇒ 后签名优先。
-def _assert_record_approval_exclusive(cfg: "ProjectTemplateConfig") -> "ProjectTemplateConfig":
+def _assert_record_approval_exclusive(cfg: ProjectTemplateConfig) -> ProjectTemplateConfig:
     if cfg.record_approval is not None and cfg.signature_matrix is not None:
         raise ProjectTemplateConfigMutuallyExclusiveError(
             "record_approval 与 signature_matrix **互斥**（用其一即可）"

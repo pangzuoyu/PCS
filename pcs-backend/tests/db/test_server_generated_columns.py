@@ -39,9 +39,9 @@ import uuid
 
 import pytest
 from sqlalchemy import inspect
+from sqlalchemy.exc import MissingGreenlet
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.db.base import Base
 from app.models.report import ReportDefinition
 
 
@@ -50,8 +50,18 @@ def _row(name: str = "原始名字") -> ReportDefinition:
         def_id=uuid.uuid4(), project_id=None, name=name, category="c",
         description="", output_format="pdf", max_rows=100,
         version="0.1.0", status="DRAFT", shared_with="ALL_USERS",
-        definition_json={"DataSources": [{"source": "EQUIP_LIST"}],
-         "SelectedFields": [{"source": "EQUIP_LIST", "field": "tag_number", "alias": "位号", "order": 0, "visible": True}]},
+        definition_json={
+            "DataSources": [{"source": "EQUIP_LIST"}],
+            "SelectedFields": [
+                {
+                    "source": "EQUIP_LIST",
+                    "field": "tag_number",
+                    "alias": "位号",
+                    "order": 0,
+                    "visible": True,
+                }
+            ],
+        },
     )
 
 
@@ -101,7 +111,7 @@ async def test_expire_on_flush_false_does_not_help_server_generated_columns(
         assert "updated_at" in inspect(row).expired_attributes, \
             ("`updated_at` 没有被标记 expired —— SQLAlchemy 的行为变了？"
              "若真如此，本文件关于「必须 refresh」的论证需要重新审视。")
-        with pytest.raises(Exception):
+        with pytest.raises(MissingGreenlet):
             _ = row.updated_at          # MissingGreenlet
 
 
@@ -140,8 +150,18 @@ async def test_definition_service_update_does_not_trip_missinggreenlet(db_sessio
     created = await svc.create(
         name="QA 名字", category="c", description="",
         output_format="pdf", shared_with="ALL_USERS",
-        definition_json={"DataSources": [{"source": "EQUIP_LIST"}],
-         "SelectedFields": [{"source": "EQUIP_LIST", "field": "tag_number", "alias": "位号", "order": 0, "visible": True}]},
+        definition_json={
+            "DataSources": [{"source": "EQUIP_LIST"}],
+            "SelectedFields": [
+                {
+                    "source": "EQUIP_LIST",
+                    "field": "tag_number",
+                    "alias": "位号",
+                    "order": 0,
+                    "visible": True,
+                }
+            ],
+        },
         user_id=user_id,
     )
 
@@ -149,8 +169,18 @@ async def test_definition_service_update_does_not_trip_missinggreenlet(db_sessio
         def_id=created.def_id, user_id=user_id,
         name="改过的名字", category="c", description="",
         output_format="pdf", max_rows=100, shared_with="ALL_USERS",
-        definition_json={"DataSources": [{"source": "EQUIP_LIST"}],
-         "SelectedFields": [{"source": "EQUIP_LIST", "field": "tag_number", "alias": "位号", "order": 0, "visible": True}]},
+        definition_json={
+            "DataSources": [{"source": "EQUIP_LIST"}],
+            "SelectedFields": [
+                {
+                    "source": "EQUIP_LIST",
+                    "field": "tag_number",
+                    "alias": "位号",
+                    "order": 0,
+                    "visible": True,
+                }
+            ],
+        },
     )
 
     assert updated.name == "改过的名字"

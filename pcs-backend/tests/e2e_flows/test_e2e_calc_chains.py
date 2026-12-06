@@ -41,7 +41,9 @@ async def test_e2e_003_pipe_calc_chain_populates_the_pipe_class_table(
     before = await e2e_client.get("/api/v1/pipe-classes", headers=headers)
     assert before.status_code == 200, f"读管级列表失败：{before.status_code}"
     before_rows = before.json()
-    before_count = len(before_rows if isinstance(before_rows, list) else before_rows.get("items", []))
+    before_count = len(
+        before_rows if isinstance(before_rows, list) else before_rows.get("items", [])
+    )
 
     result = await post_calc(
         e2e_client,

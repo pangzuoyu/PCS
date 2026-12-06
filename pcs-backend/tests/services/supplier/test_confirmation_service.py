@@ -47,7 +47,14 @@ def _clean_registry():
     restore_listeners(snap)
 
 
-async def _make_equipment(db_session, *, actual=ACTUAL_OK, design=DESIGN, status="PENDING_CONFIRM", sign_status="DRAFT"):
+async def _make_equipment(
+    db_session,
+    *,
+    actual=ACTUAL_OK,
+    design=DESIGN,
+    status="PENDING_CONFIRM",
+    sign_status="DRAFT",
+):
     from app.models.equipment import EquipmentList
 
     eq = EquipmentList(

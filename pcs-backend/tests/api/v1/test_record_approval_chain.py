@@ -27,6 +27,7 @@ TODO-054 登记的缺口 —— 记录侧「多级批准」的角色链**无定�
 from __future__ import annotations
 
 import uuid
+from datetime import UTC
 from typing import Any
 
 import pytest
@@ -484,7 +485,6 @@ async def test_inactive_bound_matrix_is_409_not_422(
     必须分开 —— 混了 ⇒ 管理员看到 422 会去「绑矩阵」，而实际要做的是
     「把矩阵启回 ACTIVE」。该 409 分支此前无任何测试钉住。
     """
-    from app.models.deliverable import SignatureMatrix
 
     rec = await _make_record(client, auth, db_session, project_id, workspace)
     matrix = await SignatureMatrixService.create_matrix(
@@ -730,7 +730,7 @@ async def test_legacy_row_uses_the_LATEST_submitter_not_the_first(
     SQLite 侧 `CURRENT_TIMESTAMP` 只到**秒** ⇒ 本例**显式**把两条送审审计行
     的 `occurred_at` 设成不同的值 ⇒ 测试确定性不依赖时钟分辨率。
     """
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from sqlalchemy import update
 
@@ -752,7 +752,7 @@ async def test_legacy_row_uses_the_LATEST_submitter_not_the_first(
     await db_session.execute(
         update(AuditLog)
         .where(AuditLog.resource_id == str(rec.pipe_id))
-        .values(occurred_at=datetime(2026, 1, 1, tzinfo=timezone.utc))
+        .values(occurred_at=datetime(2026, 1, 1, tzinfo=UTC))
     )
     await db_session.commit()
 
@@ -771,7 +771,7 @@ async def test_legacy_row_uses_the_LATEST_submitter_not_the_first(
     await db_session.execute(
         update(AuditLog)
         .where(AuditLog.resource_id == str(rec.pipe_id))
-        .values(occurred_at=datetime(2026, 1, 2, tzinfo=timezone.utc))
+        .values(occurred_at=datetime(2026, 1, 2, tzinfo=UTC))
     )
     await db_session.commit()
 

@@ -18,7 +18,6 @@ from datetime import UTC, datetime, timedelta
 from urllib.parse import quote
 
 import pytest
-import redis.asyncio as aioredis
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 
@@ -28,7 +27,6 @@ from app.models.notification import Notification, NotificationKind
 from app.services.broadcaster import Broadcaster, UserSubscriptionRegistry, set_broadcaster
 from app.services.notifications.in_app import InAppChannel
 from app.services.notifications.payload import NotificationDetail, NotificationPayload
-
 from tests.lane_guards import require_real_redis
 
 REDIS_URL = "redis://localhost:6379/9"
@@ -86,7 +84,7 @@ async def test_messages_during_disconnect_are_recoverable_via_api(client, db, us
 async def test_after_excludes_older_notifications(client, db, user_id):
     """`after=<last_seen>` 是断线重连的翻页游标 —— 旧消息不该重复推给用户。"""
     now = datetime.now(UTC)
-    for i, (title, age) in enumerate([("旧", timedelta(hours=2)), ("新", timedelta(0))]):
+    for _i, (title, age) in enumerate([("旧", timedelta(hours=2)), ("新", timedelta(0))]):
         p = NotificationPayload.from_detail(
             recipient_id=user_id,
             kind=NotificationKind.SIGN_COMPLETED,
@@ -334,7 +332,6 @@ async def test_ws_authenticate_allows_user_without_users_row(
     token = create_access_token(subject=username, role="DESIGNER")
     got = await ws_mod._authenticate(None, f"Bearer {token}")
     assert got == uuid.uuid5(uuid.NAMESPACE_DNS, username)
-
 
 
 def test_ws_rejects_invalid_token():

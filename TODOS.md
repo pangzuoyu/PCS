@@ -18,16 +18,15 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 159 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 160 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（49 条）⇒ ⇒ **已关闭**的 159 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（48 条）⇒ ⇒ **已关闭**的 160 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
-| `TODO-032` |  | 真库用例的「车道归属」与 `db_session` 化 —— 大部分已归位，只剩 1 个 |
 | `TODO-035` |  | 物流校验规则 22 条补全 —— ♻️ 描述与实现脱节，先定扩展点 |
 | `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（9/10 未做） |
 | `TODO-034` |  | Excel 导入模板版本管理 |
@@ -111,32 +110,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 - **Owner**：随 P9-ADM-001 交付（**本轮不做**）
 
 ## 🟡 开放技术债
-
-### TODO-032: 真库用例的「车道归属」与 `db_session` 化 —— 大部分已归位，只剩 1 个
-
-- **What**: `get_async_session_factory()`（真 PG）→ 要么迁 `db_session`（SQLite fixture），
-  要么**明确归属真库车道**（并保证它在某个车道里**真的跑过**）。
-- **✅ 2026-12-06 已做（批 8）**：
-  - **① 给「从不跑」的真库用例一个家**：HEAD 上 **22 个文件 / 50 个用例**的 `_ONLY_PCS_TEST`
-    守卫在**任何车道都没跑过**（默认车道库名 `pcs` ⇒ 永远 skip；PG / E2E 车道库名 `pcs_pgtest`
-    ⇒ 也永远 skip）⇒ ⇒ **50 个用例全是死代码**。
-    ⇒ ⇒ 新建 **`pcs_test` 库 @ :5433**（守卫只看**库名后缀** ⇒ 22 个文件**一个字都不用改**）
-    + 新 `pcs_test` marker + 唯一入口 `bash scripts/pytest_pcs_test.sh`
-    ⇒ ⇒ 实测 **99 passed / 0 skipped**（连跑 3 次同结果 ⇒ 与数据无关）。
-  - **② 默认车道不再碰开发库**：**23 个**用例裸调真 factory ⇒ 每次跑漏 2 行 `config_assets`
-    到开发库 `pcs` ⇒ ⇒ 全部加守卫 + **AST 棘轮**
-    （`tests/architecture/test_no_unguarded_real_db.py`：守卫缺失红 · 守卫手抄红 ·
-    `pcs_test` 判据手抄红 —— 三条规则各做过变异验证）。
-  - **③ 守卫收敛到一处真相源**：22 份手抄的 `skipif(get_settings()...)` ⇒ `tests/lane_guards.pcs_test_only`
-    ⇒ ⇒ 并新增第 3 份判据（`test_sync_service.py` 读 `os.environ`）的**统一**。
-- **⚠️ 剩余债（实测就 1 个）**：`tests/services/equip_list/test_sync_service.py::test_sync_from_source_concurrent_same_tag_serializes`
-  —— 并发 advisory lock 用例 ⇒ 它的 `db_engine`/`db_session` 是 **SQLite**
-  ⇒ ⇒ 结构上跑不了 ⇒ ⇒ 需要**车道专用的真 PG session 对**（两个真连接 + 真 `pg_advisory_xact_lock`）
-  ⇒ ⇒ 另批处理（判据已统一，缺的是「车道给它一个真 PG 的 session 对」）。
-- **⚠️ 范围被严重低估（历史记载）**: 条目只列 4 个文件，**实测 27~32 个**（数法不同：27 = 直接 import
-  `get_async_session_factory` 的文件；32 = 提到该名字的全部文件）。不是 4 文件修补，是全测试目录级别的工程。
-  附带修 `test_detail_templates` 每跑推高 `template_version_seq` 无清理的问题（**仍未修**）。
-- **Owner**: 待认领（只剩 1 个用例 + `template_version_seq` 清理）
 
 ### TODO-035: 物流校验规则 22 条补全 —— ♻️ 描述与实现脱节，先定扩展点
 
@@ -1651,10 +1624,11 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（159 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（160 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-032` | 真库用例的「车道归属」与 `db_session` 化 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 8 + 批 9 · ① 新建 `pcs_test` 真库车道 ⇒ ⇒ 22 文件 / 50 个「从不跑」的用例**第一次真跑**（99 passed / 0 skipped）· ② 默认车道不再写开发库（AST 棘轮 3 条规则）· ③ 守卫收敛到 `tests/lane_guards.pcs_test_only` · ④ 并发 advisory lock 用例 ⇒ ⇒ 给了它**真 PG 的 session 对**（两个独立连接 + 真 `pg_advisory_xact_lock`）· ⑤ `template_version_seq`（**全局** max+1）不再被推高（用例自清理 + 断言 max 回到原值）· ⑥ 顺带修「引擎活过 event loop」缺陷） | 2026-12-06 |
 | `TODO-004` | CORS middleware 已挂载（2026-10-06） | 2026-10-06 |
 | `TODO-006` | 认证端点限流 + 登录审计（2026-10-07，`d196daa`） | 2026-10-07 |
 | `TODO-007` | JWT 过期 / 无效已细分（2026-10-07，`d196daa`） | 2026-10-07 |

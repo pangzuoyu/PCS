@@ -2,15 +2,21 @@
 
 ## 这组测试钉住的失败模式
 
-| # | 失败模式 | 期望 |
-|---|---|---|
-| RF-1 | `except service.PcsError` **捕不到** core 变体抛出的错 ⇒ 跨模块业务错**静默变成 500**（bug-2079） | 捕得到 |
-| RF-2 | `except core.PcsError` 捕不到 service 变体抛出的错 | 捕得到 |
-| RF-3 | 合并后 **service 风格**的 `PcsError("消息", code=…)` 变了语义（code/status 缺省） | 缺省仍是 `PCS_ERROR` / `422` |
-| RF-4 | 合并后 **core 风格**的 `PcsError("CODE", "消息")` 变了语义 | 缺省仍是 `400` |
-| RF-5 | 子类自己声明的 `status` 被合并**覆盖成 422**（`WorkspaceNotFoundError` → 404） | 保持子类自己的值 |
-| RF-6 | 子类自己声明的 `code` 被覆盖（`PreconditionViolation` → `PRECONDITION_VIOLATION`） | 保持子类自己的值 |
-| RF-7 | 合并后**只剩一个 handler** ⇒ core / service 两种抛出方的响应信封一致 | 信封字段一致 |
+- **RF-1** —— `except service.PcsError` **捕不到** core 变体抛出的错
+  ⇒ 跨模块业务错**静默变成 500**（bug-2079） ⇒ 期望：捕得到
+- **RF-2** —— `except core.PcsError` 捕不到 service 变体抛出的错
+  ⇒ 期望：捕得到
+- **RF-3** —— 合并后 **service 风格**的 `PcsError("消息", code=…)` 变了语义
+  （code/status 缺省） ⇒ 期望：缺省仍是 `PCS_ERROR` / `422`
+- **RF-4** —— 合并后 **core 风格**的 `PcsError("CODE", "消息")` 变了语义
+  ⇒ 期望：缺省仍是 `400`
+- **RF-5** —— 子类自己声明的 `status` 被合并**覆盖成 422**
+  （`WorkspaceNotFoundError` → 404） ⇒ 期望：保持子类自己的值
+- **RF-6** —— 子类自己声明的 `code` 被覆盖
+  （`PreconditionViolation` → `PRECONDITION_VIOLATION`）
+  ⇒ 期望：保持子类自己的值
+- **RF-7** —— 合并后**只剩一个 handler**
+  ⇒ core / service 两种抛出方的响应信封一致 ⇒ 期望：信封字段一致
 
 ⚠️ RF-1/RF-2 是**同一个类**的两种说法 —— 它们断言的是
 `app.services.exceptions.PcsError is app.core.errors.PcsError`。
@@ -23,6 +29,8 @@ import pytest
 from app.core.errors import PcsError as CorePcsError
 from app.services.exceptions import (
     PcsError as ServicePcsError,
+)
+from app.services.exceptions import (
     PreconditionViolation,
     WorkspaceNotFoundError,
     WorkspaceTypeNotAllowedError,

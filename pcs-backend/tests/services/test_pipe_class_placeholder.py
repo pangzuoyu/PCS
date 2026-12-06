@@ -25,12 +25,13 @@ import pytest
 
 @pytest.mark.asyncio
 async def test_ensure_placeholder_is_idempotent_and_contract_shaped(db_session):
+    from sqlalchemy import select
+
     from app.models.config_domain import PipeClass
     from app.services.pipe_class_service import (
         PLACEHOLDER_MATERIAL_CLASS,
         ensure_placeholder_pipe_class,
     )
-    from sqlalchemy import select
 
     await ensure_placeholder_pipe_class(db_session)
     await ensure_placeholder_pipe_class(db_session)  # 幂等：再跑一次

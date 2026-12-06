@@ -261,7 +261,7 @@ async def _claim(
                 ),
                 status=409,
                 detail={"retryable": False, "event_id": str(event_id)},
-            )
+            ) from exc
         # 撞了主键却查不到行：对方事务此刻尚未对本读可见。这是**唯一**值得
         # 上游重试的情形 —— 如实标出，否则可恢复的并发被直接判成失败。
         raise PcsError(

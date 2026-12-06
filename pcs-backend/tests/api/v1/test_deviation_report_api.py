@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import create_access_token
 from app.models.equipment import EquipmentList
-from app.models.project import Project, Workspace
+from app.models.project import Workspace
 
 pytestmark = pytest.mark.asyncio
 

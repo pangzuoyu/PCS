@@ -29,6 +29,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
+
 #: PG 车道用的 `AsyncSession` 引擎（**不需要** schema —— 只查系统目录）
 def _lane_url() -> str | None:
     """PG 车道的库 URL（`scripts/pytest_pg.sh` 导出的 `TEST_DATABASE_URL`）。"""

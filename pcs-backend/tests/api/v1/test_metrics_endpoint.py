@@ -1,4 +1,6 @@
-"""`/metrics` 端点的守卫（P10-C · T1a（exporters）· 计划 `docs/superpowers/plans/2026-11-23-p10-c-deploy-observability.md`）。
+"""`/metrics` 端点的守卫（P10-C · T1a（exporters））。
+
+计划：`docs/superpowers/plans/2026-11-23-p10-c-deploy-observability.md`
 
 ## 本文件断什么
 

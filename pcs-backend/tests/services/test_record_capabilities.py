@@ -21,10 +21,8 @@
 """
 from __future__ import annotations
 
-import pytest
-
-from app.db.base import Base
 import app.models  # noqa: F401  触发全部 model 注册
+from app.db.base import Base
 from app.models.mixins import RecordMixin
 from app.services.calc_lineage import RECORD_TYPE_REGISTRY
 from app.services.record_capabilities import (

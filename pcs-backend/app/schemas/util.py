@@ -95,7 +95,10 @@ class UtilEnergyConsumptionResponse(BaseModel):
 
     by_category: dict[str, float] = Field(
         ...,
-        description="6 能源类消耗量：ELECTRICITY / STEAM_HP / STEAM_MP / STEAM_LP / FUEL_GAS / CONDENSATE",
+        description=(
+            "6 能源类消耗量：ELECTRICITY / STEAM_HP / STEAM_MP / STEAM_LP"
+            " / FUEL_GAS / CONDENSATE"
+        ),
     )
     toe_total: float
     standard_coal_total: float

@@ -20,8 +20,14 @@ from app.services.supplier.deviation_report import (
 )
 
 DESIGN = {"扬程": {"value": 32.0, "unit": "m"}, "轴功率": {"value": 55.0, "unit": "kW"}}
-ACTUAL_ALL_OK = {"扬程": {"value": 33.0, "unit": "m"}, "电机额定功率": {"value": 75.0, "unit": "kW"}}
-ACTUAL_HAS_BAD = {"扬程": {"value": 33.0, "unit": "m"}, "电机额定功率": {"value": 48.0, "unit": "kW"}}
+ACTUAL_ALL_OK = {
+    "扬程": {"value": 33.0, "unit": "m"},
+    "电机额定功率": {"value": 75.0, "unit": "kW"},
+}
+ACTUAL_HAS_BAD = {
+    "扬程": {"value": 33.0, "unit": "m"},
+    "电机额定功率": {"value": 48.0, "unit": "kW"},
+}
 
 
 class _Eq:
@@ -196,7 +202,7 @@ _FORMULA_PAYLOAD = "=cmd|'/c calc'!A0"
 _MARKUP_PAYLOAD = '<img src="/etc/hostname" width="10"/>'
 
 
-def _eq_with(payload: str, field: str) -> "_Eq":
+def _eq_with(payload: str, field: str) -> _Eq:
     """把 payload 塞进指定的设计人可控字段。"""
     eq = _Eq(DESIGN, {"扬程": {"value": 33.0, "unit": "m"}})
     if field == "parameter":
@@ -316,7 +322,11 @@ def test_impeller_diameter_not_paired_with_design_speed():
     """
     r = build_report(
         _Eq(
-            {"扬程": {"value": 32.0}, "轴功率": {"value": 55.0}, "转速": {"value": 2982.0, "unit": "r/min"}},
+            {
+                "扬程": {"value": 32.0},
+                "轴功率": {"value": 55.0},
+                "转速": {"value": 2982.0, "unit": "r/min"},
+            },
             {"叶轮直径": {"value": 320.0, "unit": "mm"}},
         )
     )
@@ -387,7 +397,10 @@ def test_required_keys_come_from_design_not_from_entered():
     params = {row.parameter for row in r.rows}
     assert required <= params, f"应检参数缺失: {required - params}"
     # 已录入的参数照常出���行
-    assert "效率" in params and next(x for x in r.rows if x.parameter == "效率").verdict == "QUALIFIED"
+    assert (
+        "效率" in params
+        and next(x for x in r.rows if x.parameter == "效率").verdict == "QUALIFIED"
+    )
 
 
 def test_non_pump_without_design_keeps_current_row_set():

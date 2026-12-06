@@ -7,10 +7,10 @@ SPEC §7.7.1 的物流列表有「来源」列（SIM导入 / 手动 / Excel / �
 
 ## ⚠️ 它与既有的 `streams.source_type` **不是同一列**
 
-| 列 | 语义 | 取值 |
-|---|---|---|
-| `source`（本列） | **录入通道**（怎么进系统的） | 4 值：MANUAL / SIM_IMPORT / EXCEL / LAB |
-| `source_type`（既有） | **产出方式**（数据怎么算出来的） | 13 值：SIM_IMPORT / MANUAL_ENTRY / LAB_REPORT + 10 个 `*_CALCULATED` |
+- `source`（本列）⇒ **录入通道**（怎么进系统的）
+  ⇒ 4 值：MANUAL / SIM_IMPORT / EXCEL / LAB
+- `source_type`（既有）⇒ **产出方式**（数据怎么算出来的）
+  ⇒ 13 值：SIM_IMPORT / MANUAL_ENTRY / LAB_REPORT + 10 个 `*_CALCULATED`
 
 ⚠️ 两者有 3 处取值重叠但拼写不同（SIM_IMPORT 同名 / MANUAL_ENTRY↔MANUAL /
 LAB_REPORT↔LAB）⇒ **防漂移靠本文件末尾的一致性断言**，不是靠「大家记得填对」。

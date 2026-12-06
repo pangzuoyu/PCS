@@ -26,7 +26,6 @@ import pytest
 
 from tests.e2e_flows.helpers import (
     CHAIN_ROLES,
-    approval_step,
     approve_record_chain,
     approve_record_steps,
     make_record,
@@ -47,10 +46,9 @@ async def _new_record(e2e_client, e2e_seed) -> uuid.UUID:
 
 async def _bump_record(e2e_client, record_id) -> None:
     """把记录的一个数值改掉并**重算哈希**（⇒ 「结果变了没」的判据成立）。"""
-    from sqlalchemy import text as _text
 
-    from app.services.calc_lineage import compute_record_hash
     from app.models.calc import PipingResult
+    from app.services.calc_lineage import compute_record_hash
 
     async with e2e_client._e2e_session_factory() as session:  # type: ignore[attr-defined]
         record = await session.get(PipingResult, record_id)

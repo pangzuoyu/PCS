@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import ast
 import glob
-from enum import Enum
 from typing import Any
 
 from app.models.enums import (
@@ -39,12 +38,12 @@ from app.models.enums import (
     PumpOperation,
     RecordSignStatus9,
     SnapshotStatus,
+    StreamDataMode,
     StreamSignStatus,
     TwoPhaseCheck,
     UnitSystem,
     WorkspaceType,
 )
-from app.models.enums import StreamDataMode
 from app.schemas.stream import StatePointCaseType, StreamCaseType
 from app.services.state_machine import (
     ALLOWED_TRANSITIONS,
@@ -52,7 +51,6 @@ from app.services.state_machine import (
     TRANSITION_AUDIT_ACTION,
     TRANSITION_ROLES,
 )
-
 
 # ⚠️ `StreamDataMode` 的定义 2026-10-19 从这里搬到 `app/models/enums.py`。
 # 原来它在这里，而 `schemas/stream.py` 用的是**裸 `str`** —— 于是

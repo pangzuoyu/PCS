@@ -8,8 +8,8 @@ from __future__ import annotations
 import pytest
 
 from app.services.equip_lib_similarity import (
-    RECOMMEND,
     DISPLAY_ONLY,
+    RECOMMEND,
     VERIFY,
     compute_similarity,
     flatten_standard_info,

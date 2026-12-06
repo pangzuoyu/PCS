@@ -8,10 +8,13 @@
 from __future__ import annotations
 
 import importlib.util
-import sys
 from pathlib import Path
 
-SCRIPT_PATH = Path(__file__).resolve().parent.parent.parent / "scripts" / "check_migration_idempotency.py"
+SCRIPT_PATH = (
+    Path(__file__).resolve().parent.parent.parent
+    / "scripts"
+    / "check_migration_idempotency.py"
+)
 
 
 def _load_check_module(migrations_dir: Path):

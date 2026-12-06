@@ -1,4 +1,6 @@
-"""Prometheus 指标（**exporters**）—— P10-C · T1a（exporters）· 计划 `docs/superpowers/plans/2026-11-23-p10-c-deploy-observability.md`。
+"""
+Prometheus 指标（**exporters**）—— P10-C · T1a（exporters）
+（计划 `docs/superpowers/plans/2026-11-23-p10-c-deploy-observability.md`）。
 
 ## 这个模块放哪一层
 
@@ -39,15 +41,18 @@
 
 ## 指标清单
 
-| 指标 | 类型 | 标签 | 谁喂它 | 断什么 |
-|---|---|---|---|---|
-| `pcs_http_requests_total` | Counter | method · path · status | 中间件 | 请求量与错误率 |
-| `pcs_http_request_duration_seconds` | Histogram | method · path | 中间件 | P95 / P99 |
-| `pcs_http_requests_in_flight` | Gauge | —— | 中间件 | 并发压力 |
-| `pcs_db_pool_checked_out` | Gauge | engine | `app/db/session.py`（池事件）| 连接池是否打满 |
-| `pcs_db_pool_size` | Gauge | engine | 同上 | 池上限 |
-| `pcs_state_machine_transition_failures_total` | Counter | transition | `app/services/state_machine.py` | 签署链卡住 |
-| `pcs_arq_queue_depth` | Gauge | queue | **collector（scrape 时现读）** | 异步任务积压 |
+- `pcs_http_requests_total`（Counter · method/path/status）—— 中间件喂
+  ⇒ 请求量与错误率
+- `pcs_http_request_duration_seconds`（Histogram · method/path）—— 中间件喂
+  ⇒ P95 / P99
+- `pcs_http_requests_in_flight`（Gauge）—— 中间件喂 ⇒ 并发压力
+- `pcs_db_pool_checked_out`（Gauge · engine）—— `app/db/session.py` 池事件喂
+  ⇒ 连接池是否打满
+- `pcs_db_pool_size`（Gauge · engine）—— 同上 ⇒ 池上限
+- `pcs_state_machine_transition_failures_total`（Counter · transition）
+  —— `app/services/state_machine.py` 喂 ⇒ 签署链卡住
+- `pcs_arq_queue_depth`（Gauge · queue）—— collector（scrape 时现读）喂
+  ⇒ 异步任务积压
 
 ## ⚠️ **「定义了但没人喂」的指标 = 假零** ⇒ ⇒ ⇒ 一律不许留
 

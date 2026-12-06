@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import Any, Awaitable, Callable, Final
+from collections.abc import Awaitable, Callable
+from typing import Any, Final
 
 _CACHE_TTL_SECONDS: Final[int] = 300  # 5 minutes per plan C5 Step 4
 _TTL_CACHE_STATE: Final[dict[str, tuple[float, Any]]] = {}

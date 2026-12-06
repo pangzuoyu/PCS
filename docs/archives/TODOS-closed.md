@@ -5749,3 +5749,49 @@ const p = path<Stream>('result', 'relief_scenario');
 （只有测试 `test_reset_clears_counter` 用）⇒ 本批**仍迁移**它
 ⇒ ⇒ ⇒ 免得「没人调的那条」成为下一个人抄错的模板。
 
+### TODO-032: 真库用例的「车道归属」与 `db_session` 化 —— ✅ 已闭（2026-12-06 · 批 8 + 批 9）
+
+- **What**: `get_async_session_factory()`（真 PG）→ 要么迁 `db_session`（SQLite fixture），
+  要么**明确归属真库车道**（并保证它在某个车道里**真的跑过**）。
+- **✅ 2026-12-06 已做（批 8）**：
+  - **① 给「从不跑」的真库用例一个家**：HEAD 上 **22 个文件 / 50 个用例**的 `_ONLY_PCS_TEST`
+    守卫在**任何车道都没跑过**（默认车道库名 `pcs` ⇒ 永远 skip；PG / E2E 车道库名 `pcs_pgtest`
+    ⇒ 也永远 skip）⇒ ⇒ **50 个用例全是死代码**。
+    ⇒ ⇒ 新建 **`pcs_test` 库 @ :5433**（守卫只看**库名后缀** ⇒ 22 个文件**一个字都不用改**）
+    + 新 `pcs_test` marker + 唯一入口 `bash scripts/pytest_pcs_test.sh`
+    ⇒ ⇒ 实测 **99 passed / 0 skipped**（连跑 3 次同结果 ⇒ 与数据无关）。
+  - **② 默认车道不再碰开发库**：**23 个**用例裸调真 factory ⇒ 每次跑漏 2 行 `config_assets`
+    到开发库 `pcs` ⇒ ⇒ 全部加守卫 + **AST 棘轮**
+    （`tests/architecture/test_no_unguarded_real_db.py`：守卫缺失红 · 守卫手抄红 ·
+    `pcs_test` 判据手抄红 —— 三条规则各做过变异验证）。
+  - **③ 守卫收敛到一处真相源**：22 份手抄的 `skipif(get_settings()...)` ⇒ `tests/lane_guards.pcs_test_only`
+    ⇒ ⇒ 并新增第 3 份判据（`test_sync_service.py` 读 `os.environ`）的**统一**。
+- **✅ 2026-12-06 批 9 收尾（剩余的 1 例 + 附带债）**：
+  - **④ 并发 advisory lock 用例 ⇒ 给了它一个真 PG 的 session 对**：新文件
+    `tests/services/equip_list/test_sync_service_concurrent_pg.py`
+    ⇒ ⇒ `get_async_session_factory()`（asyncpg）⇒ ⇒ **两个独立连接**
+    ⇒ ⇒ **真 `pg_advisory_xact_lock`**；setup 行也**写在真 PG 里**（不是 SQLite）
+    ⇒ ⇒ `pcs_test` 车道实测 **101 passed / 0 skipped**。
+  - **⑤ `template_version_seq` 不再被推高**：`template_version_seq` 是**全局**
+    `max+1`（`app/services/template_service.py`）⇒ ⇒ ⇒ `tests/seeds/test_detail_templates.py`
+    每次跑都往 `pcs_test` 库里留 2 行 `template_files` + 2 行 `config_assets`
+    ⇒ ⇒ ⇒ 现在**用例结束前删掉自己建的行** + **断言全局 max 回到原值**。
+    ⚠️ 存储目录也从 `/tmp/seq_test` 换成 `tmp_path` ⇒ ⇒ ⇒ 不再留物理文件。
+  - **⑥ 顺带修了一个「跨 event loop」的真缺陷**：`tests/seeds/test_detail_templates.py`
+    裸调 `get_async_session_factory()` ⇒ ⇒ 引擎**活过**本用例的 event loop
+    ⇒ ⇒ 下一个用例 dispose 它 ⇒ ⇒ asyncpg 报
+    "got Future attached to a different loop" ⇒ ⇒ ⇒ 补 `dispose_engines_async` 夹具。
+- **⚠️ 变异实测的一条重要教训（本条最有价值的产出）**：
+  端到端那条并发用例（两条 `sync_from_source` 并发 ⇒ ⇒ 断言「同 tag 仅 1 行」）
+  **对「锁没了」不敏感** —— 把 `acquire_equip_list_lock` 换成 no-op ⇒ ⇒ **照样绿**
+  ⇒ ⇒ 因为两路 SELECT 的**交错**由事件循环决定 ⇒ ⇒ 常常是「一路先提交、
+  另一路才 SELECT」⇒ ⇒ 看不到第二条行。
+  ⇒ ⇒ ⇒ **「并发用例的断言」不等于「并发机制被证明」** ⇒ ⇒ ⇒ 必须另配一条
+  **直接**测机制的用例：现补 `test_equip_list_advisory_lock_blocks_second_connection`
+  （连接 A 显式持锁 ⇒ ⇒ 断言连接 B **确实被挡住** + `pg_locks` 里有
+  `granted = false` 的 advisory lock ⇒ ⇒ A 提交 ⇒ ⇒ B 立刻拿到）
+  ⇒ ⇒ ⇒ 变异验证：no-op 锁 ⇒ ⇒ **该例红**（端到端那条仍绿）。
+- **⚠️ 范围被严重低估（历史记载）**: 条目只列 4 个文件，**实测 27~32 个**（数法不同：27 = 直接 import
+  `get_async_session_factory` 的文件；32 = 提到该名字的全部文件）。不是 4 文件修补，是全测试目录级别的工程。
+- **Owner**: ✅ 已闭（批 8 + 批 9）
+

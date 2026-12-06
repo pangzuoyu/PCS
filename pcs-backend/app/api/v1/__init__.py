@@ -19,7 +19,6 @@ from app.api.v1.filtration import router as filtration_router  # P6-3 Task 34
 from app.api.v1.flare import router as flare_router  # P6-2 Task 20
 from app.api.v1.flash import router as flash_router
 from app.api.v1.health import router as health_router
-from app.api.v1.status import router as status_router
 from app.api.v1.heat import router as heat_router  # P5-4-5
 from app.api.v1.imports import router as imports_router
 from app.api.v1.lineage import router as lineage_router
@@ -49,6 +48,7 @@ from app.api.v1.sep_equip import router as sep_equip_router  # P5-2-4
 from app.api.v1.signature_matrices import router as signature_matrices_router  # TODO-070 矩阵管理面
 from app.api.v1.sim_imports_query import project_router as sim_imports_query_router
 from app.api.v1.sim_imports_query import router as sim_imports_query_root_router
+from app.api.v1.status import router as status_router
 from app.api.v1.stream_batch import router as stream_batch_router  # P9B-3b 批量提交校对
 from app.api.v1.stream_symbols import router as stream_symbols_router
 from app.api.v1.streams import router as streams_router

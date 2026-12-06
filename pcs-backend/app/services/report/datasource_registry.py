@@ -655,7 +655,6 @@ def source_supports_project_scope(source: str) -> bool:
     公司级模板**建的时候**就该拒（否则就是批量生产死路）。
     """
     import app.models  # noqa: F401  —— 保证全部 mapper 已注册
-
     from app.db.base import Base
 
     ds = DATASOURCES.get(source)

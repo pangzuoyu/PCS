@@ -1793,9 +1793,11 @@ async def test_status_filter_cannot_resurrect_obsoleted_definitions(client, db):
                                  json=_definition_body(name="待作废"))).json()
     # 直接置 OBSOLETE：这里要测的是 list 的过滤语义，走完整作废流程会
     # 掺进审批/权限的噪声。`db` fixture 与 `client` 共用 db_engine。
-    from app.models.report import ReportDefinition  # noqa: PLC0415
-    from sqlalchemy import select  # noqa: PLC0415
     import uuid as _uuid  # noqa: PLC0415
+
+    from sqlalchemy import select  # noqa: PLC0415
+
+    from app.models.report import ReportDefinition  # noqa: PLC0415
     row = (await db.execute(
         select(ReportDefinition).where(
             ReportDefinition.def_id == _uuid.UUID(created["def_id"]))
@@ -2060,12 +2062,12 @@ async def test_execute_definition_allows_an_executor_with_scope_access(
 # ⚠️ **可见性三态**（P10-F · TODO-170 选项 ③ · 2026-11-18 人裁决）
 # ---------------------------------------------------------------------------
 #
-# | 条件 | 可见 |
-# |---|---|
-# | `created_by == 我` | ✓（自己的定义） |
-# | `project_id IS NULL` ∧ `PUBLISHED` ∧ `shared_with == ALL_USERS` | ✓（**公司级模板**，全公司可见） |
-# | `project_id IS NOT NULL` ∧ `PUBLISHED` ∧ **我在该项目有授权** | ✓（**项目级模板**，项目内有授权者可见） |
-# | 其余 | ✗ |
+# - `created_by == 我` ⇒ ✓（自己的定义）
+# - `project_id IS NULL` ∧ `PUBLISHED` ∧ `shared_with == ALL_USERS`
+#   ⇒ ✓（**公司级模板**，全公司可见）
+# - `project_id IS NOT NULL` ∧ `PUBLISHED` ∧ **我在该项目有授权**
+#   ⇒ ✓（**项目级模板**，项目内有授权者可见）
+# - 其余 ⇒ ✗
 #
 # ⚠️ **这三条测试全部用 `strict_client`** ⇒ ⇒ 默认 `client` 把
 # `check_user_project_access` mock 成**永远 True** ⇒ ⇒ 「项目内有授权者」

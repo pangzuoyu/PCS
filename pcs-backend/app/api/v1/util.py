@@ -50,7 +50,6 @@ from app.schemas.util import (
 from app.services.util import persist_service, summary_service
 from app.services.util.category_map import (
     UtilityCategory,
-    utility_categories,
 )
 
 router = APIRouter(prefix="/util", tags=["util"])

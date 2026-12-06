@@ -35,7 +35,6 @@ from app.services.edit_lock import (
     NO_CONFLICT_DETECTION_MESSAGE,
     EditLockService,
 )
-
 from tests.lane_guards import require_real_redis
 
 REDIS_URL = "redis://localhost:6379/9"

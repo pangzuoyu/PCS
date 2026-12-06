@@ -192,7 +192,8 @@ async def test_audit_failure_is_logged_at_error_and_names_the_file(
               if r.levelno >= logging.ERROR and "REPORT_GENERATED" in r.getMessage()]
     assert errors, (
         "审计写失败是**合规缺口**（文件在、审计记录不在），必须以 ERROR 记；"
-        f"实得 ERROR 级记录：{[r.getMessage() for r in caplog.records if r.levelno >= logging.ERROR]}"
+        "实得 ERROR 级记录："
+        f"{[r.getMessage() for r in caplog.records if r.levelno >= logging.ERROR]}"
     )
     assert str(out.report_file_id) in errors[0].getMessage(), (
         f"ERROR 日志必须点名 report_file_id，否则出事定位不到是哪份报表；"

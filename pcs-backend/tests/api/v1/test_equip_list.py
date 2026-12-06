@@ -25,17 +25,15 @@ from __future__ import annotations
 import uuid
 from collections.abc import AsyncIterator
 
-import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.calc import PumpResult
-from app.models.equipment import EquipmentList, EquipmentTypeCode
 from app.models.enums import RecordSignStatus9
+from app.models.equipment import EquipmentList, EquipmentTypeCode
 from app.models.project import Project, Stream, Workspace
-from app.services.equipment_type_code_service import EquipmentTypeCodeService
 from app.services.equip_list.sync_service import sync_from_source
-
+from app.services.equipment_type_code_service import EquipmentTypeCodeService
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -282,7 +280,7 @@ async def test_api_delete_equipment_writes_audit_log_f_p2_009(
     from sqlalchemy import select
 
     from app.core.security import create_access_token
-    from app.models.equipment import EquipmentDeletionAudit, EquipmentList
+    from app.models.equipment import EquipmentDeletionAudit
     from app.models.util import UtilityPowerItem
 
     admin_token = create_access_token(subject="test-admin", role="SYSTEM_ADMIN")
@@ -292,7 +290,6 @@ async def test_api_delete_equipment_writes_audit_log_f_p2_009(
 
     # 1. 用 PG 风格直接 INSERT 绕开 FK (SQLite 测试无 PG enum, 单测只验证 audit 写)
     #    EquipmentList 必须先存在, 即使 FK 不严格验证
-    from app.db.base import Base
     el_table = EquipmentList.__table__
     await db_session.execute(el_table.insert().values(
         equipment_id=_uuid.uuid4(),
@@ -354,7 +351,6 @@ async def test_api_delete_equipment_requires_admin_f_p2_009(
     client, sample_user_token, db_session
 ):
     """DELETE /equipment-list/{id} non-admin → 403 (F-P2-009: 不可逆操作)."""
-    from app.models.equipment import EquipmentList
 
     # 直接 DB 创建 (不走 sync 复杂 setup)
     import uuid as _uuid

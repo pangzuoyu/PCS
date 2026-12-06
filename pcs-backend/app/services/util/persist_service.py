@@ -15,7 +15,7 @@ Per R5 ruling 补 API 层；summary_service (S1-5) 是 read-only 聚合，本文
 from __future__ import annotations
 
 import logging
-from typing import Sequence
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import func, select

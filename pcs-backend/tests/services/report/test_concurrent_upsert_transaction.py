@@ -52,7 +52,6 @@ content_hash 查询」。实测 `str(Select.whereclause)` 是**空串**（SQLAlc
 """
 from __future__ import annotations
 
-import datetime as dt
 import uuid
 
 import pytest
@@ -116,7 +115,6 @@ async def test_concurrent_collision_does_not_discard_the_callers_pending_writes(
     engine = await _engine(tmp_path)
     maker = async_sessionmaker(engine, expire_on_commit=False)
     digest = _content_hash()
-    audit_id = uuid.uuid4()
 
     # 别人先提交了同一 content_hash 的行
     async with maker() as seed:
