@@ -1,4 +1,4 @@
-"""P7 Sprint 2 T3: utility_heat_exchange 测试.
+r"""P7 Sprint 2 T3: utility_heat_exchange 测试.
 
 覆盖:
 1. ORM 加载 (UtilityHeatExchange 15 列)

@@ -1,4 +1,4 @@
-"""P7 Sprint 2 T2: utility_fuel_gas 测试.
+r"""P7 Sprint 2 T2: utility_fuel_gas 测试.
 
 覆盖:
 1. ORM 加载 (UtilityFuelGas 表 13 列)

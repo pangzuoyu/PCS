@@ -1,4 +1,4 @@
-"""P7 Sprint 2 T1: utility_power_items 测试.
+r"""P7 Sprint 2 T1: utility_power_items 测试.
 
 覆盖:
 1. ORM 加载 (UtilityPowerItem 表创建 + 列定义正确)
