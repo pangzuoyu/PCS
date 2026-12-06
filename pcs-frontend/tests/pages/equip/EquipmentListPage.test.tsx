@@ -17,6 +17,9 @@ import { EquipmentListPage } from '../../../src/pages/equip/EquipmentListPage';
 import { equipListApi } from '../../../src/api/equipList';
 import { useProjectScope } from '../../../src/hooks/useProjectScope';
 import { seedEquipmentList } from '../../../src/mocks/seed/equipment';
+import type { components } from '../../../src/types/api';
+
+type EquipListResponse = components['schemas']['EquipListResponse'];
 
 vi.mock('../../../src/api/equipList', () => ({
   equipListApi: { list: vi.fn(), get: vi.fn() },
@@ -102,6 +105,81 @@ describe('EquipmentListPage — 筛选', () => {
     await waitFor(() => {
       expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ source_module: 'HEAT' }));
     });
+  });
+});
+
+describe('EquipmentListPage — 「同步」列（ADR-0025 · TODO-014）', () => {
+  /**
+   * 找某一行的「同步」单元格内容。
+   *
+   * ⚠️ 行定位用 `data-tag-number`（页面上有）⇒ ⇒ ⇒ 不靠行序（会随 seed 变动）。
+   */
+  function syncCellOf(tagNumber: string): HTMLElement | null {
+    const row = document.querySelector(`[data-tag-number="${tagNumber}"]`);
+    return row ? row.querySelector('td:last-child') : null;
+  }
+
+  it('`actual_data_status == NEED_RECALC` ⇒ 「需重算」（**优先于**「同步中」）', async () => {
+    render(<EquipmentListPage />);
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-testid="equipment-row"]').length).toBe(3);
+    });
+    // ⚠️ seed 的 E-201 同时是 STALE 源 + CHECKED 设备 ⇒ 若不做优先级
+    //    ⇒ ⇒ 「同步中」与「需重算」会同时出现 ⇒ ⇒ ⇒ 语义不清。
+    const cell = syncCellOf('E-201');
+    expect(cell?.querySelector('[data-testid="equipment-sync-needs-recalc"]')).toBeTruthy();
+    expect(cell?.querySelector('[data-testid="equipment-sync-in-progress"]')).toBeFalsy();
+  });
+
+  it('来源已变（STALE）而设备仍 CHECKED ⇒ 「同步中」', async () => {
+    const row: EquipListResponse = {
+      ...seedEquipmentList[0],
+      tag_number: 'X-SYNC-1',
+      sign_status: 'CHECKED',
+      actual_data_status: 'CONFIRMED',
+      source_sign_status: 'STALE',
+    };
+    list.mockResolvedValue({
+      items: [row],
+      total: 1,
+      limit: 200,
+      offset: 0,
+    });
+    render(<EquipmentListPage />);
+    await waitFor(() => {
+      expect(
+        document.querySelector('[data-testid="equipment-sync-in-progress"]'),
+      ).toBeTruthy();
+    });
+  });
+
+  it('⚠️ **两个事实缺一不可**：来源 STALE 但设备已 IN_APPROVAL ⇒ 不是「同步中」', async () => {
+    // ADR-0025 的中间态 = 「来源已变」**且**「设备仍 CHECKED」
+    // ⇒ ⇒ ⇒ 只看来源 ⇒ 会把「设备自己也在流转」的行误标成同步中。
+    const row: EquipListResponse = {
+      ...seedEquipmentList[0],
+      tag_number: 'X-SYNC-2',
+      sign_status: 'IN_APPROVAL',
+      actual_data_status: 'CONFIRMED',
+      source_sign_status: 'STALE',
+    };
+    list.mockResolvedValue({ items: [row], total: 1, limit: 200, offset: 0 });
+    render(<EquipmentListPage />);
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-testid="equipment-row"]').length).toBe(1);
+    });
+    expect(document.querySelector('[data-testid="equipment-sync-in-progress"]')).toBeFalsy();
+  });
+
+  it('来源行不存在（null）⇒ 不显示任何标记（「不知道」≠「同步中」）', async () => {
+    render(<EquipmentListPage />);
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-testid="equipment-row"]').length).toBe(3);
+    });
+    const cell = syncCellOf('132-P-101A/B');
+    expect(cell?.textContent).toContain('—');
+    expect(cell?.querySelector('[data-testid="equipment-sync-in-progress"]')).toBeFalsy();
+    expect(cell?.querySelector('[data-testid="equipment-sync-needs-recalc"]')).toBeFalsy();
   });
 });
 
