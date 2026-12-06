@@ -112,12 +112,31 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 
 ## 🟡 开放技术债
 
-### TODO-032: 真库测试文件迁 conftest SQLite fixture
+### TODO-032: 真库用例的「车道归属」与 `db_session` 化 —— 大部分已归位，只剩 1 个
 
-- **What**: `get_async_session_factory()`（真 PG）→ `db_session` fixture。
-- **⚠️ 范围被严重低估**: 条目只列 4 个文件，**实测 27 个**。不是 4 文件修补，是全测试目录级别的工程。
-  27 个清单见归档区备注。附带修 `test_detail_templates` 每跑推高 `template_version_seq` 无清理的问题。
-- **Owner**: 待认领
+- **What**: `get_async_session_factory()`（真 PG）→ 要么迁 `db_session`（SQLite fixture），
+  要么**明确归属真库车道**（并保证它在某个车道里**真的跑过**）。
+- **✅ 2026-12-06 已做（批 8）**：
+  - **① 给「从不跑」的真库用例一个家**：HEAD 上 **22 个文件 / 50 个用例**的 `_ONLY_PCS_TEST`
+    守卫在**任何车道都没跑过**（默认车道库名 `pcs` ⇒ 永远 skip；PG / E2E 车道库名 `pcs_pgtest`
+    ⇒ 也永远 skip）⇒ ⇒ **50 个用例全是死代码**。
+    ⇒ ⇒ 新建 **`pcs_test` 库 @ :5433**（守卫只看**库名后缀** ⇒ 22 个文件**一个字都不用改**）
+    + 新 `pcs_test` marker + 唯一入口 `bash scripts/pytest_pcs_test.sh`
+    ⇒ ⇒ 实测 **99 passed / 0 skipped**（连跑 3 次同结果 ⇒ 与数据无关）。
+  - **② 默认车道不再碰开发库**：**23 个**用例裸调真 factory ⇒ 每次跑漏 2 行 `config_assets`
+    到开发库 `pcs` ⇒ ⇒ 全部加守卫 + **AST 棘轮**
+    （`tests/architecture/test_no_unguarded_real_db.py`：守卫缺失红 · 守卫手抄红 ·
+    `pcs_test` 判据手抄红 —— 三条规则各做过变异验证）。
+  - **③ 守卫收敛到一处真相源**：22 份手抄的 `skipif(get_settings()...)` ⇒ `tests/lane_guards.pcs_test_only`
+    ⇒ ⇒ 并新增第 3 份判据（`test_sync_service.py` 读 `os.environ`）的**统一**。
+- **⚠️ 剩余债（实测就 1 个）**：`tests/services/equip_list/test_sync_service.py::test_sync_from_source_concurrent_same_tag_serializes`
+  —— 并发 advisory lock 用例 ⇒ 它的 `db_engine`/`db_session` 是 **SQLite**
+  ⇒ ⇒ 结构上跑不了 ⇒ ⇒ 需要**车道专用的真 PG session 对**（两个真连接 + 真 `pg_advisory_xact_lock`）
+  ⇒ ⇒ 另批处理（判据已统一，缺的是「车道给它一个真 PG 的 session 对」）。
+- **⚠️ 范围被严重低估（历史记载）**: 条目只列 4 个文件，**实测 27~32 个**（数法不同：27 = 直接 import
+  `get_async_session_factory` 的文件；32 = 提到该名字的全部文件）。不是 4 文件修补，是全测试目录级别的工程。
+  附带修 `test_detail_templates` 每跑推高 `template_version_seq` 无清理的问题（**仍未修**）。
+- **Owner**: 待认领（只剩 1 个用例 + `template_version_seq` 清理）
 
 ### TODO-035: 物流校验规则 22 条补全 —— ♻️ 描述与实现脱节，先定扩展点
 
@@ -332,6 +351,17 @@ ADR-0025 的窗口是「**来源**已 STALE / CHANGE_PENDING / CHANGED，但**�
 
 ## TODO-046: 其它表的裸串词表尚未系统排查（🟡，2026-10-19）
 
+**实测口径（2026-12-06 · 批 8 复核）**：`app/models/**` 的 `Column(...)` /
+`mapped_column(...)` 里 **`default` / `server_default` 是裸字符串字面量**的共
+**58 处 / 12 个模型文件 / 25 个不同字面量**（其中 **8 个**是版本号 / 数字 / 空串
+之类**非词表**：`''` `'-'` `'0.1.0'` `'1'` `'2019'` `'8000'` `'false'` `'v1'`
+⇒ ⇒ **真·词表字面量 ≈ 50 处**）。
+⚠️ **没有审计脚本** —— 上面的数是**一次性 AST 探针**（`app/models` 里
+`default=`/`server_default=` 的字符串常量）⇒ ⇒ **会随模型新增而漂**
+⇒ ⇒ 要长期盯 ⇒ ⇒ 得写成**棘轮脚本**（本批**未做**，登记在此）。
+⚠️ 本次测量**只覆盖 `default`/`server_default`** ⇒ **不含**
+`String(...)` 内联、`Enum` 类型但**取值越界**、以及**取值域**（哪些值真出现过）。
+
 ### 已知的一处
 
 `app/models/config_domain.py` 里有**两套状态词表并存**：
@@ -517,7 +547,7 @@ SPEC §7.20 的「角色分配」标 ⏳；
 
 ## TODO-098: `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 🟢
 
-**What:** 1420 / 1029 行（本批前已超），每批继续长 ⇒ 提取债务无人排期。
+**What:** **1462 / 1651 行**（2026-12-06 实测；条目原写「1420 / 1029」⇒ **已漂**）⇒ 每批继续长 ⇒ 提取债务无人排期。
 **Pre-existing**（评审 maintainability 登记）。
 
 **Fix 方向:** deliverable_service 按读面/写面/客户批准拆；handlers 按域拆文件
@@ -812,13 +842,13 @@ fixture 把 `UserProjectService.check_user_project_access` **mock 成永远 True
 ## TODO-138: `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 🟡
 
 **现状**（2026-11-10 · P9B-4 体验批 T0-D 的注册完整性快照实测）：
-`app/services/calc_lineage.py::RECORD_TYPE_REGISTRY` 的 **21 个类型**里，
+`app/services/calc_lineage.py::RECORD_TYPE_REGISTRY` 的 **22 个类型**里，
 `TwoPhaseResult`（表 `two_phase_results`，pk `two_phase_id`）**没有 `project_id`**
 ⇒ 它**能写出 `data_lineage` 行**，但守卫**拿不到项目归属**
 ⇒ 无法登记进 `LINEAGE_GUARDED_RECORD_TYPES`
 ⇒ 在「未登记类型 fail-closed」下**永久 404**（该类型的血缘查不到）。
 
-⚠️ 兄弟类型（20 个）都有 `project_id`（含 `TaggedRecordMixin` 的）⇒ 这是**单点缺列**。
+⚠️ 兄弟类型（21 个）都有 `project_id`（含 `TaggedRecordMixin` 的）⇒ 这是**单点缺列**。
 
 **归属**：独立技术债（改 schema = 要迁移 ⇒ 不进 P9B-4）。
 
@@ -1078,7 +1108,9 @@ job 被 ARQ 当场判死），这两条断言**照样绿**。
 - `src/pages/routeWrappers.tsx:335`（`BeddRoute`）
 
 ⚠️ **2026-11-18 · 整支评审 I6 订正**：上面那份清单**严重低估**
-⇒ ⇒ 实测（`grep -rn PROJECT_ID src/`）⇒ ⇒ **12 个页面文件 · 24 处**：
+⇒ ⇒ 实测（`grep -rn PROJECT_ID src/`）⇒ ⇒ **12 个页面文件 · 38 处**
+（2026-12-06 复核：页面 12 文件 / 38 处；`src/mocks/` 4 文件 / 21 处；
+`src/constants/env.ts` 4 处 ⇒ **`src/` 合计 17 文件 / 63 处**）：
 
 | 文件 | 处数 | 用法 |
 |---|---|---|
