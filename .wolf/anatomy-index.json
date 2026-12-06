@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T02:45:23.549Z",
-    "fileCount": 1642,
+    "lastScanned": "2026-12-06T05:07:40.457Z",
+    "fileCount": 1649,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "419b5f31a852555501f3d2c000bfea28798b3db8e2f8a2f32a2fcd180ac3f77c",
-    "storeUpdatedAt": "2026-12-06T02:45:23.563Z",
-    "rootHash": "a62823f376c2e6ad"
+    "renderedHash": "cd54e27341b66aab63b29add4865ce77a1a36d156dc71a2ad725ab4f39243557",
+    "storeUpdatedAt": "2026-12-06T05:07:40.471Z",
+    "rootHash": "eed45f331c72d618"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -45381,11 +45381,11 @@
     },
     "pcs-frontend/src/main.tsx": {
       "description": "Dev 环境挂载 MSW worker；prod 构建时本 if 块被 tree-shake 移除",
-      "tokens": 283,
-      "hash": "c348e9ab76cdd41e",
-      "size": 1068,
-      "mtimeMs": 1794447981376.8413,
-      "updatedAt": "2026-11-12T01:46:21.430Z",
+      "tokens": 280,
+      "hash": "94b54898321c9648",
+      "size": 1056,
+      "mtimeMs": 1796530434374.462,
+      "updatedAt": "2026-12-06T04:13:54.427Z",
       "source": "hook"
     },
     "pcs-frontend/vite.config.ts": {
@@ -48422,19 +48422,19 @@
     },
     "pcs-frontend/src/pages/LoginPage.tsx": {
       "description": "MOCK_ACCOUNTS — renders form",
-      "tokens": 808,
-      "hash": "416ba5dbf130c209",
-      "size": 3210,
-      "mtimeMs": 1794904501291.4338,
-      "updatedAt": "2026-11-17T08:35:01.342Z",
+      "tokens": 857,
+      "hash": "c7dbae210bfd0c7c",
+      "size": 3484,
+      "mtimeMs": 1796530445292.453,
+      "updatedAt": "2026-12-06T04:14:05.347Z",
       "source": "hook",
       "symbols": [
         {
           "name": "LoginPage",
           "kind": "fn",
           "startLine": 19,
-          "endLine": 81,
-          "tokens": 606
+          "endLine": 84,
+          "tokens": 649
         }
       ]
     },
@@ -59055,6 +59055,124 @@
       "size": 7430,
       "mtimeMs": 1796525123498.2256,
       "updatedAt": "2026-12-06T02:45:23.548Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/store/auth.ts": {
+      "description": "Zustand auth store 形状（双 token + 用户身份 + setSession 写入 + clear 清理）。",
+      "tokens": 933,
+      "hash": "0fdf599090ab2fde",
+      "size": 4372,
+      "mtimeMs": 1796530477643.4258,
+      "updatedAt": "2026-12-06T04:14:37.693Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "AuthState",
+          "kind": "section",
+          "startLine": 9,
+          "endLine": 87,
+          "tokens": 588
+        },
+        {
+          "name": "safeSessionStorage",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 97,
+          "tokens": 61
+        },
+        {
+          "name": "saveMockSession",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 108,
+          "tokens": 77
+        },
+        {
+          "name": "readMockSession",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 119,
+          "tokens": 74
+        },
+        {
+          "name": "clearMockSession",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 129,
+          "tokens": 54
+        }
+      ]
+    },
+    "pcs-frontend/src/mocks/mode.ts": {
+      "description": "**mock 通道**的判定（一处真相源）。",
+      "tokens": 133,
+      "hash": "b1e81454d158d906",
+      "size": 692,
+      "mtimeMs": 1796530427610.4675,
+      "updatedAt": "2026-12-06T04:13:47.657Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/components/RequireAuth.tsx": {
+      "description": "登录闸：没有 token ⇒ 跳 `/login`。",
+      "tokens": 637,
+      "hash": "c9d77cce8ad40cde",
+      "size": 2837,
+      "mtimeMs": 1796530503773.4043,
+      "updatedAt": "2026-12-06T04:15:03.821Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "RequireAuth",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 67,
+          "tokens": 413
+        }
+      ]
+    },
+    "pcs-frontend/tests/store/mock_session.test.ts": {
+      "description": "dev-only mock 会话标记（2026-12-06）。",
+      "tokens": 629,
+      "hash": "b9e0f347aa5d2676",
+      "size": 2783,
+      "mtimeMs": 1796530554031.3635,
+      "updatedAt": "2026-12-06T04:15:54.079Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/components/require_auth.test.tsx": {
+      "description": "`RequireAuth` —— 登录闸 + dev 的 **mock 会话恢复**（2026-12-06）。",
+      "tokens": 869,
+      "hash": "96a9632cac01a0df",
+      "size": 3490,
+      "mtimeMs": 1796532503940.227,
+      "updatedAt": "2026-12-06T04:48:23.992Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "renderGate",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 105,
+          "tokens": 619
+        }
+      ]
+    },
+    "docs/solutions/frontend-issues/in-memory-token-session-cannot-survive-reload.md": {
+      "description": "token 只存内存 ⇒ 整页刷新必然掉登录 ⇒ 「恢复」要靠**不是凭据**的东西",
+      "tokens": 829,
+      "hash": "2fe40baf0809adce",
+      "size": 5356,
+      "mtimeMs": 1796532781006.2344,
+      "updatedAt": "2026-12-06T04:53:01.056Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-06-qa-cleanup-docstring-and-mock-session.md": {
+      "description": "QA 报告 —— PCS 后端 + 前端 · 2026-12-06 · QA 遗留清理（docstring raw + mock 会话恢复）",
+      "tokens": 1341,
+      "hash": "fd5efce24fe1c68e",
+      "size": 7782,
+      "mtimeMs": 1796533660408.241,
+      "updatedAt": "2026-12-06T05:07:40.457Z",
       "source": "hook"
     }
   }
