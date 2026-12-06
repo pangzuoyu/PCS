@@ -43900,6 +43900,17 @@
             ],
             "title": "Banner Version"
           },
+          "template_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Version"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -43958,6 +43969,7 @@
           "source_file_name",
           "convergence_status",
           "banner_version",
+          "template_version",
           "created_at",
           "created_by",
           "committed_at",

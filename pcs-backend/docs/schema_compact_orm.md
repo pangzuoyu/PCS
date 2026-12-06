@@ -1,5 +1,5 @@
 # PCS 紧凑对照表（ORM 版 · **生成物**）
-> 生成时间：2026-11-25 | 来源：app/models/*.py（**生成物，勿手改**）
+> 生成时间：2026-12-06 | 来源：app/models/*.py（**生成物，勿手改**）
 > 重新生成：`cd pcs-backend && uv run python scripts/gen_compact_orm.py`
 > 表数量：**108**（= ORM metadata 的全部表）
 
@@ -208,7 +208,7 @@
 ### sim_import_warnings
   warning_id|CHARPK!, import_id|CHARFK!, severity|str!, unit_id|str, message|text!, created_at|dt!
 ### sim_imports
-  import_id|CHARPK!, project_id|CHARFK!, workspace_id|CHARFK!, import_type|str!, status|str!, source_file_name|str!, convergence_status|str, banner_version|str, preview_streams_json|jsonb!, preview_towers_json|jsonb!, conflict_report_json|jsonb, warnings_json|jsonb!, created_by|CHAR!, created_at|dt!, expires_at|dt!, committed_at|dt, committed_by|CHAR
+  import_id|CHARPK!, project_id|CHARFK!, workspace_id|CHARFK!, import_type|str!, status|str!, source_file_name|str!, convergence_status|str, banner_version|str, template_version|str, preview_streams_json|jsonb!, preview_towers_json|jsonb!, conflict_report_json|jsonb, warnings_json|jsonb!, created_by|CHAR!, created_at|dt!, expires_at|dt!, committed_at|dt, committed_by|CHAR
 ### sim_reactor_results
   unit_op_id|CHARPKFK!, operation_mode|str, rxset_id|str, reactions_count|int, conversions_json|jsonb!
 ### sim_splitter_results

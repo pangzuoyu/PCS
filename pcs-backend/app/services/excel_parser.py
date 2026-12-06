@@ -44,6 +44,37 @@ COMPONENT_COL_MASS = "Mass Flow (kg/h)"
 SHEET1_NAMES = ("物流列表", "Streams", "Stream List")
 SHEET2_NAMES = ("组分组成", "Components", "Compositions")
 
+# ---------------------------------------------------------------------------
+# 列名别名（TODO-034）
+# ---------------------------------------------------------------------------
+#
+# ## 为什么需要
+#
+# spec 内部**自相矛盾**（实测 `spec/PCS-SPEC-P3-SIM SIM 模块 输入.md`）：
+#
+# | 出处 | Sheet 1 温度列 | Sheet 2 组分列 |
+# |---|---|---|
+# | **§2.2 Excel 模板格式**（规范段）| `Temp (°C)` | `Component Name` |
+# | **附录 A**（清单段）| `Temperature (°C)` | `Component Name` |
+#
+# ⇒ ⇒ ⇒ **parser 实现的是 §2.2**（`REQUIRED_STREAM_COLS`）⇒ ⇒ ⇒
+# 而**模板生成器**照的是附录 A ⇒ ⇒ ⇒ **下发的模板今天导不进去**
+# （实测：下载 → 上传 ⇒ 422 `SIM_IMPORT_PARSE_ERROR`「Sheet 1 missing required column(s)」）。
+#
+# ⇒ 本批：模板改回 **§2.2** 的列名（对齐 parser）⇒ ⇒ ⇒
+# **存量文件（附录 A 口径）继续可导** ⇒ ⇒ ⇒ 靠下面这张别名表。
+#
+# ⚠️ `Component Name (alias ok)` 这个名字**两份 spec 都没有** ⇒ 它是模板生成器
+# **自己发明的** ⇒ 既然已经发出去过 ⇒ 也得认（存量文件里有）。
+COLUMN_ALIASES: dict[str, str] = {
+    "Temperature (°C)": "Temp (°C)",
+    "Component Name (alias ok)": "Component Name",
+}
+
+# 模板版本 sheet（TODO-034）：A1 = `template_version`，B1 = 版本号
+TEMPLATE_VERSION_SHEET_NAMES = ("模板信息", "Template Info")
+TEMPLATE_VERSION_KEY = "template_version"
+
 # spec 附录 A 名称别名（最小集：H₂O→WATER）
 # P3.x SIM-30：单源迁移至 `app.services.alias_registry`，本处保留 dict shim
 # 以兼容旧 import（tests/api/v1/test_excel_import.py 等）
@@ -61,11 +92,24 @@ class ExcelParseResult:
     streams: list[ParsedStream] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    #: 模板版本（TODO-034）：读「模板信息」sheet ⇒ **None = 文件没标版本**
+    #: ⇒ ⇒ ⇒ 调用方按「未标注」处理（警告但接受），**不猜**。
+    template_version: str | None = None
 
 
 def _norm_header(s: object) -> str:
     """列名规整：去 BOM + 前后空白。"""
     return str(s or "").replace("﻿", "").strip()
+
+
+def _canon_header(s: object) -> str:
+    """列名规整 + **别名归一**（TODO-034）。
+
+    ⚠️ 别名表是**双向兼容**的关键：模板现在发 §2.2 的列名，
+    而存量文件里可能还是附录 A 的 `Temperature (°C)` ⇒ ⇒ ⇒ 两者都认。
+    """
+    h = _norm_header(s)
+    return COLUMN_ALIASES.get(h, h)
 
 
 def _find_sheet(wb, names: tuple[str, ...]) -> str | None:
@@ -84,11 +128,34 @@ def _row_to_dict(header_row: tuple, data_row: tuple) -> dict[str, object]:
     """行 → {列名: 值}（header 为表头）。"""
     out: dict[str, object] = {}
     for i, h in enumerate(header_row):
-        h_norm = _norm_header(h)
+        h_norm = _canon_header(h)
         if not h_norm:
             continue
         out[h_norm] = data_row[i] if i < len(data_row) else None
     return out
+
+
+def _read_template_version(wb) -> str | None:
+    """读「模板信息」sheet 里的 `template_version`（TODO-034）。
+
+    Returns:
+        版本号字符串；**None** = 没有版本 sheet / 没有 `template_version` 行 /
+        值为空 ⇒ ⇒ ⇒ 三种情形都表示「文件没标版本」⇒ ⇒ ⇒ 调用方按「未标注」处理
+        （**不猜、不默认成 1** ⇒ 否则旧文件会被当成新版 ⇒ 反而更危险）。
+    """
+    sheet = _find_sheet(wb, TEMPLATE_VERSION_SHEET_NAMES)
+    if sheet is None:
+        return None
+    for row in wb[sheet].iter_rows(values_only=True):
+        if not row:
+            continue
+        key = _norm_header(row[0]).lower()
+        if key != TEMPLATE_VERSION_KEY:
+            continue
+        if len(row) < 2 or row[1] in (None, ""):
+            return None
+        return str(row[1]).strip()
+    return None
 
 
 def _parse_stream_meta(row: dict[str, object]) -> ParsedStream:
@@ -170,10 +237,11 @@ def parse_excel_file(path: Path | str) -> ExcelParseResult:
         if len(rows1) < 2:
             return ExcelParseResult(
                 warnings=[f"Sheet 1 无数据行: {path}"],
+                template_version=_read_template_version(wb),
             )
         header1 = rows1[0]
-        # 列名校验
-        headers_norm = {_norm_header(h) for h in header1}
+        # 列名校验（⚠️ 过 `_canon_header` ⇒ 别名列名也认 —— TODO-034）
+        headers_norm = {_canon_header(h) for h in header1}
         missing = [c for c in REQUIRED_STREAM_COLS if c not in headers_norm]
         if missing:
             raise ValueError(
@@ -181,7 +249,7 @@ def parse_excel_file(path: Path | str) -> ExcelParseResult:
             )
 
         # 1st pass：构造流（无 composition）
-        result = ExcelParseResult()
+        result = ExcelParseResult(template_version=_read_template_version(wb))
         tag_to_stream: dict[str, ParsedStream] = {}
         for i, row in enumerate(rows1[1:], start=2):  # row 2 起
             if not any(c not in (None, "") for c in row):
@@ -196,7 +264,7 @@ def parse_excel_file(path: Path | str) -> ExcelParseResult:
         # Sheet 2: 解析组分 → 合并到 composition
         rows2 = list(ws2.iter_rows(values_only=True))
         comp_header = rows2[0] if rows2 else ()
-        comp_header_norm = [_norm_header(h) for h in comp_header]
+        comp_header_norm = [_canon_header(h) for h in comp_header]
         try:
             idx_stream = comp_header_norm.index(COMPONENT_COL_STREAM)
             idx_name = comp_header_norm.index(COMPONENT_COL_NAME)
@@ -290,6 +358,9 @@ def parse_excel_file(path: Path | str) -> ExcelParseResult:
 __all__ = [
     "ExcelParseResult",
     "parse_excel_file",
+    "COLUMN_ALIASES",
     "COMPONENT_ALIASES",
     "REQUIRED_STREAM_COLS",
+    "TEMPLATE_VERSION_KEY",
+    "TEMPLATE_VERSION_SHEET_NAMES",
 ]

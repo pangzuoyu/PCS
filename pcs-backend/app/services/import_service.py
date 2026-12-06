@@ -25,7 +25,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.enums import StreamPhase
 from app.services.conflict_resolver import ConflictLevel, ConflictResolver
-from app.services.excel_parser import parse_excel_file
+from app.services.excel_parser import (
+    TEMPLATE_VERSION_SHEET_NAMES,
+    parse_excel_file,
+)
 from app.services.exceptions import PcsError
 from app.services.proii_composition import to_mole_fractions
 from app.services.proii_parser import (
@@ -428,6 +431,9 @@ class ImportService:
             "warnings": warnings,
             "preview_streams": preview_streams,
             "conflict_report": _serialize_report(report),
+            # ⚠️ **模板版本**（TODO-034）：None = 文件没标版本 ⇒ ⇒ ⇒
+            # 调用方按「未标注」处理（警告但接受），**不猜**。
+            "template_version": result.template_version,
         }
 
     @classmethod
@@ -630,6 +636,25 @@ class ImportService:
         )
 
         preview_dict = cls.preview_excel(path)
+        template_version = preview_dict.get("template_version")
+        # ⚠️ **版本校验**（TODO-034）：
+        #   ① 有版本且 ≠ 当前常量 ⇒ **拒绝**（422）
+        #   ② 无版本 ⇒ **警告但接受**（存量文件没有版本 sheet）
+        # ⚠️ **必须字面量 `raise PcsError(...)`** ⇒ `meta_service._scan_error_codes()`
+        #    只认 `ast.Name id == "PcsError"` ⇒ 用别名/工厂函数会**静默漏注册**。
+        if template_version and template_version != STREAM_TEMPLATE_VERSION:
+            raise PcsError(
+                code="STREAM_TEMPLATE_VERSION_MISMATCH",
+                message=(
+                    f"模板版本不兼容：文件版本 {template_version}，"
+                    f"当前支持 {STREAM_TEMPLATE_VERSION}"
+                ),
+                status=422,
+            )
+        if not template_version:
+            preview_dict.setdefault("warnings", []).append(
+                "未标注模板版本（缺「模板信息」sheet）⇒ 按 v0 处理"
+            )
         now = datetime.now(UTC)
         sim_import = SimImport(
             project_id=project_id,
@@ -642,6 +667,9 @@ class ImportService:
             preview_streams_json=preview_dict.get("preview_streams", []),
             conflict_report_json=preview_dict.get("conflict_report"),
             warnings_json=preview_dict.get("warnings", []),
+            # ⚠️ **落库**（TODO-034）：版本进 `sim_imports` ⇒ ⇒ ⇒ **可审计**
+            # （「这条导入当时用的是哪版模板」⇒ 事后能查）
+            template_version=template_version,
             created_by=actor,
             created_at=now,
             expires_at=now + timedelta(hours=cls._PREVIEW_TTL_HOURS),
@@ -756,14 +784,34 @@ def write_temp_upload(content: bytes, suffix: str) -> Path:
 
 
 # ---------------------------------------------------------------------------
-# P3.x SIM-25：Excel 导入模板生成（spec 附录 A）
+# P3.x SIM-25：Excel 导入模板生成（**spec §2.2** —— 附录 A 口径见下方注释）
 # ---------------------------------------------------------------------------
 
-# Sheet 1 / Sheet 2 列定义（spec 附录 A）
+#: **Excel 导入模板版本**（TODO-034）。
+#:
+#: ⚠️ **本批只做「同一个版本」的校验** ⇒ ⇒ ⇒ 不做 semver、不做兼容矩阵
+#: （parser 已经对**缺必填列硬失败** ⇒ ⇒ ⇒ 真正的静默风险只剩
+#: 「**多余列被丢弃**」（⇒ 本批**未处理** ⇒ 登记 TODO-244）
+#: 与「**可选列空着**」（⇒ parser 按「无值」处理 · 不算错））。
+STREAM_TEMPLATE_VERSION: str = "1"
+
+#: 模板版本 sheet 名 + 单元格布局（A1 = key，B1 = 值）
+#: ⚠️ **单一真相源**在 `excel_parser.TEMPLATE_VERSION_SHEET_NAMES`
+#: （parser 认「模板信息」与「Template Info」两个候选名 ⇒ 写侧只发第一个）
+TEMPLATE_VERSION_SHEET = TEMPLATE_VERSION_SHEET_NAMES[0]
+
+# Sheet 1 / Sheet 2 列定义（**spec §2.2** —— 不是附录 A，见下）
+#
+# ⚠️ **为什么不是附录 A**（TODO-034 实测）：spec **自相矛盾** ⇒ §2.2 写
+# `Temp (°C)` / `Component Name`，附录 A 写 `Temperature (°C)` / `Component Name`
+# ⇒ ⇒ ⇒ **parser 实现的是 §2.2** ⇒ ⇒ ⇒ 而模板之前照的是附录 A
+# ⇒ ⇒ ⇒ **下发的模板今天根本导不进去**（下载 → 上传 ⇒ 422 `SIM_IMPORT_PARSE_ERROR`）
+# ⇒ ⇒ ⇒ 本批：模板改回 §2.2（**对齐 parser**）⇒ ⇒ ⇒
+# 存量文件（附录 A 口径）由 `excel_parser.COLUMN_ALIASES` **继续认**。
 _STREAM_COLUMNS: list[str] = [
     "Stream Name",
     "Stream No",
-    "Temperature (°C)",
+    "Temp (°C)",
     "Pressure (kPa)",
     "Phase",
     "Total Mass Flow (kg/h)",
@@ -772,7 +820,7 @@ _STREAM_COLUMNS: list[str] = [
 ]
 _COMPONENT_COLUMNS: list[str] = [
     "Stream Name",
-    "Component Name (alias ok)",
+    "Component Name",
     "Mole Fraction",
     "Mass Flow (kg/h)",
 ]
@@ -798,10 +846,11 @@ def _component_alias_rows() -> list[tuple[str, str, str, float | None]]:
 def generate_excel_template() -> bytes:
     """Excel 导入模板生成（SIM-25）→ 返回 .xlsx 字节流。
 
-    3 个 sheet：
-    1. 物流列表 — _STREAM_COLUMNS（spec 附录 A）
-    2. 组分组成 — _COMPONENT_COLUMNS（spec 附录 A）
+    4 个 sheet：
+    1. 物流列表 — _STREAM_COLUMNS（**spec §2.2**）
+    2. 组分组成 — _COMPONENT_COLUMNS（**spec §2.2**）
     3. 别名表 — Group / Alias / Standard（当前 17 条 COMPONENT_NAME，SIM-30 扩 50+）
+    4. **模板信息** — `template_version`（TODO-034）⇒ ⇒ ⇒ 导入时可校验版本
     """
     from openpyxl import Workbook
 
@@ -821,6 +870,11 @@ def generate_excel_template() -> bytes:
     ws3.append(["Group", "Alias", "Standard", "Factor"])
     for group, alias, standard, factor in _component_alias_rows():
         ws3.append([group, alias, standard, factor if factor is not None else ""])
+
+    # Sheet 4: 模板信息（TODO-034）—— A1 = key，B1 = 值
+    # ⚠️ **空 sheet 也会让用户以为「填了表头就行」** ⇒ ⇒ ⇒ 写一行真实的版本号。
+    ws4 = wb.create_sheet(TEMPLATE_VERSION_SHEET)
+    ws4.append(["template_version", STREAM_TEMPLATE_VERSION])
 
     buf = BytesIO()
     wb.save(buf)

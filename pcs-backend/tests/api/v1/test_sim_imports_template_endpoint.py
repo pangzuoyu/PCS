@@ -151,7 +151,14 @@ async def test_get_excel_template_has_three_sheets(
 async def test_get_excel_template_sheet1_headers(
     client, make_project, designer_headers
 ):
-    """物流列表 sheet 至少包含 7 列名（按 spec 附录 A）。"""
+    """物流列表 sheet 至少包含 7 列名（按 **spec §2.2**）。
+
+    ⚠️ **2026-12-06 改**（TODO-034）：原来钉的是 `Temperature`（**附录 A** 口径）
+    ⇒ ⇒ ⇒ 而 parser 实现的是 **§2.2** 的 `Temp (°C)` ⇒ ⇒ ⇒ **模板导不进去**
+    ⇒ ⇒ ⇒ 本断言改为钉 `Temp (°C)`（**与 parser 一致**）。
+    ⚠️ 存量文件（`Temperature (°C)`）由 `excel_parser.COLUMN_ALIASES` 继续认
+    ⇒ ⇒ ⇒ **兼容性不靠这个断言**（另有专门用例）。
+    """
     proj = await make_project()
     r = await client.get(
         f"/api/v1/projects/{proj.project_id}/imports/excel/template",
@@ -161,7 +168,7 @@ async def test_get_excel_template_sheet1_headers(
     header_row = sheets["物流列表"][0]
     # 中文/英文兼容：列名至少包含一个常见的关键字段
     joined = " | ".join(str(c) for c in header_row if c)
-    for needle in ["Stream", "Temperature", "Pressure", "Phase"]:
+    for needle in ["Stream", "Temp (°C)", "Pressure", "Phase"]:
         assert needle in joined, f"缺关键列 {needle}：{header_row}"
 
 

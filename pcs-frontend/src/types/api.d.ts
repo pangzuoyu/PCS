@@ -18777,6 +18777,8 @@ export interface components {
             convergence_status: string | null;
             /** Banner Version */
             banner_version: string | null;
+            /** Template Version */
+            template_version: string | null;
             /**
              * Created At
              * Format: date-time

@@ -91,6 +91,11 @@ class SimImport(Base):
     source_file_name: Mapped[str] = mapped_column(String(500))
     convergence_status: Mapped[str | None] = mapped_column(String(30))
     banner_version: Mapped[str | None] = mapped_column(String(20))
+    # ⚠️ **Excel 模板版本**（TODO-034）：来自文件里的「模板信息」sheet
+    # ⇒ ⇒ ⇒ **None = 存量文件没标版本**（不猜、不默认成 1）
+    # ⇒ ⇒ ⇒ 落库是为了**可审计**（「这条导入当时用的是哪版模板」⇒ 事后能查）。
+    # ⚠️ **PRO/II 导入恒为 None**（PRO/II 没有模板文件）⇒ ⇒ ⇒ 列是**可空**的。
+    template_version: Mapped[str | None] = mapped_column(String(50))
     # preview 阶段解析结果（commit 阶段读取使用）
     preview_streams_json: Mapped[dict] = mapped_column(JSONB, default=dict)
     preview_towers_json: Mapped[list] = mapped_column(JSONB, default=list)
