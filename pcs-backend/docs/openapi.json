@@ -24093,6 +24093,17 @@
         "title": "ActualDataResponse",
         "description": "设备实测值。`actual_data_json` 为 None 表示尚未录入。"
       },
+      "ActualDataStatus": {
+        "type": "string",
+        "enum": [
+          "NOT_ENTERED",
+          "PENDING_CONFIRM",
+          "CONFIRMED",
+          "NEED_RECALC"
+        ],
+        "title": "ActualDataStatus",
+        "description": "供应商实际数据录入状态。\n\nNOT_ENTERED 未录入 / PENDING_CONFIRM 待确认 / CONFIRMED 已确认 / NEED_RECALC 需重算（ADR-0025）"
+      },
       "AdSyncResultOut": {
         "properties": {
           "ok": {
@@ -31096,6 +31107,21 @@
             "type": "string",
             "title": "Sign Status"
           },
+          "actual_data_status": {
+            "$ref": "#/components/schemas/ActualDataStatus",
+            "description": "供应商实际数据录入状态：NOT_ENTERED/PENDING_CONFIRM/CONFIRMED/NEED_RECALC（ADR-0025 用 NEED_RECALC 表达「需要重新计算/同步」）"
+          },
+          "source_sign_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordSignStatus9"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "**来源记录**的签署状态；为 null 表示来源行不存在或来源模块不受支持。ADR-0025 的「设备同步中」中间态 = 来源已 STALE/CHANGE_PENDING/CHANGED 而本设备仍为 CHECKED"
+          },
           "project_id": {
             "type": "string",
             "format": "uuid",
@@ -31137,6 +31163,7 @@
           "equipment_name",
           "equipment_status",
           "sign_status",
+          "actual_data_status",
           "project_id",
           "workspace_id"
         ],
@@ -40189,6 +40216,22 @@
         ],
         "title": "RecordEditsResponse",
         "description": "一条记录的编辑历史。"
+      },
+      "RecordSignStatus9": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "IN_APPROVAL",
+          "CHECKED",
+          "CHECK_REJECTED",
+          "STALE",
+          "CHANGE_PENDING",
+          "CHANGED",
+          "REVERSAL_PENDING",
+          "OBSOLETE"
+        ],
+        "title": "RecordSignStatus9",
+        "description": "记录签审 9 态全集（核心 9 态机，P3 锁定）。\n\n业务：DRAFT/IN_APPROVAL/CHECKED/CHECK_REJECTED/STALE/CHANGE_PENDING/\nCHANGED/REVERSAL_PENDING/OBSOLETE 共 9 态；state_machine.ALLOWED_TRANSITIONS\n派生迁移表；前端 meta API 用此 enum 渲染状态色 + 按钮。"
       },
       "RecordTransitionRequest": {
         "properties": {
