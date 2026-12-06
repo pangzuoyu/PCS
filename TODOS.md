@@ -18,17 +18,19 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 162 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 163 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（56 条）⇒ ⇒ **已关闭**的 162 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（58 条）⇒ ⇒ **已关闭**的 163 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
-| `TODO-035` |  | 物流校验规则 22 条补全 —— ♻️ 描述与实现脱节，先定扩展点 |
 | `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（9/10 未做） |
+| `TODO-245` | 🟡 | `commit_proii` **不拒 BLOCK** ⇒ ⇒ ⇒ 22 条规则只在**预览**可见 |
+| `TODO-246` | 🟡 | 冲突契约三处债：`block_on_error` 是 **no-op** · `Conflict.unit_id` **从不填充**却序列化 · `_StreamLike` **死代码** |
+| `TODO-247` | 🟡 | `.inp` **压力单位歧义**（parser 假定 kPa · 真实 `DIMENSION METRIC` 是 kg/cm²） |
 | `TODO-241` | 🟡 | Excel 导入模板的**列名 spec 自相矛盾** |
 | `TODO-242` | 🟡 | `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** |
 | `TODO-243` | 🟢 | 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 |
@@ -119,13 +121,45 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 
 ## 🟡 开放技术债
 
-### TODO-035: 物流校验规则 22 条补全 —— ♻️ 描述与实现脱节，先定扩展点
+### TODO-245: `commit_proii` **不拒 BLOCK** ⇒ ⇒ ⇒ 22 条规则只在**预览**可见 🟡
 
-- **What**: P3.2 SIM-7 只实现 3 条典型；P4 需补齐剩余（饱和蒸汽压、临界压缩因子、Cv 边界、热力学一致性…）。
-- **⚠️ 条目描述与代码不符**: 条目说「新增 `ConflictResolver.check_<rule>()` 方法」——
-  实测 `app/services/conflict_resolver.py` **0 个 `def check_`**，实际是 4 个私有 `_check_prx_v01/v03/v05/v06`
-  + `resolve_proii_import`。**扩展点不存在，19 条规则无处挂载。动手前必须先裁决扩展点形态。**
-- **Owner**: 待认领
+**证据**（2026-12-06 · 批 C 实测）：
+- 批 C 把 PR-V01~V14 + PRX-V01~V08（22 条）接到了 `ImportService.preview_proii`
+  ⇒ ⇒ ⇒ BLOCK 级冲突在**预览**响应里可见（`conflict_report.blocks`）；
+- 但 `ImportService.commit_proii` **不读** `conflict_report` ⇒ ⇒ ⇒
+  用户可以**无视预览里的 BLOCK 直接入库** ⇒ ⇒ ⇒ 22 条规则的 BLOCK 语义**形同虚设**；
+- `commit_proii` 唯一的拦截来自 `StreamService.create` 抛 `SIM_STREAM_BLOCKED`
+  ⇒ ⇒ ⇒ 那条与 PRO/II 规则**无关**。
+
+**建议**：裁决 —— ① commit 时对 `preview_streams` 里带 BLOCK 的流**拒绝入库**
+（与 Excel 路径对齐）⇒ 或 ② 明确裁决「PRO/II 导入**只提示不拦截**」并写进 spec。
+
+### TODO-246: 冲突契约三处债（`block_on_error` / `unit_id` / `_StreamLike`）🟡
+
+**证据**（2026-12-06 · 批 C 实测）：
+- `ConflictResolver.resolve_batch` / `resolve_state_points` / `resolve_proii_import`
+  三个入口的 `block_on_error` 参数**全是 no-op**（收了不用）⇒ ⇒ ⇒ 调用方以为
+  「不传就拦」/「传了就拦」，实际两种都一样；
+- `Conflict.unit_id` 字段**从不填充**（22 条规则里只有 PR-V13/V14/PRX-V04/V07/V08 会填，
+  但**序列化**照样吐 `unit_id: null`）⇒ ⇒ ⇒ 客户端拿到一个恒为 null 的字段；
+- `conflict_resolver.py` 里的 `_StreamLike` Protocol 是**死代码**（零引用）。
+
+**建议**：① 删掉 `block_on_error` 参数（真要拦就显式 `raise`）或让它真的生效；
+② `unit_id` 要么填、要么从契约里删；③ 删 `_StreamLike`。
+
+### TODO-247: `.inp` **压力单位歧义**（parser 假定 kPa · 真实文件是 kg/cm²）🟡
+
+**证据**（2026-12-06 · 批 C 实测 · `sample/dmc.inp`）：
+- `sample/dmc.inp` 头里写的是 `DIMENSION METRIC`，其 `PRESSURE=` 数值实测是 **kg/cm²**
+  （`.inp` 里 S3 是 `PRESSURE=40`，而 `.out` 的 `PRESSURE, KG/CM2` 也是 **40** ⇒ 同单位同数值）；
+- 而 `proii_parser` 把 `.inp` 的压力**一律当 kPa** 换算成 Pa ⇒ ⇒ ⇒ 存进库的
+  `pressure_pa` **大了 100 倍**（40 kg/cm² ≈ 3.92 MPa ≠ 40 kPa）；
+- 本批的 22 条规则**不读** `.inp` 压力（PR-V10 读的是结构化结果）⇒ ⇒ ⇒
+  这个偏差**没被规则抓出来**，也不在本批范围。
+
+**建议**：① 按 `DIMENSION` 段判定单位（METRIC ⇒ kg/cm²）并换算；
+② 或在 spec 里写死 `.inp` 压力的单位约定并改 parser；
+③ 落地后 PR-V10 才有意义（它现在判的是**换算后的** Pa）。
 
 ### TODO-026: P5 模块平铺字段 / data_sheet_json 展开（9/10 未做）
 
@@ -1805,6 +1839,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 |---|---|---|
 | `TODO-014` | 设备联动「设备同步中」前端标记 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 A · ① 后端 `EquipListResponse` 加 `actual_data_status`（必填枚举）+ `source_sign_status`（可空枚举）—— 补上「第二个事实」· ② 新增 `get_source_sign_statuses` **按模块分组** ⇒ 查询数 ≤ 8 且**与行数无关**（禁 N+1）· ③ 前端「同步」列三态（需重算 / 同步中 / —）· ④ 契约产物 + baseline 已滚 · ⑤ 后端 +7 例（裸值断言 + N+1 棘轮）+ 前端 +4 例 · ⑥ **不修传播**（TODO-238）· **不编造 5 分钟到期**（无数据源）· **不做发布期**（TODO-240）） | 2026-12-06 |
 | `TODO-034` | Excel 导入模板版本管理 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 B · ⛔ 动手前实测推翻前提：**下发的模板今天根本导不进去**（模板 `Temperature (°C)` vs parser `Temp (°C)`）⇒ ① 模板表头对齐 **spec §2.2** + 加「模板信息」sheet（`template_version=1`）· ② parser 加**列名别名表** ⇒ **存量文件继续可导** · ③ 版本**从文件里读**（不放在请求表单 ⇒ 校验不可绕过）· ④ 不兼容 ⇒ **422** `STREAM_TEMPLATE_VERSION_MISMATCH`（⚠️ 端点原来只 catch `ValueError` ⇒ 会漏成 500 ⇒ 已补 `except PcsError`）· 无版本 ⇒ **警告但接受** · ⑤ 落库（迁移 `p10_009` + 同批改 ORM ⇒ bug-137）· ⑥ 测试 **+14 例**（含**往返**）· ⑦ **三库各独立进程**核对迁移（`pcs` / `pcs_test` / `pcs_pgtest`）+ 直查列存在 + `alembic check` RC=0）· ⑧ **不做** semver / 前端 / 多余列硬失败（⇒ TODO-243 / TODO-244）） | 2026-12-06 |
+| `TODO-035` | 物流校验规则 22 条补全 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 C · ⛔ **动手前实测推翻前提**：条目点名的「饱和蒸汽压/临界压缩因子/Cv 边界/热力学一致性」**不在这 22 条里**（22 条 = spec §4.3 PR-V01~V14 + §4.4 PRX-V01~V08）⇒ 且旧实现**只有 4 条 PRX**、且读的「out 侧」**实为 inp 侧** ⇒ 语义是错的 ⇒ ⇒ ① **扩展点 = 模块级规则元组** `PROII_RULES`（`app/services/proii_rules.py` · 22 条）· ② `resolve_proii_import` **签名扩成带原文**（`inp_text` / `out_text` / `out_sections`）· ③ **parser 补 out 侧解析**（`mass_balance` / `unit_summary_index` / `stream_summary` / 修好 `component_data` 从来解析不出行 + banner 容错）· ④ **接上 `preview_proii`**（并入既有 `conflict_report` ⇒ **零 OpenAPI 变更**）· ⑤ 测试文件 **52 例**（22 条各一正一负 + **棘轮**「22 个 rule_id 全在册且各被命中」+ 真实样本冒烟 + 接线 + 合并统计）· ⑥ 文档修正（close-report 的**假闭环声明** + AUDIT-V2 的 `0/14`/`0/8` 与 PRX-V05 严重度）· ⑦ **只接预览**（⇒ TODO-245）· **不做** 传播/unit_id 债（⇒ TODO-246）· 压力单位歧义（⇒ TODO-247）） | 2026-12-06 |
 | `TODO-032` | 真库用例的「车道归属」与 `db_session` 化 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 8 + 批 9 · ① 新建 `pcs_test` 真库车道 ⇒ ⇒ 22 文件 / 50 个「从不跑」的用例**第一次真跑**（99 passed / 0 skipped）· ② 默认车道不再写开发库（AST 棘轮 3 条规则）· ③ 守卫收敛到 `tests/lane_guards.pcs_test_only` · ④ 并发 advisory lock 用例 ⇒ ⇒ 给了它**真 PG 的 session 对**（两个独立连接 + 真 `pg_advisory_xact_lock`）· ⑤ `template_version_seq`（**全局** max+1）不再被推高（用例自清理 + 断言 max 回到原值）· ⑥ 顺带修「引擎活过 event loop」缺陷） | 2026-12-06 |
 | `TODO-004` | CORS middleware 已挂载（2026-10-06） | 2026-10-06 |
 | `TODO-006` | 认证端点限流 + 登录审计（2026-10-07，`d196daa`） | 2026-10-07 |
