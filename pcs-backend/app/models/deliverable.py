@@ -13,12 +13,14 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
     UniqueConstraint,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -106,6 +108,39 @@ class DeliverableVersion(TimestampMixin, Base):
     """
 
     __tablename__ = "deliverable_versions"
+
+    # ⚠️ **「同一交付物内数字 rev 唯一」是 DB 不变量**（TODO-254 · p10_010）——
+    # 而**不是**整串 `(deliverable_id, rev)` 唯一 ⇒ ⇒ ⇒ 两条独立理由：
+    #
+    # ① **外部标准 EPP-0038-COR-EN《Revision Sequence Standard》**（Worley
+    #    Parsons）：「Alpha revisions … for development and **numerical revisions
+    #    for finalized versions**」+ as-built 一栏的 rev 是「**One numerical rev
+    #    higher than last**」⇒ ⇒ ⇒ 数字版在每个文件内**严格 +1** ⇒ ⇒ ⇒ 数字 rev
+    #    唯一是标准自己的不变量 ⇒ ⇒ ⇒ 本索引是它的 DB 投影。
+    #    同一标准还说：「At Rev 0, typically preceding issues (A, B, C) are
+    #    **deleted from the revision history**」⇒ ⇒ ⇒ **删掉 A 之后可以再发一个
+    #    新的 A** ⇒ ⇒ ⇒ **字母版允许重复** ⇒ ⇒ ⇒ 绝不能对整串 rev 加唯一约束。
+    # ② **用户裁决**（2026-12-07）：同一交付物内字母 rev 可重复（A1、A2 等）。
+    #
+    # ⇒ 谓词是「rev **整串**是纯数字」⇒ ⇒ ⇒ **不能用 `^[0-9]`**（只判首字符）
+    # ⇒ ⇒ ⇒ 那样复合 rev `0A` / `1A` / `0R` 会被当成数字版 ⇒ ⇒ ⇒ 而复合 rev
+    # 同样属于「可重复」的一侧 ⇒ ⇒ ⇒ **重复的 `0A` 会被误拒** ⇒ ⇒ ⇒ 误伤
+    # 标准的合法业务。
+    #
+    # ⚠️ **必须同时给 `sqlite_where`**（照抄 `app/models/report.py` 的教训）：
+    # 只写 `postgresql_where` 时 SQLite 上生成的是**无谓词**的唯一索引
+    # ⇒ ⇒ ⇒ 单测库比真库**严** ⇒ ⇒ ⇒ 造出「测试红、生产绿」的假故障。
+    __table_args__ = (
+        Index(
+            "uq_deliverable_versions_numeric_rev",
+            "deliverable_id",
+            "rev",
+            unique=True,
+            postgresql_where=text("rev ~ '^[0-9]+$'"),
+            sqlite_where=text("rev <> '' AND rev NOT GLOB '*[^0-9]*'"),
+        ),
+    )
+
     version_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, primary_key=True, default=uuid.uuid4
     )
