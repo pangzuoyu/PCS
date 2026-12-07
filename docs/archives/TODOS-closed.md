@@ -6066,3 +6066,88 @@ P8 报表模板域预留**（spec P8:713/731）⇒ ⇒ ⇒ **一个码两个域*
   连接 B 用 (D_C, V_B) 签 ⇒ **不阻塞** ⇒ 立刻 404）。
 
 ⚠️ **变异自证**：删掉 `deliverable_id` 谓词 ⇒ PG 用例**红**。
+
+## TODO-248: `cancel_change_notice` / `issue` / `create_version_row` 写 `sign_status` **不取 D 锁** ⇒ ⇒ ⇒ 与 `sign_step` 的 D 锁之间仍有**交错窗口** ✅ 已闭（2026-12-07 · 批 E · 与 TODO-249 同批）
+
+**原证据**（2026-12-07 · 批 D 实测）：
+
+- 批 D 给 `sign_step` 的**闸**加了 `deliverables` 行锁（`build_deliverable_for_update_stmt`）
+  ⇒ ⇒ ⇒ 闸与它守护的写**原子**了；
+- ⚠️ 但**写 `sign_status` 的那几条路径**（`cancel_change_notice` 写 `OBSOLETE` ·
+  `issue` 写 `PENDING` · `create_version_row`）**都不取 D 锁**
+  ⇒ ⇒ ⇒ 它们靠 **flush 时**的行锁与 `sign_step` 串行；
+- ⇒ ⇒ ⇒ 能防「**签一张已作废的单**」（`sign_step` 持 D 锁 ⇒ 作废方要等），
+  但防不住「**先取消 ⇒ 后被 `issue` 成 PENDING ⇒ 签署者读到 PENDING**」这种**交错**
+  ⇒ ⇒ ⇒ 窗口极窄（取消与 issue 都是低频人工动作）⇒ ⇒ ⇒ 本批**不扩**。
+
+**原建议**：① 让 `cancel_change_notice` 也走 `build_deliverable_for_update_stmt`
+⇒ ⇒ ⇒ 「作废」与「签署」严格互斥；② 或在 `issue` 侧加「只允许 DRAFT → PENDING」
+的条件更新（`UPDATE ... WHERE sign_status = 'DRAFT'`）⇒ ⇒ ⇒ 幂等且无窗口。
+
+**本批做了什么**（2026-12-07 · 批 E）：
+
+- ① **先量写点**（全仓穷举）⇒ `sign_status` 只有 **3 个赋值点**：
+  `sign_step`（批 D 已持 D 锁）· `create_version_row`（写 PENDING）·
+  `cancel_change_notice`（写 OBSOLETE）⇒ ⇒ ⇒ 真正缺锁的是**两条**：
+  `issue`（⇒ TODO-249）与 `cancel_change_notice`（本条）；
+  `create_version_row` 的两个调用方一个持锁、一个写**本事务新建**的行 ⇒ ⇒ ⇒ 无交错；
+- ② `cancel_change_notice` 在**探针之后、写入之前**按 id **加锁读** `deliverables` 行
+  （`build_deliverable_for_update_stmt` ⇒ `FOR UPDATE` + `populate_existing=True`
+  ⇒ ⇒ ⇒ 不被 identity map 里的旧副本遮蔽）⇒ ⇒ ⇒ **锁后重判**状态
+  ⇒ 不在 DRAFT/PENDING ⇒ **409 `CHANGE_NOTICE_ALREADY_CLOSED`**
+  ⇒ ⇒ ⇒ 「作废」与「签署」**严格互斥**（谁后到谁看到对方的结果）
+  ⇒ ⇒ ⇒ **APPROVED 不再被覆盖成 OBSOLETE**；
+- ③ ⚠️ **409 这个码此前只在 docstring 里承诺过、从未被 raise 过** ⇒ ⇒ ⇒ 本批让它成真
+  ⇒ ⇒ ⇒ **契约零变化**（404 探针口径不变 · 409 已由 `WORKFLOW_ERRORS` 声明）；
+- ④ **架构棘轮** `tests/architecture/test_deliverable_sign_status_writes.py`：
+  R1 写点集合 · R2 三个持锁函数 · R3 `create_version_row` 的调用方只有两个
+  ⇒ ⇒ ⇒ 「写 `sign_status` 的路径要么持 D 锁，要么写本事务新建的行」由**结构**保证；
+- ⑤ **PG 车道**新文件 `tests/services/test_deliverable_sign_status_lock_pg.py`
+  （真 PG · 隔离 schema · 两个连接）⇒ 并发作废只有一个成功 + **竞态下 APPROVED 不被覆盖**；
+- ⑥ **变异自证**（2026-12-07 实测）：去掉锁后重判 ⇒ 默认车道红 + **PG 车道红**
+  （实测 `RACE: VOIDED` / `RACE_FINAL: OBSOLETE` ⇒ ⇒ ⇒ **APPROVED 确实被覆盖**）。
+
+⚠️ **本条关闭后的残留**：
+
+① 「探针路径仍 404 / 竞态路径 409」口径**不统一** ⇒ ⇒ ⇒ **只登记不统一**
+（计划 §六·5）；
+② `issue` 把 **APPROVED** 降回 PENDING ⇒ ⇒ ⇒ 登记 **TODO-252**；
+③ `close_on_approved` 读**记录行不加锁** ⇒ ⇒ ⇒ 登记 **TODO-253**；
+④ `deliverable_versions` 无 `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ 登记 **TODO-254**；
+⑤ 锁序要不要落 ADR ⇒ ⇒ ⇒ **TODO-250**（待用户裁决）。
+
+## TODO-249: `issue()` 把 `sign_status` 置 PENDING **不锁 D** ⇒ ⇒ ⇒ 两个并发 `issue` 可能互相覆盖 ✅ 已闭（2026-12-07 · 批 E · 与 TODO-248 同批）
+
+**原证据**（2026-12-07 · 批 D 实测）：
+
+- `issue()`（`deliverable_service.py`）把交付物置为 `PENDING`（待签）时**不取 D 锁**
+  ⇒ ⇒ ⇒ 两个并发 `issue` 各自按自己的快照写回 ⇒ ⇒ ⇒ **后者覆盖前者**；
+- ⚠️ 与 `TODO-231`（`next_value` 锁不存在的行 ⇒ 撞唯一约束 ⇒ 500）**同族**：
+  都是「**该锁的行没锁**」；
+- ⇒ ⇒ ⇒ 影响面比 TODO-230 小（`issue` 是低频人工动作，且覆盖的是**同一目标状态**
+  ⇒ 多数交错**幂等**）⇒ ⇒ ⇒ 本批**不扩**。
+
+**原建议**：① `issue` 也走 `build_deliverable_for_update_stmt`；
+② 或用条件更新 `UPDATE ... WHERE sign_status <> 'PENDING'`（幂等 + 无窗口）。
+
+**本批做了什么**（2026-12-07 · 批 E）：
+
+- ① `issue` 的 `get_or_404`（`db.get` ⇒ 放进 identity map 的副本**从不被重查**）
+  ⇒ 换成 `build_deliverable_for_update_stmt`（`FOR UPDATE` + `populate_existing=True`）
+  ⇒ ⇒ ⇒ 幂等探针 / `_next_rev` / `sign_status = PENDING` 三处在**同一个锁窗口**内
+  ⇒ ⇒ ⇒ 第二个 `issue` 要等第一个提交 ⇒ ⇒ ⇒ 醒来后**重读**到已提交的版本行
+  ⇒ ⇒ ⇒ 幂等闸命中 ⇒ ⇒ ⇒ **409 `DELIVERABLE_ALREADY_ISSUED`**
+  （而不是产出第二个**同 rev** 的版本）；
+- ② **错误码与文案与原 `get_or_404` 逐字相同** ⇒ ⇒ ⇒ **零 API 契约变更**；
+- ③ **锁序 D → Seq**（取号走 `NumberingService.next_value` 的行锁）⇒ ⇒ ⇒ 父先子先
+  ⇒ ⇒ ⇒ 全仓**没有**「先取号再锁已存在交付物」的路径（`create_change_notice` 在取号后
+  只 **INSERT 新行**）⇒ ⇒ ⇒ **不成环**；
+- ④ `create_version_row` **不加锁**（它是 `create_change_notice` 的公共件
+  ⇒ 加锁会把**本事务新建**的行刷新掉）⇒ ⇒ ⇒ 它的安全性改由**棘轮 R3** 钉住
+  （调用方只有 `issue`（持锁）与 `create_change_notice`（写新行））；
+- ⑤ **PG 车道**（真并发两个 `issue`）⇒ 实测**只有一个成功** + **只产出一行版本**；
+- ⑥ **变异自证**（2026-12-07 实测）：去掉 D 锁 ⇒ 默认车道红 + **PG 车道红**
+  （实测 `ISSUE_RESULTS: OK:1,OK:2` ⇒ ⇒ ⇒ **两个并发 `issue` 都成功**）。
+
+⚠️ **本条关闭后的残留**：`issue` 的**前置闸缺失**（APPROVED → PENDING）
+⇒ ⇒ ⇒ 登记 **TODO-252**（**不是竞态**，是单请求内的逻辑洞 ⇒ ⇒ ⇒ 本批不修）。
