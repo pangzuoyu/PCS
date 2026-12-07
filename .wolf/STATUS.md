@@ -3,7 +3,7 @@
 > Read this FIRST when starting a session. Last updated: 2026-12-07（第 80 轮 · **批 G = TODO-254**
 > **用户裁决**：① 字母 rev **可重复**（可出现 A1、A2）⇒ ⇒ ⇒ **整串**唯一约束会误伤 ⇒ ⇒ ⇒ 落**部分唯一索引**
 > · ② 依据 **EPP-0038-COR-EN《Revision Sequence Standard》**（Worley Parsons · 仓库首次引用））
-> ⇒ 台账还开 **62** 条 · ⚠️ 批 D + 批 E + 批 F + 批 G **未 push**（等授权）。⚠️ 本文件 ~2k token。
+> ⇒ 台账还开 **62** 条 · ⚠️ **只有批 G 未 push**（批 D/E/F 已 push · `origin/main` = `16fb06e6`）。⚠️ 本文件 ~2k token。
 
 ---
 
@@ -26,7 +26,7 @@
 
 ---
 
-## ✅ Done（第 79 轮 · 批 F · 2026-12-07 · ⚠️ **未 push**）—— TODO-250「锁序落 ADR」+「口径统一成 409」
+## ✅ Done（第 79 轮 · 批 F · 2026-12-07 · ✅ 已 push）—— TODO-250「锁序落 ADR」+「口径统一成 409」
 
 | 任务 | 落地 |
 |---|---|
@@ -42,7 +42,7 @@
 
 ---
 
-## ✅ Done（第 78 轮 · 批 E · 2026-12-07 · ⚠️ **未 push**）—— TODO-248 + TODO-249「写 `sign_status` 的路径不取 D 锁」
+## ✅ Done（第 78 轮 · 批 E · 2026-12-07 · ✅ 已 push）—— TODO-248 + TODO-249「写 `sign_status` 的路径不取 D 锁」
 
 | 任务 | 落地 |
 |---|---|
@@ -60,7 +60,7 @@
 
 ---
 
-## ✅ Done（第 77 轮 · 批 D · 2026-12-07 · ⚠️ **未 push**）—— TODO-230 + TODO-233「`sign_step` 的闸读陈旧行 / 先锁后查归属」
+## ✅ Done（第 77 轮 · 批 D · 2026-12-07 · ✅ 已 push）—— TODO-230 + TODO-233「`sign_step` 的闸读陈旧行 / 先锁后查归属」
 
 | 任务 | 落地 |
 |---|---|
@@ -105,7 +105,7 @@
 3. ⏭ **TODO-245/246/247**（批 C 新开）⇒ ⇒ ⇒ 若要**一次做完 245+246**（契约债）需**用户裁决**：PRO/II 导入**只提示不拦截**，还是 commit 时**拒 BLOCK**？
 4. ⏭ **P10-D 压测**（⚠️ 无细计划 ⇒ **须先写计划** ⇒ **须经用户批准**才能执行）
 5. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人
-6. ⚠️ **推送**：**批 A + 批 B + 批 C 已 push**（`origin/main` = `b14fb69e`）⇒ ⇒ ⇒ **批 D（`bb5d250` · `576bcf3c` · `4d967cd1`）+ 批 E（`9ffb7e9` · `df220776`）+ 批 F（`a4232b6` + `16fb06e6`）+ 批 G（2 个 commit）未 push** ⇒ ⇒ ⇒ **需用户授权**才推
+6. ⚠️ **推送**：**批 A~F 已 push**（`origin/main` = `16fb06e6`）⇒ ⇒ ⇒ **只有批 G 未 push**（`8876205a` 代码 + `7ce429e7` 台账）⇒ ⇒ ⇒ **需用户授权**才推
 7. ⚠️ **批末要手动滚两个产物**（**新增模块 / 改 ORM 列 / 改契约**时）：`pcs-backend/docs/schema_compact_orm.md`
    （`cd pcs-backend && uv run python scripts/gen_compact_orm.py`）· `pcs-backend/docs/openapi-baseline.json`
    （`gate_08` 会重生成 `openapi.json` + 前端类型 ⇒ 再 `cp` 覆盖 baseline）—— ⚠️ **批 G 只滚了前者**（ORM 变了）· 契约零变化 ⇒ **不滚** baseline
