@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T18:03:09.644Z",
-    "fileCount": 1671,
+    "lastScanned": "2026-12-07T00:32:02.353Z",
+    "fileCount": 1674,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "8adcb5f8c02994552858e5b1ded44ef34b4f3b2e58bc8d7ec8fa7c69931600ed",
-    "storeUpdatedAt": "2026-12-06T18:03:09.658Z",
-    "rootHash": "b05d37ea0e0d0c32"
+    "renderedHash": "1b0f56dfc7ea8f809c84900cbbaa02fb8f138dc6c62604e5824b651184072b3d",
+    "storeUpdatedAt": "2026-12-07T00:32:02.367Z",
+    "rootHash": "df4bc202617e8dda"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -21557,11 +21557,11 @@
     },
     "pcs-backend/app/services/deliverable_service.py": {
       "description": "交付物读服务（P1-7+ D 模块 / P8 前置）。",
-      "tokens": 14759,
-      "hash": "428b0cb4c71deda0",
-      "size": 62523,
-      "mtimeMs": 1796493744298.5723,
-      "updatedAt": "2026-12-05T18:02:24.353Z",
+      "tokens": 15397,
+      "hash": "dadb802e1cc2af2e",
+      "size": 65920,
+      "mtimeMs": 1796600503737.907,
+      "updatedAt": "2026-12-06T23:41:43.787Z",
       "source": "hook",
       "symbols": [
         {
@@ -21596,15 +21596,22 @@
           "name": "build_version_for_update_stmt",
           "kind": "fn",
           "startLine": 133,
-          "endLine": 159,
-          "tokens": 243
+          "endLine": 168,
+          "tokens": 356
+        },
+        {
+          "name": "build_deliverable_for_update_stmt",
+          "kind": "fn",
+          "startLine": 169,
+          "endLine": 193,
+          "tokens": 258
         },
         {
           "name": "DeliverableService",
           "kind": "class",
-          "startLine": 160,
-          "endLine": 1463,
-          "tokens": 13397
+          "startLine": 194,
+          "endLine": 1518,
+          "tokens": 13664
         }
       ]
     },
@@ -58356,47 +58363,96 @@
     },
     "pcs-backend/tests/services/test_deliverable_sign_step_lock.py": {
       "description": "`sign_step` 的**行锁守卫**（TODO-119 · 站点 3）。",
-      "tokens": 2142,
-      "hash": "145e36984a610f32",
-      "size": 9234,
-      "mtimeMs": 1796494207755.245,
-      "updatedAt": "2026-12-05T18:10:07.806Z",
+      "tokens": 4467,
+      "hash": "4768ce0ed417798f",
+      "size": 19362,
+      "mtimeMs": 1796600485100.825,
+      "updatedAt": "2026-12-06T23:41:25.154Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_issued",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 112,
-          "tokens": 480
+          "startLine": 76,
+          "endLine": 123,
+          "tokens": 421
+        },
+        {
+          "name": "_another_issued",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 166,
+          "tokens": 401
         },
         {
           "name": "test_lock_stmt_emits_for_update_on_postgres_dialect",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 119,
-          "tokens": 83
+          "startLine": 167,
+          "endLine": 175,
+          "tokens": 91
         },
         {
           "name": "test_lock_stmt_sets_populate_existing",
           "kind": "fn",
-          "startLine": 120,
-          "endLine": 134,
-          "tokens": 151
+          "startLine": 176,
+          "endLine": 187,
+          "tokens": 106
+        },
+        {
+          "name": "test_version_lock_stmt_filters_by_deliverable_id",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 209,
+          "tokens": 249
+        },
+        {
+          "name": "test_deliverable_lock_stmt_emits_for_update_on_postgres_dialect",
+          "kind": "fn",
+          "startLine": 210,
+          "endLine": 216,
+          "tokens": 91
+        },
+        {
+          "name": "test_deliverable_lock_stmt_sets_populate_existing",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 232,
+          "tokens": 169
         },
         {
           "name": "test_sign_step_uses_the_locking_builder",
           "kind": "fn",
-          "startLine": 135,
-          "endLine": 177,
-          "tokens": 394
+          "startLine": 233,
+          "endLine": 270,
+          "tokens": 363
+        },
+        {
+          "name": "test_sign_step_uses_the_deliverable_locking_builder",
+          "kind": "fn",
+          "startLine": 271,
+          "endLine": 315,
+          "tokens": 390
         },
         {
           "name": "test_locked_read_is_not_shadowed_by_stale_identity_map",
           "kind": "fn",
-          "startLine": 178,
-          "endLine": 230,
-          "tokens": 582
+          "startLine": 316,
+          "endLine": 376,
+          "tokens": 654
+        },
+        {
+          "name": "test_sign_step_rejects_stale_sign_status",
+          "kind": "fn",
+          "startLine": 377,
+          "endLine": 427,
+          "tokens": 544
+        },
+        {
+          "name": "test_sign_step_rejects_foreign_version_without_locking_it",
+          "kind": "fn",
+          "startLine": 428,
+          "endLine": 461,
+          "tokens": 374
         }
       ]
     },
@@ -60734,6 +60790,93 @@
       "mtimeMs": 1796580189593.1018,
       "updatedAt": "2026-12-06T18:03:09.644Z",
       "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-07-todo-230-sign-step-lock.md": {
+      "description": "TODO-230 —— `sign_step` 的 `deliverable.sign_status` 闸读陈旧行（+ TODO-233 同批）",
+      "tokens": 932,
+      "hash": "7a80e33ada752cc9",
+      "size": 5716,
+      "mtimeMs": 1796600407966.3757,
+      "updatedAt": "2026-12-06T23:40:08.014Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/services/test_deliverable_sign_step_pg.py": {
+      "description": "`sign_step` 的**原子性**在**真 PG** 上的验证（PG 车道 · TODO-230 + TODO-233）。",
+      "tokens": 4908,
+      "hash": "144be7c10ccf7093",
+      "size": 20112,
+      "mtimeMs": 1796603522302.4084,
+      "updatedAt": "2026-12-07T00:32:02.353Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_pg_url",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 94,
+          "tokens": 348
+        },
+        {
+          "name": "sign",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 106,
+          "tokens": 90
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 329,
+          "tokens": 2525
+        },
+        {
+          "name": "_tag",
+          "kind": "fn",
+          "startLine": 330,
+          "endLine": 338,
+          "tokens": 83
+        },
+        {
+          "name": "test_sign_step_gate_is_atomic_on_real_postgres",
+          "kind": "fn",
+          "startLine": 339,
+          "endLine": 366,
+          "tokens": 283
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 367,
+          "endLine": 459,
+          "tokens": 994
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 460,
+          "endLine": 478,
+          "tokens": 181
+        }
+      ]
+    },
+    "pcs-backend/.tmp/probe_locks.py": {
+      "description": "探针：waiter 被 D 行锁挡住时，它的 pg_locks 长什么样（固定版 vs 变异版）。",
+      "tokens": 1328,
+      "hash": "e8829a0f8045dff9",
+      "size": 4698,
+      "mtimeMs": 1796603226907.8376,
+      "updatedAt": "2026-12-07T00:27:06.959Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 145,
+          "tokens": 1122
+        }
+      ]
     }
   }
 }
