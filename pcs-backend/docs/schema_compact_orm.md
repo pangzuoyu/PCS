@@ -1,5 +1,5 @@
 # PCS 紧凑对照表（ORM 版 · **生成物**）
-> 生成时间：2026-12-06 | 来源：app/models/*.py（**生成物，勿手改**）
+> 生成时间：2026-12-07 | 来源：app/models/*.py（**生成物，勿手改**）
 > 重新生成：`cd pcs-backend && uv run python scripts/gen_compact_orm.py`
 > 表数量：**108**（= ORM metadata 的全部表）
 
