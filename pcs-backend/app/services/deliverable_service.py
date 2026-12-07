@@ -524,8 +524,40 @@ class DeliverableService:
 
         Returns:
             新建的 `DeliverableVersion` 行。
+
+        ## 为什么整段在 **D 行锁**下（TODO-249）
+
+        本方法对交付物行是**读-改-写**：
+        ① 幂等探针（有没有同 version_purpose 的版本）· ② `_next_rev`
+        （下一个 rev = 已有版本最大号 + 1）· ③ `sign_status = PENDING`。
+
+        ⚠️ 之前用 `get_or_404`（`db.get`）读 ⇒ ⇒ ⇒ 放进 identity map 的
+        **那份副本从不被重查** ⇒ ⇒ ⇒ 且 `deliverables` 行**不取任何锁**
+        ⇒ ⇒ ⇒ 两个并发 `issue` 各自按自己的快照走 ⇒ ⇒ ⇒
+        ① 两边都过幂等探针（探针是**普通读**，看到的是对方**未提交**的行）
+        ⇒ ⇒ ⇒ ② `_next_rev` 算出**同一个 rev**（`deliverable_versions` **没有**
+        `(deliverable_id, rev)` 唯一约束 ⇒ 两行同 rev 版本）
+        ⇒ ⇒ ⇒ ③ 两边都写 PENDING ⇒ ⇒ ⇒ **后者覆盖前者**。
+
+        ⇒ ⇒ ⇒ 现在整段在 `build_deliverable_for_update_stmt` 的**锁窗口**内：
+        第二个 `issue` 要等第一个提交 ⇒ ⇒ ⇒ 醒来后**重读**到已提交的版本行
+        ⇒ ⇒ ⇒ 幂等探针命中 ⇒ ⇒ ⇒ **409**（而不是产出第二个同 rev 版本）。
+
+        ⚠️ **锁序**：**Deliverable → DocNoSequence**（取号走 `next_value` 的行锁）
+        ⇒ ⇒ ⇒ 父先子先；全仓**没有**「先取号再锁已存在交付物」的路径
+        ⇒ ⇒ ⇒ 不成环（`create_change_notice` 在取号后只 **INSERT 新行**）。
         """
-        deliverable = await cls.get_or_404(db, deliverable_id=deliverable_id)
+        # ⚠️ **锁 `deliverables` 行**（TODO-249）—— 错误码与文案与 `get_or_404`
+        # ⚠️ **逐字相同** ⇒ ⇒ ⇒ 契约零变化。
+        deliverable = (
+            await db.execute(build_deliverable_for_update_stmt(deliverable_id))
+        ).scalar_one_or_none()
+        if deliverable is None:
+            raise PcsError(
+                code="DELIVERABLE_NOT_FOUND",
+                message=f"交付物 {deliverable_id} 不存在",
+                status=404,
+            )
 
         await cls._assert_matrix_bound(db, deliverable=deliverable)
 
@@ -609,6 +641,20 @@ class DeliverableService:
 
         ⚠️ 调用方负责「矩阵已绑到本项目」的校验（`issue` 走 `_assert_matrix_bound`；
         变更单走 `ensure_change_notice_matrix`，绑定在同一事务里建出来）。
+
+        ## ⚠️ 本方法写 `sign_status = PENDING` ⇒ ⇒ ⇒ 调用方**必须**满足其一
+
+        ① **已持该交付物的 D 行锁** —— `issue` 走
+        `build_deliverable_for_update_stmt`（TODO-249）⇒ ⇒ ⇒ 幂等探针 / rev /
+        `sign_status` 三处在**同一个锁窗口**内；
+        ② **该交付物是本事务新建的** —— `create_change_notice` 里交付物行
+        **刚 INSERT + flush** ⇒ ⇒ ⇒ **未提交 ⇒ 别的会话看不见也改不了**
+        ⇒ ⇒ ⇒ 天然无交错。
+
+        ⇒ ⇒ ⇒ 这两条由**架构棘轮**钉住（`tests/architecture/
+        test_deliverable_sign_status_writes.py`）：写 `sign_status` 的赋值点集合
+        + 「持 D 锁的三个函数」+ 「`create_version_row` 的调用方只有两个」
+        ⇒ ⇒ ⇒ 将来多一个写点 / 多一个调用方 ⇒ ⇒ ⇒ **测试红**。
         """
         matrix = await db.get(SignatureMatrix, deliverable.matrix_id)
         # ⚠️ 快照里写**归一化后**的步骤（排序 / 过滤 / 缺省补齐），不是原始

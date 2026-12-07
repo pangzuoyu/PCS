@@ -42,7 +42,10 @@ from app.models.enums import (
     WorkflowType,
 )
 from app.services.audit_service import AuditService
-from app.services.deliverable_service import DeliverableService
+from app.services.deliverable_service import (
+    DeliverableService,
+    build_deliverable_for_update_stmt,
+)
 from app.services.exceptions import PcsError
 from app.services.notifications.payload import NotificationPayload
 from app.services.numbering_service import NumberingService
@@ -803,8 +806,12 @@ class ChangeNoticeService:
         ⚠️ 若「作废」顺手把记录关成 CHECKED ⇒ 等于**绕过 3 级校审** ⇒ 不做。
 
         Raises:
-            PcsError 404 `CHANGE_NOTICE_NOT_FOUND` —— 该记录没有开着的变更单
-            PcsError 409 `CHANGE_NOTICE_ALREADY_CLOSED` —— 已 APPROVED / 已作废
+            PcsError 404 `CHANGE_NOTICE_NOT_FOUND` —— 该记录**没有开着的**变更单
+                （不存在 / 已 APPROVED / 已作废 —— 这是**探针**口径）
+            PcsError 409 `CHANGE_NOTICE_ALREADY_CLOSED` —— **竞态**（TODO-248）：
+                探针说开着、**锁定后**已被别人关掉（签署通过 / 已作废）
+                ⇒ ⇒ ⇒ 本次作废**不生效**（⚠️ 这个码此前**只在 docstring 里
+                承诺过、从未被 raise 过** ⇒ 本批让它成真）
         """
         if not reason or not reason.strip():
             raise PcsError(
@@ -822,6 +829,42 @@ class ChangeNoticeService:
                 code="CHANGE_NOTICE_NOT_FOUND",
                 status=404,
             )
+
+        # ⚠️ **锁 `deliverables` 行**（TODO-248）—— 探针**不加锁** ⇒ ⇒ ⇒
+        # ⚠️ 「探针说开着」与「写 OBSOLETE」之间**仍有窗口** ⇒ ⇒ ⇒ 并发下
+        # ⚠️ `sign_step`（批 D 已持 D 锁）签成 APPROVED ⇒ ⇒ ⇒ 本处把
+        # ⚠️ **APPROVED 覆盖成 OBSOLETE** ⇒ ⇒ ⇒ 已批准的变更单显示成「已作废」
+        # ⚠️ （而记录早已被 `close_on_approved` 关成 CHECKED ⇒ 单与记录对不上）。
+        # ⇒ ⇒ ⇒ 现在按 id **加锁读**（`populate_existing` ⇒ 不被 identity map
+        # ⇒ ⇒ ⇒ 里的旧副本遮蔽）⇒ ⇒ ⇒ 锁后**重判**状态 ⇒ ⇒ ⇒ 「作废」与「签署」
+        # ⇒ ⇒ ⇒ 严格互斥（谁后到谁看到对方的结果）。
+        locked = (
+            await db.execute(
+                build_deliverable_for_update_stmt(notice.deliverable_id)
+            )
+        ).scalar_one_or_none()
+        if locked is None:
+            raise PcsError(
+                f"记录 {record_id} 没有开着的变更单（可作废的只有 DRAFT/PENDING 的）",
+                code="CHANGE_NOTICE_NOT_FOUND",
+                status=404,
+            )
+        if locked.sign_status not in (
+            DeliverableSignStatus.DRAFT,
+            DeliverableSignStatus.PENDING,
+        ):
+            # ⚠️ **竞态窗口**（探针说开着、锁定后已被别人关掉）⇒ ⇒ ⇒ 409
+            # ⚠️ （⚠️ 这个码**只在 docstring 里承诺过、从未被 raise 过**
+            # ⚠️ ⚠️ ⇒ 本批让它成真；⚠️ 「本来就已关闭」走的仍是 404 —— 口径差异见
+            # ⚠️ ⚠️ `docs/superpowers/plans/2026-12-07-todo-248-249-sign-status-locks.md`
+            # ⚠️ ⚠️ §六·5）
+            raise PcsError(
+                f"变更单 {locked.deliverable_id} 当前状态 "
+                f"{locked.sign_status.value}，已被关闭（签署通过或已作废）",
+                code="CHANGE_NOTICE_ALREADY_CLOSED",
+                status=409,
+            )
+        notice = locked
 
         notice.sign_status = DeliverableSignStatus.OBSOLETE
         await db.flush()
