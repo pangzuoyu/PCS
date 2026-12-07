@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T19:31:08.102Z
-> Files: 1729 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T21:49:14.930Z
+> Files: 1743 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~29176 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~30014 tok)
 
 ## .claude/rules/
 
@@ -207,6 +207,7 @@
 - `qa-report-pcs-backend-2026-12-07-todo-254-batch-g.md` — QA 报告 · PCS 后端 · 批 G（TODO-254 · 「同一交付物内**数字 rev** 唯一」下沉到 DB） (~1940 tok)
 - `qa-report-pcs-backend-2026-12-08-batch-i.md` — QA 报告 · PCS 后端 · 批 I（版本序列落地 · TODO-255 / 256 / 257） (~1783 tok)
 - `qa-report-pcs-backend-2026-12-08-batch-j.md` — QA 报告 · PCS 后端 · 批 J（解决批 I 遗留 + 跨批残余） (~1962 tok)
+- `qa-report-pcs-backend-2026-12-08-batch-k.md` — QA 报告 —— 批 K（批 J 残余 7 条） (~1915 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -452,8 +453,9 @@
 - `PCS-NOTE-P9-Prep-MFA决议-2026-10-19.md` — P9-Prep MFA 决议备忘 (~1110 tok)
 - `PCS-NOTE-P9-Prep-P1端点交付面清单-2026-10-19.md` — 《P1 实际交付面清单》—— P9-Prep 交付物 (~1604 tok)
 - `PCS-NOTE-SPEC-7.8-三查询页改为查询驱动-2026-11-19.md` — PCS-NOTE — SPEC §7.8 COMMON 物性库：三查询页改为「查询驱动」+ §7.11.2 一览表列清单落地 (~834 tok)
-- `PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` — PCS-NOTE — SUP-004 §3.1/§3.2/§3.5 版本序列的 **PCS 口径**（批 I · 2026-12-07 · **批 J 修订 2026-12-08**） (~2177 tok)
+- `PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` — PCS-NOTE — SUP-004 §3.1/§3.2/§3.5 版本序列的 **PCS 口径**（批 I · 2026-12-07 · **批 J 修订 2026-12-08**） (~3025 tok)
 - `PCS-NOTE-T5-MJ-基准口径裁决-2026-10-05.md` — T5 综合能耗验收 — 电折标口径按 GB 30251-2024 修正，基准重建 (2026-10-05) (~3938 tok)
+- `PCS-NOTE-TODO-069-变更单唯一性与重发-2026-12-08.md` — NOTE —— TODO-069「一条记录同时只有一张变更单」与「交付物**重发一版**」的冲突 (~584 tok)
 - `PCS-NOTE-UI-SPEC-7.16-设备库检索延后-2026-10-07.md` — UI-SPEC §7.16 设备库检索 —— 本版本不实现，推迟到下一版本（2026-10-07） (~591 tok)
 - `PCS-P2-CLOSE-REPORT.md` — PCS P2 Sprint Close Report（2026-09-08） (~2039 tok)
 - `PCS-P3.2-SIM-AUDIT-REPORT.md` — PCS P3.2 SIM 全量审计报告 V1.0 (~1983 tok)
@@ -724,8 +726,10 @@
 ## docs/solutions/workflow-patterns/
 
 - `commit-gate-must-read-preview-stored-report.md` — commit 阶段的闸 ⇒ ⇒ ⇒ 只能吃 **preview 时存下的那份报告** (~738 tok)
+- `import-gate-must-not-reject-legal-input.md` — 导入闸门：**先证明合法输入不被拒**，再上线 (~983 tok)
 - `new-guard-must-not-steal-existing-error-code.md` — 新加的前置闸 ⇒ ⇒ ⇒ **不许抢**既有错误码 ⇒ ⇒ ⇒ 位置决定契约 (~744 tok)
 - `new-module-must-regenerate-the-generated-docs.md` — 新增模块 ⇒ ⇒ ⇒ **可再生成的图**必须重生成（否则批末闸红在一个**不相干**的测试上） (~613 tok)
+- `pressure-unit-contract-must-have-one-conversion-source.md` — 压力单位：契约只写在标签上 ⇒ 代码可以各写各的 (~1014 tok)
 - `rename-orm-column-breaks-all-constructor-call-sites.md` — 改 ORM 列名 ⇒ ⇒ ⇒ **全仓「构造点」一起断**（用 AST 找，别用 grep） (~659 tok)
 - `ruff-e501-measures-display-width.md` — ruff E501 按**显示宽度**算，不按字符数 (~374 tok)
 
@@ -784,6 +788,7 @@
 - `2026-12-07-todo-250-lock-order-adr.md` — 批 F —— TODO-250（锁序落 ADR）+ 统一「已关闭」口径为 409 (~673 tok)
 - `2026-12-07-todo-254-numeric-rev-unique.md` — 批 G —— TODO-254「`deliverable_versions` 的 rev 唯一性下沉到 DB」 (~1148 tok)
 - `2026-12-08-batch-j-remaining-debts.md` — 批 J —— 解决批 I 遗留 + 跨批残余（TODO-245 / 246 / 247 / 258） (~2009 tok)
+- `2026-12-08-batch-k-residuals.md` — 批 K —— 解决批 J 残余 7 条（用户 2026-12-08「解决以上部分」） (~1486 tok)
 
 ## docs/superpowers/specs/
 
@@ -1566,7 +1571,7 @@
 - `pipe_codes.py` — 管道代码 API（FMT-4 / SUP-002 §11.5/§12）。 (~7298 tok)
 - `pipe_line_list.py` — 管道一览表（**项目作用域**）—— P10-C · T2（TODO-159）。 (~1244 tok)
 - `pipe_net.py` — P4-3-3 管网 Hardy-Cross 计算 + 落库 + outlet_stream API。 (~3646 tok)
-- `pipe.py` — P4-2-5 PIPE 计算链 API。 (~2299 tok)
+- `pipe.py` — P4-2-5 PIPE 计算链 API。 (~2370 tok)
 - `pms.py` — PMS 管道材料规格 API（P10-H · T2 · TODO-195）。 (~1389 tok)
 - `project_templates.py` — 项目模板 API（P10-K · W-3 / W-3d · SPEC §7.5 项目向导第 3 步）。 (~1066 tok)
 - `projects.py` — 项目 API —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~5180 tok)
@@ -1583,7 +1588,7 @@
 - `status.py` — `GET /status` —— **系统状态页**的数据源（P10-C · T1b · SPEC §7.22）。 (~3202 tok)
 - `stream_batch.py` — 批量「提交校对」的端点（P9B-3b）。 (~673 tok)
 - `stream_symbols.py` — 物流符号表端点（SYM-3 / SUP-002 §8）。 (~4194 tok)
-- `streams.py` — P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。 (~8840 tok)
+- `streams.py` — P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。 (~9275 tok)
 - `supplier.py` — 供应商实际数据录入 API (P7 Sprint 4 S4-1 / ADR-0025). (~2527 tok)
 - `system_settings.py` — 系统参数端点（§7.20.1）。 (~586 tok)
 - `user_projects.py` — UserProject 管理 API（P7-7+ BLOCKER-3 admin 端点）。 (~1358 tok)
@@ -1675,6 +1680,7 @@
 - `ad_sync.py` — AD 同步（SPEC P9A-USR-001/002/003，ADR-0046 §⑤）。 (~1791 tok)
 - `admin_user_service.py` — ADMIN 用户管理的**写入层**（SPEC P9A-ADM-002，ADR-0046 §⑤）。 (~681 tok)
 - `advisory_lock.py` — Postgres advisory lock（事务级）防止并发状态转移。 (~1000 tok)
+- `alias_registry.py` — P3.x SIM-30：组分别名注册表（spec §8.3：≥50 项常见别名）。 (~2844 tok)
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~2918 tok)
@@ -1686,9 +1692,9 @@
 - `edit_guard.py` — 编辑冲突 guard：**能力声明 + 阶梯判定 + 编辑审计**（ADR-0048 §⑥ §⑦）。 (~3348 tok)
 - `edit_lock.py` — 编辑锁：Redis 层的**悲观**互斥（ADR-0048 §①~⑤）。 (~2813 tok)
 - `equip_lib_similarity.py` — 设备库相似度计算（UI-SPEC §7.16 / P7 S3-2）。 (~1485 tok)
-- `excel_parser.py` — P3.2 SIM-5：Excel 批量导入解析器（spec 第二部分）。 (~3487 tok)
+- `excel_parser.py` — P3.2 SIM-5：Excel 批量导入解析器（spec 第二部分）。 (~3977 tok)
 - `exceptions.py` — PCS service 层统一异常。 (~1750 tok)
-- `import_service.py` — P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。 (~9698 tok)
+- `import_service.py` — P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。 (~10121 tok)
 - `ldap_client.py` — LDAP 简易封装。Task 9 用，Task 10 引入 mock 旁路。 (~1910 tok)
 - `lineage_registry.py` — 血缘守卫的记录类型注册表（**派生**，不手抄）—— P9B-4 T0-D（TODO-136）。 (~780 tok)
 - `lineage.py` — 血缘追踪（Sprint 3）。 (~3315 tok)
@@ -1699,9 +1705,10 @@
 - `outlet_stream.py` — P4-1-3 出口物流创建 helper（ADR-0022 集成点）。 (~1812 tok)
 - `pipe_class_service.py` — PipeClassService — 管道等级 CRUD + 项目分配（Task 1.9.1 / P2-STD-001）。 (~8622 tok)
 - `pms_service.py` — PMS 管道材料规格的数据访问（P10-H · T2 · TODO-195）。 (~1300 tok)
+- `pressure_unit.py` — 压力单位口径（**单一真源** · 批 K · K-1）。 (~572 tok)
 - `proii_composition.py` — PRO/II 组成 → **摩尔分率**（P10-C · T4 · TODO-156）。 (~958 tok)
-- `proii_parser.py` — P3.2 SIM-2：PRO/II .inp + .out 双文件解析器（spec V1.6 §3.2 + §3.3.2）。 (~34093 tok)
-- `proii_rules.py` — TODO-035：PRO/II 导入校验规则（spec §4.3 PR-V01~V14 + §4.4 PRX-V01~V08 · 共 22 条）。 (~8503 tok)
+- `proii_parser.py` — P3.2 SIM-2：PRO/II .inp + .out 双文件解析器（spec V1.6 §3.2 + §3.3.2）。 (~34287 tok)
+- `proii_rules.py` — TODO-035：PRO/II 导入校验规则（spec §4.3 PR-V01~V14 + §4.4 PRX-V01~V08 · 共 22 条）。 (~8681 tok)
 - `project_template_service.py` — import: validate_config, load, get_default_pipe_class_ids, get_pipe_code_template_id + 3 more (~7038 tok)
 - `record_capabilities.py` — 记录能力谓词（TODO-058 裁决，2026-10-20）。 (~922 tok)
 - `record_snapshot_codec.py` — 记录快照的**数据编解码**（TODO-087）。 (~1917 tok)
@@ -1712,7 +1719,7 @@
 - `state_machine.py` — 状态机（Sprint 2 核心）。 (~5842 tok)
 - `stream_batch_service.py` — 批量「提交校对」（P9B-3b · 委员会裁决 5 的 D1~D6）。 (~5708 tok)
 - `stream_review_log_service.py` — 读物流的「校核记录」（TODO-112 · P9B-4 紧急批次 T6）。 (~966 tok)
-- `stream_service.py` — P3.2 SIM-4 + SIM-8 + SIM-13：StreamService 物流 / 状态点 CRUD + 状态机（spec V1.6 §3.2.3）。 (~8426 tok)
+- `stream_service.py` — P3.2 SIM-4 + SIM-8 + SIM-13：StreamService 物流 / 状态点 CRUD + 状态机（spec V1.6 §3.2.3）。 (~8519 tok)
 - `system_setting_service.py` — 系统参数读写（§7.20.1 · T4）。 (~1550 tok)
 - `todo_service.py` — 待办**实时计算**（ADR-0049 §② / SPEC P9A-NOT-002）。 (~1768 tok)
 - `token_issuer.py` — 登录签发的**唯一**路径（ADR-0046 §③）。 (~2413 tok)
@@ -1767,6 +1774,7 @@
 
 ## pcs-backend/app/services/pipe/
 
+- `pipe_chain_persist.py` — P4-2-5：链式管道压降落库 helper + 出口物流（piping_results + outlet_stream）。 (~2730 tok)
 - `two_phase_persist.py` — P4-2-4：两相压降落库 helper（two_phase_results 表）。 (~800 tok)
 
 ## pcs-backend/app/services/psychro/
@@ -1815,6 +1823,7 @@
 
 - `_apply_guard_msgs.py` — **一次性**工具：给 29 处守卫调用补 `not_found_message` / `not_found_code`。 (~1376 tok)
 - `_purge.py` — 按外键**自动**算出删除顺序 ⇒ 删掉「种子集合」的行（**共用核心**）。 (~3495 tok)
+- `_qa_alembic_one_db.py` — QA 辅助：**一库一进程**跑 alembic check + 直查库确认 revision。 (~594 tok)
 - `audit_list_endpoints.py` — **守卫覆盖审计**的端点枚举（P10-F · F3）。 (~3639 tok)
 - `backup_restore_drill.py` — 备份**演练**：把库 dump 出来 ⇒ 再恢复到一个临时库 ⇒ ⇒ **验证恢复出来的库能用**。 (~3350 tok)
 - `build_report_font.py` — 从 OFL 可变字体派生 reportlab 能用的静态 CJK 字体。 (~995 tok)
@@ -1919,6 +1928,7 @@
 - `test_execution_poll_contract.py` — b11：执行时序契约 —— `task_id` 必须能查到 `report_file_id`。 (~663 tok)
 - `test_gas_media_and_low_temp_heat_api.py` — 工艺气体 / 低温热 CRUD API 测试 (P7-6B 收尾). (~2562 tok)
 - `test_health_ai.py` — `GET /api/v1/health/ai`（P10-A · Task T12）。 (~1282 tok)
+- `test_imports_api.py` — P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API 测试。 (~5804 tok)
 - `test_imports_excel_template_version.py` — TODO-034：Excel 模板版本的**端点层**契约（API 层）。 (~1164 tok)
 - `test_lineage_by_source_ref.py` — 物流血缘的「按源引用查」+ 合成 root —— P9B-4 T0-D（TODO-136）。 (~5134 tok)
 - `test_lineage_guard.py` — 血缘端点的项目守卫 —— P9B-4 紧急批次 T5（TODO-114）。 (~1817 tok)
@@ -1967,6 +1977,7 @@
 - `test_stream_workspace_ownership.py` — 物流创建的 **workspace 归属** —— P9B-4 T0-C（TODO-133）。 (~2016 tok)
 - `test_streams_api.py` — P3.2 SIM-6：物流手工表单 API 集成测试。 (~4196 tok)
 - `test_streams_delete_reference_blocking.py` — P3.x SIM-35：DELETE /streams/{id} 被引用时不可删除。 (~2641 tok)
+- `test_streams_update_status_restriction.py` — P3.x SIM-32：PATCH /streams/{id} 端点状态限制。 (~2175 tok)
 - `test_strict_client_fixture.py` — `strict_client` fixture 本身的测试 —— P9B-4 紧急批次 T1。 (~1064 tok)
 - `test_subtable_duplicate_conflict.py` — 既有子表 POST 端点的 UNIQUE 冲突处理 (2026-10-05). (~1507 tok)
 - `test_system_settings.py` — 系统参数 CRUD（§7.20.1 · P9B-3 · T4）。 (~1963 tok)
@@ -2127,7 +2138,7 @@
 - `test_change_reversal_escape_hatch.py` — 「已对外生效」的**逃生口**：CHANGE_REVERSAL 反向变更单（TODO-082 的已知代价）。 (~1988 tok)
 - `test_close_on_approved_record_lock.py` — `close_on_approved` 的**记录行持锁读** + **绑定定序**（TODO-253）。 (~2614 tok)
 - `test_component_cas.py` — `CAS_BY_COMPONENT` 的**离线棘轮** —— 每个 CAS 号都必须站得住。 (~1105 tok)
-- `test_conflict_contract_debts.py` — TODO-246（批 J）：冲突契约三处债的收口。 (~2074 tok)
+- `test_conflict_contract_debts.py` — TODO-246（批 J）：冲突契约三处债的收口。 (~2220 tok)
 - `test_conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务契约测试（spec V1.6 §3.4）。 (~2324 tok)
 - `test_deliverable_create_version_row.py` — `DeliverableService.create_version_row` 的守卫（P9A-DLV-011 · T1）。 (~1196 tok)
 - `test_deliverable_reissue_state_gate.py` — `issue` 的**状态闸** —— 已批准 / 已作废的交付物**不再签发新版本** (~2606 tok)
@@ -2140,15 +2151,18 @@
 - `test_deliverable_versions_numeric_rev_unique.py` — 「同一交付物内**数字 rev** 唯一」的**运行时**行为（TODO-254 · p10_010）。 (~1129 tok)
 - `test_edit_guard.py` — 编辑冲突 guard 的**阶梯**测试 —— P9A-4 D2（ADR-0048 §⑥）。 (~3662 tok)
 - `test_edit_lock.py` — 编辑锁（Redis 层）测试 —— P9A-4 D1（ADR-0048 §①~⑤）。 (~3260 tok)
+- `test_excel_commit_blocked.py` — TODO-260（批 K · K-3）：Excel 导入路径的 **commit 拒 BLOCK**（用户裁决 K-D2）。 (~1770 tok)
+- `test_excel_phase_normalization.py` — 批 K（K-3 的连带缺陷）：Excel `Phase` 列的**相态归一**。 (~1536 tok)
 - `test_excel_template_version.py` — TODO-034：Excel 模板版本管理（parser + 模板 + service 三层）。 (~2886 tok)
 - `test_notification_triggers.py` — P9A C1b：通知**触发接线**（用户 2026-10-20 裁决的最小集合）。 (~1502 tok)
 - `test_notifications_channel.py` — P9A C1：通知通道抽象（ADR-0049 §①）。 (~2860 tok)
 - `test_numbering_lock_guard.py` — `NumberingService` 的**行锁守卫**（TODO-119 · 站点 4）。 (~1977 tok)
 - `test_numbering_service.py` — NumberingService tests (Task 2.7). (~1356 tok)
 - `test_pr_v_and_prx_v_rules.py` — TODO-035：PR-V01~V14 + PRX-V01~V08 共 22 条 PRO/II 校验规则。 (~4243 tok)
+- `test_pressure_unit_contract.py` — 批 K（K-1 · 用户裁决 K-D3）：压力单位契约 —— 落库 / 读入口一律 **MPaG 表压**。 (~2796 tok)
 - `test_proii_commit_blocked.py` — TODO-245（批 J · 用户裁决 D-5）：PRO/II 的 **commit 拒 BLOCK**。 (~1604 tok)
 - `test_proii_composition_mole.py` — PRO/II 组成 → **摩尔分率**（P10-C · T4 · TODO-156）。 (~1367 tok)
-- `test_proii_pressure_unit.py` — TODO-247（批 J）：`.inp` **压力单位**从 `DIMENSION … STDPRES=` 推导。 (~1573 tok)
+- `test_proii_pressure_unit.py` — TODO-247（批 J）：`.inp` **压力单位**从 `DIMENSION … STDPRES=` 推导。 (~2323 tok)
 - `test_record_capabilities.py` — `record_capabilities` 测试（TODO-058 裁决的落地契约）。 (~1308 tok)
 - `test_record_hash_invariant.py` — record_hash 不变式（P9A-4 D0 · ADR-0048 §⑥）。 (~3104 tok)
 - `test_record_publication_gate.py` — 「记录已对外生效」的两道门（TODO-082）。 (~2044 tok)
@@ -2295,7 +2309,7 @@
 - `meta.ts` — Meta API 客户端（状态机 + 权限矩阵）—— P9B-2 · T4 的数据源。 (~590 tok)
 - `notifications.ts` — 通知 API 客户端（P9A Z 收口 · SPEC §6.20 · ADR-0049 §①）。 (~634 tok)
 - `pms.ts` — PMS / BEDD API 客户端（P10-H · T2 · TODO-195）。 (~644 tok)
-- `projects.ts` — 项目 API 客户端（P9B-2 · 延后的 minor · Batch F）。 (~925 tok)
+- `projects.ts` — 项目 API 客户端（P9B-2 · 延后的 minor · Batch F）。 (~2349 tok)
 - `recordActions.ts` — 记录级写面客户端（9 态动作 + 批注）—— P9B-2 · SPEC §6.3 / §7.19.1。 (~1178 tok)
 - `records.ts` — 记录域 API 客户端（P9B-1 · SPEC §6.21 · ADR-0048）。 (~1079 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 前端客户端（b10–b12 + c6）。 (~2374 tok)

@@ -5339,3 +5339,57 @@
 | 03:30 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-j.md | inline fix | ~10 |
 | 03:31 | Edited docs/superpowers/plans/2026-12-08-batch-j-remaining-debts.md | 3→4 lines | ~68 |
 | 03:31 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-j.md | 2→4 lines | ~52 |
+| 04:14 | Created docs/superpowers/plans/2026-12-08-batch-k-residuals.md | — | ~1091 |
+| 04:14 | Created pcs-backend/app/services/pressure_unit.py | — | ~572 |
+| 04:15 | Edited pcs-backend/app/services/import_service.py | modified _pa_abs_to_mpag_gauge() | ~109 |
+| 04:15 | Edited pcs-backend/app/services/import_service.py | added 1 import(s) | ~35 |
+| 04:15 | Edited pcs-backend/app/services/stream_service.py | expanded (+6 lines) | ~234 |
+| 04:15 | Edited pcs-backend/app/services/stream_service.py | 16→21 lines | ~227 |
+| 04:15 | Edited pcs-backend/app/services/stream_service.py | added 1 import(s) | ~74 |
+| 04:15 | Edited pcs-backend/app/services/stream_service.py | 2→1 lines | ~7 |
+| 04:15 | Edited pcs-backend/app/api/v1/pipe.py | expanded (+7 lines) | ~104 |
+| 04:15 | Edited pcs-backend/app/api/v1/pipe.py | added 1 import(s) | ~39 |
+| 04:16 | Edited pcs-backend/app/services/pipe/pipe_chain_persist.py | 2→5 lines | ~84 |
+| 04:16 | Edited pcs-backend/app/services/pipe/pipe_chain_persist.py | inline fix | ~18 |
+| 04:16 | Edited pcs-backend/app/services/pipe/pipe_chain_persist.py | inline fix | ~22 |
+| 04:16 | Edited pcs-backend/app/services/pipe/pipe_chain_persist.py | 2→4 lines | ~68 |
+| 04:16 | Edited pcs-backend/app/services/pipe/pipe_chain_persist.py | modified _inlet_mpag_gauge() | ~125 |
+| 04:16 | Edited pcs-backend/app/services/alias_registry.py | 1→3 lines | ~36 |
+| 04:16 | Edited pcs-backend/app/services/excel_parser.py | expanded (+10 lines) | ~149 |
+| 04:16 | Edited pcs-backend/app/services/excel_parser.py | modified in() | ~118 |
+| 04:16 | Edited pcs-backend/app/services/excel_parser.py | 1→4 lines | ~77 |
+| 04:16 | Edited pcs-backend/app/services/excel_parser.py | added 1 import(s) | ~34 |
+| 04:16 | Edited pcs-backend/app/services/import_service.py | 2→5 lines | ~77 |
+| 04:17 | Edited pcs-backend/app/services/import_service.py | expanded (+20 lines) | ~354 |
+| 04:17 | Edited pcs-backend/app/services/proii_rules.py | modified _rule_prx_v03() | ~279 |
+| 04:18 | Edited pcs-backend/app/services/proii_parser.py | modified _find_stdpres() | ~576 |
+| 04:18 | Edited pcs-backend/app/services/proii_parser.py | 5→6 lines | ~93 |
+| 04:18 | Edited pcs-backend/tests/services/test_conflict_contract_debts.py | modified _run() | ~115 |
+| 04:18 | Edited pcs-backend/tests/services/test_conflict_contract_debts.py | modified test_prx_v03_reports_gap_when_out_has_no_unit_summary() | ~232 |
+| 04:20 | Created pcs-backend/tests/services/test_pressure_unit_contract.py | — | ~1956 |
+| 04:20 | Edited pcs-backend/tests/services/test_pressure_unit_contract.py | modified _build_xlsx() | ~546 |
+| 04:20 | Created pcs-backend/tests/services/test_excel_commit_blocked.py | — | ~1770 |
+| 04:20 | Edited pcs-backend/tests/services/test_proii_pressure_unit.py | modified test_unknown_stdpres_falls_back_to_kpa_with_warning() | ~640 |
+| 04:20 | Edited pcs-backend/tests/services/test_proii_pressure_unit.py | modified test_parse_proii_files_warns_when_unit_unknown() | ~359 |
+| 04:22 | Edited pcs-frontend/src/api/projects.ts | expanded (+10 lines) | ~170 |
+| 04:22 | Edited pcs-frontend/src/api/projects.ts | expanded (+15 lines) | ~187 |
+| 04:24 | Created docs/PCS-NOTE-TODO-069-变更单唯一性与重发-2026-12-08.md | — | ~623 |
+| 04:28 | Created docs/solutions/workflow-patterns/pressure-unit-contract-must-have-one-conversion-source.md | — | ~918 |
+| 04:48 | Edited pcs-backend/tests/api/v1/test_streams_update_status_restriction.py | inline fix | ~20 |
+| 04:48 | Edited pcs-backend/tests/services/test_pressure_unit_contract.py | added error handling | ~532 |
+| 04:49 | Edited pcs-backend/tests/services/test_pressure_unit_contract.py | 2→5 lines | ~53 |
+| 04:52 | Edited docs/solutions/workflow-patterns/pressure-unit-contract-must-have-one-conversion-source.md | expanded (+17 lines) | ~334 |
+| 04:52 | Edited docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md | expanded (+7 lines) | ~147 |
+| 05:04 | Edited pcs-backend/app/api/v1/streams.py | modified _to_http() | ~248 |
+| 05:25 | Edited pcs-backend/app/services/excel_parser.py | expanded (+21 lines) | ~216 |
+| 05:25 | Edited pcs-backend/app/services/excel_parser.py | 2→4 lines | ~56 |
+| 05:25 | Edited pcs-backend/app/services/excel_parser.py | added 1 import(s) | ~45 |
+| 05:26 | Created pcs-backend/tests/services/test_excel_phase_normalization.py | — | ~1536 |
+| 05:26 | Edited pcs-backend/tests/api/v1/test_imports_api.py | modified test_commit_excel_422_when_preview_report_has_block() | ~564 |
+| 05:36 | Edited TODOS.md | 1→5 lines | ~149 |
+| 05:36 | Edited TODOS.md | 54 → 58 | ~33 |
+| 05:36 | Edited TODOS.md | expanded (+87 lines) | ~702 |
+| 05:37 | Created docs/solutions/workflow-patterns/import-gate-must-not-reject-legal-input.md | — | ~1049 |
+| 05:44 | Created pcs-backend/scripts/_qa_alembic_one_db.py | — | ~594 |
+| 05:49 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-k.md | — | ~2042 |
+| 05:49 | Edited docs/superpowers/plans/2026-12-08-batch-k-residuals.md | expanded (+37 lines) | ~505 |
