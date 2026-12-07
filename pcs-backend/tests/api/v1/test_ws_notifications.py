@@ -13,8 +13,11 @@
 from __future__ import annotations
 
 import asyncio
+import threading
+import time
 import uuid
 from datetime import UTC, datetime, timedelta
+from typing import Any
 from urllib.parse import quote
 
 import pytest
@@ -31,11 +34,63 @@ from tests.lane_guards import require_real_redis
 
 REDIS_URL = "redis://localhost:6379/9"
 
+#: ws 接收的**墙钟上限**（秒）—— TODO-251。
+#:
+#: ⚠️ **为什么需要它**：`WebSocketTestSession.receive_json()` **没有超时**
+#: ⇒ ⇒ ⇒ 消息没送达（Redis 抖动 / pub/sub 丢包）⇒ ⇒ ⇒ **永久挂起**
+#: ⇒ ⇒ ⇒ 整条 PG 车道**挂死** ⇒ ⇒ ⇒ 批末闸门「跑不完」⇒ 「车道绿不绿」不可判定。
+#: ⇒ ⇒ ⇒ **超时即 fail（不是 skip）**：skip 会让车道的 fail-closed 门禁把
+#: 「没跑过」当成「跑过」⇒ 假绿。
+WS_RECEIVE_TIMEOUT = 10.0
+
+
+def _receive_json_with_timeout(ws: Any, timeout: float = WS_RECEIVE_TIMEOUT) -> Any:
+    """在**有界**时间内接收一条 ws 消息；超时 ⇒ 抛断言失败（不是挂起）。
+
+    ⚠️ 必须用 **daemon 线程**：`ThreadPoolExecutor` 的线程在解释器退出时会被
+    join ⇒ ⇒ ⇒ **卡住的接收会让整个 pytest 进程也挂死**（换了个地方挂而已）。
+    ⚠️ 线程里捕获异常再**由主线程重抛** ⇒ ⇒ ⇒ 失败信息出现在用例的 traceback 里
+    （而不是消失在一个没人看的线程里）。
+    """
+    box: dict[str, Any] = {}
+
+    def _recv() -> None:
+        try:
+            box["msg"] = ws.receive_json()
+        except BaseException as exc:  # noqa: BLE001
+            box["err"] = exc
+
+    th = threading.Thread(target=_recv, daemon=True, name="ws-receive")
+    th.start()
+    th.join(timeout)
+    if th.is_alive():
+        raise AssertionError(
+            f"ws 接收超时（{timeout}s）⇒ 消息未送达 ⇒ 测试失败而非挂起（TODO-251）"
+        )
+    if "err" in box:
+        raise box["err"]
+    return box["msg"]
+
 
 def _token(user_id: uuid.UUID) -> str:
     return create_access_token(
         subject=f"u-{user_id}", role="DESIGNER", extra={"user_id": str(user_id)}
     )
+
+
+def test_receive_helper_fails_instead_of_hanging():
+    """TODO-251 的**行为**守卫：有界接收超时即 **fail**（不是挂起）。
+
+    ⚠️ 这条**不需要真 Redis** ⇒ ⇒ ⇒ 默认车道就能跑 ⇒ ⇒ ⇒ 机制天天被验。
+    """
+    class _NeverSends:
+        def receive_json(self):  # noqa: D102
+            time.sleep(3600)
+
+    t0 = time.perf_counter()
+    with pytest.raises(AssertionError, match="接收超时"):
+        _receive_json_with_timeout(_NeverSends(), timeout=0.5)
+    assert time.perf_counter() - t0 < 5.0
 
 
 # ==========================================================================
@@ -228,7 +283,7 @@ def test_ws_accepts_a_valid_token():
             f"/api/v1/ws/notifications?token={_token(user_id)}"
         ) as ws:
             ws.send_json({"type": "ping"})
-            assert ws.receive_json()["type"] == "pong"
+            assert _receive_json_with_timeout(ws)["type"] == "pong"
 
 
 def test_ws_requires_a_token():
@@ -503,7 +558,7 @@ def test_ws_delivers_notification_published_by_another_worker():
                     )
 
                 asyncio.run(_publish())
-                assert ws.receive_json()["notification_id"] == nid
+                assert _receive_json_with_timeout(ws)["notification_id"] == nid
     finally:
         set_broadcaster(None)
         asyncio.run(registry.aclose())
