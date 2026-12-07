@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 168 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 169 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（60 条）⇒ ⇒ **已关闭**的 168 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（62 条）⇒ ⇒ **已关闭**的 169 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -33,7 +33,9 @@
 | `TODO-247` | 🟡 | `.inp` **压力单位歧义**（parser 假定 kPa · 真实 `DIMENSION METRIC` 是 kg/cm²） |
 | `TODO-252` | 🟡 | `issue()` 可把 **APPROVED** 的交付物**降回 PENDING**（换 `version_purpose` 即绕过幂等闸）⇒ ⇒ ⇒ 单与记录对不上 |
 | `TODO-253` | 🟡 | `close_on_approved` 读**记录行不加锁** ⇒ ⇒ ⇒ 记录状态闸读陈旧行 ⇒ ⇒ ⇒ 可能复活已作废的记录 |
-| `TODO-254` | 🟡 | `deliverable_versions` **没有** `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ DB 层无兜底（应用层靠棘轮） |
+| `TODO-255` | 🟡 | PCS **无字母版**（A/B/C）产出者 ⇒ ⇒ ⇒ EPP-0038 的「开发阶段」未建模（阶段由 `version_purpose` 承载）⇒ ⇒ ⇒ 将来引入字母版产出器时**不得**产生重复数字 rev |
+| `TODO-256` | 🟡 | PCS **无「X = Issued for Void / Cancellation」**的版本产出 ⇒ ⇒ ⇒ `cancel_change_notice` 只把 `sign_status` 置 `OBSOLETE`，不产生 X 版（EPP-0038） |
+| `TODO-257` | 🟡 | **EPP-0038-COR-EN 全文**与 PCS 的差距未系统对齐（签署要求矩阵 · Rev 0 删历史 · 复核人角色）⇒ ⇒ ⇒ 本批只引用了「rev 唯一性」那一条 |
 | `TODO-251` | 🟡 | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **无接收超时** ⇒ ⇒ ⇒ Redis 抖动 ⇒ ⇒ ⇒ **整条车道挂死**（实测 16 分钟无输出） |
 | `TODO-241` | 🟡 | Excel 导入模板的**列名 spec 自相矛盾** |
 | `TODO-242` | 🟡 | `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** |
@@ -1795,10 +1797,11 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（168 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（169 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-254` | `deliverable_versions` **没有** `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ DB 层无兜底 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 G）· ① ⚠️ **条目的前提过宽** ⇒ ⇒ ⇒ 实测：**整串** `(deliverable_id, rev)` 唯一会**误伤合法业务** ⇒ ⇒ ⇒ **用户裁决**「同一交付物内字母 rev 可重复（A1、A2 等）」+ **外部标准 EPP-0038-COR-EN《Revision Sequence Standard》**（Worley Parsons · **本标准在仓库里首次被引用**）两条独立理由 ⇒ ⇒ ⇒ **落到「部分唯一索引」：只约束「rev 整串是纯数字」**（`uq_deliverable_versions_numeric_rev` ⇒ `WHERE rev ~ '^[0-9]+$'`）⇒ ⇒ ⇒ 依据：标准明说「numerical revisions for finalized versions」+ as-built 的 rev 是「One numerical rev higher than last」⇒ ⇒ ⇒ 数字 rev 唯一是标准自己的不变量；且标准说「At Rev 0 … revisions A, B, C are **deleted from the revision history**」⇒ ⇒ ⇒ 删掉 A 后**可以再发一个新 A** ⇒ ⇒ ⇒ 字母版允许重复 ⇒ ⇒ ⇒ **绝不能**整串约束 · ② 迁移 `p10_010`（`down_revision = p10_009`）**先查重再响亮失败**（照抄 p9_008 的 `RAISE EXCEPTION` ⇒ **不许静默删业务数据**）⇒ ⇒ ⇒ 实测三库 `deliverable_versions` **各 0 行** ⇒ 升级路径不会撞失败分支 · ③ ORM **同批**改（漂移盲区 bug-137）⇒ ⚠️ **必须同时给 `sqlite_where`**（照抄 `report_styles` 的教训：只写 `postgresql_where` ⇒ 单测库比真库**严** ⇒ 「测试红、生产绿」假故障）⇒ ⇒ ⇒ 三库 `alembic check` **各独立进程** RC=0（退出码 255 不是 1）+ 直查库确认索引与 revision · ④ 测试 **+16 例**（ORM/迁移一致性 11 · 运行时 4：数字 rev 重复**拒绝** · 字母 rev 重复**允许** · 跨交付物**允许** · 复合 rev `0A`/`AR` **重复也允许** · **真 PG 车道 1**：真库上数字 rev 重复被拒 + 字母/复合/跨交付物放行 + **两连接并发恰好一个成功** + 直查 `pg_indexes` 验索引带谓词）+ **变异自证**（去 `sqlite_where` ⇒ RF-2 红 · 谓词放宽成 `^[0-9]` ⇒ RF-4 红）· ⑤ **契约零变化** ⇒ 不滚 `openapi-baseline.json`；ORM 变了 ⇒ **滚** `schema_compact_orm.md` | 2026-12-07 |
 | `TODO-250` | 锁序 **D → V → 记录行** 只在本仓成立 ⇒ ⇒ ⇒ **没有 ADR/文档**记录 ⇒ ⇒ ⇒ 未来新增加锁点可能成环 ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 F · **用户裁决「落 ADR」**）· ① **新建 ADR-0053**（`docs/adr/0053-deliverable-row-lock-order.md`）⇒ 四条决策：**D1 锁序 = 父先子先**（D → V → 记录行；D → Seq）+ **无环的证明义务** · **D2 铁律 C-1**（`with_for_update` 必须带 `populate_existing` ⇒ 唯一入口 `apply_row_lock` ⇒ 棘轮强制）· **D3 「探针 → 判 → 写同一行」必须锁后重判**（只加锁不重判 = 白锁 · 只重读不加锁 = 窗口还在 · 共享写者不得内部加锁）· **D4 写点集合显式登记**（AST 棘轮 R1/R2/R3）⇒ ⇒ ⇒ 含「被否决的替代方案」+「强制手段 ↔ 说明」的漂移风险段（**先改棘轮让它红 ⇒ 再改实现 ⇒ 最后更新 ADR**）· ② 同批**统一报错口径成 409**（用户裁决）⇒ `cancel_change_notice` 探针说「没有开着的单」时：**已关闭**（APPROVED/OBSOLETE）⇒ **409 `CHANGE_NOTICE_ALREADY_CLOSED`**（新增 `_find_closed_notice_for_record` ⇒ **只诊断不写** ⇒ 无交错）；**从来没有**单 ⇒ 仍 404 ⇒ ⇒ ⇒ **契约零变化** · ③ 前端 mock 跟随（`closedNotices` 表 ⇒ 已作废再 cancel 返 409 · 新单取代旧单时清标记）· ④ 测试 **后端 +4 · 前端 +3** + **变异自证**（后端 409→404 ⇒ 2 例红 · 前端码改错 ⇒ RF-1 红）· ⑤ `docs/adr/README.md` 索引 + 审计表第 9 行（**现 41 份**） | 2026-12-07 |
 | `TODO-248` | `cancel_change_notice` / `issue` / `create_version_row` 写 `sign_status` **不取 D 锁** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 E · 与 TODO-249 **同批**）· ① **先量写点**（全仓 3 个 `sign_status` 赋值点：`sign_step`（批 D 已持锁）· `create_version_row`（写 PENDING）· `cancel_change_notice`（写 OBSOLETE）⇒ ⇒ ⇒ 真正缺锁的是**两条**：`issue` 与 `cancel_change_notice`）· ② `cancel_change_notice` 在**探针之后、写入之前**按 id **加锁读** `deliverables` 行（`build_deliverable_for_update_stmt` ⇒ `populate_existing` ⇒ 不被 identity map 的旧副本遮蔽）⇒ ⇒ ⇒ **锁后重判**状态 ⇒ 不在 DRAFT/PENDING ⇒ **409 `CHANGE_NOTICE_ALREADY_CLOSED`**（⚠️ 这个码此前**只在 docstring 里承诺过、从未被 raise 过** ⇒ 本批让它成真）⇒ ⇒ ⇒ 「作废」与「签署」**严格互斥**（谁后到谁看到对方的结果）· ③ **契约零变化**（404 探针口径不变 · 409 已由 `WORKFLOW_ERRORS` 声明）· ④ **架构棘轮** `tests/architecture/test_deliverable_sign_status_writes.py`（R1 写点集合 + R2 三个持锁函数 + R3 `create_version_row` 的调用方只有两个 ⇒ ⇒ ⇒ 「写 `sign_status` 的路径要么持 D 锁，要么写本事务新建的行」由**结构**保证）· ⑤ **PG 车道新文件**（真 PG · 隔离 schema · 两个连接）⇒ 并发作废只有一个成功 + **竞态下 APPROVED 不被覆盖成 OBSOLETE** · ⑥ **变异自证**（去锁 ⇒ 默认车道红 + PG 车道红：实测 `RACE: VOIDED` / `RACE_FINAL: OBSOLETE`）· ⑦ **口径差异**（探针路径仍 404 / 竞态路径 409）**只登记不统一**（⇒ 计划 §六·5） | 2026-12-07 |
 | `TODO-249` | `issue()` 把 `sign_status` 置 PENDING **不锁 D** ⇒ ⇒ ⇒ 两个并发 `issue` 可能互相覆盖 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 E · 与 TODO-248 **同批**）· ① `issue` 的 `get_or_404`（`db.get`）⇒ 换成 `build_deliverable_for_update_stmt`（`FOR UPDATE` + `populate_existing`）⇒ ⇒ ⇒ 幂等探针 / `_next_rev` / `sign_status = PENDING` 三处在**同一个锁窗口**内 ⇒ ⇒ ⇒ 第二个 `issue` 要等第一个提交 ⇒ ⇒ ⇒ 醒来后**重读**到已提交的版本行 ⇒ ⇒ ⇒ 幂等闸命中 ⇒ ⇒ ⇒ **409 `DELIVERABLE_ALREADY_ISSUED`**（而不是产出第二个同 rev 版本）· ② **错误码与文案与原 `get_or_404` 逐字相同** ⇒ ⇒ ⇒ **零 API 契约变更**· ③ **锁序 D → Seq**（取号走 `next_value` 的行锁）⇒ ⇒ ⇒ 父先子先 · 全仓**没有**「先取号再锁已存在交付物」的路径 ⇒ ⇒ ⇒ **不成环** · ④ `create_version_row` **不加锁**（它是 `create_change_notice` 的公共件 ⇒ 加锁会把**本事务新建**的行刷新掉）⇒ ⇒ ⇒ 它的安全性改由**棘轮 R3** 钉住（调用方只有 `issue`（持锁）与 `create_change_notice`（写新行））· ⑤ **PG 车道**（真并发两个 `issue` ⇒ 实测**只有一个成功** + **只产出一行版本**）· ⑥ **变异自证**（去 D 锁 ⇒ 默认车道红 + PG 车道红：实测 `ISSUE_RESULTS: OK:1,OK:2` ⇒ **两个都成功**）· ⑦ **只登记不修**（`issue` 把 APPROVED 降回 PENDING ⇒ ⇒ ⇒ TODO-252） | 2026-12-07 |
@@ -1997,18 +2000,62 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 **建议**：给 `close_on_approved` 的记录读也走**持锁读**（`records_actions` 里**已有**
 记录行的加锁点 ⇒ ⇒ ⇒ 复用）⇒ ⇒ ⇒ 并把锁序补成 **D → V → 记录行** 的完整链。
 
-### TODO-254: `deliverable_versions` **没有** `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ DB 层无兜底 🟡
 
-**证据**（2026-12-07 · 批 E 实测）：
-- `DeliverableVersion` 的唯一约束只有主键 `version_id` ⇒ ⇒ ⇒ **没有**
-  `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ 若应用层锁失效（漏取锁 / 新增写路径）
-  ⇒ ⇒ ⇒ **同 rev 的两行版本**能落库 ⇒ ⇒ ⇒ 快照 / 签署按 rev 取行 ⇒ ⇒ ⇒ 取到哪行不确定；
-- ⚠️ 批 E 用**架构棘轮**（`tests/architecture/test_deliverable_sign_status_writes.py`）
-  把「写 `sign_status` 的路径」钉死 ⇒ ⇒ ⇒ **应用层**不再漏 ⇒ ⇒ ⇒ 但**DB 层**仍无兜底
-  ⇒ ⇒ ⇒ 登记。
 
-**建议**：加迁移 `uq_deliverable_versions_deliverable_id_rev`（⚠️ **先查现有数据**
-有没有重复 ⇒ ⇒ ⇒ 有 ⇒ 先清再约束）。
+### TODO-255: PCS **无字母版**（A/B/C）产出者 ⇒ ⇒ ⇒ EPP-0038 的「开发阶段」未建模 🟡
+
+**证据**（2026-12-07 · 批 G 实测）：
+- `DeliverableService._next_rev`（`app/services/deliverable_service.py:895`）只产出
+  **纯数字** rev（已有版本最大整数 + 1）⇒ ⇒ ⇒ **全仓没有任何字母版 rev 的产出者**
+  ⇒ ⇒ ⇒ `deliverables.current_rev` 的列注释写着「A/B/0/1/AS-BUILT/X」，但
+  **实际只可能落到数字** ⇒ ⇒ ⇒ 词表与实现**对不上**；
+- 外部标准 **EPP-0038-COR-EN**（Worley Parsons《Revision Sequence Standard》）
+  把 rev 分成两段：**字母版**用于开发过程（A = Inter-Discipline Check ·
+  B/C = Customer Review），**数字版**用于定稿（0 / 1 / 2 …）⇒ ⇒ ⇒ PCS 缺的
+  正是**字母版那一段** ⇒ ⇒ ⇒ 阶段信息改由 `version_purpose` 承载
+  （`ISSUED_FOR_DESIGN` / `ISSUED_FOR_CONSTRUCTION` / …）；
+- ⚠️ 与批 G 的新约束**直接相关**：`uq_deliverable_versions_numeric_rev` 只拦
+  **数字 rev** ⇒ ⇒ ⇒ 将来若引入字母版产出器 ⇒ ⇒ ⇒ 它**不得**产出重复数字 rev
+  ⇒ ⇒ ⇒ 且**绝不能**把字母版纳入唯一约束（标准：Rev 0 时 A/B/C 会被删出历史
+  ⇒ 删掉 A 之后可以再发一个新 A）。
+
+**建议**：① 先把 `current_rev` 的列注释**改成实际词表**（否则契约/文档骗人）
+⇒ ⇒ ⇒ 或补上字母版产出者（= 引入 EPP-0038 的开发阶段，**改动大，另批**）；
+② 引入时**必须**写清「数字 rev 由 `_next_rev` 独占产出」。
+
+### TODO-256: PCS **无「X = Issued for Void / Cancellation」**的版本产出 🟡
+
+**证据**（2026-12-07 · 批 G 实测）：
+- EPP-0038-COR-EN 的 rev 集合里有 **X = Issued for Void / Cancellation**
+  （签署要求：Originator + Approver）⇒ ⇒ ⇒ PCS **不产出 X 版**：
+  `cancel_change_notice`（批 E）只把 `sign_status` 置 `OBSOLETE` + 撤掉绑定
+  ⇒ ⇒ ⇒ **不建版本行** ⇒ ⇒ ⇒ 「作废」在 PCS 里是**状态**，不是**一版文档**；
+- ⚠️ 二者的差别是实质的：标准的 X 是**一份发出去的文件**（走签署）⇒ ⇒ ⇒
+  PCS 的 OBSOLETE 是**数据库状态** ⇒ ⇒ ⇒ 文档管理上「作废件要留痕」这条
+  在 PCS 里**没有对应物**。
+
+**建议**：先裁决「PCS 的『作废』要不要产生一版 X」⇒ ⇒ ⇒ 若要 ⇒ 新增版本行 +
+`version_purpose` 取值 + 签署矩阵（Originator + Approver）⇒ ⇒ ⇒ **改动大，另批**；
+若不要 ⇒ 把 `current_rev` 词表里的 X 去掉（见 TODO-255）。
+
+### TODO-257: **EPP-0038-COR-EN 全文**与 PCS 的差距未系统对齐 🟡
+
+**证据**（2026-12-07 · 批 G 实测）：
+- 批 G 第一次把这份标准引进仓库（`alembic/versions/p10_010_*.py` 的 docstring
+  引用了它的 **rev 序列**）⇒ ⇒ ⇒ 但标准还有大量内容 PCS **完全没碰**：
+  ① **签署要求矩阵**（A → Orig+Checker；B/C → Orig+Checker+Approver；
+  0/1 → 再加 Customer；X → Orig+Approver）⇒ ⇒ ⇒ PCS 的签署步骤来自
+  **签署矩阵**（`signature_matrices.steps_json`）⇒ ⇒ ⇒ 与标准的「rev 决定
+  签署要求」**不是同一个模型**；
+  ② **Rev 0 删历史**（A/B/C 从 revision history 删除）⇒ ⇒ ⇒ PCS 保留全部版本行
+  （审计友好）⇒ ⇒ ⇒ 但**产品上呈现的 revision box** 是否也要 trim **未裁决**；
+  ③ **复核人角色**（Draft Checker / Eng Checker 两个人）与 PCS 的
+  `sign_role` 词表**不是一一对应**；
+- ⇒ ⇒ ⇒ 一次全面对齐是**产品级裁决**，不是工程任务。
+
+**建议**：若要做 ⇒ 先出一份「标准条款 → PCS 现状 → 差距 → 是否要改」的对照表
+⇒ ⇒ ⇒ 交**产品裁决**（哪些要跟、哪些是 PCS 自己的规矩）⇒ ⇒ ⇒ 再拆批。
+⚠️ **不要**在工程批里顺手「对齐」⇒ ⇒ ⇒ 那是改行为。
 
 ### TODO-251: PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **无接收超时** ⇒ ⇒ ⇒ Redis 抖动 ⇒ ⇒ ⇒ **整条车道挂死** 🟡
 

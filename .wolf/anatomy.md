@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T07:32:03.347Z
-> Files: 1686 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T10:51:33.914Z
+> Files: 1695 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~27603 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~28480 tok)
 
 ## .claude/rules/
 
@@ -203,6 +203,7 @@
 - `qa-report-pcs-backend-2026-12-07-todo-035.md` — QA 报告 —— pcs-backend · 批 C（TODO-035 物流校验 22 条） (~2338 tok)
 - `qa-report-pcs-backend-2026-12-07-todo-248-249.md` — QA 报告 · PCS 后端 · TODO-248 + TODO-249（批 E） (~1516 tok)
 - `qa-report-pcs-backend-2026-12-07-todo-250-batch-f.md` — QA 报告 · PCS 后端 · 批 F（TODO-250 · 锁序落 ADR + 统一 409 口径） (~876 tok)
+- `qa-report-pcs-backend-2026-12-07-todo-254-batch-g.md` — QA 报告 · PCS 后端 · 批 G（TODO-254 · 「同一交付物内**数字 rev** 唯一」下沉到 DB） (~1940 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -540,6 +541,10 @@
 - `dmc-component-cas-signoff.md` — DMC 装置 10 条组分 CAS 号 —— 工艺签字确认表 (~869 tok)
 - `psv-gas-area-independent-verification.md` — PSV 气体泄放面积独立工程复算（C6 关闭报告） (~2360 tok)
 
+## docs/archives/
+
+- `TODOS-closed.md` — TODOS 归档 —— **已关闭**的条目（正文逐字保留） (~61666 tok)
+
 ## docs/ce-code-review/
 
 - `CLOSURE-P2-P3-2026-10-02.md` — ce-code-review P2/P3 收口报告 v2 (2026-10-02 修订) (~1123 tok)
@@ -766,6 +771,7 @@
 - `2026-12-07-todo-230-sign-step-lock.md` — TODO-230 —— `sign_step` 的 `deliverable.sign_status` 闸读陈旧行（+ TODO-233 同批） (~932 tok)
 - `2026-12-07-todo-248-249-sign-status-locks.md` — 批 E —— TODO-248 / TODO-249：写 `sign_status` 的路径不取 D 锁 (~926 tok)
 - `2026-12-07-todo-250-lock-order-adr.md` — 批 F —— TODO-250（锁序落 ADR）+ 统一「已关闭」口径为 409 (~673 tok)
+- `2026-12-07-todo-254-numeric-rev-unique.md` — 批 G —— TODO-254「`deliverable_versions` 的 rev 唯一性下沉到 DB」 (~1148 tok)
 
 ## docs/superpowers/specs/
 
@@ -1434,8 +1440,10 @@
 - `add_bugs_batch_c.py` — 把批 C（TODO-035）的 4 条 bug 追加进 .wolf/buglog.json。 (~1485 tok)
 - `add_bugs_batch_e.py` — 把批 E（TODO-248 + TODO-249）的 2 条 bug 追加进 .wolf/buglog.json。 (~1187 tok)
 - `add_bugs_batch_f.py` — 把批 F（TODO-250）的 1 条 bug 追加进 .wolf/buglog.json。 (~742 tok)
+- `add_bugs_batch_g.py` — 把批 G（TODO-254）的 bug 追加进 .wolf/buglog.json。 (~1220 tok)
 - `check_lane_migration.py` — 一库一进程 · 迁移核对（临时工具，不入 git）。 (~680 tok)
 - `guard_unguarded.py` — **一次性机械改写**：给 5 个文件里**裸调真 factory** 的用例加 (~1074 tok)
+- `ledger_batch_g.py` — 批 G（TODO-254）的台账改写：闭 254 · 登记 255/256/257。 (~2761 tok)
 - `pcs_test_probe.py` — 只读探针：`pcs_test` 库的 alembic revision（口令不落命令行、不落盘）。 (~114 tok)
 - `probe_default_lane_db.py` — **只读探针**：默认车道里，`get_async_session_factory()` 到底连哪个库？ (~199 tok)
 - `probe_default_lane_leak.py` — **只读探针**：默认车道里，哪些测试文件**真的**连了开发库 `pcs`？ (~399 tok)
@@ -1467,6 +1475,7 @@
 - `p10_007_template_unit_and_bedd_defaults.py` — p10_007：模板的「默认单位制」+「BEDD 默认值」两列（P10-K · TODO-210 · D1/D3 裁决）。 (~603 tok)
 - `p10_008_lineage_and_stream_indexes.py` — p10_008：两处**缺索引**的聚合查询（TODO-143）。 (~546 tok)
 - `p10_009_sim_imports_template_version.py` — p10_009：`sim_imports.template_version`（TODO-034 · Excel 模板版本管理）。 (~302 tok)
+- `p10_010_deliverable_versions_numeric_rev_unique.py` — p10_010：`deliverable_versions` 的「同一交付物内**数字 rev** 唯一」下沉为 DB 不变量。 (~1035 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1597,7 +1606,7 @@
 - `calc.py` — 计算结果 ORM 模型（P5-3 计算引擎持久化）。 (~17119 tok)
 - `config_domain.py` — 配置域 ORM 模型（公司/工程级共享配置）。 (~5184 tok)
 - `config.py` — 成本指数 / 元数据型 CONFIG 表（与 config_domain 的业务配置域区分）。 (~11754 tok)
-- `deliverable.py` — 交付物 ORM 模型（P5-3 报告/文档输出）。 (~3084 tok)
+- `deliverable.py` — 交付物 ORM 模型（P5-3 报告/文档输出）。 (~3484 tok)
 - `enums.py` — 业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。 (~5932 tok)
 - `equipment.py` — 设备/器材库 ORM 模型（P5-2-4 / P5-3 选型库）。 (~3317 tok)
 - `mixins.py` — ORM mixin 集合（公用字段 + 状态机 hook）。 (~1453 tok)
@@ -1848,6 +1857,7 @@
 ## pcs-backend/tests/alembic/
 
 - `test_p10_001_ai_audit_fields.py` — `p10_001`（ai_audit_log 加 P10 请求审计列）的迁移形状断言 —— P10-A Task T7。 (~1819 tok)
+- `test_p10_010_numeric_rev_unique.py` — p10_010 的 schema 断言 —— 「同一交付物内**数字 rev** 唯一」（TODO-254）。 (~1748 tok)
 - `test_p8_011_streams_vocab.py` — `streams` 词表 CHECK 的迁移（p8_011）的结构自检。 (~1220 tok)
 - `test_p9_001_users_token_version.py` — P9A 迁移基座的 schema 断言 —— 防「ORM 写了但没迁移」与「迁移写了但 ORM 没跟上」。 (~389 tok)
 - `test_p9_002_workflow_progress.py` — P9A 迁移基座的 schema 断言 —— workflow_progress（SPEC P9A-OBS-001 + ADR-0047）。 (~1500 tok)
@@ -2095,6 +2105,8 @@
 - `test_deliverable_sign_status_lock.py` — 写 `deliverables.sign_status` 的三条路径 —— **必须**在 D 行锁下 (~3878 tok)
 - `test_deliverable_sign_step_lock.py` — `sign_step` 的**行锁守卫**（TODO-119 · 站点 3）。 (~4467 tok)
 - `test_deliverable_sign_step_pg.py` — `sign_step` 的**原子性**在**真 PG** 上的验证（PG 车道 · TODO-230 + TODO-233）。 (~4908 tok)
+- `test_deliverable_versions_numeric_rev_unique_pg.py` — 「同一交付物内**数字 rev** 唯一」—— **真 PG** 上的谓词语义与并发 (~3689 tok)
+- `test_deliverable_versions_numeric_rev_unique.py` — 「同一交付物内**数字 rev** 唯一」的**运行时**行为（TODO-254 · p10_010）。 (~1129 tok)
 - `test_edit_guard.py` — 编辑冲突 guard 的**阶梯**测试 —— P9A-4 D2（ADR-0048 §⑥）。 (~3662 tok)
 - `test_edit_lock.py` — 编辑锁（Redis 层）测试 —— P9A-4 D1（ADR-0048 §①~⑤）。 (~3260 tok)
 - `test_excel_template_version.py` — TODO-034：Excel 模板版本管理（parser + 模板 + service 三层）。 (~2886 tok)

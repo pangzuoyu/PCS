@@ -6196,3 +6196,68 @@ P8 报表模板域预留**（spec P8:713/731）⇒ ⇒ ⇒ **一个码两个域*
 - **TODO-254** 🟡 `deliverable_versions` 无 `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ DB 层无兜底；
 - **ADR ↔ 棘轮可能漂移** ⇒ ⇒ ⇒ ADR 里明写「**先改棘轮（让它红）⇒ 再改实现 ⇒ 最后更新 ADR**」；
 - **队列消费者 / 定时任务持锁** ⇒ ⇒ ⇒ 必须**修订 ADR-0053**（本文只覆盖同步请求内的事务）。
+
+### ✅ TODO-254: `deliverable_versions` **没有** `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ DB 层无兜底（2026-12-07 · 批 G）
+
+**原条目（逐字保留 · 批 E 写）**：
+
+### TODO-254: `deliverable_versions` **没有** `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ DB 层无兜底 🟡
+
+**证据**（2026-12-07 · 批 E 实测）：
+- `DeliverableVersion` 的唯一约束只有主键 `version_id` ⇒ ⇒ ⇒ **没有**
+  `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ 若应用层锁失效（漏取锁 / 新增写路径）
+  ⇒ ⇒ ⇒ **同 rev 的两行版本**能落库 ⇒ ⇒ ⇒ 快照 / 签署按 rev 取行 ⇒ ⇒ ⇒ 取到哪行不确定；
+- ⚠️ 批 E 用**架构棘轮**（`tests/architecture/test_deliverable_sign_status_writes.py`）
+  把「写 `sign_status` 的路径」钉死 ⇒ ⇒ ⇒ **应用层**不再漏 ⇒ ⇒ ⇒ 但**DB 层**仍无兜底
+  ⇒ ⇒ ⇒ 登记。
+
+**建议**：加迁移 `uq_deliverable_versions_deliverable_id_rev`（⚠️ **先查现有数据**
+有没有重复 ⇒ ⇒ ⇒ 有 ⇒ 先清再约束）。
+
+### 本批做了什么（2026-12-07 · 批 G）
+
+⚠️ **条目的前提被实测推翻** ⇒ ⇒ ⇒ 「整串 `(deliverable_id, rev)` 唯一」**会误伤合法业务**
+⇒ ⇒ ⇒ 落成**部分唯一索引**（只约束**数字 rev**）：
+
+| 判据 | 实测 / 依据 |
+|---|---|
+| **用户裁决**（2026-12-07）| 「同一交付物内字母 rev **不重复不完全成立**，可以出现 A1、A2 等」⇒ ⇒ ⇒ 字母版可重复 ⇒ ⇒ ⇒ 整串约束会误伤 |
+| **外部标准** EPP-0038-COR-EN（Worley Parsons《Revision Sequence Standard》· **仓库首次引用**）| ①「Alpha revisions … for development and **numerical revisions for finalized versions**」+ as-built 的 rev 是「**One numerical rev higher than last**」⇒ ⇒ ⇒ 数字 rev 唯一是**标准自己的不变量** ②「At Rev 0 … revisions A, B, C are **deleted from the revision history**」⇒ ⇒ ⇒ 删掉 A 后**可以再发一个新 A** ⇒ ⇒ ⇒ 字母版允许重复 ⇒ ⇒ ⇒ **绝不能**整串约束 |
+| 谓词形状 | **整串**纯数字（`^[0-9]+$`）⇒ ⇒ ⇒ **不能用 `^[0-9]`**（否则复合 rev `0A` / `AR` 的**重复**被误拒 ⇒ ⇒ ⇒ 误伤标准合法业务）|
+| 写点 | `DeliverableVersion(` 在 `app/` 里**只有 1 处**（`create_version_row`）· 调用方**只有 2 个**（`issue` 持 D 锁 · `create_change_notice` 写本事务新建行）⇒ ⇒ ⇒ 加约束不会误伤 |
+| 存量 | `pcs` / `pcs_test`@:5433 / `pcs_pgtest`@:5433 **各 0 行** ⇒ ⇒ ⇒ 升级路径不会撞「查重失败」分支 |
+
+**落地**：
+1. 迁移 `alembic/versions/p10_010_deliverable_versions_numeric_rev_unique.py`
+   （`revision = p10_010` · `down_revision = p10_009`）⇒ **先查重 → 响亮失败**
+   （`RAISE EXCEPTION` · 照抄 p9_008 ⇒ **不许静默删业务数据**）⇒ 再
+   `CREATE UNIQUE INDEX IF NOT EXISTS uq_deliverable_versions_numeric_rev
+   ON deliverable_versions (deliverable_id, rev) WHERE rev ~ '^[0-9]+$'`；
+2. ORM **同批**改（`app/models/deliverable.py` ⇒ 漂移盲区 bug-137）⇒ ⚠️
+   **必须同时给 `sqlite_where`**（照抄 `app/models/report.py` 的教训：只写
+   `postgresql_where` ⇒ SQLite 上生成**无谓词**索引 ⇒ 单测库比真库**严** ⇒
+   「测试红、生产绿」假故障）⇒ SQLite 谓词 `rev <> '' AND rev NOT GLOB '*[^0-9]*'`
+   （⚠️ 不能用 `GLOB '[0-9]*'` ⇒ 那会把 `1abc` 也当成数字版 ⇒ 与 PG 不等价）；
+3. 三库 `alembic upgrade head` + **`alembic check` 各独立进程 RC=0**（退出码 255 不是 1）
+   + **直查库**确认 revision = `p10_010` 且索引带谓词存在；
+4. 测试 **+16 例**：`tests/alembic/test_p10_010_numeric_rev_unique.py`（11 · ORM/迁移一致性）
+   + `tests/services/test_deliverable_versions_numeric_rev_unique.py`（4 · 运行时）
+   + `tests/services/test_deliverable_versions_numeric_rev_unique_pg.py`（1 · **真 PG**）⇒
+   **变异自证**：去 `sqlite_where` ⇒ RF-2 红；谓词放宽成 `^[0-9]` ⇒ RF-4 红；
+   ⚠️ **真 PG 车道那条为什么必须有**：SQLite 的 `GLOB` 谓词**只是** PG 那个正则
+   `rev ~ '^[0-9]+$'` 的**近似** ⇒ ⇒ ⇒ 「SQLite 上绿」**证明不了**「PG 上绿」
+   ⇒ ⇒ ⇒ 真 PG 上验三件只有真库能验的事：数字 rev 重复**被拒** · 字母 / 复合 /
+   跨交付物**放行** · **两个连接并发**插同一个 `(deliverable_id, rev)`
+   ⇒ **恰好一个成功**（这正是 `_next_rev`「先查后写」挡不住的窗口）
+   ⇒ 另**直查 `pg_indexes`** 验索引**带谓词存在**（不信 ORM 的声明）；
+5. **契约零变化** ⇒ 不滚 `openapi-baseline.json`；ORM 变了 ⇒ **滚** `schema_compact_orm.md`。
+
+### 残余（已登记）
+
+- **TODO-255** PCS **无字母版**（A/B/C）产出者 ⇒ EPP-0038 的「开发阶段」未建模
+- **TODO-256** PCS **无「X = Issued for Void / Cancellation」**版本产出
+- **TODO-257** EPP-0038 **全文**与 PCS 的差距未系统对齐（签署矩阵 / Rev 0 删历史 / 复核人角色）
+- **DB 兜底真被触发时 `issue` 会 500**（IntegrityError 未映射）⇒ ⇒ ⇒ 当前 D 锁
+  已挡住并发 issue ⇒ ⇒ ⇒ 真实并发撞不上 ⇒ ⇒ ⇒ **本批不加 catch**（不可达路径不防御）
+- **ADR-0053 ↔ 棘轮的漂移风险**（批 F 登记）⇒ 本批的新索引**不在** ADR-0053 的
+  锁序范围内（它是**唯一约束**，不是行锁）⇒ ⇒ ⇒ 两套机制互不干涉

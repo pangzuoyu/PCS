@@ -5132,3 +5132,29 @@
 | 15:30 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-250-batch-f.md | — | ~935 |
 | 15:32 | Created pcs-backend/.tmp/add_bugs_batch_f.py | — | ~742 |
 | 15:32 | Edited pcs-backend/.tmp/add_bugs_batch_f.py | inline fix | ~38 |
+| 18:00 | Created docs/superpowers/plans/2026-12-07-todo-254-numeric-rev-unique.md | — | ~1033 |
+| 18:00 | Created pcs-backend/alembic/versions/p10_010_deliverable_versions_numeric_rev_unique.py | — | ~1017 |
+| 18:00 | Edited pcs-backend/app/models/deliverable.py | 13→15 lines | ~54 |
+| 18:00 | Edited pcs-backend/app/models/deliverable.py | expanded (+31 lines) | ~454 |
+| 18:00 | Created pcs-backend/tests/alembic/test_p10_010_numeric_rev_unique.py | — | ~1567 |
+| 18:01 | Created pcs-backend/tests/services/test_deliverable_versions_numeric_rev_unique.py | — | ~1065 |
+| 18:01 | Edited pcs-backend/tests/alembic/test_p10_010_numeric_rev_unique.py | added error handling | ~246 |
+| 18:01 | Edited pcs-backend/tests/alembic/test_p10_010_numeric_rev_unique.py | modified test_migration_refuses_to_silently_delete_duplicate_rows() | ~144 |
+| 18:01 | Edited pcs-backend/tests/services/test_deliverable_versions_numeric_rev_unique.py | modified test_composite_rev_is_not_treated_as_numeric() | ~257 |
+| 18:02 | Edited pcs-backend/app/models/deliverable.py | 2→4 lines | ~53 |
+| 18:02 | Edited pcs-backend/alembic/versions/p10_010_deliverable_versions_numeric_rev_unique.py | 3→4 lines | ~61 |
+| 18:05 | Edited pcs-backend/tests/services/test_deliverable_versions_numeric_rev_unique.py | 6→6 lines | ~96 |
+| 18:05 | Edited pcs-backend/tests/services/test_deliverable_versions_numeric_rev_unique.py | 6→6 lines | ~73 |
+| 18:10 | Created pcs-backend/.tmp/ledger_batch_g.py | — | ~2761 |
+| 18:13 | Created pcs-backend/tests/services/test_deliverable_versions_numeric_rev_unique_pg.py | — | ~3621 |
+| 18:14 | Created pcs-backend/.tmp/add_bugs_batch_g.py | — | ~1220 |
+| 18:14 | Edited docs/superpowers/plans/2026-12-07-todo-254-numeric-rev-unique.md | expanded (+8 lines) | ~135 |
+| 18:14 | Edited docs/superpowers/plans/2026-12-07-todo-254-numeric-rev-unique.md | inline fix | ~40 |
+| 18:14 | Edited docs/superpowers/plans/2026-12-07-todo-254-numeric-rev-unique.md | 1→2 lines | ~104 |
+| 18:15 | Edited pcs-backend/tests/services/test_deliverable_versions_numeric_rev_unique_pg.py | modified FROM() | ~182 |
+| 18:22 | Edited TODOS.md | inline fix | ~71 |
+| 18:24 | Edited docs/archives/TODOS-closed.md | expanded (+7 lines) | ~171 |
+| 18:25 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-254-batch-g.md | — | ~1843 |
+| 18:51 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-254-batch-g.md | inline fix | ~59 |
+| 18:51 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-254-batch-g.md | expanded (+11 lines) | ~157 |
+| 18:51 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-254-batch-g.md | 5→6 lines | ~140 |

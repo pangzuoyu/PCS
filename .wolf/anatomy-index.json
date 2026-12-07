@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-07T07:32:03.347Z",
-    "fileCount": 1686,
+    "lastScanned": "2026-12-07T10:51:33.914Z",
+    "fileCount": 1695,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "595ea3682ed77c5edf5cf4a16345dd6d73d824d23258ecc58b52385673dc7f18",
-    "storeUpdatedAt": "2026-12-07T07:32:03.361Z",
-    "rootHash": "b36224d97fa0fb1c"
+    "renderedHash": "f151031bbaf249d2f46697fcf3e0d109c588efb12b06f836051344cc039c9e79",
+    "storeUpdatedAt": "2026-12-07T10:51:33.929Z",
+    "rootHash": "59be397ab6629887"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12356,11 +12356,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 27603,
-      "hash": "ca19ed7eaf61f7cc",
-      "size": 181337,
-      "mtimeMs": 1796628510543.089,
-      "updatedAt": "2026-12-07T07:28:30.594Z",
+      "tokens": 28480,
+      "hash": "b3f94d787acb8ebb",
+      "size": 187223,
+      "mtimeMs": 1796638968286.9954,
+      "updatedAt": "2026-12-07T10:22:48.339Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -37152,67 +37152,67 @@
     },
     "pcs-backend/app/models/deliverable.py": {
       "description": "交付物 ORM 模型（P5-3 报告/文档输出）。",
-      "tokens": 3084,
-      "hash": "4a2c80592ec6fca4",
-      "size": 11995,
-      "mtimeMs": 1793070484104.4968,
-      "updatedAt": "2026-10-27T03:08:04.153Z",
+      "tokens": 3484,
+      "hash": "2ac66b8e8f5880f0",
+      "size": 14022,
+      "mtimeMs": 1796637739445.5706,
+      "updatedAt": "2026-12-07T10:02:19.495Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Deliverable",
           "kind": "class",
-          "startLine": 31,
-          "endLine": 100,
+          "startLine": 33,
+          "endLine": 102,
           "tokens": 892
         },
         {
           "name": "DeliverableVersion",
           "kind": "class",
-          "startLine": 101,
-          "endLine": 129,
-          "tokens": 332
+          "startLine": 103,
+          "endLine": 164,
+          "tokens": 726
         },
         {
           "name": "DeliverableRecordBinding",
           "kind": "class",
-          "startLine": 130,
-          "endLine": 147,
+          "startLine": 165,
+          "endLine": 182,
           "tokens": 202
         },
         {
           "name": "SignatureMatrix",
           "kind": "class",
-          "startLine": 148,
-          "endLine": 177,
+          "startLine": 183,
+          "endLine": 212,
           "tokens": 327
         },
         {
           "name": "ProjectSignatureMatrixBinding",
           "kind": "class",
-          "startLine": 178,
-          "endLine": 209,
+          "startLine": 213,
+          "endLine": 244,
           "tokens": 298
         },
         {
           "name": "CustomerApprovalAttachment",
           "kind": "class",
-          "startLine": 210,
-          "endLine": 234,
+          "startLine": 245,
+          "endLine": 269,
           "tokens": 289
         },
         {
           "name": "ChangeNoticeDetail",
           "kind": "class",
-          "startLine": 235,
-          "endLine": 254,
+          "startLine": 270,
+          "endLine": 289,
           "tokens": 221
         },
         {
           "name": "RecordChangeSnapshot",
           "kind": "class",
-          "startLine": 255,
-          "endLine": 284,
+          "startLine": 290,
+          "endLine": 319,
           "tokens": 355
         }
       ]
@@ -61279,6 +61279,302 @@
           "tokens": 662
         }
       ]
+    },
+    "docs/superpowers/plans/2026-12-07-todo-254-numeric-rev-unique.md": {
+      "description": "批 G —— TODO-254「`deliverable_versions` 的 rev 唯一性下沉到 DB」",
+      "tokens": 1148,
+      "hash": "1635e333664b6d14",
+      "size": 7365,
+      "mtimeMs": 1796638496392.271,
+      "updatedAt": "2026-12-07T10:14:56.448Z",
+      "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_010_deliverable_versions_numeric_rev_unique.py": {
+      "description": "p10_010：`deliverable_versions` 的「同一交付物内**数字 rev** 唯一」下沉为 DB 不变量。",
+      "tokens": 1035,
+      "hash": "d9858022656f2f53",
+      "size": 5629,
+      "mtimeMs": 1796637743119.5764,
+      "updatedAt": "2026-12-07T10:02:23.171Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 115,
+          "tokens": 197
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 124,
+          "tokens": 64
+        }
+      ]
+    },
+    "pcs-backend/tests/alembic/test_p10_010_numeric_rev_unique.py": {
+      "description": "p10_010 的 schema 断言 —— 「同一交付物内**数字 rev** 唯一」（TODO-254）。",
+      "tokens": 1748,
+      "hash": "aa3d24e576d8b096",
+      "size": 7838,
+      "mtimeMs": 1796637677812.4648,
+      "updatedAt": "2026-12-07T10:01:17.864Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_index",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 47,
+          "tokens": 49
+        },
+        {
+          "name": "test_orm_declares_numeric_rev_unique_index",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 53,
+          "tokens": 48
+        },
+        {
+          "name": "test_index_covers_exactly_deliverable_id_and_rev",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 63,
+          "tokens": 80
+        },
+        {
+          "name": "test_orm_predicate_is_whole_string_numeric",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 76,
+          "tokens": 130
+        },
+        {
+          "name": "test_orm_declares_sqlite_predicate_too",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 90,
+          "tokens": 136
+        },
+        {
+          "name": "test_sqlite_predicate_matches_postgres_semantics",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 109,
+          "tokens": 184
+        },
+        {
+          "name": "_migration_tree",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 114,
+          "tokens": 51
+        },
+        {
+          "name": "test_migration_revision_chain",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 125,
+          "tokens": 131
+        },
+        {
+          "name": "test_migration_creates_the_same_index_as_the_orm",
+          "kind": "fn",
+          "startLine": 126,
+          "endLine": 147,
+          "tokens": 246
+        },
+        {
+          "name": "test_migration_predicate_is_whole_string_numeric",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 153,
+          "tokens": 57
+        },
+        {
+          "name": "test_migration_refuses_to_silently_delete_duplicate_rows",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 164,
+          "tokens": 145
+        },
+        {
+          "name": "test_migration_is_idempotent",
+          "kind": "fn",
+          "startLine": 165,
+          "endLine": 171,
+          "tokens": 69
+        },
+        {
+          "name": "test_migration_cites_the_standard",
+          "kind": "fn",
+          "startLine": 172,
+          "endLine": 181,
+          "tokens": 99
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_deliverable_versions_numeric_rev_unique.py": {
+      "description": "「同一交付物内**数字 rev** 唯一」的**运行时**行为（TODO-254 · p10_010）。",
+      "tokens": 1129,
+      "hash": "5ddcbca38d817034",
+      "size": 5258,
+      "mtimeMs": 1796637930737.6548,
+      "updatedAt": "2026-12-07T10:05:30.791Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_deliverable",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 45,
+          "tokens": 142
+        },
+        {
+          "name": "_version",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 59,
+          "tokens": 109
+        },
+        {
+          "name": "test_same_deliverable_same_numeric_rev_is_rejected",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 77,
+          "tokens": 131
+        },
+        {
+          "name": "test_same_deliverable_same_alpha_rev_is_allowed",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 99,
+          "tokens": 185
+        },
+        {
+          "name": "test_different_deliverables_may_share_the_same_numeric_rev",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 112,
+          "tokens": 106
+        },
+        {
+          "name": "test_composite_rev_is_not_treated_as_numeric",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 139,
+          "tokens": 252
+        }
+      ]
+    },
+    "pcs-backend/.tmp/ledger_batch_g.py": {
+      "description": "批 G（TODO-254）的台账改写：闭 254 · 登记 255/256/257。",
+      "tokens": 2761,
+      "hash": "0c6a76db7b1ac4fc",
+      "size": 14644,
+      "mtimeMs": 1796638216182.1777,
+      "updatedAt": "2026-12-07T10:10:16.235Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 200,
+          "tokens": 534
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_deliverable_versions_numeric_rev_unique_pg.py": {
+      "description": "「同一交付物内**数字 rev** 唯一」—— **真 PG** 上的谓词语义与并发",
+      "tokens": 3689,
+      "hash": "bceefe0df5f59091",
+      "size": 15061,
+      "mtimeMs": 1796638545617.175,
+      "updatedAt": "2026-12-07T10:15:45.671Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_pg_url",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 73,
+          "tokens": 208
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 218,
+          "tokens": 1412
+        },
+        {
+          "name": "_tag",
+          "kind": "fn",
+          "startLine": 219,
+          "endLine": 227,
+          "tokens": 83
+        },
+        {
+          "name": "test_numeric_rev_uniqueness_holds_on_real_postgres",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 258,
+          "tokens": 322
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 259,
+          "endLine": 373,
+          "tokens": 1127
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 374,
+          "endLine": 392,
+          "tokens": 181
+        }
+      ]
+    },
+    "pcs-backend/.tmp/add_bugs_batch_g.py": {
+      "description": "把批 G（TODO-254）的 bug 追加进 .wolf/buglog.json。",
+      "tokens": 1220,
+      "hash": "43496be6cae9d56b",
+      "size": 5945,
+      "mtimeMs": 1796638473711.8005,
+      "updatedAt": "2026-12-07T10:14:33.762Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 81,
+          "tokens": 1141
+        }
+      ]
+    },
+    "docs/archives/TODOS-closed.md": {
+      "description": "TODOS 归档 —— **已关闭**的条目（正文逐字保留）",
+      "tokens": 61666,
+      "hash": "b3d7eb4f3aec76b5",
+      "size": 413496,
+      "mtimeMs": 1796639079124.5676,
+      "updatedAt": "2026-12-07T10:24:39.186Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-254-batch-g.md": {
+      "description": "QA 报告 · PCS 后端 · 批 G（TODO-254 · 「同一交付物内**数字 rev** 唯一」下沉到 DB）",
+      "tokens": 1940,
+      "hash": "77dbc7680d960f8f",
+      "size": 11797,
+      "mtimeMs": 1796640693862.0767,
+      "updatedAt": "2026-12-07T10:51:33.914Z",
+      "source": "hook"
     }
   }
 }

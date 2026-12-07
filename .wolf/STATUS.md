@@ -1,8 +1,28 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-07（第 79 轮 · **批 F = TODO-250**
-> **用户裁决**：① 锁序**落 ADR**（⇒ 新建 ADR-0053）· ② 「已关闭」与「竞态窗口」的报错口径**统一成 409**）
-> ⇒ 台账还开 **60** 条 · ⚠️ 批 D + 批 E + 批 F **未 push**（等授权）。⚠️ 本文件 ~2k token。
+> Read this FIRST when starting a session. Last updated: 2026-12-07（第 80 轮 · **批 G = TODO-254**
+> **用户裁决**：① 字母 rev **可重复**（可出现 A1、A2）⇒ ⇒ ⇒ **整串**唯一约束会误伤 ⇒ ⇒ ⇒ 落**部分唯一索引**
+> · ② 依据 **EPP-0038-COR-EN《Revision Sequence Standard》**（Worley Parsons · 仓库首次引用））
+> ⇒ 台账还开 **62** 条 · ⚠️ 批 D + 批 E + 批 F + 批 G **未 push**（等授权）。⚠️ 本文件 ~2k token。
+
+---
+
+## ✅ Done（第 80 轮 · 批 G · 2026-12-07 · ⚠️ **未 push**）—— TODO-254「`deliverable_versions` 的 rev 唯一性下沉到 DB」
+
+| 任务 | 落地 |
+|---|---|
+| **⛔ 条目的前提被实测推翻** | 条目写「加 `(deliverable_id, rev)` 唯一约束」⇒ **整串** ⇒ ⇒ ⇒ **会误伤合法业务** ⇒ ⇒ ⇒ 落**部分唯一索引**（只约束「rev **整串**是纯数字」）⇒ 依据**两条独立理由**：① **用户裁决**「字母 rev 可重复（A1、A2）」· ② **外部标准 EPP-0038-COR-EN**（Worley Parsons · **仓库首次引用**）：「numerical revisions for finalized versions」+ as-built 的 rev = 「**One numerical rev higher than last**」⇒ 数字 rev 唯一是**标准自己的不变量**；且「At Rev 0 … revisions A, B, C are **deleted from the revision history**」⇒ 删掉 A 后**可以再发一个新 A** ⇒ **绝不能**整串约束 ⇒ 闭 TODO 时**改写 What**（原文逐字进归档）|
+| **① 迁移 `p10_010`** | `revision = p10_010` · `down_revision = p10_009` ⇒ **先查重 ⇒ 响亮失败**（照抄 `p9_008` 的 `RAISE EXCEPTION` ⇒ **不许静默删业务数据**）⇒ 再 `CREATE UNIQUE INDEX IF NOT EXISTS uq_deliverable_versions_numeric_rev ON deliverable_versions (deliverable_id, rev) WHERE rev ~ '^[0-9]+$'`（幂等）· `downgrade()` = `DROP INDEX IF EXISTS` · docstring 引标准 + 推论（「若将来 trim 历史，**绝不能删数字 rev**」）|
+| **② ORM 同批改**（漂移盲区 bug-137）| `DeliverableVersion.__table_args__` 加 `Index(..., unique=True, postgresql_where=text("rev ~ '^[0-9]+$'"), sqlite_where=text("rev <> '' AND rev NOT GLOB '*[^0-9]*'"))` ⇒ ⚠️ **必须同时给 `sqlite_where`**（照抄 `report_styles` 教训：只写 `postgresql_where` ⇒ SQLite 上生成**无谓词**唯一索引 ⇒ 单测库比真库**严** ⇒ 「测试红、生产绿」假故障）⇒ ⚠️ SQLite 谓词**不能**用 `GLOB '[0-9]*'`（会把 `1abc` 当数字版 ⇒ 与 PG 不等价）|
+| **③ 三库迁移 + 守门** | `pcs` / `pcs_test@5433` / `pcs_pgtest@5433` **各独立进程** `alembic upgrade head` + **`alembic check` RC=0**（退出码 **255** 不是 1）⇒ ⇒ ⇒ **「带谓词的部分索引」`alembic check` 比得出来**（计划里那条疑问**已销**）⇒ ⇒ ⇒ 且**直查库**确认 revision = `p10_010` + 索引带谓词（真库定义：`WHERE ((rev)::text ~ '^[0-9]+$'::text)`）⇒ ⚠️ 三库 `deliverable_versions` **各 0 行** ⇒ 升级路径撞不到「查重失败」分支 |
+| **④ 测试 +16 例** | `tests/alembic/test_p10_010_numeric_rev_unique.py`（**11** · ORM/迁移一致性）· `tests/services/test_deliverable_versions_numeric_rev_unique.py`（**4** · 运行时 · SQLite：数字 rev 重复**拒** · 字母重复**允** · 跨交付物**允** · 复合 `0A`/`AR` **重复也允**）· `tests/services/test_deliverable_versions_numeric_rev_unique_pg.py`（**1** · **真 PG**：数字重复**拒** · 字母/复合/跨交付物**允** · **两连接并发恰一个成功** + 直查 `pg_indexes` 验索引带谓词）|
+| **⑤ 变异自证**（**三条**）| 去 `sqlite_where` ⇒ **RF-2 红**（+ 2 条 ORM 断言红）· 谓词放宽成 `^[0-9]` ⇒ **RF-4 红** · **迁移的 PG 谓词**放宽成 `^[0-9]` ⇒ **PG 车道红**（失败点正是 `COMPOSITE_0A_2ND` 不是 OK）⇒ ⇒ ⇒ **真 PG 用例对 PG 谓词确有鉴别力** ⇒ ⇒ ⇒ ⚠️ RF-4 的鉴别力是**自证出来的**：原写法「`0A` 与 `0` 共存」测不出谓词形状（唯一性列是 `(deliverable_id, rev)` ⇒ rev 不同本来就不撞）⇒ ⇒ ⇒ 必须**重复同一个 `0A`** ⇒ ⇒ ⇒ 还原后 `diff` **逐字一致**（树未被污染）|
+| **闸门（车道逐条列名）** | 默认 **6485 passed / 205 skipped / 8 deselected / 1 xfailed**（770.99 s · 批 F 6470/204 ⇒ **+15 / +1 skipped** = 本批新增的 15 条默认车道用例 + 1 个 `pg` 标记文件）· **pcs_test 103 passed**（38.67 s）· PG **56 passed**（68 s · 批 F 55 ⇒ **+1**）· E2E **40 passed**（17.68 s）· 视觉 **4 passed**（5.29 s）· 前端 typecheck 0 · lint 0 · **vitest 1188 passed**（135 文件 · **本批零前端改动**）· ruff 0 · SAST 0 · 裸字段 **42 ≤ 71** · OpenAPI `--check-baseline` **无漂移** · 迁移幂等 0 violations / **149**（批 F 148 ⇒ +1）· 文档闸 + 台账闸 RC=0（**还开 62 / 已闭 169**）· 模块依赖 `--check` RC=0 · 告警规则 RC=0 · 镜像扫描 RC=0 |
+| **⚠️ PG 车道第一次跑是红的** | `1 failed, 55 passed` ⇒ 失败在**最后一步**直查 `pg_indexes`（它是**全库视图** ⇒ `public` + 隔离 schema 各一份 ⇒ `MultipleResultsFound`）⇒ 修法 = 加 `schemaname = current_schema()` ⇒ 重跑 **56 passed** ⇒ ⇒ ⇒ **业务断言第一次就全过了** ⇒ 第一次红的是**取数方式**，不是**约束本身** |
+| **⚠️ PG 车道还挂死过一次** | 还原后重跑 ⇒ **零输出挂死 > 10 分钟**（进程停在 `futex_do_wait` · 41 线程 · **无子进程** ⇒ `pg_stat_activity` 只有一条 **idle** 连接 ⇒ **不是 DB 锁** ⇒ 挂点在 Python 侧 ⇒ **TODO-251** 的老面孔（ws 用例无接收超时 + Redis 抖动））⇒ **杀掉重跑 ⇒ 68 s 绿** ⇒ ⇒ ⇒ 与本批代码**无关**（同代码前两次绿、变异那次红）⇒ ⇒ ⇒ 但记住：**「挂死」与「红」长得不一样** ⇒ 绿灯前**看摘要行** |
+| **闭 TODO-254 + 登记 3 条** | TODO-254 闭（What **改写**）⇒ **TODO-255**（无字母版 A/B/C 产出者）· **TODO-256**（无 X=Void 版本产出）· **TODO-257**（EPP-038 **全文**差距未系统对齐）⇒ 台账 **60/168 → 62/169** · 归档正文逐字保留 |
+
+**更早**：第 79 轮批 F = **TODO-250** · 第 78 轮批 E = **TODO-248 + TODO-249** · 第 77 轮批 D = **TODO-230 + TODO-233** · 第 76 轮批 C = **TODO-035** · 第 75 轮批 B = **TODO-034** · 批 A = **TODO-014** · 第 74 轮 = QA 遗留清理 · 第 73 轮 = TODO 清理批 9 · 第 72 轮 = 批 8 · 第 71 轮 = TODO-119 · 第 70 轮 = TODO-045 · 第 69 轮 = TODO-229 · 第 68 轮 = TODO-227 · 第 67 轮 = 批 6+7 · 第 66 轮 = 批 5 · 第 62~65 轮 = 批 1~4 · 第 58~61 轮 = **P10-F**。
 
 ---
 
@@ -80,15 +100,16 @@
 
 ## 🚀 Next quest
 
-1. ⏭ **TODO-252/253/254**（批 E 新开）⇒ ⇒ ⇒ 252 = `issue` 可把 **APPROVED 降回 PENDING**（**单请求内的逻辑洞**）· 253 = `close_on_approved` 读**记录行不加锁**（⇒ ADR-0053 **明写本路径未合规**）· 254 = `deliverable_versions` **无** `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ 建议**先做 254**（DB 层兜底 ⇒ 挡住所有「同 rev 两行」），再 252，253 单独批。
-2. ⏭ **TODO-245/246/247**（批 C 新开）⇒ ⇒ ⇒ 若要**一次做完 245+246**（契约债）需**用户裁决**：PRO/II 导入**只提示不拦截**，还是 commit 时**拒 BLOCK**？
-3. ⏭ **P10-D 压测**（⚠️ 无细计划 ⇒ **须先写计划** ⇒ **须经用户批准**才能执行）
-4. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人
-5. ⚠️ **推送**：**批 A + 批 B + 批 C 已 push**（`origin/main` = `b14fb69e`）⇒ ⇒ ⇒ **批 D（`bb5d250` · `576bcf3c` · `4d967cd1`）+ 批 E（`9ffb7e9` · `df220776`）+ 批 F（`a4232b6` + 台账）未 push** ⇒ ⇒ ⇒ **需用户授权**才推
-6. ⚠️ **批末要手动滚两个产物**（**新增模块 / 改 ORM 列 / 改契约**时）：`pcs-backend/docs/schema_compact_orm.md`
+1. ⏭ **TODO-252/253**（批 E 遗留）⇒ ⇒ ⇒ 252 = `issue` 可把 **APPROVED 降回 PENDING**（**单请求内的逻辑洞**）· 253 = `close_on_approved` 读**记录行不加锁**（⇒ ADR-0053 **明写本路径未合规**）⇒ ⇒ ⇒ 建议**先 252，再 253 单独批**。
+2. ⏭ **TODO-255/256/257**（批 G 新开 · **全是产品裁决**，不是工程任务）⇒ ⇒ ⇒ 255 = 要不要补**字母版**（A/B/C）产出者（现在 `current_rev` 的注释写着「A/B/0/1/AS-BUILT/X」但**只可能落到数字** ⇒ 词表骗人）· 256 = 「作废」要不要产生一版 **X**（现在只是 `sign_status=OBSOLETE` 这个**状态**，不是一版文档）· 257 = EPP-0038 **全文**对齐（签署要求矩阵 / Rev 0 删历史 / 复核人角色）⇒ ⇒ ⇒ ⚠️ **不要在工程批里顺手对齐**。
+3. ⏭ **TODO-245/246/247**（批 C 新开）⇒ ⇒ ⇒ 若要**一次做完 245+246**（契约债）需**用户裁决**：PRO/II 导入**只提示不拦截**，还是 commit 时**拒 BLOCK**？
+4. ⏭ **P10-D 压测**（⚠️ 无细计划 ⇒ **须先写计划** ⇒ **须经用户批准**才能执行）
+5. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人
+6. ⚠️ **推送**：**批 A + 批 B + 批 C 已 push**（`origin/main` = `b14fb69e`）⇒ ⇒ ⇒ **批 D（`bb5d250` · `576bcf3c` · `4d967cd1`）+ 批 E（`9ffb7e9` · `df220776`）+ 批 F（`a4232b6` + `16fb06e6`）+ 批 G（2 个 commit）未 push** ⇒ ⇒ ⇒ **需用户授权**才推
+7. ⚠️ **批末要手动滚两个产物**（**新增模块 / 改 ORM 列 / 改契约**时）：`pcs-backend/docs/schema_compact_orm.md`
    （`cd pcs-backend && uv run python scripts/gen_compact_orm.py`）· `pcs-backend/docs/openapi-baseline.json`
-   （`gate_08` 会重生成 `openapi.json` + 前端类型 ⇒ 再 `cp` 覆盖 baseline）—— ⚠️ **批 E/F 两者都无变更 ⇒ 不用滚**
-7. ⚠️ **ADR ↔ 棘轮会漂移**（批 F 登记）⇒ ⇒ ⇒ 改锁点时**先改棘轮让它红** ⇒ 再改实现 ⇒ 最后更新 ADR-0053 ⇒ ⇒ ⇒ **队列消费者 / 定时任务持锁 ⇒ 须修订 ADR-0053**
+   （`gate_08` 会重生成 `openapi.json` + 前端类型 ⇒ 再 `cp` 覆盖 baseline）—— ⚠️ **批 G 只滚了前者**（ORM 变了）· 契约零变化 ⇒ **不滚** baseline
+8. ⚠️ **ADR ↔ 棘轮会漂移**（批 F 登记）⇒ ⇒ ⇒ 改锁点时**先改棘轮让它红** ⇒ 再改实现 ⇒ 最后更新 ADR-0053 ⇒ ⇒ ⇒ **队列消费者 / 定时任务持锁 ⇒ 须修订 ADR-0053**
 
 ---
 
@@ -122,4 +143,8 @@
 - ⚠️ `.env` 口令不要写命令行 ⇒ **一库一个进程**（alembic settings 是 pydantic 缓存实例）· **退出码 255 不是 1**
 - ⚠️ **真后端通道的后端跑完即停**（`scripts/serve_e2e_backend.sh` **整个生命周期占着车道锁** ⇒ PG / E2E 车道起不来）
 - ⚠️ **接线断言 spy 的是「消费方模块自己的」绑定名**（bug-2131）· **新测试文件不许自建 ASGI client**（strict_client 棘轮）
+- ⚠️ **唯一约束的谓词要按业务不变量裁**（批 G）⇒ ⇒ ⇒ 「加 `(x, y)` 唯一」**不等于**「整串唯一」⇒ ⇒ ⇒ **先找外部标准 / 用户裁决**把「哪一半才是不变量」定下来 ⇒ ⇒ ⇒ 判据：**合法业务能不能被写进去**。
+- ⚠️ **部分唯一索引的谓词是方言专属**（批 G）⇒ ⇒ ⇒ 只写 `postgresql_where` ⇒ SQLite 上**默默**变成无谓词 ⇒ 单测库比真库**严** ⇒ ⇒ ⇒ **两个都要写** ⇒ 且 SQLite 的等价谓词要**逐条对齐**（`NOT GLOB '*[^0-9]*'` ≠ `GLOB '[0-9]*'`）。
+- ⚠️ **「不该拦的没拦」的守卫要有鉴别力**（批 G）⇒ ⇒ ⇒ 唯一约束是**按值**判的 ⇒ ⇒ ⇒ 两条行 **值不同**时本来就不撞 ⇒ ⇒ ⇒ 守卫必须**重复同一个值**才测得出来。
+- ⚠️ **SQLite 上的绿 ≠ PG 上的绿**（批 G）⇒ ⇒ ⇒ 谓词是**两套实现** ⇒ ⇒ ⇒ 真 PG 用例要验「并发恰好一个成功」+ 直查 `pg_indexes`（不信 ORM 的声明）⇒ ⚠️ `pg_indexes` 是**全库视图** ⇒ 要加 `schemaname = current_schema()`。
 - ⚠️ **计划要放项目目录**（`docs/superpowers/plans/`）⇒ ⇒ ⇒ 不是 `~/.claude/plans/`。

@@ -8581,6 +8581,43 @@
         "mock-drift",
         "todo-250"
       ]
+    },
+    {
+      "id": "bug-2296",
+      "timestamp": "2026-12-07T18:30:00+08:00",
+      "severity": "medium",
+      "error_message": "TODO-254 的建议（加迁移 `uq_deliverable_versions_deliverable_id_rev` ⇒ ⇒ ⇒ **整串** `(deliverable_id, rev)` 唯一）⇒ ⇒ ⇒ **会误伤合法业务**：同一交付物内**字母 rev 允许重复**（用户裁决「可以出现 A1、A2 等」）⇒ ⇒ ⇒ 外部标准 EPP-0038-COR-EN 也明说「At Rev 0, typically preceding issues (revisions A, B, C) are **deleted from the revision history**」⇒ ⇒ ⇒ 删掉 A 之后**可以再发一个新 A** ⇒ ⇒ ⇒ 整串唯一 ⇒ ⇒ ⇒ 业务数据直接写不进去 ⇒ ⇒ ⇒ **条目的前提过宽**",
+      "file": "TODOS.md",
+      "root_cause": "台账条目**只写了「没有唯一约束 ⇒ ⇒ ⇒ 该加」**，**没写「该加的是哪种唯一」** ⇒ ⇒ ⇒ 默认读成「整串唯一」⇒ ⇒ ⇒ 而「唯一」的**范围**必须由**业务不变量**裁出来：数字 rev 是标准自己的不变量（as-built 的 rev = 「One numerical rev higher than last」）⇒ ⇒ ⇒ 字母 rev **不是** ⇒ ⇒ ⇒ 条目把「一条 DB 不变量」写成了「一条比实际严的约束」⇒ ⇒ ⇒ 若照做 ⇒ ⇒ ⇒ 迁移的**查重分支会在合法数据上失败**（或更糟：用户被迫改历史 rev）",
+      "fix": "① 闭 TODO-254 时**改写 What**（逐字保留原文进归档 + 写清实测推翻的部分）⇒ ⇒ ⇒ 不把「条目说的」当「要做成的」；② 落成**部分唯一索引** `uq_deliverable_versions_numeric_rev` ⇒ 谓词 = 「rev **整串**是纯数字」（PG `rev ~ '^[0-9]+$'` · SQLite `rev <> '' AND rev NOT GLOB '*[^0-9]*'`）⇒ ⇒ ⇒ 数字 rev 唯一 · 字母 / 复合（`0A` / `AR`）rev **可重复**；③ ⚠️ 谓词**不能用 `^[0-9]`**（只判首字符 ⇒ ⇒ ⇒ 复合 rev 的**重复**被误拒）⇒ ⇒ ⇒ 用「重复同一个复合 rev」的用例当鉴别器；④ 依据**外部标准**（EPP-0038-COR-EN · 仓库首次引用）+ **用户裁决**两条独立理由；⑤ 迁移**先查重再响亮失败**（照抄 p9_008 ⇒ **不许静默删业务数据**）",
+      "fix_commit": "8876205",
+      "tags": [
+        "deliverable",
+        "db-constraint",
+        "unique-index",
+        "todo-254",
+        "ledger-premise",
+        "external-standard"
+      ]
+    },
+    {
+      "id": "bug-2297",
+      "timestamp": "2026-12-07T18:30:00+08:00",
+      "severity": "medium",
+      "error_message": "部分唯一索引只声明 `postgresql_where` ⇒ ⇒ ⇒ SQLite 上生成的是**无谓词**的唯一索引 ⇒ ⇒ ⇒ 单测库比真库**严** ⇒ ⇒ ⇒ 造出「**测试红、生产绿**」的假故障（字母 rev 重复在 SQLite 上被拒 ⇒ 用例红 ⇒ 但真库上根本不会发生）⇒ ⇒ ⇒ 更坏的一种：把 `sqlite_where` 补上时**漏掉** ⇒ ⇒ ⇒ 同一个 bug 在两个方言上表现相反",
+      "file": "pcs-backend/app/models/deliverable.py",
+      "root_cause": "`sqlalchemy.Index(..., unique=True, postgresql_where=...)` 的谓词是**方言专属** ⇒ ⇒ ⇒ **只写一个方言** ⇒ 另一个方言**静默降级为无谓词**（不是报错 ⇒ 也不是跳过 ⇒ 就是**默默更严**）⇒ ⇒ ⇒ 单测默认车道（内存 SQLite）⇒ ⇒ ⇒ 覆盖不到 PG 的真实语义 ⇒ ⇒ ⇒ 两个方言的「严格程度」反向 ⇒ ⇒ ⇒ 假绿 / 假红都可能",
+      "fix": "① 部分唯一索引**必须同时**给 `postgresql_where` 与 `sqlite_where`（本仓先例：`app/models/report.py` 的 `report_styles`）⇒ ⇒ ⇒ SQLite 谓词用 `rev <> '' AND rev NOT GLOB '*[^0-9]*'`（⚠️ **不能**用 `GLOB '[0-9]*'` ⇒ 那会把 `1abc` 也当成数字版 ⇒ 与 PG 不等价）；② 加**断言型**测试：ORM 上同时存在 `postgresql_where` 与 `sqlite_where` 且**谓词语义对得上**（`NOT GLOB` + `'*[^0-9]*'`）；③ 加**真 PG 车道**用例（`tests/services/test_deliverable_versions_numeric_rev_unique_pg.py`）⇒ ⇒ ⇒ 直查 `pg_indexes` 验索引**带谓词存在** ⇒ ⇒ ⇒ 因为 SQLite 上的绿**证明不了** PG 上的绿；④ **变异自证**：去掉 `sqlite_where` ⇒ ⇒ ⇒ 「字母 rev 重复」用例红 ⇒ ⇒ ⇒ 证明守卫真的有鉴别力",
+      "fix_commit": "8876205",
+      "tags": [
+        "sqlalchemy",
+        "partial-index",
+        "sqlite",
+        "postgres",
+        "dialect-drift",
+        "test-ratchet",
+        "todo-254"
+      ]
     }
   ]
 }
