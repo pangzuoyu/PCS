@@ -18,23 +18,19 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 172 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 175 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（60 条）⇒ ⇒ **已关闭**的 172 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（57 条）⇒ ⇒ **已关闭**的 175 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
-| `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（9/10 未做） |
 | `TODO-245` | 🟡 | `commit_proii` **不拒 BLOCK** ⇒ ⇒ ⇒ 22 条规则只在**预览**可见 |
-| `TODO-246` | 🟡 | 冲突契约三处债：`block_on_error` 是 **no-op** · `Conflict.unit_id` **从不填充**却序列化 · `_StreamLike` **死代码** |
-| `TODO-247` | 🟡 | `.inp` **压力单位歧义**（parser 假定 kPa · 真实 `DIMENSION METRIC` 是 kg/cm²） |
-| `TODO-255` | 🟡 | **规格已定 · 实现债**：PCS **无字母版**（A/B/C）产出者（SUP-004 §3.1 已有词表）⇒ ⇒ ⇒ 差距表见 `docs/revision-sequence-gap-analysis.md`（T-02/T-03/T-04）⇒ ⇒ ⇒ 建议批 **B-1**（大 ⇒ 须先写计划） |
-| `TODO-256` | 🟡 | **规格已定 · 实现债**：PCS **无「X = Issued for Void / Cancellation」**版本产出（SUP-004 §3.1 `allow_void` 已开）⇒ ⇒ ⇒ 差距表 T-09/T-10 ⇒ ⇒ ⇒ ⚠️ **待裁决**：PCS 的「作废」要不要产生一版 X |
-| `TODO-257` | 🟡 | **规格已定 · 实现债**：EPP-0038 ↔ SUP-004 ↔ PCS **三方对照表已出**（`docs/revision-sequence-gap-analysis.md` · 17 行）⇒ ⇒ ⇒ **产品的裁决点被压缩到 3 个**（X 版 / Rev 0 删历史 / 正式 rev 从 0 还是 1）⇒ ⇒ ⇒ 建议按 §五 的 B-1~B-5 拆批 |
-| `TODO-258` | 🟡 | 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录**（`CHECKED` → `CHANGED`）⇒ ⇒ ⇒ 该机制**不存在** ⇒ ⇒ ⇒ **TODO-252 的闸把它挡在门外** ⇒ ⇒ ⇒ 产品裁决 |
+| `TODO-246` | 🟡 | 冲突契约三处债（`block_on_error` / `unit_id` / `_StreamLike`） |
+| `TODO-247` | 🟡 | `.inp` **压力单位歧义**（parser 假定 kPa · 真实文件是 kg/cm²） |
+| `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（9/10 未做） |
 | `TODO-241` | 🟡 | Excel 导入模板的**列名 spec 自相矛盾** |
 | `TODO-242` | 🟡 | `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** |
 | `TODO-243` | 🟢 | 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 |
@@ -87,6 +83,7 @@
 | `TODO-224` | 🔴 | **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** |
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
+| `TODO-258` | 🟡 | 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录** ⇒ ⇒ ⇒ 该机制**不存在** |
 
 
 
@@ -1793,12 +1790,44 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ---
 
+## TODO-258: 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录** ⇒ ⇒ ⇒ 该机制**不存在** 🟡
+
+**证据**（2026-12-07 · 批 H 实测 · TODO-252 收口时的**副产品**）：
+- 批 H 给 `issue()` 加了**状态闸**（`APPROVED` / `OBSOLETE` ⇒ 409
+  `DELIVERABLE_NOT_REISSUABLE`）⇒ ⇒ ⇒ 这条闸**顺手挡掉**了一个真实需求：
+  「已批准的交付物，因为工程变更要**再发一版**」；
+- ⇒ ⇒ ⇒ 而**要发新版**就得让被它绑定的记录**重新回到 `CHANGED`**
+  （`close_on_approved` 已把它们关成 `CHECKED`）⇒ ⇒ ⇒ PCS **没有**「重开记录」
+  这个动作 ⇒ ⇒ ⇒ **没有**任何端点能把 `CHECKED` 打回 `CHANGED`
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **机制不存在** ⇒ ⇒ ⇒ 这不是 bug，是**能力缺口**；
+- ⚠️ **别把它当 bug 修** ⇒ ⇒ ⇒ 「重开」会动**已批准交付物的审计链**
+  ⇒ ⇒ ⇒ 涉及「旧版还成立吗 / 记录要不要回到待改」⇒ ⇒ ⇒ **产品裁决**
+  ⇒ ⇒ ⇒ ⚠️ **不在工程批里顺手做**。
+
+**建议**：
+① **先裁「要不要支持重发」**（⇒ ⇒ ⇒ 若产品上「作废后另开一单」已够用
+⇒ ⇒ ⇒ 本条可裁 **不做** ⇒ ⇒ ⇒ 登记为「已知限制」）；
+② 若要支持 ⇒ ⇒ ⇒ 建议形状：**新开一张变更单**（而不是重开旧的）
+⇒ ⇒ ⇒ 新单绑定同批记录 ⇒ ⇒ ⇒ 记录从 `CHANGED` 走正常流程
+⇒ ⇒ ⇒ ⚠️ 但这要求「记录能不能同时属于两张历史单」⇒ ⇒ ⇒
+`sign_status` 词表（9 态）与「一张记录同时只有一张变更单」的旧约束
+（**归档里的 TODO-069**）**直接冲突** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **要动旧裁决** ⇒ ⇒ ⇒
+**必须先写计划 + 用户批准**；
+③ ⚠️ **本条与 TODO-252 是一对**：252 挡门 ⇒ ⇒ ⇒ 258 是门后的路
+⇒ ⇒ ⇒ **先裁 258（要不要）⇒ 再定 252 的闸宽窄**（若裁「支持重发」
+⇒ ⇒ ⇒ 252 的闸得**放宽到「已批准但无绑定记录」**才不至于挡死）。
+
+---
+
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（172 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（175 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-255` | **规格已定 · 实现债**：PCS **无字母版**（A/B/C）产出者 ⇒ ⇒ ⇒ SUP-004 §3.1 已有词表，缺的是**产出器** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 I）· ① **新模块 `app/services/revision_sequence.py`**（**纯函数** · 零 `app.*` import ⇒ 不触分层棘轮）⇒ `parse_rev` / `next_rev` / 目的分类（`ALPHA_PURPOSES` 4 值 · `FORMAL_PURPOSES` 6 值 · `AS_BUILT` / `INFORMATION_ONLY` / `VOID`）⇒ `deliverable_service._next_rev` 改为**委托**⇒ ⇒ ⇒ 产出 `A`/`B`/`C`… · `1A` · `1-INFO` · `1R` · 正式段按**全部历史行的数字高水位 + 1** ⇒ ⇒ ⇒ ② ⚠️ **`'0'` 是「草稿位」不是 rev** ⇒ 开发段首版是 `A`（**不是** `0A`）⇒ SUP-004 §3.2 的「0 → 0A」形状在 PCS 里**不可达**（裁决 D-3）⇒ ③ **项目级配置三列全部有消费方**（`allowed_purposes` ⇒ 409 `VERSION_PURPOSE_NOT_ALLOWED` · `skip_alpha_versions` ⇒ 409 `VERSION_ALPHA_DISABLED` · **新列** `special_suffixes` ⇒ `R` 后缀）⇒ **死配置**变**活配置** ⇒ ④ ⚠️ **旧词表必须先迁移清掉**（`DRAFT`/`PUBLISHED`/`CHANGE_NOTICE` **不在 13 值里** ⇒ 一旦开始消费 ⇒ 历史项目**把所有签发全拒**）⇒ 迁移 `p10_012` 把旧值置 **NULL**（**不删行**）⇒ ⑤ ⚠️ **三个新闸的位置 = 契约**（`new-guard-must-not-steal-existing-error-code.md`）⇒ 放在**幂等探针之后 + 状态闸之后** ⇒ 既有码 `DELIVERABLE_ALREADY_ISSUED` / `DELIVERABLE_NOT_REISSUABLE` **永远先赢** ⇒ 既有前端分支**零影响**（有专门的钉住用例）· ⑥ 测试 **+42 例**（序列器纯函数 25 · 版本序列/闸 17）⇒ ⇒ ⇒ **变异自证 8 处实测全红**（删 rev 分类 11 红 · 退回 `max(numeric)+1` 9 红 · 去 allowed_purposes 消费 1 红 · 去 skip_alpha 消费 1 红 · 去 VOID 闸 1 红 · 去 `-INFO` 3 红 · 去客户批准闸 1 红 · 闸挪到探针前 1 红）· ⑦ 契约变化（`DeliverableResponse` +2 可选字段 + `current_rev` 描述 + 模板 `VersionSequenceConfig` 换 13 值词表 + 新 `special_suffixes`）⇒ baseline 已滚 · 前端类型已重生成 | 2026-12-08 |
+| `TODO-256` | **规格已定 · 实现债**：PCS **无「X = Issued for Void / Cancellation」**的版本产出 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 I）· **用户裁决 D-1 = 不产 X 版**（2026-12-07）⇒ ⇒ ⇒ 落地三件：① **`issue` 拒 `VOID` 目的** ⇒ 409 `DELIVERABLE_VOID_NOT_ISSUABLE` ⇒ **零版本行**（用例断言「被拒的签发不许留下版本行」）⇒ ② **作废附记** `deliverables.void_note`（Text）⇒ `cancel_change_notice` 写入「原因 + 操作人 + 时间戳」⇒ **审计留痕**（审计行**已有** ⇒ 附记是**给人看的**那一份）· ③ **进契约**（`DeliverableResponse.void_note` 可选字段）⇒ baseline 已滚 · ④ ⚠️ **理由**（照写进 `docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` §1 D-1）：PCS 的作废是**撤销**语义（撤销**不产生新文件**）⇒ 而标准 X 是**发布**语义 ⇒ 强行合并会让「撤销」看起来像「发了一版」⇒ 反而更容易对不上账 ⇒ ⇒ ⇒ **PCS 现有 `sign_status = OBSOLETE` 已能表达「这版作废了」** ⇒ X 版带来的**新增信息量**只有「谁批的作废」⇒ ⇒ ⇒ **不产** · ⑤ **测试 +2 例**（附记含原因 + 操作人 · cancel **不增版本行**且状态置 `OBSOLETE`）⇒ ⑥ **差异登记**：SUP-004 §3.1 的 `allow_void: true` 在 PCS 里**不实现**（口径写进 SPEC 修订登记文档） | 2026-12-08 |
+| `TODO-257` | **规格已定 · 实现债**：EPP-0038 ↔ SUP-004 ↔ PCS **三方对照表已出** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 I）· ① **对照表 17 行**（`docs/revision-sequence-gap-analysis.md`）已**逐行更新到批 I 的终态**（T-01 / T-06 / T-10 / T-14 / T-15 / T-16 ⇒ ✅ 已闭）⇒ ② **三个裁决点全部裁完**（2026-12-07 用户裁决）：**D-1** 不产 X 版（⇒ TODO-256 闭）· **D-2** Rev 0 **不 trim**（⇒ 照 SUP-004 §3.2「可选 · 默认 false」**确认合规** ⇒ 不改代码）· **D-3** 正式 rev **从 `'1'` 起**（`'0'` = 草稿位）⇒ 差异**只登记**（不改代码）⇒ ⇒ ⇒ **SPEC 修订登记**：`docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md`（**七处口径差异**逐条写清「SPEC 怎么写 · PCS 怎么做 · 为什么」）⇒ ③ ⚠️ **批次方案统一**（本条原来在正文里另写了一套 `B-1~B-5` ⇒ 与对照表 §五**两套编号**）⇒ **以批 I 为准**重写为 `I-1~I-5` + 遗留 `B-5` ⇒ **两份文档不再打架** ⇒ ④ **遗留工程债**（**只登记不夹带**）：`T-08`/`B-5`（purpose ↔ rev 类 ↔ 签署要求的映射表 + 签发时校验 ⇒ 矩阵选择是大改 ⇒ **须先写计划 + 用户批准**）· `T-02`（A 的语义随项目变 ⇒ PCS 单目的字段能否承载 ⇒ **未裁决**）· §3.5 其余 5 项配置（`alpha_start`/`numeric_start` 与 D-3 **相冲** ⇒ **不做成配置项**）· 版本代码**手动指定**（§3.2）⇒ 全部登记在对照表 §七 | 2026-12-08 |
 | `TODO-251` | PG 车道的 ws 用例 **无接收超时** ⇒ ⇒ ⇒ Redis 抖动 ⇒ ⇒ ⇒ **整条车道挂死** ⇒ ⇒ ⇒ 批末闸门「跑不完」⇒ ⇒ ⇒ 「车道绿不绿」不可判定 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 H）· ① ⚠️ **实测复现两次**（批 H 夜里连挂 2 次：41 线程全在 `futex_do_wait` · CPU 0 · `pg_stat_activity` 无阻塞会话 ⇒ ⇒ ⇒ 挂点在**等 Redis 消息**、不在 DB）⇒ ⇒ ⇒ **间歇性** ⇒ ⇒ ⇒ 一次绿**证明不了**它不会挂 · ② **修法 = 接收端有界**：新增 `_receive_json_with_timeout()`（**daemon 线程** + `join(timeout)`；⚠️ 不用 `ThreadPoolExecutor` ⇒ 它的线程在解释器退出时被 join ⇒ 卡住的接收会让**整个 pytest 进程**也挂死）⇒ 超时即 **fail**（不是 skip ⇒ 不是假绿）· ③ ⚠️ **架构棘轮**（`tests/architecture/test_ws_receive_must_be_bounded.py`）：`receive_json()` **只许**出现在该 helper 内 ⇒ ⇒ ⇒ 裸调用即红（AST 扫 `tests/**`）· ④ **行为守卫**（默认车道可跑 · 不需要真 Redis）：假 ws 永不返回 ⇒ ⇒ ⇒ 必须 10s 内**抛错**而不是挂起 · ⑤ **车道兜底**：`scripts/pytest_pg.sh` 加**墙钟超时**（`PG_LANE_TIMEOUT` 默认 600s = 正常一轮的 8 倍）⇒ ⇒ ⇒ 挂死 = **判红**（RC 124）而不是无限等待 ⇒ E2E 车道 `exec` 进它 ⇒ 两条车道**都**覆盖 ⇒ ⑥ ⚠️ **`pytest-timeout` 装不了**（装外部包需用户授权 ⇒ 本批**不装**）⇒ ⇒ ⇒ 兜底改用仓内的墙钟超时 · ⑦ **变异自证**：退回裸 `ws.receive_json()` ⇒ 棘轮 **2 例红** · 去掉超时判定 ⇒ 行为守卫 **1 例红** · `PG_LANE_TIMEOUT=1` ⇒ 车道 **RC=1 判红**（不是挂死）· ⑧ **Redis DB 9 实测干净**（0 keys · 无残留频道）⇒ ⇒ ⇒ 陈旧状态**不是**本次的成因 | 2026-12-07 |
 | `TODO-252` | `issue()` 可把 **APPROVED** 的交付物**降回 PENDING**（换 `version_purpose` 即绕过幂等闸）⇒ ⇒ ⇒ 单与记录对不上 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 H）· ① ⚠️ **不是竞态**（批 E 的 D 锁挡不住「次序错误」）⇒ ⇒ ⇒ 修法 = **状态闸**（不是锁）· ② ⚠️ 闸**放在幂等探针之后** ⇒ ⇒ ⇒ 同 purpose 的重复请求仍返**原码** `DELIVERABLE_ALREADY_ISSUED` ⇒ ⇒ ⇒ **契约零变化**（放在探针**之前**会改掉既有错误码 ⇒ 那是**破坏契约**）· ③ **只拦终态**（`APPROVED` / `OBSOLETE` ⇒ 409 `DELIVERABLE_NOT_REISSUABLE`）· `DRAFT` 仍可签发 · `PENDING` **仍可换 purpose 再签发**（rev 递增 · 既有 `test_second_purpose_gets_rev_two` 不变）· 退回 `DRAFT` 后**仍可再签发** ⇒ ⇒ ⇒ **闸不许过拦** · ④ **契约零变化**（409 码已在 `WORKFLOW_ERRORS` 声明 ⇒ 不滚 baseline）· ⑤ 测试 **+8 例**（`tests/services/test_deliverable_reissue_state_gate.py`）：终态拒绝（**换 purpose** ⇒ 幂等闸**不命中** ⇒ ⇒ ⇒ **只有状态闸能拦住** ⇒ ⇒ ⇒ 本条的关键鉴别力）· 拒绝**不留痕**（无版本行 · 状态不变 · `current_rev` 仍 `"0"`）· 同 purpose 仍返**原码**（⇒ 证明闸在探针**之后**）· 三条**正向对照** ⇒ ⇒ ⇒ **变异自证**：删闸 ⇒ **4 例红** · 闸挪到探针**之前** ⇒ 「原码」例红 · ⑥ ⚠️ **本批的取舍**：拦下「已批准后换 purpose 再签发」⇒ ⇒ ⇒ 想重发须**重开被绑定的记录**（`CHECKED` → `CHANGED`）⇒ ⇒ ⇒ **无此机制** ⇒ ⇒ ⇒ 登记 **TODO-258**（产品裁决） | 2026-12-07 |
 | `TODO-253` | `close_on_approved` 读**记录行不加锁** ⇒ ⇒ ⇒ 记录状态闸读陈旧行 ⇒ ⇒ ⇒ 可能复活已作废的记录 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 H）· ① ⚠️ **成因不是竞态** ⇒ ⇒ ⇒ 是 `db.get` 命中 **identity map** 里已有实例 ⇒ ⇒ ⇒ 返回**旧副本、从不重查** ⇒ ⇒ ⇒ 并发下另一事务已把记录作废（`OBSOLETE`），本处仍按旧值判 `CHANGED` ⇒ ⇒ ⇒ **无条件写 `CHECKED`** ⇒ ⇒ ⇒ **复活一条已作废的记录** ⇒ ⇒ ⇒ ⇒ ⇒ **只加锁不重读 = 白锁** ⇒ ⇒ ⇒ 必须 `populate_existing=True`（ADR-0053 **D2 铁律 C-1**）· ② **共用核心** `app/db/locking.py::build_record_for_update_stmt`（零 `app.*` import ⇒ **不新增分层边**）⇒ ⇒ ⇒ `close_on_approved` 与 `records_actions._locked_select` **共用同一句** ⇒ ⇒ ⇒ 不再各写各的 · ③ ⚠️ **绑定定序**（按 `(record_type, str(record_id))` 排序 ⇒ 两条变更单绑同一批记录时**永远同序**被锁 ⇒ ⇒ ⇒ 不互等 ⇒ 不死锁）· ④ **ADR-0053 已更新**：**D1** 补 `D → V → 记录行` 的**无环证明表**（记录行**无出边** ⇒ **叶子** ⇒ 绕不回 ⇒ 无环）· 「限制」段那条 ~~不加锁~~ **划掉** ⇒ 宣称本路径**已合规**（形状 = D3）· 「记录行必须保持**叶子**」写进 ADR · **证据表**加 `bug-2298` / `bug-2299` · ⑤ 测试 **+4 例**（`tests/services/test_close_on_approved_record_lock.py`）：**接线** spy（打在**消费方**绑定名上 · bug-2131）· **陈旧读守卫**（预读进 identity map + 另一事务 bulk update 改库 ⇒ 必须 409 `CHANGE_NOTICE_RECORD_BAD_STATE` 且**记录不许被写成 `CHECKED`** ⇒ ⚠️ **不需要真并发** ⇒ 默认车道就能跑）· **定序**（故意让**插入序 ≠ 排序序** ⇒ 否则恒绿）· **正向对照** ⇒ ⇒ ⇒ **变异自证**：退回 `db.get` ⇒ **3 例红** · 去 `sorted()` ⇒ 定序例红 · 去 `populate_existing` ⇒ 陈旧读例红 · ⑥ **契约零变化**（码与状态码都是**既有**的） | 2026-12-07 |
@@ -1974,129 +2003,3 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-229` | 全端点的 **422 契约写错了**（运行时是 `ErrorResponse` 信封 · 契约写的是 FastAPI 的 `HTTPValidationError`） ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **全局后处理**（路线②）⇒ 新模块 `app/core/openapi_envelope.py` ⇒ `install_error_envelope_openapi(app)` **包一层** `app.openapi()` ⇒ 把「有 `requestBody` 或 `parameters`」的操作的 422 **就地**换成 `ErrorResponse` ⇒ ⇒ ⇒ ⚠️ **不照抄** `FastAPI.openapi()` 的元数据参数（那是解法文档点名的**隐藏代价**：框架升级会**静默漂**）⇒ ⇒ ⇒ ⇒ 改为**调用框架自己的** `app.openapi()`（原始绑定方法）⇒ **全部元数据由框架负责** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **框架升级不会漂** ⇒ ⇒ ⇒ ⇒ **判据从 spec 自己读**（`requestBody` / `parameters`）⇒ 不用维护端点清单 ⇒ ⇒ ⇒ ⇒ 新增端点**自动**被覆盖 ⇒ ⇒ ⇒ ⇒ **不改**声明了 `4XX`/`default` 的操作（框架语义）· **不改**人写的 422 描述（只补 schema） ⇒ ⇒ ⇒ ⇒ 实测：330 个 422 全部引用 `ErrorResponse`（改前 **299** 个引用 `HTTPValidationError`）⇒ ⇒ ⇒ ⇒ **除 422 外 spec 逐字未变**（前后 diff 校验）⇒ ⇒ ⇒ **守卫 5 例**（`tests/api/v1/test_openapi_error_envelope.py`）：① 有输入的操作 ⇒ 422 必须引用 `ErrorResponse`（**下限 300** ⇒ 判据不许空跑）② **反向断言**「没有操作还引用 `HTTPValidationError`」③ `ErrorResponse` 必须在 `components.schemas`（否则 `$ref` 悬空）④ ⚠️ **发布出去的 spec == 框架原始 spec + 我们的改写**（⇒ 同时证明「没动别的」+「没照抄元数据参数」）⑤ **运行时 ↔ 契约**：真打一个 422 ⇒ 响应体字段**就是**契约里那个信封的字段 ⇒ ⇒ ⇒ ⇒ **变异验证** 2 处：不安装后处理 ⇒ 4 例红 · 改写函数空转 ⇒ 4 例红 ⇒ ⇒ ⇒ ⇒ 契约产物已重生成（`openapi.json` · `openapi.snapshot.json` · `api.d.ts` · **baseline 已滚**）⇒ ⇒ ⇒ ⇒ 前端 typecheck / lint clean · **1169 passed** ⇒ ⇒ ⇒ ⇒ **A-08 契约闸 exit 0**（裸载荷 71 = 基线）· 模块依赖图已重生成） | 2026-12-02 |
 | `TODO-045` | `StrictColumns` 的数组形式不校验「段间路径」（🟡 已知边界，2026-10-19） ⇒ ⇒ ⇒ ✅ 已闭（2026-12-05 · **边界关闭 + 覆盖面补齐**（两件事一起做） ⇒ ⇒ ⇒ **① 边界**：新 `path()`（**逐层 `keyof` 推导** · 零 `as`）⇒ `path(r,'mid','name')` ⇒ `name` 必须 ∈ `keyof T['mid']` ⇒ ⇒ ⇒ 「**段名合法但路径不存在**」⇒ **类型错误** ⇒ ⇒ ⇒ ⇒ `StrictColumn.dataIndex` **不再接受裸数组**（`DeepKeys<T>|[DeepKeys<T>]|PathTupleOf<T>`） ⇒ ⇒ ⇒ 裸数组（写错 / 路径不存在）**都红** ⇒ ⇒ ⇒ ⇒ ⚠️ 标记里带 `T` ⇒ 「拿错对象去 path()」也红 ⇒ ⇒ ⇒ **② 覆盖面**（**这才是实测发现的真问题**）：全仓**全部 8 处**嵌套 `dataIndex`（`PsvComputePage` 4 处 + `StreamLineageTab` 4 处）**根本没用** `StrictColumns` ⇒ ⇒ ⇒ 它们的 `dataIndex` 是 antd 的 `string|string[]` ⇒ ⇒ ⇒ **写错一个段名完全静默** ⇒ ⇒ ⇒ ⇒ **与 bug-180 同形**（整列在生产上是空的）⇒ ⇒ ⇒ ⇒ 那两个文件**纳入闸下** ⇒ ⇒ ⇒ ⇒ ⚠️ **antd 自己的类型救不了**（探针实测：`DataIndex<T>` 含 `(SpecialString<T>|number)[]` ⇒ 任意 `string[]` 合法 ⇒ ⇒ ⇒ ⇒ **必须自己写闸**）⇒ ⇒ ⇒ ⇒ **③ 棘轮**（**覆盖面要另有一条闸**）：src/ 里不许有「裸的嵌套数组」`dataIndex`（源码扫描 · **先剥注释**）⇒ ⇒ ⇒ ⇒ 否则下一个嵌套列又从闸外溜进来 ⇒ ⇒ ⇒ ⇒ **守卫 15 例**（`tests/types/strictColumns.test.ts`）⇒ ⇒ ⇒ ⇒ ⚠️ 原「已知边界：抓不住」那条用例**保留但翻转**（条目要求「别当重复而删掉」）⇒ ⇒ ⇒ ⇒ **变异验证 3 处**：退回宽松 `dataIndex` ⇒ tsc 红 · 放松 `path()` 逐层约束 ⇒ tsc 红（`@ts-expect-error` 变未使用）· 生产站点退回裸数组 ⇒ tsc 红 **且** 棘轮红 ⇒ ⇒ ⇒ ⇒ 前端 typecheck / lint clean · **132 files / 1173 passed**（+4）· 浏览器回归：/psv 与 /sim/streams/s-101（血缘 Tab）渲染正常 · 控制台无 error · **410 请求全 2xx**（无 404） ⇒ ⇒ ⇒ ⇒ **解法文档**：`docs/solutions/frontend-issues/type-gate-only-covers-what-is-under-it.md`） | 2026-12-05 |
 | `TODO-119` | 加锁读只泛化了**物流**一种记录型表 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-06 · **触发条件已兑现**（`select_stream_for_update` 自 2026-11-03 `252f25a2` 起正文一次没改 · 此后 12+ 批）⇒ ⇒ ⇒ **实测发现真问题更大**：不是「要不要通用化」，而是 **4 处加锁读里 2 处正在违反站着的铁律**（`.wolf/cerebrum.md:478` · C-1 / bug-2122：「凡 `with_for_update()` 的 select 都必须加 `populate_existing=True`」）⇒ ⇒ ⇒ 漏的是 `deliverable_service.sign_step`（内联）+ `numbering_service.next_value`/`reset`（内联）⇒ ⇒ ⇒ **今天无害**（没人预读过那两行）⇒ ⇒ ⇒ **但离 C-1 只差一次预读** ⇒ ⇒ ⇒ ⇒ 而 C-1 的后果是「行锁形同虚设 ⇒ 并发两次都成功」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **分叉本身就是缺陷**（4 处各写各的 ⇒ 下一个人照抄第 3/4 处 ⇒ 铁律就破 ⇒ 而**没有任何东西会红** ⇒ 今天 2 处漏了就是这么漏的）⇒ ⇒ ⇒ **落地**：① **共用核心** `app/db/locking.py::apply_row_lock`（两个子句**绑死** · **不提供**「只加锁不 populate」的开关 · 零 `app.*` import ⇒ 不新增分层边）② **4 处全部迁移**（站点 3/4 顺带**抽具名 builder** ⇒ `.wolf/cerebrum.md:1016` 要求方言级断言打**生产语句** ⇒ 各站点**保留自己的查询形状** ⇒ **差异在「条件」不在「锁机制」** · 用户 2026-12-06 裁决）③ **棘轮** `tests/architecture/test_no_hand_rolled_for_update.py`（`app/` 里**唯一**能写 `with_for_update()` 的地方是核心 · 手写一条 ⇒ 立刻红 · 含裸 SQL `text("... FOR UPDATE")`）⇒ ⇒ ⇒ **铁律由「结构」保证，不靠人记住** ⇒ ⇒ ⇒ **守卫新增 24 例**（核心单元 7 · 棘轮 7 含 4 条负控 · 站点 3 的 4 含**陈旧读行为** · 站点 4 的 6 含复合 WHERE · 站点 2 **补** 1 条 `populate_existing`）⇒ ⇒ ⇒ **变异验证 6 处实测全红**（核心去 populate_existing 8 红 · 核心去 with_for_update 8 红 · 站点 3 绕过核心 3 红 · 站点 4 绕过核心 4 红 · `app/` 手写一条 ⇒ 棘轮红 · 站点 2 去 populate_existing 2 红）⇒ ⇒ ⇒ **本批只登记不做**（不夹带行为变更）⇒ **另立** `TODO-230`（`sign_step` 的 `deliverable.sign_status` 闸读**陈旧**行 ⇒ **真缺陷** · 本批给 Version 加锁**修不了它** · 修它要动**锁序** ⇒ 可能死锁）· `TODO-231`（`next_value` 对**不存在**的行加锁无效 ⇒ 并发首调撞唯一约束 ⇒ `IntegrityError` **未捕获** ⇒ **500**）· `TODO-232`（`_locked_select` 假定**单列** PK · 已核 22 个模型全是单列 ⇒ **潜伏非现行**）· `TODO-233`（`sign_step` **先锁后查归属** ⇒ 与 `stream_batch_service.py:258` 修过的**同形**）· `TODO-234`（`app/db` 不在 `test_imports.py` 的 `LAYERS` 里）⇒ ⇒ ⇒ ⚠️ **另记**：`numbering_service.reset()` 在 `app/` **无调用方**（只有测试用）⇒ 本批**仍迁移**它 ⇒ 免得它成为下一个人抄错的模板） | 2026-12-06 |
-
-### TODO-255: **规格已定 · 实现债**：PCS **无字母版**（A/B/C）产出者 ⇒ ⇒ ⇒ SUP-004 §3.1 已有词表，缺的是**产出器** 🟡
-
-**证据**（2026-12-07 · 批 G 实测 + 批 H 复测）：
-- `DeliverableService._next_rev` 只产出**纯数字** rev（已有版本最大整数 + 1）
-  ⇒ ⇒ ⇒ **全仓没有任何字母版 rev 的产出者** ⇒ ⇒ ⇒ `deliverables.current_rev`
-  的列注释写着「A/B/0/1/AS-BUILT/X」，但**实际只可能落到数字**
-  ⇒ ⇒ ⇒ 词表与实现**对不上** ⇒ ⇒ ⇒ **批 H 已把列注释改成实际词表**
-  （迁移 `p10_011` · ORM + DB 两侧 · 棘轮 `tests/alembic/test_p10_011_current_rev_comment.py`）
-  ⇒ ⇒ ⇒ ⚠️ **`alembic check` 不比列注释**（实测 RC 0）⇒ ⇒ ⇒ 只改 ORM 不改 DB
-  ⇒ ⇒ ⇒ 两边各说各话 ⇒ ⇒ ⇒ 必须**单独一条迁移**；
-- ⚠️ **批 H 实测推翻了「这是产品裁决」的定性**：PCS **自己的规格**
-  （`spec/版本与版次管理增补规格说明书.md` · **SUP-004 V1.1** · 2026-08-28 · 已在仓库里）
-  §3.1 **已经规定**：`DEVELOPMENT(A,B,C)` / `FORMAL(0,1,2,3)` /
-  `FORMAL_WITH_ALPHA_SUFFIX(0A,1A,2A)` / `AS_BUILT` 四段 + `special_suffixes=["R"]`
-  ⇒ ⇒ ⇒ **词表是既定的** ⇒ ⇒ ⇒ 缺的是**实现** ⇒ ⇒ ⇒ 本条是**实现债**，不是产品裁决；
-- 阶段信息现在由 `version_purpose`（**13 值** · `Literal` · **已实现**）承载
-  ⇒ ⇒ ⇒ 与 EPP-0038 的「rev 决定阶段」**不是同一个模型**（⇒ ⇒ ⇒ 见 TODO-257）；
-- ⚠️ 与批 G 的新约束**直接相关**：`uq_deliverable_versions_numeric_rev` 只拦
-  **数字 rev** ⇒ ⇒ ⇒ 将来引入字母版产出器时 ⇒ ⇒ ⇒ 它**不得**产出重复数字 rev
-  ⇒ ⇒ ⇒ 且**绝不能**把字母版纳入唯一约束（标准：Rev 0 时 A/B/C 会被删出历史
-  ⇒ 删掉 A 之后可以再发一个新 A）⇒ ⇒ ⇒ 与**用户裁决**一致。
-
-**建议**（批 H 已把定性从「产品裁决」改成「实现债 · 建议拆批」）：
-① 差距表见 `docs/revision-sequence-gap-analysis.md`（**T-02 / T-03 / T-04**）⇒ ⇒ ⇒
-   **建议批 B-1**（字母版产出器）⇒ ⇒ ⇒ ⚠️ **改动大 ⇒ 须先写计划 + 用户批准**；
-② 引入时**必须**写清「数字 rev 由 `_next_rev` 独占产出」；
-③ ⚠️ 项目的 `version_sequence_skip_alpha_versions` + `_allowed_purposes`
-   （`app/services/project_template_service.py`）是**半截桩**（**旧词表**
-   DRAFT/PUBLISHED/CHANGE_NOTICE · **零消费方**）⇒ ⇒ ⇒ 引入字母版**前**先清理它。
-
-### TODO-256: **规格已定 · 实现债**：PCS **无「X = Issued for Void / Cancellation」**的版本产出 🟡
-
-**证据**（2026-12-07 · 批 G 实测 + 批 H 复测）：
-- EPP-0038-COR-EN 的 rev 集合里有 **X = Issued for Void / Cancellation**
-  （签署要求：Originator + Approver）⇒ ⇒ ⇒ PCS **不产出 X 版**：
-  `cancel_change_notice` 只把 `sign_status` 置 `OBSOLETE` + 撤掉绑定
-  ⇒ ⇒ ⇒ **不建版本行** ⇒ ⇒ ⇒ 「作废」在 PCS 里是**状态**，不是**一版文档**；
-- ⚠️ 二者的差别是实质的：标准的 X 是**一份发出去的文件**（走签署）⇒ ⇒ ⇒
-  PCS 的 OBSOLETE 是**数据库状态** ⇒ ⇒ ⇒ 文档管理上「作废件要留痕」这条
-  在 PCS 里**没有对应物**；
-- ⚠️ **批 H 实测**：PCS **自己的规格 SUP-004 §3.1** 已写 `allow_void = true`
-  ⇒ ⇒ ⇒ **规格已开这个口子** ⇒ ⇒ ⇒ 缺的**只是实现** ⇒ ⇒ ⇒ 与 TODO-255 同性
-  ⇒ ⇒ ⇒ **唯一剩下的真裁决** = 「PCS 的『作废』**要不要**产生一版 X」
-  （⇒ ⇒ ⇒ 三选一：A 不产 X 版 · 只在版本历史里写**作废附记**（**推荐**）·
-  B 产 X 版（新增 `version_purpose` 取值 + 签署矩阵 Originator+Approver · 改动大））。
-
-**建议**（批 H 改写）：
-① **先裁「要不要」**（差距表 T-09 / T-10 · `docs/revision-sequence-gap-analysis.md`）
-   ⇒ ⇒ ⇒ **推荐 A**（不产 X 版 · 作废写进版本历史的附记）⇒ ⇒ ⇒ 理由：
-   产 X 版要**新增 `version_purpose` 取值 + 新签署矩阵 + 前端 rev box**
-   ⇒ ⇒ ⇒ 而 PCS 现有 `sign_status = OBSOLETE` 已经能表达「这版作废了」
-   ⇒ ⇒ ⇒ X 版带来的**新增信息量**只有「谁批的作废」；
-② 若裁 A ⇒ 在 `deliverable_versions` 上加一列（作废附记）**还是**在
-   `deliverables` 上加（当前 `sign_status` 已够）⇒ ⇒ ⇒ **二选一**（批内量裁）；
-③ 若裁 B ⇒ ⇒ ⇒ **独立批**（新增 purpose 取值 ⇒ 契约变更 ⇒ 滚 baseline）。
-
-### TODO-257: **规格已定 · 实现债**：EPP-0038 ↔ SUP-004 ↔ PCS **三方对照表已出** 🟡
-
-**证据**（2026-12-07 · 批 G 实测 + 批 H 实做）：
-- 批 G 第一次把 EPP-0038-COR-EN（Worley Parsons《Revision Sequence Standard》）
-  引进仓库（`alembic/versions/p10_010_*.py` 的 docstring 引用了它的 **rev 序列**）
-  ⇒ ⇒ ⇒ 但标准还有大量内容 PCS **完全没碰**：
-  ① **签署要求矩阵**（A → Orig+Checker；B/C → Orig+Checker+Approver；
-  0/1 → 再加 Customer；X → Orig+Approver）⇒ ⇒ ⇒ PCS 的签署步骤来自
-  **签署矩阵**（`signature_matrices.steps_json`）⇒ ⇒ ⇒ 与标准的「rev 决定
-  签署要求」**不是同一个模型**；
-  ② **Rev 0 删历史**（A/B/C 从 revision history 删除）⇒ ⇒ ⇒ PCS 保留全部版本行
-  （审计友好）⇒ ⇒ ⇒ 但**产品上呈现的 revision box** 是否也要 trim **未裁决**；
-  ③ **复核人角色**（Draft Checker / Eng Checker 两个人）与 PCS 的
-  `sign_role` 词表**不是一一对应**；
-- ⇒ ⇒ ⇒ ⚠️ **批 H 已把 EPP-0038 全文抽出来**（`python zipfile` + `word/document.xml`
-  正则）⇒ ⇒ ⇒ 标准原文**不再是「二手引用」** ⇒ ⇒ ⇒ **三方对照表已出**：
-  **`docs/revision-sequence-gap-analysis.md`**（**17 行** · 每行 = 标准条款 →
-  SUP-004 条款 → PCS 现状 → 差距 → 建议）；
-- ⇒ ⇒ ⇒ **定性被推翻**：本条**不是**「产品级裁决」⇒ ⇒ ⇒ PCS 自己的
-  **SUP-004 V1.1**（已在仓库）**已经**规定了大部分词表与规则（§3.1 阶段与后缀 ·
-  §3.2 Rev-0 Alpha 清理（可选 · **默认 false**）· §3.3.10.8 的 13 值 purpose 枚举
-  （**已实现**）· §3.3.10.9 的 version→signature 映射 · §3.5 的 4 项项目级
-  版本序列配置）⇒ ⇒ ⇒ **产品的裁决点被压缩到 3 个**：
-  - **D-1** PCS 的「作废」**要不要**产生一版 X（⇒ ⇒ ⇒ **推荐不产** · 见 TODO-256）；
-  - **D-2** **Rev 0 的 Alpha 历史要不要 trim**（⇒ ⇒ ⇒ **推荐不 trim** ——
-    SUP-004 §3.2 自己写「**可选 · 默认 false**」⇒ ⇒ ⇒ 与 PCS「审计保留全部版本行」
-    **一致** ⇒ ⇒ ⇒ 不是裁决，是**照规格确认**）；
-  - **D-3** **正式 rev 从 0 还是 1 开始**（PCS 的 `'0'` 是**草稿位**）
-    ⇒ ⇒ ⇒ **推荐 A**：把「`'0'` = 草稿位 · 正式 rev 从 `'1'` 起」的差异
-    **写进 SPEC 修订**（⇒ ⇒ ⇒ **不是改代码**）。
-
-**建议**（批 H 改写）：
-① 对照表见 **`docs/revision-sequence-gap-analysis.md`**（§三 T-01~T-17 · §四 三个裁决点
-· §五 **建议拆批 B-1~B-5**）⇒ ⇒ ⇒ 本条从「待对齐」变成「**按对照表拆批**」；
-② **建议拆批**（批 H 给的草案）：
-   - **B-1** 字母版产出者（= TODO-255 · **大** ⇒ ⇒ ⇒ 须先写计划 + 用户批准）；
-   - **B-2** 正式版签署要求对齐（SUP-004 §3.3.10.9 的 purpose→signature 映射）；
-   - **B-3** Rev-0 Alpha 历史的**呈现**（保留数据 · 只改 revision box 展示）；
-   - **B-4** 项目级版本序列配置（`version_sequence_configs` · SUP-004 §3.5）
-     ⇒ ⇒ ⇒ ⚠️ **现状是半截桩**（见 TODO-255③）；
-   - **B-5** X 版与否（= TODO-256 · **待裁决**）；
-③ ⚠️ **不要在工程批里顺手「对齐」** ⇒ ⇒ ⇒ 那是改行为 ⇒ ⇒ ⇒ 每批都要**先写计划**。
-
-### TODO-258: 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录** ⇒ ⇒ ⇒ 该机制**不存在** 🟡
-
-**证据**（2026-12-07 · 批 H 实测 · TODO-252 收口时的**副产品**）：
-- 批 H 给 `issue()` 加了**状态闸**（`APPROVED` / `OBSOLETE` ⇒ 409
-  `DELIVERABLE_NOT_REISSUABLE`）⇒ ⇒ ⇒ 这条闸**顺手挡掉**了一个真实需求：
-  「已批准的交付物，因为工程变更要**再发一版**」；
-- ⇒ ⇒ ⇒ 而**要发新版**就得让被它绑定的记录**重新回到 `CHANGED`**
-  （`close_on_approved` 已把它们关成 `CHECKED`）⇒ ⇒ ⇒ PCS **没有**「重开记录」
-  这个动作 ⇒ ⇒ ⇒ **没有**任何端点能把 `CHECKED` 打回 `CHANGED`
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **机制不存在** ⇒ ⇒ ⇒ 这不是 bug，是**能力缺口**；
-- ⚠️ **别把它当 bug 修** ⇒ ⇒ ⇒ 「重开」会动**已批准交付物的审计链**
-  ⇒ ⇒ ⇒ 涉及「旧版还成立吗 / 记录要不要回到待改」⇒ ⇒ ⇒ **产品裁决**
-  ⇒ ⇒ ⇒ ⚠️ **不在工程批里顺手做**。
-
-**建议**：
-① **先裁「要不要支持重发」**（⇒ ⇒ ⇒ 若产品上「作废后另开一单」已够用
-⇒ ⇒ ⇒ 本条可裁 **不做** ⇒ ⇒ ⇒ 登记为「已知限制」）；
-② 若要支持 ⇒ ⇒ ⇒ 建议形状：**新开一张变更单**（而不是重开旧的）
-⇒ ⇒ ⇒ 新单绑定同批记录 ⇒ ⇒ ⇒ 记录从 `CHANGED` 走正常流程
-⇒ ⇒ ⇒ ⚠️ 但这要求「记录能不能同时属于两张历史单」⇒ ⇒ ⇒
-`sign_status` 词表（9 态）与「一张记录同时只有一张变更单」的旧约束
-（**归档里的 TODO-069**）**直接冲突** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **要动旧裁决** ⇒ ⇒ ⇒
-**必须先写计划 + 用户批准**；
-③ ⚠️ **本条与 TODO-252 是一对**：252 挡门 ⇒ ⇒ ⇒ 258 是门后的路
-⇒ ⇒ ⇒ **先裁 258（要不要）⇒ 再定 252 的闸宽窄**（若裁「支持重发」
-⇒ ⇒ ⇒ 252 的闸得**放宽到「已批准但无绑定记录」**才不至于挡死）。

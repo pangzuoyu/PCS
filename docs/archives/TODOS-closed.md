@@ -6432,3 +6432,102 @@ P8 报表模板域预留**（spec P8:713/731）⇒ ⇒ ⇒ **一个码两个域*
 - ⚠️ **墙钟超时是兜底，不是修法** ⇒ 若某天出现**别的**无界等待（不止 ws 接收），
   仍会挂 ⇒ ⇒ ⇒ 建议**下批**评估 `pytest-timeout`（需用户授权安装）。
 
+## TODO-255: **规格已定 · 实现债**：PCS **无字母版**（A/B/C）产出者 ⇒ ⇒ ⇒ SUP-004 §3.1 已有词表，缺的是**产出器** 🟡
+
+**证据**（2026-12-07 · 批 G 实测 + 批 H 复测）：
+- `DeliverableService._next_rev` 只产出**纯数字** rev（已有版本最大整数 + 1）
+  ⇒ ⇒ ⇒ **全仓没有任何字母版 rev 的产出者** ⇒ ⇒ ⇒ `deliverables.current_rev`
+  的列注释写着「A/B/0/1/AS-BUILT/X」，但**实际只可能落到数字**
+  ⇒ ⇒ ⇒ 词表与实现**对不上** ⇒ ⇒ ⇒ **批 H 已把列注释改成实际词表**
+  （迁移 `p10_011` · ORM + DB 两侧 · 棘轮 `tests/alembic/test_p10_011_current_rev_comment.py`）
+  ⇒ ⇒ ⇒ ⚠️ **`alembic check` 不比列注释**（实测 RC 0）⇒ ⇒ ⇒ 只改 ORM 不改 DB
+  ⇒ ⇒ ⇒ 两边各说各话 ⇒ ⇒ ⇒ 必须**单独一条迁移**；
+- ⚠️ **批 H 实测推翻了「这是产品裁决」的定性**：PCS **自己的规格**
+  （`spec/版本与版次管理增补规格说明书.md` · **SUP-004 V1.1** · 2026-08-28 · 已在仓库里）
+  §3.1 **已经规定**：`DEVELOPMENT(A,B,C)` / `FORMAL(0,1,2,3)` /
+  `FORMAL_WITH_ALPHA_SUFFIX(0A,1A,2A)` / `AS_BUILT` 四段 + `special_suffixes=["R"]`
+  ⇒ ⇒ ⇒ **词表是既定的** ⇒ ⇒ ⇒ 缺的是**实现** ⇒ ⇒ ⇒ 本条是**实现债**，不是产品裁决；
+- 阶段信息现在由 `version_purpose`（**13 值** · `Literal` · **已实现**）承载
+  ⇒ ⇒ ⇒ 与 EPP-0038 的「rev 决定阶段」**不是同一个模型**（⇒ ⇒ ⇒ 见 TODO-257）；
+- ⚠️ 与批 G 的新约束**直接相关**：`uq_deliverable_versions_numeric_rev` 只拦
+  **数字 rev** ⇒ ⇒ ⇒ 将来引入字母版产出器时 ⇒ ⇒ ⇒ 它**不得**产出重复数字 rev
+  ⇒ ⇒ ⇒ 且**绝不能**把字母版纳入唯一约束（标准：Rev 0 时 A/B/C 会被删出历史
+  ⇒ 删掉 A 之后可以再发一个新 A）⇒ ⇒ ⇒ 与**用户裁决**一致。
+
+**建议**（批 H 已把定性从「产品裁决」改成「实现债 · 建议拆批」）：
+① 差距表见 `docs/revision-sequence-gap-analysis.md`（**T-02 / T-03 / T-04**）⇒ ⇒ ⇒
+   **建议批 B-1**（字母版产出器）⇒ ⇒ ⇒ ⚠️ **改动大 ⇒ 须先写计划 + 用户批准**；
+② 引入时**必须**写清「数字 rev 由 `_next_rev` 独占产出」；
+③ ⚠️ 项目的 `version_sequence_skip_alpha_versions` + `_allowed_purposes`
+   （`app/services/project_template_service.py`）是**半截桩**（**旧词表**
+   DRAFT/PUBLISHED/CHANGE_NOTICE · **零消费方**）⇒ ⇒ ⇒ 引入字母版**前**先清理它。
+
+## TODO-256: **规格已定 · 实现债**：PCS **无「X = Issued for Void / Cancellation」**的版本产出 🟡
+
+**证据**（2026-12-07 · 批 G 实测 + 批 H 复测）：
+- EPP-0038-COR-EN 的 rev 集合里有 **X = Issued for Void / Cancellation**
+  （签署要求：Originator + Approver）⇒ ⇒ ⇒ PCS **不产出 X 版**：
+  `cancel_change_notice` 只把 `sign_status` 置 `OBSOLETE` + 撤掉绑定
+  ⇒ ⇒ ⇒ **不建版本行** ⇒ ⇒ ⇒ 「作废」在 PCS 里是**状态**，不是**一版文档**；
+- ⚠️ 二者的差别是实质的：标准的 X 是**一份发出去的文件**（走签署）⇒ ⇒ ⇒
+  PCS 的 OBSOLETE 是**数据库状态** ⇒ ⇒ ⇒ 文档管理上「作废件要留痕」这条
+  在 PCS 里**没有对应物**；
+- ⚠️ **批 H 实测**：PCS **自己的规格 SUP-004 §3.1** 已写 `allow_void = true`
+  ⇒ ⇒ ⇒ **规格已开这个口子** ⇒ ⇒ ⇒ 缺的**只是实现** ⇒ ⇒ ⇒ 与 TODO-255 同性
+  ⇒ ⇒ ⇒ **唯一剩下的真裁决** = 「PCS 的『作废』**要不要**产生一版 X」
+  （⇒ ⇒ ⇒ 三选一：A 不产 X 版 · 只在版本历史里写**作废附记**（**推荐**）·
+  B 产 X 版（新增 `version_purpose` 取值 + 签署矩阵 Originator+Approver · 改动大））。
+
+**建议**（批 H 改写）：
+① **先裁「要不要」**（差距表 T-09 / T-10 · `docs/revision-sequence-gap-analysis.md`）
+   ⇒ ⇒ ⇒ **推荐 A**（不产 X 版 · 作废写进版本历史的附记）⇒ ⇒ ⇒ 理由：
+   产 X 版要**新增 `version_purpose` 取值 + 新签署矩阵 + 前端 rev box**
+   ⇒ ⇒ ⇒ 而 PCS 现有 `sign_status = OBSOLETE` 已经能表达「这版作废了」
+   ⇒ ⇒ ⇒ X 版带来的**新增信息量**只有「谁批的作废」；
+② 若裁 A ⇒ 在 `deliverable_versions` 上加一列（作废附记）**还是**在
+   `deliverables` 上加（当前 `sign_status` 已够）⇒ ⇒ ⇒ **二选一**（批内量裁）；
+③ 若裁 B ⇒ ⇒ ⇒ **独立批**（新增 purpose 取值 ⇒ 契约变更 ⇒ 滚 baseline）。
+
+## TODO-257: **规格已定 · 实现债**：EPP-0038 ↔ SUP-004 ↔ PCS **三方对照表已出** 🟡
+
+**证据**（2026-12-07 · 批 G 实测 + 批 H 实做）：
+- 批 G 第一次把 EPP-0038-COR-EN（Worley Parsons《Revision Sequence Standard》）
+  引进仓库（`alembic/versions/p10_010_*.py` 的 docstring 引用了它的 **rev 序列**）
+  ⇒ ⇒ ⇒ 但标准还有大量内容 PCS **完全没碰**：
+  ① **签署要求矩阵**（A → Orig+Checker；B/C → Orig+Checker+Approver；
+  0/1 → 再加 Customer；X → Orig+Approver）⇒ ⇒ ⇒ PCS 的签署步骤来自
+  **签署矩阵**（`signature_matrices.steps_json`）⇒ ⇒ ⇒ 与标准的「rev 决定
+  签署要求」**不是同一个模型**；
+  ② **Rev 0 删历史**（A/B/C 从 revision history 删除）⇒ ⇒ ⇒ PCS 保留全部版本行
+  （审计友好）⇒ ⇒ ⇒ 但**产品上呈现的 revision box** 是否也要 trim **未裁决**；
+  ③ **复核人角色**（Draft Checker / Eng Checker 两个人）与 PCS 的
+  `sign_role` 词表**不是一一对应**；
+- ⇒ ⇒ ⇒ ⚠️ **批 H 已把 EPP-0038 全文抽出来**（`python zipfile` + `word/document.xml`
+  正则）⇒ ⇒ ⇒ 标准原文**不再是「二手引用」** ⇒ ⇒ ⇒ **三方对照表已出**：
+  **`docs/revision-sequence-gap-analysis.md`**（**17 行** · 每行 = 标准条款 →
+  SUP-004 条款 → PCS 现状 → 差距 → 建议）；
+- ⇒ ⇒ ⇒ **定性被推翻**：本条**不是**「产品级裁决」⇒ ⇒ ⇒ PCS 自己的
+  **SUP-004 V1.1**（已在仓库）**已经**规定了大部分词表与规则（§3.1 阶段与后缀 ·
+  §3.2 Rev-0 Alpha 清理（可选 · **默认 false**）· §3.3.10.8 的 13 值 purpose 枚举
+  （**已实现**）· §3.3.10.9 的 version→signature 映射 · §3.5 的 4 项项目级
+  版本序列配置）⇒ ⇒ ⇒ **产品的裁决点被压缩到 3 个**：
+  - **D-1** PCS 的「作废」**要不要**产生一版 X（⇒ ⇒ ⇒ **推荐不产** · 见 TODO-256）；
+  - **D-2** **Rev 0 的 Alpha 历史要不要 trim**（⇒ ⇒ ⇒ **推荐不 trim** ——
+    SUP-004 §3.2 自己写「**可选 · 默认 false**」⇒ ⇒ ⇒ 与 PCS「审计保留全部版本行」
+    **一致** ⇒ ⇒ ⇒ 不是裁决，是**照规格确认**）；
+  - **D-3** **正式 rev 从 0 还是 1 开始**（PCS 的 `'0'` 是**草稿位**）
+    ⇒ ⇒ ⇒ **推荐 A**：把「`'0'` = 草稿位 · 正式 rev 从 `'1'` 起」的差异
+    **写进 SPEC 修订**（⇒ ⇒ ⇒ **不是改代码**）。
+
+**建议**（批 H 改写）：
+① 对照表见 **`docs/revision-sequence-gap-analysis.md`**（§三 T-01~T-17 · §四 三个裁决点
+· §五 **建议拆批 B-1~B-5**）⇒ ⇒ ⇒ 本条从「待对齐」变成「**按对照表拆批**」；
+② **建议拆批**（批 H 给的草案）：
+   - **B-1** 字母版产出者（= TODO-255 · **大** ⇒ ⇒ ⇒ 须先写计划 + 用户批准）；
+   - **B-2** 正式版签署要求对齐（SUP-004 §3.3.10.9 的 purpose→signature 映射）；
+   - **B-3** Rev-0 Alpha 历史的**呈现**（保留数据 · 只改 revision box 展示）；
+   - **B-4** 项目级版本序列配置（`version_sequence_configs` · SUP-004 §3.5）
+     ⇒ ⇒ ⇒ ⚠️ **现状是半截桩**（见 TODO-255③）；
+   - **B-5** X 版与否（= TODO-256 · **待裁决**）；
+③ ⚠️ **不要在工程批里顺手「对齐」** ⇒ ⇒ ⇒ 那是改行为 ⇒ ⇒ ⇒ 每批都要**先写计划**。
+

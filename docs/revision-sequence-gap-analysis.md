@@ -90,22 +90,22 @@
 
 | # | EPP-0038 条款 | SUP-004 条款 | PCS 实现现状（2026-12-07 实测）| 差距 | 建议 |
 |---|---|---|---|---|---|
-| **T-01** | Rev 序列：Alpha(A,B,C) → 数字(0,1,2) | §3.1 stages 同 | `_next_rev` **只产纯数字**（`'1'/'2'/…`），草稿位 `'0'` | **Alpha 段整段缺**（无产出者）| **做**（拆批 B-1）—— 但见 T-02 依赖 |
+| **T-01** | Rev 序列：Alpha(A,B,C) → 数字(0,1,2) | §3.1 stages 同 | ✅ **批 I 已补**：`app/services/revision_sequence.py`（**纯函数**）+ `_next_rev` 委托 ⇒ 产 `A`/`B`/`C`… 与 `1A` | ✅ **已闭**（批 I）| — |
 | **T-02** | R2：A 的语义**随项目变**（IDC 或 Customer Review）| §3.3.10.8 把 A 映射到 **两个**目的（`INTER_DISCIPLINE_CHECK` / `INTERNAL_REVIEW`）| `version_purpose` 是**单一枚举值** | ⚠️ 一个 rev 只能记**一个**目的 ⇒ **A 版的真实语义无处安放** | **待裁决**（真裁决点 ①）：要么接受「PCS 只记发起时的那个目的」，要么加「A 的语义是项目级配置」 |
 | **T-03** | R3：Rev 0 ⇒ A/B/C **删出历史** | §3.2「清理 Alpha 历史」**可选，默认否** | PCS **保留全部版本行**（审计友好）| **不一致**（且 SUP-004 明确「默认否」⇒ **PCS 现状 = SUP-004 默认** ⇒ **不违规**）| **默认不做**（保持审计友好）—— 真裁决点 ②：若做，须同时定「历史被 trim 后审计怎么办」 |
 | **T-04** | R3 的**推论**：字母 rev **可重复** | §3.1 无「字母唯一」约束 | 批 G 的 `uq_deliverable_versions_numeric_rev` **只约束纯数字** ⇒ 字母可重复 | ✅ **已对齐**（批 G 完成）| — |
 | **T-05** | R4：Rev 0 **保留给 IFC** | 未写 | `_next_rev` 从 1 起 ⇒ 0 是**草稿位**（不是版本）| ⚠️ 语义冲突：**PCS 的 `'0'` 不是「Issued for Design」** | **待裁决**（真裁决点 ③ 的一部分）：PCS 的草稿位 `'0'` 与标准的正式版 `0` **同形不同义** ⇒ 一旦发出第一个正式版，rev 从 `1` 起 ⇒ **正式版 `0` 永远不存在** ⇒ 需决定是「PCS 的正式版从 1 起（与标准差一位）」还是「PCS 让出 0 给草稿位之后另起计数」 |
-| **T-06** | R5：`R` 后缀（AR/BR/0R/1R）| §3.1 `special_suffixes: ["R"]` | **无产出者** | 复合 rev 缺 | **做**（与 T-01 同批）|
+| **T-06** | R5：`R` 后缀（AR/BR/0R/1R）| §3.1 `special_suffixes: ["R"]` | ✅ **批 I 已补**：`projects.version_sequence_special_suffixes`（JSONB）⇒ 产出 `AR` / `1R` / `1AR` | ✅ **已闭**（批 I）| — |
 | **T-07** | 图纸 revision box：Orig/Review/WP Approval/Customer 四列 | §3.3.10.9(1) 角色映射 1:1 | PCS 签署矩阵 `sign_role` = DESIGNER/CHECKER/REVIEWER/APPROVER（4 值）| ✅ **结构一致**；但 PCS 侧是**矩阵驱动**（不是 rev 驱动）| 保持（PCS 的矩阵更灵活）—— ⚠️ 但见 T-08 |
 | **T-08** | 签署要求**由 rev 决定** | §3.3.10.9(2) 同（rev → 签署要求）| PCS：`signature_matrices`（按 `version_purpose` 选矩阵）⇒ **近似等价**（目的 ≈ rev 类）| ⚠️ **不是一一对应**：PCS 的 `version_purpose` 是 13 值，EPP-038 的 rev 类是 8 类 ⇒ 中间缺映射表 | **登记为差距**（不阻塞）：建一张「purpose → rev 类 → 签署要求」的映射表，作为**校验**（签发时若矩阵步骤与映射不符 ⇒ 409） |
 | **T-09** | X = Issued for Void / Cancellation（Originator + Approver）| §3.3.10.8 `VOID` 目的；§3.1 `allow_void: true` | `cancel_change_notice` 只把 `sign_status` 置 `OBSOLETE` + 撤绑定 ⇒ **不建版本行** | ⚠️ **标准的 X 是「一份发出去的文件」，PCS 的 OBSOLETE 是「数据库状态」** | **待裁决**（真裁决点 ①）：PCS 的「作废」要不要产生**一版 X**（= 留痕的文件）|
-| **T-10** | Any = Issued for Information（Orig+Checker+Approver）| §3.3.10.8 `INFORMATION_ONLY` | 词表里有 ⇒ 但**没有任何路径选它** | 缺**产出者**（信息参考版）| **做**（低成本：`issue` 传 `INFORMATION_ONLY` 即可 ⇒ 但签名要求少了 Customer ⇒ 矩阵要能表达）|
+| **T-10** | Any = Issued for Information（Orig+Checker+Approver）| §3.3.10.8 `INFORMATION_ONLY` | ✅ **批 I 已补**：`-INFO` 标记（rev 不变 + 可辨 + **不消费正式版号**）| ✅ **已闭**（批 I）| — |
 | **T-11** | As-built = 「One numerical rev higher than last」| §3.1 AS_BUILT stage | 词表有 `AS_BUILT` ⇒ 但 rev 只会是数字 ⇒ **AS-BUILT 这个字符串永远不会被产出** | ⚠️ 标准说 as-built 是**数字 rev**（不是字符串 `AS-BUILT`）⇒ ⇒ ⇒ SUP-004 §3.1 的 `codes: ["AS-BUILT"]` 与 EPP-038 **不一致** | **需 SPEC 修订登记**（SUP-004 侧要改）+ PCS 侧：AS_BUILT 走**普通数字 rev**即可（无需特殊码）|
 | **T-12** | R7 自检例外（Orig 同时签 Orig+Reviewer）| §3.3.10.9 无；PCS 矩阵有 `can_self_check` | `can_self_check`（默认 True）⇒ ✅ **已覆盖** | — | — |
 | **T-13** | R6 Customer 签署「逐项目议定」| §3.5 项目级配置**没有**这一项 | 签署矩阵按项目绑定（`project_signature_matrix_bindings`）⇒ ⇒ ⇒ **事实上就是逐项目议定** | ✅ **已覆盖**（机制不同，效果等价）| — |
-| **T-14** | 项目级序列配置（序列名/Alpha 起始/数字起始/跳过 Alpha）| §3.5 明确 4 项 | `projects.version_sequence_skip_alpha_versions`（**bool**）+ `_allowed_purposes`（**旧词表** DRAFT/PUBLISHED/CHANGE_NOTICE）⇒ ⇒ ⇒ **从不被读**（死配置）| ⚠️ **半残桩**：字段在、值错、**零消费方** | **做**（拆批 B-2）—— 顺带把 `_allowed_purposes` 的**旧词表**改成 13 值词表 |
-| **T-15** | — | §4.1 `version_description` 必填 | `deliverable_versions.description`（Text）存在；`deliverables` 表**无**该列 | ⚠️ SUP-004 说**两张表**都要加 ⇒ PCS 只加了一张 | **做**（低成本）或**登记 SPEC 偏差** |
-| **T-16** | — | §4.1 `customer_approval_date`（正式版必填）| `deliverables.customer_approval_date` ✅ + `deliverable_versions.customer_approval_date` ✅ | ✅ **已实现** | ⚠️ 但「正式版必填」**无人校验**（可登记）|
+| **T-14** | 项目级序列配置（序列名/Alpha 起始/数字起始/跳过 Alpha）| §3.5 明确 4 项 | ✅ **批 I 已补**：三列**全部有消费方**（允许目的清单 ⇒ 409 `VERSION_PURPOSE_NOT_ALLOWED` · 跳过开发段 ⇒ 409 `VERSION_ALPHA_DISABLED` · 特殊后缀 ⇒ rev）⇒ 词表**已换 13 值** | ✅ **已闭**（批 I）—— ⚠️ §3.5 其余 5 项（`sequence_name`/`alpha_start`/`numeric_start`/`rev0_clear_alpha`/`enable_*`）**未做** ⇒ 见 §七 |
+| **T-15** | — | §4.1 `version_description` 必填 | ✅ **批 I 已补**：`deliverables.version_description`（String(200)）⇒ **两张表**都有了 | ✅ **已闭**（批 I）—— ⚠️ 版本侧那列**仍叫 `description`**（改名 = 破坏性迁移）⇒ 命名差异**已登记 SPEC 修订** |
+| **T-16** | — | §4.1 `customer_approval_date`（正式版必填）| ✅ **批 I 已补**：判据 =「矩阵含**必需** CUSTOMER 步骤」⇒ 批准前无日期 ⇒ 409 `CUSTOMER_APPROVAL_DATE_REQUIRED`；签 CUSTOMER 步骤**自动记**（版本 + 交付物两侧）⇒ 代录路径也写版本侧那列（此前是**死列**）| ✅ **已闭**（批 I）|
 | **T-17** | Rev 0 保留给 IFC（R4）| — | — | 与 T-05 同源 | 同 T-05 |
 
 ---
@@ -138,22 +138,32 @@
 
 ---
 
-## 五、**建议的批次拆分**（工程债 ⇒ 逐批做）
+## 五、**批次拆分**（**已统一** —— 批 I 落地版）
 
-| 批 | 内容 | 依赖 | 规模 | 风险 |
-|---|---|---|---|---|
-| **B-1** | **Alpha 段产出器**（A/B/C 循环 + `0A/1A` + `R` 后缀）+ 与 `version_purpose` 的映射 | 裁决 ②（若要 trim）先定 | **大**（新序列器 + 迁移 + 矩阵联动）| 高 ⇒ 建议先写计划 |
-| **B-2** | **项目级版本序列配置**落地（SUP-004 §3.5 四项 ⇒ 接到 `projects` 那两个半残桩上；`_allowed_purposes` 换 13 值词表）| B-1（序列器要读配置）| 中 | 低 |
-| **B-3** | `INFORMATION_ONLY` / `AS_BUILT` 目的的**产出者**（选得到、签得了）| — | 小 | 低 |
-| **B-4** | `version_description` 列（`deliverables` 侧）+ `customer_approval_date` 的「正式版必填」校验 | — | 小 | 低 |
-| **B-5** | purpose → rev 类 → 签署要求的**映射表** + 签发时校验（T-08）| B-1 | 中 | 低（纯加校验 ⇒ 现有数据要能过）|
+⚠️ **本表曾是两套**：批 H 在这里写「B-1~B-5」，而 TODO-257 的正文另写了一套
+「B-1~B-5」⇒ ⇒ ⇒ **两份文档两套编号** ⇒ ⇒ ⇒ **以批 I 为准**（下表）。
 
-⚠️ **B-1 之前必须先写计划**（改动面横跨 rev 生成 / 版本历史 / 签署矩阵 / 前端展示）
-⇒ ⇒ ⇒ **不要在工程批里顺手做**。
+| 批 | 内容 | 状态 | 落地 |
+|---|---|---|---|
+| **I-1** | **rev 序列器**（Alpha 段 + 数字段 + `NUM_ALPHA` + 特殊后缀 + `-INFO` 标记 + VOID 禁止）| ✅ **批 I 已做** | `app/services/revision_sequence.py`（**纯函数** · 零 `app.*` import ⇒ 不触分层棘轮）|
+| **I-2** | **项目级版本序列配置**落地（三列**全部有消费方**）+ `_allowed_purposes` 换 13 值词表 + **旧词表迁移清零** | ✅ **批 I 已做** | `projects.version_sequence_{allowed_purposes,skip_alpha_versions,special_suffixes}` + 迁移 `p10_012`（旧词表置 NULL）|
+| **I-3** | **作废附记**（D-1 落地）| ✅ **批 I 已做** | `deliverables.void_note`（Text）+ `issue` 拒 `VOID`（409 `DELIVERABLE_VOID_NOT_ISSUABLE`）|
+| **I-4** | **`version_description` 列** + **`customer_approval_date` 的「正式版必填」校验** | ✅ **批 I 已做** | `deliverables.version_description`（String(200)）+ 矩阵含**必需** CUSTOMER 步骤 ⇒ 批准前无日期 ⇒ 409 `CUSTOMER_APPROVAL_DATE_REQUIRED` |
+| **I-5** | **文档 + 台账**（批次方案统一 · SPEC 修订登记 · 闭 TODO-255/256/257）| ✅ **批 I 已做** | 本表 + `docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` |
+| **B-5** | purpose → rev 类 → 签署要求的**映射表** + 签发时校验（T-08）| 🟡 **未做**（**另批** ⇒ 须先写计划）| 矩阵选择 = 大改 ⇒ ⇒ ⇒ 批 I **只登记**（见 §七·1）|
+
+⚠️ **批 I 的边界**（**别在工程批里顺手做**）：
+- **T-08 / B-5**（签署要求按版本类型自动适配）⇒ **未做**（矩阵选择要大改）；
+- **§3.5 其余 5 项配置**（`sequence_name` / `alpha_start` / `numeric_start` /
+  `rev0_clear_alpha` / `enable_as_built` / `enable_information_only`）⇒ **未做**
+  ⇒ 且 `alpha_start` / `numeric_start` 与 **D-3 相冲** ⇒ ⇒ ⇒ **不做成配置项**；
+- **版本代码手动指定**（SUP-004 §3.2「允许用户手动指定版本代码」）⇒ **未做**。
 
 ---
 
-## 六、**本批（批 H）已经做掉的**
+## 六、**已经做掉的**
+
+### 6.1 批 H
 
 | 项 | 落地 |
 |---|---|
@@ -162,14 +172,40 @@
 | **TODO-252** | `issue` 拒绝从 APPROVED / OBSOLETE 签发（闸在幂等探针**之后** ⇒ 既有契约零变化）|
 | **TODO-253** | `close_on_approved` 的记录行改**持锁读**（`with_for_update` + `populate_existing`）+ 绑定**定序**（防死锁）⇒ ADR-0053 的限制条款销号 |
 
+### 6.2 批 I（2026-12-08）
+
+| 项 | 落地 |
+|---|---|
+| **T-01 / T-06 / T-10**（rev 产出者）| `app/services/revision_sequence.py`（纯函数）+ `_next_rev` 委托 ⇒ 产 `A`/`B`/`C`… · `1A` · `1-INFO` · `1R` |
+| **T-14**（项目级配置）| 三列**全部有消费方**（三个 409 闸）+ 词表换 13 值 + 迁移 `p10_012` 把**旧词表置 NULL**（不删行）|
+| **T-15 / T-16**（§4.1 两项）| `deliverables.version_description`（200）+ CUSTOMER 判据 + 自动记日期 + 代录路径写版本侧死列 |
+| **D-1**（X 版）| **不产** X ⇒ `issue` 拒 `VOID`（409）+ `deliverables.void_note` 作废附记 |
+| **D-2 / D-3** | 分别是「照规格确认（不 trim）」与「差异登记（不改代码）」⇒ **SPEC 修订登记**：见 `docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` |
+
 ---
 
-## 七、**尚未解决 / 待用户裁决**
+## 七、**尚未解决**
 
-1. **裁决点 ①**（X 版要不要）—— 建议 A（不作废版，写「作废附记」）
-2. **裁决点 ②**（Rev 0 trim）—— 建议「不做（呈现层 trim 也不做）」
-3. **裁决点 ③**（正式版 rev 从 0 还是 1 起）—— 建议 A（差异记入 SPEC 修订）
-4. **T-02**（A 的语义随项目变）—— **未裁决**（PCS 单目的字段能否承载）
-5. **T-11**（SUP-004 §3.1 的 `codes: ["AS-BUILT"]` 与标准不一致）—— **需 SPEC 修订登记**
-6. **T-08**（purpose ↔ rev 类 ↔ 签署要求的映射表）—— **登记为差距**，留 B-5
-7. **B-1（Alpha 段）** —— **须先写计划 + 用户批准**才能开工
+⚠️ **三个裁决点已裁完**（2026-12-07 用户裁决）⇒ ⇒ ⇒ 本节**只剩工程债**。
+
+1. **T-08 / B-5**（purpose ↔ rev 类 ↔ 签署要求的**映射表** + 签发时校验）——
+   **未做**（批 I 只登记）⇒ ⇒ ⇒ PCS 的签署步骤来自**交付物绑定的矩阵**
+   （`deliverable.matrix_id`）⇒ ⇒ ⇒ 开发类（Alpha）版本今天会走**变更单的三步矩阵**
+   （含 `APPROVER` 审定）⇒ ⇒ ⇒ 与标准的「Alpha 不要求客户/审定」不符
+   ⇒ ⇒ ⇒ **须先写计划 + 用户批准**。
+2. **T-02**（A 的语义**随项目变**：IDC 还是 Customer Review）—— **未裁决**
+   ⇒ PCS 的 `version_purpose` 是**单一枚举值** ⇒ ⇒ ⇒ 「A 版的真实语义」无处安放
+   ⇒ ⇒ ⇒ 要么接受「PCS 只记发起时的那个目的」，要么加「A 的语义是项目级配置」。
+3. **§3.5 其余配置项**（`sequence_name` / `alpha_start` / `numeric_start` /
+   `rev0_clear_alpha` / `enable_as_built` / `enable_information_only`）—— **未做**
+   ⇒ ⚠️ `alpha_start` / `numeric_start` 与 **D-3 相冲** ⇒ ⇒ ⇒ **不做成配置项**。
+4. **版本代码手动指定**（SUP-004 §3.2「允许用户手动指定版本代码」）—— **未做**
+   ⇒ 手动指定要过「在有效序列内」的校验器 ⇒ 随序列器一起做更省。
+5. **`deliverable_versions.description` vs `deliverables.version_description` 命名差异**
+   ⇒ 版本侧那列**早于 SUP-004** ⇒ ⇒ ⇒ 改名 = **破坏性迁移** ⇒ ⇒ ⇒ **只加不改名**
+   ⇒ ⇒ ⇒ 差异**已登记**（SPEC 修订 §2.6）。
+6. **`-INFO` 标记 ⇒ 前端展示规则**（报告 / 前端 rev box）—— 本批**没改前端**
+   ⇒ rev 列 `String(20)` **够用** ⇒ ⇒ ⇒ **只登记**。
+7. **R 项目 ⇒ 数字 rev 不再是纯数字** ⇒ 批 G 的部分唯一索引**对它不生效**
+   ⇒ ⇒ ⇒ 数值唯一性在 R 项目里**靠应用层**（批 I 的序列器按数字高水位算 ⇒ 满足）
+   ⇒ ⇒ ⇒ **只登记**。
