@@ -56,7 +56,7 @@ def _payload(**kw) -> dict[str, Any]:
         data_mode="CHEMICAL",
         source_type="MANUAL_ENTRY",
         temp=80.0,
-        press=200.0,
+        press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         phase="LIQUID",
         mass_flow=1000.0,
     )
@@ -170,7 +170,7 @@ async def test_update_blocked_by_validation_returns_422(
     # 压力越界（SIM-V03）
     r = await client.patch(
         f"/api/v1/streams/{sid}",
-        json={"payload": {"press": 1e10}},  # > 1e8 Pa
+        json={"payload": {"press": 1e10}},  # > 100 MPa（SIM-V03 上限）
         headers=designer_headers,
     )
     assert r.status_code == 422, r.text

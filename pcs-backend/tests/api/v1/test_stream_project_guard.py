@@ -120,7 +120,7 @@ async def make_stream(db: AsyncSession):
             source="MANUAL",
             phase="LIQUID",
             temp=80.0,
-            press=200.0,
+            press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             mass_flow=1000.0,
             # ⚠️ 组成合计 **1.0** ⇒ 过「100±0.5%」门禁（`/submit` 的 precheck）
             #    ⇒ 正向对照能真的走完转移，而不是被组成门禁挡下。
@@ -151,7 +151,7 @@ async def make_state_point(db: AsyncSession):
             state_label=f"L-{uuid.uuid4().hex[:6]}",
             case_type="NORMAL",
             temp=25.0,
-            press=200.0,
+            press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             phase="LIQUID",
             mass_flow=1000.0,
             composition_json={},
@@ -230,7 +230,7 @@ async def test_create_state_point_in_another_project_is_404(
             "state_label": "X-1",
             "case_type": "NORMAL",
             "temp": 25.0,
-            "press": 200.0,
+            "press": 0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             "phase": "LIQUID",
             "mass_flow": 1000.0,
             "composition_json": {},
@@ -584,7 +584,7 @@ _OWN_PROJECT_SIMPLE_CASES = [
             "state_label": "X-1",
             "case_type": "NORMAL",
             "temp": 25.0,
-            "press": 200.0,
+            "press": 0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             "phase": "LIQUID",
             "mass_flow": 1000.0,
             "composition_json": {},

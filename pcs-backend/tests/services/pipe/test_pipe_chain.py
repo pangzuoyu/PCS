@@ -631,7 +631,7 @@ async def _make_project_workspace_stream(
         source_type="MANUAL_ENTRY",
         sign_status=StreamSignStatus.CHECKED,
         approval_depth=1,
-        press=200_000.0,
+        press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         temp=298.15,
         composition_json={"C1": 1.0},
     )
@@ -776,7 +776,7 @@ async def _build_full_project_workspace_stream(
         source_type="MANUAL_ENTRY",
         sign_status=StreamSignStatus.CHECKED,
         approval_depth=1,
-        press=200_000.0,
+        press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         temp=298.15,
         composition_json={"C1": 1.0},
     )
@@ -930,7 +930,7 @@ async def test_api_calc_chain_stream_draft_403(
         source_type="MANUAL_ENTRY",
         sign_status=StreamSignStatus.DRAFT,  # DRAFT → 守卫拒
         approval_depth=1,
-        press=200_000.0,
+        press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         composition_json={"C1": 1.0},
     )
     db_session.add_all([proj, stream])
@@ -997,3 +997,188 @@ async def test_api_calc_chain_empty_segments_422(
         "PIPE_CHAIN_INPUT_ERROR",
         "VALIDATION_ERROR",
     )
+
+
+# ---------------------------------------------------------------------------
+# 11) 批 K（K-1）：压力单位契约 —— 源流 `press` 是 **表压 MPaG**
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_api_calc_chain_reads_source_press_as_mpag_gauge(
+    client, db_session, sample_designer_token
+):
+    """⚠️ **核心**：不传 `inlet_pressure_pa` ⇒ ⇒ ⇒ 入口压力取自源流 `press`
+    ⇒ ⇒ ⇒ 而 `press` 是 **表压 MPaG** ⇒ ⇒ ⇒ 必须先转成**绝对压力 Pa**。
+
+    ⚠️ 此前**直接当 Pa 用** ⇒ ⇒ ⇒ 2 MPaG 的流被当成 2 Pa ⇒ ⇒ ⇒
+    压降算出来的出口压力是**负的**（⇒ ⇒ ⇒ 物理上不可能）。
+    """
+    from app.models.calc import PipingResult
+    from app.models.enums import StreamSignStatus
+    from app.models.project import Project, Stream, Workspace
+
+    project_id = uuid.uuid4()
+    workspace_id = uuid.uuid4()
+    source_stream_id = uuid.uuid4()
+
+    ws = Workspace(
+        workspace_id=workspace_id,
+        workspace_type="FORMAL",
+        project_id=project_id,
+        name="test",
+    )
+    db_session.add(ws)
+    await db_session.flush()
+    proj = Project(
+        project_id=project_id,
+        project_no=f"P-{project_id.hex[:8]}",
+        project_name="test",
+        owner_company="test",
+        location="test",
+        project_type="test",
+        design_phase="BASIC",
+        unit_system="SI",
+        status="ACTIVE",
+        workspace_id=ws.workspace_id,
+    )
+    stream = Stream(
+        stream_id=source_stream_id,
+        project_id=project_id,
+        workspace_id=workspace_id,
+        stream_name=f"S-{source_stream_id.hex[:8]}",
+        case_type="NORMAL",
+        data_mode="CHEMICAL",
+        source_type="MANUAL_ENTRY",
+        sign_status=StreamSignStatus.CHECKED,
+        approval_depth=1,
+        press=2.0,  # ⚠️ **表压 MPaG**（不是 Pa）
+        temp=298.15,
+        composition_json={"C1": 1.0},
+    )
+    db_session.add_all([proj, stream])
+    await db_session.flush()
+
+    body = {
+        "project_id": str(project_id),
+        "workspace_id": str(workspace_id),
+        "source_stream_id": str(source_stream_id),
+        "tag_number": "pipe-mpag-001",
+        "inlet_temperature_K": 298.15,
+        "parallel_branches": 1,
+        "segments": [
+            {
+                "fluid_phase": "LIQUID",
+                "mass_flow_kg_s": 1.0,
+                "density_kg_m3": 1000.0,
+                "viscosity_pa_s": 1e-3,
+                "pipe_diameter_m": 0.05,
+                "pipe_roughness_m": 4.6e-5,
+                "length_m": 10.0,
+            }
+        ],
+    }
+    r = await client.post(
+        "/api/v1/pipe/calc-chain",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert r.status_code == 201, r.text
+    res = r.json()["result"]
+
+    # ⚠️ 入口绝对压力 = 2 MPaG → 2e6 + 101325 Pa ⇒ ⇒ ⇒ 出口压力必须
+    #   **略小于**入口、且**远大于** 0（若把 2.0 当 Pa 用 ⇒ 出口为负）
+    assert res["outlet_pressure_pa"] > 1.0e6
+    assert res["outlet_pressure_pa"] < 2.0e6 + 101325.0
+
+    # ⚠️ `piping_results.norm_oper_press` 是 **MPaG 表压** ⇒ ⇒ ⇒ ≈ 2.0
+    row = await db_session.get(PipingResult, uuid.UUID(r.json()["chain_result_id"]))
+    await db_session.refresh(row)
+    assert row is not None
+    assert math.isclose(row.norm_oper_press, 2.0, rel_tol=1e-6)
+
+
+@pytest.mark.asyncio
+async def test_api_calc_chain_outlet_stream_press_is_mpag_gauge(
+    client, db_session, sample_designer_token
+):
+    """⚠️ **出口流的 `press` 也是 MPaG 表压**（此前直接写了 Pa ⇒ 差 10⁶ 倍）。"""
+    from app.models.enums import StreamSignStatus
+    from app.models.project import Project, Stream, Workspace
+
+    project_id = uuid.uuid4()
+    workspace_id = uuid.uuid4()
+    source_stream_id = uuid.uuid4()
+
+    ws = Workspace(
+        workspace_id=workspace_id,
+        workspace_type="FORMAL",
+        project_id=project_id,
+        name="test",
+    )
+    db_session.add(ws)
+    await db_session.flush()
+    proj = Project(
+        project_id=project_id,
+        project_no=f"P-{project_id.hex[:8]}",
+        project_name="test",
+        owner_company="test",
+        location="test",
+        project_type="test",
+        design_phase="BASIC",
+        unit_system="SI",
+        status="ACTIVE",
+        workspace_id=ws.workspace_id,
+    )
+    stream = Stream(
+        stream_id=source_stream_id,
+        project_id=project_id,
+        workspace_id=workspace_id,
+        stream_name=f"S-{source_stream_id.hex[:8]}",
+        case_type="NORMAL",
+        data_mode="CHEMICAL",
+        source_type="MANUAL_ENTRY",
+        sign_status=StreamSignStatus.CHECKED,
+        approval_depth=1,
+        press=2.0,
+        temp=298.15,
+        composition_json={"C1": 1.0},
+    )
+    db_session.add_all([proj, stream])
+    await db_session.flush()
+
+    body = {
+        "project_id": str(project_id),
+        "workspace_id": str(workspace_id),
+        "source_stream_id": str(source_stream_id),
+        "tag_number": "pipe-mpag-002",
+        "inlet_temperature_K": 298.15,
+        "parallel_branches": 1,
+        "segments": [
+            {
+                "fluid_phase": "LIQUID",
+                "mass_flow_kg_s": 1.0,
+                "density_kg_m3": 1000.0,
+                "viscosity_pa_s": 1e-3,
+                "pipe_diameter_m": 0.05,
+                "pipe_roughness_m": 4.6e-5,
+                "length_m": 10.0,
+            }
+        ],
+    }
+    r = await client.post(
+        "/api/v1/pipe/calc-chain",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert r.status_code == 201, r.text
+    data = r.json()
+
+    outlet = await db_session.get(Stream, uuid.UUID(data["outlet_stream_id"]))
+    await db_session.refresh(outlet)
+    assert outlet is not None
+    # ⚠️ 出口压力（Pa）→ 表压 MPaG ⇒ ⇒ ⇒ 落在 **1~2** 之间（不是 10⁶ 量级）
+    assert outlet.press is not None
+    assert 1.0 < outlet.press < 2.0
+    expected = (data["result"]["outlet_pressure_pa"] - 101325.0) / 1.0e6
+    assert math.isclose(outlet.press, expected, rel_tol=1e-9)

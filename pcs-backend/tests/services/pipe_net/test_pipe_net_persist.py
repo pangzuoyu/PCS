@@ -206,7 +206,7 @@ async def _make_project_workspace_stream(
         source_type="MANUAL_ENTRY",
         sign_status=StreamSignStatus.CHECKED,
         approval_depth=1,
-        press=200_000.0,
+        press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         temp=298.15,
         composition_json={"C1": 1.0},
     )

@@ -77,7 +77,7 @@ async def pws_setup(db_session: AsyncSession) -> AsyncIterator[dict]:
         data_mode="CHEMICAL",
         source_type="MANUAL_ENTRY",
         approval_depth=1,
-        press=200_000.0,
+        press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         temp=298.15,
         composition_json={"H2O": 1.0},
     )
@@ -222,7 +222,7 @@ async def test_sync_from_source_uses_company_level_type_code_when_no_project_ove
         data_mode="CHEMICAL",
         source_type="MANUAL_ENTRY",
         approval_depth=1,
-        press=200_000.0,
+        press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         temp=298.15,
         composition_json={"H2O": 1.0},
     )

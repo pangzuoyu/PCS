@@ -559,7 +559,7 @@ async def test_piping_results_pipe_chain_roundtrip_all_columns() -> None:
             source_type="MANUAL_ENTRY",
             sign_status=StreamSignStatus.CHECKED,
             approval_depth=1,
-            press=200000.0,
+            press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             temp=298.15,
             composition_json={"C1": 1.0},
         )

@@ -55,6 +55,7 @@ from app.schemas.stream import (
 )
 from app.services.conflict_resolver import ConflictReport, ConflictResolver
 from app.services.exceptions import PcsError
+from app.services.pressure_unit import mpag_gauge_to_pa_abs
 from app.services.property_completion import ParsedStatePoint, ParsedStream
 from app.services.state_machine import (
     InvalidTransition,
@@ -68,7 +69,6 @@ _EDITABLE_STATUSES: frozenset[StreamSignStatus] = frozenset(
 )
 
 _C_TO_K_OFFSET = 273.15
-_KPA_TO_PA = 1000.0
 
 
 def composition_mole_fraction_total(stream: Stream) -> float | None:
@@ -164,9 +164,13 @@ def _to_parsed_stream(payload: dict[str, Any], tag: str) -> ParsedStream:
     """StreamCreate/Update dict → ParsedStream（SI 单位 + 多 CAS 主导取首 CAS）。
 
     - temp °C → K（+273.15）
-    - press kPa → Pa（×1000）
+    - press MPaG（表压）→ 绝对压力 Pa（×10⁶ + 标准大气压）
     - composition_json → composition dict（保留 CAS→frac 形式）
     - 多 CAS 时 .cas 取 composition 首个键（SIM-3 物性补全的近似主导组分）
+
+    ⚠️ **批 K（K-1）改口径**：此前把 `press` 当 **kPa**（×1000）⇒ ⇒ ⇒ 与
+    `streams.press` 的权威口径（**MPaG**）**差 1000 倍**⇒ ⇒ ⇒ 现在按表压读
+    ⇒ ⇒ ⇒ 内部 SI 仍是**绝对压力 Pa**（⇒ 既有冲突规则语义不变）。
     """
     composition = payload.get("composition_json") or {}
     cas = next(iter(composition), None) if composition else None
@@ -177,7 +181,9 @@ def _to_parsed_stream(payload: dict[str, Any], tag: str) -> ParsedStream:
             (payload["temp"] + _C_TO_K_OFFSET) if payload.get("temp") is not None else None
         ),
         pressure_pa=(
-            payload["press"] * _KPA_TO_PA if payload.get("press") is not None else None
+            mpag_gauge_to_pa_abs(payload["press"])
+            if payload.get("press") is not None
+            else None
         ),
         phase=payload.get("phase"),
         mass_flow_kg_h=payload.get("mass_flow"),
@@ -198,8 +204,11 @@ def _to_parsed_state_point(
     """StreamStatePointCreate/Update dict → ParsedStatePoint（SI 单位）。
 
     - temp °C → K
-    - press kPa → Pa
+    - press MPaG（表压）→ 绝对压力 Pa
     - composition_json → composition dict
+
+    ⚠️ **批 K（K-1）改口径**：此前把 `press` 当 **kPa**（×1000）⇒ 差 1000 倍
+    ⇒ ⇒ ⇒ 现在按表压读（见 `app/services/pressure_unit.py`）。
     """
     composition = payload.get("composition_json") or {}
     return ParsedStatePoint(
@@ -211,7 +220,9 @@ def _to_parsed_state_point(
             (payload["temp"] + _C_TO_K_OFFSET) if payload.get("temp") is not None else None
         ),
         pressure_pa=(
-            payload["press"] * _KPA_TO_PA if payload.get("press") is not None else None
+            mpag_gauge_to_pa_abs(payload["press"])
+            if payload.get("press") is not None
+            else None
         ),
         phase=payload.get("phase"),
         vapor_fraction=payload.get("vapor_fraction"),

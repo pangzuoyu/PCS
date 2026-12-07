@@ -322,6 +322,53 @@ async def test_commit_excel_201(client, make_project, designer_headers, tmp_path
 
 
 @pytest.mark.asyncio
+async def test_commit_excel_422_when_preview_report_has_block(
+    client, make_project, designer_headers, tmp_path
+):
+    """⚠️ **批 K（K-3 · K-D2）**：preview 报告里有 BLOCK ⇒ ⇒ ⇒ commit 拒（422）。
+
+    ⚠️ **顺带钉住「错误消息要送达用户」** —— 此前 `_to_http` 用 `str(err)` 取消息
+    ⇒ 而 core 风格 `PcsError(code=..., message=...)` 的 `args` 是空的
+    ⇒ ⇒ ⇒ `str(err) == ""` ⇒ ⇒ ⇒ 用户只看到 `{"code": "SIM_IMPORT_BLOCKED",
+    "message": ""}` ⇒ ⇒ ⇒ **闸门拦住了，但没告诉用户为什么**。
+    """
+    proj = await make_project()
+    sheet1 = [
+        ["Stream Name", "Temp (°C)", "Pressure (kPa)", "Phase",
+         "Total Mass Flow (kg/h)", "Total Molar Flow (kmol/h)", "Description"],
+        # ⚠️ 200000 kPa(绝对) = 2e8 Pa > SIM-V03 上限 1e8 Pa ⇒ 触发 BLOCK
+        ["S-101", 80.0, 200000.0, "L", 1000.0, 50.0, "test"],
+    ]
+    sheet2 = [
+        ["Stream Name", "Component Name", "Mole Fraction", "Mass Flow (kg/h)"],
+        ["S-101", "H2O", 1.0, ""],
+    ]
+    p = tmp_path / "blocked.xlsx"
+    _build_xlsx(p, sheet1=sheet1, sheet2=sheet2)
+    with p.open("rb") as f:
+        r1 = await client.post(
+            f"/api/v1/projects/{proj.project_id}/imports/excel/preview",
+            files={"file_xlsx": ("blocked.xlsx", f,
+                                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+            headers=designer_headers,
+        )
+    assert r1.status_code == 200, r1.text
+    import_id = r1.json()["import_id"]
+
+    r2 = await client.post(
+        f"/api/v1/projects/{proj.project_id}/imports/excel/commit",
+        json={"import_id": import_id},
+        headers=designer_headers,
+    )
+    assert r2.status_code == 422, r2.text
+    body = r2.json()
+    assert body["code"] == "SIM_IMPORT_BLOCKED"
+    # ⚠️ 消息必须**送达用户**（不许是空串）⇒ ⇒ ⇒ 且要指出是哪个冲突码
+    assert body["message"], "错误消息为空 ⇒ 用户只看到码，不知道为什么被拒"
+    assert "SIM-V03" in body["message"]
+
+
+@pytest.mark.asyncio
 async def test_preview_excel_422_missing_sheet(client, make_project, designer_headers, tmp_path):
     """Excel 缺 Sheet 2 → 422 SIM_IMPORT_PARSE_ERROR。"""
     proj = await make_project()

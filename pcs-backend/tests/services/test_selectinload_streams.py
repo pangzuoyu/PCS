@@ -71,7 +71,7 @@ async def test_list_by_project_uses_selectinload_no_n_plus_one(
                 state_label=f"SP-{j}",
                 case_type="NORMAL",
                 temp=80.0,
-                press=200.0,
+                press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
                 phase="LIQUID",
                 mass_flow=1000.0,
                 composition_json={"WATER": 1.0},
@@ -136,7 +136,7 @@ async def test_list_by_project_relationship_loaded(db: AsyncSession, make_projec
         state_label="P1",
         case_type="NORMAL",
         temp=80.0,
-        press=200.0,
+        press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         phase="LIQUID",
         mass_flow=1000.0,
         composition_json={"WATER": 1.0},

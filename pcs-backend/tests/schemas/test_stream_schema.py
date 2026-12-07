@@ -91,7 +91,7 @@ def test_stream_state_point_base_accepts_minimal_valid():
         state_label="设计工况",
         case_type=StatePointCaseType.NORMAL,
         temp=50.0,
-        press=1000.0,
+        press=1.0,  # ⚠️ MPaG 表压
         phase="LIQUID",
         mass_flow=1000.0,
         composition_json={"7732-18-5": 1.0},
