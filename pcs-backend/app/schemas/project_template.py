@@ -115,6 +115,19 @@ class VersionSequenceConfig(BaseModel):
         default_factory=list,
         description="特殊后缀（如 ['R'] = Demolition P&IDs）",
     )
+    # ⚠️ **批 J 新增三项**（SUP-004 §3.5 的剩余可做项）⇒ ⇒ ⇒ **都有消费者**
+    # ⇒ ⇒ ⇒ （批 I 的教训：「写而不读」的死配置已经在 `p10_012` 清过一次）
+    sequence_name: str = Field(
+        default="STANDARD",
+        max_length=50,
+        description="版本序列名称（SUP-004 §3.5 · 默认 STANDARD）",
+    )
+    enable_as_built: bool = Field(
+        True, description="是否启用竣工版（AS_BUILT）"
+    )
+    enable_information_only: bool = Field(
+        True, description="是否启用信息参考版（INFORMATION_ONLY）"
+    )
 
 
 class ReversalRoleConfig(BaseModel):

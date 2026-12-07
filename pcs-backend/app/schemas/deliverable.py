@@ -54,7 +54,7 @@ class DeliverableResponse(BaseModel):
     )
     version_purpose: str
     # ⚠️ **当前版本的版本说明**（SUP-004 §4.1 `version_description`）
-    #    ⇒ 签发时随版本一起写入（`deliverable_versions.description` 的交付物侧副本）
+    #    ⇒ 签发时随版本一起写入（`deliverable_versions.version_description` 的交付物侧副本）
     version_description: str | None = None
     # ⚠️ **作废附记**（用户 2026-12-07 裁决 D-1：作废**不产生 X 版**）
     #    ⇒ 作废原因写这里 ⇒ ⇒ ⇒ 零版本行、审计可追
@@ -97,7 +97,9 @@ class DeliverableVersionResponse(BaseModel):
     deliverable_id: uuid.UUID
     rev: str
     version_purpose: str
-    description: str
+    #: ⚠️ **批 J 改名**（D-6）：`description` ⇒ `version_description`
+    #: （对齐 SUP-004 §4.3 · 与交付物侧同名）
+    version_description: str
     affected_status: str | None = None
     customer_approval_date: date | None = None
     created_at: datetime | None = None
@@ -128,7 +130,8 @@ class DeliverableSnapshotResponse(BaseModel):
     deliverable_id: uuid.UUID
     rev: str
     version_purpose: str
-    description: str
+    #: ⚠️ **批 J 改名**（D-6）：`description` ⇒ `version_description`
+    version_description: str
     doc_no: str
     # ⚠️ 同 `DeliverableResponse.sign_status`：声明成枚举 ⇒ 契约带词表（评审 #6）。
     sign_status: DeliverableSignStatus

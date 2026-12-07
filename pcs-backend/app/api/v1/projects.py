@@ -41,8 +41,10 @@ from app.schemas.project import (
     ProjectCreate,
     ProjectOut,
     ProjectStatusUpdate,
+    ProjectVersionSequenceOut,
     UnitSystemUpdate,
 )
+from app.services.deliverable_service import ProjectSequenceConfig
 from app.services.exceptions import WorkspaceNotFoundError
 from app.services.signature_matrix_service import SignatureMatrixService
 from app.services.user_project_service import UserProjectService, ensure_user_row
@@ -314,6 +316,46 @@ async def get_project(
             status=404,
         )
     return _to_out(record)
+
+
+@router.get(
+    "/{project_id}/version-sequence",
+    response_model=ProjectVersionSequenceOut,
+    summary="读项目级版本序列配置（SUP-004 §3.5）",
+)
+async def get_project_version_sequence(
+    project_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    user: Annotated[_Actor, Depends(current_actor)],
+) -> ProjectVersionSequenceOut:
+    """读项目级版本序列配置（**回显** · 批 J）。
+
+    ⚠️ **为什么必须有这个端点**：`projects.version_sequence_*` 在批 I 之前是
+    「写而不读」的死配置 ⇒ ⇒ ⇒ 批 J 新加的 `sequence_name` 若只写不读
+    ⇒ ⇒ ⇒ 又是死配置 ⇒ ⇒ ⇒ 所以给它一个**真的读点**。
+    """
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=project_id,
+        actor_roles=list(user.roles),
+    )
+    record = (
+        await db.execute(select(Project).where(Project.project_id == project_id))
+    ).scalar_one_or_none()
+    if record is None:
+        raise PcsError(
+            code="PROJECT_NOT_FOUND", message=f"Project not found: {project_id}",
+            status=404,
+        )
+    cfg = ProjectSequenceConfig.from_project(record)
+    return ProjectVersionSequenceOut(
+        project_id=project_id,
+        sequence_name=cfg.sequence_name,
+        allowed_purposes=list(cfg.allowed_purposes),
+        skip_alpha_versions=cfg.skip_alpha_versions,
+        special_suffixes=list(cfg.special_suffixes),
+        enable_as_built=cfg.enable_as_built,
+        enable_information_only=cfg.enable_information_only,
+    )
 
 
 @router.patch(

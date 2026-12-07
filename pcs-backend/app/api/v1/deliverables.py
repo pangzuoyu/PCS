@@ -251,7 +251,7 @@ async def get_deliverable_snapshot(
         deliverable_id=deliverable.deliverable_id,
         rev=version.rev,
         version_purpose=version.version_purpose,
-        description=version.description,
+        version_description=version.version_description,
         doc_no=deliverable.doc_no,
         # ⚠️ `.value`（PE-1）：`DeliverableSignStatus` 继承 `(str, Enum)` ⇒ 裸
         # str() 出来是 "DeliverableSignStatus.APPROVED" —— **枚举类名前缀**泄漏到
@@ -299,7 +299,8 @@ async def issue_deliverable(
         deliverable_id=deliverable_id,
         version_purpose=body.version_purpose,
         actor_user_id=actor.user_id,
-        description=body.description,
+        version_description=body.version_description,
+        rev=body.rev,
     )
     deliverable = await DeliverableService.get_or_404(db, deliverable_id=deliverable_id)
     return DeliverableIssueResponse(

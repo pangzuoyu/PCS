@@ -197,7 +197,13 @@ export const signFlowHandlers = [
     if (!isAuthed(request)) {
       return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
     }
-    const body = (await request.json()) as { version_purpose?: string; description?: string };
+    // ⚠️ **批 J 改名**（D-6）：`description` ⇒ `version_description`
+    //    ⇒ ⇒ ⇒ 且 `rev` 可选（手动指定版本代码 · SUP-004 §3.2）
+    const body = (await request.json()) as {
+      version_purpose?: string;
+      version_description?: string;
+      rev?: string;
+    };
     if (!body.version_purpose) {
       return HttpResponse.json(
         { code: 'VALIDATION_ERROR', message: 'version_purpose 必填' },
@@ -207,7 +213,8 @@ export const signFlowHandlers = [
     return HttpResponse.json({
       deliverable_id: String(params['deliverable_id']),
       version_id: `v-${Date.now()}`,
-      rev: 'C',
+      // ⚠️ 手动指定了版本代码 ⇒ 回显它（否则前端看不出「手动指定生效了」）
+      rev: body.rev ?? 'C',
       doc_no: 'CB-002',
       version_purpose: body.version_purpose,
       sign_status: 'PENDING',

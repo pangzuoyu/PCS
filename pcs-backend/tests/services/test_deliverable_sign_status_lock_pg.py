@@ -165,7 +165,7 @@ async def main():
                 deliverable_id=d.deliverable_id,
                 rev="1",
                 version_purpose="ISSUED_FOR_CHANGE",
-                description="变更单版本",
+                version_description="变更单版本",
                 record_snapshot_json={"record_count": 1},
                 signature_summary_json={"matrix_id": str(matrix.matrix_id), "steps": STEPS},
                 created_by=actor,

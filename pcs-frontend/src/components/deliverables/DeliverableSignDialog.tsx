@@ -111,7 +111,10 @@ export function DeliverableSignDialog({
   const [submitting, setSubmitting] = useState(false);
   // —— 签发 ——
   const [purpose, setPurpose] = useState<VersionPurpose>('ISSUED_FOR_CONSTRUCTION');
-  const [description, setDescription] = useState('');
+  // ⚠️ **批 J 改名**（D-6）：`description` ⇒ `version_description`
+  const [versionDescription, setVersionDescription] = useState('');
+  // ⚠️ **手动指定版本代码**（SUP-004 §3.2 · 批 J）⇒ 留空 = 自动递增
+  const [rev, setRev] = useState('');
   // —— 签署 ——
   const [showReason, setShowReason] = useState(false);
   const [reason, setReason] = useState('');
@@ -139,7 +142,8 @@ export function DeliverableSignDialog({
     setReason('');
     setReasonRequired(false);
     setPurpose('ISSUED_FOR_CONSTRUCTION');
-    setDescription('');
+    setVersionDescription('');
+    setRev('');
     setProxyForm({
       file_path: '',
       file_name: '',
@@ -164,7 +168,10 @@ export function DeliverableSignDialog({
     try {
       const body: DeliverableIssueRequest = {
         version_purpose: purpose,
-        description,
+        version_description: versionDescription,
+        // ⚠️ 留空 ⇒ **不传该字段**（自动递增）⇒ ⇒ ⇒ 别传空串
+        //    （空串会被后端校验器判成「语法非法」⇒ 409）。
+        ...(rev.trim() ? { rev: rev.trim() } : {}),
       };
       await deliverablesApi.issue(deliverable.deliverable_id, body);
       onDone();
@@ -280,12 +287,25 @@ export function DeliverableSignDialog({
           <div>
             <Typography.Text strong>版本说明</Typography.Text>
             <Input.TextArea
-              data-testid="issue-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              data-testid="issue-version-description"
+              value={versionDescription}
+              onChange={(e) => setVersionDescription(e.target.value)}
               placeholder="可选 —— 留空则用默认文案"
               rows={3}
             />
+          </div>
+          <div>
+            <Typography.Text strong>版本代码（可选）</Typography.Text>
+            <Input
+              data-testid="issue-rev"
+              value={rev}
+              onChange={(e) => setRev(e.target.value)}
+              placeholder="留空 = 自动递增（如填 5 则本版为 Rev 5）"
+              maxLength={20}
+            />
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              手动指定的版本代码必须落在有效序列内（不重复、不回退），否则后端拒绝
+            </Typography.Text>
           </div>
           <Button
             type="primary"

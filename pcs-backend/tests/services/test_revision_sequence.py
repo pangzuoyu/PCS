@@ -24,10 +24,13 @@ from app.services.revision_sequence import (
     ALPHA_PURPOSES,
     FORMAL_PURPOSES,
     INFO_MARKER,
+    InvalidRevCodeError,
     RevisionSequenceError,
+    RevNotInSequenceError,
     is_alpha_purpose,
     next_rev,
     parse_rev,
+    validate_manual_rev,
 )
 
 pytestmark = pytest.mark.unit
@@ -234,6 +237,184 @@ def test_special_suffix_does_not_break_the_numeric_high_water():
             "1R",
             ["1R"],
             version_purpose="ISSUED_FOR_USE",
+            special_suffixes=("R",),
+        )
+        == "2R"
+    )
+
+
+# ---------------------------------------------------------------------------
+# validate_manual_rev（批 J · TODO-255 续 · SUP-004 §3.2「手动指定」+ §5.1）
+# ---------------------------------------------------------------------------
+
+
+def test_manual_rev_accepts_the_next_numeric_rev():
+    """⚠️ **基本形状**：手动指定「下一个」⇒ 放行（⇒ ⇒ ⇒ 允许跳号）。"""
+    assert (
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="ISSUED_FOR_USE",
+            requested="2",
+        )
+        == "2"
+    )
+
+
+def test_manual_rev_allows_skipping_numbers():
+    """⚠️ **允许跳号**（自定口径 2）⇒ ⇒ ⇒ 手动指定 `5` 可以。"""
+    assert (
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="ISSUED_FOR_USE",
+            requested="5",
+        )
+        == "5"
+    )
+
+
+def test_manual_rev_rejects_an_already_used_code():
+    """⚠️ **不允许重复** ⇒ ⇒ ⇒ 409 `VERSION_CODE_NOT_IN_SEQUENCE`。"""
+    with pytest.raises(RevNotInSequenceError):
+        validate_manual_rev(
+            "2",
+            ["1", "2"],
+            version_purpose="ISSUED_FOR_USE",
+            requested="2",
+        )
+
+
+def test_manual_rev_rejects_going_backwards():
+    """⚠️ **不允许回退**（自定口径 2）⇒ ⇒ ⇒ 当前 `2` 时不许指定 `1`。"""
+    with pytest.raises(RevNotInSequenceError):
+        validate_manual_rev(
+            "2",
+            ["1", "2"],
+            version_purpose="ISSUED_FOR_USE",
+            requested="1",
+        )
+
+
+def test_manual_rev_rejects_empty_string():
+    """⚠️ 空 ⇒ ⇒ ⇒ 409 `VERSION_CODE_INVALID`（语法层）。"""
+    with pytest.raises(InvalidRevCodeError):
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="ISSUED_FOR_USE",
+            requested="   ",
+        )
+
+
+def test_manual_rev_rejects_garbage_shape():
+    """⚠️ 不合法形状 ⇒ ⇒ ⇒ 409 `VERSION_CODE_INVALID`（**不是**「不在序列」）。"""
+    with pytest.raises(InvalidRevCodeError):
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="ISSUED_FOR_USE",
+            requested="rev-7",
+        )
+
+
+def test_manual_rev_rejects_multi_letter_alpha_code():
+    """⚠️ 字母段**只能单字母**（`AB` 非法）⇒ ⇒ ⇒ 语法错。"""
+    with pytest.raises(InvalidRevCodeError):
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="INTERNAL_REVIEW",
+            requested="AB",
+        )
+
+
+def test_manual_rev_rejects_numeric_code_for_development_purpose():
+    """⚠️ **段必须与目的匹配**（自定口径 1）⇒ 开发类目的不许填纯数字。"""
+    with pytest.raises(RevNotInSequenceError):
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="INTERNAL_REVIEW",
+            requested="2",
+        )
+
+
+def test_manual_rev_rejects_alpha_code_for_formal_purpose():
+    """⚠️ 反向：正式类目的不许填字母。"""
+    with pytest.raises(RevNotInSequenceError):
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="ISSUED_FOR_USE",
+            requested="C",
+        )
+
+
+def test_manual_rev_accepts_alpha_code_for_development_purpose():
+    """⚠️ 开发类目的 + 字母段 ⇒ 放行（可手动指定 `C` 跳过 `B`）。"""
+    assert (
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="INTERNAL_REVIEW",
+            requested="C",
+        )
+        == "C"
+    )
+
+
+def test_information_only_requires_the_info_marker():
+    """⚠️ 信息参考目的 ⇒ 版本代码**必须带 `-INFO`**。"""
+    with pytest.raises(RevNotInSequenceError):
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="INFORMATION_ONLY",
+            requested="2",
+        )
+
+
+def test_information_only_must_not_change_the_base_rev():
+    """⚠️ 信息参考「不改变版本号」⇒ base 必须等于当前版本。"""
+    assert (
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="INFORMATION_ONLY",
+            requested="1-INFO",
+        )
+        == "1-INFO"
+    )
+    with pytest.raises(RevNotInSequenceError):
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="INFORMATION_ONLY",
+            requested="2-INFO",
+        )
+
+
+def test_manual_rev_rejects_special_suffix_when_project_has_none():
+    """⚠️ 项目**没配**特殊后缀 ⇒ 带后缀的写法不被接受
+    （`1R` 会被解析成「数字 + 尾字母」⇒ 与正式类的「纯数字」判据冲突 ⇒ 拒）。"""
+    with pytest.raises(RevNotInSequenceError):
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="ISSUED_FOR_USE",
+            requested="1R",
+        )
+
+
+def test_manual_rev_accepts_configured_special_suffix():
+    """⚠️ 项目配了 `R` ⇒ `1R` 放行。"""
+    assert (
+        validate_manual_rev(
+            "1",
+            ["1"],
+            version_purpose="ISSUED_FOR_USE",
+            requested="2R",
             special_suffixes=("R",),
         )
         == "2R"

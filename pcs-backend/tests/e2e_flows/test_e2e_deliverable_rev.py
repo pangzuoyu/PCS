@@ -42,7 +42,7 @@ async def test_wf_path_02_issuing_a_new_rev_bumps_the_version(
 
     issued = await e2e_client.post(
         f"/api/v1/deliverables/{deliverable_id}/issue",
-        json={"version_purpose": "ISSUED_FOR_DESIGN", "description": "E2E 场景签发"},
+        json={"version_purpose": "ISSUED_FOR_DESIGN", "version_description": "E2E 场景签发"},
         headers=headers,
     )
     assert issued.status_code in (200, 201), (
@@ -101,7 +101,7 @@ async def test_wf_path_03_proxy_customer_approval_records_who_recorded_it(
     # **409 `DELIVERABLE_ALREADY_ISSUED`**（每种目的只能有一个版本）
     issued = await e2e_client.post(
         f"/api/v1/deliverables/{deliverable_id}/issue",
-        json={"version_purpose": "CUSTOMER_REVIEW", "description": "E2E 代录场景"},
+        json={"version_purpose": "CUSTOMER_REVIEW", "version_description": "E2E 代录场景"},
         headers=issuer,
     )
     assert issued.status_code in (200, 201), (
