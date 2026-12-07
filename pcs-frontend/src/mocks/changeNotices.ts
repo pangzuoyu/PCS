@@ -31,6 +31,16 @@ const statuses = new Map<string, string>();
 /** 记录主键 → 已开着的变更单（mock 内存态；作废后删掉）。 */
 const openNotices = new Map<string, ChangeNoticeOpenResponse>();
 
+/**
+ * 记录主键 → **已关闭**（已作废）的变更单（mock 内存态）。
+ *
+ * ⚠️ **为什么要有这张表**（批 F · 用户裁决「统一成 409」）：后端把
+ * 「有单但已关闭」与「竞态窗口」**统一成 409 `CHANGE_NOTICE_ALREADY_CLOSED`**，
+ * 只有「**从来没有**变更单」才 404 ⇒ ⇒ ⇒ mock 若一律返 404 ⇒ **与后端不同形**
+ * ⇒ ⇒ ⇒ 前端测不出「单已关」与「单不存在」的区别。
+ */
+const closedNotices = new Map<string, ChangeNoticeOpenResponse>();
+
 const PROJECT_ID = '00000000-0000-0000-0000-000000000001';
 
 function isAuthed(request: Request): boolean {
@@ -113,8 +123,15 @@ export const changeNoticeHandlers = [
     const key = `${recordType}:${recordId}`;
     const existing = openNotices.get(key);
     if (!existing) {
+      // ⚠️ **与后端同口径**（批 F）：有单但**已关闭** ⇒ 409；从来没有 ⇒ 404
+      if (closedNotices.has(key)) {
+        return HttpResponse.json(
+          { code: 'CHANGE_NOTICE_ALREADY_CLOSED', message: '变更单已关闭，没有开着的变更单可作废' },
+          { status: 409 },
+        );
+      }
       return HttpResponse.json(
-        { code: 'CHANGE_NOTICE_NOT_FOUND', message: '该记录没有开着的变更单' },
+        { code: 'CHANGE_NOTICE_NOT_FOUND', message: '该记录没有变更单' },
         { status: 404 },
       );
     }
@@ -126,6 +143,7 @@ export const changeNoticeHandlers = [
       );
     }
     openNotices.delete(key);
+    closedNotices.set(key, existing);
     const cancelled: ChangeNoticeCancelResponse = {
       deliverable_id: existing.deliverable_id ?? '',
       doc_no: existing.doc_no ?? '',
@@ -178,6 +196,8 @@ export const changeNoticeHandlers = [
       title: notice.title,
     };
     openNotices.set(`${recordType}:${recordId}`, open);
+    // ⚠️ 新单**取代**旧单 ⇒ 「已关闭」标记失效（与后端「只认当前开着的单」同形）
+    closedNotices.delete(`${recordType}:${recordId}`);
     return HttpResponse.json(notice);
   }),
 ];
