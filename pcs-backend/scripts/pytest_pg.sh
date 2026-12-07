@@ -121,7 +121,27 @@ if [ "${collected:-0}" -eq 0 ]; then
 fi
 
 # ③ 正式执行；输出里必须有「至少 1 passed」，且**不能有 skip**
-out="$(uv run pytest -m "$PG_PYTEST_MARK" -q 2>&1)" || { echo "$out"; exit 1; }
+#
+# ⚠️ **挂墙钟超时**（TODO-251）—— 挂死必须变成**红灯**，不是无限等待。
+# ⇒ 起因：Redis 抖动 ⇒ ws 用例的接收（当时无界）永久挂起 ⇒ 整条车道挂死
+#   ⇒ ⇒ ⇒ 批末闸门「跑不完」⇒ 「车道绿不绿」**不可判定**。
+# ⇒ 这里加的是**兜底**：真正的修法是「接收端有界」（见
+#   `tests/api/v1/test_ws_notifications.py::_receive_json_with_timeout`）。
+# ⇒ ⚠️ `timeout` 的 TERM 会**连带**杀掉 `uv run` 的 pytest 子进程（实测无残留）
+#   ⇒ ⇒ ⇒ 车道不会在超时后留下一个还占着库的孤儿进程。
+# ⇒ 正常一轮 **~70s** ⇒ 默认 600s = **8 倍余量** ⇒ 不会误杀。
+PG_LANE_TIMEOUT="${PG_LANE_TIMEOUT:-600}"
+set +e
+out="$(timeout --signal=TERM --kill-after=30 "$PG_LANE_TIMEOUT" \
+        uv run pytest -m "$PG_PYTEST_MARK" -q 2>&1)"
+rc=$?
+set -e
+if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+  echo "FAIL: PG 车道挂死（墙钟超时 ${PG_LANE_TIMEOUT}s）⇒ ⇒ ⇒ 不可判定 ⇒ ⇒ ⇒ 判红" >&2
+  echo "$out"
+  exit 1
+fi
+[ "$rc" -ne 0 ] && { echo "$out"; exit 1; }
 echo "$out"
 if ! echo "$out" | grep -qE '[1-9][0-9]* passed'; then
   echo "FAIL: PG 车道没有实际执行任何测试（全部 skip？）" >&2
