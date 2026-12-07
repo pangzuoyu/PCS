@@ -17,7 +17,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Protocol
+from typing import Any
 
 from app.models.enums import StreamPhase
 from app.services.conflict_types import Conflict, ConflictLevel, ConflictReport
@@ -38,13 +38,6 @@ __all__ = [
 ]
 
 
-class _StreamLike(Protocol):
-    """最小输入契约：含 .cas + .tag 命名属性即可。"""
-
-    cas: str | None
-    tag: str
-
-
 class ConflictResolver:
     """三级冲突检测引擎。无状态（class 直接用，无需注入）。"""
 
@@ -62,20 +55,22 @@ class ConflictResolver:
     def resolve_batch(
         self,
         streams: list[ParsedStream],
-        *,
-        block_on_error: bool = True,
     ) -> ConflictReport:
         """批量检测，返回分级报告。
 
-        block_on_error 仅控制是否抛错（默认 True：发现 BLOCK 立即 raise，
-        供 SIM-10 导入预览用；False：caller 自己看 has_blocks 决策）。
+        ⚠️ **本方法不拦**（TODO-246 · 批 J）：返回**完整**报告 ⇒
+        **由 caller 决定**要不要拦（`StreamService.create` 看 `has_blocks` ⇒
+        抛 `SIM_STREAM_BLOCKED`）。
+
+        ⇒ ⇒ ⇒ 此前这里有个 `block_on_error` 开关，**三个入口全是 no-op**
+        （收了不用）⇒ ⇒ ⇒ 调用方以为「不传就拦 / 传了就拦」，实际两种一样
+        ⇒ ⇒ ⇒ **本批删掉它**（TODO-246 建议 ①）⇒ ⇒ ⇒ 拦截点只剩**显式**的两处：
+        `StreamService.create`（流级）与 `ImportService.commit_proii_stateful`
+        （PRO/II 级）⇒ ⇒ ⇒ 两者都**看得见**自己抛的是什么码。
         """
         report = ConflictReport()
         for s in streams:
             self._check_stream(s, report)
-            if block_on_error and report.has_blocks:
-                # 不抛错但 break——caller 一次性看完整 BLOCK 列表
-                continue
         return report
 
     def resolve_state_points(
@@ -83,18 +78,17 @@ class ConflictResolver:
         state_points: list[ParsedStatePoint],
         *,
         parent_streams: list[str],
-        block_on_error: bool = True,
     ) -> ConflictReport:
         """状态点级冲突检测（spec V1.6 §3.2.2 + §3.4）。
 
         parent_streams 是已落库 stream_name 列表（供 SIM-SV04 孤儿检测）。
+
+        ⚠️ **不拦**（同 `resolve_batch` 的口径）⇒ 由 caller 看 `has_blocks`。
         """
         report = ConflictReport()
         seen_keys: set[tuple[str, str]] = set()
         for sp in state_points:
             self._check_state_point(sp, parent_streams, seen_keys, report)
-            if block_on_error and report.has_blocks:
-                continue
         return report
 
     # -----------------------------------------------------------------
@@ -108,7 +102,6 @@ class ConflictResolver:
         inp_text: str,
         out_text: str | None = None,
         out_sections: Mapping[str, Any] | None = None,
-        block_on_error: bool = True,
     ) -> ConflictReport:
         """PRO/II .inp + .out 双文件交叉校验（spec V1.6 §4.3 + §4.4 · 22 条）。
 
@@ -123,7 +116,9 @@ class ConflictResolver:
           只跑 PR-V 侧与不需要 out 的 PRX 侧）。
         - `parsed` = `parse_proii_files()` 的**合并**结果（inp 侧结构化 + out 侧零流量/收敛）。
 
-        ⚠️ `block_on_error` 仍是 **no-op**（三个入口都如此 ⇒ 已登记 TODO，本批不改语义）。
+        ⚠️ **本方法不拦**（同 `resolve_batch` 的口径）⇒ ⇒ ⇒ 预览要**看得见** BLOCK
+        ⇒ ⇒ ⇒ 真正的拦截在 `ImportService.commit_proii_stateful`（读 preview 时
+        存下的 `conflict_report` ⇒ blocks 非空 ⇒ 拒 ⇒ 用户裁决 D-5）。
         """
         ctx = ProiiRuleContext(
             inp_text=inp_text,

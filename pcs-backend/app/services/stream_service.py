@@ -250,7 +250,7 @@ class StreamService:
         data = payload.model_dump(exclude={"project_id", "workspace_id"})
         # 物性补全 + 冲突检测
         parsed = _to_parsed_stream(data, tag=payload.stream_name)
-        report = ConflictResolver().resolve_batch([parsed], block_on_error=False)
+        report = ConflictResolver().resolve_batch([parsed])
         if report.has_blocks:
             # 取首条 BLOCK 消息作为错误 message
             first = report.blocks[0]
@@ -448,7 +448,7 @@ class StreamService:
         # 合并后再做物性补全 + 冲突检测（用最新 effective 值）
         merged = {**StreamService._to_dict(stream), **data}
         parsed = _to_parsed_stream(merged, tag=merged.get("stream_name", stream.stream_name))
-        report = ConflictResolver().resolve_batch([parsed], block_on_error=False)
+        report = ConflictResolver().resolve_batch([parsed])
         if report.has_blocks:
             first = report.blocks[0]
             raise PcsError(
@@ -721,7 +721,7 @@ class StreamService:
             data, stream_name=stream.stream_name
         )
         report = ConflictResolver().resolve_state_points(
-            [parsed], parent_streams=[stream.stream_name], block_on_error=False
+            [parsed], parent_streams=[stream.stream_name]
         )
         if report.has_blocks:
             first = report.blocks[0]
@@ -805,7 +805,7 @@ class StreamService:
             state_point_id=str(sp.state_point_id),
         )
         report = ConflictResolver().resolve_state_points(
-            [parsed], parent_streams=[stream.stream_name], block_on_error=False
+            [parsed], parent_streams=[stream.stream_name]
         )
         if report.has_blocks:
             first = report.blocks[0]

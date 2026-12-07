@@ -558,6 +558,37 @@ def _out_component_names(ctx: ProiiRuleContext) -> set[str]:
     return {str(r.get("name", "")).strip().upper() for r in rows if r.get("name")}
 
 
+# ---------------------------------------------------------------------------
+# `Conflict.unit_id` 的填充（TODO-246 · 批 J）
+# ---------------------------------------------------------------------------
+# ⚠️ **口径**：`unit_id` = 该冲突**归属的单元 uid**（`.inp` 的 UNIT OPERATIONS 段）。
+# ⇒ ⇒ ⇒ **只有当归属唯一时才填**（多单元产出/消费同一物流 ⇒ 填不出来 ⇒ `None`）
+# ⇒ ⇒ ⇒ **不猜**（猜一个 ⇒ 客户端按它定位会指错单元 ⇒ 比 `null` 更坏）。
+# ⇒ ⇒ ⇒ **流级/文件级冲突（PRX-V01 组分不一致）本就没有单元** ⇒ `None` 是对的。
+
+
+def _unique_unit_producing(ctx: ProiiRuleContext, tag: str) -> str | None:
+    """物流 tag → **产出**它的唯一单元 uid（多产出者 ⇒ None）。"""
+    target = tag.strip().upper()
+    owners = [
+        unit.uid
+        for unit in _inp_units(ctx.inp_text).values()
+        if target in {p.upper() for p in unit.products}
+    ]
+    return owners[0] if len(owners) == 1 else None
+
+
+def _unique_unit_consuming(ctx: ProiiRuleContext, tag: str) -> str | None:
+    """物流 tag → **消费**它的唯一单元 uid（多消费者 ⇒ None）。"""
+    target = tag.strip().upper()
+    owners = [
+        unit.uid
+        for unit in _inp_units(ctx.inp_text).values()
+        if target in {f.upper() for f in unit.feeds}
+    ]
+    return owners[0] if len(owners) == 1 else None
+
+
 def _rule_prx_v01(ctx: ProiiRuleContext, report: ConflictReport) -> None:
     """PRX-V01：`.inp` 组分与 `.out` COMPONENT DATA 一致。"""
     out_names = _out_component_names(ctx)
@@ -611,12 +642,18 @@ def _rule_prx_v02(ctx: ProiiRuleContext, report: ConflictReport) -> None:
                     f"偏差超过 1%"
                 ),
                 stream_name=tag,
+                unit_id=_unique_unit_consuming(ctx, tag),
                 field="mass_flow_kg_h",
             ))
 
 
 def _rule_prx_v03(ctx: ProiiRuleContext, report: ConflictReport) -> None:
-    """PRX-V03：`.inp` 单元操作与 `.out` UNIT SUMMARY 一致（双向）。"""
+    """PRX-V03：`.inp` 单元操作与 `.out` UNIT SUMMARY 一致（双向）。
+
+    ⚠️ **逐单元一条冲突**（批 J · TODO-246）⇒ ⇒ ⇒ `unit_id` 能填上
+    ⇒ ⇒ ⇒ 客户端可直接定位到「哪个单元对不上」（此前是**一条聚合冲突**
+    ⇒ ⇒ ⇒ `unit_id` 只能为空）。
+    """
     out_units = ctx.out("unit_summary_index") or {}
     if not out_units:
         return
@@ -624,20 +661,20 @@ def _rule_prx_v03(ctx: ProiiRuleContext, report: ConflictReport) -> None:
         uid: unit.type
         for uid, unit in _inp_units(ctx.inp_text).items()
     }
-    missing = sorted(set(inp_units) - set(out_units))
-    if missing:
+    for uid in sorted(set(inp_units) - set(out_units)):
         report.add(Conflict(
             level=ConflictLevel.WARN,
             code="PRX-V03",
-            message=f".out UNIT SUMMARY 缺这些单元：{','.join(missing)}",
+            message=f".out UNIT SUMMARY 缺单元 {uid}",
+            unit_id=uid,
             field="unit_ops",
         ))
-    extra = sorted(set(out_units) - set(inp_units))
-    if extra:
+    for uid in sorted(set(out_units) - set(inp_units)):
         report.add(Conflict(
             level=ConflictLevel.WARN,
             code="PRX-V03",
-            message=f".out UNIT SUMMARY 多出这些单元：{','.join(extra)}",
+            message=f".out UNIT SUMMARY 多出单元 {uid}",
+            unit_id=uid,
             field="unit_ops",
         ))
 
@@ -681,6 +718,7 @@ def _rule_prx_v05(ctx: ProiiRuleContext, report: ConflictReport) -> None:
                 code="PRX-V05",
                 message=f".out 物流 {tag} 缺 {','.join(missing)}",
                 stream_name=tag,
+                unit_id=_unique_unit_producing(ctx, tag),
                 field="streams",
             ))
 
@@ -693,6 +731,7 @@ def _rule_prx_v06(ctx: ProiiRuleContext, report: ConflictReport) -> None:
             code="PRX-V06",
             message=f"物流 {tag} 已标记 zero_flow=True",
             stream_name=tag,
+            unit_id=_unique_unit_producing(ctx, tag),
             field="zero_flow",
         ))
 
