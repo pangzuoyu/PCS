@@ -8678,6 +8678,45 @@
         "test-ratchet",
         "fail-closed"
       ]
+    },
+    {
+      "id": "bug-2301",
+      "timestamp": "2026-12-08T00:40:00+08:00",
+      "severity": "high",
+      "error_message": "迁移 `p10_012` 在**四个真库**上 `alembic upgrade head` 全炸：`AttributeError: module 'alembic.op' has no attribute 'Column'`⇒ ⇒ ⇒ 而**单测全绿**（默认车道 6565 passed）",
+      "file": "pcs-backend/alembic/versions/p10_012_version_sequence_config_and_description.py",
+      "root_cause": "迁移里写的是 `op.Column(\"version_sequence_special_suffixes\", JSONB, …)`⇒ ⇒ ⇒ **alembic 的 `op` 上没有 `Column`**（`op` 只有 `add_column` / `drop_column` / `execute` …）⇒ ⇒ ⇒ **列构造器是 `sa.Column`**⇒ ⇒ ⇒ 这个 AttributeError 只在**真跑**时抛⇒ ⇒ ⇒ **两道盲区叠在一起**：① **单测不碰迁移**（内存 SQLite 从 ORM metadata 建表 ⇒ CLAUDE.md 说的漂移盲区）② **本仓对这条迁移的断言全是静态的**（读源码 / 走 AST）⇒ ⇒ ⇒ **AST 看不见「调用了一个不存在的 API」** ⇒ ⇒ ⇒ 静态断言全绿",
+      "fix": "① 迁移改 `sa.Column` / `sa.String(length=200)` / `sa.Text`（`import sqlalchemy as sa`）⇒ ⇒ ⇒ 另加**三条 `COMMENT ON COLUMN`**（与 ORM 的 `comment=` 逐字相同⇒ ⇒ ⇒ 因为 `alembic check` **不比列注释**）；② ⚠️ **新增运行时棘轮**（`tests/alembic/test_p10_012_*.py`）：`upgrade()` / `downgrade()` **真跑一遍**（用一个假 `op` 录参数）⇒ ⇒ ⇒ **任何不存在的 API 都在调用那一刻抛 AttributeError**⇒ ⇒ ⇒ 静态断言抓「写错名字」，运行时断言抓「调不存在的 API」⇒ ⇒ ⇒ 两者并存；③ 另加一条 **AST** 判据（`op.Column` 属性访问）⇒ 报错直白（⚠️ 走 AST 而不是 grep ⇒ 否则迁移**注释里**写着「`op.Column` 会炸」也判红）；④ **变异自证**：把 `sa.Column` 改回 `op.Column` ⇒ ⇒ ⇒ **2 例红**（运行时 + AST）⇒ ⇒ ⇒ 改回后 12 例绿；⑤ ⚠️ **四库各独立进程**跑 `alembic upgrade head` + `alembic check` + **直查库**⇒ ⇒ ⇒ 4 库 revision = `p10_012` · 三列齐全 · 旧词表 0 行残留",
+      "fix_commit": "de9984c",
+      "tags": [
+        "alembic",
+        "migration",
+        "op-column",
+        "sa-column",
+        "runtime-ratchet",
+        "ast-assert",
+        "drift-blind-spot",
+        "batch-i",
+        "todo-255"
+      ]
+    },
+    {
+      "id": "bug-2302",
+      "timestamp": "2026-12-08T00:20:00+08:00",
+      "severity": "medium",
+      "error_message": "`test_second_purpose_gets_rev_two` 断言 `rev == \"2\"` ⇒ ⇒ ⇒ 实际 `\"1A\"`⇒ ⇒ ⇒ `AssertionError: assert '1A' == '2'`",
+      "file": "pcs-backend/tests/api/v1/test_deliverable_issue.py",
+      "root_cause": "**用例没坏，是口径变了**：批 I 引入「**目的 → rev 类**」映射（SUP-004 §3.2 + 计划 §三）⇒ ⇒ ⇒ 正式版 `1` 之后的**开发类**版本是 `1A`（数字 + Alpha 后缀）⇒ ⇒ ⇒ 而旧用例钉的是**批 I 之前的纯数字 +1** 口径（那时没有「开发类」这个 rev 类 ⇒ 任何目的都 +1）⇒ ⇒ ⇒ ⚠️ **这个用例是 6 处引用的语义锚点**（`deliverable_service.py` 的注释 · `test_deliverable_reissue_state_gate.py` · `docs/solutions/workflow-patterns/new-guard-must-not-steal-existing-error-code.md` · 批 H 计划 · 台账 · 归档正文）⇒ ⇒ ⇒ **改它要分清两件事**：**语义**（「不同版本目的 ⇒ 不同版本 ⇒ rev 递增，不是覆盖」）**继续有效**；**字面值**（`2`）**该换成新口径**",
+      "fix": "① **原用例的第二个目的改成正式类**（`ISSUED_FOR_USE`）⇒ ⇒ ⇒ 「rev 递增 = 数字段 +1」的语义与**名字**（`…gets_rev_two`）**同时保住**⇒ ⇒ ⇒ 6 处引用**不用改**；② **另加**一条用例钉新形状（`test_development_purpose_after_formal_gets_alpha_suffix_rev` ⇒ `1A`）⇒ ⇒ ⇒ **覆盖率不降**（旧口径 + 新口径各有一条）；③ 两条用例的 docstring 写清**为什么第二个目的必须是正式类**⇒ ⇒ ⇒ 下一个人不会又把目的改回开发类",
+      "fix_commit": "de9984c",
+      "tags": [
+        "test-contract",
+        "rev-sequence",
+        "alpha-suffix",
+        "semantic-anchor",
+        "batch-i",
+        "todo-255"
+      ]
     }
   ]
 }
