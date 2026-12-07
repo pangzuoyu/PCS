@@ -63,7 +63,11 @@ import {
 } from "./seed/streams";
 import { seedAssets } from "./seed/config";
 import { seedChecklist, seedWorkspaces } from "./seed/workspaces";
-import { seedProjects, seedUserProjects } from "./seed/projects";
+import {
+  seedProjects,
+  seedProjectVersionSequence,
+  seedUserProjects,
+} from "./seed/projects";
 import { seedDeliverables, seedWorkflowProgress } from "./seed/deliverables";
 import {
   SCENARIO,
@@ -1475,6 +1479,25 @@ export const handlers = [
       );
     }
     return HttpResponse.json(row);
+  }),
+
+  // ⚠️ **版本序列回显**（批 K · K-2）—— `sequence_name` 的**前端读点**
+  //   （批 I 清过一次「写而不读」的死配置 ⇒ ⇒ ⇒ 不许再犯）。
+  // ⇒ ⇒ ⇒ 形状照抄契约 `ProjectVersionSequenceOut`（漂移棘轮盯着）。
+  http.get("/api/v1/projects/:project_id/version-sequence", ({ request, params }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const row =
+      createdProjects.find((p) => p.project_id === params.project_id) ??
+      seedProjects.find((p) => p.project_id === params.project_id);
+    // ⚠️ **命中不到 ⇒ 404**（与真端点同形）⇒ ⇒ 否则「选了一个不存在的项目」
+    //   在 mock 通道里看不出来。
+    if (!row) {
+      return HttpResponse.json(
+        { code: "PROJECT_NOT_FOUND", message: `Project not found: ${params.project_id}` },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({ ...seedProjectVersionSequence, project_id: params.project_id });
   }),
 
   // === PMS / BEDD（P10-H · T2 · TODO-195）===
