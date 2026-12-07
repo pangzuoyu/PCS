@@ -116,6 +116,62 @@ def test_unknown_stdpres_falls_back_to_kpa_with_warning():
 
 
 # ---------------------------------------------------------------------------
+# 批 K（K-5）：`.out` 兜底 —— `.inp` 缺 STDPRES 时查 `.out`
+# ---------------------------------------------------------------------------
+
+
+def test_out_text_is_used_when_inp_has_no_stdpres():
+    """⚠️ **兜底**：`.inp` 没有 `STDPRES=` ⇒ ⇒ ⇒ 查 `.out`（它回显 DIMENSION 行）。
+
+    ⚠️ 实测 `sample/dmc.out:71` ⇒ `DIMENSION METRIC, STDTEMP=0, STDPRES=1.03323`
+    ⇒ ⇒ ⇒ `.inp` 漏写声明时**不必**回落 kPa（否则压力错约 98 倍）。
+    """
+    factor, unit, warning = _resolve_inp_pressure_unit(
+        "   DIMENSION METRIC",
+        "  DIMENSION METRIC, STDTEMP=0, STDPRES=1.03323\n",
+    )
+    assert unit == "KG/CM2"
+    assert factor == _KGCM2_TO_PA
+    assert warning is None
+
+
+def test_inp_stdpres_wins_over_out_text():
+    """⚠️ **优先级**：`.inp` 有声明 ⇒ ⇒ ⇒ `.out` **不覆盖**（`.inp` 才是源文件）。"""
+    factor, unit, warning = _resolve_inp_pressure_unit(
+        "   DIMENSION METRIC, STDTEMP=0, STDPRES=101.325",
+        "  DIMENSION METRIC, STDTEMP=0, STDPRES=1.03323\n",
+    )
+    assert unit == "KPA"
+    assert factor == 1000.0
+    assert warning is None
+
+
+def test_neither_inp_nor_out_has_stdpres_warns_about_both():
+    """⚠️ 两边都没有 ⇒ ⇒ ⇒ 回落 kPa + 警告（警告里**点出两边都查过**）。"""
+    factor, unit, warning = _resolve_inp_pressure_unit(
+        "   DIMENSION METRIC",
+        "RUN STATISTICS\n",
+    )
+    assert unit == "KPA"
+    assert factor == 1000.0
+    assert warning is not None
+    assert "`.inp`" in warning and "`.out`" in warning
+
+
+def test_out_text_does_not_rescue_an_unrecognisable_stdpres():
+    """⚠️ **反例**：`.inp` 的 STDPRES 认不出 ⇒ ⇒ ⇒ 不拿 `.out` 顶替
+    （`.out` 回显的是**同一个**声明 ⇒ 认不出还是认不出 ⇒ 不猜）。"""
+    factor, unit, warning = _resolve_inp_pressure_unit(
+        "   DIMENSION METRIC, STDPRES=7.77",
+        "  DIMENSION METRIC, STDPRES=7.77\n",
+    )
+    assert unit == "KPA"
+    assert factor == 1000.0
+    assert warning is not None
+    assert "7.77" in warning
+
+
+# ---------------------------------------------------------------------------
 # 换算真的落到 stream 上
 # ---------------------------------------------------------------------------
 
@@ -185,3 +241,24 @@ def test_parse_proii_files_warns_when_unit_unknown(tmp_path: Path):
     assert result.pressure_unit == "KPA"
     assert result.streams["S3"].pressure_pa == 40.0 * 1000.0
     assert any("STDPRES" in w for w in result.warnings)
+
+
+def test_parse_proii_files_falls_back_to_out_dimension(tmp_path: Path):
+    """⚠️ **端到端（批 K · K-5）**：`.inp` 缺 STDPRES ⇒ `.out` 回显 DIMENSION
+    ⇒ ⇒ ⇒ 单位照样认得出（kg/cm²）⇒ ⇒ ⇒ 压力**不**回落 kPa。"""
+    inp = tmp_path / "u3.inp"
+    out = tmp_path / "u3.out"
+    inp.write_text(
+        _STREAM_INP.replace(", STDTEMP=0, STDPRES=1.03323", ""),
+        encoding="utf-8",
+    )
+    out.write_text(
+        "  DIMENSION METRIC, STDTEMP=0, STDPRES=1.03323\n" + _OUT_TEXT,
+        encoding="utf-8",
+    )
+
+    result = parse_proii_files(inp, out)
+
+    assert result.pressure_unit == "KG/CM2"
+    assert result.streams["S3"].pressure_pa == 40.0 * _KGCM2_TO_PA
+    assert not [w for w in result.warnings if "STDPRES" in w]

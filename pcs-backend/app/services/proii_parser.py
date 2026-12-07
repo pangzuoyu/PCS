@@ -316,8 +316,9 @@ def parse_proii_files(inp_path: Path | str, out_path: Path | str) -> ProiiParseR
     components = _parse_components(inp_text)
     # ⚠️ **压力单位**（TODO-247 · 批 J）：`.inp` 的 `PRESSURE=` 不带单位
     # ⇒ ⇒ ⇒ 单位由 `DIMENSION … STDPRES=` 的数值反推 ⇒ ⇒ ⇒ 缺声明 ⇒ 回落 kPa + 警告。
+    # ⚠️ **批 K（K-5）**：`.inp` 没有 STDPRES 时**查 `.out`**（`.out` 会回显 DIMENSION 行）。
     pressure_factor, pressure_unit, pressure_warning = _resolve_inp_pressure_unit(
-        inp_text
+        inp_text, out_text
     )
     streams = _parse_streams(inp_text, pressure_factor=pressure_factor)
     unit_ops = _parse_unit_ops(inp_text)
@@ -727,37 +728,56 @@ def _parse_components(text: str) -> list[str]:
     return comps
 
 
-def _resolve_inp_pressure_unit(text: str) -> tuple[float, str, str | None]:
+def _find_stdpres(text: str) -> tuple[float, str] | None:
+    """文本里的 `DIMENSION … STDPRES=` → `(数值, 段描述)`；没有 ⇒ None。
+
+    ⚠️ **`.out` 也会回显 DIMENSION 行**（实测 `sample/dmc.out:71`）⇒ ⇒ ⇒
+    `.inp` 缺声明时可以用 `.out` 兜底（批 K · K-5）。
+    """
+    dim = _DIMENSION_RE.search(text)
+    if dim is None:
+        return None
+    stdpres_m = _STDPRES_RE.search(dim.group("rest"))
+    if stdpres_m is None:
+        return None
+    try:
+        value = float(stdpres_m.group("v"))
+    except ValueError:
+        return None
+    return value, f"DIMENSION {dim.group('system')}"
+
+
+def _resolve_inp_pressure_unit(
+    text: str, out_text: str | None = None
+) -> tuple[float, str, str | None]:
     """`.inp` 的压力单位 → `(→Pa 系数, 单位名, 警告)`。
 
     ⚠️ **单位从 `DIMENSION … STDPRES=` 的数值反推**（见 `_STDPRES_UNITS` 的说明）：
     `STDPRES` = 该单位下的标准压力 ⇒ 数值唯一确定单位。
 
-    ⚠️ **缺 STDPRES ⇒ 回落 kPa + 警告**（**不猜**）：
-    ⇒ ⇒ ⇒ 迁移前的行为（kPa）保持不变 ⇒ ⇒ ⇒ 存量样本与已入库数据**不受影响**
-    ⇒ ⇒ ⇒ 但用户看得见「这个文件的压力单位未经确认」。
+    ⚠️ **`.inp` 没有 STDPRES ⇒ 查 `.out`**（批 K · K-5）：
+    实测真实 PRO/II 的 `.out` **会回显 DIMENSION 行**（`sample/dmc.out:71`
+    ⇒ `DIMENSION METRIC, STDTEMP=0, STDPRES=1.03323`）⇒ ⇒ ⇒
+    `.inp` 缺声明时仍能从 `.out` 拿到**同一个** STDPRES ⇒ ⇒ ⇒ 不必回落。
+
+    ⚠️ **两边都没有 ⇒ 回落 kPa + 警告**（**不猜**）：
+    ⇒ ⇒ ⇒ 迁移前的行为（kPa）保持不变 ⇒ ⇒ ⇒ 但用户看得见「单位未经确认」。
     """
-    dim = _DIMENSION_RE.search(text)
-    if dim is None:
-        return (
-            _STDPRES_FALLBACK_FACTOR,
-            _STDPRES_FALLBACK_UNIT,
-            "`.inp` 无 DIMENSION 段（缺 STDPRES 声明）⇒ 压力按 kPa 解析（未经单位确认）",
-        )
-    stdpres_m = _STDPRES_RE.search(dim.group("rest"))
-    if stdpres_m is None:
+    found = _find_stdpres(text)
+    source = "`.inp`"
+    if found is None and out_text:
+        found = _find_stdpres(out_text)
+        source = "`.out`"
+    if found is None:
         return (
             _STDPRES_FALLBACK_FACTOR,
             _STDPRES_FALLBACK_UNIT,
             (
-                f"`.inp` 的 DIMENSION {dim.group('system')} 段未声明 STDPRES "
-                f"⇒ 压力按 kPa 解析（未经单位确认）"
+                "`.inp`（与 `.out`）都没有 `DIMENSION … STDPRES=` 声明"
+                "⇒ 压力按 kPa 解析（未经单位确认）"
             ),
         )
-    try:
-        stdpres = float(stdpres_m.group("v"))
-    except ValueError:
-        stdpres = -1.0
+    stdpres, dim_desc = found
     for value, unit, factor in _STDPRES_UNITS:
         if abs(stdpres - value) <= value * _STDPRES_MATCH_TOL:
             return factor, unit, None
@@ -765,7 +785,7 @@ def _resolve_inp_pressure_unit(text: str) -> tuple[float, str, str | None]:
         _STDPRES_FALLBACK_FACTOR,
         _STDPRES_FALLBACK_UNIT,
         (
-            f"`.inp` 的 STDPRES={stdpres:g} 无法识别对应单位 "
+            f"{source} 的 {dim_desc} 段 STDPRES={stdpres:g} 无法识别对应单位 "
             f"（已知：{', '.join(u for _, u, _ in _STDPRES_UNITS)}）"
             f"⇒ 压力按 kPa 解析（未经单位确认）"
         ),
