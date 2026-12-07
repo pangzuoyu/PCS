@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T10:51:33.914Z
-> Files: 1695 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T12:18:07.355Z
+> Files: 1704 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -483,6 +483,7 @@
 - `production-readiness-F5-evidence.md` — P10-F · F5 证据档（生产就绪 · **运维项**）· 2026-12-01 (~967 tok)
 - `production-readiness-F6-closeout.md` — P10-F · F6 收口（生产就绪 · **收口批**）· 2026-12-01 (~1110 tok)
 - `release-checklist.md` — 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4） (~2017 tok)
+- `revision-sequence-gap-analysis.md` — 版本序列三方对照 —— EPP-0038-COR-EN ↔ SUP-004 ↔ PCS 实现 (~2788 tok)
 - `RUNBOOK.md` — PCS Runbook（运维手册） (~4260 tok)
 - `sprint3-plan-2026-10-02.md` — Sprint 3 计划: Production 前置 + Audit 可观测性 (~5668 tok)
 - `sprint4-plan-2026-10-05.md` — Sprint 4 计划：供应商数据闭环 + 事件骨架 + 真实算例验收 (2026-10-05) (~2408 tok)
@@ -525,7 +526,7 @@
 - `0050-sign-responsibility-and-task-participation.md` — ADR-0050：签署职责与任务参与 —— 词表分层、资格上限、项目生命周期 (~5162 tok)
 - `0051-report-execution-scope-resolution.md` — ADR-0051：报表执行的项目作用域解析 —— 公司级模板「执行时选项目」 (~1821 tok)
 - `0052-observability-stack-decisions.md` — ADR-0052：观测栈的三条长期决策 —— `/metrics` 生产 fail-closed · `/status` 恒 200 · 车道锁同一 inode (~2014 tok)
-- `0053-deliverable-row-lock-order.md` — ADR-0053：交付物行锁的**锁序**与**行锁使用规约** (~1177 tok)
+- `0053-deliverable-row-lock-order.md` — ADR-0053：交付物行锁的**锁序**与**行锁使用规约** (~1432 tok)
 - `ADR-0023：EquipmentTypeCode项目级可配置.md` (~927 tok)
 - `ADR-P8-004：报表任务队列与文件生命周期.md` — ADR-P8-004：报表任务队列隔离与文件生命周期 (~1231 tok)
 - `README.md` — Project documentation (~870 tok)
@@ -663,13 +664,14 @@
 
 ## docs/solutions/database-issues/
 
-- `alembic-create-table-silently-drops-schema-elements.md` — Hand-written `op.create_table` silently drops inherited columns and foreign keys (~3714 tok)
+- `alembic-create-table-silently-drops-schema-elements.md` — Hand-written `op.create_table` silently drops inherited columns and foreign keys (~3849 tok)
 - `dialect-options-invisible-on-sqlite.md` — Dialect-specific constraint options: three ways SQLite tests go blind (or lie) (~1224 tok)
 - `get-or-create-default-row-race-savepoint-reread.md` — get-or-create 默认行的并发兜底：savepoint 内插 + 撞约束重读赢家 (~478 tok)
 - `information-schema-not-scoped-by-search-path.md` — `information_schema` 不受 `search_path` 约束 —— 隔离 schema 测试的隐形跨库计数 (~584 tok)
+- `multi-row-lock-must-be-globally-ordered.md` — 读业务状态做闸 ⇒ ⇒ ⇒ 必须**持锁重读**；逐条加锁 ⇒ ⇒ ⇒ 必须**全局定序** (~834 tok)
 - `new-filter-dimension-must-update-every-read-path.md` — 加一个**筛选维度** ⇒ ⇒ ⇒ **所有读路径**都要跟着改 (~761 tok)
 - `response-enum-nullable-must-match-db-nullability.md` — 响应的可空性必须与 DB 列**一致** —— 窄声明就是 500 (~489 tok)
-- `row-lock-must-include-populate-existing.md` — 行锁必须**连同** `populate_existing` 一起写 ⇒ ⇒ ⇒ 靠**结构**保证，不靠人记住 (~1081 tok)
+- `row-lock-must-include-populate-existing.md` — 行锁必须**连同** `populate_existing` 一起写 ⇒ ⇒ ⇒ 靠**结构**保证，不靠人记住 (~1238 tok)
 
 ## docs/solutions/domain-data/
 
@@ -717,6 +719,7 @@
 
 ## docs/solutions/workflow-patterns/
 
+- `new-guard-must-not-steal-existing-error-code.md` — 新加的前置闸 ⇒ ⇒ ⇒ **不许抢**既有错误码 ⇒ ⇒ ⇒ 位置决定契约 (~744 tok)
 - `new-module-must-regenerate-the-generated-docs.md` — 新增模块 ⇒ ⇒ ⇒ **可再生成的图**必须重生成（否则批末闸红在一个**不相干**的测试上） (~613 tok)
 - `ruff-e501-measures-display-width.md` — ruff E501 按**显示宽度**算，不按字符数 (~374 tok)
 
@@ -768,6 +771,7 @@
 - `2026-11-24-p10-k-spec75-project-wizard.md` — P10-K · SPEC §7.5 项目向导 —— 计划 (~8421 tok)
 - `2026-11-30-p10-batch-e-docs-knowledge-transfer.md` — P10-E 实施计划：用户文档 + 知识转移（10.5 + 10.6）· 2026-11-30 (~2241 tok)
 - `2026-12-06-todo-014-034-035.md` — 第 75~77 轮 —— push + TODO-014 / TODO-034 / TODO-035 三批 (~3356 tok)
+- `2026-12-07-batch-h-residuals.md` — 批 H —— 批 G 残余收口（TODO-252 / 253 / 255① / 257） (~882 tok)
 - `2026-12-07-todo-230-sign-step-lock.md` — TODO-230 —— `sign_step` 的 `deliverable.sign_status` 闸读陈旧行（+ TODO-233 同批） (~932 tok)
 - `2026-12-07-todo-248-249-sign-status-locks.md` — 批 E —— TODO-248 / TODO-249：写 `sign_status` 的路径不取 D 锁 (~926 tok)
 - `2026-12-07-todo-250-lock-order-adr.md` — 批 F —— TODO-250（锁序落 ADR）+ 统一「已关闭」口径为 409 (~673 tok)
@@ -1441,6 +1445,7 @@
 - `add_bugs_batch_e.py` — 把批 E（TODO-248 + TODO-249）的 2 条 bug 追加进 .wolf/buglog.json。 (~1187 tok)
 - `add_bugs_batch_f.py` — 把批 F（TODO-250）的 1 条 bug 追加进 .wolf/buglog.json。 (~742 tok)
 - `add_bugs_batch_g.py` — 把批 G（TODO-254）的 bug 追加进 .wolf/buglog.json。 (~1220 tok)
+- `alembic_one_db.py` — 在**一个进程**里把 alembic 跑到**一个库**上，并直查库取证。 (~551 tok)
 - `check_lane_migration.py` — 一库一进程 · 迁移核对（临时工具，不入 git）。 (~680 tok)
 - `guard_unguarded.py` — **一次性机械改写**：给 5 个文件里**裸调真 factory** 的用例加 (~1074 tok)
 - `ledger_batch_g.py` — 批 G（TODO-254）的台账改写：闭 254 · 登记 255/256/257。 (~2761 tok)
@@ -1476,6 +1481,7 @@
 - `p10_008_lineage_and_stream_indexes.py` — p10_008：两处**缺索引**的聚合查询（TODO-143）。 (~546 tok)
 - `p10_009_sim_imports_template_version.py` — p10_009：`sim_imports.template_version`（TODO-034 · Excel 模板版本管理）。 (~302 tok)
 - `p10_010_deliverable_versions_numeric_rev_unique.py` — p10_010：`deliverable_versions` 的「同一交付物内**数字 rev** 唯一」下沉为 DB 不变量。 (~1035 tok)
+- `p10_011_deliverable_current_rev_comment.py` — p10_011：`deliverables.current_rev` 的**列注释**改成实际词表（TODO-255①）。 (~564 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1557,7 +1563,7 @@
 - `psychro.py` — P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。 (~7320 tok)
 - `pump.py` — P4-4-4 PUMP 链 API。 (~2574 tok)
 - `record_edits.py` — 记录编辑审计读端点（TODO-066 · P9B-2 · T1）。 (~976 tok)
-- `records_actions.py` — records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。 (~11326 tok)
+- `records_actions.py` — records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。 (~11362 tok)
 - `records.py` — Records API（Sprint 2）。 (~3916 tok)
 - `report_builder.py` — `/api/v1/report-builder` 路由（Phase 2，REPORT_BUILDER）。 (~6991 tok)
 - `report.py` — `/api/v1/report` 路由。 (~5614 tok)
@@ -1597,7 +1603,7 @@
 
 ## pcs-backend/app/db/
 
-- `locking.py` — 加锁读的**共用核心** —— `with_for_update()` + `populate_existing=True` **绑在一起**。 (~720 tok)
+- `locking.py` — 加锁读的**共用核心** —— `with_for_update()` + `populate_existing=True` **绑在一起**。 (~1025 tok)
 - `session.py` — 双引擎：sync（P0 auth/health/migration）+ async（P1 端点/ARQ）。 (~1490 tok)
 
 ## pcs-backend/app/models/
@@ -1606,7 +1612,7 @@
 - `calc.py` — 计算结果 ORM 模型（P5-3 计算引擎持久化）。 (~17119 tok)
 - `config_domain.py` — 配置域 ORM 模型（公司/工程级共享配置）。 (~5184 tok)
 - `config.py` — 成本指数 / 元数据型 CONFIG 表（与 config_domain 的业务配置域区分）。 (~11754 tok)
-- `deliverable.py` — 交付物 ORM 模型（P5-3 报告/文档输出）。 (~3484 tok)
+- `deliverable.py` — 交付物 ORM 模型（P5-3 报告/文档输出）。 (~3586 tok)
 - `enums.py` — 业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。 (~5932 tok)
 - `equipment.py` — 设备/器材库 ORM 模型（P5-2-4 / P5-3 选型库）。 (~3317 tok)
 - `mixins.py` — ORM mixin 集合（公用字段 + 状态机 hook）。 (~1453 tok)
@@ -1630,7 +1636,7 @@
 - `config.py` — Config API request/response schemas（Pydantic v2；Task 2.8）。 (~1079 tok)
 - `deliverable_progress.py` — 交付物工作流进度聚合响应（TODO-065 · P9B-2 · T0）。 (~552 tok)
 - `deliverable_write.py` — 交付物写面 schema（P9A B1 `issue` 端点）。 (~1290 tok)
-- `deliverable.py` — 交付物 API schema（P1-7+ D 模块 / P8 前置）。 (~1340 tok)
+- `deliverable.py` — 交付物 API schema（P1-7+ D 模块 / P8 前置）。 (~1385 tok)
 - `edit_conflict.py` — 编辑冲突的请求/响应契约（ADR-0048 §⑥ §⑦ · SPEC §6.21 P9A-LCK-005）。 (~775 tok)
 - `equip_list.py` — S1-4b EQUIP_LIST API schemas。 (~1441 tok)
 - `lineage.py` — 血缘图的契约（**具名 schema**）—— P9B-4 T0-D（TODO-136 · TODO-111 的一半）。 (~831 tok)
@@ -1661,11 +1667,11 @@
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~2918 tok)
-- `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12014 tok)
+- `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12462 tok)
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1302 tok)
 - `conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务（spec V1.6 §3.4）。 (~7559 tok)
 - `conflict_types.py` — 冲突检测的**公共类型**（Conflict / ConflictLevel / ConflictReport）。 (~686 tok)
-- `deliverable_service.py` — 交付物读服务（P1-7+ D 模块 / P8 前置）。 (~15928 tok)
+- `deliverable_service.py` — 交付物读服务（P1-7+ D 模块 / P8 前置）。 (~16440 tok)
 - `edit_guard.py` — 编辑冲突 guard：**能力声明 + 阶梯判定 + 编辑审计**（ADR-0048 §⑥ §⑦）。 (~3348 tok)
 - `edit_lock.py` — 编辑锁：Redis 层的**悲观**互斥（ADR-0048 §①~⑤）。 (~2813 tok)
 - `equip_lib_similarity.py` — 设备库相似度计算（UI-SPEC §7.16 / P7 S3-2）。 (~1485 tok)
@@ -1858,6 +1864,7 @@
 
 - `test_p10_001_ai_audit_fields.py` — `p10_001`（ai_audit_log 加 P10 请求审计列）的迁移形状断言 —— P10-A Task T7。 (~1819 tok)
 - `test_p10_010_numeric_rev_unique.py` — p10_010 的 schema 断言 —— 「同一交付物内**数字 rev** 唯一」（TODO-254）。 (~1748 tok)
+- `test_p10_011_current_rev_comment.py` — p10_011 的断言 —— `deliverables.current_rev` 的**列注释**改成实际词表 (~1261 tok)
 - `test_p8_011_streams_vocab.py` — `streams` 词表 CHECK 的迁移（p8_011）的结构自检。 (~1220 tok)
 - `test_p9_001_users_token_version.py` — P9A 迁移基座的 schema 断言 —— 防「ORM 写了但没迁移」与「迁移写了但 ORM 没跟上」。 (~389 tok)
 - `test_p9_002_workflow_progress.py` — P9A 迁移基座的 schema 断言 —— workflow_progress（SPEC P9A-OBS-001 + ADR-0047）。 (~1500 tok)
@@ -1886,7 +1893,7 @@
 - `test_deliverable_sign_concurrency_pg.py` — `sign_step` 并发的**真行锁**验证（PG 车道 · TODO-093）。 (~2984 tok)
 - `test_deliverable_sign_status_vocabulary.py` — 交付物 `sign_status` 的**词表必须在契约产物里** —— P9B-2F（评审 #6）。 (~674 tok)
 - `test_deliverable_sign_step.py` — 交付物 sign-step 端点测试（P9A B2 / SPEC P9A-DLV-007）。 (~4590 tok)
-- `test_deliverables_current_version.py` — 交付物「当前版本 id」（P9B-1 Task T0）。 (~2829 tok)
+- `test_deliverables_current_version.py` — 交付物「当前版本 id」（P9B-1 Task T0）。 (~2845 tok)
 - `test_deliverables_progress_aggregate.py` — TODO-065 聚合进度端点（`GET /deliverables/{id}/progress`）—— P9B-2 · T0。 (~4260 tok)
 - `test_disabled_user_endpoints.py` — **停用覆盖面**：`current_user` 背后的 7 个端点（P9B-4 评审 #16）。 (~1044 tok)
 - `test_edit_acl_order.py` — 编辑端点的**鉴权顺序**守卫 —— P9A-4 D2 修的既有越权洞。 (~1157 tok)
@@ -2099,8 +2106,10 @@
 - `test_change_notice_project_guard.py` — 变更单 service 层的**项目一致性**守卫（TODO-084 第 2 条）。 (~1063 tok)
 - `test_change_notice_service.py` — P3.x SIM-38: 一键变更单 (RECORD_CHANGE) 闭环。 (~8472 tok)
 - `test_change_reversal_escape_hatch.py` — 「已对外生效」的**逃生口**：CHANGE_REVERSAL 反向变更单（TODO-082 的已知代价）。 (~1988 tok)
+- `test_close_on_approved_record_lock.py` — `close_on_approved` 的**记录行持锁读** + **绑定定序**（TODO-253）。 (~2614 tok)
 - `test_component_cas.py` — `CAS_BY_COMPONENT` 的**离线棘轮** —— 每个 CAS 号都必须站得住。 (~1105 tok)
 - `test_deliverable_create_version_row.py` — `DeliverableService.create_version_row` 的守卫（P9A-DLV-011 · T1）。 (~1196 tok)
+- `test_deliverable_reissue_state_gate.py` — `issue` 的**状态闸** —— 已批准 / 已作废的交付物**不再签发新版本** (~2606 tok)
 - `test_deliverable_sign_status_lock_pg.py` — 写 `deliverables.sign_status` 的三条路径 —— **真 PG** 上的原子性验证 (~4323 tok)
 - `test_deliverable_sign_status_lock.py` — 写 `deliverables.sign_status` 的三条路径 —— **必须**在 D 行锁下 (~3878 tok)
 - `test_deliverable_sign_step_lock.py` — `sign_step` 的**行锁守卫**（TODO-119 · 站点 3）。 (~4467 tok)

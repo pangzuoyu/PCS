@@ -6261,3 +6261,116 @@ P8 报表模板域预留**（spec P8:713/731）⇒ ⇒ ⇒ **一个码两个域*
   已挡住并发 issue ⇒ ⇒ ⇒ 真实并发撞不上 ⇒ ⇒ ⇒ **本批不加 catch**（不可达路径不防御）
 - **ADR-0053 ↔ 棘轮的漂移风险**（批 F 登记）⇒ 本批的新索引**不在** ADR-0053 的
   锁序范围内（它是**唯一约束**，不是行锁）⇒ ⇒ ⇒ 两套机制互不干涉
+
+## TODO-252: `issue()` 可把 **APPROVED** 的交付物**降回 PENDING**（换 `version_purpose` 即绕过幂等闸）✅ 已闭（2026-12-07 · 批 H）
+
+**原条目（逐字保留 · 批 E 写）**：
+
+### TODO-252: `issue()` 可把 **APPROVED** 的交付物**降回 PENDING**（换 `version_purpose` 即绕过幂等闸）🟡
+
+**证据**（2026-12-07 · 批 E 实测）：
+- `issue()` 的幂等闸只问「**有没有**同 `version_purpose` 的版本」⇒ ⇒ ⇒ 换一个
+  `version_purpose`（`ISSUED_FOR_CONSTRUCTION` → `AS_BUILT`）⇒ ⇒ ⇒ 闸**不命中**
+  ⇒ ⇒ ⇒ 而 `create_version_row` **无条件**把 `sign_status` 写成 `PENDING`
+  ⇒ ⇒ ⇒ **已批准的交付物被降回「签署中」**（记录早已被 `close_on_approved` 关成
+  CHECKED ⇒ ⇒ ⇒ 单与记录对不上）；
+- ⚠️ 批 E 只给它加了 **D 锁** ⇒ ⇒ ⇒ 锁让「**交错**」消失，但**挡不住这个次序错误**
+  （这不是竞态，是**单请求内的逻辑洞**）⇒ ⇒ ⇒ **本批不修**（修它 = 改行为 ⇒ 另批）。
+
+**建议**：① `issue` 的前置闸加一条「`sign_status ∈ {DRAFT, PENDING}`」（APPROVED 拒绝）
+⇒ ⇒ ⇒ 或 ② `create_version_row` 的 `sign_status` 改成**条件写**（只在 DRAFT 时置 PENDING）。
+
+### 本批做了什么（2026-12-07 · 批 H）
+
+⚠️ **条目的两条建议本批只取第一条的一部分** ⇒ ⇒ ⇒ 理由：建议②（条件写 PENDING）
+会**顺带**改掉 `PENDING → 签另一 purpose` 这条**合法**路径 ⇒ ⇒ ⇒ 建议②**过宽**。
+
+① **闸放在幂等探针之后**（`app/services/deliverable_service.py`）⇒ ⇒ ⇒
+   - 同 `version_purpose` 的重复请求 ⇒ ⇒ ⇒ **仍然**命中幂等闸 ⇒ ⇒ ⇒ 仍返**原码**
+     `DELIVERABLE_ALREADY_ISSUED` ⇒ ⇒ ⇒ **契约零变化**；
+   - ⚠️ **这个位置是刻意的** ⇒ ⇒ ⇒ 放在探针**之前**会把「同 purpose 重复请求」的
+     错误码从 `DELIVERABLE_ALREADY_ISSUED` 改成 `DELIVERABLE_NOT_REISSUABLE`
+     ⇒ ⇒ ⇒ 那就是**破坏契约**（既有前端按原码分支）。
+② **只拦终态**（`APPROVED` / `OBSOLETE` ⇒ **409** `DELIVERABLE_NOT_REISSUABLE`）
+   ⇒ ⇒ ⇒ `DRAFT` 仍可签发 · `PENDING` **仍可换 purpose 再签发**（rev 递增 · 既有
+   `test_second_purpose_gets_rev_two` 不变）· 退回 `DRAFT` 后**仍可再签发**
+   ⇒ ⇒ ⇒ **闸不许过拦**。
+③ **契约零变化**（`DELIVERABLE_NOT_REISSUABLE` 已在 `WORKFLOW_ERRORS` 声明 ⇒
+   OpenAPI schema 不变 ⇒ 不滚 `openapi-baseline.json`）。
+④ 测试 **+8 例**（`tests/services/test_deliverable_reissue_state_gate.py`）：
+   - 终态拒绝（`APPROVED` / `OBSOLETE` × **换 purpose** ⇒ ⇒ ⇒ 幂等闸**不命中**
+     ⇒ ⇒ ⇒ **只有状态闸能拦住** ⇒ ⇒ ⇒ 这是本条的关键鉴别力）；
+   - 拒绝**不留痕**（无版本行 · `sign_status` 不变 · `current_rev` 仍 `"0"`）；
+   - 同 purpose 仍返**原码**（⇒ ⇒ ⇒ 证明闸在探针**之后**）；
+   - `DRAFT` / `PENDING` / 退回 `DRAFT` 三条**正向对照**（闸不许过拦）。
+   ⇒ ⇒ ⇒ **变异自证**：删闸 ⇒ **4 例红** · 闸挪到探针**之前** ⇒ 「原码」例红。
+
+⚠️ **本批的取舍（未回避，写进条目）**：拦下「已批准后换 purpose 再签发」
+⇒ ⇒ ⇒ 想重发就得**重开被绑定的记录**（`CHECKED` → `CHANGED`）
+⇒ ⇒ ⇒ PCS **没有**这个机制 ⇒ ⇒ ⇒ 登记 **TODO-258**（产品裁决）。
+
+### 残余（已登记）
+
+- **TODO-258** 「已批准的交付物要重发一版」⇒ ⇒ ⇒ 需先**重开被绑定的记录**
+  ⇒ ⇒ ⇒ 机制**不存在** ⇒ ⇒ ⇒ 产品裁决（做不做 / 怎么做）。
+- **DB 兜底**（批 G 的部分唯一索引）**不覆盖**这条 ⇒ ⇒ ⇒ 它拦的是**同 rev**，
+  本条拦的是**状态**。
+
+## TODO-253: `close_on_approved` 读**记录行不加锁** ⇒ ⇒ ⇒ 记录状态闸读陈旧行 ⇒ ⇒ ⇒ 可能复活已作废的记录 ✅ 已闭（2026-12-07 · 批 H）
+
+**原条目（逐字保留 · 批 E 写）**：
+
+### TODO-253: `close_on_approved` 读**记录行不加锁** ⇒ ⇒ ⇒ 记录状态闸读陈旧行 ⇒ ⇒ ⇒ 可能复活已作废的记录 🟡
+
+**证据**（2026-12-07 · 批 E 实测）：
+- 批 E 把「作废」与「签署」在**交付物行**上互斥了（`cancel_change_notice` 持 D 锁）
+  ⇒ ⇒ ⇒ 但 `sign_step` 批准后走 `close_on_approved` 去**关记录** ⇒ ⇒ ⇒ 那一段
+  **读记录行不加锁** ⇒ ⇒ ⇒ 与别的路径对同一记录的状态写**没有互斥**；
+- ⇒ ⇒ ⇒ 批 E 的锁序只覆盖 **D → V → 记录行** 里的 **D/V** ⇒ ⇒ ⇒ 记录行那一步
+  仍是**读陈旧行**（identity map · bug-2122 的 C-1 形态）⇒ ⇒ ⇒ 登记。
+
+**建议**：给 `close_on_approved` 的记录读也走**持锁读**（`records_actions` 里**已有**
+记录行的加锁点 ⇒ ⇒ ⇒ 复用）⇒ ⇒ ⇒ 并把锁序补成 **D → V → 记录行** 的完整链。
+
+### 本批做了什么（2026-12-07 · 批 H）
+
+① ⚠️ **成因不是竞态** ⇒ ⇒ ⇒ 是 `db.get(model, id)` 命中 **identity map** 里
+   已有实例 ⇒ ⇒ ⇒ **返回那份旧副本、从不重查** ⇒ ⇒ ⇒ 并发下另一个事务已把记录
+   作废（`OBSOLETE`），本处仍按旧值判 `CHANGED` ⇒ ⇒ ⇒ **无条件写 `CHECKED`**
+   ⇒ ⇒ ⇒ **复活一条已作废的记录**。
+   ⇒ ⇒ ⇒ ⇒ ⇒ **只加锁不重读 = 白锁** ⇒ ⇒ ⇒ 必须 `populate_existing=True`
+   （绕过 identity map ⇒ 醒来后**重读**）⇒ ⇒ ⇒ 即 ADR-0053 的 **D2 铁律 C-1**。
+② **共用核心**：`app/db/locking.py::build_record_for_update_stmt(model, record_id)`
+   （零 `app.*` import ⇒ **不新增分层边** · `app/db` 不在 `LAYERS` 里）
+   ⇒ ⇒ ⇒ `change_notice_service.close_on_approved` 与
+   `records_actions._locked_select` **共用同一句** ⇒ ⇒ ⇒ 不再各写各的。
+③ ⚠️ **绑定定序**：逐条加锁读 ⇒ ⇒ ⇒ 两条变更单若绑的是**同一批记录**、而绑定行
+   的顺序**不同** ⇒ ⇒ ⇒ 两边各持一半锁 ⇒ ⇒ ⇒ **互相等** ⇒ ⇒ ⇒ **死锁**
+   ⇒ ⇒ ⇒ 锁序必须**全局确定** ⇒ ⇒ ⇒ 按 `(record_type, str(record_id))` 排序。
+④ **ADR-0053 已更新**（`docs/adr/0053-deliverable-row-lock-order.md`）：
+   - **D1** 锁序补上 `Deliverable → DeliverableVersion → 记录当前行` ⇒ ⇒ ⇒
+     并补上**无环的证明表**（记录行**没有**任何出边 ⇒ ⇒ ⇒ 它是**叶子**
+     ⇒ ⇒ ⇒ 任何路径都绕不回它 ⇒ ⇒ ⇒ **无环**）；
+   - 「后果与限制」里那条 ~~「`close_on_approved` 读记录行不加锁」~~ **划掉**
+     ⇒ ⇒ ⇒ 改为「**批 H 已收口** ⇒ 本 ADR **宣称该路径已合规**（形状 = D3）」
+     ⇒ ⇒ ⇒ 并写明「⚠️ **本路径不许引入「先锁记录行再锁 D」的写法**」
+     ⇒ ⇒ ⇒ **记录行必须保持叶子**；
+   - **证据表**加两行：`bug-2298`（TODO-252）· `bug-2299`（TODO-253）。
+⑤ 测试 **+4 例**（`tests/services/test_close_on_approved_record_lock.py`）：
+   - **接线** spy（打在**消费方模块自己的**绑定名上 · bug-2131 ⇒ 打在
+     `app.db.locking` 上是**恒绿**）；
+   - **陈旧读守卫**（预读进 identity map + 另一事务 bulk update 改库 ⇒ ⇒ ⇒
+     ORM 手里仍是旧的 ⇒ ⇒ ⇒ 闸必须 **409** `CHANGE_NOTICE_RECORD_BAD_STATE`
+     ⇒ ⇒ ⇒ 且**最要紧的一条**：记录**不许**被写成 `CHECKED`）
+     ⇒ ⚠️ **不需要真并发**（成因是 identity map ⇒ 与方言无关 ⇒ 默认车道就能跑）；
+   - **定序**（故意让**插入序 ≠ 排序序**：`uuid.UUID(int=10)` 与 `uuid.UUID(int=2)`
+     ⇒ ⇒ ⇒ 否则本用例恒绿）；
+   - **正向对照**（`CHANGED` ⇒ 照常关成 `CHECKED` ⇒ 闸不许过拦）。
+   ⇒ ⇒ ⇒ **变异自证**：退回 `db.get` ⇒ **3 例红** · 去 `sorted()` ⇒ 定序例红 ·
+   去 `populate_existing` ⇒ 陈旧读例红。
+⑥ **契约零变化**（错误码与状态码都是**既有**的 `CHANGE_NOTICE_RECORD_BAD_STATE` / 409）。
+
+### 残余（已登记）
+
+- **队列消费者 / 定时任务持锁** ⇒ ⇒ ⇒ 必须**修订 ADR-0053**（批 F 已登记，未变）。
+- **ADR ↔ 棘轮会漂移** ⇒ ⇒ ⇒ 改锁点时**先改棘轮**（让它红）⇒ 再改实现 ⇒ 最后更新 ADR。

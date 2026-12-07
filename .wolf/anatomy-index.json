@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-07T10:51:33.914Z",
-    "fileCount": 1695,
+    "lastScanned": "2026-12-07T12:18:07.355Z",
+    "fileCount": 1704,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "f151031bbaf249d2f46697fcf3e0d109c588efb12b06f836051344cc039c9e79",
-    "storeUpdatedAt": "2026-12-07T10:51:33.929Z",
-    "rootHash": "59be397ab6629887"
+    "renderedHash": "b953ab0904b3991fbe2ca4ea734c816aeda3468a5b2d9aee94cc23cab6a839e4",
+    "storeUpdatedAt": "2026-12-07T12:18:07.369Z",
+    "rootHash": "7d6f4e0e4d363228"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -21380,11 +21380,11 @@
     },
     "docs/solutions/database-issues/alembic-create-table-silently-drops-schema-elements.md": {
       "description": "Hand-written `op.create_table` silently drops inherited columns and foreign keys",
-      "tokens": 3714,
-      "hash": "9e176f7a1931f914",
-      "size": 14911,
-      "mtimeMs": 1791344718278.082,
-      "updatedAt": "2026-10-07T03:45:18.325Z",
+      "tokens": 3849,
+      "hash": "226514a14a4eb0a4",
+      "size": 15460,
+      "mtimeMs": 1796645882292.2656,
+      "updatedAt": "2026-12-07T12:18:02.342Z",
       "source": "hook"
     },
     "CONCEPTS.md": {
@@ -21490,78 +21490,78 @@
     },
     "pcs-backend/app/schemas/deliverable.py": {
       "description": "交付物 API schema（P1-7+ D 模块 / P8 前置）。",
-      "tokens": 1340,
-      "hash": "f5d9b6b64754b01f",
-      "size": 6086,
-      "mtimeMs": 1793586962217.7646,
-      "updatedAt": "2026-11-02T02:36:02.261Z",
+      "tokens": 1385,
+      "hash": "baac9a59833f2be3",
+      "size": 6331,
+      "mtimeMs": 1796644804100.7192,
+      "updatedAt": "2026-12-07T12:00:04.155Z",
       "source": "hook",
       "symbols": [
         {
           "name": "DeliverableResponse",
           "kind": "class",
           "startLine": 22,
-          "endLine": 63,
-          "tokens": 435
+          "endLine": 69,
+          "tokens": 480
         },
         {
           "name": "DeliverableListResponse",
           "kind": "class",
-          "startLine": 64,
-          "endLine": 73,
+          "startLine": 70,
+          "endLine": 79,
           "tokens": 52
         },
         {
           "name": "DeliverableVersionResponse",
           "kind": "class",
-          "startLine": 74,
-          "endLine": 92,
+          "startLine": 80,
+          "endLine": 98,
           "tokens": 147
         },
         {
           "name": "RecordBindingResponse",
           "kind": "class",
-          "startLine": 93,
-          "endLine": 107,
+          "startLine": 99,
+          "endLine": 113,
           "tokens": 100
         },
         {
           "name": "DeliverableSnapshotResponse",
           "kind": "class",
-          "startLine": 108,
-          "endLine": 125,
+          "startLine": 114,
+          "endLine": 131,
           "tokens": 171
         },
         {
           "name": "DeliverableActionRow",
           "kind": "class",
-          "startLine": 126,
-          "endLine": 142,
+          "startLine": 132,
+          "endLine": 148,
           "tokens": 132
         },
         {
           "name": "TodoResponse",
           "kind": "class",
-          "startLine": 143,
-          "endLine": 153,
+          "startLine": 149,
+          "endLine": 159,
           "tokens": 83
         },
         {
           "name": "TodoListResponse",
           "kind": "class",
-          "startLine": 154,
-          "endLine": 159,
+          "startLine": 160,
+          "endLine": 165,
           "tokens": 40
         }
       ]
     },
     "pcs-backend/app/services/deliverable_service.py": {
       "description": "交付物读服务（P1-7+ D 模块 / P8 前置）。",
-      "tokens": 15928,
-      "hash": "274da557f373d5af",
-      "size": 68774,
-      "mtimeMs": 1796617859460.9778,
-      "updatedAt": "2026-12-07T04:30:59.509Z",
+      "tokens": 16440,
+      "hash": "290b2f9b411da196",
+      "size": 71551,
+      "mtimeMs": 1796644224375.7847,
+      "updatedAt": "2026-12-07T11:50:24.426Z",
       "source": "hook",
       "symbols": [
         {
@@ -21610,8 +21610,8 @@
           "name": "DeliverableService",
           "kind": "class",
           "startLine": 194,
-          "endLine": 1564,
-          "tokens": 14194
+          "endLine": 1602,
+          "tokens": 14707
         }
       ]
     },
@@ -22005,33 +22005,33 @@
     },
     "pcs-backend/app/services/change_notice_service.py": {
       "description": "ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。",
-      "tokens": 12014,
-      "hash": "ce6b99bb24b41695",
-      "size": 51742,
-      "mtimeMs": 1796628199313.364,
-      "updatedAt": "2026-12-07T07:23:19.363Z",
+      "tokens": 12462,
+      "hash": "8e7ae9b2c54a0551",
+      "size": 54172,
+      "mtimeMs": 1796644202901.1985,
+      "updatedAt": "2026-12-07T11:50:02.951Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ChangeType",
           "kind": "class",
-          "startLine": 56,
-          "endLine": 67,
+          "startLine": 57,
+          "endLine": 68,
           "tokens": 96
         },
         {
           "name": "TriggeredBy",
           "kind": "class",
-          "startLine": 68,
-          "endLine": 78,
+          "startLine": 69,
+          "endLine": 79,
           "tokens": 76
         },
         {
           "name": "ChangeNoticeService",
           "kind": "class",
-          "startLine": 79,
-          "endLine": 1140,
-          "tokens": 11386
+          "startLine": 80,
+          "endLine": 1172,
+          "tokens": 11819
         }
       ]
     },
@@ -30330,11 +30330,11 @@
     },
     "pcs-backend/app/api/v1/records_actions.py": {
       "description": "records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。",
-      "tokens": 11326,
-      "hash": "15c3e66558997f04",
-      "size": 50625,
-      "mtimeMs": 1796493729114.2341,
-      "updatedAt": "2026-12-05T18:02:09.164Z",
+      "tokens": 11362,
+      "hash": "67b875227d50487e",
+      "size": 50868,
+      "mtimeMs": 1796644183012.6318,
+      "updatedAt": "2026-12-07T11:49:43.066Z",
       "source": "hook",
       "symbols": [
         {
@@ -30348,147 +30348,147 @@
           "name": "_locked_select",
           "kind": "fn",
           "startLine": 143,
-          "endLine": 163,
-          "tokens": 201
+          "endLine": 166,
+          "tokens": 232
         },
         {
           "name": "load_record",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 209,
+          "startLine": 167,
+          "endLine": 212,
           "tokens": 432
         },
         {
           "name": "_roles_for",
           "kind": "fn",
-          "startLine": 210,
-          "endLine": 217,
+          "startLine": 213,
+          "endLine": 220,
           "tokens": 74
         },
         {
           "name": "_transition",
           "kind": "fn",
-          "startLine": 218,
-          "endLine": 266,
+          "startLine": 221,
+          "endLine": 269,
           "tokens": 414
         },
         {
           "name": "_response",
           "kind": "fn",
-          "startLine": 267,
-          "endLine": 281,
+          "startLine": 270,
+          "endLine": 284,
           "tokens": 130
         },
         {
           "name": "obsolete_record",
           "kind": "fn",
-          "startLine": 282,
-          "endLine": 315,
+          "startLine": 285,
+          "endLine": 318,
           "tokens": 308
         },
         {
           "name": "request_reversal",
           "kind": "fn",
-          "startLine": 316,
-          "endLine": 346,
+          "startLine": 319,
+          "endLine": 349,
           "tokens": 273
         },
         {
           "name": "reversal_decision",
           "kind": "fn",
-          "startLine": 347,
-          "endLine": 380,
+          "startLine": 350,
+          "endLine": 383,
           "tokens": 311
         },
         {
           "name": "_next_approval_role",
           "kind": "fn",
-          "startLine": 381,
-          "endLine": 423,
+          "startLine": 384,
+          "endLine": 426,
           "tokens": 415
         },
         {
           "name": "_submitter_from_audit",
           "kind": "fn",
-          "startLine": 424,
-          "endLine": 473,
+          "startLine": 427,
+          "endLine": 476,
           "tokens": 533
         },
         {
           "name": "_legacy_chain_snapshot",
           "kind": "fn",
-          "startLine": 474,
-          "endLine": 533,
+          "startLine": 477,
+          "endLine": 536,
           "tokens": 606
         },
         {
           "name": "submit_approval",
           "kind": "fn",
-          "startLine": 534,
-          "endLine": 658,
+          "startLine": 537,
+          "endLine": 661,
           "tokens": 1233
         },
         {
           "name": "approval_step",
           "kind": "fn",
-          "startLine": 659,
-          "endLine": 822,
+          "startLine": 662,
+          "endLine": 825,
           "tokens": 1670
         },
         {
           "name": "abandon_change",
           "kind": "fn",
-          "startLine": 823,
-          "endLine": 864,
+          "startLine": 826,
+          "endLine": 867,
           "tokens": 422
         },
         {
           "name": "create_comment",
           "kind": "fn",
-          "startLine": 865,
-          "endLine": 903,
+          "startLine": 868,
+          "endLine": 906,
           "tokens": 335
         },
         {
           "name": "list_comments",
           "kind": "fn",
-          "startLine": 904,
-          "endLine": 968,
+          "startLine": 907,
+          "endLine": 971,
           "tokens": 625
         },
         {
           "name": "initiate_change",
           "kind": "fn",
-          "startLine": 969,
-          "endLine": 1005,
+          "startLine": 972,
+          "endLine": 1008,
           "tokens": 325
         },
         {
           "name": "apply_change",
           "kind": "fn",
-          "startLine": 1006,
-          "endLine": 1051,
+          "startLine": 1009,
+          "endLine": 1054,
           "tokens": 418
         },
         {
           "name": "read_open_change_notice",
           "kind": "fn",
-          "startLine": 1052,
-          "endLine": 1084,
+          "startLine": 1055,
+          "endLine": 1087,
           "tokens": 297
         },
         {
           "name": "cancel_change_notice",
           "kind": "fn",
-          "startLine": 1085,
-          "endLine": 1125,
+          "startLine": 1088,
+          "endLine": 1128,
           "tokens": 382
         },
         {
           "name": "create_change_notice",
           "kind": "fn",
-          "startLine": 1126,
-          "endLine": 1186,
+          "startLine": 1129,
+          "endLine": 1189,
           "tokens": 618
         }
       ]
@@ -35797,53 +35797,53 @@
     },
     "pcs-backend/tests/api/v1/test_deliverables_current_version.py": {
       "description": "交付物「当前版本 id」（P9B-1 Task T0）。",
-      "tokens": 2829,
-      "hash": "33ddb262a2a39a2e",
-      "size": 11239,
-      "mtimeMs": 1794322993073.0605,
-      "updatedAt": "2026-11-10T15:03:13.121Z",
+      "tokens": 2845,
+      "hash": "0b8134ebf1acdf01",
+      "size": 11345,
+      "mtimeMs": 1796644229747.9275,
+      "updatedAt": "2026-12-07T11:50:29.799Z",
       "source": "hook",
       "symbols": [
         {
           "name": "auth",
           "kind": "fn",
-          "startLine": 40,
-          "endLine": 44,
+          "startLine": 41,
+          "endLine": 45,
           "tokens": 50
         },
         {
           "name": "_make_matrix",
           "kind": "fn",
-          "startLine": 45,
-          "endLine": 63,
+          "startLine": 46,
+          "endLine": 64,
           "tokens": 136
         },
         {
           "name": "_make_deliverable",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 93,
+          "startLine": 65,
+          "endLine": 94,
           "tokens": 252
         },
         {
           "name": "_make_version",
           "kind": "fn",
-          "startLine": 94,
-          "endLine": 111,
+          "startLine": 95,
+          "endLine": 112,
           "tokens": 147
         },
         {
           "name": "TestCurrentVersionId",
           "kind": "class",
-          "startLine": 112,
-          "endLine": 177,
+          "startLine": 113,
+          "endLine": 178,
           "tokens": 736
         },
         {
           "name": "TestCurrentVersionIdOverHttp",
           "kind": "class",
-          "startLine": 178,
-          "endLine": 283,
+          "startLine": 179,
+          "endLine": 284,
           "tokens": 1220
         }
       ]
@@ -37152,67 +37152,67 @@
     },
     "pcs-backend/app/models/deliverable.py": {
       "description": "交付物 ORM 模型（P5-3 报告/文档输出）。",
-      "tokens": 3484,
-      "hash": "2ac66b8e8f5880f0",
-      "size": 14022,
-      "mtimeMs": 1796637739445.5706,
-      "updatedAt": "2026-12-07T10:02:19.495Z",
+      "tokens": 3586,
+      "hash": "59b88418640f6000",
+      "size": 14608,
+      "mtimeMs": 1796644215279.5396,
+      "updatedAt": "2026-12-07T11:50:15.335Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Deliverable",
           "kind": "class",
           "startLine": 33,
-          "endLine": 102,
-          "tokens": 892
+          "endLine": 110,
+          "tokens": 994
         },
         {
           "name": "DeliverableVersion",
           "kind": "class",
-          "startLine": 103,
-          "endLine": 164,
+          "startLine": 111,
+          "endLine": 172,
           "tokens": 726
         },
         {
           "name": "DeliverableRecordBinding",
           "kind": "class",
-          "startLine": 165,
-          "endLine": 182,
+          "startLine": 173,
+          "endLine": 190,
           "tokens": 202
         },
         {
           "name": "SignatureMatrix",
           "kind": "class",
-          "startLine": 183,
-          "endLine": 212,
+          "startLine": 191,
+          "endLine": 220,
           "tokens": 327
         },
         {
           "name": "ProjectSignatureMatrixBinding",
           "kind": "class",
-          "startLine": 213,
-          "endLine": 244,
+          "startLine": 221,
+          "endLine": 252,
           "tokens": 298
         },
         {
           "name": "CustomerApprovalAttachment",
           "kind": "class",
-          "startLine": 245,
-          "endLine": 269,
+          "startLine": 253,
+          "endLine": 277,
           "tokens": 289
         },
         {
           "name": "ChangeNoticeDetail",
           "kind": "class",
-          "startLine": 270,
-          "endLine": 289,
+          "startLine": 278,
+          "endLine": 297,
           "tokens": 221
         },
         {
           "name": "RecordChangeSnapshot",
           "kind": "class",
-          "startLine": 290,
-          "endLine": 319,
+          "startLine": 298,
+          "endLine": 327,
           "tokens": 355
         }
       ]
@@ -58183,19 +58183,26 @@
     },
     "pcs-backend/app/db/locking.py": {
       "description": "加锁读的**共用核心** —— `with_for_update()` + `populate_existing=True` **绑在一起**。",
-      "tokens": 720,
-      "hash": "8af0e96724bb6677",
-      "size": 3865,
-      "mtimeMs": 1796493713840.8894,
-      "updatedAt": "2026-12-05T18:01:53.897Z",
+      "tokens": 1025,
+      "hash": "bf212cb20203a39a",
+      "size": 5546,
+      "mtimeMs": 1796644173596.3552,
+      "updatedAt": "2026-12-07T11:49:33.650Z",
       "source": "hook",
       "symbols": [
         {
           "name": "apply_row_lock",
           "kind": "fn",
-          "startLine": 69,
-          "endLine": 79,
+          "startLine": 72,
+          "endLine": 83,
           "tokens": 118
+        },
+        {
+          "name": "build_record_for_update_stmt",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 109,
+          "tokens": 256
         }
       ]
     },
@@ -58518,11 +58525,11 @@
     },
     "docs/solutions/database-issues/row-lock-must-include-populate-existing.md": {
       "description": "行锁必须**连同** `populate_existing` 一起写 ⇒ ⇒ ⇒ 靠**结构**保证，不靠人记住",
-      "tokens": 1081,
-      "hash": "1c5cfb0c997753ef",
-      "size": 6950,
-      "mtimeMs": 1796494185551.8835,
-      "updatedAt": "2026-12-05T18:09:45.600Z",
+      "tokens": 1238,
+      "hash": "6aed8a29d317b73d",
+      "size": 8095,
+      "mtimeMs": 1796645887304.264,
+      "updatedAt": "2026-12-07T12:18:07.355Z",
       "source": "hook"
     },
     "pcs-backend/.tmp/add_buglog_todo119.py": {
@@ -61246,11 +61253,11 @@
     },
     "docs/adr/0053-deliverable-row-lock-order.md": {
       "description": "ADR-0053：交付物行锁的**锁序**与**行锁使用规约**",
-      "tokens": 1177,
-      "hash": "2e1a8b9e2a818574",
-      "size": 7759,
-      "mtimeMs": 1796628431536.258,
-      "updatedAt": "2026-12-07T07:27:11.585Z",
+      "tokens": 1432,
+      "hash": "faa9e869a8ecef61",
+      "size": 9479,
+      "mtimeMs": 1796644762623.3865,
+      "updatedAt": "2026-12-07T11:59:22.671Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-250-batch-f.md": {
@@ -61574,6 +61581,333 @@
       "size": 11797,
       "mtimeMs": 1796640693862.0767,
       "updatedAt": "2026-12-07T10:51:33.914Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-07-batch-h-residuals.md": {
+      "description": "批 H —— 批 G 残余收口（TODO-252 / 253 / 255① / 257）",
+      "tokens": 882,
+      "hash": "7fdcb3ca0c5ce5b6",
+      "size": 5851,
+      "mtimeMs": 1796644127014.9065,
+      "updatedAt": "2026-12-07T11:48:47.066Z",
+      "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_011_deliverable_current_rev_comment.py": {
+      "description": "p10_011：`deliverables.current_rev` 的**列注释**改成实际词表（TODO-255①）。",
+      "tokens": 564,
+      "hash": "60fc9b26a99ca8d1",
+      "size": 3030,
+      "mtimeMs": 1796644264821.8213,
+      "updatedAt": "2026-12-07T11:51:04.877Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_set_comment",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 63,
+          "tokens": 39
+        },
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 68,
+          "tokens": 24
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 76,
+          "tokens": 53
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_deliverable_reissue_state_gate.py": {
+      "description": "`issue` 的**状态闸** —— 已批准 / 已作废的交付物**不再签发新版本**",
+      "tokens": 2606,
+      "hash": "efb595d5bd738434",
+      "size": 10834,
+      "mtimeMs": 1796644584968.552,
+      "updatedAt": "2026-12-07T11:56:25.016Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_matrix",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 78,
+          "tokens": 176
+        },
+        {
+          "name": "_deliverable",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 105,
+          "tokens": 224
+        },
+        {
+          "name": "_existing_version",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 127,
+          "tokens": 172
+        },
+        {
+          "name": "_issue",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 147,
+          "tokens": 170
+        },
+        {
+          "name": "test_issue_rejects_on_terminal_sign_status",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 172,
+          "tokens": 230
+        },
+        {
+          "name": "test_rejected_issue_leaves_no_trace",
+          "kind": "fn",
+          "startLine": 173,
+          "endLine": 213,
+          "tokens": 376
+        },
+        {
+          "name": "test_same_purpose_on_approved_still_returns_the_original_code",
+          "kind": "fn",
+          "startLine": 214,
+          "endLine": 241,
+          "tokens": 284
+        },
+        {
+          "name": "test_draft_can_still_be_issued",
+          "kind": "fn",
+          "startLine": 242,
+          "endLine": 258,
+          "tokens": 172
+        },
+        {
+          "name": "test_pending_can_still_issue_another_purpose",
+          "kind": "fn",
+          "startLine": 259,
+          "endLine": 277,
+          "tokens": 203
+        },
+        {
+          "name": "test_returned_to_draft_can_be_reissued",
+          "kind": "fn",
+          "startLine": 278,
+          "endLine": 296,
+          "tokens": 188
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_close_on_approved_record_lock.py": {
+      "description": "`close_on_approved` 的**记录行持锁读** + **绑定定序**（TODO-253）。",
+      "tokens": 2614,
+      "hash": "9db8d76b8070fa76",
+      "size": 11038,
+      "mtimeMs": 1796644591823.6367,
+      "updatedAt": "2026-12-07T11:56:31.873Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_Actor",
+          "kind": "class",
+          "startLine": 54,
+          "endLine": 60,
+          "tokens": 47
+        },
+        {
+          "name": "_make_project",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 79,
+          "tokens": 147
+        },
+        {
+          "name": "_make_changed_record",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 97,
+          "tokens": 154
+        },
+        {
+          "name": "_create_notice",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 120,
+          "tokens": 186
+        },
+        {
+          "name": "_load_deliverable",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 134,
+          "tokens": 122
+        },
+        {
+          "name": "test_close_on_approved_locks_the_record_row",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 172,
+          "tokens": 384
+        },
+        {
+          "name": "test_close_on_approved_rejects_a_record_voided_meanwhile",
+          "kind": "fn",
+          "startLine": 173,
+          "endLine": 228,
+          "tokens": 564
+        },
+        {
+          "name": "test_close_on_approved_locks_bindings_in_a_deterministic_order",
+          "kind": "fn",
+          "startLine": 229,
+          "endLine": 270,
+          "tokens": 408
+        },
+        {
+          "name": "test_close_on_approved_still_closes_a_changed_record",
+          "kind": "fn",
+          "startLine": 271,
+          "endLine": 287,
+          "tokens": 186
+        }
+      ]
+    },
+    "pcs-backend/tests/alembic/test_p10_011_current_rev_comment.py": {
+      "description": "p10_011 的断言 —— `deliverables.current_rev` 的**列注释**改成实际词表",
+      "tokens": 1261,
+      "hash": "310aabfe1d9790c9",
+      "size": 5350,
+      "mtimeMs": 1796644597560.707,
+      "updatedAt": "2026-12-07T11:56:37.609Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_orm_comment_states_the_actual_vocabulary",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 46,
+          "tokens": 117
+        },
+        {
+          "name": "test_orm_comment_is_not_the_lying_vocabulary",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 57,
+          "tokens": 106
+        },
+        {
+          "name": "_migration_tree",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 62,
+          "tokens": 51
+        },
+        {
+          "name": "_constants",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 74,
+          "tokens": 104
+        },
+        {
+          "name": "test_migration_revision_chain",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 81,
+          "tokens": 62
+        },
+        {
+          "name": "test_migration_comment_matches_orm_verbatim",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 90,
+          "tokens": 95
+        },
+        {
+          "name": "test_migration_downgrade_restores_the_old_comment",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 96,
+          "tokens": 54
+        },
+        {
+          "name": "_op_calls",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 111,
+          "tokens": 128
+        },
+        {
+          "name": "test_migration_only_touches_the_comment",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 121,
+          "tokens": 93
+        },
+        {
+          "name": "test_migration_uses_comment_on_with_dollar_quoting",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 128,
+          "tokens": 78
+        },
+        {
+          "name": "test_migration_is_idempotent",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 137,
+          "tokens": 74
+        },
+        {
+          "name": "test_migration_docstring_cites_the_spec",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 143,
+          "tokens": 60
+        }
+      ]
+    },
+    "docs/revision-sequence-gap-analysis.md": {
+      "description": "版本序列三方对照 —— EPP-0038-COR-EN ↔ SUP-004 ↔ PCS 实现",
+      "tokens": 2788,
+      "hash": "2f0b2657e21a237e",
+      "size": 17118,
+      "mtimeMs": 1796645007763.9526,
+      "updatedAt": "2026-12-07T12:03:27.814Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/alembic_one_db.py": {
+      "description": "在**一个进程**里把 alembic 跑到**一个库**上，并直查库取证。",
+      "tokens": 551,
+      "hash": "14d5b8f01a035908",
+      "size": 2095,
+      "mtimeMs": 1796645644307.268,
+      "updatedAt": "2026-12-07T12:14:04.358Z",
+      "source": "hook"
+    },
+    "docs/solutions/workflow-patterns/new-guard-must-not-steal-existing-error-code.md": {
+      "description": "新加的前置闸 ⇒ ⇒ ⇒ **不许抢**既有错误码 ⇒ ⇒ ⇒ 位置决定契约",
+      "tokens": 744,
+      "hash": "8d58bd1dcf7f3a27",
+      "size": 4805,
+      "mtimeMs": 1796645857372.2727,
+      "updatedAt": "2026-12-07T12:17:37.418Z",
+      "source": "hook"
+    },
+    "docs/solutions/database-issues/multi-row-lock-must-be-globally-ordered.md": {
+      "description": "读业务状态做闸 ⇒ ⇒ ⇒ 必须**持锁重读**；逐条加锁 ⇒ ⇒ ⇒ 必须**全局定序**",
+      "tokens": 834,
+      "hash": "a1d63a75607b80f9",
+      "size": 5474,
+      "mtimeMs": 1796645866696.2703,
+      "updatedAt": "2026-12-07T12:17:46.744Z",
       "source": "hook"
     }
   }

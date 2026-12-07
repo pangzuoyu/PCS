@@ -8618,6 +8618,46 @@
         "test-ratchet",
         "todo-254"
       ]
+    },
+    {
+      "id": "bug-2298",
+      "timestamp": "2026-12-07T21:40:00+08:00",
+      "severity": "medium",
+      "error_message": "`issue()` 可把**已 APPROVED** 的交付物**降回 PENDING** ⇒ ⇒ ⇒ 换 `version_purpose`（如 `ISSUED_FOR_CONSTRUCTION` → `AS_BUILT`）即绕过幂等闸 ⇒ ⇒ ⇒ 而 `create_version_row` **无条件**把 `sign_status` 写成 `PENDING` ⇒ ⇒ ⇒ 记录早已被 `close_on_approved` 关成 `CHECKED` ⇒ ⇒ ⇒ **单与记录对不上**（单说「签署中」· 记录说「已核对」）",
+      "file": "pcs-backend/app/services/deliverable_service.py",
+      "root_cause": "**幂等闸的判据是「有没有同 `version_purpose` 的版本」**（不是「交付物是不是已经终态」）⇒ ⇒ ⇒ 换个 purpose 就**换了判据的输入** ⇒ ⇒ ⇒ 闸自然不命中 ⇒ ⇒ ⇒ 而下游 `create_version_row` 是**无脑写 PENDING** ⇒ ⇒ ⇒ ⚠️ **这不是竞态**：批 E 的 D 锁让「交错」消失，但**挡不住单请求内的次序错误**（先判后写 · 判据不足）⇒ ⇒ ⇒ **行锁消不掉逻辑洞** ⇒ ⇒ ⇒ 需要的是**状态闸**",
+      "fix": "① 在 `issue()` 的**幂等探针之后**加**状态闸**：`sign_status ∈ {APPROVED, OBSOLETE}` ⇒ ⇒ ⇒ **409 `DELIVERABLE_NOT_REISSUABLE`**（⚠️ **只拦终态** ⇒ ⇒ ⇒ `DRAFT` / `PENDING` 仍放行 ⇒ ⇒ ⇒ 闸不许过拦）；② ⚠️ **闸的位置是刻意的** ⇒ ⇒ ⇒ 放在探针**之前**会把「同 purpose 重复请求」的错误码从 `DELIVERABLE_ALREADY_ISSUED` 改成新码 ⇒ ⇒ ⇒ **破坏契约**（既有前端按原码分支）⇒ ⇒ ⇒ 放在**之后** ⇒ ⇒ ⇒ 同 purpose 重复请求**仍走老路** ⇒ ⇒ ⇒ **契约零变化**；③ **契约零变化**（409 码已在 `WORKFLOW_ERRORS` 声明 ⇒ OpenAPI schema 不变 ⇒ 不滚 baseline）；④ 测试 **+8 例**（`tests/services/test_deliverable_reissue_state_gate.py`）：终态拒绝（**换 purpose** ⇒ 幂等闸**不命中** ⇒ ⇒ ⇒ **只有状态闸能拦住** ⇒ 这是关键鉴别力）· 拒绝**不留痕** · 同 purpose 仍返**原码**（⇒ 证明闸在探针之后）· 三条**正向对照** ⇒ ⇒ ⇒ **变异自证**：删闸 ⇒ **4 例红** · 闸挪到探针**之前** ⇒ 「原码」例红",
+      "fix_commit": "4126faf",
+      "tags": [
+        "deliverable",
+        "issue",
+        "state-gate",
+        "idempotency",
+        "contract-preservation",
+        "todo-252",
+        "test-ratchet"
+      ]
+    },
+    {
+      "id": "bug-2299",
+      "timestamp": "2026-12-07T21:40:00+08:00",
+      "severity": "high",
+      "error_message": "`close_on_approved` 关记录前的闸（「记录还在不在 `CHANGED`」）用 `db.get(model, id)` 读 ⇒ ⇒ ⇒ 命中 identity map 里**已有实例** ⇒ ⇒ ⇒ **返回那份旧副本、从不重查** ⇒ ⇒ ⇒ 并发下另一个事务已把记录作废（`OBSOLETE`），本处仍按旧值判 `CHANGED` ⇒ ⇒ ⇒ **无条件写 `CHECKED`** ⇒ ⇒ ⇒ **复活一条已作废的记录**（ADR-0053 曾**明写本路径未合规**）",
+      "file": "pcs-backend/app/services/change_notice_service.py",
+      "root_cause": "**「读业务状态做闸」的路径用了 `db.get`** ⇒ ⇒ ⇒ `db.get` 只在 identity map **没有**该实例时才发 SQL ⇒ ⇒ ⇒ 一旦预读过（同一 session 内任何一次读）⇒ ⇒ ⇒ 之后**永远**拿到**加锁前**的那份 ⇒ ⇒ ⇒ ⚠️ **这不是竞态**（是**陈旧副本**）⇒ ⇒ ⇒ **行锁消不掉** ⇒ ⇒ ⇒ 必须 `populate_existing=True`（绕过 identity map ⇒ 醒来后**重读**）⇒ ⇒ ⇒ 即 ADR-0053 的 **D2 铁律 C-1**（`with_for_update()` 必须配 `populate_existing`）⇒ ⇒ ⇒ ⚠️ **只加锁不重判 = 白锁**；⚠️ **第二条**：逐条加锁 N 条记录 ⇒ ⇒ ⇒ 两条变更单绑同一批记录而**顺序不同** ⇒ ⇒ ⇒ 各持一半锁 ⇒ ⇒ ⇒ **互相等** ⇒ ⇒ ⇒ **死锁**",
+      "fix": "① **共用核心** `app/db/locking.py::build_record_for_update_stmt(model, record_id)`（`with_for_update` + `populate_existing=True` · 零 `app.*` import ⇒ **不新增分层边**）⇒ ⇒ ⇒ `close_on_approved` 与 `records_actions._locked_select` **共用同一句**；② ⚠️ **绑定定序**：按 `(record_type, str(record_id))` 排序 ⇒ ⇒ ⇒ 同一批记录**永远同序**被锁 ⇒ ⇒ ⇒ 不互等 ⇒ 不死锁；③ **ADR-0053 已更新**：**D1** 补 `D → V → 记录行` 的**无环证明表**（记录行**无出边** ⇒ **叶子** ⇒ 绕不回）· 「限制」段那条 ~~不加锁~~ **划掉** ⇒ 宣称本路径**已合规**（形状 = D3）· 「记录行必须保持**叶子**」写进 ADR；④ 测试 **+4 例**（`tests/services/test_close_on_approved_record_lock.py`）：**接线** spy（打在**消费方**绑定名上 · bug-2131）· **陈旧读守卫**（预读进 identity map + 另一事务 bulk update 改库 ⇒ 必须 409 `CHANGE_NOTICE_RECORD_BAD_STATE` 且**记录不许被写成 `CHECKED`** ⇒ ⚠️ **不需要真并发** ⇒ 默认车道就能跑）· **定序**（故意让插入序 ≠ 排序序）· **正向对照** ⇒ ⇒ ⇒ **变异自证**：退回 `db.get` ⇒ **3 例红** · 去 `sorted()` ⇒ 定序例红 · 去 `populate_existing` ⇒ 陈旧读例红",
+      "fix_commit": "4126faf",
+      "tags": [
+        "identity-map",
+        "stale-read",
+        "row-lock",
+        "populate-existing",
+        "lock-order",
+        "deadlock",
+        "todo-253",
+        "adr-0053",
+        "test-ratchet"
+      ]
     }
   ]
 }
