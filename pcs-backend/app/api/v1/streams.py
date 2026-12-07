@@ -384,7 +384,7 @@ async def validate_stream(
         raise HTTPException(status_code=422, detail=f"请求体不合法: {e}") from e
     data = stream_create.model_dump(exclude={"project_id", "workspace_id"})
     parsed = _to_parsed_stream(data, tag=stream_create.stream_name)
-    report = ConflictResolver().resolve_batch([parsed], block_on_error=False)
+    report = ConflictResolver().resolve_batch([parsed])
     return ValidateStreamResponse(
         valid=not report.has_blocks,
         blocks=[_conflict_to_dict(c) for c in report.blocks],

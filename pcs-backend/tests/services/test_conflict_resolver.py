@@ -210,10 +210,10 @@ def test_resolve_batch_returns_one_report_for_all_streams():
     assert r.stats["TOTAL"] >= 2  # 至少 1 INFO + 1 WARN
 
 
-def test_resolve_batch_block_on_error_false_keeps_blocks_in_report():
-    """block_on_error=False：BLOCK 仍写入报告，但不抛错（供 caller 决策）。"""
+def test_resolve_batch_keeps_blocks_in_report_without_raising():
+    """BLOCK 写入报告、**不抛错**（由 caller 看 `has_blocks` 决策）。"""
     s = ParsedStream(tag="S-401", cas="7732-18-5", temperature_k=-1.0)
-    r = ConflictResolver().resolve_batch([s], block_on_error=False)
+    r = ConflictResolver().resolve_batch([s])
     assert any(c.code == "SIM-E01" for c in r.blocks)
     # 无异常抛出
 

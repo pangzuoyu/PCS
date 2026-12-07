@@ -314,7 +314,7 @@ class ImportService:
             _proii_lite_to_parsed(s, composition=mole_by_tag.get(tag))
             for tag, s in result.streams.items()
         ]
-        report = ConflictResolver().resolve_batch(parsed, block_on_error=False)
+        report = ConflictResolver().resolve_batch(parsed)
         # ⚠️ 2026-12-06（TODO-035 批 C）：PRO/II 专属的 22 条规则（PR-V01~V14 +
         # PRX-V01~V08）**并入同一份 conflict_report** ⇒ 桶是 dict[str, Any]
         # ⇒ ⇒ ⇒ **零 OpenAPI 变更**。
@@ -479,9 +479,7 @@ class ImportService:
         """Excel 双 Sheet 解析 → 冲突检测 → 预览 dict。"""
         result = parse_excel_file(path)
         # 物性补全 + 冲突检测
-        report = ConflictResolver().resolve_batch(
-            result.streams, block_on_error=False
-        )
+        report = ConflictResolver().resolve_batch(result.streams)
         preview_streams = [_excel_preview_entry(s) for s in result.streams]
         warnings: list[str] = list(result.warnings)
         if result.errors:
@@ -657,6 +655,24 @@ class ImportService:
                     f"{sim_import.expires_at.isoformat()} 过期"
                 ),
                 status=410,
+            )
+        # ⚠️ **commit 拒 BLOCK**（用户裁决 D-5 · TODO-245 · 批 J）
+        # ⇒ ⇒ ⇒ PRO/II 的 22 条规则（PR-V01~V14 + PRX-V01~V08）**在 commit 生效**
+        # ⇒ ⇒ ⇒ 不再是「只在预览可见」（此前 BLOCK 形同虚设）。
+        # ⚠️ **不能重跑规则**：`.inp`/`.out` 临时文件在 preview 之后**已删**
+        # ⇒ ⇒ ⇒ 只能吃 preview 时算好并存进 `sim_imports` 的那份报告。
+        # ⚠️ **闸放在状态闸之后**（404/409/410 先行）⇒ ⇒ ⇒ 既有错误码**优先**。
+        blocks = (sim_import.conflict_report_json or {}).get("blocks") or []
+        if blocks:
+            first = blocks[0] if isinstance(blocks[0], dict) else {}
+            raise PcsError(
+                code="SIM_PROII_IMPORT_BLOCKED",
+                message=(
+                    f"import_id={import_id} 的预览报告含 {len(blocks)} 条 BLOCK 冲突"
+                    f"（首个：{first.get('code')} · {first.get('message')}）"
+                    f" ⇒ 请修正源文件后重新预览并导入"
+                ),
+                status=422,
             )
         # 复用 commit_proii 落库逻辑（preview_streams 从 sim_imports 读）
         result = await cls.commit_proii(

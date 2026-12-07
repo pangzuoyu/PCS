@@ -43,7 +43,7 @@ def _find(report, code: str):
 
 def test_sim_v03_pressure_block_high():
     s = _mk(pressure_pa=1e9)  # > 1e8 Pa
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert any(c.code == "SIM-V03" for c in report.blocks), (
         f"v03 missing, blocks: {[c.code for c in report.blocks]}"
     )
@@ -51,13 +51,13 @@ def test_sim_v03_pressure_block_high():
 
 def test_sim_v03_pressure_block_negative():
     s = _mk(pressure_pa=-1.0)
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert any(c.code == "SIM-V03" for c in report.blocks)
 
 
 def test_sim_v03_pressure_pass_when_in_range():
     s = _mk(pressure_pa=200_000.0)
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert not any(c.code == "SIM-V03" for c in report.blocks)
 
 
@@ -68,19 +68,19 @@ def test_sim_v03_pressure_pass_when_in_range():
 
 def test_sim_v04_phase_invalid():
     s = _mk(phase="PLASMA")
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert any(c.code == "SIM-V04" for c in report.blocks)
 
 
 def test_sim_v04_phase_pass_vapor():
     s = _mk(phase="VAPOR")
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert not any(c.code == "SIM-V04" for c in report.blocks)
 
 
 def test_sim_v04_phase_pass_liquid():
     s = _mk(phase="LIQUID")
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert not any(c.code == "SIM-V04" for c in report.blocks)
 
 
@@ -91,19 +91,19 @@ def test_sim_v04_phase_pass_liquid():
 
 def test_sim_v05_zero_flow_block():
     s = _mk(mass_flow_kg_h=0.0, molar_flow_kmol_h=0.0)
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert any(c.code == "SIM-V05" for c in report.blocks)
 
 
 def test_sim_v05_zero_flow_block_explicit_zero_flow_flag():
     s = _mk(mass_flow_kg_h=None, molar_flow_kmol_h=None, zero_flow=True)
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert any(c.code == "SIM-V05" for c in report.blocks)
 
 
 def test_sim_v05_pass_when_mass_flow_present():
     s = _mk(mass_flow_kg_h=1000.0, molar_flow_kmol_h=None)
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert not any(c.code == "SIM-V05" for c in report.blocks)
 
 
@@ -114,20 +114,20 @@ def test_sim_v05_pass_when_mass_flow_present():
 
 def test_sim_v06_empty_composition_block():
     s = _mk(composition={})
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert any(c.code == "SIM-V06" for c in report.blocks)
 
 
 def test_sim_v06_none_composition_pass():
     """composition=None 表示未提供组成（utility 流等场景），允许。"""
     s = _mk(composition=None)
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert not any(c.code == "SIM-V06" for c in report.blocks)
 
 
 def test_sim_v06_pass_when_composition_present():
     s = _mk(composition={"71-43-2": 1.0})
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert not any(c.code == "SIM-V06" for c in report.blocks)
 
 
@@ -139,7 +139,7 @@ def test_sim_v06_pass_when_composition_present():
 def test_sim_v07_unresolvable_cas_warn():
     """composition 中含一个不存在于 COMMON 库的 CAS → WARN V07（与 SIM-V01-NF 同语义）。"""
     s = _mk(composition={"71-43-2": 0.5, "9999-99-9": 0.5})
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     v07_warns = [c for c in report.warnings if c.code == "SIM-V07"]
     assert len(v07_warns) >= 1
     assert not any(c.code == "SIM-V07" for c in report.blocks)
@@ -147,7 +147,7 @@ def test_sim_v07_unresolvable_cas_warn():
 
 def test_sim_v07_resolvable_cas_pass():
     s = _mk(composition={"71-43-2": 1.0})
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert not any(c.code == "SIM-V07" for c in report.blocks)
 
 
@@ -169,7 +169,7 @@ def test_sim_v08_duplicate_cas_block():
         molar_flow_kmol_h=12.8,
         composition={"71-43-2": 0.5},  # dict 自动去重
     )
-    report = ConflictResolver().resolve_batch([s_raw], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s_raw])
     assert not any(c.code == "SIM-V08" for c in report.blocks)
 
 
@@ -180,7 +180,7 @@ def test_sim_v08_dup_cas_detected_when_collision_in_dict():
     # 由于 dataclass(frozen=True)，composition 类型固定为 dict。
     # 故此测试仅验证"同一 dict 内 key 无重复" 时 V08 不触发。
     s = _mk(composition={"71-43-2": 0.4, "7732-18-5": 0.6})
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert not any(c.code == "SIM-V08" for c in report.blocks)
 
 
@@ -192,20 +192,20 @@ def test_sim_v08_dup_cas_detected_when_collision_in_dict():
 def test_sim_v09_composition_sum_block_drift_above_001pct():
     """sum = 1.005，drift 0.5% > 0.1% 阈值 → BLOCK V09。"""
     s = _mk(composition={"71-43-2": 0.505, "7732-18-5": 0.5})
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert any(c.code == "SIM-V09" for c in report.blocks)
 
 
 def test_sim_v09_composition_sum_pass_at_100():
     s = _mk(composition={"71-43-2": 0.5, "7732-18-5": 0.5})
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert not any(c.code == "SIM-V09" for c in report.blocks)
 
 
 def test_sim_v09_composition_sum_pass_under_threshold():
     """sum drift 0.05% < 0.1% → pass。"""
     s = _mk(composition={"71-43-2": 0.5005, "7732-18-5": 0.5})
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     assert not any(c.code == "SIM-V09" for c in report.blocks)
 
 
@@ -219,7 +219,7 @@ def test_sim_v10_composition_sum_warn_drift_above_1pct():
     s = _mk(composition={"71-43-2": 0.51, "7732-18-5": 0.5})  # sum = 1.01, drift = 0.01 = 1%
     # 用更明显漂移：2%
     s = _mk(composition={"71-43-2": 0.52, "7732-18-5": 0.5})  # sum = 1.02, drift = 0.02 = 2%
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     # 应有 V10 在 warnings
     v10_warns = [c for c in report.warnings if c.code == "SIM-V10"]
     assert len(v10_warns) >= 1
@@ -234,7 +234,7 @@ def test_sim_v10_composition_sum_warn_drift_above_1pct():
 
 def test_clean_stream_no_sim_v_block():
     s = _mk()
-    report = ConflictResolver().resolve_batch([s], block_on_error=False)
+    report = ConflictResolver().resolve_batch([s])
     v_blocks = [
         c for c in report.blocks if c.code.startswith("SIM-V")
     ]

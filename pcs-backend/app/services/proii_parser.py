@@ -36,6 +36,39 @@ _C_TO_K_OFFSET = 273.15
 # P 转换：kPa → Pa
 _KPA_TO_PA = 1000.0
 
+# ---------------------------------------------------------------------------
+# `.inp` 压力单位推断（TODO-247 · 批 J）
+# ---------------------------------------------------------------------------
+# ⚠️ **为什么需要它**：`.inp` 的 `PRESSURE=40` **不带单位标记** ⇒ 解析器此前
+#    **一律当 kPa**（×1000）⇒ ⇒ ⇒ 而真实 PRO/II 文件（`DIMENSION METRIC,
+#    STDTEMP=0, STDPRES=1.03323`）用的是 **kg/cm²** ⇒ ⇒ ⇒ 存进库的
+#    `pressure_pa` **大了约 98 倍**（40 kg/cm² ≈ 3.92 MPa ≠ 40 kPa）。
+#
+# ⇒ ⇒ ⇒ **单位由 `STDPRES` 的数值反推**：`STDPRES` = 该单位下的**标准压力**
+#    ⇒ 每个单位的标准压力值**互不相同** ⇒ 拿数值去比对即可定单位。
+#
+#: `(该单位下的标准压力数值, 单位名, →Pa 的换算系数)`。
+#: ⚠️ **顺序有意义**：容差窗口**不重叠**（见 `_STDPRES_MATCH_TOL`）⇒ 谁先命中谁赢。
+_STDPRES_UNITS: tuple[tuple[float, str, float], ...] = (
+    (1.03323, "KG/CM2", 98066.5),   # 1 atm
+    (1.01325, "BAR", 100000.0),     # 1 atm
+    (101.325, "KPA", 1000.0),       # 1 atm
+    (14.6959, "PSIA", 6894.757),    # 1 atm
+    (760.0, "MMHG", 133.322),       # 1 atm
+)
+#: STDPRES 值的相对容差（0.5%）⇒ 容忍 `1.033` / `14.7` 这类四舍五入写法。
+_STDPRES_MATCH_TOL = 0.005
+
+#: 缺 STDPRES 时的回落单位（**保持迁移前的行为** ⇒ 存量样本不受影响）。
+_STDPRES_FALLBACK_UNIT = "KPA"
+_STDPRES_FALLBACK_FACTOR = _KPA_TO_PA
+
+_DIMENSION_RE = re.compile(
+    r"^\s*DIMENSION\s+(?P<system>[A-Z]+)(?P<rest>.*)$",
+    re.IGNORECASE | re.MULTILINE,
+)
+_STDPRES_RE = re.compile(r"STDPRES\s*=\s*(?P<v>[0-9.eE+-]+)", re.IGNORECASE)
+
 
 class ConvergenceStatus(str, Enum):
     """PRO/II 收敛状态 5 态（spec V1.6 §3.3.3）。"""
@@ -98,6 +131,12 @@ class ProiiParseResult:
     zero_flow_streams: list[str] = field(default_factory=list)
     unreliable_streams: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    # ⚠️ **`.inp` 压力单位**（TODO-247 · 批 J）：由 `DIMENSION … STDPRES=` 推导
+    # ⇒ ⇒ ⇒ `pressure_unit` = 识别出的单位名（KPA / KG/CM2 / BAR / PSIA / MMHG）
+    # ⇒ ⇒ ⇒ `pressure_factor` = 该单位 → Pa 的换算系数
+    # ⇒ ⇒ ⇒ **缺 STDPRES ⇒ 回落 KPA**（保持迁移前行为 ⇒ 存量数据不受影响）。
+    pressure_unit: str = "KPA"
+    pressure_factor: float = _KPA_TO_PA
     # P4 #4：SIM-16 COLUMN SUMMARY 段（dict 或 None；preview/commit 链路落库）
     column_summary: dict | None = None
     # P10-C · T4（2026-11-19）：PRO/II 的组成（**未归一** · 百分数 · 带 M/W 基准）
@@ -275,11 +314,18 @@ def parse_proii_files(inp_path: Path | str, out_path: Path | str) -> ProiiParseR
 
     # .inp 解析
     components = _parse_components(inp_text)
-    streams = _parse_streams(inp_text)
+    # ⚠️ **压力单位**（TODO-247 · 批 J）：`.inp` 的 `PRESSURE=` 不带单位
+    # ⇒ ⇒ ⇒ 单位由 `DIMENSION … STDPRES=` 的数值反推 ⇒ ⇒ ⇒ 缺声明 ⇒ 回落 kPa + 警告。
+    pressure_factor, pressure_unit, pressure_warning = _resolve_inp_pressure_unit(
+        inp_text
+    )
+    streams = _parse_streams(inp_text, pressure_factor=pressure_factor)
     unit_ops = _parse_unit_ops(inp_text)
 
     # .out 补充
     warnings = _parse_warnings(out_text)
+    if pressure_warning:
+        warnings = [*warnings, pressure_warning]
     zero_flow = _parse_zero_flow_streams(out_text, streams)
     unreliable = _parse_unreliable_streams(warnings, unit_status_map, streams)
     reactions = _parse_reactions(out_text)
@@ -309,6 +355,8 @@ def parse_proii_files(inp_path: Path | str, out_path: Path | str) -> ProiiParseR
         zero_flow_streams=sorted(zero_flow),
         unreliable_streams=sorted(unreliable),
         warnings=warnings,
+        pressure_unit=pressure_unit,
+        pressure_factor=pressure_factor,
         column_summary=_parse_column_summary_text(out_text),
         compositions=_parse_compositions_text(inp_text),
     )
@@ -679,8 +727,60 @@ def _parse_components(text: str) -> list[str]:
     return comps
 
 
-def _parse_streams(text: str) -> dict[str, _ParsedStreamLite]:
-    """STREAM DATA 段 PROPERTY STREAM 列表。"""
+def _resolve_inp_pressure_unit(text: str) -> tuple[float, str, str | None]:
+    """`.inp` 的压力单位 → `(→Pa 系数, 单位名, 警告)`。
+
+    ⚠️ **单位从 `DIMENSION … STDPRES=` 的数值反推**（见 `_STDPRES_UNITS` 的说明）：
+    `STDPRES` = 该单位下的标准压力 ⇒ 数值唯一确定单位。
+
+    ⚠️ **缺 STDPRES ⇒ 回落 kPa + 警告**（**不猜**）：
+    ⇒ ⇒ ⇒ 迁移前的行为（kPa）保持不变 ⇒ ⇒ ⇒ 存量样本与已入库数据**不受影响**
+    ⇒ ⇒ ⇒ 但用户看得见「这个文件的压力单位未经确认」。
+    """
+    dim = _DIMENSION_RE.search(text)
+    if dim is None:
+        return (
+            _STDPRES_FALLBACK_FACTOR,
+            _STDPRES_FALLBACK_UNIT,
+            "`.inp` 无 DIMENSION 段（缺 STDPRES 声明）⇒ 压力按 kPa 解析（未经单位确认）",
+        )
+    stdpres_m = _STDPRES_RE.search(dim.group("rest"))
+    if stdpres_m is None:
+        return (
+            _STDPRES_FALLBACK_FACTOR,
+            _STDPRES_FALLBACK_UNIT,
+            (
+                f"`.inp` 的 DIMENSION {dim.group('system')} 段未声明 STDPRES "
+                f"⇒ 压力按 kPa 解析（未经单位确认）"
+            ),
+        )
+    try:
+        stdpres = float(stdpres_m.group("v"))
+    except ValueError:
+        stdpres = -1.0
+    for value, unit, factor in _STDPRES_UNITS:
+        if abs(stdpres - value) <= value * _STDPRES_MATCH_TOL:
+            return factor, unit, None
+    return (
+        _STDPRES_FALLBACK_FACTOR,
+        _STDPRES_FALLBACK_UNIT,
+        (
+            f"`.inp` 的 STDPRES={stdpres:g} 无法识别对应单位 "
+            f"（已知：{', '.join(u for _, u, _ in _STDPRES_UNITS)}）"
+            f"⇒ 压力按 kPa 解析（未经单位确认）"
+        ),
+    )
+
+
+def _parse_streams(
+    text: str, *, pressure_factor: float = _KPA_TO_PA
+) -> dict[str, _ParsedStreamLite]:
+    """STREAM DATA 段 PROPERTY STREAM 列表。
+
+    ⚠️ `pressure_factor`：`.inp` 的 `PRESSURE=` **不带单位** ⇒ 单位由
+    `DIMENSION … STDPRES=` 推导（TODO-247 · 批 J）⇒ 这里是**乘到 Pa 的系数**
+    （kg/cm² → 98066.5 · kPa → 1000 · bar → 1e5 …）。
+    """
     body = _join_continued_lines(text, "STREAM DATA", "UNIT OPERATIONS")
     if not body:
         body = text  # fallback
@@ -714,7 +814,7 @@ def _parse_streams(text: str) -> dict[str, _ParsedStreamLite]:
         streams[tag] = _ParsedStreamLite(
             tag=tag,
             temperature_k=t + _C_TO_K_OFFSET,
-            pressure_pa=p * _KPA_TO_PA,
+            pressure_pa=p * pressure_factor,
             phase=phase,
             mass_flow_kg_h=mass,
         )
