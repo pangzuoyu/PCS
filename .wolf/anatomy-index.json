@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-07T19:31:08.102Z",
-    "fileCount": 1729,
+    "lastScanned": "2026-12-07T21:49:14.930Z",
+    "fileCount": 1743,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "8525cb8300f3cec4b764f7b715b7cdf4dd8f33fd642cc278046a790b92a2995d",
-    "storeUpdatedAt": "2026-12-07T19:31:08.116Z",
-    "rootHash": "809db1365d4f3938"
+    "renderedHash": "a245fe63b4b3c8ce5901c33170b4e39b7d402c0bdd6f404603fb71a77f9fc40a",
+    "storeUpdatedAt": "2026-12-07T21:49:14.944Z",
+    "rootHash": "53860cca7947261d"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12356,11 +12356,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 29176,
-      "hash": "61940000b67423d5",
-      "size": 192393,
-      "mtimeMs": 1796671098180.7095,
-      "updatedAt": "2026-12-07T19:18:18.234Z",
+      "tokens": 30014,
+      "hash": "39043b0b4c04fe32",
+      "size": 198119,
+      "mtimeMs": 1796679387790.9355,
+      "updatedAt": "2026-12-07T21:36:27.843Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -14060,54 +14060,54 @@
     },
     "pcs-backend/app/api/v1/pipe.py": {
       "description": "P4-2-5 PIPE 计算链 API。",
-      "tokens": 2299,
-      "hash": "cddc212bb7bf27be",
-      "size": 8667,
-      "mtimeMs": 1790987290180.3704,
-      "updatedAt": "2026-10-03T00:28:10.233Z",
+      "tokens": 2370,
+      "hash": "a3b3462d1387dbea",
+      "size": 9020,
+      "mtimeMs": 1796674553287.8079,
+      "updatedAt": "2026-12-07T20:15:53.340Z",
       "source": "hook",
       "symbols": [
         {
           "name": "SegmentRequest",
           "kind": "class",
-          "startLine": 48,
-          "endLine": 75,
+          "startLine": 49,
+          "endLine": 76,
           "tokens": 333
         },
         {
           "name": "CalcChainRequest",
           "kind": "class",
-          "startLine": 76,
-          "endLine": 93,
+          "startLine": 77,
+          "endLine": 94,
           "tokens": 210
         },
         {
           "name": "CalcChainResponse",
           "kind": "class",
-          "startLine": 94,
-          "endLine": 109,
+          "startLine": 95,
+          "endLine": 110,
           "tokens": 163
         },
         {
           "name": "_to_http",
           "kind": "fn",
-          "startLine": 110,
-          "endLine": 118,
+          "startLine": 111,
+          "endLine": 119,
           "tokens": 102
         },
         {
           "name": "_segment_req_to_dataclass",
           "kind": "fn",
-          "startLine": 119,
-          "endLine": 151,
+          "startLine": 120,
+          "endLine": 152,
           "tokens": 349
         },
         {
           "name": "calc_pipe_chain",
           "kind": "fn",
-          "startLine": 152,
-          "endLine": 234,
-          "tokens": 726
+          "startLine": 153,
+          "endLine": 240,
+          "tokens": 780
         }
       ]
     },
@@ -15252,222 +15252,222 @@
     },
     "pcs-backend/app/api/v1/streams.py": {
       "description": "P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。",
-      "tokens": 8840,
-      "hash": "4b3878ec03fa5c4b",
-      "size": 35883,
-      "mtimeMs": 1794390735871.5247,
-      "updatedAt": "2026-11-11T09:52:15.920Z",
+      "tokens": 9275,
+      "hash": "66279d2a394c2a85",
+      "size": 37775,
+      "mtimeMs": 1796677494796.7837,
+      "updatedAt": "2026-12-07T21:04:54.851Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ValidateStreamResponse",
           "kind": "class",
-          "startLine": 68,
-          "endLine": 92,
+          "startLine": 74,
+          "endLine": 98,
           "tokens": 206
         },
         {
           "name": "_conflict_to_dict",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 109,
+          "startLine": 99,
+          "endLine": 115,
           "tokens": 144
         },
         {
           "name": "CreateStreamRequest",
           "kind": "class",
-          "startLine": 110,
-          "endLine": 127,
+          "startLine": 116,
+          "endLine": 133,
           "tokens": 162
         },
         {
           "name": "UpdateStreamRequest",
           "kind": "class",
-          "startLine": 128,
-          "endLine": 133,
+          "startLine": 134,
+          "endLine": 139,
           "tokens": 44
         },
         {
           "name": "TransitionRequest",
           "kind": "class",
-          "startLine": 134,
-          "endLine": 146,
+          "startLine": 140,
+          "endLine": 152,
           "tokens": 100
         },
         {
           "name": "_to_http",
           "kind": "fn",
-          "startLine": 147,
-          "endLine": 159,
-          "tokens": 131
+          "startLine": 153,
+          "endLine": 173,
+          "tokens": 249
         },
         {
           "name": "_load_project",
           "kind": "fn",
-          "startLine": 160,
-          "endLine": 171,
+          "startLine": 174,
+          "endLine": 185,
           "tokens": 100
         },
         {
           "name": "_to_response_dict",
           "kind": "fn",
-          "startLine": 172,
-          "endLine": 229,
+          "startLine": 186,
+          "endLine": 243,
           "tokens": 574
         },
         {
           "name": "_load_stream_guarded",
           "kind": "fn",
-          "startLine": 230,
-          "endLine": 267,
+          "startLine": 244,
+          "endLine": 281,
           "tokens": 310
         },
         {
           "name": "_load_state_point_guarded",
           "kind": "fn",
-          "startLine": 268,
-          "endLine": 304,
+          "startLine": 282,
+          "endLine": 318,
           "tokens": 317
         },
         {
           "name": "create_stream",
           "kind": "fn",
-          "startLine": 305,
-          "endLine": 347,
+          "startLine": 319,
+          "endLine": 361,
           "tokens": 446
         },
         {
           "name": "validate_stream",
           "kind": "fn",
-          "startLine": 348,
-          "endLine": 394,
-          "tokens": 514
+          "startLine": 362,
+          "endLine": 408,
+          "tokens": 508
         },
         {
           "name": "list_project_streams",
           "kind": "fn",
-          "startLine": 395,
-          "endLine": 436,
+          "startLine": 409,
+          "endLine": 450,
           "tokens": 482
         },
         {
           "name": "get_stream",
           "kind": "fn",
-          "startLine": 437,
-          "endLine": 448,
+          "startLine": 451,
+          "endLine": 462,
           "tokens": 124
         },
         {
           "name": "update_stream",
           "kind": "fn",
-          "startLine": 449,
-          "endLine": 475,
+          "startLine": 463,
+          "endLine": 489,
           "tokens": 285
         },
         {
           "name": "delete_stream",
           "kind": "fn",
-          "startLine": 476,
-          "endLine": 496,
+          "startLine": 490,
+          "endLine": 510,
           "tokens": 202
         },
         {
           "name": "_state_point_to_response",
           "kind": "fn",
-          "startLine": 497,
-          "endLine": 510,
-          "tokens": 131
+          "startLine": 511,
+          "endLine": 526,
+          "tokens": 165
         },
         {
           "name": "create_state_point",
           "kind": "fn",
-          "startLine": 511,
-          "endLine": 534,
-          "tokens": 259
+          "startLine": 527,
+          "endLine": 554,
+          "tokens": 293
         },
         {
           "name": "list_state_points",
           "kind": "fn",
-          "startLine": 535,
-          "endLine": 550,
-          "tokens": 168
+          "startLine": 555,
+          "endLine": 574,
+          "tokens": 200
         },
         {
           "name": "get_state_point",
           "kind": "fn",
-          "startLine": 551,
-          "endLine": 563,
-          "tokens": 140
+          "startLine": 575,
+          "endLine": 591,
+          "tokens": 172
         },
         {
           "name": "update_state_point",
           "kind": "fn",
-          "startLine": 564,
-          "endLine": 588,
+          "startLine": 592,
+          "endLine": 616,
           "tokens": 285
         },
         {
           "name": "delete_state_point",
           "kind": "fn",
-          "startLine": 589,
-          "endLine": 611,
+          "startLine": 617,
+          "endLine": 639,
           "tokens": 224
         },
         {
           "name": "_transition_endpoint",
           "kind": "fn",
-          "startLine": 612,
-          "endLine": 671,
-          "tokens": 500
+          "startLine": 640,
+          "endLine": 703,
+          "tokens": 532
         },
         {
           "name": "submit_stream",
           "kind": "fn",
-          "startLine": 672,
-          "endLine": 700,
+          "startLine": 704,
+          "endLine": 732,
           "tokens": 255
         },
         {
           "name": "_composition_gate",
           "kind": "fn",
-          "startLine": 701,
-          "endLine": 725,
+          "startLine": 733,
+          "endLine": 757,
           "tokens": 223
         },
         {
           "name": "approve_stream",
           "kind": "fn",
-          "startLine": 726,
-          "endLine": 741,
+          "startLine": 758,
+          "endLine": 773,
           "tokens": 152
         },
         {
           "name": "reject_stream",
           "kind": "fn",
-          "startLine": 742,
-          "endLine": 759,
+          "startLine": 774,
+          "endLine": 791,
           "tokens": 163
         },
         {
           "name": "initiate_change_stream",
           "kind": "fn",
-          "startLine": 760,
-          "endLine": 777,
+          "startLine": 792,
+          "endLine": 809,
           "tokens": 161
         },
         {
           "name": "pass_change_stream",
           "kind": "fn",
-          "startLine": 778,
-          "endLine": 794,
+          "startLine": 810,
+          "endLine": 826,
           "tokens": 163
         },
         {
           "name": "mark_stale_stream",
           "kind": "fn",
-          "startLine": 795,
-          "endLine": 905,
-          "tokens": 1108
+          "startLine": 827,
+          "endLine": 948,
+          "tokens": 1222
         }
       ]
     },
@@ -16237,11 +16237,11 @@
     },
     "pcs-backend/app/services/stream_service.py": {
       "description": "P3.2 SIM-4 + SIM-8 + SIM-13：StreamService 物流 / 状态点 CRUD + 状态机（spec V1.6 §3.2.3）。",
-      "tokens": 8426,
-      "hash": "2fdadb03c1c97663",
-      "size": 34901,
-      "mtimeMs": 1796493723700.1125,
-      "updatedAt": "2026-12-05T18:02:03.746Z",
+      "tokens": 8519,
+      "hash": "126a22660107e71b",
+      "size": 35457,
+      "mtimeMs": 1796674538236.59,
+      "updatedAt": "2026-12-07T20:15:38.307Z",
       "source": "hook",
       "symbols": [
         {
@@ -16276,22 +16276,22 @@
           "name": "_to_parsed_stream",
           "kind": "fn",
           "startLine": 163,
-          "endLine": 191,
-          "tokens": 327
+          "endLine": 197,
+          "tokens": 388
         },
         {
           "name": "_to_parsed_state_point",
           "kind": "fn",
-          "startLine": 192,
-          "endLine": 225,
-          "tokens": 354
+          "startLine": 198,
+          "endLine": 236,
+          "tokens": 399
         },
         {
           "name": "StreamService",
           "kind": "class",
-          "startLine": 226,
-          "endLine": 846,
-          "tokens": 6219
+          "startLine": 237,
+          "endLine": 857,
+          "tokens": 6194
         }
       ]
     },
@@ -40454,19 +40454,19 @@
     },
     "pcs-frontend/src/api/projects.ts": {
       "description": "项目 API 客户端（P9B-2 · 延后的 minor · Batch F）。",
-      "tokens": 925,
-      "hash": "5a4cecbe1ad1ddf8",
-      "size": 4439,
-      "mtimeMs": 1795565785606.6663,
-      "updatedAt": "2026-11-25T00:16:25.660Z",
+      "tokens": 2349,
+      "hash": "726cce6bc4167ea8",
+      "size": 11785,
+      "mtimeMs": 1796674947934.179,
+      "updatedAt": "2026-12-07T20:22:27.982Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ExecutableProject",
           "kind": "section",
-          "startLine": 23,
-          "endLine": 91,
-          "tokens": 695
+          "startLine": 33,
+          "endLine": 235,
+          "tokens": 2028
         }
       ]
     },
@@ -41366,124 +41366,124 @@
     },
     "pcs-backend/app/services/import_service.py": {
       "description": "P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。",
-      "tokens": 9698,
-      "hash": "29a8f7509514cdbb",
-      "size": 39560,
-      "mtimeMs": 1796667415963.7202,
-      "updatedAt": "2026-12-07T18:16:56.016Z",
+      "tokens": 10121,
+      "hash": "e561f3ed47cfc9a8",
+      "size": 41550,
+      "mtimeMs": 1796674627106.8098,
+      "updatedAt": "2026-12-07T20:17:07.157Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_phase_norm",
           "kind": "fn",
-          "startLine": 53,
-          "endLine": 88,
+          "startLine": 54,
+          "endLine": 89,
           "tokens": 289
         },
         {
           "name": "_phase_and_raw",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 112,
+          "startLine": 90,
+          "endLine": 113,
           "tokens": 213
         },
         {
           "name": "_is_mixed_phase_raw",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 124,
+          "startLine": 114,
+          "endLine": 125,
           "tokens": 95
         },
         {
           "name": "_k_to_c",
           "kind": "fn",
-          "startLine": 125,
-          "endLine": 129,
+          "startLine": 126,
+          "endLine": 130,
           "tokens": 36
         },
         {
-          "name": "_pa_to_kpa",
+          "name": "_pa_abs_to_mpag_gauge",
           "kind": "fn",
-          "startLine": 130,
-          "endLine": 134,
-          "tokens": 37
+          "startLine": 131,
+          "endLine": 141,
+          "tokens": 110
         },
         {
           "name": "_proii_lite_to_parsed",
           "kind": "fn",
-          "startLine": 135,
-          "endLine": 163,
+          "startLine": 142,
+          "endLine": 170,
           "tokens": 252
         },
         {
           "name": "_proii_preview_entry",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 197,
-          "tokens": 350
+          "startLine": 171,
+          "endLine": 204,
+          "tokens": 353
         },
         {
           "name": "_excel_preview_entry",
           "kind": "fn",
-          "startLine": 198,
-          "endLine": 227,
-          "tokens": 320
+          "startLine": 205,
+          "endLine": 234,
+          "tokens": 323
         },
         {
           "name": "_serialize_report",
           "kind": "fn",
-          "startLine": 228,
-          "endLine": 249,
+          "startLine": 235,
+          "endLine": 256,
           "tokens": 222
         },
         {
           "name": "_merge_reports",
           "kind": "fn",
-          "startLine": 250,
-          "endLine": 271,
+          "startLine": 257,
+          "endLine": 278,
           "tokens": 245
         },
         {
           "name": "ImportService",
           "kind": "class",
-          "startLine": 272,
-          "endLine": 821,
-          "tokens": 5940
+          "startLine": 279,
+          "endLine": 848,
+          "tokens": 6222
         },
         {
           "name": "_SimImportModel",
           "kind": "fn",
-          "startLine": 822,
-          "endLine": 828,
+          "startLine": 849,
+          "endLine": 855,
           "tokens": 35
         },
         {
           "name": "_entry_to_stream_create",
           "kind": "fn",
-          "startLine": 829,
-          "endLine": 850,
+          "startLine": 856,
+          "endLine": 877,
           "tokens": 185
         },
         {
           "name": "write_temp_upload",
           "kind": "fn",
-          "startLine": 851,
-          "endLine": 905,
+          "startLine": 878,
+          "endLine": 932,
           "tokens": 508
         },
         {
           "name": "_component_alias_rows",
           "kind": "fn",
-          "startLine": 906,
-          "endLine": 922,
+          "startLine": 933,
+          "endLine": 949,
           "tokens": 177
         },
         {
           "name": "generate_excel_template",
           "kind": "fn",
-          "startLine": 923,
-          "endLine": 965,
-          "tokens": 359
+          "startLine": 950,
+          "endLine": 995,
+          "tokens": 404
         }
       ]
     },
@@ -59615,75 +59615,75 @@
     },
     "pcs-backend/app/services/excel_parser.py": {
       "description": "P3.2 SIM-5：Excel 批量导入解析器（spec 第二部分）。",
-      "tokens": 3487,
-      "hash": "2740ddb52ec64fb4",
-      "size": 14070,
-      "mtimeMs": 1796563987201.4924,
-      "updatedAt": "2026-12-06T13:33:07.251Z",
+      "tokens": 3977,
+      "hash": "4f4e305b4d916bca",
+      "size": 16364,
+      "mtimeMs": 1796678741930.8987,
+      "updatedAt": "2026-12-07T21:25:41.984Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ExcelParseResult",
           "kind": "class",
-          "startLine": 89,
-          "endLine": 99,
+          "startLine": 122,
+          "endLine": 132,
           "tokens": 101
         },
         {
           "name": "_norm_header",
           "kind": "fn",
-          "startLine": 100,
-          "endLine": 104,
+          "startLine": 133,
+          "endLine": 137,
           "tokens": 33
         },
         {
           "name": "_canon_header",
           "kind": "fn",
-          "startLine": 105,
-          "endLine": 114,
+          "startLine": 138,
+          "endLine": 147,
           "tokens": 67
         },
         {
           "name": "_find_sheet",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 126,
+          "startLine": 148,
+          "endLine": 159,
           "tokens": 78
         },
         {
           "name": "_row_to_dict",
           "kind": "fn",
-          "startLine": 127,
-          "endLine": 137,
+          "startLine": 160,
+          "endLine": 170,
           "tokens": 98
         },
         {
           "name": "_read_template_version",
           "kind": "fn",
-          "startLine": 138,
-          "endLine": 160,
+          "startLine": 171,
+          "endLine": 193,
           "tokens": 203
         },
         {
           "name": "_parse_stream_meta",
           "kind": "fn",
-          "startLine": 161,
-          "endLine": 189,
-          "tokens": 311
+          "startLine": 194,
+          "endLine": 230,
+          "tokens": 422
         },
         {
           "name": "_alias",
           "kind": "fn",
-          "startLine": 190,
-          "endLine": 194,
+          "startLine": 231,
+          "endLine": 235,
           "tokens": 31
         },
         {
           "name": "parse_excel_file",
           "kind": "fn",
-          "startLine": 195,
-          "endLine": 367,
-          "tokens": 1849
+          "startLine": 236,
+          "endLine": 411,
+          "tokens": 1904
         }
       ]
     },
@@ -60102,11 +60102,11 @@
     },
     "pcs-backend/app/services/proii_parser.py": {
       "description": "P3.2 SIM-2：PRO/II .inp + .out 双文件解析器（spec V1.6 §3.2 + §3.3.2）。",
-      "tokens": 34093,
-      "hash": "999a61ea62e7b390",
-      "size": 131281,
-      "mtimeMs": 1796667365463.003,
-      "updatedAt": "2026-12-07T18:16:05.522Z",
+      "tokens": 34287,
+      "hash": "a1cb55541fc5b580",
+      "size": 132100,
+      "mtimeMs": 1796674684561.5208,
+      "updatedAt": "2026-12-07T20:18:04.613Z",
       "source": "hook",
       "symbols": [
         {
@@ -60155,179 +60155,179 @@
           "name": "parse_proii_files",
           "kind": "fn",
           "startLine": 275,
-          "endLine": 369,
-          "tokens": 1026
+          "endLine": 370,
+          "tokens": 1052
         },
         {
           "name": "_parse_banner",
           "kind": "fn",
-          "startLine": 370,
-          "endLine": 376,
+          "startLine": 371,
+          "endLine": 377,
           "tokens": 64
         },
         {
           "name": "_looks_like_proii_out",
           "kind": "fn",
-          "startLine": 377,
-          "endLine": 390,
+          "startLine": 378,
+          "endLine": 391,
           "tokens": 95
         },
         {
           "name": "_parse_convergence_status",
           "kind": "fn",
-          "startLine": 391,
-          "endLine": 401,
+          "startLine": 392,
+          "endLine": 402,
           "tokens": 105
         },
         {
           "name": "_parse_unit_convergences",
           "kind": "fn",
-          "startLine": 402,
-          "endLine": 434,
+          "startLine": 403,
+          "endLine": 435,
           "tokens": 329
         },
         {
           "name": "_parse_warnings",
           "kind": "fn",
-          "startLine": 435,
-          "endLine": 444,
+          "startLine": 436,
+          "endLine": 445,
           "tokens": 75
         },
         {
           "name": "_parse_zero_flow_streams",
           "kind": "fn",
-          "startLine": 445,
-          "endLine": 469,
+          "startLine": 446,
+          "endLine": 470,
           "tokens": 190
         },
         {
           "name": "_parse_unreliable_streams",
           "kind": "fn",
-          "startLine": 470,
-          "endLine": 485,
+          "startLine": 471,
+          "endLine": 486,
           "tokens": 152
         },
         {
           "name": "_parse_reactions",
           "kind": "fn",
-          "startLine": 486,
-          "endLine": 644,
+          "startLine": 487,
+          "endLine": 645,
           "tokens": 1634
         },
         {
           "name": "_split_top_level_commas",
           "kind": "fn",
-          "startLine": 645,
-          "endLine": 676,
+          "startLine": 646,
+          "endLine": 677,
           "tokens": 247
         },
         {
           "name": "_parse_components",
           "kind": "fn",
-          "startLine": 677,
-          "endLine": 729,
+          "startLine": 678,
+          "endLine": 730,
           "tokens": 532
+        },
+        {
+          "name": "_find_stdpres",
+          "kind": "fn",
+          "startLine": 731,
+          "endLine": 749,
+          "tokens": 160
         },
         {
           "name": "_resolve_inp_pressure_unit",
           "kind": "fn",
-          "startLine": 730,
-          "endLine": 774,
-          "tokens": 408
+          "startLine": 750,
+          "endLine": 794,
+          "tokens": 417
         },
         {
           "name": "_parse_streams",
           "kind": "fn",
-          "startLine": 775,
-          "endLine": 823,
+          "startLine": 795,
+          "endLine": 843,
           "tokens": 457
         },
         {
           "name": "_parse_unit_ops",
           "kind": "fn",
-          "startLine": 824,
-          "endLine": 879,
+          "startLine": 844,
+          "endLine": 899,
           "tokens": 626
         },
         {
           "name": "parse_column_summary",
           "kind": "fn",
-          "startLine": 880,
-          "endLine": 899,
+          "startLine": 900,
+          "endLine": 919,
           "tokens": 236
         },
         {
           "name": "parse_proii_out",
           "kind": "fn",
-          "startLine": 900,
-          "endLine": 929,
+          "startLine": 920,
+          "endLine": 949,
           "tokens": 243
         },
         {
           "name": "parse_proii_unit_op_summaries",
           "kind": "fn",
-          "startLine": 930,
-          "endLine": 946,
+          "startLine": 950,
+          "endLine": 966,
           "tokens": 162
         },
         {
           "name": "_parse_unit_op_summaries_text",
           "kind": "fn",
-          "startLine": 947,
-          "endLine": 978,
+          "startLine": 967,
+          "endLine": 998,
           "tokens": 308
         },
         {
           "name": "_parse_one_unit_summary",
           "kind": "fn",
-          "startLine": 979,
-          "endLine": 1074,
+          "startLine": 999,
+          "endLine": 1094,
           "tokens": 969
         },
         {
           "name": "_parse_column_summary_text",
           "kind": "fn",
-          "startLine": 1075,
-          "endLine": 1203,
+          "startLine": 1095,
+          "endLine": 1223,
           "tokens": 1497
         },
         {
           "name": "ProiiComposition",
           "kind": "class",
-          "startLine": 1204,
-          "endLine": 1219,
+          "startLine": 1224,
+          "endLine": 1239,
           "tokens": 128
         },
         {
           "name": "parse_compositions",
           "kind": "fn",
-          "startLine": 1220,
-          "endLine": 1237,
+          "startLine": 1240,
+          "endLine": 1257,
           "tokens": 167
         },
         {
           "name": "_parse_compositions_text",
           "kind": "fn",
-          "startLine": 1238,
-          "endLine": 1300,
-          "tokens": 608
-        },
-        {
-          "name": "_join_continued_lines",
-          "kind": "fn",
-          "startLine": 1301,
-          "endLine": 3298,
-          "tokens": 20850
+          "startLine": 1258,
+          "endLine": 3318,
+          "tokens": 21458
         }
       ]
     },
     "pcs-backend/app/services/proii_rules.py": {
       "description": "TODO-035：PRO/II 导入校验规则（spec §4.3 PR-V01~V14 + §4.4 PRX-V01~V08 · 共 22 条）。",
-      "tokens": 8503,
-      "hash": "18bf0c78d7416673",
-      "size": 32633,
-      "mtimeMs": 1796667441560.5764,
-      "updatedAt": "2026-12-07T18:17:21.610Z",
+      "tokens": 8681,
+      "hash": "37ca3179adb02764",
+      "size": 33558,
+      "mtimeMs": 1796674669098.3347,
+      "updatedAt": "2026-12-07T20:17:49.150Z",
       "source": "hook",
       "symbols": [
         {
@@ -60537,8 +60537,8 @@
           "name": "_rule_prx_v01",
           "kind": "fn",
           "startLine": 592,
-          "endLine": 834,
-          "tokens": 2576
+          "endLine": 852,
+          "tokens": 2754
         }
       ]
     },
@@ -62887,11 +62887,11 @@
     },
     "docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md": {
       "description": "PCS-NOTE — SUP-004 §3.1/§3.2/§3.5 版本序列的 **PCS 口径**（批 I · 2026-12-07 · **批 J 修订 2026-12-08**）",
-      "tokens": 2177,
-      "hash": "46a957504b7bd5c6",
-      "size": 13684,
-      "mtimeMs": 1796668935932.6528,
-      "updatedAt": "2026-12-07T18:42:15.985Z",
+      "tokens": 3025,
+      "hash": "ff8c51c31464a3f9",
+      "size": 19111,
+      "mtimeMs": 1796676732714.6345,
+      "updatedAt": "2026-12-07T20:52:12.763Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-i.md": {
@@ -63178,11 +63178,11 @@
     },
     "pcs-backend/tests/services/test_proii_pressure_unit.py": {
       "description": "TODO-247（批 J）：`.inp` **压力单位**从 `DIMENSION … STDPRES=` 推导。",
-      "tokens": 1573,
-      "hash": "bab3b05b938000b4",
-      "size": 6308,
-      "mtimeMs": 1796667522569.1172,
-      "updatedAt": "2026-12-07T18:18:42.618Z",
+      "tokens": 2323,
+      "hash": "65bfed0c15a0ae94",
+      "size": 9294,
+      "mtimeMs": 1796674850155.2913,
+      "updatedAt": "2026-12-07T20:20:50.206Z",
       "source": "hook",
       "symbols": [
         {
@@ -63245,36 +63245,71 @@
           "name": "test_unknown_stdpres_falls_back_to_kpa_with_warning",
           "kind": "fn",
           "startLine": 107,
-          "endLine": 131,
-          "tokens": 204
+          "endLine": 122,
+          "tokens": 157
+        },
+        {
+          "name": "test_out_text_is_used_when_inp_has_no_stdpres",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 137,
+          "tokens": 144
+        },
+        {
+          "name": "test_inp_stdpres_wins_over_out_text",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 148,
+          "tokens": 107
+        },
+        {
+          "name": "test_neither_inp_nor_out_has_stdpres_warns_about_both",
+          "kind": "fn",
+          "startLine": 149,
+          "endLine": 160,
+          "tokens": 108
+        },
+        {
+          "name": "test_out_text_does_not_rescue_an_unrecognisable_stdpres",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 187,
+          "tokens": 235
         },
         {
           "name": "test_parse_streams_applies_the_factor",
           "kind": "fn",
-          "startLine": 132,
-          "endLine": 136,
+          "startLine": 188,
+          "endLine": 192,
           "tokens": 51
         },
         {
           "name": "test_parse_streams_defaults_to_kpa",
           "kind": "fn",
-          "startLine": 137,
-          "endLine": 153,
+          "startLine": 193,
+          "endLine": 209,
           "tokens": 123
         },
         {
           "name": "test_parse_proii_files_end_to_end",
           "kind": "fn",
-          "startLine": 154,
-          "endLine": 172,
+          "startLine": 210,
+          "endLine": 228,
           "tokens": 183
         },
         {
           "name": "test_parse_proii_files_warns_when_unit_unknown",
           "kind": "fn",
-          "startLine": 173,
-          "endLine": 188,
+          "startLine": 229,
+          "endLine": 245,
           "tokens": 157
+        },
+        {
+          "name": "test_parse_proii_files_falls_back_to_out_dimension",
+          "kind": "fn",
+          "startLine": 246,
+          "endLine": 265,
+          "tokens": 202
         }
       ]
     },
@@ -63354,130 +63389,137 @@
     },
     "pcs-backend/tests/services/test_conflict_contract_debts.py": {
       "description": "TODO-246（批 J）：冲突契约三处债的收口。",
-      "tokens": 2074,
-      "hash": "e1d3beebd77fcbda",
-      "size": 8334,
-      "mtimeMs": 1796669963505.3926,
-      "updatedAt": "2026-12-07T18:59:23.555Z",
+      "tokens": 2220,
+      "hash": "730440da1a2f314f",
+      "size": 8950,
+      "mtimeMs": 1796674721123.945,
+      "updatedAt": "2026-12-07T20:18:41.171Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_parsed",
           "kind": "fn",
-          "startLine": 53,
-          "endLine": 69,
+          "startLine": 52,
+          "endLine": 68,
           "tokens": 118
         },
         {
           "name": "_out_sections",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 94,
+          "startLine": 69,
+          "endLine": 93,
           "tokens": 191
         },
         {
           "name": "_report",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 98,
+          "startLine": 94,
+          "endLine": 97,
           "tokens": 19
         },
         {
           "name": "_run",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 107,
-          "tokens": 101
+          "startLine": 98,
+          "endLine": 111,
+          "tokens": 116
         },
         {
           "name": "_by_code",
           "kind": "fn",
-          "startLine": 108,
-          "endLine": 116,
+          "startLine": 112,
+          "endLine": 120,
           "tokens": 99
         },
         {
           "name": "test_resolve_batch_has_no_block_on_error_parameter",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 123,
+          "startLine": 121,
+          "endLine": 127,
           "tokens": 63
         },
         {
           "name": "test_resolve_state_points_has_no_block_on_error_parameter",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 129,
+          "startLine": 128,
+          "endLine": 133,
           "tokens": 53
         },
         {
           "name": "test_resolve_proii_import_has_no_block_on_error_parameter",
           "kind": "fn",
-          "startLine": 130,
-          "endLine": 135,
+          "startLine": 134,
+          "endLine": 139,
           "tokens": 53
         },
         {
           "name": "test_stream_like_protocol_is_gone",
           "kind": "fn",
-          "startLine": 136,
-          "endLine": 146,
+          "startLine": 140,
+          "endLine": 150,
           "tokens": 107
         },
         {
           "name": "test_prx_v03_missing_unit_carries_unit_id",
           "kind": "fn",
-          "startLine": 147,
-          "endLine": 160,
+          "startLine": 151,
+          "endLine": 164,
           "tokens": 156
         },
         {
-          "name": "test_prx_v03_skipped_when_out_has_no_unit_summary",
+          "name": "test_prx_v03_reports_gap_when_out_has_no_unit_summary",
           "kind": "fn",
-          "startLine": 161,
-          "endLine": 166,
-          "tokens": 67
+          "startLine": 165,
+          "endLine": 179,
+          "tokens": 157
+        },
+        {
+          "name": "test_prx_v03_skipped_when_no_out_file_at_all",
+          "kind": "fn",
+          "startLine": 180,
+          "endLine": 188,
+          "tokens": 76
         },
         {
           "name": "test_prx_v03_extra_unit_carries_unit_id",
           "kind": "fn",
-          "startLine": 167,
-          "endLine": 174,
+          "startLine": 189,
+          "endLine": 196,
           "tokens": 73
         },
         {
           "name": "test_prx_v05_missing_property_carries_unit_id",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 187,
+          "startLine": 197,
+          "endLine": 209,
           "tokens": 118
         },
         {
           "name": "test_prx_v06_zero_flow_carries_unit_id",
           "kind": "fn",
-          "startLine": 188,
-          "endLine": 194,
+          "startLine": 210,
+          "endLine": 216,
           "tokens": 66
         },
         {
           "name": "test_prx_v02_feed_rate_mismatch_carries_unit_id",
           "kind": "fn",
-          "startLine": 195,
-          "endLine": 204,
+          "startLine": 217,
+          "endLine": 226,
           "tokens": 104
         },
         {
           "name": "test_prx_v01_component_diff_has_no_unit_id",
           "kind": "fn",
-          "startLine": 205,
-          "endLine": 213,
+          "startLine": 227,
+          "endLine": 235,
           "tokens": 97
         },
         {
           "name": "test_ambiguous_producer_leaves_unit_id_empty",
           "kind": "fn",
-          "startLine": 214,
-          "endLine": 226,
+          "startLine": 236,
+          "endLine": 248,
           "tokens": 152
         }
       ]
@@ -63595,6 +63637,773 @@
       "size": 11717,
       "mtimeMs": 1796671868051.2935,
       "updatedAt": "2026-12-07T19:31:08.102Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-08-batch-k-residuals.md": {
+      "description": "批 K —— 解决批 J 残余 7 条（用户 2026-12-08「解决以上部分」）",
+      "tokens": 1486,
+      "hash": "ec1884ba034a2142",
+      "size": 9068,
+      "mtimeMs": 1796680154876.3672,
+      "updatedAt": "2026-12-07T21:49:14.930Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/services/pressure_unit.py": {
+      "description": "压力单位口径（**单一真源** · 批 K · K-1）。",
+      "tokens": 572,
+      "hash": "97eec2d1723f5be0",
+      "size": 2835,
+      "mtimeMs": 1796674498661.9941,
+      "updatedAt": "2026-12-07T20:14:58.713Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "pa_abs_to_mpag_gauge",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 56,
+          "tokens": 53
+        },
+        {
+          "name": "mpag_gauge_to_pa_abs",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 64,
+          "tokens": 54
+        },
+        {
+          "name": "kpa_abs_to_pa_abs",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 69,
+          "tokens": 31
+        },
+        {
+          "name": "kpa_gauge_to_pa_abs",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 73,
+          "tokens": 45
+        }
+      ]
+    },
+    "pcs-backend/app/services/pipe/pipe_chain_persist.py": {
+      "description": "P4-2-5：链式管道压降落库 helper + 出口物流（piping_results + outlet_stream）。",
+      "tokens": 2730,
+      "hash": "e690334fa6ad1dc8",
+      "size": 11289,
+      "mtimeMs": 1796674575087.1147,
+      "updatedAt": "2026-12-07T20:16:15.139Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_inlet_mpag_gauge",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 58,
+          "tokens": 88
+        },
+        {
+          "name": "_json_safe",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 99,
+          "tokens": 417
+        },
+        {
+          "name": "persist_pipe_chain_result",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 264,
+          "tokens": 1691
+        }
+      ]
+    },
+    "pcs-backend/app/services/alias_registry.py": {
+      "description": "P3.x SIM-30：组分别名注册表（spec §8.3：≥50 项常见别名）。",
+      "tokens": 2844,
+      "hash": "21c7c476b49c3233",
+      "size": 11531,
+      "mtimeMs": 1796674593726.3696,
+      "updatedAt": "2026-12-07T20:16:33.779Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "list_groups",
+          "kind": "fn",
+          "startLine": 202,
+          "endLine": 206,
+          "tokens": 29
+        },
+        {
+          "name": "get_group_items",
+          "kind": "fn",
+          "startLine": 207,
+          "endLine": 233,
+          "tokens": 251
+        },
+        {
+          "name": "get_factor",
+          "kind": "fn",
+          "startLine": 234,
+          "endLine": 248,
+          "tokens": 130
+        },
+        {
+          "name": "resolve_alias",
+          "kind": "fn",
+          "startLine": 249,
+          "endLine": 298,
+          "tokens": 402
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_pressure_unit_contract.py": {
+      "description": "批 K（K-1 · 用户裁决 K-D3）：压力单位契约 —— 落库 / 读入口一律 **MPaG 表压**。",
+      "tokens": 2796,
+      "hash": "56c3c6aabc9419f9",
+      "size": 11554,
+      "mtimeMs": 1796676545786.5505,
+      "updatedAt": "2026-12-07T20:49:05.840Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_standard_atmosphere_is_101325_pa",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 55,
+          "tokens": 41
+        },
+        {
+          "name": "test_absolute_pressure_at_atmosphere_is_zero_gauge",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 60,
+          "tokens": 52
+        },
+        {
+          "name": "test_one_mpa_gauge_means_one_mpa_above_atmosphere",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 66,
+          "tokens": 46
+        },
+        {
+          "name": "test_gauge_to_absolute_roundtrip",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 74,
+          "tokens": 69
+        },
+        {
+          "name": "test_kpa_gauge_column_adds_atmosphere",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 79,
+          "tokens": 57
+        },
+        {
+          "name": "test_sub_atmospheric_absolute_pressure_gives_negative_gauge",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 89,
+          "tokens": 101
+        },
+        {
+          "name": "_parsed_stream",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 102,
+          "tokens": 84
+        },
+        {
+          "name": "test_proii_preview_entry_stores_mpag_gauge",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 117,
+          "tokens": 126
+        },
+        {
+          "name": "test_excel_preview_entry_stores_mpag_gauge",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 125,
+          "tokens": 78
+        },
+        {
+          "name": "test_preview_entry_of_absolute_atmosphere_is_zero_gauge",
+          "kind": "fn",
+          "startLine": 126,
+          "endLine": 136,
+          "tokens": 114
+        },
+        {
+          "name": "test_manual_stream_payload_press_is_mpag_gauge",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 144,
+          "tokens": 81
+        },
+        {
+          "name": "test_manual_state_point_payload_press_is_mpag_gauge",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 154,
+          "tokens": 83
+        },
+        {
+          "name": "test_manual_payload_without_press_stays_none",
+          "kind": "fn",
+          "startLine": 155,
+          "endLine": 164,
+          "tokens": 94
+        },
+        {
+          "name": "test_excel_absolute_column_is_kept_absolute",
+          "kind": "fn",
+          "startLine": 165,
+          "endLine": 172,
+          "tokens": 78
+        },
+        {
+          "name": "test_excel_gauge_column_adds_atmosphere",
+          "kind": "fn",
+          "startLine": 173,
+          "endLine": 180,
+          "tokens": 87
+        },
+        {
+          "name": "test_excel_gauge_column_wins_over_absolute_column",
+          "kind": "fn",
+          "startLine": 181,
+          "endLine": 193,
+          "tokens": 110
+        },
+        {
+          "name": "_build_xlsx",
+          "kind": "fn",
+          "startLine": 194,
+          "endLine": 224,
+          "tokens": 208
+        },
+        {
+          "name": "test_excel_gauge_column_satisfies_the_required_column_check",
+          "kind": "fn",
+          "startLine": 225,
+          "endLine": 245,
+          "tokens": 194
+        },
+        {
+          "name": "test_excel_without_any_pressure_column_still_rejected",
+          "kind": "fn",
+          "startLine": 246,
+          "endLine": 259,
+          "tokens": 167
+        },
+        {
+          "name": "test_excel_both_pressure_columns_are_registered_in_alias_registry",
+          "kind": "fn",
+          "startLine": 260,
+          "endLine": 271,
+          "tokens": 126
+        },
+        {
+          "name": "test_no_test_fixture_carries_a_kpa_scale_pressure",
+          "kind": "fn",
+          "startLine": 272,
+          "endLine": 310,
+          "tokens": 394
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_excel_commit_blocked.py": {
+      "description": "TODO-260（批 K · K-3）：Excel 导入路径的 **commit 拒 BLOCK**（用户裁决 K-D2）。",
+      "tokens": 1770,
+      "hash": "04e5dbe2ebc520df",
+      "size": 7068,
+      "mtimeMs": 1796674839563.1887,
+      "updatedAt": "2026-12-07T20:20:39.610Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 60,
+          "tokens": 176
+        },
+        {
+          "name": "_make_import",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 84,
+          "tokens": 205
+        },
+        {
+          "name": "_report_with_blocks",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 102,
+          "tokens": 125
+        },
+        {
+          "name": "_report_without_blocks",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 112,
+          "tokens": 61
+        },
+        {
+          "name": "test_commit_rejects_when_preview_report_has_blocks",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 127,
+          "tokens": 150
+        },
+        {
+          "name": "test_commit_rejects_and_does_not_mark_committed",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 143,
+          "tokens": 152
+        },
+        {
+          "name": "test_commit_succeeds_when_no_blocks",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 158,
+          "tokens": 142
+        },
+        {
+          "name": "test_commit_allows_when_report_is_absent",
+          "kind": "fn",
+          "startLine": 159,
+          "endLine": 172,
+          "tokens": 124
+        },
+        {
+          "name": "test_state_gate_still_wins_over_the_block_gate",
+          "kind": "fn",
+          "startLine": 173,
+          "endLine": 190,
+          "tokens": 179
+        },
+        {
+          "name": "test_expiry_gate_still_wins_over_the_block_gate",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 205,
+          "tokens": 162
+        }
+      ]
+    },
+    "docs/PCS-NOTE-TODO-069-变更单唯一性与重发-2026-12-08.md": {
+      "description": "NOTE —— TODO-069「一条记录同时只有一张变更单」与「交付物**重发一版**」的冲突",
+      "tokens": 584,
+      "hash": "5340e4b036600860",
+      "size": 4065,
+      "mtimeMs": 1796675086669.284,
+      "updatedAt": "2026-12-07T20:24:46.720Z",
+      "source": "hook"
+    },
+    "docs/solutions/workflow-patterns/pressure-unit-contract-must-have-one-conversion-source.md": {
+      "description": "压力单位：契约只写在标签上 ⇒ 代码可以各写各的",
+      "tokens": 1014,
+      "hash": "f8eb2b6815656e94",
+      "size": 6385,
+      "mtimeMs": 1796676729221.6318,
+      "updatedAt": "2026-12-07T20:52:09.272Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_streams_update_status_restriction.py": {
+      "description": "P3.x SIM-32：PATCH /streams/{id} 端点状态限制。",
+      "tokens": 2175,
+      "hash": "8356f074c38c2253",
+      "size": 8040,
+      "mtimeMs": 1796676492576.552,
+      "updatedAt": "2026-12-07T20:48:12.631Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 46,
+          "tokens": 176
+        },
+        {
+          "name": "designer_headers",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 51,
+          "tokens": 48
+        },
+        {
+          "name": "_payload",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 66,
+          "tokens": 108
+        },
+        {
+          "name": "_make_stream",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 100,
+          "tokens": 308
+        },
+        {
+          "name": "test_update_allowed_in_editable_status",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 135,
+          "tokens": 304
+        },
+        {
+          "name": "test_update_rejected_in_locked_status",
+          "kind": "fn",
+          "startLine": 136,
+          "endLine": 162,
+          "tokens": 269
+        },
+        {
+          "name": "test_update_blocked_by_validation_returns_422",
+          "kind": "fn",
+          "startLine": 163,
+          "endLine": 186,
+          "tokens": 232
+        },
+        {
+          "name": "test_update_locked_error_message_includes_status_name",
+          "kind": "fn",
+          "startLine": 187,
+          "endLine": 211,
+          "tokens": 217
+        },
+        {
+          "name": "test_update_unknown_stream_returns_404",
+          "kind": "fn",
+          "startLine": 212,
+          "endLine": 221,
+          "tokens": 81
+        },
+        {
+          "name": "test_update_missing_bearer_returns_401",
+          "kind": "fn",
+          "startLine": 222,
+          "endLine": 234,
+          "tokens": 114
+        },
+        {
+          "name": "test_update_viewer_role_forbidden",
+          "kind": "fn",
+          "startLine": 235,
+          "endLine": 248,
+          "tokens": 150
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_excel_phase_normalization.py": {
+      "description": "批 K（K-3 的连带缺陷）：Excel `Phase` 列的**相态归一**。",
+      "tokens": 1536,
+      "hash": "69c1e8d3cffb56d1",
+      "size": 6467,
+      "mtimeMs": 1796678777846.0867,
+      "updatedAt": "2026-12-07T21:26:17.895Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_build_xlsx",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 58,
+          "tokens": 97
+        },
+        {
+          "name": "_blocks",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 75,
+          "tokens": 135
+        },
+        {
+          "name": "test_excel_phase_letter_is_normalized_to_enum_word",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 83,
+          "tokens": 78
+        },
+        {
+          "name": "test_excel_phase_letter_is_case_insensitive",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 91,
+          "tokens": 70
+        },
+        {
+          "name": "test_excel_phase_word_stays_the_same",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 99,
+          "tokens": 78
+        },
+        {
+          "name": "test_phase_letter_map_only_uses_enum_words",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 112,
+          "tokens": 142
+        },
+        {
+          "name": "test_legal_excel_letter_has_no_block",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 124,
+          "tokens": 110
+        },
+        {
+          "name": "test_legal_excel_word_has_no_block",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 134,
+          "tokens": 73
+        },
+        {
+          "name": "test_sample_fixture_workbook_has_no_block",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 151,
+          "tokens": 162
+        },
+        {
+          "name": "test_out_of_vocabulary_phase_is_reported_as_block",
+          "kind": "fn",
+          "startLine": 152,
+          "endLine": 163,
+          "tokens": 107
+        },
+        {
+          "name": "test_mixed_phase_letter_is_not_silently_dropped",
+          "kind": "fn",
+          "startLine": 164,
+          "endLine": 176,
+          "tokens": 113
+        },
+        {
+          "name": "test_parser_keeps_unknown_phase_untouched",
+          "kind": "fn",
+          "startLine": 177,
+          "endLine": 185,
+          "tokens": 82
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_imports_api.py": {
+      "description": "P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API 测试。",
+      "tokens": 5804,
+      "hash": "5eb90866ce304ea7",
+      "size": 21009,
+      "mtimeMs": 1796678803585.2195,
+      "updatedAt": "2026-12-07T21:26:43.639Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 64,
+          "tokens": 180
+        },
+        {
+          "name": "designer_headers",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 70,
+          "tokens": 52
+        },
+        {
+          "name": "no_role_headers",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 75,
+          "tokens": 46
+        },
+        {
+          "name": "_proii_pair",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 80,
+          "tokens": 38
+        },
+        {
+          "name": "_build_xlsx",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 101,
+          "tokens": 161
+        },
+        {
+          "name": "test_preview_proii_200",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 121,
+          "tokens": 234
+        },
+        {
+          "name": "test_preview_proii_unreliable_marked",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 139,
+          "tokens": 216
+        },
+        {
+          "name": "test_preview_proii_401_no_bearer",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 152,
+          "tokens": 142
+        },
+        {
+          "name": "test_preview_proii_403_role_forbidden",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 166,
+          "tokens": 159
+        },
+        {
+          "name": "test_preview_proii_404_project_not_found",
+          "kind": "fn",
+          "startLine": 167,
+          "endLine": 179,
+          "tokens": 147
+        },
+        {
+          "name": "test_preview_proii_invalid_banner_422",
+          "kind": "fn",
+          "startLine": 180,
+          "endLine": 203,
+          "tokens": 278
+        },
+        {
+          "name": "test_commit_proii_201",
+          "kind": "fn",
+          "startLine": 204,
+          "endLine": 230,
+          "tokens": 302
+        },
+        {
+          "name": "test_commit_proii_duplicate_skipped",
+          "kind": "fn",
+          "startLine": 231,
+          "endLine": 265,
+          "tokens": 397
+        },
+        {
+          "name": "test_preview_excel_200",
+          "kind": "fn",
+          "startLine": 266,
+          "endLine": 293,
+          "tokens": 329
+        },
+        {
+          "name": "test_commit_excel_201",
+          "kind": "fn",
+          "startLine": 294,
+          "endLine": 324,
+          "tokens": 348
+        },
+        {
+          "name": "test_commit_excel_422_when_preview_report_has_block",
+          "kind": "fn",
+          "startLine": 325,
+          "endLine": 371,
+          "tokens": 530
+        },
+        {
+          "name": "test_preview_excel_422_missing_sheet",
+          "kind": "fn",
+          "startLine": 372,
+          "endLine": 394,
+          "tokens": 276
+        },
+        {
+          "name": "test_preview_excel_401_no_bearer",
+          "kind": "fn",
+          "startLine": 395,
+          "endLine": 421,
+          "tokens": 291
+        },
+        {
+          "name": "test_commit_proii_404_import_not_found",
+          "kind": "fn",
+          "startLine": 422,
+          "endLine": 434,
+          "tokens": 136
+        },
+        {
+          "name": "test_stateful_preview_persists_to_sim_imports",
+          "kind": "fn",
+          "startLine": 435,
+          "endLine": 466,
+          "tokens": 361
+        },
+        {
+          "name": "test_stateful_commit_marks_status_committed",
+          "kind": "fn",
+          "startLine": 467,
+          "endLine": 500,
+          "tokens": 371
+        },
+        {
+          "name": "test_p4_4_commit_writes_sim_tower_results",
+          "kind": "fn",
+          "startLine": 501,
+          "endLine": 539,
+          "tokens": 435
+        }
+      ]
+    },
+    "docs/solutions/workflow-patterns/import-gate-must-not-reject-legal-input.md": {
+      "description": "导入闸门：**先证明合法输入不被拒**，再上线",
+      "tokens": 983,
+      "hash": "a6019c23b247d1fb",
+      "size": 5957,
+      "mtimeMs": 1796679430589.1196,
+      "updatedAt": "2026-12-07T21:37:10.638Z",
+      "source": "hook"
+    },
+    "pcs-backend/scripts/_qa_alembic_one_db.py": {
+      "description": "QA 辅助：**一库一进程**跑 alembic check + 直查库确认 revision。",
+      "tokens": 594,
+      "hash": "178ac889dd54fa2f",
+      "size": 2413,
+      "mtimeMs": 1796679840076.5337,
+      "updatedAt": "2026-12-07T21:44:00.132Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "derive",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 29,
+          "tokens": 69
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 74,
+          "tokens": 376
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-k.md": {
+      "description": "QA 报告 —— 批 K（批 J 残余 7 条）",
+      "tokens": 1915,
+      "hash": "f668a778ed6f8a53",
+      "size": 11484,
+      "mtimeMs": 1796680147770.6409,
+      "updatedAt": "2026-12-07T21:49:07.819Z",
       "source": "hook"
     }
   }

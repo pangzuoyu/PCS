@@ -208,3 +208,73 @@ SUP-004 §3.2 的递增表写「`0` → `0A`」⇒ ⇒ ⇒ 那条形状在 PCS �
   ⇒ ⇒ ⇒ 想加第三个拦截点 ⇒ ⇒ ⇒ 那是**新债**（谁拦 · 抛什么码 · 谁转换 三处各自为政）；
 - **`conflict_resolver` 的 `unit_id`**：批 J 填进 **4 条单元级 PRX 规则**
   （PRX-V02/V03/V05/V06）⇒ ⇒ ⇒ **归属唯一才填**（多产出者 ⇒ `None` ⇒ **不猜**）。
+
+---
+
+## 6. 批 K 的补充（2026-12-08 · 用户裁决 **K-D1 / K-D2 / K-D3**）
+
+### 6.1 K-D1：`sequence_name` ⇒ **前端展示**（不是删列）
+
+- ⚠️ **为什么不能停在「API 有回显」**：批 I 清过一次「**写而不读**」的死配置
+  ⇒ ⇒ ⇒ 批 J 加 `sequence_name` 时**自己写了这句话** ⇒ ⇒ ⇒ 只给回显端点
+  ⇒ ⇒ ⇒ 前端**看不到** ⇒ ⇒ ⇒ 等于又造了一个只写不读的死配置；
+- **本批落地**：`GET /projects/{id}/version-sequence` 的**前端读点**
+  ⇒ ⇒ ⇒ 交付物签署进度页页头的 **Tag「版本序列：{sequence_name}」**
+  （`pcs-frontend/src/pages/deliverables/DeliverableProgressPage.tsx`
+  ⇒ `data-testid="deliverable-version-sequence"`）；
+- ⚠️ **拿不到 ⇒ 不显示**（404 与「不存在」同形 ⇒ 前端**猜不出来** ⇒ 不猜
+  ⇒ ⇒ ⇒ 不显示「—」骗人）；
+- ⚠️ `sequence_name` 是**纯标识**（**不参与 rev 算法**）⇒ ⇒ ⇒ 改它
+  **不会**改任何历史版本号。
+
+### 6.2 K-D2：D-5「commit 拒 BLOCK」⇒ **外推到 Excel 路径**
+
+- ⚠️ **理由**：Excel 的 preview **同样算冲突报告**（存进
+  `sim_imports.conflict_report_json`）⇒ ⇒ ⇒ 但 commit **完全不看**
+  ⇒ ⇒ ⇒ Excel 侧的 BLOCK 同样**形同虚设**；
+- **落地**：`ImportService.commit_excel_stateful` 加同形闸 ⇒ ⇒ ⇒
+  **新错误码 `SIM_IMPORT_BLOCKED`**（422）
+  ⇒ ⇒ ⇒ PRO/II 侧是 `SIM_PROII_IMPORT_BLOCKED`（**两个域 ⇒ 两个码**
+  ⇒ ⇒ ⇒ 免得前端按码分流时分不清）；
+- ⚠️ **闸序不变**（404 → 409 → 410 → **422 本闸**）⇒ ⇒ ⇒ 既有码**永远先赢**；
+- ⚠️ **没有报告 ⇒ 不拦**（同 PRO/II ⇒ 「没有证据」≠「有罪」）。
+
+### 6.3 K-D3：压力**落库用 MPaG 表压**
+
+- ⚠️ **裁决原文**：「落库使用 MpaG，转换时需要根据元数据单位进行转换，
+  如果元数据是绝对压力，那么需要进行转换到表压」；
+- **三条不变量**（`pcs-backend/app/services/pressure_unit.py` 是**唯一口径**）：
+  1. **落库** `streams.press` / `stream_state_points.press` = **MPaG 表压**
+     （spec `PCS-DICT-007-SUP-011` §4.4）；⚠️ ⚠️ **字段标签本来就是 MPaG**
+     ⇒ ⇒ ⇒ 此前五处代码各写各的（有的当 kPa · 有的当 Pa）
+     ⇒ ⇒ ⇒ 同一个物理压力在不同路径上差 **10³ ~ 10⁶ 倍**；
+  2. **请求体** `press` 同为 **MPaG 表压**（手动录入 / 状态点）；
+  3. **内部 SI** `ParsedStream.pressure_pa` = **绝对压力 Pa**
+     ⇒ ⇒ ⇒ 既有冲突规则（SIM-V03 ≤100 MPa · SIM-E02 ≤0）**语义不变**
+     ⇒ ⇒ ⇒ **不需要放宽任何规则**；
+- ⚠️ **转换只在两个边界**：落库（Pa abs → MPaG）· 读取（MPAG → Pa abs）；
+- ⚠️ **标准大气压 = 101325 Pa（硬编码常量）** ⇒ ⇒ ⇒ 站点的
+  `meteorology.pressure` 配置**不读** ⇒ ⇒ ⇒ 已知限制（登记在 QA 报告）；
+- ⚠️ **存量数据不需要迁移**：实测开发库 `pcs` 的 `streams` 表 **`press` 非空行 = 0**
+  ⇒ ⇒ ⇒ 改的是**代码**不是**数据** ⇒ ⇒ ⇒ 不存在「存量值是错的」这个问题
+  （⚠️ `pcs_test` 有 214 行 ⇒ 但那是**测试库**，且它们本来就是按新口径造的）。
+- ⚠️ **改口径的实测代价 = 84 例红**（不是代码错，是**夹具**写着 kPa 时代的值）：
+  本仓 **56 处**夹具的 `press` 是 `200` / `200_000`（本意 kPa / Pa）
+  ⇒ ⇒ ⇒ 新口径下 = 200 MPa / 200000 MPa ⇒ ⇒ ⇒ 要么被 **SIM-V03 BLOCK**
+  ⇒ ⇒ ⇒ 要么落库成天文数字 ⇒ ⇒ ⇒ 处置 = **夹具值换算成 MPaG**（`200` ⇒ `0.2`）
+  **并逐处留注释** ⇒ ⇒ ⇒ **不是**改断言、**不是**放宽规则
+  ⇒ ⇒ ⇒ 并加**夹具元棘轮**（扫 `tests/**/*.py`：`press` > 100 必须显式标注越界意图）
+  ⇒ ⇒ ⇒ **下一次有人写 kPa 残留，当场被抓住**（而不是等 84 例红）。
+
+### 6.4 §5.5 那三条自定判据的**落点**（K-6 · 文档化核对）
+
+| 判据 | 实现 | 棘轮（改口径 ⇒ 这些会红）|
+|---|---|---|
+| 段 ↔ 目的匹配 | `app/services/revision_sequence.py::validate_manual_rev` | `tests/services/test_revision_sequence.py::test_manual_rev_rejects_numeric_code_for_development_purpose` · `…_rejects_alpha_code_for_formal_purpose` · `test_information_only_requires_the_info_marker` · `test_information_only_must_not_change_the_base_rev` |
+| 允许跳号 · 不许重复/回退 | 同上（`floor = high + 1` ⇒ 「不早于高水位」）| `…_allows_skipping_numbers` · `…_rejects_an_already_used_code` · `…_rejects_going_backwards` |
+| 特殊后缀须与项目配置一致 | 同上（`parse_rev(..., special_suffixes=...)`）| `…_rejects_special_suffix_when_project_has_none` · `…_accepts_configured_special_suffix` |
+| 语法非法 | 同上（`InvalidRevCodeError` ⇒ 409 `VERSION_CODE_INVALID`）| `…_rejects_empty_string` · `…_rejects_garbage_shape` · `…_rejects_multi_letter_alpha_code` |
+
+⚠️ **这三条是 PCS 自定的**（SUP-004 §5.1 只写「必须在有效序列内」）
+⇒ ⇒ ⇒ 若产品预期不同 ⇒ ⇒ ⇒ **改口径要改上面那张表列的棘轮**
+⇒ ⇒ ⇒ **不许只改实现**（那样棘轮不会红 ⇒ ⇒ ⇒ 下次有人改回来也没人知道）。
