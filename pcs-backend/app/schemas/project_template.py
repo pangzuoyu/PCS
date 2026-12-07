@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.schemas.deliverable_write import VersionPurpose
+
 
 class ApprovalStep(BaseModel):
     """单步审批定义（项目模板 record_approval.steps 内嵌项）。
@@ -96,13 +98,22 @@ class VersionSequenceConfig(BaseModel):
     """版本序列配置（项目模板内嵌段，控制 A/B/C 版本号生成）。
 
     业务：skip_alpha_versions 控制是否跳过 A/B/C 字母版本（默认 False）；
-    allowed_purposes 限定允许的版本用途（DRAFT/PUBLISHED/CHANGE_NOTICE）。
+    allowed_purposes 限定允许的版本目的（**13 值 `VersionPurpose`** · 空 = 不限制）；
+    special_suffixes 特殊后缀（如 `["R"]` = Demolition P&IDs）。
+
+    ⚠️ **批 I 换了词表**：旧版是 `["DRAFT","PUBLISHED","CHANGE_NOTICE"]`
+    ⇒ ⇒ ⇒ 那三个值**不在** 13 值 `VersionPurpose` 里 ⇒ ⇒ ⇒ 迁移 `p10_012`
+    把存量值**置 NULL**（= 不限制）⇒ ⇒ ⇒ 否则模板一落库就把签发全拒。
     """
 
     skip_alpha_versions: bool = Field(False, description="是否跳过 A/B/C 字母版本")
-    allowed_purposes: list[Literal["DRAFT", "PUBLISHED", "CHANGE_NOTICE"]] = Field(
-        default_factory=lambda: ["DRAFT", "PUBLISHED"],
-        description="允许的版本用途",
+    allowed_purposes: list[VersionPurpose] = Field(
+        default_factory=list,
+        description="允许的版本目的（13 值 VersionPurpose）· 空 = 不限制",
+    )
+    special_suffixes: list[str] = Field(
+        default_factory=list,
+        description="特殊后缀（如 ['R'] = Demolition P&IDs）",
     )
 
 

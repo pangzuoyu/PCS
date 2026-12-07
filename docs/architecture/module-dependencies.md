@@ -151,6 +151,7 @@ graph LR
 | `schemas.open_channel` | `app.schemas.edit_conflict` |
 | `schemas.pipe_class` | `app.models.enums` |
 | `schemas.project` | `app.models.enums` |
+| `schemas.project_template` | `app.schemas.deliverable_write` |
 | `schemas.property` | `app.services.property_auto_complete` |
 | `schemas.psychro` | `app.schemas.edit_conflict` |
 | `schemas.records` | `app.models.enums` |

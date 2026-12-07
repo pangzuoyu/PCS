@@ -181,6 +181,24 @@ class TestProxyRecordsApproval:
         assert d.customer_approval_proxy_by is not None
         assert d.customer_approval_proxy_at is not None
 
+    async def test_records_approval_date_on_the_version_row(
+        self, client, auth, db_session, project_id, ldap_ok, credential
+    ):
+        """⚠️ 批 I：**版本行**也要记客户批准日期。
+
+        `deliverable_versions.customer_approval_date` 此前是**死列**
+        （全仓零写入）⇒ ⇒ ⇒ 批准日期只挂在交付物上 ⇒ ⇒ ⇒ 一份交付物发过
+        多个版本时，**看不出是哪个版本被客户批准的**
+        ⇒ ⇒ ⇒ 「正式版必填」判据也拿不到版本级日期。
+        """
+        d, v = await _pending(db_session, project_id)
+
+        resp = await _proxy(client, auth, d.deliverable_id, v.version_id)
+
+        assert resp.status_code == 200, resp.text
+        await db_session.refresh(v)
+        assert v.customer_approval_date == date(2026, 10, 20)
+
     async def test_attachment_hash_is_computed_server_side(
         self, client, auth, db_session, project_id, ldap_ok, storage
     ):

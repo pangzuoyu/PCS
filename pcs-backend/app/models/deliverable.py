@@ -84,6 +84,17 @@ class Deliverable(TimestampMixin, Base):
     version_purpose: Mapped[str] = mapped_column(
         String(40), comment="VersionPurpose 13 值，含 ISSUED_FOR_CHANGE"
     )
+    # ⚠️ **版本说明**（SUP-004 §4.1：`version_description` string(200) 必填）
+    # ⇒ ⇒ ⇒ 交付物侧此前**缺这一列**（版本侧那列叫 `description`，且早于 SUP-004）
+    # ⇒ ⇒ ⇒ 本列存**当前版本**的说明（签发时随版本一起写入）。
+    version_description: Mapped[str | None] = mapped_column(
+        String(200), comment="当前版本的版本说明（SUP-004 §4.1 version_description）"
+    )
+    # ⚠️ **作废附记**（用户 2026-12-07 裁决 D-1：作废**不产生 X 版**）
+    # ⇒ ⇒ ⇒ 作废信息（原因 / 操作人 / 时间）写在这里 ⇒ ⇒ ⇒ 零版本行、审计可追。
+    void_note: Mapped[str | None] = mapped_column(
+        Text, comment="作废附记（作废不产生版本行 ⇒ 原因写这里）"
+    )
     sign_status: Mapped[DeliverableSignStatus] = mapped_column(
         Enum(DeliverableSignStatus, name="deliverablesignstatus", native_enum=True),
         nullable=False,

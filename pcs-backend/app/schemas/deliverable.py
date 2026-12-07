@@ -38,9 +38,10 @@ class DeliverableResponse(BaseModel):
     title: str
     current_rev: str = Field(
         description=(
-            "当前 Rev。实际取值只有两种：'0'（草稿位 · 尚无版本行）"
-            "与 '1'/'2'/…（数字 rev）⇒ 字母/复合 rev（Alpha / 0A / AS-BUILT / X）"
-            "是 SUP-004 §3.1 的目标词表，尚未实现"
+            "当前 Rev。词表：'0'（草稿位 · 尚无版本行）· '1'/'2'/…（正式版）"
+            "· 'A'/'B'/…（开发段字母版）· '1A'/'1B'（正式版 + Alpha 后缀）"
+            "· 带 'R' 的特殊后缀版（项目级配置）· '-INFO'（信息参考版）"
+            "⇒ 产出者唯一：`DeliverableService._next_rev`"
         )
     )
     current_version_id: uuid.UUID | None = Field(
@@ -52,6 +53,12 @@ class DeliverableResponse(BaseModel):
         ),
     )
     version_purpose: str
+    # ⚠️ **当前版本的版本说明**（SUP-004 §4.1 `version_description`）
+    #    ⇒ 签发时随版本一起写入（`deliverable_versions.description` 的交付物侧副本）
+    version_description: str | None = None
+    # ⚠️ **作废附记**（用户 2026-12-07 裁决 D-1：作废**不产生 X 版**）
+    #    ⇒ 作废原因写这里 ⇒ ⇒ ⇒ 零版本行、审计可追
+    void_note: str | None = None
     # ⚠️ 声明成**枚举**而不是裸 `str`（评审 #6）：契约里必须带 `enum` 词表 ⇒
     #    按契约生成/校验客户端的消费者看得见有哪几个值，且词表漂移能被
     #    漂移检查抓到。⚠️ 交付物是 **4 态**（DRAFT/PENDING/APPROVED/OBSOLETE），

@@ -916,6 +916,18 @@ class ChangeNoticeService:
         notice = locked
 
         notice.sign_status = DeliverableSignStatus.OBSOLETE
+        # ⚠️ **作废附记**（用户 2026-12-07 裁决 **D-1**：作废**不产生 X 版**）
+        # ⇒ ⇒ ⇒ 标准的 X 是「一份发出去的文件」，PCS 的作废是**撤销**
+        # ⇒ ⇒ ⇒ 两者语义不同 ⇒ ⇒ ⇒ 不合并（合并会让撤销看起来像发了一版）
+        # ⇒ ⇒ ⇒ 作废信息（原因 / 操作人 / 时间）写进**交付物行** ⇒ ⇒ ⇒
+        # 零版本行、审计可追。
+        # ⚠️ **审计里也有一份**（`CHANGE_NOTICE_CANCELLED`）⇒ ⇒ ⇒ 本列是
+        # **给人看的那一份**（列表 / 详情直接可见，不必翻审计）。
+        notice.void_note = (
+            f"作废：{reason}"
+            f"（操作人 {actor_user_id or '系统'} · "
+            f"{datetime.now(UTC).isoformat(timespec='seconds')}）"
+        )
         await db.flush()
 
         await AuditService(db).write(

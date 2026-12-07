@@ -45,8 +45,31 @@ def test_signature_matrix_binding_steps():
     assert cfg.steps[1].role == "REVIEWER"
 
 def test_version_sequence_config_skip_alpha():
-    cfg = VersionSequenceConfig(skip_alpha_versions=True, allowed_purposes=["DRAFT", "PUBLISHED"])
+    cfg = VersionSequenceConfig(
+        skip_alpha_versions=True,
+        allowed_purposes=["ISSUED_FOR_CONSTRUCTION", "AS_BUILT"],
+    )
     assert cfg.skip_alpha_versions
+
+
+def test_version_sequence_config_rejects_legacy_vocabulary():
+    """⚠️ 批 I：`allowed_purposes` 的词表换成 **13 值 `VersionPurpose`**。
+
+    旧词表（`DRAFT` / `PUBLISHED` / `CHANGE_NOTICE`）**不在** 13 值里
+    ⇒ ⇒ ⇒ 模板层就拒（422）⇒ ⇒ ⇒ 存量值由迁移 `p10_012` 置 NULL。
+    """
+    with pytest.raises(ValidationError):
+        VersionSequenceConfig(allowed_purposes=["DRAFT"])
+    with pytest.raises(ValidationError):
+        VersionSequenceConfig(allowed_purposes=["PUBLISHED"])
+
+
+def test_version_sequence_config_special_suffixes():
+    """⚠️ 批 I 新增：项目级特殊后缀（如 `["R"]` = Demolition P&IDs）。"""
+    cfg = VersionSequenceConfig(special_suffixes=["R"])
+    assert cfg.special_suffixes == ["R"]
+    assert cfg.skip_alpha_versions is False
+    assert cfg.allowed_purposes == []
 
 def test_reversal_role_config():
     cfg = ReversalRoleConfig(reversal_approver_role="REVIEWER")
@@ -64,7 +87,9 @@ def test_full_project_template_config_loads():
         stream_approval=StreamApprovalConfig(max_depth=1),
         numbering=NumberingConfig(segments=[{"type": "SEQ"}], separator="-"),
         customer_approval=CustomerApprovalConfig(proxy_allowed=False),
-        version_sequence=VersionSequenceConfig(allowed_purposes=["DRAFT"]),
+        version_sequence=VersionSequenceConfig(
+            allowed_purposes=["ISSUED_FOR_CONSTRUCTION"]
+        ),
         reversal_role=ReversalRoleConfig(reversal_approver_role="DESIGNER"),
     )
     cfg_a = ProjectTemplateConfig(
