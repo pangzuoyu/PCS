@@ -8717,6 +8717,77 @@
         "batch-i",
         "todo-255"
       ]
+    },
+    {
+      "id": "bug-2303",
+      "timestamp": "2026-12-08T03:20:00+08:00",
+      "severity": "high",
+      "error_message": "`TypeError: 'description' is an invalid keyword argument for DeliverableVersion` ⇒ ⇒ ⇒ 默认车道 **101 例红**（跨 12 个文件）⇒ ⇒ ⇒ 红的**是** `test_todos` / `test_workflow_progress_api` / `test_record_publication_gate` 等**与改名看似无关**的文件",
+      "file": "pcs-backend/app/models/deliverable.py",
+      "root_cause": "用户裁决 D-6（批 J）：`deliverable_versions.description` 改名 `version_description` ⇒ ⇒ ⇒ ORM 改完后**全仓** `DeliverableVersion(description=…)` 构造点同时断 ⇒ ⇒ ⇒ ⚠️ **失败面横跨 12 个与改动无关的文件** ⇒ ⇒ ⇒ 读日志的人**不会想到**元凶是「改列名」⇒ ⇒ ⇒ **极易误判成环境/依赖坏了** ⇒ ⇒ ⇒ ⚠️ **grep 不够**：`grep description=` 给出 **37 处**，其中只有 **15 处**是该模型的构造点 ⇒ ⇒ ⇒ 其余是 `NumberingTemplate` / `ReportDefinition` 等**别的模型**的同名字段 ⇒ ⇒ ⇒ 照 grep 批量替换 ⇒ ⇒ ⇒ **改坏别的模型**",
+      "fix": "① **AST 判据**（判据落在**类名**上 ⇒ 用 `kw.value.lineno` 定位行号）⇒ ⇒ ⇒ 只改 15 处 ⇒ ⇒ ⇒ 其余同名字段**一个不碰**；② ⚠️ **AST 看不见「写在字符串里的代码」** ⇒ ⇒ ⇒ PG 并发用例把 `DeliverableVersion(description=…)` **嵌在 subprocess 脚本字符串里** ⇒ ⇒ ⇒ 补一次 grep（`DeliverableVersion(` 后 14 行内找 `description=`）⇒ ⇒ ⇒ 又抓到 **5 处 / 4 个文件** ⇒ ⇒ ⇒ **AST + grep 缺一不可**；③ 「旧名不被接受」也钉一条（请求模型没开 `extra=forbid` ⇒ 旧名会**静默丢弃** ⇒ 值凭空消失且无报错）⇒ ⇒ ⇒ 用例 `test_old_field_name_is_not_accepted`；④ 解法回写 `docs/solutions/workflow-patterns/rename-orm-column-breaks-all-constructor-call-sites.md`；⑤ ⚠️ **代价**：改名当天才知道全仓断点 ⇒ ⇒ ⇒ 下次横切式改名 ⇒ **先跑 AST 扫描再动 ORM**",
+      "fix_commit": "e30f6cb0",
+      "tags": [
+        "orm",
+        "rename",
+        "contract",
+        "ast",
+        "regression",
+        "batch-j",
+        "d-6"
+      ]
+    },
+    {
+      "id": "bug-2304",
+      "timestamp": "2026-12-08T03:20:00+08:00",
+      "severity": "high",
+      "error_message": "PRO/II 的 22 条校验规则（PR-V01~V14 + PRX-V01~V08）**只在 preview 可见** ⇒ ⇒ ⇒ `commit_proii` 不拒 BLOCK ⇒ ⇒ ⇒ BLOCK 级冲突**形同虚设**（用户裁决 D-5：commit 拒 BLOCK）",
+      "file": "pcs-backend/app/services/import_service.py",
+      "root_cause": "批 C（TODO-035）把 22 条规则接进 `preview_proii` ⇒ ⇒ ⇒ 但**只接预览** ⇒ ⇒ ⇒ commit 路径**没有任何闸**看那份报告 ⇒ ⇒ ⇒ ⚠️ **commit 不能重跑规则**：`.inp` / `.out` 临时文件在 preview 之后**已删** ⇒ ⇒ ⇒ 闸只能吃 **preview 时算好并存进 `sim_imports.conflict_report_json`** 的那份报告 ⇒ ⇒ ⇒ 「无报告 ⇒ 不拦」（⇒ 没走过 preview 的路径不误拦）",
+      "fix": "① commit 读 `sim_import.conflict_report_json['blocks']` ⇒ ⇒ ⇒ 非空 ⇒ 422 `SIM_PROII_IMPORT_BLOCKED`（**字面量** `raise PcsError(code=…)` ⇒ `meta_service._scan_error_codes()` 才认得 ⇒ 别名/工厂会**静默漏注册**）；② ⚠️ **闸位**：放在 **404 / 409 / 410 之后** ⇒ ⇒ ⇒ 既有错误码**永远先赢**（`new-guard-must-not-steal-existing-error-code.md`）；③ **不外推**：Excel 路径**不拦**（D-5 只裁了 PRO/II）⇒ 登记；④ 解法回写 `docs/solutions/workflow-patterns/commit-gate-must-read-preview-stored-report.md`",
+      "fix_commit": "69cb543d",
+      "tags": [
+        "proii",
+        "two-phase",
+        "guard",
+        "error-code",
+        "batch-j",
+        "todo-245"
+      ]
+    },
+    {
+      "id": "bug-2305",
+      "timestamp": "2026-12-08T03:20:00+08:00",
+      "severity": "medium",
+      "error_message": "`ConflictResolver` 三个入口的 `block_on_error` 参数**全收不用**（no-op）⇒ ⇒ ⇒ 客户端恒拿到 `null` 的 `Conflict.unit_id` ⇒ ⇒ ⇒ `_StreamLike` Protocol 零引用（死代码）",
+      "file": "pcs-backend/app/services/conflict_resolver.py",
+      "root_cause": "TODO-246 的三处债：`block_on_error` 是**哑开关**（签名里有 · 实现里从没用）⇒ ⇒ ⇒ 读者以为「传 False 就不拦」而实际**默认就是不拦** ⇒ ⇒ ⇒ `unit_id` 从不填充 ⇒ ⇒ ⇒ 客户端拿到 `null` 却不知道是「无归属」还是「没实现」⇒ ⇒ ⇒ `_StreamLike` 零引用",
+      "fix": "① **删参数**（不是让它真抛 —— 本仓拦截点**只有两处**：流级 `StreamService.create` · PRO/II 级 commit ⇒ 让 resolver 也抛 ⇒ 冒出**第三个拦截点** ⇒ 那是新债）⇒ 口径改为「**resolver 只出报告**」⇒ **行为完全不变**；② `unit_id` 填进 **PRX-V02/V03/V05/V06**（**归属唯一才填** ⇒ 多单元产出同一物流 ⇒ `None`，不猜）；③ 删 `_StreamLike`；④ **三条棘轮**（`inspect.signature` 断参数不许回来 · 源码断死代码不许复活 · `unit_id` 正反例各钉）",
+      "fix_commit": "69cb543d",
+      "tags": [
+        "conflict",
+        "dead-code",
+        "no-op-param",
+        "batch-j",
+        "todo-246"
+      ]
+    },
+    {
+      "id": "bug-2306",
+      "timestamp": "2026-12-08T03:20:00+08:00",
+      "severity": "medium",
+      "error_message": ".inp 的**压力单位歧义**：parser 一律乘 `_KPA_TO_PA`（×1000）⇒ ⇒ ⇒ 真实文件是 **kg/cm²**（样本 `sample/dmc.inp` 头行 `DIMENSION METRIC, STDTEMP=0, STDPRES=1.03323` ⇒ 1.03323 = 1 atm = kg/cm²）⇒ ⇒ ⇒ **差 ~98 倍**",
+      "file": "pcs-backend/app/services/proii_parser.py",
+      "root_cause": "TODO-247：`.inp` 的 `DIMENSION … STDPRES=` 声明了基准压力，parser 却**当没看见** ⇒ ⇒ ⇒ 固定按 kPa 解释 ⇒ ⇒ ⇒ 而 `.out` 侧本来就带单位（`PRESSURE, KG/CM2`）⇒ ⇒ ⇒ 两侧口径不一致 ⇒ ⇒ ⇒ ⚠️ **存量已入库的压力值不会自动订正**（本批只保证**新导入**正确）",
+      "fix": "① 从 `DIMENSION … STDPRES=` **推导**单位（kg/cm² / kPa / bar / psia / mmHg · 容差 0.5%）⇒ ⇒ ⇒ ② 认不出 ⇒ **回落 kPa + warning**（⇒ 行为可预期 ⇒ 不静默错）⇒ ⇒ ⇒ ③ ⚠️ **存量订正需数据迁移**（按项目单位重算 `pressure_pa`）⇒ ⇒ ⇒ **未做** ⇒ 登记为已知限制；④ 13 例用例（5 个单位各一正例 + 回落分支 + 边界容差）",
+      "fix_commit": "69cb543d",
+      "tags": [
+        "proii",
+        "parser",
+        "unit",
+        "batch-j",
+        "todo-247"
+      ]
     }
   ]
 }
