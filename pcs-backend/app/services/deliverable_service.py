@@ -517,9 +517,12 @@ class DeliverableService:
            `Deliverable.matrix_id` 是 NOT NULL，但 NOT NULL 只保证有值，
            不保证这个矩阵是这个项目选的。
         2. 幂等：同一 (deliverable, version_purpose) 已有版本 ⇒ 409。
-        3. 编号：绑了 `numbering_template_id` 才重新取号，否则保留创建时的号。
-        4. rev = 已有版本里最大的整数号 + 1（首个为 1）。
-        5. 建版本行 + 推进交付物（DRAFT → PENDING，current_rev/version_purpose 跟随）
+        3. **状态闸**（TODO-252）：`sign_status ∈ {APPROVED, OBSOLETE}` ⇒ 409
+           `DELIVERABLE_NOT_REISSUABLE`（终态不再签发新版本 ⇒ 免得**已批准的交付物
+           被降回「签署中」**、与已被关成 CHECKED 的绑定记录**对不上**）。
+        4. 编号：绑了 `numbering_template_id` 才重新取号，否则保留创建时的号。
+        5. rev = 已有版本里最大的整数号 + 1（首个为 1）。
+        6. 建版本行 + 推进交付物（DRAFT → PENDING，current_rev/version_purpose 跟随）
            + 写审计，**同一事务** commit。
 
         Returns:
@@ -585,6 +588,36 @@ class DeliverableService:
                 message=(
                     f"交付物 {deliverable_id} 已有版本目的 {version_purpose} 的版本"
                     f"（rev={duplicated.rev}）"
+                ),
+                status=409,
+            )
+
+        # ⚠️ **状态闸**（TODO-252）：**已批准 / 已作废**的交付物**不再签发新版本**。
+        # ⚠️ **为什么幂等闸挡不住**：幂等闸只问「有没有**同 version_purpose** 的版本」
+        # ⇒ ⇒ ⇒ 换**另一个**版本目的（ISSUED_FOR_CONSTRUCTION → AS_BUILT）闸**不命中**
+        # ⇒ ⇒ ⇒ 而 `create_version_row` **无条件**把 `sign_status` 写成 `PENDING`
+        # ⇒ ⇒ ⇒ **已批准的交付物被降回「签署中」**
+        # ⇒ ⇒ ⇒ 而它的绑定记录早已被 `close_on_approved` 关成 `CHECKED`
+        # ⇒ ⇒ ⇒ ⇒ **单与记录对不上**（单在签、记录已生效）。
+        # ⚠️ **这不是竞态，是单请求内的逻辑洞** ⇒ ⇒ ⇒ 行锁挡不住（批 E 的 D 锁
+        # 只消除**交错**，消除不了**次序错误**）⇒ ⇒ ⇒ 只能靠**闸**。
+        # ⚠️ **闸放在幂等探针之后**：同目的重复签发仍返回**原码**
+        # `DELIVERABLE_ALREADY_ISSUED` ⇒ ⇒ ⇒ **既有契约零变化**。
+        # ⚠️ **PENDING 仍放行**：「不同版本目的 = 不同版本 ⇒ rev 递增」是**既定语义**
+        # （`tests/api/v1/test_deliverable_issue.py::test_second_purpose_gets_rev_two`）
+        # ⇒ ⇒ ⇒ 在签署中再签发**另一个目的**是合法的 ⇒ ⇒ ⇒ 只挡**终态**。
+        # ⚠️ **取舍**：本闸让「**已批准 → 再签发另一个版本目的**」返回 409
+        # ⇒ ⇒ ⇒ 若产品要这个流 ⇒ 必须**连带重开绑定记录**（否则单与记录对不上）
+        # ⇒ ⇒ ⇒ 另立 TODO（不在本批）。
+        if deliverable.sign_status in (
+            DeliverableSignStatus.APPROVED,
+            DeliverableSignStatus.OBSOLETE,
+        ):
+            raise PcsError(
+                code="DELIVERABLE_NOT_REISSUABLE",
+                message=(
+                    f"交付物 {deliverable_id} 当前状态 "
+                    f"{deliverable.sign_status.value}，不能再签发新版本"
                 ),
                 status=409,
             )
@@ -895,9 +928,14 @@ class DeliverableService:
     async def _next_rev(cls, db: AsyncSession, *, deliverable_id: uuid.UUID) -> str:
         """下一个 rev：已有版本里最大整数号 + 1（无版本则 1）。
 
-        0 是草稿位不是版本号，故首个签发版本是 1。`current_rev` 的取值词表
-        含 'A'/'B'/'X' 等字母版本 —— 那些不参与计数，按 0 忽略；
-        真要用字母版本时要另开一条规则（TODO 登记在 P9B 的 Rev 生成器）。
+        0 是草稿位不是版本号，故首个签发版本是 1。
+
+        ⚠️ **本方法是 `rev` 的唯一产出者**（TODO-255）⇒ ⇒ ⇒ 产出的**只有纯数字**
+        ⇒ ⇒ ⇒ `current_rev` 的**实际**词表 = `'0'`（草稿位）+ `'1'/'2'/…`
+        ⇒ ⇒ ⇒ 字母版 / 复合版（`A` / `0A` / `R` 后缀 / `AS-BUILT` / `X`）是
+        SUP-004 §3.1 的**目标词表**，**尚未实现** ⇒ ⇒ ⇒ 将来引入时**必须**
+        写清「数字 rev 由本方法独占产出」且**绝不能**把字母版纳入唯一约束
+        （标准：Rev 0 时 A/B/C 被删出历史 ⇒ 删掉 A 之后可以再发一个新 A）。
         """
         revs = (
             await db.execute(

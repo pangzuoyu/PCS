@@ -10339,7 +10339,7 @@ export interface components {
             title: string;
             /**
              * Current Rev
-             * @description 当前 Rev：A/B/0/1/AS-BUILT/X
+             * @description 当前 Rev。实际取值只有两种：'0'（草稿位 · 尚无版本行）与 '1'/'2'/…（数字 rev）⇒ 字母/复合 rev（Alpha / 0A / AS-BUILT / X）是 SUP-004 §3.1 的目标词表，尚未实现
              */
             current_rev: string;
             /**

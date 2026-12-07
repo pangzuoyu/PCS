@@ -275,6 +275,14 @@ separate manual gate after touching anything under `pcs-backend/alembic/versions
   `uv run alembic current` matches `uv run alembic heads` before reading any result.
 - "No output" is meaningful only once you know it ran. This defect was initially recorded
   as "guard green" when the guard had never executed.
+- **It does not compare column comments.** Changing `Column(..., comment=...)` in the ORM
+  and nothing else leaves `alembic check` at exit 0 while the database still carries the
+  old comment (measured 2026-12-07, TODO-255). The two sides then each assert a
+  different vocabulary, and nothing in the toolchain flags it. A comment-only change
+  therefore needs its own migration — and that migration should use a pure metadata
+  statement (`COMMENT ON COLUMN … IS $tag$…$tag$;`, dollar-quoted because the text
+  contains single quotes) rather than `op.alter_column(..., existing_type=…)`, which
+  rewrites the column's metadata and is therefore not "only a comment".
 
 **This repo's static gate.** `pcs-backend/scripts/check_migration_idempotency.py` already
 walks `ast.Call` nodes and already special-cases `op.create_table` (it maps the op to `[]`

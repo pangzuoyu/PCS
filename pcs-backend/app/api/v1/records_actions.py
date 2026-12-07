@@ -37,7 +37,7 @@ from app.api.v1._guard import (
 )
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.errors import PcsError
-from app.db.locking import apply_row_lock
+from app.db.locking import build_record_for_update_stmt
 from app.db.session import get_db
 from app.models.enums import (
     AuditAction,
@@ -156,9 +156,12 @@ def _locked_select(model: Any, record_id: uuid.UUID) -> Any:
     ⚠️ **加锁 + `populate_existing` 由共用核心 `apply_row_lock` 一并施加**
     （TODO-119）⇒ ⇒ ⇒ 本仓**唯一**能写 `with_for_update()` 的地方是
     `app/db/locking.py` ⇒ ⇒ ⇒ 铁律（C-1）由**结构**保证，不靠人记住。
+
+    ⚠️ **本体已搬到共用核心** `app/db/locking.py::build_record_for_update_stmt`
+    （TODO-253：变更单关记录也要这个形状 ⇒ 两处各写各的 = **分叉本身就是缺陷**）
+    ⇒ ⇒ ⇒ 本函数只做**转发** ⇒ ⇒ ⇒ 唯一实现。
     """
-    pk = model.__mapper__.primary_key[0]
-    return apply_row_lock(select(model).where(pk == record_id))
+    return build_record_for_update_stmt(model, record_id)
 
 
 async def load_record(

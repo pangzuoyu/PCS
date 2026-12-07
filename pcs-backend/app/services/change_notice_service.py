@@ -27,6 +27,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.db.locking import build_record_for_update_stmt
 from app.models.deliverable import (
     ChangeNoticeDetail,
     Deliverable,
@@ -633,6 +634,15 @@ class ChangeNoticeService:
         Raises:
             PcsError 409 `CHANGE_NOTICE_RECORD_LINK_MISSING` —— 找不到记录
                 （响亮失败：静默跳过 = 变更单批准了而记录永远停在 CHANGED）。
+
+        ## ⚠️ 记录行**持锁读**（TODO-253）
+
+        「记录还在不在 CHANGED」这个闸 ⇒ ⇒ ⇒ 必须读**锁住的那一行**
+        ⇒ ⇒ ⇒ 读法走共用核心 `build_record_for_update_stmt`
+        （`with_for_update` + `populate_existing`）⇒ ⇒ ⇒ 醒来后**重读**已提交状态。
+        ⇒ ⇒ ⇒ 否则（`db.get` 命中 identity map ⇒ 返回旧副本）
+        ⇒ ⇒ ⇒ 并发下会把**已作废**的记录**复活**成 CHECKED。
+        ⇒ ⇒ ⇒ **锁序** = Deliverable → DeliverableVersion → 记录行（父先子先）。
         """
         bindings = await cls._find_record_bindings(
             db, deliverable_id=deliverable.deliverable_id
@@ -651,7 +661,14 @@ class ChangeNoticeService:
         #    —— 半关半不关 = 一张单关了两条记录而另一条还开着。
         detail = await cls._get_detail_by_deliverable(db, deliverable.deliverable_id)
         closed: list[dict[str, Any]] = []
-        for binding in bindings:
+        # ⚠️ **绑定定序**（TODO-253）：逐条**加锁读**记录行 ⇒ ⇒ ⇒ 两条变更单
+        # 若绑的是**同一批记录**、而绑定行的顺序**不同** ⇒ ⇒ ⇒ 两边各持一半锁
+        # ⇒ ⇒ ⇒ **互相等** ⇒ ⇒ ⇒ **死锁**。
+        # ⇒ ⇒ ⇒ 锁序必须**全局确定** ⇒ ⇒ ⇒ 按 `(record_type, record_id)` 排序
+        # ⇒ ⇒ ⇒ 同一批记录**永远**按同一顺序被锁 ⇒ ⇒ ⇒ 不成环。
+        for binding in sorted(
+            bindings, key=lambda b: (b.record_type, str(b.record_id))
+        ):
             model = await cls._record_model_by_class_name(binding.record_type)
             if model is None:
                 raise PcsError(
@@ -660,7 +677,22 @@ class ChangeNoticeService:
                     code="CHANGE_NOTICE_RECORD_TYPE_UNKNOWN",
                     status=409,
                 )
-            record = await db.get(model, binding.record_id)
+            # ⚠️ **持锁读**（TODO-253）—— 原来用 `db.get` ⇒ ⇒ ⇒ 命中 identity map
+            # 时**返回那份旧副本、从不重查** ⇒ ⇒ ⇒ 「记录还在不在 CHANGED」这个闸
+            # 读的是**陈旧行** ⇒ ⇒ ⇒ 并发下另一个事务已把记录作废（OBSOLETE），
+            # 本处仍按旧值判 CHANGED ⇒ ⇒ ⇒ **无条件写 CHECKED ⇒ 复活一条已作废的记录**。
+            # ⇒ ⇒ ⇒ 改走共用核心 `build_record_for_update_stmt`
+            # （`with_for_update` + `populate_existing`）⇒ ⇒ ⇒ 醒来后**重读**
+            # 已提交的状态 ⇒ ⇒ ⇒ 闸读的是**锁住的那一行**（ADR-0053 D2/C-1）。
+            # ⚠️ **锁序**：**Deliverable → DeliverableVersion → 记录行**
+            # （本方法由 `sign_step` 在持 D 锁 + V 锁后调用 ⇒ 本处的记录行锁
+            # 排在最后 ⇒ ⇒ ⇒ 父先子先 · 全仓**没有**「先锁记录行再锁 D」的路径
+            # ⇒ ⇒ ⇒ 不成环 ⇒ ⇒ ⇒ ADR-0053 的限制条款随之销号）。
+            record = (
+                await db.execute(
+                    build_record_for_update_stmt(model, binding.record_id)
+                )
+            ).scalar_one_or_none()
             if record is None:
                 raise PcsError(
                     f"变更单 {deliverable.deliverable_id} 绑定的记录 "
