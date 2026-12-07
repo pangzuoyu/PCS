@@ -34,6 +34,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.errors import PcsError as CorePcsError
@@ -57,6 +58,7 @@ from app.schemas.stream import (
     StreamUpdate,
 )
 from app.schemas.stream_review_log import ReviewLogItem
+from app.services.atmosphere import resolve_atmosphere_pa
 from app.services.conflict_resolver import ConflictResolver
 from app.services.exceptions import PcsError
 from app.services.property_auto_complete import PropertyAutoCompleter
@@ -148,27 +150,6 @@ class TransitionRequest(BaseModel):
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-
-def _to_http(err: Exception) -> CorePcsError:
-    """service PcsError → core PcsError 转换，保留 status/code/message。
-
-    走全局 envelope：HTTP 响应为 {code, message, detail, trace_id} 而非
-    FastAPI 默认的 {detail}。
-
-    ⚠️ **批 K（K-3）修正**：原来 `message = str(err)`
-    ⇒ ⇒ ⇒ 而 **core 风格**的 `PcsError(code=..., message=...)` **不传位置参数**
-    ⇒ ⇒ ⇒ `Exception.args` 是空的 ⇒ ⇒ ⇒ `str(err)` = **""**
-    ⇒ ⇒ ⇒ 用户收到的信封是 `{"code":"SIM_IMPORT_BLOCKED","message":""}`
-    ⇒ ⇒ ⇒ **闸拦住了，却不告诉用户为什么拦**。
-    ⇒ ⇒ ⇒ 故先取 `err.message`（PcsError 的权威字段），**再**回落 `str(err)`
-    （兼容 service 风格的 `PcsError("消息", code=...)`）。
-    """
-    code = getattr(err, "code", "PCS_ERROR")
-    status = getattr(err, "status", 422)
-    message = getattr(err, "message", None) or str(err)
-    details = getattr(err, "details", None) or None
-    return CorePcsError(code=code, message=message, status=status, detail=details)
 
 
 async def _load_project(db: AsyncSession, project_id: uuid.UUID) -> Project:
@@ -391,7 +372,11 @@ async def validate_stream(
     except Exception as e:
         raise HTTPException(status_code=422, detail=f"请求体不合法: {e}") from e
     data = stream_create.model_dump(exclude={"project_id", "workspace_id"})
-    parsed = _to_parsed_stream(data, tag=stream_create.stream_name)
+    # ⚠️ **批 L · TODO-260**：表压 MPaG ⇒ 绝对 Pa 的**基准**取项目 BEDD 气压。
+    atmosphere_pa = await resolve_atmosphere_pa(db, project_id)
+    parsed = _to_parsed_stream(
+        data, tag=stream_create.stream_name, atmosphere_pa=atmosphere_pa
+    )
     report = ConflictResolver().resolve_batch([parsed])
     return ValidateStreamResponse(
         valid=not report.has_blocks,

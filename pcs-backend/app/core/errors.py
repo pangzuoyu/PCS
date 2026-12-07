@@ -256,6 +256,25 @@ class PcsError(Exception):
         # `details` 是 service 变体的历史字段名（= `detail` 的 dict 形态）
         self.details = details or {}
 
+    def __str__(self) -> str:
+        """`str(err)` ⇒ **权威消息**（`self.message`）。
+
+        ⚠️ **为什么必须重写**（批 L · TODO-262）：
+        core 风格 `PcsError(code=..., message=...)` **不传位置参数**
+        ⇒ ⇒ ⇒ `Exception.args` 是空的 ⇒ ⇒ ⇒ 默认 `str(err)` = **""**
+        ⇒ ⇒ ⇒ 任何 `message=str(err)` 的写法都会把消息**抹成空串**
+        ⇒ ⇒ ⇒ 用户收到 `{"code": "SIM_IMPORT_BLOCKED", "message": ""}`
+        ⇒ ⇒ ⇒ **闸拦住了，却不告诉用户为什么拦**。
+
+        ⇒ 这里让 `str()` 回落 `self.message`（`PcsError` 的权威字段）
+        ⇒ ⇒ ⇒ **一处**修 ⇒ 全网（16 个路由的 `_to_http` 副本）**同时止血**
+        ⇒ ⇒ ⇒ 不必依赖「每个调用点都记得读 `.message`」。
+
+        ⚠️ service 风格 `PcsError("消息", ...)` ⇒ `self.message` = 同一个消息
+        ⇒ ⇒ ⇒ 行为与旧 `str()` **逐字相同**（不破坏既有断言）。
+        """
+        return self.message or super().__str__()
+
     @classmethod
     def _default_status(cls, core_style: bool) -> int:
         """status 缺省：子类自己声明的优先，其次按调用风格（core 400 / service 422）。"""

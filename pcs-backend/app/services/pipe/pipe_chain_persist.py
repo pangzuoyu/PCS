@@ -33,6 +33,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.calc import PipingResult
 from app.models.project import Stream
+from app.services.atmosphere import resolve_atmosphere_pa
 from app.services.calc_lineage import finalize_calc_record
 from app.services.outlet_stream import create_outlet_stream
 from app.services.pipe.pipe_chain_service import (
@@ -44,16 +45,20 @@ from app.services.pipe.pipe_chain_service import (
 # ⇒ 它的**行**由**迁移 `p10_002`** 种、启动时**幂等 ensure** 兜底
 # ⇒ ⇒ **计算端点不再写配置主表**（请求路径写主数据 = 越权 + 并发撞主键）。
 from app.services.pipe_class_service import PLACEHOLDER_MATERIAL_CLASS
-from app.services.pressure_unit import pa_abs_to_mpag_gauge
+from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA, pa_abs_to_mpag_gauge
 
 
-def _inlet_mpag_gauge(inlet_pressure_pa: float) -> float:
+def _inlet_mpag_gauge(
+    inlet_pressure_pa: float, *, atmosphere_pa: float = STANDARD_ATMOSPHERE_PA
+) -> float:
     """入口**绝对压力 Pa** → **表压 MPaG**（`norm_oper_press` 等列的口径）。
 
     ⚠️ 批 K（K-1）：此前是 `inp.inlet_pressure_pa / 1.0e6`（把绝对压力直接当表压）
     ⇒ ⇒ ⇒ 现在统一走 `app/services/pressure_unit.py` 的**唯一**换算口径。
+
+    ⚠️ `atmosphere_pa`（批 L · TODO-260）：基准大气压（缺省 = 标准大气压）。
     """
-    return pa_abs_to_mpag_gauge(inlet_pressure_pa)
+    return pa_abs_to_mpag_gauge(inlet_pressure_pa, atmosphere_pa=atmosphere_pa)
 
 
 def _json_safe(obj: Any) -> Any:
@@ -132,7 +137,11 @@ async def persist_pipe_chain_result(
     Raises:
         OutletStreamProjectMismatchError: project_id 与源流 project_id 不一致
         StreamNotFoundError: 源流不存在（由 create_outlet_stream 内部 raise）
+
+    ⚠️ **批 L · TODO-260**：绝对 Pa ⇒ 表压 MPaG 的**基准大气压**取**项目 BEDD
+    气压**（本函数内解析一次 ⇒ 无 N+1）。
     """
+    atmosphere_pa = await resolve_atmosphere_pa(db, inp.project_id)
     # 计算链摘要字段
     n_seg = len(inp.segments)
     first_seg = inp.segments[0]
@@ -182,8 +191,8 @@ async def persist_pipe_chain_result(
         # ⚠️ **批 K（K-1）改口径**：`inlet_pressure_pa` 是**绝对压力 Pa**
         #   ⇒ ⇒ ⇒ 落 `norm_oper_press` 等「MPaG」列时先转**表压**
         #   （此前是「直接除 1e6」的近似 ⇒ 把绝对压力当成了表压）。
-        norm_oper_press=_inlet_mpag_gauge(inp.inlet_pressure_pa),
-        max_oper_press=_inlet_mpag_gauge(inp.inlet_pressure_pa),
+        norm_oper_press=_inlet_mpag_gauge(inp.inlet_pressure_pa, atmosphere_pa=atmosphere_pa),
+        max_oper_press=_inlet_mpag_gauge(inp.inlet_pressure_pa, atmosphere_pa=atmosphere_pa),
         norm_oper_temp=(
             inp.inlet_temperature_K - 273.15
             if inp.inlet_temperature_K is not None
@@ -194,14 +203,16 @@ async def persist_pipe_chain_result(
             if inp.inlet_temperature_K is not None
             else 25.0
         ),
-        design_press=_inlet_mpag_gauge(inp.inlet_pressure_pa),
+        design_press=_inlet_mpag_gauge(inp.inlet_pressure_pa, atmosphere_pa=atmosphere_pa),
         design_temp=(
             inp.inlet_temperature_K - 273.15
             if inp.inlet_temperature_K is not None
             else 25.0
         ),
         pressure_test_medium="WATER",
-        pressure_test_press=_inlet_mpag_gauge(inp.inlet_pressure_pa) * 1.5,
+        pressure_test_press=(
+            _inlet_mpag_gauge(inp.inlet_pressure_pa, atmosphere_pa=atmosphere_pa) * 1.5
+        ),
         piping_category="GC3",  # 占位（链计算无 GC 类；下游 P4-TASK0 接管）
         check_class="III",
         # P4-0-2 11 字段（链意义填）
@@ -251,7 +262,9 @@ async def persist_pipe_chain_result(
     # outlet 回填 outlet_pressure（press 字段 = **MPaG 表压**）
     # ⚠️ **批 K（K-1）改口径**：此前直接写 `outlet_pressure_pa`（**Pa**）
     #   ⇒ ⇒ ⇒ 一个 **MPaG** 列里塞了 Pa（差 10⁶ 倍）⇒ ⇒ ⇒ 现在先转表压。
-    outlet.press = pa_abs_to_mpag_gauge(result.outlet_pressure_pa)
+    outlet.press = pa_abs_to_mpag_gauge(
+        result.outlet_pressure_pa, atmosphere_pa=atmosphere_pa
+    )
     outlet.temp = (
         inp.inlet_temperature_K if inp.inlet_temperature_K is not None else outlet.temp
     )

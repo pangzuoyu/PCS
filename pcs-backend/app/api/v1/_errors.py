@@ -50,6 +50,50 @@ from __future__ import annotations
 from typing import Any
 
 from app.core.errors import ErrorResponse
+from app.core.errors import PcsError as CorePcsError
+
+#: API 层**唯一的**「异常 → 错误信封」转换（批 L · TODO-262）。
+#:
+#: ⚠️ **为什么收敛到一份**（此前 `app/api/v1/` 下有 **16 份** `_to_http` 副本）：
+#: 每份都写成 `message=str(err)` ⇒ ⇒ ⇒ 而 **core 风格**
+#: `PcsError(code=..., message=...)` 的 `Exception.args` **是空的**
+#: ⇒ ⇒ ⇒ `str(err)` = **""** ⇒ ⇒ ⇒ 用户只拿到空消息
+#: ⇒ ⇒ ⇒ **闸拦住了，却不告诉用户为什么拦**（bug-2308）。
+#:
+#: ⇒ ⇒ ⇒ 现在：**一份**实现 + 16 个路由 `import to_http_error as _to_http`
+#: ⇒ ⇒ ⇒ **一处改 ⇒ 全网生效**（以后改默认码/消息策略只改这里）。
+#:
+#: ⚠️ **消息取值顺序**：`err.message`（`PcsError` 的**权威字段**）**先**，
+#: `str(err)` **后**（回落给非 `PcsError` 的普通异常）。
+#: ⚠️ `PcsError.__str__` 也已改成回落 `self.message`（双保险 ⇒ 新写的
+#: `message=str(err)` 也不会再抹掉消息）。
+DEFAULT_ERROR_CODE = "PCS_ERROR"
+DEFAULT_ERROR_STATUS = 422
+
+
+def to_http_error(
+    err: Exception,
+    *,
+    default_code: str = DEFAULT_ERROR_CODE,
+    default_status: int = DEFAULT_ERROR_STATUS,
+) -> CorePcsError:
+    """异常 → 统一错误信封（`CorePcsError`，由全局 handler 渲染）。
+
+    Args:
+        err: 任意异常（`PcsError` 或普通异常）。
+        default_code: 异常**没有** `code` 属性时的兜底业务码。
+        default_status: 异常**没有** `status` 属性时的兜底 HTTP 状态码。
+
+    Returns:
+        `CorePcsError`（**已是 `PcsError` 的原样返回** ⇒ 不丢 detail/status）。
+    """
+    if isinstance(err, CorePcsError):
+        return err
+    code = getattr(err, "code", default_code)
+    status = getattr(err, "status", default_status)
+    message = getattr(err, "message", None) or str(err)
+    details = getattr(err, "details", None) or None
+    return CorePcsError(code=code, message=message, status=status, detail=details)
 
 #: 工作流家族端点的 4xx 响应声明（直接传给 `@router.<method>(responses=...)`）。
 #:

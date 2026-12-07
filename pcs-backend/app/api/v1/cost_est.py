@@ -32,6 +32,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import to_http_error
 from app.api.v1._guard import (
     check_project_access_or_404,
     check_record_access_or_404,
@@ -84,12 +85,16 @@ def _to_http(err: Exception) -> CorePcsError:
 
     注：P6-OPEN-010 fix — CorePcsError 使用 ``status`` kwarg（非
     ``status_code``，避免与 HTTPException 混淆）。
+
+    ⚠️ 批 L · TODO-262：本函数只保留**本模块特有的默认码**
+    ⇒ 转换逻辑本身**共用** `app/api/v1/_errors.py::to_http_error`
+    ⇒ ⇒ ⇒ 全网 16 份副本收敛成 1 份实现。
     """
-    if isinstance(err, CorePcsError):
-        return err
-    code = getattr(err, "code", "COST_EST_PERSIST_INPUT_ERROR")
-    status = 422
-    return CorePcsError(code=code, message=str(err), status=status)
+    return to_http_error(
+        err,
+        default_code="COST_EST_PERSIST_INPUT_ERROR",
+        default_status=422,
+    )
 
 
 # ============================================================================

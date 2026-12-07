@@ -53,9 +53,10 @@ from app.schemas.stream import (
     StreamStatePointUpdate,
     StreamUpdate,
 )
+from app.services.atmosphere import resolve_atmosphere_pa
 from app.services.conflict_resolver import ConflictReport, ConflictResolver
 from app.services.exceptions import PcsError
-from app.services.pressure_unit import mpag_gauge_to_pa_abs
+from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA, mpag_gauge_to_pa_abs
 from app.services.property_completion import ParsedStatePoint, ParsedStream
 from app.services.state_machine import (
     InvalidTransition,
@@ -160,7 +161,12 @@ def _resolve_role(role: str) -> str:
     return _ROLE_ALIAS.get(role, role)
 
 
-def _to_parsed_stream(payload: dict[str, Any], tag: str) -> ParsedStream:
+def _to_parsed_stream(
+    payload: dict[str, Any],
+    tag: str,
+    *,
+    atmosphere_pa: float = STANDARD_ATMOSPHERE_PA,
+) -> ParsedStream:
     """StreamCreate/Update dict → ParsedStream（SI 单位 + 多 CAS 主导取首 CAS）。
 
     - temp °C → K（+273.15）
@@ -171,6 +177,9 @@ def _to_parsed_stream(payload: dict[str, Any], tag: str) -> ParsedStream:
     ⚠️ **批 K（K-1）改口径**：此前把 `press` 当 **kPa**（×1000）⇒ ⇒ ⇒ 与
     `streams.press` 的权威口径（**MPaG**）**差 1000 倍**⇒ ⇒ ⇒ 现在按表压读
     ⇒ ⇒ ⇒ 内部 SI 仍是**绝对压力 Pa**（⇒ 既有冲突规则语义不变）。
+
+    ⚠️ `atmosphere_pa`（批 L · TODO-260）：表压 MPaG ⇒ 绝对 Pa 的**基准**
+    ⇒ ⇒ ⇒ 缺省 = 标准大气压（向后兼容）。
     """
     composition = payload.get("composition_json") or {}
     cas = next(iter(composition), None) if composition else None
@@ -181,7 +190,7 @@ def _to_parsed_stream(payload: dict[str, Any], tag: str) -> ParsedStream:
             (payload["temp"] + _C_TO_K_OFFSET) if payload.get("temp") is not None else None
         ),
         pressure_pa=(
-            mpag_gauge_to_pa_abs(payload["press"])
+            mpag_gauge_to_pa_abs(payload["press"], atmosphere_pa=atmosphere_pa)
             if payload.get("press") is not None
             else None
         ),
@@ -200,6 +209,7 @@ def _to_parsed_state_point(
     *,
     stream_name: str,
     state_point_id: str | None = None,
+    atmosphere_pa: float = STANDARD_ATMOSPHERE_PA,
 ) -> ParsedStatePoint:
     """StreamStatePointCreate/Update dict → ParsedStatePoint（SI 单位）。
 
@@ -209,6 +219,8 @@ def _to_parsed_state_point(
 
     ⚠️ **批 K（K-1）改口径**：此前把 `press` 当 **kPa**（×1000）⇒ 差 1000 倍
     ⇒ ⇒ ⇒ 现在按表压读（见 `app/services/pressure_unit.py`）。
+
+    ⚠️ `atmosphere_pa`（批 L · TODO-260）：表压 ⇒ 绝对 Pa 的**基准**。
     """
     composition = payload.get("composition_json") or {}
     return ParsedStatePoint(
@@ -220,7 +232,7 @@ def _to_parsed_state_point(
             (payload["temp"] + _C_TO_K_OFFSET) if payload.get("temp") is not None else None
         ),
         pressure_pa=(
-            mpag_gauge_to_pa_abs(payload["press"])
+            mpag_gauge_to_pa_abs(payload["press"], atmosphere_pa=atmosphere_pa)
             if payload.get("press") is not None
             else None
         ),
@@ -247,9 +259,18 @@ class StreamService:
 
     @staticmethod
     async def create(
-        db: AsyncSession, payload: StreamCreate, *, actor: uuid.UUID
+        db: AsyncSession,
+        payload: StreamCreate,
+        *,
+        actor: uuid.UUID,
+        atmosphere_pa: float | None = None,
     ) -> tuple[Stream, ConflictReport]:
         """创建物流：SIM-3 物性补全 + SIM-7 冲突检测，BLOCK 拒绝。
+
+        Args:
+            atmosphere_pa: 基准大气压 Pa（批 L · TODO-260）⇒ **None ⇒ 从项目
+                BEDD 气压解析**（一次查询）。⚠️ **批量落库**必须在外层解析一次
+                再传进来（否则 N+1）。
 
         Returns:
             (saved_stream, ConflictReport)
@@ -259,8 +280,12 @@ class StreamService:
             PcsError(422, SIM_STREAM_DUPLICATE_NAME): 同 (project, stream_name) 已存在
         """
         data = payload.model_dump(exclude={"project_id", "workspace_id"})
+        if atmosphere_pa is None:
+            atmosphere_pa = await resolve_atmosphere_pa(db, payload.project_id)
         # 物性补全 + 冲突检测
-        parsed = _to_parsed_stream(data, tag=payload.stream_name)
+        parsed = _to_parsed_stream(
+            data, tag=payload.stream_name, atmosphere_pa=atmosphere_pa
+        )
         report = ConflictResolver().resolve_batch([parsed])
         if report.has_blocks:
             # 取首条 BLOCK 消息作为错误 message
@@ -430,8 +455,11 @@ class StreamService:
         payload: StreamUpdate,
         *,
         actor: uuid.UUID,
+        atmosphere_pa: float | None = None,
     ) -> tuple[Stream, ConflictReport]:
         """更新物流（部分字段）。BLOCK 拒绝；其他冲突保留。
+
+        ⚠️ `atmosphere_pa`（批 L · TODO-260）：**None ⇒ 从项目 BEDD 气压解析**。
 
         SIM-32：sign_status 处于锁定/终态（CHECKED / STALE / CHANGED /
         OBSOLETE / CHECK_REJECTED / REVERSAL_PENDING）→ 拒绝更新（409）。
@@ -458,7 +486,13 @@ class StreamService:
         data = payload.model_dump(exclude_none=True)
         # 合并后再做物性补全 + 冲突检测（用最新 effective 值）
         merged = {**StreamService._to_dict(stream), **data}
-        parsed = _to_parsed_stream(merged, tag=merged.get("stream_name", stream.stream_name))
+        if atmosphere_pa is None:
+            atmosphere_pa = await resolve_atmosphere_pa(db, stream.project_id)
+        parsed = _to_parsed_stream(
+            merged,
+            tag=merged.get("stream_name", stream.stream_name),
+            atmosphere_pa=atmosphere_pa,
+        )
         report = ConflictResolver().resolve_batch([parsed])
         if report.has_blocks:
             first = report.blocks[0]
@@ -710,6 +744,7 @@ class StreamService:
         payload: StreamStatePointCreate,
         *,
         actor: uuid.UUID,
+        atmosphere_pa: float | None = None,
     ) -> tuple[StreamStatePoint, ConflictReport]:
         """创建状态点：SIM-9 冲突检测，BLOCK 拒绝。
 
@@ -728,8 +763,10 @@ class StreamService:
         """
         stream = await StreamService.get(db, stream_id)
         data = payload.model_dump(exclude={"stream_id"})
+        if atmosphere_pa is None:
+            atmosphere_pa = await resolve_atmosphere_pa(db, stream.project_id)
         parsed = _to_parsed_state_point(
-            data, stream_name=stream.stream_name
+            data, stream_name=stream.stream_name, atmosphere_pa=atmosphere_pa
         )
         report = ConflictResolver().resolve_state_points(
             [parsed], parent_streams=[stream.stream_name]
@@ -804,16 +841,20 @@ class StreamService:
         payload: StreamStatePointUpdate,
         *,
         actor: uuid.UUID,
+        atmosphere_pa: float | None = None,
     ) -> tuple[StreamStatePoint, ConflictReport]:
         """更新状态点（部分字段）。BLOCK 拒绝；其他冲突保留。"""
         sp = await StreamService.get_state_point(db, state_point_id)
         data = payload.model_dump(exclude_none=True)
         merged = {**StreamService._state_point_to_dict(sp), **data}
         stream = await StreamService.get(db, sp.stream_id)
+        if atmosphere_pa is None:
+            atmosphere_pa = await resolve_atmosphere_pa(db, stream.project_id)
         parsed = _to_parsed_state_point(
             merged,
             stream_name=stream.stream_name,
             state_point_id=str(sp.state_point_id),
+            atmosphere_pa=atmosphere_pa,
         )
         report = ConflictResolver().resolve_state_points(
             [parsed], parent_streams=[stream.stream_name]

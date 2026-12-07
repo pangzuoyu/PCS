@@ -23,14 +23,15 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import StreamPhase
+from app.services.atmosphere import resolve_atmosphere_pa
 from app.services.conflict_resolver import ConflictLevel, ConflictResolver
 from app.services.excel_parser import (
     TEMPLATE_VERSION_SHEET_NAMES,
     parse_excel_file,
 )
 from app.services.exceptions import PcsError
-from app.services.pressure_unit import pa_abs_to_mpag_gauge
+from app.services.phase_vocab import OUT_OF_VOCABULARY_KNOWN, normalize_phase
+from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA, pa_abs_to_mpag_gauge
 from app.services.proii_composition import to_mole_fractions
 from app.services.proii_parser import (
     ConvergenceStatus,
@@ -71,15 +72,15 @@ def _phase_norm(p: str | None) -> str | None:
     if not p:
         return None
     p = p.strip().upper()
-    if p in ("V", "VAPOR"):
-        return StreamPhase.VAPOR.value
-    if p in ("L", "LIQUID"):
-        return StreamPhase.LIQUID.value
-    if p in ("M", "MIXED"):
+    # ⚠️ **批 L（TODO-263）**：词表搬到了 `app/services/phase_vocab.py`
+    # ⇒ ⇒ ⇒ 「解析层 / 落库层」共用**同一份** ⇒ ⇒ ⇒ 不再漂移
+    # ⇒ ⇒ ⇒ 且**中文写法**（气相/液相/固相 · 裁决 L-D2）也在词表里。
+    normalized = normalize_phase(p)
+    if normalized is not None:
+        return normalized
+    if p in OUT_OF_VOCABULARY_KNOWN:
         # 留 None 而非 MIXED，避免 SIM-V01 BLOCK（MIXED 必填两相组成）
         return None
-    if p in ("S", "SOLID"):
-        return StreamPhase.SOLID.value
     # 词表外（含上面没覆盖的一切）：不落库。
     logger.warning(
         "PRO/II 相态 %r 不在 StreamPhase 词表内，已置 None 待人工补录", p,
@@ -128,7 +129,9 @@ def _k_to_c(t: float | None) -> float | None:
     return None if t is None else t - 273.15
 
 
-def _pa_abs_to_mpag_gauge(p: float | None) -> float | None:
+def _pa_abs_to_mpag_gauge(
+    p: float | None, *, atmosphere_pa: float = STANDARD_ATMOSPHERE_PA
+) -> float | None:
     """**绝对压力 Pa** → **表压 MPaG**（None 透传）。
 
     ⚠️ 批 K（K-1）改口径：此前是 `_pa_to_kpa`（写 kPa）⇒ ⇒ ⇒ 与
@@ -136,7 +139,7 @@ def _pa_abs_to_mpag_gauge(p: float | None) -> float | None:
     ⇒ ⇒ ⇒ 落库值必须是**表压 MPaG** ⇒ ⇒ ⇒ 绝对压力先减标准大气压（见
     `app/services/pressure_unit.py`）。
     """
-    return None if p is None else pa_abs_to_mpag_gauge(p)
+    return None if p is None else pa_abs_to_mpag_gauge(p, atmosphere_pa=atmosphere_pa)
 
 
 def _proii_lite_to_parsed(
@@ -175,8 +178,12 @@ def _proii_preview_entry(
     unreliable_set: set[str],
     mixed_set: set[str],
     warnings: list[str],
+    atmosphere_pa: float = STANDARD_ATMOSPHERE_PA,
 ) -> dict[str, Any]:
-    """ParsedStream → preview_streams 条目（dict 形态，便于 commit round-trip）。"""
+    """ParsedStream → preview_streams 条目（dict 形态，便于 commit round-trip）。
+
+    ⚠️ `atmosphere_pa`（批 L · TODO-260）：绝对 Pa ⇒ 表压 MPaG 的基准。
+    """
     return {
         "stream_name": s.tag,
         "case_type": "NORMAL",  # PRO/II 默认设计工况
@@ -189,7 +196,7 @@ def _proii_preview_entry(
         "phase": _phase_norm(s.phase),
         "raw_phase": _phase_and_raw(s.phase)[1],
         "temp": _k_to_c(s.temperature_k),
-        "press": _pa_abs_to_mpag_gauge(s.pressure_pa),
+        "press": _pa_abs_to_mpag_gauge(s.pressure_pa, atmosphere_pa=atmosphere_pa),
         "mass_flow": s.mass_flow_kg_h,
         # ⚠️ **组成**（P10-C · T4）：此前恒为 None ⇒ ⇒ 导入的物流进不了计算链。
         #    现在带**摩尔分率**（`{CAS: mol_frac}` · 和 = 1.0）⇒ ⇒ 送审时
@@ -202,7 +209,9 @@ def _proii_preview_entry(
     }
 
 
-def _excel_preview_entry(s: ParsedStream) -> dict[str, Any]:
+def _excel_preview_entry(
+    s: ParsedStream, *, atmosphere_pa: float = STANDARD_ATMOSPHERE_PA
+) -> dict[str, Any]:
     """ParsedStream（Excel）→ preview_streams 条目。
 
     Excel 走 sheet 顺序，无 source_version；composition 已按名称规整（SIM-10
@@ -222,7 +231,7 @@ def _excel_preview_entry(s: ParsedStream) -> dict[str, Any]:
         "phase": _phase_and_raw(s.phase)[0],
         "raw_phase": _phase_and_raw(s.phase)[1],
         "temp": _k_to_c(s.temperature_k),
-        "press": _pa_abs_to_mpag_gauge(s.pressure_pa),
+        "press": _pa_abs_to_mpag_gauge(s.pressure_pa, atmosphere_pa=atmosphere_pa),
         "mass_flow": s.mass_flow_kg_h,
         "composition_json": s.composition,
         "import_source_version": None,
@@ -285,9 +294,16 @@ class ImportService:
 
     @classmethod
     def preview_proii(
-        cls, inp_path: Path | str, out_path: Path | str
+        cls,
+        inp_path: Path | str,
+        out_path: Path | str,
+        *,
+        atmosphere_pa: float = STANDARD_ATMOSPHERE_PA,
     ) -> dict[str, Any]:
         """PRO/II .inp+.out 解析 → 冲突检测 → 预览 dict。
+
+        ⚠️ `atmosphere_pa`（批 L · TODO-260）：绝对 Pa ⇒ 表压 MPaG 的**基准**
+        ⇒ ⇒ ⇒ 缺省 = 标准大气压（向后兼容）。
 
         返回 dict 而非 StreamImportPreview 是为了 commit 阶段 round-trip 友好
         （含 `unreliable` 标记等扩展字段，不进 Pydantic schema）。
@@ -335,6 +351,7 @@ class ImportService:
                 unreliable_set=unreliable_set,
                 mixed_set=mixed_set,
                 warnings=warnings,
+                atmosphere_pa=atmosphere_pa,
             )
             for p in parsed
         ]
@@ -417,6 +434,9 @@ class ImportService:
         skipped = 0
         unreliable_count = 0
         warnings: list[str] = []
+        # ⚠️ **批 L · TODO-260**：基准大气压**解析一次**（循环外）⇒ ⇒ ⇒
+        # 批量落库**不产生 N+1 查询**（每条流都解析 = 每条流一次查询）。
+        atmosphere_pa = await resolve_atmosphere_pa(db, project_id)
         for entry in preview_streams:
             if entry.get("is_unreliable"):
                 unreliable_count += 1
@@ -430,6 +450,7 @@ class ImportService:
                         workspace_id=workspace_id,
                     ),
                     actor=actor,
+                    atmosphere_pa=atmosphere_pa,
                 )
                 committed.append(stream.stream_id)
             except PcsError as e:
@@ -482,12 +503,19 @@ class ImportService:
     # =========================================================================
 
     @classmethod
-    def preview_excel(cls, path: Path | str) -> dict[str, Any]:
-        """Excel 双 Sheet 解析 → 冲突检测 → 预览 dict。"""
-        result = parse_excel_file(path)
+    def preview_excel(
+        cls, path: Path | str, *, atmosphere_pa: float = STANDARD_ATMOSPHERE_PA
+    ) -> dict[str, Any]:
+        """Excel 双 Sheet 解析 → 冲突检测 → 预览 dict。
+
+        ⚠️ `atmosphere_pa`（批 L · TODO-260）：表压 kPa ⇒ 绝对 Pa / 绝对 Pa ⇒
+        表压 MPaG 的**基准** ⇒ ⇒ ⇒ 缺省 = 标准大气压（向后兼容）。"""
+        result = parse_excel_file(path, atmosphere_pa=atmosphere_pa)
         # 物性补全 + 冲突检测
         report = ConflictResolver().resolve_batch(result.streams)
-        preview_streams = [_excel_preview_entry(s) for s in result.streams]
+        preview_streams = [
+            _excel_preview_entry(s, atmosphere_pa=atmosphere_pa) for s in result.streams
+        ]
         warnings: list[str] = list(result.warnings)
         if result.errors:
             warnings.extend([f"parser: {e}" for e in result.errors])
@@ -517,6 +545,9 @@ class ImportService:
         skipped = 0
         unreliable_count = 0
         warnings: list[str] = []
+        # ⚠️ **批 L · TODO-260**：基准大气压**解析一次**（循环外）⇒ ⇒ ⇒
+        # 批量落库**不产生 N+1 查询**（每条流都解析 = 每条流一次查询）。
+        atmosphere_pa = await resolve_atmosphere_pa(db, project_id)
         for entry in preview_streams:
             if entry.get("is_unreliable"):
                 unreliable_count += 1
@@ -530,6 +561,7 @@ class ImportService:
                         workspace_id=workspace_id,
                     ),
                     actor=actor,
+                    atmosphere_pa=atmosphere_pa,
                 )
                 committed.append(stream.stream_id)
             except PcsError as e:
@@ -579,7 +611,11 @@ class ImportService:
             SimImportType,
         )
 
-        preview_dict = cls.preview_proii(inp_path, out_path)
+        # ⚠️ **批 L · TODO-260**：基准大气压取**项目 BEDD 气压**（解析一次）。
+        atmosphere_pa = await resolve_atmosphere_pa(db, project_id)
+        preview_dict = cls.preview_proii(
+            inp_path, out_path, atmosphere_pa=atmosphere_pa
+        )
         now = datetime.now(UTC)
         sim_import = SimImport(
             project_id=project_id,
@@ -719,7 +755,9 @@ class ImportService:
             SimImportType,
         )
 
-        preview_dict = cls.preview_excel(path)
+        # ⚠️ **批 L · TODO-260**：基准大气压取**项目 BEDD 气压**（解析一次）。
+        atmosphere_pa = await resolve_atmosphere_pa(db, project_id)
+        preview_dict = cls.preview_excel(path, atmosphere_pa=atmosphere_pa)
         template_version = preview_dict.get("template_version")
         # ⚠️ **版本校验**（TODO-034）：
         #   ① 有版本且 ≠ 当前常量 ⇒ **拒绝**（422）
@@ -982,6 +1020,12 @@ def generate_excel_template() -> bytes:
     # ⚠️ **批 K（K-1）**：压力列的**口径**写进模板 ⇒ 用户看得见
     #   （`Pressure (kPa)` = **绝对压力**；表压请把列名改成 `Pressure (kPaG)`）。
     ws4.append(["pressure_unit", "kPa(abs)"])
+    # ⚠️ **批 L（TODO-263）**：**相态词表**写进模板 ⇒ 用户**看得见**自己
+    #   能填什么 ⇒ ⇒ ⇒ 不用「填错了才知道」。
+    #   ⚠️ `MIXED`（混相）**不在词表内** —— Excel 没有两相组成列 ⇒ 无法表达。
+    ws4.append(
+        ["phase_vocabulary", "L=液相 / V=气相 / S=固相（或 LIQUID / VAPOR / SOLID）"]
+    )
 
     buf = BytesIO()
     wb.save(buf)

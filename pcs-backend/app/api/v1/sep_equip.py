@@ -32,9 +32,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
-from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.models.project import Stream
 from app.services.calc_entry import check_calc_inputs
@@ -86,22 +86,6 @@ class CalculateResponse(BaseModel):
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-
-def _to_http(err: Exception) -> CorePcsError:
-    """异常 → HTTP CorePcsError 转换（SEP_EQUIP 路由层统一错误响应壳）。
-
-    业务：从 err 取 code/status/message/details 4 元组；
-    默认 PCS_ERROR / 422；详情 dict 可空。
-    """
-
-    code = getattr(err, "code", "PCS_ERROR")
-    status = getattr(err, "status", 422)
-    message = str(err)
-    details = getattr(err, "details", None) or None
-    return CorePcsError(
-        code=code, message=message, status=status, detail=details
-    )
 
 
 async def _lineage_ids(

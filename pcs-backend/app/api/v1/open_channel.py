@@ -27,6 +27,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1._guard import check_project_access_or_404, check_record_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.errors import PcsError as CorePcsError
@@ -48,7 +49,6 @@ from app.schemas.open_channel import (
     SectionCalcResponse,
 )
 from app.services.edit_guard import check_conflict, record_edit_audit
-from app.services.exceptions import PcsError as ServicePcsError
 from app.services.open_channel import (  # P6-3 Task 32
     CriticalInputError,
     JumpInputError,
@@ -75,17 +75,6 @@ from app.services.open_channel.manning import ManningInput
 from app.services.open_channel.section import SectionInput
 
 router = APIRouter(prefix="/open-channel", tags=["open-channel"])
-
-
-def _to_http(err: ServicePcsError) -> CorePcsError:
-    """service 层 PcsError → FastAPI HTTPException envelope。
-
-    注：P6-OPEN-010 fix — CorePcsError 使用 ``status`` kwarg（非
-    ``status_code``，避免与 HTTPException 混淆）。
-    """
-    return CorePcsError(
-        code=err.code, message=str(err), status=err.status
-    )
 
 
 # ============================================================================
