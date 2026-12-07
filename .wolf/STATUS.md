@@ -22,7 +22,7 @@
 
 ---
 
-## ✅ Done（第 76 轮 · 批 C · 2026-12-07 · ⚠️ **未 push**）—— TODO-035「物流校验 22 条」
+## ✅ Done（第 76 轮 · 批 C · 2026-12-07 · ✅ 已 push）—— TODO-035「物流校验 22 条」
 
 | 任务 | 落地 |
 |---|---|
@@ -50,7 +50,7 @@
 2. ⏭ **TODO-245/246/247**（批 C 新开）⇒ ⇒ ⇒ 若要**一次做完 245+246**（契约债）需**用户裁决**：PRO/II 导入**只提示不拦截**，还是 commit 时**拒 BLOCK**？
 3. ⏭ **P10-D 压测**（⚠️ 无细计划 ⇒ **须先写计划** ⇒ **须经用户批准**才能执行）
 4. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人
-5. ⚠️ **推送**：第 74 轮**已 push**（`origin/main` = `7140c25e`）⇒ **批 A + 批 B + 批 C + 批 D 的 commit 全部未 push** ⇒ **需用户授权**才推
+5. ⚠️ **推送**：**批 A + 批 B + 批 C 已 push**（`origin/main` = `b14fb69e`）⇒ ⇒ ⇒ **只有批 D 的 2 个 commit 未 push**（`bb5d250` · `576bcf3c`）⇒ ⇒ ⇒ **需用户授权**才推
 6. ⚠️ **批末要手动滚两个产物**（**新增模块 / 改 ORM 列**时）：`pcs-backend/docs/schema_compact_orm.md`
    （`cd pcs-backend && uv run python scripts/gen_compact_orm.py`）· `pcs-backend/docs/openapi-baseline.json`
    （`gate_08` 会重生成 `openapi.json` + 前端类型 ⇒ 再 `cp` 覆盖 baseline）—— ⚠️ **本批两者都无变更 ⇒ 不用滚**
