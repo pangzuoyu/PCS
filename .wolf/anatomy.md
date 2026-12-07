@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T19:18:18.234Z
-> Files: 1728 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T19:31:08.102Z
+> Files: 1729 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -206,6 +206,7 @@
 - `qa-report-pcs-backend-2026-12-07-todo-250-batch-f.md` — QA 报告 · PCS 后端 · 批 F（TODO-250 · 锁序落 ADR + 统一 409 口径） (~876 tok)
 - `qa-report-pcs-backend-2026-12-07-todo-254-batch-g.md` — QA 报告 · PCS 后端 · 批 G（TODO-254 · 「同一交付物内**数字 rev** 唯一」下沉到 DB） (~1940 tok)
 - `qa-report-pcs-backend-2026-12-08-batch-i.md` — QA 报告 · PCS 后端 · 批 I（版本序列落地 · TODO-255 / 256 / 257） (~1783 tok)
+- `qa-report-pcs-backend-2026-12-08-batch-j.md` — QA 报告 · PCS 后端 · 批 J（解决批 I 遗留 + 跨批残余） (~1962 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -782,7 +783,7 @@
 - `2026-12-07-todo-248-249-sign-status-locks.md` — 批 E —— TODO-248 / TODO-249：写 `sign_status` 的路径不取 D 锁 (~926 tok)
 - `2026-12-07-todo-250-lock-order-adr.md` — 批 F —— TODO-250（锁序落 ADR）+ 统一「已关闭」口径为 409 (~673 tok)
 - `2026-12-07-todo-254-numeric-rev-unique.md` — 批 G —— TODO-254「`deliverable_versions` 的 rev 唯一性下沉到 DB」 (~1148 tok)
-- `2026-12-08-batch-j-remaining-debts.md` — 批 J —— 解决批 I 遗留 + 跨批残余（TODO-245 / 246 / 247 / 258） (~1999 tok)
+- `2026-12-08-batch-j-remaining-debts.md` — 批 J —— 解决批 I 遗留 + 跨批残余（TODO-245 / 246 / 247 / 258） (~2009 tok)
 
 ## docs/superpowers/specs/
 
