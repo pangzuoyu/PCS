@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T00:32:02.353Z
-> Files: 1674 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T05:07:49.346Z
+> Files: 1680 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -201,6 +201,7 @@
 - `qa-report-pcs-backend-2026-12-06-todo-cleanup-batch8.md` — QA 报告 —— PCS 后端 · TODO 清理批 8 (~1052 tok)
 - `qa-report-pcs-backend-2026-12-06-todo-cleanup-batch9.md` — QA 报告 · pcs-backend · TODO 清理批 9（2026-12-06） (~1292 tok)
 - `qa-report-pcs-backend-2026-12-07-todo-035.md` — QA 报告 —— pcs-backend · 批 C（TODO-035 物流校验 22 条） (~2338 tok)
+- `qa-report-pcs-backend-2026-12-07-todo-248-249.md` — QA 报告 · PCS 后端 · TODO-248 + TODO-249（批 E） (~1516 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -761,6 +762,7 @@
 - `2026-11-30-p10-batch-e-docs-knowledge-transfer.md` — P10-E 实施计划：用户文档 + 知识转移（10.5 + 10.6）· 2026-11-30 (~2241 tok)
 - `2026-12-06-todo-014-034-035.md` — 第 75~77 轮 —— push + TODO-014 / TODO-034 / TODO-035 三批 (~3356 tok)
 - `2026-12-07-todo-230-sign-step-lock.md` — TODO-230 —— `sign_step` 的 `deliverable.sign_status` 闸读陈旧行（+ TODO-233 同批） (~932 tok)
+- `2026-12-07-todo-248-249-sign-status-locks.md` — 批 E —— TODO-248 / TODO-249：写 `sign_status` 的路径不取 D 锁 (~926 tok)
 
 ## docs/superpowers/specs/
 
@@ -1427,6 +1429,7 @@
 
 - `add_buglog_todo119.py` — 把 TODO-119 收口批的 2 条 buglog 追加进 `.wolf/buglog.json`。 (~1846 tok)
 - `add_bugs_batch_c.py` — 把批 C（TODO-035）的 4 条 bug 追加进 .wolf/buglog.json。 (~1485 tok)
+- `add_bugs_batch_e.py` — 把批 E（TODO-248 + TODO-249）的 2 条 bug 追加进 .wolf/buglog.json。 (~1187 tok)
 - `check_lane_migration.py` — 一库一进程 · 迁移核对（临时工具，不入 git）。 (~680 tok)
 - `guard_unguarded.py` — **一次性机械改写**：给 5 个文件里**裸调真 factory** 的用例加 (~1074 tok)
 - `pcs_test_probe.py` — 只读探针：`pcs_test` 库的 alembic revision（口令不落命令行、不落盘）。 (~114 tok)
@@ -1645,11 +1648,11 @@
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~2918 tok)
-- `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~10750 tok)
+- `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~11260 tok)
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1302 tok)
 - `conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务（spec V1.6 §3.4）。 (~7559 tok)
 - `conflict_types.py` — 冲突检测的**公共类型**（Conflict / ConflictLevel / ConflictReport）。 (~686 tok)
-- `deliverable_service.py` — 交付物读服务（P1-7+ D 模块 / P8 前置）。 (~15397 tok)
+- `deliverable_service.py` — 交付物读服务（P1-7+ D 模块 / P8 前置）。 (~15928 tok)
 - `edit_guard.py` — 编辑冲突 guard：**能力声明 + 阶梯判定 + 编辑审计**（ADR-0048 §⑥ §⑦）。 (~3348 tok)
 - `edit_lock.py` — 编辑锁：Redis 层的**悲观**互斥（ADR-0048 §①~⑤）。 (~2813 tok)
 - `equip_lib_similarity.py` — 设备库相似度计算（UI-SPEC §7.16 / P7 S3-2）。 (~1485 tok)
@@ -1947,6 +1950,7 @@
 ## pcs-backend/tests/architecture/
 
 - `test_change_request_schema.py` — 变更动作的**入参 schema 名字**必须说得清（TODO-084 第 5 条）。 (~508 tok)
+- `test_deliverable_sign_status_writes.py` — `deliverables.sign_status` 的**写点**架构棘轮（TODO-248 · TODO-249）。 (~2688 tok)
 - `test_edit_conflict_contract.py` — 编辑冲突的 409 契约必须**在 OpenAPI 里**（P9A-5 追加）。 (~962 tok)
 - `test_frontend_state_machine_seed.py` — 前端 MSW 的状态机 seed ↔ 后端真身（P9B-2 · T10 · R-19）。 (~648 tok)
 - `test_lock_no_third_party_index.py` — `uv.lock` 里**不许有第三方索引/镜像 URL**（P10-F · F4-T2 收尾）。 (~699 tok)
@@ -2082,6 +2086,8 @@
 - `test_change_reversal_escape_hatch.py` — 「已对外生效」的**逃生口**：CHANGE_REVERSAL 反向变更单（TODO-082 的已知代价）。 (~1988 tok)
 - `test_component_cas.py` — `CAS_BY_COMPONENT` 的**离线棘轮** —— 每个 CAS 号都必须站得住。 (~1105 tok)
 - `test_deliverable_create_version_row.py` — `DeliverableService.create_version_row` 的守卫（P9A-DLV-011 · T1）。 (~1196 tok)
+- `test_deliverable_sign_status_lock_pg.py` — 写 `deliverables.sign_status` 的三条路径 —— **真 PG** 上的原子性验证 (~4323 tok)
+- `test_deliverable_sign_status_lock.py` — 写 `deliverables.sign_status` 的三条路径 —— **必须**在 D 行锁下 (~3878 tok)
 - `test_deliverable_sign_step_lock.py` — `sign_step` 的**行锁守卫**（TODO-119 · 站点 3）。 (~4467 tok)
 - `test_deliverable_sign_step_pg.py` — `sign_step` 的**原子性**在**真 PG** 上的验证（PG 车道 · TODO-230 + TODO-233）。 (~4908 tok)
 - `test_edit_guard.py` — 编辑冲突 guard 的**阶梯**测试 —— P9A-4 D2（ADR-0048 §⑥）。 (~3662 tok)

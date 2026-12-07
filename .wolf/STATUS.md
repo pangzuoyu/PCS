@@ -1,8 +1,27 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-07（第 77 轮 · **批 D = TODO-230 + TODO-233**
-> `sign_step` 的 `deliverable.sign_status` 闸读**陈旧**行 ⇒ ⇒ ⇒ 修它要动**锁序** ⇒ ⇒ ⇒ 独立批 + **先量死锁面**）
-> ⇒ 台账还开 **60** 条 · ⚠️ 本批**未 push**（等授权）。⚠️ 本文件 ~2k token。
+> Read this FIRST when starting a session. Last updated: 2026-12-07（第 78 轮 · **批 E = TODO-248 + TODO-249**
+> `issue` / `cancel_change_notice` 写 `sign_status` **不取 D 锁** ⇒ ⇒ ⇒ 批 D 留下的两条交错窗口 ⇒ ⇒ ⇒
+> 同批修 + 用**架构棘轮**把「写点必须持锁」钉成**结构**）
+> ⇒ 台账还开 **61** 条 · ⚠️ 批 D + 批 E **未 push**（等授权）。⚠️ 本文件 ~2k token。
+
+---
+
+## ✅ Done（第 78 轮 · 批 E · 2026-12-07 · ⚠️ **未 push**）—— TODO-248 + TODO-249「写 `sign_status` 的路径不取 D 锁」
+
+| 任务 | 落地 |
+|---|---|
+| **⛔ 先量写点与锁点** | 全仓 `sign_status` **赋值点 = 3 个**（`sign_step` / `issue` / `cancel_change_notice`）· 加锁点 = 4 处（`Stream` · 记录行 · `DeliverableVersion`+`Deliverable` · `DocNoSequence`）⇒ ⇒ ⇒ 本批新增的边 **D → Seq**（`issue` 取号）与 **D** ⇒ ⇒ ⇒ 全仓**无**「先取号再锁已存在交付物」的路径 ⇒ ⇒ ⇒ **不成环** |
+| **① bug-2294（高）** | `issue()` 用 `get_or_404`（`db.get`）⇒ 放进 **identity map** 的副本**从不被重查** + `deliverables` 行**不取任何锁** ⇒ ⇒ ⇒ 幂等探针 / `_next_rev` / `sign_status = PENDING` **各看各的快照** ⇒ ⇒ ⇒ 两个并发 `issue` **都过幂等闸** ⇒ ⇒ ⇒ **同 rev 的两行版本**（`deliverable_versions` **无** `(deliverable_id, rev)` 唯一约束 ⇒ 不报错）⇒ **修**：改走 `build_deliverable_for_update_stmt`（`FOR UPDATE` + `populate_existing`）⇒ 三处在**同一锁窗口**内 ⇒ 第二个等第一个提交 ⇒ 醒来重读 ⇒ 幂等闸命中 ⇒ **409 `DELIVERABLE_ALREADY_ISSUED`** ⇒ **错误码与文案与原 `get_or_404` 逐字相同 ⇒ 零契约变更** |
+| **② bug-2293（高）** | `cancel_change_notice` 的**探针不加锁** ⇒ ⇒ ⇒ 「探针说开着」与「写 OBSOLETE」之间**有窗口** ⇒ ⇒ ⇒ 窗口内 `sign_step`（批 D 已持 D 锁）签成 **APPROVED** ⇒ ⇒ ⇒ 本处的 flush 把 APPROVED **覆盖**成 OBSOLETE ⇒ ⇒ ⇒ **已批准的变更单显示成「已作废」**（记录早已被 `close_on_approved` 关成 CHECKED ⇒ 单与记录对不上）⇒ **修**：探针之后按 id **加锁读** + **锁后重判** ⇒ 不在 DRAFT/PENDING ⇒ **409 `CHANGE_NOTICE_ALREADY_CLOSED`**（⚠️ 这个码此前**只在 docstring 里承诺过、从未被 raise 过**）⇒ **探针路径 404 口径不变 ⇒ 契约零变化** |
+| **③ 架构棘轮（真产出）** | `tests/architecture/test_deliverable_sign_status_writes.py`（AST 扫 `app/`）⇒ **R1** 写 `sign_status` 的**赋值点集合** == 已登记 3 个函数 · **R2** `sign_step`/`issue`/`cancel_change_notice` **必须**调 `build_deliverable_for_update_stmt` · **R3** `create_version_row` 的**调用方集合**（`issue` 持锁 · `create_change_notice` 写**本事务新建**的行）⇒ ⇒ ⇒ 「**写 `sign_status` 要么持 D 锁，要么写本事务新建的行**」由**结构**保证，不是约定 ⇒ **三条各带负控**（合成违例喂扫描器 ⇒ 断言它**确实**报出来 ⇒ 灵敏度是**被测出来的**）|
+| **④ 不动 `create_version_row`** | 它是 `create_change_notice` 的公共件 ⇒ **加锁会把新行刷新掉** ⇒ ⇒ ⇒ 安全性改由 **R3** 钉住（共享写者**不得**内部加锁）|
+| **⑤ 测试** | 默认车道 **+13 例**（6 服务：2 接线 spy（消费方绑定名 · bug-2131）· 2 happy path · 1 `issue` 陈旧读守卫（409）· 1 `cancel` 竞态守卫（409 且最终状态**仍为 APPROVED**）· 7 棘轮含 3 负控 + 1 `RecordSignStatus9` 非回归）· **PG 车道新文件**（真库 · 隔离 schema · **两个连接**）⇒ 六条判据（`ISSUE_RESULTS` / `ISSUE_VERSIONS` / `CANCEL_RESULTS` / `CANCEL_FINAL` / `RACE` / `RACE_FINAL`）|
+| **⑥ 变异自证**（**断言 ≠ 机制被证**）| 去 `issue` 的 D 锁 ⇒ 默认 **2 failed** + **PG 红**（`ISSUE_RESULTS: OK:1,OK:2` ⇒ **两个并发 issue 都成功**）· 去 `cancel` 的「加锁 + 锁后重判」⇒ 默认红 + **PG 红**（`CANCEL_RESULTS: OK,OK`）· ⚠️ **第三轮变异暴露判据本身的洞**（RACE 断言排在最后 ⇒ 前面挂了就看不到核心现象）⇒ 把 RACE 断言**临时提到最前**单验 ⇒ 实测 **`RACE: VOIDED` / `RACE_FINAL: OBSOLETE`** ⇒ ⇒ ⇒ **APPROVED 确实被覆盖成 OBSOLETE**（TODO-248 的要害）⇒ ⇒ ⇒ 全部变异已**还原**（源文件逐字一致 ⇒ 还原后复跑 1 passed）|
+| **闸门（车道逐条列名）** | 默认 **6466 passed / 204 skipped / 8 deselected / 1 xfailed**（841.26 s · 批 D 6453 ⇒ **+13** 本批新用例，**+1 skipped** = 本批新增的 `pg` 标记用例）· **pcs_test 103 passed**（29.23 s）· PG **55 passed**（63.78 s · 批 D 54 ⇒ **+1**）· E2E **40 passed**（17.83 s）· 视觉 **4 passed**（5.28 s）· 前端 typecheck 0 · lint 0 · **vitest 1185 passed**（134 文件）· ruff 0 · SAST 0 · 裸字段 **42 ≤ 71** · OpenAPI `--check-baseline` RC=0 · 迁移幂等 0 violations / 148 · 文档闸 + 台账闸 RC=0（**还开 61 / 已闭 167**）· 模块依赖 `--check` RC=0 · 告警规则 RC=0 · 镜像扫描 RC=0 |
+| **登记 3 条** | **TODO-252** 🟡 `issue()` 可把 **APPROVED 降回 PENDING**（换 `version_purpose` 即绕过幂等闸 ⇒ **单请求内的逻辑洞，不是竞态**）· **TODO-253** 🟡 `close_on_approved` 读**记录行不加锁** ⇒ 记录状态闸读陈旧行 · **TODO-254** 🟡 `deliverable_versions` **无** `(deliverable_id, rev)` 唯一约束 ⇒ DB 层无兜底 |
+
+**更早**：第 77 轮批 D = **TODO-230 + TODO-233** · 第 76 轮批 C = **TODO-035** · 第 75 轮批 B = **TODO-034** · 批 A = **TODO-014** · 第 74 轮 = QA 遗留清理 · 第 73 轮 = TODO 清理批 9 · 第 72 轮 = 批 8 · 第 71 轮 = TODO-119 · 第 70 轮 = TODO-045 · 第 69 轮 = TODO-229 · 第 68 轮 = TODO-227 · 第 67 轮 = 批 6+7 · 第 66 轮 = 批 5 · 第 62~65 轮 = 批 1~4 · 第 58~61 轮 = **P10-F**。
 
 ---
 
@@ -46,14 +65,15 @@
 
 ## 🚀 Next quest
 
-1. ⏭ **TODO-248/249/250**（批 D 新开 · 锁序余债）⇒ ⇒ ⇒ 248/249 都是「**写 `sign_status` 的路径不取 D 锁**」⇒ ⇒ ⇒ 建议**同批**裁决（都改成走 `build_deliverable_for_update_stmt`）· 250 是**锁序要不要落 ADR** ⇒ ⇒ ⇒ **须用户裁决**。
-2. ⏭ **TODO-245/246/247**（批 C 新开）⇒ ⇒ ⇒ 若要**一次做完 245+246**（契约债）需**用户裁决**：PRO/II 导入**只提示不拦截**，还是 commit 时**拒 BLOCK**？
-3. ⏭ **P10-D 压测**（⚠️ 无细计划 ⇒ **须先写计划** ⇒ **须经用户批准**才能执行）
-4. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人
-5. ⚠️ **推送**：**批 A + 批 B + 批 C 已 push**（`origin/main` = `b14fb69e`）⇒ ⇒ ⇒ **只有批 D 的 2 个 commit 未 push**（`bb5d250` · `576bcf3c`）⇒ ⇒ ⇒ **需用户授权**才推
-6. ⚠️ **批末要手动滚两个产物**（**新增模块 / 改 ORM 列**时）：`pcs-backend/docs/schema_compact_orm.md`
+1. ⏭ **TODO-250**（批 D 新开 · **须用户裁决**）：锁序 **D → V → 记录行 / D → Seq** 只在本仓成立 ⇒ ⇒ ⇒ **要不要落成 ADR**（钉住「新增锁点必须按此序」+「谁持哪把锁」）？
+2. ⏭ **TODO-252/253/254**（批 E 新开）⇒ ⇒ ⇒ 252 = `issue` 可把 **APPROVED 降回 PENDING**（**单请求内的逻辑洞**）· 253 = `close_on_approved` 读**记录行不加锁** · 254 = `deliverable_versions` **无** `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ 建议**先做 254**（DB 层兜底 ⇒ 挡住所有「同 rev 两行」），再 252，253 单独批。
+3. ⏭ **TODO-245/246/247**（批 C 新开）⇒ ⇒ ⇒ 若要**一次做完 245+246**（契约债）需**用户裁决**：PRO/II 导入**只提示不拦截**，还是 commit 时**拒 BLOCK**？
+4. ⏭ **P10-D 压测**（⚠️ 无细计划 ⇒ **须先写计划** ⇒ **须经用户批准**才能执行）
+5. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人
+6. ⚠️ **推送**：**批 A + 批 B + 批 C 已 push**（`origin/main` = `b14fb69e`）⇒ ⇒ ⇒ **批 D（`bb5d250` · `576bcf3c` · `4d967cd1`）+ 批 E（`9ffb7e9` + 台账）未 push** ⇒ ⇒ ⇒ **需用户授权**才推
+7. ⚠️ **批末要手动滚两个产物**（**新增模块 / 改 ORM 列 / 改契约**时）：`pcs-backend/docs/schema_compact_orm.md`
    （`cd pcs-backend && uv run python scripts/gen_compact_orm.py`）· `pcs-backend/docs/openapi-baseline.json`
-   （`gate_08` 会重生成 `openapi.json` + 前端类型 ⇒ 再 `cp` 覆盖 baseline）—— ⚠️ **本批两者都无变更 ⇒ 不用滚**
+   （`gate_08` 会重生成 `openapi.json` + 前端类型 ⇒ 再 `cp` 覆盖 baseline）—— ⚠️ **批 E 两者都无变更 ⇒ 不用滚**
 
 ---
 
@@ -68,10 +88,13 @@
   ⇒ ⇒ ⇒ 核迁移时**说清是哪个**，否则「三库都核过了」可能是**假证据**。
 - ⚠️ **改了 ORM 列 ⇒ 忘了重生成 `docs/schema_compact_orm.md` ⇒ 默认车道红**。
 - ⚠️ **默认车道跑起来时不要改源码** ⇒ ⇒ ⇒ 中途改文件 ⇒ 那次结果**不可信** ⇒ **杀掉重跑**（本批已因此重跑一次）。
+- ⚠️ **`uv run pytest` 必须在 `pcs-backend/` 下跑**（仓库根会收集到 `rdkit/.../side_by_side_images.py` ⇒ import 时 `parse_args()` ⇒ argparse **SystemExit** ⇒ **574 errors + INTERNALERROR**）⇒ ⇒ ⇒ `check_openapi_payload_coverage.py` 同理（`No module named 'app'`）⇒ ⚠️ **那个脚本退出码是 0 ⇒ 别用退出码判它成功**。
 - ⚠️ **「断言」≠「机制被证明」** ⇒ ⇒ ⇒ 每条棘轮都要**做一次变异**看它**红**。
 - ⚠️ **「台账里的规模」不可信 ⇒ 动手前先量** ⇒ ⇒ ⇒ **TODO 的标题只是线索，不是事实**
   （本批：TODO-035 写「补 22 条」，真缺陷是**4 条既有规则读错了侧**）。
 - ⚠️ **闸要读「锁定后」的行 ⇒ ⇒ ⇒ 判据所在的表必须**自己**被锁**（批 D · bug-2291）⇒ ⇒ ⇒ 「加了锁」≠「闸读的是锁住的那行」。
+- ⚠️ **「探针 → 判 → 写同一行」的路径 ⇒ ⇒ ⇒ 判据行必须**自己**被锁 + **锁后重判**（批 E · bug-2293/2294）⇒ ⇒ ⇒ **只加锁不重判 = 白锁** · **只重读不加锁 = 窗口还在** ⇒ ⇒ ⇒ **写点集合要钉成结构**（AST 棘轮：赋值点集合 · 持锁点集合 · 共享写者调用方集合）⇒ ⇒ ⇒ 共享写者**不得**内部加锁（会把新建行刷新掉）。
+- ⚠️ **「变了没变」的判据要盯**目标状态**而不是「成功/失败」**（批 E）⇒ ⇒ ⇒ 并发下**两个都成功**是缺陷 ⇒ 判据须断「**只有一个 OK**」。
 - ⚠️ **并发判据「被挡住了」是假闸门**（批 D）⇒ ⇒ ⇒ 必须看它**卡在哪条语句**（读 `pg_locks`）⇒ ⇒ ⇒ `pg_stat_activity.query` 有 1024 字节截断。
 - ⚠️ **交叉校验规则要读被校验的那一侧** ⇒ ⇒ ⇒ 否则是**自己跟自己比** ⇒ **零校验力**（本批新增的 Do-Not-Repeat）。
 - ⚠️ **生成物 ↔ 解析器必须有往返用例** ⇒ ⇒ ⇒ spec 自相矛盾时只有它抓得住。

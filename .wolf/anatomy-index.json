@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-07T00:32:02.353Z",
-    "fileCount": 1674,
+    "lastScanned": "2026-12-07T05:07:49.346Z",
+    "fileCount": 1680,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "1b0f56dfc7ea8f809c84900cbbaa02fb8f138dc6c62604e5824b651184072b3d",
-    "storeUpdatedAt": "2026-12-07T00:32:02.367Z",
-    "rootHash": "df4bc202617e8dda"
+    "renderedHash": "d6b4df211f1649c8d6eae24b84d6c9a46cf50e5e3bd44a34e9bba2baed2b8706",
+    "storeUpdatedAt": "2026-12-07T05:07:49.360Z",
+    "rootHash": "c05e194f5f2a8c8c"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -21557,11 +21557,11 @@
     },
     "pcs-backend/app/services/deliverable_service.py": {
       "description": "交付物读服务（P1-7+ D 模块 / P8 前置）。",
-      "tokens": 15397,
-      "hash": "dadb802e1cc2af2e",
-      "size": 65920,
-      "mtimeMs": 1796600503737.907,
-      "updatedAt": "2026-12-06T23:41:43.787Z",
+      "tokens": 15928,
+      "hash": "274da557f373d5af",
+      "size": 68774,
+      "mtimeMs": 1796617859460.9778,
+      "updatedAt": "2026-12-07T04:30:59.509Z",
       "source": "hook",
       "symbols": [
         {
@@ -21610,8 +21610,8 @@
           "name": "DeliverableService",
           "kind": "class",
           "startLine": 194,
-          "endLine": 1518,
-          "tokens": 13664
+          "endLine": 1564,
+          "tokens": 14194
         }
       ]
     },
@@ -22005,33 +22005,33 @@
     },
     "pcs-backend/app/services/change_notice_service.py": {
       "description": "ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。",
-      "tokens": 10750,
-      "hash": "3e80256756118083",
-      "size": 45899,
-      "mtimeMs": 1793054461076.3496,
-      "updatedAt": "2026-10-26T22:41:01.122Z",
+      "tokens": 11260,
+      "hash": "ca5610326dcc4a28",
+      "size": 48433,
+      "mtimeMs": 1796617855866.7961,
+      "updatedAt": "2026-12-07T04:30:55.917Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ChangeType",
           "kind": "class",
-          "startLine": 53,
-          "endLine": 64,
+          "startLine": 56,
+          "endLine": 67,
           "tokens": 96
         },
         {
           "name": "TriggeredBy",
           "kind": "class",
-          "startLine": 65,
-          "endLine": 75,
+          "startLine": 68,
+          "endLine": 78,
           "tokens": 76
         },
         {
           "name": "ChangeNoticeService",
           "kind": "class",
-          "startLine": 76,
-          "endLine": 1030,
-          "tokens": 10136
+          "startLine": 79,
+          "endLine": 1073,
+          "tokens": 10632
         }
       ]
     },
@@ -60877,6 +60877,285 @@
           "tokens": 1122
         }
       ]
+    },
+    "docs/superpowers/plans/2026-12-07-todo-248-249-sign-status-locks.md": {
+      "description": "批 E —— TODO-248 / TODO-249：写 `sign_status` 的路径不取 D 锁",
+      "tokens": 926,
+      "hash": "7def6c546e9b4716",
+      "size": 5684,
+      "mtimeMs": 1796617829036.4104,
+      "updatedAt": "2026-12-07T04:30:29.086Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/services/test_deliverable_sign_status_lock.py": {
+      "description": "写 `deliverables.sign_status` 的三条路径 —— **必须**在 D 行锁下",
+      "tokens": 3878,
+      "hash": "8df1678b172a1a6d",
+      "size": 15825,
+      "mtimeMs": 1796617963332.8528,
+      "updatedAt": "2026-12-07T04:32:43.387Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_matrix",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 84,
+          "tokens": 176
+        },
+        {
+          "name": "_draft",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 106,
+          "tokens": 186
+        },
+        {
+          "name": "_change_notice",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 158,
+          "tokens": 481
+        },
+        {
+          "name": "test_issue_uses_the_deliverable_locking_builder",
+          "kind": "fn",
+          "startLine": 159,
+          "endLine": 194,
+          "tokens": 315
+        },
+        {
+          "name": "test_cancel_change_notice_uses_the_deliverable_locking_builder",
+          "kind": "fn",
+          "startLine": 195,
+          "endLine": 241,
+          "tokens": 395
+        },
+        {
+          "name": "test_issue_still_succeeds_under_the_lock",
+          "kind": "fn",
+          "startLine": 242,
+          "endLine": 261,
+          "tokens": 207
+        },
+        {
+          "name": "test_cancel_change_notice_still_voids_the_notice",
+          "kind": "fn",
+          "startLine": 262,
+          "endLine": 288,
+          "tokens": 280
+        },
+        {
+          "name": "test_issue_rejects_when_sign_status_changed_underneath",
+          "kind": "fn",
+          "startLine": 289,
+          "endLine": 351,
+          "tokens": 665
+        },
+        {
+          "name": "test_cancel_rejects_when_the_notice_was_closed_meanwhile",
+          "kind": "fn",
+          "startLine": 352,
+          "endLine": 414,
+          "tokens": 656
+        }
+      ]
+    },
+    "pcs-backend/tests/architecture/test_deliverable_sign_status_writes.py": {
+      "description": "`deliverables.sign_status` 的**写点**架构棘轮（TODO-248 · TODO-249）。",
+      "tokens": 2688,
+      "hash": "e5feba22f768a3ca",
+      "size": 11313,
+      "mtimeMs": 1796618039731.0273,
+      "updatedAt": "2026-12-07T04:33:59.787Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_python_files",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 83,
+          "tokens": 26
+        },
+        {
+          "name": "_rel",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 87,
+          "tokens": 21
+        },
+        {
+          "name": "_iter_functions",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 109,
+          "tokens": 196
+        },
+        {
+          "name": "_is_sign_status_assign",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 123,
+          "tokens": 120
+        },
+        {
+          "name": "_calls_name",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 136,
+          "tokens": 115
+        },
+        {
+          "name": "write_sites",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 149,
+          "tokens": 107
+        },
+        {
+          "name": "lock_users",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 157,
+          "tokens": 74
+        },
+        {
+          "name": "create_version_callers",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 172,
+          "tokens": 136
+        },
+        {
+          "name": "test_only_known_functions_write_deliverable_sign_status",
+          "kind": "fn",
+          "startLine": 173,
+          "endLine": 188,
+          "tokens": 162
+        },
+        {
+          "name": "test_the_guard_detects_an_unregistered_write_site",
+          "kind": "fn",
+          "startLine": 189,
+          "endLine": 207,
+          "tokens": 167
+        },
+        {
+          "name": "test_the_guard_does_not_flag_record_sign_status",
+          "kind": "fn",
+          "startLine": 208,
+          "endLine": 227,
+          "tokens": 181
+        },
+        {
+          "name": "test_the_lock_taking_functions_use_the_d_lock_builder",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 244,
+          "tokens": 157
+        },
+        {
+          "name": "test_the_guard_detects_a_function_without_the_lock",
+          "kind": "fn",
+          "startLine": 245,
+          "endLine": 261,
+          "tokens": 165
+        },
+        {
+          "name": "test_create_version_row_has_only_two_callers",
+          "kind": "fn",
+          "startLine": 262,
+          "endLine": 281,
+          "tokens": 206
+        },
+        {
+          "name": "test_the_guard_detects_an_extra_create_version_caller",
+          "kind": "fn",
+          "startLine": 282,
+          "endLine": 295,
+          "tokens": 140
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_deliverable_sign_status_lock_pg.py": {
+      "description": "写 `deliverables.sign_status` 的三条路径 —— **真 PG** 上的原子性验证",
+      "tokens": 4323,
+      "hash": "01c2e9ee9efa0074",
+      "size": 16971,
+      "mtimeMs": 1796618167679.7058,
+      "updatedAt": "2026-12-07T04:36:07.732Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_pg_url",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 86,
+          "tokens": 342
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 296,
+          "tokens": 2125
+        },
+        {
+          "name": "_tag",
+          "kind": "fn",
+          "startLine": 297,
+          "endLine": 305,
+          "tokens": 83
+        },
+        {
+          "name": "test_sign_status_writes_are_atomic_on_real_postgres",
+          "kind": "fn",
+          "startLine": 306,
+          "endLine": 332,
+          "tokens": 275
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 333,
+          "endLine": 430,
+          "tokens": 982
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 431,
+          "endLine": 449,
+          "tokens": 181
+        }
+      ]
+    },
+    "pcs-backend/.tmp/add_bugs_batch_e.py": {
+      "description": "把批 E（TODO-248 + TODO-249）的 2 条 bug 追加进 .wolf/buglog.json。",
+      "tokens": 1187,
+      "hash": "e3709898610f45dc",
+      "size": 5493,
+      "mtimeMs": 1796618325688.6094,
+      "updatedAt": "2026-12-07T04:38:45.739Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 83,
+          "tokens": 1104
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-248-249.md": {
+      "description": "QA 报告 · PCS 后端 · TODO-248 + TODO-249（批 E）",
+      "tokens": 1516,
+      "hash": "3a739b1b9ae5a64f",
+      "size": 9151,
+      "mtimeMs": 1796620069289.4983,
+      "updatedAt": "2026-12-07T05:07:49.346Z",
+      "source": "hook"
     }
   }
 }

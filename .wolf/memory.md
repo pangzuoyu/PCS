@@ -5092,3 +5092,17 @@
 | 08:31 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | join() → print() | ~358 |
 | 08:31 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | 9→12 lines | ~160 |
 | 08:32 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | 10→13 lines | ~183 |
+| 12:30 | Created docs/superpowers/plans/2026-12-07-todo-248-249-sign-status-locks.md | — | ~987 |
+| 12:30 | Edited pcs-backend/app/services/deliverable_service.py | expanded (+32 lines) | ~438 |
+| 12:30 | Edited pcs-backend/app/services/change_notice_service.py | 1→4 lines | ~32 |
+| 12:30 | Edited pcs-backend/app/services/change_notice_service.py | modified in() | ~557 |
+| 12:30 | Edited pcs-backend/app/services/change_notice_service.py | 4→8 lines | ~109 |
+| 12:30 | Edited pcs-backend/app/services/deliverable_service.py | expanded (+14 lines) | ~203 |
+| 12:32 | Created pcs-backend/tests/services/test_deliverable_sign_status_lock.py | — | ~3842 |
+| 12:32 | Edited pcs-backend/tests/services/test_deliverable_sign_status_lock.py | 4→5 lines | ~44 |
+| 12:32 | Edited pcs-backend/tests/services/test_deliverable_sign_status_lock.py | modified spy() | ~336 |
+| 12:33 | Created pcs-backend/tests/architecture/test_deliverable_sign_status_writes.py | — | ~2688 |
+| 12:36 | Created pcs-backend/tests/services/test_deliverable_sign_status_lock_pg.py | — | ~4323 |
+| 12:38 | Created pcs-backend/.tmp/add_bugs_batch_e.py | — | ~1187 |
+| 12:54 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-248-249.md | — | ~1565 |
+| 13:07 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-248-249.md | inline fix | ~69 |

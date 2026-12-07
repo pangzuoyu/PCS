@@ -8524,6 +8524,45 @@
         "todo-233",
         "bug-2148"
       ]
+    },
+    {
+      "id": "bug-2293",
+      "timestamp": "2026-12-07T14:20:00+08:00",
+      "severity": "high",
+      "error_message": "作废变更单与签署相遇 ⇒ ⇒ ⇒ **已批准（APPROVED）的单被覆盖成 OBSOLETE** ⇒ ⇒ ⇒ 单与记录对不上（记录早已被 close_on_approved 关成 CHECKED，界面却显示「已作废」）",
+      "file": "pcs-backend/app/services/change_notice_service.py",
+      "root_cause": "`cancel_change_notice` 的**探针**（`_find_open_notice_for_record`）是**普通读**（不加锁）⇒ ⇒ ⇒ 探针说「开着」与写 `sign_status = OBSOLETE` 之间**有窗口** ⇒ ⇒ ⇒ 窗口内 `sign_step`（批 D 已持 D 锁）签成 APPROVED ⇒ ⇒ ⇒ 本处的 flush 把 APPROVED **覆盖**成 OBSOLETE（后写者赢）；⚠️ `deliverables` 行在 `flush` 时才被行锁串行化 ⇒ ⇒ ⇒ 串行化**只保证不崩，不保证不丢更新**",
+      "fix": "① 在探针之后、写入之前**按 id 加锁读** `deliverables` 行（`build_deliverable_for_update_stmt` ⇒ `populate_existing` ⇒ 不被 identity map 里的旧副本遮蔽）；② **锁后重判**状态：不在 DRAFT/PENDING ⇒ 抛 409 `CHANGE_NOTICE_ALREADY_CLOSED`（⚠️ 这个码此前**只在 docstring 里承诺过、从未被 raise 过** ⇒ 本批让它成真；「本来就已关闭」仍走 404 ⇒ 口径差异见计划 §六·5）；③ 架构棘轮 `tests/architecture/test_deliverable_sign_status_writes.py` 把「写 `sign_status` 的函数集合」+「持 D 锁的三个函数」钉成结构 ⇒ ⇒ ⇒ 将来新增写点/删掉锁 ⇒ 测试红",
+      "fix_commit": "9ffb7e9",
+      "tags": [
+        "deliverable",
+        "change-notice",
+        "sign-status",
+        "row-lock",
+        "lost-update",
+        "atomicity",
+        "todo-248"
+      ]
+    },
+    {
+      "id": "bug-2294",
+      "timestamp": "2026-12-07T14:22:00+08:00",
+      "severity": "high",
+      "error_message": "两个并发 `issue`（同一交付物 + 同一 version_purpose）⇒ ⇒ ⇒ **两边都过幂等探针** ⇒ ⇒ ⇒ `_next_rev` 算出**同一个 rev** ⇒ ⇒ ⇒ 两行同 rev 的版本（`deliverable_versions` **没有** `(deliverable_id, rev)` 唯一约束 ⇒ 不报错）⇒ ⇒ ⇒ `sign_status` 互相覆盖",
+      "file": "pcs-backend/app/services/deliverable_service.py",
+      "root_cause": "`issue()` 用 `get_or_404`（`db.get`）读交付物 ⇒ ⇒ ⇒ 放进 identity map 的**那份副本从不被重查** ⇒ ⇒ ⇒ 且 `deliverables` 行**不取任何锁** ⇒ ⇒ ⇒ 幂等探针（普通读 · 看到的是对方**未提交**的行）/ `_next_rev` / `sign_status = PENDING` 三处**各看各的快照** ⇒ ⇒ ⇒ 交错时**丢更新**；⚠️ 与 `TODO-231`（`next_value` 锁不存在的行）**同族** —— 都是「该锁的行没锁」",
+      "fix": "① `issue` 改走 `build_deliverable_for_update_stmt`（`with_for_update` + `populate_existing` ⇒ 锁后**重读**）⇒ ⇒ ⇒ 幂等探针 / `_next_rev` / `sign_status` 三处在**同一个锁窗口**内 ⇒ ⇒ ⇒ 第二个 `issue` 要等第一个提交 ⇒ ⇒ ⇒ 醒来后探针命中 ⇒ ⇒ ⇒ 409 `DELIVERABLE_ALREADY_ISSUED`（而不是产出第二个同 rev 版本）；② 错误码与文案与原 `get_or_404` **逐字相同** ⇒ ⇒ ⇒ 契约零变化；③ 锁序 **Deliverable → DocNoSequence**（取号走 `next_value` 的行锁）⇒ ⇒ ⇒ 父先子先 · 全仓无「先取号再锁已存在交付物」的路径 ⇒ ⇒ ⇒ 不成环；④ `create_version_row` **不加锁**（它是 `create_change_notice` 的公共件 ⇒ 加锁会把新行**刷新掉**）⇒ ⇒ ⇒ 它的安全性改由**架构棘轮**钉住（调用方只有 `issue`（持锁）与 `create_change_notice`（写本事务新建的行））",
+      "fix_commit": "9ffb7e9",
+      "tags": [
+        "deliverable",
+        "issue",
+        "sign-status",
+        "row-lock",
+        "lost-update",
+        "duplicate-rev",
+        "atomicity",
+        "todo-249"
+      ]
     }
   ]
 }
