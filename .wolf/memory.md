@@ -5106,3 +5106,29 @@
 | 12:38 | Created pcs-backend/.tmp/add_bugs_batch_e.py | — | ~1187 |
 | 12:54 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-248-249.md | — | ~1565 |
 | 13:07 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-248-249.md | inline fix | ~69 |
+| 15:21 | Created docs/superpowers/plans/2026-12-07-todo-250-lock-order-adr.md | — | ~718 |
+| 15:21 | Edited pcs-backend/app/services/change_notice_service.py | modified _find_closed_notice_for_record() | ~630 |
+| 15:21 | Edited pcs-backend/app/services/change_notice_service.py | expanded (+15 lines) | ~302 |
+| 15:21 | Edited pcs-backend/app/services/change_notice_service.py | 8→9 lines | ~120 |
+| 15:21 | Edited pcs-backend/app/services/change_notice_service.py | 6→7 lines | ~67 |
+| 15:22 | Created pcs-backend/tests/services/test_change_notice_cancel_status_codes.py | — | ~1776 |
+| 15:22 | Edited pcs-backend/tests/services/test_change_notice_cancel_status_codes.py | inline fix | ~20 |
+| 15:23 | Edited pcs-backend/app/services/change_notice_service.py | 6→6 lines | ~75 |
+| 15:23 | Edited pcs-backend/app/services/change_notice_service.py | 6→6 lines | ~76 |
+| 15:23 | Edited pcs-frontend/src/mocks/changeNotices.ts | expanded (+10 lines) | ~119 |
+| 15:23 | Edited pcs-frontend/src/mocks/changeNotices.ts | added 1 condition(s) | ~225 |
+| 15:24 | Edited pcs-frontend/src/mocks/changeNotices.ts | 1→3 lines | ~46 |
+| 15:24 | Created pcs-frontend/tests/mocks/change_notice_cancel.test.ts | — | ~815 |
+| 15:25 | Edited pcs-frontend/tests/mocks/change_notice_cancel.test.ts | 3→3 lines | ~25 |
+| 15:25 | Edited pcs-frontend/tests/mocks/change_notice_cancel.test.ts | modified makeRecordChanged() | ~320 |
+| 15:25 | Edited pcs-frontend/tests/mocks/change_notice_cancel.test.ts | 29→29 lines | ~287 |
+| 15:27 | Created docs/adr/0053-deliverable-row-lock-order.md | — | ~1255 |
+| 15:27 | Edited docs/adr/README.md | inline fix | ~77 |
+| 15:27 | Edited docs/adr/README.md | 1→2 lines | ~45 |
+| 15:27 | Edited docs/adr/README.md | 1→2 lines | ~115 |
+| 15:27 | Edited TODOS.md | 3→2 lines | ~66 |
+| 15:28 | Edited TODOS.md | 3→4 lines | ~262 |
+| 15:29 | Edited pcs-backend/tests/services/test_change_notice_cancel_status_codes.py | modified test_cancel_without_any_notice_returns_404() | ~54 |
+| 15:30 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-250-batch-f.md | — | ~935 |
+| 15:32 | Created pcs-backend/.tmp/add_bugs_batch_f.py | — | ~742 |
+| 15:32 | Edited pcs-backend/.tmp/add_bugs_batch_f.py | inline fix | ~38 |
