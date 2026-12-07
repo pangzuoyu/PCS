@@ -6374,3 +6374,61 @@ P8 报表模板域预留**（spec P8:713/731）⇒ ⇒ ⇒ **一个码两个域*
 
 - **队列消费者 / 定时任务持锁** ⇒ ⇒ ⇒ 必须**修订 ADR-0053**（批 F 已登记，未变）。
 - **ADR ↔ 棘轮会漂移** ⇒ ⇒ ⇒ 改锁点时**先改棘轮**（让它红）⇒ 再改实现 ⇒ 最后更新 ADR。
+
+## TODO-251: PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **无接收超时** ⇒ ⇒ ⇒ Redis 抖动 ⇒ ⇒ ⇒ **整条车道挂死** ✅ 已闭（2026-12-07 · 批 H）
+
+**原条目（逐字保留 · 批 D 写）**
+
+### TODO-251: PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **无接收超时** ⇒ ⇒ ⇒ Redis 抖动 ⇒ ⇒ ⇒ **整条车道挂死** 🟡
+
+**证据**（2026-12-07 · 批 D 实测）：
+- `tests/api/v1/test_ws_notifications.py::test_ws_delivers_notification_published_by_another_worker`
+  ⇒ ⇒ ⇒ 用**真 Redis**（`redis://localhost:6379/9`）做跨 worker 的 WebSocket 推送
+  ⇒ ⇒ ⇒ 但**接收端没有超时** ⇒ ⇒ ⇒ pub/sub 投递一失败就**永久挂起**；
+- ⇒ ⇒ ⇒ 实测：整条 PG 车道**跑了 16 分钟零输出**（`9 passed, 6611 deselected` 后卡住）
+  ⇒ ⇒ ⇒ `KeyboardInterrupt` 才打出摘要；
+- ⇒ ⇒ ⇒ 手动查 `pg_stat_activity` ⇒ **没有**被阻塞的会话 ⇒ ⇒ ⇒ 不是 DB 锁
+  ⇒ ⇒ ⇒ 是**等 Redis 消息**；
+- ⚠️ **与本批无关**（该用例与 `sign_step` 毫无关系）⇒ ⇒ ⇒ 但它**能挂死整条车道**
+  ⇒ ⇒ ⇒ ⇒ 批末闸门就**跑不完** ⇒ ⇒ ⇒ ⇒ 「车道绿不绿」变成不可判定。
+
+**建议**：① 接收端加超时（`asyncio.wait_for` · 建议 5~10s）⇒ 超时即 fail（不是 skip）；
+② 或加 `pytest-timeout` 插件做**全局**兜底（⚠️ 当前**没装** ⇒ 任何挂死都要人工 `kill -INT`）；
+③ 顺带清掉 Redis DB 9 的**陈旧状态**（`.wolf/STATUS.md` 已记过一次 ⇒ 复发）。
+
+### 本批做了什么（2026-12-07 · 批 H）
+
+① ⚠️ **实测复现两次**（批 H 夜里**连挂 2 次**：41 线程全在 `futex_do_wait` · CPU 0 ·
+`pg_stat_activity` 无阻塞会话 ⇒ ⇒ ⇒ 挂点在**等 Redis 消息**、不在 DB）⇒ ⇒ ⇒
+**间歇性** ⇒ ⇒ ⇒ 「一次绿」**证明不了**它不会挂 ⇒ ⇒ ⇒ 批末闸门「跑不完」是**常态风险**。
+
+② **修法 = 接收端有界**（`tests/api/v1/test_ws_notifications.py`）：
+新增 `_receive_json_with_timeout()` ⇒ **daemon 线程** + `join(timeout=10s)`
+⇒ ⇒ ⇒ 超时即 **fail**（不是 skip ⇒ 不是假绿）。
+⚠️ **不用 `ThreadPoolExecutor`** ⇒ 它的线程在解释器退出时会被 join
+⇒ ⇒ ⇒ 卡住的接收会让**整个 pytest 进程**也挂死（换了个地方挂而已）。
+
+③ ⚠️ **架构棘轮**（`tests/architecture/test_ws_receive_must_be_bounded.py`）：
+`receive_json()` **只许**出现在该 helper 内（AST 扫 `tests/**`）⇒ ⇒ ⇒ 裸调用即红。
+
+④ **行为守卫**（默认车道可跑 · **不需要真 Redis**）：假 ws 永不返回
+⇒ ⇒ ⇒ 必须 10s 内**抛错**而不是挂起。
+
+⑤ **车道兜底**（`scripts/pytest_pg.sh`）：加**墙钟超时**
+（`PG_LANE_TIMEOUT` 默认 **600s** = 正常一轮 ~70s 的 8 倍）
+⇒ ⇒ ⇒ 挂死 = **判红**（RC 124）而不是无限等待
+⇒ E2E 车道 `exec` 进它 ⇒ **两条车道都覆盖**。
+
+⑥ ⚠️ **`pytest-timeout` 装不了**（装外部包需用户授权 ⇒ 本批**不装**）
+⇒ ⇒ ⇒ 全局兜底改用**仓内**的墙钟超时（零新依赖）。
+
+⑦ **变异自证**：退回裸 `ws.receive_json()` ⇒ 棘轮 **2 例红** ·
+去掉超时判定 ⇒ 行为守卫 **1 例红** · `PG_LANE_TIMEOUT=1` ⇒ 车道 **RC=1 判红**（不是挂死）。
+
+⑧ **Redis DB 9 实测干净**（0 keys · 无残留频道）⇒ ⇒ ⇒ 陈旧状态**不是**本次的成因。
+
+### 残余（已登记）
+
+- ⚠️ **墙钟超时是兜底，不是修法** ⇒ 若某天出现**别的**无界等待（不止 ws 接收），
+  仍会挂 ⇒ ⇒ ⇒ 建议**下批**评估 `pytest-timeout`（需用户授权安装）。
+

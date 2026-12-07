@@ -8658,6 +8658,26 @@
         "adr-0053",
         "test-ratchet"
       ]
+    },
+    {
+      "id": "bug-2300",
+      "timestamp": "2026-12-07T22:40:00+08:00",
+      "severity": "high",
+      "error_message": "PG 车道**间歇性挂死**：`uv run pytest -m pg -q` 跑着跑着**零输出** ⇒ 进程 41 线程全在 `futex_do_wait` · CPU 时间停在 11s · `pg_stat_activity` **无阻塞会话** ⇒ ⇒ ⇒ 整条车道**跑不完** ⇒ ⇒ ⇒ 批末闸门「跑不完」⇒ ⇒ ⇒ 「车道绿不绿」**不可判定**（且**一次绿证明不了**它下次不会挂）",
+      "file": "pcs-backend/tests/api/v1/test_ws_notifications.py",
+      "root_cause": "`WebSocketTestSession.receive_json()` **没有超时** ⇒ ⇒ ⇒ 消息没送达（Redis 抖动 / pub/sub 丢包）⇒ ⇒ ⇒ **永久挂起** ⇒ ⇒ ⇒ 挂在**等 Redis 消息**（不是 DB 锁 ⇒ `pg_stat_activity` 查不到阻塞会话）⇒ ⇒ ⇒ 整条车道**跟着挂死**（PG 与 E2E **共用一个库** ⇒ E2E 也跑不了）⇒ ⇒ ⇒ ⚠️ **间歇性** ⇒ ⇒ ⇒ 一次绿**证明不了**它不会挂 ⇒ ⇒ ⇒ 「无界等待」= **不可判定**，不是「慢」",
+      "fix": "① **接收端有界**（`tests/api/v1/test_ws_notifications.py::_receive_json_with_timeout`）⇒ **daemon 线程** + `join(timeout=10s)` ⇒ 超时即 **fail**（⚠️ 不是 skip ⇒ skip 会让车道门禁把「没跑过」当「跑过」⇒ 假绿）⇒ ⚠️ **不用 `ThreadPoolExecutor`** ⇒ 它的线程在解释器退出时被 join ⇒ 卡住的接收会让**整个 pytest 进程**也挂死（换了个地方挂而已）；② **架构棘轮**（`tests/architecture/test_ws_receive_must_be_bounded.py`）⇒ `receive_json()` **只许**出现在该 helper 内（AST 扫 `tests/**`）⇒ 裸调用即红；③ **行为守卫**（默认车道可跑 · 不需要真 Redis）⇒ 假 ws 永不返回 ⇒ 必须 10s 内抛错；④ **车道兜底**（`scripts/pytest_pg.sh`）⇒ **墙钟超时**（`PG_LANE_TIMEOUT` 默认 600s = 正常一轮 ~70s 的 8 倍）⇒ 挂死 = **判红**（RC 124）而不是无限等待 ⇒ E2E 车道 `exec` 进它 ⇒ 两条车道都覆盖（⚠️ `timeout` 的 TERM 会连带杀掉 `uv run` 的 pytest 子进程 · 实测无残留）；⑤ ⚠️ **`pytest-timeout` 装不了**（装外部包需用户授权）⇒ 全局兜底改用仓内墙钟超时（零新依赖）",
+      "fix_commit": "74cfd2b4",
+      "tags": [
+        "ws",
+        "test-hang",
+        "redis",
+        "pg-lane",
+        "wall-clock-timeout",
+        "todo-251",
+        "test-ratchet",
+        "fail-closed"
+      ]
     }
   ]
 }
