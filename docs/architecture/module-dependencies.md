@@ -60,9 +60,9 @@ graph LR
 | `api.v1.deliverables` | `app.api.v1` · `app.db.session` · `app.models.deliverable` · `app.models.enums` · `app.schemas.deliverable` · `app.schemas.deliverable_actions` · `app.schemas.deliverable_progress` · `app.schemas.deliverable_write` · `app.services.deliverable_service` · `app.services.state_machine` · `app.services.todo_service` |
 | `api.v1.equip_lib` | `app.api.v1` · `app.db.session` · `app.schemas.config` · `app.schemas.equip_lib` · `app.services.equip_lib_service` |
 | `api.v1.equip_list` | `app.api.v1` · `app.db.session` · `app.models.enums` · `app.models.equipment` · `app.models.util` · `app.schemas.equip_list` · `app.services.equip_list` · `app.services.user_project_service` |
-| `api.v1.filtration` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.filtration` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.filtration` |
+| `api.v1.filtration` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.filtration` · `app.services.edit_guard` · `app.services.filtration` |
 | `api.v1.flare` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.models.enums` · `app.schemas.edit_conflict` · `app.schemas.flare` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.flare` |
-| `api.v1.flash` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.models.system` · `app.services.exceptions` · `app.services.flash` |
+| `api.v1.flash` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.models.system` · `app.services.exceptions` · `app.services.flash` |
 | `api.v1.health` | `app.core.ai_cidr` · `app.core.config` · `app.db.session` · `app.services.broadcaster` · `app.services.system_setting_service` |
 | `api.v1.heat` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.services.exceptions` · `app.services.heat` |
 | `api.v1.imports` | `app.api.v1` · `app.core.errors` · `app.core.upload_size_limit` · `app.db.session` · `app.schemas.stream` · `app.services.exceptions` · `app.services.import_service` |
@@ -72,38 +72,38 @@ graph LR
 | `api.v1.metrics` | `app.core.config` |
 | `api.v1.mock_auth` | `app.core.config` · `app.core.errors` · `app.services.token_issuer` |
 | `api.v1.notifications` | `app.api.v1` · `app.db.session` · `app.schemas.notification` |
-| `api.v1.open_channel` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.open_channel` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.open_channel` |
-| `api.v1.pipe` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pressure_unit` |
+| `api.v1.open_channel` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.open_channel` · `app.services.edit_guard` · `app.services.open_channel` |
+| `api.v1.pipe` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.services.atmosphere` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pressure_unit` |
 | `api.v1.pipe_classes` | `app.api.v1` · `app.db.session` · `app.schemas.pipe_class` · `app.services.pipe_class_service` |
 | `api.v1.pipe_codes` | `app.api.v1` · `app.db.session` · `app.services.pipe_code_generator` · `app.services.pipe_code_template_service` |
 | `api.v1.pipe_line_list` | `app.api.v1` · `app.db.session` · `app.models.calc` · `app.schemas.pipe_line_list` |
-| `api.v1.pipe_net` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pipe_net` |
+| `api.v1.pipe_net` | `app.api.v1` · `app.db.session` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pipe_net` |
 | `api.v1.pms` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.schemas.pms` · `app.services.exceptions` · `app.services.pms_service` |
 | `api.v1.project_templates` | `app.api.v1` · `app.db.session` · `app.models.enums` · `app.schemas.project_template` · `app.services.audit_service` · `app.services.project_template_service` |
 | `api.v1.projects` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.enums` · `app.models.project` · `app.models.util` · `app.schemas.project` · `app.services.deliverable_service` · `app.services.exceptions` · `app.services.signature_matrix_service` · `app.services.user_project_service` · `app.services.util` |
-| `api.v1.psv` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.system` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.psv` |
-| `api.v1.psv_standard_profiles` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.psv_standards` · `app.services.exceptions` |
+| `api.v1.psv` | `app.api.v1` · `app.db.session` · `app.models.system` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.psv` |
+| `api.v1.psv_standard_profiles` | `app.api.v1` · `app.db.session` · `app.models.psv_standards` · `app.services.exceptions` |
 | `api.v1.psychro` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.models.enums` · `app.schemas.edit_conflict` · `app.schemas.psychro` · `app.services.chedl_wrapper` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.psychro` |
-| `api.v1.pump` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pump` |
+| `api.v1.pump` | `app.api.v1` · `app.db.session` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pump` |
 | `api.v1.record_edits` | `app.api.v1` · `app.db.session` · `app.models.enums` · `app.models.system` · `app.schemas.record_edits` |
 | `api.v1.records` | `app.api.deps` · `app.api.v1` · `app.db.session` · `app.models.calc` · `app.models.deliverable` · `app.models.enums` · `app.models.project` · `app.schemas.records` · `app.services.state_machine` · `app.services.workspace_service` |
 | `api.v1.records_actions` | `app.api.v1` · `app.core.errors` · `app.db.locking` · `app.db.session` · `app.models.enums` · `app.models.record_comment` · `app.models.system` · `app.schemas.records_actions` · `app.services.audit_service` · `app.services.calc_lineage` · `app.services.change_notice_service` · `app.services.record_cancellation_service` · `app.services.record_capabilities` · `app.services.reversal_approval_service` · `app.services.signature_matrix_service` · `app.services.state_machine` |
 | `api.v1.report` | `app.api.v1` · `app.core.config` · `app.db.session` · `app.models.report` · `app.schemas.report` · `app.services._sliding_window_rate_limit` · `app.services.audit_service` · `app.services.exceptions` · `app.services.report` · `app.workers.report_tasks` |
 | `api.v1.report_builder` | `app.api.v1` · `app.core.acl` · `app.db.session` · `app.models.report` · `app.schemas.report_builder` · `app.services.exceptions` · `app.services.notifications` · `app.services.report` · `app.services.user_project_service` |
 | `api.v1.restriction` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.schemas.restriction` · `app.services.restriction` |
-| `api.v1.sep_equip` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.models.system` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.sep_equip` |
+| `api.v1.sep_equip` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.models.system` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.sep_equip` |
 | `api.v1.signature_matrices` | `app.api.v1` · `app.db.session` · `app.models.deliverable` · `app.schemas.signature_matrix` · `app.services.signature_matrix_service` |
 | `api.v1.sim_imports_query` | `app.api.v1` · `app.db.session` · `app.models.sim_import` |
 | `api.v1.status` | `app.api.v1` · `app.core.config` · `app.db.session` |
 | `api.v1.stream_batch` | `app.api.v1` · `app.db.session` · `app.schemas.stream_batch` · `app.services.stream_batch_service` |
 | `api.v1.stream_symbols` | `app.api.v1` · `app.db.session` · `app.services.stream_symbol_service` |
-| `api.v1.streams` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.enums` · `app.models.project` · `app.schemas.property` · `app.schemas.stream` · `app.schemas.stream_review_log` · `app.services.conflict_resolver` · `app.services.exceptions` · `app.services.property_auto_complete` · `app.services.stream_review_log_service` · `app.services.stream_service` · `app.services.user_project_service` |
+| `api.v1.streams` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.enums` · `app.models.project` · `app.schemas.property` · `app.schemas.stream` · `app.schemas.stream_review_log` · `app.services.atmosphere` · `app.services.conflict_resolver` · `app.services.exceptions` · `app.services.property_auto_complete` · `app.services.stream_review_log_service` · `app.services.stream_service` · `app.services.user_project_service` |
 | `api.v1.supplier` | `app.api.v1` · `app.db.session` · `app.models.equipment` · `app.schemas.supplier` · `app.services.supplier` |
 | `api.v1.system_settings` | `app.api.v1` · `app.core.commit_or_rollback` · `app.db.session` · `app.schemas.system_settings` · `app.services.system_setting_service` |
 | `api.v1.thermosiphon` | `app.api.v1` · `app.schemas.thermosiphon` · `app.services.heat` |
 | `api.v1.user_projects` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.services.user_project_service` |
 | `api.v1.util` | `app.api.v1` · `app.db.session` · `app.models.util` · `app.schemas.util` · `app.services._sliding_window_rate_limit` · `app.services.exceptions` · `app.services.util` |
-| `api.v1.vessel` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.system` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.vessel` |
+| `api.v1.vessel` | `app.api.v1` · `app.db.session` · `app.models.system` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.vessel` |
 | `api.v1.workflow_progress` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.enums` · `app.schemas.workflow_progress` · `app.services.workflow_progress_service` |
 | `api.v1.workspaces` | `app.api.v1` · `app.db.session` · `app.models.enums` · `app.models.project` · `app.schemas.workspace` · `app.services.advisory_lock` · `app.services.exceptions` · `app.services.workspace_service` |
 | `api.v1.ws` | `app.api.v1` · `app.core.config` · `app.core.errors` · `app.db.session` · `app.services.broadcaster` · `app.services.user_status_service` |
@@ -163,6 +163,7 @@ graph LR
 | `services.ad_sync` | `app.core.config` · `app.core.errors` · `app.models.enums` · `app.models.project` · `app.services.audit_service` · `app.services.ldap_client` · `app.services.token_issuer` · `app.services.user_status_service` |
 | `services.admin_user_service` | `app.core.errors` · `app.models.enums` · `app.models.project` · `app.services.audit_service` |
 | `services.ai.arq_queue` | `app.core.config` · `app.workers.ai_audit_tasks` |
+| `services.atmosphere` | `app.models.project` · `app.services.pressure_unit` |
 | `services.audit_service` | `app.models.enums` · `app.models.system` |
 | `services.broadcaster` | `app.core.config` |
 | `services.calc_entry` | `app.models.enums` · `app.models.project` · `app.services.exceptions` · `app.services.unreliable_stream_guard` |
@@ -206,7 +207,7 @@ graph LR
 | `services.equip_list.type_code_map` | `app.services.equip_list` |
 | `services.equipment_type_code_service` | `app.models.equipment` |
 | `services.events` | `app.core.errors` · `app.models.system` |
-| `services.excel_parser` | `app.models.enums` · `app.services.pressure_unit` · `app.services.property_completion` |
+| `services.excel_parser` | `app.services.phase_vocab` · `app.services.pressure_unit` · `app.services.property_completion` |
 | `services.exceptions` | `app.core.errors` |
 | `services.filtration` | `app.services.filtration` |
 | `services.filtration.ergun` | `app.services.exceptions` |
@@ -235,7 +236,7 @@ graph LR
 | `services.heat.htri_excel_parser` | `app.services.exceptions` · `app.services.heat` |
 | `services.heat.thermosiphon_persist_service` | `app.models.calc` · `app.services.calc_lineage` · `app.services.heat` |
 | `services.heat.thermosiphon_service` | `app.services.exceptions` |
-| `services.import_service` | `app.models.enums` · `app.models.sim_import` · `app.models.sim_tower` · `app.schemas.stream` · `app.services.alias_registry` · `app.services.conflict_resolver` · `app.services.excel_parser` · `app.services.exceptions` · `app.services.pressure_unit` · `app.services.proii_composition` · `app.services.proii_parser` · `app.services.property_completion` · `app.services.stream_service` |
+| `services.import_service` | `app.models.sim_import` · `app.models.sim_tower` · `app.schemas.stream` · `app.services.alias_registry` · `app.services.atmosphere` · `app.services.conflict_resolver` · `app.services.excel_parser` · `app.services.exceptions` · `app.services.phase_vocab` · `app.services.pressure_unit` · `app.services.proii_composition` · `app.services.proii_parser` · `app.services.property_completion` · `app.services.stream_service` |
 | `services.ldap_client` | `app.core.config` · `app.core.errors` |
 | `services.lineage` | `app.models.mixins` · `app.models.system` |
 | `services.lineage_registry` | `app.models.calc` · `app.models.project` · `app.services.calc_lineage` |
@@ -256,9 +257,10 @@ graph LR
 | `services.open_channel_persist` | `app.services.open_channel` |
 | `services.outlet_stream` | `app.models.enums` · `app.models.project` · `app.services.exceptions` |
 | `services.petroleum_service` | `app.services.exceptions` |
+| `services.phase_vocab` | `app.models.enums` |
 | `services.pipe` | `app.services.pipe` |
 | `services.pipe.holdup_correlation` | `app.services.exceptions` |
-| `services.pipe.pipe_chain_persist` | `app.models.calc` · `app.models.project` · `app.services.calc_lineage` · `app.services.outlet_stream` · `app.services.pipe` · `app.services.pipe_class_service` · `app.services.pressure_unit` |
+| `services.pipe.pipe_chain_persist` | `app.models.calc` · `app.models.project` · `app.services.atmosphere` · `app.services.calc_lineage` · `app.services.outlet_stream` · `app.services.pipe` · `app.services.pipe_class_service` · `app.services.pressure_unit` |
 | `services.pipe.pipe_chain_service` | `app.services.exceptions` · `app.services.pipe` |
 | `services.pipe.pressure_drop_service` | `app.services.exceptions` · `app.services.pipe` |
 | `services.pipe.sizing_service` | `app.services.exceptions` |
@@ -351,7 +353,7 @@ graph LR
 | `services.state_machine` | `app.core.metrics` · `app.models.deliverable` · `app.models.enums` · `app.models.mixins` · `app.services.audit_service` · `app.services.record_snapshot_codec` |
 | `services.stream_batch_service` | `app.core.errors` · `app.models.enums` · `app.models.project` · `app.schemas.stream_batch` · `app.services.audit_service` · `app.services.stream_service` · `app.services.system_setting_service` · `app.services.user_project_service` |
 | `services.stream_review_log_service` | `app.models.enums` · `app.models.system` · `app.schemas.stream_review_log` |
-| `services.stream_service` | `app.db.locking` · `app.models.calc` · `app.models.enums` · `app.models.project` · `app.schemas.stream` · `app.services.conflict_resolver` · `app.services.exceptions` · `app.services.pressure_unit` · `app.services.property_completion` · `app.services.state_machine` |
+| `services.stream_service` | `app.db.locking` · `app.models.calc` · `app.models.enums` · `app.models.project` · `app.schemas.stream` · `app.services.atmosphere` · `app.services.conflict_resolver` · `app.services.exceptions` · `app.services.pressure_unit` · `app.services.property_completion` · `app.services.state_machine` |
 | `services.stream_symbol_service` | `app.models.config_domain` · `app.models.enums` · `app.models.stream_symbol` · `app.services.audit_service` · `app.services.config_state_machine` · `app.services.exceptions` |
 | `services.supplier.actual_data_service` | `app.core.errors` · `app.models.enums` · `app.models.equipment` |
 | `services.supplier.confirmation_service` | `app.core.errors` · `app.models.enums` · `app.services.events` · `app.services.supplier` |

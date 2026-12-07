@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-07T21:49:14.930Z",
-    "fileCount": 1743,
+    "lastScanned": "2026-12-07T23:18:44.583Z",
+    "fileCount": 1754,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "a245fe63b4b3c8ce5901c33170b4e39b7d402c0bdd6f404603fb71a77f9fc40a",
-    "storeUpdatedAt": "2026-12-07T21:49:14.944Z",
-    "rootHash": "53860cca7947261d"
+    "renderedHash": "5de43ad6fc11ed4e802092c86aa74d82dcf0daaa1cf63cdaafc55354b2e41817",
+    "storeUpdatedAt": "2026-12-07T23:18:44.598Z",
+    "rootHash": "a41a863413d7d8ed"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -15902,61 +15902,68 @@
     },
     "pcs-backend/app/core/errors.py": {
       "description": "FastAPI 全局异常处理器 + 统一 PcsError 信封。",
-      "tokens": 3688,
-      "hash": "fdfc5e37abb6dbc7",
-      "size": 15253,
-      "mtimeMs": 1794901047598.072,
-      "updatedAt": "2026-11-17T07:37:27.645Z",
+      "tokens": 4235,
+      "hash": "56b9f2e6d3ed3256",
+      "size": 17997,
+      "mtimeMs": 1796682573892.8435,
+      "updatedAt": "2026-12-07T22:29:33.941Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "_truncate_deep",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 66,
+          "tokens": 216
+        },
+        {
           "name": "_audit_target_is_lane",
           "kind": "fn",
-          "startLine": 35,
-          "endLine": 66,
+          "startLine": 67,
+          "endLine": 98,
           "tokens": 315
         },
         {
           "name": "_write_rbac_audit_row",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 101,
+          "startLine": 99,
+          "endLine": 133,
           "tokens": 378
         },
         {
           "name": "_best_effort_user_id",
           "kind": "fn",
-          "startLine": 102,
-          "endLine": 117,
+          "startLine": 134,
+          "endLine": 149,
           "tokens": 170
         },
         {
           "name": "_record_rbac_denial",
           "kind": "fn",
-          "startLine": 118,
-          "endLine": 143,
+          "startLine": 150,
+          "endLine": 175,
           "tokens": 242
         },
         {
           "name": "PcsError",
           "kind": "class",
-          "startLine": 144,
-          "endLine": 238,
-          "tokens": 932
+          "startLine": 176,
+          "endLine": 290,
+          "tokens": 1141
         },
         {
           "name": "ErrorResponse",
           "kind": "class",
-          "startLine": 239,
-          "endLine": 251,
+          "startLine": 291,
+          "endLine": 303,
           "tokens": 76
         },
         {
           "name": "install_exception_handlers",
           "kind": "fn",
-          "startLine": 252,
-          "endLine": 363,
-          "tokens": 1262
+          "startLine": 304,
+          "endLine": 417,
+          "tokens": 1304
         }
       ]
     },
@@ -33168,89 +33175,89 @@
     },
     "pcs-backend/app/api/v1/cost_est.py": {
       "description": "P6-3 COST_EST API（SPEC §3.2.8 + Task 36）。",
-      "tokens": 5520,
-      "hash": "e2394bf884296a90",
-      "size": 20833,
-      "mtimeMs": 1792506996857.9978,
-      "updatedAt": "2026-10-20T14:36:36.916Z",
+      "tokens": 5955,
+      "hash": "71c18b472dee43c9",
+      "size": 22943,
+      "mtimeMs": 1796682657041.323,
+      "updatedAt": "2026-12-07T22:30:57.102Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_to_http",
           "kind": "fn",
           "startLine": 82,
-          "endLine": 111,
-          "tokens": 341
+          "endLine": 115,
+          "tokens": 356
         },
         {
           "name": "_guard_by_equipment",
           "kind": "fn",
-          "startLine": 112,
-          "endLine": 140,
+          "startLine": 116,
+          "endLine": 144,
           "tokens": 253
         },
         {
           "name": "_prefetch_for_guard",
           "kind": "fn",
-          "startLine": 141,
-          "endLine": 157,
+          "startLine": 145,
+          "endLine": 161,
           "tokens": 141
         },
         {
           "name": "calculate_six_tenths_rule",
           "kind": "fn",
-          "startLine": 158,
-          "endLine": 237,
+          "startLine": 162,
+          "endLine": 241,
           "tokens": 845
         },
         {
           "name": "calculate_cepci_adjustment",
           "kind": "fn",
-          "startLine": 238,
-          "endLine": 299,
+          "startLine": 242,
+          "endLine": 303,
           "tokens": 605
         },
         {
           "name": "calculate_cost_correlation",
           "kind": "fn",
-          "startLine": 300,
-          "endLine": 364,
+          "startLine": 304,
+          "endLine": 368,
           "tokens": 651
         },
         {
           "name": "create_cost_est_result",
           "kind": "fn",
-          "startLine": 365,
-          "endLine": 394,
+          "startLine": 369,
+          "endLine": 398,
           "tokens": 289
         },
         {
           "name": "list_cost_est_results",
           "kind": "fn",
-          "startLine": 395,
-          "endLine": 436,
+          "startLine": 399,
+          "endLine": 440,
           "tokens": 402
         },
         {
           "name": "get_cost_est_result",
           "kind": "fn",
-          "startLine": 437,
-          "endLine": 463,
-          "tokens": 268
+          "startLine": 441,
+          "endLine": 487,
+          "tokens": 467
         },
         {
           "name": "update_cost_est_result",
           "kind": "fn",
-          "startLine": 464,
-          "endLine": 522,
-          "tokens": 580
+          "startLine": 488,
+          "endLine": 556,
+          "tokens": 706
         },
         {
           "name": "soft_delete_cost_est_result",
           "kind": "fn",
-          "startLine": 523,
-          "endLine": 556,
-          "tokens": 330
+          "startLine": 557,
+          "endLine": 598,
+          "tokens": 421
         }
       ]
     },
@@ -55714,11 +55721,11 @@
     },
     "docs/manual/user-guide.md": {
       "description": "PCS 用户手册",
-      "tokens": 2378,
-      "hash": "f8d18fcf911c5ba8",
-      "size": 16623,
-      "mtimeMs": 1796024404713.2036,
-      "updatedAt": "2026-11-30T07:40:04.771Z",
+      "tokens": 3076,
+      "hash": "3c4cfef4c3c7d7d8",
+      "size": 20165,
+      "mtimeMs": 1796683428536.0833,
+      "updatedAt": "2026-12-07T22:43:48.592Z",
       "source": "hook"
     },
     "docs/manual/admin-guide.md": {
@@ -57837,12 +57844,21 @@
     },
     "pcs-backend/app/api/v1/_errors.py": {
       "description": "工作流家族的 **4xx 响应声明**（TODO-096）。",
-      "tokens": 727,
-      "hash": "d29caeca48e71e21",
-      "size": 3893,
-      "mtimeMs": 1796173262845.864,
-      "updatedAt": "2026-12-02T01:01:02.903Z",
-      "source": "hook"
+      "tokens": 1152,
+      "hash": "43ba61b5bdf49899",
+      "size": 5881,
+      "mtimeMs": 1796682579417.8083,
+      "updatedAt": "2026-12-07T22:29:39.468Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "to_http_error",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 129,
+          "tokens": 488
+        }
+      ]
     },
     "pcs-backend/tests/api/v1/test_workflow_error_responses.py": {
       "description": "工作流家族的 4xx 响应**必须**在契约里声明成 `ErrorResponse`（TODO-096）。",
@@ -63650,40 +63666,40 @@
     },
     "pcs-backend/app/services/pressure_unit.py": {
       "description": "压力单位口径（**单一真源** · 批 K · K-1）。",
-      "tokens": 572,
-      "hash": "97eec2d1723f5be0",
-      "size": 2835,
-      "mtimeMs": 1796674498661.9941,
-      "updatedAt": "2026-12-07T20:14:58.713Z",
+      "tokens": 724,
+      "hash": "01ea3dd15dc4ca24",
+      "size": 3562,
+      "mtimeMs": 1796682824665.3257,
+      "updatedAt": "2026-12-07T22:33:44.721Z",
       "source": "hook",
       "symbols": [
         {
           "name": "pa_abs_to_mpag_gauge",
           "kind": "fn",
-          "startLine": 49,
-          "endLine": 56,
-          "tokens": 53
+          "startLine": 52,
+          "endLine": 65,
+          "tokens": 91
         },
         {
           "name": "mpag_gauge_to_pa_abs",
           "kind": "fn",
-          "startLine": 57,
-          "endLine": 64,
-          "tokens": 54
+          "startLine": 66,
+          "endLine": 79,
+          "tokens": 93
         },
         {
           "name": "kpa_abs_to_pa_abs",
           "kind": "fn",
-          "startLine": 65,
-          "endLine": 69,
+          "startLine": 80,
+          "endLine": 84,
           "tokens": 31
         },
         {
           "name": "kpa_gauge_to_pa_abs",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 73,
-          "tokens": 45
+          "startLine": 85,
+          "endLine": 95,
+          "tokens": 84
         }
       ]
     },
@@ -64404,6 +64420,439 @@
       "size": 11484,
       "mtimeMs": 1796680147770.6409,
       "updatedAt": "2026-12-07T21:49:07.819Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-08-batch-l-todo-260-263.md": {
+      "description": "批 L —— 批 K 的 4 条残余（TODO-260 / 261 / 262 / 263）",
+      "tokens": 915,
+      "hash": "cdb34a3dbb56906b",
+      "size": 5542,
+      "mtimeMs": 1796682538914.0688,
+      "updatedAt": "2026-12-07T22:28:58.968Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_error_envelope_convergence.py": {
+      "description": "错误信封收敛（批 L · TODO-262）的棘轮。",
+      "tokens": 2416,
+      "hash": "2a2c67469b266920",
+      "size": 10899,
+      "mtimeMs": 1796682721252.9333,
+      "updatedAt": "2026-12-07T22:32:01.307Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_core_style_str_returns_message",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 86,
+          "tokens": 95
+        },
+        {
+          "name": "test_service_style_str_returns_message",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 94,
+          "tokens": 62
+        },
+        {
+          "name": "test_core_style_positional_args_str_returns_message",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 108,
+          "tokens": 141
+        },
+        {
+          "name": "test_route_to_http_preserves_core_style_message",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 126,
+          "tokens": 190
+        },
+        {
+          "name": "test_route_to_http_keeps_service_style_status",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 147,
+          "tokens": 200
+        },
+        {
+          "name": "test_shared_helper_prefers_message_attribute_of_plain_exception",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 166,
+          "tokens": 158
+        },
+        {
+          "name": "test_shared_helper_falls_back_to_str_for_plain_exception",
+          "kind": "fn",
+          "startLine": 167,
+          "endLine": 175,
+          "tokens": 73
+        },
+        {
+          "name": "test_cost_est_wrapper_keeps_its_own_default_code",
+          "kind": "fn",
+          "startLine": 176,
+          "endLine": 189,
+          "tokens": 142
+        },
+        {
+          "name": "test_only_one_local_to_http_definition_remains",
+          "kind": "fn",
+          "startLine": 190,
+          "endLine": 207,
+          "tokens": 190
+        },
+        {
+          "name": "test_cost_est_local_wrapper_delegates_to_shared_helper",
+          "kind": "fn",
+          "startLine": 208,
+          "endLine": 227,
+          "tokens": 183
+        },
+        {
+          "name": "test_every_route_module_uses_shared_helper",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 246,
+          "tokens": 188
+        },
+        {
+          "name": "test_core_style_pcserror_reaches_client_with_non_empty_message",
+          "kind": "fn",
+          "startLine": 247,
+          "endLine": 266,
+          "tokens": 201
+        }
+      ]
+    },
+    "pcs-backend/app/services/atmosphere.py": {
+      "description": "项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。",
+      "tokens": 806,
+      "hash": "99b2cec6c9b3a763",
+      "size": 4013,
+      "mtimeMs": 1796682819823.3538,
+      "updatedAt": "2026-12-07T22:33:39.874Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "atmosphere_pa_from_bedd",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 96,
+          "tokens": 250
+        },
+        {
+          "name": "resolve_atmosphere_pa",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 119,
+          "tokens": 173
+        }
+      ]
+    },
+    "pcs-backend/app/services/phase_vocab.py": {
+      "description": "相态词表（**单一真源** · 批 L · TODO-263 · 裁决 L-D2「额外允许中文」）。",
+      "tokens": 710,
+      "hash": "2b053699935881c0",
+      "size": 3759,
+      "mtimeMs": 1796682942948.6555,
+      "updatedAt": "2026-12-07T22:35:42.999Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "normalize_phase",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 93,
+          "tokens": 123
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_atmosphere.py": {
+      "description": "批 L · TODO-260：**基准大气压接项目 BEDD 气压**（用户裁决 L-D1）。",
+      "tokens": 2465,
+      "hash": "dfd58458f9cd626c",
+      "size": 10429,
+      "mtimeMs": 1796683445892.9946,
+      "updatedAt": "2026-12-07T22:44:05.943Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_atmosphere_reads_nested_meteorology_pressure",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 69,
+          "tokens": 201
+        },
+        {
+          "name": "test_atmosphere_falls_back_to_standard",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 74,
+          "tokens": 49
+        },
+        {
+          "name": "test_atmosphere_rejects_flat_shape",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 90,
+          "tokens": 135
+        },
+        {
+          "name": "_project_factory",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 118,
+          "tokens": 243
+        },
+        {
+          "name": "test_resolve_reads_project_bedd",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 125,
+          "tokens": 87
+        },
+        {
+          "name": "test_resolve_falls_back_when_project_has_no_bedd",
+          "kind": "fn",
+          "startLine": 126,
+          "endLine": 132,
+          "tokens": 86
+        },
+        {
+          "name": "test_resolve_falls_back_when_project_missing",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 154,
+          "tokens": 202
+        },
+        {
+          "name": "test_stream_create_uses_project_bedd_as_gauge_base",
+          "kind": "fn",
+          "startLine": 155,
+          "endLine": 184,
+          "tokens": 255
+        },
+        {
+          "name": "test_stream_create_blocks_when_standard_atmosphere",
+          "kind": "fn",
+          "startLine": 185,
+          "endLine": 220,
+          "tokens": 337
+        },
+        {
+          "name": "test_batch_commit_resolves_atmosphere_once",
+          "kind": "fn",
+          "startLine": 221,
+          "endLine": 266,
+          "tokens": 416
+        },
+        {
+          "name": "_designer_headers",
+          "kind": "fn",
+          "startLine": 267,
+          "endLine": 272,
+          "tokens": 63
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_phase_vocab.py": {
+      "description": "批 L · TODO-263：**相态词表单一真源**（用户裁决 L-D2「额外允许中文」）。",
+      "tokens": 2220,
+      "hash": "393e764bf05efcd2",
+      "size": 9734,
+      "mtimeMs": 1796683199421.269,
+      "updatedAt": "2026-12-07T22:39:59.471Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_every_vocabulary_value_is_a_stream_phase_word",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 58,
+          "tokens": 101
+        },
+        {
+          "name": "test_vocabulary_keys_are_normalized_forms",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 85,
+          "tokens": 197
+        },
+        {
+          "name": "test_normalize_phase_known",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 106,
+          "tokens": 118
+        },
+        {
+          "name": "test_normalize_phase_unknown_returns_none",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 115,
+          "tokens": 70
+        },
+        {
+          "name": "test_out_of_vocabulary_known_is_m_mixed",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 141,
+          "tokens": 203
+        },
+        {
+          "name": "test_parse_layer_normalizes_known_and_chinese",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 156,
+          "tokens": 114
+        },
+        {
+          "name": "test_parse_layer_keeps_unknown_verbatim",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 187,
+          "tokens": 224
+        },
+        {
+          "name": "test_persist_layer_normalizes_known_and_chinese",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 196,
+          "tokens": 91
+        },
+        {
+          "name": "test_persist_layer_rejects_unknown",
+          "kind": "fn",
+          "startLine": 197,
+          "endLine": 201,
+          "tokens": 49
+        },
+        {
+          "name": "test_persist_layer_keeps_chinese_out_of_raw_phase",
+          "kind": "fn",
+          "startLine": 202,
+          "endLine": 211,
+          "tokens": 80
+        },
+        {
+          "name": "test_persist_layer_records_unknown_in_raw_phase",
+          "kind": "fn",
+          "startLine": 212,
+          "endLine": 223,
+          "tokens": 120
+        },
+        {
+          "name": "_module_ast",
+          "kind": "fn",
+          "startLine": 224,
+          "endLine": 228,
+          "tokens": 36
+        },
+        {
+          "name": "test_excel_parser_holds_no_phase_map_of_its_own",
+          "kind": "fn",
+          "startLine": 229,
+          "endLine": 245,
+          "tokens": 150
+        },
+        {
+          "name": "test_excel_parser_imports_the_single_source",
+          "kind": "fn",
+          "startLine": 246,
+          "endLine": 258,
+          "tokens": 121
+        },
+        {
+          "name": "test_persist_layer_delegates_to_phase_vocab",
+          "kind": "fn",
+          "startLine": 259,
+          "endLine": 276,
+          "tokens": 168
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_pressure_unit_hint.py": {
+      "description": "批 L · TODO-261：**压力单位提示**（用户裁决 L-D3「加单位提示」）。",
+      "tokens": 1111,
+      "hash": "b03c8d2575fa3934",
+      "size": 4652,
+      "mtimeMs": 1796683223988.14,
+      "updatedAt": "2026-12-07T22:40:24.038Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_sim_v03_message_contains_unit_hint",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 49,
+          "tokens": 132
+        },
+        {
+          "name": "test_sim_v03_hint_names_the_wrong_unit_too",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 57,
+          "tokens": 94
+        },
+        {
+          "name": "test_sim_v03_hint_does_not_break_in_range_streams",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 70,
+          "tokens": 148
+        },
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 95,
+          "tokens": 203
+        },
+        {
+          "name": "test_api_block_message_contains_unit_hint",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 123,
+          "tokens": 280
+        }
+      ]
+    },
+    "docs/PCS-NOTE-批L-压力基准大气压与相态词表-2026-12-08.md": {
+      "description": "NOTE —— 批 L：压力**基准大气压**接项目 BEDD · 错误信封**消息不再为空** · 相态**词表**列举",
+      "tokens": 1497,
+      "hash": "7bec95c0556e3bfd",
+      "size": 9322,
+      "mtimeMs": 1796683398073.2388,
+      "updatedAt": "2026-12-07T22:43:18.124Z",
+      "source": "hook"
+    },
+    "docs/solutions/workflow-patterns/enum-vocabulary-must-have-one-source.md": {
+      "description": "枚举词表**抄了两份** ⇒ ⇒ ⇒ 一层认了、另一层没认（**用户看到矛盾而非错误**）",
+      "tokens": 748,
+      "hash": "028199f0a80ff7f0",
+      "size": 4781,
+      "mtimeMs": 1796683414445.155,
+      "updatedAt": "2026-12-07T22:43:34.502Z",
+      "source": "hook"
+    },
+    "docs/solutions/workflow-patterns/physical-constant-must-come-from-project-data.md": {
+      "description": "物理常量**写死在代码里** ⇒ ⇒ ⇒ 项目里已有的那个值**永远不参与**",
+      "tokens": 856,
+      "hash": "f310f4ea79bca1c8",
+      "size": 5332,
+      "mtimeMs": 1796683422746.1128,
+      "updatedAt": "2026-12-07T22:43:42.795Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-l.md": {
+      "description": "QA 报告 —— 批 L（批 K 残余 4 条：TODO-260 / 261 / 262 / 263）",
+      "tokens": 1780,
+      "hash": "ad2f2345807dd0d5",
+      "size": 10483,
+      "mtimeMs": 1796685524532.8145,
+      "updatedAt": "2026-12-07T23:18:44.583Z",
       "source": "hook"
     }
   }

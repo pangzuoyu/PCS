@@ -8845,6 +8845,81 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-08T06:00:00+08:00"
+    },
+    {
+      "id": "bug-2310",
+      "timestamp": "2026-12-08T07:30:00+08:00",
+      "error_message": "core 风格 `PcsError(code=..., message=...)` 经路由层的 `_to_http` 副本（`message=str(err)`）⇒ ⇒ ⇒ 客户端收到的 `message` 是**空串**（`str(err) == \"\"` 因为 `Exception.args` 为空）⇒ ⇒ ⇒ 用户只看到「报错了」但看不到**为什么**",
+      "file": "pcs-backend/app/api/v1/_errors.py",
+      "root_cause": "`PcsError` 有**两种风格**（服务风格 `PcsError(\"消息\", code=…)` ⇒ `args[0]` 有值 · core 风格 `PcsError(code=…, message=…)` ⇒ **`args` 为空**）⇒ ⇒ ⇒ 16 个路由模块各自抄了一份 `_to_http`（**台账写「6 处」是错的** —— 那是 `grep \"message=str(err)\"` 的字面命中，另有 10 份写成多行形式）⇒ ⇒ ⇒ 每份副本都把 `str(err)` 当消息源 ⇒ ⇒ ⇒ core 风格的 message **逐字丢失**",
+      "fix": "① `app/core/errors.py::PcsError.__str__` ⇒ 返回 `self.message or super().__str__()`（**根上**堵住 core 风格 `str()` 为空）；② `app/api/v1/_errors.py::to_http_error`（**唯一真源**）⇒ `message = getattr(err, \"message\", None) or str(err)`；③ **16 个路由的本地 `_to_http` 全删** ⇒ 改 `from app.api.v1._errors import to_http_error as _to_http`（`cost_est` 保留自己的默认码薄壳但委托共享实现）",
+      "fix_commit": "85c86e99",
+      "tags": [
+        "error-envelope",
+        "pcserror",
+        "single-source",
+        "batch-l"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T07:30:00+08:00"
+    },
+    {
+      "id": "bug-2311",
+      "timestamp": "2026-12-08T07:30:00+08:00",
+      "error_message": "「绝对压力 ⇄ 表压」的换算**一律减标准大气压 101325 Pa** ⇒ ⇒ ⇒ 项目 BEDD 里填的 `meteorology.pressure`（站点气压 / 海拔修正，canonical 单位 kPa）**完全不参与** ⇒ ⇒ ⇒ 现场大气压 ≠ 标准时，落库的表压值有**系统偏差**（高海拔 ⇒ 表压被高估）⇒ ⇒ ⇒ 而**没有任何规则报得出错**",
+      "file": "pcs-backend/app/services/pressure_unit.py",
+      "root_cause": "physical_constant_hardcoded_instead_of_read_from_project_data —— 基准大气压写死成模块常量 ⇒ ⇒ ⇒ 项目数据里已有的那个值**永远不参与** ⇒ ⇒ ⇒ 偏差是**常数偏移** ⇒ ⇒ ⇒ 换算后的绝对压力**仍合法** ⇒ ⇒ ⇒ SIM-V03（≤100 MPa 绝对）**不会红** ⇒ ⇒ ⇒ 绿灯一路到底",
+      "fix": "① 新模块 `app/services/atmosphere.py`（`atmosphere_pa_from_bedd` 纯函数 + `resolve_atmosphere_pa` DB 包装）⇒ 来源 = `bedd_json[\"meteorology\"][\"pressure\"]`（**嵌套**形状，kPa）· 缺省 = 标准大气压（⇒ 老项目行为逐字不变）；② `pressure_unit.py` 的 3 个换算函数加 **keyword-only** `atmosphere_pa` 参数（缺省 = 标准 ⇒ 旧调用点一字不改）；③ **8 个换算边界**接入（import 预览 ×2 · stream create/update ×2 · 状态点 ×2 · `api/v1/streams.py` ×1 · 管道落库 ×2 · 管道读取 ×1）；④ 批量路径**循环外解析一次**（防 N+1）",
+      "fix_commit": "85c86e99",
+      "tags": [
+        "pressure",
+        "unit",
+        "bedd",
+        "physical-constant",
+        "batch-l"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T07:30:00+08:00"
+    },
+    {
+      "id": "bug-2312",
+      "timestamp": "2026-12-08T07:30:00+08:00",
+      "error_message": "相态词表**抄了两份**（解析层 `excel_parser._EXCEL_PHASE_LETTERS` + 落库层 `import_service._phase_norm`）⇒ ⇒ ⇒ **已经漂移过一次**（bug-2307：合法 Excel 文件被判相态非法）⇒ ⇒ ⇒ 且**没有任何一份文档列举合法取值**",
+      "file": "pcs-backend/app/services/phase_vocab.py",
+      "root_cause": "enum_vocabulary_duplicated_across_layers —— 批 K 把相态归一**提到了解析层**（与 PRO/II 同一层）⇒ ⇒ ⇒ 词表内容相同却放在两层 ⇒ ⇒ ⇒ 两层的**策略不同是合理的**（解析层要保留证据，落库层不能写垃圾）但**「认哪些」是数据** ⇒ ⇒ ⇒ 数据不许分家 ⇒ ⇒ ⇒ 用户看到的是**矛盾**（预览说 `LIQUID` 合法 / 导入报告说 `L` 非法）而不是错误 ⇒ ⇒ ⇒ 比错误更难查",
+      "fix": "① 新模块 `app/services/phase_vocab.py` = **单一真源**（`PHASE_VOCABULARY` 含 `L`/`LIQUID`/`液相` · `V`/`VAPOR`/`气相` · `S`/`SOLID`/`固相` + `OUT_OF_VOCABULARY_KNOWN = {\"M\",\"MIXED\"}`（**故意不映射** —— Excel 没有两相组成列 ⇒ 混相无法用 Excel 表达 ⇒ 显式报错不静默丢）+ `normalize_phase`）；② 解析层与落库层**都从这里取**；③ 词表写进 **NOTE §4 + 手册 §3.2.2 + Excel 模板「模板信息」sheet**（裁决 L-D2 额外允许中文 ⇒ **必须在解析层就归一**，否则 `raw_phase` 里会出现「其实合法」的值）",
+      "fix_commit": "85c86e99",
+      "tags": [
+        "vocabulary",
+        "import",
+        "single-source",
+        "batch-l"
+      ],
+      "related_bugs": [
+        "bug-2307"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T07:30:00+08:00"
+    },
+    {
+      "id": "bug-2313",
+      "timestamp": "2026-12-08T07:30:00+08:00",
+      "error_message": "批 K（K-1）把 API 语义改成「手填 `press` = **MPaG 表压原样**」⇒ ⇒ ⇒ 任何**仍按 kPa 填**的存量调用方 ⇒ ⇒ ⇒ 同一个数值含义差 1000 倍 ⇒ ⇒ ⇒ 被 **SIM-V03（≤100 MPa）** BLOCK ⇒ ⇒ ⇒ 而错误消息**只说「越界」不说「单位」** ⇒ ⇒ ⇒ 用户**当场**不知道自己错在哪",
+      "file": "pcs-backend/app/services/conflict_resolver.py",
+      "root_cause": "契约修复（spec DICT-007-SUP-011 §4.4 一直是 MPaG）**故意**改了语义 ⇒ ⇒ ⇒ 但**只改了契约、没给撞墙的人留出路** ⇒ ⇒ ⇒ 存量调用方（前端表单 / 外部脚本 / 历史运维手册）在**错误消息里看不到单位** ⇒ ⇒ ⇒ 报错 = 「越界」，而真相是「单位填错了」⇒ ⇒ ⇒ 排查成本全在用户侧",
+      "fix": "① `app/services/conflict_resolver.py` 加模块级 `PRESSURE_UNIT_HINT` ⇒ SIM-V03 消息拼接「⚠️ 手填的 press 单位是 **MPaG（表压）** —— 若你填的是 kPa，请 ÷1000 后再填（1 MPaG = 1000 kPa 表压）。」（裁决 L-D3）⇒ ⇒ ⇒ **422 信封的 `message`** 里用户当场看到；② `docs/manual/user-guide.md` §3.2.1 标注单位；③ 棘轮 4 例（服务层消息含 `MPaG`/`÷1000`/`kPa` · 合法压力**不**产生 SIM-V03 · 端到端 422 信封含 `MPaG`）",
+      "fix_commit": "85c86e99",
+      "tags": [
+        "pressure",
+        "unit",
+        "error-message",
+        "batch-l"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T07:30:00+08:00"
     }
   ]
 }

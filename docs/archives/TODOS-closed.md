@@ -5928,6 +5928,116 @@ P8 报表模板域预留**（spec P8:713/731）⇒ ⇒ ⇒ **一个码两个域*
 ② spec 自身 **§2.2 与 附录 A 的列名互相矛盾**（⇒ 登记 TODO-241）。
 
 
+
+## TODO-260: 压力换算写死**标准大气压 101325 Pa** ⇒ ⇒ ⇒ 不读站点海拔修正 🟡
+
+**证据**（2026-12-08 · 批 L 实测 · 用户裁决 L-D1「接项目 BEDD 气压」）：
+- `app/services/pressure_unit.py` 的 `STANDARD_ATMOSPHERE_PA = 101325.0`
+  ⇒ ⇒ ⇒ **绝对压力 → 表压**的换算**一律减标准大气压**
+  ⇒ ⇒ ⇒ 而项目表里有 `bedd_json → meteorology.pressure`（canonical 单位 **kPa**）⇒ ⇒ ⇒ **不参与换算**；
+- ⚠️ **为什么没人发现**：偏差是**常数偏移** ⇒ ⇒ ⇒ 换算后的绝对压力**仍合法**
+  ⇒ ⇒ ⇒ SIM-V03（≤ 100 MPa 绝对）**不会红** ⇒ ⇒ ⇒ 绿灯一路到底；
+- ⚠️ **BEDD 文档是嵌套的**：`{"meteorology": {"pressure": 90}}`
+  ⇒ ⇒ ⇒ **不是** `{"meteorology.pressure": 90}`（后者取不到值 ⇒ 回落标准）；
+- **处置**：新模块 `app/services/atmosphere.py`
+  （`atmosphere_pa_from_bedd` 纯函数 + `resolve_atmosphere_pa` DB 包装）
+  ⇒ 三个换算函数加 **keyword-only** `atmosphere_pa` 参数（**缺省 = 标准** ⇒ 老项目行为逐字不变）
+  ⇒ 批量落库在**循环外解析一次**（防 N+1）；
+- **棘轮**：`tests/services/test_atmosphere.py`（19 例）
+  —— 嵌套能取到 · 扁平取不到 · 缺文档/缺字段/非数字/`bool`/≤0 一律回落标准 ·
+  **端到端区分性用例**（同一个 `press=99.9 MPaG` ⇒ 90 kPa 的项目**不越界**、
+  没有 BEDD 的项目**越界**且消息点名 **SIM-V03**）· N+1 棘轮（批量 3 条 ⇒ 只解析 1 次）；
+- ⚠️ **变异自证**：让 `atmosphere_pa_from_bedd` 恒返回标准 ⇒ 3 例红 ·
+  去掉 `commit_excel` 的透传 ⇒ N+1 棘轮红。
+
+**建议**：⚠️ **遗留风险已登记为 `TODOS.md` 的 TODO-264** ——
+基准气压**事后可改** ⇒ ⇒ ⇒ 历史存量 `MPaG` 的含义**静默漂移**
+⇒ ⇒ ⇒ 真正的解需要**迁移 / 独立批次**（本批只登记，不做）。
+
+---
+
+## TODO-261: **K-1 改了 API 语义** ⇒ ⇒ ⇒ 存量调用方会撞 🟡
+
+**证据**（2026-12-08 · 批 L 实测 · 用户裁决 L-D3「加单位提示」）：
+- 手填 `press` / 状态点 `press` **此前按 kPa 折算** ⇒ ⇒ ⇒ 批 K 改成 **MPaG 表压原样**
+  ⇒ ⇒ ⇒ 这是**契约修复**（spec DICT-007-SUP-011 §4.4 一直是 MPaG）⇒ ⇒ ⇒ **故意**；
+- **后果**：任何**仍按 kPa 填**的调用方 ⇒ ⇒ ⇒ 新口径下 = 200 MPa
+  ⇒ ⇒ ⇒ 被 **SIM-V03（≤100 MPa）BLOCK** ⇒ ⇒ ⇒ 至少是「报错」而不是「错值入库」；
+- ⚠️ **只写文档不够** ⇒ ⇒ ⇒ 撞墙的那一刻用户**看不见**文档
+  ⇒ ⇒ ⇒ 本批把**单位提示挂在最可能被撞到的规则上**（SIM-V03 消息）：
+  「⚠️ 手填的 press 单位是 **MPaG（表压）** —— 若你填的是 kPa，请 ÷1000 后再填
+  （1 MPaG = 1000 kPa 表压）。」；
+- **处置**：`app/services/conflict_resolver.py` 加模块级 `PRESSURE_UNIT_HINT`
+  ⇒ SIM-V03 消息拼接该提示 ⇒ ⇒ ⇒ **422 信封的 `message`** 里用户**当场**看到；
+- **棘轮**：`tests/services/test_pressure_unit_hint.py`（4 例）——
+  服务层消息含 `MPaG` / `÷1000` / `kPa` · 合法压力**不**产生 SIM-V03（提示不误伤）
+  · **端到端** 422 信封 `message` 含 `MPaG`；
+- ⚠️ **变异自证**：从 SIM-V03 消息里去掉提示 ⇒ 3 例红；
+- **文档**：`docs/manual/user-guide.md` §3.2.1「手填「压力」的单位（**MPaG 表压**）」。
+
+**建议**：✅ 已闭（文档 + 撞墙当场提示）。⇒ 若将来仍有存量调用方撞，
+**先看 422 的 `message`**（提示就在里面）⇒ 不用再翻文档。
+
+---
+
+## TODO-262: **6 个路由各有一份 `_to_http` 副本** ⇒ ⇒ ⇒ core 风格 `PcsError` 的消息丢失 🟡
+
+**证据**（2026-12-08 · 批 L 实测 · ⚠️ **台账里的规模不可信**）：
+- 条目写「6 个路由」⇒ ⇒ ⇒ 那是对 `message=str(err)` 的**字面 grep**
+  ⇒ ⇒ ⇒ 实测副本是 **16 处**（10 处用多行写法 ⇒ grep 漏掉）⇒ ⇒ ⇒ **动手前先量**；
+- **根因**：`PcsError` 有**两种风格**——
+  服务风格 `PcsError("消息", code=…)`（`args[0]` 有值 ⇒ `str(err)` 正常）·
+  core 风格 `PcsError(code=…, message=…)`（**`args` 为空** ⇒ `str(err) == ""`）
+  ⇒ ⇒ ⇒ 副本里的 `message=str(err)` ⇒ ⇒ ⇒ core 风格**消息丢失** ⇒ ⇒ ⇒ 用户只拿到空消息；
+- **处置（两处）**：
+  ① `app/core/errors.py::PcsError.__str__` ⇒ 返回 `self.message or super().__str__()`
+  ⇒ ⇒ ⇒ **根上**堵住「core 风格 `str()` 为空」；
+  ② `app/api/v1/_errors.py::to_http_error`（**唯一真源**）⇒
+  `message = getattr(err, "message", None) or str(err)` ⇒ ⇒ ⇒ 消息优先取 `message` 属性；
+- **收敛**：15 个路由模块的**本地 `_to_http` 全部删除** ⇒ 改 `from app.api.v1._errors import to_http_error as _to_http`
+  ⇒ ⇒ ⇒ `cost_est.py` 保留**自己的薄壳**（默认码 `COST_EST_PERSIST_INPUT_ERROR`）但**委托**共享实现；
+- **棘轮**：`tests/api/v1/test_error_envelope_convergence.py`（42 例）——
+  两种风格的 `str()` 都返回消息 · **16 个路由模块**逐一验证
+  （core 风格 ⇒ 400 + 非空消息 · 服务风格 ⇒ 404 保留）·
+  **AST 静态棘轮**：全仓**只剩一个** `_to_http` 定义 · `cost_est` 的薄壳**必须委托**共享实现 ·
+  **端到端** core 风格 `PcsError` 到达客户端时消息**非空**。
+
+**建议**：✅ 已闭。⇒ ⇒ ⇒ 新增路由**一律** `from app.api.v1._errors import to_http_error`
+⇒ ⇒ ⇒ AST 棘轮会挡住「又抄一份」。
+
+---
+
+## TODO-263: Excel `Phase` 列的**合法取值词表没有任何文档列举** 🟡
+
+**证据**（2026-12-08 · 批 L 实测 · 用户裁决 L-D2「额外允许中文（气相/液相/固相）」）：
+- 批 K 修 bug-2307（「**合法** Excel 文件被判相态非法」）⇒ ⇒ ⇒ 把相态归一**提到了解析层**
+  ⇒ ⇒ ⇒ 但**词表因此有了两份**（解析层 `excel_parser._EXCEL_PHASE_LETTERS`
+  + 落库层 `import_service._phase_norm`）⇒ ⇒ ⇒ **已经漂移过一次**（bug-2307）；
+- **处置（单一真源）**：新模块 `app/services/phase_vocab.py`
+  —— `PHASE_VOCABULARY`（`L`/`LIQUID`/`液相` · `V`/`VAPOR`/`气相` · `S`/`SOLID`/`固相`）
+  + `OUT_OF_VOCABULARY_KNOWN = {"M","MIXED"}`（**故意不映射** —— Excel **没有两相组成列**
+  ⇒ ⇒ ⇒ 混相**无法用 Excel 表达** ⇒ ⇒ ⇒ 显式报错，不静默丢）
+  + `normalize_phase(raw)` ⇒ ⇒ ⇒ **两层都从这里取** ⇒ ⇒ ⇒ 改一次两边同时生效；
+- ⚠️ **中文必须在解析层就归一** ⇒ ⇒ ⇒ 否则 `raw_phase` 里会出现「其实合法」的值
+  ⇒ ⇒ ⇒ 用户看到「没认出来」却根本没错；
+- **文档**（条目要的「列举」）：
+  - `docs/PCS-NOTE-批L-压力基准大气压与相态词表-2026-12-08.md` §4（**完整**词表 + 两层策略表）；
+  - `docs/manual/user-guide.md` §3.2.2「Excel `Phase` 列的合法取值（**完整**清单）」；
+  - Excel 模板**多一个 sheet** 写明 `L=液相 / V=气相 / S=固相（或 LIQUID / VAPOR / SOLID）`；
+- **棘轮**：`tests/services/test_phase_vocab.py`（49 例）——
+  词表每个 value **必须**是 `StreamPhase` 的 `.value` · 中文在**解析层 + 落库层**都归一 ·
+  **AST 静态棘轮**：`excel_parser` **不得**再持有自己的相态表 ·
+  `import_service._phase_norm` **必须**委托 `normalize_phase`；
+- ⚠️ **变异自证**：删中文 ⇒ 10 例红 · 解析层塞回自己的表 ⇒ 静态棘轮红
+  · 落库层不再委托 ⇒ 5 例红；
+- ⚠️ **SPEC 不冲突**：`docs/PCS-UI-SPEC.md`（V1.0）**不覆盖** `Phase` 字段
+  ⇒ ⇒ ⇒ 本条**无需** SPEC 修订（已在 NOTE §4 登记）。
+
+**建议**：✅ 已闭（词表单一真源 + 文档列举 + 模板自带说明）。
+⇒ ⇒ ⇒ 词表若要扩（`SUPERHEATED`？更细的两相？），**改 `phase_vocab.py` 一处**即可。
+
+---
+
 ---
 
 ### TODO-035: 物流校验规则 22 条补全 —— ♻️ 描述与实现脱节，先定扩展点
