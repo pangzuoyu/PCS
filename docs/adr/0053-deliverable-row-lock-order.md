@@ -48,7 +48,8 @@ Deliverable  ──▶  DeliverableVersion  ──▶  记录当前行
 
 - **Deliverable → DeliverableVersion**：`sign_step` 先锁 D（判归属 + 判状态），
   再锁 V（读改写签名快照）。
-- **Deliverable → 记录当前行**：`close_on_approved` 在锁住 V 之后才改记录行。
+- **Deliverable → DeliverableVersion → 记录当前行**：`close_on_approved` 在锁住 V
+  之后才改记录行（**TODO-253 收口后**：记录行改成**持锁读** ⇒ 边上多一跳 V）。
 - **Deliverable → DocNoSequence**：`issue` 持 D 锁时调 `render_doc_no` → `next_value`
   ⇒ ⇒ ⇒ 取号行在 D 之后。
 
@@ -56,6 +57,17 @@ Deliverable  ──▶  DeliverableVersion  ──▶  记录当前行
 （当前全仓锁点只有 5 类：`Stream` · 记录当前行 · `DeliverableVersion` · `Deliverable` ·
 `DocNoSequence`；唯一「先取号再锁已存在交付物」的路径**不存在** ⇒ `Seq → D` 边**不存在**
 ⇒ 无环）。
+
+⚠️ **TODO-253 收口时新增的边 = D → V → 记录行**（批 H）⇒ ⇒ ⇒ 无环论证：
+
+| 边 | 存在？ | 依据 |
+|---|---|---|
+| `记录行 → Deliverable` | ❌ 不存在 | 全仓**没有**「先锁记录行再锁 D」的路径（`records_actions.load_record` 只锁记录行、**不**锁 D；`close_on_approved` 由 `sign_step` 在**已持 D + V 锁**后才调用）|
+| `记录行 → Seq` | ❌ 不存在 | 取号只发生在 `issue` / `create_change_notice` ⇒ ⇒ ⇒ 都在 D 之后 |
+| `记录行 → V` | ❌ 不存在 | 版本行的锁点只有 `sign_step`（持 D 锁后）|
+| `D → V → 记录行` | ✅ 存在 | 本次新增（TODO-253）|
+
+⇒ ⇒ ⇒ 记录行是**叶子**（没有出边）⇒ ⇒ ⇒ 任何路径都不可能绕回它 ⇒ ⇒ ⇒ **无环**。
 
 ### D2 · 铁律 C-1：`with_for_update()` **必须**同时带 `populate_existing=True`
 
@@ -139,8 +151,14 @@ notice.sign_status = OBSOLETE      # 写同一行  ⚠️ 探针与写之间有�
 - **代价**：`issue` 现在**持 D 锁时取号** ⇒ 取号串行化 ⇒ 单项目下签发吞吐下降（可接受）。
 - **限制**：本规约只覆盖**同步请求内**的事务 ⇒ 若将来引入**队列消费者 / 定时任务**持锁
   ⇒ ⇒ ⇒ 必须**修订本 ADR**（新的锁序约束）。
-- **限制**：`close_on_approved` 读**记录行**目前**不加锁**（TODO-253）⇒ ⇒ ⇒
-  本 ADR **不**宣称该路径已合规 ⇒ ⇒ ⇒ 合规路径 = D3 的形状。
+- ~~**限制**：`close_on_approved` 读**记录行**目前**不加锁**（TODO-253）~~ ⇒ ⇒ ⇒
+  **批 H 已收口**（2026-12-07）：`close_on_approved` 改走共用核心
+  `build_record_for_update_stmt`（`with_for_update` + `populate_existing`）
+  ⇒ ⇒ ⇒ 「记录还在不在 CHANGED」这个闸读的是**锁住的那一行**
+  ⇒ ⇒ ⇒ 本 ADR **宣称该路径已合规**（形状 = D3）。
+  ⚠️ 配套：**绑定定序**（按 `(record_type, record_id)` 排序）⇒ ⇒ ⇒ 两条变更单绑
+  同一批记录时**永远同序**被锁 ⇒ ⇒ ⇒ 不成环（死锁防线）。
+  ⚠️ **本路径不许引入「先锁记录行再锁 D」的写法** ⇒ ⇒ ⇒ 记录行必须保持**叶子**。
 
 ---
 
@@ -153,3 +171,5 @@ notice.sign_status = OBSOLETE      # 写同一行  ⚠️ 探针与写之间有�
 | bug-2293 | 作废与签署相遇 ⇒ **APPROVED 被覆盖成 OBSOLETE** | D3 |
 | bug-2294 | 两个并发 `issue` 都过幂等闸 ⇒ **同 rev 两行版本** | D1 · D3 |
 | bug-2276 | 四处各写各的加锁 ⇒ 漏掉两处 | D2（共用核心） |
+| bug-2298（TODO-252） | `issue` 可把 **APPROVED 降回 PENDING**（单请求内的逻辑洞）| D3（闸，非锁）|
+| bug-2299（TODO-253） | `close_on_approved` 读**陈旧**记录行 ⇒ 并发下**复活已作废的记录** | D2 · D3（持锁读）|

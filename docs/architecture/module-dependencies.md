@@ -166,7 +166,7 @@ graph LR
 | `services.broadcaster` | `app.core.config` |
 | `services.calc_entry` | `app.models.enums` · `app.models.project` · `app.services.exceptions` · `app.services.unreliable_stream_guard` |
 | `services.calc_lineage` | `app.models.calc` · `app.models.pms` · `app.models.psv_standards` · `app.services.lineage` · `app.services.lineage_extension` |
-| `services.change_notice_service` | `app.models.deliverable` · `app.models.enums` · `app.models.notification` · `app.services.audit_service` · `app.services.calc_lineage` · `app.services.deliverable_service` · `app.services.exceptions` · `app.services.notifications` · `app.services.numbering_service` · `app.services.signature_matrix_service` · `app.services.workflow_progress_writer` |
+| `services.change_notice_service` | `app.db.locking` · `app.models.deliverable` · `app.models.enums` · `app.models.notification` · `app.services.audit_service` · `app.services.calc_lineage` · `app.services.deliverable_service` · `app.services.exceptions` · `app.services.notifications` · `app.services.numbering_service` · `app.services.signature_matrix_service` · `app.services.workflow_progress_writer` |
 | `services.checklist_service` | `app.models.enums` · `app.models.system` · `app.schemas.checklist` · `app.services.audit_service` |
 | `services.chedl_wrapper` | `app.services.chedl_provenance` · `app.services.exceptions` |
 | `services.cia_engine` | `app.models.calc` · `app.models.config_domain` · `app.models.enums` · `app.models.equipment` · `app.models.pipe_code_template` · `app.models.system` · `app.services.audit_service` · `app.services.events` · `app.services.lineage` · `app.services.state_machine` |

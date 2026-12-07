@@ -72,7 +72,15 @@ class Deliverable(TimestampMixin, Base):
     doc_identifier_code: Mapped[str | None] = mapped_column(String(3))
     sequence_no: Mapped[int | None] = mapped_column(Integer)
     title: Mapped[str] = mapped_column(String(500))
-    current_rev: Mapped[str] = mapped_column(String(20), comment="A/B/0/1/AS-BUILT/X")
+    current_rev: Mapped[str] = mapped_column(
+        String(20),
+        # ⚠️ **词表必须与实现一致**（TODO-255）：本列**实际只可能**是
+        # `'0'`（草稿位 · 尚无版本行）或 `'1'/'2'/…`（**数字 rev** · 唯一产出者 =
+        # `DeliverableService._next_rev`）⇒ ⇒ ⇒ 旧注释「A/B/0/1/AS-BUILT/X」
+        # 写的是 **SUP-004 §3.1 的目标词表**（Alpha / 复合 / AS-BUILT / X），
+        # 那些**尚未实现**（TODO-255）⇒ ⇒ ⇒ 注释（与 API 描述）曾在**骗人**。
+        comment="实际词表：'0'（草稿位）或 '1'/'2'/…（数字 rev）；字母/复合 rev 尚未实现",
+    )
     version_purpose: Mapped[str] = mapped_column(
         String(40), comment="VersionPurpose 13 值，含 ISSUED_FOR_CHANGE"
     )

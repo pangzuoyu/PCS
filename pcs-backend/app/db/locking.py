@@ -39,6 +39,9 @@
 
 - **只管「怎么锁」** ⇒ **不管「锁哪一行」** —— 各站点**保留自己的查询形状**
   （单 PK / mapper 派生 PK / 复合 WHERE）⇒ ⇒ ⇒ 差异在**条件**，不在**锁机制**。
+  ⚠️ **例外**：`build_record_for_update_stmt` —— 「按 mapper 派生 PK 锁一行」这个
+  **形状有两处共用**（记录审批 API · 变更单关记录）⇒ ⇒ ⇒ **收在这里**，
+  否则两处各写各的 ⇒ ⇒ ⇒ **分叉本身就是缺陷**（TODO-119 的教训）。
 - **不做访问检查**（项目守卫 / 归属校验）⇒ ⇒ ⇒ 那些**必须早于**加锁
   （`.wolf/cerebrum.md:435`）⇒ ⇒ ⇒ 核心是**语句级**（进语句 / 出语句）
   ⇒ ⇒ ⇒ ⇒ **不是**「锁一行并返回」那种会把预读藏起来的封装。
@@ -63,7 +66,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sqlalchemy import Select
+from sqlalchemy import Select, select
 
 
 def apply_row_lock(stmt: Select[Any]) -> Select[Any]:
@@ -76,3 +79,30 @@ def apply_row_lock(stmt: Select[Any]) -> Select[Any]:
         f"apply_row_lock 只接受 select 语句，收到 {type(stmt).__name__}"
     )
     return stmt.with_for_update().execution_options(populate_existing=True)
+
+
+def build_record_for_update_stmt(model: Any, record_id: Any) -> Select[Any]:
+    """**按 mapper 派生的 PK** 锁一行记录型表 —— 加锁 + 绕过 identity map。
+
+    ## 为什么这个形状收在**核心**里（TODO-253）
+
+    「按 mapper 派生 PK 锁一行」这个形状**有两处共用**：
+
+    | 站点 | 用途 |
+    |---|---|
+    | `app/api/v1/records_actions.py::load_record` | 记录送审 / 批注 ⇒ 锁住记录行 |
+    | `app/services/change_notice_service.py::close_on_approved` | 变更单签完 ⇒ 关记录 |
+
+    ⇒ ⇒ ⇒ 两处各写各的 ⇒ ⇒ ⇒ **分叉本身就是缺陷**（bug-2277 / bug-2276：
+    4 处各写各的 ⇒ 2 处漏了 `populate_existing` ⇒ **没有任何东西会红**）
+    ⇒ ⇒ ⇒ ⇒ 这里收**一份** ⇒ 漏了铁律**不可能**。
+
+    ⚠️ **PK 是 mapper 派生的**（不是写死 `record_id` 列名）⇒ ⇒ ⇒
+    22 个记录模型**全部单列 PK**（TODO-232 已核）⇒ ⇒ ⇒ 取 `primary_key[0]` 即可
+    ⇒ ⇒ ⇒ 且**不依赖具体表名** ⇒ 新记录模型自动适用。
+
+    ⚠️ **仍是语句级**（进语句 / 出语句）⇒ ⇒ ⇒ 访问检查（项目守卫 / 归属校验）
+    **必须早于**它 ⇒ ⇒ ⇒ 核心不代劳。
+    """
+    pk = model.__mapper__.primary_key[0]
+    return apply_row_lock(select(model).where(pk == record_id))
