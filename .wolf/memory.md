@@ -5191,3 +5191,14 @@
 | 20:17 | Created docs/solutions/database-issues/multi-row-lock-must-be-globally-ordered.md | — | ~890 |
 | 20:18 | Edited docs/solutions/database-issues/alembic-create-table-silently-drops-schema-elements.md | expanded (+8 lines) | ~217 |
 | 20:18 | Edited docs/solutions/database-issues/row-lock-must-include-populate-existing.md | expanded (+19 lines) | ~245 |
+| 22:27 | Edited pcs-backend/tests/api/v1/test_ws_notifications.py | added 2 import(s) | ~52 |
+| 22:27 | Edited pcs-backend/tests/api/v1/test_ws_notifications.py | added error handling | ~382 |
+| 22:27 | Edited pcs-backend/tests/api/v1/test_ws_notifications.py | receive_json() → _receive_json_with_timeout() | ~34 |
+| 22:27 | Edited pcs-backend/tests/api/v1/test_ws_notifications.py | receive_json() → _receive_json_with_timeout() | ~32 |
+| 22:27 | Edited pcs-backend/scripts/pytest_pg.sh | expanded (+20 lines) | ~213 |
+| 22:28 | Created pcs-backend/tests/architecture/test_ws_receive_must_be_bounded.py | — | ~953 |
+| 22:28 | Edited pcs-backend/tests/api/v1/test_ws_notifications.py | added 1 import(s) | ~16 |
+| 22:28 | Edited pcs-backend/tests/api/v1/test_ws_notifications.py | modified _token() | ~175 |
+| 22:28 | Edited pcs-backend/tests/architecture/test_ws_receive_must_be_bounded.py | added error handling | ~52 |
+| 22:34 | Edited docs/superpowers/plans/2026-12-07-batch-h-residuals.md | expanded (+63 lines) | ~575 |
+| 22:36 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-batch-h.md | — | ~2214 |

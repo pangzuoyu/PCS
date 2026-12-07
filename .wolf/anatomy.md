@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T12:18:07.355Z
-> Files: 1704 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T14:36:29.408Z
+> Files: 1706 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -200,6 +200,7 @@
 - `qa-report-pcs-backend-2026-12-06-todo-119.md` — QA 报告 —— PCS 后端 · TODO-119 闭合批 (~1713 tok)
 - `qa-report-pcs-backend-2026-12-06-todo-cleanup-batch8.md` — QA 报告 —— PCS 后端 · TODO 清理批 8 (~1052 tok)
 - `qa-report-pcs-backend-2026-12-06-todo-cleanup-batch9.md` — QA 报告 · pcs-backend · TODO 清理批 9（2026-12-06） (~1292 tok)
+- `qa-report-pcs-backend-2026-12-07-batch-h.md` — QA 报告 · PCS 后端 · 批 H（批 G 残余收口 · TODO-252 / 253 / 255① / 257 + **顺手清 TODO-251**） (~2075 tok)
 - `qa-report-pcs-backend-2026-12-07-todo-035.md` — QA 报告 —— pcs-backend · 批 C（TODO-035 物流校验 22 条） (~2338 tok)
 - `qa-report-pcs-backend-2026-12-07-todo-248-249.md` — QA 报告 · PCS 后端 · TODO-248 + TODO-249（批 E） (~1516 tok)
 - `qa-report-pcs-backend-2026-12-07-todo-250-batch-f.md` — QA 报告 · PCS 后端 · 批 F（TODO-250 · 锁序落 ADR + 统一 409 口径） (~876 tok)
@@ -771,7 +772,7 @@
 - `2026-11-24-p10-k-spec75-project-wizard.md` — P10-K · SPEC §7.5 项目向导 —— 计划 (~8421 tok)
 - `2026-11-30-p10-batch-e-docs-knowledge-transfer.md` — P10-E 实施计划：用户文档 + 知识转移（10.5 + 10.6）· 2026-11-30 (~2241 tok)
 - `2026-12-06-todo-014-034-035.md` — 第 75~77 轮 —— push + TODO-014 / TODO-034 / TODO-035 三批 (~3356 tok)
-- `2026-12-07-batch-h-residuals.md` — 批 H —— 批 G 残余收口（TODO-252 / 253 / 255① / 257） (~882 tok)
+- `2026-12-07-batch-h-residuals.md` — 批 H —— 批 G 残余收口（TODO-252 / 253 / 255① / 257） (~1414 tok)
 - `2026-12-07-todo-230-sign-step-lock.md` — TODO-230 —— `sign_step` 的 `deliverable.sign_status` 闸读陈旧行（+ TODO-233 同批） (~932 tok)
 - `2026-12-07-todo-248-249-sign-status-locks.md` — 批 E —— TODO-248 / TODO-249：写 `sign_status` 的路径不取 D 锁 (~926 tok)
 - `2026-12-07-todo-250-lock-order-adr.md` — 批 F —— TODO-250（锁序落 ADR）+ 统一「已关闭」口径为 409 (~673 tok)
@@ -1827,7 +1828,7 @@
 - `p7_s3_003_backfill_config_audit.py` — F-P0-001 R1 audit backfill (P7 Sprint 3 / Issue 6). (~1249 tok)
 - `pytest_e2e.sh` — E2E 车道（隔离 schema · 真 PG）的唯一入口 —— P10-B。 (~246 tok)
 - `pytest_pcs_test.sh` — 真库专属车道（库名 `pcs_test`）的唯一入口。 (~327 tok)
-- `pytest_pg.sh` — 唯一的 PG 车道入口（TODO-099 · 委员会 2026-11-02 裁决 4）。 (~1083 tok)
+- `pytest_pg.sh` — 唯一的 PG 车道入口（TODO-099 · 委员会 2026-11-02 裁决 4）。 (~1574 tok)
 - `report_heat_coverage.py` — c5：HEAT DETAIL 字段覆盖率（目标 ≥95%）。 (~6477 tok)
 - `run_gate.py` — 跑一条闸门命令并报告**它自己**的退出码（TODO-050）。 (~752 tok)
 - `seed_e2e_data.py` — E2E 种子数据（P10-A · Task T2）—— **幂等**。 (~2797 tok)
@@ -1962,7 +1963,7 @@
 - `test_workflow_progress_api.py` — 观测层读 API 测试（P9A B5 / SPEC P9A-OBS-003）。 (~2564 tok)
 - `test_workspace_access_guard.py` — **工作区访问守卫** —— P10-F · F3 修复批（TODO-179 / 180 / 182 / 185 / 186）。 (~5646 tok)
 - `test_workspace_type_guard.py` — **工作区类型门禁**的覆盖面（TODO-076 · UI-SPEC §5.3）。 (~2293 tok)
-- `test_ws_notifications.py` — P9A C2：WebSocket 推送 + 断线兜底 API + `/health` 降级信号 (~6362 tok)
+- `test_ws_notifications.py` — P9A C2：WebSocket 推送 + 断线兜底 API + `/health` 降级信号 (~6838 tok)
 - `test_zz_demo_scope_gap.py` — ⚠️ **演示测试**（F3-T2a · TODO-174 的取证）—— **不是**仓库资产，用完移走。 (~635 tok)
 - `test_zz_demo_t2b_gap.py` — ⚠️ **演示测试**（F3-T2b · 取证）—— **不是**仓库资产，用完移走。 (~1622 tok)
 - `test_zz_demo_t3a_gap.py` — ⚠️ **演示测试**（F3-T3a · 取证）—— **不是**仓库资产，用完移走。 (~867 tok)
@@ -1980,6 +1981,7 @@
 - `test_no_runtime_tests_path.py` — 架构守卫：**运行时代码不许去读 `tests/` 树**（TODO-212 / TODO-216）。 (~1906 tok)
 - `test_no_unguarded_real_db.py` — 棘轮：默认车道**不许**碰真库。 (~2450 tok)
 - `test_record_hash_invariant.py` — record_hash 不变式的**集合关系**契约（P9A-4 D0 · ADR-0048 §⑥）。 (~1536 tok)
+- `test_ws_receive_must_be_bounded.py` — ws 接收的**架构棘轮**：`receive_json()` 只许出现在有界 helper 里（TODO-251）。 (~982 tok)
 
 ## pcs-backend/tests/benchmarks/
 

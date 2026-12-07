@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-07T12:18:07.355Z",
-    "fileCount": 1704,
+    "lastScanned": "2026-12-07T14:36:29.408Z",
+    "fileCount": 1706,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "b953ab0904b3991fbe2ca4ea734c816aeda3468a5b2d9aee94cc23cab6a839e4",
-    "storeUpdatedAt": "2026-12-07T12:18:07.369Z",
-    "rootHash": "7d6f4e0e4d363228"
+    "renderedHash": "2c6f6d7998d3d2b5f1e96e8f0fb896af94e9c872e50601e2c378b3ba1409534c",
+    "storeUpdatedAt": "2026-12-07T14:36:29.423Z",
+    "rootHash": "e0d1a37bd9c491fe"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -31500,215 +31500,222 @@
     },
     "pcs-backend/tests/api/v1/test_ws_notifications.py": {
       "description": "P9A C2：WebSocket 推送 + 断线兜底 API + `/health` 降级信号",
-      "tokens": 6362,
-      "hash": "e506b0b1bef820b4",
-      "size": 25718,
-      "mtimeMs": 1796521933578.5076,
-      "updatedAt": "2026-12-06T01:52:13.629Z",
+      "tokens": 6838,
+      "hash": "c08a1de2cf76e739",
+      "size": 28013,
+      "mtimeMs": 1796653705527.954,
+      "updatedAt": "2026-12-07T14:28:25.580Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "_receive_json_with_timeout",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 74,
+          "tokens": 236
+        },
+        {
           "name": "_token",
           "kind": "fn",
-          "startLine": 35,
-          "endLine": 45,
-          "tokens": 99
+          "startLine": 75,
+          "endLine": 80,
+          "tokens": 46
+        },
+        {
+          "name": "test_receive_helper_fails_instead_of_hanging",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 100,
+          "tokens": 182
         },
         {
           "name": "_seed",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 69,
+          "startLine": 101,
+          "endLine": 124,
           "tokens": 223
         },
         {
           "name": "test_messages_during_disconnect_are_recoverable_via_api",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 83,
+          "startLine": 125,
+          "endLine": 138,
           "tokens": 130
         },
         {
           "name": "test_after_excludes_older_notifications",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 114,
+          "startLine": 139,
+          "endLine": 169,
           "tokens": 348
         },
         {
           "name": "test_get_notifications_returns_only_my_own",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 127,
+          "startLine": 170,
+          "endLine": 182,
           "tokens": 130
         },
         {
           "name": "test_get_notifications_respects_limit",
           "kind": "fn",
-          "startLine": 128,
-          "endLine": 137,
+          "startLine": 183,
+          "endLine": 192,
           "tokens": 97
         },
         {
           "name": "test_get_notifications_rejects_oversized_limit",
           "kind": "fn",
-          "startLine": 138,
-          "endLine": 146,
+          "startLine": 193,
+          "endLine": 201,
           "tokens": 90
         },
         {
           "name": "test_get_notifications_requires_auth",
           "kind": "fn",
-          "startLine": 147,
-          "endLine": 152,
+          "startLine": 202,
+          "endLine": 207,
           "tokens": 56
         },
         {
           "name": "test_mark_read_sets_read_at",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 163,
+          "startLine": 208,
+          "endLine": 218,
           "tokens": 120
         },
         {
           "name": "test_mark_read_of_other_users_notification_is_404",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 180,
+          "startLine": 219,
+          "endLine": 235,
           "tokens": 181
         },
         {
           "name": "test_mark_read_of_nonexistent_id_is_404_with_same_code",
           "kind": "fn",
-          "startLine": 181,
-          "endLine": 190,
+          "startLine": 236,
+          "endLine": 245,
           "tokens": 113
         },
         {
           "name": "test_mark_read_is_idempotent",
           "kind": "fn",
-          "startLine": 191,
-          "endLine": 201,
+          "startLine": 246,
+          "endLine": 256,
           "tokens": 165
         },
         {
           "name": "test_mark_read_requires_auth",
           "kind": "fn",
-          "startLine": 202,
-          "endLine": 214,
+          "startLine": 257,
+          "endLine": 269,
           "tokens": 135
         },
         {
           "name": "test_ws_accepts_a_valid_token",
           "kind": "fn",
-          "startLine": 215,
-          "endLine": 233,
-          "tokens": 173
+          "startLine": 270,
+          "endLine": 288,
+          "tokens": 177
         },
         {
           "name": "test_ws_requires_a_token",
           "kind": "fn",
-          "startLine": 234,
-          "endLine": 271,
+          "startLine": 289,
+          "endLine": 326,
           "tokens": 356
         },
         {
           "name": "test_ws_authenticate_rejects_disabled_user",
           "kind": "fn",
-          "startLine": 272,
-          "endLine": 314,
+          "startLine": 327,
+          "endLine": 369,
           "tokens": 398
         },
         {
           "name": "test_ws_authenticate_allows_user_without_users_row",
           "kind": "fn",
-          "startLine": 315,
-          "endLine": 337,
+          "startLine": 370,
+          "endLine": 391,
           "tokens": 218
         },
         {
           "name": "test_ws_rejects_invalid_token",
           "kind": "fn",
-          "startLine": 338,
-          "endLine": 354,
+          "startLine": 392,
+          "endLine": 408,
           "tokens": 168
         },
         {
           "name": "test_ws_handshake_db_failure_closes_instead_of_500",
           "kind": "fn",
-          "startLine": 355,
-          "endLine": 380,
+          "startLine": 409,
+          "endLine": 434,
           "tokens": 256
         },
         {
           "name": "_FakeWS",
           "kind": "class",
-          "startLine": 381,
-          "endLine": 394,
+          "startLine": 435,
+          "endLine": 448,
           "tokens": 107
         },
         {
           "name": "test_ws_sink_stops_delivering_to_a_disabled_user",
           "kind": "fn",
-          "startLine": 395,
-          "endLine": 435,
+          "startLine": 449,
+          "endLine": 489,
           "tokens": 329
         },
         {
           "name": "test_ws_sink_still_delivers_to_an_active_user",
           "kind": "fn",
-          "startLine": 436,
-          "endLine": 470,
+          "startLine": 490,
+          "endLine": 524,
           "tokens": 281
         },
         {
           "name": "test_ws_delivers_notification_published_by_another_worker",
           "kind": "fn",
-          "startLine": 471,
-          "endLine": 518,
-          "tokens": 447
+          "startLine": 525,
+          "endLine": 572,
+          "tokens": 451
         },
         {
           "name": "test_health_realtime_reflects_broadcaster_without_blocking",
           "kind": "fn",
-          "startLine": 519,
-          "endLine": 547,
+          "startLine": 573,
+          "endLine": 601,
           "tokens": 292
         },
         {
           "name": "test_health_returns_200_even_when_realtime_degraded",
           "kind": "fn",
-          "startLine": 548,
-          "endLine": 573,
+          "startLine": 602,
+          "endLine": 627,
           "tokens": 242
         },
         {
           "name": "test_health_realtime_reason_is_null_when_ok",
           "kind": "fn",
-          "startLine": 574,
-          "endLine": 593,
+          "startLine": 628,
+          "endLine": 647,
           "tokens": 185
         },
         {
           "name": "test_health_still_has_the_pre_existing_fields",
           "kind": "fn",
-          "startLine": 594,
-          "endLine": 606,
+          "startLine": 648,
+          "endLine": 660,
           "tokens": 124
         },
         {
           "name": "test_old_detail_json_does_not_break_the_whole_list",
           "kind": "fn",
-          "startLine": 607,
-          "endLine": 640,
-          "tokens": 294
-        },
-        {
-          "name": "test_lifespan_closes_the_redis_connections",
-          "kind": "fn",
-          "startLine": 641,
-          "endLine": 668,
-          "tokens": 285
+          "startLine": 661,
+          "endLine": 722,
+          "tokens": 580
         }
       ]
     },
@@ -40992,11 +40999,11 @@
     },
     "pcs-backend/scripts/pytest_pg.sh": {
       "description": "唯一的 PG 车道入口（TODO-099 · 委员会 2026-11-02 裁决 4）。",
-      "tokens": 1083,
-      "hash": "e9c33f176861331b",
-      "size": 6142,
-      "mtimeMs": 1794959502555.136,
-      "updatedAt": "2026-11-17T23:51:42.611Z",
+      "tokens": 1574,
+      "hash": "5c30ccb7ffe0f655",
+      "size": 9096,
+      "mtimeMs": 1796653676963.9397,
+      "updatedAt": "2026-12-07T14:27:57.009Z",
       "source": "hook"
     },
     "pcs-backend/pyproject.toml": {
@@ -61585,11 +61592,11 @@
     },
     "docs/superpowers/plans/2026-12-07-batch-h-residuals.md": {
       "description": "批 H —— 批 G 残余收口（TODO-252 / 253 / 255① / 257）",
-      "tokens": 882,
-      "hash": "7fdcb3ca0c5ce5b6",
-      "size": 5851,
-      "mtimeMs": 1796644127014.9065,
-      "updatedAt": "2026-12-07T11:48:47.066Z",
+      "tokens": 1414,
+      "hash": "b06ded2298479f48",
+      "size": 9724,
+      "mtimeMs": 1796654040529.2637,
+      "updatedAt": "2026-12-07T14:34:00.593Z",
       "source": "hook"
     },
     "pcs-backend/alembic/versions/p10_011_deliverable_current_rev_comment.py": {
@@ -61908,6 +61915,75 @@
       "size": 5474,
       "mtimeMs": 1796645866696.2703,
       "updatedAt": "2026-12-07T12:17:46.744Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/architecture/test_ws_receive_must_be_bounded.py": {
+      "description": "ws 接收的**架构棘轮**：`receive_json()` 只许出现在有界 helper 里（TODO-251）。",
+      "tokens": 982,
+      "hash": "af7be17a02f4b79d",
+      "size": 4197,
+      "mtimeMs": 1796653721810.5063,
+      "updatedAt": "2026-12-07T14:28:41.866Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_python_files",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 37,
+          "tokens": 23
+        },
+        {
+          "name": "_rel",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 45,
+          "tokens": 52
+        },
+        {
+          "name": "scan_offenders",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 75,
+          "tokens": 315
+        },
+        {
+          "name": "test_no_unbounded_ws_receive_anywhere",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 82,
+          "tokens": 69
+        },
+        {
+          "name": "test_the_guard_allows_the_sanctioned_helper",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 91,
+          "tokens": 83
+        },
+        {
+          "name": "test_the_guard_detects_a_bare_receive",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 102,
+          "tokens": 101
+        },
+        {
+          "name": "test_the_guard_does_not_flag_docstring_mentions",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 111,
+          "tokens": 94
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-07-batch-h.md": {
+      "description": "QA 报告 · PCS 后端 · 批 H（批 G 残余收口 · TODO-252 / 253 / 255① / 257 + **顺手清 TODO-251**）",
+      "tokens": 2075,
+      "hash": "888b37b213efe31f",
+      "size": 12956,
+      "mtimeMs": 1796654189357.4248,
+      "updatedAt": "2026-12-07T14:36:29.408Z",
       "source": "hook"
     }
   }
