@@ -366,7 +366,7 @@ class ChangeNoticeService:
             deliverable=deliverable,
             version_purpose="ISSUED_FOR_CHANGE",
             actor_user_id=getattr(actor, "user_id", None),
-            description=f"变更单版本（{change_type.value}）",
+            version_description=f"变更单版本（{change_type.value}）",
         )
 
         # 8. **绑定记录**（ADR-0008：`deliverable_record_bindings` 承载新旧哈希

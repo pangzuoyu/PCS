@@ -105,7 +105,7 @@ export const seedDeliverableSnapshot: DeliverableSnapshot = {
   deliverable_id: 'd-2',
   rev: 'B',
   version_purpose: 'ISSUED_FOR_CONSTRUCTION',
-  description: '第 2 版',
+  version_description: '第 2 版',
   doc_no: 'CB-002',
   sign_status: 'PENDING',
   record_snapshot_json: { record_count: 0 },

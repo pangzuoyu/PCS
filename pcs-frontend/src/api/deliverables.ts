@@ -60,6 +60,14 @@ export type VersionPurpose = DeliverableIssueRequest['version_purpose'];
  * ⚠️ **运行期**词表（生成的类型只能在编译期用）⇒ 值取自后端 Literal，
  * `satisfies` 让**编译期**校对它仍是合法取值（打错 ⇒ 编译不过）。
  */
+/**
+ * ⚠️ **信息参考版的 rev 标记**（SUP-004 §3.2 · 批 J）。
+ *
+ * 信息参考版**不消费**正式版号 ⇒ ⇒ ⇒ 它的 rev = 当前版本 + 本标记
+ * ⇒ ⇒ ⇒ 前端据此挂「信息参考」标记（否则 `1-INFO` 用户读不懂）。
+ */
+export const INFO_MARKER = '-INFO';
+
 export const VERSION_PURPOSES = [
   'INTER_DISCIPLINE_CHECK',
   'INTERNAL_REVIEW',

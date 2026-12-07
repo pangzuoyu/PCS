@@ -172,7 +172,7 @@ async def _issue(
         deliverable_id=deliverable.deliverable_id,
         version_purpose=purpose,
         actor_user_id=uuid.uuid4(),
-        description=description,
+        version_description=description,
     )
 
 

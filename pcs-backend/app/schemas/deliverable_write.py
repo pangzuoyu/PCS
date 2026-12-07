@@ -48,10 +48,20 @@ class DeliverableIssueRequest(BaseModel):
     version_purpose: VersionPurpose = Field(
         description="13 值词表之一（合并数据字典）"
     )
-    description: str = Field(
+    version_description: str = Field(
         default="",
         max_length=2000,
         description="版本说明；留空则写默认文案",
+    )
+    # ⚠️ **手动指定版本代码**（SUP-004 §3.2「手动指定」· 批 J）
+    # ⇒ ⇒ ⇒ 留空 = 走**自动序列**（`revision_sequence.next_rev`）
+    # ⇒ ⇒ ⇒ 给了 = 走**校验器**（`validate_manual_rev`）
+    # ⇒ ⇒ ⇒ 不合法 ⇒ 409 `VERSION_CODE_INVALID`（语法）
+    # ⇒ ⇒ ⇒ / `VERSION_CODE_NOT_IN_SEQUENCE`（不在序列内）
+    rev: str | None = Field(
+        default=None,
+        max_length=20,
+        description="手动指定版本代码；留空 = 自动递增（SUP-004 §3.2）",
     )
 
 

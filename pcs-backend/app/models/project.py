@@ -113,6 +113,18 @@ class Project(TimestampMixin, Base):
     version_sequence_special_suffixes: Mapped[list | None] = mapped_column(
         JSONB, comment="特殊后缀列表（如 ['R']）· 空 = 不带后缀"
     )
+    # ⚠️ **SUP-004 §3.5 的剩余三项**（批 J）⇒ ⇒ ⇒ **三态 → 二态**：
+    # DB 列可空 ⇒ **`None` = 默认值** ⇒ ⇒ ⇒ 存量行行为与迁移前**完全一致**
+    # （迁移只加列 ⇒ 没有「默认 false」的存量数据）。
+    version_sequence_name: Mapped[str | None] = mapped_column(
+        String(50), comment="版本序列名称（SUP-004 §3.5 · 默认 STANDARD）"
+    )
+    version_sequence_enable_as_built: Mapped[bool | None] = mapped_column(
+        Boolean, comment="是否启用竣工版（SUP-004 §3.5 · 默认 true）"
+    )
+    version_sequence_enable_information_only: Mapped[bool | None] = mapped_column(
+        Boolean, comment="是否启用信息参考版（SUP-004 §3.5 · 默认 true）"
+    )
     reversal_role_reversal_approver_role: Mapped[str | None] = mapped_column(String(20))
     # ⚠️ **只记 provenance，不承载配置**（配置在上面那些落点）⇒ ⇒ ⇒
     # 兼作「未来重放 / 审计」的依据。

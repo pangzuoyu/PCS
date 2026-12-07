@@ -107,7 +107,7 @@ async def _pending(
         deliverable_id=deliverable.deliverable_id,
         rev="0",
         version_purpose="INTERNAL_REVIEW",
-        description="草稿",
+        version_description="草稿",
         record_snapshot_json={"record_count": 0},
         signature_summary_json={"steps": []},
         created_by=uuid.uuid4(),

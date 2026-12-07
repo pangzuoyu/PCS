@@ -177,14 +177,14 @@ describe('deliverablesApi —— 写面端点形状（T8）', () => {
   it('issue ⇒ POST /deliverables/{id}/issue + 请求体逐字', async () => {
     const res = await deliverablesApi.issue(DELIVERABLE_ID, {
       version_purpose: 'ISSUED_FOR_CONSTRUCTION',
-      description: '第 1 版',
+      version_description: '第 1 版',
     });
 
     expect(lastMethod).toBe('POST');
     expect(lastUrl).toContain(`/deliverables/${DELIVERABLE_ID}/issue`);
     expect(lastBody).toEqual({
       version_purpose: 'ISSUED_FOR_CONSTRUCTION',
-      description: '第 1 版',
+      version_description: '第 1 版',
     });
     expect(res.version_id).toBe('v-1');
   });

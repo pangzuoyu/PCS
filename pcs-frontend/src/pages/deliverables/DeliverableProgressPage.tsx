@@ -26,7 +26,7 @@
  *    （`check_project_access_or_404`）⇒ 前端过滤会把「无权限」说成「无数据」。
  */
 import { useEffect, useState } from 'react';
-import { Button, Empty, List, Space, Spin, Table, Tooltip, Typography } from 'antd';
+import { Button, Empty, List, Space, Spin, Table, Tag, Tooltip, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 
 import { PageHeader } from '../../components/common/PageHeader';
@@ -42,6 +42,7 @@ import { WORKFLOW_LABELS } from '../../components/common/workflowTabs';
 import { api } from '../../api/client';
 import { errorText } from '../../api/errors';
 import {
+  INFO_MARKER,
   deliverablesApi,
   type Deliverable as ApiDeliverable,
   type DeliverableActionsListResponse,
@@ -320,6 +321,21 @@ export function DeliverableProgressPage(): JSX.Element {
       title: '当前 Rev',
       dataIndex: 'current_rev',
       key: 'current_rev',
+      // ⚠️ **信息参考版标记**（SUP-004 §3.2 · 批 J）
+      //    信息参考版的 rev 带 `-INFO` 后缀（**不消费**正式版号）
+      //    ⇒ ⇒ ⇒ 光显示 `1-INFO` 用户读不懂 ⇒ ⇒ ⇒ 加一个可见标记。
+      render: (v: Deliverable['current_rev']) => {
+        if (!v) return '—';
+        if (!v.endsWith(INFO_MARKER)) return v;
+        return (
+          <Space size={4}>
+            <span>{v}</span>
+            <Tag color="blue" data-testid="rev-info-badge">
+              信息参考
+            </Tag>
+          </Space>
+        );
+      },
     },
     {
       title: '状态',

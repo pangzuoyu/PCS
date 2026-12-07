@@ -211,7 +211,7 @@ class TestListVersions:
                     deliverable_id=d.deliverable_id,
                     rev=rev,
                     version_purpose="ISSUED_FOR_CONSTRUCTION",
-                    description=f"版本 {rev}",
+                    version_description=f"版本 {rev}",
                     record_snapshot_json={},
                     signature_summary_json={},
                 )
@@ -259,7 +259,7 @@ class TestListVersions:
                 deliverable_id=d.deliverable_id,
                 rev="0",
                 version_purpose="ISSUED_FOR_CONSTRUCTION",
-                description="v0",
+                version_description="v0",
                 record_snapshot_json={"records": list(range(100))},
                 signature_summary_json={"steps": ["a", "b"]},
             )
@@ -286,7 +286,7 @@ class TestSnapshot:
             deliverable_id=d.deliverable_id,
             rev="0",
             version_purpose="ISSUED_FOR_CONSTRUCTION",
-            description="v0",
+            version_description="v0",
             record_snapshot_json={"count": 2},
             signature_summary_json={"steps": ["design"]},
         )
@@ -333,7 +333,7 @@ class TestSnapshot:
             deliverable_id=d.deliverable_id,
             rev="0",
             version_purpose="ISSUED_FOR_CONSTRUCTION",
-            description="v0",
+            version_description="v0",
             record_snapshot_json={},
             signature_summary_json={},
         )

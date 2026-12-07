@@ -308,6 +308,17 @@ class ProjectTemplateService:
             project.version_sequence_special_suffixes = list(
                 cfg.version_sequence.special_suffixes
             )
+            # ⚠️ **批 J**：SUP-004 §3.5 的剩余三项 ⇒ ⇒ ⇒ 落库 ⇒ ⇒ ⇒
+            # 两个 enable 项**有闸在消费**（`VERSION_AS_BUILT_DISABLED` /
+            # `VERSION_INFORMATION_ONLY_DISABLED`）⇒ ⇒ ⇒ `sequence_name` 是
+            # **纯标识**（默认 STANDARD）⇒ ⇒ ⇒ 消费者是**回显**（项目配置读取）。
+            project.version_sequence_name = cfg.version_sequence.sequence_name
+            project.version_sequence_enable_as_built = (
+                cfg.version_sequence.enable_as_built
+            )
+            project.version_sequence_enable_information_only = (
+                cfg.version_sequence.enable_information_only
+            )
             segments["version_sequence"] = "applied"
         if cfg.reversal_role is not None:
             project.reversal_role_reversal_approver_role = (

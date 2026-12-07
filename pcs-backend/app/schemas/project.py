@@ -125,3 +125,28 @@ class ProjectCreate(BaseModel):
         default=ProductCategory.OTHER,
         description="产品类别（GB 30251-2024 §6.1.5 电折标口径判据）",
     )
+
+
+class ProjectVersionSequenceOut(BaseModel):
+    """项目级版本序列配置的**回显**（SUP-004 §3.5 · 批 J）。
+
+    ⚠️ **为什么要有这个端点**（批 I 的教训）：
+    批 I 清过一次「写而不读」的死配置（`projects.version_sequence_*`）⇒
+    ⇒ ⇒ 批 J 新加的 `sequence_name` 若**只写不读** ⇒ ⇒ ⇒ 又是死配置
+    ⇒ ⇒ ⇒ 所以必须给它一个**真的读点** ⇒ ⇒ ⇒ 就是这个响应模型。
+
+    ⚠️ **`allowed_purposes` 空 = 不限制**（不是「什么都不允许」）——
+    与 DB 侧的 NULL 语义一致。
+    """
+
+    project_id: uuid.UUID
+    sequence_name: str = Field(description="版本序列名称（默认 STANDARD）")
+    allowed_purposes: list[str] = Field(
+        default_factory=list, description="允许的版本目的（13 值）· 空 = 不限制"
+    )
+    skip_alpha_versions: bool = Field(description="是否跳过开发段（A/B/C）")
+    special_suffixes: list[str] = Field(
+        default_factory=list, description="特殊后缀（如 ['R']）"
+    )
+    enable_as_built: bool = Field(description="是否启用竣工版")
+    enable_information_only: bool = Field(description="是否启用信息参考版")

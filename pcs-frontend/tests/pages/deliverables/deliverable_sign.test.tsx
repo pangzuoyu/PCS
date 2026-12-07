@@ -63,6 +63,16 @@ const DRAFT_WITH_VERSION = {
   sign_status: 'DRAFT',
 } satisfies Deliverable;
 
+/** ⚠️ **信息参考版**（rev 带 `-INFO` 后缀 · 批 J）⇒ 列表上要挂「信息参考」标记。 */
+const INFO_ONLY_DELIVERABLE = {
+  ...PENDING_WITH_VERSION,
+  deliverable_id: 'd-info',
+  doc_no: 'CB-004',
+  title: '信息参考计算书',
+  current_rev: '1-INFO',
+  version_purpose: 'INFORMATION_ONLY',
+} satisfies Deliverable;
+
 /** 版本冻结的签署步骤（`signature_summary_json.steps`）。 */
 const FROZEN_STEPS = [
   { step_order: 1, sign_role: 'DESIGNER', required: true, can_self_check: true, can_skip: false },
@@ -156,8 +166,13 @@ const server = setupServer(
   http.get('/api/v1/deliverables', () => {
     listCalls += 1;
     return HttpResponse.json({
-      items: [DRAFT_NO_VERSION, PENDING_WITH_VERSION, DRAFT_WITH_VERSION],
-      total: 3,
+      items: [
+        DRAFT_NO_VERSION,
+        PENDING_WITH_VERSION,
+        DRAFT_WITH_VERSION,
+        INFO_ONLY_DELIVERABLE,
+      ],
+      total: 4,
       limit: 20,
       offset: 0,
     });
@@ -181,7 +196,7 @@ const server = setupServer(
       deliverable_id: 'd-pending',
       rev: '1',
       version_purpose: 'ISSUED_FOR_CONSTRUCTION',
-      description: '第 1 版',
+      version_description: '第 1 版',
       doc_no: 'CB-002',
       sign_status: 'PENDING',
       record_snapshot_json: {},
@@ -297,6 +312,48 @@ describe('交付物级签署写面（T8）', () => {
     expect(lastIssueBody?.version_purpose).toBe('ISSUED_FOR_CONSTRUCTION');
     // ⚠️ 不乐观更新 ⇒ 重新拉列表
     await waitFor(() => expect(listCalls).toBeGreaterThan(1));
+  });
+
+  it('⚠️ 批 J：签发请求体用 **`version_description`**（旧名 `description` 不许再出现）', async () => {
+    await renderPage();
+
+    fireEvent.click(screen.getByTestId('deliverable-issue-d-draft'));
+    await waitFor(() => expect(screen.getByTestId('issue-submit')).toBeTruthy());
+    fireEvent.change(screen.getByTestId('issue-version-description'), {
+      target: { value: '第 1 版说明' },
+    });
+    fireEvent.click(screen.getByTestId('issue-submit'));
+
+    await waitFor(() => expect(issueCalls).toBe(1));
+    expect(lastIssueBody?.version_description).toBe('第 1 版说明');
+    expect(lastIssueBody).not.toHaveProperty('description');
+  });
+
+  it('⚠️ 批 J：手动指定版本代码 ⇒ 请求体带 `rev`；不填 ⇒ **不带该键**（空串会被后端判非法）', async () => {
+    await renderPage();
+
+    fireEvent.click(screen.getByTestId('deliverable-issue-d-draft'));
+    await waitFor(() => expect(screen.getByTestId('issue-submit')).toBeTruthy());
+    fireEvent.change(screen.getByTestId('issue-rev'), { target: { value: '5' } });
+    fireEvent.click(screen.getByTestId('issue-submit'));
+
+    await waitFor(() => expect(issueCalls).toBe(1));
+    expect(lastIssueBody?.rev).toBe('5');
+
+    // ⚠️ 第二次（不填 rev）⇒ **不许**出现 `rev` 键（空串 ⇒ 409 语法非法）
+    fireEvent.click(screen.getByTestId('deliverable-issue-d-draft'));
+    await waitFor(() => expect(screen.getByTestId('issue-submit')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('issue-submit'));
+
+    await waitFor(() => expect(issueCalls).toBe(2));
+    expect(lastIssueBody).not.toHaveProperty('rev');
+  });
+
+  it('⚠️ 批 J：当前 Rev 是 `1-INFO` ⇒ 挂「信息参考」标记（否则用户读不懂）', async () => {
+    await renderPage();
+
+    expect(screen.getByText('1-INFO')).toBeTruthy();
+    expect(screen.getByTestId('rev-info-badge')).toBeTruthy();
   });
 
   it('⚠️ 「签署」⇒ 弹窗显示**下一步**（步骤号 + 角色）；角色不符 ⇒ 按钮禁用 + 写明原因', async () => {

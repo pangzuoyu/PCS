@@ -143,11 +143,22 @@ class ProjectSequenceConfig:
       ⇒ **迁移已把旧值置 NULL** ⇒ ⇒ ⇒ 否则「开始消费」会把所有签发全拒；
     - `skip_alpha_versions`：跳过开发段（A/B/C）⇒ 只走正式版；
     - `special_suffixes`：特殊后缀（如 `["R"]` = Demolition P&ID）。
+
+    ⚠️ **批 J 又接上三项**（SUP-004 §3.5 的剩余可做项）：
+
+    - `enable_as_built`：是否启用竣工版（默认 **True** = 现状）；
+    - `enable_information_only`：是否启用信息参考版（默认 **True** = 现状）；
+    - `sequence_name`：序列名称（默认 `"STANDARD"` · SUP-004 §3.5 的默认值）
+      ⇒ ⚠️ **纯标识**（不参与 rev 算法）⇒ ⇒ ⇒ 它的消费者是**回显**
+      （项目配置读取端点）⇒ ⇒ ⇒ 不落任何「算法」责任。
     """
 
     allowed_purposes: tuple[str, ...]
     skip_alpha_versions: bool
     special_suffixes: tuple[str, ...]
+    enable_as_built: bool
+    enable_information_only: bool
+    sequence_name: str
 
     @classmethod
     def from_project(cls, project: Project | None) -> ProjectSequenceConfig:
@@ -158,12 +169,31 @@ class ProjectSequenceConfig:
             for s in ((project.version_sequence_special_suffixes if project else None) or [])
             if isinstance(s, str) and s
         )
+        # ⚠️ **三态 → 二态**：DB 列可空 ⇒ `None` 一律当**默认值**
+        # ⇒ ⇒ ⇒ 存量行（迁移后为 NULL）行为**与迁移前完全一致**
+        # ⇒ ⇒ ⇒ （迁移只加列 ⇒ 没有「默认 false」的存量数据）
+        enable_as_built = (
+            project.version_sequence_enable_as_built
+            if project and project.version_sequence_enable_as_built is not None
+            else True
+        )
+        enable_info = (
+            project.version_sequence_enable_information_only
+            if project and project.version_sequence_enable_information_only is not None
+            else True
+        )
+        sequence_name = (
+            (project.version_sequence_name if project else None) or "STANDARD"
+        )
         return cls(
             allowed_purposes=purposes,
             skip_alpha_versions=bool(
                 project.version_sequence_skip_alpha_versions if project else False
             ),
             special_suffixes=suffixes,
+            enable_as_built=bool(enable_as_built),
+            enable_information_only=bool(enable_info),
+            sequence_name=sequence_name,
         )
 
 
@@ -545,7 +575,8 @@ class DeliverableService:
         deliverable_id: uuid.UUID,
         version_purpose: str,
         actor_user_id: uuid.UUID,
-        description: str = "",
+        version_description: str = "",
+        rev: str | None = None,
     ) -> DeliverableVersion:
         """签发一个新版本（SPEC P9A-DLV-001/002/003）。
 
@@ -705,6 +736,32 @@ class DeliverableService:
                 ),
                 status=409,
             )
+        # ④ **是否启用竣工版**（SUP-004 §3.5「是否启用As-built」· 批 J）
+        if (
+            not seq_cfg.enable_as_built
+            and version_purpose == revision_sequence.AS_BUILT_PURPOSE
+        ):
+            raise PcsError(
+                code="VERSION_AS_BUILT_DISABLED",
+                message=(
+                    "该项目已配置不启用竣工版（AS_BUILT）"
+                    "⇒ 不能签发竣工版本"
+                ),
+                status=409,
+            )
+        # ⑤ **是否启用信息参考版**（SUP-004 §3.5「是否启用Information Only」· 批 J）
+        if (
+            not seq_cfg.enable_information_only
+            and version_purpose == revision_sequence.INFORMATION_ONLY_PURPOSE
+        ):
+            raise PcsError(
+                code="VERSION_INFORMATION_ONLY_DISABLED",
+                message=(
+                    "该项目已配置不启用信息参考版（INFORMATION_ONLY）"
+                    "⇒ 不能签发信息参考版本"
+                ),
+                status=409,
+            )
 
         doc_no = await cls._allocate_doc_no(db, deliverable=deliverable)
 
@@ -713,7 +770,8 @@ class DeliverableService:
             deliverable=deliverable,
             version_purpose=version_purpose,
             actor_user_id=actor_user_id,
-            description=description,
+            version_description=version_description,
+            requested_rev=rev,
         )
         deliverable.doc_no = doc_no
 
@@ -741,7 +799,8 @@ class DeliverableService:
         deliverable: Deliverable,
         version_purpose: str,
         actor_user_id: uuid.UUID | None,
-        description: str = "",
+        version_description: str = "",
+        requested_rev: str | None = None,
     ) -> DeliverableVersion:
         """建版本行 + 把交付物推进到签署中（PENDING）。**不 commit。**
 
@@ -802,13 +861,16 @@ class DeliverableService:
                     db, project_id=deliverable.project_id
                 )
             ).special_suffixes,
+            requested_rev=requested_rev,
         )
 
         version = DeliverableVersion(
             deliverable_id=deliverable.deliverable_id,
             rev=rev,
             version_purpose=version_purpose,
-            description=description or f"签发版本 rev={rev}（{version_purpose}）",
+            version_description=(
+                version_description or f"签发版本 rev={rev}（{version_purpose}）"
+            ),
             # 记录绑定在 B4 的 submit-approval / 快照固化里补；签发时只有矩阵步骤。
             record_snapshot_json={"record_count": 0},
             signature_summary_json={
@@ -825,7 +887,7 @@ class DeliverableService:
         # `version_description`）⇒ ⇒ ⇒ 本列存**当前版本**的说明。
         # ⚠️ **截断到 200**（列宽）—— 版本侧那列是 `Text`（可到 2000）⇒ ⇒ ⇒
         # 不截断会**超长报错**（PG: value too long ⇒ 500）⇒ ⇒ ⇒ 这里截断。
-        deliverable.version_description = version.description[:200]
+        deliverable.version_description = version.version_description[:200]
         deliverable.sign_status = DeliverableSignStatus.PENDING
         await db.flush()
         return version
@@ -1044,6 +1106,7 @@ class DeliverableService:
         version_purpose: str,
         current_rev: str,
         special_suffixes: Sequence[str] = (),
+        requested_rev: str | None = None,
     ) -> str:
         """下一个 rev（**唯一产出者** · 批 I 起算法在 `revision_sequence`）。
 
@@ -1056,6 +1119,10 @@ class DeliverableService:
         ① `current_rev` —— 决定**走哪一段**（开发段续字母 / 正式段 +1）；
         ② `existing_revs` —— 决定**数字高水位**（`1A` 的 base 是 1 ⇒
         正式版下一个是 **2** ⇒ 只看 `current_rev` 会算错）。
+
+        ⚠️ **`requested_rev`**（批 J · SUP-004 §3.2「手动指定」）⇒ ⇒ ⇒
+        非空 ⇒ **不走自动算法** ⇒ ⇒ ⇒ 走**校验器**（`validate_manual_rev`）
+        ⇒ ⇒ ⇒ 不合法 ⇒ 409（两个码：**语法非法** / **不在有效序列内**）。
         """
         revs = (
             await db.execute(
@@ -1064,6 +1131,27 @@ class DeliverableService:
                 )
             )
         ).scalars().all()
+        if requested_rev is not None and requested_rev.strip():
+            try:
+                return revision_sequence.validate_manual_rev(
+                    current_rev,
+                    revs,
+                    version_purpose=version_purpose,
+                    requested=requested_rev,
+                    special_suffixes=special_suffixes,
+                )
+            except revision_sequence.InvalidRevCodeError as exc:
+                raise PcsError(
+                    code="VERSION_CODE_INVALID",
+                    message=str(exc),
+                    status=409,
+                ) from exc
+            except revision_sequence.RevNotInSequenceError as exc:
+                raise PcsError(
+                    code="VERSION_CODE_NOT_IN_SEQUENCE",
+                    message=str(exc),
+                    status=409,
+                ) from exc
         return revision_sequence.next_rev(
             current_rev,
             revs,

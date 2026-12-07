@@ -115,7 +115,7 @@ async def _existing_version(
         deliverable_id=deliverable_id,
         rev=rev,
         version_purpose=version_purpose,
-        description=f"已有版本 rev={rev}",
+        version_description=f"已有版本 rev={rev}",
         record_snapshot_json={"record_count": 0},
         signature_summary_json={"steps": _STEPS},
         created_by=uuid.uuid4(),

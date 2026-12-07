@@ -48,7 +48,7 @@ def _version(db, deliverable: Deliverable, rev: str) -> DeliverableVersion:
         deliverable_id=deliverable.deliverable_id,
         rev=rev,
         version_purpose="ISSUED_FOR_CONSTRUCTION",
-        description=f"版本 {rev}",
+        version_description=f"版本 {rev}",
         record_snapshot_json={},
         signature_summary_json={},
     )

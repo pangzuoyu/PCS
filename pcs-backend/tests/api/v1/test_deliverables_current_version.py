@@ -100,7 +100,7 @@ async def _make_version(
         deliverable_id=deliverable_id,
         rev=rev,
         version_purpose="ISSUED_FOR_CONSTRUCTION",
-        description=f"Rev {rev}",
+        version_description=f"Rev {rev}",
         record_snapshot_json={},
         signature_summary_json={},
     )

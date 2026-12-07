@@ -59,11 +59,14 @@ __all__ = [
     "ALPHA_PURPOSES",
     "FORMAL_PURPOSES",
     "INFO_MARKER",
-    "RevisionSequenceError",
+    "InvalidRevCodeError",
     "RevCode",
+    "RevNotInSequenceError",
+    "RevisionSequenceError",
     "is_alpha_purpose",
     "next_rev",
     "parse_rev",
+    "validate_manual_rev",
 ]
 
 
@@ -112,6 +115,14 @@ ALPHA_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 class RevisionSequenceError(ValueError):
     """rev 序列算不出来（目的非法 / 字母段溢出 / rev 串无法解析）。"""
+
+
+class InvalidRevCodeError(RevisionSequenceError):
+    """手动指定的版本代码**语法非法**（⇒ 409 `VERSION_CODE_INVALID`）。"""
+
+
+class RevNotInSequenceError(RevisionSequenceError):
+    """手动指定的版本代码**不在有效序列内**（⇒ 409 `VERSION_CODE_NOT_IN_SEQUENCE`）。"""
 
 
 @dataclass(frozen=True)
@@ -252,3 +263,141 @@ def _with_special(stage_code: str, special_suffixes: Sequence[str]) -> str:
         if suffix:
             return f"{stage_code}{suffix}"
     return stage_code
+
+
+# ---------------------------------------------------------------------------
+# 版本代码校验器（SUP-004 §3.2「手动指定」+ §5.1「版本代码校验器」）
+# ---------------------------------------------------------------------------
+#
+# ⚠️ **口径是本批自定的**（SPEC 只写「必须在有效序列内」⇒ 没给判据）⇒
+# ⇒ ⇒ ⇒ 我裁三条（其余一切据此实现）：
+#
+# 1. **段必须与版本目的匹配** —— 开发类目的 ⇒ 字母段（`A`/`B`/`1A`）；
+#    正式类 / 竣工类目的 ⇒ **纯数字段**；信息参考目的 ⇒ 必须带 `-INFO`
+#    且 base **等于当前版本**（SPEC §3.2：信息参考「不改变版本号」）；
+# 2. **允许跳号，不允许重复或回退** —— 数字段 ≥ 下一个可用号；
+#    字母段 ≥ 自动序列的下一个字母（⇒ 可手动指定 `C` 跳过 `B`）；
+# 3. **特殊后缀必须与项目配置一致** —— 项目配了 `["R"]` ⇒ 手动代码要带 `R`
+#    （解析时后缀已被剥离 ⇒ 段判据自动兜住这条）⇒ 没配 ⇒ 带后缀的写法
+#    会被当成 `1X`（数字+尾字母）⇒ 与正式类目的「纯数字段」判据冲突 ⇒ 被拒。
+
+
+def validate_manual_rev(
+    current_rev: str,
+    existing_revs: Sequence[str],
+    *,
+    version_purpose: str,
+    requested: str,
+    special_suffixes: Sequence[str] = (),
+) -> str:
+    """校验**手动指定**的版本代码，返回校验后的值（去掉首尾空白）。
+
+    Args:
+        current_rev: 交付物当前的 rev（`'0'` = 草稿位 = 还没发过版）。
+        existing_revs: 该交付物**全部**历史版本行的 rev。
+        version_purpose: 本次签发的版本目的（13 值词表之一）。
+        requested: 用户手动指定的版本代码。
+        special_suffixes: 项目级特殊后缀（如 `["R"]`）。
+
+    Raises:
+        InvalidRevCodeError: 语法非法（空 / 不是合法形状 / 字母段不是单字母）。
+        RevNotInSequenceError: 不在有效序列内（已用 / 段与目的不符 / 回退）。
+
+    ⚠️ **本函数是纯函数**（不碰 DB）⇒ ⇒ ⇒ 与 `next_rev` 同层 ⇒ ⇒ ⇒
+    service 层只负责取数 + 把异常翻译成错误码。
+    """
+    raw = (requested or "").strip()
+    if not raw:
+        raise InvalidRevCodeError("版本代码不能为空")
+
+    code = parse_rev(raw, special_suffixes=special_suffixes)
+    if code.stage == "UNKNOWN":
+        raise InvalidRevCodeError(
+            f"版本代码 {raw!r} 不是合法的版本代码形状"
+            "（合法形状：1 / 2 / A / B / 1A / 1-INFO）"
+        )
+
+    used = set(existing_revs) | {current_rev or ""}
+    if raw in used:
+        raise RevNotInSequenceError(f"版本代码 {raw} 已被使用")
+
+    cur = current_rev or ""
+    cur_base = cur[: -len(INFO_MARKER)] if cur.endswith(INFO_MARKER) else cur
+
+    # ---- 段 ↔ 目的 ------------------------------------------------------
+    if version_purpose == INFORMATION_ONLY_PURPOSE:
+        if not code.info:
+            raise RevNotInSequenceError(
+                f"信息参考版的版本代码必须带 {INFO_MARKER} 标记"
+            )
+        if raw[: -len(INFO_MARKER)] != cur_base:
+            raise RevNotInSequenceError(
+                f"信息参考版不改变版本号 ⇒ 版本代码必须是 {cur_base}{INFO_MARKER}"
+            )
+        return raw
+
+    if is_alpha_purpose(version_purpose):
+        if code.stage not in ("ALPHA", "NUM_ALPHA"):
+            raise RevNotInSequenceError(
+                "开发类版本目的（A/B/C 字母版）必须使用字母版版本代码"
+            )
+        if code.stage == "ALPHA" and len(code.alpha or "") != 1:
+            raise InvalidRevCodeError(
+                f"字母版版本代码只能是单个字母（收到 {raw!r}）"
+            )
+    elif code.stage != "NUM":
+        raise RevNotInSequenceError(
+            "正式类 / 竣工类版本目的必须使用纯数字版本代码"
+        )
+
+    # ---- 不早于自动序列的下一个 ------------------------------------------
+    high = _numeric_high_water(existing_revs, special_suffixes=special_suffixes)
+    auto = next_rev(
+        cur,
+        existing_revs,
+        version_purpose=version_purpose,
+        special_suffixes=special_suffixes,
+    )
+    auto_code = parse_rev(auto, special_suffixes=special_suffixes)
+
+    if code.stage == "NUM":
+        # ⚠️ **带特殊后缀的**（如 `1R`）的 base = 当前正式号 ⇒ 允许等于高水位
+        # ⇒ ⇒ ⇒ 无后缀的纯数字必须**严格大于**高水位（否则会撞已有正式版）
+        floor = high if code.special else high + 1
+        if (code.numeric or 0) < floor:
+            raise RevNotInSequenceError(
+                f"版本代码 {raw} 早于下一个可用版本号 {floor}"
+            )
+        return raw
+
+    if code.stage == "ALPHA":
+        if (code.alpha or "") not in ALPHA_LETTERS:
+            raise InvalidRevCodeError(
+                f"字母版版本代码 {raw!r} 不是有效的开发段字母"
+            )
+        auto_alpha = auto_code.alpha if auto_code.alpha else "A"
+        if auto_alpha not in ALPHA_LETTERS:
+            auto_alpha = "A"
+        if ALPHA_LETTERS.index(code.alpha or "A") < ALPHA_LETTERS.index(auto_alpha):
+            raise RevNotInSequenceError(
+                f"版本代码 {raw} 早于下一个可用开发段版本 {auto}"
+            )
+        return raw
+
+    # NUM_ALPHA（`1A` / `2B` …）
+    if (code.alpha or "") not in ALPHA_LETTERS:
+        raise InvalidRevCodeError(
+            f"版本代码 {raw!r} 的字母后缀不是有效的开发段字母"
+        )
+    if (code.numeric or 0) < high:
+        raise RevNotInSequenceError(
+            f"版本代码 {raw} 的数字段早于最后一个正式版本号 {high}"
+        )
+    auto_alpha = auto_code.alpha if auto_code.alpha else "A"
+    if auto_alpha not in ALPHA_LETTERS:
+        auto_alpha = "A"
+    if ALPHA_LETTERS.index(code.alpha or "A") < ALPHA_LETTERS.index(auto_alpha):
+        raise RevNotInSequenceError(
+            f"版本代码 {raw} 的字母后缀早于下一个可用开发段版本 {auto}"
+        )
+    return raw

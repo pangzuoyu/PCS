@@ -105,7 +105,7 @@ async def _version(
         deliverable_id=deliverable.deliverable_id,
         rev="1",
         version_purpose="ISSUED_FOR_CONSTRUCTION",
-        description="v1",
+        version_description="v1",
         record_snapshot_json={"record_count": 0},
         signature_summary_json={"steps": []},
     )

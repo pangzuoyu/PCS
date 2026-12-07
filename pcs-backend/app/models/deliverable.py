@@ -168,7 +168,13 @@ class DeliverableVersion(TimestampMixin, Base):
     )
     rev: Mapped[str] = mapped_column(String(20))
     version_purpose: Mapped[str] = mapped_column(String(40))
-    description: Mapped[str] = mapped_column(Text)
+    # ⚠️ **批 J 改名**（D-6）：`description` ⇒ `version_description`
+    # ⇒ ⇒ ⇒ 对齐 SUP-004 §4.3（版本表承载版本快照 · 字段名 `version_description`）
+    # ⇒ ⇒ ⇒ 与**交付物侧**的 `deliverables.version_description`（批 I 加的）同名
+    # ⇒ ⇒ ⇒ 两张表的同名字段终于说同一种话。
+    # ⚠️ **列宽保持 `Text`**（不收窄到 SPEC 的 200）⇒ ⇒ ⇒ 存量数据可能超长
+    # ⇒ ⇒ ⇒ 收窄 = 破坏性类型变更 ⇒ ⇒ ⇒ 差异登记在 SPEC 修订文档里。
+    version_description: Mapped[str] = mapped_column(Text)
     record_snapshot_json: Mapped[dict] = mapped_column(JSONB, comment="记录ID+哈希汇总")
     signature_summary_json: Mapped[dict] = mapped_column(JSONB)
     customer_approval_date: Mapped[date | None] = mapped_column(Date)

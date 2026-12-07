@@ -125,7 +125,7 @@ async def _issued(
         deliverable_id=deliverable.deliverable_id,
         rev="1",
         version_purpose="ISSUED_FOR_CONSTRUCTION",
-        description="签发版本",
+        version_description="签发版本",
         record_snapshot_json={"record_count": 0},
         signature_summary_json={"matrix_id": str(matrix.matrix_id), "steps": []},
         created_by=submitter_id if submitter_id is not None else uuid.uuid4(),
