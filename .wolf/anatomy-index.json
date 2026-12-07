@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-07T19:18:18.234Z",
-    "fileCount": 1728,
+    "lastScanned": "2026-12-07T19:31:08.102Z",
+    "fileCount": 1729,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "6eabfeb6d7fe0e61f4cb1b1cd6a09da7168ab1ccb32947dcb531783e57ba5e4d",
-    "storeUpdatedAt": "2026-12-07T19:18:18.249Z",
-    "rootHash": "d7e30cbfa5f937f0"
+    "renderedHash": "8525cb8300f3cec4b764f7b715b7cdf4dd8f33fd642cc278046a790b92a2995d",
+    "storeUpdatedAt": "2026-12-07T19:31:08.116Z",
+    "rootHash": "809db1365d4f3938"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -62905,11 +62905,11 @@
     },
     "docs/superpowers/plans/2026-12-08-batch-j-remaining-debts.md": {
       "description": "批 J —— 解决批 I 遗留 + 跨批残余（TODO-245 / 246 / 247 / 258）",
-      "tokens": 1999,
-      "hash": "963072b142879f1a",
-      "size": 12161,
-      "mtimeMs": 1796670198055.589,
-      "updatedAt": "2026-12-07T19:03:18.106Z",
+      "tokens": 2009,
+      "hash": "4c37947bf74db3c3",
+      "size": 12226,
+      "mtimeMs": 1796671864763.127,
+      "updatedAt": "2026-12-07T19:31:04.813Z",
       "source": "hook"
     },
     "pcs-backend/alembic/versions/p10_013_version_sequence_flags_and_version_description.py": {
@@ -63586,6 +63586,15 @@
       "size": 3817,
       "mtimeMs": 1796670172147.5342,
       "updatedAt": "2026-12-07T19:02:52.197Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-j.md": {
+      "description": "QA 报告 · PCS 后端 · 批 J（解决批 I 遗留 + 跨批残余）",
+      "tokens": 1962,
+      "hash": "524ef159907893a0",
+      "size": 11717,
+      "mtimeMs": 1796671868051.2935,
+      "updatedAt": "2026-12-07T19:31:08.102Z",
       "source": "hook"
     }
   }

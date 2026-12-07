@@ -90,8 +90,9 @@ cd pcs-frontend && npm run typecheck && npm run lint && npm run test
 | **J-7** | `.inp` 压力单位从 `DIMENSION … STDPRES=` 推导（5 个单位 + 容差 0.5%）· 缺声明 ⇒ 回落 kPa **+ 警告** | `app/services/proii_parser.py` |
 | **J-8** | TODO-245/246/247/258 **闭**（台账 + 归档）· D-4 登记为**已知限制** · SPEC 修订登记（§5）· QA 报告 | `TODOS.md` · `docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` |
 
-**新增测试**：后端 **49 例**（`p10_013` 迁移 9 · PRO/II 压力单位 13 · commit 拒 BLOCK 5 ·
-冲突契约债 12 · `validate_manual_rev` 16 ⇒ 合计 55，其中迁移/压力/闸/契约为新增 39 + 序列器新增 16）
+**新增测试**：后端 **65 例**（`p10_013` 迁移 9 · PRO/II 压力单位 13 · commit 拒 BLOCK 5 ·
+冲突契约债 12 · 版本序列契约 12 · `validate_manual_rev` +14）
+⇒ ⚠️ **65 = 默认车道 6636 − 批 I 的 6571** ⇒ ⇒ ⇒ **与车道增量逐例对齐**（不是估的）
 ⇒ 前端 **3 例**（`version_description` 请求体 · `rev` 传/不传 · `-INFO` 标记）。
 
 ### 与计划的**偏差**（⚠️ 逐条登记）
