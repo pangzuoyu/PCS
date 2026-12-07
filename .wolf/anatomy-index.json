@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-07T05:07:49.346Z",
-    "fileCount": 1680,
+    "lastScanned": "2026-12-07T07:32:03.347Z",
+    "fileCount": 1686,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d6b4df211f1649c8d6eae24b84d6c9a46cf50e5e3bd44a34e9bba2baed2b8706",
-    "storeUpdatedAt": "2026-12-07T05:07:49.360Z",
-    "rootHash": "c05e194f5f2a8c8c"
+    "renderedHash": "595ea3682ed77c5edf5cf4a16345dd6d73d824d23258ecc58b52385673dc7f18",
+    "storeUpdatedAt": "2026-12-07T07:32:03.361Z",
+    "rootHash": "b36224d97fa0fb1c"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -1086,11 +1086,11 @@
     },
     "docs/adr/README.md": {
       "description": "Project documentation",
-      "tokens": 750,
-      "hash": "835579bbbea00e1b",
-      "size": 5280,
-      "mtimeMs": 1796035320656.9192,
-      "updatedAt": "2026-11-30T10:42:00.711Z",
+      "tokens": 870,
+      "hash": "83fe38eb815a6de0",
+      "size": 6092,
+      "mtimeMs": 1796628451950.9468,
+      "updatedAt": "2026-12-07T07:27:32.000Z",
       "source": "hook"
     },
     "docs/adr/signatures/0028-acceptance-resolution.md": {
@@ -12356,11 +12356,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 26259,
-      "hash": "db11a8b5ff1dfde6",
-      "size": 172552,
-      "mtimeMs": 1796564832469.0325,
-      "updatedAt": "2026-12-06T13:47:12.523Z",
+      "tokens": 27603,
+      "hash": "ca19ed7eaf61f7cc",
+      "size": 181337,
+      "mtimeMs": 1796628510543.089,
+      "updatedAt": "2026-12-07T07:28:30.594Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -22005,11 +22005,11 @@
     },
     "pcs-backend/app/services/change_notice_service.py": {
       "description": "ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。",
-      "tokens": 11260,
-      "hash": "ca5610326dcc4a28",
-      "size": 48433,
-      "mtimeMs": 1796617855866.7961,
-      "updatedAt": "2026-12-07T04:30:55.917Z",
+      "tokens": 12014,
+      "hash": "ce6b99bb24b41695",
+      "size": 51742,
+      "mtimeMs": 1796628199313.364,
+      "updatedAt": "2026-12-07T07:23:19.363Z",
       "source": "hook",
       "symbols": [
         {
@@ -22030,8 +22030,8 @@
           "name": "ChangeNoticeService",
           "kind": "class",
           "startLine": 79,
-          "endLine": 1073,
-          "tokens": 10632
+          "endLine": 1140,
+          "tokens": 11386
         }
       ]
     },
@@ -37974,33 +37974,33 @@
     },
     "pcs-frontend/src/mocks/changeNotices.ts": {
       "description": "变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。",
-      "tokens": 1166,
-      "hash": "e20619b94aa05090",
-      "size": 4553,
-      "mtimeMs": 1793012666599.5657,
-      "updatedAt": "2026-10-26T11:04:26.647Z",
+      "tokens": 2150,
+      "hash": "1574ad748be1f4f1",
+      "size": 8682,
+      "mtimeMs": 1796628240588.5476,
+      "updatedAt": "2026-12-07T07:24:00.640Z",
       "source": "hook",
       "symbols": [
         {
           "name": "isAuthed",
           "kind": "fn",
-          "startLine": 31,
-          "endLine": 34,
+          "startLine": 46,
+          "endLine": 49,
           "tokens": 30
         },
         {
           "name": "currentStatus",
           "kind": "fn",
-          "startLine": 35,
-          "endLine": 38,
+          "startLine": 50,
+          "endLine": 53,
           "tokens": 40
         },
         {
           "name": "action",
           "kind": "fn",
-          "startLine": 39,
-          "endLine": 114,
-          "tokens": 845
+          "startLine": 54,
+          "endLine": 204,
+          "tokens": 1662
         }
       ]
     },
@@ -61156,6 +61156,129 @@
       "mtimeMs": 1796620069289.4983,
       "updatedAt": "2026-12-07T05:07:49.346Z",
       "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-07-todo-250-lock-order-adr.md": {
+      "description": "批 F —— TODO-250（锁序落 ADR）+ 统一「已关闭」口径为 409",
+      "tokens": 673,
+      "hash": "097692367d6ae032",
+      "size": 4613,
+      "mtimeMs": 1796628079825.9934,
+      "updatedAt": "2026-12-07T07:21:19.877Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/services/test_change_notice_cancel_status_codes.py": {
+      "description": "作废变更单的**报错口径**（批 F · 用户裁决「统一成 409」）。",
+      "tokens": 1774,
+      "hash": "2dcbe6a0eb4974e0",
+      "size": 7075,
+      "mtimeMs": 1796628581689.113,
+      "updatedAt": "2026-12-07T07:29:41.756Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_matrix",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 70,
+          "tokens": 159
+        },
+        {
+          "name": "_notice",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 122,
+          "tokens": 429
+        },
+        {
+          "name": "test_cancel_without_any_notice_returns_404",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 144,
+          "tokens": 193
+        },
+        {
+          "name": "test_cancel_of_an_already_closed_notice_returns_409",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 177,
+          "tokens": 305
+        },
+        {
+          "name": "test_an_old_closed_notice_does_not_block_cancelling_the_open_one",
+          "kind": "fn",
+          "startLine": 178,
+          "endLine": 217,
+          "tokens": 352
+        }
+      ]
+    },
+    "pcs-frontend/tests/mocks/change_notice_cancel.test.ts": {
+      "description": "MSW 变更单 mock 的**作废报错口径**（批 F · 用户裁决「统一成 409」）。",
+      "tokens": 869,
+      "hash": "1b86d801f40fd025",
+      "size": 3674,
+      "mtimeMs": 1796628358859.425,
+      "updatedAt": "2026-12-07T07:25:58.908Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "makeRecordChanged",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 47,
+          "tokens": 85
+        },
+        {
+          "name": "createNotice",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 55,
+          "tokens": 75
+        },
+        {
+          "name": "cancel",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 98,
+          "tokens": 395
+        }
+      ]
+    },
+    "docs/adr/0053-deliverable-row-lock-order.md": {
+      "description": "ADR-0053：交付物行锁的**锁序**与**行锁使用规约**",
+      "tokens": 1177,
+      "hash": "2e1a8b9e2a818574",
+      "size": 7759,
+      "mtimeMs": 1796628431536.258,
+      "updatedAt": "2026-12-07T07:27:11.585Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-250-batch-f.md": {
+      "description": "QA 报告 · PCS 后端 · 批 F（TODO-250 · 锁序落 ADR + 统一 409 口径）",
+      "tokens": 876,
+      "hash": "9a842665a73a374f",
+      "size": 5204,
+      "mtimeMs": 1796628659601.116,
+      "updatedAt": "2026-12-07T07:30:59.653Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/add_bugs_batch_f.py": {
+      "description": "把批 F（TODO-250）的 1 条 bug 追加进 .wolf/buglog.json。",
+      "tokens": 742,
+      "hash": "a57145e21e89ce3e",
+      "size": 3370,
+      "mtimeMs": 1796628723296.3494,
+      "updatedAt": "2026-12-07T07:32:03.347Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 62,
+          "tokens": 662
+        }
+      ]
     }
   }
 }

@@ -8563,6 +8563,24 @@
         "atomicity",
         "todo-249"
       ]
+    },
+    {
+      "id": "bug-2295",
+      "timestamp": "2026-12-07T15:40:00+08:00",
+      "severity": "medium",
+      "error_message": "作废一张**已关闭**的变更单 ⇒ ⇒ ⇒ 报 404 `CHANGE_NOTICE_NOT_FOUND`（「没有这样的单」）⇒ ⇒ ⇒ 而撞上**竞态窗口**（探针说开着、锁定后被关掉）报 409 `CHANGE_NOTICE_ALREADY_CLOSED` ⇒ ⇒ ⇒ **同一件事、两个错误码** ⇒ ⇒ ⇒ 用户 / 前端要记两套口径",
+      "file": "pcs-backend/app/services/change_notice_service.py",
+      "root_cause": "`cancel_change_notice` 的探针 `_find_open_notice_for_record` **只找开着**的单（DRAFT / PENDING）⇒ ⇒ ⇒ 「本来就已关闭」与「从来没有」在探针处**都**是 None ⇒ ⇒ ⇒ 两条路都落到 404 ⇒ ⇒ ⇒ 而批 E 新加的「锁后重判」那条路是 409 ⇒ ⇒ ⇒ ⇒ **口径分裂的根因 = 探针只表达「开着 / 不开着」，不表达「为什么没有」**",
+      "fix": "① 探针返回 None 时**再查一次**「已关闭的变更单」（新增 `_find_closed_notice_for_record` ⇒ 同 join + `sign_status IN (APPROVED, OBSOLETE)` + `ORDER BY created_at DESC LIMIT 1`）⇒ 找到 ⇒ **409 `CHANGE_NOTICE_ALREADY_CLOSED`**（与竞态窗口**同一个码**）⇒ 找不到 ⇒ 仍 **404 `CHANGE_NOTICE_NOT_FOUND`**（真·不存在）⇒ ⇒ ⇒ **契约零变化**（两个码早已注册 ⇒ OpenAPI schema 不变）；② ⚠️ 补查**不加锁** ⇒ ⇒ ⇒ 它**只做报错分类、不写** ⇒ ⇒ ⇒ 无交错风险；③ 前端 mock 跟随（新增 `closedNotices` 表 ⇒ 已作废再 cancel 返 409 · 新单取代旧单时清标记）⇒ ⇒ ⇒ 与后端同形；④ 同批**新建 ADR-0053**（锁序与行锁使用规约 · TODO-250）⇒ ⇒ ⇒ 口径与锁序两条长期决策都从「只活在 docstring」升格为 ADR",
+      "fix_commit": "a4232b6",
+      "tags": [
+        "deliverable",
+        "change-notice",
+        "error-code",
+        "contract",
+        "mock-drift",
+        "todo-250"
+      ]
     }
   ]
 }

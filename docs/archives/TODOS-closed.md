@@ -6151,3 +6151,48 @@ P8 报表模板域预留**（spec P8:713/731）⇒ ⇒ ⇒ **一个码两个域*
 
 ⚠️ **本条关闭后的残留**：`issue` 的**前置闸缺失**（APPROVED → PENDING）
 ⇒ ⇒ ⇒ 登记 **TODO-252**（**不是竞态**，是单请求内的逻辑洞 ⇒ ⇒ ⇒ 本批不修）。
+
+## TODO-250: 锁序 **D → V → 记录行** 只在本仓成立 ⇒ ⇒ ⇒ **没有 ADR/文档**记录 ⇒ ⇒ ⇒ 未来新增加锁点可能成环 ✅ 已闭（2026-12-07 · 批 F · 用户裁决「落 ADR」）
+
+
+**证据**（2026-12-07 · 批 D 实测）：
+- 批 D 引入**第 5 个**加锁点（`deliverables` 行）⇒ ⇒ ⇒ 确立锁序
+  **Deliverable → DeliverableVersion → 记录行**（父先子先）；
+- ⚠️ 这条顺序**只写在代码 docstring + `cerebrum.md`** 里 ⇒ ⇒ ⇒
+  **没有 ADR、没有 `docs/architecture/` 的锁序约定** ⇒ ⇒ ⇒
+  将来谁在别处加第 6 个锁点，**没人告诉他要遵守这条** ⇒ ⇒ ⇒ 可能**成环**；
+- ⇒ ⇒ ⇒ 本批**只写一句 docstring**（裁决：不新建 ADR）⇒ ⇒ ⇒ 登记本条。
+
+**建议**：① 新建一条 ADR（或 `docs/architecture/lock-order.md`）记录
+**全仓加锁点清单 + 顺序 + 「新增加锁点必须遵守」的规矩**；
+② 或把「加锁点清单」做成**可测的棘轮**（AST 扫 `apply_row_lock` 的调用点 ⇒
+断言它们的锁序与清单一致）⇒ ⇒ ⇒ 顺序被改 ⇒ 测试红。
+
+### 本批做了什么（2026-12-07 · 批 F）
+
+**用户裁决（2026-12-07）**：① 锁序**落 ADR**；② 「已关闭」与「竞态窗口」的报错口径**统一成 409**。
+
+① **新建 ADR-0053**（`docs/adr/0053-deliverable-row-lock-order.md`）⇒ ⇒ ⇒ 四条决策：
+   - **D1 锁序 = 父先子先**：`Deliverable → DeliverableVersion → 记录当前行`；`Deliverable → DocNoSequence`（取号）
+     ⇒ ⇒ ⇒ 含**无环的证明义务**（新增加锁点必须列出新增的边并证明无环）；
+   - **D2 铁律 C-1**：`with_for_update()` 必须同时带 `populate_existing=True` ⇒ 唯一合法入口 `app/db/locking.py::apply_row_lock`
+     ⇒ ⇒ ⇒ 强制手段 = 架构棘轮 `test_no_hand_rolled_for_update.py`；
+   - **D3 「探针 → 判 → 写同一行」**：判据行必须**自己**被锁 + **锁后重判**
+     ⇒ ⇒ ⇒ 只加锁不重判 = 白锁 · 只重读不加锁 = 窗口还在；**共享写者不得内部加锁**；
+   - **D4 写点集合必须显式登记**（AST 棘轮 R1/R2/R3）。
+② **口径统一成 409**（用户裁决）⇒ ⇒ ⇒ `cancel_change_notice` 探针说「没有开着的单」时：
+   - 有单但**已关闭**（APPROVED / OBSOLETE）⇒ ⇒ ⇒ **409 `CHANGE_NOTICE_ALREADY_CLOSED`**
+     （新增 `_find_closed_notice_for_record` ⇒ **只做诊断、不写** ⇒ 无交错风险）；
+   - **从来没有**单 ⇒ ⇒ ⇒ 仍 **404 `CHANGE_NOTICE_NOT_FOUND`**（真·不存在 ⇒ 不砍）。
+   ⇒ ⇒ ⇒ **契约零变化**（两个码都已注册 ⇒ OpenAPI schema 不变 ⇒ 不滚 baseline）。
+③ **前端 mock 跟随**（`src/mocks/changeNotices.ts`）⇒ 新增 `closedNotices` 表 ⇒ 已作废的单再 cancel 返 **409**
+   ⇒ 新单**取代**旧单时清标记 ⇒ ⇒ ⇒ 与后端「只认当前开着的单」同形。
+④ **测试**：后端 **+4 例**（404 从来没有 · 409 已关闭（APPROVED/OBSOLETE 两参）· 409 且**状态不变** ·
+   **旧单已关闭 + 新单开着 ⇒ 仍能作废新单**）· 前端 **+3 例**（RF-1/2/3）
+   ⇒ ⇒ ⇒ **变异自证**：后端把 409 改回 404 ⇒ 2 例红 · 前端把 409 码改错 ⇒ RF-1 红 ⇒ 还原后全绿。
+
+⚠️ **本条关闭后的残留**：
+- **TODO-253** 🟡 `close_on_approved` 读**记录行不加锁** ⇒ ⇒ ⇒ **ADR-0053 明写「本 ADR 不宣称该路径已合规」**；
+- **TODO-254** 🟡 `deliverable_versions` 无 `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ DB 层无兜底；
+- **ADR ↔ 棘轮可能漂移** ⇒ ⇒ ⇒ ADR 里明写「**先改棘轮（让它红）⇒ 再改实现 ⇒ 最后更新 ADR**」；
+- **队列消费者 / 定时任务持锁** ⇒ ⇒ ⇒ 必须**修订 ADR-0053**（本文只覆盖同步请求内的事务）。
