@@ -5202,3 +5202,66 @@
 | 22:28 | Edited pcs-backend/tests/architecture/test_ws_receive_must_be_bounded.py | added error handling | ~52 |
 | 22:34 | Edited docs/superpowers/plans/2026-12-07-batch-h-residuals.md | expanded (+63 lines) | ~575 |
 | 22:36 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-batch-h.md | — | ~2214 |
+| 23:32 | Created docs/superpowers/plans/2026-12-07-batch-i-version-sequence.md | — | ~1890 |
+| 23:32 | Created pcs-backend/app/services/revision_sequence.py | — | ~2154 |
+| 23:33 | Edited pcs-backend/app/services/deliverable_service.py | modified _next_rev() | ~65 |
+| 23:33 | Edited pcs-backend/app/services/deliverable_service.py | 20→25 lines | ~255 |
+| 23:33 | Edited pcs-backend/app/services/deliverable_service.py | modified from_project() | ~425 |
+| 23:33 | Edited pcs-backend/app/services/deliverable_service.py | modified _project_sequence_config() | ~132 |
+| 23:33 | Edited pcs-backend/app/services/deliverable_service.py | expanded (+10 lines) | ~115 |
+| 23:33 | Edited pcs-backend/app/services/deliverable_service.py | modified is_alpha_purpose() | ~530 |
+| 23:33 | Edited pcs-backend/app/services/deliverable_service.py | 1→6 lines | ~46 |
+| 23:33 | Edited pcs-backend/app/services/deliverable_service.py | 6→2 lines | ~30 |
+| 23:33 | Edited pcs-backend/app/services/deliverable_service.py | added 1 import(s) | ~27 |
+| 23:34 | Edited pcs-backend/app/services/deliverable_service.py | 3→2 lines | ~35 |
+| 23:34 | Edited pcs-backend/app/models/project.py | expanded (+12 lines) | ~206 |
+| 23:34 | Edited pcs-backend/app/models/deliverable.py | expanded (+11 lines) | ~186 |
+| 23:34 | Created pcs-backend/alembic/versions/p10_012_version_sequence_config_and_description.py | — | ~834 |
+| 23:35 | Edited pcs-backend/app/services/project_template_service.py | 8→12 lines | ~158 |
+| 23:35 | Edited pcs-backend/app/schemas/project_template.py | modified VersionSequenceConfig() | ~230 |
+| 23:35 | Edited pcs-backend/app/schemas/project_template.py | added 1 import(s) | ~32 |
+| 23:35 | Edited pcs-backend/app/schemas/deliverable.py | 7→8 lines | ~83 |
+| 23:35 | Edited pcs-backend/app/schemas/deliverable.py | expanded (+6 lines) | ~106 |
+| 23:35 | Edited pcs-backend/app/services/deliverable_service.py | 3→8 lines | ~127 |
+| 23:35 | Edited pcs-backend/app/services/change_notice_service.py | expanded (+12 lines) | ~172 |
+| 23:45 | Edited pcs-backend/app/services/deliverable_service.py | modified and() | ~538 |
+| 23:45 | Edited pcs-backend/app/services/deliverable_service.py | modified _matrix_requires_customer_approval() | ~189 |
+| 23:46 | Edited pcs-backend/app/services/deliverable_service.py | expanded (+6 lines) | ~126 |
+| 23:46 | Edited pcs-backend/app/services/revision_sequence.py | inline fix | ~16 |
+| 23:47 | Created pcs-backend/tests/services/test_revision_sequence.py | — | ~1960 |
+| 23:48 | Created pcs-backend/tests/services/test_deliverable_version_sequence_batch_i.py | — | ~4323 |
+| 23:49 | Edited pcs-backend/app/services/revision_sequence.py | modified is_alpha_purpose() | ~257 |
+| 23:49 | Edited pcs-backend/app/services/revision_sequence.py | 12→16 lines | ~150 |
+| 23:49 | Edited pcs-backend/tests/services/test_revision_sequence.py | modified test_parse_special_suffix_only_when_configured() | ~86 |
+| 23:49 | Created pcs-backend/tests/services/test_change_notice_void_note.py | — | ~1272 |
+| 23:49 | Edited pcs-backend/tests/services/test_change_notice_void_note.py | modified test_cancel_leaves_no_new_version_row() | ~248 |
+| 23:49 | Edited pcs-backend/tests/services/test_change_notice_void_note.py | added 1 import(s) | ~28 |
+| 23:49 | Edited pcs-backend/tests/api/v1/test_deliverable_customer_approval_proxy.py | modified test_records_approval_date_on_the_version_row() | ~287 |
+| 23:50 | Created pcs-backend/tests/alembic/test_p10_012_version_sequence_config_and_description.py | — | ~1563 |
+| 23:50 | Edited pcs-backend/tests/alembic/test_p10_012_version_sequence_config_and_description.py | modified _column_name() | ~285 |
+| 23:50 | Edited pcs-backend/tests/alembic/test_p10_012_version_sequence_config_and_description.py | 3→3 lines | ~51 |
+| 23:50 | Edited pcs-backend/tests/schemas/test_project_template_schema.py | modified test_version_sequence_config_skip_alpha() | ~277 |
+| 23:50 | Edited pcs-backend/tests/schemas/test_project_template_schema.py | 1→3 lines | ~33 |
+| 23:50 | Edited pcs-backend/app/services/project_template_service.py | inline fix | ~35 |
+| 23:51 | Edited pcs-backend/tests/api/v1/test_project_wizard_api.py | modified _template_config() | ~224 |
+| 23:51 | Edited pcs-backend/tests/api/v1/test_project_wizard_api.py | modified _make_template() | ~186 |
+| 23:51 | Edited pcs-backend/tests/api/v1/test_project_wizard_api.py | modified test_apply_template_is_idempotent() | ~24 |
+| 23:51 | Edited pcs-backend/tests/api/v1/test_project_wizard_api.py | modified test_apply_template_writes_version_sequence_config() | ~330 |
+| 23:51 | Edited pcs-backend/tests/api/v1/test_project_wizard_api.py | modified test_apply_template_is_idempotent() | ~33 |
+| 23:52 | Edited pcs-backend/app/services/deliverable_service.py | removed 48 lines | ~38 |
+| 23:52 | Edited pcs-backend/app/services/deliverable_service.py | modified is_alpha_purpose() | ~581 |
+| 23:52 | Edited pcs-backend/tests/services/test_deliverable_version_sequence_batch_i.py | modified test_special_suffix_is_applied_to_rev() | ~369 |
+| 23:52 | Edited pcs-backend/tests/services/test_deliverable_version_sequence_batch_i.py | expanded (+6 lines) | ~222 |
+| 00:02 | Created docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md | — | ~1477 |
+| 00:02 | Edited docs/revision-sequence-gap-analysis.md | "_next_rev" → "app/services/revision_seq" | ~49 |
+| 00:27 | Edited pcs-backend/tests/api/v1/test_deliverable_issue.py | modified test_second_purpose_gets_rev_two() | ~537 |
+| 00:32 | Edited pcs-backend/app/services/revision_sequence.py | 2→2 lines | ~23 |
+| 00:32 | Edited pcs-backend/app/services/project_template_service.py | inline fix | ~27 |
+| 00:32 | Edited pcs-backend/tests/services/test_revision_sequence.py | 2→2 lines | ~46 |
+| 00:33 | Edited pcs-backend/tests/services/test_revision_sequence.py | 2→2 lines | ~42 |
+| 00:38 | Edited pcs-backend/alembic/versions/p10_012_version_sequence_config_and_description.py | added 1 import(s) | ~63 |
+| 00:38 | Edited pcs-backend/alembic/versions/p10_012_version_sequence_config_and_description.py | modified upgrade() | ~348 |
+| 00:44 | Edited pcs-backend/tests/alembic/test_p10_012_version_sequence_config_and_description.py | modified test_migration_docstring_cites_the_spec() | ~920 |
+| 00:44 | Edited pcs-backend/tests/alembic/test_p10_012_version_sequence_config_and_description.py | modified test_migration_uses_sa_column_not_op_column() | ~172 |
+| 00:46 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-i.md | — | ~1886 |
+| 00:59 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-i.md | inline fix | ~39 |
