@@ -653,9 +653,27 @@ def _rule_prx_v03(ctx: ProiiRuleContext, report: ConflictReport) -> None:
     ⚠️ **逐单元一条冲突**（批 J · TODO-246）⇒ ⇒ ⇒ `unit_id` 能填上
     ⇒ ⇒ ⇒ 客户端可直接定位到「哪个单元对不上」（此前是**一条聚合冲突**
     ⇒ ⇒ ⇒ `unit_id` 只能为空）。
+
+    ⚠️ **批 K（K-4）**：此前「`.out` 一条单元都没有」⇒ ⇒ ⇒ **整段静默跳过**
+    ⇒ ⇒ ⇒ 「`.inp` 有单元而 `.out` 一条没有」**判不出来**（缺口不可见）
+    ⇒ ⇒ ⇒ 现在**报一条 WARN**（缺口可见）⇒ ⇒ ⇒ 级别仍是 WARN（**不拦入库**）。
+    ⇒ ⇒ ⇒ 但**没有 `.out` 文件**（`out_text` 为空）⇒ ⇒ ⇒ 合法跳过（不是缺口）。
     """
     out_units = ctx.out("unit_summary_index") or {}
     if not out_units:
+        if not ctx.out_text:
+            # 没有 `.out` 文件 ⇒ 无从核对 ⇒ **不是缺口** ⇒ 跳过
+            return
+        report.add(Conflict(
+            level=ConflictLevel.WARN,
+            code="PRX-V03",
+            message=(
+                "`.out` 里没有解析出任何单元汇总（UNIT SUMMARY 类页）"
+                "⇒ 无法核对 `.inp` 的单元与 `.out` 是否一致"
+            ),
+            unit_id=None,
+            field="unit_ops",
+        ))
         return
     inp_units = {
         uid: unit.type

@@ -95,11 +95,16 @@ def _report(**kw) -> ConflictReport:
     return ConflictReport()
 
 
-def _run(*, inp_text: str | None = None, out_sections: dict | None = None) -> ConflictReport:
+def _run(
+    *,
+    inp_text: str | None = None,
+    out_sections: dict | None = None,
+    out_text: str | None = "RUN STATISTICS",
+) -> ConflictReport:
     return ConflictResolver().resolve_proii_import(
         _parsed(),
         inp_text=inp_text if inp_text is not None else _INP,
-        out_text="RUN STATISTICS",
+        out_text=out_text,
         out_sections=out_sections if out_sections is not None else _out_sections(),
     )
 
@@ -157,9 +162,27 @@ def test_prx_v03_missing_unit_carries_unit_id():
     assert "X9" in [c.unit_id for c in conflicts]
 
 
-def test_prx_v03_skipped_when_out_has_no_unit_summary():
-    """⚠️ **反例**：`.out` 没有单元 ⇒ ⇒ ⇒ 一条都不报（⇒ ⇒ ⇒ 不误报「缺 M1」）。"""
+def test_prx_v03_reports_gap_when_out_has_no_unit_summary():
+    """⚠️ **批 K（K-4）**：`.out` **在**但一条单元汇总都解析不出
+    ⇒ ⇒ ⇒ **不再静默跳过** ⇒ ⇒ ⇒ 报一条 WARN（缺口可见）。
+
+    ⚠️ 但**不**报「缺 M1 / 多出 X9」那类**逐单元**冲突（没有可比对象）。
+    """
     report = _run(out_sections=_out_sections(unit_summary_index={}))
+    conflicts = _by_code(report, "PRX-V03")
+    assert len(conflicts) == 1, "只报一条「无法核对」的缺口"
+    assert conflicts[0].level.value == "WARN"
+    assert "无法核对" in conflicts[0].message
+    # 没有可比对象 ⇒ 不许逐单元冲突（unit_id 全空）
+    assert all(c.unit_id is None for c in conflicts)
+
+
+def test_prx_v03_skipped_when_no_out_file_at_all():
+    """⚠️ **反例**：**根本没交 `.out`** ⇒ ⇒ ⇒ 一条都不报（不是缺口，是没材料）。"""
+    report = _run(
+        out_sections=_out_sections(unit_summary_index={}),
+        out_text=None,
+    )
     assert _by_code(report, "PRX-V03") == []
 
 
