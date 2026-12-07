@@ -54,6 +54,7 @@ from app.models.system import AuditLog
 from app.models.workflow_progress import WorkflowProgress
 from app.schemas.deliverable_progress import WorkflowProgressSection
 from app.schemas.workflow_progress import WorkflowProgressItemResponse
+from app.services import revision_sequence
 from app.services.audit_service import AuditService
 from app.services.notifications.notify import publish
 from app.services.notifications.payload import NotificationPayload
@@ -128,6 +129,42 @@ class CustomerApprovalProxyOutcome:
     version: DeliverableVersion
     attachment: CustomerApprovalAttachment
     signed_at: datetime
+
+
+@dataclass(frozen=True)
+class ProjectSequenceConfig:
+    """项目级版本序列配置（SUP-004 §3.5 · 批 I 起**有消费者**了）。
+
+    ⚠️ **这三个字段之前是「写而不读」的死配置**（`project_template_service`
+    会写，**没有任何读者**）⇒ ⇒ ⇒ 批 I 把它们接上：
+
+    - `allowed_purposes`：本项目允许的版本目的（**空 = 不限制**）
+      ⇒ ⚠️ 历史模板里存的是**旧词表**（DRAFT/PUBLISHED/CHANGE_NOTICE）
+      ⇒ **迁移已把旧值置 NULL** ⇒ ⇒ ⇒ 否则「开始消费」会把所有签发全拒；
+    - `skip_alpha_versions`：跳过开发段（A/B/C）⇒ 只走正式版；
+    - `special_suffixes`：特殊后缀（如 `["R"]` = Demolition P&ID）。
+    """
+
+    allowed_purposes: tuple[str, ...]
+    skip_alpha_versions: bool
+    special_suffixes: tuple[str, ...]
+
+    @classmethod
+    def from_project(cls, project: Project | None) -> ProjectSequenceConfig:
+        raw = (project.version_sequence_allowed_purposes if project else None) or []
+        purposes = tuple(p for p in raw if isinstance(p, str))
+        suffixes = tuple(
+            s
+            for s in ((project.version_sequence_special_suffixes if project else None) or [])
+            if isinstance(s, str) and s
+        )
+        return cls(
+            allowed_purposes=purposes,
+            skip_alpha_versions=bool(
+                project.version_sequence_skip_alpha_versions if project else False
+            ),
+            special_suffixes=suffixes,
+        )
 
 
 def build_version_for_update_stmt(version_id: uuid.UUID, deliverable_id: uuid.UUID):
@@ -622,6 +659,53 @@ class DeliverableService:
                 status=409,
             )
 
+        # ⚠️ **版本目的闸**（批 I · SUP-004 §3.5 项目级配置**开始有消费者**）
+        # ⚠️ **位置 = 契约**（`docs/solutions/workflow-patterns/
+        #    new-guard-must-not-steal-existing-error-code.md`）⇒ ⇒ ⇒
+        # ⇒ ⇒ ⇒ 新闸放在**幂等探针之后、状态闸之后** ⇒ ⇒ ⇒ 既有码
+        # ⇒ ⇒ ⇒ （`DELIVERABLE_ALREADY_ISSUED` / `DELIVERABLE_NOT_REISSUABLE`）
+        # ⇒ ⇒ ⇒ **永远先赢** ⇒ ⇒ ⇒ 既有前端分支**零影响**。
+        # ⚠️ **不能放探针之前**：「同参数重复请求现在返什么码」是**契约**
+        # ⇒ ⇒ ⇒ 抢了就破坏（哪怕两个码都是 409 —— **码不同**就是不同分支）。
+        seq_cfg = await cls._project_sequence_config(
+            db, project_id=deliverable.project_id
+        )
+        # ① **作废不产版**（用户 2026-12-07 裁决 D-1）⇒ ⇒ ⇒ `issue` 拒收
+        #    `VOID` ⇒ ⇒ ⇒ 作废只能走 `cancel_change_notice`（撤绑定 + 写作废附记）
+        #    ⇒ ⇒ ⇒ 免得「签发」长出一个 `rev='X'` 的版本行（标准语义是**发布**，
+        #    而 PCS 的作废是**撤销** ⇒ 混在一起会让撤销看起来像发了一版）。
+        if version_purpose == revision_sequence.VOID_PURPOSE:
+            raise PcsError(
+                code="DELIVERABLE_VOID_NOT_ISSUABLE",
+                message=(
+                    "作废（VOID）不产生版本行 ⇒ 请走作废路径"
+                    "（cancel），而不是签发（issue）"
+                ),
+                status=409,
+            )
+        # ② **项目允许的版本目的**（空列表 = 不限制）
+        if seq_cfg.allowed_purposes and version_purpose not in seq_cfg.allowed_purposes:
+            raise PcsError(
+                code="VERSION_PURPOSE_NOT_ALLOWED",
+                message=(
+                    f"项目未允许版本目的 {version_purpose}"
+                    f"（允许：{', '.join(seq_cfg.allowed_purposes)}）"
+                ),
+                status=409,
+            )
+        # ③ **跳过开发段**（`skip_alpha_versions`）⇒ ⇒ ⇒ 开发类目的被拒
+        if seq_cfg.skip_alpha_versions and revision_sequence.is_alpha_purpose(
+            version_purpose
+        ):
+            raise PcsError(
+                code="VERSION_ALPHA_DISABLED",
+                message=(
+                    "该项目已配置跳过开发段（A/B/C 字母版）"
+                    "⇒ 不能签发开发类版本"
+                ),
+                status=409,
+            )
+
         doc_no = await cls._allocate_doc_no(db, deliverable=deliverable)
 
         version = await cls.create_version_row(
@@ -708,7 +792,17 @@ class DeliverableService:
             if matrix is not None
             else []
         )
-        rev = await cls._next_rev(db, deliverable_id=deliverable.deliverable_id)
+        rev = await cls._next_rev(
+            db,
+            deliverable_id=deliverable.deliverable_id,
+            version_purpose=version_purpose,
+            current_rev=deliverable.current_rev,
+            special_suffixes=(
+                await cls._project_sequence_config(
+                    db, project_id=deliverable.project_id
+                )
+            ).special_suffixes,
+        )
 
         version = DeliverableVersion(
             deliverable_id=deliverable.deliverable_id,
@@ -727,6 +821,11 @@ class DeliverableService:
 
         deliverable.current_rev = rev
         deliverable.version_purpose = version_purpose
+        # ⚠️ **版本说明的交付物侧副本**（SUP-004 §4.1：两张表都有
+        # `version_description`）⇒ ⇒ ⇒ 本列存**当前版本**的说明。
+        # ⚠️ **截断到 200**（列宽）—— 版本侧那列是 `Text`（可到 2000）⇒ ⇒ ⇒
+        # 不截断会**超长报错**（PG: value too long ⇒ 500）⇒ ⇒ ⇒ 这里截断。
+        deliverable.version_description = version.description[:200]
         deliverable.sign_status = DeliverableSignStatus.PENDING
         await db.flush()
         return version
@@ -925,17 +1024,38 @@ class DeliverableService:
         return "".join(parts)
 
     @classmethod
-    async def _next_rev(cls, db: AsyncSession, *, deliverable_id: uuid.UUID) -> str:
-        """下一个 rev：已有版本里最大整数号 + 1（无版本则 1）。
+    async def _project_sequence_config(
+        cls, db: AsyncSession, *, project_id: uuid.UUID
+    ) -> ProjectSequenceConfig:
+        """读项目级版本序列配置（SUP-004 §3.5）。
 
-        0 是草稿位不是版本号，故首个签发版本是 1。
+        ⚠️ **读的是 `projects` 上的三列**（`version_sequence_*`）⇒ ⇒ ⇒
+        那三列在批 I 之前是「写而不读」的死配置 ⇒ ⇒ ⇒ 现在**有消费者了**。
+        """
+        project = await db.get(Project, project_id)
+        return ProjectSequenceConfig.from_project(project)
 
-        ⚠️ **本方法是 `rev` 的唯一产出者**（TODO-255）⇒ ⇒ ⇒ 产出的**只有纯数字**
-        ⇒ ⇒ ⇒ `current_rev` 的**实际**词表 = `'0'`（草稿位）+ `'1'/'2'/…`
-        ⇒ ⇒ ⇒ 字母版 / 复合版（`A` / `0A` / `R` 后缀 / `AS-BUILT` / `X`）是
-        SUP-004 §3.1 的**目标词表**，**尚未实现** ⇒ ⇒ ⇒ 将来引入时**必须**
-        写清「数字 rev 由本方法独占产出」且**绝不能**把字母版纳入唯一约束
-        （标准：Rev 0 时 A/B/C 被删出历史 ⇒ 删掉 A 之后可以再发一个新 A）。
+    @classmethod
+    async def _next_rev(
+        cls,
+        db: AsyncSession,
+        *,
+        deliverable_id: uuid.UUID,
+        version_purpose: str,
+        current_rev: str,
+        special_suffixes: Sequence[str] = (),
+    ) -> str:
+        """下一个 rev（**唯一产出者** · 批 I 起算法在 `revision_sequence`）。
+
+        ⚠️ **本方法是 `rev` 的唯一产出者**（TODO-255）⇒ ⇒ ⇒ rev 的**算法**
+        住在 `app/services/revision_sequence.py`（**纯函数**）⇒ ⇒ ⇒ 本方法只负责
+        **取数 + 转发** ⇒ ⇒ ⇒ 将来新增第二条创建路径时**必须**复用那个模块
+        ⇒ ⇒ ⇒ 别把序列器抄进某一条路径里。
+
+        ⚠️ **两个入参，缺一不可**：
+        ① `current_rev` —— 决定**走哪一段**（开发段续字母 / 正式段 +1）；
+        ② `existing_revs` —— 决定**数字高水位**（`1A` 的 base 是 1 ⇒
+        正式版下一个是 **2** ⇒ 只看 `current_rev` 会算错）。
         """
         revs = (
             await db.execute(
@@ -944,8 +1064,12 @@ class DeliverableService:
                 )
             )
         ).scalars().all()
-        numeric = [int(r) for r in revs if r.isdigit()]
-        return str(max(numeric, default=0) + 1)
+        return revision_sequence.next_rev(
+            current_rev,
+            revs,
+            version_purpose=version_purpose,
+            special_suffixes=special_suffixes,
+        )
 
     # ------------------------------------------------------------------
     # 写面（P9A B2：sign_step + 观测写入点 ①）
@@ -1077,9 +1201,39 @@ class DeliverableService:
             "SKIP": WorkflowProgressState.SKIPPED,
         }[decision]
 
+        # ⚠️ **客户批准日期自动记录**（批 I · SUP-004 §4.1「`customer_approval_date`
+        # 必填」）⇒ ⇒ ⇒ 签 CUSTOMER 步骤的那一刻**自动记日期**
+        # ⇒ ⇒ ⇒ 否则「谁在什么时候代表客户签的」要靠人回忆。
+        # ⚠️ **只记日期，不碰代录字段**（`customer_approver_name` /
+        # `customer_approval_is_proxy` 等是**代录**路径的语义）⇒ ⇒ ⇒
+        # 「系统内直签」与「凭证代录」两条路径**不混淆**。
+        if decision == "SIGN" and sign_role == "CUSTOMER":
+            version.customer_approval_date = now.date()
+            deliverable.customer_approval_date = now.date()
+
         next_step = steps[step_index] if step_index < len(steps) else None
         cn_notifications: list[Any] = []
         if decision == "SIGN" and next_step is None:
+            # ⚠️ **客户批准日期闸**（批 I · SUP-004 §4.1）
+            # ⚠️ **判据 = 矩阵含 `sign_role == 'CUSTOMER'` 的**必需**步骤**
+            #    ⇒ ⇒ ⇒ **不是**按版本目的判（「正式版必填」若按目的判 ⇒ ⇒ ⇒
+            #    ⇒ ⇒ ⇒ 内置矩阵（无 CUSTOMER 步骤）会**全被拒** ⇒ ⇒ ⇒ 契约爆炸）
+            # ⚠️ **为什么放在「最后一步签完」这一刻**：这是交付物**变 APPROVED**
+            #    的**唯一**入口 ⇒ ⇒ ⇒ 闸在这里 = 「客户批准没记 ⇒ 不许批准」
+            #    ⇒ ⇒ ⇒ 早于这一刻的 PENDING 状态**不受影响**（可先代录再签）。
+            if cls._matrix_requires_customer_approval(steps) and (
+                version.customer_approval_date is None
+                and deliverable.customer_approval_date is None
+            ):
+                raise PcsError(
+                    code="CUSTOMER_APPROVAL_DATE_REQUIRED",
+                    message=(
+                        "签署矩阵要求客户签署（CUSTOMER 步骤）"
+                        "⇒ 批准前必须有客户批准日期"
+                        "（系统内签该步骤自动记录 · 或走凭证代录）"
+                    ),
+                    status=409,
+                )
             deliverable.sign_status = DeliverableSignStatus.APPROVED
             # ⚠️ **变更单的最后一步 ⇒ 自动关记录**（ADR-0008：「变更单 APPROVED
             # 后**系统自动**将绑定记录 CHANGED → CHECKED 并写入
@@ -1257,6 +1411,21 @@ class DeliverableService:
                 exclude_user_ids=(actor_user_id,),
             )
         return pending
+
+    @staticmethod
+    def _matrix_requires_customer_approval(steps: list[dict[str, Any]]) -> bool:
+        """签署步骤里有没有**必需的**客户签署步骤。
+
+        ⚠️ **判据 = 矩阵的 `sign_role == 'CUSTOMER'` 且 `required` 为真**
+        ⇒ ⇒ ⇒ **不是**按版本目的判（「正式版必填 customer_approval_date」
+        若按目的判 ⇒ ⇒ ⇒ PCS 内置矩阵（**没有** CUSTOMER 步骤）会把
+        ⇒ ⇒ ⇒ **每一次**批准都拒掉 ⇒ ⇒ ⇒ 契约爆炸）。
+        ⚠️ `required` 为假 ⇒ 客户步骤是**可选**的 ⇒ ⇒ ⇒ 跳过它不算缺批准。
+        """
+        return any(
+            str(s.get("sign_role", "")) == "CUSTOMER" and bool(s.get("required", True))
+            for s in steps
+        )
 
     @staticmethod
     def _matrix_steps(matrix: SignatureMatrix | None) -> list[dict[str, Any]]:
@@ -1438,6 +1607,12 @@ class DeliverableService:
         await db.flush()
 
         deliverable.customer_approval_date = approval_date
+        # ⚠️ **版本行也写**（批 I · SUP-004 §4.1）⇒ ⇒ ⇒
+        #   `deliverable_versions.customer_approval_date` 此前是**死列**
+        #   （全仓零写入）⇒ ⇒ ⇒ 批准日期**只挂在交付物上** ⇒ ⇒ ⇒
+        #   ⇒ ⇒ ⇒ 一份交付物发过多个版本时，**看不出是哪个版本被客户批准的**
+        #   ⇒ ⇒ ⇒ 「正式版必填」判据（矩阵含 CUSTOMER 步骤）也拿不到版本级日期。
+        version.customer_approval_date = approval_date
         deliverable.customer_approver_name = approver_name
         deliverable.customer_approval_method = approval_method
         deliverable.customer_approval_proxy_by = actor_user_id

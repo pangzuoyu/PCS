@@ -203,12 +203,18 @@ class TestIssueCreatesVersion:
         assert d.version_purpose == "ISSUED_FOR_CONSTRUCTION"
 
     async def test_second_purpose_gets_rev_two(self, client, auth, db_session, project_id):
-        """不同版本目的是不同版本 ⇒ rev 递增，不是覆盖。"""
+        """不同版本目的是不同版本 ⇒ rev 递增，不是覆盖。
+
+        ⚠️ **第二个目的必须也是正式类**（本例 `ISSUED_FOR_USE`）⇒ ⇒ ⇒
+        rev 才走**数字段**（`1` → `2`）⇒ ⇒ ⇒ 「rev 递增」的语义才成立。
+        ⚠️ **开发类目的递增形状不同**（`1` → `1A`）⇒ ⇒ ⇒ 另有用例钉
+        （`test_development_purpose_after_formal_gets_alpha_suffix_rev`）。
+        """
         d = await _make_deliverable(db_session, project_id)
 
         first = await _issue(client, auth, d.deliverable_id)
         second = await _issue(
-            client, auth, d.deliverable_id, version_purpose="INTERNAL_REVIEW"
+            client, auth, d.deliverable_id, version_purpose="ISSUED_FOR_USE"
         )
 
         assert first.json()["rev"] == "1"
@@ -221,6 +227,31 @@ class TestIssueCreatesVersion:
             )
         ).scalars().all()
         assert {v.rev for v in versions} == {"1", "2"}
+
+    async def test_development_purpose_after_formal_gets_alpha_suffix_rev(
+        self, client, auth, db_session, project_id
+    ):
+        """⚠️ **正式版之后的开发类版本 = `1A`**（SUP-004 §3.2 · 批 I）。
+
+        ⚠️ **不是** `2` ⇒ ⇒ ⇒ 开发类目的递增**不进数字段**（数字段只归
+        正式类 / 竣工版）⇒ ⇒ ⇒ 这是「目的 → rev 类」的映射，不是数字 +1。
+        """
+        d = await _make_deliverable(db_session, project_id)
+
+        await _issue(client, auth, d.deliverable_id)
+        second = await _issue(
+            client, auth, d.deliverable_id, version_purpose="INTERNAL_REVIEW"
+        )
+
+        assert second.json()["rev"] == "1A"
+        versions = (
+            await db_session.execute(
+                select(DeliverableVersion).where(
+                    DeliverableVersion.deliverable_id == d.deliverable_id
+                )
+            )
+        ).scalars().all()
+        assert {v.rev for v in versions} == {"1", "1A"}
 
     async def test_signature_summary_carries_matrix_steps(
         self, client, auth, db_session, project_id

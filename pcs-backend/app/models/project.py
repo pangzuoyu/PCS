@@ -100,7 +100,19 @@ class Project(TimestampMixin, Base):
     customer_approval_proxy_allowed: Mapped[bool | None] = mapped_column(Boolean)
     customer_approval_attachment_required: Mapped[bool | None] = mapped_column(Boolean)
     version_sequence_skip_alpha_versions: Mapped[bool | None] = mapped_column(Boolean)
-    version_sequence_allowed_purposes: Mapped[list | None] = mapped_column(JSONB)
+    # ⚠️ **词表在批 I 换成了 13 值 `VersionPurpose`** ⇒ ⇒ ⇒ **迁移 `p10_012`
+    # 把旧词表（DRAFT/PUBLISHED/CHANGE_NOTICE）的值置 NULL** ⇒ ⇒ ⇒ 否则
+    # 「开始消费」的那一刻，所有历史项目的**每一次签发**都会被拒
+    # （旧值不在 13 值里 ⇒ 不在允许列表 ⇒ 409）。
+    # ⚠️ **空列表 = 不限制**（不是「什么都不允许」）。
+    version_sequence_allowed_purposes: Mapped[list | None] = mapped_column(
+        JSONB, comment="允许的版本目的（13 值 VersionPurpose）· 空 = 不限制"
+    )
+    # ⚠️ **特殊后缀**（SUP-004 §3.5「特殊后缀 如R（Demolition P&IDs）」）
+    # ⇒ ⇒ ⇒ 例 `["R"]` ⇒ 产出的 rev 带 R（`AR` / `1R` / `1AR`）。
+    version_sequence_special_suffixes: Mapped[list | None] = mapped_column(
+        JSONB, comment="特殊后缀列表（如 ['R']）· 空 = 不带后缀"
+    )
     reversal_role_reversal_approver_role: Mapped[str | None] = mapped_column(String(20))
     # ⚠️ **只记 provenance，不承载配置**（配置在上面那些落点）⇒ ⇒ ⇒
     # 兼作「未来重放 / 审计」的依据。

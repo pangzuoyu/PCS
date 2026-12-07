@@ -10339,7 +10339,7 @@ export interface components {
             title: string;
             /**
              * Current Rev
-             * @description 当前 Rev。实际取值只有两种：'0'（草稿位 · 尚无版本行）与 '1'/'2'/…（数字 rev）⇒ 字母/复合 rev（Alpha / 0A / AS-BUILT / X）是 SUP-004 §3.1 的目标词表，尚未实现
+             * @description 当前 Rev。词表：'0'（草稿位 · 尚无版本行）· '1'/'2'/…（正式版）· 'A'/'B'/…（开发段字母版）· '1A'/'1B'（正式版 + Alpha 后缀）· 带 'R' 的特殊后缀版（项目级配置）· '-INFO'（信息参考版）⇒ 产出者唯一：`DeliverableService._next_rev`
              */
             current_rev: string;
             /**
@@ -10349,6 +10349,10 @@ export interface components {
             current_version_id?: string | null;
             /** Version Purpose */
             version_purpose: string;
+            /** Version Description */
+            version_description?: string | null;
+            /** Void Note */
+            void_note?: string | null;
             sign_status: components["schemas"]["DeliverableSignStatus"];
             /** Matrix Id */
             matrix_id?: string | null;

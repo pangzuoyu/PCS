@@ -208,7 +208,7 @@ class ProjectTemplateService:
         | `checklist_json` | `project_input_checklist` 行（**按 item_key 幂等**）|
         | `stream_approval` | `projects.stream_approval_max_depth` |
         | `customer_approval` | `projects.customer_approval_proxy_allowed`+`_attachment_required` |
-        | `version_sequence` | `projects.version_sequence_skip_alpha_versions`+`_allowed_purposes` |
+        | `version_sequence` | `projects.version_sequence_*`（skip_alpha / allowed / suffixes）|
         | `reversal_role` | `projects.reversal_role_reversal_approver_role` |
 
         ⚠️ **同一事务**：任一段失败 ⇒ ⇒ ⇒ **全部回滚** ⇒ ⇒ ⇒ 项目不会被
@@ -303,6 +303,10 @@ class ProjectTemplateService:
             )
             project.version_sequence_allowed_purposes = list(
                 cfg.version_sequence.allowed_purposes
+            )
+            # ⚠️ **特殊后缀**（SUP-004 §3.5）—— 批 I 新增 ⇒ 序列器据此挂 R 后缀
+            project.version_sequence_special_suffixes = list(
+                cfg.version_sequence.special_suffixes
             )
             segments["version_sequence"] = "applied"
         if cfg.reversal_role is not None:

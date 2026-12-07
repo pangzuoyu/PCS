@@ -102,6 +102,18 @@ def _template_config(*, with_record: bool, with_matrix: bool) -> dict:
     return cfg
 
 
+def _template_config_with_version_sequence() -> dict:
+    """⚠️ 批 I：版本序列段的配置（含**特殊后缀**）—— 词表是 13 值 `VersionPurpose`。"""
+    return {
+        "stream_approval": {"max_depth": 2},
+        "version_sequence": {
+            "skip_alpha_versions": True,
+            "allowed_purposes": ["ISSUED_FOR_CONSTRUCTION", "AS_BUILT"],
+            "special_suffixes": ["R"],
+        },
+    }
+
+
 async def _make_template(
     db: AsyncSession,
     *,
@@ -110,12 +122,17 @@ async def _make_template(
     with_record: bool = False,
     with_matrix: bool = False,
     checklist: dict | None = None,
+    config: dict | None = None,
 ) -> ProjectTemplate:
     tpl = ProjectTemplate(
         name=name,
         industry="CHEMICAL",
-        default_config_json=_template_config(
-            with_record=with_record, with_matrix=with_matrix
+        default_config_json=(
+            config
+            if config is not None
+            else _template_config(
+                with_record=with_record, with_matrix=with_matrix
+            )
         ),
         version="1.0.0",
         status=status,
@@ -181,6 +198,42 @@ async def test_apply_template_applies_typed_columns_and_provenance(
     assert row.applied_template_json is not None
     assert row.applied_template_json["template_id"] == str(tpl.template_id)
     assert "stream_approval" in row.applied_template_json["segments"]
+
+
+async def test_apply_template_writes_version_sequence_config(
+    db_engine, db_session, strict_client
+):
+    """⚠️ 批 I：版本序列段的**三列**都要落库（含新列 `special_suffixes`）。
+
+    ⇒ ⇒ ⇒ 这三列在批 I 之前是「写而不读」的死配置 ⇒ ⇒ ⇒ 落对了才有意义
+    ⇒ ⇒ ⇒（批 I 让它们**开始有消费者**：闸 + rev 序列器）。
+    """
+    tpl = await _make_template(
+        db_session,
+        name="T-version-sequence",
+        config=_template_config_with_version_sequence(),
+    )
+    project_id = await _make_project(db_session)
+
+    ac = strict_client
+    r = await ac.post(
+        f"/api/v1/projects/{project_id}/apply-template",
+        headers=_admin_headers(),
+        json={"template_id": str(tpl.template_id)},
+    )
+    assert r.status_code == 200, r.text
+
+    row = (
+        await db_session.execute(
+            select(Project).where(Project.project_id == project_id)
+        )
+    ).scalar_one()
+    assert row.version_sequence_skip_alpha_versions is True
+    assert row.version_sequence_allowed_purposes == [
+        "ISSUED_FOR_CONSTRUCTION",
+        "AS_BUILT",
+    ]
+    assert row.version_sequence_special_suffixes == ["R"]
 
 
 async def test_apply_template_is_idempotent(db_engine, db_session, strict_client):
