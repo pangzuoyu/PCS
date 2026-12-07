@@ -5158,3 +5158,36 @@
 | 18:51 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-254-batch-g.md | inline fix | ~59 |
 | 18:51 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-254-batch-g.md | expanded (+11 lines) | ~157 |
 | 18:51 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-254-batch-g.md | 5→6 lines | ~140 |
+| 19:48 | Created docs/superpowers/plans/2026-12-07-batch-h-residuals.md | — | ~941 |
+| 19:48 | Edited pcs-backend/app/services/deliverable_service.py | modified in() | ~428 |
+| 19:49 | Edited pcs-backend/app/services/deliverable_service.py | 12→15 lines | ~195 |
+| 19:49 | Edited pcs-backend/app/db/locking.py | 5→8 lines | ~117 |
+| 19:49 | Edited pcs-backend/app/db/locking.py | modified apply_row_lock() | ~402 |
+| 19:49 | Edited pcs-backend/app/api/v1/records_actions.py | inline fix | ~16 |
+| 19:49 | Edited pcs-backend/app/api/v1/records_actions.py | modified _locked_select() | ~232 |
+| 19:49 | Edited pcs-backend/app/services/change_notice_service.py | added 1 import(s) | ~27 |
+| 19:49 | Edited pcs-backend/app/services/change_notice_service.py | expanded (+22 lines) | ~509 |
+| 19:50 | Edited pcs-backend/app/services/change_notice_service.py | expanded (+9 lines) | ~150 |
+| 19:50 | Edited pcs-backend/app/models/deliverable.py | expanded (+8 lines) | ~128 |
+| 19:50 | Edited pcs-backend/app/schemas/deliverable.py | expanded (+6 lines) | ~70 |
+| 19:50 | Edited pcs-backend/app/services/deliverable_service.py | 6→11 lines | ~125 |
+| 19:50 | Edited pcs-backend/tests/api/v1/test_deliverables_current_version.py | 2→3 lines | ~47 |
+| 19:50 | Created pcs-backend/alembic/versions/p10_011_deliverable_current_rev_comment.py | — | ~600 |
+| 19:51 | Edited pcs-backend/alembic/versions/p10_011_deliverable_current_rev_comment.py | 4→3 lines | ~17 |
+| 19:51 | Edited pcs-backend/alembic/versions/p10_011_deliverable_current_rev_comment.py | removed 6 lines | ~9 |
+| 19:54 | Created pcs-backend/tests/services/test_deliverable_reissue_state_gate.py | — | ~2602 |
+| 19:55 | Created pcs-backend/tests/services/test_close_on_approved_record_lock.py | — | ~2608 |
+| 19:55 | Created pcs-backend/tests/alembic/test_p10_011_current_rev_comment.py | — | ~1200 |
+| 19:56 | Edited pcs-backend/tests/services/test_deliverable_reissue_state_gate.py | modified raises() | ~204 |
+| 19:56 | Edited pcs-backend/tests/services/test_close_on_approved_record_lock.py | 34→35 lines | ~360 |
+| 19:56 | Edited pcs-backend/tests/alembic/test_p10_011_current_rev_comment.py | added 1 condition(s) | ~372 |
+| 19:59 | Edited docs/adr/0053-deliverable-row-lock-order.md | expanded (+12 lines) | ~259 |
+| 19:59 | Edited docs/adr/0053-deliverable-row-lock-order.md | expanded (+6 lines) | ~135 |
+| 19:59 | Edited docs/adr/0053-deliverable-row-lock-order.md | 1→3 lines | ~56 |
+| 20:00 | Edited pcs-backend/app/schemas/deliverable.py | 7→7 lines | ~65 |
+| 20:03 | Created docs/revision-sequence-gap-analysis.md | — | ~2974 |
+| 20:14 | Created pcs-backend/.tmp/alembic_one_db.py | — | ~551 |
+| 20:17 | Created docs/solutions/workflow-patterns/new-guard-must-not-steal-existing-error-code.md | — | ~794 |
+| 20:17 | Created docs/solutions/database-issues/multi-row-lock-must-be-globally-ordered.md | — | ~890 |
+| 20:18 | Edited docs/solutions/database-issues/alembic-create-table-silently-drops-schema-elements.md | expanded (+8 lines) | ~217 |
+| 20:18 | Edited docs/solutions/database-issues/row-lock-must-include-populate-existing.md | expanded (+19 lines) | ~245 |
