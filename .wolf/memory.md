@@ -5393,3 +5393,27 @@
 | 05:44 | Created pcs-backend/scripts/_qa_alembic_one_db.py | — | ~594 |
 | 05:49 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-k.md | — | ~2042 |
 | 05:49 | Edited docs/superpowers/plans/2026-12-08-batch-k-residuals.md | expanded (+37 lines) | ~505 |
+| 06:28 | Created docs/superpowers/plans/2026-12-08-batch-l-todo-260-263.md | — | ~976 |
+| 06:29 | Edited pcs-backend/app/core/errors.py | modified __str__() | ~268 |
+| 06:29 | Edited pcs-backend/app/api/v1/_errors.py | modified to_http_error() | ~467 |
+| 06:30 | Edited pcs-backend/app/api/v1/cost_est.py | modified _to_http() | ~141 |
+| 06:31 | Created pcs-backend/tests/api/v1/test_error_envelope_convergence.py | — | ~2040 |
+| 06:32 | Edited pcs-backend/tests/api/v1/test_error_envelope_convergence.py | modified test_shared_helper_prefers_message_attribute_of_plain_exception() | ~429 |
+| 06:33 | Created pcs-backend/app/services/atmosphere.py | — | ~806 |
+| 06:33 | Edited pcs-backend/app/services/pressure_unit.py | modified pa_abs_to_mpag_gauge() | ~432 |
+| 06:35 | Created pcs-backend/app/services/phase_vocab.py | — | ~873 |
+| 06:35 | Edited pcs-backend/app/services/phase_vocab.py | removed 24 lines | ~26 |
+| 06:38 | Created pcs-backend/tests/services/test_atmosphere.py | — | ~2352 |
+| 06:39 | Created pcs-backend/tests/services/test_phase_vocab.py | — | ~2220 |
+| 06:40 | Created pcs-backend/tests/services/test_pressure_unit_hint.py | — | ~898 |
+| 06:40 | Created pcs-backend/tests/services/test_pressure_unit_hint.py | — | ~1111 |
+| 06:40 | Edited pcs-backend/tests/services/test_atmosphere.py | 2→4 lines | ~44 |
+| 06:40 | Edited pcs-backend/tests/services/test_atmosphere.py | 2→4 lines | ~44 |
+| 06:40 | Edited pcs-backend/tests/services/test_atmosphere.py | 2→4 lines | ~45 |
+| 06:41 | Edited pcs-backend/tests/services/test_atmosphere.py | 2→5 lines | ~62 |
+| 06:43 | Created docs/PCS-NOTE-批L-压力基准大气压与相态词表-2026-12-08.md | — | ~1596 |
+| 06:43 | Created docs/solutions/workflow-patterns/enum-vocabulary-must-have-one-source.md | — | ~798 |
+| 06:43 | Created docs/solutions/workflow-patterns/physical-constant-must-come-from-project-data.md | — | ~913 |
+| 06:43 | Edited docs/manual/user-guide.md | expanded (+24 lines) | ~226 |
+| 06:44 | Edited pcs-backend/tests/services/test_atmosphere.py | modified _spy() | ~68 |
+| 07:18 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-l.md | — | ~1899 |
