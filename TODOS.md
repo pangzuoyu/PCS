@@ -18,18 +18,15 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 175 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 179 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（57 条）⇒ ⇒ **已关闭**的 175 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（54 条）⇒ ⇒ **已关闭**的 179 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
-| `TODO-245` | 🟡 | `commit_proii` **不拒 BLOCK** ⇒ ⇒ ⇒ 22 条规则只在**预览**可见 |
-| `TODO-246` | 🟡 | 冲突契约三处债（`block_on_error` / `unit_id` / `_StreamLike`） |
-| `TODO-247` | 🟡 | `.inp` **压力单位歧义**（parser 假定 kPa · 真实文件是 kg/cm²） |
 | `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（9/10 未做） |
 | `TODO-241` | 🟡 | Excel 导入模板的**列名 spec 自相矛盾** |
 | `TODO-242` | 🟡 | `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** |
@@ -83,7 +80,7 @@
 | `TODO-224` | 🔴 | **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** |
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
-| `TODO-258` | 🟡 | 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录** ⇒ ⇒ ⇒ 该机制**不存在** |
+| `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈44k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈20k token（先于批 J 已存在）|
 
 
 
@@ -119,46 +116,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 - **Owner**：随 P9-ADM-001 交付（**本轮不做**）
 
 ## 🟡 开放技术债
-
-### TODO-245: `commit_proii` **不拒 BLOCK** ⇒ ⇒ ⇒ 22 条规则只在**预览**可见 🟡
-
-**证据**（2026-12-06 · 批 C 实测）：
-- 批 C 把 PR-V01~V14 + PRX-V01~V08（22 条）接到了 `ImportService.preview_proii`
-  ⇒ ⇒ ⇒ BLOCK 级冲突在**预览**响应里可见（`conflict_report.blocks`）；
-- 但 `ImportService.commit_proii` **不读** `conflict_report` ⇒ ⇒ ⇒
-  用户可以**无视预览里的 BLOCK 直接入库** ⇒ ⇒ ⇒ 22 条规则的 BLOCK 语义**形同虚设**；
-- `commit_proii` 唯一的拦截来自 `StreamService.create` 抛 `SIM_STREAM_BLOCKED`
-  ⇒ ⇒ ⇒ 那条与 PRO/II 规则**无关**。
-
-**建议**：裁决 —— ① commit 时对 `preview_streams` 里带 BLOCK 的流**拒绝入库**
-（与 Excel 路径对齐）⇒ 或 ② 明确裁决「PRO/II 导入**只提示不拦截**」并写进 spec。
-
-### TODO-246: 冲突契约三处债（`block_on_error` / `unit_id` / `_StreamLike`）🟡
-
-**证据**（2026-12-06 · 批 C 实测）：
-- `ConflictResolver.resolve_batch` / `resolve_state_points` / `resolve_proii_import`
-  三个入口的 `block_on_error` 参数**全是 no-op**（收了不用）⇒ ⇒ ⇒ 调用方以为
-  「不传就拦」/「传了就拦」，实际两种都一样；
-- `Conflict.unit_id` 字段**从不填充**（22 条规则里只有 PR-V13/V14/PRX-V04/V07/V08 会填，
-  但**序列化**照样吐 `unit_id: null`）⇒ ⇒ ⇒ 客户端拿到一个恒为 null 的字段；
-- `conflict_resolver.py` 里的 `_StreamLike` Protocol 是**死代码**（零引用）。
-
-**建议**：① 删掉 `block_on_error` 参数（真要拦就显式 `raise`）或让它真的生效；
-② `unit_id` 要么填、要么从契约里删；③ 删 `_StreamLike`。
-
-### TODO-247: `.inp` **压力单位歧义**（parser 假定 kPa · 真实文件是 kg/cm²）🟡
-
-**证据**（2026-12-06 · 批 C 实测 · `sample/dmc.inp`）：
-- `sample/dmc.inp` 头里写的是 `DIMENSION METRIC`，其 `PRESSURE=` 数值实测是 **kg/cm²**
-  （`.inp` 里 S3 是 `PRESSURE=40`，而 `.out` 的 `PRESSURE, KG/CM2` 也是 **40** ⇒ 同单位同数值）；
-- 而 `proii_parser` 把 `.inp` 的压力**一律当 kPa** 换算成 Pa ⇒ ⇒ ⇒ 存进库的
-  `pressure_pa` **大了 100 倍**（40 kg/cm² ≈ 3.92 MPa ≠ 40 kPa）；
-- 本批的 22 条规则**不读** `.inp` 压力（PR-V10 读的是结构化结果）⇒ ⇒ ⇒
-  这个偏差**没被规则抓出来**，也不在本批范围。
-
-**建议**：① 按 `DIMENSION` 段判定单位（METRIC ⇒ kg/cm²）并换算；
-② 或在 spec 里写死 `.inp` 压力的单位约定并改 parser；
-③ 落地后 PR-V10 才有意义（它现在判的是**换算后的** Pa）。
 
 ### TODO-026: P5 模块平铺字段 / data_sheet_json 展开（9/10 未做）
 
@@ -1790,38 +1747,35 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ---
 
-## TODO-258: 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录** ⇒ ⇒ ⇒ 该机制**不存在** 🟡
+## TODO-259: `.wolf/cerebrum.md` **体积 ≈44k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈20k token 🟡
 
-**证据**（2026-12-07 · 批 H 实测 · TODO-252 收口时的**副产品**）：
-- 批 H 给 `issue()` 加了**状态闸**（`APPROVED` / `OBSOLETE` ⇒ 409
-  `DELIVERABLE_NOT_REISSUABLE`）⇒ ⇒ ⇒ 这条闸**顺手挡掉**了一个真实需求：
-  「已批准的交付物，因为工程变更要**再发一版**」；
-- ⇒ ⇒ ⇒ 而**要发新版**就得让被它绑定的记录**重新回到 `CHANGED`**
-  （`close_on_approved` 已把它们关成 `CHECKED`）⇒ ⇒ ⇒ PCS **没有**「重开记录」
-  这个动作 ⇒ ⇒ ⇒ **没有**任何端点能把 `CHECKED` 打回 `CHANGED`
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **机制不存在** ⇒ ⇒ ⇒ 这不是 bug，是**能力缺口**；
-- ⚠️ **别把它当 bug 修** ⇒ ⇒ ⇒ 「重开」会动**已批准交付物的审计链**
-  ⇒ ⇒ ⇒ 涉及「旧版还成立吗 / 记录要不要回到待改」⇒ ⇒ ⇒ **产品裁决**
-  ⇒ ⇒ ⇒ ⚠️ **不在工程批里顺手做**。
+**来源**：2026-12-08 · 批 J 收尾
 
-**建议**：
-① **先裁「要不要支持重发」**（⇒ ⇒ ⇒ 若产品上「作废后另开一单」已够用
-⇒ ⇒ ⇒ 本条可裁 **不做** ⇒ ⇒ ⇒ 登记为「已知限制」）；
-② 若要支持 ⇒ ⇒ ⇒ 建议形状：**新开一张变更单**（而不是重开旧的）
-⇒ ⇒ ⇒ 新单绑定同批记录 ⇒ ⇒ ⇒ 记录从 `CHANGED` 走正常流程
-⇒ ⇒ ⇒ ⚠️ 但这要求「记录能不能同时属于两张历史单」⇒ ⇒ ⇒
-`sign_status` 词表（9 态）与「一张记录同时只有一张变更单」的旧约束
-（**归档里的 TODO-069**）**直接冲突** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **要动旧裁决** ⇒ ⇒ ⇒
-**必须先写计划 + 用户批准**；
-③ ⚠️ **本条与 TODO-252 是一对**：252 挡门 ⇒ ⇒ ⇒ 258 是门后的路
-⇒ ⇒ ⇒ **先裁 258（要不要）⇒ 再定 252 的闸宽窄**（若裁「支持重发」
-⇒ ⇒ ⇒ 252 的闸得**放宽到「已批准但无绑定记录」**才不至于挡死）。
+**现状**：`.wolf/cerebrum.md` 文件头**自订**了体积契约 —— 「**目标 ≤ 24 000 token**」
+（`:5-8`）⇒ ⇒ ⇒ 实测 **109 999 字符**（CJK 33 044 · 其余 76 955）⇒ ⇒ ⇒
+按它**自己写的估算口径**（`CJK/1.45 + 其余/3.6`）= **≈44 160 token**
+⇒ ⇒ ⇒ **超目标 ≈1.8 倍** ⇒ ⇒ ⇒ 欠清退 ≈20k token。
+
+**证据**：`.wolf/cerebrum.md:5-8`（目标与口径）· `:28`（规则③：超 8k 就再清一轮 ⇒ **早已触发**）
+· `:13-15`（2026-11-16 复核时欠 ≈3k ⇒ 当时的裁决是「**清退债留给下一个专做这件事的会话**」
+⇒ ⇒ ⇒ 那个会话**至今没发生**）· 批 J 加了 3 条（≈600 token）⇒ ⇒ ⇒
+**漂移先于批 J 存在**（批 J 不是成因，只是又加了 3 条）。
+
+**要做的**：逐条判断「是否仍适用」⇒ ⇒ ⇒ 仍生效的**整段归档**到
+`.wolf/cerebrum.archive.md`（**不删** ⇒ git 历史可追）⇒ ⇒ ⇒ 清到 ≤24k。
+⚠️ **清退要逐条判断** ⇒ 顺手删可能删掉还生效的知识 ⇒ ⇒ ⇒ **独立的编辑任务**
+⇒ ⇒ ⇒ **不在「审计划 / 落一批」的会话里顺手做** ⇒ ⇒ ⇒ 需**专门的清退会话**。
+
+**归属**：**独立会话**（本仓工具债 · 不影响产品功能）
+
+---
+
 
 ---
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（175 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（179 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2003,3 +1957,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-229` | 全端点的 **422 契约写错了**（运行时是 `ErrorResponse` 信封 · 契约写的是 FastAPI 的 `HTTPValidationError`） ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **全局后处理**（路线②）⇒ 新模块 `app/core/openapi_envelope.py` ⇒ `install_error_envelope_openapi(app)` **包一层** `app.openapi()` ⇒ 把「有 `requestBody` 或 `parameters`」的操作的 422 **就地**换成 `ErrorResponse` ⇒ ⇒ ⇒ ⚠️ **不照抄** `FastAPI.openapi()` 的元数据参数（那是解法文档点名的**隐藏代价**：框架升级会**静默漂**）⇒ ⇒ ⇒ ⇒ 改为**调用框架自己的** `app.openapi()`（原始绑定方法）⇒ **全部元数据由框架负责** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **框架升级不会漂** ⇒ ⇒ ⇒ ⇒ **判据从 spec 自己读**（`requestBody` / `parameters`）⇒ 不用维护端点清单 ⇒ ⇒ ⇒ ⇒ 新增端点**自动**被覆盖 ⇒ ⇒ ⇒ ⇒ **不改**声明了 `4XX`/`default` 的操作（框架语义）· **不改**人写的 422 描述（只补 schema） ⇒ ⇒ ⇒ ⇒ 实测：330 个 422 全部引用 `ErrorResponse`（改前 **299** 个引用 `HTTPValidationError`）⇒ ⇒ ⇒ ⇒ **除 422 外 spec 逐字未变**（前后 diff 校验）⇒ ⇒ ⇒ **守卫 5 例**（`tests/api/v1/test_openapi_error_envelope.py`）：① 有输入的操作 ⇒ 422 必须引用 `ErrorResponse`（**下限 300** ⇒ 判据不许空跑）② **反向断言**「没有操作还引用 `HTTPValidationError`」③ `ErrorResponse` 必须在 `components.schemas`（否则 `$ref` 悬空）④ ⚠️ **发布出去的 spec == 框架原始 spec + 我们的改写**（⇒ 同时证明「没动别的」+「没照抄元数据参数」）⑤ **运行时 ↔ 契约**：真打一个 422 ⇒ 响应体字段**就是**契约里那个信封的字段 ⇒ ⇒ ⇒ ⇒ **变异验证** 2 处：不安装后处理 ⇒ 4 例红 · 改写函数空转 ⇒ 4 例红 ⇒ ⇒ ⇒ ⇒ 契约产物已重生成（`openapi.json` · `openapi.snapshot.json` · `api.d.ts` · **baseline 已滚**）⇒ ⇒ ⇒ ⇒ 前端 typecheck / lint clean · **1169 passed** ⇒ ⇒ ⇒ ⇒ **A-08 契约闸 exit 0**（裸载荷 71 = 基线）· 模块依赖图已重生成） | 2026-12-02 |
 | `TODO-045` | `StrictColumns` 的数组形式不校验「段间路径」（🟡 已知边界，2026-10-19） ⇒ ⇒ ⇒ ✅ 已闭（2026-12-05 · **边界关闭 + 覆盖面补齐**（两件事一起做） ⇒ ⇒ ⇒ **① 边界**：新 `path()`（**逐层 `keyof` 推导** · 零 `as`）⇒ `path(r,'mid','name')` ⇒ `name` 必须 ∈ `keyof T['mid']` ⇒ ⇒ ⇒ 「**段名合法但路径不存在**」⇒ **类型错误** ⇒ ⇒ ⇒ ⇒ `StrictColumn.dataIndex` **不再接受裸数组**（`DeepKeys<T>|[DeepKeys<T>]|PathTupleOf<T>`） ⇒ ⇒ ⇒ 裸数组（写错 / 路径不存在）**都红** ⇒ ⇒ ⇒ ⇒ ⚠️ 标记里带 `T` ⇒ 「拿错对象去 path()」也红 ⇒ ⇒ ⇒ **② 覆盖面**（**这才是实测发现的真问题**）：全仓**全部 8 处**嵌套 `dataIndex`（`PsvComputePage` 4 处 + `StreamLineageTab` 4 处）**根本没用** `StrictColumns` ⇒ ⇒ ⇒ 它们的 `dataIndex` 是 antd 的 `string|string[]` ⇒ ⇒ ⇒ **写错一个段名完全静默** ⇒ ⇒ ⇒ ⇒ **与 bug-180 同形**（整列在生产上是空的）⇒ ⇒ ⇒ ⇒ 那两个文件**纳入闸下** ⇒ ⇒ ⇒ ⇒ ⚠️ **antd 自己的类型救不了**（探针实测：`DataIndex<T>` 含 `(SpecialString<T>|number)[]` ⇒ 任意 `string[]` 合法 ⇒ ⇒ ⇒ ⇒ **必须自己写闸**）⇒ ⇒ ⇒ ⇒ **③ 棘轮**（**覆盖面要另有一条闸**）：src/ 里不许有「裸的嵌套数组」`dataIndex`（源码扫描 · **先剥注释**）⇒ ⇒ ⇒ ⇒ 否则下一个嵌套列又从闸外溜进来 ⇒ ⇒ ⇒ ⇒ **守卫 15 例**（`tests/types/strictColumns.test.ts`）⇒ ⇒ ⇒ ⇒ ⚠️ 原「已知边界：抓不住」那条用例**保留但翻转**（条目要求「别当重复而删掉」）⇒ ⇒ ⇒ ⇒ **变异验证 3 处**：退回宽松 `dataIndex` ⇒ tsc 红 · 放松 `path()` 逐层约束 ⇒ tsc 红（`@ts-expect-error` 变未使用）· 生产站点退回裸数组 ⇒ tsc 红 **且** 棘轮红 ⇒ ⇒ ⇒ ⇒ 前端 typecheck / lint clean · **132 files / 1173 passed**（+4）· 浏览器回归：/psv 与 /sim/streams/s-101（血缘 Tab）渲染正常 · 控制台无 error · **410 请求全 2xx**（无 404） ⇒ ⇒ ⇒ ⇒ **解法文档**：`docs/solutions/frontend-issues/type-gate-only-covers-what-is-under-it.md`） | 2026-12-05 |
 | `TODO-119` | 加锁读只泛化了**物流**一种记录型表 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-06 · **触发条件已兑现**（`select_stream_for_update` 自 2026-11-03 `252f25a2` 起正文一次没改 · 此后 12+ 批）⇒ ⇒ ⇒ **实测发现真问题更大**：不是「要不要通用化」，而是 **4 处加锁读里 2 处正在违反站着的铁律**（`.wolf/cerebrum.md:478` · C-1 / bug-2122：「凡 `with_for_update()` 的 select 都必须加 `populate_existing=True`」）⇒ ⇒ ⇒ 漏的是 `deliverable_service.sign_step`（内联）+ `numbering_service.next_value`/`reset`（内联）⇒ ⇒ ⇒ **今天无害**（没人预读过那两行）⇒ ⇒ ⇒ **但离 C-1 只差一次预读** ⇒ ⇒ ⇒ ⇒ 而 C-1 的后果是「行锁形同虚设 ⇒ 并发两次都成功」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **分叉本身就是缺陷**（4 处各写各的 ⇒ 下一个人照抄第 3/4 处 ⇒ 铁律就破 ⇒ 而**没有任何东西会红** ⇒ 今天 2 处漏了就是这么漏的）⇒ ⇒ ⇒ **落地**：① **共用核心** `app/db/locking.py::apply_row_lock`（两个子句**绑死** · **不提供**「只加锁不 populate」的开关 · 零 `app.*` import ⇒ 不新增分层边）② **4 处全部迁移**（站点 3/4 顺带**抽具名 builder** ⇒ `.wolf/cerebrum.md:1016` 要求方言级断言打**生产语句** ⇒ 各站点**保留自己的查询形状** ⇒ **差异在「条件」不在「锁机制」** · 用户 2026-12-06 裁决）③ **棘轮** `tests/architecture/test_no_hand_rolled_for_update.py`（`app/` 里**唯一**能写 `with_for_update()` 的地方是核心 · 手写一条 ⇒ 立刻红 · 含裸 SQL `text("... FOR UPDATE")`）⇒ ⇒ ⇒ **铁律由「结构」保证，不靠人记住** ⇒ ⇒ ⇒ **守卫新增 24 例**（核心单元 7 · 棘轮 7 含 4 条负控 · 站点 3 的 4 含**陈旧读行为** · 站点 4 的 6 含复合 WHERE · 站点 2 **补** 1 条 `populate_existing`）⇒ ⇒ ⇒ **变异验证 6 处实测全红**（核心去 populate_existing 8 红 · 核心去 with_for_update 8 红 · 站点 3 绕过核心 3 红 · 站点 4 绕过核心 4 红 · `app/` 手写一条 ⇒ 棘轮红 · 站点 2 去 populate_existing 2 红）⇒ ⇒ ⇒ **本批只登记不做**（不夹带行为变更）⇒ **另立** `TODO-230`（`sign_step` 的 `deliverable.sign_status` 闸读**陈旧**行 ⇒ **真缺陷** · 本批给 Version 加锁**修不了它** · 修它要动**锁序** ⇒ 可能死锁）· `TODO-231`（`next_value` 对**不存在**的行加锁无效 ⇒ 并发首调撞唯一约束 ⇒ `IntegrityError` **未捕获** ⇒ **500**）· `TODO-232`（`_locked_select` 假定**单列** PK · 已核 22 个模型全是单列 ⇒ **潜伏非现行**）· `TODO-233`（`sign_step` **先锁后查归属** ⇒ 与 `stream_batch_service.py:258` 修过的**同形**）· `TODO-234`（`app/db` 不在 `test_imports.py` 的 `LAYERS` 里）⇒ ⇒ ⇒ ⚠️ **另记**：`numbering_service.reset()` 在 `app/` **无调用方**（只有测试用）⇒ 本批**仍迁移**它 ⇒ 免得它成为下一个人抄错的模板） | 2026-12-06 |
+| `TODO-245` | `commit_proii` **不拒 BLOCK** ⇒ ⇒ ⇒ 22 条规则只在**预览**可见 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J · **用户裁决 D-5 = commit 遇 BLOCK ⇒ 拒**）⇒ ⇒ ⇒ ① **闸位**：`ImportService.commit_proii_stateful`（**404 不存在 → 409 状态不对 → 410 过期 → 本闸 422 → 落库**）⇒ ⇒ ⇒ **既有错误码永远先赢**（`SIM_IMPORT_INVALID_STATE` 优先于 `SIM_PROII_IMPORT_BLOCKED`）· ② ⚠️ **commit 不能重跑规则**（`.inp`/`.out` 上传临时文件 preview 后**已删**）⇒ ⇒ ⇒ 只能吃 **preview 时算好并存进 `sim_imports.conflict_report_json` 的那份报告**（`blocks` 非空 ⇒ 拒）· ③ 新错误码 `SIM_PROII_IMPORT_BLOCKED`（422 · **字面量 `raise PcsError`** ⇒ meta 扫描器认得到）· ④ ⚠️ **没有报告 ⇒ 不拦**（「没有证据」≠「有罪」⇒ 否则老导入全卡死）· ⑤ 测试 **5 例**（拒 + 状态不变 + 正向对照 + 缺报告不拦 + **闸序**：409 赢）⇒ ⇒ ⇒ **变异自证**：删闸 ⇒ 2 例红 | 2026-12-08 |
+| `TODO-246` | 冲突契约三处债（`block_on_error` / `unit_id` / `_StreamLike`）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J）⇒ ⇒ ⇒ ① **`block_on_error` 是「收了不用」的哑开关**（三个入口全 no-op）⇒ ⇒ ⇒ **删掉**（TODO-246 建议 ①）⇒ ⇒ ⇒ ⚠️ **不选「让它真抛」**：本仓拦截点**只有两处**（流级 `StreamService.create` · PRO/II 级 commit）⇒ ⇒ ⇒ 让 resolver 也抛 ⇒ ⇒ ⇒ 第三个拦截点 ⇒ ⇒ ⇒ **新债**⇒ ⇒ ⇒ 口径改成「**resolver 只出报告，拦截由调用点显式做**」⇒ 5 处调用点同步去参 · ② **`unit_id` 填进 4 条单元级 PRX 规则**（PRX-V02 消费方 · PRX-V05/V06 产出方 · **PRX-V03 改成逐单元一条** ⇒ 「缺/多」各一条 ⇒ 才有 `unit_id`）⇒ ⇒ ⇒ ⚠️ **归属唯一才填**（多产出者/多消费者 ⇒ `None`，**不猜**）· PRX-V01 是**组分级** ⇒ `None` 正确 ⇒ ③ **`_StreamLike` Protocol 死代码删除**（零引用）· ④ 测试 **12 例**（三个入口**不许**再有该参数 + 源码里不许有 `_StreamLike` + `unit_id` 正例/反例/多义）⇒ ⇒ ⇒ **变异自证**：`_unique_unit_producing`/`_unique_unit_consuming` 返回 `None` ⇒ **3 例红** | 2026-12-08 |
+| `TODO-247` | `.inp` **压力单位歧义**（parser 假定 kPa · 真实文件是 kg/cm²）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J）⇒ ⇒ ⇒ ① **单位从 `DIMENSION … STDPRES=` 推导**（标准压力数值**唯一确定单位**：kg/cm²=1.03323 · bar=1.01325 · kPa=101.325 · psia=14.6959 · mmHg=760 · 容差 0.5%）⇒ ⇒ ⇒ ② **缺 STDPRES / 认不出 ⇒ 回落 kPa + 警告**（**不猜** ⇒ 且保持迁移前行为 ⇒ 存量样本不受影响 + 用户看得见「单位未经确认」）· ③ `ProiiParseResult` 增 `pressure_unit` / `pressure_factor` · ④ ⚠️ **存量已入库的压力值不会自动订正**（历史数据仍是错的）⇒ ⇒ ⇒ 本批只保证**新导入正确** ⇒ **已知限制**（登记）· ⑤ 测试 **13 例**（5 个单位 + 四舍五入值 + 缺声明 + 认不出 + `_parse_streams` 因子 + 端到端 `parse_proii_files`）⇒ ⇒ ⇒ ⚠️ **回归风险已核**：PR-V10 是 **WARN**（不是 BLOCK）⇒ ⇒ ⇒ 新单位不会让真实样本**新红** | 2026-12-08 |
+| `TODO-258` | 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录** ⇒ ⇒ ⇒ 该机制**不存在** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J · **用户裁决 D-4 = 不做**）⇒ ⇒ ⇒ **登记为已知限制**（不动状态机 · 不动审计链）⇒ ⇒ ⇒ ⚠️ **残余**：① 「作废后另开一单」是现行替代路径（作废不产版本行 ⇒ 另起变更单）⇒ ⇒ ⇒ ② ⚠️ **与归档里的 TODO-069 冲突**（「一条记录只有一个变更单」）⇒ ⇒ ⇒ 将来若产品改口径要支持重发 ⇒ ⇒ ⇒ **必须先写计划 + 用户批准**（且要动旧裁决）⇒ ⇒ ⇒ ③ 与 **TODO-252** 成对（252 挡门 ⇒ 258 是门后的路）⇒ ⇒ ⇒ 现状维持 252 的闸宽窄（`APPROVED`/`OBSOLETE` 拒重发） | 2026-12-08 |

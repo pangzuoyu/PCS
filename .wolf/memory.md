@@ -5265,3 +5265,71 @@
 | 00:44 | Edited pcs-backend/tests/alembic/test_p10_012_version_sequence_config_and_description.py | modified test_migration_uses_sa_column_not_op_column() | ~172 |
 | 00:46 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-i.md | — | ~1886 |
 | 00:59 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-i.md | inline fix | ~39 |
+| 02:08 | Created docs/superpowers/plans/2026-12-08-batch-j-remaining-debts.md | — | ~1078 |
+| 02:09 | Edited pcs-backend/app/services/revision_sequence.py | 10→13 lines | ~75 |
+| 02:09 | Edited pcs-backend/app/services/revision_sequence.py | modified RevisionSequenceError() | ~93 |
+| 02:09 | Edited pcs-backend/app/services/revision_sequence.py | added 4 condition(s) | ~1405 |
+| 02:09 | Edited pcs-backend/app/services/deliverable_service.py | modified from_project() | ~692 |
+| 02:09 | Edited pcs-backend/app/services/deliverable_service.py | 3→3 lines | ~33 |
+| 02:09 | Edited pcs-backend/app/models/project.py | expanded (+12 lines) | ~201 |
+| 02:09 | Edited pcs-backend/app/models/deliverable.py | expanded (+6 lines) | ~112 |
+| 02:09 | Edited pcs-backend/app/services/deliverable_service.py | modified issue() | ~77 |
+| 02:09 | Edited pcs-backend/app/services/deliverable_service.py | added 2 condition(s) | ~482 |
+| 02:09 | Edited pcs-backend/app/services/deliverable_service.py | modified create_version_row() | ~86 |
+| 02:09 | Edited pcs-backend/app/services/deliverable_service.py | 17→20 lines | ~208 |
+| 02:09 | Edited pcs-backend/app/services/deliverable_service.py | inline fix | ~22 |
+| 02:09 | Edited pcs-backend/app/services/deliverable_service.py | added error handling | ~630 |
+| 02:09 | Edited pcs-backend/app/services/change_notice_service.py | inline fix | ~18 |
+| 02:09 | Edited pcs-backend/app/api/v1/deliverables.py | inline fix | ~16 |
+| 02:09 | Edited pcs-backend/app/api/v1/deliverables.py | 1→2 lines | ~22 |
+| 02:10 | Edited pcs-backend/app/schemas/deliverable_write.py | modified DeliverableIssueRequest() | ~188 |
+| 02:10 | Edited pcs-backend/app/schemas/deliverable.py | 8→10 lines | ~99 |
+| 02:10 | Edited pcs-backend/app/schemas/deliverable.py | 5→6 lines | ~51 |
+| 02:10 | Edited pcs-backend/app/schemas/project_template.py | expanded (+13 lines) | ~230 |
+| 02:10 | Edited pcs-backend/app/services/project_template_service.py | expanded (+11 lines) | ~242 |
+| 02:10 | Edited pcs-backend/app/api/v1/projects.py | 7→8 lines | ~50 |
+| 02:10 | Edited pcs-backend/app/api/v1/projects.py | added 1 import(s) | ~36 |
+| 02:10 | Edited pcs-backend/app/api/v1/projects.py | modified get_project_version_sequence() | ~422 |
+| 02:10 | Created pcs-backend/alembic/versions/p10_013_version_sequence_flags_and_version_description.py | — | ~974 |
+| 02:10 | Edited pcs-backend/app/schemas/deliverable_write.py | 1→2 lines | ~29 |
+| 02:15 | Edited pcs-backend/app/services/proii_parser.py | expanded (+33 lines) | ~394 |
+| 02:15 | Edited pcs-backend/app/services/proii_parser.py | modified _resolve_inp_pressure_unit() | ~865 |
+| 02:15 | Edited pcs-backend/app/services/proii_parser.py | expanded (+7 lines) | ~171 |
+| 02:16 | Edited pcs-backend/app/services/proii_parser.py | expanded (+6 lines) | ~106 |
+| 02:16 | Edited pcs-backend/app/services/proii_parser.py | 3→5 lines | ~56 |
+| 02:16 | Edited pcs-backend/app/services/conflict_resolver.py | modified resolve_batch() | ~648 |
+| 02:16 | Edited pcs-backend/app/services/conflict_resolver.py | 4→6 lines | ~82 |
+| 02:16 | Edited pcs-backend/app/services/conflict_resolver.py | 3→2 lines | ~23 |
+| 02:16 | Edited pcs-backend/tests/services/test_conflict_resolver.py | test_resolve_batch_block_on_error_false_keeps_blocks_in_report() → test_resolve_batch_keeps_blocks_in_report_without_raising() | ~88 |
+| 02:16 | Edited pcs-backend/app/services/import_service.py | expanded (+18 lines) | ~268 |
+| 02:17 | Edited pcs-backend/app/services/proii_rules.py | modified _out_component_names() | ~392 |
+| 02:17 | Edited pcs-backend/app/services/proii_rules.py | 11→12 lines | ~135 |
+| 02:17 | Edited pcs-backend/app/services/proii_rules.py | modified _rule_prx_v03() | ~285 |
+| 02:17 | Edited pcs-backend/app/services/proii_rules.py | 8→9 lines | ~95 |
+| 02:17 | Edited pcs-backend/app/services/proii_rules.py | 8→9 lines | ~98 |
+| 02:17 | Created pcs-backend/tests/alembic/test_p10_013_version_sequence_flags_and_version_description.py | — | ~2045 |
+| 02:18 | Edited pcs-backend/tests/alembic/test_p10_013_version_sequence_flags_and_version_description.py | 2→2 lines | ~32 |
+| 02:18 | Created pcs-backend/tests/services/test_proii_pressure_unit.py | — | ~1573 |
+| 02:19 | Created pcs-backend/tests/services/test_proii_commit_blocked.py | — | ~1604 |
+| 02:19 | Created pcs-backend/tests/services/test_conflict_contract_debts.py | — | ~1956 |
+| 02:20 | Edited pcs-backend/tests/services/test_conflict_contract_debts.py | modified test_prx_v03_missing_unit_carries_unit_id() | ~223 |
+| 02:22 | Created pcs-backend/tests/api/v1/test_version_sequence_contract.py | — | ~3302 |
+| 02:23 | Edited pcs-backend/tests/api/v1/test_version_sequence_contract.py | modified _ensure_project() | ~319 |
+| 02:42 | Edited docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md | 8→12 lines | ~149 |
+| 02:42 | Edited docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md | expanded (+66 lines) | ~859 |
+| 02:42 | Edited docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md | 8→8 lines | ~150 |
+| 02:42 | Edited docs/superpowers/plans/2026-12-08-batch-j-remaining-debts.md | inline fix | ~54 |
+| 02:43 | Created docs/solutions/workflow-patterns/commit-gate-must-read-preview-stored-report.md | — | ~787 |
+| 02:58 | Edited pcs-backend/tests/api/v1/test_version_sequence_contract.py | 2→2 lines | ~60 |
+| 02:59 | Edited pcs-backend/tests/services/test_conflict_contract_debts.py | 2→2 lines | ~68 |
+| 02:59 | Edited pcs-backend/tests/services/test_conflict_contract_debts.py | 4→4 lines | ~57 |
+| 02:59 | Edited pcs-backend/tests/api/v1/test_version_sequence_contract.py | 2→3 lines | ~52 |
+| 02:59 | Edited pcs-backend/tests/services/test_conflict_contract_debts.py | 1→2 lines | ~47 |
+| 02:59 | Edited pcs-backend/tests/services/test_conflict_contract_debts.py | inline fix | ~23 |
+| 02:59 | Edited pcs-backend/app/schemas/deliverable.py | "deliverable_versions.desc" → "deliverable_versions.vers" | ~21 |
+| 03:02 | Created docs/solutions/workflow-patterns/rename-orm-column-breaks-all-constructor-call-sites.md | — | ~702 |
+| 03:02 | Edited docs/solutions/workflow-patterns/rename-orm-column-breaks-all-constructor-call-sites.md | inline fix | ~14 |
+| 03:03 | Edited docs/superpowers/plans/2026-12-08-batch-j-remaining-debts.md | expanded (+17 lines) | ~241 |
+| 03:18 | Edited TODOS.md | 53 → 54 | ~12 |
+| 03:18 | Edited TODOS.md | 1→2 lines | ~46 |
+| 03:18 | Edited TODOS.md | expanded (+23 lines) | ~224 |

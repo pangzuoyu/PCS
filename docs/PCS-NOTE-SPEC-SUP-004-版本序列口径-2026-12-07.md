@@ -1,11 +1,11 @@
-# PCS-NOTE — SUP-004 §3.1/§3.2/§3.5 版本序列的 **PCS 口径**（批 I · 2026-12-07）
+# PCS-NOTE — SUP-004 §3.1/§3.2/§3.5 版本序列的 **PCS 口径**（批 I · 2026-12-07 · **批 J 修订 2026-12-08**）
 
-> **日期**: 2026-12-07（批次 I）
+> **日期**: 2026-12-07（批次 I）· **修订 2026-12-08（批次 J · §5）**
 > **触发**: TODO-255 / TODO-256 / TODO-257（批 H 的三方对照表 `docs/revision-sequence-gap-analysis.md`
-> 的 **三个裁决点**）
-> **用户裁决**: 2026-12-07（D-1 / D-2 / D-3）
-> **影响范围**: `spec/版本与版次管理增补规格说明书.md`（SUP-004 V1.1）§2.1 · §2.2 · §3.1 · §3.2 · §3.3.10.8 · §3.5 · §4.1
-> **状态**: 已落代码并测试（批 I）· **不修改 `spec/` 下的工艺室原件**（同 `PCS-NOTE-SPEC-7.8` 的处置）
+> 的 **三个裁决点**）· 批 J 追加 **TODO-245 / 246 / 247 / 258**
+> **用户裁决**: 2026-12-07（D-1 / D-2 / D-3）· **2026-12-08（D-4 / D-5 / D-6）**
+> **影响范围**: `spec/版本与版次管理增补规格说明书.md`（SUP-004 V1.1）§2.1 · §2.2 · §3.1 · §3.2 · §3.3.10.8 · §3.5 · §4.1 · §5.1
+> **状态**: 已落代码并测试（批 I + 批 J）· **不修改 `spec/` 下的工艺室原件**（同 `PCS-NOTE-SPEC-7.8` 的处置）
 
 按 PCS 项目规则「字段/枚举/权限/错误码以 OpenAPI + meta API 为准；与 SPEC 冲突时以
 OpenAPI 为准并登记 SPEC 修订」——本文即该登记。
@@ -87,11 +87,15 @@ SUP-004 §3.2 的递增表写「`0` → `0A`」⇒ ⇒ ⇒ 那条形状在 PCS �
 ### 2.6 `version_description`：**两张表**都有（§4.1）
 
 - **SPEC 侧**：§4.1「业务表 + 版本历史表」**都要** `version_description`；
-- **PCS 侧**：版本侧那列叫 **`description`**（`deliverable_versions.description` · Text
-  · **早于 SUP-004**）⇒ ⇒ ⇒ **改名 = 破坏性迁移** ⇒ ⇒ ⇒ **只加不改名**：
-  - `deliverables.version_description`（String(200)）⇒ **本批新增**（§4.1 的缺的那张表）
+- **PCS 侧（批 I 当时）**：版本侧那列叫 **`description`**（`deliverable_versions.description`
+  · Text · **早于 SUP-004**）⇒ ⇒ ⇒ **只加不改名**：
+  - `deliverables.version_description`（String(200)）⇒ **批 I 新增**（§4.1 的缺的那张表）
   - `deliverable_versions.description` ⇒ **保留原名**（内容即版本说明）
 - ⇒ **命名差异登记**（不改名 ⇒ 两处名字不一致是**已知**状态）。
+
+⚠️⚠️ **批 J（2026-12-08 · 用户裁决 D-6）把这一条推翻了** ⇒ ⇒ ⇒
+**两处现在同名** ⇒ ⇒ ⇒ 见 **§5.3**（`RENAME COLUMN` · 保数据保类型）。
+⇒ ⇒ ⇒ 下面这段「只加不改名」是**批 I 的历史口径**，**已被 D-6 取代**。
 
 ### 2.7 「正式版必填 `customer_approval_date`」的**判据**（§4.1）
 
@@ -138,3 +142,69 @@ SUP-004 §3.2 的递增表写「`0` → `0A`」⇒ ⇒ ⇒ 那条形状在 PCS �
 - 迁移：`pcs-backend/alembic/versions/p10_012_version_sequence_config_and_description.py`
 - 序列器：`pcs-backend/app/services/revision_sequence.py`
 - 台账：TODO-255 / 256 / 257（**已闭** · 2026-12-08）
+
+---
+
+## 5. 批 J 的修订（2026-12-08 · 用户裁决 **D-4 / D-5 / D-6**）
+
+### 5.1 D-4：TODO-258「已批准的交付物要**重发一版**」⇒ **不做**
+
+- **裁决**：**不做** ⇒ ⇒ ⇒ 登记为**已知限制**（不动状态机 · 不动审计链）；
+- **口径**：已批准 / 已作废的交付物**不能**再签发（409 `DELIVERABLE_NOT_REISSUABLE`）
+  ⇒ ⇒ ⇒ 现行替代路径 = **作废后另开一单**（作废**不产生**版本行 ⇒ 另起变更单）；
+- **残余**：⚠️ 与归档里的 **TODO-069**（「一条记录只有一张变更单」）**直接冲突**
+  ⇒ ⇒ ⇒ 将来若产品改口径要支持重发 ⇒ ⇒ ⇒ **必须先写计划 + 用户批准**（要动旧裁决）。
+
+### 5.2 D-5：PRO/II 的 **commit 遇 BLOCK ⇒ 拒**
+
+- **裁决**：22 条规则（PR-V01~V14 + PRX-V01~V08）的 **BLOCK 语义在 commit 生效**
+  ⇒ ⇒ ⇒ 新错误码 `SIM_PROII_IMPORT_BLOCKED`（422）；
+- ⚠️ **commit 不能重跑规则**（`.inp` / `.out` 上传的临时文件 preview 后**已删**）
+  ⇒ ⇒ ⇒ 只能吃 **preview 时算好并存进 `sim_imports.conflict_report_json` 的那份报告**；
+- ⚠️ **闸序 = 契约**：404 → 409（`SIM_IMPORT_INVALID_STATE`）→ 410 → **422 本闸**
+  ⇒ ⇒ ⇒ 既有错误码**永远先赢**；
+- ⚠️ **没有报告 ⇒ 不拦**（「没有证据」≠「有罪」⇒ 否则老导入全卡死）。
+
+### 5.3 D-6：`deliverable_versions.description` ⇒ **`version_description`**
+
+- **裁决**：**改名**（**DB 列 + API 字段一起改**）⇒ ⇒ ⇒ 两张表现在同名（§4.1 的形状成立）；
+- **迁移**：`p10_013` 用 **`RENAME COLUMN`**（不是「加列 + 拷 + 删」）⇒ ⇒ ⇒ **保数据 · 保类型**
+  ⇒ ⇒ ⇒ 降级是**同一个 RENAME 回去** ⇒ ⇒ ⇒ 数据**不丢**；
+- **契约**：请求体 `DeliverableIssueRequest.version_description` ·
+  响应体 `DeliverableVersionResponse.version_description` ·
+  快照 `DeliverableSnapshotResponse.version_description`；
+- ⚠️ **旧名不再被接受**（发 `description` ⇒ **静默丢弃** ⇒ 版本说明凭空消失 ⇒ 无报错）
+  ⇒ ⇒ ⇒ 前端与 mocks **同批改名** ⇒ ⇒ ⇒ `tsc` 强制（生成类型必填）。
+
+### 5.4 §3.5 剩余三项配置（**本批落地**）
+
+| 项 | 落点 | 消费者 |
+|---|---|---|
+| `sequence_name` | `projects.version_sequence_name`（默认 `STANDARD`）| **回显端点** `GET /projects/{id}/version-sequence`（**纯标识** ⇒ 不参与 rev 算法）|
+| `enable_as_built` | `projects.version_sequence_enable_as_built`（默认 **True**）| 签发闸 409 `VERSION_AS_BUILT_DISABLED` |
+| `enable_information_only` | `projects.version_sequence_enable_information_only`（默认 **True**）| 签发闸 409 `VERSION_INFORMATION_ONLY_DISABLED` |
+
+⚠️ **三态 → 二态**：DB 列可空 ⇒ `None` 一律当**默认值**
+⇒ ⇒ ⇒ 存量行（迁移后为 NULL）行为**与迁移前完全一致**。
+
+### 5.5 ⚠️ **本批自定的口径**（SPEC 只写「必须在有效序列内」⇒ 判据是 PCS 自己裁的）
+
+| # | 判据 | 违反 ⇒ |
+|---|---|---|
+| 1 | **段必须与版本目的匹配**（开发类目的 ⇒ 字母段 · 正式/竣工类 ⇒ 纯数字 · 信息参考 ⇒ 必须带 `-INFO` 且 base = 当前版本）| 409 `VERSION_CODE_NOT_IN_SEQUENCE` |
+| 2 | **允许跳号 · 不允许重复或回退** | 409 `VERSION_CODE_NOT_IN_SEQUENCE` |
+| 3 | 特殊后缀必须与项目配置一致 | 409 `VERSION_CODE_NOT_IN_SEQUENCE` |
+| — | **语法**非法（空 / 形状不对 / 多字母）| 409 `VERSION_CODE_INVALID` |
+
+⚠️ **这三条是 PCS 自定的**（SUP-004 §5.1 只写「必须在有效序列内」）⇒ ⇒ ⇒
+若产品预期不同 ⇒ ⇒ ⇒ **改口径要改测试**（`tests/services/test_revision_sequence.py`
+的 `validate_manual_rev` 段）。
+
+### 5.6 与本仓**既有口径**的冲突（⚠️ 登记）
+
+- **拦截点只有两处**：流级 `StreamService.create`（`SIM_STREAM_BLOCKED`）·
+  PRO/II 级 `ImportService.commit_proii_stateful`（`SIM_PROII_IMPORT_BLOCKED`）
+  ⇒ ⇒ ⇒ **`ConflictResolver` 只出报告 · 不拦截**（`block_on_error` 参数**已删** ⇒ 批 J）
+  ⇒ ⇒ ⇒ 想加第三个拦截点 ⇒ ⇒ ⇒ 那是**新债**（谁拦 · 抛什么码 · 谁转换 三处各自为政）；
+- **`conflict_resolver` 的 `unit_id`**：批 J 填进 **4 条单元级 PRX 规则**
+  （PRX-V02/V03/V05/V06）⇒ ⇒ ⇒ **归属唯一才填**（多产出者 ⇒ `None` ⇒ **不猜**）。

@@ -6531,3 +6531,70 @@ P8 报表模板域预留**（spec P8:713/731）⇒ ⇒ ⇒ **一个码两个域*
    - **B-5** X 版与否（= TODO-256 · **待裁决**）；
 ③ ⚠️ **不要在工程批里顺手「对齐」** ⇒ ⇒ ⇒ 那是改行为 ⇒ ⇒ ⇒ 每批都要**先写计划**。
 
+### TODO-245: `commit_proii` **不拒 BLOCK** ⇒ ⇒ ⇒ 22 条规则只在**预览**可见 🟡
+
+**证据**（2026-12-06 · 批 C 实测）：
+- 批 C 把 PR-V01~V14 + PRX-V01~V08（22 条）接到了 `ImportService.preview_proii`
+  ⇒ ⇒ ⇒ BLOCK 级冲突在**预览**响应里可见（`conflict_report.blocks`）；
+- 但 `ImportService.commit_proii` **不读** `conflict_report` ⇒ ⇒ ⇒
+  用户可以**无视预览里的 BLOCK 直接入库** ⇒ ⇒ ⇒ 22 条规则的 BLOCK 语义**形同虚设**；
+- `commit_proii` 唯一的拦截来自 `StreamService.create` 抛 `SIM_STREAM_BLOCKED`
+  ⇒ ⇒ ⇒ 那条与 PRO/II 规则**无关**。
+
+**建议**：裁决 —— ① commit 时对 `preview_streams` 里带 BLOCK 的流**拒绝入库**
+（与 Excel 路径对齐）⇒ 或 ② 明确裁决「PRO/II 导入**只提示不拦截**」并写进 spec。
+
+### TODO-246: 冲突契约三处债（`block_on_error` / `unit_id` / `_StreamLike`）🟡
+
+**证据**（2026-12-06 · 批 C 实测）：
+- `ConflictResolver.resolve_batch` / `resolve_state_points` / `resolve_proii_import`
+  三个入口的 `block_on_error` 参数**全是 no-op**（收了不用）⇒ ⇒ ⇒ 调用方以为
+  「不传就拦」/「传了就拦」，实际两种都一样；
+- `Conflict.unit_id` 字段**从不填充**（22 条规则里只有 PR-V13/V14/PRX-V04/V07/V08 会填，
+  但**序列化**照样吐 `unit_id: null`）⇒ ⇒ ⇒ 客户端拿到一个恒为 null 的字段；
+- `conflict_resolver.py` 里的 `_StreamLike` Protocol 是**死代码**（零引用）。
+
+**建议**：① 删掉 `block_on_error` 参数（真要拦就显式 `raise`）或让它真的生效；
+② `unit_id` 要么填、要么从契约里删；③ 删 `_StreamLike`。
+
+### TODO-247: `.inp` **压力单位歧义**（parser 假定 kPa · 真实文件是 kg/cm²）🟡
+
+**证据**（2026-12-06 · 批 C 实测 · `sample/dmc.inp`）：
+- `sample/dmc.inp` 头里写的是 `DIMENSION METRIC`，其 `PRESSURE=` 数值实测是 **kg/cm²**
+  （`.inp` 里 S3 是 `PRESSURE=40`，而 `.out` 的 `PRESSURE, KG/CM2` 也是 **40** ⇒ 同单位同数值）；
+- 而 `proii_parser` 把 `.inp` 的压力**一律当 kPa** 换算成 Pa ⇒ ⇒ ⇒ 存进库的
+  `pressure_pa` **大了 100 倍**（40 kg/cm² ≈ 3.92 MPa ≠ 40 kPa）；
+- 本批的 22 条规则**不读** `.inp` 压力（PR-V10 读的是结构化结果）⇒ ⇒ ⇒
+  这个偏差**没被规则抓出来**，也不在本批范围。
+
+**建议**：① 按 `DIMENSION` 段判定单位（METRIC ⇒ kg/cm²）并换算；
+② 或在 spec 里写死 `.inp` 压力的单位约定并改 parser；
+③ 落地后 PR-V10 才有意义（它现在判的是**换算后的** Pa）。
+
+## TODO-258: 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录** ⇒ ⇒ ⇒ 该机制**不存在** 🟡
+
+**证据**（2026-12-07 · 批 H 实测 · TODO-252 收口时的**副产品**）：
+- 批 H 给 `issue()` 加了**状态闸**（`APPROVED` / `OBSOLETE` ⇒ 409
+  `DELIVERABLE_NOT_REISSUABLE`）⇒ ⇒ ⇒ 这条闸**顺手挡掉**了一个真实需求：
+  「已批准的交付物，因为工程变更要**再发一版**」；
+- ⇒ ⇒ ⇒ 而**要发新版**就得让被它绑定的记录**重新回到 `CHANGED`**
+  （`close_on_approved` 已把它们关成 `CHECKED`）⇒ ⇒ ⇒ PCS **没有**「重开记录」
+  这个动作 ⇒ ⇒ ⇒ **没有**任何端点能把 `CHECKED` 打回 `CHANGED`
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **机制不存在** ⇒ ⇒ ⇒ 这不是 bug，是**能力缺口**；
+- ⚠️ **别把它当 bug 修** ⇒ ⇒ ⇒ 「重开」会动**已批准交付物的审计链**
+  ⇒ ⇒ ⇒ 涉及「旧版还成立吗 / 记录要不要回到待改」⇒ ⇒ ⇒ **产品裁决**
+  ⇒ ⇒ ⇒ ⚠️ **不在工程批里顺手做**。
+
+**建议**：
+① **先裁「要不要支持重发」**（⇒ ⇒ ⇒ 若产品上「作废后另开一单」已够用
+⇒ ⇒ ⇒ 本条可裁 **不做** ⇒ ⇒ ⇒ 登记为「已知限制」）；
+② 若要支持 ⇒ ⇒ ⇒ 建议形状：**新开一张变更单**（而不是重开旧的）
+⇒ ⇒ ⇒ 新单绑定同批记录 ⇒ ⇒ ⇒ 记录从 `CHANGED` 走正常流程
+⇒ ⇒ ⇒ ⚠️ 但这要求「记录能不能同时属于两张历史单」⇒ ⇒ ⇒
+`sign_status` 词表（9 态）与「一张记录同时只有一张变更单」的旧约束
+（**归档里的 TODO-069**）**直接冲突** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **要动旧裁决** ⇒ ⇒ ⇒
+**必须先写计划 + 用户批准**；
+③ ⚠️ **本条与 TODO-252 是一对**：252 挡门 ⇒ ⇒ ⇒ 258 是门后的路
+⇒ ⇒ ⇒ **先裁 258（要不要）⇒ 再定 252 的闸宽窄**（若裁「支持重发」
+⇒ ⇒ ⇒ 252 的闸得**放宽到「已批准但无绑定记录」**才不至于挡死）。
+

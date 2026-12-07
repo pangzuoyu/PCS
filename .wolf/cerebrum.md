@@ -502,6 +502,30 @@ app.openapi = wrapped
 ⇒ ⇒ ⇒ 用别名（`CorePcsError`）/ 工厂函数抛 ⇒ ⇒ ⇒ **错误码静默漏注册**
 ⇒ ⇒ ⇒ 必须是**字面量** `raise PcsError(...)`。
 
+#### **两阶段流程（预览→确认）的闸 ⇒ ⇒ ⇒ 只能吃第一阶段存下的证据**（2026-12-08 · 批 J · TODO-245）
+
+PRO/II 导入的 `.inp` / `.out` 是**上传的临时文件** ⇒ ⇒ ⇒ preview 之后**已删**
+⇒ ⇒ ⇒ commit 阶段**重跑规则**是不可能的 ⇒ ⇒ ⇒ 唯一证据是 preview 时算好并存进
+`sim_imports.conflict_report_json` 的那份报告 ⇒ ⇒ ⇒ **闸读那份 JSON**。
+
+⇒ ⇒ ⇒ 推论：① **没有报告 ⇒ 不拦**（「没有证据」≠「有罪」⇒ 否则老导入全卡死）；
+② **闸序 = 契约**（404 → 409 → 410 → **422 本闸**⇒ 既有码永远先赢）。
+⇒ ⇒ ⇒ 凡是「预览 → 确认」两段式流程，第二段的闸都只能吃第一段**存下**的证据。
+⇒ ⇒ ⇒ 解法：`docs/solutions/workflow-patterns/commit-gate-must-read-preview-stored-report.md`
+
+#### **ORM 列改名 ⇒ ⇒ ⇒ 全仓「构造点」同时断 ⇒ ⇒ ⇒ 判据要落在 AST 上，不是 grep**（2026-12-08 · 批 J · D-6）
+
+`DeliverableVersion.description` ⇒ `version_description` ⇒ ⇒ ⇒ **101 个用例红**
+⇒ ⇒ ⇒ 红的**是** `test_todos` / `test_workflow_progress` 等**看起来无关**的文件
+⇒ ⇒ ⇒ 失败面**不指向**真凶 ⇒ ⇒ ⇒ 极易误判成「环境坏了」。
+
+⚠️ `grep "description="` 给 **37 处**，只有 **15 处**是该模型 ⇒ 其余是别的模型的同名字段
+⇒ ⇒ ⇒ **照 grep 批量替换会改坏别的模型** ⇒ ⇒ ⇒ 必须 **AST 判据**
+（判据落在**类名**上 + `kw.value.lineno` 定位关键字行）。
+⇒ ⇒ ⇒ 失败原因**唯一**（101 个失败同一句 TypeError）⇒ ⇒ ⇒ 可排除环境问题 ⇒ 一次修完。
+⇒ ⇒ ⇒ 教训：**横切式改名先跑 AST 扫描**，别等 101 个用例红。
+⇒ ⇒ ⇒ 解法：`docs/solutions/workflow-patterns/rename-orm-column-breaks-all-constructor-call-sites.md`
+
 ### B 数据 · 迁移 · 事务
 
 #### 聚合要**有上限** + **最新的在前**（2026-11-11 · P9B-4 整批评审）
@@ -972,6 +996,17 @@ SPEC 说「建 `ai_audit_log` 表」⇒ 仓里**已存在**（SUP-006 强制，1
 （那会顺带**重写列元数据**⇒ ⇒ ⇒ 副作用不是「只改注释」）。
 ⚠️ 配套棘轮：迁移里**只许** `op.execute` ⇒ ⇒ ⇒ 判定要**看 AST**（`op.*` 的实调用）
 ⇒ ⇒ ⇒ **不能扫源码子串**（docstring 里会出现 `"op.alter_column"` ⇒ ⇒ ⇒ 骗人）。
+
+#### **直查库时 `information_schema.columns` **必须按 schema 过滤**（2026-12-08 · 批 J）
+
+PG 车道会建**隔离 schema**（如 `mig_drill`）⇒ ⇒ ⇒ `information_schema.columns`
+**跨 schema 汇总** ⇒ ⇒ ⇒ 不带 `table_schema = current_schema()` 的查询
+⇒ ⇒ ⇒ 会把**遗留 schema 里的旧列**算进来 ⇒ ⇒ ⇒ 报出「改名没生效」的**假漂移**
+（本轮实测：`pcs_pgtest` 的 `public` 已改名，但 `mig_drill` 里还留着 `description`
+⇒ ⇒ ⇒ 首轮直查判「⛔ 不达标」⇒ ⇒ ⇒ 加 schema 过滤后**四库全绿**）。
+
+⇒ ⇒ ⇒ 「直查库」也可能是**假证据** ⇒ ⇒ ⇒ 查询要**限定 schema**（或限定表 oid）
+⇒ ⇒ ⇒ 否则「改名没生效」与「遗留 schema 没清」**分不开**。
 
 ### C 测试 · 守门 · 假绿
 
