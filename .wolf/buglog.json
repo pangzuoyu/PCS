@@ -8788,6 +8788,63 @@
         "batch-j",
         "todo-247"
       ]
+    },
+    {
+      "id": "bug-2307",
+      "timestamp": "2026-12-08T06:00:00+08:00",
+      "error_message": "**合法的** Excel 文件导入 ⇒ 422 `SIM_IMPORT_BLOCKED`，消息「相态 'L' 非法」—— 而 `L` 是 Excel 模板自己规定的 Phase 列写法 ⇒ ⇒ ⇒ 闸门上线当天把正常导入全堵死",
+      "file": "pcs-backend/app/services/excel_parser.py",
+      "root_cause": "**归一时机在两条导入路径上不一致**：PRO/II 在解析层（proii_parser）+ 入口层（_phase_norm）归一 ⇒ resolver 看到 StreamPhase 词；Excel **哪儿都不归一** ⇒ resolver 看到原始字母 ⇒ 撞 SIM-V04。⚠️ 更深一层：_excel_preview_entry（落库那侧）**已经归一** ⇒ 「预览条目显示 LIQUID」而「冲突报告说 L 非法」⇒ 光看预览看不出矛盾",
+      "fix": "① 归一放在**解析层**（与 PRO/II 同一层）：excel_parser._EXCEL_PHASE_LETTERS（L/V/S → StreamPhase 词，词面取自枚举）；② M/MIXED **故意不映射**（Excel 无两相组成列 ⇒ 显式报错，不静默丢）；③ 词表外**原样保留**（判定权归 resolver）；④ 12 例棘轮（tests/services/test_excel_phase_normalization.py），含「合法输入不被拒」回归；⑤ 变异自证：把 .get(phase, phase) 改回 phase ⇒ 6 例红",
+      "fix_commit": "201d7662",
+      "tags": [
+        "excel",
+        "import",
+        "phase",
+        "normalization",
+        "sim-v04",
+        "batch-k"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T06:00:00+08:00"
+    },
+    {
+      "id": "bug-2308",
+      "timestamp": "2026-12-08T06:00:00+08:00",
+      "error_message": "闸门拦住了，但没告诉用户为什么：响应体 `{\"code\": \"SIM_IMPORT_BLOCKED\", \"message\": \"\"}` ⇒ message 为空串",
+      "file": "pcs-backend/app/api/v1/streams.py",
+      "root_cause": "`_to_http` 用 `str(err)` 取消息 ⇒ 而 core 风格 `PcsError(code=..., message=...)` 的 `args` **是空的** ⇒ `str(err) == \"\"` ⇒ 消息丢失（service 风格 `PcsError(\"消息\", code=...)` 才把消息放进 args[0]）",
+      "fix": "已修 app/api/v1/streams.py 那一份 `_to_http` ⇒ `getattr(err, \"message\", None) or str(err)`（PcsError.__init__ 总会设 self.message）⇒ 加 API 级棘轮（message 非空 + 含冲突码）。⚠️ **另 6 个路由各有一份副本**（message=str(err)）同样丢消息 ⇒ 登记 **TODO-262**（收敛成一份才是正解）",
+      "fix_commit": "201d7662",
+      "tags": [
+        "error",
+        "pcserror",
+        "http",
+        "message",
+        "batch-k"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T06:00:00+08:00"
+    },
+    {
+      "id": "bug-2309",
+      "timestamp": "2026-12-08T06:00:00+08:00",
+      "error_message": "改压力单位契约（落库 MPaG 表压）⇒ 默认车道 **84 例红**（TypeError/断言不匹配，集中在 tests/api/v1/* 与 tests/services/* 的物流夹具）",
+      "file": "pcs-backend/tests/api/v1/test_streams_api.py",
+      "root_cause": "夹具按**旧口径**填 kPa 数值（如 press=200 意为 200 kPa）⇒ 而契约改成 MPaG 后同一个数值含义变了（200 MPa）⇒ 落到 SIM-V03 压力上限之外 ⇒ BLOCK/422 ⇒ ⇒ ⇒ 红灯是**契约真的生效了**（不是代码错），但夹具必须改口径",
+      "fix": "① 夹具改成 **MPaG 口径**（**不是**放宽断言）⇒ ⇒ ⇒ 绿；② 保留 SIM-V03 的边界用例（越界必须仍红）⇒ ⇒ ⇒ 棘轮没被放松",
+      "fix_commit": "201d7662",
+      "tags": [
+        "pressure",
+        "unit",
+        "fixtures",
+        "batch-k"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T06:00:00+08:00"
     }
   ]
 }
