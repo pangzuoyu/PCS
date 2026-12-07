@@ -49,6 +49,7 @@ import {
   type DeliverableProgressResponse,
   type WorkflowProgressSection,
 } from '../../api/deliverables';
+import { projectsApi } from '../../api/projects';
 import { useAuth } from '../../store/auth';
 import { metaApi } from '../../api/meta';
 import { signatureMatricesApi } from '../../api/signatureMatrices';
@@ -149,6 +150,17 @@ export function DeliverableProgressPage(): JSX.Element {
    *    `DELIVERABLE_MATRIX_UNBOUND` ⇒ 前端知道（它拉过绑定列表）⇒ 门禁前置。
    */
   const [boundMatrixIds, setBoundMatrixIds] = useState<Set<string> | null>(null);
+  /**
+   * 项目**版本序列名**（批 K · K-2）。
+   *
+   * ⚠️ **为什么前端要读它**：`projects.version_sequence_name` 在批 I 之前是
+   *    「写而不读」的死配置（批 I 清过一次同样的债）⇒ ⇒ ⇒ 批 J 加了它、
+   *    批 K 给它一个**真的读点** ⇒ ⇒ ⇒ 就是页头这个 Tag。
+   *
+   * ⚠️ **拿不到 ⇒ 不显示**（`null`）⇒ ⇒ ⇒ 不报错（无权访问 ⇒ 后端 404
+   *    ⇒ 与「不存在」同形 ⇒ 前端**猜不出来** ⇒ 不猜）。
+   */
+  const [sequenceName, setSequenceName] = useState<string | null>(null);
   const role = useAuth((s) => s.role);
 
   // ⚠️ 门禁数据**各拉一次**（页面级 ⇒ 不是每行一次 ⇒ 无 N+1）。
@@ -172,6 +184,15 @@ export function DeliverableProgressPage(): JSX.Element {
       })
       .catch(() => {
         // ⚠️ 拉不到 ⇒ 同上（不猜）
+      });
+    void projectsApi
+      .versionSequence(PROJECT_ID)
+      .then((cfg) => {
+        if (cancelled) return;
+        setSequenceName(cfg.sequence_name);
+      })
+      .catch(() => {
+        // ⚠️ 拉不到（404 / 无权）⇒ ⇒ ⇒ **不显示**那个 Tag（不猜 · 不报错）
       });
     return () => {
       cancelled = true;
@@ -448,7 +469,18 @@ export function DeliverableProgressPage(): JSX.Element {
 
   return (
     <div data-testid="deliverable-progress-page">
-      <PageHeader title="交付物签署进度" actions={<span />} />
+      <PageHeader
+        title="交付物签署进度"
+        actions={
+          <Space>
+            {/* ⚠️ **版本序列名**（批 K · K-2）—— `sequence_name` 的前端读点
+                ⇒ ⇒ ⇒ 拿不到就**不渲染**（不显示「—」骗人）。 */}
+            {sequenceName && (
+              <Tag data-testid="deliverable-version-sequence">版本序列：{sequenceName}</Tag>
+            )}
+          </Space>
+        }
+      />
       {/* ⚠️ **列表加载失败 ⇒ 不渲染表格**（渲染空表会被读成「这个项目没有
           交付物」；真相可能是「你没权限」⇒ 403 ≠ 空表，RF-12）。 */}
       {listError && (

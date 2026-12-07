@@ -18,6 +18,16 @@ export type ProjectCreate = components['schemas']['ProjectCreate'];
 export type ProjectOut = components['schemas']['ProjectOut'];
 export type WorkspaceOut = components['schemas']['WorkspaceOut'];
 export type UserProjectResponse = components['schemas']['UserProjectResponse'];
+/**
+ * 项目级**版本序列**配置的回显（批 J · SUP-004 §3.5 · 批 K · K-2）。
+ *
+ * ⚠️ **为什么前端要读它**（批 I 的教训）：
+ * 批 I 清过一次「写而不读」的死配置 ⇒ ⇒ ⇒ 批 J 加的 `sequence_name`
+ * 若只写不读 ⇒ ⇒ ⇒ 又是死配置 ⇒ ⇒ ⇒ 所以必须有**真的读点**
+ * ⇒ ⇒ ⇒ 这个端点 + 交付物进度页上的那个 Tag 就是那个读点。
+ */
+export type ProjectVersionSequenceOut =
+  components['schemas']['ProjectVersionSequenceOut'];
 
 /** 「我能对它执行**报表**」的项目 —— 公司级模板执行时要选一个。 */
 export interface ExecutableProject {
@@ -91,6 +101,21 @@ export const projectsApi = {
   /** 建项目（SYSTEM_ADMIN；后端同事务绑默认 RECORD 矩阵）。 */
   create: (body: ProjectCreate): Promise<ProjectOut> =>
     api.post<ProjectOut>('/projects', body).then((r) => r.data),
+
+  /**
+   * 读项目的**版本序列**配置（`GET /projects/{id}/version-sequence`）。
+   *
+   * ⚠️ **批 K · K-2**：这个读点是为了让 `sequence_name`（版本序列名）
+   *    **在前端看得见** ⇒ ⇒ ⇒ 否则它就是「写而不读」的死配置
+   *    （批 I 清过一次同样的债 ⇒ 不许再犯）。
+   *
+   * ⚠️ **无权访问 ⇒ 404**（与「不存在」同形）⇒ ⇒ ⇒ 所以调用方要能
+   *    **优雅降级**（拿不到就不显示 Tag ⇒ 不报错）。
+   */
+  versionSequence: (projectId: string): Promise<ProjectVersionSequenceOut> =>
+    api
+      .get<ProjectVersionSequenceOut>(`/projects/${projectId}/version-sequence`)
+      .then((r) => r.data),
 
   /**
    * 列工作区（建项目要选一个**已存在**的 FORMAL 工作区 ⇒ 后端不建孤儿项目）。

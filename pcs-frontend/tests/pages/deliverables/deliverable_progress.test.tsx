@@ -75,6 +75,10 @@ let actionCalls = 0;
 let actionsTotal = 1;
 /** 单条工作流端点的调用数 —— 受控模式下必须**恒为 0**（R-15）。 */
 let singleProgressCalls = 0;
+/** 版本序列端点的调用数（批 K · K-2）。 */
+let versionSequenceCalls = 0;
+/** 版本序列端点的失败态（404 ⇒ 无权 / 不存在 ⇒ 同形）。 */
+let versionSequenceStatus = 200;
 /** 聚合端点返回的段（测试按需改写）。 */
 let sections: unknown[] = [];
 
@@ -225,6 +229,27 @@ const server = setupServer(
     singleProgressCalls += 1;
     return HttpResponse.json({ items: [], total: 0 });
   }),
+  // ⚠️ **版本序列回显**（批 K · K-2）—— `sequence_name` 的前端读点。
+  http.get('/api/v1/projects/:project_id/version-sequence', ({ params }) => {
+    versionSequenceCalls += 1;
+    if (versionSequenceStatus !== 200) {
+      // ⚠️ **404 与「不存在」同形**（后端的项目守卫）⇒ ⇒ ⇒ 前端拿不到
+      //    ⇒ ⇒ ⇒ 只能是「不显示」（不猜）。
+      return HttpResponse.json(
+        { code: 'PROJECT_NOT_FOUND', message: `Project not found: ${params.project_id}` },
+        { status: versionSequenceStatus },
+      );
+    }
+    return HttpResponse.json({
+      project_id: String(params.project_id),
+      sequence_name: 'STANDARD',
+      allowed_purposes: [],
+      skip_alpha_versions: false,
+      special_suffixes: [],
+      enable_as_built: true,
+      enable_information_only: true,
+    });
+  }),
 );
 
 describe('DeliverableProgressPage —— 交付物进度（SPEC §6.24）', () => {
@@ -238,6 +263,8 @@ describe('DeliverableProgressPage —— 交付物进度（SPEC §6.24）', () =
     actionsTotal = 1;
     listStatus = 200;
     usePerIdSections = false;
+    versionSequenceCalls = 0;
+    versionSequenceStatus = 200;
   });
 
   it('列表渲染：doc_no + title + sign_status', async () => {
@@ -306,6 +333,23 @@ describe('DeliverableProgressPage —— 交付物进度（SPEC §6.24）', () =
     await waitFor(() => expect(screen.getByText('DRAFT_ROW_ROLE')).toBeTruthy());
     // ⚠️ antd 收起后**保留**该行的 DOM（隐藏）⇒ 断言「不可见」而不是「不存在」
     expect(screen.getByText('VERSIONED_ROW_ROLE')).not.toBeVisible();
+  });
+
+  it('⚠️ **版本序列名**可见（批 K · K-2：`sequence_name` 的前端读点）', async () => {
+    render(<DeliverableProgressPage />);
+    await waitFor(() => expect(screen.getByText('CB-001')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('deliverable-version-sequence')).toBeTruthy());
+    expect(screen.getByTestId('deliverable-version-sequence').textContent).toContain('STANDARD');
+    // ⚠️ **页面级只拉一次**（不是每行一次 ⇒ 无 N+1）
+    expect(versionSequenceCalls).toBe(1);
+  });
+
+  it('⚠️ 版本序列**拿不到** ⇒ **不显示**那个 Tag（不报错 · 不显示「—」）', async () => {
+    // ⚠️ 404 与「不存在」同形 ⇒ ⇒ ⇒ 前端**猜不出来** ⇒ ⇒ ⇒ 只能不显示。
+    versionSequenceStatus = 404;
+    render(<DeliverableProgressPage />);
+    await waitFor(() => expect(screen.getByText('CB-001')).toBeTruthy());
+    expect(screen.queryByTestId('deliverable-version-sequence')).toBeNull();
   });
 
   it('⚠️ 列表 **403** ⇒ 显示「无权查看」（**不是**空表）', async () => {
