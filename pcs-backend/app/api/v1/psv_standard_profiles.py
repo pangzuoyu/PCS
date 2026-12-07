@@ -36,9 +36,9 @@ from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
-from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.models.psv_standards import ProjectCalculationStandardProfile
 from app.services.exceptions import PcsError
@@ -108,20 +108,6 @@ class UpsertStandardProfileRequest(BaseModel):
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-
-def _to_http(err: Exception) -> CorePcsError:
-    """异常 → HTTP CorePcsError 转换（profile 路由层统一错误响应壳）。
-
-    业务：从 err 取 code/status/message/details 4 元组，构造统一外壳；
-    默认 PCS_ERROR / 422；详情 dict 可空。
-    """
-
-    code = getattr(err, "code", "PCS_ERROR")
-    status = getattr(err, "status", 422)
-    message = str(err)
-    details = getattr(err, "details", None) or None
-    return CorePcsError(code=code, message=message, status=status, detail=details)
 
 
 def _serialize_profile(p: ProjectCalculationStandardProfile) -> StandardProfileResponse:

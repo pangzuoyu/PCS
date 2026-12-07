@@ -31,8 +31,8 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1.config import _Actor, current_actor, require_roles
-from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
@@ -222,15 +222,6 @@ class CalculateResponse(BaseModel):
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-
-def _to_http(err: Exception) -> CorePcsError:
-    """service PcsError → core PcsError 转换（与 vessel.py 一致）。"""
-    code = getattr(err, "code", "PCS_ERROR")
-    status = getattr(err, "status", 422)
-    message = str(err)
-    details = getattr(err, "details", None) or None
-    return CorePcsError(code=code, message=message, status=status, detail=details)
 
 
 async def _lineage_ids(

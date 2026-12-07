@@ -33,8 +33,11 @@
 `STANDARD_ATMOSPHERE_PA = 101325.0`（标准大气压 101.325 kPa）
 ⇒ ⇒ ⇒ 绝对压力 ⇒ 表压 的换算减去它。
 
-⚠️ **用的是标准大气压，不是站点海拔气压** ⇒ 现场大气压 ≠ 标准时会有偏差
-⇒ ⇒ ⇒ 已登记为已知限制（本批不读 `meteorology.pressure` 配置）。
+⚠️ **批 L（TODO-260 · 裁决 L-D1）**：基准大气压**不再写死** ⇒ ⇒ ⇒
+三个换算函数都接受 `atmosphere_pa` 参数（**缺省 = 标准大气压** ⇒ 向后兼容）
+⇒ ⇒ ⇒ 真实基准由 `app/services/atmosphere.py` 从**项目 BEDD 气压**取。
+
+⚠️ **基准可改 ⇒ 历史存量含义漂移** ⇒ 已登记（写入时钉死基准 = 独立批次 + 迁移）。
 """
 
 from __future__ import annotations
@@ -46,20 +49,32 @@ STANDARD_ATMOSPHERE_PA: float = 101325.0
 PA_PER_MPA: float = 1_000_000.0
 
 
-def pa_abs_to_mpag_gauge(pa_abs: float) -> float:
+def pa_abs_to_mpag_gauge(
+    pa_abs: float, *, atmosphere_pa: float = STANDARD_ATMOSPHERE_PA
+) -> float:
     """**绝对压力 Pa** → **表压 MPaG**。
 
-    ⇒ 表压 = (绝对压力 − 标准大气压) / 10⁶
+    ⇒ 表压 = (绝对压力 − 基准大气压) / 10⁶
+
+    Args:
+        pa_abs: 绝对压力 Pa。
+        atmosphere_pa: 基准大气压 Pa（**缺省 = 标准大气压**）。
     """
-    return (pa_abs - STANDARD_ATMOSPHERE_PA) / PA_PER_MPA
+    return (pa_abs - atmosphere_pa) / PA_PER_MPA
 
 
-def mpag_gauge_to_pa_abs(mpag_gauge: float) -> float:
+def mpag_gauge_to_pa_abs(
+    mpag_gauge: float, *, atmosphere_pa: float = STANDARD_ATMOSPHERE_PA
+) -> float:
     """**表压 MPaG** → **绝对压力 Pa**。
 
-    ⇒ 绝对压力 = 表压 × 10⁶ + 标准大气压
+    ⇒ 绝对压力 = 表压 × 10⁶ + 基准大气压
+
+    Args:
+        mpag_gauge: 表压 MPaG。
+        atmosphere_pa: 基准大气压 Pa（**缺省 = 标准大气压**）。
     """
-    return mpag_gauge * PA_PER_MPA + STANDARD_ATMOSPHERE_PA
+    return mpag_gauge * PA_PER_MPA + atmosphere_pa
 
 
 def kpa_abs_to_pa_abs(kpa_abs: float) -> float:
@@ -67,6 +82,13 @@ def kpa_abs_to_pa_abs(kpa_abs: float) -> float:
     return kpa_abs * 1000.0
 
 
-def kpa_gauge_to_pa_abs(kpa_gauge: float) -> float:
-    """**表压 kPa** → **绝对压力 Pa**（内部 SI 一律绝对）。"""
-    return kpa_gauge * 1000.0 + STANDARD_ATMOSPHERE_PA
+def kpa_gauge_to_pa_abs(
+    kpa_gauge: float, *, atmosphere_pa: float = STANDARD_ATMOSPHERE_PA
+) -> float:
+    """**表压 kPa** → **绝对压力 Pa**（内部 SI 一律绝对）。
+
+    Args:
+        kpa_gauge: 表压 kPa。
+        atmosphere_pa: 基准大气压 Pa（**缺省 = 标准大气压**）。
+    """
+    return kpa_gauge * 1000.0 + atmosphere_pa

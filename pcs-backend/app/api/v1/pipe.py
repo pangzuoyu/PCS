@@ -21,11 +21,13 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.models.project import Stream
+from app.services.atmosphere import resolve_atmosphere_pa
 from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
 from app.services.pipe.pipe_chain_persist import persist_pipe_chain_result
@@ -108,15 +110,6 @@ class CalcChainResponse(BaseModel):
 # ---------------------------------------------------------------------------
 
 
-def _to_http(err: Exception) -> CorePcsError:
-    """service PcsError → core PcsError 转换（与 flash.py 行为一致）。"""
-    code = getattr(err, "code", "PCS_ERROR")
-    status = getattr(err, "status", 422)
-    message = str(err)
-    details = getattr(err, "details", None) or None
-    return CorePcsError(code=code, message=message, status=status, detail=details)
-
-
 def _segment_req_to_dataclass(req: SegmentRequest) -> PipeSegmentInput:
     """SegmentRequest → PipeSegmentInput dataclass。"""
     return PipeSegmentInput(
@@ -186,10 +179,12 @@ async def calc_pipe_chain(
     # ⚠️ **批 K（K-1）改口径**：`source.press` 是 **MPaG 表压**
     #   （spec DICT-007-SUP-011 §4.4）⇒ ⇒ ⇒ 此前**直接当 Pa 用**（差 10⁶ 倍）
     #   ⇒ ⇒ ⇒ 现在先转成**绝对压力 Pa**（管道计算要绝对压力）。
+    # ⚠️ **批 L · TODO-260**：表压 MPaG ⇒ 绝对 Pa 的**基准**取项目 BEDD 气压。
+    atmosphere_pa = await resolve_atmosphere_pa(db, req.project_id)
     inlet_p = (
         req.inlet_pressure_pa
         if req.inlet_pressure_pa is not None
-        else mpag_gauge_to_pa_abs(source.press)
+        else mpag_gauge_to_pa_abs(source.press, atmosphere_pa=atmosphere_pa)
         if source.press is not None
         else None
     )

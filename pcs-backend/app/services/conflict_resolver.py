@@ -37,6 +37,21 @@ __all__ = [
     "ConflictResolver",
 ]
 
+#: 压力越界时的**单位提示**（批 L · TODO-261 · 裁决 L-D3「加单位提示」）。
+#:
+#: ⚠️ **为什么放进错误消息**而不是只写文档：撞墙的是**用户**（不是读代码的人）
+#: ⇒ ⇒ ⇒ 文档要求他**先去找到文档**⇒ ⇒ ⇒ 提示直接告诉他**怎么改**
+#: ⇒ ⇒ ⇒ 「当场知道怎么改」比「知道去哪查」值钱。
+#:
+#: ⚠️ 口径来源：`streams.press` = **MPaG 表压**（spec DICT-007-SUP-011 §4.4）
+#: ⇒ ⇒ ⇒ 手填 `press` 按 **MPaG** 解释 ⇒ ⇒ ⇒ 若填的是 **kPa** ⇒ 偏大 1000 倍
+#: ⇒ ⇒ ⇒ **必然**撞 SIM-V03（100 MPa 上限）⇒ ⇒ ⇒ 提示里给出换算。
+PRESSURE_UNIT_HINT = (
+    "⚠️ 手填的 press 单位是 **MPaG（表压）** —— "
+    "若你填的是 kPa，请 ÷1000 后再填（1 MPaG = 1000 kPa 表压）。"
+)
+
+
 
 class ConflictResolver:
     """三级冲突检测引擎。无状态（class 直接用，无需注入）。"""
@@ -294,6 +309,9 @@ class ConflictResolver:
 
         业务：pressure_pa < 0 或 > 1e8 Pa（100 MPa，约临界水压上限）→ BLOCK；
         防止单位错填（bar/MPa 误判）；None 跳过。
+
+        ⚠️ **批 L（TODO-261 · 裁决 L-D3）**：消息末尾追加**单位提示**
+        ⇒ ⇒ ⇒ 撞墙的人**当场**知道自己填错了（不用先去翻文档）。
         """
         if s.pressure_pa is None:
             return
@@ -304,7 +322,8 @@ class ConflictResolver:
                     code="SIM-V03",
                     message=(
                         f"压力越界 {s.pressure_pa:.1f} Pa，"
-                        f"应在 [0, {self._PRESSURE_MAX_PA:.0e}] Pa"
+                        f"应在 [0, {self._PRESSURE_MAX_PA:.0e}] Pa。"
+                        f"{PRESSURE_UNIT_HINT}"
                     ),
                     stream_name=s.tag,
                     field="pressure_pa",

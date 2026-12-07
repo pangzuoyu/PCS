@@ -32,6 +32,7 @@ from fastapi import APIRouter, Depends, File, Form, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1._guard import check_project_access_or_404, check_record_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.errors import PcsError as CorePcsError
@@ -185,15 +186,6 @@ class WeightEstimateResponse(BaseModel):
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-
-def _to_http(err: Exception) -> CorePcsError:
-    """service PcsError → core PcsError 转换（与 psv.py / vessel.py 一致）。"""
-    code = getattr(err, "code", "PCS_ERROR")
-    status = getattr(err, "status", 422)
-    message = str(err)
-    details = getattr(err, "details", None) or None
-    return CorePcsError(code=code, message=message, status=status, detail=details)
 
 
 def _serialize_segment(seg) -> WeightSegmentResponse:

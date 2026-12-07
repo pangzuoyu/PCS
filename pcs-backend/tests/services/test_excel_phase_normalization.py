@@ -21,11 +21,11 @@ import pytest
 
 from app.models.enums import StreamPhase
 from app.services.excel_parser import (
-    _EXCEL_PHASE_LETTERS,
     _parse_stream_meta,
     parse_excel_file,
 )
 from app.services.import_service import ImportService
+from app.services.phase_vocab import PHASE_VOCABULARY
 
 _HEADER = [
     "Stream Name",
@@ -99,10 +99,16 @@ def test_excel_phase_word_stays_the_same():
 
 def test_phase_letter_map_only_uses_enum_words():
     """⚠️ **元棘轮**：映射表里的词面必须**取自 `StreamPhase` 枚举**
-    ⇒ ⇒ ⇒ 不许手写字面量 ⇒ ⇒ ⇒ 枚举改名/加值 ⇒ 这里立刻被抓住。"""
+    ⇒ ⇒ ⇒ 不许手写字面量 ⇒ ⇒ ⇒ 枚举改名/加值 ⇒ 这里立刻被抓住。
+
+    ⚠️ **批 L（TODO-263）**：映射表搬到了 `app/services/phase_vocab.py`
+    ⇒ ⇒ ⇒ 词表**不止**字母了（还有全词 + 中文）⇒ ⇒ ⇒ 断言从「key 集合」
+    改成「**每个 key 都映射到枚举词**」⇒ ⇒ ⇒ 覆盖面**更大**。
+    """
     vocab = {p.value for p in StreamPhase}
-    assert set(_EXCEL_PHASE_LETTERS.values()) <= vocab
-    assert set(_EXCEL_PHASE_LETTERS) == {"L", "V", "S"}
+    assert set(PHASE_VOCABULARY.values()) <= vocab
+    # 字母三态**必须**还在（Excel 模板规定的写法）
+    assert {"L", "V", "S"} <= set(PHASE_VOCABULARY)
 
 
 # ---------------------------------------------------------------------------

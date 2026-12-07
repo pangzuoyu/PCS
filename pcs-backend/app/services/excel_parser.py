@@ -18,8 +18,8 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-from app.models.enums import StreamPhase
-from app.services.pressure_unit import kpa_gauge_to_pa_abs
+from app.services.phase_vocab import normalize_phase
+from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA, kpa_gauge_to_pa_abs
 from app.services.property_completion import ParsedStream
 
 _C_TO_K_OFFSET = 273.15
@@ -87,26 +87,21 @@ COLUMN_ALIASES: dict[str, str] = {
 TEMPLATE_VERSION_SHEET_NAMES = ("模板信息", "Template Info")
 TEMPLATE_VERSION_KEY = "template_version"
 
-#: Excel Sheet 1 的 `Phase` 列 —— **字母 → `StreamPhase` 词**
+# ⚠️ **Excel Sheet 1 的 `Phase` 列 —— 相态词表（批 K / 批 L）**
 #:
-#: ⚠️ **为什么需要**（批 K · K-2 的 Excel 闸门暴露）：
 #: Excel 模板的 `Phase` 列写的是**字母**（`L`/`V`/`S`，见
 #: `import_service._excel_preview_entry` 的 docstring）⇒ 而冲突规则 SIM-V04
 #: 判的是 `StreamPhase` **词**（`LIQUID`/`VAPOR`/`SOLID`）⇒ ⇒ ⇒
-#: **合法文件被判「相态非法」** ⇒ ⇒ ⇒ 而 K-2 新闸门（`SIM_IMPORT_BLOCKED`）
-#: 会把**整单合法文件**拒掉。
+#: **合法文件被判「相态非法」**（批 K · bug-2307）⇒ ⇒ ⇒ 在**解析层**归一
+#: （与 PRO/II 的 `proii_parser` 同一层）。
 #:
-#: ⇒ ⇒ ⇒ 在**解析层**归一（与 PRO/II 的 `proii_parser` 同一层）⇒
-#: ⇒ ⇒ ⇒ 词面**取自 `StreamPhase` 枚举**（不许手写字面量）。
+#: ⇒ ⇒ ⇒ **批 L（TODO-263）**：词表搬到了 `app/services/phase_vocab.py`
+#: ⇒ ⇒ ⇒ 本模块不再自己持有一份 ⇒ ⇒ ⇒ 「解析层 / 落库层」两处不再漂移
+#: ⇒ ⇒ ⇒ 且**中文写法**（气相/液相/固相 · 裁决 L-D2）也在词表里。
 #:
 #: ⚠️ `M`/`MIXED` **故意不映射** —— Excel **没有两相组成列** ⇒ 混相物流
 #: 无法用 Excel 表达 ⇒ ⇒ ⇒ 留给 resolver 判（SIM-V04 ⇒ 明确报错），
 #: 而不是静默丢相态。
-_EXCEL_PHASE_LETTERS: dict[str, str] = {
-    "L": StreamPhase.LIQUID.value,
-    "V": StreamPhase.VAPOR.value,
-    "S": StreamPhase.SOLID.value,
-}
 
 # spec 附录 A 名称别名（最小集：H₂O→WATER）
 # P3.x SIM-30：单源迁移至 `app.services.alias_registry`，本处保留 dict shim
@@ -191,8 +186,14 @@ def _read_template_version(wb) -> str | None:
     return None
 
 
-def _parse_stream_meta(row: dict[str, object]) -> ParsedStream:
-    """Sheet 1 行 → ParsedStream（不填 composition，由 Sheet 2 后置合并）。"""
+def _parse_stream_meta(
+    row: dict[str, object], *, atmosphere_pa: float = STANDARD_ATMOSPHERE_PA
+) -> ParsedStream:
+    """Sheet 1 行 → ParsedStream（不填 composition，由 Sheet 2 后置合并）。
+
+    ⚠️ `atmosphere_pa`（批 L · TODO-260）：**表压 kPa ⇒ 绝对 Pa** 要减基准大气压
+    ⇒ ⇒ ⇒ 基准取**项目 BEDD 气压**（缺省 = 标准大气压 ⇒ 向后兼容）。
+    """
     tag = str(row.get("Stream Name") or "").strip()
     if not tag:
         # 跳过空行（保留 caller 错误记录能力）
@@ -205,14 +206,18 @@ def _parse_stream_meta(row: dict[str, object]) -> ParsedStream:
     #   `Pressure (kPaG)` = **表压** ⇒ ⇒ ⇒ 内部 SI 一律绝对压力 Pa。
     p_gauge = row.get(PRESSURE_COL_GAUGE)
     if p_gauge not in (None, ""):
-        pressure_pa = kpa_gauge_to_pa_abs(float(p_gauge))
+        pressure_pa = kpa_gauge_to_pa_abs(
+            float(p_gauge), atmosphere_pa=atmosphere_pa
+        )
     else:
         p_raw = row.get(PRESSURE_COL_ABS)
         pressure_pa = float(p_raw) * _KPA_TO_PA if p_raw not in (None, "") else None
-    # phase 大写 + 字母 → 词（见 `_EXCEL_PHASE_LETTERS`）
+    # phase 大写 + 词表归一（**单一真源** · `app/services/phase_vocab.py`）
+    # ⚠️ 词表外 ⇒ **原样保留**（落库层记 `raw_phase`，用户看得见「没认出来」）
+    # ⚠️ **中文写法在这里就能归一**（批 L · 裁决 L-D2）⇒ 不会误记成 raw_phase
     phase = str(row.get("Phase") or "").strip().upper() or None
     if phase is not None:
-        phase = _EXCEL_PHASE_LETTERS.get(phase, phase)
+        phase = normalize_phase(phase) or phase
     # flows
     m_raw = row.get("Total Mass Flow (kg/h)")
     mass_flow = float(m_raw) if m_raw not in (None, "") else None
@@ -233,11 +238,14 @@ def _alias(name: str) -> str:
     return COMPONENT_ALIASES.get(name, name)
 
 
-def parse_excel_file(path: Path | str) -> ExcelParseResult:
+def parse_excel_file(
+    path: Path | str, *, atmosphere_pa: float = STANDARD_ATMOSPHERE_PA
+) -> ExcelParseResult:
     """Excel 双 Sheet 解析入口（spec §2.2 + §2.3 解析段）。
 
     Args:
         path: .xlsx 文件路径
+        atmosphere_pa: 基准大气压 Pa（批 L · TODO-260 · 缺省 = 标准大气压）。
 
     Returns:
         ExcelParseResult：streams + warnings + errors
@@ -300,7 +308,7 @@ def parse_excel_file(path: Path | str) -> ExcelParseResult:
                 continue  # 跳过空行
             try:
                 row_dict = _row_to_dict(header1, row)
-                stream = _parse_stream_meta(row_dict)
+                stream = _parse_stream_meta(row_dict, atmosphere_pa=atmosphere_pa)
                 tag_to_stream[stream.tag] = stream
             except ValueError as e:
                 result.errors.append(f"Sheet1 row {i}: {e}")
