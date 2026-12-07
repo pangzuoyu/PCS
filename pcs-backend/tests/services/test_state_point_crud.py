@@ -57,7 +57,7 @@ async def make_project(db: AsyncSession):
             data_mode="CHEMICAL",
             source_type="MANUAL_ENTRY",
             temp=80.0,
-            press=200.0,
+            press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             phase="LIQUID",
             mass_flow=1000.0,
         )
@@ -73,7 +73,7 @@ def _state_point_payload(**kw) -> dict:
         state_label="设计工况",
         case_type="NORMAL",
         temp=80.0,
-        press=200.0,
+        press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         phase="LIQUID",
         mass_flow=1000.0,
         composition_json={"WATER": 1.0},

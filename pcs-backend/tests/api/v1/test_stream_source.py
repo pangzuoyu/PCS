@@ -78,7 +78,7 @@ def _payload(**kw) -> dict[str, Any]:
         data_mode="CHEMICAL",
         source_type="MANUAL_ENTRY",
         temp=80.0,
-        press=200.0,
+        press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         phase="LIQUID",
         mass_flow=1000.0,
     )

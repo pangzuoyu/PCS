@@ -75,7 +75,7 @@ def _stream_payload(**kw) -> dict[str, Any]:
         data_mode="CHEMICAL",
         source_type="MANUAL_ENTRY",
         temp=80.0,
-        press=200.0,
+        press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         phase="LIQUID",
         mass_flow=1000.0,
     )
@@ -132,7 +132,7 @@ async def test_post_create_stream_block_422(client, make_project, designer_heade
     proj = await make_project()
     r = await client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
-        json={"payload": _stream_payload(temp=99999.0, press=999999.0)},
+        json={"payload": _stream_payload(temp=99999.0, press=999999.0)},  # 越界（SIM-V03）
         headers=designer_headers,
     )
     assert r.status_code == 422, r.text
@@ -306,7 +306,7 @@ async def test_patch_stream_block_422(client, make_project, designer_headers):
     sid = r.json()["stream_id"]
     r2 = await client.patch(
         f"/api/v1/streams/{sid}",
-        json={"payload": {"temp": 99999.0, "press": 999999.0}},
+        json={"payload": {"temp": 99999.0, "press": 999999.0}},  # 越界（SIM-V03）
         headers=designer_headers,
     )
     assert r2.status_code == 422
@@ -383,7 +383,7 @@ async def test_validate_stream_block_200_with_conflicts(
     proj = await make_project()
     r = await client.post(
         f"/api/v1/projects/{proj.project_id}/streams/validate",
-        json={"payload": _stream_payload(temp=99999.0, press=999999.0)},
+        json={"payload": _stream_payload(temp=99999.0, press=999999.0)},  # 越界（SIM-V03）
         headers=designer_headers,
     )
     assert r.status_code == 200, r.text

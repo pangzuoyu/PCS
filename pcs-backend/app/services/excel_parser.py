@@ -18,6 +18,8 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
+from app.models.enums import StreamPhase
+from app.services.pressure_unit import kpa_gauge_to_pa_abs
 from app.services.property_completion import ParsedStream
 
 _C_TO_K_OFFSET = 273.15
@@ -33,6 +35,16 @@ REQUIRED_STREAM_COLS = (
     "Total Molar Flow (kmol/h)",
     "Description",
 )
+
+#: 压力列（**Sheet 1**）—— **两个口径，二选一**（批 K · K-1）：
+#:
+#: - `Pressure (kPa)`  = **绝对压力** kPa（默认；与 PRO/II 一致）
+#: - `Pressure (kPaG)` = **表压** kPa
+#:
+#: ⇒ ⇒ ⇒ 内部 SI 一律**绝对压力 Pa** ⇒ ⇒ ⇒ 落库时统一转**表压 MPaG**
+#: （见 `app/services/pressure_unit.py`）。
+PRESSURE_COL_ABS = "Pressure (kPa)"
+PRESSURE_COL_GAUGE = "Pressure (kPaG)"
 
 # Sheet 2（组分组成）列
 COMPONENT_COL_STREAM = "Stream Name"
@@ -74,6 +86,27 @@ COLUMN_ALIASES: dict[str, str] = {
 # 模板版本 sheet（TODO-034）：A1 = `template_version`，B1 = 版本号
 TEMPLATE_VERSION_SHEET_NAMES = ("模板信息", "Template Info")
 TEMPLATE_VERSION_KEY = "template_version"
+
+#: Excel Sheet 1 的 `Phase` 列 —— **字母 → `StreamPhase` 词**
+#:
+#: ⚠️ **为什么需要**（批 K · K-2 的 Excel 闸门暴露）：
+#: Excel 模板的 `Phase` 列写的是**字母**（`L`/`V`/`S`，见
+#: `import_service._excel_preview_entry` 的 docstring）⇒ 而冲突规则 SIM-V04
+#: 判的是 `StreamPhase` **词**（`LIQUID`/`VAPOR`/`SOLID`）⇒ ⇒ ⇒
+#: **合法文件被判「相态非法」** ⇒ ⇒ ⇒ 而 K-2 新闸门（`SIM_IMPORT_BLOCKED`）
+#: 会把**整单合法文件**拒掉。
+#:
+#: ⇒ ⇒ ⇒ 在**解析层**归一（与 PRO/II 的 `proii_parser` 同一层）⇒
+#: ⇒ ⇒ ⇒ 词面**取自 `StreamPhase` 枚举**（不许手写字面量）。
+#:
+#: ⚠️ `M`/`MIXED` **故意不映射** —— Excel **没有两相组成列** ⇒ 混相物流
+#: 无法用 Excel 表达 ⇒ ⇒ ⇒ 留给 resolver 判（SIM-V04 ⇒ 明确报错），
+#: 而不是静默丢相态。
+_EXCEL_PHASE_LETTERS: dict[str, str] = {
+    "L": StreamPhase.LIQUID.value,
+    "V": StreamPhase.VAPOR.value,
+    "S": StreamPhase.SOLID.value,
+}
 
 # spec 附录 A 名称别名（最小集：H₂O→WATER）
 # P3.x SIM-30：单源迁移至 `app.services.alias_registry`，本处保留 dict shim
@@ -167,11 +200,19 @@ def _parse_stream_meta(row: dict[str, object]) -> ParsedStream:
     # temp °C → K
     t_raw = row.get("Temp (°C)")
     temperature_k = float(t_raw) + _C_TO_K_OFFSET if t_raw not in (None, "") else None
-    # press kPa → Pa
-    p_raw = row.get("Pressure (kPa)")
-    pressure_pa = float(p_raw) * _KPA_TO_PA if p_raw not in (None, "") else None
-    # phase 大写
+    # press → 绝对压力 Pa
+    # ⚠️ **批 K（K-1）**：两个口径 —— `Pressure (kPa)` = **绝对**（默认）·
+    #   `Pressure (kPaG)` = **表压** ⇒ ⇒ ⇒ 内部 SI 一律绝对压力 Pa。
+    p_gauge = row.get(PRESSURE_COL_GAUGE)
+    if p_gauge not in (None, ""):
+        pressure_pa = kpa_gauge_to_pa_abs(float(p_gauge))
+    else:
+        p_raw = row.get(PRESSURE_COL_ABS)
+        pressure_pa = float(p_raw) * _KPA_TO_PA if p_raw not in (None, "") else None
+    # phase 大写 + 字母 → 词（见 `_EXCEL_PHASE_LETTERS`）
     phase = str(row.get("Phase") or "").strip().upper() or None
+    if phase is not None:
+        phase = _EXCEL_PHASE_LETTERS.get(phase, phase)
     # flows
     m_raw = row.get("Total Mass Flow (kg/h)")
     mass_flow = float(m_raw) if m_raw not in (None, "") else None
@@ -243,6 +284,9 @@ def parse_excel_file(path: Path | str) -> ExcelParseResult:
         # 列名校验（⚠️ 过 `_canon_header` ⇒ 别名列名也认 —— TODO-034）
         headers_norm = {_canon_header(h) for h in header1}
         missing = [c for c in REQUIRED_STREAM_COLS if c not in headers_norm]
+        # 压力列：**绝对**（`Pressure (kPa)`）或**表压**（`Pressure (kPaG)`）二选一
+        if PRESSURE_COL_ABS in missing and PRESSURE_COL_GAUGE in headers_norm:
+            missing.remove(PRESSURE_COL_ABS)
         if missing:
             raise ValueError(
                 f"Sheet 1 missing required column(s): {missing}"

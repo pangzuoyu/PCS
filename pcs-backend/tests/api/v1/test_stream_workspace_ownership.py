@@ -93,7 +93,7 @@ def _payload() -> dict:
         "source_type": "MANUAL_ENTRY",
         "phase": "LIQUID",
         "temp": 80.0,
-        "press": 200.0,
+        "press": 0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         "mass_flow": 1000.0,
         "composition_json": {"7732-18-5": 1.0},
     }

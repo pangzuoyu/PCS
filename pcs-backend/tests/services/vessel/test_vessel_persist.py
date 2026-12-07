@@ -90,7 +90,7 @@ async def StreamService_create(db: AsyncSession, proj: Project) -> tuple[Stream,
             data_mode="CHEMICAL",
             source_type="MANUAL_ENTRY",
             temp=80.0,
-            press=200.0,
+            press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             phase="LIQUID",  # 避免 MIXED 必填 vapor/liquid_composition
             mass_flow=1000.0,
             composition_json={"74-98-6": 0.3, "106-97-8": 0.7},

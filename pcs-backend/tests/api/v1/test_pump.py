@@ -64,7 +64,7 @@ async def _make_full_pws(
         source_type="MANUAL_ENTRY",
         sign_status=sign_status,
         approval_depth=1,
-        press=200_000.0,
+        press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         temp=298.15,
         composition_json={"H2O": 1.0},
     )

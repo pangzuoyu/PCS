@@ -138,6 +138,8 @@ _EXCEL_COLUMN_ENTRIES: dict[str, str] = {
     "Stream No": "stream_no",
     "Temperature (°C)": "temp",
     "Pressure (kPa)": "press",
+    # ⚠️ 批 K（K-1）：**表压** kPa 列（`Pressure (kPa)` 默认是**绝对压力**）
+    "Pressure (kPaG)": "press",
     "Phase": "phase",
     "Total Mass Flow (kg/h)": "mass_flow",
     "Total Molar Flow (kmol/h)": "molar_flow",

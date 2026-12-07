@@ -73,7 +73,7 @@ async def checked_stream(db: AsyncSession, make_project) -> Stream:
             data_mode="CHEMICAL",
             source_type="MANUAL_ENTRY",
             temp=80.0,
-            press=200.0,
+            press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             phase="LIQUID",
             mass_flow=1000.0,
             composition_json={"74-98-6": 0.3, "106-97-8": 0.7},
@@ -263,7 +263,7 @@ async def test_persist_draft_stream_rejected(db, make_project):
             case_type="NORMAL",
             data_mode="CHEMICAL",
             source_type="MANUAL_ENTRY",
-            temp=80.0, press=200.0, phase="LIQUID",
+            temp=80.0, press=0.2, phase="LIQUID",  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             mass_flow=1000.0,
             composition_json={"74-98-6": 0.5, "106-97-8": 0.5},
         ),

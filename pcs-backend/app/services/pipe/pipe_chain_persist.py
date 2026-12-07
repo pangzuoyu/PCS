@@ -44,6 +44,16 @@ from app.services.pipe.pipe_chain_service import (
 # ⇒ 它的**行**由**迁移 `p10_002`** 种、启动时**幂等 ensure** 兜底
 # ⇒ ⇒ **计算端点不再写配置主表**（请求路径写主数据 = 越权 + 并发撞主键）。
 from app.services.pipe_class_service import PLACEHOLDER_MATERIAL_CLASS
+from app.services.pressure_unit import pa_abs_to_mpag_gauge
+
+
+def _inlet_mpag_gauge(inlet_pressure_pa: float) -> float:
+    """入口**绝对压力 Pa** → **表压 MPaG**（`norm_oper_press` 等列的口径）。
+
+    ⚠️ 批 K（K-1）：此前是 `inp.inlet_pressure_pa / 1.0e6`（把绝对压力直接当表压）
+    ⇒ ⇒ ⇒ 现在统一走 `app/services/pressure_unit.py` 的**唯一**换算口径。
+    """
+    return pa_abs_to_mpag_gauge(inlet_pressure_pa)
 
 
 def _json_safe(obj: Any) -> Any:
@@ -169,8 +179,11 @@ async def persist_pipe_chain_result(
         source_pid="",
         line_from=inp.tag_number,
         line_to=f"{inp.tag_number}-OUT",
-        norm_oper_press=inp.inlet_pressure_pa / 1.0e6,  # Pa → MPaG（近似）
-        max_oper_press=inp.inlet_pressure_pa / 1.0e6,
+        # ⚠️ **批 K（K-1）改口径**：`inlet_pressure_pa` 是**绝对压力 Pa**
+        #   ⇒ ⇒ ⇒ 落 `norm_oper_press` 等「MPaG」列时先转**表压**
+        #   （此前是「直接除 1e6」的近似 ⇒ 把绝对压力当成了表压）。
+        norm_oper_press=_inlet_mpag_gauge(inp.inlet_pressure_pa),
+        max_oper_press=_inlet_mpag_gauge(inp.inlet_pressure_pa),
         norm_oper_temp=(
             inp.inlet_temperature_K - 273.15
             if inp.inlet_temperature_K is not None
@@ -181,14 +194,14 @@ async def persist_pipe_chain_result(
             if inp.inlet_temperature_K is not None
             else 25.0
         ),
-        design_press=inp.inlet_pressure_pa / 1.0e6,
+        design_press=_inlet_mpag_gauge(inp.inlet_pressure_pa),
         design_temp=(
             inp.inlet_temperature_K - 273.15
             if inp.inlet_temperature_K is not None
             else 25.0
         ),
         pressure_test_medium="WATER",
-        pressure_test_press=inp.inlet_pressure_pa / 1.0e6 * 1.5,
+        pressure_test_press=_inlet_mpag_gauge(inp.inlet_pressure_pa) * 1.5,
         piping_category="GC3",  # 占位（链计算无 GC 类；下游 P4-TASK0 接管）
         check_class="III",
         # P4-0-2 11 字段（链意义填）
@@ -235,8 +248,10 @@ async def persist_pipe_chain_result(
         workspace_id=inp.workspace_id,
     )
 
-    # outlet 回填 outlet_pressure（press 字段；outlet.press = P_outlet）
-    outlet.press = result.outlet_pressure_pa
+    # outlet 回填 outlet_pressure（press 字段 = **MPaG 表压**）
+    # ⚠️ **批 K（K-1）改口径**：此前直接写 `outlet_pressure_pa`（**Pa**）
+    #   ⇒ ⇒ ⇒ 一个 **MPaG** 列里塞了 Pa（差 10⁶ 倍）⇒ ⇒ ⇒ 现在先转表压。
+    outlet.press = pa_abs_to_mpag_gauge(result.outlet_pressure_pa)
     outlet.temp = (
         inp.inlet_temperature_K if inp.inlet_temperature_K is not None else outlet.temp
     )

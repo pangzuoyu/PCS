@@ -36,6 +36,7 @@ from app.services.pipe.pipe_chain_service import (
     calc_chain,
 )
 from app.services.pipe.pressure_drop_service import Fitting
+from app.services.pressure_unit import mpag_gauge_to_pa_abs
 
 router = APIRouter(prefix="/pipe", tags=["pipe"])
 
@@ -182,8 +183,15 @@ async def calc_pipe_chain(
             message=f"源流 {req.source_stream_id} 不存在",
             status=404,
         )
+    # ⚠️ **批 K（K-1）改口径**：`source.press` 是 **MPaG 表压**
+    #   （spec DICT-007-SUP-011 §4.4）⇒ ⇒ ⇒ 此前**直接当 Pa 用**（差 10⁶ 倍）
+    #   ⇒ ⇒ ⇒ 现在先转成**绝对压力 Pa**（管道计算要绝对压力）。
     inlet_p = (
-        req.inlet_pressure_pa if req.inlet_pressure_pa is not None else source.press
+        req.inlet_pressure_pa
+        if req.inlet_pressure_pa is not None
+        else mpag_gauge_to_pa_abs(source.press)
+        if source.press is not None
+        else None
     )
     if inlet_p is None or inlet_p <= 0.0:
         raise CorePcsError(

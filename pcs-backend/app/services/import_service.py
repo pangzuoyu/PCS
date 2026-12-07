@@ -30,6 +30,7 @@ from app.services.excel_parser import (
     parse_excel_file,
 )
 from app.services.exceptions import PcsError
+from app.services.pressure_unit import pa_abs_to_mpag_gauge
 from app.services.proii_composition import to_mole_fractions
 from app.services.proii_parser import (
     ConvergenceStatus,
@@ -127,9 +128,15 @@ def _k_to_c(t: float | None) -> float | None:
     return None if t is None else t - 273.15
 
 
-def _pa_to_kpa(p: float | None) -> float | None:
-    """帕 Pa → 千帕 kPa（None 透传）。"""
-    return None if p is None else p / 1000.0
+def _pa_abs_to_mpag_gauge(p: float | None) -> float | None:
+    """**绝对压力 Pa** → **表压 MPaG**（None 透传）。
+
+    ⚠️ 批 K（K-1）改口径：此前是 `_pa_to_kpa`（写 kPa）⇒ ⇒ ⇒ 与
+    `streams.press` 的权威口径（**MPaG**，spec DICT-007-SUP-011 §4.4）**差 1000 倍**
+    ⇒ ⇒ ⇒ 落库值必须是**表压 MPaG** ⇒ ⇒ ⇒ 绝对压力先减标准大气压（见
+    `app/services/pressure_unit.py`）。
+    """
+    return None if p is None else pa_abs_to_mpag_gauge(p)
 
 
 def _proii_lite_to_parsed(
@@ -182,7 +189,7 @@ def _proii_preview_entry(
         "phase": _phase_norm(s.phase),
         "raw_phase": _phase_and_raw(s.phase)[1],
         "temp": _k_to_c(s.temperature_k),
-        "press": _pa_to_kpa(s.pressure_pa),
+        "press": _pa_abs_to_mpag_gauge(s.pressure_pa),
         "mass_flow": s.mass_flow_kg_h,
         # ⚠️ **组成**（P10-C · T4）：此前恒为 None ⇒ ⇒ 导入的物流进不了计算链。
         #    现在带**摩尔分率**（`{CAS: mol_frac}` · 和 = 1.0）⇒ ⇒ 送审时
@@ -215,7 +222,7 @@ def _excel_preview_entry(s: ParsedStream) -> dict[str, Any]:
         "phase": _phase_and_raw(s.phase)[0],
         "raw_phase": _phase_and_raw(s.phase)[1],
         "temp": _k_to_c(s.temperature_k),
-        "press": _pa_to_kpa(s.pressure_pa),
+        "press": _pa_abs_to_mpag_gauge(s.pressure_pa),
         "mass_flow": s.mass_flow_kg_h,
         "composition_json": s.composition,
         "import_source_version": None,
@@ -804,6 +811,26 @@ class ImportService:
                 ),
                 status=410,
             )
+        # ⚠️ **commit 拒 BLOCK**（用户裁决 K-D2 · 批 K · K-3）
+        # ⇒ ⇒ ⇒ **外推 D-5**（此前只裁 PRO/II）⇒ ⇒ ⇒ Excel 路径的 BLOCK 冲突
+        # ⇒ ⇒ ⇒ 也在 commit 生效（此前只是「预览可见」⇒ 整单照导）。
+        # ⚠️ **闸放在状态闸之后**（404/409/410 先行）⇒ ⇒ ⇒ 既有错误码**优先**
+        #    （与 PRO/II 闸同一条规则，见 `docs/solutions/workflow-patterns/
+        #    commit-gate-must-read-preview-stored-report.md`）。
+        # ⚠️ **不能重跑规则**（源文件在 preview 之后已删）⇒ ⇒ ⇒ 吃 preview
+        #    时算好并存进 `sim_imports.conflict_report_json` 的那份报告。
+        blocks = (sim_import.conflict_report_json or {}).get("blocks") or []
+        if blocks:
+            first = blocks[0] if isinstance(blocks[0], dict) else {}
+            raise PcsError(
+                code="SIM_IMPORT_BLOCKED",
+                message=(
+                    f"import_id={import_id} 的预览报告含 {len(blocks)} 条 BLOCK 冲突"
+                    f"（首个：{first.get('code')} · {first.get('message')}）"
+                    f" ⇒ 请修正源文件后重新预览并导入"
+                ),
+                status=422,
+            )
         result = await cls.commit_excel(
             db,
             project_id=sim_import.project_id,
@@ -952,6 +979,9 @@ def generate_excel_template() -> bytes:
     # ⚠️ **空 sheet 也会让用户以为「填了表头就行」** ⇒ ⇒ ⇒ 写一行真实的版本号。
     ws4 = wb.create_sheet(TEMPLATE_VERSION_SHEET)
     ws4.append(["template_version", STREAM_TEMPLATE_VERSION])
+    # ⚠️ **批 K（K-1）**：压力列的**口径**写进模板 ⇒ 用户看得见
+    #   （`Pressure (kPa)` = **绝对压力**；表压请把列名改成 `Pressure (kPaG)`）。
+    ws4.append(["pressure_unit", "kPa(abs)"])
 
     buf = BytesIO()
     wb.save(buf)

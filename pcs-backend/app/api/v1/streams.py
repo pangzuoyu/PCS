@@ -155,10 +155,18 @@ def _to_http(err: Exception) -> CorePcsError:
 
     走全局 envelope：HTTP 响应为 {code, message, detail, trace_id} 而非
     FastAPI 默认的 {detail}。
+
+    ⚠️ **批 K（K-3）修正**：原来 `message = str(err)`
+    ⇒ ⇒ ⇒ 而 **core 风格**的 `PcsError(code=..., message=...)` **不传位置参数**
+    ⇒ ⇒ ⇒ `Exception.args` 是空的 ⇒ ⇒ ⇒ `str(err)` = **""**
+    ⇒ ⇒ ⇒ 用户收到的信封是 `{"code":"SIM_IMPORT_BLOCKED","message":""}`
+    ⇒ ⇒ ⇒ **闸拦住了，却不告诉用户为什么拦**。
+    ⇒ ⇒ ⇒ 故先取 `err.message`（PcsError 的权威字段），**再**回落 `str(err)`
+    （兼容 service 风格的 `PcsError("消息", code=...)`）。
     """
     code = getattr(err, "code", "PCS_ERROR")
     status = getattr(err, "status", 422)
-    message = str(err)
+    message = getattr(err, "message", None) or str(err)
     details = getattr(err, "details", None) or None
     return CorePcsError(code=code, message=message, status=status, detail=details)
 
