@@ -806,12 +806,13 @@ class ChangeNoticeService:
         ⚠️ 若「作废」顺手把记录关成 CHECKED ⇒ 等于**绕过 3 级校审** ⇒ 不做。
 
         Raises:
-            PcsError 404 `CHANGE_NOTICE_NOT_FOUND` —— 该记录**没有开着的**变更单
-                （不存在 / 已 APPROVED / 已作废 —— 这是**探针**口径）
-            PcsError 409 `CHANGE_NOTICE_ALREADY_CLOSED` —— **竞态**（TODO-248）：
-                探针说开着、**锁定后**已被别人关掉（签署通过 / 已作废）
-                ⇒ ⇒ ⇒ 本次作废**不生效**（⚠️ 这个码此前**只在 docstring 里
-                承诺过、从未被 raise 过** ⇒ 本批让它成真）
+            PcsError 404 `CHANGE_NOTICE_NOT_FOUND` —— 该记录**从来没有**变更单
+                （⚠️ 批 F · 用户裁决「统一成 409」后，**404 只剩这一种**）
+            PcsError 409 `CHANGE_NOTICE_ALREADY_CLOSED` —— 该记录有变更单但
+                **已关闭**（APPROVED / 已作废）**或**撞上**竞态窗口**
+                （探针说开着、**锁定后**已被别人关掉 ⇒ 签署通过 / 已作废）
+                ⇒ ⇒ ⇒ 本次作废**不生效**
+                （⚠️ 「已关闭」这条路径原先走 404 ⇒ 与竞态口径不一致 ⇒ 批 F 统一）
         """
         if not reason or not reason.strip():
             raise PcsError(
@@ -824,8 +825,23 @@ class ChangeNoticeService:
             db, record_type=record_type, record_id=record_id
         )
         if notice is None:
+            # ⚠️ **统一口径**（批 F · 用户裁决）：探针说「没有开着的单」⇒ ⇒ ⇒
+            # ⚠️ 分两种情形（**同一个 409 码** ⇒ 用户不用记两套）：
+            # ⚠️ · **有单但已关闭**（APPROVED / OBSOLETE）⇒ ⇒ ⇒ **409**
+            # ⚠️   `CHANGE_NOTICE_ALREADY_CLOSED`（与**竞态窗口**同一码）
+            # ⚠️ · **从来没有单** ⇒ ⇒ ⇒ **404** `CHANGE_NOTICE_NOT_FOUND`
+            closed = await cls._find_closed_notice_for_record(
+                db, record_type=record_type, record_id=record_id
+            )
+            if closed is not None:
+                raise PcsError(
+                    f"变更单 {closed.doc_no} 已关闭（{closed.sign_status.value}），"
+                    f"记录 {record_id} 没有开着的变更单可作废",
+                    code="CHANGE_NOTICE_ALREADY_CLOSED",
+                    status=409,
+                )
             raise PcsError(
-                f"记录 {record_id} 没有开着的变更单（可作废的只有 DRAFT/PENDING 的）",
+                f"记录 {record_id} 没有变更单",
                 code="CHANGE_NOTICE_NOT_FOUND",
                 status=404,
             )
@@ -844,8 +860,9 @@ class ChangeNoticeService:
             )
         ).scalar_one_or_none()
         if locked is None:
+            # ⚠️ 行在探针与锁之间**被删**了（真·不存在）⇒ ⇒ ⇒ 404
             raise PcsError(
-                f"记录 {record_id} 没有开着的变更单（可作废的只有 DRAFT/PENDING 的）",
+                f"记录 {record_id} 没有变更单",
                 code="CHANGE_NOTICE_NOT_FOUND",
                 status=404,
             )
@@ -945,6 +962,56 @@ class ChangeNoticeService:
                         ]
                     ),
                 )
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+
+    @classmethod
+    async def _find_closed_notice_for_record(
+        cls,
+        db: AsyncSession,
+        *,
+        record_type: str,
+        record_id: uuid.UUID,
+    ) -> Deliverable | None:
+        """按**记录**找它**已关闭**（APPROVED / OBSOLETE）的那张变更单（没有 ⇒ None）。
+
+        ⚠️ **只用于报错分类**（批 F · 用户裁决「统一成 409」）：探针
+        （`_find_open_notice_for_record`）说「没有开着的单」时，本方法区分两种情形：
+
+        · **找到**（已关闭）⇒ ⇒ ⇒ **409 `CHANGE_NOTICE_ALREADY_CLOSED`**
+          ⇒ ⇒ ⇒ 与「竞态窗口」**同一口径**（批 E 之前是 404 ⇒ 用户要记两套码）
+        · **找不到** ⇒ ⇒ ⇒ **404 `CHANGE_NOTICE_NOT_FOUND`**
+          ⇒ ⇒ ⇒ 该记录**从来没有**变更单（**这才是真的「不存在」**）
+
+        ⚠️ **不加锁** ⇒ 本方法**不做任何写** ⇒ ⇒ ⇒ 无交错风险
+        ⇒ ⇒ ⇒ 真正要写的地方走批 E 的「加锁读 + 锁后重判」。
+        """
+        return (
+            await db.execute(
+                select(Deliverable)
+                .join(
+                    DeliverableVersion,
+                    DeliverableVersion.deliverable_id == Deliverable.deliverable_id,
+                )
+                .join(
+                    DeliverableRecordBinding,
+                    DeliverableRecordBinding.deliverable_version_id
+                    == DeliverableVersion.version_id,
+                )
+                .where(
+                    DeliverableRecordBinding.record_type == record_type,
+                    DeliverableRecordBinding.record_id == record_id,
+                    Deliverable.deliverable_type == "CHANGE_NOTICE",
+                    # ⚠️ 「**已关闭**」= APPROVED（签署通过）/ OBSOLETE（已作废）
+                    Deliverable.sign_status.in_(
+                        [
+                            DeliverableSignStatus.APPROVED.value,
+                            DeliverableSignStatus.OBSOLETE.value,
+                        ]
+                    ),
+                )
+                .order_by(Deliverable.created_at.desc())
                 .limit(1)
             )
         ).scalar_one_or_none()
