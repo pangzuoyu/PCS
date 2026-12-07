@@ -130,7 +130,7 @@ class CustomerApprovalProxyOutcome:
     signed_at: datetime
 
 
-def build_version_for_update_stmt(version_id: uuid.UUID):
+def build_version_for_update_stmt(version_id: uuid.UUID, deliverable_id: uuid.UUID):
     """构造「加锁读一个交付物版本」的 SELECT（**只构造，不执行**）。
 
     ## 为什么单独抽一个「只构造」的函数（TODO-119）
@@ -149,11 +149,45 @@ def build_version_for_update_stmt(version_id: uuid.UUID):
     ⇒ ⇒ ⇒ 本仓**唯一**能写 `with_for_update()` 的地方是 `app/db/locking.py`
     ⇒ ⇒ ⇒ 铁律（C-1）由**结构**保证，不靠人记住。
 
-    ⚠️ 本函数**只管锁**（不查归属）—— 归属校验在 `sign_step` 里、**锁之后**
-    （⚠️ 那是「先锁后查归属」，登记为独立条目，本批不改）。
+    ⚠️ **归属校验并进这条语句**（TODO-233）—— WHERE **同时**含 `deliverable_id`：
+    - 归属校验因此**结构上不可能**落在锁窗口**之后**（不再是「先锁后查归属」
+      ⇒ 不再是 `stream_batch_service.py:258` 那种**锁序侧信道** · bug-2148）；
+    - 不属主的版本行**根本不会被锁**（PG 只锁通过 WHERE 的行）⇒ ⇒ ⇒
+      未授权者无法靠「拿别人的 version_id」把别人的行锁住。
+
+    ⚠️ **锁序**：本仓加锁点共 4 处，本处是 **Deliverable → DeliverableVersion → 记录行**
+    ⇒ ⇒ ⇒ 新增加锁点必须遵守这个顺序（否则成环）。
     """
     return apply_row_lock(
-        select(DeliverableVersion).where(DeliverableVersion.version_id == version_id)
+        select(DeliverableVersion).where(
+            DeliverableVersion.version_id == version_id,
+            DeliverableVersion.deliverable_id == deliverable_id,
+        )
+    )
+
+
+def build_deliverable_for_update_stmt(deliverable_id: uuid.UUID):
+    """构造「加锁读一个交付物」的 SELECT（**只构造，不执行**）。
+
+    ## 为什么需要它（TODO-230）
+
+    `sign_step` 的闸 `deliverable.sign_status != PENDING` 之前读的是
+    `get_or_404`（`db.get`）放进 identity map 的**那份副本** ⇒ ⇒ ⇒ **从不重查**
+    ⇒ ⇒ ⇒ 而 `deliverables` 行**全仓从来不被加锁** ⇒ ⇒ ⇒
+    **这条闸与它守护的写（APPROVED / DRAFT）之间没有原子性**：
+    并发下另一个事务把单推成 APPROVED / 退回成 DRAFT，本请求仍按旧的 PENDING 放行
+    ⇒ ⇒ ⇒ **在已被退回（或已批准）的交付物上继续签署**。
+
+    ⚠️ **只重读不锁是不够的**：`cancel_change_notice` 写 `sign_status=OBSOLETE`
+    **不取任何锁** ⇒ ⇒ ⇒ 「重读」与「写」之间仍有窗口 ⇒ ⇒ ⇒ 必须**持锁读**
+    ⇒ ⇒ ⇒ 别的写者要改这一行**必须等** ⇒ ⇒ ⇒ 闸与写**原子**。
+
+    ⚠️ 同上：**加锁 + `populate_existing` 由共用核心 `apply_row_lock` 一并施加**
+    ⇒ ⇒ ⇒ 本仓**唯一**能写 `with_for_update()` 的地方是 `app/db/locking.py`
+    ⇒ ⇒ ⇒ 铁律（C-1）由**结构**保证，不靠人记住。
+    """
+    return apply_row_lock(
+        select(Deliverable).where(Deliverable.deliverable_id == deliverable_id)
     )
 
 
@@ -864,7 +898,25 @@ class DeliverableService:
                 403 `SIGN_STEP_SELF_CHECK_FORBIDDEN` / 409 `SIGN_STEP_OUT_OF_ORDER` /
                 409 `SIGN_STEP_NOT_IN_APPROVAL` / 409 `SIGN_STEP_SKIP_FORBIDDEN`
         """
-        deliverable = await cls.get_or_404(db, deliverable_id=deliverable_id)
+        # ⚠️ **锁 `deliverables` 行**（TODO-230）—— 闸 `sign_status` 之前读的是
+        # ⚠️ `get_or_404`（`db.get`）放进 identity map 的**那份副本** ⇒ ⇒ ⇒ 从不重查
+        # ⚠️ ⇒ ⇒ ⇒ 而 `deliverables` 行**全仓从来不被加锁** ⇒ ⇒ ⇒
+        # ⚠️ ⇒ ⇒ ⇒ **闸与它守护的写（APPROVED / DRAFT）之间没有原子性**
+        # ⚠️ ⇒ ⇒ ⇒ ⇒ 并发下另一个事务把单推成 APPROVED / 退回成 DRAFT，
+        # ⚠️ ⇒ ⇒ ⇒ ⇒ 本请求仍按旧的 PENDING 放行 ⇒ ⇒ ⇒ ⇒ **在已被退回的单上继续签**。
+        # ⚠️ `SELECT ... FOR UPDATE` + `populate_existing` ⇒ ⇒ ⇒ 醒来后重读到
+        # ⚠️ ⇒ ⇒ ⇒ **锁定后**的那一行（不是 identity map 里的旧副本）。
+        # ⚠️ ⇒ ⇒ ⇒ 别的写者要改这一行**必须等** ⇒ ⇒ ⇒ 闸与写**原子**。
+        # ⚠️ **锁序**：Deliverable → DeliverableVersion → 记录行。
+        deliverable = (
+            await db.execute(build_deliverable_for_update_stmt(deliverable_id))
+        ).scalar_one_or_none()
+        if deliverable is None:
+            raise PcsError(
+                code="DELIVERABLE_NOT_FOUND",
+                message=f"交付物 {deliverable_id} 不存在",
+                status=404,
+            )
         # ⚠️ **行锁**（TODO-093）—— 这一行是**读-改-写**（`signature_summary_json`
         # ⚠️ **整列覆盖**：读出旧快照 ⇒ 加一条签名条目 ⇒ 整列写回）
         # ⚠️ ⇒ ⇒ ⇒ 没有行锁 ⇒ ⇒ ⇒ 两个签署者几乎同时签同一步 ⇒ ⇒ ⇒
@@ -874,10 +926,13 @@ class DeliverableService:
         # ⚠️ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **签署证据（快照）与审计轨迹永久不一致**。
         # ⚠️ `SELECT ... FOR UPDATE` ⇒ ⇒ ⇒ 第二个签署者阻塞到第一个提交
         # ⚠️ ⇒ ⇒ ⇒ ⇒ 醒来后**重读**到已提交的新快照 ⇒ ⇒ ⇒ 两条签名都在。
+        # ⚠️ **归属校验并进这条语句**（TODO-233）⇒ ⇒ ⇒ 不属主的版本行**不会被锁**。
         version = (
-            await db.execute(build_version_for_update_stmt(version_id))
+            await db.execute(
+                build_version_for_update_stmt(version_id, deliverable_id)
+            )
         ).scalar_one_or_none()
-        if version is None or version.deliverable_id != deliverable_id:
+        if version is None:
             raise PcsError(
                 code="SIGN_STEP_NOT_FOUND",
                 message=f"交付物 {deliverable_id} 下没有版本 {version_id}",
