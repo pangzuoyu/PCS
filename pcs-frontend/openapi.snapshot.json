@@ -14416,6 +14416,66 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/version-sequence": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "读项目级版本序列配置（SUP-004 §3.5）",
+        "description": "读项目级版本序列配置（**回显** · 批 J）。\n\n⚠️ **为什么必须有这个端点**：`projects.version_sequence_*` 在批 I 之前是\n「写而不读」的死配置 ⇒ ⇒ ⇒ 批 J 新加的 `sequence_name` 若只写不读\n⇒ ⇒ ⇒ 又是死配置 ⇒ ⇒ ⇒ 所以给它一个**真的读点**。",
+        "operationId": "get_project_version_sequence_api_v1_projects__project_id__version_sequence_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectVersionSequenceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/product-category": {
       "patch": {
         "tags": [
@@ -29566,12 +29626,25 @@
             "title": "Version Purpose",
             "description": "13 值词表之一（合并数据字典）"
           },
-          "description": {
+          "version_description": {
             "type": "string",
             "maxLength": 2000,
-            "title": "Description",
+            "title": "Version Description",
             "description": "版本说明；留空则写默认文案",
             "default": ""
+          },
+          "rev": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rev",
+            "description": "手动指定版本代码；留空 = 自动递增（SUP-004 §3.2）"
           }
         },
         "type": "object",
@@ -29857,9 +29930,9 @@
             "type": "string",
             "title": "Version Purpose"
           },
-          "description": {
+          "version_description": {
             "type": "string",
-            "title": "Description"
+            "title": "Version Description"
           },
           "doc_no": {
             "type": "string",
@@ -29891,7 +29964,7 @@
           "deliverable_id",
           "rev",
           "version_purpose",
-          "description",
+          "version_description",
           "doc_no",
           "sign_status",
           "bindings"
@@ -29919,9 +29992,9 @@
             "type": "string",
             "title": "Version Purpose"
           },
-          "description": {
+          "version_description": {
             "type": "string",
-            "title": "Description"
+            "title": "Version Description"
           },
           "affected_status": {
             "anyOf": [
@@ -29965,7 +30038,7 @@
           "deliverable_id",
           "rev",
           "version_purpose",
-          "description"
+          "version_description"
         ],
         "title": "DeliverableVersionResponse",
         "description": "单个 Rev 的历史条目（spec §3.2 的 versions 端点）。\n\n`record_snapshot_json` 是「记录ID+哈希汇总」，可能很大 —— 故默认不进响应，\n由 snapshot 端点按 rev 取。`pdf_file_path` 同理不进响应（是文件路径不是内容）。"
@@ -39220,6 +39293,61 @@
         ],
         "title": "ProjectTemplateSummary",
         "description": "项目模板**摘要**（P10-K · W-3 · `GET /api/v1/project-templates` 的响应）。\n\n⚠️ **为什么是「命名响应模型」而不是裸 object** ——\n`scripts/check_openapi_payload_coverage.py` 的棘轮是「裸字段数 ≤ 基线」\n⇒ ⇒ ⇒ 而基线**恰好顶满**（71）⇒ ⇒ ⇒ ⇒ **任何新增的裸 object 端点**\n⇒ ⇒ ⇒ **立刻爆** ⇒ ⇒ ⇒ ⇒ 所以新端点**必须**有命名响应模型\n⇒ ⇒ ⇒（⚠️ **不要照抄** `pipe_codes.py:131` 那个**没有 `response_model`**\n的端点 —— 那是最容易抄到的形状 ⇒ ⇒ ⇒ 抄它就把棘轮推爆。）\n\n⚠️ **不含 `default_config_json`** —— 那是**完整配置**（7 段）\n⇒ ⇒ ⇒ 列表端点只给「够选择的信息」⇒ ⇒ ⇒ 完整配置在应用模板时才读。"
+      },
+      "ProjectVersionSequenceOut": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "sequence_name": {
+            "type": "string",
+            "title": "Sequence Name",
+            "description": "版本序列名称（默认 STANDARD）"
+          },
+          "allowed_purposes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Purposes",
+            "description": "允许的版本目的（13 值）· 空 = 不限制"
+          },
+          "skip_alpha_versions": {
+            "type": "boolean",
+            "title": "Skip Alpha Versions",
+            "description": "是否跳过开发段（A/B/C）"
+          },
+          "special_suffixes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Special Suffixes",
+            "description": "特殊后缀（如 ['R']）"
+          },
+          "enable_as_built": {
+            "type": "boolean",
+            "title": "Enable As Built",
+            "description": "是否启用竣工版"
+          },
+          "enable_information_only": {
+            "type": "boolean",
+            "title": "Enable Information Only",
+            "description": "是否启用信息参考版"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id",
+          "sequence_name",
+          "skip_alpha_versions",
+          "enable_as_built",
+          "enable_information_only"
+        ],
+        "title": "ProjectVersionSequenceOut",
+        "description": "项目级版本序列配置的**回显**（SUP-004 §3.5 · 批 J）。\n\n⚠️ **为什么要有这个端点**（批 I 的教训）：\n批 I 清过一次「写而不读」的死配置（`projects.version_sequence_*`）⇒\n⇒ ⇒ 批 J 新加的 `sequence_name` 若**只写不读** ⇒ ⇒ ⇒ 又是死配置\n⇒ ⇒ ⇒ 所以必须给它一个**真的读点** ⇒ ⇒ ⇒ 就是这个响应模型。\n\n⚠️ **`allowed_purposes` 空 = 不限制**（不是「什么都不允许」）——\n与 DB 侧的 NULL 语义一致。"
       },
       "PsychroResultCreateRequest": {
         "properties": {

@@ -4568,6 +4568,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/version-sequence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 读项目级版本序列配置（SUP-004 §3.5）
+         * @description 读项目级版本序列配置（**回显** · 批 J）。
+         *
+         *     ⚠️ **为什么必须有这个端点**：`projects.version_sequence_*` 在批 I 之前是
+         *     「写而不读」的死配置 ⇒ ⇒ ⇒ 批 J 新加的 `sequence_name` 若只写不读
+         *     ⇒ ⇒ ⇒ 又是死配置 ⇒ ⇒ ⇒ 所以给它一个**真的读点**。
+         */
+        get: operations["get_project_version_sequence_api_v1_projects__project_id__version_sequence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/product-category": {
         parameters: {
             query?: never;
@@ -10234,11 +10258,16 @@ export interface components {
              */
             version_purpose: "INTER_DISCIPLINE_CHECK" | "INTERNAL_REVIEW" | "CUSTOMER_REVIEW" | "RE_CUSTOMER_REVIEW" | "ISSUED_FOR_DESIGN" | "ISSUED_FOR_PURCHASE" | "ISSUED_FOR_CONSTRUCTION" | "ISSUED_FOR_USE" | "ISSUED_FOR_BID" | "ISSUED_FOR_CHANGE" | "AS_BUILT" | "INFORMATION_ONLY" | "VOID";
             /**
-             * Description
+             * Version Description
              * @description 版本说明；留空则写默认文案
              * @default
              */
-            description: string;
+            version_description: string;
+            /**
+             * Rev
+             * @description 手动指定版本代码；留空 = 自动递增（SUP-004 §3.2）
+             */
+            rev?: string | null;
         };
         /**
          * DeliverableIssueResponse
@@ -10389,8 +10418,8 @@ export interface components {
             rev: string;
             /** Version Purpose */
             version_purpose: string;
-            /** Description */
-            description: string;
+            /** Version Description */
+            version_description: string;
             /** Doc No */
             doc_no: string;
             sign_status: components["schemas"]["DeliverableSignStatus"];
@@ -10427,8 +10456,8 @@ export interface components {
             rev: string;
             /** Version Purpose */
             version_purpose: string;
-            /** Description */
-            description: string;
+            /** Version Description */
+            version_description: string;
             /** Affected Status */
             affected_status?: string | null;
             /** Customer Approval Date */
@@ -16152,6 +16181,55 @@ export interface components {
              * @default 0
              */
             checklist_item_count: number;
+        };
+        /**
+         * ProjectVersionSequenceOut
+         * @description 项目级版本序列配置的**回显**（SUP-004 §3.5 · 批 J）。
+         *
+         *     ⚠️ **为什么要有这个端点**（批 I 的教训）：
+         *     批 I 清过一次「写而不读」的死配置（`projects.version_sequence_*`）⇒
+         *     ⇒ ⇒ 批 J 新加的 `sequence_name` 若**只写不读** ⇒ ⇒ ⇒ 又是死配置
+         *     ⇒ ⇒ ⇒ 所以必须给它一个**真的读点** ⇒ ⇒ ⇒ 就是这个响应模型。
+         *
+         *     ⚠️ **`allowed_purposes` 空 = 不限制**（不是「什么都不允许」）——
+         *     与 DB 侧的 NULL 语义一致。
+         */
+        ProjectVersionSequenceOut: {
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /**
+             * Sequence Name
+             * @description 版本序列名称（默认 STANDARD）
+             */
+            sequence_name: string;
+            /**
+             * Allowed Purposes
+             * @description 允许的版本目的（13 值）· 空 = 不限制
+             */
+            allowed_purposes?: string[];
+            /**
+             * Skip Alpha Versions
+             * @description 是否跳过开发段（A/B/C）
+             */
+            skip_alpha_versions: boolean;
+            /**
+             * Special Suffixes
+             * @description 特殊后缀（如 ['R']）
+             */
+            special_suffixes?: string[];
+            /**
+             * Enable As Built
+             * @description 是否启用竣工版
+             */
+            enable_as_built: boolean;
+            /**
+             * Enable Information Only
+             * @description 是否启用信息参考版
+             */
+            enable_information_only: boolean;
         };
         /**
          * PsychroResultCreateRequest
@@ -31215,6 +31293,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectOut"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_project_version_sequence_api_v1_projects__project_id__version_sequence_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectVersionSequenceOut"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

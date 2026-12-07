@@ -80,7 +80,7 @@ graph LR
 | `api.v1.pipe_net` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pipe_net` |
 | `api.v1.pms` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.schemas.pms` · `app.services.exceptions` · `app.services.pms_service` |
 | `api.v1.project_templates` | `app.api.v1` · `app.db.session` · `app.models.enums` · `app.schemas.project_template` · `app.services.audit_service` · `app.services.project_template_service` |
-| `api.v1.projects` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.enums` · `app.models.project` · `app.models.util` · `app.schemas.project` · `app.services.exceptions` · `app.services.signature_matrix_service` · `app.services.user_project_service` · `app.services.util` |
+| `api.v1.projects` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.enums` · `app.models.project` · `app.models.util` · `app.schemas.project` · `app.services.deliverable_service` · `app.services.exceptions` · `app.services.signature_matrix_service` · `app.services.user_project_service` · `app.services.util` |
 | `api.v1.psv` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.system` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.psv` |
 | `api.v1.psv_standard_profiles` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.psv_standards` · `app.services.exceptions` |
 | `api.v1.psychro` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.models.enums` · `app.schemas.edit_conflict` · `app.schemas.psychro` · `app.services.chedl_wrapper` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.psychro` |
