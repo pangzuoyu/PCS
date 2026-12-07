@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 163 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 165 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（58 条）⇒ ⇒ **已关闭**的 163 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（60 条）⇒ ⇒ **已关闭**的 165 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -31,6 +31,10 @@
 | `TODO-245` | 🟡 | `commit_proii` **不拒 BLOCK** ⇒ ⇒ ⇒ 22 条规则只在**预览**可见 |
 | `TODO-246` | 🟡 | 冲突契约三处债：`block_on_error` 是 **no-op** · `Conflict.unit_id` **从不填充**却序列化 · `_StreamLike` **死代码** |
 | `TODO-247` | 🟡 | `.inp` **压力单位歧义**（parser 假定 kPa · 真实 `DIMENSION METRIC` 是 kg/cm²） |
+| `TODO-248` | 🟡 | `cancel_change_notice` / `issue` / `create_version_row` 写 `sign_status` **不取 D 锁** ⇒ ⇒ ⇒ 与 `sign_step` 的 D 锁之间仍有**交错窗口** |
+| `TODO-249` | 🟡 | `issue()` 把 `sign_status` 置 PENDING **不锁 D** ⇒ ⇒ ⇒ 两个并发 `issue` 可能互相覆盖 |
+| `TODO-250` | 🟢 | 锁序 **D → V → 记录行** 只在本仓成立 ⇒ ⇒ ⇒ **没有 ADR/文档**记录 ⇒ ⇒ ⇒ 未来新增加锁点可能成环 |
+| `TODO-251` | 🟡 | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **无接收超时** ⇒ ⇒ ⇒ Redis 抖动 ⇒ ⇒ ⇒ **整条车道挂死**（实测 16 分钟无输出） |
 | `TODO-241` | 🟡 | Excel 导入模板的**列名 spec 自相矛盾** |
 | `TODO-242` | 🟡 | `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** |
 | `TODO-243` | 🟢 | 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 |
@@ -54,10 +58,8 @@
 | `TODO-109` | 🟡 | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 |
 | `TODO-110` | 🟡 | `CreateStreamRequest.payload` 与 state-points body 是**裸 object** ⇒ 前端拿不到具名类型 |
 | `TODO-111` | 🟡 | 物流详情三个端点的响应是**裸 dict / 裸 object 数组** ⇒ 前端手写本地类型 |
-| `TODO-230` | 🟠 | `sign_step` 的 `deliverable.sign_status` 闸读的是**陈旧**行 |
 | `TODO-231` | 🟡 | `next_value` 对**不存在**的行加锁 ⇒ 撞唯一约束 ⇒ 500 |
 | `TODO-232` | 🟢 | `_locked_select` 假定记录型表是**单列**主键 |
-| `TODO-233` | 🟢 | `sign_step` **先锁后查归属** ⇒ 与「访问检查早于加锁」相悖 |
 | `TODO-234` | 🟢 | `app/db` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 |
 | `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
 | `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
@@ -784,34 +786,6 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
 
 **归属**：下一批（契约面统一收口时一并做 · 与 TODO-110 同族）。
 
-## TODO-230: `sign_step` 的 `deliverable.sign_status` 闸读的是**陈旧**行 🟠
-
-**证据**（2026-12-06 · TODO-119 收口时实测）：
-
-- `app/api/v1/deliverables.py:341` ⇒ `DeliverableService.get_or_404(...)`
-  ⇒ ⇒ ⇒ 内部是 `db.get(Deliverable, ...)`（`app/services/deliverable_service.py:272`）
-  ⇒ ⇒ ⇒ **实体进 identity map**；
-- `app/services/deliverable_service.py:864` ⇒ `sign_step` 里的
-  `if deliverable.sign_status != DeliverableSignStatus.PENDING:` 读的
-  **就是那个 identity-map 里的对象** ⇒ ⇒ ⇒ **从不重查**；
-- ⚠️ **`Deliverable` 行从来不被加锁**（本仓 4 处加锁读锁的是
-  `Stream` / 记录型表当前行 / `DeliverableVersion` / `DocNoSequence`）
-  ⇒ ⇒ ⇒ **这条闸与它守护的写操作之间没有原子性**。
-
-⇒ ⇒ ⇒ 并发下另一个事务若把交付物推进到 `APPROVED` / 退回成 `DRAFT`，
-本请求**仍**按旧的 `PENDING` 放行 ⇒ ⇒ ⇒ ⇒ **在已被退回的交付物上继续签署**。
-
-⚠️ **TODO-119 给 `DeliverableVersion` 加锁 + `populate_existing` 修不了它**
-⇒ ⇒ ⇒ 因为被读陈旧的是**另一张表**（`Deliverable`）⇒ ⇒ ⇒ ⇒ 需**单独**修。
-
-**为什么本批不做**：修它要**给 `Deliverable` 行也加锁** ⇒ ⇒ ⇒ 那是
-**锁序变更**（`Deliverable` 与 `DeliverableVersion` 的加锁顺序）⇒ ⇒ ⇒
-可能引入**死锁** ⇒ ⇒ ⇒ ⇒ 属**行为变更** ⇒ ⇒ ⇒ ⇒ 须单独批 + 并发用例。
-
-**建议**：① 先把「先锁后查归属」的顺序问题（`TODO-233`）一起裁决
-⇒ ⇒ ⇒ ② 再决定 `Deliverable` 行要不要锁 / 用 `populate_existing` 重读
-⇒ ⇒ ⇒ ③ 配 **PG 车道**并发用例（两个连接 · 真库）判「第二个签署者被拒」。
-
 ## TODO-231: `next_value` 对**不存在**的行加锁 ⇒ 撞唯一约束 ⇒ 500 🟡
 
 **证据**（2026-12-06 · TODO-119 收口时实测）：
@@ -848,18 +822,6 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
 **建议**：① 加一条断言「注册表里每个模型 `len(primary_key) == 1`」
 ⇒ ⇒ ⇒ ② 将来引入复合主键的记录型表时**这条断言会红** ⇒ ⇒ ⇒
 ③ 或改成用 `inspect(model).identity` 从 `record_id` 反推全部 PK 列。
-
-## TODO-233: `sign_step` **先锁后查归属** ⇒ 与「访问检查早于加锁」相悖 🟢
-
-**证据**（2026-12-06 · TODO-119 收口时实测）：
-
-- `app/services/deliverable_service.py::sign_step` ⇒ 先
-  `SELECT ... FOR UPDATE` 锁 `DeliverableVersion` ⇒ ⇒ ⇒ **之后**才判
-  `version.deliverable_id != deliverable_id` ⇒ ⇒ ⇒ ⇒ 归属检查落在**锁窗口内**；
-- ⇒ ⇒ ⇒ 与 `app/services/stream_batch_service.py:258` 修过的那个问题
-  （「锁序侧信道」+ 守卫查询落在锁窗口内）**同形**。
-
-⇒ ⇒ ⇒ 与 `TODO-230` 是**同一处**的两面 ⇒ ⇒ ⇒ ⇒ 建议**同批**裁决。
 
 ## TODO-234: `app/db` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 🟢
 
@@ -1833,10 +1795,12 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（162 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（164 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-230` | `sign_step` 的 `deliverable.sign_status` 闸读的是**陈旧**行 ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 D · TODO-233 同批）· ① **先量死锁面**（全仓 4 处加锁点全列 ⇒ **今天没有任何路径锁 `Deliverable` 行** ⇒ 新增的是**新边**不是反转既有边 ⇒ **无环**）· ② 新增 `build_deliverable_for_update_stmt`（走 `apply_row_lock` ⇒ `FOR UPDATE` + `populate_existing=True`）⇒ `sign_step` 用**持锁读**替换 `get_or_404` ⇒ 闸读**锁定后**的行 ⇒ 闸与写**原子**（错误码不变 ⇒ **零 API 契约变更**）· ③ **锁序 D → V → 记录行**（父先子先）· ④ **归属校验并进加锁语句的 WHERE**（⇒ TODO-233 结构上闭）· ⑤ 测试：默认车道 **+6 例**（方言级 `FOR UPDATE` + **单独**断言 `populate_existing` + 接线 spy（消费方绑定名 · bug-2131）+ **陈旧读行为守卫**（预读 + 另一事务改库 ⇒ 409 `SIGN_STEP_NOT_IN_APPROVAL`）+ 归属 404）· ⑥ **PG 车道新文件** `tests/services/test_deliverable_sign_step_pg.py`（真库 · 隔离 schema · 三个交付物各管一件事）⇒ 四条判据（`BLOCKED` / `SECOND_SIGNER` / `SIGS` / `FOREIGN_VERSION`）· ⑦ **变异自证**（去 D 锁 ⇒ 红；去 `deliverable_id` 谓词 ⇒ 红）· ⑧ **不锁** `cancel_change_notice` / `issue` / `create_version_row`（⇒ TODO-248） | 2026-12-07 |
+| `TODO-233` | `sign_step` **先锁后查归属** ⇒ 与「访问检查早于加锁」相悖 ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 D · 与 TODO-230 **同批**）· ① `build_version_for_update_stmt(version_id, deliverable_id)` 的 WHERE **同时**含 `deliverable_id` ⇒ ⇒ ⇒ 归属校验**结构上不可能**落在锁窗口**之后**（不再是 `stream_batch_service.py:258` 那种**锁序侧信道** · bug-2148）· ② ⇒ ⇒ ⇒ 不属主的版本行**根本不会被锁**（PG 只锁通过 WHERE 的行）⇒ 未授权者无法拿别人的 `version_id` 把别人的行锁住 · ③ 断言：编译后 SQL **同时**含 `version_id` 与 `deliverable_id` + **行为**（外属版本 ⇒ 404 `SIGN_STEP_NOT_FOUND` 且**不产生任何写入**）+ **PG 车道**（连接 A 锁 B 的版本行 ⇒ 连接 B 用 (D_C, V_B) 签 ⇒ **不阻塞** ⇒ 立刻 404）· ④ **变异自证**（删掉 `deliverable_id` 谓词 ⇒ PG 用例红） | 2026-12-07 |
 | `TODO-014` | 设备联动「设备同步中」前端标记 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 A · ① 后端 `EquipListResponse` 加 `actual_data_status`（必填枚举）+ `source_sign_status`（可空枚举）—— 补上「第二个事实」· ② 新增 `get_source_sign_statuses` **按模块分组** ⇒ 查询数 ≤ 8 且**与行数无关**（禁 N+1）· ③ 前端「同步」列三态（需重算 / 同步中 / —）· ④ 契约产物 + baseline 已滚 · ⑤ 后端 +7 例（裸值断言 + N+1 棘轮）+ 前端 +4 例 · ⑥ **不修传播**（TODO-238）· **不编造 5 分钟到期**（无数据源）· **不做发布期**（TODO-240）） | 2026-12-06 |
 | `TODO-034` | Excel 导入模板版本管理 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 B · ⛔ 动手前实测推翻前提：**下发的模板今天根本导不进去**（模板 `Temperature (°C)` vs parser `Temp (°C)`）⇒ ① 模板表头对齐 **spec §2.2** + 加「模板信息」sheet（`template_version=1`）· ② parser 加**列名别名表** ⇒ **存量文件继续可导** · ③ 版本**从文件里读**（不放在请求表单 ⇒ 校验不可绕过）· ④ 不兼容 ⇒ **422** `STREAM_TEMPLATE_VERSION_MISMATCH`（⚠️ 端点原来只 catch `ValueError` ⇒ 会漏成 500 ⇒ 已补 `except PcsError`）· 无版本 ⇒ **警告但接受** · ⑤ 落库（迁移 `p10_009` + 同批改 ORM ⇒ bug-137）· ⑥ 测试 **+14 例**（含**往返**）· ⑦ **三库各独立进程**核对迁移（`pcs` / `pcs_test` / `pcs_pgtest`）+ 直查列存在 + `alembic check` RC=0）· ⑧ **不做** semver / 前端 / 多余列硬失败（⇒ TODO-243 / TODO-244）） | 2026-12-06 |
 | `TODO-035` | 物流校验规则 22 条补全 ⇒ ⇒ ✅ 已闭（2026-12-06 · 批 C · ⛔ **动手前实测推翻前提**：条目点名的「饱和蒸汽压/临界压缩因子/Cv 边界/热力学一致性」**不在这 22 条里**（22 条 = spec §4.3 PR-V01~V14 + §4.4 PRX-V01~V08）⇒ 且旧实现**只有 4 条 PRX**、且读的「out 侧」**实为 inp 侧** ⇒ 语义是错的 ⇒ ⇒ ① **扩展点 = 模块级规则元组** `PROII_RULES`（`app/services/proii_rules.py` · 22 条）· ② `resolve_proii_import` **签名扩成带原文**（`inp_text` / `out_text` / `out_sections`）· ③ **parser 补 out 侧解析**（`mass_balance` / `unit_summary_index` / `stream_summary` / 修好 `component_data` 从来解析不出行 + banner 容错）· ④ **接上 `preview_proii`**（并入既有 `conflict_report` ⇒ **零 OpenAPI 变更**）· ⑤ 测试文件 **52 例**（22 条各一正一负 + **棘轮**「22 个 rule_id 全在册且各被命中」+ 真实样本冒烟 + 接线 + 合并统计）· ⑥ 文档修正（close-report 的**假闭环声明** + AUDIT-V2 的 `0/14`/`0/8` 与 PRX-V05 严重度）· ⑦ **只接预览**（⇒ TODO-245）· **不做** 传播/unit_id 债（⇒ TODO-246）· 压力单位歧义（⇒ TODO-247）） | 2026-12-06 |
@@ -2003,3 +1967,64 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-229` | 全端点的 **422 契约写错了**（运行时是 `ErrorResponse` 信封 · 契约写的是 FastAPI 的 `HTTPValidationError`） ⇒ ⇒ ⇒ ✅ 已闭（2026-12-02 · **全局后处理**（路线②）⇒ 新模块 `app/core/openapi_envelope.py` ⇒ `install_error_envelope_openapi(app)` **包一层** `app.openapi()` ⇒ 把「有 `requestBody` 或 `parameters`」的操作的 422 **就地**换成 `ErrorResponse` ⇒ ⇒ ⇒ ⚠️ **不照抄** `FastAPI.openapi()` 的元数据参数（那是解法文档点名的**隐藏代价**：框架升级会**静默漂**）⇒ ⇒ ⇒ ⇒ 改为**调用框架自己的** `app.openapi()`（原始绑定方法）⇒ **全部元数据由框架负责** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **框架升级不会漂** ⇒ ⇒ ⇒ ⇒ **判据从 spec 自己读**（`requestBody` / `parameters`）⇒ 不用维护端点清单 ⇒ ⇒ ⇒ ⇒ 新增端点**自动**被覆盖 ⇒ ⇒ ⇒ ⇒ **不改**声明了 `4XX`/`default` 的操作（框架语义）· **不改**人写的 422 描述（只补 schema） ⇒ ⇒ ⇒ ⇒ 实测：330 个 422 全部引用 `ErrorResponse`（改前 **299** 个引用 `HTTPValidationError`）⇒ ⇒ ⇒ ⇒ **除 422 外 spec 逐字未变**（前后 diff 校验）⇒ ⇒ ⇒ **守卫 5 例**（`tests/api/v1/test_openapi_error_envelope.py`）：① 有输入的操作 ⇒ 422 必须引用 `ErrorResponse`（**下限 300** ⇒ 判据不许空跑）② **反向断言**「没有操作还引用 `HTTPValidationError`」③ `ErrorResponse` 必须在 `components.schemas`（否则 `$ref` 悬空）④ ⚠️ **发布出去的 spec == 框架原始 spec + 我们的改写**（⇒ 同时证明「没动别的」+「没照抄元数据参数」）⑤ **运行时 ↔ 契约**：真打一个 422 ⇒ 响应体字段**就是**契约里那个信封的字段 ⇒ ⇒ ⇒ ⇒ **变异验证** 2 处：不安装后处理 ⇒ 4 例红 · 改写函数空转 ⇒ 4 例红 ⇒ ⇒ ⇒ ⇒ 契约产物已重生成（`openapi.json` · `openapi.snapshot.json` · `api.d.ts` · **baseline 已滚**）⇒ ⇒ ⇒ ⇒ 前端 typecheck / lint clean · **1169 passed** ⇒ ⇒ ⇒ ⇒ **A-08 契约闸 exit 0**（裸载荷 71 = 基线）· 模块依赖图已重生成） | 2026-12-02 |
 | `TODO-045` | `StrictColumns` 的数组形式不校验「段间路径」（🟡 已知边界，2026-10-19） ⇒ ⇒ ⇒ ✅ 已闭（2026-12-05 · **边界关闭 + 覆盖面补齐**（两件事一起做） ⇒ ⇒ ⇒ **① 边界**：新 `path()`（**逐层 `keyof` 推导** · 零 `as`）⇒ `path(r,'mid','name')` ⇒ `name` 必须 ∈ `keyof T['mid']` ⇒ ⇒ ⇒ 「**段名合法但路径不存在**」⇒ **类型错误** ⇒ ⇒ ⇒ ⇒ `StrictColumn.dataIndex` **不再接受裸数组**（`DeepKeys<T>|[DeepKeys<T>]|PathTupleOf<T>`） ⇒ ⇒ ⇒ 裸数组（写错 / 路径不存在）**都红** ⇒ ⇒ ⇒ ⇒ ⚠️ 标记里带 `T` ⇒ 「拿错对象去 path()」也红 ⇒ ⇒ ⇒ **② 覆盖面**（**这才是实测发现的真问题**）：全仓**全部 8 处**嵌套 `dataIndex`（`PsvComputePage` 4 处 + `StreamLineageTab` 4 处）**根本没用** `StrictColumns` ⇒ ⇒ ⇒ 它们的 `dataIndex` 是 antd 的 `string|string[]` ⇒ ⇒ ⇒ **写错一个段名完全静默** ⇒ ⇒ ⇒ ⇒ **与 bug-180 同形**（整列在生产上是空的）⇒ ⇒ ⇒ ⇒ 那两个文件**纳入闸下** ⇒ ⇒ ⇒ ⇒ ⚠️ **antd 自己的类型救不了**（探针实测：`DataIndex<T>` 含 `(SpecialString<T>|number)[]` ⇒ 任意 `string[]` 合法 ⇒ ⇒ ⇒ ⇒ **必须自己写闸**）⇒ ⇒ ⇒ ⇒ **③ 棘轮**（**覆盖面要另有一条闸**）：src/ 里不许有「裸的嵌套数组」`dataIndex`（源码扫描 · **先剥注释**）⇒ ⇒ ⇒ ⇒ 否则下一个嵌套列又从闸外溜进来 ⇒ ⇒ ⇒ ⇒ **守卫 15 例**（`tests/types/strictColumns.test.ts`）⇒ ⇒ ⇒ ⇒ ⚠️ 原「已知边界：抓不住」那条用例**保留但翻转**（条目要求「别当重复而删掉」）⇒ ⇒ ⇒ ⇒ **变异验证 3 处**：退回宽松 `dataIndex` ⇒ tsc 红 · 放松 `path()` 逐层约束 ⇒ tsc 红（`@ts-expect-error` 变未使用）· 生产站点退回裸数组 ⇒ tsc 红 **且** 棘轮红 ⇒ ⇒ ⇒ ⇒ 前端 typecheck / lint clean · **132 files / 1173 passed**（+4）· 浏览器回归：/psv 与 /sim/streams/s-101（血缘 Tab）渲染正常 · 控制台无 error · **410 请求全 2xx**（无 404） ⇒ ⇒ ⇒ ⇒ **解法文档**：`docs/solutions/frontend-issues/type-gate-only-covers-what-is-under-it.md`） | 2026-12-05 |
 | `TODO-119` | 加锁读只泛化了**物流**一种记录型表 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-06 · **触发条件已兑现**（`select_stream_for_update` 自 2026-11-03 `252f25a2` 起正文一次没改 · 此后 12+ 批）⇒ ⇒ ⇒ **实测发现真问题更大**：不是「要不要通用化」，而是 **4 处加锁读里 2 处正在违反站着的铁律**（`.wolf/cerebrum.md:478` · C-1 / bug-2122：「凡 `with_for_update()` 的 select 都必须加 `populate_existing=True`」）⇒ ⇒ ⇒ 漏的是 `deliverable_service.sign_step`（内联）+ `numbering_service.next_value`/`reset`（内联）⇒ ⇒ ⇒ **今天无害**（没人预读过那两行）⇒ ⇒ ⇒ **但离 C-1 只差一次预读** ⇒ ⇒ ⇒ ⇒ 而 C-1 的后果是「行锁形同虚设 ⇒ 并发两次都成功」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **分叉本身就是缺陷**（4 处各写各的 ⇒ 下一个人照抄第 3/4 处 ⇒ 铁律就破 ⇒ 而**没有任何东西会红** ⇒ 今天 2 处漏了就是这么漏的）⇒ ⇒ ⇒ **落地**：① **共用核心** `app/db/locking.py::apply_row_lock`（两个子句**绑死** · **不提供**「只加锁不 populate」的开关 · 零 `app.*` import ⇒ 不新增分层边）② **4 处全部迁移**（站点 3/4 顺带**抽具名 builder** ⇒ `.wolf/cerebrum.md:1016` 要求方言级断言打**生产语句** ⇒ 各站点**保留自己的查询形状** ⇒ **差异在「条件」不在「锁机制」** · 用户 2026-12-06 裁决）③ **棘轮** `tests/architecture/test_no_hand_rolled_for_update.py`（`app/` 里**唯一**能写 `with_for_update()` 的地方是核心 · 手写一条 ⇒ 立刻红 · 含裸 SQL `text("... FOR UPDATE")`）⇒ ⇒ ⇒ **铁律由「结构」保证，不靠人记住** ⇒ ⇒ ⇒ **守卫新增 24 例**（核心单元 7 · 棘轮 7 含 4 条负控 · 站点 3 的 4 含**陈旧读行为** · 站点 4 的 6 含复合 WHERE · 站点 2 **补** 1 条 `populate_existing`）⇒ ⇒ ⇒ **变异验证 6 处实测全红**（核心去 populate_existing 8 红 · 核心去 with_for_update 8 红 · 站点 3 绕过核心 3 红 · 站点 4 绕过核心 4 红 · `app/` 手写一条 ⇒ 棘轮红 · 站点 2 去 populate_existing 2 红）⇒ ⇒ ⇒ **本批只登记不做**（不夹带行为变更）⇒ **另立** `TODO-230`（`sign_step` 的 `deliverable.sign_status` 闸读**陈旧**行 ⇒ **真缺陷** · 本批给 Version 加锁**修不了它** · 修它要动**锁序** ⇒ 可能死锁）· `TODO-231`（`next_value` 对**不存在**的行加锁无效 ⇒ 并发首调撞唯一约束 ⇒ `IntegrityError` **未捕获** ⇒ **500**）· `TODO-232`（`_locked_select` 假定**单列** PK · 已核 22 个模型全是单列 ⇒ **潜伏非现行**）· `TODO-233`（`sign_step` **先锁后查归属** ⇒ 与 `stream_batch_service.py:258` 修过的**同形**）· `TODO-234`（`app/db` 不在 `test_imports.py` 的 `LAYERS` 里）⇒ ⇒ ⇒ ⚠️ **另记**：`numbering_service.reset()` 在 `app/` **无调用方**（只有测试用）⇒ 本批**仍迁移**它 ⇒ 免得它成为下一个人抄错的模板） | 2026-12-06 |
+
+### TODO-248: `cancel_change_notice` / `issue` / `create_version_row` 写 `sign_status` **不取 D 锁** ⇒ ⇒ ⇒ 与 `sign_step` 的 D 锁之间仍有**交错窗口** 🟡
+
+**证据**（2026-12-07 · 批 D 实测）：
+- 批 D 给 `sign_step` 的**闸**加了 `deliverables` 行锁（`build_deliverable_for_update_stmt`）
+  ⇒ ⇒ ⇒ 闸与它守护的写**原子**了；
+- ⚠️ 但**写 `sign_status` 的那几条路径**（`cancel_change_notice` 写 `OBSOLETE` ·
+  `issue` 写 `PENDING` · `create_version_row`）**都不取 D 锁**
+  ⇒ ⇒ ⇒ 它们靠 **flush 时**的行锁与 `sign_step` 串行；
+- ⇒ ⇒ ⇒ 能防「**签一张已作废的单**」（`sign_step` 持 D 锁 ⇒ 作废方要等），
+  但防不住「**先取消 ⇒ 后被 `issue` 成 PENDING ⇒ 签署者读到 PENDING**」这种**交错**
+  ⇒ ⇒ ⇒ 窗口极窄（取消与 issue 都是低频人工动作）⇒ ⇒ ⇒ 本批**不扩**。
+
+**建议**：① 让 `cancel_change_notice` 也走 `build_deliverable_for_update_stmt`
+⇒ ⇒ ⇒ 「作废」与「签署」严格互斥；② 或在 `issue` 侧加「只允许 DRAFT → PENDING」
+的条件更新（`UPDATE ... WHERE sign_status = 'DRAFT'`）⇒ ⇒ ⇒ 幂等且无窗口。
+
+### TODO-249: `issue()` 把 `sign_status` 置 PENDING **不锁 D** ⇒ ⇒ ⇒ 两个并发 `issue` 可能互相覆盖 🟡
+
+**证据**（2026-12-07 · 批 D 实测）：
+- `issue()`（`deliverable_service.py`）把交付物置为 `PENDING`（待签）时**不取 D 锁**
+  ⇒ ⇒ ⇒ 两个并发 `issue` 各自按自己的快照写回 ⇒ ⇒ ⇒ **后者覆盖前者**；
+- ⚠️ 与 `TODO-231`（`next_value` 锁不存在的行 ⇒ 撞唯一约束 ⇒ 500）**同族**：
+  都是「**该锁的行没锁**」；
+- ⇒ ⇒ ⇒ 影响面比 TODO-230 小（`issue` 是低频人工动作，且覆盖的是**同一目标状态**
+  ⇒ 多数交错**幂等**）⇒ ⇒ ⇒ 本批**不扩**。
+
+**建议**：① `issue` 也走 `build_deliverable_for_update_stmt`；
+② 或用条件更新 `UPDATE ... WHERE sign_status <> 'PENDING'`（幂等 + 无窗口）。
+
+### TODO-250: 锁序 **D → V → 记录行** 只在本仓成立 ⇒ ⇒ ⇒ **没有 ADR/文档**记录 ⇒ ⇒ ⇒ 未来新增加锁点可能成环 🟢
+
+**证据**（2026-12-07 · 批 D 实测）：
+- 批 D 引入**第 5 个**加锁点（`deliverables` 行）⇒ ⇒ ⇒ 确立锁序
+  **Deliverable → DeliverableVersion → 记录行**（父先子先）；
+- ⚠️ 这条顺序**只写在代码 docstring + `cerebrum.md`** 里 ⇒ ⇒ ⇒
+  **没有 ADR、没有 `docs/architecture/` 的锁序约定** ⇒ ⇒ ⇒
+  将来谁在别处加第 6 个锁点，**没人告诉他要遵守这条** ⇒ ⇒ ⇒ 可能**成环**；
+- ⇒ ⇒ ⇒ 本批**只写一句 docstring**（裁决：不新建 ADR）⇒ ⇒ ⇒ 登记本条。
+
+**建议**：① 新建一条 ADR（或 `docs/architecture/lock-order.md`）记录
+**全仓加锁点清单 + 顺序 + 「新增加锁点必须遵守」的规矩**；
+② 或把「加锁点清单」做成**可测的棘轮**（AST 扫 `apply_row_lock` 的调用点 ⇒
+断言它们的锁序与清单一致）⇒ ⇒ ⇒ 顺序被改 ⇒ 测试红。
+
+### TODO-251: PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **无接收超时** ⇒ ⇒ ⇒ Redis 抖动 ⇒ ⇒ ⇒ **整条车道挂死** 🟡
+
+**证据**（2026-12-07 · 批 D 实测）：
+- `tests/api/v1/test_ws_notifications.py::test_ws_delivers_notification_published_by_another_worker`
+  ⇒ ⇒ ⇒ 用**真 Redis**（`redis://localhost:6379/9`）做跨 worker 的 WebSocket 推送
+  ⇒ ⇒ ⇒ 但**接收端没有超时** ⇒ ⇒ ⇒ pub/sub 投递一失败就**永久挂起**；
+- ⇒ ⇒ ⇒ 实测：整条 PG 车道**跑了 16 分钟零输出**（`9 passed, 6611 deselected` 后卡住）
+  ⇒ ⇒ ⇒ `KeyboardInterrupt` 才打出摘要；
+- ⇒ ⇒ ⇒ 手动查 `pg_stat_activity` ⇒ **没有**被阻塞的会话 ⇒ ⇒ ⇒ 不是 DB 锁
+  ⇒ ⇒ ⇒ 是**等 Redis 消息**；
+- ⚠️ **与本批无关**（该用例与 `sign_step` 毫无关系）⇒ ⇒ ⇒ 但它**能挂死整条车道**
+  ⇒ ⇒ ⇒ ⇒ 批末闸门就**跑不完** ⇒ ⇒ ⇒ ⇒ 「车道绿不绿」变成不可判定。
+
+**建议**：① 接收端加超时（`asyncio.wait_for` · 建议 5~10s）⇒ 超时即 fail（不是 skip）；
+② 或加 `pytest-timeout` 插件做**全局**兜底（⚠️ 当前**没装** ⇒ 任何挂死都要人工 `kill -INT`）；
+③ 顺带清掉 Redis DB 9 的**陈旧状态**（`.wolf/STATUS.md` 已记过一次 ⇒ 复发）。

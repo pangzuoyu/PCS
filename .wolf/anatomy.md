@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T18:03:09.644Z
-> Files: 1671 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T00:32:02.353Z
+> Files: 1674 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -760,6 +760,7 @@
 - `2026-11-24-p10-k-spec75-project-wizard.md` — P10-K · SPEC §7.5 项目向导 —— 计划 (~8421 tok)
 - `2026-11-30-p10-batch-e-docs-knowledge-transfer.md` — P10-E 实施计划：用户文档 + 知识转移（10.5 + 10.6）· 2026-11-30 (~2241 tok)
 - `2026-12-06-todo-014-034-035.md` — 第 75~77 轮 —— push + TODO-014 / TODO-034 / TODO-035 三批 (~3356 tok)
+- `2026-12-07-todo-230-sign-step-lock.md` — TODO-230 —— `sign_step` 的 `deliverable.sign_status` 闸读陈旧行（+ TODO-233 同批） (~932 tok)
 
 ## docs/superpowers/specs/
 
@@ -1435,6 +1436,7 @@
 - `probe_dev_db_write.py` — **只读探针**：默认车道跑一个「会写」的文件 ⇒ 开发库 `pcs` 里多几行？ (~147 tok)
 - `probe_drift_only.py` — **只读探针**：只跑 drift 守卫（**不跑 roundtrip** —— 那个会改库）。 (~158 tok)
 - `probe_leak_exact.py` — **只读探针**：逐个文件测「默认车道往开发库写了多少行」。 (~473 tok)
+- `probe_locks.py` — 探针：waiter 被 D 行锁挡住时，它的 pg_locks 长什么样（固定版 vs 变异版）。 (~1328 tok)
 - `probe_pcs_test_guards.py` — **只读探针**：把「永远不跑的守卫」在 `pcs_test` 上真跑一次。 (~220 tok)
 - `probe_per_test_factory.py` — **只读探针**：**逐个测试函数**判定它是否会裸调真 factory（= 默认车道连开发库）。 (~514 tok)
 - `probe_realtest_failures.py` — **只读**：把 8 个失败的 `_ONLY_PCS_TEST` 用例的失败原因打出来。 (~374 tok)
@@ -1647,7 +1649,7 @@
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1302 tok)
 - `conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务（spec V1.6 §3.4）。 (~7559 tok)
 - `conflict_types.py` — 冲突检测的**公共类型**（Conflict / ConflictLevel / ConflictReport）。 (~686 tok)
-- `deliverable_service.py` — 交付物读服务（P1-7+ D 模块 / P8 前置）。 (~14759 tok)
+- `deliverable_service.py` — 交付物读服务（P1-7+ D 模块 / P8 前置）。 (~15397 tok)
 - `edit_guard.py` — 编辑冲突 guard：**能力声明 + 阶梯判定 + 编辑审计**（ADR-0048 §⑥ §⑦）。 (~3348 tok)
 - `edit_lock.py` — 编辑锁：Redis 层的**悲观**互斥（ADR-0048 §①~⑤）。 (~2813 tok)
 - `equip_lib_similarity.py` — 设备库相似度计算（UI-SPEC §7.16 / P7 S3-2）。 (~1485 tok)
@@ -2080,7 +2082,8 @@
 - `test_change_reversal_escape_hatch.py` — 「已对外生效」的**逃生口**：CHANGE_REVERSAL 反向变更单（TODO-082 的已知代价）。 (~1988 tok)
 - `test_component_cas.py` — `CAS_BY_COMPONENT` 的**离线棘轮** —— 每个 CAS 号都必须站得住。 (~1105 tok)
 - `test_deliverable_create_version_row.py` — `DeliverableService.create_version_row` 的守卫（P9A-DLV-011 · T1）。 (~1196 tok)
-- `test_deliverable_sign_step_lock.py` — `sign_step` 的**行锁守卫**（TODO-119 · 站点 3）。 (~2142 tok)
+- `test_deliverable_sign_step_lock.py` — `sign_step` 的**行锁守卫**（TODO-119 · 站点 3）。 (~4467 tok)
+- `test_deliverable_sign_step_pg.py` — `sign_step` 的**原子性**在**真 PG** 上的验证（PG 车道 · TODO-230 + TODO-233）。 (~4908 tok)
 - `test_edit_guard.py` — 编辑冲突 guard 的**阶梯**测试 —— P9A-4 D2（ADR-0048 §⑥）。 (~3662 tok)
 - `test_edit_lock.py` — 编辑锁（Redis 层）测试 —— P9A-4 D1（ADR-0048 §①~⑤）。 (~3260 tok)
 - `test_excel_template_version.py` — TODO-034：Excel 模板版本管理（parser + 模板 + service 三层）。 (~2886 tok)

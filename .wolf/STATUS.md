@@ -1,8 +1,24 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-07（第 76 轮 · **批 C = TODO-035**
-> PRO/II 物流校验 22 条 —— ⛔ 动手前实测推翻了条目前提 ⇒ 真正要修的是**4 条既有规则的假交叉**）
-> ⇒ 台账还开 **58** 条 · ⚠️ 本批**未 push**（等授权）。⚠️ 本文件 ~2k token。
+> Read this FIRST when starting a session. Last updated: 2026-12-07（第 77 轮 · **批 D = TODO-230 + TODO-233**
+> `sign_step` 的 `deliverable.sign_status` 闸读**陈旧**行 ⇒ ⇒ ⇒ 修它要动**锁序** ⇒ ⇒ ⇒ 独立批 + **先量死锁面**）
+> ⇒ 台账还开 **60** 条 · ⚠️ 本批**未 push**（等授权）。⚠️ 本文件 ~2k token。
+
+---
+
+## ✅ Done（第 77 轮 · 批 D · 2026-12-07 · ⚠️ **未 push**）—— TODO-230 + TODO-233「`sign_step` 的闸读陈旧行 / 先锁后查归属」
+
+| 任务 | 落地 |
+|---|---|
+| **⛔ 先量死锁面** | 列全仓 4 处加锁点（`Stream` / 记录型当前行 / `DeliverableVersion` / `DocNoSequence`）⇒ ⇒ ⇒ **今天没有任何路径锁 `Deliverable` 行** ⇒ ⇒ ⇒ 本次是**新边**不是反转既有边 ⇒ ⇒ ⇒ **无环** · 确立锁序 **D → V → 记录行**（父先子先）|
+| **① bug-2291（高）** | `sign_step` 的闸 `sign_status != PENDING` 读的是 `get_or_404`（`db.get`）放进 **identity map** 的**陈旧副本** ⇒ ⇒ ⇒ 而 `deliverables` 行**全仓从未被加锁** ⇒ ⇒ ⇒ **闸与写之间无原子性** ⇒ ⇒ ⇒ 并发下可在**已被退回/已批准**的单上继续签署 ⇒ **修**：新增 `build_deliverable_for_update_stmt`（走 `apply_row_lock` ⇒ `FOR UPDATE` + `populate_existing=True`）⇒ `sign_step` 用**持锁读**替换 `get_or_404` ⇒ ⚠️ **只重读不锁不够**（`cancel_change_notice` 无锁写 `OBSOLETE`）⇒ **错误码全不变 ⇒ 零契约变更** |
+| **② bug-2292（中）** | `sign_step` **先锁 V 再判归属** ⇒ 归属校验落在**锁窗口内** ⇒ 与 `stream_batch_service.py:258` 修过的**锁序侧信道**同形（bug-2148）⇒ **修**：`build_version_for_update_stmt(version_id, deliverable_id)` 的 WHERE **同时**含两个条件 ⇒ 归属校验**结构上**不可能落在锁窗口后 ⇒ 不属主的版本行**根本不会被锁** |
+| **③ 测试** | 默认车道 **+6 例**（方言级 `FOR UPDATE` · **单独**断言 `populate_existing` · 接线 spy（消费方绑定名 · bug-2131）· **陈旧读行为守卫** ⇒ 409 · 归属 ⇒ 404 且零写入）· **PG 车道新文件** `tests/services/test_deliverable_sign_step_pg.py`（真库 · 隔离 schema · 三交付物各管一件事）⇒ 四条判据（`BLOCKED` / `SECOND_SIGNER` / `SIGS` / `FOREIGN_VERSION`）|
+| **④ 变异自证** | 去 D 锁 ⇒ 默认车道 **2 failed** + PG 红 · 去 `deliverable_id` 谓词 ⇒ PG 红 · ⚠️ **第一轮变异暴露判据本身的洞**（只断「被挡住」⇒ 修复前也绿 ⇒ 它卡在最后的 UPDATE 上）⇒ 改成读 `pg_locks` 断「被挡住时**还没碰过版本行**」⇒ ⚠️ `pg_stat_activity.query` 有 **1024 字节截断** ⇒ 长 SELECT 里看不到 `FOR UPDATE` ⇒ **不能拿它当判据** |
+| **闸门（车道逐条列名）** | 默认 **6453 passed / 203 skipped / 8 deselected / 1 xfailed**（755 s）· **pcs_test 103 passed**（26 s）· PG **54 passed**（58.62 s）· E2E **40 passed**（17 s）· 视觉 **4 passed**（5 s）· 前端 typecheck 0 · lint 0 · **vitest 1185 passed**（134 文件）· ruff 0 · SAST 0 · 裸字段 42 ≤ 71 · OpenAPI `--check-baseline` RC=0 · 迁移幂等 0 violations / 148 · 文档闸 + 台账闸 RC=0（**还开 60 / 已闭 165**）· 模块依赖 `--check` RC=0 · 告警规则 RC=0 |
+| **登记 4 条** | **TODO-248** 🟡 `cancel_change_notice`/`issue`/`create_version_row` 写 `sign_status` 仍不取 D 锁 ⇒ 交错窗口 · **TODO-249** 🟡 `issue()` 置 PENDING 不锁 D ⇒ 并发 `issue` 可能互相覆盖 · **TODO-250** 🟢 锁序只在本仓成立 ⇒ 无 ADR ⇒ 未来新增加锁点可能成环 · **TODO-251** 🟡 PG 车道的 ws 用例**无接收超时** ⇒ Redis 抖动 ⇒ **整条车道挂死**（实测 16 分钟零输出 · **与本批无关**）|
+
+**更早**：第 76 轮批 C = **TODO-035**（PRO/II 物流校验 22 条）· 第 75 轮批 B = **TODO-034** · 批 A = **TODO-014** · 第 74 轮 = QA 遗留清理 · 第 73 轮 = TODO 清理批 9 · 第 72 轮 = 批 8 · 第 71 轮 = TODO-119 · 第 70 轮 = TODO-045 · 第 69 轮 = TODO-229 · 第 68 轮 = TODO-227 · 第 67 轮 = 批 6+7 · 第 66 轮 = 批 5 · 第 62~65 轮 = 批 1~4 · 第 58~61 轮 = **P10-F**。
 
 ---
 
@@ -30,11 +46,11 @@
 
 ## 🚀 Next quest
 
-1. ⏭ **TODO-230**（`sign_step` 的 `deliverable.sign_status` 闸读**陈旧**行）⇒ ⇒ ⇒ 修它要动**锁序** ⇒ ⇒ ⇒ **独立批 + 先量死锁面**。
-2. ⏭ **TODO-245/246/247**（本批新开）⇒ ⇒ ⇒ 若要**一次做完 245+246**（契约债）需**用户裁决**：PRO/II 导入**只提示不拦截**，还是 commit 时**拒 BLOCK**？
+1. ⏭ **TODO-248/249/250**（批 D 新开 · 锁序余债）⇒ ⇒ ⇒ 248/249 都是「**写 `sign_status` 的路径不取 D 锁**」⇒ ⇒ ⇒ 建议**同批**裁决（都改成走 `build_deliverable_for_update_stmt`）· 250 是**锁序要不要落 ADR** ⇒ ⇒ ⇒ **须用户裁决**。
+2. ⏭ **TODO-245/246/247**（批 C 新开）⇒ ⇒ ⇒ 若要**一次做完 245+246**（契约债）需**用户裁决**：PRO/II 导入**只提示不拦截**，还是 commit 时**拒 BLOCK**？
 3. ⏭ **P10-D 压测**（⚠️ 无细计划 ⇒ **须先写计划** ⇒ **须经用户批准**才能执行）
 4. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人
-5. ⚠️ **推送**：第 74 轮**已 push**（`origin/main` = `7140c25e`）⇒ **批 A + 批 B + 批 C 的 commit 全部未 push** ⇒ **需用户授权**才推
+5. ⚠️ **推送**：第 74 轮**已 push**（`origin/main` = `7140c25e`）⇒ **批 A + 批 B + 批 C + 批 D 的 commit 全部未 push** ⇒ **需用户授权**才推
 6. ⚠️ **批末要手动滚两个产物**（**新增模块 / 改 ORM 列**时）：`pcs-backend/docs/schema_compact_orm.md`
    （`cd pcs-backend && uv run python scripts/gen_compact_orm.py`）· `pcs-backend/docs/openapi-baseline.json`
    （`gate_08` 会重生成 `openapi.json` + 前端类型 ⇒ 再 `cp` 覆盖 baseline）—— ⚠️ **本批两者都无变更 ⇒ 不用滚**
@@ -55,6 +71,8 @@
 - ⚠️ **「断言」≠「机制被证明」** ⇒ ⇒ ⇒ 每条棘轮都要**做一次变异**看它**红**。
 - ⚠️ **「台账里的规模」不可信 ⇒ 动手前先量** ⇒ ⇒ ⇒ **TODO 的标题只是线索，不是事实**
   （本批：TODO-035 写「补 22 条」，真缺陷是**4 条既有规则读错了侧**）。
+- ⚠️ **闸要读「锁定后」的行 ⇒ ⇒ ⇒ 判据所在的表必须**自己**被锁**（批 D · bug-2291）⇒ ⇒ ⇒ 「加了锁」≠「闸读的是锁住的那行」。
+- ⚠️ **并发判据「被挡住了」是假闸门**（批 D）⇒ ⇒ ⇒ 必须看它**卡在哪条语句**（读 `pg_locks`）⇒ ⇒ ⇒ `pg_stat_activity.query` 有 1024 字节截断。
 - ⚠️ **交叉校验规则要读被校验的那一侧** ⇒ ⇒ ⇒ 否则是**自己跟自己比** ⇒ **零校验力**（本批新增的 Do-Not-Repeat）。
 - ⚠️ **生成物 ↔ 解析器必须有往返用例** ⇒ ⇒ ⇒ spec 自相矛盾时只有它抓得住。
 - ⚠️ **端点只 catch `ValueError` ⇒ service 抛的 `PcsError` 漏成 500**。

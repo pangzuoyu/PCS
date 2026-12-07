@@ -5974,3 +5974,95 @@ P8 报表模板域预留**（spec P8:713/731）⇒ ⇒ ⇒ **一个码两个域*
 `_StreamLike` 死代码 ⇒ 登记 TODO-246）；
 ③ `.inp` **压力单位歧义**（parser 假定 kPa · 真实 `DIMENSION METRIC` 是 kg/cm²
 ⇒ 登记 TODO-247）。
+
+## TODO-230: `sign_step` 的 `deliverable.sign_status` 闸读的是**陈旧**行 ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 D）
+
+**原证据**（2026-12-06 · TODO-119 收口时实测）：
+
+- `app/api/v1/deliverables.py:341` ⇒ `DeliverableService.get_or_404(...)`
+  ⇒ ⇒ ⇒ 内部是 `db.get(Deliverable, ...)` ⇒ ⇒ ⇒ **实体进 identity map**；
+- `app/services/deliverable_service.py` 的
+  `if deliverable.sign_status != DeliverableSignStatus.PENDING:` 读的
+  **就是那个 identity-map 里的对象** ⇒ ⇒ ⇒ **从不重查**；
+- ⚠️ **`Deliverable` 行从来不被加锁** ⇒ ⇒ ⇒ **这条闸与它守护的写之间没有原子性**
+  ⇒ ⇒ ⇒ 并发下另一个事务把单推成 `APPROVED` / 退回成 `DRAFT`，
+  本请求**仍**按旧的 `PENDING` 放行 ⇒ ⇒ ⇒ ⇒ **在已被退回的交付物上继续签署**。
+
+**动手前先量死锁面**（本条要求「先量」⇒ 实测）：
+
+| 加锁点 | 锁的行 |
+|---|---|
+| `stream_service.py:111` | `Stream` |
+| `numbering_service.py:55` | `DocNoSequence` |
+| `deliverable_service.py` | `DeliverableVersion` |
+| `records_actions.py:161` | 记录型当前行 |
+
+⇒ **今天没有任何路径锁 `Deliverable` 行** ⇒ ⇒ ⇒ 本次新增的是**新边**，
+不是反转既有边 ⇒ ⇒ ⇒ **无环**。
+⇒ `cancel_change_notice` 的写只会在 flush 时**等** D 的锁（D 无反向需求方）⇒ 方向一致。
+
+**本批做了什么**：
+
+- ① 新增 `build_deliverable_for_update_stmt(deliverable_id)`
+  （走共用核心 `app/db/locking.py::apply_row_lock` ⇒ `FOR UPDATE` + `populate_existing=True`）
+  ⇒ `sign_step` 用**持锁读**替换 `get_or_404` ⇒ ⇒ ⇒ 闸读**锁定后**的行 ⇒ 闸与写**原子**；
+- ② **锁序**：**Deliverable → DeliverableVersion → 记录行**（父先子先）；
+- ③ ⚠️ **只重读不锁是不够的**：`cancel_change_notice` 写 `sign_status=OBSOLETE`
+  **不取任何锁** ⇒ ⇒ ⇒ 「重读」与「写」之间仍有窗口 ⇒ ⇒ ⇒ 必须**持锁读**；
+- ④ 错误码**全部不变**（`DELIVERABLE_NOT_FOUND` / `SIGN_STEP_NOT_FOUND` /
+  `SIGN_STEP_NOT_IN_APPROVAL`）⇒ ⇒ ⇒ **零 API 契约变更**。
+
+**测试**：
+
+- 默认车道 `tests/services/test_deliverable_sign_step_lock.py` **+6 例**：
+  方言级 `FOR UPDATE` · **单独**断言 `populate_existing`（C-1）·
+  接线 spy（**消费方模块自己的**绑定名 · bug-2131）·
+  **陈旧读行为守卫**（同 session 预读 + 另一事务改库 ⇒ 必须 409 `SIGN_STEP_NOT_IN_APPROVAL`）·
+  归属版本 ⇒ 404 且**不产生任何写入**；
+- **PG 车道**新文件 `tests/services/test_deliverable_sign_step_pg.py`（真库 · 隔离 schema ·
+  三个交付物各管一件事 ⇒ 检查互不干扰）⇒ 四条判据：
+  `BLOCKED` / `SECOND_SIGNER` / `SIGS` / `FOREIGN_VERSION`。
+
+⚠️ **两条棘轮都做了变异自证**（2026-12-07 实测）：
+
+1. **去掉 D 行的锁** ⇒ PG 用例**红**（`SECOND_SIGNER` 从 `SIGN_STEP_NOT_IN_APPROVAL:409`
+   变成 `SIGN_STEP_OUT_OF_ORDER:409`）⇒ ⇒ ⇒ **「被挡住」这个判据本身是假闸门**
+   ⇒ ⇒ ⇒ 必须额外断言「waiter 在被挡住之前**还没碰过版本行**」
+   （读 `pg_locks` ⇒ 修复前 `deliverable_versions` 已在锁表里 ⇒ 断言红）;
+2. **去掉版本语句里的 `deliverable_id` 谓词** ⇒ PG 用例**红**（`FOREIGN_VERSION` 判据）。
+
+⚠️ **本条关闭后的残留**：
+
+① `cancel_change_notice` / `issue` / `create_version_row` 写 `sign_status` **仍不取 D 锁**
+⇒ ⇒ ⇒ 它们靠 flush 时的行锁与 `sign_step` 串行 ⇒ ⇒ ⇒ 能防「签已作废的单」，
+但防不住「先取消后又被 issue 成 PENDING 而签署者读到 PENDING」这种**交错**
+⇒ ⇒ ⇒ 登记 **TODO-248**；
+② `issue()` 把 `sign_status` 置 PENDING **不锁 D** ⇒ 两个并发 `issue` 可能互相覆盖
+⇒ ⇒ ⇒ 登记 **TODO-249**；
+③ 锁序 **D → V → 记录行** 目前**只在本仓成立** ⇒ ⇒ ⇒ 没有文档/ADR 记录这条
+⇒ ⇒ ⇒ 只在代码 docstring + `cerebrum.md` 写一句（⇒ TODO-250）。
+
+## TODO-233: `sign_step` **先锁后查归属** ⇒ 与「访问检查早于加锁」相悖 ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 D）
+
+**原证据**（2026-12-06 · TODO-119 收口时实测）：
+
+- `app/services/deliverable_service.py::sign_step` ⇒ 先
+  `SELECT ... FOR UPDATE` 锁 `DeliverableVersion` ⇒ ⇒ ⇒ **之后**才判
+  `version.deliverable_id != deliverable_id` ⇒ ⇒ ⇒ ⇒ 归属检查落在**锁窗口内**；
+- ⇒ ⇒ ⇒ 与 `app/services/stream_batch_service.py:258` 修过的那个问题
+  （「锁序侧信道」+ 守卫查询落在锁窗口内）**同形**。
+
+⇒ ⇒ ⇒ 与 `TODO-230` 是**同一处**的两面 ⇒ ⇒ ⇒ ⇒ **同批**裁决。
+
+**本批做了什么**：
+
+- ① `build_version_for_update_stmt(version_id, deliverable_id)` 的 WHERE
+  **同时**含 `version_id` 与 `deliverable_id` ⇒ ⇒ ⇒ 归属校验**结构上不可能**
+  落在锁窗口**之后**；
+- ② ⇒ ⇒ ⇒ 不属主的版本行**根本不会被锁**（PG 只锁通过 WHERE 的行）
+  ⇒ ⇒ ⇒ 未授权者无法靠「拿别人的 `version_id`」把别人的行锁住 ⇒ ⇒ ⇒ **侧信道关闭**；
+- ③ 断言三层：编译后 SQL **同时**含两个条件 · **行为**（外属版本 ⇒ 404
+  `SIGN_STEP_NOT_FOUND` 且**不产生任何写入**）· **PG 车道**（连接 A 锁 B 的版本行 ⇒
+  连接 B 用 (D_C, V_B) 签 ⇒ **不阻塞** ⇒ 立刻 404）。
+
+⚠️ **变异自证**：删掉 `deliverable_id` 谓词 ⇒ PG 用例**红**。

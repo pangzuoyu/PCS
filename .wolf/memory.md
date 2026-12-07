@@ -5058,3 +5058,37 @@
 | 02:00 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-035.md | — | ~2373 |
 | 02:03 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-035.md | 6→11 lines | ~221 |
 | 02:03 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-035.md | 3→3 lines | ~49 |
+| 07:40 | Created docs/superpowers/plans/2026-12-07-todo-230-sign-step-lock.md | — | ~995 |
+| 07:40 | Edited pcs-backend/app/services/deliverable_service.py | modified build_deliverable_for_update_stmt() | ~425 |
+| 07:40 | Edited pcs-backend/app/services/deliverable_service.py | modified build_version_for_update_stmt() | ~37 |
+| 07:40 | Edited pcs-backend/app/services/deliverable_service.py | get_or_404() → build_deliverable_for_update_stmt() | ~539 |
+| 07:40 | Edited pcs-backend/tests/services/test_deliverable_sign_step_lock.py | modified test_lock_stmt_emits_for_update_on_postgres_dialect() | ~651 |
+| 07:40 | Edited pcs-backend/tests/services/test_deliverable_sign_step_lock.py | modified spy() | ~582 |
+| 07:40 | Edited pcs-backend/tests/services/test_deliverable_sign_step_lock.py | modified test_sign_step_rejects_stale_sign_status() | ~1090 |
+| 07:41 | Edited pcs-backend/tests/services/test_deliverable_sign_step_lock.py | modified test_sign_step_rejects_foreign_version_without_locking_it() | ~374 |
+| 07:41 | Edited pcs-backend/tests/services/test_deliverable_sign_step_lock.py | added 1 import(s) | ~50 |
+| 07:41 | Edited pcs-backend/tests/services/test_deliverable_sign_step_lock.py | modified _another_issued() | ~363 |
+| 07:41 | Edited pcs-backend/tests/services/test_deliverable_sign_step_lock.py | expanded (+15 lines) | ~208 |
+| 07:41 | Edited pcs-backend/app/services/deliverable_service.py | 4→2 lines | ~35 |
+| 07:41 | Edited pcs-backend/app/services/deliverable_service.py | 2→4 lines | ~48 |
+| 07:43 | Created pcs-backend/tests/services/test_deliverable_sign_step_pg.py | — | ~3806 |
+| 08:04 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | modified in() | ~1450 |
+| 08:05 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | expanded (+6 lines) | ~364 |
+| 08:22 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | 2→4 lines | ~68 |
+| 08:23 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | modified sign() | ~137 |
+| 08:23 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | 7→7 lines | ~73 |
+| 08:23 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | expanded (+10 lines) | ~122 |
+| 08:23 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | inline fix | ~6 |
+| 08:23 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | inline fix | ~19 |
+| 08:23 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | inline fix | ~11 |
+| 08:23 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | inline fix | ~11 |
+| 08:23 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | inline fix | ~14 |
+| 08:26 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | expanded (+24 lines) | ~808 |
+| 08:26 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | added 1 import(s) | ~37 |
+| 08:26 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | expanded (+13 lines) | ~246 |
+| 08:27 | Created pcs-backend/.tmp/probe_locks.py | — | ~1328 |
+| 08:30 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | 13→17 lines | ~255 |
+| 08:30 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | 9→10 lines | ~154 |
+| 08:31 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | join() → print() | ~358 |
+| 08:31 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | 9→12 lines | ~160 |
+| 08:32 | Edited pcs-backend/tests/services/test_deliverable_sign_step_pg.py | 10→13 lines | ~183 |

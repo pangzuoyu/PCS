@@ -8486,6 +8486,44 @@
         "false-green",
         "todo-035"
       ]
+    },
+    {
+      "id": "bug-2291",
+      "timestamp": "2026-12-07T08:45:00+08:00",
+      "severity": "high",
+      "error_message": "两个签署者并发签同一交付物 ⇒ ⇒ ⇒ **都签成功**（后者把前者的签名条目从快照里抹掉）⇒ ⇒ ⇒ 在**已被退回（DRAFT）/ 已批准（APPROVED）**的交付物上继续签署",
+      "file": "pcs-backend/app/services/deliverable_service.py",
+      "root_cause": "`sign_step` 的闸 `if deliverable.sign_status != DeliverableSignStatus.PENDING:` 读的是 `get_or_404`（内部 `db.get`）放进 **identity map** 的**那份副本** ⇒ ⇒ ⇒ **从不重查**；而 **`Deliverable` 行全仓从来不被加锁**（4 处加锁点锁的是 Stream / 记录型当前行 / DeliverableVersion / DocNoSequence）⇒ ⇒ ⇒ **闸与它守护的写（APPROVED / DRAFT）之间没有原子性** ⇒ ⇒ ⇒ 并发下另一个事务把单推成 APPROVED / 退回成 DRAFT，本请求**仍**按旧的 PENDING 放行",
+      "fix": "① 新增 `build_deliverable_for_update_stmt(deliverable_id)`（走共用核心 `app/db/locking.py::apply_row_lock` ⇒ `with_for_update()` + `populate_existing=True`）⇒ `sign_step` 用**持锁读**替换 `get_or_404` ⇒ ⇒ ⇒ 闸读**锁定后**的行 ⇒ ⇒ ⇒ 闸与写**原子**；② ⚠️ **只重读不锁不够**（`cancel_change_notice` 写 `sign_status=OBSOLETE` **不取任何锁** ⇒ 「重读」与「写」之间仍有窗口）⇒ 必须**持锁读**；③ 锁序 **Deliverable → DeliverableVersion → 记录行**（父先子先）；④ 错误码**全部不变** ⇒ **零 API 契约变更**；⑤ 测试：默认车道 **+6 例**（方言级 `FOR UPDATE` + **单独**断言 `populate_existing` + 接线 spy（消费方绑定名 · bug-2131）+ **陈旧读行为守卫**（预读 + 另一事务改库 ⇒ 409 `SIGN_STEP_NOT_IN_APPROVAL`）+ 归属 404）+ **PG 车道**新文件 `tests/services/test_deliverable_sign_step_pg.py`（真库 · 隔离 schema · 四条判据）",
+      "fix_commit": "bb5d250",
+      "tags": [
+        "deliverable",
+        "sign",
+        "row-lock",
+        "stale-read",
+        "atomicity",
+        "todo-230",
+        "c-1"
+      ]
+    },
+    {
+      "id": "bug-2292",
+      "timestamp": "2026-12-07T08:45:00+08:00",
+      "severity": "medium",
+      "error_message": "`sign_step` 先锁 `DeliverableVersion` 再判归属 ⇒ ⇒ ⇒ 归属检查落在**锁窗口内** ⇒ ⇒ ⇒ 未授权者拿别人的 `version_id` 就能把**别人的行锁住**（锁序侧信道）",
+      "file": "pcs-backend/app/services/deliverable_service.py",
+      "root_cause": "旧写法：先 `SELECT ... FOR UPDATE` 锁 `DeliverableVersion` ⇒ **之后**才判 `version.deliverable_id != deliverable_id` ⇒ ⇒ ⇒ 归属校验落在**锁窗口内** ⇒ ⇒ ⇒ 与 `app/services/stream_batch_service.py:258` 修过的那个问题（「锁序侧信道」+ 守卫查询落在锁窗口内）**同形**（bug-2148）",
+      "fix": "① `build_version_for_update_stmt(version_id, deliverable_id)` 的 WHERE **同时**含 `version_id` 与 `deliverable_id` ⇒ ⇒ ⇒ 归属校验**结构上不可能**落在锁窗口**之后**；② ⇒ ⇒ ⇒ 不属主的版本行**根本不会被锁**（PG 只锁通过 WHERE 的行）⇒ 未授权者无法靠「拿别人的 version_id」把别人的行锁住 ⇒ ⇒ ⇒ **侧信道关闭**；③ 断言三层：编译后 SQL **同时**含两个条件 · **行为**（外属版本 ⇒ 404 `SIGN_STEP_NOT_FOUND` 且**不产生任何写入**）· **PG 车道**（连接 A 锁 B 的版本行 ⇒ 连接 B 用 (D_C, V_B) 签 ⇒ **不阻塞** ⇒ 立刻 404）；④ **变异自证**：删掉 `deliverable_id` 谓词 ⇒ PG 用例红",
+      "fix_commit": "bb5d250",
+      "tags": [
+        "deliverable",
+        "sign",
+        "lock-order",
+        "side-channel",
+        "ownership",
+        "todo-233",
+        "bug-2148"
+      ]
     }
   ]
 }
