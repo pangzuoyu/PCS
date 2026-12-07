@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 171 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 172 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（61 条）⇒ ⇒ **已关闭**的 171 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（60 条）⇒ ⇒ **已关闭**的 172 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -35,7 +35,6 @@
 | `TODO-256` | 🟡 | **规格已定 · 实现债**：PCS **无「X = Issued for Void / Cancellation」**版本产出（SUP-004 §3.1 `allow_void` 已开）⇒ ⇒ ⇒ 差距表 T-09/T-10 ⇒ ⇒ ⇒ ⚠️ **待裁决**：PCS 的「作废」要不要产生一版 X |
 | `TODO-257` | 🟡 | **规格已定 · 实现债**：EPP-0038 ↔ SUP-004 ↔ PCS **三方对照表已出**（`docs/revision-sequence-gap-analysis.md` · 17 行）⇒ ⇒ ⇒ **产品的裁决点被压缩到 3 个**（X 版 / Rev 0 删历史 / 正式 rev 从 0 还是 1）⇒ ⇒ ⇒ 建议按 §五 的 B-1~B-5 拆批 |
 | `TODO-258` | 🟡 | 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录**（`CHECKED` → `CHANGED`）⇒ ⇒ ⇒ 该机制**不存在** ⇒ ⇒ ⇒ **TODO-252 的闸把它挡在门外** ⇒ ⇒ ⇒ 产品裁决 |
-| `TODO-251` | 🟡 | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **无接收超时** ⇒ ⇒ ⇒ Redis 抖动 ⇒ ⇒ ⇒ **整条车道挂死**（实测 16 分钟无输出） |
 | `TODO-241` | 🟡 | Excel 导入模板的**列名 spec 自相矛盾** |
 | `TODO-242` | 🟡 | `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** |
 | `TODO-243` | 🟢 | 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 |
@@ -1796,10 +1795,11 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（171 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（172 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-251` | PG 车道的 ws 用例 **无接收超时** ⇒ ⇒ ⇒ Redis 抖动 ⇒ ⇒ ⇒ **整条车道挂死** ⇒ ⇒ ⇒ 批末闸门「跑不完」⇒ ⇒ ⇒ 「车道绿不绿」不可判定 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 H）· ① ⚠️ **实测复现两次**（批 H 夜里连挂 2 次：41 线程全在 `futex_do_wait` · CPU 0 · `pg_stat_activity` 无阻塞会话 ⇒ ⇒ ⇒ 挂点在**等 Redis 消息**、不在 DB）⇒ ⇒ ⇒ **间歇性** ⇒ ⇒ ⇒ 一次绿**证明不了**它不会挂 · ② **修法 = 接收端有界**：新增 `_receive_json_with_timeout()`（**daemon 线程** + `join(timeout)`；⚠️ 不用 `ThreadPoolExecutor` ⇒ 它的线程在解释器退出时被 join ⇒ 卡住的接收会让**整个 pytest 进程**也挂死）⇒ 超时即 **fail**（不是 skip ⇒ 不是假绿）· ③ ⚠️ **架构棘轮**（`tests/architecture/test_ws_receive_must_be_bounded.py`）：`receive_json()` **只许**出现在该 helper 内 ⇒ ⇒ ⇒ 裸调用即红（AST 扫 `tests/**`）· ④ **行为守卫**（默认车道可跑 · 不需要真 Redis）：假 ws 永不返回 ⇒ ⇒ ⇒ 必须 10s 内**抛错**而不是挂起 · ⑤ **车道兜底**：`scripts/pytest_pg.sh` 加**墙钟超时**（`PG_LANE_TIMEOUT` 默认 600s = 正常一轮的 8 倍）⇒ ⇒ ⇒ 挂死 = **判红**（RC 124）而不是无限等待 ⇒ E2E 车道 `exec` 进它 ⇒ 两条车道**都**覆盖 ⇒ ⑥ ⚠️ **`pytest-timeout` 装不了**（装外部包需用户授权 ⇒ 本批**不装**）⇒ ⇒ ⇒ 兜底改用仓内的墙钟超时 · ⑦ **变异自证**：退回裸 `ws.receive_json()` ⇒ 棘轮 **2 例红** · 去掉超时判定 ⇒ 行为守卫 **1 例红** · `PG_LANE_TIMEOUT=1` ⇒ 车道 **RC=1 判红**（不是挂死）· ⑧ **Redis DB 9 实测干净**（0 keys · 无残留频道）⇒ ⇒ ⇒ 陈旧状态**不是**本次的成因 | 2026-12-07 |
 | `TODO-252` | `issue()` 可把 **APPROVED** 的交付物**降回 PENDING**（换 `version_purpose` 即绕过幂等闸）⇒ ⇒ ⇒ 单与记录对不上 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 H）· ① ⚠️ **不是竞态**（批 E 的 D 锁挡不住「次序错误」）⇒ ⇒ ⇒ 修法 = **状态闸**（不是锁）· ② ⚠️ 闸**放在幂等探针之后** ⇒ ⇒ ⇒ 同 purpose 的重复请求仍返**原码** `DELIVERABLE_ALREADY_ISSUED` ⇒ ⇒ ⇒ **契约零变化**（放在探针**之前**会改掉既有错误码 ⇒ 那是**破坏契约**）· ③ **只拦终态**（`APPROVED` / `OBSOLETE` ⇒ 409 `DELIVERABLE_NOT_REISSUABLE`）· `DRAFT` 仍可签发 · `PENDING` **仍可换 purpose 再签发**（rev 递增 · 既有 `test_second_purpose_gets_rev_two` 不变）· 退回 `DRAFT` 后**仍可再签发** ⇒ ⇒ ⇒ **闸不许过拦** · ④ **契约零变化**（409 码已在 `WORKFLOW_ERRORS` 声明 ⇒ 不滚 baseline）· ⑤ 测试 **+8 例**（`tests/services/test_deliverable_reissue_state_gate.py`）：终态拒绝（**换 purpose** ⇒ 幂等闸**不命中** ⇒ ⇒ ⇒ **只有状态闸能拦住** ⇒ ⇒ ⇒ 本条的关键鉴别力）· 拒绝**不留痕**（无版本行 · 状态不变 · `current_rev` 仍 `"0"`）· 同 purpose 仍返**原码**（⇒ 证明闸在探针**之后**）· 三条**正向对照** ⇒ ⇒ ⇒ **变异自证**：删闸 ⇒ **4 例红** · 闸挪到探针**之前** ⇒ 「原码」例红 · ⑥ ⚠️ **本批的取舍**：拦下「已批准后换 purpose 再签发」⇒ ⇒ ⇒ 想重发须**重开被绑定的记录**（`CHECKED` → `CHANGED`）⇒ ⇒ ⇒ **无此机制** ⇒ ⇒ ⇒ 登记 **TODO-258**（产品裁决） | 2026-12-07 |
 | `TODO-253` | `close_on_approved` 读**记录行不加锁** ⇒ ⇒ ⇒ 记录状态闸读陈旧行 ⇒ ⇒ ⇒ 可能复活已作废的记录 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 H）· ① ⚠️ **成因不是竞态** ⇒ ⇒ ⇒ 是 `db.get` 命中 **identity map** 里已有实例 ⇒ ⇒ ⇒ 返回**旧副本、从不重查** ⇒ ⇒ ⇒ 并发下另一事务已把记录作废（`OBSOLETE`），本处仍按旧值判 `CHANGED` ⇒ ⇒ ⇒ **无条件写 `CHECKED`** ⇒ ⇒ ⇒ **复活一条已作废的记录** ⇒ ⇒ ⇒ ⇒ ⇒ **只加锁不重读 = 白锁** ⇒ ⇒ ⇒ 必须 `populate_existing=True`（ADR-0053 **D2 铁律 C-1**）· ② **共用核心** `app/db/locking.py::build_record_for_update_stmt`（零 `app.*` import ⇒ **不新增分层边**）⇒ ⇒ ⇒ `close_on_approved` 与 `records_actions._locked_select` **共用同一句** ⇒ ⇒ ⇒ 不再各写各的 · ③ ⚠️ **绑定定序**（按 `(record_type, str(record_id))` 排序 ⇒ 两条变更单绑同一批记录时**永远同序**被锁 ⇒ ⇒ ⇒ 不互等 ⇒ 不死锁）· ④ **ADR-0053 已更新**：**D1** 补 `D → V → 记录行` 的**无环证明表**（记录行**无出边** ⇒ **叶子** ⇒ 绕不回 ⇒ 无环）· 「限制」段那条 ~~不加锁~~ **划掉** ⇒ 宣称本路径**已合规**（形状 = D3）· 「记录行必须保持**叶子**」写进 ADR · **证据表**加 `bug-2298` / `bug-2299` · ⑤ 测试 **+4 例**（`tests/services/test_close_on_approved_record_lock.py`）：**接线** spy（打在**消费方**绑定名上 · bug-2131）· **陈旧读守卫**（预读进 identity map + 另一事务 bulk update 改库 ⇒ 必须 409 `CHANGE_NOTICE_RECORD_BAD_STATE` 且**记录不许被写成 `CHECKED`** ⇒ ⚠️ **不需要真并发** ⇒ 默认车道就能跑）· **定序**（故意让**插入序 ≠ 排序序** ⇒ 否则恒绿）· **正向对照** ⇒ ⇒ ⇒ **变异自证**：退回 `db.get` ⇒ **3 例红** · 去 `sorted()` ⇒ 定序例红 · 去 `populate_existing` ⇒ 陈旧读例红 · ⑥ **契约零变化**（码与状态码都是**既有**的） | 2026-12-07 |
 | `TODO-254` | `deliverable_versions` **没有** `(deliverable_id, rev)` 唯一约束 ⇒ ⇒ ⇒ DB 层无兜底 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-07 · 批 G）· ① ⚠️ **条目的前提过宽** ⇒ ⇒ ⇒ 实测：**整串** `(deliverable_id, rev)` 唯一会**误伤合法业务** ⇒ ⇒ ⇒ **用户裁决**「同一交付物内字母 rev 可重复（A1、A2 等）」+ **外部标准 EPP-0038-COR-EN《Revision Sequence Standard》**（Worley Parsons · **本标准在仓库里首次被引用**）两条独立理由 ⇒ ⇒ ⇒ **落到「部分唯一索引」：只约束「rev 整串是纯数字」**（`uq_deliverable_versions_numeric_rev` ⇒ `WHERE rev ~ '^[0-9]+$'`）⇒ ⇒ ⇒ 依据：标准明说「numerical revisions for finalized versions」+ as-built 的 rev 是「One numerical rev higher than last」⇒ ⇒ ⇒ 数字 rev 唯一是标准自己的不变量；且标准说「At Rev 0 … revisions A, B, C are **deleted from the revision history**」⇒ ⇒ ⇒ 删掉 A 后**可以再发一个新 A** ⇒ ⇒ ⇒ 字母版允许重复 ⇒ ⇒ ⇒ **绝不能**整串约束 · ② 迁移 `p10_010`（`down_revision = p10_009`）**先查重再响亮失败**（照抄 p9_008 的 `RAISE EXCEPTION` ⇒ **不许静默删业务数据**）⇒ ⇒ ⇒ 实测三库 `deliverable_versions` **各 0 行** ⇒ 升级路径不会撞失败分支 · ③ ORM **同批**改（漂移盲区 bug-137）⇒ ⚠️ **必须同时给 `sqlite_where`**（照抄 `report_styles` 的教训：只写 `postgresql_where` ⇒ 单测库比真库**严** ⇒ 「测试红、生产绿」假故障）⇒ ⇒ ⇒ 三库 `alembic check` **各独立进程** RC=0（退出码 255 不是 1）+ 直查库确认索引与 revision · ④ 测试 **+16 例**（ORM/迁移一致性 11 · 运行时 4：数字 rev 重复**拒绝** · 字母 rev 重复**允许** · 跨交付物**允许** · 复合 rev `0A`/`AR` **重复也允许** · **真 PG 车道 1**：真库上数字 rev 重复被拒 + 字母/复合/跨交付物放行 + **两连接并发恰好一个成功** + 直查 `pg_indexes` 验索引带谓词）+ **变异自证**（去 `sqlite_where` ⇒ RF-2 红 · 谓词放宽成 `^[0-9]` ⇒ RF-4 红）· ⑤ **契约零变化** ⇒ 不滚 `openapi-baseline.json`；ORM 变了 ⇒ **滚** `schema_compact_orm.md` | 2026-12-07 |
@@ -2100,20 +2100,3 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 ③ ⚠️ **本条与 TODO-252 是一对**：252 挡门 ⇒ ⇒ ⇒ 258 是门后的路
 ⇒ ⇒ ⇒ **先裁 258（要不要）⇒ 再定 252 的闸宽窄**（若裁「支持重发」
 ⇒ ⇒ ⇒ 252 的闸得**放宽到「已批准但无绑定记录」**才不至于挡死）。
-
-### TODO-251: PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **无接收超时** ⇒ ⇒ ⇒ Redis 抖动 ⇒ ⇒ ⇒ **整条车道挂死** 🟡
-
-**证据**（2026-12-07 · 批 D 实测）：
-- `tests/api/v1/test_ws_notifications.py::test_ws_delivers_notification_published_by_another_worker`
-  ⇒ ⇒ ⇒ 用**真 Redis**（`redis://localhost:6379/9`）做跨 worker 的 WebSocket 推送
-  ⇒ ⇒ ⇒ 但**接收端没有超时** ⇒ ⇒ ⇒ pub/sub 投递一失败就**永久挂起**；
-- ⇒ ⇒ ⇒ 实测：整条 PG 车道**跑了 16 分钟零输出**（`9 passed, 6611 deselected` 后卡住）
-  ⇒ ⇒ ⇒ `KeyboardInterrupt` 才打出摘要；
-- ⇒ ⇒ ⇒ 手动查 `pg_stat_activity` ⇒ **没有**被阻塞的会话 ⇒ ⇒ ⇒ 不是 DB 锁
-  ⇒ ⇒ ⇒ 是**等 Redis 消息**；
-- ⚠️ **与本批无关**（该用例与 `sign_step` 毫无关系）⇒ ⇒ ⇒ 但它**能挂死整条车道**
-  ⇒ ⇒ ⇒ ⇒ 批末闸门就**跑不完** ⇒ ⇒ ⇒ ⇒ 「车道绿不绿」变成不可判定。
-
-**建议**：① 接收端加超时（`asyncio.wait_for` · 建议 5~10s）⇒ 超时即 fail（不是 skip）；
-② 或加 `pytest-timeout` 插件做**全局**兜底（⚠️ 当前**没装** ⇒ 任何挂死都要人工 `kill -INT`）；
-③ 顺带清掉 Redis DB 9 的**陈旧状态**（`.wolf/STATUS.md` 已记过一次 ⇒ 复发）。
