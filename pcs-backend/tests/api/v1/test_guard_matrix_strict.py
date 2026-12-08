@@ -57,6 +57,7 @@ from typing import Any
 import pytest
 
 from scripts.audit_list_endpoints import enumerate_endpoints
+from tests.guard_matrix_common import S2_COVERED
 
 BACKEND = Path(__file__).resolve().parents[3]
 OPENAPI = BACKEND / "docs" / "openapi.json"
@@ -535,7 +536,10 @@ def _build_cases() -> tuple[list[Case], list[tuple[str, str]]]:
                 body=body,
             )
         )
-    return s1, s2
+    # ⚠️ **减去「S2 已覆盖」** ⇒ ⇒ ⇒ 台账只留**还没造种子**的那些
+    # ⇒ ⇒ ⇒ （批 S2 起，S2 的断言在 `test_guard_matrix_s2.py` 里）
+    remaining = [e for e in s2 if e not in S2_COVERED]
+    return s1, remaining
 
 
 S1_CASES, S2_ENDPOINTS = _build_cases()
@@ -747,7 +751,7 @@ def test_positive_cases_never_shrink() -> None:
 #: ⇒ ⇒ ⇒ 而**不是**悄悄让它掉出覆盖范围（merkel 就是这样漏掉的）。
 #:
 #: ⚠️ 当前**为空**（2026-12-09 · 批 S1 实测：185 个守卫端点全部进了
-#: ⇒ ⇒ ⇒ S1 矩阵 105 + S2 台账 80 ⇒ ⇒ ⇒ 无一遗漏）。
+#: ⇒ ⇒ ⇒ S1 矩阵 106 + S2 台账 60 + S2 已覆盖 19 ⇒ ⇒ ⇒ 无一遗漏）。
 GUARD_EXEMPTIONS: dict[tuple[str, str], str] = {}
 
 
@@ -768,7 +772,7 @@ def test_no_guarded_endpoint_is_silently_dropped() -> None:
         if r["state"] == "authz"
     }
     covered = {(c.method, c.path) for c in S1_CASES}
-    known = covered | set(S2_ENDPOINTS) | set(GUARD_EXEMPTIONS)
+    known = covered | set(S2_ENDPOINTS) | set(S2_COVERED) | set(GUARD_EXEMPTIONS)
     missing = audited - known
     assert not missing, (
         f"这些端点有项目守卫，却既不在 S1 矩阵、也不在 S2 台账、也没写豁免理由："
@@ -821,7 +825,11 @@ def test_ledger_only_endpoints_really_have_no_endpoint_level_guard() -> None:
         for r in enumerate_endpoints()
         if r["state"] == "authz"
     }
-    covered_paths = {c.path for c in S1_CASES} | {p for _, p in S2_ENDPOINTS}
+    covered_paths = (
+        {c.path for c in S1_CASES}
+        | {p for _, p in S2_ENDPOINTS}
+        | {p for _, p in S2_COVERED}
+    )
     for path in LEDGER_ONLY_ENDPOINTS:
         rel = path.removeprefix("/api/v1")
         assert rel not in covered_paths, (
@@ -841,7 +849,11 @@ def test_the_audited_ledger_is_covered_by_the_matrix() -> None:
     from tests.conftest import AUDITED_PROJECT_SCOPED_ENDPOINTS
 
     # ⚠️ 台账用 `/api/v1` 前缀；审计脚本的路径**不带**前缀 ⇒ ⇒ 归一化。
-    covered_paths = {c.path for c in S1_CASES} | {p for _, p in S2_ENDPOINTS}
+    covered_paths = (
+        {c.path for c in S1_CASES}
+        | {p for _, p in S2_ENDPOINTS}
+        | {p for _, p in S2_COVERED}
+    )
     uncovered = [
         p
         for p in AUDITED_PROJECT_SCOPED_ENDPOINTS
@@ -860,7 +872,7 @@ def test_matrix_covers_every_request_pid_endpoint() -> None:
         (r["method"], r["path"]) for r in enumerate_endpoints() if r["state"] == "authz"
     }
     covered = {(c.method, c.path) for c in S1_CASES}
-    s2 = set(S2_ENDPOINTS)
+    s2 = set(S2_ENDPOINTS) | set(S2_COVERED)
     assert audited == covered | s2, (
         "带项目守卫的端点既不在 S1 矩阵、也不在 S2 台账里："
         f"{sorted(audited - covered - s2)}"
@@ -870,7 +882,7 @@ def test_matrix_covers_every_request_pid_endpoint() -> None:
 
 def test_s2_ledger_only_shrinks() -> None:
     """⚠️ **S2 台账只许减不许增**（每条都要在批 S2 里被「造种子 + 断言」替换掉）。"""
-    assert len(S2_ENDPOINTS) <= 80, (
-        f"S2 台账从 80 条变成了 {len(S2_ENDPOINTS)} 条 ⇒ ⇒ "
+    assert len(S2_ENDPOINTS) <= 60, (
+        f"S2 台账从 60 条变成了 {len(S2_ENDPOINTS)} 条 ⇒ ⇒ "
         f"⇒ 要么把它移进 S1 矩阵，要么更新基线并说明理由"
     )
