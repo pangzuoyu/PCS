@@ -197,6 +197,10 @@ def _proii_preview_entry(
         "raw_phase": _phase_and_raw(s.phase)[1],
         "temp": _k_to_c(s.temperature_k),
         "press": _pa_abs_to_mpag_gauge(s.pressure_pa, atmosphere_pa=atmosphere_pa),
+        # ⚠️ **批 M · TODO-264**：把**当次换算用的基准**带进预览条目 ⇒ ⇒ ⇒
+        # 提交时**按预览时的基准**落库 ⇒ ⇒ ⇒ 「预览与提交之间 BEDD 气压
+        # 被改」⇒ ⇒ ⇒ 不会让落库值的绝对含义偏移。
+        "atmosphere_pa": atmosphere_pa,
         "mass_flow": s.mass_flow_kg_h,
         # ⚠️ **组成**（P10-C · T4）：此前恒为 None ⇒ ⇒ 导入的物流进不了计算链。
         #    现在带**摩尔分率**（`{CAS: mol_frac}` · 和 = 1.0）⇒ ⇒ 送审时
@@ -232,6 +236,8 @@ def _excel_preview_entry(
         "raw_phase": _phase_and_raw(s.phase)[1],
         "temp": _k_to_c(s.temperature_k),
         "press": _pa_abs_to_mpag_gauge(s.pressure_pa, atmosphere_pa=atmosphere_pa),
+        # ⚠️ **批 M · TODO-264**：同 PRO/II —— 基准随条目走（提交按预览基准落库）。
+        "atmosphere_pa": atmosphere_pa,
         "mass_flow": s.mass_flow_kg_h,
         "composition_json": s.composition,
         "import_source_version": None,
@@ -450,7 +456,10 @@ class ImportService:
                         workspace_id=workspace_id,
                     ),
                     actor=actor,
-                    atmosphere_pa=atmosphere_pa,
+                    # ⚠️ **批 M · TODO-264**：用**条目自带**的基准（= 预览时
+                    # 换算用的那个）⇒ ⇒ ⇒ 预览↔提交之间改了 BEDD 气压
+                    # ⇒ ⇒ ⇒ 也不会让落库值的绝对含义偏移。
+                    atmosphere_pa=_entry_atmosphere_pa(entry, atmosphere_pa),
                 )
                 committed.append(stream.stream_id)
             except PcsError as e:
@@ -561,7 +570,10 @@ class ImportService:
                         workspace_id=workspace_id,
                     ),
                     actor=actor,
-                    atmosphere_pa=atmosphere_pa,
+                    # ⚠️ **批 M · TODO-264**：用**条目自带**的基准（= 预览时
+                    # 换算用的那个）⇒ ⇒ ⇒ 预览↔提交之间改了 BEDD 气压
+                    # ⇒ ⇒ ⇒ 也不会让落库值的绝对含义偏移。
+                    atmosphere_pa=_entry_atmosphere_pa(entry, atmosphere_pa),
                 )
                 committed.append(stream.stream_id)
             except PcsError as e:
@@ -902,10 +914,32 @@ def _entry_to_stream_create(
     preview_streams 当前所有字段都是 schema-valid（is_unreliable 已纳入
     StreamBase），无需过滤。如未来加 preview 私有字段（已转换不可逆的中间
     数据），在此处排除。
+
+    ⚠️ **批 M · TODO-264**：`atmosphere_pa` 是**预览私有字段**（基准快照）
+    ⇒ ⇒ ⇒ 在此**排除**（它不进 `StreamCreate` ⇒ ⇒ ⇒ 由 commit 路径
+    单独取出来当落库基准）。
     """
     from app.schemas.stream import StreamCreate  # 延迟 import 避免循环
 
-    return StreamCreate(project_id=project_id, workspace_id=workspace_id, **entry)
+    payload = {k: v for k, v in entry.items() if k != "atmosphere_pa"}
+    return StreamCreate(project_id=project_id, workspace_id=workspace_id, **payload)
+
+
+def _entry_atmosphere_pa(entry: dict[str, Any], fallback: float) -> float:
+    """preview 条目自带的基准大气压（Pa）⇒ 没有 / 非法 ⇒ 回落 `fallback`。
+
+    ⚠️ **批 M · TODO-264**：条目里的 `press`（MPaG）是**预览时**的基准换算出来的
+    ⇒ ⇒ ⇒ 落库时必须用**同一个**基准 ⇒ ⇒ ⇒ 否则绝对含义偏一个常数
+    ⇒ ⇒ ⇒ 「预览与提交之间项目 BEDD 气压被改」这条竞态就此闭掉。
+    """
+    raw = entry.get("atmosphere_pa")
+    if raw is None or isinstance(raw, bool):
+        return fallback
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return fallback
+    return value if value > 0.0 else fallback
 
 
 # ---------------------------------------------------------------------------

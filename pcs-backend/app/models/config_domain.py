@@ -249,6 +249,12 @@ class ProjectTemplate(TimestampMixin, Base):
     #   形状 = `{"分组.字段": 值}`（如 `{"meteorology.pressure": 101.325}`）
     #   ⇒ ⇒ ⇒ apply 时**只填空缺**（用户已填的不动）⇒ ⇒ ⇒ 与「输入清单」
     #   **完全同款**（按 key 幂等）⇒ ⇒ ⇒ 重复 apply **不丢用户数据**。
+    # ⚠️⚠️ **批 M · 遗留-2**：**这是「模板输入」的形状** ⇒ ⇒ ⇒
+    #   `projects.bedd_json` 的形状是**嵌套**的（`{分组: {字段: 值}}`）
+    # ⇒ ⇒ ⇒ 模板 apply 时会把扁平**展开成嵌套**再写进 `bedd_json`
+    # ⇒ ⇒ ⇒ 但**照这份注释把扁平直接写进 `bedd_json`** ⇒ ⇒ ⇒ 取不到值
+    # ⇒ ⇒ ⇒ **静默回落标准大气压** ⇒ ⇒ ⇒ **批 M 起显式告警**
+    #   （`app/services/atmosphere.py::atmosphere_pa_from_bedd`）。
     bedd_defaults_json: Mapped[dict | None] = mapped_column(JSONB)
     pipe_code_template_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("pipe_code_templates.template_id"), nullable=True,

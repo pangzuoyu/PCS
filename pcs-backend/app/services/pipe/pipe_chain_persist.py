@@ -33,7 +33,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.calc import PipingResult
 from app.models.project import Stream
-from app.services.atmosphere import resolve_atmosphere_pa
+from app.services.atmosphere import resolve_atmosphere_pa, row_atmosphere_pa
 from app.services.calc_lineage import finalize_calc_record
 from app.services.outlet_stream import create_outlet_stream
 from app.services.pipe.pipe_chain_service import (
@@ -142,6 +142,13 @@ async def persist_pipe_chain_result(
     气压**（本函数内解析一次 ⇒ 无 N+1）。
     """
     atmosphere_pa = await resolve_atmosphere_pa(db, inp.project_id)
+    # ⚠️ **批 M · TODO-264**：基准**沿链继承** —— 链内的表压列
+    # （`norm_oper_press` / `design_press` / `outlet.press`）必须与**源流的
+    # `press` 同基准** ⇒ ⇒ ⇒ 否则源流用旧基准、链用新基准 ⇒ 口径错位。
+    # ⚠️ 源流行**自带**基准（写入时钉死）⇒ ⇒ ⇒ 这里取**它自己的**。
+    source = await db.get(Stream, inp.source_stream_id)
+    if source is not None:
+        atmosphere_pa = row_atmosphere_pa(source, atmosphere_pa)
     # 计算链摘要字段
     n_seg = len(inp.segments)
     first_seg = inp.segments[0]
@@ -265,6 +272,10 @@ async def persist_pipe_chain_result(
     outlet.press = pa_abs_to_mpag_gauge(
         result.outlet_pressure_pa, atmosphere_pa=atmosphere_pa
     )
+    # ⚠️ **批 M · TODO-264**：出口物流的 `press` 是用**上面这个基准**换算的
+    # ⇒ ⇒ ⇒ 它的基准列必须**钉成同一个值** ⇒ ⇒ ⇒ 否则读的时候会用别的基准
+    # 解释它 ⇒ ⇒ ⇒ 绝对压力偏一个常数。
+    outlet.atmosphere_pa = atmosphere_pa
     outlet.temp = (
         inp.inlet_temperature_K if inp.inlet_temperature_K is not None else outlet.temp
     )

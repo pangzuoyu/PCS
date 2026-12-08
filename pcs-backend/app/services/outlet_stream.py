@@ -36,6 +36,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.enums import StreamSignStatus
 from app.models.project import Stream
+from app.services.atmosphere import row_atmosphere_pa
 from app.services.exceptions import PcsError
 
 # 出口物流 source_type 字面值（Stream.source_type 字符串列无 enum）
@@ -168,6 +169,10 @@ async def create_outlet_stream(
         # 物理量透传（如源流有）
         temp=source.temp,
         press=source.press,
+        # ⚠️ **批 M · TODO-264**：`press` 是**表压 MPaG** ⇒ ⇒ ⇒ 它的
+        # **基准大气压**必须**跟着一起继承** ⇒ ⇒ ⇒ 否则出口物流会用
+        # 「项目当前基准」解释源流的表压 ⇒ ⇒ ⇒ 链内两个基准 ⇒ 口径错位。
+        atmosphere_pa=row_atmosphere_pa(source, None),
         mass_flow=source.mass_flow,
         molar_flow=source.molar_flow,
         vapor_fraction=None,  # 由 flash_persist 后续按需更新
