@@ -53,7 +53,7 @@ from app.schemas.cool_tower import (
     WaterBalanceResponse,
 )
 from app.schemas.edit_conflict import BASELINE_FIELDS, ConflictEnvelope
-from app.services.atmosphere import resolve_atmosphere_pa  # 批 N · TODO-267
+from app.services.atmosphere import resolve_atmosphere_basis  # 批 N · TODO-267 · 批 R
 from app.services.cool_tower.cool_tower_persist_service import (  # P6-2 Task 25
     CoolTowerPersistInputError,
     save_cool_tower_result,
@@ -253,7 +253,9 @@ async def calculate_merkel(
         db, user_id=user.user_id, project_id=req.project_id, actor_roles=user.roles,
     )
     # 基准大气压（项目 BEDD ⇒ 回落标准大气压）
-    atmosphere_pa = await resolve_atmosphere_pa(db, req.project_id)
+    # ⚠️ **批 R**：一次查询同时取**值**和**来源** ⇒ ⇒ ⇒ 响应回显 `atmosphere_source`
+    # ⇒ ⇒ ⇒ 「这次算的是哪个基准」**用户看得见**（与批 O 的 psychro 口径一致）。
+    atmosphere_pa, atmosphere_source = await resolve_atmosphere_basis(db, req.project_id)
     try:
         result = calc_merkel_kav_l(
             MerkelInput(
@@ -271,6 +273,7 @@ async def calculate_merkel(
     return MerkelResponse(
         kav_l=result.kav_l,
         atmosphere_pa=atmosphere_pa,
+        atmosphere_source=atmosphere_source,
         formula_ref=result.formula_ref,
     )
 

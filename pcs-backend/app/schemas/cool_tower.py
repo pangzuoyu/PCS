@@ -206,12 +206,21 @@ class MerkelResponse(BaseModel):
     - kav_l: 冷却数 KaV/L（无量纲）
     - atmosphere_pa: 本次计算**实际用**的基准大气压 Pa（项目 BEDD ⇒
       回落到标准大气压 101325）⇒ ⇒ ⇒ **可审计**（算的是哪个基准一目了然）
+    - atmosphere_source: 基准**来源**（"PROJECT_BEDD" / "STANDARD"）⇒ ⇒ ⇒
+      「这个 Pa 是项目填的还是回落的」**用户看得见**（批 R）
     - formula_ref: 公式溯源标记 "API_CTI_ATC-105_§3.2.4.1"
     """
 
     kav_l: float = Field(..., description="冷却数 KaV/L（无量纲）")
     atmosphere_pa: float = Field(
         ..., description="本次计算用的基准大气压 Pa（项目 BEDD ⇒ 标准 101325）"
+    )
+    atmosphere_source: str = Field(
+        ...,
+        description=(
+            "基准大气压的来源：`PROJECT_BEDD`（项目 BEDD 气象·气压）"
+            "/ `STANDARD`（回落标准大气压 101325）"
+        ),
     )
     formula_ref: str = Field(
         ..., description="公式溯源标记（API_CTI_ATC-105_§3.2.4.1）"

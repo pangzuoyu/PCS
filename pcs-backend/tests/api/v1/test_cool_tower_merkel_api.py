@@ -210,6 +210,37 @@ async def test_merkel_authorized_project_is_200(
     assert r.json()["atmosphere_pa"] == pytest.approx(90000.0)
 
 
+async def test_merkel_atmosphere_source_is_project_bedd(
+    strict_client, db: AsyncSession, make_project, grant_project,
+    actor_user_id, actor_headers
+) -> None:
+    """⚠️ **批 R**：项目 BEDD 有气压 ⇒ `atmosphere_source` = `PROJECT_BEDD`。
+
+    ⇒ ⇒ ⇒ 光回显 `atmosphere_pa` **不够**（用户看不出这个 Pa 是项目填的还是回落的）。
+    """
+    project = await make_project(pressure_kpa=90.0)
+    await grant_project(actor_user_id, project.project_id, username="merkel-designer")
+    body = {**_BASE_BODY, "project_id": str(project.project_id)}
+
+    r = await strict_client.post("/api/v1/cool-tower/merkel", json=body, headers=actor_headers)
+    assert r.status_code == 200, r.text
+    assert r.json()["atmosphere_source"] == "PROJECT_BEDD"
+
+
+async def test_merkel_atmosphere_source_is_standard_when_no_bedd(
+    strict_client, db: AsyncSession, make_project, grant_project,
+    actor_user_id, actor_headers
+) -> None:
+    """⚠️ **批 R**：项目**无** BEDD 气压 ⇒ `atmosphere_source` = `STANDARD`（不是空串）。"""
+    project = await make_project(pressure_kpa=None)
+    await grant_project(actor_user_id, project.project_id, username="merkel-designer")
+    body = {**_BASE_BODY, "project_id": str(project.project_id)}
+
+    r = await strict_client.post("/api/v1/cool-tower/merkel", json=body, headers=actor_headers)
+    assert r.status_code == 200, r.text
+    assert r.json()["atmosphere_source"] == "STANDARD"
+
+
 async def test_merkel_endpoint_is_in_openapi() -> None:
     """⚠️ 契约里**要有**这个端点（否则前端拿不到类型）。"""
     from app.main import app
