@@ -2,12 +2,12 @@
 
 > Read this FIRST when starting a session. Last updated: 2026-12-08（第 **86** 轮 · **批 M** =
 > **解决批 L 残余 4 条** —— TODO-264 + 遗留 1/2/3）
-> ⇒ 台账还开 **57** 条 · ⚠️ **批 I / J / K / L / M 都未 push**（批 G+H 已 push）。
+> ⇒ 台账还开 **57** 条 · ✅ **批 I~M 已 push**（`origin/main` = `4c97f7ed`）。
 > ⚠️ 本文件 ~2k token；**规则类知识在 `.wolf/cerebrum.md`**（按主题查，别通读）。
 
 ---
 
-## ✅ Done（第 86 轮 · 批 M · 2026-12-08 · ⚠️ **未 push**）
+## ✅ Done（第 86 轮 · 批 M · 2026-12-08 · ✅ **已 push**）
 
 | 任务 | 落地 |
 |---|---|
@@ -19,7 +19,7 @@
 | **闸门（车道逐条列名）** | 默认 **6825 passed**（205 skipped · 8 deselected · 1 xfailed · 856 s）· **pcs_test 103 passed** · PG **56 passed** · E2E **40 passed** · 视觉 **4 passed** · 前端 typecheck 0 · lint 0 · **vitest 1193 passed**（135 files）· ruff 0 · SAST 0 · 裸字段 **71 ≤ 71** · `--check-baseline` **无漂移**（契约零变化）· 迁移幂等 **0 violations / 153** · 文档闸 + 台账闸 RC=0（**还开 57 / 已闭 184 / 归档 161**）· 模块依赖图 + 紧凑 ORM 已重生成 · 告警规则 RC=0 · 镜像扫描 RC=0（**应用层未处置 0**）· **两库** `alembic check` **各独立进程** rc=0 + **直查库**确认 `p10_014` + 两表 `atmosphere_pa` 在列|
 | **浏览器回归** | login 200 + dashboard 渲染 + **40 条路由逐条 200** · 控制台 **0 error** · 网络 **7787 请求全 200 · 无 404** · `/sim/streams` 压力列标签仍是「压力 (MPaG)」 |
 | **文档** | `docs/solutions/workflow-patterns/mutable-project-parameter-must-be-pinned-at-write-time.md`（新）· `docs/deploy-prerequisites.md` ⑤ · 计划 §执行结果 · 台账闭 1 条 + **新开 3 条**（TODO-265/266/267）· `CHANGELOG.md` 批 M/批 L |
-| **提交（未 push）** | `5cb19372` feat(backend · 代码+测试) · `150e5d87` docs(batch-m) · buglog `bug-2314/2315/2316` |
+| **提交（已 push）** | `5cb19372` feat(backend · 代码+测试) · `150e5d87` docs(batch-m) · `4c97f7ed` docs(wolf · buglog `bug-2314/2315/2316` + STATUS）⇒ **`origin/main` = `4c97f7ed`** |
 
 **更早**：第 85 轮批 L = **TODO-260~263**（基准接 BEDD · 错误信封收敛 · 相态词表 · 压力单位提示）· 第 84 轮批 K = **TODO-260~263 的来源批** · 第 83 轮批 J = **245/246/247/258** · 第 82 轮批 I = **255/256/257** · 第 81 轮批 H = **252/253/251** · 第 80 轮批 G = **254** · 第 79 轮批 F = **250** · 第 78 轮批 E = **248+249** · 第 77 轮批 D = **230+233** · 第 76 轮批 C = **035** · 第 75 轮批 B = **034** · 批 A = **014**。
 
@@ -34,7 +34,7 @@
 5. ⏭ **P10-D 压测**（⚠️ 无细计划 ⇒ **须先写计划 + 用户批准**）。
 6. ⏭ **TODO-259**：`.wolf/cerebrum.md` 清退（≈44k → ≤24k token）⇒ **专门的清退会话**。
 7. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人。
-8. ⚠️ **推送**：**批 A~H 已 push** ⇒ ⇒ ⇒ **批 I / J / K / L / M 未 push** ⇒ ⇒ ⇒ **需用户授权**才推。
+8. ✅ **推送**：**批 A~M 全部已 push** ⇒ ⇒ ⇒ `origin/main` = `4c97f7ed` ⇒ ⇒ ⇒ **下批开工前无需授权**（除非你自己另有安排）。
 9. ⚠️ **ADR ↔ 棘轮会漂移**（批 F 登记 · 仍未做）⇒ 队列消费者 / 定时任务一旦持锁 ⇒ 须**修订 ADR-0053** ⇒ 流程：**先改棘轮让它红** ⇒ 再改实现 ⇒ 最后更新 ADR。
 
 ---

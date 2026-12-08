@@ -80,7 +80,7 @@ cd pcs-frontend && npm run typecheck && npm run lint && npm run test
    仍持有**旧基准** ⇒ ⇒ ⇒ 同一条链上出现两个基准（**已登记 · 本批不静默改写历史**）。
 6. ⚠️ **M-2 的 merkel 与 flash helpers 都是零生产调用方** ⇒ 参数化是**为将来接线** ⇒ 本批不接线（不扩大范围）。
 7. ⚠️ **快照列不暴露到 API** ⇒ 用户看不到每行基准（见第 1 条）。
-8. ⚠️ **不 push**：批 I / J / K / L / M 都等用户授权。
+8. ✅ **已 push**（2026-12-08 · 用户授权）⇒ `origin/main` = `4c97f7ed`。
 
 ---
 
