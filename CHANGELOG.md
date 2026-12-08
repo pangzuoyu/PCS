@@ -51,7 +51,53 @@
 |---|---|---|---|
 | TODO-269 | PRODUCT | 「计算端点钉不钉基准」⇒ 候选 B（钉）| ✅ **已闭**（本批 · 裁决 B）|
 | TODO-128 | TECH | 全测试迁移到 `strict_client` | 🟡 **仍开着**（⇒ **批 S1/S2+** 全量 148）|
-| TODO-270 | TECH | merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`）| 🟡 **批 R**（本批**新开**）|
+| TODO-270 | TECH | merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`）| ✅ **已闭**（2026-12-09 · **批 R**）|
+
+---
+
+## [批 R] — Merkel 冷却数**接前端**（独立新页面 + 契约补 `atmosphere_source`）（TODO-270）（2026-12-09）
+
+### 范围
+
+**TODO-270**（批 P 登记的未决项 · 批 N 只给了 API）：`POST /api/v1/cool-tower/merkel`
+**响应有 `atmosphere_pa`（Pa）** ⇒ ⇒ ⇒ **无 `atmosphere_source`** ⇒ ⇒ ⇒
+「这次算的是哪个基准」**用户看不见**；且前端**无**冷却塔计算页 ⇒ ⇒ ⇒ 端点**无调用方**。
+
+⚠️ **用户裁决（2026-12-08）** = **独立新页面**（不是并进别页）· **契约补 `atmosphere_source`**。
+
+### ⚠️ 对外可见的行为变化（**发布说明**）
+
+| # | 变化 | 影响面 |
+|---|---|---|
+| 1 | ⚠️ **`MerkelResponse` 新增必填字段 `atmosphere_source`**（`PROJECT_BEDD` / `STANDARD`）⇒ ⇒ ⇒ **响应形状变更** ⇒ ⇒ ⇒ 依赖该端点的调用方须改 | **契约变更**（+1 必填字段）|
+| 2 | ⚠️ **基准大气压由服务端解析**（项目 BEDD ⇒ 回落标准 101325）⇒ ⇒ ⇒ **请求体不含气压字段** ⇒ ⇒ ⇒ 客户端**无法伪造**基准 | 契约（**刻意不加**）|
+| 3 | ⚠️ **项目 ID 必填**（既做访问守卫又是基准来源）⇒ ⇒ ⇒ **无权 ⇒ 404**（与「不存在」逐字同形）⇒ ⇒ ⇒ 前端**没选项目就不发请求** | 行为（**收紧**）|
+| 4 | 新增**独立页面** `/cool-tower/merkel`（菜单「工艺计算」组）⇒ ⇒ ⇒ 页面显示 `KaV/L` · 生效基准（**Pa → kPa**）· 来源标签 · 公式溯源 | 前端（**新增**）|
+
+### 覆盖
+
+| 维度 | 数量 |
+|---|---|
+| 后端 | `app/api/v1/cool_tower.py::calculate_merkel` 改用 `resolve_atmosphere_basis` · `app/schemas/cool_tower.py` 补 `atmosphere_source` |
+| 契约 | `openapi.json` + `openapi-baseline.json` + 前端 `openapi.snapshot.json` + `src/types/api.d.ts` **已滚** |
+| 前端 | `src/api/coolTower.ts`（新）· `src/pages/cool_tower/MerkelPage.tsx`（新）· `src/App.tsx` 路由 · `src/pages/routeWrappers.tsx::MerkelRoute` · `src/layouts/MainLayout.tsx` 菜单 · `src/types/cool_tower.ts` 两个 type alias |
+| MSW | `src/mocks/handlers.ts` 加 POST handler（`devOnlyMockHandlers`）⇒ **精确等式清单同步改** |
+| 文档 | `docs/manual/user-guide.md` §3.10 路由行 + **§3.10.2**（基准来源表 · 没选项目 ⇒ 报错不发请求 · 无权 ⇒ 404）|
+| 测试 | **后端 9 例**（`strict_client` + `grant_project` ⇒ **无权 ⇒ 404** · BEDD/STANDARD 各一例 · 手算 KaV/L ≈ 0.9811）· **前端 8 例**（含 **没选项目 ⇒ `called === 0`**）· **mock 形状 2 例** |
+
+### ⚠️ 变异自证（6 处 · 全部实测变红后还原复绿）
+
+① 手写 `interface` ⇒ 类型棘轮红 · ② 去掉项目必填守卫 ⇒ 「不发请求」例红 ·
+③ 请求体多传气压 ⇒ 形状例红 · ④ mock 删 `atmosphere_source` ⇒ ajv 形状校验红 ·
+⑤ 漏改精确等式清单 ⇒ mock 棘轮红 · ⑥ 删手册路由锚点 ⇒ `check_route_doc_coverage.py` **退出码 1**。
+
+### Follow-up 跟踪号
+
+| 跟踪号 | 类别 | 描述 | 状态 |
+|---|---|---|---|
+| TODO-270 | TECH | merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`）| ✅ **已闭**（2026-12-09 · 本批）|
+| TODO-271 | PRODUCT | `merkel_integral` **仍无落库路径**（页面只算不落库 ⇒ 积分字段仍是手填）| 🟡 **本批新开**（待用户裁决）|
+| TODO-128 | TECH | 全测试迁移到 `strict_client` | 🟡 **仍开着**（⇒ **批 S1/S2+** 全量 148）|
 
 ---
 

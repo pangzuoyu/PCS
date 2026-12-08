@@ -6953,3 +6953,51 @@ Excel 导出（只有 heat 的 HTRI Excel 解析）⇒ 不追 ⇒ 附带登记 *
 含**运行时**迁移棘轮 + **注释逐字比对**）+ `tests/services/test_calc_results_atmosphere_pa.py`
 （**13 例** · 两表各两例 + 客户端传值被忽略 + PATCH 不重钉 + 响应回显 + 回填幂等）。
 
+
+---
+
+### TODO-270: merkel 端点**仍未接前端**（独立新页面 + 契约补 `atmosphere_source`）🟡
+
+**来源**：2026-12-08 · 批 P 的未决项（批 N 只给了 API）
+
+**现状（实测 · 登记时）**：
+- 批 N 新增 `POST /api/v1/cool-tower/merkel` ⇒ **响应有 `atmosphere_pa`（Pa）**
+  ⇒ ⇒ ⇒ **无 `atmosphere_source`**（而 `resolve_atmosphere_basis` **现成**返回 `(pa, source)`
+  ⇒ ⇒ ⇒ 源 ∈ `PROJECT_BEDD` / `STANDARD`）⇒ ⇒ ⇒ 「这次算的是哪个基准」**用户看不见**。
+- 前端**无**冷却塔计算页 ⇒ ⇒ ⇒ 冷却塔结果页**不调用**它 ⇒ ⇒ ⇒
+  `merkel_integral`（积分）**仍是客户端手填的值** ⇒ ⇒ ⇒ **没有落库路径**。
+
+**用户裁决（2026-12-08）**：**独立新页面**（不是并进别页）· **契约补 `atmosphere_source`**。
+
+**✅ 已闭（2026-12-09 · 批 R）**
+
+**落地**：
+
+| 项 | 内容 |
+|---|---|
+| 后端 | `app/api/v1/cool_tower.py::calculate_merkel` ⇒ 改用 `resolve_atmosphere_basis(db, project_id)` ⇒ 响应补 `atmosphere_source`（`PROJECT_BEDD` / `STANDARD`）⇒ 契约**变更** ⇒ 已滚 `openapi.json` + `openapi-baseline.json` + 前端 `openapi.snapshot.json` / `api.d.ts` |
+| 前端 API | `src/api/coolTower.ts`（新建）⇒ `coolTowerApi.calculateMerkel(req)` |
+| 前端页面 | `src/pages/cool_tower/MerkelPage.tsx`（**独立新页面**）⇒ t1/t2/ia/L-G + **项目作用域** ⇒ 显示 `KaV/L` · 生效基准大气压（**Pa → kPa 换算**）· `atmosphere_source`（中文标签）· `formula_ref` · 422 `MERKEL_INPUT_ERROR` 走 `errorText`（`code：message`）|
+| 类型 | ⚠️ **只能 `export type … = components['schemas'][…]`**（`src/types/cool_tower.ts`）⇒ 手写 `interface` 会撞 `tests/types/no_handwritten_result_types.test.ts` 的 `SAME_NAME_BASELINE` 棘轮 ⇒ ⇒ ⇒ **契约类型一律用 type alias** |
+| 接线 | 路由 `src/App.tsx`（`cool-tower/merkel`）· wrapper `src/pages/routeWrappers.tsx::MerkelRoute` · 菜单 `src/layouts/MainLayout.tsx`（「工艺计算」组）|
+| MSW | `src/mocks/handlers.ts` ⇒ `devOnlyMockHandlers` 加 POST handler（契约端点 ⇒ 与 psychro 饱和水含量同处）⇒ ⇒ ⇒ **同步改** `tests/mocks/handlers.test.ts` 的**精确等式清单** + 加 **ajv POST 形状校验**（`validateAgainstPath(..., 'post')`）|
+| 文档 | `docs/manual/user-guide.md` §3.10 加路由行 + **§3.10.2**（基准来源表 · 没选项目 ⇒ 报错不发请求 · 无权 ⇒ 404「Project not found」）⇒ ⇒ ⇒ `scripts/check_route_doc_coverage.py` 要求路由在手册里有 `<a id="route-…"></a>` 锚点 |
+
+**守卫（`tests/api/v1/test_cool_tower_merkel_api.py` · 9 例）**：
+`strict_client` + `grant_project` ⇒ **无权 ⇒ 404**（与「不存在」逐字同形）·
+**有 BEDD ⇒ `PROJECT_BEDD`** · **无 BEDD ⇒ `STANDARD`** · 手算校验（t1=40 / t2=30 / ia=80 /
+L/G=1.0 ⇒ KaV/L ≈ 0.9811）。
+
+**前端测试（`tests/pages/cool_tower/MerkelPage.test.tsx` · 8 例）**：
+渲染 6 个 testid · 计算成功（KaV/L + 基准 kPa + 来源标签 + 公式溯源）·
+`PROJECT_BEDD` 标签 · **请求体形状（`project_id`/`t1_c`/`t2_c`/`ia_kj_kg`/`l_g_ratio` 且
+**不含** `atmosphere_pa` —— 基准由服务端解析，客户端不传）**· 422 envelope ·
+返回空 · **没选项目 ⇒ 报错且 `called === 0`（不发请求）**。
+
+**变异自证（6 处 · 全部实测变红后还原复绿）**：① 手写 `interface` ⇒ 类型棘轮红 ·
+② 去掉项目必填守卫 ⇒ 「不发请求」例红 · ③ 改请求体形状（多传气压）⇒ 形状例红 ·
+④ mock 响应删 `atmosphere_source` ⇒ 形状校验红 · ⑤ 漏改精确等式清单 ⇒ mock 棘轮红 ·
+⑥ 删手册路由锚点 ⇒ `check_route_doc_coverage.py` 退出码 1。
+
+**⚠️ 遗留（**不阻塞本条**）**：`merkel_integral` 的**落库路径**仍未接线
+（页面只算不落库）⇒ ⇒ ⇒ 冷塔结果页的积分字段**仍是手填** ⇒ **另开条目跟进**。
