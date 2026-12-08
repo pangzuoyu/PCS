@@ -89,20 +89,29 @@ async def _stale_pipe_with_lineage(db_session, *, baseline_hash: str) -> PipingR
 # ---------------------------------------------------------------------------
 
 
-async def test_confirm_and_confirm_recalc_are_separate_endpoints(client, user_id):
+async def test_confirm_and_confirm_recalc_are_separate_endpoints(
+    client, db_session, user_id
+):
     """⚠️ `confirm` 是**新端点**，`confirm-recalc` 是 P1 已有的**传播触发器**。
 
     两者语义不同：前者按哈希分流（本次判定），后者无条件跑传播。
+
+    ⚠️ **2026-12-09 · 批 S1**：`confirm-recalc` 改口径「记录不存在 ⇒ 404」
+    ⇒ ⇒ ⇒ 原先那个**随机 uuid** 会拿到 404 ⇒ ⇒ ⇒ 现在造一条**真记录**。
     """
+    pipe = _make_pipe()
+    db_session.add(pipe)
+    await db_session.commit()
+    await db_session.refresh(pipe)
     r1 = await client.post(
-        f"/api/v1/change-impact/PipingResult/{uuid.uuid4()}/confirm-recalc",
+        f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/confirm-recalc",
         headers=_auth_headers(user_id),
     )
     r2 = await client.post(
         f"/api/v1/change-impact/PipingResult/{uuid.uuid4()}/confirm",
         headers=_auth_headers(user_id),
     )
-    assert r1.status_code == 200
+    assert r1.status_code == 200, r1.text
     assert r2.status_code in (404, 409)  # 记录不存在 ⇒ 404；不在 STALE ⇒ 409
     # 两个端点的响应体形状不同 ⇒ 不是同一个端点的两个别名
     assert "marked_stale" in r1.json()

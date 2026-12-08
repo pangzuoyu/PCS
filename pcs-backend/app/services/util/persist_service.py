@@ -110,15 +110,28 @@ async def list_util_results(
     *,
     project_id: UUID | None = None,
     workspace_id: UUID | None = None,
+    authorized_project_ids: set[UUID] | None = None,
     limit: int = 100,
     offset: int = 0,
 ) -> tuple[Sequence[UtilResults], int]:
-    """按过滤条件分页查询 UtilResults。"""
+    """按过滤条件分页查询 UtilResults。
+
+    ⚠️ **`authorized_project_ids`**（2026-12-09 · 批 S1 · TODO-128）：
+    ⇒ ⇒ ⇒ **不传 `project_id` 时**若不给出这个集合 ⇒ ⇒ ⇒ 查询**不加项目过滤**
+    ⇒ ⇒ ⇒ ⇒ **全表返回** ⇒ ⇒ ⇒ 端点层已改成「不传 project_id ⇒ 限死在我项目内」
+    ⇒ ⇒ ⇒ ⇒ 这里必须**接住**那个集合（端点层给的是 `None` 还是空集要分清：
+    ⇒ ⇒ ⇒ ⇒ `None` = 不限（SYSTEM_ADMIN）· 空集 = 恒空（端点已提前返回））。
+    """
     stmt = select(UtilResults)
     count_stmt = select(func.count()).select_from(UtilResults)
     if project_id is not None:
         stmt = stmt.where(UtilResults.project_id == project_id)
         count_stmt = count_stmt.where(UtilResults.project_id == project_id)
+    elif authorized_project_ids is not None:
+        stmt = stmt.where(UtilResults.project_id.in_(authorized_project_ids))
+        count_stmt = count_stmt.where(
+            UtilResults.project_id.in_(authorized_project_ids)
+        )
     if workspace_id is not None:
         stmt = stmt.where(UtilResults.workspace_id == workspace_id)
         count_stmt = count_stmt.where(UtilResults.workspace_id == workspace_id)

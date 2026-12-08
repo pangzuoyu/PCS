@@ -85,6 +85,13 @@ AUTHZ_GUARDS = frozenset(
     {
         "check_project_access_or_404",
         "check_project_access",
+        # ⚠️ **2026-12-09 · 批 S1（TODO-128）**：`check_record_access_or_404`
+        # ⇒ ⇒ 它是「按**记录的** `project_id` 判归属」的等价物
+        # ⇒ ⇒ （内部直接委托 `check_project_access_or_404`）
+        # ⇒ ⇒ ⇒ **此前没登记** ⇒ ⇒ ⇒ 端点表把「按记录判归属」的端点
+        # ⇒ ⇒ ⇒ 判成「无项目守卫」⇒ ⇒ ⇒ **假阴性**（`records_actions` 的 13 个
+        # ⇒ ⇒ ⇒ 写端点全在里面 —— 它们调的是本地 helper `load_record`）。
+        "check_record_access_or_404",
         # ⚠️ **2026-11-18 · ce-code-review（TODO-192 #6）**：**service 层**那两份
         # ⇒ ⇒ 也是「项目/工作区授权闸」⇒ ⇒ 此前**没登记** ⇒ ⇒ ⇒ 端点表把
         # ⇒ ⇒ 「只调了 service 层守卫」的端点判成「无守卫」⇒ ⇒ **假阴性**。
@@ -308,6 +315,132 @@ def _local_calls(func: ast.FunctionDef, locals_: set[str]) -> list[str]:
     return found
 
 
+def _local_func_map(tree: ast.Module) -> dict[str, ast.FunctionDef]:
+    """模块里定义的**本地函数/异步函数** ⇒ 名字 → 定义节点。"""
+    return {
+        node.name: node
+        for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+
+
+def _conditional_guard_calls(
+    func: ast.FunctionDef, aliases: dict[str, set[str]] | None = None
+) -> list[str]:
+    """**只在条件分支里**出现的守卫名（⇒ ⇒ 守卫**不一定**触发）。
+
+    ⚠️ **2026-12-09 · 批 S1（TODO-128）**：这是审计工具的**第三条盲区**。
+    端点写成
+
+        if project_id is not None:
+            await check_project_access_or_404(...)
+
+    ⇒ ⇒ 守卫**名**在 ⇒ ⇒ 工具判它 `authz` ⇒ ⇒ ⇒ 但**不传 `project_id`
+    时守卫根本不跑** ⇒ ⇒ ⇒ **fail-open** ⇒ ⇒ ⇒ 端点表说「有守卫」⇒ ⇒ ⇒
+    **结论是错的**（这正是 `GET /util/results` 的形状）。
+
+    ⇒ ⇒ 本函数扫 `if` / `try` / `for` / `while` / `with` 的**分支体**
+    ⇒ ⇒ 命中 ⇒ ⇒ 记成「条件守卫」⇒ ⇒ 与**无条件**守卫分开报。
+    """
+    interesting = AUTHZ_GUARDS | ROLE_GUARDS | WHOAMI_GUARDS | TYPE_GUARDS
+    aliases = aliases or {}
+    found: list[str] = []
+
+    def _add(name: str | None) -> None:
+        if name in interesting and name not in found:
+            found.append(name)
+
+    def _scan(node: ast.AST) -> None:
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.If, ast.Try, ast.For, ast.While, ast.With)):
+                for sub in ast.walk(child):
+                    if isinstance(sub, ast.Call):
+                        _add(_call_tail(sub))
+                    elif isinstance(sub, ast.Name):
+                        for hit in aliases.get(sub.id, ()):  # type: ignore[arg-type]
+                            _add(hit)
+            else:
+                _scan(child)
+
+    _scan(func)
+    return found
+
+
+def _unconditional_guard_calls(
+    func: ast.FunctionDef, aliases: dict[str, set[str]] | None = None
+) -> list[str]:
+    """**不在任何条件分支里**的守卫名（⇒ ⇒ 端点一进来就一定触发）。"""
+    interesting = AUTHZ_GUARDS | ROLE_GUARDS | WHOAMI_GUARDS | TYPE_GUARDS
+    aliases = aliases or {}
+    found: list[str] = []
+
+    def _add(name: str | None) -> None:
+        if name in interesting and name not in found:
+            found.append(name)
+
+    def _scan(node: ast.AST) -> None:
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.If, ast.Try, ast.For, ast.While, ast.With)):
+                continue  # ⛔ 分支体不算「无条件」
+            if isinstance(child, ast.Call):
+                _add(_call_tail(child))
+            elif isinstance(child, ast.Name):
+                for hit in aliases.get(child.id, ()):  # type: ignore[arg-type]
+                    _add(hit)
+            _scan(child)
+
+    _scan(func)
+    return found
+
+
+def _resolve_local_guards(
+    name: str,
+    funcs: dict[str, ast.FunctionDef],
+    aliases: dict[str, set[str]],
+    seen: frozenset[str] = frozenset(),
+) -> set[str]:
+    """本地 helper **自己触发的守卫名**（含**递归**：A 调 B 调守卫）。
+
+    ⚠️ **2026-12-09 · 批 S1（TODO-128）**：这是审计工具的**第二条盲区**。
+    此前 `_local_calls()` 只**记录**本地 helper 的名字 ⇒ ⇒ **从不解析它的体**
+    ⇒ ⇒ ⇒ 「守卫藏在本地 helper 里」的端点被判成「**无守卫**」
+    ⇒ ⇒ ⇒ **假阴性** ⇒ ⇒ ⇒ 而这正是 `records_actions` 的 13 个写端点的形状
+    （`load_record` ⇒ `check_record_access_or_404`）。
+
+    ⚠️ **只解析**同模块的**本地**函数 ⇒ ⇒ **跨模块的 service 层守卫
+    仍然看不见**（那需要全仓静态分析 ⇒ 本工具不做 ⇒ 端点表只当**初判**）。
+    """
+    if name in seen:
+        return set()
+    fn = funcs.get(name)
+    if fn is None:
+        return set()
+    found = set(_guard_calls(fn, aliases))
+    nested = frozenset(seen | {name})
+    for callee in _local_calls(fn, set(funcs)):
+        found |= _resolve_local_guards(callee, funcs, aliases, nested)
+    return found
+
+
+def required_roles(func: ast.FunctionDef) -> list[str]:
+    """端点里 `require_roles(...)` 声明的**允许角色**（去重、保序）。
+
+    ⚠️ **2026-12-09 · 批 S1（TODO-128）**：守卫矩阵要发请求 ⇒ ⇒ ⇒ 必须知道
+    **这个端点的角色闸放行哪些角色** ⇒ ⇒ ⇒ 否则用 `DESIGNER` 一发就 **403**
+    ⇒ ⇒ ⇒ 连「项目守卫有没有触发」都测不到（403 盖住了 404）。
+
+    ⇒ ⇒ 角色闸在**守卫之前** ⇒ ⇒ ⇒ 选错角色 ⇒ ⇒ ⇒ **越权断言变成 no-op**。
+    """
+    roles: list[str] = []
+    for node in ast.walk(func):
+        if isinstance(node, ast.Call) and _call_tail(node) == "require_roles":
+            for arg in node.args:
+                if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                    if arg.value not in roles:
+                        roles.append(arg.value)
+    return roles
+
+
 def enumerate_endpoints(api_dir: Path = API_DIR) -> list[dict[str, Any]]:
     """枚举全部端点（每个端点一条记录）。"""
     out: list[dict[str, Any]] = []
@@ -315,6 +448,7 @@ def enumerate_endpoints(api_dir: Path = API_DIR) -> list[dict[str, Any]]:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         prefix = _router_prefix(tree)
         locals_ = _module_local_funcs(tree)
+        funcs = _local_func_map(tree)
         aliases = _alias_guards(tree)
         for node in tree.body:
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -325,6 +459,20 @@ def enumerate_endpoints(api_dir: Path = API_DIR) -> list[dict[str, Any]]:
             method, raw_path = route
             full_path = f"{prefix}{raw_path}"
             guards = _guard_calls(node, aliases)
+            local_names = _local_calls(node, locals_)
+            # ⚠️ **间接守卫**（批 S1）⇒ ⇒ 本地 helper 里藏的守卫也算「这个端点有」。
+            indirect: list[str] = []
+            for lname in local_names:
+                for g in _resolve_local_guards(lname, funcs, aliases):
+                    if g not in guards:
+                        guards.append(g)
+                        indirect.append(g)
+            # ⚠️ **条件守卫**（批 S1 第三条盲区）⇒ ⇒ 只在分支里跑的守卫。
+            unconditional = set(_unconditional_guard_calls(node, aliases))
+            conditional = [
+                g for g in _conditional_guard_calls(node, aliases)
+                if g not in unconditional
+            ]
             params = _signature_params(node)
             path_params = _path_params(full_path)
             out.append(
@@ -338,8 +486,11 @@ def enumerate_endpoints(api_dir: Path = API_DIR) -> list[dict[str, Any]]:
                     "path_params": path_params,
                     "params": params,
                     "guards": guards,
+                    "indirect_guards": indirect,
+                    "conditional_guards": conditional,
+                    "required_roles": required_roles(node),
                     "state": classify(guards),
-                    "local_calls": _local_calls(node, locals_),
+                    "local_calls": local_names,
                 }
             )
     return out

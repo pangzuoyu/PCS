@@ -4272,6 +4272,18 @@ export interface paths {
         /**
          * List Util Results
          * @description 按过滤条件分页查询 UtilResults。
+         *
+         *     ⚠️ **项目授权**（2026-12-09 · 批 S1 · TODO-128）：本端点此前
+         *     ⇒ ⇒ ⇒ **守卫是「条件」的**（`if project_id is not None`）⇒ ⇒ ⇒ **不传
+         *     ⇒ ⇒ ⇒ `project_id` 时守卫根本不跑** ⇒ ⇒ ⇒ 而 service 层的过滤也是
+         *     ⇒ ⇒ ⇒ 「传了才按项目过滤」⇒ ⇒ ⇒ **不传 = 全表返回** ⇒ ⇒ ⇒ **跨项目读**
+         *     ⇒ ⇒ ⇒ （与 TODO-179 / TODO-186 / `equipment-list` 同族）。
+         *
+         *     ⇒ ⇒ 现在与 `GET /equipment-list` **同一口径**：
+         *
+         *     - **传了 `project_id`** ⇒ 该项目必须对我**有授权** ⇒ 否则 **404**
+         *     - **没传** ⇒ 只返回**我有授权的项目**的记录（`user_projects` 有效行）
+         *       ⇒ SYSTEM_ADMIN 全局 bypass（看得到全部）
          */
         get: operations["list_util_results_api_v1_util_results_get"];
         put?: never;
