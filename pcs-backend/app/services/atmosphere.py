@@ -111,24 +111,23 @@ def row_atmosphere_pa(row: object, fallback: float | None) -> float | None:
     return float(value)
 
 
-def atmosphere_pa_from_bedd(bedd_json: Mapping[str, Any] | None) -> float:
-    """BEDD 文档 ⇒ 基准大气压（**Pa**）。
+def bedd_pressure_kpa(bedd_json: Mapping[str, Any] | None) -> float | None:
+    """BEDD 文档 ⇒ 气压（**kPa**）⇒ **没有则 `None`**（**不回落标准大气压**）。
 
-    ⚠️ **缺省一律回落标准大气压**（向后兼容）⇒ 下列情况都回落：
-
-    - `bedd_json` 是 `None` / 空；
-    - 没有「气象」分组 / 该分组不是 dict；
-    - 没有「气压」字段 / 不是数字 / 不可解析；
-    - 气压 **≤ 0**（非物理）。
+    ⚠️ **为什么要有这个「不回落」的读法**：`atmosphere_pa_from_bedd`
+    **一律回落标准大气压**（向后兼容）⇒ ⇒ ⇒ 读出来**分不清**
+    「项目填了 101.325」与「项目没填」⇒ ⇒ ⇒ **来源标记**（`PROJECT_BEDD`
+    vs `STANDARD`）就无从判断 ⇒ ⇒ ⇒ 本函数是**唯一的「有没有填」读法**。
 
     Args:
         bedd_json: `projects.bedd_json` 的内容（**嵌套**形状）。
 
     Returns:
-        基准大气压（Pa）。
+        气压 kPa；下列情况返回 `None`：`bedd_json` 为空 / 没有「气象」分组 /
+        该分组不是 dict / 没有「气压」字段 / 不是数字 / 气压 **≤ 0**（非物理）。
     """
     if not bedd_json:
-        return STANDARD_ATMOSPHERE_PA
+        return None
 
     # ⚠️ **批 M · 遗留-2**：**扁平**键（`{"meteorology.pressure": 90}`）是
     # **模板输入**（`project_templates.bedd_defaults_json`）的形状
@@ -147,18 +146,67 @@ def atmosphere_pa_from_bedd(bedd_json: Mapping[str, Any] | None) -> float:
 
     group = bedd_json.get(BEDD_PRESSURE_GROUP)
     if not isinstance(group, Mapping):
-        return STANDARD_ATMOSPHERE_PA
+        return None
 
     raw = group.get(BEDD_PRESSURE_FIELD)
     if raw is None or isinstance(raw, bool):
-        return STANDARD_ATMOSPHERE_PA
+        return None
     try:
         kpa = float(raw)
     except (TypeError, ValueError):
-        return STANDARD_ATMOSPHERE_PA
+        return None
     if kpa <= 0.0:
+        return None
+    return kpa
+
+
+def atmosphere_pa_from_bedd(bedd_json: Mapping[str, Any] | None) -> float:
+    """BEDD 文档 ⇒ 基准大气压（**Pa**）。
+
+    ⚠️ **缺省一律回落标准大气压**（向后兼容）⇒ 下列情况都回落：
+
+    - `bedd_json` 是 `None` / 空；
+    - 没有「气象」分组 / 该分组不是 dict；
+    - 没有「气压」字段 / 不是数字 / 不可解析；
+    - 气压 **≤ 0**（非物理）。
+
+    Args:
+        bedd_json: `projects.bedd_json` 的内容（**嵌套**形状）。
+
+    Returns:
+        基准大气压（Pa）。
+    """
+    kpa = bedd_pressure_kpa(bedd_json)
+    if kpa is None:
         return STANDARD_ATMOSPHERE_PA
     return kpa * PA_PER_KPA
+
+
+async def resolve_atmosphere_basis(
+    db: AsyncSession, project_id: uuid.UUID
+) -> tuple[float, str]:
+    """按项目取**基准大气压**（Pa）+ **来源**。
+
+    ⚠️ **批 O · TODO-268**：调用方（psychro 饱和水含量端点）需要知道
+    「这个基准是**项目填的**还是**回落的**」⇒ ⇒ ⇒ 光有 Pa **不够**
+    ⇒ ⇒ ⇒ 一次查询 ⇒ 同时给**值**和**来源**。
+
+    ⚠️ **一行查询**（`db.get(Project, ...)`）⇒ ⇒ ⇒ 批量路径必须**在循环外**
+    解析一次再传下去（否则 N+1）。
+    ⚠️ **项目不存在 ⇒ 回落标准大气压**（不抛错）⇒ ⇒ ⇒ 调用点不必再判存在性。
+
+    Returns:
+        `(基准 Pa, 来源)` —— 来源 ∈ `{"PROJECT_BEDD", "STANDARD"}`。
+    """
+    from app.models.project import Project
+
+    project = await db.get(Project, project_id)
+    if project is None:
+        return STANDARD_ATMOSPHERE_PA, "STANDARD"
+    kpa = bedd_pressure_kpa(project.bedd_json)
+    if kpa is None:
+        return STANDARD_ATMOSPHERE_PA, "STANDARD"
+    return kpa * PA_PER_KPA, "PROJECT_BEDD"
 
 
 async def resolve_atmosphere_pa(db: AsyncSession, project_id: uuid.UUID) -> float:
@@ -168,12 +216,8 @@ async def resolve_atmosphere_pa(db: AsyncSession, project_id: uuid.UUID) -> floa
     解析一次再传下去（否则 N+1）。
     ⚠️ **项目不存在 ⇒ 回落标准大气压**（不抛错）⇒ ⇒ ⇒ 调用点不必再判存在性。
     """
-    from app.models.project import Project
-
-    project = await db.get(Project, project_id)
-    if project is None:
-        return STANDARD_ATMOSPHERE_PA
-    return atmosphere_pa_from_bedd(project.bedd_json)
+    pa, _source = await resolve_atmosphere_basis(db, project_id)
+    return pa
 
 
 async def backfill_atmosphere_pa(db: AsyncSession) -> dict[str, int]:
@@ -260,6 +304,8 @@ __all__ = [
     "PA_PER_KPA",
     "atmosphere_pa_from_bedd",
     "backfill_atmosphere_pa",
+    "bedd_pressure_kpa",
+    "resolve_atmosphere_basis",
     "resolve_atmosphere_pa",
     "row_atmosphere_pa",
 ]

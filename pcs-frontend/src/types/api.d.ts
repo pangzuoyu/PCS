@@ -3861,6 +3861,10 @@ export interface paths {
          *     - D14 lru_cache(maxsize=4096)（service 层；同 (T, P, composition) 缓存命中）
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         *
+         *     ⚠️ **批 O · TODO-268**：**基准大气压**的优先级 = **显式 `pressure_kpa` >
+         *     项目 BEDD 气压 > 标准大气压 101325 Pa** ⇒ ⇒ ⇒ 响应回显
+         *     `atmosphere_pa` + `atmosphere_source`（批 N 的教训：可审计的数据必须可见）。
          */
         post: operations["calc_saturation_water_content_endpoint_api_v1_psychro_saturation_water_content_calculate_post"];
         delete?: never;
@@ -18316,7 +18320,10 @@ export interface components {
          *
          *     字段（按 SPEC §3.2.5 P6-PSY-001 §3.9.2 显式水含量）：
          *     - temperature_c: 干球温度 °C（SPEC 安全范围 -50~100°C；超界返 WARNING）
-         *     - pressure_kpa: 大气压力 kPa（默认海平面 101.325；> 0）
+         *     - pressure_kpa: 大气压力 kPa（⚠️ **批 O · TODO-268**：**可空** ⇒ 缺省 =
+         *       「按 `project_id` 取项目 BEDD 气压 ⇒ 再回落标准大气压 101.325」；> 0）
+         *     - project_id: 项目 id（⚠️ **批 O · TODO-268**：给了就取**项目 BEDD 气压**
+         *       ⇒ 无权访问 ⇒ 404）
          *     - acidic_gas_composition: 酸性气摩尔分率 dict（None → 无校正；ISO 18453
          *       简式校正仅在 CO2+H2S > 40 mol% 时触发）
          *     - units: 单位制（"METRIC" 公制 SI / "IMPERIAL" 英制；不影响算法，仅标注）
@@ -18329,10 +18336,14 @@ export interface components {
             temperature_c: number;
             /**
              * Pressure Kpa
-             * @description 大气压力 kPa（默认海平面 101.325；> 0；超出 CoolProp 上限 ~100 atm 返 WARNING）
-             * @default 101.325
+             * @description 大气压力 kPa（⚠️ 缺省 = **未指定** ⇒ 取 `project_id` 的项目 BEDD 气压 ⇒ 再回落标准大气压 101.325；> 0；超出 CoolProp 上限 ~100 atm 返 WARNING）
              */
-            pressure_kpa: number;
+            pressure_kpa?: number | null;
+            /**
+             * Project Id
+             * @description 项目 id（⚠️ 给了就取**该项目 BEDD 的气象·气压**作基准；无权访问 ⇒ 404「Project not found」⇒ 与「不存在」逐字同形）
+             */
+            project_id?: string | null;
             /**
              * Acidic Gas Composition
              * @description 酸性气摩尔分率 dict（如 {"CO2": 0.30, "H2S": 0.20}）；None → 无校正；ISO 18453 简式校正仅在 CO2+H2S > 40 mol% 时触发
@@ -18361,6 +18372,9 @@ export interface components {
          *     - acidic_gas_correction_applied: True/False（CO2+H2S > 40 mol%）
          *     - acidic_gas_correction_factor: ISO 18453 简式校正系数（默认 1.0）
          *     - formula_ref: 公式溯源标记 "ASHRAE_RP-1845_CoolProp"
+         *     - atmosphere_pa: ⚠️ **批 O · TODO-268** —— 本次计算**实际用的基准大气压**（Pa）
+         *     - atmosphere_source: ⚠️ **批 O · TODO-268** —— 基准的**来源**
+         *       （REQUEST 显式给 / PROJECT_BEDD 项目 BEDD / STANDARD 标准大气压回落）
          */
         SaturationWaterContentResponse: {
             /**
@@ -18408,6 +18422,16 @@ export interface components {
              * @description 公式溯源标记（ASHRAE_RP-1845_CoolProp）
              */
             formula_ref: string;
+            /**
+             * Atmosphere Pa
+             * @description ⚠️ 本次计算**实际用的基准大气压**（Pa）（批 O · TODO-268：显式 pressure_kpa > 项目 BEDD > 标准 101325）
+             */
+            atmosphere_pa: number;
+            /**
+             * Atmosphere Source
+             * @description 基准来源（REQUEST = 请求显式给的 pressure_kpa · PROJECT_BEDD = 取自项目 BEDD 气象·气压 · STANDARD = 回落标准大气压 101325 Pa）
+             */
+            atmosphere_source: string;
         };
         /**
          * SectionCalcRequest

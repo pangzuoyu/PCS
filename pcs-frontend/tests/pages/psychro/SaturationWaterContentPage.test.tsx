@@ -10,7 +10,10 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 
 import { SaturationWaterContentPage } from '../../../src/pages/psychro/SaturationWaterContentPage';
-import type { SaturationWaterContentResponse } from '../../../src/types/psychro';
+import type {
+  SaturationWaterContentRequest,
+  SaturationWaterContentResponse,
+} from '../../../src/types/psychro';
 
 const okResponse: SaturationWaterContentResponse = {
   saturation_w_kg_kg: 0.0201,
@@ -22,6 +25,8 @@ const okResponse: SaturationWaterContentResponse = {
   acidic_gas_correction_applied: false,
   acidic_gas_correction_factor: 1.0,
   formula_ref: 'ASHRAE_RP-1845_CoolProp',
+  atmosphere_pa: 101325,
+  atmosphere_source: 'STANDARD',
 };
 
 describe('SaturationWaterContentPage — 渲染 (P6-5 前端补课)', () => {
@@ -70,5 +75,82 @@ describe('SaturationWaterContentPage — 计算路径', () => {
     );
     fireEvent.click(screen.getByTestId('saturation-w-calculate'));
     expect(screen.getByTestId('saturation-w-error').textContent).toContain('压力必须 > 0');
+  });
+});
+
+/**
+ * ⚠️ **批 O · TODO-268**：基准大气压可改取**项目 BEDD 的气象·气压**。
+ *
+ * 契约：**显式 > 项目** ⇒ 勾上「用项目 BEDD 基准气压」⇒ 请求**不带**
+ * `pressure_kpa`、**带** `project_id` ⇒ 后端回落项目基准。
+ */
+describe('SaturationWaterContentPage — 项目 BEDD 基准（批 O · TODO-268）', () => {
+  it('不勾 ⇒ 请求带 pressure_kpa（显式）且不带 project_id', () => {
+    let captured: SaturationWaterContentRequest | null = null;
+    render(
+      <SaturationWaterContentPage
+        projectId="proj-1"
+        onCalculate={(req) => {
+          captured = req;
+          return okResponse;
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('saturation-w-calculate'));
+    expect(captured).not.toBeNull();
+    expect(captured!.pressure_kpa).toBe(101.325);
+    expect(captured!.project_id).toBeUndefined();
+  });
+
+  it('勾上 ⇒ 请求带 project_id 且**不带** pressure_kpa', () => {
+    let captured: SaturationWaterContentRequest | null = null;
+    render(
+      <SaturationWaterContentPage
+        projectId="proj-1"
+        onCalculate={(req) => {
+          captured = req;
+          return okResponse;
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('saturation-w-use-project'));
+    fireEvent.click(screen.getByTestId('saturation-w-calculate'));
+    expect(captured).not.toBeNull();
+    expect(captured!.project_id).toBe('proj-1');
+    expect(captured!.pressure_kpa).toBeUndefined();
+  });
+
+  it('勾上但没有项目 ⇒ 报错且不发请求', () => {
+    let called = false;
+    render(
+      <SaturationWaterContentPage
+        projectId={null}
+        onCalculate={() => {
+          called = true;
+          return okResponse;
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('saturation-w-use-project'));
+    fireEvent.click(screen.getByTestId('saturation-w-calculate'));
+    expect(called).toBe(false);
+    expect(screen.getByTestId('saturation-w-error').textContent).toContain('请先在顶栏选择项目');
+  });
+
+  it('结果卡显示**生效基准**与来源', () => {
+    render(
+      <SaturationWaterContentPage
+        onCalculate={() => ({
+          ...okResponse,
+          atmosphere_pa: 90000,
+          atmosphere_source: 'PROJECT_BEDD',
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('saturation-w-calculate'));
+    expect(screen.getByTestId('saturation-w-basis').textContent).toContain('90.000');
+    expect(screen.getByTestId('saturation-w-basis-source').textContent).toContain(
+      '项目 BEDD 气象·气压',
+    );
   });
 });
