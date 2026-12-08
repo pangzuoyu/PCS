@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 188 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 189 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（55 条）⇒ ⇒ **已关闭**的 188 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（55 条）⇒ ⇒ **已关闭**的 189 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -80,8 +80,8 @@
 | `TODO-224` | 🔴 | **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** |
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
-| `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈44k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈20k token（先于批 J 已存在）|
-| `TODO-269` | 🟡 | 「计算端点**钉不钉基准**」是**未裁决的产品语义** ⇒ ⇒ ⇒ 纯计算端点不落库 ⇒ 改 BEDD 气压 ⇒ 同一项目两次算出的基准不同（批 O 登记）|
+| `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈44k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈20k token |
+| `TODO-270` | 🟡 | merkel 端点**仍未接前端**（独立新页面 + 契约补 `atmosphere_source`） |
 
 
 
@@ -1785,79 +1785,59 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ---
 
+
+
 ## 🟡 批 K（2026-12-08）落地后的残余
 
 > 批 K = 解决批 J 的 7 条残余（`docs/superpowers/plans/2026-12-08-batch-k-residuals.md`）
 > ⇒ 下面 4 条是**批 K 落地时实测出来的**、**不在**批 J 那 7 条里的问题。
 
-### TODO-268: psychro 饱和水含量端点/页面**不接项目 BEDD 基准** 🟢
-
-**来源**：2026-12-08 · 批 N（关闭 TODO-267 时的**附带发现**）
-
-**现状**：`POST /psychro/saturation-water-content/calculate` 的 `pressure_kpa`
-由**客户端**给（缺省 **101.325**）⇒ ⇒ ⇒ 前端 `SaturationWaterContentPage.tsx`
-也是**手填**（默认 101.325）⇒ ⇒ ⇒ **不读项目 BEDD 的 `meteorology.pressure`**
-⇒ ⇒ ⇒ 与批 L 裁决 L-D1「基准大气压接项目 BEDD」**口径不一致**
-（批 L 只接了**压力单位换算**的 8 个边界 · 饱和水含量这条**没接**）。
-
-**为什么现在才发现**：这条端点是**纯计算**（不写 DB）⇒ ⇒ ⇒
-批 L 改「换算」时它**没被波及** ⇒ ⇒ ⇒ 一路漏到批 N 查「零调用方」才看见。
-
-**要做的**（独立批次）：① 请求加**可选** `project_id` ⇒ ⇒ ⇒
-`pressure_kpa` 缺省时从项目 BEDD 取（回落标准）② 前端页面加「取项目基准」入口
-③ ⚠️ **契约变更** ⇒ ⇒ ⇒ 要滚 baseline。
-
-**归属**：**独立批次**（契约变更）
-
 ---
 
-### TODO-269: 「计算端点**钉不钉基准**」是**未裁决的产品语义** 🟡
+## 🟡 批 R（2026-12-08）待办
 
-**来源**：2026-12-08 · 批 O 的未决项 3（批 O 关闭 TODO-268 时留下）
+### TODO-270: merkel 端点**仍未接前端**（独立新页面 + 契约补 `atmosphere_source`）🟡
 
-**现状**：批 M 给**落库**的行加了基准快照列（`streams.atmosphere_pa`）⇒ ⇒ ⇒
-**写入时钉死** ⇒ ⇒ ⇒ 改项目 BEDD 气压**不影响**已落库的行。
-但**纯计算端点**（psychro 饱和水含量 / merkel）**不落库** ⇒ ⇒ ⇒
-基准是**当次计算的输入** ⇒ ⇒ ⇒ 改 BEDD 气压 ⇒ ⇒ ⇒ **同一项目两次算出来的基准不同**
-⇒ ⇒ ⇒ 与批 M 的「行级快照」**语义不同**。
+**来源**：2026-12-08 · 批 P 的未决项（批 N 只给了 API）
 
-⚠️ 批 O 的处置 = 响应回显 `atmosphere_pa` + `atmosphere_source`
-（`REQUEST` / `PROJECT_BEDD` / `STANDARD`）⇒ ⇒ ⇒ **让用户看出**这次算的是哪个基准。
+**现状（实测）**：
+- 批 N 新增 `POST /api/v1/cool-tower/merkel` ⇒ **响应有 `atmosphere_pa`（Pa）**
+  ⇒ ⇒ ⇒ **无 `atmosphere_source`**（而 `resolve_atmosphere_basis` **现成**返回 `(pa, source)`
+  ⇒ ⇒ ⇒ 源 ∈ `PROJECT_BEDD` / `STANDARD`）⇒ ⇒ ⇒ 「这次算的是哪个基准」**用户看不见**。
+- 前端**无**冷却塔计算页 ⇒ ⇒ ⇒ 冷却塔结果页**不调用**它 ⇒ ⇒ ⇒
+  `merkel_integral`（积分）**仍是客户端手填的值** ⇒ ⇒ ⇒ **没有落库路径**。
 
-**⚠️ 实测（本条登记时的前提 —— 动手前先量）**：
+**用户裁决（2026-12-08）**：**独立新页面**（不是并进别页）· **契约补 `atmosphere_source`**。
 
-| 项 | 实测 |
-|---|---|
-| 饱和水含量的结果会落库吗 | ⚠️ `PsychroResult` ORM **有** `SATURATION_W_CALC` 的业务列 ⇒ 但**前端零调用方**：MSW **无** `POST /psychro/results` handler · `psychroApi` **不暴露** create ⇒ ⇒ ⇒ **落库路径今天没人走** |
-| 那「钉死」钉在哪 | `psychro_results` **没有** `atmosphere_pa` 列 ⇒ ⇒ ⇒ 要钉 = **加列 + 新迁移**（`p10_015`）+ ORM + 基线 + 前端类型 |
-| 收益 | **当前 = 0**（没有行可钉）⇒ ⇒ ⇒ 现在改 = 给**没人走的路**加迁移 |
+**要做的（批 R）**：
+① 后端 `app/api/v1/cool_tower.py::calculate_merkel` 改用 `resolve_atmosphere_basis`
+   ⇒ `MerkelResponse.atmosphere_source: str` ⇒ ⇒ ⇒ **滚 baseline** + 前端类型；
+② 前端 `src/api/coolTower.ts`（新建）· `src/pages/cool_tower/MerkelPage.tsx`
+   （t1/t2/ia/L/G + 项目选择 ⇒ 显示 `KaV/L` · 气压换算 **kPa**（响应是 Pa）·
+   `atmosphere_source` · `formula_ref` · 422 `MERKEL_INPUT_ERROR` 走既有错误提示）；
+③ 路由 `src/App.tsx` · wrapper `src/pages/routeWrappers.tsx` · 菜单 `src/layouts/MainLayout.tsx`；
+④ 类型**只能** `export type … = components['schemas'][…]`（**手写 `interface` 会红**）；
+⑤ MSW handler ⇒ **同步改** `tests/mocks/handlers.test.ts` 的**精确等式清单**；
+⑥ 页面测试（照 `SaturationWaterContentPage.test.tsx` 8 例）。
 
-**要做的（**须先写计划 + 用户批准** —— 属产品语义裁决）**：
-① 裁决「计算端点是否需要行级基准快照」⇒ 候选 **A** = **不钉**（现状 + 回显来源，
-与批 M 的行级快照**语义分开**，写进手册）· 候选 **B** = **钉**
-（`psychro_results` 加 `atmosphere_pa` 列 ⇒ ⇒ ⇒ **新迁移** ⇒ ⇒ ⇒ 要滚 baseline
-+ 前端类型 ⇒ ⇒ ⇒ **且先把落库接线做出来**，否则钉了没人用）
-· 候选 **C** = **只在计算时把基准写进 `input_json`**（不加列 ⇒ 零迁移，
-但**不可索引**、不可审计查询）。
-
-**归属**：**待用户裁决**（本批**只登记**，不动手）。
+**归属**：**批 R**（独立批次 · 前端接线 + 契约变更）
 
 ---
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（188 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（189 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
-| `TODO-260` | 压力换算写死**标准大气压 101325 Pa** ⇒ ⇒ ⇒ **不读**站点气压 ⇒ ⇒ ⇒ 现场大气压 ≠ 标准时有偏差 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 L · **用户裁决 L-D1 = 接项目 BEDD 气压**）· ① **新模块 `app/services/atmosphere.py`**（`atmosphere_pa_from_bedd` 纯函数 + `resolve_atmosphere_pa` 一行查询）⇒ 来源 = `bedd_json["meteorology"]["pressure"]`（**嵌套** · kPa）⇒ ⚠️ **扁平形状取不到** ⇒ **缺省 = 标准大气压**（老项目逐字不变）· ② `pressure_unit.py` 的 3 个换算函数加 **keyword-only** `atmosphere_pa`（缺省 = 标准 ⇒ 向后兼容）· ③ **8 个换算边界**接入（导入预览 ×2 · 流 create/update ×2 · 状态点 ×2 · `streams.py` · 管道读取 + 管道落库）· ④ 批量路径**解析一次**（`atmosphere_pa: float | None = None` ⇒ `None` 才查库）⇒ **防 N+1** · ⑤ 测试 **+19 例**（形状 / 回落 11 种 / DB 3 / **端到端 2**（同一 `press=99.9 MPaG` 在 90 kPa-BEDD 项目**不越界**、无 BEDD 项目**越界**）· **N+1 棘轮**）⇒ ⇒ ⇒ **变异自证**（恒返回标准 ⇒ 3 例红 · 去掉批量透传 ⇒ N+1 例红）· ⑥ ⚠️ **固有风险只登记**（基准事后可改 ⇒ 历史含义漂移）⇒ **TODO-264** | 2026-12-08 |
+| `TODO-260` | 压力换算写死**标准大气压 101325 Pa** ⇒ ⇒ ⇒ **不读**站点气压 ⇒ ⇒ ⇒ 现场大气压 ≠ 标准时有偏差 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 L · **用户裁决 L-D1 = 接项目 BEDD 气压**）· ① **新模块 `app/services/atmosphere.py`**（`atmosphere_pa_from_bedd` 纯函数 + `resolve_atmosphere_pa` 一行查询）⇒ 来源 = `bedd_json["meteorology"]["pressure"]`（**嵌套** · kPa）⇒ ⚠️ **扁平形状取不到** ⇒ **缺省 = 标准大气压**（老项目逐字不变）· ② `pressure_unit.py` 的 3 个换算函数加 **keyword-only** `atmosphere_pa`（缺省 = 标准 ⇒ 向后兼容）· ③ **8 个换算边界**接入（导入预览 ×2 · 流 create/update ×2 · 状态点 ×2 · `streams.py` · 管道读取 + 管道落库）· ④ 批量路径**解析一次**（`atmosphere_pa: float|None = None` ⇒ `None` 才查库）⇒ **防 N+1** · ⑤ 测试 **+19 例**（形状 / 回落 11 种 / DB 3 / **端到端 2**（同一 `press=99.9 MPaG` 在 90 kPa-BEDD 项目**不越界**、无 BEDD 项目**越界**）· **N+1 棘轮**）⇒ ⇒ ⇒ **变异自证**（恒返回标准 ⇒ 3 例红 · 去掉批量透传 ⇒ N+1 例红）· ⑥ ⚠️ **固有风险只登记**（基准事后可改 ⇒ 历史含义漂移）⇒ **TODO-264** | 2026-12-08 |
 | `TODO-261` | **K-1 改了 API 语义**（手填 `press` 从「按 kPa 折算」改成「MPaG 原样」）⇒ ⇒ ⇒ **存量调用方**会撞 ⇒ ⇒ ⇒ 须发变更说明 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 L · **用户裁决 L-D3 = 加单位提示**）· ① **变更说明**落 `docs/PCS-NOTE-批L-压力基准大气压与相态词表-2026-12-08.md` §3.1（变更前/后对照 + 为什么这是**契约修复**）· ② **手册** §3.2.1（`press` = MPaG 表压 · 1 MPaG = 1000 kPa 表压 · **别填 kPa** · 表压 vs 绝对压力 · Excel 两列口径不同）· ③ **当场提示**：SIM-V03 消息末尾追加 `PRESSURE_UNIT_HINT`（模块级常量）⇒「单位是 MPaG，kPa 请 ÷1000」⇒ ⇒ ⇒ **用户撞墙那一刻就知道怎么改** · ④ 测试 **+4 例**（服务层 3 + API 端到端 1）⇒ ⇒ ⇒ **变异自证**（去掉提示 ⇒ 3 例红） | 2026-12-08 |
 | `TODO-262` | **6 个路由各有一份 `_to_http` 副本**用 `message=str(err)` ⇒ ⇒ ⇒ core 风格 `PcsError` 的**消息丢失**（批 K 只修了 `streams.py` 那份）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 L）· ⚠️ **实测副本是 16 处，不是 6 处**（台账的「6」来自 `grep "message=str(err)"` 的**字面命中** ⇒ 另 **10 份**是多行写法）· ① **止血**（一处修 ⇒ 全网生效）：`app/core/errors.py::PcsError.__str__` 回落 `self.message`（`PcsError` 的**权威字段`）⇒ ⇒ ⇒ core 风格 `args` 为空 ⇒ 默认 `str()` = **""** ⇒ 消息被抹掉 ⇒ ⇒ ⇒ 用户收到 `{"code": "SIM_IMPORT_BLOCKED", "message": ""}` ⇒ ⇒ ⇒ **闸拦住了却不告诉用户为什么拦** ⇒ ⇒ ⇒ service 风格行为**逐字不变**· ② **收敛**：`app/api/v1/_errors.py::to_http_error(err, *, default_code, default_status)`（消息取 `err.message` 再回落 `str(err)`）⇒ **15 个路由**删本地副本 ⇒ 改**别名导入** `from app.api.v1._errors import to_http_error as _to_http` ⇒ ⇒ ⇒ **~91 个调用点零改动**；`cost_est.py` 保留**薄包装**（自己的默认码）· ③ 测试 **+42 例**（含 **AST 棘轮**「只剩一份定义」+ 「每个路由模块都用共享件」+ 端到端信封）⇒ ⇒ ⇒ **变异自证 5 处实测全红** | 2026-12-08 |
 | `TODO-263` | Excel `Phase` 列的**合法取值词表没有任何文档列举**（含 MIXED / 中文写法是否合法）⇒ ⇒ ⇒ 批 K 在代码里归一 L/V/S，但**词表本身**待产品口径 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 L · **用户裁决 L-D2 = 额外允许中文**）· ① **新模块 `app/services/phase_vocab.py`** = **唯一**词表（`L/V/S` + `LIQUID/VAPOR/SOLID` + **中文 气相/液相/固相** ⇒ 映射到 `StreamPhase` 的词）⇒ 解析层与落库层**共用** ⇒ ⇒ ⇒ **不再漂移**（批 K 的 bug-2307 就是两层漂移的产物）· ② **`M`/`MIXED` 故意不在词表内**（Excel **没有两相组成列** ⇒ 混相无法用 Excel 表达 ⇒ 显式报错 ⇒ **不静默丢**）⇒ 显式记在 `OUT_OF_VOCABULARY_KNOWN` ⇒ **免得后人顺手补上**· ③ 两层**策略有意不同**（解析层认不出 ⇒ **原样保留** ⇒ 落库层记 `raw_phase`；落库层认不出 ⇒ `None` + `raw_phase` + 警告）⇒ ⚠️ **中文必须在解析层就归一** ⇒ 否则 `raw_phase` 里会出现「其实合法」的值 · ④ **文档列举**：手册 §3.2.2 + NOTE §4 + Excel 模板「模板信息」sheet 新增 `phase_vocabulary` 行 · ⑤ 测试 **+49 例**（含 **AST 静态棘轮**「`excel_parser` 不得再持有自己的表」+ 「`_phase_norm` 必须委托 `phase_vocab`」）⇒ ⇒ ⇒ **变异自证 3 处实测全红**（删中文 10 红 · 塞回本地表 1 红 · 停止委托 5 红） | 2026-12-08 |
-| `TODO-265` | 基准大气压**快照列不暴露到 API** ⇒ ⇒ ⇒ 用户看不到每行基准（批 M · 刻意不改契约的代价）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 N**）· ① `StreamResponse.atmosphere_pa` + `StreamStatePointResponse.atmosphere_pa`（**可选 · 可空** ⇒ 存量 `NULL` 行**不会 500**）⇒ ② ⚠️ **零业务代码改动** —— 响应 dict 早就按 ORM 列全量塞了 ⇒ 只要 schema 声明字段就透出 ③ **滚 baseline**（`openapi.json` + `openapi-baseline.json` + 前端 `openapi.snapshot.json` / `api.d.ts`）④ 前端物流列表加「**基准 (kPa)**」列（`null` ⇒ 「—」= **未钉死**，不是「标准大气压」）+ CSV 导出同列（屏幕与导出一致）⑤ 测试 **+5 例**（物流详情/列表/状态点 + 契约棘轮「**不得必填**」）| 2026-12-08 |
-| `TODO-266` | 改 BEDD 气压后项目内会有「**两种基准的行**」⇒ ⇒ ⇒ 语义选择题（批 M · 每行自解释 vs 禁止改气压）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 N** · **裁决 = 可接受**（现状即设计））· ① 理由：候选②「禁止改 BEDD 气压」= **限制用户**（错值永远改不掉）+ 有存量后锁死 ⇒ ⇒ ⇒ **须先写计划 + 用户批准** ⇒ 本批**不做**；快照语义（候选① · 批 M）= 每行自解释 · 可审计 ② **可见性**由 TODO-265 提供 ⇒ ⇒ ⇒ 「两种基准并存」不再是暗事（用户能看出「这行的基准 ≠ 项目当前基准」）③ `app/services/atmosphere.py` docstring 改写「⚠️ 批 M 的残留」⇒ 记「**已裁决：接受并存**」+ 反向改动 = 候选② ④ 手册加一节「每行基准」| 2026-12-08 |
-| `TODO-267` | `calc_merkel_kav_l` / flash saturation helpers **零生产调用方** ⇒ ⇒ ⇒ 参数化是**为将来接线**（批 M）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 N** · **接线**）· ① ⚠️ **实测平反 flash 三个 helper**：「零生产调用方」是**设计意图**（模块 docstring 明写「供 psychro 单元测试引用」+ **V1.2 D2 接口冻结**）⇒ 且**生产路径已有**（psychro 自己的 `saturation_water_content_service`）⇒ ⇒ ⇒ 接进生产 = **造第二条重复路径** ⇒ ❌ **不接** ⇒ 改为在 docstring 里**明确标注**「stub · P6-18 之前 · 无生产调用方是设计意图」② ✅ **merkel 真接线**：新增 `POST /api/v1/cool-tower/merkel`（`MerkelRequest` / `MerkelResponse`）⇒ **基准大气压取项目 BEDD 气压**（`resolve_atmosphere_pa`）⇒ 响应回显 `atmosphere_pa` ⇒ ⇒ ⇒ `calc_merkel_kav_l` **有了生产调用方** ③ 测试 **+5 例**（端点 200 / **非标准基准 ⇒ 结果不同** / 422 / 401 / 契约里有这个端点）④ ⚠️ **台账里「Excel 饱和水含量」是误写** —— 全仓**没有**饱和水含量的 Excel 导出（只有 heat 的 HTRI Excel 解析）⇒ 不追 ⑤ 附带登记 **TODO-268**（psychro 饱和水含量端点/页面不接项目 BEDD 基准）| 2026-12-08 |
-| `TODO-268` | psychro 饱和水含量端点/页面**不接项目 BEDD 基准** ⇒ ⇒ ⇒ 用户手填气压（默认 101.325）⇒ ⇒ ⇒ 与「基准接项目 BEDD」的批 L 口径不一致（批 N 登记）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 O** · **接线**）· ① 请求加**可选** `project_id` + `pressure_kpa` 改成**可选可空**（`float | None = None`）⇒ **优先级 = 显式 `pressure_kpa` > 项目 BEDD > 标准 101.325**（⚠️ **老调用方不传 ⇒ 结果逐字不变**）· ② 响应回显 `atmosphere_pa`（Pa）+ `atmosphere_source`（`REQUEST` / `PROJECT_BEDD` / `STANDARD`）⇒ 批 N 的教训（可审计的数据必须接口层可见）· ③ **传了 `project_id` ⇒ 一律走项目守卫**（无权 404「Project not found」）⇒ 否则本端点会变成**项目存在性探测器**· ④ `app/services/atmosphere.py` 加 `bedd_pressure_kpa`（**不回落标准** ⇒ 能分辨「项目填没填」）+ `resolve_atmosphere_basis`（`(Pa, 来源)`）⇒ `resolve_atmosphere_pa` 改为委托（既有调用方零影响）· ⑤ 前端加「**用项目 BEDD 基准气压**」勾选框（勾 ⇒ 不发 `pressure_kpa`、发 `project_id`）+ 结果卡显示**生效基准**与来源· ⑥ 测试 **后端 +8**（默认 / 显式 / 项目 BEDD / 无气压回落 / **显式压过项目** / **无权 404**（⚠️ 用 `strict_client` —— `client` fixture 把守卫 mock 成永远 True ⇒ 守卫测试**恒绿**）/ 授权 200 / 契约棘轮「`pressure_kpa` **不得必填**」）**前端 +4**（请求形状 ×2 · 无项目报错 · 显示生效基准）⇒ ⇒ ⇒ **变异自证 4 处实测全红**· ⑦ **零迁移**（纯计算端点 ⇒ 基准是**当次计算的输入**，不是**行的属性** ⇒ 不需要快照列）· ⑧ ⚠️ **登记**：批 N 的 merkel 端点**缺一条真守卫用例**（它的 200 用例走 `client` ⇒ 守卫被 mock）| 2026-12-08 |
+| `TODO-265` | 基准大气压**快照列不暴露到 API** ⇒ ⇒ ⇒ 用户看不到每行基准（批 M · 刻意不改契约的代价）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 N**）· ① `StreamResponse.atmosphere_pa` + `StreamStatePointResponse.atmosphere_pa`（**可选 · 可空** ⇒ 存量 `NULL` 行**不会 500**）⇒ ② ⚠️ **零业务代码改动** —— 响应 dict 早就按 ORM 列全量塞了 ⇒ 只要 schema 声明字段就透出 ③ **滚 baseline**（`openapi.json` + `openapi-baseline.json` + 前端 `openapi.snapshot.json` / `api.d.ts`）④ 前端物流列表加「**基准 (kPa)**」列（`null` ⇒ 「—」= **未钉死**，不是「标准大气压」）+ CSV 导出同列（屏幕与导出一致）⑤ 测试 **+5 例**（物流详情/列表/状态点 + 契约棘轮「**不得必填**」） | 2026-12-08 |
+| `TODO-266` | 改 BEDD 气压后项目内会有「**两种基准的行**」⇒ ⇒ ⇒ 语义选择题（批 M · 每行自解释 vs 禁止改气压）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 N** · **裁决 = 可接受**（现状即设计））· ① 理由：候选②「禁止改 BEDD 气压」= **限制用户**（错值永远改不掉）+ 有存量后锁死 ⇒ ⇒ ⇒ **须先写计划 + 用户批准** ⇒ 本批**不做**；快照语义（候选① · 批 M）= 每行自解释 · 可审计 ② **可见性**由 TODO-265 提供 ⇒ ⇒ ⇒ 「两种基准并存」不再是暗事（用户能看出「这行的基准 ≠ 项目当前基准」）③ `app/services/atmosphere.py` docstring 改写「⚠️ 批 M 的残留」⇒ 记「**已裁决：接受并存**」+ 反向改动 = 候选② ④ 手册加一节「每行基准」 | 2026-12-08 |
+| `TODO-267` | `calc_merkel_kav_l` / flash saturation helpers **零生产调用方** ⇒ ⇒ ⇒ 参数化是**为将来接线**（批 M）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 N** · **接线**）· ① ⚠️ **实测平反 flash 三个 helper**：「零生产调用方」是**设计意图**（模块 docstring 明写「供 psychro 单元测试引用」+ **V1.2 D2 接口冻结**）⇒ 且**生产路径已有**（psychro 自己的 `saturation_water_content_service`）⇒ ⇒ ⇒ 接进生产 = **造第二条重复路径** ⇒ ❌ **不接** ⇒ 改为在 docstring 里**明确标注**「stub · P6-18 之前 · 无生产调用方是设计意图」② ✅ **merkel 真接线**：新增 `POST /api/v1/cool-tower/merkel`（`MerkelRequest` / `MerkelResponse`）⇒ **基准大气压取项目 BEDD 气压**（`resolve_atmosphere_pa`）⇒ 响应回显 `atmosphere_pa` ⇒ ⇒ ⇒ `calc_merkel_kav_l` **有了生产调用方** ③ 测试 **+5 例**（端点 200 / **非标准基准 ⇒ 结果不同** / 422 / 401 / 契约里有这个端点）④ ⚠️ **台账里「Excel 饱和水含量」是误写** —— 全仓**没有**饱和水含量的 Excel 导出（只有 heat 的 HTRI Excel 解析）⇒ 不追 ⑤ 附带登记 **TODO-268**（psychro 饱和水含量端点/页面不接项目 BEDD 基准） | 2026-12-08 |
+| `TODO-268` | psychro 饱和水含量端点/页面**不接项目 BEDD 基准** ⇒ ⇒ ⇒ 用户手填气压（默认 101.325）⇒ ⇒ ⇒ 与「基准接项目 BEDD」的批 L 口径不一致（批 N 登记）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 O** · **接线**）· ① 请求加**可选** `project_id` + `pressure_kpa` 改成**可选可空**（`float|None = None`）⇒ **优先级 = 显式 `pressure_kpa` > 项目 BEDD > 标准 101.325**（⚠️ **老调用方不传 ⇒ 结果逐字不变**）· ② 响应回显 `atmosphere_pa`（Pa）+ `atmosphere_source`（`REQUEST` / `PROJECT_BEDD` / `STANDARD`）⇒ 批 N 的教训（可审计的数据必须接口层可见）· ③ **传了 `project_id` ⇒ 一律走项目守卫**（无权 404「Project not found」）⇒ 否则本端点会变成**项目存在性探测器**· ④ `app/services/atmosphere.py` 加 `bedd_pressure_kpa`（**不回落标准** ⇒ 能分辨「项目填没填」）+ `resolve_atmosphere_basis`（`(Pa, 来源)`）⇒ `resolve_atmosphere_pa` 改为委托（既有调用方零影响）· ⑤ 前端加「**用项目 BEDD 基准气压**」勾选框（勾 ⇒ 不发 `pressure_kpa`、发 `project_id`）+ 结果卡显示**生效基准**与来源· ⑥ 测试 **后端 +8**（默认 / 显式 / 项目 BEDD / 无气压回落 / **显式压过项目** / **无权 404**（⚠️ 用 `strict_client` —— `client` fixture 把守卫 mock 成永远 True ⇒ 守卫测试**恒绿**）/ 授权 200 / 契约棘轮「`pressure_kpa` **不得必填**」）**前端 +4**（请求形状 ×2 · 无项目报错 · 显示生效基准）⇒ ⇒ ⇒ **变异自证 4 处实测全红**· ⑦ **零迁移**（纯计算端点 ⇒ 基准是**当次计算的输入**，不是**行的属性** ⇒ 不需要快照列）· ⑧ ⚠️ **登记**：批 N 的 merkel 端点**缺一条真守卫用例**（它的 200 用例走 `client` ⇒ 守卫被 mock） | 2026-12-08 |
 | `TODO-264` | 基准大气压**事后可改** ⇒ ⇒ ⇒ 历史存量 `MPaG` 的**含义静默漂移**（同一个数在改之前/之后代表不同的绝对压力）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 M** · **候选①「写入时钉死基准」**）· ① **快照列** `atmosphere_pa`（Float · nullable）落 `streams` + `stream_state_points`（迁移 `p10_014`）⇒ `NULL` = 未钉死（存量行）⇒ 读时回落项目当前基准 ⇒ **零行为变化**· ② ⚠️ **迁移只加列、不回填**（迁移不能 import app 代码）⇒ 回填 = **独立幂等脚本** `scripts/backfill_atmosphere_pa.py` ⇒ ⇒ ⇒ **每环境上线前跑一次**（`docs/deploy-prerequisites.md` ⑤）· ③ **写路径钉死**：create / update（**`press` 变了才重钉**）· 状态点 ×2 · 出口流 · 管道链 ⇒ ④ **读路径**唯一读法 = `row_atmosphere_pa(row, fallback)` ⇒ ⑤ **基准沿物流链继承**（状态点继承父物流 · 出口继承源流 · 管道链用源流）⇒ ⇒ ⇒ 同一条链上不出现两个基准· ⑥ **导入预览条目带 `atmosphere_pa`** ⇒ 提交按**预览时的基准**落库（顺带闭批 L 遗留 #2）· ⑦ ⚠️ **加列不碰任何 hash**（`streams` / `stream_state_points` 的 `record_hash` **恒为空串** · `compute_record_hash` 只用于 7 张计算结果表）⇒ ⇒ ⇒ 409 编辑锁 / 签署基线**不受影响**· ⑧ 测试 **+28 例**（`tests/services/test_atmosphere_snapshot.py` 15 + `tests/alembic/test_p10_014_streams_atmosphere_pa.py` 10 + `tests/services/cool_tower/test_merkel.py` 3）⇒ ⇒ ⇒ **变异自证 11 处实测全红**· ⑨ **快照列刻意不暴露到 API** ⇒ **契约零变化** ⇒ 不滚 baseline · 前端零改动 ⇒ ⇒ ⇒ **代价 = 用户看不到每行基准** ⇒ 登记 `TODO-265` · 改 BEDD 气压后「两种基准的行」⇒ 登记 `TODO-266` · merkel / flash helpers 零生产调用方 ⇒ 登记 `TODO-267` | 2026-12-08 |
 | `TODO-255` | **规格已定 · 实现债**：PCS **无字母版**（A/B/C）产出者 ⇒ ⇒ ⇒ SUP-004 §3.1 已有词表，缺的是**产出器** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 I）· ① **新模块 `app/services/revision_sequence.py`**（**纯函数** · 零 `app.*` import ⇒ 不触分层棘轮）⇒ `parse_rev` / `next_rev` / 目的分类（`ALPHA_PURPOSES` 4 值 · `FORMAL_PURPOSES` 6 值 · `AS_BUILT` / `INFORMATION_ONLY` / `VOID`）⇒ `deliverable_service._next_rev` 改为**委托**⇒ ⇒ ⇒ 产出 `A`/`B`/`C`… · `1A` · `1-INFO` · `1R` · 正式段按**全部历史行的数字高水位 + 1** ⇒ ⇒ ⇒ ② ⚠️ **`'0'` 是「草稿位」不是 rev** ⇒ 开发段首版是 `A`（**不是** `0A`）⇒ SUP-004 §3.2 的「0 → 0A」形状在 PCS 里**不可达**（裁决 D-3）⇒ ③ **项目级配置三列全部有消费方**（`allowed_purposes` ⇒ 409 `VERSION_PURPOSE_NOT_ALLOWED` · `skip_alpha_versions` ⇒ 409 `VERSION_ALPHA_DISABLED` · **新列** `special_suffixes` ⇒ `R` 后缀）⇒ **死配置**变**活配置** ⇒ ④ ⚠️ **旧词表必须先迁移清掉**（`DRAFT`/`PUBLISHED`/`CHANGE_NOTICE` **不在 13 值里** ⇒ 一旦开始消费 ⇒ 历史项目**把所有签发全拒**）⇒ 迁移 `p10_012` 把旧值置 **NULL**（**不删行**）⇒ ⑤ ⚠️ **三个新闸的位置 = 契约**（`new-guard-must-not-steal-existing-error-code.md`）⇒ 放在**幂等探针之后 + 状态闸之后** ⇒ 既有码 `DELIVERABLE_ALREADY_ISSUED` / `DELIVERABLE_NOT_REISSUABLE` **永远先赢** ⇒ 既有前端分支**零影响**（有专门的钉住用例）· ⑥ 测试 **+42 例**（序列器纯函数 25 · 版本序列/闸 17）⇒ ⇒ ⇒ **变异自证 8 处实测全红**（删 rev 分类 11 红 · 退回 `max(numeric)+1` 9 红 · 去 allowed_purposes 消费 1 红 · 去 skip_alpha 消费 1 红 · 去 VOID 闸 1 红 · 去 `-INFO` 3 红 · 去客户批准闸 1 红 · 闸挪到探针前 1 红）· ⑦ 契约变化（`DeliverableResponse` +2 可选字段 + `current_rev` 描述 + 模板 `VersionSequenceConfig` 换 13 值词表 + 新 `special_suffixes`）⇒ baseline 已滚 · 前端类型已重生成 | 2026-12-08 |
 | `TODO-256` | **规格已定 · 实现债**：PCS **无「X = Issued for Void / Cancellation」**的版本产出 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 I）· **用户裁决 D-1 = 不产 X 版**（2026-12-07）⇒ ⇒ ⇒ 落地三件：① **`issue` 拒 `VOID` 目的** ⇒ 409 `DELIVERABLE_VOID_NOT_ISSUABLE` ⇒ **零版本行**（用例断言「被拒的签发不许留下版本行」）⇒ ② **作废附记** `deliverables.void_note`（Text）⇒ `cancel_change_notice` 写入「原因 + 操作人 + 时间戳」⇒ **审计留痕**（审计行**已有** ⇒ 附记是**给人看的**那一份）· ③ **进契约**（`DeliverableResponse.void_note` 可选字段）⇒ baseline 已滚 · ④ ⚠️ **理由**（照写进 `docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` §1 D-1）：PCS 的作废是**撤销**语义（撤销**不产生新文件**）⇒ 而标准 X 是**发布**语义 ⇒ 强行合并会让「撤销」看起来像「发了一版」⇒ 反而更容易对不上账 ⇒ ⇒ ⇒ **PCS 现有 `sign_status = OBSOLETE` 已能表达「这版作废了」** ⇒ X 版带来的**新增信息量**只有「谁批的作废」⇒ ⇒ ⇒ **不产** · ⑤ **测试 +2 例**（附记含原因 + 操作人 · cancel **不增版本行**且状态置 `OBSOLETE`）⇒ ⑥ **差异登记**：SUP-004 §3.1 的 `allow_void: true` 在 PCS 里**不实现**（口径写进 SPEC 修订登记文档） | 2026-12-08 |
@@ -2041,3 +2021,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-246` | 冲突契约三处债（`block_on_error` / `unit_id` / `_StreamLike`）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J）⇒ ⇒ ⇒ ① **`block_on_error` 是「收了不用」的哑开关**（三个入口全 no-op）⇒ ⇒ ⇒ **删掉**（TODO-246 建议 ①）⇒ ⇒ ⇒ ⚠️ **不选「让它真抛」**：本仓拦截点**只有两处**（流级 `StreamService.create` · PRO/II 级 commit）⇒ ⇒ ⇒ 让 resolver 也抛 ⇒ ⇒ ⇒ 第三个拦截点 ⇒ ⇒ ⇒ **新债**⇒ ⇒ ⇒ 口径改成「**resolver 只出报告，拦截由调用点显式做**」⇒ 5 处调用点同步去参 · ② **`unit_id` 填进 4 条单元级 PRX 规则**（PRX-V02 消费方 · PRX-V05/V06 产出方 · **PRX-V03 改成逐单元一条** ⇒ 「缺/多」各一条 ⇒ 才有 `unit_id`）⇒ ⇒ ⇒ ⚠️ **归属唯一才填**（多产出者/多消费者 ⇒ `None`，**不猜**）· PRX-V01 是**组分级** ⇒ `None` 正确 ⇒ ③ **`_StreamLike` Protocol 死代码删除**（零引用）· ④ 测试 **12 例**（三个入口**不许**再有该参数 + 源码里不许有 `_StreamLike` + `unit_id` 正例/反例/多义）⇒ ⇒ ⇒ **变异自证**：`_unique_unit_producing`/`_unique_unit_consuming` 返回 `None` ⇒ **3 例红** | 2026-12-08 |
 | `TODO-247` | `.inp` **压力单位歧义**（parser 假定 kPa · 真实文件是 kg/cm²）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J）⇒ ⇒ ⇒ ① **单位从 `DIMENSION … STDPRES=` 推导**（标准压力数值**唯一确定单位**：kg/cm²=1.03323 · bar=1.01325 · kPa=101.325 · psia=14.6959 · mmHg=760 · 容差 0.5%）⇒ ⇒ ⇒ ② **缺 STDPRES / 认不出 ⇒ 回落 kPa + 警告**（**不猜** ⇒ 且保持迁移前行为 ⇒ 存量样本不受影响 + 用户看得见「单位未经确认」）· ③ `ProiiParseResult` 增 `pressure_unit` / `pressure_factor` · ④ ⚠️ **存量已入库的压力值不会自动订正**（历史数据仍是错的）⇒ ⇒ ⇒ 本批只保证**新导入正确** ⇒ **已知限制**（登记）· ⑤ 测试 **13 例**（5 个单位 + 四舍五入值 + 缺声明 + 认不出 + `_parse_streams` 因子 + 端到端 `parse_proii_files`）⇒ ⇒ ⇒ ⚠️ **回归风险已核**：PR-V10 是 **WARN**（不是 BLOCK）⇒ ⇒ ⇒ 新单位不会让真实样本**新红** | 2026-12-08 |
 | `TODO-258` | 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录** ⇒ ⇒ ⇒ 该机制**不存在** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J · **用户裁决 D-4 = 不做**）⇒ ⇒ ⇒ **登记为已知限制**（不动状态机 · 不动审计链）⇒ ⇒ ⇒ ⚠️ **残余**：① 「作废后另开一单」是现行替代路径（作废不产版本行 ⇒ 另起变更单）⇒ ⇒ ⇒ ② ⚠️ **与归档里的 TODO-069 冲突**（「一条记录只有一个变更单」）⇒ ⇒ ⇒ 将来若产品改口径要支持重发 ⇒ ⇒ ⇒ **必须先写计划 + 用户批准**（且要动旧裁决）⇒ ⇒ ⇒ ③ 与 **TODO-252** 成对（252 挡门 ⇒ 258 是门后的路）⇒ ⇒ ⇒ 现状维持 252 的闸宽窄（`APPROVED`/`OBSOLETE` 拒重发） | 2026-12-08 |
+| `TODO-269` | 「计算端点**钉不钉基准**」＝ **未裁决的产品语义**（psychro / merkel 纯计算端点**不落库** ⇒ 改项目 BEDD 气压 ⇒ 同一项目两次算出来的**基准不同**）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 Q · **用户裁决 = 候选 B「钉」**）⇒ ⇒ ⇒ ① **两张表同批加列**（`psychro_results` + `cooling_tower_results` · 迁移 `p10_015` · Float · nullable · comment 与 ORM 逐字一致）⇒ ⇒ ⇒ ② **钉的值取服务端**（写路径 `resolve_atmosphere_basis` ⇒ 源 ∈ `PROJECT_BEDD` / `STANDARD` · **永不 REQUEST** · **客户端传值一律忽略** · 请求体**不加**该字段）⇒ ⇒ ⇒ ③ PATCH **不重钉**（溯源字段 create-only）⇒ ⇒ ⇒ ④ **回填脚本** `scripts/backfill_calc_results_atmosphere_pa.py`（幂等 · 冻结成**当前**基准 ⇒ **已知口径差**）⇒ ⇒ ⇒ ⑤ ⚠️ **加列 ⇒ 存量行 `record_hash` 载荷变 ⇒ 过期** ⇒ 回填脚本一并 `backfill_record_hash`（否则首次 STALE_RESOLVED 误报 `hash_changed`）⇒ ⇒ ⇒ ⑥ **守卫**：迁移 ↔ ORM 断言 **11 例** + 钉值/忽略/PATCH/回填 **12 例** | 2026-12-08 |

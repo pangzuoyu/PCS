@@ -147,6 +147,35 @@ uv run python scripts/backfill_atmosphere_pa.py              # 真跑（幂等 �
 
 ---
 
+## ⑥ 冻结存量**计算结果行**的基准大气压（批 Q · TODO-269 · **幂等**）
+
+```bash
+cd pcs-backend
+uv run python scripts/backfill_calc_results_atmosphere_pa.py --dry-run   # 先看要冻结多少行
+uv run python scripts/backfill_calc_results_atmosphere_pa.py              # 真跑（幂等 ⇒ 可重复）
+```
+
+**为什么必须跑**：迁移 `p10_015` 给 `psychro_results` / `cooling_tower_results`
+**同批**加列（`atmosphere_pa` 可空）⇒ ⇒ ⇒ **存量行**的列是 `NULL`
+⇒ ⇒ ⇒ 读时回落「项目当前基准」⇒ ⇒ ⇒ 改了项目 BEDD 气压之后存量行还是会漂移
+⇒ ⇒ ⇒ 本脚本把存量行**冻结**成**当前**的项目基准。
+
+⚠️ **口径差（已知 · 与批 M 同一口径）**：冻结的是「**迁移时刻**的项目当前基准」
+⇒ ⇒ ⇒ 当初算的时候用的基准**没落库** ⇒ ⇒ ⇒ 改不动（≤ 11.25 kPa 的常数差）。
+
+⚠️⚠️ **本脚本还会重算两表的 `record_hash`** ⇒ ⇒ ⇒ 因为
+`compute_record_hash` 遍历**全部**列 ⇒ ⇒ ⇒ **加列** ⇒ ⇒ ⇒ 存量行的哈希载荷
+变了 ⇒ ⇒ ⇒ 不重算 ⇒ ⇒ ⇒ 首次 STALE_RESOLVED 会**误报** `hash_changed`
+⇒ ⇒ ⇒ **必须跑**（脚本里已含这一步）。
+
+⚠️ **回填不在迁移里**（迁移**不能** import app 代码 ⇒ ⇒ ⇒ 老库重跑行为会变）
+⇒ ⇒ ⇒ 必须**每个环境各跑一次**（上面 ①②③④⑤ 也是同样口径）。
+
+⚠️ 脚本**只处理 `atmosphere_pa IS NULL` 的行**；`record_hash` 重算本身幂等
+⇒ ⇒ ⇒ **重复跑无害**。
+
+---
+
 ## 附 · 监控栈（P10-C · T1d）
 
 ```bash
