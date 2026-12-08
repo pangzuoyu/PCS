@@ -5464,3 +5464,28 @@
 | 08:01 | Edited docs/superpowers/plans/2026-12-08-batch-m-todo-264-and-3-residuals.md | 6→9 lines | ~137 |
 | 08:14 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-m.md | — | ~102 |
 | 08:26 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-m.md | — | ~1283 |
+| 12:30 | Created docs/superpowers/plans/2026-12-08-batch-n-todo-265-266-267.md | — | ~1298 |
+| 12:30 | Edited pcs-backend/app/schemas/stream.py | expanded (+11 lines) | ~207 |
+| 12:30 | Edited pcs-backend/app/schemas/stream.py | expanded (+9 lines) | ~171 |
+| 12:30 | Edited pcs-backend/app/schemas/cool_tower.py | modified MerkelRequest() | ~469 |
+| 12:30 | Edited pcs-backend/app/schemas/cool_tower.py | 2→4 lines | ~56 |
+| 12:30 | Edited pcs-backend/app/api/v1/cool_tower.py | added error handling | ~463 |
+| 12:30 | Edited pcs-backend/app/api/v1/cool_tower.py | 12→14 lines | ~104 |
+| 12:31 | Edited pcs-backend/app/api/v1/cool_tower.py | 5→4 lines | ~41 |
+| 12:31 | Edited pcs-backend/app/api/v1/cool_tower.py | 4→8 lines | ~66 |
+| 12:31 | Edited pcs-backend/app/api/v1/cool_tower.py | added 1 import(s) | ~36 |
+| 12:31 | Edited pcs-backend/app/api/v1/cool_tower.py | added 1 import(s) | ~63 |
+| 12:31 | Created pcs-backend/tests/api/v1/test_stream_atmosphere_exposure.py | — | ~1752 |
+| 12:31 | Edited pcs-backend/tests/api/v1/test_stream_atmosphere_exposure.py | inline fix | ~21 |
+| 12:32 | Created pcs-backend/tests/api/v1/test_cool_tower_merkel_api.py | — | ~1420 |
+| 12:32 | Edited pcs-backend/app/services/atmosphere.py | expanded (+6 lines) | ~100 |
+| 12:32 | Edited pcs-backend/app/services/flash/saturation_helper.py | expanded (+13 lines) | ~186 |
+| 12:33 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | expanded (+21 lines) | ~247 |
+| 12:33 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | modified streamPhaseLabel() | ~158 |
+| 12:33 | Edited pcs-frontend/src/mocks/seed/streams.ts | 2→6 lines | ~70 |
+| 12:34 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | expanded (+27 lines) | ~287 |
+| 12:34 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | 4→2 lines | ~30 |
+| 12:34 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | 2→3 lines | ~49 |
+| 12:36 | Edited docs/manual/user-guide.md | expanded (+15 lines) | ~177 |
+| 12:50 | Created docs/solutions/workflow-patterns/zero-caller-helper-may-be-a-frozen-stub.md | — | ~728 |
+| 13:11 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-n.md | — | ~1494 |

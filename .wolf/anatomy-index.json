@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-08T00:26:28.810Z",
-    "fileCount": 1761,
+    "lastScanned": "2026-12-08T05:11:39.589Z",
+    "fileCount": 1770,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ad78be854de217e31fd61b74553cb164962379bcfc180fedc044520aae14963e",
-    "storeUpdatedAt": "2026-12-08T00:26:28.830Z",
-    "rootHash": "731a40bb2805fcf7"
+    "renderedHash": "6dd678747dbe887b32e69b0f36d8c68c0bde28ea3bfeb9bff724b467dbc4329e",
+    "storeUpdatedAt": "2026-12-08T05:11:39.604Z",
+    "rootHash": "9f52f9a6ff409b28"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -28048,11 +28048,11 @@
     },
     "pcs-frontend/src/pages/sim/StreamListPage.tsx": {
       "description": "SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。",
-      "tokens": 4983,
-      "hash": "ebf4d893c9de4903",
-      "size": 20804,
-      "mtimeMs": 1794441853042.2896,
-      "updatedAt": "2026-11-12T00:04:13.087Z",
+      "tokens": 5236,
+      "hash": "ffc6fc55f6d3c1a6",
+      "size": 22019,
+      "mtimeMs": 1796704403245.2507,
+      "updatedAt": "2026-12-08T04:33:23.302Z",
       "source": "hook",
       "symbols": [
         {
@@ -28066,8 +28066,8 @@
           "name": "StreamListPage",
           "kind": "fn",
           "startLine": 55,
-          "endLine": 541,
-          "tokens": 4475
+          "endLine": 567,
+          "tokens": 4728
         }
       ]
     },
@@ -28098,11 +28098,11 @@
     },
     "pcs-frontend/tests/pages/sim/StreamListPage.test.tsx": {
       "description": "SIM 物流列表页测试（SPEC §7.7.1 · P9B-3 · T6）。",
-      "tokens": 7822,
-      "hash": "47519bbe942a868d",
-      "size": 31416,
-      "mtimeMs": 1794441843099.6438,
-      "updatedAt": "2026-11-12T00:04:03.150Z",
+      "tokens": 8094,
+      "hash": "3869cd0003404448",
+      "size": 32534,
+      "mtimeMs": 1796704471740.8787,
+      "updatedAt": "2026-12-08T04:34:31.794Z",
       "source": "hook",
       "symbols": [
         {
@@ -28123,8 +28123,8 @@
           "name": "renderPage",
           "kind": "fn",
           "startLine": 145,
-          "endLine": 765,
-          "tokens": 6611
+          "endLine": 791,
+          "tokens": 6883
         }
       ]
     },
@@ -41270,11 +41270,11 @@
     },
     "pcs-backend/app/schemas/stream.py": {
       "description": "P3.2 SIM Stream / StreamStatePoint Pydantic v2 Schema（spec V1.6 §3.2 + §5.3）。",
-      "tokens": 5233,
-      "hash": "c5d385c75388907f",
-      "size": 22432,
-      "mtimeMs": 1794909969711.8638,
-      "updatedAt": "2026-11-17T10:06:09.760Z",
+      "tokens": 5656,
+      "hash": "3190f02a8af0443a",
+      "size": 24620,
+      "mtimeMs": 1796704225390.5574,
+      "updatedAt": "2026-12-08T04:30:25.510Z",
       "source": "hook",
       "symbols": [
         {
@@ -41295,70 +41295,70 @@
           "name": "StreamBase",
           "kind": "class",
           "startLine": 54,
-          "endLine": 286,
-          "tokens": 2869
+          "endLine": 292,
+          "tokens": 2887
         },
         {
           "name": "StreamCreate",
           "kind": "class",
-          "startLine": 287,
-          "endLine": 293,
+          "startLine": 293,
+          "endLine": 299,
           "tokens": 59
         },
         {
           "name": "StreamUpdate",
           "kind": "class",
-          "startLine": 294,
-          "endLine": 311,
-          "tokens": 295
+          "startLine": 300,
+          "endLine": 323,
+          "tokens": 313
         },
         {
           "name": "StreamResponse",
           "kind": "class",
-          "startLine": 312,
-          "endLine": 353,
-          "tokens": 494
+          "startLine": 324,
+          "endLine": 376,
+          "tokens": 615
         },
         {
           "name": "StreamStatePointBase",
           "kind": "class",
-          "startLine": 354,
-          "endLine": 385,
-          "tokens": 449
+          "startLine": 377,
+          "endLine": 414,
+          "tokens": 467
         },
         {
           "name": "StreamStatePointCreate",
           "kind": "class",
-          "startLine": 386,
-          "endLine": 391,
+          "startLine": 415,
+          "endLine": 420,
           "tokens": 42
         },
         {
           "name": "StreamStatePointUpdate",
           "kind": "class",
-          "startLine": 392,
-          "endLine": 402,
-          "tokens": 165
+          "startLine": 421,
+          "endLine": 437,
+          "tokens": 182
         },
         {
           "name": "StreamStatePointResponse",
           "kind": "class",
-          "startLine": 403,
-          "endLine": 418,
-          "tokens": 156
+          "startLine": 438,
+          "endLine": 476,
+          "tokens": 387
         },
         {
           "name": "StreamImportPreview",
           "kind": "class",
-          "startLine": 419,
-          "endLine": 436,
+          "startLine": 477,
+          "endLine": 494,
           "tokens": 186
         },
         {
           "name": "StreamImportResult",
           "kind": "class",
-          "startLine": 437,
-          "endLine": 447,
+          "startLine": 495,
+          "endLine": 505,
           "tokens": 175
         }
       ]
@@ -55720,11 +55720,11 @@
     },
     "docs/manual/user-guide.md": {
       "description": "PCS 用户手册",
-      "tokens": 3076,
-      "hash": "3c4cfef4c3c7d7d8",
-      "size": 20165,
-      "mtimeMs": 1796683428536.0833,
-      "updatedAt": "2026-12-07T22:43:48.592Z",
+      "tokens": 3206,
+      "hash": "afa0e1a34429a32f",
+      "size": 21288,
+      "mtimeMs": 1796704589315.4905,
+      "updatedAt": "2026-12-08T04:36:29.364Z",
       "source": "hook"
     },
     "docs/manual/admin-guide.md": {
@@ -64527,46 +64527,46 @@
     },
     "pcs-backend/app/services/atmosphere.py": {
       "description": "项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。",
-      "tokens": 2230,
-      "hash": "a2bba327d13c4d1d",
-      "size": 10781,
-      "mtimeMs": 1796687728664.509,
-      "updatedAt": "2026-12-07T23:55:28.714Z",
+      "tokens": 2315,
+      "hash": "01c29890122b353b",
+      "size": 11299,
+      "mtimeMs": 1796704353594.0134,
+      "updatedAt": "2026-12-08T04:32:33.648Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_chunks",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 89,
+          "startLine": 91,
+          "endLine": 95,
           "tokens": 55
         },
         {
           "name": "row_atmosphere_pa",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 106,
-          "tokens": 142
+          "startLine": 96,
+          "endLine": 113,
+          "tokens": 162
         },
         {
           "name": "atmosphere_pa_from_bedd",
           "kind": "fn",
-          "startLine": 107,
-          "endLine": 156,
+          "startLine": 114,
+          "endLine": 163,
           "tokens": 442
         },
         {
           "name": "resolve_atmosphere_pa",
           "kind": "fn",
-          "startLine": 157,
-          "endLine": 171,
+          "startLine": 164,
+          "endLine": 178,
           "tokens": 131
         },
         {
           "name": "backfill_atmosphere_pa",
           "kind": "fn",
-          "startLine": 172,
-          "endLine": 259,
+          "startLine": 179,
+          "endLine": 266,
           "tokens": 805
         }
       ]
@@ -65168,6 +65168,377 @@
       "size": 7024,
       "mtimeMs": 1796689588747.6335,
       "updatedAt": "2026-12-08T00:26:28.810Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-08-batch-n-todo-265-266-267.md": {
+      "description": "批 N —— 批 M 的 3 条残余（TODO-265 / 266 / 267）",
+      "tokens": 1217,
+      "hash": "ac61ce2c759a19b9",
+      "size": 7422,
+      "mtimeMs": 1796704215697.2788,
+      "updatedAt": "2026-12-08T04:30:15.747Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/schemas/cool_tower.py": {
+      "description": "COOL_TOWER Pydantic 请求/响应模型。",
+      "tokens": 3960,
+      "hash": "40aed490a90a4184",
+      "size": 16913,
+      "mtimeMs": 1796704242017.029,
+      "updatedAt": "2026-12-08T04:30:42.068Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "HeatLoadAggregatorRequest",
+          "kind": "class",
+          "startLine": 32,
+          "endLine": 54,
+          "tokens": 210
+        },
+        {
+          "name": "HeatLoadAggregatorResponse",
+          "kind": "class",
+          "startLine": 55,
+          "endLine": 77,
+          "tokens": 200
+        },
+        {
+          "name": "FanPowerRequest",
+          "kind": "class",
+          "startLine": 78,
+          "endLine": 100,
+          "tokens": 188
+        },
+        {
+          "name": "FanPowerResponse",
+          "kind": "class",
+          "startLine": 101,
+          "endLine": 117,
+          "tokens": 109
+        },
+        {
+          "name": "WaterBalanceRequest",
+          "kind": "class",
+          "startLine": 118,
+          "endLine": 148,
+          "tokens": 263
+        },
+        {
+          "name": "WaterBalanceResponse",
+          "kind": "class",
+          "startLine": 149,
+          "endLine": 171,
+          "tokens": 204
+        },
+        {
+          "name": "MerkelRequest",
+          "kind": "class",
+          "startLine": 172,
+          "endLine": 201,
+          "tokens": 274
+        },
+        {
+          "name": "MerkelResponse",
+          "kind": "class",
+          "startLine": 202,
+          "endLine": 223,
+          "tokens": 175
+        },
+        {
+          "name": "CoolTowerResultCreateRequest",
+          "kind": "class",
+          "startLine": 224,
+          "endLine": 293,
+          "tokens": 792
+        },
+        {
+          "name": "CoolTowerResultUpdateRequest",
+          "kind": "class",
+          "startLine": 294,
+          "endLine": 317,
+          "tokens": 276
+        },
+        {
+          "name": "CoolTowerResultResponse",
+          "kind": "class",
+          "startLine": 318,
+          "endLine": 384,
+          "tokens": 764
+        },
+        {
+          "name": "CoolTowerResultListResponse",
+          "kind": "class",
+          "startLine": 385,
+          "endLine": 413,
+          "tokens": 242
+        }
+      ]
+    },
+    "pcs-backend/app/api/v1/cool_tower.py": {
+      "description": "P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power +",
+      "tokens": 5271,
+      "hash": "5e5001ed3c186bfc",
+      "size": 20387,
+      "mtimeMs": 1796704272215.8672,
+      "updatedAt": "2026-12-08T04:31:12.270Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "aggregate_heat_load",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 154,
+          "tokens": 547
+        },
+        {
+          "name": "calculate_fan_power",
+          "kind": "fn",
+          "startLine": 155,
+          "endLine": 191,
+          "tokens": 328
+        },
+        {
+          "name": "calculate_water_balance",
+          "kind": "fn",
+          "startLine": 192,
+          "endLine": 232,
+          "tokens": 369
+        },
+        {
+          "name": "calculate_merkel",
+          "kind": "fn",
+          "startLine": 233,
+          "endLine": 281,
+          "tokens": 450
+        },
+        {
+          "name": "create_cool_tower_result",
+          "kind": "fn",
+          "startLine": 282,
+          "endLine": 343,
+          "tokens": 624
+        },
+        {
+          "name": "list_cool_tower_results",
+          "kind": "fn",
+          "startLine": 344,
+          "endLine": 379,
+          "tokens": 376
+        },
+        {
+          "name": "get_cool_tower_result",
+          "kind": "fn",
+          "startLine": 380,
+          "endLine": 416,
+          "tokens": 348
+        },
+        {
+          "name": "update_cool_tower_result",
+          "kind": "fn",
+          "startLine": 417,
+          "endLine": 492,
+          "tokens": 794
+        },
+        {
+          "name": "delete_cool_tower_result",
+          "kind": "fn",
+          "startLine": 493,
+          "endLine": 535,
+          "tokens": 422
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_stream_atmosphere_exposure.py": {
+      "description": "基准大气压快照列**暴露到 API**（批 N · TODO-265）。",
+      "tokens": 1754,
+      "hash": "ade2e5cda25b4a24",
+      "size": 6990,
+      "mtimeMs": 1796704303912.7217,
+      "updatedAt": "2026-12-08T04:31:43.970Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 54,
+          "tokens": 181
+        },
+        {
+          "name": "designer_headers",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 59,
+          "tokens": 48
+        },
+        {
+          "name": "_make_stream",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 88,
+          "tokens": 234
+        },
+        {
+          "name": "test_stream_response_exposes_atmosphere_pa",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 109,
+          "tokens": 219
+        },
+        {
+          "name": "test_stream_response_with_null_atmosphere_is_200",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 125,
+          "tokens": 154
+        },
+        {
+          "name": "test_stream_list_with_null_atmosphere_is_200",
+          "kind": "fn",
+          "startLine": 126,
+          "endLine": 146,
+          "tokens": 199
+        },
+        {
+          "name": "test_state_point_response_exposes_atmosphere_pa",
+          "kind": "fn",
+          "startLine": 147,
+          "endLine": 183,
+          "tokens": 324
+        },
+        {
+          "name": "test_openapi_atmosphere_pa_is_optional_and_nullable",
+          "kind": "fn",
+          "startLine": 184,
+          "endLine": 199,
+          "tokens": 178
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_cool_tower_merkel_api.py": {
+      "description": "POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线）。",
+      "tokens": 1420,
+      "hash": "e359d4e9da232618",
+      "size": 5680,
+      "mtimeMs": 1796704340925.6892,
+      "updatedAt": "2026-12-08T04:32:20.979Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 69,
+          "tokens": 228
+        },
+        {
+          "name": "test_merkel_uses_project_bedd_atmosphere",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 88,
+          "tokens": 195
+        },
+        {
+          "name": "test_merkel_non_standard_atmosphere_changes_result",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 118,
+          "tokens": 355
+        },
+        {
+          "name": "test_merkel_422_on_invalid_temperature_order",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 133,
+          "tokens": 159
+        },
+        {
+          "name": "test_merkel_unauthenticated",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 142,
+          "tokens": 109
+        },
+        {
+          "name": "test_merkel_endpoint_is_in_openapi",
+          "kind": "fn",
+          "startLine": 143,
+          "endLine": 151,
+          "tokens": 100
+        }
+      ]
+    },
+    "pcs-backend/app/services/flash/saturation_helper.py": {
+      "description": "P6-4 Task 4 (C-17) flash 端 saturation 交叉对账 stub（最小实现 / SPEC §3.2.5 §3.9.2）。",
+      "tokens": 1402,
+      "hash": "88b6322a2ef3dbac",
+      "size": 6511,
+      "mtimeMs": 1796704357375.1094,
+      "updatedAt": "2026-12-08T04:32:37.431Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_load_golden_fixture",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 79,
+          "tokens": 102
+        },
+        {
+          "name": "_lookup_golden",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 87,
+          "tokens": 74
+        },
+        {
+          "name": "get_golden_saturation_w_kg_kg",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 103,
+          "tokens": 117
+        },
+        {
+          "name": "verify_saturation_w",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 128,
+          "tokens": 222
+        },
+        {
+          "name": "flash_saturation_water_content",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 155,
+          "tokens": 197
+        }
+      ]
+    },
+    "pcs-frontend/src/mocks/seed/streams.ts": {
+      "description": "Stream seed — 5 条 SIM 物流（QA 11 组件实例化 P1）",
+      "tokens": 2339,
+      "hash": "d30749807ff30837",
+      "size": 9499,
+      "mtimeMs": 1796704412244.4695,
+      "updatedAt": "2026-12-08T04:33:32.294Z",
+      "source": "hook"
+    },
+    "docs/solutions/workflow-patterns/zero-caller-helper-may-be-a-frozen-stub.md": {
+      "description": "「零生产调用方」⇒ ⇒ ⇒ **先判死代码还是冻结 stub**，再决定删还是接",
+      "tokens": 683,
+      "hash": "cc81190ace2d6158",
+      "size": 4367,
+      "mtimeMs": 1796705435854.5278,
+      "updatedAt": "2026-12-08T04:50:35.936Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-n.md": {
+      "description": "批 N QA 报告 —— 基准大气压暴露到 API · Merkel 端点接线 · flash helper 平反",
+      "tokens": 1400,
+      "hash": "7077e3a0a1d179e3",
+      "size": 8004,
+      "mtimeMs": 1796706699538.0303,
+      "updatedAt": "2026-12-08T05:11:39.589Z",
       "source": "hook"
     }
   }
