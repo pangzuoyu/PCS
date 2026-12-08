@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-08T10:34:13.172Z",
-    "fileCount": 1781,
+    "lastScanned": "2026-12-08T14:01:36.599Z",
+    "fileCount": 1788,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "3f88f0b68bb4bc2a2ff6ed2d92d75d13cf0855084555844f9814d775f4038cb7",
-    "storeUpdatedAt": "2026-12-08T10:34:13.187Z",
-    "rootHash": "bab1e8e1f02ea680"
+    "renderedHash": "78c9896c05759f420bf78e2c8f3bdfc8868aa513fdf87043ea7c1aa53bd86c69",
+    "storeUpdatedAt": "2026-12-08T14:01:36.613Z",
+    "rootHash": "62a8037c57e5396b"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -759,11 +759,11 @@
     },
     "CHANGELOG.md": {
       "description": "PCS Project Changelog",
-      "tokens": 6478,
-      "hash": "dd26912f16ceec25",
-      "size": 38424,
-      "mtimeMs": 1796724905779.475,
-      "updatedAt": "2026-12-08T10:15:05.830Z",
+      "tokens": 7035,
+      "hash": "9d69428bbe9e26b7",
+      "size": 42199,
+      "mtimeMs": 1796737141896.9653,
+      "updatedAt": "2026-12-08T13:39:01.945Z",
       "source": "hook"
     },
     "CLAUDE.md": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 31704,
-      "hash": "47d3bde2d17bd1b2",
-      "size": 209635,
-      "mtimeMs": 1796724835528.7063,
-      "updatedAt": "2026-12-08T10:13:55.588Z",
+      "tokens": 32070,
+      "hash": "b0525b4f125f6e4a",
+      "size": 211807,
+      "mtimeMs": 1796737073935.4836,
+      "updatedAt": "2026-12-08T13:37:53.989Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -20899,11 +20899,11 @@
     },
     "pcs-backend/app/models/calc.py": {
       "description": "计算结果 ORM 模型（P5-3 计算引擎持久化）。",
-      "tokens": 17119,
-      "hash": "54dbebc05fba968e",
-      "size": 68506,
-      "mtimeMs": 1792506904515.1265,
-      "updatedAt": "2026-10-20T14:35:04.569Z",
+      "tokens": 17312,
+      "hash": "8230be4f0148dfe0",
+      "size": 69574,
+      "mtimeMs": 1796736868514.0527,
+      "updatedAt": "2026-12-08T13:34:28.568Z",
       "source": "hook",
       "symbols": [
         {
@@ -21015,42 +21015,42 @@
           "name": "CoolingTowerResult",
           "kind": "class",
           "startLine": 1000,
-          "endLine": 1049,
-          "tokens": 610
+          "endLine": 1056,
+          "tokens": 707
         },
         {
           "name": "PsychroResult",
           "kind": "class",
-          "startLine": 1050,
-          "endLine": 1117,
-          "tokens": 871
+          "startLine": 1057,
+          "endLine": 1131,
+          "tokens": 968
         },
         {
           "name": "OpenChannelResult",
           "kind": "class",
-          "startLine": 1118,
-          "endLine": 1153,
+          "startLine": 1132,
+          "endLine": 1167,
           "tokens": 520
         },
         {
           "name": "FiltrationResult",
           "kind": "class",
-          "startLine": 1154,
-          "endLine": 1192,
+          "startLine": 1168,
+          "endLine": 1206,
           "tokens": 444
         },
         {
           "name": "CostEstResult",
           "kind": "class",
-          "startLine": 1193,
-          "endLine": 1251,
+          "startLine": 1207,
+          "endLine": 1265,
           "tokens": 726
         },
         {
           "name": "ThermosiphonCirculationResult",
           "kind": "class",
-          "startLine": 1252,
-          "endLine": 1378,
+          "startLine": 1266,
+          "endLine": 1392,
           "tokens": 1353
         }
       ]
@@ -32723,53 +32723,53 @@
     },
     "pcs-backend/app/services/cool_tower/cool_tower_persist_service.py": {
       "description": "COOL_TOWER CoolingTowerResult ORM 落库 service。",
-      "tokens": 2948,
-      "hash": "db0dc26266b4c6cb",
-      "size": 11780,
-      "mtimeMs": 1792486094221.176,
-      "updatedAt": "2026-10-20T08:48:14.270Z",
+      "tokens": 3072,
+      "hash": "713470caa41a99fb",
+      "size": 12347,
+      "mtimeMs": 1796736878311.978,
+      "updatedAt": "2026-12-08T13:34:38.370Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CoolTowerPersistInputError",
           "kind": "class",
-          "startLine": 36,
-          "endLine": 85,
+          "startLine": 37,
+          "endLine": 86,
           "tokens": 372
         },
         {
           "name": "save_cool_tower_result",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 164,
-          "tokens": 743
+          "startLine": 87,
+          "endLine": 174,
+          "tokens": 849
         },
         {
           "name": "list_cool_tower_results",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 213,
+          "startLine": 175,
+          "endLine": 223,
           "tokens": 425
         },
         {
           "name": "get_cool_tower_result",
           "kind": "fn",
-          "startLine": 214,
-          "endLine": 238,
+          "startLine": 224,
+          "endLine": 248,
           "tokens": 214
         },
         {
           "name": "update_cool_tower_result",
           "kind": "fn",
-          "startLine": 239,
-          "endLine": 295,
+          "startLine": 249,
+          "endLine": 305,
           "tokens": 505
         },
         {
           "name": "soft_delete_cool_tower_result",
           "kind": "fn",
-          "startLine": 296,
-          "endLine": 335,
+          "startLine": 306,
+          "endLine": 345,
           "tokens": 333
         }
       ]
@@ -32829,53 +32829,53 @@
     },
     "pcs-backend/app/services/psychro/psychro_persist_service.py": {
       "description": "PSYCHRO PsychroResult ORM 落库 service（P6-2 Task 26）。",
-      "tokens": 3277,
-      "hash": "2f4d679565db5121",
-      "size": 13198,
-      "mtimeMs": 1792486100952.0664,
-      "updatedAt": "2026-10-20T08:48:20.998Z",
+      "tokens": 3400,
+      "hash": "75a2ec7f8ebc3382",
+      "size": 13763,
+      "mtimeMs": 1796736872410.023,
+      "updatedAt": "2026-12-08T13:34:32.462Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PsychroPersistInputError",
           "kind": "class",
-          "startLine": 42,
-          "endLine": 102,
+          "startLine": 43,
+          "endLine": 103,
           "tokens": 535
         },
         {
           "name": "save_psychro_result",
           "kind": "fn",
-          "startLine": 103,
-          "endLine": 192,
-          "tokens": 865
+          "startLine": 104,
+          "endLine": 202,
+          "tokens": 971
         },
         {
           "name": "list_psychro_results",
           "kind": "fn",
-          "startLine": 193,
-          "endLine": 241,
+          "startLine": 203,
+          "endLine": 251,
           "tokens": 413
         },
         {
           "name": "get_psychro_result",
           "kind": "fn",
-          "startLine": 242,
-          "endLine": 264,
+          "startLine": 252,
+          "endLine": 274,
           "tokens": 196
         },
         {
           "name": "update_psychro_result",
           "kind": "fn",
-          "startLine": 265,
-          "endLine": 321,
+          "startLine": 275,
+          "endLine": 331,
           "tokens": 493
         },
         {
           "name": "soft_delete_psychro_result",
           "kind": "fn",
-          "startLine": 322,
-          "endLine": 362,
+          "startLine": 332,
+          "endLine": 372,
           "tokens": 321
         }
       ]
@@ -33280,152 +33280,152 @@
     },
     "pcs-backend/tests/services/psychro/test_psychro_persist_service.py": {
       "description": "P6-2 Task 26 PSYCHRO psychro_persist_service + coolprop_version 测试",
-      "tokens": 5876,
-      "hash": "fd1cc0f79a91cb6d",
-      "size": 21924,
-      "mtimeMs": 1792486735220.882,
-      "updatedAt": "2026-10-20T08:58:55.269Z",
+      "tokens": 5963,
+      "hash": "93410cb88c6ded8d",
+      "size": 22405,
+      "mtimeMs": 1796738023801.407,
+      "updatedAt": "2026-12-08T13:53:43.850Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_make_psychro_row",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 100,
+          "startLine": 56,
+          "endLine": 96,
           "tokens": 391
         },
         {
           "name": "_mock_session",
           "kind": "fn",
-          "startLine": 101,
-          "endLine": 112,
+          "startLine": 97,
+          "endLine": 108,
           "tokens": 138
         },
         {
           "name": "_mock_get_session",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 129,
+          "startLine": 109,
+          "endLine": 125,
           "tokens": 182
         },
         {
           "name": "test_save_psychro_result_validates_tag_number",
           "kind": "fn",
-          "startLine": 130,
-          "endLine": 145,
+          "startLine": 126,
+          "endLine": 141,
           "tokens": 159
         },
         {
           "name": "test_save_psychro_result_validates_standard_profile_code",
           "kind": "fn",
-          "startLine": 146,
-          "endLine": 161,
+          "startLine": 142,
+          "endLine": 157,
           "tokens": 166
         },
         {
           "name": "test_save_psychro_result_validates_empty_payload",
           "kind": "fn",
-          "startLine": 162,
-          "endLine": 181,
+          "startLine": 158,
+          "endLine": 177,
           "tokens": 212
         },
         {
           "name": "test_list_psychro_results_filters_project",
           "kind": "fn",
-          "startLine": 182,
-          "endLine": 197,
+          "startLine": 178,
+          "endLine": 193,
           "tokens": 152
         },
         {
           "name": "test_list_psychro_results_filters_sign_status",
           "kind": "fn",
-          "startLine": 198,
-          "endLine": 205,
+          "startLine": 194,
+          "endLine": 201,
           "tokens": 84
         },
         {
           "name": "test_list_psychro_results_passes_limit_offset",
           "kind": "fn",
-          "startLine": 206,
-          "endLine": 220,
+          "startLine": 202,
+          "endLine": 216,
           "tokens": 140
         },
         {
           "name": "test_get_psychro_result_with_project_isolation_match",
           "kind": "fn",
-          "startLine": 221,
-          "endLine": 233,
+          "startLine": 217,
+          "endLine": 229,
           "tokens": 110
         },
         {
           "name": "test_get_psychro_result_with_project_isolation_mismatch",
           "kind": "fn",
-          "startLine": 234,
-          "endLine": 250,
+          "startLine": 230,
+          "endLine": 246,
           "tokens": 162
         },
         {
           "name": "test_update_psychro_result_draft_works",
           "kind": "fn",
-          "startLine": 251,
-          "endLine": 271,
+          "startLine": 247,
+          "endLine": 267,
           "tokens": 177
         },
         {
           "name": "test_update_psychro_result_checked_locked",
           "kind": "fn",
-          "startLine": 272,
-          "endLine": 293,
+          "startLine": 268,
+          "endLine": 289,
           "tokens": 222
         },
         {
           "name": "test_update_psychro_result_record_not_found",
           "kind": "fn",
-          "startLine": 294,
-          "endLine": 312,
+          "startLine": 290,
+          "endLine": 308,
           "tokens": 172
         },
         {
           "name": "test_soft_delete_psychro_result_sets_obsolete",
           "kind": "fn",
-          "startLine": 313,
-          "endLine": 334,
+          "startLine": 309,
+          "endLine": 330,
           "tokens": 207
         },
         {
           "name": "test_soft_delete_psychro_result_not_found",
           "kind": "fn",
-          "startLine": 335,
-          "endLine": 350,
+          "startLine": 331,
+          "endLine": 346,
           "tokens": 143
         },
         {
           "name": "test_coolprop_version_returns_string",
           "kind": "fn",
-          "startLine": 351,
-          "endLine": 358,
+          "startLine": 347,
+          "endLine": 354,
           "tokens": 68
         },
         {
           "name": "test_coolprop_version_handles_missing",
           "kind": "fn",
-          "startLine": 359,
-          "endLine": 374,
+          "startLine": 355,
+          "endLine": 370,
           "tokens": 157
         },
         {
           "name": "test_save_psychro_result_auto_fills_coolprop_version",
           "kind": "fn",
-          "startLine": 375,
-          "endLine": 435,
-          "tokens": 585
+          "startLine": 371,
+          "endLine": 436,
+          "tokens": 659
         },
         {
           "name": "test_save_psychro_result_g07_real_pcs_test",
           "kind": "fn",
-          "startLine": 436,
-          "endLine": 600,
-          "tokens": 1684
+          "startLine": 437,
+          "endLine": 605,
+          "tokens": 1739
         }
       ]
     },
@@ -53522,11 +53522,11 @@
     },
     "docs/deploy-prerequisites.md": {
       "description": "部署前置清单（每个环境各跑一次 · P10-C · T0-5）",
-      "tokens": 3530,
-      "hash": "9ec251f2db6909d9",
-      "size": 24153,
-      "mtimeMs": 1796688067147.13,
-      "updatedAt": "2026-12-08T00:01:07.198Z",
+      "tokens": 3762,
+      "hash": "e4a33feb9e86b28b",
+      "size": 25759,
+      "mtimeMs": 1796737024861.8584,
+      "updatedAt": "2026-12-08T13:37:04.910Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-11-24-p10c-t0.md": {
@@ -64520,11 +64520,11 @@
     },
     "pcs-backend/app/services/atmosphere.py": {
       "description": "项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。",
-      "tokens": 2688,
-      "hash": "0cedcdf6237744ff",
-      "size": 13239,
-      "mtimeMs": 1796709598745.717,
-      "updatedAt": "2026-12-08T05:59:58.795Z",
+      "tokens": 3409,
+      "hash": "6dc4334edc23e2f9",
+      "size": 16382,
+      "mtimeMs": 1796736894391.855,
+      "updatedAt": "2026-12-08T13:34:54.443Z",
       "source": "hook",
       "symbols": [
         {
@@ -64573,8 +64573,15 @@
           "name": "backfill_atmosphere_pa",
           "kind": "fn",
           "startLine": 223,
-          "endLine": 312,
-          "tokens": 821
+          "endLine": 299,
+          "tokens": 740
+        },
+        {
+          "name": "backfill_calc_results_atmosphere_pa",
+          "kind": "fn",
+          "startLine": 300,
+          "endLine": 386,
+          "tokens": 802
         }
       ]
     },
@@ -65188,11 +65195,11 @@
     },
     "pcs-backend/app/schemas/cool_tower.py": {
       "description": "COOL_TOWER Pydantic 请求/响应模型。",
-      "tokens": 3960,
-      "hash": "40aed490a90a4184",
-      "size": 16913,
-      "mtimeMs": 1796704242017.029,
-      "updatedAt": "2026-12-08T04:30:42.068Z",
+      "tokens": 4016,
+      "hash": "843480cc041d75d3",
+      "size": 17192,
+      "mtimeMs": 1796736882039.9495,
+      "updatedAt": "2026-12-08T13:34:42.092Z",
       "source": "hook",
       "symbols": [
         {
@@ -65269,14 +65276,14 @@
           "name": "CoolTowerResultResponse",
           "kind": "class",
           "startLine": 318,
-          "endLine": 384,
-          "tokens": 764
+          "endLine": 391,
+          "tokens": 820
         },
         {
           "name": "CoolTowerResultListResponse",
           "kind": "class",
-          "startLine": 385,
-          "endLine": 413,
+          "startLine": 392,
+          "endLine": 420,
           "tokens": 242
         }
       ]
@@ -65587,11 +65594,11 @@
     },
     "pcs-backend/app/schemas/psychro.py": {
       "description": "PSYCHRO Pydantic 请求/响应模型（P6-2 Task 26）。",
-      "tokens": 9157,
-      "hash": "a348e7fcc3bc3d7a",
-      "size": 37798,
-      "mtimeMs": 1796709624293.5667,
-      "updatedAt": "2026-12-08T06:00:24.357Z",
+      "tokens": 9213,
+      "hash": "90dbf3d91b639225",
+      "size": 38077,
+      "mtimeMs": 1796736880957.9578,
+      "updatedAt": "2026-12-08T13:34:41.012Z",
       "source": "hook",
       "symbols": [
         {
@@ -65696,56 +65703,56 @@
           "name": "PsychroResultResponse",
           "kind": "class",
           "startLine": 384,
-          "endLine": 468,
-          "tokens": 954
+          "endLine": 475,
+          "tokens": 1010
         },
         {
           "name": "PsychroResultListResponse",
           "kind": "class",
-          "startLine": 469,
-          "endLine": 490,
+          "startLine": 476,
+          "endLine": 497,
           "tokens": 209
         },
         {
           "name": "SaturationWaterContentRequest",
           "kind": "class",
-          "startLine": 491,
-          "endLine": 539,
+          "startLine": 498,
+          "endLine": 546,
           "tokens": 452
         },
         {
           "name": "SaturationWaterContentResponse",
           "kind": "class",
-          "startLine": 540,
-          "endLine": 606,
+          "startLine": 547,
+          "endLine": 613,
           "tokens": 692
         },
         {
           "name": "GlycolDehydrationRequest",
           "kind": "class",
-          "startLine": 607,
-          "endLine": 726,
+          "startLine": 614,
+          "endLine": 733,
           "tokens": 1069
         },
         {
           "name": "GlycolDehydrationResponse",
           "kind": "class",
-          "startLine": 727,
-          "endLine": 844,
+          "startLine": 734,
+          "endLine": 851,
           "tokens": 1182
         },
         {
           "name": "HydrateGasComposition",
           "kind": "class",
-          "startLine": 845,
-          "endLine": 875,
+          "startLine": 852,
+          "endLine": 882,
           "tokens": 328
         },
         {
           "name": "HydrateInhibitionInput",
           "kind": "class",
-          "startLine": 876,
-          "endLine": 958,
+          "startLine": 883,
+          "endLine": 965,
           "tokens": 707
         }
       ]
@@ -65952,6 +65959,315 @@
       "size": 432,
       "mtimeMs": 1796726034951.437,
       "updatedAt": "2026-12-08T10:33:55.002Z",
+      "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_015_calc_results_atmosphere_pa.py": {
+      "description": "p10_015：批 Q —— 计算结果表的**基准大气压快照列**（TODO-269）",
+      "tokens": 720,
+      "hash": "88219319e07fbc78",
+      "size": 3989,
+      "mtimeMs": 1796736863975.0876,
+      "updatedAt": "2026-12-08T13:34:24.025Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 83,
+          "tokens": 164
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 88,
+          "tokens": 42
+        }
+      ]
+    },
+    "pcs-backend/scripts/backfill_calc_results_atmosphere_pa.py": {
+      "description": "把**存量计算结果行**的基准大气压**冻结**（批 Q · TODO-269 · 幂等）。",
+      "tokens": 1175,
+      "hash": "e706df276bd6f356",
+      "size": 5356,
+      "mtimeMs": 1796736900584.8076,
+      "updatedAt": "2026-12-08T13:35:00.643Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_run",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 117,
+          "tokens": 508
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 138,
+          "tokens": 152
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_calc_results_atmosphere_pa.py": {
+      "description": "批 Q · TODO-269 —— 计算结果表写入时**服务端钉死**基准大气压。",
+      "tokens": 3039,
+      "hash": "996ad4202aabfba8",
+      "size": 11999,
+      "mtimeMs": 1796736955234.3901,
+      "updatedAt": "2026-12-08T13:35:55.283Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 83,
+          "tokens": 262
+        },
+        {
+          "name": "_psychro",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 96,
+          "tokens": 135
+        },
+        {
+          "name": "_cool_tower",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 114,
+          "tokens": 180
+        },
+        {
+          "name": "test_psychro_create_pins_project_bedd_basis",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 123,
+          "tokens": 90
+        },
+        {
+          "name": "test_psychro_create_without_bedd_falls_back_to_standard",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 132,
+          "tokens": 100
+        },
+        {
+          "name": "test_cool_tower_create_pins_project_bedd_basis",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 141,
+          "tokens": 93
+        },
+        {
+          "name": "test_cool_tower_create_without_bedd_falls_back_to_standard",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 155,
+          "tokens": 148
+        },
+        {
+          "name": "test_psychro_client_supplied_atmosphere_pa_is_ignored",
+          "kind": "fn",
+          "startLine": 156,
+          "endLine": 169,
+          "tokens": 142
+        },
+        {
+          "name": "test_cool_tower_client_supplied_atmosphere_pa_is_ignored",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 188,
+          "tokens": 189
+        },
+        {
+          "name": "test_psychro_patch_does_not_change_atmosphere_pa",
+          "kind": "fn",
+          "startLine": 189,
+          "endLine": 207,
+          "tokens": 182
+        },
+        {
+          "name": "test_cool_tower_patch_does_not_change_atmosphere_pa",
+          "kind": "fn",
+          "startLine": 208,
+          "endLine": 228,
+          "tokens": 210
+        },
+        {
+          "name": "test_psychro_response_exposes_atmosphere_pa",
+          "kind": "fn",
+          "startLine": 229,
+          "endLine": 249,
+          "tokens": 224
+        },
+        {
+          "name": "test_cool_tower_response_exposes_atmosphere_pa",
+          "kind": "fn",
+          "startLine": 250,
+          "endLine": 275,
+          "tokens": 263
+        },
+        {
+          "name": "test_backfill_fills_null_rows_and_recomputes_hash",
+          "kind": "fn",
+          "startLine": 276,
+          "endLine": 300,
+          "tokens": 250
+        },
+        {
+          "name": "test_backfill_is_idempotent",
+          "kind": "fn",
+          "startLine": 301,
+          "endLine": 314,
+          "tokens": 148
+        }
+      ]
+    },
+    "pcs-backend/tests/alembic/test_p10_015_calc_results_atmosphere_pa.py": {
+      "description": "p10_015 的断言 —— 计算结果表的**基准大气压快照列**（批 Q · TODO-269）。",
+      "tokens": 2045,
+      "hash": "50b09345a59288b8",
+      "size": 8628,
+      "mtimeMs": 1796736975563.2349,
+      "updatedAt": "2026-12-08T13:36:15.616Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_orm_has_the_snapshot_column_on_both_tables",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 52,
+          "tokens": 67
+        },
+        {
+          "name": "test_orm_snapshot_columns_are_nullable",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 58,
+          "tokens": 63
+        },
+        {
+          "name": "test_orm_snapshot_column_is_float",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 67,
+          "tokens": 75
+        },
+        {
+          "name": "test_orm_snapshot_columns_have_a_comment",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 78,
+          "tokens": 102
+        },
+        {
+          "name": "_migration_tree",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 83,
+          "tokens": 51
+        },
+        {
+          "name": "_constants",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 102,
+          "tokens": 186
+        },
+        {
+          "name": "test_migration_revision_chain",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 109,
+          "tokens": 62
+        },
+        {
+          "name": "test_migration_covers_both_tables",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 114,
+          "tokens": 41
+        },
+        {
+          "name": "test_migration_uses_sa_column_not_op_column",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 132,
+          "tokens": 149
+        },
+        {
+          "name": "test_migration_does_not_backfill_inside_the_migration",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 152,
+          "tokens": 216
+        },
+        {
+          "name": "_FakeOp",
+          "kind": "class",
+          "startLine": 153,
+          "endLine": 170,
+          "tokens": 167
+        },
+        {
+          "name": "_load_migration_module",
+          "kind": "fn",
+          "startLine": 171,
+          "endLine": 181,
+          "tokens": 94
+        },
+        {
+          "name": "test_migration_upgrade_is_executable",
+          "kind": "fn",
+          "startLine": 182,
+          "endLine": 201,
+          "tokens": 173
+        },
+        {
+          "name": "test_migration_downgrade_is_executable",
+          "kind": "fn",
+          "startLine": 202,
+          "endLine": 212,
+          "tokens": 78
+        },
+        {
+          "name": "test_migration_column_comments_match_orm_verbatim",
+          "kind": "fn",
+          "startLine": 213,
+          "endLine": 231,
+          "tokens": 181
+        }
+      ]
+    },
+    "docs/solutions/database-issues/adding-column-invalidates-record-hash.md": {
+      "description": "给带 `record_hash` 的表**加列** ⇒ ⇒ ⇒ 存量行的哈希**全部过期** ⇒ ⇒ ⇒ 必须回填",
+      "tokens": 878,
+      "hash": "3c033b2af72e7a53",
+      "size": 5266,
+      "mtimeMs": 1796737154816.8667,
+      "updatedAt": "2026-12-08T13:39:14.869Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-08-batch-q-todo-269-pin-basis.md": {
+      "description": "批 Q —— TODO-269 裁决 B：计算结果表**写入时钉死基准大气压**",
+      "tokens": 691,
+      "hash": "3e24924a2f2c4a30",
+      "size": 4044,
+      "mtimeMs": 1796737161717.814,
+      "updatedAt": "2026-12-08T13:39:21.766Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-q.md": {
+      "description": "批 Q QA 报告 —— 计算结果表**写入时钉死基准大气压**（TODO-269 · 裁决 B）",
+      "tokens": 1485,
+      "hash": "75a7ce71159a82e5",
+      "size": 8861,
+      "mtimeMs": 1796738496546.3994,
+      "updatedAt": "2026-12-08T14:01:36.599Z",
       "source": "hook"
     }
   }

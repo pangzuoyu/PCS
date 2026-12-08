@@ -5531,3 +5531,30 @@
 | 18:34 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-p.md | inline fix | ~33 |
 | 18:34 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-p.md | 4→4 lines | ~83 |
 | 18:34 | Edited docs/superpowers/plans/2026-12-08-batch-p-merkel-guard.md | 8→11 lines | ~140 |
+| 21:34 | Created pcs-backend/alembic/versions/p10_015_calc_results_atmosphere_pa.py | — | ~720 |
+| 21:34 | Edited pcs-backend/app/models/calc.py | expanded (+7 lines) | ~143 |
+| 21:34 | Edited pcs-backend/app/models/calc.py | expanded (+7 lines) | ~139 |
+| 21:34 | Edited pcs-backend/app/services/psychro/psychro_persist_service.py | added 1 import(s) | ~86 |
+| 21:34 | Edited pcs-backend/app/services/psychro/psychro_persist_service.py | modified get() | ~240 |
+| 21:34 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | added 1 import(s) | ~67 |
+| 21:34 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | 10→11 lines | ~98 |
+| 21:34 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | expanded (+8 lines) | ~146 |
+| 21:34 | Edited pcs-backend/app/schemas/psychro.py | expanded (+7 lines) | ~106 |
+| 21:34 | Edited pcs-backend/app/schemas/cool_tower.py | expanded (+7 lines) | ~125 |
+| 21:34 | Edited pcs-backend/app/services/atmosphere.py | modified backfill_calc_results_atmosphere_pa() | ~831 |
+| 21:35 | Created pcs-backend/scripts/backfill_calc_results_atmosphere_pa.py | — | ~1175 |
+| 21:35 | Created pcs-backend/tests/services/test_calc_results_atmosphere_pa.py | — | ~3039 |
+| 21:36 | Created pcs-backend/tests/alembic/test_p10_015_calc_results_atmosphere_pa.py | — | ~1966 |
+| 21:36 | Edited pcs-backend/tests/alembic/test_p10_015_calc_results_atmosphere_pa.py | modified _constants() | ~185 |
+| 21:37 | Edited docs/deploy-prerequisites.md | expanded (+29 lines) | ~270 |
+| 21:37 | Edited TODOS.md | 2→1 lines | ~27 |
+| 21:37 | Edited TODOS.md | inline fix | ~33 |
+| 21:37 | Edited TODOS.md | inline fix | ~39 |
+| 21:37 | Edited TODOS.md | 188 → 189 | ~15 |
+| 21:37 | Edited TODOS.md | expanded (+29 lines) | ~403 |
+| 21:37 | Edited TODOS.md | 5→5 lines | ~22 |
+| 21:39 | Edited CHANGELOG.md | expanded (+51 lines) | ~610 |
+| 21:39 | Created docs/solutions/database-issues/adding-column-invalidates-record-hash.md | — | ~937 |
+| 21:39 | Created docs/superpowers/plans/2026-12-08-batch-q-todo-269-pin-basis.md | — | ~738 |
+| 21:53 | Edited pcs-backend/tests/services/psychro/test_psychro_persist_service.py | 6→11 lines | ~130 |
+| 22:01 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-q.md | — | ~1584 |
