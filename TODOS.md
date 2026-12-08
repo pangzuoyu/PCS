@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 189 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 190 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（55 条）⇒ ⇒ **已关闭**的 189 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（55 条）⇒ ⇒ **已关闭**的 190 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -81,7 +81,7 @@
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈44k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈20k token |
-| `TODO-270` | 🟡 | merkel 端点**仍未接前端**（独立新页面 + 契约补 `atmosphere_source`） |
+| `TODO-271` | 🟡 | `merkel_integral`（Merkel 积分）**仍无落库路径**（页面只算不落库 ⇒ 积分字段仍是手填）|
 
 
 
@@ -1794,33 +1794,27 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ---
 
-## 🟡 批 R（2026-12-08）待办
+## 🟡 批 R（2026-12-09）遗留
 
-### TODO-270: merkel 端点**仍未接前端**（独立新页面 + 契约补 `atmosphere_source`）🟡
+### TODO-271: `merkel_integral`（Merkel 积分）**仍无落库路径** 🟡
 
-**来源**：2026-12-08 · 批 P 的未决项（批 N 只给了 API）
+**来源**：2026-12-09 · 批 R 关闭 TODO-270 时实测到的**范围外**残留。
 
 **现状（实测）**：
-- 批 N 新增 `POST /api/v1/cool-tower/merkel` ⇒ **响应有 `atmosphere_pa`（Pa）**
-  ⇒ ⇒ ⇒ **无 `atmosphere_source`**（而 `resolve_atmosphere_basis` **现成**返回 `(pa, source)`
-  ⇒ ⇒ ⇒ 源 ∈ `PROJECT_BEDD` / `STANDARD`）⇒ ⇒ ⇒ 「这次算的是哪个基准」**用户看不见**。
-- 前端**无**冷却塔计算页 ⇒ ⇒ ⇒ 冷却塔结果页**不调用**它 ⇒ ⇒ ⇒
-  `merkel_integral`（积分）**仍是客户端手填的值** ⇒ ⇒ ⇒ **没有落库路径**。
+- 批 R 新增的 `MerkelPage` **只算不落库**（纯计算端点 `POST /cool-tower/merkel`
+  **不写 DB**）⇒ ⇒ ⇒ 冷却塔结果页的 `merkel_integral` 字段**仍是客户端手填**。
+- ⇒ ⇒ ⇒ 手填值**没有公式溯源**、没有**生效基准**快照 ⇒ 与批 Q「落库行钉死基准」
+  的口径**不一致**（钉了基准的行 vs 裸手填的积分列）。
 
-**用户裁决（2026-12-08）**：**独立新页面**（不是并进别页）· **契约补 `atmosphere_source`**。
+**要做的**：
+① 裁决「`merkel_integral` 是否随结果行落库」⇒ 若落 ⇒ ⇒ ⇒ 需在
+   `POST /cool-tower/results` 侧接 `calc_merkel_kav_l`（批 N 已接线的那条路径）
+   或由前端把计算结果回填 ⇒ ⇒ ⇒ **属产品语义裁决 ⇒ 须先写计划 + 用户批准**；
+② 若落 ⇒ ⇒ ⇒ 须与批 Q 的 `cooling_tower_results.atmosphere_pa` **同批钉死**
+   （服务端解析 · 客户端传值忽略）；
+③ 把手填路径改成「先算后填」或直接禁用手填（**需裁决**）。
 
-**要做的（批 R）**：
-① 后端 `app/api/v1/cool_tower.py::calculate_merkel` 改用 `resolve_atmosphere_basis`
-   ⇒ `MerkelResponse.atmosphere_source: str` ⇒ ⇒ ⇒ **滚 baseline** + 前端类型；
-② 前端 `src/api/coolTower.ts`（新建）· `src/pages/cool_tower/MerkelPage.tsx`
-   （t1/t2/ia/L/G + 项目选择 ⇒ 显示 `KaV/L` · 气压换算 **kPa**（响应是 Pa）·
-   `atmosphere_source` · `formula_ref` · 422 `MERKEL_INPUT_ERROR` 走既有错误提示）；
-③ 路由 `src/App.tsx` · wrapper `src/pages/routeWrappers.tsx` · 菜单 `src/layouts/MainLayout.tsx`；
-④ 类型**只能** `export type … = components['schemas'][…]`（**手写 `interface` 会红**）；
-⑤ MSW handler ⇒ **同步改** `tests/mocks/handlers.test.ts` 的**精确等式清单**；
-⑥ 页面测试（照 `SaturationWaterContentPage.test.tsx` 8 例）。
-
-**归属**：**批 R**（独立批次 · 前端接线 + 契约变更）
+**归属**：**待用户裁决**（本条**只登记**，不动手）
 
 ---
 
@@ -2022,3 +2016,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-247` | `.inp` **压力单位歧义**（parser 假定 kPa · 真实文件是 kg/cm²）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J）⇒ ⇒ ⇒ ① **单位从 `DIMENSION … STDPRES=` 推导**（标准压力数值**唯一确定单位**：kg/cm²=1.03323 · bar=1.01325 · kPa=101.325 · psia=14.6959 · mmHg=760 · 容差 0.5%）⇒ ⇒ ⇒ ② **缺 STDPRES / 认不出 ⇒ 回落 kPa + 警告**（**不猜** ⇒ 且保持迁移前行为 ⇒ 存量样本不受影响 + 用户看得见「单位未经确认」）· ③ `ProiiParseResult` 增 `pressure_unit` / `pressure_factor` · ④ ⚠️ **存量已入库的压力值不会自动订正**（历史数据仍是错的）⇒ ⇒ ⇒ 本批只保证**新导入正确** ⇒ **已知限制**（登记）· ⑤ 测试 **13 例**（5 个单位 + 四舍五入值 + 缺声明 + 认不出 + `_parse_streams` 因子 + 端到端 `parse_proii_files`）⇒ ⇒ ⇒ ⚠️ **回归风险已核**：PR-V10 是 **WARN**（不是 BLOCK）⇒ ⇒ ⇒ 新单位不会让真实样本**新红** | 2026-12-08 |
 | `TODO-258` | 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录** ⇒ ⇒ ⇒ 该机制**不存在** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J · **用户裁决 D-4 = 不做**）⇒ ⇒ ⇒ **登记为已知限制**（不动状态机 · 不动审计链）⇒ ⇒ ⇒ ⚠️ **残余**：① 「作废后另开一单」是现行替代路径（作废不产版本行 ⇒ 另起变更单）⇒ ⇒ ⇒ ② ⚠️ **与归档里的 TODO-069 冲突**（「一条记录只有一个变更单」）⇒ ⇒ ⇒ 将来若产品改口径要支持重发 ⇒ ⇒ ⇒ **必须先写计划 + 用户批准**（且要动旧裁决）⇒ ⇒ ⇒ ③ 与 **TODO-252** 成对（252 挡门 ⇒ 258 是门后的路）⇒ ⇒ ⇒ 现状维持 252 的闸宽窄（`APPROVED`/`OBSOLETE` 拒重发） | 2026-12-08 |
 | `TODO-269` | 「计算端点**钉不钉基准**」＝ **未裁决的产品语义**（psychro / merkel 纯计算端点**不落库** ⇒ 改项目 BEDD 气压 ⇒ 同一项目两次算出来的**基准不同**）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 Q · **用户裁决 = 候选 B「钉」**）⇒ ⇒ ⇒ ① **两张表同批加列**（`psychro_results` + `cooling_tower_results` · 迁移 `p10_015` · Float · nullable · comment 与 ORM 逐字一致）⇒ ⇒ ⇒ ② **钉的值取服务端**（写路径 `resolve_atmosphere_basis` ⇒ 源 ∈ `PROJECT_BEDD` / `STANDARD` · **永不 REQUEST** · **客户端传值一律忽略** · 请求体**不加**该字段）⇒ ⇒ ⇒ ③ PATCH **不重钉**（溯源字段 create-only）⇒ ⇒ ⇒ ④ **回填脚本** `scripts/backfill_calc_results_atmosphere_pa.py`（幂等 · 冻结成**当前**基准 ⇒ **已知口径差**）⇒ ⇒ ⇒ ⑤ ⚠️ **加列 ⇒ 存量行 `record_hash` 载荷变 ⇒ 过期** ⇒ 回填脚本一并 `backfill_record_hash`（否则首次 STALE_RESOLVED 误报 `hash_changed`）⇒ ⇒ ⇒ ⑥ **守卫**：迁移 ↔ ORM 断言 **11 例** + 钉值/忽略/PATCH/回填 **12 例** | 2026-12-08 |
+| `TODO-270` | merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`）⇒ ⇒ ⇒ ✅ 已闭（2026-12-09 · **批 R**）⇒ ⇒ ⇒ ① **后端**：`calculate_merkel` 改用 `resolve_atmosphere_basis` ⇒ 响应补 `atmosphere_source`（`PROJECT_BEDD` / `STANDARD`）⇒ **契约变更** ⇒ baseline + 前端 `api.d.ts` 已滚 ② **前端**：`src/api/coolTower.ts`（新）+ `src/pages/cool_tower/MerkelPage.tsx`（**独立新页面** · 用户裁决）⇒ t1/t2/ia/L-G + **项目作用域** ⇒ 显示 `KaV/L` · 基准 **Pa→kPa** · 来源标签 · `formula_ref` · 422 走 `errorText` ③ **接线**：路由 `App.tsx` · wrapper · 菜单 ④ ⚠️ **类型只能 `export type … = components['schemas'][…]`**（手写 `interface` ⇒ 撞 `SAME_NAME_BASELINE` 棘轮）⑤ **MSW** handler（`devOnlyMockHandlers`）⇒ **精确等式清单同步改** + ajv POST 形状校验 ⑥ **手册** §3.10 + **§3.10.2**（+ 路由锚点 ⇒ `check_route_doc_coverage.py`）⑦ 测试 **后端 9 例**（`strict_client` + `grant_project` ⇒ **无权 ⇒ 404** · BEDD/STANDARD 各一例 · 手算 KaV/L≈0.9811）· **前端 8 例**（含 **没选项目 ⇒ 不发请求**）⇒ ⇒ ⇒ **变异自证 6 处实测全红** ⇒ ⇒ ⇒ ⚠️ **遗留另开 `TODO-271`**（`merkel_integral` 仍无落库路径）| 2026-12-09 |
