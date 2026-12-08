@@ -9043,6 +9043,30 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-08T13:12:15.292643+08:00"
+    },
+    {
+      "id": "bug-2320",
+      "timestamp": "2026-12-08T14:32:45.677536+08:00",
+      "error_message": "psychro 饱和水含量端点/页面**不接项目 BEDD 基准** ⇒ ⇒ ⇒ 用户手填气压（缺省 101.325）⇒ ⇒ ⇒ 与批 L 裁决 L-D1「基准大气压接项目 BEDD」**口径不一致** ⇒ ⇒ ⇒ **零告警**（请求体里没有 project_id ⇒ 没有任何规则报得出「你这次没用项目基准」）",
+      "file": "pcs-backend/app/api/v1/psychro.py",
+      "root_cause": "compute_endpoint_not_reached_by_the_write_path_sweep —— 批 L 把「基准接项目 BEDD」当成**写路径**的活儿做（改了 8 个落库的压力换算边界）⇒ ⇒ ⇒ 而 `POST /psychro/saturation-water-content/calculate` 是**纯计算端点**（末尾 `del db` ⇒ 完全不查 DB）⇒ ⇒ ⇒ **写路径扫描扫不到它** ⇒ ⇒ ⇒ 它的 pressure_kpa 一直是客户端给的 ⇒ ⇒ ⇒ 一路漏到批 N 查「零生产调用方」才看见",
+      "fix": "① 请求加**可选** `project_id` + `pressure_kpa` 改**可选可空**（`float | None = None`）⇒ **优先级 = 显式 > 项目 BEDD > 标准 101.325**（⚠️ 老调用方不传 ⇒ 结果逐字不变）；② 响应回显 `atmosphere_pa`（Pa）+ `atmosphere_source`（`REQUEST`/`PROJECT_BEDD`/`STANDARD`）⇒ 批 N 的教训（可审计的数据必须接口层可见）；③ **传了 project_id ⇒ 一律走 `check_project_access_or_404`**（无权 404「Project not found」· 与「不存在」逐字同形）⇒ 否则本端点变成**项目存在性探测器**；④ `app/services/atmosphere.py` 加 `bedd_pressure_kpa`（**不回落标准** ⇒ 能分辨「项目填没填」）+ `resolve_atmosphere_basis`（`(Pa, 来源)`）⇒ `resolve_atmosphere_pa` 改委托（既有调用方零影响）；⑤ 前端加「用项目 BEDD 基准气压」勾选框（勾 ⇒ 不发 pressure_kpa、发 project_id）+ 结果卡显示**生效基准**与来源；⑥ 测试后端 +8（含 **strict_client 守卫用例** —— ⚠️ `client` fixture 把守卫 mock 成永远 True ⇒ 守卫测试恒绿）、前端 +4；⑦ **零迁移**（纯计算端点 ⇒ 基准是当次计算的输入，不是行的属性）；⑧ ⚠️ **登记**：批 N 的 merkel 端点**缺一条真守卫用例**（它的 200 用例走 client ⇒ 守卫被 mock）",
+      "fix_commit": "6fe89ab",
+      "tags": [
+        "project-basis",
+        "atmosphere",
+        "compute-endpoint",
+        "guard",
+        "auditability",
+        "batch-o",
+        "todo-268"
+      ],
+      "related_bugs": [
+        "bug-2311",
+        "bug-2314"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T14:32:45.677536+08:00"
     }
   ]
 }

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T05:11:39.589Z
-> Files: 1770 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T06:33:45.194Z
+> Files: 1776 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~30014 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~31296 tok)
 
 ## .claude/rules/
 
@@ -211,6 +211,7 @@
 - `qa-report-pcs-backend-2026-12-08-batch-l.md` — QA 报告 —— 批 L（批 K 残余 4 条：TODO-260 / 261 / 262 / 263） (~1780 tok)
 - `qa-report-pcs-backend-2026-12-08-batch-m.md` — QA 报告 · pcs-backend · **批 M**（2026-12-08） (~1202 tok)
 - `qa-report-pcs-backend-2026-12-08-batch-n.md` — 批 N QA 报告 —— 基准大气压暴露到 API · Merkel 端点接线 · flash helper 平反 (~1400 tok)
+- `qa-report-pcs-backend-2026-12-08-batch-o.md` — 批 O QA 报告 —— psychro 饱和水含量端点/页面**接项目 BEDD 基准**（TODO-268） (~1491 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -660,7 +661,7 @@
 
 - `admin-guide.md` — PCS 管理员手册 (~2027 tok)
 - `faq.md` — PCS 常见问题（FAQ） (~2101 tok)
-- `user-guide.md` — PCS 用户手册 (~3206 tok)
+- `user-guide.md` — PCS 用户手册 (~3390 tok)
 
 ## docs/p6-gate-reports/
 
@@ -800,6 +801,7 @@
 - `2026-12-08-batch-l-todo-260-263.md` — 批 L —— 批 K 的 4 条残余（TODO-260 / 261 / 262 / 263） (~915 tok)
 - `2026-12-08-batch-m-todo-264-and-3-residuals.md` — 批 M —— 批 L 的 4 条残余（TODO-264 + 遗留 1/2/3） (~1265 tok)
 - `2026-12-08-batch-n-todo-265-266-267.md` — 批 N —— 批 M 的 3 条残余（TODO-265 / 266 / 267） (~1217 tok)
+- `2026-12-08-batch-o-todo-268.md` — 批 O —— TODO-268（psychro 饱和水含量接项目 BEDD 基准） (~1743 tok)
 
 ## docs/superpowers/specs/
 
@@ -1588,7 +1590,7 @@
 - `pms.py` — PMS 管道材料规格 API（P10-H · T2 · TODO-195）。 (~1389 tok)
 - `project_templates.py` — 项目模板 API（P10-K · W-3 / W-3d · SPEC §7.5 项目向导第 3 步）。 (~1066 tok)
 - `projects.py` — 项目 API —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~5180 tok)
-- `psychro.py` — P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。 (~7320 tok)
+- `psychro.py` — P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。 (~8037 tok)
 - `pump.py` — P4-4-4 PUMP 链 API。 (~2574 tok)
 - `record_edits.py` — 记录编辑审计读端点（TODO-066 · P9B-2 · T1）。 (~976 tok)
 - `records_actions.py` — records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。 (~11362 tok)
@@ -1677,6 +1679,7 @@
 - `project_template.py` — Pydantic: ApprovalStep (~2260 tok)
 - `project.py` — 项目 schema —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~1127 tok)
 - `property.py` — 物性相关的**具名**契约（P10-H · TODO-199）。 (~1075 tok)
+- `psychro.py` — PSYCHRO Pydantic 请求/响应模型（P6-2 Task 26）。 (~9157 tok)
 - `record_edits.py` — 编辑审计读端点的响应（TODO-066 · P9B-2 · T1）。 (~336 tok)
 - `records_actions.py` — records 写端点的请求/响应 schema（P9A B4）。 (~2014 tok)
 - `report_builder.py` — `/api/v1/report-builder` 的请求/响应模型（Phase 2）。 (~2072 tok)
@@ -1695,7 +1698,7 @@
 - `admin_user_service.py` — ADMIN 用户管理的**写入层**（SPEC P9A-ADM-002，ADR-0046 §⑤）。 (~681 tok)
 - `advisory_lock.py` — Postgres advisory lock（事务级）防止并发状态转移。 (~1000 tok)
 - `alias_registry.py` — P3.x SIM-30：组分别名注册表（spec §8.3：≥50 项常见别名）。 (~2844 tok)
-- `atmosphere.py` — 项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。 (~2315 tok)
+- `atmosphere.py` — 项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。 (~2688 tok)
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~2918 tok)
@@ -1971,6 +1974,7 @@
 - `test_project_product_category.py` — 项目产品类别 API (product_category, GB 30251-2024 §6.1.5 电折标口径判据). (~2174 tok)
 - `test_project_template_defaults_api.py` — 模板的「默认单位制」（D1）+「BEDD 默认值」（D3）—— P10-K · TODO-210。 (~2290 tok)
 - `test_project_wizard_api.py` — 项目向导的后端面（P10-K · W-2b/W-2d/W-3/W-3d/W-8）。 (~4096 tok)
+- `test_psychro_saturation_project_basis.py` — POST /psychro/saturation-water-content/calculate 的**基准大气压**（批 O · TODO-268）。 (~2318 tok)
 - `test_record_approval_chain.py` — 记录级送审批准链**从项目矩阵推导**（TODO-054 · P9B-2 · T2 · R-17）。 (~7913 tok)
 - `test_record_edits_endpoint.py` — 记录编辑审计读端点（`GET /records/{module}/{record_id}/edits`）—— P9B-2 · T1。 (~3528 tok)
 - `test_record_type_vocabulary.py` — `record_type` **只有一套词表** —— P9A-5 Task A（TODO-060）。 (~2180 tok)
@@ -2397,7 +2401,7 @@
 
 - `browser.ts` — MSW browser worker — dev 环境挂载（P45-0-5） (~322 tok)
 - `changeNotices.ts` — 变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。 (~2150 tok)
-- `handlers.ts` — MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16） (~18783 tok)
+- `handlers.ts` — MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16） (~20425 tok)
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1436 tok)
 - `mode.ts` — **mock 通道**的判定（一处真相源）。 (~133 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 的 MSW handlers + fixtures（b10–b12 / c6）。 (~3384 tok)
@@ -2470,6 +2474,10 @@
 ## pcs-frontend/src/pages/pms/
 
 - `PmsPage.tsx` — PmsPage — PMS 管道材料规格（P10-H · T2 · TODO-195）。 (~2016 tok)
+
+## pcs-frontend/src/pages/psychro/
+
+- `SaturationWaterContentPage.tsx` — PSYCHRO 饱和水含量计算页（P6-5 前端补课 / 3 计算页之二）。 (~3314 tok)
 
 ## pcs-frontend/src/pages/report/
 
@@ -2648,6 +2656,10 @@
 ## pcs-frontend/tests/pages/pms/
 
 - `PmsPage.test.tsx` — `PmsPage` 测试（P10-H · T2 · TODO-195）。 (~1158 tok)
+
+## pcs-frontend/tests/pages/psychro/
+
+- `SaturationWaterContentPage.test.tsx` — SaturationWaterContentPage 测试（P6-5 前端补课 / 3 计算页之二）。 (~1534 tok)
 
 ## pcs-frontend/tests/pages/report/
 
