@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T14:01:36.599Z
-> Files: 1788 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T16:58:16.870Z
+> Files: 1793 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~32070 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~31620 tok)
 
 ## .claude/rules/
 
@@ -663,7 +663,7 @@
 
 - `admin-guide.md` — PCS 管理员手册 (~2027 tok)
 - `faq.md` — PCS 常见问题（FAQ） (~2101 tok)
-- `user-guide.md` — PCS 用户手册 (~3390 tok)
+- `user-guide.md` — PCS 用户手册 (~3568 tok)
 
 ## docs/p6-gate-reports/
 
@@ -808,6 +808,7 @@
 - `2026-12-08-batch-o-todo-268.md` — 批 O —— TODO-268（psychro 饱和水含量接项目 BEDD 基准） (~1743 tok)
 - `2026-12-08-batch-p-merkel-guard.md` — 批 P —— merkel 端点守卫用例（TODO-128 归属债）+ 「计算端点钉不钉基准」的裁决 (~1450 tok)
 - `2026-12-08-batch-q-todo-269-pin-basis.md` — 批 Q —— TODO-269 裁决 B：计算结果表**写入时钉死基准大气压** (~691 tok)
+- `2026-12-09-batch-r-merkel-frontend.md` — 批 R —— merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`） (~713 tok)
 
 ## docs/superpowers/specs/
 
@@ -2334,7 +2335,7 @@
 
 ## pcs-frontend/src/
 
-- `App.tsx` — router — renders form (~1733 tok)
+- `App.tsx` — router — renders form (~1806 tok)
 - `main.tsx` — Dev 环境挂载 MSW worker；prod 构建时本 if 块被 tree-shake 移除 (~280 tok)
 - `vite-env.d.ts` — 是否挂 MSW（评审 #23 · 2026-11-12）。 (~196 tok)
 
@@ -2346,6 +2347,7 @@
 - `changeNotices.ts` — 变更单闭环 API 客户端（TODO-083 · P9A-DLV-011 T4 的前端面）。 (~714 tok)
 - `client.ts` — 401 里**表示会话结束**的错误码。 (~940 tok)
 - `common.ts` — COMMON 计算 API 客户端（P6-5 前端补课 / 3 计算页）。 (~713 tok)
+- `coolTower.ts` — COOL_TOWER 计算 API 客户端（批 R · TODO-270）。 (~228 tok)
 - `deliverables.ts` — 交付物读面客户端 —— P9B-2 · SPEC §6.24 / §7.19。 (~1437 tok)
 - `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~396 tok)
 - `errors.ts` — 统一错误信封的解析（P9B-1 · SPEC §6.21 P9A-LCK-006）。 (~1318 tok)
@@ -2402,7 +2404,7 @@
 
 ## pcs-frontend/src/layouts/
 
-- `MainLayout.tsx` — 菜单项 —— **按角色**生成（SPEC §5.1「菜单项隐藏」）。 (~3103 tok)
+- `MainLayout.tsx` — 菜单项 —— **按角色**生成（SPEC §5.1「菜单项隐藏」）。 (~3278 tok)
 
 ## pcs-frontend/src/lib/
 
@@ -2413,7 +2415,7 @@
 
 - `browser.ts` — MSW browser worker — dev 环境挂载（P45-0-5） (~322 tok)
 - `changeNotices.ts` — 变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。 (~2150 tok)
-- `handlers.ts` — MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16） (~20425 tok)
+- `handlers.ts` — MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16） (~20867 tok)
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1436 tok)
 - `mode.ts` — **mock 通道**的判定（一处真相源）。 (~133 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 的 MSW handlers + fixtures（b10–b12 / c6）。 (~3384 tok)
@@ -2438,7 +2440,7 @@
 
 - `DashboardPage.tsx` — DashboardPage (~584 tok)
 - `LoginPage.tsx` — MOCK_ACCOUNTS — renders form (~857 tok)
-- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~5519 tok)
+- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~5517 tok)
 
 ## pcs-frontend/src/pages/admin/
 
@@ -2465,6 +2467,10 @@
 
 - `AssetListPage.tsx` — AssetListPage — CONFIG 资产列表 + 详情（P45-2-3 / Task 21）。 (~2451 tok)
 - `FormulaEditorPage.tsx` — FormulaEditorPage — 公式编辑器（P45-2-4 / Task 22）。 (~3906 tok)
+
+## pcs-frontend/src/pages/cool_tower/
+
+- `MerkelPage.tsx` — COOL_TOWER Merkel 冷却数计算页（批 R · TODO-270）。 (~2129 tok)
 
 ## pcs-frontend/src/pages/deliverables/
 
@@ -2551,6 +2557,7 @@
 
 ## pcs-frontend/src/types/
 
+- `cool_tower.ts` — COOL_TOWER 模块类型（P6-2 frontend / Task 27）。 (~2332 tok)
 - `pipe.ts` — PIPE 模块类型（P45-3-5 / Task 32）。 (~617 tok)
 - `stream.ts` — Stream 类型定义（P45-3-1 / Task 28）。 (~1025 tok)
 - `strictColumns.ts` — `dataIndex` 的编译期闸（2026-10-19，TODO-041）。 (~1699 tok)
@@ -2608,7 +2615,7 @@
 ## pcs-frontend/tests/mocks/
 
 - `change_notice_cancel.test.ts` — MSW 变更单 mock 的**作废报错口径**（批 F · 用户裁决「统一成 409」）。 (~869 tok)
-- `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~9738 tok)
+- `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~10119 tok)
 - `reportBuilderStatusFilter.test.ts` — MSW 的 `/report-builder/definitions` 必须**遵守 `status` 查询参数**。 (~782 tok)
 - `signFlow.test.ts` — mock 保真度（P9B-2 · 延后的 minor · Batch D）。 (~1878 tok)
 - `systemSettings.test.tsx` — 系统参数 MSW handlers 真跑测试（P9B-3 · T5 · 评审 I-2）。 (~754 tok)
@@ -2645,6 +2652,10 @@
 ## pcs-frontend/tests/pages/config/
 
 - `AssetListPage.test.tsx` — AssetListPage 测试（P45-2-3 / Task 21）。 (~2928 tok)
+
+## pcs-frontend/tests/pages/cool_tower/
+
+- `MerkelPage.test.tsx` — MerkelPage 测试（批 R · TODO-270）。 (~1475 tok)
 
 ## pcs-frontend/tests/pages/deliverables/
 

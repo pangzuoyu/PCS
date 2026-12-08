@@ -9116,6 +9116,26 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-08"
+    },
+    {
+      "id": "bug-2323",
+      "timestamp": "2026-12-09T01:20:00+08:00",
+      "error_message": "批 R 新建的 `MerkelPage.tsx` 里，**用户可见的提示文案**直接写了 markdown 强调标记 ⇒ ⇒ ⇒ 浏览器上肉眼看到字面量 `**`（「基准大气压由**服务端**按项目解析」⇒ 页面渲染成 `基准大气压由**服务端**按项目解析`）⇒ ⇒ ⇒ 单元测试**全绿**（它只断言 testid 与数值 ⇒ 不断言文案）⇒ ⇒ ⇒ 只有**浏览器回归的截图**才抓得到",
+      "file": "pcs-frontend/src/pages/cool_tower/MerkelPage.tsx",
+      "root_cause": "markdown_emphasis_markers_leaked_into_ui_copy —— JSX 的**普通文本节点**不是 markdown ⇒ ⇒ ⇒ `**` **不会**被渲染成加粗 ⇒ ⇒ ⇒ 而是原样显示给用户 ⇒ ⇒ ⇒ 根因是「**把文档里的强调习惯直接搬进 UI 文案**」⇒ ⇒ ⇒ 且 `Typography.Text` 的文本内容**没有任何棘轮**（类型棘轮只管契约类型 · mock 棘轮只管响应形状 ⇒ ⇒ ⇒ 文案**无人看守**）",
+      "fix": "① 文案改成「基准大气压由服务端按项目解析（项目 BEDD ⇒ 回落标准 101325）⇒ 页面不传气压。」⇒ ⇒ ⇒ 去掉字面量 `**`（保留真正的标点与箭头）② 浏览器回归截图复核 ⇒ ⇒ ⇒ 字面量消失 ③ 教训登记进 STATUS 的「规则类知识」段：**JSX 文本节点里的 `**` 是字面量**，要强调就换 antd `Typography.Text strong` 或直接不用标记",
+      "fix_commit": "f35b5bd8",
+      "tags": [
+        "frontend",
+        "ui-copy",
+        "markdown",
+        "browser-only",
+        "batch-r",
+        "todo-270"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-09"
     }
   ]
 }
