@@ -170,3 +170,41 @@ def test_merkel_input_error_is_pcs_error() -> None:
         assert isinstance(err, PcsError)
         assert err.status == 422
         assert err.code.startswith("MERKEL_")
+
+
+# ============================================================================
+# 8. 批 M · 遗留-1：基准大气压**参数化**（不再写死 101325 Pa）
+# ============================================================================
+
+
+def test_merkel_default_basis_is_standard_atmosphere() -> None:
+    """⚠️ **缺省 = 标准大气压** ⇒ ⇒ ⇒ 向后兼容（老调用方结果不变）。"""
+    from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA
+
+    base = dict(t1_c=40.0, t2_c=30.0, ia_kj_kg=80.0, l_g_ratio=1.0)
+    default = calc_merkel_kav_l(MerkelInput(**base))
+    explicit = calc_merkel_kav_l(
+        MerkelInput(**base, p_atm_pa=STANDARD_ATMOSPHERE_PA)
+    )
+    assert default.kav_l == pytest.approx(explicit.kav_l)
+
+
+def test_merkel_basis_changes_the_result() -> None:
+    """⚠️ 现场气压 ≠ 标准 ⇒ ⇒ ⇒ **结果必须变**（否则基准根本没被用上）。
+
+    ⇒ 气压越低 ⇒ 含湿量越大 ⇒ 焓越大 ⇒ Σ 1/(i_w − i_a) 变小 ⇒ KaV/L 变小。
+    """
+    base = dict(t1_c=40.0, t2_c=30.0, ia_kj_kg=80.0, l_g_ratio=1.0)
+    std = calc_merkel_kav_l(MerkelInput(**base, p_atm_pa=101325.0))
+    low = calc_merkel_kav_l(MerkelInput(**base, p_atm_pa=90000.0))
+    assert low.kav_l < std.kav_l, (low.kav_l, std.kav_l)
+
+
+def test_merkel_rejects_non_positive_basis() -> None:
+    """⚠️ `p_atm_pa <= 0` ⇒ ⇒ ⇒ **报错**（分母会炸 / 物理无意义）。"""
+    with pytest.raises(MerkelInputError) as exc:
+        calc_merkel_kav_l(
+            MerkelInput(t1_c=40.0, t2_c=30.0, ia_kj_kg=80.0, p_atm_pa=0.0)
+        )
+    assert exc.value.code == "MERKEL_INPUT_ERROR"
+    assert exc.value.status == 422

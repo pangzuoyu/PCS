@@ -53,7 +53,7 @@ from app.schemas.stream import (
     StreamStatePointUpdate,
     StreamUpdate,
 )
-from app.services.atmosphere import resolve_atmosphere_pa
+from app.services.atmosphere import resolve_atmosphere_pa, row_atmosphere_pa
 from app.services.conflict_resolver import ConflictReport, ConflictResolver
 from app.services.exceptions import PcsError
 from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA, mpag_gauge_to_pa_abs
@@ -299,6 +299,9 @@ class StreamService:
             project_id=payload.project_id,
             workspace_id=payload.workspace_id,
             approval_depth=1,  # spec V1.6 §3.2.1 默认 1 步校对
+            # ⚠️ **批 M · TODO-264**：**写入时钉死基准** ⇒ ⇒ ⇒ 事后改项目
+            # BEDD 气压 ⇒ ⇒ ⇒ 这行的 MPaG 含义**不变**。
+            atmosphere_pa=atmosphere_pa,
             **data,
         )
         db.add(stream)
@@ -488,10 +491,19 @@ class StreamService:
         merged = {**StreamService._to_dict(stream), **data}
         if atmosphere_pa is None:
             atmosphere_pa = await resolve_atmosphere_pa(db, stream.project_id)
+        # ⚠️ **批 M · TODO-264**：基准的**钉死 / 沿用**规则 ——
+        #   · `press` **变了** ⇒ 基准**重钉**为本次换算用的基准
+        #     （新值按当前基准解释 ⇒ 与项目当前口径一致）；
+        #   · `press` **没变** ⇒ 基准**沿用行自带的**
+        #     ⇒ ⇒ ⇒ 这一行的含义**不变**（冲突检查也按同一基准 ⇒ 自洽）。
+        press_changed = "press" in data
+        effective_atmosphere = (
+            atmosphere_pa if press_changed else row_atmosphere_pa(stream, atmosphere_pa)
+        )
         parsed = _to_parsed_stream(
             merged,
             tag=merged.get("stream_name", stream.stream_name),
-            atmosphere_pa=atmosphere_pa,
+            atmosphere_pa=effective_atmosphere,
         )
         report = ConflictResolver().resolve_batch([parsed])
         if report.has_blocks:
@@ -503,6 +515,10 @@ class StreamService:
             )
         for k, v in data.items():
             setattr(stream, k, v)
+        if press_changed:
+            # ⚠️ 批 M · TODO-264：press 变了 ⇒ **重钉基准**（否则新 press
+            # 会用旧基准解释 ⇒ 行的含义在两次编辑之间悄悄变了）。
+            stream.atmosphere_pa = effective_atmosphere
         await db.commit()
         await db.refresh(stream)
         return stream, report
@@ -764,7 +780,12 @@ class StreamService:
         stream = await StreamService.get(db, stream_id)
         data = payload.model_dump(exclude={"stream_id"})
         if atmosphere_pa is None:
-            atmosphere_pa = await resolve_atmosphere_pa(db, stream.project_id)
+            # ⚠️ **批 M · TODO-264**：状态点**继承父物流的基准**（父物流自带
+            # ⇒ ⇒ ⇒ 父物流是旧基准 ⇒ ⇒ ⇒ 状态点也用旧基准 ⇒ ⇒ ⇒ 同一条链
+            # 上不出现两个基准）；父物流没有（存量行）⇒ ⇒ ⇒ 回落项目当前基准。
+            atmosphere_pa = row_atmosphere_pa(
+                stream, await resolve_atmosphere_pa(db, stream.project_id)
+            )
         parsed = _to_parsed_state_point(
             data, stream_name=stream.stream_name, atmosphere_pa=atmosphere_pa
         )
@@ -779,7 +800,7 @@ class StreamService:
                 code="SIM_STATEPOINT_BLOCKED",
                 status=422,
             )
-        sp = StreamStatePoint(stream_id=stream_id, **data)
+        sp = StreamStatePoint(stream_id=stream_id, atmosphere_pa=atmosphere_pa, **data)
         db.add(sp)
         try:
             await db.commit()
@@ -850,11 +871,20 @@ class StreamService:
         stream = await StreamService.get(db, sp.stream_id)
         if atmosphere_pa is None:
             atmosphere_pa = await resolve_atmosphere_pa(db, stream.project_id)
+        # ⚠️ **批 M · TODO-264**：状态点的基准**跟随父物流**（不是跟随项目当前
+        # 基准）⇒ ⇒ ⇒ 冲突检测（SIM-SV 系列）拿**绝对压力**比较父流与状态点
+        # ⇒ ⇒ ⇒ 两个基准会让比较失去意义（假冲突 / 漏冲突）。
+        # `press` 变了 ⇒ 重钉为**父物流的基准**（值的解释口径 = 父物流）。
+        parent_atmosphere = row_atmosphere_pa(stream, atmosphere_pa)
+        press_changed = "press" in data
+        effective_atmosphere = (
+            parent_atmosphere if press_changed else row_atmosphere_pa(sp, parent_atmosphere)
+        )
         parsed = _to_parsed_state_point(
             merged,
             stream_name=stream.stream_name,
             state_point_id=str(sp.state_point_id),
-            atmosphere_pa=atmosphere_pa,
+            atmosphere_pa=effective_atmosphere,
         )
         report = ConflictResolver().resolve_state_points(
             [parsed], parent_streams=[stream.stream_name]
@@ -869,6 +899,9 @@ class StreamService:
             )
         for k, v in data.items():
             setattr(sp, k, v)
+        if press_changed:
+            # ⚠️ 批 M · TODO-264：press 变了 ⇒ **重钉基准**。
+            sp.atmosphere_pa = effective_atmosphere
         await db.commit()
         await db.refresh(sp)
         return sp, report

@@ -17,15 +17,19 @@
 基准大气压**存在 `projects.bedd_json` 里** ⇒ ⇒ ⇒ 项目负责人**事后**改了它
 ⇒ ⇒ ⇒ **历史存量 MPaG 的含义静默漂移**（同一个数在改之前/之后代表不同的绝对压力）。
 
-⇒ 本批**只登记**（新开一条台账），**不做**「钉死」——真正的解是：
+⇒ 本批（批 L）**只登记**（新开一条台账）⇒ ⇒ ⇒ **批 M（TODO-264）落地了
+候选 ①「写入时钉死基准」**：
 
-1. **写入时钉死基准**（给 `streams` 加一列存当次的基准大气压 ⇒ 需要迁移），
-   或
-2. **禁止改 BEDD 气压**（一旦有存量就锁死），
-   或
-3. **改气压时全量重算**存量（代价最大）。
+- 两张表（`streams` / `stream_state_points`）加**快照列 `atmosphere_pa`**
+  （迁移 `p10_014`）⇒ ⇒ ⇒ **该行的 `press` 用哪个基准 ⇒ 行自己说了算**；
+- **写路径**写入当次用的基准（`row_atmosphere_pa` 是**唯一读法**）⇒ ⇒ ⇒
+  事后改 BEDD 气压 ⇒ ⇒ ⇒ **已落库行的含义不变**；
+- **存量行**由 `backfill_atmosphere_pa`（幂等脚本）**冻结**成迁移时刻的
+  项目当前基准 ⇒ ⇒ ⇒ 迁移当日**数值不变**。
 
-⇒ 见 `TODOS.md` 里批 L 登记的那条。
+⚠️ **批 M 的残留**：改了 BEDD 气压之后 ⇒ 项目内会有「两种基准的行」
+（老行旧基准 · 新行新基准）⇒ ⇒ ⇒ 每行**自解释**（可审计）⇒
+若不接受这个语义 ⇒ 须改走候选 ②「禁止改 BEDD 气压」（未做）。
 
 ## 数据形状（⚠️ 别踩坑）
 
@@ -37,10 +41,16 @@
 
 ⇒ **不是**扁平的 `{"meteorology.pressure": 101.325}` ⇒ ⇒ ⇒ 取值必须按
 **分组 → 字段**两级取。
+
+⇒ ⚠️ **扁平**是 `project_templates.bedd_defaults_json`（**模板输入**）的形状
+⇒ ⇒ ⇒ 模板服务会把它**展开成嵌套**再写进 `bedd_json`
+⇒ ⇒ ⇒ 但**照扁平写进 `bedd_json`** ⇒ ⇒ ⇒ 取不到值 ⇒ **静默回落标准大气压**
+⇒ ⇒ ⇒ **批 M 起显式告警**（`FLAT_PRESSURE_KEY` 命中即 warning）。
 """
 
 from __future__ import annotations
 
+import logging
 import uuid
 from collections.abc import Mapping
 from typing import Any
@@ -48,6 +58,8 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA
+
+logger = logging.getLogger(__name__)
 
 #: BEDD 气象组的 key（`app/schemas/bedd.py::BEDD_FIELDS` 的分组名）。
 BEDD_PRESSURE_GROUP = "meteorology"
@@ -57,6 +69,40 @@ BEDD_PRESSURE_FIELD = "pressure"
 
 #: kPa → Pa。
 PA_PER_KPA = 1000.0
+
+#: **扁平**形状的键（模板输入 `bedd_defaults_json` 的形状）⇒ ⚠️ **不是**
+#: `bedd_json` 的形状（`bedd_json` 是**嵌套**的）⇒ ⇒ ⇒ 照扁平写进
+#: `bedd_json` ⇒ 取不到值 ⇒ **静默回落标准大气压** ⇒ ⇒ ⇒ 这里**显式告警**。
+FLAT_PRESSURE_KEY = f"{BEDD_PRESSURE_GROUP}.{BEDD_PRESSURE_FIELD}"
+
+#: 已告警过的扁平键（**每个键只告警一次** ⇒ ⇒ ⇒ 批量读不会刷屏）。
+_WARNED_FLAT_KEYS: set[str] = set()
+
+#: 回填时单条 `IN (...)` 的**最大**绑定参数数（SQLite 上限 ~999 ⇒ 取 500）。
+_UPDATE_CHUNK_SIZE = 500
+
+
+def _chunks(items: list[uuid.UUID], size: int) -> list[list[uuid.UUID]]:
+    """把列表切成**每段 ≤ size** 的若干段（回填时避免绑定参数超限）。"""
+    return [items[i : i + size] for i in range(0, len(items), size)]
+
+
+def row_atmosphere_pa(row: object, fallback: float | None) -> float | None:
+    """行**自带**的基准大气压（Pa）⇒ 没有则回落 `fallback`。
+
+    ⚠️ **批 M · TODO-264**：快照列 `atmosphere_pa` 的**唯一读法** ⇒
+    ⇒ ⇒ `NULL`（存量行 / 绕过服务的裸写）⇒ 回落「项目当前基准」
+    ⇒ ⇒ ⇒ 存量行**行为与迁移前完全一致**（零行为变化）。
+
+    Args:
+        row: 带 `atmosphere_pa` 属性的 ORM 行（`Stream` / `StreamStatePoint`）。
+        fallback: 回落值（一般是「项目当前 BEDD 基准」；`None` ⇒ 连回落都没有
+            ⇒ 返回 `None` ⇒ 落库列留 `NULL`）。
+    """
+    value = getattr(row, "atmosphere_pa", None)
+    if value is None:
+        return fallback
+    return float(value)
 
 
 def atmosphere_pa_from_bedd(bedd_json: Mapping[str, Any] | None) -> float:
@@ -77,6 +123,21 @@ def atmosphere_pa_from_bedd(bedd_json: Mapping[str, Any] | None) -> float:
     """
     if not bedd_json:
         return STANDARD_ATMOSPHERE_PA
+
+    # ⚠️ **批 M · 遗留-2**：**扁平**键（`{"meteorology.pressure": 90}`）是
+    # **模板输入**（`project_templates.bedd_defaults_json`）的形状
+    # ⇒ ⇒ ⇒ **不是** `bedd_json` 的形状（嵌套）⇒ ⇒ ⇒ 照扁平写进来
+    # ⇒ ⇒ ⇒ 取不到值 ⇒ **静默回落标准大气压** ⇒ ⇒ ⇒ 这里**显式告警**。
+    if FLAT_PRESSURE_KEY in bedd_json and FLAT_PRESSURE_KEY not in _WARNED_FLAT_KEYS:
+        _WARNED_FLAT_KEYS.add(FLAT_PRESSURE_KEY)
+        logger.warning(
+            "BEDD 文档出现**扁平**键 %r ⇒ 本函数按**嵌套**形状"
+            "（{\"%s\": {\"%s\": ...}}）取值 ⇒ 取不到 ⇒ 回落标准大气压 ⇒ "
+            "请改成嵌套形状（扁平的只适用于 project_templates.bedd_defaults_json）",
+            FLAT_PRESSURE_KEY,
+            BEDD_PRESSURE_GROUP,
+            BEDD_PRESSURE_FIELD,
+        )
 
     group = bedd_json.get(BEDD_PRESSURE_GROUP)
     if not isinstance(group, Mapping):
@@ -109,10 +170,90 @@ async def resolve_atmosphere_pa(db: AsyncSession, project_id: uuid.UUID) -> floa
     return atmosphere_pa_from_bedd(project.bedd_json)
 
 
+async def backfill_atmosphere_pa(db: AsyncSession) -> dict[str, int]:
+    """把**存量行**的基准大气压**冻结**（批 M · TODO-264 · **幂等**）。
+
+    ## 冻结成什么
+
+    **迁移时刻的「项目当前基准」**（= `atmosphere_pa_from_bedd(project.bedd_json)`）
+    ⇒ ⇒ ⇒ **迁移当日数值不变**（迁移前的读法也是这个基准）
+    ⇒ ⇒ ⇒ 之后项目 BEDD 气压再怎么改 ⇒ ⇒ ⇒ **已冻结的行含义不变**。
+
+    ## 为什么存量行的值是「迁移时刻的基准」而不是「当初换算时的基准」
+
+    当初换算用的基准**没有落库** ⇒ ⇒ ⇒ 无法复原 ⇒ ⇒ ⇒
+    只能冻结成**当前**基准（= 今天的解释）⇒ ⇒ ⇒ 这是**已知的口径差**
+    （登记在批 M 计划 §尚未解决的问题第 2 条）。
+
+    ## 为什么状态点是**继承物流**的基准
+
+    状态点属于某条物流 ⇒ ⇒ ⇒ 它的 `press` 与该物流同源 ⇒ ⇒ ⇒
+    基准**继承**（而不是各按项目算）⇒ ⇒ ⇒ 链内同基准。
+
+    Returns:
+        `{"streams": n, "state_points": m}` —— 各自被写入的行数。
+    """
+    from sqlalchemy import func, select, text, update
+
+    from app.models.project import Project, Stream, StreamStatePoint
+
+    # 1. 物流：按项目分组（每项目一次基准解析 ⇒ ⇒ ⇒ 不是 N+1）
+    null_rows = (
+        await db.execute(
+            select(Stream.stream_id, Stream.project_id).where(
+                Stream.atmosphere_pa.is_(None)
+            )
+        )
+    ).all()
+    streams_updated = 0
+    by_project: dict[uuid.UUID, list[uuid.UUID]] = {}
+    for stream_id, project_id in null_rows:
+        by_project.setdefault(project_id, []).append(stream_id)
+    for project_id, stream_ids in by_project.items():
+        project = await db.get(Project, project_id)
+        base = atmosphere_pa_from_bedd(project.bedd_json if project else None)
+        # ⚠️ **分批**（SQLite 的绑定参数上限 ~999 ⇒ 大项目一条 SQL 会炸）。
+        for chunk in _chunks(stream_ids, _UPDATE_CHUNK_SIZE):
+            await db.execute(
+                update(Stream)
+                .where(Stream.stream_id.in_(chunk))
+                .values(atmosphere_pa=base)
+            )
+        streams_updated += len(stream_ids)
+
+    # 2. 状态点：继承其物流的基准（物流已冻结 ⇒ 子查询拿得到）
+    pending_points = (
+        await db.execute(
+            select(func.count())
+            .select_from(StreamStatePoint)
+            .where(StreamStatePoint.atmosphere_pa.is_(None))
+        )
+    ).scalar_one()
+    state_points_updated = 0
+    if pending_points:
+        await db.execute(
+            text(
+                "UPDATE stream_state_points SET atmosphere_pa = ("
+                " SELECT s.atmosphere_pa FROM streams s"
+                " WHERE s.stream_id = stream_state_points.stream_id)"
+                " WHERE atmosphere_pa IS NULL"
+                " AND EXISTS (SELECT 1 FROM streams s"
+                " WHERE s.stream_id = stream_state_points.stream_id)"
+            )
+        )
+        state_points_updated = int(pending_points)
+
+    await db.commit()
+    return {"streams": streams_updated, "state_points": state_points_updated}
+
+
 __all__ = [
     "BEDD_PRESSURE_FIELD",
     "BEDD_PRESSURE_GROUP",
+    "FLAT_PRESSURE_KEY",
     "PA_PER_KPA",
     "atmosphere_pa_from_bedd",
+    "backfill_atmosphere_pa",
     "resolve_atmosphere_pa",
+    "row_atmosphere_pa",
 ]

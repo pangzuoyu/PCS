@@ -27,7 +27,7 @@ from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.models.project import Stream
-from app.services.atmosphere import resolve_atmosphere_pa
+from app.services.atmosphere import resolve_atmosphere_pa, row_atmosphere_pa
 from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
 from app.services.pipe.pipe_chain_persist import persist_pipe_chain_result
@@ -180,7 +180,12 @@ async def calc_pipe_chain(
     #   （spec DICT-007-SUP-011 §4.4）⇒ ⇒ ⇒ 此前**直接当 Pa 用**（差 10⁶ 倍）
     #   ⇒ ⇒ ⇒ 现在先转成**绝对压力 Pa**（管道计算要绝对压力）。
     # ⚠️ **批 L · TODO-260**：表压 MPaG ⇒ 绝对 Pa 的**基准**取项目 BEDD 气压。
-    atmosphere_pa = await resolve_atmosphere_pa(db, req.project_id)
+    # ⚠️ **批 M · TODO-264**：**行自带基准优先** —— 源流的 `press` 是**写入时
+    # 钉死**基准后落的库 ⇒ ⇒ ⇒ 事后改项目 BEDD 气压 ⇒ ⇒ ⇒ 这行的含义不变
+    # ⇒ ⇒ ⇒ 读的时候必须用**它自己的**基准（NULL ⇒ 回落项目当前基准）。
+    atmosphere_pa = row_atmosphere_pa(
+        source, await resolve_atmosphere_pa(db, req.project_id)
+    )
     inlet_p = (
         req.inlet_pressure_pa
         if req.inlet_pressure_pa is not None

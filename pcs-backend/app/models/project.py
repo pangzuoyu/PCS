@@ -364,6 +364,14 @@ class Stream(TimestampMixin, Base):
     # 于是 schema 一度把它写成 kPa。权威依据 DICT-007-SUP-011 §4.4：
     # `pressure_mpag → press`，即 **MPaG**。
     press: Mapped[float | None] = mapped_column(Float, comment="MPaG")
+    # ⚠️ **批 M · TODO-264**：`press`（MPaG 表压）的**基准大气压**（Pa）
+    # ⇒ ⇒ ⇒ **写入时钉死**（快照列）⇒ ⇒ ⇒ 事后改项目 BEDD 气压
+    # ⇒ ⇒ ⇒ **不再让历史存量的 MPaG 含义静默漂移**。
+    # ⇒ ⇒ ⇒ NULL = 存量行（未回填）或绕过服务的裸写 ⇒ ⇒ ⇒ 读时回落
+    # ⇒ ⇒ ⇒ 「项目当前基准」（见 `app/services/atmosphere.py`）。
+    atmosphere_pa: Mapped[float | None] = mapped_column(
+        Float, comment="该行 press(MPaG) 的基准大气压 Pa（写入时钉死）"
+    )
     mass_flow: Mapped[float | None] = mapped_column(Float, comment="kg/h")
     molar_flow: Mapped[float | None] = mapped_column(Float, comment="kmol/h")
     volumetric_flow: Mapped[float | None] = mapped_column(Float, comment="m³/h")
@@ -727,6 +735,11 @@ class StreamStatePoint(Base):
     )
     temp: Mapped[float] = mapped_column(Float)
     press: Mapped[float] = mapped_column(Float)
+    # ⚠️ **批 M · TODO-264**：状态点的 `press` 同 `streams.press` ——
+    # ⇒ ⇒ ⇒ 基准大气压**写入时钉死**（NULL = 未回填 ⇒ 读时回落项目当前基准）。
+    atmosphere_pa: Mapped[float | None] = mapped_column(
+        Float, comment="该行 press(MPaG) 的基准大气压 Pa（写入时钉死）"
+    )
     phase: Mapped[str] = mapped_column(String(20))
     vapor_fraction: Mapped[float | None] = mapped_column(Float)
     mass_flow: Mapped[float] = mapped_column(Float)

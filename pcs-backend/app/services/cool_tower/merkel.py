@@ -8,7 +8,9 @@
     映射到 [t2_c, t1_c]：T_water_i = t2_c + (T_i + 1) × ΔT / 2
     节点处 1 / (i_w − i_a)：i_w(T_water_i) − ia_kj_kg
         其中 i_w(T) = 1.005×T + ws(T) × (2501 + 1.88×T)  [kJ/kg dry air]
-        ws(T) = 0.622 × p_ws(T) / (101325 − p_ws(T))  [kg water / kg dry air]
+        ws(T) = 0.622 × p_ws(T) / (P_atm − p_ws(T))  [kg water / kg dry air]
+        （P_atm = **基准大气压** ⇒ 批 M 起可传项目 BEDD 气压，
+          缺省 = 标准大气压 101325 Pa）
         p_ws(T) = 611.2 × exp(17.67×T / (T + 243.5))  [Pa, Magnus 公式]
         （0~50°C 范围 p_ws 误差 <1%；i_w 误差 <2%）
     KaV/L = (C_w / l_g_ratio) × (ΔT / 4) × Σ(i=1..4) 1 / (i_w(T_water_i) − ia_kj_kg)
@@ -31,11 +33,11 @@ import math
 from dataclasses import dataclass
 
 from app.services.exceptions import PcsError
+from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA
 
 # Chebyshev 4 节点 [−1, +1] 标准值（CTI ATC-105 推荐）
 _CHEBYSHEV_4_NODES = (-0.794498, -0.187985, 0.187985, 0.794498)
 _C_WATER = 4.187  # kJ/kg·K（水的比热，0~50°C 范围近似常数）
-_P_ATM_PA = 101325.0  # Pa（标准大气压）
 
 
 @dataclass(frozen=True)
@@ -47,12 +49,16 @@ class MerkelInput:
     - t2_c: 出水温度 °C（塔底/冷水端；t2_c < t1_c 物理上必须）
     - ia_kj_kg: 空气焓 kJ/kg dry air（沿塔近似恒定，工程简化）
     - l_g_ratio: 水气比 L/G（无量纲；默认 1.0）
+    - p_atm_pa: **基准大气压** Pa（批 M · 遗留-1）⇒ 湿空气含湿量的分母
+      ⇒ **缺省 = 标准大气压**（向后兼容）⇒ **现场气压 ≠ 标准时**要传项目
+      BEDD 气压（`app/services/atmosphere.py`）。
     """
 
     t1_c: float  # °C
     t2_c: float  # °C
     ia_kj_kg: float  # kJ/kg dry air
     l_g_ratio: float = 1.0  # 水气比（无量纲）
+    p_atm_pa: float = STANDARD_ATMOSPHERE_PA  # 基准大气压 Pa
 
 
 @dataclass(frozen=True)
@@ -79,7 +85,9 @@ class MerkelInputError(PcsError):
     status = 422
 
 
-def _iw_sat_kj_kg(t_c: float) -> float:
+def _iw_sat_kj_kg(
+    t_c: float, *, p_atm_pa: float = STANDARD_ATMOSPHERE_PA
+) -> float:
     """饱和空气焓（kJ/kg dry air），Magnus + 湿空气焓简化式（0~50°C 误差 <2%）。
 
     公式：
@@ -89,12 +97,14 @@ def _iw_sat_kj_kg(t_c: float) -> float:
 
     Args:
         t_c: 水温 °C。
+        p_atm_pa: **基准大气压** Pa（批 M · 遗留-1 ⇒ 不再写死 101325；
+            缺省 = 标准大气压 ⇒ 向后兼容）。
 
     Returns:
         饱和湿空气焓 kJ/kg dry air。
     """
     p_ws = 611.2 * math.exp(17.67 * t_c / (t_c + 243.5))
-    ws = 0.622 * p_ws / (_P_ATM_PA - p_ws)
+    ws = 0.622 * p_ws / (p_atm_pa - p_ws)
     return 1.005 * t_c + ws * (2501.0 + 1.88 * t_c)
 
 
@@ -130,13 +140,17 @@ def calc_merkel_kav_l(inp: MerkelInput) -> MerkelResult:
         raise MerkelInputError(
             f"l_g_ratio ({inp.l_g_ratio}) 必须 > 0"
         )
+    if inp.p_atm_pa <= 0:
+        raise MerkelInputError(
+            f"p_atm_pa ({inp.p_atm_pa}) 必须 > 0"
+        )
 
     # Chebyshev 4 点法积分
     delta_t = inp.t1_c - inp.t2_c
     sum_term = 0.0
     for node in _CHEBYSHEV_4_NODES:
         t_water = inp.t2_c + (node + 1.0) * delta_t / 2.0
-        iw = _iw_sat_kj_kg(t_water)
+        iw = _iw_sat_kj_kg(t_water, p_atm_pa=inp.p_atm_pa)
         diff = iw - inp.ia_kj_kg
         if diff <= 0:
             # i_w(T) <= i_a 表示该节点空气已饱和，无法继续冷却 → 物理上不合理
