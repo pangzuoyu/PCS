@@ -1,13 +1,13 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T16:58:16.870Z
-> Files: 1793 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T19:10:23.638Z
+> Files: 1801 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
-- `CHANGELOG.md` — PCS Project Changelog (~7035 tok)
+- `CHANGELOG.md` — PCS Project Changelog (~8425 tok)
 - `CLAUDE.md` — OpenWolf (~2519 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
@@ -214,6 +214,7 @@
 - `qa-report-pcs-backend-2026-12-08-batch-o.md` — 批 O QA 报告 —— psychro 饱和水含量端点/页面**接项目 BEDD 基准**（TODO-268） (~1491 tok)
 - `qa-report-pcs-backend-2026-12-08-batch-p.md` — 批 P QA 报告 —— Merkel 端点守卫用例**真测**（TODO-128 归属债） (~1203 tok)
 - `qa-report-pcs-backend-2026-12-08-batch-q.md` — 批 Q QA 报告 —— 计算结果表**写入时钉死基准大气压**（TODO-269 · 裁决 B） (~1485 tok)
+- `qa-report-pcs-backend-2026-12-09-batch-s1.md` — QA 报告 · pcs-backend · 批 S1（2026-12-09） (~1436 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -709,6 +710,7 @@
 
 ## docs/solutions/security-issues/
 
+- `conditional-guard-is-fail-open.md` — 条件守卫是 fail-open —— 而审计工具只看得见「名字」 (~1113 tok)
 - `guard-coverage-audit-logistics-adjacent-modules.md` — 守卫覆盖审计 —— A/B/D 档 63 个端点逐个回答 (~5970 tok)
 - `guard-coverage-audit-scope-proposal.md` — 守卫覆盖审计 · **范围提案 + 初判**（F3-T1 · TODO-129） (~965 tok)
 - `midflight-config-rebind-defeeds-one-shot-guards.md` — 中途配置重绑绕过一次性守卫 —— 审批链必须在提交时冻结（快照） (~580 tok)
@@ -1573,7 +1575,7 @@
 - `audit.py` — Audit Query API (F-P2-009 Sprint 3 / Issue 7 混合 RBAC). (~2535 tok)
 - `auth.py` — POST /api/v1/auth/login + GET /me + POST /refresh + POST /logout。 (~4221 tok)
 - `bedd.py` — BEDD 文档 API（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~863 tok)
-- `change_impact.py` — Change Impact API（Sprint 3 + P9A-4 D3）。 (~3916 tok)
+- `change_impact.py` — Change Impact API（Sprint 3 + P9A-4 D3）。 (~4090 tok)
 - `config.py` — Config API — 7 端点（Task 2.8 / P2 Sprint 1.7）。 (~6108 tok)
 - `cool_tower.py` — P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power + (~5271 tok)
 - `cost_est.py` — P6-3 COST_EST API（SPEC §3.2.8 + Task 36）。 (~5955 tok)
@@ -1615,7 +1617,7 @@
 - `supplier.py` — 供应商实际数据录入 API (P7 Sprint 4 S4-1 / ADR-0025). (~2527 tok)
 - `system_settings.py` — 系统参数端点（§7.20.1）。 (~586 tok)
 - `user_projects.py` — UserProject 管理 API（P7-7+ BLOCKER-3 admin 端点）。 (~1358 tok)
-- `util.py` — S1-5b UTIL API endpoints。 (~8191 tok)
+- `util.py` — S1-5b UTIL API endpoints。 (~11030 tok)
 - `workspaces.py` — Workspace API（Sprint 1）。 (~2234 tok)
 - `ws.py` — WebSocket 实时推送端点（ADR-0049 §⑤ / P9-OPEN-006 关键路径）。 (~1864 tok)
 
@@ -1838,6 +1840,8 @@
 
 ## pcs-backend/app/services/util/
 
+- `persist_service.py` — S1-5b UTIL persist service。 (~1373 tok)
+- `source_aggregator.py` — S1-5b SourceModule → 13 类公用工程 consumption_json 聚合。 (~1848 tok)
 - `utility_energy_summary_service.py` — P7 Sprint 2 T5: 综合能耗汇总 service (utility_energy_summary). (~10715 tok)
 
 ## pcs-backend/app/workers/
@@ -1857,7 +1861,7 @@
 - `_qa_alembic_one_db.py` — QA 辅助：**一库一进程**跑 alembic check + 直查库确认 revision。 (~594 tok)
 - `_tmp_dbchk.py` (~151 tok)
 - `_tmp_dbq.py` (~124 tok)
-- `audit_list_endpoints.py` — **守卫覆盖审计**的端点枚举（P10-F · F3）。 (~3639 tok)
+- `audit_list_endpoints.py` — **守卫覆盖审计**的端点枚举（P10-F · F3）。 (~5428 tok)
 - `backfill_atmosphere_pa.py` — 把**存量行**的基准大气压**冻结**（批 M · TODO-264 · 幂等）。 (~977 tok)
 - `backfill_calc_results_atmosphere_pa.py` — 把**存量计算结果行**的基准大气压**冻结**（批 Q · TODO-269 · 幂等）。 (~1175 tok)
 - `backup_restore_drill.py` — 备份**演练**：把库 dump 出来 ⇒ 再恢复到一个临时库 ⇒ ⇒ **验证恢复出来的库能用**。 (~3350 tok)
@@ -1966,6 +1970,7 @@
 - `test_error_envelope_convergence.py` — 错误信封收敛（批 L · TODO-262）的棘轮。 (~2416 tok)
 - `test_execution_poll_contract.py` — b11：执行时序契约 —— `task_id` 必须能查到 `report_file_id`。 (~663 tok)
 - `test_gas_media_and_low_temp_heat_api.py` — 工艺气体 / 低温热 CRUD API 测试 (P7-6B 收尾). (~2562 tok)
+- `test_guard_matrix_strict.py` — **泛型守卫矩阵**（批 S1 · TODO-128）。 (~7291 tok)
 - `test_health_ai.py` — `GET /api/v1/health/ai`（P10-A · Task T12）。 (~1282 tok)
 - `test_imports_api.py` — P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API 测试。 (~5804 tok)
 - `test_imports_excel_template_version.py` — TODO-034：Excel 模板版本的**端点层**契约（API 层）。 (~1164 tok)
@@ -2025,6 +2030,7 @@
 - `test_todos.py` — P9A C4：待办实时计算（ADR-0049 §② / SPEC P9A-NOT-002）。 (~3325 tok)
 - `test_user_disabled_guard.py` — 禁用用户不得访问物流面 —— P9B-4 T0-B（TODO-132）。 (~2443 tok)
 - `test_user_projects_me_roles.py` — `GET /user-projects/me` 的**角色闸**与**角色白名单唯一真相源**（TODO-188）。 (~983 tok)
+- `test_util_results_project_scope.py` — ⚠️ **`GET /api/v1/util/results` 的跨项目读**（批 S1 · TODO-128）。 (~1284 tok)
 - `test_version_sequence_contract.py` — 批 J 的**契约层**用例：J-1 三个配置项 · J-2 手动版本代码 · J-3 改名（D-6）。 (~3576 tok)
 - `test_workflow_error_responses.py` — 工作流家族的 4xx 响应**必须**在契约里声明成 `ErrorResponse`（TODO-096）。 (~1362 tok)
 - `test_workflow_progress_api.py` — 观测层读 API 测试（P9A B5 / SPEC P9A-OBS-003）。 (~2564 tok)
@@ -2034,6 +2040,8 @@
 - `test_zz_demo_scope_gap.py` — ⚠️ **演示测试**（F3-T2a · TODO-174 的取证）—— **不是**仓库资产，用完移走。 (~635 tok)
 - `test_zz_demo_t2b_gap.py` — ⚠️ **演示测试**（F3-T2b · 取证）—— **不是**仓库资产，用完移走。 (~1622 tok)
 - `test_zz_demo_t3a_gap.py` — ⚠️ **演示测试**（F3-T3a · 取证）—— **不是**仓库资产，用完移走。 (~867 tok)
+- `test_zz_guard_probe.py` — ⚠️ **临时探针**（批 S1 一次性用，跑完即删 / 或转成正式配方表）。 (~1856 tok)
+- `test_zz_positive_probe.py` — ⚠️ **临时探针**（批 S1 一次性用，跑完即删）：正向对照发现。 (~360 tok)
 - `test_zz_probe_cross_project.py` — 临时探针（**不提交**）：验证 TODO-113 / TODO-114 的越权是否**真实可达**。 (~885 tok)
 
 ## pcs-backend/tests/architecture/

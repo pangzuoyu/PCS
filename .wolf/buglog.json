@@ -9136,6 +9136,97 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-09"
+    },
+    {
+      "id": "bug-2324",
+      "timestamp": "2026-12-09T03:05:00+08:00",
+      "error_message": "GET /api/v1/util/results 不传 project_id ⇒ ⇒ ⇒ 返回**全表** ⇒ ⇒ ⇒ **跨项目读**（越权用户能读到别人项目的公用工程结果）⇒ ⇒ ⇒ 而**任何「按名字找守卫」的静态审计工具都判它 authz** ⇒ ⇒ ⇒ 端点看起来是好的 ⇒ ⇒ ⇒ 单测也绿（`client` fixture 把守卫 mock 成永远 True）",
+      "file": "pcs-backend/app/api/v1/util.py",
+      "root_cause": "conditional_guard_is_fail_open —— 守卫调用被写在 `if project_id is not None:` 分支里 ⇒ ⇒ ⇒ **不传 project_id 时守卫根本不跑** ⇒ ⇒ ⇒ service 层的过滤也是「传了才按项目过滤」⇒ ⇒ ⇒ 不传 = 全表 ⇒ ⇒ ⇒ 这是**形状缺陷**不是「忘了写守卫」⇒ ⇒ ⇒ 根因是「守卫的**位置**决定 fail-closed 还是 fail-open」⇒ ⇒ ⇒ 且按名字找守卫的工具**看不见位置**",
+      "fix": "① `list_util_results` 不传 project_id ⇒ ⇒ ⇒ 改按**调用者被授权的项目集合**过滤（`_authorized_project_ids` ⇒ SYSTEM_ADMIN 返回 None = 不限）⇒ ⇒ ⇒ 无授权 ⇒ 直接返回 [] ② service 层 `persist_service.list_util_results` 新增 `authorized_project_ids` 参数（不传时**保持旧语义** ⇒ ⇒ ⇒ 不影响其它调用方）③ 回归测试 `tests/api/v1/test_util_results_project_scope.py`（3 例：跨项目不返回别人的行 · 有授权的能看到自己的 · SYSTEM_ADMIN 不受限）④ 解法文档 `docs/solutions/security-issues/conditional-guard-is-fail-open.md`",
+      "fix_commit": "3e22935",
+      "tags": [
+        "authorization",
+        "id",
+        "cross-project-read",
+        "fail-open",
+        "conditional-guard",
+        "util",
+        "batch-s1",
+        "todo-128"
+      ],
+      "related_bugs": [
+        "bug-2325"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-09"
+    },
+    {
+      "id": "bug-2325",
+      "timestamp": "2026-12-09T03:05:00+08:00",
+      "error_message": "GET /api/v1/util/summary · /energy-consumption · /water-balance 三个「取最新一条 UtilResults」的端点 ⇒ ⇒ ⇒ 取的是**全局**最新一条（`order_by(created_at.desc()).limit(1)`）⇒ ⇒ ⇒ 而守卫判的是**该项目**⇒ ⇒ ⇒ 有授权的用户反而被守卫 404 误伤 ⇒ ⇒ ⇒ 而**无授权**的用户也可能撞上别的项目的行",
+      "file": "pcs-backend/app/api/v1/util.py",
+      "root_cause": "latest_row_ignores_project_scope —— 「取最新一条」的查询**不带项目过滤**⇒ ⇒ ⇒ 守卫在**请求项目**上，行在**别的项目**上 ⇒ ⇒ ⇒ 两边对不上 ⇒ ⇒ ⇒ 同族的跨项目读（与 bug-2324 同一根因的另一面）",
+      "fix": "① 三个端点改为传入 `_authorized_project_ids(db, user)`（SYSTEM_ADMIN ⇒ None = 不限）② 查询按授权集合过滤 ⇒ ⇒ ⇒ 「最新一条」回到**调用者能看到的**最新一条 ③ 随 `test_util_results_project_scope.py` 一并回归",
+      "fix_commit": "3e22935",
+      "tags": [
+        "authorization",
+        "latest-row",
+        "cross-project-read",
+        "util",
+        "batch-s1",
+        "todo-128"
+      ],
+      "related_bugs": [
+        "bug-2324"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-09"
+    },
+    {
+      "id": "bug-2326",
+      "timestamp": "2026-12-09T03:05:00+08:00",
+      "error_message": "POST /api/v1/change-impact/{record_type}/{record_id}/confirm-recalc 在**记录不存在**时 ⇒ ⇒ ⇒ 守卫整段不跑（`if pre_record is not None: await check_record_access_or_404(...)`）⇒ ⇒ ⇒ 端点**照样 200** ⇒ ⇒ ⇒ 而它随后执行的是**全局**的 `engine.scan_stale()` + `mark_stale_then_propagate(...)` ⇒ ⇒ ⇒ **越权用户用一个随机 UUID 就能触发别人项目的 STALE 标记**",
+      "file": "pcs-backend/app/api/v1/change_impact.py",
+      "root_cause": "conditional_guard_is_fail_open —— 守卫被条件包住 ⇒ ⇒ ⇒ 「记录不存在」与「无权」被**区别对待**⇒ ⇒ ⇒ 而端点在守卫之后跑的是**全局**写操作 ⇒ ⇒ ⇒ 守卫的 fail-open 在这里不是「读越权」而是「**写越权**」⇒ ⇒ ⇒ 与 bug-2324 同族",
+      "fix": "① 「记录不存在」由端点**自己**抛 404（`f\"{record_type} not found\"`）⇒ ⇒ ⇒ 守卫**无条件**执行（守卫内部自己判记录在不在）② 守卫的 `not_found_message` **逐字同形**（TODO-187b）⇒ ⇒ ⇒ 否则无权者能靠文案**枚举出记录是否存在**③ 三个 confirm_recalc 测试改为**造真实的 PipingResult 行**（不再用随机 uuid）④ `test_404_message_alignment.py::test_every_guarded_endpoint_aligns_its_own_not_found[change_impact.py::confirm_recalc]` 由红转绿",
+      "fix_commit": "3e22935",
+      "tags": [
+        "authorization",
+        "idor",
+        "write-cross-project",
+        "fail-open",
+        "conditional-guard",
+        "change-impact",
+        "batch-s1",
+        "todo-128"
+      ],
+      "related_bugs": [
+        "bug-2324"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-09"
+    },
+    {
+      "id": "bug-2327",
+      "timestamp": "2026-12-09T03:05:00+08:00",
+      "error_message": "POST /api/v1/util/aggregate **恒 500**（`AttributeError: type object 'CoolingTowerResult' has no attribute 'water_flow'`）⇒ ⇒ ⇒ `source_aggregator._aggregate_cool_tower` 读的 ORM 列名**不存在**（实际列叫 `water_flow_m3h`）⇒ ⇒ ⇒ 该端点**从未成功跑过一次** ⇒ ⇒ ⇒ 而没有任何测试覆盖它 ⇒ ⇒ ⇒ 灰的（不在棘轮里）",
+      "file": "pcs-backend/app/services/util/source_aggregator.py",
+      "root_cause": "orm_column_name_drift_and_uncovered_endpoint —— 聚合器读的是**记忆里的列名**而非 ORM 实际列 ⇒ ⇒ ⇒ 改名（`water_flow` → `water_flow_m3h`）时**没有编译期/测试期信号**⇒ ⇒ ⇒ 而该端点**不在任何测试的路径上**⇒ ⇒ ⇒ 「能 import」不等于「能跑」",
+      "fix": "① `select(CoolingTowerResult.water_flow)` ⇒ `select(CoolingTowerResult.water_flow_m3h)` ② 随守卫矩阵的「正向对照」覆盖该端点（`POST /util/aggregate` 在 `POSITIVE_CASES` 里 ⇒ ⇒ ⇒ 有权 ⇒ 非守卫 404 ⇒ ⇒ ⇒ 恒 500 会立刻暴露）⇒ ⇒ ⇒ **这正是矩阵的正向对照能抓住的缺陷类型**",
+      "fix_commit": "3e22935",
+      "tags": [
+        "util",
+        "aggregate",
+        "attributeerror",
+        "orm-column-drift",
+        "uncovered-endpoint",
+        "batch-s1",
+        "todo-128"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-09"
     }
   ]
 }
