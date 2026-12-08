@@ -1,20 +1,20 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T19:10:23.638Z
-> Files: 1801 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T19:47:54.313Z
+> Files: 1805 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
-- `CHANGELOG.md` — PCS Project Changelog (~8425 tok)
+- `CHANGELOG.md` — PCS Project Changelog (~8969 tok)
 - `CLAUDE.md` — OpenWolf (~2519 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~31620 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~33752 tok)
 
 ## .claude/rules/
 
@@ -215,6 +215,7 @@
 - `qa-report-pcs-backend-2026-12-08-batch-p.md` — 批 P QA 报告 —— Merkel 端点守卫用例**真测**（TODO-128 归属债） (~1203 tok)
 - `qa-report-pcs-backend-2026-12-08-batch-q.md` — 批 Q QA 报告 —— 计算结果表**写入时钉死基准大气压**（TODO-269 · 裁决 B） (~1485 tok)
 - `qa-report-pcs-backend-2026-12-09-batch-s1.md` — QA 报告 · pcs-backend · 批 S1（2026-12-09） (~1436 tok)
+- `qa-report-pcs-backend-2026-12-09-batch-s2.md` — QA 报告 · pcs-backend · 批 S2（2026-12-09） (~1251 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -730,6 +731,7 @@
 - `guard-without-a-lane-never-runs.md` — 守卫**没有车道可住** ⇒ 它守护的用例永远不跑 —— 判据必须与「可达性」绑在一起 (~1291 tok)
 - `narrow-declaration-is-not-a-constraint.md` — 「窄的类型声明」是有意的约束，还是无意的遗漏？ (~842 tok)
 - `new-endpoint-must-be-born-with-strict-client.md` — 新端点**必须**一出生就用 `strict_client` —— 否则它的守卫**从未被测到** (~866 tok)
+- `record-scoped-guard-assertion-needs-real-seed.md` — 记录级守卫的「无权 ⇒ 404」**恒真** ⇒ ⇒ ⇒ 必须造 ORM 种子 + 加**零写入** (~959 tok)
 - `sqlite-staticpool-hides-uncommitted.md` — `sqlite+aiosqlite:///:memory:` is StaticPool: "read it from another session" proves nothing (~1111 tok)
 - `test-lane-driver-must-match-production-driver.md` — 测试车道的驱动必须与生产**同一个** —— 否则一整类缺陷隐形 (~534 tok)
 - `test-must-clean-up-global-sequences.md` — 测试留下的行会**永久**推高全局序号 (~542 tok)
@@ -1901,6 +1903,7 @@
 ## pcs-backend/tests/
 
 - `conftest.py` — Sprint 1 + P2 共享测试 fixtures。 (~9553 tok)
+- `guard_matrix_common.py` — 守卫矩阵的**共用件**（S1 · request-pid 与 S2 · record-scoped 共用）。 (~2076 tok)
 - `lane_guards.py` — **车道守卫** —— 一处真相源。 (~755 tok)
 - `mutation.py` — 变异测试的元断言工具（用户 2026-10-09 审查引入；2026-10-13 扩充）。 (~1499 tok)
 - `test_audit_guard.py` — P7-7+ BLOCKER-3 guard 集成测试 — /equipment-deletion-audit 端点. (~1038 tok)
@@ -1970,6 +1973,7 @@
 - `test_error_envelope_convergence.py` — 错误信封收敛（批 L · TODO-262）的棘轮。 (~2416 tok)
 - `test_execution_poll_contract.py` — b11：执行时序契约 —— `task_id` 必须能查到 `report_file_id`。 (~663 tok)
 - `test_gas_media_and_low_temp_heat_api.py` — 工艺气体 / 低温热 CRUD API 测试 (P7-6B 收尾). (~2562 tok)
+- `test_guard_matrix_s2.py` — 批 S2 —— **记录级**（record-scoped）守卫矩阵。 (~1919 tok)
 - `test_guard_matrix_strict.py` — **泛型守卫矩阵**（批 S1 · TODO-128）。 (~7291 tok)
 - `test_health_ai.py` — `GET /api/v1/health/ai`（P10-A · Task T12）。 (~1282 tok)
 - `test_imports_api.py` — P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API 测试。 (~5804 tok)
