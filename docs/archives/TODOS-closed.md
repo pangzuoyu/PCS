@@ -6826,3 +6826,49 @@ Excel 导出（只有 heat 的 HTRI Excel 解析）⇒ 不追 ⇒ 附带登记 *
 （psychro 饱和水含量端点/页面**不接项目 BEDD 基准**）
 
 ---
+
+## TODO-268: psychro 饱和水含量端点/页面**不接项目 BEDD 基准** 🟢
+
+**来源**：2026-12-08 · 批 N（关闭 TODO-267 时的**附带发现**）
+
+**现状**：`POST /psychro/saturation-water-content/calculate` 的 `pressure_kpa`
+由**客户端**给（缺省 **101.325**）⇒ ⇒ ⇒ 前端 `SaturationWaterContentPage.tsx`
+也是**手填**（默认 101.325）⇒ ⇒ ⇒ **不读项目 BEDD 的 `meteorology.pressure`**
+⇒ ⇒ ⇒ 与批 L 裁决 L-D1「基准大气压接项目 BEDD」**口径不一致**
+（批 L 只接了**压力单位换算**的 8 个边界 · 饱和水含量这条**没接**）。
+
+**为什么现在才发现**：这条端点是**纯计算**（不写 DB）⇒ ⇒ ⇒
+批 L 改「换算」时它**没被波及** ⇒ ⇒ ⇒ 一路漏到批 N 查「零调用方」才看见。
+
+**要做的**（独立批次）：① 请求加**可选** `project_id` ⇒ ⇒ ⇒
+`pressure_kpa` 缺省时从项目 BEDD 取（回落标准）② 前端页面加「取项目基准」入口
+③ ⚠️ **契约变更** ⇒ ⇒ ⇒ 要滚 baseline。
+
+**归属**：**独立批次**（契约变更 ⇒ 要滚 baseline）
+
+**关闭**：✅ 2026-12-08 · **批 O** ——
+① 请求加**可选** `project_id` + `pressure_kpa` 改成**可选可空**
+（`float | None = None`）⇒ **优先级 = 显式 `pressure_kpa` > 项目 BEDD >
+标准 101.325**（⚠️ **老调用方不传 ⇒ 结果逐字不变**）；
+② 响应回显 `atmosphere_pa`（Pa）+ `atmosphere_source`
+（`REQUEST` / `PROJECT_BEDD` / `STANDARD`）⇒ 批 N 的教训（可审计的数据
+必须接口层可见）；
+③ **传了 `project_id` ⇒ 一律走项目守卫**（无权 404「Project not found」）
+⇒ 否则本端点会变成**项目存在性探测器**；
+④ `app/services/atmosphere.py` 加 `bedd_pressure_kpa`（**不回落标准** ⇒ 能分辨
+「项目填没填」）+ `resolve_atmosphere_basis`（`(Pa, 来源)`）⇒
+`resolve_atmosphere_pa` 改为委托（既有调用方零影响）；
+⑤ 前端加「**用项目 BEDD 基准气压**」勾选框（勾 ⇒ 不发 `pressure_kpa`、
+发 `project_id`）+ 结果卡显示**生效基准**与来源；
+⑥ 测试 **后端 +8**（默认 / 显式 / 项目 BEDD / 无气压回落 / **显式压过项目** /
+**无权 404**（⚠️ 用 `strict_client` —— `client` fixture 把守卫 mock 成永远 True
+⇒ 守卫测试**恒绿**）/ 授权 200 / 契约棘轮「`pressure_kpa` **不得必填**」）
+**前端 +4**（请求形状 ×2 · 无项目报错 · 显示生效基准）⇒ ⇒ ⇒
+**变异自证 4 处实测全红**；
+⑦ **零迁移**（纯计算端点 ⇒ 基准是**当次计算的输入**，不是**行的属性**
+⇒ 不需要快照列）；
+⑧ ⚠️ **登记**：批 N 的 merkel 端点**缺一条真守卫用例**（它的 200 用例走
+`client` ⇒ 守卫被 mock）。
+
+---
+

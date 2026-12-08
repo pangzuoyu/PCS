@@ -189,7 +189,7 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 | 模块 | 页面 | 说明 |
 |---|---|---|
 | **闪蒸** | <a id="route-/flash"></a>`/flash` | 单点闪蒸 / 汽液平衡 |
-| **湿空气** | <a id="route-/psychro/saturation-water-content"></a>`/psychro/saturation-water-content` | 饱和含水量 |
+| **湿空气** | <a id="route-/psychro/saturation-water-content"></a>`/psychro/saturation-water-content` | 饱和含水量（⚠️ **基准大气压**可选项目基准 ⇒ 见 §3.10.1）|
 | **设备表** | <a id="route-/equipment-list"></a>`/equipment-list` | 全项目设备清单（`CHECKED` 后会**自动同步**）|
 | **分离设备** | <a id="route-/sep-equip"></a>`/sep-equip` | 分离设备计算 |
 | **物性** | <a id="route-/common/properties"></a>`/common/properties` | 物性检索 |
@@ -199,6 +199,25 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 | **BEDD** | <a id="route-/bedd"></a>`/bedd` | 基本设计数据（页顶可切单位制）|
 | **状态页** | <a id="route-/status"></a>`/status` | 系统状态（DB / Redis / 队列 / worker）|
 | **结果列表** | <a id="route-/results/cool-tower"></a>`/results/cool-tower` · <a id="route-/results/filtration"></a>`/results/filtration` · <a id="route-/results/flare"></a>`/results/flare` · <a id="route-/results/open-channel"></a>`/results/open-channel` · <a id="route-/results/psychro"></a>`/results/psychro` · <a id="route-/results/cost-est"></a>`/results/cost-est` | 各模块的计算结果（按模块分 tab）|
+
+#### 3.10.1 饱和水含量的**基准大气压**（批 O · TODO-268）
+
+饱和水含量是**按大气压算**的（同样的温度，不同气压 ⇒ 不同的含水量）⇒ ⇒ ⇒
+**基准从哪来**会影响结果。页面输入区有一个「**用项目 BEDD 基准气压**」勾选框：
+
+| 勾选 | 请求发什么 | 基准来源 | 结果卡显示 |
+|---|---|---|---|
+| ❌ 不勾 | `pressure_kpa`（你手填的数）| **请求显式给定** | 「生效基准大气压 (kPa)」+ 来源标签 |
+| ✅ 勾上 | `project_id`（**不发** `pressure_kpa`）| **项目 BEDD 的「气象 · 气压」** | 同上（数值 = 项目基准）|
+
+- ⚠️ **优先级 = 显式 > 项目 > 标准** ⇒ ⇒ ⇒ 你手填的气压**不会被项目基准静默覆盖**
+  ⇒ ⇒ ⇒ 反过来，**勾上**之后手填框**置灰**（不勾它就不生效）。
+- **项目没填气压** ⇒ ⇒ ⇒ 回落**标准大气压 101.325 kPa**（来源标签显示「标准大气压」）。
+- **勾上了但没选项目** ⇒ ⇒ ⇒ 页面**直接报错**、不发请求（避免算出个不知道基于什么的数）。
+- ⚠️ **项目基准要你有权限** ⇒ ⇒ ⇒ 无权访问的项目 ⇒ 接口返回 **404「Project not found」**
+  （与「不存在」逐字同形 ⇒ 枚举不出别人的项目）。
+- **看结果卡上的「基准来源」标签** ⇒ ⇒ ⇒ 它写的是**这次真正用的**那个基准
+  （不是页面上填的那个数）。
 
 ---
 

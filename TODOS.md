@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 187 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 188 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（55 条）⇒ ⇒ **已关闭**的 187 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（54 条）⇒ ⇒ **已关闭**的 188 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -81,7 +81,6 @@
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈44k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈20k token（先于批 J 已存在）|
-| `TODO-268` | 🟢 | psychro 饱和水含量端点/页面**不接项目 BEDD 基准** ⇒ ⇒ ⇒ 用户手填气压（默认 101.325）⇒ ⇒ ⇒ 与「基准接项目 BEDD」的批 L 口径不一致（批 N 登记）|
 
 
 
@@ -894,6 +893,12 @@ fixture 把 `UserProjectService.check_user_project_access` **mock 成永远 True
 需要越权的测试显式请求 permissive 那个。
 
 **触发条件**：下一批要审计**物流面之外**的模块守卫时（那时才会大面积撞上）。
+
+⚠️ **2026-12-08 批 O 登记的具体实例**：`POST /api/v1/cool-tower/merkel`
+（批 N 新增）的 200 用例走**默认 `client`** ⇒ ⇒ ⇒ **守卫被 mock** ⇒ ⇒ ⇒
+**恒绿** ⇒ ⇒ ⇒ 该端点的项目守卫**从未被测到** ⇒ ⇒ ⇒ 补法 = 把那条用例
+换成 `strict_client` + `grant_project`（并补一条**无权 ⇒ 404**）。
+⚠️ **本条（TODO-128）就是它的归属债** ⇒ ⇒ ⇒ 不另开条目。
 
 ## TODO-129: 物流面**之外**的模块守卫覆盖审计 🟡
 
@@ -1799,7 +1804,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（187 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（188 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1810,6 +1815,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-265` | 基准大气压**快照列不暴露到 API** ⇒ ⇒ ⇒ 用户看不到每行基准（批 M · 刻意不改契约的代价）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 N**）· ① `StreamResponse.atmosphere_pa` + `StreamStatePointResponse.atmosphere_pa`（**可选 · 可空** ⇒ 存量 `NULL` 行**不会 500**）⇒ ② ⚠️ **零业务代码改动** —— 响应 dict 早就按 ORM 列全量塞了 ⇒ 只要 schema 声明字段就透出 ③ **滚 baseline**（`openapi.json` + `openapi-baseline.json` + 前端 `openapi.snapshot.json` / `api.d.ts`）④ 前端物流列表加「**基准 (kPa)**」列（`null` ⇒ 「—」= **未钉死**，不是「标准大气压」）+ CSV 导出同列（屏幕与导出一致）⑤ 测试 **+5 例**（物流详情/列表/状态点 + 契约棘轮「**不得必填**」）| 2026-12-08 |
 | `TODO-266` | 改 BEDD 气压后项目内会有「**两种基准的行**」⇒ ⇒ ⇒ 语义选择题（批 M · 每行自解释 vs 禁止改气压）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 N** · **裁决 = 可接受**（现状即设计））· ① 理由：候选②「禁止改 BEDD 气压」= **限制用户**（错值永远改不掉）+ 有存量后锁死 ⇒ ⇒ ⇒ **须先写计划 + 用户批准** ⇒ 本批**不做**；快照语义（候选① · 批 M）= 每行自解释 · 可审计 ② **可见性**由 TODO-265 提供 ⇒ ⇒ ⇒ 「两种基准并存」不再是暗事（用户能看出「这行的基准 ≠ 项目当前基准」）③ `app/services/atmosphere.py` docstring 改写「⚠️ 批 M 的残留」⇒ 记「**已裁决：接受并存**」+ 反向改动 = 候选② ④ 手册加一节「每行基准」| 2026-12-08 |
 | `TODO-267` | `calc_merkel_kav_l` / flash saturation helpers **零生产调用方** ⇒ ⇒ ⇒ 参数化是**为将来接线**（批 M）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 N** · **接线**）· ① ⚠️ **实测平反 flash 三个 helper**：「零生产调用方」是**设计意图**（模块 docstring 明写「供 psychro 单元测试引用」+ **V1.2 D2 接口冻结**）⇒ 且**生产路径已有**（psychro 自己的 `saturation_water_content_service`）⇒ ⇒ ⇒ 接进生产 = **造第二条重复路径** ⇒ ❌ **不接** ⇒ 改为在 docstring 里**明确标注**「stub · P6-18 之前 · 无生产调用方是设计意图」② ✅ **merkel 真接线**：新增 `POST /api/v1/cool-tower/merkel`（`MerkelRequest` / `MerkelResponse`）⇒ **基准大气压取项目 BEDD 气压**（`resolve_atmosphere_pa`）⇒ 响应回显 `atmosphere_pa` ⇒ ⇒ ⇒ `calc_merkel_kav_l` **有了生产调用方** ③ 测试 **+5 例**（端点 200 / **非标准基准 ⇒ 结果不同** / 422 / 401 / 契约里有这个端点）④ ⚠️ **台账里「Excel 饱和水含量」是误写** —— 全仓**没有**饱和水含量的 Excel 导出（只有 heat 的 HTRI Excel 解析）⇒ 不追 ⑤ 附带登记 **TODO-268**（psychro 饱和水含量端点/页面不接项目 BEDD 基准）| 2026-12-08 |
+| `TODO-268` | psychro 饱和水含量端点/页面**不接项目 BEDD 基准** ⇒ ⇒ ⇒ 用户手填气压（默认 101.325）⇒ ⇒ ⇒ 与「基准接项目 BEDD」的批 L 口径不一致（批 N 登记）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 O** · **接线**）· ① 请求加**可选** `project_id` + `pressure_kpa` 改成**可选可空**（`float | None = None`）⇒ **优先级 = 显式 `pressure_kpa` > 项目 BEDD > 标准 101.325**（⚠️ **老调用方不传 ⇒ 结果逐字不变**）· ② 响应回显 `atmosphere_pa`（Pa）+ `atmosphere_source`（`REQUEST` / `PROJECT_BEDD` / `STANDARD`）⇒ 批 N 的教训（可审计的数据必须接口层可见）· ③ **传了 `project_id` ⇒ 一律走项目守卫**（无权 404「Project not found」）⇒ 否则本端点会变成**项目存在性探测器**· ④ `app/services/atmosphere.py` 加 `bedd_pressure_kpa`（**不回落标准** ⇒ 能分辨「项目填没填」）+ `resolve_atmosphere_basis`（`(Pa, 来源)`）⇒ `resolve_atmosphere_pa` 改为委托（既有调用方零影响）· ⑤ 前端加「**用项目 BEDD 基准气压**」勾选框（勾 ⇒ 不发 `pressure_kpa`、发 `project_id`）+ 结果卡显示**生效基准**与来源· ⑥ 测试 **后端 +8**（默认 / 显式 / 项目 BEDD / 无气压回落 / **显式压过项目** / **无权 404**（⚠️ 用 `strict_client` —— `client` fixture 把守卫 mock 成永远 True ⇒ 守卫测试**恒绿**）/ 授权 200 / 契约棘轮「`pressure_kpa` **不得必填**」）**前端 +4**（请求形状 ×2 · 无项目报错 · 显示生效基准）⇒ ⇒ ⇒ **变异自证 4 处实测全红**· ⑦ **零迁移**（纯计算端点 ⇒ 基准是**当次计算的输入**，不是**行的属性** ⇒ 不需要快照列）· ⑧ ⚠️ **登记**：批 N 的 merkel 端点**缺一条真守卫用例**（它的 200 用例走 `client` ⇒ 守卫被 mock）| 2026-12-08 |
 | `TODO-264` | 基准大气压**事后可改** ⇒ ⇒ ⇒ 历史存量 `MPaG` 的**含义静默漂移**（同一个数在改之前/之后代表不同的绝对压力）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · **批 M** · **候选①「写入时钉死基准」**）· ① **快照列** `atmosphere_pa`（Float · nullable）落 `streams` + `stream_state_points`（迁移 `p10_014`）⇒ `NULL` = 未钉死（存量行）⇒ 读时回落项目当前基准 ⇒ **零行为变化**· ② ⚠️ **迁移只加列、不回填**（迁移不能 import app 代码）⇒ 回填 = **独立幂等脚本** `scripts/backfill_atmosphere_pa.py` ⇒ ⇒ ⇒ **每环境上线前跑一次**（`docs/deploy-prerequisites.md` ⑤）· ③ **写路径钉死**：create / update（**`press` 变了才重钉**）· 状态点 ×2 · 出口流 · 管道链 ⇒ ④ **读路径**唯一读法 = `row_atmosphere_pa(row, fallback)` ⇒ ⑤ **基准沿物流链继承**（状态点继承父物流 · 出口继承源流 · 管道链用源流）⇒ ⇒ ⇒ 同一条链上不出现两个基准· ⑥ **导入预览条目带 `atmosphere_pa`** ⇒ 提交按**预览时的基准**落库（顺带闭批 L 遗留 #2）· ⑦ ⚠️ **加列不碰任何 hash**（`streams` / `stream_state_points` 的 `record_hash` **恒为空串** · `compute_record_hash` 只用于 7 张计算结果表）⇒ ⇒ ⇒ 409 编辑锁 / 签署基线**不受影响**· ⑧ 测试 **+28 例**（`tests/services/test_atmosphere_snapshot.py` 15 + `tests/alembic/test_p10_014_streams_atmosphere_pa.py` 10 + `tests/services/cool_tower/test_merkel.py` 3）⇒ ⇒ ⇒ **变异自证 11 处实测全红**· ⑨ **快照列刻意不暴露到 API** ⇒ **契约零变化** ⇒ 不滚 baseline · 前端零改动 ⇒ ⇒ ⇒ **代价 = 用户看不到每行基准** ⇒ 登记 `TODO-265` · 改 BEDD 气压后「两种基准的行」⇒ 登记 `TODO-266` · merkel / flash helpers 零生产调用方 ⇒ 登记 `TODO-267` | 2026-12-08 |
 | `TODO-255` | **规格已定 · 实现债**：PCS **无字母版**（A/B/C）产出者 ⇒ ⇒ ⇒ SUP-004 §3.1 已有词表，缺的是**产出器** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 I）· ① **新模块 `app/services/revision_sequence.py`**（**纯函数** · 零 `app.*` import ⇒ 不触分层棘轮）⇒ `parse_rev` / `next_rev` / 目的分类（`ALPHA_PURPOSES` 4 值 · `FORMAL_PURPOSES` 6 值 · `AS_BUILT` / `INFORMATION_ONLY` / `VOID`）⇒ `deliverable_service._next_rev` 改为**委托**⇒ ⇒ ⇒ 产出 `A`/`B`/`C`… · `1A` · `1-INFO` · `1R` · 正式段按**全部历史行的数字高水位 + 1** ⇒ ⇒ ⇒ ② ⚠️ **`'0'` 是「草稿位」不是 rev** ⇒ 开发段首版是 `A`（**不是** `0A`）⇒ SUP-004 §3.2 的「0 → 0A」形状在 PCS 里**不可达**（裁决 D-3）⇒ ③ **项目级配置三列全部有消费方**（`allowed_purposes` ⇒ 409 `VERSION_PURPOSE_NOT_ALLOWED` · `skip_alpha_versions` ⇒ 409 `VERSION_ALPHA_DISABLED` · **新列** `special_suffixes` ⇒ `R` 后缀）⇒ **死配置**变**活配置** ⇒ ④ ⚠️ **旧词表必须先迁移清掉**（`DRAFT`/`PUBLISHED`/`CHANGE_NOTICE` **不在 13 值里** ⇒ 一旦开始消费 ⇒ 历史项目**把所有签发全拒**）⇒ 迁移 `p10_012` 把旧值置 **NULL**（**不删行**）⇒ ⑤ ⚠️ **三个新闸的位置 = 契约**（`new-guard-must-not-steal-existing-error-code.md`）⇒ 放在**幂等探针之后 + 状态闸之后** ⇒ 既有码 `DELIVERABLE_ALREADY_ISSUED` / `DELIVERABLE_NOT_REISSUABLE` **永远先赢** ⇒ 既有前端分支**零影响**（有专门的钉住用例）· ⑥ 测试 **+42 例**（序列器纯函数 25 · 版本序列/闸 17）⇒ ⇒ ⇒ **变异自证 8 处实测全红**（删 rev 分类 11 红 · 退回 `max(numeric)+1` 9 红 · 去 allowed_purposes 消费 1 红 · 去 skip_alpha 消费 1 红 · 去 VOID 闸 1 红 · 去 `-INFO` 3 红 · 去客户批准闸 1 红 · 闸挪到探针前 1 红）· ⑦ 契约变化（`DeliverableResponse` +2 可选字段 + `current_rev` 描述 + 模板 `VersionSequenceConfig` 换 13 值词表 + 新 `special_suffixes`）⇒ baseline 已滚 · 前端类型已重生成 | 2026-12-08 |
 | `TODO-256` | **规格已定 · 实现债**：PCS **无「X = Issued for Void / Cancellation」**的版本产出 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 I）· **用户裁决 D-1 = 不产 X 版**（2026-12-07）⇒ ⇒ ⇒ 落地三件：① **`issue` 拒 `VOID` 目的** ⇒ 409 `DELIVERABLE_VOID_NOT_ISSUABLE` ⇒ **零版本行**（用例断言「被拒的签发不许留下版本行」）⇒ ② **作废附记** `deliverables.void_note`（Text）⇒ `cancel_change_notice` 写入「原因 + 操作人 + 时间戳」⇒ **审计留痕**（审计行**已有** ⇒ 附记是**给人看的**那一份）· ③ **进契约**（`DeliverableResponse.void_note` 可选字段）⇒ baseline 已滚 · ④ ⚠️ **理由**（照写进 `docs/PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` §1 D-1）：PCS 的作废是**撤销**语义（撤销**不产生新文件**）⇒ 而标准 X 是**发布**语义 ⇒ 强行合并会让「撤销」看起来像「发了一版」⇒ 反而更容易对不上账 ⇒ ⇒ ⇒ **PCS 现有 `sign_status = OBSOLETE` 已能表达「这版作废了」** ⇒ X 版带来的**新增信息量**只有「谁批的作废」⇒ ⇒ ⇒ **不产** · ⑤ **测试 +2 例**（附记含原因 + 操作人 · cancel **不增版本行**且状态置 `OBSOLETE`）⇒ ⑥ **差异登记**：SUP-004 §3.1 的 `allow_void: true` 在 PCS 里**不实现**（口径写进 SPEC 修订登记文档） | 2026-12-08 |
