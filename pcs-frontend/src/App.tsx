@@ -17,6 +17,7 @@ import {
   FlashRoute,
   FormulaEditorRoute,
   HeatRoute,
+  MerkelRoute,
   ReportDefinitionListRoute,
   ReportDefinitionEditorRoute,
   ReportReviewQueueRoute,
@@ -127,6 +128,9 @@ const router = createBrowserRouter([
       // 设备计算（P6-5 前端补课：CV + PSYCHRO 饱和水含量）
       { path: 'cv', element: <CvRoute /> },
       { path: 'psychro/saturation-water-content', element: <SaturationWaterContentRoute /> },
+
+      // 设备计算（批 R · TODO-270：冷却塔 Merkel 冷却数）
+      { path: 'cool-tower/merkel', element: <MerkelRoute /> },
 
       // 公用工程（P7-6B 冷却水子表 / R1 §7.2 9 类水）
       { path: 'util/cooling-water', element: <CoolingWaterRoute /> },

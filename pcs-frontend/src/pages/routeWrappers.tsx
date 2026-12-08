@@ -50,6 +50,7 @@ import { HeatingValuePage } from './common/HeatingValuePage';
 import { PropertySearchPage } from './common/PropertySearchPage';
 import { ToxicityExplosivityPage } from './common/ToxicityExplosivityPage';
 import { CvComputePage } from './cv/CvComputePage';
+import { MerkelPage } from './cool_tower/MerkelPage';
 import { SaturationWaterContentPage } from './psychro/SaturationWaterContentPage';
 import { ApprovalPanelPage } from './config/ApprovalPanelPage';
 import { AssetListPage } from './config/AssetListPage';
@@ -398,6 +399,11 @@ export function SaturationWaterContentRoute(): JSX.Element {
 export function CvRoute(): JSX.Element {
   // 同 VesselRoute：streamApi 自取物流列表
   return <CvComputePage />;
+}
+
+// === 批 R · TODO-270：冷却塔 Merkel 冷却数（独立新页面）===
+export function MerkelRoute(): JSX.Element {
+  return <MerkelPage />;
 }
 
 // === P5-2 SEP_EQUIP ===

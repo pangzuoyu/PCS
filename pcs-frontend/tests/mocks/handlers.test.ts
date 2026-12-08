@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import Ajv, { type AnySchema } from "ajv";
 
-import { handlers, devOnlyMockHandlers, buildNotificationList, buildTodoList, buildBatchSubmitResponse, buildReviewLog, buildLineageGraph } from "../../src/mocks/handlers";
+import { handlers, devOnlyMockHandlers, buildNotificationList, buildTodoList, buildBatchSubmitResponse, buildReviewLog, buildLineageGraph, mockMerkelResponse } from "../../src/mocks/handlers";
 import { signatureMatrixHandlers } from "../../src/mocks/signatureMatrices";
 import { changeNoticeHandlers } from "../../src/mocks/changeNotices";
 import { signFlowHandlers } from "../../src/mocks/signFlow";
@@ -489,6 +489,8 @@ describe("通知 / 待办 mock 形状 ↔ OpenAPI（TODO-065）", () => {
       "/api/v1/common/safety",
       "/api/v1/config-audit",
       "/api/v1/config/assets",
+      // 批 R · TODO-270：Merkel 冷却数端点进了契约 ⇒ 棘轮同步
+      "/api/v1/cool-tower/merkel",
       // P9B-1：6 类结果记录的列表端点（2026-10-21 加入 ⇒ 棘轮同步）
       "/api/v1/cool-tower/results",
       "/api/v1/cost-est/results",
@@ -881,5 +883,22 @@ describe("P9B-2 签署流程 / ADMIN 的 mock 形状 ↔ OpenAPI", () => {
     ]) {
       expect(paths.has(p), `missing handler for ${p}`).toBe(true);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 批 R · TODO-270：Merkel 冷却数端点进了契约 ⇒ 必须有形状校验
+// ---------------------------------------------------------------------------
+
+describe("批 R · Merkel mock 形状 ↔ OpenAPI（TODO-270）", () => {
+  it("POST /api/v1/cool-tower/merkel ⇒ MerkelResponse", () => {
+    // ⚠️ **契约的 200 是 $ref** ⇒ `validateAgainstPath` 会解引用后校验。
+    validateAgainstPath("/api/v1/cool-tower/merkel", mockMerkelResponse, "post");
+  });
+
+  it("mock 响应体带**基准来源**（批 R 契约新增字段）", () => {
+    // ⚠️ 这条钉的是「**来源**」这个字段本身：删掉它 ⇒ 上面的 ajv 校验
+    // （required 含 atmosphere_source）会红 ⇒ 两条互为备份。
+    expect(Object.keys(mockMerkelResponse)).toContain("atmosphere_source");
   });
 });
