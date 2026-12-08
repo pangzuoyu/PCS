@@ -5583,3 +5583,55 @@
 | 00:56 | Edited TODOS.md | 54 → 55 | ~33 |
 | 00:57 | Edited TODOS.md | 2→3 lines | ~46 |
 | 00:58 | Created docs/superpowers/plans/2026-12-09-batch-r-merkel-frontend.md | — | ~760 |
+| 01:36 | Edited pcs-backend/scripts/audit_list_endpoints.py | expanded (+7 lines) | ~217 |
+| 01:37 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified _local_func_map() | ~863 |
+| 01:39 | Created pcs-backend/tests/api/v1/test_zz_guard_probe.py | — | ~1639 |
+| 01:40 | Edited pcs-backend/tests/api/v1/test_zz_guard_probe.py | modified isinstance() | ~314 |
+| 01:41 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified _local_func_map() | ~1340 |
+| 01:41 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified _conditional_guard_calls() | ~668 |
+| 01:41 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified _resolve_local_guards() | ~240 |
+| 01:42 | Edited pcs-backend/app/api/v1/util.py | modified list_util_results() | ~566 |
+| 01:42 | Edited pcs-backend/app/api/v1/util.py | added 1 import(s) | ~56 |
+| 01:42 | Edited pcs-backend/app/services/util/persist_service.py | modified list_util_results() | ~366 |
+| 01:42 | Created pcs-backend/tests/api/v1/test_util_results_project_scope.py | — | ~1197 |
+| 01:42 | Edited pcs-backend/tests/api/v1/test_util_results_project_scope.py | 10→13 lines | ~99 |
+| 01:43 | Edited pcs-backend/tests/api/v1/test_util_results_project_scope.py | modified _seed_project() | ~270 |
+| 01:44 | Created pcs-backend/tests/api/v1/test_zz_guard_probe.py | — | ~1856 |
+| 01:46 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified required_roles() | ~228 |
+| 01:46 | Edited pcs-backend/scripts/audit_list_endpoints.py | 4→5 lines | ~71 |
+| 01:46 | Created pcs-backend/tests/api/v1/test_guard_matrix_strict.py | — | ~3642 |
+| 01:47 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified items() | ~30 |
+| 01:49 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 5→3 lines | ~20 |
+| 01:49 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified test_ungranted_caller_gets_404() | ~45 |
+| 01:49 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified test_granted_caller_is_not_guard_404() | ~51 |
+| 01:49 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified test_matrix_covers_every_authorized_endpoint() | ~103 |
+| 01:49 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified test_deferred_cases_never_grow() | ~37 |
+| 01:55 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified isinstance() | ~136 |
+| 01:55 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified _pattern_alternative() | ~129 |
+| 01:55 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | added 1 import(s) | ~18 |
+| 01:55 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified _pick_role() | ~373 |
+| 01:55 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 4→6 lines | ~95 |
+| 01:55 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 4→6 lines | ~88 |
+| 01:59 | Edited pcs-backend/app/api/v1/util.py | modified _authorized_project_ids() | ~168 |
+| 01:59 | Edited pcs-backend/app/api/v1/util.py | list_user_projects() → _authorized_project_ids() | ~136 |
+| 01:59 | Edited pcs-backend/app/api/v1/util.py | 10→14 lines | ~160 |
+| 02:00 | Edited pcs-backend/app/api/v1/util.py | 5→9 lines | ~106 |
+| 02:00 | Edited pcs-backend/app/api/v1/change_impact.py | expanded (+7 lines) | ~252 |
+| 02:00 | Created pcs-backend/tests/api/v1/test_guard_matrix_strict.py | — | ~4770 |
+| 02:00 | Created pcs-backend/tests/api/v1/test_zz_positive_probe.py | — | ~348 |
+| 02:01 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | expanded (+9 lines) | ~179 |
+| 02:02 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 2→3 lines | ~39 |
+| 02:02 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 2→3 lines | ~32 |
+| 02:02 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified get() | ~23 |
+| 02:04 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | expanded (+9 lines) | ~155 |
+| 02:04 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | expanded (+13 lines) | ~301 |
+| 02:04 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified test_deferred_cases_never_grow() | ~96 |
+| 02:05 | Edited pcs-backend/tests/api/v1/test_zz_positive_probe.py | added 1 import(s) | ~106 |
+| 02:08 | Edited pcs-backend/app/services/util/source_aggregator.py | inline fix | ~17 |
+| 02:09 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified items() | ~226 |
+| 02:10 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | expanded (+87 lines) | ~1710 |
+| 02:11 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 2→6 lines | ~101 |
+| 02:46 | Edited pcs-backend/app/api/v1/change_impact.py | 4→8 lines | ~98 |
+| 02:57 | Created docs/solutions/security-issues/conditional-guard-is-fail-open.md | — | ~1187 |
+| 03:10 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s1.md | — | ~1531 |
+| 03:10 | Edited CHANGELOG.md | 8→11 lines | ~174 |
