@@ -5659,3 +5659,22 @@
 | 03:47 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2.md | expanded (+8 lines) | ~206 |
 | 03:47 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2.md | inline fix | ~20 |
 | 03:47 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2.md | 12 → 13 | ~23 |
+| 03:53 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified _called_names() | ~486 |
+| 03:53 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified enumerate_endpoints() | ~626 |
+| 03:53 | Edited pcs-backend/scripts/audit_list_endpoints.py | 3→4 lines | ~40 |
+| 03:54 | Edited pcs-backend/tests/guard_matrix_common.py | expanded (+7 lines) | ~233 |
+| 03:54 | Edited pcs-backend/tests/guard_matrix_common.py | modified _record_specs() | ~1007 |
+| 03:54 | Edited pcs-backend/tests/guard_matrix_common.py | modified token_subject() | ~226 |
+| 03:54 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 10→11 lines | ~53 |
+| 03:54 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 8→7 lines | ~81 |
+| 03:54 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | expanded (+9 lines) | ~181 |
+| 03:54 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | added error handling | ~108 |
+| 03:54 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | expanded (+7 lines) | ~127 |
+| 03:55 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified test_s2_covered_never_shrinks() | ~61 |
+| 03:55 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified test_s2_ledger_only_shrinks() | ~164 |
+| 03:55 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 4→9 lines | ~115 |
+| 03:56 | Edited pcs-backend/tests/scripts/test_audit_list_endpoints.py | modified test_unconditional_guards_are_not_reported_as_conditional() | ~1101 |
+| 04:14 | Created docs/solutions/testing-issues/audit-tool-blind-spot-cross-module-guard.md | — | ~779 |
+| 04:16 | Edited TODOS.md | expanded (+52 lines) | ~758 |
+| 04:16 | Edited CHANGELOG.md | expanded (+41 lines) | ~338 |
+| 04:20 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2b.md | — | ~1587 |
