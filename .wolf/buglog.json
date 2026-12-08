@@ -9091,6 +9091,31 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-08"
+    },
+    {
+      "id": "bug-2322",
+      "timestamp": "2026-12-08T22:09:53.640852+08:00",
+      "error_message": "给 `psychro_results` / `cooling_tower_results` 加快照列 `atmosphere_pa`（迁移 `p10_015`）⇒ ⇒ ⇒ **存量行的 `record_hash` 全部过期**（`compute_record_hash` 遍历**全部**列 ⇒ 加列 ⇒ 哈希载荷变）⇒ ⇒ ⇒ 首次 STALE_RESOLVED **误报** `hash_changed`⇒ ⇒ ⇒ 且**三道闸门全都看不见**（迁移不报错 · `alembic check` exit 0 · 单测用内存 SQLite ⇒ 没有存量行）",
+      "file": "pcs-backend/app/services/atmosphere.py",
+      "root_cause": "add_column_invalidates_record_hash_payload —— `app/services/calc_lineage.py::compute_record_hash` 的载荷是「该表全部列（除主键与 `_EXCLUDED_KEYS`）」⇒ ⇒ ⇒ **schema 变更 = 全部既有行的并发令牌过期**⇒ ⇒ ⇒ 而 `record_hash` 又是**变更检测**的依据（STALE_RESOLVED 比对新旧哈希 ⇒ 误判「有人改过」）⇒ ⇒ ⇒ 迁移层**不做**数据回填（迁移不得 import app 代码）⇒ ⇒ ⇒ 缺口无人补",
+      "fix": "① `app/services/atmosphere.py::backfill_calc_results_atmosphere_pa` 在填完新列后**一并**`backfill_record_hash(db, PsychroResult)` + `backfill_record_hash(db, CoolingTowerResult)`（**两表全量** ⇒ 不只是填了的那几行）⇒ ② 幂等脚本 `pcs-backend/scripts/backfill_calc_results_atmosphere_pa.py`（`--dry-run` + 真跑）⇒ ③ `docs/deploy-prerequisites.md` ⑥ 列为**上线前置**⇒ ④ 棘轮 `tests/services/test_calc_results_atmosphere_pa.py::test_backfill_fills_null_rows_and_recomputes_hash`（断言 `record_hash == compute_record_hash(record)` + `*_hashes >= 1`）⇒ ⑤ **变异自证 5 处实测全红**（其中 M5 = 去掉重算哈希 ⇒ 用例红）⇒ ⑥ 解法文档 `docs/solutions/database-issues/adding-column-invalidates-record-hash.md`",
+      "fix_commit": "150864c2",
+      "tags": [
+        "record-hash",
+        "add-column",
+        "stale-hash",
+        "backfill",
+        "false-green",
+        "migration",
+        "batch-q",
+        "todo-269"
+      ],
+      "related_bugs": [
+        "bug-2314",
+        "bug-2320"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-08"
     }
   ]
 }
