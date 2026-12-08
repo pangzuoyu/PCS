@@ -11,6 +11,8 @@
     req FanPowerRequest / resp FanPowerResponse
 - POST /api/v1/cool-tower/water-balance:
     req WaterBalanceRequest / resp WaterBalanceResponse
+- POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线）:
+    req MerkelRequest / resp MerkelResponse
 - CRUD /api/v1/cool-tower/results:
     Create/Update/Response/ListResponse
 """
@@ -161,6 +163,58 @@ class WaterBalanceResponse(BaseModel):
     makeup_m3_s: float = Field(..., description="总补充水 M m³/s")
     formula_ref: str = Field(
         ..., description="公式溯源标记（API_521_§3.2.4.4）"
+    )
+
+
+# ─────────────────── 3b. merkel（批 N · TODO-267 接线）──────────────────
+
+
+class MerkelRequest(BaseModel):
+    """Merkel 冷却数请求（POST /cool-tower/merkel）。
+
+    ⚠️ **批 N · TODO-267**：这个端点的存在意义 = 给
+    ``app/services/cool_tower/merkel.py::calc_merkel_kav_l`` 一个
+    **生产调用方**（此前只有测试调它 ⇒ 「零生产调用方」）⇒ ⇒ ⇒ 并且
+    **基准大气压**取**项目 BEDD 气压**（不是标准大气压）⇒ ⇒ ⇒
+    现场气压 ≠ 标准时含湿量分母才正确。
+
+    字段（按 SPEC §3.2.4.1 P6-CT-001 Chebyshev 4 点法所需输入）：
+    - project_id: 项目 ID（**取 BEDD 基准大气压** + 项目访问守卫）
+    - t1_c: 进水温度 °C（塔顶/热水端）
+    - t2_c: 出水温度 °C（塔底/冷水端；须 < t1_c，否则 422）
+    - ia_kj_kg: 空气焓 kJ/kg dry air（沿塔近似恒定）
+    - l_g_ratio: 水气比 L/G（默认 1.0）
+    """
+
+    project_id: uuid.UUID = Field(
+        ..., description="项目 ID（取 BEDD 基准大气压 + 项目访问守卫）"
+    )
+    t1_c: float = Field(..., description="进水温度 °C（塔顶/热水端）")
+    t2_c: float = Field(..., description="出水温度 °C（塔底/冷水端）")
+    ia_kj_kg: float = Field(
+        ..., ge=0, description="空气焓 kJ/kg dry air（沿塔近似恒定）"
+    )
+    l_g_ratio: float = Field(
+        1.0, gt=0, description="水气比 L/G（无量纲；默认 1.0）"
+    )
+
+
+class MerkelResponse(BaseModel):
+    """Merkel 冷却数响应（POST /cool-tower/merkel）。
+
+    字段：
+    - kav_l: 冷却数 KaV/L（无量纲）
+    - atmosphere_pa: 本次计算**实际用**的基准大气压 Pa（项目 BEDD ⇒
+      回落到标准大气压 101325）⇒ ⇒ ⇒ **可审计**（算的是哪个基准一目了然）
+    - formula_ref: 公式溯源标记 "API_CTI_ATC-105_§3.2.4.1"
+    """
+
+    kav_l: float = Field(..., description="冷却数 KaV/L（无量纲）")
+    atmosphere_pa: float = Field(
+        ..., description="本次计算用的基准大气压 Pa（项目 BEDD ⇒ 标准 101325）"
+    )
+    formula_ref: str = Field(
+        ..., description="公式溯源标记（API_CTI_ATC-105_§3.2.4.1）"
     )
 
 

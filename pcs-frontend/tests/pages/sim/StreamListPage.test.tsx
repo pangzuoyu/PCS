@@ -166,6 +166,32 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
     server.resetHandlers();
   });
 
+  it('⚠️ 物流列表显示「基准 (kPa)」列（批 N · TODO-265）', async () => {
+    rows = [
+      makeStream({ stream_id: 's-atm', stream_name: '带基准', atmosphere_pa: 90000 }),
+      makeStream({ stream_id: 's-noatm', stream_name: '无基准' }),
+    ];
+    renderPage();
+    await waitFor(() => expect(screen.getAllByTestId('stream-row').length).toBe(2));
+    // ⚠️ 表头必须有这一列（用户得知道那是「基准」）
+    expect(screen.getByText('基准 (kPa)')).toBeTruthy();
+
+    const withAtm = document.querySelector(
+      '[data-stream-id="s-atm"]',
+    ) as HTMLElement;
+    const withoutAtm = document.querySelector(
+      '[data-stream-id="s-noatm"]',
+    ) as HTMLElement;
+    expect(withAtm).toBeTruthy();
+    expect(withoutAtm).toBeTruthy();
+
+    // ⚠️ Pa → kPa（90000 Pa ⇒ 90.000 kPa）
+    expect(withAtm.textContent).toContain('90.000');
+    expect(withAtm.textContent).toContain('kPa');
+    // ⚠️ 未钉死 ⇒ 显示「—」⇒ **整行不得出现 kPa**（单位只出现在基准列）
+    expect(withoutAtm.textContent).not.toContain('kPa');
+  });
+
   it('工具栏有 导入 / 新建物流 / 导出 / **批量提交校对**', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByTestId('stream-import')).toBeTruthy());

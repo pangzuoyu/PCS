@@ -29,6 +29,10 @@ export const seedStreams: Stream[] = [
     phase: 'LIQUID',
     temp: 25.5,
     press: 0.5,   // MPaG（不是 kPa —— 见 types/stream.ts 的说明）
+    // ⚠️ **基准大气压**（批 N · TODO-265）：该行 press 的基准 Pa（写入时钉死）
+    //    ⇒ ⇒ ⇒ 表上显示「基准 (kPa)」列 ⇒ ⇒ ⇒ **别的行没有** ⇒ 顺带覆盖
+    //    「未钉死 ⇒ 显示 —」那条分支。
+    atmosphere_pa: 90000,
     mass_flow: 1000.0,
     molar_flow: 45.5,
     composition_json: { WATER: 0.6, ETHANOL: 0.4 },
