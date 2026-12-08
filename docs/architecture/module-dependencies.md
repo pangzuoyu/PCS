@@ -181,7 +181,7 @@ graph LR
 | `services.cool_tower.cool_tower_persist_service` | `app.models.calc` · `app.models.enums` · `app.services.calc_lineage` |
 | `services.cool_tower.fan_power` | `app.services.exceptions` |
 | `services.cool_tower.heat_aggregator` | `app.models.calc` · `app.models.enums` · `app.services.exceptions` |
-| `services.cool_tower.merkel` | `app.services.exceptions` |
+| `services.cool_tower.merkel` | `app.services.exceptions` · `app.services.pressure_unit` |
 | `services.cool_tower.tower_curve` | `app.services.exceptions` |
 | `services.cool_tower.water_balance` | `app.services.exceptions` |
 | `services.cost_est` | `app.services.cost_est` |
@@ -255,7 +255,7 @@ graph LR
 | `services.open_channel.open_channel_persist_service` | `app.models.calc` · `app.models.enums` · `app.services.calc_lineage` |
 | `services.open_channel.section` | `app.services.exceptions` |
 | `services.open_channel_persist` | `app.services.open_channel` |
-| `services.outlet_stream` | `app.models.enums` · `app.models.project` · `app.services.exceptions` |
+| `services.outlet_stream` | `app.models.enums` · `app.models.project` · `app.services.atmosphere` · `app.services.exceptions` |
 | `services.petroleum_service` | `app.services.exceptions` |
 | `services.phase_vocab` | `app.models.enums` |
 | `services.pipe` | `app.services.pipe` |
