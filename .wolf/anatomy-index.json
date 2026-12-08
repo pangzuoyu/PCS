@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-08T14:01:36.599Z",
-    "fileCount": 1788,
+    "lastScanned": "2026-12-08T16:58:16.870Z",
+    "fileCount": 1793,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "78c9896c05759f420bf78e2c8f3bdfc8868aa513fdf87043ea7c1aa53bd86c69",
-    "storeUpdatedAt": "2026-12-08T14:01:36.613Z",
-    "rootHash": "62a8037c57e5396b"
+    "renderedHash": "984535c0f9ab6b17b4d8642a98e4719026c66e7f16db6066f5e3be31fe427457",
+    "storeUpdatedAt": "2026-12-08T16:58:16.884Z",
+    "rootHash": "75943f199ae6cf82"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 32070,
-      "hash": "b0525b4f125f6e4a",
-      "size": 211807,
-      "mtimeMs": 1796737073935.4836,
-      "updatedAt": "2026-12-08T13:37:53.989Z",
+      "tokens": 31620,
+      "hash": "10356a4f14aa5d4e",
+      "size": 208911,
+      "mtimeMs": 1796749020997.4658,
+      "updatedAt": "2026-12-08T16:57:01.049Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -13600,250 +13600,250 @@
     },
     "pcs-frontend/src/pages/routeWrappers.tsx": {
       "description": "路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化）",
-      "tokens": 5519,
-      "hash": "5bfb65d12b36cf54",
-      "size": 23622,
-      "mtimeMs": 1795478816707.7769,
-      "updatedAt": "2026-11-24T00:06:56.756Z",
+      "tokens": 5517,
+      "hash": "2d1188ad05cba46b",
+      "size": 23700,
+      "mtimeMs": 1796743185206.3662,
+      "updatedAt": "2026-12-08T15:19:45.269Z",
       "source": "hook",
       "symbols": [
         {
           "name": "errorCodeOf",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 92,
+          "startLine": 84,
+          "endLine": 93,
           "tokens": 68
         },
         {
           "name": "FetchState",
           "kind": "section",
-          "startLine": 93,
-          "endLine": 115,
+          "startLine": 94,
+          "endLine": 116,
           "tokens": 174
         },
         {
           "name": "useFetch",
           "kind": "fn",
-          "startLine": 116,
-          "endLine": 206,
+          "startLine": 117,
+          "endLine": 207,
           "tokens": 863
         },
         {
           "name": "ApprovalPanelRoute",
           "kind": "fn",
-          "startLine": 207,
-          "endLine": 209,
+          "startLine": 208,
+          "endLine": 210,
           "tokens": 28
         },
         {
           "name": "AssetListRoute",
           "kind": "fn",
-          "startLine": 210,
-          "endLine": 217,
+          "startLine": 211,
+          "endLine": 218,
           "tokens": 105
         },
         {
           "name": "CoefficientEditorRoute",
           "kind": "fn",
-          "startLine": 218,
-          "endLine": 220,
+          "startLine": 219,
+          "endLine": 221,
           "tokens": 31
         },
         {
           "name": "FormulaEditorRoute",
           "kind": "fn",
-          "startLine": 221,
-          "endLine": 236,
+          "startLine": 222,
+          "endLine": 237,
           "tokens": 135
         },
         {
           "name": "TemplateFileRoute",
           "kind": "fn",
-          "startLine": 237,
-          "endLine": 242,
+          "startLine": 238,
+          "endLine": 243,
           "tokens": 53
         },
         {
           "name": "StreamManualWizardRoute",
           "kind": "fn",
-          "startLine": 243,
-          "endLine": 245,
+          "startLine": 244,
+          "endLine": 246,
           "tokens": 34
         },
         {
           "name": "StreamListRoute",
           "kind": "fn",
-          "startLine": 246,
-          "endLine": 250,
+          "startLine": 247,
+          "endLine": 251,
           "tokens": 61
         },
         {
           "name": "StreamDetailRoute",
           "kind": "fn",
-          "startLine": 251,
-          "endLine": 275,
+          "startLine": 252,
+          "endLine": 276,
           "tokens": 327
         },
         {
           "name": "ImportWizardRoute",
           "kind": "fn",
-          "startLine": 276,
-          "endLine": 280,
+          "startLine": 277,
+          "endLine": 281,
           "tokens": 29
         },
         {
           "name": "PipeClassListRoute",
           "kind": "fn",
-          "startLine": 281,
-          "endLine": 284,
+          "startLine": 282,
+          "endLine": 285,
           "tokens": 52
         },
         {
           "name": "SymbolTableRoute",
           "kind": "fn",
-          "startLine": 285,
-          "endLine": 287,
+          "startLine": 286,
+          "endLine": 288,
           "tokens": 28
         },
         {
           "name": "CodeFormatRoute",
           "kind": "fn",
-          "startLine": 288,
-          "endLine": 297,
+          "startLine": 289,
+          "endLine": 298,
           "tokens": 93
         },
         {
           "name": "PropertySearchRoute",
           "kind": "fn",
-          "startLine": 298,
-          "endLine": 300,
+          "startLine": 299,
+          "endLine": 301,
           "tokens": 25
         },
         {
           "name": "AllowableStressRoute",
           "kind": "fn",
-          "startLine": 301,
-          "endLine": 303,
+          "startLine": 302,
+          "endLine": 304,
           "tokens": 26
         },
         {
           "name": "ToxicityRoute",
           "kind": "fn",
-          "startLine": 304,
-          "endLine": 308,
+          "startLine": 305,
+          "endLine": 309,
           "tokens": 30
         },
         {
           "name": "FlashRoute",
           "kind": "fn",
-          "startLine": 309,
-          "endLine": 316,
+          "startLine": 310,
+          "endLine": 317,
           "tokens": 54
         },
         {
           "name": "PipeRoute",
           "kind": "fn",
-          "startLine": 317,
-          "endLine": 329,
+          "startLine": 318,
+          "endLine": 330,
           "tokens": 100
         },
         {
           "name": "EquipmentListRoute",
           "kind": "fn",
-          "startLine": 330,
-          "endLine": 333,
+          "startLine": 331,
+          "endLine": 334,
           "tokens": 25
         },
         {
           "name": "PipeLineListRoute",
           "kind": "fn",
-          "startLine": 334,
-          "endLine": 371,
+          "startLine": 335,
+          "endLine": 372,
           "tokens": 318
         },
         {
           "name": "PipeNetRoute",
           "kind": "fn",
-          "startLine": 372,
-          "endLine": 375,
+          "startLine": 373,
+          "endLine": 376,
           "tokens": 44
         },
         {
           "name": "PumpRoute",
           "kind": "fn",
-          "startLine": 376,
-          "endLine": 385,
+          "startLine": 377,
+          "endLine": 386,
           "tokens": 60
         },
         {
           "name": "VesselRoute",
           "kind": "fn",
-          "startLine": 386,
-          "endLine": 391,
+          "startLine": 387,
+          "endLine": 392,
           "tokens": 63
         },
         {
           "name": "HeatingValueRoute",
           "kind": "fn",
-          "startLine": 392,
-          "endLine": 394,
+          "startLine": 393,
+          "endLine": 395,
           "tokens": 24
         },
         {
           "name": "SaturationWaterContentRoute",
           "kind": "fn",
-          "startLine": 395,
-          "endLine": 397,
+          "startLine": 396,
+          "endLine": 398,
           "tokens": 30
         },
         {
           "name": "CvRoute",
           "kind": "fn",
-          "startLine": 398,
-          "endLine": 403,
-          "tokens": 38
+          "startLine": 399,
+          "endLine": 404,
+          "tokens": 44
+        },
+        {
+          "name": "MerkelRoute",
+          "kind": "fn",
+          "startLine": 405,
+          "endLine": 409,
+          "tokens": 28
         },
         {
           "name": "SepEquipRoute",
           "kind": "fn",
-          "startLine": 404,
-          "endLine": 409,
-          "tokens": 46
-        },
-        {
-          "name": "PsvRoute",
-          "kind": "fn",
           "startLine": 410,
           "endLine": 576,
-          "tokens": 1513
+          "tokens": 1507
         }
       ]
     },
     "pcs-frontend/src/App.tsx": {
       "description": "router — renders form",
-      "tokens": 1733,
-      "hash": "9e40d353d320f64b",
-      "size": 6557,
-      "mtimeMs": 1795428623922.7703,
-      "updatedAt": "2026-11-23T10:10:23.982Z",
+      "tokens": 1806,
+      "hash": "a8094cd6fb0bc67a",
+      "size": 6868,
+      "mtimeMs": 1796743190404.327,
+      "updatedAt": "2026-12-08T15:19:50.458Z",
       "source": "hook",
       "symbols": [
         {
           "name": "App",
           "kind": "fn",
-          "startLine": 160,
-          "endLine": 166,
+          "startLine": 167,
+          "endLine": 173,
           "tokens": 38
         }
       ]
     },
     "pcs-frontend/src/layouts/MainLayout.tsx": {
       "description": "菜单项 —— **按角色**生成（SPEC §5.1「菜单项隐藏」）。",
-      "tokens": 3103,
-      "hash": "eeb1dcdf8ea1a43d",
-      "size": 13177,
-      "mtimeMs": 1795428639080.2986,
-      "updatedAt": "2026-11-23T10:10:39.134Z",
+      "tokens": 3278,
+      "hash": "d06a1d4c1b8e90a9",
+      "size": 14116,
+      "mtimeMs": 1796743194806.2937,
+      "updatedAt": "2026-12-08T15:19:54.856Z",
       "source": "hook",
       "symbols": [
         {
@@ -13857,81 +13857,81 @@
           "name": "buildMenuItems",
           "kind": "fn",
           "startLine": 33,
-          "endLine": 124,
-          "tokens": 960
+          "endLine": 137,
+          "tokens": 1134
         },
         {
           "name": "findSelectedKeys",
           "kind": "fn",
-          "startLine": 125,
-          "endLine": 137,
+          "startLine": 138,
+          "endLine": 150,
           "tokens": 103
         },
         {
           "name": "MainLayout",
           "kind": "fn",
-          "startLine": 138,
-          "endLine": 315,
+          "startLine": 151,
+          "endLine": 328,
           "tokens": 1688
         }
       ]
     },
     "pcs-frontend/src/mocks/handlers.ts": {
       "description": "MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16）",
-      "tokens": 20425,
-      "hash": "a69d923f51262f23",
-      "size": 80491,
-      "mtimeMs": 1796709778071.9333,
-      "updatedAt": "2026-12-08T06:02:58.122Z",
+      "tokens": 20867,
+      "hash": "5fc842d88494446d",
+      "size": 82236,
+      "mtimeMs": 1796743228798.0408,
+      "updatedAt": "2026-12-08T15:20:28.855Z",
       "source": "hook",
       "symbols": [
         {
           "name": "conflictByScenario",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 128,
+          "startLine": 96,
+          "endLine": 129,
           "tokens": 251
         },
         {
           "name": "isAuthed",
           "kind": "fn",
-          "startLine": 129,
-          "endLine": 264,
+          "startLine": 130,
+          "endLine": 265,
           "tokens": 1298
         },
         {
           "name": "buildReviewLog",
           "kind": "fn",
-          "startLine": 265,
-          "endLine": 302,
+          "startLine": 266,
+          "endLine": 303,
           "tokens": 414
         },
         {
           "name": "buildLineageGraph",
           "kind": "fn",
-          "startLine": 303,
-          "endLine": 966,
-          "tokens": 8166
+          "startLine": 304,
+          "endLine": 1013,
+          "tokens": 8589
         },
         {
           "name": "buildNotificationList",
           "kind": "fn",
-          "startLine": 967,
-          "endLine": 974,
+          "startLine": 1014,
+          "endLine": 1021,
           "tokens": 64
         },
         {
           "name": "buildTodoList",
           "kind": "fn",
-          "startLine": 975,
-          "endLine": 984,
+          "startLine": 1022,
+          "endLine": 1031,
           "tokens": 77
         },
         {
           "name": "buildBatchSubmitResponse",
           "kind": "fn",
-          "startLine": 985,
-          "endLine": 1678,
+          "startLine": 1032,
+          "endLine": 1725,
           "tokens": 8973
         }
       ]
@@ -16606,54 +16606,54 @@
     },
     "pcs-frontend/tests/mocks/handlers.test.ts": {
       "description": "MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5)",
-      "tokens": 9738,
-      "hash": "bd859abedfa05f12",
-      "size": 40290,
-      "mtimeMs": 1796036296970.4177,
-      "updatedAt": "2026-11-30T10:58:17.023Z",
+      "tokens": 10119,
+      "hash": "1f2f8954e0138409",
+      "size": 42463,
+      "mtimeMs": 1796743242967.937,
+      "updatedAt": "2026-12-08T15:20:43.020Z",
       "source": "hook",
       "symbols": [
         {
           "name": "stripComments",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 54,
+          "startLine": 52,
+          "endLine": 55,
           "tokens": 38
         },
         {
           "name": "resolveRef",
           "kind": "fn",
-          "startLine": 55,
-          "endLine": 70,
+          "startLine": 56,
+          "endLine": 71,
           "tokens": 143
         },
         {
           "name": "inlineRefs",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 87,
+          "startLine": 72,
+          "endLine": 88,
           "tokens": 185
         },
         {
           "name": "validateAgainstPath",
           "kind": "fn",
-          "startLine": 88,
-          "endLine": 99,
+          "startLine": 89,
+          "endLine": 100,
           "tokens": 168
         },
         {
           "name": "validateAgainst",
           "kind": "fn",
-          "startLine": 100,
-          "endLine": 264,
-          "tokens": 1861
+          "startLine": 101,
+          "endLine": 287,
+          "tokens": 2198
         },
         {
           "name": "schemaFor",
           "kind": "fn",
-          "startLine": 265,
-          "endLine": 863,
-          "tokens": 6765
+          "startLine": 288,
+          "endLine": 888,
+          "tokens": 6789
         }
       ]
     },
@@ -55713,11 +55713,11 @@
     },
     "docs/manual/user-guide.md": {
       "description": "PCS 用户手册",
-      "tokens": 3390,
-      "hash": "1dadc8114624c006",
-      "size": 22811,
-      "mtimeMs": 1796710125957.3992,
-      "updatedAt": "2026-12-08T06:08:46.007Z",
+      "tokens": 3568,
+      "hash": "eefa3e0acd5273b2",
+      "size": 24098,
+      "mtimeMs": 1796744256380.7573,
+      "updatedAt": "2026-12-08T15:37:36.709Z",
       "source": "hook"
     },
     "docs/manual/admin-guide.md": {
@@ -66268,6 +66268,125 @@
       "size": 8861,
       "mtimeMs": 1796738496546.3994,
       "updatedAt": "2026-12-08T14:01:36.599Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/types/cool_tower.ts": {
+      "description": "COOL_TOWER 模块类型（P6-2 frontend / Task 27）。",
+      "tokens": 2332,
+      "hash": "d40a39a591e481f3",
+      "size": 9648,
+      "mtimeMs": 1796743153368.61,
+      "updatedAt": "2026-12-08T15:19:13.430Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "WaterBalanceRequest",
+          "kind": "section",
+          "startLine": 68,
+          "endLine": 77,
+          "tokens": 172
+        },
+        {
+          "name": "WaterBalanceResponse",
+          "kind": "section",
+          "startLine": 78,
+          "endLine": 90,
+          "tokens": 206
+        },
+        {
+          "name": "FanPowerRequest",
+          "kind": "section",
+          "startLine": 91,
+          "endLine": 98,
+          "tokens": 112
+        },
+        {
+          "name": "FanPowerResponse",
+          "kind": "section",
+          "startLine": 99,
+          "endLine": 108,
+          "tokens": 152
+        },
+        {
+          "name": "HeatLoadAggregatorRequest",
+          "kind": "section",
+          "startLine": 109,
+          "endLine": 115,
+          "tokens": 130
+        },
+        {
+          "name": "HeatLoadAggregatorResponse",
+          "kind": "section",
+          "startLine": 116,
+          "endLine": 127,
+          "tokens": 202
+        },
+        {
+          "name": "CoolingTowerResultCreateRequest",
+          "kind": "section",
+          "startLine": 128,
+          "endLine": 165,
+          "tokens": 572
+        }
+      ]
+    },
+    "pcs-frontend/src/api/coolTower.ts": {
+      "description": "COOL_TOWER 计算 API 客户端（批 R · TODO-270）。",
+      "tokens": 228,
+      "hash": "6159760b612a9bda",
+      "size": 1007,
+      "mtimeMs": 1796743158430.5708,
+      "updatedAt": "2026-12-08T15:19:18.482Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/pages/cool_tower/MerkelPage.tsx": {
+      "description": "COOL_TOWER Merkel 冷却数计算页（批 R · TODO-270）。",
+      "tokens": 2129,
+      "hash": "dd9e52c68b0993da",
+      "size": 8471,
+      "mtimeMs": 1796748598536.9204,
+      "updatedAt": "2026-12-08T16:49:58.591Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "coerceNum",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 47,
+          "tokens": 98
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 48,
+          "endLine": 57,
+          "tokens": 75
+        },
+        {
+          "name": "MerkelPage",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 240,
+          "tokens": 1669
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/cool_tower/MerkelPage.test.tsx": {
+      "description": "MerkelPage 测试（批 R · TODO-270）。",
+      "tokens": 1475,
+      "hash": "5ff0de99b6c193a1",
+      "size": 5791,
+      "mtimeMs": 1796744287969.2295,
+      "updatedAt": "2026-12-08T15:38:08.033Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-09-batch-r-merkel-frontend.md": {
+      "description": "批 R —— merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`）",
+      "tokens": 713,
+      "hash": "191f08d54b54f894",
+      "size": 4072,
+      "mtimeMs": 1796749096817.1052,
+      "updatedAt": "2026-12-08T16:58:16.869Z",
       "source": "hook"
     }
   }

@@ -5558,3 +5558,28 @@
 | 21:39 | Created docs/superpowers/plans/2026-12-08-batch-q-todo-269-pin-basis.md | — | ~738 |
 | 21:53 | Edited pcs-backend/tests/services/psychro/test_psychro_persist_service.py | 6→11 lines | ~130 |
 | 22:01 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-q.md | — | ~1584 |
+| 23:19 | Edited pcs-frontend/src/types/cool_tower.ts | added 1 import(s) | ~26 |
+| 23:19 | Edited pcs-frontend/src/types/cool_tower.ts | expanded (+17 lines) | ~241 |
+| 23:19 | Created pcs-frontend/src/api/coolTower.ts | — | ~228 |
+| 23:19 | Created pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | — | ~2130 |
+| 23:19 | Edited pcs-frontend/src/pages/routeWrappers.tsx | added 1 import(s) | ~30 |
+| 23:19 | Edited pcs-frontend/src/pages/routeWrappers.tsx | modified CvRoute() | ~65 |
+| 23:19 | Edited pcs-frontend/src/App.tsx | 1→2 lines | ~8 |
+| 23:19 | Edited pcs-frontend/src/App.tsx | 3→6 lines | ~83 |
+| 23:19 | Edited pcs-frontend/src/layouts/MainLayout.tsx | 2→4 lines | ~56 |
+| 23:20 | Edited pcs-frontend/src/mocks/handlers.ts | 1→2 lines | ~45 |
+| 23:20 | Edited pcs-frontend/src/mocks/handlers.ts | expanded (+16 lines) | ~192 |
+| 23:20 | Edited pcs-frontend/src/mocks/handlers.ts | added 3 condition(s) | ~324 |
+| 23:20 | Edited pcs-frontend/tests/mocks/handlers.test.ts | 3→5 lines | ~57 |
+| 23:20 | Edited pcs-frontend/tests/mocks/handlers.test.ts | inline fix | ~55 |
+| 23:21 | Edited docs/manual/user-guide.md | 1→2 lines | ~70 |
+| 23:37 | Edited docs/manual/user-guide.md | expanded (+17 lines) | ~175 |
+| 23:38 | Created pcs-frontend/tests/pages/cool_tower/MerkelPage.test.tsx | — | ~1475 |
+| 00:49 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | 4→4 lines | ~46 |
+| 00:56 | Edited TODOS.md | inline fix | ~19 |
+| 00:56 | Edited TODOS.md | inline fix | ~33 |
+| 00:56 | Edited TODOS.md | 3→2 lines | ~24 |
+| 00:56 | Edited TODOS.md | reduced (-6 lines) | ~189 |
+| 00:56 | Edited TODOS.md | 54 → 55 | ~33 |
+| 00:57 | Edited TODOS.md | 2→3 lines | ~46 |
+| 00:58 | Created docs/superpowers/plans/2026-12-09-batch-r-merkel-frontend.md | — | ~760 |
