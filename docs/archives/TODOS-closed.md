@@ -6872,3 +6872,84 @@ Excel 导出（只有 heat 的 HTRI Excel 解析）⇒ 不追 ⇒ 附带登记 *
 
 ---
 
+### TODO-268: psychro 饱和水含量端点/页面**不接项目 BEDD 基准** 🟢
+
+**来源**：2026-12-08 · 批 N（关闭 TODO-267 时的**附带发现**）
+
+**现状**：`POST /psychro/saturation-water-content/calculate` 的 `pressure_kpa`
+由**客户端**给（缺省 **101.325**）⇒ ⇒ ⇒ 前端 `SaturationWaterContentPage.tsx`
+也是**手填**（默认 101.325）⇒ ⇒ ⇒ **不读项目 BEDD 的 `meteorology.pressure`**
+⇒ ⇒ ⇒ 与批 L 裁决 L-D1「基准大气压接项目 BEDD」**口径不一致**
+（批 L 只接了**压力单位换算**的 8 个边界 · 饱和水含量这条**没接**）。
+
+**为什么现在才发现**：这条端点是**纯计算**（不写 DB）⇒ ⇒ ⇒
+批 L 改「换算」时它**没被波及** ⇒ ⇒ ⇒ 一路漏到批 N 查「零调用方」才看见。
+
+**要做的**（独立批次）：① 请求加**可选** `project_id` ⇒ ⇒ ⇒
+`pressure_kpa` 缺省时从项目 BEDD 取（回落标准）② 前端页面加「取项目基准」入口
+③ ⚠️ **契约变更** ⇒ ⇒ ⇒ 要滚 baseline。
+
+**归属**：**独立批次**（契约变更）
+
+---
+
+### TODO-269: 「计算端点**钉不钉基准**」是**未裁决的产品语义** 🟡
+
+**来源**：2026-12-08 · 批 O 的未决项 3（批 O 关闭 TODO-268 时留下）
+
+**现状**：批 M 给**落库**的行加了基准快照列（`streams.atmosphere_pa`）⇒ ⇒ ⇒
+**写入时钉死** ⇒ ⇒ ⇒ 改项目 BEDD 气压**不影响**已落库的行。
+但**纯计算端点**（psychro 饱和水含量 / merkel）**不落库** ⇒ ⇒ ⇒
+基准是**当次计算的输入** ⇒ ⇒ ⇒ 改 BEDD 气压 ⇒ ⇒ ⇒ **同一项目两次算出来的基准不同**
+⇒ ⇒ ⇒ 与批 M 的「行级快照」**语义不同**。
+
+⚠️ 批 O 的处置 = 响应回显 `atmosphere_pa` + `atmosphere_source`
+（`REQUEST` / `PROJECT_BEDD` / `STANDARD`）⇒ ⇒ ⇒ **让用户看出**这次算的是哪个基准。
+
+**⚠️ 实测（本条登记时的前提 —— 动手前先量）**：
+
+| 项 | 实测 |
+|---|---|
+| 饱和水含量的结果会落库吗 | ⚠️ `PsychroResult` ORM **有** `SATURATION_W_CALC` 的业务列 ⇒ 但**前端零调用方**：MSW **无** `POST /psychro/results` handler · `psychroApi` **不暴露** create ⇒ ⇒ ⇒ **落库路径今天没人走** |
+| 那「钉死」钉在哪 | `psychro_results` **没有** `atmosphere_pa` 列 ⇒ ⇒ ⇒ 要钉 = **加列 + 新迁移**（`p10_015`）+ ORM + 基线 + 前端类型 |
+| 收益 | **当前 = 0**（没有行可钉）⇒ ⇒ ⇒ 现在改 = 给**没人走的路**加迁移 |
+
+**要做的（**须先写计划 + 用户批准** —— 属产品语义裁决）**：
+① 裁决「计算端点是否需要行级基准快照」⇒ 候选 **A** = **不钉**（现状 + 回显来源，
+与批 M 的行级快照**语义分开**，写进手册）· 候选 **B** = **钉**
+（`psychro_results` 加 `atmosphere_pa` 列 ⇒ ⇒ ⇒ **新迁移** ⇒ ⇒ ⇒ 要滚 baseline
++ 前端类型 ⇒ ⇒ ⇒ **且先把落库接线做出来**，否则钉了没人用）
+· 候选 **C** = **只在计算时把基准写进 `input_json`**（不加列 ⇒ 零迁移，
+但**不可索引**、不可审计查询）。
+
+**归属**：**待用户裁决**（本批**只登记**，不动手）。
+
+---
+
+**✅ 已闭（2026-12-08 · 批 Q · 用户裁决 = 候选 B「钉」）**
+
+**裁决**：**B**（钉）· **两张表同批加列** · **钉的值取服务端**（用户 2026-12-08 裁决）。
+
+**落地**：
+
+| 项 | 内容 |
+|---|---|
+| 迁移 | `alembic/versions/p10_015_calc_results_atmosphere_pa.py`（`down_revision = p10_014`）⇒ **两张表同批**加 `atmosphere_pa`（Float · nullable）⇒ **comment 与 ORM 逐字一致** |
+| ORM | `app/models/calc.py` · `PsychroResult` + `CoolingTowerResult` 各加同名列（**漂移盲区**：迁移与 ORM 同批改）|
+| 写路径 | `save_psychro_result` / `save_cool_tower_result` ⇒ `resolve_atmosphere_basis(db, project_id)` ⇒ **服务端钉死**（源 ∈ `PROJECT_BEDD` / `STANDARD` · **永不 REQUEST**）⇒ ⚠️ **客户端传值一律忽略**（请求体**不加**该字段 ⇒ **无伪造面**）|
+| PATCH | ⚠️ **不重钉**（溯源字段 create-only ⇒ 与 `coolprop_version` / `standard_profile_code` 同待遇 ⇒ **行自解释**）|
+| 契约 | `PsychroResultResponse.atmosphere_pa` + `CoolTowerResultResponse.atmosphere_pa`（`float \| None`）⇒ **baseline 已滚** + 前端类型已重生成 |
+| 回填 | `scripts/backfill_calc_results_atmosphere_pa.py`（幂等 · 只填 NULL）⇒ 列进 `docs/deploy-prerequisites.md` ⑥ |
+
+**⚠️ 本批踩到的真坑（已写进回填脚本）**：`compute_record_hash` 遍历**全部**列
+⇒ ⇒ ⇒ **加列** ⇒ ⇒ ⇒ **存量行的哈希载荷变了** ⇒ ⇒ ⇒ 不重算 ⇒ ⇒ ⇒
+首次 STALE_RESOLVED 会**误报** `hash_changed` ⇒ ⇒ ⇒ 回填脚本里**一并**
+`backfill_record_hash`（两表）。
+
+**⚠️ 口径差（已知 · 与批 M 同一口径）**：存量行**当初算的时候用的基准没落库**
+⇒ ⇒ ⇒ 只能冻结成**当前**的项目基准（≤ 11.25 kPa 的常数差）。
+
+**守卫**：`tests/alembic/test_p10_015_calc_results_atmosphere_pa.py`（**11 例** ·
+含**运行时**迁移棘轮 + **注释逐字比对**）+ `tests/services/test_calc_results_atmosphere_pa.py`
+（**13 例** · 两表各两例 + 客户端传值被忽略 + PATCH 不重钉 + 响应回显 + 回填幂等）。
+
