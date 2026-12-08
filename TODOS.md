@@ -995,6 +995,58 @@ M6「从覆盖里删掉一族」⇒ 两条反向棘轮**2 红**。
 `change-impact` 3 · `flash` 3 · `heat` 2 · `workspaces` 2 · `records/piping` 6 ·
 `checklist` 1 · `cost-est` 4 · `sep-equip` 1 · `util` 3 · `workflow-progress` 1。
 
+### ⚠️ 2026-12-09 · 批 S2（**第二部分**）—— `records/{module}` 族 14 条 + 审计工具的**第四条盲区**
+
+**先说工具的洞**（本批的**真发现**，不是补用例）：
+
+`scripts/audit_list_endpoints.py` 的间接守卫解析**只解析同模块的本地函数**
+⇒ ⇒ ⇒ `record_edits.py` 的 `from app.api.v1.records_actions import load_record`
+里的守卫**看不见** ⇒ ⇒ ⇒ `GET /records/{module}/{record_id}/edits` 被判成 `role_only`
+⇒ ⇒ ⇒ ⇒ **它掉出了守卫台账 ⇒ ⇒ ⇒ ⇒ 等于「有守卫却从没被测过」**（bug-2328）。
+
+⇒ ⇒ ⇒ 修法：**顺着 import 图走**（只认 `app.api.v1.*` 的 import · 只解析**确实被调用过**的
+名字 · 解析到的守卫必须真在那个 helper 的体里）⇒ ⇒ ⇒ 输出新增 `cross_module_guards` 字段
+⇒ ⇒ ⇒ **守卫端点 185 → 186**（**只翻 1 个** ⇒ ⇒ ⇒ 那「1」就是没引入误配的证据）。
+
+**交付**：
+
+| 文件 | 作用 |
+|---|---|
+| `scripts/audit_list_endpoints.py`（改）| 跨模块间接守卫解析 + `cross_module_guards` 字段 |
+| `tests/scripts/test_audit_list_endpoints.py`（改）| **合成夹具**（可控地造出跨模块形状）+ **反向夹具**（helper 里没守卫 ⇒ 仍 `none`）+ **真模块回归**（`record_edits` 必须全 `authz`）|
+| `tests/guard_matrix_common.py`（改）| `S2Spec` 加 `fixed_params` / `guard_code` 两个字段 + `_record_specs()` 14 条 + `build_url()` |
+| `tests/api/v1/test_guard_matrix_s2.py`（改）| 断言加「**码**」这一层 + 正向对照改成「**不是守卫的 404**」|
+| `tests/api/v1/test_guard_matrix_strict.py`（改）| S1 剩余台账 **60 → 47**（基线同步）|
+
+**本批新增覆盖的 14 个端点**（`records/{module}/{record_id}/*` 族，全部走
+`records_actions.load_record` ⇒ ⇒ ⇒ **一个** `PipingResult` 种子 ⇒ ⇒ ⇒ **14 条**断言）：
+`obsolete` · `request-reversal` · `reversal-decision` · `submit-approval` · `approval-step` ·
+`abandon-change` · `comments`(GET/POST) · `initiate-change` · `apply-change` ·
+`change-notice`(GET/POST) · `change-notice/cancel` · `edits`。
+
+**断言变强的两处**（本批的关键设计）：
+
+1. **负向**：404 **且** `code == RECORD_NOT_FOUND` ⇒ ⇒ ⇒ 业务自己抛的 404
+   （`CHANGE_NOTICE_NOT_FOUND` 等）**混不进来**；
+2. **正向**：断的是「**不是守卫的 404**」⇒ ⇒ ⇒ **不能**写成「非 404」
+   ⇒ ⇒ ⇒ 否则 `POST .../change-notice/cancel` 的业务 404 会把正向对照**绊倒**
+   ⇒ ⇒ ⇒ ⇒ 断言被「修」成放水。
+
+⚠️ **码也不是万能的**：`load_record` 对「记录不存在」与「守卫拒绝」**用同一个码**
+⇒ ⇒ ⇒ 真正的牙齿是 **ORM 种子**（记录真的在 ⇒ ⇒ ⇒ 404 只能来自守卫）⇒ ⇒ ⇒
+**种子 + 码**两者缺一不可。
+
+**变异自证 4 处**（全部实测红 ⇒ 还原复跑绿）：M1「关掉跨模块解析」⇒ 审计工具 2 条 +
+矩阵自证 1 条**红**（`/edits` 掉出 `authz`）· M2「从种子表删掉一条」⇒
+「覆盖只许增不许减」**红** · M3「给无权调用者也授权」⇒ 负向**33 红** ·
+M4「撤掉正向对照的授权」⇒ 正向**33 红**。
+
+⚠️ **本条（TODO-128）仍开着** —— 守卫端点基线 **185 → 186**（工具修好盲区后多了一个）
+⇒ ⇒ ⇒ 已覆盖 **106 + 33 = 139 / 186** ⇒ ⇒ ⇒ **47 个 record-scoped 端点**待补：
+`deliverables` 8 · `equipment` 6+1 · `cost-est` 4 · `imports` 3 · `report` 3 ·
+`util` 3 · `change-impact` 3 · `flash` 3 · `heat` 2 · `workspaces` 2 · `records/piping` 6 ·
+`checklist` 1 · `sep-equip` 1 · `workflow-progress` 1 · `equipment-list` 1。
+
 ## TODO-129: 物流面**之外**的模块守卫覆盖审计 🟡
 
 **现状**（2026-11-09 · P9B-4 紧急批次只扫了物流面）：

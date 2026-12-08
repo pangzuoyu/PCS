@@ -9227,6 +9227,28 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-09"
+    },
+    {
+      "id": "bug-2328",
+      "timestamp": "2026-12-09T12:30:00+08:00",
+      "error_message": "`GET /api/v1/records/{module}/{record_id}/edits` **明明有项目守卫**（`records_actions.load_record` ⇒ `check_record_access_or_404`）⇒ ⇒ ⇒ 但审计工具 `scripts/audit_list_endpoints.py` 把它判成 `role_only` ⇒ ⇒ ⇒ **它不在任何守卫台账里** ⇒ ⇒ ⇒ ⇒ **等于「有守卫却从没被测过」**（守卫在不在，两种结果都一样 ⇒ 任何守卫棘轮都管不到它）",
+      "file": "pcs-backend/scripts/audit_list_endpoints.py",
+      "root_cause": "static_guard_discovery_only_resolves_same_module_helpers —— 间接守卫解析只看**同模块**的本地函数（`_local_calls`）⇒ ⇒ ⇒ 跨模块 import 进来的 helper（`from app.api.v1.records_actions import load_record`）不在其中 ⇒ ⇒ ⇒ 守卫**看不见** ⇒ ⇒ ⇒ 端点被误判 ⇒ ⇒ ⇒ **掉出守卫台账** ⇒ ⇒ ⇒ ⇒ **覆盖洞**：静态工具的盲区不会自己消失，只会「安静地少守一个端点」",
+      "fix": "① 工具新增 `_imported_api_helpers`（`from app.api.v1.X import f` ⇒ `f → X`，**只认 `app.api.v1.*`**）· `_called_names`（端点体里**确实被调用过**的名字全集）· `_module_index`（api 目录全部模块的 AST）⇒ ⇒ ⇒ 顺着 import 图解析 helper 的体 ⇒ ⇒ ⇒ 守卫才算数 ② 输出新增 `cross_module_guards` 字段 ⇒ ⇒ ⇒ 审计者看得出守卫来自别的模块 ③ **三条约束防误配**：只认 `app.api.v1.*` 的 import · 只解析确实被调用过的名字 · 解析到的守卫必须真在那个 helper 的体里 ⇒ ⇒ ⇒ 实测「守卫端点 185 → 186，**只翻 1 个**」⇒ ⇒ ⇒ 那个「1」就是没引入同名误配的证据 ④ 用例**三路**钉住：合成夹具（可控造出跨模块形状）+ **反向夹具**（helper 里没有守卫 ⇒ 必须仍是 `none`，否则「解析失败」与「解析正确」在测试里长得一样）+ 真模块回归（`record_edits` 的端点必须全 `authz`）",
+      "fix_commit": "847e9a3",
+      "tags": [
+        "audit-tool",
+        "cross-module",
+        "coverage-hole",
+        "false-negative",
+        "record-edits",
+        "todo-273",
+        "todo-128",
+        "batch-s2b"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-09"
     }
   ]
 }
