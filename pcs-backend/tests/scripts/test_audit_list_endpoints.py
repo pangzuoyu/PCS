@@ -493,3 +493,123 @@ def test_unconditional_guards_are_not_reported_as_conditional(api_dir: Path) -> 
     row = rows["get_thing_ro"]
     assert row["conditional_guards"] == []
     assert "check_project_access_or_404" in row["guards"]
+
+
+# ---------------------------------------------------------------------------
+# 批 S2（第二部分）· TODO-273：跨模块的间接守卫
+# ---------------------------------------------------------------------------
+
+
+def test_guard_reached_through_a_cross_module_import_is_found(api_dir: Path) -> None:
+    """⚠️⚠️ **跨模块 import 的 helper 里的守卫也算**（批 S2 · TODO-273）。
+
+    ⇒ ⇒ 真实形状：`record_edits.py` 用
+    ⇒ ⇒ ⇒ `from app.api.v1.records_actions import load_record`
+    ⇒ ⇒ ⇒ 而守卫在 `load_record` **里面** ⇒ ⇒ ⇒ 修之前它被判成
+    ⇒ ⇒ ⇒ `role_only` ⇒ ⇒ ⇒ ⇒ **它就掉出了守卫台账**
+    ⇒ ⇒ ⇒ ⇒ ⇒ 等于「有守卫却从没被测过」。
+    """
+    (api_dir / "helper_mod.py").write_text(
+        '''
+async def _load_record(record_id: str):
+    check_record_access_or_404(record_id)
+    return {}
+''',
+        encoding="utf-8",
+    )
+    (api_dir / "caller_mod.py").write_text(
+        '''
+from app.api.v1.helper_mod import _load_record
+
+
+@router.get("/cross")
+async def cross(record_id: str):
+    await _load_record(record_id)
+    return {}
+''',
+        encoding="utf-8",
+    )
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir)}
+    row = by_func["cross"]
+    assert row["state"] == "authz", (
+        f"跨模块 helper 里的守卫没认出来（state={row['state']}）⇒ ⇒ 假阴性"
+    )
+    assert "check_record_access_or_404" in row["cross_module_guards"], (
+        "跨模块守卫没被记进 `cross_module_guards` ⇒ ⇒ 审计者看不出它来自别的模块"
+    )
+
+
+def test_cross_module_import_does_not_invent_guards(api_dir: Path) -> None:
+    """⚠️ **跨模块解析不许凭空造守卫**（与本地解析同一口径）。
+
+    ⇒ ⇒ helper 里没有守卫 ⇒ ⇒ ⇒ 端点仍是「无守卫」⇒ ⇒ ⇒
+    ⇒ ⇒ 否则「无守卫」端点全被翻成 `authz` ⇒ ⇒ ⇒ **假阳性**。
+    """
+    (api_dir / "helper_mod.py").write_text(
+        '''
+async def _plain(x: str):
+    return await db.execute(x)
+''',
+        encoding="utf-8",
+    )
+    (api_dir / "caller_mod.py").write_text(
+        '''
+from app.api.v1.helper_mod import _plain
+
+
+@router.get("/cross-plain")
+async def cross_plain(x: str):
+    await _plain(x)
+    return {}
+''',
+        encoding="utf-8",
+    )
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir)}
+    assert by_func["cross_plain"]["state"] == "none", (
+        "跨模块 helper 不含守卫 ⇒ ⇒ 不许翻成 authz"
+    )
+
+
+def test_only_api_v1_imports_are_resolved(api_dir: Path) -> None:
+    """⚠️ **只认 `app.api.v1.*` 的 import**（别处 import 来的同名函数不算）。
+
+    ⇒ ⇒ 否则 `from app.services.x import guard_helper` 会被拿去
+    ⇒ ⇒ ⇒ 和 api 目录里**碰巧同名**的函数配对 ⇒ ⇒ ⇒ 认错人。
+    """
+    (api_dir / "helper_mod.py").write_text(
+        '''
+async def _load_record(record_id: str):
+    check_record_access_or_404(record_id)
+    return {}
+''',
+        encoding="utf-8",
+    )
+    (api_dir / "caller_mod.py").write_text(
+        '''
+from app.services.something import _load_record
+
+
+@router.get("/outside")
+async def outside(record_id: str):
+    await _load_record(record_id)
+    return {}
+''',
+        encoding="utf-8",
+    )
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir)}
+    assert by_func["outside"]["state"] == "none", (
+        "非 `app.api.v1.*` 的 import 被拿去配对了 ⇒ ⇒ 会认错人"
+    )
+
+
+def test_record_edits_module_is_reported_as_authorized() -> None:
+    """⚠️⚠️ **真模块回归**：`record_edits` 的端点**有**项目守卫。
+
+    ⇒ ⇒ 它 `from app.api.v1.records_actions import load_record`
+    ⇒ ⇒ ⇒ 修之前被判成 `role_only` ⇒ ⇒ ⇒ **掉出守卫台账**
+    ⇒ ⇒ ⇒ ⇒ ⇒ 等于「有守卫却从没被测过」（批 S2 发现的**真覆盖洞**）。
+    """
+    rows = [r for r in enumerate_endpoints() if r["module"] == "record_edits"]
+    assert rows, "record_edits 模块没被枚举到"
+    not_authz = [(r["func"], r["state"]) for r in rows if r["state"] != "authz"]
+    assert not not_authz, f"record_edits 里有端点没被认成 authz：{not_authz}"

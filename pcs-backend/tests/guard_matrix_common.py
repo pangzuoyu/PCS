@@ -61,6 +61,8 @@ class S2Spec:
         fields: **除** `project_id` / `workspace_id` 之外的必填列
         body: 请求体（PATCH 等需要时）
         positive_status: 正向对照期望的状态码（`None` = 只要**非** 404）
+        fixed_params: **固定**的路径参数（`{module}` = `PipingResult` 等）
+        guard_code: **守卫**抛的 404 的业务错误码（`None` = 只断状态码）
     """
 
     method: str
@@ -73,6 +75,11 @@ class S2Spec:
     positive_status: int | None = None
     #: 该表**有没有** `workspace_id` 列（`CostEstResult` 没有 ⇒ 不传）。
     workspace: bool = True
+    #: **固定**路径参数（值不由种子决定 ⇒ 每次请求都一样）。
+    fixed_params: dict[str, str] = field(default_factory=dict)
+    #: 守卫 404 的**业务错误码** ⇒ ⇒ ⇒ 负向断言可以断「404 **且**码是它」
+    #: ⇒ ⇒ ⇒ 业务自己抛的 404（码不同）**混不进来** ⇒ ⇒ ⇒ 断言有牙。
+    guard_code: str | None = None
 
     @property
     def key(self) -> tuple[str, str]:
@@ -213,8 +220,110 @@ def _specs() -> list[S2Spec]:
     return out
 
 
+#: `PipingResult` 的**必填业务列**（21 个 ⇒ 少一个 ⇒ SQLite NOT NULL 直接炸）。
+#:
+#: ⚠️ **照抄** `tests/api/v1/test_change_impact_confirm.py::_make_pipe`
+#: ⇒ ⇒ ⇒ 同一族表的必填列**只此一份** ⇒ ⇒ ⇒ 改列要改两处（已知债）。
+PIPING_FIELDS: dict[str, Any] = {
+    "seq_no": 1,
+    "line_no": "P-S2-001",
+    "line_size": '2"',
+    "material_class": "A1",
+    "fluid_code": "W",
+    "fluid_name": "Water",
+    "fluid_phase": "L",
+    "fluid_category": "NORMAL",
+    "source_pid": "P&ID-S2",
+    "line_from": "V-100",
+    "line_to": "V-200",
+    "norm_oper_press": 1.0,
+    "max_oper_press": 1.5,
+    "norm_oper_temp": 40.0,
+    "max_oper_temp": 80.0,
+    "design_press": 2.0,
+    "design_temp": 100.0,
+    "piping_category": "GC3",
+    "pressure_test_medium": "WATER",
+    "pressure_test_press": 3.0,
+    "check_class": "III",
+}
+
+
+def _record_specs() -> list[S2Spec]:
+    """⇒ ⇒ ⇒ **`records/{module}/{record_id}/*` 族**（13 个）+ `/edits`（1 个）。
+
+    ⚠️ **为什么这一族特别值**：14 个端点**共用一个**守卫入口
+    （`records_actions.load_record` ⇒ ⇒ `check_record_access_or_404`）
+    ⇒ ⇒ ⇒ 一条种子（`PipingResult` 行）⇒ ⇒ ⇒ 14 条断言。
+
+    ⚠️ **`{module}` 取的是 `RECORD_TYPE_REGISTRY` 的**类名**
+    ⇒ ⇒ ⇒ 这里用 `PipingResult`（**唯一**同时带 9 态列与 `project_id` 的族）。
+    """
+    from app.models.calc import PipingResult
+
+    out: list[S2Spec] = []
+
+    def add(
+        method: str,
+        suffix: str,
+        body: dict[str, Any] | None = None,
+        **extra: Any,
+    ) -> None:
+        out.append(
+            S2Spec(
+                method=method,
+                path=f"/records/{{module}}/{{record_id}}/{suffix}",
+                param="record_id",
+                model=PipingResult,
+                pk_attr="pipe_id",
+                fields=dict(PIPING_FIELDS),
+                body=body,
+                fixed_params={"module": "PipingResult"},
+                # ⚠️ `load_record` 用 `not_found_code="RECORD_NOT_FOUND"`
+                # ⇒ ⇒ ⇒ 守卫 404 的码**固定** ⇒ ⇒ ⇒ 断言可以断到「码」这一层
+                # ⇒ ⇒ ⇒ ⇒ 业务自己抛的 404（`CHANGE_NOTICE_NOT_FOUND` 等）
+                # ⇒ ⇒ ⇒ ⇒ **混不进来** ⇒ ⇒ ⇒ 断言有牙。
+                guard_code="RECORD_NOT_FOUND",
+                **extra,
+            )
+        )
+
+    add("POST", "obsolete", {"reason": "s2-obsolete"})
+    add("POST", "request-reversal", {"reason": "s2-reversal"})
+    add("POST", "reversal-decision", {"decision": "APPROVE", "reason": "s2-decision"})
+    add("POST", "submit-approval", {})
+    add("POST", "approval-step", {"decision": "PASS", "reason": "s2-step"})
+    add("POST", "abandon-change", {"reason": "s2-abandon"})
+    add("POST", "comments", {"body": "s2-comment"})
+    add("GET", "comments")
+    add("POST", "initiate-change", {"reason": "s2-initiate"})
+    add("POST", "apply-change", {"reason": "s2-apply"})
+    add("GET", "change-notice")
+    add(
+        "POST",
+        "change-notice",
+        {"change_type": "DATA_CORRECTION", "reason": "s2-notice", "triggered_by": "MANUAL"},
+    )
+    add("POST", "change-notice/cancel", {"reason": "s2-cancel"})
+    # ⚠️ `/edits` 在**另一个模块**（`record_edits.py`）⇒ ⇒ ⇒ 跨模块 import
+    # ⇒ ⇒ ⇒ 审计工具原先**看不见**它的守卫（批 S2 修掉的第四条盲区）。
+    out.append(
+        S2Spec(
+            method="GET",
+            path="/records/{module}/{record_id}/edits",
+            param="record_id",
+            model=PipingResult,
+            pk_attr="pipe_id",
+            fields=dict(PIPING_FIELDS),
+            fixed_params={"module": "PipingResult"},
+            guard_code="RECORD_NOT_FOUND",
+        )
+    )
+    return out
+
+
 #: **S2 种子规格表**（模块级 ⇒ ⇒ ⇒ 两边都能 import）。
-S2_SPECS: list[S2Spec] = _specs()
+S2_SPECS: list[S2Spec] = _specs() + _record_specs()
 
 
 #: **S2 已覆盖的端点** ⇒ ⇒ ⇒ S1 的「剩余台账」会把它**减掉**。
@@ -268,3 +377,16 @@ def token_subject(method: str, path: str) -> str:
 def user_id_of(method: str, path: str) -> uuid.UUID:
     """`token_subject` ⇒ ⇒ ⇒ `user_id`（uuid5）。"""
     return uuid.uuid5(uuid.NAMESPACE_DNS, token_subject(method, path))
+
+
+def build_url(spec: S2Spec, pk: uuid.UUID) -> str:
+    """⇒ ⇒ ⇒ 完整 URL（主键占位符 + **固定**占位符都替换掉）。
+
+    ⚠️ `{module}` 这类**固定**占位符（`PipingResult`）**不随种子变**
+    ⇒ ⇒ ⇒ 必须由 `spec.fixed_params` 提供 ⇒ ⇒ ⇒ 否则 URL 里会留下
+    ⇒ ⇒ ⇒ 花括号 ⇒ ⇒ ⇒ FastAPI 直接 422 ⇒ ⇒ ⇒ 断言看起来「绿」其实没打到守卫。
+    """
+    url = spec.path.replace("{" + spec.param + "}", str(pk))
+    for name, value in spec.fixed_params.items():
+        url = url.replace("{" + name + "}", value)
+    return "/api/v1" + url
