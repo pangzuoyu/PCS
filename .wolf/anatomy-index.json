@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-08T19:10:23.638Z",
-    "fileCount": 1801,
+    "lastScanned": "2026-12-08T19:47:54.313Z",
+    "fileCount": 1805,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "556c036948b5e6d67b6afd4d93a9824a8a9b5413c76ad3f7214a7966848ad280",
-    "storeUpdatedAt": "2026-12-08T19:10:23.652Z",
-    "rootHash": "69256b8cca6bb601"
+    "renderedHash": "32006ca3e476f498a86719d35fd1c27881245d8c938c4fb483bfacb9d680ac41",
+    "storeUpdatedAt": "2026-12-08T19:47:54.328Z",
+    "rootHash": "ed256ed4a545b339"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -759,11 +759,11 @@
     },
     "CHANGELOG.md": {
       "description": "PCS Project Changelog",
-      "tokens": 8425,
-      "hash": "aff1b1e5012b5b4d",
-      "size": 51171,
-      "mtimeMs": 1796757023587.5205,
-      "updatedAt": "2026-12-08T19:10:23.638Z",
+      "tokens": 8969,
+      "hash": "f276b1cea86d2cf6",
+      "size": 54886,
+      "mtimeMs": 1796758159854.8955,
+      "updatedAt": "2026-12-08T19:29:19.906Z",
       "source": "hook"
     },
     "CLAUDE.md": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 31620,
-      "hash": "10356a4f14aa5d4e",
-      "size": 208911,
-      "mtimeMs": 1796749020997.4658,
-      "updatedAt": "2026-12-08T16:57:01.049Z",
+      "tokens": 33752,
+      "hash": "552587f7c46079b9",
+      "size": 222840,
+      "mtimeMs": 1796758148979.3625,
+      "updatedAt": "2026-12-08T19:29:09.035Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -66861,6 +66861,158 @@
       "size": 8730,
       "mtimeMs": 1796757011362.6934,
       "updatedAt": "2026-12-08T19:10:11.420Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/guard_matrix_common.py": {
+      "description": "守卫矩阵的**共用件**（S1 · request-pid 与 S2 · record-scoped 共用）。",
+      "tokens": 2076,
+      "hash": "b8e14841ac3c618c",
+      "size": 8911,
+      "mtimeMs": 1796758236720.9866,
+      "updatedAt": "2026-12-08T19:30:36.896Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "S2Spec",
+          "kind": "class",
+          "startLine": 52,
+          "endLine": 86,
+          "tokens": 282
+        },
+        {
+          "name": "_specs",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 227,
+          "tokens": 1068
+        },
+        {
+          "name": "seed_project_workspace",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 262,
+          "tokens": 281
+        },
+        {
+          "name": "token_subject",
+          "kind": "fn",
+          "startLine": 263,
+          "endLine": 267,
+          "tokens": 44
+        },
+        {
+          "name": "user_id_of",
+          "kind": "fn",
+          "startLine": 268,
+          "endLine": 271,
+          "tokens": 50
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_guard_matrix_s2.py": {
+      "description": "批 S2 —— **记录级**（record-scoped）守卫矩阵。",
+      "tokens": 1919,
+      "hash": "694ddfd7429c8cfb",
+      "size": 8864,
+      "mtimeMs": 1796758414512.869,
+      "updatedAt": "2026-12-08T19:33:34.570Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_case_id",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 54,
+          "tokens": 22
+        },
+        {
+          "name": "_seed",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 76,
+          "tokens": 204
+        },
+        {
+          "name": "_snapshot",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 87,
+          "tokens": 87
+        },
+        {
+          "name": "_send",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 101,
+          "tokens": 170
+        },
+        {
+          "name": "_is_role_gate",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 106,
+          "tokens": 43
+        },
+        {
+          "name": "_send_with_role_probe",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 124,
+          "tokens": 166
+        },
+        {
+          "name": "test_ungranted_caller_gets_404",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 150,
+          "tokens": 307
+        },
+        {
+          "name": "test_granted_caller_is_not_guard_404",
+          "kind": "fn",
+          "startLine": 151,
+          "endLine": 177,
+          "tokens": 272
+        },
+        {
+          "name": "test_s2_covered_never_shrinks",
+          "kind": "fn",
+          "startLine": 178,
+          "endLine": 185,
+          "tokens": 61
+        },
+        {
+          "name": "test_every_s2_covered_endpoint_really_has_a_guard",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 205,
+          "tokens": 163
+        },
+        {
+          "name": "test_s2_covered_does_not_overlap_s1_matrix",
+          "kind": "fn",
+          "startLine": 206,
+          "endLine": 213,
+          "tokens": 90
+        }
+      ]
+    },
+    "docs/solutions/testing-issues/record-scoped-guard-assertion-needs-real-seed.md": {
+      "description": "记录级守卫的「无权 ⇒ 404」**恒真** ⇒ ⇒ ⇒ 必须造 ORM 种子 + 加**零写入**",
+      "tokens": 959,
+      "hash": "233d0e7b9ee2a456",
+      "size": 5991,
+      "mtimeMs": 1796758211208.0815,
+      "updatedAt": "2026-12-08T19:30:11.259Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2.md": {
+      "description": "QA 报告 · pcs-backend · 批 S2（2026-12-09）",
+      "tokens": 1251,
+      "hash": "905836bccc3f0198",
+      "size": 7538,
+      "mtimeMs": 1796759274264.6416,
+      "updatedAt": "2026-12-08T19:47:54.313Z",
       "source": "hook"
     }
   }

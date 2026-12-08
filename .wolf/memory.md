@@ -5635,3 +5635,27 @@
 | 02:57 | Created docs/solutions/security-issues/conditional-guard-is-fail-open.md | — | ~1187 |
 | 03:10 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s1.md | — | ~1531 |
 | 03:10 | Edited CHANGELOG.md | 8→11 lines | ~174 |
+| 03:13 | Created pcs-backend/tests/guard_matrix_common.py | — | ~958 |
+| 03:14 | Created pcs-backend/tests/api/v1/test_guard_matrix_s2.py | — | ~2636 |
+| 03:14 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | removed 53 lines | ~12 |
+| 03:14 | Edited pcs-backend/tests/guard_matrix_common.py | 3→5 lines | ~64 |
+| 03:14 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 8→7 lines | ~90 |
+| 03:14 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 12→13 lines | ~90 |
+| 03:14 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified add() | ~203 |
+| 03:15 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 5→8 lines | ~90 |
+| 03:16 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified _seed() | ~257 |
+| 03:16 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified test_ungranted_caller_gets_404() | ~503 |
+| 03:16 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified _snapshot() | ~87 |
+| 03:17 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 2→6 lines | ~78 |
+| 03:18 | Edited pcs-backend/tests/guard_matrix_common.py | 4→8 lines | ~32 |
+| 03:19 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified test_s2_covered_never_shrinks() | ~426 |
+| 03:29 | Edited TODOS.md | expanded (+44 lines) | ~560 |
+| 03:29 | Edited CHANGELOG.md | expanded (+47 lines) | ~599 |
+| 03:30 | Created docs/solutions/testing-issues/record-scoped-guard-assertion-needs-real-seed.md | — | ~1023 |
+| 03:30 | Edited pcs-backend/tests/guard_matrix_common.py | 5→8 lines | ~81 |
+| 03:32 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2.md | — | ~1113 |
+| 03:33 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 8→3 lines | ~46 |
+| 03:35 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2.md | inline fix | ~37 |
+| 03:47 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2.md | expanded (+8 lines) | ~206 |
+| 03:47 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2.md | inline fix | ~20 |
+| 03:47 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2.md | 12 → 13 | ~23 |

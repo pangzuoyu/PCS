@@ -951,6 +951,50 @@ fixture 把 `UserProjectService.check_user_project_access` **mock 成永远 True
 ⚠️ **本条（TODO-128）仍开着** —— S1 只覆盖了 **105 / 185** ⇒ ⇒ ⇒
 **80 个 record-scoped 端点**归**批 S2+**（各自需 ORM 种子）。
 
+### 🟡 **2026-12-09 · 批 S2（第一部分）：record-scoped 的 19 个端点已覆盖**（本条**仍开着**）
+
+**为什么 S2 不能照抄 S1**：record-scoped 端点（项目从**记录**反查）的守卫 404 与
+端点自己抛的「记录不存在」404 **逐字同形** ⇒ ⇒ ⇒ **只看状态码分不出**
+「被守卫拒绝」与「记录不存在」⇒ ⇒ ⇒ 「无权 ⇒ 404」**恒真** ⇒ ⇒ ⇒ **测了等于没测**
+（bug-2198）⇒ ⇒ ⇒ **必须造真的 ORM 种子**：记录**确实存在** ⇒ ⇒ ⇒ 404 **只能**来自守卫。
+
+**交付**：
+
+| 文件 | 作用 |
+|---|---|
+| `tests/guard_matrix_common.py`（新）| S1 ↔ S2 **共用件**（种子规格 + `S2_COVERED` + 角色候选）⇒ ⇒ ⇒ 避免**两边互相 import** 造成**import 环** |
+| `tests/api/v1/test_guard_matrix_s2.py`（新）| 批 S2 的断言（无权 ⇒ 404 · 有权 ⇒ 非 404 · **零写入**）|
+| `tests/api/v1/test_guard_matrix_strict.py`（改）| S1 的「剩余台账」**减去** `S2_COVERED` ⇒ ⇒ ⇒ 台账 **79 → 60**（棘轮基线同步）|
+
+**本批覆盖的 19 个端点**（6 个结果表族 × GET/PATCH/DELETE = 18 + `GET /util/results/{id}`）：
+`/cool-tower/results` · `/psychro/results` · `/flare/results` · `/filtration/results` ·
+`/open-channel/results` · `/cost-est/results` · `/util/results/{util_result_id}`。
+
+**三条断言**（缺一不可）：
+
+1. **无权 ⇒ 404**（记录**真的存在** ⇒ ⇒ ⇒ 404 只能来自守卫）
+2. **有权 ⇒ 非守卫 404**（正向对照 ⇒ ⇒ ⇒ 只测 ① 的话「**永远拒绝**」的端点也能过）
+3. **零写入**（PATCH/DELETE/POST 被拒后**行的全部列快照不变**）⇒ ⇒ ⇒ 抓「**先写后鉴权**」
+   （bug-2039 那种）⇒ ⇒ ⇒ 只看状态码**看不出**区别。
+
+**新棘轮**：① S2 覆盖只许增不许减（`test_s2_covered_never_shrinks`）② S2 覆盖的每一条
+**确实**被审计工具判成 `authz`（**防清单静默过期**）③ S1 ∩ S2 不许重叠（防覆盖数虚高）。
+
+**变异自证 3 处**（全部实测红 ⇒ 还原复跑绿）：M4「给无权调用者也授权」⇒ 「无权 ⇒ 404」
+**19 红** · M5「模拟守卫之前就写了」⇒ 「零写入」**10 红**（PATCH/DELETE 的 5 个族；
+`CostEstResult` **没有** `tag_number` 列 ⇒ 那 2 条不红是**列名不存在**，不是断言没生效）·
+M6「从覆盖里删掉一族」⇒ 两条反向棘轮**2 红**。
+
+⚠️ **生产侧等价变异被安全分类器拦**（把 `PATCH /cool-tower/results/{id}` 改成
+「先写后鉴权」）⇒ ⇒ ⇒ 改用**等价的测试侧观察点**（同批 S1 的 M2 口径）⇒ ⇒ ⇒
+**不把 fail-open 留在工作树里**。
+
+⚠️ **本条（TODO-128）仍开着** —— 已覆盖 **106 + 19 = 125 / 185** ⇒ ⇒ ⇒
+**60 个 record-scoped 端点**待补（各自需 ORM 种子 ⇒ ⇒ ⇒ **按模块分批**）：
+`records/{module}` 12 · `deliverables` 8 · `equipment` 6+1 · `imports` 3 · `report` 3 ·
+`change-impact` 3 · `flash` 3 · `heat` 2 · `workspaces` 2 · `records/piping` 6 ·
+`checklist` 1 · `cost-est` 4 · `sep-equip` 1 · `util` 3 · `workflow-progress` 1。
+
 ## TODO-129: 物流面**之外**的模块守卫覆盖审计 🟡
 
 **现状**（2026-11-09 · P9B-4 紧急批次只扫了物流面）：
