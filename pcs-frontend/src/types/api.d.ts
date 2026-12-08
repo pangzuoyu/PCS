@@ -9116,6 +9116,11 @@ export interface components {
              */
             record_hash?: string | null;
             /**
+             * Atmosphere Pa
+             * @description 该行结果的基准大气压 Pa（批 Q · TODO-269 —— **写入时服务端钉死**；NULL = 存量行未回填 ⇒ 读时回落项目当前基准）
+             */
+            atmosphere_pa?: number | null;
+            /**
              * Tower Type
              * @description 塔型
              */
@@ -16557,6 +16562,11 @@ export interface components {
              * @description CoolProp 版本（如 6.6.0）；record_hash 反射自动含
              */
             coolprop_version?: string | null;
+            /**
+             * Atmosphere Pa
+             * @description 该行结果的基准大气压 Pa（批 Q · TODO-269 —— **写入时服务端钉死**；NULL = 存量行未回填 ⇒ 读时回落项目当前基准）
+             */
+            atmosphere_pa?: number | null;
             /**
              * Sign Status
              * @description 签审状态 9 态

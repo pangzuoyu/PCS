@@ -32,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.calc import PsychroResult
 from app.models.enums import RecordSignStatus9
+from app.services.atmosphere import resolve_atmosphere_basis
 from app.services.calc_lineage import compute_record_hash, finalize_calc_record
 from app.services.psychro.coolprop_version import get_coolprop_version
 
@@ -163,6 +164,14 @@ async def save_psychro_result(
     if not safe_payload.get("coolprop_version"):
         safe_payload["coolprop_version"] = get_coolprop_version()
 
+    # ⚠️ **批 Q · TODO-269**：**服务端钉死基准大气压**（快照列）。
+    # ⇒ ⇒ ⇒ 客户端传值**一律忽略**（`atmosphere_pa` 不在业务白名单里 ⇒
+    # ⇒ ⇒ ⇒ 即使 payload 里塞了也被 `_PSYCHRO_BUSINESS_FIELDS` 过滤掉）
+    # ⇒ ⇒ ⇒ 来源 ∈ `PROJECT_BEDD` / `STANDARD`（**永不 REQUEST**）。
+    atmosphere_pa, _atmosphere_source = await resolve_atmosphere_basis(
+        session, project_id
+    )
+
     record = PsychroResult(
         project_id=project_id,
         workspace_id=workspace_id,
@@ -171,6 +180,7 @@ async def save_psychro_result(
         calc_type=calc_type,
         sign_status=sign_status,
         created_by=created_by,
+        atmosphere_pa=atmosphere_pa,
         **safe_payload,
     )
     session.add(record)

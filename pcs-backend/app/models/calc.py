@@ -1025,6 +1025,13 @@ class CoolingTowerResult(TaggedRecordMixin, RecordMixin, Base):
         String(32), nullable=True,
         comment="COUNTERFLOW_MECH / CROSSFLOW_MECH / NATURAL_DRAFT",
     )
+    # ⚠️ **批 Q · TODO-269**：本行结果的**基准大气压**（Pa）⇒ ⇒ ⇒ **写入时钉死**
+    # ⇒ ⇒ ⇒ 事后改项目 BEDD 气压**不再让历史行含义漂移**（与 `streams.atmosphere_pa`
+    # 同语义 · 迁移 `p10_015`）⇒ ⇒ ⇒ NULL = 存量行（未回填）⇒ 读时回落
+    # 「项目当前基准」（见 `app/services/atmosphere.py`）。
+    atmosphere_pa: Mapped[float | None] = mapped_column(
+        Float, comment="该行结果的基准大气压 Pa（写入时钉死）"
+    )
     # 结果（5 平铺字段 + SUP-012 §3）
     duty_kw: Mapped[float | None] = mapped_column(Float, comment="kW")
     water_flow_m3h: Mapped[float | None] = mapped_column(Float, comment="m³/h")
@@ -1080,6 +1087,13 @@ class PsychroResult(TaggedRecordMixin, RecordMixin, Base):
     )
     coolprop_version: Mapped[str | None] = mapped_column(
         String(16), nullable=True, comment="CoolProp 版本（如 6.6.0）；record_hash 反射自动含",
+    )
+    # ⚠️ **批 Q · TODO-269**：本行结果的**基准大气压**（Pa）⇒ ⇒ ⇒ **写入时钉死**
+    # ⇒ ⇒ ⇒ 事后改项目 BEDD 气压**不再让历史行含义漂移**（与 `streams.atmosphere_pa`
+    # 同语义 · 迁移 `p10_015`）⇒ ⇒ ⇒ NULL = 存量行（未回填）⇒ 读时回落
+    # 「项目当前基准」（见 `app/services/atmosphere.py`）。
+    atmosphere_pa: Mapped[float | None] = mapped_column(
+        Float, comment="该行结果的基准大气压 Pa（写入时钉死）"
     )
     # 结果（6 calc_type 各自的 result float + cooling_coil 双轨）
     humidity_ratio_kg_kg: Mapped[float | None] = mapped_column(Float, comment="kg/kg")
