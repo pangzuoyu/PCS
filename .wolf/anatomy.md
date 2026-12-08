@@ -1,20 +1,20 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T06:33:45.194Z
-> Files: 1776 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T10:34:13.172Z
+> Files: 1781 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
-- `CHANGELOG.md` — PCS Project Changelog (~5156 tok)
+- `CHANGELOG.md` — PCS Project Changelog (~6478 tok)
 - `CLAUDE.md` — OpenWolf (~2519 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~31296 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~31704 tok)
 
 ## .claude/rules/
 
@@ -212,6 +212,7 @@
 - `qa-report-pcs-backend-2026-12-08-batch-m.md` — QA 报告 · pcs-backend · **批 M**（2026-12-08） (~1202 tok)
 - `qa-report-pcs-backend-2026-12-08-batch-n.md` — 批 N QA 报告 —— 基准大气压暴露到 API · Merkel 端点接线 · flash helper 平反 (~1400 tok)
 - `qa-report-pcs-backend-2026-12-08-batch-o.md` — 批 O QA 报告 —— psychro 饱和水含量端点/页面**接项目 BEDD 基准**（TODO-268） (~1491 tok)
+- `qa-report-pcs-backend-2026-12-08-batch-p.md` — 批 P QA 报告 —— Merkel 端点守卫用例**真测**（TODO-128 归属债） (~1203 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -724,6 +725,7 @@
 - `guard-test-must-use-its-own-lane-lock.md` — 守门测试必须与**它守护的那把锁**隔离 (~436 tok)
 - `guard-without-a-lane-never-runs.md` — 守卫**没有车道可住** ⇒ 它守护的用例永远不跑 —— 判据必须与「可达性」绑在一起 (~1291 tok)
 - `narrow-declaration-is-not-a-constraint.md` — 「窄的类型声明」是有意的约束，还是无意的遗漏？ (~842 tok)
+- `new-endpoint-must-be-born-with-strict-client.md` — 新端点**必须**一出生就用 `strict_client` —— 否则它的守卫**从未被测到** (~866 tok)
 - `sqlite-staticpool-hides-uncommitted.md` — `sqlite+aiosqlite:///:memory:` is StaticPool: "read it from another session" proves nothing (~1111 tok)
 - `test-lane-driver-must-match-production-driver.md` — 测试车道的驱动必须与生产**同一个** —— 否则一整类缺陷隐形 (~534 tok)
 - `test-must-clean-up-global-sequences.md` — 测试留下的行会**永久**推高全局序号 (~542 tok)
@@ -802,6 +804,7 @@
 - `2026-12-08-batch-m-todo-264-and-3-residuals.md` — 批 M —— 批 L 的 4 条残余（TODO-264 + 遗留 1/2/3） (~1265 tok)
 - `2026-12-08-batch-n-todo-265-266-267.md` — 批 N —— 批 M 的 3 条残余（TODO-265 / 266 / 267） (~1217 tok)
 - `2026-12-08-batch-o-todo-268.md` — 批 O —— TODO-268（psychro 饱和水含量接项目 BEDD 基准） (~1743 tok)
+- `2026-12-08-batch-p-merkel-guard.md` — 批 P —— merkel 端点守卫用例（TODO-128 归属债）+ 「计算端点钉不钉基准」的裁决 (~1450 tok)
 
 ## docs/superpowers/specs/
 
@@ -1847,6 +1850,8 @@
 - `_apply_guard_msgs.py` — **一次性**工具：给 29 处守卫调用补 `not_found_message` / `not_found_code`。 (~1376 tok)
 - `_purge.py` — 按外键**自动**算出删除顺序 ⇒ 删掉「种子集合」的行（**共用核心**）。 (~3495 tok)
 - `_qa_alembic_one_db.py` — QA 辅助：**一库一进程**跑 alembic check + 直查库确认 revision。 (~594 tok)
+- `_tmp_dbchk.py` (~151 tok)
+- `_tmp_dbq.py` (~124 tok)
 - `audit_list_endpoints.py` — **守卫覆盖审计**的端点枚举（P10-F · F3）。 (~3639 tok)
 - `backfill_atmosphere_pa.py` — 把**存量行**的基准大气压**冻结**（批 M · TODO-264 · 幂等）。 (~977 tok)
 - `backup_restore_drill.py` — 备份**演练**：把库 dump 出来 ⇒ 再恢复到一个临时库 ⇒ ⇒ **验证恢复出来的库能用**。 (~3350 tok)
@@ -1885,7 +1890,7 @@
 
 ## pcs-backend/tests/
 
-- `conftest.py` — Sprint 1 + P2 共享测试 fixtures。 (~9339 tok)
+- `conftest.py` — Sprint 1 + P2 共享测试 fixtures。 (~9553 tok)
 - `lane_guards.py` — **车道守卫** —— 一处真相源。 (~755 tok)
 - `mutation.py` — 变异测试的元断言工具（用户 2026-10-09 审查引入；2026-10-13 扩充）。 (~1499 tok)
 - `test_audit_guard.py` — P7-7+ BLOCKER-3 guard 集成测试 — /equipment-deletion-audit 端点. (~1038 tok)
@@ -1935,7 +1940,7 @@
 - `test_change_notice_api.py` — 变更单闭环端点测试（TODO-068 · P9A-DLV-011 T4 · ADR-0002 / ADR-0008）。 (~10097 tok)
 - `test_config_assets_list.py` — `GET /api/v1/config/assets` 列表端点（2026-10-19，TODO-040）。 (~1729 tok)
 - `test_config_role_gates.py` — `config.py` **每一条**角色闸都要有 403 断言（TODO-173）。 (~1585 tok)
-- `test_cool_tower_merkel_api.py` — POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线）。 (~1420 tok)
+- `test_cool_tower_merkel_api.py` — POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线；批 P · 守卫用例真测）。 (~2250 tok)
 - `test_cost_est_project_isolation.py` — `CostEstResult` 的项目隔离 —— P9A-5 Task B（TODO-061）。 (~3042 tok)
 - `test_deliverable_actions.py` — `GET /deliverables/{id}/actions` 测试（P9A B4d）。 (~2733 tok)
 - `test_deliverable_customer_approval_proxy.py` — 代录客户批准端点测试（P9A B3 / SPEC P9A-DLV-008 / ADR-0007）。 (~3977 tok)

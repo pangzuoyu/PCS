@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-08T06:33:45.194Z",
-    "fileCount": 1776,
+    "lastScanned": "2026-12-08T10:34:13.172Z",
+    "fileCount": 1781,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "6a364d500d15f31caac6827cc56d0251ae6e08cdd0da9ef9eb35c871bffdf57a",
-    "storeUpdatedAt": "2026-12-08T06:33:45.208Z",
-    "rootHash": "404a1fe73764858d"
+    "renderedHash": "3f88f0b68bb4bc2a2ff6ed2d92d75d13cf0855084555844f9814d775f4038cb7",
+    "storeUpdatedAt": "2026-12-08T10:34:13.187Z",
+    "rootHash": "bab1e8e1f02ea680"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -759,11 +759,11 @@
     },
     "CHANGELOG.md": {
       "description": "PCS Project Changelog",
-      "tokens": 5156,
-      "hash": "1d2395bdfa009fee",
-      "size": 29507,
-      "mtimeMs": 1796688046832.4216,
-      "updatedAt": "2026-12-08T00:00:46.879Z",
+      "tokens": 6478,
+      "hash": "dd26912f16ceec25",
+      "size": 38424,
+      "mtimeMs": 1796724905779.475,
+      "updatedAt": "2026-12-08T10:15:05.830Z",
       "source": "hook"
     },
     "CLAUDE.md": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 31296,
-      "hash": "6cc57f899038d304",
-      "size": 206742,
-      "mtimeMs": 1796711625138.7554,
-      "updatedAt": "2026-12-08T06:33:45.194Z",
+      "tokens": 31704,
+      "hash": "47d3bde2d17bd1b2",
+      "size": 209635,
+      "mtimeMs": 1796724835528.7063,
+      "updatedAt": "2026-12-08T10:13:55.588Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -15954,11 +15954,11 @@
     },
     "pcs-backend/tests/conftest.py": {
       "description": "Sprint 1 + P2 共享测试 fixtures。",
-      "tokens": 9339,
-      "hash": "9d609fd5c3bbee2b",
-      "size": 41033,
-      "mtimeMs": 1795437362275.178,
-      "updatedAt": "2026-11-23T12:36:02.331Z",
+      "tokens": 9553,
+      "hash": "a3bc7d85d836095c",
+      "size": 42202,
+      "mtimeMs": 1796724735069.0515,
+      "updatedAt": "2026-12-08T10:12:15.121Z",
       "source": "hook",
       "symbols": [
         {
@@ -16049,126 +16049,126 @@
           "name": "client",
           "kind": "fn",
           "startLine": 272,
-          "endLine": 389,
-          "tokens": 1296
+          "endLine": 404,
+          "tokens": 1510
         },
         {
           "name": "_restore_real_project_guard",
           "kind": "fn",
-          "startLine": 390,
-          "endLine": 394,
+          "startLine": 405,
+          "endLine": 409,
           "tokens": 50
         },
         {
           "name": "_StrictAsyncClient",
           "kind": "class",
-          "startLine": 395,
-          "endLine": 417,
+          "startLine": 410,
+          "endLine": 432,
           "tokens": 202
         },
         {
           "name": "strict_client",
           "kind": "fn",
-          "startLine": 418,
-          "endLine": 452,
+          "startLine": 433,
+          "endLine": 467,
           "tokens": 312
         },
         {
           "name": "grant_project",
           "kind": "fn",
-          "startLine": 453,
-          "endLine": 486,
+          "startLine": 468,
+          "endLine": 501,
           "tokens": 290
         },
         {
           "name": "_avoid_real_db_probe",
           "kind": "fn",
-          "startLine": 487,
-          "endLine": 527,
+          "startLine": 502,
+          "endLine": 542,
           "tokens": 451
         },
         {
           "name": "lane_is_active",
           "kind": "fn",
-          "startLine": 528,
-          "endLine": 542,
+          "startLine": 543,
+          "endLine": 557,
           "tokens": 145
         },
         {
           "name": "pytest_collection_modifyitems",
           "kind": "fn",
-          "startLine": 543,
-          "endLine": 580,
+          "startLine": 558,
+          "endLine": 595,
           "tokens": 390
         },
         {
           "name": "apply_default_lane_isolation",
           "kind": "fn",
-          "startLine": 581,
-          "endLine": 606,
+          "startLine": 596,
+          "endLine": 621,
           "tokens": 233
         },
         {
           "name": "_isolate_default_lane",
           "kind": "fn",
-          "startLine": 607,
-          "endLine": 640,
+          "startLine": 622,
+          "endLine": 655,
           "tokens": 348
         },
         {
           "name": "_clear_rbac_rate_limits",
           "kind": "fn",
-          "startLine": 641,
-          "endLine": 655,
+          "startLine": 656,
+          "endLine": 670,
           "tokens": 129
         },
         {
           "name": "db",
           "kind": "fn",
-          "startLine": 656,
-          "endLine": 661,
+          "startLine": 671,
+          "endLine": 676,
           "tokens": 42
         },
         {
           "name": "actor",
           "kind": "fn",
-          "startLine": 662,
-          "endLine": 667,
+          "startLine": 677,
+          "endLine": 682,
           "tokens": 27
         },
         {
           "name": "pc_actor",
           "kind": "fn",
-          "startLine": 668,
-          "endLine": 673,
+          "startLine": 683,
+          "endLine": 688,
           "tokens": 31
         },
         {
           "name": "designer_actor",
           "kind": "fn",
-          "startLine": 674,
-          "endLine": 679,
+          "startLine": 689,
+          "endLine": 694,
           "tokens": 32
         },
         {
           "name": "make_user",
           "kind": "fn",
-          "startLine": 680,
-          "endLine": 699,
+          "startLine": 695,
+          "endLine": 714,
           "tokens": 167
         },
         {
           "name": "make_asset",
           "kind": "fn",
-          "startLine": 700,
-          "endLine": 746,
+          "startLine": 715,
+          "endLine": 761,
           "tokens": 373
         },
         {
           "name": "_latest_version",
           "kind": "fn",
-          "startLine": 747,
-          "endLine": 980,
+          "startLine": 762,
+          "endLine": 995,
           "tokens": 2207
         }
       ]
@@ -65423,55 +65423,83 @@
       ]
     },
     "pcs-backend/tests/api/v1/test_cool_tower_merkel_api.py": {
-      "description": "POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线）。",
-      "tokens": 1420,
-      "hash": "e359d4e9da232618",
-      "size": 5680,
-      "mtimeMs": 1796704340925.6892,
-      "updatedAt": "2026-12-08T04:32:20.979Z",
+      "description": "POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线；批 P · 守卫用例真测）。",
+      "tokens": 2250,
+      "hash": "d293b15b29f5017b",
+      "size": 9415,
+      "mtimeMs": 1796724591143.5833,
+      "updatedAt": "2026-12-08T10:09:51.193Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "actor_user_id",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 66,
+          "tokens": 42
+        },
+        {
+          "name": "actor_headers",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 77,
+          "tokens": 105
+        },
+        {
           "name": "make_project",
           "kind": "fn",
-          "startLine": 44,
-          "endLine": 69,
-          "tokens": 228
+          "startLine": 78,
+          "endLine": 105,
+          "tokens": 245
         },
         {
           "name": "test_merkel_uses_project_bedd_atmosphere",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 88,
-          "tokens": 195
+          "startLine": 106,
+          "endLine": 122,
+          "tokens": 209
         },
         {
           "name": "test_merkel_non_standard_atmosphere_changes_result",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 118,
-          "tokens": 355
+          "startLine": 123,
+          "endLine": 151,
+          "tokens": 382
         },
         {
           "name": "test_merkel_422_on_invalid_temperature_order",
           "kind": "fn",
-          "startLine": 119,
-          "endLine": 133,
-          "tokens": 159
+          "startLine": 152,
+          "endLine": 164,
+          "tokens": 172
         },
         {
           "name": "test_merkel_unauthenticated",
           "kind": "fn",
-          "startLine": 134,
-          "endLine": 142,
-          "tokens": 109
+          "startLine": 165,
+          "endLine": 178,
+          "tokens": 178
+        },
+        {
+          "name": "test_merkel_unauthorized_project_is_404",
+          "kind": "fn",
+          "startLine": 179,
+          "endLine": 196,
+          "tokens": 195
+        },
+        {
+          "name": "test_merkel_authorized_project_is_200",
+          "kind": "fn",
+          "startLine": 197,
+          "endLine": 214,
+          "tokens": 196
         },
         {
           "name": "test_merkel_endpoint_is_in_openapi",
           "kind": "fn",
-          "startLine": 143,
-          "endLine": 151,
-          "tokens": 100
+          "startLine": 215,
+          "endLine": 223,
+          "tokens": 94
         }
       ]
     },
@@ -65879,6 +65907,51 @@
       "size": 8948,
       "mtimeMs": 1796711522851.2053,
       "updatedAt": "2026-12-08T06:32:02.910Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-08-batch-p-merkel-guard.md": {
+      "description": "批 P —— merkel 端点守卫用例（TODO-128 归属债）+ 「计算端点钉不钉基准」的裁决",
+      "tokens": 1450,
+      "hash": "b7fd5deab427caf8",
+      "size": 9106,
+      "mtimeMs": 1796726053120.7642,
+      "updatedAt": "2026-12-08T10:34:13.172Z",
+      "source": "hook"
+    },
+    "docs/solutions/testing-issues/new-endpoint-must-be-born-with-strict-client.md": {
+      "description": "新端点**必须**一出生就用 `strict_client` —— 否则它的守卫**从未被测到**",
+      "tokens": 866,
+      "hash": "4429678255ed0a81",
+      "size": 5046,
+      "mtimeMs": 1796724999734.7207,
+      "updatedAt": "2026-12-08T10:16:39.786Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-p.md": {
+      "description": "批 P QA 报告 —— Merkel 端点守卫用例**真测**（TODO-128 归属债）",
+      "tokens": 1203,
+      "hash": "4a954d164bbc610d",
+      "size": 7376,
+      "mtimeMs": 1796726049838.7053,
+      "updatedAt": "2026-12-08T10:34:09.892Z",
+      "source": "hook"
+    },
+    "pcs-backend/scripts/_tmp_dbchk.py": {
+      "description": "",
+      "tokens": 151,
+      "hash": "cbb881a8a934923b",
+      "size": 526,
+      "mtimeMs": 1796726024766.2515,
+      "updatedAt": "2026-12-08T10:33:44.820Z",
+      "source": "hook"
+    },
+    "pcs-backend/scripts/_tmp_dbq.py": {
+      "description": "",
+      "tokens": 124,
+      "hash": "c1ec9864703746ee",
+      "size": 432,
+      "mtimeMs": 1796726034951.437,
+      "updatedAt": "2026-12-08T10:33:55.002Z",
       "source": "hook"
     }
   }
