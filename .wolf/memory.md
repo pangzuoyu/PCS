@@ -5489,3 +5489,28 @@
 | 12:36 | Edited docs/manual/user-guide.md | expanded (+15 lines) | ~177 |
 | 12:50 | Created docs/solutions/workflow-patterns/zero-caller-helper-may-be-a-frozen-stub.md | — | ~728 |
 | 13:11 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-n.md | — | ~1494 |
+| 13:59 | Created docs/superpowers/plans/2026-12-08-batch-o-todo-268.md | — | ~1174 |
+| 13:59 | Edited pcs-backend/app/services/atmosphere.py | modified bedd_pressure_kpa() | ~601 |
+| 13:59 | Edited pcs-backend/app/services/atmosphere.py | modified resolve_atmosphere_basis() | ~327 |
+| 13:59 | Edited pcs-backend/app/services/atmosphere.py | 10→12 lines | ~81 |
+| 14:00 | Edited pcs-backend/app/schemas/psychro.py | expanded (+11 lines) | ~318 |
+| 14:00 | Edited pcs-backend/app/schemas/psychro.py | 4→7 lines | ~108 |
+| 14:00 | Edited pcs-backend/app/schemas/psychro.py | expanded (+15 lines) | ~212 |
+| 14:00 | Edited pcs-backend/app/api/v1/psychro.py | expanded (+22 lines) | ~584 |
+| 14:00 | Edited pcs-backend/app/api/v1/psychro.py | added 1 import(s) | ~43 |
+| 14:00 | Edited pcs-backend/app/api/v1/psychro.py | added 1 import(s) | ~36 |
+| 14:01 | Created pcs-backend/tests/api/v1/test_psychro_saturation_project_basis.py | — | ~2300 |
+| 14:02 | Edited pcs-backend/tests/api/v1/test_psychro_saturation_project_basis.py | 2→4 lines | ~49 |
+| 14:02 | Edited pcs-backend/tests/api/v1/test_psychro_saturation_project_basis.py | inline fix | ~23 |
+| 14:02 | Edited pcs-frontend/src/pages/psychro/SaturationWaterContentPage.tsx | added 1 condition(s) | ~1216 |
+| 14:02 | Edited pcs-frontend/src/pages/psychro/SaturationWaterContentPage.tsx | CSS: marginLeft | ~309 |
+| 14:02 | Edited pcs-frontend/src/pages/psychro/SaturationWaterContentPage.tsx | CSS: marginTop | ~353 |
+| 14:02 | Edited pcs-frontend/src/mocks/handlers.ts | 4→7 lines | ~77 |
+| 14:03 | Edited pcs-frontend/tests/pages/psychro/SaturationWaterContentPage.test.tsx | CSS: atmosphere_pa, atmosphere_source | ~117 |
+| 14:03 | Edited pcs-frontend/tests/pages/psychro/SaturationWaterContentPage.test.tsx | expanded (+77 lines) | ~804 |
+| 14:03 | Edited pcs-frontend/tests/pages/psychro/SaturationWaterContentPage.test.tsx | 1→4 lines | ~34 |
+| 14:08 | Edited docs/manual/user-guide.md | inline fix | ~38 |
+| 14:08 | Edited docs/manual/user-guide.md | expanded (+19 lines) | ~198 |
+| 14:32 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-o.md | — | ~1591 |
+| 14:32 | Edited docs/superpowers/plans/2026-12-08-batch-o-todo-268.md | expanded (+56 lines) | ~692 |
+| 14:33 | Edited TODOS.md | expanded (+6 lines) | ~83 |

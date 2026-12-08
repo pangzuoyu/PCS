@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-08T05:11:39.589Z",
-    "fileCount": 1770,
+    "lastScanned": "2026-12-08T06:33:45.194Z",
+    "fileCount": 1776,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "6dd678747dbe887b32e69b0f36d8c68c0bde28ea3bfeb9bff724b467dbc4329e",
-    "storeUpdatedAt": "2026-12-08T05:11:39.604Z",
-    "rootHash": "9f52f9a6ff409b28"
+    "renderedHash": "6a364d500d15f31caac6827cc56d0251ae6e08cdd0da9ef9eb35c871bffdf57a",
+    "storeUpdatedAt": "2026-12-08T06:33:45.208Z",
+    "rootHash": "404a1fe73764858d"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 30014,
-      "hash": "39043b0b4c04fe32",
-      "size": 198119,
-      "mtimeMs": 1796679387790.9355,
-      "updatedAt": "2026-12-07T21:36:27.843Z",
+      "tokens": 31296,
+      "hash": "6cc57f899038d304",
+      "size": 206742,
+      "mtimeMs": 1796711625138.7554,
+      "updatedAt": "2026-12-08T06:33:45.194Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -13878,61 +13878,61 @@
     },
     "pcs-frontend/src/mocks/handlers.ts": {
       "description": "MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16）",
-      "tokens": 18783,
-      "hash": "66994d4db1e869a9",
-      "size": 73347,
-      "mtimeMs": 1795479029495.965,
-      "updatedAt": "2026-11-24T00:10:29.554Z",
+      "tokens": 20425,
+      "hash": "a69d923f51262f23",
+      "size": 80491,
+      "mtimeMs": 1796709778071.9333,
+      "updatedAt": "2026-12-08T06:02:58.122Z",
       "source": "hook",
       "symbols": [
         {
           "name": "conflictByScenario",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 123,
+          "startLine": 95,
+          "endLine": 128,
           "tokens": 251
         },
         {
           "name": "isAuthed",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 259,
+          "startLine": 129,
+          "endLine": 264,
           "tokens": 1298
         },
         {
           "name": "buildReviewLog",
           "kind": "fn",
-          "startLine": 260,
-          "endLine": 297,
+          "startLine": 265,
+          "endLine": 302,
           "tokens": 414
         },
         {
           "name": "buildLineageGraph",
           "kind": "fn",
-          "startLine": 298,
-          "endLine": 958,
-          "tokens": 8128
+          "startLine": 303,
+          "endLine": 966,
+          "tokens": 8166
         },
         {
           "name": "buildNotificationList",
           "kind": "fn",
-          "startLine": 959,
-          "endLine": 966,
+          "startLine": 967,
+          "endLine": 974,
           "tokens": 64
         },
         {
           "name": "buildTodoList",
           "kind": "fn",
-          "startLine": 967,
-          "endLine": 976,
+          "startLine": 975,
+          "endLine": 984,
           "tokens": 77
         },
         {
           "name": "buildBatchSubmitResponse",
           "kind": "fn",
-          "startLine": 977,
-          "endLine": 1537,
-          "tokens": 7398
+          "startLine": 985,
+          "endLine": 1678,
+          "tokens": 8973
         }
       ]
     },
@@ -15135,110 +15135,103 @@
     },
     "pcs-backend/app/api/v1/psychro.py": {
       "description": "P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。",
-      "tokens": 7320,
-      "hash": "34b95175ac560c6c",
-      "size": 26982,
-      "mtimeMs": 1790987728356.025,
-      "updatedAt": "2026-10-03T00:35:28.402Z",
+      "tokens": 8037,
+      "hash": "e852f5af0c8cd5bd",
+      "size": 30113,
+      "mtimeMs": 1796709652830.4705,
+      "updatedAt": "2026-12-08T06:00:52.887Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "_to_http",
-          "kind": "fn",
-          "startLine": 117,
-          "endLine": 133,
-          "tokens": 168
-        },
-        {
           "name": "calc_humidity_ratio",
           "kind": "fn",
-          "startLine": 134,
-          "endLine": 170,
+          "startLine": 128,
+          "endLine": 164,
           "tokens": 320
         },
         {
           "name": "calc_dew_point",
           "kind": "fn",
-          "startLine": 171,
-          "endLine": 203,
+          "startLine": 165,
+          "endLine": 197,
           "tokens": 266
         },
         {
           "name": "calc_wet_bulb",
           "kind": "fn",
-          "startLine": 204,
-          "endLine": 236,
+          "startLine": 198,
+          "endLine": 230,
           "tokens": 264
         },
         {
           "name": "calc_enthalpy",
           "kind": "fn",
-          "startLine": 237,
-          "endLine": 269,
+          "startLine": 231,
+          "endLine": 263,
           "tokens": 275
         },
         {
           "name": "calc_specific_volume",
           "kind": "fn",
-          "startLine": 270,
-          "endLine": 302,
+          "startLine": 264,
+          "endLine": 296,
           "tokens": 278
         },
         {
           "name": "calc_cooling_coil",
           "kind": "fn",
-          "startLine": 303,
-          "endLine": 371,
+          "startLine": 297,
+          "endLine": 365,
           "tokens": 630
         },
         {
           "name": "calc_saturation_water_content_endpoint",
           "kind": "fn",
-          "startLine": 372,
-          "endLine": 424,
-          "tokens": 614
+          "startLine": 366,
+          "endLine": 440,
+          "tokens": 877
         },
         {
           "name": "calc_glycol_dehydration_endpoint",
           "kind": "fn",
-          "startLine": 425,
-          "endLine": 516,
+          "startLine": 441,
+          "endLine": 532,
           "tokens": 1216
         },
         {
           "name": "create_psychro_result",
           "kind": "fn",
-          "startLine": 517,
-          "endLine": 583,
-          "tokens": 668
+          "startLine": 533,
+          "endLine": 597,
+          "tokens": 649
         },
         {
           "name": "list_psychro_results",
           "kind": "fn",
-          "startLine": 584,
-          "endLine": 623,
-          "tokens": 405
+          "startLine": 598,
+          "endLine": 635,
+          "tokens": 386
         },
         {
           "name": "get_psychro_result",
           "kind": "fn",
-          "startLine": 624,
-          "endLine": 650,
-          "tokens": 287
+          "startLine": 636,
+          "endLine": 673,
+          "tokens": 358
         },
         {
           "name": "update_psychro_result",
           "kind": "fn",
-          "startLine": 651,
-          "endLine": 693,
-          "tokens": 434
+          "startLine": 674,
+          "endLine": 753,
+          "tokens": 846
         },
         {
           "name": "delete_psychro_result",
           "kind": "fn",
-          "startLine": 694,
-          "endLine": 730,
-          "tokens": 342
+          "startLine": 754,
+          "endLine": 789,
+          "tokens": 337
         }
       ]
     },
@@ -55720,11 +55713,11 @@
     },
     "docs/manual/user-guide.md": {
       "description": "PCS 用户手册",
-      "tokens": 3206,
-      "hash": "afa0e1a34429a32f",
-      "size": 21288,
-      "mtimeMs": 1796704589315.4905,
-      "updatedAt": "2026-12-08T04:36:29.364Z",
+      "tokens": 3390,
+      "hash": "1dadc8114624c006",
+      "size": 22811,
+      "mtimeMs": 1796710125957.3992,
+      "updatedAt": "2026-12-08T06:08:46.007Z",
       "source": "hook"
     },
     "docs/manual/admin-guide.md": {
@@ -64527,11 +64520,11 @@
     },
     "pcs-backend/app/services/atmosphere.py": {
       "description": "项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。",
-      "tokens": 2315,
-      "hash": "01c29890122b353b",
-      "size": 11299,
-      "mtimeMs": 1796704353594.0134,
-      "updatedAt": "2026-12-08T04:32:33.648Z",
+      "tokens": 2688,
+      "hash": "0cedcdf6237744ff",
+      "size": 13239,
+      "mtimeMs": 1796709598745.717,
+      "updatedAt": "2026-12-08T05:59:58.795Z",
       "source": "hook",
       "symbols": [
         {
@@ -64549,25 +64542,39 @@
           "tokens": 162
         },
         {
-          "name": "atmosphere_pa_from_bedd",
+          "name": "bedd_pressure_kpa",
           "kind": "fn",
           "startLine": 114,
-          "endLine": 163,
-          "tokens": 442
+          "endLine": 162,
+          "tokens": 460
+        },
+        {
+          "name": "atmosphere_pa_from_bedd",
+          "kind": "fn",
+          "startLine": 163,
+          "endLine": 184,
+          "tokens": 142
+        },
+        {
+          "name": "resolve_atmosphere_basis",
+          "kind": "fn",
+          "startLine": 185,
+          "endLine": 211,
+          "tokens": 233
         },
         {
           "name": "resolve_atmosphere_pa",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 178,
-          "tokens": 131
+          "startLine": 212,
+          "endLine": 222,
+          "tokens": 94
         },
         {
           "name": "backfill_atmosphere_pa",
           "kind": "fn",
-          "startLine": 179,
-          "endLine": 266,
-          "tokens": 805
+          "startLine": 223,
+          "endLine": 312,
+          "tokens": 821
         }
       ]
     },
@@ -65539,6 +65546,339 @@
       "size": 8004,
       "mtimeMs": 1796706699538.0303,
       "updatedAt": "2026-12-08T05:11:39.589Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-08-batch-o-todo-268.md": {
+      "description": "批 O —— TODO-268（psychro 饱和水含量接项目 BEDD 基准）",
+      "tokens": 1743,
+      "hash": "5be72c4d825141ac",
+      "size": 10664,
+      "mtimeMs": 1796711533669.2397,
+      "updatedAt": "2026-12-08T06:32:13.720Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/schemas/psychro.py": {
+      "description": "PSYCHRO Pydantic 请求/响应模型（P6-2 Task 26）。",
+      "tokens": 9157,
+      "hash": "a348e7fcc3bc3d7a",
+      "size": 37798,
+      "mtimeMs": 1796709624293.5667,
+      "updatedAt": "2026-12-08T06:00:24.357Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "HumidityRatioRequest",
+          "kind": "class",
+          "startLine": 47,
+          "endLine": 66,
+          "tokens": 138
+        },
+        {
+          "name": "HumidityRatioResponse",
+          "kind": "class",
+          "startLine": 67,
+          "endLine": 85,
+          "tokens": 163
+        },
+        {
+          "name": "DewPointRequest",
+          "kind": "class",
+          "startLine": 86,
+          "endLine": 95,
+          "tokens": 85
+        },
+        {
+          "name": "DewPointResponse",
+          "kind": "class",
+          "startLine": 96,
+          "endLine": 114,
+          "tokens": 152
+        },
+        {
+          "name": "WetBulbRequest",
+          "kind": "class",
+          "startLine": 115,
+          "endLine": 124,
+          "tokens": 84
+        },
+        {
+          "name": "WetBulbResponse",
+          "kind": "class",
+          "startLine": 125,
+          "endLine": 143,
+          "tokens": 144
+        },
+        {
+          "name": "EnthalpyRequest",
+          "kind": "class",
+          "startLine": 144,
+          "endLine": 159,
+          "tokens": 108
+        },
+        {
+          "name": "EnthalpyResponse",
+          "kind": "class",
+          "startLine": 160,
+          "endLine": 178,
+          "tokens": 160
+        },
+        {
+          "name": "SpecificVolumeRequest",
+          "kind": "class",
+          "startLine": 179,
+          "endLine": 188,
+          "tokens": 88
+        },
+        {
+          "name": "SpecificVolumeResponse",
+          "kind": "class",
+          "startLine": 189,
+          "endLine": 207,
+          "tokens": 158
+        },
+        {
+          "name": "CoolingCoilRequest",
+          "kind": "class",
+          "startLine": 208,
+          "endLine": 227,
+          "tokens": 201
+        },
+        {
+          "name": "CoolingCoilResponse",
+          "kind": "class",
+          "startLine": 228,
+          "endLine": 248,
+          "tokens": 182
+        },
+        {
+          "name": "PsychroResultCreateRequest",
+          "kind": "class",
+          "startLine": 249,
+          "endLine": 344,
+          "tokens": 1040
+        },
+        {
+          "name": "PsychroResultUpdateRequest",
+          "kind": "class",
+          "startLine": 345,
+          "endLine": 383,
+          "tokens": 435
+        },
+        {
+          "name": "PsychroResultResponse",
+          "kind": "class",
+          "startLine": 384,
+          "endLine": 468,
+          "tokens": 954
+        },
+        {
+          "name": "PsychroResultListResponse",
+          "kind": "class",
+          "startLine": 469,
+          "endLine": 490,
+          "tokens": 209
+        },
+        {
+          "name": "SaturationWaterContentRequest",
+          "kind": "class",
+          "startLine": 491,
+          "endLine": 539,
+          "tokens": 452
+        },
+        {
+          "name": "SaturationWaterContentResponse",
+          "kind": "class",
+          "startLine": 540,
+          "endLine": 606,
+          "tokens": 692
+        },
+        {
+          "name": "GlycolDehydrationRequest",
+          "kind": "class",
+          "startLine": 607,
+          "endLine": 726,
+          "tokens": 1069
+        },
+        {
+          "name": "GlycolDehydrationResponse",
+          "kind": "class",
+          "startLine": 727,
+          "endLine": 844,
+          "tokens": 1182
+        },
+        {
+          "name": "HydrateGasComposition",
+          "kind": "class",
+          "startLine": 845,
+          "endLine": 875,
+          "tokens": 328
+        },
+        {
+          "name": "HydrateInhibitionInput",
+          "kind": "class",
+          "startLine": 876,
+          "endLine": 958,
+          "tokens": 707
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_psychro_saturation_project_basis.py": {
+      "description": "POST /psychro/saturation-water-content/calculate 的**基准大气压**（批 O · TODO-268）。",
+      "tokens": 2318,
+      "hash": "e6abd71d677fb504",
+      "size": 9077,
+      "mtimeMs": 1796709724207.538,
+      "updatedAt": "2026-12-08T06:02:04.257Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "designer_headers",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 46,
+          "tokens": 50
+        },
+        {
+          "name": "designer_user_id",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 52,
+          "tokens": 58
+        },
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 80,
+          "tokens": 236
+        },
+        {
+          "name": "_post",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 89,
+          "tokens": 88
+        },
+        {
+          "name": "test_default_basis_is_standard_atmosphere",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 109,
+          "tokens": 185
+        },
+        {
+          "name": "test_explicit_pressure_is_request_source",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 126,
+          "tokens": 174
+        },
+        {
+          "name": "test_project_bedd_atmosphere_is_used",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 149,
+          "tokens": 264
+        },
+        {
+          "name": "test_project_without_bedd_pressure_falls_back_to_standard",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 164,
+          "tokens": 171
+        },
+        {
+          "name": "test_explicit_pressure_wins_over_project_bedd",
+          "kind": "fn",
+          "startLine": 165,
+          "endLine": 188,
+          "tokens": 243
+        },
+        {
+          "name": "test_unauthorized_project_is_404",
+          "kind": "fn",
+          "startLine": 189,
+          "endLine": 204,
+          "tokens": 154
+        },
+        {
+          "name": "test_authorized_project_is_200",
+          "kind": "fn",
+          "startLine": 205,
+          "endLine": 228,
+          "tokens": 240
+        },
+        {
+          "name": "test_openapi_pressure_kpa_is_optional_and_basis_is_exposed",
+          "kind": "fn",
+          "startLine": 229,
+          "endLine": 240,
+          "tokens": 159
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/psychro/SaturationWaterContentPage.tsx": {
+      "description": "PSYCHRO 饱和水含量计算页（P6-5 前端补课 / 3 计算页之二）。",
+      "tokens": 3314,
+      "hash": "083defb51ba2b2b6",
+      "size": 12845,
+      "mtimeMs": 1796709773355.8164,
+      "updatedAt": "2026-12-08T06:02:53.413Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PcsErrorEnvelope",
+          "kind": "section",
+          "startLine": 41,
+          "endLine": 44,
+          "tokens": 20
+        },
+        {
+          "name": "extractPcsError",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 53,
+          "tokens": 96
+        },
+        {
+          "name": "coerceNum",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 65,
+          "tokens": 104
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 66,
+          "endLine": 77,
+          "tokens": 86
+        },
+        {
+          "name": "SaturationWaterContentPage",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 339,
+          "tokens": 2677
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/psychro/SaturationWaterContentPage.test.tsx": {
+      "description": "SaturationWaterContentPage 测试（P6-5 前端补课 / 3 计算页之二）。",
+      "tokens": 1534,
+      "hash": "0ac162ec2910cfc4",
+      "size": 5847,
+      "mtimeMs": 1796709816687.8552,
+      "updatedAt": "2026-12-08T06:03:36.741Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-o.md": {
+      "description": "批 O QA 报告 —— psychro 饱和水含量端点/页面**接项目 BEDD 基准**（TODO-268）",
+      "tokens": 1491,
+      "hash": "3dd9ba8cc02a5526",
+      "size": 8948,
+      "mtimeMs": 1796711522851.2053,
+      "updatedAt": "2026-12-08T06:32:02.910Z",
       "source": "hook"
     }
   }
