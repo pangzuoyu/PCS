@@ -163,7 +163,7 @@ graph LR
 | `services.ad_sync` | `app.core.config` · `app.core.errors` · `app.models.enums` · `app.models.project` · `app.services.audit_service` · `app.services.ldap_client` · `app.services.token_issuer` · `app.services.user_status_service` |
 | `services.admin_user_service` | `app.core.errors` · `app.models.enums` · `app.models.project` · `app.services.audit_service` |
 | `services.ai.arq_queue` | `app.core.config` · `app.workers.ai_audit_tasks` |
-| `services.atmosphere` | `app.models.project` · `app.services.pressure_unit` |
+| `services.atmosphere` | `app.models.calc` · `app.models.project` · `app.services.calc_lineage` · `app.services.pressure_unit` |
 | `services.audit_service` | `app.models.enums` · `app.models.system` |
 | `services.broadcaster` | `app.core.config` |
 | `services.calc_entry` | `app.models.enums` · `app.models.project` · `app.services.exceptions` · `app.services.unreliable_stream_guard` |
@@ -178,7 +178,7 @@ graph LR
 | `services.config_state_machine` | `app.models.config_domain` · `app.models.enums` · `app.services.audit_service` |
 | `services.conflict_resolver` | `app.models.enums` · `app.services.conflict_types` · `app.services.proii_parser` · `app.services.proii_rules` · `app.services.property_completion` |
 | `services.cool_tower` | `app.services.cool_tower` |
-| `services.cool_tower.cool_tower_persist_service` | `app.models.calc` · `app.models.enums` · `app.services.calc_lineage` |
+| `services.cool_tower.cool_tower_persist_service` | `app.models.calc` · `app.models.enums` · `app.services.atmosphere` · `app.services.calc_lineage` |
 | `services.cool_tower.fan_power` | `app.services.exceptions` |
 | `services.cool_tower.heat_aggregator` | `app.models.calc` · `app.models.enums` · `app.services.exceptions` |
 | `services.cool_tower.merkel` | `app.services.exceptions` · `app.services.pressure_unit` |
@@ -310,7 +310,7 @@ graph LR
 | `services.psychro._glycol_dehydration.dewpoint` | `app.services.psychro` |
 | `services.psychro.glycol_dehydration_service` | `app.services.exceptions` · `app.services.psychro` |
 | `services.psychro.hydrate_inhibition_service` | `app.schemas.psychro` · `app.services._compound_config_cache` · `app.services.exceptions` |
-| `services.psychro.psychro_persist_service` | `app.models.calc` · `app.models.enums` · `app.services.calc_lineage` · `app.services.psychro` |
+| `services.psychro.psychro_persist_service` | `app.models.calc` · `app.models.enums` · `app.services.atmosphere` · `app.services.calc_lineage` · `app.services.psychro` |
 | `services.psychro.saturation_water_content_service` | `app.services.exceptions` |
 | `services.pump` | `app.services.pump` |
 | `services.pump.curve_service` | `app.services.exceptions` |

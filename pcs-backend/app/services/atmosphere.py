@@ -297,6 +297,79 @@ async def backfill_atmosphere_pa(db: AsyncSession) -> dict[str, int]:
     return {"streams": streams_updated, "state_points": state_points_updated}
 
 
+async def backfill_calc_results_atmosphere_pa(db: AsyncSession) -> dict[str, int]:
+    """把**存量计算结果行**的基准大气压**冻结**（批 Q · TODO-269 · **幂等**）。
+
+    ## 冻结成什么
+
+    **迁移时刻的「项目当前基准」**（= `atmosphere_pa_from_bedd(project.bedd_json)`）
+    ⇒ ⇒ ⇒ 与批 M 的 `backfill_atmosphere_pa` **同一口径** ⇒ ⇒ ⇒
+    迁移当日数值不变 ⇒ ⇒ ⇒ 之后项目 BEDD 气压再怎么改 ⇒ ⇒ ⇒ 已冻结的行含义不变。
+
+    ⚠️ **同样的口径差**（批 M 已登记）：存量行**当初算的时候用的基准没有落库**
+    ⇒ ⇒ ⇒ 无法复原 ⇒ ⇒ ⇒ 只能冻结成**当前**基准 ⇒ ⇒ ⇒ 这是**已知的口径差**。
+
+    ## ⚠️ 为什么**必须**同时重算 `record_hash`
+
+    `compute_record_hash` 遍历**全部**列（除 PK 与生命周期列）⇒ ⇒ ⇒
+    **加列** ⇒ ⇒ ⇒ 存量行的哈希载荷**变了** ⇒ ⇒ ⇒ 不重算 ⇒ ⇒ ⇒
+    首次 STALE_RESOLVED 会**误报** `hash_changed` ⇒ ⇒ ⇒ 必须重算。
+
+    ## 幂等
+
+    只处理 `atmosphere_pa IS NULL` 的行；`record_hash` 重算本身幂等
+    ⇒ ⇒ ⇒ **重复跑无害**。
+
+    Returns:
+        `{"psychro_results": n, "cooling_tower_results": m, ...}` ——
+        各自被写入的行数 + 两表重算哈希的行数（键 `*_hashes`）。
+    """
+    from sqlalchemy import select, update
+
+    from app.models.calc import CoolingTowerResult, PsychroResult
+    from app.models.project import Project
+
+    result: dict[str, int] = {}
+    for key, model in (
+        ("psychro_results", PsychroResult),
+        ("cooling_tower_results", CoolingTowerResult),
+    ):
+        pk = model.__table__.primary_key.columns[0]
+        null_rows = (
+            await db.execute(
+                select(pk, model.project_id).where(model.atmosphere_pa.is_(None))
+            )
+        ).all()
+        by_project: dict[uuid.UUID, list[Any]] = {}
+        for row_pk, project_id in null_rows:
+            by_project.setdefault(project_id, []).append(row_pk)
+        updated = 0
+        for project_id, pks in by_project.items():
+            project = await db.get(Project, project_id)
+            base = atmosphere_pa_from_bedd(project.bedd_json if project else None)
+            # ⚠️ **分批**（SQLite 的绑定参数上限 ~999 ⇒ 大项目一条 SQL 会炸）。
+            for chunk in _chunks(pks, _UPDATE_CHUNK_SIZE):
+                await db.execute(
+                    update(model).where(pk.in_(chunk)).values(atmosphere_pa=base)
+                )
+            updated += len(pks)
+        result[key] = updated
+
+    # ⚠️ 先落库（顺带过期 identity map）⇒ ⇒ ⇒ 下面重算 hash 读到的是**新值**
+    await db.commit()
+
+    from app.services.calc_lineage import backfill_record_hash
+
+    result["psychro_results_hashes"] = await backfill_record_hash(
+        db, PsychroResult
+    )
+    result["cooling_tower_results_hashes"] = await backfill_record_hash(
+        db, CoolingTowerResult
+    )
+    await db.commit()
+    return result
+
+
 __all__ = [
     "BEDD_PRESSURE_FIELD",
     "BEDD_PRESSURE_GROUP",
@@ -304,6 +377,7 @@ __all__ = [
     "PA_PER_KPA",
     "atmosphere_pa_from_bedd",
     "backfill_atmosphere_pa",
+    "backfill_calc_results_atmosphere_pa",
     "bedd_pressure_kpa",
     "resolve_atmosphere_basis",
     "resolve_atmosphere_pa",

@@ -27,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.calc import CoolingTowerResult
 from app.models.enums import RecordSignStatus9
+from app.services.atmosphere import resolve_atmosphere_basis
 from app.services.calc_lineage import compute_record_hash, finalize_calc_record
 
 # P6-2 Task 25 — cool_tower_persist formula version（与 Task 18 ORM 一致锚点）
@@ -135,6 +136,14 @@ async def save_cool_tower_result(
             f"payload 至少包含一个业务字段（{_COOLTOWER_BUSINESS_FIELDS}）"
         )
 
+    # ⚠️ **批 Q · TODO-269**：**服务端钉死基准大气压**（快照列）。
+    # ⇒ ⇒ ⇒ 客户端传值**一律忽略**（`atmosphere_pa` 不在业务白名单里 ⇒
+    # ⇒ ⇒ ⇒ 即使 payload 里塞了也被 `_COOLTOWER_BUSINESS_FIELDS` 过滤掉）
+    # ⇒ ⇒ ⇒ 来源 ∈ `PROJECT_BEDD` / `STANDARD`（**永不 REQUEST**）。
+    atmosphere_pa, _atmosphere_source = await resolve_atmosphere_basis(
+        session, project_id
+    )
+
     record = CoolingTowerResult(
         project_id=project_id,
         workspace_id=workspace_id,
@@ -143,6 +152,7 @@ async def save_cool_tower_result(
         calc_type=calc_type,
         sign_status=sign_status,
         created_by=created_by,
+        atmosphere_pa=atmosphere_pa,
         **safe_payload,
     )
     session.add(record)

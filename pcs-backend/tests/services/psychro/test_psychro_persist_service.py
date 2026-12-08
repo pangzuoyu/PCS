@@ -386,6 +386,11 @@ async def test_save_psychro_result_auto_fills_coolprop_version(monkeypatch) -> N
     session.flush = AsyncMock()
     session.commit = AsyncMock()
     session.refresh = AsyncMock()
+    # ⚠️ **批 Q · TODO-269**：写路径现在**读项目**取基准大气压
+    # （`resolve_atmosphere_basis` ⇒ `await db.get(Project, ...)`）
+    # ⇒ ⇒ ⇒ mock session 的 `get` 必须可 await ⇒ ⇒ ⇒ 返回 None
+    # ⇒ ⇒ ⇒ 「项目不存在 ⇒ 回落标准大气压」（口径与真库一致）。
+    session.get = AsyncMock(return_value=None)
     captured_kwargs: dict[str, Any] = {}
 
     # capture 通过 ORM kwargs 传入的字段

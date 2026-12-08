@@ -405,6 +405,13 @@ class PsychroResultResponse(BaseModel):
     coolprop_version: str | None = Field(
         None, description="CoolProp 版本（如 6.6.0）；record_hash 反射自动含"
     )
+    atmosphere_pa: float | None = Field(
+        None,
+        description=(
+            "该行结果的基准大气压 Pa（批 Q · TODO-269 —— **写入时服务端钉死**；"
+            "NULL = 存量行未回填 ⇒ 读时回落项目当前基准）"
+        ),
+    )
     sign_status: str = Field(..., description="签审状态 9 态")
     record_hash: str | None = Field(
         None, description="record_hash（ADR-0028 §决策 4 reflection；16 hex）"

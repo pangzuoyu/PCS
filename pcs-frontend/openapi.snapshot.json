@@ -27509,6 +27509,18 @@
             "title": "Record Hash",
             "description": "record_hash（ADR-0028 §决策 4 reflection；16 hex）"
           },
+          "atmosphere_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atmosphere Pa",
+            "description": "该行结果的基准大气压 Pa（批 Q · TODO-269 —— **写入时服务端钉死**；NULL = 存量行未回填 ⇒ 读时回落项目当前基准）"
+          },
           "tower_type": {
             "anyOf": [
               {
@@ -39782,6 +39794,18 @@
             ],
             "title": "Coolprop Version",
             "description": "CoolProp 版本（如 6.6.0）；record_hash 反射自动含"
+          },
+          "atmosphere_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atmosphere Pa",
+            "description": "该行结果的基准大气压 Pa（批 Q · TODO-269 —— **写入时服务端钉死**；NULL = 存量行未回填 ⇒ 读时回落项目当前基准）"
           },
           "sign_status": {
             "type": "string",
