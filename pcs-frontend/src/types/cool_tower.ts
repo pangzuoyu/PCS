@@ -34,6 +34,7 @@
  *         P6-2 frontend type 闭环需要手写类型过渡，待 V1.4 regen 替换。
  */
 
+import type { components } from './api';
 import type { RecordSignStatus } from './records';
 
 // ---------------------------------------------------------------------------
@@ -143,4 +144,21 @@ export interface CoolingTowerResultCreateRequest {
   input_json?: Record<string, unknown> | null;     // 入参（业务子结构）
   output_json?: Record<string, unknown> | null;    // 出参（业务子结构）
 }
+
+// ---------------------------------------------------------------------------
+// POST /api/v1/cool-tower/merkel（批 R · TODO-270 · §3.2.4.1 P6-CT-001）
+// ---------------------------------------------------------------------------
+
+/**
+ * POST /cool-tower/merkel 请求：项目 ID（**必填** —— 既取**项目 BEDD 基准气压**
+ * 又做项目访问守卫）+ t1/t2 + 空气焓 + 水气比。
+ *
+ * ⚠️ **类型直接取契约**（`components['schemas'][…]`）⇒ ⇒ ⇒ **不手写
+ * `interface`** —— 手写会撞 `tests/types/no_handwritten_result_types.test.ts`
+ * 的同名棘轮（`SAME_NAME_BASELINE`）。
+ */
+export type MerkelRequest = components['schemas']['MerkelRequest'];
+
+/** POST /cool-tower/merkel 响应：KaV/L + 生效基准大气压 Pa + 基准来源 + 公式溯源。 */
+export type MerkelResponse = components['schemas']['MerkelResponse'];
 

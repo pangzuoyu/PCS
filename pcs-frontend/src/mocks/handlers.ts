@@ -42,6 +42,7 @@ type VesselCalculateResponse = components["schemas"]["app__api__v1__vessel__Calc
 type SepEquipCalculateResponse = components["schemas"]["app__api__v1__sep_equip__CalculateResponse"];
 type HeatingValueCalcResponse = components["schemas"]["HeatingValueCalcResponse"];
 type SaturationWaterContentResponse = components["schemas"]["SaturationWaterContentResponse"];
+type MerkelResponse = components["schemas"]["MerkelResponse"];
 type CvCalculateResponse = components["schemas"]["CvCalculateResponse"];
 type StreamBatchSubmitResponse = components["schemas"]["StreamBatchSubmitResponse"];
 type ReviewLogItem = components["schemas"]["ReviewLogItem"];
@@ -325,6 +326,22 @@ export function buildLineageGraph(
 /** 编译期断言：mock 产出的形状**就是**契约形状（契约改名 ⇒ `tsc` 红）。 */
 const _lineageGraphConforms: LineageGraphResponse = buildLineageGraph("streams", "s-102");
 void _lineageGraphConforms;
+
+/**
+ * POST /cool-tower/merkel 的 mock 响应体（批 R · TODO-270）。
+ *
+ * ⚠️ **导出**（而不是塞在 handler 闭包里）⇒ ⇒ ⇒ 测试可以拿它做
+ * ajv 契约校验（`tests/mocks/handlers.test.ts`）。
+ *
+ * 数值口径 = 后端手算（t1=40 / t2=30 / ia=80 / L/G=1.0 · 标准大气压
+ * ⇒ KaV/L ≈ 0.9811，见 `pcs-backend/tests/api/v1/test_cool_tower_merkel_api.py`）。
+ */
+export const mockMerkelResponse: MerkelResponse = {
+  kav_l: 0.9811,
+  atmosphere_pa: 101325,
+  atmosphere_source: "STANDARD",
+  formula_ref: "API_CTI_ATC-105_§3.2.4.1",
+};
 
 const devOnlyMockHandlers = [
   // === 认证 ===
@@ -842,6 +859,36 @@ const devOnlyMockHandlers = [
       atmosphere_source: "STANDARD",
     };
     return HttpResponse.json(res, { status: 200 });
+  }),
+
+  // === 批 R · TODO-270：冷却塔 Merkel 冷却数（契约端点 · POST）===
+  http.post("/api/v1/cool-tower/merkel", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json().catch(() => ({}))) as {
+      project_id?: string;
+      t1_c?: number;
+      t2_c?: number;
+      ia_kj_kg?: number;
+    };
+    // ⚠️ 照后端口径：t1 ≤ t2 ⇒ 422 MERKEL_INPUT_ERROR
+    if (!body.project_id) {
+      return HttpResponse.json(
+        { code: "MERKEL_INPUT_ERROR", message: "project_id 必填", detail: null, trace_id: "" },
+        { status: 422 },
+      );
+    }
+    if (body.t1_c !== undefined && body.t2_c !== undefined && body.t1_c <= body.t2_c) {
+      return HttpResponse.json(
+        {
+          code: "MERKEL_INPUT_ERROR",
+          message: "进水温度 t1_c 必须大于出水温度 t2_c",
+          detail: null,
+          trace_id: "",
+        },
+        { status: 422 },
+      );
+    }
+    return HttpResponse.json(mockMerkelResponse, { status: 200 });
   }),
 
   http.post("/api/v1/cv/calculate", async ({ request }) => {

@@ -73,6 +73,8 @@ function buildMenuItems(isSystemAdmin: boolean): MenuItem[] {
     { key: '/heat', label: '换热器' },
     { key: '/cv', label: '控制阀' },
     { key: '/psychro/saturation-water-content', label: '饱和水含量' },
+    // 批 R · TODO-270：冷却塔 Merkel 冷却数（独立新页面）
+    { key: '/cool-tower/merkel', label: '冷却塔冷却数' },
   ]),
   group('公用工程', 'util', [
     { key: '/util/cooling-water', label: '冷却水子表' },
