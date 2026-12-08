@@ -493,7 +493,10 @@ class SaturationWaterContentRequest(BaseModel):
 
     字段（按 SPEC §3.2.5 P6-PSY-001 §3.9.2 显式水含量）：
     - temperature_c: 干球温度 °C（SPEC 安全范围 -50~100°C；超界返 WARNING）
-    - pressure_kpa: 大气压力 kPa（默认海平面 101.325；> 0）
+    - pressure_kpa: 大气压力 kPa（⚠️ **批 O · TODO-268**：**可空** ⇒ 缺省 =
+      「按 `project_id` 取项目 BEDD 气压 ⇒ 再回落标准大气压 101.325」；> 0）
+    - project_id: 项目 id（⚠️ **批 O · TODO-268**：给了就取**项目 BEDD 气压**
+      ⇒ 无权访问 ⇒ 404）
     - acidic_gas_composition: 酸性气摩尔分率 dict（None → 无校正；ISO 18453
       简式校正仅在 CO2+H2S > 40 mol% 时触发）
     - units: 单位制（"METRIC" 公制 SI / "IMPERIAL" 英制；不影响算法，仅标注）
@@ -506,11 +509,19 @@ class SaturationWaterContentRequest(BaseModel):
             "干球温度 °C（SPEC §3.2.5 安全范围 -50~100°C；超界返 WARNING + NaN）"
         ),
     )
-    pressure_kpa: float = Field(
-        101.325,
+    pressure_kpa: float | None = Field(
+        None,
         gt=0,
         description=(
-            "大气压力 kPa（默认海平面 101.325；> 0；超出 CoolProp 上限 ~100 atm 返 WARNING）"
+            "大气压力 kPa（⚠️ 缺省 = **未指定** ⇒ 取 `project_id` 的项目 BEDD 气压 "
+            "⇒ 再回落标准大气压 101.325；> 0；超出 CoolProp 上限 ~100 atm 返 WARNING）"
+        ),
+    )
+    project_id: uuid.UUID | None = Field(
+        None,
+        description=(
+            "项目 id（⚠️ 给了就取**该项目 BEDD 的气象·气压**作基准；"
+            "无权访问 ⇒ 404「Project not found」⇒ 与「不存在」逐字同形）"
         ),
     )
     acidic_gas_composition: dict[str, float] | None = Field(
@@ -539,6 +550,9 @@ class SaturationWaterContentResponse(BaseModel):
     - acidic_gas_correction_applied: True/False（CO2+H2S > 40 mol%）
     - acidic_gas_correction_factor: ISO 18453 简式校正系数（默认 1.0）
     - formula_ref: 公式溯源标记 "ASHRAE_RP-1845_CoolProp"
+    - atmosphere_pa: ⚠️ **批 O · TODO-268** —— 本次计算**实际用的基准大气压**（Pa）
+    - atmosphere_source: ⚠️ **批 O · TODO-268** —— 基准的**来源**
+      （REQUEST 显式给 / PROJECT_BEDD 项目 BEDD / STANDARD 标准大气压回落）
     """
 
     saturation_w_kg_kg: float = Field(
@@ -567,6 +581,21 @@ class SaturationWaterContentResponse(BaseModel):
     )
     formula_ref: str = Field(
         ..., description="公式溯源标记（ASHRAE_RP-1845_CoolProp）"
+    )
+    atmosphere_pa: float = Field(
+        ...,
+        description=(
+            "⚠️ 本次计算**实际用的基准大气压**（Pa）"
+            "（批 O · TODO-268：显式 pressure_kpa > 项目 BEDD > 标准 101325）"
+        ),
+    )
+    atmosphere_source: str = Field(
+        ...,
+        description=(
+            "基准来源（REQUEST = 请求显式给的 pressure_kpa · "
+            "PROJECT_BEDD = 取自项目 BEDD 气象·气压 · "
+            "STANDARD = 回落标准大气压 101325 Pa）"
+        ),
     )
 
 

@@ -6,6 +6,11 @@
  * - 输入：temperature_c + pressure_kpa + 酸性气 CO₂/H₂S 摩尔分率（可选）+ units
  * - 输出：3 单位饱和水含量 + 越界 warning + ISO 18453 酸性气校正系数
  *
+ * ⚠️ **批 O · TODO-268**：**基准大气压**可改取**项目 BEDD 的气象·气压**
+ * ⇒ 勾上「用项目 BEDD 基准气压」⇒ 请求**不带** `pressure_kpa`、**带** `project_id`
+ * ⇒ 后端按「显式 > 项目 BEDD > 标准 101.325」取基准 ⇒ 响应回显
+ * `atmosphere_pa` + `atmosphere_source`（页面上显示**生效基准**）。
+ *
  * 页面模式与 VesselComputePage 同源：PageHeader + 输入 Card + 结果 Card +
  * extractPcsError envelope 解析 + onCalculate 注入（测试用）。
  */
@@ -14,6 +19,7 @@ import {
   Alert,
   Button,
   Card,
+  Checkbox,
   Col,
   Form,
   InputNumber,
@@ -25,6 +31,7 @@ import {
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { psychroApi } from '../../api/psychro';
+import { useProjectScope } from '../../hooks/useProjectScope';
 import type {
   SaturationWaterContentRequest,
   SaturationWaterContentResponse,
@@ -49,35 +56,61 @@ function coerceNum(v: unknown, fallback = 0): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+/**基准来源 → 中文标签（与后端 `atmosphere_source` 一一对应）。*/
+const BASIS_SOURCE_LABEL: Record<string, string> = {
+  REQUEST: '请求显式给定',
+  PROJECT_BEDD: '项目 BEDD 气象·气压',
+  STANDARD: '标准大气压（101.325 kPa）',
+};
+
 interface Props {
   /**可选：父组件注入时优先用（测试注入）；未注入则走 psychroApi。*/
   onCalculate?: (
     req: SaturationWaterContentRequest,
   ) => SaturationWaterContentResponse | undefined;
+  /**
+   * 可选：**项目 id 注入**（测试用；与 `onCalculate` 同模式）。
+   * 不注入 ⇒ 取顶栏当前项目（`useProjectScope`）。
+   */
+  projectId?: string | null;
 }
 
 export function SaturationWaterContentPage({
   onCalculate: onCalculateProp,
+  projectId: projectIdProp,
 }: Props): JSX.Element {
   const [temperatureC, setTemperatureC] = useState(25);
   const [pressureKpa, setPressureKpa] = useState(101.325);
   const [co2Frac, setCo2Frac] = useState(0);
   const [h2sFrac, setH2sFrac] = useState(0);
   const [imperial, setImperial] = useState(false);
+  /**⚠️ 批 O：勾上 ⇒ 用**项目 BEDD 基准气压**（不传 `pressure_kpa`）。*/
+  const [useProjectBasis, setUseProjectBasis] = useState(false);
   const [result, setResult] = useState<SaturationWaterContentResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
 
+  const scope = useProjectScope();
+  const effectiveProjectId = projectIdProp ?? scope.projectId;
+
   const handleCalculate = async () => {
     setError(null);
+    if (useProjectBasis && !effectiveProjectId) {
+      setError('请先在顶栏选择项目（勾选「用项目 BEDD 基准气压」需要一个项目）');
+      setResult(null);
+      return;
+    }
     setCalculating(true);
     const acidic: Record<string, number> | null =
       co2Frac > 0 || h2sFrac > 0
         ? { ...(co2Frac > 0 ? { CO2: co2Frac } : {}), ...(h2sFrac > 0 ? { H2S: h2sFrac } : {}) }
         : null;
+    // ⚠️ **显式 > 项目** ⇒ 勾了项目基准就**不传** `pressure_kpa`（传了就是显式）。
     const req: SaturationWaterContentRequest = {
       temperature_c: temperatureC,
-      pressure_kpa: pressureKpa,
+      ...(useProjectBasis
+        ? { project_id: effectiveProjectId }
+        : { pressure_kpa: pressureKpa }),
       acidic_gas_composition: acidic,
       units: imperial ? 'IMPERIAL' : 'METRIC',
     };
@@ -135,9 +168,24 @@ export function SaturationWaterContentPage({
                   value={pressureKpa}
                   min={0}
                   step={0.1}
+                  disabled={useProjectBasis}
                   style={{ width: '100%' }}
                   onChange={(v) => setPressureKpa(v ?? 0)}
                 />
+              </Form.Item>
+              <Form.Item label="基准来源（批 O · TODO-268）">
+                <Checkbox
+                  data-testid="saturation-w-use-project"
+                  checked={useProjectBasis}
+                  onChange={(e) => setUseProjectBasis(e.target.checked)}
+                >
+                  用项目 BEDD 基准气压（气象·气压）
+                </Checkbox>
+                <Typography.Text type="secondary" style={{ marginLeft: 8 }}>
+                  {useProjectBasis
+                    ? `当前项目：${effectiveProjectId ?? '未选择'}（勾上后不发送 pressure_kpa）`
+                    : '不勾 ⇒ 发送手填气压（显式值优先于项目基准）'}
+                </Typography.Text>
               </Form.Item>
               <Form.Item label="CO₂ 摩尔分率（0 = 不参与酸性气校正）">
                 <InputNumber
@@ -250,6 +298,25 @@ export function SaturationWaterContentPage({
                         <Tag>无酸性气校正</Tag>
                       )}
                       <Tag>{result.formula_ref}</Tag>
+                    </div>
+                  </Col>
+                </Row>
+                <Row gutter={16} style={{ marginTop: 16 }}>
+                  <Col span={8}>
+                    <Statistic
+                      title="生效基准大气压（kPa）"
+                      value={coerceNum(result.atmosphere_pa) / 1000}
+                      precision={3}
+                      data-testid="saturation-w-basis"
+                    />
+                  </Col>
+                  <Col span={16}>
+                    <div style={{ paddingTop: 12 }}>
+                      <Tag color="blue" data-testid="saturation-w-basis-source">
+                        基准来源：
+                        {BASIS_SOURCE_LABEL[result.atmosphere_source] ??
+                          result.atmosphere_source}
+                      </Tag>
                     </div>
                   </Col>
                 </Row>

@@ -74,6 +74,7 @@ from app.schemas.psychro import (
     WetBulbRequest,
     WetBulbResponse,
 )
+from app.services.atmosphere import resolve_atmosphere_basis  # 批 O · TODO-268
 from app.services.chedl_wrapper import (  # P6-2 Task 26 — 6 calc 包装函数
     humid_air_coil_delta_h,
     humid_air_dew_point,
@@ -84,6 +85,7 @@ from app.services.chedl_wrapper import (  # P6-2 Task 26 — 6 calc 包装函数
 )
 from app.services.edit_guard import check_conflict, record_edit_audit
 from app.services.exceptions import PcsError
+from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA  # 批 O · TODO-268
 from app.services.psychro import (  # P6-4 Task 4 (C-17) — 饱和水含量 service
     GlycolDehydrationInput,
     SaturationWaterContentInput,
@@ -377,13 +379,34 @@ async def calc_saturation_water_content_endpoint(
     - D14 lru_cache(maxsize=4096)（service 层；同 (T, P, composition) 缓存命中）
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+
+    ⚠️ **批 O · TODO-268**：**基准大气压**的优先级 = **显式 `pressure_kpa` >
+    项目 BEDD 气压 > 标准大气压 101325 Pa** ⇒ ⇒ ⇒ 响应回显
+    `atmosphere_pa` + `atmosphere_source`（批 N 的教训：可审计的数据必须可见）。
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    # ⚠️ **传了 project_id ⇒ 一律走项目守卫**（不因「显式气压优先」跳过）
+    # ⇒ ⇒ ⇒ 否则本端点会变成**项目存在性探测器**（无权 ≠ 不存在必须同形）。
+    if req.project_id is not None:
+        await check_project_access_or_404(
+            db, user_id=user.user_id, project_id=req.project_id, actor_roles=user.roles,
+        )
+    # 基准大气压（显式 > 项目 BEDD > 标准大气压）
+    if req.pressure_kpa is not None:
+        atmosphere_pa = req.pressure_kpa * 1000.0
+        atmosphere_source = "REQUEST"
+    elif req.project_id is not None:
+        atmosphere_pa, atmosphere_source = await resolve_atmosphere_basis(
+            db, req.project_id
+        )
+    else:
+        atmosphere_pa = STANDARD_ATMOSPHERE_PA
+        atmosphere_source = "STANDARD"
     try:
         result = calc_saturation_water_content(
             SaturationWaterContentInput(
                 temperature_c=req.temperature_c,
-                pressure_kpa=req.pressure_kpa,
+                pressure_kpa=atmosphere_pa / 1000.0,
                 acidic_gas_composition=req.acidic_gas_composition or {},
                 units=req.units,
             )
@@ -391,7 +414,6 @@ async def calc_saturation_water_content_endpoint(
     except PcsError as e:
         raise _to_http(e) from e
 
-    del db  # 计算端点不写 DB
     return SaturationWaterContentResponse(
         saturation_w_kg_kg=result.saturation_w_kg_kg,
         saturation_w_mg_sm3=result.saturation_w_mg_sm3,
@@ -402,6 +424,8 @@ async def calc_saturation_water_content_endpoint(
         acidic_gas_correction_applied=result.acidic_gas_correction_applied,
         acidic_gas_correction_factor=result.acidic_gas_correction_factor,
         formula_ref=result.formula_ref,
+        atmosphere_pa=atmosphere_pa,
+        atmosphere_source=atmosphere_source,
     )
 
 

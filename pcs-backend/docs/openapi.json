@@ -11792,7 +11792,7 @@
           "psychro"
         ],
         "summary": "Calc Saturation Water Content Endpoint",
-        "description": "饱和水含量 W_sat（§3.2.5 P6-PSY-001 §3.9.2 — P6-4 Task 4 C-17 显式水含量）。\n\n直调 ``calc_saturation_water_content`` service（service 内 RH=1.0 直调\n``chedl_wrapper.humid_air_humidity_ratio``，不重复包装 CoolProp）：\n- 3 独立单位输出（kg/kg / mg/Sm³ / lb/MMscf）\n- ISO 18453 简式酸性气校正（CO2+H2S > 40 mol%）\n- 温压越界（T ∉ [-50, 100]°C 或 P > ~100 atm）→ WARNING + NaN\n  （SPEC §3.2.5 \"WARNING，不抛错\"约定）\n- D14 lru_cache(maxsize=4096)（service 层；同 (T, P, composition) 缓存命中）\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN",
+        "description": "饱和水含量 W_sat（§3.2.5 P6-PSY-001 §3.9.2 — P6-4 Task 4 C-17 显式水含量）。\n\n直调 ``calc_saturation_water_content`` service（service 内 RH=1.0 直调\n``chedl_wrapper.humid_air_humidity_ratio``，不重复包装 CoolProp）：\n- 3 独立单位输出（kg/kg / mg/Sm³ / lb/MMscf）\n- ISO 18453 简式酸性气校正（CO2+H2S > 40 mol%）\n- 温压越界（T ∉ [-50, 100]°C 或 P > ~100 atm）→ WARNING + NaN\n  （SPEC §3.2.5 \"WARNING，不抛错\"约定）\n- D14 lru_cache(maxsize=4096)（service 层；同 (T, P, composition) 缓存命中）\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN\n\n⚠️ **批 O · TODO-268**：**基准大气压**的优先级 = **显式 `pressure_kpa` >\n项目 BEDD 气压 > 标准大气压 101325 Pa** ⇒ ⇒ ⇒ 响应回显\n`atmosphere_pa` + `atmosphere_source`（批 N 的教训：可审计的数据必须可见）。",
         "operationId": "calc_saturation_water_content_endpoint_api_v1_psychro_saturation_water_content_calculate_post",
         "parameters": [
           {
@@ -43010,11 +43010,30 @@
             "description": "干球温度 °C（SPEC §3.2.5 安全范围 -50~100°C；超界返 WARNING + NaN）"
           },
           "pressure_kpa": {
-            "type": "number",
-            "exclusiveMinimum": 0.0,
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Pressure Kpa",
-            "description": "大气压力 kPa（默认海平面 101.325；> 0；超出 CoolProp 上限 ~100 atm 返 WARNING）",
-            "default": 101.325
+            "description": "大气压力 kPa（⚠️ 缺省 = **未指定** ⇒ 取 `project_id` 的项目 BEDD 气压 ⇒ 再回落标准大气压 101.325；> 0；超出 CoolProp 上限 ~100 atm 返 WARNING）"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id",
+            "description": "项目 id（⚠️ 给了就取**该项目 BEDD 的气象·气压**作基准；无权访问 ⇒ 404「Project not found」⇒ 与「不存在」逐字同形）"
           },
           "acidic_gas_composition": {
             "anyOf": [
@@ -43043,7 +43062,7 @@
           "temperature_c"
         ],
         "title": "SaturationWaterContentRequest",
-        "description": "饱和水含量请求（POST /psychro/saturation-water-content/calculate）。\n\n字段（按 SPEC §3.2.5 P6-PSY-001 §3.9.2 显式水含量）：\n- temperature_c: 干球温度 °C（SPEC 安全范围 -50~100°C；超界返 WARNING）\n- pressure_kpa: 大气压力 kPa（默认海平面 101.325；> 0）\n- acidic_gas_composition: 酸性气摩尔分率 dict（None → 无校正；ISO 18453\n  简式校正仅在 CO2+H2S > 40 mol% 时触发）\n- units: 单位制（\"METRIC\" 公制 SI / \"IMPERIAL\" 英制；不影响算法，仅标注）"
+        "description": "饱和水含量请求（POST /psychro/saturation-water-content/calculate）。\n\n字段（按 SPEC §3.2.5 P6-PSY-001 §3.9.2 显式水含量）：\n- temperature_c: 干球温度 °C（SPEC 安全范围 -50~100°C；超界返 WARNING）\n- pressure_kpa: 大气压力 kPa（⚠️ **批 O · TODO-268**：**可空** ⇒ 缺省 =\n  「按 `project_id` 取项目 BEDD 气压 ⇒ 再回落标准大气压 101.325」；> 0）\n- project_id: 项目 id（⚠️ **批 O · TODO-268**：给了就取**项目 BEDD 气压**\n  ⇒ 无权访问 ⇒ 404）\n- acidic_gas_composition: 酸性气摩尔分率 dict（None → 无校正；ISO 18453\n  简式校正仅在 CO2+H2S > 40 mol% 时触发）\n- units: 单位制（\"METRIC\" 公制 SI / \"IMPERIAL\" 英制；不影响算法，仅标注）"
       },
       "SaturationWaterContentResponse": {
         "properties": {
@@ -43098,6 +43117,16 @@
             "type": "string",
             "title": "Formula Ref",
             "description": "公式溯源标记（ASHRAE_RP-1845_CoolProp）"
+          },
+          "atmosphere_pa": {
+            "type": "number",
+            "title": "Atmosphere Pa",
+            "description": "⚠️ 本次计算**实际用的基准大气压**（Pa）（批 O · TODO-268：显式 pressure_kpa > 项目 BEDD > 标准 101325）"
+          },
+          "atmosphere_source": {
+            "type": "string",
+            "title": "Atmosphere Source",
+            "description": "基准来源（REQUEST = 请求显式给的 pressure_kpa · PROJECT_BEDD = 取自项目 BEDD 气象·气压 · STANDARD = 回落标准大气压 101325 Pa）"
           }
         },
         "type": "object",
@@ -43109,10 +43138,12 @@
           "temperature_out_of_range",
           "acidic_gas_correction_applied",
           "acidic_gas_correction_factor",
-          "formula_ref"
+          "formula_ref",
+          "atmosphere_pa",
+          "atmosphere_source"
         ],
         "title": "SaturationWaterContentResponse",
-        "description": "饱和水含量响应（POST /psychro/saturation-water-content/calculate）。\n\n字段（按 SPEC §3.2.5 P6-PSY-001 §3.9.2）：\n- saturation_w_kg_kg: 饱和水含量 kg 水 / kg 干空气（摩尔比）\n- saturation_w_mg_sm3: 饱和水含量 mg 水 / Sm³ 干空气（西欧常用）\n- saturation_w_lb_per_mmscf: 饱和水含量 lb 水 / MMscf 干空气（北美常用）\n- saturation_T_c: 计算时实际使用的干球温度 °C\n- temperature_out_of_range: True/False（< -50°C 或 > 100°C）\n- warning_message: 越界警告（None 表示无警告）\n- acidic_gas_correction_applied: True/False（CO2+H2S > 40 mol%）\n- acidic_gas_correction_factor: ISO 18453 简式校正系数（默认 1.0）\n- formula_ref: 公式溯源标记 \"ASHRAE_RP-1845_CoolProp\""
+        "description": "饱和水含量响应（POST /psychro/saturation-water-content/calculate）。\n\n字段（按 SPEC §3.2.5 P6-PSY-001 §3.9.2）：\n- saturation_w_kg_kg: 饱和水含量 kg 水 / kg 干空气（摩尔比）\n- saturation_w_mg_sm3: 饱和水含量 mg 水 / Sm³ 干空气（西欧常用）\n- saturation_w_lb_per_mmscf: 饱和水含量 lb 水 / MMscf 干空气（北美常用）\n- saturation_T_c: 计算时实际使用的干球温度 °C\n- temperature_out_of_range: True/False（< -50°C 或 > 100°C）\n- warning_message: 越界警告（None 表示无警告）\n- acidic_gas_correction_applied: True/False（CO2+H2S > 40 mol%）\n- acidic_gas_correction_factor: ISO 18453 简式校正系数（默认 1.0）\n- formula_ref: 公式溯源标记 \"ASHRAE_RP-1845_CoolProp\"\n- atmosphere_pa: ⚠️ **批 O · TODO-268** —— 本次计算**实际用的基准大气压**（Pa）\n- atmosphere_source: ⚠️ **批 O · TODO-268** —— 基准的**来源**\n  （REQUEST 显式给 / PROJECT_BEDD 项目 BEDD / STANDARD 标准大气压回落）"
       },
       "SectionCalcRequest": {
         "properties": {

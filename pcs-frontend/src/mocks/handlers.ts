@@ -837,6 +837,9 @@ const devOnlyMockHandlers = [
       acidic_gas_correction_applied: false,
       acidic_gas_correction_factor: 1.0,
       formula_ref: "ASHRAE_RP-1845_CoolProp",
+      // ⚠️ 批 O · TODO-268：基准大气压 + 来源（真后端按「显式 > 项目 BEDD > 标准」给）
+      atmosphere_pa: 101325,
+      atmosphere_source: "STANDARD",
     };
     return HttpResponse.json(res, { status: 200 });
   }),
