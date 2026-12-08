@@ -38,6 +38,7 @@ from tests.guard_matrix_common import (
     S2_COVERED,
     S2_SPECS,
     S2Spec,
+    build_url,
     seed_project_workspace,
     token_subject,
     user_id_of,
@@ -93,15 +94,22 @@ async def _send(client: Any, spec: S2Spec, pk: uuid.UUID, role: str) -> Any:
     token = create_access_token(subject=token_subject(spec.method, spec.path), role=role)
     headers = {"Authorization": f"Bearer {token}"}
     clear_all_rate_limits()
-    url = "/api/v1" + spec.path.replace("{" + spec.param + "}", str(pk))
     return await client.request(
-        spec.method, url, json=spec.body, headers=headers
+        spec.method, build_url(spec, pk), json=spec.body, headers=headers
     )
 
 
 def _is_role_gate(resp: Any) -> bool:
     """403 且文案是「需要角色 …」⇒ ⇒ ⇒ **角色闸**（不是业务 403）。"""
     return resp.status_code == 403 and "需要角色" in resp.text
+
+
+def _error_code(resp: Any) -> str | None:
+    """错误信封里的业务码（`ErrorResponse.code`）⇒ ⇒ ⇒ 取不到 ⇒ `None`。"""
+    try:
+        return resp.json().get("code")
+    except Exception:  # noqa: BLE001 —— 非 JSON 响应 ⇒ 没有码
+        return None
 
 
 async def _send_with_role_probe(client: Any, spec: S2Spec, pk: uuid.UUID) -> Any:
@@ -135,6 +143,15 @@ async def test_ungranted_caller_gets_404(spec: S2Spec, strict_client, db_session
         f"{_case_id(spec)} 无权时返回 {resp.status_code}（期望 404）⇒ ⇒ "
         f"要么守卫没触发，要么请求没过框架层校验（{resp.text[:200]}）"
     )
+    # ⚠️ **断到「码」这一层** ⇒ ⇒ ⇒ 端点**自己**抛的 404（码不同）
+    # ⇒ ⇒ ⇒ **混不进来** ⇒ ⇒ ⇒ 「无权 ⇒ 404」才不是恒真。
+    if spec.guard_code is not None:
+        assert _error_code(resp) == spec.guard_code, (
+            f"{_case_id(spec)} 404 的错误码是 {_error_code(resp)}"
+            f"（期望守卫的 {spec.guard_code}）⇒ ⇒ "
+            f"⇒ 这个 404 可能**不是**守卫抛的（业务自己也会抛 404）"
+            f"⇒ ⇒ ⇒ 断言恒真 ⇒ ⇒ ⇒ 测了等于没测（{resp.text[:200]}）"
+        )
     if spec.method in ("PATCH", "DELETE", "POST"):
         # ⚠️ **零写入**：被拒的请求**不许**留下任何写痕迹
         # ⇒ ⇒ ⇒ 否则「先写后鉴权」的缺陷（bug-2039 那种）就抓不到
@@ -160,8 +177,15 @@ async def test_granted_caller_is_not_guard_404(
     user_id = user_id_of(spec.method, spec.path)
     await grant_project(user_id, project_id)
     resp = await _send_with_role_probe(strict_client, spec, pk)
-    assert resp.status_code != 404, (
-        f"{_case_id(spec)} 有授权时仍返回 404 ⇒ ⇒ 守卫恒拒（或种子不足）"
+    # ⚠️ 断的是「**不是守卫的 404**」⇒ ⇒ ⇒ 端点**自己**抛的 404
+    # ⇒ ⇒ ⇒ （码与守卫的不同 ⇒ 例：`CHANGE_NOTICE_NOT_FOUND`）**允许**
+    # ⇒ ⇒ ⇒ 断言才不会被业务错误码绊倒。
+    guard_404 = resp.status_code == 404 and (
+        spec.guard_code is None or _error_code(resp) == spec.guard_code
+    )
+    assert not guard_404, (
+        f"{_case_id(spec)} 有授权时仍被守卫 404 ⇒ ⇒ 守卫恒拒（或种子不足）"
+        f"（{resp.text[:200]}）"
     )
     if spec.positive_status is not None:
         assert resp.status_code == spec.positive_status, (
@@ -177,8 +201,8 @@ async def test_granted_caller_is_not_guard_404(
 
 def test_s2_covered_never_shrinks() -> None:
     """⚠️ **S2 覆盖只许增不许减**（删一条 = 悄悄少守一个端点）。"""
-    assert len(S2_COVERED) >= 19, (
-        f"S2 覆盖从 19 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
+    assert len(S2_COVERED) >= 33, (
+        f"S2 覆盖从 33 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
         f"⇒ 要么补回断言，要么写清理由"
     )
 

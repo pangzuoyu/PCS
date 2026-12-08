@@ -422,6 +422,55 @@ def _resolve_local_guards(
     return found
 
 
+def _called_names(func: ast.FunctionDef) -> set[str]:
+    """端点体里**调用过**的所有名字（被调用者的末段名）。
+
+    ⚠️ 与 `_local_calls` 的区别：后者只收**本模块定义的**名字
+    ⇒ ⇒ ⇒ 跨模块 import 进来的 helper（`load_record`）不在其中
+    ⇒ ⇒ ⇒ 需要一份「调用过什么」的**全集**。
+    """
+    out: set[str] = set()
+    for node in ast.walk(func):
+        if isinstance(node, ast.Call):
+            tail = _call_tail(node)
+            if tail:
+                out.add(tail)
+    return out
+
+
+def _imported_api_helpers(tree: ast.Module) -> dict[str, str]:
+    """`from app.api.v1.X import a, b` ⇒ ⇒ `{名字: 模块 X}`。
+
+    ⚠️ **只认 `app.api.v1.*`**（同目录的 api 模块）⇒ ⇒ ⇒ 别处 import
+    来的同名函数**不算** ⇒ ⇒ ⇒ 不会把「碰巧同名」的另一个函数当成本模块的。
+
+    ⚠️ **2026-12-09 · 批 S2（TODO-273）**：这是审计工具的**第四条盲区**。
+    `record_edits.py` 用 `from app.api.v1.records_actions import load_record`
+    ⇒ ⇒ ⇒ 而 `_resolve_local_guards` **只解析同模块的本地函数**
+    ⇒ ⇒ ⇒ 守卫**跨模块**时看不见 ⇒ ⇒ ⇒ 端点被误判成 `role_only`
+    ⇒ ⇒ ⇒ ⇒ **它就掉出了守卫台账** ⇒ ⇒ ⇒ ⇒ **根本不会被测到**
+    （`GET /records/{module}/{record_id}/edits` 实测如此）。
+    """
+    out: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ImportFrom) or not node.module:
+            continue
+        if not node.module.startswith("app.api.v1."):
+            continue
+        src = node.module.rsplit(".", 1)[-1]
+        for alias in node.names:
+            out[alias.asname or alias.name] = src
+    return out
+
+
+def _module_index(api_dir: Path) -> dict[str, ast.Module]:
+    """api 目录里每个模块的语法树 ⇒ `{模块名: tree}`（供跨模块解析用）。"""
+    out: dict[str, ast.Module] = {}
+    for path in sorted(api_dir.glob("*.py")):
+        out[path.stem] = ast.parse(path.read_text(encoding="utf-8"))
+    return out
+
+
 def required_roles(func: ast.FunctionDef) -> list[str]:
     """端点里 `require_roles(...)` 声明的**允许角色**（去重、保序）。
 
@@ -444,12 +493,14 @@ def required_roles(func: ast.FunctionDef) -> list[str]:
 def enumerate_endpoints(api_dir: Path = API_DIR) -> list[dict[str, Any]]:
     """枚举全部端点（每个端点一条记录）。"""
     out: list[dict[str, Any]] = []
+    index = _module_index(api_dir)
     for path in sorted(api_dir.glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         prefix = _router_prefix(tree)
         locals_ = _module_local_funcs(tree)
         funcs = _local_func_map(tree)
         aliases = _alias_guards(tree)
+        imported = _imported_api_helpers(tree)
         for node in tree.body:
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
@@ -467,6 +518,26 @@ def enumerate_endpoints(api_dir: Path = API_DIR) -> list[dict[str, Any]]:
                     if g not in guards:
                         guards.append(g)
                         indirect.append(g)
+            # ⚠️ **跨模块间接守卫**（批 S2 · TODO-273）⇒ ⇒ helper 是**import 进来**的
+            # ⇒ ⇒ ⇒ 去**它自己的模块**里解析它的体 ⇒ ⇒ ⇒ 守卫才算数。
+            cross: list[str] = []
+            if imported:
+                called = _called_names(node)
+                for name, src_mod in imported.items():
+                    if name in locals_ or name not in called:
+                        continue
+                    src_tree = index.get(src_mod)
+                    if src_tree is None:
+                        continue
+                    src_funcs = _local_func_map(src_tree)
+                    if name not in src_funcs:
+                        continue
+                    src_aliases = _alias_guards(src_tree)
+                    for g in _resolve_local_guards(name, src_funcs, src_aliases):
+                        if g not in guards:
+                            guards.append(g)
+                            indirect.append(g)
+                            cross.append(g)
             # ⚠️ **条件守卫**（批 S1 第三条盲区）⇒ ⇒ 只在分支里跑的守卫。
             unconditional = set(_unconditional_guard_calls(node, aliases))
             conditional = [
@@ -487,6 +558,7 @@ def enumerate_endpoints(api_dir: Path = API_DIR) -> list[dict[str, Any]]:
                     "params": params,
                     "guards": guards,
                     "indirect_guards": indirect,
+                    "cross_module_guards": cross,
                     "conditional_guards": conditional,
                     "required_roles": required_roles(node),
                     "state": classify(guards),
