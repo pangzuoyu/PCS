@@ -9067,6 +9067,30 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-08T14:32:45.677536+08:00"
+    },
+    {
+      "id": "bug-2321",
+      "timestamp": "2026-12-08T18:17:48.896891+08:00",
+      "error_message": "`POST /api/v1/cool-tower/merkel`（批 N 新增）的 200 用例走**默认 `client` fixture** ⇒ ⇒ ⇒ 守卫被 mock 成永远 True ⇒ ⇒ ⇒ **恒绿** ⇒ ⇒ ⇒ 该端点的项目守卫**从未被测到** ⇒ ⇒ ⇒ 实测：把守卫调用整段删掉，旧测试文件**5/5 全绿**",
+      "file": "pcs-backend/tests/api/v1/test_cool_tower_merkel_api.py",
+      "root_cause": "guard_assertion_written_against_the_permissive_client_fixture —— `tests/conftest.py` 的 `client` fixture 把 `UserProjectService.check_user_project_access` monkeypatch 成永远 True ⇒ ⇒ ⇒ 批 N 写这条端点的用例时**照抄了同目录其它端点的写法**（默认 `client`）⇒ ⇒ ⇒ 端点**代码里守卫是有的**（`check_project_access_or_404`）⇒ ⇒ ⇒ 缺陷**只在测试** ⇒ ⇒ ⇒ 且『守卫存在』这件事让审阅者不再追问『守卫被测到了吗』",
+      "fix": "① 3 条端点用例换 `strict_client` + `grant_project`（种子数据**ORM 直造** ⇒ 不经 `client` ⇒ 避免 monkeypatch 函数级留下的**静默假绿**窗口）⇒ ② 新增**无权 ⇒ 404**（`code=HTTP_404` + `message=\"Project not found: {pid}\"` ⇒ 与「不存在」**逐字同形**）+ **正向对照（有权 ⇒ 200**）⇒ ③ token 带 `user_id` claim ⇒ 与授权行的 user_id 一致（否则 `current_actor` 按 `uuid5(sub)` 派生 ⇒ 对不上）⇒ ④ `/api/v1/cool-tower/merkel` 进 `AUDITED_PROJECT_SCOPED_ENDPOINTS`（下限 14→15）+ `STRICT_CLIENT_TEST_MIN` 214→219 ⇒ ⑤ **变异自证 2 处实测全红**（守卫「永远拒绝」⇒ 正向对照红 · 删守卫调用 ⇒ 404 用例红）⇒ ⑥ **零生产代码改动**（守卫代码本来就是对的）",
+      "fix_commit": "cc6b3f68",
+      "tags": [
+        "false-green",
+        "authorization",
+        "strict_client",
+        "mutation-test",
+        "fixture-choice",
+        "batch-p",
+        "todo-128"
+      ],
+      "related_bugs": [
+        "bug-2145",
+        "bug-2320"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-08"
     }
   ]
 }

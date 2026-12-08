@@ -5514,3 +5514,20 @@
 | 14:32 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-o.md | — | ~1591 |
 | 14:32 | Edited docs/superpowers/plans/2026-12-08-batch-o-todo-268.md | expanded (+56 lines) | ~692 |
 | 14:33 | Edited TODOS.md | expanded (+6 lines) | ~83 |
+| 18:09 | Created docs/superpowers/plans/2026-12-08-batch-p-merkel-guard.md | — | ~962 |
+| 18:09 | Created pcs-backend/tests/api/v1/test_cool_tower_merkel_api.py | — | ~2250 |
+| 18:12 | Edited pcs-backend/tests/conftest.py | 3→8 lines | ~102 |
+| 18:12 | Edited pcs-backend/tests/conftest.py | 3→4 lines | ~63 |
+| 18:12 | Edited pcs-backend/tests/conftest.py | 5→7 lines | ~85 |
+| 18:13 | Edited TODOS.md | expanded (+8 lines) | ~186 |
+| 18:13 | Edited TODOS.md | expanded (+33 lines) | ~328 |
+| 18:15 | Edited CHANGELOG.md | expanded (+49 lines) | ~458 |
+| 18:16 | Created docs/solutions/testing-issues/new-endpoint-must-be-born-with-strict-client.md | — | ~923 |
+| 18:20 | Edited docs/superpowers/plans/2026-12-08-batch-p-merkel-guard.md | expanded (+48 lines) | ~508 |
+| 18:22 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-p.md | — | ~1179 |
+| 18:33 | Created pcs-backend/scripts/_tmp_dbchk.py | — | ~151 |
+| 18:33 | Created pcs-backend/scripts/_tmp_dbq.py | — | ~124 |
+| 18:34 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-p.md | 5→5 lines | ~148 |
+| 18:34 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-p.md | inline fix | ~33 |
+| 18:34 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-p.md | 4→4 lines | ~83 |
+| 18:34 | Edited docs/superpowers/plans/2026-12-08-batch-p-merkel-guard.md | 8→11 lines | ~140 |
