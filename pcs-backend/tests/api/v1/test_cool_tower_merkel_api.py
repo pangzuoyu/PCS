@@ -1,4 +1,4 @@
-"""POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线）。
+"""POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线；批 P · 守卫用例真测）。
 
 ## 为什么有本文件
 
@@ -10,13 +10,27 @@
 ⇒ ⇒ ⇒ 并且**基准大气压取项目 BEDD 气压**（不是标准大气压）
 ⇒ ⇒ ⇒ 现场气压 ≠ 标准时，含湿量 `ws(T)` 的分母才正确。
 
-## 本文件钉四件事
+## 本文件钉六件事
 
 1. **端点存在且用项目 BEDD 气压**（响应回显 `atmosphere_pa`）；
 2. **非标准基准 ⇒ 结果 ≠ 标准基准结果**（这才是「接线」的意义，
    否则端点只是把常量搬了个地方）；
 3. **非法输入 ⇒ 422**（`t2 >= t1` ⇒ `MerkelInputError`）；
-4. **未登录 ⇒ 401/403**。
+4. **未登录 ⇒ 401/403**；
+5. ⚠️ **无权访问的项目 ⇒ 404**（批 P 新增 —— **守卫真被测到**）；
+6. ⚠️ **授权后 ⇒ 200**（批 P 新增 · **正向对照**）。
+
+## ⚠️ 为什么端点用例必须用 `strict_client`（批 P）
+
+默认 `client` fixture 把 `UserProjectService.check_user_project_access`
+**mock 成永远 True** ⇒ ⇒ ⇒ 「越权被拒」断言是 **no-op** ⇒ ⇒ ⇒
+把端点里的守卫调用**删掉**，本文件原本**照样全绿**。
+
+⇒ ⇒ ⇒ 守卫用例**必须**用 `strict_client`（真守卫）+ `grant_project`（造授权行）
+⇒ ⇒ ⇒ 且种子数据（工作区 / 项目）**用 ORM 直造**（不经 `client`）。
+
+⚠️ **正向对照**：只测「无权 ⇒ 404」⇒ ⇒ **一个永远拒绝的守卫也能过**
+⇒ ⇒ ⇒ 必须配一条「授权 ⇒ 200」。
 """
 from __future__ import annotations
 
@@ -26,6 +40,7 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security import create_access_token
 from app.models.project import Project, Workspace
 
 pytestmark = pytest.mark.asyncio
@@ -40,8 +55,27 @@ _BASE_BODY: dict[str, float] = {
 }
 
 
+@pytest.fixture
+def actor_user_id() -> uuid.UUID:
+    """端点用例的 actor（token 带 `user_id` claim ⇒ `current_actor` 直接取它）。"""
+    return uuid.uuid4()
+
+
+@pytest.fixture
+def actor_headers(actor_user_id: uuid.UUID) -> dict[str, str]:
+    """DESIGNER 角色 token（ACL 白名单：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN）。"""
+    token = create_access_token(
+        subject=str(actor_user_id),
+        role="DESIGNER",
+        extra={"user_id": str(actor_user_id)},
+    )
+    return {"Authorization": f"Bearer {token}"}
+
+
 @pytest_asyncio.fixture
 async def make_project(db: AsyncSession):
+    """造工作区 + 项目（**ORM 直造** —— 守卫用例的种子数据不经 `client`）。"""
+
     async def _make(*, pressure_kpa: float | None) -> Project:
         ws = Workspace(workspace_type="FORMAL", name=f"ws-{uuid.uuid4().hex[:8]}")
         db.add(ws)
@@ -68,17 +102,15 @@ async def make_project(db: AsyncSession):
 
 
 async def test_merkel_uses_project_bedd_atmosphere(
-    client, db: AsyncSession, make_project, sample_user_token
+    strict_client, db: AsyncSession, make_project, grant_project,
+    actor_user_id, actor_headers
 ) -> None:
     """⚠️ **基准取项目 BEDD 气压**（不是标准大气压）⇒ 响应回显它。"""
     project = await make_project(pressure_kpa=90.0)
+    await grant_project(actor_user_id, project.project_id, username="merkel-designer")
     body = {**_BASE_BODY, "project_id": str(project.project_id)}
 
-    r = await client.post(
-        "/api/v1/cool-tower/merkel",
-        json=body,
-        headers={"Authorization": f"Bearer {sample_user_token}"},
-    )
+    r = await strict_client.post("/api/v1/cool-tower/merkel", json=body, headers=actor_headers)
     assert r.status_code == 200, f"got {r.status_code}: {r.text}"
     data = r.json()
     assert data["atmosphere_pa"] == pytest.approx(90000.0)
@@ -87,24 +119,23 @@ async def test_merkel_uses_project_bedd_atmosphere(
 
 
 async def test_merkel_non_standard_atmosphere_changes_result(
-    client, db: AsyncSession, make_project, sample_user_token
+    strict_client, db: AsyncSession, make_project, grant_project,
+    actor_user_id, actor_headers
 ) -> None:
     """⚠️ **非标准基准 ⇒ 结果不同** —— 否则「接线」只是把常量搬了个地方。"""
     std_project = await make_project(pressure_kpa=None)
     low_project = await make_project(pressure_kpa=90.0)
+    await grant_project(actor_user_id, std_project.project_id, username="merkel-designer")
+    await grant_project(actor_user_id, low_project.project_id, username="merkel-designer")
 
     def _body(project_id: uuid.UUID) -> dict[str, object]:
         return {**_BASE_BODY, "project_id": str(project_id)}
 
-    r_std = await client.post(
-        "/api/v1/cool-tower/merkel",
-        json=_body(std_project.project_id),
-        headers={"Authorization": f"Bearer {sample_user_token}"},
+    r_std = await strict_client.post(
+        "/api/v1/cool-tower/merkel", json=_body(std_project.project_id), headers=actor_headers
     )
-    r_low = await client.post(
-        "/api/v1/cool-tower/merkel",
-        json=_body(low_project.project_id),
-        headers={"Authorization": f"Bearer {sample_user_token}"},
+    r_low = await strict_client.post(
+        "/api/v1/cool-tower/merkel", json=_body(low_project.project_id), headers=actor_headers
     )
     assert r_std.status_code == 200, r_std.text
     assert r_low.status_code == 200, r_low.text
@@ -117,27 +148,66 @@ async def test_merkel_non_standard_atmosphere_changes_result(
 
 
 async def test_merkel_422_on_invalid_temperature_order(
-    client, db: AsyncSession, make_project, sample_user_token
+    strict_client, db: AsyncSession, make_project, grant_project,
+    actor_user_id, actor_headers
 ) -> None:
     """⚠️ **t2 >= t1 ⇒ 422**（service 层 MerkelInputError ⇒ 错误信封）。"""
     project = await make_project(pressure_kpa=101.325)
+    await grant_project(actor_user_id, project.project_id, username="merkel-designer")
     body = {**_BASE_BODY, "project_id": str(project.project_id), "t2_c": 40.0}
 
-    r = await client.post(
-        "/api/v1/cool-tower/merkel",
-        json=body,
-        headers={"Authorization": f"Bearer {sample_user_token}"},
-    )
+    r = await strict_client.post("/api/v1/cool-tower/merkel", json=body, headers=actor_headers)
     assert r.status_code == 422, f"got {r.status_code}: {r.text}"
 
 
 async def test_merkel_unauthenticated(client, db: AsyncSession, make_project) -> None:
-    """⚠️ 缺 auth ⇒ 401/403。"""
+    """⚠️ 缺 auth ⇒ 401/403（鉴权在守卫**之前** ⇒ 与守卫无关 ⇒ 用默认 `client` 亦可）。"""
     project = await make_project(pressure_kpa=101.325)
     body = {**_BASE_BODY, "project_id": str(project.project_id)}
 
     r = await client.post("/api/v1/cool-tower/merkel", json=body)
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
+
+
+# ---------------------------------------------------------------------------
+# ⚠️ 批 P：项目守卫（真守卫 —— `strict_client` ⇒ 默认 `client` 的守卫断言是 no-op）
+# ---------------------------------------------------------------------------
+
+
+async def test_merkel_unauthorized_project_is_404(
+    strict_client, db: AsyncSession, make_project, actor_user_id, actor_headers
+) -> None:
+    """⚠️ **无权访问的项目 ⇒ 404**（与「不存在」**逐字同形**）。
+
+    ⇒ ⇒ 这是本端点守卫的**唯一**有效断言 ⇒ ⇒ 必须用 `strict_client`
+    （默认 `client` 把守卫 mock 成永远 True ⇒ ⇒ 这里**恒绿**）。
+    """
+    project = await make_project(pressure_kpa=90.0)
+    body = {**_BASE_BODY, "project_id": str(project.project_id)}
+
+    r = await strict_client.post("/api/v1/cool-tower/merkel", json=body, headers=actor_headers)
+    assert r.status_code == 404, r.text
+    body_json = r.json()
+    assert body_json["code"] == "HTTP_404"
+    assert body_json["message"] == f"Project not found: {project.project_id}"
+
+
+async def test_merkel_authorized_project_is_200(
+    strict_client, db: AsyncSession, make_project, grant_project,
+    actor_user_id, actor_headers
+) -> None:
+    """⚠️ **正向对照**：授权后同一条请求 ⇒ 200 + 基准取项目 BEDD。
+
+    ⇒ ⇒ 只测「无权 ⇒ 404」⇒ ⇒ **一个永远拒绝的守卫也能过**
+    ⇒ ⇒ ⇒ 必须有这条「有权 ⇒ 200」把守卫的**另一侧**也钉住。
+    """
+    project = await make_project(pressure_kpa=90.0)
+    await grant_project(actor_user_id, project.project_id, username="merkel-designer")
+    body = {**_BASE_BODY, "project_id": str(project.project_id)}
+
+    r = await strict_client.post("/api/v1/cool-tower/merkel", json=body, headers=actor_headers)
+    assert r.status_code == 200, r.text
+    assert r.json()["atmosphere_pa"] == pytest.approx(90000.0)
 
 
 async def test_merkel_endpoint_is_in_openapi() -> None:

@@ -364,6 +364,11 @@ AUDITED_PROJECT_SCOPED_ENDPOINTS: tuple[str, ...] = (
     # ⇒ ⇒ 进台账（棘轮逐条盯）。
     "/api/v1/psychro/results/{record_id}",
     "/api/v1/filtration/results/{result_id}",
+    # 批 P（2026-12-08）：Merkel 冷却数端点（批 N 新增）⇒ ⇒ 它的 200 用例原先
+    # 走**默认 `client`** ⇒ ⇒ ⇒ 守卫被 mock 成永远 True ⇒ ⇒ ⇒ **恒绿**
+    # ⇒ ⇒ ⇒ 现在换成 `strict_client` + `grant_project` + 一条**无权 ⇒ 404**
+    # + 一条**正向对照（有权 ⇒ 200）** ⇒ ⇒ ⇒ 进台账（棘轮逐条盯）。
+    "/api/v1/cool-tower/merkel",
 )
 
 #: 台账的**下限**（**只增不减**）⇒ ⇒ 防止有人「悄悄把一条从清单里删掉」
@@ -371,7 +376,8 @@ AUDITED_PROJECT_SCOPED_ENDPOINTS: tuple[str, ...] = (
 #:
 #: ⚠️ 2026-11-23（P10-I · T1）：+1（「待我审核」队列进台账）⇒ ⇒ **10 → 11**。
 #: ⚠️ 2026-11-23（P10-I · T2）：+2（404 同形的两族代表）⇒ ⇒ **11 → 13**。
-AUDITED_PROJECT_SCOPED_ENDPOINTS_MIN = 14
+#: ⚠️ 2026-12-08（批 P）：+1（Merkel 端点进台账）⇒ ⇒ **13 → 14**。
+AUDITED_PROJECT_SCOPED_ENDPOINTS_MIN = 15
 
 #: `strict_client` 测试函数数的**下限**（**只增不减**）⇒ ⇒ 防止
 #: ⇒ ⇒ 「把断言一条条删掉」⇒ ⇒ ⇒ 逐条路径检查只看「这个端点**还有没有**断言」
@@ -381,7 +387,9 @@ AUDITED_PROJECT_SCOPED_ENDPOINTS_MIN = 14
 #: ⇒ ⇒ 取**当前实际数** ⇒ ⇒ 删任何一条 ⇒ ⇒ 立刻红。
 #: ⚠️ 2026-11-23（P10-I · T2）：404 同形端到端（**参数化 ⇒ ⇒ 1 个函数**）
 #: ⇒ ⇒ **171 → 172**。
-STRICT_CLIENT_TEST_MIN = 184
+#: ⚠️ 2026-12-08（批 P）：Merkel 端点 3 条用例换 `strict_client` + 新增 2 条
+#: ⇒ ⇒ **214 → 219**（实测）。
+STRICT_CLIENT_TEST_MIN = 219
 #
 # ⚠️ 2026-11-24（P10-J · T2 · TODO-197b）：「打回」的 12 条 ⇒ ⇒ **172 → 184**
 # ⇒ ⇒ 取**当前实际数** ⇒ ⇒ 删任何一条 ⇒ ⇒ 立刻红。
