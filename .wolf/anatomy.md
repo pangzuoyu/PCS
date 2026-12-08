@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T00:26:28.810Z
-> Files: 1761 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T05:11:39.589Z
+> Files: 1770 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -210,6 +210,7 @@
 - `qa-report-pcs-backend-2026-12-08-batch-k.md` — QA 报告 —— 批 K（批 J 残余 7 条） (~1915 tok)
 - `qa-report-pcs-backend-2026-12-08-batch-l.md` — QA 报告 —— 批 L（批 K 残余 4 条：TODO-260 / 261 / 262 / 263） (~1780 tok)
 - `qa-report-pcs-backend-2026-12-08-batch-m.md` — QA 报告 · pcs-backend · **批 M**（2026-12-08） (~1202 tok)
+- `qa-report-pcs-backend-2026-12-08-batch-n.md` — 批 N QA 报告 —— 基准大气压暴露到 API · Merkel 端点接线 · flash helper 平反 (~1400 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -659,7 +660,7 @@
 
 - `admin-guide.md` — PCS 管理员手册 (~2027 tok)
 - `faq.md` — PCS 常见问题（FAQ） (~2101 tok)
-- `user-guide.md` — PCS 用户手册 (~3076 tok)
+- `user-guide.md` — PCS 用户手册 (~3206 tok)
 
 ## docs/p6-gate-reports/
 
@@ -738,6 +739,7 @@
 - `pressure-unit-contract-must-have-one-conversion-source.md` — 压力单位：契约只写在标签上 ⇒ 代码可以各写各的 (~1014 tok)
 - `rename-orm-column-breaks-all-constructor-call-sites.md` — 改 ORM 列名 ⇒ ⇒ ⇒ **全仓「构造点」一起断**（用 AST 找，别用 grep） (~659 tok)
 - `ruff-e501-measures-display-width.md` — ruff E501 按**显示宽度**算，不按字符数 (~374 tok)
+- `zero-caller-helper-may-be-a-frozen-stub.md` — 「零生产调用方」⇒ ⇒ ⇒ **先判死代码还是冻结 stub**，再决定删还是接 (~683 tok)
 
 ## docs/superpowers/plans/
 
@@ -797,6 +799,7 @@
 - `2026-12-08-batch-k-residuals.md` — 批 K —— 解决批 J 残余 7 条（用户 2026-12-08「解决以上部分」） (~1486 tok)
 - `2026-12-08-batch-l-todo-260-263.md` — 批 L —— 批 K 的 4 条残余（TODO-260 / 261 / 262 / 263） (~915 tok)
 - `2026-12-08-batch-m-todo-264-and-3-residuals.md` — 批 M —— 批 L 的 4 条残余（TODO-264 + 遗留 1/2/3） (~1265 tok)
+- `2026-12-08-batch-n-todo-265-266-267.md` — 批 N —— 批 M 的 3 条残余（TODO-265 / 266 / 267） (~1217 tok)
 
 ## docs/superpowers/specs/
 
@@ -1562,6 +1565,7 @@
 - `bedd.py` — BEDD 文档 API（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~863 tok)
 - `change_impact.py` — Change Impact API（Sprint 3 + P9A-4 D3）。 (~3916 tok)
 - `config.py` — Config API — 7 端点（Task 2.8 / P2 Sprint 1.7）。 (~6108 tok)
+- `cool_tower.py` — P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power + (~5271 tok)
 - `cost_est.py` — P6-3 COST_EST API（SPEC §3.2.8 + Task 36）。 (~5955 tok)
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5371 tok)
 - `equip_lib.py` — equip-lib 端点（Task 1.9.5 / P2-EQL-001）。 (~724 tok)
@@ -1658,6 +1662,7 @@
 - `audit.py` — Audit Query Pydantic schemas (F-P2-009 Sprint 3 / Issue 5). (~769 tok)
 - `bedd.py` — BEDD 文档结构（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~2043 tok)
 - `config.py` — Config API request/response schemas（Pydantic v2；Task 2.8）。 (~1079 tok)
+- `cool_tower.py` — COOL_TOWER Pydantic 请求/响应模型。 (~3960 tok)
 - `deliverable_progress.py` — 交付物工作流进度聚合响应（TODO-065 · P9B-2 · T0）。 (~552 tok)
 - `deliverable_write.py` — 交付物写面 schema（P9A B1 `issue` 端点）。 (~1466 tok)
 - `deliverable.py` — 交付物 API schema（P1-7+ D 模块 / P8 前置）。 (~1540 tok)
@@ -1679,7 +1684,7 @@
 - `signature_matrix.py` — 签署矩阵管理面的 schema（TODO-070 · P9A-DLV-011 T3）。 (~1122 tok)
 - `stream_batch.py` — 批量「提交校对」的请求/响应契约（P9B-3b · D1~D6）。 (~814 tok)
 - `stream_review_log.py` — 物流「校核记录」的响应契约（TODO-112 · P9B-4 紧急批次 T6）。 (~194 tok)
-- `stream.py` — P3.2 SIM Stream / StreamStatePoint Pydantic v2 Schema（spec V1.6 §3.2 + §5.3）。 (~5233 tok)
+- `stream.py` — P3.2 SIM Stream / StreamStatePoint Pydantic v2 Schema（spec V1.6 §3.2 + §5.3）。 (~5656 tok)
 - `system_settings.py` — 系统参数（§7.20.1）。 (~428 tok)
 - `util.py` — S1-5b UTIL API schemas。 (~3550 tok)
 - `workspace.py` — Workspace Pydantic schemas（Sprint 1）。 (~711 tok)
@@ -1690,7 +1695,7 @@
 - `admin_user_service.py` — ADMIN 用户管理的**写入层**（SPEC P9A-ADM-002，ADR-0046 §⑤）。 (~681 tok)
 - `advisory_lock.py` — Postgres advisory lock（事务级）防止并发状态转移。 (~1000 tok)
 - `alias_registry.py` — P3.x SIM-30：组分别名注册表（spec §8.3：≥50 项常见别名）。 (~2844 tok)
-- `atmosphere.py` — 项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。 (~2230 tok)
+- `atmosphere.py` — 项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。 (~2315 tok)
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~2918 tok)
@@ -1765,6 +1770,10 @@
 ## pcs-backend/app/services/flare/
 
 - `flare_persist_service.py` — FLARE_SYS FlareSystemResult ORM 落库 service。 (~3029 tok)
+
+## pcs-backend/app/services/flash/
+
+- `saturation_helper.py` — P6-4 Task 4 (C-17) flash 端 saturation 交叉对账 stub（最小实现 / SPEC §3.2.5 §3.9.2）。 (~1402 tok)
 
 ## pcs-backend/app/services/heat/
 
@@ -1923,6 +1932,7 @@
 - `test_change_notice_api.py` — 变更单闭环端点测试（TODO-068 · P9A-DLV-011 T4 · ADR-0002 / ADR-0008）。 (~10097 tok)
 - `test_config_assets_list.py` — `GET /api/v1/config/assets` 列表端点（2026-10-19，TODO-040）。 (~1729 tok)
 - `test_config_role_gates.py` — `config.py` **每一条**角色闸都要有 403 断言（TODO-173）。 (~1585 tok)
+- `test_cool_tower_merkel_api.py` — POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线）。 (~1420 tok)
 - `test_cost_est_project_isolation.py` — `CostEstResult` 的项目隔离 —— P9A-5 Task B（TODO-061）。 (~3042 tok)
 - `test_deliverable_actions.py` — `GET /deliverables/{id}/actions` 测试（P9A B4d）。 (~2733 tok)
 - `test_deliverable_customer_approval_proxy.py` — 代录客户批准端点测试（P9A B3 / SPEC P9A-DLV-008 / ADR-0007）。 (~3977 tok)
@@ -1980,6 +1990,7 @@
 - `test_signature_matrix_api.py` — 签署矩阵管理面端点测试（TODO-070 · P9A-DLV-011 T3）。 (~2526 tok)
 - `test_sim_imports_template_endpoint.py` — P3.x SIM-25：GET /imports/excel/template 模板下载端点测试。 (~1818 tok)
 - `test_status_endpoint.py` — `GET /status` 的守卫（P10-C · T1b · SPEC §7.22）。 (~1183 tok)
+- `test_stream_atmosphere_exposure.py` — 基准大气压快照列**暴露到 API**（批 N · TODO-265）。 (~1754 tok)
 - `test_stream_batch_concurrency_pg.py` — 批量/单条「提交校对」的**真并发**（PG 车道 · P9B-3b · T4）。 (~3466 tok)
 - `test_stream_composition_sum.py` — 物流组成合计校验（SPEC §7.7.2「底部合计校验（100±0.5%）」）。 (~1901 tok)
 - `test_stream_list_filters.py` — 物流列表的四项筛选（SPEC §7.7.1 · P9B-3 · 评审 I-4）。 (~1346 tok)
@@ -2405,6 +2416,7 @@
 - `projects.ts` — 项目 + 我的授权 seed（P10-H · T1 · TODO-194 · 项目选择器的数据源）。 (~518 tok)
 - `results.ts` — 6 类可编辑结果记录的 seed（P9B-1 · SPEC §6.21）。 (~2332 tok)
 - `signFlow.ts` — 签署流程 + ADMIN 的 seed（P9B-2 · T10）。 (~1309 tok)
+- `streams.ts` — Stream seed — 5 条 SIM 物流（QA 11 组件实例化 P1） (~2339 tok)
 
 ## pcs-frontend/src/pages/
 
@@ -2482,7 +2494,7 @@
 ## pcs-frontend/src/pages/sim/
 
 - `StreamDetailPage.tsx` — StreamDetailPage — SIM 物流详情（SPEC §7.7.2 · P9B-3 · T8）。 (~1514 tok)
-- `StreamListPage.tsx` — SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。 (~4983 tok)
+- `StreamListPage.tsx` — SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。 (~5236 tok)
 - `StreamManualWizardPage.tsx` — 物流手动创建向导（SPEC §7.7.3「手工」分支 · P9B-3 · T7）。 (~5750 tok)
 
 ## pcs-frontend/src/pages/sim/hooks/
@@ -2658,7 +2670,7 @@
 
 - `StreamDetailPage.test.tsx` — StreamDetailPage 测试（P45-3-1 / Task 28 下半）。 (~804 tok)
 - `streamDetailTabs.test.tsx` — 物流详情页 7 Tab 测试（SPEC §7.7.2 · P9B-3 · T8）。 (~1641 tok)
-- `StreamListPage.test.tsx` — SIM 物流列表页测试（SPEC §7.7.1 · P9B-3 · T6）。 (~7822 tok)
+- `StreamListPage.test.tsx` — SIM 物流列表页测试（SPEC §7.7.1 · P9B-3 · T6）。 (~8094 tok)
 - `streamManualWizard.test.tsx` — 物流手动创建向导测试（SPEC §7.7.3「手工」分支 · P9B-3 · T7）。 (~2214 tok)
 - `useStreamBatchSubmit.test.ts` — 批次「提交校对」hook 的失败清单语义（P9B-4 · TODO-116）。 (~2399 tok)
 

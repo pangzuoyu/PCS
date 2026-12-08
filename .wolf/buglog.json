@@ -8981,6 +8981,68 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-08T08:28:12.898915+08:00"
+    },
+    {
+      "id": "bug-2317",
+      "timestamp": "2026-12-08T13:12:15.292643+08:00",
+      "error_message": "基准大气压快照列 `streams.atmosphere_pa` / `stream_state_points.atmosphere_pa`（批 M · TODO-264）**只落在数据层** ⇒ ⇒ ⇒ 两个响应 schema（`StreamResponse` / `StreamStatePointResponse`）**都没声明它** ⇒ ⇒ ⇒ **用户看不到每行的基准** ⇒ ⇒ ⇒ 改 BEDD 气压后项目里「两种基准的行」成了**暗事**（每行自解释只在数据层成立 ⇒ 接口层不成立）",
+      "file": "pcs-backend/app/schemas/stream.py",
+      "root_cause": "auditable_data_not_exposed_through_the_api —— 快照列**写了库但没进契约** ⇒ ⇒ ⇒ 「每行自解释」的可审计性**止步于 DB** ⇒ ⇒ ⇒ 契约变更被推迟 ⇒ ⇒ ⇒ 代价落到用户身上（看不到）",
+      "fix": "① `StreamResponse.atmosphere_pa` + `StreamStatePointResponse.atmosphere_pa`（**可选 · 可空** ⇒ 存量 `NULL` 行**不会 500**）⇒ ⚠️ **零业务代码改动**（响应 dict 早就按 ORM 列全量塞了 ⇒ 只要 schema 声明字段就透出）；② 滚契约（`openapi.json` + `openapi-baseline.json` + 前端 `openapi.snapshot.json` / `api.d.ts`）⇒ 裸字段棘轮 **71 ≤ 71**（未增长）；③ 前端物流列表加「**基准 (kPa)**」列（`null` ⇒ 「—」= **未钉死**，**不是**「标准大气压」）+ CSV 导出同列；④ **契约棘轮**（`test_openapi_atmosphere_pa_is_optional_and_nullable`）⇒ 断言字段**不得必填** ⇒ 防止将来有人改成必填 ⇒ **把存量行打死**；⑤ 测试 **+5 例**",
+      "fix_commit": "5faeda5e",
+      "tags": [
+        "atmosphere",
+        "openapi",
+        "contract",
+        "batch-n",
+        "todo-265"
+      ],
+      "related_bugs": [
+        "bug-2314"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T13:12:15.292643+08:00"
+    },
+    {
+      "id": "bug-2318",
+      "timestamp": "2026-12-08T13:12:15.292643+08:00",
+      "error_message": "批 M 落地「写入时钉死基准」后 ⇒ ⇒ ⇒ 改项目 BEDD 气压 ⇒ ⇒ ⇒ 项目内会**同时存在两种基准的行**（老行旧基准 · 新行新基准）⇒ ⇒ ⇒ 条目本身没给裁决 ⇒ ⇒ ⇒ 「每行自解释（可审计）」与「禁止改 BEDD 气压（限制用户）」两条候选**互斥** ⇒ ⇒ ⇒ 不裁决 ⇒ ⇒ ⇒ 语义悬空（用户/开发各自猜）",
+      "file": "pcs-backend/app/services/atmosphere.py",
+      "root_cause": "semantic_choice_left_undecided_in_the_ledger —— 快照语义的**必然结果**被登记成「问题」⇒ ⇒ ⇒ 但它**不是缺陷** ⇒ ⇒ ⇒ 真正的缺陷是**没裁决**（候选② = **限制用户** · 错值永远改不掉 ⇒ ⇒ ⇒ 且有存量后锁死）",
+      "fix": "① **裁决 = 接受并存**（现状即设计 · 每行自解释）⇒ ⇒ ⇒ **不改产品语义** ⇒ ⇒ ⇒ 反向改动（改回候选②）**须先写计划 + 用户批准** ⇒ 本批**不做**；② 「可见性」由 TODO-265 提供 ⇒ ⇒ ⇒ 「两种基准并存」不再是暗事（用户能看出「这行的基准 ≠ 项目当前基准」）；③ `app/services/atmosphere.py` docstring 的「⚠️ 批 M 的残留」段改写为「**已裁决：接受这个语义**」+ 点名反向改动 = 候选② = 限制用户 = 须先写计划 + 用户批准；④ 用户手册加一节「每行基准」",
+      "fix_commit": "5faeda5e",
+      "tags": [
+        "atmosphere",
+        "decision",
+        "semantics",
+        "batch-n",
+        "todo-266"
+      ],
+      "related_bugs": [
+        "bug-2314"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T13:12:15.292643+08:00"
+    },
+    {
+      "id": "bug-2319",
+      "timestamp": "2026-12-08T13:12:15.292643+08:00",
+      "error_message": "台账 TODO-267 写「merkel / flash helpers **零生产调用方** ⇒ 开始清理他们」⇒ ⇒ ⇒ 但**两条说的不是同一件事**：`calc_merkel_kav_l`（批 M 参数化就是为将来接线 ⇒ **该接**）· flash 的 `verify_saturation_w` / `get_golden_saturation_w_kg_kg` / `flash_saturation_water_content`（模块 docstring 明写「**供 psychro 单元测试引用**」+「**接口冻结**（V1.2 D2）」+ **生产路径已有** psychro 自己的 `saturation_water_content_service` ⇒ ⇒ ⇒ **不该接** ⇒ 接了 = **造第二条重复路径**）⇒ ⇒ ⇒ 照台账字面「清理」⇒ ⇒ ⇒ **删掉冻结契约**",
+      "file": "pcs-backend/app/services/flash/saturation_helper.py",
+      "root_cause": "dead_code_assumed_from_caller_count_without_reading_the_module_contract —— 「零调用方」**不能**区分「死代码」与「冻结接口的 stub」⇒ ⇒ ⇒ 台账把它们混成一条 ⇒ ⇒ ⇒ 动手前没读模块 docstring 里的契约声明",
+      "fix": "① **实测平反 flash 三个 helper** ⇒ **不接生产**（生产路径已有 ⇒ 接 stub = 两条路径 ⇒ 将来实现漂移）⇒ 改为在 docstring 里**明确标注**「stub · P6-18 之前 · 无生产调用方是**设计意图**」+ 写明「P6-18 落地完整 flash 算法时**那时才接**（并把本段删掉）」；② ✅ **merkel 真接线**：新增 `POST /api/v1/cool-tower/merkel`（`MerkelRequest` / `MerkelResponse`）⇒ **基准大气压取项目 BEDD 气压**（`resolve_atmosphere_pa`）⇒ 响应回显 `atmosphere_pa` ⇒ ⇒ ⇒ `calc_merkel_kav_l` **有了生产调用方**（ACL 同其它 cool-tower 计算端点 + 项目守卫）；③ 测试 **+5 例**（端点 200 / **非标准基准 ⇒ 结果 ≠ 标准基准结果** / 422 / 401 / 契约里有这个端点）；④ ⚠️ 台账里「Excel 饱和水含量」是**误写**（全仓**没有**饱和水含量的 Excel 导出 ⇒ 只有 heat 的 HTRI Excel 解析）⇒ 不追 ⇒ 附带登记 TODO-268（psychro 饱和水含量端点/页面**不接项目 BEDD 基准**）",
+      "fix_commit": "5faeda5e",
+      "tags": [
+        "dead-code",
+        "frozen-interface",
+        "merkel",
+        "flash",
+        "batch-n",
+        "todo-267"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T13:12:15.292643+08:00"
     }
   ]
 }
