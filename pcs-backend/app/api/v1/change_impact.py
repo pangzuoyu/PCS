@@ -304,17 +304,28 @@ async def confirm_recalc(
             note=f"record_type {record_type} not in CIA scope",
         )
     # BLOCKER-3 P7-7+: 拉 PipingResult 拿 project_id, 验证 actor 访问权
+    # ⚠️ **2026-12-09 · 批 S1 · TODO-128**：此前是 `if pre_record is not None:`
+    # ⇒ ⇒ ⇒ **记录不存在时守卫整个不跑** ⇒ ⇒ ⇒ 端点照样 200 ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ 而它随后跑的是**全局** CIA 扫描（`engine.scan_stale()`）
+    # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **越权用户能触发别人项目的 STALE 标记** ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ 现在「记录不存在」⇒ ⇒ ⇒ **404**（与 `confirm` / `manual-adjust`
+    # ⇒ ⇒ ⇒ 同一口径：`_load_record` 找不到就是 404）。
     from sqlalchemy import select as _sa_select
 
     from app.models.calc import PipingResult
     pre_record = (await session.execute(
         _sa_select(PipingResult).where(PipingResult.pipe_id == record_id)
     )).scalar_one_or_none()
-    if pre_record is not None:
-        await check_record_access_or_404(
-            session, user_id=user.user_id, record=pre_record,
-            actor_roles=user.roles,
-        )
+    if pre_record is None:
+        raise HTTPException(status_code=404, detail=f"{record_type} not found")
+    await check_record_access_or_404(
+        session, user_id=user.user_id, record=pre_record,
+        actor_roles=user.roles,
+        # ⚠️ **逐字同形**（TODO-187b）—— 上面那条「记录不存在」的 404 是
+        # ⇒ ⇒ `f"{record_type} not found"` ⇒ ⇒ ⇒ 守卫必须**同一句**
+        # ⇒ ⇒ ⇒ 否则无权者能靠文案**枚举出记录是否存在**。
+        not_found_message=f"{record_type} not found",
+    )
     # 拉取最新 lineage + current hash
     tracker = LineageTracker(session)
     latest = await tracker.latest(record_type=record_type, record_id=record_id)

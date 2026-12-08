@@ -47,6 +47,7 @@ from app.schemas.util import (
     UtilSummaryResponse,
     UtilWaterBalanceResponse,
 )
+from app.services.user_project_service import UserProjectService
 from app.services.util import persist_service, summary_service
 from app.services.util.category_map import (
     UtilityCategory,
@@ -75,6 +76,21 @@ def _to_response(record) -> UtilResultsResponse:
     )
 
 
+async def _authorized_project_ids(
+    db: AsyncSession, user: _Actor
+) -> set[uuid.UUID] | None:
+    """**我被授权的项目集合**（`None` = 不限 ⇒ SYSTEM_ADMIN 全局 bypass）。
+
+    ⚠️ 用途：任何「**不传项目号就取一条/一批**」的查询都**必须**用它限死
+    ⇒ ⇒ ⇒ 否则就是**跨项目读**（2026-12-09 · 批 S1 · TODO-128 实测：
+    ⇒ ⇒ ⇒ `GET /util/results` 此前正是这个形状）。
+    """
+    if "SYSTEM_ADMIN" in user.roles:
+        return None
+    grants = await UserProjectService.list_user_projects(db, user_id=user.user_id)
+    return {g.project_id for g in grants}
+
+
 @router.get("/results", response_model=list[UtilResultsResponse])
 async def list_util_results(
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -84,18 +100,40 @@ async def list_util_results(
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
 ) -> list[UtilResultsResponse]:
-    """按过滤条件分页查询 UtilResults。"""
+    """按过滤条件分页查询 UtilResults。
+
+    ⚠️ **项目授权**（2026-12-09 · 批 S1 · TODO-128）：本端点此前
+    ⇒ ⇒ ⇒ **守卫是「条件」的**（`if project_id is not None`）⇒ ⇒ ⇒ **不传
+    ⇒ ⇒ ⇒ `project_id` 时守卫根本不跑** ⇒ ⇒ ⇒ 而 service 层的过滤也是
+    ⇒ ⇒ ⇒ 「传了才按项目过滤」⇒ ⇒ ⇒ **不传 = 全表返回** ⇒ ⇒ ⇒ **跨项目读**
+    ⇒ ⇒ ⇒ （与 TODO-179 / TODO-186 / `equipment-list` 同族）。
+
+    ⇒ ⇒ 现在与 `GET /equipment-list` **同一口径**：
+
+    - **传了 `project_id`** ⇒ 该项目必须对我**有授权** ⇒ 否则 **404**
+    - **没传** ⇒ 只返回**我有授权的项目**的记录（`user_projects` 有效行）
+      ⇒ SYSTEM_ADMIN 全局 bypass（看得到全部）
+    """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     actor_roles_list = list(user.roles)
+    # ⚠️ **「我被授权的项目」集合** —— 不传 `project_id` 时用它把结果**限死**
+    #    在我的项目内（否则 = 跨项目读）。
+    authorized_project_ids: set[uuid.UUID] | None = None
     if project_id is not None:
         await check_project_access_or_404(
             db, user_id=user.user_id, project_id=project_id,
             actor_roles=actor_roles_list,
         )
+    elif "SYSTEM_ADMIN" not in actor_roles_list:
+        authorized_project_ids = await _authorized_project_ids(db, user)
+        if not authorized_project_ids:
+            # ⚠️ **一条授权都没有** ⇒ ⇒ 不查库，直接空（省一次全表扫描）
+            return []
     rows, _total = await persist_service.list_util_results(
         db,
         project_id=project_id,
         workspace_id=workspace_id,
+        authorized_project_ids=authorized_project_ids,
         limit=limit,
         offset=offset,
     )
@@ -207,8 +245,12 @@ async def get_util_summary(
             )
     else:
         # 默认最新一条（按 util_result_id DESC）
+        # ⚠️ **必须限死在我被授权的项目内**（2026-12-09 · 批 S1 · TODO-128）：
+        # 不限 ⇒ ⇒ ⇒ 取的是**全局**最新一条 ⇒ ⇒ ⇒ 别人的项目 ⇒ ⇒ ⇒
+        # ⇒ ⇒ ⇒ 守卫随即 404 ⇒ ⇒ ⇒ 「我有项目却拿不到汇总」。
         rows, _ = await persist_service.list_util_results(
-            db, limit=1, offset=0
+            db, limit=1, offset=0,
+            authorized_project_ids=await _authorized_project_ids(db, user),
         )
         if not rows:
             raise HTTPException(
@@ -246,7 +288,11 @@ async def get_util_energy_consumption(
         if record is None:
             raise HTTPException(status_code=404, detail="UtilResults not found")
     else:
-        rows, _ = await persist_service.list_util_results(db, limit=1, offset=0)
+        # ⚠️ **限死在我被授权的项目内**（2026-12-09 · 批 S1 · TODO-128）
+        rows, _ = await persist_service.list_util_results(
+            db, limit=1, offset=0,
+            authorized_project_ids=await _authorized_project_ids(db, user),
+        )
         if not rows:
             raise HTTPException(status_code=404, detail="No UtilResults")
         record = rows[0]
@@ -290,7 +336,11 @@ async def get_util_water_balance(
         if record is None:
             raise HTTPException(status_code=404, detail="UtilResults not found")
     else:
-        rows, _ = await persist_service.list_util_results(db, limit=1, offset=0)
+        # ⚠️ **限死在我被授权的项目内**（2026-12-09 · 批 S1 · TODO-128）
+        rows, _ = await persist_service.list_util_results(
+            db, limit=1, offset=0,
+            authorized_project_ids=await _authorized_project_ids(db, user),
+        )
         if not rows:
             raise HTTPException(status_code=404, detail="No UtilResults")
         record = rows[0]

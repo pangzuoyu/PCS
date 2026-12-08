@@ -23,7 +23,7 @@
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（55 条）⇒ ⇒ **已关闭**的 190 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（57 条）⇒ ⇒ **已关闭**的 190 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -82,6 +82,8 @@
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈44k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈20k token |
 | `TODO-271` | 🟡 | `merkel_integral`（Merkel 积分）**仍无落库路径**（页面只算不落库 ⇒ 积分字段仍是手填）|
+| `TODO-272` | 🟡 | `POST /cv/calculate` 对**缺省** `SG` / `dP_bar` 抛 `TypeError` ⇒ ⇒ ⇒ **500**（批 S1 守卫矩阵实测发现）|
+| `TODO-273` | 🟡 | 审计工具**看不见跨模块 service 层的守卫** ⇒ ⇒ ⇒ `report-builder` 的 4 个端点被误判 `role_only`（批 S1 实测）|
 
 
 
@@ -909,6 +911,46 @@ fixture 把 `UserProjectService.check_user_project_access` **mock 成永远 True
 ⇒ ⇒ ⇒ **旧测试文件实测在「去掉守卫」时 5/5 全绿** ⇒ ⇒ ⇒ 证实原先恒绿。
 ⚠️ **本条（TODO-128）本身仍开着** —— 只销掉**这一个**实例 ⇒ ⇒ ⇒ 其余端点**仍未审**。
 
+### ✅ **2026-12-09 · 批 S1：request-pid 那一半已覆盖**（本条**仍开着** ⇒ 剩 S2+）
+
+**交付**：`tests/api/v1/test_guard_matrix_strict.py`（**泛型守卫矩阵** · 端点集合
+**从审计脚本 + `docs/openapi.json` 自动派生** ⇒ ⇒ ⇒ **新端点自动进矩阵**）
+
+| 项 | 实测（2026-12-09）|
+|---|---|
+| 带项目守卫的端点（审计工具口径）| **185**（修工具前 **126** ⇒ ⇒ ⇒ 工具本身有 **3 条盲区**）|
+| **S1 · request-pid**（请求带 `project_id` ⇒ ⇒ ⇒ 守卫判据完全由请求决定）| **105** ⇒ ⇒ ⇒ **逐条断**（无权 ⇒ 404 + 正向对照）|
+| **S2 · record-scoped**（项目从**记录**反查 ⇒ ⇒ ⇒ 无权 404 与「记录不存在」404 **逐字同形** ⇒ ⇒ ⇒ 测了等于没测）| **80** ⇒ ⇒ ⇒ **登记 + 棘轮**（只许减不许增）⇒ 批 S2 逐模块补种子 |
+| 正向对照通过（有权 ⇒ 非守卫 404）| **73** ⇒ ⇒ ⇒ 棘轮**只许增不减** |
+| 显式暂缓清单（**带原因**，不许静默跳过）| 无权 ⇒ 404：**7**（multipart 3 + 仅 SYSTEM_ADMIN 4）· 正向对照：**26**（需领域种子 25 + 引擎 500 一条）|
+
+⚠️ **两条断言缺一不可**：只测「无权 ⇒ 404」的话 ⇒ ⇒ ⇒「**永远拒绝**」的端点
+也能过 ⇒ ⇒ ⇒ ⇒ ⇒ 所以每条端点还有一条**正向对照**（有权 ⇒ 不是 404）。
+
+⚠️ **实测踩到的三个坑**（都写进文件头当纪律）：
+① **`client` fixture 把守卫 mock 成永远 True** ⇒ ⇒ 越权断言**恒绿** ⇒ 必须 `strict_client`；
+② **角色闸在项目守卫之前** ⇒ ⇒ 用 `DESIGNER` 打只放行 `APPROVER` 的端点 ⇒ ⇒ **403 盖住 404**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 矩阵改为**运行时探测**角色（静态 `require_roles` 抽取**不够用** ——
+仓里有 `require_roles(actor, *_roles_for(StateTransition.X))` 这种**间接**写法）；
+③ **SYSTEM_ADMIN 会 bypass 项目守卫** ⇒ ⇒ ⇒ 兜底角色**绝不能**是它。
+
+**顺带查出的 4 个真缺陷**（都已修）：`GET /util/results` **跨项目读** ·
+三个「取全局最新一条」的 util 端点 ⇒ ⇒ ⇒ **越权用户拿不到自己的汇总** ·
+`confirm_recalc` 的**守卫在记录不存在时整个不跑** ⇒ ⇒ ⇒ 端点照样 200 ⇒ ⇒ ⇒
+而它随后跑的是**全局** CIA 扫描 ⇒ ⇒ ⇒ **越权用户能触发别人项目的 STALE 标记** ·
+`source_aggregator` 读错 ORM 列名 ⇒ ⇒ ⇒ `POST /util/aggregate` **恒 500**。
+
+**棘轮**（新）：① 有守卫的端点**必须**落在 S1 矩阵 ∪ S2 台账 ∪ **显式豁免清单**
+⇒ ⇒ ⇒ **新端点不登记就红**（merkel 就是这样漏掉的）② 台账 `AUDITED_PROJECT_SCOPED_ENDPOINTS`
+下限 **15 → 19**（= 实际条数 ⇒ ⇒ ⇒ 此前**可静默删 4 条**）③ 人工台账 ↔ 矩阵的**漂移闸**
+（差集每条**带理由** + **自证**「差集里的端点确实没有端点级守卫」）
+④ `strict_client` 的 **URL 扫描扩到 `@pytest.mark.parametrize` 参数表**
+（⚠️ 只算「**这个 strict_client 测试自己用到的**」那张表 ⇒ ⇒ ⇒ 否则同文件别的测试的 URL
+会被误算成它的覆盖 ⇒ ⇒ ⇒ **棘轮变空转** ⇒ ⇒ ⇒ 空转的棘轮＝没有棘轮）。
+
+⚠️ **本条（TODO-128）仍开着** —— S1 只覆盖了 **105 / 185** ⇒ ⇒ ⇒
+**80 个 record-scoped 端点**归**批 S2+**（各自需 ORM 种子）。
+
 ## TODO-129: 物流面**之外**的模块守卫覆盖审计 🟡
 
 **现状**（2026-11-09 · P9B-4 紧急批次只扫了物流面）：
@@ -936,6 +978,32 @@ fixture 把 `UserProjectService.check_user_project_access` **mock 成永远 True
 ⇒ ⇒ ⇒ ⇒ ⇒ 脚本的 docstring 明写「候选缺口 ≠ 真缺口」）⇒ ⇒ ⇒ ⇒ **仍是大工作量**
 ⇒ ⇒ ⇒ ⇒ ⇒ 与 TODO-128（`strict_client`）**一起做才有效**。
 **归属**：独立技术债。
+
+### ✅ **2026-12-09 · 批 S1：审计工具的 3 条盲区已修**（本条**仍开着** ⇒ 剩「判 role_only 候选」）
+
+**实测**：台账说「守卫端点 129」⇒ ⇒ ⇒ **工具只认得 126** ⇒ ⇒ ⇒ **3 条盲区**：
+
+| # | 盲区 | 修法 | 实测 |
+|---|---|---|---|
+| 1 | `AUTHZ_GUARDS` **不认** `check_record_access_or_404`（它内部直接委托 `check_project_access_or_404` ⇒ ⇒ ⇒ 是项目授权闸的等价物）| 登记进 `AUTHZ_GUARDS` | `records_actions` 的 **13** 个写端点从 `role_only` 变成 `authz` |
+| 2 | **不认经本地 helper 的间接守卫**（`_local_calls()` 只记录名字 ⇒ ⇒ ⇒ **从不解析它的体**）| `_resolve_local_guards`（**递归**）| `records_actions` 13 + `supplier` 6 ⇒ ⇒ ⇒ 全部变 `authz` |
+| 3 | **条件守卫**（在 `if` / `try` / `for` 分支里跑的守卫）与无条件守卫**混在一起** | 拆成 `conditional_guards` 字段（`state` 仍是 `authz`）| 12 个端点可区分 |
+
+⇒ ⇒ ⇒ 守卫端点 **126 → 185**（+59）⇒ ⇒ ⇒ ⚠️ **台账的「129」不可信**（见计划里的实测表）。
+
+**新增字段**（各有守卫测试钉住）：`indirect_guards` · `conditional_guards` · `required_roles`
+⇒ ⇒ ⇒ `required_roles` 是**矩阵**能挑对角色的前提（角色闸在项目守卫之前 ⇒ ⇒ ⇒
+挑错角色 ⇒ ⇒ ⇒ 403 盖住 404 ⇒ ⇒ ⇒ 越权断言变 no-op）。
+
+⚠️ **仍然存在的盲区** ⇒ ⇒ ⇒ **TODO-273**：**跨模块 service 层**的守卫看不见
+⇒ ⇒ ⇒ `report-builder` 的 3 个写端点被误判 `role_only`（守卫在
+`definition_service.create` / `.publish` / `.reject` 里）⇒ ⇒ ⇒
+批 S1 用**显式差集清单**把它们记下来 ⇒ ⇒ ⇒ 而不是让它们静默掉出覆盖范围。
+
+⚠️ **本条仍开着** ⇒ ⇒ ⇒ 「逐个判 `role_only` / `none` 是不是真缺口」**没做完**
+⇒ ⇒ ⇒ 329 个端点里现在 **185** 个是 `authz` ⇒ ⇒ ⇒ 余下 **144** 个
+（`role_only` 139 + `none` 5）**仍需逐个判**（守卫可能在 service 层 ⇒ ⇒ ⇒
+脚本的 docstring 明写「候选缺口 ≠ 真缺口」）。
 
 **T0-A 快照结果**（2026-11-10 · P9B-4 开工前实测 · 关键词
 `check_project_access_or_404` / `check_record_access_or_404` / `has_project_access`）：
@@ -1815,6 +1883,62 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 ③ 把手填路径改成「先算后填」或直接禁用手填（**需裁决**）。
 
 **归属**：**待用户裁决**（本条**只登记**，不动手）
+
+---
+
+## 🟡 批 S1（2026-12-09）登记
+
+### TODO-272: `POST /cv/calculate` 对**缺省** `SG` / `dP_bar` 抛 `TypeError` ⇒ ⇒ ⇒ **500** 🟡
+
+**来源**：2026-12-09 · 批 S1 的守卫矩阵**正向对照**探测时撞到（`cv_engine.py:107`）。
+
+**现状（实测）**：守卫矩阵要发一个「最小合法请求」⇒ ⇒ ⇒ `cv/calculate` 的
+请求体里 `SG` / `dP_bar` 是**可选**的 ⇒ ⇒ ⇒ 缺省时 `cv_engine` 直接
+`TypeError` ⇒ ⇒ ⇒ 端点 **500**（不是 422）。
+
+⚠️ **为什么它没被现有测试抓到**：现有 `cv` 测试**都**传了这两个字段
+⇒ ⇒ ⇒ 缺省路径**无人走** ⇒ ⇒ ⇒ 「500」是**真缺陷**而不是测试造错。
+
+**要做的**：① `cv_engine` 对缺省 `SG` / `dP_bar` 给出**用户可读的 422**
+（带字段名与缺省含义）⇒ 而不是 `TypeError` ⇒ 500；
+② 补一条**缺省用例**（端到端 ⇒ 断言 422 且**不含** traceback 形状）；
+③ 复核其它**纯计算**端点有没有同族（缺省 ⇒ 500）——
+矩阵的 `DEFERRED_POSITIVE` 里**还有**若干条同族待查。
+
+**归属**：独立小批（**不动**守卫矩阵的实现）
+
+### TODO-273: 审计工具**看不见跨模块 service 层的守卫** ⇒ ⇒ ⇒ `report-builder` 的 4 个端点被误判 `role_only` 🟡
+
+**来源**：2026-12-09 · 批 S1 的「台账 ↔ 矩阵」漂移闸撞到。
+
+**现状（实测）**：`scripts/audit_list_endpoints.py` 只解析**同模块**的本地 helper
+（`app/api/v1/<mod>.py` 里的 `_load_record` / `_load_equipment` 那种）
+⇒ ⇒ ⇒ **跨模块**的 service 层守卫（`app/services/report/definition_service.py`
+里的 `require_project_access_or_404`）**看不见** ⇒ ⇒ ⇒
+
+| 端点 | 守卫实际在哪 | 端点表判成 |
+|---|---|---|
+| `POST /report-builder/definitions` | `definition_service.create` | `role_only` |
+| `POST /report-builder/definitions/{def_id}/publish` | `definition_service.publish` | `role_only` |
+| `POST /report-builder/definitions/{def_id}/reject` | `definition_service.reject` | `role_only` |
+| `GET /report-builder/definitions` · `…/pending-review` | **按项目过滤**（不是 404 守卫）| `role_only`（**判对了**）|
+
+⚠️ 这**不是**「守卫缺失」⇒ ⇒ ⇒ 这 4 个端点**已有** `strict_client` 断言
+（在 `AUDITED_PROJECT_SCOPED_ENDPOINTS` 台账里）⇒ ⇒ ⇒ 但它们**进不了**
+「404 守卫矩阵」（矩阵的端点集合来自审计工具的 `state == "authz"`）
+⇒ ⇒ ⇒ 批 S1 用一份**显式差集清单**（`LEDGER_ONLY_ENDPOINTS` · 每条带理由）
+把它们**显式记下来** ⇒ ⇒ ⇒ 而不是让它们**静默掉出**覆盖范围。
+
+**要做的**：① 给审计工具加**跨模块 service 层解析**（按「端点调的方法名」
+在 `app/services/**` 里找同名方法 ⇒ ⇒ ⇒ 合并它的守卫）
+⇒ ⇒ ⇒ ⚠️ **风险**：同名方法在多个 service 里都有 ⇒ ⇒ ⇒ **假阳性**
+⇒ ⇒ ⇒ 必须**只合并唯一命中**的（重名就不合并 ⇒ ⇒ 保守）;
+② 合并后 `report-builder` 的 3 个写端点进 `authz` ⇒ ⇒ ⇒ 进矩阵
+⇒ ⇒ ⇒ 它们的正向对照要**先**造出可跑的请求;
+③ `GET /report-builder/definitions` · `pending-review` 是**过滤**语义
+⇒ ⇒ ⇒ **不进**矩阵（矩阵只收 404 守卫）⇒ ⇒ ⇒ 留在差集清单里。
+
+**归属**：**TODO-129 的残余**（⇒ ⇒ ⇒ 归到 TODO-129 下做 ⇒ 不另立批）
 
 ---
 

@@ -272,3 +272,224 @@ def test_type_guards_are_collected_from_the_endpoint_body() -> None:
     assert with_type, (
         "端点表里一个类型闸都收不到 ⇒ ⇒ `interesting` 漏了 TYPE_GUARDS"
     )
+
+
+# ---------------------------------------------------------------------------
+# ⚠️ **2026-12-09 · 批 S1（TODO-128）** —— 审计工具的**两条盲区**
+# ---------------------------------------------------------------------------
+
+
+def test_record_guard_counts_as_project_authorization() -> None:
+    """⚠️⚠️ **按记录判归属的守卫也是项目授权闸**（批 S1 · TODO-128）。
+
+    ⇒ ⇒ `check_record_access_or_404` 内部**直接委托**
+    ⇒ ⇒ ⇒ `check_project_access_or_404` ⇒ ⇒ ⇒ 它**是**项目授权闸的等价物。
+
+    ⇒ ⇒ 此前 `AUTHZ_GUARDS` **不含**它 ⇒ ⇒ ⇒ 端点表把「按记录判归属」的
+    ⇒ ⇒ ⇒ 端点判成「**无项目守卫**」⇒ ⇒ ⇒ **假阴性** ⇒ ⇒ ⇒ 审计结论说
+    ⇒ ⇒ ⇒ 「未审即没问题」⇒ ⇒ ⇒ 而这些端点**恰恰是有守卫的**。
+    """
+    assert classify(["check_record_access_or_404"]) == "authz"
+
+
+def test_indirect_guard_through_a_local_helper_is_found(api_dir: Path) -> None:
+    """⚠️⚠️ **守卫藏在本地 helper 里**也算「这个端点有守卫」（批 S1）。
+
+    ⇒ ⇒ 此前 `_local_calls()` 只**记录**本地 helper 的名字 ⇒ ⇒ **从不解析它的体**
+    ⇒ ⇒ ⇒ 「守卫藏在 helper 里」的端点被判成「**无守卫**」⇒ ⇒ ⇒ **假阴性**。
+
+    ⇒ ⇒ 真实形状：`records_actions.py` 的 13 个写端点都调本地 `load_record`
+    ⇒ ⇒ ⇒ 而守卫在 `load_record` **里面**。
+    """
+    src = SYNTHETIC + '''
+
+async def _load_record(record_id: str):
+    check_record_access_or_404(record_id)
+    return {}
+
+
+@router.get("/indirect")
+async def indirect(record_id: str):
+    await _load_record(record_id)
+    return {}
+'''
+    (api_dir / "demo4.py").write_text(src, encoding="utf-8")
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir)}
+    row = by_func["indirect"]
+    assert row["state"] == "authz", (
+        f"守卫藏在本地 helper 里却判成 {row['state']} ⇒ ⇒ 假阴性"
+    )
+    assert "check_record_access_or_404" in row["indirect_guards"], (
+        "间接守卫没被记进 `indirect_guards` ⇒ ⇒ 审计者看不出它是「间接」的"
+    )
+
+
+def test_indirect_guard_is_resolved_transitively(api_dir: Path) -> None:
+    """⚠️⚠️ **间接守卫要能递归解析**（批 S1）—— A 调 B 调守卫。
+
+    ⇒ ⇒ 只解析**一层** ⇒ ⇒ 「helper 套 helper」的端点仍然看不见守卫
+    ⇒ ⇒ ⇒ 剩下的还是假阴性。
+    """
+    src = SYNTHETIC + '''
+
+async def _inner(record_id: str):
+    check_project_access_or_404(record_id)
+
+
+async def _outer(record_id: str):
+    await _inner(record_id)
+
+
+@router.get("/deep")
+async def deep(record_id: str):
+    await _outer(record_id)
+    return {}
+'''
+    (api_dir / "demo5.py").write_text(src, encoding="utf-8")
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir)}
+    assert by_func["deep"]["state"] == "authz", "递归一层的间接守卫没认出来"
+    assert "check_project_access_or_404" in by_func["deep"]["indirect_guards"]
+
+
+def test_records_actions_module_is_reported_as_authorized() -> None:
+    """⚠️⚠️ **真模块回归**：`records_actions` 的 13 个写端点**有**项目守卫。
+
+    ⇒ ⇒ 它们的守卫在**本地 helper `load_record`** 里 ⇒ ⇒ ⇒ 修之前
+    ⇒ ⇒ ⇒ 13 条全被判成 `role_only` ⇒ ⇒ ⇒ 「有守卫却查不到」。
+    """
+    rows = [r for r in enumerate_endpoints() if r["module"] == "records_actions"]
+    assert rows, "records_actions 模块没被枚举到"
+    not_authz = [
+        (r["func"], r["guards"], r["state"]) for r in rows if r["state"] != "authz"
+    ]
+    assert not not_authz, f"records_actions 里有端点没被认成 authz：{not_authz}"
+
+
+def test_supplier_module_is_reported_as_authorized() -> None:
+    """⚠️⚠️ **真模块回归**：`supplier` 的 6 个端点走本地 `_load_equipment`。
+
+    ⇒ ⇒ 守卫在 `_load_equipment` 里（它按**设备的 project**判归属）
+    ⇒ ⇒ ⇒ 修之前 6 条全被判成 `role_only`。
+    """
+    rows = [r for r in enumerate_endpoints() if r["module"] == "supplier"]
+    assert rows, "supplier 模块没被枚举到"
+    not_authz = [(r["func"], r["state"]) for r in rows if r["state"] != "authz"]
+    assert not not_authz, f"supplier 里有端点没被认成 authz：{not_authz}"
+
+
+def test_indirect_guards_do_not_invent_guards(api_dir: Path) -> None:
+    """⚠️ **间接解析不许凭空造守卫**（批 S1）—— 「没守卫」就还是没守卫。
+
+    ⇒ ⇒ 解析本地 helper 时若把**任意**调用都当成守卫 ⇒ ⇒ ⇒ 「无守卫」端点
+    ⇒ ⇒ ⇒ 全被翻成 `authz` ⇒ ⇒ ⇒ **假阳性** ⇒ ⇒ ⇒ 审计结论反过来也错。
+    """
+    src = SYNTHETIC + '''
+
+async def _helper(x: str):
+    return await db.execute(x)
+
+
+@router.get("/plain")
+async def plain(x: str):
+    await _helper(x)
+    return {}
+'''
+    (api_dir / "demo6.py").write_text(src, encoding="utf-8")
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir)}
+    assert by_func["plain"]["state"] == "none", "本地 helper 不含守卫 ⇒ ⇒ 不许翻成 authz"
+    assert by_func["plain"]["indirect_guards"] == []
+
+
+# ---------------------------------------------------------------------------
+# 批 S1 · TODO-128：`required_roles` / `conditional_guards` 两个新字段
+# ---------------------------------------------------------------------------
+
+
+def test_required_roles_are_extracted(api_dir: Path) -> None:
+    """⚠️ **角色闸要能被读出来**（批 S1）。
+
+    ⇒ ⇒ 守卫矩阵要发请求 ⇒ ⇒ ⇒ 必须知道「这个端点的角色闸放行哪些角色」
+    ⇒ ⇒ ⇒ 否则用 `DESIGNER` 打一个只放行 `APPROVER` 的端点
+    ⇒ ⇒ ⇒ **403** ⇒ ⇒ ⇒ **盖住了**项目守卫的 404 ⇒ ⇒ ⇒ 越权断言变 no-op。
+    """
+    src = SYNTHETIC + '''
+
+@router.post("/roles")
+async def roles(user=Depends(current_actor)):
+    require_roles(user, "APPROVER", "REVIEWER")
+    require_roles(user, "APPROVER")
+    return {}
+'''
+    (api_dir / "demo7.py").write_text(src, encoding="utf-8")
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir)}
+    assert by_func["roles"]["required_roles"] == ["APPROVER", "REVIEWER"], (
+        "角色闸没被抽出来 ⇒ ⇒ ⇒ 守卫矩阵会挑错角色 ⇒ ⇒ ⇒ 403 盖住 404"
+    )
+
+
+def test_required_roles_are_empty_without_a_role_gate(api_dir: Path) -> None:
+    """⚠️ **没有角色闸 ⇒ ⇒ `required_roles` 是空列表**（不是 `None`、不是猜的）。"""
+    rows = enumerate_endpoints(api_dir)
+    by_func = {r["func"]: r for r in rows}
+    assert by_func["get_thing"]["required_roles"] == []
+    assert by_func["get_thing_ro"]["required_roles"] == []
+
+
+def test_required_roles_cannot_resolve_indirect_role_expressions() -> None:
+    """⚠️ **间接角色表达式抽不出来 ⇒ ⇒ 老实承认抽不出来**（别瞎猜）。
+
+    ⇒ ⇒ 真实形状：`records_actions.py` 里
+    ⇒ ⇒ ⇒ `require_roles(actor, *_roles_for(StateTransition.X))`
+    ⇒ ⇒ ⇒ 角色是**算出来的** ⇒ ⇒ ⇒ AST 抽不出 ⇒ ⇒ ⇒ 返回 `[]`
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **守卫矩阵因此改用运行时探测**（发几个角色试试）
+    ⇒ ⇒ ⇒ ⇒⇒ ⇒ 而不是**假装**抽出来了。
+    """
+    import ast
+
+    from scripts.audit_list_endpoints import required_roles
+
+    src = '''
+def _roles_for(transition):
+    return ("APPROVER", "SYSTEM_ADMIN")
+
+
+async def endpoint(actor):
+    require_roles(actor, *_roles_for(StateTransition.X))
+'''
+    tree = ast.parse(src)
+    func = tree.body[-1]
+    assert required_roles(func) == [], (
+        "间接角色表达式被『猜』成了具体角色 ⇒ ⇒ ⇒ 会挑错角色 ⇒ ⇒ ⇒ 403 盖住 404"
+    )
+
+
+def test_conditional_guards_are_reported_separately(api_dir: Path) -> None:
+    """⚠️ **条件守卫要与无条件守卫分开报**（批 S1）。
+
+    ⇒ ⇒ 「守卫在 `if` 分支里」⇒ ⇒ ⇒ 它**不是**「端点一进来就一定触发」
+    ⇒ ⇒ ⇒ 审计者要能看见这个区别（否则会以为「守卫必跑」）
+    ⇒ ⇒ ⇒ 但**它仍然是守卫** ⇒ ⇒ ⇒ `state` 仍应是 `authz`。
+    """
+    src = SYNTHETIC + '''
+
+@router.get("/cond")
+async def cond(project_id: str):
+    if project_id:
+        await check_project_access_or_404(project_id)
+    return {}
+'''
+    (api_dir / "demo8.py").write_text(src, encoding="utf-8")
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir)}
+    row = by_func["cond"]
+    assert row["state"] == "authz", "条件守卫也是项目守卫 ⇒ ⇒ state 应是 authz"
+    assert "check_project_access_or_404" in row["conditional_guards"], (
+        "条件守卫没被记进 `conditional_guards` ⇒ ⇒ ⇒ 审计者看不出它是条件跑的"
+    )
+
+
+def test_unconditional_guards_are_not_reported_as_conditional(api_dir: Path) -> None:
+    """⚠️ **无条件守卫不许混进 `conditional_guards`**（否则两个字段都不可信）。"""
+    rows = {r["func"]: r for r in enumerate_endpoints(api_dir)}
+    row = rows["get_thing_ro"]
+    assert row["conditional_guards"] == []
+    assert "check_project_access_or_404" in row["guards"]

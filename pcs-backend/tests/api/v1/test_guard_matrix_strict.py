@@ -1,0 +1,876 @@
+"""**泛型守卫矩阵**（批 S1 · TODO-128）。
+
+## 它替代什么
+
+此前「哪些端点有项目守卫」只有**一张人工台账**（`AUDITED_PROJECT_SCOPED_ENDPOINTS`
+19 条）⇒ ⇒ ⇒ **新端点不登记就没人知道**（merkel 就是这样漏掉的）。
+
+⇒ ⇒ 本文件把「**每个带项目守卫的端点 ⇒ 无权时必须 404**」做成
+⇒ ⇒ **数据驱动的矩阵**（端点集合来自 `docs/openapi.json` + 审计脚本）
+⇒ ⇒ ⇒ **新端点自动进矩阵** ⇒ ⇒ ⇒ 漏不掉。
+
+## 两条断言（缺一不可）
+
+1. **无权 ⇒ 404**（与「不存在」逐字同形 ⇒ 枚举不出项目/记录）
+2. **有权 ⇒ 不是守卫的 404**（**正向对照**）—— ⚠️ **只测第 1 条的话，
+   「永远拒绝」的端点也能过** ⇒ ⇒ ⇒ 第 2 条是第 1 条的**牙齿**。
+
+## 作用域分两个圈（这是本文件最重要的设计）
+
+- **S1 · request-pid** —— **请求里带 `project_id`**（path / query / body）
+  ⇒ ⇒ ⇒ 守卫的判据**完全由请求决定** ⇒ ⇒ ⇒ 造个「别人的项目」就能断
+  ⇒ ⇒ ⇒ 本批：**全部断言**（无权 404 + 正向对照）
+- **S2 · record-scoped** —— 请求里**没有** `project_id`
+  ⇒ ⇒ ⇒ 项目是从**记录**里反查的 ⇒ ⇒ ⇒ 断「无权 ⇒ 404」得先造一条
+  ⇒ ⇒ ⇒ **别人项目的记录** ⇒ ⇒ ⇒ 否则 404 是「记录不存在」而不是「守卫拒绝」
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **测了等于没测**
+  ⇒ ⇒ ⇒ 本批：**登记 + 棘轮**（不许静默消失）⇒ 批 S2 逐模块补种子
+
+⚠️ **为什么 S2 不硬测**：bug-2198 —— 守卫的 404 与「记录不存在」的 404
+⇒ ⇒ ⇒ **逐字同形** ⇒ ⇒ ⇒ 只看状态码**分不出**是哪一种 ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ 「无权 ⇒ 404」在 S2 上**恒真** ⇒ ⇒ ⇒ 只能靠**种子**分 ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ 所以 S2 的断言必须是「**越权用户访问别人项目的记录 ⇒ 404**」。
+
+## 三条容易踩的坑（都实测踩过）
+
+- ⚠️ **`client` fixture 把守卫 mock 成永远 True** ⇒ ⇒ 越权断言**恒绿**
+  ⇒ ⇒ ⇒ 必须用 **`strict_client`**。
+- ⚠️ **角色闸在项目守卫之前** ⇒ ⇒ 用 `DESIGNER` 打一个只放行
+  `APPROVER` 的端点 ⇒ ⇒ ⇒ **403** ⇒ ⇒ ⇒ 连 404 都看不到
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本文件在运行时探测**能过角色闸的角色
+  （静态 `require_roles(...)` 抽取**不够用** —— 仓里有
+  `require_roles(actor, *_roles_for(StateTransition.X))` 这种**间接**写法）。
+- ⚠️ **`SYSTEM_ADMIN` 会 bypass 项目守卫** ⇒ ⇒ ⇒ 用它发「无权」请求
+  ⇒ ⇒ ⇒ **永远拿不到 404** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 兜底角色**绝不能**是 SYSTEM_ADMIN
+  ⇒ ⇒ ⇒ （2026-12-09 实测：兜底用 SYSTEM_ADMIN ⇒ ⇒ ⇒ 端点返回 200
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 看起来像「守卫没生效」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 其实是**测试自己把守卫关掉了**）。
+"""
+from __future__ import annotations
+
+import json
+import re
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from scripts.audit_list_endpoints import enumerate_endpoints
+
+BACKEND = Path(__file__).resolve().parents[3]
+OPENAPI = BACKEND / "docs" / "openapi.json"
+
+#: 探测用的角色候选（**不含 SYSTEM_ADMIN** ⇒ 免得 bypass 项目守卫）。
+ROLE_CANDIDATES: tuple[str, ...] = (
+    "DESIGNER",
+    "PROCESS_CONTROLLER",
+    "REVIEWER",
+    "APPROVER",
+    "CHECKER",
+    "VIEWER",
+)
+
+#: **正向对照**通过（有权 ⇒ 不是守卫 404）的端点集合。
+#:
+#: ⚠️ **只允许增加**（棘轮 `test_positive_cases_never_shrink`）。
+#:
+#: ⚠️ 口径：**只要响应不是 404** 就算通过 ⇒ ⇒ ⇒ 因为 422 / 400 / 403（项目内
+#: ⇒ ⇒ ⇒ 角色闸）/ 409 / 503 都证明**请求越过了项目守卫** ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ 「永远拒绝」的端点**进不来**。
+POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
+    {
+        ("DELETE", "/projects/{project_id}/pipe-code-configs/{config_id}"),
+        ("DELETE", "/projects/{project_id}/signature-matrices/{module}"),
+        ("GET", "/checklist/projects/{project_id}"),
+        ("GET", "/checklist/projects/{project_id}/completeness"),
+        ("GET", "/cool-tower/results"),
+        ("GET", "/cost-est/results"),
+        ("GET", "/deliverables"),
+        ("GET", "/equipment-deletion-audit"),
+        ("GET", "/equipment-list"),
+        ("GET", "/filtration/results"),
+        ("GET", "/flare/results"),
+        ("GET", "/open-channel/results"),
+        ("GET", "/projects/{project_id}"),
+        ("GET", "/projects/{project_id}/bedd"),
+        ("GET", "/projects/{project_id}/pipe-classes"),
+        ("GET", "/projects/{project_id}/pipe-code-configs"),
+        ("GET", "/projects/{project_id}/pipe-line-list"),
+        ("GET", "/projects/{project_id}/pms"),
+        ("GET", "/projects/{project_id}/psv/standard-profile"),
+        ("GET", "/projects/{project_id}/signature-matrices"),
+        ("GET", "/projects/{project_id}/stream-symbols"),
+        ("GET", "/projects/{project_id}/streams"),
+        ("GET", "/projects/{project_id}/version-sequence"),
+        ("GET", "/psychro/results"),
+        ("GET", "/util/energy-summary"),
+        ("GET", "/util/fuel-gas-items"),
+        ("GET", "/util/gas-media-items"),
+        ("GET", "/util/heat-exchange-items"),
+        ("GET", "/util/low-temp-heat-items"),
+        ("GET", "/util/power-items"),
+        ("GET", "/util/results"),
+        ("POST", "/checklist/projects/{project_id}/seed"),
+        ("POST", "/cool-tower/heat-load-aggregator"),
+        ("POST", "/cool-tower/merkel"),
+        ("POST", "/cool-tower/results"),
+        ("POST", "/filtration/ergun/calculate"),
+        ("POST", "/filtration/results"),
+        ("POST", "/filtration/ruth-constant-pressure/calculate"),
+        ("POST", "/filtration/ruth-constant-rate/calculate"),
+        ("POST", "/flare/header-sizing"),
+        ("POST", "/flare/kod-sizing"),
+        ("POST", "/flare/results"),
+        ("POST", "/flare/stack-design"),
+        ("POST", "/flare/tip"),
+        ("POST", "/open-channel/critical/calculate"),
+        ("POST", "/open-channel/jump/calculate"),
+        ("POST", "/open-channel/manning/calculate"),
+        ("POST", "/open-channel/results"),
+        ("POST", "/open-channel/section/calculate"),
+        ("POST", "/pipe-codes/generate"),
+        ("POST", "/pipe-codes/validate"),
+        ("POST", "/projects/{project_id}/pipe-classes/new"),
+        ("POST", "/projects/{project_id}/pipe-code-configs"),
+        ("POST", "/projects/{project_id}/pms"),
+        ("POST", "/projects/{project_id}/psv/standard-profile"),
+        ("POST", "/projects/{project_id}/signature-matrices"),
+        ("POST", "/projects/{project_id}/stream-symbols"),
+        ("POST", "/projects/{project_id}/stream-symbols/fork"),
+        ("POST", "/projects/{project_id}/streams"),
+        ("POST", "/projects/{project_id}/streams/validate"),
+        ("POST", "/psychro/results"),
+        ("POST", "/psychro/saturation-water-content/calculate"),
+        ("POST", "/report/generate"),
+        ("POST", "/util/aggregate"),
+        ("POST", "/util/energy-summary/aggregate"),
+        ("POST", "/util/fuel-gas-items"),
+        ("POST", "/util/gas-media-items"),
+        ("POST", "/util/heat-exchange-items"),
+        ("POST", "/util/low-temp-heat-items"),
+        ("POST", "/util/power-items"),
+        ("POST", "/util/results"),
+        ("POST", "/workspaces"),
+        ("PUT", "/projects/{project_id}/bedd"),
+    }
+)
+
+#: **「无权 ⇒ 404」都跑不了**的 S1 端点 ⇒ ⇒ **每条都要带原因**。
+#:
+#: ⚠️ **只允许减少**（棘轮 `test_deferred_cases_never_grow`）。
+DEFERRED_DENIED: dict[tuple[str, str], str] = {
+    # —— multipart（**不是 JSON**）⇒ ⇒ ⇒ 框架层 422 早于项目守卫 ⇒ ⇒ ⇒
+    #    ⇒ ⇒ 要断就得发真 multipart（`files=`）⇒ ⇒ ⇒ 单独做（批 S1 附项）。
+    ("POST", "/heat/import-htri"): "multipart 上传端点 · 需真 multipart 请求",
+    (
+        "POST",
+        "/projects/{project_id}/imports/proii/preview",
+    ): "multipart 上传端点 · 需真 multipart 请求",
+    (
+        "POST",
+        "/projects/{project_id}/imports/excel/preview",
+    ): "multipart 上传端点 · 需真 multipart 请求",
+    # —— **角色闸只放行 SYSTEM_ADMIN** ⇒ ⇒ ⇒ 项目守卫被 **bypass**
+    #    ⇒ ⇒ ⇒ 本端点的授权边界是**角色**而不是**项目** ⇒ ⇒ ⇒
+    #    ⇒ ⇒ ⇒ 矩阵对它**测不出东西**（用 SYSTEM_ADMIN 请求永远过守卫）。
+    (
+        "POST",
+        "/projects/{project_id}/apply-template",
+    ): "角色闸 = 仅 SYSTEM_ADMIN ⇒ 项目守卫被 bypass",
+    (
+        "PATCH",
+        "/projects/{project_id}/product-category",
+    ): "角色闸 = 仅 SYSTEM_ADMIN ⇒ 项目守卫被 bypass",
+    ("PATCH", "/projects/{project_id}/unit-system"): "角色闸 = 仅 SYSTEM_ADMIN ⇒ 项目守卫被 bypass",
+    ("PATCH", "/projects/{project_id}/status"): "角色闸 = 仅 SYSTEM_ADMIN ⇒ 项目守卫被 bypass",
+}
+
+#: **正向对照跑不了**的 S1 端点 ⇒ ⇒ **每条都要带原因**。
+#:
+#: ⚠️ **只允许减少**（棘轮 `test_deferred_positive_never_grow`）。
+DEFERRED_POSITIVE: dict[tuple[str, str], str] = {
+    # —— **需要领域种子**（记录级）⇒ ⇒ ⇒ 有权时也是 404（「记录不存在」）
+    #    ⇒ ⇒ ⇒ 要断「越权访问别人的记录 ⇒ 404」得先造一条**别人项目的记录**
+    #    ⇒ ⇒ ⇒ ⇒ 属**批 S2**（record-scoped）的工作。
+    ("GET", "/projects/{project_id}/pms/{item_id}"): "需 PMS 项种子（批 S2）",
+    ("PATCH", "/projects/{project_id}/pms/{item_id}"): "需 PMS 项种子（批 S2）",
+    ("PUT", "/projects/{project_id}/stream-symbols/{project_symbol_id}"): "需项目符号种子（批 S2）",
+    (
+        "DELETE",
+        "/projects/{project_id}/stream-symbols/{project_symbol_id}",
+    ): "需项目符号种子（批 S2）",
+    ("POST", "/projects/{project_id}/pipe-classes/fork"): "需公司级等级种子（批 S2）",
+    (
+        "GET",
+        "/projects/{project_id}/pipe-classes/{class_name}/effective",
+    ): "需公司级等级种子（批 S2）",
+    (
+        "PUT",
+        "/projects/{project_id}/pipe-classes/{project_class_id}/override",
+    ): "需项目级等级种子（批 S2）",
+    (
+        "POST",
+        "/projects/{project_id}/pipe-classes/{project_class_id}/submit",
+    ): "需项目级等级种子（批 S2）",
+    (
+        "POST",
+        "/projects/{project_id}/pipe-classes/{project_class_id}/approve",
+    ): "需项目级等级种子（批 S2）",
+    (
+        "POST",
+        "/projects/{project_id}/pipe-classes/{project_class_id}/reject",
+    ): "需项目级等级种子（批 S2）",
+    (
+        "POST",
+        "/projects/{project_id}/pipe-classes/{project_class_id}/publish",
+    ): "需项目级等级种子（批 S2）",
+    (
+        "POST",
+        "/projects/{project_id}/pipe-classes/{project_class_id}/obsolete",
+    ): "需项目级等级种子（批 S2）",
+    ("POST", "/projects/{project_id}/pipe-code-configs/fork"): "需管道代码模板种子（批 S2）",
+    (
+        "PUT",
+        "/projects/{project_id}/pipe-code-configs/{config_id}",
+    ): "需项目级管道代码配置种子（批 S2）",
+    (
+        "POST",
+        "/projects/{project_id}/pipe-code-configs/{config_id}/submit",
+    ): "需项目级管道代码配置种子（批 S2）",
+    (
+        "POST",
+        "/projects/{project_id}/pipe-code-configs/{config_id}/approve",
+    ): "需项目级管道代码配置种子（批 S2）",
+    (
+        "POST",
+        "/projects/{project_id}/pipe-code-configs/{config_id}/reject",
+    ): "需项目级管道代码配置种子（批 S2）",
+    (
+        "POST",
+        "/projects/{project_id}/pipe-code-configs/{config_id}/publish",
+    ): "需项目级管道代码配置种子（批 S2）",
+    (
+        "POST",
+        "/projects/{project_id}/pipe-code-configs/{config_id}/obsolete",
+    ): "需项目级管道代码配置种子（批 S2）",
+    ("POST", "/projects/{project_id}/imports/proii/commit"): "需导入记录种子（批 S2）",
+    ("POST", "/projects/{project_id}/imports/excel/commit"): "需导入记录种子（批 S2）",
+    ("POST", "/pipe/calc-chain"): "需物流（stream）种子（批 S2）",
+    ("POST", "/pipe-net/solve"): "需物流（stream）种子（批 S2）",
+    ("POST", "/pump/calc-chain"): "需物流（stream）种子（批 S2）",
+    ("POST", "/report-builder/definitions/{def_id}/execute"): "需报表定义种子（批 S2）",
+    # —— ⚠️ **引擎炸了**（不是守卫问题）⇒ ⇒ ⇒ `fluid_phase=LIQUID` 且缺
+    #    ⇒ ⇒ ⇒ `SG` / `dP_bar`（契约里是 **可空**）⇒ ⇒ ⇒ `cv_engine.py:107`
+    #    ⇒ ⇒ ⇒ `None <= 0` ⇒ ⇒ ⇒ **500**（本该是 422）⇒ ⇒ ⇒ 已登记 TODO。
+    ("POST", "/cv/calculate"): "引擎对缺省 SG/dP_bar 抛 TypeError ⇒ 500（非守卫缺陷 · 已登记）",
+}
+
+
+# ---------------------------------------------------------------------------
+# 契约读取 + 约束感知的取值
+# ---------------------------------------------------------------------------
+
+
+def _schema_of(spec: dict[str, Any], comps: dict[str, Any], depth: int = 0) -> dict[str, Any]:
+    if depth > 8 or not isinstance(spec, dict):
+        return {}
+    if "$ref" in spec:
+        return _schema_of(comps.get(spec["$ref"].split("/")[-1], {}), comps, depth + 1)
+    if "allOf" in spec:
+        merged: dict[str, Any] = {}
+        for sub in spec["allOf"]:
+            merged.update(_schema_of(sub, comps, depth + 1))
+        for k, v in spec.items():
+            if k != "allOf":
+                merged.setdefault(k, v)
+        return merged
+    if "anyOf" in spec:
+        # ⚠️ `anyOf: [{type: number}, {type: null}]` ⇒ ⇒ ⇒ 取**第一个非 null**
+        # ⇒ ⇒ ⇒ 分支（否则取到 None ⇒ ⇒ ⇒ 引擎拿 None 参与比较 ⇒ ⇒ ⇒ 500）。
+        for sub in spec["anyOf"]:
+            resolved = _schema_of(sub, comps, depth + 1)
+            if resolved.get("type") != "null":
+                merged = dict(resolved)
+                for k, v in spec.items():
+                    if k != "anyOf":
+                        merged.setdefault(k, v)
+                return merged
+    return spec
+
+
+def _props_of(spec: dict[str, Any], comps: dict[str, Any], depth: int = 0) -> dict[str, Any]:
+    s = _schema_of(spec, comps, depth)
+    out: dict[str, Any] = dict(s.get("properties") or {})
+    for sub in s.get("allOf", []):
+        out.update(_props_of(sub, comps, depth + 1))
+    return out
+
+
+def _lower_bound(s: dict[str, Any], typ: str) -> float | None:
+    """取数值**下限**（含 `minimum` / `exclusiveMinimum` / `gt`）。"""
+    lo: float | None = None
+    if isinstance(s.get("minimum"), (int, float)):
+        lo = float(s["minimum"])
+    ex = s.get("exclusiveMinimum")
+    if isinstance(ex, bool):
+        if ex and lo is not None:
+            lo += 1 if typ == "integer" else 0.1
+    elif isinstance(ex, (int, float)):
+        lo = float(ex) + (1 if typ == "integer" else 0.1)
+    if isinstance(s.get("gt"), (int, float)):
+        lo = float(s["gt"]) + (1 if typ == "integer" else 0.1)
+    return lo
+
+
+def _pattern_alternative(pattern: str) -> str | None:
+    """从 `^(A|B|C)$` 这种**枚举式 pattern** 里取第一个合法值。
+
+    ⚠️ 仓里不少枚举字段用 **pattern**（不是 `enum`）⇒ ⇒ ⇒ 不处理就是
+    ⇒ ⇒ ⇒ **422** ⇒ ⇒ ⇒ 422 发生在**框架层** ⇒ ⇒ ⇒ 守卫根本没跑。
+    """
+    m = re.fullmatch(r"\^\((.+)\)\$", pattern)
+    if not m:
+        return None
+    first = m.group(1).split("|")[0].strip()
+    return first or None
+
+
+def _sample(schema: dict[str, Any], comps: dict[str, Any], depth: int = 0) -> Any:
+    """按 schema 造一个**类型正确、且满足约束**的最小值。
+
+    ⚠️ **约束感知**是必须的：契约里的 `minimum` / `minItems` / `minLength`
+    ⇒ ⇒ ⇒ 不遵守就是 **422** ⇒ ⇒ ⇒ 422 发生在**框架层**（守卫还没跑）
+    ⇒ ⇒ ⇒ 越权断言**根本没执行**。
+    """
+    s = _schema_of(schema, comps, depth)
+    if not s:
+        return None
+    if s.get("enum"):
+        return s["enum"][0]
+    if "const" in s:
+        return s["const"]
+    typ = s.get("type")
+    if isinstance(typ, list):
+        typ = next((t for t in typ if t != "null"), "string")
+    if typ == "string":
+        fmt = s.get("format")
+        if fmt == "uuid":
+            return str(uuid.uuid4())
+        if fmt == "date-time":
+            return "2026-01-01T00:00:00Z"
+        if fmt == "date":
+            return "2026-01-01"
+        pat = s.get("pattern")
+        if isinstance(pat, str):
+            alt = _pattern_alternative(pat)
+            if alt is not None:
+                return alt
+        return "probe" * max(1, int(s.get("minLength", 1)))
+    if typ == "integer":
+        lo = _lower_bound(s, "integer")
+        return int(lo) if lo is not None else 1
+    if typ == "number":
+        lo = _lower_bound(s, "number")
+        return float(lo) if lo is not None else 1.0
+    if typ == "boolean":
+        return False
+    if typ == "array":
+        n = max(int(s.get("minItems", 0)), 1)
+        item = s.get("items") or {}
+        return [_sample(item, comps, depth + 1) for _ in range(n)]
+    if typ == "object" or "properties" in s:
+        return _build_body(s, comps, depth + 1)
+    return None
+
+
+def _build_body(
+    schema: dict[str, Any], comps: dict[str, Any], depth: int = 0
+) -> dict[str, Any]:
+    """按 schema 造 body（**必填字段** + `project_id`）。"""
+    s = _schema_of(schema, comps, depth)
+    props = _props_of(s, comps, depth)
+    required = set(s.get("required") or [])
+    out: dict[str, Any] = {}
+    for name, sub in props.items():
+        if name not in required and name != "project_id":
+            continue
+        out[name] = _sample(sub, comps, depth + 1)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# 端点集合
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Case:
+    """一个矩阵格子。"""
+
+    method: str
+    path: str
+    role: str
+    project_id: str
+    path_params: dict[str, str] = field(default_factory=dict)
+    query: dict[str, str] = field(default_factory=dict)
+    body: dict[str, Any] | None = None
+    #: 该端点是否**需要** multipart / 特殊处理（⇒ 进 `DEFERRED`）。
+    note: str = ""
+
+
+#: **路径参数**的合法值覆盖（**不是** schema 能表达的 ⇒ ⇒ 手写）。
+#:
+#: ⚠️ `module` / `record_type` 的取值空间 = `calc_lineage.RECORD_TYPE_REGISTRY`
+#: ⇒ ⇒ ⇒ 传非法值 ⇒ ⇒ ⇒ 端点先回 **422 RECORD_MODULE_UNKNOWN** ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ **守卫根本没跑** ⇒ ⇒ ⇒ 越权断言变成 no-op。
+PATH_PARAM_OVERRIDES: dict[str, str] = {}
+
+
+def _init_path_param_overrides() -> None:
+    from app.services.calc_lineage import RECORD_TYPE_REGISTRY
+
+    # `PipingResult` 是 CIA 唯一纳入的记录类型 ⇒ ⇒ `change-impact` 的
+    # `{record_type}` 必须用它（否则端点走「不在 CIA 范围」的早退分支）。
+    sample = "PipingResult" if "PipingResult" in RECORD_TYPE_REGISTRY else None
+    if sample is None and RECORD_TYPE_REGISTRY:
+        sample = sorted(RECORD_TYPE_REGISTRY)[0]
+    if sample:
+        PATH_PARAM_OVERRIDES["module"] = sample
+        PATH_PARAM_OVERRIDES["record_type"] = sample
+    # 工作流类型（`GET /workflow-progress/{workflow_type}/{workflow_id}`）
+    PATH_PARAM_OVERRIDES.setdefault("workflow_type", "SIGN")
+
+
+_init_path_param_overrides()
+
+
+def _build_cases() -> tuple[list[Case], list[tuple[str, str]]]:
+    """⇒ ⇒ `(S1 格子, S2 端点)`。
+
+    ⚠️ **S1 / S2 的判据 = 「请求里有没有 `project_id`」** —— 这是
+    ⇒ ⇒ ⇒ 「守卫的判据是否完全由请求决定」的可计算近似。
+    """
+    spec = json.loads(OPENAPI.read_text(encoding="utf-8"))
+    comps = spec.get("components", {}).get("schemas", {})
+    paths = spec["paths"]
+    s1: list[Case] = []
+    s2: list[tuple[str, str]] = []
+    for row in enumerate_endpoints():
+        if row["state"] != "authz":
+            continue
+        op = paths.get("/api/v1" + row["path"], {}).get(row["method"].lower())
+        if op is None:
+            s2.append((row["method"], row["path"]))
+            continue
+        project_id = str(uuid.uuid4())
+        has_project_id = False
+        path_params: dict[str, str] = {}
+        for prm in op.get("parameters", []):
+            if prm.get("in") != "path":
+                continue
+            if prm["name"] == "project_id":
+                path_params[prm["name"]] = project_id
+                has_project_id = True
+            elif prm["name"] in PATH_PARAM_OVERRIDES:
+                path_params[prm["name"]] = PATH_PARAM_OVERRIDES[prm["name"]]
+            else:
+                path_params[prm["name"]] = str(_sample(prm.get("schema", {}), comps))
+        query: dict[str, str] = {}
+        for prm in op.get("parameters", []):
+            if prm.get("in") != "query":
+                continue
+            if prm["name"] == "project_id":
+                query[prm["name"]] = project_id
+                has_project_id = True
+                continue
+            if prm["name"] == "owner_id":
+                # ⚠️ `POST /workspaces` 的 `owner_id` **必须是令牌里的那个人**
+                # ⇒ ⇒ ⇒ 随机 uuid ⇒ ⇒ ⇒ 403（业务校验早于项目守卫）。
+                query[prm["name"]] = str(
+                    uuid.uuid5(
+                        uuid.NAMESPACE_DNS, f"matrix-{row['method']}-{row['path']}"
+                    )
+                )
+                continue
+            if not prm.get("required"):
+                continue
+            v = _sample(prm.get("schema", {}), comps)
+            if v is not None:
+                query[prm["name"]] = str(v)
+        body: dict[str, Any] | None = None
+        rb = op.get("requestBody")
+        if rb:
+            for ct in rb.get("content", {}).values():
+                body = _build_body(ct.get("schema", {}), comps)
+                props = _props_of(ct.get("schema", {}), comps)
+                if "project_id" in props:
+                    body = dict(body or {})
+                    body["project_id"] = project_id
+                    has_project_id = True
+                if body and "owner_id" in body:
+                    # ⚠️ `POST /workspaces` 要求 `owner_id` = 当前用户
+                    # ⇒ ⇒ ⇒ 不对齐就是 **403**（业务校验早于项目守卫）
+                    # ⇒ ⇒ ⇒ 连 404 都看不到。
+                    body["owner_id"] = str(
+                        uuid.uuid5(
+                            uuid.NAMESPACE_DNS, f"matrix-{row['method']}-{row['path']}"
+                        )
+                    )
+                break
+        if not has_project_id:
+            # ⚠️ **请求里没有 `project_id`** ⇒ ⇒ ⇒ 项目从**记录**反查
+            # ⇒ ⇒ ⇒ 「无权 ⇒ 404」分不清是守卫拒绝还是记录不存在 ⇒ ⇒ ⇒
+            # ⇒ ⇒ ⇒ 归 **S2**（批 S2 造记录种子再断）。
+            s2.append((row["method"], row["path"]))
+            continue
+        s1.append(
+            Case(
+                method=row["method"],
+                path=row["path"],
+                role=ROLE_CANDIDATES[0],
+                project_id=project_id,
+                path_params=path_params,
+                query=query,
+                body=body,
+            )
+        )
+    return s1, s2
+
+
+S1_CASES, S2_ENDPOINTS = _build_cases()
+
+
+def _case_id(case: Case) -> str:
+    return f"{case.method} {case.path}"
+
+
+def _url(case: Case) -> str:
+    url = case.path
+    for k, v in case.path_params.items():
+        url = url.replace("{" + k + "}", v)
+    return "/api/v1" + url
+
+
+def _subject(case: Case) -> str:
+    """稳定的 token subject ⇒ ⇒ 稳定的 `user_id`（uuid5(sub)）。"""
+    return f"matrix-{case.method}-{case.path}"
+
+
+def _user_id(case: Case) -> uuid.UUID:
+    return uuid.uuid5(uuid.NAMESPACE_DNS, _subject(case))
+
+
+# ---------------------------------------------------------------------------
+# 种子
+# ---------------------------------------------------------------------------
+
+
+async def _seed_project(db, project_id: uuid.UUID, owner: uuid.UUID) -> None:
+    """建 project + workspace（很多端点先取项目行 ⇒ 没行就 404）。
+
+    ⚠️ **顺序**：先建 workspace（`project_id` 可空）⇒ 再建 project
+    （`workspace_id` **NOT NULL** ⇒ 必须回填）⇒ 最后把 workspace 挂回 project。
+    """
+    from app.models.project import Project, Workspace
+
+    workspace_id = uuid.uuid4()
+    ws = Workspace(
+        workspace_id=workspace_id,
+        workspace_type="FORMAL",
+        owner_id=owner,
+        project_id=None,
+        name="matrix-ws",
+    )
+    db.add(ws)
+    db.add(
+        Project(
+            project_id=project_id,
+            workspace_id=workspace_id,
+            project_no=f"MX-{project_id.hex[:8]}",
+            project_name="matrix",
+            owner_company="co",
+            location="loc",
+            project_type="CHEMICAL",
+            design_phase="DESIGN",
+        )
+    )
+    await db.flush()
+    ws.project_id = project_id
+    await db.flush()
+
+
+#: **「别人」** —— 被种子的项目归它 ⇒ ⇒ ⇒ 调用者对它**没有**授权。
+OTHER_USER = uuid.uuid5(uuid.NAMESPACE_DNS, "matrix-other-user")
+
+
+# ---------------------------------------------------------------------------
+# 请求
+# ---------------------------------------------------------------------------
+
+
+async def _send(client, case: Case, role: str) -> Any:
+    """发一次请求（**角色闸 403** 与其它 403 区分开）。"""
+    from app.core.security import create_access_token
+    from app.services._sliding_window_rate_limit import clear_all_rate_limits
+
+    token = create_access_token(subject=_subject(case), role=role)
+    headers = {"Authorization": f"Bearer {token}"}
+    clear_all_rate_limits()
+    return await client.request(
+        case.method,
+        _url(case),
+        params=case.query or None,
+        json=case.body,
+        headers=headers,
+    )
+
+
+def _is_role_gate(resp) -> bool:
+    """403 且文案是「需要角色 …」⇒ ⇒ ⇒ **角色闸**（不是业务 403）。"""
+    return resp.status_code == 403 and "需要角色" in resp.text
+
+
+# ---------------------------------------------------------------------------
+# 用例
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("case", S1_CASES, ids=_case_id)
+@pytest.mark.asyncio
+async def test_ungranted_caller_gets_404(case: Case, strict_client, db_session):
+    """⚠️ **无权 ⇒ 404**（与「不存在」逐字同形）。
+
+    ⇒ ⇒ 端点集合来自**审计脚本**（不是人工台账）⇒ ⇒ ⇒ 新端点自动进来。
+    ⇒ ⇒ ⚠️ 种子是**别人的项目** ⇒ ⇒ ⇒ 404 来自**守卫拒绝**，
+    ⇒ ⇒ ⇒ 而不是「项目不存在」（后者证明不了任何事）。
+    """
+    key = (case.method, case.path)
+    if key in DEFERRED_DENIED:
+        pytest.skip(f"显式暂缓：{DEFERRED_DENIED[key]}")
+
+    await _seed_project(db_session, uuid.UUID(case.project_id), OTHER_USER)
+    await db_session.commit()
+
+    resp = None
+    for role in ROLE_CANDIDATES:
+        resp = await _send(strict_client, case, role)
+        if not _is_role_gate(resp):
+            break
+    assert resp is not None
+    assert resp.status_code == 404, (
+        f"{_case_id(case)} 无权时返回 {resp.status_code}（期望 404）⇒ ⇒ "
+        f"要么守卫没触发，要么请求没过框架层校验（{resp.text[:200]}）"
+    )
+
+
+@pytest.mark.parametrize("case", S1_CASES, ids=_case_id)
+@pytest.mark.asyncio
+async def test_granted_caller_is_not_guard_404(
+    case: Case, strict_client, db_session, grant_project
+):
+    """⚠️ **正向对照** —— 有权 ⇒ **不是**守卫的 404。
+
+    ⚠️ **只测「无权 ⇒ 404」的话，「永远拒绝」的端点也能过** ⇒ ⇒ ⇒
+    ⇒ ⇒ 这一条是那一条的**牙齿** ⇒ ⇒ ⇒ 只对 `POSITIVE_CASES` 里的端点生效
+    ⇒ ⇒ ⇒ 其余在 `DEFERRED`（带原因）⇒ ⇒ ⇒ 且棘轮盯着那个条数**不许增**。
+    """
+    key = (case.method, case.path)
+    if key not in POSITIVE_CASES:
+        reason = DEFERRED_POSITIVE.get(key) or DEFERRED_DENIED.get(key)
+        pytest.skip(f"暂未纳入正向对照：{reason or '未登记'}")
+
+    project_id = uuid.UUID(case.project_id)
+    await _seed_project(db_session, project_id, _user_id(case))
+    await db_session.commit()
+    await grant_project(_user_id(case), project_id)
+
+    resp = None
+    for role in ROLE_CANDIDATES:
+        resp = await _send(strict_client, case, role)
+        if not _is_role_gate(resp):
+            break
+    assert resp is not None
+    assert resp.status_code != 404, (
+        f"{_case_id(case)} 有授权时仍返回 404 ⇒ ⇒ 守卫恒拒（或种子不足）"
+    )
+
+
+# ---------------------------------------------------------------------------
+# 棘轮
+# ---------------------------------------------------------------------------
+
+
+def test_deferred_cases_never_grow() -> None:
+    """⚠️ **「无权 ⇒ 404」跑不了的暂缓清单只许减不许增**（「不许静默跳过」）。
+
+    ⚠️ 基线 **7**（2026-12-09 · 批 S1）：multipart 3 + 仅 SYSTEM_ADMIN 4。
+    ⇒ ⇒ 每减少一条就把基线往下调一格 ⇒ ⇒ ⇒ 「以后再说」不能变成「永远不说」。
+    """
+    assert len(DEFERRED_DENIED) <= 7, (
+        f"暂缓清单从 7 条变成了 {len(DEFERRED_DENIED)} 条 ⇒ ⇒ 要么把端点补上，"
+        f"要么写清原因并更新棘轮基线"
+    )
+    for key, reason in DEFERRED_DENIED.items():
+        assert reason.strip(), f"{key} 暂缓却没有写原因"
+
+
+def test_deferred_positive_never_grow() -> None:
+    """⚠️ **正向对照跑不了的暂缓清单只许减不许增**。
+
+    ⚠️ 基线 **26**（2026-12-09 · 批 S1）：需领域种子 25 + 引擎 500 一条。
+    """
+    assert len(DEFERRED_POSITIVE) <= 26, (
+        f"正向对照暂缓清单从 26 条变成了 {len(DEFERRED_POSITIVE)} 条 ⇒ ⇒ "
+        f"要么把端点补上，要么写清原因并更新棘轮基线"
+    )
+    for key, reason in DEFERRED_POSITIVE.items():
+        assert reason.strip(), f"{key} 暂缓却没有写原因"
+
+
+def test_positive_cases_never_shrink() -> None:
+    """⚠️ **正向对照只许增不减**（否则「永远拒绝」的端点会悄悄进来）。
+
+    ⚠️ 基线 **73**（2026-12-09 · 批 S1 实测）。
+    """
+    assert len(POSITIVE_CASES) >= 73, (
+        f"正向对照从 73 条变成了 {len(POSITIVE_CASES)} 条 ⇒ ⇒ "
+        f"「永远拒绝」的端点可能悄悄进来了 ⇒ ⇒ 补回或写清理由"
+    )
+
+
+#: **显式豁免清单**（带项目守卫、但**故意**不进矩阵的端点）⇒ ⇒ **每条带理由**。
+#:
+#: ⚠️ **为什么需要它**：矩阵覆盖「全部带守卫的端点」是**硬要求**
+#: ⇒ ⇒ ⇒ 但若将来有端点**确实**不该进矩阵（例如：守卫不在请求路径上、
+#: ⇒ ⇒ ⇒ 或返回体逐字同形使得断言无意义）⇒ ⇒ ⇒ 必须**显式写下来 + 写理由**
+#: ⇒ ⇒ ⇒ 而**不是**悄悄让它掉出覆盖范围（merkel 就是这样漏掉的）。
+#:
+#: ⚠️ 当前**为空**（2026-12-09 · 批 S1 实测：185 个守卫端点全部进了
+#: ⇒ ⇒ ⇒ S1 矩阵 105 + S2 台账 80 ⇒ ⇒ ⇒ 无一遗漏）。
+GUARD_EXEMPTIONS: dict[tuple[str, str], str] = {}
+
+
+def test_every_guard_exemption_has_a_reason() -> None:
+    """⚠️ **豁免必须写理由**（否则「豁免」就是「漏掉」的雅称）。"""
+    for key, reason in GUARD_EXEMPTIONS.items():
+        assert reason.strip(), f"{key} 被豁免却没有写理由"
+
+
+def test_no_guarded_endpoint_is_silently_dropped() -> None:
+    """⚠️ **反向棘轮**：带守卫的端点 ⇒ ⇒ 必须在矩阵、S2 台账、或豁免清单里。
+
+    ⚠️ **这正是 merkel 漏掉的那条**（2026-12-08）⇒ ⇒ ⇒ 新端点不登记就红。
+    """
+    audited = {
+        (r["method"], r["path"])
+        for r in enumerate_endpoints()
+        if r["state"] == "authz"
+    }
+    covered = {(c.method, c.path) for c in S1_CASES}
+    known = covered | set(S2_ENDPOINTS) | set(GUARD_EXEMPTIONS)
+    missing = audited - known
+    assert not missing, (
+        f"这些端点有项目守卫，却既不在 S1 矩阵、也不在 S2 台账、也没写豁免理由："
+        f"{sorted(missing)} ⇒ ⇒ 请补矩阵格子（S1）或台账（S2）或豁免理由"
+    )
+
+
+#: **人工台账里、但不在矩阵里**的端点（每条带理由）。
+#:
+#: ⚠️ **为什么台账 ⊃ 矩阵**：台账 `AUDITED_PROJECT_SCOPED_ENDPOINTS` 的口径是
+#: ⇒ ⇒ 「**项目维度**的端点（已用 `strict_client` 审过）」⇒ ⇒ ⇒ 而矩阵的口径是
+#: ⇒ ⇒ 「**审计工具能看见 404 项目守卫**的端点」⇒ ⇒ ⇒ 两者**不是同一个集合**
+#: ⇒ ⇒ ⇒ 差集 = 「守卫在 **service 层**（跨模块 ⇒ 审计工具看不见）」的端点。
+#:
+#: ⚠️ 这些端点**不是没被审**（台账 + `strict_client` 断言都在）
+#: ⇒ ⇒ ⇒ 只是**不进 404 守卫矩阵**（矩阵的判据是端点体里能看见守卫调用）。
+LEDGER_ONLY_ENDPOINTS: dict[str, str] = {
+    "/api/v1/report-builder/definitions": (
+        "列表端点 · 按项目**过滤**（不是 404 守卫）⇒ ⇒ 守卫在 service 层"
+    ),
+    "/api/v1/report-builder/definitions/pending-review": (
+        "队列端点 · 按项目 + 角色**过滤** ⇒ ⇒ 守卫在 service 层"
+    ),
+    "/api/v1/report-builder/definitions/{def_id}/publish": (
+        "守卫在 `definition_service.publish` 里（service 层跨模块）"
+        " ⇒ ⇒ 审计工具只解析**本地** helper ⇒ ⇒ 看不见"
+    ),
+    "/api/v1/report-builder/definitions/{def_id}/reject": (
+        "守卫在 `definition_service.reject` 里（service 层跨模块）"
+        " ⇒ ⇒ 同上"
+    ),
+}
+
+
+def test_every_ledger_only_endpoint_has_a_reason() -> None:
+    """⚠️ **差集必须写理由**（否则「差集」就是「漏掉」的雅称）。"""
+    for path, reason in LEDGER_ONLY_ENDPOINTS.items():
+        assert reason.strip(), f"{path} 被排除出矩阵却没有写理由"
+
+
+def test_ledger_only_endpoints_really_have_no_endpoint_level_guard() -> None:
+    """⚠️ **自证**：差集里的端点**确实**没有端点级守卫（否则就该进矩阵）。
+
+    ⚠️ **为什么要自证**：如果哪天有人给 `publish` 端点体里加了一行
+    ⇒ ⇒ ⇒ `require_project_access_or_404` ⇒ ⇒ ⇒ 它**就该**进矩阵
+    ⇒ ⇒ ⇒ 而这份差集清单会**静默过期** ⇒ ⇒ ⇒ 差集越拖越脏。
+    """
+    audited = {
+        (r["method"], r["path"]): r
+        for r in enumerate_endpoints()
+        if r["state"] == "authz"
+    }
+    covered_paths = {c.path for c in S1_CASES} | {p for _, p in S2_ENDPOINTS}
+    for path in LEDGER_ONLY_ENDPOINTS:
+        rel = path.removeprefix("/api/v1")
+        assert rel not in covered_paths, (
+            f"{path} 已经在矩阵里了 ⇒ ⇒ ⇒ 请从差集清单里删掉它"
+        )
+        # ⚠️ 若它**已**被审计工具判成 `authz` ⇒ ⇒ ⇒ 说明端点体里已经看得见守卫
+        # ⇒ ⇒ ⇒ 那它**必须**进矩阵（否则矩阵漏了一个有守卫的端点）。
+        in_authz = any(p == rel for _, p in audited)
+        assert not in_authz, (
+            f"{path} 已被审计工具判成 authz（端点体里看得见守卫）"
+            f" ⇒ ⇒ ⇒ 它必须进矩阵 ⇒ ⇒ 请删掉差集清单里的这一条"
+        )
+
+
+def test_the_audited_ledger_is_covered_by_the_matrix() -> None:
+    """⚠️ **人工台账的每一条都要落在矩阵里（或差集清单里）**（防漂移）。"""
+    from tests.conftest import AUDITED_PROJECT_SCOPED_ENDPOINTS
+
+    # ⚠️ 台账用 `/api/v1` 前缀；审计脚本的路径**不带**前缀 ⇒ ⇒ 归一化。
+    covered_paths = {c.path for c in S1_CASES} | {p for _, p in S2_ENDPOINTS}
+    uncovered = [
+        p
+        for p in AUDITED_PROJECT_SCOPED_ENDPOINTS
+        if p.removeprefix("/api/v1") not in covered_paths
+        and p not in LEDGER_ONLY_ENDPOINTS
+    ]
+    assert not uncovered, (
+        f"台账里有这些端点，但矩阵/S2 台账/差集清单里都没有：{uncovered}"
+        f" ⇒ ⇒ 台账与矩阵漂移了（一方改了另一方没改）"
+    )
+
+
+def test_matrix_covers_every_request_pid_endpoint() -> None:
+    """⚠️ **矩阵必须覆盖全部「请求带 project_id」的守卫端点**（漏一条 = 漏一个洞）。"""
+    audited = {
+        (r["method"], r["path"]) for r in enumerate_endpoints() if r["state"] == "authz"
+    }
+    covered = {(c.method, c.path) for c in S1_CASES}
+    s2 = set(S2_ENDPOINTS)
+    assert audited == covered | s2, (
+        "带项目守卫的端点既不在 S1 矩阵、也不在 S2 台账里："
+        f"{sorted(audited - covered - s2)}"
+    )
+    assert not (covered & s2), f"端点同时被算进 S1 和 S2：{sorted(covered & s2)}"
+
+
+def test_s2_ledger_only_shrinks() -> None:
+    """⚠️ **S2 台账只许减不许增**（每条都要在批 S2 里被「造种子 + 断言」替换掉）。"""
+    assert len(S2_ENDPOINTS) <= 80, (
+        f"S2 台账从 80 条变成了 {len(S2_ENDPOINTS)} 条 ⇒ ⇒ "
+        f"⇒ 要么把它移进 S1 矩阵，要么更新基线并说明理由"
+    )

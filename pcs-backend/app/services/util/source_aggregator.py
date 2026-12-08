@@ -12,7 +12,7 @@ source_aggregator 读取 source module ORM 结果，转换为 flat
   ⇒ t/h · 年化 × 8000 hr/yr
 - CONDENSATE ← HEAT · `output_json.return_condensate_t`
   ⇒ t/h · 年化 × 8000 hr/yr
-- COOLING_WATER ← COOL_TOWER · `water_flow`（Float, m³/h）
+- COOLING_WATER ← COOL_TOWER · `water_flow_m3h`（Float, m³/h）
   ⇒ t/h · 年化 × 8000 hr/yr
 - MAKEUP_WATER ← OPEN_CHANNEL · `flow_rate`（Float, m³/s → t/h）
   ⇒ t/h · 年化 × 8000 hr/yr
@@ -115,9 +115,9 @@ async def _aggregate_cool_tower(
 ) -> dict[str, float]:
     """COOL_TOWER 结果 → COOLING_WATER t 聚合（年化）。
 
-    water_flow 是 m³/h（瞬时流量）；annual_t = water_flow × 8000 hr/yr。
+    `water_flow_m3h` 是 m³/h（瞬时流量）；annual_t = water_flow × 8000 hr/yr。
     """
-    stmt = select(CoolingTowerResult.water_flow).where(
+    stmt = select(CoolingTowerResult.water_flow_m3h).where(
         CoolingTowerResult.project_id == project_id,
         CoolingTowerResult.sign_status == "CHECKED",
     )

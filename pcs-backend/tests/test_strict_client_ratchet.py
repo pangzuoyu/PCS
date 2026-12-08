@@ -75,11 +75,73 @@ def _strict_client_test_count() -> int:
     return count
 
 
+def _module_level_assignments(tree: ast.Module) -> dict[str, ast.AST]:
+    """模块级「名字 → 赋值右侧的 AST」。"""
+    out: dict[str, ast.AST] = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for tgt in node.targets:
+                if isinstance(tgt, ast.Name):
+                    out[tgt.id] = node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            if node.value is not None:
+                out[node.target.id] = node.value
+    return out
+
+
+def _parametrize_urls(node: ast.AST, source: str) -> set[str]:
+    """一个 `@pytest.mark.parametrize` 的**参数表**里出现的 URL。"""
+    segment = ast.get_source_segment(source, node) or ""
+    return {_normalise(m.group(0)) for m in _URL_RE.finditer(segment)}
+
+
+def _parametrize_table_urls(
+    func: ast.FunctionDef | ast.AsyncFunctionDef,
+    tree: ast.Module,
+    source: str,
+    module_assigns: dict[str, ast.AST],
+) -> set[str]:
+    """⚠️ **这个 strict_client 测试自己用到的**参数表里的 URL。
+
+    ⚠️ **为什么只算「它自己用到的」**：如果把「文件里所有模块级常量」都算进去
+    ⇒ ⇒ ⇒ 同一个文件里**别的**测试的 URL 会被误算成本测试的覆盖
+    ⇒ ⇒ ⇒ 棘轮**变空转** ⇒ ⇒ ⇒ 宁可漏判也不能误判（空转的棘轮＝没有棘轮）。
+
+    ⚠️ **为什么需要这一层**：参数化测试把 URL 放在**模块级常量**里
+    ⇒ ⇒ ⇒ 它**不在**测试函数体内 ⇒ ⇒ ⇒ 旧的「只扫函数体」扫不到
+    ⇒ ⇒ ⇒ 台账条目明明有参数化断言，棘轮却说「没有 strict_client 断言」
+    ⇒ ⇒ ⇒ （2026-12-09 · 批 S1 实测踩到）
+    """
+    urls: set[str] = set()
+    for dec in func.decorator_list:
+        if not isinstance(dec, ast.Call):
+            continue
+        func_attr = dec.func
+        if not (
+            isinstance(func_attr, ast.Attribute) and func_attr.attr == "parametrize"
+        ):
+            continue
+        if len(dec.args) < 2:
+            continue
+        values = dec.args[1]
+        if isinstance(values, ast.Name):
+            resolved = module_assigns.get(values.id)
+            if resolved is not None:
+                urls |= _parametrize_urls(resolved, source)
+        else:
+            urls |= _parametrize_urls(values, source)
+    return urls
+
+
 def _strict_client_urls() -> set[str]:
     """**所有** `strict_client` 测试里出现过的 URL（已归一化）。
 
     ⚠️ 扫**整个测试函数体**（不是只扫字符串常量）⇒ ⇒ f-string 拼接出来的
     URL（`f"/api/v1/records/piping/{pipe_id}"`）也算 ⇒ ⇒ ⇒ 不会漏。
+
+    ⚠️ **再加一层**：**模块级**的 URL 参数表（`@pytest.mark.parametrize`
+    ⇒ ⇒ ⇒ 表在模块级 ⇒ ⇒ ⇒ 函数体里没有 URL 文本）⇒ ⇒ ⇒ 也算进「这个
+    strict_client 测试覆盖了它」⇒ ⇒ ⇒ 否则参数化断言对棘轮**隐形**。
     """
     urls: set[str] = set()
     for path in TESTS_DIR.rglob("test_*.py"):
@@ -88,6 +150,7 @@ def _strict_client_urls() -> set[str]:
             tree = ast.parse(source)
         except SyntaxError:  # pragma: no cover — 解析不了的测试文件跳过
             continue
+        module_assigns = _module_level_assignments(tree)
         for node in ast.walk(tree):
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
@@ -103,6 +166,7 @@ def _strict_client_urls() -> set[str]:
             segment = ast.get_source_segment(source, node) or ""
             for match in _URL_RE.finditer(segment):
                 urls.add(_normalise(match.group(0)))
+            urls |= _parametrize_table_urls(node, tree, source, module_assigns)
     return urls
 
 

@@ -70,13 +70,21 @@ async def _flush_full(session, *objs):
 
 # === confirm-recalc ===
 
-async def test_confirm_recalc_no_lineage(client, user_id):
-    """无血缘时：scan=0 + propagation=0 + lineage=null。"""
+async def test_confirm_recalc_no_lineage(client, db_session, user_id):
+    """无血缘时：scan=0 + propagation=0 + lineage=null。
+
+    ⚠️ **2026-12-09 · 批 S1**：本用例原先传**随机 uuid** ⇒ ⇒ ⇒ 端点改口径
+    ⇒ ⇒ ⇒ 「记录不存在 ⇒ 404」后它就红了 ⇒ ⇒ ⇒ 现在**造一条真记录**
+    ⇒ ⇒ ⇒ 「无血缘」这个**意图**不变（只是记录得真的存在）。
+    """
+    pipe = _make_pipe()
+    await _flush_full(db_session, pipe)
+    await db_session.commit()
     r = await client.post(
-        f"/api/v1/change-impact/PipingResult/{uuid.uuid4()}/confirm-recalc",
+        f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/confirm-recalc",
         headers=_auth_headers(user_id),
     )
-    assert r.status_code == 200
+    assert r.status_code == 200, r.text
     body = r.json()
     assert body["record_type"] == "PipingResult"
     assert body["marked_stale"] == 0
@@ -153,12 +161,19 @@ async def test_confirm_recalc_hash_mismatch_marks_stale(client, db_session, user
     assert body["marked_stale"] == 1
 
 
-async def test_confirm_recalc_response_envelope(client, user_id):
-    """返回字段完整性."""
+async def test_confirm_recalc_response_envelope(client, db_session, user_id):
+    """返回字段完整性.
+
+    ⚠️ **2026-12-09 · 批 S1**：同上 ⇒ ⇒ ⇒ 现在造一条**真记录**再发。
+    """
+    pipe = _make_pipe()
+    await _flush_full(db_session, pipe)
+    await db_session.commit()
     r = await client.post(
-        f"/api/v1/change-impact/PipingResult/{uuid.uuid4()}/confirm-recalc",
+        f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/confirm-recalc",
         headers=_auth_headers(user_id),
     )
+    assert r.status_code == 200, r.text
     body = r.json()
     for k in (
         "record_type",
