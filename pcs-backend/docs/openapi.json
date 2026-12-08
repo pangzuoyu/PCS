@@ -11020,6 +11020,66 @@
         }
       }
     },
+    "/api/v1/cool-tower/merkel": {
+      "post": {
+        "tags": [
+          "cool-tower"
+        ],
+        "summary": "Calculate Merkel",
+        "description": "Merkel 冷却数 KaV/L（SPEC §3.2.4.1 P6-CT-001 · Chebyshev 4 点法）。\n\n⚠️ **批 N · TODO-267 的接线点**：\n\n- 此前 `calc_merkel_kav_l` **零生产调用方**（只有测试调它）⇒ ⇒ ⇒\n  端点给它一个**生产调用方**；\n- **基准大气压取项目 BEDD 气压**（`resolve_atmosphere_pa`）⇒ ⇒ ⇒\n  现场气压 ≠ 标准时，含湿量 `ws(T)` 的分母才正确\n  （批 M 已把公式里的写死常量改成 `MerkelInput.p_atm_pa`）。\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN",
+        "operationId": "calculate_merkel_api_v1_cool_tower_merkel_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MerkelRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerkelResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/cool-tower/results": {
       "post": {
         "tags": [
@@ -36491,6 +36551,75 @@
         "title": "MeResponse",
         "description": "当前用户信息响应（GET /auth/me 端点）。\n\n业务：返回当前 token 用户的 username + role + user_id；\nuser_id 优先取 JWT user_id 声明，缺省回退 uuid5(NAMESPACE_DNS, username)\n(与 Depends(current_actor) 推导保持一致, 让前端拿到权威 actor id, 避免\nfrontend 自行 deterministicUuid 与 backend uuid5 派生分叉)."
       },
+      "MerkelRequest": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "项目 ID（取 BEDD 基准大气压 + 项目访问守卫）"
+          },
+          "t1_c": {
+            "type": "number",
+            "title": "T1 C",
+            "description": "进水温度 °C（塔顶/热水端）"
+          },
+          "t2_c": {
+            "type": "number",
+            "title": "T2 C",
+            "description": "出水温度 °C（塔底/冷水端）"
+          },
+          "ia_kj_kg": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Ia Kj Kg",
+            "description": "空气焓 kJ/kg dry air（沿塔近似恒定）"
+          },
+          "l_g_ratio": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "L G Ratio",
+            "description": "水气比 L/G（无量纲；默认 1.0）",
+            "default": 1.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id",
+          "t1_c",
+          "t2_c",
+          "ia_kj_kg"
+        ],
+        "title": "MerkelRequest",
+        "description": "Merkel 冷却数请求（POST /cool-tower/merkel）。\n\n⚠️ **批 N · TODO-267**：这个端点的存在意义 = 给\n``app/services/cool_tower/merkel.py::calc_merkel_kav_l`` 一个\n**生产调用方**（此前只有测试调它 ⇒ 「零生产调用方」）⇒ ⇒ ⇒ 并且\n**基准大气压**取**项目 BEDD 气压**（不是标准大气压）⇒ ⇒ ⇒\n现场气压 ≠ 标准时含湿量分母才正确。\n\n字段（按 SPEC §3.2.4.1 P6-CT-001 Chebyshev 4 点法所需输入）：\n- project_id: 项目 ID（**取 BEDD 基准大气压** + 项目访问守卫）\n- t1_c: 进水温度 °C（塔顶/热水端）\n- t2_c: 出水温度 °C（塔底/冷水端；须 < t1_c，否则 422）\n- ia_kj_kg: 空气焓 kJ/kg dry air（沿塔近似恒定）\n- l_g_ratio: 水气比 L/G（默认 1.0）"
+      },
+      "MerkelResponse": {
+        "properties": {
+          "kav_l": {
+            "type": "number",
+            "title": "Kav L",
+            "description": "冷却数 KaV/L（无量纲）"
+          },
+          "atmosphere_pa": {
+            "type": "number",
+            "title": "Atmosphere Pa",
+            "description": "本次计算用的基准大气压 Pa（项目 BEDD ⇒ 标准 101325）"
+          },
+          "formula_ref": {
+            "type": "string",
+            "title": "Formula Ref",
+            "description": "公式溯源标记（API_CTI_ATC-105_§3.2.4.1）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kav_l",
+          "atmosphere_pa",
+          "formula_ref"
+        ],
+        "title": "MerkelResponse",
+        "description": "Merkel 冷却数响应（POST /cool-tower/merkel）。\n\n字段：\n- kav_l: 冷却数 KaV/L（无量纲）\n- atmosphere_pa: 本次计算**实际用**的基准大气压 Pa（项目 BEDD ⇒\n  回落到标准大气压 101325）⇒ ⇒ ⇒ **可审计**（算的是哪个基准一目了然）\n- formula_ref: 公式溯源标记 \"API_CTI_ATC-105_§3.2.4.1\""
+      },
       "MockLoginRequest": {
         "properties": {
           "username": {
@@ -46929,6 +47058,18 @@
             ],
             "title": "Updated At",
             "description": "更新时间"
+          },
+          "atmosphere_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atmosphere Pa",
+            "description": "该行 press（MPaG）的基准大气压 Pa（写入时钉死）；NULL = 未钉死（回落项目当前 BEDD 基准）"
           }
         },
         "type": "object",
@@ -47176,6 +47317,18 @@
             "type": "string",
             "title": "Created At",
             "description": "创建时间"
+          },
+          "atmosphere_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atmosphere Pa",
+            "description": "该状态点 press（MPaG）的基准大气压 Pa（继承父物流 · 写入时钉死）；NULL = 未钉死（回落项目当前 BEDD 基准）"
           }
         },
         "type": "object",

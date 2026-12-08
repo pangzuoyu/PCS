@@ -3580,6 +3580,36 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cool-tower/merkel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate Merkel
+         * @description Merkel 冷却数 KaV/L（SPEC §3.2.4.1 P6-CT-001 · Chebyshev 4 点法）。
+         *
+         *     ⚠️ **批 N · TODO-267 的接线点**：
+         *
+         *     - 此前 `calc_merkel_kav_l` **零生产调用方**（只有测试调它）⇒ ⇒ ⇒
+         *       端点给它一个**生产调用方**；
+         *     - **基准大气压取项目 BEDD 气压**（`resolve_atmosphere_pa`）⇒ ⇒ ⇒
+         *       现场气压 ≠ 标准时，含湿量 `ws(T)` 的分母才正确
+         *       （批 M 已把公式里的写死常量改成 `MerkelInput.p_atm_pa`）。
+         *
+         *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+         */
+        post: operations["calculate_merkel_api_v1_cool_tower_merkel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cool-tower/results": {
         parameters: {
             query?: never;
@@ -14553,6 +14583,79 @@ export interface components {
             user_id: string;
         };
         /**
+         * MerkelRequest
+         * @description Merkel 冷却数请求（POST /cool-tower/merkel）。
+         *
+         *     ⚠️ **批 N · TODO-267**：这个端点的存在意义 = 给
+         *     ``app/services/cool_tower/merkel.py::calc_merkel_kav_l`` 一个
+         *     **生产调用方**（此前只有测试调它 ⇒ 「零生产调用方」）⇒ ⇒ ⇒ 并且
+         *     **基准大气压**取**项目 BEDD 气压**（不是标准大气压）⇒ ⇒ ⇒
+         *     现场气压 ≠ 标准时含湿量分母才正确。
+         *
+         *     字段（按 SPEC §3.2.4.1 P6-CT-001 Chebyshev 4 点法所需输入）：
+         *     - project_id: 项目 ID（**取 BEDD 基准大气压** + 项目访问守卫）
+         *     - t1_c: 进水温度 °C（塔顶/热水端）
+         *     - t2_c: 出水温度 °C（塔底/冷水端；须 < t1_c，否则 422）
+         *     - ia_kj_kg: 空气焓 kJ/kg dry air（沿塔近似恒定）
+         *     - l_g_ratio: 水气比 L/G（默认 1.0）
+         */
+        MerkelRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 项目 ID（取 BEDD 基准大气压 + 项目访问守卫）
+             */
+            project_id: string;
+            /**
+             * T1 C
+             * @description 进水温度 °C（塔顶/热水端）
+             */
+            t1_c: number;
+            /**
+             * T2 C
+             * @description 出水温度 °C（塔底/冷水端）
+             */
+            t2_c: number;
+            /**
+             * Ia Kj Kg
+             * @description 空气焓 kJ/kg dry air（沿塔近似恒定）
+             */
+            ia_kj_kg: number;
+            /**
+             * L G Ratio
+             * @description 水气比 L/G（无量纲；默认 1.0）
+             * @default 1
+             */
+            l_g_ratio: number;
+        };
+        /**
+         * MerkelResponse
+         * @description Merkel 冷却数响应（POST /cool-tower/merkel）。
+         *
+         *     字段：
+         *     - kav_l: 冷却数 KaV/L（无量纲）
+         *     - atmosphere_pa: 本次计算**实际用**的基准大气压 Pa（项目 BEDD ⇒
+         *       回落到标准大气压 101325）⇒ ⇒ ⇒ **可审计**（算的是哪个基准一目了然）
+         *     - formula_ref: 公式溯源标记 "API_CTI_ATC-105_§3.2.4.1"
+         */
+        MerkelResponse: {
+            /**
+             * Kav L
+             * @description 冷却数 KaV/L（无量纲）
+             */
+            kav_l: number;
+            /**
+             * Atmosphere Pa
+             * @description 本次计算用的基准大气压 Pa（项目 BEDD ⇒ 标准 101325）
+             */
+            atmosphere_pa: number;
+            /**
+             * Formula Ref
+             * @description 公式溯源标记（API_CTI_ATC-105_§3.2.4.1）
+             */
+            formula_ref: string;
+        };
+        /**
          * MockLoginRequest
          * @description Mock 登录请求体（POST /mock-auth/login，仅开发模式启用）。
          *
@@ -20467,6 +20570,11 @@ export interface components {
              * @description 更新时间
              */
             updated_at?: string | null;
+            /**
+             * Atmosphere Pa
+             * @description 该行 press（MPaG）的基准大气压 Pa（写入时钉死）；NULL = 未钉死（回落项目当前 BEDD 基准）
+             */
+            atmosphere_pa?: number | null;
         };
         /**
          * StreamSignStatus
@@ -20633,6 +20741,11 @@ export interface components {
              * @description 创建时间
              */
             created_at: string;
+            /**
+             * Atmosphere Pa
+             * @description 该状态点 press（MPaG）的基准大气压 Pa（继承父物流 · 写入时钉死）；NULL = 未钉死（回落项目当前 BEDD 基准）
+             */
+            atmosphere_pa?: number | null;
         };
         /**
          * StreamTransitionResponse
@@ -29502,6 +29615,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WaterBalanceResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calculate_merkel_api_v1_cool_tower_merkel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MerkelRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerkelResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

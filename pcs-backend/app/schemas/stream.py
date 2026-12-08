@@ -354,6 +354,17 @@ class StreamResponse(StreamBase):
     last_changed_at: str | None = Field(None, description="最近变更时间")
     created_at: str = Field(..., description="创建时间")
     updated_at: str | None = Field(None, description="更新时间")
+    # ⚠️ **可选 · 可空**（批 N · TODO-265）：该行 `press`（MPaG）的**基准大气压** Pa
+    # ⇒ **写入时钉死**（批 M · TODO-264 快照列 `streams.atmosphere_pa`）
+    # ⇒ ⇒ ⇒ `NULL` = **未钉死**（存量行 / 绕过服务的裸写）⇒ ⇒ ⇒ **不是**「标准大气压」
+    # ⇒ ⇒ ⇒ **别做成必填** ⇒ 存量 `NULL` 行会让响应校验 **500**。
+    atmosphere_pa: float | None = Field(
+        None,
+        description=(
+            "该行 press（MPaG）的基准大气压 Pa（写入时钉死）；"
+            "NULL = 未钉死（回落项目当前 BEDD 基准）"
+        ),
+    )
 
     model_config = {"from_attributes": True}
 
@@ -445,6 +456,15 @@ class StreamStatePointResponse(StreamStatePointBase):
     stream_id: uuid.UUID = Field(..., description="所属物流 ID")
     record_hash: str = Field(..., description="SHA-256 实质变更判别")
     created_at: str = Field(..., description="创建时间")
+    # ⚠️ **可选 · 可空**（批 N · TODO-265）—— 同 `StreamResponse.atmosphere_pa`
+    # ⇒ 状态点的 `press` 继承**父物流**的基准 ⇒ ⇒ ⇒ 同链同基准。
+    atmosphere_pa: float | None = Field(
+        None,
+        description=(
+            "该状态点 press（MPaG）的基准大气压 Pa（继承父物流 · 写入时钉死）；"
+            "NULL = 未钉死（回落项目当前 BEDD 基准）"
+        ),
+    )
 
     model_config = {"from_attributes": True}
 

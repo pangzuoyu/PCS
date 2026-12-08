@@ -14,6 +14,19 @@
   避免 fixture drift）。
 - **接口冻结**（V1.2 锁定）：verify_saturation_w 签名作为 D7 接口冻结
   契约（mirror ADR-0040 部分），供后续 P6-18 替换实现不破坏调用方。
+
+⚠️ **批 N · TODO-267 的结论：这里「零生产调用方」是**设计意图**，不是缺陷**：
+
+- 本模块是 **P6-18 之前的 stub** ⇒ ⇒ ⇒ **生产路径**是 psychro 自己的
+  ``saturation_water_content_service``（``POST /psychro/saturation-water-content/
+  calculate``）⇒ ⇒ ⇒ 把本模块接进生产 = **造第二条重复路径** ⇒ ❌ 不接；
+- ``verify_saturation_w`` / ``get_golden_saturation_w_kg_kg`` 是
+  **交叉对账**接口（对 ASHRAE 黄金 fixture）⇒ ⇒ ⇒ 用途就是「被 psychro 的
+  测试引用」⇒ ⇒ ⇒ **不接生产**；
+- ``flash_saturation_water_content`` 是 **P6-18 的占位实现**（真 flash 算法
+  会替换它）⇒ ⇒ ⇒ 现在接它 = 把 placeholder 语义当成真值 ⇒ ❌ 不接。
+
+⇒ 若将来 P6-18 落地完整 flash 算法 ⇒ **那时才接**（并把本段删掉）。
 """
 from __future__ import annotations
 

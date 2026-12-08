@@ -169,13 +169,18 @@ export function StreamListPage({ projectId = PROJECT_ID }: Props): JSX.Element {
     // ⚠️ **「引用」列必须导出**（评审 #27）：SPEC §7.7.1 把它定成**正式列**
     //    ⇒ 表上渲染了 ⇒ 导出却不含它 ⇒ **导出件与屏幕所见不一致**
     //    ⇒ 用户拿导出件做统计 ⇒ 漏掉「这条物流被引用」这个关键信息。
-    const headers = ['名称', '工况', '相态', '温度(°C)', '压力(MPaG)', '质量流量(kg/h)', '状态', '来源', '引用'];
+    const headers = ['名称', '工况', '相态', '温度(°C)', '压力(MPaG)', '基准(kPa)', '质量流量(kg/h)', '状态', '来源', '引用'];
     const rows = streams.map((s) => [
       s.stream_name,
       s.case_type ? STREAM_CASE_TYPE_LABEL[s.case_type] : '',
       s.phase ? streamPhaseLabel(s.phase) : '',
       s.temp ?? '',
       s.press ?? '',
+      // ⚠️ 「基准」列**必须导出**（批 N · TODO-265）—— 表上渲染了 ⇒
+      //    导出却不含它 ⇒ **导出件与屏幕所见不一致** ⇒ ⇒ ⇒ 同样口径的错。
+      s.atmosphere_pa === null || s.atmosphere_pa === undefined
+        ? ''
+        : s.atmosphere_pa / 1000,
       s.mass_flow ?? '',
       s.sign_status,
       s.source ? STREAM_SOURCE_LABEL[s.source] : '',
@@ -226,6 +231,27 @@ export function StreamListPage({ projectId = PROJECT_ID }: Props): JSX.Element {
         dataIndex: 'press',
         width: 110,
         render: (v: number) => <NumericCell value={v} precision={2} precisionType="decimal" unit="MPaG" />,
+      },
+      {
+        // ⚠️ **基准大气压**（批 N · TODO-265）：该行 `press`（MPaG）用的
+        //    基准（**写入时钉死**）⇒ ⇒ ⇒ 改项目 BEDD 气压后，老行仍持旧基准
+        //    ⇒ ⇒ ⇒ **必须让用户看得见**（否则「两种基准并存」是暗事）。
+        //    ⚠️ `undefined | null` ⇒ 显示「—」⇒ 含义是「**未钉死**」
+        //    （回落项目当前基准）⇒ **不是**「标准大气压」。
+        title: '基准 (kPa)',
+        dataIndex: 'atmosphere_pa',
+        width: 110,
+        render: (v: number | null | undefined) =>
+          v === null || v === undefined ? (
+            '—'
+          ) : (
+            <NumericCell
+              value={v / 1000}
+              precision={3}
+              precisionType="decimal"
+              unit="kPa"
+            />
+          ),
       },
       {
         title: '流量 (kg/h)',

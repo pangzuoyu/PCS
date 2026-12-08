@@ -47,10 +47,13 @@ from app.schemas.cool_tower import (
     FanPowerResponse,
     HeatLoadAggregatorRequest,
     HeatLoadAggregatorResponse,
+    MerkelRequest,
+    MerkelResponse,
     WaterBalanceRequest,
     WaterBalanceResponse,
 )
 from app.schemas.edit_conflict import BASELINE_FIELDS, ConflictEnvelope
+from app.services.atmosphere import resolve_atmosphere_pa  # 批 N · TODO-267
 from app.services.cool_tower.cool_tower_persist_service import (  # P6-2 Task 25
     CoolTowerPersistInputError,
     save_cool_tower_result,
@@ -74,6 +77,10 @@ from app.services.cool_tower.fan_power import (  # P6-2 Task 25
 from app.services.cool_tower.heat_aggregator import (  # P6-2 Task 25
     HeatAggregatorInput,
     aggregate_heat_duty,
+)
+from app.services.cool_tower.merkel import (  # 批 N · TODO-267 接线
+    MerkelInput,
+    calc_merkel_kav_l,
 )
 from app.services.cool_tower.water_balance import (  # P6-2 Task 24
     WaterBalanceInput,
@@ -215,6 +222,55 @@ async def calculate_water_balance(
         drift_m3_s=result.drift_m3_s,
         blowdown_m3_s=result.blowdown_m3_s,
         makeup_m3_s=result.makeup_m3_s,
+        formula_ref=result.formula_ref,
+    )
+
+
+# ───────────────────────────── merkel（批 N · TODO-267）────────────────
+
+
+@router.post("/merkel", response_model=MerkelResponse)
+async def calculate_merkel(
+    req: MerkelRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> MerkelResponse:
+    """Merkel 冷却数 KaV/L（SPEC §3.2.4.1 P6-CT-001 · Chebyshev 4 点法）。
+
+    ⚠️ **批 N · TODO-267 的接线点**：
+
+    - 此前 `calc_merkel_kav_l` **零生产调用方**（只有测试调它）⇒ ⇒ ⇒
+      端点给它一个**生产调用方**；
+    - **基准大气压取项目 BEDD 气压**（`resolve_atmosphere_pa`）⇒ ⇒ ⇒
+      现场气压 ≠ 标准时，含湿量 `ws(T)` 的分母才正确
+      （批 M 已把公式里的写死常量改成 `MerkelInput.p_atm_pa`）。
+
+    ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+    """
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    # 项目守卫（无权 ⇒ 404，不泄漏项目存在性）
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=req.project_id, actor_roles=user.roles,
+    )
+    # 基准大气压（项目 BEDD ⇒ 回落标准大气压）
+    atmosphere_pa = await resolve_atmosphere_pa(db, req.project_id)
+    try:
+        result = calc_merkel_kav_l(
+            MerkelInput(
+                t1_c=req.t1_c,
+                t2_c=req.t2_c,
+                ia_kj_kg=req.ia_kj_kg,
+                l_g_ratio=req.l_g_ratio,
+                p_atm_pa=atmosphere_pa,
+            )
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+
+    # 不写 DB（merkel 是独立计算，落库由 cool_tower_persist 统一处理）
+    return MerkelResponse(
+        kav_l=result.kav_l,
+        atmosphere_pa=atmosphere_pa,
         formula_ref=result.formula_ref,
     )
 
