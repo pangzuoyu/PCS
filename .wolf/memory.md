@@ -5417,3 +5417,50 @@
 | 06:43 | Edited docs/manual/user-guide.md | expanded (+24 lines) | ~226 |
 | 06:44 | Edited pcs-backend/tests/services/test_atmosphere.py | modified _spy() | ~68 |
 | 07:18 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-l.md | — | ~1899 |
+| 07:49 | Created docs/superpowers/plans/2026-12-08-batch-m-todo-264-and-3-residuals.md | — | ~1283 |
+| 07:50 | Edited pcs-backend/app/models/project.py | expanded (+8 lines) | ~168 |
+| 07:50 | Edited pcs-backend/app/models/project.py | 3→8 lines | ~109 |
+| 07:51 | Created pcs-backend/alembic/versions/p10_014_streams_atmosphere_pa.py | — | ~610 |
+| 07:51 | Edited pcs-backend/app/services/atmosphere.py | modified row_atmosphere_pa() | ~302 |
+| 07:51 | Edited pcs-backend/app/services/atmosphere.py | expanded (+15 lines) | ~223 |
+| 07:51 | Edited pcs-backend/app/services/atmosphere.py | added 1 import(s) | ~35 |
+| 07:51 | Edited pcs-backend/app/services/atmosphere.py | 2→4 lines | ~29 |
+| 07:51 | Edited pcs-backend/app/services/atmosphere.py | modified backfill_atmosphere_pa() | ~799 |
+| 07:51 | Edited pcs-backend/app/services/atmosphere.py | inline fix | ~16 |
+| 07:51 | Edited pcs-backend/app/services/atmosphere.py | sa_text() → text() | ~124 |
+| 07:51 | Edited pcs-backend/app/services/atmosphere.py | expanded (+9 lines) | ~260 |
+| 07:52 | Edited pcs-backend/app/services/stream_service.py | 6→9 lines | ~101 |
+| 07:52 | Edited pcs-backend/app/services/stream_service.py | expanded (+9 lines) | ~244 |
+| 07:52 | Edited pcs-backend/app/services/stream_service.py | modified items() | ~98 |
+| 07:52 | Edited pcs-backend/app/services/stream_service.py | inline fix | ~25 |
+| 07:52 | Edited pcs-backend/app/services/stream_service.py | expanded (+6 lines) | ~185 |
+| 07:52 | Edited pcs-backend/app/services/stream_service.py | modified items() | ~79 |
+| 07:52 | Edited pcs-backend/app/services/stream_service.py | inline fix | ~22 |
+| 07:52 | Edited pcs-backend/app/services/outlet_stream.py | 4→8 lines | ~89 |
+| 07:52 | Edited pcs-backend/app/services/pipe/pipe_chain_persist.py | inline fix | ~22 |
+| 07:52 | Edited pcs-backend/app/services/pipe/pipe_chain_persist.py | expanded (+7 lines) | ~122 |
+| 07:52 | Edited pcs-backend/app/services/pipe/pipe_chain_persist.py | 3→7 lines | ~82 |
+| 07:52 | Edited pcs-backend/app/api/v1/pipe.py | 3→8 lines | ~100 |
+| 07:52 | Edited pcs-backend/app/api/v1/pipe.py | inline fix | ~22 |
+| 07:53 | Edited pcs-backend/app/services/import_service.py | 8→12 lines | ~170 |
+| 07:53 | Edited pcs-backend/app/services/import_service.py | 5→7 lines | ~100 |
+| 07:53 | Edited pcs-backend/app/services/import_service.py | added error handling | ~347 |
+| 07:53 | Created pcs-backend/scripts/backfill_atmosphere_pa.py | — | ~977 |
+| 07:54 | Edited pcs-backend/app/models/config_domain.py | expanded (+6 lines) | ~126 |
+| 07:54 | Edited pcs-backend/app/services/project_template_service.py | expanded (+6 lines) | ~98 |
+| 07:55 | Edited pcs-backend/app/services/atmosphere.py | modified items() | ~148 |
+| 07:55 | Edited pcs-backend/app/services/atmosphere.py | modified _chunks() | ~101 |
+| 07:55 | Edited pcs-backend/app/services/stream_service.py | 4→9 lines | ~127 |
+| 07:55 | Edited pcs-backend/app/services/stream_service.py | 9→12 lines | ~177 |
+| 07:56 | Created pcs-backend/tests/services/test_atmosphere_snapshot.py | — | ~3424 |
+| 07:57 | Created pcs-backend/tests/alembic/test_p10_014_streams_atmosphere_pa.py | — | ~1852 |
+| 07:57 | Edited pcs-backend/tests/alembic/test_p10_014_streams_atmosphere_pa.py | 3→4 lines | ~44 |
+| 07:57 | Edited pcs-backend/tests/alembic/test_p10_014_streams_atmosphere_pa.py | added 3 import(s) | ~107 |
+| 08:00 | Edited CHANGELOG.md | expanded (+107 lines) | ~1058 |
+| 08:01 | Edited docs/deploy-prerequisites.md | expanded (+24 lines) | ~190 |
+| 08:01 | Edited docs/deploy-prerequisites.md | inline fix | ~16 |
+| 08:01 | Created docs/solutions/workflow-patterns/mutable-project-parameter-must-be-pinned-at-write-time.md | — | ~726 |
+| 08:01 | Edited docs/superpowers/plans/2026-12-08-batch-m-todo-264-and-3-residuals.md | inline fix | ~192 |
+| 08:01 | Edited docs/superpowers/plans/2026-12-08-batch-m-todo-264-and-3-residuals.md | 6→9 lines | ~137 |
+| 08:14 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-m.md | — | ~102 |
+| 08:26 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-m.md | — | ~1283 |

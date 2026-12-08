@@ -8920,6 +8920,67 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-08T07:30:00+08:00"
+    },
+    {
+      "id": "bug-2314",
+      "timestamp": "2026-12-08T08:28:12.898915+08:00",
+      "error_message": "基准大气压存在**项目 BEDD** 里（`bedd_json[\"meteorology\"][\"pressure\"]`）⇒ ⇒ ⇒ 用户**事后**把它从 101.325 kPa 改成 90 kPa ⇒ ⇒ ⇒ `streams.press` 里的存量表压（MPaG）**一个字节都没变** ⇒ ⇒ ⇒ 但它们表示的**绝对压力变了** ⇒ ⇒ ⇒ **静默漂移**（表压 → 绝对压力的换算结果仍然合法 ⇒ ⇒ ⇒ **没有任何规则报得出错**）",
+      "file": "pcs-backend/app/services/atmosphere.py",
+      "root_cause": "mutable_project_parameter_read_at_read_time_instead_of_pinned_at_write_time —— 基准大气压是**用户可改**的项目级参数 ⇒ ⇒ ⇒ 参与了 `press` 的**解释** ⇒ ⇒ ⇒ 却只在**读时现算** ⇒ ⇒ ⇒ 改参数 = **静默改写历史**",
+      "fix": "① **写入时钉死基准**（候选① · 裁决见批 M 计划 §裁决）：两张表加**快照列** `atmosphere_pa`（Float · nullable · 迁移 `p10_014`）⇒ `NULL` = 未钉死 ⇒ 读时回落项目当前基准 ⇒ **零行为变化**；② **写路径钉死**：create / update（**`press` 变了才重钉**）/ 状态点 ×2 / 出口流 / 管道链 ⇒ ③ **读路径唯一读法** = `row_atmosphere_pa(row, fallback)` ⇒ ④ **基准沿物流链继承**（状态点继承父物流 · 出口继承源流 · 管道链用源流）⇒ 同链不出现两个基准；⑤ **导入预览条目带 `atmosphere_pa`** ⇒ 提交按**预览时基准**落库（顺带闭批 L 遗留#2）；⑥ **回填不在迁移里**（迁移不能 import app 代码）⇒ **独立幂等脚本** `scripts/backfill_atmosphere_pa.py` ⇒ 每环境上线前跑一次（`docs/deploy-prerequisites.md` ⑤）；⑦ 测试 **+28 例**（快照 15 + 迁移棘轮 10 + merkel 3）⇒ **变异自证 11 处实测全红**",
+      "fix_commit": "5cb19372",
+      "tags": [
+        "pressure",
+        "atmosphere",
+        "snapshot",
+        "bedd",
+        "batch-m"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T08:28:12.898915+08:00"
+    },
+    {
+      "id": "bug-2315",
+      "timestamp": "2026-12-08T08:28:12.898915+08:00",
+      "error_message": "`app/services/cool_tower/merkel.py` 的 Merkel 冷却塔算法在**公式内部**写死 `_P_ATM_PA = 101325.0` ⇒ ⇒ ⇒ 现场大气压 ≠ 标准时 ⇒ ⇒ ⇒ 湿空气含湿量 `ws(T) = 0.622 × p_ws / (101325 − p_ws)` 的**分母错了** ⇒ ⇒ ⇒ 含湿量与 KaV/L 整体偏移 ⇒ ⇒ ⇒ **调用方没有任何办法传项目气压**（`MerkelInput` 里没有这个参数）",
+      "file": "pcs-backend/app/services/cool_tower/merkel.py",
+      "root_cause": "physical_constant_hardcoded_inside_formula —— 常量写在**公式内部**（模块级私有常量）⇒ ⇒ ⇒ 调用方**无法覆盖** ⇒ ⇒ ⇒ 与批 L 的裁决「基准大气压接项目 BEDD」**口径不一致**",
+      "fix": "① `_P_ATM_PA` **删除** ⇒ 改 `MerkelInput.p_atm_pa`（**缺省 = 标准大气压** ⇒ 向后兼容 ⇒ 既有调用逐字不变）· `_iw_sat_kj_kg` 收 `p_atm_pa` 形参 ⇒ ② **输入校验**：`p_atm_pa <= 0` ⇒ `MerkelInputError`（422 `MERKEL_INPUT_ERROR`）⇒ ③ ⚠️ **实测平反三处**（台账说「四个模块写死」是错的）：`psychro/schemas`（**入参默认值** · 调用方可传项目气压）· `flash/saturation_helper`（**已参数化** + 零生产调用方）· `physical_semantics` 的 `\"atm\"`（**单位定义**）⇒ ⇒ ⇒ 真缺陷只有 merkel 一处；④ 测试 **+3 例**（缺省 = 标准 · 换基准 ⇒ 结果不同 · `p_atm_pa <= 0` ⇒ 422）⇒ **变异自证 3 处实测全红**",
+      "fix_commit": "5cb19372",
+      "tags": [
+        "cool-tower",
+        "merkel",
+        "pressure",
+        "atmosphere",
+        "batch-m"
+      ],
+      "related_bugs": [
+        "bug-2314"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T08:28:12.898915+08:00"
+    },
+    {
+      "id": "bug-2316",
+      "timestamp": "2026-12-08T08:28:12.898915+08:00",
+      "error_message": "`projects.bedd_json` 的**气象组**真形状是**嵌套**的（`{\"meteorology\": {\"pressure\": 90}}`）⇒ ⇒ ⇒ 但 `app/models/config_domain.py::bedd_defaults_json` 与 `project_template_service` 的注释把**模板输入**的**扁平**形状（`{\"meteorology.pressure\": 90}`）写成了 `bedd_json` 的形状 ⇒ ⇒ ⇒ 照注释写进 `bedd_json` ⇒ ⇒ ⇒ `atmosphere_pa_from_bedd` 取不到值 ⇒ ⇒ ⇒ **静默回落标准大气压 101325 Pa** ⇒ ⇒ ⇒ **没有任何报错**（项目可能根本没有气象组）",
+      "file": "pcs-backend/app/services/atmosphere.py",
+      "root_cause": "two_shapes_one_name_without_warning —— **模板输入**（扁平）· **项目存储**（嵌套）两种形状共用「BEDD」这个名字 ⇒ ⇒ ⇒ 注释误导 ⇒ ⇒ ⇒ 读路径对「取不到值」**静默回落默认值** ⇒ ⇒ ⇒ 错值不被发现",
+      "fix": "① **注释纠偏**：`config_domain.py::bedd_defaults_json` 与 `project_template_service._apply_bedd_defaults` 的 docstring 写清「**扁平 = 模板输入** · `bedd_json` = **嵌套**」· 模板 apply 会把扁平**展开成嵌套**再写库；② **读路径显式告警**：`atmosphere_pa_from_bedd` 命中扁平键（`FLAT_PRESSURE_KEY = \"meteorology.pressure\"`）⇒ **log warning**（每个键**只告警一次** ⇒ 批量读不刷屏）⇒ **不再静默回落**；③ ⚠️ **实测**：`bedd_json` 的组模型是 `ConfigDict(extra=\"forbid\")` ⇒ ⇒ ⇒ 扁平键**根本进不了** `bedd_json`（API 会 422）⇒ ⇒ ⇒ 真正的扁平只存在于 `project_templates.bedd_defaults_json` ⇒ ⇒ ⇒ 本条是**注释误导**而非数据缺陷；④ 测试 **+2 例**（扁平键 ⇒ 告警 · 嵌套 ⇒ 不告警）",
+      "fix_commit": "5cb19372",
+      "tags": [
+        "bedd",
+        "atmosphere",
+        "docstring",
+        "warning",
+        "batch-m"
+      ],
+      "related_bugs": [
+        "bug-2314"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-08T08:28:12.898915+08:00"
     }
   ]
 }

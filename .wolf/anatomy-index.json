@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-07T23:18:44.583Z",
-    "fileCount": 1754,
+    "lastScanned": "2026-12-08T00:26:28.810Z",
+    "fileCount": 1761,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "5de43ad6fc11ed4e802092c86aa74d82dcf0daaa1cf63cdaafc55354b2e41817",
-    "storeUpdatedAt": "2026-12-07T23:18:44.598Z",
-    "rootHash": "a41a863413d7d8ed"
+    "renderedHash": "ad78be854de217e31fd61b74553cb164962379bcfc180fedc044520aae14963e",
+    "storeUpdatedAt": "2026-12-08T00:26:28.830Z",
+    "rootHash": "731a40bb2805fcf7"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -758,14 +758,13 @@
       "importance": 0.1842
     },
     "CHANGELOG.md": {
-      "description": "Change log",
-      "tokens": 4191,
-      "hash": "80651f768b7ee078",
-      "size": 22705,
-      "mtimeMs": 1790776944652.2427,
-      "updatedAt": "2026-10-02T12:43:34.547Z",
-      "source": "scan",
-      "importance": 0.1842
+      "description": "PCS Project Changelog",
+      "tokens": 5156,
+      "hash": "1d2395bdfa009fee",
+      "size": 29507,
+      "mtimeMs": 1796688046832.4216,
+      "updatedAt": "2026-12-08T00:00:46.879Z",
+      "source": "hook"
     },
     "CLAUDE.md": {
       "description": "OpenWolf",
@@ -12990,11 +12989,11 @@
     },
     "pcs-backend/app/models/project.py": {
       "description": "项目/工作区/成员 ORM 模型（核心租户隔离维度）。",
-      "tokens": 9035,
-      "hash": "3634fe9da8c01220",
-      "size": 36438,
-      "mtimeMs": 1796666962648.1484,
-      "updatedAt": "2026-12-07T18:09:22.697Z",
+      "tokens": 9206,
+      "hash": "2867f56d0221010d",
+      "size": 37377,
+      "mtimeMs": 1796687440121.2083,
+      "updatedAt": "2026-12-07T23:50:40.176Z",
       "source": "hook",
       "symbols": [
         {
@@ -13029,15 +13028,15 @@
           "name": "Stream",
           "kind": "class",
           "startLine": 295,
-          "endLine": 696,
-          "tokens": 5089
+          "endLine": 704,
+          "tokens": 5193
         },
         {
           "name": "StreamStatePoint",
           "kind": "class",
-          "startLine": 697,
-          "endLine": 757,
-          "tokens": 712
+          "startLine": 705,
+          "endLine": 770,
+          "tokens": 780
         }
       ]
     },
@@ -14060,54 +14059,47 @@
     },
     "pcs-backend/app/api/v1/pipe.py": {
       "description": "P4-2-5 PIPE 计算链 API。",
-      "tokens": 2370,
-      "hash": "a3b3462d1387dbea",
-      "size": 9020,
-      "mtimeMs": 1796674553287.8079,
-      "updatedAt": "2026-12-07T20:15:53.340Z",
+      "tokens": 2410,
+      "hash": "5d5186fda1252823",
+      "size": 9329,
+      "mtimeMs": 1796687570142.9082,
+      "updatedAt": "2026-12-07T23:52:50.194Z",
       "source": "hook",
       "symbols": [
         {
           "name": "SegmentRequest",
           "kind": "class",
-          "startLine": 49,
-          "endLine": 76,
+          "startLine": 51,
+          "endLine": 78,
           "tokens": 333
         },
         {
           "name": "CalcChainRequest",
           "kind": "class",
-          "startLine": 77,
-          "endLine": 94,
+          "startLine": 79,
+          "endLine": 96,
           "tokens": 210
         },
         {
           "name": "CalcChainResponse",
           "kind": "class",
-          "startLine": 95,
-          "endLine": 110,
+          "startLine": 97,
+          "endLine": 112,
           "tokens": 163
-        },
-        {
-          "name": "_to_http",
-          "kind": "fn",
-          "startLine": 111,
-          "endLine": 119,
-          "tokens": 102
         },
         {
           "name": "_segment_req_to_dataclass",
           "kind": "fn",
-          "startLine": 120,
-          "endLine": 152,
+          "startLine": 113,
+          "endLine": 145,
           "tokens": 349
         },
         {
           "name": "calc_pipe_chain",
           "kind": "fn",
-          "startLine": 153,
+          "startLine": 146,
           "endLine": 240,
-          "tokens": 780
+          "tokens": 883
         }
       ]
     },
@@ -16244,61 +16236,61 @@
     },
     "pcs-backend/app/services/stream_service.py": {
       "description": "P3.2 SIM-4 + SIM-8 + SIM-13：StreamService 物流 / 状态点 CRUD + 状态机（spec V1.6 §3.2.3）。",
-      "tokens": 8519,
-      "hash": "126a22660107e71b",
-      "size": 35457,
-      "mtimeMs": 1796674538236.59,
-      "updatedAt": "2026-12-07T20:15:38.307Z",
+      "tokens": 9404,
+      "hash": "acced0705cf5b7c8",
+      "size": 39496,
+      "mtimeMs": 1796687750715.4512,
+      "updatedAt": "2026-12-07T23:55:50.765Z",
       "source": "hook",
       "symbols": [
         {
           "name": "composition_mole_fraction_total",
           "kind": "fn",
-          "startLine": 74,
-          "endLine": 90,
+          "startLine": 75,
+          "endLine": 91,
           "tokens": 166
         },
         {
           "name": "build_stream_for_update_stmt",
           "kind": "fn",
-          "startLine": 91,
-          "endLine": 113,
+          "startLine": 92,
+          "endLine": 114,
           "tokens": 231
         },
         {
           "name": "select_stream_for_update",
           "kind": "fn",
-          "startLine": 114,
-          "endLine": 154,
+          "startLine": 115,
+          "endLine": 155,
           "tokens": 365
         },
         {
           "name": "_resolve_role",
           "kind": "fn",
-          "startLine": 155,
-          "endLine": 162,
+          "startLine": 156,
+          "endLine": 163,
           "tokens": 58
         },
         {
           "name": "_to_parsed_stream",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 197,
-          "tokens": 388
+          "startLine": 164,
+          "endLine": 206,
+          "tokens": 443
         },
         {
           "name": "_to_parsed_state_point",
           "kind": "fn",
-          "startLine": 198,
-          "endLine": 236,
-          "tokens": 399
+          "startLine": 207,
+          "endLine": 248,
+          "tokens": 439
         },
         {
           "name": "StreamService",
           "kind": "class",
-          "startLine": 237,
-          "endLine": 857,
-          "tokens": 6194
+          "startLine": 249,
+          "endLine": 931,
+          "tokens": 6956
         }
       ]
     },
@@ -20812,11 +20804,11 @@
     },
     "pcs-backend/app/models/config_domain.py": {
       "description": "配置域 ORM 模型（公司/工程级共享配置）。",
-      "tokens": 5184,
-      "hash": "ef61708e7887c109",
-      "size": 21116,
-      "mtimeMs": 1796133498824.6587,
-      "updatedAt": "2026-12-01T13:58:18.873Z",
+      "tokens": 5276,
+      "hash": "5a0fba214cd5681d",
+      "size": 21640,
+      "mtimeMs": 1796687651274.7078,
+      "updatedAt": "2026-12-07T23:54:11.325Z",
       "source": "hook",
       "symbols": [
         {
@@ -20865,49 +20857,49 @@
           "name": "ProjectTemplate",
           "kind": "class",
           "startLine": 195,
-          "endLine": 271,
-          "tokens": 1045
+          "endLine": 277,
+          "tokens": 1137
         },
         {
           "name": "PipeClass",
           "kind": "class",
-          "startLine": 272,
-          "endLine": 312,
+          "startLine": 278,
+          "endLine": 318,
           "tokens": 530
         },
         {
           "name": "ProjectPipeClass",
           "kind": "class",
-          "startLine": 313,
-          "endLine": 342,
+          "startLine": 319,
+          "endLine": 348,
           "tokens": 305
         },
         {
           "name": "NumberingTemplate",
           "kind": "class",
-          "startLine": 343,
-          "endLine": 373,
+          "startLine": 349,
+          "endLine": 379,
           "tokens": 403
         },
         {
           "name": "DocNoSequence",
           "kind": "class",
-          "startLine": 374,
-          "endLine": 400,
+          "startLine": 380,
+          "endLine": 406,
           "tokens": 258
         },
         {
           "name": "ToeConversionFactor",
           "kind": "class",
-          "startLine": 401,
-          "endLine": 424,
+          "startLine": 407,
+          "endLine": 430,
           "tokens": 337
         },
         {
           "name": "PipeClassImportPreview",
           "kind": "class",
-          "startLine": 425,
-          "endLine": 449,
+          "startLine": 431,
+          "endLine": 455,
           "tokens": 308
         }
       ]
@@ -41373,134 +41365,141 @@
     },
     "pcs-backend/app/services/import_service.py": {
       "description": "P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。",
-      "tokens": 10121,
-      "hash": "e561f3ed47cfc9a8",
-      "size": 41550,
-      "mtimeMs": 1796674627106.8098,
-      "updatedAt": "2026-12-07T20:17:07.157Z",
+      "tokens": 10986,
+      "hash": "1e419e4fca52935a",
+      "size": 45757,
+      "mtimeMs": 1796687601309.8323,
+      "updatedAt": "2026-12-07T23:53:21.363Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_phase_norm",
           "kind": "fn",
-          "startLine": 54,
-          "endLine": 89,
-          "tokens": 289
+          "startLine": 55,
+          "endLine": 90,
+          "tokens": 304
         },
         {
           "name": "_phase_and_raw",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 113,
+          "startLine": 91,
+          "endLine": 114,
           "tokens": 213
         },
         {
           "name": "_is_mixed_phase_raw",
           "kind": "fn",
-          "startLine": 114,
-          "endLine": 125,
+          "startLine": 115,
+          "endLine": 126,
           "tokens": 95
         },
         {
           "name": "_k_to_c",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 130,
+          "startLine": 127,
+          "endLine": 131,
           "tokens": 36
         },
         {
           "name": "_pa_abs_to_mpag_gauge",
           "kind": "fn",
-          "startLine": 131,
-          "endLine": 141,
-          "tokens": 110
+          "startLine": 132,
+          "endLine": 144,
+          "tokens": 134
         },
         {
           "name": "_proii_lite_to_parsed",
           "kind": "fn",
-          "startLine": 142,
-          "endLine": 170,
+          "startLine": 145,
+          "endLine": 173,
           "tokens": 252
         },
         {
           "name": "_proii_preview_entry",
           "kind": "fn",
-          "startLine": 171,
-          "endLine": 204,
-          "tokens": 353
+          "startLine": 174,
+          "endLine": 215,
+          "tokens": 447
         },
         {
           "name": "_excel_preview_entry",
           "kind": "fn",
-          "startLine": 205,
-          "endLine": 234,
-          "tokens": 323
+          "startLine": 216,
+          "endLine": 249,
+          "tokens": 377
         },
         {
           "name": "_serialize_report",
           "kind": "fn",
-          "startLine": 235,
-          "endLine": 256,
+          "startLine": 250,
+          "endLine": 271,
           "tokens": 222
         },
         {
           "name": "_merge_reports",
           "kind": "fn",
-          "startLine": 257,
-          "endLine": 278,
+          "startLine": 272,
+          "endLine": 293,
           "tokens": 245
         },
         {
           "name": "ImportService",
           "kind": "class",
-          "startLine": 279,
-          "endLine": 848,
-          "tokens": 6222
+          "startLine": 294,
+          "endLine": 892,
+          "tokens": 6584
         },
         {
           "name": "_SimImportModel",
           "kind": "fn",
-          "startLine": 849,
-          "endLine": 855,
+          "startLine": 893,
+          "endLine": 899,
           "tokens": 35
         },
         {
           "name": "_entry_to_stream_create",
           "kind": "fn",
-          "startLine": 856,
-          "endLine": 877,
-          "tokens": 185
+          "startLine": 900,
+          "endLine": 921,
+          "tokens": 195
+        },
+        {
+          "name": "_entry_atmosphere_pa",
+          "kind": "fn",
+          "startLine": 922,
+          "endLine": 943,
+          "tokens": 202
         },
         {
           "name": "write_temp_upload",
           "kind": "fn",
-          "startLine": 878,
-          "endLine": 932,
+          "startLine": 944,
+          "endLine": 998,
           "tokens": 508
         },
         {
           "name": "_component_alias_rows",
           "kind": "fn",
-          "startLine": 933,
-          "endLine": 949,
+          "startLine": 999,
+          "endLine": 1015,
           "tokens": 177
         },
         {
           "name": "generate_excel_template",
           "kind": "fn",
-          "startLine": 950,
-          "endLine": 995,
-          "tokens": 404
+          "startLine": 1016,
+          "endLine": 1067,
+          "tokens": 472
         }
       ]
     },
     "pcs-backend/app/services/outlet_stream.py": {
       "description": "P4-1-3 出口物流创建 helper（ADR-0022 集成点）。",
-      "tokens": 1812,
-      "hash": "e86db65ff134ad61",
-      "size": 7575,
-      "mtimeMs": 1793636157219.5908,
-      "updatedAt": "2026-11-02T16:15:57.269Z",
+      "tokens": 1869,
+      "hash": "ee93aca997257ba2",
+      "size": 7908,
+      "mtimeMs": 1796687549610.9573,
+      "updatedAt": "2026-12-07T23:52:29.664Z",
       "source": "hook",
       "symbols": [
         {
@@ -41521,8 +41520,8 @@
           "name": "create_outlet_stream",
           "kind": "fn",
           "startLine": 103,
-          "endLine": 189,
-          "tokens": 831
+          "endLine": 193,
+          "tokens": 888
         }
       ]
     },
@@ -53530,11 +53529,11 @@
     },
     "docs/deploy-prerequisites.md": {
       "description": "部署前置清单（每个环境各跑一次 · P10-C · T0-5）",
-      "tokens": 1010,
-      "hash": "e76b58df9af2ba72",
-      "size": 6387,
-      "mtimeMs": 1795479299523.0457,
-      "updatedAt": "2026-11-24T00:14:59.580Z",
+      "tokens": 3530,
+      "hash": "9ec251f2db6909d9",
+      "size": 24153,
+      "mtimeMs": 1796688067147.13,
+      "updatedAt": "2026-12-08T00:01:07.198Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-11-24-p10c-t0.md": {
@@ -62161,11 +62160,11 @@
     },
     "pcs-backend/app/services/project_template_service.py": {
       "description": "import: validate_config, load, get_default_pipe_class_ids, get_pipe_code_template_id + 3 more",
-      "tokens": 7038,
-      "hash": "3c8c7af2e7218760",
-      "size": 28189,
-      "mtimeMs": 1796667013444.8914,
-      "updatedAt": "2026-12-07T18:10:13.500Z",
+      "tokens": 7103,
+      "hash": "dc5c1f7824ec6fb0",
+      "size": 28596,
+      "mtimeMs": 1796687657235.6929,
+      "updatedAt": "2026-12-07T23:54:17.290Z",
       "source": "hook",
       "symbols": [
         {
@@ -62179,8 +62178,8 @@
           "name": "ProjectTemplateService",
           "kind": "class",
           "startLine": 43,
-          "endLine": 645,
-          "tokens": 6652
+          "endLine": 651,
+          "tokens": 6717
         }
       ]
     },
@@ -63705,33 +63704,33 @@
     },
     "pcs-backend/app/services/pipe/pipe_chain_persist.py": {
       "description": "P4-2-5：链式管道压降落库 helper + 出口物流（piping_results + outlet_stream）。",
-      "tokens": 2730,
-      "hash": "e690334fa6ad1dc8",
-      "size": 11289,
-      "mtimeMs": 1796674575087.1147,
-      "updatedAt": "2026-12-07T20:16:15.139Z",
+      "tokens": 3050,
+      "hash": "7e58fc11addbda3b",
+      "size": 12816,
+      "mtimeMs": 1796687564408.9219,
+      "updatedAt": "2026-12-07T23:52:44.458Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_inlet_mpag_gauge",
           "kind": "fn",
-          "startLine": 50,
-          "endLine": 58,
-          "tokens": 88
+          "startLine": 51,
+          "endLine": 63,
+          "tokens": 129
         },
         {
           "name": "_json_safe",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 99,
+          "startLine": 64,
+          "endLine": 104,
           "tokens": 417
         },
         {
           "name": "persist_pipe_chain_result",
           "kind": "fn",
-          "startLine": 100,
-          "endLine": 264,
-          "tokens": 1691
+          "startLine": 105,
+          "endLine": 288,
+          "tokens": 1942
         }
       ]
     },
@@ -64528,26 +64527,47 @@
     },
     "pcs-backend/app/services/atmosphere.py": {
       "description": "项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。",
-      "tokens": 806,
-      "hash": "99b2cec6c9b3a763",
-      "size": 4013,
-      "mtimeMs": 1796682819823.3538,
-      "updatedAt": "2026-12-07T22:33:39.874Z",
+      "tokens": 2230,
+      "hash": "a2bba327d13c4d1d",
+      "size": 10781,
+      "mtimeMs": 1796687728664.509,
+      "updatedAt": "2026-12-07T23:55:28.714Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "_chunks",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 89,
+          "tokens": 55
+        },
+        {
+          "name": "row_atmosphere_pa",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 106,
+          "tokens": 142
+        },
+        {
           "name": "atmosphere_pa_from_bedd",
           "kind": "fn",
-          "startLine": 62,
-          "endLine": 96,
-          "tokens": 250
+          "startLine": 107,
+          "endLine": 156,
+          "tokens": 442
         },
         {
           "name": "resolve_atmosphere_pa",
           "kind": "fn",
-          "startLine": 97,
-          "endLine": 119,
-          "tokens": 173
+          "startLine": 157,
+          "endLine": 171,
+          "tokens": 131
+        },
+        {
+          "name": "backfill_atmosphere_pa",
+          "kind": "fn",
+          "startLine": 172,
+          "endLine": 259,
+          "tokens": 805
         }
       ]
     },
@@ -64853,6 +64873,301 @@
       "size": 10483,
       "mtimeMs": 1796685524532.8145,
       "updatedAt": "2026-12-07T23:18:44.583Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-08-batch-m-todo-264-and-3-residuals.md": {
+      "description": "批 M —— 批 L 的 4 条残余（TODO-264 + 遗留 1/2/3）",
+      "tokens": 1265,
+      "hash": "f90fe29ca9b85326",
+      "size": 7954,
+      "mtimeMs": 1796688093363.7651,
+      "updatedAt": "2026-12-08T00:01:33.412Z",
+      "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_014_streams_atmosphere_pa.py": {
+      "description": "p10_014：批 M —— 基准大气压**快照列**（TODO-264）",
+      "tokens": 610,
+      "hash": "93b10de5a2e62112",
+      "size": 3357,
+      "mtimeMs": 1796687466884.149,
+      "updatedAt": "2026-12-07T23:51:06.937Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 71,
+          "tokens": 164
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 76,
+          "tokens": 42
+        }
+      ]
+    },
+    "pcs-backend/scripts/backfill_atmosphere_pa.py": {
+      "description": "把**存量行**的基准大气压**冻结**（批 M · TODO-264 · 幂等）。",
+      "tokens": 977,
+      "hash": "328bca1f1d75c222",
+      "size": 4547,
+      "mtimeMs": 1796687624896.774,
+      "updatedAt": "2026-12-07T23:53:44.950Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_run",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 99,
+          "tokens": 382
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 120,
+          "tokens": 150
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_atmosphere_snapshot.py": {
+      "description": "批 M · TODO-264：**基准大气压写入时钉死**（快照列 `atmosphere_pa`）。",
+      "tokens": 3424,
+      "hash": "9de5d3b43ec0cbfe",
+      "size": 14125,
+      "mtimeMs": 1796687789117.3494,
+      "updatedAt": "2026-12-07T23:56:29.172Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 95,
+          "tokens": 254
+        },
+        {
+          "name": "_stream_payload",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 112,
+          "tokens": 126
+        },
+        {
+          "name": "_set_bedd_pressure",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 124,
+          "tokens": 113
+        },
+        {
+          "name": "test_create_pins_the_basis_at_write_time",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 134,
+          "tokens": 97
+        },
+        {
+          "name": "test_create_without_bedd_pins_standard_atmosphere",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 149,
+          "tokens": 162
+        },
+        {
+          "name": "test_changing_bedd_does_not_change_stored_rows_meaning",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 175,
+          "tokens": 239
+        },
+        {
+          "name": "test_legacy_row_without_pinned_basis_falls_back",
+          "kind": "fn",
+          "startLine": 176,
+          "endLine": 195,
+          "tokens": 199
+        },
+        {
+          "name": "test_update_without_press_change_keeps_pinned_basis",
+          "kind": "fn",
+          "startLine": 196,
+          "endLine": 210,
+          "tokens": 157
+        },
+        {
+          "name": "test_update_with_press_change_repins_basis",
+          "kind": "fn",
+          "startLine": 211,
+          "endLine": 234,
+          "tokens": 230
+        },
+        {
+          "name": "test_state_point_inherits_parent_stream_basis",
+          "kind": "fn",
+          "startLine": 235,
+          "endLine": 266,
+          "tokens": 270
+        },
+        {
+          "name": "test_state_point_press_change_follows_parent_stream",
+          "kind": "fn",
+          "startLine": 267,
+          "endLine": 304,
+          "tokens": 346
+        },
+        {
+          "name": "test_backfill_freezes_legacy_rows_and_is_idempotent",
+          "kind": "fn",
+          "startLine": 305,
+          "endLine": 349,
+          "tokens": 406
+        },
+        {
+          "name": "test_flat_pressure_key_warns_instead_of_silently_falling_back",
+          "kind": "fn",
+          "startLine": 350,
+          "endLine": 368,
+          "tokens": 201
+        },
+        {
+          "name": "test_nested_shape_does_not_warn",
+          "kind": "fn",
+          "startLine": 369,
+          "endLine": 378,
+          "tokens": 137
+        }
+      ]
+    },
+    "pcs-backend/tests/alembic/test_p10_014_streams_atmosphere_pa.py": {
+      "description": "p10_014 的断言 —— 基准大气压**快照列** `atmosphere_pa`（批 M · TODO-264）。",
+      "tokens": 1922,
+      "hash": "6d6f4cb54ea0c431",
+      "size": 8092,
+      "mtimeMs": 1796687846432.1948,
+      "updatedAt": "2026-12-07T23:57:26.482Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_orm_has_the_snapshot_column_on_both_tables",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 50,
+          "tokens": 65
+        },
+        {
+          "name": "test_orm_snapshot_columns_are_nullable",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 69
+        },
+        {
+          "name": "test_orm_snapshot_column_is_float",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 65,
+          "tokens": 81
+        },
+        {
+          "name": "test_orm_snapshot_columns_have_a_comment",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 76,
+          "tokens": 108
+        },
+        {
+          "name": "_migration_tree",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 81,
+          "tokens": 51
+        },
+        {
+          "name": "_constants",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 93,
+          "tokens": 106
+        },
+        {
+          "name": "test_migration_revision_chain",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 100,
+          "tokens": 62
+        },
+        {
+          "name": "test_migration_uses_sa_column_not_op_column",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 118,
+          "tokens": 149
+        },
+        {
+          "name": "test_migration_does_not_backfill_inside_the_migration",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 138,
+          "tokens": 212
+        },
+        {
+          "name": "_FakeOp",
+          "kind": "class",
+          "startLine": 139,
+          "endLine": 156,
+          "tokens": 167
+        },
+        {
+          "name": "_load_migration_module",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 167,
+          "tokens": 94
+        },
+        {
+          "name": "test_migration_upgrade_is_executable",
+          "kind": "fn",
+          "startLine": 168,
+          "endLine": 187,
+          "tokens": 173
+        },
+        {
+          "name": "test_migration_downgrade_is_executable",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 198,
+          "tokens": 78
+        },
+        {
+          "name": "test_migration_column_comments_match_orm_verbatim",
+          "kind": "fn",
+          "startLine": 199,
+          "endLine": 217,
+          "tokens": 188
+        }
+      ]
+    },
+    "docs/solutions/workflow-patterns/mutable-project-parameter-must-be-pinned-at-write-time.md": {
+      "description": "项目参数**可改** ⇒ ⇒ ⇒ 依赖它的历史数据必须**在写入时钉死**",
+      "tokens": 681,
+      "hash": "e81aa309b40dc42c",
+      "size": 4567,
+      "mtimeMs": 1796688082472.9153,
+      "updatedAt": "2026-12-08T00:01:22.525Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-08-batch-m.md": {
+      "description": "QA 报告 · pcs-backend · **批 M**（2026-12-08）",
+      "tokens": 1202,
+      "hash": "83ade1ac1ecb5910",
+      "size": 7024,
+      "mtimeMs": 1796689588747.6335,
+      "updatedAt": "2026-12-08T00:26:28.810Z",
       "source": "hook"
     }
   }
