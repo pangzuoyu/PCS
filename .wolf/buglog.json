@@ -9295,6 +9295,90 @@
         "TODO-273",
         "batch-s2g"
       ]
+    },
+    {
+      "id": "bug-2331",
+      "timestamp": "2026-12-09T22:10:00+08:00",
+      "error_message": "`POST /api/v1/restriction/calculate` **一个闸都没有**（无 `require_roles` · 无项目守卫）⇒ ⇒ ⇒ 匿名 POST 就能落库 + 写 outlet stream ⇒ ⇒ ⇒ 任何登录用户都能算**别人项目**的限制装置并写入他的物流链",
+      "file": "pcs-backend/app/api/v1/restriction.py",
+      "root_cause": "authorization_missing_entirely_on_restriction_calculate —— 端点函数签名里**没有** `current_actor` 依赖 ⇒ ⇒ ⇒ `require_roles` 与 `check_project_access_or_404` 都无从谈起 ⇒ ⇒ ⇒ 审计工具判它 `none` ⇒ ⇒ ⇒ **候选表把它列成 `REAL_GAP`**",
+      "fix": "① 端点加 `user: Annotated[_Actor, Depends(current_actor)]` ② `require_roles(user, \"DESIGNER\", \"PROCESS_CONTROLLER\")`（与同 module 的 `/drain-orifice/size` 同口径）③ `await check_project_access_or_404(db, user_id=…, project_id=req.project_id, actor_roles=list(user.roles))` ⇒ ⇒ ⇒ 无权 ⇒ **404** `Project not found: {id}` ⇒ ⇒ ⇒ 与「项目不存在」**逐字同形** ⇒ ⇒ ⇒ 枚举不出项目是否存在 ④ 手写断言在 `tests/api/v1/test_guard_gaps_s2h.py`（`strict_client`）⇒ ⇒ ⇒ **10 例** ⑤ **变异自证**：删守卫 ⇒ 该用例**红**",
+      "fix_commit": "6a6f97e7",
+      "tags": [
+        "authorization",
+        "missing-guard",
+        "restriction",
+        "TODO-129",
+        "batch-s2h"
+      ]
+    },
+    {
+      "id": "bug-2332",
+      "timestamp": "2026-12-09T22:10:00+08:00",
+      "error_message": "`GET /api/v1/projects/{project_id}/imports/excel/template` **只有角色闸** ⇒ ⇒ ⇒ 任何登录用户都能下**任意项目**的 Excel 模板 ⇒ ⇒ ⇒ 与同 router 的 `proii/preview` · `excel/preview` · `excel/commit` 口径**不一致**（那三条都有项目守卫）",
+      "file": "pcs-backend/app/api/v1/imports.py",
+      "root_cause": "authorization_role_only_on_excel_template —— 模板下载是**按项目分发的**（模板内容随项目配置不同）⇒ ⇒ ⇒ 但端点只判角色 ⇒ ⇒ ⇒ 项目维度**没被校验** ⇒ ⇒ ⇒ 候选表判 `REAL_GAP`",
+      "fix": "① `require_roles` 之后补 `await check_project_access_or_404(db, user_id=user.user_id, project_id=project_id, actor_roles=user.roles)` ⇒ ⇒ ⇒ 无权 ⇒ **404** `Project not found: {id}`（与「项目不存在」逐字同形）② **顺序**：守卫在 `_load_project` **之前** ⇒ ⇒ ⇒ 否则「无权的项目」会先暴露成「项目不存在」以外的形状 ③ 手写断言在 `tests/api/v1/test_guard_gaps_s2h.py` ④ **变异自证**：删守卫 ⇒ 该用例**红**",
+      "fix_commit": "6a6f97e7",
+      "tags": [
+        "authorization",
+        "missing-guard",
+        "imports",
+        "TODO-129",
+        "batch-s2h"
+      ]
+    },
+    {
+      "id": "bug-2333",
+      "timestamp": "2026-12-09T22:10:00+08:00",
+      "error_message": "`POST /api/v1/equip-lib/settle`（设备库「沉淀」）**只判角色** ⇒ ⇒ ⇒ 任何 `PROCESS_CONTROLLER` 都能把**别人项目**的设备克隆成设备库条目 ⇒ ⇒ ⇒ 条目里带别人的设备名 / 位号 / 材质 ⇒ ⇒ ⇒ **跨项目读**（`_resolve_type_code` 里 `session.get(EquipmentList, …)` **无归属校验**）",
+      "file": "pcs-backend/app/api/v1/equip_lib.py",
+      "root_cause": "authorization_role_only_on_equip_lib_settle —— 沉淀 = 把**项目里那台设备**克隆进设备库 ⇒ ⇒ ⇒ 它**读**了源设备 ⇒ ⇒ ⇒ 但端点只判**角色** ⇒ ⇒ ⇒ 项目维度没被校验 ⇒ ⇒ ⇒ 候选表判 `REAL_GAP`",
+      "fix": "① 新增 `_guard_source_equipment(db, user, source_equipment_id)`：id 非法 / 行不存在 / **无权** ⇒ ⇒ ⇒ 三种「拿不到」**抛同一句** `EquipmentList not found: {id}`（**逐字同形** ⇒ ⇒ ⇒ 枚举不出设备是否存在）② 端点在 `require_roles` 之后调用它 ③ ⚠️ **只守 `source_equipment_id`**：`source_project_id` 是**纯写入**字段（只进审计详情）⇒ ⇒ ⇒ 不读它 ⇒ ⇒ ⇒ 无需按它判归属 ④ **无源**（`source_equipment_id` 为空）⇒ ⇒ ⇒ 「脱离项目直接沉淀标准件」⇒ ⇒ ⇒ 没有项目维度 ⇒ ⇒ ⇒ 直接放行 ⑤ 手写断言在 `tests/api/v1/test_guard_gaps_s2h.py` ⑥ **变异自证**：删守卫调用 ⇒ **2 条**用例红",
+      "fix_commit": "6a6f97e7",
+      "tags": [
+        "authorization",
+        "missing-guard",
+        "equip-lib",
+        "existence-oracle",
+        "TODO-129",
+        "batch-s2h"
+      ]
+    },
+    {
+      "id": "bug-2334",
+      "timestamp": "2026-12-09T22:10:00+08:00",
+      "error_message": "`GET /api/v1/imports/expired`（列已过期的 SIM 导入）**不限项目** ⇒ ⇒ ⇒ 返回**全库**的过期导入 ⇒ ⇒ ⇒ 响应里带 `source_file_name` / `created_by` / `banner_version` ⇒ ⇒ ⇒ **跨项目读**（与 `GET /util/results` 同形）",
+      "file": "pcs-backend/app/api/v1/sim_imports_query.py",
+      "root_cause": "list_endpoint_without_project_scope —— 端点**没有** `project_id` 参数 ⇒ ⇒ ⇒ 「项目从哪来」没人回答 ⇒ ⇒ ⇒ 工具判 `role_only`（**候选**）⇒ ⇒ ⇒ 但它**不是** 404 守卫型 ⇒ ⇒ ⇒ 判成 `FILTERED_LIST`",
+      "fix": "① 端点按**我被授权的项目**过滤（与 `GET /util/results` 同口径）② 新增 `authorized_project_ids(db, user)`（`app/api/v1/_guard.py`）：返回 `set[UUID] | None` ⇒ ⇒ ⇒ `None` = `SYSTEM_ADMIN` 全局 bypass；**一条授权都没有** ⇒ ⇒ ⇒ **不查库**直接空（省一次全表扫描）③ ⚠️ **这是「过滤」不是「404 守卫」** ⇒ ⇒ ⇒ 断言形状不同（无权 ⇒ **200 + 空列表**）⇒ ⇒ ⇒ 进 `LEDGER_ONLY_ENDPOINTS` 台账，**不进** S1/S2 矩阵 ④ 手写断言在 `tests/api/v1/test_guard_gaps_s2h.py` ⑤ **变异自证**：删过滤 ⇒ **2 条**用例红",
+      "fix_commit": "6a6f97e7",
+      "tags": [
+        "authorization",
+        "cross-project-read",
+        "list-endpoint",
+        "imports",
+        "TODO-129",
+        "batch-s2h"
+      ]
+    },
+    {
+      "id": "bug-2335",
+      "timestamp": "2026-12-09T22:10:00+08:00",
+      "error_message": "审计工具 `scripts/audit_list_endpoints.py` 看不见 `UserProjectService.check_user_project_access` ⇒ ⇒ ⇒ `GET /equipment-list` · `GET /equipment-list/{id}` · `DELETE /equipment-list/{id}` 等端点被判成 `role_only` ⇒ ⇒ ⇒ **掉出守卫台账** ⇒ ⇒ ⇒ 「有守卫却从没被测过」⇒ ⇒ ⇒ 守卫**删掉也照样绿**",
+      "file": "pcs-backend/scripts/audit_list_endpoints.py",
+      "root_cause": "authz_guards_registry_missing_service_layer_classmethod_predicate —— 它是**服务层的 classmethod**（`UserProjectService`）⇒ ⇒ ⇒ 批 S2g 补的「形状二」（类方法解析）**只认 `Cls(...).m()` 与「局部变量被赋成 `Cls(...)`」** ⇒ ⇒ ⇒ 这个调用形状**仍不在**已登记的守卫名里 ⇒ ⇒ ⇒ 假阴性",
+      "fix": "① `AUTHZ_GUARDS` 增 `check_user_project_access` ⇒ ⇒ ⇒ 守卫端点 **212 → 214** ② 那 2 条此前**从没有过任何断言**的端点进 **S2 矩阵**（`tests/guard_matrix_s2h_specs.py`）③ ⚠️ `check_user_project_access` **没有** `SYSTEM_ADMIN` bypass（docstring 明写「仅做 UserProject 行检查」）⇒ ⇒ ⇒ 所以 `DELETE` 那条**可以**用 `SYSTEM_ADMIN` 过角色闸 ⇒ ⇒ ⇒ 断言**仍有牙**",
+      "fix_commit": "6a6f97e7",
+      "tags": [
+        "audit-tool",
+        "static-analysis",
+        "false-negative",
+        "coverage-hole",
+        "class-method",
+        "TODO-129",
+        "batch-s2h"
+      ]
     }
   ]
 }

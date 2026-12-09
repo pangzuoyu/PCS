@@ -5821,3 +5821,66 @@
 | 19:52 | Created docs/superpowers/plans/2026-12-09-todo-271-merkel-integral.md | — | ~1009 |
 | 20:02 | Edited pcs-backend/scripts/audit_list_endpoints.py | expanded (+10 lines) | ~195 |
 | 20:04 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2g.md | — | ~1514 |
+| 20:06 | Edited pcs-backend/tests/guard_matrix_spec.py | modified key() | ~212 |
+| 20:06 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 3→8 lines | ~80 |
+| 20:06 | Edited pcs-backend/tests/guard_matrix_common.py | 14→19 lines | ~147 |
+| 20:06 | Edited pcs-backend/tests/guard_matrix_common.py | added 1 import(s) | ~29 |
+| 20:06 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 7→10 lines | ~99 |
+| 20:07 | Edited pcs-backend/tests/guard_matrix_s2h_specs.py | expanded (+6 lines) | ~121 |
+| 20:07 | Edited pcs-backend/tests/guard_matrix_s2h_specs.py | 2→4 lines | ~54 |
+| 20:08 | Edited pcs-backend/app/api/v1/imports.py | expanded (+9 lines) | ~170 |
+| 20:09 | Edited pcs-backend/app/api/v1/restriction.py | 2→6 lines | ~76 |
+| 20:09 | Edited pcs-backend/app/api/v1/restriction.py | modified restriction_calculate() | ~316 |
+| 20:09 | Edited pcs-backend/app/api/v1/restriction.py | added 1 import(s) | ~36 |
+| 20:10 | Edited pcs-backend/app/api/v1/_guard.py | modified authorized_project_ids() | ~212 |
+| 20:10 | Edited pcs-backend/app/api/v1/util.py | list_user_projects() → authorized_project_ids() | ~148 |
+| 20:10 | Edited pcs-backend/app/api/v1/util.py | 16→18 lines | ~215 |
+| 20:11 | Edited pcs-backend/app/api/v1/sim_imports_query.py | expanded (+20 lines) | ~271 |
+| 20:11 | Edited pcs-backend/app/api/v1/sim_imports_query.py | inline fix | ~24 |
+| 20:11 | Edited pcs-backend/app/api/v1/equip_lib.py | added error handling | ~610 |
+| 20:11 | Edited pcs-backend/app/api/v1/equip_lib.py | expanded (+6 lines) | ~131 |
+| 20:11 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | expanded (+11 lines) | ~141 |
+| 20:11 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | 20→24 lines | ~148 |
+| 20:11 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | 5→7 lines | ~76 |
+| 20:11 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | 4→6 lines | ~72 |
+| 20:11 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | 4→6 lines | ~67 |
+| 20:11 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | 4→6 lines | ~73 |
+| 20:12 | Edited pcs-backend/scripts/audit_guard_candidates.py | modified candidate_keys() | ~876 |
+| 20:12 | Created pcs-backend/tests/scripts/test_audit_guard_candidates.py | — | ~1181 |
+| 20:13 | Edited pcs-backend/tests/scripts/test_audit_list_endpoints.py | modified test_record_edits_module_is_reported_as_authorized() | ~610 |
+| 20:14 | Edited pcs-backend/tests/scripts/test_audit_list_endpoints.py | inline fix | ~17 |
+| 20:20 | Edited pcs-backend/tests/guard_matrix_s2h_specs.py | 2→2 lines | ~27 |
+| 20:20 | Edited pcs-backend/tests/guard_matrix_s2h_specs.py | modified _equip_lib_settle_spec() | ~592 |
+| 20:21 | Edited pcs-backend/tests/guard_matrix_common.py | 3→6 lines | ~87 |
+| 21:04 | Created pcs-backend/tests/api/v1/test_guard_gaps_s2h.py | — | ~3999 |
+| 21:06 | Edited pcs-backend/app/api/v1/restriction.py | 7→2 lines | ~11 |
+| 21:06 | Edited pcs-backend/app/api/v1/restriction.py | 2→7 lines | ~46 |
+| 21:07 | Edited pcs-backend/app/api/v1/imports.py | 6→4 lines | ~34 |
+| 21:07 | Edited pcs-backend/app/api/v1/imports.py | 4→6 lines | ~59 |
+| 21:07 | Edited pcs-backend/app/api/v1/equip_lib.py | 2→2 lines | ~13 |
+| 21:07 | Edited pcs-backend/app/api/v1/equip_lib.py | 2→2 lines | ~21 |
+| 21:07 | Edited pcs-backend/app/api/v1/sim_imports_query.py | removed 11 lines | ~13 |
+| 21:07 | Edited pcs-backend/app/api/v1/sim_imports_query.py | expanded (+9 lines) | ~115 |
+| 21:09 | Edited pcs-backend/tests/conftest.py | expanded (+10 lines) | ~148 |
+| 21:09 | Edited pcs-backend/tests/conftest.py | 5→7 lines | ~70 |
+| 21:09 | Edited pcs-backend/tests/conftest.py | 4→7 lines | ~79 |
+| 21:09 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 4→8 lines | ~107 |
+| 21:09 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | expanded (+10 lines) | ~142 |
+| 21:09 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | expanded (+6 lines) | ~109 |
+| 21:10 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 9→13 lines | ~131 |
+| 21:10 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 9→12 lines | ~118 |
+| 21:15 | Edited TODOS.md | expanded (+51 lines) | ~443 |
+| 21:15 | Edited TODOS.md | 1→2 lines | ~77 |
+| 21:15 | Edited TODOS.md | 56 → 57 | ~7 |
+| 21:17 | Edited CHANGELOG.md | expanded (+70 lines) | ~737 |
+| 21:18 | Created docs/solutions/testing-issues/candidate-gap-is-not-a-real-gap.md | — | ~1539 |
+| 21:28 | Edited docs/solutions/testing-issues/candidate-gap-is-not-a-real-gap.md | expanded (+6 lines) | ~183 |
+| 21:28 | Edited docs/solutions/testing-issues/candidate-gap-is-not-a-real-gap.md | inline fix | ~34 |
+| 21:28 | Edited CHANGELOG.md | 3→5 lines | ~86 |
+| 21:34 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2h.md | — | ~102 |
+| 21:46 | Edited pcs-backend/app/api/v1/equip_lib.py | 4→4 lines | ~31 |
+| 21:46 | Edited pcs-backend/tests/api/v1/test_guard_gaps_s2h.py | inline fix | ~23 |
+| 21:47 | Edited pcs-backend/tests/api/v1/test_guard_gaps_s2h.py | inline fix | ~22 |
+| 21:50 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2h.md | — | ~2257 |
+| 21:50 | Edited CHANGELOG.md | expanded (+7 lines) | ~109 |
+| 21:51 | Edited docs/solutions/testing-issues/candidate-gap-is-not-a-real-gap.md | 5→10 lines | ~134 |

@@ -7060,3 +7060,183 @@ L/G=1.0 ⇒ KaV/L ≈ 0.9811）。
 （契约 `CvCalculateRequest` **没有** `Q_Nm3h` 等气体字段，`extra='forbid'` ⇒ 传不进去）
 ⇒ ⇒ ⇒ 恒 **422** ⇒ ⇒ ⇒ 契约变更 ⇒ ⇒ ⇒ **另开 `TODO-274`**。
 
+## TODO-129: 物流面**之外**的模块守卫覆盖审计 🟡
+
+**现状**（2026-11-09 · P9B-4 紧急批次只扫了物流面）：
+本批**只**审了 `streams.py` / `stream_batch.py` / `lineage.py`。
+其它模块**未审**（已知的候选：`config.py` 12 端点、`report_builder.py` 9 端点、
+`psychro.py` 13 端点……）⇒ **不能**据此认为它们没问题。
+
+⚠️ 与 TODO-128 是一对：**没有 strict_client 就测不出**（TODO-128），
+**没有审计就不知道有多少缺口**（本条）⇒ 一起做才有效。
+
+
+### ⚠️ 2026-12-01 复核：**枚举面已全覆盖**（本条仍开着 · 剩「判 role_only 候选」）
+
+`scripts/audit_list_endpoints.py --counts`（**可复跑**）⇒ 实测：
+
+| 项 | 实测 |
+|---|---|
+| 端点总数 | **327** |
+| 模块数 | **60** |
+| 守卫四态 | `authz` **126** · `role_only` **190** · `type_only` **0** · `none` **11** |
+
+⇒ ⇒ ⇒ **物流面之外的模块**（`config` / `report_builder` / `psychro` / `pms` …）
+⇒ ⇒ ⇒ **枚举层已经全覆盖**（脚本扫的是**整个 `app/api/v1`**）⇒ ⇒ ⇒ ⇒ 缺的**不是清单**
+⇒ ⇒ ⇒ ⇒ 是**逐个判「role_only / none 是不是真缺口」**（守卫可能在 service 层
+⇒ ⇒ ⇒ ⇒ ⇒ 脚本的 docstring 明写「候选缺口 ≠ 真缺口」）⇒ ⇒ ⇒ ⇒ **仍是大工作量**
+⇒ ⇒ ⇒ ⇒ ⇒ 与 TODO-128（`strict_client`）**一起做才有效**。
+**归属**：独立技术债。
+
+### ✅ **2026-12-09 · 批 S1：审计工具的 3 条盲区已修**（本条**仍开着** ⇒ 剩「判 role_only 候选」）
+
+**实测**：台账说「守卫端点 129」⇒ ⇒ ⇒ **工具只认得 126** ⇒ ⇒ ⇒ **3 条盲区**：
+
+| # | 盲区 | 修法 | 实测 |
+|---|---|---|---|
+| 1 | `AUTHZ_GUARDS` **不认** `check_record_access_or_404`（它内部直接委托 `check_project_access_or_404` ⇒ ⇒ ⇒ 是项目授权闸的等价物）| 登记进 `AUTHZ_GUARDS` | `records_actions` 的 **13** 个写端点从 `role_only` 变成 `authz` |
+| 2 | **不认经本地 helper 的间接守卫**（`_local_calls()` 只记录名字 ⇒ ⇒ ⇒ **从不解析它的体**）| `_resolve_local_guards`（**递归**）| `records_actions` 13 + `supplier` 6 ⇒ ⇒ ⇒ 全部变 `authz` |
+| 3 | **条件守卫**（在 `if` / `try` / `for` 分支里跑的守卫）与无条件守卫**混在一起** | 拆成 `conditional_guards` 字段（`state` 仍是 `authz`）| 12 个端点可区分 |
+
+⇒ ⇒ ⇒ 守卫端点 **126 → 185**（+59）⇒ ⇒ ⇒ ⚠️ **台账的「129」不可信**（见计划里的实测表）。
+
+**新增字段**（各有守卫测试钉住）：`indirect_guards` · `conditional_guards` · `required_roles`
+⇒ ⇒ ⇒ `required_roles` 是**矩阵**能挑对角色的前提（角色闸在项目守卫之前 ⇒ ⇒ ⇒
+挑错角色 ⇒ ⇒ ⇒ 403 盖住 404 ⇒ ⇒ ⇒ 越权断言变 no-op）。
+
+⚠️ **仍然存在的盲区** ⇒ ⇒ ⇒ ~~**TODO-273**~~ ⇒ ⇒ ⇒ **批 S2g 已闭**（见下）。
+
+### ✅ **2026-12-09 · 批 S2g：另外 3 条盲区已修**（TODO-273 闭）
+
+| # | 盲区 | 修法 | 实测 |
+|---|---|---|---|
+| 4 | `AUTHZ_GUARDS` **不认** `has_project_access`（**服务层谓词**）| 登记 | 物流面 **18** 个端点变 `authz` |
+| 5 | 跨模块解析**只限 `app.api.v1.*`** | 扩到 `app.services.*`（**按模块自己的路径** ⇒ 认错人不再可能）| `stream_batch` 变 `authz` |
+| 6 | 守卫在**类的方法**里 | 新增「形状二」| `report-builder` 的 `publish` / `reject` 变 `authz` |
+
+⇒ ⇒ ⇒ 守卫端点 **185 → 212**（**+26**）⇒ ⇒ ⇒ S1 **106 → 108** · S2 已覆盖 **79 → 103**。
+⇒ ⇒ ⇒ 那 26 条此前「**有守卫却从没被测过**」⇒ ⇒ ⇒ 现在**全部**有真断言。
+
+⚠️ **残余盲区**（归本条 ⇒ ⇒ ⇒ 逐个判候选时一并处理）：
+① service 层模块**自己的** import 链不追；② **SQL 可见性子句**型守卫看不见
+（真实形状：`report_builder.py::obsolete_definition` ⇒ ⇒ ⇒ `visible_clause(...)`
+⇒ ⇒ ⇒ 工具判 `role_only` ⇒ ⇒ ⇒ **假阴性** ⇒ ⇒ ⇒ 但那个端点**有**守卫）。
+
+⚠️ **本条仍开着** ⇒ ⇒ ⇒ 「逐个判 `role_only` / `none` 是不是真缺口」**没做完**
+⇒ ⇒ ⇒ 329 个端点里现在 **212** 个是 `authz` ⇒ ⇒ ⇒ 余下 **117** 个
+（`role_only` **106** + `none` **11**）**仍需逐个判**（守卫可能在 service 层 ⇒ ⇒ ⇒
+脚本的 docstring 明写「候选缺口 ≠ 真缺口」）。
+
+**T0-A 快照结果**（2026-11-10 · P9B-4 开工前实测 · 关键词
+`check_project_access_or_404` / `check_record_access_or_404` / `has_project_access`）：
+
+| 分类 | 模块 | 结论 |
+|---|---|---|
+| 有项目守卫 | `streams.py` · `lineage.py` · `stream_batch.py`（service 层）· `util.py` · `pipe_*` · `checklist` · `open_channel` · `flare` · `filtration` · `cost_est` · `cool_tower` · `stream_symbols` · `psychro` · `imports` · `deliverables` · `records*` · `heat` · `flash` · `change_impact` · `report` · `projects` · `workspaces` · `workflow_progress` · `supplier` · `sep_equip` · `pump` · `pipe_net` · `equip_list` · `cv` · `audit` · `record_edits` · `notifications` | ✅ 物流面**已覆盖** |
+| **无项目守卫（缺口）** | `vessel.py`（1）· `psv.py`（1）· `restriction.py`（2）· `thermosiphon.py`（1）· `report_builder.py`（9）· `locks.py`（3） | 🔴 这几个模块**只有角色 ACL**，**不按项目隔离** ⇒ 计算结果/报表定义/编辑锁**可能跨项目** ⇒ **本条 TODO 的具体清单** |
+| 不适用 | `config.py` · `meta.py` · `auth.py` · `admin_users.py` · `system_settings.py` · `user_projects.py` · `mock_auth.py` · `health.py` · `ws.py` · `common.py` · `equip_lib.py` | 非项目数据面 / 本身即 ACL 管理面 |
+
+⚠️ `vessel/psv/restriction/thermosiphon` 的 api 层 **0 处** `project_id`
+⇒ 不是「忘了加守卫」而是「**结果记录根本不带项目维度**」⇒ 补守卫要先想清楚
+「项目归属从哪来」⇒ 审计工作量比「加一行守卫」大。
+
+**归属**：独立技术债。
+
+### ✅ **2026-12-09 · 批 S2h：候选**逐条判定**完成（本条闭）**
+
+**判据表** `pcs-backend/scripts/guard_candidate_verdicts.py`（**115** 条判定）
++ **同步闸** `scripts/audit_guard_candidates.py`（候选表 ⇄ 判定表**必须一致**
+⇒ ⇒ ⇒ 不一致 ⇒ ⇒ ⇒ **非零退出** ⇒ ⇒ ⇒ 新端点**不会静默漏判**）。
+
+| 判定 | 条数 | 本批处置 |
+|---|---|---|
+| `NO_GUARD_NEEDED` | 98 | 无需动（全局字典 / 纯计算 / 无项目维度）|
+| `GUARD_IN_SERVICE` | 6 | 无需动（**有**守卫 · 只是工具看不见 ⇒ 工具盲区已补）|
+| `REAL_GAP` | **3** | `locks` ×3 ⇒ ⇒ ⇒ **只登记** `TODO-275`（与 ADR-0048 冲突 ⇒ 须裁决）|
+| `FILTERED_LIST` | 3 | 含 `imports/expired` ⇒ ⇒ ⇒ **本批修**（改按项目过滤）|
+| `DELIBERATE_RELAXED` | 2 | 无需动（有理由）|
+| `RESOLVED` | 3 | **本批修**（3 条补 404 守卫 ⇒ ⇒ ⇒ 不再是候选 ⇒ ⇒ ⇒ 留在表里当回归哨兵）|
+
+⇒ 候选 **112** 条 · 判定 **115** 条（差 3 条 = `RESOLVED`）⇒ ⇒ ⇒
+⇒ ⇒ ⇒ 要动手的 **7 条** ⇒ ⇒ ⇒ 本批**修 4 条**
+（`restriction/calculate` · `imports/excel/template` · `equip-lib/settle` · `imports/expired`）
+⇒ ⇒ ⇒ `locks` ×3 **只登记**（`TODO-275`）。
+
+**T0-A 清单逐条结清**（2026-11-10 的「无项目守卫（缺口）」那一行）：
+
+| T0-A 分类 | 条目 | 判定 |
+|---|---|---|
+| 无项目守卫 | `vessel`(1) · `psv`(1) · `thermosiphon`(1) · `restriction/drain-orifice/size` | `NO_GUARD_NEEDED` —— **纯计算不落库** ⇒ ⇒ ⇒ 记录**不带项目维度** ⇒ ⇒ ⇒ 无处可判 |
+| 无项目守卫 | `report_builder`(9) | `GUARD_IN_SERVICE` —— 守卫形状是 `visible_clause(...)`（**SQL 可见性子句**）⇒ ⇒ ⇒ 工具看不见 ⇒ ⇒ ⇒ **但确实有** |
+| 无项目守卫 | `restriction/calculate` | `RESOLVED` —— **本批补** 404 守卫 |
+| 无项目守卫 | `locks`(3) | `REAL_GAP` ⇒ ⇒ ⇒ **只登记** `TODO-275`（**不修** ⇒ ⇒ ⇒ 理由见该条）|
+
+⚠️ **残余工具盲区（已知 · 条件性 · **不是**缺口）**：service 层模块**自己的**
+import 链**不追** ⇒ ⇒ ⇒ 需要时再补一层 ⇒ ⇒ ⇒ **不影响本条的结论**
+（全部候选**已逐条判完** ⇒ ⇒ ⇒ 结论**不依赖**那条盲区）。
+
+**连带棘轮**（`pcs-backend/tests/scripts/test_audit_guard_candidates.py`）：
+`VERDICT_BASELINE = 115`（**只增**）· `REAL_GAP_MAX = 3`（**只减**）·
+`CANDIDATE_MAX = 115`（**只减**）⇒ ⇒ ⇒ ⚠️ `REAL_GAP_MAX` **恰好等于**
+`locks` ×3 ⇒ ⇒ ⇒ 将来裁决后修了 ⇒ ⇒ ⇒ **必须降到 0** ⇒ ⇒ ⇒
+否则棘轮**看不出**「真缺口没了」。
+
+**解法文档**：`docs/solutions/testing-issues/candidate-gap-is-not-a-real-gap.md`
+
+**归属**：**已闭** —— 判据表 + 同步闸 + 三条**方向各异**的棘轮**留在仓库里**
+⇒ ⇒ ⇒ 后续新增端点**自动**进同步闸 ⇒ ⇒ ⇒ **漏判即红** ⇒ ⇒ ⇒
+「逐个判定」这件事**不会**再退化成「没人判」。
+
+### ✅ TODO-273: 审计工具**看不见跨模块 service 层的守卫** ⇒ ⇒ ⇒ **已闭**（批 S2g · 2026-12-09）
+
+**来源**：2026-12-09 · 批 S1 的「台账 ↔ 矩阵」漂移闸撞到。
+
+**闭的方式**：**批 S2g**（2026-12-09）⇒ ⇒ ⇒ 审计工具补了**三条**盲区
+⇒ ⇒ ⇒ 守卫端点 **186 → 212**（**+26**）⇒ ⇒ ⇒ 那 **26** 个端点
+⇒ ⇒ ⇒ 此前「有守卫却从没被测过」⇒ ⇒ ⇒ 现在**全部**有真断言。
+
+**实测的三条盲区**（比原始登记**多两条**）：
+
+| # | 盲区 | 修法 |
+|---|---|---|
+| A | `AUTHZ_GUARDS` 不认 `has_project_access`（**服务层谓词** · 回 bool）| 登记进 `AUTHZ_GUARDS` |
+| B | 跨模块解析**只限 `app.api.v1.*`** | 扩到 `app.services.*` ⇒ ⇒ ⇒ **按模块自己的路径**解析 ⇒ ⇒ ⇒ 认错人不再可能 |
+| B2 | 守卫在**类的方法**里（`DefinitionService.publish` / `.reject`）| 新增「形状二」（`_class_method_map` + `_instance_method_calls`）|
+
+⚠️ **原始登记只说了 B**（service 层看不见）⇒ ⇒ ⇒ 实测**还有 A 与 B2**
+⇒ ⇒ ⇒ **且 A 影响最大**：物流面 **18** 个端点的守卫
+（`app/api/v1/streams.py` 的本地 helper → `has_project_access`）
+⇒ ⇒ ⇒ **就在同模块** ⇒ ⇒ ⇒ 不是「跨模块」的问题 ⇒ ⇒ ⇒ 是「**名字没登记**」。
+
+**新露出的 26 条的去向**：
+
+| 去向 | 条数 | 是哪些 |
+|---|---|---|
+| **S1 矩阵** | **2** | `POST /report-builder/definitions` · `PUT /report-builder/definitions/{def_id}`（**请求体带 `project_id`** ⇒ ⇒ ⇒ S1 的通用机制**免费**覆盖）|
+| **S2 矩阵** | **24** | `streams` 14 · `state-points` 3 · `lineage` 3 · `report-builder` 2 · **批量 2** |
+
+⚠️ **批量端点的守卫不抛 404** ⇒ ⇒ ⇒ 「无权 ⇒ 404」在它身上**恒假**
+⇒ ⇒ ⇒ 另开一档断言（`mode="batch"` · 断「失败项 + 码」）。
+
+**仍然存在的盲区（残余 · 归 TODO-129）**：
+
+1. ⚠️ **service 层模块**自己的 import 链**不追** ⇒ ⇒ ⇒ 服务层 A 调服务层 B
+   ⇒ ⇒ ⇒ B 里的守卫仍看不见 ⇒ ⇒ ⇒ **需要时再补一层**。
+2. ⚠️ **SQL 可见性子句**型守卫看不见 ⇒ ⇒ ⇒ 真实形状：
+   `report_builder.py::obsolete_definition` 调 `DefinitionService.obsolete`
+   ⇒ ⇒ ⇒ 而守卫在 `visible_clause(actor_user_id, actor_roles)`（**SQL 拼条件**）
+   ⇒ ⇒ ⇒ 工具判它 `role_only` ⇒ ⇒ ⇒ **假阴性仍在**
+   ⇒ ⇒ ⇒ 但那个端点**有**守卫（项目授权 + 角色 + 禁自审）⇒ ⇒ ⇒ **不是真缺口**。
+3. ⚠️ **闭源谓词**（不进 `AUTHZ_GUARDS` 的布尔判定）同理看不见
+   ⇒ ⇒ ⇒ **判据升级后老理由要重新审视**（批 S2 的「免得认错人」
+   ⇒ ⇒ ⇒ 在「按路径解析」下**不再成立** ⇒ ⇒ ⇒ 不重新审视就一直够不着服务层）。
+
+**解法文档**：`docs/solutions/testing-issues/audit-tool-blind-spot-service-layer-guard.md`
+（⚠️ 里面记了本批**最值钱**的一条：**常量摆设** ——
+白名单常量声明了却**从未被读** ⇒ ⇒ ⇒ **是变异自证抓到的** ⇒ ⇒ ⇒
+「改了没反应」和「改了有反应」在 CI 里**长得一样**。）
+
+**归属**：本条**已闭**；上面「残余」三条**归 TODO-129**（候选逐个判定时一并处理）。
+
+---
+

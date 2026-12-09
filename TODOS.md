@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 192 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 193 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（56 条）⇒ ⇒ **已关闭**的 192 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（56 条）⇒ ⇒ **已关闭**的 193 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -58,7 +58,6 @@
 | `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
 | `TODO-237` | 🟡 | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 |
 | `TODO-128` | 🟡 | 全测试迁移到 `strict_client` —— 默认 client **测不到守卫缺陷** |
-| `TODO-129` | 🟡 | 物流面**之外**的模块守卫覆盖审计 |
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
 | `TODO-139` | ⚪ | 物流来源 vs 计算来源是不是**同一个概念** |
 | `TODO-141` | 🟡 | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） |
@@ -81,8 +80,9 @@
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈44k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈20k token |
-| `TODO-271` | 🟡 | `merkel_integral`（Merkel 积分）**仍无落库路径**（页面只算不落库 ⇒ 积分字段仍是手填）|
-| `TODO-274` | 🟡 | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段 ⇒ 恒 422）⇒ 契约变更 ⇒ **须先写计划 + 用户批准**（批 S2f 实测）|
+| `TODO-271` | 🟡 | `merkel_integral`（Merkel 积分）**仍无落库路径** |
+| `TODO-274` | 🟡 | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段） |
+| `TODO-275` | 🟡 | `locks` ×3 端点**不查记录的项目归属** ⇒ ⇒ ⇒ 能锁**别人项目**的记录 |
 
 
 
@@ -1204,88 +1204,6 @@ M7「把豁免清单的键改掉」⇒ **1 红**。
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **矩阵面已闭** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 余下的是**工具面**的债
 （审计工具看不见跨模块 service 层守卫 ⇒ TODO-273）。
 
-## TODO-129: 物流面**之外**的模块守卫覆盖审计 🟡
-
-**现状**（2026-11-09 · P9B-4 紧急批次只扫了物流面）：
-本批**只**审了 `streams.py` / `stream_batch.py` / `lineage.py`。
-其它模块**未审**（已知的候选：`config.py` 12 端点、`report_builder.py` 9 端点、
-`psychro.py` 13 端点……）⇒ **不能**据此认为它们没问题。
-
-⚠️ 与 TODO-128 是一对：**没有 strict_client 就测不出**（TODO-128），
-**没有审计就不知道有多少缺口**（本条）⇒ 一起做才有效。
-
-
-### ⚠️ 2026-12-01 复核：**枚举面已全覆盖**（本条仍开着 · 剩「判 role_only 候选」）
-
-`scripts/audit_list_endpoints.py --counts`（**可复跑**）⇒ 实测：
-
-| 项 | 实测 |
-|---|---|
-| 端点总数 | **327** |
-| 模块数 | **60** |
-| 守卫四态 | `authz` **126** · `role_only` **190** · `type_only` **0** · `none` **11** |
-
-⇒ ⇒ ⇒ **物流面之外的模块**（`config` / `report_builder` / `psychro` / `pms` …）
-⇒ ⇒ ⇒ **枚举层已经全覆盖**（脚本扫的是**整个 `app/api/v1`**）⇒ ⇒ ⇒ ⇒ 缺的**不是清单**
-⇒ ⇒ ⇒ ⇒ 是**逐个判「role_only / none 是不是真缺口」**（守卫可能在 service 层
-⇒ ⇒ ⇒ ⇒ ⇒ 脚本的 docstring 明写「候选缺口 ≠ 真缺口」）⇒ ⇒ ⇒ ⇒ **仍是大工作量**
-⇒ ⇒ ⇒ ⇒ ⇒ 与 TODO-128（`strict_client`）**一起做才有效**。
-**归属**：独立技术债。
-
-### ✅ **2026-12-09 · 批 S1：审计工具的 3 条盲区已修**（本条**仍开着** ⇒ 剩「判 role_only 候选」）
-
-**实测**：台账说「守卫端点 129」⇒ ⇒ ⇒ **工具只认得 126** ⇒ ⇒ ⇒ **3 条盲区**：
-
-| # | 盲区 | 修法 | 实测 |
-|---|---|---|---|
-| 1 | `AUTHZ_GUARDS` **不认** `check_record_access_or_404`（它内部直接委托 `check_project_access_or_404` ⇒ ⇒ ⇒ 是项目授权闸的等价物）| 登记进 `AUTHZ_GUARDS` | `records_actions` 的 **13** 个写端点从 `role_only` 变成 `authz` |
-| 2 | **不认经本地 helper 的间接守卫**（`_local_calls()` 只记录名字 ⇒ ⇒ ⇒ **从不解析它的体**）| `_resolve_local_guards`（**递归**）| `records_actions` 13 + `supplier` 6 ⇒ ⇒ ⇒ 全部变 `authz` |
-| 3 | **条件守卫**（在 `if` / `try` / `for` 分支里跑的守卫）与无条件守卫**混在一起** | 拆成 `conditional_guards` 字段（`state` 仍是 `authz`）| 12 个端点可区分 |
-
-⇒ ⇒ ⇒ 守卫端点 **126 → 185**（+59）⇒ ⇒ ⇒ ⚠️ **台账的「129」不可信**（见计划里的实测表）。
-
-**新增字段**（各有守卫测试钉住）：`indirect_guards` · `conditional_guards` · `required_roles`
-⇒ ⇒ ⇒ `required_roles` 是**矩阵**能挑对角色的前提（角色闸在项目守卫之前 ⇒ ⇒ ⇒
-挑错角色 ⇒ ⇒ ⇒ 403 盖住 404 ⇒ ⇒ ⇒ 越权断言变 no-op）。
-
-⚠️ **仍然存在的盲区** ⇒ ⇒ ⇒ ~~**TODO-273**~~ ⇒ ⇒ ⇒ **批 S2g 已闭**（见下）。
-
-### ✅ **2026-12-09 · 批 S2g：另外 3 条盲区已修**（TODO-273 闭）
-
-| # | 盲区 | 修法 | 实测 |
-|---|---|---|---|
-| 4 | `AUTHZ_GUARDS` **不认** `has_project_access`（**服务层谓词**）| 登记 | 物流面 **18** 个端点变 `authz` |
-| 5 | 跨模块解析**只限 `app.api.v1.*`** | 扩到 `app.services.*`（**按模块自己的路径** ⇒ 认错人不再可能）| `stream_batch` 变 `authz` |
-| 6 | 守卫在**类的方法**里 | 新增「形状二」| `report-builder` 的 `publish` / `reject` 变 `authz` |
-
-⇒ ⇒ ⇒ 守卫端点 **185 → 212**（**+26**）⇒ ⇒ ⇒ S1 **106 → 108** · S2 已覆盖 **79 → 103**。
-⇒ ⇒ ⇒ 那 26 条此前「**有守卫却从没被测过**」⇒ ⇒ ⇒ 现在**全部**有真断言。
-
-⚠️ **残余盲区**（归本条 ⇒ ⇒ ⇒ 逐个判候选时一并处理）：
-① service 层模块**自己的** import 链不追；② **SQL 可见性子句**型守卫看不见
-（真实形状：`report_builder.py::obsolete_definition` ⇒ ⇒ ⇒ `visible_clause(...)`
-⇒ ⇒ ⇒ 工具判 `role_only` ⇒ ⇒ ⇒ **假阴性** ⇒ ⇒ ⇒ 但那个端点**有**守卫）。
-
-⚠️ **本条仍开着** ⇒ ⇒ ⇒ 「逐个判 `role_only` / `none` 是不是真缺口」**没做完**
-⇒ ⇒ ⇒ 329 个端点里现在 **212** 个是 `authz` ⇒ ⇒ ⇒ 余下 **117** 个
-（`role_only` **106** + `none` **11**）**仍需逐个判**（守卫可能在 service 层 ⇒ ⇒ ⇒
-脚本的 docstring 明写「候选缺口 ≠ 真缺口」）。
-
-**T0-A 快照结果**（2026-11-10 · P9B-4 开工前实测 · 关键词
-`check_project_access_or_404` / `check_record_access_or_404` / `has_project_access`）：
-
-| 分类 | 模块 | 结论 |
-|---|---|---|
-| 有项目守卫 | `streams.py` · `lineage.py` · `stream_batch.py`（service 层）· `util.py` · `pipe_*` · `checklist` · `open_channel` · `flare` · `filtration` · `cost_est` · `cool_tower` · `stream_symbols` · `psychro` · `imports` · `deliverables` · `records*` · `heat` · `flash` · `change_impact` · `report` · `projects` · `workspaces` · `workflow_progress` · `supplier` · `sep_equip` · `pump` · `pipe_net` · `equip_list` · `cv` · `audit` · `record_edits` · `notifications` | ✅ 物流面**已覆盖** |
-| **无项目守卫（缺口）** | `vessel.py`（1）· `psv.py`（1）· `restriction.py`（2）· `thermosiphon.py`（1）· `report_builder.py`（9）· `locks.py`（3） | 🔴 这几个模块**只有角色 ACL**，**不按项目隔离** ⇒ 计算结果/报表定义/编辑锁**可能跨项目** ⇒ **本条 TODO 的具体清单** |
-| 不适用 | `config.py` · `meta.py` · `auth.py` · `admin_users.py` · `system_settings.py` · `user_projects.py` · `mock_auth.py` · `health.py` · `ws.py` · `common.py` · `equip_lib.py` | 非项目数据面 / 本身即 ACL 管理面 |
-
-⚠️ `vessel/psv/restriction/thermosiphon` 的 api 层 **0 处** `project_id`
-⇒ 不是「忘了加守卫」而是「**结果记录根本不带项目维度**」⇒ 补守卫要先想清楚
-「项目归属从哪来」⇒ 审计工作量比「加一行守卫」大。
-
-**归属**：独立技术债。
-
 ## TODO-138: `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 🟡
 
 **现状**（2026-11-10 · P9B-4 体验批 T0-D 的注册完整性快照实测）：
@@ -2156,60 +2074,6 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 
 
-### ✅ TODO-273: 审计工具**看不见跨模块 service 层的守卫** ⇒ ⇒ ⇒ **已闭**（批 S2g · 2026-12-09）
-
-**来源**：2026-12-09 · 批 S1 的「台账 ↔ 矩阵」漂移闸撞到。
-
-**闭的方式**：**批 S2g**（2026-12-09）⇒ ⇒ ⇒ 审计工具补了**三条**盲区
-⇒ ⇒ ⇒ 守卫端点 **186 → 212**（**+26**）⇒ ⇒ ⇒ 那 **26** 个端点
-⇒ ⇒ ⇒ 此前「有守卫却从没被测过」⇒ ⇒ ⇒ 现在**全部**有真断言。
-
-**实测的三条盲区**（比原始登记**多两条**）：
-
-| # | 盲区 | 修法 |
-|---|---|---|
-| A | `AUTHZ_GUARDS` 不认 `has_project_access`（**服务层谓词** · 回 bool）| 登记进 `AUTHZ_GUARDS` |
-| B | 跨模块解析**只限 `app.api.v1.*`** | 扩到 `app.services.*` ⇒ ⇒ ⇒ **按模块自己的路径**解析 ⇒ ⇒ ⇒ 认错人不再可能 |
-| B2 | 守卫在**类的方法**里（`DefinitionService.publish` / `.reject`）| 新增「形状二」（`_class_method_map` + `_instance_method_calls`）|
-
-⚠️ **原始登记只说了 B**（service 层看不见）⇒ ⇒ ⇒ 实测**还有 A 与 B2**
-⇒ ⇒ ⇒ **且 A 影响最大**：物流面 **18** 个端点的守卫
-（`app/api/v1/streams.py` 的本地 helper → `has_project_access`）
-⇒ ⇒ ⇒ **就在同模块** ⇒ ⇒ ⇒ 不是「跨模块」的问题 ⇒ ⇒ ⇒ 是「**名字没登记**」。
-
-**新露出的 26 条的去向**：
-
-| 去向 | 条数 | 是哪些 |
-|---|---|---|
-| **S1 矩阵** | **2** | `POST /report-builder/definitions` · `PUT /report-builder/definitions/{def_id}`（**请求体带 `project_id`** ⇒ ⇒ ⇒ S1 的通用机制**免费**覆盖）|
-| **S2 矩阵** | **24** | `streams` 14 · `state-points` 3 · `lineage` 3 · `report-builder` 2 · **批量 2** |
-
-⚠️ **批量端点的守卫不抛 404** ⇒ ⇒ ⇒ 「无权 ⇒ 404」在它身上**恒假**
-⇒ ⇒ ⇒ 另开一档断言（`mode="batch"` · 断「失败项 + 码」）。
-
-**仍然存在的盲区（残余 · 归 TODO-129）**：
-
-1. ⚠️ **service 层模块**自己的 import 链**不追** ⇒ ⇒ ⇒ 服务层 A 调服务层 B
-   ⇒ ⇒ ⇒ B 里的守卫仍看不见 ⇒ ⇒ ⇒ **需要时再补一层**。
-2. ⚠️ **SQL 可见性子句**型守卫看不见 ⇒ ⇒ ⇒ 真实形状：
-   `report_builder.py::obsolete_definition` 调 `DefinitionService.obsolete`
-   ⇒ ⇒ ⇒ 而守卫在 `visible_clause(actor_user_id, actor_roles)`（**SQL 拼条件**）
-   ⇒ ⇒ ⇒ 工具判它 `role_only` ⇒ ⇒ ⇒ **假阴性仍在**
-   ⇒ ⇒ ⇒ 但那个端点**有**守卫（项目授权 + 角色 + 禁自审）⇒ ⇒ ⇒ **不是真缺口**。
-3. ⚠️ **闭源谓词**（不进 `AUTHZ_GUARDS` 的布尔判定）同理看不见
-   ⇒ ⇒ ⇒ **判据升级后老理由要重新审视**（批 S2 的「免得认错人」
-   ⇒ ⇒ ⇒ 在「按路径解析」下**不再成立** ⇒ ⇒ ⇒ 不重新审视就一直够不着服务层）。
-
-**解法文档**：`docs/solutions/testing-issues/audit-tool-blind-spot-service-layer-guard.md`
-（⚠️ 里面记了本批**最值钱**的一条：**常量摆设** ——
-白名单常量声明了却**从未被读** ⇒ ⇒ ⇒ **是变异自证抓到的** ⇒ ⇒ ⇒
-「改了没反应」和「改了有反应」在 CI 里**长得一样**。）
-
-**归属**：本条**已闭**；上面「残余」三条**归 TODO-129**（候选逐个判定时一并处理）。
-
----
-
-
 ### TODO-274: `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段）🟡
 
 **来源**：2026-12-09 · **批 S2f**（TODO-272 的同族普查）实测撞到。
@@ -2234,14 +2098,66 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ---
 
+### TODO-275: `locks` ×3 端点**不查记录的项目归属** ⇒ ⇒ ⇒ 能锁**别人项目**的记录 🟡
+
+**来源**：2026-12-09 · **批 S2h**（TODO-129 后半 · 候选逐个判定）。
+
+**现状（实测）**：`POST /locks/{record_type}/{record_id}/acquire|renew|release`
+三个端点（`app/api/v1/locks.py`）只做两件事：
+
+1. `require_roles(...)` —— 判**角色**；
+2. `_require_editable_record_type(record_type)` —— 查**内存里的能力表**
+   （`app/services/edit_guard.py::TABLE_CAPABILITIES`）⇒ 校验 `record_type`
+   是注册表键，**不是**表名。
+
+⇒ ⇒ ⇒ **从不查这条记录属于哪个项目** ⇒ ⇒ ⇒ 任何过了角色校验的用户
+都能对**别人项目**的记录**加锁 / 续锁 / 释放**。
+
+**为什么 Redis 层自己判不了**：锁的 key 是
+`edit:{record_type}:{record_id}`（ADR-0048 §①）⇒ ⇒ ⇒ **没有项目维度**
+⇒ ⇒ ⇒ 判定时**无处可判** ⇒ ⇒ ⇒ 要判归属**只能查 DB**。
+
+**影响**：
+
+- ADR-0048 §④ 明写「编辑锁是 UX 层的互斥」⇒ ⇒ ⇒ 锁错项目 ⇒ 受害方
+  被迫只读 ⇒ ⇒ ⇒ **可当拒绝服务用**；
+- `renew` / `release` 能**踢掉**别人正持有的锁 ⇒ ⇒ ⇒ 受害方的编辑现场
+  被中途打断。
+
+⚠️ **为什么本批不动（与 ADR-0048 冲突 ⇒ 须裁决）**：ADR-0048 §① 把锁定位成
+**纯 Redis 的租约**、§⑤ 把 Redis 层定位成「**体验层**」而 DB 层才是
+「**正确性层**」且只在**保存路径**兜底 ⇒ ⇒ ⇒ **在 acquire/renew 时加一次
+DB 归属查询 = 让锁判定依赖 DB** ⇒ ⇒ ⇒ **与 ADR-0048 的分层形状冲突**
+⇒ ⇒ ⇒ 须**产品/架构裁决**，不是实现细节。
+
+**候选（供裁决，本批**不动手**）**：
+
+- **甲** —— 加归属守卫（读记录 ⇒ `project_id` ⇒ 归项目守卫）⇒ 与 ADR 分层冲突；
+- **乙** —— **改 ADR**（承认锁判定**可只读** DB 的归属元数据，
+  判定主体仍是 Redis）⇒ ADR 与实现同步改；
+- **丙** —— **不动**（锁不承担授权职责；真正的越权在**保存路径**由
+  `record_hash` / `edit_guard` 兜住 ⇒ ⇒ ⇒ 锁层不承担 ⇒ ⇒ ⇒ 但
+  「锁别人项目的记录」这件事**仍然发生** ⇒ ⇒ ⇒ 需在文档里说清）。
+
+⚠️ **连带**：候选裁决表（`pcs-backend/scripts/guard_candidate_verdicts.py`）
+里这 3 条是 **`REAL_GAP`** ⇒ ⇒ ⇒ 棘轮 `REAL_GAP_MAX = 3`
+（`pcs-backend/tests/scripts/test_audit_guard_candidates.py`）**恰好等于这 3 条**
+⇒ ⇒ ⇒ 若将来修了 ⇒ ⇒ ⇒ **必须把 `REAL_GAP_MAX` 降到 0** ⇒ ⇒ ⇒
+否则棘轮**看不出**「真缺口没了」。
+
+**归属**：**待裁决**（本条**只登记**，不动手）
+
+---
+
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（189 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（193 条）。
 
 | 编号 | 条目 | 关闭日期 |
+|---|---|---|
+| `TODO-129` | 物流面**之外**的模块守卫覆盖审计 ✅ 已闭（2026-12-09 · **批 S2h**）· ① 枚举面早全覆盖（329 端点）⇒ ⇒ ⇒ 缺的是「**逐个判** `role_only`/`none` 是不是真缺口」⇒ ⇒ ⇒ ② 建**判据表** `pcs-backend/scripts/guard_candidate_verdicts.py`（**115** 条判定）+ **同步闸** `pcs-backend/scripts/audit_guard_candidates.py`（候选 **112** ⇄ 判定 **115** 必须一致 ⇒ ⇒ ⇒ 不一致 ⇒ ⇒ ⇒ **非零退出** ⇒ ⇒ ⇒ 新端点**不会静默漏判**）⇒ ⇒ ⇒ ③ 判定分布：`NO_GUARD_NEEDED` **98** · `GUARD_IN_SERVICE` **6** · `REAL_GAP` **3** · `FILTERED_LIST` **3** · `DELIBERATE_RELAXED` **2** · `RESOLVED` **3** ⇒ ⇒ ⇒ 要动手的 **7** 条 ⇒ ⇒ ⇒ **修 4**（`restriction/calculate` · `imports/excel/template` · `equip-lib/settle` ⇒ **404 守卫** · `imports/expired` ⇒ **按项目过滤**）⇒ ⇒ ⇒ `locks` ×3 **只登记** `TODO-275`（与 ADR-0048「锁判定不查库」**冲突** ⇒ ⇒ ⇒ **须裁决**）④ 三条**方向各异**的棘轮（`VERDICT_BASELINE=115` 只增 · `REAL_GAP_MAX=3` 只减 · `CANDIDATE_MAX=115` 只减）⑤ 审计工具再补一条盲区（`AUTHZ_GUARDS += check_user_project_access` ⇒ ⇒ ⇒ 守卫端点 **212 → 214** ⇒ ⇒ ⇒ 那 2 条此前**从没有过任何断言** ⇒ ⇒ ⇒ 进 **S2 矩阵**）· ⚠️ 残余盲区（service 层模块**自己的** import 链不追）是**条件性**的 ⇒ ⇒ ⇒ 不影响本条结论· 解法文档 `docs/solutions/testing-issues/candidate-gap-is-not-a-real-gap.md` | 2026-12-09 |
 | `TODO-272` | `POST /cv/calculate` 对**缺省** `SG` / `dP_bar` 抛 `TypeError` ⇒ ⇒ ⇒ **500** ✅ 已闭（2026-12-09 · **批 S2f**）· ① 根因两层：`model_dump()` 把「显式 `null`」与「不传」**都**变 `None` ⇒ `kwargs.get(name, default)` 的 `default` **取不到** ⇒ **必填校验被绕过** ⇒ `None <= 0` ⇒ **TypeError ⇒ 500**；② 端点用 `HTTPException(422, detail={...})` ⇒ 全局 handler 渲染成 `code="HTTP_422"` + **dict 的 repr** ⇒ 修法：引擎新增 **`_num(...)`** 三态取值（缺省/null 有 default ⇒ 回落 default；**`default is None`（=必填）⇒ 抛 `ValueError` ⇒ 422**）· LIQUID 的 `SG`/`dP_bar` 走必填判据（缺省 ⇒ **422**，而不是「用默认值接着算」⇒ 那会算出**物理上无意义**的结果）· `_compute_flash_correction` 的 `float(None)` 一并改走 `_num` · 端点改抛 **`PcsError(code="CV_INVALID_INPUT", status=422)`**（bug-058 先例）· 测试 **+4 例**（缺 `SG` / 缺 `dP_bar` / 显式 `null` 必填 / 显式 `null` 可选 ⇒ 201）⇒ 断言信封 `code` + 消息点名字段 + **不含** `Traceback`/`NoneType` · **同族普查**（新棘轮 `test_compute_endpoints_no_5xx.py`）⇒ 矩阵里**全部纯计算端点**用最小请求体打一遍 ⇒ **无一** ≥500（唯一例外 `POST /report/generate` 的 **503 `REPORT_QUEUE_UNAVAILABLE`** ⇒ 队列未启动 ⇒ 设计如此）· **变异自证 4 处实测全红**（`_num` 回落 default ⇒ 4 红 · 端点不兜 `ValueError` ⇒ 4 红 · 错误码改 `HTTP_422` ⇒ 3 红 · **棘轮关键字表改空 ⇒ 自检 1 红**〔主棘轮仍绿 ⇒ 「一条棘轮可能整体失效而自己不知道」⇒ 自检断言是必须的〕）· ⚠️ 遗留：**`GAS`/`TWO_PHASE` 经 API 不可用** ⇒ 另开 `TODO-274` | 2026-12-09 |
 | `TODO-273` | 审计工具**看不见跨模块 service 层的守卫** ⇒ ⇒ ⇒ **有守卫却从没被测过**（守卫删掉也照样绿）⇒ ⇒ ⇒ ✅ 已闭（2026-12-09 · **批 S2g**）⇒ ⇒ ⇒ ① **三条盲区**（各自独立）：A `AUTHZ_GUARDS` **不认 `has_project_access`**（**服务层谓词** · 回 bool ⇒ 抛 404 是调用方的活 ⇒ 但「判了归属」成立）· B 跨模块解析**只认 `app.api.v1.*`** ⇒ 服务层整片看不见 · B2 工具只有「**模块级函数表**」⇒ `DefinitionService.publish` / `.reject` 这类**类方法**不在表里 ② **白名单从「按包前缀」改成「按模块自己的路径」** ⇒ ⇒ ⇒ 认错人不再可能 ⇒ ⇒ ⇒ 老理由（免得碰巧同名配对）失效 ⇒ ⇒ ⇒ 服务层可安全纳入 ③ **新增「形状二」**（`_class_method_map` + `_instance_method_calls` ⇒ 只认 `Cls(...).m()` 与「局部变量被赋成 `Cls(...)`」）⇒ ⇒ ⇒ 别的接收者（`db` / `session`）一律不认 ④ ⚠️ **「常量摆设」** —— `CROSS_MODULE_PACKAGES` **从未被读**（`_imported_helpers` 里硬编码两条前缀）⇒ ⇒ ⇒ **变异自证抓到**（改窄白名单 ⇒ **一条测试都没红**）⇒ ⇒ ⇒ 把它接上 ⇒ ⇒ ⇒ 同一条变异**立刻红三条** ⇒ ⇒ ⇒ **教训：新增的「配置项」必须有一条只依赖它的用例** ⑤ **守卫端点 186 → 212（+26）** ⇒ S1 **106 → 108**（+2 · `report-builder` 的 `POST/PUT definitions` 请求体带 `project_id` ⇒ S1 通用机制免费覆盖）· S2 已覆盖 **79 → 103**（+24 · 5 族：streams 14 · state-points 3 · lineage 3 · report-builder 2 · batch 2）⇒ ⇒ ⇒ 那 26 条此前「有守卫却从没被测过」⇒ ⇒ ⇒ **全部**有真断言 ⑥ **三族断言形状**（别混成一种）：抛 **404**（streams / state-points / lineage / report-builder）· **失败项 + 207**（`streams/batch-submit`）· **失败项 + 200**（`equipment-list/bulk-sync` ⇒ 码字段 `error_code` · id 嵌在 `entry.source_record_id`）⇒ ⇒ ⇒ **批量端点的守卫不抛 404** ⇒ ⇒ ⇒ 「无权 ⇒ 404」在它身上**恒假** ⇒ ⇒ ⇒ 另开 `mode="batch"` ⑦ **变异自证 4 处实测全红**（删 `has_project_access` ⇒ 3 红 · 改窄服务层白名单 ⇒ 3 红 · 清空类方法表 ⇒ 3 红 · 删一条 S2G 规格 ⇒ `test_s2_covered_never_shrinks` 红）⑧ ⚠️ **残余盲区**（归 **TODO-129** 逐个判候选时一并处理）：① service 层模块**自己**的 import 链不追 · ② **SQL 可见性子句**型守卫看不见（真实形状 `report_builder.py::obsolete_definition` ⇒ `visible_clause(...)` ⇒ 工具判 `role_only` ⇒ **假阴性** ⇒ 但那个端点**有**守卫）· **解法文档**：`docs/solutions/testing-issues/audit-tool-blind-spot-service-layer-guard.md` | 2026-12-09 |
-|---|---|---|
 | `TODO-260` | 压力换算写死**标准大气压 101325 Pa** ⇒ ⇒ ⇒ **不读**站点气压 ⇒ ⇒ ⇒ 现场大气压 ≠ 标准时有偏差 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 L · **用户裁决 L-D1 = 接项目 BEDD 气压**）· ① **新模块 `app/services/atmosphere.py`**（`atmosphere_pa_from_bedd` 纯函数 + `resolve_atmosphere_pa` 一行查询）⇒ 来源 = `bedd_json["meteorology"]["pressure"]`（**嵌套** · kPa）⇒ ⚠️ **扁平形状取不到** ⇒ **缺省 = 标准大气压**（老项目逐字不变）· ② `pressure_unit.py` 的 3 个换算函数加 **keyword-only** `atmosphere_pa`（缺省 = 标准 ⇒ 向后兼容）· ③ **8 个换算边界**接入（导入预览 ×2 · 流 create/update ×2 · 状态点 ×2 · `streams.py` · 管道读取 + 管道落库）· ④ 批量路径**解析一次**（`atmosphere_pa: float|None = None` ⇒ `None` 才查库）⇒ **防 N+1** · ⑤ 测试 **+19 例**（形状 / 回落 11 种 / DB 3 / **端到端 2**（同一 `press=99.9 MPaG` 在 90 kPa-BEDD 项目**不越界**、无 BEDD 项目**越界**）· **N+1 棘轮**）⇒ ⇒ ⇒ **变异自证**（恒返回标准 ⇒ 3 例红 · 去掉批量透传 ⇒ N+1 例红）· ⑥ ⚠️ **固有风险只登记**（基准事后可改 ⇒ 历史含义漂移）⇒ **TODO-264** | 2026-12-08 |
 | `TODO-261` | **K-1 改了 API 语义**（手填 `press` 从「按 kPa 折算」改成「MPaG 原样」）⇒ ⇒ ⇒ **存量调用方**会撞 ⇒ ⇒ ⇒ 须发变更说明 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 L · **用户裁决 L-D3 = 加单位提示**）· ① **变更说明**落 `docs/PCS-NOTE-批L-压力基准大气压与相态词表-2026-12-08.md` §3.1（变更前/后对照 + 为什么这是**契约修复**）· ② **手册** §3.2.1（`press` = MPaG 表压 · 1 MPaG = 1000 kPa 表压 · **别填 kPa** · 表压 vs 绝对压力 · Excel 两列口径不同）· ③ **当场提示**：SIM-V03 消息末尾追加 `PRESSURE_UNIT_HINT`（模块级常量）⇒「单位是 MPaG，kPa 请 ÷1000」⇒ ⇒ ⇒ **用户撞墙那一刻就知道怎么改** · ④ 测试 **+4 例**（服务层 3 + API 端到端 1）⇒ ⇒ ⇒ **变异自证**（去掉提示 ⇒ 3 例红） | 2026-12-08 |
 | `TODO-262` | **6 个路由各有一份 `_to_http` 副本**用 `message=str(err)` ⇒ ⇒ ⇒ core 风格 `PcsError` 的**消息丢失**（批 K 只修了 `streams.py` 那份）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 L）· ⚠️ **实测副本是 16 处，不是 6 处**（台账的「6」来自 `grep "message=str(err)"` 的**字面命中** ⇒ 另 **10 份**是多行写法）· ① **止血**（一处修 ⇒ 全网生效）：`app/core/errors.py::PcsError.__str__` 回落 `self.message`（`PcsError` 的**权威字段`）⇒ ⇒ ⇒ core 风格 `args` 为空 ⇒ 默认 `str()` = **""** ⇒ 消息被抹掉 ⇒ ⇒ ⇒ 用户收到 `{"code": "SIM_IMPORT_BLOCKED", "message": ""}` ⇒ ⇒ ⇒ **闸拦住了却不告诉用户为什么拦** ⇒ ⇒ ⇒ service 风格行为**逐字不变**· ② **收敛**：`app/api/v1/_errors.py::to_http_error(err, *, default_code, default_status)`（消息取 `err.message` 再回落 `str(err)`）⇒ **15 个路由**删本地副本 ⇒ 改**别名导入** `from app.api.v1._errors import to_http_error as _to_http` ⇒ ⇒ ⇒ **~91 个调用点零改动**；`cost_est.py` 保留**薄包装**（自己的默认码）· ③ 测试 **+42 例**（含 **AST 棘轮**「只剩一份定义」+ 「每个路由模块都用共享件」+ 端到端信封）⇒ ⇒ ⇒ **变异自证 5 处实测全红** | 2026-12-08 |
@@ -2434,4 +2350,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-247` | `.inp` **压力单位歧义**（parser 假定 kPa · 真实文件是 kg/cm²）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J）⇒ ⇒ ⇒ ① **单位从 `DIMENSION … STDPRES=` 推导**（标准压力数值**唯一确定单位**：kg/cm²=1.03323 · bar=1.01325 · kPa=101.325 · psia=14.6959 · mmHg=760 · 容差 0.5%）⇒ ⇒ ⇒ ② **缺 STDPRES / 认不出 ⇒ 回落 kPa + 警告**（**不猜** ⇒ 且保持迁移前行为 ⇒ 存量样本不受影响 + 用户看得见「单位未经确认」）· ③ `ProiiParseResult` 增 `pressure_unit` / `pressure_factor` · ④ ⚠️ **存量已入库的压力值不会自动订正**（历史数据仍是错的）⇒ ⇒ ⇒ 本批只保证**新导入正确** ⇒ **已知限制**（登记）· ⑤ 测试 **13 例**（5 个单位 + 四舍五入值 + 缺声明 + 认不出 + `_parse_streams` 因子 + 端到端 `parse_proii_files`）⇒ ⇒ ⇒ ⚠️ **回归风险已核**：PR-V10 是 **WARN**（不是 BLOCK）⇒ ⇒ ⇒ 新单位不会让真实样本**新红** | 2026-12-08 |
 | `TODO-258` | 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录** ⇒ ⇒ ⇒ 该机制**不存在** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J · **用户裁决 D-4 = 不做**）⇒ ⇒ ⇒ **登记为已知限制**（不动状态机 · 不动审计链）⇒ ⇒ ⇒ ⚠️ **残余**：① 「作废后另开一单」是现行替代路径（作废不产版本行 ⇒ 另起变更单）⇒ ⇒ ⇒ ② ⚠️ **与归档里的 TODO-069 冲突**（「一条记录只有一个变更单」）⇒ ⇒ ⇒ 将来若产品改口径要支持重发 ⇒ ⇒ ⇒ **必须先写计划 + 用户批准**（且要动旧裁决）⇒ ⇒ ⇒ ③ 与 **TODO-252** 成对（252 挡门 ⇒ 258 是门后的路）⇒ ⇒ ⇒ 现状维持 252 的闸宽窄（`APPROVED`/`OBSOLETE` 拒重发） | 2026-12-08 |
 | `TODO-269` | 「计算端点**钉不钉基准**」＝ **未裁决的产品语义**（psychro / merkel 纯计算端点**不落库** ⇒ 改项目 BEDD 气压 ⇒ 同一项目两次算出来的**基准不同**）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 Q · **用户裁决 = 候选 B「钉」**）⇒ ⇒ ⇒ ① **两张表同批加列**（`psychro_results` + `cooling_tower_results` · 迁移 `p10_015` · Float · nullable · comment 与 ORM 逐字一致）⇒ ⇒ ⇒ ② **钉的值取服务端**（写路径 `resolve_atmosphere_basis` ⇒ 源 ∈ `PROJECT_BEDD` / `STANDARD` · **永不 REQUEST** · **客户端传值一律忽略** · 请求体**不加**该字段）⇒ ⇒ ⇒ ③ PATCH **不重钉**（溯源字段 create-only）⇒ ⇒ ⇒ ④ **回填脚本** `scripts/backfill_calc_results_atmosphere_pa.py`（幂等 · 冻结成**当前**基准 ⇒ **已知口径差**）⇒ ⇒ ⇒ ⑤ ⚠️ **加列 ⇒ 存量行 `record_hash` 载荷变 ⇒ 过期** ⇒ 回填脚本一并 `backfill_record_hash`（否则首次 STALE_RESOLVED 误报 `hash_changed`）⇒ ⇒ ⇒ ⑥ **守卫**：迁移 ↔ ORM 断言 **11 例** + 钉值/忽略/PATCH/回填 **12 例** | 2026-12-08 |
-| `TODO-270` | merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`）⇒ ⇒ ⇒ ✅ 已闭（2026-12-09 · **批 R**）⇒ ⇒ ⇒ ① **后端**：`calculate_merkel` 改用 `resolve_atmosphere_basis` ⇒ 响应补 `atmosphere_source`（`PROJECT_BEDD` / `STANDARD`）⇒ **契约变更** ⇒ baseline + 前端 `api.d.ts` 已滚 ② **前端**：`src/api/coolTower.ts`（新）+ `src/pages/cool_tower/MerkelPage.tsx`（**独立新页面** · 用户裁决）⇒ t1/t2/ia/L-G + **项目作用域** ⇒ 显示 `KaV/L` · 基准 **Pa→kPa** · 来源标签 · `formula_ref` · 422 走 `errorText` ③ **接线**：路由 `App.tsx` · wrapper · 菜单 ④ ⚠️ **类型只能 `export type … = components['schemas'][…]`**（手写 `interface` ⇒ 撞 `SAME_NAME_BASELINE` 棘轮）⑤ **MSW** handler（`devOnlyMockHandlers`）⇒ **精确等式清单同步改** + ajv POST 形状校验 ⑥ **手册** §3.10 + **§3.10.2**（+ 路由锚点 ⇒ `check_route_doc_coverage.py`）⑦ 测试 **后端 9 例**（`strict_client` + `grant_project` ⇒ **无权 ⇒ 404** · BEDD/STANDARD 各一例 · 手算 KaV/L≈0.9811）· **前端 8 例**（含 **没选项目 ⇒ 不发请求**）⇒ ⇒ ⇒ **变异自证 6 处实测全红** ⇒ ⇒ ⇒ ⚠️ **遗留另开 `TODO-271`**（`merkel_integral` 仍无落库路径）| 2026-12-09 |
+| `TODO-270` | merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`）⇒ ⇒ ⇒ ✅ 已闭（2026-12-09 · **批 R**）⇒ ⇒ ⇒ ① **后端**：`calculate_merkel` 改用 `resolve_atmosphere_basis` ⇒ 响应补 `atmosphere_source`（`PROJECT_BEDD` / `STANDARD`）⇒ **契约变更** ⇒ baseline + 前端 `api.d.ts` 已滚 ② **前端**：`src/api/coolTower.ts`（新）+ `src/pages/cool_tower/MerkelPage.tsx`（**独立新页面** · 用户裁决）⇒ t1/t2/ia/L-G + **项目作用域** ⇒ 显示 `KaV/L` · 基准 **Pa→kPa** · 来源标签 · `formula_ref` · 422 走 `errorText` ③ **接线**：路由 `App.tsx` · wrapper · 菜单 ④ ⚠️ **类型只能 `export type … = components['schemas'][…]`**（手写 `interface` ⇒ 撞 `SAME_NAME_BASELINE` 棘轮）⑤ **MSW** handler（`devOnlyMockHandlers`）⇒ **精确等式清单同步改** + ajv POST 形状校验 ⑥ **手册** §3.10 + **§3.10.2**（+ 路由锚点 ⇒ `check_route_doc_coverage.py`）⑦ 测试 **后端 9 例**（`strict_client` + `grant_project` ⇒ **无权 ⇒ 404** · BEDD/STANDARD 各一例 · 手算 KaV/L≈0.9811）· **前端 8 例**（含 **没选项目 ⇒ 不发请求**）⇒ ⇒ ⇒ **变异自证 6 处实测全红** ⇒ ⇒ ⇒ ⚠️ **遗留另开 `TODO-271`**（`merkel_integral` 仍无落库路径） | 2026-12-09 |
