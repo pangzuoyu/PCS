@@ -392,7 +392,9 @@ AUDITED_PROJECT_SCOPED_ENDPOINTS_MIN = 19
 #: ⇒ ⇒ **171 → 172**。
 #: ⚠️ 2026-12-08（批 P）：Merkel 端点 3 条用例换 `strict_client` + 新增 2 条
 #: ⇒ ⇒ **214 → 219**（实测）。
-STRICT_CLIENT_TEST_MIN = 219
+#: ⚠️ 2026-12-09（批 S2e~S2g）：S2 台账的**批量档**新断言（`batch` 模式）
+#: ⇒ ⇒ + S2e/S2f 的参数化用例 ⇒ ⇒ **219 → 229**（实测）。
+STRICT_CLIENT_TEST_MIN = 229
 #
 # ⚠️ 2026-11-24（P10-J · T2 · TODO-197b）：「打回」的 12 条 ⇒ ⇒ **172 → 184**
 # ⇒ ⇒ 取**当前实际数** ⇒ ⇒ 删任何一条 ⇒ ⇒ 立刻红。

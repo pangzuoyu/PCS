@@ -39,7 +39,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from tests.guard_matrix_spec import S2AuxSeed, S2Spec
+from tests.guard_matrix_spec import S2AuxSeed, S2Spec, prepare_stream
 
 __all__ = ["S2E_SPECS"]
 
@@ -163,35 +163,15 @@ async def _prepare_checked_stream(
 ) -> Any:
     """造一条 **CHECKED** 的流（`flash` / `sep-equip` 的输入流）。
 
+    ⚠️ **批 S2g 起**：构造器搬到了**框架件** `guard_matrix_spec.prepare_stream`
+    ⇒ ⇒ ⇒ 批 S2g 也要造同样形态的流（`streams` 族 14 条）
+    ⇒ ⇒ ⇒ 两边**共用同一份** ⇒ ⇒ ⇒ 不会有「两份定义漂移」。
+
     ⚠️ **不能 ORM 直造**：`StreamService.create` 才会建出可计算的组分与
     状态点 ⇒ ⇒ ⇒ 直造的行会被 `check_calc_inputs` 拒
     （403 `STREAM_NOT_CHECKED` / 422 不可靠流）⇒ ⇒ ⇒ 正向对照**假红**。
     """
-    from app.models.enums import StreamSignStatus
-    from app.schemas.stream import StreamCreate
-    from app.services.stream_service import StreamService
-
-    sp, _ = await StreamService.create(
-        db,
-        StreamCreate(
-            project_id=project_id,
-            workspace_id=workspace_id,
-            stream_name=f"S-S2E-{uuid.uuid4().hex[:8]}",
-            case_type="NORMAL",
-            data_mode="CHEMICAL",
-            source_type="MANUAL_ENTRY",
-            temp=80.0,
-            press=0.2,
-            phase="LIQUID",
-            mass_flow=1000.0,
-            composition_json={"74-98-6": 0.3, "106-97-8": 0.7},
-        ),
-        actor=uuid.uuid4(),
-    )
-    sp.sign_status = StreamSignStatus.CHECKED
-    await db.commit()
-    await db.refresh(sp)
-    return sp
+    return await prepare_stream(status="CHECKED")(db, project_id, workspace_id)
 
 
 async def _prepare_report_file(

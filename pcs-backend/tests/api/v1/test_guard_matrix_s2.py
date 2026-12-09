@@ -196,6 +196,26 @@ async def _row_count(db: Any, model: Any) -> int:
     )
 
 
+def _dig(item: Any, path: tuple[str, ...]) -> Any:
+    """按路径取值（`("entry", "source_record_id")` ⇒ 两层）。"""
+    cur = item
+    for key in path:
+        if not isinstance(cur, dict):
+            return None
+        cur = cur.get(key)
+    return cur
+
+
+def _batch_failed_items(resp: Any) -> list[Any]:
+    """批量响应里的**失败清单**。"""
+    try:
+        payload = resp.json()
+    except Exception:  # noqa: BLE001 —— 非 JSON ⇒ 没有清单
+        return []
+    failed = payload.get("failed") if isinstance(payload, dict) else None
+    return list(failed) if isinstance(failed, list) else []
+
+
 def _count_model(spec: S2Spec) -> Any | None:
     """⇒ ⇒ ⇒ 「零写入」要数**行数**的那张表（`None` = 不数行数）。
 
@@ -216,7 +236,13 @@ def _count_model(spec: S2Spec) -> Any | None:
 @pytest.mark.parametrize("spec", S2_SPECS, ids=_case_id)
 @pytest.mark.asyncio
 async def test_ungranted_caller_gets_404(spec: S2Spec, strict_client, db_session):
-    """⚠️ **无权 ⇒ 404**（记录**真的存在** ⇒ ⇒ ⇒ 404 只能来自守卫）。"""
+    """⚠️ **无权 ⇒ 404**（记录**真的存在** ⇒ ⇒ ⇒ 404 只能来自守卫）。
+
+    ⚠️ **批量端点不走这一条**（`mode="batch"`）⇒ ⇒ ⇒ 守卫以**失败项**表达
+    ⇒ ⇒ ⇒ 断言见 `test_ungranted_caller_entry_is_reported_as_failed`。
+    """
+    if spec.mode == "batch":
+        pytest.skip("批量端点 ⇒ 守卫以失败项表达 ⇒ 走另一条断言")
     project_id, workspace_id, pk, record, aux_pks = await _seed(db_session, spec)
     seeded = {"project_id": project_id, "workspace_id": workspace_id}
     # ⚠️ **先 refresh 再快照** ⇒ ⇒ ⇒ 快照是**库里那个形状**
@@ -266,6 +292,76 @@ async def test_ungranted_caller_gets_404(spec: S2Spec, strict_client, db_session
 
 @pytest.mark.parametrize("spec", S2_SPECS, ids=_case_id)
 @pytest.mark.asyncio
+async def test_ungranted_caller_entry_is_reported_as_failed(
+    spec: S2Spec, strict_client, db_session
+):
+    """⚠️ **批量端点**：无权 ⇒ **整体 2xx**，但**我们那条**落在 `failed` 里。
+
+    ## ⚠️ 为什么批量端点要单独一档
+
+    `POST /streams/batch-submit` 的跨项目条目按「**不存在**」处理
+    ⇒ ⇒ ⇒ 表达成 `failed[]` 里的一条 ⇒ ⇒ ⇒ 整体是 **207**；
+    `POST /equipment-list/bulk-sync` ⇒ **200** + `failed[]`。
+
+    ⇒ ⇒ ⇒ 「无权 ⇒ 404」在批量端点上**恒不成立** ⇒ ⇒ ⇒ 断言必须改成
+    ⇒ ⇒ ⇒ 「**我们那条**在 `failed` 里」+「码是**守卫**那个」
+    ⇒ ⇒ ⇒ + 「**没有**任何一条被写成成功」。
+
+    ⚠️ **码必须对得上**：`SIM_STREAM_NOT_FOUND`（与「真不存在」**同码** ⇒
+    枚举不出存在性 —— 这正是设计）· `PROJECT_ACCESS_DENIED`（bulk-sync）。
+    """
+    if spec.mode != "batch":
+        pytest.skip("非批量端点 ⇒ 走「无权 ⇒ 404」那条")
+    project_id, workspace_id, pk, record, aux_pks = await _seed(db_session, spec)
+    seeded = {"project_id": project_id, "workspace_id": workspace_id}
+    await db_session.refresh(record)
+    before = _snapshot(record)
+    count_model = _count_model(spec)
+    before_count = (
+        await _row_count(db_session, count_model) if count_model is not None else None
+    )
+    resp = await _send_with_role_probe(strict_client, spec, pk, seeded, aux_pks)
+    assert resp.status_code == spec.batch_status, (
+        f"{_case_id(spec)} 无权时返回 {resp.status_code}"
+        f"（期望 {spec.batch_status}）⇒ ⇒ {resp.text[:300]}"
+    )
+    failed = _batch_failed_items(resp)
+    ours = [
+        item
+        for item in failed
+        if str(_dig(item, spec.batch_fail_id_path)) == str(pk)
+    ]
+    assert ours, (
+        f"{_case_id(spec)} 无权时**我们那条不在 failed 里** ⇒ ⇒ "
+        f"⇒ 守卫没生效（或它偷偷放行了）⇒ ⇒ failed={failed}"
+    )
+    assert ours[0].get(spec.batch_fail_code_field) == spec.batch_fail_code, (
+        f"{_case_id(spec)} 失败项的码是 {ours[0].get(spec.batch_fail_code_field)!r}"
+        f"（期望守卫的 {spec.batch_fail_code!r}）⇒ ⇒ ⇒ ⇒ 这个失败**可能不是**"
+        f"⇒ ⇒ ⇒ ⇒ 守卫抛的 ⇒ ⇒ ⇒ ⇒ 断言恒真 ⇒ ⇒ ⇒ ⇒ 测了等于没测"
+    )
+    # ⚠️ **一条都不许成功** ⇒ ⇒ ⇒ 否则「部分放行」会被这条断言放过。
+    payload = resp.json()
+    assert not payload.get("succeeded"), (
+        f"{_case_id(spec)} 无权时却**成功了几条** ⇒ ⇒ ⇒ 守卫漏了"
+        f"（{payload.get('succeeded')}）"
+    )
+    # ⚠️ **零写入**（与普通端点同口径）
+    if spec.zero_write in ("row", "row+count"):
+        await db_session.refresh(record)
+        assert _snapshot(record) == before, (
+            f"{_case_id(spec)} 被拒却改了记录 ⇒ ⇒ ⇒ 守卫在**写之后**"
+        )
+    if count_model is not None:
+        after_count = await _row_count(db_session, count_model)
+        assert after_count == before_count, (
+            f"{_case_id(spec)} 被拒却**新建了行**（{before_count} → {after_count}）"
+            f"⇒ ⇒ ⇒ 守卫在**写之后**"
+        )
+
+
+@pytest.mark.parametrize("spec", S2_SPECS, ids=_case_id)
+@pytest.mark.asyncio
 async def test_granted_caller_is_not_guard_404(
     spec: S2Spec, strict_client, db_session, grant_project
 ):
@@ -282,13 +378,26 @@ async def test_granted_caller_is_not_guard_404(
     # ⚠️ 断的是「**不是守卫的 404**」⇒ ⇒ ⇒ 端点**自己**抛的 404
     # ⇒ ⇒ ⇒ （码与守卫的不同 ⇒ 例：`CHANGE_NOTICE_NOT_FOUND`）**允许**
     # ⇒ ⇒ ⇒ 断言才不会被业务错误码绊倒。
-    guard_404 = resp.status_code == 404 and (
-        spec.guard_code is None or _error_code(resp) == spec.guard_code
-    )
-    assert not guard_404, (
-        f"{_case_id(spec)} 有授权时仍被守卫 404 ⇒ ⇒ 守卫恒拒（或种子不足）"
-        f"（{resp.text[:200]}）"
-    )
+    if spec.mode == "batch":
+        # ⚠️ 批量端点：有权 ⇒ **我们那条不许落在 failed 里**。
+        failed = _batch_failed_items(resp)
+        ours = [
+            item
+            for item in failed
+            if str(_dig(item, spec.batch_fail_id_path)) == str(pk)
+        ]
+        assert not ours, (
+            f"{_case_id(spec)} 有授权时仍被守卫判成失败 ⇒ ⇒ 守卫恒拒"
+            f"（或种子不足）（{failed}）"
+        )
+    else:
+        guard_404 = resp.status_code == 404 and (
+            spec.guard_code is None or _error_code(resp) == spec.guard_code
+        )
+        assert not guard_404, (
+            f"{_case_id(spec)} 有授权时仍被守卫 404 ⇒ ⇒ 守卫恒拒（或种子不足）"
+            f"（{resp.text[:200]}）"
+        )
     if spec.positive_status is not None:
         assert resp.status_code == spec.positive_status, (
             f"{_case_id(spec)} 有授权时返回 {resp.status_code}"
@@ -302,9 +411,13 @@ async def test_granted_caller_is_not_guard_404(
 
 
 def test_s2_covered_never_shrinks() -> None:
-    """⚠️ **S2 覆盖只许增不许减**（删一条 = 悄悄少守一个端点）。"""
-    assert len(S2_COVERED) >= 79, (
-        f"S2 覆盖从 79 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
+    """⚠️ **S2 覆盖只许增不许减**（删一条 = 悄悄少守一个端点）。
+
+    ⚠️ **批 S2g**：79 → **103**（审计工具修好 service 层盲区 ⇒ 新露出 24 条
+    ⇒ ⇒ ⇒ 那些端点**从没有过任何断言** ⇒ ⇒ ⇒ 补上）。
+    """
+    assert len(S2_COVERED) >= 103, (
+        f"S2 覆盖从 103 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
         f"⇒ 要么补回断言，要么写清理由"
     )
 

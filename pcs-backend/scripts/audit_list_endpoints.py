@@ -92,6 +92,16 @@ AUTHZ_GUARDS = frozenset(
         # ⇒ ⇒ ⇒ 判成「无项目守卫」⇒ ⇒ ⇒ **假阴性**（`records_actions` 的 13 个
         # ⇒ ⇒ ⇒ 写端点全在里面 —— 它们调的是本地 helper `load_record`）。
         "check_record_access_or_404",
+        # ⚠️ **2026-12-09 · 批 S2g（TODO-273）**：`has_project_access`
+        # ⇒ ⇒ 它是**服务层的项目归属谓词**（`app/services/user_project_service.py`）
+        # ⇒ ⇒ ⇒ 物流面（bug-2142 的修复）、`lineage`、`equip_list`、
+        # ⇒ ⇒ ⇒ `stream_batch_service` **都用它判项目归属**
+        # ⇒ ⇒ ⇒ 此前**没登记** ⇒ ⇒ ⇒ 连**同模块**的调用都认不出
+        # ⇒ ⇒ ⇒ ⇒ 端点被误判 `role_only` ⇒ ⇒ ⇒ ⇒ **掉出守卫台账**
+        # ⇒ ⇒ ⇒ ⇒ ⇒ 等于「有守卫却从没被测过」。
+        # ⚠️ 它是**谓词**（回 bool）不是抛错器 ⇒ ⇒ 抛 404 是**调用方**的活
+        # ⇒ ⇒ ⇒ 但「这个端点判了项目归属」这件事成立 ⇒ ⇒ ⇒ 归 `authz`。
+        "has_project_access",
         # ⚠️ **2026-11-18 · ce-code-review（TODO-192 #6）**：**service 层**那两份
         # ⇒ ⇒ 也是「项目/工作区授权闸」⇒ ⇒ 此前**没登记** ⇒ ⇒ ⇒ 端点表把
         # ⇒ ⇒ 「只调了 service 层守卫」的端点判成「无守卫」⇒ ⇒ **假阴性**。
@@ -99,6 +109,18 @@ AUTHZ_GUARDS = frozenset(
         "require_workspace_access_or_404",
     }
 )
+
+#: **跨模块解析时允许的包前缀** ⇒ ⇒ 别的包的 import **一律不解析**。
+#:
+#: ⚠️ **为什么只认这两个**：
+#: ① `app.api.v1.*` —— 端点所在的 api 层（批 S2 加的）；
+#: ② `app.services.*` —— **服务层**（批 S2g 加的 ⇒ ⇒ ⇒ TODO-273 的正题）。
+#:
+#: ⚠️ **老理由已经换掉了**（批 S2 时写的是「只认 api 层 ⇒ 免得跟 api 目录里
+#: 碰巧同名的函数配对」）⇒ ⇒ ⇒ 现在**按「模块自己的路径」解析**
+#: ⇒ ⇒ ⇒ 每个 import 都回到**它自己的模块** ⇒ ⇒ ⇒ 认错人**不再可能**
+#: ⇒ ⇒ ⇒ 所以**可以**安全地把服务层也纳进来。
+CROSS_MODULE_PACKAGES = ("app.api.v1.", "app.services.")
 #: **角色闸** —— 判「你是什么角色」⇒ **不判项目归属**。
 ROLE_GUARDS = frozenset({"require_roles"})
 #: **只认证** —— 判「你是谁」⇒ **不判任何归属**。
@@ -393,6 +415,20 @@ def _unconditional_guard_calls(
     return found
 
 
+def _resolve_guards_in(
+    node: ast.FunctionDef,
+    funcs: dict[str, ast.FunctionDef],
+    aliases: dict[str, set[str]],
+    seen: frozenset[str] = frozenset(),
+) -> set[str]:
+    """**给定一个函数节点** ⇒ ⇒ 它（及它调的本地 helper）触发的守卫名。"""
+    found = set(_guard_calls(node, aliases))
+    nested = frozenset(seen | {node.name})
+    for callee in _local_calls(node, set(funcs)):
+        found |= _resolve_local_guards(callee, funcs, aliases, nested)
+    return found
+
+
 def _resolve_local_guards(
     name: str,
     funcs: dict[str, ast.FunctionDef],
@@ -409,17 +445,65 @@ def _resolve_local_guards(
 
     ⚠️ **只解析**同模块的**本地**函数 ⇒ ⇒ **跨模块的 service 层守卫
     仍然看不见**（那需要全仓静态分析 ⇒ 本工具不做 ⇒ 端点表只当**初判**）。
+    ⚠️ **批 S2g 已修**（跨模块 + 服务层）⇒ ⇒ 见 `_imported_helpers`。
     """
     if name in seen:
         return set()
     fn = funcs.get(name)
     if fn is None:
         return set()
-    found = set(_guard_calls(fn, aliases))
-    nested = frozenset(seen | {name})
-    for callee in _local_calls(fn, set(funcs)):
-        found |= _resolve_local_guards(callee, funcs, aliases, nested)
-    return found
+    return _resolve_guards_in(fn, funcs, aliases, seen)
+
+
+def _class_method_map(tree: ast.Module) -> dict[str, dict[str, ast.FunctionDef]]:
+    """模块里的**类** ⇒ ⇒ `{类名: {方法名: 定义节点}}`。
+
+    ⚠️ **批 S2g（TODO-273）**：守卫常常在**类的方法**里
+    ⇒ ⇒ ⇒ `report_builder.py` 调 `DefinitionService(db).publish(...)`
+    ⇒ ⇒ ⇒ 而 `publish` 里的 `require_project_access_or_404`
+    ⇒ ⇒ ⇒ **模块级函数表里根本没有它** ⇒ ⇒ ⇒ 看不见 ⇒ ⇒ ⇒ 假阴性。
+    """
+    out: dict[str, dict[str, ast.FunctionDef]] = {}
+    for node in tree.body:
+        if not isinstance(node, ast.ClassDef):
+            continue
+        out[node.name] = {
+            m.name: m
+            for m in node.body
+            if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))
+        }
+    return out
+
+
+def _instance_method_calls(
+    func: ast.FunctionDef, instances: dict[str, str]
+) -> set[tuple[str, str]]:
+    """端点里对**实例**的方法调用 ⇒ ⇒ `{(类名, 方法名)}`。
+
+    ⚠️ **只认两种形状**（避免把 `db.get(...)` 误认成 `DefinitionService.get`）：
+    ① `Cls(...).method()` —— 直接在实例化上调；
+    ② `var.method()` —— 其中 `var` 是**局部变量**，且它**被赋成了** `Cls(...)`。
+    ⇒ ⇒ ⇒ 别的接收者（`db` · `session` …）一律不认。
+    """
+    out: set[tuple[str, str]] = set()
+    for node in ast.walk(func):
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
+            tail = _call_tail(node.value)
+            if tail is not None:
+                for t in node.targets:
+                    if isinstance(t, ast.Name):
+                        instances[t.id] = tail
+    for node in ast.walk(func):
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+            continue
+        recv = node.func.value
+        if isinstance(recv, ast.Name) and recv.id in instances:
+            out.add((instances[recv.id], node.func.attr))
+        elif isinstance(recv, ast.Call):
+            tail = _call_tail(recv)
+            if tail is not None:
+                out.add((tail, node.func.attr))
+    return out
 
 
 def _called_names(func: ast.FunctionDef) -> set[str]:
@@ -438,29 +522,58 @@ def _called_names(func: ast.FunctionDef) -> set[str]:
     return out
 
 
-def _imported_api_helpers(tree: ast.Module) -> dict[str, str]:
-    """`from app.api.v1.X import a, b` ⇒ ⇒ `{名字: 模块 X}`。
+def _imported_helpers(tree: ast.Module) -> dict[str, tuple[str, str]]:
+    """import 进来的 helper ⇒ ⇒ `{名字: (类别, 模块点号路径)}`。
 
-    ⚠️ **只认 `app.api.v1.*`**（同目录的 api 模块）⇒ ⇒ ⇒ 别处 import
-    来的同名函数**不算** ⇒ ⇒ ⇒ 不会把「碰巧同名」的另一个函数当成本模块的。
+    ⚠️ **类别** = `"api"`（`app.api.v1.*`）· `"svc"`（`app.services.*`）
+    ⇒ ⇒ ⇒ 两类都收 ⇒ ⇒ ⇒ 但**各回各的目录**去解析 ⇒ ⇒ ⇒ 认不错人。
 
-    ⚠️ **2026-12-09 · 批 S2（TODO-273）**：这是审计工具的**第四条盲区**。
+    ⚠️ **2026-12-09 · 批 S2（TODO-273）· 第四条盲区（api 层跨模块）**：
     `record_edits.py` 用 `from app.api.v1.records_actions import load_record`
     ⇒ ⇒ ⇒ 而 `_resolve_local_guards` **只解析同模块的本地函数**
     ⇒ ⇒ ⇒ 守卫**跨模块**时看不见 ⇒ ⇒ ⇒ 端点被误判成 `role_only`
     ⇒ ⇒ ⇒ ⇒ **它就掉出了守卫台账** ⇒ ⇒ ⇒ ⇒ **根本不会被测到**
     （`GET /records/{module}/{record_id}/edits` 实测如此）。
+
+    ⚠️ **2026-12-09 · 批 S2g（TODO-273）· 第五条盲区（service 层跨模块）**：
+    `stream_batch.py` 用 `from app.services.stream_batch_service import …`
+    ⇒ ⇒ ⇒ 而服务层里调的是 `has_project_access`（**服务层的项目守卫谓词**）
+    ⇒ ⇒ ⇒ 端点被误判 `role_only` ⇒ ⇒ ⇒ ⇒ 掉出守卫台账。
+    ⇒ ⇒ ⇒ **修法**：按「模块自己的路径」解析（见 `_svc_module_tree`）⇒
+    ⇒ ⇒ ⇒ 老理由（「只认 api 层，免得跟 api 目录里碰巧同名的函数配对」）
+    ⇒ ⇒ ⇒ **不再成立** ⇒ ⇒ ⇒ 认错人**不可能** ⇒ ⇒ ⇒ 服务层可以安全纳入。
     """
-    out: dict[str, str] = {}
+    out: dict[str, tuple[str, str]] = {}
     for node in ast.walk(tree):
         if not isinstance(node, ast.ImportFrom) or not node.module:
             continue
-        if not node.module.startswith("app.api.v1."):
+        mod = node.module
+        # ⚠️⚠️ **走白名单常量**（批 S2g 自证时发现：这里原本**硬编码**了两条
+        # ⇒ ⇒ ⇒ 而 `CROSS_MODULE_PACKAGES` 是个**摆设** ⇒ ⇒ ⇒ 改它**没有任何效果**
+        # ⇒ ⇒ ⇒ ⇒ 变异自证**测不出来** ⇒ ⇒ ⇒ ⇒ 白名单形同虚设）。
+        kind = None
+        for prefix in CROSS_MODULE_PACKAGES:
+            if mod.startswith(prefix):
+                kind = "api" if prefix.startswith("app.api.") else "svc"
+                break
+        if kind is None:
             continue
-        src = node.module.rsplit(".", 1)[-1]
         for alias in node.names:
-            out[alias.asname or alias.name] = src
+            out[alias.asname or alias.name] = (kind, mod)
     return out
+
+
+def _svc_module_tree(dotted: str, services_dir: Path) -> ast.Module | None:
+    """服务层模块（`app.services.a.b`）⇒ ⇒ 它的语法树（**按路径找文件**）。
+
+    ⚠️ **按路径 ⇒ ⇒ 不会认错人** —— `app.services.report.definition_service`
+    ⇒ ⇒ ⇒ 只可能落到 `app/services/report/definition_service.py`。
+    """
+    rel = dotted.removeprefix("app.services.")
+    path = services_dir.joinpath(*rel.split(".")).with_suffix(".py")
+    if not path.is_file():
+        return None
+    return ast.parse(path.read_text(encoding="utf-8"))
 
 
 def _module_index(api_dir: Path) -> dict[str, ast.Module]:
@@ -490,8 +603,15 @@ def required_roles(func: ast.FunctionDef) -> list[str]:
     return roles
 
 
-def enumerate_endpoints(api_dir: Path = API_DIR) -> list[dict[str, Any]]:
-    """枚举全部端点（每个端点一条记录）。"""
+def enumerate_endpoints(
+    api_dir: Path = API_DIR, services_dir: Path | None = None
+) -> list[dict[str, Any]]:
+    """枚举全部端点（每个端点一条记录）。
+
+    ⚠️ `services_dir` ⇒ ⇒ **服务层**的跨模块解析目录（默认 = `app/services`）。
+    """
+    if services_dir is None:
+        services_dir = BACKEND / "app" / "services"
     out: list[dict[str, Any]] = []
     index = _module_index(api_dir)
     for path in sorted(api_dir.glob("*.py")):
@@ -500,7 +620,7 @@ def enumerate_endpoints(api_dir: Path = API_DIR) -> list[dict[str, Any]]:
         locals_ = _module_local_funcs(tree)
         funcs = _local_func_map(tree)
         aliases = _alias_guards(tree)
-        imported = _imported_api_helpers(tree)
+        imported = _imported_helpers(tree)
         for node in tree.body:
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
@@ -520,24 +640,49 @@ def enumerate_endpoints(api_dir: Path = API_DIR) -> list[dict[str, Any]]:
                         indirect.append(g)
             # ⚠️ **跨模块间接守卫**（批 S2 · TODO-273）⇒ ⇒ helper 是**import 进来**的
             # ⇒ ⇒ ⇒ 去**它自己的模块**里解析它的体 ⇒ ⇒ ⇒ 守卫才算数。
+            # ⚠️ **批 S2g** ⇒ ⇒ 「它的模块」现在**包括服务层**（`app.services.*`）。
             cross: list[str] = []
             if imported:
                 called = _called_names(node)
-                for name, src_mod in imported.items():
-                    if name in locals_ or name not in called:
+                instances: dict[str, str] = {}
+                method_calls = _instance_method_calls(node, instances)
+                for name, (kind, src_mod) in imported.items():
+                    if name in locals_:
                         continue
-                    src_tree = index.get(src_mod)
+                    if kind == "api":
+                        src_tree = index.get(src_mod.rsplit(".", 1)[-1])
+                    else:
+                        src_tree = _svc_module_tree(src_mod, services_dir)
                     if src_tree is None:
                         continue
                     src_funcs = _local_func_map(src_tree)
-                    if name not in src_funcs:
-                        continue
                     src_aliases = _alias_guards(src_tree)
-                    for g in _resolve_local_guards(name, src_funcs, src_aliases):
-                        if g not in guards:
-                            guards.append(g)
-                            indirect.append(g)
-                            cross.append(g)
+                    # ⚠️ **形状一**：模块级**函数** helper（批 S2）。
+                    if name in src_funcs and name in called:
+                        for g in _resolve_local_guards(name, src_funcs, src_aliases):
+                            if g not in guards:
+                                guards.append(g)
+                                indirect.append(g)
+                                cross.append(g)
+                    # ⚠️ **形状二**：**类的方法**（批 S2g）⇒ ⇒
+                    # ⇒ ⇒ `DefinitionService(db).publish(...)` 的 `publish`
+                    # ⇒ ⇒ ⇒ 守卫在**方法体**里 ⇒ ⇒ ⇒ 模块级函数表里没有它。
+                    src_classes = _class_method_map(src_tree)
+                    methods = src_classes.get(name)
+                    if methods:
+                        for cls_name, m_name in sorted(method_calls):
+                            if cls_name != name:
+                                continue
+                            m_node = methods.get(m_name)
+                            if m_node is None:
+                                continue
+                            for g in _resolve_guards_in(
+                                m_node, src_funcs, src_aliases
+                            ):
+                                if g not in guards:
+                                    guards.append(g)
+                                    indirect.append(g)
+                                    cross.append(g)
             # ⚠️ **条件守卫**（批 S1 第三条盲区）⇒ ⇒ 只在分支里跑的守卫。
             unconditional = set(_unconditional_guard_calls(node, aliases))
             conditional = [

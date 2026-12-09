@@ -30,6 +30,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from tests.guard_matrix_s2e_specs import S2E_SPECS
+from tests.guard_matrix_s2g_specs import S2G_SPECS
 from tests.guard_matrix_spec import (
     ROLE_CANDIDATES,
     S2AuxSeed,
@@ -635,6 +636,9 @@ def _supplier_specs() -> list[S2Spec]:
 #:
 #: ⚠️ **批 S2e 起是三段**：批 S2~S2d 的 **54** 条 + 批 S2e 的 **25** 条
 #: ⇒ ⇒ ⇒ 合计 **79** ⇒ ⇒ ⇒ 依赖方向恒为「规格 → 框架」（无 import 环）。
+#:
+#: ⚠️ **批 S2g 加第四段**：**24** 条（审计工具修好 service 层盲区后新露出的
+#: ⇒ ⇒ ⇒ 守卫端点）⇒ ⇒ ⇒ 合计 **103**。
 S2_SPECS: list[S2Spec] = (
     _specs()
     + _record_specs()
@@ -645,6 +649,7 @@ S2_SPECS: list[S2Spec] = (
     + _checklist_specs()
     + _supplier_specs()
     + S2E_SPECS
+    + S2G_SPECS
 )
 
 

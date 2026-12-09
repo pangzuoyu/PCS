@@ -173,6 +173,28 @@ class S2Spec:
     #: ⇒ ⇒ ⇒ `Stream`（要 `StreamService.create` 才能有可计算的组分/状态点）
     #: ⇒ ⇒ ⇒ `ReportFile` 的磁盘文件（要在存储根里落一个真文件）。
     prepare: Any = None
+    #: 端点形状：`record`（默认 · 一条记录 ⇒ 守卫抛 **404**）
+    #: ⇒ ⇒ ⇒ `batch`（批量 ⇒ 守卫以**失败项**表达 ⇒ 整体 **2xx**）。
+    #:
+    #: ⚠️ **为什么批量端点要单独一档**（批 S2g）：`POST /streams/batch-submit`
+    #: ⇒ ⇒ ⇒ 跨项目条目按「不存在」处理 ⇒ 表达成 `failed[]` 里的一条
+    #: ⇒ ⇒ ⇒ 整体是 **207**；`POST /equipment-list/bulk-sync` ⇒ **200** + `failed[]`
+    #: ⇒ ⇒ ⇒ ⇒ 「无权 ⇒ 404」这条断言在批量端点上**恒不成立**
+    #: ⇒ ⇒ ⇒ ⇒ 断言必须改成「**我们那条**落在 `failed` 里 + 码对得上」。
+    mode: str = "record"
+    #: **批量**模式的请求体构造器：`def (pk, aux_pks, seeded) -> dict`
+    #: ⇒ ⇒ ⇒ 为什么要有：批量请求体是**列表**（`stream_ids` / `entries`）
+    #: ⇒ ⇒ ⇒ ⇒ 现有的 `body_from_pk` 只能填**标量**字段。
+    body_builder: Any = None
+    #: **批量**模式：整体期望状态码（`207` / `200`）。
+    batch_status: int = 200
+    #: **批量**模式：失败项里「码」字段名（`reason` / `error_code`）。
+    batch_fail_code_field: str = "reason"
+    #: **批量**模式：失败项里的**期望码**（守卫抛的那个）。
+    batch_fail_code: str = ""
+    #: **批量**模式：失败项里「记录 id」的路径
+    #: ⇒ ⇒ ⇒ （`("stream_id",)` / `("entry", "source_record_id")`）。
+    batch_fail_id_path: tuple[str, ...] = ()
 
     @property
     def key(self) -> tuple[str, str]:
@@ -265,6 +287,82 @@ async def seed_aux_row(
 
 
 # ---------------------------------------------------------------------------
+# 种子构造器（框架件 · 批 S2g 起）
+# ---------------------------------------------------------------------------
+
+
+def prepare_stream(*, status: str = "CHECKED", with_state_point: bool = False) -> Any:
+    """⇒ ⇒ ⇒ 造一条物流（`Stream`）⇒ ⇒ ⇒ 返回它（**可带一个状态点**）。
+
+    ## ⚠️ **为什么不能用 ORM 直造**
+
+    `StreamService.create` 才会做 **SIM-3 物性补全** ⇒ ⇒ ⇒ 直造的行缺
+    组分/物性 ⇒ ⇒ ⇒ 端点的组成门禁与物性端点会**假红**。
+
+    ## ⚠️ `status` 为什么**必填**
+
+    六个状态机端点各有**不同的源态**（`DRAFT` / `IN_APPROVAL` / `CHECKED` /
+    `CHANGE_PENDING`）⇒ ⇒ ⇒ 正向对照要真的走完转移 ⇒ ⇒ ⇒ 源态错了就是 422。
+
+    ## ⚠️ `with_state_point` 为什么在**框架**里而不是规格里
+
+    状态点**没有** `project_id` / `workspace_id` 列（bug-067）⇒ ⇒ ⇒
+    它的项目归属只能**经物流**解析 ⇒ ⇒ ⇒ 必须与物流**一起**造。
+    """
+    from app.models.enums import StreamSignStatus
+    from app.schemas.stream import StreamCreate
+    from app.services.stream_service import StreamService
+
+    async def _prepare(db: Any, project_id: uuid.UUID, workspace_id: uuid.UUID) -> Any:
+        sp, _report = await StreamService.create(
+            db,
+            StreamCreate(
+                project_id=project_id,
+                workspace_id=workspace_id,
+                stream_name=f"S-MX-{uuid.uuid4().hex[:8]}",
+                case_type="NORMAL",
+                data_mode="CHEMICAL",
+                source_type="MANUAL_ENTRY",
+                temp=80.0,
+                press=0.2,
+                phase="LIQUID",
+                mass_flow=1000.0,
+                composition_json={"74-98-6": 0.3, "106-97-8": 0.7},
+            ),
+            actor=uuid.uuid4(),
+        )
+        sp.sign_status = StreamSignStatus(status)
+        await db.commit()
+        await db.refresh(sp)
+        if not with_state_point:
+            return sp
+        # ⚠️ 状态点**没有** `workspace_id`（bug-067）⇒ ⇒ ⇒ 只给 `stream_id`。
+        from app.schemas.stream import StreamStatePointCreate
+
+        state_point, _ = await StreamService.create_state_point(
+            db,
+            sp.stream_id,
+            StreamStatePointCreate(
+                stream_id=sp.stream_id,
+                state_label="MX 设计工况",
+                case_type="NORMAL",
+                temp=80.0,
+                press=0.2,
+                phase="LIQUID",
+                mass_flow=1000.0,
+                composition_json={"74-98-6": 0.3, "106-97-8": 0.7},
+                source_type="MANUAL_ENTRY",
+            ),
+            actor=uuid.uuid4(),
+        )
+        await db.commit()
+        await db.refresh(state_point)
+        return state_point
+
+    return _prepare
+
+
+# ---------------------------------------------------------------------------
 # 构造器
 # ---------------------------------------------------------------------------
 
@@ -329,7 +427,13 @@ def build_body(
       （`flash` 的 `stream_id` · `cost-est` 的 `equipment_id`）
     - `body_from_aux` ⇒ 请求体里带**另一条种子行**的 id
       （`deliverables/sign-step` 的 `version_id`）
+
+    ⚠️ **批 S2g 新增第三种**：`body_builder` ⇒ 请求体整体由**构造器**给
+    ⇒ ⇒ ⇒ 批量端点的体是**列表**（`stream_ids` / `entries`）
+    ⇒ ⇒ ⇒ ⇒ 上面两种「标量字段」的机制**表达不了**。
     """
+    if spec.body_builder is not None:
+        return spec.body_builder(pk, aux_pks, seeded)
     if spec.body is None:
         return None
     body: dict[str, Any] = dict(spec.body)
