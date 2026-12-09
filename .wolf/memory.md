@@ -5732,3 +5732,27 @@
 | 09:01 | Edited docs/solutions/testing-issues/optional-query-record-id-and-put-zero-write-gap.md | "记录 id 放在 **query** 里且**可选" → "记录 id 放在 **query** 里且**可选" | ~23 |
 | 09:02 | Edited CHANGELOG.md | expanded (+61 lines) | ~755 |
 | 09:03 | Edited TODOS.md | expanded (+55 lines) | ~813 |
+| 09:54 | Created pcs-backend/tests/guard_matrix_spec.py | — | ~3234 |
+| 09:54 | Edited pcs-backend/tests/guard_matrix_common.py | removed 81 lines | ~143 |
+| 09:54 | Edited pcs-backend/tests/guard_matrix_common.py | removed 117 lines | ~164 |
+| 09:54 | Edited pcs-backend/tests/guard_matrix_common.py | added 1 import(s) | ~72 |
+| 10:02 | Edited pcs-backend/tests/guard_matrix_spec.py | 2→4 lines | ~57 |
+| 10:02 | Edited pcs-backend/tests/guard_matrix_spec.py | 2→6 lines | ~88 |
+| 10:02 | Edited pcs-backend/tests/guard_matrix_spec.py | modified prepare() | ~107 |
+| 10:09 | Created pcs-backend/tests/guard_matrix_s2e_specs.py | — | ~7042 |
+| 10:10 | Edited pcs-backend/tests/guard_matrix_spec.py | modified seed_project_workspace() | ~137 |
+| 10:10 | Edited pcs-backend/tests/guard_matrix_spec.py | 3→4 lines | ~24 |
+| 10:11 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified _case_id() | ~789 |
+| 10:11 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified _send() | ~203 |
+| 10:11 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified _send_with_role_probe() | ~130 |
+| 10:11 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified test_ungranted_caller_gets_404() | ~635 |
+| 10:11 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified _row_count() | ~174 |
+| 10:12 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 6→6 lines | ~93 |
+| 10:12 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 5→5 lines | ~34 |
+| 10:12 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | expanded (+11 lines) | ~214 |
+| 10:12 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | expanded (+10 lines) | ~206 |
+| 10:12 | Edited pcs-backend/tests/guard_matrix_s2e_specs.py | 7→6 lines | ~72 |
+| 10:13 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 8→13 lines | ~131 |
+| 10:14 | Edited pcs-backend/tests/guard_matrix_s2e_specs.py | 4→5 lines | ~53 |
+| 10:25 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified test_s2_ledger_only_holds_exempted_endpoints() | ~176 |
+| 10:26 | Edited pcs-backend/tests/guard_matrix_s2e_specs.py | 2→2 lines | ~27 |

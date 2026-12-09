@@ -1,48 +1,49 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-09（第 **96** 轮 · **批 S2d**
-> = **TODO-128 的 record-scoped 第四部分**：`util` 族 **3** + `heat` 族 **2** +
-> `checklist` 族 **1** + `supplier` 族 **6**）
-> ⇒ 台账还开 **57** 条 · 已关闭 **190** 条 · ⚠️ **批 Q 三个 + 批 R 四个 + 批 S1 两个 + 批 S2 两个 + 批 S2b 两个 + 批 S2c 两个 + 批 S2d 两个 commit 未 push**
+> Read this FIRST when starting a session. Last updated: 2026-12-09（第 **97** 轮 · **批 S2e**
+> = **TODO-128 的 record-scoped 第五部分（收尾）**：最后 **25** 个 record-scoped 端点
+> ⇒ **矩阵面已闭** 185/186 + 1 条显式豁免 = 186/186）
+> ⇒ 台账还开 **57** 条 · 已关闭 **190** 条 · ⚠️ **批 Q 三个 + 批 R 四个 + 批 S1 两个 + 批 S2 两个 + 批 S2b 两个 + 批 S2c 两个 + 批 S2d 两个 + 批 S2e 两个 commit 未 push**
 > ⇒ ⇒ ⇒ 本文件 ~2k token；**规则类知识在 `.wolf/cerebrum.md`**（按主题查，别通读）。
 
 ---
 
-## ✅ Done（第 96 轮 · 批 S2d · 2026-12-09 · ⚠️ **未 push**）
+## ✅ Done（第 97 轮 · 批 S2e · 2026-12-09 · ⚠️ **未 push**）
 
 | 任务 | 落地 |
 |---|---|
-| **S2d-1 · 覆盖 12 个端点** | `util` 族 **3**（`/util/summary` · `/util/energy-consumption` · `/util/water-balance`）· `heat` 族 **2**（`GET /heat/{heat_id}` · `POST /heat/{heat_id}/weight-estimate`）· `checklist` 族 **1**（`PUT /checklist/items/{checklist_id}`）· `supplier` 族 **6**（`actual-data` 读/写 · `deviation-report` · `deviation-report/export` · `actual-data/confirm` · `actual-data/check`）⇒ ⇒ ⇒ **3 组新 ORM 种子**（`HeatResult` / `ProjectInputChecklist` / `EquipmentList`）|
-| **S2d-2 · 守卫端点不变** | 本批**无工具改动** ⇒ 守卫端点仍 **186**（`role_only` 132 · `none` 11）⇒ ⇒ ⇒ S2 已覆盖 **42 → 54** · S2 剩余台账 **38 → 26** ⇒ ⇒ ⇒ **186 = 106 + 26 + 54**（无一遗漏）|
-| **S2d-3 · 三个新坑** | ① 记录 id 在 **query** 里且**可选**（`util` 族）⇒ ⇒ ⇒ 不传就走「最新一条」分支 ⇒ ⇒ ⇒ 守卫判据落在**别人的**行上 ⇒ ⇒ ⇒ 新增 `query_from_pk` ② 「零写入」的断法按 **HTTP 方法**枚举 ⇒ ⇒ ⇒ **漏了 `PUT`** ⇒ ⇒ ⇒ checklist / equipment 的 PUT 写痕没人管 ⇒ ⇒ ⇒ 补 `"PUT"` ③ 同族端点的**角色闸**不同（supplier 的 `check` 要 REVIEWER+）⇒ ⇒ ⇒ 403 会**盖住** 404 ⇒ ⇒ ⇒ 靠**运行时角色探测**换人|
-| **变异自证 7 处** | M1「删一条 spec」⇒ 覆盖 + 台账棘轮 **2 红** · M2「给无权者授权」⇒ 负向 **54 红** · M3「撤授权」⇒ 正向 **54 红** · M4「heat 族守卫码改 `HTTP_404`」⇒ **2 红** · M5「`query_from_pk` 换随机 UUID」⇒ **3 红** · M6「让 checklist PUT 真写进去」⇒ 「零写入」快照 **1 红** · M7「拿掉 REVIEWER/APPROVER」⇒ **2 红** ⇒ ⇒ ⇒ 还原后 **293 passed / 40 skipped**|
-| **QA（5 车道 + 8 闸门 + 前端）** | 见 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2d.md` |
-| **文档** | CHANGELOG 批 S2d 条目（**无对外行为变化** · 无契约变更）· 解法文档 `docs/solutions/testing-issues/optional-query-record-id-and-put-zero-write-gap.md` · 台账 **TODO-128 补 S2d 段**（**仍开着**）· cerebrum §C 补 3 条 ⇒ ⇒ ⇒ **无新增 buglog 条目**（生产端点侧本批**没发现缺陷**）|
+| **S2e-1 · 覆盖最后 25 个端点** | `deliverables` **8** · `cost-est` **4** · `imports` **3** · `report` **3** · `flash` **3** · `sep-equip` **1** · `workflow-progress` **1** · `workspaces` **1**（GET）· `equipment-list` **1** ⇒ ⇒ ⇒ **S2 矩阵面已闭** |
+| **S2e-2 · 框架扩展（4 处）** | `tests/guard_matrix_spec.py`（**新** · 框架件）：`prepare` 钩子（接管主记录 **或** 只做副作用）· `pre_seeds`/`post_seeds`/`main_refs`（种子链）· `pk_from_workspace`（主记录**就是**工作区）· `body_from_pk`/`body_from_aux` ⇒ ⇒ ⇒ `tests/guard_matrix_s2e_specs.py`（**新** · 25 条规格）|
+| **S2e-3 · 守卫端点不变** | 本批**无工具改动** ⇒ 守卫端点仍 **186** ⇒ S2 已覆盖 **54 → 79** · S2 剩余台账 **26 → 1** ⇒ ⇒ ⇒ **186 = 106 + 1 + 79**（无一遗漏）|
+| **S2e-4 · 三个新坑** | ① **主记录造不出来**（`Stream` 要 `StreamService.create` · `ReportFile` 要磁盘真有文件）⇒ ⇒ ⇒ 补 `prepare` 钩子 ② **「存在」≠「绑在这个作用域上」**（`SignatureMatrix` 存在但没绑项目 ⇒ `issue` 409）⇒ ⇒ ⇒ 补 `pre_seeds`/`main_refs` ③ **守卫被角色闸旁路**（`PATCH /workspaces/{id}/archive` 要 `SYSTEM_ADMIN` ⇒ 管理员 **bypass** 项目守卫 ⇒ 「无权 ⇒ 404」**永远造不出来**）⇒ ⇒ ⇒ **显式豁免 + 反向棘轮** `test_s2_ledger_only_holds_exempted_endpoints` |
+| **S2e-5 · 附带** | 「零写入」不再按 **HTTP 方法**枚举（漏了 `GET`）⇒ ⇒ ⇒ 改按**写面**（`row`/`count`/`row+count` + `zero_write_model`）⇒ ⇒ ⇒ `GET /workspaces/{id}`（守卫**之后**才写 `last_accessed_at`）的写序也管得到 |
+| **变异自证 8 处** | M1「删一条 spec」⇒ **2 红** · M2「给无权者授权」⇒ 负向 **79 红** · M3「撤授权」⇒ 正向 **79 红** · M4「flash 族守卫码改 `HTTP_404`」⇒ **3 红** · M5a「零写入快照吃到真写」⇒ **78 红** · M5b「零写入行数吃到真新建」⇒ **13 红** · M6「拿掉 REVIEWER/APPROVER」⇒ **3 红** · M7「改豁免清单的键」⇒ **1 红** ⇒ ⇒ ⇒ 还原后 **161 + 182 passed / 40 skipped** |
+| **QA（5 车道 + 8 闸门 + 前端）** | 默认 **7233 passed** · pcs_test **103** · PG **56** · E2E **40** · 视觉 **4**（EXIT 全 0）· 8 闸门全绿 · 前端 typecheck/lint/136 files·1208 tests 全绿 ⇒ 见 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2e.md` |
+| **文档** | CHANGELOG 批 S2e 条目（**无对外行为变化**）· 解法文档 `docs/solutions/testing-issues/record-scoped-seed-shapes-and-guard-exemptions.md` · 台账 **TODO-128 补 S2e 段**（**仍开着** —— 余的是**工具面**的债）· cerebrum §C 补 3 条（43 → 46）⇒ ⇒ ⇒ **无新增 buglog 条目**（生产端点侧本批**没发现缺陷**）|
 | **提交（⚠️ 未 push）** | `test(backend)` + `docs(wolf)` 两个 commit |
 
-**更早**：第 95 轮批 S2c = **TODO-128 的 record-scoped 第三部分**（`records/piping` 6 + `change-impact` 3）· 第 94 轮批 S2b = 第二部分（`records/{module}` 14 + 审计工具跨模块盲区 · bug-2328）· 第 93 轮批 S2 = 第一部分（19）· 第 92 轮批 S1（S1 一半 + 工具盲区）· 第 91 轮批 R = **TODO-270** · 第 90 轮批 Q = **TODO-269** · 第 89 轮批 P · 第 88 轮批 O · 第 87 轮批 N · 第 86 轮批 M · 第 85 轮批 L · 第 84 批 K · 第 83 批 J · 第 82 批 I · 第 81 批 H · 第 80 批 G · 第 79 批 F · 第 78 批 E · 第 77 批 D · 第 76 批 C · 第 75 批 B · 批 A = **014**。
+**更早**：第 96 轮批 S2d = **TODO-128 的 record-scoped 第四部分**（`util` 3 + `heat` 2 + `checklist` 1 + `supplier` 6）第 95 轮批 S2c = **TODO-128 的 record-scoped 第三部分**（`records/piping` 6 + `change-impact` 3）· 第 94 轮批 S2b = 第二部分（`records/{module}` 14 + 审计工具跨模块盲区 · bug-2328）· 第 93 轮批 S2 = 第一部分（19）· 第 92 轮批 S1（S1 一半 + 工具盲区）· 第 91 轮批 R = **TODO-270** · 第 90 轮批 Q = **TODO-269** · 第 89 轮批 P · 第 88 轮批 O · 第 87 轮批 N · 第 86 轮批 M · 第 85 轮批 L · 第 84 批 K · 第 83 批 J · 第 82 批 I · 第 81 批 H · 第 80 批 G · 第 79 批 F · 第 78 批 E · 第 77 批 D · 第 76 批 C · 第 75 批 B · 批 A = **014**。
 
 ---
 
 ## 🚀 Next quest
 
-1. ⏭ **批 S2（第五部分）—— 剩 26 个 record-scoped 端点**（TODO-128 未闭）⇒ **按模块分批**：
-   `deliverables` 8 · `cost-est` 4 · `imports` 3 · `report` 3 · `flash` 3 ·
-   `workspaces` 2 · `sep-equip` 1 · `workflow-progress` 1 · `equipment-list` 1。
-   ⚠️ 已知要处理的坑：`PATCH /workspaces/{id}/archive` **要求 SYSTEM_ADMIN** ⇒ ⇒ ⇒ **bypass** 项目守卫 ⇒ ⇒ ⇒ 须进**显式豁免清单**（带理由）· `deliverables` 的 `matrix_id` **NOT NULL + FK** ⇒ ⇒ ⇒ 须先造 `SignatureMatrix` · `cost-est` / `equipment-list` / `flash` 都要**别的记录**做种子（`EquipmentList` / `Stream`）。
-2. ⏭ **TODO-129 的后半**：「逐个判 `role_only` / `none` 是不是真缺口」**没做完** ⇒ 守卫端点现在 **186** 个 ⇒ 余 **143**（`role_only` **132** + `none` **11**）待判（守卫可能在 service 层 ⇒ **候选缺口 ≠ 真缺口**）。
-3. ⏭ **TODO-272**（`POST /cv/calculate` 对缺省 `SG`/`dP_bar` 抛 TypeError ⇒ **500** —— 非守卫缺陷）· **TODO-273**（审计工具**看不见跨模块 service 层守卫** ⇒ `report-builder` 4 个端点被误判 ⇒ 靠显式差集清单兜住；⚠️ 批 S2b 修的是 **api 层**跨模块，**service 层**盲区仍在）。
-4. ⏭ **TODO-271**（**产品语义裁决** ⇒ 须先写计划 + 用户批准）：`merkel_integral` 仍无落库路径 ⇒ 页面只算不落库 ⇒ 冷塔结果页的积分字段**仍是手填** ⇒ 与批 Q「落库行钉死基准」口径不一致。
-5. ⏭ **批 K 残余 5 条** · **TODO-069** 冲突（D-4 已裁「不做」⇒ 旧裁决未被推翻 ⇒ 要改须先写计划）· **T-08 / B-5**（大改 · 须先写计划 + 用户批准）· **T-02**（未裁决）· **P10-D 压测**（无细计划 ⇒ 须先写计划）· **TODO-259**（cerebrum 清退 · 专门会话）。
-6. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人。
-7. ⚠️ **ADR ↔ 棘轮会漂移**（批 F 登记 · 仍未做）⇒ 流程：**先改棘轮让它红** ⇒ 再改实现 ⇒ 最后更新 ADR。
-8. ⏭ **push 需另行授权**（批 Q 三个 + 批 R 四个 + 批 S1 两个 + 批 S2 两个 + 批 S2b 两个 + 批 S2c 两个 + 批 S2d 两个 = **17 个 commit** 待 push · `origin/main` = `d38ddf57`）。
+✅ **批 S2 第五部分（批 S2e）已落地** ⇒ ⇒ ⇒ **TODO-128 的矩阵面已闭**（185/186 covered + 1 条显式豁免 = 186/186）⇒ ⇒ ⇒ 余下的债在**工具面**：审计工具看不见跨模块 **service 层**守卫 ⇒ ⇒ ⇒ **TODO-273**（批 S2b 修的是 **api 层**跨模块）。
+⚠️ 将来若 `PATCH /workspaces/{id}/archive` 的角色闸改了 ⇒ ⇒ ⇒「管理员 bypass 项目守卫」前提**不再成立** ⇒ ⇒ ⇒ 那时它**可以**进矩阵 ⇒ ⇒ ⇒ 反向棘轮会提醒。
+
+1. ⏭ **TODO-129 的后半**：「逐个判 `role_only` / `none` 是不是真缺口」**没做完** ⇒ 守卫端点现在 **186** 个 ⇒ 余 **143**（`role_only` **132** + `none` **11**）待判（守卫可能在 service 层 ⇒ **候选缺口 ≠ 真缺口**）。
+2. ⏭ **TODO-272**（`POST /cv/calculate` 对缺省 `SG`/`dP_bar` 抛 TypeError ⇒ **500** —— 非守卫缺陷）· **TODO-273**（审计工具**看不见跨模块 service 层守卫** ⇒ `report-builder` 4 个端点被误判 ⇒ 靠显式差集清单兜住；⚠️ 批 S2b 修的是 **api 层**跨模块，**service 层**盲区仍在）。
+3. ⏭ **TODO-271**（**产品语义裁决** ⇒ 须先写计划 + 用户批准）：`merkel_integral` 仍无落库路径 ⇒ 页面只算不落库 ⇒ 冷塔结果页的积分字段**仍是手填** ⇒ 与批 Q「落库行钉死基准」口径不一致。
+4. ⏭ **批 K 残余 5 条** · **TODO-069** 冲突（D-4 已裁「不做」⇒ 旧裁决未被推翻 ⇒ 要改须先写计划）· **T-08 / B-5**（大改 · 须先写计划 + 用户批准）· **T-02**（未裁决）· **P10-D 压测**（无细计划 ⇒ 须先写计划）· **TODO-259**（cerebrum 清退 · 专门会话）。
+5. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人。
+6. ⚠️ **ADR ↔ 棘轮会漂移**（批 F 登记 · 仍未做）⇒ 流程：**先改棘轮让它红** ⇒ 再改实现 ⇒ 最后更新 ADR。
+7. ⏭ **push 需另行授权**（批 Q 三个 + 批 R 四个 + 批 S1 两个 + 批 S2 两个 + 批 S2b 两个 + 批 S2c 两个 + 批 S2d 两个 + 批 S2e 两个 = **19 个 commit** 待 push · `origin/main` = `d38ddf57`）。
 
 ---
 
 ## Context
 
-- 分支 `main` · 上游 `origin/main` = `d38ddf57`（**批 Q + R + S1 + S2 + S2b + S2c + S2d 的 commit 全部未 push**）。
+- 分支 `main` · 上游 `origin/main` = `d38ddf57`（**批 Q + R + S1 + S2 + S2b + S2c + S2d + S2e 的 commit 全部未 push**）。
 - ⚠️ `uv run pytest` **必须在 `pcs-backend/` 下跑**（仓库根 ⇒ conda py3.13 ⇒ `INTERNALERROR`）；`check_openapi_payload_coverage.py` 同理 ⇒ ⚠️ 那个脚本**退出码恒 0** ⇒ 别用退出码判它成功；**`alembic` 走 `uv run python`**（裸 `python3` 缺 `psycopg`）；`scan_image_vulns.py` / `check_sast.py` 在**仓库根** `scripts/`。
 - ⚠️ **后台跑测试要 `dangerouslyDisableSandbox: true`** ⇒ 否则**进程被沙箱杀掉**（输出文件 0 字节、看着像没跑）⇒ ⇒ ⇒ 后台跑长车道（默认车道 ≈17 分钟）必须带这个参数。⚠️ **别用 `ps` 判后台任务死活** ⇒ 本机 `ps` 被 **rtk 过滤** ⇒ 计数恒 0 ⇒ **假「没跑」** ⇒ ⇒ ⇒ 判据用**车道脚本自己的锁**。
 - ⚠️ **闸门脚本别与任何车道并发跑**（批 S2c 自撞过 ⇒ 2 条假红 ⇒ 隔离复跑 14 passed）⇒ ⇒ ⇒ **真出假红先隔离复跑**再动代码。
