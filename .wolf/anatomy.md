@@ -1,20 +1,20 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T20:20:00.666Z
-> Files: 1807 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T00:15:22.307Z
+> Files: 1809 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
-- `CHANGELOG.md` — PCS Project Changelog (~9271 tok)
+- `CHANGELOG.md` — PCS Project Changelog (~9725 tok)
 - `CLAUDE.md` — OpenWolf (~2519 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~34362 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~34841 tok)
 
 ## .claude/rules/
 
@@ -217,6 +217,7 @@
 - `qa-report-pcs-backend-2026-12-09-batch-s1.md` — QA 报告 · pcs-backend · 批 S1（2026-12-09） (~1436 tok)
 - `qa-report-pcs-backend-2026-12-09-batch-s2.md` — QA 报告 · pcs-backend · 批 S2（2026-12-09） (~1251 tok)
 - `qa-report-pcs-backend-2026-12-09-batch-s2b.md` — QA 报告 · pcs-backend · 批 S2b（2026-12-09） (~1488 tok)
+- `qa-report-pcs-backend-2026-12-09-batch-s2c.md` — QA 报告 · pcs-backend · 批 S2c（2026-12-09） (~1577 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -737,6 +738,7 @@
 - `sqlite-staticpool-hides-uncommitted.md` — `sqlite+aiosqlite:///:memory:` is StaticPool: "read it from another session" proves nothing (~1111 tok)
 - `test-lane-driver-must-match-production-driver.md` — 测试车道的驱动必须与生产**同一个** —— 否则一整类缺陷隐形 (~534 tok)
 - `test-must-clean-up-global-sequences.md` — 测试留下的行会**永久**推高全局序号 (~542 tok)
+- `zero-write-snapshot-is-vacuous-for-create-endpoints.md` — 「零写入」快照法对**新建**型端点恒真 · 守卫可能在**工作区**上 (~979 tok)
 
 ## docs/solutions/workflow-patterns/
 
@@ -1905,7 +1907,7 @@
 ## pcs-backend/tests/
 
 - `conftest.py` — Sprint 1 + P2 共享测试 fixtures。 (~9553 tok)
-- `guard_matrix_common.py` — 守卫矩阵的**共用件**（S1 · request-pid 与 S2 · record-scoped 共用）。 (~3291 tok)
+- `guard_matrix_common.py` — 守卫矩阵的**共用件**（S1 · request-pid 与 S2 · record-scoped 共用）。 (~5037 tok)
 - `lane_guards.py` — **车道守卫** —— 一处真相源。 (~755 tok)
 - `mutation.py` — 变异测试的元断言工具（用户 2026-10-09 审查引入；2026-10-13 扩充）。 (~1499 tok)
 - `test_audit_guard.py` — P7-7+ BLOCKER-3 guard 集成测试 — /equipment-deletion-audit 端点. (~1038 tok)
@@ -1975,8 +1977,8 @@
 - `test_error_envelope_convergence.py` — 错误信封收敛（批 L · TODO-262）的棘轮。 (~2416 tok)
 - `test_execution_poll_contract.py` — b11：执行时序契约 —— `task_id` 必须能查到 `report_file_id`。 (~663 tok)
 - `test_gas_media_and_low_temp_heat_api.py` — 工艺气体 / 低温热 CRUD API 测试 (P7-6B 收尾). (~2562 tok)
-- `test_guard_matrix_s2.py` — 批 S2 —— **记录级**（record-scoped）守卫矩阵。 (~2169 tok)
-- `test_guard_matrix_strict.py` — **泛型守卫矩阵**（批 S1 · TODO-128）。 (~8985 tok)
+- `test_guard_matrix_s2.py` — 批 S2 —— **记录级**（record-scoped）守卫矩阵。 (~2535 tok)
+- `test_guard_matrix_strict.py` — **泛型守卫矩阵**（批 S1 · TODO-128）。 (~9049 tok)
 - `test_health_ai.py` — `GET /api/v1/health/ai`（P10-A · Task T12）。 (~1282 tok)
 - `test_imports_api.py` — P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API 测试。 (~5804 tok)
 - `test_imports_excel_template_version.py` — TODO-034：Excel 模板版本的**端点层**契约（API 层）。 (~1164 tok)

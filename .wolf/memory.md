@@ -5678,3 +5678,26 @@
 | 04:16 | Edited TODOS.md | expanded (+52 lines) | ~758 |
 | 04:16 | Edited CHANGELOG.md | expanded (+41 lines) | ~338 |
 | 04:20 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2b.md | — | ~1587 |
+| 07:39 | Edited pcs-backend/tests/guard_matrix_common.py | modified key() | ~524 |
+| 07:39 | Edited pcs-backend/tests/guard_matrix_common.py | 3→3 lines | ~39 |
+| 07:39 | Edited pcs-backend/tests/guard_matrix_common.py | modified _piping_specs() | ~1244 |
+| 07:39 | Edited pcs-backend/tests/guard_matrix_common.py | modified build_url() | ~455 |
+| 07:39 | Edited pcs-backend/tests/guard_matrix_common.py | added 1 import(s) | ~42 |
+| 07:39 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified _send() | ~467 |
+| 07:39 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified test_ungranted_caller_gets_404() | ~965 |
+| 07:39 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 11→12 lines | ~57 |
+| 07:39 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified test_s2_covered_never_shrinks() | ~61 |
+| 07:39 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 12→17 lines | ~200 |
+| 07:40 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 9→9 lines | ~115 |
+| 07:42 | Edited pcs-backend/tests/guard_matrix_common.py | removed 9 lines | ~6 |
+| 07:44 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | inline fix | ~28 |
+| 07:44 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 2→4 lines | ~68 |
+| 07:50 | Edited pcs-backend/tests/guard_matrix_common.py | modified items() | ~68 |
+| 07:54 | Edited TODOS.md | expanded (+43 lines) | ~622 |
+| 07:55 | Edited CHANGELOG.md | expanded (+41 lines) | ~456 |
+| 07:55 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2c.md | — | ~1447 |
+| 08:13 | Created docs/solutions/testing-issues/zero-write-snapshot-is-vacuous-for-create-endpoints.md | — | ~1044 |
+| 08:15 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2c.md | 7→7 lines | ~193 |
+| 08:15 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2c.md | expanded (+14 lines) | ~207 |
+| 08:15 | Edited CHANGELOG.md | expanded (+6 lines) | ~70 |
+| 08:15 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2c.md | 5→8 lines | ~85 |

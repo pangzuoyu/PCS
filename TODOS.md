@@ -1047,6 +1047,49 @@ M4「撤掉正向对照的授权」⇒ 正向**33 红**。
 `util` 3 · `change-impact` 3 · `flash` 3 · `heat` 2 · `workspaces` 2 · `records/piping` 6 ·
 `checklist` 1 · `sep-equip` 1 · `workflow-progress` 1 · `equipment-list` 1。
 
+### ⚠️ 2026-12-09 · 批 S2（**第三部分**）—— `records/piping` 6 + `change-impact` 3
+
+**本批无工具改动**（守卫端点仍 **186**）⇒ ⇒ ⇒ 只是**补 9 条断言** ⇒ ⇒ ⇒
+S2 已覆盖 **33 → 42** · S2 剩余台账 **47 → 38** ⇒ ⇒ ⇒
+**186 = 106（S1）+ 38（S2 剩余）+ 42（S2 已覆盖）** ⇒ ⇒ ⇒ **无一遗漏**。
+
+**交付**：
+
+| 文件 | 作用 |
+|---|---|
+| `tests/guard_matrix_common.py`（改）| `S2Spec` 加 `query` / `query_from_seed` / `body_from_seed` / `zero_write` 四个字段 + `_piping_specs()` 6 条 + `_change_impact_specs()` 3 条 + `build_body()` |
+| `tests/api/v1/test_guard_matrix_s2.py`（改）| 请求带 query / body 种子 + 「零写入」支持 `count` 模式（新建型端点）+ 覆盖棘轮 **33 → 42** |
+| `tests/api/v1/test_guard_matrix_strict.py`（改）| S2 剩余台账基线 **47 → 38** |
+
+**本批新增覆盖的 9 个端点**（复用已存在的 `PipingResult` 种子 ⇒ **零新增 ORM 种子**）：
+`records/piping` 族 6（列表 / 详情 / 新建 / 转移 / 废弃 / 快照）·
+`change-impact` 族 3（`confirm-recalc` / `confirm` / `manual-adjust`）。
+
+**三个新坑（本批踩出来的）**：
+
+1. **`records/piping` 的守卫在「工作区」上**（不是记录上）
+   ⇒ ⇒ ⇒ `require_workspace_access_or_404` ⇒ ⇒ ⇒ 码 = `WORKSPACE_NOT_FOUND`
+   ⇒ ⇒ ⇒ 与「记录不存在」的 `HTTP_404` **不同** ⇒ ⇒ ⇒ 码这一层能分辨。
+   ⚠️ `workspace_id` 是**必填 query 参数**（`?workspace_id=…`）⇒ ⇒ ⇒ 新增 `query_from_seed`。
+2. **「零写入」的快照法对「新建」型端点恒真**（新建的行不在种子行里 ⇒ 快照看不见）
+   ⇒ ⇒ ⇒ 改断**行数**（`zero_write="count"`）⇒ ⇒ ⇒ 否则这条断言是**假绿**。
+3. **`change-impact` 的守卫码与业务码逐字同形**（都是 `HTTP_404`，文案还被**故意**做成
+   同形以防枚举 · TODO-187b）⇒ ⇒ ⇒ 牙齿**全靠 ORM 种子**（记录真的在 ⇒ ⇒ ⇒ 404 只能来自守卫）。
+
+**变异自证 6 处**（全部实测红 ⇒ 还原复跑绿）：
+M1「删掉一条种子」⇒ 覆盖棘轮 + 台账棘轮**红** ·
+M2「给无权调用者也授权」⇒ 负向**42 红** ·
+M3「撤掉正向对照的授权」⇒ 正向**42 红** ·
+M4「把 piping 族的守卫码改成 `HTTP_404`」⇒ 负向**6 红**（证明码这一层真在分辨）·
+M5「去掉 `workspace_id` query」⇒ 负向**6 红**（证明 query 真在守卫路径上）·
+M6「给新建端点授权让它真写进去」⇒ 「零写入」**行数**断言**红**（1 → 2）（证明它非恒真）。
+
+⚠️ **本条（TODO-128）仍开着** —— 已覆盖 **106 + 42 = 148 / 186**
+⇒ ⇒ ⇒ **38 个 record-scoped 端点**待补：
+`deliverables` 8 · `equipment` 6+1 · `cost-est` 4 · `imports` 3 · `report` 3 ·
+`util` 3 · `flash` 3 · `heat` 2 · `workspaces` 2 ·
+`checklist` 1 · `sep-equip` 1 · `workflow-progress` 1 · `equipment-list` 1。
+
 ## TODO-129: 物流面**之外**的模块守卫覆盖审计 🟡
 
 **现状**（2026-11-09 · P9B-4 紧急批次只扫了物流面）：
