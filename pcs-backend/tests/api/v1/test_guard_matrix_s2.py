@@ -38,6 +38,7 @@ from tests.guard_matrix_common import (
     S2_COVERED,
     S2_SPECS,
     S2Spec,
+    build_body,
     build_url,
     seed_project_workspace,
     token_subject,
@@ -86,7 +87,13 @@ def _snapshot(record: Any) -> dict[str, Any]:
     }
 
 
-async def _send(client: Any, spec: S2Spec, pk: uuid.UUID, role: str) -> Any:
+async def _send(
+    client: Any,
+    spec: S2Spec,
+    pk: uuid.UUID,
+    seeded: dict[str, uuid.UUID],
+    role: str,
+) -> Any:
     """发一次请求（**角色闸 403** 与其它 403 区分开）。"""
     from app.core.security import create_access_token
     from app.services._sliding_window_rate_limit import clear_all_rate_limits
@@ -95,7 +102,10 @@ async def _send(client: Any, spec: S2Spec, pk: uuid.UUID, role: str) -> Any:
     headers = {"Authorization": f"Bearer {token}"}
     clear_all_rate_limits()
     return await client.request(
-        spec.method, build_url(spec, pk), json=spec.body, headers=headers
+        spec.method,
+        build_url(spec, pk, seeded),
+        json=build_body(spec, seeded),
+        headers=headers,
     )
 
 
@@ -112,15 +122,26 @@ def _error_code(resp: Any) -> str | None:
         return None
 
 
-async def _send_with_role_probe(client: Any, spec: S2Spec, pk: uuid.UUID) -> Any:
+async def _send_with_role_probe(
+    client: Any, spec: S2Spec, pk: uuid.UUID, seeded: dict[str, uuid.UUID]
+) -> Any:
     """挨个试兜底角色 ⇒ ⇒ ⇒ 遇到**角色闸**就换下一个 ⇒ ⇒ ⇒ 拿到**业务**响应。"""
     resp = None
     for role in ROLE_CANDIDATES:
-        resp = await _send(client, spec, pk, role)
+        resp = await _send(client, spec, pk, seeded, role)
         if not _is_role_gate(resp):
             break
     assert resp is not None
     return resp
+
+
+async def _row_count(db: Any, model: Any) -> int:
+    """该表的**行数**（「新建」型端点的「零写入」判据）。"""
+    from sqlalchemy import func, select
+
+    return int(
+        (await db.execute(select(func.count()).select_from(model))).scalar_one()
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -132,13 +153,17 @@ async def _send_with_role_probe(client: Any, spec: S2Spec, pk: uuid.UUID) -> Any
 @pytest.mark.asyncio
 async def test_ungranted_caller_gets_404(spec: S2Spec, strict_client, db_session):
     """⚠️ **无权 ⇒ 404**（记录**真的存在** ⇒ ⇒ ⇒ 404 只能来自守卫）。"""
-    _project_id, _ws, pk, record = await _seed(db_session, spec)
+    project_id, workspace_id, pk, record = await _seed(db_session, spec)
+    seeded = {"project_id": project_id, "workspace_id": workspace_id}
     # ⚠️ **先 refresh 再快照** ⇒ ⇒ ⇒ 快照是**库里那个形状**
     # ⇒ ⇒ ⇒ （SQLite 存的是 naive UTC ⇒ 与内存里的 tz-aware 值不等 ⇒
     # ⇒ ⇒ ⇒ ⇒ 不然「零写入」断言会被**时区**误报）
     await db_session.refresh(record)
     before = _snapshot(record)
-    resp = await _send_with_role_probe(strict_client, spec, pk)
+    before_count = (
+        await _row_count(db_session, spec.model) if spec.zero_write == "count" else None
+    )
+    resp = await _send_with_role_probe(strict_client, spec, pk, seeded)
     assert resp.status_code == 404, (
         f"{_case_id(spec)} 无权时返回 {resp.status_code}（期望 404）⇒ ⇒ "
         f"要么守卫没触发，要么请求没过框架层校验（{resp.text[:200]}）"
@@ -156,11 +181,21 @@ async def test_ungranted_caller_gets_404(spec: S2Spec, strict_client, db_session
         # ⚠️ **零写入**：被拒的请求**不许**留下任何写痕迹
         # ⇒ ⇒ ⇒ 否则「先写后鉴权」的缺陷（bug-2039 那种）就抓不到
         # ⇒ ⇒ ⇒ 只看状态码看不出区别。
-        await db_session.refresh(record)
-        assert _snapshot(record) == before, (
-            f"{_case_id(spec)} 被拒却改了记录 ⇒ ⇒ ⇒ 守卫在**写之后**"
-            f"（先写后鉴权）⇒ ⇒ ⇒ 越权用户能改别人的记录"
-        )
+        if spec.zero_write == "count":
+            # ⚠️ **新建**型端点 ⇒ ⇒ ⇒ 快照**看不见**新建的行
+            # ⇒ ⇒ ⇒ 改断**行数**（否则这条断言恒真 ⇒ ⇒ ⇒ 假绿）。
+            after_count = await _row_count(db_session, spec.model)
+            assert after_count == before_count, (
+                f"{_case_id(spec)} 被拒却**新建了行**（{before_count} → {after_count}）"
+                f"⇒ ⇒ ⇒ 守卫在**写之后**（先写后鉴权）"
+                f"⇒ ⇒ ⇒ 越权用户能往别人项目里塞数据"
+            )
+        else:
+            await db_session.refresh(record)
+            assert _snapshot(record) == before, (
+                f"{_case_id(spec)} 被拒却改了记录 ⇒ ⇒ ⇒ 守卫在**写之后**"
+                f"（先写后鉴权）⇒ ⇒ ⇒ 越权用户能改别人的记录"
+            )
 
 
 @pytest.mark.parametrize("spec", S2_SPECS, ids=_case_id)
@@ -173,10 +208,11 @@ async def test_granted_caller_is_not_guard_404(
     ⚠️ 只测「无权 ⇒ 404」的话，**「永远拒绝」的端点也能过** ⇒ ⇒ ⇒
     ⇒ ⇒ 这一条是那一条的**牙齿**。
     """
-    project_id, _ws, pk, _record = await _seed(db_session, spec)
+    project_id, workspace_id, pk, _record = await _seed(db_session, spec)
+    seeded = {"project_id": project_id, "workspace_id": workspace_id}
     user_id = user_id_of(spec.method, spec.path)
     await grant_project(user_id, project_id)
-    resp = await _send_with_role_probe(strict_client, spec, pk)
+    resp = await _send_with_role_probe(strict_client, spec, pk, seeded)
     # ⚠️ 断的是「**不是守卫的 404**」⇒ ⇒ ⇒ 端点**自己**抛的 404
     # ⇒ ⇒ ⇒ （码与守卫的不同 ⇒ 例：`CHANGE_NOTICE_NOT_FOUND`）**允许**
     # ⇒ ⇒ ⇒ 断言才不会被业务错误码绊倒。
@@ -201,8 +237,8 @@ async def test_granted_caller_is_not_guard_404(
 
 def test_s2_covered_never_shrinks() -> None:
     """⚠️ **S2 覆盖只许增不许减**（删一条 = 悄悄少守一个端点）。"""
-    assert len(S2_COVERED) >= 33, (
-        f"S2 覆盖从 33 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
+    assert len(S2_COVERED) >= 42, (
+        f"S2 覆盖从 42 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
         f"⇒ 要么补回断言，要么写清理由"
     )
 
