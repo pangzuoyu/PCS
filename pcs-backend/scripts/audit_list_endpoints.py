@@ -102,6 +102,16 @@ AUTHZ_GUARDS = frozenset(
         # ⚠️ 它是**谓词**（回 bool）不是抛错器 ⇒ ⇒ 抛 404 是**调用方**的活
         # ⇒ ⇒ ⇒ 但「这个端点判了项目归属」这件事成立 ⇒ ⇒ ⇒ 归 `authz`。
         "has_project_access",
+        # ⚠️ **2026-12-09 · 批 S2h（TODO-129 后半）**：`check_user_project_access`
+        # ⇒ ⇒ 它是**服务层的 classmethod**（`UserProjectService` 上的）
+        # ⇒ ⇒ ⇒ `equip_list` 的 GET / DELETE **两个端点**都调它
+        # ⇒ ⇒ ⇒ 此前**没登记** ⇒ ⇒ ⇒ 它们被误判 `role_only`
+        # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **从来没进过任何守卫台账** ⇒ ⇒ ⇒ 「有守卫却从没被测过」
+        # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **它没有 SYSTEM_ADMIN bypass**
+        # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （docstring 明写「本函数仅做 UserProject 行检查」）
+        # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 与 `has_project_access` 的**语义差别**
+        # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 必须写进注释 ⇒ 否则后人「顺手统一」会改坏。
+        "check_user_project_access",
         # ⚠️ **2026-11-18 · ce-code-review（TODO-192 #6）**：**service 层**那两份
         # ⇒ ⇒ 也是「项目/工作区授权闸」⇒ ⇒ 此前**没登记** ⇒ ⇒ ⇒ 端点表把
         # ⇒ ⇒ 「只调了 service 层守卫」的端点判成「无守卫」⇒ ⇒ **假阴性**。

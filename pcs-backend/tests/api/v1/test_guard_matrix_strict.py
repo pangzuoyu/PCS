@@ -95,6 +95,10 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/open-channel/results"),
         ("GET", "/projects/{project_id}"),
         ("GET", "/projects/{project_id}/bedd"),
+        # ⚠️ 批 S2h（TODO-129 后半）：端点补了项目守卫 ⇒ ⇒ ⇒ 「有权 ⇒ 非 404」
+        # ⇒ ⇒ ⇒ 矩阵的**通用**正向对照跑得通（模板下载不需要领域种子）
+        # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 进 `POSITIVE_CASES`（棘轮只许增不减）。
+        ("GET", "/projects/{project_id}/imports/excel/template"),
         ("GET", "/projects/{project_id}/pipe-classes"),
         ("GET", "/projects/{project_id}/pipe-code-configs"),
         ("GET", "/projects/{project_id}/pipe-line-list"),
@@ -265,6 +269,16 @@ DEFERRED_POSITIVE: dict[tuple[str, str], str] = {
     #    ⇒ ⇒ ⇒ `SG` / `dP_bar`（契约里是 **可空**）⇒ ⇒ ⇒ `cv_engine.py:107`
     #    ⇒ ⇒ ⇒ `None <= 0` ⇒ ⇒ ⇒ **500**（本该是 422）⇒ ⇒ ⇒ 已登记 TODO。
     ("POST", "/cv/calculate"): "引擎对缺省 SG/dP_bar 抛 TypeError ⇒ 500（非守卫缺陷 · 已登记）",
+    # ⚠️ **批 S2h**（TODO-129 后半）：端点补了项目守卫 ⇒ ⇒ ⇒ 变成 S1 端点
+    # ⇒ ⇒ ⇒ 但它的**正向对照需要物流（stream）种子**（`source_stream_id`
+    # ⇒ ⇒ ⇒ 必须是**真流**⇒ ⇒ ⇒ 否则引擎/落库炸）
+    # ⇒ ⇒ ⇒ S1 矩阵**造不出**这个种子 ⇒ ⇒ ⇒ 正向对照**手写**在
+    # ⇒ ⇒ ⇒ `tests/api/v1/test_guard_gaps_s2h.py`
+    # ⇒ ⇒ ⇒（⇒ ⇒ ⇒ **不是**「没登记」⇒ ⇒ ⇒ 是「**换了地方**」）。
+    (
+        "POST",
+        "/restriction/calculate",
+    ): "正向对照需物流（stream）种子 ⇒ 见 test_guard_gaps_s2h.py（批 S2h）",
 }
 
 
@@ -723,9 +737,13 @@ def test_deferred_positive_never_grow() -> None:
     """⚠️ **正向对照跑不了的暂缓清单只许减不许增**。
 
     ⚠️ 基线 **26**（2026-12-09 · 批 S1）：需领域种子 25 + 引擎 500 一条。
+    ⚠️ 基线 **27**（2026-12-09 · 批 S2h · TODO-129 后半）：
+    ⇒ ⇒ ⇒ **新露出的** `POST /restriction/calculate`（端点补了项目守卫
+    ⇒ ⇒ ⇒ ⇒ 才变成 S1 端点）⇒ ⇒ ⇒ 正向对照**换了地方**（手写文件）
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不是**「没做」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
     """
-    assert len(DEFERRED_POSITIVE) <= 26, (
-        f"正向对照暂缓清单从 26 条变成了 {len(DEFERRED_POSITIVE)} 条 ⇒ ⇒ "
+    assert len(DEFERRED_POSITIVE) <= 27, (
+        f"正向对照暂缓清单从 27 条变成了 {len(DEFERRED_POSITIVE)} 条 ⇒ ⇒ "
         f"要么把端点补上，要么写清原因并更新棘轮基线"
     )
     for key, reason in DEFERRED_POSITIVE.items():
@@ -736,9 +754,12 @@ def test_positive_cases_never_shrink() -> None:
     """⚠️ **正向对照只许增不减**（否则「永远拒绝」的端点会悄悄进来）。
 
     ⚠️ 基线 **73**（2026-12-09 · 批 S1 实测）。
+    ⚠️ 基线 **74**（2026-12-09 · 批 S2h · TODO-129 后半）：
+    ⇒ ⇒ ⇒ `GET /projects/{project_id}/imports/excel/template` 补了项目守卫
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
     """
-    assert len(POSITIVE_CASES) >= 73, (
-        f"正向对照从 73 条变成了 {len(POSITIVE_CASES)} 条 ⇒ ⇒ "
+    assert len(POSITIVE_CASES) >= 74, (
+        f"正向对照从 74 条变成了 {len(POSITIVE_CASES)} 条 ⇒ ⇒ "
         f"「永远拒绝」的端点可能悄悄进来了 ⇒ ⇒ 补回或写清理由"
     )
 
@@ -826,6 +847,12 @@ LEDGER_ONLY_ENDPOINTS: dict[str, str] = {
     ),
     "GET /api/v1/report-builder/definitions/pending-review": (
         "队列端点 · 按项目 + 角色**过滤** ⇒ ⇒ 守卫在 service 层"
+    ),
+    # ⚠️ **批 S2h**（TODO-129 后半）：端点**按项目过滤**（不是 404 守卫）
+    # ⇒ ⇒ ⇒ 「无权」的形状是「**看不见**」⇒ ⇒ ⇒ 断言是「**别人的行不许出现**」
+    # ⇒ ⇒ ⇒ ⇒ 断言在 `tests/api/v1/test_guard_gaps_s2h.py`。
+    "GET /api/v1/imports/expired": (
+        "列表端点 · 按项目**过滤**（不是 404 守卫）⇒ ⇒ 过滤在端点体内"
     ),
 }
 

@@ -31,6 +31,7 @@ from typing import Any
 
 from tests.guard_matrix_s2e_specs import S2E_SPECS
 from tests.guard_matrix_s2g_specs import S2G_SPECS
+from tests.guard_matrix_s2h_specs import S2H_SPECS
 from tests.guard_matrix_spec import (
     ROLE_CANDIDATES,
     S2AuxSeed,
@@ -639,6 +640,13 @@ def _supplier_specs() -> list[S2Spec]:
 #:
 #: ⚠️ **批 S2g 加第四段**：**24** 条（审计工具修好 service 层盲区后新露出的
 #: ⇒ ⇒ ⇒ 守卫端点）⇒ ⇒ ⇒ 合计 **103**。
+#:
+#: ⚠️ **批 S2h 加第五段**：**3** 条（`equip_list` 的 GET/DELETE
+#: ⇒ ⇒ ⇒ 审计工具补上 `check_user_project_access` 这条**服务层 classmethod**
+#: ⇒ ⇒ ⇒ 才从 `role_only` 变成 `authz`）⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ + `POST /equip-lib/settle`（**修完真缺口**后**新露出的** record-scoped
+#: ⇒ ⇒ ⇒ ⇒ ⇒ 它此前在 S2 台账里却**没有豁免理由** ⇒ ⇒ ⇒ ⇒ 现在给它造种子）
+#: ⇒ ⇒ ⇒ 合计 **106**。
 S2_SPECS: list[S2Spec] = (
     _specs()
     + _record_specs()
@@ -650,6 +658,7 @@ S2_SPECS: list[S2Spec] = (
     + _supplier_specs()
     + S2E_SPECS
     + S2G_SPECS
+    + S2H_SPECS
 )
 
 

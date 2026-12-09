@@ -90,6 +90,27 @@ async def check_project_access_or_404(
     )
 
 
+async def authorized_project_ids(
+    db: AsyncSession,
+    user: Any,
+) -> set[uuid.UUID] | None:
+    """**我被授权的项目集合**（`None` = 不限 ⇒ SYSTEM_ADMIN 全局 bypass）。
+
+    ⚠️ 用途：任何「**不传项目号就取一条/一批**」的查询都**必须**用它限死
+    ⇒ ⇒ ⇒ 否则就是**跨项目读**（2026-12-09 · 批 S1 · TODO-128 实测：
+    ⇒ ⇒ ⇒ `GET /util/results` 此前正是这个形状；
+    ⇒ ⇒ ⇒ 批 S2h · TODO-129 后半：`GET /imports/expired` 同形）。
+
+    ⚠️ **为什么搬到本模块**（批 S2h）：原先它住在 `util.py`（一个**端点**
+    模块）⇒ ⇒ ⇒ 别的模块要用只能 `from app.api.v1.util import …`
+    ⇒ ⇒ ⇒ 端点模块之间的横向依赖 ⇒ ⇒ ⇒ 本模块才是「守卫的**家**」。
+    """
+    if "SYSTEM_ADMIN" in user.roles:
+        return None
+    grants = await UserProjectService.list_user_projects(db, user_id=user.user_id)
+    return {g.project_id for g in grants}
+
+
 async def check_record_access_or_404(
     db: AsyncSession,
     *,

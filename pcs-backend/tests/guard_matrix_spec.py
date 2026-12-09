@@ -195,6 +195,21 @@ class S2Spec:
     #: **批量**模式：失败项里「记录 id」的路径
     #: ⇒ ⇒ ⇒ （`("stream_id",)` / `("entry", "source_record_id")`）。
     batch_fail_id_path: tuple[str, ...] = ()
+    #: **显式**指定角色候选（默认 = `ROLE_CANDIDATES` ⇒ ⇒ ⇒ **不含**
+    #: `SYSTEM_ADMIN`）。
+    #:
+    #: ⚠️ **什么时候必须显式给**（批 S2h）：端点的**角色闸只允许**
+    #: `SYSTEM_ADMIN`（如 `DELETE /equipment-list/{id}`）
+    #: ⇒ ⇒ ⇒ 兜底角色挨个试 ⇒ 每个都撞 403 ⇒ ⇒ ⇒ 探针把最后一个 403
+    #: 当成业务响应 ⇒ ⇒ ⇒ 「无权 ⇒ 404」断言**恒红**。
+    #:
+    #: ⚠️ **为什么这里可以用 `SYSTEM_ADMIN`**：兜底角色**故意不含**它
+    #: ⇒ ⇒ ⇒ 因为它会 **bypass**「按角色判归属」的守卫 ⇒ ⇒ ⇒ 断言恒绿。
+    #: ⇒ ⇒ ⇒ **但**守卫若是 `UserProjectService.check_user_project_access`
+    #: ⇒ ⇒ ⇒ 那个函数**只查 `user_projects` 行**（docstring 明写）
+    #: ⇒ ⇒ ⇒ `SYSTEM_ADMIN` **不会** bypass ⇒ ⇒ ⇒ 断言**仍然有牙**
+    #: ⇒ ⇒ ⇒ ⇒ 顺便证明「这守卫对 admin 也不放行」。
+    roles: tuple[str, ...] = ()
 
     @property
     def key(self) -> tuple[str, str]:

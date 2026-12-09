@@ -9621,7 +9621,7 @@
           "equip-lib"
         ],
         "summary": "Settle",
-        "description": "POST 设备库沉淀（201 Created）。\n\n步骤：\n1. ACL：PROCESS_CONTROLLER / SYSTEM_ADMIN（设备库写权限）\n2. 调 EquipLibService.settle：从项目设备（source_equipment_id /\n   source_project_id）克隆到设备库 CATEGORY_6 ConfigAsset（DRAFT）\n3. 沉淀完成走 /config/assets 既有 submit/approve/publish 链审批；\n   本端点仅做沉淀（DRAFT），不直接发布\n4. 检索（search）仅返回 PUBLISHED 状态的设备库资产\n\n与 search 区别：settle 是写、DRAFT 状态入库；search 是读、仅 PUBLISHED。",
+        "description": "POST 设备库沉淀（201 Created）。\n\n步骤：\n1. ACL：PROCESS_CONTROLLER / SYSTEM_ADMIN（设备库写权限）\n2. 调 EquipLibService.settle：从项目设备（source_equipment_id /\n   source_project_id）克隆到设备库 CATEGORY_6 ConfigAsset（DRAFT）\n3. 沉淀完成走 /config/assets 既有 submit/approve/publish 链审批；\n   本端点仅做沉淀（DRAFT），不直接发布\n4. 检索（search）仅返回 PUBLISHED 状态的设备库资产\n\n与 search 区别：settle 是写、DRAFT 状态入库；search 是读、仅 PUBLISHED。\n\n⚠️ **源设备守卫**（批 S2h · TODO-129 后半）：此前**只判角色**\n⇒ ⇒ ⇒ 跨项目读 `equipment_list`（`_resolve_type_code` 的 `session.get`\n**无归属校验**）⇒ ⇒ ⇒ 现补「源设备的项目归属」守卫\n⇒ ⇒ ⇒ 两种「拿不到」**逐字同形**（404 `EquipmentList not found: …`）。",
         "operationId": "settle_api_v1_equip_lib_settle_post",
         "parameters": [
           {
@@ -12824,17 +12824,35 @@
           "restriction"
         ],
         "summary": "Restriction Calculate",
-        "description": "POST /api/v1/restriction/calculate：限制装置单工况计算落库。\n\n流程：\n1. await RestrictionService.persist_calculate（RestrictionEngine async + 落库 +\n   outlet；含 P6-2 S-01 flash 联动）\n2. 查 outlet stream（upstream_stream_id == source_stream_id）\n3. 组装 RestrictionCalculateResponse 返回（含 flash 元数据）\n\nReturns:\n    201 + restriction_result_id + outlet_stream_id + 关键计算字段 + flash 元数据",
+        "description": "POST /api/v1/restriction/calculate：限制装置单工况计算落库。\n\n流程：\n1. await RestrictionService.persist_calculate（RestrictionEngine async + 落库 +\n   outlet；含 P6-2 S-01 flash 联动）\n2. 查 outlet stream（upstream_stream_id == source_stream_id）\n3. 组装 RestrictionCalculateResponse 返回（含 flash 元数据）\n\nReturns:\n    201 + restriction_result_id + outlet_stream_id + 关键计算字段 + flash 元数据\n\n⚠️ **守卫**（批 S2h · TODO-129 后半）：此前**一个闸都没有**\n⇒ ⇒ ⇒ 匿名 POST 就能落库 + 写 outlet stream ⇒ ⇒ ⇒ 现补两道：\n① **角色闸**（DESIGNER / PROCESS_CONTROLLER · 与同 module 的\n`/drain-orifice/size` 同口径）\n② **项目守卫**（`req.project_id` · 无权 ⇒ **404** ⇒ 与「项目不存在」\n**逐字同形** ⇒ ⇒ ⇒ 枚举不出项目是否存在）。",
         "operationId": "restriction_calculate_api_v1_restriction_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RestrictionCalculateRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -23064,7 +23082,7 @@
           "imports"
         ],
         "summary": "Get Excel Template",
-        "description": "Excel 导入模板下载（SIM-25；spec 附录 A）。\n\n返回 3 sheet 的 .xlsx：\n1. 物流列表（spec §附录 A 8 列）\n2. 组分组成（4 列）\n3. 别名表（Group / Alias / Standard；当前 17 条 COMPONENT_NAME，SIM-30 扩 50+）\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN / VIEWER（只读模板）。",
+        "description": "Excel 导入模板下载（SIM-25；spec 附录 A）。\n\n返回 3 sheet 的 .xlsx：\n1. 物流列表（spec §附录 A 8 列）\n2. 组分组成（4 列）\n3. 别名表（Group / Alias / Standard；当前 17 条 COMPONENT_NAME，SIM-30 扩 50+）\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN / VIEWER（只读模板）。\n\n⚠️ **项目守卫**（批 S2h · TODO-129 后半）：此前**只有角色闸**\n⇒ ⇒ ⇒ 任何登录用户都能下**任意项目**的模板\n⇒ ⇒ ⇒ 与同 router 的 `proii/preview` · `excel/preview` · `excel/commit`\n口径**不一致** ⇒ ⇒ ⇒ 补 `check_project_access_or_404`\n⇒ ⇒ ⇒ 404 与「项目不存在」**逐字同形** ⇒ ⇒ ⇒ 枚举不出项目是否存在。",
         "operationId": "get_excel_template_api_v1_projects__project_id__imports_excel_template_get",
         "parameters": [
           {
@@ -23356,7 +23374,7 @@
           "imports"
         ],
         "summary": "List Expired",
-        "description": "列 expires_at < now 的 imports（不限 project，所有角色可读）。",
+        "description": "列 expires_at < now 的 imports（**限我被授权的项目**）。\n\n⚠️ **项目过滤**（批 S2h · TODO-129 后半）：此前**不限 project**\n⇒ ⇒ ⇒ 返回**全库**的过期导入 ⇒ ⇒ ⇒ 响应里带 `source_file_name` /\n`created_by` ⇒ ⇒ ⇒ **跨项目读**（与 `GET /util/results` 同形）。\n\n⇒ ⇒ ⇒ 现在与 `GET /util/results` **同一口径**：\n只返回**我被授权的项目**的记录（`user_projects` 有效行）\n⇒ SYSTEM_ADMIN 全局 bypass（看得到全部）。",
         "operationId": "list_expired_api_v1_imports_expired_get",
         "parameters": [
           {

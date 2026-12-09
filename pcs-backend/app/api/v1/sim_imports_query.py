@@ -35,7 +35,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1._guard import check_project_access_or_404
+from app.api.v1._guard import authorized_project_ids, check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
 from app.models.sim_import import (
@@ -281,10 +281,30 @@ async def list_expired(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> SimImportListResponse:
-    """列 expires_at < now 的 imports（不限 project，所有角色可读）。"""
+    """列 expires_at < now 的 imports（**限我被授权的项目**）。
+
+    ⚠️ **项目过滤**（批 S2h · TODO-129 后半）：此前**不限 project**
+    ⇒ ⇒ ⇒ 返回**全库**的过期导入 ⇒ ⇒ ⇒ 响应里带 `source_file_name` /
+    `created_by` ⇒ ⇒ ⇒ **跨项目读**（与 `GET /util/results` 同形）。
+
+    ⇒ ⇒ ⇒ 现在与 `GET /util/results` **同一口径**：
+    只返回**我被授权的项目**的记录（`user_projects` 有效行）
+    ⇒ SYSTEM_ADMIN 全局 bypass（看得到全部）。
+    """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN", "VIEWER")
     now = datetime.now(UTC)
     where_clause = SimImport.expires_at < now
+    # ⚠️ **限死在我被授权的项目内**（否则 = 跨项目读）。
+    authorized_ids = await authorized_project_ids(db, user)
+    if authorized_ids is not None:
+        if not authorized_ids:
+            # ⚠️ **一条授权都没有** ⇒ ⇒ 不查库，直接空（省一次全表扫描）
+            return SimImportListResponse(
+                items=[], total=0, limit=limit, offset=offset
+            )
+        where_clause = and_(
+            where_clause, SimImport.project_id.in_(authorized_ids)
+        )
     total_stmt = select(func.count()).select_from(SimImport).where(where_clause)
     total = (await db.execute(total_stmt)).scalar_one()
     items_stmt = (

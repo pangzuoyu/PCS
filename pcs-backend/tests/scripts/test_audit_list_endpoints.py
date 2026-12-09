@@ -788,3 +788,43 @@ def test_record_edits_module_is_reported_as_authorized() -> None:
     assert rows, "record_edits 模块没被枚举到"
     not_authz = [(r["func"], r["state"]) for r in rows if r["state"] != "authz"]
     assert not not_authz, f"record_edits 里有端点没被认成 authz：{not_authz}"
+
+
+# ---------------------------------------------------------------------------
+# ⚠️ **2026-12-09 · 批 S2h（TODO-129 后半）** —— 又一条**服务层**盲区
+# ---------------------------------------------------------------------------
+
+
+def test_user_project_service_predicate_counts_as_project_authorization() -> None:
+    """⚠️⚠️ `UserProjectService.check_user_project_access` 也是项目授权闸。
+
+    ⇒ ⇒ 它是**服务层的 classmethod**（`app/services/user_project_service.py`）
+    ⇒ ⇒ ⇒ `equip_list` 的 GET / DELETE **两个端点**都调它
+    ⇒ ⇒ ⇒ 此前**没登记** ⇒ ⇒ ⇒ 它们被误判 `role_only`
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **从来没进过任何守卫台账** ⇒ ⇒ ⇒ 「有守卫却从没被测过」。
+
+    ⚠️ **它与 `has_project_access` 的语义差别**（必须写进注释，否则后人
+    「顺手统一」会改坏）：`check_user_project_access` **没有** SYSTEM_ADMIN
+    bypass（docstring 明写「本函数仅做 UserProject 行检查」）
+    ⇒ ⇒ ⇒ 归 `authz` 之后，兜底角色**可以**用 `SYSTEM_ADMIN` 过角色闸
+    ⇒ ⇒ ⇒ 而断言**仍然有牙**。
+    """
+    assert classify(["check_user_project_access"]) == "authz"
+
+
+def test_equip_list_endpoints_are_reported_as_authorized() -> None:
+    """⚠️⚠️ **真模块回归**：`equip_list` 的 GET / DELETE **有**项目守卫。
+
+    ⇒ ⇒ 它们的守卫是 `UserProjectService.check_user_project_access`
+    ⇒ ⇒ ⇒ 修之前被判成 `role_only` ⇒ ⇒ ⇒ **掉出守卫台账**
+    ⇒ ⇒ ⇒ ⇒ ⇒ 等于「有守卫却从没被测过」（批 S2h 修的**真覆盖洞**）。
+    """
+    rows = [
+        r
+        for r in enumerate_endpoints()
+        if r["module"] == "equip_list"
+        and r["path"] == "/equipment-list/{equipment_id}"
+    ]
+    assert len(rows) == 2, f"equip_list 的那两条没枚举全：{[r['path'] for r in rows]}"
+    not_authz = [(r["func"], r["state"]) for r in rows if r["state"] != "authz"]
+    assert not not_authz, f"equip_list 的那两条没被认成 authz：{not_authz}"

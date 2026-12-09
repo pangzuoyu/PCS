@@ -97,12 +97,13 @@ def _orifice_body(
 
 @pytest.mark.asyncio
 async def test_restriction_calculate_post_success(
-    client, source_stream, project_id, workspace_id
+    client, source_stream, project_id, workspace_id, sample_user_token
 ):
     """POST /restriction/calculate happy path：201 + orifice_id + outlet + hash."""
     r = await client.post(
         "/api/v1/restriction/calculate",
         json=_orifice_body(project_id, workspace_id, source_stream.stream_id),
+        headers={"Authorization": f"Bearer {sample_user_token}"},
     )
     assert r.status_code == 201, r.text
     body = r.json()
@@ -187,13 +188,17 @@ async def test_restriction_calculate_openapi_contract(client):
 
 @pytest.mark.asyncio
 async def test_restriction_calculate_invalid_input_missing_source_stream(
-    client, project_id, workspace_id
+    client, project_id, workspace_id, sample_user_token
 ):
     """缺 source_stream_id → 422 Pydantic ValidationError（extra='forbid' + 必填拦截）。"""
     body = _orifice_body(project_id, workspace_id, source_stream_id=uuid.uuid4())
     del body["source_stream_id"]
 
-    r = await client.post("/api/v1/restriction/calculate", json=body)
+    r = await client.post(
+        "/api/v1/restriction/calculate",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+    )
     assert r.status_code == 422, r.text
     payload = r.json()
     # Pydantic ValidationError 标准 envelope：detail[*].type 包含 "missing"
@@ -212,13 +217,17 @@ async def test_restriction_calculate_invalid_input_missing_source_stream(
 
 @pytest.mark.asyncio
 async def test_restriction_calculate_invalid_input_unknown_field(
-    client, source_stream, project_id, workspace_id
+    client, source_stream, project_id, workspace_id, sample_user_token
 ):
     """未知字段 → 422（extra='forbid' 严格模式；不静默吞字段）。"""
     body = _orifice_body(project_id, workspace_id, source_stream.stream_id)
     body["unknown_field_xyz"] = "should be rejected"
 
-    r = await client.post("/api/v1/restriction/calculate", json=body)
+    r = await client.post(
+        "/api/v1/restriction/calculate",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+    )
     assert r.status_code == 422, r.text
     payload = r.json()
     # extra='forbid' → Pydantic 抛 "extra_forbidden" 类型错误
@@ -237,7 +246,7 @@ async def test_restriction_calculate_invalid_input_unknown_field(
 
 @pytest.mark.asyncio
 async def test_restriction_calculate_isoentropic_outlet_change_type(
-    client, db, source_stream, project_id, workspace_id
+    client, db, source_stream, project_id, workspace_id, sample_user_token
 ):
     """response + DB outlet properties change_type=ISOENTHALPIC。
 
@@ -248,6 +257,7 @@ async def test_restriction_calculate_isoentropic_outlet_change_type(
     r = await client.post(
         "/api/v1/restriction/calculate",
         json=_orifice_body(project_id, workspace_id, source_stream.stream_id),
+        headers={"Authorization": f"Bearer {sample_user_token}"},
     )
     assert r.status_code == 201, r.text
     body = r.json()
@@ -282,7 +292,7 @@ async def test_restriction_calculate_isoentropic_outlet_change_type(
 
 @pytest.mark.asyncio
 async def test_restriction_calculate_flash_path_hem(
-    client, source_stream, project_id, workspace_id
+    client, source_stream, project_id, workspace_id, sample_user_token
 ):
     """P6-2 S-01 闪蒸路径：response.flashing=True + P_sat_pa 合理 + model_used=HEM。
 
@@ -304,7 +314,11 @@ async def test_restriction_calculate_flash_path_hem(
         "rho_v_kg_m3": 7.8,
     })
 
-    r = await client.post("/api/v1/restriction/calculate", json=body)
+    r = await client.post(
+        "/api/v1/restriction/calculate",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+    )
     assert r.status_code == 201, r.text
     resp = r.json()
 
@@ -320,12 +334,16 @@ async def test_restriction_calculate_flash_path_hem(
 
 @pytest.mark.asyncio
 async def test_restriction_calculate_non_flash_default_iso_5167(
-    client, source_stream, project_id, workspace_id
+    client, source_stream, project_id, workspace_id, sample_user_token
 ):
     """P6-2 S-01 非闪蒸路径：response.model_used=ISO_5167（缺省 fluid/T 即水 25°C）。"""
     body = _orifice_body(project_id, workspace_id, source_stream.stream_id)
     # 缺省 fluid=WATER, upstream_T_K=298.15；P_outlet=190 kPa >> P_sat(水 25°C)=3.17 kPa
-    r = await client.post("/api/v1/restriction/calculate", json=body)
+    r = await client.post(
+        "/api/v1/restriction/calculate",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_user_token}"},
+    )
     assert r.status_code == 201, r.text
     resp = r.json()
 

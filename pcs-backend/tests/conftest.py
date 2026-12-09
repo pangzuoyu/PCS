@@ -369,6 +369,16 @@ AUDITED_PROJECT_SCOPED_ENDPOINTS: tuple[str, ...] = (
     # ⇒ ⇒ ⇒ 现在换成 `strict_client` + `grant_project` + 一条**无权 ⇒ 404**
     # + 一条**正向对照（有权 ⇒ 200）** ⇒ ⇒ ⇒ 进台账（棘轮逐条盯）。
     "/api/v1/cool-tower/merkel",
+    # 批 S2h（2026-12-09 · TODO-129 后半）：**4 条真缺口**修完后进台账
+    # ⇒ ⇒ ⇒ 全部用 `strict_client` 断（默认 `client` 把守卫 mock 成永远 True
+    # ⇒ ⇒ ⇒ 那类断言是 no-op）⇒ ⇒ ⇒ 棘轮逐条盯。
+    "/api/v1/restriction/calculate",
+    "/api/v1/projects/{project_id}/imports/excel/template",
+    "/api/v1/equip-lib/settle",
+    # ⚠️ **「差集」端点**（不是 404 守卫 ⇒ ⇒ ⇒ 是**按项目过滤**）
+    # ⇒ ⇒ ⇒ 断言是「**别人的行不许出现**」⇒ ⇒ ⇒ 详见
+    # ⇒ ⇒ ⇒ `tests/api/v1/test_guard_matrix_strict.py::LEDGER_ONLY_ENDPOINTS`。
+    "/api/v1/imports/expired",
 )
 
 #: 台账的**下限**（**只增不减**）⇒ ⇒ 防止有人「悄悄把一条从清单里删掉」
@@ -380,7 +390,9 @@ AUDITED_PROJECT_SCOPED_ENDPOINTS: tuple[str, ...] = (
 #: ⚠️ 2026-12-09（批 S1）：**实测台账实有 19 条** ⇒ ⇒ 下限原为 15
 #: ⇒ ⇒ ⇒ **可静默删 4 条** ⇒ ⇒ ⇒ 调到 **19**（= 实际条数）
 #: ⇒ ⇒ ⇒ 「有人把条目删了」现在立刻红。
-AUDITED_PROJECT_SCOPED_ENDPOINTS_MIN = 19
+#: ⚠️ 2026-12-09（批 S2h · TODO-129 后半）：+4（**4 条真缺口**修完后进台账）
+#: ⇒ ⇒ ⇒ **19 → 23**。
+AUDITED_PROJECT_SCOPED_ENDPOINTS_MIN = 23
 
 #: `strict_client` 测试函数数的**下限**（**只增不减**）⇒ ⇒ 防止
 #: ⇒ ⇒ 「把断言一条条删掉」⇒ ⇒ ⇒ 逐条路径检查只看「这个端点**还有没有**断言」
@@ -394,7 +406,10 @@ AUDITED_PROJECT_SCOPED_ENDPOINTS_MIN = 19
 #: ⇒ ⇒ **214 → 219**（实测）。
 #: ⚠️ 2026-12-09（批 S2e~S2g）：S2 台账的**批量档**新断言（`batch` 模式）
 #: ⇒ ⇒ + S2e/S2f 的参数化用例 ⇒ ⇒ **219 → 229**（实测）。
-STRICT_CLIENT_TEST_MIN = 229
+#: ⚠️ 2026-12-09（批 S2h · TODO-129 后半）：**4 条真缺口**的手写断言
+#: ⇒ ⇒ ⇒ `tests/api/v1/test_guard_gaps_s2h.py`（**10** 个用例）
+#: ⇒ ⇒ ⇒ **229 → 239**（实测）。
+STRICT_CLIENT_TEST_MIN = 239
 #
 # ⚠️ 2026-11-24（P10-J · T2 · TODO-197b）：「打回」的 12 条 ⇒ ⇒ **172 → 184**
 # ⇒ ⇒ 取**当前实际数** ⇒ ⇒ 删任何一条 ⇒ ⇒ 立刻红。
