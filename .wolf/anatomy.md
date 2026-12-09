@@ -1,20 +1,20 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T03:35:16.367Z
-> Files: 1821 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T12:04:21.721Z
+> Files: 1829 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
-- `CHANGELOG.md` — PCS Project Changelog (~10382 tok)
+- `CHANGELOG.md` — PCS Project Changelog (~12432 tok)
 - `CLAUDE.md` — OpenWolf (~2519 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~35543 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~37244 tok)
 
 ## .claude/rules/
 
@@ -219,6 +219,7 @@
 - `qa-report-pcs-backend-2026-12-09-batch-s2b.md` — QA 报告 · pcs-backend · 批 S2b（2026-12-09） (~1488 tok)
 - `qa-report-pcs-backend-2026-12-09-batch-s2c.md` — QA 报告 · pcs-backend · 批 S2c（2026-12-09） (~1577 tok)
 - `qa-report-pcs-backend-2026-12-09-batch-s2f.md` — QA 报告 · pcs-backend · 批 S2f（2026-12-09） (~1694 tok)
+- `qa-report-pcs-backend-2026-12-09-batch-s2g.md` — QA 报告 · pcs-backend · 批 S2g（2026-12-09） (~1420 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -726,6 +727,7 @@
 
 - `assertion-must-be-sensitive-to-named-defect.md` — 断言必须对它**命名的那个缺陷**敏感 —— 用变异测试证明 (~516 tok)
 - `audit-tool-blind-spot-cross-module-guard.md` — 审计工具的**第四条盲区**：守卫**跨模块** ⇒ ⇒ ⇒ 端点掉出台账 ⇒ ⇒ ⇒ 从没被测过 (~730 tok)
+- `audit-tool-blind-spot-service-layer-guard.md` — 审计工具的**第五/六/七条盲区**：守卫在 **service 层** · 在**类方法**里 · 是**谓词** ⇒ ⇒ ⇒ 端点掉出台账 (~1214 tok)
 - `autouse-fixture-must-be-lane-scoped.md` — autouse fixture 会作用于**所有**车道 ⇒ ⇒ 隔离必须**按车道限定** (~646 tok)
 - `concurrency-assertion-does-not-prove-the-lock.md` — 并发用例的断言 ≠ 并发机制被证明 (~718 tok)
 - `engine-level-migration-tests-skipif-pg.md` — 引擎级迁移测试：隔离 schema + 子进程 alembic（本仓无自动化 PG 通道） (~736 tok)
@@ -820,6 +822,7 @@
 - `2026-12-08-batch-p-merkel-guard.md` — 批 P —— merkel 端点守卫用例（TODO-128 归属债）+ 「计算端点钉不钉基准」的裁决 (~1450 tok)
 - `2026-12-08-batch-q-todo-269-pin-basis.md` — 批 Q —— TODO-269 裁决 B：计算结果表**写入时钉死基准大气压** (~691 tok)
 - `2026-12-09-batch-r-merkel-frontend.md` — 批 R —— merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`） (~713 tok)
+- `2026-12-09-todo-271-merkel-integral.md` — TODO-271 —— `merkel_integral` 的落库口径（**须用户裁决**） (~946 tok)
 
 ## docs/superpowers/specs/
 
@@ -1875,7 +1878,8 @@
 - `_qa_alembic_one_db.py` — QA 辅助：**一库一进程**跑 alembic check + 直查库确认 revision。 (~594 tok)
 - `_tmp_dbchk.py` (~151 tok)
 - `_tmp_dbq.py` (~124 tok)
-- `audit_list_endpoints.py` — **守卫覆盖审计**的端点枚举（P10-F · F3）。 (~6209 tok)
+- `audit_guard_candidates.py` — TODO-129 后半 —— **候选 ⇄ 判定表**的对账闸（可复跑）。 (~988 tok)
+- `audit_list_endpoints.py` — **守卫覆盖审计**的端点枚举（P10-F · F3）。 (~8083 tok)
 - `backfill_atmosphere_pa.py` — 把**存量行**的基准大气压**冻结**（批 M · TODO-264 · 幂等）。 (~977 tok)
 - `backfill_calc_results_atmosphere_pa.py` — 把**存量计算结果行**的基准大气压**冻结**（批 Q · TODO-269 · 幂等）。 (~1175 tok)
 - `backup_restore_drill.py` — 备份**演练**：把库 dump 出来 ⇒ 再恢复到一个临时库 ⇒ ⇒ **验证恢复出来的库能用**。 (~3350 tok)
@@ -1894,6 +1898,7 @@
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)
 - `gen_compact_orm.py` — 从 ORM metadata 生成 `docs/schema_compact_orm.md`（TODO-103 · P9B-3 · T1）。 (~1644 tok)
 - `gen_module_dependencies.py` — /*.py` ⇒ ⇒ ⇒ 返回 (层→层依赖, 模块→模块依赖)。""" (~1785 tok)
+- `guard_candidate_verdicts.py` — TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。 (~4580 tok)
 - `lane_db.py` — 真库车道的**库管理**（建库 · 删库 · 跑 alembic）—— 一处真相源。 (~827 tok)
 - `migrate_legacy_user_ids.py` — 迁移「遗留账号」（`user_id` ≠ 派生值）⇒ ⇒ 授权与审计都转到派生 id。 (~4854 tok)
 - `p7_open_009_t0_seed_energy_conversion_factors.py` — t**) GB 30251-2024 附录A 序号4 — " (~3764 tok)
@@ -1914,10 +1919,12 @@
 
 ## pcs-backend/tests/
 
-- `conftest.py` — Sprint 1 + P2 共享测试 fixtures。 (~9553 tok)
-- `guard_matrix_common.py` — 守卫矩阵的**共用件**（S1 · request-pid 与 S2 · record-scoped 共用）。 (~5505 tok)
-- `guard_matrix_s2e_specs.py` — 批 S2e —— **最后 25 个** record-scoped 端点的种子规格。 (~7102 tok)
-- `guard_matrix_spec.py` — 守卫矩阵的**框架件**（`S2Spec` + 种子构造 + URL/请求体构造）。 (~3464 tok)
+- `conftest.py` — Sprint 1 + P2 共享测试 fixtures。 (~9618 tok)
+- `guard_matrix_common.py` — 守卫矩阵的**共用件**（S1 · request-pid 与 S2 · record-scoped 共用）。 (~5550 tok)
+- `guard_matrix_s2e_specs.py` — 批 S2e —— **最后 25 个** record-scoped 端点的种子规格。 (~6949 tok)
+- `guard_matrix_s2g_specs.py` — 批 S2g —— **TODO-273**（审计工具的跨模块 service 层盲区）修完后**新露出的**端点。 (~4355 tok)
+- `guard_matrix_s2h_specs.py` — 批 S2h —— **TODO-129 后半**：工具补盲后**新露出的** record-scoped 端点。 (~690 tok)
+- `guard_matrix_spec.py` — 守卫矩阵的**框架件**（`S2Spec` + 种子构造 + URL/请求体构造）。 (~4541 tok)
 - `lane_guards.py` — **车道守卫** —— 一处真相源。 (~755 tok)
 - `mutation.py` — 变异测试的元断言工具（用户 2026-10-09 审查引入；2026-10-13 扩充）。 (~1499 tok)
 - `test_audit_guard.py` — P7-7+ BLOCKER-3 guard 集成测试 — /equipment-deletion-audit 端点. (~1038 tok)
@@ -1989,8 +1996,8 @@
 - `test_error_envelope_convergence.py` — 错误信封收敛（批 L · TODO-262）的棘轮。 (~2416 tok)
 - `test_execution_poll_contract.py` — b11：执行时序契约 —— `task_id` 必须能查到 `report_file_id`。 (~663 tok)
 - `test_gas_media_and_low_temp_heat_api.py` — 工艺气体 / 低温热 CRUD API 测试 (P7-6B 收尾). (~2562 tok)
-- `test_guard_matrix_s2.py` — 批 S2 —— **记录级**（record-scoped）守卫矩阵。 (~3194 tok)
-- `test_guard_matrix_strict.py` — **泛型守卫矩阵**（批 S1 · TODO-128）。 (~9536 tok)
+- `test_guard_matrix_s2.py` — 批 S2 —— **记录级**（record-scoped）守卫矩阵。 (~4324 tok)
+- `test_guard_matrix_strict.py` — **泛型守卫矩阵**（批 S1 · TODO-128）。 (~9688 tok)
 - `test_health_ai.py` — `GET /api/v1/health/ai`（P10-A · Task T12）。 (~1282 tok)
 - `test_imports_api.py` — P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API 测试。 (~5804 tok)
 - `test_imports_excel_template_version.py` — TODO-034：Excel 模板版本的**端点层**契约（API 层）。 (~1164 tok)
@@ -2153,7 +2160,8 @@
 ## pcs-backend/tests/scripts/
 
 - `lane_script_body.py` — 脚本「可执行部分」的**一处真相源**（P10-F · 评审 #27）。 (~419 tok)
-- `test_audit_list_endpoints.py` — 守卫覆盖审计的端点枚举脚本（P10-F · F3）的守卫。 (~5526 tok)
+- `test_audit_guard_candidates.py` — TODO-129 后半 —— **候选 ⇄ 判定表**的对账闸的**棘轮测试**。 (~635 tok)
+- `test_audit_list_endpoints.py` — 守卫覆盖审计的端点枚举脚本（P10-F · F3）的守卫。 (~7097 tok)
 - `test_backup_restore_drill.py` — 备份演练脚本的守卫（P10-C · T1 · 评审 #18 / #21 / #27）。 (~2297 tok)
 - `test_check_alert_rules.py` — 告警规则断言的守卫（P10-F · F5-T1）。 (~693 tok)
 - `test_check_docs_complete.py` — `scripts/check_docs_complete.sh` 的守卫（P10-F · F6 收口）。 (~652 tok)

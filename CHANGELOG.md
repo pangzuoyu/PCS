@@ -4,6 +4,56 @@
 
 ---
 
+## [批 S2g] — 守卫审计工具的 **service 层盲区**（TODO-273）⇒ 守卫端点 **186 → 212** · 2026-12-09
+
+### 范围
+
+`scripts/audit_list_endpoints.py` 的三条新盲区 + **24 条新露出的守卫端点**进守卫矩阵。
+
+### ⚠️ 对外可见的行为变化
+
+**无**（纯测试基建 + 静态分析工具）⇒ ⇒ ⇒ 但**覆盖洞被关掉**：
+那 **26** 个端点此前「有守卫却从没被测过」⇒ ⇒ ⇒ 守卫**删掉也照样绿**。
+
+### 三条盲区
+
+| # | 盲区 | 修法 |
+|---|---|---|
+| A | `AUTHZ_GUARDS` 不认 `has_project_access`（**服务层谓词**）| 登记进 `AUTHZ_GUARDS` |
+| B | 跨模块解析**只限 `app.api.v1.*`** | 扩到 `app.services.*`（**按模块自己的路径**解析 ⇒ ⇒ ⇒ 认错人不再可能）|
+| B2 | 守卫在**类的方法**里（`DefinitionService.publish` / `.reject`）| 新增「形状二」解析（`_class_method_map` + `_instance_method_calls`）|
+
+### 实测影响面
+
+| 指标 | 之前 | 之后 |
+|---|---|---|
+| 守卫端点（`authz`）| **186** | **212**（**+26**）|
+| S1 矩阵格子 | 106 | **108**（+2：`report-builder` 的 `POST /definitions` · `PUT /definitions/{def_id}`）|
+| S2 已覆盖 | 79 | **103**（+24）|
+
+### ⚠️ 三族断言形状（**别混成一种**）
+
+| 族 | 守卫形状 | 负向断言 |
+|---|---|---|
+| `streams` / `state-points` / `lineage` / `report-builder` | 抛 **404** | 「无权 ⇒ 404（且 `guard_code` 对得上）」|
+| `streams/batch-submit` | **失败项**（**207**）| 「我们那条落在 `failed` 里 + 码对得上」|
+| `equipment-list/bulk-sync` | **失败项**（**200**）| 同上（码字段 `error_code` · id 嵌在 `entry.source_record_id`）|
+
+⇒ ⇒ ⇒ **批量端点的守卫不抛 404** ⇒ ⇒ ⇒ 「无权 ⇒ 404」在它身上**恒假**
+⇒ ⇒ ⇒ 断言形状必须**跟着守卫的形状走**。
+
+### ⚠️ 自证时抓到的一条：**常量摆设**
+
+修 B 时先声明了白名单常量 `CROSS_MODULE_PACKAGES` ⇒ ⇒ ⇒ **但 `_imported_helpers`
+里仍硬编码着两条前缀** ⇒ ⇒ ⇒ 常量**从未被读** ⇒ ⇒ ⇒ 白名单形同虚设。
+
+⇒ ⇒ ⇒ **是变异自证抓到的**（把白名单改窄 ⇒ ⇒ ⇒ **一条都没红**）
+⇒ ⇒ ⇒ 接上之后 ⇒ ⇒ ⇒ 同一条变异**立刻红三条**。
+
+⇒ ⇒ ⇒ 解法文档：`docs/solutions/testing-issues/audit-tool-blind-spot-service-layer-guard.md`
+
+---
+
 ## [批 S2f] — `cv` 缺省输入 ⇒ **422** 而非 **500**（TODO-272 收尾）· 2026-12-09
 
 ### 范围
