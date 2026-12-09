@@ -66,6 +66,7 @@ class S2Spec:
         guard_code: **守卫**抛的 404 的业务错误码（`None` = 只断状态码）
         query: **固定**的 query 参数（值不由种子决定）
         query_from_seed: query 参数名 ⇒ 值取自**种子**（`workspace_id` 等）
+        query_from_pk: query 参数名 ⇒ 值取自**记录的 PK**（`util_result_id` 等）
         body_from_seed: 请求体字段名 ⇒ 值取自**种子**（`project_id` 等）
         zero_write: 「零写入」怎么断（`row` = 种子行快照不变 · `count` = **行数**不变）
     """
@@ -89,6 +90,10 @@ class S2Spec:
     query: dict[str, str] = field(default_factory=dict)
     #: query 参数名 ⇒ 值取自**种子**（`workspace_id` 等）⇒ ⇒ ⇒ 守卫判据在**工作区**上时用它。
     query_from_seed: tuple[str, ...] = ()
+    #: query 参数名 ⇒ 值取自**记录的 PK**（`util_result_id` 等）
+    #: ⇒ ⇒ ⇒ 端点用 query 里的 id 去**取那条记录** ⇒ ⇒ ⇒ 不传 ⇒ 端点会走
+    #: ⇒ ⇒ 「最新一条」分支 ⇒ ⇒ ⇒ 守卫判据落在**别人的**记录上 ⇒ ⇒ ⇒ 断言失真。
+    query_from_pk: tuple[str, ...] = ()
     #: 请求体字段名 ⇒ 值取自**种子**（`project_id` 等）。
     body_from_seed: dict[str, str] = field(default_factory=dict)
     #: 「零写入」的断法：`row` = 种子行的**全部列快照**不变（改现有行）；
@@ -464,8 +469,229 @@ def _change_impact_specs() -> list[S2Spec]:
     return out
 
 
+#: `HeatResult` 的**必填业务列**（NOT NULL ⇒ 少一个 ⇒ 建行直接炸）。
+HEAT_FIELDS: dict[str, Any] = {
+    "exchanger_category": "SHELL_TUBE",
+    "design_conditions_json": {},
+    "input_json": {},
+    "output_json": {},
+    "tag_number": "HEAT-S2D-001",
+    "equipment_no": "E-1001",
+    "equipment_name": "换热器",
+}
+
+#: `ProjectInputChecklist` 的**必填业务列**。
+CHECKLIST_FIELDS: dict[str, Any] = {
+    "item_key": "s2d-check-key",
+    "item_label": "S2D 清单项",
+    "required": True,
+    "status": "NOT_STARTED",
+}
+
+#: `EquipmentList` 的**必填业务列**（照抄 `test_actual_data_confirmation_api.py`）。
+#:
+#: ⚠️ `tag_number="P-101A"` **不是**随便起的 ⇒ ⇒ ⇒ 它在
+#: `pump_design_data.PUMP_DESIGN` 的位号集里 ⇒ ⇒ ⇒ 偏差报告**可判**
+#: ⇒ ⇒ ⇒ 正向对照能拿到 200（而不是 422「不可判」）。
+EQUIPMENT_FIELDS: dict[str, Any] = {
+    "type_code": "P-100",
+    "equipment_name": "原料泵",
+    "tag_number": "P-101A",
+    "actual_data_status": "PENDING_CONFIRM",
+    "design_parameters_json": {
+        "扬程": {"value": 32.0, "unit": "m"},
+        "轴功率": {"value": 55.0, "unit": "kW"},
+    },
+    "actual_data_json": {
+        "扬程": {"value": 33.0, "unit": "m"},
+        "电机额定功率": {"value": 75.0, "unit": "kW"},
+    },
+}
+
+
+def _util_specs() -> list[S2Spec]:
+    """⇒ ⇒ ⇒ **`util` 汇总族**（3 个端点）。
+
+    ⚠️ **这三个端点的记录 id 在 query 里**（`?util_result_id=…`，**可选**）
+    ⇒ ⇒ ⇒ 不传 ⇒ 端点走「**最新一条**」分支 ⇒ ⇒ ⇒ 守卫判据落在**别人的**行上
+    ⇒ ⇒ ⇒ 断言失真 ⇒ ⇒ ⇒ 必须 `query_from_pk` 显式钉住**种子那一条**。
+
+    ⚠️ **守卫码不可分辨**（`HTTP_404`）：守卫的 `not_found_message`
+    与「记录不存在」的 `HTTPException(404)` **同一个码**
+    ⇒ ⇒ ⇒ 牙齿**全靠 ORM 种子**（记录真的在 ⇒ 404 只能来自守卫）。
+    """
+    from app.models.util import UtilResults
+
+    common: dict[str, Any] = {
+        "model": UtilResults,
+        "pk_attr": "util_result_id",
+        "fields": {"consumption_json": {}},
+        "guard_code": "HTTP_404",
+    }
+    return [
+        S2Spec(
+            method="GET",
+            path="/util/summary",
+            param="",
+            query_from_pk=("util_result_id",),
+            **common,
+        ),
+        S2Spec(
+            method="GET",
+            path="/util/energy-consumption",
+            param="",
+            query_from_pk=("util_result_id",),
+            **common,
+        ),
+        S2Spec(
+            method="GET",
+            path="/util/water-balance",
+            param="",
+            query_from_pk=("util_result_id",),
+            **common,
+        ),
+    ]
+
+
+def _heat_specs() -> list[S2Spec]:
+    """⇒ ⇒ ⇒ **`heat` 族**（2 个端点）。
+
+    ⚠️ **守卫码可分辨**（`HEAT_NOT_FOUND`）：守卫与「记录不存在」用的是
+    ⇒ ⇒ ⇒ **同一个**业务码 ⇒ ⇒ ⇒ 仍不可分辨 ⇒ ⇒ ⇒ 牙齿**全靠 ORM 种子**。
+
+    ⚠️ `POST /heat/{heat_id}/weight-estimate` **会写** `output_json`
+    ⇒ ⇒ ⇒ 「零写入」断言对它有意义（写痕落在种子行上 ⇒ 快照看得见）。
+    """
+    from app.models.calc import HeatResult
+
+    common: dict[str, Any] = {
+        "model": HeatResult,
+        "pk_attr": "heat_exchanger_id",
+        "fields": dict(HEAT_FIELDS),
+        "guard_code": "HEAT_NOT_FOUND",
+    }
+    return [
+        S2Spec(
+            method="GET",
+            path="/heat/{heat_id}",
+            param="heat_id",
+            **common,
+        ),
+        S2Spec(
+            method="POST",
+            path="/heat/{heat_id}/weight-estimate",
+            param="heat_id",
+            body={
+                "tema_type": "BEM",
+                "shell_id_m": 1.0,
+                "shell_length_m": 2.0,
+                "shell_thickness_m": 0.02,
+            },
+            **common,
+        ),
+    ]
+
+
+def _checklist_specs() -> list[S2Spec]:
+    """⇒ ⇒ ⇒ **`checklist` 族**（1 个端点：`PUT /checklist/items/{id}`）。
+
+    ⚠️ `ProjectInputChecklist` **没有** `workspace_id` 列 ⇒ ⇒ ⇒ `workspace=False`。
+    ⚠️ 该端点**会写**（status + Audit）⇒ ⇒ ⇒ 「零写入」断**种子行的快照**。
+    """
+    from app.models.system import ProjectInputChecklist
+
+    return [
+        S2Spec(
+            method="PUT",
+            path="/checklist/items/{checklist_id}",
+            param="checklist_id",
+            model=ProjectInputChecklist,
+            pk_attr="checklist_id",
+            fields=dict(CHECKLIST_FIELDS),
+            body={"status": "VERIFIED", "source_type": "DESIGN_DOC"},
+            workspace=False,
+            guard_code="HTTP_404",
+        )
+    ]
+
+
+def _supplier_specs() -> list[S2Spec]:
+    """⇒ ⇒ ⇒ **`supplier` 族**（6 个端点）。
+
+    ⚠️ **守卫在本地 helper 里**（`_load_equipment` ⇒ `check_project_access_or_404`）
+    ⇒ ⇒ ⇒ 审计工具靠「**本地 helper**」识别才判成 `authz`（批 S1 修的盲区）。
+
+    ⚠️ **守卫码不可分辨**（`HTTP_404`）：守卫的 `not_found_message="Equipment not found"`
+    ⇒ ⇒ ⇒ 与「设备不存在」的 `HTTPException(404, "Equipment not found")` **逐字同形**
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 码与文案都分不出 ⇒ ⇒ ⇒ ⇒ 只剩「**设备真的在**」这一条。
+
+    ⚠️ **角色闸有两拨**：`PUT`/`confirm` 要 DESIGNER+ · `check` 要 **REVIEWER**+
+    ⇒ ⇒ ⇒ 兜底角色是 DESIGNER ⇒ ⇒ ⇒ `check` 会撞角色闸 403
+    ⇒ ⇒ ⇒ 靠矩阵的**运行时角色探测**换人（不是 SYSTEM_ADMIN ⇒ 不 bypass 守卫）。
+    """
+    from app.models.equipment import EquipmentList
+
+    common: dict[str, Any] = {
+        "model": EquipmentList,
+        "pk_attr": "equipment_id",
+        "fields": dict(EQUIPMENT_FIELDS),
+        "guard_code": "HTTP_404",
+    }
+    return [
+        S2Spec(
+            method="GET",
+            path="/equipment/{equipment_id}/actual-data",
+            param="equipment_id",
+            **common,
+        ),
+        S2Spec(
+            method="PUT",
+            path="/equipment/{equipment_id}/actual-data",
+            param="equipment_id",
+            body={"entries": [{"name": "扬程", "value": 33.0, "unit": "m"}]},
+            **common,
+        ),
+        S2Spec(
+            method="GET",
+            path="/equipment/{equipment_id}/deviation-report",
+            param="equipment_id",
+            **common,
+        ),
+        S2Spec(
+            method="GET",
+            path="/equipment/{equipment_id}/deviation-report/export",
+            param="equipment_id",
+            query={"format": "excel"},
+            **common,
+        ),
+        S2Spec(
+            method="POST",
+            path="/equipment/{equipment_id}/actual-data/confirm",
+            param="equipment_id",
+            body={"reason": "s2d-confirm"},
+            **common,
+        ),
+        S2Spec(
+            method="POST",
+            path="/equipment/{equipment_id}/actual-data/check",
+            param="equipment_id",
+            body={"decision": "pass", "reason": "s2d-check"},
+            **common,
+        ),
+    ]
+
+
 #: **S2 种子规格表**（模块级 ⇒ ⇒ ⇒ 两边都能 import）。
-S2_SPECS: list[S2Spec] = _specs() + _record_specs() + _piping_specs() + _change_impact_specs()
+S2_SPECS: list[S2Spec] = (
+    _specs()
+    + _record_specs()
+    + _piping_specs()
+    + _change_impact_specs()
+    + _util_specs()
+    + _heat_specs()
+    + _checklist_specs()
+    + _supplier_specs()
+)
 
 
 #: **S2 已覆盖的端点** ⇒ ⇒ ⇒ S1 的「剩余台账」会把它**减掉**。
@@ -534,6 +760,10 @@ def build_url(
 
     ⚠️ `query_from_seed` 里的参数（`workspace_id`）**必须**真的填上
     ⇒ ⇒ ⇒ 否则 FastAPI 422（`workspace_id` 是**必填** query）⇒ ⇒ ⇒ 断言同样假绿。
+
+    ⚠️ `query_from_pk` 里的参数（`util_result_id`）是**可选** query
+    ⇒ ⇒ ⇒ 不传 ⇒ 端点走「**最新一条**」分支 ⇒ ⇒ ⇒ 守卫判据落在**别人的**行上
+    ⇒ ⇒ ⇒ 断言失真 ⇒ ⇒ ⇒ 必须显式填成**种子那一条**的 id。
     """
     url = spec.path.replace("{" + spec.param + "}", str(pk))
     for name, value in spec.fixed_params.items():
@@ -543,6 +773,8 @@ def build_url(
         if seeded is None or name not in seeded:
             raise KeyError(f"{spec.method} {spec.path} 缺种子值 {name}")
         query[name] = str(seeded[name])
+    for name in spec.query_from_pk:
+        query[name] = str(pk)
     if query:
         url = f"{url}?{urlencode(query)}"
     return "/api/v1" + url
