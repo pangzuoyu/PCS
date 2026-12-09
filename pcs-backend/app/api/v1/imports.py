@@ -276,9 +276,18 @@ async def get_excel_template(
     3. 别名表（Group / Alias / Standard；当前 17 条 COMPONENT_NAME，SIM-30 扩 50+）
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN / VIEWER（只读模板）。
+
+    ⚠️ **项目守卫**（批 S2h · TODO-129 后半）：此前**只有角色闸**
+    ⇒ ⇒ ⇒ 任何登录用户都能下**任意项目**的模板
+    ⇒ ⇒ ⇒ 与同 router 的 `proii/preview` · `excel/preview` · `excel/commit`
+    口径**不一致** ⇒ ⇒ ⇒ 补 `check_project_access_or_404`
+    ⇒ ⇒ ⇒ 404 与「项目不存在」**逐字同形** ⇒ ⇒ ⇒ 枚举不出项目是否存在。
     """
     require_roles(
         user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN", "VIEWER"
+    )
+    await check_project_access_or_404(
+        db, user_id=user.user_id, project_id=project_id, actor_roles=user.roles,
     )
     await _load_project(db, project_id)
     content = generate_excel_template()

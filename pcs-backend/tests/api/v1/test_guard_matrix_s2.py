@@ -177,9 +177,14 @@ async def _send_with_role_probe(
     seeded: dict[str, uuid.UUID],
     aux_pks: dict[str, uuid.UUID] | None = None,
 ) -> Any:
-    """挨个试兜底角色 ⇒ ⇒ ⇒ 遇到**角色闸**就换下一个 ⇒ ⇒ ⇒ 拿到**业务**响应。"""
+    """挨个试兜底角色 ⇒ ⇒ ⇒ 遇到**角色闸**就换下一个 ⇒ ⇒ ⇒ 拿到**业务**响应。
+
+    ⚠️ **`spec.roles` 优先**（批 S2h）：端点的角色闸**只允许** `SYSTEM_ADMIN`
+    ⇒ ⇒ ⇒ 兜底角色挨个撞 403 ⇒ ⇒ ⇒ 探针会把最后一个 403 当成业务响应
+    ⇒ ⇒ ⇒ 断言恒红 ⇒ ⇒ ⇒ 那种端点必须**显式**给 `roles`。
+    """
     resp = None
-    for role in ROLE_CANDIDATES:
+    for role in spec.roles or ROLE_CANDIDATES:
         resp = await _send(client, spec, pk, seeded, role, aux_pks)
         if not _is_role_gate(resp):
             break
@@ -415,9 +420,13 @@ def test_s2_covered_never_shrinks() -> None:
 
     ⚠️ **批 S2g**：79 → **103**（审计工具修好 service 层盲区 ⇒ 新露出 24 条
     ⇒ ⇒ ⇒ 那些端点**从没有过任何断言** ⇒ ⇒ ⇒ 补上）。
+
+    ⚠️ **批 S2h**：103 → **106**（审计工具再补一条**服务层 classmethod**
+    ⇒ ⇒ ⇒ `equip_list` 的 GET/DELETE ⇒ ⇒ ⇒ 此前**从没有过任何断言**
+    ⇒ ⇒ ⇒ + `POST /equip-lib/settle`（修完真缺口后**新露出的** record-scoped）。
     """
-    assert len(S2_COVERED) >= 103, (
-        f"S2 覆盖从 103 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
+    assert len(S2_COVERED) >= 106, (
+        f"S2 覆盖从 106 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
         f"⇒ 要么补回断言，要么写清理由"
     )
 

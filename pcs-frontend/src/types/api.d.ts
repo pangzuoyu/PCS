@@ -3145,6 +3145,11 @@ export interface paths {
          *     4. 检索（search）仅返回 PUBLISHED 状态的设备库资产
          *
          *     与 search 区别：settle 是写、DRAFT 状态入库；search 是读、仅 PUBLISHED。
+         *
+         *     ⚠️ **源设备守卫**（批 S2h · TODO-129 后半）：此前**只判角色**
+         *     ⇒ ⇒ ⇒ 跨项目读 `equipment_list`（`_resolve_type_code` 的 `session.get`
+         *     **无归属校验**）⇒ ⇒ ⇒ 现补「源设备的项目归属」守卫
+         *     ⇒ ⇒ ⇒ 两种「拿不到」**逐字同形**（404 `EquipmentList not found: …`）。
          */
         post: operations["settle_api_v1_equip_lib_settle_post"];
         delete?: never;
@@ -4201,6 +4206,13 @@ export interface paths {
          *
          *     Returns:
          *         201 + restriction_result_id + outlet_stream_id + 关键计算字段 + flash 元数据
+         *
+         *     ⚠️ **守卫**（批 S2h · TODO-129 后半）：此前**一个闸都没有**
+         *     ⇒ ⇒ ⇒ 匿名 POST 就能落库 + 写 outlet stream ⇒ ⇒ ⇒ 现补两道：
+         *     ① **角色闸**（DESIGNER / PROCESS_CONTROLLER · 与同 module 的
+         *     `/drain-orifice/size` 同口径）
+         *     ② **项目守卫**（`req.project_id` · 无权 ⇒ **404** ⇒ 与「项目不存在」
+         *     **逐字同形** ⇒ ⇒ ⇒ 枚举不出项目是否存在）。
          */
         post: operations["restriction_calculate_api_v1_restriction_calculate_post"];
         delete?: never;
@@ -7138,6 +7150,12 @@ export interface paths {
          *     3. 别名表（Group / Alias / Standard；当前 17 条 COMPONENT_NAME，SIM-30 扩 50+）
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN / VIEWER（只读模板）。
+         *
+         *     ⚠️ **项目守卫**（批 S2h · TODO-129 后半）：此前**只有角色闸**
+         *     ⇒ ⇒ ⇒ 任何登录用户都能下**任意项目**的模板
+         *     ⇒ ⇒ ⇒ 与同 router 的 `proii/preview` · `excel/preview` · `excel/commit`
+         *     口径**不一致** ⇒ ⇒ ⇒ 补 `check_project_access_or_404`
+         *     ⇒ ⇒ ⇒ 404 与「项目不存在」**逐字同形** ⇒ ⇒ ⇒ 枚举不出项目是否存在。
          */
         get: operations["get_excel_template_api_v1_projects__project_id__imports_excel_template_get"];
         put?: never;
@@ -7177,7 +7195,15 @@ export interface paths {
         };
         /**
          * List Expired
-         * @description 列 expires_at < now 的 imports（不限 project，所有角色可读）。
+         * @description 列 expires_at < now 的 imports（**限我被授权的项目**）。
+         *
+         *     ⚠️ **项目过滤**（批 S2h · TODO-129 后半）：此前**不限 project**
+         *     ⇒ ⇒ ⇒ 返回**全库**的过期导入 ⇒ ⇒ ⇒ 响应里带 `source_file_name` /
+         *     `created_by` ⇒ ⇒ ⇒ **跨项目读**（与 `GET /util/results` 同形）。
+         *
+         *     ⇒ ⇒ ⇒ 现在与 `GET /util/results` **同一口径**：
+         *     只返回**我被授权的项目**的记录（`user_projects` 有效行）
+         *     ⇒ SYSTEM_ADMIN 全局 bypass（看得到全部）。
          */
         get: operations["list_expired_api_v1_imports_expired_get"];
         put?: never;
@@ -30676,7 +30702,9 @@ export interface operations {
     restriction_calculate_api_v1_restriction_calculate_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                authorization?: string | null;
+            };
             path?: never;
             cookie?: never;
         };

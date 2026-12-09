@@ -23,9 +23,22 @@ async def _h(tok):
     return {"Authorization": f"Bearer {tok}"}
 
 
+#: ⚠️ **无源**的沉淀请求（批 S2h · TODO-129 后半）。
+#:
+#: 端点现在守「源设备的项目归属」⇒ ⇒ ⇒ 源设备**必须真的存在**
+#: ⇒ ⇒ ⇒ `_SETTLE` 里那个**占位 id**（`…0001`）⇒ ⇒ ⇒ 404 ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ 与源**无关**的用例（分类/截断/审批链）改用这个形状。
+#: ⇒ ⇒ ⇒ 「源存在时」的那条路由由 `test_guard_gaps_s2h.py` 用真种子覆盖。
+_SETTLE_NO_SOURCE = {
+    k: v for k, v in _SETTLE.items()
+    if k not in ("source_equipment_id", "source_project_id")
+}
+
+
 async def test_settle_creates_category6_draft(client, sample_pc_token):
     r = await client.post(
-        "/api/v1/equip-lib/settle", json=_SETTLE, headers=await _h(sample_pc_token)
+        "/api/v1/equip-lib/settle", json=_SETTLE_NO_SOURCE,
+        headers=await _h(sample_pc_token),
     )
     assert r.status_code == 201
     body = r.json()
@@ -60,7 +73,9 @@ async def test_search_returns_only_published(client, sample_pc_token, db, make_a
 
 async def test_settle_truncates_name_to_column_limit(client, sample_pc_token):
     """name = equipment_name(≤200) + " []" + tag(≤50) 可达 253 > ConfigAsset.name(200) → 截断。"""
-    payload = {**_SETTLE, "equipment_name": "泵" * 200, "original_tag": "T" * 50}
+    payload = {
+        **_SETTLE_NO_SOURCE, "equipment_name": "泵" * 200, "original_tag": "T" * 50,
+    }
     r = await client.post(
         "/api/v1/equip-lib/settle", json=payload, headers=await _h(sample_pc_token)
     )
@@ -78,7 +93,8 @@ async def test_search_limit_lower_bound(client, sample_pc_token):
 async def test_full_settle_lifecycle_publishes(client, sample_pc_token, db):
     """沉淀申请 → CONFIG 审批链 submit/approve/publish → 入库生效。"""
     r = await client.post(
-        "/api/v1/equip-lib/settle", json=_SETTLE, headers=await _h(sample_pc_token)
+        "/api/v1/equip-lib/settle", json=_SETTLE_NO_SOURCE,
+        headers=await _h(sample_pc_token),
     )
     asset_id = r.json()["asset_id"]
     h = await _h(sample_pc_token)

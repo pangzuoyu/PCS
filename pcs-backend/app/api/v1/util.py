@@ -23,7 +23,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1._guard import check_project_access_or_404
+from app.api.v1._guard import authorized_project_ids, check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
 from app.models.util import UtilityGasMedia, UtilityLowTempHeat
@@ -47,7 +47,6 @@ from app.schemas.util import (
     UtilSummaryResponse,
     UtilWaterBalanceResponse,
 )
-from app.services.user_project_service import UserProjectService
 from app.services.util import persist_service, summary_service
 from app.services.util.category_map import (
     UtilityCategory,
@@ -84,11 +83,12 @@ async def _authorized_project_ids(
     ⚠️ 用途：任何「**不传项目号就取一条/一批**」的查询都**必须**用它限死
     ⇒ ⇒ ⇒ 否则就是**跨项目读**（2026-12-09 · 批 S1 · TODO-128 实测：
     ⇒ ⇒ ⇒ `GET /util/results` 此前正是这个形状）。
+
+    ⚠️ **实现搬到 `app/api/v1/_guard.py`**（批 S2h · TODO-129 后半）：
+    ⇒ ⇒ ⇒ 「守卫的**家**」是那个模块 ⇒ ⇒ ⇒ 端点模块之间**不横向依赖**
+    ⇒ ⇒ ⇒ 本函数只做**转发**（口径**唯一真相源** = `_guard.py`）。
     """
-    if "SYSTEM_ADMIN" in user.roles:
-        return None
-    grants = await UserProjectService.list_user_projects(db, user_id=user.user_id)
-    return {g.project_id for g in grants}
+    return await authorized_project_ids(db, user)
 
 
 @router.get("/results", response_model=list[UtilResultsResponse])
@@ -118,22 +118,24 @@ async def list_util_results(
     actor_roles_list = list(user.roles)
     # ⚠️ **「我被授权的项目」集合** —— 不传 `project_id` 时用它把结果**限死**
     #    在我的项目内（否则 = 跨项目读）。
-    authorized_project_ids: set[uuid.UUID] | None = None
+    # ⚠️ 局部名**不叫** `authorized_project_ids` ⇒ ⇒ ⇒ 否则它会**遮蔽**
+    #    从 `_guard` 导入的那个**函数**同名 ⇒ ⇒ ⇒ 后人加一行调用就踩雷。
+    authorized_ids: set[uuid.UUID] | None = None
     if project_id is not None:
         await check_project_access_or_404(
             db, user_id=user.user_id, project_id=project_id,
             actor_roles=actor_roles_list,
         )
     elif "SYSTEM_ADMIN" not in actor_roles_list:
-        authorized_project_ids = await _authorized_project_ids(db, user)
-        if not authorized_project_ids:
+        authorized_ids = await _authorized_project_ids(db, user)
+        if not authorized_ids:
             # ⚠️ **一条授权都没有** ⇒ ⇒ 不查库，直接空（省一次全表扫描）
             return []
     rows, _total = await persist_service.list_util_results(
         db,
         project_id=project_id,
         workspace_id=workspace_id,
-        authorized_project_ids=authorized_project_ids,
+        authorized_project_ids=authorized_ids,
         limit=limit,
         offset=offset,
     )

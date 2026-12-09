@@ -411,9 +411,17 @@ async def test_list_warnings_for_import(
 
 
 @pytest.mark.asyncio
-async def test_list_expired(client, designer_headers, db, make_project):
-    """列 expires_at < now 的 imports。"""
+async def test_list_expired(client, designer_headers, db, make_project, grant_project):
+    """列 expires_at < now 的 imports（**只限我被授权的项目**）。
+
+    ⚠️ **批 S2h**（TODO-129 后半）：端点现在按 `user_projects` 过滤
+    ⇒ ⇒ ⇒ 本测试**必须**给 designer 用户**造一条授权行**
+    ⇒ ⇒ ⇒ 否则响应为空（= 跨项目读被堵住 ⇒ 是**正确**行为）。
+    """
     proj = await make_project()
+    await grant_project(
+        uuid.uuid5(uuid.NAMESPACE_DNS, "sim27-test"), proj.project_id,
+    )
     db.add(
         _mk(
             db,

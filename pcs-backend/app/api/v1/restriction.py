@@ -21,7 +21,11 @@ P6-6A-7 排污孔板 sizing API：POST /api/v1/restriction/{calculate,drain-orif
 - 复用 RestrictionService.persist_calculate（Task 13 + S-01）：调 await RestrictionEngine
   + 落 restriction_results + record_hash + outlet stream（RESTRICTION_CALCULATED +
   ISOENTHALPIC；区别 CV FRICTION_PRESSURE_DROP）
-- 不做 ACL / 工况守卫（RESTRICTION 是设备计算，不涉 DRAFT→CHECKED 锁）
+- 不做工况守卫（RESTRICTION 是设备计算，不涉 DRAFT→CHECKED 锁）
+- ⚠️ **ACL / 项目守卫**（批 S2h · TODO-129 后半修正）：`/calculate` 此前
+  **一个闸都没有** ⇒ ⇒ ⇒ 匿名 POST 可落库 + 可写 outlet stream
+  ⇒ ⇒ ⇒ 现补「角色闸（DESIGNER / PROCESS_CONTROLLER）+ 项目守卫（404 同形）」
+  ⇒ ⇒ ⇒ 与同 module 的 `/drain-orifice/size` 口径对齐。
 - drain-orifice sizing 不写 DB（落库由 restriction_persist 统一处理；sizing 是
   独立纯计算，沿用 flare.py kod-sizing 模式）
 
@@ -40,6 +44,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
 from app.models.project import Stream
@@ -65,6 +70,7 @@ router = APIRouter(prefix="/restriction", tags=["restriction"])
 )
 async def restriction_calculate(
     req: RestrictionCalculateRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
     db: AsyncSession = Depends(get_db),
 ) -> RestrictionCalculateResponse:
     """POST /api/v1/restriction/calculate：限制装置单工况计算落库。
@@ -77,7 +83,21 @@ async def restriction_calculate(
 
     Returns:
         201 + restriction_result_id + outlet_stream_id + 关键计算字段 + flash 元数据
+
+    ⚠️ **守卫**（批 S2h · TODO-129 后半）：此前**一个闸都没有**
+    ⇒ ⇒ ⇒ 匿名 POST 就能落库 + 写 outlet stream ⇒ ⇒ ⇒ 现补两道：
+    ① **角色闸**（DESIGNER / PROCESS_CONTROLLER · 与同 module 的
+    `/drain-orifice/size` 同口径）
+    ② **项目守卫**（`req.project_id` · 无权 ⇒ **404** ⇒ 与「项目不存在」
+    **逐字同形** ⇒ ⇒ ⇒ 枚举不出项目是否存在）。
     """
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER")
+    await check_project_access_or_404(
+        db,
+        user_id=user.user_id,
+        project_id=req.project_id,
+        actor_roles=list(user.roles),
+    )
     try:
         restriction_result = await RestrictionService.persist_calculate(
             db,
