@@ -5701,3 +5701,34 @@
 | 08:15 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2c.md | expanded (+14 lines) | ~207 |
 | 08:15 | Edited CHANGELOG.md | expanded (+6 lines) | ~70 |
 | 08:15 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2c.md | 5→8 lines | ~85 |
+| 08:23 | Edited pcs-backend/tests/guard_matrix_common.py | 3→4 lines | ~67 |
+| 08:24 | Edited pcs-backend/tests/guard_matrix_common.py | 2→6 lines | ~90 |
+| 08:24 | Edited pcs-backend/tests/guard_matrix_common.py | modified items() | ~240 |
+| 08:24 | Edited pcs-backend/tests/guard_matrix_common.py | expanded (+9 lines) | ~70 |
+| 08:24 | Edited pcs-backend/tests/guard_matrix_common.py | modified _util_specs() | ~1780 |
+| 08:24 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | inline fix | ~17 |
+| 08:24 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 4→4 lines | ~34 |
+| 08:24 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 9→14 lines | ~170 |
+| 08:24 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 3→3 lines | ~47 |
+| 08:26 | Created pcs-backend/tests/api/v1/test_zz_probe_s2d.py | — | ~482 |
+| 08:27 | Edited pcs-backend/tests/guard_matrix_common.py | removed 9 lines | ~8 |
+| 08:29 | Edited pcs-backend/tests/guard_matrix_common.py | expanded (+7 lines) | ~80 |
+| 08:29 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified test_ungranted_caller_gets_404() | ~132 |
+| 08:31 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 3→3 lines | ~48 |
+| 08:31 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified test_ungranted_caller_gets_404() | ~81 |
+| 08:31 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 2→4 lines | ~55 |
+| 08:32 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 4→2 lines | ~27 |
+| 08:32 | Edited pcs-backend/tests/guard_matrix_common.py | 2→2 lines | ~20 |
+| 08:32 | Edited pcs-backend/tests/guard_matrix_common.py | 2→2 lines | ~22 |
+| 08:32 | Edited pcs-backend/tests/guard_matrix_common.py | 2→2 lines | ~28 |
+| 08:33 | Edited pcs-backend/tests/guard_matrix_common.py | 2→2 lines | ~19 |
+| 08:33 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified test_ungranted_caller_gets_404() | ~150 |
+| 08:33 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 2→6 lines | ~82 |
+| 08:34 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | inline fix | ~25 |
+| 08:34 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified test_ungranted_caller_gets_404() | ~81 |
+| 08:34 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 12→8 lines | ~103 |
+| 08:34 | Edited pcs-backend/tests/guard_matrix_common.py | 8→7 lines | ~48 |
+| 08:35 | Edited pcs-backend/tests/guard_matrix_common.py | 2→3 lines | ~14 |
+| 09:01 | Edited docs/solutions/testing-issues/optional-query-record-id-and-put-zero-write-gap.md | "记录 id 放在 **query** 里且**可选" → "记录 id 放在 **query** 里且**可选" | ~23 |
+| 09:02 | Edited CHANGELOG.md | expanded (+61 lines) | ~755 |
+| 09:03 | Edited TODOS.md | expanded (+55 lines) | ~813 |
