@@ -29,6 +29,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import urlencode
 
 #: **兜底角色候选**（**不含** `SYSTEM_ADMIN`）。
 #:
@@ -63,6 +64,10 @@ class S2Spec:
         positive_status: 正向对照期望的状态码（`None` = 只要**非** 404）
         fixed_params: **固定**的路径参数（`{module}` = `PipingResult` 等）
         guard_code: **守卫**抛的 404 的业务错误码（`None` = 只断状态码）
+        query: **固定**的 query 参数（值不由种子决定）
+        query_from_seed: query 参数名 ⇒ 值取自**种子**（`workspace_id` 等）
+        body_from_seed: 请求体字段名 ⇒ 值取自**种子**（`project_id` 等）
+        zero_write: 「零写入」怎么断（`row` = 种子行快照不变 · `count` = **行数**不变）
     """
 
     method: str
@@ -80,6 +85,15 @@ class S2Spec:
     #: 守卫 404 的**业务错误码** ⇒ ⇒ ⇒ 负向断言可以断「404 **且**码是它」
     #: ⇒ ⇒ ⇒ 业务自己抛的 404（码不同）**混不进来** ⇒ ⇒ ⇒ 断言有牙。
     guard_code: str | None = None
+    #: **固定**的 query 参数（值不由种子决定 ⇒ 每次请求都一样）。
+    query: dict[str, str] = field(default_factory=dict)
+    #: query 参数名 ⇒ 值取自**种子**（`workspace_id` 等）⇒ ⇒ ⇒ 守卫判据在**工作区**上时用它。
+    query_from_seed: tuple[str, ...] = ()
+    #: 请求体字段名 ⇒ 值取自**种子**（`project_id` 等）。
+    body_from_seed: dict[str, str] = field(default_factory=dict)
+    #: 「零写入」的断法：`row` = 种子行的**全部列快照**不变（改现有行）；
+    #: `count` = 该表的**行数**不变（**新建**行 ⇒ 快照法看不见）。
+    zero_write: str = "row"
 
     @property
     def key(self) -> tuple[str, str]:
@@ -322,8 +336,136 @@ def _record_specs() -> list[S2Spec]:
     return out
 
 
+def _piping_specs() -> list[S2Spec]:
+    """⇒ ⇒ ⇒ **`records/piping` 族**（6 个端点）。
+
+    ⚠️ **这一族的守卫在「工作区」上**（不是记录上）：
+    `require_workspace_access_or_404(session, workspace=ws, …)`
+    ⇒ ⇒ ⇒ 项目 = **反查 `projects.workspace_id`** 得到的那个
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 授权**对工作区**，记录只是被工作区**圈定**。
+
+    ⇒ ⇒ ⇒ 断言形状与其它 record-scoped 端点**同**：
+    ① 种子 = workspace + project + **一行 `PipingResult`**（记录**真的在** ⇒ ⇒ ⇒
+    守卫若不存在 ⇒ 端点会 200 ⇒ ⇒ ⇒ 「无权 ⇒ 404」才不是恒真）
+    ② 无权 ⇒ 404（码 = `WORKSPACE_NOT_FOUND`）
+    ③ 有权 ⇒ 非守卫 404。
+
+    ⚠️ **`workspace_id` 是 query 参数**（`?workspace_id=…`）⇒ ⇒ ⇒ 要 `query_from_seed`。
+    ⚠️ **`POST /records/piping`（新建）** ⇒ ⇒ ⇒ 「零写入」不能断**种子行的快照**
+    （它不改种子行 ⇒ 快照法恒真 ⇒ ⇒ ⇒ 假绿）⇒ ⇒ ⇒ 改断**行数**（`zero_write="count"`）。
+    """
+    from app.models.calc import PipingResult
+
+    common: dict[str, Any] = {
+        "model": PipingResult,
+        "pk_attr": "pipe_id",
+        "fields": dict(PIPING_FIELDS),
+        # ⚠️ 守卫 404 的码 = `WORKSPACE_NOT_FOUND`（`WorkspaceNotFoundError`）
+        # ⇒ ⇒ ⇒ 与「记录不存在」的 `HTTP_404` **不同** ⇒ ⇒ ⇒ 码这一层能分辨。
+        "guard_code": "WORKSPACE_NOT_FOUND",
+    }
+    out: list[S2Spec] = [
+        S2Spec(
+            method="GET",
+            path="/records/piping",
+            param="",
+            query_from_seed=("workspace_id",),
+            **common,
+        ),
+        S2Spec(
+            method="GET",
+            path="/records/piping/{pipe_id}",
+            param="pipe_id",
+            query_from_seed=("workspace_id",),
+            **common,
+        ),
+        S2Spec(
+            method="POST",
+            path="/records/piping",
+            param="",
+            query_from_seed=("workspace_id",),
+            # ⚠️ **新建**端点 ⇒ 「零写入」断**行数**（快照法看不见新建行）。
+            body={"line_no": "P-S2C-NEW"},
+            body_from_seed={"project_id": "project_id"},
+            zero_write="count",
+            **common,
+        ),
+        S2Spec(
+            method="POST",
+            path="/records/piping/{pipe_id}/transition",
+            param="pipe_id",
+            query_from_seed=("workspace_id",),
+            # ⚠️ `DRAFT + SUBMIT_FOR_CHECK → IN_APPROVAL`（`ALLOWED_TRANSITIONS`）
+            # ⇒ ⇒ ⇒ 正向对照能拿到 200（而不是 409）。
+            body={"transition": "SUBMIT_FOR_CHECK", "reason": "s2c-transition"},
+            **common,
+        ),
+        S2Spec(
+            method="DELETE",
+            path="/records/piping/{pipe_id}",
+            param="pipe_id",
+            query_from_seed=("workspace_id",),
+            query={"reason": "s2c-obsolete"},
+            **common,
+        ),
+        S2Spec(
+            method="GET",
+            path="/records/piping/{pipe_id}/snapshots",
+            param="pipe_id",
+            query_from_seed=("workspace_id",),
+            **common,
+        ),
+    ]
+    return out
+
+
+def _change_impact_specs() -> list[S2Spec]:
+    """⇒ ⇒ ⇒ **`change-impact` 族**（3 个端点）。
+
+    ⚠️ **守卫码不可分辨** ⇒ ⇒ ⇒ 牙齿**全靠 ORM 种子**：
+    `change_impact._load_record` 抛 `HTTPException(404, "X not found")` ⇒ 码 `HTTP_404`
+    ⇒ ⇒ ⇒ 而守卫 `check_record_access_or_404(…, not_found_message=…)`
+    ⇒ ⇒ ⇒ **也是** `HTTPException(404)` ⇒ ⇒ ⇒ **同一个码**
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 而文案还被**故意**做成逐字同形（TODO-187b，防枚举）
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **码与文案都分不出** ⇒ ⇒ ⇒ ⇒ 只剩「记录**真的存在**」这一条。
+
+    ⚠️ `{record_type}` **只认 `PipingResult`**（端点里 `if record_type not in {"PipingResult"}`）。
+    """
+    from app.models.calc import PipingResult
+
+    common: dict[str, Any] = {
+        "model": PipingResult,
+        "pk_attr": "pipe_id",
+        "fields": dict(PIPING_FIELDS),
+        "fixed_params": {"record_type": "PipingResult"},
+        "guard_code": "HTTP_404",
+    }
+    out: list[S2Spec] = [
+        S2Spec(
+            method="POST",
+            path="/change-impact/{record_type}/{record_id}/confirm-recalc",
+            param="record_id",
+            **common,
+        ),
+        S2Spec(
+            method="POST",
+            path="/change-impact/{record_type}/{record_id}/confirm",
+            param="record_id",
+            **common,
+        ),
+        S2Spec(
+            method="POST",
+            path="/change-impact/{record_type}/{record_id}/manual-adjust",
+            param="record_id",
+            body={"decision": "NO_CHANGE", "reason": "s2c-manual"},
+            **common,
+        ),
+    ]
+    return out
+
+
 #: **S2 种子规格表**（模块级 ⇒ ⇒ ⇒ 两边都能 import）。
-S2_SPECS: list[S2Spec] = _specs() + _record_specs()
+S2_SPECS: list[S2Spec] = _specs() + _record_specs() + _piping_specs() + _change_impact_specs()
 
 
 #: **S2 已覆盖的端点** ⇒ ⇒ ⇒ S1 的「剩余台账」会把它**减掉**。
@@ -379,14 +521,47 @@ def user_id_of(method: str, path: str) -> uuid.UUID:
     return uuid.uuid5(uuid.NAMESPACE_DNS, token_subject(method, path))
 
 
-def build_url(spec: S2Spec, pk: uuid.UUID) -> str:
-    """⇒ ⇒ ⇒ 完整 URL（主键占位符 + **固定**占位符都替换掉）。
+def build_url(
+    spec: S2Spec,
+    pk: uuid.UUID,
+    seeded: dict[str, uuid.UUID] | None = None,
+) -> str:
+    """⇒ ⇒ ⇒ 完整 URL（主键占位符 + **固定**占位符 + **query** 都替换掉）。
 
     ⚠️ `{module}` 这类**固定**占位符（`PipingResult`）**不随种子变**
     ⇒ ⇒ ⇒ 必须由 `spec.fixed_params` 提供 ⇒ ⇒ ⇒ 否则 URL 里会留下
     ⇒ ⇒ ⇒ 花括号 ⇒ ⇒ ⇒ FastAPI 直接 422 ⇒ ⇒ ⇒ 断言看起来「绿」其实没打到守卫。
+
+    ⚠️ `query_from_seed` 里的参数（`workspace_id`）**必须**真的填上
+    ⇒ ⇒ ⇒ 否则 FastAPI 422（`workspace_id` 是**必填** query）⇒ ⇒ ⇒ 断言同样假绿。
     """
     url = spec.path.replace("{" + spec.param + "}", str(pk))
     for name, value in spec.fixed_params.items():
         url = url.replace("{" + name + "}", value)
+    query: dict[str, str] = dict(spec.query)
+    for name in spec.query_from_seed:
+        if seeded is None or name not in seeded:
+            raise KeyError(f"{spec.method} {spec.path} 缺种子值 {name}")
+        query[name] = str(seeded[name])
+    if query:
+        url = f"{url}?{urlencode(query)}"
     return "/api/v1" + url
+
+
+def build_body(
+    spec: S2Spec, seeded: dict[str, uuid.UUID] | None = None
+) -> dict[str, Any] | None:
+    """⇒ ⇒ ⇒ 请求体（**种子派生**的字段填进去）。
+
+    ⚠️ `POST /records/piping` 的 `payload["project_id"]` **必须**等于
+    **工作区实际挂的项目** ⇒ ⇒ ⇒ 否则端点抛 400（请求自相矛盾）⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ 正向对照会**假红**（看着像守卫坏了）⇒ ⇒ ⇒ 所以从种子取。
+    """
+    if spec.body is None:
+        return None
+    body: dict[str, Any] = dict(spec.body)
+    for body_field, seed_key in spec.body_from_seed.items():
+        if seeded is None or seed_key not in seeded:
+            raise KeyError(f"{spec.method} {spec.path} 缺种子值 {seed_key}")
+        body[body_field] = str(seeded[seed_key])
+    return body
