@@ -1145,6 +1145,66 @@ M7「拿掉兜底角色里的 `REVIEWER` / `APPROVER`」⇒ **2 红**（角色�
 `deliverables` 8 · `cost-est` 4 · `imports` 3 · `report` 3 · `flash` 3 ·
 `workspaces` 2 · `sep-equip` 1 · `workflow-progress` 1 · `equipment-list` 1。
 
+### ⚠️ 2026-12-09 · 批 S2e（**第五部分 · 收尾**）—— 最后 25 个 record-scoped 端点
+
+**本批无工具改动**（守卫端点仍 **186**）⇒ ⇒ ⇒ 只是**补 25 条断言** ⇒ ⇒ ⇒
+S2 已覆盖 **54 → 79** · S2 剩余台账 **26 → 1** ⇒ ⇒ ⇒
+**186 = 106（S1）+ 1（S2 剩余）+ 79（S2 已覆盖）** ⇒ ⇒ ⇒ **无一遗漏**。
+
+⚠️ 剩下那 **1** 条是 `PATCH /workspaces/{workspace_id}/archive` ⇒ ⇒ ⇒ **显式豁免**
+（`GUARD_EXEMPTIONS`，带可复核理由）⇒ ⇒ ⇒ 理由：角色闸要 `SYSTEM_ADMIN`
+⇒ ⇒ ⇒ 而管理员 **bypass** 项目守卫 ⇒ ⇒ ⇒ 「无权 ⇒ 404」**永远造不出来**。
+
+**交付**：
+
+| 文件 | 作用 |
+|---|---|
+| `tests/guard_matrix_spec.py`（**新** · 框架件）| `S2Spec` + `S2AuxSeed` + 种子/URL/请求体构造器（`prepare` 钩子 · `pre_seeds`/`post_seeds`/`main_refs` · `pk_from_workspace`）|
+| `tests/guard_matrix_s2e_specs.py`（**新**）| 批 S2e 的 **25** 条规格（9 组端点）|
+| `tests/api/v1/test_guard_matrix_s2.py`（改）| `_seed` 支持三种主记录形态 + aux 链；「零写入」改**按写面**断（GET 也断）|
+| `tests/api/v1/test_guard_matrix_strict.py`（改）| 豁免清单 + 新棘轮 `test_s2_ledger_only_holds_exempted_endpoints` |
+
+**本批新增覆盖的 25 个端点**：
+`deliverables` 8 · `cost-est` 4 · `imports` 3 · `report` 3 · `flash` 3 ·
+`sep-equip` 1 · `workflow-progress` 1 · `workspaces` 1（GET）· `equipment-list` 1。
+
+**三个新坑（本批踩出来的）**：
+
+1. **主记录不总是「一条 ORM 行」** ⇒ ⇒ ⇒ `Stream`（要 `StreamService.create`
+   才有可计算的组分/状态点 ⇒ 直造被输入校验拒 ⇒ **正向对照假红**）·
+   `ReportFile`（`/download` 要**磁盘上真有**那个文件）⇒ ⇒ ⇒ 框架补 `prepare` 钩子
+   （**返回那一行** = 接管主记录；**返回 `None`** = 只做副作用）。
+2. **一条端点要别的记录做种子 ⇒ 是一条链** ⇒ ⇒ ⇒ `Deliverable.matrix_id`
+   **NOT NULL + FK** ⇒ ⇒ ⇒ 须先造 `SignatureMatrix` ⇒ ⇒ ⇒ `issue` 还要
+   `ProjectSignatureMatrixBinding`（否则 `_assert_matrix_bound` ⇒ 409）
+   ⇒ ⇒ ⇒ **「矩阵存在」≠「矩阵绑在这个项目上」** ⇒ ⇒ ⇒ 框架补
+   `pre_seeds` / `post_seeds` / `main_refs`。
+3. **有一类端点的守卫永远触发不了** ⇒ ⇒ ⇒ `PATCH /workspaces/{id}/archive`
+   角色闸要 `SYSTEM_ADMIN` ⇒ ⇒ ⇒ 管理员 **bypass** 项目守卫 ⇒ ⇒ ⇒
+   ⇒ ⇒ ⇒ 「无权 ⇒ 404」**永远造不出来** ⇒ ⇒ ⇒ ⇒ ⇒ **显式豁免 + 理由**
+   ⇒ ⇒ ⇒ 并加**新棘轮**：S2 台账里剩下的**必须**是显式豁免的那些。
+
+⚠️ **附带一条**：**「零写入」的断法不再按 HTTP 方法枚举**（原来漏了 `GET`）
+⇒ ⇒ ⇒ 改成按**写面**（`row` / `count` / `row+count` + `zero_write_model`）
+⇒ ⇒ ⇒ `GET /workspaces/{id}`（守卫**之后**才写 `last_accessed_at`）的写序**也管得到**。
+
+**变异自证 8 处**（全部实测红 ⇒ 还原复跑 **161 passed + 182 passed / 40 skipped**）：
+M1「删掉一条规格（`POST /flash/dew`）」⇒ 覆盖 + 台账棘轮**2 红** ·
+M2「给无权调用者也授权」⇒ 负向**79 红** ·
+M3「撤掉正向对照的授权」⇒ 正向**79 红** ·
+M4「flash 族 `guard_code` 从 `SIM_STREAM_NOT_FOUND` 改成 `HTTP_404`」⇒ **3 红** ·
+M5a「让零写入的**快照**判据吃到一次真写」⇒ **78 红**（含 GET 族）·
+M5b「让零写入的**行数**判据吃到一次真新建」⇒ **13 红** ·
+M6「拿掉兜底角色里的 `REVIEWER`/`APPROVER`」⇒ **3 红** ·
+M7「把豁免清单的键改掉」⇒ **1 红**。
+
+**解法文档**：`docs/solutions/testing-issues/record-scoped-seed-shapes-and-guard-exemptions.md`
+
+⚠️ **本条（TODO-128）仍开着** —— 已覆盖 **106 + 79 = 185 / 186**
+⇒ ⇒ ⇒ 余 **1** 条 = 显式豁免的 `PATCH /workspaces/{workspace_id}/archive`
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **矩阵面已闭** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 余下的是**工具面**的债
+（审计工具看不见跨模块 service 层守卫 ⇒ TODO-273）。
+
 ## TODO-129: 物流面**之外**的模块守卫覆盖审计 🟡
 
 **现状**（2026-11-09 · P9B-4 紧急批次只扫了物流面）：
