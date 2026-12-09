@@ -252,3 +252,93 @@ async def test_cv_calculate_standard_profile_code_default(
     r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 201, r.text
     assert r.json()["standard_profile_code"] == "IEC_60534"
+
+
+# ============================================================================
+# 5. 缺省必填计算输入 ⇒ **422**（不是 500）—— TODO-272
+# ============================================================================
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("missing", "expect_in_message"),
+    [
+        ("SG", "SG"),
+        ("dP_bar", "dP_bar"),
+    ],
+)
+async def test_cv_calculate_missing_required_input_is_422(
+    client, source_stream, project_id, user_id, workspace_id, missing, expect_in_message
+):
+    """⚠️ **缺省 LIQUID 必填输入 ⇒ 422**（**不是 500**）—— TODO-272。
+
+    ## 缺陷（批 S1 实测）
+
+    请求体里 `SG` / `dP_bar` 是**可空**的 ⇒ ⇒ ⇒ 缺省时 `cv_engine` 拿 `None`
+    参与数值比较（`None <= 0`）⇒ ⇒ ⇒ **TypeError ⇒ ⇒ ⇒ 500**（本该 422）。
+
+    ## 为什么以前没被抓到
+
+    现有 `cv` 用例**都**传了这两个字段 ⇒ ⇒ ⇒ 缺省路径**无人走**。
+
+    ## 断言要点
+
+    - 状态码 **422**（不是 5xx）；
+    - 信封 `code == "CV_INVALID_INPUT"`（**不是** `HTTP_422` + dict 的 repr）；
+    - 消息里**点名**缺哪个字段（用户可读）；
+    - **不含 traceback 形状**（不许泄漏内部细节）。
+    """
+    body = _liquid_body(project_id, workspace_id, source_stream.stream_id)
+    del body[missing]
+
+    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    assert r.status_code == 422, r.text
+    payload = r.json()
+    assert payload["code"] == "CV_INVALID_INPUT", payload
+    assert expect_in_message in payload["message"], payload
+    # 不泄漏内部细节
+    assert "Traceback" not in payload["message"], payload
+    assert "NoneType" not in payload["message"], payload
+    # 不是 HTTP_422（那是「没落进业务信封」的形状）
+    assert payload["code"] != "HTTP_422", payload
+
+
+@pytest.mark.asyncio
+async def test_cv_calculate_explicit_null_required_input_is_422(
+    client, source_stream, project_id, user_id, workspace_id
+):
+    """⚠️ **显式 `null`** 的必填输入 ⇒ 同样 **422**（TODO-272 的第二只鞋）。
+
+    ⚠️ **「显式 null」与「不传」在 `model_dump()` 里都是 `None`**
+    ⇒ ⇒ ⇒ 引擎里 `kwargs.get(name, default)` 的 default **取不到**
+    ⇒ ⇒ ⇒ 显式 null ⇒ `None <= 0` ⇒ ⇒ ⇒ **TypeError ⇒ 500**。
+    """
+    body = _liquid_body(project_id, workspace_id, source_stream.stream_id)
+    body["SG"] = None
+
+    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    assert r.status_code == 422, r.text
+    assert r.json()["code"] == "CV_INVALID_INPUT", r.json()
+
+
+@pytest.mark.asyncio
+async def test_cv_calculate_explicit_null_optionals_do_not_crash(
+    client, source_stream, project_id, user_id, workspace_id
+):
+    """⚠️ **显式 `null`** 的**可选**输入 ⇒ 回落引擎默认值（**不是 500**）。
+
+    `FL` / `FF` / `Pv` / `Pc` 在契约里可空 ⇒ ⇒ ⇒ 显式 null **不得**让引擎
+    拿 `None` 参与比较（`float(None)` / `None <= 0`）⇒ ⇒ ⇒ **TypeError ⇒ 500**。
+
+    ⇒ ⇒ ⇒ 「显式 null」与「不传」**同义** ⇒ ⇒ ⇒ 回落引擎既有默认值
+    （`FL=0.9` / `FF=0.96` / `Pv=0.0` / `Pc=1.0e9`）⇒ ⇒ ⇒ 端点照常 **201**。
+    """
+    body = _liquid_body(project_id, workspace_id, source_stream.stream_id)
+    for field in ("FL", "FF", "Pv", "Pc"):
+        body[field] = None
+
+    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    assert r.status_code == 201, r.text
+    payload = r.json()
+    assert payload["Cv_calculated"] > 0, payload
+
