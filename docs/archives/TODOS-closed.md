@@ -7001,3 +7001,62 @@ L/G=1.0 ⇒ KaV/L ≈ 0.9811）。
 
 **⚠️ 遗留（**不阻塞本条**）**：`merkel_integral` 的**落库路径**仍未接线
 （页面只算不落库）⇒ ⇒ ⇒ 冷塔结果页的积分字段**仍是手填** ⇒ **另开条目跟进**。
+
+---
+
+### TODO-272: `POST /cv/calculate` 对**缺省** `SG` / `dP_bar` 抛 `TypeError` ⇒ ⇒ ⇒ **500** 🟡
+
+**来源**：2026-12-09 · 批 S1 的守卫矩阵**正向对照**探测时撞到（`cv_engine.py:107`）。
+
+**现状（实测）**：守卫矩阵要发一个「最小合法请求」⇒ ⇒ ⇒ `cv/calculate` 的
+请求体里 `SG` / `dP_bar` 是**可选**的 ⇒ ⇒ ⇒ 缺省时 `cv_engine` 直接
+`TypeError` ⇒ ⇒ ⇒ 端点 **500**（不是 422）。
+
+⚠️ **为什么它没被现有测试抓到**：现有 `cv` 测试**都**传了这两个字段
+⇒ ⇒ ⇒ 缺省路径**无人走** ⇒ ⇒ ⇒ 「500」是**真缺陷**而不是测试造错。
+
+**要做的**：① `cv_engine` 对缺省 `SG` / `dP_bar` 给出**用户可读的 422**
+（带字段名与缺省含义）⇒ 而不是 `TypeError` ⇒ 500；
+② 补一条**缺省用例**（端到端 ⇒ 断言 422 且**不含** traceback 形状）；
+③ 复核其它**纯计算**端点有没有同族（缺省 ⇒ 500）——
+矩阵的 `DEFERRED_POSITIVE` 里**还有**若干条同族待查。
+
+**归属**：独立小批（**不动**守卫矩阵的实现）
+
+**✅ 已闭（2026-12-09 · 批 S2f）**
+
+**根因（两层 · 缺一不可）**：
+① `req.model_dump()` 把「**显式 `null`**」与「**不传**」**都**变成 `None`
+⇒ ⇒ ⇒ `kwargs.get(name, default)` 的 `default` **取不到**（键存在，值是 `None`）
+⇒ ⇒ ⇒ **必填校验被绕过** ⇒ ⇒ ⇒ `None <= 0` ⇒ ⇒ ⇒ **TypeError ⇒ 500**；
+② 端点用 `HTTPException(422, detail={...})` ⇒ ⇒ ⇒ 全局 handler 渲染成
+`code="HTTP_422"` + `message=str(exc.detail)` ⇒ ⇒ ⇒ 用户看到 **dict 的 repr**。
+
+**落地**：
+
+| 项 | 内容 |
+|---|---|
+| 引擎 | `app/services/cv/cv_engine.py` ⇒ 新增 **`_num(kwargs, name, default, *, phase, hint)`** 三态取值：有值 ⇒ 原值；缺省 / 显式 `null` 且有 `default` ⇒ ⇒ ⇒ 回落 `default`（**与「不传」逐字同义** ⇒ 老调用方零影响）；缺省 / 显式 `null` 且 **`default is None`**（= 契约必填）⇒ ⇒ ⇒ 抛 `ValueError` ⇒ ⇒ ⇒ 消息点名**字段名**与**缺省含义** ⇒ ⇒ ⇒ LIQUID 的 `SG` / `dP_bar` 走必填判据 ⇒ ⇒ ⇒ **缺省 ⇒ 422**（而不是「用默认值接着算」⇒ 那会算出**物理上无意义**的结果）⇒ ⇒ ⇒ `_compute_flash_correction` 里同样的 `float(None)` 一并改走 `_num` |
+| 端点 | `app/api/v1/cv.py` ⇒ `HTTPException(422, detail={...})` ⇒ ⇒ ⇒ **`PcsError(code="CV_INVALID_INPUT", status=422)`** ⇒ ⇒ ⇒ 信封 `{code: "CV_INVALID_INPUT", message: <可读中文>}`（bug-058 先例：业务错误不许用 `HTTPException`）|
+| 测试 | `tests/api/v1/test_cv_api.py` ⇒ 补 **4 例**（缺 `SG` ⇒ 422 · 缺 `dP_bar` ⇒ 422 · 显式 `null` 必填 ⇒ 422 · 显式 `null` 可选 ⇒ **201** 不崩）⇒ ⇒ ⇒ 断言信封 `code` + 消息**点名字段** + **不含** `Traceback` / `NoneType` |
+| 同族普查 | `tests/api/v1/test_compute_endpoints_no_5xx.py`（**新棘轮**）⇒ 把守卫矩阵里**全部纯计算类端点**（POST + 路径命中 `calculate/sizing/design/generate/validate/tip/estimate/summary/aggregate`）用**最小请求体**打一遍 ⇒ ⇒ ⇒ 断言**无一** ≥500 ⇒ ⇒ ⇒ **唯一例外** `POST /report/generate` 的 **503 `REPORT_QUEUE_UNAVAILABLE`**（队列未启动 ⇒ 设计上的 503）⇒ ⇒ ⇒ 已登记 `ALLOWED_5XX`（**带理由**）⇒ ⇒ ⇒ **其它纯计算端点无同族缺陷** |
+
+**变异自证（4 处 · 全部实测变红后还原复绿）**：
+① 引擎 `_num` 对「必填且缺省」**回落 `default`**（= 恢复旧行为）⇒ **4 红** ·
+② 端点**不再兜** `ValueError` ⇒ **4 红** ·
+③ 错误码改 `HTTP_422` ⇒ **3 红** ·
+④ 5xx 棘轮的**关键字表改空** ⇒ **1 红**（自检断言）。
+
+⚠️ **④ 的意义**：把关键字表改空后**主棘轮仍然绿**（它只是**什么都没测**）
+⇒ ⇒ ⇒ 所以必须另配一条「**集合非空**」自检 ⇒ ⇒ ⇒
+**「一条棘轮可能整体失效而自己不知道」** ⇒ ⇒ ⇒ 自检断言是**必须**的。
+
+**⚠️ 附带查清（非缺陷）**：`POST /psychro/saturation-water-content/calculate`
+在越界温压下返回 **200 + `null` 结果字段** ⇒ ⇒ ⇒ 那是 **NaN** 经 JSON 序列化
+⇒ ⇒ ⇒ **SPEC §3.2.5「不抛错」约定** + 响应带 `warning_message`
+⇒ ⇒ ⇒ **不是**「缺省 ⇒ 静默 null」缺陷 ⇒ ⇒ ⇒ 不登记 TODO。
+
+**⚠️ 遗留（本批只登记）**：`GAS` / `TWO_PHASE` 相态经 API **不可用**
+（契约 `CvCalculateRequest` **没有** `Q_Nm3h` 等气体字段，`extra='forbid'` ⇒ 传不进去）
+⇒ ⇒ ⇒ 恒 **422** ⇒ ⇒ ⇒ 契约变更 ⇒ ⇒ ⇒ **另开 `TODO-274`**。
+

@@ -5756,3 +5756,19 @@
 | 10:14 | Edited pcs-backend/tests/guard_matrix_s2e_specs.py | 4→5 lines | ~53 |
 | 10:25 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified test_s2_ledger_only_holds_exempted_endpoints() | ~176 |
 | 10:26 | Edited pcs-backend/tests/guard_matrix_s2e_specs.py | 2→2 lines | ~27 |
+| 10:47 | Created pcs-backend/tests/api/v1/test_zz_probe_cv.py | — | ~808 |
+| 10:50 | Edited pcs-backend/app/services/cv/cv_engine.py | modified _num() | ~424 |
+| 10:50 | Edited pcs-backend/app/services/cv/cv_engine.py | expanded (+7 lines) | ~215 |
+| 10:50 | Edited pcs-backend/app/services/cv/cv_engine.py | get() → _num() | ~126 |
+| 10:50 | Edited pcs-backend/app/services/cv/cv_engine.py | get() → _num() | ~72 |
+| 10:50 | Edited pcs-backend/app/services/cv/cv_engine.py | expanded (+9 lines) | ~217 |
+| 10:50 | Edited pcs-backend/app/api/v1/cv.py | HTTPException() → PcsError() | ~154 |
+| 10:50 | Edited pcs-backend/app/api/v1/cv.py | added 1 import(s) | ~86 |
+| 10:50 | Created pcs-backend/tests/api/v1/test_zz_probe_cv.py | — | ~924 |
+| 10:51 | Created pcs-backend/tests/api/v1/test_zz_probe_500.py | — | ~300 |
+| 10:51 | Edited pcs-backend/tests/api/v1/test_zz_probe_500.py | expanded (+6 lines) | ~154 |
+| 10:52 | Edited pcs-backend/tests/api/v1/test_cv_api.py | modified test_cv_calculate_standard_profile_code_default() | ~1062 |
+| 10:53 | Created pcs-backend/tests/api/v1/test_compute_endpoints_no_5xx.py | — | ~808 |
+| 10:58 | Created docs/solutions/testing-issues/explicit-null-and-absent-are-the-same-shape.md | — | ~1026 |
+| 11:02 | Edited docs/solutions/testing-issues/explicit-null-and-absent-are-the-same-shape.md | expanded (+13 lines) | ~330 |
+| 11:35 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2f.md | — | ~1807 |
