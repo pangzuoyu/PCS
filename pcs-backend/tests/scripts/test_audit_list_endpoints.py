@@ -57,6 +57,14 @@ def api_dir(tmp_path: Path) -> Path:
     return tmp_path
 
 
+@pytest.fixture()
+def services_dir(tmp_path: Path) -> Path:
+    """⚠️ **服务层目录**（批 S2g 新增）⇒ ⇒ 跨模块解析的第二个来源。"""
+    d = tmp_path / "services"
+    d.mkdir()
+    return d
+
+
 def test_paths_carry_the_router_prefix(api_dir: Path) -> None:
     """⚠️ **前缀必须带上** —— 少了它，端点表里的路径对不上真实路径。"""
     rows = enumerate_endpoints(api_dir)
@@ -570,23 +578,20 @@ async def cross_plain(x: str):
     )
 
 
-def test_only_api_v1_imports_are_resolved(api_dir: Path) -> None:
-    """⚠️ **只认 `app.api.v1.*` 的 import**（别处 import 来的同名函数不算）。
+def test_imports_outside_the_two_known_packages_are_not_resolved(api_dir: Path) -> None:
+    """⚠️ **只认 `app.api.v1.*` 与 `app.services.*`**（别处 import 来的同名函数不算）。
 
-    ⇒ ⇒ 否则 `from app.services.x import guard_helper` 会被拿去
-    ⇒ ⇒ ⇒ 和 api 目录里**碰巧同名**的函数配对 ⇒ ⇒ ⇒ 认错人。
+    ⇒ ⇒ ⇒ `app.services.*` 在批 S2g **已被纳入**（TODO-273 的正题）
+    ⇒ ⇒ ⇒ 但**别处**（`app.models.*` · `app.core.*` …）仍不解析
+    ⇒ ⇒ ⇒ 否则会拿**别的包的同名函数**去配对 ⇒ ⇒ ⇒ 认错人。
+
+    ⚠️ **口径变了但结论没变** ⇒ ⇒ ⇒ 判据从「包前缀白名单」改成
+    ⇒ ⇒ ⇒ 「**按模块自己的路径**解析」⇒ ⇒ ⇒ 每个 import 都回到它自己的模块
+    ⇒ ⇒ ⇒ **认错人不再可能** ⇒ ⇒ ⇒ 服务层才被安全纳入。
     """
-    (api_dir / "helper_mod.py").write_text(
-        '''
-async def _load_record(record_id: str):
-    check_record_access_or_404(record_id)
-    return {}
-''',
-        encoding="utf-8",
-    )
     (api_dir / "caller_mod.py").write_text(
         '''
-from app.services.something import _load_record
+from app.models.something import _load_record
 
 
 @router.get("/outside")
@@ -598,8 +603,178 @@ async def outside(record_id: str):
     )
     by_func = {r["func"]: r for r in enumerate_endpoints(api_dir)}
     assert by_func["outside"]["state"] == "none", (
-        "非 `app.api.v1.*` 的 import 被拿去配对了 ⇒ ⇒ 会认错人"
+        "白名单外的 import 被拿去配对了 ⇒ ⇒ 会认错人"
     )
+
+
+# ---------------------------------------------------------------------------
+# ⚠️ **2026-12-09 · 批 S2g（TODO-273）** —— 审计工具的**三条新盲区**
+# ---------------------------------------------------------------------------
+
+
+def test_service_layer_predicate_counts_as_project_authorization() -> None:
+    """⚠️⚠️ **服务层的项目归属谓词**也是项目授权闸（批 S2g · TODO-273）。
+
+    ⇒ ⇒ `has_project_access`（`app/services/user_project_service.py`）
+    ⇒ ⇒ ⇒ 物流面（bug-2142 的修复）· `lineage` · `equip_list` ·
+    ⇒ ⇒ ⇒ `stream_batch_service` **都用它判项目归属**
+    ⇒ ⇒ ⇒ 此前**没登记** ⇒ ⇒ ⇒ 连**同模块**的调用都认不出
+    ⇒ ⇒ ⇒ ⇒ 端点被误判 `role_only` ⇒ ⇒ ⇒ ⇒ **掉出守卫台账**
+    ⇒ ⇒ ⇒ ⇒ ⇒ 等于「有守卫却从没被测过」。
+
+    ⚠️ 它是**谓词**（回 bool）不是抛错器 ⇒ ⇒ 抛 404 是**调用方**的活
+    ⇒ ⇒ ⇒ 但「这个端点判了项目归属」这件事**成立** ⇒ ⇒ ⇒ 归 `authz`。
+    """
+    assert classify(["has_project_access"]) == "authz"
+
+
+def test_guard_in_a_service_layer_module_is_found(
+    api_dir: Path, services_dir: Path
+) -> None:
+    """⚠️⚠️ **服务层模块**里的守卫也算（批 S2g · TODO-273 的正题）。
+
+    ⇒ ⇒ 批 S2b 修的是 **api 层**跨模块 ⇒ ⇒ ⇒ **service 层**盲区仍在
+    ⇒ ⇒ ⇒ 工具把**有守卫**的端点判成 `role_only` / `none`
+    ⇒ ⇒ ⇒ ⇒ 它们**不在任何台账里** ⇒ ⇒ ⇒ 「有守卫却从没被测过」。
+
+    ⇒ ⇒ 真实形状：`stream_batch.py` 用
+    ⇒ ⇒ ⇒ `from app.services.stream_batch_service import …`
+    ⇒ ⇒ ⇒ 而服务层里调的是 `has_project_access`。
+    """
+    (services_dir / "demo_svc.py").write_text(
+        '''
+async def check_access(project_id: str):
+    has_project_access(project_id)
+    return {}
+''',
+        encoding="utf-8",
+    )
+    (api_dir / "caller_mod.py").write_text(
+        '''
+from app.services.demo_svc import check_access
+
+
+@router.get("/svc")
+async def svc(project_id: str):
+    await check_access(project_id)
+    return {}
+''',
+        encoding="utf-8",
+    )
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir, services_dir)}
+    row = by_func["svc"]
+    assert row["state"] == "authz", (
+        f"服务层模块里的守卫没认出来（state={row['state']}）⇒ ⇒ 假阴性"
+    )
+    assert "has_project_access" in row["cross_module_guards"], (
+        "服务层的守卫没被记进 `cross_module_guards` ⇒ ⇒ 审计者看不出它来自服务层"
+    )
+
+
+def test_guard_in_a_class_method_is_found(api_dir: Path, services_dir: Path) -> None:
+    """⚠️⚠️ **类的方法**里的守卫也算（批 S2g · TODO-273）。
+
+    ⇒ ⇒ 守卫常常在**类的方法**里 ⇒ ⇒ ⇒ `report_builder.py` 调
+    ⇒ ⇒ ⇒ `DefinitionService(db).publish(...)` ⇒ ⇒ ⇒ 而 `publish` 里的
+    ⇒ ⇒ ⇒ `require_project_access_or_404` ⇒ ⇒ ⇒ **模块级函数表里根本没有它**
+    ⇒ ⇒ ⇒ 看不见 ⇒ ⇒ ⇒ 假阴性 ⇒ ⇒ ⇒ 「有守卫却从没被测过」。
+    """
+    (services_dir / "demo_cls.py").write_text(
+        '''
+class DefinitionService:
+    async def publish(self, def_id: str):
+        require_project_access_or_404(def_id)
+        return {}
+''',
+        encoding="utf-8",
+    )
+    (api_dir / "caller_mod.py").write_text(
+        '''
+from app.services.demo_cls import DefinitionService
+
+
+@router.post("/publish")
+async def publish(db, def_id: str):
+    svc = DefinitionService(db)
+    await svc.publish(def_id)
+    return {}
+''',
+        encoding="utf-8",
+    )
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir, services_dir)}
+    row = by_func["publish"]
+    assert row["state"] == "authz", (
+        f"类方法里的守卫没认出来（state={row['state']}）⇒ ⇒ 假阴性"
+    )
+    assert "require_project_access_or_404" in row["cross_module_guards"], (
+        "类方法里的守卫没被记进 `cross_module_guards`"
+    )
+
+
+def test_class_method_resolution_does_not_invent_guards(
+    api_dir: Path, services_dir: Path
+) -> None:
+    """⚠️ **类方法解析不许凭空造守卫**（与本地/跨模块解析同一口径）。
+
+    ⇒ ⇒ 类里若**没有**守卫 ⇒ ⇒ ⇒ 端点仍是「无守卫」⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ 否则「无守卫」端点全被翻成 `authz` ⇒ ⇒ ⇒ **假阳性**。
+    """
+    (services_dir / "demo_cls.py").write_text(
+        '''
+class PlainService:
+    async def run(self, x: str):
+        return await db.execute(x)
+''',
+        encoding="utf-8",
+    )
+    (api_dir / "caller_mod.py").write_text(
+        '''
+from app.services.demo_cls import PlainService
+
+
+@router.post("/plain")
+async def plain(db, x: str):
+    svc = PlainService(db)
+    await svc.run(x)
+    return {}
+''',
+        encoding="utf-8",
+    )
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir, services_dir)}
+    assert by_func["plain"]["state"] == "none", (
+        "类方法里不含守卫 ⇒ ⇒ 不许翻成 authz"
+    )
+
+
+def test_stream_batch_module_is_reported_as_authorized() -> None:
+    """⚠️⚠️ **真模块回归**：`stream_batch` 的端点**有**项目守卫。
+
+    ⇒ ⇒ 它的守卫在**服务层**（`has_project_access`）⇒ ⇒ ⇒ 修之前
+    ⇒ ⇒ ⇒ 被判成 `role_only` ⇒ ⇒ ⇒ **掉出守卫台账**
+    ⇒ ⇒ ⇒ ⇒ 等于「有守卫却从没被测过」（批 S2g 修的**真覆盖洞**）。
+    """
+    rows = [r for r in enumerate_endpoints() if r["module"] == "stream_batch"]
+    assert rows, "stream_batch 模块没被枚举到"
+    not_authz = [(r["func"], r["state"]) for r in rows if r["state"] != "authz"]
+    assert not not_authz, f"stream_batch 里有端点没被认成 authz：{not_authz}"
+
+
+def test_report_builder_review_endpoints_are_reported_as_authorized() -> None:
+    """⚠️⚠️ **真模块回归**：`report_builder` 的**审核两件套**有项目守卫。
+
+    ⇒ ⇒ 守卫在**服务层的类方法**里（`DefinitionService.publish` / `.reject`）
+    ⇒ ⇒ ⇒ 修之前被判成 `role_only` ⇒ ⇒ ⇒ **掉出守卫台账**。
+    """
+    rows = [
+        r
+        for r in enumerate_endpoints()
+        if r["module"] == "report_builder"
+        and r["method"] == "POST"
+        and r["path"].endswith(("/publish", "/reject"))
+    ]
+    assert len(rows) == 2, f"report_builder 的审核两件套没枚举全：{[(r['path']) for r in rows]}"
+    not_authz = [(r["func"], r["state"]) for r in rows if r["state"] != "authz"]
+    assert not not_authz, f"report_builder 的审核两件套没被认成 authz：{not_authz}"
 
 
 def test_record_edits_module_is_reported_as_authorized() -> None:

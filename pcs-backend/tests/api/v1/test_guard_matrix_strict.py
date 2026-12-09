@@ -805,28 +805,40 @@ def test_no_guarded_endpoint_is_silently_dropped() -> None:
 #:
 #: ⚠️ 这些端点**不是没被审**（台账 + `strict_client` 断言都在）
 #: ⇒ ⇒ ⇒ 只是**不进 404 守卫矩阵**（矩阵的判据是端点体里能看见守卫调用）。
+#:
+#: ⚠️ **批 S2g**：`publish` / `reject` **从这份差集里出去了**
+#: ⇒ ⇒ ⇒ 审计工具修好「**类方法**里的守卫」盲区后 ⇒ ⇒ ⇒ 它们**看得见了**
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **必须**进矩阵（批 S2g 的 `report-builder` 族 **2** 条）
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 留着 ⇒ ⇒ ⇒ ⇒ 这份差集会**静默过期**
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 且自证用例
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ `test_ledger_only_endpoints_really_have_no_endpoint_level_guard`
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 会**打脸**（它断言差集里的端点**不是** `authz`）。
+#:
+#: ⚠️⚠️ **键改成 `METHOD /path`**（批 S2g）—— **路径不够用了**：
+#: ⇒ ⇒ ⇒ `POST /report-builder/definitions` 现在**看得见守卫** ⇒ ⇒ ⇒ 进了 S1 矩阵
+#: ⇒ ⇒ ⇒ 而 `GET /report-builder/definitions`（**列表**）**仍然**是 role_only
+#: ⇒ ⇒ ⇒ ⇒ **同一个路径 · 两个方法 · 两个结论**
+#: ⇒ ⇒ ⇒ ⇒ 只按路径记账 ⇒ ⇒ ⇒ ⇒ **`GET` 那条被 `POST` 连坐**
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **假绿**（差集会以为自己退出了）。
 LEDGER_ONLY_ENDPOINTS: dict[str, str] = {
-    "/api/v1/report-builder/definitions": (
+    "GET /api/v1/report-builder/definitions": (
         "列表端点 · 按项目**过滤**（不是 404 守卫）⇒ ⇒ 守卫在 service 层"
     ),
-    "/api/v1/report-builder/definitions/pending-review": (
+    "GET /api/v1/report-builder/definitions/pending-review": (
         "队列端点 · 按项目 + 角色**过滤** ⇒ ⇒ 守卫在 service 层"
-    ),
-    "/api/v1/report-builder/definitions/{def_id}/publish": (
-        "守卫在 `definition_service.publish` 里（service 层跨模块）"
-        " ⇒ ⇒ 审计工具只解析**本地** helper ⇒ ⇒ 看不见"
-    ),
-    "/api/v1/report-builder/definitions/{def_id}/reject": (
-        "守卫在 `definition_service.reject` 里（service 层跨模块）"
-        " ⇒ ⇒ 同上"
     ),
 }
 
 
+def _ledger_only_paths() -> set[str]:
+    """差集清单里的**路径**（去掉方法前缀）⇒ ⇒ 供「按路径记账」的地方用。"""
+    return {key.split(" ", 1)[1] for key in LEDGER_ONLY_ENDPOINTS}
+
+
 def test_every_ledger_only_endpoint_has_a_reason() -> None:
     """⚠️ **差集必须写理由**（否则「差集」就是「漏掉」的雅称）。"""
-    for path, reason in LEDGER_ONLY_ENDPOINTS.items():
-        assert reason.strip(), f"{path} 被排除出矩阵却没有写理由"
+    for key, reason in LEDGER_ONLY_ENDPOINTS.items():
+        assert reason.strip(), f"{key} 被排除出矩阵却没有写理由"
 
 
 def test_ledger_only_endpoints_really_have_no_endpoint_level_guard() -> None:
@@ -841,21 +853,21 @@ def test_ledger_only_endpoints_really_have_no_endpoint_level_guard() -> None:
         for r in enumerate_endpoints()
         if r["state"] == "authz"
     }
-    covered_paths = (
-        {c.path for c in S1_CASES}
-        | {p for _, p in S2_ENDPOINTS}
-        | {p for _, p in S2_COVERED}
+    covered = (
+        {(c.method, c.path) for c in S1_CASES}
+        | set(S2_ENDPOINTS)
+        | set(S2_COVERED)
     )
-    for path in LEDGER_ONLY_ENDPOINTS:
+    for key in LEDGER_ONLY_ENDPOINTS:
+        method, path = key.split(" ", 1)
         rel = path.removeprefix("/api/v1")
-        assert rel not in covered_paths, (
-            f"{path} 已经在矩阵里了 ⇒ ⇒ ⇒ 请从差集清单里删掉它"
+        assert (method, rel) not in covered, (
+            f"{key} 已经在矩阵里了 ⇒ ⇒ ⇒ 请从差集清单里删掉它"
         )
         # ⚠️ 若它**已**被审计工具判成 `authz` ⇒ ⇒ ⇒ 说明端点体里已经看得见守卫
         # ⇒ ⇒ ⇒ 那它**必须**进矩阵（否则矩阵漏了一个有守卫的端点）。
-        in_authz = any(p == rel for _, p in audited)
-        assert not in_authz, (
-            f"{path} 已被审计工具判成 authz（端点体里看得见守卫）"
+        assert (method, rel) not in audited, (
+            f"{key} 已被审计工具判成 authz（端点体里看得见守卫）"
             f" ⇒ ⇒ ⇒ 它必须进矩阵 ⇒ ⇒ 请删掉差集清单里的这一条"
         )
 
@@ -874,7 +886,7 @@ def test_the_audited_ledger_is_covered_by_the_matrix() -> None:
         p
         for p in AUDITED_PROJECT_SCOPED_ENDPOINTS
         if p.removeprefix("/api/v1") not in covered_paths
-        and p not in LEDGER_ONLY_ENDPOINTS
+        and p not in _ledger_only_paths()
     ]
     assert not uncovered, (
         f"台账里有这些端点，但矩阵/S2 台账/差集清单里都没有：{uncovered}"
