@@ -24,12 +24,13 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor
+from app.core.errors import PcsError
 from app.db.session import get_db
 from app.models.project import Stream
 from app.schemas.cv import CvCalculateRequest, CvCalculateResponse
@@ -72,10 +73,13 @@ async def cv_calculate(
         )
     except ValueError as e:
         # CvEngine 参数异常（SG<=0 / Pc<=Pv / Q<=0 等）→ 422 envelope
-        raise HTTPException(
-            status_code=422,
-            detail={"code": "CV_INVALID_INPUT", "message": str(e)},
-        ) from e
+        # ⚠️ **不用 `HTTPException`**（TODO-272）：全局 handler 把它渲染成
+        #    `code = "HTTP_422"` + `message = str(exc.detail)`
+        # ⇒ ⇒ ⇒ 而 `detail` 是**整个 dict** ⇒ ⇒ ⇒ 用户看到的是
+        #    `"{'code': 'CV_INVALID_INPUT', 'message': ...}"`（dict 的 repr）
+        # ⇒ ⇒ ⇒ 不可读 ⇒ ⇒ ⇒ 改抛 `PcsError` ⇒ ⇒ ⇒ 信封是
+        #    `{code: "CV_INVALID_INPUT", message: <可读中文>}`。
+        raise PcsError(code="CV_INVALID_INPUT", message=str(e), status=422) from e
 
     # 查 outlet stream（service 层刚创建；单 outlet 锚定 source_stream_id）
     outlet = (

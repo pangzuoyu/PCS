@@ -57,6 +57,53 @@ _SIL_OFFSET_DB = 10.0
 
 
 # ============================================================================
+# 计算输入取值（TODO-272）
+# ============================================================================
+
+
+def _num(
+    kwargs: dict[str, Any],
+    name: str,
+    default: float | None,
+    *,
+    phase: str = "",
+    hint: str = "",
+) -> float:
+    """取一个**数值**计算输入（**缺省 / 显式 null 一律同义**）。
+
+    ## ⚠️ 为什么不能直接用 `kwargs.get(name, default)`（TODO-272）
+
+    请求体里**显式 `null`** 与「**不传**」在 `model_dump()` 里**都是 `None`**
+    ⇒ ⇒ ⇒ `dict.get` 的 `default` **取不到**（键存在，值是 `None`）
+    ⇒ ⇒ ⇒ 显式 `null` ⇒ 引擎拿 `None` 参与数值比较（`None <= 0`）
+    ⇒ ⇒ ⇒ **TypeError ⇒ ⇒ ⇒ 500**（本该是 **422**）。
+
+    ## 三态
+
+    1. **有值** ⇒ ⇒ ⇒ 原值；
+    2. **缺省 / 显式 `null`** 且有 `default` ⇒ ⇒ ⇒ 回落 `default`
+       ⇒ ⇒ ⇒ **与「不传」逐字同义** ⇒ ⇒ ⇒ 老调用方零影响；
+    3. **缺省 / 显式 `null`** 且 `default is None` ⇒ ⇒ ⇒ 抛 `ValueError`
+       ⇒ ⇒ ⇒ 端点转 **422**（消息带**字段名**与**缺省含义**）。
+
+    ## 为什么要「必填」判据（`default is None`）
+
+    契约里写明 **LIQUID 必填** 的项（`SG` / `dP_bar`）
+    ⇒ ⇒ ⇒ 缺省**不是**「用默认值接着算」（那会算出**物理上无意义**的结果）
+    ⇒ ⇒ ⇒ 应当**显式拒绝** ⇒ ⇒ ⇒ 消息要能告诉用户**缺哪个、为什么必须给**。
+    """
+    value = kwargs.get(name)
+    if value is None:
+        if default is None:
+            raise ValueError(
+                f"{phase} 路径必须提供 {name}（{hint}）；"
+                f"缺省（null / 不传）无法计算"
+            )
+        return default
+    return value
+
+
+# ============================================================================
 # 液体 Cv 计算（SPEC §3.2.1.1 + IEC 60534-2-1 §5）
 # ============================================================================
 
@@ -499,13 +546,20 @@ class CvEngine:
         # 分流计算
         if fluid_phase == "LIQUID":
             Cv, choked, cavitation, flashing = _compute_Cv_liquid(
-                Q_m3h=kwargs.get("Q_m3h", 0.0),
-                SG=kwargs.get("SG", 1.0),
-                dP_bar=kwargs.get("dP_bar", 1.0),
-                FL=kwargs.get("FL", 0.9),
-                FF=kwargs.get("FF", 0.96),
-                Pv=kwargs.get("Pv", 0.0),
-                Pc=kwargs.get("Pc", 1.0e9),
+                Q_m3h=_num(kwargs, "Q_m3h", 0.0),
+                # ⚠️ `SG` / `dP_bar` = **LIQUID 必填**（契约）⇒ ⇒ ⇒ 缺省 ⇒ 422
+                SG=_num(
+                    kwargs, "SG", None,
+                    phase="LIQUID", hint="液体相对密度 SG = ρ/1000",
+                ),
+                dP_bar=_num(
+                    kwargs, "dP_bar", None,
+                    phase="LIQUID", hint="阀前后压差 bar",
+                ),
+                FL=_num(kwargs, "FL", 0.9),
+                FF=_num(kwargs, "FF", 0.96),
+                Pv=_num(kwargs, "Pv", 0.0),
+                Pc=_num(kwargs, "Pc", 1.0e9),
                 P1_pa=kwargs.get("P1_pa"),
             )
             payload["Cv_calculated"] = Cv
@@ -516,21 +570,23 @@ class CvEngine:
         else:
             # GAS / VAPOR / TWO_PHASE 走气体路径（TwoPhase 详细法留 P6+）
             Cv, choked = _compute_Cv_gas(
-                Q_Nm3h=kwargs.get("Q_Nm3h", 0.0),
-                P1_pa=kwargs.get("P1_pa", 1.0e5),
-                T1_k=kwargs.get("T1_k", 300.0),
-                M=kwargs.get("M", 29.0),
-                Z=kwargs.get("Z", 1.0),
-                dP_pa=kwargs.get("dP_pa", 0.0),
-                gamma=kwargs.get("gamma", 1.4),
-                xT=kwargs.get("xT", 0.7),
+                Q_Nm3h=_num(kwargs, "Q_Nm3h", 0.0),
+                P1_pa=_num(kwargs, "P1_pa", 1.0e5),
+                T1_k=_num(kwargs, "T1_k", 300.0),
+                M=_num(kwargs, "M", 29.0),
+                Z=_num(kwargs, "Z", 1.0),
+                dP_pa=_num(kwargs, "dP_pa", 0.0),
+                gamma=_num(kwargs, "gamma", 1.4),
+                xT=_num(kwargs, "xT", 0.7),
             )
             payload["Cv_calculated"] = Cv
             payload["choked"] = choked
             payload["Q_m3_per_h"] = kwargs.get("Q_Nm3h")
 
         # 噪音 SIL（简化法，公共路径；详细法留 P6+ cv_engine 扩展）
-        dP_pa = kwargs.get("dP_pa") or kwargs.get("dP_bar", 0.0) * 1.0e5
+        # ⚠️ `_num` 让「显式 null」与「不传」同义 ⇒ ⇒ ⇒ 这里不会拿到 `None`
+        # ⇒ ⇒ ⇒ 不会 `None * 1.0e5` ⇒ ⇒ ⇒ TypeError（TODO-272 同族）。
+        dP_pa = _num(kwargs, "dP_pa", 0.0) or _num(kwargs, "dP_bar", 0.0) * 1.0e5
         Q_for_noise = (
             kwargs.get("Q_m3h") if fluid_phase == "LIQUID" else kwargs.get("Q_Nm3h")
         )
@@ -587,14 +643,23 @@ class CvEngine:
         from app.services.cv.flashing_correction import calculate_flash_correction
 
         return calculate_flash_correction(
-            Q_m3h=float(kwargs.get("Q_m3h", 0.0)),
-            SG=float(kwargs.get("SG", 1.0)),
-            dP_bar=float(kwargs.get("dP_bar", 0.0)),
-            P1_pa=float(kwargs.get("P1_pa", 0.0)),
-            P2_pa=float(kwargs.get("P2_pa", 0.0)),
-            Pv_pa=float(kwargs.get("Pv", 0.0)),
-            FL=float(kwargs.get("FL", 0.9)),
-            FF=float(kwargs.get("FF", 0.96)),
+            # ⚠️ `_num`（TODO-272）：**显式 null** 与「不传」同义 ⇒ ⇒ ⇒
+            #    不会 `float(None)` ⇒ ⇒ ⇒ TypeError（500）⇒ ⇒ ⇒ 也不会
+            #    绕过上面 `calculate()` 的必填校验（`SG` / `dP_bar` 缺省 ⇒ 422）。
+            Q_m3h=_num(kwargs, "Q_m3h", 0.0),
+            SG=_num(
+                kwargs, "SG", None,
+                phase="LIQUID", hint="液体相对密度 SG = ρ/1000",
+            ),
+            dP_bar=_num(
+                kwargs, "dP_bar", None,
+                phase="LIQUID", hint="阀前后压差 bar",
+            ),
+            P1_pa=_num(kwargs, "P1_pa", 0.0),
+            P2_pa=_num(kwargs, "P2_pa", 0.0),
+            Pv_pa=_num(kwargs, "Pv", 0.0),
+            FL=_num(kwargs, "FL", 0.9),
+            FF=_num(kwargs, "FF", 0.96),
             vendor=kwargs.get("vendor"),
             valve_model=kwargs.get("valve_model"),
             masonelian_model=kwargs.get(
