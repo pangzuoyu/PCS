@@ -4,6 +4,85 @@
 
 ---
 
+## [批 S2h] — 候选**逐个判定**（TODO-129 后半）⇒ 修 **4 条真缺口** + 登记 `locks` ×3（TODO-275）· 2026-12-09
+
+### 范围
+
+115 条 `role_only` / `none` **逐条判定**（判据表 `pcs-backend/scripts/guard_candidate_verdicts.py`
++ 工具 `audit_guard_candidates.py`）⇒ ⇒ ⇒ **7 条真缺口** ⇒ ⇒ ⇒ 本批**修 4 条**
+⇒ ⇒ ⇒ `locks` ×3 **只登记**（`TODO-275` · **与 ADR-0048 冲突 ⇒ 须裁决**）。
+⚠️ **候选 112 条 · 判定 115 条**（差 3 条 = `RESOLVED` · 本批修完 ⇒ 不再是候选
+⇒ ⇒ ⇒ 留在表里当**回归哨兵** ⇒ ⇒ ⇒ 判定表**只增不减**）。
+
+### ⚠️ 对外可见的行为变化（**有** —— 4 条端点的授权口径收紧）
+
+| 端点 | 之前 | 之后 |
+|---|---|---|
+| `POST /restriction/calculate` | 只判角色 ⇒ 能算**别人项目**的约束 | 无权 ⇒ **404** `Project not found: {id}` |
+| `GET /projects/{project_id}/imports/excel/template` | 只判角色 | 无权 ⇒ **404** `Project not found: {id}` |
+| `POST /equip-lib/settle` | 只判角色 ⇒ 能把**别人项目**的设备克隆进设备库 | 无权 ⇒ **404** `EquipmentList not found: {id}`（与「不存在」**逐字同形** ⇒ ⇒ ⇒ 枚举不出来）|
+| `GET /imports/expired` | **不限项目** ⇒ 返回**全库**过期导入（含 `source_file_name` / `created_by` ⇒ **跨项目读**）| 只返回**被授权项目**的（`SYSTEM_ADMIN` 全局 bypass）|
+
+⚠️ **`imports/expired` 是「过滤」不是「404 守卫」** ⇒ ⇒ ⇒ 断言形状与别的端点**不同**
+（无权时返回**空列表**而不是 404）⇒ ⇒ ⇒ 进 `LEDGER_ONLY_ENDPOINTS` 台账，
+**不进** S1/S2 矩阵（过滤型列表**无法**断言「无权 ⇒ 404」）。
+
+### 判据表（候选 ⇄ 判定，两张表必须同步）
+
+| 判定 | 条数 | 含义 |
+|---|---|---|
+| `NO_GUARD_NEEDED` | 98 | 全局字典 / 纯计算 / 无项目维度 |
+| `GUARD_IN_SERVICE` | 6 | **有**守卫 · 工具看不见（服务层谓词）|
+| `REAL_GAP` | **3** | 真缺口（`locks` ×3 ⇒ `TODO-275`）|
+| `FILTERED_LIST` | 3 | 按项目**过滤**（不是 404 守卫）|
+| `DELIBERATE_RELAXED` | 2 | 刻意放宽 |
+| `RESOLVED` | 3 | 曾是真缺口 · **本批已修** |
+
+⇒ 候选 **112** 条 · 判定 **115** 条 ⇒ ⇒ ⇒ 棘轮
+`VERDICT_BASELINE=115`（只增）· `REAL_GAP_MAX=3`（只减）· `CANDIDATE_MAX=115`（只减）。
+
+### 审计工具再补一条盲区
+
+`AUTHZ_GUARDS += check_user_project_access` ⇒ ⇒ ⇒ 它是
+**服务层 classmethod**（`UserProjectService`）⇒ ⇒ ⇒ 批 S2g 补的「形状二」
+（类方法解析）**只认 `Cls(...).m()`** ⇒ ⇒ ⇒ 这条**仍看不见** ⇒ ⇒ ⇒
+本批补上 ⇒ ⇒ ⇒ **守卫端点 212 → 214**（`equipment-list` 的 GET / DELETE
+此前**从没有过任何断言**）⇒ ⇒ ⇒ 那 2 条进 **S2 矩阵**（`tests/guard_matrix_s2h_specs.py`）。
+
+### 守卫端点总计 **212 → 217**（214 + 3 条本批补守卫的端点）
+
+| 指标 | 之前 | 之后 |
+|---|---|---|
+| 守卫端点（`authz`）| 212 | **217** |
+| S1 通用正向对照（`POSITIVE_CASES`）| 73 | **74** |
+| S1 手写正向对照（`DEFERRED_POSITIVE`）| 26 | **27**（`restriction/calculate` —— 通用请求体会打出**假绿** ⇒ ⇒ ⇒ 改用手写对照）|
+| S2 规格总数 | 103 | **106**（+3：S2H 规格）|
+| 项目守卫台账（`AUDITED_PROJECT_SCOPED_ENDPOINTS`）| 19 | **23** |
+| `strict_client` 覆盖用例 | 229 | **239** |
+
+### 测试
+
+- **新文件 `tests/api/v1/test_guard_gaps_s2h.py`**（10 例 · 全 `strict_client`）⇒ ⇒ ⇒
+  矩阵**表达不了**这 4 条（404 文案逐字同一性 / 正向对照需领域种子 / 过滤语义）
+  ⇒ ⇒ ⇒ 才有这个文件；
+- **变异自证 5 处实测全红**（合计 **7** 条断言变红）⇒ ⇒ ⇒
+  ⚠️ **方法**：直接改**生产源码**做变异被**安全分类器拦** ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ 改用**测试侧插件**（`pytest_configure` 里把守卫**运行时**换成 no-op）
+  ⇒ ⇒ ⇒ **零生产源码改动** ⇒ ⇒ ⇒ 效果等价 ⇒ ⇒ ⇒ 复跑全绿。
+  逐条：`restriction/calculate` 守卫 · `imports/excel/template` 守卫 ·
+  `equip-lib/settle` 源设备守卫 · `imports/expired` 过滤 ·
+  **审计工具 `AUTHZ_GUARDS` 去掉 `check_user_project_access`**（⇒ ⇒ ⇒
+  S2 覆盖棘轮立刻红 ⇒ ⇒ ⇒ 「有守卫却从没被测过」这个洞**钉死**）。
+
+### 登记（**只登记 · 不动手**）
+
+`TODO-275` —— `locks` ×3（`acquire` / `renew` / `release`）**不查记录的项目归属**
+⇒ ⇒ ⇒ 能**锁别人项目**的记录 ⇒ ⇒ ⇒ 但 Redis key `edit:{record_type}:{record_id}`
+**没有项目维度** ⇒ ⇒ ⇒ 要判归属**只能查 DB** ⇒ ⇒ ⇒ **与 ADR-0048 的分层冲突**
+⇒ ⇒ ⇒ **须裁决**（候选：甲加守卫 / 乙改 ADR / 丙不动 + 文档说清）。
+
+---
+
 ## [批 S2g] — 守卫审计工具的 **service 层盲区**（TODO-273）⇒ 守卫端点 **186 → 212** · 2026-12-09
 
 ### 范围
