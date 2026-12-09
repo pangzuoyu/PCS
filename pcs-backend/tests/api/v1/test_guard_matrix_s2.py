@@ -177,7 +177,7 @@ async def test_ungranted_caller_gets_404(spec: S2Spec, strict_client, db_session
             f"⇒ 这个 404 可能**不是**守卫抛的（业务自己也会抛 404）"
             f"⇒ ⇒ ⇒ 断言恒真 ⇒ ⇒ ⇒ 测了等于没测（{resp.text[:200]}）"
         )
-    if spec.method in ("PATCH", "DELETE", "POST"):
+    if spec.method in ("PATCH", "PUT", "DELETE", "POST"):
         # ⚠️ **零写入**：被拒的请求**不许**留下任何写痕迹
         # ⇒ ⇒ ⇒ 否则「先写后鉴权」的缺陷（bug-2039 那种）就抓不到
         # ⇒ ⇒ ⇒ 只看状态码看不出区别。
@@ -237,8 +237,8 @@ async def test_granted_caller_is_not_guard_404(
 
 def test_s2_covered_never_shrinks() -> None:
     """⚠️ **S2 覆盖只许增不许减**（删一条 = 悄悄少守一个端点）。"""
-    assert len(S2_COVERED) >= 42, (
-        f"S2 覆盖从 42 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
+    assert len(S2_COVERED) >= 54, (
+        f"S2 覆盖从 54 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
         f"⇒ 要么补回断言，要么写清理由"
     )
 
