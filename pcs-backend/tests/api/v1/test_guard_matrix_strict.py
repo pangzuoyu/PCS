@@ -757,7 +757,18 @@ def test_positive_cases_never_shrink() -> None:
 #: ⚠️ 守卫端点 **185 → 186**：审计工具修掉「**跨模块**守卫」这条盲区后
 #: ⇒ ⇒ ⇒ `GET /records/{module}/{record_id}/edits` 由 `role_only` 变 `authz`
 #: ⇒ ⇒ ⇒ （它**确实**调了 `load_record` ⇒ ⇒ ⇒ 守卫是真的 ⇒ ⇒ ⇒ 只是工具看不见）。
-GUARD_EXEMPTIONS: dict[tuple[str, str], str] = {}
+#:
+#: ⚠️ **批 S2e**：台账 **26 → 1** ⇒ ⇒ ⇒ 剩的**唯一**一条是
+#: ⇒ ⇒ ⇒ `PATCH /workspaces/{workspace_id}/archive` ⇒ ⇒ ⇒ 它进**豁免清单**。
+GUARD_EXEMPTIONS: dict[tuple[str, str], str] = {
+    ("PATCH", "/workspaces/{workspace_id}/archive"): (
+        "**角色闸要求 `SYSTEM_ADMIN`** ⇒ ⇒ ⇒ 而 `SYSTEM_ADMIN` **bypass** "
+        "项目守卫（`check_project_access_or_404` 对它直接放行）"
+        " ⇒ ⇒ ⇒ ⇒ ⇒ 项目守卫**永远不会被触发** ⇒ ⇒ ⇒ ⇒ ⇒ "
+        "⇒ ⇒ 「无权 ⇒ 404」这条断言**永远造不出来**（唯一能过的角色就是管理员）"
+        " ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒"
+    ),
+}
 
 
 def test_every_guard_exemption_has_a_reason() -> None:
@@ -904,8 +915,32 @@ def test_s2_ledger_only_shrinks() -> None:
     ⇒ ⇒ ⇒ 净变化 = **−12**（`util` 3 + `heat` 2 + `checklist` 1 + `supplier` 6 已覆盖）
     ⇒ ⇒ ⇒ 这批**同样没有**新增守卫端点（工具没改）⇒ ⇒ ⇒
     ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 186 = 106 (S1) + 26 (S2 剩余) + 54 (S2 已覆盖)。
+
+    ⚠️ **2026-12-09 · 批 S2（第五部分 = S2e）**：基线 **26 → 1**。
+    ⇒ ⇒ ⇒ 净变化 = **−25**（`deliverables` 8 · `cost-est` 4 · `imports` 3
+    ⇒ ⇒ ⇒ `report` 3 · `flash` 3 · `sep-equip` 1 · `workflow-progress` 1
+    ⇒ ⇒ ⇒ `workspaces` 1 · `equipment-list` 1 已覆盖）
+    ⇒ ⇒ ⇒ 这批**同样没有**新增守卫端点（工具没改）⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 186 = 106 (S1) + 1 (S2 剩余) + 79 (S2 已覆盖)。
+    ⇒ ⇒ ⇒ 剩的**唯一**一条 = `PATCH /workspaces/{workspace_id}/archive`
+    ⇒ ⇒ ⇒ ⇒ 它要 `SYSTEM_ADMIN` ⇒ ⇒ ⇒ 而管理员 **bypass** 项目守卫
+    ⇒ ⇒ ⇒ ⇒ ⇒ 项目守卫**永远触发不了** ⇒ ⇒ ⇒ ⇒ ⇒ 进**豁免清单**（带理由）。
     """
-    assert len(S2_ENDPOINTS) <= 26, (
-        f"S2 台账从 26 条变成了 {len(S2_ENDPOINTS)} 条 ⇒ ⇒ "
+    assert len(S2_ENDPOINTS) <= 1, (
+        f"S2 台账从 1 条变成了 {len(S2_ENDPOINTS)} 条 ⇒ ⇒ "
         f"⇒ 要么把它移进 S1 矩阵，要么更新基线并说明理由"
+    )
+
+
+def test_s2_ledger_only_holds_exempted_endpoints() -> None:
+    """⚠️ **S2 台账里剩下的，必须是**显式豁免**的那些（带理由）。
+
+    ⇒ ⇒ ⇒ 否则台账就是个「什么都往里塞」的筐 ⇒ ⇒ ⇒ 而批 S2e 的**唯一**一条
+    ⇒ ⇒ ⇒ （`PATCH /workspaces/{workspace_id}/archive`）**永远造不出断言**
+    ⇒ ⇒ ⇒ ⇒ 因为它的角色闸要求 `SYSTEM_ADMIN` ⇒ ⇒ ⇒ 而管理员 **bypass** 项目守卫。
+    """
+    leftovers = set(S2_ENDPOINTS) - set(GUARD_EXEMPTIONS)
+    assert not leftovers, (
+        f"这些端点留在 S2 台账里，却**没有**豁免理由 ⇒ ⇒ "
+        f"⇒ 要么给它们造种子（批 S2e），要么写豁免理由：{sorted(leftovers)}"
     )

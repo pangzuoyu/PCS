@@ -26,83 +26,33 @@ S1 的两条断言是「**无权 ⇒ 404**」+「**有权 ⇒ 非 404**」。
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
-from urllib.parse import urlencode
 
-#: **兜底角色候选**（**不含** `SYSTEM_ADMIN`）。
-#:
-#: ⚠️ **为什么不能是 `SYSTEM_ADMIN`**：它会 **bypass** 项目守卫
-#: ⇒ ⇒ ⇒ 「无权 ⇒ 404」恒绿 ⇒ ⇒ ⇒ **测试自己把守卫关掉了**。
-#:
-#: ⚠️ **为什么要多个候选**：**角色闸在项目守卫之前**
-#: ⇒ ⇒ ⇒ 挑错角色 ⇒ ⇒ ⇒ 403 **盖住** 404 ⇒ ⇒ ⇒ 越权断言变 no-op
-#: ⇒ ⇒ ⇒ 矩阵改为**运行时探测**：挨个试 ⇒ 遇到角色闸就换下一个。
-ROLE_CANDIDATES: tuple[str, ...] = (
-    "DESIGNER",
-    "PROCESS_CONTROLLER",
-    "REVIEWER",
-    "APPROVER",
-    "CHECKER",
-    "VIEWER",
+from tests.guard_matrix_s2e_specs import S2E_SPECS
+from tests.guard_matrix_spec import (
+    ROLE_CANDIDATES,
+    S2AuxSeed,
+    S2Spec,
+    build_body,
+    build_url,
+    seed_aux_row,
+    seed_project_workspace,
+    token_subject,
+    user_id_of,
 )
 
-
-@dataclass(frozen=True)
-class S2Spec:
-    """**一个** record-scoped 端点的种子规格。
-
-    Attributes:
-        method: HTTP 方法
-        path: 路径模板（**含** `{param}` 占位）
-        param: 路径参数名（占位符的名字）
-        model: ORM 模型（种子直接插这一行）
-        pk_attr: 主键属性名（读回插进去的 id）
-        fields: **除** `project_id` / `workspace_id` 之外的必填列
-        body: 请求体（PATCH 等需要时）
-        positive_status: 正向对照期望的状态码（`None` = 只要**非** 404）
-        fixed_params: **固定**的路径参数（`{module}` = `PipingResult` 等）
-        guard_code: **守卫**抛的 404 的业务错误码（`None` = 只断状态码）
-        query: **固定**的 query 参数（值不由种子决定）
-        query_from_seed: query 参数名 ⇒ 值取自**种子**（`workspace_id` 等）
-        query_from_pk: query 参数名 ⇒ 值取自**记录的 PK**（`util_result_id` 等）
-        body_from_seed: 请求体字段名 ⇒ 值取自**种子**（`project_id` 等）
-        zero_write: 「零写入」怎么断（`row` = 种子行快照不变 · `count` = **行数**不变）
-    """
-
-    method: str
-    path: str
-    param: str
-    model: Any
-    pk_attr: str
-    fields: dict[str, Any] = field(default_factory=dict)
-    body: dict[str, Any] | None = None
-    positive_status: int | None = None
-    #: 该表**有没有** `workspace_id` 列（`CostEstResult` 没有 ⇒ 不传）。
-    workspace: bool = True
-    #: **固定**路径参数（值不由种子决定 ⇒ 每次请求都一样）。
-    fixed_params: dict[str, str] = field(default_factory=dict)
-    #: 守卫 404 的**业务错误码** ⇒ ⇒ ⇒ 负向断言可以断「404 **且**码是它」
-    #: ⇒ ⇒ ⇒ 业务自己抛的 404（码不同）**混不进来** ⇒ ⇒ ⇒ 断言有牙。
-    guard_code: str | None = None
-    #: **固定**的 query 参数（值不由种子决定 ⇒ 每次请求都一样）。
-    query: dict[str, str] = field(default_factory=dict)
-    #: query 参数名 ⇒ 值取自**种子**（`workspace_id` 等）⇒ ⇒ ⇒ 守卫判据在**工作区**上时用它。
-    query_from_seed: tuple[str, ...] = ()
-    #: query 参数名 ⇒ 值取自**记录的 PK**（`util_result_id` 等）
-    #: ⇒ ⇒ ⇒ 端点用 query 里的 id 去**取那条记录** ⇒ ⇒ ⇒ 不传 ⇒ 端点会走
-    #: ⇒ ⇒ 「最新一条」分支 ⇒ ⇒ ⇒ 守卫判据落在**别人的**记录上 ⇒ ⇒ ⇒ 断言失真。
-    query_from_pk: tuple[str, ...] = ()
-    #: 请求体字段名 ⇒ 值取自**种子**（`project_id` 等）。
-    body_from_seed: dict[str, str] = field(default_factory=dict)
-    #: 「零写入」的断法：`row` = 种子行的**全部列快照**不变（改现有行）；
-    #: `count` = 该表的**行数**不变（**新建**行 ⇒ 快照法看不见）。
-    zero_write: str = "row"
-
-    @property
-    def key(self) -> tuple[str, str]:
-        return (self.method, self.path)
+__all__ = [
+    "ROLE_CANDIDATES",
+    "S2AuxSeed",
+    "S2Spec",
+    "build_body",
+    "build_url",
+    "seed_aux_row",
+    "seed_project_workspace",
+    "token_subject",
+    "user_id_of",
+]
 
 
 # ---------------------------------------------------------------------------
@@ -682,6 +632,9 @@ def _supplier_specs() -> list[S2Spec]:
 
 
 #: **S2 种子规格表**（模块级 ⇒ ⇒ ⇒ 两边都能 import）。
+#:
+#: ⚠️ **批 S2e 起是三段**：批 S2~S2d 的 **54** 条 + 批 S2e 的 **25** 条
+#: ⇒ ⇒ ⇒ 合计 **79** ⇒ ⇒ ⇒ 依赖方向恒为「规格 → 框架」（无 import 环）。
 S2_SPECS: list[S2Spec] = (
     _specs()
     + _record_specs()
@@ -691,6 +644,7 @@ S2_SPECS: list[S2Spec] = (
     + _heat_specs()
     + _checklist_specs()
     + _supplier_specs()
+    + S2E_SPECS
 )
 
 
@@ -700,100 +654,3 @@ S2_SPECS: list[S2Spec] = (
 S2_COVERED: frozenset[tuple[str, str]] = frozenset(
     spec.key for spec in S2_SPECS
 )
-
-
-async def seed_project_workspace(
-    db: Any, project_id: uuid.UUID, workspace_id: uuid.UUID, owner: uuid.UUID
-) -> None:
-    """建 **workspace + project**（result 表的 `workspace_id` 是 NOT NULL）。
-
-    ⚠️ **顺序**：先建 workspace（`project_id` 可空）⇒ 再建 project
-    （`workspace_id` **NOT NULL** ⇒ 必须回填）⇒ 最后把 workspace 挂回 project。
-    """
-    from app.models.project import Project, Workspace
-
-    ws = Workspace(
-        workspace_id=workspace_id,
-        workspace_type="FORMAL",
-        owner_id=owner,
-        project_id=None,
-        name="matrix-s2-ws",
-    )
-    db.add(ws)
-    db.add(
-        Project(
-            project_id=project_id,
-            workspace_id=workspace_id,
-            project_no=f"S2-{project_id.hex[:8]}",
-            project_name="matrix-s2",
-            owner_company="co",
-            location="loc",
-            project_type="CHEMICAL",
-            design_phase="DESIGN",
-        )
-    )
-    await db.flush()
-    ws.project_id = project_id
-    await db.flush()
-
-
-def token_subject(method: str, path: str) -> str:
-    """稳定的 token subject ⇒ ⇒ ⇒ 稳定的 `user_id`（uuid5(sub)）。"""
-    return f"matrix-s2-{method}-{path}"
-
-
-def user_id_of(method: str, path: str) -> uuid.UUID:
-    """`token_subject` ⇒ ⇒ ⇒ `user_id`（uuid5）。"""
-    return uuid.uuid5(uuid.NAMESPACE_DNS, token_subject(method, path))
-
-
-def build_url(
-    spec: S2Spec,
-    pk: uuid.UUID,
-    seeded: dict[str, uuid.UUID] | None = None,
-) -> str:
-    """⇒ ⇒ ⇒ 完整 URL（主键占位符 + **固定**占位符 + **query** 都替换掉）。
-
-    ⚠️ `{module}` 这类**固定**占位符（`PipingResult`）**不随种子变**
-    ⇒ ⇒ ⇒ 必须由 `spec.fixed_params` 提供 ⇒ ⇒ ⇒ 否则 URL 里会留下
-    ⇒ ⇒ ⇒ 花括号 ⇒ ⇒ ⇒ FastAPI 直接 422 ⇒ ⇒ ⇒ 断言看起来「绿」其实没打到守卫。
-
-    ⚠️ `query_from_seed` 里的参数（`workspace_id`）**必须**真的填上
-    ⇒ ⇒ ⇒ 否则 FastAPI 422（`workspace_id` 是**必填** query）⇒ ⇒ ⇒ 断言同样假绿。
-
-    ⚠️ `query_from_pk` 里的参数（`util_result_id`）是**可选** query
-    ⇒ ⇒ ⇒ 不传 ⇒ 端点走「**最新一条**」分支 ⇒ ⇒ ⇒ 守卫判据落在**别人的**行上
-    ⇒ ⇒ ⇒ 断言失真 ⇒ ⇒ ⇒ 必须显式填成**种子那一条**的 id。
-    """
-    url = spec.path.replace("{" + spec.param + "}", str(pk))
-    for name, value in spec.fixed_params.items():
-        url = url.replace("{" + name + "}", value)
-    query: dict[str, str] = dict(spec.query)
-    for name in spec.query_from_seed:
-        if seeded is None or name not in seeded:
-            raise KeyError(f"{spec.method} {spec.path} 缺种子值 {name}")
-        query[name] = str(seeded[name])
-    for name in spec.query_from_pk:
-        query[name] = str(pk)
-    if query:
-        url = f"{url}?{urlencode(query)}"
-    return "/api/v1" + url
-
-
-def build_body(
-    spec: S2Spec, seeded: dict[str, uuid.UUID] | None = None
-) -> dict[str, Any] | None:
-    """⇒ ⇒ ⇒ 请求体（**种子派生**的字段填进去）。
-
-    ⚠️ `POST /records/piping` 的 `payload["project_id"]` **必须**等于
-    **工作区实际挂的项目** ⇒ ⇒ ⇒ 否则端点抛 400（请求自相矛盾）⇒ ⇒ ⇒
-    ⇒ ⇒ ⇒ 正向对照会**假红**（看着像守卫坏了）⇒ ⇒ ⇒ 所以从种子取。
-    """
-    if spec.body is None:
-        return None
-    body: dict[str, Any] = dict(spec.body)
-    for body_field, seed_key in spec.body_from_seed.items():
-        if seeded is None or seed_key not in seeded:
-            raise KeyError(f"{spec.method} {spec.path} 缺种子值 {seed_key}")
-        body[body_field] = str(seeded[seed_key])
-    return body

@@ -40,6 +40,7 @@ from tests.guard_matrix_common import (
     S2Spec,
     build_body,
     build_url,
+    seed_aux_row,
     seed_project_workspace,
     token_subject,
     user_id_of,
@@ -56,24 +57,70 @@ def _case_id(spec: S2Spec) -> str:
 
 async def _seed(
     db: Any, spec: S2Spec
-) -> tuple[uuid.UUID, uuid.UUID, uuid.UUID, Any]:
-    """⇒ ⇒ ⇒ `(project_id, workspace_id, record_pk, record)`。
+) -> tuple[uuid.UUID, uuid.UUID, uuid.UUID, Any, dict[str, uuid.UUID]]:
+    """⇒ ⇒ ⇒ `(project_id, workspace_id, record_pk, record, aux_pks)`。
 
     ⚠️ **项目与工作区都是新建的** ⇒ ⇒ ⇒ 调用者对它**没有**任何授权
     ⇒ ⇒ ⇒ 「无权 ⇒ 404」的 404 **只能**来自守卫。
+
+    ## ⚠️ 批 S2e 的三种主记录形态
+
+    | 形态 | 怎么造 | 例子 |
+    |---|---|---|
+    | 普通 | `model` + `fields` + `project_id`/`workspace_id` | `cost-est` 的 `EquipmentList` |
+    | **就是工作区** | `pk_from_workspace=True` | `GET /workspaces/{id}` |
+    | **造不出来** | `prepare` 钩子返回那一行 | `flash` 的 `Stream`（要 `StreamService.create`）|
     """
     project_id = uuid.uuid4()
     workspace_id = uuid.uuid4()
-    await seed_project_workspace(db, project_id, workspace_id, owner=uuid.uuid4())
-    extra: dict[str, Any] = {"project_id": project_id}
-    if spec.workspace:
-        extra["workspace_id"] = workspace_id
-    record = spec.model(**spec.fields, **extra)
-    db.add(record)
-    await db.flush()
-    pk = getattr(record, spec.pk_attr)
+    ws = await seed_project_workspace(db, project_id, workspace_id, owner=uuid.uuid4())
+    resolved: dict[str, uuid.UUID] = {}
+    # ⚠️ **先造 pre_seeds**（FK 前置）⇒ ⇒ ⇒ 主记录才能引用它们的 PK
+    # ⇒ ⇒ ⇒ （`Deliverable.matrix_id` ← `SignatureMatrix.matrix_id`）。
+    for aux in spec.pre_seeds:
+        resolved[aux.name] = await seed_aux_row(
+            db,
+            aux,
+            resolved=resolved,
+            project_id=project_id,
+            workspace_id=workspace_id,
+        )
+    if spec.pk_from_workspace:
+        record = ws
+        pk = getattr(ws, spec.pk_attr)
+    elif spec.prepare is not None:
+        # ⚠️ **`prepare` 返回 `None`** ⇒ ⇒ ⇒ 主记录照常用 `model` + `fields` 造
+        # ⇒ ⇒ ⇒ （`report` 族：钩子只负责在**存储根**里落一个真文件）。
+        record = await spec.prepare(db, project_id, workspace_id)
+        pk = getattr(record, spec.pk_attr) if record is not None else None
+    else:
+        record = None
+        pk = None
+    if record is None:
+        extra: dict[str, Any] = {"project_id": project_id}
+        if spec.workspace:
+            extra["workspace_id"] = workspace_id
+        for col, aux_name in spec.main_refs.items():
+            if aux_name not in resolved:
+                raise KeyError(f"{_case_id(spec)} 的 main_refs 引用了未造的 {aux_name}")
+            extra[col] = resolved[aux_name]
+        record = spec.model(**spec.fields, **extra)
+        db.add(record)
+        await db.flush()
+        pk = getattr(record, spec.pk_attr)
+    resolved["main"] = pk
+    # ⚠️ **再造 post_seeds**（引用主记录）⇒ ⇒ ⇒ 请求体里能拿到它们的 PK
+    # ⇒ ⇒ ⇒ （`sign-step` 的 `version_id`）。
+    for aux in spec.post_seeds:
+        resolved[aux.name] = await seed_aux_row(
+            db,
+            aux,
+            resolved=resolved,
+            project_id=project_id,
+            workspace_id=workspace_id,
+        )
     await db.commit()
-    return project_id, workspace_id, pk, record
+    return project_id, workspace_id, pk, record, resolved
 
 
 def _snapshot(record: Any) -> dict[str, Any]:
@@ -93,6 +140,7 @@ async def _send(
     pk: uuid.UUID,
     seeded: dict[str, uuid.UUID],
     role: str,
+    aux_pks: dict[str, uuid.UUID] | None = None,
 ) -> Any:
     """发一次请求（**角色闸 403** 与其它 403 区分开）。"""
     from app.core.security import create_access_token
@@ -104,7 +152,7 @@ async def _send(
     return await client.request(
         spec.method,
         build_url(spec, pk, seeded),
-        json=build_body(spec, seeded),
+        json=build_body(spec, seeded, pk=pk, aux_pks=aux_pks),
         headers=headers,
     )
 
@@ -123,12 +171,16 @@ def _error_code(resp: Any) -> str | None:
 
 
 async def _send_with_role_probe(
-    client: Any, spec: S2Spec, pk: uuid.UUID, seeded: dict[str, uuid.UUID]
+    client: Any,
+    spec: S2Spec,
+    pk: uuid.UUID,
+    seeded: dict[str, uuid.UUID],
+    aux_pks: dict[str, uuid.UUID] | None = None,
 ) -> Any:
     """挨个试兜底角色 ⇒ ⇒ ⇒ 遇到**角色闸**就换下一个 ⇒ ⇒ ⇒ 拿到**业务**响应。"""
     resp = None
     for role in ROLE_CANDIDATES:
-        resp = await _send(client, spec, pk, seeded, role)
+        resp = await _send(client, spec, pk, seeded, role, aux_pks)
         if not _is_role_gate(resp):
             break
     assert resp is not None
@@ -144,6 +196,18 @@ async def _row_count(db: Any, model: Any) -> int:
     )
 
 
+def _count_model(spec: S2Spec) -> Any | None:
+    """⇒ ⇒ ⇒ 「零写入」要数**行数**的那张表（`None` = 不数行数）。
+
+    ⚠️ **写面 ≠ 种子表** ⇒ ⇒ ⇒ 必须用 `zero_write_model`
+    （`cost-est` 写 `CostEstResult` · `flash` 写 `FlashResult`
+    ⇒ ⇒ ⇒ `sep-equip` 写 `SepEquipResult`）。
+    """
+    if spec.zero_write not in ("count", "row+count"):
+        return None
+    return spec.zero_write_model or spec.model
+
+
 # ---------------------------------------------------------------------------
 # 用例
 # ---------------------------------------------------------------------------
@@ -153,17 +217,18 @@ async def _row_count(db: Any, model: Any) -> int:
 @pytest.mark.asyncio
 async def test_ungranted_caller_gets_404(spec: S2Spec, strict_client, db_session):
     """⚠️ **无权 ⇒ 404**（记录**真的存在** ⇒ ⇒ ⇒ 404 只能来自守卫）。"""
-    project_id, workspace_id, pk, record = await _seed(db_session, spec)
+    project_id, workspace_id, pk, record, aux_pks = await _seed(db_session, spec)
     seeded = {"project_id": project_id, "workspace_id": workspace_id}
     # ⚠️ **先 refresh 再快照** ⇒ ⇒ ⇒ 快照是**库里那个形状**
     # ⇒ ⇒ ⇒ （SQLite 存的是 naive UTC ⇒ 与内存里的 tz-aware 值不等 ⇒
     # ⇒ ⇒ ⇒ ⇒ 不然「零写入」断言会被**时区**误报）
     await db_session.refresh(record)
     before = _snapshot(record)
+    count_model = _count_model(spec)
     before_count = (
-        await _row_count(db_session, spec.model) if spec.zero_write == "count" else None
+        await _row_count(db_session, count_model) if count_model is not None else None
     )
-    resp = await _send_with_role_probe(strict_client, spec, pk, seeded)
+    resp = await _send_with_role_probe(strict_client, spec, pk, seeded, aux_pks)
     assert resp.status_code == 404, (
         f"{_case_id(spec)} 无权时返回 {resp.status_code}（期望 404）⇒ ⇒ "
         f"要么守卫没触发，要么请求没过框架层校验（{resp.text[:200]}）"
@@ -177,25 +242,26 @@ async def test_ungranted_caller_gets_404(spec: S2Spec, strict_client, db_session
             f"⇒ 这个 404 可能**不是**守卫抛的（业务自己也会抛 404）"
             f"⇒ ⇒ ⇒ 断言恒真 ⇒ ⇒ ⇒ 测了等于没测（{resp.text[:200]}）"
         )
-    if spec.method in ("PATCH", "PUT", "DELETE", "POST"):
-        # ⚠️ **零写入**：被拒的请求**不许**留下任何写痕迹
-        # ⇒ ⇒ ⇒ 否则「先写后鉴权」的缺陷（bug-2039 那种）就抓不到
-        # ⇒ ⇒ ⇒ 只看状态码看不出区别。
-        if spec.zero_write == "count":
-            # ⚠️ **新建**型端点 ⇒ ⇒ ⇒ 快照**看不见**新建的行
-            # ⇒ ⇒ ⇒ 改断**行数**（否则这条断言恒真 ⇒ ⇒ ⇒ 假绿）。
-            after_count = await _row_count(db_session, spec.model)
-            assert after_count == before_count, (
-                f"{_case_id(spec)} 被拒却**新建了行**（{before_count} → {after_count}）"
-                f"⇒ ⇒ ⇒ 守卫在**写之后**（先写后鉴权）"
-                f"⇒ ⇒ ⇒ 越权用户能往别人项目里塞数据"
-            )
-        else:
-            await db_session.refresh(record)
-            assert _snapshot(record) == before, (
-                f"{_case_id(spec)} 被拒却改了记录 ⇒ ⇒ ⇒ 守卫在**写之后**"
-                f"（先写后鉴权）⇒ ⇒ ⇒ 越权用户能改别人的记录"
-            )
+    # ⚠️ **零写入**：被拒的请求**不许**留下任何写痕迹
+    # ⇒ ⇒ ⇒ 否则「先写后鉴权」的缺陷（bug-2039 那种）就抓不到
+    # ⇒ ⇒ ⇒ 只看状态码看不出区别。
+    # ⚠️ **GET 也要断**（批 S2e 扩的）⇒ ⇒ ⇒ `GET /workspaces/{id}`
+    # ⇒ ⇒ ⇒ 会写 `last_accessed_at` ⇒ ⇒ ⇒ 「守卫先于写」才断得住。
+    if spec.zero_write in ("row", "row+count"):
+        await db_session.refresh(record)
+        assert _snapshot(record) == before, (
+            f"{_case_id(spec)} 被拒却改了记录 ⇒ ⇒ ⇒ 守卫在**写之后**"
+            f"（先写后鉴权）⇒ ⇒ ⇒ 越权用户能改别人的记录"
+        )
+    if count_model is not None:
+        # ⚠️ **新建**型端点 ⇒ ⇒ ⇒ 快照**看不见**新建的行
+        # ⇒ ⇒ ⇒ 改断**行数**（否则这条断言恒真 ⇒ ⇒ ⇒ 假绿）。
+        after_count = await _row_count(db_session, count_model)
+        assert after_count == before_count, (
+            f"{_case_id(spec)} 被拒却**新建了行**（{before_count} → {after_count}）"
+            f"⇒ ⇒ ⇒ 守卫在**写之后**（先写后鉴权）"
+            f"⇒ ⇒ ⇒ 越权用户能往别人项目里塞数据"
+        )
 
 
 @pytest.mark.parametrize("spec", S2_SPECS, ids=_case_id)
@@ -208,11 +274,11 @@ async def test_granted_caller_is_not_guard_404(
     ⚠️ 只测「无权 ⇒ 404」的话，**「永远拒绝」的端点也能过** ⇒ ⇒ ⇒
     ⇒ ⇒ 这一条是那一条的**牙齿**。
     """
-    project_id, workspace_id, pk, _record = await _seed(db_session, spec)
+    project_id, workspace_id, pk, _record, aux_pks = await _seed(db_session, spec)
     seeded = {"project_id": project_id, "workspace_id": workspace_id}
     user_id = user_id_of(spec.method, spec.path)
     await grant_project(user_id, project_id)
-    resp = await _send_with_role_probe(strict_client, spec, pk, seeded)
+    resp = await _send_with_role_probe(strict_client, spec, pk, seeded, aux_pks)
     # ⚠️ 断的是「**不是守卫的 404**」⇒ ⇒ ⇒ 端点**自己**抛的 404
     # ⇒ ⇒ ⇒ （码与守卫的不同 ⇒ 例：`CHANGE_NOTICE_NOT_FOUND`）**允许**
     # ⇒ ⇒ ⇒ 断言才不会被业务错误码绊倒。
@@ -237,8 +303,8 @@ async def test_granted_caller_is_not_guard_404(
 
 def test_s2_covered_never_shrinks() -> None:
     """⚠️ **S2 覆盖只许增不许减**（删一条 = 悄悄少守一个端点）。"""
-    assert len(S2_COVERED) >= 54, (
-        f"S2 覆盖从 54 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
+    assert len(S2_COVERED) >= 79, (
+        f"S2 覆盖从 79 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
         f"⇒ 要么补回断言，要么写清理由"
     )
 
