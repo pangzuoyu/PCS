@@ -1090,6 +1090,61 @@ M6「给新建端点授权让它真写进去」⇒ 「零写入」**行数**断�
 `util` 3 · `flash` 3 · `heat` 2 · `workspaces` 2 ·
 `checklist` 1 · `sep-equip` 1 · `workflow-progress` 1 · `equipment-list` 1。
 
+### ⚠️ 2026-12-09 · 批 S2（**第四部分**）—— `util` 3 + `heat` 2 + `checklist` 1 + `supplier` 6
+
+**本批无工具改动**（守卫端点仍 **186**）⇒ ⇒ ⇒ 只是**补 12 条断言** ⇒ ⇒ ⇒
+S2 已覆盖 **42 → 54** · S2 剩余台账 **38 → 26** ⇒ ⇒ ⇒
+**186 = 106（S1）+ 26（S2 剩余）+ 54（S2 已覆盖）** ⇒ ⇒ ⇒ **无一遗漏**。
+
+**交付**：
+
+| 文件 | 作用 |
+|---|---|
+| `tests/guard_matrix_common.py`（改）| `S2Spec` 加 `query_from_pk` 字段（值取自**种子的 PK**）+ `_util_specs()` 3 + `_heat_specs()` 2 + `_checklist_specs()` 1 + `_supplier_specs()` 6 + 3 组新 ORM 种子 |
+| `tests/api/v1/test_guard_matrix_s2.py`（改）| 「零写入」断法补 `"PUT"` + 覆盖棘轮 **42 → 54** |
+| `tests/api/v1/test_guard_matrix_strict.py`（改）| S2 剩余台账基线 **38 → 26** |
+
+**本批新增覆盖的 12 个端点**（**3 组新 ORM 种子** · `HeatResult` / `ProjectInputChecklist` / `EquipmentList`）：
+`util` 族 3（`/util/summary` · `/util/energy-consumption` · `/util/water-balance`）·
+`heat` 族 2（`GET /heat/{heat_id}` · `POST /heat/{heat_id}/weight-estimate`）·
+`checklist` 族 1（`PUT /checklist/items/{checklist_id}`）·
+`supplier` 族 6（`actual-data` 读 / `PUT actual-data` / `deviation-report` / `deviation-report/export` / `actual-data/confirm` / `actual-data/check`）。
+
+**三个新坑（本批踩出来的）**：
+
+1. **记录 id 在「**可选 query**」里** ⇒ ⇒ ⇒ 必须显式钉住那条记录的 PK
+   （`util_result_id: uuid.UUID | None = Query(None, "缺省 = 最新一条")`）
+   ⇒ ⇒ ⇒ 不传 ⇒ 端点走「**取最新一条**」分支 ⇒ ⇒ ⇒ 无权者**一个项目都没被授权**
+   ⇒ ⇒ ⇒ 那条分支**必然空** ⇒ ⇒ ⇒ 端点抛 404 ⇒ ⇒ ⇒ 与守卫的 404 **同码**
+   ⇒ ⇒ ⇒ **负向断言恒真** ⇒ ⇒ ⇒ 新增 `query_from_pk`（值取自**种子的 PK**）。
+2. **「零写入」的断法按 **HTTP 方法**枚举** ⇒ ⇒ ⇒ **漏了 `PUT`**
+   ⇒ ⇒ ⇒ `PUT /checklist/items/{id}`（改 status + 写 Audit）与
+   `PUT /equipment/{id}/actual-data`（整台替换实测值）两个**会写**的端点
+   ⇒ ⇒ ⇒ 写痕**没人管** ⇒ ⇒ ⇒ 假绿 ⇒ ⇒ ⇒ 补 `"PUT"` 进那个元组。
+3. **同族端点的**角色闸**不同**（`supplier` 的 `actual-data/check` 要 **REVIEWER**+，
+   而 `actual-data/confirm` 要 DESIGNER+）⇒ ⇒ ⇒ 兜底角色 DESIGNER 撞**角色闸**
+   ⇒ ⇒ ⇒ **403 盖住 404** ⇒ ⇒ ⇒ 越权断言变 no-op
+   ⇒ ⇒ ⇒ 靠矩阵的**运行时角色探测**换人（兜底角色**绝不能**是 `SYSTEM_ADMIN`
+   ⇒ ⇒ ⇒ 它 **bypass** 项目守卫 ⇒ ⇒ ⇒ 「无权 ⇒ 404」恒绿）。
+
+**变异自证 7 处**（全部实测红 ⇒ 还原复跑 **293 passed / 40 skipped**）：
+M1「删一条种子（`GET /util/summary`）」⇒ 覆盖 + 台账棘轮**2 红** ·
+M2「给无权调用者也授权」⇒ 负向**54 红** · M3「撤掉正向对照的授权」⇒ 正向**54 红** ·
+M4「heat 族 `guard_code` 从 `HEAT_NOT_FOUND` 改成 `HTTP_404`」⇒ **2 红**（码这一层在分辨）·
+M5「`query_from_pk` 的值换成随机 UUID」⇒ **3 红**（query 的**值来源**在承重）·
+M6「让 `PUT /checklist/items/{id}` 真的写进去」⇒ 「零写入」快照**1 红** ·
+M7「拿掉兜底角色里的 `REVIEWER` / `APPROVER`」⇒ **2 红**（角色探测在承重）。
+
+⚠️ **M6 第一次跑没打中意图的层** ⇒ ⇒ ⇒ 红在了「**码**」那一层 ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ 「零写入」那层**根本没跑到** ⇒ ⇒ ⇒ 要把 404 断言**和**码断言**一起**跳过
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ **教训**：分层断言要**逐层**变异 ⇒ ⇒ ⇒ 红在**上一层**时别当成「这一层有牙」。
+
+⚠️ **本条（TODO-128）仍开着** —— 已覆盖 **106 + 54 = 160 / 186**
+⇒ ⇒ ⇒ **26 个 record-scoped 端点**待补：
+`deliverables` 8 · `cost-est` 4 · `imports` 3 · `report` 3 · `flash` 3 ·
+`workspaces` 2 · `sep-equip` 1 · `workflow-progress` 1 · `equipment-list` 1。
+
 ## TODO-129: 物流面**之外**的模块守卫覆盖审计 🟡
 
 **现状**（2026-11-09 · P9B-4 紧急批次只扫了物流面）：
