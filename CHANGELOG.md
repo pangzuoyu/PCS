@@ -4,6 +4,109 @@
 
 ---
 
+## [批 S2f] — `cv` 缺省输入 ⇒ **422** 而非 **500**（TODO-272 收尾）· 2026-12-09
+
+### 范围
+
+`POST /api/v1/cv/calculate` 的**缺省计算输入**（TODO-272 ① ②）+ **纯计算端点同族普查**（③）。
+
+### ⚠️ 对外可见的行为变化（**发布说明**）
+
+| 请求 | 之前 | 现在 |
+|---|---|---|
+| `cv/calculate` **不传** `SG` 或 `dP_bar` | **500**（`TypeError` 泄漏）| **422** `CV_INVALID_INPUT`，消息点名缺哪个字段 |
+| `cv/calculate` 传 `SG: null`（显式 null）| **500** | **422** `CV_INVALID_INPUT` |
+| `cv/calculate` 传 `FL/FF/Pv/Pc: null` | **500**（`None` 参与比较）| **201**（回落引擎默认值 ⇒ 与「不传」同义）|
+
+⚠️ **错误信封也变了**：`HTTP_422` + `message = "{'code': …}"`（dict 的 repr）
+⇒ ⇒ ⇒ `code = "CV_INVALID_INPUT"` + `message = <可读中文>`（bug-058 先例：
+业务错误不许用 `HTTPException`）。
+
+### 根因（两层 ⇒ ⇒ ⇒ 缺一不可）
+
+1. **`model_dump()` 把「显式 `null`」与「不传」都变成 `None`** ⇒ ⇒ ⇒
+   `kwargs.get(name, default)` 的 **`default` 取不到**（键存在，值是 `None`）
+   ⇒ ⇒ ⇒ 必填校验被**绕过** ⇒ ⇒ ⇒ `None <= 0` ⇒ ⇒ ⇒ **TypeError ⇒ 500**。
+2. **端点用 `HTTPException(422, detail={...})`** ⇒ ⇒ ⇒ 全局 handler 渲染成
+   `code = "HTTP_422"` + `message = str(exc.detail)` ⇒ ⇒ ⇒ 用户看到 **dict 的 repr**。
+
+### 修法
+
+- `cv_engine` 新增 **`_num(kwargs, name, default, *, phase, hint)`** 三态取值：
+  有值 ⇒ 原值；缺省 / 显式 `null` 且有 `default` ⇒ ⇒ ⇒ 回落 `default`
+  ⇒ ⇒ ⇒ **与「不传」逐字同义**（老调用方零影响）；缺省 / 显式 `null` 且
+  **`default is None`**（= 契约必填）⇒ ⇒ ⇒ 抛 `ValueError`
+  ⇒ ⇒ ⇒ 端点转 **422**，消息带**字段名**与**缺省含义**。
+- LIQUID 的 `SG` / `dP_bar` 走**必填判据**（缺省 ⇒ 422 ⇒ 而不是「用默认值接着算」
+  ⇒ 那会算出**物理上无意义**的结果）；`_compute_flash_correction` 里同样的
+  `float(None)` 一并改走 `_num`。
+- 端点改抛 **`PcsError(code="CV_INVALID_INPUT", status=422)`**。
+
+### 三个新坑（本批踩出来的）
+
+1. **「不传」与「显式 `null`」在 `model_dump()` 里同形** ⇒ ⇒ ⇒
+   `dict.get` 的 `default` **只对「键不存在」生效** ⇒ ⇒ ⇒
+   **凡是用 `kwargs.get(name, default)` 取数值的地方**，显式 `null` 都会
+   **绕过** default ⇒ ⇒ ⇒ 必须显式判 `is None`。
+2. **`default = None` 是个 overloaded 语义** ⇒ ⇒ ⇒ 本批借它当「**必填**」的判据
+   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 这是**约定**，不是类型系统保证 ⇒ ⇒ ⇒ 后人加参数时
+   **必须**想清楚「`None` 是「必填」还是「默认值就是 `None`」。
+3. **业务错误不许用 `HTTPException`**（bug-058 先例）⇒ ⇒ ⇒
+   `detail` 是 dict ⇒ ⇒ ⇒ 全局 handler 会 `str()` 掉它 ⇒ ⇒ ⇒
+   想要**可读**的业务错误码 ⇒ ⇒ ⇒ 只能抛 `PcsError`。
+
+### ③ 同族普查（**106 个矩阵格子全扫**）
+
+⚠️ 工具：`tests/api/v1/test_compute_endpoints_no_5xx.py`（**新棘轮**）——
+把守卫矩阵里**全部纯计算类端点**（POST + 路径命中
+`calculate/sizing/design/generate/validate/tip/estimate/summary/aggregate`）
+用**最小请求体**打一遍 ⇒ ⇒ ⇒ 断言**没有一个**返回 ≥500。
+
+⇒ ⇒ ⇒ **结果：唯一 ≥500 是 `POST /report/generate` 的 503 `REPORT_QUEUE_UNAVAILABLE`**
+⇒ ⇒ ⇒ 队列未启动 ⇒ **设计上的 503，不是崩溃** ⇒ ⇒ ⇒ 已登记在
+`ALLOWED_5XX`（**带理由**）⇒ ⇒ ⇒ 其它纯计算端点**无同族缺陷**。
+
+⚠️ **附带查清（非缺陷）**：`POST /psychro/saturation-water-content/calculate`
+在越界温压下返回 **200 + `null` 结果字段** ⇒ ⇒ ⇒ 那是 **NaN** 经 JSON 序列化
+⇒ ⇒ ⇒ **SPEC §3.2.5「不抛错」约定** ⇒ ⇒ ⇒ 且响应带 `warning_message`
+⇒ ⇒ ⇒ **不是**「缺省 ⇒ 静默 null」缺陷 ⇒ ⇒ ⇒ 不登记 TODO。
+
+### 变异自证（**4 处 · 全部实测变红**）
+
+| # | 变异（打在「意图的那个机制」上）| 应当变红 | 实测 |
+|---|---|---|---|
+| M1 | 引擎 `_num` 对「必填且缺省」**回落 `default`**（= 恢复旧行为）| 缺省 ⇒ 422 的断言 | 🔴 **4 红**（3 条 cv 断言 + 5xx 棘轮）|
+| M2 | 端点**不再兜** `ValueError`（改兜 `ZeroDivisionError`）| 端点那层信封在承重 | 🔴 **4 红**|
+| M3 | 错误码改成 `HTTP_422`（= 旧的 dict repr 形状）| 「信封可辨」这一层在承重 | 🔴 **3 红**|
+| M4 | 5xx 棘轮的**关键字表**改空 | 棘轮**静默失效**（什么都测不到）| 🔴 **1 红**（自检断言）|
+
+⇒ ⇒ ⇒ 四处变异**全部还原** ⇒ ⇒ ⇒ 还原后复跑：**11 passed**。
+
+⚠️ **M4 的意义**：把关键字表改空后，**主棘轮仍然绿**（它只是**什么都没测**）
+⇒ ⇒ ⇒ 所以必须另配一条**「集合非空」自检** ⇒ ⇒ ⇒
+**「一条棘轮可能整体失效而自己不知道」** ⇒ ⇒ ⇒ 自检断言是**必须**的。
+
+### 交付
+
+| 文件 | 内容 |
+|---|---|
+| `app/services/cv/cv_engine.py` | `_num` 三态取值 helper + LIQUID / GAS / flash 三处调用点改走它 |
+| `app/api/v1/cv.py` | 错误信封 `HTTPException` ⇒ `PcsError(code="CV_INVALID_INPUT", status=422)` |
+| `tests/api/v1/test_cv_api.py` | 补 4 例（缺 `SG` / 缺 `dP_bar` / 显式 `null` 必填 / 显式 `null` 可选）|
+| `tests/api/v1/test_compute_endpoints_no_5xx.py`（**新**）| 纯计算端点「无 ≥500」棘轮 + 集合非空自检 |
+
+⚠️ **契约未变** ⇒ ⇒ ⇒ 无需滚 baseline（`HTTPException` ⇒ `PcsError` 只改**错误体**
+⇒ ⇒ ⇒ `docs/openapi.json` 的 schema 与路径**逐字未动** ⇒ ⇒ ⇒ G-08 门禁自动跑过）。
+
+### 遗留（本批**只登记**，不动手）
+
+- **`GAS` / `TWO_PHASE` 相态经 API 不可用**：契约 `CvCalculateRequest` **没有**
+  `Q_Nm3h` 等气体字段（`extra='forbid'` ⇒ 传不进去）⇒ ⇒ ⇒ 引擎看到的
+  `Q_Nm3h` 恒为 `0.0` ⇒ ⇒ ⇒ 恒 **422**「所有参数必须正数：Q_Nm3h=0.0, …」
+  ⇒ ⇒ ⇒ 且该文案把**正值也列进**「必须正数」清单 ⇒ ⇒ ⇒
+  **契约变更**（加字段 + 滚 baseline）⇒ ⇒ ⇒ **须先写计划 + 用户批准**。
+  ⇒ ⇒ ⇒ 已登记 **`TODO-274`**。
+
 ## [批 S2e] — 最后 25 个 record-scoped 端点的守卫断言（2026-12-09）
 
 ### 范围

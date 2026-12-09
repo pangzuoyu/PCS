@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T02:26:46.106Z
-> Files: 1813 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T03:35:16.367Z
+> Files: 1821 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -218,6 +218,7 @@
 - `qa-report-pcs-backend-2026-12-09-batch-s2.md` — QA 报告 · pcs-backend · 批 S2（2026-12-09） (~1251 tok)
 - `qa-report-pcs-backend-2026-12-09-batch-s2b.md` — QA 报告 · pcs-backend · 批 S2b（2026-12-09） (~1488 tok)
 - `qa-report-pcs-backend-2026-12-09-batch-s2c.md` — QA 报告 · pcs-backend · 批 S2c（2026-12-09） (~1577 tok)
+- `qa-report-pcs-backend-2026-12-09-batch-s2f.md` — QA 报告 · pcs-backend · 批 S2f（2026-12-09） (~1694 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -728,6 +729,7 @@
 - `autouse-fixture-must-be-lane-scoped.md` — autouse fixture 会作用于**所有**车道 ⇒ ⇒ 隔离必须**按车道限定** (~646 tok)
 - `concurrency-assertion-does-not-prove-the-lock.md` — 并发用例的断言 ≠ 并发机制被证明 (~718 tok)
 - `engine-level-migration-tests-skipif-pg.md` — 引擎级迁移测试：隔离 schema + 子进程 alembic（本仓无自动化 PG 通道） (~736 tok)
+- `explicit-null-and-absent-are-the-same-shape.md` — 「显式 `null`」与「不传」在 `model_dump()` 里同形 ⇒ 必填校验被静默绕过 ⇒ 500 (~1222 tok)
 - `guard-patched-definition-site-consumer-imported-by-value.md` — 守卫 patch 了「定义处」，而消费者是「按值导入」的 ⇒ 守卫是空壳 (~981 tok)
 - `guard-test-fooled-by-lying-comment.md` — 守门测试会被它所守护的那行注释骗过 (~926 tok)
 - `guard-test-must-use-its-own-lane-lock.md` — 守门测试必须与**它守护的那把锁**隔离 (~436 tok)
@@ -1586,6 +1588,7 @@
 - `config.py` — Config API — 7 端点（Task 2.8 / P2 Sprint 1.7）。 (~6108 tok)
 - `cool_tower.py` — P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power + (~5271 tok)
 - `cost_est.py` — P6-3 COST_EST API（SPEC §3.2.8 + Task 36）。 (~5955 tok)
+- `cv.py` — P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。 (~1235 tok)
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5371 tok)
 - `equip_lib.py` — equip-lib 端点（Task 1.9.5 / P2-EQL-001）。 (~724 tok)
 - `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~4812 tok)
@@ -1779,6 +1782,10 @@
 
 - `cost_est_persist_service.py` — COST_EST 计算结果持久化服务（SPEC §3.2.8，P6-3 Task 36）。 (~5989 tok)
 
+## pcs-backend/app/services/cv/
+
+- `cv_engine.py` — cv_engine IEC 60534-2-1 控制阀 Cv 计算核心（P6-1 Task 8）。 (~6512 tok)
+
 ## pcs-backend/app/services/equip_list/
 
 - `source_resolver.py` — S1-4 R3: SourceModule → ORM class dispatcher。 (~1020 tok)
@@ -1959,10 +1966,12 @@
 - `test_ai_routes.py` — AI 路由骨架（P10-A · Task T9）。 (~2285 tok)
 - `test_change_impact_confirm.py` — CIA 哈希判定分流 + manual-adjust 的端到端测试 —— P9A-4 D3（P9A-CIA-001/002）。 (~2805 tok)
 - `test_change_notice_api.py` — 变更单闭环端点测试（TODO-068 · P9A-DLV-011 T4 · ADR-0002 / ADR-0008）。 (~10097 tok)
+- `test_compute_endpoints_no_5xx.py` — 纯计算端点「缺省输入 ⇒ **不许 5xx**」棘轮（TODO-272 ③）。 (~808 tok)
 - `test_config_assets_list.py` — `GET /api/v1/config/assets` 列表端点（2026-10-19，TODO-040）。 (~1729 tok)
 - `test_config_role_gates.py` — `config.py` **每一条**角色闸都要有 403 断言（TODO-173）。 (~1585 tok)
 - `test_cool_tower_merkel_api.py` — POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线；批 P · 守卫用例真测）。 (~2250 tok)
 - `test_cost_est_project_isolation.py` — `CostEstResult` 的项目隔离 —— P9A-5 Task B（TODO-061）。 (~3042 tok)
+- `test_cv_api.py` — P6-1 Task 10: cv_api POST /api/v1/cv/calculate 端点契约测试。 (~3399 tok)
 - `test_deliverable_actions.py` — `GET /deliverables/{id}/actions` 测试（P9A B4d）。 (~2733 tok)
 - `test_deliverable_customer_approval_proxy.py` — 代录客户批准端点测试（P9A B3 / SPEC P9A-DLV-008 / ADR-0007）。 (~3977 tok)
 - `test_deliverable_issue.py` — 交付物 issue 端点测试（P9A B1 / SPEC P9A-DLV-001·002·003）。 (~4818 tok)
@@ -2053,7 +2062,9 @@
 - `test_zz_demo_t3a_gap.py` — ⚠️ **演示测试**（F3-T3a · 取证）—— **不是**仓库资产，用完移走。 (~867 tok)
 - `test_zz_guard_probe.py` — ⚠️ **临时探针**（批 S1 一次性用，跑完即删 / 或转成正式配方表）。 (~1856 tok)
 - `test_zz_positive_probe.py` — ⚠️ **临时探针**（批 S1 一次性用，跑完即删）：正向对照发现。 (~360 tok)
+- `test_zz_probe_500.py` — 临时探针：扫一遍 S1 矩阵的**全部**格子 ⇒ 找「缺省 ⇒ 500」的端点（TODO-272 ③）。 (~392 tok)
 - `test_zz_probe_cross_project.py` — 临时探针（**不提交**）：验证 TODO-113 / TODO-114 的越权是否**真实可达**。 (~885 tok)
+- `test_zz_probe_cv.py` — 临时探针：确认 `POST /cv/calculate` 缺省 SG / dP_bar ⇒ 500（TODO-272）。 (~924 tok)
 - `test_zz_probe_s2d.py` — ⚠️ 临时探针（批 S2d）—— 打印新 12 个端点正/负向的真实状态码 ⇒ ⇒ 跑完即删。 (~482 tok)
 
 ## pcs-backend/tests/architecture/

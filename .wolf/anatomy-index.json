@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-09T02:26:46.106Z",
-    "fileCount": 1813,
+    "lastScanned": "2026-12-09T03:35:16.367Z",
+    "fileCount": 1821,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "42a944d7ab9bed300bf7ca087c48da92457fd4a8295bd6753bcf0298f3951e6a",
-    "storeUpdatedAt": "2026-12-09T02:26:46.120Z",
-    "rootHash": "e29b4f25127e6f54"
+    "renderedHash": "523ea3952d83b5c9d32d2a6939eff47f43e3fbfffe5f96fd5e7e49bf7c7f24f0",
+    "storeUpdatedAt": "2026-12-09T03:35:16.382Z",
+    "rootHash": "7727444d9ef3873c"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -67440,6 +67440,291 @@
           "tokens": 749
         }
       ]
+    },
+    "pcs-backend/tests/api/v1/test_zz_probe_cv.py": {
+      "description": "临时探针：确认 `POST /cv/calculate` 缺省 SG / dP_bar ⇒ 500（TODO-272）。",
+      "tokens": 924,
+      "hash": "a9dbcaaa5986dadc",
+      "size": 3315,
+      "mtimeMs": 1796784642651.4314,
+      "updatedAt": "2026-12-09T02:50:42.705Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "source_stream",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 32,
+          "tokens": 118
+        },
+        {
+          "name": "_auth_headers",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 37,
+          "tokens": 65
+        },
+        {
+          "name": "_body",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 59,
+          "tokens": 156
+        },
+        {
+          "name": "test_probe_missing_sg",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 67,
+          "tokens": 97
+        },
+        {
+          "name": "test_probe_missing_dp",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 75,
+          "tokens": 98
+        },
+        {
+          "name": "test_probe_null_optionals",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 86,
+          "tokens": 140
+        },
+        {
+          "name": "test_probe_gas",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 96,
+          "tokens": 154
+        }
+      ]
+    },
+    "pcs-backend/app/services/cv/cv_engine.py": {
+      "description": "cv_engine IEC 60534-2-1 控制阀 Cv 计算核心（P6-1 Task 8）。",
+      "tokens": 6512,
+      "hash": "7f0e7fe34bbc88ba",
+      "size": 28158,
+      "mtimeMs": 1796784620107.5793,
+      "updatedAt": "2026-12-09T02:50:20.159Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_num",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 110,
+          "tokens": 389
+        },
+        {
+          "name": "_compute_Cv_liquid",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 204,
+          "tokens": 809
+        },
+        {
+          "name": "_compute_Cv_gas",
+          "kind": "fn",
+          "startLine": 205,
+          "endLine": 299,
+          "tokens": 763
+        },
+        {
+          "name": "_compute_noise_sil",
+          "kind": "fn",
+          "startLine": 300,
+          "endLine": 335,
+          "tokens": 298
+        },
+        {
+          "name": "_water_saturation_pressure_kpa",
+          "kind": "fn",
+          "startLine": 336,
+          "endLine": 372,
+          "tokens": 295
+        },
+        {
+          "name": "_validate_flash_consistency",
+          "kind": "fn",
+          "startLine": 373,
+          "endLine": 425,
+          "tokens": 429
+        },
+        {
+          "name": "CvEngine",
+          "kind": "class",
+          "startLine": 426,
+          "endLine": 671,
+          "tokens": 2917
+        }
+      ]
+    },
+    "pcs-backend/app/api/v1/cv.py": {
+      "description": "P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。",
+      "tokens": 1235,
+      "hash": "1e891b236a23f897",
+      "size": 4871,
+      "mtimeMs": 1796784628005.5273,
+      "updatedAt": "2026-12-09T02:50:28.063Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "cv_calculate",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 118,
+          "tokens": 818
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_zz_probe_500.py": {
+      "description": "临时探针：扫一遍 S1 矩阵的**全部**格子 ⇒ 找「缺省 ⇒ 500」的端点（TODO-272 ③）。",
+      "tokens": 392,
+      "hash": "625e37d17a4c1ffa",
+      "size": 1429,
+      "mtimeMs": 1796784697343.0735,
+      "updatedAt": "2026-12-09T02:51:37.397Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_cv_api.py": {
+      "description": "P6-1 Task 10: cv_api POST /api/v1/cv/calculate 端点契约测试。",
+      "tokens": 3399,
+      "hash": "ad6a1a571c620b1e",
+      "size": 13331,
+      "mtimeMs": 1796784730377.8582,
+      "updatedAt": "2026-12-09T02:52:10.445Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "source_stream",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 57,
+          "tokens": 163
+        },
+        {
+          "name": "_auth_headers",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 67,
+          "tokens": 99
+        },
+        {
+          "name": "_liquid_body",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 103,
+          "tokens": 279
+        },
+        {
+          "name": "test_cv_calculate_post_success",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 139,
+          "tokens": 382
+        },
+        {
+          "name": "test_cv_calculate_openapi_contract",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 190,
+          "tokens": 562
+        },
+        {
+          "name": "test_cv_calculate_invalid_input_missing_source_stream",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 215,
+          "tokens": 271
+        },
+        {
+          "name": "test_cv_calculate_invalid_input_unknown_field",
+          "kind": "fn",
+          "startLine": 216,
+          "endLine": 240,
+          "tokens": 267
+        },
+        {
+          "name": "test_cv_calculate_standard_profile_code_default",
+          "kind": "fn",
+          "startLine": 241,
+          "endLine": 269,
+          "tokens": 284
+        },
+        {
+          "name": "test_cv_calculate_missing_required_input_is_422",
+          "kind": "fn",
+          "startLine": 270,
+          "endLine": 306,
+          "tokens": 348
+        },
+        {
+          "name": "test_cv_calculate_explicit_null_required_input_is_422",
+          "kind": "fn",
+          "startLine": 307,
+          "endLine": 324,
+          "tokens": 196
+        },
+        {
+          "name": "test_cv_calculate_explicit_null_optionals_do_not_crash",
+          "kind": "fn",
+          "startLine": 325,
+          "endLine": 345,
+          "tokens": 229
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_compute_endpoints_no_5xx.py": {
+      "description": "纯计算端点「缺省输入 ⇒ **不许 5xx**」棘轮（TODO-272 ③）。",
+      "tokens": 808,
+      "hash": "bc7c400bcbebcc10",
+      "size": 3811,
+      "mtimeMs": 1796784796805.4268,
+      "updatedAt": "2026-12-09T02:53:16.857Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_is_compute",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 72,
+          "tokens": 57
+        },
+        {
+          "name": "test_compute_case_set_is_not_empty",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 85,
+          "tokens": 91
+        },
+        {
+          "name": "test_compute_endpoints_never_return_5xx",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 113,
+          "tokens": 296
+        }
+      ]
+    },
+    "docs/solutions/testing-issues/explicit-null-and-absent-are-the-same-shape.md": {
+      "description": "「显式 `null`」与「不传」在 `model_dump()` 里同形 ⇒ 必填校验被静默绕过 ⇒ 500",
+      "tokens": 1222,
+      "hash": "6133bf7a8eae1604",
+      "size": 7329,
+      "mtimeMs": 1796785375012.4485,
+      "updatedAt": "2026-12-09T03:02:55.067Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2f.md": {
+      "description": "QA 报告 · pcs-backend · 批 S2f（2026-12-09）",
+      "tokens": 1694,
+      "hash": "9274d0cc1b14ad2d",
+      "size": 10270,
+      "mtimeMs": 1796787316321.368,
+      "updatedAt": "2026-12-09T03:35:16.367Z",
+      "source": "hook"
     }
   }
 }
