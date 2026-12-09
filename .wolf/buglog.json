@@ -9275,6 +9275,26 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-09"
+    },
+    {
+      "id": "bug-2330",
+      "timestamp": "2026-12-09T20:40:00+08:00",
+      "error_message": "审计工具 `scripts/audit_list_endpoints.py` 判「有守卫的端点」为 **186**（实测）⇒ ⇒ ⇒ 但物流面 `/streams/**` 20 个端点**全部**有项目守卫 ⇒ ⇒ ⇒ 却只被判出 **2** 个 ⇒ ⇒ ⇒ 「有守卫却从没被测过」⇒ ⇒ ⇒ 守卫**删掉也照样绿**；更刺眼的是：守卫**就在同模块**（`streams.py` 自己）⇒ ⇒ ⇒ 不是「跨模块看不见」⇒ ⇒ ⇒ 是「`has_project_access` 这个名字压根没被登记」；此外 `POST /report-builder/definitions/{id}/publish` · `/reject` 的守卫在**类的方法**里（`DefinitionService.publish` / `.reject`）⇒ ⇒ ⇒ 工具只有「模块级函数表」⇒ ⇒ ⇒ 方法体**不在表里**",
+      "file": "pcs-backend/scripts/audit_list_endpoints.py",
+      "root_cause": "static_guard_discovery_only_resolves_api_layer_module_functions —— 三条**各自独立**的盲区：① `AUTHZ_GUARDS` **不含 `has_project_access`**（它是**谓词**：回 bool ⇒ 抛 404 是**调用方**的活 ⇒ 但「这个端点判了项目归属」**成立** ⇒ ⇒ ⇒ 不登记它 ⇒ ⇒ ⇒ 就是假阴性）② 跨模块解析**只认 `app.api.v1.*`** ⇒ ⇒ ⇒ 服务层（`app.services.*`）整片看不见 ③ 工具只有「**模块级函数表**」⇒ ⇒ ⇒ `DefinitionService.publish` 是**类方法** ⇒ ⇒ ⇒ 不在表里（⇒ ⇒ ⇒ B 与 B2 **不是同一条**：B 是「哪个目录」，B2 是「函数还是方法」）",
+      "fix": "① `AUTHZ_GUARDS` 增 `has_project_access`（**谓词也是守卫**）② 跨模块解析的白名单从「按**包前缀**」改成「按**模块自己的路径**」（`CROSS_MODULE_PACKAGES` = `app.api.v1.` + `app.services.` ⇒ ⇒ ⇒ 回到它自己的文件去解析 ⇒ ⇒ ⇒ **认错人不再可能** ⇒ ⇒ ⇒ 批 S2 的老理由「免得跟 api 目录里碰巧同名的函数配对」**失效** ⇒ ⇒ ⇒ 服务层可安全纳入）③ 新增「**形状二**」（类方法）：`_class_method_map` + `_instance_method_calls` ⇒ ⇒ ⇒ 只认两种接收者形状（`Cls(...).m()` · 局部变量被赋成 `Cls(...)`）⇒ ⇒ ⇒ 别的接收者（`db` / `session`）一律不认 ⇒ ⇒ ⇒ 免得把 `db.get(...)` 误认成 `DefinitionService.get` ④ ⚠️ **「常量摆设」——本批最值钱的一条**：修 ② 时先声明了白名单常量 ⇒ ⇒ ⇒ **但 `_imported_helpers` 里仍然硬编码着两条 `startswith`** ⇒ ⇒ ⇒ 常量**从未被读** ⇒ ⇒ ⇒ 白名单形同虚设 ⇒ ⇒ ⇒ **是变异自证抓到的**（把白名单改窄 ⇒ ⇒ ⇒ **一条测试都没红** ⇒ ⇒ ⇒ 改动**根本没有效果** ⇒ ⇒ ⇒ 「改了没反应」和「改了有反应」在 CI 里**长得一样**）⇒ ⇒ ⇒ 把它接上之后 ⇒ ⇒ ⇒ 同一条变异**立刻红三条** ⇒ ⇒ ⇒ **教训：新增的「配置项」必须有一条只依赖它的用例** ⑤ 实测：守卫端点 **186 → 212（+26）** · S1 **106 → 108** · S2 已覆盖 **79 → 103** ⇒ ⇒ ⇒ 那 26 条此前「有守卫却从没被测过」⇒ ⇒ ⇒ **全部**有真断言 ⑥ **三族断言形状**（别混成一种）：抛 **404**（streams / state-points / lineage / report-builder）· **失败项 + 207**（`streams/batch-submit`）· **失败项 + 200**（`equipment-list/bulk-sync` ⇒ 码字段 `error_code` · id 嵌在 `entry.source_record_id`）⇒ ⇒ ⇒ **批量端点的守卫不抛 404** ⇒ ⇒ ⇒ 「无权 ⇒ 404」在它身上**恒假** ⇒ ⇒ ⇒ 另开 `mode=\"batch\"` ⑦ **变异自证 4 处实测全红**（删 `has_project_access` ⇒ 3 红 · 改窄服务层白名单 ⇒ 3 红 · 清空类方法表 ⇒ 3 红 · 删一条 S2G 规格 ⇒ 覆盖棘轮红）",
+      "fix_commit": "27d6de5",
+      "tags": [
+        "audit-tool",
+        "static-analysis",
+        "false-negative",
+        "coverage-hole",
+        "service-layer",
+        "class-method",
+        "predicate-guard",
+        "TODO-273",
+        "batch-s2g"
+      ]
     }
   ]
 }

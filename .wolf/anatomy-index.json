@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-09T03:35:16.367Z",
-    "fileCount": 1821,
+    "lastScanned": "2026-12-09T12:04:21.721Z",
+    "fileCount": 1829,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "523ea3952d83b5c9d32d2a6939eff47f43e3fbfffe5f96fd5e7e49bf7c7f24f0",
-    "storeUpdatedAt": "2026-12-09T03:35:16.382Z",
-    "rootHash": "7727444d9ef3873c"
+    "renderedHash": "437b5f8704a75b2a8ce22c17bb8903020aa8df3614529906a4270c71554eb5e1",
+    "storeUpdatedAt": "2026-12-09T12:04:21.736Z",
+    "rootHash": "efe19848143962d7"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -759,11 +759,11 @@
     },
     "CHANGELOG.md": {
       "description": "PCS Project Changelog",
-      "tokens": 10382,
-      "hash": "eea63c72fdbb705d",
-      "size": 64692,
-      "mtimeMs": 1796778125045.4788,
-      "updatedAt": "2026-12-09T01:02:05.095Z",
+      "tokens": 12432,
+      "hash": "e17d9acb00114f8f",
+      "size": 77927,
+      "mtimeMs": 1796815180956.4187,
+      "updatedAt": "2026-12-09T11:19:41.010Z",
       "source": "hook"
     },
     "CLAUDE.md": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 35543,
-      "hash": "3000c3a7e29d1a06",
-      "size": 233895,
-      "mtimeMs": 1796778201435.8606,
-      "updatedAt": "2026-12-09T01:03:21.491Z",
+      "tokens": 37244,
+      "hash": "1dccebe482fcc5bf",
+      "size": 244925,
+      "mtimeMs": 1796815598250.7393,
+      "updatedAt": "2026-12-09T11:26:38.303Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -16003,11 +16003,11 @@
     },
     "pcs-backend/tests/conftest.py": {
       "description": "Sprint 1 + P2 共享测试 fixtures。",
-      "tokens": 9553,
-      "hash": "a3bc7d85d836095c",
-      "size": 42202,
-      "mtimeMs": 1796724735069.0515,
-      "updatedAt": "2026-12-08T10:12:15.121Z",
+      "tokens": 9618,
+      "hash": "396d7ef337cc718d",
+      "size": 42610,
+      "mtimeMs": 1796813875311.7483,
+      "updatedAt": "2026-12-09T10:57:55.369Z",
       "source": "hook",
       "symbols": [
         {
@@ -16098,126 +16098,126 @@
           "name": "client",
           "kind": "fn",
           "startLine": 272,
-          "endLine": 404,
-          "tokens": 1510
+          "endLine": 409,
+          "tokens": 1574
         },
         {
           "name": "_restore_real_project_guard",
           "kind": "fn",
-          "startLine": 405,
-          "endLine": 409,
+          "startLine": 410,
+          "endLine": 414,
           "tokens": 50
         },
         {
           "name": "_StrictAsyncClient",
           "kind": "class",
-          "startLine": 410,
-          "endLine": 432,
+          "startLine": 415,
+          "endLine": 437,
           "tokens": 202
         },
         {
           "name": "strict_client",
           "kind": "fn",
-          "startLine": 433,
-          "endLine": 467,
+          "startLine": 438,
+          "endLine": 472,
           "tokens": 312
         },
         {
           "name": "grant_project",
           "kind": "fn",
-          "startLine": 468,
-          "endLine": 501,
+          "startLine": 473,
+          "endLine": 506,
           "tokens": 290
         },
         {
           "name": "_avoid_real_db_probe",
           "kind": "fn",
-          "startLine": 502,
-          "endLine": 542,
+          "startLine": 507,
+          "endLine": 547,
           "tokens": 451
         },
         {
           "name": "lane_is_active",
           "kind": "fn",
-          "startLine": 543,
-          "endLine": 557,
+          "startLine": 548,
+          "endLine": 562,
           "tokens": 145
         },
         {
           "name": "pytest_collection_modifyitems",
           "kind": "fn",
-          "startLine": 558,
-          "endLine": 595,
+          "startLine": 563,
+          "endLine": 600,
           "tokens": 390
         },
         {
           "name": "apply_default_lane_isolation",
           "kind": "fn",
-          "startLine": 596,
-          "endLine": 621,
+          "startLine": 601,
+          "endLine": 626,
           "tokens": 233
         },
         {
           "name": "_isolate_default_lane",
           "kind": "fn",
-          "startLine": 622,
-          "endLine": 655,
+          "startLine": 627,
+          "endLine": 660,
           "tokens": 348
         },
         {
           "name": "_clear_rbac_rate_limits",
           "kind": "fn",
-          "startLine": 656,
-          "endLine": 670,
+          "startLine": 661,
+          "endLine": 675,
           "tokens": 129
         },
         {
           "name": "db",
           "kind": "fn",
-          "startLine": 671,
-          "endLine": 676,
+          "startLine": 676,
+          "endLine": 681,
           "tokens": 42
         },
         {
           "name": "actor",
           "kind": "fn",
-          "startLine": 677,
-          "endLine": 682,
+          "startLine": 682,
+          "endLine": 687,
           "tokens": 27
         },
         {
           "name": "pc_actor",
           "kind": "fn",
-          "startLine": 683,
-          "endLine": 688,
+          "startLine": 688,
+          "endLine": 693,
           "tokens": 31
         },
         {
           "name": "designer_actor",
           "kind": "fn",
-          "startLine": 689,
-          "endLine": 694,
+          "startLine": 694,
+          "endLine": 699,
           "tokens": 32
         },
         {
           "name": "make_user",
           "kind": "fn",
-          "startLine": 695,
-          "endLine": 714,
+          "startLine": 700,
+          "endLine": 719,
           "tokens": 167
         },
         {
           "name": "make_asset",
           "kind": "fn",
-          "startLine": 715,
-          "endLine": 761,
+          "startLine": 720,
+          "endLine": 766,
           "tokens": 373
         },
         {
           "name": "_latest_version",
           "kind": "fn",
-          "startLine": 762,
-          "endLine": 995,
+          "startLine": 767,
+          "endLine": 1000,
           "tokens": 2207
         }
       ]
@@ -49490,176 +49490,204 @@
     },
     "pcs-backend/scripts/audit_list_endpoints.py": {
       "description": "**守卫覆盖审计**的端点枚举（P10-F · F3）。",
-      "tokens": 6209,
-      "hash": "06b11fab18568f7a",
-      "size": 27630,
-      "mtimeMs": 1796759596315.4148,
-      "updatedAt": "2026-12-08T19:53:16.374Z",
+      "tokens": 8083,
+      "hash": "cada4af1c198223f",
+      "size": 36263,
+      "mtimeMs": 1796817773764.9614,
+      "updatedAt": "2026-12-09T12:02:53.970Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_call_tail",
           "kind": "fn",
-          "startLine": 125,
-          "endLine": 135,
+          "startLine": 157,
+          "endLine": 167,
           "tokens": 93
         },
         {
           "name": "_router_prefix",
           "kind": "fn",
-          "startLine": 136,
-          "endLine": 174,
+          "startLine": 168,
+          "endLine": 206,
           "tokens": 428
         },
         {
           "name": "_decorator_route",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 197,
+          "startLine": 207,
+          "endLine": 229,
           "tokens": 229
         },
         {
           "name": "_path_params",
           "kind": "fn",
-          "startLine": 198,
-          "endLine": 206,
+          "startLine": 230,
+          "endLine": 238,
           "tokens": 57
         },
         {
           "name": "_signature_params",
           "kind": "fn",
-          "startLine": 207,
-          "endLine": 213,
+          "startLine": 239,
+          "endLine": 245,
           "tokens": 62
         },
         {
           "name": "_alias_guards",
           "kind": "fn",
-          "startLine": 214,
-          "endLine": 237,
+          "startLine": 246,
+          "endLine": 269,
           "tokens": 238
         },
         {
           "name": "_guard_calls",
           "kind": "fn",
-          "startLine": 238,
-          "endLine": 272,
+          "startLine": 270,
+          "endLine": 304,
           "tokens": 407
         },
         {
           "name": "classify",
           "kind": "fn",
-          "startLine": 273,
-          "endLine": 283,
+          "startLine": 305,
+          "endLine": 315,
           "tokens": 85
         },
         {
           "name": "_rel",
           "kind": "fn",
-          "startLine": 284,
-          "endLine": 291,
+          "startLine": 316,
+          "endLine": 323,
           "tokens": 52
         },
         {
           "name": "_module_local_funcs",
           "kind": "fn",
-          "startLine": 292,
-          "endLine": 300,
+          "startLine": 324,
+          "endLine": 332,
           "tokens": 67
         },
         {
           "name": "_local_calls",
           "kind": "fn",
-          "startLine": 301,
-          "endLine": 317,
+          "startLine": 333,
+          "endLine": 349,
           "tokens": 158
         },
         {
           "name": "_local_func_map",
           "kind": "fn",
-          "startLine": 318,
-          "endLine": 326,
+          "startLine": 350,
+          "endLine": 358,
           "tokens": 73
         },
         {
           "name": "_conditional_guard_calls",
           "kind": "fn",
-          "startLine": 327,
-          "endLine": 368,
+          "startLine": 359,
+          "endLine": 400,
           "tokens": 403
         },
         {
           "name": "_unconditional_guard_calls",
           "kind": "fn",
-          "startLine": 369,
-          "endLine": 395,
+          "startLine": 401,
+          "endLine": 427,
           "tokens": 266
+        },
+        {
+          "name": "_resolve_guards_in",
+          "kind": "fn",
+          "startLine": 428,
+          "endLine": 441,
+          "tokens": 131
         },
         {
           "name": "_resolve_local_guards",
           "kind": "fn",
-          "startLine": 396,
-          "endLine": 424,
-          "tokens": 264
+          "startLine": 442,
+          "endLine": 467,
+          "tokens": 235
+        },
+        {
+          "name": "_class_method_map",
+          "kind": "fn",
+          "startLine": 468,
+          "endLine": 487,
+          "tokens": 192
+        },
+        {
+          "name": "_instance_method_calls",
+          "kind": "fn",
+          "startLine": 488,
+          "endLine": 518,
+          "tokens": 342
         },
         {
           "name": "_called_names",
           "kind": "fn",
-          "startLine": 425,
-          "endLine": 440,
+          "startLine": 519,
+          "endLine": 534,
           "tokens": 122
         },
         {
-          "name": "_imported_api_helpers",
+          "name": "_imported_helpers",
           "kind": "fn",
-          "startLine": 441,
-          "endLine": 465,
-          "tokens": 268
+          "startLine": 535,
+          "endLine": 575,
+          "tokens": 482
+        },
+        {
+          "name": "_svc_module_tree",
+          "kind": "fn",
+          "startLine": 576,
+          "endLine": 588,
+          "tokens": 140
         },
         {
           "name": "_module_index",
           "kind": "fn",
-          "startLine": 466,
-          "endLine": 473,
+          "startLine": 589,
+          "endLine": 596,
           "tokens": 80
         },
         {
           "name": "required_roles",
           "kind": "fn",
-          "startLine": 474,
-          "endLine": 492,
+          "startLine": 597,
+          "endLine": 615,
           "tokens": 199
         },
         {
           "name": "enumerate_endpoints",
           "kind": "fn",
-          "startLine": 493,
-          "endLine": 570,
-          "tokens": 950
+          "startLine": 616,
+          "endLine": 725,
+          "tokens": 1401
         },
         {
           "name": "_counts",
           "kind": "fn",
-          "startLine": 571,
-          "endLine": 583,
+          "startLine": 726,
+          "endLine": 738,
           "tokens": 109
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 584,
-          "endLine": 624,
+          "startLine": 739,
+          "endLine": 779,
           "tokens": 395
         }
       ]
     },
     "pcs-backend/tests/scripts/test_audit_list_endpoints.py": {
       "description": "守卫覆盖审计的端点枚举脚本（P10-F · F3）的守卫。",
-      "tokens": 5526,
-      "hash": "fb83cec8a6313de9",
-      "size": 24862,
-      "mtimeMs": 1796759781675.971,
-      "updatedAt": "2026-12-08T19:56:21.723Z",
+      "tokens": 7097,
+      "hash": "34a3c479f4d16604",
+      "size": 32040,
+      "mtimeMs": 1796813165218.824,
+      "updatedAt": "2026-12-09T10:46:05.288Z",
       "source": "hook",
       "symbols": [
         {
@@ -49694,183 +49722,183 @@
           "name": "api_dir",
           "kind": "fn",
           "startLine": 55,
-          "endLine": 59,
-          "tokens": 36
+          "endLine": 60,
+          "tokens": 41
+        },
+        {
+          "name": "services_dir",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 67,
+          "tokens": 43
         },
         {
           "name": "test_paths_carry_the_router_prefix",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 66,
+          "startLine": 68,
+          "endLine": 74,
           "tokens": 75
         },
         {
           "name": "test_guard_state_has_four_states",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 75,
+          "startLine": 75,
+          "endLine": 83,
           "tokens": 131
         },
         {
           "name": "test_role_gate_is_not_project_authorization",
           "kind": "fn",
-          "startLine": 76,
-          "endLine": 84,
+          "startLine": 84,
+          "endLine": 92,
           "tokens": 113
         },
         {
           "name": "test_current_user_counts_as_authentication",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 97,
+          "startLine": 93,
+          "endLine": 105,
           "tokens": 129
         },
         {
           "name": "test_workspace_type_gate_is_not_project_authorization",
           "kind": "fn",
-          "startLine": 98,
-          "endLine": 111,
+          "startLine": 106,
+          "endLine": 119,
           "tokens": 154
         },
         {
           "name": "test_meta_endpoints_are_not_reported_as_unauthenticated",
           "kind": "fn",
-          "startLine": 112,
-          "endLine": 125,
+          "startLine": 120,
+          "endLine": 133,
           "tokens": 132
         },
         {
           "name": "test_dependency_style_guards_are_seen",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 135,
+          "startLine": 134,
+          "endLine": 143,
           "tokens": 102
         },
         {
           "name": "test_real_modules_have_the_endpoint_counts_the_plan_snapshotted",
           "kind": "fn",
-          "startLine": 136,
-          "endLine": 164,
+          "startLine": 144,
+          "endLine": 172,
           "tokens": 268
         },
         {
           "name": "test_local_wrapper_calls_are_reported",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 173,
+          "startLine": 173,
+          "endLine": 181,
           "tokens": 77
         },
         {
           "name": "_guard_project",
           "kind": "fn",
-          "startLine": 174,
-          "endLine": 178,
+          "startLine": 182,
+          "endLine": 186,
           "tokens": 25
         },
         {
           "name": "guarded",
           "kind": "fn",
-          "startLine": 179,
-          "endLine": 189,
+          "startLine": 187,
+          "endLine": 197,
           "tokens": 93
         },
         {
           "name": "test_type_alias_dependencies_are_unwrapped",
           "kind": "fn",
-          "startLine": 190,
-          "endLine": 204,
+          "startLine": 198,
+          "endLine": 212,
           "tokens": 122
         },
         {
           "name": "_Actor",
           "kind": "class",
-          "startLine": 205,
-          "endLine": 212,
+          "startLine": 213,
+          "endLine": 220,
           "tokens": 28
         },
         {
           "name": "get_x",
           "kind": "fn",
-          "startLine": 213,
-          "endLine": 222,
+          "startLine": 221,
+          "endLine": 230,
           "tokens": 87
         },
         {
           "name": "test_every_row_has_a_state_and_a_method",
           "kind": "fn",
-          "startLine": 223,
-          "endLine": 229,
+          "startLine": 231,
+          "endLine": 237,
           "tokens": 82
         },
         {
           "name": "test_service_layer_guards_count_as_project_authorization",
           "kind": "fn",
-          "startLine": 230,
-          "endLine": 244,
+          "startLine": 238,
+          "endLine": 252,
           "tokens": 172
         },
         {
           "name": "test_workspaces_module_is_reported_as_authorized",
           "kind": "fn",
-          "startLine": 245,
-          "endLine": 259,
+          "startLine": 253,
+          "endLine": 267,
           "tokens": 166
         },
         {
           "name": "test_type_guards_are_collected_from_the_endpoint_body",
           "kind": "fn",
-          "startLine": 260,
-          "endLine": 281,
+          "startLine": 268,
+          "endLine": 289,
           "tokens": 212
         },
         {
           "name": "test_record_guard_counts_as_project_authorization",
           "kind": "fn",
-          "startLine": 282,
-          "endLine": 294,
+          "startLine": 290,
+          "endLine": 302,
           "tokens": 128
         },
         {
           "name": "test_indirect_guard_through_a_local_helper_is_found",
           "kind": "fn",
-          "startLine": 295,
-          "endLine": 305,
+          "startLine": 303,
+          "endLine": 313,
           "tokens": 110
         },
         {
           "name": "_load_record",
           "kind": "fn",
-          "startLine": 306,
-          "endLine": 311,
+          "startLine": 314,
+          "endLine": 319,
           "tokens": 35
         },
         {
           "name": "indirect",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 326,
+          "startLine": 320,
+          "endLine": 334,
           "tokens": 136
         },
         {
           "name": "test_indirect_guard_is_resolved_transitively",
           "kind": "fn",
-          "startLine": 327,
-          "endLine": 334,
+          "startLine": 335,
+          "endLine": 342,
           "tokens": 64
         },
         {
           "name": "_inner",
           "kind": "fn",
-          "startLine": 335,
-          "endLine": 338,
-          "tokens": 23
-        },
-        {
-          "name": "_outer",
-          "kind": "fn",
-          "startLine": 339,
-          "endLine": 616,
-          "tokens": 2519
+          "startLine": 343,
+          "endLine": 791,
+          "tokens": 4064
         }
       ]
     },
@@ -66718,11 +66746,11 @@
     },
     "pcs-backend/tests/api/v1/test_guard_matrix_strict.py": {
       "description": "**泛型守卫矩阵**（批 S1 · TODO-128）。",
-      "tokens": 9536,
-      "hash": "2c89ff6639868f26",
-      "size": 42277,
-      "mtimeMs": 1796783148792.5369,
-      "updatedAt": "2026-12-09T02:25:48.846Z",
+      "tokens": 9688,
+      "hash": "832f33f12254cd3d",
+      "size": 43272,
+      "mtimeMs": 1796813253380.302,
+      "updatedAt": "2026-12-09T10:47:33.431Z",
       "source": "hook",
       "symbols": [
         {
@@ -66883,49 +66911,56 @@
           "name": "test_no_guarded_endpoint_is_silently_dropped",
           "kind": "fn",
           "startLine": 780,
-          "endLine": 825,
-          "tokens": 442
+          "endLine": 832,
+          "tokens": 554
+        },
+        {
+          "name": "_ledger_only_paths",
+          "kind": "fn",
+          "startLine": 833,
+          "endLine": 837,
+          "tokens": 44
         },
         {
           "name": "test_every_ledger_only_endpoint_has_a_reason",
           "kind": "fn",
-          "startLine": 826,
-          "endLine": 831,
+          "startLine": 838,
+          "endLine": 843,
           "tokens": 61
         },
         {
           "name": "test_ledger_only_endpoints_really_have_no_endpoint_level_guard",
           "kind": "fn",
-          "startLine": 832,
-          "endLine": 862,
-          "tokens": 292
+          "startLine": 844,
+          "endLine": 874,
+          "tokens": 289
         },
         {
           "name": "test_the_audited_ledger_is_covered_by_the_matrix",
           "kind": "fn",
-          "startLine": 863,
-          "endLine": 884,
-          "tokens": 193
+          "startLine": 875,
+          "endLine": 896,
+          "tokens": 192
         },
         {
           "name": "test_matrix_covers_every_request_pid_endpoint",
           "kind": "fn",
-          "startLine": 885,
-          "endLine": 898,
+          "startLine": 897,
+          "endLine": 910,
           "tokens": 152
         },
         {
           "name": "test_s2_ledger_only_shrinks",
           "kind": "fn",
-          "startLine": 899,
-          "endLine": 934,
+          "startLine": 911,
+          "endLine": 946,
           "tokens": 443
         },
         {
           "name": "test_s2_ledger_only_holds_exempted_endpoints",
           "kind": "fn",
-          "startLine": 935,
-          "endLine": 947,
+          "startLine": 947,
+          "endLine": 959,
           "tokens": 139
         }
       ]
@@ -67005,78 +67040,78 @@
     },
     "pcs-backend/tests/guard_matrix_common.py": {
       "description": "守卫矩阵的**共用件**（S1 · request-pid 与 S2 · record-scoped 共用）。",
-      "tokens": 5505,
-      "hash": "ab4cbe959e2ba1eb",
-      "size": 22817,
-      "mtimeMs": 1796781263328.4077,
-      "updatedAt": "2026-12-09T01:54:23.380Z",
+      "tokens": 5550,
+      "hash": "c9c7e0ae9f8ffcbf",
+      "size": 23049,
+      "mtimeMs": 1796812791087.9023,
+      "updatedAt": "2026-12-09T10:39:51.151Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_specs",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 220,
+          "startLine": 64,
+          "endLine": 221,
           "tokens": 1216
         },
         {
           "name": "_record_specs",
           "kind": "fn",
-          "startLine": 221,
-          "endLine": 293,
+          "startLine": 222,
+          "endLine": 294,
           "tokens": 751
         },
         {
           "name": "_piping_specs",
           "kind": "fn",
-          "startLine": 294,
-          "endLine": 376,
+          "startLine": 295,
+          "endLine": 377,
           "tokens": 781
         },
         {
           "name": "_change_impact_specs",
           "kind": "fn",
-          "startLine": 377,
-          "endLine": 461,
+          "startLine": 378,
+          "endLine": 462,
           "tokens": 747
         },
         {
           "name": "_util_specs",
           "kind": "fn",
-          "startLine": 462,
-          "endLine": 505,
+          "startLine": 463,
+          "endLine": 506,
           "tokens": 342
         },
         {
           "name": "_heat_specs",
           "kind": "fn",
-          "startLine": 506,
-          "endLine": 544,
+          "startLine": 507,
+          "endLine": 545,
           "tokens": 293
         },
         {
           "name": "_checklist_specs",
           "kind": "fn",
-          "startLine": 545,
-          "endLine": 567,
+          "startLine": 546,
+          "endLine": 568,
           "tokens": 206
         },
         {
           "name": "_supplier_specs",
           "kind": "fn",
-          "startLine": 568,
-          "endLine": 657,
-          "tokens": 767
+          "startLine": 569,
+          "endLine": 662,
+          "tokens": 797
         }
       ]
     },
     "pcs-backend/tests/api/v1/test_guard_matrix_s2.py": {
       "description": "批 S2 —— **记录级**（record-scoped）守卫矩阵。",
-      "tokens": 3194,
-      "hash": "3bf9aeca77bda791",
-      "size": 14359,
-      "mtimeMs": 1796782438098.9182,
-      "updatedAt": "2026-12-09T02:13:58.155Z",
+      "tokens": 4324,
+      "hash": "81d867a6085dae3e",
+      "size": 19397,
+      "mtimeMs": 1796812822947.5085,
+      "updatedAt": "2026-12-09T10:40:23.009Z",
       "source": "hook",
       "symbols": [
         {
@@ -67136,45 +67171,66 @@
           "tokens": 67
         },
         {
-          "name": "_count_model",
+          "name": "_dig",
           "kind": "fn",
           "startLine": 199,
-          "endLine": 217,
+          "endLine": 208,
+          "tokens": 71
+        },
+        {
+          "name": "_batch_failed_items",
+          "kind": "fn",
+          "startLine": 209,
+          "endLine": 218,
+          "tokens": 92
+        },
+        {
+          "name": "_count_model",
+          "kind": "fn",
+          "startLine": 219,
+          "endLine": 237,
           "tokens": 177
         },
         {
           "name": "test_ungranted_caller_gets_404",
           "kind": "fn",
-          "startLine": 218,
-          "endLine": 268,
-          "tokens": 636
+          "startLine": 238,
+          "endLine": 294,
+          "tokens": 694
+        },
+        {
+          "name": "test_ungranted_caller_entry_is_reported_as_failed",
+          "kind": "fn",
+          "startLine": 295,
+          "endLine": 364,
+          "tokens": 757
         },
         {
           "name": "test_granted_caller_is_not_guard_404",
           "kind": "fn",
-          "startLine": 269,
-          "endLine": 303,
-          "tokens": 381
+          "startLine": 365,
+          "endLine": 412,
+          "tokens": 502
         },
         {
           "name": "test_s2_covered_never_shrinks",
           "kind": "fn",
-          "startLine": 304,
-          "endLine": 311,
-          "tokens": 61
+          "startLine": 413,
+          "endLine": 424,
+          "tokens": 91
         },
         {
           "name": "test_every_s2_covered_endpoint_really_has_a_guard",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 331,
+          "startLine": 425,
+          "endLine": 444,
           "tokens": 163
         },
         {
           "name": "test_s2_covered_does_not_overlap_s1_matrix",
           "kind": "fn",
-          "startLine": 332,
-          "endLine": 339,
+          "startLine": 445,
+          "endLine": 452,
           "tokens": 90
         }
       ]
@@ -67253,11 +67309,11 @@
     },
     "pcs-backend/tests/guard_matrix_spec.py": {
       "description": "守卫矩阵的**框架件**（`S2Spec` + 种子构造 + URL/请求体构造）。",
-      "tokens": 3464,
-      "hash": "a184870b4d3149c8",
-      "size": 16032,
-      "mtimeMs": 1796782234029.9795,
-      "updatedAt": "2026-12-09T02:10:34.087Z",
+      "tokens": 4541,
+      "hash": "86e43e876f6d895d",
+      "size": 20835,
+      "mtimeMs": 1796812712016.905,
+      "updatedAt": "2026-12-09T10:38:32.091Z",
       "source": "hook",
       "symbols": [
         {
@@ -67271,67 +67327,74 @@
           "name": "S2Spec",
           "kind": "class",
           "startLine": 91,
-          "endLine": 186,
-          "tokens": 1150
+          "endLine": 208,
+          "tokens": 1433
         },
         {
           "name": "_has_column",
           "kind": "fn",
-          "startLine": 187,
-          "endLine": 191,
+          "startLine": 209,
+          "endLine": 213,
           "tokens": 47
         },
         {
           "name": "seed_project_workspace",
           "kind": "fn",
-          "startLine": 192,
-          "endLine": 231,
+          "startLine": 214,
+          "endLine": 253,
           "tokens": 328
         },
         {
           "name": "seed_aux_row",
           "kind": "fn",
-          "startLine": 232,
-          "endLine": 271,
-          "tokens": 367
+          "startLine": 254,
+          "endLine": 293,
+          "tokens": 372
+        },
+        {
+          "name": "prepare_stream",
+          "kind": "fn",
+          "startLine": 294,
+          "endLine": 369,
+          "tokens": 723
         },
         {
           "name": "token_subject",
           "kind": "fn",
-          "startLine": 272,
-          "endLine": 276,
+          "startLine": 370,
+          "endLine": 374,
           "tokens": 44
         },
         {
           "name": "user_id_of",
           "kind": "fn",
-          "startLine": 277,
-          "endLine": 281,
+          "startLine": 375,
+          "endLine": 379,
           "tokens": 50
         },
         {
           "name": "build_url",
           "kind": "fn",
-          "startLine": 282,
-          "endLine": 314,
+          "startLine": 380,
+          "endLine": 412,
           "tokens": 337
         },
         {
           "name": "build_body",
           "kind": "fn",
-          "startLine": 315,
-          "endLine": 350,
-          "tokens": 400
+          "startLine": 413,
+          "endLine": 454,
+          "tokens": 467
         }
       ]
     },
     "pcs-backend/tests/guard_matrix_s2e_specs.py": {
       "description": "批 S2e —— **最后 25 个** record-scoped 端点的种子规格。",
-      "tokens": 7102,
-      "hash": "a8ee9ac01e48e784",
-      "size": 28245,
-      "mtimeMs": 1796783206053.2678,
-      "updatedAt": "2026-12-09T02:26:46.106Z",
+      "tokens": 6949,
+      "hash": "b1ce29f81b88f236",
+      "size": 27819,
+      "mtimeMs": 1796812728447.6936,
+      "updatedAt": "2026-12-09T10:38:48.508Z",
       "source": "hook",
       "symbols": [
         {
@@ -67366,77 +67429,77 @@
           "name": "_prepare_checked_stream",
           "kind": "fn",
           "startLine": 161,
-          "endLine": 196,
-          "tokens": 319
+          "endLine": 176,
+          "tokens": 161
         },
         {
           "name": "_prepare_report_file",
           "kind": "fn",
-          "startLine": 197,
-          "endLine": 222,
+          "startLine": 177,
+          "endLine": 202,
           "tokens": 229
         },
         {
           "name": "_deliverable_specs",
           "kind": "fn",
-          "startLine": 223,
-          "endLine": 353,
+          "startLine": 203,
+          "endLine": 333,
           "tokens": 1358
         },
         {
           "name": "_cost_est_specs",
           "kind": "fn",
-          "startLine": 354,
-          "endLine": 434,
+          "startLine": 334,
+          "endLine": 414,
           "tokens": 703
         },
         {
           "name": "_imports_specs",
           "kind": "fn",
-          "startLine": 435,
-          "endLine": 486,
+          "startLine": 415,
+          "endLine": 466,
           "tokens": 432
         },
         {
           "name": "_report_specs",
           "kind": "fn",
-          "startLine": 487,
-          "endLine": 546,
+          "startLine": 467,
+          "endLine": 526,
           "tokens": 510
         },
         {
           "name": "_flash_specs",
           "kind": "fn",
-          "startLine": 547,
-          "endLine": 594,
+          "startLine": 527,
+          "endLine": 574,
           "tokens": 399
         },
         {
           "name": "_sep_equip_specs",
           "kind": "fn",
-          "startLine": 595,
-          "endLine": 641,
+          "startLine": 575,
+          "endLine": 621,
           "tokens": 421
         },
         {
           "name": "_workflow_progress_specs",
           "kind": "fn",
-          "startLine": 642,
-          "endLine": 674,
+          "startLine": 622,
+          "endLine": 654,
           "tokens": 323
         },
         {
           "name": "_workspace_specs",
           "kind": "fn",
-          "startLine": 675,
-          "endLine": 705,
+          "startLine": 655,
+          "endLine": 685,
           "tokens": 276
         },
         {
           "name": "_equip_list_sync_specs",
           "kind": "fn",
-          "startLine": 706,
-          "endLine": 782,
+          "startLine": 686,
+          "endLine": 762,
           "tokens": 749
         }
       ]
@@ -67724,6 +67787,198 @@
       "size": 10270,
       "mtimeMs": 1796787316321.368,
       "updatedAt": "2026-12-09T03:35:16.367Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/guard_matrix_s2g_specs.py": {
+      "description": "批 S2g —— **TODO-273**（审计工具的跨模块 service 层盲区）修完后**新露出的**端点。",
+      "tokens": 4355,
+      "hash": "429a89342121fcad",
+      "size": 17547,
+      "mtimeMs": 1796815466759.471,
+      "updatedAt": "2026-12-09T11:24:26.810Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_streams_specs",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 227,
+          "tokens": 1590
+        },
+        {
+          "name": "_state_points_specs",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 279,
+          "tokens": 472
+        },
+        {
+          "name": "_lineage_specs",
+          "kind": "fn",
+          "startLine": 280,
+          "endLine": 333,
+          "tokens": 485
+        },
+        {
+          "name": "_report_builder_specs",
+          "kind": "fn",
+          "startLine": 334,
+          "endLine": 396,
+          "tokens": 570
+        },
+        {
+          "name": "_batch_specs",
+          "kind": "fn",
+          "startLine": 397,
+          "endLine": 485,
+          "tokens": 826
+        }
+      ]
+    },
+    "docs/solutions/testing-issues/audit-tool-blind-spot-service-layer-guard.md": {
+      "description": "审计工具的**第五/六/七条盲区**：守卫在 **service 层** · 在**类方法**里 · 是**谓词** ⇒ ⇒ ⇒ 端点掉出台账",
+      "tokens": 1214,
+      "hash": "5f0949203717ca4b",
+      "size": 7712,
+      "mtimeMs": 1796814680951.6077,
+      "updatedAt": "2026-12-09T11:11:21.052Z",
+      "source": "hook"
+    },
+    "pcs-backend/scripts/guard_candidate_verdicts.py": {
+      "description": "TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。",
+      "tokens": 4580,
+      "hash": "2a561536ff20e397",
+      "size": 19868,
+      "mtimeMs": 1796816917611.6436,
+      "updatedAt": "2026-12-09T11:48:37.663Z",
+      "source": "hook"
+    },
+    "pcs-backend/scripts/audit_guard_candidates.py": {
+      "description": "TODO-129 后半 —— **候选 ⇄ 判定表**的对账闸（可复跑）。",
+      "tokens": 988,
+      "hash": "0c9fb3392f61565d",
+      "size": 4411,
+      "mtimeMs": 1796816925346.395,
+      "updatedAt": "2026-12-09T11:48:45.400Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "candidate_keys",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 64,
+          "tokens": 84
+        },
+        {
+          "name": "audit",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 82,
+          "tokens": 153
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 123,
+          "tokens": 409
+        }
+      ]
+    },
+    "pcs-backend/tests/scripts/test_audit_guard_candidates.py": {
+      "description": "TODO-129 后半 —— **候选 ⇄ 判定表**的对账闸的**棘轮测试**。",
+      "tokens": 635,
+      "hash": "3a53203e34ea6482",
+      "size": 3111,
+      "mtimeMs": 1796816931828.187,
+      "updatedAt": "2026-12-09T11:48:51.887Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_candidates_and_verdicts_are_in_sync",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 41,
+          "tokens": 84
+        },
+        {
+          "name": "test_a_new_candidate_is_reported",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 49,
+          "tokens": 90
+        },
+        {
+          "name": "test_a_stale_verdict_is_reported",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 58,
+          "tokens": 97
+        },
+        {
+          "name": "test_every_verdict_uses_a_known_code",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 63,
+          "tokens": 48
+        },
+        {
+          "name": "test_every_verdict_carries_a_reason",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 68,
+          "tokens": 46
+        },
+        {
+          "name": "test_candidate_count_meets_the_ratchet",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 73,
+          "tokens": 42
+        },
+        {
+          "name": "test_gate_script_exits_zero",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 77,
+          "tokens": 30
+        }
+      ]
+    },
+    "pcs-backend/tests/guard_matrix_s2h_specs.py": {
+      "description": "批 S2h —— **TODO-129 后半**：工具补盲后**新露出的** record-scoped 端点。",
+      "tokens": 690,
+      "hash": "569d98a97ebb1522",
+      "size": 3427,
+      "mtimeMs": 1796817079674.534,
+      "updatedAt": "2026-12-09T11:51:19.732Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_equip_list_specs",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 89,
+          "tokens": 439
+        }
+      ]
+    },
+    "docs/superpowers/plans/2026-12-09-todo-271-merkel-integral.md": {
+      "description": "TODO-271 —— `merkel_integral` 的落库口径（**须用户裁决**）",
+      "tokens": 946,
+      "hash": "51e52da64a5c50bf",
+      "size": 6001,
+      "mtimeMs": 1796817140610.7522,
+      "updatedAt": "2026-12-09T11:52:20.676Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2g.md": {
+      "description": "QA 报告 · pcs-backend · 批 S2g（2026-12-09）",
+      "tokens": 1420,
+      "hash": "1fceb6da97f87890",
+      "size": 8817,
+      "mtimeMs": 1796817861666.793,
+      "updatedAt": "2026-12-09T12:04:21.720Z",
       "source": "hook"
     }
   }

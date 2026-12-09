@@ -5772,3 +5772,52 @@
 | 10:58 | Created docs/solutions/testing-issues/explicit-null-and-absent-are-the-same-shape.md | — | ~1026 |
 | 11:02 | Edited docs/solutions/testing-issues/explicit-null-and-absent-are-the-same-shape.md | expanded (+13 lines) | ~330 |
 | 11:35 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2f.md | — | ~1807 |
+| 18:24 | Edited pcs-backend/scripts/audit_list_endpoints.py | expanded (+22 lines) | ~354 |
+| 18:24 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified _imported_helpers() | ~552 |
+| 18:24 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified enumerate_endpoints() | ~747 |
+| 18:28 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified _resolve_guards_in() | ~899 |
+| 18:28 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified items() | ~614 |
+| 18:38 | Edited pcs-backend/tests/guard_matrix_spec.py | modified prepare() | ~415 |
+| 18:38 | Edited pcs-backend/tests/guard_matrix_spec.py | modified prepare_stream() | ~774 |
+| 18:38 | Edited pcs-backend/tests/guard_matrix_spec.py | expanded (+6 lines) | ~144 |
+| 18:38 | Edited pcs-backend/tests/guard_matrix_s2e_specs.py | inline fix | ~20 |
+| 18:38 | Edited pcs-backend/tests/guard_matrix_s2e_specs.py | modified _prepare_checked_stream() | ~160 |
+| 18:39 | Created pcs-backend/tests/guard_matrix_s2g_specs.py | — | ~4313 |
+| 18:39 | Edited pcs-backend/tests/guard_matrix_s2g_specs.py | 7→7 lines | ~56 |
+| 18:39 | Edited pcs-backend/tests/guard_matrix_s2g_specs.py | 5→6 lines | ~66 |
+| 18:39 | Edited pcs-backend/tests/guard_matrix_common.py | 15→19 lines | ~138 |
+| 18:39 | Edited pcs-backend/tests/guard_matrix_common.py | added 1 import(s) | ~29 |
+| 18:39 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | added error handling | ~243 |
+| 18:40 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified test_ungranted_caller_gets_404() | ~1928 |
+| 18:40 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | modified test_s2_covered_never_shrinks() | ~91 |
+| 18:40 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 18→18 lines | ~207 |
+| 18:41 | Edited pcs-backend/tests/guard_matrix_s2g_specs.py | 9→11 lines | ~117 |
+| 18:46 | Edited pcs-backend/tests/scripts/test_audit_list_endpoints.py | modified test_imports_outside_the_two_known_packages_are_not_resolved() | ~1767 |
+| 18:46 | Edited pcs-backend/tests/scripts/test_audit_list_endpoints.py | modified api_dir() | ~89 |
+| 18:47 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified _ledger_only_paths() | ~123 |
+| 18:47 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | expanded (+7 lines) | ~122 |
+| 18:47 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified items() | ~31 |
+| 18:47 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 17→17 lines | ~171 |
+| 18:47 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 6→6 lines | ~53 |
+| 18:51 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified walk() | ~203 |
+| 18:57 | Edited pcs-backend/tests/conftest.py | 3→5 lines | ~64 |
+| 19:11 | Created docs/solutions/testing-issues/audit-tool-blind-spot-service-layer-guard.md | — | ~1295 |
+| 19:19 | Edited CHANGELOG.md | expanded (+50 lines) | ~439 |
+| 19:19 | Edited TODOS.md | inline fix | ~34 |
+| 19:20 | Edited TODOS.md | expanded (+18 lines) | ~538 |
+| 19:20 | Edited TODOS.md | expanded (+13 lines) | ~268 |
+| 19:23 | Edited pcs-backend/tests/guard_matrix_s2g_specs.py | inline fix | ~26 |
+| 19:23 | Edited pcs-backend/tests/guard_matrix_s2g_specs.py | inline fix | ~27 |
+| 19:24 | Edited pcs-backend/tests/guard_matrix_s2g_specs.py | inline fix | ~18 |
+| 19:24 | Edited pcs-backend/tests/guard_matrix_s2g_specs.py | inline fix | ~26 |
+| 19:26 | Edited TODOS.md | removed 2 lines | ~6 |
+| 19:26 | Edited TODOS.md | 2→3 lines | ~471 |
+| 19:26 | Edited TODOS.md | inline fix | ~33 |
+| 19:26 | Edited TODOS.md | inline fix | ~39 |
+| 19:48 | Created pcs-backend/scripts/guard_candidate_verdicts.py | — | ~4580 |
+| 19:48 | Created pcs-backend/scripts/audit_guard_candidates.py | — | ~988 |
+| 19:48 | Created pcs-backend/tests/scripts/test_audit_guard_candidates.py | — | ~635 |
+| 19:51 | Created pcs-backend/tests/guard_matrix_s2h_specs.py | — | ~690 |
+| 19:52 | Created docs/superpowers/plans/2026-12-09-todo-271-merkel-integral.md | — | ~1009 |
+| 20:02 | Edited pcs-backend/scripts/audit_list_endpoints.py | expanded (+10 lines) | ~195 |
+| 20:04 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2g.md | — | ~1514 |
