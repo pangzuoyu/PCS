@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import Ajv, { type AnySchema } from "ajv";
 
-import { handlers, devOnlyMockHandlers, buildNotificationList, buildTodoList, buildBatchSubmitResponse, buildReviewLog, buildLineageGraph, mockMerkelResponse } from "../../src/mocks/handlers";
+import { handlers, devOnlyMockHandlers, buildNotificationList, buildTodoList, buildBatchSubmitResponse, buildReviewLog, buildLineageGraph, mockMerkelResponse, buildCoolTowerResult } from "../../src/mocks/handlers";
 import { signatureMatrixHandlers } from "../../src/mocks/signatureMatrices";
 import { changeNoticeHandlers } from "../../src/mocks/changeNotices";
 import { signFlowHandlers } from "../../src/mocks/signFlow";
@@ -900,5 +900,63 @@ describe("批 R · Merkel mock 形状 ↔ OpenAPI（TODO-270）", () => {
     // ⚠️ 这条钉的是「**来源**」这个字段本身：删掉它 ⇒ 上面的 ajv 校验
     // （required 含 atmosphere_source）会红 ⇒ 两条互为备份。
     expect(Object.keys(mockMerkelResponse)).toContain("atmosphere_source");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 批 S2k：POST /cool-tower/results（落库）⇒ 201 响应体必须符合契约
+// ---------------------------------------------------------------------------
+
+describe("批 S2k · POST /cool-tower/results 的 mock 形状 ↔ OpenAPI", () => {
+  /**⚠️ **201**（不是 200）⇒ `validateAgainstPath` 取不到 schema ⇒ 自写一个。*/
+  function validateCreated(data: unknown) {
+    const op = openapi.paths["/api/v1/cool-tower/results"]?.post;
+    expect(op, "契约里没有 POST /api/v1/cool-tower/results").toBeDefined();
+    const schemaJson = op!.responses["201"].content["application/json"].schema;
+    const schema = schemaJson.$ref
+      ? inlineRefs(resolveRef(openapi, schemaJson.$ref), openapi)
+      : inlineRefs(schemaJson, openapi);
+    const validate = ajv.compile(schema as AnySchema);
+    const ok = validate(data);
+    expect(ok, `schema mismatch: ${JSON.stringify(validate.errors)}`).toBe(true);
+  }
+
+  it("201 响应体符合 CoolTowerResultResponse", () => {
+    validateCreated(
+      buildCoolTowerResult({
+        project_id: "00000000-0000-0000-0000-000000000001",
+        workspace_id: "00000000-0000-0000-0000-000000000002",
+        tag_number: "CT-MERKEL-01",
+        standard_profile_code: "CTI_ATC_105",
+        calc_type: "MERKEL",
+        sign_status: "DRAFT",
+        tower_type: "COUNTERFLOW_MECH",
+        merkel_integral: mockMerkelResponse.kav_l,
+        merkel_t1_c: 40,
+        merkel_t2_c: 30,
+        merkel_ia_kj_kg: 80,
+        merkel_l_g_ratio: 1.0,
+      }),
+    );
+  });
+
+  it("⚠️ **精确等式清单不动**（路径已在清单里 ⇒ 加 POST 不改清单）", () => {
+    // ⚠️ 这条是「**别把清单改宽了**」的钉子：路径 `/api/v1/cool-tower/results`
+    // 早就因为 GET 在清单里 ⇒ ⇒ ⇒ 批 S2k 加 POST **不需要**动清单。
+    const paths = new Set(
+      devOnlyMockHandlers.map((h) =>
+        (h as { info?: { path?: string } }).info?.path?.replace(
+          /:([A-Za-z0-9_]+)/g,
+          "{$1}",
+        ),
+      ),
+    );
+    expect(paths.has("/api/v1/cool-tower/results")).toBe(true);
+  });
+
+  it("mock 的 merkel 重算值 = 页面提交值（⇒ 整条链在 mock 通道成立）", () => {
+    // ⚠️ 后端 `rel_tol=1e-9` ⇒ mock 判定「一致」用的是同一个常量
+    // ⇒ ⇒ ⇒ 页面拿 `POST /cool-tower/merkel` 的 kav_l 提交 ⇒ 比得过。
+    expect(mockMerkelResponse.kav_l).toBe(0.9811336675149764);
   });
 });

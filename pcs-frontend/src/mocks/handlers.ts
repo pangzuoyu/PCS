@@ -43,6 +43,7 @@ type SepEquipCalculateResponse = components["schemas"]["app__api__v1__sep_equip_
 type HeatingValueCalcResponse = components["schemas"]["HeatingValueCalcResponse"];
 type SaturationWaterContentResponse = components["schemas"]["SaturationWaterContentResponse"];
 type MerkelResponse = components["schemas"]["MerkelResponse"];
+type CoolTowerResultResponse = components["schemas"]["CoolTowerResultResponse"];
 type CvCalculateResponse = components["schemas"]["CvCalculateResponse"];
 type StreamBatchSubmitResponse = components["schemas"]["StreamBatchSubmitResponse"];
 type ReviewLogItem = components["schemas"]["ReviewLogItem"];
@@ -337,11 +338,47 @@ void _lineageGraphConforms;
  * ⇒ KaV/L ≈ 0.9811，见 `pcs-backend/tests/api/v1/test_cool_tower_merkel_api.py`）。
  */
 export const mockMerkelResponse: MerkelResponse = {
-  kav_l: 0.9811,
+  // ⚠️ **批 S2k**：值取**后端重算值**（t1=40 / t2=30 / ia=80 / L/G=1.0 ⇒
+  // `pcs-backend/tests/merkel_inputs.py::MERKEL_KAV_L`）⇒ ⇒ ⇒ 与后端的
+  // `rel_tol=1e-9` 比对**能过** ⇒ ⇒ ⇒ 「计算 → 存为结果」整条链在 mock 通道
+  // 上也成立（此前 0.9811 是四舍五入值 ⇒ 真库会 409）。
+  kav_l: 0.9811336675149764,
   atmosphere_pa: 101325,
   atmosphere_source: "STANDARD",
   formula_ref: "API_CTI_ATC-105_§3.2.4.1",
 };
+
+/**
+ * POST /cool-tower/results 的 mock **201 响应体**（批 S2k）。
+ *
+ * ⚠️ **导出**（而不是塞在 handler 闭包里）⇒ ⇒ ⇒ 测试可以拿它做
+ * ajv 契约校验（`tests/mocks/handlers.test.ts`）—— 形状对不上契约时红。
+ */
+export function buildCoolTowerResult(
+  body: Record<string, unknown>,
+): CoolTowerResultResponse {
+  return {
+    id: "33333333-3333-3333-3333-333333333333",
+    project_id: String(body.project_id),
+    workspace_id: String(body.workspace_id),
+    tag_number: String(body.tag_number),
+    standard_profile_code: String(body.standard_profile_code),
+    calc_type: String(body.calc_type),
+    sign_status: String(body.sign_status),
+    record_hash: "c0ffee00c0ffee00",
+    atmosphere_pa: 101325,
+    atmosphere_source: "STANDARD",
+    tower_type: (body.tower_type as string | undefined) ?? null,
+    duty_kw: (body.duty_kw as number | undefined) ?? null,
+    merkel_integral: (body.merkel_integral as number | undefined) ?? null,
+    merkel_t1_c: (body.merkel_t1_c as number | undefined) ?? null,
+    merkel_t2_c: (body.merkel_t2_c as number | undefined) ?? null,
+    merkel_ia_kj_kg: (body.merkel_ia_kj_kg as number | undefined) ?? null,
+    merkel_l_g_ratio: (body.merkel_l_g_ratio as number | undefined) ?? null,
+    created_at: "2026-12-10T00:00:00Z",
+    updated_at: "2026-12-10T00:00:00Z",
+  };
+}
 
 const devOnlyMockHandlers = [
   // === 认证 ===
@@ -1289,6 +1326,91 @@ devOnlyMockHandlers.push(
   http.get("/api/v1/cool-tower/results", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
     return HttpResponse.json({ items: seedCoolTowerResults, total: seedCoolTowerResults.length, offset: 0, limit: 100 });
+  }),
+
+  // === 批 S2k：冷却塔结果落库（POST）===
+  //
+  // ⚠️ **口径照后端**（批 S2j · TODO-271 + 批 S2k · D5）：
+  // - 必填字段缺 ⇒ **422**
+  // - **同项目同位号** ⇒ **409** `COOL_TOWER_RESULT_TAG_DUPLICATE`（**一行都不落**）
+  // - merkel 入参**不成组** ⇒ **422** `COOL_TOWER_MERKEL_INPUTS_INCOMPLETE`
+  // - 提交的 `merkel_integral` 与重算值不一致 ⇒ **409** `COOL_TOWER_MERKEL_MISMATCH`
+  // ⚠️ **重算值 = `mockMerkelResponse.kav_l`**（后端同口径的常量）⇒ ⇒ ⇒
+  // mock 通道上「计算 → 存为结果」能走通，真库也能走通（同值 ⇒ 比得过）。
+  http.post("/api/v1/cool-tower/results", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const required = [
+      "project_id",
+      "workspace_id",
+      "tag_number",
+      "standard_profile_code",
+      "calc_type",
+      "sign_status",
+    ];
+    for (const key of required) {
+      if (body[key] === undefined || body[key] === null || body[key] === "") {
+        return HttpResponse.json(
+          { code: "COOL_TOWER_INPUT_ERROR", message: `${key} 必填`, detail: null, trace_id: "" },
+          { status: 422 },
+        );
+      }
+    }
+    // ⚠️ **位号项目内唯一**（DB 上真的有唯一约束 ⇒ mock 也要挡住）
+    const dup = seedCoolTowerResults.find(
+      (r) => r.project_id === body.project_id && r.tag_number === body.tag_number,
+    );
+    if (dup) {
+      return HttpResponse.json(
+        {
+          code: "COOL_TOWER_RESULT_TAG_DUPLICATE",
+          message: `位号 ${String(body.tag_number)} 在本项目已存在（同一项目内位号唯一）`,
+          detail: null,
+          trace_id: "",
+        },
+        { status: 409 },
+      );
+    }
+    // ⚠️ merkel 口径（批 S2j）
+    const merkelKeys = ["merkel_t1_c", "merkel_t2_c", "merkel_ia_kj_kg", "merkel_l_g_ratio"];
+    const touched =
+      body.merkel_integral !== undefined && body.merkel_integral !== null
+        ? true
+        : merkelKeys.some((k) => body[k] !== undefined && body[k] !== null);
+    if (touched) {
+      const missing = merkelKeys.filter((k) => body[k] === undefined || body[k] === null);
+      if (missing.length > 0) {
+        return HttpResponse.json(
+          {
+            code: "COOL_TOWER_MERKEL_INPUTS_INCOMPLETE",
+            message: `Merkel 入参不成组（缺 ${missing.join(", ")}）`,
+            detail: null,
+            trace_id: "",
+          },
+          { status: 422 },
+        );
+      }
+      if (body.merkel_integral !== undefined && body.merkel_integral !== null) {
+        const submitted = Number(body.merkel_integral);
+        const computed = mockMerkelResponse.kav_l;
+        // ⚠️ 后端 `rel_tol=1e-9` ⇒ mock 同口径（JS 无 `Math.isClose` ⇒ 手写）
+        const relDiff =
+          Math.abs(submitted - computed) / Math.max(Math.abs(submitted), Math.abs(computed));
+        if (!(relDiff <= 1e-9)) {
+          return HttpResponse.json(
+            {
+              code: "COOL_TOWER_MERKEL_MISMATCH",
+              message: `提交的 merkel_integral=${submitted} 与服务端重算值 ${computed} 不一致`,
+              detail: null,
+              trace_id: "",
+            },
+            { status: 409 },
+          );
+        }
+      }
+    }
+    const created = buildCoolTowerResult(body);
+    return HttpResponse.json(created, { status: 201 });
   }),
   http.get("/api/v1/filtration/results", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });

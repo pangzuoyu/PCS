@@ -124,32 +124,23 @@ export interface HeatLoadAggregatorResponse {
 // CRUD /api/v1/cool-tower/results
 // ---------------------------------------------------------------------------
 
-/** POST /cool-tower/results 请求体：溯源 + 隔离（mixin 必填）+ calc_type + sign_status + 10 业务字段（按 CoolingTowerResult ORM 列名平铺；service ``**payload`` 喂给 ORM）。 */
-export interface CoolingTowerResultCreateRequest {
-  // 溯源 + 隔离（mixin 必填）
-  project_id: string;                              // UUID（FK → projects）
-  workspace_id: string;                            // UUID（业务隔离）
-  tag_number: string;                              // 位号（TaggedRecordMixin NOT NULL）
-  standard_profile_code?: string;                  // 默认 'CTI_ATC_105'
-  calc_type: CoolTowerCalcType;                    // 计算类型（C-07 String(32)）
-  sign_status?: RecordSignStatus;                  // 默认 'DRAFT'
-  // 10 业务字段
-  tower_type?: CoolingTowerType | null;            // 塔型（COUNTERFLOW_MECH / CROSSFLOW_MECH / NATURAL_DRAFT）
-  duty_kw?: number | null;                         // 热负荷 kW（来自 Task 25 heat_aggregator）
-  water_flow_m3h?: number | null;                  // 循环水量 m³/h（来自 Task 24）
-  makeup_water_m3h?: number | null;                // 补充水量 m³/h（来自 Task 24 water_balance）
-  fan_power_kw?: number | null;                    // 风机功率 kW（来自 Task 25 fan_power）
-  merkel_integral?: number | null;                 // Merkel 积分值 KaV/L（来自 Task 24 merkel）
-  // ⚠️ **批 S2j · TODO-271**：Merkel 的 **4 个入参**（服务端**重算**并比对 ⇒
-  // ⇒ 「带 merkel_integral 但缺入参」⇒ **422** ⇒ ⇒ ⇒ 两者必须**成组**提交）。
-  merkel_t1_c?: number | null;                     // 入参 t1_c（进水温度 ℃）
-  merkel_t2_c?: number | null;                     // 入参 t2_c（出水温度 ℃）
-  merkel_ia_kj_kg?: number | null;                 // 入参 ia_kj_kg（空气焓 kJ/kg 干空气）
-  merkel_l_g_ratio?: number | null;                // 入参 l_g_ratio（水气比 L/G，无量纲）
-  data_sheet_json?: Record<string, unknown> | null;  // PCS-DICT-007 SUP-012 §3 14 子结构 data sheet
-  input_json?: Record<string, unknown> | null;     // 入参（业务子结构）
-  output_json?: Record<string, unknown> | null;    // 出参（业务子结构）
-}
+/**
+ * POST /cool-tower/results 请求体。
+ *
+ * ⚠️ **批 S2k**：改为**直接取契约**（`components['schemas'][…]`）
+ * ⇒ ⇒ ⇒ **零漂移**（此前是手写 interface ⇒ 契约加了字段它不知道
+ * ⇒ ⇒ ⇒ 「字段必填性」两套真相 ⇒ 后端 422 时前端看不出来）。
+ * ⚠️ **名字以契约为准**（`CoolTowerResultCreateRequest` —— 契约里
+ * **没有** `CoolingTowerResultCreateRequest` 这个名字 ⇒ 别再手写）。
+ *
+ * ⚠️ 契约里 `standard_profile_code` / `sign_status` 是**必填**（有默认值
+ * ⇒ ⇒ ⇒ 生成的 TS 里不是可选）⇒ ⇒ ⇒ 提交时**要显式带上**。
+ */
+export type CoolTowerResultCreateRequest =
+  components['schemas']['CoolTowerResultCreateRequest'];
+
+/** POST /cool-tower/results 响应（批 S2k · 「存为结果」用）。 */
+export type CoolTowerResultResponse = components['schemas']['CoolTowerResultResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/cool-tower/merkel（批 R · TODO-270 · §3.2.4.1 P6-CT-001）
