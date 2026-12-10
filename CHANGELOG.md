@@ -4,6 +4,44 @@
 
 ---
 
+## [批 S2i] — `locks` ×3 的**记录归属守卫**（TODO-275 · **用户裁决 = 甲「加守卫」）· 2026-12-10
+
+### 范围
+
+批 S2h 把 `locks` ×3 判成 **`REAL_GAP`**（真缺口）并登记 `TODO-275`
+⇒ ⇒ ⇒ 因为「加守卫」**与 ADR-0048 §①「锁判定不查库」冲突** ⇒ ⇒ ⇒ **须架构裁决**。
+**用户裁决（2026-12-10）= 甲「加守卫（查 DB 判归属）」**
+⇒ ⇒ ⇒ 连带 **ADR-0048 §① 修订**（「锁判定不查库」**作废**
+⇒ ⇒ ⇒ 拆成「**归属判定**纯 Redis」+「**准入判定**查库一次」）。
+
+### ⚠️ 对外可见的行为变化（**有** —— 3 条端点的准入收紧）
+
+| 端点 | 之前 | 之后 |
+|---|---|---|
+| `POST /locks/{record_type}/{record_id}/acquire` | 只判**角色** + 查**内存能力表** ⇒ ⇒ ⇒ **任何过了角色校验的用户都能锁别人项目的记录** | **准入守卫**（查 DB 判归属）⇒ 无权 ⇒ **404** `"{record_type} not found: {id}"`（与「记录不存在」**逐字同形**）⇒ ⇒ ⇒ **碰 Redis 之前**就拒 |
+| `POST /locks/{record_type}/{record_id}/renew` | 同上（且**连 session 都不开**）| 同上 ⇒ 补 `Depends(get_db)` |
+| `POST /locks/{record_type}/{record_id}/release` | 同上 ⇒ ⇒ ⇒ 能**踢掉别人正持有的锁** | 同上 |
+
+⚠️ **404 文案必须逐字同形** ⇒ ⇒ ⇒ 否则「无权」与「不存在」文案不同
+⇒ ⇒ ⇒ 就能**枚举出记录是否存在** ⇒ ⇒ ⇒ 断言用「同一个 id 跑两次
+（先有权、后删行）⇒ 比 `(code, message)`」来钉。
+
+### 连带
+
+- **ADR-0048 §① 修订**（判定 / 在哪查 / 代价 / 可证伪条件）；
+- **裁决表** `scripts/guard_candidate_verdicts.py`：`locks` ×3 由 `REAL_GAP` ⇒ 改判 **`RESOLVED`**（**留痕** ⇒ 判定表只增不减）；
+- **三条棘轮**：`REAL_GAP_MAX` **3 → 0**（真缺口归零）· `CANDIDATE_MAX` **112 → 109** · `VERDICT_BASELINE` **115**（不变）；
+- **S2 规格** 106 → **109**（`tests/guard_matrix_s2i_specs.py` 3 条 record-scoped）；
+- **端点契约**：`openapi.json` / `openapi-baseline.json` / 前端 `openapi.snapshot.json` / `api.d.ts` **已滚**（docstring 变了 ⇒ 描述漂移）。
+
+### 测试
+
+- `tests/api/v1/test_locks_guard_s2i.py`（**6** 例 · `strict_client` · 含**逐字同形**比法与**正向对照**）；
+- `tests/lock_seed.py`（**新建** · `/locks` 端点契约测试的**记录种子** ⇒ 端点契约层的老用例拿**随机 id** 打端点现在**一律 404** ⇒ 必须造真实行）；
+- **变异自证**：① 把 `check_record_access_or_404` 从审计工具的 `AUTHZ_GUARDS` **登记表**摘掉 ⇒ 三条掉回候选 ⇒ 断言红；② 「守卫换 no-op」被**安全分类器拦** ⇒ 改用**代理（spy）**（**照常执行原守卫**，只记录调用）⇒ 效果等价而**零授权语义削弱**。
+
+---
+
 ## [批 S2h] — 候选**逐个判定**（TODO-129 后半）⇒ 修 **4 条真缺口** + 登记 `locks` ×3（TODO-275）· 2026-12-09
 
 ### 范围

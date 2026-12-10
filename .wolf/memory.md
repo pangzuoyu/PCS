@@ -5884,3 +5884,32 @@
 | 21:50 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-09-batch-s2h.md | — | ~2257 |
 | 21:50 | Edited CHANGELOG.md | expanded (+7 lines) | ~109 |
 | 21:51 | Edited docs/solutions/testing-issues/candidate-gap-is-not-a-real-gap.md | 5→10 lines | ~134 |
+| 00:55 | Edited pcs-backend/app/api/v1/locks.py | added 1 import(s) | ~41 |
+| 00:55 | Edited pcs-backend/app/api/v1/locks.py | expanded (+9 lines) | ~199 |
+| 00:55 | Edited pcs-backend/app/api/v1/locks.py | added error handling | ~463 |
+| 00:55 | Edited pcs-backend/app/api/v1/locks.py | expanded (+6 lines) | ~120 |
+| 00:55 | Edited pcs-backend/app/api/v1/locks.py | 10→13 lines | ~132 |
+| 00:55 | Edited pcs-backend/app/api/v1/locks.py | 6→10 lines | ~92 |
+| 00:55 | Edited pcs-backend/app/api/v1/locks.py | modified renew_edit_lock() | ~70 |
+| 00:56 | Edited docs/adr/0048-edit-lock-storage.md | expanded (+40 lines) | ~386 |
+| 00:56 | Edited docs/adr/0048-edit-lock-storage.md | 2→6 lines | ~60 |
+| 00:56 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | 13→16 lines | ~180 |
+| 00:56 | Edited pcs-backend/tests/scripts/test_audit_guard_candidates.py | 11→13 lines | ~116 |
+| 00:57 | Created pcs-backend/tests/api/v1/test_locks_guard_s2i.py | — | ~1901 |
+| 00:58 | Created pcs-backend/tests/guard_matrix_s2i_specs.py | — | ~750 |
+| 00:58 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 8→12 lines | ~139 |
+| 01:13 | Edited pcs-backend/tests/api/v1/test_locks_guard_s2i.py | modified test_acquire_granted_project_is_not_404() | ~651 |
+| 01:13 | Edited pcs-backend/tests/scripts/test_audit_guard_candidates.py | modified test_every_verdict_uses_a_known_code() | ~474 |
+| 01:40 | Edited pcs-backend/tests/scripts/test_audit_guard_candidates.py | 2→2 lines | ~26 |
+| 01:40 | Created pcs-backend/tests/lock_seed.py | — | ~804 |
+| 01:40 | Edited pcs-backend/tests/api/v1/test_record_type_vocabulary.py | 5→6 lines | ~73 |
+| 01:43 | Edited TODOS.md | expanded (+41 lines) | ~458 |
+| 01:44 | Edited TODOS.md | expanded (+19 lines) | ~324 |
+| 01:46 | Edited TODOS.md | 1→3 lines | ~27 |
+| 01:46 | Edited TODOS.md | inline fix | ~11 |
+| 01:47 | Edited TODOS.md | 3→4 lines | ~361 |
+| 01:47 | Edited TODOS.md | inline fix | ~15 |
+| 01:49 | Edited CHANGELOG.md | expanded (+38 lines) | ~499 |
+| 08:16 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-10-batch-s2i.md | — | ~2009 |
+| 08:17 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-10-batch-s2i.md | inline fix | ~34 |
+| 08:17 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-10-batch-s2i.md | 1→2 lines | ~26 |

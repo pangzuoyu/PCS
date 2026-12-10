@@ -9379,6 +9379,26 @@
         "TODO-129",
         "batch-s2h"
       ]
+    },
+    {
+      "id": "bug-2336",
+      "timestamp": "2026-12-10T08:20:00+08:00",
+      "error_message": "`POST/POST /api/v1/locks/{record_type}/{record_id}/{acquire|renew|release}` **不判记录的项目归属** ⇒ ⇒ ⇒ 任何过了认证的用户都能锁**别人项目**的记录 ⇒ ⇒ ⇒ 受害方被**踢成只读**（拒绝服务）⇒ ⇒ ⇒ 且「锁的归属」在 Redis 里查不到 ⇒ ⇒ ⇒ 批 S2h 判为 3 条 `REAL_GAP`（`REAL_GAP_MAX = 3` 恰好等于这 3 条）",
+      "file": "pcs-backend/app/api/v1/locks.py",
+      "root_cause": "ADR-0048 §① 写的是「锁判定不查库」⇒ ⇒ ⇒ 实现照着做 ⇒ ⇒ ⇒ **准入判定**（你能不能碰这条记录的锁）被**漏掉**了 ⇒ ⇒ ⇒ 只做了**归属判定**（谁持有这把锁，§② 的 409 语义）⇒ ⇒ ⇒ 两者被**混为一谈**",
+      "fix": "用户裁决（2026-12-10）= **甲 · 加守卫（查 DB 判归属）** ⇒ ① 新增 `_guard_record_ownership()`：经 `capability_of(record_type)` 取模型 ⇒ 查一次 DB 拿 `project_id` ⇒ `check_record_access_or_404(...)` ⇒ **无授权 ⇒ 404**，且与「记录不存在」**逐字同形**（同一句 `\"{record_type} not found: {id}\"`）② 守卫接在 `_require_editable_record_type` 之后、**碰 Redis 之前**（否则受害方已被踢成只读）③ `renew` 端点新增 `db` 依赖 ④ ADR-0048 §① 修订为「归属判定纯 Redis + 准入判定查库一次」⑤ 判定表 `locks` ×3 `REAL_GAP` → `RESOLVED` ⑥ 棘轮 `REAL_GAP_MAX` 3 → **0** · `CANDIDATE_MAX` 112 → **109**",
+      "fix_commit": "89c88ef",
+      "tags": [
+        "authz",
+        "guard",
+        "locks",
+        "cross-project",
+        "denial-of-service",
+        "404-verbatim",
+        "TODO-275",
+        "batch-s2i",
+        "ADR-0048"
+      ]
     }
   ]
 }
