@@ -32,6 +32,7 @@ from typing import Any
 from tests.guard_matrix_s2e_specs import S2E_SPECS
 from tests.guard_matrix_s2g_specs import S2G_SPECS
 from tests.guard_matrix_s2h_specs import S2H_SPECS
+from tests.guard_matrix_s2i_specs import S2I_SPECS
 from tests.guard_matrix_spec import (
     ROLE_CANDIDATES,
     S2AuxSeed,
@@ -647,6 +648,10 @@ def _supplier_specs() -> list[S2Spec]:
 #: ⇒ ⇒ ⇒ + `POST /equip-lib/settle`（**修完真缺口**后**新露出的** record-scoped
 #: ⇒ ⇒ ⇒ ⇒ ⇒ 它此前在 S2 台账里却**没有豁免理由** ⇒ ⇒ ⇒ ⇒ 现在给它造种子）
 #: ⇒ ⇒ ⇒ 合计 **106**。
+#:
+#: ⚠️ **批 S2i 加第六段**：**3** 条（`locks` 的 acquire/renew/release
+#: ⇒ ⇒ ⇒ **TODO-275 修完真缺口**后**新露出的** record-scoped
+#: ⇒ ⇒ ⇒ ⇒ 它们此前**一条断言都没有** ⇒ ⇒ ⇒ 合计 **109**。
 S2_SPECS: list[S2Spec] = (
     _specs()
     + _record_specs()
@@ -659,6 +664,7 @@ S2_SPECS: list[S2Spec] = (
     + S2E_SPECS
     + S2G_SPECS
     + S2H_SPECS
+    + S2I_SPECS
 )
 
 

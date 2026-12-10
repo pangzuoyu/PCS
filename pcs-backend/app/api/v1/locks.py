@@ -8,8 +8,17 @@
 
 ## 三条纪律
 
-1. **锁判定不查库**（§① 的两层锁前提）：判定全部在 Redis 里做完。
-   本模块里唯一的 DB 用途是**事后写审计**（§①「DB 保留审计留痕」），
+1. ~~**锁判定不查库**（§① 的两层锁前提）~~ ⇒ ⇒ ⇒ **2026-12-10 修订**
+   （批 S2i · TODO-275 · **用户裁决「甲」**）⇒ ⇒ ⇒ **准入判定要查库一次**：
+   - **归属判定**（谁持有这把锁）**仍然**纯 Redis ⇒ ⇒ ⇒ 锁的**语义**不变；
+   - **准入判定**（你**能不能碰**这条记录的锁）**要查一次 DB** ⇒ ⇒ ⇒
+     读那条记录的 `project_id` ⇒ ⇒ ⇒ 判你对该项目的授权
+     ⇒ ⇒ ⇒ **无授权 ⇒ 404**（与「记录不存在」**逐字同形**）。
+   ⇒ ⇒ ⇒ 修订前**任何过了认证的用户都能锁别人项目的记录**
+   ⇒ ⇒ ⇒ 可当**拒绝服务**用（把受害方逼成只读）。
+   ⚠️ **ADR-0048 §① 已随之修订**（原文「锁判定不查库」作废 ⇒ 改成
+   「**归属判定**不查库 · **准入判定**查一次」）。
+   ⚠️ 本模块里 DB 的**其余**用途仍只有**事后写审计**（§①「DB 保留审计留痕」），
    写审计失败**不得**让锁请求失败 —— 锁已经拿到了。
 2. **他人持锁 ⇒ 409 + 持锁人信息**（不是裸 409）：体验层的全部价值在于
    「告诉用户谁在改」。前端据此显示「张三 正在编辑」。
@@ -38,6 +47,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._guard import check_record_access_or_404
 from app.api.v1.config import _Actor, current_actor
 from app.db.session import get_db
 from app.models.enums import AuditAction
@@ -89,6 +99,58 @@ def _require_editable_record_type(record_type: str) -> str:
             ),
         ) from exc
     return record_type
+
+
+def _not_found_detail(record_type: str, record_id: str) -> str:
+    """「拿不到这条记录」的**唯一**文案（准入守卫两种失败共用）。
+
+    ⚠️ **逐字同形是硬要求**：「记录不存在」与「记录存在但你无权」
+    ⇒ ⇒ ⇒ 必须给出**同一句** ⇒ ⇒ ⇒ 否则文案不同就能**枚举出记录是否存在**。
+    """
+    return f"{record_type} not found: {record_id}"
+
+
+async def _guard_record_ownership(
+    db: AsyncSession,
+    *,
+    user: _Actor,
+    record_type: str,
+    record_id: str,
+) -> None:
+    """⚠️ **记录归属守卫**（批 S2i · TODO-275 · **用户裁决「甲」**）。
+
+    「这条记录属于哪个项目」**必须查库** ⇒ ⇒ ⇒ 查一次
+    `TABLE_CAPABILITIES[record_type].model` 的那一行 ⇒ ⇒ ⇒ 取它的
+    `project_id` ⇒ ⇒ ⇒ 判授权 ⇒ ⇒ ⇒ **无授权 ⇒ 404**。
+
+    ⚠️ **两种失败逐字同形**：
+    - 记录**不存在** / `record_id` **不是 UUID** ⇒ 404 `"{record_type} not found: {id}"`
+    - 记录**存在**但**无权** ⇒ 404 **同一句**
+
+    ⚠️ **为什么这道闸必须在碰 Redis 之前**：否则锁已经写进 Redis 了
+    ⇒ ⇒ ⇒ 受害方被**踢成只读**（拒绝服务）⇒ ⇒ ⇒ 撤锁还得再来一次。
+    ⇒ ⇒ ⇒ 顺序 = 「校验 record_type → **准入** → 碰 Redis → 事后写审计」。
+
+    ⚠️ **SYSTEM_ADMIN 全局 bypass**（与全仓项目守卫同口径）⇒ ⇒ ⇒
+    运维/测试不受项目授权限制。
+    """
+    capability = capability_of(record_type)  # 未登记 ⇒ 已由 _require_editable_record_type 拦掉
+    detail = _not_found_detail(record_type, record_id)
+    try:
+        rid = uuid.UUID(str(record_id))
+    except ValueError:
+        raise HTTPException(status_code=404, detail=detail) from None
+    record = await db.get(capability.model, rid)
+    if record is None:
+        raise HTTPException(status_code=404, detail=detail)
+    await check_record_access_or_404(
+        db,
+        user_id=user.user_id,
+        record=record,
+        actor_roles=list(user.roles),
+        # ⚠️ 与上面那句**逐字同形** ⇒ ⇒ ⇒ 存在性枚举不出来。
+        not_found_message=detail,
+    )
 
 
 def _to_response(
@@ -167,8 +229,14 @@ async def acquire_edit_lock(
 
     已被他人持有 ⇒ **409 + 持锁人信息**（前端显示「XX 正在编辑」）。
     Redis 不可用 ⇒ **降级放行**（200 + `degraded=true` + 横幅文案）。
+
+    ⚠️ **准入守卫**（批 S2i · TODO-275）：无权访问该记录所属项目 ⇒ **404**
+    （与「记录不存在」逐字同形）⇒ ⇒ ⇒ 碰 Redis **之前**就拒。
     """
     _require_editable_record_type(record_type)
+    await _guard_record_ownership(
+        db, user=user, record_type=record_type, record_id=record_id
+    )
     svc: EditLockService = get_edit_lock()
     state = await svc.acquire(
         record_type=record_type,
@@ -205,16 +273,20 @@ async def renew_edit_lock(
     record_id: str,
     response: Response,
     user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> LockResponse:
     """续期（compare-and-expire）。
 
     ⚠️ **他人的心跳不得延长我的锁**（§②）—— 不是持有者 ⇒ 409。
-    ⚠️ **本端点不碰数据库**（连 session 都不开）：续期是纯 Redis 操作，
-    且不写审计（60s 一次的心跳会把 audit_logs 灌爆）。
-    ⚠️ `_require_editable_record_type` 查的是**内存里的能力表**，不是 DB
-    ⇒ 加了它不违反「不碰数据库」。
+    ⚠️ **续期仍不写审计**（60s 一次的心跳会把 audit_logs 灌爆）。
+    ⚠️ **但续期要查一次库**（批 S2i · TODO-275）：**准入判定**
+    （你能不能碰这条记录的锁）⇒ ⇒ ⇒ 无权 ⇒ **404**（逐字同形）。
+    ⇒ ⇒ ⇒ 「续期是纯 Redis 操作」这句话**只对归属判定成立**。
     """
     _require_editable_record_type(record_type)
+    await _guard_record_ownership(
+        db, user=user, record_type=record_type, record_id=record_id
+    )
     svc: EditLockService = get_edit_lock()
     state = await svc.renew(
         record_type=record_type, record_id=record_id, user_id=user.user_id
@@ -244,8 +316,12 @@ async def release_edit_lock(
     """释放编辑锁。
 
     ⚠️ **仅持有者可释放**（非持有者 ⇒ 409，且**不得**动别人的锁）。
+    ⚠️ **准入守卫**（批 S2i · TODO-275）：无权 ⇒ **404**（逐字同形）。
     """
     _require_editable_record_type(record_type)
+    await _guard_record_ownership(
+        db, user=user, record_type=record_type, record_id=record_id
+    )
     svc: EditLockService = get_edit_lock()
     state = await svc.release(
         record_type=record_type, record_id=record_id, user_id=user.user_id
