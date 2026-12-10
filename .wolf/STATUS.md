@@ -3,7 +3,7 @@
 > Read this FIRST when starting a session. Last updated: 2026-12-10（第 **103** 轮 · **批 S2k**
 > = **前端**：`MerkelPage`「**存为结果**」+ **位号重复 ⇒ 409**（**用户四条裁决** D1=A 自动取工作区 /
 > D2=A 手填位号 / D3=A 页内按钮+弹窗 / D4=B 顺带选塔型 + **D5** 追加「tag_number 唯一性放本批」）
-> ⇒ ⇒ ⇒ 台账还开 **56** 条 · 已关闭 **195** 条 · ⚠️ **待 push = 15 个 commit**
+> ⇒ ⇒ ⇒ 台账还开 **56** 条 · 已关闭 **195** 条 · ✅ **已 push**（`origin/main` = `ea0e8e34` · 待 push **0**）
 > ⇒ ⇒ ⇒ 本文件 ~2k token；**规则类知识在 `.wolf/cerebrum.md`**（按主题查，别通读）。
 
 ---
@@ -36,13 +36,13 @@
 4. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人。
    ⚠️ **上线前置第 ⑦ 项**：存量计算结果行的 `atmosphere_source` 回填（幂等）。
 5. ⚠️ **ADR ↔ 棘轮会漂移**（批 F 登记 · 仍未做）⇒ 流程：**先改棘轮让它红** ⇒ 再改实现 ⇒ 最后更新 ADR。
-6. ⏭ **push 需另行授权**（⚠️ **实测 15 个 commit** 待 push ⇒ ⇒ ⇒ **动手前先量**）。
+6. ✅ **push 已获授权并完成**（批 S2k 的 15 个 commit 已上 `origin/main` = `ea0e8e34`）⇒ ⇒ ⇒ **下一批起仍默认「不 push」** ⇒ ⇒ ⇒ **动手前先量** `git rev-list --count origin/main..HEAD`。
 
 ---
 
 ## Context
 
-- 分支 `main` · 上游 `origin/main` = **`5b67198f`**（批 S2d docs）⇒ ⇒ ⇒ **待 push = 15 个**。
+- 分支 `main` · 上游 `origin/main` = **`ea0e8e34`**（批 S2k docs）⇒ ⇒ ⇒ **待 push = 0**（✅ 已同步）。
 - ⚠️ `uv run pytest` **必须在 `pcs-backend/` 下跑**（仓库根 ⇒ conda py3.13 ⇒ `INTERNALERROR`）；`check_openapi_payload_coverage.py` 同理（它 `import app`）⇒ ⚠️ 那个脚本**退出码恒 0** ⇒ 别用退出码判它成功；`check_migration_idempotency.py` 在 **`pcs-backend/scripts/`**（不在仓库根）；`scan_image_vulns.py` / `check_sast.py` 在**仓库根** `scripts/`；**`alembic` 走 `uv run python`**。
 - ⚠️ **后台跑测试要 `dangerouslyDisableSandbox: true`** ⇒ 否则**进程被沙箱杀掉**（输出 0 字节、看着像没跑）⇒ ⇒ ⇒ 后台跑长车道（默认车道 ≈18 分钟）必须带这个参数。
 - ⚠️ **跑任何一条车道时不要并发别的 CPU 任务**（批 S2j 实踩**两次假红**：并发 3 个 pytest ⇒ PG 车道 ws 接收超时；并发前端 vitest ⇒ 默认车道 `test_export_perf_budget` 超预算）⇒ ⇒ ⇒ **失败的是墙钟型断言 ⇒ 先怀疑争用**；**值型断言 ⇒ 那是真缺陷** ⇒ ⇒ ⇒ **假红必须独占复跑**才能下结论。
