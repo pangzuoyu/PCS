@@ -13,15 +13,18 @@
  * 页面模式与 SaturationWaterContentPage 同源：PageHeader + 输入 Card +
  * 结果 Card + PcsError envelope 解析 + onCalculate 注入（测试用）。
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Button,
   Card,
   Col,
   Form,
+  Input,
   InputNumber,
+  Modal,
   Row,
+  Select,
   Statistic,
   Tag,
   Typography,
@@ -29,9 +32,16 @@ import {
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { coolTowerApi } from '../../api/coolTower';
+import { projectsApi } from '../../api/projects';
 import { errorText } from '../../api/errors';
 import { useProjectScope } from '../../hooks/useProjectScope';
-import type { MerkelRequest, MerkelResponse } from '../../types/cool_tower';
+import type {
+  CoolTowerResultCreateRequest,
+  CoolingTowerType,
+  CoolTowerResultResponse,
+  MerkelRequest,
+  MerkelResponse,
+} from '../../types/cool_tower';
 
 /**安全数值化（NaN 兜底）。*/
 function coerceNum(v: unknown, fallback = 0): number {
@@ -45,6 +55,20 @@ const BASIS_SOURCE_LABEL: Record<string, string> = {
   STANDARD: '标准大气压（101.325 kPa）',
 };
 
+/**
+ * 塔型下拉的选项（**用户裁决 D4 = B** —— 塔型随结果一起落库）。
+ * ⚠️ 取值**必须**与契约 `CoolTowerResultCreateRequest.tower_type` 的枚举一致
+ * ⇒ ⇒ ⇒ 抄 `CoolingTowerType`（本仓唯一的塔型字面量来源）。
+ */
+const TOWER_TYPE_OPTIONS: { value: CoolingTowerType; label: string }[] = [
+  { value: 'COUNTERFLOW_MECH', label: '逆流机械抽风（COUNTERFLOW_MECH）' },
+  { value: 'CROSSFLOW_MECH', label: '横流机械抽风（CROSSFLOW_MECH）' },
+  { value: 'NATURAL_DRAFT', label: '自然通风（NATURAL_DRAFT）' },
+];
+
+/**位号的建议默认值（用户可改 —— 裁决 D2 = A「手填」）。*/
+const DEFAULT_TAG_NUMBER = 'CT-MERKEL-01';
+
 interface Props {
   /**可选：父组件注入时优先用（测试注入）；未注入则走 coolTowerApi。*/
   onCalculate?: (req: MerkelRequest) => MerkelResponse | undefined;
@@ -53,11 +77,25 @@ interface Props {
    * 不注入 ⇒ 取顶栏当前项目（`useProjectScope`）。
    */
   projectId?: string | null;
+  /**
+   * ⚠️ **批 S2k**：**工作区 id 注入**（测试用）。
+   * 不注入 ⇒ 自动解析（`GET /workspaces` ⇒ 找 `project_id` === 当前项目那条）。
+   */
+  workspaceId?: string | null;
+  /**
+   * ⚠️ **批 S2k**：「存为结果」的**落库调用**注入（测试用）。
+   * 不注入 ⇒ 走 `coolTowerApi.createCoolTowerResult`。
+   */
+  onCreateResult?: (
+    req: CoolTowerResultCreateRequest,
+  ) => CoolTowerResultResponse | undefined;
 }
 
 export function MerkelPage({
   onCalculate: onCalculateProp,
   projectId: projectIdProp,
+  workspaceId: workspaceIdProp,
+  onCreateResult: onCreateResultProp,
 }: Props): JSX.Element {
   const [t1C, setT1C] = useState(40);
   const [t2C, setT2C] = useState(30);
@@ -67,8 +105,53 @@ export function MerkelPage({
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
 
+  // ⚠️ **批 S2k**：「存为结果」的状态。
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [tagNumber, setTagNumber] = useState(DEFAULT_TAG_NUMBER);
+  const [towerType, setTowerType] = useState<CoolingTowerType | undefined>(undefined);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savedResult, setSavedResult] = useState<CoolTowerResultResponse | null>(null);
+  /**⚠️ 提示里显示**用户填的**位号（服务端回显的行位号在保存前不可知）。*/
+  const [savedTag, setSavedTag] = useState<string | null>(null);
+
   const scope = useProjectScope();
   const effectiveProjectId = projectIdProp ?? scope.projectId;
+
+  // ⚠️ **批 S2k · D1 裁决 A**：`workspace_id` **自动解析**（当前项目绑定的工作区）。
+  // ⇒ 注入 `workspaceId` 时直接用（测试）；否则 `GET /workspaces` ⇒ 找 project_id 匹配那条。
+  const [resolvedWorkspaceId, setResolvedWorkspaceId] = useState<string | null>(
+    workspaceIdProp ?? null,
+  );
+  const [workspaceError, setWorkspaceError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (workspaceIdProp) {
+      setResolvedWorkspaceId(workspaceIdProp);
+      return;
+    }
+    if (!effectiveProjectId) {
+      setResolvedWorkspaceId(null);
+      return;
+    }
+    let cancelled = false;
+    setWorkspaceError(null);
+    projectsApi
+      .listWorkspaces()
+      .then((list) => {
+        if (cancelled) return;
+        const hit = list.find((w) => w.project_id === effectiveProjectId);
+        setResolvedWorkspaceId(hit ? hit.workspace_id : null);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setResolvedWorkspaceId(null);
+        setWorkspaceError(errorText(err, '工作区解析失败'));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [effectiveProjectId, workspaceIdProp]);
 
   const handleCalculate = async () => {
     setError(null);
@@ -96,11 +179,79 @@ export function MerkelPage({
         return;
       }
       setResult(r);
+      setSavedResult(null);
     } catch (err: unknown) {
       setError(errorText(err, '计算失败'));
       setResult(null);
     } finally {
       setCalculating(false);
+    }
+  };
+
+  /**
+   * ⚠️ **批 S2k**：「存为结果」提交。
+   *
+   * - `merkel_integral` 传**服务端算出来的值**（页面上**只读**）⇒ ⇒ ⇒ 客户端改不了。
+   * - 4 个入参**成组**提交 ⇒ ⇒ ⇒ 服务端才重算 + 比对（不一致 ⇒ 409 ⇒ 一行都不落）。
+   */
+  const handleSave = async () => {
+    setSaveError(null);
+    if (!result) {
+      setSaveError('没有可保存的计算结果');
+      return;
+    }
+    if (!effectiveProjectId) {
+      setSaveError('未选择项目，无法保存');
+      return;
+    }
+    if (!resolvedWorkspaceId) {
+      setSaveError(
+        workspaceError
+          ? `工作区解析失败：${workspaceError}`
+          : '未找到当前项目绑定的工作区，无法保存',
+      );
+      return;
+    }
+    const tag = tagNumber.trim();
+    if (!tag) {
+      setSaveError('位号不能为空');
+      return;
+    }
+    if (!towerType) {
+      setSaveError('请选择塔型');
+      return;
+    }
+    setSaving(true);
+    const req: CoolTowerResultCreateRequest = {
+      project_id: effectiveProjectId,
+      workspace_id: resolvedWorkspaceId,
+      tag_number: tag,
+      standard_profile_code: 'CTI_ATC_105',
+      calc_type: 'MERKEL',
+      sign_status: 'DRAFT',
+      tower_type: towerType,
+      merkel_integral: coerceNum(result.kav_l),
+      merkel_t1_c: t1C,
+      merkel_t2_c: t2C,
+      merkel_ia_kj_kg: iaKjKg,
+      merkel_l_g_ratio: lGRatio,
+    };
+    try {
+      const saved = onCreateResultProp
+        ? onCreateResultProp(req)
+        : await coolTowerApi.createCoolTowerResult(req);
+      if (!saved) {
+        setSaveError('保存失败：返回空');
+        return;
+      }
+      setSavedResult(saved);
+      setSavedTag(tag);
+      setSaveOpen(false);
+    } catch (err: unknown) {
+      // 409（位号重复 / Merkel 不一致）/ 422（入参不成组）⇒ 统一走 envelope 文案。
+      setSaveError(errorText(err, '保存失败'));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -218,6 +369,40 @@ export function MerkelPage({
                     </div>
                   </Col>
                 </Row>
+                <Row gutter={16} style={{ marginTop: 16 }}>
+                  <Col span={16}>
+                    <Button
+                      type="primary"
+                      data-testid="merkel-save-open"
+                      disabled={!resolvedWorkspaceId}
+                      onClick={() => {
+                        setSaveError(null);
+                        setSaveOpen(true);
+                      }}
+                    >
+                      存为结果
+                    </Button>
+                    {!resolvedWorkspaceId && (
+                      <Typography.Text
+                        type="secondary"
+                        data-testid="merkel-save-workspace-hint"
+                      >
+                        {workspaceError
+                          ? `工作区解析失败：${workspaceError}`
+                          : '未找到当前项目绑定的工作区，暂不能保存。'}
+                      </Typography.Text>
+                    )}
+                  </Col>
+                </Row>
+                {savedResult && (
+                  <Alert
+                    style={{ marginTop: 16 }}
+                    type="success"
+                    showIcon
+                    data-testid="merkel-save-success"
+                    message={`已保存为结果（位号 ${savedTag ?? savedResult.tag_number}）`}
+                  />
+                )}
               </>
             ) : (
               !error && (
@@ -232,6 +417,59 @@ export function MerkelPage({
           </Card>
         </Col>
       </Row>
+
+      <Modal
+        open={saveOpen}
+        title="存为结果（COOL_TOWER 冷却塔）"
+        onCancel={() => setSaveOpen(false)}
+        onOk={handleSave}
+        okText="保存"
+        cancelText="取消"
+        confirmLoading={saving}
+        okButtonProps={{
+          'data-testid': 'merkel-save-submit',
+          disabled: !towerType || !tagNumber.trim(),
+        }}
+        // ⚠️ antd 5.29 起 `destroyOnClose` 已弃用（**控制台报错**）⇒ 用 `destroyOnHidden`
+        destroyOnHidden
+      >
+        <div data-testid="merkel-save-modal">
+          <Form layout="vertical">
+            <Form.Item label="位号（同一项目内唯一）" required>
+              <Input
+                data-testid="merkel-save-tag"
+                value={tagNumber}
+                onChange={(e) => setTagNumber(e.target.value)}
+                placeholder="CT-MERKEL-01"
+              />
+            </Form.Item>
+            <Form.Item label="塔型" required>
+              <Select
+                data-testid="merkel-save-tower"
+                value={towerType}
+                placeholder="请选择塔型"
+                onChange={(v) => setTowerType(v as CoolingTowerType)}
+                options={TOWER_TYPE_OPTIONS}
+              />
+            </Form.Item>
+            <Form.Item label="Merkel 积分 KaV/L（只读 · 服务端重算并比对）">
+              <Input
+                data-testid="merkel-save-integral"
+                value={result ? String(coerceNum(result.kav_l)) : ''}
+                readOnly
+              />
+            </Form.Item>
+            <Typography.Text type="secondary">
+              入参（t1 / t2 / ia / L-G）随结果一起提交，服务端会重算并比对，不一致则拒绝保存。
+            </Typography.Text>
+          </Form>
+          {saveError && (
+            <Typography.Text type="danger" data-testid="merkel-save-error">
+              {saveError}
+            </Typography.Text>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }

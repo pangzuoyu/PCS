@@ -57,6 +57,7 @@ from app.services.atmosphere import resolve_atmosphere_basis  # 批 N · TODO-26
 from app.services.cool_tower.cool_tower_persist_service import (  # P6-2 Task 25
     CoolTowerMerkelMismatchError,  # 批 S2j · TODO-271
     CoolTowerPersistInputError,
+    CoolTowerTagDuplicateError,  # 批 S2k · D5
     save_cool_tower_result,
 )
 from app.services.cool_tower.cool_tower_persist_service import (
@@ -344,6 +345,13 @@ async def create_cool_tower_result(
         # ⚠️ **批 S2j · TODO-271**：提交值与服务端重算值不一致 ⇒ ⇒ ⇒ **409**
         # ⇒ ⇒ ⇒ 不是 422（入参本身合法）⇒ ⇒ ⇒ 是**契约漂移**（前端拿到的
         # `kav_l` 与服务端现在的算法/基准对不上）⇒ ⇒ ⇒ 必须让调用方看见。
+        raise _to_http(
+            CorePcsError(code=e.code, message=e.message, status=409)
+        ) from e
+    except CoolTowerTagDuplicateError as e:
+        # ⚠️ **批 S2k · D5**：同项目内位号重复 ⇒ ⇒ ⇒ **409**（不是 422）
+        # ⇒ ⇒ ⇒ 撞的是**唯一约束** ⇒ ⇒ ⇒ 前置查重已把它变成可读文案
+        # ⇒ ⇒ ⇒ 而不是等 DB 报 `IntegrityError` ⇒ ⇒ ⇒ 500。
         raise _to_http(
             CorePcsError(code=e.code, message=e.message, status=409)
         ) from e

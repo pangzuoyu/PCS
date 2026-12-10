@@ -24,6 +24,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.calc import CoolingTowerResult
@@ -71,6 +72,38 @@ class CoolTowerPersistInputError(Exception):
         super().__init__(message)
         self.message = message
         self.code = code
+
+
+class CoolTowerTagDuplicateError(Exception):
+    """⚠️ **批 S2k · D5**：同一项目内 `tag_number` 重复（409）。
+
+    ## 为什么 DB 约束不够
+
+    `cooling_tower_results` 上**已经有**唯一约束
+    `uq_cooling_tower_results_tag_per_project (project_id, tag_number)`
+    （迁移 `p6_2_001` 建 ⇒ `pcs` / `pcs_test` 两库都在 ⇒ ORM 也声明了）
+    ⇒ ⇒ ⇒ 重复位号**不会**写成两行。
+
+    ⚠️ **但没有前置查重** ⇒ ⇒ ⇒ 撞约束时 `flush()` 抛 `IntegrityError`
+    ⇒ ⇒ ⇒ 端点上没人接 ⇒ ⇒ ⇒ **HTTP 500**（前端只看到「服务器错误」）
+    ⇒ ⇒ ⇒ 用户**不知道**是「位号重复了」⇒ ⇒ ⇒ 只能一次次重试。
+
+    ⇒ ⇒ ⇒ 这里补**前置查重**（⇒ ⇒ ⇒ 409 + 可读文案 ⇒ **一行都不落**）
+    ⇒ ⇒ ⇒ 并留 `IntegrityError` **兜底**（并发窗口：两个请求同时用同一位号
+    ⇒ ⇒ ⇒ 前置查重都还没看到对方 ⇒ ⇒ ⇒ DB 约束兜住 ⇒ ⇒ ⇒ 兜底翻成**同一个 409**）。
+
+    ## 为什么是 409 而不是 422
+
+    同族先例：`COST_EST_DUPLICATE`（409）· `REPORT_DEFINITION_DUPLICATE`（409）
+    ⇒ ⇒ ⇒ **重复 = 冲突** ⇒ ⇒ ⇒ 422（输入本身不合法）不对。
+    """
+
+    status = 409
+    code = "COOL_TOWER_RESULT_TAG_DUPLICATE"
+
+    def __init__(self, message: str):
+        super().__init__(message)
+        self.message = message
 
 
 class CoolTowerMerkelMismatchError(Exception):
@@ -125,6 +158,54 @@ _COOLTOWER_BUSINESS_FIELDS: frozenset[str] = frozenset(
         "output_json",
     }
 )
+
+
+#: ⚠️ **批 S2k · D5**：DB 上 `(project_id, tag_number)` 的唯一约束名
+#: （迁移 `p6_2_001` 建 ⇒ 两库都在 ⇒ **不需要新迁移**）
+#: ⇒ ⇒ ⇒ 本模块只负责**把它翻译成 409**（不建约束 ⇒ 不漂移）。
+_TAG_UNIQUE_CONSTRAINT = "uq_cooling_tower_results_tag_per_project"
+
+
+def _is_tag_unique_violation(exc: IntegrityError) -> bool:
+    """判断 `IntegrityError` 是不是「(project_id, tag_number) 撞唯一约束」。
+
+    ⚠️ **为什么要分方言**：PG 的 `orig.diag.constraint_name` 有约束名；
+    SQLite（**默认单测车道**）没有 ⇒ 只有消息文本 ⇒ 两边都要认。
+    """
+    orig = getattr(exc, "orig", None)
+    diag = getattr(orig, "diag", None)
+    name = getattr(diag, "constraint_name", None)
+    if name == _TAG_UNIQUE_CONSTRAINT:
+        return True
+    text = str(orig or exc)
+    return _TAG_UNIQUE_CONSTRAINT in text or (
+        "UNIQUE constraint failed" in text and "tag_number" in text
+    )
+
+
+async def _ensure_tag_unique(
+    session: AsyncSession,
+    *,
+    project_id: uuid.UUID,
+    tag_number: str,
+) -> None:
+    """同一项目内 `tag_number` 不得重复（409 `COOL_TOWER_RESULT_TAG_DUPLICATE`）。
+
+    ⚠️ **前置查重**（不是等 DB 报）：撞约束 ⇒ `IntegrityError` ⇒ 没人接 ⇒ **500**
+    ⇒ ⇒ ⇒ 用户只看到「服务器错误」⇒ ⇒ ⇒ 不知道是位号重复了。
+
+    Raises:
+        CoolTowerTagDuplicateError: 本项目内已有同位号的行。
+    """
+    stmt = select(CoolingTowerResult.cooling_tower_id).where(
+        CoolingTowerResult.project_id == project_id,
+        CoolingTowerResult.tag_number == tag_number,
+    )
+    existing = (await session.execute(stmt)).scalars().first()
+    if existing is not None:
+        raise CoolTowerTagDuplicateError(
+            f"位号 {tag_number!r} 在本项目已存在（同一项目内位号唯一）"
+        )
 
 
 # update 可写字段白名单（业务字段子集，不含 2 溯源字段 — PATCH 越权防护）
@@ -262,6 +343,13 @@ async def save_cool_tower_result(
     if not payload:
         raise CoolTowerPersistInputError("payload 不能为空")
 
+    # ⚠️ **批 S2k · D5**：**前置查重**（同一项目内位号唯一）
+    # ⇒ ⇒ ⇒ 重复 ⇒ **409**（可读文案）⇒ ⇒ ⇒ **一行都不落**
+    # ⇒ ⇒ ⇒ 而不是等 `flush()` 撞 DB 约束 ⇒ ⇒ ⇒ 500。
+    await _ensure_tag_unique(
+        session, project_id=project_id, tag_number=tag_number.strip()
+    )
+
     # 过滤 payload 仅保留业务字段（避免越权写 PK / mixin 字段）
     safe_payload = {
         k: v for k, v in payload.items() if k in _COOLTOWER_BUSINESS_FIELDS
@@ -310,7 +398,21 @@ async def save_cool_tower_result(
         **safe_payload,
     )
     session.add(record)
-    await session.flush()  # 拿到 cooling_tower_id
+    try:
+        await session.flush()  # 拿到 cooling_tower_id
+    except IntegrityError as e:
+        # ⚠️ **批 S2k · D5 · 并发窗口兜底**：两个请求同时用**同一个位号** ⇒
+        # ⇒ ⇒ 前置查重都还没看到对方 ⇒ ⇒ ⇒ DB 唯一约束兜住
+        # ⇒ ⇒ ⇒ 这里把它翻译成**同一个 409**（不吐 500）。
+        # ⚠️ **只翻「位号唯一」这一种** ⇒ 其它 IntegrityError（FK 之类）原样抛。
+        if _is_tag_unique_violation(e):
+            # ⚠️ 与 `POST /projects` 的 `PROJECT_NO_CONFLICT` 同款处置（bug-2103）
+            # ⇒ ⇒ ⇒ 先 rollback（把会话从「失败的事务」里捞出来）⇒ ⇒ ⇒ 再抛 409。
+            await session.rollback()
+            raise CoolTowerTagDuplicateError(
+                f"位号 {tag_number!r} 在本项目已存在（同一项目内位号唯一）"
+            ) from e
+        raise
 
     # ADR-0028 §决策 4 record_hash reflection + DataLineage 血缘收口
     # （CoolingTowerResult 是 CONFIG 类计算，无源流；source_stream_ids=[]）
