@@ -5953,3 +5953,57 @@
 | 10:23 | Edited docs/archives/TODOS-closed.md | 2→3 lines | ~52 |
 | 10:24 | Edited pcs-frontend/src/types/cool_tower.ts | expanded (+6 lines) | ~148 |
 | 10:55 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-10-batch-s2j.md | — | ~2511 |
+| 11:44 | Created docs/superpowers/plans/2026-12-10-batch-s2k-merkel-save-result.md | — | ~870 |
+| 12:12 | Edited docs/superpowers/plans/2026-12-10-batch-s2k-merkel-save-result.md | expanded (+29 lines) | ~434 |
+| 12:12 | Edited docs/superpowers/plans/2026-12-10-batch-s2k-merkel-save-result.md | expanded (+9 lines) | ~106 |
+| 12:12 | Edited docs/superpowers/plans/2026-12-10-batch-s2k-merkel-save-result.md | 6→8 lines | ~95 |
+| 12:12 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | modified __init__() | ~286 |
+| 12:12 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | 2→1 lines | ~14 |
+| 12:13 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | modified _is_tag_unique_violation() | ~465 |
+| 12:13 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | added 1 import(s) | ~34 |
+| 12:13 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | expanded (+7 lines) | ~92 |
+| 12:13 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | added error handling | ~142 |
+| 12:13 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | modified _is_tag_unique_violation() | ~100 |
+| 12:13 | Edited pcs-backend/app/api/v1/cool_tower.py | 5→6 lines | ~70 |
+| 12:13 | Edited pcs-backend/app/api/v1/cool_tower.py | expanded (+7 lines) | ~182 |
+| 12:14 | Created pcs-backend/tests/api/v1/test_cool_tower_tag_duplicate_s2k.py | — | ~1971 |
+| 12:14 | Edited pcs-backend/tests/api/v1/test_cool_tower_tag_duplicate_s2k.py | modified test_service_raises_tag_duplicate_and_persists_nothing() | ~445 |
+| 12:15 | Edited pcs-frontend/src/types/cool_tower.ts | reduced (-9 lines) | ~182 |
+| 12:15 | Edited pcs-frontend/src/api/coolTower.ts | expanded (+25 lines) | ~487 |
+| 12:15 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | modified coerceNum() | ~617 |
+| 12:17 | Edited pcs-frontend/src/types/cool_tower.ts | 5→5 lines | ~69 |
+| 12:17 | Edited pcs-frontend/src/types/cool_tower.ts | 5→5 lines | ~73 |
+| 12:17 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | 7→7 lines | ~46 |
+| 12:17 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | added 10 condition(s) | ~1335 |
+| 12:17 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | expanded (+34 lines) | ~461 |
+| 12:17 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | CSS: disabled | ~508 |
+| 12:17 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | 1→2 lines | ~30 |
+| 12:17 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | 4→3 lines | ~10 |
+| 12:19 | Edited pcs-frontend/src/mocks/handlers.ts | 1→2 lines | ~41 |
+| 12:19 | Edited pcs-frontend/src/mocks/handlers.ts | 6→10 lines | ~118 |
+| 12:19 | Edited pcs-frontend/src/mocks/handlers.ts | added nullish coalescing | ~1247 |
+| 12:19 | Edited pcs-frontend/src/mocks/handlers.ts | inline fix | ~14 |
+| 12:19 | Edited pcs-frontend/src/mocks/handlers.ts | 4→6 lines | ~94 |
+| 12:20 | Edited pcs-frontend/src/mocks/handlers.ts | removed 23 lines | ~32 |
+| 12:20 | Edited pcs-frontend/src/mocks/handlers.ts | added nullish coalescing | ~376 |
+| 12:20 | Edited pcs-frontend/tests/mocks/handlers.test.ts | added optional chaining | ~696 |
+| 12:20 | Edited pcs-frontend/tests/mocks/handlers.test.ts | inline fix | ~62 |
+| 12:21 | Edited pcs-frontend/tests/pages/cool_tower/MerkelPage.test.tsx | added nullish coalescing | ~2744 |
+| 12:21 | Edited pcs-frontend/tests/pages/cool_tower/MerkelPage.test.tsx | 8→11 lines | ~118 |
+| 12:21 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | 1→3 lines | ~57 |
+| 12:21 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | 1→2 lines | ~15 |
+| 12:21 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | added nullish coalescing | ~23 |
+| 12:22 | Created pcs-frontend/tests/api/coolTower.test.ts | — | ~1368 |
+| 12:22 | Edited pcs-frontend/tests/api/coolTower.test.ts | 3→7 lines | ~84 |
+| 12:22 | Edited pcs-frontend/tests/api/coolTower.test.ts | reduced (-10 lines) | ~159 |
+| 12:24 | Edited pcs-frontend/tests/pages/cool_tower/MerkelPage.test.tsx | 14→18 lines | ~143 |
+| 12:35 | Edited docs/superpowers/plans/2026-12-10-batch-s2k-merkel-save-result.md | expanded (+22 lines) | ~277 |
+| 12:35 | Edited docs/superpowers/plans/2026-12-10-batch-s2k-merkel-save-result.md | 12→14 lines | ~171 |
+| 12:35 | Edited CHANGELOG.md | expanded (+83 lines) | ~953 |
+| 12:37 | Edited TODOS.md | 1→3 lines | ~86 |
+| 12:37 | Edited TODOS.md | expanded (+36 lines) | ~323 |
+| 12:43 | Edited TODOS.md | 54 → 56 | ~33 |
+| 12:48 | Edited pcs-backend/tests/api/v1/test_cool_tower_tag_duplicate_s2k.py | 1→4 lines | ~44 |
+| 12:56 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | CSS: MUTATION-PROOF | ~12 |
+| 12:56 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | 1→4 lines | ~32 |
+| 13:24 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-12-10-batch-s2k.md | — | ~1683 |

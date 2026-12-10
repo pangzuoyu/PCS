@@ -4,6 +4,89 @@
 
 ---
 
+## [批 S2k] — `MerkelPage`「**存为结果**」+ **位号重复 ⇒ 409**（TODO-271 收尾 · **用户四条裁决** D1=A / D2=A / D3=A / D4=B）· 2026-12-10
+
+### 范围
+
+批 R 的 `MerkelPage` **只算不落库** ⇒ 批 S2j 把**服务端重算 + 比对**的口径做好了，
+但**前端还没有一条「把结果存进去」的路径** ⇒ ⇒ ⇒ 那一整套
+（`merkel_integral` + 4 个入参 + `atmosphere_source`）**仍然没有生产调用方**。
+
+⇒ 本批补齐**前端闭环**：计算完 ⇒ 「存为结果」⇒ 落库。
+
+**用户裁决（2026-12-10 · AskUserQuestion）**：
+
+| 裁决点 | 取值 | 落地 |
+|---|---|---|
+| **D1** `workspace_id` 怎么来 | **A · 自动取当前项目绑定的工作区** | 页面 `GET /workspaces` ⇒ 找 `project_id` 匹配那条 ⇒ 解析不到 ⇒ **按钮禁用 + 提示**（不静默）|
+| **D2** 位号怎么填 | **A · 用户手填** | 弹窗输入框（默认 `CT-MERKEL-01`，可改）|
+| **D3** 入口在哪 | **A · MerkelPage 内按钮 + 弹窗** | 不新增路由 |
+| **D4** 塔型要不要一起选 | **B · 顺带选** | 弹窗里 `tower_type` **必选**（无默认）|
+
+### ⚠️ 对外可见的行为变化
+
+| 场景 | 之前 | 之后 |
+|---|---|---|
+| 同项目**重复位号** | **HTTP 500**（「服务器错误」，用户不知道是位号撞了）| **409 `COOL_TOWER_RESULT_TAG_DUPLICATE`** + 可读文案（**一行都不落**）|
+| 「存为结果」 | **没有这条路径** | 按钮 + 弹窗（位号手填 · 塔型必选 · `merkel_integral` **只读**）|
+
+### 后端（D5 —— 用户追加「要放到这批」）
+
+⚠️ **台账里的原判是错的**：直查 `pcs` / `pcs_test` 两库 ⇒ 唯一约束
+`uq_cooling_tower_results_tag_per_project (project_id, tag_number)`
+**早就存在**（迁移 `p6_2_001` 建）⇒ ⇒ ⇒ **不需要新迁移** ⇒ ⇒ ⇒ 重复位号
+**写不进第二行** ⇒ ⇒ ⇒ 真正的缺口是**服务层没有前置查重** ⇒ 撞约束时
+`flush()` 抛 `IntegrityError` ⇒ 端点上没人接 ⇒ **500**。
+
+⇒ 本批：`save_cool_tower_result` 加**前置查重**（⇒ 409 + 可读文案 ⇒ **一行都不落**）
++ `IntegrityError` **兜底**（并发窗口：两个请求同时用同一位号 ⇒ 前置查重都还没
+看到对方 ⇒ DB 约束兜住 ⇒ 兜底**翻成同一个 409** ⇒ 不吐 500）。
+⇒ 前置先例：`app/api/v1/projects.py` 的 `PROJECT_NO_CONFLICT`（bug-2103）。
+⚠️ **PATCH 改不了 `tag_number`**（它是 mixin 字段，不在可写白名单里）⇒
+**重复位号只有 create 这条风险路径**。
+
+### 前端
+
+- `src/types/cool_tower.ts` —— `CoolTowerResultCreateRequest` / `CoolTowerResultResponse`
+  改成**直接取契约**（`components['schemas'][…]`）⇒ **零漂移**（此前是手写 interface ⇒
+  契约加了字段它不知道 ⇒ 「字段必填性」两套真相 ⇒ 后端 422 时前端看不出来）。
+  ⚠️ **契约里的名字是 `CoolTowerResult*`**（**没有** `CoolingTowerResult*`）⇒ 按契约改。
+- `src/api/coolTower.ts` —— 新增 `createCoolTowerResult`。
+- `src/pages/cool_tower/MerkelPage.tsx` —— 「存为结果」按钮 + 弹窗：
+  位号手填 · 塔型必选 · **`merkel_integral` 只读**（页面**不许**改它 ⇒ 服务端说了算）·
+  4 个入参**成组**提交 · `workspace_id` 自动解析 · 409 / 422 走既有 `errorText`
+  （`code：message`）· 保存失败**留在弹窗**里改。
+- `src/mocks/handlers.ts` —— 新增 `POST /api/v1/cool-tower/results` handler
+  （201 + 409 位号重复 + 422 入参不成组 + 409 Merkel 不一致）。
+  ⚠️ **`mockMerkelResponse.kav_l` 从 `0.9811` 改成后端精确值 `0.9811336675149764`**
+  ⇒ 此前那个四舍五入值与后端 `rel_tol=1e-9` 的重算值**比不过** ⇒
+  「计算 → 存为结果」在 mock 通道上会假红。
+
+### 测试
+
+- `pcs-backend/tests/api/v1/test_cool_tower_tag_duplicate_s2k.py`（新 · 6 例）：
+  API 409 + **只有一行** · 不同项目同位号 ⇒ 201 · service 层抛
+  `CoolTowerTagDuplicateError` 且**不落行** · `_is_tag_unique_violation`
+  （PG 判据 / SQLite 判据 / **别的约束不算**）。
+- `pcs-frontend/tests/pages/cool_tower/MerkelPage.test.tsx` —— 「存为结果」**6 例**
+  （只读积分 · 提交体全字段 + 4 入参成组 · 409 · 422 · 工作区解析不到 ⇒ 禁用 +
+  提示 · 工作区自动解析取对那条）。
+- `pcs-frontend/tests/api/coolTower.test.ts`（新 · 4 例）—— api 层路径 / 201 / 409 / 422。
+- `pcs-frontend/tests/mocks/handlers.test.ts` —— **补 POST 201 的 ajv 校验**
+  （照 207 那条先例：自己取 201 的 schema）⇒ ⚠️ **精确等式清单不动**
+  （`/api/v1/cool-tower/results` 早就因 GET 在清单里 ⇒ 加 POST **不改路径集合**）。
+
+### 遗留（登记，不在本批修）
+
+1. ⚠️ **mock 通道的 `workspace_id` 不是 UUID**（seed 是 `'ws-formal-001'`）⇒ 真库会 422
+   ⇒ ⇒ ⇒ 浏览器回归**只证明 mock 通道**，不证明真库能落（改 seed 会波及其它页面的
+   seed 断言 ⇒ 用户裁决「**本批不动，登记遗留**」）。
+2. ⚠️ mock 的 POST **不把新行加进 GET 的列表** ⇒ mock 通道上「保存后到列表页看到新行」
+   **看不到**（真库能看到）。
+3. ⚠️ **「存为结果」成功后不跳转结果列表**（只提示 + 显示位号）。
+
+---
+
 ## [批 S2j] — `merkel_integral` 的**落库口径**（TODO-271 · **用户三条裁决** D1=A / D2=乙 / D3=甲）· 2026-12-10
 
 ### 范围
