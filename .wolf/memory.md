@@ -5913,3 +5913,43 @@
 | 08:16 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-10-batch-s2i.md | — | ~2009 |
 | 08:17 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-10-batch-s2i.md | inline fix | ~34 |
 | 08:17 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-10-batch-s2i.md | 1→2 lines | ~26 |
+| 08:18 | Created pcs-backend/alembic/versions/p10_016_merkel_inputs_atmosphere_source.py | — | ~1003 |
+| 08:18 | Edited pcs-backend/app/models/calc.py | expanded (+22 lines) | ~317 |
+| 08:18 | Edited pcs-backend/app/models/calc.py | expanded (+6 lines) | ~132 |
+| 08:19 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | modified __init__() | ~464 |
+| 08:19 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | 36→40 lines | ~340 |
+| 08:19 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | expanded (+18 lines) | ~182 |
+| 08:19 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | added 1 import(s) | ~38 |
+| 08:19 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | added error handling | ~740 |
+| 08:19 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | expanded (+15 lines) | ~376 |
+| 08:19 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | modified _compute_merkel_value() | ~756 |
+| 08:19 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | 7→11 lines | ~115 |
+| 08:19 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | modified items() | ~297 |
+| 08:19 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | 4→5 lines | ~32 |
+| 08:19 | Edited pcs-backend/app/services/psychro/psychro_persist_service.py | 17→20 lines | ~183 |
+| 08:20 | Edited pcs-backend/app/api/v1/cool_tower.py | expanded (+7 lines) | ~159 |
+| 08:20 | Edited pcs-backend/app/api/v1/cool_tower.py | 6→11 lines | ~113 |
+| 08:20 | Edited pcs-backend/app/api/v1/cool_tower.py | 5→8 lines | ~76 |
+| 08:20 | Edited pcs-backend/app/schemas/cool_tower.py | modified CoolTowerResultUpdateRequest() | ~310 |
+| 08:20 | Edited pcs-backend/app/schemas/cool_tower.py | modified CoolTowerResultResponse() | ~271 |
+| 08:20 | Edited pcs-backend/app/schemas/cool_tower.py | expanded (+20 lines) | ~397 |
+| 08:20 | Edited pcs-backend/app/schemas/psychro.py | expanded (+7 lines) | ~129 |
+| 08:20 | Edited pcs-backend/app/api/v1/cool_tower.py | 8→6 lines | ~57 |
+| 08:21 | Created pcs-backend/tests/merkel_inputs.py | — | ~217 |
+| 08:21 | Edited pcs-backend/tests/api/v1/test_cool_tower_api.py | 4→7 lines | ~79 |
+| 08:21 | Edited pcs-backend/tests/api/v1/test_cool_tower_api.py | 2→2 lines | ~19 |
+| 08:21 | Edited pcs-backend/tests/api/v1/test_cool_tower_api.py | added 1 import(s) | ~22 |
+| 08:22 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | 12→16 lines | ~186 |
+| 08:25 | Edited pcs-backend/app/services/atmosphere.py | modified backfill_calc_results_atmosphere_source() | ~1042 |
+| 08:25 | Created pcs-backend/scripts/backfill_calc_results_atmosphere_source.py | — | ~1413 |
+| 08:25 | Created pcs-backend/tests/services/test_calc_results_atmosphere_source.py | — | ~1528 |
+| 08:25 | Edited docs/deploy-prerequisites.md | expanded (+31 lines) | ~308 |
+| 08:30 | Edited CHANGELOG.md | expanded (+73 lines) | ~911 |
+| 08:30 | Edited TODOS.md | expanded (+30 lines) | ~420 |
+| 10:07 | Edited pcs-backend/tests/services/test_calc_results_atmosphere_pa.py | 7→10 lines | ~116 |
+| 10:07 | Edited pcs-backend/tests/services/test_calc_results_atmosphere_pa.py | added 1 import(s) | ~46 |
+| 10:22 | Edited TODOS.md | 4 → 5 | ~11 |
+| 10:23 | Edited CHANGELOG.md | expanded (+7 lines) | ~178 |
+| 10:23 | Edited docs/archives/TODOS-closed.md | 2→3 lines | ~52 |
+| 10:24 | Edited pcs-frontend/src/types/cool_tower.ts | expanded (+6 lines) | ~148 |
+| 10:55 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-10-batch-s2j.md | — | ~2511 |

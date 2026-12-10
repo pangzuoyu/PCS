@@ -9399,6 +9399,25 @@
         "batch-s2i",
         "ADR-0048"
       ]
+    },
+    {
+      "id": "bug-2337",
+      "timestamp": "2026-12-10T11:00:00+08:00",
+      "error_message": "`cooling_tower_results.merkel_integral`（Merkel 积分 KaV/L）**无落库路径** ⇒ ⇒ ⇒ 值由**客户端手填** ⇒ ⇒ ⇒ 库里既没有**公式入参**（t1_c / t2_c / ia_kj_kg / l_g_ratio）也没有**生效基准来源**（PROJECT_BEDD / STANDARD）⇒ ⇒ ⇒ 事后**不可复算、不可审计**：没人能答「这一行的 KaV/L 是拿哪组入参、哪个基准算出来的」⇒ ⇒ ⇒ 批 R 的 `MerkelPage` **只算不落库** ⇒ 这一列永远是「黑箱数字」",
+      "file": "pcs-backend/app/services/cool_tower/cool_tower_persist_service.py",
+      "root_cause": "结果表的**写入路径**只落了**结果值** ⇒ ⇒ ⇒ 计算过程（公式入参 + 生效基准）都**活在前端** ⇒ ⇒ ⇒ 库这一侧**没有**「可复算」所需的任何事实 ⇒ ⇒ ⇒ 落库口径被**隐式化**（谁都能填 ⇒ ⇒ ⇒ 填错也进库）",
+      "fix": "用户三条裁决（2026-12-10）**D1=A / D2=乙 / D3=甲** ⇒ ① **D1**：迁移 `p10_016`（`down_revision = p10_015`）给 `cooling_tower_results` 加 4 个入参列（`merkel_t1_c` / `merkel_t2_c` / `merkel_ia_kj_kg` / `merkel_l_g_ratio` · Float · nullable）⇒ **ORM 同批改**（漂移盲区 bug-137）⇒ 列注释与 ORM `comment=` 逐字一致（`alembic check` 不比注释 ⇒ 自写棘轮）② **D2**：新增 `_compute_merkel_value` ⇒ **服务端重算 + 比对**（`_MERKEL_REL_TOL = 1e-9`）⇒ **落库的值 = 服务端值**（客户端传值只用于校验）⇒ 不一致 ⇒ **409 `COOL_TOWER_MERKEL_MISMATCH`**；入参不成组却有值 ⇒ **422 `COOL_TOWER_MERKEL_INPUTS_INCOMPLETE`** ⇒ ⇒ ⇒ 重算**在建行之前** ⇒ ⇒ ⇒ 409/422 时**一行都不落**③ **D3**：两张表（`psychro_results` + `cooling_tower_results`）同批加 `atmosphere_source`（String(16)）⇒ 与批 Q 的 `atmosphere_pa` **成对**④ 加列 ⇒ 既有行 `record_hash` 全失效 ⇒ 幂等回填脚本 `scripts/backfill_calc_results_atmosphere_source.py`（只填 NULL + **重算 `record_hash`** + 报告 `merkel_integral_unrecomputable`）⇒ 列入 `docs/deploy-prerequisites.md` ⑦⑤ 契约变更 ⇒ 滚 `openapi.json` + baseline + 前端 snapshot / `api.d.ts`⑥ 变异自证 2 处（M1 客户端值获胜 ⇒ 9 红 · M2 放行缺入参 ⇒ 4 红）⇒ **零生产源码削弱**",
+      "fix_commit": "0e7d6699",
+      "tags": [
+        "merkel",
+        "cool-tower",
+        "audit-trail",
+        "reproducibility",
+        "contract-drift",
+        "TODO-271",
+        "batch-s2j",
+        "breaking-change"
+      ]
     }
   ]
 }
