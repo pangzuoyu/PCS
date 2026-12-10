@@ -33,6 +33,7 @@ from tests.guard_matrix_s2e_specs import S2E_SPECS
 from tests.guard_matrix_s2g_specs import S2G_SPECS
 from tests.guard_matrix_s2h_specs import S2H_SPECS
 from tests.guard_matrix_s2i_specs import S2I_SPECS
+from tests.guard_matrix_s2m_specs import S2M_SPECS
 from tests.guard_matrix_spec import (
     ROLE_CANDIDATES,
     S2AuxSeed,
@@ -652,6 +653,13 @@ def _supplier_specs() -> list[S2Spec]:
 #: ⚠️ **批 S2i 加第六段**：**3** 条（`locks` 的 acquire/renew/release
 #: ⇒ ⇒ ⇒ **TODO-275 修完真缺口**后**新露出的** record-scoped
 #: ⇒ ⇒ ⇒ ⇒ 它们此前**一条断言都没有** ⇒ ⇒ ⇒ 合计 **109**。
+#:
+#: ⚠️ **批 S2m 加第七段**：**3** 条（`report/styles` 族）
+#: ⇒ ⇒ ⇒ ① 审计工具修好「类方法里的守卫」盲区 ⇒ ⇒ ⇒ `revise` / `activate`
+#: ⇒ ⇒ ⇒ ⇒ 从 `role_only` 变 `authz`；② 收紧读面 ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ `GET /styles/{style_id}` 改调 `check_project_access_or_404`
+#: ⇒ ⇒ ⇒ ⇒ 也变成 `authz` ⇒ ⇒ ⇒ 三条此前**一条断言都没有**
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 合计 **112**。
 S2_SPECS: list[S2Spec] = (
     _specs()
     + _record_specs()
@@ -665,6 +673,7 @@ S2_SPECS: list[S2Spec] = (
     + S2G_SPECS
     + S2H_SPECS
     + S2I_SPECS
+    + S2M_SPECS
 )
 
 

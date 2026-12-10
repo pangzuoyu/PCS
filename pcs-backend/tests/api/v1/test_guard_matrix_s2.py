@@ -428,9 +428,14 @@ def test_s2_covered_never_shrinks() -> None:
     ⚠️ **批 S2i**：106 → **109**（`locks` 的 acquire/renew/release
     ⇒ ⇒ ⇒ **TODO-275 修完真缺口**（用户裁决「甲」· 加守卫）⇒ ⇒ ⇒
     ⇒ ⇒ ⇒ 它们从 `role_only` 变成 `authz` ⇒ ⇒ ⇒ 此前**一条断言都没有**）。
+
+    ⚠️ **批 S2m**：109 → **112**（`report/styles` 族 ×3
+    ⇒ ⇒ ⇒ 审计工具修好「类方法里的守卫」盲区 ⇒ ⇒ ⇒ `revise` / `activate`
+    ⇒ ⇒ ⇒ + 收紧读面 ⇒ ⇒ ⇒ `GET /styles/{style_id}`
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 三条此前**一条断言都没有**）。
     """
-    assert len(S2_COVERED) >= 109, (
-        f"S2 覆盖从 109 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
+    assert len(S2_COVERED) >= 112, (
+        f"S2 覆盖从 112 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
         f"⇒ 要么补回断言，要么写清理由"
     )
 

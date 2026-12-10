@@ -132,6 +132,37 @@ AUTHZ_GUARDS = frozenset(
 #: ⇒ ⇒ ⇒ 所以**可以**安全地把服务层也纳进来。
 CROSS_MODULE_PACKAGES = ("app.api.v1.", "app.services.")
 #: **角色闸** —— 判「你是什么角色」⇒ **不判项目归属**。
+#: **可见性过滤** —— 判「这条记录你看不看得见」⇒ ⇒ **不判 404 项目守卫**。
+#:
+#: ⚠️ **2026-12-10 · 批 S2m（TODO-128 收尾）**：这是**新增的一档**
+#: ⇒ ⇒ ⇒ 此前它**压根不被收集** ⇒ ⇒ ⇒ 「这个端点有可见性过滤」这件事
+#: ⇒ ⇒ ⇒ **隐形**（审计者只看到「无守卫」⇒ ⇒ ⇒ 结论是错的）。
+#:
+#: ⚠️ **为什么不能归 `authz`**：`visible_clause`（`definition_service.py`）
+#: ⇒ ⇒ ⇒ 比项目归属**宽**（自己的草稿 / 公司级模板也对**非成员**可见）
+#: ⇒ ⇒ ⇒ 且它的形状是**「查不到」**（列表为空 / 详情 404）
+#: ⇒ ⇒ ⇒ 而**不是** `check_project_access_or_404` 那种「无权 ⇒ 404」
+#: ⇒ ⇒ ⇒ 归进 `authz` ⇒ ⇒ ⇒ 端点表会说「有 404 项目守卫」⇒ ⇒ ⇒ **结论是错的**
+#: ⇒ ⇒ ⇒ ⇒ 且会连带把**列表**端点翻成 authz ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ 而列表端点进不了 404 守卫矩阵 ⇒ ⇒ ⇒ ⇒ ⇒ **矩阵自相矛盾**。
+#:
+#: ⇒ ⇒ ⇒ 所以：**单独报出来**（端点行的 `scoped_filters` 字段）
+#: ⇒ ⇒ ⇒ 「有可见性过滤」不再隐形 ⇒ ⇒ ⇒ 而 `state` 仍按 404 守卫的口径判。
+SCOPE_FILTERS = frozenset(
+    {
+        "visible_clause",
+        "project_member_exists",
+        # ⚠️ **2026-12-10 · 批 S2m**：`authorized_project_ids`（`_guard.py`）
+        # ⇒ ⇒ ⇒ 它是「**调用者被授权的项目集合**」⇒ ⇒ ⇒ 端点拿它过滤
+        # ⇒ ⇒ ⇒ **列表**里的行 ⇒ ⇒ ⇒ 形状是「**看不见**」（不是 404 守卫）
+        # ⇒ ⇒ ⇒ 与 `visible_clause` 同档 ⇒ ⇒ ⇒ 不能归 `authz`
+        # ⇒ ⇒ ⇒ （归进 `authz` ⇒ ⇒ ⇒ 会让列表端点进 404 守卫矩阵
+        # ⇒ ⇒ ⇒ ⇒ ⇒ 而列表端点**进不了**那个矩阵 ⇒ ⇒ ⇒ ⇒ ⇒ 自相矛盾）。
+        "authorized_project_ids",
+    }
+)
+
+#: **角色闸** —— 判「你是什么角色」⇒ ⇒ **不判项目归属**。
 ROLE_GUARDS = frozenset({"require_roles"})
 #: **只认证** —— 判「你是谁」⇒ **不判任何归属**。
 #:
@@ -204,8 +235,59 @@ def _router_prefix(tree: ast.Module) -> str:
     return ""
 
 
-def _decorator_route(func: ast.FunctionDef) -> tuple[str, str] | None:
-    """返回 `(method, path)`；不是路由装饰器则 `None`。"""
+def _router_prefixes(tree: ast.Module) -> dict[str, str]:
+    """模块级**每一个** `APIRouter` 变量 ⇒ ⇒ 它**自己**的前缀。
+
+    ⚠️ **2026-12-10 · 批 S2m（TODO-128 收尾）**：此前 `_router_prefix`
+    ⇒ ⇒ ⇒ 只认**第一个**名叫 `router` 的变量 ⇒ ⇒ ⇒ 一个模块里
+    ⇒ ⇒ ⇒ **第二个**路由变量（真实形状：`sim_imports_query.py` 的
+    ⇒ ⇒ ⇒ `project_router`）的端点**整条漏掉**
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「审计工具覆盖了全部端点」这句话是**假的**。
+
+    ⚠️ **`Assign` 与 `AnnAssign` 都要认**（与 `_router_prefix` 同口径）。
+    """
+    out: dict[str, str] = {}
+    for node in tree.body:
+        value: ast.expr | None = None
+        targets: list[ast.expr] = []
+        if isinstance(node, ast.Assign):
+            value = node.value
+            targets = list(node.targets)
+        elif isinstance(node, ast.AnnAssign):
+            value = node.value
+            targets = [node.target]
+        if not isinstance(value, ast.Call):
+            continue
+        func = value.func
+        is_api_router = (
+            isinstance(func, ast.Name) and func.id == "APIRouter"
+        ) or (isinstance(func, ast.Attribute) and func.attr == "APIRouter")
+        if not is_api_router:
+            continue
+        prefix = ""
+        for kw in value.keywords:
+            if kw.arg == "prefix" and isinstance(kw.value, ast.Constant):
+                prefix = str(kw.value.value)
+        for t in targets:
+            if isinstance(t, ast.Name):
+                out[t.id] = prefix
+    return out
+
+
+def _decorator_route(
+    func: ast.FunctionDef, routers: dict[str, str] | None = None
+) -> tuple[str, str, str] | None:
+    """返回 `(method, path, router_name)`；不是路由装饰器则 `None`。
+
+    ⚠️ **2026-12-10 · 批 S2m**：认**任意**已注册的路由变量
+    ⇒ ⇒ ⇒ （此前只认名叫 `router` 的 ⇒ ⇒ ⇒ 第二个路由变量整条漏掉）。
+
+    ⚠️ `routers` 省略时**只认 `router`**（与老行为一致 ⇒ ⇒ 外部调用不炸）。
+    """
+    # ⚠️ **`router` 永远认**（即便本模块没定义它）⇒ ⇒ ⇒ 有些模块是从别处
+    # ⇒ ⇒ ⇒ import 一个 `router` 来的 ⇒ ⇒ ⇒ 前缀无从得知 ⇒ ⇒ ⇒ 用空串
+    # ⇒ ⇒ ⇒ （与老行为一致 ⇒ ⇒ ⇒ 不丢端点）。
+    known = {"router": ""} if routers is None else (set(routers) | {"router"})
     for dec in func.decorator_list:
         if not isinstance(dec, ast.Call):
             continue
@@ -214,7 +296,7 @@ def _decorator_route(func: ast.FunctionDef) -> tuple[str, str] | None:
             isinstance(target, ast.Attribute)
             and target.attr in METHODS
             and isinstance(target.value, ast.Name)
-            and target.value.id == "router"
+            and target.value.id in known
         ):
             continue
         path = ""
@@ -223,7 +305,7 @@ def _decorator_route(func: ast.FunctionDef) -> tuple[str, str] | None:
         for kw in dec.keywords:
             if kw.arg == "path" and isinstance(kw.value, ast.Constant):
                 path = str(kw.value.value)
-        return target.attr.upper(), path
+        return target.attr.upper(), path, target.value.id
     return None
 
 
@@ -253,7 +335,7 @@ def _alias_guards(tree: ast.Module) -> dict[str, set[str]]:
     ⇒ ⇒ **假阴性**（端点其实**有**认证）。
     """
     out: dict[str, set[str]] = {}
-    interesting = AUTHZ_GUARDS | ROLE_GUARDS | WHOAMI_GUARDS | TYPE_GUARDS
+    interesting = AUTHZ_GUARDS | ROLE_GUARDS | WHOAMI_GUARDS | TYPE_GUARDS | SCOPE_FILTERS
     for node in tree.body:
         if not isinstance(node, ast.Assign):
             continue
@@ -280,7 +362,7 @@ def _guard_calls(func: ast.FunctionDef, aliases: dict[str, set[str]] | None = No
     # ⇒ ⇒ 此前 `interesting` **不含** `TYPE_GUARDS` ⇒ ⇒ 函数体里的类型闸
     # ⇒ ⇒ **一个都收不到** ⇒ ⇒ ⇒ `type_only` 这一档**不可达**
     # ⇒ ⇒ ⇒ 「三态 → 四态」那次修复（bug-2190）**没做完** ⇒ ⇒ 四态里有一态是空的。
-    interesting = AUTHZ_GUARDS | ROLE_GUARDS | WHOAMI_GUARDS | TYPE_GUARDS
+    interesting = AUTHZ_GUARDS | ROLE_GUARDS | WHOAMI_GUARDS | TYPE_GUARDS | SCOPE_FILTERS
     aliases = aliases or {}
     found: list[str] = []
 
@@ -374,7 +456,7 @@ def _conditional_guard_calls(
     ⇒ ⇒ 本函数扫 `if` / `try` / `for` / `while` / `with` 的**分支体**
     ⇒ ⇒ 命中 ⇒ ⇒ 记成「条件守卫」⇒ ⇒ 与**无条件**守卫分开报。
     """
-    interesting = AUTHZ_GUARDS | ROLE_GUARDS | WHOAMI_GUARDS | TYPE_GUARDS
+    interesting = AUTHZ_GUARDS | ROLE_GUARDS | WHOAMI_GUARDS | TYPE_GUARDS | SCOPE_FILTERS
     aliases = aliases or {}
     found: list[str] = []
 
@@ -402,7 +484,7 @@ def _unconditional_guard_calls(
     func: ast.FunctionDef, aliases: dict[str, set[str]] | None = None
 ) -> list[str]:
     """**不在任何条件分支里**的守卫名（⇒ ⇒ 端点一进来就一定触发）。"""
-    interesting = AUTHZ_GUARDS | ROLE_GUARDS | WHOAMI_GUARDS | TYPE_GUARDS
+    interesting = AUTHZ_GUARDS | ROLE_GUARDS | WHOAMI_GUARDS | TYPE_GUARDS | SCOPE_FILTERS
     aliases = aliases or {}
     found: list[str] = []
 
@@ -425,17 +507,48 @@ def _unconditional_guard_calls(
     return found
 
 
+def _self_calls(func: ast.FunctionDef) -> list[str]:
+    """函数体里对**同一个类**的别的方法的调用（`self._authorize(...)`）。"""
+    out: list[str] = []
+    for node in ast.walk(func):
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+            continue
+        recv = node.func.value
+        if isinstance(recv, ast.Name) and recv.id == "self":
+            if node.func.attr not in out:
+                out.append(node.func.attr)
+    return out
+
+
 def _resolve_guards_in(
     node: ast.FunctionDef,
     funcs: dict[str, ast.FunctionDef],
     aliases: dict[str, set[str]],
     seen: frozenset[str] = frozenset(),
+    class_methods: dict[str, ast.FunctionDef] | None = None,
 ) -> set[str]:
-    """**给定一个函数节点** ⇒ ⇒ 它（及它调的本地 helper）触发的守卫名。"""
+    """**给定一个函数节点** ⇒ ⇒ 它（及它调的本地 helper）触发的守卫名。
+
+    ⚠️ **2026-12-10 · 批 S2m（TODO-128 收尾）**：`class_methods`
+    ⇒ ⇒ ⇒ 给出**同一个类**的方法表 ⇒ ⇒ ⇒ 于是「类方法 → 类内另一个方法」
+    ⇒ ⇒ ⇒ 这条链也能穿透（真实形状：`style_service.py` 的
+    ⇒ ⇒ ⇒ `revise()` / `activate()` / `create()` → `self._authorize(...)`
+    ⇒ ⇒ ⇒ 而守卫在 `_authorize` 里 ⇒ ⇒ ⇒ 此前**看不见**）。
+    """
     found = set(_guard_calls(node, aliases))
     nested = frozenset(seen | {node.name})
     for callee in _local_calls(node, set(funcs)):
         found |= _resolve_local_guards(callee, funcs, aliases, nested)
+    if class_methods:
+        for m_name in _self_calls(node):
+            if m_name in nested:
+                continue
+            m_node = class_methods.get(m_name)
+            if m_node is None:
+                continue
+            found |= _resolve_guards_in(
+                m_node, funcs, aliases, nested | {m_name}, class_methods
+            )
     return found
 
 
@@ -626,7 +739,7 @@ def enumerate_endpoints(
     index = _module_index(api_dir)
     for path in sorted(api_dir.glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        prefix = _router_prefix(tree)
+        routers = _router_prefixes(tree)
         locals_ = _module_local_funcs(tree)
         funcs = _local_func_map(tree)
         aliases = _alias_guards(tree)
@@ -634,11 +747,13 @@ def enumerate_endpoints(
         for node in tree.body:
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
-            route = _decorator_route(node)
+            route = _decorator_route(node, routers)
             if route is None:
                 continue
-            method, raw_path = route
-            full_path = f"{prefix}{raw_path}"
+            method, raw_path, router_name = route
+            # ⚠️ **前缀取「装饰器所在的那个变量」的**（批 S2m）⇒ ⇒ 一个模块里
+            # ⇒ ⇒ 多个路由变量时，各挂各的前缀（此前一律挂第一个的 ⇒ ⇒ 路径全错）。
+            full_path = f"{routers.get(router_name, '')}{raw_path}"
             guards = _guard_calls(node, aliases)
             local_names = _local_calls(node, locals_)
             # ⚠️ **间接守卫**（批 S1）⇒ ⇒ 本地 helper 里藏的守卫也算「这个端点有」。
@@ -686,8 +801,12 @@ def enumerate_endpoints(
                             m_node = methods.get(m_name)
                             if m_node is None:
                                 continue
+                            # ⚠️ **类内方法链**（批 S2m）⇒ ⇒ 把**同一个类**的
+                            # ⇒ ⇒ 方法表传下去 ⇒ ⇒ ⇒ `self._authorize(...)` 里的
+                            # ⇒ ⇒ ⇒ 守卫才算数（此前**看不见** ⇒ ⇒ 假阴性）。
                             for g in _resolve_guards_in(
-                                m_node, src_funcs, src_aliases
+                                m_node, src_funcs, src_aliases,
+                                class_methods=methods,
                             ):
                                 if g not in guards:
                                     guards.append(g)
@@ -701,6 +820,12 @@ def enumerate_endpoints(
             ]
             params = _signature_params(node)
             path_params = _path_params(full_path)
+            # ⚠️ **可见性过滤单独报**（批 S2m）⇒ ⇒ 「这个端点有可见性过滤」
+            # ⇒ ⇒ ⇒ 这件事**不再隐形** ⇒ ⇒ ⇒ 而 `state` 仍按 404 守卫的口径判。
+            scoped_filters = [g for g in guards if g in SCOPE_FILTERS]
+            guards = [g for g in guards if g not in SCOPE_FILTERS]
+            indirect = [g for g in indirect if g not in SCOPE_FILTERS]
+            cross = [g for g in cross if g not in SCOPE_FILTERS]
             out.append(
                 {
                     "module": path.stem,
@@ -712,6 +837,7 @@ def enumerate_endpoints(
                     "path_params": path_params,
                     "params": params,
                     "guards": guards,
+                    "scoped_filters": scoped_filters,
                     "indirect_guards": indirect,
                     "cross_module_guards": cross,
                     "conditional_guards": conditional,
