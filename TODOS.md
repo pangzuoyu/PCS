@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 195 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 197 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（56 条）⇒ ⇒ **已关闭**的 195 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（55 条）⇒ ⇒ **已关闭**的 197 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -81,8 +81,7 @@
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈44k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈20k token |
 | `TODO-274` | 🟡 | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段） |
-| `TODO-276` | 🟡 | mock 通道的 `workspace_id` **不是 UUID**（seed 用 `'ws-formal-001'`）⇒ 真库会 422 ⇒ ⇒ ⇒ 浏览器回归**只证明 mock 通道** |
-| `TODO-277` | 🟢 | mock 的 `POST /cool-tower/results` **不把新行加进 `GET` 列表** ⇒ 「保存后到列表页看到新行」在 mock 通道上看不到 |
+| `TODO-278` | 🟢 | 其余 **5 类结果记录**（psychro / flare / filtration / open-channel / cost-est）的 mock POST **仍无状态** ⇒ 「保存后到列表页看到新行」只对冷却塔成立 |
 
 
 
@@ -2076,39 +2075,20 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ---
 
-### TODO-276: mock 通道的 `workspace_id` **不是 UUID** ⇒ 真库会 422 ⇒ 浏览器回归**只证明 mock 通道** 🟡
 
-**来源**：2026-12-10 · **批 S2k**（用户当场指出 + 裁决「**本批不动，登记遗留**」）。
 
-**现状（实测）**：`pcs-frontend/src/mocks/seed/workspaces.ts` 的 seed 工作区 id 是
-`'ws-formal-001'` / `'ws-formal-004'` / `'ws-personal-002'` / `'ws-temp-003'`
-⇒ ⇒ ⇒ **都不是 UUID** ⇒ ⇒ ⇒ 而 `CoolTowerResultCreateRequest.workspace_id`
-在契约里是 **`format: uuid`** ⇒ ⇒ ⇒ **真库会 422**（mock 通道不校验 ⇒ 不红）。
+### TODO-278: 其余 **5 类结果记录**的 mock POST **仍无状态** ⇒ 「保存后看到新行」只对冷却塔成立 🟢
 
-⇒ ⇒ ⇒ 后果：批 S2k 的浏览器回归**只证明「mock 通道」**，
-**不证明「真库能落」**（⚠️ 同一个通道上的其它缺陷也会被一起遮住）。
+**来源**：2026-12-10 · **批 S2l**（TODO-277 的连带遗留）。
 
-⚠️ **为什么本批不动**（用户裁决）：改 seed 会**波及其它页面的 seed 断言**
-（多处页面测试断言 `'ws-formal-001'` 这个字面量）⇒ ⇒ ⇒ 改 seed 是**独立的
-一批**（连带改断言）⇒ ⇒ ⇒ 本批只登记。
+**现状**：批 S2l 给**冷却塔结果**引入了可变 store（`src/mocks/store.ts` ⇒ `POST` 追加 ⇒ `GET` 读 store），
+⇒ ⇒ ⇒ 但**另外 5 类**结果记录（`psychro` / `flare` / `filtration` / `open-channel` / `cost-est`）
+的 mock POST **仍然只回响应体、不落任何东西** ⇒ ⇒ ⇒ 它们的「保存后到列表页看到新行」在 mock 通道上**看不到**。
 
-**归属**：独立批（前端 seed 整改）；**须先确认**哪些断言依赖这些字面量。
+⚠️ **为什么本批不做**：改动面 ×6（每个结果类型都要有自己的 store + 读面改读 store + `afterEach` reset）⇒ ⇒ ⇒
+**收益递减**（mock 演示效果）⇒ ⇒ ⇒ **不顺手做**。
 
----
-
-### TODO-277: mock 的 `POST /cool-tower/results` **不把新行加进 `GET` 列表** 🟢
-
-**来源**：2026-12-10 · **批 S2k**（实现时发现）。
-
-**现状**：`src/mocks/handlers.ts` 的 `POST /api/v1/cool-tower/results` handler
-**无状态**（返回 201，但**不写回** `seedCoolTowerResults`）⇒ ⇒ ⇒ mock 通道上
-「保存成功 → 到结果列表页看到新行」**看不到**（真库能看到）。
-
-⚠️ **为什么没顺手修**：handler 是**模块级单例** ⇒ 往 `seedCoolTowerResults`
-里 push 会**跨测试污染**（模块级共享 ⇒ 其它测试的 `total` / `items` 断言会被带偏）
-⇒ ⇒ ⇒ 要修得引入**每个测试独立的 store**（改动面比本批大）。
-
-**归属**：独立批（mock store 整改）；优先级低（只影响 mock 演示效果）。
+**归属**：独立批（mock store 推广）；优先级低。
 
 ---
 
@@ -2316,3 +2296,5 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-258` | 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录** ⇒ ⇒ ⇒ 该机制**不存在** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J · **用户裁决 D-4 = 不做**）⇒ ⇒ ⇒ **登记为已知限制**（不动状态机 · 不动审计链）⇒ ⇒ ⇒ ⚠️ **残余**：① 「作废后另开一单」是现行替代路径（作废不产版本行 ⇒ 另起变更单）⇒ ⇒ ⇒ ② ⚠️ **与归档里的 TODO-069 冲突**（「一条记录只有一个变更单」）⇒ ⇒ ⇒ 将来若产品改口径要支持重发 ⇒ ⇒ ⇒ **必须先写计划 + 用户批准**（且要动旧裁决）⇒ ⇒ ⇒ ③ 与 **TODO-252** 成对（252 挡门 ⇒ 258 是门后的路）⇒ ⇒ ⇒ 现状维持 252 的闸宽窄（`APPROVED`/`OBSOLETE` 拒重发） | 2026-12-08 |
 | `TODO-269` | 「计算端点**钉不钉基准**」＝ **未裁决的产品语义**（psychro / merkel 纯计算端点**不落库** ⇒ 改项目 BEDD 气压 ⇒ 同一项目两次算出来的**基准不同**）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 Q · **用户裁决 = 候选 B「钉」**）⇒ ⇒ ⇒ ① **两张表同批加列**（`psychro_results` + `cooling_tower_results` · 迁移 `p10_015` · Float · nullable · comment 与 ORM 逐字一致）⇒ ⇒ ⇒ ② **钉的值取服务端**（写路径 `resolve_atmosphere_basis` ⇒ 源 ∈ `PROJECT_BEDD` / `STANDARD` · **永不 REQUEST** · **客户端传值一律忽略** · 请求体**不加**该字段）⇒ ⇒ ⇒ ③ PATCH **不重钉**（溯源字段 create-only）⇒ ⇒ ⇒ ④ **回填脚本** `scripts/backfill_calc_results_atmosphere_pa.py`（幂等 · 冻结成**当前**基准 ⇒ **已知口径差**）⇒ ⇒ ⇒ ⑤ ⚠️ **加列 ⇒ 存量行 `record_hash` 载荷变 ⇒ 过期** ⇒ 回填脚本一并 `backfill_record_hash`（否则首次 STALE_RESOLVED 误报 `hash_changed`）⇒ ⇒ ⇒ ⑥ **守卫**：迁移 ↔ ORM 断言 **11 例** + 钉值/忽略/PATCH/回填 **12 例** | 2026-12-08 |
 | `TODO-270` | merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`）⇒ ⇒ ⇒ ✅ 已闭（2026-12-09 · **批 R**）⇒ ⇒ ⇒ ① **后端**：`calculate_merkel` 改用 `resolve_atmosphere_basis` ⇒ 响应补 `atmosphere_source`（`PROJECT_BEDD` / `STANDARD`）⇒ **契约变更** ⇒ baseline + 前端 `api.d.ts` 已滚 ② **前端**：`src/api/coolTower.ts`（新）+ `src/pages/cool_tower/MerkelPage.tsx`（**独立新页面** · 用户裁决）⇒ t1/t2/ia/L-G + **项目作用域** ⇒ 显示 `KaV/L` · 基准 **Pa→kPa** · 来源标签 · `formula_ref` · 422 走 `errorText` ③ **接线**：路由 `App.tsx` · wrapper · 菜单 ④ ⚠️ **类型只能 `export type … = components['schemas'][…]`**（手写 `interface` ⇒ 撞 `SAME_NAME_BASELINE` 棘轮）⑤ **MSW** handler（`devOnlyMockHandlers`）⇒ **精确等式清单同步改** + ajv POST 形状校验 ⑥ **手册** §3.10 + **§3.10.2**（+ 路由锚点 ⇒ `check_route_doc_coverage.py`）⑦ 测试 **后端 9 例**（`strict_client` + `grant_project` ⇒ **无权 ⇒ 404** · BEDD/STANDARD 各一例 · 手算 KaV/L≈0.9811）· **前端 8 例**（含 **没选项目 ⇒ 不发请求**）⇒ ⇒ ⇒ **变异自证 6 处实测全红** ⇒ ⇒ ⇒ ⚠️ **遗留另开 `TODO-271`**（`merkel_integral` 仍无落库路径） | 2026-12-09 |
+| `TODO-276` | mock 通道的 `workspace_id` **不是 UUID** ⇒ 真库会 422 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-10 · **批 S2l**）⇒ ⇒ ⇒ ① **两个 ajv 实例注册 `uuid` 格式**（`tests/mocks/handlers.test.ts` + `tests/mocks/contract_debt_193.test.ts` ⇒ **零新依赖**，不装 `ajv-formats`）⇒ ⇒ ⇒ **契约里所有 uuid 声明第一次真的被执行** ⇒ ⇒ ⇒ 立刻显形 **16 处**违约 ② **id 全量整改 + 常量化**（`src/mocks/seed/ids.ts` ⇒ 每个 id 一个常量 ⇒ 改值只改一处 ⇒ 顺带消灭「字面量散落」）③ **补 `GET /workspaces` 响应体校验**（此前**从无校验** ⇒ 违约对棘轮隐形）④ ⚠️ **批末审计补漏**：计划假设「`asset_id` 契约没声明 uuid」**被实测推翻**（`AssetResponse.asset_id` **就是** `format: uuid`，且 `GET /api/v1/config/assets` **在契约里**）⇒ 补两条真 MSW 响应体校验 ⇒ 修掉 `asset_id: 'a-*'` ×5 与 `project_id: 'p-mock'` ⑤ **守卫**：新文件 `tests/mocks/contract_uuid_fields_s2l.test.ts`（2 例 · 走真 MSW + 真 HTTP）⇒ ⇒ ⇒ **变异自证**：把 `ASSET_FORMULA` 改回非 uuid ⇒ 该例**实测打红** ⇒ ⇒ ⇒ **真库可接受**（浏览器实测 `GET /workspaces` 已返 uuid `workspace_id` + uuid `owner_id`）| 2026-12-10 |
+| `TODO-277` | mock 的 `POST /cool-tower/results` **不把新行加进 `GET` 列表** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-10 · **批 S2l**）⇒ ⇒ ⇒ ① 新增 `src/mocks/store.ts`（**可变** `coolTowerResultStore` + `resetMockStores()`）② `GET` / `POST` / `PATCH` **同读同写**这一份 store（dup 检查也读 store）③ `tests/setup.ts` 的 `afterEach` ⇒ `resetMockStores()` ⇒ **每测试从干净状态开始**（依据：vitest **每文件独立模块实例** ⇒ 文件间本就隔离 ⇒ 只需**文件内** reset）④ **守卫**：新文件 `tests/mocks/coolTowerStore.test.ts`（3 例：POST ⇒ 随后的 GET 能读到 · 重复位号 ⇒ 409 且**一行都不落** · store 与 seed **解耦**）⇒ ⇒ ⇒ **浏览器实测**：`/cool-tower/merkel` 保存 ⇒ 菜单（SPA 导航）⇒ `/results/cool-tower` **列表里出现新行** `CT-S2L-SHOT-01`（截图 `/tmp/s2l-results-list.png`）⇒ ⇒ ⇒ ⚠️ **变异自证**：去掉 store 的 append ⇒ **实测打红** ⇒ ⇒ ⇒ ⚠️ **遗留**：另外 5 类结果记录仍无状态 ⇒ ⇒ ⇒ 另开 `TODO-278` | 2026-12-10 |

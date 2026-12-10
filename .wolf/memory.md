@@ -6007,3 +6007,44 @@
 | 12:56 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | CSS: MUTATION-PROOF | ~12 |
 | 12:56 | Edited pcs-frontend/src/pages/cool_tower/MerkelPage.tsx | 1→4 lines | ~32 |
 | 13:24 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-12-10-batch-s2k.md | — | ~1683 |
+| 14:12 | Created docs/superpowers/plans/2026-12-10-batch-s2l-mock-seed-uuid.md | — | ~2128 |
+| 15:29 | Edited docs/superpowers/plans/2026-12-10-batch-s2l-mock-seed-uuid.md | expanded (+14 lines) | ~148 |
+| 18:05 | Created pcs-frontend/src/mocks/seed/ids.ts | — | ~1508 |
+| 18:06 | Edited pcs-frontend/src/mocks/seed/workspaces.ts | expanded (+19 lines) | ~153 |
+| 18:06 | Edited pcs-frontend/src/mocks/seed/workspaces.ts | 3→3 lines | ~36 |
+| 18:06 | Edited pcs-frontend/src/mocks/seed/workspaces.ts | 4→4 lines | ~63 |
+| 18:06 | Edited pcs-frontend/src/mocks/seed/workspaces.ts | inline fix | ~9 |
+| 18:06 | Edited pcs-frontend/src/mocks/seed/workspaces.ts | inline fix | ~9 |
+| 18:08 | Created pcs-frontend/src/mocks/store.ts | — | ~358 |
+| 18:08 | Edited pcs-frontend/src/pages/routeWrappers.tsx | added 1 import(s) | ~31 |
+| 18:09 | Edited pcs-frontend/tests/setup.ts | added 1 import(s) | ~54 |
+| 18:09 | Edited pcs-frontend/tests/setup.ts | expanded (+7 lines) | ~71 |
+| 18:53 | Edited pcs-frontend/tests/mocks/handlers.test.ts | expanded (+14 lines) | ~183 |
+| 18:53 | Edited pcs-frontend/tests/mocks/handlers.test.ts | 1→2 lines | ~61 |
+| 18:53 | Edited pcs-frontend/tests/mocks/handlers.test.ts | "\/api\/v1\/cool-tower/res" → "/api/v1/cool-tower/result" | ~37 |
+| 18:53 | Edited pcs-frontend/tests/mocks/handlers.test.ts | 3→3 lines | ~59 |
+| 18:53 | Edited pcs-frontend/src/mocks/seed/ids.ts | 2→7 lines | ~100 |
+| 18:53 | Edited pcs-frontend/tests/mocks/handlers.test.ts | 31→31 lines | ~307 |
+| 18:53 | Edited pcs-frontend/tests/mocks/handlers.test.ts | 29→29 lines | ~273 |
+| 18:53 | Edited pcs-frontend/tests/mocks/handlers.test.ts | 3→3 lines | ~30 |
+| 18:53 | Edited pcs-frontend/tests/mocks/handlers.test.ts | inline fix | ~8 |
+| 18:53 | Edited pcs-frontend/tests/mocks/handlers.test.ts | 8→9 lines | ~40 |
+| 18:54 | Edited pcs-frontend/tests/mocks/handlers.test.ts | modified for() | ~310 |
+| 18:54 | Created pcs-frontend/tests/mocks/coolTowerStore.test.ts | — | ~1098 |
+| 18:55 | Edited pcs-frontend/tests/mocks/contract_debt_193.test.ts | 2→5 lines | ~92 |
+| 18:55 | Edited pcs-frontend/tests/mocks/contract_debt_193.test.ts | 7→7 lines | ~69 |
+| 18:55 | Edited pcs-frontend/tests/mocks/contract_debt_193.test.ts | 3→3 lines | ~49 |
+| 18:55 | Edited pcs-frontend/tests/mocks/contract_debt_193.test.ts | inline fix | ~28 |
+| 18:55 | Edited pcs-frontend/tests/mocks/contract_debt_193.test.ts | 2→2 lines | ~20 |
+| 18:55 | Edited pcs-frontend/tests/mocks/contract_debt_193.test.ts | 6→6 lines | ~61 |
+| 18:56 | Edited pcs-frontend/tests/mocks/change_notice_cancel.test.ts | 7→11 lines | ~147 |
+| 18:56 | Edited pcs-frontend/tests/mocks/change_notice_cancel.test.ts | 34→34 lines | ~340 |
+| 18:56 | Edited pcs-frontend/tests/mocks/change_notice_cancel.test.ts | 1→6 lines | ~77 |
+| 18:56 | Edited pcs-frontend/src/mocks/seed/ids.ts | modified newMockUuid() | ~179 |
+| 18:57 | Edited pcs-frontend/tests/mocks/handlers.test.ts | 9→11 lines | ~48 |
+| 19:05 | Created pcs-frontend/tests/mocks/contract_uuid_fields_s2l.test.ts | — | ~1183 |
+| 19:05 | Edited pcs-frontend/src/mocks/seed/ids.ts | expanded (+14 lines) | ~204 |
+| 19:05 | Edited pcs-frontend/src/mocks/handlers.ts | expanded (+6 lines) | ~58 |
+| 19:50 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-12-10-batch-s2l.md | — | ~2427 |
+| 19:52 | Edited docs/superpowers/plans/2026-12-10-batch-s2l-mock-seed-uuid.md | 1→2 lines | ~34 |
+| 19:52 | Edited CHANGELOG.md | expanded (+71 lines) | ~861 |

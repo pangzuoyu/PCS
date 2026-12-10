@@ -1,13 +1,13 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T05:24:31.673Z
-> Files: 1847 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T11:52:51.755Z
+> Files: 1856 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
-- `CHANGELOG.md` — PCS Project Changelog (~15411 tok)
+- `CHANGELOG.md` — PCS Project Changelog (~16203 tok)
 - `CLAUDE.md` — OpenWolf (~2519 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
@@ -260,6 +260,7 @@
 - `qa-report-pcs-frontend-2026-11-30-todo213-214-215.md` — QA 报告 · TODO-213 / 214 / 215 三条零散债清理 · 2026-11-30 (~1291 tok)
 - `qa-report-pcs-frontend-2026-12-05-todo-045.md` — QA 报告 —— PCS 前端 · TODO-045 闭合批 (~820 tok)
 - `qa-report-pcs-frontend-2026-12-10-batch-s2k.md` — QA 报告 · pcs-frontend（+ 后端 D5 补丁）· 批 S2k（2026-12-10） (~1578 tok)
+- `qa-report-pcs-frontend-2026-12-10-batch-s2l.md` — QA 报告 · pcs-frontend · 批 S2l（2026-12-10） (~2276 tok)
 - `qa-report-pcs-frontend-per-batch-2026-09-16.md` — PCS Frontend Per-Batch QA Report (~1293 tok)
 
 ## .superpowers/sdd/
@@ -829,6 +830,7 @@
 - `2026-12-09-batch-r-merkel-frontend.md` — 批 R —— merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`） (~713 tok)
 - `2026-12-09-todo-271-merkel-integral.md` — TODO-271 —— `merkel_integral` 的落库口径（**须用户裁决**） (~946 tok)
 - `2026-12-10-batch-s2k-merkel-save-result.md` — 批 S2k（前端）—— MerkelPage「存为结果」 (~1575 tok)
+- `2026-12-10-batch-s2l-mock-seed-uuid.md` — 批 S2l（前端）—— mock seed 的 id 契约化 + uuid 格式棘轮 + TODO-277 (~2135 tok)
 
 ## docs/superpowers/specs/
 
@@ -2471,18 +2473,20 @@
 
 - `browser.ts` — MSW browser worker — dev 环境挂载（P45-0-5） (~322 tok)
 - `changeNotices.ts` — 变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。 (~2150 tok)
-- `handlers.ts` — MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16） (~22228 tok)
+- `handlers.ts` — MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16） (~22406 tok)
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1436 tok)
 - `mode.ts` — **mock 通道**的判定（一处真相源）。 (~133 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 的 MSW handlers + fixtures（b10–b12 / c6）。 (~3384 tok)
 - `signatureMatrices.ts` — 签署矩阵的 seed + MSW handlers（TODO-079 · P9A-DLV-011 T3 的前端）。 (~1919 tok)
 - `signFlow.ts` — 签署流程 + ADMIN 的 MSW handlers（P9B-2 · T10）。 (~4758 tok)
+- `store.ts` — mock 的**内存 store**（批 S2l · TODO-277）。 (~358 tok)
 - `systemSettings.ts` — 系统参数的 seed + MSW handlers（P9B-3 · T5）。 (~1312 tok)
 
 ## pcs-frontend/src/mocks/seed/
 
 - `deliverables.ts` — 交付物的 seed（P9B-1 · SPEC §6.24 · 交付物进度页）。 (~680 tok)
 - `equipment.ts` — 设备台账 seed — 3 行（P10-C · T3 · TODO-157） (~743 tok)
+- `ids.ts` — mock seed 的 **id 常量**（批 S2l · TODO-276）。 (~1828 tok)
 - `meta.ts` — Meta seed fixture — 与 pcs-backend Task 4.5 V1.1 一致（P45-0-5） (~3041 tok)
 - `pipe-classes.ts` — PipeClass seed — 4 条（QA 11 组件实例化 P1） (~1043 tok)
 - `pipe-line.ts` — PipeLineList seed — 5 行（QA 11 组件实例化 P1 · **P10-C · T2 重塑**） (~1872 tok)
@@ -2491,12 +2495,13 @@
 - `results.ts` — 6 类可编辑结果记录的 seed（P9B-1 · SPEC §6.21）。 (~2332 tok)
 - `signFlow.ts` — 签署流程 + ADMIN 的 seed（P9B-2 · T10）。 (~1309 tok)
 - `streams.ts` — Stream seed — 5 条 SIM 物流（QA 11 组件实例化 P1） (~2339 tok)
+- `workspaces.ts` — 工作区 + 清单 seed — 3 + 10 条（QA 11 组件实例化 P1） (~1957 tok)
 
 ## pcs-frontend/src/pages/
 
 - `DashboardPage.tsx` — DashboardPage (~584 tok)
 - `LoginPage.tsx` — MOCK_ACCOUNTS — renders form (~857 tok)
-- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~5517 tok)
+- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~5548 tok)
 
 ## pcs-frontend/src/pages/admin/
 
@@ -2622,6 +2627,10 @@
 
 - `units.ts` — 单位制换算（P10-K · W-5 / W-19 · SPEC §7.5 单位制切换）。 (~1175 tok)
 
+## pcs-frontend/tests/
+
+- `setup.ts` — antd Table / Row / Col use matchMedia for responsive breakpoints; (~416 tok)
+
 ## pcs-frontend/tests/api/
 
 - `admin_api.test.ts` — ADMIN 客户端的**方法与路径**（P9B-2 · T3 · SPEC §7.20 / P9A-ADM-001/002）。 (~782 tok)
@@ -2671,8 +2680,11 @@
 
 ## pcs-frontend/tests/mocks/
 
-- `change_notice_cancel.test.ts` — MSW 变更单 mock 的**作废报错口径**（批 F · 用户裁决「统一成 409」）。 (~869 tok)
-- `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~10959 tok)
+- `change_notice_cancel.test.ts` — MSW 变更单 mock 的**作废报错口径**（批 F · 用户裁决「统一成 409」）。 (~998 tok)
+- `contract_debt_193.test.ts` — **14 条 mock ↔ 契约欠账已还**（TODO-193 · P10-H · T3）。 (~2616 tok)
+- `contract_uuid_fields_s2l.test.ts` — 契约声明 `format: uuid` 的字段 —— **批末审计补漏**（批 S2l · TODO-276）。 (~1183 tok)
+- `coolTowerStore.test.ts` — mock 的**内存 store**（批 S2l · TODO-277）。 (~1098 tok)
+- `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~11361 tok)
 - `reportBuilderStatusFilter.test.ts` — MSW 的 `/report-builder/definitions` 必须**遵守 `status` 查询参数**。 (~782 tok)
 - `signFlow.test.ts` — mock 保真度（P9B-2 · 延后的 minor · Batch D）。 (~1878 tok)
 - `systemSettings.test.tsx` — 系统参数 MSW handlers 真跑测试（P9B-3 · T5 · 评审 I-2）。 (~754 tok)

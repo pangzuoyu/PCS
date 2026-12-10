@@ -7610,3 +7610,46 @@ DB 归属查询 = 让锁判定依赖 DB** ⇒ ⇒ ⇒ **与 ADR-0048 的分层�
 
 ---
 
+### TODO-276: mock 通道的 `workspace_id` **不是 UUID** ⇒ 真库会 422 ⇒ 浏览器回归**只证明 mock 通道** 🟡
+
+**来源**：2026-12-10 · **批 S2k**（用户当场指出 + 裁决「**本批不动，登记遗留**」）。
+
+**现状（实测）**：`pcs-frontend/src/mocks/seed/workspaces.ts` 的 seed 工作区 id 是
+`'ws-formal-001'` / `'ws-formal-004'` / `'ws-personal-002'` / `'ws-temp-003'`
+⇒ ⇒ ⇒ **都不是 UUID** ⇒ ⇒ ⇒ 而 `CoolTowerResultCreateRequest.workspace_id`
+在契约里是 **`format: uuid`** ⇒ ⇒ ⇒ **真库会 422**（mock 通道不校验 ⇒ 不红）。
+
+⇒ ⇒ ⇒ 后果：批 S2k 的浏览器回归**只证明「mock 通道」**，
+**不证明「真库能落」**（⚠️ 同一个通道上的其它缺陷也会被一起遮住）。
+
+⚠️ **为什么本批不动**（用户裁决）：改 seed 会**波及其它页面的 seed 断言**
+（多处页面测试断言 `'ws-formal-001'` 这个字面量）⇒ ⇒ ⇒ 改 seed 是**独立的
+一批**（连带改断言）⇒ ⇒ ⇒ 本批只登记。
+
+**归属**：独立批（前端 seed 整改）；**须先确认**哪些断言依赖这些字面量。
+
+**闭合**：2026-12-10 · **批 S2l** ⇒ ⇒ ⇒ 两个 ajv 实例注册 `uuid` 格式（零新依赖）⇒ ⇒ ⇒
+**16 处** seed id 全量整改并常量化到 `src/mocks/seed/ids.ts` ⇒ ⇒ ⇒ 补 `GET /workspaces` 响应体校验
+⇒ ⇒ ⇒ 批末审计再补两条（`config/assets` · `PATCH /projects/{id}/status`）⇒ ⇒ ⇒ **真库可接受**。
+
+---
+
+### TODO-277: mock 的 `POST /cool-tower/results` **不把新行加进 `GET` 列表** 🟢
+
+**来源**：2026-12-10 · **批 S2k**（实现时发现）。
+
+**现状**：`src/mocks/handlers.ts` 的 `POST /api/v1/cool-tower/results` handler
+**无状态**（返回 201，但**不写回** `seedCoolTowerResults`）⇒ ⇒ ⇒ mock 通道上
+「保存成功 → 到结果列表页看到新行」**看不到**（真库能看到）。
+
+⚠️ **为什么没顺手修**：handler 是**模块级单例** ⇒ 往 `seedCoolTowerResults`
+里 push 会**跨测试污染**（模块级共享 ⇒ 其它测试的 `total` / `items` 断言会被带偏）
+⇒ ⇒ ⇒ 要修得引入**每个测试独立的 store**（改动面比本批大）。
+
+**归属**：独立批（mock store 整改）；优先级低（只影响 mock 演示效果）。
+
+**闭合**：2026-12-10 · **批 S2l** ⇒ ⇒ ⇒ 新增 `src/mocks/store.ts`（可变 store + `resetMockStores()`）⇒ ⇒ ⇒
+`GET`/`POST`/`PATCH` 同读同写 ⇒ ⇒ ⇒ `tests/setup.ts` 的 `afterEach` reset ⇒ ⇒ ⇒
+浏览器实测「保存 ⇒ 列表页看到新行」（`CT-S2L-SHOT-01`）⇒ ⇒ ⇒ ⚠️ 遗留另开 `TODO-278`。
+
+---

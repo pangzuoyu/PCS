@@ -4,6 +4,77 @@
 
 ---
 
+## [批 S2l] — mock seed 的 **id 契约化（uuid）** + **uuid 格式棘轮** + **mock store**（闭 TODO-276 + TODO-277）· 2026-12-10
+
+### 范围
+
+批 S2k 把「存为结果」的**前端闭环**补上了（`MerkelPage` ⇒ `POST /cool-tower/results`），
+但那条流程在 **mock 通道**里**走不通** ⇒ ⇒ ⇒ 两个洞：
+
+- `TODO-276` —— mock seed 的 id **不是 uuid**（`'ws-formal-001'` / `'s-101'` / `'d-1'` / `'r-1'`），
+  而契约里这些字段声明了 `format: uuid` ⇒ ⇒ ⇒ **真库会 422 / 404**
+  ⇒ ⇒ ⇒ **浏览器回归只证明 mock 通道，不证明真库**。
+- `TODO-277` —— mock 的 POST **无状态** ⇒ ⇒ ⇒ 保存成功后列表页**看不到新行**
+  ⇒ ⇒ ⇒ 「保存 ⇒ 到列表页看到新行」这条**用户可见流程**在 mock 里根本走不通。
+
+**用户裁决（2026-12-10 · AskUserQuestion）**：范围 = 连带整改**全部** mock seed 的非 uuid id ·
+id 取值 = 与已有 `WORKSPACE_ID` 统一 · **TODO-277 同批做**。
+
+### ⚠️ 机制层根因（**本批真正的东西**）
+
+**ajv v8 core 静默忽略未注册的 `format`** ⇒ ⇒ ⇒ 契约里写了 `format: uuid` 的字段
+**从未被校验过** ⇒ ⇒ ⇒ 本仓**所有** uuid 违约（实测 **16 处**）都是**隐形的**
+⇒ ⇒ ⇒ dev 里一路绿灯，生产上真库 422。
+
+⇒ 修法（**零新依赖**）：两个 ajv 实例各加一行 `addFormat('uuid', …)`
+⇒ ⇒ ⇒ **不装 `ajv-formats`**（那要改 `package.json` + lock ⇒ 换依赖 ⇒ 多一张牌）。
+⚠️ **棘轮的边界**：它只断**已被 ajv 校验过**的端点 ⇒ ⇒ ⇒ **没校验的端点仍隐形**
+⇒ ⇒ ⇒ 本批同时补了 `GET /workspaces` 的响应体校验 ⇒ ⇒ ⇒ 并补了批末审计发现的 2 条。
+
+### ⚠️ 对外可见的行为变化
+
+| 场景 | 之前 | 之后 |
+|---|---|---|
+| mock 的工作区 / 物流 / 交付物 / 签流 id | `'ws-formal-001'` / `'s-101'` … | **uuid**（`00000000-0000-0000-0000-…`）⇒ ⇒ ⇒ **真库可接受** |
+| mock 的「存为结果」 | 保存后**列表页看不到新行** | **看得到**（可变 store ⇒ POST 追加 ⇒ GET/PATCH 同读）|
+| 页面上的**人名字段**（`verified_by` / `author_id`）| `'bob'` / `'alice'`（**契约要 uuid** ⇒ 违约）| **uuid** ⇒ ⇒ ⇒ 页面不再显示人名 ⇒ ⇒ ⇒ **契约优先**（CLAUDE.md：与 SPEC 冲突时以 OpenAPI 为准）|
+
+### 前端
+
+- `src/mocks/seed/ids.ts`（新）—— **id 常量表**：统一前缀 `00000000-0000-0000-0000-` + **12 位十六进制**
+  ⇒ ⇒ ⇒ 段号区分实体族 ⇒ **绝不重号** ⇒ ⇒ ⇒ 引用点（handlers / signatureMatrices / signFlow /
+  routeWrappers / 测试）**一律用常量** ⇒ ⇒ ⇒ **改值只改一处**
+  （此前 id 字面量散落在 seed 之外 ⇒ 改 seed 会**静默打断按 id 驱动的逻辑**）
+  + `newMockUuid(prefix, n)`（运行期新建 id ⇒ 末段正好 12 位 ⇒ **合法 uuid**）
+- `src/mocks/store.ts`（新）—— `coolTowerResultStore` + `resetMockStores()`（TODO-277）
+  ⇒ `tests/setup.ts` 的 `afterEach` reset ⇒ **每测试独立**（vitest 每文件独立模块实例 ⇒ **文件内** reset 即够）
+- 契约声明 uuid 的字段**全量整改**（16 处）+ **两个 ajv 实例注册 `uuid` 格式**
+- 补响应体校验：`GET /workspaces`（`WorkspaceOut[]`）· `GET /config/assets`（`AssetResponse[]`）·
+  `PATCH /projects/{project_id}/status`（`ProjectOut`）
+
+### 计划假设被实测推翻（**如实记录**）
+
+计划 §六-3 写「`asset_id` 契约没声明 uuid ⇒ 不动」⇒ ⇒ ⇒ **错**：
+`AssetResponse.asset_id` **就是 `format: uuid`** ⇒ ⇒ ⇒ 已纳入整改。
+⇒ 另**新增**发现 `PATCH /projects/{project_id}/status` 的响应体写死 `project_id: "p-mock"` ⇒ 同样违约 ⇒ 一并改。
+
+### 验证
+
+- 前端：`typecheck` / `lint` clean · `vitest` **139 files / 1227 tests**（baseline 1221 ⇒ **+6**）
+- 后端 5 车道（**逐条**）：默认 **7373** · pcs_test **103** · PG **56** · E2E **40** · 视觉 **4** ⇒ 全 EXIT=0
+- 9 闸门全 EXIT=0（**契约 regen 后 4 个契约文件零 diff** ⇒ **本批零契约变更**）
+- 变异自证 **2 处**：`ASSET_FORMULA` 改回非 uuid ⇒ 红 · 去掉 `store.push(created)` ⇒ 红 2 例
+- 浏览器回归：login 200 · dashboard · Merkel 0.9811 · POST 201 · **菜单 SPA 导航后列表见新行** ·
+  重复位号 409 `COOL_TOWER_RESULT_TAG_DUPLICATE` · `GET /workspaces` 的 id 是 uuid · 无 404 · 控制台无 error
+- QA 报告：`.gstack/qa-reports/qa-report-pcs-frontend-2026-12-10-batch-s2l.md`
+
+### 台账
+
+- 闭 `TODO-276` + `TODO-277` ⇒ 开着 56 → 54 ⇒ ⇒ ⇒ 另按计划 §六-4 **登记 `TODO-278`**
+  （其余 5 类结果记录的 mock POST **仍无状态**）⇒ ⇒ ⇒ **实际开着 55**（已关闭 195 → **197**）
+
+---
+
 ## [批 S2k] — `MerkelPage`「**存为结果**」+ **位号重复 ⇒ 409**（TODO-271 收尾 · **用户四条裁决** D1=A / D2=A / D3=A / D4=B）· 2026-12-10
 
 ### 范围

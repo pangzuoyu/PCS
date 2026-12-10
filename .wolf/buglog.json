@@ -9436,6 +9436,43 @@
         "batch-s2k",
         "breaking-change"
       ]
+    },
+    {
+      "id": "bug-2339",
+      "timestamp": "2026-12-10T20:40:00+08:00",
+      "error_message": "mock seed 的 id **不是 uuid**（`'ws-formal-001'` / `'s-101'` / `'d-1'` / `'r-1'` / `'a-formula-001'` / `'p-mock'`）⇒ ⇒ ⇒ 而契约里这些字段声明了 `format: uuid` ⇒ ⇒ ⇒ **真库会 422 / 404**（pydantic 拒）⇒ ⇒ ⇒ **浏览器回归只证明 mock 通道，不证明真库** ⇒ ⇒ ⇒ 更糟的是**从没有报过警**：ajv v8 core **静默忽略未注册的 format** ⇒ ⇒ ⇒ 本仓**所有** uuid 违约（实测 16 处）都是**隐形的** ⇒ ⇒ ⇒ dev 里一路绿灯",
+      "file": "pcs-frontend/src/mocks/seed/ids.ts",
+      "root_cause": "两个根因**叠加**：① **mock seed 的 id 从来不是 uuid**（早期为可读短码 `'ws-formal-001'` ⇒ 后端契约收紧成 uuid 后**没人回头改 mock** ⇒ ⇒ ⇒ 而且 id 字面量**散落在 seed 之外**（handlers 的 `resource_id` / signatureMatrices 的 bindings map / signFlow 默认值 / routeWrappers 兜底 id）⇒ ⇒ ⇒ 只改 seed 会**静默打断按 id 驱动的逻辑**）② **ajv v8 core 对未注册的 format 静默忽略**（`unknown format \"uuid\" ignored` ⇒ 不报错、不生效）⇒ ⇒ ⇒ 契约里写了 `format: uuid` 也**从未被校验过** ⇒ ⇒ ⇒ 违约对棘轮**完全隐形** ⇒ ⇒ ⇒ 于是 mock 的响应体**从来没被 ajv 校验过**（`GET /workspaces` 就在契约里却从无响应体校验）⇒ ⇒ ⇒ 两条根因互相掩护",
+      "fix": "① **两个 ajv 实例各加一行** `addFormat('uuid', …)`（**零新依赖** ⇒ 不装 `ajv-formats` ⇒ 不改 package.json/lock）⇒ ⇒ ⇒ 立刻显形 16 处违约 ② 新建 `src/mocks/seed/ids.ts`：**id 常量表**（统一前缀 `00000000-0000-0000-0000-` + 12 位十六进制 ⇒ 段号区分实体族 ⇒ 绝不重号）⇒ ⇒ ⇒ 契约声明 uuid 的字段**全量整改**（`WORKSPACE_ID` 与既有值统一 ⇒ 用户 2026-12-10 裁决）⇒ ⇒ ⇒ 引用点（handlers / signatureMatrices / signFlow / routeWrappers / 测试）一律改用常量 ⇒ ⇒ ⇒ **改值只改一处** ③ 补 `GET /workspaces` 响应体校验 ⇒ ⇒ ⇒ 批末审计再补两条（`GET /config/assets` 的 `asset_id` —— **实测推翻计划里「契约没声明 uuid」的假设**；`PATCH /projects/{project_id}/status` 的 `project_id` —— 写死 `'p-mock'`）④ **不动**契约确实没声明 uuid 的字段（`PipeClassResponse.class_id` 是 `maxLength 20` 字符串 · `seed/streams.ts` 的前端私有 id）⑤ 测试：`tests/mocks/contract_uuid_fields_s2l.test.ts`（2 例 · **真 MSW + 真 HTTP** ⇒ 校验 mock 真的返回什么）· `handlers.test.ts` 补 `GET /workspaces` 响应体校验（1 例）⇒ ⇒ ⇒ 变异自证：`ASSET_FORMULA` 改回非 uuid ⇒ **打红**",
+      "fix_commit": "be53a20",
+      "tags": [
+        "mock",
+        "uuid",
+        "ajv",
+        "contract",
+        "seed",
+        "frontend",
+        "batch-s2l",
+        "todo-276"
+      ]
+    },
+    {
+      "id": "bug-2340",
+      "timestamp": "2026-12-10T20:40:00+08:00",
+      "error_message": "mock 的 `POST /cool-tower/results` **无状态** ⇒ ⇒ ⇒ 保存成功后 `GET` 列表里**看不到新行** ⇒ ⇒ ⇒ 「保存 ⇒ 到列表页看到新行」这条**用户可见流程**在 mock 通道**根本走不通** ⇒ ⇒ ⇒ 前端开发/评审只能靠真库 ⇒ ⇒ ⇒ 而真库要走完登录 + 项目授权 + 落库 ⇒ ⇒ ⇒ **反馈环极长**",
+      "file": "pcs-frontend/src/mocks/handlers.ts",
+      "root_cause": "mock 的 handler 是**无状态纯函数**（每次 GET 都从 `seedCoolTowerResults` 重新构造 ⇒ ⇒ ⇒ POST 造出来的行**只活在那次请求里**）⇒ ⇒ ⇒ 没有**可变存储**接住 POST 的产物 ⇒ ⇒ ⇒ 而 handler 里**直接 push 到模块级数组**又会**跨测试泄漏**（vitest 每文件独立模块实例 ⇒ ⇒ ⇒ 必须在 `afterEach` 里 reset ⇒ ⇒ ⇒ 否则「前一个用例造的行」会让后一个用例的 `total` 断言漂移 ⇒ ⇒ ⇒ 测试变成**顺序耦合**⇒ ⇒ ⇒ 绿红随机）⇒ ⇒ ⇒ **无状态**与**可测**两个需求都要 ⇒ ⇒ ⇒ 必须「可变数组 + 显式 reset」而不是「push + 忽略」",
+      "fix": "① 新建 `src/mocks/store.ts`：`coolTowerResultStore`（模块级可变数组）+ `resetMockStores()`（清空后 push 回 seed 副本）⇒ ⇒ ⇒ `GET`/`PATCH`/`POST` **同读这一个 store** ⇒ ⇒ ⇒ POST 追加 ⇒ ⇒ ⇒ 「保存后列表页看到新行」成立 ② `tests/setup.ts`：`afterEach(() => { cleanup(); resetMockStores(); })` ⇒ ⇒ ⇒ **每测试独立**（vitest 每文件独立模块实例 ⇒ ⇒ ⇒ **文件内** reset 即够）③ mock 的 POST 造出的 id 也走 `newMockUuid()`（此前是 `p-${Date.now()}` / `m-${counter}` / `c-${n}` ⇒ ⇒ ⇒ 契约声明 uuid 的字段上**也是违约** ⇒ ⇒ ⇒ 一并改）④ 测试：`tests/mocks/coolTowerStore.test.ts`（3 例 · POST 201 ⇒ 随后的 GET `total` = seed.length+1 且含新位号且 id 唯一 / 重复位号 ⇒ **409** `COOL_TOWER_RESULT_TAG_DUPLICATE` 且**列表长度不变** / store ≠ seed ⇒ 解耦）⇒ ⇒ ⇒ 变异自证：去掉 `store.push(created)` ⇒ **打红 2 例**（expected 7 to be 8 · expected +0 to be 409）⑤ 浏览器回归实测：保存 ⇒ **菜单 SPA 导航** ⇒ 列表见新行（⚠️ 用 `goto` 整页刷新会**重置内存 store** ⇒ 看不到新行 ⇒ ⇒ ⇒ 那不是用户路径 ⇒ 判定为**假阴性**）",
+      "fix_commit": "be53a20",
+      "tags": [
+        "mock",
+        "msw",
+        "state",
+        "cool-tower",
+        "frontend",
+        "batch-s2l",
+        "todo-277"
+      ]
     }
   ]
 }

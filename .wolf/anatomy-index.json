@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-10T05:24:31.673Z",
-    "fileCount": 1847,
+    "lastScanned": "2026-12-10T11:52:51.755Z",
+    "fileCount": 1856,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "327bb9ece8ae90e3c7be02482f23c0ecc27aeb7874569efe7bc09d2947ec1e33",
-    "storeUpdatedAt": "2026-12-10T05:24:31.688Z",
-    "rootHash": "aaccfda6c9719fbc"
+    "renderedHash": "ebab000754861453dd0c1c62c99ade3a355e130a5fc02db9dc6950a7deb6bba3",
+    "storeUpdatedAt": "2026-12-10T11:52:51.779Z",
+    "rootHash": "2acef6ef0d3fb97a"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -759,11 +759,11 @@
     },
     "CHANGELOG.md": {
       "description": "PCS Project Changelog",
-      "tokens": 15411,
-      "hash": "02611c4419f9eb68",
-      "size": 96663,
-      "mtimeMs": 1796877345974.4243,
-      "updatedAt": "2026-12-10T04:35:46.032Z",
+      "tokens": 16203,
+      "hash": "b904c9b78d64fcf0",
+      "size": 101543,
+      "mtimeMs": 1796903571678.5122,
+      "updatedAt": "2026-12-10T11:52:51.754Z",
       "source": "hook"
     },
     "CLAUDE.md": {
@@ -13600,221 +13600,221 @@
     },
     "pcs-frontend/src/pages/routeWrappers.tsx": {
       "description": "路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化）",
-      "tokens": 5517,
-      "hash": "2d1188ad05cba46b",
-      "size": 23700,
-      "mtimeMs": 1796743185206.3662,
-      "updatedAt": "2026-12-08T15:19:45.269Z",
+      "tokens": 5548,
+      "hash": "246db6f8b032a445",
+      "size": 23859,
+      "mtimeMs": 1796897333392.0706,
+      "updatedAt": "2026-12-10T10:08:53.448Z",
       "source": "hook",
       "symbols": [
         {
           "name": "errorCodeOf",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 93,
+          "startLine": 85,
+          "endLine": 94,
           "tokens": 68
         },
         {
           "name": "FetchState",
           "kind": "section",
-          "startLine": 94,
-          "endLine": 116,
+          "startLine": 95,
+          "endLine": 117,
           "tokens": 174
         },
         {
           "name": "useFetch",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 207,
+          "startLine": 118,
+          "endLine": 208,
           "tokens": 863
         },
         {
           "name": "ApprovalPanelRoute",
           "kind": "fn",
-          "startLine": 208,
-          "endLine": 210,
+          "startLine": 209,
+          "endLine": 211,
           "tokens": 28
         },
         {
           "name": "AssetListRoute",
           "kind": "fn",
-          "startLine": 211,
-          "endLine": 218,
+          "startLine": 212,
+          "endLine": 219,
           "tokens": 105
         },
         {
           "name": "CoefficientEditorRoute",
           "kind": "fn",
-          "startLine": 219,
-          "endLine": 221,
+          "startLine": 220,
+          "endLine": 222,
           "tokens": 31
         },
         {
           "name": "FormulaEditorRoute",
           "kind": "fn",
-          "startLine": 222,
-          "endLine": 237,
+          "startLine": 223,
+          "endLine": 238,
           "tokens": 135
         },
         {
           "name": "TemplateFileRoute",
           "kind": "fn",
-          "startLine": 238,
-          "endLine": 243,
+          "startLine": 239,
+          "endLine": 244,
           "tokens": 53
         },
         {
           "name": "StreamManualWizardRoute",
           "kind": "fn",
-          "startLine": 244,
-          "endLine": 246,
+          "startLine": 245,
+          "endLine": 247,
           "tokens": 34
         },
         {
           "name": "StreamListRoute",
           "kind": "fn",
-          "startLine": 247,
-          "endLine": 251,
+          "startLine": 248,
+          "endLine": 252,
           "tokens": 61
         },
         {
           "name": "StreamDetailRoute",
           "kind": "fn",
-          "startLine": 252,
-          "endLine": 276,
-          "tokens": 327
+          "startLine": 253,
+          "endLine": 278,
+          "tokens": 345
         },
         {
           "name": "ImportWizardRoute",
           "kind": "fn",
-          "startLine": 277,
-          "endLine": 281,
+          "startLine": 279,
+          "endLine": 283,
           "tokens": 29
         },
         {
           "name": "PipeClassListRoute",
           "kind": "fn",
-          "startLine": 282,
-          "endLine": 285,
+          "startLine": 284,
+          "endLine": 287,
           "tokens": 52
         },
         {
           "name": "SymbolTableRoute",
           "kind": "fn",
-          "startLine": 286,
-          "endLine": 288,
+          "startLine": 288,
+          "endLine": 290,
           "tokens": 28
         },
         {
           "name": "CodeFormatRoute",
           "kind": "fn",
-          "startLine": 289,
-          "endLine": 298,
+          "startLine": 291,
+          "endLine": 300,
           "tokens": 93
         },
         {
           "name": "PropertySearchRoute",
           "kind": "fn",
-          "startLine": 299,
-          "endLine": 301,
+          "startLine": 301,
+          "endLine": 303,
           "tokens": 25
         },
         {
           "name": "AllowableStressRoute",
           "kind": "fn",
-          "startLine": 302,
-          "endLine": 304,
+          "startLine": 304,
+          "endLine": 306,
           "tokens": 26
         },
         {
           "name": "ToxicityRoute",
           "kind": "fn",
-          "startLine": 305,
-          "endLine": 309,
+          "startLine": 307,
+          "endLine": 311,
           "tokens": 30
         },
         {
           "name": "FlashRoute",
           "kind": "fn",
-          "startLine": 310,
-          "endLine": 317,
+          "startLine": 312,
+          "endLine": 319,
           "tokens": 54
         },
         {
           "name": "PipeRoute",
           "kind": "fn",
-          "startLine": 318,
-          "endLine": 330,
+          "startLine": 320,
+          "endLine": 332,
           "tokens": 100
         },
         {
           "name": "EquipmentListRoute",
           "kind": "fn",
-          "startLine": 331,
-          "endLine": 334,
+          "startLine": 333,
+          "endLine": 336,
           "tokens": 25
         },
         {
           "name": "PipeLineListRoute",
           "kind": "fn",
-          "startLine": 335,
-          "endLine": 372,
+          "startLine": 337,
+          "endLine": 374,
           "tokens": 318
         },
         {
           "name": "PipeNetRoute",
           "kind": "fn",
-          "startLine": 373,
-          "endLine": 376,
+          "startLine": 375,
+          "endLine": 378,
           "tokens": 44
         },
         {
           "name": "PumpRoute",
           "kind": "fn",
-          "startLine": 377,
-          "endLine": 386,
+          "startLine": 379,
+          "endLine": 388,
           "tokens": 60
         },
         {
           "name": "VesselRoute",
           "kind": "fn",
-          "startLine": 387,
-          "endLine": 392,
+          "startLine": 389,
+          "endLine": 394,
           "tokens": 63
         },
         {
           "name": "HeatingValueRoute",
           "kind": "fn",
-          "startLine": 393,
-          "endLine": 395,
+          "startLine": 395,
+          "endLine": 397,
           "tokens": 24
         },
         {
           "name": "SaturationWaterContentRoute",
           "kind": "fn",
-          "startLine": 396,
-          "endLine": 398,
+          "startLine": 398,
+          "endLine": 400,
           "tokens": 30
         },
         {
           "name": "CvRoute",
           "kind": "fn",
-          "startLine": 399,
-          "endLine": 404,
+          "startLine": 401,
+          "endLine": 406,
           "tokens": 44
         },
         {
           "name": "MerkelRoute",
           "kind": "fn",
-          "startLine": 405,
-          "endLine": 409,
+          "startLine": 407,
+          "endLine": 411,
           "tokens": 28
         },
         {
           "name": "SepEquipRoute",
           "kind": "fn",
-          "startLine": 410,
-          "endLine": 576,
+          "startLine": 412,
+          "endLine": 578,
           "tokens": 1507
         }
       ]
@@ -13878,68 +13878,68 @@
     },
     "pcs-frontend/src/mocks/handlers.ts": {
       "description": "MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16）",
-      "tokens": 22228,
-      "hash": "61ce046e77d8f5c5",
-      "size": 87619,
-      "mtimeMs": 1796876407563.5095,
-      "updatedAt": "2026-12-10T04:20:07.617Z",
+      "tokens": 22406,
+      "hash": "2082fe75f4ded228",
+      "size": 88607,
+      "mtimeMs": 1796900756797.3162,
+      "updatedAt": "2026-12-10T11:05:56.853Z",
       "source": "hook",
       "symbols": [
         {
           "name": "conflictByScenario",
           "kind": "fn",
-          "startLine": 97,
-          "endLine": 130,
-          "tokens": 251
+          "startLine": 111,
+          "endLine": 147,
+          "tokens": 284
         },
         {
           "name": "isAuthed",
           "kind": "fn",
-          "startLine": 131,
-          "endLine": 266,
-          "tokens": 1298
+          "startLine": 148,
+          "endLine": 279,
+          "tokens": 1263
         },
         {
           "name": "buildReviewLog",
           "kind": "fn",
-          "startLine": 267,
-          "endLine": 304,
-          "tokens": 414
+          "startLine": 280,
+          "endLine": 317,
+          "tokens": 415
         },
         {
           "name": "buildLineageGraph",
           "kind": "fn",
-          "startLine": 305,
-          "endLine": 356,
-          "tokens": 446
+          "startLine": 318,
+          "endLine": 372,
+          "tokens": 466
         },
         {
           "name": "buildCoolTowerResult",
           "kind": "fn",
-          "startLine": 357,
-          "endLine": 1050,
-          "tokens": 8575
+          "startLine": 373,
+          "endLine": 1068,
+          "tokens": 8606
         },
         {
           "name": "buildNotificationList",
           "kind": "fn",
-          "startLine": 1051,
-          "endLine": 1058,
+          "startLine": 1069,
+          "endLine": 1076,
           "tokens": 64
         },
         {
           "name": "buildTodoList",
           "kind": "fn",
-          "startLine": 1059,
-          "endLine": 1068,
+          "startLine": 1077,
+          "endLine": 1086,
           "tokens": 77
         },
         {
           "name": "buildBatchSubmitResponse",
           "kind": "fn",
-          "startLine": 1069,
-          "endLine": 1847,
-          "tokens": 9878
+          "startLine": 1087,
+          "endLine": 1874,
+          "tokens": 9944
         }
       ]
     },
@@ -16676,54 +16676,54 @@
     },
     "pcs-frontend/tests/mocks/handlers.test.ts": {
       "description": "MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5)",
-      "tokens": 10959,
-      "hash": "c3d06e00070e95e3",
-      "size": 45931,
-      "mtimeMs": 1796876451079.4846,
-      "updatedAt": "2026-12-10T04:20:51.129Z",
+      "tokens": 11361,
+      "hash": "43bfb647e9656afe",
+      "size": 47757,
+      "mtimeMs": 1796900233371.874,
+      "updatedAt": "2026-12-10T10:57:13.436Z",
       "source": "hook",
       "symbols": [
         {
           "name": "stripComments",
           "kind": "fn",
-          "startLine": 52,
-          "endLine": 55,
+          "startLine": 70,
+          "endLine": 73,
           "tokens": 38
         },
         {
           "name": "resolveRef",
           "kind": "fn",
-          "startLine": 56,
-          "endLine": 71,
+          "startLine": 74,
+          "endLine": 89,
           "tokens": 143
         },
         {
           "name": "inlineRefs",
           "kind": "fn",
-          "startLine": 72,
-          "endLine": 88,
+          "startLine": 90,
+          "endLine": 106,
           "tokens": 185
         },
         {
           "name": "validateAgainstPath",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 100,
+          "startLine": 107,
+          "endLine": 118,
           "tokens": 168
         },
         {
           "name": "validateAgainst",
           "kind": "fn",
-          "startLine": 101,
-          "endLine": 287,
+          "startLine": 119,
+          "endLine": 305,
           "tokens": 2198
         },
         {
           "name": "schemaFor",
           "kind": "fn",
-          "startLine": 288,
-          "endLine": 963,
-          "tokens": 7622
+          "startLine": 306,
+          "endLine": 998,
+          "tokens": 7853
         }
       ]
     },
@@ -61558,33 +61558,33 @@
     },
     "pcs-frontend/tests/mocks/change_notice_cancel.test.ts": {
       "description": "MSW 变更单 mock 的**作废报错口径**（批 F · 用户裁决「统一成 409」）。",
-      "tokens": 869,
-      "hash": "1b86d801f40fd025",
-      "size": 3674,
-      "mtimeMs": 1796628358859.425,
-      "updatedAt": "2026-12-07T07:25:58.908Z",
+      "tokens": 998,
+      "hash": "67661316dec41878",
+      "size": 4264,
+      "mtimeMs": 1796900181389.2205,
+      "updatedAt": "2026-12-10T10:56:21.499Z",
       "source": "hook",
       "symbols": [
         {
           "name": "makeRecordChanged",
           "kind": "fn",
-          "startLine": 37,
-          "endLine": 47,
+          "startLine": 46,
+          "endLine": 56,
           "tokens": 85
         },
         {
           "name": "createNotice",
           "kind": "fn",
-          "startLine": 48,
-          "endLine": 55,
+          "startLine": 57,
+          "endLine": 64,
           "tokens": 75
         },
         {
           "name": "cancel",
           "kind": "fn",
-          "startLine": 56,
-          "endLine": 98,
-          "tokens": 395
+          "startLine": 65,
+          "endLine": 107,
+          "tokens": 407
         }
       ]
     },
@@ -68774,6 +68774,156 @@
       "size": 9352,
       "mtimeMs": 1796880271617.8616,
       "updatedAt": "2026-12-10T05:24:31.673Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-10-batch-s2l-mock-seed-uuid.md": {
+      "description": "批 S2l（前端）—— mock seed 的 id 契约化 + uuid 格式棘轮 + TODO-277",
+      "tokens": 2135,
+      "hash": "071b6a8a9459a135",
+      "size": 12434,
+      "mtimeMs": 1796903551673.3462,
+      "updatedAt": "2026-12-10T11:52:31.728Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/mocks/seed/ids.ts": {
+      "description": "mock seed 的 **id 常量**（批 S2l · TODO-276）。",
+      "tokens": 1828,
+      "hash": "7016c9d4c170cec2",
+      "size": 8180,
+      "mtimeMs": 1796900724951.8494,
+      "updatedAt": "2026-12-10T11:05:25.013Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "newMockUuid",
+          "kind": "fn",
+          "startLine": 149,
+          "endLine": 153,
+          "tokens": 55
+        }
+      ]
+    },
+    "pcs-frontend/src/mocks/seed/workspaces.ts": {
+      "description": "工作区 + 清单 seed — 3 + 10 条（QA 11 组件实例化 P1）",
+      "tokens": 1957,
+      "hash": "18418a44b4548f4d",
+      "size": 7975,
+      "mtimeMs": 1796897174034.0796,
+      "updatedAt": "2026-12-10T10:06:14.088Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/mocks/store.ts": {
+      "description": "mock 的**内存 store**（批 S2l · TODO-277）。",
+      "tokens": 358,
+      "hash": "e1f34048d815ad5c",
+      "size": 1890,
+      "mtimeMs": 1796897295130.7756,
+      "updatedAt": "2026-12-10T10:08:15.194Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/setup.ts": {
+      "description": "antd Table / Row / Col use matchMedia for responsive breakpoints;",
+      "tokens": 416,
+      "hash": "971ee57839d04e17",
+      "size": 1670,
+      "mtimeMs": 1796897348545.561,
+      "updatedAt": "2026-12-10T10:09:08.605Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/mocks/coolTowerStore.test.ts": {
+      "description": "mock 的**内存 store**（批 S2l · TODO-277）。",
+      "tokens": 1098,
+      "hash": "aaee52de40cbb2fc",
+      "size": 4611,
+      "mtimeMs": 1796900094084.6628,
+      "updatedAt": "2026-12-10T10:54:54.150Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/mocks/contract_debt_193.test.ts": {
+      "description": "**14 条 mock ↔ 契约欠账已还**（TODO-193 · P10-H · T3）。",
+      "tokens": 2616,
+      "hash": "37cd7875b7677424",
+      "size": 10226,
+      "mtimeMs": 1796900156300.898,
+      "updatedAt": "2026-12-10T10:55:56.360Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "resolveRef",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 51,
+          "tokens": 54
+        },
+        {
+          "name": "inlineRefs",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 66,
+          "tokens": 167
+        },
+        {
+          "name": "schemaFor",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 81,
+          "tokens": 166
+        },
+        {
+          "name": "expectContract",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 252,
+          "tokens": 1796
+        }
+      ]
+    },
+    "pcs-frontend/tests/mocks/contract_uuid_fields_s2l.test.ts": {
+      "description": "契约声明 `format: uuid` 的字段 —— **批末审计补漏**（批 S2l · TODO-276）。",
+      "tokens": 1183,
+      "hash": "71f489e102610548",
+      "size": 4817,
+      "mtimeMs": 1796900714797.0215,
+      "updatedAt": "2026-12-10T11:05:14.862Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "resolveRef",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 48,
+          "tokens": 54
+        },
+        {
+          "name": "inlineRefs",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 63,
+          "tokens": 167
+        },
+        {
+          "name": "schemaFor",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 74,
+          "tokens": 162
+        },
+        {
+          "name": "expectContract",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 105,
+          "tokens": 370
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-frontend-2026-12-10-batch-s2l.md": {
+      "description": "QA 报告 · pcs-frontend · 批 S2l（2026-12-10）",
+      "tokens": 2276,
+      "hash": "8634ee053ac8fb7b",
+      "size": 13535,
+      "mtimeMs": 1796903409234.0303,
+      "updatedAt": "2026-12-10T11:50:09.291Z",
       "source": "hook"
     }
   }
