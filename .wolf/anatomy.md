@@ -1,20 +1,20 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T02:55:59.575Z
-> Files: 1843 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T05:24:31.673Z
+> Files: 1847 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
-- `CHANGELOG.md` — PCS Project Changelog (~14574 tok)
+- `CHANGELOG.md` — PCS Project Changelog (~15411 tok)
 - `CLAUDE.md` — OpenWolf (~2519 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~36548 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~36899 tok)
 
 ## .claude/rules/
 
@@ -259,6 +259,7 @@
 - `qa-report-pcs-frontend-2026-11-30-p10e-docs.md` — QA 报告 · P10-E（用户文档 + 知识转移）· 2026-11-30 (~1270 tok)
 - `qa-report-pcs-frontend-2026-11-30-todo213-214-215.md` — QA 报告 · TODO-213 / 214 / 215 三条零散债清理 · 2026-11-30 (~1291 tok)
 - `qa-report-pcs-frontend-2026-12-05-todo-045.md` — QA 报告 —— PCS 前端 · TODO-045 闭合批 (~820 tok)
+- `qa-report-pcs-frontend-2026-12-10-batch-s2k.md` — QA 报告 · pcs-frontend（+ 后端 D5 补丁）· 批 S2k（2026-12-10） (~1578 tok)
 - `qa-report-pcs-frontend-per-batch-2026-09-16.md` — PCS Frontend Per-Batch QA Report (~1293 tok)
 
 ## .superpowers/sdd/
@@ -827,6 +828,7 @@
 - `2026-12-08-batch-q-todo-269-pin-basis.md` — 批 Q —— TODO-269 裁决 B：计算结果表**写入时钉死基准大气压** (~691 tok)
 - `2026-12-09-batch-r-merkel-frontend.md` — 批 R —— merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`） (~713 tok)
 - `2026-12-09-todo-271-merkel-integral.md` — TODO-271 —— `merkel_integral` 的落库口径（**须用户裁决**） (~946 tok)
+- `2026-12-10-batch-s2k-merkel-save-result.md` — 批 S2k（前端）—— MerkelPage「存为结果」 (~1575 tok)
 
 ## docs/superpowers/specs/
 
@@ -1594,7 +1596,7 @@
 - `bedd.py` — BEDD 文档 API（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~863 tok)
 - `change_impact.py` — Change Impact API（Sprint 3 + P9A-4 D3）。 (~4090 tok)
 - `config.py` — Config API — 7 端点（Task 2.8 / P2 Sprint 1.7）。 (~6108 tok)
-- `cool_tower.py` — P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power + (~5497 tok)
+- `cool_tower.py` — P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power + (~5600 tok)
 - `cost_est.py` — P6-3 COST_EST API（SPEC §3.2.8 + Task 36）。 (~5955 tok)
 - `cv.py` — P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。 (~1235 tok)
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5371 tok)
@@ -1785,7 +1787,7 @@
 
 ## pcs-backend/app/services/cool_tower/
 
-- `cool_tower_persist_service.py` — COOL_TOWER CoolingTowerResult ORM 落库 service。 (~4836 tok)
+- `cool_tower_persist_service.py` — COOL_TOWER CoolingTowerResult ORM 落库 service。 (~5796 tok)
 
 ## pcs-backend/app/services/cost_est/
 
@@ -1988,6 +1990,7 @@
 - `test_config_role_gates.py` — `config.py` **每一条**角色闸都要有 403 断言（TODO-173）。 (~1585 tok)
 - `test_cool_tower_api.py` — P6-2 Task 25 COOL_TOWER API 端点契约测试。 (~3854 tok)
 - `test_cool_tower_merkel_api.py` — POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线；批 P · 守卫用例真测）。 (~2250 tok)
+- `test_cool_tower_tag_duplicate_s2k.py` — 批 S2k · D5 —— `cooling_tower_results.tag_number` 重复 ⇒ **409**（不是 500）。 (~1952 tok)
 - `test_cost_est_project_isolation.py` — `CostEstResult` 的项目隔离 —— P9A-5 Task B（TODO-061）。 (~3042 tok)
 - `test_cv_api.py` — P6-1 Task 10: cv_api POST /api/v1/cv/calculate 端点契约测试。 (~3399 tok)
 - `test_deliverable_actions.py` — `GET /deliverables/{id}/actions` 测试（P9A B4d）。 (~2733 tok)
@@ -2400,7 +2403,7 @@
 - `changeNotices.ts` — 变更单闭环 API 客户端（TODO-083 · P9A-DLV-011 T4 的前端面）。 (~714 tok)
 - `client.ts` — 401 里**表示会话结束**的错误码。 (~940 tok)
 - `common.ts` — COMMON 计算 API 客户端（P6-5 前端补课 / 3 计算页）。 (~713 tok)
-- `coolTower.ts` — COOL_TOWER 计算 API 客户端（批 R · TODO-270）。 (~228 tok)
+- `coolTower.ts` — COOL_TOWER 计算 API 客户端（批 R · TODO-270 · 批 S2k「存为结果」）。 (~487 tok)
 - `deliverables.ts` — 交付物读面客户端 —— P9B-2 · SPEC §6.24 / §7.19。 (~1437 tok)
 - `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~396 tok)
 - `errors.ts` — 统一错误信封的解析（P9B-1 · SPEC §6.21 P9A-LCK-006）。 (~1318 tok)
@@ -2468,7 +2471,7 @@
 
 - `browser.ts` — MSW browser worker — dev 环境挂载（P45-0-5） (~322 tok)
 - `changeNotices.ts` — 变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。 (~2150 tok)
-- `handlers.ts` — MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16） (~20867 tok)
+- `handlers.ts` — MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16） (~22228 tok)
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1436 tok)
 - `mode.ts` — **mock 通道**的判定（一处真相源）。 (~133 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 的 MSW handlers + fixtures（b10–b12 / c6）。 (~3384 tok)
@@ -2523,7 +2526,7 @@
 
 ## pcs-frontend/src/pages/cool_tower/
 
-- `MerkelPage.tsx` — COOL_TOWER Merkel 冷却数计算页（批 R · TODO-270）。 (~2129 tok)
+- `MerkelPage.tsx` — COOL_TOWER Merkel 冷却数计算页（批 R · TODO-270）。 (~4302 tok)
 
 ## pcs-frontend/src/pages/deliverables/
 
@@ -2610,7 +2613,7 @@
 
 ## pcs-frontend/src/types/
 
-- `cool_tower.ts` — COOL_TOWER 模块类型（P6-2 frontend / Task 27）。 (~2454 tok)
+- `cool_tower.ts` — COOL_TOWER 模块类型（P6-2 frontend / Task 27）。 (~2107 tok)
 - `pipe.ts` — PIPE 模块类型（P45-3-5 / Task 32）。 (~617 tok)
 - `stream.ts` — Stream 类型定义（P45-3-1 / Task 28）。 (~1025 tok)
 - `strictColumns.ts` — `dataIndex` 的编译期闸（2026-10-19，TODO-041）。 (~1699 tok)
@@ -2624,6 +2627,7 @@
 - `admin_api.test.ts` — ADMIN 客户端的**方法与路径**（P9B-2 · T3 · SPEC §7.20 / P9A-ADM-001/002）。 (~782 tok)
 - `audit_api.test.ts` — Audit API 客户端测试 (F-P2-009 Sprint 3 / Issue 7). (~512 tok)
 - `change_notices_api.test.ts` — 变更单闭环 API 客户端的**请求契约**（TODO-083 · P9A-DLV-011 T4 的前端）。 (~1146 tok)
+- `coolTower.test.ts` — COOL_TOWER API 客户端测试（批 R · TODO-270 · 批 S2k「存为结果」）。 (~1284 tok)
 - `deliverables_api.test.ts` — 交付物读面客户端的**端点形状**（P9B-2 · T3）。 (~1991 tok)
 - `edit_lock_api.test.ts` — 编辑锁 / 编辑冲突的**请求契约**（P9B-1 Task F0）。 (~1274 tok)
 - `errors.test.ts` — api/errors —— 共享错误格式化器（评审 #7：errorText 统一到 api 层后需直测）。 (~291 tok)
@@ -2668,7 +2672,7 @@
 ## pcs-frontend/tests/mocks/
 
 - `change_notice_cancel.test.ts` — MSW 变更单 mock 的**作废报错口径**（批 F · 用户裁决「统一成 409」）。 (~869 tok)
-- `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~10119 tok)
+- `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~10959 tok)
 - `reportBuilderStatusFilter.test.ts` — MSW 的 `/report-builder/definitions` 必须**遵守 `status` 查询参数**。 (~782 tok)
 - `signFlow.test.ts` — mock 保真度（P9B-2 · 延后的 minor · Batch D）。 (~1878 tok)
 - `systemSettings.test.tsx` — 系统参数 MSW handlers 真跑测试（P9B-3 · T5 · 评审 I-2）。 (~754 tok)
@@ -2708,7 +2712,7 @@
 
 ## pcs-frontend/tests/pages/cool_tower/
 
-- `MerkelPage.test.tsx` — MerkelPage 测试（批 R · TODO-270）。 (~1475 tok)
+- `MerkelPage.test.tsx` — MerkelPage 测试（批 R · TODO-270）。 (~3969 tok)
 
 ## pcs-frontend/tests/pages/deliverables/
 

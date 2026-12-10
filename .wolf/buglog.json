@@ -9418,6 +9418,24 @@
         "batch-s2j",
         "breaking-change"
       ]
+    },
+    {
+      "id": "bug-2338",
+      "timestamp": "2026-12-10T13:30:00+08:00",
+      "error_message": "`POST /api/v1/cool-tower/results` 同一项目内重复 `tag_number` ⇒ ⇒ ⇒ **HTTP 500**（`Internal Server Error`）⇒ ⇒ ⇒ 用户只看到「服务器错误」，**不知道是位号重复了** ⇒ ⇒ ⇒ 前端「存为结果」流程里第二次保存同一位号 ⇒ ⇒ ⇒ 弹窗里显示的是一条**不可读**的错误 ⇒ ⇒ ⇒ 「项目内位号唯一」这条语义在 API 层**没有兑现**",
+      "file": "pcs-backend/app/services/cool_tower/cool_tower_persist_service.py",
+      "root_cause": "DB 上**早就有**唯一约束 `uq_cooling_tower_results_tag_per_project (project_id, tag_number)`（迁移 `p6_2_001` 建 ⇒ 两库都在 ⇒ **不需要新迁移**）⇒ ⇒ ⇒ **真正的缺口不是缺约束，而是缺「翻译」**：`save_cool_tower_result` **没有前置查重** ⇒ ⇒ ⇒ 重复位号一路走到 `session.flush()` ⇒ ⇒ ⇒ 撞约束 ⇒ 抛 `IntegrityError` ⇒ ⇒ ⇒ **端点上没人接这个异常** ⇒ ⇒ ⇒ FastAPI 默认 500 ⇒ ⇒ ⇒ 「约束存在」≠「错误可读」⇒ ⇒ ⇒ 语义（唯一）只在 DB 层生效，**API 层完全没兑现**",
+      "fix": "用户裁决（2026-12-10）**D5=「要放到这批」** ⇒ ① `cool_tower_persist_service`：新增 `CoolTowerTagDuplicateError`（`status=409` · `code=COOL_TOWER_RESULT_TAG_DUPLICATE`）+ `_ensure_tag_unique` 前置查重 ⇒ `save_cool_tower_result` 在**建行之前**调用 ⇒ ⇒ ⇒ 重复 ⇒ **一行都不落**（不是「落一半再报错」）② `flush()` 外加 `IntegrityError` **兜底**（`_is_tag_unique_violation` 只认 `uq_cooling_tower_results_tag_per_project`（PG 走 `orig.diag.constraint_name` · SQLite 走消息里的 UNIQUE+tag_number）⇒ ⇒ ⇒ **并发窗口**（两个请求同时用同一位号 ⇒ 前置查重都还没看到对方）由 DB 约束兜住 ⇒ 兜底把它翻成**同一个 409** ⇒ ⇒ ⇒ **不吐 500**，且**别的约束违约不误报**成「位号重复」）③ `api/v1/cool_tower.py`：新异常 ⇒ **409**（`CorePcsError` ⇒ envelope `code：message` ⇒ 前端 `errorText` 零改动即可显示）④ **无迁移 · 无 ORM 改动 · 无契约变更**（409 不在契约里 ⇒ 不滚 baseline）⑤ PATCH 不用改（`tag_number` 不在业务字段白名单 ⇒ PATCH 改不了它 ⇒ 重复只可能发生在 create）⑥ 前端 `MerkelPage`「存为结果」⇒ 409 显示 `COOL_TOWER_RESULT_TAG_DUPLICATE：位号 … 在本项目已存在（同一项目内位号唯一）`；mock 通道同步返 409⑦ 测试：后端 6 例（409 + 只落一行 / 跨项目 201 / service 层抛错且不落行 / 约束判据 3 例）+ 前端页面 6 例 + api 4 例 + handlers.test.ts 增 201 形状 ajv 校验",
+      "fix_commit": "b1de4db7",
+      "tags": [
+        "merkel",
+        "cool-tower",
+        "unique-constraint",
+        "error-mapping",
+        "tag-duplicate",
+        "batch-s2k",
+        "breaking-change"
+      ]
     }
   ]
 }

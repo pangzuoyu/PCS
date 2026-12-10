@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-10T02:55:59.575Z",
-    "fileCount": 1843,
+    "lastScanned": "2026-12-10T05:24:31.673Z",
+    "fileCount": 1847,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "8f9cc3939d854377547e94b0b795c8bb405f114fb39b47a64a51f5bc457d8959",
-    "storeUpdatedAt": "2026-12-10T02:55:59.590Z",
-    "rootHash": "7cac7393c630aaf3"
+    "renderedHash": "327bb9ece8ae90e3c7be02482f23c0ecc27aeb7874569efe7bc09d2947ec1e33",
+    "storeUpdatedAt": "2026-12-10T05:24:31.688Z",
+    "rootHash": "aaccfda6c9719fbc"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -759,11 +759,11 @@
     },
     "CHANGELOG.md": {
       "description": "PCS Project Changelog",
-      "tokens": 14574,
-      "hash": "1ecec48f0f6ff386",
-      "size": 91231,
-      "mtimeMs": 1796869393813.8389,
-      "updatedAt": "2026-12-10T02:23:13.884Z",
+      "tokens": 15411,
+      "hash": "02611c4419f9eb68",
+      "size": 96663,
+      "mtimeMs": 1796877345974.4243,
+      "updatedAt": "2026-12-10T04:35:46.032Z",
       "source": "hook"
     },
     "CLAUDE.md": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 36548,
-      "hash": "2885deb3a44f49ae",
-      "size": 240251,
-      "mtimeMs": 1796869378790.7063,
-      "updatedAt": "2026-12-10T02:22:58.849Z",
+      "tokens": 36899,
+      "hash": "d31183b61fae454a",
+      "size": 242587,
+      "mtimeMs": 1796877821380.902,
+      "updatedAt": "2026-12-10T04:43:41.443Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -13878,61 +13878,68 @@
     },
     "pcs-frontend/src/mocks/handlers.ts": {
       "description": "MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16）",
-      "tokens": 20867,
-      "hash": "5fc842d88494446d",
-      "size": 82236,
-      "mtimeMs": 1796743228798.0408,
-      "updatedAt": "2026-12-08T15:20:28.855Z",
+      "tokens": 22228,
+      "hash": "61ce046e77d8f5c5",
+      "size": 87619,
+      "mtimeMs": 1796876407563.5095,
+      "updatedAt": "2026-12-10T04:20:07.617Z",
       "source": "hook",
       "symbols": [
         {
           "name": "conflictByScenario",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 129,
+          "startLine": 97,
+          "endLine": 130,
           "tokens": 251
         },
         {
           "name": "isAuthed",
           "kind": "fn",
-          "startLine": 130,
-          "endLine": 265,
+          "startLine": 131,
+          "endLine": 266,
           "tokens": 1298
         },
         {
           "name": "buildReviewLog",
           "kind": "fn",
-          "startLine": 266,
-          "endLine": 303,
+          "startLine": 267,
+          "endLine": 304,
           "tokens": 414
         },
         {
           "name": "buildLineageGraph",
           "kind": "fn",
-          "startLine": 304,
-          "endLine": 1013,
-          "tokens": 8589
+          "startLine": 305,
+          "endLine": 356,
+          "tokens": 446
+        },
+        {
+          "name": "buildCoolTowerResult",
+          "kind": "fn",
+          "startLine": 357,
+          "endLine": 1050,
+          "tokens": 8575
         },
         {
           "name": "buildNotificationList",
           "kind": "fn",
-          "startLine": 1014,
-          "endLine": 1021,
+          "startLine": 1051,
+          "endLine": 1058,
           "tokens": 64
         },
         {
           "name": "buildTodoList",
           "kind": "fn",
-          "startLine": 1022,
-          "endLine": 1031,
+          "startLine": 1059,
+          "endLine": 1068,
           "tokens": 77
         },
         {
           "name": "buildBatchSubmitResponse",
           "kind": "fn",
-          "startLine": 1032,
-          "endLine": 1725,
-          "tokens": 8973
+          "startLine": 1069,
+          "endLine": 1847,
+          "tokens": 9878
         }
       ]
     },
@@ -16669,11 +16676,11 @@
     },
     "pcs-frontend/tests/mocks/handlers.test.ts": {
       "description": "MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5)",
-      "tokens": 10119,
-      "hash": "1f2f8954e0138409",
-      "size": 42463,
-      "mtimeMs": 1796743242967.937,
-      "updatedAt": "2026-12-08T15:20:43.020Z",
+      "tokens": 10959,
+      "hash": "c3d06e00070e95e3",
+      "size": 45931,
+      "mtimeMs": 1796876451079.4846,
+      "updatedAt": "2026-12-10T04:20:51.129Z",
       "source": "hook",
       "symbols": [
         {
@@ -16715,8 +16722,8 @@
           "name": "schemaFor",
           "kind": "fn",
           "startLine": 288,
-          "endLine": 888,
-          "tokens": 6789
+          "endLine": 963,
+          "tokens": 7622
         }
       ]
     },
@@ -32786,67 +32793,88 @@
     },
     "pcs-backend/app/services/cool_tower/cool_tower_persist_service.py": {
       "description": "COOL_TOWER CoolingTowerResult ORM 落库 service。",
-      "tokens": 4836,
-      "hash": "bbe29bd4135fa351",
-      "size": 20712,
-      "mtimeMs": 1796862154496.238,
-      "updatedAt": "2026-12-10T00:22:34.556Z",
+      "tokens": 5796,
+      "hash": "037edd8422e97783",
+      "size": 25368,
+      "mtimeMs": 1796876011792.5413,
+      "updatedAt": "2026-12-10T04:13:31.847Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CoolTowerPersistInputError",
           "kind": "class",
-          "startLine": 61,
-          "endLine": 75,
+          "startLine": 62,
+          "endLine": 76,
           "tokens": 89
+        },
+        {
+          "name": "CoolTowerTagDuplicateError",
+          "kind": "class",
+          "startLine": 77,
+          "endLine": 108,
+          "tokens": 273
         },
         {
           "name": "CoolTowerMerkelMismatchError",
           "kind": "class",
-          "startLine": 76,
-          "endLine": 146,
-          "tokens": 584
+          "startLine": 109,
+          "endLine": 168,
+          "tokens": 541
+        },
+        {
+          "name": "_is_tag_unique_violation",
+          "kind": "fn",
+          "startLine": 169,
+          "endLine": 185,
+          "tokens": 163
+        },
+        {
+          "name": "_ensure_tag_unique",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 227,
+          "tokens": 316
         },
         {
           "name": "_compute_merkel_value",
           "kind": "fn",
-          "startLine": 147,
-          "endLine": 221,
+          "startLine": 228,
+          "endLine": 302,
           "tokens": 756
         },
         {
           "name": "save_cool_tower_result",
           "kind": "fn",
-          "startLine": 222,
-          "endLine": 328,
-          "tokens": 1071
+          "startLine": 303,
+          "endLine": 430,
+          "tokens": 1311
         },
         {
           "name": "list_cool_tower_results",
           "kind": "fn",
-          "startLine": 329,
-          "endLine": 377,
+          "startLine": 431,
+          "endLine": 479,
           "tokens": 425
         },
         {
           "name": "get_cool_tower_result",
           "kind": "fn",
-          "startLine": 378,
-          "endLine": 402,
+          "startLine": 480,
+          "endLine": 504,
           "tokens": 214
         },
         {
           "name": "update_cool_tower_result",
           "kind": "fn",
-          "startLine": 403,
-          "endLine": 484,
+          "startLine": 505,
+          "endLine": 586,
           "tokens": 796
         },
         {
           "name": "soft_delete_cool_tower_result",
           "kind": "fn",
-          "startLine": 485,
-          "endLine": 525,
+          "startLine": 587,
+          "endLine": 627,
           "tokens": 344
         }
       ]
@@ -65556,74 +65584,74 @@
     },
     "pcs-backend/app/api/v1/cool_tower.py": {
       "description": "P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power +",
-      "tokens": 5497,
-      "hash": "6a64822b0ff7c763",
-      "size": 21457,
-      "mtimeMs": 1796862046961.8179,
-      "updatedAt": "2026-12-10T00:20:47.016Z",
+      "tokens": 5600,
+      "hash": "2017faf55164c059",
+      "size": 21936,
+      "mtimeMs": 1796876026147.548,
+      "updatedAt": "2026-12-10T04:13:46.195Z",
       "source": "hook",
       "symbols": [
         {
           "name": "aggregate_heat_load",
           "kind": "fn",
-          "startLine": 100,
-          "endLine": 155,
+          "startLine": 101,
+          "endLine": 156,
           "tokens": 547
         },
         {
           "name": "calculate_fan_power",
           "kind": "fn",
-          "startLine": 156,
-          "endLine": 192,
+          "startLine": 157,
+          "endLine": 193,
           "tokens": 328
         },
         {
           "name": "calculate_water_balance",
           "kind": "fn",
-          "startLine": 193,
-          "endLine": 233,
+          "startLine": 194,
+          "endLine": 234,
           "tokens": 369
         },
         {
           "name": "calculate_merkel",
           "kind": "fn",
-          "startLine": 234,
-          "endLine": 285,
+          "startLine": 235,
+          "endLine": 286,
           "tokens": 504
         },
         {
           "name": "create_cool_tower_result",
           "kind": "fn",
-          "startLine": 286,
-          "endLine": 354,
-          "tokens": 716
+          "startLine": 287,
+          "endLine": 362,
+          "tokens": 806
         },
         {
           "name": "list_cool_tower_results",
           "kind": "fn",
-          "startLine": 355,
-          "endLine": 390,
+          "startLine": 363,
+          "endLine": 398,
           "tokens": 376
         },
         {
           "name": "get_cool_tower_result",
           "kind": "fn",
-          "startLine": 391,
-          "endLine": 427,
+          "startLine": 399,
+          "endLine": 435,
           "tokens": 348
         },
         {
           "name": "update_cool_tower_result",
           "kind": "fn",
-          "startLine": 428,
-          "endLine": 508,
+          "startLine": 436,
+          "endLine": 516,
           "tokens": 856
         },
         {
           "name": "delete_cool_tower_result",
           "kind": "fn",
-          "startLine": 509,
-          "endLine": 551,
+          "startLine": 517,
+          "endLine": 559,
           "tokens": 422
         }
       ]
@@ -66538,11 +66566,11 @@
     },
     "pcs-frontend/src/types/cool_tower.ts": {
       "description": "COOL_TOWER 模块类型（P6-2 frontend / Task 27）。",
-      "tokens": 2454,
-      "hash": "6ada7c66d0d05354",
-      "size": 10233,
-      "mtimeMs": 1796869477246.504,
-      "updatedAt": "2026-12-10T02:24:37.297Z",
+      "tokens": 2107,
+      "hash": "7437aeceaf7d8c37",
+      "size": 8898,
+      "mtimeMs": 1796876226640.5742,
+      "updatedAt": "2026-12-10T04:17:06.719Z",
       "source": "hook",
       "symbols": [
         {
@@ -66584,67 +66612,69 @@
           "name": "HeatLoadAggregatorResponse",
           "kind": "section",
           "startLine": 116,
-          "endLine": 127,
-          "tokens": 202
-        },
-        {
-          "name": "CoolingTowerResultCreateRequest",
-          "kind": "section",
-          "startLine": 128,
-          "endLine": 171,
-          "tokens": 694
+          "endLine": 162,
+          "tokens": 548
         }
       ]
     },
     "pcs-frontend/src/api/coolTower.ts": {
-      "description": "COOL_TOWER 计算 API 客户端（批 R · TODO-270）。",
-      "tokens": 228,
-      "hash": "6159760b612a9bda",
-      "size": 1007,
-      "mtimeMs": 1796743158430.5708,
-      "updatedAt": "2026-12-08T15:19:18.482Z",
+      "description": "COOL_TOWER 计算 API 客户端（批 R · TODO-270 · 批 S2k「存为结果」）。",
+      "tokens": 487,
+      "hash": "4025be8da2f9bc1c",
+      "size": 2216,
+      "mtimeMs": 1796876146863.5784,
+      "updatedAt": "2026-12-10T04:15:46.917Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/cool_tower/MerkelPage.tsx": {
       "description": "COOL_TOWER Merkel 冷却数计算页（批 R · TODO-270）。",
-      "tokens": 2129,
-      "hash": "dd9e52c68b0993da",
-      "size": 8471,
-      "mtimeMs": 1796748598536.9204,
-      "updatedAt": "2026-12-08T16:49:58.591Z",
+      "tokens": 4302,
+      "hash": "8dcd56ae588c6ef0",
+      "size": 17193,
+      "mtimeMs": 1796878576771.7039,
+      "updatedAt": "2026-12-10T04:56:16.831Z",
       "source": "hook",
       "symbols": [
         {
           "name": "coerceNum",
           "kind": "fn",
-          "startLine": 37,
-          "endLine": 47,
-          "tokens": 98
+          "startLine": 47,
+          "endLine": 71,
+          "tokens": 245
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 48,
-          "endLine": 57,
-          "tokens": 75
+          "startLine": 72,
+          "endLine": 93,
+          "tokens": 176
         },
         {
           "name": "MerkelPage",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 240,
-          "tokens": 1669
+          "startLine": 94,
+          "endLine": 478,
+          "tokens": 3544
         }
       ]
     },
     "pcs-frontend/tests/pages/cool_tower/MerkelPage.test.tsx": {
       "description": "MerkelPage 测试（批 R · TODO-270）。",
-      "tokens": 1475,
-      "hash": "5ff0de99b6c193a1",
-      "size": 5791,
-      "mtimeMs": 1796744287969.2295,
-      "updatedAt": "2026-12-08T15:38:08.033Z",
-      "source": "hook"
+      "tokens": 3969,
+      "hash": "a59c2df93f7ba597",
+      "size": 15182,
+      "mtimeMs": 1796876643947.6135,
+      "updatedAt": "2026-12-10T04:24:04.000Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "pickTowerType",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 413,
+          "tokens": 2213
+        }
+      ]
     },
     "docs/superpowers/plans/2026-12-09-batch-r-merkel-frontend.md": {
       "description": "批 R —— merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`）",
@@ -68634,6 +68664,116 @@
       "size": 14335,
       "mtimeMs": 1796871359517.9685,
       "updatedAt": "2026-12-10T02:55:59.575Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-10-batch-s2k-merkel-save-result.md": {
+      "description": "批 S2k（前端）—— MerkelPage「存为结果」",
+      "tokens": 1575,
+      "hash": "c1400586ed9cde1e",
+      "size": 9816,
+      "mtimeMs": 1796877326826.1958,
+      "updatedAt": "2026-12-10T04:35:26.884Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_cool_tower_tag_duplicate_s2k.py": {
+      "description": "批 S2k · D5 —— `cooling_tower_results.tag_number` 重复 ⇒ **409**（不是 500）。",
+      "tokens": 1952,
+      "hash": "0fedae46ee878def",
+      "size": 7823,
+      "mtimeMs": 1796878087175.7795,
+      "updatedAt": "2026-12-10T04:48:07.234Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_body",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 59,
+          "tokens": 181
+        },
+        {
+          "name": "test_duplicate_tag_returns_409_not_500",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 94,
+          "tokens": 341
+        },
+        {
+          "name": "test_same_tag_different_project_is_allowed",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 118,
+          "tokens": 234
+        },
+        {
+          "name": "test_service_raises_tag_duplicate_and_persists_nothing",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 173,
+          "tokens": 505
+        },
+        {
+          "name": "_FakeDiag",
+          "kind": "class",
+          "startLine": 174,
+          "endLine": 177,
+          "tokens": 24
+        },
+        {
+          "name": "_FakeOrig",
+          "kind": "class",
+          "startLine": 178,
+          "endLine": 181,
+          "tokens": 12
+        },
+        {
+          "name": "test_is_tag_unique_violation_pg_style",
+          "kind": "fn",
+          "startLine": 182,
+          "endLine": 187,
+          "tokens": 59
+        },
+        {
+          "name": "test_is_tag_unique_violation_sqlite_style",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 200,
+          "tokens": 110
+        },
+        {
+          "name": "test_is_tag_unique_violation_rejects_other_constraints",
+          "kind": "fn",
+          "startLine": 201,
+          "endLine": 220,
+          "tokens": 166
+        }
+      ]
+    },
+    "pcs-frontend/tests/api/coolTower.test.ts": {
+      "description": "COOL_TOWER API 客户端测试（批 R · TODO-270 · 批 S2k「存为结果」）。",
+      "tokens": 1284,
+      "hash": "6266a011510ed173",
+      "size": 4971,
+      "mtimeMs": 1796876564742.9028,
+      "updatedAt": "2026-12-10T04:22:44.796Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "body",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 138,
+          "tokens": 633
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-frontend-2026-12-10-batch-s2k.md": {
+      "description": "QA 报告 · pcs-frontend（+ 后端 D5 补丁）· 批 S2k（2026-12-10）",
+      "tokens": 1578,
+      "hash": "67d9956a45525a92",
+      "size": 9352,
+      "mtimeMs": 1796880271617.8616,
+      "updatedAt": "2026-12-10T05:24:31.673Z",
       "source": "hook"
     }
   }
