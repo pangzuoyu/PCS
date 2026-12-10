@@ -39,6 +39,7 @@ import redis.asyncio as aioredis
 from app.services.calc_lineage import RECORD_TYPE_REGISTRY
 from app.services.edit_guard import TABLE_CAPABILITIES, capability_of
 from app.services.edit_lock import EditLockService, set_edit_lock
+from tests.lock_seed import seed_lock_record
 
 pytestmark = pytest.mark.asyncio
 
@@ -162,10 +163,10 @@ async def test_locks_reject_a_table_name_record_type(
     "operation", ["acquire", "renew", "release"], ids=["acquire", "renew", "release"]
 )
 async def test_locks_accept_a_registry_key_record_type(
-    client, sample_user_token, lock_service, operation
+    client, sample_user_token, lock_service, operation, db_session
 ):
     """注册表键 ⇒ 正常受理，且响应原样回显该键。"""
-    rid = str(uuid.uuid4())
+    rid = await seed_lock_record(db_session, "CostEstResult")
     r = await client.post(
         f"/api/v1/locks/CostEstResult/{rid}/{operation}",
         headers=_auth(sample_user_token),
@@ -184,7 +185,7 @@ async def test_locks_reject_a_garbage_record_type(client, sample_user_token):
 
 
 async def test_degraded_message_does_not_falsely_say_no_conflict_detection(
-    client, sample_user_token, monkeypatch
+    client, sample_user_token, monkeypatch, db_session
 ):
     """用**注册表键**时，降级横幅**不得**误加「；本次编辑无冲突检测」。
 
@@ -195,8 +196,9 @@ async def test_degraded_message_does_not_falsely_say_no_conflict_detection(
     svc = EditLockService("redis://127.0.0.1:6399/0")  # 无人监听 ⇒ 降级
     set_edit_lock(svc)
     try:
+        rid = await seed_lock_record(db_session, "CostEstResult")
         r = await client.post(
-            f"/api/v1/locks/CostEstResult/{uuid.uuid4()}/acquire",
+            f"/api/v1/locks/CostEstResult/{rid}/acquire",
             headers=_auth(sample_user_token),
         )
         assert r.status_code == 200, f"got {r.status_code}: {r.text}"

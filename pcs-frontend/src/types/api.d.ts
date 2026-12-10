@@ -1485,6 +1485,9 @@ export interface paths {
          *
          *     已被他人持有 ⇒ **409 + 持锁人信息**（前端显示「XX 正在编辑」）。
          *     Redis 不可用 ⇒ **降级放行**（200 + `degraded=true` + 横幅文案）。
+         *
+         *     ⚠️ **准入守卫**（批 S2i · TODO-275）：无权访问该记录所属项目 ⇒ **404**
+         *     （与「记录不存在」逐字同形）⇒ ⇒ ⇒ 碰 Redis **之前**就拒。
          */
         post: operations["acquire_edit_lock_api_v1_locks__record_type___record_id__acquire_post"];
         delete?: never;
@@ -1507,10 +1510,10 @@ export interface paths {
          * @description 续期（compare-and-expire）。
          *
          *     ⚠️ **他人的心跳不得延长我的锁**（§②）—— 不是持有者 ⇒ 409。
-         *     ⚠️ **本端点不碰数据库**（连 session 都不开）：续期是纯 Redis 操作，
-         *     且不写审计（60s 一次的心跳会把 audit_logs 灌爆）。
-         *     ⚠️ `_require_editable_record_type` 查的是**内存里的能力表**，不是 DB
-         *     ⇒ 加了它不违反「不碰数据库」。
+         *     ⚠️ **续期仍不写审计**（60s 一次的心跳会把 audit_logs 灌爆）。
+         *     ⚠️ **但续期要查一次库**（批 S2i · TODO-275）：**准入判定**
+         *     （你能不能碰这条记录的锁）⇒ ⇒ ⇒ 无权 ⇒ **404**（逐字同形）。
+         *     ⇒ ⇒ ⇒ 「续期是纯 Redis 操作」这句话**只对归属判定成立**。
          */
         post: operations["renew_edit_lock_api_v1_locks__record_type___record_id__renew_post"];
         delete?: never;
@@ -1533,6 +1536,7 @@ export interface paths {
          * @description 释放编辑锁。
          *
          *     ⚠️ **仅持有者可释放**（非持有者 ⇒ 409，且**不得**动别人的锁）。
+         *     ⚠️ **准入守卫**（批 S2i · TODO-275）：无权 ⇒ **404**（逐字同形）。
          */
         post: operations["release_edit_lock_api_v1_locks__record_type___record_id__release_post"];
         delete?: never;

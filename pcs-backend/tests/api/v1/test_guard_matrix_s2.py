@@ -424,9 +424,13 @@ def test_s2_covered_never_shrinks() -> None:
     ⚠️ **批 S2h**：103 → **106**（审计工具再补一条**服务层 classmethod**
     ⇒ ⇒ ⇒ `equip_list` 的 GET/DELETE ⇒ ⇒ ⇒ 此前**从没有过任何断言**
     ⇒ ⇒ ⇒ + `POST /equip-lib/settle`（修完真缺口后**新露出的** record-scoped）。
+
+    ⚠️ **批 S2i**：106 → **109**（`locks` 的 acquire/renew/release
+    ⇒ ⇒ ⇒ **TODO-275 修完真缺口**（用户裁决「甲」· 加守卫）⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ 它们从 `role_only` 变成 `authz` ⇒ ⇒ ⇒ 此前**一条断言都没有**）。
     """
-    assert len(S2_COVERED) >= 106, (
-        f"S2 覆盖从 106 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
+    assert len(S2_COVERED) >= 109, (
+        f"S2 覆盖从 109 条变成了 {len(S2_COVERED)} 条 ⇒ ⇒ "
         f"⇒ 要么补回断言，要么写清理由"
     )
 

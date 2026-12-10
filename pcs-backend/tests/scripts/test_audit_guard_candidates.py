@@ -44,17 +44,19 @@ from scripts.guard_candidate_verdicts import (
 #: ⇒ ⇒ ⇒ ⇒ **不许静默**。
 VERDICT_BASELINE = 115
 
-#: **真缺口**条数的棘轮上限（批 S2h 实测 = 3 ⇒ 全是 `locks`）。
+#: **真缺口**条数的棘轮上限（**批 S2i 实测 = 0** · 批 S2h 是 3 ⇒ 全是 `locks`
+#: ⇒ ⇒ ⇒ 批 S2i 修完 ⇒ ⇒ ⇒ **归零** ⇒ ⇒ ⇒ 将来涨 1 条就是**新缺口**）。
 #:
 #: ⚠️ **只许跌不许涨** —— 涨 ⇒ ⇒ ⇒ 有人发现了新缺口却**没登记**
 #: ⇒ ⇒ ⇒ ⇒ 必须登记（台账 + 判定表）。
-REAL_GAP_MAX = 3
+REAL_GAP_MAX = 0
 
-#: **候选**条数的棘轮上限（批 S2h 实测 = 112 · 修完 3 条真缺口后）。
+#: **候选**条数的棘轮上限（**批 S2i 实测 = 109** · 批 S2h 是 112
+#: ⇒ ⇒ ⇒ 修完 `locks` ×3 ⇒ ⇒ ⇒ **-3**）。
 #:
 #: ⚠️ **只许跌不许涨** —— 涨 ⇒ ⇒ ⇒ 审计工具**退步**了（工具变瞎）
 #: ⇒ ⇒ ⇒ 或者有人给端点**去掉了守卫** ⇒ ⇒ ⇒ 两者都要留痕。
-CANDIDATE_MAX = 115
+CANDIDATE_MAX = 109
 
 
 def test_candidates_and_verdicts_are_in_sync() -> None:
@@ -97,6 +99,53 @@ def test_a_resolved_verdict_that_is_still_a_candidate_is_reported(monkeypatch) -
 def test_every_verdict_uses_a_known_code() -> None:
     for key, (code, _reason) in VERDICTS.items():
         assert code in VERDICT_CODES, f"{key} 的判定码 {code} 不在码表里"
+
+
+def test_locks_endpoints_are_authz_only_because_the_guard_is_registered(
+    monkeypatch,
+) -> None:
+    """⚠️ **变异自证（批 S2i · TODO-275）**：`locks` ×3 之所以被工具认成
+    `authz` ⇒ ⇒ ⇒ **靠的是「`check_record_access_or_404` 登记在
+    `AUTHZ_GUARDS` 里」** ⇒ ⇒ ⇒ 把它摘掉 ⇒ ⇒ ⇒ 三条立刻掉回候选
+    ⇒ ⇒ ⇒ 「有守卫却从没被测过」这个洞**又开了**。
+
+    ⚠️ **测试侧观察点**：这里变异的是**审计工具的登记表**（不是生产代码）
+    ⇒ ⇒ ⇒ **不削弱任何授权控制** ⇒ ⇒ ⇒ 效果等价。
+    """
+    from scripts.audit_list_endpoints import enumerate_endpoints
+
+    locks_paths = {
+        ("POST", "/locks/{record_type}/{record_id}/acquire"),
+        ("POST", "/locks/{record_type}/{record_id}/renew"),
+        ("POST", "/locks/{record_type}/{record_id}/release"),
+    }
+    authz = {
+        (r["method"], r["path"])
+        for r in enumerate_endpoints()
+        if r["state"] == "authz"
+    }
+    assert locks_paths <= authz, (
+        f"locks 三条不在「有项目守卫」的清单里 ⇒ ⇒ "
+        f"⇒ 守卫没接上（或工具认不出）：{sorted(locks_paths - authz)}"
+    )
+
+    # ⚠️ **变异**：把这条守卫从登记表里去掉。
+    import scripts.audit_list_endpoints as tool
+
+    monkeypatch.setattr(
+        tool,
+        "AUTHZ_GUARDS",
+        frozenset(g for g in tool.AUTHZ_GUARDS if g != "check_record_access_or_404"),
+    )
+    authz_after = {
+        (r["method"], r["path"])
+        for r in enumerate_endpoints()
+        if r["state"] == "authz"
+    }
+    assert not (locks_paths & authz_after), (
+        "摘掉登记后 locks 仍然被认成 authz ⇒ ⇒ ⇒ "
+        "⇒ 这条守卫**根本不是**它们被认成 authz 的原因 ⇒ ⇒ ⇒ 断言失真"
+    )
 
 
 def test_every_verdict_carries_a_reason() -> None:

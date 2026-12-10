@@ -242,18 +242,21 @@ VERDICTS: dict[str, tuple[str, str]] = {
         "⇒ ⇒ ⇒ **批 S2h 已修**：补 `check_project_access_or_404`"
         "（与同 router 的 `proii/preview` 等同口径）",
     ),
-    # ---- locks（3）· ⚠️ 真缺口 ------------------------------------------
+    # ---- locks（3）· ⚠️ 曾是真缺口 · **批 S2i 已修** --------------------
     "POST /locks/{record_type}/{record_id}/acquire": (
-        REAL_GAP,
-        "只校验**记录类型**可编辑 · **不查**记录归属的项目 ⇒ ⇒ ⇒ 锁**别人**的记录",
+        RESOLVED,
+        "曾只校验**记录类型**可编辑 · **不查**记录归属的项目 ⇒ ⇒ ⇒ 能锁**别人**的记录"
+        "⇒ ⇒ ⇒ **批 S2i 已修**（用户裁决「甲」）：补 `_guard_record_ownership`"
+        "（碰 Redis **之前**查库判归属 ⇒ 无权 ⇒ 404 且与「不存在」**逐字同形**）"
+        "⇒ ⇒ ⇒ 连带 **ADR-0048 §① 已修订**",
     ),
     "POST /locks/{record_type}/{record_id}/renew": (
-        REAL_GAP,
-        "同上 · 续锁无归属校验",
+        RESOLVED,
+        "同上 · 续锁无归属校验 ⇒ ⇒ ⇒ **批 S2i 已修**（同款守卫）",
     ),
     "POST /locks/{record_type}/{record_id}/release": (
-        REAL_GAP,
-        "同上 · 释放**别人**的锁",
+        RESOLVED,
+        "同上 · 释放**别人**的锁 ⇒ ⇒ ⇒ **批 S2i 已修**（同款守卫）",
     ),
     # ---- meta（6）· 元数据字典 -------------------------------------------
     "GET /meta/enums": (

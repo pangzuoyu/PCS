@@ -4387,7 +4387,7 @@
           "locks"
         ],
         "summary": "Acquire Edit Lock",
-        "description": "取编辑锁。\n\n已被他人持有 ⇒ **409 + 持锁人信息**（前端显示「XX 正在编辑」）。\nRedis 不可用 ⇒ **降级放行**（200 + `degraded=true` + 横幅文案）。",
+        "description": "取编辑锁。\n\n已被他人持有 ⇒ **409 + 持锁人信息**（前端显示「XX 正在编辑」）。\nRedis 不可用 ⇒ **降级放行**（200 + `degraded=true` + 横幅文案）。\n\n⚠️ **准入守卫**（批 S2i · TODO-275）：无权访问该记录所属项目 ⇒ **404**\n（与「记录不存在」逐字同形）⇒ ⇒ ⇒ 碰 Redis **之前**就拒。",
         "operationId": "acquire_edit_lock_api_v1_locks__record_type___record_id__acquire_post",
         "parameters": [
           {
@@ -4475,7 +4475,7 @@
           "locks"
         ],
         "summary": "Renew Edit Lock",
-        "description": "续期（compare-and-expire）。\n\n⚠️ **他人的心跳不得延长我的锁**（§②）—— 不是持有者 ⇒ 409。\n⚠️ **本端点不碰数据库**（连 session 都不开）：续期是纯 Redis 操作，\n且不写审计（60s 一次的心跳会把 audit_logs 灌爆）。\n⚠️ `_require_editable_record_type` 查的是**内存里的能力表**，不是 DB\n⇒ 加了它不违反「不碰数据库」。",
+        "description": "续期（compare-and-expire）。\n\n⚠️ **他人的心跳不得延长我的锁**（§②）—— 不是持有者 ⇒ 409。\n⚠️ **续期仍不写审计**（60s 一次的心跳会把 audit_logs 灌爆）。\n⚠️ **但续期要查一次库**（批 S2i · TODO-275）：**准入判定**\n（你能不能碰这条记录的锁）⇒ ⇒ ⇒ 无权 ⇒ **404**（逐字同形）。\n⇒ ⇒ ⇒ 「续期是纯 Redis 操作」这句话**只对归属判定成立**。",
         "operationId": "renew_edit_lock_api_v1_locks__record_type___record_id__renew_post",
         "parameters": [
           {
@@ -4563,7 +4563,7 @@
           "locks"
         ],
         "summary": "Release Edit Lock",
-        "description": "释放编辑锁。\n\n⚠️ **仅持有者可释放**（非持有者 ⇒ 409，且**不得**动别人的锁）。",
+        "description": "释放编辑锁。\n\n⚠️ **仅持有者可释放**（非持有者 ⇒ 409，且**不得**动别人的锁）。\n⚠️ **准入守卫**（批 S2i · TODO-275）：无权 ⇒ **404**（逐字同形）。",
         "operationId": "release_edit_lock_api_v1_locks__record_type___record_id__release_post",
         "parameters": [
           {
