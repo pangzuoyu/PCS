@@ -828,3 +828,198 @@ def test_equip_list_endpoints_are_reported_as_authorized() -> None:
     assert len(rows) == 2, f"equip_list 的那两条没枚举全：{[r['path'] for r in rows]}"
     not_authz = [(r["func"], r["state"]) for r in rows if r["state"] != "authz"]
     assert not not_authz, f"equip_list 的那两条没被认成 authz：{not_authz}"
+
+
+# ---------------------------------------------------------------------------
+# ⚠️ **2026-12-10 · 批 S2m（TODO-128 收尾）** —— 审计工具的**两条新盲区**
+# ---------------------------------------------------------------------------
+#
+# ⚠️ 这两条盲区**不是**「多写一个端点忘了加守卫」那种 ⇒ ⇒ ⇒ 而是
+# ⇒ ⇒ ⇒ 「**端点有守卫 · 但工具看不见**」⇒ ⇒ ⇒ **有守卫却从没被测过**
+# ⇒ ⇒ ⇒ ⇒ ⇒ （TODO-128 的正题：守卫类缺陷一个都测不出来）。
+# ---------------------------------------------------------------------------
+
+
+#: ⚠️ **一个模块里两个路由变量**（真实形状：`app/api/v1/sim_imports_query.py`
+#: ⇒ ⇒ ⇒ `router = APIRouter(prefix="/imports")` +
+#: ⇒ ⇒ ⇒ `project_router = APIRouter(prefix="/projects/{project_id}/imports")`）。
+TWO_ROUTERS = '''
+from fastapi import APIRouter
+
+router = APIRouter(prefix="/imports")
+project_router = APIRouter(prefix="/projects/{project_id}/imports")
+
+
+@router.get("/expired")
+async def list_expired():
+    return {}
+
+
+@project_router.get("")
+async def list_imports(project_id: str):
+    check_project_access_or_404(project_id)
+    return {}
+'''
+
+
+def test_every_router_variable_is_enumerated(tmp_path: Path) -> None:
+    """⚠️⚠️ **每个路由变量都要被枚举**（批 S2m · TODO-128 收尾）。
+
+    ⇒ ⇒ 此前 `_decorator_route` 只认**装饰器目标名叫 `router`** 的
+    ⇒ ⇒ ⇒ ⇒ `@project_router.get("")` **整条被跳过**
+    ⇒ ⇒ ⇒ ⇒ ⇒ 端点**压根不出现在表里** ⇒ ⇒ ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **前向棘轮也看不到它**（棘轮要拿 openapi × 表求差集）
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「审计工具覆盖了全部端点」这句话是**假的**。
+
+    ⇒ ⇒ 真实受害者：`GET /projects/{project_id}/imports`
+    ⇒ ⇒ ⇒ （有 `check_project_access_or_404` ⇒ ⇒ **有守卫**
+    ⇒ ⇒ ⇒ ⇒ 但工具看不见 ⇒ ⇒ ⇒ **从未进过任何守卫台账**）。
+    """
+    (tmp_path / "demo.py").write_text(TWO_ROUTERS, encoding="utf-8")
+    rows = enumerate_endpoints(tmp_path)
+    paths = {(r["method"], r["path"]) for r in rows}
+    assert ("GET", "/projects/{project_id}/imports") in paths, (
+        f"第二个路由变量的端点没被枚举 ⇒ ⇒ 前缀取错了或整条被跳过：{sorted(paths)}"
+    )
+    assert ("GET", "/imports/expired") in paths, (
+        f"第一个路由变量的端点没被枚举：{sorted(paths)}"
+    )
+
+
+def test_prefix_comes_from_the_decorated_router(tmp_path: Path) -> None:
+    """⚠️ **前缀必须取「装饰器所在的那个变量」的**。
+
+    ⇒ ⇒ 此前 `_router_prefix` 只返回**第一个** `APIRouter` 的前缀
+    ⇒ ⇒ ⇒ 两个路由变量 ⇒ ⇒ ⇒ 第二个的端点会挂到**第一个的前缀**上
+    ⇒ ⇒ ⇒ ⇒ ⇒ **路径全错** ⇒ ⇒ ⇒ ⇒ ⇒ 审计时按表找端点会**找错**。
+    """
+    (tmp_path / "demo.py").write_text(TWO_ROUTERS, encoding="utf-8")
+    rows = enumerate_endpoints(tmp_path)
+    by_func = {r["func"]: r for r in rows}
+    assert by_func["list_imports"]["path"] == "/projects/{project_id}/imports"
+    assert by_func["list_expired"]["path"] == "/imports/expired"
+
+
+def test_real_imports_endpoint_is_enumerated_and_authorized() -> None:
+    """⚠️⚠️ **真模块回归**：`GET /projects/{project_id}/imports` **有**项目守卫。
+
+    ⇒ ⇒ 它**确实**调了 `check_project_access_or_404`
+    ⇒ ⇒ ⇒ 修之前被**整条漏掉**（不在表里）
+    ⇒ ⇒ ⇒ ⇒ ⇒ 等于「有守卫却从没被测过」。
+    """
+    rows = [
+        r
+        for r in enumerate_endpoints()
+        if r["path"] == "/projects/{project_id}/imports"
+    ]
+    assert rows, "GET /projects/{project_id}/imports 压根没被枚举到"
+    not_authz = [(r["func"], r["state"]) for r in rows if r["state"] != "authz"]
+    assert not not_authz, f"它有项目守卫，却没被认成 authz：{not_authz}"
+
+
+def test_guard_in_an_intra_class_method_is_found(
+    api_dir: Path, services_dir: Path
+) -> None:
+    """⚠️⚠️ **类内方法链**里的守卫也算（批 S2m · TODO-128 收尾）。
+
+    ⇒ ⇒ 真实形状：`app/services/report/style_service.py` 的
+    ⇒ ⇒ ⇒ `revise()` / `activate()` / `create()` 都调 **`self._authorize(...)`**
+    ⇒ ⇒ ⇒ 而 `_authorize` 里才有 `check_user_project_access`
+    ⇒ ⇒ ⇒ ⇒ ⇒ **模块级函数表里没有 `_authorize`** ⇒ ⇒ ⇒ ⇒ ⇒ 看不见
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「有守卫却从没被测过」。
+
+    ⚠️ 与批 S2g 的「类方法」盲区**不是同一条**：批 S2g 修的是
+    ⇒ ⇒ ⇒ 「端点 → `Cls(db).method()`」（**跨模块**进类方法）
+    ⇒ ⇒ ⇒ 本条修的是「**类方法 → 同一个类的另一个方法**」（**类内**）。
+    """
+    (services_dir / "demo_cls.py").write_text(
+        '''
+class StyleService:
+    async def revise(self, style_id: str):
+        await self._authorize(style_id)
+        return {}
+
+    async def _authorize(self, style_id: str):
+        check_user_project_access(style_id)
+        return {}
+''',
+        encoding="utf-8",
+    )
+    (api_dir / "caller_mod.py").write_text(
+        '''
+from app.services.demo_cls import StyleService
+
+
+@router.post("/styles/{style_id}/revise")
+async def revise_style(db, style_id: str):
+    await StyleService(db).revise(style_id)
+    return {}
+''',
+        encoding="utf-8",
+    )
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir, services_dir)}
+    row = by_func["revise_style"]
+    assert row["state"] == "authz", (
+        f"类内方法链里的守卫没认出来（state={row['state']}）⇒ ⇒ 假阴性"
+    )
+    assert "check_user_project_access" in row["cross_module_guards"], (
+        "类内方法链里的守卫没被记进 `cross_module_guards`"
+    )
+
+
+def test_sql_visibility_filter_is_reported_but_is_not_a_404_guard(
+    api_dir: Path, services_dir: Path
+) -> None:
+    """⚠️⚠️ **SQL 侧的可见性过滤**要**看得见**，但**不是** 404 守卫（批 S2m）。
+
+    ⇒ ⇒ 真实形状：`app/services/report/definition_service.py::visible_clause`
+    ⇒ ⇒ ⇒ 是**纯 SQL 表达式**（`project_member_exists` 的 EXISTS 子查询）
+    ⇒ ⇒ ⇒ 「看不见」的形状是**「查不到」**（列表为空 / 详情 404）
+    ⇒ ⇒ ⇒ 而**不是** `check_project_access_or_404` 那种「无权 ⇒ 404」。
+
+    ⇒ ⇒ ⚠️ **为什么不能把它归 `authz`**：它比项目归属**宽**
+    ⇒ ⇒ ⇒ （自己的草稿 / 公司级模板也对**非成员**可见）
+    ⇒ ⇒ ⇒ 归进 `authz` ⇒ ⇒ ⇒ 端点表会说「有 404 项目守卫」⇒ ⇒ ⇒ **结论是错的**
+    ⇒ ⇒ ⇒ ⇒ 且会连带把**列表**端点也翻成 authz
+    ⇒ ⇒ ⇒ ⇒ ⇒ 而列表端点进不了 404 守卫矩阵 ⇒ ⇒ ⇒ ⇒ ⇒ 矩阵直接自相矛盾。
+
+    ⇒ ⇒ ⇒ 所以：**单独报出来**（`scoped_filters`）⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ 「这个端点有**可见性过滤**」这件事**不再隐形**
+    ⇒ ⇒ ⇒ 而 `state` 仍按「404 项目守卫」的口径判 ⇒ ⇒ ⇒ **不串台**。
+    """
+    (services_dir / "demo_svc.py").write_text(
+        '''
+def project_member_exists(user_id: str):
+    return True
+
+
+def visible_clause(user_id: str):
+    return project_member_exists(user_id)
+
+
+class DefinitionService:
+    async def get(self, def_id: str):
+        return await db.execute(visible_clause(user_id))
+''',
+        encoding="utf-8",
+    )
+    (api_dir / "caller_mod.py").write_text(
+        '''
+from app.services.demo_svc import DefinitionService
+
+
+@router.get("/definitions/{def_id}")
+async def get_definition(db, def_id: str):
+    await DefinitionService(db).get(def_id)
+    return {}
+''',
+        encoding="utf-8",
+    )
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir, services_dir)}
+    row = by_func["get_definition"]
+    assert "visible_clause" in row["scoped_filters"], (
+        f"SQL 侧的可见性过滤没被报出来 ⇒ ⇒ 又隐形了：{row['scoped_filters']}"
+    )
+    assert row["state"] != "authz", (
+        "可见性过滤**不是** 404 项目守卫 ⇒ ⇒ 不许归 authz"
+    )

@@ -443,26 +443,30 @@ VERDICTS: dict[str, tuple[str, str]] = {
         "**签名 URL** 校验（`_check_sig` + `_file_intact`）· 不按项目归属",
     ),
     "GET /report/styles": (
-        DELIBERATE_RELAXED,
-        "读面**刻意放宽**（`_style_readable`：项目级样式登录即可读 · 公司级要 SYSTEM_ADMIN）"
-        "⇒ ⇒ ⇒ 产品裁决 · 不是缺口",
+        FILTERED_LIST,
+        "列表端点 · 按**调用者的授权项目集合**过滤（`authorized_project_ids`）"
+        "⇒ ⇒ ⇒ 「无权」的形状是「**看不见**」⇒ ⇒ ⇒ 不是 404 守卫"
+        "⇒ ⇒ ⇒ 批 S2m **收紧**了它（原先「登录即可读别人的项目样式」= IDOR）",
     ),
     "GET /report/styles/{style_id}": (
-        DELIBERATE_RELAXED,
-        "同上 · `_style_readable` 无权 ⇒ 403（刻意不用 404）",
+        RESOLVED,
+        "批 S2m **收紧**：改调 `check_project_access_or_404`"
+        "⇒ ⇒ ⇒ 项目级无权 ⇒ 404（与「不存在」逐字同形）"
+        "⇒ ⇒ ⇒ 工具现在看得见 ⇒ 不再是候选",
     ),
     "POST /report/styles": (
-        GUARD_IN_SERVICE,
-        "守卫在 **service 层**（`StyleService._authorize` ⇒ `check_user_project_access`）"
-        "⇒ ⇒ ⇒ 工具看不见",
+        RESOLVED,
+        "批 S2m：审计工具修好「**类方法里的守卫**」盲区 ⇒ ⇒ ⇒ "
+        "`StyleService._authorize` ⇒ `check_user_project_access` 现在看得见"
+        "⇒ ⇒ ⇒ 不再是候选",
     ),
     "POST /report/styles/{style_id}/revise": (
-        GUARD_IN_SERVICE,
-        "同上 · `StyleService._authorize`",
+        RESOLVED,
+        "同上 · `StyleService._authorize`（批 S2m 工具修好盲区 ⇒ 看得见了）",
     ),
     "POST /report/styles/{style_id}/activate": (
-        GUARD_IN_SERVICE,
-        "同上 · `StyleService._authorize`",
+        RESOLVED,
+        "同上 · `StyleService._authorize`（批 S2m 工具修好盲区 ⇒ 看得见了）",
     ),
     # ---- report_builder（6）----------------------------------------------
     "GET /report-builder/datasources": (
