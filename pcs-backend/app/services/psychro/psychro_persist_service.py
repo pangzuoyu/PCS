@@ -168,7 +168,9 @@ async def save_psychro_result(
     # ⇒ ⇒ ⇒ 客户端传值**一律忽略**（`atmosphere_pa` 不在业务白名单里 ⇒
     # ⇒ ⇒ ⇒ 即使 payload 里塞了也被 `_PSYCHRO_BUSINESS_FIELDS` 过滤掉）
     # ⇒ ⇒ ⇒ 来源 ∈ `PROJECT_BEDD` / `STANDARD`（**永不 REQUEST**）。
-    atmosphere_pa, _atmosphere_source = await resolve_atmosphere_basis(
+    # ⚠️ **批 S2j · TODO-271**：来源**也落库**（用户裁决 D3-甲）⇒ ⇒ ⇒
+    # 「这行算的是项目 BEDD 还是标准回落」事后可答。
+    atmosphere_pa, atmosphere_source = await resolve_atmosphere_basis(
         session, project_id
     )
 
@@ -181,6 +183,7 @@ async def save_psychro_result(
         sign_status=sign_status,
         created_by=created_by,
         atmosphere_pa=atmosphere_pa,
+        atmosphere_source=atmosphere_source,
         **safe_payload,
     )
     session.add(record)

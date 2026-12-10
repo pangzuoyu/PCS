@@ -46,6 +46,7 @@ from app.services.psychro.psychro_persist_service import (
     save_psychro_result,
     update_psychro_result,
 )
+from tests.merkel_inputs import MERKEL_INPUTS
 
 pytestmark = pytest.mark.asyncio
 
@@ -261,6 +262,9 @@ async def test_cool_tower_response_exposes_atmosphere_pa(
             "standard_profile_code": "CTI_ATC_105",
             "calc_type": "MERKEL",
             "duty_kw": 100.0,
+            # ⚠️ **批 S2j · TODO-271**（裁决 D2-乙）：`merkel_integral` 与 4 个
+            # 入参**成组**提交 ⇒ ⇒ ⇒ 服务端才能重算 + 校验 ⇒ 缺一 ⇒ 422。
+            **MERKEL_INPUTS,
         },
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )

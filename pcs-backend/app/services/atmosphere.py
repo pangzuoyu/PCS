@@ -370,6 +370,100 @@ async def backfill_calc_results_atmosphere_pa(db: AsyncSession) -> dict[str, int
     return result
 
 
+async def backfill_calc_results_atmosphere_source(db: AsyncSession) -> dict[str, int]:
+    """把**存量计算结果行**的**基准来源**补齐（批 S2j · TODO-271 · **幂等**）。
+
+    ## 补什么
+
+    `atmosphere_source`（`PROJECT_BEDD` / `STANDARD`）⇒ ⇒ ⇒ 只处理
+    `IS NULL` 的行 ⇒ ⇒ ⇒ 按**各项目当前**的 BEDD 气压来源填
+    ⇒ ⇒ ⇒ 与 `resolve_atmosphere_basis` **同一口径**（用
+    `bedd_pressure_kpa` ⇒ ⇒ ⇒ 分得清「项目填了」与「回落标准」）。
+
+    ## ⚠️ 为什么**必须**同时重算 `record_hash`
+
+    `compute_record_hash` 遍历**全部**列（除 PK 与生命周期列）⇒ ⇒ ⇒
+    批 S2j **加列** ⇒ ⇒ ⇒ 存量行的哈希载荷**变了** ⇒ ⇒ ⇒ 不重算 ⇒ ⇒ ⇒
+    首次 STALE_RESOLVED 会**误报** `hash_changed` ⇒ ⇒ ⇒ 必须重算。
+
+    ## ⚠️ `merkel_integral` 的存量行**填不了**
+
+    存量行**没有 Merkel 入参** ⇒ ⇒ ⇒ 无法重算 ⇒ ⇒ ⇒ 只能留原值
+    ⇒ ⇒ ⇒ 本函数**报告**这批行数（`merkel_integral_unrecomputable`）
+    ⇒ ⇒ ⇒ 这是**已知的口径差**（与批 M / 批 Q 同族）。
+
+    ## 幂等
+
+    只处理 `atmosphere_source IS NULL` 的行；`record_hash` 重算本身幂等
+    ⇒ ⇒ ⇒ **重复跑无害**。
+
+    Returns:
+        `{"psychro_results": n, "cooling_tower_results": m,
+        "psychro_results_hashes": a, "cooling_tower_results_hashes": b,
+        "merkel_integral_unrecomputable": c}`。
+    """
+    from sqlalchemy import func, select, update
+
+    from app.models.calc import CoolingTowerResult, PsychroResult
+    from app.models.project import Project
+
+    result: dict[str, int] = {}
+    for key, model in (
+        ("psychro_results", PsychroResult),
+        ("cooling_tower_results", CoolingTowerResult),
+    ):
+        pk = model.__table__.primary_key.columns[0]
+        null_rows = (
+            await db.execute(
+                select(pk, model.project_id).where(model.atmosphere_source.is_(None))
+            )
+        ).all()
+        by_project: dict[uuid.UUID, list[Any]] = {}
+        for row_pk, project_id in null_rows:
+            by_project.setdefault(project_id, []).append(row_pk)
+        updated = 0
+        for project_id, pks in by_project.items():
+            project = await db.get(Project, project_id)
+            source = (
+                "PROJECT_BEDD"
+                if bedd_pressure_kpa(project.bedd_json if project else None)
+                is not None
+                else "STANDARD"
+            )
+            # ⚠️ **分批**（SQLite 的绑定参数上限 ~999 ⇒ 大项目一条 SQL 会炸）。
+            for chunk in _chunks(pks, _UPDATE_CHUNK_SIZE):
+                await db.execute(
+                    update(model).where(pk.in_(chunk)).values(atmosphere_source=source)
+                )
+            updated += len(pks)
+        result[key] = updated
+
+    # ⚠️ 存量行的 `merkel_integral` **无法重算**（没有入参）⇒ ⇒ ⇒ 报告比例。
+    unrecomputable = (
+        await db.execute(
+            select(func.count())
+            .select_from(CoolingTowerResult)
+            .where(
+                CoolingTowerResult.merkel_integral.is_not(None),
+                CoolingTowerResult.merkel_t1_c.is_(None),
+            )
+        )
+    ).scalar_one()
+    result["merkel_integral_unrecomputable"] = int(unrecomputable)
+
+    # ⚠️ 先落库（顺带过期 identity map）⇒ ⇒ ⇒ 下面重算 hash 读到的是**新值**
+    await db.commit()
+
+    from app.services.calc_lineage import backfill_record_hash
+
+    result["psychro_results_hashes"] = await backfill_record_hash(db, PsychroResult)
+    result["cooling_tower_results_hashes"] = await backfill_record_hash(
+        db, CoolingTowerResult
+    )
+    await db.commit()
+    return result
+
+
 __all__ = [
     "BEDD_PRESSURE_FIELD",
     "BEDD_PRESSURE_GROUP",
@@ -378,6 +472,7 @@ __all__ = [
     "atmosphere_pa_from_bedd",
     "backfill_atmosphere_pa",
     "backfill_calc_results_atmosphere_pa",
+    "backfill_calc_results_atmosphere_source",
     "bedd_pressure_kpa",
     "resolve_atmosphere_basis",
     "resolve_atmosphere_pa",

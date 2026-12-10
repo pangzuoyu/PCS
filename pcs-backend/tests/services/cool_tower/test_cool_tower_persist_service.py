@@ -38,6 +38,7 @@ from app.services.cool_tower import (  # noqa: E402
     update_cool_tower_result,
 )
 from tests.lane_guards import pcs_test_only  # noqa: E402
+from tests.merkel_inputs import MERKEL_INPUTS, MERKEL_KAV_L  # noqa: E402
 
 # 安全守卫：仅 pcs_test 库允许跑 G-07（防误触 pcs 开发库；与
 # tests/services/flare/test_relief_aggregator._ONLY_PCS_TEST 同源约束）。
@@ -421,9 +422,11 @@ async def test_save_cool_tower_result_g07_real_pcs_test() -> None:
                 "water_flow_m3h": 360.0,
                 "makeup_water_m3h": 7.2,
                 "fan_power_kw": 3.1746,
-                "merkel_integral": 0.9811,
+                "merkel_integral": MERKEL_KAV_L,
+                # ⚠️ **批 S2j · TODO-271**：4 个入参必须成组提交（裁决 D2-乙）
+                **MERKEL_INPUTS,
                 "input_json": {"t1_c": 40, "t2_c": 30},
-                "output_json": {"kav_l": 0.9811},
+                "output_json": {"kav_l": MERKEL_KAV_L},
             },
             created_by=None,
         )
@@ -448,9 +451,9 @@ async def test_save_cool_tower_result_g07_real_pcs_test() -> None:
         assert r.water_flow_m3h == pytest.approx(360.0)
         assert r.makeup_water_m3h == pytest.approx(7.2)
         assert r.fan_power_kw == pytest.approx(3.1746)
-        assert r.merkel_integral == pytest.approx(0.9811)
+        assert r.merkel_integral == pytest.approx(MERKEL_KAV_L)
         assert r.input_json == {"t1_c": 40, "t2_c": 30}
-        assert r.output_json == {"kav_l": 0.9811}
+        assert r.output_json == {"kav_l": MERKEL_KAV_L}
         assert r.record_hash and len(r.record_hash) == 16
 
     # 5. list_cool_tower_results（DRAFT 默认 filter；刚 save 默认 DRAFT 应命中）
