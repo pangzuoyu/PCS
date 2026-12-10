@@ -27,6 +27,7 @@ import pytest
 from sqlalchemy import select
 
 from app.models.system import AuditLog
+from tests.merkel_inputs import MERKEL_INPUTS, MERKEL_KAV_L
 
 
 def _create_body(**overrides: Any) -> dict[str, Any]:
@@ -41,9 +42,10 @@ def _create_body(**overrides: Any) -> dict[str, Any]:
         "water_flow_m3h": 360.0,
         "makeup_water_m3h": 7.2,
         "fan_power_kw": 3.1746,
-        "merkel_integral": 0.9811,
+        "merkel_integral": MERKEL_KAV_L,
+        **MERKEL_INPUTS,
         "input_json": {"t1_c": 40, "t2_c": 30},
-        "output_json": {"kav_l": 0.9811},
+        "output_json": {"kav_l": MERKEL_KAV_L},
     }
     body.update(overrides)
     return body

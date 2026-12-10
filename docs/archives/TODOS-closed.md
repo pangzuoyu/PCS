@@ -7536,3 +7536,77 @@ DB 归属查询 = 让锁判定依赖 DB** ⇒ ⇒ ⇒ **与 ADR-0048 的分层�
 | `TODO-269` | 「计算端点**钉不钉基准**」＝ **未裁决的产品语义**（psychro / merkel 纯计算端点**不落库** ⇒ 改项目 BEDD 气压 ⇒ 同一项目两次算出来的**基准不同**）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 Q · **用户裁决 = 候选 B「钉」**）⇒ ⇒ ⇒ ① **两张表同批加列**（`psychro_results` + `cooling_tower_results` · 迁移 `p10_015` · Float · nullable · comment 与 ORM 逐字一致）⇒ ⇒ ⇒ ② **钉的值取服务端**（写路径 `resolve_atmosphere_basis` ⇒ 源 ∈ `PROJECT_BEDD` / `STANDARD` · **永不 REQUEST** · **客户端传值一律忽略** · 请求体**不加**该字段）⇒ ⇒ ⇒ ③ PATCH **不重钉**（溯源字段 create-only）⇒ ⇒ ⇒ ④ **回填脚本** `scripts/backfill_calc_results_atmosphere_pa.py`（幂等 · 冻结成**当前**基准 ⇒ **已知口径差**）⇒ ⇒ ⇒ ⑤ ⚠️ **加列 ⇒ 存量行 `record_hash` 载荷变 ⇒ 过期** ⇒ 回填脚本一并 `backfill_record_hash`（否则首次 STALE_RESOLVED 误报 `hash_changed`）⇒ ⇒ ⇒ ⑥ **守卫**：迁移 ↔ ORM 断言 **11 例** + 钉值/忽略/PATCH/回填 **12 例** | 2026-12-08 |
 | `TODO-270` | merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`）⇒ ⇒ ⇒ ✅ 已闭（2026-12-09 · **批 R**）⇒ ⇒ ⇒ ① **后端**：`calculate_merkel` 改用 `resolve_atmosphere_basis` ⇒ 响应补 `atmosphere_source`（`PROJECT_BEDD` / `STANDARD`）⇒ **契约变更** ⇒ baseline + 前端 `api.d.ts` 已滚 ② **前端**：`src/api/coolTower.ts`（新）+ `src/pages/cool_tower/MerkelPage.tsx`（**独立新页面** · 用户裁决）⇒ t1/t2/ia/L-G + **项目作用域** ⇒ 显示 `KaV/L` · 基准 **Pa→kPa** · 来源标签 · `formula_ref` · 422 走 `errorText` ③ **接线**：路由 `App.tsx` · wrapper · 菜单 ④ ⚠️ **类型只能 `export type … = components['schemas'][…]`**（手写 `interface` ⇒ 撞 `SAME_NAME_BASELINE` 棘轮）⑤ **MSW** handler（`devOnlyMockHandlers`）⇒ **精确等式清单同步改** + ajv POST 形状校验 ⑥ **手册** §3.10 + **§3.10.2**（+ 路由锚点 ⇒ `check_route_doc_coverage.py`）⑦ 测试 **后端 9 例**（`strict_client` + `grant_project` ⇒ **无权 ⇒ 404** · BEDD/STANDARD 各一例 · 手算 KaV/L≈0.9811）· **前端 8 例**（含 **没选项目 ⇒ 不发请求**）⇒ ⇒ ⇒ **变异自证 6 处实测全红** ⇒ ⇒ ⇒ ⚠️ **遗留另开 `TODO-271`**（`merkel_integral` 仍无落库路径） | 2026-12-09 |
 
+### TODO-271: `merkel_integral`（Merkel 积分）**仍无落库路径** 🟡
+
+**来源**：2026-12-09 · 批 R 关闭 TODO-270 时实测到的**范围外**残留。
+
+**现状（实测）**：
+- 批 R 新增的 `MerkelPage` **只算不落库**（纯计算端点 `POST /cool-tower/merkel`
+  **不写 DB**）⇒ ⇒ ⇒ 冷却塔结果页的 `merkel_integral` 字段**仍是客户端手填**。
+- ⇒ ⇒ ⇒ 手填值**没有公式溯源**、没有**生效基准**快照 ⇒ 与批 Q「落库行钉死基准」
+  的口径**不一致**（钉了基准的行 vs 裸手填的积分列）。
+
+**要做的**：
+① 裁决「`merkel_integral` 是否随结果行落库」⇒ 若落 ⇒ ⇒ ⇒ 需在
+   `POST /cool-tower/results` 侧接 `calc_merkel_kav_l`（批 N 已接线的那条路径）
+   或由前端把计算结果回填 ⇒ ⇒ ⇒ **属产品语义裁决 ⇒ 须先写计划 + 用户批准**；
+② 若落 ⇒ ⇒ ⇒ 须与批 Q 的 `cooling_tower_results.atmosphere_pa` **同批钉死**
+   （服务端解析 · 客户端传值忽略）；
+③ 把手填路径改成「先算后填」或直接禁用手填（**需裁决**）。
+
+**归属**：**已裁决**（用户 · 2026-12-10）⇒ ⇒ ⇒ **计划已批准** ⇒ ⇒ ⇒ **下一批 S2j 落地**
+
+#### 📌 2026-12-10 · **用户三条裁决**（D1 / D2 / D3）
+
+⚠️ **本条**仍**开着**（计划已批准 ⇒ ⇒ ⇒ 落地 = 批 S2j ⇒ ⇒ ⇒ 落地后才闭）。
+
+| 裁决点 | 取值 | 含义 |
+|---|---|---|
+| **D1** 落库形态 | **A · 加 4 列存入参** | `cooling_tower_results` 加 `merkel_t1_c` / `merkel_t2_c` / `merkel_ia_kj_kg` / `merkel_l_g_ratio`（Float · nullable）⇒ 公式**可重算**⇒ 不选 B（塞 `input_json`）不选 C（不落库） |
+| **D2** 手填路径 | **乙 · 先算后填** | 前端必须**先调** `POST /cool-tower/merkel` 算出来 ⇒ 再带着**结果 + 4 个入参**提交 ⇒ ⇒ ⇒ **服务端重算并比对**（不一致 ⇒ 409）⇒ ⇒ ⇒ 手填值**不再是真相** |
+| **D3** 基准来源 | **甲 · 一起落** | `cooling_tower_results` **与** `psychro_results` **两张表同批**加 `atmosphere_source`（String(16) · nullable · `PROJECT_BEDD` / `STANDARD`）⇒ 与批 Q 的 `atmosphere_pa` **成对**⇒ ⇒ ⇒ 存量行靠**幂等回填脚本**补 |
+
+⇒ ⇒ ⇒ **计划已写** `docs/superpowers/plans/2026-12-09-todo-271-merkel-integral.md`
+⇒ ⇒ ⇒ **落地批次 = 批 S2j**（迁移 `p10_016` · ORM · 落库服务重算 · schema · 回填脚本 · 契约滚 baseline）
+
+⚠️ **连带**：**加列 ⇒ 既有行 `record_hash` 全失效**
+（`compute_record_hash` 遍历**全部**列）⇒ ⇒ ⇒ 回填脚本必须调 `backfill_record_hash`
+⇒ ⇒ ⇒ 且迁移**不得** import app 代码 ⇒ ⇒ ⇒ 回填 = **独立幂等脚本**
+⇒ ⇒ ⇒ 列入 `docs/deploy-prerequisites.md`。
+
+⚠️ **连带**：契约变更 ⇒ ⇒ ⇒ 须滚 `docs/openapi.json` + `openapi-baseline.json`
++ 前端 `openapi.snapshot.json` + `src/types/api.d.ts`。
+
+#### 📌 2026-12-10 · **批 S2j 落地**（本条就此闭合）
+
+⇒ ⇒ ⇒ 三条裁决**全部落地** ⇒ ⇒ ⇒ 落库的值 = **服务端重算值**。
+
+**落地清单**：
+
+| 项 | 落点 |
+|---|---|
+| 迁移 | `alembic/versions/p10_016_merkel_inputs_atmosphere_source.py`（`down_revision = p10_015`）⇒ **两张表**加 `atmosphere_source` + `cooling_tower_results` 加 4 个入参列（全部 nullable ⇒ 存量行行为不变）|
+| ORM | `app/models/calc.py`（**同批**改 ⇒ 漂移盲区 bug-137）|
+| 重算 + 校验 | `app/services/cool_tower/cool_tower_persist_service.py::_compute_merkel_value` ⇒ **先算后写**（409/422 ⇒ **一行都不落**）|
+| 基准来源 | `app/services/atmosphere.py::resolve_atmosphere_basis` ⇒ 两张表写入路径都落 `atmosphere_source` |
+| 契约 | 请求/响应 schema 各加字段 ⇒ 滚 `openapi.json` + `openapi-baseline.json` + 前端 `openapi.snapshot.json` + `src/types/api.d.ts` |
+| 回填 | `scripts/backfill_calc_results_atmosphere_source.py`（**幂等** · 只填 NULL · **并重算 `record_hash`**）⇒ 列入 `docs/deploy-prerequisites.md` ⑦ |
+| 文档 | 滚 `docs/schema_compact_orm.md`（ORM 变了）|
+
+**测试**：新文件 **4** 个（service 9 例 · API 3 例 · 回填 3 例 · 迁移 11 例）
++ 共享常量 `tests/merkel_inputs.py`（4 个入参 + 手算值 `0.9811336675149764`
+⇒ ⇒ ⇒ 5 个测试文件用**同一组** ⇒ ⇒ ⇒ 改一处不漏）
++ **5 个老测试文件**（手填 `merkel_integral`）**同步改**（⇒ ⇒ ⇒ 这正是
+「手填路径」被**消解**后的必然结果；其中 `tests/services/test_calc_results_atmosphere_pa.py`
+走的是 **HTTP API** ⇒ ⇒ ⇒ 头几轮只补了走 service 的 ⇒ ⇒ ⇒ **默认车道**才把它照出来）。
+
+**变异自证**：把**服务端的重算函数**换成哨兵值 ⇒ ⇒ ⇒ 落库值跟着变
+⇒ ⇒ ⇒ 证明落库值**来自服务端计算路径** ⇒ ⇒ ⇒ 而**不是**客户端传值
+⇒ ⇒ ⇒ **零生产源码削弱**（只动**计算函数**，不碰任何授权控制）。
+
+⚠️ **已知口径差**（不是缺陷）：存量行的 `merkel_integral` **没有入参**
+⇒ ⇒ ⇒ **复算不了** ⇒ ⇒ ⇒ 只能**保留原值** ⇒ ⇒ ⇒ 回填脚本会**报告**
+这批行数（`merkel_integral_unrecomputable`）⇒ ⇒ ⇒ 与批 M / 批 Q 同族。
+
+---
+

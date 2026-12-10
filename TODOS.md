@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 194 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 195 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（55 条）⇒ ⇒ **已关闭**的 194 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（54 条）⇒ ⇒ **已关闭**的 195 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -80,7 +80,6 @@
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈44k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈20k token |
-| `TODO-271` | 🟡 | `merkel_integral`（Merkel 积分）**仍无落库路径** |
 | `TODO-274` | 🟡 | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段） |
 
 
@@ -2047,49 +2046,6 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## 🟡 批 R（2026-12-09）遗留
 
-### TODO-271: `merkel_integral`（Merkel 积分）**仍无落库路径** 🟡
-
-**来源**：2026-12-09 · 批 R 关闭 TODO-270 时实测到的**范围外**残留。
-
-**现状（实测）**：
-- 批 R 新增的 `MerkelPage` **只算不落库**（纯计算端点 `POST /cool-tower/merkel`
-  **不写 DB**）⇒ ⇒ ⇒ 冷却塔结果页的 `merkel_integral` 字段**仍是客户端手填**。
-- ⇒ ⇒ ⇒ 手填值**没有公式溯源**、没有**生效基准**快照 ⇒ 与批 Q「落库行钉死基准」
-  的口径**不一致**（钉了基准的行 vs 裸手填的积分列）。
-
-**要做的**：
-① 裁决「`merkel_integral` 是否随结果行落库」⇒ 若落 ⇒ ⇒ ⇒ 需在
-   `POST /cool-tower/results` 侧接 `calc_merkel_kav_l`（批 N 已接线的那条路径）
-   或由前端把计算结果回填 ⇒ ⇒ ⇒ **属产品语义裁决 ⇒ 须先写计划 + 用户批准**；
-② 若落 ⇒ ⇒ ⇒ 须与批 Q 的 `cooling_tower_results.atmosphere_pa` **同批钉死**
-   （服务端解析 · 客户端传值忽略）；
-③ 把手填路径改成「先算后填」或直接禁用手填（**需裁决**）。
-
-**归属**：**已裁决**（用户 · 2026-12-10）⇒ ⇒ ⇒ **计划已批准** ⇒ ⇒ ⇒ **下一批 S2j 落地**
-
-#### 📌 2026-12-10 · **用户三条裁决**（D1 / D2 / D3）
-
-⚠️ **本条**仍**开着**（计划已批准 ⇒ ⇒ ⇒ 落地 = 批 S2j ⇒ ⇒ ⇒ 落地后才闭）。
-
-| 裁决点 | 取值 | 含义 |
-|---|---|---|
-| **D1** 落库形态 | **A · 加 4 列存入参** | `cooling_tower_results` 加 `merkel_t1_c` / `merkel_t2_c` / `merkel_ia_kj_kg` / `merkel_l_g_ratio`（Float · nullable）⇒ 公式**可重算**⇒ 不选 B（塞 `input_json`）不选 C（不落库） |
-| **D2** 手填路径 | **乙 · 先算后填** | 前端必须**先调** `POST /cool-tower/merkel` 算出来 ⇒ 再带着**结果 + 4 个入参**提交 ⇒ ⇒ ⇒ **服务端重算并比对**（不一致 ⇒ 409）⇒ ⇒ ⇒ 手填值**不再是真相** |
-| **D3** 基准来源 | **甲 · 一起落** | `cooling_tower_results` **与** `psychro_results` **两张表同批**加 `atmosphere_source`（String(16) · nullable · `PROJECT_BEDD` / `STANDARD`）⇒ 与批 Q 的 `atmosphere_pa` **成对**⇒ ⇒ ⇒ 存量行靠**幂等回填脚本**补 |
-
-⇒ ⇒ ⇒ **计划已写** `docs/superpowers/plans/2026-12-09-todo-271-merkel-integral.md`
-⇒ ⇒ ⇒ **落地批次 = 批 S2j**（迁移 `p10_016` · ORM · 落库服务重算 · schema · 回填脚本 · 契约滚 baseline）
-
-⚠️ **连带**：**加列 ⇒ 既有行 `record_hash` 全失效**
-（`compute_record_hash` 遍历**全部**列）⇒ ⇒ ⇒ 回填脚本必须调 `backfill_record_hash`
-⇒ ⇒ ⇒ 且迁移**不得** import app 代码 ⇒ ⇒ ⇒ 回填 = **独立幂等脚本**
-⇒ ⇒ ⇒ 列入 `docs/deploy-prerequisites.md`。
-
-⚠️ **连带**：契约变更 ⇒ ⇒ ⇒ 须滚 `docs/openapi.json` + `openapi-baseline.json`
-+ 前端 `openapi.snapshot.json` + `src/types/api.d.ts`。
-
----
-
 ## 🟡 批 S1（2026-12-09）登记
 
 
@@ -2118,15 +2074,13 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ---
 
-
----
-
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（194 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（195 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-271` | `merkel_integral`（Merkel 积分）**仍无落库路径** ✅ 已闭（2026-12-10 · **批 S2j** · **用户三条裁决** D1=A / D2=乙 / D3=甲）· ① **问题**：批 R 的 `MerkelPage` **只算不落库** ⇒ 结果行的 `merkel_integral` **仍是客户端手填** ⇒ 库里既没有**公式入参**也没有**基准来源** ⇒ 事后没人能答「这行的 KaV/L 是拿哪组入参、哪个基准算出来的」· ② **D1 = A 加 4 列存入参** ⇒ 迁移 `p10_016`（`down_revision = p10_015`）给 `cooling_tower_results` 加 `merkel_t1_c` / `merkel_t2_c` / `merkel_ia_kj_kg` / `merkel_l_g_ratio`（Float · nullable ⇒ 存量行行为不变）⇒ **ORM 同批改**（漂移盲区 bug-137）· ③ **D2 = 乙 先算后填** ⇒ `app/services/cool_tower/cool_tower_persist_service.py::_compute_merkel_value` **服务端重算 + 比对** ⇒ **落库的值 = 服务端重算值**（客户端传值**改不了它**）⇒ 不一致 ⇒ **409 `COOL_TOWER_MERKEL_MISMATCH`**（**一行都不落**）⇒ 入参不成组却有值 ⇒ **422 `COOL_TOWER_MERKEL_INPUTS_INCOMPLETE`**（无法校验 ⇒ 不接受 ⇒ ⇒ ⇒ 「手填路径」被**消解**而不是被禁）· ④ **D3 = 甲 一起落** ⇒ **两张表**同批加 `atmosphere_source`（String(16) · nullable · `PROJECT_BEDD` / `STANDARD`）⇒ 与批 Q 的 `atmosphere_pa` **成对**· ⑤ **连带**：加列 ⇒ **既有行 `record_hash` 全失效** ⇒ ⇒ ⇒ 幂等回填脚本 `scripts/backfill_calc_results_atmosphere_source.py`（只填 NULL + **重算 `record_hash`** + 报告 `merkel_integral_unrecomputable`）⇒ 列入 `docs/deploy-prerequisites.md` ⑦；契约变更 ⇒ 滚 `openapi.json` + `openapi-baseline.json` + 前端 `openapi.snapshot.json` + `src/types/api.d.ts`；ORM 变更 ⇒ 滚 `docs/schema_compact_orm.md`· ⑥ **测试 +26 例**（service 9 · API 3 · 回填 3 · 迁移 11）⇒ 共享常量 `tests/merkel_inputs.py`（4 个入参 + 手算值 `0.9811336675149764` ⇒ 5 个文件用同一组）+ **5 个老测试文件**（手填 `merkel_integral`）**同步改**· ⑦ **变异自证 2 处实测全红**（M1「客户端值获胜」⇒ **9 红** · M2「放行缺入参」⇒ **4 红**）⇒ ⚠️ 走**运行时插件替身**（`-p s2j_mutation_plugin`）⇒ ⇒ ⇒ **零生产源码改动**· ⑧ ⚠️ **已知口径差**（不是缺陷）：存量行的 `merkel_integral` **没有入参 ⇒ 复算不了** ⇒ 只能**保留原值** ⇒ 回填脚本会**报告**这批行数 ⇒ 与批 M / 批 Q 同族 | 2026-12-10 |
 | `TODO-275` | `locks` ×3 端点**不查记录的项目归属** ⇒ ⇒ ⇒ 能锁**别人项目**的记录 ✅ 已闭（2026-12-10 · **批 S2i** · **用户裁决 = 甲「加守卫」**）· ① **裁决**：加归属守卫（查 DB 判归属）⇒ ⇒ ⇒ 连带 **ADR-0048 §① 修订**（「锁判定不查库」**作废** ⇒ 拆成「**归属判定**纯 Redis」+「**准入判定**查库一次」）⇒ ⇒ ⇒ **不是**乙（只改 ADR）⇒ **不是**丙（锁不承担授权职责）· ② **落地**：`app/api/v1/locks.py::_guard_record_ownership`（取记录 ⇒ `check_record_access_or_404` ⇒ **SYSTEM_ADMIN 旁路**）⇒ **碰 Redis 之前**就拒 ⇒ 无权 ⇒ **404**，文案 = `{record_type} not found: {record_id}` ⇒ 与「记录不存在」**逐字同形**（枚举不出存在性）⇒ **三条端点都接**（`renew` 此前**连 session 都不开** ⇒ 补 `Depends(get_db)`）· ③ **断言**：`tests/api/v1/test_locks_guard_s2i.py`（**6** 例 · `strict_client`）—— 含「**无权** vs **不存在**」的 404 **逐字同形**比法（同一个 id 跑两次：先有权、后删行 ⇒ 比 `(code, message)`）· `tests/guard_matrix_s2i_specs.py`（**3** 条 record-scoped 规格）⇒ `S2_COVERED` **106 → 109** · ④ **变异自证**（⚠️ **测试侧观察点** · 零生产源码改动）：把 `check_record_access_or_404` 从审计工具的 `AUTHZ_GUARDS` **登记表**摘掉 ⇒ 三条立刻掉回候选 ⇒ 断言红 ⇒ 证明「有守卫却从没被测过」这个洞**没开**；⚠️ 早期做法（「守卫换 no-op ⇒ 断言红」）**被安全分类器拦** ⇒ 改用**代理（spy）**：**照常执行原守卫**，只记录调用 ⇒ 效果等价而**一个字节的授权语义都没削弱** · ⑤ **连带棘轮**：`REAL_GAP_MAX` **3 → 0**（真缺口归零 · 只许跌）· `CANDIDATE_MAX` **112 → 109**（候选只许跌）· `VERDICT_BASELINE` 115（`locks` ×3 由 `REAL_GAP` 改判 **`RESOLVED`** ⇒ **留痕**）· ⑥ **代价（已写进 ADR）**：每次加 / 续 / 释放锁**多一次 DB 查询**；记录不存在 ⇒ 404；**丢了项目权限的编辑者放不了自己的锁** ⇒ 锁**最长 30 分钟后**自然过期 | 2026-12-10 |
 | `TODO-129` | 物流面**之外**的模块守卫覆盖审计 ✅ 已闭（2026-12-09 · **批 S2h**）· ① 枚举面早全覆盖（329 端点）⇒ ⇒ ⇒ 缺的是「**逐个判** `role_only`/`none` 是不是真缺口」⇒ ⇒ ⇒ ② 建**判据表** `pcs-backend/scripts/guard_candidate_verdicts.py`（**115** 条判定）+ **同步闸** `pcs-backend/scripts/audit_guard_candidates.py`（候选 **112** ⇄ 判定 **115** 必须一致 ⇒ ⇒ ⇒ 不一致 ⇒ ⇒ ⇒ **非零退出** ⇒ ⇒ ⇒ 新端点**不会静默漏判**）⇒ ⇒ ⇒ ③ 判定分布：`NO_GUARD_NEEDED` **98** · `GUARD_IN_SERVICE` **6** · `REAL_GAP` **3** · `FILTERED_LIST` **3** · `DELIBERATE_RELAXED` **2** · `RESOLVED` **3** ⇒ ⇒ ⇒ 要动手的 **7** 条 ⇒ ⇒ ⇒ **修 4**（`restriction/calculate` · `imports/excel/template` · `equip-lib/settle` ⇒ **404 守卫** · `imports/expired` ⇒ **按项目过滤**）⇒ ⇒ ⇒ `locks` ×3 **只登记** `TODO-275`（与 ADR-0048「锁判定不查库」**冲突** ⇒ ⇒ ⇒ **须裁决**）④ 三条**方向各异**的棘轮（`VERDICT_BASELINE=115` 只增 · `REAL_GAP_MAX=3` 只减 · `CANDIDATE_MAX=115` 只减）⑤ 审计工具再补一条盲区（`AUTHZ_GUARDS += check_user_project_access` ⇒ ⇒ ⇒ 守卫端点 **212 → 214** ⇒ ⇒ ⇒ 那 2 条此前**从没有过任何断言** ⇒ ⇒ ⇒ 进 **S2 矩阵**）· ⚠️ 残余盲区（service 层模块**自己的** import 链不追）是**条件性**的 ⇒ ⇒ ⇒ 不影响本条结论· 解法文档 `docs/solutions/testing-issues/candidate-gap-is-not-a-real-gap.md` | 2026-12-09 |
 | `TODO-272` | `POST /cv/calculate` 对**缺省** `SG` / `dP_bar` 抛 `TypeError` ⇒ ⇒ ⇒ **500** ✅ 已闭（2026-12-09 · **批 S2f**）· ① 根因两层：`model_dump()` 把「显式 `null`」与「不传」**都**变 `None` ⇒ `kwargs.get(name, default)` 的 `default` **取不到** ⇒ **必填校验被绕过** ⇒ `None <= 0` ⇒ **TypeError ⇒ 500**；② 端点用 `HTTPException(422, detail={...})` ⇒ 全局 handler 渲染成 `code="HTTP_422"` + **dict 的 repr** ⇒ 修法：引擎新增 **`_num(...)`** 三态取值（缺省/null 有 default ⇒ 回落 default；**`default is None`（=必填）⇒ 抛 `ValueError` ⇒ 422**）· LIQUID 的 `SG`/`dP_bar` 走必填判据（缺省 ⇒ **422**，而不是「用默认值接着算」⇒ 那会算出**物理上无意义**的结果）· `_compute_flash_correction` 的 `float(None)` 一并改走 `_num` · 端点改抛 **`PcsError(code="CV_INVALID_INPUT", status=422)`**（bug-058 先例）· 测试 **+4 例**（缺 `SG` / 缺 `dP_bar` / 显式 `null` 必填 / 显式 `null` 可选 ⇒ 201）⇒ 断言信封 `code` + 消息点名字段 + **不含** `Traceback`/`NoneType` · **同族普查**（新棘轮 `test_compute_endpoints_no_5xx.py`）⇒ 矩阵里**全部纯计算端点**用最小请求体打一遍 ⇒ **无一** ≥500（唯一例外 `POST /report/generate` 的 **503 `REPORT_QUEUE_UNAVAILABLE`** ⇒ 队列未启动 ⇒ 设计如此）· **变异自证 4 处实测全红**（`_num` 回落 default ⇒ 4 红 · 端点不兜 `ValueError` ⇒ 4 红 · 错误码改 `HTTP_422` ⇒ 3 红 · **棘轮关键字表改空 ⇒ 自检 1 红**〔主棘轮仍绿 ⇒ 「一条棘轮可能整体失效而自己不知道」⇒ 自检断言是必须的〕）· ⚠️ 遗留：**`GAS`/`TWO_PHASE` 经 API 不可用** ⇒ 另开 `TODO-274` | 2026-12-09 |

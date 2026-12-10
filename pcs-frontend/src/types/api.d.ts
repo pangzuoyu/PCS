@@ -9045,9 +9045,29 @@ export interface components {
             fan_power_kw?: number | null;
             /**
              * Merkel Integral
-             * @description Merkel 积分值 KaV/L
+             * @description Merkel 积分值 KaV/L（⚠️ **批 S2j · TODO-271** —— 必须与 4 个入参**成组**提交；服务端会**重算**并比对，不一致 ⇒ **409**COOL_TOWER_MERKEL_MISMATCH；入参不成组 ⇒ **422**）
              */
             merkel_integral?: number | null;
+            /**
+             * Merkel T1 C
+             * @description Merkel 入参 t1_c（进水温度 ℃）
+             */
+            merkel_t1_c?: number | null;
+            /**
+             * Merkel T2 C
+             * @description Merkel 入参 t2_c（出水温度 ℃）
+             */
+            merkel_t2_c?: number | null;
+            /**
+             * Merkel Ia Kj Kg
+             * @description Merkel 入参 ia_kj_kg（空气焓 kJ/kg 干空气）
+             */
+            merkel_ia_kj_kg?: number | null;
+            /**
+             * Merkel L G Ratio
+             * @description Merkel 入参 l_g_ratio（水气比 L/G，无量纲）
+             */
+            merkel_l_g_ratio?: number | null;
             /**
              * Data Sheet Json
              * @description PCS-DICT-007 SUP-012 §3 14 子结构 data sheet
@@ -9163,6 +9183,11 @@ export interface components {
              */
             atmosphere_pa?: number | null;
             /**
+             * Atmosphere Source
+             * @description 该行结果的基准大气压来源（批 S2j · TODO-271 —— PROJECT_BEDD / STANDARD；NULL = 存量行未回填）
+             */
+            atmosphere_source?: string | null;
+            /**
              * Tower Type
              * @description 塔型
              */
@@ -9189,9 +9214,29 @@ export interface components {
             fan_power_kw?: number | null;
             /**
              * Merkel Integral
-             * @description Merkel 积分值 KaV/L
+             * @description Merkel 积分值 KaV/L（⚠️ **批 S2j · TODO-271** —— 落库的值 = **服务端重算值**；客户端传值改不了它）
              */
             merkel_integral?: number | null;
+            /**
+             * Merkel T1 C
+             * @description Merkel 入参 t1_c（进水温度 ℃）
+             */
+            merkel_t1_c?: number | null;
+            /**
+             * Merkel T2 C
+             * @description Merkel 入参 t2_c（出水温度 ℃）
+             */
+            merkel_t2_c?: number | null;
+            /**
+             * Merkel Ia Kj Kg
+             * @description Merkel 入参 ia_kj_kg（空气焓 kJ/kg 干空气）
+             */
+            merkel_ia_kj_kg?: number | null;
+            /**
+             * Merkel L G Ratio
+             * @description Merkel 入参 l_g_ratio（水气比 L/G，无量纲）
+             */
+            merkel_l_g_ratio?: number | null;
             /**
              * Data Sheet Json
              * @description PCS-DICT-007 SUP-012 §3 14 子结构 data sheet
@@ -9270,9 +9315,29 @@ export interface components {
             fan_power_kw?: number | null;
             /**
              * Merkel Integral
-             * @description Merkel 积分值 KaV/L
+             * @description Merkel 积分值 KaV/L（⚠️ **批 S2j · TODO-271** —— 服务端**重算**并比对，不一致 ⇒ **409**；改了入参 ⇒ 服务端自动重算）
              */
             merkel_integral?: number | null;
+            /**
+             * Merkel T1 C
+             * @description Merkel 入参 t1_c（进水温度 ℃）
+             */
+            merkel_t1_c?: number | null;
+            /**
+             * Merkel T2 C
+             * @description Merkel 入参 t2_c（出水温度 ℃）
+             */
+            merkel_t2_c?: number | null;
+            /**
+             * Merkel Ia Kj Kg
+             * @description Merkel 入参 ia_kj_kg（空气焓 kJ/kg 干空气）
+             */
+            merkel_ia_kj_kg?: number | null;
+            /**
+             * Merkel L G Ratio
+             * @description Merkel 入参 l_g_ratio（水气比 L/G，无量纲）
+             */
+            merkel_l_g_ratio?: number | null;
             /**
              * Data Sheet Json
              * @description PCS-DICT-007 SUP-012 §3 14 子结构 data sheet
@@ -16616,6 +16681,11 @@ export interface components {
              * @description 该行结果的基准大气压 Pa（批 Q · TODO-269 —— **写入时服务端钉死**；NULL = 存量行未回填 ⇒ 读时回落项目当前基准）
              */
             atmosphere_pa?: number | null;
+            /**
+             * Atmosphere Source
+             * @description 该行结果的基准大气压来源（批 S2j · TODO-271 —— PROJECT_BEDD / STANDARD；NULL = 存量行未回填）
+             */
+            atmosphere_source?: string | null;
             /**
              * Sign Status
              * @description 签审状态 9 态

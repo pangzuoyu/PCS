@@ -140,6 +140,12 @@ export interface CoolingTowerResultCreateRequest {
   makeup_water_m3h?: number | null;                // 补充水量 m³/h（来自 Task 24 water_balance）
   fan_power_kw?: number | null;                    // 风机功率 kW（来自 Task 25 fan_power）
   merkel_integral?: number | null;                 // Merkel 积分值 KaV/L（来自 Task 24 merkel）
+  // ⚠️ **批 S2j · TODO-271**：Merkel 的 **4 个入参**（服务端**重算**并比对 ⇒
+  // ⇒ 「带 merkel_integral 但缺入参」⇒ **422** ⇒ ⇒ ⇒ 两者必须**成组**提交）。
+  merkel_t1_c?: number | null;                     // 入参 t1_c（进水温度 ℃）
+  merkel_t2_c?: number | null;                     // 入参 t2_c（出水温度 ℃）
+  merkel_ia_kj_kg?: number | null;                 // 入参 ia_kj_kg（空气焓 kJ/kg 干空气）
+  merkel_l_g_ratio?: number | null;                // 入参 l_g_ratio（水气比 L/G，无量纲）
   data_sheet_json?: Record<string, unknown> | null;  // PCS-DICT-007 SUP-012 §3 14 子结构 data sheet
   input_json?: Record<string, unknown> | null;     // 入参（业务子结构）
   output_json?: Record<string, unknown> | null;    // 出参（业务子结构）

@@ -55,6 +55,7 @@ from app.schemas.cool_tower import (
 from app.schemas.edit_conflict import BASELINE_FIELDS, ConflictEnvelope
 from app.services.atmosphere import resolve_atmosphere_basis  # 批 N · TODO-267 · 批 R
 from app.services.cool_tower.cool_tower_persist_service import (  # P6-2 Task 25
+    CoolTowerMerkelMismatchError,  # 批 S2j · TODO-271
     CoolTowerPersistInputError,
     save_cool_tower_result,
 )
@@ -339,6 +340,13 @@ async def create_cool_tower_result(
         raise _to_http(
             CorePcsError(code=e.code, message=e.message, status=422)
         ) from e
+    except CoolTowerMerkelMismatchError as e:
+        # ⚠️ **批 S2j · TODO-271**：提交值与服务端重算值不一致 ⇒ ⇒ ⇒ **409**
+        # ⇒ ⇒ ⇒ 不是 422（入参本身合法）⇒ ⇒ ⇒ 是**契约漂移**（前端拿到的
+        # `kav_l` 与服务端现在的算法/基准对不上）⇒ ⇒ ⇒ 必须让调用方看见。
+        raise _to_http(
+            CorePcsError(code=e.code, message=e.message, status=409)
+        ) from e
 
     return CoolTowerResultResponse.model_validate(record, from_attributes=True)
 
@@ -474,6 +482,11 @@ async def update_cool_tower_result(
     except CoolTowerPersistInputError as e:
         raise _to_http(
             CorePcsError(code=e.code, message=e.message, status=422)
+        ) from e
+    except CoolTowerMerkelMismatchError as e:
+        # ⚠️ **批 S2j · TODO-271**：同 create 口径 ⇒ ⇒ ⇒ **409**。
+        raise _to_http(
+            CorePcsError(code=e.code, message=e.message, status=409)
         ) from e
     if record is None:
         raise HTTPException(

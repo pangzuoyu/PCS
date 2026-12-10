@@ -178,7 +178,7 @@ graph LR
 | `services.config_state_machine` | `app.models.config_domain` · `app.models.enums` · `app.services.audit_service` |
 | `services.conflict_resolver` | `app.models.enums` · `app.services.conflict_types` · `app.services.proii_parser` · `app.services.proii_rules` · `app.services.property_completion` |
 | `services.cool_tower` | `app.services.cool_tower` |
-| `services.cool_tower.cool_tower_persist_service` | `app.models.calc` · `app.models.enums` · `app.services.atmosphere` · `app.services.calc_lineage` |
+| `services.cool_tower.cool_tower_persist_service` | `app.models.calc` · `app.models.enums` · `app.services.atmosphere` · `app.services.calc_lineage` · `app.services.cool_tower` |
 | `services.cool_tower.fan_power` | `app.services.exceptions` |
 | `services.cool_tower.heat_aggregator` | `app.models.calc` · `app.models.enums` · `app.services.exceptions` |
 | `services.cool_tower.merkel` | `app.services.exceptions` · `app.services.pressure_unit` |

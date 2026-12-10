@@ -22,6 +22,8 @@ from typing import Any
 
 import pytest
 
+from tests.merkel_inputs import MERKEL_INPUTS, MERKEL_KAV_L
+
 # ============================================================================
 # 1. POST /cool-tower/heat-load-aggregator — 200 / 422 / 401
 # ============================================================================
@@ -189,9 +191,12 @@ def _create_request_body(**overrides: Any) -> dict[str, Any]:
         "water_flow_m3h": 360.0,
         "makeup_water_m3h": 7.2,
         "fan_power_kw": 3.1746,
-        "merkel_integral": 0.9811,
+        "merkel_integral": MERKEL_KAV_L,
+        # ⚠️ **批 S2j · TODO-271**（裁决 D2-乙）：`merkel_integral` **必须**与
+        # 4 个入参**成组**提交 ⇒ ⇒ ⇒ 服务端才能重算 + 校验。
+        **MERKEL_INPUTS,
         "input_json": {"t1_c": 40, "t2_c": 30},
-        "output_json": {"kav_l": 0.9811},
+        "output_json": {"kav_l": MERKEL_KAV_L},
     }
     body.update(overrides)
     return body
@@ -223,7 +228,7 @@ async def test_create_cool_tower_result_endpoint_201(
     # 业务字段 round-trip
     assert data["duty_kw"] == pytest.approx(1500.0)
     assert data["fan_power_kw"] == pytest.approx(3.1746)
-    assert data["merkel_integral"] == pytest.approx(0.9811)
+    assert data["merkel_integral"] == pytest.approx(MERKEL_KAV_L)
     assert data["input_json"] == {"t1_c": 40, "t2_c": 30}
 
 

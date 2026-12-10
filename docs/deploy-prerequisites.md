@@ -176,6 +176,37 @@ uv run python scripts/backfill_calc_results_atmosphere_pa.py              # 真�
 
 ---
 
+## ⑦ 补齐存量**计算结果行**的基准来源（批 S2j · TODO-271 · **幂等**）
+
+```bash
+cd pcs-backend
+uv run python scripts/backfill_calc_results_atmosphere_source.py --dry-run   # 先看要补齐多少行
+uv run python scripts/backfill_calc_results_atmosphere_source.py              # 真跑（幂等 ⇒ 可重复）
+```
+
+**为什么必须跑**：迁移 `p10_016` 给 `psychro_results` / `cooling_tower_results`
+**同批**加列（`atmosphere_source` 可空 · 取值 `PROJECT_BEDD` / `STANDARD`）
+⇒ ⇒ ⇒ **存量行**的列是 `NULL` ⇒ ⇒ ⇒ 事后答不出「这行算的是项目 BEDD
+还是标准回落」⇒ ⇒ ⇒ 本脚本按**各项目当前**的 BEDD 气压来源补齐。
+
+⚠️⚠️ **本脚本还会重算两表的 `record_hash`** ⇒ ⇒ ⇒ 因为
+`compute_record_hash` 遍历**全部**列 ⇒ ⇒ ⇒ **加列**（`p10_016` 加了 5 列）
+⇒ ⇒ ⇒ 存量行的哈希载荷变了 ⇒ ⇒ ⇒ 不重算 ⇒ ⇒ ⇒ 首次 STALE_RESOLVED 会
+**误报** `hash_changed` ⇒ ⇒ ⇒ **必须跑**（脚本里已含这一步）。
+
+⚠️⚠️ **存量行的 `merkel_integral` 复算不了** ⇒ ⇒ ⇒ 存量行**没有 Merkel
+入参**（那 4 列是批 S2j 才加的）⇒ ⇒ ⇒ 只能**保留原值**
+⇒ ⇒ ⇒ 脚本会**报告**这批行数（`merkel_integral_unrecomputable`）
+⇒ ⇒ ⇒ 这是**已知的口径差**（与批 M / 批 Q 同族）⇒ ⇒ ⇒ **不是缺陷**。
+
+⚠️ **回填不在迁移里**（迁移**不能** import app 代码）⇒ ⇒ ⇒ 必须
+**每个环境各跑一次**。
+
+⚠️ 脚本**只处理 `atmosphere_source IS NULL` 的行**；`record_hash` 重算本身幂等
+⇒ ⇒ ⇒ **重复跑无害**。
+
+---
+
 ## 附 · 监控栈（P10-C · T1d）
 
 ```bash

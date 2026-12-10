@@ -4,6 +4,86 @@
 
 ---
 
+## [批 S2j] — `merkel_integral` 的**落库口径**（TODO-271 · **用户三条裁决** D1=A / D2=乙 / D3=甲）· 2026-12-10
+
+### 范围
+
+批 R 新增的 `MerkelPage` **只算不落库** ⇒ ⇒ ⇒ 冷却塔结果行的
+`merkel_integral` **仍是客户端手填** ⇒ ⇒ ⇒ 库里既没有**公式入参**，
+也没有**生效基准来源** ⇒ ⇒ ⇒ 事后没人能答
+「这一行的 KaV/L 是拿哪组入参、哪个基准算出来的」。
+
+**用户裁决（2026-12-10）**：
+
+| 裁决点 | 取值 | 落地 |
+|---|---|---|
+| **D1** 落库形态 | **A · 加 4 列存入参** | `cooling_tower_results` 加 `merkel_t1_c` / `merkel_t2_c` / `merkel_ia_kj_kg` / `merkel_l_g_ratio`（Float · nullable）|
+| **D2** 手填路径 | **乙 · 先算后填** | 服务端**重算 + 比对**（不一致 ⇒ **409** `COOL_TOWER_MERKEL_MISMATCH`；入参不成组却有值 ⇒ **422** `COOL_TOWER_MERKEL_INPUTS_INCOMPLETE`）|
+| **D3** 基准来源 | **甲 · 一起落** | `cooling_tower_results` **与** `psychro_results` **两张表同批**加 `atmosphere_source`（String(16) · nullable · `PROJECT_BEDD` / `STANDARD`）|
+
+⇒ ⇒ ⇒ **落库的值 = 服务端重算值** ⇒ ⇒ ⇒ **客户端传值改不了它**。
+
+### ⚠️ 对外可见的行为变化（**有** —— 落库路径收紧）
+
+| 场景 | 之前 | 之后 |
+|---|---|---|
+| `POST /cool-tower/results` 带 `merkel_integral` **且**带 4 个入参 | **直接落客户端的值** | 服务端**重算** ⇒ 落库的是**服务端值**；客户端值只用于**比对** ⇒ 不一致 ⇒ **409**（**一行都不落**）|
+| `POST /cool-tower/results` 带 `merkel_integral` **但缺**入参 | 直接落客户端的值 | **422** `COOL_TOWER_MERKEL_INPUTS_INCOMPLETE`（无法校验 ⇒ 不接受 ⇒ ⇒ ⇒ 等于回到「客户端手填」）|
+| `PATCH /cool-tower/results/{id}` 改 4 个入参之一 | 落旧值 | **重算**（行里的值与入参自洽）|
+| `PATCH` 传冲突的 `merkel_integral` | 直接落 | **409**（同上）|
+| `GET /cool-tower/results/{id}` | 不透出基准来源 | 透出 `atmosphere_source` + 4 个入参 + `atmosphere_source`（psychro 同）|
+
+⚠️ **手填路径不是被「禁掉」而是被「消解」** ⇒ ⇒ ⇒ 落库的值永远来自
+`app/services/cool_tower/merkel.py::calc_merkel_kav_l` ⇒ ⇒ ⇒
+**行自带入参 ⇒ 事后可复算 ⇒ 审计链不断**。
+
+### 落库链路
+
+1. **迁移 `p10_016`**（`down_revision = p10_015`）⇒ **两张表各加 `atmosphere_source`**
+   + `cooling_tower_results` 加 4 个入参列 ⇒ ⇒ ⇒ 全部 `nullable=True`
+   ⇒ ⇒ ⇒ 存量行行为不变；列注释与 ORM `comment=` **逐字一致**（`alembic check`
+   **不比注释** ⇒ ⇒ ⇒ 自写棘轮比对）。
+2. **ORM 同批改**（漂移盲区 · bug-137）⇒ `app/models/calc.py`。
+3. **服务端重算**：`app/services/cool_tower/cool_tower_persist_service.py`
+   ⇒ `_compute_merkel_value` ⇒ **先算后写**（409/422 时**一行都不落**）。
+4. **`atmosphere_source` 落库**：`app/services/atmosphere.py::resolve_atmosphere_basis`
+   ⇒ 两张表的写入路径都带（psychro + cool tower）。
+5. **契约**：请求/响应 schema 各加字段 ⇒ ⇒ ⇒ 滚 `openapi.json` +
+   `openapi-baseline.json` + 前端 `openapi.snapshot.json` + `src/types/api.d.ts`。
+6. **回填脚本** `scripts/backfill_calc_results_atmosphere_source.py`（**幂等**）
+   ⇒ 只填 `atmosphere_source IS NULL` ⇒ ⇒ ⇒ **并重算 `record_hash`**
+   （加列 ⇒ 哈希载荷变 ⇒ 不重算会误报 `hash_changed`）⇒ ⇒ ⇒
+   列入 `docs/deploy-prerequisites.md` ⑦。
+
+### ⚠️ 已知口径差（**不是缺陷**）
+
+存量行的 `merkel_integral` **没有入参** ⇒ ⇒ ⇒ **复算不了** ⇒ ⇒ ⇒
+只能**保留原值** ⇒ ⇒ ⇒ 回填脚本会**报告**这批行数
+（`merkel_integral_unrecomputable`）⇒ ⇒ ⇒ 与批 M / 批 Q 同族。
+
+### 测试
+
+- 新文件 `tests/services/cool_tower/test_cool_tower_merkel_persist_s2j.py`（9 例 ·
+  含「**409 之后不该落库**」的断言）；
+- 新文件 `tests/api/v1/test_cool_tower_merkel_api_s2j.py`（3 例 · 钉**错误码**）；
+- 新文件 `tests/services/test_calc_results_atmosphere_source.py`（3 例 · 回填口径 + 幂等）；
+- 新文件 `tests/alembic/test_p10_016_merkel_inputs_atmosphere_source.py`（11 例 ·
+  **运行时**钉住迁移 + **列注释逐字比对**）；
+- **共享常量** `tests/merkel_inputs.py`（4 个入参 + 手算值
+  `0.9811336675149764`）⇒ ⇒ ⇒ 5 个测试文件用**同一组** ⇒ ⇒ ⇒ 改一处不漏。
+- ⚠️ **5 个老测试文件同步改**（裁决 D2-乙 的 422 闸 ⇒ 「带值缺入参」不再被放行
+  ⇒ ⇒ ⇒ 老用例里**手填** `merkel_integral` 的地方必须**补齐 4 个入参**）：
+  `tests/api/v1/test_cool_tower_api.py` · `tests/api/v1/test_edit_conflict.py`
+  · `tests/api/v1/test_record_edits_endpoint.py`
+  · `tests/services/cool_tower/test_cool_tower_persist_service.py`
+  · `tests/services/test_calc_results_atmosphere_pa.py`（**走 HTTP API** 的那条
+  ⇒ ⇒ ⇒ 头几轮只补了走 service 的 ⇒ ⇒ ⇒ **默认车道**才把它照出来）。
+- **变异自证**：把**服务端的重算函数**换成哨兵值 ⇒ ⇒ ⇒ 落库值跟着变
+  ⇒ ⇒ ⇒ 证明落库值**来自服务端计算路径** ⇒ ⇒ ⇒ 而**不是**客户端传值
+  ⇒ ⇒ ⇒ **零生产源码削弱**（只动**计算函数**，不碰任何授权控制）。
+
+---
+
 ## [批 S2i] — `locks` ×3 的**记录归属守卫**（TODO-275 · **用户裁决 = 甲「加守卫」）· 2026-12-10
 
 ### 范围

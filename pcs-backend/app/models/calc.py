@@ -1032,6 +1032,28 @@ class CoolingTowerResult(TaggedRecordMixin, RecordMixin, Base):
     atmosphere_pa: Mapped[float | None] = mapped_column(
         Float, comment="该行结果的基准大气压 Pa（写入时钉死）"
     )
+    # ⚠️ **批 S2j · TODO-271**：本行结果的**基准来源**（用户裁决 D3-甲）
+    # ⇒ ⇒ ⇒ 与 `atmosphere_pa` **成对** ⇒ ⇒ ⇒ 事后能答「这行算的是
+    # 项目 BEDD 还是标准回落」（批 Q 只钉了**值**、没钉**来源** ⇒ 半截口径）。
+    atmosphere_source: Mapped[str | None] = mapped_column(
+        String(16), comment="该行结果的基准大气压来源（PROJECT_BEDD / STANDARD）"
+    )
+    # ⚠️ **批 S2j · TODO-271**：**Merkel 的 4 个入参**（用户裁决 D1-A）
+    # ⇒ ⇒ ⇒ 落库 ⇒ ⇒ ⇒ 服务端可**重算 + 校验** `merkel_integral`
+    # ⇒ ⇒ ⇒ 行**自解释**（事后能复算这个 KaV/L）。
+    # ⚠️ **可空** ⇒ ⇒ ⇒ NULL = 存量行（**没有「入参」这个事实** ⇒ 不编造历史）。
+    merkel_t1_c: Mapped[float | None] = mapped_column(
+        Float, comment="Merkel 入参 t1_c（进水温度 ℃）"
+    )
+    merkel_t2_c: Mapped[float | None] = mapped_column(
+        Float, comment="Merkel 入参 t2_c（出水温度 ℃）"
+    )
+    merkel_ia_kj_kg: Mapped[float | None] = mapped_column(
+        Float, comment="Merkel 入参 ia_kj_kg（空气焓 kJ/kg 干空气）"
+    )
+    merkel_l_g_ratio: Mapped[float | None] = mapped_column(
+        Float, comment="Merkel 入参 l_g_ratio（水气比 L/G，无量纲）"
+    )
     # 结果（5 平铺字段 + SUP-012 §3）
     duty_kw: Mapped[float | None] = mapped_column(Float, comment="kW")
     water_flow_m3h: Mapped[float | None] = mapped_column(Float, comment="m³/h")
@@ -1094,6 +1116,12 @@ class PsychroResult(TaggedRecordMixin, RecordMixin, Base):
     # 「项目当前基准」（见 `app/services/atmosphere.py`）。
     atmosphere_pa: Mapped[float | None] = mapped_column(
         Float, comment="该行结果的基准大气压 Pa（写入时钉死）"
+    )
+    # ⚠️ **批 S2j · TODO-271**：本行结果的**基准来源**（用户裁决 D3-甲）
+    # ⇒ ⇒ ⇒ 与 `atmosphere_pa` **成对** ⇒ ⇒ ⇒ 事后能答「这行算的是
+    # 项目 BEDD 还是标准回落」（批 Q 只钉了**值**、没钉**来源** ⇒ 半截口径）。
+    atmosphere_source: Mapped[str | None] = mapped_column(
+        String(16), comment="该行结果的基准大气压来源（PROJECT_BEDD / STANDARD）"
     )
     # 结果（6 calc_type 各自的 result float + cooling_coil 双轨）
     humidity_ratio_kg_kg: Mapped[float | None] = mapped_column(Float, comment="kg/kg")

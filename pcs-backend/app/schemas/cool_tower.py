@@ -291,7 +291,22 @@ class CoolTowerResultCreateRequest(BaseModel):
     makeup_water_m3h: float | None = Field(None, description="补充水量 m³/h")
     fan_power_kw: float | None = Field(None, description="风机功率 kW")
     merkel_integral: float | None = Field(
-        None, description="Merkel 积分值 KaV/L"
+        None,
+        description=(
+            "Merkel 积分值 KaV/L（⚠️ **批 S2j · TODO-271** —— 必须与 4 个入参"
+            "**成组**提交；服务端会**重算**并比对，不一致 ⇒ **409**"
+            "COOL_TOWER_MERKEL_MISMATCH；入参不成组 ⇒ **422**）"
+        ),
+    )
+    # ⚠️ **批 S2j · TODO-271**（用户裁决 D1-A）：Merkel 的 4 个**入参**
+    # ⇒ ⇒ ⇒ 落库 ⇒ ⇒ ⇒ 服务端可**重算 + 校验** ⇒ ⇒ ⇒ 行**自解释**。
+    merkel_t1_c: float | None = Field(None, description="Merkel 入参 t1_c（进水温度 ℃）")
+    merkel_t2_c: float | None = Field(None, description="Merkel 入参 t2_c（出水温度 ℃）")
+    merkel_ia_kj_kg: float | None = Field(
+        None, description="Merkel 入参 ia_kj_kg（空气焓 kJ/kg 干空气）"
+    )
+    merkel_l_g_ratio: float | None = Field(
+        None, description="Merkel 入参 l_g_ratio（水气比 L/G，无量纲）"
     )
     data_sheet_json: dict | None = Field(
         None, description="PCS-DICT-007 SUP-012 §3 14 子结构 data sheet"
@@ -315,7 +330,20 @@ class CoolTowerResultUpdateRequest(EditBaselineMixin):
     makeup_water_m3h: float | None = Field(None, description="补充水量 m³/h")
     fan_power_kw: float | None = Field(None, description="风机功率 kW")
     merkel_integral: float | None = Field(
-        None, description="Merkel 积分值 KaV/L"
+        None,
+        description=(
+            "Merkel 积分值 KaV/L（⚠️ **批 S2j · TODO-271** —— 服务端**重算**并"
+            "比对，不一致 ⇒ **409**；改了入参 ⇒ 服务端自动重算）"
+        ),
+    )
+    # ⚠️ **批 S2j · TODO-271**：Merkel 的 4 个**入参**（PATCH 改了 ⇒ 重算）。
+    merkel_t1_c: float | None = Field(None, description="Merkel 入参 t1_c（进水温度 ℃）")
+    merkel_t2_c: float | None = Field(None, description="Merkel 入参 t2_c（出水温度 ℃）")
+    merkel_ia_kj_kg: float | None = Field(
+        None, description="Merkel 入参 ia_kj_kg（空气焓 kJ/kg 干空气）"
+    )
+    merkel_l_g_ratio: float | None = Field(
+        None, description="Merkel 入参 l_g_ratio（水气比 L/G，无量纲）"
     )
     data_sheet_json: dict | None = Field(
         None, description="PCS-DICT-007 SUP-012 §3 14 子结构 data sheet"
@@ -357,6 +385,13 @@ class CoolTowerResultResponse(BaseModel):
             "NULL = 存量行未回填 ⇒ 读时回落项目当前基准）"
         ),
     )
+    atmosphere_source: str | None = Field(
+        None,
+        description=(
+            "该行结果的基准大气压来源（批 S2j · TODO-271 —— PROJECT_BEDD / "
+            "STANDARD；NULL = 存量行未回填）"
+        ),
+    )
     # 10 业务字段
     tower_type: str | None = Field(None, description="塔型")
     duty_kw: float | None = Field(None, description="热负荷 kW")
@@ -364,7 +399,20 @@ class CoolTowerResultResponse(BaseModel):
     makeup_water_m3h: float | None = Field(None, description="补充水量 m³/h")
     fan_power_kw: float | None = Field(None, description="风机功率 kW")
     merkel_integral: float | None = Field(
-        None, description="Merkel 积分值 KaV/L"
+        None,
+        description=(
+            "Merkel 积分值 KaV/L（⚠️ **批 S2j · TODO-271** —— 落库的值 = "
+            "**服务端重算值**；客户端传值改不了它）"
+        ),
+    )
+    # ⚠️ **批 S2j · TODO-271**：Merkel 的 4 个**入参**（行自解释 ⇒ 可复算）。
+    merkel_t1_c: float | None = Field(None, description="Merkel 入参 t1_c（进水温度 ℃）")
+    merkel_t2_c: float | None = Field(None, description="Merkel 入参 t2_c（出水温度 ℃）")
+    merkel_ia_kj_kg: float | None = Field(
+        None, description="Merkel 入参 ia_kj_kg（空气焓 kJ/kg 干空气）"
+    )
+    merkel_l_g_ratio: float | None = Field(
+        None, description="Merkel 入参 l_g_ratio（水气比 L/G，无量纲）"
     )
     data_sheet_json: dict | None = Field(
         None, description="PCS-DICT-007 SUP-012 §3 14 子结构 data sheet"
