@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 193 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 194 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（56 条）⇒ ⇒ **已关闭**的 193 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（55 条）⇒ ⇒ **已关闭**的 194 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -82,7 +82,6 @@
 | `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈44k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈20k token |
 | `TODO-271` | 🟡 | `merkel_integral`（Merkel 积分）**仍无落库路径** |
 | `TODO-274` | 🟡 | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段） |
-| `TODO-275` | 🟡 | `locks` ×3 端点**不查记录的项目归属** ⇒ ⇒ ⇒ 能锁**别人项目**的记录 |
 
 
 
@@ -2066,7 +2065,28 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
    （服务端解析 · 客户端传值忽略）；
 ③ 把手填路径改成「先算后填」或直接禁用手填（**需裁决**）。
 
-**归属**：**待用户裁决**（本条**只登记**，不动手）
+**归属**：**已裁决**（用户 · 2026-12-10）⇒ ⇒ ⇒ **计划已批准** ⇒ ⇒ ⇒ **下一批 S2j 落地**
+
+#### 📌 2026-12-10 · **用户三条裁决**（D1 / D2 / D3）
+
+⚠️ **本条**仍**开着**（计划已批准 ⇒ ⇒ ⇒ 落地 = 批 S2j ⇒ ⇒ ⇒ 落地后才闭）。
+
+| 裁决点 | 取值 | 含义 |
+|---|---|---|
+| **D1** 落库形态 | **A · 加 4 列存入参** | `cooling_tower_results` 加 `merkel_t1_c` / `merkel_t2_c` / `merkel_ia_kj_kg` / `merkel_l_g_ratio`（Float · nullable）⇒ 公式**可重算**⇒ 不选 B（塞 `input_json`）不选 C（不落库） |
+| **D2** 手填路径 | **乙 · 先算后填** | 前端必须**先调** `POST /cool-tower/merkel` 算出来 ⇒ 再带着**结果 + 4 个入参**提交 ⇒ ⇒ ⇒ **服务端重算并比对**（不一致 ⇒ 409）⇒ ⇒ ⇒ 手填值**不再是真相** |
+| **D3** 基准来源 | **甲 · 一起落** | `cooling_tower_results` **与** `psychro_results` **两张表同批**加 `atmosphere_source`（String(16) · nullable · `PROJECT_BEDD` / `STANDARD`）⇒ 与批 Q 的 `atmosphere_pa` **成对**⇒ ⇒ ⇒ 存量行靠**幂等回填脚本**补 |
+
+⇒ ⇒ ⇒ **计划已写** `docs/superpowers/plans/2026-12-09-todo-271-merkel-integral.md`
+⇒ ⇒ ⇒ **落地批次 = 批 S2j**（迁移 `p10_016` · ORM · 落库服务重算 · schema · 回填脚本 · 契约滚 baseline）
+
+⚠️ **连带**：**加列 ⇒ 既有行 `record_hash` 全失效**
+（`compute_record_hash` 遍历**全部**列）⇒ ⇒ ⇒ 回填脚本必须调 `backfill_record_hash`
+⇒ ⇒ ⇒ 且迁移**不得** import app 代码 ⇒ ⇒ ⇒ 回填 = **独立幂等脚本**
+⇒ ⇒ ⇒ 列入 `docs/deploy-prerequisites.md`。
+
+⚠️ **连带**：契约变更 ⇒ ⇒ ⇒ 须滚 `docs/openapi.json` + `openapi-baseline.json`
++ 前端 `openapi.snapshot.json` + `src/types/api.d.ts`。
 
 ---
 
@@ -2098,63 +2118,16 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ---
 
-### TODO-275: `locks` ×3 端点**不查记录的项目归属** ⇒ ⇒ ⇒ 能锁**别人项目**的记录 🟡
-
-**来源**：2026-12-09 · **批 S2h**（TODO-129 后半 · 候选逐个判定）。
-
-**现状（实测）**：`POST /locks/{record_type}/{record_id}/acquire|renew|release`
-三个端点（`app/api/v1/locks.py`）只做两件事：
-
-1. `require_roles(...)` —— 判**角色**；
-2. `_require_editable_record_type(record_type)` —— 查**内存里的能力表**
-   （`app/services/edit_guard.py::TABLE_CAPABILITIES`）⇒ 校验 `record_type`
-   是注册表键，**不是**表名。
-
-⇒ ⇒ ⇒ **从不查这条记录属于哪个项目** ⇒ ⇒ ⇒ 任何过了角色校验的用户
-都能对**别人项目**的记录**加锁 / 续锁 / 释放**。
-
-**为什么 Redis 层自己判不了**：锁的 key 是
-`edit:{record_type}:{record_id}`（ADR-0048 §①）⇒ ⇒ ⇒ **没有项目维度**
-⇒ ⇒ ⇒ 判定时**无处可判** ⇒ ⇒ ⇒ 要判归属**只能查 DB**。
-
-**影响**：
-
-- ADR-0048 §④ 明写「编辑锁是 UX 层的互斥」⇒ ⇒ ⇒ 锁错项目 ⇒ 受害方
-  被迫只读 ⇒ ⇒ ⇒ **可当拒绝服务用**；
-- `renew` / `release` 能**踢掉**别人正持有的锁 ⇒ ⇒ ⇒ 受害方的编辑现场
-  被中途打断。
-
-⚠️ **为什么本批不动（与 ADR-0048 冲突 ⇒ 须裁决）**：ADR-0048 §① 把锁定位成
-**纯 Redis 的租约**、§⑤ 把 Redis 层定位成「**体验层**」而 DB 层才是
-「**正确性层**」且只在**保存路径**兜底 ⇒ ⇒ ⇒ **在 acquire/renew 时加一次
-DB 归属查询 = 让锁判定依赖 DB** ⇒ ⇒ ⇒ **与 ADR-0048 的分层形状冲突**
-⇒ ⇒ ⇒ 须**产品/架构裁决**，不是实现细节。
-
-**候选（供裁决，本批**不动手**）**：
-
-- **甲** —— 加归属守卫（读记录 ⇒ `project_id` ⇒ 归项目守卫）⇒ 与 ADR 分层冲突；
-- **乙** —— **改 ADR**（承认锁判定**可只读** DB 的归属元数据，
-  判定主体仍是 Redis）⇒ ADR 与实现同步改；
-- **丙** —— **不动**（锁不承担授权职责；真正的越权在**保存路径**由
-  `record_hash` / `edit_guard` 兜住 ⇒ ⇒ ⇒ 锁层不承担 ⇒ ⇒ ⇒ 但
-  「锁别人项目的记录」这件事**仍然发生** ⇒ ⇒ ⇒ 需在文档里说清）。
-
-⚠️ **连带**：候选裁决表（`pcs-backend/scripts/guard_candidate_verdicts.py`）
-里这 3 条是 **`REAL_GAP`** ⇒ ⇒ ⇒ 棘轮 `REAL_GAP_MAX = 3`
-（`pcs-backend/tests/scripts/test_audit_guard_candidates.py`）**恰好等于这 3 条**
-⇒ ⇒ ⇒ 若将来修了 ⇒ ⇒ ⇒ **必须把 `REAL_GAP_MAX` 降到 0** ⇒ ⇒ ⇒
-否则棘轮**看不出**「真缺口没了」。
-
-**归属**：**待裁决**（本条**只登记**，不动手）
 
 ---
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（193 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（194 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-275` | `locks` ×3 端点**不查记录的项目归属** ⇒ ⇒ ⇒ 能锁**别人项目**的记录 ✅ 已闭（2026-12-10 · **批 S2i** · **用户裁决 = 甲「加守卫」**）· ① **裁决**：加归属守卫（查 DB 判归属）⇒ ⇒ ⇒ 连带 **ADR-0048 §① 修订**（「锁判定不查库」**作废** ⇒ 拆成「**归属判定**纯 Redis」+「**准入判定**查库一次」）⇒ ⇒ ⇒ **不是**乙（只改 ADR）⇒ **不是**丙（锁不承担授权职责）· ② **落地**：`app/api/v1/locks.py::_guard_record_ownership`（取记录 ⇒ `check_record_access_or_404` ⇒ **SYSTEM_ADMIN 旁路**）⇒ **碰 Redis 之前**就拒 ⇒ 无权 ⇒ **404**，文案 = `{record_type} not found: {record_id}` ⇒ 与「记录不存在」**逐字同形**（枚举不出存在性）⇒ **三条端点都接**（`renew` 此前**连 session 都不开** ⇒ 补 `Depends(get_db)`）· ③ **断言**：`tests/api/v1/test_locks_guard_s2i.py`（**6** 例 · `strict_client`）—— 含「**无权** vs **不存在**」的 404 **逐字同形**比法（同一个 id 跑两次：先有权、后删行 ⇒ 比 `(code, message)`）· `tests/guard_matrix_s2i_specs.py`（**3** 条 record-scoped 规格）⇒ `S2_COVERED` **106 → 109** · ④ **变异自证**（⚠️ **测试侧观察点** · 零生产源码改动）：把 `check_record_access_or_404` 从审计工具的 `AUTHZ_GUARDS` **登记表**摘掉 ⇒ 三条立刻掉回候选 ⇒ 断言红 ⇒ 证明「有守卫却从没被测过」这个洞**没开**；⚠️ 早期做法（「守卫换 no-op ⇒ 断言红」）**被安全分类器拦** ⇒ 改用**代理（spy）**：**照常执行原守卫**，只记录调用 ⇒ 效果等价而**一个字节的授权语义都没削弱** · ⑤ **连带棘轮**：`REAL_GAP_MAX` **3 → 0**（真缺口归零 · 只许跌）· `CANDIDATE_MAX` **112 → 109**（候选只许跌）· `VERDICT_BASELINE` 115（`locks` ×3 由 `REAL_GAP` 改判 **`RESOLVED`** ⇒ **留痕**）· ⑥ **代价（已写进 ADR）**：每次加 / 续 / 释放锁**多一次 DB 查询**；记录不存在 ⇒ 404；**丢了项目权限的编辑者放不了自己的锁** ⇒ 锁**最长 30 分钟后**自然过期 | 2026-12-10 |
 | `TODO-129` | 物流面**之外**的模块守卫覆盖审计 ✅ 已闭（2026-12-09 · **批 S2h**）· ① 枚举面早全覆盖（329 端点）⇒ ⇒ ⇒ 缺的是「**逐个判** `role_only`/`none` 是不是真缺口」⇒ ⇒ ⇒ ② 建**判据表** `pcs-backend/scripts/guard_candidate_verdicts.py`（**115** 条判定）+ **同步闸** `pcs-backend/scripts/audit_guard_candidates.py`（候选 **112** ⇄ 判定 **115** 必须一致 ⇒ ⇒ ⇒ 不一致 ⇒ ⇒ ⇒ **非零退出** ⇒ ⇒ ⇒ 新端点**不会静默漏判**）⇒ ⇒ ⇒ ③ 判定分布：`NO_GUARD_NEEDED` **98** · `GUARD_IN_SERVICE` **6** · `REAL_GAP` **3** · `FILTERED_LIST` **3** · `DELIBERATE_RELAXED` **2** · `RESOLVED` **3** ⇒ ⇒ ⇒ 要动手的 **7** 条 ⇒ ⇒ ⇒ **修 4**（`restriction/calculate` · `imports/excel/template` · `equip-lib/settle` ⇒ **404 守卫** · `imports/expired` ⇒ **按项目过滤**）⇒ ⇒ ⇒ `locks` ×3 **只登记** `TODO-275`（与 ADR-0048「锁判定不查库」**冲突** ⇒ ⇒ ⇒ **须裁决**）④ 三条**方向各异**的棘轮（`VERDICT_BASELINE=115` 只增 · `REAL_GAP_MAX=3` 只减 · `CANDIDATE_MAX=115` 只减）⑤ 审计工具再补一条盲区（`AUTHZ_GUARDS += check_user_project_access` ⇒ ⇒ ⇒ 守卫端点 **212 → 214** ⇒ ⇒ ⇒ 那 2 条此前**从没有过任何断言** ⇒ ⇒ ⇒ 进 **S2 矩阵**）· ⚠️ 残余盲区（service 层模块**自己的** import 链不追）是**条件性**的 ⇒ ⇒ ⇒ 不影响本条结论· 解法文档 `docs/solutions/testing-issues/candidate-gap-is-not-a-real-gap.md` | 2026-12-09 |
 | `TODO-272` | `POST /cv/calculate` 对**缺省** `SG` / `dP_bar` 抛 `TypeError` ⇒ ⇒ ⇒ **500** ✅ 已闭（2026-12-09 · **批 S2f**）· ① 根因两层：`model_dump()` 把「显式 `null`」与「不传」**都**变 `None` ⇒ `kwargs.get(name, default)` 的 `default` **取不到** ⇒ **必填校验被绕过** ⇒ `None <= 0` ⇒ **TypeError ⇒ 500**；② 端点用 `HTTPException(422, detail={...})` ⇒ 全局 handler 渲染成 `code="HTTP_422"` + **dict 的 repr** ⇒ 修法：引擎新增 **`_num(...)`** 三态取值（缺省/null 有 default ⇒ 回落 default；**`default is None`（=必填）⇒ 抛 `ValueError` ⇒ 422**）· LIQUID 的 `SG`/`dP_bar` 走必填判据（缺省 ⇒ **422**，而不是「用默认值接着算」⇒ 那会算出**物理上无意义**的结果）· `_compute_flash_correction` 的 `float(None)` 一并改走 `_num` · 端点改抛 **`PcsError(code="CV_INVALID_INPUT", status=422)`**（bug-058 先例）· 测试 **+4 例**（缺 `SG` / 缺 `dP_bar` / 显式 `null` 必填 / 显式 `null` 可选 ⇒ 201）⇒ 断言信封 `code` + 消息点名字段 + **不含** `Traceback`/`NoneType` · **同族普查**（新棘轮 `test_compute_endpoints_no_5xx.py`）⇒ 矩阵里**全部纯计算端点**用最小请求体打一遍 ⇒ **无一** ≥500（唯一例外 `POST /report/generate` 的 **503 `REPORT_QUEUE_UNAVAILABLE`** ⇒ 队列未启动 ⇒ 设计如此）· **变异自证 4 处实测全红**（`_num` 回落 default ⇒ 4 红 · 端点不兜 `ValueError` ⇒ 4 红 · 错误码改 `HTTP_422` ⇒ 3 红 · **棘轮关键字表改空 ⇒ 自检 1 红**〔主棘轮仍绿 ⇒ 「一条棘轮可能整体失效而自己不知道」⇒ 自检断言是必须的〕）· ⚠️ 遗留：**`GAS`/`TWO_PHASE` 经 API 不可用** ⇒ 另开 `TODO-274` | 2026-12-09 |
 | `TODO-273` | 审计工具**看不见跨模块 service 层的守卫** ⇒ ⇒ ⇒ **有守卫却从没被测过**（守卫删掉也照样绿）⇒ ⇒ ⇒ ✅ 已闭（2026-12-09 · **批 S2g**）⇒ ⇒ ⇒ ① **三条盲区**（各自独立）：A `AUTHZ_GUARDS` **不认 `has_project_access`**（**服务层谓词** · 回 bool ⇒ 抛 404 是调用方的活 ⇒ 但「判了归属」成立）· B 跨模块解析**只认 `app.api.v1.*`** ⇒ 服务层整片看不见 · B2 工具只有「**模块级函数表**」⇒ `DefinitionService.publish` / `.reject` 这类**类方法**不在表里 ② **白名单从「按包前缀」改成「按模块自己的路径」** ⇒ ⇒ ⇒ 认错人不再可能 ⇒ ⇒ ⇒ 老理由（免得碰巧同名配对）失效 ⇒ ⇒ ⇒ 服务层可安全纳入 ③ **新增「形状二」**（`_class_method_map` + `_instance_method_calls` ⇒ 只认 `Cls(...).m()` 与「局部变量被赋成 `Cls(...)`」）⇒ ⇒ ⇒ 别的接收者（`db` / `session`）一律不认 ④ ⚠️ **「常量摆设」** —— `CROSS_MODULE_PACKAGES` **从未被读**（`_imported_helpers` 里硬编码两条前缀）⇒ ⇒ ⇒ **变异自证抓到**（改窄白名单 ⇒ **一条测试都没红**）⇒ ⇒ ⇒ 把它接上 ⇒ ⇒ ⇒ 同一条变异**立刻红三条** ⇒ ⇒ ⇒ **教训：新增的「配置项」必须有一条只依赖它的用例** ⑤ **守卫端点 186 → 212（+26）** ⇒ S1 **106 → 108**（+2 · `report-builder` 的 `POST/PUT definitions` 请求体带 `project_id` ⇒ S1 通用机制免费覆盖）· S2 已覆盖 **79 → 103**（+24 · 5 族：streams 14 · state-points 3 · lineage 3 · report-builder 2 · batch 2）⇒ ⇒ ⇒ 那 26 条此前「有守卫却从没被测过」⇒ ⇒ ⇒ **全部**有真断言 ⑥ **三族断言形状**（别混成一种）：抛 **404**（streams / state-points / lineage / report-builder）· **失败项 + 207**（`streams/batch-submit`）· **失败项 + 200**（`equipment-list/bulk-sync` ⇒ 码字段 `error_code` · id 嵌在 `entry.source_record_id`）⇒ ⇒ ⇒ **批量端点的守卫不抛 404** ⇒ ⇒ ⇒ 「无权 ⇒ 404」在它身上**恒假** ⇒ ⇒ ⇒ 另开 `mode="batch"` ⑦ **变异自证 4 处实测全红**（删 `has_project_access` ⇒ 3 红 · 改窄服务层白名单 ⇒ 3 红 · 清空类方法表 ⇒ 3 红 · 删一条 S2G 规格 ⇒ `test_s2_covered_never_shrinks` 红）⑧ ⚠️ **残余盲区**（归 **TODO-129** 逐个判候选时一并处理）：① service 层模块**自己**的 import 链不追 · ② **SQL 可见性子句**型守卫看不见（真实形状 `report_builder.py::obsolete_definition` ⇒ `visible_clause(...)` ⇒ 工具判 `role_only` ⇒ **假阴性** ⇒ 但那个端点**有**守卫）· **解法文档**：`docs/solutions/testing-issues/audit-tool-blind-spot-service-layer-guard.md` | 2026-12-09 |
