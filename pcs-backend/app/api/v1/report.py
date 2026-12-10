@@ -41,7 +41,10 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1._guard import check_project_access_or_404
+from app.api.v1._guard import (
+    authorized_project_ids,
+    check_project_access_or_404,
+)
 from app.api.v1.config import _Actor, current_actor
 from app.core.config import get_settings
 from app.db.session import get_db
@@ -341,41 +344,64 @@ async def list_styles(db: DbDep, actor: ActorDep,
             )
         )
     rows = (await db.execute(stmt)).scalars().all()
+    # ⚠️ **一次**拿全授权集合（`authorized_project_ids`）⇒ ⇒ ⇒ 逐行判定
+    # ⇒ ⇒ ⇒ **不打 DB** ⇒ ⇒ ⇒ 没有 N+1 ⇒ ⇒ ⇒ 收紧读面**零性能代价**。
+    # ⚠️ `None` = SYSTEM_ADMIN（全局 bypass ⇒ 不限项目）。
+    allowed = await authorized_project_ids(db, actor)
     visible = [r for r in rows
-               if _style_readable(r, actor_roles=actor.roles, user_id=actor.user_id)]
+               if _style_readable(r, actor_roles=actor.roles,
+                                  allowed_projects=allowed)]
     return ReportStyleListResponse(
         items=[_summary(r) for r in visible], total=len(visible))
 
 
 @router.get("/styles/{style_id}", response_model=ReportStyleSummary)
 async def get_style(style_id: uuid.UUID, db: DbDep, actor: ActorDep):
-    """取单条样式。⚠️ 修复：原先无权限检查（IDOR）。
+    """取单条样式。
 
-    凭 style_id 就能读别人的项目级样式 —— 与写入面的两档判定对齐。
+    ⚠️ **批 S2m 收紧**（用户裁决 2026-12-10 · TODO-128 收尾）：
+    原先项目级样式「**登录即可读**」（IDOR）⇒ ⇒ ⇒ 凭 style_id 就能读
+    别人的字体/版式 ⇒ ⇒ ⇒ 现在按**写入面同一套**判定。
+
+    - **项目级** ⇒ 无权 ⇒ **404**，且与「样式不存在」**逐字同形**
+      （`not_found_code` + `not_found_message` 都传给守卫 ⇒ 守卫照抄）
+      ⇒ ⇒ ⇒ 枚举不出样式是否存在；
+    - **公司级** ⇒ 仅 `SYSTEM_ADMIN` ⇒ 否则 **403**
+      （公司级是**全局**作用域 ⇒ 403 不泄漏任何存在性）。
     """
     row = await StyleService(db).get(style_id=style_id)
     if row is None:
         raise PcsError("样式不存在",
                        code="REPORT_STYLE_NOT_FOUND", status=404)
-    if not _style_readable(row, actor_roles=actor.roles, user_id=actor.user_id):
-        # 403 而非 404：调用方要区分「没权限」与「不存在」—— 这里
-        # 回 404 会让「你无权」看起来像「样式没了」，用户会去建一条新的。
-        # 项目级无权的情形仍由 guard 走 404（不泄漏项目存在性）。
-        raise PcsError("无权读取该样式",
-                       code="REPORT_STYLE_FORBIDDEN", status=403)
+    if row.project_id is None:
+        if "SYSTEM_ADMIN" not in actor.roles:
+            raise PcsError("无权读取该样式",
+                           code="REPORT_STYLE_FORBIDDEN", status=403)
+        return _summary(row)
+    await check_project_access_or_404(
+        db, user_id=actor.user_id, project_id=row.project_id,
+        actor_roles=actor.roles,
+        not_found_code="REPORT_STYLE_NOT_FOUND",
+        not_found_message="样式不存在")
     return _summary(row)
 
 
-def _style_readable(row, *, actor_roles: list[str], user_id) -> bool:
-    """读面判定：公司标准要 ADMIN，项目级放行（写入时再查项目权限）。
+def _style_readable(row, *, actor_roles: list[str],
+                    allowed_projects: set[uuid.UUID] | None) -> bool:
+    """读面判定：公司标准要 ADMIN，项目级要**项目成员**。
 
-    与写入面**不完全对称**是刻意的：写项目级要查 `UserProject`（要打 DB），
-    读列表却对每一行都查一次是 N+1。这里放宽到「登录即可读项目级」，
-    真正敏感的是公司标准 —— 那一条卡死在 ADMIN 上。
+    ⚠️ **批 S2m 收紧**（原先：项目级一律放行 ⇒ ⇒ ⇒ 跨项目读样式）。
+    ⇒ ⇒ ⇒ 「逐行查 `UserProject` = N+1」这个理由**已不成立**
+    ⇒ ⇒ ⇒ `allowed_projects` 由 `authorized_project_ids` **一次**查出来
+    ⇒ ⇒ ⇒ 本函数**纯内存** ⇒ ⇒ ⇒ 收紧**零**性能代价。
+
+    ⚠️ `allowed_projects is None` ⇒ SYSTEM_ADMIN（全局 bypass）⇒ 不限。
     """
     if row.project_id is None:
         return "SYSTEM_ADMIN" in actor_roles
-    return True
+    if allowed_projects is None:
+        return True
+    return row.project_id in allowed_projects
 
 
 def _summary(row: ReportStyleRow) -> ReportStyleSummary:

@@ -128,7 +128,14 @@ class ReportStyleCreate(BaseModel):
 
     report_type: str = Field(max_length=64)
     project_id: uuid.UUID | None = None
-    style: StylePatch = Field(default_factory=dict)
+    # ⚠️ **必须是 `StylePatch` 而不是 `dict`**（批 S2m 实测的真 500）：
+    # pydantic **不校验** `default_factory` 的产物 ⇒ `default_factory=dict`
+    # ⇒ ⇒ ⇒ 缺 `style` 时 `body.style` 是**裸 dict** ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ `body.style.model_dump(exclude_unset=True)` ⇒ `AttributeError`
+    # ⇒ ⇒ ⇒ 端点 500（缺字段这种最普通的请求就炸）。
+    # ⚠️ 用 `lambda` 是因为 `StylePatch` 定义在**本类之后** ⇒ 直接写
+    # `default_factory=StylePatch` 会在类体里就 NameError。
+    style: StylePatch = Field(default_factory=lambda: StylePatch())
 
 
 class StylePatch(BaseModel):
@@ -175,7 +182,9 @@ class ReportStyleRevise(BaseModel):
 
     model_config = {"extra": "forbid"}
 
-    style: StylePatch = Field(default_factory=dict)
+    # ⚠️ 同 `ReportStyleCreate`：`default_factory=dict` ⇒ 缺 `style` 时
+    # ⇒ ⇒ ⇒ `body.style` 是裸 dict ⇒ ⇒ ⇒ 端点 500（批 S2m 实测）。
+    style: StylePatch = Field(default_factory=lambda: StylePatch())
 
 
 ReportStyleCreate.model_rebuild()
