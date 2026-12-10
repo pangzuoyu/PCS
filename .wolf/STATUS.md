@@ -4,7 +4,7 @@
 > = **TODO-271 闭**：`merkel_integral` 的**落库口径**（**用户三条裁决** D1=A 加 4 列 /
 > D2=乙 先算后填 / D3=甲 一起落）⇒ ⇒ ⇒ **落库的值 = 服务端重算值**（客户端传值改不了它）
 > ⇒ ⇒ ⇒ 迁移 `p10_016` ⇒ **两张表**加 `atmosphere_source` + `cooling_tower_results` 加 4 个入参列
-> ⇒ ⇒ ⇒ 台账还开 **54** 条 · 已关闭 **195** 条 · ⚠️ **待 push = 11 个 commit**
+> ⇒ ⇒ ⇒ 台账还开 **54** 条 · 已关闭 **195** 条 · ⚠️ **待 push = 12 个 commit**
 > ⇒ ⇒ ⇒ 本文件 ~2k token；**规则类知识在 `.wolf/cerebrum.md`**（按主题查，别通读）。
 
 ---
@@ -42,13 +42,13 @@
 4. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人。
    ⚠️ **上线前置新增第 ⑦ 项**：存量计算结果行的 `atmosphere_source` 回填（幂等）。
 5. ⚠️ **ADR ↔ 棘轮会漂移**（批 F 登记 · 仍未做）⇒ 流程：**先改棘轮让它红** ⇒ 再改实现 ⇒ 最后更新 ADR。
-6. ⏭ **push 需另行授权**（⚠️ **实测 11 个 commit** 待 push ⇒ ⇒ ⇒ **动手前先量**）。
+6. ⏭ **push 需另行授权**（⚠️ **实测 12 个 commit** 待 push ⇒ ⇒ ⇒ **动手前先量**）。
 
 ---
 
 ## Context
 
-- 分支 `main` · 上游 `origin/main` = **`5b67198f`**（批 S2d docs）⇒ ⇒ ⇒ **待 push = 11 个**。
+- 分支 `main` · 上游 `origin/main` = **`5b67198f`**（批 S2d docs）⇒ ⇒ ⇒ **待 push = 12 个**。
 - ⚠️ `uv run pytest` **必须在 `pcs-backend/` 下跑**（仓库根 ⇒ conda py3.13 ⇒ `INTERNALERROR`）；`check_openapi_payload_coverage.py` 同理（它 `import app`）⇒ ⚠️ 那个脚本**退出码恒 0** ⇒ 别用退出码判它成功；`check_migration_idempotency.py` 在 **`pcs-backend/scripts/`**（不在仓库根）；`scan_image_vulns.py` / `check_sast.py` 在**仓库根** `scripts/`；**`alembic` 走 `uv run python`**。
 - ⚠️ **后台跑测试要 `dangerouslyDisableSandbox: true`** ⇒ 否则**进程被沙箱杀掉**（输出 0 字节、看着像没跑）⇒ ⇒ ⇒ 后台跑长车道（默认车道 ≈18 分钟）必须带这个参数。
 - ⚠️ **跑任何一条车道时不要并发别的 CPU 任务**（批 S2j 实踩**两次假红**：并发 3 个 pytest ⇒ PG 车道 ws 接收超时；并发前端 vitest ⇒ 默认车道 `test_export_perf_budget` 超预算）⇒ ⇒ ⇒ **失败的是墙钟型断言 ⇒ 先怀疑争用**；**值型断言 ⇒ 那是真缺陷** ⇒ ⇒ ⇒ **假红必须独占复跑**才能下结论。
