@@ -32,11 +32,15 @@ import {
 import { mockHeatDetail, mockHeatWeightResult } from '../../src/mocks/heat';
 import { seedChecklist } from '../../src/mocks/seed/workspaces';
 import { seedStreams } from '../../src/mocks/seed/streams';
+// ⚠️ **批 S2l · TODO-276**：契约声明 uuid 的字段（`state_point_id` /
+//    `stream_id` / `record_id` …）⇒ 一律用**常量** ⇒ 改值只改一处。
+import { STREAM_101, STREAM_102, STATE_POINT_1 } from '../../src/mocks/seed/ids';
 
 const openapiPath = resolve(__dirname, '../../openapi.snapshot.json');
 const openapi = JSON.parse(readFileSync(openapiPath, 'utf8'));
 
 const ajv = new Ajv({ strict: false, allErrors: true });
+ajv.addFormat("uuid", /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/);
 
 function resolveRef(root: unknown, ref: string): unknown {
   return ref
@@ -138,7 +142,7 @@ describe('mock ↔ 契约 · lineage', () => {
     expectContract(
       '/api/v1/lineage/{record_type}/{record_id}/graph',
       'get',
-      buildLineageGraph('streams', 's-1'),
+      buildLineageGraph('streams', STREAM_102),
     );
   });
 });
@@ -190,7 +194,7 @@ describe('mock ↔ 契约 · streams（记录面）', () => {
 
   it('GET /api/v1/streams/{stream_id}/properties ⇒ 契约的裸 object', () => {
     expectContract('/api/v1/streams/{stream_id}/properties', 'get', {
-      stream_id: 's-1',
+      stream_id: STREAM_101,
       user_provided: { molecular_weight: 28.01 },
       calculated: { molecular_weight: 28.0 },
       effective: { molecular_weight: 28.01 },
@@ -205,7 +209,7 @@ describe('mock ↔ 契约 · streams（记录面）', () => {
   });
 
   it('GET /api/v1/streams/{stream_id}/review-log ⇒ ReviewLogItem[]', () => {
-    expectContract('/api/v1/streams/{stream_id}/review-log', 'get', buildReviewLog('s-1'));
+    expectContract('/api/v1/streams/{stream_id}/review-log', 'get', buildReviewLog(STREAM_102));
   });
 
   it('GET /api/v1/streams/{stream_id}/state-points ⇒ **具名** StreamStatePointResponse[]', () => {
@@ -213,8 +217,8 @@ describe('mock ↔ 契约 · streams（记录面）', () => {
     //    object」升级成「**逐字段**对得上」（少一个必填字段 ⇒ ⇒ 红）。
     expectContract('/api/v1/streams/{stream_id}/state-points', 'get', [
       {
-        state_point_id: 'sp-mock-1',
-        stream_id: 's-1',
+        state_point_id: STATE_POINT_1,
+        stream_id: STREAM_101,
         state_label: '设计工况',
         case_type: 'NORMAL',
         temp: 25,
@@ -240,7 +244,7 @@ describe('mock ↔ 契约 · streams（记录面）', () => {
 
   it('POST /api/v1/streams/{stream_id}/submit ⇒ 契约的裸 object', () => {
     expectContract('/api/v1/streams/{stream_id}/submit', 'post', {
-      stream_id: 's-new-mock',
+      stream_id: STREAM_101,
       sign_status: 'IN_APPROVAL',
     });
   });

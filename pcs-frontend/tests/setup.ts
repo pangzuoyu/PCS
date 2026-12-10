@@ -2,6 +2,8 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 
+import { resetMockStores } from '../src/mocks/store';
+
 // antd Table / Row / Col use matchMedia for responsive breakpoints;
 // jsdom lacks it. Provide a minimal stub.
 Object.defineProperty(window, 'matchMedia', {
@@ -32,4 +34,11 @@ window.getComputedStyle = vi.fn((elt: Element, pseudoElt?: string | null) => {
   }
 }) as typeof window.getComputedStyle;
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  // ⚠️ **批 S2l · TODO-277**：mock 的内存 store 每个用例都要复位 ⇒ ⇒ ⇒
+  //    否则「上一个用例 POST 进去的行」会漏进下一个用例的 GET 结果。
+  // ⚠️ vitest **每个测试文件独立模块实例** ⇒ ⇒ ⇒ 文件之间本来就隔离
+  //    ⇒ ⇒ ⇒ 只需要**文件内**复位 ⇒ ⇒ ⇒ 这里就够。
+  resetMockStores();
+});

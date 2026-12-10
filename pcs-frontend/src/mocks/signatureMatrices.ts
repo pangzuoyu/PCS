@@ -22,11 +22,11 @@ import type { components } from '../types/api';
 type SignatureMatrix = components['schemas']['SignatureMatrixResponse'];
 type MatrixStepInput = components['schemas']['MatrixStepInput'];
 
-const PROJECT_ID = '00000000-0000-0000-0000-000000000001';
+import { MATRIX_1, MATRIX_2, PROJECT_ID, newMockUuid } from './seed/ids';
 
 export const seedSignatureMatrices: SignatureMatrix[] = [
   {
-    matrix_id: 'm-1',
+    matrix_id: MATRIX_1,
     matrix_name: '变更单 3 级矩阵',
     module: 'CHANGE_NOTICE',
     doc_type: 'CHANGE_NOTICE',
@@ -41,7 +41,7 @@ export const seedSignatureMatrices: SignatureMatrix[] = [
     updated_at: '2026-10-26T00:00:00Z',
   },
   {
-    matrix_id: 'm-2',
+    matrix_id: MATRIX_2,
     matrix_name: '计算书 2 级矩阵',
     module: 'RECORD',
     doc_type: 'CALCULATION_BOOK',
@@ -57,7 +57,7 @@ export const seedSignatureMatrices: SignatureMatrix[] = [
 ];
 
 /** 项目 × 模块 → 矩阵（换绑 = 改同一行）。 */
-const bindings = new Map<string, string>([[`${PROJECT_ID}:RECORD`, 'm-2']]);
+const bindings = new Map<string, string>([[`${PROJECT_ID}:RECORD`, MATRIX_2]]);
 
 /**
  * 给项目绑一份 RECORD 矩阵（建项目时用）。
@@ -66,7 +66,7 @@ const bindings = new Map<string, string>([[`${PROJECT_ID}:RECORD`, 'm-2']]);
  *    ⇒ 建完项目**当场就能送审** ⇒ mock 得跟上一致，否则 dev 里新建的项目
  *    送不了审（前端「矩阵未绑 ⇒ 送审禁用」的闸会把它挡住）。
  */
-export function bindRecordMatrix(projectId: string, matrixId = 'm-2'): void {
+export function bindRecordMatrix(projectId: string, matrixId = MATRIX_2): void {
   bindings.set(`${projectId}:RECORD`, matrixId);
 }
 
@@ -118,7 +118,7 @@ export const signatureMatrixHandlers = [
       );
     }
     const created: SignatureMatrix = {
-      matrix_id: `m-${counter++}`,
+      matrix_id: newMockUuid('0005', counter++),
       matrix_name: body.matrix_name,
       module: body.module,
       doc_type: body.doc_type,
