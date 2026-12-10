@@ -20,6 +20,9 @@ import { signatureMatrixHandlers } from '../../src/mocks/signatureMatrices';
 import { metaSeed } from '../../src/mocks/seed/meta';
 import { seedDeliverables } from '../../src/mocks/seed/deliverables';
 import { seedDeliverableSnapshot } from '../../src/mocks/seed/signFlow';
+// ⚠️ **批 S2l · TODO-276**：mock 的默认版本 id 已是 **uuid** ⇒ 请求体里也得
+//    传 uuid（契约的 `SignStepRequest.version_id` = `format: uuid`）⇒ 真库才不 422。
+import { DELIVERABLE_2, RECORD_1, VERSION_2 } from '../../src/mocks/seed/ids';
 
 type ProgressResponse = {
   sections: {
@@ -45,7 +48,7 @@ const server = setupServer(...signFlowHandlers, ...devOnlyMockHandlers, ...signa
 
 async function postSignStep(body: unknown): Promise<{ status: number; data: Record<string, unknown> }> {
   try {
-    const r = await api.post('/deliverables/d-2/sign-step', body);
+    const r = await api.post(`/deliverables/${DELIVERABLE_2}/sign-step`, body);
     return { status: r.status, data: r.data as Record<string, unknown> };
   } catch (err) {
     const e = err as { response?: { status: number; data: Record<string, unknown> } };
@@ -54,7 +57,7 @@ async function postSignStep(body: unknown): Promise<{ status: number; data: Reco
 }
 
 async function getProgress(): Promise<ProgressResponse> {
-  const r = await api.get('/deliverables/d-2/progress');
+  const r = await api.get(`/deliverables/${DELIVERABLE_2}/progress`);
   return r.data as ProgressResponse;
 }
 
@@ -74,7 +77,7 @@ describe('mock 保真度 —— 签署流程', () => {
 
   it('⚠️ sign-step **真的改状态** ⇒ 之后 progress 显示这一步已完成', async () => {
     const res = await postSignStep({
-      version_id: 'v-2',
+      version_id: VERSION_2,
       step_index: 1,
       decision: 'SIGN',
     });
@@ -90,8 +93,8 @@ describe('mock 保真度 —— 签署流程', () => {
   });
 
   it('⚠️ 签完**最后一步** ⇒ 交付物 sign_status = APPROVED', async () => {
-    await postSignStep({ version_id: 'v-2', step_index: 1, decision: 'SIGN' });
-    const res = await postSignStep({ version_id: 'v-2', step_index: 2, decision: 'SIGN' });
+    await postSignStep({ version_id: VERSION_2, step_index: 1, decision: 'SIGN' });
+    const res = await postSignStep({ version_id: VERSION_2, step_index: 2, decision: 'SIGN' });
     expect(res.status).toBe(200);
     // ⚠️ 最后一步 SIGN ⇒ APPROVED（后端 `sign_step` 同口径）
     expect(res.data['deliverable_sign_status']).toBe('APPROVED');
@@ -103,7 +106,7 @@ describe('mock 保真度 —— 签署流程', () => {
 
   it('⚠️ **越步签** ⇒ 409（后端 409 SIGN_STEP_OUT_OF_ORDER）', async () => {
     // ⚠️ 矩阵的职责分离：复核人不能在设计人没签时先签复核。
-    const res = await postSignStep({ version_id: 'v-2', step_index: 2, decision: 'SIGN' });
+    const res = await postSignStep({ version_id: VERSION_2, step_index: 2, decision: 'SIGN' });
     expect(res.status).toBe(409);
     expect(res.data['code']).toBe('SIGN_STEP_OUT_OF_ORDER');
   });
@@ -112,7 +115,7 @@ describe('mock 保真度 —— 签署流程', () => {
     // ⚠️ 后端读的是**版本快照里冻结的矩阵步骤**（_steps_for_version）⇒ mock
     //    同源（seedDeliverableSnapshot.signature_summary_json.steps，两步均
     //    can_skip=false）⇒ dev 里「跳过」分支与生产同响。
-    const r = await postSignStep({ version_id: 'v-2', step_index: 1, decision: 'SKIP' });
+    const r = await postSignStep({ version_id: VERSION_2, step_index: 1, decision: 'SKIP' });
     expect(r.status).toBe(409);
     expect(r.data['code']).toBe('SIGN_STEP_SKIP_FORBIDDEN');
     // 状态不得被改
@@ -122,7 +125,7 @@ describe('mock 保真度 —— 签署流程', () => {
 
   it('⚠️ **退回** ⇒ 交付物回 DRAFT（ADR-0008）', async () => {
     const res = await postSignStep({
-      version_id: 'v-2',
+      version_id: VERSION_2,
       step_index: 1,
       decision: 'RETURN',
       reason: '数据不对',
@@ -221,10 +224,10 @@ describe('mock 保真度 —— 编辑审计分页', () => {
   });
 
   it('⚠️ `/records/:module/:record_id/edits` mock **认 limit / offset**（TODO-097）', async () => {
-    const first = await api.get('/records/cooling_tower_result/r-1/edits', {
+    const first = await api.get(`/records/cooling_tower_result/${RECORD_1}/edits`, {
       params: { limit: 1, offset: 0 },
     });
-    const second = await api.get('/records/cooling_tower_result/r-1/edits', {
+    const second = await api.get(`/records/cooling_tower_result/${RECORD_1}/edits`, {
       params: { limit: 1, offset: 1 },
     });
 

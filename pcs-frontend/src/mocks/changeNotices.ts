@@ -41,7 +41,10 @@ const openNotices = new Map<string, ChangeNoticeOpenResponse>();
  */
 const closedNotices = new Map<string, ChangeNoticeOpenResponse>();
 
-const PROJECT_ID = '00000000-0000-0000-0000-000000000001';
+import { MATRIX_1, PROJECT_ID, newMockUuid } from './seed/ids';
+
+/** 运行期新建的变更单 id（契约里这些字段都是 `format: uuid`）。 */
+let noticeCounter = 1;
 
 function isAuthed(request: Request): boolean {
   return request.headers.get('Authorization') !== null;
@@ -168,17 +171,21 @@ export const changeNoticeHandlers = [
       );
     }
     const body = (await request.json()) as { change_type: string; reason: string };
+    const noticeDeliverableId = newMockUuid('000e', noticeCounter++);
     const notice: ChangeNoticeResponse = {
-      deliverable_id: `cn-${recordId}`,
-      version_id: `cnv-${recordId}`,
-      workflow_id: `cn-${recordId}`,
-      matrix_id: 'm-1',
+      // ⚠️ **契约要求 uuid**（`ChangeNoticeResponse` 的四个 id 字段都是
+      //    `format: uuid`）⇒ ⇒ ⇒ 运行期生成也必须合规（此前是 `cn-${recordId}`）。
+      deliverable_id: noticeDeliverableId,
+      version_id: newMockUuid('000f', noticeCounter++),
+      // ⚠️ 后端口径：`workflow_id` = 变更单自己的 `deliverable_id`。
+      workflow_id: noticeDeliverableId,
+      matrix_id: MATRIX_1,
       project_id: PROJECT_ID,
       doc_no: `CN-${recordId.slice(0, 8).toUpperCase()}`,
       title: `${recordType} 变更单`,
       sign_status: 'PENDING',
       detail: {
-        detail_id: `cnd-${recordId}`,
+        detail_id: newMockUuid('0010', noticeCounter++),
         change_type: body.change_type,
         reason: body.reason,
         triggered_by: 'MANUAL',

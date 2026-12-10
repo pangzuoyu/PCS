@@ -12,9 +12,17 @@ import type { LineageNode, LineageEdge } from '../../components/common/LineageGr
 import type { ChangeSource, AffectedRecord } from '../../components/common/ChangeImpactPanel';
 import type { UiSchemaResponse } from '../../components/common/SchemaForm';
 
+import {
+  STREAM_101,
+  STREAM_102,
+  STREAM_103,
+  STREAM_104,
+  STREAM_105,
+} from './ids';
+
 export const seedStreams: Stream[] = [
   {
-    stream_id: 's-101',
+    stream_id: STREAM_101,
     // ⚠️ **被引用数**（P9B-4 · TODO-108）：口径 = 下游物流数 + 闪蒸结果数
     //    （**不含**状态点 —— 它是物流自己的子表）。0 ⇒ 前端显示「—」。
     reference_count: 2,
@@ -41,7 +49,7 @@ export const seedStreams: Stream[] = [
     updated_at: '2026-09-15T08:30:00Z',
   },
   {
-    stream_id: 's-102',
+    stream_id: STREAM_102,
     // ⚠️ **被引用数**（P9B-4 · TODO-108）：口径 = 下游物流数 + 闪蒸结果数
     //    （**不含**状态点 —— 它是物流自己的子表）。0 ⇒ 前端显示「—」。
     reference_count: 0,
@@ -65,7 +73,7 @@ export const seedStreams: Stream[] = [
     updated_at: '2026-09-16T03:15:00Z',
   },
   {
-    stream_id: 's-103',
+    stream_id: STREAM_103,
     // ⚠️ **被引用数**（P9B-4 · TODO-108）：口径 = 下游物流数 + 闪蒸结果数
     //    （**不含**状态点 —— 它是物流自己的子表）。0 ⇒ 前端显示「—」。
     reference_count: 1,
@@ -89,7 +97,7 @@ export const seedStreams: Stream[] = [
     updated_at: '2026-09-16T02:50:00Z',
   },
   {
-    stream_id: 's-104',
+    stream_id: STREAM_104,
     // ⚠️ **被引用数**（P9B-4 · TODO-108）：口径 = 下游物流数 + 闪蒸结果数
     //    （**不含**状态点 —— 它是物流自己的子表）。0 ⇒ 前端显示「—」。
     reference_count: 0,
@@ -112,7 +120,7 @@ export const seedStreams: Stream[] = [
     updated_at: '2026-09-14T16:20:00Z',
   },
   {
-    stream_id: 's-105',
+    stream_id: STREAM_105,
     // ⚠️ **被引用数**（P9B-4 · TODO-108）：口径 = 下游物流数 + 闪蒸结果数
     //    （**不含**状态点 —— 它是物流自己的子表）。0 ⇒ 前端显示「—」。
     reference_count: 3,
@@ -167,19 +175,19 @@ export const seedConflicts: Conflict[] = [
 ];
 
 /** 数据血缘：居中节点 + 上下游 */
-export const seedLineageCenter = 's-101';
+export const seedLineageCenter = STREAM_101;
 export const seedLineageNodes: LineageNode[] = [
-  { id: 's-101', kind: 'stream', label: 'S-101 进料' },
-  { id: 's-102', kind: 'stream', label: 'S-102 塔顶' },
-  { id: 's-103', kind: 'stream', label: 'S-103 塔釜' },
+  { id: STREAM_101, kind: 'stream', label: 'S-101 进料' },
+  { id: STREAM_102, kind: 'stream', label: 'S-102 塔顶' },
+  { id: STREAM_103, kind: 'stream', label: 'S-103 塔釜' },
   { id: 'e-t-201', kind: 'equipment', label: 'T-201 塔' },
   { id: 'assumed-pressure', kind: 'assumed', label: '压力（假设）', is_assumed: true },
 ];
 export const seedLineageEdges: LineageEdge[] = [
-  { source: 's-101', target: 'e-t-201', kind: 'reference' },
-  { source: 'e-t-201', target: 's-102', kind: 'calculation' },
-  { source: 'e-t-201', target: 's-103', kind: 'calculation' },
-  { source: 'assumed-pressure', target: 's-101', kind: 'manual_override', hash_mismatch: true },
+  { source: STREAM_101, target: 'e-t-201', kind: 'reference' },
+  { source: 'e-t-201', target: STREAM_102, kind: 'calculation' },
+  { source: 'e-t-201', target: STREAM_103, kind: 'calculation' },
+  { source: 'assumed-pressure', target: STREAM_101, kind: 'manual_override', hash_mismatch: true },
 ];
 
 /** 变更影响：S-101 流量变更触发 3 条重算 */

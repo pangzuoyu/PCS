@@ -16,6 +16,19 @@ type RecordEdits = components['schemas']['RecordEditsResponse'];
 type CommentList = components['schemas']['CommentListResponse'];
 type AdminUser = components['schemas']['AdminUserOut'];
 
+import {
+  AUDIT_1,
+  COMMENT_1,
+  DELIVERABLE_2,
+  MATRIX_2,
+  PROGRESS_1,
+  PROGRESS_2,
+  RECORD_1,
+  USER_ALICE,
+  USER_BOB,
+  VERSION_2,
+} from './ids';
+
 
 /**
  * 交付物的**聚合**进度（TODO-065 · R-13）。
@@ -25,11 +38,11 @@ type AdminUser = components['schemas']['AdminUserOut'];
  * ⚠️ **没有 CHANGE_NOTICE 段**（R-13）—— 变更单本身就是交付物。
  */
 export const seedDeliverableProgress: DeliverableProgress = {
-  deliverable_id: 'd-2',
+  deliverable_id: DELIVERABLE_2,
   sections: [
     {
       workflow_type: 'SIGN',
-      workflow_id: 'v-2',
+      workflow_id: VERSION_2,
       available: true,
       reason: null,
       // ⚠️ **第 1 步是当前该签的那一步**（IN_PROGRESS）——
@@ -44,17 +57,17 @@ export const seedDeliverableProgress: DeliverableProgress = {
       failed: 0,
       items: [
         {
-          progress_id: 'p-1',
+          progress_id: PROGRESS_1,
           step_order: 1,
           step_role: 'CHECKER',
           step_status: 'IN_PROGRESS',
           started_at: '2026-10-20T10:00:00Z',
           completed_at: null,
-          assignee: 'bob',
+          assignee: USER_BOB,
           result_hash: null,
         },
         {
-          progress_id: 'p-2',
+          progress_id: PROGRESS_2,
           step_order: 2,
           step_role: 'REVIEWER',
           step_status: 'PENDING',
@@ -70,7 +83,7 @@ export const seedDeliverableProgress: DeliverableProgress = {
       //    workflow_id = **交付物 id** ⇒ 永远可解析）⇒ 「尚未签发版本，无签署
       //    流程」是 **SIGN 段**（且只在**没有版本**时）的不可用原因 ⇒ 挂错段了。
       workflow_type: 'CUSTOMER_APPROVAL_PROXY',
-      workflow_id: 'd-2',
+      workflow_id: DELIVERABLE_2,
       available: true,
       reason: null,
       total: 0,
@@ -86,13 +99,13 @@ export const seedDeliverableProgress: DeliverableProgress = {
 
 /** 交付物动作时间线（数据源 = 审计，**不是**观测层）。 */
 export const seedDeliverableActions: DeliverableActions = {
-  deliverable_id: 'd-2',
+  deliverable_id: DELIVERABLE_2,
   items: [
     {
       action: 'DELIVERABLE_ISSUED',
       resource_type: 'deliverable',
-      resource_id: 'd-2',
-      actor_user_id: 'alice',
+      resource_id: DELIVERABLE_2,
+      actor_user_id: USER_ALICE,
       detail_json: '{"rev":"2","version_purpose":"ISSUED_FOR_CONSTRUCTION"}',
       created_at: '2026-10-20T10:00:00Z',
     },
@@ -102,7 +115,7 @@ export const seedDeliverableActions: DeliverableActions = {
 
 /** 版本快照（**含冻结的签署步骤** —— 前端算「下一步」就靠它）。 */
 export const seedDeliverableSnapshot: DeliverableSnapshot = {
-  deliverable_id: 'd-2',
+  deliverable_id: DELIVERABLE_2,
   rev: 'B',
   version_purpose: 'ISSUED_FOR_CONSTRUCTION',
   version_description: '第 2 版',
@@ -110,7 +123,7 @@ export const seedDeliverableSnapshot: DeliverableSnapshot = {
   sign_status: 'PENDING',
   record_snapshot_json: { record_count: 0 },
   signature_summary_json: {
-    matrix_id: 'm-2',
+    matrix_id: MATRIX_2,
     steps: [
       {
         step_order: 1,
@@ -135,13 +148,13 @@ export const seedDeliverableSnapshot: DeliverableSnapshot = {
 /** 记录编辑历史（TODO-066 · 按项目守卫的读端点）。 */
 export const seedRecordEdits: RecordEdits = {
   record_type: 'cooling_tower_result',
-  record_id: 'r-1',
+  record_id: RECORD_1,
   items: [
     {
-      audit_id: 'a-1',
+      audit_id: AUDIT_1,
       changed_fields: ['duty_kw'],
       overwrote_stale_baseline: false,
-      user_id: 'alice',
+      user_id: USER_ALICE,
       occurred_at: '2026-10-20T10:00:00Z',
     },
   ],
@@ -152,11 +165,11 @@ export const seedRecordEdits: RecordEdits = {
 export const seedRecordComments: CommentList = {
   items: [
     {
-      comment_id: 'c-1',
+      comment_id: COMMENT_1,
       record_type: 'cooling_tower_result',
-      record_id: 'r-1',
+      record_id: RECORD_1,
       body: '冷却水量取 50 m3/h 是否含补水？',
-      author_id: 'bob',
+      author_id: USER_BOB,
       created_at: '2026-10-20T11:00:00Z',
     },
   ],
@@ -166,7 +179,7 @@ export const seedRecordComments: CommentList = {
 /** ADMIN 用户列表（P9A-ADM-001）。 */
 export const seedAdminUsers: AdminUser[] = [
   {
-    user_id: 'u-1',
+    user_id: USER_ALICE,
     username: 'alice',
     display_name: '爱丽丝',
     email: 'alice@example.com',
@@ -177,7 +190,7 @@ export const seedAdminUsers: AdminUser[] = [
     last_login_at: '2026-10-20T09:00:00Z',
   },
   {
-    user_id: 'u-2',
+    user_id: USER_BOB,
     username: 'bob',
     display_name: '鲍勃',
     email: 'bob@example.com',

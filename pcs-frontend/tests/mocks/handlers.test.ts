@@ -35,18 +35,35 @@ import {
   seedRecordEdits,
 } from "../../src/mocks/seed/signFlow";
 import {
-  seedCoolTowerResults,
   seedCostEstResults,
   seedFiltrationResults,
   seedFlareResults,
   seedOpenChannelResults,
   seedPsychroResults,
 } from "../../src/mocks/seed/results";
+import { seedWorkspaces } from "../../src/mocks/seed/workspaces";
+// ⚠️ **批 S2l · TODO-276**：id 一律引用**常量** ⇒ 改值只改一处 ⇒ ⇒ ⇒ 不会
+//    「seed 改了、测试里的期望还留着旧字面量」这种静默断裂。
+import {
+  ATTACHMENT_1,
+  DELIVERABLE_2,
+  MATRIX_2,
+  RECORD_1,
+  STREAM_101,
+  STREAM_102,
+  USER_ALICE,
+  VERSION_2,
+  VERSION_3,
+} from "../../src/mocks/seed/ids";
+// ⚠️ **批 S2l · TODO-277**：mock 的结果列表**读 store**（POST 会往里追加）
+// ⇒ ⇒ ⇒ 校验要对着 store 里的内容校验，而不是对着 seed。
+import { coolTowerResultStore } from "../../src/mocks/store";
 
 const openapiPath = resolve(__dirname, "../../openapi.snapshot.json");
 const openapi = JSON.parse(readFileSync(openapiPath, "utf8"));
 
 const ajv = new Ajv({ strict: false, allErrors: true });
+ajv.addFormat("uuid", /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/);
 
 /** 去掉 // 与 /* *\/ 注释 —— 断言「代码里没有 X」时必须剥，否则自己的说明文字会命中。 */
 function stripComments(src: string): string {
@@ -600,13 +617,30 @@ describe("项目作用域 mock 形状 ↔ OpenAPI（P10-H · T1）", () => {
       expect(ok, `${project.project_id} 不合契约: ${JSON.stringify(validate.errors)}`).toBe(true);
     }
   });
+
+  /**
+   * ⚠️ **批 S2l · TODO-276**：工作区列表的响应体也必须过 uuid 棘轮。
+   *
+   * ⚠️ **为什么以前没查**：`/api/v1/workspaces` **在契约里**（`WorkspaceOut[]`）
+   * ⇒ ⇒ ⇒ 但这个 mock **从来没被 ajv 校验过** ⇒ ⇒ ⇒ 它的 `workspace_id`
+   * 写的是 `'ws-001'` 这种非 uuid ⇒ ⇒ ⇒ **真库会 422**（pydantic 拒）
+   * ⇒ ⇒ ⇒ dev 里一路绿灯，生产上工作区页整个空。
+   */
+  it("GET /api/v1/workspaces 的响应体符合契约（WorkspaceOut[]）", () => {
+    const schema = schemaFor("/api/v1/workspaces", "get");
+    expect(schema, "契约里没有该端点的 JSON schema").not.toBeNull();
+    const validate = ajv.compile(schema as object);
+    const ok = validate(seedWorkspaces);
+    expect(ok, `形状不符: ${JSON.stringify(validate.errors)}`).toBe(true);
+  });
 });
 
   it("6 类结果记录的列表 mock 响应体符合契约（P9B-1）", () => {
     // ⚠️ 棘轮新增了 6 条**契约端点** ⇒ 必须一并加 ajv 校验
     // （否则「有契约可漂移」却没校验 = 漂移被藏住 = bug-2040 重演）。
     const cases: Array<[string, unknown]> = [
-      ["/api/v1/cool-tower/results", { items: seedCoolTowerResults, total: seedCoolTowerResults.length, offset: 0, limit: 100 }],
+      // ⚠️ **批 S2l · TODO-277**：cool-tower 的 handler **读 store** ⇒ 校验也读 store
+      ["/api/v1/cool-tower/results", { items: coolTowerResultStore, total: coolTowerResultStore.length, offset: 0, limit: 100 }],
       ["/api/v1/filtration/results", { items: seedFiltrationResults, total: seedFiltrationResults.length, skip: 0, limit: 50 }],
       ["/api/v1/flare/results", { items: seedFlareResults, total: seedFlareResults.length, offset: 0, limit: 100 }],
       ["/api/v1/open-channel/results", { items: seedOpenChannelResults, total: seedOpenChannelResults.length, skip: 0, limit: 50 }],
@@ -648,7 +682,7 @@ describe("项目作用域 mock 形状 ↔ OpenAPI（P10-H · T1）", () => {
       ? inlineRefs(resolveRef(openapi, schemaJson.$ref), openapi)
       : inlineRefs(schemaJson, openapi)) as AnySchema;
     const validate = ajv.compile(schema);
-    const data = buildLineageGraph("streams", "s-102");
+    const data = buildLineageGraph("streams", STREAM_102);
     const ok = validate(data);
     expect(ok, `形状不符: ${JSON.stringify(validate.errors)}`).toBe(true);
   });
@@ -657,7 +691,7 @@ describe("项目作用域 mock 形状 ↔ OpenAPI（P10-H · T1）", () => {
     // ⚠️ 合成 root 的 `source` = **物流来源**（录入通道 4 值）
     //    ⇒ 此前写的 `MANUAL_ENTRY` 是 `StreamSourceType` 的值 ⇒ **词表用错了**
     //    ⇒ 两套词表混用 ⇒ 用户看不懂「来源」列。
-    const data = buildLineageGraph("streams", "s-102");
+    const data = buildLineageGraph("streams", STREAM_102);
     expect(data.root?.source).toBe("MANUAL");
     // ⚠️ 合成 id 必须是**真 uuid 形状**（此前是 `"l-root"`）⇒ 免得哪天
     //    ajv-formats 接上就红。
@@ -678,7 +712,7 @@ describe("项目作用域 mock 形状 ↔ OpenAPI（P10-H · T1）", () => {
       ? inlineRefs(resolveRef(openapi, schemaJson.$ref), openapi)
       : inlineRefs(schemaJson, openapi)) as AnySchema;
     const validate = ajv.compile(schema);
-    const data = buildReviewLog("s-102");
+    const data = buildReviewLog(STREAM_102);
     const ok = validate(data);
     expect(ok, `形状不符: ${JSON.stringify(validate.errors)}`).toBe(true);
   });
@@ -689,7 +723,7 @@ describe("项目作用域 mock 形状 ↔ OpenAPI（P10-H · T1）", () => {
     //    - transition 白名单（SUBMIT/PASS/REJECT）⇒ MARK_STALE 被排除
     //    - resource_id 精确匹配 ⇒ 别的物流看不到这些行
     //    - occurred_at 升序
-    const rows = buildReviewLog("s-102");
+    const rows = buildReviewLog(STREAM_102);
     expect(rows.map((r) => r.transition)).toEqual([
       "SUBMIT_FOR_CHECK",
       "PASS_CHECK",
@@ -698,7 +732,7 @@ describe("项目作用域 mock 形状 ↔ OpenAPI（P10-H · T1）", () => {
     // ⚠️ 驳回行带 reason ⇒ 「说明」列非空的分支在 dev 里走得到
     expect(rows[2].detail).toBe("组成超差");
     // ⚠️ 别的物流 ⇒ 空数组（= 后端「没有这些转移」时的 200 + []）
-    expect(buildReviewLog("s-101")).toEqual([]);
+    expect(buildReviewLog(STREAM_101)).toEqual([]);
     expect(buildReviewLog("不存在的物流")).toEqual([]);
   });
 
@@ -748,8 +782,8 @@ describe("P9B-2 签署流程 / ADMIN 的 mock 形状 ↔ OpenAPI", () => {
     // ⚠️ R-13：**没有** CHANGE_NOTICE 段
     expect(types).toEqual(["SIGN", "CUSTOMER_APPROVAL_PROXY"]);
     // ⚠️ 两段的 workflow_id 语义不同（版本 id / 交付物 id）
-    expect(seedDeliverableProgress.sections[0].workflow_id).toBe("v-2");
-    expect(seedDeliverableProgress.sections[1].workflow_id).toBe("d-2");
+    expect(seedDeliverableProgress.sections[0].workflow_id).toBe(VERSION_2);
+    expect(seedDeliverableProgress.sections[1].workflow_id).toBe(DELIVERABLE_2);
   });
 
   it("交付物动作时间线（审计形状）", () => {
@@ -780,8 +814,8 @@ describe("P9B-2 签署流程 / ADMIN 的 mock 形状 ↔ OpenAPI", () => {
 
   it("交付物写面三个端点的响应形状（issue / sign-step / proxy）", () => {
     validateOp("/api/v1/deliverables/{deliverable_id}/issue", "post", {
-      deliverable_id: "d-2",
-      version_id: "v-3",
+      deliverable_id: DELIVERABLE_2,
+      version_id: VERSION_3,
       rev: "C",
       doc_no: "CB-002",
       version_purpose: "ISSUED_FOR_CONSTRUCTION",
@@ -789,8 +823,8 @@ describe("P9B-2 签署流程 / ADMIN 的 mock 形状 ↔ OpenAPI", () => {
       issued_at: "2026-10-20T10:00:00Z",
     });
     validateOp("/api/v1/deliverables/{deliverable_id}/sign-step", "post", {
-      deliverable_id: "d-2",
-      version_id: "v-2",
+      deliverable_id: DELIVERABLE_2,
+      version_id: VERSION_2,
       step_index: 2,
       step_role: "REVIEWER",
       decision: "SIGN",
@@ -799,9 +833,9 @@ describe("P9B-2 签署流程 / ADMIN 的 mock 形状 ↔ OpenAPI", () => {
       signed_at: "2026-10-20T10:00:00Z",
     });
     validateOp("/api/v1/deliverables/{deliverable_id}/customer-approval/proxy", "post", {
-      deliverable_id: "d-2",
-      version_id: "v-2",
-      attachment_id: "att-1",
+      deliverable_id: DELIVERABLE_2,
+      version_id: VERSION_2,
+      attachment_id: ATTACHMENT_1,
       customer_approver_name: "客户方 张三",
       approval_date: "2026-10-20",
       approval_method: "EMAIL",
@@ -813,13 +847,13 @@ describe("P9B-2 签署流程 / ADMIN 的 mock 形状 ↔ OpenAPI", () => {
   it("记录写动作 + 送审 + 推进 + ADMIN 停用/同步的响应形状", () => {
     validateOp("/api/v1/records/{module}/{record_id}/obsolete", "post", {
       record_type: "cooling_tower_result",
-      record_id: "r-1",
+      record_id: RECORD_1,
       from_status: "DRAFT",
       to_status: "OBSOLETE",
     });
     validateOp("/api/v1/records/{module}/{record_id}/submit-approval", "post", {
       record_type: "cooling_tower_result",
-      record_id: "r-1",
+      record_id: RECORD_1,
       from_status: "DRAFT",
       to_status: "IN_APPROVAL",
       approval_step: 1,
@@ -828,14 +862,14 @@ describe("P9B-2 签署流程 / ADMIN 的 mock 形状 ↔ OpenAPI", () => {
     });
     validateOp("/api/v1/records/{module}/{record_id}/approval-step", "post", {
       record_type: "cooling_tower_result",
-      record_id: "r-1",
+      record_id: RECORD_1,
       from_status: "IN_APPROVAL",
       to_status: "IN_APPROVAL",
       approval_step: 2,
       approval_depth: 2,
     });
     validateOp("/api/v1/admin/users/{user_id}/disable", "put", {
-      user_id: "u-1",
+      user_id: USER_ALICE,
       username: "alice",
       status: "DISABLED",
       token_version: 4,
@@ -855,7 +889,7 @@ describe("P9B-2 签署流程 / ADMIN 的 mock 形状 ↔ OpenAPI", () => {
     validateOp("/api/v1/projects/{project_id}/signature-matrices", "get", [
       {
         module: "RECORD",
-        matrix_id: "m-2",
+        matrix_id: MATRIX_2,
         matrix_name: "计算书 2 级矩阵",
         status: "DRAFT",
         steps: [

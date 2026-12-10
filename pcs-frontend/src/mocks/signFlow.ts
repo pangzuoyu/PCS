@@ -13,6 +13,7 @@ import { http, HttpResponse } from 'msw';
 import type { components } from '../types/api';
 
 import { bindRecordMatrix } from './signatureMatrices';
+import { USER_ALICE, VERSION_2, newMockUuid } from './seed/ids';
 import { createdProjects } from './seed/projects';
 
 import {
@@ -39,6 +40,12 @@ type ProjectOut = components['schemas']['ProjectOut'];
 function isAuthed(request: Request): boolean {
   return request.headers.get('Authorization') !== null;
 }
+
+/** 运行期新建对象的 id 计数（契约里这些字段都是 `format: uuid`）。 */
+let projectCounter = 1;
+let versionCounter = 1;
+let attachmentCounter = 1;
+let commentCounter = 1;
 
 /** 批注（内存态 —— 发一条就多一条）。 */
 const comments = [...seedRecordComments.items];
@@ -71,7 +78,7 @@ function currentSignSection(): ProgressSection {
   const count = (s: string) => items.filter((i) => i.step_status === s).length;
   return {
     workflow_type: 'SIGN',
-    workflow_id: 'v-2',
+    workflow_id: VERSION_2,
     available: true,
     reason: null,
     total: items.length,
@@ -134,7 +141,8 @@ export const signFlowHandlers = [
         { status: 422 },
       );
     }
-    const projectId = `p-${Date.now()}`;
+    // ⚠️ **契约要求 uuid**（`ProjectOut.project_id` = `format: uuid`）。
+    const projectId = newMockUuid('0012', projectCounter++);
     // ⚠️ 建项目 ⇒ **自动绑一份 RECORD 矩阵**（后端同事务）⇒ 建完当场能送审。
     bindRecordMatrix(projectId);
     const projectOut: ProjectOut = {
@@ -212,7 +220,7 @@ export const signFlowHandlers = [
     }
     return HttpResponse.json({
       deliverable_id: String(params['deliverable_id']),
-      version_id: `v-${Date.now()}`,
+      version_id: newMockUuid('0013', versionCounter++),
       // ⚠️ 手动指定了版本代码 ⇒ 回显它（否则前端看不出「手动指定生效了」）
       rev: body.rev ?? 'C',
       doc_no: 'CB-002',
@@ -295,7 +303,7 @@ export const signFlowHandlers = [
     }
     return HttpResponse.json({
       deliverable_id: String(params['deliverable_id']),
-      version_id: body.version_id ?? 'v-2',
+      version_id: body.version_id ?? VERSION_2,
       step_index: stepIndex,
       step_role: step.step_role,
       decision,
@@ -320,8 +328,8 @@ export const signFlowHandlers = [
       };
       return HttpResponse.json({
         deliverable_id: String(params['deliverable_id']),
-        version_id: body.version_id ?? 'v-2',
-        attachment_id: 'att-1',
+        version_id: body.version_id ?? VERSION_2,
+        attachment_id: newMockUuid('0014', attachmentCounter++),
         customer_approver_name: body.approver_name ?? '',
         approval_date: body.approval_date ?? '2026-10-20',
         approval_method: body.approval_method ?? 'EMAIL',
@@ -371,11 +379,12 @@ export const signFlowHandlers = [
     }
     const body = (await request.json()) as { body?: string };
     const created: CommentResponse = {
-      comment_id: `c-${comments.length + 1}`,
+      // ⚠️ **契约要求 uuid**（`CommentResponse.comment_id`）。
+      comment_id: newMockUuid('0015', commentCounter++),
       record_type: String(params['module']),
       record_id: String(params['record_id']),
       body: body.body ?? '',
-      author_id: 'alice',
+      author_id: USER_ALICE,
       created_at: new Date().toISOString(),
     };
     comments.push(created);

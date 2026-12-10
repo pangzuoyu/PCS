@@ -26,6 +26,7 @@ import type { PipeInput, PipeLineListRow, PipeResult } from '../types/pipe';
 import type { FlashInput, FlashResult } from '../types/flash';
 import type { PumpInput, PumpResult } from '../types/pump';
 import { DEV_BEARER, PROJECT_ID } from '../constants/env';
+import { STREAM_101 } from '../mocks/seed/ids';
 
 // 页面本地的辅助类型，从源文件复制定义（路由层仅传空数组，不深耦合）
 type StreamLite = {
@@ -262,7 +263,8 @@ export function StreamDetailRoute(): JSX.Element {
   // 与 `/state-points` 两个子资源），所以 props 全部留空 —— 页面用
   // 自己的 DEFAULT_* 兜底。要显示真实数据得先补端点，见 TODOS.md。
   const { id } = useParams<{ id: string }>();
-  const streamId = id ?? 's-101';
+  // ⚠️ 兜底 id 走**常量**（批 S2l）—— 物流 id 是 uuid ⇒ ⇒ ⇒ 字面量会违约。
+  const streamId = id ?? STREAM_101;
   // initial 传 null（而不是一个空 Stream）—— 缺失的值要显式失败/显示加载态，
   // 不要塞个形状完整的空对象：那会让「还没加载」和「加载完是空」长得一样。
   const { data: stream, loading, error } = useFetch<Stream | null>(

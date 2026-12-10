@@ -71,9 +71,23 @@ import {
   seedUserProjects,
 } from "./seed/projects";
 import { seedDeliverables, seedWorkflowProgress } from "./seed/deliverables";
+import { coolTowerResultStore } from "./store";
+import {
+  ASSET_COEFF,
+  ASSET_FORMULA,
+  ASSET_PROJ,
+  ASSET_STD,
+  ASSET_TMPL,
+  MOCK_USER_IDS,
+  PROJECT_ID,
+  RECORD_1,
+  STREAM_102,
+  STATE_POINT_1,
+  USER_BOB,
+  newMockUuid,
+} from "./seed/ids";
 import {
   SCENARIO,
-  seedCoolTowerResults,
   seedCostEstResults,
   seedFiltrationResults,
   seedFlareResults,
@@ -127,6 +141,9 @@ function conflictByScenario(recordId: string): {
   };
 }
 
+/** 运行期新建的物流 id（契约 `StreamResponse.stream_id` = `format: uuid`）。 */
+const NEW_STREAM_ID = newMockUuid('0001', 1);
+
 /** JWT 守卫 — 无 token → 401 */
 function isAuthed(req: Request): boolean {
   const auth = req.headers.get("Authorization");
@@ -146,13 +163,9 @@ const ROLE_BY_USER: Record<string, string> = {
 /** V1 mock-only 端点：仅 dev 环境使用，不在 OpenAPI 中（QA fix / ISSUE-001 + 11 组件实例化） */
 // P7-7+ actor 上下文一致性: mock-login + /auth/me 返回 user_id (与 backend
 // 派生一致), 让 LoginPage setSession 拿到权威 actor id.
-const MOCK_USER_IDS: Record<string, string> = {
-  alice: '00000000-0000-0000-0000-0000000a11ce',
-  bob: '00000000-0000-0000-0000-0000000b0b01',
-  carol: '00000000-0000-0000-0000-0000000ca201',
-  dan: '00000000-0000-0000-0000-0000000da0001',
-  erin: '00000000-0000-0000-0000-0000000e0001',
-};
+// ⚠️ `MOCK_USER_IDS` 已挪到 `seed/ids.ts`（批 S2l）⇒ ⇒ ⇒ ADMIN 用户列表里
+//     alice / bob 那两行用的是**同一份** id ⇒ ⇒ ⇒ `/auth/me` 与
+//     `GET /admin/users` 自洽。
 
 /**
  * 通用 audit 的 seed 行（dev mock）—— 3 条 ⇒ 翻页看得出来。
@@ -180,7 +193,7 @@ const SEED_AUDIT_LOG_ITEMS: SeedAuditLogRow[] = [
     user_id: '00000000-0000-0000-0000-000000000001',
     action: 'RECORD_TRANSITION',
     resource_type: 'streams',
-    resource_id: 's-102',
+    resource_id: STREAM_102,
     detail_json: { transition: 'SUBMIT_FOR_CHECK' },
     occurred_at: '2026-09-16T02:00:00+00:00',
   },
@@ -189,7 +202,7 @@ const SEED_AUDIT_LOG_ITEMS: SeedAuditLogRow[] = [
     user_id: '00000000-0000-0000-0000-000000000002',
     action: 'APPROVAL_STEP_PASSED',
     resource_type: 'streams',
-    resource_id: 's-102',
+    resource_id: STREAM_102,
     detail_json: { transition: 'PASS_CHECK' },
     occurred_at: '2026-09-16T03:00:00+00:00',
   },
@@ -199,7 +212,7 @@ const SEED_AUDIT_LOG_ITEMS: SeedAuditLogRow[] = [
     user_id: '00000000-0000-0000-0000-000000000003',
     action: 'APPROVAL_STEP_REJECTED',
     resource_type: 'streams',
-    resource_id: 's-102',
+    resource_id: STREAM_102,
     detail_json: { transition: 'REJECT_CHECK', reason: '组成超差' },
     occurred_at: '2026-09-16T03:30:00+00:00',
   },
@@ -208,7 +221,7 @@ const SEED_AUDIT_LOG_ITEMS: SeedAuditLogRow[] = [
     user_id: '00000000-0000-0000-0000-000000000001',
     action: 'RECORD_TRANSITION',
     resource_type: 'streams',
-    resource_id: 's-102',
+    resource_id: STREAM_102,
     // ⚠️ **不是**校对相关的 transition ⇒ 「校核记录」Tab 不得显示它
     detail_json: { transition: 'MARK_STALE' },
     occurred_at: '2026-09-16T04:00:00+00:00',
@@ -227,7 +240,7 @@ const SEED_AUDIT_LOG_ITEMS: SeedAuditLogRow[] = [
     user_id: '00000000-0000-0000-0000-000000000001',
     action: 'RECORD_EDITED',
     resource_type: 'cooling_tower_result',
-    resource_id: 'r-1',
+    resource_id: RECORD_1,
     detail_json: { changed_fields: ['duty_kw'] },
     occurred_at: '2026-10-03T09:05:00+00:00',
   },
@@ -236,7 +249,7 @@ const SEED_AUDIT_LOG_ITEMS: SeedAuditLogRow[] = [
     user_id: '00000000-0000-0000-0000-000000000002',
     action: 'USER_DISABLED',
     resource_type: 'user',
-    resource_id: 'u-2',
+    resource_id: USER_BOB,
     detail_json: {},
     occurred_at: '2026-10-03T09:10:00+00:00',
   },
@@ -282,7 +295,7 @@ export function buildReviewLog(streamId: string): ReviewLogItem[] {
 }
 
 /** 编译期断言：mock 产出的形状**就是**契约形状（契约改名 ⇒ `tsc` 红）。 */
-const _reviewLogConforms: ReviewLogItem[] = buildReviewLog("s-102");
+const _reviewLogConforms: ReviewLogItem[] = buildReviewLog(STREAM_102);
 void _reviewLogConforms;
 
 /**
@@ -325,7 +338,7 @@ export function buildLineageGraph(
 }
 
 /** 编译期断言：mock 产出的形状**就是**契约形状（契约改名 ⇒ `tsc` 红）。 */
-const _lineageGraphConforms: LineageGraphResponse = buildLineageGraph("streams", "s-102");
+const _lineageGraphConforms: LineageGraphResponse = buildLineageGraph("streams", STREAM_102);
 void _lineageGraphConforms;
 
 /**
@@ -348,6 +361,9 @@ export const mockMerkelResponse: MerkelResponse = {
   formula_ref: "API_CTI_ATC-105_§3.2.4.1",
 };
 
+/** 运行期新建的冷却塔结果 id 计数（批 S2l）。 */
+let createdResultCounter = 1;
+
 /**
  * POST /cool-tower/results 的 mock **201 响应体**（批 S2k）。
  *
@@ -358,7 +374,9 @@ export function buildCoolTowerResult(
   body: Record<string, unknown>,
 ): CoolTowerResultResponse {
   return {
-    id: "33333333-3333-3333-3333-333333333333",
+    // ⚠️ **每建一行给一个唯一 id**（批 S2l）—— 否则两行新结果**同 id**
+    //    ⇒ 列表页两行都指向同一条 ⇒ 「保存后看到新行」证明不了任何事。
+    id: newMockUuid("0011", createdResultCounter++),
     project_id: String(body.project_id),
     workspace_id: String(body.workspace_id),
     tag_number: String(body.tag_number),
@@ -445,7 +463,7 @@ const devOnlyMockHandlers = [
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
     return HttpResponse.json([
       {
-        state_point_id: "sp-mock-1",
+        state_point_id: STATE_POINT_1,
         stream_id: String(params["stream_id"]),
         state_label: "设计工况",
         case_type: "NORMAL",
@@ -511,7 +529,7 @@ const devOnlyMockHandlers = [
     const body = (await request.json()) as { payload?: Record<string, unknown> };
     const payload = body.payload ?? {};
     const created: StreamResponse = {
-      stream_id: "s-new-mock",
+      stream_id: NEW_STREAM_ID,
       stream_name: String(payload["stream_name"] ?? "新物流"),
       case_type: (payload["case_type"] as StreamResponse["case_type"]) ?? "NORMAL",
       data_mode: (payload["data_mode"] as StreamResponse["data_mode"]) ?? "CHEMICAL",
@@ -535,7 +553,7 @@ const devOnlyMockHandlers = [
   }),
   http.post("/api/v1/streams/:stream_id/state-points", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json({ state_point_id: "sp-mock-1" }, { status: 201 });
+    return HttpResponse.json({ state_point_id: STATE_POINT_1 }, { status: 201 });
   }),
   // ⚠️ **契约形状**（P10-H · TODO-199）：`StreamPropertiesEstimateResponse`
   //    ⇒ ⇒ `{results: [...]}`（每个 CAS 一条）⇒ ⇒ 此前返 `{estimated: 1}`
@@ -548,7 +566,7 @@ const devOnlyMockHandlers = [
   }),
   http.post("/api/v1/streams/:stream_id/submit", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json({ stream_id: "s-new-mock", sign_status: "IN_APPROVAL" });
+    return HttpResponse.json({ stream_id: NEW_STREAM_ID, sign_status: "IN_APPROVAL" });
   }),
   // === 批量提交校对（P9B-3b · 207 Multi-Status）===
   // ⚠️ 路径是**两段** ⇒ 不会与 `/streams/:stream_id/submit`（三段）抢路由。
@@ -1091,19 +1109,19 @@ export function buildBatchSubmitResponse(
 
 /** Rev seed — 4 个 Rev 字母覆盖 ISSUED_FOR_DESIGN/REVIEW/CONSTRUCTION/USE */
 const seedRevisions: (RevVersion & { asset_id: string })[] = [
-  // a-formula-001（Antoine 方程）— 4 Rev
-  { asset_id: 'a-formula-001', version_id: 'v-a-formula-001-A', rev_letter: 'A', issued_at: '2026-08-01T09:00:00Z', status: 'ISSUED_FOR_DESIGN', signatures: [{ role: '设计', signer_name: 'alice', signed_at: '2026-08-01T10:00:00Z' }], snapshot_hash: 'a1b2c3d4', snapshot_hash_full: 'a1b2c3d4e5f6789012345' },
-  { asset_id: 'a-formula-001', version_id: 'v-a-formula-001-B', rev_letter: 'B', issued_at: '2026-08-15T09:00:00Z', status: 'ISSUED_FOR_REVIEW', signatures: [{ role: '设计', signer_name: 'alice', signed_at: '2026-08-15T10:00:00Z' }, { role: '校核', signer_name: 'bob', signed_at: '2026-08-15T15:00:00Z' }], snapshot_hash: 'b2c3d4e5', snapshot_hash_full: 'b2c3d4e5f6789012345a' },
-  { asset_id: 'a-formula-001', version_id: 'v-a-formula-001-C', rev_letter: 'C', issued_at: '2026-09-05T09:00:00Z', status: 'ISSUED_FOR_CONSTRUCTION', affected: true, signatures: [{ role: '设计', signer_name: 'alice' }, { role: '校核', signer_name: 'bob' }, { role: '审核', signer_name: 'carol', signed_at: '2026-09-05T16:00:00Z' }], snapshot_hash: 'c3d4e5f6', snapshot_hash_full: 'c3d4e5f6789012345abc' },
-  { asset_id: 'a-formula-001', version_id: 'v-a-formula-001-D', rev_letter: 'D', issued_at: '2026-09-10T09:00:00Z', status: 'ISSUED_FOR_USE', signatures: [], snapshot_hash: 'f7a8b9c0', snapshot_hash_full: 'f7a8b9c0d1e2f3a4b5c6d' },
+  // ASSET_FORMULA（Antoine 方程）— 4 Rev
+  { asset_id: ASSET_FORMULA, version_id: 'v-a-formula-001-A', rev_letter: 'A', issued_at: '2026-08-01T09:00:00Z', status: 'ISSUED_FOR_DESIGN', signatures: [{ role: '设计', signer_name: 'alice', signed_at: '2026-08-01T10:00:00Z' }], snapshot_hash: 'a1b2c3d4', snapshot_hash_full: 'a1b2c3d4e5f6789012345' },
+  { asset_id: ASSET_FORMULA, version_id: 'v-a-formula-001-B', rev_letter: 'B', issued_at: '2026-08-15T09:00:00Z', status: 'ISSUED_FOR_REVIEW', signatures: [{ role: '设计', signer_name: 'alice', signed_at: '2026-08-15T10:00:00Z' }, { role: '校核', signer_name: 'bob', signed_at: '2026-08-15T15:00:00Z' }], snapshot_hash: 'b2c3d4e5', snapshot_hash_full: 'b2c3d4e5f6789012345a' },
+  { asset_id: ASSET_FORMULA, version_id: 'v-a-formula-001-C', rev_letter: 'C', issued_at: '2026-09-05T09:00:00Z', status: 'ISSUED_FOR_CONSTRUCTION', affected: true, signatures: [{ role: '设计', signer_name: 'alice' }, { role: '校核', signer_name: 'bob' }, { role: '审核', signer_name: 'carol', signed_at: '2026-09-05T16:00:00Z' }], snapshot_hash: 'c3d4e5f6', snapshot_hash_full: 'c3d4e5f6789012345abc' },
+  { asset_id: ASSET_FORMULA, version_id: 'v-a-formula-001-D', rev_letter: 'D', issued_at: '2026-09-10T09:00:00Z', status: 'ISSUED_FOR_USE', signatures: [], snapshot_hash: 'f7a8b9c0', snapshot_hash_full: 'f7a8b9c0d1e2f3a4b5c6d' },
   // 其他资产 — 简化给 2 Rev
-  { asset_id: 'a-coeff-002', version_id: 'v-a-coeff-002-A', rev_letter: 'A', issued_at: '2026-08-20T09:00:00Z', status: 'ISSUED_FOR_REVIEW', signatures: [{ role: '设计', signer_name: 'bob', signed_at: '2026-08-20T10:00:00Z' }], snapshot_hash: 'a1b2c3d4', snapshot_hash_full: 'a1b2c3d4e5f67890abcde' },
-  { asset_id: 'a-coeff-002', version_id: 'v-a-coeff-002-B', rev_letter: 'B', issued_at: '2026-09-12T14:30:00Z', status: 'ISSUED_FOR_USE', signatures: [], snapshot_hash: 'a1b2c3d4', snapshot_hash_full: 'a1b2c3d4e5f6789012345' },
-  { asset_id: 'a-tmpl-003', version_id: 'v-a-tmpl-003-A', rev_letter: 'A', issued_at: '2026-09-15T16:45:00Z', status: 'ISSUED_FOR_REVIEW', signatures: [], snapshot_hash: 'b2c3d4e5', snapshot_hash_full: 'b2c3d4e5f67890abc1234' },
-  { asset_id: 'a-proj-004', version_id: 'v-a-proj-004-A', rev_letter: 'A', issued_at: '2026-09-16T01:20:00Z', status: 'ISSUED_FOR_DESIGN', signatures: [], snapshot_hash: 'c3d4e5f6', snapshot_hash_full: 'c3d4e5f67890abcdef1234' },
-  { asset_id: 'a-std-005', version_id: 'v-a-std-005-A', rev_letter: 'A', issued_at: '2026-07-01T09:00:00Z', status: 'ISSUED_FOR_CONSTRUCTION', affected: true, signatures: [{ role: '设计', signer_name: 'dan' }, { role: '校核', signer_name: 'dan' }, { role: '审核', signer_name: 'dan' }], snapshot_hash: 'd4e5f678', snapshot_hash_full: 'd4e5f67890abcdef12345' },
-  { asset_id: 'a-std-005', version_id: 'v-a-std-005-B', rev_letter: 'B', issued_at: '2026-08-15T09:00:00Z', status: 'ISSUED_FOR_USE', signatures: [], snapshot_hash: 'd4e5f678', snapshot_hash_full: 'd4e5f67890abcdef1234b' },
-  { asset_id: 'a-std-005', version_id: 'v-a-std-005-C', rev_letter: 'C', issued_at: '2026-08-30T10:15:00Z', status: 'ISSUED_FOR_USE', affected: true, signatures: [], snapshot_hash: 'd4e5f678', snapshot_hash_full: 'd4e5f67890abcdef1234c' },
+  { asset_id: ASSET_COEFF, version_id: 'v-a-coeff-002-A', rev_letter: 'A', issued_at: '2026-08-20T09:00:00Z', status: 'ISSUED_FOR_REVIEW', signatures: [{ role: '设计', signer_name: 'bob', signed_at: '2026-08-20T10:00:00Z' }], snapshot_hash: 'a1b2c3d4', snapshot_hash_full: 'a1b2c3d4e5f67890abcde' },
+  { asset_id: ASSET_COEFF, version_id: 'v-a-coeff-002-B', rev_letter: 'B', issued_at: '2026-09-12T14:30:00Z', status: 'ISSUED_FOR_USE', signatures: [], snapshot_hash: 'a1b2c3d4', snapshot_hash_full: 'a1b2c3d4e5f6789012345' },
+  { asset_id: ASSET_TMPL, version_id: 'v-a-tmpl-003-A', rev_letter: 'A', issued_at: '2026-09-15T16:45:00Z', status: 'ISSUED_FOR_REVIEW', signatures: [], snapshot_hash: 'b2c3d4e5', snapshot_hash_full: 'b2c3d4e5f67890abc1234' },
+  { asset_id: ASSET_PROJ, version_id: 'v-a-proj-004-A', rev_letter: 'A', issued_at: '2026-09-16T01:20:00Z', status: 'ISSUED_FOR_DESIGN', signatures: [], snapshot_hash: 'c3d4e5f6', snapshot_hash_full: 'c3d4e5f67890abcdef1234' },
+  { asset_id: ASSET_STD, version_id: 'v-a-std-005-A', rev_letter: 'A', issued_at: '2026-07-01T09:00:00Z', status: 'ISSUED_FOR_CONSTRUCTION', affected: true, signatures: [{ role: '设计', signer_name: 'dan' }, { role: '校核', signer_name: 'dan' }, { role: '审核', signer_name: 'dan' }], snapshot_hash: 'd4e5f678', snapshot_hash_full: 'd4e5f67890abcdef12345' },
+  { asset_id: ASSET_STD, version_id: 'v-a-std-005-B', rev_letter: 'B', issued_at: '2026-08-15T09:00:00Z', status: 'ISSUED_FOR_USE', signatures: [], snapshot_hash: 'd4e5f678', snapshot_hash_full: 'd4e5f67890abcdef1234b' },
+  { asset_id: ASSET_STD, version_id: 'v-a-std-005-C', rev_letter: 'C', issued_at: '2026-08-30T10:15:00Z', status: 'ISSUED_FOR_USE', affected: true, signatures: [], snapshot_hash: 'd4e5f678', snapshot_hash_full: 'd4e5f67890abcdef1234c' },
 ];
 
 // === P7-6B 冷却水 / 综合能耗 mock（V1 dev-only, 走 devOnlyMockHandlers）===
@@ -1325,7 +1343,14 @@ devOnlyMockHandlers.push(
 
   http.get("/api/v1/cool-tower/results", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json({ items: seedCoolTowerResults, total: seedCoolTowerResults.length, offset: 0, limit: 100 });
+    // ⚠️ **读 store 而不是 seed**（批 S2l · TODO-277）⇒ ⇒ ⇒ POST 存进去的行
+    //    **立刻能读回来** ⇒ ⇒ ⇒ 「保存后到列表页看到新行」在 mock 通道也成立。
+    return HttpResponse.json({
+      items: coolTowerResultStore,
+      total: coolTowerResultStore.length,
+      offset: 0,
+      limit: 100,
+    });
   }),
 
   // === 批 S2k：冷却塔结果落库（POST）===
@@ -1357,7 +1382,7 @@ devOnlyMockHandlers.push(
       }
     }
     // ⚠️ **位号项目内唯一**（DB 上真的有唯一约束 ⇒ mock 也要挡住）
-    const dup = seedCoolTowerResults.find(
+    const dup = coolTowerResultStore.find(
       (r) => r.project_id === body.project_id && r.tag_number === body.tag_number,
     );
     if (dup) {
@@ -1410,6 +1435,8 @@ devOnlyMockHandlers.push(
       }
     }
     const created = buildCoolTowerResult(body);
+    // ⚠️ **落进 store**（批 S2l · TODO-277）⇒ ⇒ ⇒ 随后的 GET 能看到新行。
+    coolTowerResultStore.push(created);
     return HttpResponse.json(created, { status: 201 });
   }),
   http.get("/api/v1/filtration/results", ({ request }) => {
@@ -1440,8 +1467,8 @@ devOnlyMockHandlers.push(
     const conflict = conflictByScenario(String(params.id));
     if (conflict) return HttpResponse.json(conflict, { status: 409 });
     const body = (await request.json()) as Record<string, unknown>;
-    const base = seedCoolTowerResults.find((r) => r.id === params.id);
-    return HttpResponse.json({ ...(base ?? seedCoolTowerResults[0]), ...body, record_hash: "ffffffffffffffff" });
+    const base = coolTowerResultStore.find((r) => r.id === params.id);
+    return HttpResponse.json({ ...(base ?? coolTowerResultStore[0]), ...body, record_hash: "ffffffffffffffff" });
   }),
   http.patch("/api/v1/filtration/results/:id", async ({ request, params }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
@@ -1761,7 +1788,7 @@ export const handlers = [
     }
     return HttpResponse.json({
       ...seedProjects[0],
-      project_id: "p-mock",
+      project_id: PROJECT_ID,
       status: body.status,
     });
   }),

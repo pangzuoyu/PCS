@@ -10,15 +10,28 @@
  * mock 的行为由**记录 id** 驱动（不是随机、不是 query 参数）⇒ QA 只要
  * 打开对应那一行就能复现：
  *
- * | id | 场景 |
- * |---|---|
- * | `scenario-locked` | **他人持锁** ⇒ acquire 返 409 + 持锁人 |
- * | `scenario-degraded` | **Redis 降级** ⇒ acquire 返 `degraded=true` |
- * | `scenario-conflict-hash` | 保存 409 `basis=record_hash` |
- * | `scenario-conflict-updated-at` | 保存 409 `basis=updated_at` |
- * | `scenario-conflict-no-baseline` | 保存 409 `basis=no_baseline` |
+ * | 常量 | id | 场景 |
+ * |---|---|---|
+ * | `SCENARIO.locked` | `…000c01` | **他人持锁** ⇒ acquire 返 409 + 持锁人 |
+ * | `SCENARIO.degraded` | `…000c02` | **Redis 降级** ⇒ acquire 返 `degraded=true` |
+ * | `SCENARIO.conflictHash` | `…000c03` | 保存 409 `basis=record_hash` |
+ * | `SCENARIO.conflictUpdatedAt` | `…000c04` | 保存 409 `basis=updated_at` |
+ * | `SCENARIO.conflictNoBaseline` | `…000c05` | 保存 409 `basis=no_baseline` |
+ *
+ * ⚠️ **批 S2l**：这些 id 也是契约里的 `CoolTowerResultResponse.id`
+ *    ⇒ ⇒ ⇒ 必须是 uuid ⇒ ⇒ ⇒ 场景语义改由**常量名**承载。
  */
 import type { components } from '../../types/api';
+
+import {
+  PROJECT_ID,
+  SCENARIO_CONFLICT_HASH,
+  SCENARIO_CONFLICT_NO_BASELINE,
+  SCENARIO_CONFLICT_UPDATED_AT,
+  SCENARIO_DEGRADED,
+  SCENARIO_LOCKED,
+  WORKSPACE_ID,
+} from './ids';
 
 type CoolTower = components['schemas']['CoolTowerResultResponse'];
 type Filtration = components['schemas']['FiltrationResultResponse'];
@@ -27,18 +40,16 @@ type OpenChannel = components['schemas']['OpenChannelResultResponse'];
 type Psychro = components['schemas']['PsychroResultResponse'];
 type CostEst = components['schemas']['CostEstResultResponse'];
 
-const PROJECT_ID = '00000000-0000-0000-0000-000000000001';
-const WORKSPACE_ID = '00000000-0000-0000-0000-000000000002';
 const CREATED_AT = '2026-10-20T10:22:31Z';
 /** ⚠️ 微秒精度的时间戳（后端 `TIMESTAMPTZ` 是微秒）⇒ 前端**不得**过 `new Date()`。 */
 const UPDATED_AT = '2026-10-20T10:22:31.123456+08:00';
 
 export const SCENARIO = {
-  locked: 'scenario-locked',
-  degraded: 'scenario-degraded',
-  conflictHash: 'scenario-conflict-hash',
-  conflictUpdatedAt: 'scenario-conflict-updated-at',
-  conflictNoBaseline: 'scenario-conflict-no-baseline',
+  locked: SCENARIO_LOCKED,
+  degraded: SCENARIO_DEGRADED,
+  conflictHash: SCENARIO_CONFLICT_HASH,
+  conflictUpdatedAt: SCENARIO_CONFLICT_UPDATED_AT,
+  conflictNoBaseline: SCENARIO_CONFLICT_NO_BASELINE,
 } as const;
 
 export const seedCoolTowerResults: CoolTower[] = [
