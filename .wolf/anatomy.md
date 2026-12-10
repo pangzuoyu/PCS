@@ -1,20 +1,20 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T00:17:22.473Z
-> Files: 1837 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T02:55:59.575Z
+> Files: 1843 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
-- `CHANGELOG.md` — PCS Project Changelog (~13659 tok)
+- `CHANGELOG.md` — PCS Project Changelog (~14574 tok)
 - `CLAUDE.md` — OpenWolf (~2519 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~37446 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~36548 tok)
 
 ## .claude/rules/
 
@@ -222,6 +222,7 @@
 - `qa-report-pcs-backend-2026-12-09-batch-s2g.md` — QA 报告 · pcs-backend · 批 S2g（2026-12-09） (~1420 tok)
 - `qa-report-pcs-backend-2026-12-09-batch-s2h.md` — QA 报告 · pcs-backend · 批 S2h（2026-12-09） (~2116 tok)
 - `qa-report-pcs-backend-2026-12-10-batch-s2i.md` — QA 报告 · pcs-backend · 批 S2i（2026-12-10） (~1911 tok)
+- `qa-report-pcs-backend-2026-12-10-batch-s2j.md` — QA 报告 · pcs-backend · 批 S2j（2026-12-10） (~2354 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -447,7 +448,7 @@
 
 - `ARCHITECTURE.md` — PCS 架构文档 (~2642 tok)
 - `ce-code-review-p5-p6-summary.md` — ce-code-review P5+P6 全范围 Summary (~1831 tok)
-- `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~3762 tok)
+- `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~4023 tok)
 - `go-no-go-template.md` — Go/No-Go 会议纪要模板（P10-F · F5-T5） (~798 tok)
 - `P45-BATCH3-TYPE-MIGRATION.md` — P45 BATCH3 前端类型手动迁移登记 (~248 tok)
 - `P6-9-PICKUP-4.md` — P6-9-PICKUP-4 — ce-code-review P5+P6 残留 debt 闭环 (~2054 tok)
@@ -565,7 +566,7 @@
 
 ## docs/archives/
 
-- `TODOS-closed.md` — TODOS 归档 —— **已关闭**的条目（正文逐字保留） (~61666 tok)
+- `TODOS-closed.md` — TODOS 归档 —— **已关闭**的条目（正文逐字保留） (~89834 tok)
 
 ## docs/ce-code-review/
 
@@ -1536,6 +1537,7 @@
 - `p10_013_version_sequence_flags_and_version_description.py` — p10_013：批 J —— 版本序列配置三项 + `version_description` 改名（TODO-255/246/247 批） (~974 tok)
 - `p10_014_streams_atmosphere_pa.py` — p10_014：批 M —— 基准大气压**快照列**（TODO-264） (~610 tok)
 - `p10_015_calc_results_atmosphere_pa.py` — p10_015：批 Q —— 计算结果表的**基准大气压快照列**（TODO-269） (~720 tok)
+- `p10_016_merkel_inputs_atmosphere_source.py` — p10_016：批 S2j —— TODO-271：`merkel_integral` 的**落库口径**（用户裁决 D1-A / D2-乙 / D3-甲） (~1003 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1592,7 +1594,7 @@
 - `bedd.py` — BEDD 文档 API（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~863 tok)
 - `change_impact.py` — Change Impact API（Sprint 3 + P9A-4 D3）。 (~4090 tok)
 - `config.py` — Config API — 7 端点（Task 2.8 / P2 Sprint 1.7）。 (~6108 tok)
-- `cool_tower.py` — P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power + (~5271 tok)
+- `cool_tower.py` — P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power + (~5497 tok)
 - `cost_est.py` — P6-3 COST_EST API（SPEC §3.2.8 + Task 36）。 (~5955 tok)
 - `cv.py` — P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。 (~1235 tok)
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5371 tok)
@@ -1666,7 +1668,7 @@
 ## pcs-backend/app/models/
 
 - `__init__.py` — 全部 ORM 模型。alembic/env.py 依赖本包导入即注册全部表。 (~334 tok)
-- `calc.py` — 计算结果 ORM 模型（P5-3 计算引擎持久化）。 (~17312 tok)
+- `calc.py` — 计算结果 ORM 模型（P5-3 计算引擎持久化）。 (~17674 tok)
 - `config_domain.py` — 配置域 ORM 模型（公司/工程级共享配置）。 (~5276 tok)
 - `config.py` — 成本指数 / 元数据型 CONFIG 表（与 config_domain 的业务配置域区分）。 (~11754 tok)
 - `deliverable.py` — 交付物 ORM 模型（P5-3 报告/文档输出）。 (~3833 tok)
@@ -1691,7 +1693,7 @@
 - `audit.py` — Audit Query Pydantic schemas (F-P2-009 Sprint 3 / Issue 5). (~769 tok)
 - `bedd.py` — BEDD 文档结构（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~2043 tok)
 - `config.py` — Config API request/response schemas（Pydantic v2；Task 2.8）。 (~1079 tok)
-- `cool_tower.py` — COOL_TOWER Pydantic 请求/响应模型。 (~4016 tok)
+- `cool_tower.py` — COOL_TOWER Pydantic 请求/响应模型。 (~4669 tok)
 - `deliverable_progress.py` — 交付物工作流进度聚合响应（TODO-065 · P9B-2 · T0）。 (~552 tok)
 - `deliverable_write.py` — 交付物写面 schema（P9A B1 `issue` 端点）。 (~1466 tok)
 - `deliverable.py` — 交付物 API schema（P1-7+ D 模块 / P8 前置）。 (~1540 tok)
@@ -1706,7 +1708,7 @@
 - `project_template.py` — Pydantic: ApprovalStep (~2260 tok)
 - `project.py` — 项目 schema —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~1127 tok)
 - `property.py` — 物性相关的**具名**契约（P10-H · TODO-199）。 (~1075 tok)
-- `psychro.py` — PSYCHRO Pydantic 请求/响应模型（P6-2 Task 26）。 (~9213 tok)
+- `psychro.py` — PSYCHRO Pydantic 请求/响应模型（P6-2 Task 26）。 (~9270 tok)
 - `record_edits.py` — 编辑审计读端点的响应（TODO-066 · P9B-2 · T1）。 (~336 tok)
 - `records_actions.py` — records 写端点的请求/响应 schema（P9A B4）。 (~2014 tok)
 - `report_builder.py` — `/api/v1/report-builder` 的请求/响应模型（Phase 2）。 (~2072 tok)
@@ -1725,7 +1727,7 @@
 - `admin_user_service.py` — ADMIN 用户管理的**写入层**（SPEC P9A-ADM-002，ADR-0046 §⑤）。 (~681 tok)
 - `advisory_lock.py` — Postgres advisory lock（事务级）防止并发状态转移。 (~1000 tok)
 - `alias_registry.py` — P3.x SIM-30：组分别名注册表（spec §8.3：≥50 项常见别名）。 (~2844 tok)
-- `atmosphere.py` — 项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。 (~3409 tok)
+- `atmosphere.py` — 项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。 (~4345 tok)
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~2918 tok)
@@ -1783,7 +1785,7 @@
 
 ## pcs-backend/app/services/cool_tower/
 
-- `cool_tower_persist_service.py` — COOL_TOWER CoolingTowerResult ORM 落库 service。 (~3072 tok)
+- `cool_tower_persist_service.py` — COOL_TOWER CoolingTowerResult ORM 落库 service。 (~4836 tok)
 
 ## pcs-backend/app/services/cost_est/
 
@@ -1833,7 +1835,7 @@
 
 ## pcs-backend/app/services/psychro/
 
-- `psychro_persist_service.py` — PSYCHRO PsychroResult ORM 落库 service（P6-2 Task 26）。 (~3400 tok)
+- `psychro_persist_service.py` — PSYCHRO PsychroResult ORM 落库 service（P6-2 Task 26）。 (~3438 tok)
 
 ## pcs-backend/app/services/report/
 
@@ -1886,6 +1888,7 @@
 - `audit_list_endpoints.py` — **守卫覆盖审计**的端点枚举（P10-F · F3）。 (~8083 tok)
 - `backfill_atmosphere_pa.py` — 把**存量行**的基准大气压**冻结**（批 M · TODO-264 · 幂等）。 (~977 tok)
 - `backfill_calc_results_atmosphere_pa.py` — 把**存量计算结果行**的基准大气压**冻结**（批 Q · TODO-269 · 幂等）。 (~1175 tok)
+- `backfill_calc_results_atmosphere_source.py` — 把**存量计算结果行**的**基准来源**补齐（批 S2j · TODO-271 · 幂等）。 (~1413 tok)
 - `backup_restore_drill.py` — 备份**演练**：把库 dump 出来 ⇒ 再恢复到一个临时库 ⇒ ⇒ **验证恢复出来的库能用**。 (~3350 tok)
 - `build_report_font.py` — 从 OFL 可变字体派生 reportlab 能用的静态 CJK 字体。 (~995 tok)
 - `check_alert_rules.sh` — 告警规则的**可执行断言**（P10-F · F5-T1 · 2026-12-01） (~448 tok)
@@ -1932,6 +1935,7 @@
 - `guard_matrix_spec.py` — 守卫矩阵的**框架件**（`S2Spec` + 种子构造 + URL/请求体构造）。 (~4725 tok)
 - `lane_guards.py` — **车道守卫** —— 一处真相源。 (~755 tok)
 - `lock_seed.py` — `/locks` 端点的**记录种子**（批 S2i · TODO-275）。 (~804 tok)
+- `merkel_inputs.py` — Merkel 的 4 个入参 + 服务端重算值（批 S2j · TODO-271）。 (~217 tok)
 - `mutation.py` — 变异测试的元断言工具（用户 2026-10-09 审查引入；2026-10-13 扩充）。 (~1499 tok)
 - `test_audit_guard.py` — P7-7+ BLOCKER-3 guard 集成测试 — /equipment-deletion-audit 端点. (~1038 tok)
 - `test_audit_query.py` — F-P2-009 Sprint 3: Audit Query 后端测试 (Issue 5 错误路径 + Issue 7 混合 RBAC). (~3389 tok)
@@ -1982,6 +1986,7 @@
 - `test_compute_endpoints_no_5xx.py` — 纯计算端点「缺省输入 ⇒ **不许 5xx**」棘轮（TODO-272 ③）。 (~808 tok)
 - `test_config_assets_list.py` — `GET /api/v1/config/assets` 列表端点（2026-10-19，TODO-040）。 (~1729 tok)
 - `test_config_role_gates.py` — `config.py` **每一条**角色闸都要有 403 断言（TODO-173）。 (~1585 tok)
+- `test_cool_tower_api.py` — P6-2 Task 25 COOL_TOWER API 端点契约测试。 (~3854 tok)
 - `test_cool_tower_merkel_api.py` — POST /api/v1/cool-tower/merkel（批 N · TODO-267 接线；批 P · 守卫用例真测）。 (~2250 tok)
 - `test_cost_est_project_isolation.py` — `CostEstResult` 的项目隔离 —— P9A-5 Task B（TODO-061）。 (~3042 tok)
 - `test_cv_api.py` — P6-1 Task 10: cv_api POST /api/v1/cv/calculate 端点契约测试。 (~3399 tok)
@@ -2217,7 +2222,8 @@
 - `test_atmosphere.py` — 批 L · TODO-260：**基准大气压接项目 BEDD 气压**（用户裁决 L-D1）。 (~2465 tok)
 - `test_broadcaster.py` — P9A C2：Redis pub/sub 推送（ADR-0049 §⑤ 的四条约束）。 (~2647 tok)
 - `test_calc_lineage.py` — P4-0-1 calc_lineage 收口单测（fake session，无 DB）。 (~2638 tok)
-- `test_calc_results_atmosphere_pa.py` — 批 Q · TODO-269 —— 计算结果表写入时**服务端钉死**基准大气压。 (~3039 tok)
+- `test_calc_results_atmosphere_pa.py` — 批 Q · TODO-269 —— 计算结果表写入时**服务端钉死**基准大气压。 (~3097 tok)
+- `test_calc_results_atmosphere_source.py` — 批 S2j —— TODO-271：`atmosphere_source` 的**回填口径**（幂等 + 哈希兜底）。 (~1528 tok)
 - `test_change_notice_cancel_status_codes.py` — 作废变更单的**报错口径**（批 F · 用户裁决「统一成 409」）。 (~1774 tok)
 - `test_change_notice_close_real_db.py` — 变更单**关闭路径**的真库用例（TODO-080 第 2 条 · TODO-081）。 (~3056 tok)
 - `test_change_notice_notification.py` — 变更单审批触发通知（真 DB 路径，P9A C1b / 用户 2026-10-20 最小接线集合）。 (~991 tok)
@@ -2604,7 +2610,7 @@
 
 ## pcs-frontend/src/types/
 
-- `cool_tower.ts` — COOL_TOWER 模块类型（P6-2 frontend / Task 27）。 (~2332 tok)
+- `cool_tower.ts` — COOL_TOWER 模块类型（P6-2 frontend / Task 27）。 (~2454 tok)
 - `pipe.ts` — PIPE 模块类型（P45-3-5 / Task 32）。 (~617 tok)
 - `stream.ts` — Stream 类型定义（P45-3-1 / Task 28）。 (~1025 tok)
 - `strictColumns.ts` — `dataIndex` 的编译期闸（2026-10-19，TODO-041）。 (~1699 tok)

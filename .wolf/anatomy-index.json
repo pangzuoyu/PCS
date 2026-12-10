@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-10T00:17:22.473Z",
-    "fileCount": 1837,
+    "lastScanned": "2026-12-10T02:55:59.575Z",
+    "fileCount": 1843,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "32fc414e1a45c19c19d0c8bca0a33bee4e16237e94c596744016ce44a0e708f9",
-    "storeUpdatedAt": "2026-12-10T00:17:22.487Z",
-    "rootHash": "193d94cd2a92c171"
+    "renderedHash": "8f9cc3939d854377547e94b0b795c8bb405f114fb39b47a64a51f5bc457d8959",
+    "storeUpdatedAt": "2026-12-10T02:55:59.590Z",
+    "rootHash": "7cac7393c630aaf3"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -759,11 +759,11 @@
     },
     "CHANGELOG.md": {
       "description": "PCS Project Changelog",
-      "tokens": 13659,
-      "hash": "4720e91795594841",
-      "size": 85738,
-      "mtimeMs": 1796838595514.932,
-      "updatedAt": "2026-12-09T17:49:55.574Z",
+      "tokens": 14574,
+      "hash": "1ecec48f0f6ff386",
+      "size": 91231,
+      "mtimeMs": 1796869393813.8389,
+      "updatedAt": "2026-12-10T02:23:13.884Z",
       "source": "hook"
     },
     "CLAUDE.md": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 37446,
-      "hash": "f6cfc8bef031692d",
-      "size": 246410,
-      "mtimeMs": 1796838474495.235,
-      "updatedAt": "2026-12-09T17:47:54.551Z",
+      "tokens": 36548,
+      "hash": "2885deb3a44f49ae",
+      "size": 240251,
+      "mtimeMs": 1796869378790.7063,
+      "updatedAt": "2026-12-10T02:22:58.849Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -20962,11 +20962,11 @@
     },
     "pcs-backend/app/models/calc.py": {
       "description": "计算结果 ORM 模型（P5-3 计算引擎持久化）。",
-      "tokens": 17312,
-      "hash": "8230be4f0148dfe0",
-      "size": 69574,
-      "mtimeMs": 1796736868514.0527,
-      "updatedAt": "2026-12-08T13:34:28.568Z",
+      "tokens": 17674,
+      "hash": "e64ed091651abc9e",
+      "size": 71393,
+      "mtimeMs": 1796861929559.2073,
+      "updatedAt": "2026-12-10T00:18:49.610Z",
       "source": "hook",
       "symbols": [
         {
@@ -21078,42 +21078,42 @@
           "name": "CoolingTowerResult",
           "kind": "class",
           "startLine": 1000,
-          "endLine": 1056,
-          "tokens": 707
+          "endLine": 1078,
+          "tokens": 984
         },
         {
           "name": "PsychroResult",
           "kind": "class",
-          "startLine": 1057,
-          "endLine": 1131,
-          "tokens": 968
+          "startLine": 1079,
+          "endLine": 1159,
+          "tokens": 1052
         },
         {
           "name": "OpenChannelResult",
           "kind": "class",
-          "startLine": 1132,
-          "endLine": 1167,
+          "startLine": 1160,
+          "endLine": 1195,
           "tokens": 520
         },
         {
           "name": "FiltrationResult",
           "kind": "class",
-          "startLine": 1168,
-          "endLine": 1206,
+          "startLine": 1196,
+          "endLine": 1234,
           "tokens": 444
         },
         {
           "name": "CostEstResult",
           "kind": "class",
-          "startLine": 1207,
-          "endLine": 1265,
+          "startLine": 1235,
+          "endLine": 1293,
           "tokens": 726
         },
         {
           "name": "ThermosiphonCirculationResult",
           "kind": "class",
-          "startLine": 1266,
-          "endLine": 1392,
+          "startLine": 1294,
+          "endLine": 1420,
           "tokens": 1353
         }
       ]
@@ -32786,54 +32786,68 @@
     },
     "pcs-backend/app/services/cool_tower/cool_tower_persist_service.py": {
       "description": "COOL_TOWER CoolingTowerResult ORM 落库 service。",
-      "tokens": 3072,
-      "hash": "713470caa41a99fb",
-      "size": 12347,
-      "mtimeMs": 1796736878311.978,
-      "updatedAt": "2026-12-08T13:34:38.370Z",
+      "tokens": 4836,
+      "hash": "bbe29bd4135fa351",
+      "size": 20712,
+      "mtimeMs": 1796862154496.238,
+      "updatedAt": "2026-12-10T00:22:34.556Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CoolTowerPersistInputError",
           "kind": "class",
-          "startLine": 37,
-          "endLine": 86,
-          "tokens": 372
+          "startLine": 61,
+          "endLine": 75,
+          "tokens": 89
+        },
+        {
+          "name": "CoolTowerMerkelMismatchError",
+          "kind": "class",
+          "startLine": 76,
+          "endLine": 146,
+          "tokens": 584
+        },
+        {
+          "name": "_compute_merkel_value",
+          "kind": "fn",
+          "startLine": 147,
+          "endLine": 221,
+          "tokens": 756
         },
         {
           "name": "save_cool_tower_result",
           "kind": "fn",
-          "startLine": 87,
-          "endLine": 174,
-          "tokens": 849
+          "startLine": 222,
+          "endLine": 328,
+          "tokens": 1071
         },
         {
           "name": "list_cool_tower_results",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 223,
+          "startLine": 329,
+          "endLine": 377,
           "tokens": 425
         },
         {
           "name": "get_cool_tower_result",
           "kind": "fn",
-          "startLine": 224,
-          "endLine": 248,
+          "startLine": 378,
+          "endLine": 402,
           "tokens": 214
         },
         {
           "name": "update_cool_tower_result",
           "kind": "fn",
-          "startLine": 249,
-          "endLine": 305,
-          "tokens": 505
+          "startLine": 403,
+          "endLine": 484,
+          "tokens": 796
         },
         {
           "name": "soft_delete_cool_tower_result",
           "kind": "fn",
-          "startLine": 306,
-          "endLine": 345,
-          "tokens": 333
+          "startLine": 485,
+          "endLine": 525,
+          "tokens": 344
         }
       ]
     },
@@ -32892,11 +32906,11 @@
     },
     "pcs-backend/app/services/psychro/psychro_persist_service.py": {
       "description": "PSYCHRO PsychroResult ORM 落库 service（P6-2 Task 26）。",
-      "tokens": 3400,
-      "hash": "75a2ec7f8ebc3382",
-      "size": 13763,
-      "mtimeMs": 1796736872410.023,
-      "updatedAt": "2026-12-08T13:34:32.462Z",
+      "tokens": 3438,
+      "hash": "14928d8ad63aa078",
+      "size": 13975,
+      "mtimeMs": 1796861997717.151,
+      "updatedAt": "2026-12-10T00:19:57.773Z",
       "source": "hook",
       "symbols": [
         {
@@ -32910,35 +32924,35 @@
           "name": "save_psychro_result",
           "kind": "fn",
           "startLine": 104,
-          "endLine": 202,
-          "tokens": 971
+          "endLine": 205,
+          "tokens": 1009
         },
         {
           "name": "list_psychro_results",
           "kind": "fn",
-          "startLine": 203,
-          "endLine": 251,
+          "startLine": 206,
+          "endLine": 254,
           "tokens": 413
         },
         {
           "name": "get_psychro_result",
           "kind": "fn",
-          "startLine": 252,
-          "endLine": 274,
+          "startLine": 255,
+          "endLine": 277,
           "tokens": 196
         },
         {
           "name": "update_psychro_result",
           "kind": "fn",
-          "startLine": 275,
-          "endLine": 331,
+          "startLine": 278,
+          "endLine": 334,
           "tokens": 493
         },
         {
           "name": "soft_delete_psychro_result",
           "kind": "fn",
-          "startLine": 332,
-          "endLine": 372,
+          "startLine": 335,
+          "endLine": 375,
           "tokens": 321
         }
       ]
@@ -53767,11 +53781,11 @@
     },
     "docs/deploy-prerequisites.md": {
       "description": "部署前置清单（每个环境各跑一次 · P10-C · T0-5）",
-      "tokens": 3762,
-      "hash": "e4a33feb9e86b28b",
-      "size": 25759,
-      "mtimeMs": 1796737024861.8584,
-      "updatedAt": "2026-12-08T13:37:04.910Z",
+      "tokens": 4023,
+      "hash": "b8cad97bb0dcde3a",
+      "size": 27455,
+      "mtimeMs": 1796862350081.7173,
+      "updatedAt": "2026-12-10T00:25:50.133Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-11-24-p10c-t0.md": {
@@ -61862,11 +61876,11 @@
     },
     "docs/archives/TODOS-closed.md": {
       "description": "TODOS 归档 —— **已关闭**的条目（正文逐字保留）",
-      "tokens": 61666,
-      "hash": "b3d7eb4f3aec76b5",
-      "size": 413496,
-      "mtimeMs": 1796639079124.5676,
-      "updatedAt": "2026-12-07T10:24:39.186Z",
+      "tokens": 89834,
+      "hash": "ba2f50dd31897ed2",
+      "size": 597267,
+      "mtimeMs": 1796869433913.173,
+      "updatedAt": "2026-12-10T02:23:53.971Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-07-todo-254-batch-g.md": {
@@ -64765,11 +64779,11 @@
     },
     "pcs-backend/app/services/atmosphere.py": {
       "description": "项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。",
-      "tokens": 3409,
-      "hash": "6dc4334edc23e2f9",
-      "size": 16382,
-      "mtimeMs": 1796736894391.855,
-      "updatedAt": "2026-12-08T13:34:54.443Z",
+      "tokens": 4345,
+      "hash": "730b9a4a7437979a",
+      "size": 20269,
+      "mtimeMs": 1796862309736.215,
+      "updatedAt": "2026-12-10T00:25:09.791Z",
       "source": "hook",
       "symbols": [
         {
@@ -64825,8 +64839,15 @@
           "name": "backfill_calc_results_atmosphere_pa",
           "kind": "fn",
           "startLine": 300,
-          "endLine": 386,
-          "tokens": 802
+          "endLine": 372,
+          "tokens": 709
+        },
+        {
+          "name": "backfill_calc_results_atmosphere_source",
+          "kind": "fn",
+          "startLine": 373,
+          "endLine": 481,
+          "tokens": 1030
         }
       ]
     },
@@ -65440,11 +65461,11 @@
     },
     "pcs-backend/app/schemas/cool_tower.py": {
       "description": "COOL_TOWER Pydantic 请求/响应模型。",
-      "tokens": 4016,
-      "hash": "843480cc041d75d3",
-      "size": 17192,
-      "mtimeMs": 1796736882039.9495,
-      "updatedAt": "2026-12-08T13:34:42.092Z",
+      "tokens": 4669,
+      "hash": "183e83464a19a8a3",
+      "size": 20227,
+      "mtimeMs": 1796862035479.6633,
+      "updatedAt": "2026-12-10T00:20:35.532Z",
       "source": "hook",
       "symbols": [
         {
@@ -65500,109 +65521,109 @@
           "name": "MerkelResponse",
           "kind": "class",
           "startLine": 202,
-          "endLine": 223,
-          "tokens": 175
+          "endLine": 232,
+          "tokens": 258
         },
         {
           "name": "CoolTowerResultCreateRequest",
           "kind": "class",
-          "startLine": 224,
-          "endLine": 293,
-          "tokens": 792
+          "startLine": 233,
+          "endLine": 317,
+          "tokens": 986
         },
         {
           "name": "CoolTowerResultUpdateRequest",
           "kind": "class",
-          "startLine": 294,
-          "endLine": 317,
-          "tokens": 276
+          "startLine": 318,
+          "endLine": 354,
+          "tokens": 438
         },
         {
           "name": "CoolTowerResultResponse",
           "kind": "class",
-          "startLine": 318,
-          "endLine": 391,
-          "tokens": 820
+          "startLine": 355,
+          "endLine": 448,
+          "tokens": 1034
         },
         {
           "name": "CoolTowerResultListResponse",
           "kind": "class",
-          "startLine": 392,
-          "endLine": 420,
+          "startLine": 449,
+          "endLine": 477,
           "tokens": 242
         }
       ]
     },
     "pcs-backend/app/api/v1/cool_tower.py": {
       "description": "P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power +",
-      "tokens": 5271,
-      "hash": "5e5001ed3c186bfc",
-      "size": 20387,
-      "mtimeMs": 1796704272215.8672,
-      "updatedAt": "2026-12-08T04:31:12.270Z",
+      "tokens": 5497,
+      "hash": "6a64822b0ff7c763",
+      "size": 21457,
+      "mtimeMs": 1796862046961.8179,
+      "updatedAt": "2026-12-10T00:20:47.016Z",
       "source": "hook",
       "symbols": [
         {
           "name": "aggregate_heat_load",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 154,
+          "startLine": 100,
+          "endLine": 155,
           "tokens": 547
         },
         {
           "name": "calculate_fan_power",
           "kind": "fn",
-          "startLine": 155,
-          "endLine": 191,
+          "startLine": 156,
+          "endLine": 192,
           "tokens": 328
         },
         {
           "name": "calculate_water_balance",
           "kind": "fn",
-          "startLine": 192,
-          "endLine": 232,
+          "startLine": 193,
+          "endLine": 233,
           "tokens": 369
         },
         {
           "name": "calculate_merkel",
           "kind": "fn",
-          "startLine": 233,
-          "endLine": 281,
-          "tokens": 450
+          "startLine": 234,
+          "endLine": 285,
+          "tokens": 504
         },
         {
           "name": "create_cool_tower_result",
           "kind": "fn",
-          "startLine": 282,
-          "endLine": 343,
-          "tokens": 624
+          "startLine": 286,
+          "endLine": 354,
+          "tokens": 716
         },
         {
           "name": "list_cool_tower_results",
           "kind": "fn",
-          "startLine": 344,
-          "endLine": 379,
+          "startLine": 355,
+          "endLine": 390,
           "tokens": 376
         },
         {
           "name": "get_cool_tower_result",
           "kind": "fn",
-          "startLine": 380,
-          "endLine": 416,
+          "startLine": 391,
+          "endLine": 427,
           "tokens": 348
         },
         {
           "name": "update_cool_tower_result",
           "kind": "fn",
-          "startLine": 417,
-          "endLine": 492,
-          "tokens": 794
+          "startLine": 428,
+          "endLine": 508,
+          "tokens": 856
         },
         {
           "name": "delete_cool_tower_result",
           "kind": "fn",
-          "startLine": 493,
-          "endLine": 535,
+          "startLine": 509,
+          "endLine": 551,
           "tokens": 422
         }
       ]
@@ -65839,11 +65860,11 @@
     },
     "pcs-backend/app/schemas/psychro.py": {
       "description": "PSYCHRO Pydantic 请求/响应模型（P6-2 Task 26）。",
-      "tokens": 9213,
-      "hash": "90dbf3d91b639225",
-      "size": 38077,
-      "mtimeMs": 1796736880957.9578,
-      "updatedAt": "2026-12-08T13:34:41.012Z",
+      "tokens": 9270,
+      "hash": "d9ddeeab151b0fde",
+      "size": 38323,
+      "mtimeMs": 1796862041128.7395,
+      "updatedAt": "2026-12-10T00:20:41.181Z",
       "source": "hook",
       "symbols": [
         {
@@ -65948,56 +65969,56 @@
           "name": "PsychroResultResponse",
           "kind": "class",
           "startLine": 384,
-          "endLine": 475,
-          "tokens": 1010
+          "endLine": 482,
+          "tokens": 1066
         },
         {
           "name": "PsychroResultListResponse",
           "kind": "class",
-          "startLine": 476,
-          "endLine": 497,
+          "startLine": 483,
+          "endLine": 504,
           "tokens": 209
         },
         {
           "name": "SaturationWaterContentRequest",
           "kind": "class",
-          "startLine": 498,
-          "endLine": 546,
+          "startLine": 505,
+          "endLine": 553,
           "tokens": 452
         },
         {
           "name": "SaturationWaterContentResponse",
           "kind": "class",
-          "startLine": 547,
-          "endLine": 613,
+          "startLine": 554,
+          "endLine": 620,
           "tokens": 692
         },
         {
           "name": "GlycolDehydrationRequest",
           "kind": "class",
-          "startLine": 614,
-          "endLine": 733,
+          "startLine": 621,
+          "endLine": 740,
           "tokens": 1069
         },
         {
           "name": "GlycolDehydrationResponse",
           "kind": "class",
-          "startLine": 734,
-          "endLine": 851,
+          "startLine": 741,
+          "endLine": 858,
           "tokens": 1182
         },
         {
           "name": "HydrateGasComposition",
           "kind": "class",
-          "startLine": 852,
-          "endLine": 882,
+          "startLine": 859,
+          "endLine": 889,
           "tokens": 328
         },
         {
           "name": "HydrateInhibitionInput",
           "kind": "class",
-          "startLine": 883,
-          "endLine": 965,
+          "startLine": 890,
+          "endLine": 972,
           "tokens": 707
         }
       ]
@@ -66258,116 +66279,116 @@
     },
     "pcs-backend/tests/services/test_calc_results_atmosphere_pa.py": {
       "description": "批 Q · TODO-269 —— 计算结果表写入时**服务端钉死**基准大气压。",
-      "tokens": 3039,
-      "hash": "996ad4202aabfba8",
-      "size": 11999,
-      "mtimeMs": 1796736955234.3901,
-      "updatedAt": "2026-12-08T13:35:55.283Z",
+      "tokens": 3097,
+      "hash": "a6423f0d65c8dfe5",
+      "size": 12270,
+      "mtimeMs": 1796868463999.023,
+      "updatedAt": "2026-12-10T02:07:44.057Z",
       "source": "hook",
       "symbols": [
         {
           "name": "make_project",
           "kind": "fn",
-          "startLine": 54,
-          "endLine": 83,
+          "startLine": 55,
+          "endLine": 84,
           "tokens": 262
         },
         {
           "name": "_psychro",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 96,
+          "startLine": 85,
+          "endLine": 97,
           "tokens": 135
         },
         {
           "name": "_cool_tower",
           "kind": "fn",
-          "startLine": 97,
-          "endLine": 114,
+          "startLine": 98,
+          "endLine": 115,
           "tokens": 180
         },
         {
           "name": "test_psychro_create_pins_project_bedd_basis",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 123,
+          "startLine": 116,
+          "endLine": 124,
           "tokens": 90
         },
         {
           "name": "test_psychro_create_without_bedd_falls_back_to_standard",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 132,
+          "startLine": 125,
+          "endLine": 133,
           "tokens": 100
         },
         {
           "name": "test_cool_tower_create_pins_project_bedd_basis",
           "kind": "fn",
-          "startLine": 133,
-          "endLine": 141,
+          "startLine": 134,
+          "endLine": 142,
           "tokens": 93
         },
         {
           "name": "test_cool_tower_create_without_bedd_falls_back_to_standard",
           "kind": "fn",
-          "startLine": 142,
-          "endLine": 155,
+          "startLine": 143,
+          "endLine": 156,
           "tokens": 148
         },
         {
           "name": "test_psychro_client_supplied_atmosphere_pa_is_ignored",
           "kind": "fn",
-          "startLine": 156,
-          "endLine": 169,
+          "startLine": 157,
+          "endLine": 170,
           "tokens": 142
         },
         {
           "name": "test_cool_tower_client_supplied_atmosphere_pa_is_ignored",
           "kind": "fn",
-          "startLine": 170,
-          "endLine": 188,
+          "startLine": 171,
+          "endLine": 189,
           "tokens": 189
         },
         {
           "name": "test_psychro_patch_does_not_change_atmosphere_pa",
           "kind": "fn",
-          "startLine": 189,
-          "endLine": 207,
+          "startLine": 190,
+          "endLine": 208,
           "tokens": 182
         },
         {
           "name": "test_cool_tower_patch_does_not_change_atmosphere_pa",
           "kind": "fn",
-          "startLine": 208,
-          "endLine": 228,
+          "startLine": 209,
+          "endLine": 229,
           "tokens": 210
         },
         {
           "name": "test_psychro_response_exposes_atmosphere_pa",
           "kind": "fn",
-          "startLine": 229,
-          "endLine": 249,
+          "startLine": 230,
+          "endLine": 250,
           "tokens": 224
         },
         {
           "name": "test_cool_tower_response_exposes_atmosphere_pa",
           "kind": "fn",
-          "startLine": 250,
-          "endLine": 275,
-          "tokens": 263
+          "startLine": 251,
+          "endLine": 279,
+          "tokens": 308
         },
         {
           "name": "test_backfill_fills_null_rows_and_recomputes_hash",
           "kind": "fn",
-          "startLine": 276,
-          "endLine": 300,
+          "startLine": 280,
+          "endLine": 304,
           "tokens": 250
         },
         {
           "name": "test_backfill_is_idempotent",
           "kind": "fn",
-          "startLine": 301,
-          "endLine": 314,
+          "startLine": 305,
+          "endLine": 318,
           "tokens": 148
         }
       ]
@@ -66517,11 +66538,11 @@
     },
     "pcs-frontend/src/types/cool_tower.ts": {
       "description": "COOL_TOWER 模块类型（P6-2 frontend / Task 27）。",
-      "tokens": 2332,
-      "hash": "d40a39a591e481f3",
-      "size": 9648,
-      "mtimeMs": 1796743153368.61,
-      "updatedAt": "2026-12-08T15:19:13.430Z",
+      "tokens": 2454,
+      "hash": "6ada7c66d0d05354",
+      "size": 10233,
+      "mtimeMs": 1796869477246.504,
+      "updatedAt": "2026-12-10T02:24:37.297Z",
       "source": "hook",
       "symbols": [
         {
@@ -66570,8 +66591,8 @@
           "name": "CoolingTowerResultCreateRequest",
           "kind": "section",
           "startLine": 128,
-          "endLine": 165,
-          "tokens": 572
+          "endLine": 171,
+          "tokens": 694
         }
       ]
     },
@@ -68383,6 +68404,236 @@
       "size": 11794,
       "mtimeMs": 1796861842420.9617,
       "updatedAt": "2026-12-10T00:17:22.472Z",
+      "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_016_merkel_inputs_atmosphere_source.py": {
+      "description": "p10_016：批 S2j —— TODO-271：`merkel_integral` 的**落库口径**（用户裁决 D1-A / D2-乙 / D3-甲）",
+      "tokens": 1003,
+      "hash": "ac70702d877b5d40",
+      "size": 4992,
+      "mtimeMs": 1796861922186.1035,
+      "updatedAt": "2026-12-10T00:18:42.249Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 103,
+          "tokens": 275
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 110,
+          "tokens": 87
+        }
+      ]
+    },
+    "pcs-backend/tests/merkel_inputs.py": {
+      "description": "Merkel 的 4 个入参 + 服务端重算值（批 S2j · TODO-271）。",
+      "tokens": 217,
+      "hash": "72f0789bd2a8d961",
+      "size": 1078,
+      "mtimeMs": 1796862084199.315,
+      "updatedAt": "2026-12-10T00:21:24.255Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_cool_tower_api.py": {
+      "description": "P6-2 Task 25 COOL_TOWER API 端点契约测试。",
+      "tokens": 3854,
+      "hash": "af9f52232facce59",
+      "size": 14128,
+      "mtimeMs": 1796862099565.5186,
+      "updatedAt": "2026-12-10T00:21:39.616Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_heat_load_aggregator_endpoint_200",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 54,
+          "tokens": 220
+        },
+        {
+          "name": "test_heat_load_aggregator_endpoint_422",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 70,
+          "tokens": 153
+        },
+        {
+          "name": "test_heat_load_aggregator_endpoint_unauthenticated",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 84,
+          "tokens": 156
+        },
+        {
+          "name": "test_fan_power_endpoint_200",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 105,
+          "tokens": 215
+        },
+        {
+          "name": "test_fan_power_endpoint_422",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 126,
+          "tokens": 211
+        },
+        {
+          "name": "test_water_balance_endpoint_200",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 160,
+          "tokens": 350
+        },
+        {
+          "name": "test_water_balance_endpoint_422",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 179,
+          "tokens": 178
+        },
+        {
+          "name": "_create_request_body",
+          "kind": "fn",
+          "startLine": 180,
+          "endLine": 204,
+          "tokens": 240
+        },
+        {
+          "name": "test_create_cool_tower_result_endpoint_201",
+          "kind": "fn",
+          "startLine": 205,
+          "endLine": 234,
+          "tokens": 326
+        },
+        {
+          "name": "test_create_cool_tower_result_endpoint_422_empty_tag",
+          "kind": "fn",
+          "startLine": 235,
+          "endLine": 248,
+          "tokens": 130
+        },
+        {
+          "name": "test_create_cool_tower_result_endpoint_unauthenticated",
+          "kind": "fn",
+          "startLine": 249,
+          "endLine": 257,
+          "tokens": 91
+        },
+        {
+          "name": "test_list_cool_tower_results_endpoint_200",
+          "kind": "fn",
+          "startLine": 258,
+          "endLine": 291,
+          "tokens": 331
+        },
+        {
+          "name": "test_get_cool_tower_result_endpoint_200",
+          "kind": "fn",
+          "startLine": 292,
+          "endLine": 314,
+          "tokens": 223
+        },
+        {
+          "name": "test_get_cool_tower_result_endpoint_404",
+          "kind": "fn",
+          "startLine": 315,
+          "endLine": 325,
+          "tokens": 104
+        },
+        {
+          "name": "test_update_cool_tower_result_endpoint_200",
+          "kind": "fn",
+          "startLine": 326,
+          "endLine": 356,
+          "tokens": 302
+        },
+        {
+          "name": "test_delete_cool_tower_result_endpoint_204",
+          "kind": "fn",
+          "startLine": 357,
+          "endLine": 387,
+          "tokens": 328
+        }
+      ]
+    },
+    "pcs-backend/scripts/backfill_calc_results_atmosphere_source.py": {
+      "description": "把**存量计算结果行**的**基准来源**补齐（批 S2j · TODO-271 · 幂等）。",
+      "tokens": 1413,
+      "hash": "1c7ddd0df2805c3d",
+      "size": 6226,
+      "mtimeMs": 1796862318096.3196,
+      "updatedAt": "2026-12-10T00:25:18.152Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_run",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 137,
+          "tokens": 736
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 158,
+          "tokens": 150
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_calc_results_atmosphere_source.py": {
+      "description": "批 S2j —— TODO-271：`atmosphere_source` 的**回填口径**（幂等 + 哈希兜底）。",
+      "tokens": 1528,
+      "hash": "2812173a29c8b4a5",
+      "size": 6023,
+      "mtimeMs": 1796862333331.5093,
+      "updatedAt": "2026-12-10T00:25:33.396Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 70,
+          "tokens": 263
+        },
+        {
+          "name": "test_backfill_fills_source_and_recomputes_hash",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 117,
+          "tokens": 485
+        },
+        {
+          "name": "test_backfill_is_idempotent",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 140,
+          "tokens": 227
+        },
+        {
+          "name": "test_backfill_reports_unrecomputable_merkel_rows",
+          "kind": "fn",
+          "startLine": 141,
+          "endLine": 167,
+          "tokens": 253
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-10-batch-s2j.md": {
+      "description": "QA 报告 · pcs-backend · 批 S2j（2026-12-10）",
+      "tokens": 2354,
+      "hash": "e7bc37236c84ee65",
+      "size": 14335,
+      "mtimeMs": 1796871359517.9685,
+      "updatedAt": "2026-12-10T02:55:59.575Z",
       "source": "hook"
     }
   }
