@@ -61,6 +61,33 @@ async def test_create_returns_201_with_the_summary_shape(client, auth_admin):
 
 
 @pytest.mark.asyncio
+async def test_create_without_style_field_is_not_a_500(client, auth_admin):
+    """⚠️ `style` 是**可选**字段 ⇒ 缺它必须**正常工作**，不是 500。
+
+    根因（批 S2m 实测）：`style: StylePatch = Field(default_factory=dict)`
+    ⇒ ⇒ ⇒ 默认值是**裸 dict**（pydantic **不校验** `default_factory` 的产物）
+    ⇒ ⇒ ⇒ `body.style.model_dump(exclude_unset=True)` ⇒ `AttributeError`
+    ⇒ ⇒ ⇒ 端点 500。
+
+    ⚠️ **只测「有 style 时正常」测不出来** ⇒ 必须**缺**这个字段。
+    """
+    r = await client.post(CREATE, headers=auth_admin, json={
+        "report_type": "NO_STYLE_FIELD", "project_id": None})
+    assert r.status_code == 201, r.text
+    assert r.json()["style"]["page_size"] == "A4", "缺 style 时应落代码默认值"
+
+
+@pytest.mark.asyncio
+async def test_revise_without_style_field_is_not_a_500(client, auth_admin):
+    """同上（`revise` 的体只有 `style` ⇒ 缺它 = 空补丁 ⇒ 应 200）。"""
+    sid = (await client.post(CREATE, headers=auth_admin, json={
+        "report_type": "NO_STYLE_REVISE", "project_id": None,
+        "style": {"font_size_body": 9}})).json()["style_id"]
+    r = await client.post(f"{CREATE}/{sid}/revise", headers=auth_admin, json={})
+    assert r.status_code == 200, r.text
+
+
+@pytest.mark.asyncio
 async def test_company_standard_requires_admin(client, auth_designer):
     """公司标准（project_id=NULL）仅 SYSTEM_ADMIN 可建。"""
     r = await client.post(CREATE, headers=auth_designer, json={

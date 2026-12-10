@@ -21612,7 +21612,7 @@
           "report"
         ],
         "summary": "Get Style",
-        "description": "取单条样式。⚠️ 修复：原先无权限检查（IDOR）。\n\n凭 style_id 就能读别人的项目级样式 —— 与写入面的两档判定对齐。",
+        "description": "取单条样式。\n\n⚠️ **批 S2m 收紧**（用户裁决 2026-12-10 · TODO-128 收尾）：\n原先项目级样式「**登录即可读**」（IDOR）⇒ ⇒ ⇒ 凭 style_id 就能读\n别人的字体/版式 ⇒ ⇒ ⇒ 现在按**写入面同一套**判定。\n\n- **项目级** ⇒ 无权 ⇒ **404**，且与「样式不存在」**逐字同形**\n  （`not_found_code` + `not_found_message` 都传给守卫 ⇒ 守卫照抄）\n  ⇒ ⇒ ⇒ 枚举不出样式是否存在；\n- **公司级** ⇒ 仅 `SYSTEM_ADMIN` ⇒ 否则 **403**\n  （公司级是**全局**作用域 ⇒ 403 不泄漏任何存在性）。",
         "operationId": "get_style_api_v1_report_styles__style_id__get",
         "parameters": [
           {
