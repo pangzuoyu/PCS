@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 198 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 200 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（56 条）⇒ ⇒ **已关闭**的 198 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（57 条）⇒ ⇒ **已关闭**的 200 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -41,7 +41,6 @@
 | `TODO-055` |  | `RECORD_TYPE_REGISTRY` 的键风格不统一（P9A B4a 登记） |
 | `TODO-062` | 🟡 | `cia_engine.REGISTRY` 是 `record_type` 的**第 6 套词表**，且自相矛盾（🟡） |
 | `TODO-064` | 🟡 | 全仓 **57 个**手写类型与生成契约 schema 同名（🟡 长期债，已有棘轮守卫） |
-| `TODO-091` | 🟡 | `project_templates.record_approval_config` 作废（**只有注释、无消费方**） |
 | `TODO-092` | 🟡 | ADMIN「角色分配」没有后端端点 |
 | `TODO-098` | 🟢 | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 |
 | `TODO-100` | 🟢 | 下一轮 review **必须**覆盖的未深审部分（复审追问 2） |
@@ -58,7 +57,10 @@
 | `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
 | `TODO-237` | 🟡 | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 |
 | `TODO-279` | 🟡 | `GET /report-builder/executions/{task_id}` 漏传 `actor_roles` ⇒ 管理员可能被 404 |
-| `TODO-280` | 🟡 | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红**（接收 10s 超时 ⇒ Redis 抖动）|
+| `TODO-280` | 🟡 | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红** ⇒ Redis 抖动 |
+| `TODO-281` | 🟡 | `equip_list` 契约把 `F` 描述成「Frozen」⇒ 枚举里 `F` 是 **Future** |
+| `TODO-282` | 🟡 | `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** |
+| `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
 | `TODO-139` | ⚪ | 物流来源 vs 计算来源是不是**同一个概念** |
 | `TODO-141` | 🟡 | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） |
@@ -71,7 +73,6 @@
 | `TODO-155` | 🟡 | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） |
 | `TODO-167` | 🟡 | 前端还有别处把**占位常量**当真项目 id 用 |
 | `TODO-192` | 🟠 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批） |
-| `TODO-196` | 🟡 | DMC 专用组分的 CAS 号**待工艺室签字**（P10-C · T4 引入） |
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
 | `TODO-219` | 🟠 | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 |
 | `TODO-220` | 🟡 | 前端 `react-router` v6 → v7 的**破坏性升级**（moderate CVE ×2）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** |
@@ -82,7 +83,7 @@
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈51k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈27k token |
 | `TODO-274` | 🟡 | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段） |
-| `TODO-278` | 🟢 | 其余 **5 类结果记录**（psychro / flare / filtration / open-channel / cost-est）的 mock POST **仍无状态** ⇒ 「保存后到列表页看到新行」只对冷却塔成立 |
+| `TODO-278` | 🟢 | 其余 **5 类结果记录**的 mock POST **仍无状态** ⇒ 「保存后看到新行」只对冷却塔成立 |
 
 
 
@@ -119,11 +120,17 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 
 ## 🟡 开放技术债
 
-### TODO-026: P5 模块平铺字段 / data_sheet_json 展开（9/10 未做）
+### TODO-026: P5 模块平铺字段 / data_sheet_json 展开（**除冷却塔外都未做**）
 
-- **What**: 10 张结果表里 9 张仍是 `input_json`/`output_json` 简化容器。
-- **证据**: `app/models/calc.py` — VesselResult:416 / SepEquip:655 / Heat:681 / Cv:785 / Restriction:892 / Flare:400 / PipeNetwork:139。
-  **现成模板**: `CoolingTowerResult` 已按 DICT-007 §SUP-012 加了 14 子结构（`calc.py:949-980`），照它做剩下 9 张。
+- **What**: `app/models/calc.py` 里 **13 个结果类**带 `input_json`/`output_json` 容器
+  ⇒ ⇒ ⇒ **只有 `CoolingTowerResult` 额外有 `data_sheet_json`**（`:1064` · DICT-007 §SUP-012 的 14 子结构）
+  ⇒ ⇒ ⇒ **其余 12 个仍是纯容器**。
+  ⚠️ 原文写「10 张结果表里 9 张」—— 那是 2026-10 的旧数（已过期）。
+- **证据**（**列定义行** · 2026-12-11 复核）: `app/models/calc.py` — Vessel:424 · SepEquip:677 · Heat:703 ·
+  Cv:831 · Restriction:943 · Flare:400 · PipeNetwork:139（另 Flash:54 · Pump:184 · TwoPhase:643 ·
+  Psychro:1148 · Thermosiphon:1309）。
+  **现成模板**: `CoolingTowerResult` 已按 DICT-007 §SUP-012 加了 14 子结构
+  （`calc.py:1000-1080` · `data_sheet_json` 在 `:1064`），照它做剩下 12 个。
 - **Owner**: 待认领
 
 ### TODO-241: Excel 导入模板的**列名 spec 自相矛盾** 🟡
@@ -210,8 +217,11 @@ flash 的 `FlashInput` vs 后端 `CalculateRequest`：
 | `POST /flash/calculate` | `flash.CalculateResponse` | `result: object`（无 properties） |
 | `POST /pipe-net/solve` | `PipeNetSolveResponse` | `edge_flows: array`（**无 items**）、`check_result: string` |
 
-**全 OpenAPI 量化：259 个 schema 中，141 个 object/array 字段里有 71 个是裸类型
-（无 `properties` / 无 `items`）—— 半数结构化载荷在 API 契约里没有被定义。**
+**全 OpenAPI 量化（2026-12-11 复核）：421 个 schema 中，186 个 object/array 字段里有 71 个是裸类型
+（无 `properties` / 无 `items`）—— 结构化载荷在 API 契约里仍大面积没有定义。
+⚠️ 原文写「259 个 schema / 141 个 object/array 字段」—— 那是 2026-10 的旧数
+⇒ ⇒ ⇒ **契约本身长大了**（259 → 421 · 141 → 186）⇒ ⇒ ⇒ **裸字段数仍是 71**（未增减）
+⇒ ⇒ ⇒ ⇒ **债的规模没缩小**，只是分母变大了。**
 前端对这些载荷**只能继续手写类型**，而那正是本 TODO 想消灭的东西。
 
 > 这与 §3.4 约束①（载荷模型 0/25 表）是**同一笔债的两个观测面**：
@@ -237,10 +247,23 @@ print(n, '个裸载荷字段')"
 且不是简单改名：前端 `size_range_json`（1 个字段）对应后端
 `dn_series_json` + `sch_series_json`（2 个字段）—— **结构不同**。
 
+⚠️ **2026-12-11 复核**：上面这段**已被 bug-180 修掉**（`09a2a88` · 2026-10-19）
+⇒ ⇒ ⇒ `src/types/pipeClass.ts` 现在**直接 re-export** 契约类型
+（`components['schemas']['PipeClassResponse']`）⇒ ⇒ ⇒ 那句谎称「已对齐」的注释**不复存在**
+⇒ ⇒ ⇒ 本段保留为**历史取证**（它证明「注释比代码乐观」这个坑在本仓反复出现）。
+
 #### 证据四：目前没有任何东西真的坏
 
 7 个模块前端**全部走 MSW**（`pcs-frontend/src/api/` 里 0 引用 pipe/flash/pump/pipeNet/pms/pipeClass），
 36 个 handler 兜着。漂移是**潜在的** —— 等有人接真实 client 那一刻才爆。
+
+⚠️ **2026-12-11 复核 —— 本段两处过期**：
+- **「全部走 MSW」已不成立** —— `src/api/pms.ts` 已存在并被 `PmsPage` / `BeddPage` 使用
+  （`api.get('/projects/{project_id}/pms')` 等）⇒ ⇒ ⇒ **pms 已接真 client**；
+  `PipeClassListRoute` 也用 `useFetch<PipeClass[]>('/api/v1/pipe-classes')`
+  ⇒ ⇒ ⇒ **pipeClass 也已接真 client** ⇒ ⇒ ⇒ 余下仍纯 mock 的是 pipe/flash/pump/pipeNet。
+- **「36 个 handler」已过期** —— `src/mocks/handlers.ts` 现有 **77** 个 handler；
+  `src/mocks/` **全目录**合计 **126** 个。
 
 #### 本次已做（2026-10-08）
 
@@ -259,14 +282,18 @@ print(n, '个裸载荷字段')"
 变成**可回归**的数字：
 
 ```
-API 载荷结构覆盖: 70/141 (49.6%)，基线要求裸字段 <= 71
-当前: 71 个裸 object/array（259 个 schema 全体扫描）
+API 载荷结构覆盖: 115/186 (61.8%)，基线要求裸字段 <= 71
+当前: 71 个裸 object/array（421 个 schema 全体扫描）
 欠账明细（71 个，不阻断；修 §3.4 约束① 时自然下降）:
   DiffResponse: 3  [added, removed, changed]
   PipeClassCreate/Response/Update: 各 3  [allowable_stress_json, dn_series_json, sch_series_json]
   WeightEstimateResponse: 3  [segments, formula_ref, output_json]
   ...
 ```
+
+⚠️ **2026-12-11 复核**：上块是**旧输出**（`70/141` = 2026-10 的数）⇒ ⇒ ⇒ 现为
+`115/186 (61.8%)` · **裸字段仍是 71**（基线未动）⇒ ⇒ ⇒ **覆盖率百分比升了，但欠账条数没少**
+⇒ ⇒ ⇒ 因为**分母（186）比旧数（141）大了 45** ⇒ ⇒ ⇒ 别把「61.8%」当成「债缩小了」。
 
 - **退出码**：裸字段 ≤ 71 → 0；> 71 → 1。修好了就把 `BASELINE_BARE_FIELDS` 下调。
 - **已端到端验证不是假绿**：往 `GenerateResponse` 塞一个裸 `dict` 字段 → 72 → exit 1；
@@ -394,14 +421,14 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 | 项 | 规模 |
 |---|---|
 | **P9** | `report_verify_base_url` 未配置 ⇒ 二维码默认不印；`assemble` 真分批 |
-| **TODO-026** | 9 张结果表里 8 张仍是 `input_json`/`output_json` 简化容器。照 `CoolingTowerResult` 的 14 子结构铺开 ≈ **100+ 个子结构** + 迁移 + 契约 + 测试 |
+| **TODO-026** | **12 个**结果类仍是 `input_json`/`output_json` 纯容器（只有冷却塔有 `data_sheet_json`）。照 `CoolingTowerResult` 的 14 子结构铺开 ≈ **100+ 个子结构** + 迁移 + 契约 + 测试 |
 | **TODO-032** | 条目写 4 个测试文件，**实测 29 个**用真 PG（`get_async_session_factory`），是全测试目录级别的工程 |
 
 **另有两项本轮明确留作已知边界，不阻塞**：
 - `StrictColumns` 的数组形式只校验「每段都是某层的 key」，不校验「这些段能串成一条路」
   —— 严格路径要 `as const`，而 `as const` 一旦为了「让闸闭嘴」而加，闸就没了；
 - `ConflictResolver._VALID_PHASES` 等**其它表**的裸串词表（如 `config_domain` 里
-  5 张子表用 `default="ACTIVE"` 而 `ConfigAsset` 用 `ConfigStatus`）尚未系统排查。
+  **4 张**子表用 `default="ACTIVE"` 而 `ConfigAsset` 用 `ConfigStatus`）尚未系统排查。
 
 ---
 
@@ -425,12 +452,19 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - `ConfigAsset.status` / `PipeClass.status` → `ConfigStatus`
   （5 态：DRAFT/PENDING/APPROVED/PUBLISHED/OBSOLETE，DB 侧无 CHECK，
   契约侧已枚举化 —— bug-187/188 修的就是这个）
-- **5 张子表**的 `status` → `default="ACTIVE"`：
-  `formula_definitions` / `coefficient_tables` / `template_files` /
-  `project_templates` / `numbering_template`
+- **4 张子表**的 `status` → `default="ACTIVE"`：
+  `formula_definitions`（`:140`）/ `coefficient_tables`（`:162`）/
+  `template_files`（`:189`）/ `numbering_template`（`:377`）
 
 `ACTIVE` **不属于 `ConfigStatus`**。也就是说同一个 `config_domain` 模块里，
 父表走审批链、子表用一个审批链里根本没有的状态。
+
+⚠️ **2026-12-11 复核 —— 原写「5 张子表」已过期**：`project_templates` **不在此列**了
+⇒ ⇒ ⇒ 它已改用 `ProjectTemplateStatus.DRAFT.value`（`config_domain.py:236`）
+⇒ ⇒ ⇒ 且带 **CHECK** `ck_project_templates_status`
+（ORM `config_domain.py:267` · 迁移 `alembic/versions/p10_006_project_wizard_fields.py:113`）
+⇒ ⇒ ⇒ 且 `p10_006` 已把历史值 `ACTIVE` **回填成 `DRAFT`**（同文件 `:110`）
+⇒ ⇒ ⇒ ⇒ **剩 4 张**（不是 5 张）。
 
 ### 为什么现在不动
 
@@ -440,7 +474,7 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 
 ### 开工前要做的三件事
 
-1. 逐个列出这 5 张表的 status **实际取值**（代码产地 + 真库 DISTINCT，
+1. 逐个列出这 4 张表的 status **实际取值**（代码产地 + 真库 DISTINCT，
    两个库各查一次）；
 2. 确认它们**是否真的经过审批链** —— 若没有，`ACTIVE` 可能是刻意简化，
    该加的是 CHECK + 契约枚举，而不是换成 `ConfigStatus`；
@@ -453,7 +487,7 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 
 ## TODO-055: `RECORD_TYPE_REGISTRY` 的键风格不统一（P9A B4a 登记）
 
-`app/services/calc_lineage.py:68` 的注册表键混用两种风格：
+`app/services/calc_lineage.py:91` 的注册表键混用两种风格：
 `PipingResult` / `PumpResult`（类名）与 `cv_result` / `flare_system_result`（蛇形）。
 
 P9A B4a 的 `POST /records/{module}/{id}/...` **直接以该注册表的键作为 URL 段**
@@ -509,11 +543,16 @@ app/services/cia_engine.py:160    data_lineage.record_type 写的是 cls.__name_
 - **多数有消费方**（如 `HeatResultResponse` 被 `src/api/heat.ts` +
   `src/mocks/heat.ts` import）⇒ 改它们要连带核对页面与 mocks ⇒ 不是删了就完。
 - ⚠️ **`npm run api:audit-types` 抓不到**：它维护的是一份**手写清单**
-  （10 个类型），结果模块与这批**都不在清单里**
+  （**8 个**类型 · `scripts/audit-handwritten-types.mjs:91` 的 `AUDIT` 数组
+  ⇒ 2026-12-11 复核），结果模块与这批**都不在清单里**
   ⇒ 「清单外的漂移」没有任何既有自动化会红。
 - 已知的**实质漂移**（不是「可能」）：`CostEstUpdateRequest` 等 6 个
   `*UpdateRequest` **缺 `expected_hash`**（P9A-4 D2 之后后端必填）
   ⇒ 按手写类型发请求必然 409。
+  ⚠️ **2026-12-11 复核 —— 这批已不成立**：那 18 个 `*UpdateRequest` /
+  `*ResultResponse` / `*ListResponse` **已在同批被删**（见下「本批做了什么」①）
+  ⇒ ⇒ ⇒ 「缺 `expected_hash` ⇒ 必然 409」**不再是活漂移**
+  ⇒ ⇒ ⇒ 本段保留为**历史取证**（这类漂移会随「整模块换生成类型」一起消失）。
 
 ### 本批做了什么（不是全清）
 
@@ -534,41 +573,6 @@ typecheck）。优先迁「零消费方」的（它们连棘轮都判死，会�
 
 - **严重度**：MEDIUM（当前无功能故障；有消费方的那些仍在工作，但少字段时会静默）
 - **关联**：P9B-1 Task F0 · `scripts/audit-handwritten-types.mjs`（清单式审计的盲区）
-
-## TODO-091: `project_templates.record_approval_config` 作废（**只有注释、无消费方**）🟡
-
-**What:** `project_templates.default_config_json` 里的 `record_approval_config`
-**没有任何消费方**（全仓只命中那一处注释）⇒ 2026-10-27 的裁决 **R-17** 把
-「记录侧多级批准链」的定义源定为**项目绑定的 `module='RECORD'` 签署矩阵**
-⇒ 这个配置项**彻底作废** ⇒ 建议从项目模板的默认配置里**删掉**（或明确标注
-「已废弃，批准链见签署矩阵」）。
-
-**Why:** 留着它 ⇒ 下一个读项目模板的人会以为「多级批准链在这里配」⇒ 去那里
-找配置 ⇒ 找不到（因为没消费方）⇒ 白费时间。开发阶段**无历史配置数据**要清理
-⇒ 现在删成本最低。
-
-**Pros:** 消掉一个会误导人的配置项；项目模板的默认配置只留**真在用**的键。
-
-**Cons:** 改 `project_templates` 的默认 JSON ⇒ 属于「模板内容」变更 ⇒ 要确认
-没有别处按 key 读它（已查：零命中）。
-
-**Context:** 2026-10-27 `/plan-eng-review` 复审 P9B-2 计划时发现 ⇒ 裁决 R-17
-（批准链定义源 = 签署矩阵）⇒ 顺带发现这个配置项作废。证据：`app/models/project.py`
-的 `default_config_json` 里那句注释 + **全仓零消费方**。
-
-**Depends on / blocked by:** 无（独立）。**归属：** 项目模板相关批次（PMS / P2）；
-**触发条件：** 下次改 `project_templates` 表 / 模板默认配置时一并删。
-
-### ⚠️ 2026-12-01 复核：**只剩「字段」那一半**（键与注释已无误导）
-
-| 原描述 | 实测（2026-12-01）|
-|---|---|
-| `default_config_json` 里有 `record_approval_config` 键 | ❌ **没有** —— `ProjectTemplateConfig` 的 7 段是 `record_approval` / `stream_approval` / `numbering` / `customer_approval` / `signature_matrix` / `version_sequence` / `reversal_role` ⇒ ⇒ ⇒ **键名都对不上** |
-| SQL 注释列的那 7 个名字 | ❌ **全是旧名** ⇒ ⚠️ **改注释 = 改 schema** ⇒ ⇒ ⇒ 要迁移 ⇒ ⇒ ⇒ **不划算** ⇒ ⇒ ⇒ 改为在**代码里注明**这处漂移 |
-| 字段 `ProjectTemplateConfig.record_approval` | ⚠️ **还在**（且**只有 schema 内部**引用它：与 `signature_matrix` 的互斥校验）⇒ ⇒ ⇒ **无消费方** ⇒ ⇒ ⇒ **删它 = 破坏契约** ⇒ ⇒ ⇒ ⇒ **交人裁** |
-
-⇒ ⇒ ⇒ **本条现在只剩「`record_approval` 这个无消费方的字段」** ⇒ ⇒ ⇒
-其余（键 · 注释的误导）**已处理**：键名对不上这件事**反而证明了**它没在用。
 
 ## TODO-092: ADMIN「角色分配」没有后端端点 🟡
 
@@ -603,7 +607,8 @@ SPEC §7.20 的「角色分配」标 ⏳；
 
 ## TODO-098: `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 🟢
 
-**What:** **1462 / 1651 行**（2026-12-06 实测；条目原写「1420 / 1029」⇒ **已漂**）⇒ 每批继续长 ⇒ 提取债务无人排期。
+**What:** **1864 / 1873 行**（2026-12-11 实测；原写「1462 / 1651」（2026-12-06）⇒ **再次漂**
+⇒ 更早的「1420 / 1029」也早已不成立）⇒ 每批继续长 ⇒ 提取债务无人排期。
 **Pre-existing**（评审 maintainability 登记）。
 
 **Fix 方向:** deliverable_service 按读面/写面/客户批准拆；handlers 按域拆文件
@@ -636,6 +641,22 @@ scope **必须包含**以下三项（**不是**「如果时间允许」，是 sc
 1. `pcs-backend/tests/api/v1/test_deliverable_issue.py`（PE-1 修复的测试面）；
 2. `deliverables` / `record_edits` 两个 API 的改动；
 3. 该批 diff 里余下的部分（14279 行中的其余部分）。
+
+⚠️ **2026-12-11 复核 —— 本条「锚点」已死**：
+- **「下一轮 review」这个相对锚点失效** —— 2026-11-02 之后**又跑了 5 轮**
+  ce-code-review（`20261109` / `20261111` / `20261112` / `20261117` / `20261123-hermes`）
+  ⇒ ⇒ ⇒ **无一轮**把这三项列为 scope 强制项
+  （`20261112` / `20261117` 两轮虽把相关文件纳进 diff scope，但 `synthesized-findings.json`
+  **零条**指向 `test_deliverable_issue` / `record_edits`）
+  ⇒ ⇒ ⇒ 「下一轮会覆盖」这个假设**已被 5 轮证伪**。
+- **第 3 项的数字与对象都过期** —— 该轮 `metadata.json` 记
+  `changed_lines = 12708`（**不是 14279**）· `head_sha = 77e3293`
+  ⇒ ⇒ ⇒ 且那批 diff 已被 12-02 / 12-06 / 12-08 的多提交改写
+  ⇒ ⇒ ⇒ ⇒ **照原文做会审错版本** ⇒ ⇒ ⇒ 第 3 项**不能按「该批 diff 的其余部分」执行**。
+⇒ ⇒ ⇒ **可执行的部分只剩第 1、2 项**（`test_deliverable_issue.py` ·
+`deliverables` / `record_edits` 两个 API）—— 这两项是**文件名级别**的锚点，**不随批次漂移**
+⇒ ⇒ ⇒ 可以单独深审。
+⇒ ⇒ ⇒ 「未深审部分」需要一个**新锚点**才能进台账 ⇒ ⇒ ⇒ 另登记 **`TODO-282`**。
 
 ## TODO-105: `streams.source`（4 值 · 录入通道）与 `streams.source_type`（13 值 · 产出方式）长期是否合并 🟡
 
@@ -736,9 +757,20 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
 （`src/api/stream.ts::StreamProperties` / `StreamStatePoint` / `LineageGraph`）
 ⇒ **字段名没有编译期约束**（后端改字段名时前端不会红）。
 
-**建议**：后端把这三条的响应提成具名 schema（`StreamPropertiesResponse` /
-`StreamStatePointResponse` / `LineageGraphResponse`）⇒ 前端改用
-`components['schemas'][...]` ⇒ 同时把裸字段数降 3。
+⚠️ **2026-12-11 复核 —— 后端已全做完，前端只剩 1/3**：
+
+- **后端 3/3 ✅** —— 现场从 `app.openapi()` 量：
+  `GET /api/v1/streams/{stream_id}/properties` ⇒ `$ref StreamPropertiesResponse`；
+  `GET /api/v1/streams/{stream_id}/state-points` ⇒ `array of StreamStatePointResponse`；
+  `GET /api/v1/lineage/{record_type}/{record_id}/graph` ⇒ `$ref LineageGraphResponse`。
+- **前端 1/3 ⚠️** —— `src/api/stream.ts:164`
+  `export type LineageGraph = components['schemas']['LineageGraphResponse']` ✅ 已改；
+  但 `StreamProperties`（`:125`）与 `StreamStatePoint`（`:134`）**仍是手写 `interface`**
+  ⇒ ⇒ ⇒ **这两份仍无编译期约束**（后端改字段名时前端不会红）⇒ ⇒ ⇒ **本条仍未闭环**。
+
+⇒ ⇒ ⇒ **剩下的动作只有前端那两条**：把 `StreamProperties` / `StreamStatePoint`
+改成 `components['schemas'][...]` 的 re-export（字段若有出入要逐字段核对）。
+⇒ ⇒ ⇒ 顺带把裸字段数降 2（后端那 3 条已不再裸）。
 
 **归属**：下一批（契约面统一收口时一并做 · 与 TODO-110 同族）。
 
@@ -771,6 +803,15 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
   `pk = model.__mapper__.primary_key[0]` ⇒ ⇒ ⇒ **只取第 0 列**；
 - ⇒ ⇒ ⇒ 复合主键的表 ⇒ ⇒ ⇒ `pk == record_id`（**UUID** vs **元组**）⇒ ⇒ ⇒
   **静默锁不到行**（`FOR UPDATE` 变成全表锁）或直接类型错。
+
+⚠️ **2026-12-11 复核 —— 派生代码已搬家**（**任务本身不变**）：
+- `pk = model.__mapper__.primary_key[0]` 现在在
+  **`app/db/locking.py::build_record_for_update_stmt`**（`:84` · 那一行在 `:107`）——
+  那是**共用核心**（TODO-119 收的 `apply_row_lock` 那次）；
+- `app/api/v1/records_actions.py::_locked_select`（`:143`）**已不再自己派生** ⇒ ⇒ ⇒
+  只是**委托**给共用核心。
+⇒ ⇒ ⇒ **本条要盯的那一行改了位置**（不是「已修」）⇒ ⇒ ⇒
+要加断言就加在 `app/db/locking.py` 那个共用函数上 ⇒ ⇒ ⇒ 一处收口 ⇒ ⇒ ⇒ 两处调用点都受益。
 
 ⚠️ **当前潜伏非现行**：已核 `RECORD_TYPE_REGISTRY` 的 **22 个**模型
 **全部**是单列主键 ⇒ ⇒ ⇒ 所以今天是**潜伏**的。
@@ -818,9 +859,21 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
 `pcs-backend/scripts/`（与 `serve_e2e_backend.sh` 同目录 ⇒ ⇒ ⇒ 同一个心智模型）
 ⇒ ⇒ ⇒ ⇒ 或直接扩 `serve_e2e_backend.sh`（起服前先灌种子）。
 
-⚠️ **别把「起后端」和「跑车道」放同一条** ⇒ ⇒ ⇒ 后端要**占着车道锁**
-（`serve_e2e_backend.sh` 整个生命周期持 `flock`）⇒ ⇒ ⇒ 而 E2E 车道要**同一把锁**
-⇒ ⇒ ⇒ ⇒ 放一起 ⇒ ⇒ ⇒ 自锁 ⇒ ⇒ ⇒ ⇒ 必得分**两段**。
+⚠️ **2026-12-11 复核 —— 前三段已由 compose 串起，缺的是后两段**：
+
+- ✅ **两个种子都跑** —— `docker-compose.yml:211-218` 的 `seed` 服务
+  `command` 是 `sh -c 'seed_e2e_data.py && seed_e2e_flows.py'`
+  ⇒ ⇒ ⇒ **流程级种子不再是「缺的那个」**（`&&` ⇒ fail-closed）。
+- ✅ **「起库 → 迁移 → 灌种子 → 直查库」已串成一条** ——
+  `pcs-backend/scripts/compose_test_stack.sh` 执行这四步并**直查库**验证
+  （文件头 §「本脚本执行四步」：① 起 `postgres-pgtest` ② `alembic upgrade head`
+  ③ `seed`（**跑两遍**验幂等）④ 直查 `alembic_version` + 种子表行数）。
+- ❌ **仍缺** —— **「起后端」+「跑真后端车道」**（`--project=real-backend`）
+  **没有**被并进同一条入口 ⇒ ⇒ ⇒ 「每个重建过 `pcs_pgtest` 的人都要重新发现一遍」
+  这个坑**仍在**。
+- ⚠️ **原有的「必须分两段」结论不变** ⇒ 后端要**占着车道锁**
+  （`serve_e2e_backend.sh` 整个生命周期持 `flock`）⇒ ⇒ ⇒ 而 E2E 车道要**同一把锁**
+  ⇒ ⇒ ⇒ ⇒ 放一起 ⇒ ⇒ ⇒ 自锁 ⇒ ⇒ ⇒ ⇒ 必得分**两段**。
 
 ## TODO-236: 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** 🟡
 
@@ -838,15 +891,38 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
   ⇒ ⇒ ⇒ **真实登录的前端入口也还不存在**（⇒ ⇒ ⇒ 这一条是**功能缺口**，
   不是测试缺口）。
 
+⚠️ **2026-12-11 复核 —— 三处过期**（**任务本身不变**）：
+
+1. **「LDAP 未配置 ⇒ 503」不成立** —— `app/api/v1/auth.py` 里**没有 503**：
+   LDAP bind 失败走 `:330` ⇒ **`PcsError(code="INVALID_CREDENTIALS", status=401)`**；
+   **503 只在 AD *同步* 那条路**（`app/services/ldap_client.py:146` `LDAP_BIND_FAILED` ·
+   `:167` · `:197` `LDAP_SEARCH_FAILED` · `app/api/v1/admin_users.py:130`
+   `LDAP_SYNC_NOT_CONFIGURED`）⇒ ⇒ ⇒ 登录与同步**是两条路**，别混。
+2. **`auth.py:108` 指的是别的东西** —— 今天该行是 `MeResponse.role`；
+   正文里说的「role claim 缺失 ⇒ 静默降级 DESIGNER」（bug-085 已修为 require role）
+   在 **refresh** 路径（`auth.py:372` · `:406-411` `INVALID_REFRESH`），
+   **不在登录路径** ⇒ ⇒ ⇒ 「登录时角色映射」的真正位置是
+   **`app/services/ldap_client.py::resolve_role`（`:204`）**
+   ⇒ 调用点 `auth.py:331` `role = resolve_role(user.groups)`。
+3. **「宿主 LDAP 未就位」已不成立** —— compose 里**已有可绑定的 openldap**：
+   `docker-compose.yml` 的 `openldap` 服务（`osixia/openldap:1.5.0` · `dc=test,dc=local`）
+   + 一次性 `openldap-seed` 容器（灌 `infra/ldap/seed.ldif`）
+   ⇒ ⇒ ⇒ 且那份 ldif **带组映射**（`DESIGNER_GROUP`→alice · `CHECKER_GROUP`→bob ·
+   `APPROVER_GROUP`→carol · `ADMIN_GROUP`→dan）⇒ ⇒ ⇒ ⇒ **「可 bind 的 LDAP」就在仓里**。
+
+⇒ ⇒ ⇒ ⇒ 本条的**阻塞点只剩「没人写那条 e2e」**（不是环境缺失）⇒ ⇒ ⇒
+⚠️ **不再属于 ⚪ 类（宿主未就位）** ⇒ ⇒ ⇒ 降级为普通的「测试缺口」。
+
 **建议**：① 先裁决「真实 LDAP 登录的前端入口什么时候做」（若做 ⇒ ⇒ ⇒
 本条随之闭合一部分）⇒ ⇒ ⇒ ② 在有 LDAP 的环境里补一条真后端 e2e
 （`POST /auth/login` 走 bind ⇒ ⇒ ⇒ 断言「角色从 LDAP 组映射来」
-⇒ ⇒ ⇒ ⇒ 这正是 `app/api/v1/auth.py:108` 那条「role claim 缺失 ⇒ 静默降级
-DESIGNER」（bug-085 已修为 require role）**真正该被验的地方**
-⇒ ⇒ ⇒ ⇒ mock token **验不到它**）。
+⇒ ⇒ ⇒ ⇒ 这正是 `app/services/ldap_client.py::resolve_role`（`:204`）
+**真正该被验的地方** ⇒ ⇒ ⇒ ⇒ mock token **验不到它**）
+⇒ ⇒ ⇒ ⇒ 环境直接用 compose 的 `openldap` + `openldap-seed`（`dc=test,dc=local`）。
 
-⚠️ 本条**依赖外部环境**（一个可 bind 的 LDAP）⇒ ⇒ ⇒ ⇒ 属 ⚪ 类
-（宿主未就位）⇒ ⇒ ⇒ 但**该登记**（不然会一直「以为测过了」）。
+⚠️ 本条**依赖一个能 bind 的 LDAP** ⇒ ⇒ ⇒ ⇒ 但它**在仓里**（compose 服务）
+⇒ ⇒ ⇒ ⇒ ⇒ 属「可立即做」而非 ⚪ 类（宿主未就位）⇒ ⇒ ⇒ 但**该登记**
+（不然会一直「以为测过了」）。
 
 ## TODO-237: 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 🟡
 
@@ -923,6 +999,105 @@ PG 车道**首跑** `1 failed, 55 passed` ⇒ 失败的是
 
 ⚠️ **不属本批**（批 S2m 是 TODO-128 收尾半）⇒ ⇒ ⇒ 本批**只登记**。
 
+## TODO-281: `equip_list` 契约把 `F` 描述成「Frozen」⇒ 枚举里 `F` 是 **Future** 🟡
+
+**证据**（2026-12-11 · 批 T1 审计实测 · 逐字对照）：
+
+| 位置 | 写法 |
+|---|---|
+| `pcs-backend/app/schemas/equip_list.py:78-79` | `equipment_status` 的 `description` = 「按设备状态过滤（**N=New/E=Existing/D=Deleted/M=Modified/F=Frozen**）」 |
+| `pcs-backend/app/models/enums.py:300` | `EquipmentStatus` 的 docstring = 「**F = Future** 预留（规划中的未来设备位号）」 |
+| `pcs-backend/app/models/enums.py:313` | `F = "F"`（枚举**值**只有字母 `F` ⇒ 两种语义**共用同一个码值**） |
+
+⇒ ⇒ ⇒ **同一个码值 `F` 在契约文案里是「Frozen（冻结）」· 在枚举里是「Future（预留）」**
+⇒ ⇒ ⇒ 两者是**不同概念**（冻结 = 已定型不可改；预留 = 规划中的未来位号）
+⇒ ⇒ ⇒ 读契约的前端/调用方会把它理解成 Frozen ⇒ ⇒ ⇒ **语义误导**。
+
+**为什么没被发现**：`F` 只是**值**（`"F"`）没变 ⇒ ⇒ ⇒ 契约**校验层面零变化**
+⇒ ⇒ ⇒ `openapi-baseline.json` **不需要滚** ⇒ ⇒ ⇒ 也没有任何测试会红
+⇒ ⇒ ⇒ 只能靠**人读文案**发现。
+
+**待办**（**只改文案 · 不改值**）：
+① 把 `equip_list.py:79` 的 `F=Frozen` 改成 `F=Future`（与 `enums.py:300` 对齐）；
+② ⚠️ **顺带核一遍同一枚举在别处的文案** —— `equip_list.py:31` · `:111` · `:148`
+也提到了 `equipment_status`（其中 `:148` 写的是 `True=新建（equipment_status="N"）/ False=更新（"E"）`
+⇒ ⇒ ⇒ 那句**没说 F** ⇒ ⇒ ⇒ 只需改 `:79` 一处）；
+③ 改的是 `Field(description=...)` ⇒ ⇒ ⇒ **契约 `description` 变化** ⇒ ⇒ ⇒ **要滚 `openapi.json` + `openapi-baseline.json`**
+⇒ ⇒ ⇒ 连带前端 `src/types/api.d.ts`（若 `description` 进类型注释则要重新生成）
+⇒ ⇒ ⇒ ⚠️ **别顺手改枚举值**（那才是破坏性变更）。
+
+**归属**：独立小批（1 行文案 + 滚契约基线）。
+
+## TODO-282: `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** 🟡
+
+**证据**（2026-12-11 · 批 T1 复核 · 逐字核对 `docs/ce-code-review/` 的历史轮次）：
+
+`TODO-100` 登记于 2026-11-02（依据 `docs/ce-code-review/20261102-004658-08a55f5c/report.md` §Coverage
+· 委员会追问 2）⇒ ⇒ ⇒ 它要求的**触发条件**是「下一次跑 `ce-code-review` 时，
+在 scope 段显式列出三项」（① `tests/api/v1/test_deliverable_issue.py` ·
+② `deliverables` / `record_edits` 两个 API · ③ 该批 diff（14279 行）的其余部分）。
+
+**实测**：2026-11-02 之后**又跑了 5 轮** ce-code-review ——
+`20261109` / `20261111` / `20261112` / `20261117` / `20261123-hermes`
+⇒ ⇒ ⇒ **无一轮**把这三项列为 scope 强制项
+⇒ ⇒ ⇒ `20261112` / `20261117` 两轮虽把相关文件纳进 diff scope，
+但两轮的 `synthesized-findings.json` **零条**指向 `test_deliverable_issue` / `record_edits`
+⇒ ⇒ ⇒ 「下一轮会覆盖」这个假设**已被 5 轮证伪** ⇒ ⇒ ⇒ 锚点**彻底失效**。
+
+⚠️ **第 3 项的对象与数字都过期**：该轮 `metadata.json` 记
+`changed_lines = 12708`（**不是 14279**）· `head_sha = 77e3293`
+⇒ ⇒ ⇒ 且那批 diff 已被 12-02 / 12-06 / 12-08 的多提交改写
+⇒ ⇒ ⇒ **照原文做会审错版本** ⇒ ⇒ ⇒ 第 3 项**不能按「该批 diff 的其余部分」执行**。
+
+⇒ ⇒ ⇒ **可执行的部分只剩第 1、2 项** —— 这两项是**文件名级别**的锚点
+（`tests/api/v1/test_deliverable_issue.py` · `deliverables` / `record_edits` 两个 API）
+⇒ ⇒ ⇒ **不随批次漂移** ⇒ ⇒ ⇒ 可以单独深审。
+
+**待办**：
+① 给第 1、2 项**落一个不会漂移的锚点** —— 例如「下一批**代码审查类**批次的 scope 必须包含
+`test_deliverable_issue.py` + `record_edits` 端点」⇒ ⇒ ⇒ 锚点从「相对轮次」改成「相对批次类型」；
+② ⚠️ **别把第 3 项复活**（它是「某批 diff 的其余部分」⇒ 那个 diff 已不存在）；
+③ 深审要么**排进下一批审查**，要么**在本条里改成「已并入某批」并给出批号**
+⇒ ⇒ ⇒ **不许**再留一个「等下一轮」的相对锚点（**本条就是那个教训**）。
+
+**归属**：并进下一次代码审查批次（`STATUS.md` 的下一批候选之一）。
+
+## TODO-283: spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` 🟡
+
+**证据**（2026-12-11 · 批 T1 实测 · `TODO-091` 闭合时**遗留**的命名漂移）：
+
+`TODO-091` 已于 2026-12-11 闭合（理由：`ProjectTemplateConfig.record_approval` **已有真实消费方**
+⇒ ⇒ ⇒ 「删掉这个无消费方字段」的处方作废）
+⇒ ⇒ ⇒ 但它治的**误导**只换了形状 —— **名字**还在漂：
+
+| 位置 | 用的名字 |
+|---|---|
+| `pcs-backend/app/schemas/project_template.py::ProjectTemplateConfig` | **`record_approval`**（7 段：`record_approval` / `stream_approval` / `numbering` / `customer_approval` / `signature_matrix` / `version_sequence` / `reversal_role`）—— **代码里的真键** |
+| `pcs-backend/app/models/config_domain.py:218-223`（`default_config_json` 的 `comment=`） | **7 个旧名**：`record_approval_config` / `stream_approval_config` / `signature_matrices` / `numbering_config` / `customer_approval_config` / `doc_no_config` / `equipment_type_codes_config` |
+| `spec/… Web版 P1.md:99,132,177` · `P2.md:421` · `P4.md:102` · `P5.md:92` · `P9.md:37,171,500` | **`record_approval_config`**（旧名） |
+| `spec/两层签署与变更管理增补规格说明书.md:48,69,147` · `spec/校审层级可配置化增补规格说明书.md:11,446` | **`record_approval_config`**（旧名） |
+| `spec/PCS-DICT-005…字典.md:216` · `spec/…——合并数据字典.md:249` | **`record_approval_config`**（旧名） |
+| `docs/adr/0012-configurable-record-approval-depth.md:10,17` | **`record_approval_config`**（旧名） |
+
+⇒ ⇒ ⇒ **spec 全线 + ADR-0012 + 两份数据字典**说的都是 `record_approval_config`
+⇒ ⇒ ⇒ 而**代码里的键是 `record_approval`**（且 `project_template_service.py:268` → `_apply_record_approval`
+⇒ ⇒ ⇒ `:471` 读 `cfg.record_approval.steps` 派生 RECORD 矩阵 ⇒ ⇒ ⇒ **真在用**）
+⇒ ⇒ ⇒ ⇒ **spec 写的那个名字在代码里不存在** ⇒ ⇒ ⇒ 照 spec 写代码的人**会找不到字段**。
+
+⚠️ **为什么 `TODO-091` 闭了却不能就此了事**：`TODO-091` 的处方是「删字段」
+⇒ ⇒ ⇒ 处方作废 ⇒ ⇒ ⇒ **名字漂移就没人跟踪了** ⇒ ⇒ ⇒ 本条是那个**孤儿**。
+
+**待办**（⚠️ **两半的代价差一个数量级**）：
+① **spec / ADR / 数据字典侧**（`record_approval_config` → `record_approval`）
+⇒ ⇒ ⇒ **纯文档改名** ⇒ ⇒ ⇒ 不动 schema ⇒ ⇒ ⇒ **本批不做**（会横跨 10+ 文件且要同步版本号/修订表）
+⇒ ⇒ ⇒ 建议并进下一次 SPEC 修订批；
+② **SQL 列注释侧**（`config_domain.py:223` 的 `comment=`）⇒ ⇒ ⇒ ⚠️ **改注释 = 改 schema**
+⇒ ⇒ ⇒ 要写 alembic 迁移 ⇒ ⇒ ⇒ ⇒ **必须留给迁移批**（且要同步 ORM + `docs/schema_compact_orm.md`
+⇒ ⇒ ⇒ ⇒ **别忘**改完 ORM 要重生成那份文档 ⇒ ⇒ ⇒ **默认车道会红**）
+⇒ ⇒ ⇒ **不做**。
+
+**归属**：① 并进下一次 SPEC 修订批 · ② 留迁移批（与 `TODO-206` 的 `status` 改动同一批最省事）。
+
 ## TODO-138: `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 🟡
 
 **现状**（2026-11-10 · P9B-4 体验批 T0-D 的注册完整性快照实测）：
@@ -985,6 +1160,21 @@ PG 车道**首跑** `1 failed, 55 passed` ⇒ 失败的是
 ⇒ 守卫测试**必须**用 `strict_client`（不 mock 守卫 + 需先 `grant_project`）。
 
 ⚠️ **风险**：新写的用例若图省事用 `client` ⇒ 守卫缺陷**静默通过**。
+
+⚠️ **2026-12-11 复核 —— 前提已被批 S2m 推翻**（**口径保留 · 任务缩小**）：
+
+- **「默认 `client` 把守卫 mock 成永远 True」已不成立** —— 批 S2m 路线 D 改了
+  `tests/conftest.py`：默认 `client`（`:273`）**真跑守卫**
+  ⇒ ⇒ ⇒ 无权时**自动补一条 `UserProject` 授权行**
+  （`role=DESIGNER` · `granted_by=None` · **不 commit** · 已有行**含 revoked** 一律不动）
+  ⇒ ⇒ ⇒ ⇒ **「守卫缺陷在默认 client 上静默通过」这个前提没了**。
+- ⇒ ⇒ ⇒ **但口径不变**：**断言「无权 ⇒ 404」的用例必须用 `strict_client`（`:723`）
+  或显式 opt-out（`no_auto_grant` fixture · `:684`）**
+  ⇒ ⇒ ⇒ 否则默认 client 会**替你补授权** ⇒ ⇒ ⇒ 断言**测的是自动补的行**，不是守卫。
+  （这条路已被 **`TODO-128`** 闭掉 · 批 S2m · 路线 D + 前向棘轮。）
+- ⇒ ⇒ ⇒ ⇒ **本条剩下的动作**：「把**带项目维度的**用例迁到 `strict_client`」
+  与「加一条**架构守卫**（新写的 `tests/api/v1/**` 里出现 `client` 须显式写明理由）」
+  —— 前者是**搬迁**，后者是**自动化** ⇒ ⇒ ⇒ **两者都还没做**。
 
 **建议改法**（下一批）：
 - 逐步把**带项目维度的**用例迁到 `strict_client`；
@@ -1155,11 +1345,28 @@ SPEC §3.2.1(1) 只写了 `Depends(current_user)`，**没说什么角色能调**
 
 ⚠️ **报表生成也在这条债里**（`E2E-009` / `E2E-015`）：
 `POST /api/v1/report/generate` 走 `create_pool(RedisSettings.from_dsn(...))`
-（`app/api/v1/report.py:178`）⇒ **Redis 不可达 ⇒ 入队失败 ⇒ 就地把那行标 `FAILED`**
+（`app/api/v1/report.py:181`）⇒ **Redis 不可达 ⇒ 入队失败 ⇒ 就地把那行标 `FAILED`**
 ⇒ 「轮询到 `SUCCESS`」**不可达** ⇒ P10-B 因此改用**两段式**
 （202 受理 + **直调** `generate_report_task` / `execute_definition_task`）
 ⇒ ⇒ **「入队 → Redis → worker 消费 → 改状态」那一段仍未被端到端覆盖**
 ⇒ 与 AI 审计那条**同一个修法**（一起起 Redis + worker 就都覆盖了）。
+
+⚠️ **2026-12-11 复核 —— 行号 + 入队 helper 的现状**：
+
+- **行号**：原文写 `report.py:178` ⇒ ⇒ ⇒ 现在 `create_pool` 那行在 **`:181`**
+  （`:178` 是它上面那条 ⚠️ 注释）。
+- **入队 helper 现在有** ***三处***（原文只提「`arq_queue.py`」，会以为只有一份）：
+  1. `app/services/ai/arq_queue.py::enqueue_ai_audit_log`（`:95`）——
+     **AI 审计**那条；⚠️ **失败降级**（记 warning · **绝不抛** · `:98` 注释写明）
+     ⇒ ⇒ ⇒ 这正是下面「为什么重要」里说的「静默降级」；
+  2. `app/services/report/arq_queue.py::enqueue_definition_execution`（`:59`）——
+     **报表「定义执行」**那条；调用点 `app/api/v1/report_builder.py:638`；
+  3. ⚠️ **报表「生成」那条（`report.py`）仍自己内联 `create_pool`（`:181`）** ——
+     **没有**走 `report/arq_queue.py` ⇒ ⇒ ⇒ 而那份 helper 的头注却写着
+     「`app/api/v1/report.py` 与 `report_builder.py` 都要入队」
+     ⇒ ⇒ ⇒ ⇒ **两份 helper 的头注与代码不一致**（半迁移状态）。
+     ⇒ ⇒ ⇒ ⇒ 这**不影响本条的任务**（本条要的是「真过 Redis + worker 的端到端覆盖」）
+     ⇒ ⇒ ⇒ ⇒ 但**做的时候**要知道：报表生成那条**不**经过 `report/arq_queue.py`。
 
 P10-B 的 E2E-017 采用**两段式**：① spy `enqueue_ai_audit_log`（断「请求产生了审计」）
 ② 直调 `app.workers.ai_audit_tasks` 的写库任务（断「落库这一段是对的」）
@@ -1191,29 +1398,62 @@ job 被 ARQ 当场判死），这两条断言**照样绿**。
 - `src/pages/routeWrappers.tsx:331`（`PmsRoute`）
 - `src/pages/routeWrappers.tsx:335`（`BeddRoute`）
 
+⚠️ **2026-12-11 复核 —— 这 4 处已改 3 处**（**任务仍在 · 范围缩小**）：
+
+| 原点名 | 现状（2026-12-11 实测） |
+|---|---|
+| `routeWrappers.tsx:136`（`StreamManualWizardRoute`）| ⚠️ **仍在** —— 现在 **`:246`**：`projectId={PROJECT_ID}` |
+| `routeWrappers.tsx:212`（`PipeLineListRoute`）| ✅ **已改** —— 现在 `:337` · `useProjectScope()`（`:345`）取真项目 id |
+| `routeWrappers.tsx:331`（`PmsRoute`）| ✅ **已改** —— 现在 `:520` · `<PmsPage />`（页面自取数 · 作用域来自顶栏选择器）|
+| `routeWrappers.tsx:335`（`BeddRoute`）| ✅ **已改** —— 现在 `:523` · `<BeddPage />`（同上）|
+
+⇒ ⇒ ⇒ **3/4 已改** ⇒ ⇒ ⇒ `routeWrappers.tsx` 里**还剩 3 处** `PROJECT_ID`
+（`:246` `StreamManualWizardRoute` · `:251` `StreamListRoute` · `:467` `PsvStandardProfileRoute`）。
+
 ⚠️ **2026-11-18 · 整支评审 I6 订正**：上面那份清单**严重低估**
 ⇒ ⇒ 实测（`grep -rn PROJECT_ID src/`）⇒ ⇒ **12 个页面文件 · 38 处**
 （2026-12-06 复核：页面 12 文件 / 38 处；`src/mocks/` 4 文件 / 21 处；
-`src/constants/env.ts` 4 处 ⇒ **`src/` 合计 17 文件 / 63 处**）：
+`src/constants/env.ts` 4 处 ⇒ **`src/` 合计 17 文件 / 63 处**）
+
+⚠️ **2026-12-11 复核 —— 计数已漂，重新逐文件量过**
+（口径 = 正则 `[A-Za-z_]*PROJECT_ID[A-Za-z_]*` 的**出现次数**，**不是**行数）：
+
+| 范围 | 文件数 | 出现次数 | 其中**裸** `PROJECT_ID` |
+|---|---|---|---|
+| `src/pages/` | 12 | **39** | 39 |
+| `src/mocks/` | 8 | **40** | 36 |
+| `src/constants/env.ts` | 1 | **7** | 4 |
+| `src/store/projectScope.ts` | 1 | 1 | **0**（`VITE_PROJECT_ID` 当 env hint 用）|
+| `src/vite-env.d.ts` | 1 | 1 | **0**（`VITE_PROJECT_ID`）|
+| **合计** | **23** | **88** | **79** |
+
+⚠️ **口径提醒**：`PLACEHOLDER_PROJECT_ID`（2 处 · 全在 `env.ts`）·
+`MOCK_PROJECT_ID`（4 处 · `src/mocks/seed/pms.ts`）·
+`VITE_PROJECT_ID`（3 处）都**含** `PROJECT_ID` 子串
+⇒ ⇒ ⇒ 「grep 出来多少」与「裸 `PROJECT_ID` 多少」**不是一回事**
+⇒ ⇒ ⇒ **裸 `PROJECT_ID` = 79 处**（这才是「把它当真项目 id 用」的候选面）。
+
+页面逐文件（**出现次数**）：
 
 | 文件 | 处数 | 用法 |
 |---|---|---|
-| `src/pages/routeWrappers.tsx` | 6 | `StreamManualWizardRoute` · `StreamListRoute` · `PipeLineListRoute` · `PsvStandardProfileRoute` · `PmsRoute` · `BeddRoute` |
-| `src/pages/heat/HeatComputePage.tsx` | 4 | `listByProject` + `project_id` + `workspace_id`（同源占位） |
-| `src/pages/cv/CvComputePage.tsx` | 3 | `listByProject` + `project_id` + `workspace_id`（同源占位） |
-| `src/pages/deliverables/SignatureMatrixPage.tsx` | 2 | `bind` / `unbind` |
-| `src/pages/deliverables/DeliverableProgressPage.tsx` | 2 | `listProjectBindings` + 查询参数 |
-| `src/pages/vessel/VesselComputePage.tsx` | 1 | `listByProject` |
-| `src/pages/sim/StreamManualWizardPage.tsx` | 1 | props 默认值 |
-| `src/pages/sim/StreamListPage.tsx` | 1 | props 默认值 |
-| `src/pages/sep_equip/SepEquipComputePage.tsx` | 1 | `listByProject` |
-| `src/pages/results/ResultListPage.tsx` | 1 | 查询参数 |
-| `src/pages/util/EnergySummaryAggregatePage.tsx` | 1 | `project_id \|\| PROJECT_ID` |
-| `src/pages/util/CoolingWaterPage.tsx` | 1 | `project_id \|\| PROJECT_ID` |
+| `src/pages/heat/HeatComputePage.tsx` | 7 | `listByProject` + `project_id` + `workspace_id`（同源占位） |
+| `src/pages/cv/CvComputePage.tsx` | 6 | `listByProject` + `project_id` + `workspace_id`（同源占位） |
+| `src/pages/routeWrappers.tsx` | 4 | `StreamManualWizardRoute` · `StreamListRoute` · `PsvStandardProfileRoute`（+ 1 处 import） |
+| `src/pages/deliverables/DeliverableProgressPage.tsx` | 4 | `listProjectBindings` + 查询参数 |
+| `src/pages/deliverables/SignatureMatrixPage.tsx` | 3 | `bind` / `unbind` |
+| `src/pages/util/CoolingWaterPage.tsx` | 3 | `project_id \|\| PROJECT_ID` |
+| `src/pages/vessel/VesselComputePage.tsx` | 2 | `listByProject` |
+| `src/pages/sim/StreamManualWizardPage.tsx` | 2 | props 默认值 |
+| `src/pages/sim/StreamListPage.tsx` | 2 | props 默认值 |
+| `src/pages/sep_equip/SepEquipComputePage.tsx` | 2 | `listByProject` |
+| `src/pages/results/ResultListPage.tsx` | 2 | 查询参数 |
+| `src/pages/util/EnergySummaryAggregatePage.tsx` | 2 | `project_id \|\| PROJECT_ID` |
 
 ⚠️ **不算在内**：`src/mocks/seed/*.ts` 里那几个 `PROJECT_ID` 是**各文件自己
 定义的本地常量**（mock 项目的 id）⇒ ⇒ **不是** `env.ts` 的消费者；
-`src/vite-env.d.ts` 里的是 `VITE_PROJECT_ID`（另一个东西）。
+`src/vite-env.d.ts` 里的是 `VITE_PROJECT_ID`（另一个东西）；
+`src/store/projectScope.ts` 里那 1 处也是 `VITE_PROJECT_ID`（env hint）。
 
 ⇒ ⇒ **改名的收益目前是 0**（`PLACEHOLDER_PROJECT_ID` **零消费者** ⇒ ⇒
 新名字只是文档）⇒ ⇒ **改名的收益 = 让名字说真话** ⇒ ⇒ 真问题是
@@ -1222,14 +1462,25 @@ job 被 ARQ 当场判死），这两条断言**照样绿**。
 ⇒ ⇒ 那 3 个页面的 404 是 **TODO-159**（前端调了**不存在**的端点）的
 **既有白名单项** ⇒ ⇒ **本批不顺手改**（改了 ⇒ 白名单失效 ⇒ 反而掩盖真缺口）。
 
-**建议改法**：给那 3 个端点补齐（TODO-159）⇒ ⇒ 页面改成从
-**路由上下文 / 用户选择**里拿真 `project_id` ⇒ ⇒ 然后删掉白名单条目。
-⚠️ 改名只是「让名字说真话」，**不解决**「拿哪个真 id」的问题 ⇒ ⇒
-**必须与 TODO-159 一起做**。
+⚠️ **2026-12-11 复核 —— `TODO-159` 已闭**（正文在 `docs/archives/TODOS-closed.md`）：
+- 3 个端点**已补齐**（P10-C · T2）⇒ ⇒ ⇒ 真后端扫描的**白名单已清空**
+  （归档正文：「白名单现在**是空的**」）；
+- ⇒ ⇒ ⇒ **「必须与 TODO-159 一起做」这个依赖已解除** ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ **本条现在是独立可做的一条**（不再是「等 TODO-159 那一批」）；
+- ⇒ ⇒ ⇒ **页面改真 id 的路子已经有了** —— `useProjectScope()` /
+  `src/store/projectScope.ts`（项目作用域 store · P10-H · T1 · TODO-194）
+  ⇒ ⇒ ⇒ ⇒ 剩下的就是**把还在用占位 id 的那几处接上去**。
 
-**何时做**：TODO-159 那一批
+**建议改法**（**依赖已解除**）：
+- 把 `routeWrappers.tsx` **还剩的那 3 处**（`:246` · `:251` · `:467`）
+  改成走 `useProjectScope()`（照 `PipeLineListRoute`（`:337`）的现成写法）；
+- 把各计算页里 `project_id || PROJECT_ID` 的**占位兜底**换成真 id
+  ⇒ ⇒ ⇒ 然后「改名」那一步就只剩**文档收益**（`PLACEHOLDER_PROJECT_ID`
+  **零消费者** —— 2026-12-11 复核仍为 0）。
 
-**归属**：P10-F（F2-T2 的延伸 · 与 TODO-159 绑定）
+**何时做**：**现在**（不再等 TODO-159）
+
+**归属**：P10-F（F2-T2 的延伸）· ⚠️ **原「与 TODO-159 绑定」已失效**
 
 ---
 
@@ -1249,6 +1500,10 @@ job 被 ARQ 当场判死），这两条断言**照样绿**。
 ⇒ ⇒ ⇒ **所以它不是死字段** ⇒ ⇒ ⇒ **真缺口的严重度因此升级 ⇒ ⇒
 ⇒ ⇒ 见 TODO-174（**high** · 跨项目读 · **实测取证**）**。
 ⇒ ⇒ ⇒ 本条的「口径不一致」是**成因** ⇒ ⇒ ⇒ 两条要一起修。
+
+⚠️ **2026-12-11 复核**：`TODO-174`（执行时的跨项目读）**已闭** ⇒ ⇒ ⇒
+上面「见 TODO-174」指向的债**已经还了**（正文在 `docs/archives/TODOS-closed.md`）
+⇒ ⇒ ⇒ 本块（原 `TODO-170` 的成因分析）**历史保留**。
 
 **建议改法**（**两条路，要人选** —— 这是产品语义）：
 
@@ -1317,157 +1572,6 @@ ARQ / 索引 / 文档 frontmatter …）⇒ ⇒ 不逐条开 TODO。
 
 ---
 
-## TODO-196: DMC 专用组分的 CAS 号**待工艺室签字**（P10-C · T4 引入） 🟡
-## ⚠️ 2026-11-23：已用**公开源**逐条核完 ⇒ ⇒ **查出并修掉 3 条错号**
-
-**现状**（2026-11-19 · P10-C · T4）：
-
-PRO/II 的 DMC `.inp`（`sample/dmc.inp`）的 `COMPONENT DATA` 段用的是**装置缩写**
-（PO / PROPCARB / DMCARB / 12PG / DIPRPGLY / TPG / AA / OXYLENE / MOXYPROH /
-PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导入 ⇒ 物性补全」断链。
-
-⇒ ⇒ 本批（**人裁决：「我补 CAS 号并标注待确认」**）补了：
-① `alias_registry` 的 **10 条** DMC 别名 ⇒ 规范名；
-② `app/services/component_cas.py` 的 **10 条** 规范名 → CAS
-⇒ ⇒ **CAS 是按公开的化学物质登记号填的** ⇒ ⇒ **未经工艺室逐条核对**。
-
-⚠️ **为什么要核对**：CAS 错 ⇒ ⇒ 组成错 ⇒ ⇒ 闪蒸算出**错**的结果
-⇒ ⇒ 而错组成比没组成**危险得多** ⇒ ⇒ 这 10 条应当由工艺室确认后再投产。
-
-⚠️ **兜底已经在了**：任何一条 CAS 认不出来 ⇒ ⇒ 该流的组成**整个作废**
-（`composition_json = None`）+ 告警 ⇒ ⇒ **不会**带着错 CAS 落库。
-
-**归属**：**工艺室确认**（⇒ ⇒ 确认完在本条里把 CAS 号逐条核一遍 + 记确认人/日期）
-
-⚠️ **2026-11-19 人裁：维持现状**（选项 ②）⇒ ⇒ **未确认的 CAS 照常落库、
-照常过送审门禁** ⇒ ⇒ 只靠**人工登记**这条 TODO 兜着
-⇒ ⇒ ⇒ ⚠️ 风险照旧：**CAS 错了 ⇒ ⇒ 组成错 ⇒ ⇒ 闪蒸算出错的结果**
-⇒ ⇒ ⇒ 投产后端点必须**先**把这条关掉。
-⇒ ⇒ ⇒ （曾提过「送审门禁拒收含未确认组分的组成」这条更严的路 ⇒ ⇒
-人裁选了维持现状 ⇒ ⇒ **不做**。）
-
----
-
-### 2026-11-23 · 「CAS 号可以网络查询」⇒ ⇒ 核完 + 修掉 3 条（bug-2197）
-
-**你问的**：CAS 号能网络查吗？⇒ ⇒ **能**（公开登记号，不是内部数据）⇒ ⇒
-于是把这条**从「等工艺室」变成「已核 + 只剩签字」**。
-
-**核法（三关）**：
-
-| 关 | 手段 | 要网络？ | 能挡住什么 |
-|---|---|---|---|
-| ① **格式关** | CAS 末位是**校验位** ⇒ ⇒ 算术自证 | ❌ | 「编的号」（校验位不过）|
-| ② **存在关** | `chemicals` 离线库能取到 MW | ❌ | 「指向不存在/未登记的号」|
-| ③ **身份关** | PubChem **双向**查（名→CAS / CAS→名）| ✅ | 「指向**别的**真实物质」|
-
-⚠️ ①②③ **都要过** —— ① 挡「编的」，② 挡「查不到的」，
-③ 挡「查得到但不是本组分」（②挡不住这一类 ⇒ ⇒ ③ 必需）。
-
-**查出 3 条错号**（bug-2197）：
-
-| 组分 | 错号 | 错在哪 | 正号 | 依据 |
-|---|---|---|---|---|
-| `ISO_BUTANE` | `106-98-3` | **校验位不过**（真值算出来是 `…-9`）| `75-28-5` | PubChem · `chemicals` |
-| `DIPROPYLENE_GLYCOL` | `25265-29-4` | **校验位不过**（真值 `…-6`）| `25265-71-8` | **CAS Common Chemistry（官方）** · OECD SIDS · NOAA CAMEO |
-| `TRIPROPYLENE_GLYCOL` | `2463-75-4` | 校验位**过**，但**没有源**把它指向三丙二醇 | `24800-44-0` | OECD SIDS · NOAA CAMEO · Sigma-Aldrich |
-
-⇒ ⇒ ⚠️ `ISO_BUTANE` 那条**不在**「待确认」的 10 条里 ⇒ ⇒ 是**全表体检**
-顺手查出来的 ⇒ ⇒ ⇒ **「凭记忆填 CAS」这件事本身就不成立**。
-
-⚠️ **后果要分清**（本条原文说得太笼统）：
-- **校验位不过 / 库里查不到**的错号 ⇒ ⇒ `mw_by_cas` 取不到 MW
-  ⇒ ⇒ **组成被静默作废**（`composition_json = None`）⇒ ⇒ 那些流**闪蒸算不了**
-  ⇒ ⇒ ⇒ **安全的失败**（功能损失，不是错结果）
-- **真号指向别的物质**（校验位过 · 库里查得到）⇒ ⇒ ⇒ **才会**算出错的组成
-  ⇒ ⇒ ⇒ 这才是真正危险的类 ⇒ ⇒ ⇒ 所以 ③ 身份关不可省
-
-**留下的自动化**（默认车道跑 · 零外网）：
-- `tests/services/test_component_cas.py` —— 95 条断言（42 × ② 关 + 11 条分子量钉死）
-  ⇒ ⇒ **变异自证**：把 3 个错号塞回去 ⇒ ⇒ **8 条红**
-- `pcs-backend/scripts/verify_component_cas.py` —— 联网那一半（PubChem 双向）
-  ⇒ ⇒ ⚠️ **CAS Common Chemistry 现要 API key（401）** ⇒ ⇒ 别把 401 当「查不到」
-  ⇒ ⇒ ⚠️ **三丙二醇 PubChem 没有独立记录** ⇒ ⇒ 用 OECD SIDS / CAMEO 交叉确认
-
-**剩下**：**工艺室签字**（对这 10 条**已核过**的号）⇒ ⇒ 记确认人 + 日期
-⇒ ⇒ 签字后本条即可关闭。
-
----
-
-# 2026-11-24 · 待裁项**逐条裁决**落盘（8 条）
-
-> 触发：P10-C · T1 收批后 ⇒ ⇒ 用户要求「待裁定的逐一让我裁定」
-> ⇒ ⇒ ⇒ 8 条**逐条**裁完 ⇒ ⇒ ⇒ 此处落盘 ⇒ ⇒ ⇒ **免得又攒成「待裁」**。
-
-## 1 · TODO-202「测试报告页」⇒ ⇒ **不建页**（归并现有页）
-
-⇒ ⇒ ⇒ 前端**没有**「测试报告」页 ⇒ ⇒ ⇒ 报表执行结果在现有「报表执行」页能看
-⇒ ⇒ ⇒ **不建** ⇒ ⇒ ⇒ 关闭 TODO-202 ⇒ ⇒ ⇒ **TODO-153 改判「不适用」**
-（`TEST_VIEWER` 这个第 7 个角色**也不引入** ⇒ ⇒ ⇒ 权限矩阵不动）。
-
-## 2 · TODO-197b「拒绝 / 打回」动作 ⇒ ⇒ 四问全定
-
-| 问 | 裁决 | 落点 |
-|---|---|---|
-| ① 状态模型 | ✅ **退回 DRAFT + 「被退回」标记**（**不新增 `REJECTED` 态**）⇒ ⇒ 9 态机**一个字不改** | 加 `rejected_at` / `rejected_by` / `reject_reason` 三字段 |
-| ② 谁可见 | ✅ **沿用现状口径**（`visible_clause`）：创建人 ✓ · SYSTEM_ADMIN ✓ · 其余 ✘ | 可见性规则**不改** ⇒ ⇒ 队列口径与可见性口径继续**分离** |
-| ③ 能不能再编辑 | ✅ **能**（创建人改完再交审）⇒ ⇒ 「退回」的语义就是「回去改」| DRAFT 本就可编辑 ⇒ ⇒ 无需新动作 |
-| ④ 要不要通知创建人 | ✅ **要**（复用现有 `notify` + 通知中心 + WebSocket）| 否则创建人只能靠刷列表才发现 ⇒ ⇒ 「拒绝」白做 |
-
-## 3 · TODO-177 公司级模板 ⇒ ⇒ **执行时选项目**
-
-⇒ ⇒ ⇒ 契约 `ReportExecuteRequest` **加 `project_id`**（**契约变化** ⇒ ⇒ 滚 OpenAPI + 同步前端类型）
-⇒ ⇒ ⇒ 后端判「执行者对该项目有授权」⇒ ⇒ ⇒ 前端「执行报表」加「选项目」入口
-⇒ ⇒ ⇒ ⚠️ **scope 顺序要倒过来**：`scope = row.project_id or body.project_id`（计划 b 条已记）
-
-## 4 · TODO-195 SPEC §7.5 项目向导 ⇒ ⇒ **按 SPEC 全做**
-
-⇒ ⇒ ⇒ ⚠️ **实测发现 TODO-195 的前提已过期**：PMS / BEDD **现在有真后端实体**
-（P10-H · T2 修的）⇒ ⇒ ⇒ 两页是真页面 ⇒ ⇒ ⇒ 「后端没有实体 ⇒ 只能占位」**不再成立**
-⇒ ⇒ ⇒ 裁定：**4 步全做**（模板选择 / 基本信息 / BEDD 录入 / 确认）+ BEDD 录入表单
-（SchemaForm 驱动）+ 单位制切换 ⇒ ⇒ ⇒ ⚠️ 「模板选择」**没有模板实体** ⇒ ⇒ ⇒
-要么新造「模板」概念、要么该步降级 ⇒ ⇒ ⇒ **开工前需再定这一处**。
-
-## 5 · TODO-200「待签署数」指标 ⇒ ⇒ **不做**
-
-⇒ ⇒ ⇒ 口径没人裁 ⇒ ⇒ ⇒ 造出来的数字没人信；且要喂它 ⇒ ⇒ 要么每 scrape 跑一次 count
-⇒ ⇒ ⇒ 要么加后台定时任务；且它**不会出事**（队列积压会 · 待签堆积不一定会）
-⇒ ⇒ ⇒ ⇒ ⇒ **关闭**（维持上批「从指标集里删掉」的状态）。
-
-## 6 · TODO-201 告警出口 ⇒ ⇒ **维持现状（只落 Prometheus）**
-
-⇒ ⇒ ⇒ 真运维环境还没到 ⇒ ⇒ ⇒ 收件人 / 凭据 / 通道都未定 ⇒ ⇒ ⇒ 现在接就是猜
-⇒ ⇒ ⇒ ⇒ ⇒ **关闭**（告警仍在 Prometheus 的 `/alerts` 面板）。
-
-## 7 · TODO-196 CAS 签字 ⇒ ⇒ **确认签字**
-
-⇒ ⇒ ⇒ 10 条 DMC 组分的 CAS 号**逐条人工核对**完毕（CAS + 分子量旁证 + 公开源）
-⇒ ⇒ ⇒ 签字表：`docs/adr/signatures/dmc-component-cas-signoff.md`
-⇒ ⇒ ⇒ 确认人 **pangzy** · 日期 **2026-11-24**
-⇒ ⇒ ⇒ ⚠️ **签署性质**：**项目负责人代签** ⇒ ⇒ ⇒ 不是工艺室独立签字文件
-⇒ ⇒ ⇒ ⇒ ⇒ 若工艺室要求独立签署 ⇒ ⇒ ⇒ 表内已留**追加签署栏**
-⇒ ⇒ ⇒ ⇒ ⇒ 确认的是**编号本身** ⇒ ⇒ ⇒ **不是**对「配方与工况正确」的确认。
-
----
-
-
-## 附 · TODO-195「向导全做」开工前**还差一处**（模板选择的数据源）
-
-⇒ ⇒ ⇒ 人裁 2026-11-24：**按 SPEC 全做**（4 步：模板选择 / 基本信息 / BEDD 录入 / 确认）
-⇒ ⇒ ⇒ ⚠️ 但 SPEC 里的**「模板选择」这一步没有数据源** ⇒ ⇒ ⇒
-仓里**没有「项目模板」实体** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 这一步要么：
-① **新造「模板」概念**（`project_templates` 表在不在？待核）⇒ ⇒ ⇒ 那是新功能
-② **该步降级**（去掉模板选择 ⇒ ⇒ 3 步）⇒ ⇒ ⇒ ⇒ ⇒ 与 SPEC 的**冻结条款**冲突
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **要改 SPEC** ⇒ ⇒ ⇒ 登记 §12.4 修订行
-③ **用「最近用过的项目」冒充模板**（复用现有项目数据当模板）⇒ ⇒ ⇒ 语义最勉强
-
-⇒ ⇒ ⇒ ⚠️ **开工前必须先定这一处**（否则 §7.5 的实现会在第一步卡住）。
-
----
-
-
----
-
 # 2026-11-24 · plan-eng-review 新登记（4 条）
 
 > **来源**：`/plan-eng-review` 审 P10-J-T1（`docs/superpowers/plans/2026-11-24-p10-j-t1-company-template-execute.md`）
@@ -1486,6 +1590,23 @@ PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导�
 | `config_assets.asset_subtype` **没有** `PROJECT_TEMPLATE` 取值 | `config_domain.py:67-69` |
 | **全仓没有任何 seed 往 `project_templates` 插行** | 实测 |
 | 零 API 端点 · 零**生产**调用方（3 个测试文件在调）| 实测 |
+
+⚠️ **2026-12-11 复核 —— 上表三处已过期**（**「仍未定」那部分不变**）：
+
+- **`status` 默认值已不是 `"ACTIVE"`** ⇒ ⇒ ⇒ 现在是
+  `ProjectTemplateStatus.DRAFT.value`（`config_domain.py:236`）
+  ⇒ ⇒ ⇒ 且带 **CHECK** `ck_project_templates_status`（`config_domain.py:267` ·
+  迁移 `alembic/versions/p10_006_project_wizard_fields.py:113`）
+  ⇒ ⇒ ⇒ ⇒ 「与治理状态机重复」这条**在 DRAFT/PUBLISHED/OBSOLETE 这套 3 值词表下**
+  **不成立** ⇒ ⇒ ⇒ 重复问题**只剩 `asset_id` 挂不挂 `config_assets` 那一半**。
+- **「全仓没有任何 seed 插行」不成立** ⇒ ⇒ ⇒
+  `pcs-backend/scripts/seed_project_templates.py` **就是那个写者**
+  （`:272` 建行 · `:277` 与 `:289` 写 `PUBLISHED`）
+  ⇒ ⇒ ⇒ 与下面「本批只有 seed 写 `PUBLISHED`」**一致** ⇒ ⇒ ⇒ 原表那行**自相矛盾**。
+- **「零 API 端点」不成立** ⇒ ⇒ ⇒ 现在有 **2 个**：
+  `app/api/v1/project_templates.py:49`（`GET /project-templates` · **只列 `PUBLISHED`**）
+  与 `:68`（`POST /project-templates`）
+  ⇒ ⇒ ⇒ ⇒ 仍是「**没有发布端点**」（发布仍只由 seed 做）⇒ ⇒ ⇒ **核心缺口不变**。
 
 **✅ 已由 P10-K 定下的部分**（2026-11-25）：
 - `ProjectTemplate.status` 词表化 = **`DRAFT` / `PUBLISHED` / `OBSOLETE`**（**3 值，不是 config 资产那套 5 态**）
@@ -1533,22 +1654,37 @@ PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导�
 
 ---
 
-## TODO-220: 前端 `react-router` v6 → v7 的**破坏性升级**（moderate CVE ×2）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** 🟡
+## TODO-220: 前端 `react-router` v6 → v7 的**破坏性升级**（**4 条 advisory · 含 1 条 high**）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** 🟡
 
 **来源**：2026-12-01 · P10-F · F4-T2（`npm audit --production`）
 
-**现状**：两条 moderate：
+**现状**：⚠️ **2026-12-11 复核 —— 已从 2 条涨到 4 条**（`npm audit --json` 实测 ·
+`react-router` 包级 severity = **high** · `react-router-dom` = moderate ·
+实测装的版本 = **`6.30.6`** · 受影响区间 `6.0.0 - 7.18.2`）：
 
-| advisory | 内容 |
-|---|---|
-| `GHSA-wrjc-x8rr-h8h6` | `<Link>` / `useNavigate` 的**反斜杠**绕过 ⇒ open redirect |
-| `GHSA-337j-9hxr-rhxg` | `deserializeErrors()` 的**任意构造器注入**（**SSR hydration** 路径）|
+| advisory | 严重度 | 内容 | 修复版本 |
+|---|---|---|---|
+| `GHSA-wrjc-x8rr-h8h6` | moderate | `<Link>` / `useNavigate` 的**反斜杠**绕过 ⇒ open redirect | ≥ 7.18.0 |
+| `GHSA-337j-9hxr-rhxg` | moderate | `deserializeErrors()` 的**任意构造器注入**（**SSR hydration** 路径）| ≥ 7.18.0 |
+| `GHSA-7m2v-44vx-v55w` | moderate | `redirect()` 路径里的 **tab 字符**绕过 ⇒ open redirect（**CVE-2026-53669 / CVE-2026-40181 的绕过**）| ≥ 7.18.3 |
+| **`GHSA-x8j4-g9rr-8j87`** | **high** | **`matchPath` / `matchRoutes` 尾斜杠处理的**多项式时间 ReDoS**** | ≥ 7.18.3 |
 
-- 修复版本都要求 **`react-router-dom` 7.18.7** ⇒ ⇒ ⇒ `npm audit fix --force`
+- 修复版本要求 **`react-router-dom` ≥ 7.18.3**（⚠️ 原文写「都要求 7.18.7」——
+  那是当时两条 advisory 的口径；现在**最高门槛是 7.18.3**）⇒ ⇒ ⇒ `npm audit fix --force`
   ⇒ ⇒ ⇒ **跨大版本**（v6 → v7）⇒ ⇒ ⇒ **破坏性变更**。
-- ⚠️ **可达性**：第二条限定 **SSR hydration** ⇒ ⇒ ⇒ 本仓前端是**纯 SPA**（`vite` + `createRoot`）
-  ⇒ ⇒ ⇒ 那条**不可达**；第一条（open redirect）需要「把用户可控字符串喂给 `to=`」
-  ⇒ ⇒ ⇒ 本仓的导航目标**全是代码里的常量路由** ⇒ ⇒ ⇒ **当前不可达**。
+- ⚠️ **可达性**（**2026-12-11 逐条重判** —— 原文只判了前两条，且写「两条都不可达」）：
+  - **#1（反斜杠 open redirect）**：需要「把用户可控字符串喂给 `to=`」
+    ⇒ ⇒ ⇒ 本仓的导航目标**全是代码里的常量路由** ⇒ ⇒ ⇒ **当前不可达**。
+  - **#2（SSR hydration 构造器注入）**：本仓前端是**纯 SPA**（`vite` + `createRoot`）
+    ⇒ ⇒ ⇒ **不可达**。
+  - **#3（tab 字符 open redirect）**：限定 `redirect()` 路径 ⇒ ⇒ ⇒
+    实测**全仓 `redirect()` 零调用** ⇒ ⇒ ⇒ **当前不可达**。
+  - **#4（ReDoS · high）**：⚠️ **可达性判断与前三条不同** ——
+    `src/App.tsx:60` 用 **`createBrowserRouter`** ⇒ ⇒ ⇒ 路由匹配跑在
+    **`matchRoutes` / `matchPath`** 上 ⇒ ⇒ ⇒ 而**浏览器地址栏里的路径是用户可控的**
+    ⇒ ⇒ ⇒ ⇒ ⇒ **「构造一个长串尾斜杠的 URL ⇒ 多项式时间匹配」在纯 SPA 里也成立**
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **原「两条都不可达」的豁免理由对这一条不成立**
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **不是「不可达」，是「未评估影响面 + 未定是否值得大版本升级」**。
 
 **为什么不自己拍**：v6 → v7 会动**路由实现**（`createBrowserRouter` 的 data API、
 `errorElement` 语义变化…）⇒ ⇒ ⇒ 那是一次**独立的重构批**，不是扫描批的顺手活
@@ -1558,7 +1694,14 @@ PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导�
 
 - 选项①：**升 v7**（独立批 ⇒ ⇒ ⇒ 跑全量 vitest + 浏览器回归 + 逐条路由核对）
 - 选项②：**豁免**（写进 `docs/production-readiness-F4-evidence.md` 的处置表
-  ⇒ ⇒ ⇒ 理由 = 两条都**不可达** ⇒ ⇒ ⇒ 触发条件 = 前端接 SSR / 接用户可控跳转）
+  ⇒ ⇒ ⇒ ⚠️ **理由必须按 4 条逐条写实**（不能再说「两条都不可达」）
+  ⇒ ⇒ ⇒ 前三条写「**当前不可达**」+ 各自的触发条件
+  ⇒ ⇒ ⇒ **第 4 条（ReDoS · high）写「可达但未量化」** ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ 触发条件 = 前端接 SSR / 接用户可控跳转 / **URL 路径可被外部构造**）
+  ⇒ ⇒ ⇒ ⚠️ **建议口径**（2026-12-11 复核）：**重写豁免理由、不升级 v7**
+  ⇒ ⇒ ⇒ ⇒ 理由 = 升 v7 是破坏性大版本，收益不足以现在动
+  ⇒ ⇒ ⇒ ⇒ 但**豁免表里那条 high 不能一笔带过** ⇒ ⇒ ⇒ ⇒ 要么量化影响面
+  ⇒ ⇒ ⇒ ⇒（路径长度上限 / 单请求最坏耗时），要么在**网关 / 反代**上做 URL 长度限制。
 
 **归属**：下一批的产品口径裁决（与 TODO-206 同类 · **交人**）
 
@@ -1605,7 +1748,7 @@ PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导�
 
 ---
 
-## TODO-223: 镜像扫描目前用 **OSV 替代**（trivy 三条路全断）⇒ ⇒ ⇒ 官方 trivy 扫描待补 🟢
+## TODO-223: 镜像扫描目前用 **OSV 替代**（trivy **现已可跑** · 待做一次对账）🟢
 
 **来源**：2026-12-01 · P10-F · F4-T3（工具选型的偏离）
 
@@ -1625,15 +1768,28 @@ PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导�
 没有 **reachability** 分析 · 没有 **SBOM / 签名** · 系统层的档位是**自己算**的
 ⇒ ⇒ ⇒ ⇒ 所以它给的是**可复跑**的答案 ⇒ ⇒ ⇒ ⇒ 不是 trivy 的等价物。
 
-**要做的**（触发条件 ⇒ ⇒ **trivy 拿得到时**）：
+⚠️ **2026-12-11 复核 —— 「三条路全断」的前提**已翻案**（第 3 条路现在通）**：
+- **镜像已在本地** ⇒ ⇒ ⇒ `docker images` 实测有
+  **`ghcr.io/aquasecurity/trivy:0.76.2`（264 MB）**
+  ⇒ ⇒ ⇒ ⇒ **「`ghcr.io` 层拉不下来 · 镜像不存在」不再成立**
+  ⇒ ⇒ ⇒ ⇒ ⇒ **trivy 现在就能跑**（不必等网络）。
+- ⚠️ **但漏洞库还是空的** ⇒ ⇒ ⇒ `~/.cache/trivy` **不存在**
+  ⇒ ⇒ ⇒ ⇒ ⇒ **首次跑仍要联网拉库**（那一步还可能断）
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本条现在真正可做**（不是「工具可达时」才做）
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **但仍建议独立批做**（拉库慢 + 别污染本批车道）。
+- ⇒ ⇒ ⇒ ⇒ **「现在就能做」** ⇒ ⇒ ⇒ ⇒ 与 TODO-221 的镜像重建同批做最划算。
+
+**要做的**（**现在就能做** —— 原触发条件「trivy 拿得到时」已满足）：
 
 1. 跑一次 `trivy image --format json pcs-backend:local`
+   （⚠️ **首次会拉漏洞库** ⇒ ⇒ ⇒ 建议 `docker run --rm -v ~/.cache/trivy:/root/.cache/trivy …`
+   ⇒ ⇒ ⇒ **把库缓存挂出来** ⇒ ⇒ ⇒ 否则每次都重拉）
 2. 与 `scripts/scan_image_vulns.py` 的应用层结果**对账**
    ⇒ ⇒ ⇒ 对不上 ⇒ ⇒ ⇒ **以 trivy 为准**并查为什么
 3. 若 trivy 能**常态化**跑 ⇒ ⇒ ⇒ 那就把 trivy 设为**主**、OSV 版降为**兜底**
    （trivy 有漏洞库缓存 ⇒ 断网时也能跑 ⇒ 而 OSV 版**必须联网**）。
 
-**归属**：工具可达时（与 TODO-221 的镜像重建同批做最划算）
+**归属**：**现在可做**（与 TODO-221 的镜像重建同批做最划算）
 
 ---
 
@@ -1816,10 +1972,12 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（195 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（200 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-196` | DMC 专用组分的 CAS 号**待工艺室签字** ✅ 已闭（2026-12-11 · **批 T1** · TODO 清理批 10）· ① **签字已落**：`docs/adr/signatures/dmc-component-cas-signoff.md`（§二 逐条表 10 条 CAS + 分子量 + 公开源 · §五 状态「已确认」）· 确认人 **pangzy**（项目负责人）· 日期 **2026-11-24** ⇒ ⇒ ⇒ 代码 10 条 CAS 与签字表**逐条一致**（`app/services/component_cas.py:101-110`）⇒ 2026-11-23 查出的 3 条错号确已修正（`ISO_BUTANE`=75-28-5 · `DIPROPYLENE`=25265-71-8 · `TRIPROPYLENE`=24800-44-0）· 自动化守卫在位（`tests/services/test_component_cas.py` 42×② 关 + 11 条分子量 = **95 断言** + `scripts/verify_component_cas.py` 联网那半）· ⚠️ **签署性质**：**项目负责人代签** ⇒ ⇒ ⇒ **不是工艺室独立签字文件** ⇒ ⇒ ⇒ 签字表内已留「工艺室独立签署」追加栏（**那栏仍空**）⇒ ⇒ ⇒ **确认的是编号本身** ⇒ ⇒ ⇒ 不是对「配方与工况正确」的确认· ⚠️ 连带订正 `app/services/component_cas.py:18-25` · `:101` 的过期注释（原文写「尚未经工艺室逐条核对」⇒ 改为「项目负责人 2026-11-24 已确认；工艺室独立签署栏见签字表」）· ⚠️ **正文结构**：原先 `TODO-196` 标题下挂着 151 行（核完记录 + 2026-11-24 逐条裁决 8 条）⇒ 那些 `##` 小节**编号不领头** ⇒ `slim_todos.py` 的 `extent()` 只切走 1 行标题 ⇒ **留 155 行孤儿正文且台账闸不红** ⇒ ⇒ ⇒ 本批**先把 10 个小节降级为 `###`**（`1321–1470`）⇒ ⇒ ⇒ 归档时整段带走（C8 实测只命中 `TODO-196` 本身） | 2026-12-11 |
+| `TODO-091` | `project_templates.record_approval_config` 作废（**只有注释、无消费方**） ✅ 已闭（2026-12-11 · **批 T1** · TODO 清理批 10）· ① **原处方作废**：`ProjectTemplateConfig.record_approval` **已有真实消费方**（`app/services/project_template_service.py:268` `if cfg.record_approval is not None:` → `_apply_record_approval` ⇒ `:471` 读 `cfg.record_approval.steps` 派生 RECORD 矩阵 `PRJ-{project_no}-RECORD-TPL` 并绑定）⇒ ⇒ ⇒ 与 R-17「批准链定义源 = 项目绑定的 RECORD 签署矩阵」**一致** ⇒ ⇒ ⇒ 「删掉这个无消费方字段」的处方**不成立** ⇒ ⇒ ⇒ 本条**已无可执行动作**· ② 键与注释的误导**早已处理**（2026-12-01 复核：`ProjectTemplateConfig` 的 7 段是 `record_approval` / `stream_approval` / `numbering` / `customer_approval` / `signature_matrix` / `version_sequence` / `reversal_role` ⇒ 旧名 `record_approval_config` **对不上** ⇒ 反而证明它没在用）· ③ ⚠️ **遗留（转 `TODO-283`）**：spec 仍叫旧名 `record_approval_config`（`P1:99` · `P2:421` · `P4:102` · `P5:92` · `P9:37,171,500` · 数据字典 · `ADR-0023`）而代码键是 `record_approval` 且**现在真在用**；**SQL 列注释的 7 个旧名**（`config_domain.py:223` 的 `comment=` ⇒ 改它 = 改 schema ⇒ 要迁移 ⇒ 不划算）**原先只由本条跟踪** ⇒ ⇒ ⇒ 另开 `TODO-283` 跟踪该命名漂移· ④ 连带订正 `app/models/config_domain.py:218-219` 的过期注释（原文写「`record_approval` 已无消费方」⇒ 消费方 2026-11-25 就存在） | 2026-12-11 |
 | `TODO-128` | 全测试迁移到 `strict_client` —— 默认 client **测不到守卫缺陷** ✅ 已闭（2026-12-11 · **批 S2m** · **用户四项裁决** 路线=A+D / 记录域 111 条进棘轮 / 补授权=补授权行+连带补父行 / IDOR 本批修）· ① **实测起点**：**存量 0 缺口**（带 `project_id` 的 114 个端点里 109 个有守卫 ⇒ 余 5 个逐条判定**都不是缺口**）⇒ ⇒ ⇒ 洞在**增量**（新端点漏守卫没人拦）+ **工具面**（审计脚本两处盲区）· ② **T1 · 审计工具两处盲区**（`818d76ea`）：`_decorator_route` 只认名为 `router` 的变量⇒ `sim_imports_query.py` 的 `@project_router.get` **整条漏掉** ⇒ 改认**任意** `APIRouter` 变量名 + 按**装饰器所在的那个变量**取前缀；跨模块解析认不出 `DefinitionService(db).get(...)` 这种**实例方法调用** ⇒ 5 条被误判 `role_only` ⇒ ⇒ ⇒ **守卫端点 186 → 225**（S1 **106 → 112** · S2 已覆盖 **79 → 112**）· ③ **T2 · 前向棘轮**（`f48d923e`）：`tests/api/v1/test_project_scope_forward_ratchet.py`（**11 例**）⇒ 端点集合**现场**从 `app.openapi()` 生成（**不用**导出的 `docs/openapi.json` ⇒ 忘了 regen 也不会瞎）+ 审计工具（源码解析）**两源交叉** ⇒ 规则 4「契约里有 · 工具没收录 ⇒ 红」⇒ ⇒ ⇒ **新端点漏守卫 ⇒ 立刻红**（含 3 处变异自证）· ④ **T3 · 修 `report/styles` 读面 IDOR**（`5666de03`）：单条补 404 项目守卫（**无权**与**不存在**逐字同形）+ 列表改用 `authorized_project_ids` 过滤 ⇒ 跨项目读**关闭** · ⑤ **T4 · 路线 D**（`e42fe5fb`）：默认 `client` **真跑守卫** ⇒ 无权 ⇒ **自动补一条授权行**（`role=DESIGNER` · `granted_by=None` · **不 commit** · 已有行**含 revoked** 一律不动）+ 连带补缺失的 `users` 父行（FK 硬要求）· `projects` 父行**仅在 FK 真报错时**补 ⇒ 配套 `no_auto_grant` opt-out + 规格测试 `tests/api/v1/test_client_auto_grant.py`（**4 条语义**）+ 查询数断言**分两桶**（业务 / 授权层 ⇒ **每请求常数**的授权查询不进业务预算，但**单独钉住**「不随行数增长」）⇒ ⚠️ 首跑 **257 红** ⇒ 收敛到 **2 例** ⇒ ⇒ ⇒ **远低于**「>20 例 ⇒ 拆批」阈值 ⇒ **不拆批**· ⑥ **台账**：守卫端点基线 **186 → 225** 已在 `test_guard_matrix_strict.py` 同步 · ⑦ ⚠️ **只登记不修**：`GET /report-builder/executions/{task_id}` 漏传 `actor_roles` ⇒ 管理员可能被 404 ⇒ 归 `TODO-279` · ⑧ ⚠️ **口径保留**：「守卫断言一律用 `strict_client`（或 `no_auto_grant`）」不变 ⇒ 归 `TODO-141` · **解法文档**：`docs/solutions/testing-issues/audit-tool-blind-spot-router-vars-and-class-methods.md` · **正文**：已搬进 `docs/archives/TODOS-closed.md` | 2026-12-11 |
 | `TODO-271` | `merkel_integral`（Merkel 积分）**仍无落库路径** ✅ 已闭（2026-12-10 · **批 S2j** · **用户三条裁决** D1=A / D2=乙 / D3=甲）· ① **问题**：批 R 的 `MerkelPage` **只算不落库** ⇒ 结果行的 `merkel_integral` **仍是客户端手填** ⇒ 库里既没有**公式入参**也没有**基准来源** ⇒ 事后没人能答「这行的 KaV/L 是拿哪组入参、哪个基准算出来的」· ② **D1 = A 加 4 列存入参** ⇒ 迁移 `p10_016`（`down_revision = p10_015`）给 `cooling_tower_results` 加 `merkel_t1_c` / `merkel_t2_c` / `merkel_ia_kj_kg` / `merkel_l_g_ratio`（Float · nullable ⇒ 存量行行为不变）⇒ **ORM 同批改**（漂移盲区 bug-137）· ③ **D2 = 乙 先算后填** ⇒ `app/services/cool_tower/cool_tower_persist_service.py::_compute_merkel_value` **服务端重算 + 比对** ⇒ **落库的值 = 服务端重算值**（客户端传值**改不了它**）⇒ 不一致 ⇒ **409 `COOL_TOWER_MERKEL_MISMATCH`**（**一行都不落**）⇒ 入参不成组却有值 ⇒ **422 `COOL_TOWER_MERKEL_INPUTS_INCOMPLETE`**（无法校验 ⇒ 不接受 ⇒ ⇒ ⇒ 「手填路径」被**消解**而不是被禁）· ④ **D3 = 甲 一起落** ⇒ **两张表**同批加 `atmosphere_source`（String(16) · nullable · `PROJECT_BEDD` / `STANDARD`）⇒ 与批 Q 的 `atmosphere_pa` **成对**· ⑤ **连带**：加列 ⇒ **既有行 `record_hash` 全失效** ⇒ ⇒ ⇒ 幂等回填脚本 `scripts/backfill_calc_results_atmosphere_source.py`（只填 NULL + **重算 `record_hash`** + 报告 `merkel_integral_unrecomputable`）⇒ 列入 `docs/deploy-prerequisites.md` ⑦；契约变更 ⇒ 滚 `openapi.json` + `openapi-baseline.json` + 前端 `openapi.snapshot.json` + `src/types/api.d.ts`；ORM 变更 ⇒ 滚 `docs/schema_compact_orm.md`· ⑥ **测试 +26 例**（service 9 · API 3 · 回填 3 · 迁移 11）⇒ 共享常量 `tests/merkel_inputs.py`（4 个入参 + 手算值 `0.9811336675149764` ⇒ 5 个文件用同一组）+ **5 个老测试文件**（手填 `merkel_integral`）**同步改**· ⑦ **变异自证 2 处实测全红**（M1「客户端值获胜」⇒ **9 红** · M2「放行缺入参」⇒ **4 红**）⇒ ⚠️ 走**运行时插件替身**（`-p s2j_mutation_plugin`）⇒ ⇒ ⇒ **零生产源码改动**· ⑧ ⚠️ **已知口径差**（不是缺陷）：存量行的 `merkel_integral` **没有入参 ⇒ 复算不了** ⇒ 只能**保留原值** ⇒ 回填脚本会**报告**这批行数 ⇒ 与批 M / 批 Q 同族 | 2026-12-10 |
 | `TODO-275` | `locks` ×3 端点**不查记录的项目归属** ⇒ ⇒ ⇒ 能锁**别人项目**的记录 ✅ 已闭（2026-12-10 · **批 S2i** · **用户裁决 = 甲「加守卫」**）· ① **裁决**：加归属守卫（查 DB 判归属）⇒ ⇒ ⇒ 连带 **ADR-0048 §① 修订**（「锁判定不查库」**作废** ⇒ 拆成「**归属判定**纯 Redis」+「**准入判定**查库一次」）⇒ ⇒ ⇒ **不是**乙（只改 ADR）⇒ **不是**丙（锁不承担授权职责）· ② **落地**：`app/api/v1/locks.py::_guard_record_ownership`（取记录 ⇒ `check_record_access_or_404` ⇒ **SYSTEM_ADMIN 旁路**）⇒ **碰 Redis 之前**就拒 ⇒ 无权 ⇒ **404**，文案 = `{record_type} not found: {record_id}` ⇒ 与「记录不存在」**逐字同形**（枚举不出存在性）⇒ **三条端点都接**（`renew` 此前**连 session 都不开** ⇒ 补 `Depends(get_db)`）· ③ **断言**：`tests/api/v1/test_locks_guard_s2i.py`（**6** 例 · `strict_client`）—— 含「**无权** vs **不存在**」的 404 **逐字同形**比法（同一个 id 跑两次：先有权、后删行 ⇒ 比 `(code, message)`）· `tests/guard_matrix_s2i_specs.py`（**3** 条 record-scoped 规格）⇒ `S2_COVERED` **106 → 109** · ④ **变异自证**（⚠️ **测试侧观察点** · 零生产源码改动）：把 `check_record_access_or_404` 从审计工具的 `AUTHZ_GUARDS` **登记表**摘掉 ⇒ 三条立刻掉回候选 ⇒ 断言红 ⇒ 证明「有守卫却从没被测过」这个洞**没开**；⚠️ 早期做法（「守卫换 no-op ⇒ 断言红」）**被安全分类器拦** ⇒ 改用**代理（spy）**：**照常执行原守卫**，只记录调用 ⇒ 效果等价而**一个字节的授权语义都没削弱** · ⑤ **连带棘轮**：`REAL_GAP_MAX` **3 → 0**（真缺口归零 · 只许跌）· `CANDIDATE_MAX` **112 → 109**（候选只许跌）· `VERDICT_BASELINE` 115（`locks` ×3 由 `REAL_GAP` 改判 **`RESOLVED`** ⇒ **留痕**）· ⑥ **代价（已写进 ADR）**：每次加 / 续 / 释放锁**多一次 DB 查询**；记录不存在 ⇒ 404；**丢了项目权限的编辑者放不了自己的锁** ⇒ 锁**最长 30 分钟后**自然过期 | 2026-12-10 |
@@ -1982,7 +2140,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-097` | MSW edits mock 忽略 `limit/offset` ⇒ ⇒ ✅ 已闭（2026-12-01 · 与 `/audit-logs` mock 同款：`items` 走 `slice(offset, offset+limit)` · `total` 仍是**总数**（与后端 `RecordEditsResponse` 同口径）⇒ ⇒ ⇒ 守卫 1 例 · **变异验证**：去掉 slice ⇒ 该例红） | 2026-12-01 |
 | `TODO-047` | advisory lock 跨进程不串行（Python hash 加盐）⇒ ⇒ ✅ 已闭（2026-12-01 · `f7a7ccc7` · 键改成**字符串** · 哈希交给 PG 的 `hashtext`（与 `acquire_equip_list_lock` 同款）⇒ ⇒ ⇒ 守卫：unit 5 例（**两个不同 PYTHONHASHSEED 子进程**实测 ⇒ 旧实现必红）+ **PG 车道** 1 例（真 PG 上 SQL 合法 + 两连接取同一把锁 ⇒ 第二个被挡住）） | 2026-12-01 |
 | `TODO-162` | 公式编辑器的参数表用了 antd `rowKey` 回调的 **index** 参数 ⇒ ⇒ ✅ 已闭（**早已修** · `be707f05` · rowKey 改成 `(r) => r.__rowKey`（内部 key · **不进**保存的载荷）+ **rowKey 棘轮**禁 index 型 ⇒ ⇒ ⇒ 复核：全仓 `rowKey={(_r, idx) …}` 0 命中） | 2026-11-17 |
-| `TODO-170` | `report_definitions.project_id` 是**死字段** ⇒ ⇒ ✅ 已闭（**人裁选项 ③** · `bc881fae` · 可见性**三态**（公司级 `project_id IS NULL` / 项目级 `project_id IS NOT NULL` ∧ 项目内授权）+ `ALL_USERS` 语义随 `project_id` 变 ⇒ ⇒ ⇒ ⚠️ 兄弟条 **TODO-174**（执行时的跨项目读）**仍开着**） | 2026-11-18 |
+| `TODO-170` | `report_definitions.project_id` 是**死字段** ⇒ ⇒ ✅ 已闭（**人裁选项 ③** · `bc881fae` · 可见性**三态**（公司级 `project_id IS NULL` / 项目级 `project_id IS NOT NULL` ∧ 项目内授权）+ `ALL_USERS` 语义随 `project_id` 变 ⇒ ⇒ ⇒ ⚠️ 兄弟条 **TODO-174**（执行时的跨项目读）**也已于 2026-12-11 闭合** —— 本行原写「**仍开着**」，那是 2026-11-18 的状态） | 2026-11-18 |
 | `TODO-044` | Per-Batch QA Gate —— ⚠️ 闸门写在了错误的层级 ⇒ ⇒ ✅ 已闭（**早已落地** · 闸门流程**已写进项目根 `CLAUDE.md`**（`# Per-Batch QA Gate（每批落地强制浏览器回归）` · 含流程 / 注意事项 / 现有报告）⇒ ⇒ ⇒ 全局只留指针 ⇒ ⇒ ⇒ 换机器 / 换人 / 重新 clone **不再失效**） | 2026-11-01 |
 | `TODO-023` | 计算函数签名约定写入 CLAUDE.md ⇒ ⇒ ✅ 已闭（2026-12-01 · 项目根 `CLAUDE.md` 新增「**计算函数的落库约定**」⇒ ⇒ ⇒ ⚠️ 复核发现**原文的前提已过期**：`@lineage()` 装饰器在 `app/` 里**零使用** ⇒ ⇒ ⇒ 生产收口**只有一条路** = `finalize_calc_record` ⇒ ⇒ ⇒ 文档按**实测口径**写（先 flush 再收口 · 缺列被拒 · ctx 块随事务回滚）） | 2026-12-01 |
 | `TODO-015` | lineage_ctx 事务回滚清理语义文档化 ⇒ ⇒ ✅ 已闭（2026-12-01 · `app/services/lineage.py::lineage_ctx` 的 docstring 写清：① ctx 块内写的血缘行**随事务一起回滚** ⇒ **不要手写清理** ② ctx 本身（ContextVar）**异常路径也一定 reset** ⇒ 不会泄漏 ③ **签名以本文件为准**（旧计划里的 `lineage_ctx(db, target_type, target_id)` 是**旧形状**）） | 2026-12-01 |
@@ -2019,5 +2177,5 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-258` | 「已批准的交付物要**重发一版**」⇒ ⇒ ⇒ 须先**重开被绑定的记录** ⇒ ⇒ ⇒ 该机制**不存在** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 J · **用户裁决 D-4 = 不做**）⇒ ⇒ ⇒ **登记为已知限制**（不动状态机 · 不动审计链）⇒ ⇒ ⇒ ⚠️ **残余**：① 「作废后另开一单」是现行替代路径（作废不产版本行 ⇒ 另起变更单）⇒ ⇒ ⇒ ② ⚠️ **与归档里的 TODO-069 冲突**（「一条记录只有一个变更单」）⇒ ⇒ ⇒ 将来若产品改口径要支持重发 ⇒ ⇒ ⇒ **必须先写计划 + 用户批准**（且要动旧裁决）⇒ ⇒ ⇒ ③ 与 **TODO-252** 成对（252 挡门 ⇒ 258 是门后的路）⇒ ⇒ ⇒ 现状维持 252 的闸宽窄（`APPROVED`/`OBSOLETE` 拒重发） | 2026-12-08 |
 | `TODO-269` | 「计算端点**钉不钉基准**」＝ **未裁决的产品语义**（psychro / merkel 纯计算端点**不落库** ⇒ 改项目 BEDD 气压 ⇒ 同一项目两次算出来的**基准不同**）⇒ ⇒ ⇒ ✅ 已闭（2026-12-08 · 批 Q · **用户裁决 = 候选 B「钉」**）⇒ ⇒ ⇒ ① **两张表同批加列**（`psychro_results` + `cooling_tower_results` · 迁移 `p10_015` · Float · nullable · comment 与 ORM 逐字一致）⇒ ⇒ ⇒ ② **钉的值取服务端**（写路径 `resolve_atmosphere_basis` ⇒ 源 ∈ `PROJECT_BEDD` / `STANDARD` · **永不 REQUEST** · **客户端传值一律忽略** · 请求体**不加**该字段）⇒ ⇒ ⇒ ③ PATCH **不重钉**（溯源字段 create-only）⇒ ⇒ ⇒ ④ **回填脚本** `scripts/backfill_calc_results_atmosphere_pa.py`（幂等 · 冻结成**当前**基准 ⇒ **已知口径差**）⇒ ⇒ ⇒ ⑤ ⚠️ **加列 ⇒ 存量行 `record_hash` 载荷变 ⇒ 过期** ⇒ 回填脚本一并 `backfill_record_hash`（否则首次 STALE_RESOLVED 误报 `hash_changed`）⇒ ⇒ ⇒ ⑥ **守卫**：迁移 ↔ ORM 断言 **11 例** + 钉值/忽略/PATCH/回填 **12 例** | 2026-12-08 |
 | `TODO-270` | merkel 端点**接前端**（独立新页面 + 契约补 `atmosphere_source`）⇒ ⇒ ⇒ ✅ 已闭（2026-12-09 · **批 R**）⇒ ⇒ ⇒ ① **后端**：`calculate_merkel` 改用 `resolve_atmosphere_basis` ⇒ 响应补 `atmosphere_source`（`PROJECT_BEDD` / `STANDARD`）⇒ **契约变更** ⇒ baseline + 前端 `api.d.ts` 已滚 ② **前端**：`src/api/coolTower.ts`（新）+ `src/pages/cool_tower/MerkelPage.tsx`（**独立新页面** · 用户裁决）⇒ t1/t2/ia/L-G + **项目作用域** ⇒ 显示 `KaV/L` · 基准 **Pa→kPa** · 来源标签 · `formula_ref` · 422 走 `errorText` ③ **接线**：路由 `App.tsx` · wrapper · 菜单 ④ ⚠️ **类型只能 `export type … = components['schemas'][…]`**（手写 `interface` ⇒ 撞 `SAME_NAME_BASELINE` 棘轮）⑤ **MSW** handler（`devOnlyMockHandlers`）⇒ **精确等式清单同步改** + ajv POST 形状校验 ⑥ **手册** §3.10 + **§3.10.2**（+ 路由锚点 ⇒ `check_route_doc_coverage.py`）⑦ 测试 **后端 9 例**（`strict_client` + `grant_project` ⇒ **无权 ⇒ 404** · BEDD/STANDARD 各一例 · 手算 KaV/L≈0.9811）· **前端 8 例**（含 **没选项目 ⇒ 不发请求**）⇒ ⇒ ⇒ **变异自证 6 处实测全红** ⇒ ⇒ ⇒ ⚠️ **遗留另开 `TODO-271`**（`merkel_integral` 仍无落库路径） | 2026-12-09 |
-| `TODO-276` | mock 通道的 `workspace_id` **不是 UUID** ⇒ 真库会 422 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-10 · **批 S2l**）⇒ ⇒ ⇒ ① **两个 ajv 实例注册 `uuid` 格式**（`tests/mocks/handlers.test.ts` + `tests/mocks/contract_debt_193.test.ts` ⇒ **零新依赖**，不装 `ajv-formats`）⇒ ⇒ ⇒ **契约里所有 uuid 声明第一次真的被执行** ⇒ ⇒ ⇒ 立刻显形 **16 处**违约 ② **id 全量整改 + 常量化**（`src/mocks/seed/ids.ts` ⇒ 每个 id 一个常量 ⇒ 改值只改一处 ⇒ 顺带消灭「字面量散落」）③ **补 `GET /workspaces` 响应体校验**（此前**从无校验** ⇒ 违约对棘轮隐形）④ ⚠️ **批末审计补漏**：计划假设「`asset_id` 契约没声明 uuid」**被实测推翻**（`AssetResponse.asset_id` **就是** `format: uuid`，且 `GET /api/v1/config/assets` **在契约里**）⇒ 补两条真 MSW 响应体校验 ⇒ 修掉 `asset_id: 'a-*'` ×5 与 `project_id: 'p-mock'` ⑤ **守卫**：新文件 `tests/mocks/contract_uuid_fields_s2l.test.ts`（2 例 · 走真 MSW + 真 HTTP）⇒ ⇒ ⇒ **变异自证**：把 `ASSET_FORMULA` 改回非 uuid ⇒ 该例**实测打红** ⇒ ⇒ ⇒ **真库可接受**（浏览器实测 `GET /workspaces` 已返 uuid `workspace_id` + uuid `owner_id`）| 2026-12-10 |
+| `TODO-276` | mock 通道的 `workspace_id` **不是 UUID** ⇒ 真库会 422 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-10 · **批 S2l**）⇒ ⇒ ⇒ ① **两个 ajv 实例注册 `uuid` 格式**（`tests/mocks/handlers.test.ts` + `tests/mocks/contract_debt_193.test.ts` ⇒ **零新依赖**，不装 `ajv-formats`）⇒ ⇒ ⇒ **契约里所有 uuid 声明第一次真的被执行** ⇒ ⇒ ⇒ 立刻显形 **16 处**违约 ② **id 全量整改 + 常量化**（`src/mocks/seed/ids.ts` ⇒ 每个 id 一个常量 ⇒ 改值只改一处 ⇒ 顺带消灭「字面量散落」）③ **补 `GET /workspaces` 响应体校验**（此前**从无校验** ⇒ 违约对棘轮隐形）④ ⚠️ **批末审计补漏**：计划假设「`asset_id` 契约没声明 uuid」**被实测推翻**（`AssetResponse.asset_id` **就是** `format: uuid`，且 `GET /api/v1/config/assets` **在契约里**）⇒ 补两条真 MSW 响应体校验 ⇒ 修掉 `asset_id: 'a-*'` ×5 与 `project_id: 'p-mock'` ⑤ **守卫**：新文件 `tests/mocks/contract_uuid_fields_s2l.test.ts`（2 例 · 走真 MSW + 真 HTTP）⇒ ⇒ ⇒ **变异自证**：把 `ASSET_FORMULA` 改回非 uuid ⇒ 该例**实测打红** ⇒ ⇒ ⇒ **真库可接受**（浏览器实测 `GET /workspaces` 已返 uuid `workspace_id` + uuid `owner_id`） | 2026-12-10 |
 | `TODO-277` | mock 的 `POST /cool-tower/results` **不把新行加进 `GET` 列表** ⇒ ⇒ ⇒ ✅ 已闭（2026-12-10 · **批 S2l**）⇒ ⇒ ⇒ ① 新增 `src/mocks/store.ts`（**可变** `coolTowerResultStore` + `resetMockStores()`）② `GET` / `POST` / `PATCH` **同读同写**这一份 store（dup 检查也读 store）③ `tests/setup.ts` 的 `afterEach` ⇒ `resetMockStores()` ⇒ **每测试从干净状态开始**（依据：vitest **每文件独立模块实例** ⇒ 文件间本就隔离 ⇒ 只需**文件内** reset）④ **守卫**：新文件 `tests/mocks/coolTowerStore.test.ts`（3 例：POST ⇒ 随后的 GET 能读到 · 重复位号 ⇒ 409 且**一行都不落** · store 与 seed **解耦**）⇒ ⇒ ⇒ **浏览器实测**：`/cool-tower/merkel` 保存 ⇒ 菜单（SPA 导航）⇒ `/results/cool-tower` **列表里出现新行** `CT-S2L-SHOT-01`（截图 `/tmp/s2l-results-list.png`）⇒ ⇒ ⇒ ⚠️ **变异自证**：去掉 store 的 append ⇒ **实测打红** ⇒ ⇒ ⇒ ⚠️ **遗留**：另外 5 类结果记录仍无状态 ⇒ ⇒ ⇒ 另开 `TODO-278` | 2026-12-10 |
