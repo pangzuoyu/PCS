@@ -203,6 +203,34 @@ async def _write_real_role(
     )
 
 
+async def effective_auth_state(
+    session: AsyncSession, *, username: str
+) -> tuple[int, list[str]]:
+    """该用户名**当前**的 `(token_version, roles)`。
+
+    无 `users` 行 ⇒ 保留值 `(0, [])`（mock 路径按定义不落库）。
+    有行 ⇒ 行内 `token_version` 与 `roles`。
+
+    ⚠️ **一次查询取两样**（批 A1 · TODO-092）：refresh 端点要 tv（比对）
+    **也要** roles（重签时写进新令牌）⇒ 分两次查就是两次往返，
+    而且「tv 以谁为准」与「roles 以谁为准」写在两处 ⇒ 会漂。
+    """
+    from app.models.project import User
+
+    row = (
+        await session.execute(
+            User.__table__.select()
+            .with_only_columns(
+                User.__table__.c.token_version, User.__table__.c.roles
+            )
+            .where(User.username == username)
+        )
+    ).first()
+    if row is None:
+        return MOCK_TV_SENTINEL, []
+    return row.token_version, list(row.roles or [])
+
+
 async def effective_token_version(session: AsyncSession, *, username: str) -> int:
     """该用户名**当前**应当匹配的 tv。
 
@@ -213,16 +241,8 @@ async def effective_token_version(session: AsyncSession, *, username: str) -> in
     新令牌一次。分成两个函数（一个返回 bool、一个再查一次）会多一次往返，
     且「tv 到底以谁为准」在两处各写一遍 —— 那正是这个 bug 的形状。
     """
-    from app.models.project import User
-
-    row = (
-        await session.execute(
-            User.__table__.select()
-            .with_only_columns(User.__table__.c.token_version)
-            .where(User.username == username)
-        )
-    ).first()
-    return MOCK_TV_SENTINEL if row is None else row.token_version
+    tv, _roles = await effective_auth_state(session, username=username)
+    return tv
 
 
 async def verify_refresh_tv(session: AsyncSession, *, username: str, tv: int) -> bool:

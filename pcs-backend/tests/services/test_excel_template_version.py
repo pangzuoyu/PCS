@@ -227,7 +227,7 @@ def test_parser_accepts_appendix_a_column_names(tmp_path):
 
 @pytest.mark.asyncio
 async def test_preview_stateful_rejects_version_mismatch(db, make_project, tmp_path):
-    """版本 ≠ 常量 ⇒ **抛 PcsError(422)**，错误码 = `STREAM_TEMPLATE_VERSION_MISMATCH`。"""
+    """版本 ≠ 常量 ⇒ **抛 PcsError(422)**，错误码 = `SIM_TEMPLATE_VERSION_MISMATCH`。"""
     proj = await make_project()
     p = tmp_path / "bad.xlsx"
     _build_xlsx(
@@ -243,7 +243,7 @@ async def test_preview_stateful_rejects_version_mismatch(db, make_project, tmp_p
             source_file_name="bad.xlsx",
             actor=uuid.uuid4(),
         )
-    assert exc.value.code == "STREAM_TEMPLATE_VERSION_MISMATCH"
+    assert exc.value.code == "SIM_TEMPLATE_VERSION_MISMATCH"
     assert exc.value.status == 422
 
 
@@ -312,3 +312,22 @@ async def test_preview_stateful_persists_none_for_unversioned(db, make_project, 
     row = await db.get(SimImport, result["import_id"])
     assert row is not None
     assert row.template_version is None
+
+
+def test_error_code_registered_in_meta_registry():
+    """改名后的码必须**已登记**在 meta 清单里（且旧码已消失）。
+
+    ⚠️ `meta_service._scan_error_codes` 是 **AST 扫描**（只认字面量
+    `raise PcsError(code="…")`）⇒ 用别名/工厂函数会**静默漏注册** ⇒
+    前端拿不到 `ui_behavior` ⇒ 只能显示「服务器错误」。
+    """
+    from app.services.meta_service import get_error_codes
+
+    codes = {c["code"]: c for c in get_error_codes()}
+    assert "SIM_TEMPLATE_VERSION_MISMATCH" in codes, sorted(codes)
+    assert "STREAM_TEMPLATE_VERSION_MISMATCH" not in codes, (
+        "旧码仍在清单里 ⇒ 改名前后两个码并存"
+    )
+    item = codes["SIM_TEMPLATE_VERSION_MISMATCH"]
+    assert item["http"] == 422
+    assert item["ui_behavior"] == "inline_field_error"

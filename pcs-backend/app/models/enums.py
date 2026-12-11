@@ -392,6 +392,9 @@ class AuditAction(str, enum.Enum):
     USER_DISABLED = "USER_DISABLED"
     # P9A (SPEC P9A-USR-002): AD 同步汇总（created/updated/departed 计数）。
     USER_SYNC = "USER_SYNC"
+    # 批 A1（TODO-092）: 管理员改某人的**全局角色**。不留痕就无法追责
+    # 「谁把谁升/降了级」⇒ 与 USER_DISABLED 同为治理动作。
+    USER_ROLE_UPDATED = "USER_ROLE_UPDATED"
 
     # === 记录层 CRUD（P4-P6） ===
     RECORD_CREATED = "RECORD_CREATED"

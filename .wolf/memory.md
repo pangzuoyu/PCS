@@ -6198,3 +6198,45 @@
 | 18:43 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-t1.md | 2→7 lines | ~86 |
 | 18:43 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-t1.md | 3→2 lines | ~31 |
 | 18:43 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | expanded (+10 lines) | ~312 |
+| 22:54 | Created pcs-backend/tests/api/v1/test_admin_user_roles.py | — | ~2585 |
+| 22:54 | Edited pcs-backend/app/models/enums.py | modified P9A() | ~66 |
+| 22:54 | Edited pcs-backend/app/services/token_issuer.py | modified effective_auth_state() | ~343 |
+| 22:54 | Edited pcs-backend/app/services/admin_user_service.py | modified disable_user() | ~44 |
+| 22:54 | Edited pcs-backend/app/services/admin_user_service.py | modified disable_user() | ~62 |
+| 22:54 | Edited pcs-backend/app/api/v1/admin_users.py | added 1 import(s) | ~76 |
+| 22:54 | Edited pcs-backend/app/api/v1/admin_users.py | modified AdSyncResultOut() | ~10 |
+| 22:54 | Edited pcs-backend/app/api/v1/admin_users.py | modified UserRolesIn() | ~173 |
+| 22:55 | Edited pcs-backend/app/api/v1/auth.py | 6→6 lines | ~36 |
+| 22:55 | Edited pcs-backend/app/api/v1/auth.py | effective_token_version() → effective_auth_state() | ~264 |
+| 22:56 | Edited pcs-backend/tests/api/v1/test_admin_user_roles.py | expanded (+8 lines) | ~104 |
+| 22:56 | Edited pcs-backend/tests/api/v1/test_admin_user_roles.py | 12→12 lines | ~111 |
+| 22:56 | Edited pcs-backend/tests/api/v1/test_admin_user_roles.py | flush() → commit() | ~68 |
+| 22:57 | Edited pcs-backend/app/services/import_service.py | "STREAM_TEMPLATE_VERSION_M" → "SIM_TEMPLATE_VERSION_MISM" | ~16 |
+| 22:57 | Edited pcs-backend/app/api/v1/imports.py | inline fix | ~22 |
+| 22:57 | Edited spec/工艺专用综合计算软件需求规格说明书 Web版 P8.md | inline fix | ~15 |
+| 22:57 | Edited spec/工艺专用综合计算软件需求规格说明书 Web版 P8.md | inline fix | ~27 |
+| 23:00 | Edited spec/PCS-SPEC-P10 V1.3.1 P10 AI预留与测试部署开发规格说明书.md | expanded (+18 lines) | ~181 |
+| 23:00 | Edited spec/PCS-SPEC-P10 V1.3.1 P10 AI预留与测试部署开发规格说明书.md | 2→4 lines | ~33 |
+| 23:00 | Edited spec/PCS-SPEC-P10 V1.3.1 P10 AI预留与测试部署开发规格说明书.md | 1→2 lines | ~141 |
+| 23:01 | Edited docs/deploy-prerequisites.md | expanded (+42 lines) | ~343 |
+| 23:02 | Edited TODOS.md | expanded (+7 lines) | ~174 |
+| 23:02 | Edited TODOS.md | expanded (+12 lines) | ~128 |
+| 23:02 | Edited TODOS.md | expanded (+7 lines) | ~87 |
+| 23:02 | Edited TODOS.md | expanded (+16 lines) | ~199 |
+| 23:02 | Edited TODOS.md | expanded (+47 lines) | ~685 |
+| 23:04 | Edited TODOS.md | expanded (+47 lines) | ~416 |
+| 23:04 | Edited TODOS.md | 2→4 lines | ~464 |
+| 23:05 | Edited TODOS.md | expanded (+40 lines) | ~548 |
+| 23:05 | Edited docs/PCS-UI-SPEC.md | inline fix | ~7 |
+| 23:05 | Edited docs/PCS-UI-SPEC.md | 2→2 lines | ~8 |
+| 23:05 | Edited docs/PCS-UI-SPEC.md | 1→2 lines | ~332 |
+| 23:06 | Edited docs/manual/admin-guide.md | expanded (+37 lines) | ~482 |
+| 23:15 | Edited CHANGELOG.md | expanded (+40 lines) | ~548 |
+| 23:34 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | 13→18 lines | ~171 |
+| 23:35 | Edited pcs-backend/tests/scripts/test_audit_guard_candidates.py | 6→6 lines | ~54 |
+| 23:35 | Edited pcs-backend/tests/scripts/test_audit_guard_candidates.py | expanded (+6 lines) | ~147 |
+| 23:38 | Created docs/superpowers/plans/2026-12-11-todo-cleanup-batch-a2.md | — | ~1235 |
+| 23:38 | Created docs/solutions/workflow-patterns/new-endpoint-must-update-guard-candidate-verdicts.md | — | ~914 |
+| 23:38 | Created docs/solutions/security-issues/users-roles-column-does-not-drive-authorization.md | — | ~662 |
+| 23:40 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-a1.md | — | ~1219 |
+| 00:14 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-a1.md | inline fix | ~36 |

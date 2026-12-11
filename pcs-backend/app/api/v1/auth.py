@@ -25,7 +25,7 @@ from app.db.session import get_db
 from app.services.ldap_client import LdapAuthError, authenticate, resolve_role
 from app.services.token_issuer import (
     derive_user_id,
-    effective_token_version,
+    effective_auth_state,
     issue_tokens,
     sign_with_tv,
 )
@@ -425,13 +425,23 @@ async def refresh(
     # 放在 revoke 之前 —— 先比对再消耗 JTI，否则一次被拒的刷新会把
     # 用户手里仍然有效的令牌也一起烧掉。
     claim_tv = payload.get("tv", 0)
-    current_tv = await effective_token_version(db, username=sub)
+    # ⚠️ **一次查询取两样**（批 A1 · TODO-092）：tv（比对）+ roles（重签时的角色）。
+    #    分两次查就是两次往返，而且「tv 以谁为准」与「角色以谁为准」写在两处 ⇒ 会漂。
+    current_tv, db_roles = await effective_auth_state(db, username=sub)
     if claim_tv != current_tv:
         raise PcsError(
             code="REFRESH_REVOKED",
             message="refresh token superseded (user disabled or token version changed)",
             status=401,
         )
+    # ⚠️ 角色以**库内**为准（批 A1 · TODO-092）——
+    #    此前沿用 refresh 里的旧 claim ⇒ 管理员改了 `users.roles` 也毫无效果
+    #    （`current_actor` 读的就是 JWT 的 role claim ⇒ 改列等于没改）。
+    #    **无 `users` 行** ⇒ `db_roles` 为空 ⇒ 沿用 claim（mock 登录按定义不落库 ·
+    #    ADR-0046 §③b ⇒ 这里查不到角色就抛错会把 mock 路径整个断掉）；
+    #    `roles` 为空 ⇒ 同样沿用 claim（fail-safe：别把用户锁在外面）。
+    if db_roles:
+        role = db_roles[0]
     if old_jti:
         revoke_jti(old_jti)
     # ⚠️ 必须经 `sign_with_tv` 重签 —— 直接调 create_*_token 会漏掉 `tv` claim，

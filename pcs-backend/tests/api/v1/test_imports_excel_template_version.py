@@ -2,7 +2,7 @@
 
 ## 本文件钉的规则
 
-1. 版本不匹配 ⇒ **422** + 响应体 `code == "STREAM_TEMPLATE_VERSION_MISMATCH"`
+1. 版本不匹配 ⇒ **422** + 响应体 `code == "SIM_TEMPLATE_VERSION_MISMATCH"`
    ⇒ ⇒ ⇒ **不是 500**（⚠️ 端点原来只 catch `ValueError` / `FileNotFoundError`
    ⇒ ⇒ ⇒ service 抛的 `PcsError` 会**漏成 500** ⇒ ⇒ ⇒ 客户端看不到错误码）。
 2. 无版本 ⇒ **200** + warnings 里点名。
@@ -98,7 +98,7 @@ async def test_excel_preview_version_mismatch_422(
     r = await _post(client, proj.project_id, designer_headers, p)
     assert r.status_code == 422, r.text
     body = r.json()
-    assert body["code"] == "STREAM_TEMPLATE_VERSION_MISMATCH"
+    assert body["code"] == "SIM_TEMPLATE_VERSION_MISMATCH"
 
 
 @pytest.mark.asyncio

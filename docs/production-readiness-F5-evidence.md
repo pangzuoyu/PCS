@@ -14,7 +14,7 @@
 | **触发** | 通过 | `promtool test rules` **SUCCESS**（6 条规则全覆盖）；运行中的 `pcs-prometheus-1` 里 `BackendDown` **真的在 firing** |
 | **恢复** | 通过 | 断言里 `up` 回 1 ⇒ 告警**消失**（合成输入）|
 | **静默** | **不通** | `web.enable-admin-api = false` ⇒ `POST /api/v1/silences` ⇒ **404** |
-| **升级** | **不通** | **无 Alertmanager**（人裁 2026-11-24 裁决 ④）⇒ 告警只在 Prometheus 面板上 |
+| **升级** | **不通** | **无 Alertmanager**（人裁 2026-11-24 裁决 ⑤）⇒ 告警只在 Prometheus 面板上 |
 
 ### 新增的可执行断言
 

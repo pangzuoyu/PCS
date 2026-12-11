@@ -22,8 +22,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
+from app.core.errors import PcsError
 from app.services.ad_sync import sync_users
-from app.services.admin_user_service import disable_user, list_users
+from app.services.admin_user_service import disable_user, list_users, set_user_roles
 
 router = APIRouter(prefix="/admin/users", tags=["admin-users"])
 
@@ -57,6 +58,31 @@ class UserDisabledOut(BaseModel):
     user_id: uuid.UUID
     username: str
     status: str
+    token_version: int
+
+
+class UserRolesIn(BaseModel):
+    """改角色的请求体（TODO-092 · 批 A1）。
+
+    ⚠️ **单值** `role`，不是 `roles` 列表 ——
+    既有两条写入路径（AD 同步 / 真实登录）都写 `roles=[role]`（单元素），
+    JWT 的 `role` claim 也是单值 ⇒ 收 list 会造出「claim 里放哪个」的
+    第二个真相源。
+
+    ⚠️ 词表由端点校验（`ALLOWED_ROLES`）⇒ 这里**不**用 Literal 收窄：
+    收窄会让非法值变成 422 的**框架**错误（形状与本端点的业务 422 不同）
+    ⇒ 端点自己判，才能给出同一个错误信封。
+    """
+
+    role: str
+
+
+class UserRolesOut(BaseModel):
+    """改角色结果。回显新的 `roles` 与 `token_version`。"""
+
+    user_id: uuid.UUID
+    username: str
+    roles: list[str]
     token_version: int
 
 
@@ -132,3 +158,58 @@ async def post_sync_ad_users(
     """
     require_roles(actor, *_ADMIN_ROLES)
     return AdSyncResultOut(**(await sync_users(db)).as_dict())
+
+
+@router.put("/{user_id}/roles", response_model=UserRolesOut)
+async def put_user_roles(
+    user_id: uuid.UUID,
+    body: UserRolesIn,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    actor: Annotated[_Actor, Depends(current_actor)],
+) -> UserRolesOut:
+    """PUT /admin/users/{id}/roles：改用户的**全局角色**（TODO-092）。
+
+    ## ⚠️ 它**不立刻改权限**
+
+    `users.roles` **不参与请求期鉴权** —— `current_actor` 读的是 JWT 的
+    `role` claim（`app/api/v1/config.py`）⇒ 在手 access token 仍按旧角色
+    通过（ADR-0046 §④）。本端点让存量 refresh 全部 401
+    （`token_version += 1`）⇒ 用户必须 refresh ⇒ 而 refresh 已改成
+    **查库取角色** ⇒ 新 access 才是新角色。
+
+    ## ⚠️ 会被覆盖（已接受）
+
+    下次**真实登录**走 `token_issuer._write_real_role` ⇒ **无条件覆盖**
+    `roles=[role]` ⇒ 回到目录角色。AD 全量同步在组映射不到角色时**保留**
+    手工值。⇒ 本端点是「临时纠错 / 临时授权」，不是永久角色来源。
+
+    ## 两条守卫
+
+    - **禁改自己**（409）—— 否则 admin 能把自己降级 ⇒ 把自己关在门外。
+    - **词表 = `ALLOWED_ROLES`**（`config.py`）⇒ 非法值 422。
+      ⚠️ `DATA_ADMIN` **不在** `ALLOWED_ROLES`（它在 `ApprovalRole` 里）
+      ⇒ 收下它会让该用户下次 refresh 拿 403 `INVALID_ROLE`。
+    """
+    require_roles(actor, *_ADMIN_ROLES)
+    if user_id == actor.user_id:
+        raise PcsError(
+            code="SELF_ROLE_CHANGE_FORBIDDEN",
+            message="不能改自己的角色（会把自己锁在门外）",
+            status=409,
+        )
+    from app.api.v1.config import ALLOWED_ROLES
+
+    if body.role not in ALLOWED_ROLES:
+        raise PcsError(
+            code="INVALID_ROLE",
+            message=f"role {body.role!r} 不在允许的角色集合内",
+            status=422,
+        )
+    result = await set_user_roles(
+        db,
+        user_id=user_id,
+        role=body.role,
+        actor_user_id=actor.user_id,
+        actor_username=actor.username,
+    )
+    return UserRolesOut(**result)

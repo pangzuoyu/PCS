@@ -843,6 +843,76 @@
         }
       }
     },
+    "/api/v1/admin/users/{user_id}/roles": {
+      "put": {
+        "tags": [
+          "admin-users"
+        ],
+        "summary": "Put User Roles",
+        "description": "PUT /admin/users/{id}/roles：改用户的**全局角色**（TODO-092）。\n\n## ⚠️ 它**不立刻改权限**\n\n`users.roles` **不参与请求期鉴权** —— `current_actor` 读的是 JWT 的\n`role` claim（`app/api/v1/config.py`）⇒ 在手 access token 仍按旧角色\n通过（ADR-0046 §④）。本端点让存量 refresh 全部 401\n（`token_version += 1`）⇒ 用户必须 refresh ⇒ 而 refresh 已改成\n**查库取角色** ⇒ 新 access 才是新角色。\n\n## ⚠️ 会被覆盖（已接受）\n\n下次**真实登录**走 `token_issuer._write_real_role` ⇒ **无条件覆盖**\n`roles=[role]` ⇒ 回到目录角色。AD 全量同步在组映射不到角色时**保留**\n手工值。⇒ 本端点是「临时纠错 / 临时授权」，不是永久角色来源。\n\n## 两条守卫\n\n- **禁改自己**（409）—— 否则 admin 能把自己降级 ⇒ 把自己关在门外。\n- **词表 = `ALLOWED_ROLES`**（`config.py`）⇒ 非法值 422。\n  ⚠️ `DATA_ADMIN` **不在** `ALLOWED_ROLES`（它在 `ApprovalRole` 里）\n  ⇒ 收下它会让该用户下次 refresh 拿 403 `INVALID_ROLE`。",
+        "operationId": "put_user_roles_api_v1_admin_users__user_id__roles_put",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRolesIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRolesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/workspaces": {
       "post": {
         "tags": [
@@ -48843,6 +48913,53 @@
         ],
         "title": "UserProjectResponse",
         "description": "UserProject 单条响应."
+      },
+      "UserRolesIn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "UserRolesIn",
+        "description": "改角色的请求体（TODO-092 · 批 A1）。\n\n⚠️ **单值** `role`，不是 `roles` 列表 ——\n既有两条写入路径（AD 同步 / 真实登录）都写 `roles=[role]`（单元素），\nJWT 的 `role` claim 也是单值 ⇒ 收 list 会造出「claim 里放哪个」的\n第二个真相源。\n\n⚠️ 词表由端点校验（`ALLOWED_ROLES`）⇒ 这里**不**用 Literal 收窄：\n收窄会让非法值变成 422 的**框架**错误（形状与本端点的业务 422 不同）\n⇒ 端点自己判，才能给出同一个错误信封。"
+      },
+      "UserRolesOut": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roles"
+          },
+          "token_version": {
+            "type": "integer",
+            "title": "Token Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "username",
+          "roles",
+          "token_version"
+        ],
+        "title": "UserRolesOut",
+        "description": "改角色结果。回显新的 `roles` 与 `token_version`。"
       },
       "UtilAggregationRequest": {
         "properties": {

@@ -18,18 +18,17 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 200 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 202 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（57 条）⇒ ⇒ **已关闭**的 200 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（56 条）⇒ ⇒ **已关闭**的 202 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
-| `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（9/10 未做） |
+| `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（**除冷却塔外都未做**） |
 | `TODO-241` | 🟡 | Excel 导入模板的**列名 spec 自相矛盾** |
-| `TODO-242` | 🟡 | `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** |
 | `TODO-243` | 🟢 | 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 |
 | `TODO-244` | 🟡 | Excel 导入的**多余列仍静默丢弃**（本批只加了 warning） |
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
@@ -58,11 +57,11 @@
 | `TODO-237` | 🟡 | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 |
 | `TODO-279` | 🟡 | `GET /report-builder/executions/{task_id}` 漏传 `actor_roles` ⇒ 管理员可能被 404 |
 | `TODO-280` | 🟡 | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红** ⇒ Redis 抖动 |
-| `TODO-281` | 🟡 | `equip_list` 的**死模型**里 `F=Frozen` ⇒ 枚举是 **Future** ⇒ 同一组查询参数**两份真相** |
+| `TODO-281` | 🟡 | `equip_list` 的 `F=Frozen` 文案与枚举 `F=Future` 不符 ⇒ 且**那句在死模型里** |
 | `TODO-282` | 🟡 | `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** |
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
+| `TODO-284` | 🟡 | `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） |
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
-| `TODO-139` | ⚪ | 物流来源 vs 计算来源是不是**同一个概念** |
 | `TODO-141` | 🟡 | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） |
 | `TODO-144` | 🟡 | WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） |
 | `TODO-145` | 🟡 | 遗留账号行上，登录路径与每请求路径的停用判定**相反** |
@@ -75,9 +74,9 @@
 | `TODO-192` | 🟠 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批） |
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
 | `TODO-219` | 🟠 | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 |
-| `TODO-220` | 🟡 | 前端 `react-router` v6 → v7 的**破坏性升级**（moderate CVE ×2）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** |
+| `TODO-220` | 🟡 | 前端 `react-router` v6 → v7 的**破坏性升级**（**4 条 advisory · 含 1 条 high**）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** |
 | `TODO-221` | 🟠 | 生产镜像的**基础镜像没钉 digest** ⇒ ⇒ ⇒ 系统层 29 条 HIGH/CRITICAL（openssl 20）⇒ ⇒ ⇒ 待处置 |
-| `TODO-223` | 🟢 | 镜像扫描目前用 **OSV 替代**（trivy 三条路全断）⇒ ⇒ ⇒ 官方 trivy 扫描待补 |
+| `TODO-223` | 🟢 | 镜像扫描目前用 **OSV 替代**（trivy **现已可跑** · 待做一次对账） |
 | `TODO-224` | 🔴 | **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** |
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
@@ -151,21 +150,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 **建议**：修订 spec —— ① §2.2 与附录 A **二选一**（建议以 §2.2 为准 · 与 parser 一致）；
 ② 附录 A 补 `Component Name (alias ok)` 的说明或**删掉**它；
 ③ 修订后同步 `docs/PCS-UI-SPEC.md` 的修订记录。
-
-### TODO-242: `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** 🟡
-
-**证据**（2026-12-06 · 批 B 实测）：
-
-- 批 B 起，`STREAM_TEMPLATE_VERSION_MISMATCH` 在**代码里**只被 Excel 物流导入模板用
-  （`app/services/import_service.py` · `app/api/v1/imports.py` · 落库列 `sim_imports.template_version`）；
-- 但 **spec 的 P8 报表模板域**（spec P8:713/731）**已把同一个码预留**给报表模板；
-- ⇒ ⇒ ⇒ 将来 P8 落地时 ⇒ ⇒ ⇒ **一个码挂在两个不相关的域上**
-  ⇒ ⇒ ⇒ 客户端按 `code` 分支处理时**无法区分**是导入模板不兼容还是报表模板不兼容；
-- ⚠️ spec 里那个预留**还带着 `ui_behavior`** ⇒ ⇒ ⇒ 前端按 `ui_behavior` 渲染也会撞车。
-
-**建议**：裁决 —— ① 拆成两个码（`SIM_TEMPLATE_VERSION_MISMATCH` /
-`REPORT_TEMPLATE_VERSION_MISMATCH`）⇒ ⇒ ⇒ **推荐**（错误码是**领域专属**的）；
-或 ② 保留一个码但**按领域分 `ui_behavior`**。裁决后同步 spec P8 的预留条目。
 
 ### TODO-243: 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 🟢
 
@@ -604,6 +588,46 @@ typecheck）。优先迁「零消费方」的（它们连棘轮都判死，会�
 —— **不是**计划里能拍的事 ⇒ 本批**不做**角色分配页，
 SPEC §7.20 的「角色分配」标 ⏳；
 ③ 独立 ADR 的**编号与立项时机**待定（下一批开工前立）。
+
+✅ **2026-12-11 · 批 A1 裁决落地（用户裁决：「补端点 + 改 refresh 查库取角色」）**：
+
+① **原处方有个致命前提错了** —— 原文以为「补端点写 `users.roles` 就能改权限」
+⇒ ⇒ ⇒ 实测 **`users.roles` 根本不参与请求期鉴权**：`current_actor`
+（`app/api/v1/config.py:552,591`）读的是 **JWT 的 `role` claim** ⇒ ⇒ ⇒
+`users.roles` 全仓**只有** `notification_recipients.py:88-93` 在读
+⇒ ⇒ ⇒ ⇒ **只补端点 = 写了一个没人看的列** ⇒ ⇒ ⇒ 端点「200 了但权限没变」
+⇒ ⇒ ⇒ ⇒ 用户会以为成功 ⇒ ⇒ ⇒ ⇒ **比不做更坏**。
+⇒ ⇒ ⇒ ⇒ 所以本批**同时**改了 token 签发路径。
+
+② **端点**（新增）：`PUT /api/v1/admin/users/{user_id}/roles`
+⇒ ⇒ ⇒ 请求体 `{ "role": "..." }`（**单值** · 不是 `roles` 列表 ——
+JWT 的 claim 是单值 ⇒ 收 list 会造出第二个真相源）
+⇒ ⇒ ⇒ `require_roles(actor, "SYSTEM_ADMIN")` · **禁改自己**（409）
+⇒ ⇒ ⇒ 非法角色 422（词表 = **`ALLOWED_ROLES`** ⇒ ⚠️ `DATA_ADMIN` **不在其中**
+⇒ ⇒ ⇒ 它在 `ApprovalRole` 里 ⇒ 收下它会让该用户下次 refresh 拿 403 `INVALID_ROLE`）
+⇒ ⇒ ⇒ 写入下沉 `admin_user_service.set_user_roles`（ADR-0047 §①）
+⇒ ⇒ ⇒ 同事务：`roles=[role]` → `token_version += 1` → 审计 `USER_ROLE_UPDATED`
+⇒ ⇒ ⇒ （`detail` 带 `old_role` / `new_role` / `actor_username`）→ `db.commit()`。
+
+③ **refresh 查库取角色**（`app/api/v1/auth.py`）：`POST /auth/refresh` 现在
+从 `effective_auth_state`（**一次查询取 tv + roles` · `token_issuer.py`）
+拿角色 ⇒ ⇒ ⇒ 有行 ⇒ `role = roles[0]`；**无行 ⇒ 沿用 claim**
+（mock 登录按定义不落 `users` 表 · ADR-0046 §③b ⇒ 这里抛错会把 mock 路径整个断掉）；
+`roles` 为空 ⇒ 同样沿用 claim（fail-safe）⇒ ⇒ ⇒ ⇒ 「改角色 ⇒ 下次 refresh
+拿到新角色」成立 ⇒ ⇒ ⇒ ⇒ ⚠️ **在手 access token 仍按旧角色**（access 无 `tv`
+· ADR-0046 §④）—— 这条边界**未变**，也不该变。
+
+④ **覆盖语义（用户裁决「接受被覆盖，文档写清」）** —— 真实登录走
+`token_issuer._write_real_role` ⇒ **无条件覆盖** `roles=[role]` ⇒ ⇒ ⇒
+下次 LDAP 登录即回到目录角色；AD 全量同步在**组映射不到角色**时**保留**手工值
+⇒ ⇒ ⇒ ⇒ 本端点是「**临时纠错 / 临时授权**」，**不是**永久角色来源
+⇒ ⇒ ⇒ ⇒ 已写进端点 docstring + `docs/manual/admin-guide.md`。
+
+⑤ **前端未做**（本批只做后端）⇒ `src/api/admin.ts` 加方法 + MSW handler
++ `UserAdminPage.tsx` 的角色分配 UI ⇒ ⇒ ⇒ **列为待办**
+⇒ ⇒ ⇒ SPEC `docs/PCS-UI-SPEC.md` 已改「**后端已实现 · 前端未实现**」。
+
+⚠️ **本条保持开启**（只做后端 ⇒ 前端那半还没做）。
 
 ## TODO-098: `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 🟢
 
@@ -1104,6 +1128,53 @@ PG 车道**首跑** `1 failed, 55 passed` ⇒ 失败的是
 
 **归属**：① 并进下一次 SPEC 修订批 · ② 留迁移批（与 `TODO-206` 的 `status` 改动同一批最省事）。
 
+## TODO-284: `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） 🟡
+
+**证据**（2026-12-11 · 批 A1 实测 · 裁决 10 条时顺带查出来的漂移）：
+
+`pcs-backend/app/models/system.py:50-53` 的 `DataLineage.source` 列：
+
+```python
+source: Mapped[str] = mapped_column(
+    String(30),
+    comment="USER/AI/UPLINK/IMPORT/REPLAY",
+)
+```
+
+⚠️ **注释里列的 5 个值，与实际写入的值对不上**：
+
+| 值 | 注释里有？ | 实际谁在写？ |
+|---|---|---|
+| `USER` | ✅ | `app/services/lineage.py:268`（`src_list or ["USER"]` · 装饰器默认） |
+| `AI` | ✅ | `app/services/lineage.py:271`（`lineage_ctx(sources=(...))` 传入） |
+| `CALC` | ❌ | `app/services/calc_lineage.py:275`（**计算血缘的主路径**） |
+| `CIA` | ❌ | `app/services/cia_engine.py:190`（CIA 引擎） |
+| `UPLINK` | ✅ | **零写入方**（全仓无） |
+| `IMPORT` | ✅ | **零写入方**（全仓无） |
+| `REPLAY` | ✅ | **零写入方**（全仓无） |
+
+⇒ ⇒ ⇒ **注释里 5 个值有 3 个没人写**（`UPLINK` / `IMPORT` / `REPLAY`）
+⇒ ⇒ ⇒ **实际在写的 `CALC` / `CIA` 两个值不在注释里**
+⇒ ⇒ ⇒ 而 `CALC` 恰恰是**最常见**的那条路径（每次计算落库都写它）
+⇒ ⇒ ⇒ ⇒ 看注释的人会以为「计算产生的血缘没有 source」。
+
+⚠️ **该列既无 `Enum` 也无 `CHECK`**（`String(30)` 裸串）
+⇒ ⇒ ⇒ ⇒ 任何拼错的 `source` 都会**静默入库** ⇒ ⇒ ⇒ 出错时**查不出来**
+⇒ ⇒ ⇒ 与 TODO-046「其它表的裸串词表尚未系统排查」是**同一个病**。
+
+⚠️ **为什么本批不直接改**：`comment=` 属于 **SQL 列注释**
+⇒ ⇒ ⇒ 改它 = **改 schema** ⇒ ⇒ ⇒ 要写 alembic 迁移
+⇒ ⇒ ⇒ ⇒ 与 `TODO-283` 的第 ② 半是**同一类代价** ⇒ ⇒ ⇒ **留迁移批**最省事。
+
+**待办**（① ② 两半）：
+
+① **词表对齐** —— 注释改成**实际在写的值**（`USER` / `AI` / `CALC` / `CIA`）
+⇒ ⇒ ⇒ ⇒ ⚠️ 但「未来会不会加 `UPLINK` / `IMPORT` / `REPLAY`」没人裁
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **要么**按现状改注释，**要么**先裁词表再改；
+② **加约束**（`Enum` 或 `CHECK`）⇒ ⇒ ⇒ ⇒ 与 ① 同批（同一次迁移里做）。
+
+**归属**：留迁移批（与 `TODO-283` ② / `TODO-206` 同批最省事）。
+
 ## TODO-138: `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 🟡
 
 **现状**（2026-11-10 · P9B-4 体验批 T0-D 的注册完整性快照实测）：
@@ -1136,28 +1207,6 @@ PG 车道**首跑** `1 failed, 55 passed` ⇒ 失败的是
 ✅ **fail-closed 部分已落地**（2026-11-11 · T0-D）：`TwoPhaseResult` **不登记**
 ⇒ 血缘端点对它 **404**（与「未登记类型」同形）⇒ SPEC §7.7.2 已注明
 「`TwoPhaseResult` 不支持血缘查询」。⇒ **本条只剩「补列」这一半**（未排期）。
-
-## TODO-139: 物流来源 vs 计算来源是不是**同一个概念** ⚪
-
-**现状**（2026-11-10 · P9B-4 体验批 T0-D 的合成 root 带出的设计问题）：
-- `streams.source`（4 值：`MANUAL` / `SIM_IMPORT` / `EXCEL` / `LAB`）——
-  「这条物流**怎么进系统**的」；
-- `data_lineage.source`（写入方实际写 `CALC` 等）—— 「这条记录**怎么算出来**的」；
-- 两者在血缘图的「来源」列里**并存**（合成 root 的 `source` 取前者，血缘行取后者）
-  ⇒ 用户看到同一列有两种词 ⇒ 困惑。
-
-**问题**：这两个是不是同一个概念？
-- **是** ⇒ 应该统一词表；
-- **不是** ⇒ 应该在 UI 上明确区分。
-
-**本批的处置**：⚪ **不裁决**（更大的设计问题）⇒ 本批的做法（前端「来源」列**只显示
-计算来源** + root 行把物流来源放 **tooltip** + **SPEC §7.7.2 注明两套词表**）
-在**两种情况下都成立** ⇒ 不受本裁决影响；若将来决定统一 ⇒ 前端改一行（去掉 tooltip），
-**不是架构级改动**。
-
-**触发条件**：用户反馈「来源列显示混乱」⇒ 重新评估。
-
-⇒ 归属：独立设计债（不进 P9B-4）。
 
 ## TODO-141: 全量测试迁移到 `strict_client`（守卫测试的唯一入口） 🟡
 
@@ -1318,6 +1367,21 @@ SPEC §3.2.1(8) 要求在 `pyproject.toml` 加 `[project.optional-dependencies] 
 **待裁决**：向量维度（SPEC P10-OPEN-002；OpenAI Embedding 是 1536，本地模型
 未必相同）⇒ 裁决后一并做「建扩展 + 改列类型 + 迁移」。
 
+⚠️ **订正（2026-12-11 · 批 A1 实测）—— 本条引的 spec 已过时**：
+
+- **引的 spec 版本错了** —— 原文说「OpenAI Embedding 是 1536」⇒ ⇒ ⇒
+  那是 **V1.0 的说法** ⇒ ⇒ ⇒ **权威版是 V1.3.1**（`spec/PCS-SPEC-P10 V1.3.1 …md`
+  **明确禁止写死 1536**：V1.1 修订里就写了「pgvector 不写死 1536」）
+  ⇒ ⇒ ⇒ ⇒ 现在按 1536 裁决会与权威版**直接冲突**。
+- ⚠️ **全仓零 embedding 调用** —— `app/` 下**没有任何一处**真的调 embedding
+  ⇒ ⇒ ⇒ 且架构守卫 `pcs-backend/tests/architecture/test_no_direct_ai_sdk.py`
+  **禁止** import `openai` / `ollama` / `vllm` / `langchain`
+  ⇒ ⇒ ⇒ ⇒ 「维度」这件事今天**零下游影响** ⇒ ⇒ ⇒ 拖到真要用时再裁不迟。
+- ⚠️ 维度裁决**仍归 `P10-OPEN-002`** ⇒ ⇒ ⇒ 本条**保持开启**。
+
+⚠️ **裁决（2026-12-11 · 用户）**：**维持现状**（不建扩展、不改列类型）
+⇒ ⇒ ⇒ 本条**保持开启** ⇒ ⇒ ⇒ 只做事实订正。
+
 ---
 
 ## TODO-148: 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） 🟢
@@ -1328,6 +1392,20 @@ SPEC §3.2.1(8) 要求在 `pyproject.toml` 加 `[project.optional-dependencies] 
 （AI 开着时 endpoint 必须解析到内网）。**清单本身不影响本批交付**。
 
 **何时要**：真开 AI 之前 ⇒ IT 给出内网网段 ⇒ 写进部署 env。
+
+⚠️ **订正（2026-12-11 · 批 A1）—— 机制其实已经 100% 落地**（比本条写的更完整）：
+
+- **不只启动时校验** —— 还有**每次 AI 请求时**的出口守卫
+  （`app/api/v1/ai/routes.py::_ai_egress_guard`）⇒ ⇒ ⇒ 因为 `ai_enabled` 是
+  **运行时**开关（管理员可翻）⇒ ⇒ ⇒ 「启动时校验」在 AI 默认关时是**空转**。
+- ⚠️ **两处配置项此前在仓里没有落点** ⇒ ⇒ ⇒ 2026-12-11 已补：
+  `pcs-backend/.env.example` 加了 `AI_ENDPOINT` + `INTERNAL_CIDRS`；
+  `docs/deploy-prerequisites.md` 加了「附 · AI 内网出口配置」一节。
+- ⚠️ 顺手修了 `.env.example` 里 `ADMIN_GROUP:SYSADMIN` ⇒ ⇒ ⇒ **`SYSADMIN`
+  不在 `ALLOWED_ROLES`**（历史双写早已收敛成 `SYSTEM_ADMIN`）⇒ ⇒ ⇒ 示例照抄
+  ⇒ ⇒ ⇒ 配出来的人**登录就 403 `INVALID_ROLE`** ⇒ ⇒ ⇒ 已改为 `SYSTEM_ADMIN`。
+
+⇒ ⇒ ⇒ 剩下的**只有清单本身**（要 IT 给真实内网网段）⇒ ⇒ ⇒ **本条保持开启**。
 
 ---
 
@@ -1341,6 +1419,24 @@ SPEC §3.2.1(1) 只写了 `Depends(current_user)`，**没说什么角色能调**
 
 **何时定**：真开 AI 之前 ⇒ 谁该能用 AI（按项目角色？按全局角色？）须裁决
 ⇒ 否则一开就是「全公司都能调」。
+
+⚠️ **订正（2026-12-11 · 批 A1 实测）——「一律 501」的表述已过时**：
+
+- 2026-11-13 起加了**出口守卫** ⇒ ⇒ ⇒ AI 开着而 endpoint 不在内网 CIDR 内
+  ⇒ ⇒ ⇒ 返 **503 `AI_ENDPOINT_NOT_INTERNAL`**（不是 501）⇒ ⇒ ⇒ 契约里
+  **有 503 分支**（`app/api/v1/ai/routes.py` 的 `_AI_501`）。
+- 实测确认：5 个端点的依赖只有 `current_actor`（认证）+ `_ai_egress_guard`
+  ⇒ ⇒ ⇒ **没有任何角色闸** ⇒ ⇒ ⇒ 契约里**没有 403 分支**。
+
+✅ **口径已定（2026-12-11 · 批 A1）** —— 已写进 **SPEC V1.3.2 §3.2.1(1.1)**：
+
+- **预留期（今天）= 认证即可**（任何已登录用户都能调到 501）⇒ 契约保持「无 403」。
+- **真开 AI 前 = 强制落角色闸**（连同 403 补进契约）⇒ ⇒ ⇒ 作为**上线前置**。
+- ⚠️ **不写死角色集合** ⇒ ⇒ ⇒ 全局角色表（`ALLOWED_ROLES` · 7 值）、项目角色表
+  （`VALID_PROJECT_ROLES` · 6 值）、ADR-0050 的 `can_sign()` 三者尚未收敛
+  ⇒ ⇒ ⇒ 拍死会与 ADR-0050 冲突 ⇒ ⇒ ⇒ 留待 ADR-0050 落地时一并裁定。
+
+⇒ ⇒ ⇒ **角色集合本身仍未定** ⇒ ⇒ ⇒ 本条**保持开启**。
 
 ---
 
@@ -1750,6 +1846,13 @@ ARQ / 索引 / 文档 frontmatter …）⇒ ⇒ 不逐条开 TODO。
 2. 重建后跑 `python3 scripts/scan_image_vulns.py --image pcs-backend:local`
    ⇒ ⇒ ⇒ 系统层数字应显著下降 ⇒ ⇒ ⇒ 下降不了 ⇒ ⇒ ⇒ 说明基础镜像本身太旧 ⇒ ⇒ ⇒ 换别的。
 
+⚠️ **订正（2026-12-11 · 批 A1 实测）—— 未钉的**不只** Dockerfile 一处**：
+`docker-compose.yml:63` 的 `image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim`
+**同样是 tag**（compose 里那个**不 build**，直接拉）⇒ ⇒ ⇒ **两处都要钉** ⇒ ⇒ ⇒
+只钉 Dockerfile ⇒ ⇒ ⇒ compose 仍拉浮动 tag ⇒ ⇒ ⇒ 缝还在。
+⚠️ 仓内**没有第一方 digest 先例**（唯一一处 digest 钉法在 `vendor/` 下）⇒ ⇒ ⇒
+钉的时候**没有可抄的范式** ⇒ ⇒ ⇒ 这是本条**难**的一部分。
+
 **归属**：**交人**（信任决策 + 发布节奏）· 下一次镜像重建时一并做
 
 ---
@@ -1830,6 +1933,18 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 **归属**：**交人**（运营决策）· 与 F5-T4 的上线检查清单同批处理
 
+⚠️ **订正（2026-12-11 · 批 A1 实测）**：
+
+- **脚本路径写错了** —— 上面那条命令里的 `scripts/backup_restore_drill.py` 是
+  **相对 `pcs-backend/` 的路径** ⇒ ⇒ ⇒ **仓根 `scripts/` 下没有这个文件**
+  ⇒ ⇒ ⇒ 真路径是 **`pcs-backend/scripts/backup_restore_drill.py`**。
+- ⚠️ **worker 镜像里没有 `pg_dump`** ⇒ ⇒ ⇒ **不能**把这条命令塞进
+  ARQ worker 的 cron 里 ⇒ ⇒ ⇒ 备份必须**在宿主机或专用备份容器**里跑
+  （worker 镜像只装了 Python 运行时 + 业务依赖）。
+
+⚠️ **裁决（2026-12-11 · 用户）**：**暂不考虑周期备份** ⇒ ⇒ ⇒ 本条**保持开启**
+⇒ ⇒ ⇒ 只做事实订正，**不落机制**。
+
 ---
 
 ## TODO-225: 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** 🟠
@@ -1843,7 +1958,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | **触发** | ✅ **已验** —— 六条规则都有**可执行断言**（`deploy/prometheus/rules.test.yml` · `promtool test rules` ⇒ SUCCESS）· 运行中的栈里 `BackendDown` **真的在 firing** |
 | **恢复** | ✅ **已验** —— 断言里 `up` 回 1 ⇒ 告警**消失**（合成输入）|
 | **静默** | ❌ **路径不存在** —— `web.enable-admin-api = false` ⇒ ⇒ ⇒ `POST /api/v1/silences` ⇒ ⇒ ⇒ **404** ⇒ ⇒ ⇒ 运维**没法在 Prometheus 上静默告警** |
-| **升级** | ❌ **路径不存在** —— **没有 Alertmanager**（人裁 2026-11-24 裁决 ④）⇒ ⇒ ⇒ 告警只落在 Prometheus 的 `/alerts` 面板 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **没人会被通知** |
+| **升级** | ❌ **路径不存在** —— **没有 Alertmanager**（人裁 2026-11-24 裁决 ⑤）⇒ ⇒ ⇒ 告警只落在 Prometheus 的 `/alerts` 面板 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **没人会被通知** |
 
 ⚠️ 顺带：**`web.enable-lifecycle = false`** ⇒ ⇒ ⇒ 改规则**不能热重载**
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 只能**重建容器** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
@@ -1864,6 +1979,22 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | C | 维持现状 | ⇒ ⇒ ⇒ 「告警只落在面板上」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **人得盯着面板** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ |
 
 **归属**：**交人**（架构 + 运营决策）· 与 TODO-224 同批（都在「上线前必须落地」的清单上）
+
+⚠️ **订正（2026-12-11 · 批 A1）**：
+
+- **「裁决 ④」→「裁决 ⑤」** —— 原文把「无 Alertmanager」记在**人裁 2026-11-24
+  裁决 ④**（= 备份演练）⇒ ⇒ ⇒ 那是**错编号** ⇒ ⇒ ⇒ 正确是**裁决 ⑤**
+  （= 告警出口 · `docs/superpowers/plans/2026-11-23-p10-c-deploy-observability.md:88`
+  明确 ④=备份演练、⑤=告警出口）⇒ ⇒ ⇒ 全仓 **5 处**（本条 · F5 evidence ·
+  SPEC D48 · `deploy/prometheus/prometheus.yml` · `rules.yml`）**已订正**。
+- ⚠️ **运行中的 prometheus 现场证据已不可复现** —— 上面那张表是 **2026-12-01**
+  在**当时那个运行的栈**（`pcs-prometheus-1`）上的实测 ⇒ ⇒ ⇒ 那套栈**已不存在**
+  ⇒ ⇒ ⇒ 「`BackendDown` 真的在 firing」这句话**现在无法复现** ⇒ ⇒ ⇒
+  「触发/恢复」两行的**可复现证据**只剩 `promtool test rules`（合成输入）
+  ⇒ ⇒ ⇒ 重新演练时**必须重跑一遍**再更新本表。
+
+⚠️ **裁决（2026-12-11 · 用户）**：**暂不落**（不装 Alertmanager）⇒ ⇒ ⇒ 本条
+**保持开启** ⇒ ⇒ ⇒ 只做事实订正。
 
 ---
 
@@ -1892,6 +2023,13 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 ⑤ 「谁有权批准上线」（Go/No-Go 的签字人）
 
 **归属**：**交人**（本批**不代填** · 模板已就位）
+
+⚠️ **订正（2026-12-11 · 批 A1）—— ④ 这一格仍被 TODO-225 阻塞**：
+④ 「备份与告警的**接收人**」⇒ ⇒ ⇒ 告警侧**没有外发出口**（无 Alertmanager
+⇒ 告警只落在 Prometheus 面板 ⇒ **没人会被通知** ⇒ 「接收人」填了也收不到）
+⇒ ⇒ ⇒ ⇒ 且备份侧**周期机制尚未落**（TODO-224 · 裁决「暂不考虑」）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **④ 这一格现在填了也是空的** ⇒ ⇒ ⇒ ⇒ 要等 **225 + 224** 落地。
+⚠️ ①②③⑤ **不依赖**这两条 ⇒ ⇒ ⇒ 可以**先填**。
 
 ---
 
@@ -1978,10 +2116,12 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（200 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（202 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-242` | `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** ✅ 已闭（2026-12-11 · **批 A1** · TODO 裁决批）· ① **裁决**：用户选「**连导入侧一起改名** `SIM_TEMPLATE_VERSION_MISMATCH`」⇒ 导入侧改用 `SIM_`（`app/services/import_service.py:781` · ⚠️ **必须保持字面量 `raise PcsError(code=…)`** —— `meta_service._scan_error_codes` 是 **AST 扫描** ⇒ 用别名会**静默漏注册**）· ② 报表侧（spec P8:713/731）改用 **`REPORT_TEMPLATE_VERSION_MISMATCH`** ⇒ ⇒ ⇒ 两域彻底分开 ⇒ ⇒ ⇒ 「客户端按 `code` 分支时分不清是导入还是报表」的问题消失· ② **契约零变化**（OpenAPI 不枚举错误码 ⇒ `ErrorCodeItem.code` 是裸 `str`）⇒ ⇒ ⇒ **不滚基线**；`_UI_BEHAVIORS` 按 HTTP 状态派生 ⇒ `inline_field_error` 不变 ⇒ ⇒ ⇒ 前端零改动· ③ **原处方有个错**（已订正）：原文说「spec 里那个预留**还带着 `ui_behavior`**」⇒ ⇒ ⇒ 实测 **P8 spec 里没有 `ui_behavior` 字段** ⇒ ⇒ ⇒ 那条前提不成立· ④ ⚠️ **常量 `STREAM_TEMPLATE_VERSION`（`import_service.py:972`）不动**（另一个符号 · 牵动模板 sheet 写入 + 6 处测试）· ⑤ 历史档（`docs/archives/TODOS-closed.md` · `docs/superpowers/plans/2026-12-06-todo-014-034-035.md`）**只加注记不改史实**· ⑥ 测试 **+1 例**（meta 清单含新码 `SIM_TEMPLATE_VERSION_MISMATCH` / 422 / `inline_field_error` · 且**不含**旧码） | 2026-12-11 |
+| `TODO-139` | 物流来源 vs 计算来源是不是**同一个概念** ✅ 已闭（2026-12-11 · **批 A1** · TODO 裁决批）· ① **裁决**：**不必再裁** ⇒ ⇒ ⇒ 因为「统一词表」与「UI 明确区分」**两种口径下本批的处置都成立** ⇒ ⇒ ⇒ ⇒ 前端「来源」列**只显示计算来源** + root 行把物流来源放 **tooltip**（`streams.source` 的 4 值 `MANUAL`/`SIM_IMPORT`/`EXCEL`/`LAB`）+ **SPEC §7.7.2 注明两套词表** ⇒ ⇒ ⇒ ⇒ 两种口径下都正确 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **无待决动作** ⇒ ⇒ ⇒ ⇒ 将来若决定统一 ⇒ ⇒ ⇒ 前端改一行（去掉 tooltip）⇒ ⇒ ⇒ **不是架构级改动** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ · ② 落地证据：SPEC **V2.13**（`docs/PCS-UI-SPEC.md:2780` 修订记录）登记了「两套词表（「来源」列）—— 血缘 Tab 显示**计算来源**（`CALC` 等）· 物流本身的来源在**基础信息** Tab · **根行**的来源带 **Tooltip** 标明「物流来源（录入通道）」· ③ 触发条件（用户反馈「来源列显示混乱」）已由 §7.7.2 的 tooltip 口径覆盖 ⇒ ⇒ ⇒ ⇒ 无需再评估 | 2026-12-11 |
 | `TODO-196` | DMC 专用组分的 CAS 号**待工艺室签字** ✅ 已闭（2026-12-11 · **批 T1** · TODO 清理批 10）· ① **签字已落**：`docs/adr/signatures/dmc-component-cas-signoff.md`（§二 逐条表 10 条 CAS + 分子量 + 公开源 · §五 状态「已确认」）· 确认人 **pangzy**（项目负责人）· 日期 **2026-11-24** ⇒ ⇒ ⇒ 代码 10 条 CAS 与签字表**逐条一致**（`app/services/component_cas.py:101-110`）⇒ 2026-11-23 查出的 3 条错号确已修正（`ISO_BUTANE`=75-28-5 · `DIPROPYLENE`=25265-71-8 · `TRIPROPYLENE`=24800-44-0）· 自动化守卫在位（`tests/services/test_component_cas.py` 42×② 关 + 11 条分子量 = **95 断言** + `scripts/verify_component_cas.py` 联网那半）· ⚠️ **签署性质**：**项目负责人代签** ⇒ ⇒ ⇒ **不是工艺室独立签字文件** ⇒ ⇒ ⇒ 签字表内已留「工艺室独立签署」追加栏（**那栏仍空**）⇒ ⇒ ⇒ **确认的是编号本身** ⇒ ⇒ ⇒ 不是对「配方与工况正确」的确认· ⚠️ 连带订正 `app/services/component_cas.py:18-25` · `:101` 的过期注释（原文写「尚未经工艺室逐条核对」⇒ 改为「项目负责人 2026-11-24 已确认；工艺室独立签署栏见签字表」）· ⚠️ **正文结构**：原先 `TODO-196` 标题下挂着 151 行（核完记录 + 2026-11-24 逐条裁决 8 条）⇒ 那些 `##` 小节**编号不领头** ⇒ `slim_todos.py` 的 `extent()` 只切走 1 行标题 ⇒ **留 155 行孤儿正文且台账闸不红** ⇒ ⇒ ⇒ 本批**先把 10 个小节降级为 `###`**（`1321–1470`）⇒ ⇒ ⇒ 归档时整段带走（C8 实测只命中 `TODO-196` 本身） | 2026-12-11 |
 | `TODO-091` | `project_templates.record_approval_config` 作废（**只有注释、无消费方**） ✅ 已闭（2026-12-11 · **批 T1** · TODO 清理批 10）· ① **原处方作废**：`ProjectTemplateConfig.record_approval` **已有真实消费方**（`app/services/project_template_service.py:268` `if cfg.record_approval is not None:` → `_apply_record_approval` ⇒ `:471` 读 `cfg.record_approval.steps` 派生 RECORD 矩阵 `PRJ-{project_no}-RECORD-TPL` 并绑定）⇒ ⇒ ⇒ 与 R-17「批准链定义源 = 项目绑定的 RECORD 签署矩阵」**一致** ⇒ ⇒ ⇒ 「删掉这个无消费方字段」的处方**不成立** ⇒ ⇒ ⇒ 本条**已无可执行动作**· ② 键与注释的误导**早已处理**（2026-12-01 复核：`ProjectTemplateConfig` 的 7 段是 `record_approval` / `stream_approval` / `numbering` / `customer_approval` / `signature_matrix` / `version_sequence` / `reversal_role` ⇒ 旧名 `record_approval_config` **对不上** ⇒ 反而证明它没在用）· ③ ⚠️ **遗留（转 `TODO-283`）**：spec 仍叫旧名 `record_approval_config`（`P1:99` · `P2:421` · `P4:102` · `P5:92` · `P9:37,171,500` · 数据字典 · `ADR-0023`）而代码键是 `record_approval` 且**现在真在用**；**SQL 列注释的 7 个旧名**（`config_domain.py:223` 的 `comment=` ⇒ 改它 = 改 schema ⇒ 要迁移 ⇒ 不划算）**原先只由本条跟踪** ⇒ ⇒ ⇒ 另开 `TODO-283` 跟踪该命名漂移· ④ 连带订正 `app/models/config_domain.py:218-219` 的过期注释（原文写「`record_approval` 已无消费方」⇒ 消费方 2026-11-25 就存在） | 2026-12-11 |
 | `TODO-128` | 全测试迁移到 `strict_client` —— 默认 client **测不到守卫缺陷** ✅ 已闭（2026-12-11 · **批 S2m** · **用户四项裁决** 路线=A+D / 记录域 111 条进棘轮 / 补授权=补授权行+连带补父行 / IDOR 本批修）· ① **实测起点**：**存量 0 缺口**（带 `project_id` 的 114 个端点里 109 个有守卫 ⇒ 余 5 个逐条判定**都不是缺口**）⇒ ⇒ ⇒ 洞在**增量**（新端点漏守卫没人拦）+ **工具面**（审计脚本两处盲区）· ② **T1 · 审计工具两处盲区**（`818d76ea`）：`_decorator_route` 只认名为 `router` 的变量⇒ `sim_imports_query.py` 的 `@project_router.get` **整条漏掉** ⇒ 改认**任意** `APIRouter` 变量名 + 按**装饰器所在的那个变量**取前缀；跨模块解析认不出 `DefinitionService(db).get(...)` 这种**实例方法调用** ⇒ 5 条被误判 `role_only` ⇒ ⇒ ⇒ **守卫端点 186 → 225**（S1 **106 → 112** · S2 已覆盖 **79 → 112**）· ③ **T2 · 前向棘轮**（`f48d923e`）：`tests/api/v1/test_project_scope_forward_ratchet.py`（**11 例**）⇒ 端点集合**现场**从 `app.openapi()` 生成（**不用**导出的 `docs/openapi.json` ⇒ 忘了 regen 也不会瞎）+ 审计工具（源码解析）**两源交叉** ⇒ 规则 4「契约里有 · 工具没收录 ⇒ 红」⇒ ⇒ ⇒ **新端点漏守卫 ⇒ 立刻红**（含 3 处变异自证）· ④ **T3 · 修 `report/styles` 读面 IDOR**（`5666de03`）：单条补 404 项目守卫（**无权**与**不存在**逐字同形）+ 列表改用 `authorized_project_ids` 过滤 ⇒ 跨项目读**关闭** · ⑤ **T4 · 路线 D**（`e42fe5fb`）：默认 `client` **真跑守卫** ⇒ 无权 ⇒ **自动补一条授权行**（`role=DESIGNER` · `granted_by=None` · **不 commit** · 已有行**含 revoked** 一律不动）+ 连带补缺失的 `users` 父行（FK 硬要求）· `projects` 父行**仅在 FK 真报错时**补 ⇒ 配套 `no_auto_grant` opt-out + 规格测试 `tests/api/v1/test_client_auto_grant.py`（**4 条语义**）+ 查询数断言**分两桶**（业务 / 授权层 ⇒ **每请求常数**的授权查询不进业务预算，但**单独钉住**「不随行数增长」）⇒ ⚠️ 首跑 **257 红** ⇒ 收敛到 **2 例** ⇒ ⇒ ⇒ **远低于**「>20 例 ⇒ 拆批」阈值 ⇒ **不拆批**· ⑥ **台账**：守卫端点基线 **186 → 225** 已在 `test_guard_matrix_strict.py` 同步 · ⑦ ⚠️ **只登记不修**：`GET /report-builder/executions/{task_id}` 漏传 `actor_roles` ⇒ 管理员可能被 404 ⇒ 归 `TODO-279` · ⑧ ⚠️ **口径保留**：「守卫断言一律用 `strict_client`（或 `no_auto_grant`）」不变 ⇒ 归 `TODO-141` · **解法文档**：`docs/solutions/testing-issues/audit-tool-blind-spot-router-vars-and-class-methods.md` · **正文**：已搬进 `docs/archives/TODOS-closed.md` | 2026-12-11 |

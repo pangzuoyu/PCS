@@ -207,6 +207,48 @@ uv run python scripts/backfill_calc_results_atmosphere_source.py              # 
 
 ---
 
+## 附 · AI 内网出口配置（TODO-148 · **真开 AI 前**才需要）
+
+**为什么**：AI 端点（`/api/v1/ai/*`）有一道**出口守卫**
+（`app/api/v1/ai/routes.py::_ai_egress_guard`）⇒ ⇒ **每次 AI 请求**都重查：
+
+- AI **开着**但 endpoint **没配** ⇒ **503 `AI_ENDPOINT_NOT_CONFIGURED`**；
+- endpoint 解析到的 IP **不在** `INTERNAL_CIDRS` 内 ⇒ **503 `AI_ENDPOINT_NOT_INTERNAL`**；
+- `INTERNAL_CIDRS` **本身非法**（如 `10.0.0.0/33`）⇒ **503 `AI_INTERNAL_CIDRS_INVALID`**。
+
+⇒ ⇒ ⇒ **内网网段清单本身还没定**（要 IT 给）⇒ ⇒ ⇒ **这一步在 AI 还没启用时
+可以先不做** ⇒ ⇒ ⇒ 但**启用之前必须做完**。
+
+**配置片段**（`pcs-backend/.env`）：
+
+```bash
+# ⚠️ 两项都是**部署级**配置 ⇒ **改了要重启**（不是运行时开关）
+# ⚠️ `AI_ENDPOINT` 只是**回退值** ⇒ DB 里的 `system_settings.ai_endpoint` **优先**
+AI_ENDPOINT=http://ai.internal.corp:8000
+INTERNAL_CIDRS=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+```
+
+**⚠️ 语义**（三条容易配错的）：
+
+1. ⚠️ **env 侧故意没有 `AI_ENABLED`** ⇒ AI 的开关**单一真相源**是
+   `system_settings.ai_enabled`（管理员在参数页改）⇒ ⇒ ⇒ env 再来一个开关
+   只会让两个开关 AND ⇒ ⇒ ⇒ 「改了配置没用」。
+2. ⚠️ `INTERNAL_CIDRS` 存**原始串**（逗号分隔）⇒ 解析只有一处
+   （`app/core/ai_cidr.parse_cidrs`）⇒ ⇒ ⇒ 非法值会报出清晰错误，
+   而不是散落在各处各解析一次。
+3. ⚠️ `INTERNAL_CIDRS` 里的网段**越宽越危险**（它决定「AI 能不能把数据发出去」）
+   ⇒ ⇒ ⇒ **只填 AI 服务真实所在的网段**，不要图省事填 `0.0.0.0/0`。
+
+**复核**（AI 已启用时）：
+
+```bash
+curl -s http://<host>:<port>/api/v1/health | jq '.ai'
+```
+
+⇒ ⇒ ⇒ `status` 必须是 `ok`（否则按 `docs/RUNBOOK.md` §3.2 的表查）。
+
+---
+
 ## 附 · 监控栈（P10-C · T1d）
 
 ```bash
