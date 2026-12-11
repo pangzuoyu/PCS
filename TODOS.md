@@ -23,7 +23,7 @@
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（55 条）⇒ ⇒ **已关闭**的 198 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（56 条）⇒ ⇒ **已关闭**的 198 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -58,6 +58,7 @@
 | `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
 | `TODO-237` | 🟡 | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 |
 | `TODO-279` | 🟡 | `GET /report-builder/executions/{task_id}` 漏传 `actor_roles` ⇒ 管理员可能被 404 |
+| `TODO-280` | 🟡 | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红**（接收 10s 超时 ⇒ Redis 抖动）|
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
 | `TODO-139` | ⚪ | 物流来源 vs 计算来源是不是**同一个概念** |
 | `TODO-141` | 🟡 | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） |
@@ -900,6 +901,27 @@ DESIGNER」（bug-085 已修为 require role）**真正该被验的地方**
 ⇒ ⇒ ⇒ 本批**只登记**。
 
 **归属**：独立小批（端点行为修正 + 1 条测试）；或并进下一次 `report-builder` 改动。
+
+## TODO-280: PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红** ⇒ Redis 抖动 🟡
+
+**证据**（2026-12-11 · **批 S2m** 批末 QA 实测）：
+PG 车道**首跑** `1 failed, 55 passed` ⇒ 失败的是
+`tests/api/v1/test_ws_notifications.py::test_ws_delivers_notification_published_by_another_worker`
+⇒ ⇒ ⇒ **复跑整条 PG 车道 ⇒ 56 passed · EXIT=0** ⇒ ⇒ ⇒ 判定为**偶发**。
+⚠️ 本批**零改动**触及 WS / 通知 / Redis 路径 ⇒ ⇒ ⇒ **不是本批引入**。
+
+**根因（既有）**：`TODO-251`（✅ 已闭 2026-12-07）给这条用例的接收端加了**有界等待**
+（`_receive_json_with_timeout` · daemon 线程 · `join(timeout=10s)`）⇒ ⇒ ⇒
+**修的是「挂死」不是「抖动」** ⇒ ⇒ ⇒ Redis 抖动导致 10s 内没到 ⇒ ⇒ ⇒ **判红**（fail，不是 skip）。
+
+**待办**（**别再扩大成「重试掩盖」**）：
+① 先**量**偶发率（连跑 N 轮 PG 车道 ⇒ 统计红次数）⇒ ⇒ ⇒ 若 < 5% ⇒ 归「已知抖动」并登记；
+② 若要收敛 ⇒ **收紧触发条件**（发布前 `flush` + 订阅确认）而不是放宽超时
+⇒ ⇒ ⇒ 放宽 10s 超时 = 把「有界」这条已闭的性质又还回去 ⇒ ⇒ ⇒ **不做**；
+③ 可选：把「跨 worker 推送」这条端到端证明拆成 **「Redis 层」+「WS 层」**两段
+⇒ ⇒ ⇒ 抖动只影响其中一段 ⇒ ⇒ ⇒ 更好定位。
+
+⚠️ **不属本批**（批 S2m 是 TODO-128 收尾半）⇒ ⇒ ⇒ 本批**只登记**。
 
 ## TODO-138: `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 🟡
 
