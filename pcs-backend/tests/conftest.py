@@ -394,6 +394,107 @@ AUDITED_PROJECT_SCOPED_ENDPOINTS: tuple[str, ...] = (
 #: ⇒ ⇒ ⇒ **19 → 23**。
 AUDITED_PROJECT_SCOPED_ENDPOINTS_MIN = 23
 
+# ---------------------------------------------------------------------------
+# 批 S2m · T2：**前向棘轮** —— 「新端点漏项目守卫 ⇒ 立刻红」
+# ---------------------------------------------------------------------------
+#
+#: **项目作用域**的路径参数名 —— 这些参数指向的记录**归属某个项目**
+#: ⇒ ⇒ ⇒ 用它们的端点**必须**有项目可见性控制（404 守卫 **或** 可见性过滤）。
+#:
+#: ⚠️ 口径：**按参数名**分类 ⇒ ⇒ ⇒ 一个新参数名**没被分类** ⇒ ⇒ ⇒ 红
+#: ⇒ ⇒ ⇒ ⇒ 逼着人**先想清楚**「它属不属于某个项目」⇒ ⇒ ⇒ 再写端点。
+#:
+#: ⚠️ 实测依据（批 S2m · 2026-12-10 · `docs/openapi.json` × 审计工具交叉）
+#: ⇒ ⇒ ⇒ 这 24 个名字的端点**今天 100% 有可见性控制** ⇒ ⇒ ⇒ 才能当基线。
+PROJECT_SCOPED_RECORD_PARAMS: frozenset[str] = frozenset(
+    {
+        "checklist_id",
+        "class_name",
+        "config_id",
+        "deliverable_id",
+        "equipment_id",
+        "heat_id",
+        "import_id",
+        "item_id",
+        "module",
+        "pipe_id",
+        "project_class_id",
+        "project_id",
+        "project_symbol_id",
+        "record_id",
+        "record_type",
+        "result_id",
+        "rev",
+        "state_point_id",
+        "stream_id",
+        "style_id",
+        "util_result_id",
+        "workflow_id",
+        "workflow_type",
+        "workspace_id",
+    }
+)
+
+#: **混合型**参数名 —— 同名参数在不同端点上**有的**项目作用域、**有的**不是
+#: ⇒ ⇒ ⇒ 逐端点判定（每个端点都要么有可见性控制、要么在豁免清单里）。
+#:
+#: ⚠️ 实测：`def_id`（6 端点 · 2 条走 service 层可见性）· `report_file_id`
+#: （4 端点 · 1 条免登录靠 HMAC 签名）· `task_id`（1 端点 · service 层可见性）。
+MIXED_RECORD_PARAMS: frozenset[str] = frozenset(
+    {"def_id", "report_file_id", "task_id"}
+)
+
+#: **全局型**参数名 —— 公司级 / 本人 / 管理员资源 ⇒ ⇒ ⇒ **没有项目维度**
+#: ⇒ ⇒ ⇒ 用它们的端点**不要求**项目可见性控制。
+#:
+#: ⚠️ 实测：`asset_id`（管道等级 · 公司级）· `class_id`（管道等级 · 公司级）
+#: ⇒ ⇒ ⇒ `symbol_id`（符号 · 公司级）· `template_id`（模板 · 公司级）
+#: ⇒ ⇒ ⇒ `matrix_id`（签署矩阵 · 公司级）· `cas`（材料 · 公司级）
+#: ⇒ ⇒ ⇒ `notification_id`（通知 · 本人）· `user_id`（用户 · 本人/管理员）
+#: ⇒ ⇒ ⇒ `resource`（meta UI schema · 无记录）。
+GLOBAL_RECORD_PARAMS: frozenset[str] = frozenset(
+    {
+        "asset_id",
+        "cas",
+        "class_id",
+        "matrix_id",
+        "notification_id",
+        "resource",
+        "symbol_id",
+        "template_id",
+        "user_id",
+    }
+)
+
+#: **显式豁免清单** —— `(method, path)` → **理由**。
+#: ⇒ ⇒ ⇒ 这些端点**不要求**项目可见性控制 ⇒ ⇒ ⇒ 每条**必须**写理由
+#: ⇒ ⇒ ⇒ ⇒ 「没人知道为什么豁免」= 没人敢动它。
+#:
+#: ⚠️ 键里的 path **不带** `/api/v1` 前缀（与审计工具同一口径）。
+PROJECT_SCOPE_EXEMPTIONS: dict[tuple[str, str], str] = {
+    ("POST", "/user-projects/grant"): (
+        "`project_id` 是**授权目标**（要往哪个项目授权）⇒ ⇒ ⇒ "
+        "不是「访问哪个项目的资源」⇒ ⇒ ⇒ 授权关系本身还没有 ⇒ ⇒ ⇒ 无从判归属"
+    ),
+    ("POST", "/user-projects/revoke"): (
+        "同上（撤销授权）⇒ ⇒ ⇒ `project_id` 仍是**授权目标**"
+    ),
+    ("GET", "/report/verify/{report_file_id}"): (
+        "**免登录**端点（HMAC `sig`/`exp` 签名）⇒ ⇒ ⇒ "
+        "可见性靠**签名**而非项目授权 ⇒ ⇒ ⇒ 匿名调用者没有 user_id 可查"
+    ),
+    ("POST", "/ai/document/extract"): "**501 桩**（P10-A · AI 预留 · 端点未实现）",
+    ("POST", "/ai/equipment/recommend"): "**501 桩**（P10-A · AI 预留 · 端点未实现）",
+    ("POST", "/ai/explain"): "**501 桩**（P10-A · AI 预留 · 端点未实现）",
+    ("POST", "/ai/intent"): "**501 桩**（P10-A · AI 预留 · 端点未实现）",
+    ("POST", "/ai/knowledge/search"): "**501 桩**（P10-A · AI 预留 · 端点未实现）",
+}
+
+#: 豁免清单的**下限**（**只增不减**）⇒ ⇒ ⇒ 防止「悄悄加豁免」。
+#:
+#: ⚠️ 2026-12-10（批 S2m · T2）：初始 **8** 条（= 实测条数）⇒ ⇒ ⇒ 删一条立刻红。
+PROJECT_SCOPE_EXEMPTIONS_MIN = 8
+
 #: `strict_client` 测试函数数的**下限**（**只增不减**）⇒ ⇒ 防止
 #: ⇒ ⇒ 「把断言一条条删掉」⇒ ⇒ ⇒ 逐条路径检查只看「这个端点**还有没有**断言」
 #: ⇒ ⇒ ⇒ 同一个端点有 3 条断言时删 1 条，它看不出来 ⇒ ⇒ ⇒ 这个下限看得出来。
