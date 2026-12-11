@@ -9589,6 +9589,58 @@
         "TODO-196",
         "batch-t1"
       ]
+    },
+    {
+      "id": "bug-2348",
+      "timestamp": "2026-12-11T23:30:00+08:00",
+      "error_message": "`pcs-backend/.env.example:9` 写 `ldap_group_role_map=...ADMIN_GROUP:SYSADMIN` ⇒ ⇒ ⇒ 而 `SYSADMIN` **不在** `ALLOWED_ROLES`（`app/api/v1/config.py` 的 7 值词表里是 `SYSTEM_ADMIN`）⇒ ⇒ ⇒ 任何人照抄 `.env.example` 配 AD ⇒ ⇒ ⇒ 组映射产出的角色是 `SYSADMIN` ⇒ ⇒ ⇒ 该角色进不了 JWT claim ⇒ ⇒ ⇒ **登录直接 403 `INVALID_ROLE`** ⇒ ⇒ ⇒ 而 `.env.example` 是新人唯一的配置入口 ⇒ ⇒ ⇒ 错误藏在一行示例里",
+      "file": "pcs-backend/.env.example",
+      "root_cause": "`.env.example` 的示例值**没有对着 `ALLOWED_ROLES` 校验**（仓里没有任何测试断言「示例里的角色值都在词表内」）⇒ ⇒ ⇒ `config.py:565` 的注释说「历史双写已收敛」，但**示例文件本身没跟上** ⇒ ⇒ ⇒ 词表改了、示例没改 ⇒ ⇒ ⇒ 静默漂移 ⇒ ⇒ ⇒ 登录期才炸（不是启动期）",
+      "fix": "① `.env.example` 改成 `ADMIN_GROUP:SYSTEM_ADMIN` ② 记入 `docs/deploy-prerequisites.md` 的 AI 内网出口配置节一并说明 ③ ⚠️ **词表漂移仍可能复发** ⇒ 建议后续批加一条测试：解析 `.env.example` 的 `ldap_group_role_map` ⇒ 断言每个角色都在 `ALLOWED_ROLES` 内（未做，登记为待办）",
+      "fix_commit": "1f49522e",
+      "tags": [
+        "config",
+        "env-example",
+        "auth",
+        "role-vocabulary",
+        "TODO-148",
+        "TODO-092"
+      ]
+    },
+    {
+      "id": "bug-2349",
+      "timestamp": "2026-12-11T23:30:00+08:00",
+      "error_message": "批 A1 改了 `app/api/v1/admin_users.py`（新增 `set_user_roles` 导入 + 新端点）⇒ ⇒ ⇒ `docs/architecture/module-dependencies.md` **过期** ⇒ ⇒ ⇒ `bash scripts/check_docs_complete.sh` 阶段④ 报 `[FAIL] 模块依赖图**过期了**` ⇒ ⇒ ⇒ 而这条闸**只在一个不相干的测试上炸**：`tests/scripts/test_check_docs_complete.py::test_gate_exits_zero`（它的断言是「真跑一次闸门 ⇒ exit 0」）⇒ ⇒ ⇒ 报错信息指向「文档闸」，**不指向**「你新增的那个文件」⇒ ⇒ ⇒ 排查要多绕一圈",
+      "file": "docs/architecture/module-dependencies.md",
+      "root_cause": "`docs/architecture/module-dependencies.md` 是 `pcs-backend/scripts/gen_module_dependencies.py` 的**可再生成产物** ⇒ ⇒ ⇒ 它的输入（代码模块与导入）改了 ⇒ ⇒ ⇒ 输出必须重生成 ⇒ ⇒ ⇒ 而**没有任何 pre-commit / CI 钩子**把「新增/删除/移动后端模块 ⇒ 重生成」这件事接上（`gen_module_dependencies.py` 不在 pre-commit 链里）⇒ ⇒ ⇒ 靠人记 ⇒ ⇒ ⇒ 忘了就红",
+      "fix": "① 批内跑 `cd pcs-backend && uv run python scripts/gen_module_dependencies.py` 重生成 ⇒ 文档闸转绿 ② ⚠️ **踩过的坑**：判闸门退出码时用 `bash scripts/check_docs_complete.sh 2>&1 | tail -8; echo \"RC=$?\"` ⇒ ⇒ ⇒ `$?` 取的是 **`tail` 的**退出码（0）⇒ ⇒ ⇒ **假绿** ⇒ ⇒ ⇒ 正确写法是**不接管道**、或用 `PIPESTATUS[0]` ③ 长期解法（把重生成挂进 pre-commit）未做，登记为待办",
+      "fix_commit": "1f49522e",
+      "tags": [
+        "docs-gate",
+        "module-dependencies",
+        "generated-artifact",
+        "exit-code",
+        "pipeline-masking",
+        "false-green"
+      ]
+    },
+    {
+      "id": "bug-2350",
+      "timestamp": "2026-12-11T23:30:00+08:00",
+      "error_message": "设计陷阱：`users.roles` 这一列**不参与请求期鉴权** —— `current_actor`（`app/api/v1/config.py`）读的是 JWT 的 `role` claim，`require_roles` 也只查那一个 claim ⇒ ⇒ ⇒ ⇒ **只改 `users.roles` 列 ⇒ 用户权限一点没变**（在手 access token 仍按旧角色通过）⇒ ⇒ ⇒ ⇒ 而列名 `roles` + 表名 `users` 强烈暗示「它是权限来源」⇒ ⇒ ⇒ ⇒ 「改了角色没生效」的排查成本极高",
+      "file": "pcs-backend/app/models/project.py",
+      "root_cause": "**两套角色模型并存**：① 请求期 = JWT `role` claim（单值，来自登录时的角色）② 库里 = `users.roles`（JSONB 列表）⇒ ⇒ ⇒ 两者只在**登录/刷新**那一刻由 `token_issuer` 写一次 ⇒ ⇒ ⇒ 列名叫 `roles`（复数）但 claim 是单值 ⇒ ⇒ ⇒ 名实不符 ⇒ ⇒ ⇒ 且**没有任何注释/文档**说明「这一列不参与鉴权」（`docs/manual/admin-guide.md` 之前也没有）",
+      "fix": "① 批 A1 让 `POST /auth/refresh` **查库取角色**（`effective_auth_state` 一次查询取 tv + roles）⇒ ⇒ ⇒ 改 `users.roles` ⇒ ⇒ ⇒ **下一次 refresh 出来的 access 才是新角色** ⇒ ⇒ ⇒ 列终于有了真实效力 ② `docs/manual/admin-guide.md` 新增 §2.4.1 写清三条（会被 LDAP 登录覆盖 / 改角色≠立刻改权限 / 词表 = `ALLOWED_ROLES`）③ ⚠️ **在手 access token 仍按旧角色**（ADR-0046 §④）⇒ ⇒ ⇒ 「立刻收权」仍做不到 ⇒ ⇒ ⇒ 若需要立即收权必须另加机制（未做，登记为待办）",
+      "fix_commit": "1f49522e",
+      "tags": [
+        "auth",
+        "rbac",
+        "jwt-claim",
+        "users-roles",
+        "TODO-092",
+        "design-trap",
+        "two-sources-of-truth"
+      ]
     }
   ]
 }
