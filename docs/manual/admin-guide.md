@@ -125,10 +125,47 @@ cd pcs-frontend && npm run dev
 |---|---|---|
 | **目录组** | `ldap_group_role_map` 把 AD 组映射成角色 | env（**改完要重启**）|
 | **项目内角色** | `user_projects` 授权行上的角色 | 页面 `/admin/projects` 或 `seed_user_project_access.py` |
+| **全局角色（手工）** | `users.roles` 列 | `PUT /api/v1/admin/users/{user_id}/roles`（**SYSTEM_ADMIN**）|
 
 ⚠️ **目录组映射是「全项目」的** ⇒ ⇒ ⇒ 项目内角色是「这个项目的」
 ⇒ ⇒ ⇒ ⇒ ⇒ 二者**叠加** ⇒ ⇒ ⇒ ⇒ ⇒ 只配目录组 ⇒ ⇒ ⇒ ⇒ ⇒ 用户在**所有项目**里都有那个角色
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ ⇒ ⇒ ⇒ ⇒ ⇒ **组映射要按最小权限配**。
+
+#### 2.4.1 手工改全局角色（`PUT /admin/users/{id}/roles`）
+
+```bash
+curl -X PUT http://<host>/api/v1/admin/users/<user_id>/roles \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"role": "REVIEWER"}'
+```
+
+⚠️ **三条必须知道的**（否则会误判「改了没用」）：
+
+1. ⚠️ **手工角色会被下次真实登录覆盖** —— 真实 LDAP 登录走
+   `token_issuer._write_real_role` ⇒ **无条件覆盖** `roles=[role]`
+   ⇒ ⇒ ⇒ ⇒ **下次登录即回到目录角色** ⇒ ⇒ ⇒ ⇒ 本端点是「**临时纠错 /
+   临时授权**」，**不是**永久角色来源。
+   （AD 全量同步在**组映射不到角色**时**保留**手工值 ⇒ 两条写入路径口径不同。）
+2. ⚠️ **改角色 ≠ 立刻改权限** —— `users.roles` **不参与请求期鉴权**
+   （`current_actor` 读的是 JWT 的 `role` claim）⇒ ⇒ ⇒ 在手 access token
+   **仍按旧角色**通过 ⇒ ⇒ ⇒ 本端点让存量 refresh **全部 401**
+   （`token_version += 1`）⇒ ⇒ ⇒ 用户**必须 refresh** ⇒ ⇒ ⇒ 而 refresh
+   已改成**查库取角色** ⇒ ⇒ ⇒ ⇒ **下次 refresh 出来的 access 才是新角色**。
+3. ⚠️ **角色词表 = `ALLOWED_ROLES`**（7 值：`DESIGNER` / `PROCESS_CONTROLLER` /
+   `REVIEWER` / `APPROVER` / `SYSTEM_ADMIN` / `VIEWER` / `CHECKER`）
+   ⇒ ⇒ ⇒ **`DATA_ADMIN` 不在其中**（它在审批链的 `ApprovalRole` 里）
+   ⇒ ⇒ ⇒ ⇒ 传它 ⇒ **422 `INVALID_ROLE`**（这是**故意的** —— 收下它会让
+   该用户下次 refresh 拿 403）。
+
+⚠️ **禁改自己**（409 `SELF_ROLE_CHANGE_FORBIDDEN`）—— 否则 admin 能把自己
+降级 ⇒ 把自己关在门外 ⇒ 只能靠别人救。
+
+⚠️ 每次改都写审计（`USER_ROLE_UPDATED` · `detail` 带 `old_role` /
+`new_role` / `actor_username`）⇒ ⇒ ⇒ 「谁把谁升/降了级」**可追溯**。
+
+⚠️ **前端还没做** —— 本节写的是**直接调 API**；页面上的角色分配 UI
+（`UserAdminPage.tsx`）**仍只展示角色列**。
 
 ### 2.5 项目授权（**最常见的「一片 404」根因**）
 

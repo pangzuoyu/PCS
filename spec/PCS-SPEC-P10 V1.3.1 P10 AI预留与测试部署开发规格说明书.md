@@ -1,8 +1,10 @@
 P10 AI预留与测试部署开发规格说明书
 项目	内容
 文件标识	HT-REQ-2026-002-SPEC-P10
-当前版本	V1.3.1
-发布日期	2026-10-27
+当前版本	V1.3.2
+发布日期	2026-12-11
+⚠️ **文件名仍含「V1.3.1」** —— 全仓 81 处引用指向该文件名 ⇒ 本次升版**只改
+内容里的版本号**，**不改文件名**（改名要同步 81 处引用 ⇒ 风险远大于收益）。
 编制部门	工艺部 / 信息化联合项目组
 适用对象	内部开发团队（后端/前端/测试/数据库/运维）
 关联文档	HT-REQ-2026-002 V2.2、SUP-001 §3.3.13、SUP-002 V1.4 §4.1、SUP-003、SUP-007、P3-SIM V1.1、SPEC-P0~P9、开发计划 V1.4
@@ -13,6 +15,7 @@ V1.1	2026-09-15	根据首轮审查意见修订：AI 501 统一、SUP-007 两层�
 V1.2	2026-10-12	根据《复审结论：V1.1 方向正确，但建议升 V1.2 后再冻结》修订。修正 AI 中间件 request_id/user_id/body 读取、OutboundAIClient 501 异常链、document_chunks 重复 ALTER、内网 CIDR URL 解析、递归脱敏、WF-PATH 五类拆分、PgBouncer 与 PostgreSQL 连接数对齐、文档结构五部分；补充 AI 审计异步与索引、CI import 契约、E2E schema 一致性、登录压测拆分、Redis 指标、exporters、filebeat 固定版本、RTO≤2h、页面权限、培训材料、Runbook、interrogate gate、生产就绪演练和 Go/No-Go 模板。
 V1.3	2026-10-12	根据《复审结论：V1.2 已具备冻结条件，但建议先发 V1.3 勘误》修订。修正 H1–H7：AI 中间件改为纯 ASGI 安全读 body、审计改用 ARQ/BackgroundTasks、request_id 服务端生成并另存 client_request_id、中间件不再捕获 AINotImplementedError、import-linter 只禁止 openai/ollama/vllm/langchain、E2E 统一编号 E2E-001~E2E-018、PgBouncer 容量量化。补充中优先级 1–5、8–10：JWT 验签、body hash 解析、document_chunks 未来迁移模板、INTERNAL_CIDRS 解析、TEST_VIEWER 角色、exporter/filebeat 配置、备份恢复脚本与演练模板、interrogate 配置。低优先级：固定 pgbouncer 版本、PostgreSQL 内存基线、OpenAPI 用 x-status: reserved。
 V1.3.1	2026-10-27	勘误版：按 V1.3 审查意见修复 E1–E10（CIDR 解析校验、PgBouncer prepared statements 与会话级特性约束、审计写库幂等、备份异机要求、exporter 固定版本、interrogate 分模块 gate、health 端点暴露面、WEB_CONCURRENCY 入清单、中间件异常审计记 500）；声明《工艺专用综合计算软件需求规格说明书 Web版 P10》V1.1 废止；中6/中7 编号断档列入 P10-OPEN-013。
+V1.3.2	2026-12-11	新增 §3.2.1(1.1)「AI 端点的权限口径」：明确**预留期 = 认证即可**（现状：5 端点只有 `current_actor` + 出口守卫，契约无 403 分支）+ **真开 AI 前必须落角色闸**（连同 403 补进契约）为强制上线前置。⚠️ **不写死角色集合**（与 ADR-0050 `can_sign()` 收敛后再定）。另注：TODO-150「一律 501」的表述已过时 —— 2026-11-13 起出口守卫会返 **503 `AI_ENDPOINT_NOT_INTERNAL`**。
 V1.3 针对复审意见的修订映射
 编号	V1.3 修订
 H1	中间件改为纯 ASGI 中间件，包装 receive 缓存并重放 body；或由依赖注入记录审计。必须通过集成测试证明 Pydantic 仍能收到 body。
@@ -381,6 +384,24 @@ async def ai_intent(request: Request, payload: AiIntentRequest, user=Depends(cur
     request_id = getattr(request.state, "request_id", None) or str(uuid.uuid4())
     return ai_not_implemented_response(request_id)
 所有 AI 路由均按此模式处理。OpenAPI 使用 x-status: reserved，不用 deprecated。
+
+（1.1）AI 端点的权限口径（**预留期 = 认证即可**；真开 AI 前必须落角色闸）
+现状（2026-12-11 实测）：`/api/v1/ai/*` 的 5 个端点依赖只有 `current_actor`
+（认证）与 `_ai_egress_guard`（出口守卫 · 503）⇒ **没有任何角色闸** ⇒ 契约里
+**没有 403 分支**（只有 401 / 501 / 503）⇒ 任何已登录用户都能调到 501。
+
+口径（分两段）：
+
+- **预留期（今天）**：**认证即可**。AI 功能未实现（501），不产生业务数据 ⇒
+  此时加角色闸只会增加维护面而不产生安全收益。契约保持「无 403 分支」。
+- **真开 AI 前（强制上线前置）**：**必须**在 5 个端点加角色闸
+  （`require_roles`）⇒ **同时**必须把 403 补进契约的 `responses` ⇒
+  且必须先裁定 AI 端点允许的角色集合（见 TODO-150）。
+
+⚠️ **本版不写死角色集合** —— 全局角色表（`ALLOWED_ROLES` · 7 值）、项目角色表
+（`VALID_PROJECT_ROLES` · 6 值）与 ADR-0050 的 `can_sign()` 三者尚未收敛 ⇒
+现在拍死会与 ADR-0050 冲突 ⇒ 角色集合**留待 ADR-0050 落地时一并裁定**。
+
 
 （2）数据表预留
 document_chunks：
@@ -1523,6 +1544,6 @@ D44	「**合并前 gate**：文档未完成不得合并 P10」（无具体形态
 D45	模块依赖图 = 「模块依赖可视化」	手画的图**必然腐烂** ⇒ ⇒ ⇒ 半年后没人知道它还是不是真的	由**代码本身**生成（`pcs-backend/scripts/gen_module_dependencies.py` · AST 扫 import）⇒ ⇒ ⇒ **可视化仍给**（mermaid 层图 + 模块表）⇒ ⇒ ⇒ ⇒ ⇒ 另加 `--check` **漂移闸**（CI 守着它不过期）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 交付形态**从「一张图」变成「一张图 + 一条再生成命令」**	§3.2.6
 D46	依赖漏洞要「**Docker 基础镜像漏洞，无高危**」	镜像的系统层（Debian 12 · 105 个包）实测 **3 CRITICAL + 26 HIGH**（`openssl` 占 20）⇒ ⇒ ⇒ 根因 = 基础镜像**没钉 digest**（`FROM …:tag`）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 应用层已清零（112 → **0**）	**未达成**（系统层）⇒ ⇒ ⇒ 登记 **TODO-221**（钉 digest + 定期重建）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 本仓**不下「系统层 = 0」的闸** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （那会逼人做假的承诺 ⇒ ⇒ ⇒ Debian 安全更新由**重建镜像**吸收）	§3.2.7
 D47	容器镜像扫描（隐含用**镜像扫描器**）	本机 **trivy 三条路全断**（`docker.io` 不可达 · GitHub tarball 断流 · `ghcr.io` 层拉不下来）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 改用 **OSV.dev**（`api.osv.dev` · 实测可达）+ 自写扫描器（扫**镜像里真实装的包**）	**工具偏离** ⇒ ⇒ ⇒ 应用层判定等价（**HIGH/CRITICAL 未处置 = 0**）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 但**没有** trivy 的镜像层 diff / reachability / SBOM 签名 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 登记 **TODO-223**（工具可达时补官方扫描并对账）	§3.2.7
-D48	监控告警演练要覆盖「告警**触发、静默、升级**」	**触发**与**恢复**已验（`promtool test rules` · 六条规则全覆盖）⇒ ⇒ ⇒ 但 **静默**路径**不存在**（`web.enable-admin-api=false` ⇒ `/api/v1/silences` **404**）· **升级**路径**不存在**（**无 Alertmanager** · 人裁 2026-11-24 裁决 ④）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒	**未达成**（静默 / 升级）⇒ ⇒ ⇒ 登记 **TODO-225**（交人裁：装不装 Alertmanager —— 它天生有 silence + 路由 + 接收器）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒	§3.2.7
+D48	监控告警演练要覆盖「告警**触发、静默、升级**」	**触发**与**恢复**已验（`promtool test rules` · 六条规则全覆盖）⇒ ⇒ ⇒ 但 **静默**路径**不存在**（`web.enable-admin-api=false` ⇒ `/api/v1/silences` **404**）· **升级**路径**不存在**（**无 Alertmanager** · 人裁 2026-11-24 裁决 ⑤）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒	**未达成**（静默 / 升级）⇒ ⇒ ⇒ 登记 **TODO-225**（交人裁：装不装 Alertmanager —— 它天生有 silence + 路由 + 接收器）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒	§3.2.7
 D49	备份恢复演练「**RPO ≤ 30 min**，RTO ≤ 2h」	**RTO 侧达标**：实测 **7 秒**（恢复库 revision == code head · 关键表行数一致 · `alembic check` exit 0）⇒ ⇒ ⇒ 但 **RPO 侧无界**：全仓**没有** cron / systemd timer / 备份服务 ⇒ ⇒ ⇒ 备份**只有手动一条命令**	**RPO 未达成** ⇒ ⇒ ⇒ 登记 **TODO-224**（交人：装什么 · 周期 ≤ 30 min · 保留策略 · 存哪 ⇒ ⇒ ⇒ 同机 = 同一次故障就没了）	§3.2.7
 D50	应急联系人「**明确联系人**」	本批**未填** —— 涉及**真实人员** ⇒ ⇒ ⇒ **代填 = 编造** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 模板已交（`docs/release-checklist.md` §四 · 8 个角色）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒	**待人填** ⇒ ⇒ ⇒ 登记 **TODO-226** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒	§3.2.7

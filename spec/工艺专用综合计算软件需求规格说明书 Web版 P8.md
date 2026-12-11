@@ -710,7 +710,7 @@ REPORT_BUILDER：定义 CRUD / 发布审批 / 字段选择 / 16 操作符 / 5 �
 
 安全：下载权限负例通过；二维码验证端点限流；参数化查询无注入。
 
-模板版本：模板不匹配返回 STREAM_TEMPLATE_VERSION_MISMATCH（复用 TODO-034 错误码）。
+模板版本：模板不匹配返回 REPORT_TEMPLATE_VERSION_MISMATCH（报表域自有错误码）。
 
 前端：定义编辑器可用；执行面板可用；管理列表可用。
 
@@ -728,7 +728,7 @@ TODO	P8 动作
 TODO-016 ARQ 失败注入	P8a 内补
 TODO-026 9 张计算表平铺字段	P8b 字段树先暴露 JSONB 已知键；TODO-026 完成后自动升级
 TODO-032 真库测试迁移	P8a 内同步迁移 report 相关测试
-TODO-034 Excel 模板版本	P8 复用 STREAM_TEMPLATE_VERSION_MISMATCH 错误码
+TODO-034 Excel 模板版本	P8 用 REPORT_TEMPLATE_VERSION_MISMATCH（报表域自有码；导入侧为 SIM_TEMPLATE_VERSION_MISMATCH）
 TODO-039/041 前端契约	P8b 前端开工前强制完成
 TODO-044 QA Gate 项目化	P8 每批交付前跑 .gstack/qa-reports/ 闸门
 九、关键设计决策记录（待补 ADR）

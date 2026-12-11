@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-11T10:43:41.168Z",
-    "fileCount": 1872,
+    "lastScanned": "2026-12-11T16:14:40.157Z",
+    "fileCount": 1878,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "63286a9470945af618b8992e4c9957fdffc3930ea1d22ea4f11135d1a0452ba5",
-    "storeUpdatedAt": "2026-12-11T10:43:41.183Z",
-    "rootHash": "94029a186c6a5618"
+    "renderedHash": "9ac2178079a87128b9a5a4dd276a7b9002aa4de05038593807377c981a5bcf2a",
+    "storeUpdatedAt": "2026-12-11T16:14:40.171Z",
+    "rootHash": "2b263b9d3171059a"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -759,11 +759,11 @@
     },
     "CHANGELOG.md": {
       "description": "PCS Project Changelog",
-      "tokens": 18526,
-      "hash": "cf368e5438345bd0",
-      "size": 116832,
-      "mtimeMs": 1796984447425.4846,
-      "updatedAt": "2026-12-11T10:20:47.485Z",
+      "tokens": 19012,
+      "hash": "3ffd7edaa0c5cf46",
+      "size": 119648,
+      "mtimeMs": 1797002151159.9,
+      "updatedAt": "2026-12-11T15:15:51.220Z",
       "source": "hook"
     },
     "CLAUDE.md": {
@@ -1752,11 +1752,11 @@
     },
     "docs/PCS-UI-SPEC.md": {
       "description": "",
-      "tokens": 23798,
-      "hash": "48f84b45a9b54028",
-      "size": 160606,
-      "mtimeMs": 1795602744831.815,
-      "updatedAt": "2026-11-25T10:32:24.884Z",
+      "tokens": 24077,
+      "hash": "9fb4841df8f4a7b9",
+      "size": 162473,
+      "mtimeMs": 1797001554227.517,
+      "updatedAt": "2026-12-11T15:05:54.277Z",
       "source": "hook"
     },
     "docs/superpowers/plans/2026-08-29-p0-skeleton-schema.md": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 37673,
-      "hash": "bc4959911845c18d",
-      "size": 245216,
-      "mtimeMs": 1796984440862.482,
-      "updatedAt": "2026-12-11T10:20:40.915Z",
+      "tokens": 39532,
+      "hash": "31c9056e0d55a22f",
+      "size": 257432,
+      "mtimeMs": 1797001527822.7297,
+      "updatedAt": "2026-12-11T15:05:27.881Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -12768,11 +12768,11 @@
     },
     "pcs-backend/app/models/enums.py": {
       "description": "业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。",
-      "tokens": 5932,
-      "hash": "1eb68d0a3817c7d4",
-      "size": 27287,
-      "mtimeMs": 1795567745938.3313,
-      "updatedAt": "2026-11-25T00:49:05.989Z",
+      "tokens": 6202,
+      "hash": "453ea768322500e7",
+      "size": 28773,
+      "mtimeMs": 1797000860428.6248,
+      "updatedAt": "2026-12-11T14:54:20.479Z",
       "source": "hook",
       "symbols": [
         {
@@ -12853,137 +12853,137 @@
           "tokens": 164
         },
         {
-          "name": "ProjectStatus",
+          "name": "ProjectTemplateStatus",
           "kind": "class",
           "startLine": 219,
-          "endLine": 235,
+          "endLine": 237,
+          "tokens": 164
+        },
+        {
+          "name": "ProjectStatus",
+          "kind": "class",
+          "startLine": 238,
+          "endLine": 254,
           "tokens": 153
         },
         {
           "name": "GasMedium",
           "kind": "class",
-          "startLine": 236,
-          "endLine": 265,
+          "startLine": 255,
+          "endLine": 284,
           "tokens": 365
         },
         {
           "name": "SnapshotStatus",
           "kind": "class",
-          "startLine": 266,
-          "endLine": 273,
+          "startLine": 285,
+          "endLine": 292,
           "tokens": 53
         },
         {
           "name": "EquipmentStatus",
           "kind": "class",
-          "startLine": 274,
-          "endLine": 296,
+          "startLine": 293,
+          "endLine": 315,
           "tokens": 138
         },
         {
           "name": "CalcStatus",
           "kind": "class",
-          "startLine": 297,
-          "endLine": 308,
+          "startLine": 316,
+          "endLine": 327,
           "tokens": 76
         },
         {
           "name": "ActualDataStatus",
           "kind": "class",
-          "startLine": 309,
-          "endLine": 320,
+          "startLine": 328,
+          "endLine": 339,
           "tokens": 83
         },
         {
           "name": "StateTransition",
           "kind": "class",
-          "startLine": 321,
-          "endLine": 341,
+          "startLine": 340,
+          "endLine": 360,
           "tokens": 210
         },
         {
           "name": "UserStatus",
           "kind": "class",
-          "startLine": 342,
-          "endLine": 352,
+          "startLine": 361,
+          "endLine": 371,
           "tokens": 64
         },
         {
           "name": "AuditAction",
           "kind": "class",
-          "startLine": 353,
-          "endLine": 507,
-          "tokens": 1709
+          "startLine": 372,
+          "endLine": 535,
+          "tokens": 1816
         },
         {
           "name": "ConfigStatus",
           "kind": "class",
-          "startLine": 508,
-          "endLine": 521,
+          "startLine": 536,
+          "endLine": 549,
           "tokens": 91
         },
         {
           "name": "ConfigTransition",
           "kind": "class",
-          "startLine": 522,
-          "endLine": 535,
+          "startLine": 550,
+          "endLine": 563,
           "tokens": 98
         },
         {
           "name": "PipeType",
           "kind": "class",
-          "startLine": 536,
-          "endLine": 549,
+          "startLine": 564,
+          "endLine": 577,
           "tokens": 104
         },
         {
           "name": "CheckResult",
           "kind": "class",
-          "startLine": 550,
-          "endLine": 560,
+          "startLine": 578,
+          "endLine": 588,
           "tokens": 60
         },
         {
           "name": "PumpOperation",
           "kind": "class",
-          "startLine": 561,
-          "endLine": 571,
+          "startLine": 589,
+          "endLine": 599,
           "tokens": 60
         },
         {
           "name": "DesignStage",
           "kind": "class",
-          "startLine": 572,
-          "endLine": 581,
+          "startLine": 600,
+          "endLine": 609,
           "tokens": 62
         },
         {
           "name": "FlowPattern",
           "kind": "class",
-          "startLine": 582,
-          "endLine": 596,
+          "startLine": 610,
+          "endLine": 624,
           "tokens": 95
         },
         {
           "name": "TwoPhaseCheck",
           "kind": "class",
-          "startLine": 597,
-          "endLine": 607,
+          "startLine": 625,
+          "endLine": 635,
           "tokens": 61
         },
         {
           "name": "ReliefScenario",
           "kind": "class",
-          "startLine": 608,
-          "endLine": 630,
-          "tokens": 200
-        },
-        {
-          "name": "WorkflowProgressState",
-          "kind": "class",
-          "startLine": 631,
-          "endLine": 685,
-          "tokens": 446
+          "startLine": 636,
+          "endLine": 713,
+          "tokens": 647
         }
       ]
     },
@@ -21490,11 +21490,11 @@
     },
     "spec/工艺专用综合计算软件需求规格说明书 Web版 P8.md": {
       "description": "",
-      "tokens": 5580,
-      "hash": "25905cd2e130b7ba",
-      "size": 39834,
-      "mtimeMs": 1791390701359.1677,
-      "updatedAt": "2026-10-07T16:31:41.409Z",
+      "tokens": 6023,
+      "hash": "e1f507c52ede5c08",
+      "size": 43668,
+      "mtimeMs": 1797001077292.0625,
+      "updatedAt": "2026-12-11T14:57:57.348Z",
       "source": "hook"
     },
     "pcs-backend/tests/scripts/test_check_migration_idempotency.py": {
@@ -28925,11 +28925,11 @@
     },
     "pcs-backend/app/services/token_issuer.py": {
       "description": "登录签发的**唯一**路径（ADR-0046 §③）。",
-      "tokens": 2413,
-      "hash": "2769c58a3c9c851e",
-      "size": 11261,
-      "mtimeMs": 1794441949701.1033,
-      "updatedAt": "2026-11-12T00:05:49.748Z",
+      "tokens": 2574,
+      "hash": "999b97cf42ba96a5",
+      "size": 12024,
+      "mtimeMs": 1797000864418.6145,
+      "updatedAt": "2026-12-11T14:54:24.470Z",
       "source": "hook",
       "symbols": [
         {
@@ -28968,31 +28968,38 @@
           "tokens": 251
         },
         {
-          "name": "effective_token_version",
+          "name": "effective_auth_state",
           "kind": "fn",
           "startLine": 206,
-          "endLine": 227,
-          "tokens": 182
+          "endLine": 233,
+          "tokens": 228
+        },
+        {
+          "name": "effective_token_version",
+          "kind": "fn",
+          "startLine": 234,
+          "endLine": 247,
+          "tokens": 116
         },
         {
           "name": "verify_refresh_tv",
           "kind": "fn",
-          "startLine": 228,
-          "endLine": 236,
+          "startLine": 248,
+          "endLine": 256,
           "tokens": 91
         },
         {
           "name": "sign_with_tv",
           "kind": "fn",
-          "startLine": 237,
-          "endLine": 261,
+          "startLine": 257,
+          "endLine": 281,
           "tokens": 230
         },
         {
           "name": "_record_denied_login",
           "kind": "fn",
-          "startLine": 262,
-          "endLine": 281,
+          "startLine": 282,
+          "endLine": 301,
           "tokens": 162
         }
       ]
@@ -29059,11 +29066,11 @@
     },
     "pcs-backend/app/api/v1/auth.py": {
       "description": "POST /api/v1/auth/login + GET /me + POST /refresh + POST /logout。",
-      "tokens": 4221,
-      "hash": "8c0c28e8defea044",
-      "size": 18572,
-      "mtimeMs": 1796008840320.2056,
-      "updatedAt": "2026-11-30T03:20:40.376Z",
+      "tokens": 4361,
+      "hash": "d1d33592d6b17c86",
+      "size": 19402,
+      "mtimeMs": 1797000944200.4077,
+      "updatedAt": "2026-12-11T14:55:44.253Z",
       "source": "hook",
       "symbols": [
         {
@@ -29168,14 +29175,14 @@
           "name": "refresh",
           "kind": "fn",
           "startLine": 363,
-          "endLine": 447,
-          "tokens": 931
+          "endLine": 457,
+          "tokens": 1073
         },
         {
           "name": "logout",
           "kind": "fn",
-          "startLine": 448,
-          "endLine": 464,
+          "startLine": 458,
+          "endLine": 474,
           "tokens": 159
         }
       ]
@@ -29263,53 +29270,67 @@
     },
     "pcs-backend/app/api/v1/admin_users.py": {
       "description": "ADMIN 用户管理端点（SPEC P9A-ADM-001/002，ADR-0046 §⑤）。",
-      "tokens": 1088,
-      "hash": "de351fc386ebfc50",
-      "size": 5105,
-      "mtimeMs": 1794442240739.705,
-      "updatedAt": "2026-11-12T00:10:40.788Z",
+      "tokens": 1256,
+      "hash": "97500a851dbd4f1f",
+      "size": 5989,
+      "mtimeMs": 1797000891997.543,
+      "updatedAt": "2026-12-11T14:54:52.046Z",
       "source": "hook",
       "symbols": [
         {
           "name": "AdminUserOut",
           "kind": "class",
-          "startLine": 35,
-          "endLine": 53,
+          "startLine": 36,
+          "endLine": 54,
           "tokens": 115
         },
         {
           "name": "UserDisabledOut",
           "kind": "class",
-          "startLine": 54,
-          "endLine": 62,
+          "startLine": 55,
+          "endLine": 63,
           "tokens": 50
+        },
+        {
+          "name": "UserRolesIn",
+          "kind": "class",
+          "startLine": 64,
+          "endLine": 79,
+          "tokens": 106
+        },
+        {
+          "name": "UserRolesOut",
+          "kind": "class",
+          "startLine": 80,
+          "endLine": 88,
+          "tokens": 48
         },
         {
           "name": "AdSyncResultOut",
           "kind": "class",
-          "startLine": 63,
-          "endLine": 84,
+          "startLine": 89,
+          "endLine": 110,
           "tokens": 144
         },
         {
           "name": "get_users",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 94,
+          "startLine": 111,
+          "endLine": 120,
           "tokens": 107
         },
         {
           "name": "put_disable_user",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 123,
+          "startLine": 121,
+          "endLine": 149,
           "tokens": 284
         },
         {
           "name": "post_sync_ad_users",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 135,
+          "startLine": 150,
+          "endLine": 161,
           "tokens": 120
         }
       ]
@@ -29319,8 +29340,8 @@
       "tokens": 681,
       "hash": "75c5287faa7c7dc3",
       "size": 2837,
-      "mtimeMs": 1792421101596.135,
-      "updatedAt": "2026-10-19T14:45:01.651Z",
+      "mtimeMs": 1797000869509.6013,
+      "updatedAt": "2026-12-11T14:54:29.563Z",
       "source": "hook",
       "symbols": [
         {
@@ -41505,11 +41526,11 @@
     },
     "pcs-backend/app/services/import_service.py": {
       "description": "P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。",
-      "tokens": 10986,
-      "hash": "1e419e4fca52935a",
-      "size": 45757,
-      "mtimeMs": 1796687601309.8323,
-      "updatedAt": "2026-12-07T23:53:21.363Z",
+      "tokens": 11093,
+      "hash": "24ee65094d2a80ca",
+      "size": 46354,
+      "mtimeMs": 1797001058395.1116,
+      "updatedAt": "2026-12-11T14:57:38.451Z",
       "source": "hook",
       "symbols": [
         {
@@ -41586,49 +41607,49 @@
           "name": "ImportService",
           "kind": "class",
           "startLine": 294,
-          "endLine": 892,
-          "tokens": 6584
+          "endLine": 898,
+          "tokens": 6692
         },
         {
           "name": "_SimImportModel",
           "kind": "fn",
-          "startLine": 893,
-          "endLine": 899,
+          "startLine": 899,
+          "endLine": 905,
           "tokens": 35
         },
         {
           "name": "_entry_to_stream_create",
           "kind": "fn",
-          "startLine": 900,
-          "endLine": 921,
+          "startLine": 906,
+          "endLine": 927,
           "tokens": 195
         },
         {
           "name": "_entry_atmosphere_pa",
           "kind": "fn",
-          "startLine": 922,
-          "endLine": 943,
+          "startLine": 928,
+          "endLine": 949,
           "tokens": 202
         },
         {
           "name": "write_temp_upload",
           "kind": "fn",
-          "startLine": 944,
-          "endLine": 998,
+          "startLine": 950,
+          "endLine": 1004,
           "tokens": 508
         },
         {
           "name": "_component_alias_rows",
           "kind": "fn",
-          "startLine": 999,
-          "endLine": 1015,
+          "startLine": 1005,
+          "endLine": 1021,
           "tokens": 177
         },
         {
           "name": "generate_excel_template",
           "kind": "fn",
-          "startLine": 1016,
-          "endLine": 1067,
+          "startLine": 1022,
+          "endLine": 1073,
           "tokens": 472
         }
       ]
@@ -53837,11 +53858,11 @@
     },
     "docs/deploy-prerequisites.md": {
       "description": "部署前置清单（每个环境各跑一次 · P10-C · T0-5）",
-      "tokens": 4023,
-      "hash": "b8cad97bb0dcde3a",
-      "size": 27455,
-      "mtimeMs": 1796862350081.7173,
-      "updatedAt": "2026-12-10T00:25:50.133Z",
+      "tokens": 4337,
+      "hash": "2400f72438affde9",
+      "size": 29417,
+      "mtimeMs": 1797001274438.0728,
+      "updatedAt": "2026-12-11T15:01:14.491Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-11-24-p10c-t0.md": {
@@ -56037,11 +56058,11 @@
     },
     "docs/manual/admin-guide.md": {
       "description": "PCS 管理员手册",
-      "tokens": 2027,
-      "hash": "7c0852f7b5e8d0f8",
-      "size": 13061,
-      "mtimeMs": 1796024450880.8218,
-      "updatedAt": "2026-11-30T07:40:50.928Z",
+      "tokens": 2470,
+      "hash": "f93df2a04303c3e3",
+      "size": 15607,
+      "mtimeMs": 1797001564629.8179,
+      "updatedAt": "2026-12-11T15:06:04.683Z",
       "source": "hook"
     },
     "docs/manual/faq.md": {
@@ -60067,11 +60088,11 @@
     },
     "pcs-backend/app/api/v1/imports.py": {
       "description": "P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API。",
-      "tokens": 3137,
-      "hash": "a4c7467d82f9f8d3",
-      "size": 11908,
-      "mtimeMs": 1796821638631.945,
-      "updatedAt": "2026-12-09T13:07:18.682Z",
+      "tokens": 3136,
+      "hash": "fb10c99cd3236fad",
+      "size": 11905,
+      "mtimeMs": 1797001060807.1052,
+      "updatedAt": "2026-12-11T14:57:40.861Z",
       "source": "hook",
       "symbols": [
         {
@@ -60107,7 +60128,7 @@
           "kind": "fn",
           "startLine": 177,
           "endLine": 237,
-          "tokens": 671
+          "tokens": 670
         },
         {
           "name": "commit_excel",
@@ -67967,11 +67988,11 @@
     },
     "pcs-backend/scripts/guard_candidate_verdicts.py": {
       "description": "TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。",
-      "tokens": 4962,
-      "hash": "585c4b1ca0bb648e",
-      "size": 22262,
-      "mtimeMs": 1796906945016.0984,
-      "updatedAt": "2026-12-10T12:49:05.074Z",
+      "tokens": 5018,
+      "hash": "875fcfac1a37e145",
+      "size": 22509,
+      "mtimeMs": 1797003290651.599,
+      "updatedAt": "2026-12-11T15:34:50.701Z",
       "source": "hook"
     },
     "pcs-backend/scripts/audit_guard_candidates.py": {
@@ -68008,88 +68029,88 @@
     },
     "pcs-backend/tests/scripts/test_audit_guard_candidates.py": {
       "description": "TODO-129 后半 —— **候选 ⇄ 判定表**的对账闸的**棘轮测试**。",
-      "tokens": 1642,
-      "hash": "c4abe38d2f8ca70f",
-      "size": 8105,
-      "mtimeMs": 1796906954910.904,
-      "updatedAt": "2026-12-10T12:49:14.966Z",
+      "tokens": 1717,
+      "hash": "ffb42c271eb5ec09",
+      "size": 8540,
+      "mtimeMs": 1797003312243.077,
+      "updatedAt": "2026-12-11T15:35:12.296Z",
       "source": "hook",
       "symbols": [
         {
           "name": "test_candidates_and_verdicts_are_in_sync",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 71,
+          "startLine": 69,
+          "endLine": 77,
           "tokens": 106
         },
         {
           "name": "test_a_new_candidate_is_reported",
           "kind": "fn",
-          "startLine": 72,
-          "endLine": 79,
+          "startLine": 78,
+          "endLine": 85,
           "tokens": 92
         },
         {
           "name": "test_a_stale_verdict_is_reported",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 88,
+          "startLine": 86,
+          "endLine": 94,
           "tokens": 99
         },
         {
           "name": "test_a_resolved_verdict_that_is_still_a_candidate_is_reported",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 99,
+          "startLine": 95,
+          "endLine": 105,
           "tokens": 129
         },
         {
           "name": "test_every_verdict_uses_a_known_code",
           "kind": "fn",
-          "startLine": 100,
-          "endLine": 104,
+          "startLine": 106,
+          "endLine": 110,
           "tokens": 48
         },
         {
           "name": "test_locks_endpoints_are_authz_only_because_the_guard_is_registered",
           "kind": "fn",
-          "startLine": 105,
-          "endLine": 151,
+          "startLine": 111,
+          "endLine": 157,
           "tokens": 411
         },
         {
           "name": "test_every_verdict_carries_a_reason",
           "kind": "fn",
-          "startLine": 152,
-          "endLine": 156,
+          "startLine": 158,
+          "endLine": 162,
           "tokens": 46
         },
         {
           "name": "test_verdict_table_never_shrinks",
           "kind": "fn",
-          "startLine": 157,
-          "endLine": 164,
+          "startLine": 163,
+          "endLine": 170,
           "tokens": 69
         },
         {
           "name": "test_real_gap_count_never_grows",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 173,
+          "startLine": 171,
+          "endLine": 179,
           "tokens": 92
         },
         {
           "name": "test_candidate_count_never_grows",
           "kind": "fn",
-          "startLine": 174,
-          "endLine": 182,
+          "startLine": 180,
+          "endLine": 188,
           "tokens": 76
         },
         {
           "name": "test_gate_script_exits_zero",
           "kind": "fn",
-          "startLine": 183,
-          "endLine": 186,
+          "startLine": 189,
+          "endLine": 192,
           "tokens": 30
         }
       ]
@@ -69435,6 +69456,160 @@
       "size": 4925,
       "mtimeMs": 1796985816728.1003,
       "updatedAt": "2026-12-11T10:43:36.781Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_admin_user_roles.py": {
+      "description": "ADMIN「角色分配」端点（TODO-092 · 批 A1）。",
+      "tokens": 2709,
+      "hash": "8227e552236e3c76",
+      "size": 10734,
+      "mtimeMs": 1797001016362.2207,
+      "updatedAt": "2026-12-11T14:56:56.414Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_token",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 33,
+          "tokens": 81
+        },
+        {
+          "name": "_mk_user",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 56,
+          "tokens": 231
+        },
+        {
+          "name": "test_roles_route_exists",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 73,
+          "tokens": 142
+        },
+        {
+          "name": "test_set_roles_requires_system_admin",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 84,
+          "tokens": 94
+        },
+        {
+          "name": "test_set_roles_requires_body",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 96,
+          "tokens": 131
+        },
+        {
+          "name": "test_set_roles_rejects_invalid_role",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 123,
+          "tokens": 238
+        },
+        {
+          "name": "test_set_roles_unknown_user_404",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 134,
+          "tokens": 88
+        },
+        {
+          "name": "test_cannot_change_own_role",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 166,
+          "tokens": 237
+        },
+        {
+          "name": "test_set_roles_updates_column_and_token_version",
+          "kind": "fn",
+          "startLine": 167,
+          "endLine": 185,
+          "tokens": 177
+        },
+        {
+          "name": "test_set_roles_writes_audit",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 213,
+          "tokens": 251
+        },
+        {
+          "name": "test_set_roles_invalidates_existing_refresh",
+          "kind": "fn",
+          "startLine": 214,
+          "endLine": 234,
+          "tokens": 244
+        },
+        {
+          "name": "test_refresh_after_role_change_issues_new_role",
+          "kind": "fn",
+          "startLine": 235,
+          "endLine": 262,
+          "tokens": 279
+        },
+        {
+          "name": "test_refresh_without_users_row_keeps_claim",
+          "kind": "fn",
+          "startLine": 263,
+          "endLine": 281,
+          "tokens": 184
+        },
+        {
+          "name": "test_refresh_with_empty_roles_keeps_claim",
+          "kind": "fn",
+          "startLine": 282,
+          "endLine": 295,
+          "tokens": 172
+        }
+      ]
+    },
+    "spec/PCS-SPEC-P10 V1.3.1 P10 AI预留与测试部署开发规格说明书.md": {
+      "description": "",
+      "tokens": 11971,
+      "hash": "cf28d98fdb51939c",
+      "size": 75592,
+      "mtimeMs": 1797001215391.14,
+      "updatedAt": "2026-12-11T15:00:15.443Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-11-todo-cleanup-batch-a2.md": {
+      "description": "批 A2 —— 清理批 11：两处小修 + 四条台账订正",
+      "tokens": 1158,
+      "hash": "84f34dceeb9f9c0b",
+      "size": 7216,
+      "mtimeMs": 1797003487351.581,
+      "updatedAt": "2026-12-11T15:38:07.406Z",
+      "source": "hook"
+    },
+    "docs/solutions/workflow-patterns/new-endpoint-must-update-guard-candidate-verdicts.md": {
+      "description": "新增端点 ⇒ ⇒ ⇒ 审计候选**判定表** + **两条棘轮基线** 三处必须同步",
+      "tokens": 857,
+      "hash": "632ded6719208b18",
+      "size": 5621,
+      "mtimeMs": 1797003526859.9487,
+      "updatedAt": "2026-12-11T15:38:46.913Z",
+      "source": "hook"
+    },
+    "docs/solutions/security-issues/users-roles-column-does-not-drive-authorization.md": {
+      "description": "`users.roles` 这一列**不参与请求期鉴权** ⇒ ⇒ ⇒ 列名在骗人",
+      "tokens": 621,
+      "hash": "f9c0f66507fe7d2b",
+      "size": 3742,
+      "mtimeMs": 1797003535050.824,
+      "updatedAt": "2026-12-11T15:38:55.100Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-a1.md": {
+      "description": "QA 报告 — PCS 批 A1（TODO 裁决批 · 落地 10 条「待人裁」）· 2026-12-11",
+      "tokens": 1161,
+      "hash": "24e8497c17b84424",
+      "size": 6573,
+      "mtimeMs": 1797005680104.7761,
+      "updatedAt": "2026-12-11T16:14:40.156Z",
       "source": "hook"
     }
   }

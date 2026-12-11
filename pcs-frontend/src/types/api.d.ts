@@ -386,6 +386,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{user_id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put User Roles
+         * @description PUT /admin/users/{id}/roles：改用户的**全局角色**（TODO-092）。
+         *
+         *     ## ⚠️ 它**不立刻改权限**
+         *
+         *     `users.roles` **不参与请求期鉴权** —— `current_actor` 读的是 JWT 的
+         *     `role` claim（`app/api/v1/config.py`）⇒ 在手 access token 仍按旧角色
+         *     通过（ADR-0046 §④）。本端点让存量 refresh 全部 401
+         *     （`token_version += 1`）⇒ 用户必须 refresh ⇒ 而 refresh 已改成
+         *     **查库取角色** ⇒ 新 access 才是新角色。
+         *
+         *     ## ⚠️ 会被覆盖（已接受）
+         *
+         *     下次**真实登录**走 `token_issuer._write_real_role` ⇒ **无条件覆盖**
+         *     `roles=[role]` ⇒ 回到目录角色。AD 全量同步在组映射不到角色时**保留**
+         *     手工值。⇒ 本端点是「临时纠错 / 临时授权」，不是永久角色来源。
+         *
+         *     ## 两条守卫
+         *
+         *     - **禁改自己**（409）—— 否则 admin 能把自己降级 ⇒ 把自己关在门外。
+         *     - **词表 = `ALLOWED_ROLES`**（`config.py`）⇒ 非法值 422。
+         *       ⚠️ `DATA_ADMIN` **不在** `ALLOWED_ROLES`（它在 `ApprovalRole` 里）
+         *       ⇒ 收下它会让该用户下次 refresh 拿 403 `INVALID_ROLE`。
+         */
+        put: operations["put_user_roles_api_v1_admin_users__user_id__roles_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces": {
         parameters: {
             query?: never;
@@ -21589,6 +21630,40 @@ export interface components {
             revoked_by?: string | null;
         };
         /**
+         * UserRolesIn
+         * @description 改角色的请求体（TODO-092 · 批 A1）。
+         *
+         *     ⚠️ **单值** `role`，不是 `roles` 列表 ——
+         *     既有两条写入路径（AD 同步 / 真实登录）都写 `roles=[role]`（单元素），
+         *     JWT 的 `role` claim 也是单值 ⇒ 收 list 会造出「claim 里放哪个」的
+         *     第二个真相源。
+         *
+         *     ⚠️ 词表由端点校验（`ALLOWED_ROLES`）⇒ 这里**不**用 Literal 收窄：
+         *     收窄会让非法值变成 422 的**框架**错误（形状与本端点的业务 422 不同）
+         *     ⇒ 端点自己判，才能给出同一个错误信封。
+         */
+        UserRolesIn: {
+            /** Role */
+            role: string;
+        };
+        /**
+         * UserRolesOut
+         * @description 改角色结果。回显新的 `roles` 与 `token_version`。
+         */
+        UserRolesOut: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Username */
+            username: string;
+            /** Roles */
+            roles: string[];
+            /** Token Version */
+            token_version: number;
+        };
+        /**
          * UtilAggregationRequest
          * @description 触发 source_aggregator + 写入 UtilResults。
          */
@@ -24270,6 +24345,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdSyncResultOut"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_user_roles_api_v1_admin_users__user_id__roles_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserRolesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRolesOut"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

@@ -4,6 +4,46 @@
 
 ---
 
+## [批 A1] — **TODO 裁决批**：落地批 T1 标出的 **10 条「待人裁」** · 2026-12-11
+
+### 范围
+
+批 T1 把 10 条标成「待人裁」（`092 139 147 148 150 221 224 225 226 242`）⇒ ⇒ ⇒
+本批由用户 2026-12-11 **逐条裁决**并落地 ⇒ ⇒ ⇒ 裁决前先核验**前提是否已漂移**
+（多条的原描述已被后续提交推翻）。
+
+| 条目 | 裁决 | 落地物 |
+|---|---|---|
+| `TODO-092` | **补端点 + 改 refresh 查库取角色** | 新端点 `PUT /api/v1/admin/users/{user_id}/roles` · `POST /auth/refresh` 改查库取角色 |
+| `TODO-242` | **改名** `SIM_TEMPLATE_VERSION_MISMATCH` | 导入侧错误码改名（报表域用 `REPORT_TEMPLATE_VERSION_MISMATCH`）|
+| `TODO-139` | **闭** | 处置已中立落地（tooltip + SPEC + 契约 + 2 测试）|
+| `TODO-150` | **只定权限口径** | P10 spec V1.3.2 §3.2.1(1.1)「AI 端点的权限口径」|
+| `TODO-147` | **维持现状**（只订正事实）| 条目引用改 V1.3.1 + 补「全仓零 embedding 调用」|
+| `TODO-148` | **补文档缺口**（机制已 100% 落地）| `.env.example` 补 `AI_ENDPOINT` / `INTERNAL_CIDRS` + `docs/deploy-prerequisites.md` 新增一节 |
+| `TODO-221` `224` `225` `226` | **暂不落，只登记 + 订正过期事实** | 条目正文订正（`225` 的 5 处「裁决 ④→⑤」错编号已修）|
+
+### 代码改动（**1 个新端点 + 1 处 token 路径 + 1 处错误码改名**）
+
+- `app/api/v1/admin_users.py` · 新增 `PUT /admin/users/{id}/roles`（SYSTEM_ADMIN 专属 ·
+  禁改自己 409 · 词表 = `ALLOWED_ROLES` 非法值 422 · 写审计 `USER_ROLE_UPDATED`）
+- `app/services/admin_user_service.py` · 新增 `set_user_roles`（同事务 `roles=[role]` +
+  `token_version += 1` + 审计 ⇒ 与 `disable_user` 同形状）
+- `app/api/v1/auth.py` · `POST /auth/refresh` **查库取角色**（`effective_auth_state` 一次查询取
+  tv + roles）⇒ ⇒ ⇒ **改 `users.roles` 终于有了真实效力**
+- `app/services/token_issuer.py` · 新增 `effective_auth_state`（`effective_token_version` 委托它）
+- `app/models/enums.py` · 新增 `AuditAction.USER_ROLE_UPDATED`（`String(50)` ⇒ **零迁移**）
+- `app/services/import_service.py` · 错误码 `STREAM_TEMPLATE_VERSION_MISMATCH` →
+  `SIM_TEMPLATE_VERSION_MISMATCH`（⚠️ 保持**字面量 raise** ⇒ AST 扫描才认得）
+
+### ⚠️ 本批暴露的三个事实（已登记 buglog）
+
+1. **`users.roles` 不参与请求期鉴权** —— `current_actor` 读 JWT 的 `role` claim ⇒ 只改列不改权限
+   （本批让 refresh 查库取角色后才有真实效力）
+2. **`.env.example` 的 `ADMIN_GROUP:SYSADMIN` 不在 `ALLOWED_ROLES`** ⇒ 照抄即登录 403（已修）
+3. **模块依赖图是可再生产物** ⇒ 改后端模块必须重生成，否则文档闸红
+
+---
+
 ## [批 T1] — **TODO 清理批 10**：闭 **2** 条（`TODO-091` / `TODO-196`）· 订正 **17 处**漂移事实 · 登记 **3** 条 · 2026-12-11
 
 ### 范围

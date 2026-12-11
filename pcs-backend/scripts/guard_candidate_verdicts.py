@@ -91,7 +91,7 @@ VERDICT_LABELS: dict[str, str] = {
 # ⚠️⚠️ **下面这张表是「逐条判定」的交付物** —— 每一条都带**为什么**。
 # ⚠️⚠️ **不许**用「按模块打包」的写法 ⇒ ⇒ ⇒ 判定是**逐个端点**的。
 VERDICTS: dict[str, tuple[str, str]] = {
-    # ---- admin_users（3）· 全局用户表 ------------------------------------
+    # ---- admin_users（4）· 全局用户表 ------------------------------------
     "GET /admin/users": (
         NO_GUARD_NEEDED,
         "`users` 表**无** `project_id` ⇒ 全局账号管理 · SYSTEM_ADMIN 角色闸足够",
@@ -103,6 +103,11 @@ VERDICTS: dict[str, tuple[str, str]] = {
     "POST /admin/users/sync": (
         NO_GUARD_NEEDED,
         "同上 · 从 LDAP 同步**全局**账号",
+    ),
+    "PUT /admin/users/{user_id}/roles": (
+        NO_GUARD_NEEDED,
+        "同上 · 改的是**全局**角色（`users.roles` 列）⇒ 批 A1 新增 · "
+        "SYSTEM_ADMIN 角色闸足够（`require_roles(actor, *_ADMIN_ROLES)`）",
     ),
     # ---- audit（2）· 全局审计表 ------------------------------------------
     "GET /audit-logs": (

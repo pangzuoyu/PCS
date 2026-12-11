@@ -778,7 +778,7 @@ class ImportService:
         #    只认 `ast.Name id == "PcsError"` ⇒ 用别名/工厂函数会**静默漏注册**。
         if template_version and template_version != STREAM_TEMPLATE_VERSION:
             raise PcsError(
-                code="STREAM_TEMPLATE_VERSION_MISMATCH",
+                code="SIM_TEMPLATE_VERSION_MISMATCH",
                 message=(
                     f"模板版本不兼容：文件版本 {template_version}，"
                     f"当前支持 {STREAM_TEMPLATE_VERSION}"
