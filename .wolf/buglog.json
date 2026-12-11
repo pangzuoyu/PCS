@@ -9740,6 +9740,54 @@
     "repo-safety",
     "runtime-plugin"
    ]
+  },
+  {
+   "id": "bug-2357",
+   "timestamp": "2026-12-12T06:31:00+08:00",
+   "error_message": "批 A2 段二 T6 的计划前提「`core` 不可 import `db`」**与代码事实相反** ⇒ ⇒ ⇒ 照字面把 `core → db` 列进 banned ⇒ ⇒ ⇒ `core/errors.py` 立刻判红 ⇒ ⇒ ⇒ 而这两条 import 是**函数体内的懒导入**（破 `core ↔ db` 循环）⇒ ⇒ ⇒ 要让它绿只能改坏生产代码（要么把懒导入提到模块级 ⇒ import 期死循环；要么复制一份 `PcsError`）",
+   "file": "pcs-backend/tests/architecture/test_imports.py",
+   "root_cause": "分层守卫的**规则形状**（禁 / 允许）被「理想分层图」决定，而不是被**实测依赖图**决定 ⇒ ⇒ ⇒ 真实代码里的破循环手法被当成了「写错了的违规」⇒ ⇒ ⇒ 处置方向整个反了（该 allowlist 的地方写成 ban）",
+   "fix": "① 实测 `app/` 的 AST 依赖（core → db 仅 `core/errors.py` 一处 · 且在函数体内）⇒ ⇒ ⇒ 判定 `core ↔ db` 是**真双向依赖**；② 守卫改成**允许集合**口径：`_ALLOWED_CORE_CROSS_LAYER = frozenset({'services', 'db'})` + 在 docstring 里**逐条写明为什么**（防止后来者把两条从 allowlist 里删掉）；③ `gen_module_dependencies.py` 加 `GUARDED_LAYERS`（与守卫 `LAYERS` 一致）⇒ ⇒ ⇒ 生成的依赖图里那张「被守卫的五层」表不再与守卫各说各话；④ 解法回写 `docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md`",
+   "fix_commit": "272186e0",
+   "tags": [
+    "architecture",
+    "layering",
+    "allowlist",
+    "plan-premise-wrong",
+    "testing"
+   ]
+  },
+  {
+   "id": "bug-2358",
+   "timestamp": "2026-12-12T06:31:00+08:00",
+   "error_message": "前端三个路由（`/sim/streams` · `/sim/streams/new` · `/psv/standard-profile`）用**占位** project id `00000000-0000-0000-0000-000000000001` 发请求 ⇒ ⇒ ⇒ 真后端下 **404**；而**组件测试全绿** ⇒ ⇒ ⇒ 因为占位 id 恰好能命中 mock handler ⇒ ⇒ ⇒ 缺陷在测试里**完全不可见**",
+   "file": "pcs-frontend/src/pages/routeWrappers.tsx",
+   "root_cause": "**占位值被当成了合法兜底** ⇒ ⇒ ⇒ 页面 props 写成 `projectId = PROJECT_ID`（可选 + 默认值）⇒ ⇒ ⇒ 「拿不到真 id」这件事被**默认值吞掉** ⇒ ⇒ ⇒ 路由层不知道真项目 id（没有作用域真相源）⇒ ⇒ ⇒ 三个环节叠加 ⇒ ⇒ ⇒ 真值缺失被伪装成正常请求",
+   "fix": "① 路由层加 `ProjectScopeGate`（形状照 `PipeLineListRoute`）⇒ ⇒ ⇒ 走 `useProjectScope()`（唯一真相源）⇒ ⇒ ⇒ **拿不到真 id 就不发请求**（`*‑scope-error` / `*-scope-loading` 两条 Alert）；② **同批**把 `StreamListPage` / `StreamManualWizardPage` 的 props 从「可选 + `projectId = PROJECT_ID` 兜底」改成**必填** `projectId: string` ⇒ ⇒ ⇒ 只改路由不改 props 会留下**静默回退**；③ 测试钉住两条：有作用域 ⇒ 请求 URL **不含** `PLACEHOLDER_PROJECT_ID`；无作用域 ⇒ 出现 `*-scope-error` 且**一次请求都不发**（6 条新断言）；④ 变异自证：vitest 插件在**内存**里把闸门交下去的 id 换成占位 ⇒ ⇒ ⇒ 3 条「真 id」断言**当场变红**（仓库零改动）；⑤ 解法回写 `docs/solutions/frontend-issues/placeholder-project-id-fallback-hides-real-404.md`",
+   "fix_commit": "272186e0",
+   "tags": [
+    "frontend",
+    "false-green",
+    "404",
+    "project-scope",
+    "placeholder"
+   ]
+  },
+  {
+   "id": "bug-2359",
+   "timestamp": "2026-12-12T06:31:00+08:00",
+   "error_message": "把变异自证的 vitest 配置放在 `/tmp`（仓库零改动）⇒ ⇒ ⇒ 配置里 `import { defineConfig } from 'vitest/config'` 直接 **MODULE_NOT_FOUND**（`Cannot find module 'vitest/config'`）⇒ ⇒ ⇒ 因为 vite 按**配置文件自身所在目录**解析依赖 ⇒ ⇒ ⇒ `/tmp` 下没有 `node_modules` ⇒ ⇒ ⇒ 第一版自证配置**根本没跑起来**（差点被当成「变异无效」）",
+   "file": "/tmp/mutplug_a2s2/vitest.mutation.config.ts",
+   "root_cause": "「配置文件在仓库外 ⇒ ⇒ ⇒ 仓库零改动」与「配置文件要 import 仓库的 node_modules」两件事**互相冲突** ⇒ ⇒ ⇒ vite 的模块解析**按配置文件位置**走 ⇒ ⇒ ⇒ 仓库外 ⇒ ⇒ ⇒ 解析不到仓库的依赖",
+   "fix": "配置改成**不 import 任何东西**的**纯对象**（`export default { root: '<仓库绝对路径>', plugins: [...], test: {...} }`）⇒ ⇒ ⇒ 零 import ⇒ ⇒ ⇒ 在仓库外也能加载 ⇒ ⇒ ⇒ 同时 `root` 显式指回仓库 ⇒ ⇒ ⇒ `setupFiles` 等相对路径照常解析；⇒ ⇒ ⇒ 后端那条自证（`PYTHONPATH=/tmp/mutplug_a2s2` + `-p mutplugin`）**同样适用**（`PYTHONPATH` 不受「配置文件位置」限制）",
+   "fix_commit": "272186e0",
+   "tags": [
+    "tooling",
+    "mutation-testing",
+    "vitest",
+    "runtime-plugin",
+    "repo-safety"
+   ]
   }
  ]
 }
