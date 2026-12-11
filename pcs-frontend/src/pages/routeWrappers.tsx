@@ -25,7 +25,7 @@ import type { ConfigAsset } from '../types/configAsset';
 import type { PipeInput, PipeLineListRow, PipeResult } from '../types/pipe';
 import type { FlashInput, FlashResult } from '../types/flash';
 import type { PumpInput, PumpResult } from '../types/pump';
-import { DEV_BEARER, PROJECT_ID } from '../constants/env';
+import { DEV_BEARER } from '../constants/env';
 import { STREAM_101 } from '../mocks/seed/ids';
 
 // 页面本地的辅助类型，从源文件复制定义（路由层仅传空数组，不深耦合）
@@ -240,15 +240,61 @@ export function TemplateFileRoute(): JSX.Element {
   return <TemplateFilePage templates={[]} />;
 }
 
+/**
+ * 「项目作用域」闸门（TODO-167）。
+ *
+ * ⚠️ **绝不用占位 project id 发请求** ⇒ ⇒ ⇒ 拿不到**真** id 就**不发请求**。
+ * ⇒ ⇒ ⇒ 形状照 `PipeLineListRoute`（同一份真相源 = `useProjectScope`）。
+ */
+function ProjectScopeGate({
+  testId,
+  children,
+}: {
+  testId: string;
+  children: (projectId: string) => JSX.Element;
+}): JSX.Element {
+  const { projectId, error: scopeError } = useProjectScope();
+  if (scopeError) {
+    return (
+      <Alert
+        type="warning"
+        showIcon
+        message="没有可用的项目作用域"
+        description={scopeError}
+        data-testid={`${testId}-scope-error`}
+      />
+    );
+  }
+  if (!projectId) {
+    return (
+      <Alert
+        type="info"
+        showIcon
+        message="正在解析项目作用域"
+        data-testid={`${testId}-scope-loading`}
+      />
+    );
+  }
+  return children(projectId);
+}
+
 // === 物流 ===
 import { StreamManualWizardPage } from './sim/StreamManualWizardPage';
 export function StreamManualWizardRoute(): JSX.Element {
-  return <StreamManualWizardPage projectId={PROJECT_ID} />;
+  return (
+    <ProjectScopeGate testId="stream-manual-wizard">
+      {(projectId) => <StreamManualWizardPage projectId={projectId} />}
+    </ProjectScopeGate>
+  );
 }
 export function StreamListRoute(): JSX.Element {
   // ⚠️ 页面**自己取数**（T6 / SPEC §7.7.1）：筛选要带 query 参数**重新请求后端**
   // ⇒ 筛选状态与请求都在页面里（`useFetch` 拿不到「带参数重新取」的口径）。
-  return <StreamListPage projectId={PROJECT_ID} />;
+  return (
+    <ProjectScopeGate testId="stream-list">
+      {(projectId) => <StreamListPage projectId={projectId} />}
+    </ProjectScopeGate>
+  );
 }
 export function StreamDetailRoute(): JSX.Element {
   // ⚠️ 直接取契约 `StreamResponse`（2026-10-19，bug-189）。
@@ -464,7 +510,11 @@ export function ReportStyleRoute(): JSX.Element {
 
 // === P5-3 PSV 项目标准配置 ===
 export function PsvStandardProfileRoute(): JSX.Element {
-  return <PsvStandardProfilePage projectId={PROJECT_ID} />;
+  return (
+    <ProjectScopeGate testId="psv-standard-profile">
+      {(projectId) => <PsvStandardProfilePage projectId={projectId} />}
+    </ProjectScopeGate>
+  );
 }
 
 // === P7-6B 冷却水子表 (R1 §7.2 9 类水) ===

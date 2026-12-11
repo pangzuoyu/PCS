@@ -275,6 +275,40 @@
 
 ---
 
+## 执行结果 · **段二**（2026-12-12）
+
+**T6**（分层守卫加 `db` 层）+ **T7**（前端三路由走真项目作用域）已落地
+⇒ ⇒ ⇒ **T9**（台账 4 订正 + 3 登记）**段一已闭** ⇒ ⇒ ⇒ 段二只**复核**未动。
+
+| 项 | 结果 |
+|---|---|
+| 默认车道 | **7434 passed**（段一 7433 ⇒ **+1** = 新增的 `test_db_does_not_import_upper_layers`）· 363 skipped · 1123.62s · **EXIT=0** |
+| PG | **57 passed** · **EXIT=0** |
+| E2E | **40 passed** · **EXIT=0** |
+| 视觉 | **4 passed** · **EXIT=0** |
+| 闸门 7 道 | 全过 · RC 0（台账 / 文档 / SAST / 迁移幂等 / 载荷覆盖 / G-08 契约 / 告警规则）|
+| 前端 typecheck / lint / vitest | clean · clean · **139 文件 1236 测试**（段一 1230 ⇒ **+6**）|
+| 浏览器回归 | login 200 · dashboard 渲染 · `/sim/streams` `/sim/streams/new` `/psv/standard-profile` 三路由 200 且**渲染出真数据** · 控制台仅 React Router future-flag 提示 ⇒ **无 antd / React / TS error** · **无 404** |
+| 变异自证 | **2/2 打红**（T6 用**运行时 pytest 插件** · T7 用**运行时 vitest 插件** ⇒ 仓库零改动）|
+| 契约 | **零变化**（G-08 重生成后 `git status` 无差异）⇒ 不滚 `openapi-baseline.json` |
+| 迁移 | **零迁移** |
+
+⚠️ **T6 的计划前提是错的**：原建议「`core → db` 禁止」⇒ ⇒ ⇒ 实测
+`core/errors.py` **函数体内**懒导入 `app.db.session` ⇒ ⇒ ⇒ **`core ↔ db` 是真双向依赖**
+⇒ ⇒ ⇒ 处置改成**显式 allowlist + 写明原因**（与既有 `core → services` 同一口径）
+⇒ ⇒ ⇒ 见 `docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md`。
+
+⚠️ **T7 的 mock 巧合**：mock 的 seed 项目 id 就是 `00000000-…-0001`
+== `PLACEHOLDER_PROJECT_ID` ⇒ ⇒ ⇒ 浏览器回归里「请求 URL 含占位 id」是**预期的**
+⇒ ⇒ ⇒ 证据看的是**请求路径由 `useProjectScope()` 解析而来**（`/user-projects/me`
++ `/workspaces` 都 200 ⇒ ⇒ ⇒ 然后才请求 `/projects/{解析结果}/streams`）。
+
+⚠️ **T7 的 props 必须同批改**：只改路由不改页面 props ⇒ ⇒ ⇒ 页面里仍留着
+`projectId = PROJECT_ID` 兜底 ⇒ ⇒ ⇒ **静默回退** ⇒ ⇒ ⇒ 两个页面的 props
+同批从**可选 + 默认值**改成**必填**。
+
+---
+
 ## 尚未解决
 
 1. **`150` 的角色集合仍未定** —— 批 A1 只定口径不写死（ADR-0050 `can_sign()` 仍是 proposed）
@@ -288,8 +322,12 @@
 8. **`280` 的偶发率仍未量** —— 需连跑 N 轮 PG 车道
 9. **`282` 的深审仍未排期** —— 本批只落锚点，不排审查
 10. **`239②`（后端词表校验 422）未做** —— 要改契约 ⇒ 与 `046` 同族 ⇒ 留登记
-11. **`167` 的其余 76 处占位 id 未动** —— 本批只清 `routeWrappers` 的 3 处 ⇒
-    `src/pages` 12 文件 / 39 处 · `src/mocks` 8 文件 / 36 处 ⇒ ⇒ ⇒ 留登记
-12. **`234` 只加了 `db` 一层** —— `schemas` / `workers` 仍不受管 ⇒ 留登记
+11. **`167` 的其余占位 id 未动** —— 段二只清 `routeWrappers` 的 3 处 ⇒
+    裸 `PROJECT_ID` **79 → 73 处**（含 2 处注释提及 ⇒ **代码引用 71 处**）⇒
+    `src/pages` 12 文件 · `src/mocks` 8 文件 ⇒ ⇒ ⇒ 留登记（条目保留）
+12. **`234` 只加了 `db` 一层** —— `schemas` / `workers` 仍不受管 ⇒ 留登记（条目保留）
 13. **`055` `144` `223` 只登记未做** —— 理由见 T9
-14. **批 S2l / S2m / T1 / A1 仍未 push**（`origin/main` = `ea0e8e34`）⇒ 需另行授权
+14. **批 S2l / S2m / T1 / A1 / A2 仍未 push**（`origin/main` = `ea0e8e34`）⇒ 需另行授权
+15. **`core → db` 的 allowlist 是「例外」不是「许可」** —— `core/errors.py` 的两条
+    懒导入若日后改成**模块级** import ⇒ ⇒ ⇒ import 期就死循环 ⇒ ⇒ ⇒
+    需要在改那两行时**连带**处理（本批只 allowlist，未改造手法本身）

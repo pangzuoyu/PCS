@@ -36,8 +36,8 @@ REPO_ROOT = BACKEND_DIR.parent
 APP_DIR = BACKEND_DIR / "app"
 OUT_PATH = REPO_ROOT / "docs" / "architecture" / "module-dependencies.md"
 
-#: 与 `tests/architecture/test_imports.py` 的 LAYERS 一致（守卫只查这四层）
-GUARDED_LAYERS = ("api", "services", "models", "core")
+#: 与 `tests/architecture/test_imports.py` 的 LAYERS 一致（守卫只查这五层）
+GUARDED_LAYERS = ("api", "services", "models", "db", "core")
 
 
 def _layers() -> list[str]:
@@ -113,20 +113,27 @@ def render(layer_deps: dict[str, set[str]], module_deps: dict[str, set[str]]) ->
             lines.append(f'  {layer}')
     lines.append("```")
     lines.append("")
-    lines.append("**被守卫的四层**（`tests/architecture/test_imports.py`）：")
+    lines.append("**被守卫的五层**（`tests/architecture/test_imports.py`）：")
     lines.append("")
     lines.append("| 层 | 允许依赖 | 禁止依赖 |")
     lines.append("|---|---|---|")
     rules = {
-        "api": "services · models · core",
-        "services": "models · core",
-        "models": "core",
+        "api": "services · models · db · core",
+        "services": "models · db · core",
+        "models": "db · core",
+        "db": "core",
         "core": "（不依赖任何上层）",
+    }
+    banned_map = {
+        "api": "—",
+        "services": "api",
+        "models": "services / api",
+        "db": "api / services / models",
+        "core": "api / models（⚠️ 遗留：`services` · `db` 走**函数内懒导入**破循环 ⇒ 已 allowlist）",
     }
     for layer in GUARDED_LAYERS:
         allowed = rules.get(layer, "")
-        banned = {"api": "—", "services": "api", "models": "services / api", "core": "api / services / models"}[layer]
-        lines.append(f"| `{layer}` | {allowed} | {banned} |")
+        lines.append(f"| `{layer}` | {allowed} | {banned_map[layer]} |")
     lines.append("")
     lines.append("## 二、模块 → 模块（细粒度 · 只列**跨层**）")
     lines.append("")

@@ -6282,3 +6282,31 @@
 | 01:31 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a2.md | 51 → 52 | ~28 |
 | 01:31 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a2.md | 3→3 lines | ~52 |
 | 01:42 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-a2.md | expanded (+27 lines) | ~310 |
+| 05:53 | Edited pcs-backend/tests/architecture/test_imports.py | 10→11 lines | ~103 |
+| 05:53 | Edited pcs-backend/tests/architecture/test_imports.py | inline fix | ~15 |
+| 05:53 | Edited pcs-backend/tests/architecture/test_imports.py | modified test_api_only_imports_downstream_layers() | ~83 |
+| 05:53 | Edited pcs-backend/tests/architecture/test_imports.py | modified test_db_does_not_import_upper_layers() | ~484 |
+| 05:53 | Edited pcs-backend/scripts/gen_module_dependencies.py | 2→2 lines | ~36 |
+| 05:53 | Edited pcs-backend/scripts/gen_module_dependencies.py | expanded (+7 lines) | ~211 |
+| 05:55 | Edited pcs-frontend/src/pages/routeWrappers.tsx | modified StreamManualWizardRoute() | ~176 |
+| 05:55 | Edited pcs-frontend/src/pages/routeWrappers.tsx | added 2 condition(s) | ~248 |
+| 05:55 | Edited pcs-frontend/src/pages/routeWrappers.tsx | modified PsvStandardProfileRoute() | ~72 |
+| 05:56 | Edited pcs-frontend/src/pages/routeWrappers.tsx | inline fix | ~14 |
+| 05:56 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | CSS: projectId | ~85 |
+| 05:56 | Edited pcs-frontend/src/pages/sim/StreamManualWizardPage.tsx | CSS: projectId | ~65 |
+| 05:56 | Edited pcs-frontend/src/pages/sim/StreamManualWizardPage.tsx | inline fix | ~22 |
+| 05:56 | Edited pcs-frontend/src/pages/sim/StreamManualWizardPage.tsx | 3→2 lines | ~18 |
+| 05:56 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 3→2 lines | ~18 |
+| 05:58 | Edited pcs-frontend/tests/pages/routeWrappers.projectScope.test.tsx | CSS: wizardProps, StreamManualWizardPage, props | ~356 |
+| 05:58 | Edited pcs-frontend/tests/pages/routeWrappers.projectScope.test.tsx | added 2 condition(s) | ~135 |
+| 05:58 | Edited pcs-frontend/tests/pages/routeWrappers.projectScope.test.tsx | expanded (+63 lines) | ~625 |
+| 05:58 | Edited pcs-frontend/tests/pages/routeWrappers.projectScope.test.tsx | 1→2 lines | ~13 |
+| 06:04 | Created docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md | — | ~558 |
+| 06:04 | Created docs/solutions/frontend-issues/placeholder-project-id-fallback-hides-real-404.md | — | ~674 |
+| 06:29 | Edited TODOS.md | expanded (+13 lines) | ~226 |
+| 06:30 | Edited TODOS.md | expanded (+15 lines) | ~200 |
+| 06:30 | Edited TODOS.md | inline fix | ~24 |
+| 06:30 | Edited TODOS.md | inline fix | ~27 |
+| 06:30 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-a2.md | expanded (+34 lines) | ~436 |
+| 06:30 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-a2.md | 5→9 lines | ~141 |
+| 06:30 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a2-seg2.md | — | ~1608 |
