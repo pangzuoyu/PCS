@@ -7653,3 +7653,378 @@ DB 归属查询 = 让锁判定依赖 DB** ⇒ ⇒ ⇒ **与 ADR-0048 的分层�
 浏览器实测「保存 ⇒ 列表页看到新行」（`CT-S2L-SHOT-01`）⇒ ⇒ ⇒ ⚠️ 遗留另开 `TODO-278`。
 
 ---
+
+---
+
+## TODO-128: 全测试迁移到 `strict_client` —— 默认 client **测不到守卫缺陷** 🟡
+
+**现状**（2026-11-09 · P9B-4 紧急批次发现）：`tests/conftest.py` 的 `client`
+fixture 把 `UserProjectService.check_user_project_access` **mock 成永远 True**
+⇒ 任何「端点缺项目守卫」的缺陷在它上面**一个都测不出来**。
+
+⇒ 本批新增了 `strict_client`（**不** mock 守卫）+ `grant_project` fixture，
+但**只**新写的守卫测试在用 ⇒ 其余测试**仍然**用默认 `client` ⇒
+**其余模块若还有守卫缺口，照样测不出来**。
+
+⚠️ **为什么本批不迁**：裁决「新旧并存」⇒ 「全测试迁移」登记为**独立债项**，
+不拖住本批。
+
+**方案**：`client` 逐步改名 `permissive_client`（语义更准），默认改成严格；
+需要越权的测试显式请求 permissive 那个。
+
+**触发条件**：下一批要审计**物流面之外**的模块守卫时（那时才会大面积撞上）。
+
+⚠️ **2026-12-08 批 O 登记的具体实例**：`POST /api/v1/cool-tower/merkel`
+（批 N 新增）的 200 用例走**默认 `client`** ⇒ ⇒ ⇒ **守卫被 mock** ⇒ ⇒ ⇒
+**恒绿** ⇒ ⇒ ⇒ 该端点的项目守卫**从未被测到** ⇒ ⇒ ⇒ 补法 = 把那条用例
+换成 `strict_client` + `grant_project`（并补一条**无权 ⇒ 404**）。
+⚠️ **本条（TODO-128）就是它的归属债** ⇒ ⇒ ⇒ 不另开条目。
+
+✅ **2026-12-08 · 批 P 已修掉这一个实例**（`POST /api/v1/cool-tower/merkel`）：
+① 3 条端点用例换 `strict_client` + `grant_project`（种子数据 ORM 直造）·
+② 新增**无权 ⇒ 404**（逐字同形：`code=HTTP_404` + `message="Project not found: {pid}"`）
++ **正向对照（有权 ⇒ 200）**· ③ 端点进 `AUDITED_PROJECT_SCOPED_ENDPOINTS`
+⇒ ⇒ ⇒ **变异自证 2 处实测全红**（守卫「永远拒绝」⇒ 正向对照红 · 去掉守卫 ⇒ 404 用例红）
+⇒ ⇒ ⇒ **旧测试文件实测在「去掉守卫」时 5/5 全绿** ⇒ ⇒ ⇒ 证实原先恒绿。
+⚠️ **本条（TODO-128）本身仍开着** —— 只销掉**这一个**实例 ⇒ ⇒ ⇒ 其余端点**仍未审**。
+
+### ✅ **2026-12-09 · 批 S1：request-pid 那一半已覆盖**（本条**仍开着** ⇒ 剩 S2+）
+
+**交付**：`tests/api/v1/test_guard_matrix_strict.py`（**泛型守卫矩阵** · 端点集合
+**从审计脚本 + `docs/openapi.json` 自动派生** ⇒ ⇒ ⇒ **新端点自动进矩阵**）
+
+| 项 | 实测（2026-12-09）|
+|---|---|
+| 带项目守卫的端点（审计工具口径）| **185**（修工具前 **126** ⇒ ⇒ ⇒ 工具本身有 **3 条盲区**）|
+| **S1 · request-pid**（请求带 `project_id` ⇒ ⇒ ⇒ 守卫判据完全由请求决定）| **105** ⇒ ⇒ ⇒ **逐条断**（无权 ⇒ 404 + 正向对照）|
+| **S2 · record-scoped**（项目从**记录**反查 ⇒ ⇒ ⇒ 无权 404 与「记录不存在」404 **逐字同形** ⇒ ⇒ ⇒ 测了等于没测）| **80** ⇒ ⇒ ⇒ **登记 + 棘轮**（只许减不许增）⇒ 批 S2 逐模块补种子 |
+| 正向对照通过（有权 ⇒ 非守卫 404）| **73** ⇒ ⇒ ⇒ 棘轮**只许增不减** |
+| 显式暂缓清单（**带原因**，不许静默跳过）| 无权 ⇒ 404：**7**（multipart 3 + 仅 SYSTEM_ADMIN 4）· 正向对照：**26**（需领域种子 25 + 引擎 500 一条）|
+
+⚠️ **两条断言缺一不可**：只测「无权 ⇒ 404」的话 ⇒ ⇒ ⇒「**永远拒绝**」的端点
+也能过 ⇒ ⇒ ⇒ ⇒ ⇒ 所以每条端点还有一条**正向对照**（有权 ⇒ 不是 404）。
+
+⚠️ **实测踩到的三个坑**（都写进文件头当纪律）：
+① **`client` fixture 把守卫 mock 成永远 True** ⇒ ⇒ 越权断言**恒绿** ⇒ 必须 `strict_client`；
+② **角色闸在项目守卫之前** ⇒ ⇒ 用 `DESIGNER` 打只放行 `APPROVER` 的端点 ⇒ ⇒ **403 盖住 404**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 矩阵改为**运行时探测**角色（静态 `require_roles` 抽取**不够用** ——
+仓里有 `require_roles(actor, *_roles_for(StateTransition.X))` 这种**间接**写法）；
+③ **SYSTEM_ADMIN 会 bypass 项目守卫** ⇒ ⇒ ⇒ 兜底角色**绝不能**是它。
+
+**顺带查出的 4 个真缺陷**（都已修）：`GET /util/results` **跨项目读** ·
+三个「取全局最新一条」的 util 端点 ⇒ ⇒ ⇒ **越权用户拿不到自己的汇总** ·
+`confirm_recalc` 的**守卫在记录不存在时整个不跑** ⇒ ⇒ ⇒ 端点照样 200 ⇒ ⇒ ⇒
+而它随后跑的是**全局** CIA 扫描 ⇒ ⇒ ⇒ **越权用户能触发别人项目的 STALE 标记** ·
+`source_aggregator` 读错 ORM 列名 ⇒ ⇒ ⇒ `POST /util/aggregate` **恒 500**。
+
+**棘轮**（新）：① 有守卫的端点**必须**落在 S1 矩阵 ∪ S2 台账 ∪ **显式豁免清单**
+⇒ ⇒ ⇒ **新端点不登记就红**（merkel 就是这样漏掉的）② 台账 `AUDITED_PROJECT_SCOPED_ENDPOINTS`
+下限 **15 → 19**（= 实际条数 ⇒ ⇒ ⇒ 此前**可静默删 4 条**）③ 人工台账 ↔ 矩阵的**漂移闸**
+（差集每条**带理由** + **自证**「差集里的端点确实没有端点级守卫」）
+④ `strict_client` 的 **URL 扫描扩到 `@pytest.mark.parametrize` 参数表**
+（⚠️ 只算「**这个 strict_client 测试自己用到的**」那张表 ⇒ ⇒ ⇒ 否则同文件别的测试的 URL
+会被误算成它的覆盖 ⇒ ⇒ ⇒ **棘轮变空转** ⇒ ⇒ ⇒ 空转的棘轮＝没有棘轮）。
+
+⚠️ **本条（TODO-128）仍开着** —— S1 只覆盖了 **105 / 185** ⇒ ⇒ ⇒
+**80 个 record-scoped 端点**归**批 S2+**（各自需 ORM 种子）。
+
+### 🟡 **2026-12-09 · 批 S2（第一部分）：record-scoped 的 19 个端点已覆盖**（本条**仍开着**）
+
+**为什么 S2 不能照抄 S1**：record-scoped 端点（项目从**记录**反查）的守卫 404 与
+端点自己抛的「记录不存在」404 **逐字同形** ⇒ ⇒ ⇒ **只看状态码分不出**
+「被守卫拒绝」与「记录不存在」⇒ ⇒ ⇒ 「无权 ⇒ 404」**恒真** ⇒ ⇒ ⇒ **测了等于没测**
+（bug-2198）⇒ ⇒ ⇒ **必须造真的 ORM 种子**：记录**确实存在** ⇒ ⇒ ⇒ 404 **只能**来自守卫。
+
+**交付**：
+
+| 文件 | 作用 |
+|---|---|
+| `tests/guard_matrix_common.py`（新）| S1 ↔ S2 **共用件**（种子规格 + `S2_COVERED` + 角色候选）⇒ ⇒ ⇒ 避免**两边互相 import** 造成**import 环** |
+| `tests/api/v1/test_guard_matrix_s2.py`（新）| 批 S2 的断言（无权 ⇒ 404 · 有权 ⇒ 非 404 · **零写入**）|
+| `tests/api/v1/test_guard_matrix_strict.py`（改）| S1 的「剩余台账」**减去** `S2_COVERED` ⇒ ⇒ ⇒ 台账 **79 → 60**（棘轮基线同步）|
+
+**本批覆盖的 19 个端点**（6 个结果表族 × GET/PATCH/DELETE = 18 + `GET /util/results/{id}`）：
+`/cool-tower/results` · `/psychro/results` · `/flare/results` · `/filtration/results` ·
+`/open-channel/results` · `/cost-est/results` · `/util/results/{util_result_id}`。
+
+**三条断言**（缺一不可）：
+
+1. **无权 ⇒ 404**（记录**真的存在** ⇒ ⇒ ⇒ 404 只能来自守卫）
+2. **有权 ⇒ 非守卫 404**（正向对照 ⇒ ⇒ ⇒ 只测 ① 的话「**永远拒绝**」的端点也能过）
+3. **零写入**（PATCH/DELETE/POST 被拒后**行的全部列快照不变**）⇒ ⇒ ⇒ 抓「**先写后鉴权**」
+   （bug-2039 那种）⇒ ⇒ ⇒ 只看状态码**看不出**区别。
+
+**新棘轮**：① S2 覆盖只许增不许减（`test_s2_covered_never_shrinks`）② S2 覆盖的每一条
+**确实**被审计工具判成 `authz`（**防清单静默过期**）③ S1 ∩ S2 不许重叠（防覆盖数虚高）。
+
+**变异自证 3 处**（全部实测红 ⇒ 还原复跑绿）：M4「给无权调用者也授权」⇒ 「无权 ⇒ 404」
+**19 红** · M5「模拟守卫之前就写了」⇒ 「零写入」**10 红**（PATCH/DELETE 的 5 个族；
+`CostEstResult` **没有** `tag_number` 列 ⇒ 那 2 条不红是**列名不存在**，不是断言没生效）·
+M6「从覆盖里删掉一族」⇒ 两条反向棘轮**2 红**。
+
+⚠️ **生产侧等价变异被安全分类器拦**（把 `PATCH /cool-tower/results/{id}` 改成
+「先写后鉴权」）⇒ ⇒ ⇒ 改用**等价的测试侧观察点**（同批 S1 的 M2 口径）⇒ ⇒ ⇒
+**不把 fail-open 留在工作树里**。
+
+⚠️ **本条（TODO-128）仍开着** —— 已覆盖 **106 + 19 = 125 / 185** ⇒ ⇒ ⇒
+**60 个 record-scoped 端点**待补（各自需 ORM 种子 ⇒ ⇒ ⇒ **按模块分批**）：
+`records/{module}` 12 · `deliverables` 8 · `equipment` 6+1 · `imports` 3 · `report` 3 ·
+`change-impact` 3 · `flash` 3 · `heat` 2 · `workspaces` 2 · `records/piping` 6 ·
+`checklist` 1 · `cost-est` 4 · `sep-equip` 1 · `util` 3 · `workflow-progress` 1。
+
+### ⚠️ 2026-12-09 · 批 S2（**第二部分**）—— `records/{module}` 族 14 条 + 审计工具的**第四条盲区**
+
+**先说工具的洞**（本批的**真发现**，不是补用例）：
+
+`scripts/audit_list_endpoints.py` 的间接守卫解析**只解析同模块的本地函数**
+⇒ ⇒ ⇒ `record_edits.py` 的 `from app.api.v1.records_actions import load_record`
+里的守卫**看不见** ⇒ ⇒ ⇒ `GET /records/{module}/{record_id}/edits` 被判成 `role_only`
+⇒ ⇒ ⇒ ⇒ **它掉出了守卫台账 ⇒ ⇒ ⇒ ⇒ 等于「有守卫却从没被测过」**（bug-2328）。
+
+⇒ ⇒ ⇒ 修法：**顺着 import 图走**（只认 `app.api.v1.*` 的 import · 只解析**确实被调用过**的
+名字 · 解析到的守卫必须真在那个 helper 的体里）⇒ ⇒ ⇒ 输出新增 `cross_module_guards` 字段
+⇒ ⇒ ⇒ **守卫端点 185 → 186**（**只翻 1 个** ⇒ ⇒ ⇒ 那「1」就是没引入误配的证据）。
+
+**交付**：
+
+| 文件 | 作用 |
+|---|---|
+| `scripts/audit_list_endpoints.py`（改）| 跨模块间接守卫解析 + `cross_module_guards` 字段 |
+| `tests/scripts/test_audit_list_endpoints.py`（改）| **合成夹具**（可控地造出跨模块形状）+ **反向夹具**（helper 里没守卫 ⇒ 仍 `none`）+ **真模块回归**（`record_edits` 必须全 `authz`）|
+| `tests/guard_matrix_common.py`（改）| `S2Spec` 加 `fixed_params` / `guard_code` 两个字段 + `_record_specs()` 14 条 + `build_url()` |
+| `tests/api/v1/test_guard_matrix_s2.py`（改）| 断言加「**码**」这一层 + 正向对照改成「**不是守卫的 404**」|
+| `tests/api/v1/test_guard_matrix_strict.py`（改）| S1 剩余台账 **60 → 47**（基线同步）|
+
+**本批新增覆盖的 14 个端点**（`records/{module}/{record_id}/*` 族，全部走
+`records_actions.load_record` ⇒ ⇒ ⇒ **一个** `PipingResult` 种子 ⇒ ⇒ ⇒ **14 条**断言）：
+`obsolete` · `request-reversal` · `reversal-decision` · `submit-approval` · `approval-step` ·
+`abandon-change` · `comments`(GET/POST) · `initiate-change` · `apply-change` ·
+`change-notice`(GET/POST) · `change-notice/cancel` · `edits`。
+
+**断言变强的两处**（本批的关键设计）：
+
+1. **负向**：404 **且** `code == RECORD_NOT_FOUND` ⇒ ⇒ ⇒ 业务自己抛的 404
+   （`CHANGE_NOTICE_NOT_FOUND` 等）**混不进来**；
+2. **正向**：断的是「**不是守卫的 404**」⇒ ⇒ ⇒ **不能**写成「非 404」
+   ⇒ ⇒ ⇒ 否则 `POST .../change-notice/cancel` 的业务 404 会把正向对照**绊倒**
+   ⇒ ⇒ ⇒ ⇒ 断言被「修」成放水。
+
+⚠️ **码也不是万能的**：`load_record` 对「记录不存在」与「守卫拒绝」**用同一个码**
+⇒ ⇒ ⇒ 真正的牙齿是 **ORM 种子**（记录真的在 ⇒ ⇒ ⇒ 404 只能来自守卫）⇒ ⇒ ⇒
+**种子 + 码**两者缺一不可。
+
+**变异自证 4 处**（全部实测红 ⇒ 还原复跑绿）：M1「关掉跨模块解析」⇒ 审计工具 2 条 +
+矩阵自证 1 条**红**（`/edits` 掉出 `authz`）· M2「从种子表删掉一条」⇒
+「覆盖只许增不许减」**红** · M3「给无权调用者也授权」⇒ 负向**33 红** ·
+M4「撤掉正向对照的授权」⇒ 正向**33 红**。
+
+⚠️ **本条（TODO-128）仍开着** —— 守卫端点基线 **185 → 186**（工具修好盲区后多了一个）
+⇒ ⇒ ⇒ 已覆盖 **106 + 33 = 139 / 186** ⇒ ⇒ ⇒ **47 个 record-scoped 端点**待补：
+`deliverables` 8 · `equipment` 6+1 · `cost-est` 4 · `imports` 3 · `report` 3 ·
+`util` 3 · `change-impact` 3 · `flash` 3 · `heat` 2 · `workspaces` 2 · `records/piping` 6 ·
+`checklist` 1 · `sep-equip` 1 · `workflow-progress` 1 · `equipment-list` 1。
+
+### ⚠️ 2026-12-09 · 批 S2（**第三部分**）—— `records/piping` 6 + `change-impact` 3
+
+**本批无工具改动**（守卫端点仍 **186**）⇒ ⇒ ⇒ 只是**补 9 条断言** ⇒ ⇒ ⇒
+S2 已覆盖 **33 → 42** · S2 剩余台账 **47 → 38** ⇒ ⇒ ⇒
+**186 = 106（S1）+ 38（S2 剩余）+ 42（S2 已覆盖）** ⇒ ⇒ ⇒ **无一遗漏**。
+
+**交付**：
+
+| 文件 | 作用 |
+|---|---|
+| `tests/guard_matrix_common.py`（改）| `S2Spec` 加 `query` / `query_from_seed` / `body_from_seed` / `zero_write` 四个字段 + `_piping_specs()` 6 条 + `_change_impact_specs()` 3 条 + `build_body()` |
+| `tests/api/v1/test_guard_matrix_s2.py`（改）| 请求带 query / body 种子 + 「零写入」支持 `count` 模式（新建型端点）+ 覆盖棘轮 **33 → 42** |
+| `tests/api/v1/test_guard_matrix_strict.py`（改）| S2 剩余台账基线 **47 → 38** |
+
+**本批新增覆盖的 9 个端点**（复用已存在的 `PipingResult` 种子 ⇒ **零新增 ORM 种子**）：
+`records/piping` 族 6（列表 / 详情 / 新建 / 转移 / 废弃 / 快照）·
+`change-impact` 族 3（`confirm-recalc` / `confirm` / `manual-adjust`）。
+
+**三个新坑（本批踩出来的）**：
+
+1. **`records/piping` 的守卫在「工作区」上**（不是记录上）
+   ⇒ ⇒ ⇒ `require_workspace_access_or_404` ⇒ ⇒ ⇒ 码 = `WORKSPACE_NOT_FOUND`
+   ⇒ ⇒ ⇒ 与「记录不存在」的 `HTTP_404` **不同** ⇒ ⇒ ⇒ 码这一层能分辨。
+   ⚠️ `workspace_id` 是**必填 query 参数**（`?workspace_id=…`）⇒ ⇒ ⇒ 新增 `query_from_seed`。
+2. **「零写入」的快照法对「新建」型端点恒真**（新建的行不在种子行里 ⇒ 快照看不见）
+   ⇒ ⇒ ⇒ 改断**行数**（`zero_write="count"`）⇒ ⇒ ⇒ 否则这条断言是**假绿**。
+3. **`change-impact` 的守卫码与业务码逐字同形**（都是 `HTTP_404`，文案还被**故意**做成
+   同形以防枚举 · TODO-187b）⇒ ⇒ ⇒ 牙齿**全靠 ORM 种子**（记录真的在 ⇒ ⇒ ⇒ 404 只能来自守卫）。
+
+**变异自证 6 处**（全部实测红 ⇒ 还原复跑绿）：
+M1「删掉一条种子」⇒ 覆盖棘轮 + 台账棘轮**红** ·
+M2「给无权调用者也授权」⇒ 负向**42 红** ·
+M3「撤掉正向对照的授权」⇒ 正向**42 红** ·
+M4「把 piping 族的守卫码改成 `HTTP_404`」⇒ 负向**6 红**（证明码这一层真在分辨）·
+M5「去掉 `workspace_id` query」⇒ 负向**6 红**（证明 query 真在守卫路径上）·
+M6「给新建端点授权让它真写进去」⇒ 「零写入」**行数**断言**红**（1 → 2）（证明它非恒真）。
+
+⚠️ **本条（TODO-128）仍开着** —— 已覆盖 **106 + 42 = 148 / 186**
+⇒ ⇒ ⇒ **38 个 record-scoped 端点**待补：
+`deliverables` 8 · `equipment` 6+1 · `cost-est` 4 · `imports` 3 · `report` 3 ·
+`util` 3 · `flash` 3 · `heat` 2 · `workspaces` 2 ·
+`checklist` 1 · `sep-equip` 1 · `workflow-progress` 1 · `equipment-list` 1。
+
+### ⚠️ 2026-12-09 · 批 S2（**第四部分**）—— `util` 3 + `heat` 2 + `checklist` 1 + `supplier` 6
+
+**本批无工具改动**（守卫端点仍 **186**）⇒ ⇒ ⇒ 只是**补 12 条断言** ⇒ ⇒ ⇒
+S2 已覆盖 **42 → 54** · S2 剩余台账 **38 → 26** ⇒ ⇒ ⇒
+**186 = 106（S1）+ 26（S2 剩余）+ 54（S2 已覆盖）** ⇒ ⇒ ⇒ **无一遗漏**。
+
+**交付**：
+
+| 文件 | 作用 |
+|---|---|
+| `tests/guard_matrix_common.py`（改）| `S2Spec` 加 `query_from_pk` 字段（值取自**种子的 PK**）+ `_util_specs()` 3 + `_heat_specs()` 2 + `_checklist_specs()` 1 + `_supplier_specs()` 6 + 3 组新 ORM 种子 |
+| `tests/api/v1/test_guard_matrix_s2.py`（改）| 「零写入」断法补 `"PUT"` + 覆盖棘轮 **42 → 54** |
+| `tests/api/v1/test_guard_matrix_strict.py`（改）| S2 剩余台账基线 **38 → 26** |
+
+**本批新增覆盖的 12 个端点**（**3 组新 ORM 种子** · `HeatResult` / `ProjectInputChecklist` / `EquipmentList`）：
+`util` 族 3（`/util/summary` · `/util/energy-consumption` · `/util/water-balance`）·
+`heat` 族 2（`GET /heat/{heat_id}` · `POST /heat/{heat_id}/weight-estimate`）·
+`checklist` 族 1（`PUT /checklist/items/{checklist_id}`）·
+`supplier` 族 6（`actual-data` 读 / `PUT actual-data` / `deviation-report` / `deviation-report/export` / `actual-data/confirm` / `actual-data/check`）。
+
+**三个新坑（本批踩出来的）**：
+
+1. **记录 id 在「**可选 query**」里** ⇒ ⇒ ⇒ 必须显式钉住那条记录的 PK
+   （`util_result_id: uuid.UUID | None = Query(None, "缺省 = 最新一条")`）
+   ⇒ ⇒ ⇒ 不传 ⇒ 端点走「**取最新一条**」分支 ⇒ ⇒ ⇒ 无权者**一个项目都没被授权**
+   ⇒ ⇒ ⇒ 那条分支**必然空** ⇒ ⇒ ⇒ 端点抛 404 ⇒ ⇒ ⇒ 与守卫的 404 **同码**
+   ⇒ ⇒ ⇒ **负向断言恒真** ⇒ ⇒ ⇒ 新增 `query_from_pk`（值取自**种子的 PK**）。
+2. **「零写入」的断法按 **HTTP 方法**枚举** ⇒ ⇒ ⇒ **漏了 `PUT`**
+   ⇒ ⇒ ⇒ `PUT /checklist/items/{id}`（改 status + 写 Audit）与
+   `PUT /equipment/{id}/actual-data`（整台替换实测值）两个**会写**的端点
+   ⇒ ⇒ ⇒ 写痕**没人管** ⇒ ⇒ ⇒ 假绿 ⇒ ⇒ ⇒ 补 `"PUT"` 进那个元组。
+3. **同族端点的**角色闸**不同**（`supplier` 的 `actual-data/check` 要 **REVIEWER**+，
+   而 `actual-data/confirm` 要 DESIGNER+）⇒ ⇒ ⇒ 兜底角色 DESIGNER 撞**角色闸**
+   ⇒ ⇒ ⇒ **403 盖住 404** ⇒ ⇒ ⇒ 越权断言变 no-op
+   ⇒ ⇒ ⇒ 靠矩阵的**运行时角色探测**换人（兜底角色**绝不能**是 `SYSTEM_ADMIN`
+   ⇒ ⇒ ⇒ 它 **bypass** 项目守卫 ⇒ ⇒ ⇒ 「无权 ⇒ 404」恒绿）。
+
+**变异自证 7 处**（全部实测红 ⇒ 还原复跑 **293 passed / 40 skipped**）：
+M1「删一条种子（`GET /util/summary`）」⇒ 覆盖 + 台账棘轮**2 红** ·
+M2「给无权调用者也授权」⇒ 负向**54 红** · M3「撤掉正向对照的授权」⇒ 正向**54 红** ·
+M4「heat 族 `guard_code` 从 `HEAT_NOT_FOUND` 改成 `HTTP_404`」⇒ **2 红**（码这一层在分辨）·
+M5「`query_from_pk` 的值换成随机 UUID」⇒ **3 红**（query 的**值来源**在承重）·
+M6「让 `PUT /checklist/items/{id}` 真的写进去」⇒ 「零写入」快照**1 红** ·
+M7「拿掉兜底角色里的 `REVIEWER` / `APPROVER`」⇒ **2 红**（角色探测在承重）。
+
+⚠️ **M6 第一次跑没打中意图的层** ⇒ ⇒ ⇒ 红在了「**码**」那一层 ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ 「零写入」那层**根本没跑到** ⇒ ⇒ ⇒ 要把 404 断言**和**码断言**一起**跳过
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ **教训**：分层断言要**逐层**变异 ⇒ ⇒ ⇒ 红在**上一层**时别当成「这一层有牙」。
+
+⚠️ **本条（TODO-128）仍开着** —— 已覆盖 **106 + 54 = 160 / 186**
+⇒ ⇒ ⇒ **26 个 record-scoped 端点**待补：
+`deliverables` 8 · `cost-est` 4 · `imports` 3 · `report` 3 · `flash` 3 ·
+`workspaces` 2 · `sep-equip` 1 · `workflow-progress` 1 · `equipment-list` 1。
+
+### ⚠️ 2026-12-09 · 批 S2e（**第五部分 · 收尾**）—— 最后 25 个 record-scoped 端点
+
+**本批无工具改动**（守卫端点仍 **186**）⇒ ⇒ ⇒ 只是**补 25 条断言** ⇒ ⇒ ⇒
+S2 已覆盖 **54 → 79** · S2 剩余台账 **26 → 1** ⇒ ⇒ ⇒
+**186 = 106（S1）+ 1（S2 剩余）+ 79（S2 已覆盖）** ⇒ ⇒ ⇒ **无一遗漏**。
+
+⚠️ 剩下那 **1** 条是 `PATCH /workspaces/{workspace_id}/archive` ⇒ ⇒ ⇒ **显式豁免**
+（`GUARD_EXEMPTIONS`，带可复核理由）⇒ ⇒ ⇒ 理由：角色闸要 `SYSTEM_ADMIN`
+⇒ ⇒ ⇒ 而管理员 **bypass** 项目守卫 ⇒ ⇒ ⇒ 「无权 ⇒ 404」**永远造不出来**。
+
+**交付**：
+
+| 文件 | 作用 |
+|---|---|
+| `tests/guard_matrix_spec.py`（**新** · 框架件）| `S2Spec` + `S2AuxSeed` + 种子/URL/请求体构造器（`prepare` 钩子 · `pre_seeds`/`post_seeds`/`main_refs` · `pk_from_workspace`）|
+| `tests/guard_matrix_s2e_specs.py`（**新**）| 批 S2e 的 **25** 条规格（9 组端点）|
+| `tests/api/v1/test_guard_matrix_s2.py`（改）| `_seed` 支持三种主记录形态 + aux 链；「零写入」改**按写面**断（GET 也断）|
+| `tests/api/v1/test_guard_matrix_strict.py`（改）| 豁免清单 + 新棘轮 `test_s2_ledger_only_holds_exempted_endpoints` |
+
+**本批新增覆盖的 25 个端点**：
+`deliverables` 8 · `cost-est` 4 · `imports` 3 · `report` 3 · `flash` 3 ·
+`sep-equip` 1 · `workflow-progress` 1 · `workspaces` 1（GET）· `equipment-list` 1。
+
+**三个新坑（本批踩出来的）**：
+
+1. **主记录不总是「一条 ORM 行」** ⇒ ⇒ ⇒ `Stream`（要 `StreamService.create`
+   才有可计算的组分/状态点 ⇒ 直造被输入校验拒 ⇒ **正向对照假红**）·
+   `ReportFile`（`/download` 要**磁盘上真有**那个文件）⇒ ⇒ ⇒ 框架补 `prepare` 钩子
+   （**返回那一行** = 接管主记录；**返回 `None`** = 只做副作用）。
+2. **一条端点要别的记录做种子 ⇒ 是一条链** ⇒ ⇒ ⇒ `Deliverable.matrix_id`
+   **NOT NULL + FK** ⇒ ⇒ ⇒ 须先造 `SignatureMatrix` ⇒ ⇒ ⇒ `issue` 还要
+   `ProjectSignatureMatrixBinding`（否则 `_assert_matrix_bound` ⇒ 409）
+   ⇒ ⇒ ⇒ **「矩阵存在」≠「矩阵绑在这个项目上」** ⇒ ⇒ ⇒ 框架补
+   `pre_seeds` / `post_seeds` / `main_refs`。
+3. **有一类端点的守卫永远触发不了** ⇒ ⇒ ⇒ `PATCH /workspaces/{id}/archive`
+   角色闸要 `SYSTEM_ADMIN` ⇒ ⇒ ⇒ 管理员 **bypass** 项目守卫 ⇒ ⇒ ⇒
+   ⇒ ⇒ ⇒ 「无权 ⇒ 404」**永远造不出来** ⇒ ⇒ ⇒ ⇒ ⇒ **显式豁免 + 理由**
+   ⇒ ⇒ ⇒ 并加**新棘轮**：S2 台账里剩下的**必须**是显式豁免的那些。
+
+⚠️ **附带一条**：**「零写入」的断法不再按 HTTP 方法枚举**（原来漏了 `GET`）
+⇒ ⇒ ⇒ 改成按**写面**（`row` / `count` / `row+count` + `zero_write_model`）
+⇒ ⇒ ⇒ `GET /workspaces/{id}`（守卫**之后**才写 `last_accessed_at`）的写序**也管得到**。
+
+**变异自证 8 处**（全部实测红 ⇒ 还原复跑 **161 passed + 182 passed / 40 skipped**）：
+M1「删掉一条规格（`POST /flash/dew`）」⇒ 覆盖 + 台账棘轮**2 红** ·
+M2「给无权调用者也授权」⇒ 负向**79 红** ·
+M3「撤掉正向对照的授权」⇒ 正向**79 红** ·
+M4「flash 族 `guard_code` 从 `SIM_STREAM_NOT_FOUND` 改成 `HTTP_404`」⇒ **3 红** ·
+M5a「让零写入的**快照**判据吃到一次真写」⇒ **78 红**（含 GET 族）·
+M5b「让零写入的**行数**判据吃到一次真新建」⇒ **13 红** ·
+M6「拿掉兜底角色里的 `REVIEWER`/`APPROVER`」⇒ **3 红** ·
+M7「把豁免清单的键改掉」⇒ **1 红**。
+
+**解法文档**：`docs/solutions/testing-issues/record-scoped-seed-shapes-and-guard-exemptions.md`
+
+⚠️ **本条（TODO-128）仍开着** —— 已覆盖 **106 + 79 = 185 / 186**
+⇒ ⇒ ⇒ 余 **1** 条 = 显式豁免的 `PATCH /workspaces/{workspace_id}/archive`
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **矩阵面已闭** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 余下的是**工具面**的债
+（审计工具看不见跨模块 service 层守卫 ⇒ TODO-273）。
+
+### ✅ **2026-12-11 · 批 S2m：本条收口**（存量 0 缺口 + 增量有棘轮 + 默认 client 真守卫）
+
+**实测起点**（2026-12-10）：**存量没有缺口** —— 带 `project_id` 维度的 114 个端点里
+109 个有守卫 ⇒ ⇒ ⇒ 余 5 个逐条判定**都不是缺口**（筛选参数 / 授权目标 / 静态文件）。
+⇒ ⇒ ⇒ 洞在**增量**（新端点漏守卫**没人拦**）+ **工具面**（审计脚本两处盲区）。
+
+**T1 · 审计脚本两处盲区**（`818d76ea`）：① `_decorator_route` 只认名为 `router` 的变量
+⇒ ⇒ ⇒ `sim_imports_query.py` 的 `@project_router.get` **整条漏掉**
+⇒ ⇒ ⇒ 改认**任意** `APIRouter` 变量名、且按**装饰器所在的那个变量**取前缀；
+② 跨模块守卫解析认不出 `DefinitionService(db).get(...)` 这种**实例方法调用**
+⇒ ⇒ ⇒ 5 条被误判 `role_only` ⇒ ⇒ ⇒ **守卫端点 186 → 225**
+（S1 **106 → 112** · S2 已覆盖 **79 → 112**）。
+
+**T2 · 前向棘轮**（`f48d923e`）：新文件
+`tests/api/v1/test_project_scope_forward_ratchet.py`（**11 例**）
+⇒ ⇒ ⇒ 端点集合**现场**从 `app.openapi()` 生成（**不用**导出的 `docs/openapi.json`
+⇒ ⇒ ⇒ 忘了 regen 也不会瞎）+ 审计工具（源码解析）**两源交叉**
+⇒ ⇒ ⇒ 规则 4「契约里有 · 工具没收录 ⇒ 红」⇒ ⇒ ⇒ **新端点漏守卫 ⇒ 立刻红**。
+
+**T3 · 修 `report/styles` 读面 IDOR**（`5666de03`）：单条 `GET /report/styles/{style_id}`
+补 404 项目守卫（**无权**与**不存在**逐字同形）+ 列表改用 `authorized_project_ids` 过滤
+⇒ ⇒ ⇒ 跨项目读**关闭**。
+
+**T4 · 路线 D**（`e42fe5fb`）：默认 `client` **真跑守卫** ⇒ ⇒ ⇒ 无权 ⇒ **自动补一条授权行**
+（`role=DESIGNER` · `granted_by=None` · **不 commit** · 已有行**含 revoked** 一律不动）
+⇒ ⇒ ⇒ 连带补缺失的 `users` 父行（FK 硬要求）· `projects` 父行**仅在 FK 真报错时**补
+⇒ ⇒ ⇒ 配套 `no_auto_grant` opt-out（守卫语义用例的逃生口）+ 规格测试
+`tests/api/v1/test_client_auto_grant.py`（**4 条语义**）+ 查询数断言**分两桶**
+（业务 / 授权层 ⇒ 真守卫带来的**每请求常数**授权查询**不进**业务预算，
+但**单独钉住**「授权层不随行数增长」）。
+⚠️ **破坏面**：T4 首跑 **257 红**（`projects.workspace_id` NOT NULL ⇒ 缺父行）
+⇒ ⇒ ⇒ 收敛到 **2 例**（查询数断言）⇒ ⇒ ⇒ **远低于**「>20 例 ⇒ 拆批」的阈值
+⇒ ⇒ ⇒ ⇒ **不拆批**。
+
+**T5 · 台账与文档**：守卫端点基线 **186 → 225** 已在
+`tests/api/v1/test_guard_matrix_strict.py` 的豁免清单注释里同步。
+
+⚠️ **本批只登记不修的遗留**：`GET /report-builder/executions/{task_id}` 调
+`DefinitionService.get` 时**漏传 `actor_roles`** ⇒ ⇒ ⇒ `SYSTEM_ADMIN` 在该轮询端点
+可能被 **404**（**口径不一致**，不是越权）⇒ ⇒ ⇒ 归 `TODO-279`。
+
+⚠️ **口径保留**：「守卫断言一律用 `strict_client`（或 `no_auto_grant`）」这条**不变**
+⇒ ⇒ ⇒ 归 `TODO-141` 继续跟进；本条闭的是「**默认 client 测不到守卫缺陷**」这个根。
+
+**闭合**：2026-12-11 · **批 S2m** ⇒ ⇒ ⇒ 存量 0 缺口 + 增量有棘轮 + 默认 `client` 真守卫
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本条闭**。
