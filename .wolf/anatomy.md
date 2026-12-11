@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-11T16:14:40.157Z
-> Files: 1878 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-11T17:42:05.618Z
+> Files: 1886 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~39532 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~40188 tok)
 
 ## .claude/rules/
 
@@ -226,6 +226,7 @@
 - `qa-report-pcs-backend-2026-12-11-batch-a1.md` — QA 报告 — PCS 批 A1（TODO 裁决批 · 落地 10 条「待人裁」）· 2026-12-11 (~1161 tok)
 - `qa-report-pcs-backend-2026-12-11-batch-s2m.md` — QA 报告 · pcs-backend · 批 S2m（2026-12-11） (~2259 tok)
 - `qa-report-pcs-backend-2026-12-11-batch-t1.md` — QA 报告 — PCS 批 T1（TODO 清理批 10）· 2026-12-11 (~818 tok)
+- `qa-report-pcs-backend-2026-12-12-batch-a2.md` — QA 报告 · pcs-backend + pcs-frontend · 批 A2 段一（2026-12-12） (~1692 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -504,7 +505,7 @@
 - `PCS-SIGN-F-P0-001-2026-10-08.md` — PCS 折标系数正式签字确认书 (~1611 tok)
 - `PCS-SIGN-T5-2026-10-05.md` — T5 综合能耗验收 — 正式封版 (2026-10-05) (~1431 tok)
 - `PCS-T5-R1-ACCEPTANCE-2026-10-02.md` — PCS T5 ≤2% 验收报告 — F-P0-001 R1 综合能耗汇总 (~978 tok)
-- `PCS-UI-SPEC.md` (~24077 tok)
+- `PCS-UI-SPEC.md` (~24276 tok)
 - `PROD-CHECKLIST-F-P3-001-2026-10-02.md` — F-P3-001 Production 前置 Checklist (~1321 tok)
 - `production-readiness-F4-evidence.md` — P10-F · F4 证据档（生产就绪 · **技术项**）· 2026-12-01 (~5043 tok)
 - `production-readiness-F5-evidence.md` — P10-F · F5 证据档（生产就绪 · **运维项**）· 2026-12-01 (~967 tok)
@@ -694,7 +695,7 @@
 - `adding-column-invalidates-record-hash.md` — 给带 `record_hash` 的表**加列** ⇒ ⇒ ⇒ 存量行的哈希**全部过期** ⇒ ⇒ ⇒ 必须回填 (~878 tok)
 - `alembic-create-table-silently-drops-schema-elements.md` — Hand-written `op.create_table` silently drops inherited columns and foreign keys (~3849 tok)
 - `dialect-options-invisible-on-sqlite.md` — Dialect-specific constraint options: three ways SQLite tests go blind (or lie) (~1224 tok)
-- `get-or-create-default-row-race-savepoint-reread.md` — get-or-create 默认行的并发兜底：savepoint 内插 + 撞约束重读赢家 (~478 tok)
+- `get-or-create-default-row-race-savepoint-reread.md` — get-or-create 默认行的并发兜底：savepoint 内插 + 撞约束重读赢家 (~772 tok)
 - `information-schema-not-scoped-by-search-path.md` — `information_schema` 不受 `search_path` 约束 —— 隔离 schema 测试的隐形跨库计数 (~584 tok)
 - `multi-row-lock-must-be-globally-ordered.md` — 读业务状态做闸 ⇒ ⇒ ⇒ 必须**持锁重读**；逐条加锁 ⇒ ⇒ ⇒ 必须**全局定序** (~834 tok)
 - `new-filter-dimension-must-update-every-read-path.md` — 加一个**筛选维度** ⇒ ⇒ ⇒ **所有读路径**都要跟着改 (~761 tok)
@@ -713,6 +714,7 @@
 
 ## docs/solutions/frontend-issues/
 
+- `cross-repo-vocabulary-must-have-one-source.md` — 跨仓词表：**前端各写一份** ⇒ ⇒ ⇒ 筛选永远筛不出（且 mock **假绿**） (~605 tok)
 - `in-memory-token-session-cannot-survive-reload.md` — token 只存内存 ⇒ 整页刷新必然掉登录 ⇒ 「恢复」要靠**不是凭据**的东西 (~829 tok)
 - `raw-fetch-bypasses-axios-token-interceptor.md` — 裸 `fetch` 绕开了 axios 拦截器 ⇒ 两条取数通道 ⇒ 只有一条被测过 (~503 tok)
 - `type-gate-only-covers-what-is-under-it.md` — 类型闸只管「**已经在闸下**的东西」⇒ ⇒ ⇒ 覆盖面要**另有一条**闸 (~780 tok)
@@ -841,7 +843,7 @@
 - `2026-12-10-batch-s2k-merkel-save-result.md` — 批 S2k（前端）—— MerkelPage「存为结果」 (~1575 tok)
 - `2026-12-10-batch-s2l-mock-seed-uuid.md` — 批 S2l（前端）—— mock seed 的 id 契约化 + uuid 格式棘轮 + TODO-277 (~2135 tok)
 - `2026-12-10-batch-s2m-todo128-strict-client.md` — 批 S2m —— TODO-128 收尾半：「默认 `client` 改严格」到底还剩多大 (~1490 tok)
-- `2026-12-11-todo-cleanup-batch-a2.md` — 批 A2 —— 清理批 11：两处小修 + 四条台账订正 (~1158 tok)
+- `2026-12-11-todo-cleanup-batch-a2.md` — 批 A2 —— 清理批 12：八处「做」+ 四条订正 + 三条登记 (~3543 tok)
 - `2026-12-11-todo-cleanup-batch-t1.md` — 批 T1 —— TODO 清理批 10（56 条全量核验后的第一批） (~2246 tok)
 
 ## docs/superpowers/specs/
@@ -1640,7 +1642,7 @@
 - `record_edits.py` — 记录编辑审计读端点（TODO-066 · P9B-2 · T1）。 (~976 tok)
 - `records_actions.py` — records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。 (~11362 tok)
 - `records.py` — Records API（Sprint 2）。 (~3916 tok)
-- `report_builder.py` — `/api/v1/report-builder` 路由（Phase 2，REPORT_BUILDER）。 (~6991 tok)
+- `report_builder.py` — `/api/v1/report-builder` 路由（Phase 2，REPORT_BUILDER）。 (~7051 tok)
 - `report.py` — `/api/v1/report` 路由。 (~5892 tok)
 - `restriction.py` — P6-1 Task 14 + P6-2 S-01 限制装置计算 API + (~2033 tok)
 - `sep_equip.py` — P5-2-4 SEP_EQUIP API：POST /calculate 端点契约。 (~1773 tok)
@@ -1679,7 +1681,7 @@
 
 ## pcs-backend/app/db/
 
-- `locking.py` — 加锁读的**共用核心** —— `with_for_update()` + `populate_existing=True` **绑在一起**。 (~1025 tok)
+- `locking.py` — 加锁读的**共用核心** —— `with_for_update()` + `populate_existing=True` **绑在一起**。 (~1167 tok)
 - `session.py` — 双引擎：sync（P0 auth/health/migration）+ async（P1 端点/ARQ）。 (~1490 tok)
 
 ## pcs-backend/app/models/
@@ -1715,7 +1717,7 @@
 - `deliverable_write.py` — 交付物写面 schema（P9A B1 `issue` 端点）。 (~1466 tok)
 - `deliverable.py` — 交付物 API schema（P1-7+ D 模块 / P8 前置）。 (~1540 tok)
 - `edit_conflict.py` — 编辑冲突的请求/响应契约（ADR-0048 §⑥ §⑦ · SPEC §6.21 P9A-LCK-005）。 (~775 tok)
-- `equip_list.py` — S1-4b EQUIP_LIST API schemas。 (~1441 tok)
+- `equip_list.py` — S1-4b EQUIP_LIST API schemas。 (~1235 tok)
 - `lineage.py` — 血缘图的契约（**具名 schema**）—— P9B-4 T0-D（TODO-136 · TODO-111 的一半）。 (~831 tok)
 - `lock.py` — 编辑锁 API 的响应 schema（ADR-0048 §①⑤ · SPEC §6.21）。 (~404 tok)
 - `notification.py` — 通知读 / 标已读 API 的响应 schema（SPEC P9A-NOT-001/005）。 (~312 tok)
@@ -1765,7 +1767,7 @@
 - `meta_service.py` — Meta API 服务层 — 枚举字典 + 状态机 + 权限码 + 错误码（P4.5 V1.1）。 (~4106 tok)
 - `notification_query_service.py` — 通知读 / 标已读（ADR-0049 §① + §⑤ 约束 1）。 (~938 tok)
 - `notification_recipients.py` — 角色 → 收件人解析（通知接线 C1b 与待办实时计算 C4 的**共用** helper）。 (~808 tok)
-- `numbering_service.py` — NumberingService — 文档编号原子自增 + UNIQUE 约束防并发（Task 2.7）。 (~1830 tok)
+- `numbering_service.py` — NumberingService — 文档编号原子自增 + UNIQUE 约束防并发（Task 2.7）。 (~2162 tok)
 - `outlet_stream.py` — P4-1-3 出口物流创建 helper（ADR-0022 集成点）。 (~1869 tok)
 - `phase_vocab.py` — 相态词表（**单一真源** · 批 L · TODO-263 · 裁决 L-D2「额外允许中文」）。 (~710 tok)
 - `pipe_class_service.py` — PipeClassService — 管道等级 CRUD + 项目分配（Task 1.9.1 / P2-STD-001）。 (~8622 tok)
@@ -2027,6 +2029,7 @@
 - `test_edit_conflict.py` — 编辑冲突的**接线**测试 —— P9A-4 D2（ADR-0048 §⑥ §⑦）。 (~2340 tok)
 - `test_edit_lock_api.py` — 编辑锁 API 测试 —— P9A-4 D1（ADR-0048 §①⑤ · SPEC §6.21）。 (~2367 tok)
 - `test_equip_list_access.py` — **设备台账的项目授权**（P10-C · T3 · 2026-11-19）。 (~2928 tok)
+- `test_equip_list_query_params.py` — `GET /api/v1/equipment-list` 的查询参数 —— **唯一真相是活端点**（TODO-281）。 (~840 tok)
 - `test_equip_list.py` — S1-4b EQUIP_LIST API 测试（in-memory SQLite + httpx async client）。 (~5943 tok)
 - `test_error_envelope_convergence.py` — 错误信封收敛（批 L · TODO-262）的棘轮。 (~2416 tok)
 - `test_execution_poll_contract.py` — b11：执行时序契约 —— `task_id` 必须能查到 `report_file_id`。 (~663 tok)
@@ -2044,6 +2047,7 @@
 - `test_meta.py` — Meta API 测试（P4.5 P45-0-4 / P45-0-4.5 V1.1）。 (~3128 tok)
 - `test_metrics_endpoint.py` — `/metrics` 端点的守卫（P10-C · T1a（exporters）· 计划 `docs/superpowers/plans/2026-11-23-p10-c-deploy-observab (~1425 tok)
 - `test_notification_list_budget.py` — P9A 收口：通知列表的 500ms 预算（ADR-0049 §③ / SPEC §7.2「待办/通知 ≤500ms」）。 (~1813 tok)
+- `test_numbering_concurrency_pg.py` — `next_value` 并发**首调**的真行锁验证（PG 车道 · TODO-231）。 (~2265 tok)
 - `test_openapi_error_envelope.py` — **全端点**的 422 契约形状必须与**运行时**一致（TODO-229 · 全局守卫）。 (~1815 tok)
 - `test_p9a_dlv_011_authorization.py` — P9A-DLV-011 新端点的**项目授权**测试（评审 I-6）。 (~2299 tok)
 - `test_pipe_line_list.py` — **管道一览表端点**（`GET /projects/{project_id}/pipe-line-list`）—— P10-C · T2。 (~1725 tok)
@@ -2063,7 +2067,7 @@
 - `test_records_actions_statemachine.py` — records 写端点 · 状态机面 3 个（P9A B4b）。 (~4315 tok)
 - `test_records_actions_wired.py` — records 写端点 · 接线面测试（P9A B4a）。 (~5118 tok)
 - `test_records_comments.py` — 记录批注测试（P9A B4c）。 (~2224 tok)
-- `test_report_builder.py` — `/api/v1/report-builder` 路由契约（Phase 2）。 (~27456 tok)
+- `test_report_builder.py` — `/api/v1/report-builder` 路由契约（Phase 2）。 (~28066 tok)
 - `test_report_definition_publish_duty.py` — **publish 的职责分离**（人裁决 2026-11-18 · TODO-172 / TODO-178）。 (~1815 tok)
 - `test_report_definition_reject.py` — 「打回」动作 —— **被退回**标记（P10-J · T2 · TODO-197b · 2026-11-24 人裁）。 (~3693 tok)
 - `test_report_definition_review_queue.py` — 「待我审核」队列 —— **只读视图**（2026-11-23 · P10-I · T1 · TODO-197）。 (~3594 tok)
@@ -2118,6 +2122,7 @@
 - `test_change_request_schema.py` — 变更动作的**入参 schema 名字**必须说得清（TODO-084 第 5 条）。 (~508 tok)
 - `test_deliverable_sign_status_writes.py` — `deliverables.sign_status` 的**写点**架构棘轮（TODO-248 · TODO-249）。 (~2688 tok)
 - `test_edit_conflict_contract.py` — 编辑冲突的 409 契约必须**在 OpenAPI 里**（P9A-5 追加）。 (~962 tok)
+- `test_equipment_status_vocabulary.py` — 前端设备状态词表 ↔ 后端 `EquipmentStatus` 枚举（TODO-239）。 (~612 tok)
 - `test_frontend_state_machine_seed.py` — 前端 MSW 的状态机 seed ↔ 后端真身（P9B-2 · T10 · R-19）。 (~648 tok)
 - `test_lock_no_third_party_index.py` — `uv.lock` 里**不许有第三方索引/镜像 URL**（P10-F · F4-T2 收尾）。 (~699 tok)
 - `test_no_direct_ai_sdk.py` — AI SDK 的**架构守卫**（P10-A · Task T14 · 评审 #7 修过）。 (~2063 tok)
@@ -2125,6 +2130,7 @@
 - `test_no_runtime_tests_path.py` — 架构守卫：**运行时代码不许去读 `tests/` 树**（TODO-212 / TODO-216）。 (~1906 tok)
 - `test_no_unguarded_real_db.py` — 棘轮：默认车道**不许**碰真库。 (~2450 tok)
 - `test_record_hash_invariant.py` — record_hash 不变式的**集合关系**契约（P9A-4 D0 · ADR-0048 §⑥）。 (~1536 tok)
+- `test_sim_spec_template_columns.py` — SIM 导入 spec 的**附录 A 列名** ↔ **§2.2 模板格式**（TODO-241）。 (~1239 tok)
 - `test_ws_receive_must_be_bounded.py` — ws 接收的**架构棘轮**：`receive_json()` 只许出现在有界 helper 里（TODO-251）。 (~982 tok)
 
 ## pcs-backend/tests/benchmarks/
@@ -2142,7 +2148,7 @@
 
 ## pcs-backend/tests/db/
 
-- `test_locking.py` — 加锁读**共用核心**的守卫（TODO-119）。 (~1033 tok)
+- `test_locking.py` — 加锁读**共用核心**的守卫（TODO-119）。 (~1548 tok)
 - `test_pool_metrics.py` — DB 连接池指标的守卫（P10-C · 评审 #25）。 (~656 tok)
 - `test_server_generated_columns.py` — 服务端生成列：为什么必须 `await db.refresh(row)`（TODO-049）。 (~1364 tok)
 - `test_session_expire_on_flush.py` — 生产 session 的 `expire_on_flush` —— TODO-049。 (~943 tok)
@@ -2280,7 +2286,7 @@
 - `test_notification_triggers.py` — P9A C1b：通知**触发接线**（用户 2026-10-20 裁决的最小集合）。 (~1502 tok)
 - `test_notifications_channel.py` — P9A C1：通知通道抽象（ADR-0049 §①）。 (~2860 tok)
 - `test_numbering_lock_guard.py` — `NumberingService` 的**行锁守卫**（TODO-119 · 站点 4）。 (~1977 tok)
-- `test_numbering_service.py` — NumberingService tests (Task 2.7). (~1356 tok)
+- `test_numbering_service.py` — NumberingService tests (Task 2.7). (~1930 tok)
 - `test_phase_vocab.py` — 批 L · TODO-263：**相态词表单一真源**（用户裁决 L-D2「额外允许中文」）。 (~2220 tok)
 - `test_pr_v_and_prx_v_rules.py` — TODO-035：PR-V01~V14 + PRX-V01~V08 共 22 条 PRO/II 校验规则。 (~4243 tok)
 - `test_pressure_unit_contract.py` — 批 K（K-1 · 用户裁决 K-D3）：压力单位契约 —— 落库 / 读入口一律 **MPaG 表压**。 (~2796 tok)
@@ -2474,6 +2480,7 @@
 ## pcs-frontend/src/constants/
 
 - `env.ts` — 前端常量统一来源（P5 frontend 收口 checklist 收口项 #1）。 (~294 tok)
+- `equipmentStatus.json` (~20 tok)
 
 ## pcs-frontend/src/hooks/
 
@@ -2561,7 +2568,7 @@
 
 ## pcs-frontend/src/pages/equip/
 
-- `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~2726 tok)
+- `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~2897 tok)
 
 ## pcs-frontend/src/pages/pipe/
 
@@ -2755,7 +2762,7 @@
 
 ## pcs-frontend/tests/pages/equip/
 
-- `EquipmentListPage.test.tsx` — EquipmentListPage 测试（P10-C · T3 · TODO-157）。 (~2020 tok)
+- `EquipmentListPage.test.tsx` — EquipmentListPage 测试（P10-C · T3 · TODO-157）。 (~2602 tok)
 
 ## pcs-frontend/tests/pages/pipe/
 
@@ -2849,3 +2856,4 @@
 - `PCS-DICT-ALL-003 V3.6.md` — Declares seed (~3318 tok)
 - `PCS-REQ-2026-002-SPEC-P9 P9 工作流与权限开发规格说明书（修订版）.md` — 变更	原因 (~12092 tok)
 - `PCS-SPEC-P10 V1.3.1 P10 AI预留与测试部署开发规格说明书.md` (~11971 tok)
+- `PCS-SPEC-P3-SIM SIM 模块 输入.md` — Declares VAPOR (~14371 tok)

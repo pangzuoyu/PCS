@@ -1,8 +1,8 @@
 PCS-UI-SPEC.md
 yaml
 文件标识: PCS-UI-SPEC-2026-002
-当前版本: V2.24
-发布日期: 2026-12-11
+当前版本: V2.25
+发布日期: 2026-12-12
 适用对象: 前端开发（Claude Code）、UI 走查、测试
 依据文档:
   - PCS-REQ-2026-002-SPEC-P0 V1.2
@@ -2155,6 +2155,13 @@ PageHeader: [状态徽章] [提交批准] [弃用]
 操作	
 筛选：类型 / 来源 / 状态 / 包号 / 单元。
 
+> **「状态」筛选与「设备状态」列的词表**（TODO-239）：取值 = 后端
+> `EquipmentStatus` 的 **N / E / D / M / F** ⇒ 界面显示**中文标签**
+> （新建 / 已有 / 删除 / 修改 / 预留）⇒ ⇒ ⇒ **不得**显示短码
+> ⇒ ⇒ ⇒ 真相源 = `pcs-frontend/src/constants/equipmentStatus.json`
+> （由后端守卫 `tests/architecture/test_equipment_status_vocabulary.py`
+> 逐条比对后端枚举）⇒ ⇒ ⇒ **前端不得硬编码第二份词表**。
+
 详情 Tab：
 
 设计参数
@@ -2797,6 +2804,8 @@ V2.21	2026-11-25	P10-K 新增 **§7.5 项目向导改 4 步 + 单位制换算口
 V2.22	2026-11-25	**§7.10.6「项目模板」的 12 项 ⇒ ⇒ ⇒ 减到 11 项 + 两条规则落定**（同日人裁 D1/D2/D3）：①**D1 · 默认单位制 = 「默认值」** ⇒ ⇒ ⇒ **用户显式选过 ⇒ ⇒ ⇒ 不覆盖**（用户的显式选择优先）⇒ ⇒ ⇒ 「用户动没动过」**由前端判定**（向导持有表单状态）⇒ ⇒ ⇒ 前端传「**单位制由谁决定**」⇒ ⇒ ⇒ 后端**不猜** ⇒ ⇒ ⇒ 契约：`POST /projects/{id}/apply-template` 的 body 加 `unit_system_source: 'FORM' | 'TEMPLATE'`；②**D2 · 「默认模块启用状态」从本节划掉** ⇒ ⇒ ⇒ 「模块启用」是 **license 级**的事（`license_configs.modules_json`）⇒ ⇒ ⇒ 且它今天**全仓零读者** ⇒ ⇒ ⇒ 项目级再开一份 = **同一个概念两个真相源** ⇒ ⇒ ⇒ ⇒ 若将来要「项目级模块启用」（藏导航？拦端点？）⇒ ⇒ ⇒ 那是**新功能 + 权限口径** ⇒ ⇒ ⇒ ⇒ 另开一批；③**D3 · BEDD_JSON 默认结构 = 「模板预填默认值」** ⇒ ⇒ ⇒ 模板带 `bedd_defaults`（`分组.字段` → 值）⇒ ⇒ ⇒ apply **只填空缺**（用户已填的不动）⇒ ⇒ ⇒ 与「**输入清单**」**完全同款**（按 key 幂等）⇒ ⇒ ⇒ 重复 apply **不丢用户数据**；④⚠️ **修正了本 SPEC V2.21 与计划 §十 的一处推论** —— 那两处写的「那 3 项都是『模板给新项目预填』⇒ ⇒ ⇒ **要补就得让模板选择前置于建项目** ⇒ ⇒ ⇒ 与『项目先建』冲突」**已作废**（用户质疑后复核：三项里**两项本来就有落点**（`projects.unit_system` / `projects.bedd_json`）· 第三项是**概念缺口**）⇒ ⇒ ⇒ ⇒ **两项都不需要改向导的 4 步顺序**；⑤本版**只裁规则、不改实现** ⇒ ⇒ ⇒ D1/D3 的落库（契约增量 + `project_templates` 两个新列 + apply 逻辑 + 向导告知）⇒ ⇒ ⇒ 属**下一批**。	Claude Code
 V2.23	2026-11-25	**§7.10.6 的 D1 / D3 两条规则落地**（TODO-210 批 · V2.22 的「属下一批」兑现）：①**§7.10.6 的 11 项 ⇒ ⇒ ⇒ 全部已落**（第 2 / 4 项从「规则已定 · 待实现」改成「✅ 已落」）；②**两个模板默认值各占一列** —— `project_templates.unit_system`（`VARCHAR(2)` · 可空 · CHECK `ck_project_templates_unit_system` 与 `projects.unit_system` **同一个词表**）+ `project_templates.bedd_defaults_json`（`JSONB` · 可空 · `{"分组.字段": 值}`）⇒ ⇒ ⇒ ⚠️ **不能塞进 `default_config_json`** ⇒ ⇒ ⇒ 那里只有 7 段的 pydantic 模型 ⇒ ⇒ ⇒ ⇒ 多出来的键会被**静默丢弃**（= bug-2210 同款）；③**契约增量** —— `POST /projects/{id}/apply-template` 的 body 加 `unit_system_source: 'FORM' | 'TEMPLATE'`（**默认 `FORM`** ⇒ ⇒ ⇒ 保守：不动用户的值）⇒ ⇒ ⇒ 响应 `segments.unit_system` ∈ `applied:<X>` / `kept_form_value` / `skipped_no_template_default`；④**D3 只填空缺** ⇒ ⇒ ⇒ 字段路径**对着 `BEDD_FIELDS` 校验** ⇒ ⇒ ⇒ 不认识的路径 ⇒ ⇒ ⇒ **422 `TEMPLATE_BEDD_DEFAULTS_INVALID`**（不是静默丢弃）⇒ ⇒ ⇒ 与「输入清单」**完全同款**（按 key 幂等）⇒ ⇒ ⇒ 重复 apply **不丢用户数据**；⑤**向导第 4 步的告知** —— 模板的默认单位制与用户选的不一致 ⇒ ⇒ ⇒ 出提示「模板的单位制是 X，你选的是 Y ⇒ ⇒ ⇒ 以**你的**为准」⇒ ⇒ ⇒ **不静默**；⑥**后端不猜** —— 「用户动没动过」**由前端判定**（向导持有表单状态 ⇒ antd Form 的 `onValuesChange`）⇒ ⇒ ⇒ 后端只认 `unit_system_source` ⇒ ⇒ ⇒ 猜错 = 静默推翻用户的显式选择。	Claude Code
 V2.24	2026-12-11	**§7.20「角色分配」从「⏳ 未实现」改成「后端已实现 · 前端未实现」**（TODO-092 · 批 A1 裁决落地）· ① **后端端点** `PUT /api/v1/admin/users/{user_id}/roles`（**SYSTEM_ADMIN 才可见**，与本页其余 ADMIN 入口同口径）⇒ ⇒ ⇒ 请求体 `{ "role": "<单值>" }`（**不是 `roles` 列表** —— JWT 的 `role` claim 是单值 ⇒ 收 list 会造出第二个真相源）⇒ ⇒ ⇒ 响应 `{user_id, username, roles, token_version}`；②**两条守卫** —— **禁改自己**（409 `SELF_ROLE_CHANGE_FORBIDDEN` ⇒ 否则 admin 能把自己降级 ⇒ 把自己关在门外）· 非法角色 **422 `INVALID_ROLE`**（词表 = **`ALLOWED_ROLES`** ⇒ ⚠️ **`DATA_ADMIN` 不在其中**（它在 `ApprovalRole` 里）⇒ 收下它会让该用户下次 refresh 拿 403 ⇒ 前端**不得**把它放进下拉）；③⚠️ **改角色 ≠ 立刻改权限** —— `users.roles` **不参与请求期鉴权**（`current_actor` 读 JWT 的 `role` claim）⇒ ⇒ ⇒ 在手 access token **仍按旧角色**通过（ADR-0046 §④）⇒ ⇒ ⇒ 本端点让存量 refresh **全部 401**（`token_version += 1`）⇒ ⇒ ⇒ 用户**必须 refresh** ⇒ 而 refresh 已改成**查库取角色** ⇒ ⇒ ⇒ ⇒ 新 access 才是新角色 ⇒ ⇒ ⇒ ⇒ 前端提示**不能写「立即生效」**；④⚠️ **手工角色会被下次真实登录覆盖**（`token_issuer._write_real_role` ⇒ **无条件覆盖** `roles=[role]`）⇒ ⇒ ⇒ ⇒ 本端点是「**临时纠错 / 临时授权**」，**不是**永久角色来源 ⇒ ⇒ ⇒ ⇒ 前端该给一句提示；⑤**前端仍待做** —— `src/api/admin.ts` 加方法 + MSW handler + 角色分配 UI（`UserAdminPage.tsx` 的 roles 列现在**只展示**）⇒ ⇒ ⇒ **本版只登记后端**。	Claude Code
+
+V2.25	2026-12-12	**§7.13 EQUIP_LIST 的「设备状态」词表落地**（TODO-239）· ① **词表 = 后端 `EquipmentStatus` 的 N/E/D/M/F**（新建/已有/删除/修改/预留）⇒ ⇒ ⇒ 此前前端写死的是 **A/B/C/D** ⇒ ⇒ ⇒ 那是**另一套词表** ⇒ ⇒ ⇒ 「按状态筛选」**永远筛不出东西**（mock 模式也筛不出 —— seed 与选项表**同源错** ⇒ ⇒ ⇒ **假绿**）⇒ ⇒ ⇒ 本版把词表落成 `src/constants/equipmentStatus.json` ⇒ ⇒ ⇒ 并由后端守卫 `tests/architecture/test_equipment_status_vocabulary.py` **逐条比对**后端枚举 ⇒ ⇒ ⇒ **两边漂移即红**；② **「设备状态」列显示中文标签**（不是短码）⇒ ⇒ ⇒ 未知码**回退显示原码**（不吞信息）⇒ ⇒ ⇒ 筛选下拉 = **5 个中文标签 + 「全部状态」**。	Claude Code
 
 ---
 

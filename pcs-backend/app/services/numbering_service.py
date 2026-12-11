@@ -142,20 +142,46 @@ class NumberingService:
 
         不主动 commit，flush 后由调用方负责（保证整笔业务原子）。
         返回新 current_value（≥1）。
+
+        ## ⚠️ 第 2 步的**并发首调**（TODO-231）
+
+        `SELECT ... FOR UPDATE` 锁的是**已存在的行** ⇒ ⇒ ⇒ 行不存在时
+        **锁不到任何东西** ⇒ ⇒ ⇒ 两个并发首调**都**走到 `add()` ⇒ ⇒ ⇒
+        撞 `uq_doc_no_sequences_proj_template_scope` ⇒ ⇒ ⇒ `IntegrityError`。
+
+        ⇒ ⇒ ⇒ 此前**没被捕获** ⇒ ⇒ ⇒ 冒到 API 层 ⇒ ⇒ ⇒ **500**
+        ⇒ ⇒ ⇒ 而「首次取号」是**最常见**的路径（每个新 scope 的第一次）。
+
+        ⇒ ⇒ ⇒ 现在：savepoint 里插 ⇒ 撞了就**回滚 savepoint + 重读那行**
+        ⇒ ⇒ ⇒ **PG 的唯一约束冲突是在并发方提交之后才报的** ⇒ ⇒ ⇒
+        重读**看得见**赢家那行 ⇒ ⇒ ⇒ 拿到它再 `FOR UPDATE` 锁住 ⇒ ⇒ ⇒
+        `current_value += 1` ⇒ ⇒ ⇒ **不丢号**。
         """
         # SELECT ... FOR UPDATE 行锁 — Postgres 串行化同 scope 的并发
         row = (await self.session.execute(
             build_sequence_for_update_stmt(project_id, template_id, scope_key)
         )).scalar_one_or_none()
         if row is None:
-            row = DocNoSequence(
-                project_id=project_id,
-                template_id=template_id,
-                scope_key=scope_key,
-                current_value=0,
-            )
-            self.session.add(row)
-            await self.session.flush()
+            try:
+                # ⚠️ **savepoint**（不是整个事务）⇒ 撞约束时只回滚这一次插入
+                # ⇒ ⇒ ⇒ 外层事务的其它改动不受影响 ⇒ ⇒ ⇒
+                # 形状照抄 `get_or_create_change_notice_template`（同文件）。
+                async with self.session.begin_nested():
+                    row = DocNoSequence(
+                        project_id=project_id,
+                        template_id=template_id,
+                        scope_key=scope_key,
+                        current_value=0,
+                    )
+                    self.session.add(row)
+                    await self.session.flush()
+            except IntegrityError:
+                # ⇒ ⇒ ⇒ 并发首调：赢家已经提交 ⇒ ⇒ ⇒ 重读它
+                row = (await self.session.execute(
+                    build_sequence_for_update_stmt(project_id, template_id, scope_key)
+                )).scalar_one_or_none()
+                if row is None:
+                    raise
         row.current_value += 1
         await self.session.flush()
         return row.current_value

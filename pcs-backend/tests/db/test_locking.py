@@ -113,3 +113,57 @@ def test_lock_is_idempotent() -> None:
     sql = _pg_sql(stmt)
     assert "FOR UPDATE" in sql, sql
     assert stmt.get_execution_options().get("populate_existing") is True
+
+
+# --- TODO-232：记录型表假定**单列**主键 -----------------------------------------
+
+
+def test_every_recorded_model_has_a_single_column_primary_key() -> None:
+    """⚠️ **记录型表必须单列主键** —— 这是 `build_record_for_update_stmt`
+    的前提（它按 `primary_key[0]` 派生 WHERE）。
+
+    ⇒ ⇒ ⇒ 引入**复合主键**的记录型表时，这条**会红** ⇒ ⇒ ⇒
+    「锁不到行」这件事从**上线后偶发**变成**引入时就可见**。
+
+    ⚠️ **逐个模型断言**（不是断言「总数 = N」）⇒ ⇒ ⇒ 注册表扩容时
+    这条**不会**因为计数变化而误报 ⇒ ⇒ ⇒ 只有真的出现复合主键才红。
+    """
+    from app.services.calc_lineage import RECORD_TYPE_REGISTRY
+
+    composite = [
+        name for name, model in RECORD_TYPE_REGISTRY.items()
+        if len(model.__mapper__.primary_key) != 1
+    ]
+    assert not composite, (
+        f"这些记录模型的主键不是单列：{composite} ⇒ ⇒ ⇒ "
+        f"build_record_for_update_stmt 会静默锁不到行 ⇒ ⇒ ⇒ 改用 "
+        f"`inspect(model).identity` 反推全部 PK 列"
+    )
+
+
+def test_composite_primary_key_is_rejected_loudly() -> None:
+    """⚠️ **变异自证**：复合主键 ⇒ ⇒ ⇒ **立刻报错**（不是静默锁错行）。
+
+    此前是 `primary_key[0]` **静默取第 0 列** ⇒ ⇒ ⇒ `UUID == 元组` 比不出
+    ⇒ ⇒ ⇒ 要么锁不到行、要么类型错 ⇒ ⇒ ⇒ **两种都不报错** ⇒ ⇒ ⇒
+    「锁没生效」没有任何痕迹 ⇒ ⇒ ⇒ 现在必须响亮失败。
+    """
+    from sqlalchemy import Column, Integer
+    from sqlalchemy.orm import declarative_base
+
+    from app.db.locking import build_record_for_update_stmt
+
+    # ⚠️ **单独的 declarative base** ⇒ 不进生产的 `SA_Base.metadata`
+    # ⇒ ⇒ ⇒ 不会给单测的建表流程塞一张多出来的表。
+    probe_base = declarative_base()
+
+    class _CompositeProbe(probe_base):  # type: ignore[misc, valid-type]
+        __tablename__ = "composite_pk_probe"
+        a = Column(Integer, primary_key=True)
+        b = Column(Integer, primary_key=True)
+
+    with pytest.raises(ValueError) as ei:
+        build_record_for_update_stmt(_CompositeProbe, (1, 2))
+    assert "复合主键" in str(ei.value), ei.value
+    assert "_CompositeProbe" in str(ei.value), (
+        f"报错必须带模型名（否则不知道是哪张表）：{ei.value}")

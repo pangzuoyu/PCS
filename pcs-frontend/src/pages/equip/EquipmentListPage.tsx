@@ -25,6 +25,7 @@ import { StateBadge } from '../../components/common/StateBadge';
 import { equipListApi } from '../../api/equipList';
 import type { EquipListItem } from '../../api/equipList';
 import { errorText } from '../../api/errors';
+import EQUIPMENT_STATUS_LABELS from '../../constants/equipmentStatus.json';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import type { RecordSignStatus } from '../../types/records';
 import type { StrictColumns } from '../../types/strictColumns';
@@ -40,13 +41,23 @@ const SOURCE_OPTIONS = [
   { value: 'MANUAL', label: 'MANUAL' },
 ];
 
-/** 设备状态词表（契约里 `equipment_status` 是 1~2 位短码）。 */
+/**
+ * 设备状态词表（契约里 `equipment_status` 是**裸 `string`** ⇒ 类型级派生不了）。
+ *
+ * ⚠️ **真相源是后端** `app/models/enums.py::EquipmentStatus`（N/E/D/M/F）
+ * ⇒ ⇒ ⇒ 这里**不写死**词表 ⇒ ⇒ ⇒ 改成 import `src/constants/equipmentStatus.json`
+ * ⇒ ⇒ ⇒ 后端守卫 `tests/architecture/test_equipment_status_vocabulary.py`
+ * 逐条比对 ⇒ ⇒ ⇒ **两边漂移会红**（TODO-239）。
+ *
+ * ⚠️ 此前这里写死的是 **A/B/C/D** ⇒ ⇒ ⇒ 那是**另一套词表**
+ * ⇒ ⇒ ⇒ 与后端**完全不同** ⇒ ⇒ ⇒ 筛出来的结果永远为空。
+ */
 const STATUS_OPTIONS = [
   { value: '', label: '全部状态' },
-  { value: 'A', label: 'A' },
-  { value: 'B', label: 'B' },
-  { value: 'C', label: 'C' },
-  { value: 'D', label: 'D' },
+  ...Object.entries(EQUIPMENT_STATUS_LABELS).map(([value, label]) => ({
+    value,
+    label,
+  })),
 ];
 
 interface Props {
@@ -207,7 +218,13 @@ export function EquipmentListPage({ onSelect }: Props = {}): JSX.Element {
       title: '设备状态',
       dataIndex: 'equipment_status',
       width: 100,
-      render: (v: string) => <Tag color="default">{v}</Tag>,
+      // ⚠️ 显示**中文标签**（不是短码）—— 用户看不懂 `N`/`E`。
+      //    未知码（词表外的值）**回退显示原码** ⇒ 不吞掉信息。
+      render: (v: string) => (
+        <Tag color="default">
+          {(EQUIPMENT_STATUS_LABELS as Record<string, string>)[v] ?? v}
+        </Tag>
+      ),
     },
     {
       title: '签署状态',

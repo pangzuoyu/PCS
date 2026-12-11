@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-11T16:14:40.157Z",
-    "fileCount": 1878,
+    "lastScanned": "2026-12-11T17:42:05.618Z",
+    "fileCount": 1886,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "9ac2178079a87128b9a5a4dd276a7b9002aa4de05038593807377c981a5bcf2a",
-    "storeUpdatedAt": "2026-12-11T16:14:40.171Z",
-    "rootHash": "2b263b9d3171059a"
+    "renderedHash": "7a94661fa73a7a8747c5ef06698cd703bfc2b5f1e9b6cf441a9d2f2966844b10",
+    "storeUpdatedAt": "2026-12-11T17:42:05.633Z",
+    "rootHash": "f8926e84a3ec962f"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -1752,11 +1752,11 @@
     },
     "docs/PCS-UI-SPEC.md": {
       "description": "",
-      "tokens": 24077,
-      "hash": "9fb4841df8f4a7b9",
-      "size": 162473,
-      "mtimeMs": 1797001554227.517,
-      "updatedAt": "2026-12-11T15:05:54.277Z",
+      "tokens": 24276,
+      "hash": "82cef0f37016e505",
+      "size": 163823,
+      "mtimeMs": 1797007598479.7546,
+      "updatedAt": "2026-12-11T16:46:38.534Z",
       "source": "hook"
     },
     "docs/superpowers/plans/2026-08-29-p0-skeleton-schema.md": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 39532,
-      "hash": "31c9056e0d55a22f",
-      "size": 257432,
-      "mtimeMs": 1797001527822.7297,
-      "updatedAt": "2026-12-11T15:05:27.881Z",
+      "tokens": 40188,
+      "hash": "368619e20ca9354b",
+      "size": 262824,
+      "mtimeMs": 1797010306122.2478,
+      "updatedAt": "2026-12-11T17:31:46.178Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -24860,11 +24860,11 @@
     },
     "pcs-backend/tests/api/v1/test_report_builder.py": {
       "description": "`/api/v1/report-builder` 路由契约（Phase 2）。",
-      "tokens": 27456,
-      "hash": "ac119ec4f1e31204",
-      "size": 116046,
-      "mtimeMs": 1795565238687.0796,
-      "updatedAt": "2026-11-25T00:07:18.746Z",
+      "tokens": 28066,
+      "hash": "09833eb0d9c4141e",
+      "size": 118976,
+      "mtimeMs": 1797007107546.7666,
+      "updatedAt": "2026-12-11T16:38:27.599Z",
       "source": "hook",
       "symbols": [
         {
@@ -25074,8 +25074,8 @@
           "name": "test_max_rows_survives_round_trip",
           "kind": "fn",
           "startLine": 444,
-          "endLine": 2439,
-          "tokens": 22337
+          "endLine": 2492,
+          "tokens": 22948
         }
       ]
     },
@@ -25197,11 +25197,11 @@
     },
     "pcs-backend/app/api/v1/report_builder.py": {
       "description": "`/api/v1/report-builder` 路由（Phase 2，REPORT_BUILDER）。",
-      "tokens": 6991,
-      "hash": "60e442c1c2010cab",
-      "size": 33744,
-      "mtimeMs": 1795565389807.1648,
-      "updatedAt": "2026-11-25T00:09:49.860Z",
+      "tokens": 7051,
+      "hash": "4a4e28064e7d5cc8",
+      "size": 34063,
+      "mtimeMs": 1797009472266.4148,
+      "updatedAt": "2026-12-11T17:17:52.321Z",
       "source": "hook",
       "symbols": [
         {
@@ -25313,14 +25313,14 @@
           "name": "execution_status",
           "kind": "fn",
           "startLine": 477,
-          "endLine": 507,
-          "tokens": 376
+          "endLine": 511,
+          "tokens": 436
         },
         {
           "name": "execute_definition_endpoint",
           "kind": "fn",
-          "startLine": 508,
-          "endLine": 668,
+          "startLine": 512,
+          "endLine": 672,
           "tokens": 1864
         }
       ]
@@ -38736,11 +38736,11 @@
     },
     "pcs-backend/app/services/numbering_service.py": {
       "description": "NumberingService — 文档编号原子自增 + UNIQUE 约束防并发（Task 2.7）。",
-      "tokens": 1830,
-      "hash": "4e009a85d433a8f5",
-      "size": 8121,
-      "mtimeMs": 1796493752689.757,
-      "updatedAt": "2026-12-05T18:02:32.748Z",
+      "tokens": 2162,
+      "hash": "291334f4c4829055",
+      "size": 9767,
+      "mtimeMs": 1797007232360.8374,
+      "updatedAt": "2026-12-11T16:40:32.408Z",
       "source": "hook",
       "symbols": [
         {
@@ -38761,8 +38761,8 @@
           "name": "NumberingService",
           "kind": "class",
           "startLine": 64,
-          "endLine": 187,
-          "tokens": 1271
+          "endLine": 213,
+          "tokens": 1603
         }
       ]
     },
@@ -40861,11 +40861,11 @@
     },
     "docs/solutions/database-issues/get-or-create-default-row-race-savepoint-reread.md": {
       "description": "get-or-create 默认行的并发兜底：savepoint 内插 + 撞约束重读赢家",
-      "tokens": 478,
-      "hash": "3da8e7ca2efdf402",
-      "size": 2947,
-      "mtimeMs": 1793411364141.0464,
-      "updatedAt": "2026-10-31T01:49:24.187Z",
+      "tokens": 772,
+      "hash": "f46c2fb3d3fe3b33",
+      "size": 4983,
+      "mtimeMs": 1797008680376.2026,
+      "updatedAt": "2026-12-11T17:04:40.425Z",
       "source": "hook"
     },
     "docs/ce-code-review/20261028-074842-e15c26e8/ROLLBACK-RUNBOOK.md": {
@@ -51256,33 +51256,33 @@
     },
     "pcs-frontend/src/pages/equip/EquipmentListPage.tsx": {
       "description": "EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。",
-      "tokens": 2726,
-      "hash": "0e38ab59a2800514",
-      "size": 11049,
-      "mtimeMs": 1796560065057.0376,
-      "updatedAt": "2026-12-06T12:27:45.106Z",
+      "tokens": 2897,
+      "hash": "4c433beea70a80ef",
+      "size": 11934,
+      "mtimeMs": 1797007430820.628,
+      "updatedAt": "2026-12-11T16:43:50.871Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 52,
-          "endLine": 77,
+          "startLine": 63,
+          "endLine": 88,
           "tokens": 191
         },
         {
           "name": "syncTag",
           "kind": "fn",
-          "startLine": 78,
-          "endLine": 102,
+          "startLine": 89,
+          "endLine": 113,
           "tokens": 171
         },
         {
           "name": "EquipmentListPage",
           "kind": "fn",
-          "startLine": 103,
-          "endLine": 319,
-          "tokens": 1866
+          "startLine": 114,
+          "endLine": 336,
+          "tokens": 1918
         }
       ]
     },
@@ -51297,11 +51297,11 @@
     },
     "pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx": {
       "description": "EquipmentListPage 测试（P10-C · T3 · TODO-157）。",
-      "tokens": 2020,
-      "hash": "4fc58391c7e6efc3",
-      "size": 8020,
-      "mtimeMs": 1796560287990.0122,
-      "updatedAt": "2026-12-06T12:31:28.038Z",
+      "tokens": 2602,
+      "hash": "6da5e860c194ca14",
+      "size": 10365,
+      "mtimeMs": 1797007457462.5842,
+      "updatedAt": "2026-12-11T16:44:17.515Z",
       "source": "hook"
     },
     "pcs-backend/app/api/v1/equip_list.py": {
@@ -57461,11 +57461,11 @@
     },
     "pcs-backend/tests/services/test_numbering_service.py": {
       "description": "NumberingService tests (Task 2.7).",
-      "tokens": 1356,
-      "hash": "3811808e5967d885",
-      "size": 5577,
-      "mtimeMs": 1796129517123.109,
-      "updatedAt": "2026-12-01T12:51:57.176Z",
+      "tokens": 1930,
+      "hash": "76800240e0ad76c5",
+      "size": 8425,
+      "mtimeMs": 1797007258799.0176,
+      "updatedAt": "2026-12-11T16:40:58.852Z",
       "source": "hook",
       "symbols": [
         {
@@ -57525,17 +57525,24 @@
           "tokens": 58
         },
         {
-          "name": "test_concurrent_calls_yield_unique_values",
+          "name": "test_concurrent_first_call_on_the_same_scope_does_not_blow_up",
           "kind": "fn",
           "startLine": 105,
-          "endLine": 132,
+          "endLine": 166,
+          "tokens": 574
+        },
+        {
+          "name": "test_concurrent_calls_yield_unique_values",
+          "kind": "fn",
+          "startLine": 167,
+          "endLine": 194,
           "tokens": 349
         },
         {
           "name": "test_reset_clears_counter",
           "kind": "fn",
-          "startLine": 133,
-          "endLine": 141,
+          "startLine": 195,
+          "endLine": 203,
           "tokens": 126
         }
       ]
@@ -58576,11 +58583,11 @@
     },
     "pcs-backend/app/db/locking.py": {
       "description": "加锁读的**共用核心** —— `with_for_update()` + `populate_existing=True` **绑在一起**。",
-      "tokens": 1025,
-      "hash": "bf212cb20203a39a",
-      "size": 5546,
-      "mtimeMs": 1796644173596.3552,
-      "updatedAt": "2026-12-07T11:49:33.650Z",
+      "tokens": 1167,
+      "hash": "45caf246f5560812",
+      "size": 6412,
+      "mtimeMs": 1797007207882.5999,
+      "updatedAt": "2026-12-11T16:40:07.936Z",
       "source": "hook",
       "symbols": [
         {
@@ -58594,18 +58601,18 @@
           "name": "build_record_for_update_stmt",
           "kind": "fn",
           "startLine": 84,
-          "endLine": 109,
-          "tokens": 256
+          "endLine": 123,
+          "tokens": 398
         }
       ]
     },
     "pcs-backend/tests/db/test_locking.py": {
       "description": "加锁读**共用核心**的守卫（TODO-119）。",
-      "tokens": 1033,
-      "hash": "a497e8450cd03370",
-      "size": 4943,
-      "mtimeMs": 1796493781710.3865,
-      "updatedAt": "2026-12-05T18:03:01.761Z",
+      "tokens": 1548,
+      "hash": "d7f08fde2bcdb4a7",
+      "size": 7398,
+      "mtimeMs": 1797007216490.3313,
+      "updatedAt": "2026-12-11T16:40:16.538Z",
       "source": "hook",
       "symbols": [
         {
@@ -58661,8 +58668,22 @@
           "name": "test_lock_is_idempotent",
           "kind": "fn",
           "startLine": 110,
-          "endLine": 116,
-          "tokens": 79
+          "endLine": 120,
+          "tokens": 100
+        },
+        {
+          "name": "test_every_recorded_model_has_a_single_column_primary_key",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 143,
+          "tokens": 210
+        },
+        {
+          "name": "test_composite_primary_key_is_rejected_loudly",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 170,
+          "tokens": 284
         }
       ]
     },
@@ -59714,11 +59735,11 @@
     },
     "pcs-backend/app/schemas/equip_list.py": {
       "description": "S1-4b EQUIP_LIST API schemas。",
-      "tokens": 1441,
-      "hash": "3c750b9443f710eb",
-      "size": 5923,
-      "mtimeMs": 1796560033005.9421,
-      "updatedAt": "2026-12-06T12:27:13.056Z",
+      "tokens": 1235,
+      "hash": "ad2eddaa08e861cc",
+      "size": 5093,
+      "mtimeMs": 1797007181061.44,
+      "updatedAt": "2026-12-11T16:39:41.118Z",
       "source": "hook",
       "symbols": [
         {
@@ -59732,42 +59753,35 @@
           "name": "EquipListBulkSyncRequest",
           "kind": "class",
           "startLine": 56,
-          "endLine": 67,
-          "tokens": 90
-        },
-        {
-          "name": "EquipListListFilter",
-          "kind": "class",
-          "startLine": 68,
-          "endLine": 89,
-          "tokens": 256
+          "endLine": 72,
+          "tokens": 140
         },
         {
           "name": "EquipListResponse",
           "kind": "class",
-          "startLine": 90,
-          "endLine": 133,
+          "startLine": 73,
+          "endLine": 116,
           "tokens": 394
         },
         {
           "name": "EquipListListResponse",
           "kind": "class",
-          "startLine": 134,
-          "endLine": 142,
+          "startLine": 117,
+          "endLine": 125,
           "tokens": 64
         },
         {
           "name": "EquipListSyncResponse",
           "kind": "class",
-          "startLine": 143,
-          "endLine": 154,
+          "startLine": 126,
+          "endLine": 137,
           "tokens": 76
         },
         {
           "name": "EquipListBulkSyncResponse",
           "kind": "class",
-          "startLine": 155,
-          "endLine": 163,
+          "startLine": 138,
+          "endLine": 146,
           "tokens": 86
         }
       ]
@@ -69577,12 +69591,12 @@
       "source": "hook"
     },
     "docs/superpowers/plans/2026-12-11-todo-cleanup-batch-a2.md": {
-      "description": "批 A2 —— 清理批 11：两处小修 + 四条台账订正",
-      "tokens": 1158,
-      "hash": "84f34dceeb9f9c0b",
-      "size": 7216,
-      "mtimeMs": 1797003487351.581,
-      "updatedAt": "2026-12-11T15:38:07.406Z",
+      "description": "批 A2 —— 清理批 12：八处「做」+ 四条订正 + 三条登记",
+      "tokens": 3543,
+      "hash": "59581e0792782610",
+      "size": 21736,
+      "mtimeMs": 1797010925565.9849,
+      "updatedAt": "2026-12-11T17:42:05.618Z",
       "source": "hook"
     },
     "docs/solutions/workflow-patterns/new-endpoint-must-update-guard-candidate-verdicts.md": {
@@ -69610,6 +69624,233 @@
       "size": 6573,
       "mtimeMs": 1797005680104.7761,
       "updatedAt": "2026-12-11T16:14:40.156Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_numbering_concurrency_pg.py": {
+      "description": "`next_value` 并发**首调**的真行锁验证（PG 车道 · TODO-231）。",
+      "tokens": 2265,
+      "hash": "e965c87bafb89520",
+      "size": 9268,
+      "mtimeMs": 1797007309661.9202,
+      "updatedAt": "2026-12-11T16:41:49.716Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_pg_url",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 64,
+          "tokens": 113
+        },
+        {
+          "name": "test_concurrent_first_next_value_yields_two_distinct_numbers",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 88,
+          "tokens": 237
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 157,
+          "tokens": 583
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 225,
+          "tokens": 626
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 226,
+          "endLine": 245,
+          "tokens": 188
+        },
+        {
+          "name": "_parse",
+          "kind": "fn",
+          "startLine": 246,
+          "endLine": 255,
+          "tokens": 91
+        },
+        {
+          "name": "_parse_one",
+          "kind": "fn",
+          "startLine": 256,
+          "endLine": 262,
+          "tokens": 79
+        }
+      ]
+    },
+    "pcs-frontend/src/constants/equipmentStatus.json": {
+      "description": "",
+      "tokens": 20,
+      "hash": "216944f270a95a44",
+      "size": 88,
+      "mtimeMs": 1797007406883.8284,
+      "updatedAt": "2026-12-11T16:43:26.936Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/architecture/test_equipment_status_vocabulary.py": {
+      "description": "前端设备状态词表 ↔ 后端 `EquipmentStatus` 枚举（TODO-239）。",
+      "tokens": 612,
+      "hash": "57ae50328184aaee",
+      "size": 3182,
+      "mtimeMs": 1797007467375.6428,
+      "updatedAt": "2026-12-11T16:44:27.429Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_vocab_path",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 56,
+          "tokens": 81
+        },
+        {
+          "name": "test_frontend_vocabulary_keys_match_backend_enum",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 69,
+          "tokens": 124
+        },
+        {
+          "name": "test_frontend_vocabulary_labels_are_non_empty",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 75,
+          "tokens": 84
+        }
+      ]
+    },
+    "spec/PCS-SPEC-P3-SIM SIM 模块 输入.md": {
+      "description": "Declares VAPOR",
+      "tokens": 14371,
+      "hash": "d54bbd8e46e69946",
+      "size": 77870,
+      "mtimeMs": 1797007559664.5112,
+      "updatedAt": "2026-12-11T16:45:59.714Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/architecture/test_sim_spec_template_columns.py": {
+      "description": "SIM 导入 spec 的**附录 A 列名** ↔ **§2.2 模板格式**（TODO-241）。",
+      "tokens": 1239,
+      "hash": "5873ae8b176cb271",
+      "size": 6182,
+      "mtimeMs": 1797008138973.9958,
+      "updatedAt": "2026-12-11T16:55:39.028Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_spec_text",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 57,
+          "tokens": 92
+        },
+        {
+          "name": "_first_tab_line_after",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 71,
+          "tokens": 137
+        },
+        {
+          "name": "_appendix_columns",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 94,
+          "tokens": 191
+        },
+        {
+          "name": "test_appendix_a_sheet1_columns_match_section_2_2",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 112,
+          "tokens": 192
+        },
+        {
+          "name": "test_appendix_a_sheet2_columns_match_section_2_2",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 127,
+          "tokens": 147
+        },
+        {
+          "name": "test_appendix_a_documents_the_historical_column_aliases",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 138,
+          "tokens": 116
+        }
+      ]
+    },
+    "docs/solutions/frontend-issues/cross-repo-vocabulary-must-have-one-source.md": {
+      "description": "跨仓词表：**前端各写一份** ⇒ ⇒ ⇒ 筛选永远筛不出（且 mock **假绿**）",
+      "tokens": 605,
+      "hash": "9140ce16d9695aee",
+      "size": 4107,
+      "mtimeMs": 1797008612840.9333,
+      "updatedAt": "2026-12-11T17:03:32.890Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_equip_list_query_params.py": {
+      "description": "`GET /api/v1/equipment-list` 的查询参数 —— **唯一真相是活端点**（TODO-281）。",
+      "tokens": 840,
+      "hash": "8c0af3e30b982de5",
+      "size": 4365,
+      "mtimeMs": 1797009276951.5684,
+      "updatedAt": "2026-12-11T17:14:37.007Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_list_params",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 56,
+          "tokens": 127
+        },
+        {
+          "name": "_schema_of",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 70,
+          "tokens": 126
+        },
+        {
+          "name": "test_list_endpoint_query_params_are_exactly_the_seven",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 88,
+          "tokens": 136
+        },
+        {
+          "name": "test_all_query_params_are_optional",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 94,
+          "tokens": 68
+        },
+        {
+          "name": "test_limit_and_offset_keep_their_bounds",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 102,
+          "tokens": 98
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a2.md": {
+      "description": "QA 报告 · pcs-backend + pcs-frontend · 批 A2 段一（2026-12-12）",
+      "tokens": 1692,
+      "hash": "9a776076fe994264",
+      "size": 10080,
+      "mtimeMs": 1797010316042.2388,
+      "updatedAt": "2026-12-11T17:31:56.092Z",
       "source": "hook"
     }
   }

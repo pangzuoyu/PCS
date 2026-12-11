@@ -8251,3 +8251,127 @@ PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导�
 
 ⇒ 归属：独立设计债（不进 P9B-4）。
 
+### TODO-241: Excel 导入模板的**列名 spec 自相矛盾** 🟡
+
+**证据**（2026-12-06 · 批 B 实测 · 逐行量过，不是推测）：
+
+- `spec/PCS-SPEC-P3-SIM SIM 模块 输入.md` **§2.2**（line 117）写
+  `Temp (°C)` / `Component Name`；
+- 同一份 spec 的 **附录 A**（line 659）写 `Temperature (°C)` / `Component Name`；
+- `Component Name (alias ok)` 在**两份里都没有** ⇒ ⇒ ⇒ 而它是
+  `generate_excel_template()` 实际发出去的表头 ⇒ ⇒ ⇒ **模板三个名字里有两个不在 spec 里**；
+- parser（`app/services/excel_parser.py`）实现的是 **§2.2** 口径
+  ⇒ ⇒ ⇒ 与 §2.2 一致、与附录 A 不一致 ⇒ ⇒ ⇒ **今天下发的那份模板导不进去**。
+
+**后果**：批 B 已用**别名表**让三种写法都能导 ⇒ ⇒ ⇒ 运行时不再炸；
+但 **spec 仍自相矛盾** ⇒ ⇒ ⇒ 下一个人照附录 A 改 parser ⇒ 又炸。
+
+**建议**：修订 spec —— ① §2.2 与附录 A **二选一**（建议以 §2.2 为准 · 与 parser 一致）；
+② 附录 A 补 `Component Name (alias ok)` 的说明或**删掉**它；
+③ 修订后同步 `docs/PCS-UI-SPEC.md` 的修订记录。
+
+## TODO-231: `next_value` 对**不存在**的行加锁 ⇒ 撞唯一约束 ⇒ 500 🟡
+
+**证据**（2026-12-06 · TODO-119 收口时实测）：
+
+- `app/services/numbering_service.py::next_value` ⇒ 先
+  `SELECT ... FOR UPDATE` 那个 `(project_id, template_id, scope_key)` 行
+  ⇒ ⇒ ⇒ **行不存在 ⇒ 锁不到任何东西**（`FOR UPDATE` 锁的是**已存在的行**）；
+- ⇒ ⇒ ⇒ `row is None` ⇒ `add()` + `flush()` ⇒ ⇒ ⇒ **两个并发首调**
+  ⇒ ⇒ ⇒ ⇒ **都**走到 `add()` ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ `uq_doc_no_sequences_proj_template_scope`
+  撞唯一约束 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ `IntegrityError`；
+- ⚠️ **`IntegrityError` 没有被捕获** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 冒到 API 层 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **500**。
+
+⇒ ⇒ ⇒ 而 `numbering_service.py` **import 了** `IntegrityError`
+⇒ ⇒ ⇒ ⇒ 但**只**用于 `get_or_create_change_notice_template`（模板那侧）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **序列这条路径没兜**。
+
+**建议**：① 捕获 `IntegrityError` ⇒ 回滚该 savepoint ⇒ 重读那行 ⇒ 重试
+（`get_or_create_change_notice_template` 已有类似形状 ⇒ 可照抄）
+⇒ ⇒ ⇒ ② 或改用 `INSERT ... ON CONFLICT DO UPDATE RETURNING`
+⇒ ⇒ ⇒ ③ 配 **PG 车道**并发用例（两个连接 · 同一 scope 的首调）。
+
+## TODO-232: `_locked_select` 假定记录型表是**单列**主键 🟢
+
+**证据**（2026-12-06 · TODO-119 收口时实测）：
+
+- `app/api/v1/records_actions.py::_locked_select` ⇒
+  `pk = model.__mapper__.primary_key[0]` ⇒ ⇒ ⇒ **只取第 0 列**；
+- ⇒ ⇒ ⇒ 复合主键的表 ⇒ ⇒ ⇒ `pk == record_id`（**UUID** vs **元组**）⇒ ⇒ ⇒
+  **静默锁不到行**（`FOR UPDATE` 变成全表锁）或直接类型错。
+
+⚠️ **2026-12-11 复核 —— 派生代码已搬家**（**任务本身不变**）：
+- `pk = model.__mapper__.primary_key[0]` 现在在
+  **`app/db/locking.py::build_record_for_update_stmt`**（`:84` · 那一行在 `:107`）——
+  那是**共用核心**（TODO-119 收的 `apply_row_lock` 那次）；
+- `app/api/v1/records_actions.py::_locked_select`（`:143`）**已不再自己派生** ⇒ ⇒ ⇒
+  只是**委托**给共用核心。
+⇒ ⇒ ⇒ **本条要盯的那一行改了位置**（不是「已修」）⇒ ⇒ ⇒
+要加断言就加在 `app/db/locking.py` 那个共用函数上 ⇒ ⇒ ⇒ 一处收口 ⇒ ⇒ ⇒ 两处调用点都受益。
+
+⚠️ **当前潜伏非现行**：已核 `RECORD_TYPE_REGISTRY` 的 **22 个**模型
+**全部**是单列主键 ⇒ ⇒ ⇒ 所以今天是**潜伏**的。
+
+**建议**：① 加一条断言「注册表里每个模型 `len(primary_key) == 1`」
+⇒ ⇒ ⇒ ② 将来引入复合主键的记录型表时**这条断言会红** ⇒ ⇒ ⇒
+③ 或改成用 `inspect(model).identity` 从 `record_id` 反推全部 PK 列。
+
+## TODO-279: `GET /report-builder/executions/{task_id}` 漏传 `actor_roles` ⇒ 管理员可能被 404 🟡
+
+**现状**（2026-12-11 · **批 S2m** · T1 修审计工具盲区时**逐条核对**发现）：
+`app/api/v1/report_builder.py:493` 调 `DefinitionService(db).get(def_id=…, user_id=…)`
+⇒ ⇒ ⇒ **漏传 `actor_roles`** ⇒ ⇒ ⇒ 而 `DefinitionService.get` 的可见性判定是
+`visible_clause(user_id, actor_roles)`（`definition_service.py:399`）
+⇒ ⇒ ⇒ `actor_roles=None` ⇒ ⇒ ⇒ **`SYSTEM_ADMIN` 的全局 bypass 在这一侧不生效**
+⇒ ⇒ ⇒ 管理员轮询执行进度 ⇒ ⇒ ⇒ **404 `REPORT_DEFINITION_NOT_FOUND`**。
+
+⚠️ **这不是越权**（反而更严）⇒ ⇒ ⇒ 是**口径不一致**：同一个 admin
+⇒ ⇒ ⇒ `POST /report-builder/definitions/{def_id}/publish` **能**做
+⇒ ⇒ ⇒ `GET /report-builder/definitions/{def_id}` **也能**做（该端点传了 `actor_roles`）
+⇒ ⇒ ⇒ 只有**这个轮询端点**拿不到 ⇒ ⇒ ⇒ 「能 publish 却 GET 不到」的同款形状。
+
+⚠️ **全文件只有这一处漏传**：其余 **12** 个调用点都传了 `actor_roles=list(actor.roles)`
+⇒ ⇒ ⇒ 修法**一行**（补 `actor_roles=list(actor.roles)`）
+⇒ ⇒ ⇒ 但**须先写测试**（断言「admin 轮询 ⇒ 200」现在**红**）。
+
+⚠️ **为什么本批没顺手修**：批 S2m 的 T1 明确只修**审计工具的两处盲区**
+⇒ ⇒ ⇒ 端点**行为**变更不在本批范围（且它会改生产代码 ⇒ 要过「契约 / 前端」核对）
+⇒ ⇒ ⇒ 本批**只登记**。
+
+**归属**：独立小批（端点行为修正 + 1 条测试）；或并进下一次 `report-builder` 改动。
+
+## TODO-281: `equip_list` 的 `F=Frozen` 文案与枚举 `F=Future` 不符 ⇒ 且**那句在死模型里** 🟡
+
+**证据**（2026-12-11 · 批 T1 审计实测 · 逐字对照）：
+
+| 位置 | 内容 |
+|---|---|
+| `pcs-backend/app/schemas/equip_list.py:78-79` | `EquipListListFilter.equipment_status` 的 `description` = 「按设备状态过滤（**N=New/E=Existing/D=Deleted/M=Modified/F=Frozen**）」 |
+| `pcs-backend/app/models/enums.py:300` | `EquipmentStatus` 的 docstring = 「**F = Future** 预留（规划中的未来设备位号）」 |
+| `pcs-backend/app/models/enums.py:313` | `F = "F"`（枚举**值**只有字母 `F` ⇒ 两种语义**共用同一个码值**）|
+| `pcs-backend/app/api/v1/equip_list.py:167` | **活端点** `GET /api/v1/equipment-list` 的 `equipment_status` 是**手写** `Query(None, max_length=2)` ⇒ ⇒ ⇒ **没有 description** |
+
+⇒ ⇒ ⇒ ⚠️ **比原判更糟一层**：`EquipListListFilter`（`equip_list.py:68`）**全仓零引用**
+（`app/` **0** · `tests/` **0** · `docs/openapi.json` **0 命中** · 同文件其余 6 个 schema 各有 2~6 处引用）
+⇒ ⇒ ⇒ 而**活端点把同样那 7 个查询参数手写了一遍**（`equip_list.py:163-169`）
+⇒ ⇒ ⇒ ⇒ **同一组查询参数有两处真相**：一处是**死模型** · 一处是**手写 Query 声明**
+⇒ ⇒ ⇒ ⇒ ⇒ 「F=Frozen」这句错文案**根本不在契约里** ⇒ ⇒ ⇒ 它**误导不到前端**
+⇒ ⇒ ⇒ ⇒ ⇒ 但它**误导得到下一个读这个文件的人**（与「零调用方 helper 可能是冻结的桩」同族）。
+
+⇒ ⇒ ⇒ 且**码值 `F` 本身没错**（枚举值就是 `"F"`）⇒ ⇒ ⇒ 这是**纯文案错** ⇒ ⇒ ⇒ 零行为影响。
+
+**待办**（三选一 ⇒ ⇒ ⇒ 但**都要先定「死模型留不留」**）：
+① **删死模型**（`EquipListListFilter`）⇒ ⇒ ⇒ 活端点那 7 个手写参数就是唯一真相
+⇒ ⇒ ⇒ **契约零变化**（它压根不在契约里）⇒ ⇒ ⇒ **不用滚 `openapi-baseline.json`**
+⇒ ⇒ ⇒ ⚠️ 删前先 `grep` 全仓（含 `scripts/` 与 `docs/`）确认真的零引用；
+② **让活端点改用它** ⇒ ⇒ ⇒ 契约**变**（参数描述会进 OpenAPI）⇒ ⇒ ⇒ 要滚基线 + 前端类型重生成
+⇒ ⇒ ⇒ ⇒ **代价大** ⇒ ⇒ ⇒ **不划算**；
+③ **只把文案改对**（`F=Frozen` ⇒ `F=Future`）⇒ ⇒ ⇒ 零契约变化
+⇒ ⇒ ⇒ 但**死模型还在** ⇒ ⇒ ⇒ 只是把一个没人读的模型修对 ⇒ ⇒ ⇒ **治标**。
+
+⇒ ⇒ ⇒ **建议 ①**（顺带治「两份真相」）· 若嫌 ① 动得多 ⇒ ⇒ ⇒ **至少 ③**（一行）。
+
+⚠️ **别改枚举值**（那才是破坏性变更）· ⚠️ **别手改 `docs/openapi.json`**（导出产物会滞后 ⇒ 要 regen）。
+
+**归属**：独立小批（一处删除 + 一处文案）。
+

@@ -101,8 +101,22 @@ def build_record_for_update_stmt(model: Any, record_id: Any) -> Select[Any]:
     22 个记录模型**全部单列 PK**（TODO-232 已核）⇒ ⇒ ⇒ 取 `primary_key[0]` 即可
     ⇒ ⇒ ⇒ 且**不依赖具体表名** ⇒ 新记录模型自动适用。
 
+    ⚠️ **复合主键 ⇒ 立刻报错**（TODO-232）—— 此前是 `primary_key[0]`
+    **静默取第 0 列** ⇒ ⇒ ⇒ 复合主键的表会拿 `UUID == 元组` 去比
+    ⇒ ⇒ ⇒ 要么**锁不到行**（`FOR UPDATE` 退化成全表锁）· 要么**类型错**
+    ⇒ ⇒ ⇒ 两种都**不报错** ⇒ ⇒ ⇒ 「锁没生效」没有任何痕迹
+    ⇒ ⇒ ⇒ 现在**响亮失败**（带模型名）⇒ ⇒ ⇒ 引入复合主键的表时
+    一眼看见 ⇒ 而不是「上线后偶发锁不住」。
+
     ⚠️ **仍是语句级**（进语句 / 出语句）⇒ ⇒ ⇒ 访问检查（项目守卫 / 归属校验）
     **必须早于**它 ⇒ ⇒ ⇒ 核心不代劳。
     """
-    pk = model.__mapper__.primary_key[0]
+    pks = model.__mapper__.primary_key
+    if len(pks) != 1:
+        raise ValueError(
+            f"{getattr(model, '__name__', model)} 的主键是 {len(pks)} 列"
+            "（复合主键）⇒ ⇒ ⇒ 行锁构造只支持**单列**主键 ⇒ ⇒ ⇒ "
+            "复合主键的记录型表不能走这条路（否则会静默锁不到行）"
+        )
+    pk = pks[0]
     return apply_row_lock(select(model).where(pk == record_id))

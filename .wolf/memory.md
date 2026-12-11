@@ -6240,3 +6240,45 @@
 | 23:38 | Created docs/solutions/security-issues/users-roles-column-does-not-drive-authorization.md | — | ~662 |
 | 23:40 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-a1.md | — | ~1219 |
 | 00:14 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-a1.md | inline fix | ~36 |
+| 00:25 | Created docs/superpowers/plans/2026-12-11-todo-cleanup-batch-a2.md | — | ~3472 |
+| 00:25 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-a2.md | inline fix | ~13 |
+| 00:37 | Edited pcs-backend/app/api/v1/report_builder.py | 4→8 lines | ~118 |
+| 00:38 | Edited pcs-backend/tests/api/v1/test_report_builder.py | modified test_system_admin_can_poll_another_users_execution() | ~516 |
+| 00:39 | Edited pcs-backend/app/schemas/equip_list.py | removed 21 lines | ~50 |
+| 00:40 | Edited pcs-backend/app/db/locking.py | expanded (+14 lines) | ~241 |
+| 00:40 | Edited pcs-backend/tests/db/test_locking.py | modified test_lock_is_idempotent() | ~594 |
+| 00:40 | Edited pcs-backend/app/services/numbering_service.py | added error handling | ~617 |
+| 00:40 | Edited pcs-backend/tests/services/test_numbering_service.py | modified test_next_value_creates_sequence_if_missing() | ~632 |
+| 00:41 | Created pcs-backend/tests/api/v1/test_numbering_concurrency_pg.py | — | ~2265 |
+| 00:43 | Created pcs-frontend/src/constants/equipmentStatus.json | — | ~20 |
+| 00:43 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | CSS: py | ~162 |
+| 00:43 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | added 1 import(s) | ~85 |
+| 00:43 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | added nullish coalescing | ~94 |
+| 00:44 | Edited pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx | added optional chaining | ~537 |
+| 00:44 | Edited pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx | 10→11 lines | ~136 |
+| 00:44 | Created pcs-backend/tests/architecture/test_equipment_status_vocabulary.py | — | ~612 |
+| 00:45 | Edited spec/PCS-SPEC-P3-SIM SIM 模块 输入.md | 2→2 lines | ~14 |
+| 00:45 | Edited spec/PCS-SPEC-P3-SIM SIM 模块 输入.md | inline fix | ~91 |
+| 00:45 | Edited spec/PCS-SPEC-P3-SIM SIM 模块 输入.md | Temperature() → Temp() | ~66 |
+| 00:45 | Edited spec/PCS-SPEC-P3-SIM SIM 模块 输入.md | expanded (+10 lines) | ~112 |
+| 00:45 | Edited spec/PCS-SPEC-P3-SIM SIM 模块 输入.md | expanded (+22 lines) | ~197 |
+| 00:46 | Edited docs/PCS-UI-SPEC.md | expanded (+7 lines) | ~90 |
+| 00:46 | Edited docs/PCS-UI-SPEC.md | 2→2 lines | ~8 |
+| 00:46 | Edited docs/PCS-UI-SPEC.md | 3→5 lines | ~144 |
+| 00:55 | Created pcs-backend/tests/architecture/test_sim_spec_template_columns.py | — | ~1154 |
+| 00:55 | Edited pcs-backend/tests/architecture/test_sim_spec_template_columns.py | modified _first_tab_line_after() | ~328 |
+| 00:55 | Edited pcs-backend/tests/architecture/test_sim_spec_template_columns.py | _tab_header_after() → _first_tab_line_after() | ~45 |
+| 00:55 | Edited pcs-backend/tests/architecture/test_sim_spec_template_columns.py | inline fix | ~24 |
+| 01:03 | Created docs/solutions/frontend-issues/cross-repo-vocabulary-must-have-one-source.md | — | ~645 |
+| 01:04 | Edited docs/solutions/database-issues/get-or-create-default-row-race-savepoint-reread.md | 2→4 lines | ~50 |
+| 01:14 | Created pcs-backend/tests/api/v1/test_equip_list_query_params.py | — | ~710 |
+| 01:14 | Created pcs-backend/tests/api/v1/test_equip_list_query_params.py | — | ~840 |
+| 01:17 | Edited pcs-backend/app/api/v1/report_builder.py | 2→2 lines | ~34 |
+| 01:31 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a2.md | — | ~1792 |
+| 01:31 | Edited TODOS.md | 1→2 lines | ~37 |
+| 01:31 | Edited TODOS.md | expanded (+31 lines) | ~370 |
+| 01:31 | Edited TODOS.md | 51 → 52 | ~33 |
+| 01:31 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a2.md | inline fix | ~23 |
+| 01:31 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a2.md | 51 → 52 | ~28 |
+| 01:31 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a2.md | 3→3 lines | ~52 |
+| 01:42 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-a2.md | expanded (+27 lines) | ~310 |

@@ -108,6 +108,55 @@ describe('EquipmentListPage — 筛选', () => {
   });
 });
 
+describe('EquipmentListPage — 设备状态词表（TODO-239）', () => {
+  /**
+   * 状态筛选下拉的选项。
+   *
+   * ⚠️ antd Select 的弹层走 portal ⇒ 在 `.ant-select-dropdown` 里找选项。
+   */
+  async function openStatusDropdown(): Promise<HTMLElement> {
+    const box = screen.getByTestId('equipment-filter-status');
+    const selector = box.querySelector('.ant-select-selector') as HTMLElement;
+    fireEvent.mouseDown(selector);
+    await waitFor(() => expect(document.querySelector('.ant-select-dropdown')).toBeTruthy());
+    return document.querySelector('.ant-select-dropdown') as HTMLElement;
+  }
+
+  it('⚠️ 下拉是 **5 个中文标签 + 「全部状态」**（不是 A/B/C/D 短码）', async () => {
+    render(<EquipmentListPage />);
+    const dropdown = await openStatusDropdown();
+    const labels = Array.from(dropdown.querySelectorAll('.ant-select-item')).map(
+      (el) => el.textContent,
+    );
+    expect(labels).toEqual(['全部状态', '新建', '已有', '删除', '修改', '预留']);
+  });
+
+  it('表格「设备状态」列显示**中文标签**（不是短码）', async () => {
+    render(<EquipmentListPage />);
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-testid="equipment-row"]').length).toBe(3);
+    });
+    const row = document.querySelector('[data-tag-number="132-P-101A/B"]');
+    // ⚠️ 只看**状态那一格**（第 10 列，index 9）—— 整行文本里有的是
+    //    位号/型号等短码 ⇒ 拿整行断言「不含 N」会误伤。
+    const statusCell = row?.querySelectorAll('td')[9];
+    expect(statusCell?.textContent).toBe('新建');
+  });
+
+  it('按状态筛选 ⇒ 请求带 `equipment_status`（后端过滤）', async () => {
+    render(<EquipmentListPage />);
+    await waitFor(() => expect(list).toHaveBeenCalled());
+    const dropdown = await openStatusDropdown();
+    const option = within(dropdown).getByText('已有').closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(option);
+    await waitFor(() => {
+      expect(list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ equipment_status: 'E' }),
+      );
+    });
+  });
+});
+
 describe('EquipmentListPage — 「同步」列（ADR-0025 · TODO-014）', () => {
   /**
    * 找某一行的「同步」单元格内容。
