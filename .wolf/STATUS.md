@@ -24,7 +24,10 @@
    ⇒ ⇒ ⇒ **先量偶发率**；要收敛就**收紧触发条件**，**不放宽超时**（那会把 `TODO-251` 的「有界」还回去）。
 5. ⚠️ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人。
    ⚠️ **上线前置第 ⑦ 项**：存量计算结果行的 `atmosphere_source` 回填（幂等）。
-6. ⚠️ **批 S2l / S2m 的 commit 均未 push**（`origin/main` = `ea0e8e34`）⇒ ⇒ ⇒ **push 需另行授权**。
+6. ⭕ **`TODO-259`** —— `.wolf/cerebrum.md` **体积 ≈51k token**（目标 ≤24k ⇒ 欠 ≈27k）
+   ⇒ ⇒ ⇒ 需**专门会话**逐条判「是否仍适用」⇒ 整段归档（**不删**）
+   ⇒ ⇒ ⇒ **不在「落一批」的会话里顺手做**。
+7. ⚠️ **批 S2l / S2m 的 commit 均未 push**（`origin/main` = `ea0e8e34`）⇒ ⇒ ⇒ **push 需另行授权**。
 
 ---
 
@@ -38,7 +41,7 @@
 | **S2m-4 · T4 路线 D（默认 `client` 真跑守卫）** | `tests/conftest.py` ⇒ 包装**真**守卫 + 无权 ⇒ **自动补一条 `UserProject`**（`role=DESIGNER` · `granted_by=None` · **不 commit** · savepoint 内 INSERT）⇒ **已有行（含 revoked）一律不动**（撤销语义保住）· 连带补 `users` 行（`ensure_user_row`）· `projects` 行**仅在 FK 真报错时**补（连带 `workspaces` 行 ⇒ 循环 FK）· 配套 **`no_auto_grant`** opt-out + 规格测试 `test_client_auto_grant.py`（**4 条语义**）· 查询数断言**分两桶**（业务 ≤3/≤5 **不变** · 授权层 ≤6 每请求常数）⇒ ⚠️ 首跑 **257 红** ⇒ 收敛到 **2 例** ⇒ ⇒ ⇒ 远低于「>20 例 ⇒ 拆批」阈值 ⇒ **不拆批** |
 | **S2m-5 · QA** | 车道**逐条**：默认 **7408 passed**（基线 7373 ⇒ **+35**）· pcs_test **103** · PG **56**（**首跑 1 红** ⇒ Redis 抖动 ⇒ 复跑绿 ⇒ 登记 `TODO-280`）· E2E **40** · 视觉 **4** ⇒ 5 条全 EXIT=0 · 闸门 **9 道全 EXIT=0** · 前端 typecheck/lint/vitest 全绿（**139 files / 1227 tests** · 持平）· **变异自证 3 处打红**（新增漏守卫端点 ⇒ 棘轮红 2 例 · 关掉自动补授权 ⇒ 红 1 例 · 删一条豁免 ⇒ 下限棘轮红 2 例）· 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md` |
 | **S2m-6 · 文档** | CHANGELOG 批 S2m 条目 · 台账闭 **TODO-128**（正文搬进 `docs/archives/TODOS-closed.md`）⇒ 已关闭 197 → **198** · 新登记 **`TODO-279`** + **`TODO-280`** ⇒ 开着 55 → **56** · buglog **`bug-2341`**（审计工具盲区 · `818d76e`）**`bug-2342`**（前向棘轮 · `f48d923`）**`bug-2343`**（样式 IDOR · `5666de0`）**`bug-2344`**（宽松测试替身 · `e42fe5f`）· 解法文档 2 份（`audit-tool-blind-spot-router-vars-and-class-methods.md` · `permissive-test-client-hides-guard-defects.md`）· 计划文档状态 **待批准 → 已执行** |
-| **提交（⚠️ 未 push）** | `818d76ea`（工具）· `f48d923e`（棘轮）· `5666de03`（IDOR）· `e42fe5fb`（路线 D）· `53a5de36` / `bd0b41a6` / `1dd2b37d`（文档 + 契约基线）· `HEAD~0`（收尾：台账 TODO-280 + CHANGELOG + STATUS + 计划落地结果）|
+| **提交（⚠️ 未 push）** | `818d76ea`（工具）· `f48d923e`（棘轮）· `5666de03`（IDOR）· `e42fe5fb`（路线 D）· `53a5de36` / `bd0b41a6` / `1dd2b37d`（文档 + 契约基线）· `5cb0548f`（收尾：台账 TODO-280 + CHANGELOG + STATUS + 计划落地结果）· `6139505a`（收尾二：**cerebrum 并入两条教训**（零新条目）+ `TODO-259` 体积上修 + anatomy/memory）|
 
 **更早**：第 104 轮批 S2l = **mock seed id 契约化 + uuid 棘轮 + mock store**（未 push）· 第 103 轮批 S2k = **MerkelPage 存为结果 + 位号重复 409**（已 push）· 第 102 轮批 S2j = **TODO-271 闭** · 第 101 轮批 S2i = **TODO-275 闭** · 第 100 轮批 S2h = **TODO-129 闭** · 第 99 轮批 S2g = **TODO-273** · 第 98 轮批 S2f = **TODO-272** · 第 97 轮批 S2e · 第 96 轮批 S2d · 第 95 轮批 S2c · 第 94 轮批 S2b · 第 93 轮批 S2 · 第 92 批 S1 · 第 91 批 R = **TODO-270** · 第 90 批 Q = **TODO-269** · 第 89 批 P · 第 88 批 O · 第 87 批 N · 第 86 批 M · 第 85 批 L · 第 84 批 K · 第 83 批 J · 第 82 批 I · 第 81 批 H · 第 80 批 G · 第 79 批 F · 第 78 批 E · 第 77 批 D · 第 76 批 C · 第 75 批 B · 批 A = **014**。
 
@@ -46,7 +49,7 @@
 
 ## Context
 
-- 分支 `main` · 上游 `origin/main` = **`ea0e8e34`**（批 S2k docs）⇒ ⇒ ⇒ **待 push = 10**（批 S2l 的 2 个 + 批 S2m 的 8 个）。
+- 分支 `main` · 上游 `origin/main` = **`ea0e8e34`**（批 S2k docs）⇒ ⇒ ⇒ **待 push = 11**（批 S2l 的 2 个 + 批 S2m 的 9 个）。
 - ⚠️ `uv run pytest` **必须在 `pcs-backend/` 下跑**（仓库根 ⇒ conda py3.13 ⇒ `INTERNALERROR`）；`check_openapi_payload_coverage.py` 同理（它 `import app`）⇒ ⚠️ 那个脚本**退出码恒 0** ⇒ 别用退出码判它成功；`check_migration_idempotency.py` 在 **`pcs-backend/scripts/`**（不在仓库根）；`scan_image_vulns.py` / `check_sast.py` 在**仓库根** `scripts/`；**`alembic` 走 `uv run python`**。
 - ⚠️ **后台跑测试要 `dangerouslyDisableSandbox: true`** ⇒ 否则**进程被沙箱杀掉**（输出 0 字节、看着像没跑）⇒ ⇒ ⇒ 后台跑长车道（默认车道 ≈20 分钟）必须带这个参数。
 - ⚠️ **跑任何一条车道时不要并发别的 CPU 任务**（批 S2j 实踩**两次假红**：并发 3 个 pytest ⇒ PG 车道 ws 接收超时；并发前端 vitest ⇒ 默认车道 `test_export_perf_budget` 超预算）⇒ ⇒ ⇒ **失败的是墙钟型断言 ⇒ 先怀疑争用**；**值型断言 ⇒ 那是真缺陷** ⇒ ⇒ ⇒ **假红必须独占复跑**才能下结论。
@@ -69,3 +72,4 @@
 - ⚠️ **ajv 的 `format` 要自己注册**（批 S2l）⇒ v8 core **静默忽略**未注册的 format ⇒ ⇒ ⇒ 契约里的 `format: uuid` **零约束力** ⇒ ⇒ ⇒ **任何新端点接进 ajv 校验 ⇒ 顺手确认 format 已注册**。
 - ⚠️ **契约外的字段改名/改类型 ⇒ 页面会哑掉**（批 S2l：`verified_by` / `author_id` ⇒ uuid ⇒ 页面不再显示人名）⇒ ⇒ ⇒ **契约优先**（CLAUDE.md）⇒ ⇒ ⇒ 想保人名 ⇒ **改契约**（加 `username`）⇒ 那是另一件事。
 - ⚠️ 规则类知识（Do-Not-Repeat）都在 `.wolf/cerebrum.md` ⇒ 按主题查，**别通读**（⚠️ 已超体积目标 ⇒ 见 TODO-259）。
+- ⚠️ **cerebrum 加新条目前先在同主题取代/归档一条旧的** ⇒ ⇒ ⇒ 批 S2m 起**新教训一律并进已有条目**（**零新条目**）⇒ ⇒ ⇒ 正文只留**判据**，细节指 `docs/solutions/`。
