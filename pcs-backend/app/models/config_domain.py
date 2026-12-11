@@ -214,9 +214,10 @@ class ProjectTemplate(TimestampMixin, Base):
     # ⚠️ ⇒ ⇒ ⇒ `customer_approval` / `signature_matrix` / `version_sequence` /
     # ⚠️ ⇒ ⇒ ⇒ `reversal_role` ⇒ ⇒ ⇒ **对不上**（⇒ ⇒ ⇒ 正好证明这些旧名**没在用**）。
     # ⚠️ **改注释 = 改 schema** ⇒ ⇒ ⇒ 要写迁移 ⇒ ⇒ ⇒ **不划算**
-    # ⚠️ ⇒ ⇒ ⇒ ⇒ 所以这里**只注明漂移**（TODO-091）⇒ ⇒ ⇒ 改 schema 留给迁移批。
-    # ⚠️ 另：`record_approval` 这个字段**已无消费方**（R-17 裁决把「记录侧多级
-    # ⚠️ 批准链」的定义源改成**项目绑定的签署矩阵**）⇒ ⇒ ⇒ 删它 = 破坏契约 ⇒ ⇒ ⇒ 交人裁。
+    # ⚠️ ⇒ ⇒ ⇒ ⇒ 所以这里**只注明漂移**（TODO-283）⇒ ⇒ ⇒ 改 schema 留给迁移批。
+    # ⚠️ 另：`record_approval` 这个字段**已有消费方**（`project_template_service.py:268`
+    # ⚠️ `_apply_record_approval` ⇒ `:471` 读 `cfg.record_approval.steps` 派生 RECORD 矩阵）
+    # ⚠️ ⇒ ⇒ ⇒ 与 R-17 裁决（批准链定义源 = 项目绑定的签署矩阵）**一致** ⇒ ⇒ ⇒ **删不得**。
     default_config_json: Mapped[dict] = mapped_column(
         JSONB,
         comment=(
