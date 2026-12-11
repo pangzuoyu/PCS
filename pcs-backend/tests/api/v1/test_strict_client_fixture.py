@@ -8,11 +8,16 @@
 
 ⇒ 本文件把「两套 client 的差别」**钉成事实**：
 
-- `strict_client` ⇒ 无授权行 ⇒ **404**（守卫真跑了）
-- `client` ⇒ 无授权行 ⇒ **200**（守卫被 mock 掉了）
+- `strict_client` ⇒ 无授权行 ⇒ **404**（守卫真跑了，且**不补**授权）
+- `client` ⇒ 无授权行 ⇒ **200**（守卫**也**真跑了，但 D **自动补了**授权行）
 
-⚠️ **第二条是故意记录一个「缺陷」的**（旧 client 测不到守卫缺陷）—— **别删**。
-它存在的意义是：让后人**知道**默认 client 不严格，从而**主动**选 `strict_client`。
+⚠️ **第二条是故意记录「默认 client 是宽松的」**—— **别删**。
+⚠️ **批 S2m · T4 之后语义变了**（路线 D · TODO-128 收尾半）：
+默认 `client` **不再 mock 守卫**（守卫真跑）⇒ ⇒ ⇒ 它是「**无权 ⇒ 自动补
+授权 ⇒ 200**」⇒ ⇒ ⇒ **不是**「绕过守卫」⇒ ⇒ ⇒ 差别从「守卫有没有跑」
+变成了「**补不补授权**」。
+⇒ ⇒ ⇒ 它的意义**不变**（让人知道默认 client **测不出越权**）⇒ ⇒ ⇒
+断言「无权 ⇒ 404」的用例**必须**用 `strict_client`（或 `no_auto_grant`）。
 """
 
 from __future__ import annotations
@@ -97,12 +102,18 @@ async def test_strict_client_allows_a_user_with_project_grant(
     assert r.status_code == 200, r.text
 
 
-async def test_legacy_client_bypasses_the_guard(
+async def test_default_client_auto_grants_instead_of_bypassing_the_guard(
     client, db_session, designer_headers
 ):
-    """⚠️ 旧 `client` 把守卫 mock 成永远 True ⇒ 同条件下 **200**。
+    """⚠️ 默认 `client` ⇒ 同条件下 **200**。
 
-    这条测试是**故意**记录一个缺陷（守卫缺陷用默认 client 测不出来）—— **别删**。
+    ⚠️ **批 S2m · T4 之后语义变了**：默认 `client` **不再**把守卫 mock 成
+    永远 True ⇒ ⇒ ⇒ 守卫**真跑**了 ⇒ ⇒ ⇒ 它是「无权 ⇒ **自动补一条授权行**
+    ⇒ 200」⇒ ⇒ ⇒ **不是**「绕过守卫」。
+
+    ⇒ ⇒ ⇒ 这条测试仍然**故意**记录「默认 client **宽松**」这个事实 ——
+    **别删** ⇒ ⇒ ⇒ 它的意义是：让人知道**默认 client 测不出越权**
+    ⇒ ⇒ ⇒ 断言「无权 ⇒ 404」必须用 `strict_client`（或 `no_auto_grant`）。
     """
     project_id = await _make_project(db_session)
 
@@ -116,7 +127,8 @@ async def test_strict_client_stays_strict_even_when_the_legacy_client_is_request
     client, strict_client, db_session, designer_headers
 ):
     """⚠️ **同一个测试里既请求 `client` 又请求 `strict_client`** ⇒
-    `client` 的 monkeypatch 会让守卫被 mock 掉 ⇒ `strict_client` 仍必须**严格**。
+    `client` 的 monkeypatch 会**替换守卫**（批 S2m · T4 之后是「自动补授权」
+    包装器，之前是「mock 成永远 True」）⇒ `strict_client` 仍必须**严格**。
 
     这是「守卫测试假绿」的**头号来源** ⇒ 所以 `strict_client` 在**每次请求前**
     把守卫还原成真身 ⇒ 无论 fixture 的建立顺序如何。

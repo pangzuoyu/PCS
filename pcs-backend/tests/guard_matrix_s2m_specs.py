@@ -27,7 +27,7 @@
 
 | 端点 | 守卫抛的形状 | 码 |
 |---|---|---|
-| `GET /styles/{id}` | `PcsError(code=…)`（守卫照抄端点的文案 ⇒ 逐字同形）| `REPORT_STYLE_NOT_FOUND` |
+| `GET /styles/{id}` | `PcsError(code=…)`（照抄端点文案 ⇒ 逐字同形） | `REPORT_STYLE_NOT_FOUND` |
 | `POST /styles/{id}/revise` | `StylePermissionError` ⇒ `PcsError` | `REPORT_STYLE_PERMISSION` |
 | `POST /styles/{id}/activate` | 同上 | `REPORT_STYLE_PERMISSION` |
 

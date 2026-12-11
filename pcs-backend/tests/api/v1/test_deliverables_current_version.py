@@ -230,6 +230,12 @@ class TestCurrentVersionIdOverHttp:
 
         ⇒ 但**必须**单独断言它是 **恰好 1 次**（不是 0、不是 N 次）⇒
         「每请求一次」这个性质本身被钉住（将来有人把它挪进循环里 ⇒ 这里红）。
+
+        ⚠️ **批 S2m · T4（默认 `client` 跑真守卫）后又多了 3 条**：
+        守卫查 `user_projects`（真身）+ 自动补授权时查 `users` 行 ⇒
+        ⇒ ⇒ 它们**同样是「每请求常数」**（不随 100 行增长）⇒ ⇒ ⇒ **同样不进**
+        业务预算 ⇒ ⇒ ⇒ 但**必须**单独钉住「授权层查询不随行数增长」
+        ⇒ ⇒ ⇒ 否则「授权层 N+1」这个洞又没人拦。
         """
         matrix = await _make_matrix(db_session)
         for i in range(100):
@@ -266,17 +272,27 @@ class TestCurrentVersionIdOverHttp:
         )
         # ⚠️ P9B-4 T0-B：actor 层判账号状态 ⇒ 每请求**一次** users.status 查询。
         #    它是**常量**（不随行数增长）⇒ 不计入下面的预算，但必须恰好 1 次。
-        is_status_query = [
-            "users" in s and "status" in s for s in selects
+        #    ⚠️ **精确匹配**（`SELECT users.status` 整段）—— 用「列里含 status」
+        #    判会把 ORM 的**整行**取 users 查询（列里有 `users.status`）也算进去
+        #    ⇒ ⇒ ⇒ 批 S2m · T4 的自动补授权（要取 users 行）会把它误判成 2 次。
+        status_queries = [s for s in selects if "SELECT users.status" in s]
+        assert len(status_queries) == 1, (
+            f"users.status 被查 {len(status_queries)} 次（应为每请求恰好 1 次）：\n"
+            + "\n".join(status_queries)
+        )
+        # ⚠️ **授权层**查询（守卫查 user_projects + 补授权取 users 行）
+        #    ⇒ 它是**每请求常数**（不随 100 行增长）⇒ ⇒ ⇒ 不进业务预算
+        #    ⇒ ⇒ ⇒ 但**必须**钉住「不随行数增长」（否则授权层 N+1 没人拦）。
+        auth_selects = [
+            s for s in selects
+            if "FROM users" in s or "FROM user_projects" in s
         ]
-        assert sum(is_status_query) == 1, (
-            f"users.status 被查 {sum(is_status_query)} 次（应为每请求恰好 1 次）：\n"
-            + "\n".join(
-                s for s, hit in zip(selects, is_status_query, strict=True) if hit
-            )
+        assert len(auth_selects) <= 6, (
+            f"授权层查询 {len(auth_selects)} 条 ⇒ 授权层 N+1（应随行数不变）：\n"
+            + "\n".join(auth_selects)
         )
         business_selects = [
-            s for s, hit in zip(selects, is_status_query, strict=True) if not hit
+            s for s in selects if s not in auth_selects and s not in status_queries
         ]
         assert len(business_selects) <= 3, (
             f"查询数 {len(business_selects)} > 3 ⇒ N+1：\n" + "\n".join(business_selects)

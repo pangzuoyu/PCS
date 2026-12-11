@@ -31,6 +31,7 @@ import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine, event, select
 from sqlalchemy.dialects.sqlite.base import SQLiteDDLCompiler, SQLiteTypeCompiler
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.schema import ColumnDefault
 
@@ -269,23 +270,52 @@ async def workspace(db_session, workspace_id, project_id):
 
 
 @pytest_asyncio.fixture
-async def client(db_engine, monkeypatch) -> AsyncIterator[AsyncClient]:
+async def client(db_engine, monkeypatch, request) -> AsyncIterator[AsyncClient]:
     """注入 in-memory session 的 httpx async client.
 
-    BLOCKER-3 测试 override: 自动 bypass UserProject guard
-    (mock check_user_project_access → True). 测试不验证 ACL 行为
-    (那是 test_user_project_service.py 的职责). 仅 client fixture
-    影响 — service-only 测试不受影响.
+    ## ⚠️ **批 S2m · T4 · TODO-128 收尾半**（路线 D）
+
+    此前：把项目守卫 mock 成**永远 True** ⇒ ⇒ ⇒ 「端点缺项目守卫」这类缺陷
+    **一个都测不出来**（守卫断言写在它上面 = **恒绿**）。
+
+    现在：**真跑**守卫 ⇒ ⇒ ⇒ 无权 ⇒ ⇒ ⇒ **404**（守卫语义**真的**被测了）；
+    ⇒ ⇒ ⇒ 为了不让「本来就没授权」的用例**集体变红** ⇒ ⇒ ⇒
+    **无权时自动补一条授权行**（+ 连带补缺失的 `users` / `projects` 父行）。
+
+    ⚠️ **守卫语义类用例必须 opt-out**（请求 `no_auto_grant` fixture）
+    ⇒ ⇒ ⇒ 否则「无权 ⇒ 404」会被自动补授权变成 **200** ⇒ ⇒ ⇒ **假绿**。
+
+    ⚠️ **绝不改 `app/`** —— `strict_client` 的「还原真身」还原回来的
+    就是**本仓库的守卫** ⇒ ⇒ ⇒ 改了 `app/` ⇒ ⇒ ⇒ 那 245 条 strict 断言全假绿。
     """
     from app.services import user_project_service
 
-    async def _mock_check(*_args, **_kwargs):
-        return True
+    #: **opt-out**：本用例**不要**自动补授权 ⇒ ⇒ ⇒ 守卫真跑 ⇒ 无权即 404。
+    auto_grant = "no_auto_grant" not in request.node.fixturenames
+    real_check = _ORIGINAL_CHECK_ACCESS.__get__(None, UserProjectService)
+
+    async def _guarded_check(session, *, user_id, project_id, required_role=None):
+        """**真身**守卫 ⇒ 无权 ⇒ ⇒ ⇒ **自动补授权** ⇒ ⇒ ⇒ 补完返回 True。
+
+        ⚠️ `required_role` **不为 None 时不补** —— 补出来的行角色未必对得上
+        ⇒ ⇒ ⇒ 那是**假授权** ⇒ ⇒ ⇒ 不如老实拒绝（返回 False）。
+        """
+        ok = await real_check(
+            session,
+            user_id=user_id,
+            project_id=project_id,
+            required_role=required_role,
+        )
+        if ok or not auto_grant or required_role is not None:
+            return ok
+        return await _auto_grant_project_access(
+            session, user_id=user_id, project_id=project_id
+        )
 
     monkeypatch.setattr(
         user_project_service.UserProjectService,
         "check_user_project_access",
-        _mock_check,
+        _guarded_check,
     )
 
     factory = async_sessionmaker(db_engine, expire_on_commit=False)
@@ -521,6 +551,145 @@ STRICT_CLIENT_TEST_MIN = 239
 #: `UserProjectService.check_user_project_access` 换成「永远 True」的 mock ⇒
 #: 运行时再取就取到**假身**了 ⇒ 还原不回去。
 _ORIGINAL_CHECK_ACCESS = UserProjectService.__dict__["check_user_project_access"]
+
+#: **自动补授权**时写进 `role_in_project` 的角色 —— 固定 `DESIGNER`。
+#:
+#: ⚠️ **绝不用 `PROJECT_LEAD`**：签署矩阵端点要求项目内角色 == `PROJECT_LEAD`
+#: ⇒ ⇒ ⇒ 补成 PROJECT_LEAD ⇒ ⇒ ⇒ 那些「无权 ⇒ 403」的断言会**假绿**。
+#:
+#: ⚠️ 也不能用 `PROJECT_LEAD` 之外的**高权限**角色 —— `required_role` 在生产
+#: 调用点**全仓都不传**（恒 None）⇒ ⇒ ⇒ 补什么角色都不影响「有没有权」。
+_AUTO_GRANT_ROLE = "DESIGNER"
+
+
+async def _auto_grant_project_access(
+    session,  # noqa: ANN001
+    *,
+    user_id: uuid.UUID,
+    project_id: uuid.UUID,
+) -> bool:
+    """给 `(user_id, project_id)` **补一条**授权行 ⇒ ⇒ ⇒ 补完返回 True。
+
+    ## ⚠️ **为什么不用 `grant_project_access`**（`user_project_service.py:56-129`）
+
+    那个函数会 —— ① **复活 revoked 行**（:92-99）⇒ ⇒ ⇒ 「撤销后不再可见」
+    的语义被毁；② **覆盖既有 role**；③ **每次 `commit()`** ⇒ ⇒ ⇒ 在测试车道里
+    会**连带提交测试 session 的 pending 状态**（StaticPool ⇒ 同一个连接）。
+    ⇒ ⇒ ⇒ 这里**直接 INSERT**、`granted_by=None`、**不 commit**。
+
+    ## ⚠️ **为什么必须连带补 `users` 行**
+
+    `user_projects.user_id` 是 **NOT NULL FK → `users.user_id`** ⇒ ⇒ ⇒
+    **PostgreSQL 强制、SQLite 单测默认不强制** ⇒ ⇒ ⇒ 缺父行 ⇒ ⇒ ⇒
+    「本地绿 / PG 炸」⇒ ⇒ ⇒ 补 `users` 行是**硬要求**。
+
+    ⚠️ **`projects` 行**（`user_projects.project_id` 的另一个 FK 父行）
+    ⇒ ⇒ ⇒ **不补** —— 见下面那句注释。
+
+    ## ⚠️ **已有行（含 revoked）⇒ 一律不动**
+
+    ⇒ ⇒ ⇒ D 只补「**完全无行**」的情形 ⇒ ⇒ ⇒ 撤销语义（`revoked_at`）保住。
+    """
+    from app.models.project import UserProject
+    from app.services.user_project_service import ensure_user_row
+
+    existing = (
+        await session.execute(
+            select(UserProject).where(
+                UserProject.user_id == user_id,
+                UserProject.project_id == project_id,
+            )
+        )
+    ).scalar_one_or_none()
+    if existing is not None:
+        # ⚠️ 已有行（**含 revoked**）⇒ ⇒ ⇒ 不动它 ⇒ ⇒ ⇒ 撤销语义保住
+        return False
+
+    # ⚠️ `users` 行（FK 父行）—— 冲突时**不补**（⇒ ⇒ ⇒ 守卫照旧拒绝）
+    try:
+        await ensure_user_row(session, user_id=user_id, username=str(user_id))
+    except Exception:  # noqa: BLE001 —— 遗留账号冲突（USER_ID_CONFLICT）
+        # ⚠️ `ensure_user_row` 在「username 已被别人占着」时抛 409
+        # ⇒ ⇒ ⇒ 那说明这个身份**没法安全授权**⇒ ⇒ ⇒ 不补 ⇒ ⇒ ⇒ 守卫照旧拒绝
+        # ⇒ ⇒ ⇒ （不静默吞：这里**明确**返回「不补」⇒ ⇒ ⇒ 请求得到 404）
+        return False
+
+    record = UserProject(
+        user_id=user_id,
+        project_id=project_id,
+        role_in_project=_AUTO_GRANT_ROLE,
+        granted_by=None,
+    )
+    try:
+        # ⚠️ **savepoint 之内**（配方同 `grant_project_access`）⇒ ⇒ ⇒
+        # FK 报错**不会**中止整个事务 ⇒ ⇒ ⇒ 调用方还能继续。
+        async with session.begin_nested():
+            session.add(record)
+            await session.flush()
+    except IntegrityError:
+        # ⚠️ **FK 父行缺失**（PostgreSQL **强制**、SQLite 单测**不强制**）
+        # ⇒ ⇒ ⇒ 补 `projects` 行（连带 `workspaces` 行）再试一次。
+        # ⚠️ **为什么 SQLite 上不补**：`projects` 行**存在** ⇒ ⇒ ⇒ 端点的
+        # 「项目不存在 ⇒ 404」判定就**不成立**了 ⇒ ⇒ ⇒ 「未知项目 ⇒ 404」
+        # 那类用例**语义被改**（实测 2026-12-11 · 批 S2m · T4 ⇒ 257 红）。
+        # ⇒ ⇒ ⇒ **只有 FK 真报错时**才补 ⇒ ⇒ ⇒ SQLite 车道行为不变。
+        await _ensure_project_row(session, project_id=project_id)
+        async with session.begin_nested():
+            session.add(record)
+            await session.flush()
+    return True
+
+
+async def _ensure_project_row(session, *, project_id: uuid.UUID) -> None:
+    """补一条**最小** `projects` 行（+ 它的 `workspaces` 行）。
+
+    ⚠️ **为什么需要 `workspaces` 行**：`projects.workspace_id` 是 **NOT NULL**
+    ⇒ ⇒ ⇒ 而 `workspaces.project_id → projects.project_id` 又是 FK
+    ⇒ ⇒ ⇒ **循环** ⇒ ⇒ ⇒ 插入顺序必须是：工作区（`project_id=NULL`）
+    → 项目（`workspace_id=工作区`）→ 回填 `workspaces.project_id`。
+    """
+    from app.models.project import Project, Workspace
+
+    if await session.get(Project, project_id) is not None:
+        return
+    ws = Workspace(
+        workspace_id=uuid.uuid4(),
+        workspace_type="FORMAL",
+        name=f"auto-grant-{project_id.hex[:8]}",
+        status="ACTIVE",
+        project_id=None,
+    )
+    session.add(ws)
+    await session.flush()
+    session.add(
+        Project(
+            project_id=project_id,
+            project_no=f"T-{project_id.hex[:12]}",
+            project_name="Auto Grant Project",
+            owner_company="PCS",
+            location="test",
+            project_type="test",
+            design_phase="BASIC",
+            unit_system="SI",
+            status="ACTIVE",
+            workspace_id=ws.workspace_id,
+        )
+    )
+    await session.flush()
+    ws.project_id = project_id
+    await session.flush()
+
+
+@pytest.fixture
+def no_auto_grant() -> None:
+    """**opt-out**：本用例**不要**自动补授权 ⇒ ⇒ ⇒ 守卫真跑 ⇒ 无权即 404。
+
+    ⚠️ **谁该用它**：断言的正是「无权 ⇒ 404 / 403」的**守卫语义**用例
+    ⇒ ⇒ ⇒ 自动补授权会把它们变成**恒绿**（假绿）。
+    ⚠️ 也用于「查询数断言」「users 表不变式」「可见性隔离」类用例
+    ⇒ ⇒ ⇒ 自动补的行会**污染**它们要断言的东西。
+    """
+    return None
 
 
 def _restore_real_project_guard() -> None:
