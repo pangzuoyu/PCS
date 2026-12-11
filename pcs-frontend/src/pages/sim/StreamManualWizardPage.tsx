@@ -28,7 +28,6 @@ import { Alert, Button, Input, InputNumber, Select, Space, Steps, Table, Typogra
 
 import { streamApi, type StatePointPayload, type StreamCreatePayload } from '../../api/stream';
 import { describePcsError } from '../../api/errors';
-import { PROJECT_ID } from '../../constants/env';
 import {
   STREAM_CASE_TYPE_LABEL,
   STREAM_PHASE_LABEL,
@@ -36,8 +35,14 @@ import {
 } from '../../types/stream';
 
 interface Props {
-  /** 项目 id（默认取环境常量）。 */
-  projectId?: string;
+  /**
+   * 项目 id（**必填**）。
+   *
+   * ⚠️ 此前是 `projectId = PROJECT_ID` 兜底 ⇒ ⇒ ⇒ 页面**自己猜**项目
+   * ⇒ ⇒ ⇒ 真后端下 404（TODO-167）⇒ ⇒ ⇒ 现由路由层 `useProjectScope()`
+   * 提供**真** id ⇒ ⇒ ⇒ 页面不再兜底。
+   */
+  projectId: string;
 }
 
 const STEPS = [
@@ -94,7 +99,7 @@ function compositionTotal(rows: CompositionRow[]): number {
   return rows.reduce((acc, r) => acc + (Number.isFinite(r.moleFraction) ? r.moleFraction : 0), 0);
 }
 
-export function StreamManualWizardPage({ projectId = PROJECT_ID }: Props): JSX.Element {
+export function StreamManualWizardPage({ projectId }: Props): JSX.Element {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
 

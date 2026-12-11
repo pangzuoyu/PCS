@@ -23,7 +23,8 @@ import type { components } from '../../../src/types/api';
 
 type ValidateStreamResponse = components['schemas']['ValidateStreamResponse'];
 
-const PROJECT_ID = '00000000-0000-0000-0000-000000000001';
+/** 显式项目 id（**不是**占位 id —— TODO-167：页面不再兜底占位）。 */
+const PROJECT_ID = '11111111-1111-1111-1111-111111111111';
 
 let validateCalls = 0;
 let createCalls = 0;

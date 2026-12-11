@@ -48,7 +48,7 @@
 | `TODO-109` | 🟡 | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 |
 | `TODO-110` | 🟡 | `CreateStreamRequest.payload` 与 state-points body 是**裸 object** ⇒ 前端拿不到具名类型 |
 | `TODO-111` | 🟡 | 物流详情三个端点的响应是**裸 dict / 裸 object 数组** ⇒ 前端手写本地类型 |
-| `TODO-234` | 🟢 | `app/db` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 |
+| `TODO-234` | 🟡 | `app/db` **已进** `LAYERS`（段二 T6）⇒ ⇒ ⇒ 剩 `schemas` / `workers` 仍不受管 |
 | `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
 | `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
 | `TODO-237` | 🟡 | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 |
@@ -66,7 +66,7 @@
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
 | `TODO-150` | 🟡 | AI 端点的权限模型待定（现在任何已认证用户都能调，但一律 501） |
 | `TODO-155` | 🟡 | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） |
-| `TODO-167` | 🟡 | 前端还有别处把**占位常量**当真项目 id 用 |
+| `TODO-167` | 🟡 | `routeWrappers` 3 处**已清**（段二 T7）⇒ ⇒ ⇒ 余 12 页面 + `src/mocks/` 仍用**占位常量**当真项目 id |
 | `TODO-192` | 🟠 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批） |
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
 | `TODO-219` | 🟠 | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 |
@@ -826,6 +826,19 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
 ⇒ ⇒ ⇒ ⇒ 需要先核 `app/db/session.py` 现有的 import 面（它已经 import `core`）
 ⇒ ⇒ ⇒ ⚠️ 别一次性加太多层 ⇒ ⇒ ⇒ ⇒ 先加 `db` 一层即可。
 
+⚠️ **2026-12-12 复核 —— `db` 已进 `LAYERS`（批 A2 段二 · T6）**：
+- `LAYERS = ("api", "services", "models", "db", "core")` ⇒ ⇒ ⇒ 新增
+  `test_db_does_not_import_upper_layers`（`db` 只许依赖 `core`）⇒ ⇒ ⇒
+  实测 `app/db` 4 个文件只 import `app.core` ⇒ ⇒ ⇒ 今天满足；
+- ⚠️ **原建议里的「`core → db` 禁止」是错的** ⇒ ⇒ ⇒ `core/errors.py` 在
+  **函数体内**懒导入 `app.db.session`（建会话以回滚 / 关闭）⇒ ⇒ ⇒
+  **`core ↔ db` 是真双向依赖** ⇒ ⇒ ⇒ 禁掉它 = 要么改坏破循环手法、要么复制
+  `PcsError` ⇒ ⇒ ⇒ 处置是**显式 allowlist**（`_ALLOWED_CORE_CROSS_LAYER`
+  含 `db`）+ 写明原因（与既有的 `core → services` 同一口径）
+  ⇒ ⇒ ⇒ 见 `docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md`；
+- ⇒ ⇒ ⇒ **`schemas` / `workers` 仍不在 `LAYERS`**（本批只加 `db` 一层）
+  ⇒ ⇒ ⇒ **本条保留**（🟢 → 🟡）。
+
 ## TODO-235: 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 🟠
 
 **证据**（2026-12-06 · 第 74 轮 QA 清理批实测）：
@@ -1567,6 +1580,21 @@ job 被 ARQ 当场判死），这两条断言**照样绿**。
 **何时做**：**现在**（不再等 TODO-159）
 
 **归属**：P10-F（F2-T2 的延伸）· ⚠️ **原「与 TODO-159 绑定」已失效**
+
+⚠️ **2026-12-12 复核 —— `routeWrappers` 那 3 处已清（批 A2 段二 · T7）**：
+
+- `routeWrappers.tsx` 引入 `ProjectScopeGate`（形状照 `PipeLineListRoute`）
+  ⇒ ⇒ ⇒ 三个路由（`StreamListRoute` · `StreamManualWizardRoute` ·
+  `PsvStandardProfileRoute`）改为走 `useProjectScope()` 拿**真** id
+  ⇒ ⇒ ⇒ **拿不到作用域就不发请求**（`*‑scope-error` / `*-scope-loading`）
+  ⇒ ⇒ ⇒ **零占位兜底**；
+- ⚠️ **同批**把两个页面的 props 从 `projectId = PROJECT_ID`（兜底）改成
+  **必填** `projectId: string` ⇒ ⇒ ⇒ 只改路由不改 props ⇒ ⇒ ⇒ 页面里仍留着
+  静默回退 ⇒ ⇒ ⇒ **必须同批**；
+- 计数（口径 = 裸 `PROJECT_ID` 出现次数）⇒ ⇒ ⇒ **79 → 73 处**
+  （其中 **2 处**是本次新增的**注释提及** ⇒ ⇒ ⇒ **代码引用 79 → 71**）；
+- ⇒ ⇒ ⇒ **余 12 个页面文件 + `src/mocks/` 仍用占位 id**
+  ⇒ ⇒ ⇒ **本条保留**（🟡）⇒ ⇒ ⇒ 逐页换法见上面的「建议改法」。
 
 ---
 

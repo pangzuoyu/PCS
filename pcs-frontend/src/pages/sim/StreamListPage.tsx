@@ -36,7 +36,6 @@ import { streamApi, type StreamListFilters } from '../../api/stream';
 import { useStreamBatchSubmit } from './hooks/useStreamBatchSubmit';
 import { describePcsError } from '../../api/errors';
 import { downloadCsv, toCsv } from '../../lib/csv';
-import { PROJECT_ID } from '../../constants/env';
 import {
   STREAM_CASE_TYPE_LABEL,
   STREAM_PHASE_LABEL,
@@ -48,11 +47,17 @@ import {
 } from '../../types/stream';
 
 interface Props {
-  /** 项目 id（默认取环境常量，与其它页面同口径）。 */
-  projectId?: string;
+  /**
+   * 项目 id（**必填**）。
+   *
+   * ⚠️ 此前是 `projectId = PROJECT_ID` 兜底 ⇒ ⇒ ⇒ 页面**自己猜**项目
+   * ⇒ ⇒ ⇒ 真后端下 404（TODO-167）⇒ ⇒ ⇒ 现由路由层 `useProjectScope()`
+   * 提供**真** id ⇒ ⇒ ⇒ 页面不再兜底。
+   */
+  projectId: string;
 }
 
-export function StreamListPage({ projectId = PROJECT_ID }: Props): JSX.Element {
+export function StreamListPage({ projectId }: Props): JSX.Element {
   const navigate = useNavigate();
   const [streams, setStreams] = useState<Stream[]>([]);
   const [filters, setFilters] = useState<StreamListFilters>({});

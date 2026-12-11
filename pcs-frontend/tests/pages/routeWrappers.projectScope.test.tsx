@@ -18,8 +18,16 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 
-import { PipeLineListRoute, PmsRoute, BeddRoute } from '../../src/pages/routeWrappers';
+import {
+  PipeLineListRoute,
+  PmsRoute,
+  BeddRoute,
+  StreamListRoute,
+  StreamManualWizardRoute,
+  PsvStandardProfileRoute,
+} from '../../src/pages/routeWrappers';
 import { PLACEHOLDER_PROJECT_ID } from '../../src/constants/env';
 import { api } from '../../src/api/client';
 import { useProjectScopeStore } from '../../src/store/projectScope';
@@ -29,7 +37,27 @@ vi.mock('../../src/api/client', () => ({
   handleSessionOver: vi.fn(),
 }));
 
+/**
+ * ⚠️ **向导页**改成**必填** `projectId` ⇒ ⇒ ⇒ 它自己不再兜底占位
+ * ⇒ ⇒ ⇒ 「路由传了哪个 id」**只能**从 props 看 ⇒ ⇒ ⇒ 这里换成桩组件，
+ * 把 props 记下来（页面本身另有测试文件覆盖）。
+ */
+const { wizardProps } = vi.hoisted(() => ({
+  wizardProps: [] as { projectId?: string }[],
+}));
+vi.mock('../../src/pages/sim/StreamManualWizardPage', () => ({
+  StreamManualWizardPage: (props: { projectId?: string }) => {
+    wizardProps.push(props);
+    return <div data-testid="wizard-page-stub" />;
+  },
+}));
+
 const get = vi.mocked(api.get);
+
+/** `api.get` 被调用过的所有 URL（第一个参数）。 */
+function getUrls(): string[] {
+  return get.mock.calls.map((c) => String(c[0]));
+}
 
 /** `useFetch` 用的全局 `fetch` 桩（记录调用过的 URL）。 */
 let fetched: string[] = [];
@@ -58,6 +86,7 @@ let workspaces: unknown[] = [];
 
 beforeEach(() => {
   get.mockReset();
+  wizardProps.length = 0;
   // ⚠️ **store 是模块级的**（P10-H · T1）⇒ ⇒ 用例之间必须清干净
   //    ⇒ 否则上一个用例加载出来的项目作用域会**漏进**下一个用例。
   useProjectScopeStore.getState().reset();
@@ -87,6 +116,14 @@ beforeEach(() => {
     }
     if (url === '/projects/proj-real/bedd') {
       return Promise.resolve({ data: { project_id: 'proj-real', document: {}, updated_at: null } } as never);
+    }
+    // 物流列表页（`streamApi.list`）
+    if (url === '/projects/proj-real/streams') {
+      return Promise.resolve({ data: [] } as never);
+    }
+    // PSV 项目标准配置页（`psvApi.getStandardProfile`）
+    if (url === '/projects/proj-real/psv/standard-profile') {
+      return Promise.resolve({ data: null } as never);
     }
     // `GET /projects/{id}` ⇒ ⇒ 项目名
     const id = url.replace('/projects/', '');
@@ -131,6 +168,69 @@ describe('PipeLineListRoute — 用**真** project id (P10-C · T2)', () => {
       expect(screen.getByTestId('pipe-line-list-scope-error')).toBeTruthy(),
     );
     expect(fetched).toEqual([]);
+  });
+});
+
+describe('物流 / PSV 三个路由 — 用**真** project id（TODO-167）', () => {
+  it('StreamListRoute ⇒ 按**真项目**取物流列表（不含占位 id）', async () => {
+    render(
+      <MemoryRouter>
+        <StreamListRoute />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(get).toHaveBeenCalledWith('/projects/proj-real/streams', expect.anything()));
+    for (const url of getUrls()) {
+      expect(url).not.toContain(PLACEHOLDER_PROJECT_ID);
+    }
+  });
+
+  it('PsvStandardProfileRoute ⇒ 按**真项目**取标准配置（不含占位 id）', async () => {
+    render(<PsvStandardProfileRoute />);
+    await waitFor(() =>
+      expect(get).toHaveBeenCalledWith('/projects/proj-real/psv/standard-profile'),
+    );
+    for (const url of getUrls()) {
+      expect(url).not.toContain(PLACEHOLDER_PROJECT_ID);
+    }
+  });
+
+  it('StreamManualWizardRoute ⇒ 页面拿到的是**真项目 id**（不是占位）', async () => {
+    render(<StreamManualWizardRoute />);
+    await waitFor(() => expect(wizardProps.length).toBeGreaterThan(0));
+    expect(wizardProps[wizardProps.length - 1].projectId).toBe('proj-real');
+    expect(wizardProps[wizardProps.length - 1].projectId).not.toBe(PLACEHOLDER_PROJECT_ID);
+  });
+
+  it('没有项目作用域 ⇒ 显示说明，且**不取数**', async () => {
+    grants = [];
+    workspaces = [];
+    render(
+      <MemoryRouter>
+        <StreamListRoute />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByTestId('stream-list-scope-error')).toBeTruthy());
+    expect(getUrls()).not.toContain('/projects/proj-real/streams');
+  });
+
+  it('没有项目作用域 ⇒ PSV 页显示说明，且**不取数**', async () => {
+    grants = [];
+    workspaces = [];
+    render(<PsvStandardProfileRoute />);
+    await waitFor(() =>
+      expect(screen.getByTestId('psv-standard-profile-scope-error')).toBeTruthy(),
+    );
+    expect(getUrls()).not.toContain('/projects/proj-real/psv/standard-profile');
+  });
+
+  it('没有项目作用域 ⇒ 向导页**根本不渲染**', async () => {
+    grants = [];
+    workspaces = [];
+    render(<StreamManualWizardRoute />);
+    await waitFor(() =>
+      expect(screen.getByTestId('stream-manual-wizard-scope-error')).toBeTruthy(),
+    );
+    expect(screen.queryByTestId('wizard-page-stub')).toBeNull();
   });
 });
 

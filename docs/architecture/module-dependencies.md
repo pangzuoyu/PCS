@@ -26,14 +26,15 @@ graph LR
   workers --> services
 ```
 
-**被守卫的四层**（`tests/architecture/test_imports.py`）：
+**被守卫的五层**（`tests/architecture/test_imports.py`）：
 
 | 层 | 允许依赖 | 禁止依赖 |
 |---|---|---|
-| `api` | services · models · core | — |
-| `services` | models · core | api |
-| `models` | core | services / api |
-| `core` | （不依赖任何上层） | api / services / models |
+| `api` | services · models · db · core | — |
+| `services` | models · db · core | api |
+| `models` | db · core | services / api |
+| `db` | core | api / services / models |
+| `core` | （不依赖任何上层） | api / models（⚠️ 遗留：`services` · `db` 走**函数内懒导入**破循环 ⇒ 已 allowlist） |
 
 ## 二、模块 → 模块（细粒度 · 只列**跨层**）
 

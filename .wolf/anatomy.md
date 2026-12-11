@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-11T17:42:05.618Z
-> Files: 1886 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-11T22:30:41.319Z
+> Files: 1890 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~40188 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~40544 tok)
 
 ## .claude/rules/
 
@@ -226,6 +226,7 @@
 - `qa-report-pcs-backend-2026-12-11-batch-a1.md` — QA 报告 — PCS 批 A1（TODO 裁决批 · 落地 10 条「待人裁」）· 2026-12-11 (~1161 tok)
 - `qa-report-pcs-backend-2026-12-11-batch-s2m.md` — QA 报告 · pcs-backend · 批 S2m（2026-12-11） (~2259 tok)
 - `qa-report-pcs-backend-2026-12-11-batch-t1.md` — QA 报告 — PCS 批 T1（TODO 清理批 10）· 2026-12-11 (~818 tok)
+- `qa-report-pcs-backend-2026-12-12-batch-a2-seg2.md` — QA 报告 —— PCS 批 A2 · 段二（2026-12-12） (~1508 tok)
 - `qa-report-pcs-backend-2026-12-12-batch-a2.md` — QA 报告 · pcs-backend + pcs-frontend · 批 A2 段一（2026-12-12） (~1692 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
@@ -716,6 +717,7 @@
 
 - `cross-repo-vocabulary-must-have-one-source.md` — 跨仓词表：**前端各写一份** ⇒ ⇒ ⇒ 筛选永远筛不出（且 mock **假绿**） (~605 tok)
 - `in-memory-token-session-cannot-survive-reload.md` — token 只存内存 ⇒ 整页刷新必然掉登录 ⇒ 「恢复」要靠**不是凭据**的东西 (~829 tok)
+- `placeholder-project-id-fallback-hides-real-404.md` — 占位 project id 兜底 ⇒ ⇒ ⇒ **把「没有作用域」变成静默 404** (~632 tok)
 - `raw-fetch-bypasses-axios-token-interceptor.md` — 裸 `fetch` 绕开了 axios 拦截器 ⇒ 两条取数通道 ⇒ 只有一条被测过 (~503 tok)
 - `type-gate-only-covers-what-is-under-it.md` — 类型闸只管「**已经在闸下**的东西」⇒ ⇒ ⇒ 覆盖面要**另有一条**闸 (~780 tok)
 
@@ -749,6 +751,7 @@
 - `guard-test-fooled-by-lying-comment.md` — 守门测试会被它所守护的那行注释骗过 (~926 tok)
 - `guard-test-must-use-its-own-lane-lock.md` — 守门测试必须与**它守护的那把锁**隔离 (~436 tok)
 - `guard-without-a-lane-never-runs.md` — 守卫**没有车道可住** ⇒ 它守护的用例永远不跑 —— 判据必须与「可达性」绑在一起 (~1291 tok)
+- `layer-guard-must-allowlist-real-cycles.md` — 分层守卫遇到**真双向依赖**时：只能 allowlist，不能禁 (~523 tok)
 - `narrow-declaration-is-not-a-constraint.md` — 「窄的类型声明」是有意的约束，还是无意的遗漏？ (~842 tok)
 - `new-endpoint-must-be-born-with-strict-client.md` — 新端点**必须**一出生就用 `strict_client` —— 否则它的守卫**从未被测到** (~866 tok)
 - `optional-query-record-id-and-put-zero-write-gap.md` — 记录 id 在 **query** 里 · 「零写入」漏了 `PUT` · 同族**角色闸**不同 (~1183 tok)
@@ -843,7 +846,7 @@
 - `2026-12-10-batch-s2k-merkel-save-result.md` — 批 S2k（前端）—— MerkelPage「存为结果」 (~1575 tok)
 - `2026-12-10-batch-s2l-mock-seed-uuid.md` — 批 S2l（前端）—— mock seed 的 id 契约化 + uuid 格式棘轮 + TODO-277 (~2135 tok)
 - `2026-12-10-batch-s2m-todo128-strict-client.md` — 批 S2m —— TODO-128 收尾半：「默认 `client` 改严格」到底还剩多大 (~1490 tok)
-- `2026-12-11-todo-cleanup-batch-a2.md` — 批 A2 —— 清理批 12：八处「做」+ 四条订正 + 三条登记 (~3543 tok)
+- `2026-12-11-todo-cleanup-batch-a2.md` — 批 A2 —— 清理批 12：八处「做」+ 四条订正 + 三条登记 (~3992 tok)
 - `2026-12-11-todo-cleanup-batch-t1.md` — 批 T1 —— TODO 清理批 10（56 条全量核验后的第一批） (~2246 tok)
 
 ## docs/superpowers/specs/
@@ -1923,7 +1926,7 @@
 - `ensure_lane_db.py` — 真库车道的**库自检**（幂等）—— 建库 + 对齐到 head。 (~478 tok)
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)
 - `gen_compact_orm.py` — 从 ORM metadata 生成 `docs/schema_compact_orm.md`（TODO-103 · P9B-3 · T1）。 (~1644 tok)
-- `gen_module_dependencies.py` — /*.py` ⇒ ⇒ ⇒ 返回 (层→层依赖, 模块→模块依赖)。""" (~1785 tok)
+- `gen_module_dependencies.py` — /*.py` ⇒ ⇒ ⇒ 返回 (层→层依赖, 模块→模块依赖)。""" (~1833 tok)
 - `guard_candidate_verdicts.py` — TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。 (~5018 tok)
 - `lane_db.py` — 真库车道的**库管理**（建库 · 删库 · 跑 alembic）—— 一处真相源。 (~827 tok)
 - `migrate_legacy_user_ids.py` — 迁移「遗留账号」（`user_id` ≠ 派生值）⇒ ⇒ 授权与审计都转到派生 id。 (~4854 tok)
@@ -2124,6 +2127,7 @@
 - `test_edit_conflict_contract.py` — 编辑冲突的 409 契约必须**在 OpenAPI 里**（P9A-5 追加）。 (~962 tok)
 - `test_equipment_status_vocabulary.py` — 前端设备状态词表 ↔ 后端 `EquipmentStatus` 枚举（TODO-239）。 (~612 tok)
 - `test_frontend_state_machine_seed.py` — 前端 MSW 的状态机 seed ↔ 后端真身（P9B-2 · T10 · R-19）。 (~648 tok)
+- `test_imports.py` — /*.py，返回 {file_relpath: {imported_top_modules}}。 (~1343 tok)
 - `test_lock_no_third_party_index.py` — `uv.lock` 里**不许有第三方索引/镜像 URL**（P10-F · F4-T2 收尾）。 (~699 tok)
 - `test_no_direct_ai_sdk.py` — AI SDK 的**架构守卫**（P10-A · Task T14 · 评审 #7 修过）。 (~2063 tok)
 - `test_no_hand_rolled_for_update.py` — 行锁的**架构棘轮**：只有共用核心能写 `with_for_update()`（TODO-119）。 (~1922 tok)
@@ -2529,7 +2533,7 @@
 
 - `DashboardPage.tsx` — DashboardPage (~584 tok)
 - `LoginPage.tsx` — MOCK_ACCOUNTS — renders form (~857 tok)
-- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~5548 tok)
+- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~5856 tok)
 
 ## pcs-frontend/src/pages/admin/
 
@@ -2609,8 +2613,8 @@
 ## pcs-frontend/src/pages/sim/
 
 - `StreamDetailPage.tsx` — StreamDetailPage — SIM 物流详情（SPEC §7.7.2 · P9B-3 · T8）。 (~1514 tok)
-- `StreamListPage.tsx` — SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。 (~5236 tok)
-- `StreamManualWizardPage.tsx` — 物流手动创建向导（SPEC §7.7.3「手工」分支 · P9B-3 · T7）。 (~5750 tok)
+- `StreamListPage.tsx` — SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。 (~5262 tok)
+- `StreamManualWizardPage.tsx` — 物流手动创建向导（SPEC §7.7.3「手工」分支 · P9B-3 · T7）。 (~5784 tok)
 
 ## pcs-frontend/src/pages/sim/hooks/
 
@@ -2721,7 +2725,7 @@
 
 - `DashboardPage.test.tsx` — 仪表盘的**守卫条件**（评审 #24 · P10-F · F2-T2）。 (~1140 tok)
 - `routeWrappers.fetch.test.tsx` — `useFetch` 的失败态 + **401 与 axios 通道共用一份真相源**（P10-F · 评审 #9）。 (~3576 tok)
-- `routeWrappers.projectScope.test.tsx` — 「项目作用域」路由层测试（P10-C · T2 · TODO-159）。 (~869 tok)
+- `routeWrappers.projectScope.test.tsx` — 「项目作用域」路由层测试（P10-C · T2 · TODO-159）。 (~2276 tok)
 - `rowKey_contract.test.ts` — **棘轮**：antd `Table` 的 `rowKey` 必须是**契约里真实存在的字段**。 (~1406 tok)
 
 ## pcs-frontend/tests/pages/admin/
