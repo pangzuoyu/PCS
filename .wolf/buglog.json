@@ -9539,6 +9539,56 @@
         "TODO-128",
         "batch-s2m"
       ]
+    },
+    {
+      "id": "bug-2345",
+      "timestamp": "2026-12-11T18:40:00+08:00",
+      "error_message": "`pcs-backend/app/services/component_cas.py` 的 docstring（`:18-25`）与 CAS 表注释（`:101`）写「**待工艺室签字** / 尚未经工艺室逐条核对」⇒ ⇒ ⇒ 但签字表 `docs/adr/signatures/dmc-component-cas-signoff.md` §五 状态已是「已确认」· 确认人 **pangzy（项目负责人）** · **2026-11-24** ⇒ ⇒ ⇒ 注释是**过期陈述** ⇒ ⇒ ⇒ 读代码的人会以为那 10 条 DMC 专用组分的 CAS **仍未经确认**",
+      "file": "pcs-backend/app/services/component_cas.py",
+      "root_cause": "**注释与签字表是两份真相，签字落了就没人回头改注释** ⇒ ⇒ ⇒ 而这类注释**不触发任何测试**（grep 0 命中）⇒ ⇒ ⇒ 只能靠「核台账时顺手读代码」发现 ⇒ ⇒ ⇒ 同族：`TODO-196` 挂在台账上，但台账的**闭合依据**（签字表）在**另一份文档**里 ⇒ ⇒ ⇒ 两份文档的**同步责任没有归属**",
+      "fix": "① docstring `:18-25` 改为「**项目负责人（pangzy）已于 2026-11-24 确认**（签字表 `docs/adr/signatures/dmc-component-cas-signoff.md` §二逐条表 + §五 状态「已确认」）⇒ ⚠️ **确认的是 CAS 编号本身**，不是「配方与工况正确」⇒ ⚠️ **工艺室独立签署栏仍空** ⇒ 首次投产前仍建议让工艺室独立签署一遍」② CAS 表注释 `:101` 同步改为「✅ 项目负责人 2026-11-24 已确认」+ 「⚠️ 工艺室独立签署栏仍空」③ ⚠️ **不写成「工艺室已核对」** —— 签字人是**项目负责人代签**，不是工艺室 ⇒ 那是**不实陈述** ⇒ 与 M4 审查的 D5 同源 ④ 两处都是**源码 `#` 注释**（不是 `comment=`）⇒ **零 schema 变化** ⇒ 不滚 openapi 基线 · 不重生成 schema_compact_orm.md ⑤ 连带关掉 `TODO-196`（正文已搬进 `docs/archives/TODOS-closed.md`）",
+      "fix_commit": "6b8ca13",
+      "tags": [
+        "stale-comment",
+        "doc-drift",
+        "signature",
+        "TODO-196",
+        "batch-t1"
+      ]
+    },
+    {
+      "id": "bug-2346",
+      "timestamp": "2026-12-11T18:42:00+08:00",
+      "error_message": "`pcs-backend/app/models/config_domain.py:218-219` 的注释写「`record_approval` 这个字段**已无消费方**（R-17 裁决把定义源改成项目绑定的签署矩阵）⇒ 删它 = 破坏契约 ⇒ 交人裁」⇒ ⇒ ⇒ 但消费方 **2026-11-25 就存在**（`app/services/project_template_service.py:268` `if cfg.record_approval is not None:` → `_apply_record_approval` ⇒ `:471` 读 `cfg.record_approval.steps` 派生 RECORD 矩阵 `PRJ-{project_no}-RECORD-TPL` 并绑定）⇒ ⇒ ⇒ 注释把一个**正在生效的字段**说成**没人用** ⇒ ⇒ ⇒ 而且它还**指向一条已闭的台账**（`TODO-091`）",
+      "file": "pcs-backend/app/models/config_domain.py",
+      "root_cause": "**R-17 的裁决改了「定义源」，但没改「字段有没有消费方」这个事实** ⇒ ⇒ ⇒ 当时把两件事混成一件 ⇒ ⇒ ⇒ 写下「已无消费方 ⇒ 交人裁」⇒ ⇒ ⇒ 而消费方**恰恰是 R-17 需要的那个实现** ⇒ ⇒ ⇒ ⇒ 注释比代码**落后一个 sprint** ⇒ 同族：注释/文档里的**事实陈述**没有失效期 ⇒ ⇒ ⇒ 台账能管条目，**管不到源码注释里的事实**",
+      "fix": "① `:218-219` 改为「`record_approval` 这个字段**已有消费方**（`project_template_service.py:268` `_apply_record_approval` ⇒ `:471` 读 `cfg.record_approval.steps` 派生 RECORD 矩阵）⇒ ⇒ ⇒ 与 R-17 裁决（批准链定义源 = 项目绑定的签署矩阵）**一致** ⇒ ⇒ ⇒ **删不得**」② 连带把 `:217` 的指针 `(TODO-091)` 改成 `(TODO-283)` —— `TODO-091` 已于 2026-12-11 闭（处方作废），而**命名漂移本身**（spec / ADR-0012 / 数据字典仍叫 `record_approval_config`，代码键是 `record_approval`；SQL 列注释的 7 个旧名）⇒ 另开 `TODO-283` 跟踪（**改列注释 = 改 schema** ⇒ 留迁移批）③ ⚠️ **没有**改 `comment=` 里的 7 个旧名（那是**改 schema** ⇒ 要写 alembic 迁移 ⇒ 本批不做）④ 注释变更 ⇒ **零 schema 变化** ⇒ 不滚 openapi 基线",
+      "fix_commit": "6b8ca13",
+      "tags": [
+        "stale-comment",
+        "doc-drift",
+        "orm-comment",
+        "TODO-091",
+        "TODO-283",
+        "batch-t1"
+      ]
+    },
+    {
+      "id": "bug-2347",
+      "timestamp": "2026-12-11T18:45:00+08:00",
+      "error_message": "闭 `TODO-196` 时 `scripts/slim_todos.py --write` **只搬走了 1 行标题** ⇒ ⇒ ⇒ `TODOS.md` 里**留下 155 行孤儿正文**（核完记录 + 2026-11-24 逐条裁决 8 条）⇒ ⇒ ⇒ 那 155 行**既不在 open 表、也不在归档里**（两头不靠）⇒ ⇒ ⇒ 而 `scripts/check_todo_ledger.py` **exit 0** ⇒ ⇒ ⇒ **闸门完全不红** ⇒ ⇒ ⇒ 孤儿正文可以静默长期化",
+      "file": "scripts/slim_todos.py",
+      "root_cause": "`extent()` 的边界 = **下一个同级或更高级的标题** ⇒ ⇒ ⇒ `###` 级小节算本条正文（对）⇒ ⇒ ⇒ 但挂在条目标题下的 **`##` / `#` 级小节会把正文拦腰截断** ⇒ ⇒ ⇒ 且那些小节**编号不领头** ⇒ ⇒ ⇒ 台账的 C5 / C6（断「正文里真开着的条目」）**看不见它们** ⇒ ⇒ ⇒ C1–C9 **没有一条**能发现「有内容但既不在 open 表也不在归档里」⇒ ⇒ ⇒ ⇒ 这是**闸门的结构性盲区**，不是脚本的 bug（脚本行为是**有意的**）",
+      "fix": "① **处置**：先把该条正文里的 10 个 `##` / `#` 级小节**逐个降级为 `###`**（`1321–1470` 区间）⇒ ⇒ ⇒ 归档时**整段 151 行**被带走 ⇒ ⇒ ⇒ 实测归档正文的 `ARCH_ID_RE` **只命中 `TODO-196` 本身**（C8 安全 · 没有把兄弟条目的正文一起搬走）② **判据入档**：台账正文里挂在某条下面的内容，**只有 `###` 级小节才跟着那条走** ⇒ ⇒ ⇒ 想让内容跟着某条走就写 `###` · 想让它独立成块就得给它自己的编号（那它就是另一条 ⇒ 必须进 open 表）③ ⚠️ **闸门盲区无解** ⇒ ⇒ ⇒ 闭条后**必须人工核对归档正文行数**（本批：091 = 35 行 · 196 = 151 行）⇒ ⇒ ⇒ 解法文档 `docs/solutions/workflow-patterns/closing-ledger-entry-must-flatten-subheadings.md`",
+      "fix_commit": "471975f",
+      "tags": [
+        "todo-ledger",
+        "slim-todos",
+        "orphan-section",
+        "gate-blind-spot",
+        "TODO-196",
+        "batch-t1"
+      ]
     }
   ]
 }

@@ -1,20 +1,20 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-11T03:07:00.091Z
-> Files: 1868 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-11T10:43:41.168Z
+> Files: 1872 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
-- `CHANGELOG.md` — PCS Project Changelog (~17598 tok)
+- `CHANGELOG.md` — PCS Project Changelog (~18526 tok)
 - `CLAUDE.md` — OpenWolf (~2519 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~34349 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~37673 tok)
 
 ## .claude/rules/
 
@@ -224,6 +224,7 @@
 - `qa-report-pcs-backend-2026-12-10-batch-s2i.md` — QA 报告 · pcs-backend · 批 S2i（2026-12-10） (~1911 tok)
 - `qa-report-pcs-backend-2026-12-10-batch-s2j.md` — QA 报告 · pcs-backend · 批 S2j（2026-12-10） (~2354 tok)
 - `qa-report-pcs-backend-2026-12-11-batch-s2m.md` — QA 报告 · pcs-backend · 批 S2m（2026-12-11） (~2259 tok)
+- `qa-report-pcs-backend-2026-12-11-batch-t1.md` — QA 报告 — PCS 批 T1（TODO 清理批 10）· 2026-12-11 (~818 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -756,9 +757,11 @@
 
 ## docs/solutions/workflow-patterns/
 
+- `closing-ledger-entry-must-flatten-subheadings.md` — 闭台账条目前 ⇒ ⇒ ⇒ 必须先把它的**子标题压平** (~586 tok)
 - `commit-gate-must-read-preview-stored-report.md` — commit 阶段的闸 ⇒ ⇒ ⇒ 只能吃 **preview 时存下的那份报告** (~738 tok)
 - `enum-vocabulary-must-have-one-source.md` — 枚举词表**抄了两份** ⇒ ⇒ ⇒ 一层认了、另一层没认（**用户看到矛盾而非错误**） (~748 tok)
 - `import-gate-must-not-reject-legal-input.md` — 导入闸门：**先证明合法输入不被拒**，再上线 (~983 tok)
+- `ledger-anchor-must-not-be-relative.md` — 台账里的「**相对锚点**」会静默失效 ⇒ ⇒ ⇒ 锚点必须落在**文件名**上 (~592 tok)
 - `mutable-project-parameter-must-be-pinned-at-write-time.md` — 项目参数**可改** ⇒ ⇒ ⇒ 依赖它的历史数据必须**在写入时钉死** (~681 tok)
 - `new-guard-must-not-steal-existing-error-code.md` — 新加的前置闸 ⇒ ⇒ ⇒ **不许抢**既有错误码 ⇒ ⇒ ⇒ 位置决定契约 (~744 tok)
 - `new-module-must-regenerate-the-generated-docs.md` — 新增模块 ⇒ ⇒ ⇒ **可再生成的图**必须重生成（否则批末闸红在一个**不相干**的测试上） (~613 tok)
@@ -835,6 +838,7 @@
 - `2026-12-10-batch-s2k-merkel-save-result.md` — 批 S2k（前端）—— MerkelPage「存为结果」 (~1575 tok)
 - `2026-12-10-batch-s2l-mock-seed-uuid.md` — 批 S2l（前端）—— mock seed 的 id 契约化 + uuid 格式棘轮 + TODO-277 (~2135 tok)
 - `2026-12-10-batch-s2m-todo128-strict-client.md` — 批 S2m —— TODO-128 收尾半：「默认 `client` 改严格」到底还剩多大 (~1490 tok)
+- `2026-12-11-todo-cleanup-batch-t1.md` — 批 T1 —— TODO 清理批 10（56 条全量核验后的第一批） (~2246 tok)
 
 ## docs/superpowers/specs/
 
@@ -1678,7 +1682,7 @@
 
 - `__init__.py` — 全部 ORM 模型。alembic/env.py 依赖本包导入即注册全部表。 (~334 tok)
 - `calc.py` — 计算结果 ORM 模型（P5-3 计算引擎持久化）。 (~17674 tok)
-- `config_domain.py` — 配置域 ORM 模型（公司/工程级共享配置）。 (~5276 tok)
+- `config_domain.py` — 配置域 ORM 模型（公司/工程级共享配置）。 (~5308 tok)
 - `config.py` — 成本指数 / 元数据型 CONFIG 表（与 config_domain 的业务配置域区分）。 (~11754 tok)
 - `deliverable.py` — 交付物 ORM 模型（P5-3 报告/文档输出）。 (~3833 tok)
 - `enums.py` — 业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。 (~5932 tok)
@@ -1741,7 +1745,7 @@
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~2918 tok)
 - `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12612 tok)
-- `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1302 tok)
+- `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1376 tok)
 - `conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务（spec V1.6 §3.4）。 (~7579 tok)
 - `conflict_types.py` — 冲突检测的**公共类型**（Conflict / ConflictLevel / ConflictReport）。 (~686 tok)
 - `deliverable_service.py` — 交付物读服务（P1-7+ D 模块 / P8 前置）。 (~19376 tok)

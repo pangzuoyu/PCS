@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-11T03:07:00.091Z",
-    "fileCount": 1868,
+    "lastScanned": "2026-12-11T10:43:41.168Z",
+    "fileCount": 1872,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "0de5fc2feefcf21c0424f36a2d7eb120ca511419fd47216840a32d2bbcb65486",
-    "storeUpdatedAt": "2026-12-11T03:07:00.113Z",
-    "rootHash": "011bc473fcb91056"
+    "renderedHash": "63286a9470945af618b8992e4c9957fdffc3930ea1d22ea4f11135d1a0452ba5",
+    "storeUpdatedAt": "2026-12-11T10:43:41.183Z",
+    "rootHash": "94029a186c6a5618"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -759,11 +759,11 @@
     },
     "CHANGELOG.md": {
       "description": "PCS Project Changelog",
-      "tokens": 17598,
-      "hash": "b07418907150fd62",
-      "size": 110821,
-      "mtimeMs": 1796958419977.4456,
-      "updatedAt": "2026-12-11T03:07:00.091Z",
+      "tokens": 18526,
+      "hash": "cf368e5438345bd0",
+      "size": 116832,
+      "mtimeMs": 1796984447425.4846,
+      "updatedAt": "2026-12-11T10:20:47.485Z",
       "source": "hook"
     },
     "CLAUDE.md": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 34349,
-      "hash": "e10fb6f91fe8e53c",
-      "size": 226024,
-      "mtimeMs": 1796957117058.5244,
-      "updatedAt": "2026-12-11T02:45:17.114Z",
+      "tokens": 37673,
+      "hash": "bc4959911845c18d",
+      "size": 245216,
+      "mtimeMs": 1796984440862.482,
+      "updatedAt": "2026-12-11T10:20:40.915Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -20867,11 +20867,11 @@
     },
     "pcs-backend/app/models/config_domain.py": {
       "description": "配置域 ORM 模型（公司/工程级共享配置）。",
-      "tokens": 5276,
-      "hash": "5a0fba214cd5681d",
-      "size": 21640,
-      "mtimeMs": 1796687651274.7078,
-      "updatedAt": "2026-12-07T23:54:11.325Z",
+      "tokens": 5308,
+      "hash": "432fdb7b6bb6c60a",
+      "size": 21744,
+      "mtimeMs": 1796984038434.014,
+      "updatedAt": "2026-12-11T10:13:58.486Z",
       "source": "hook",
       "symbols": [
         {
@@ -20920,49 +20920,49 @@
           "name": "ProjectTemplate",
           "kind": "class",
           "startLine": 195,
-          "endLine": 277,
-          "tokens": 1137
+          "endLine": 278,
+          "tokens": 1169
         },
         {
           "name": "PipeClass",
           "kind": "class",
-          "startLine": 278,
-          "endLine": 318,
+          "startLine": 279,
+          "endLine": 319,
           "tokens": 530
         },
         {
           "name": "ProjectPipeClass",
           "kind": "class",
-          "startLine": 319,
-          "endLine": 348,
+          "startLine": 320,
+          "endLine": 349,
           "tokens": 305
         },
         {
           "name": "NumberingTemplate",
           "kind": "class",
-          "startLine": 349,
-          "endLine": 379,
+          "startLine": 350,
+          "endLine": 380,
           "tokens": 403
         },
         {
           "name": "DocNoSequence",
           "kind": "class",
-          "startLine": 380,
-          "endLine": 406,
+          "startLine": 381,
+          "endLine": 407,
           "tokens": 258
         },
         {
           "name": "ToeConversionFactor",
           "kind": "class",
-          "startLine": 407,
-          "endLine": 430,
+          "startLine": 408,
+          "endLine": 431,
           "tokens": 337
         },
         {
           "name": "PipeClassImportPreview",
           "kind": "class",
-          "startLine": 431,
-          "endLine": 455,
+          "startLine": 432,
+          "endLine": 456,
           "tokens": 308
         }
       ]
@@ -51447,25 +51447,25 @@
     },
     "pcs-backend/app/services/component_cas.py": {
       "description": "组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。",
-      "tokens": 1302,
-      "hash": "b29695ec6fda4b51",
-      "size": 6343,
-      "mtimeMs": 1795425497425.6238,
-      "updatedAt": "2026-11-23T09:18:17.474Z",
+      "tokens": 1376,
+      "hash": "ca3b647db556304f",
+      "size": 6863,
+      "mtimeMs": 1796984025109.9854,
+      "updatedAt": "2026-12-11T10:13:45.166Z",
       "source": "hook",
       "symbols": [
         {
           "name": "cas_for_component",
           "kind": "fn",
-          "startLine": 114,
-          "endLine": 121,
+          "startLine": 120,
+          "endLine": 127,
           "tokens": 69
         },
         {
           "name": "mw_by_cas",
           "kind": "fn",
-          "startLine": 122,
-          "endLine": 142,
+          "startLine": 128,
+          "endLine": 148,
           "tokens": 140
         }
       ]
@@ -69400,6 +69400,42 @@
           "tokens": 56
         }
       ]
+    },
+    "docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md": {
+      "description": "批 T1 —— TODO 清理批 10（56 条全量核验后的第一批）",
+      "tokens": 2246,
+      "hash": "e15b8b7cf341674b",
+      "size": 14277,
+      "mtimeMs": 1796985821117.0415,
+      "updatedAt": "2026-12-11T10:43:41.168Z",
+      "source": "hook"
+    },
+    "docs/solutions/workflow-patterns/closing-ledger-entry-must-flatten-subheadings.md": {
+      "description": "闭台账条目前 ⇒ ⇒ ⇒ 必须先把它的**子标题压平**",
+      "tokens": 586,
+      "hash": "85d4c4eec3f4e07c",
+      "size": 3975,
+      "mtimeMs": 1796984169408.2422,
+      "updatedAt": "2026-12-11T10:16:09.465Z",
+      "source": "hook"
+    },
+    "docs/solutions/workflow-patterns/ledger-anchor-must-not-be-relative.md": {
+      "description": "台账里的「**相对锚点**」会静默失效 ⇒ ⇒ ⇒ 锚点必须落在**文件名**上",
+      "tokens": 592,
+      "hash": "9163c6c4177ce639",
+      "size": 4013,
+      "mtimeMs": 1796984178920.2554,
+      "updatedAt": "2026-12-11T10:16:18.972Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-t1.md": {
+      "description": "QA 报告 — PCS 批 T1（TODO 清理批 10）· 2026-12-11",
+      "tokens": 818,
+      "hash": "9dfbc894027848a9",
+      "size": 4925,
+      "mtimeMs": 1796985816728.1003,
+      "updatedAt": "2026-12-11T10:43:36.781Z",
+      "source": "hook"
     }
   }
 }
