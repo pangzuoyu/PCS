@@ -9473,6 +9473,72 @@
         "batch-s2l",
         "todo-277"
       ]
+    },
+    {
+      "id": "bug-2341",
+      "timestamp": "2026-12-11T11:00:00+08:00",
+      "error_message": "审计工具把「路由变量名叫 router」和「守卫写在模块级函数里」当成**事实** ⇒ ⇒ ⇒ `@project_router.get` 的**整条 router**（`GET /projects/{project_id}/imports`）**静默消失**（不报错、不告警）· `DefinitionService(db).get(...)` 这种**实例方法**守卫**看不见** ⇒ ⇒ ⇒ 5 条端点被误判 `role_only` ⇒ ⇒ ⇒ 守卫端点台账 **186 → 225** ⇒ ⇒ ⇒ 那 **39 条**此前「**有守卫却从没被测过**」",
+      "file": "pcs-backend/scripts/audit_list_endpoints.py",
+      "root_cause": "**「按名字识别」是静态分析的头号假阴性来源** —— `_decorator_route` 写死 `target.value.id == \"router\"`（名字是**约定**不是保证）· `_router_prefix` 只取**第一个** `APIRouter` 的前缀（同一文件多个 router 时前缀各归各）· 跨模块守卫解析只认「`from X import f` ⇒ 调用 `f(...)`」这种**模块级函数**形状 ⇒ ⇒ ⇒ `Cls(db).method(...)` 不在表里 ⇒ ⇒ ⇒ **看不见 ⇒ 不进台账 ⇒ 守卫删掉也照样绿** ⇒ ⇒ ⇒ 「有守卫」与「守卫被测过」被混为一谈",
+      "fix": "① `_decorator_route` 改成认**任意** `APIRouter` 变量名 ⇒ ⇒ ⇒ 且按**装饰器所在的那个变量**取前缀 ⇒ ⇒ ⇒ 多 router 文件里前缀各归各 ② 跨模块解析补**实例方法**调用形状（`Cls(db).method(...)`）⇒ ⇒ ⇒ 5 条由 `role_only` 变 `authz` ③ 守卫端点基线 **186 → 225**（S1 **106 → 112** · S2 已覆盖 **79 → 112**）⇒ ⇒ ⇒ 台账**仍是 1 条** ⇒ ⇒ ⇒ 225 = 112 (S1) + 1 (台账) + 112 (已覆盖) ⇒ ⇒ ⇒ 无一遗漏 ④ 新增 3 处**变异自证**用例（摘掉登记表条目 / 摘掉 `SCOPE_FILTERS` 条目 / 删一条豁免 ⇒ 相应棘轮**必须报出来**）⑤ `scripts/guard_candidate_verdicts.py` 同步认任意 router 变量",
+      "fix_commit": "818d76e",
+      "tags": [
+        "audit-tool",
+        "static-analysis",
+        "false-negative",
+        "coverage-hole",
+        "TODO-128",
+        "batch-s2m"
+      ]
+    },
+    {
+      "id": "bug-2342",
+      "timestamp": "2026-12-11T11:10:00+08:00",
+      "error_message": "守卫矩阵的**端点集合 = 审计脚本判「有守卫」的端点** ⇒ ⇒ ⇒ **缺守卫的端点根本不在矩阵里** ⇒ ⇒ ⇒ 「新增端点漏项目守卫」**没人拦** ⇒ ⇒ ⇒ 全仓的守卫覆盖**只对存量成立**，对**增量**完全失守 ⇒ ⇒ ⇒ 存量实测 0 缺口（114 个带 `project_id` 的端点里 109 个有守卫 · 余 5 条经逐条判定都不是缺口）⇒ ⇒ ⇒ 洞**只在增量**",
+      "file": "pcs-backend/tests/api/v1/test_project_scope_forward_ratchet.py",
+      "root_cause": "**枚举的输入源若是「产物」就会滞后** —— 计划原本要从**导出的** `docs/openapi.json` 取端点集合 ⇒ ⇒ ⇒ 忘了 regen 就**滞后** ⇒ ⇒ ⇒ **新增**端点根本不在里面 ⇒ ⇒ ⇒ 棘轮**变瞎** —— 而它恰恰在防「新增端点漏守卫」⇒ ⇒ ⇒ 这正是「产物 ≠ 事实」的典型自噬",
+      "fix": "① 端点集合改**现场**从 `app.openapi()` 生成 ⇒ ⇒ ⇒ 永远新鲜 ② 守卫形态仍来自审计工具（源码解析）⇒ ⇒ ⇒ **两个源交叉** ⇒ ⇒ ⇒ 一个源瞎了另一个能看出来 ③ 4 条规则：直接作用域（`project_id` 在 path/query/body ⇒ 必须 `authz`，除非在 `PROJECT_ID_EXEMPT` 且每条带理由）· 记录作用域（路径参数名 ∈ `PROJECT_SCOPED_RECORD_PARAMS` ⇒ 必须 `authz`）· **必须分类**（每个路径参数名必须落在作用域 / `GLOBAL_RECORD_PARAMS` / 显式豁免之一 ⇒ 未分类的新参数名 ⇒ 红）· 审计脚本没收录的端点 ⇒ 红 ④ 豁免清单**下限棘轮**（只增不减）⇒ ⇒ ⇒ 防悄悄加豁免 ⑤ 台账常量放 `tests/conftest.py`（与 `AUDITED_PROJECT_SCOPED_ENDPOINTS` 并排）⑥ 3 处非空自检 + 3 处变异自证（零生产源码改动）",
+      "fix_commit": "f48d923",
+      "tags": [
+        "forward-ratchet",
+        "coverage-hole",
+        "project-scope",
+        "TODO-128",
+        "batch-s2m"
+      ]
+    },
+    {
+      "id": "bug-2343",
+      "timestamp": "2026-12-11T11:20:00+08:00",
+      "error_message": "`GET /report/styles/{style_id}` **登录即可读别人的项目级样式**（IDOR）⇒ ⇒ ⇒ 凭 style_id 就能读别人的字体/版式 ⇒ ⇒ ⇒ 写侧有两档判定、**读侧单边放行** ⇒ ⇒ ⇒ 同批还查出 `GET /report/styles` 列表跨项目 ⇒ ⇒ ⇒ 以及「响应体缺 `style` 字段 ⇒ 500」",
+      "file": "pcs-backend/app/api/v1/report.py",
+      "root_cause": "**读面与写面各写各的** —— 写侧走 `StyleService._authorize`（项目级判成员 · 公司级判 SYSTEM_ADMIN）· 读侧只判「是否登录 + 公司级才限 SYSTEM_ADMIN」⇒ ⇒ ⇒ 项目级行**没有**成员判定 ⇒ ⇒ ⇒ 授权控制**只实现了一半** ⇒ ⇒ ⇒ 「有守卫」的直觉判断在这里也是假的（守卫只覆盖公司级那半）",
+      "fix": "① 单条 `GET /styles/{style_id}`：项目级行改调 `check_project_access_or_404(...)` ⇒ ⇒ ⇒ 「无权」与「不存在」**逐字同形**（`not_found_code=REPORT_STYLE_NOT_FOUND` + `not_found_message` 都传给守卫 ⇒ 守卫照抄）⇒ ⇒ ⇒ 枚举不出样式是否存在 ② 公司级仍**仅 SYSTEM_ADMIN** ⇒ 否则 403（全局作用域 ⇒ 403 不泄漏存在性）③ 列表 `GET /report/styles` 改用 `authorized_project_ids` 过滤 ⇒ ⇒ ⇒ 非成员看不到别人的项目样式 ④ 补 `style` 字段（此前缺字段 ⇒ 500）⑤ 契约 description 随之变化 ⇒ ⇒ ⇒ 滚动 `openapi-baseline.json`（**仅 description** ⇒ 零 schema 变更）",
+      "fix_commit": "5666de0",
+      "tags": [
+        "idor",
+        "authorization",
+        "report-styles",
+        "TODO-128",
+        "batch-s2m"
+      ]
+    },
+    {
+      "id": "bug-2344",
+      "timestamp": "2026-12-11T11:30:00+08:00",
+      "error_message": "`tests/conftest.py` 的 `client` fixture 把 `UserProjectService.check_user_project_access` **mock 成永远 True** ⇒ ⇒ ⇒ 任何「越权 ⇒ 404」的断言在它上面都是**空断言** ⇒ ⇒ ⇒ 守卫**压根没跑** ⇒ ⇒ ⇒ 端点缺守卫 ⇒ 用例**照样绿** ⇒ ⇒ ⇒ 这不是「一条用例写得不好」，是**整条车道**的默认值 ⇒ ⇒ ⇒ 几百个用例共享同一个假阳性来源",
+      "file": "pcs-backend/tests/conftest.py",
+      "root_cause": "**测试替身不得比被测对象更宽松** —— 「永远 True」是最危险的一种 ⇒ ⇒ ⇒ 守卫逻辑（不是它的返回值）从未被测过 ⇒ ⇒ ⇒ 改真跑守卫后**首跑 257 红** ⇒ ⇒ ⇒ 根因链是 `projects.workspace_id` **NOT NULL** + `users` 父行缺失 ⇒ ⇒ ⇒ **SQLite 单测默认不强制 FK**（实测 `PRAGMA foreign_keys` = 0）⇒ ⇒ ⇒ 缺父行在本地**看不见** ⇒ ⇒ ⇒ PG 车道上**炸** ⇒ ⇒ ⇒ 「本地绿 / PG 炸」的形状",
+      "fix": "① `client` fixture 包装**真**守卫（不是换成常量）⇒ ⇒ ⇒ 守卫逻辑真被测 ② 真守卫 False 且 `required_role is None` ⇒ ⇒ ⇒ **自动补**一条 `UserProject`（`role_in_project=\"DESIGNER\"` · `granted_by=None` · **不 commit** · savepoint 内 INSERT）⇒ ⇒ ⇒ 已有行（**含 revoked**）**一律不动** ⇒ ⇒ ⇒ 撤销语义保住 ⇒ ⇒ ⇒ 不用 `grant_project_access`（它会复活 revoked 行 + 覆盖 role + 每次 commit）③ 补父行：`users` 用 `ensure_user_row`（生产同款）· `projects` **仅在 FK 真报错时**补（连带 `workspaces` 行 ⇒ 因 `projects.workspace_id` NOT NULL + `workspaces.project_id→projects.project_id` 循环 FK ⇒ ⇒ ⇒ 插入顺序 = 工作区(`project_id=NULL`) → 项目(`workspace_id=工作区`) → 回填）④ 配 `no_auto_grant` opt-out fixture ⇒ ⇒ ⇒ 守卫语义用例（断言「无权 ⇒ 404」）**必须**请求它 ⇒ ⇒ ⇒ 否则自动补授权把 404 变 200 ⇒ ⇒ ⇒ **假绿** ⑤ 「禁 N+1」的查询数断言**分两桶**（业务 ≤3/≤5 **不变** · 授权层 ≤6 每请求常数）⇒ ⇒ ⇒ **不放宽预算** ⇒ ⇒ ⇒ 放宽就等于把守卫自己关掉 ⑥ 破坏面实测 **257 → 2** ⇒ ⇒ ⇒ 远低于「>20 例 ⇒ 拆批」阈值 ⇒ ⇒ ⇒ **不拆批** ⑦ 新增规格测试 `test_client_auto_grant.py`（4 例：默认补授权 ⇒ 200 · opt-out ⇒ 404 · revoked 不复活 · 不伪造业务实体）",
+      "fix_commit": "e42fe5f",
+      "tags": [
+        "false-green",
+        "authorization",
+        "test-fixture",
+        "sqlite-vs-postgres",
+        "TODO-128",
+        "batch-s2m"
+      ]
     }
   ]
 }

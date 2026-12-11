@@ -4,6 +4,127 @@
 
 ---
 
+## [批 S2m] — **守卫的三个洞**：审计工具盲区 + **前向棘轮** + **默认 `client` 真跑守卫** + 报表样式读面 IDOR（闭 TODO-128 收尾半）· 2026-12-11
+
+### 范围
+
+`TODO-128`（默认 `client` 把项目守卫 mock 成永远 True ⇒「端点缺项目守卫」这类缺陷**一个都测不出来**）
+只剩「收尾半」。**实测（2026-12-10）把它的形状改了**：
+
+- **存量没有缺口**：带 `project_id` 维度的 **114** 个端点里 **109** 个有守卫，
+  余 **5** 个经逐条判定**都不是缺口**（筛选参数 / 授权目标 / 静态文件）。
+- **洞在增量**：守卫矩阵的端点集合 = 审计脚本判「有守卫」的端点
+  ⇒ ⇒ ⇒ **缺守卫的端点根本不在矩阵里** ⇒ ⇒ ⇒ 新端点漏守卫**没人拦**。
+- **逐条判定记录型端点时查出 1 条真缺口**：`GET /report/styles/{style_id}` + 列表
+  `GET /report/styles` **跨项目读**（写侧有守卫、读侧单边放行）。
+- **审计脚本自身有两处盲区**：① 只认名为 `router` 的路由变量
+  ⇒ ⇒ ⇒ `sim_imports_query.py` 的 `@project_router.get` **整条漏掉**；
+  ② 不认 `XService(db).method()` 形式的 service 层守卫 ⇒ ⇒ ⇒ 5 条被误判 `role_only`。
+
+**用户裁决（2026-12-10 · AskUserQuestion · 四项）**：
+
+| 裁决点 | 取值 |
+|---|---|
+| **路线** | **A + D**（前向棘轮 + 默认 `client` 跑真守卫，无权时**自动补授权行**并连带补缺失的 `Project` / `users` 行）|
+| **记录域的 111 条** | **也进前向棘轮**（并修台账「守卫端点基线 186」）|
+| **补授权策略** | **补授权行 + 连带补缺失的 `Project` / `users` 行** |
+| **`report/styles` 的 IDOR** | **本批修**（单条 + 列表）|
+
+### ⚠️ 机制层根因（**本批真正的东西**）
+
+**「看不见」被当成了「没有」。** 三处同源：
+
+1. **审计工具按名字识别** ⇒ ⇒ ⇒ 路由变量叫 `project_router` ⇒ ⇒ ⇒ **整条 router 静默消失**
+   （不报错、不告警）⇒ ⇒ ⇒ 守卫端点台账 **186 → 225** ⇒ ⇒ ⇒ 那 **39 条**此前
+   「**有守卫却从没被测过**」；
+2. **矩阵的端点集合来自「产物」而非「事实」** ⇒ ⇒ ⇒ 忘了 regen 就滞后
+   ⇒ ⇒ ⇒ **新增**端点根本不在里面 ⇒ ⇒ ⇒ 棘轮**变瞎** —— 而它恰恰在防这件事；
+3. **测试替身比被测对象更宽松** ⇒ ⇒ ⇒ `client` 把守卫 mock 成**永远 True**
+   ⇒ ⇒ ⇒ 几百个用例共享同一个**假阳性来源** ⇒ ⇒ ⇒ 「守卫断言写在它上面」= 恒绿。
+
+⇒ 三条修法分别是：**按类型/按所在对象识别** · **现场生成端点集合 + 双源交叉** ·
+**包装真身 + 无权时补授权（+ opt-out）**。
+
+### ⚠️ 对外可见的行为变化（**有** —— 报表样式读面收紧）
+
+| 场景 | 之前 | 之后 |
+|---|---|---|
+| `GET /report/styles/{style_id}`（**项目级**样式）| **登录即可读**（IDOR）| 无权 ⇒ **404**，且与「样式不存在」**逐字同形**（`not_found_code` + `not_found_message` 都传给守卫 ⇒ 守卫照抄）⇒ ⇒ ⇒ 枚举不出样式是否存在 |
+| `GET /report/styles/{style_id}`（**公司级**样式）| 仅 `SYSTEM_ADMIN` | **不变**（403）|
+| `GET /report/styles`（**列表**）| 项目级行**全部可见** | 只返回**本人有项目权限**的行（一次 `authorized_project_ids` ⇒ 逐行纯内存判定 ⇒ **零 N+1**）|
+| `POST/PATCH /report/styles` 缺 `style` 字段 | **500**（`default_factory=dict` ⇒ 裸 dict ⇒ `AttributeError`）| 正常（`default_factory=lambda: StylePatch()`）|
+
+⚠️ **前端无需改**：`ReportStylePage` 只「列出并编辑」样式 ⇒ ⇒ ⇒
+非成员看不到别人的项目样式**正是期望行为**（管理页面向项目成员）⇒ ⇒ ⇒ 无硬编码「列出全部」的假设。
+
+### 后端
+
+- `scripts/audit_list_endpoints.py` —— 认**任意** `APIRouter` 变量名 + 按**装饰器所在的那个变量**取前缀
+  （多 router 文件里前缀各归各）· 跨模块解析补**实例方法**形状（`Cls(db).method(...)`）
+  ⇒ ⇒ ⇒ 守卫端点 **186 → 225**（S1 **106 → 112** · S2 已覆盖 **79 → 112** · 台账**仍是 1** 条）
+  ⇒ ⇒ ⇒ 225 = 112 (S1) + 1 (台账) + 112 (已覆盖) ⇒ ⇒ ⇒ **无一遗漏**。
+- `tests/api/v1/test_project_scope_forward_ratchet.py`（新）—— **前向棘轮**：
+  端点集合**现场**从 `app.openapi()` 生成 + 审计工具（源码解析）**双源交叉**
+  ⇒ **5 条规则**（直接作用域 · 记录作用域 · **参数名必须分类** · 审计没收录 ⇒ 红
+  · **豁免清单只增不减**）+ 3 处非空自检 + 3 处内建变异自证。
+- `tests/conftest.py` —— 默认 `client` **真跑守卫** + 无权时**自动补授权**
+  （`role_in_project="DESIGNER"` · `granted_by=None` · **不 commit** · savepoint 内 INSERT）
+  ⇒ **已有行（含 revoked）一律不动**（撤销语义保住）
+  ⇒ 连带补 `users` 行（`ensure_user_row`）· `projects` 行**仅在 FK 真报错时**补
+  （连带 `workspaces` 行 ⇒ 因 `projects.workspace_id` NOT NULL + `workspaces.project_id→projects.project_id` 循环 FK）
+  ⇒ 配套 `no_auto_grant` opt-out fixture。
+- `tests/api/v1/test_client_auto_grant.py`（新）—— D 的**规格测试** 4 例
+  （默认补授权 ⇒ 200 · opt-out ⇒ 404 · **revoked 不复活** · **不伪造业务实体**）。
+
+### ⚠️ 「禁 N+1」的断言**分两桶**（**不放宽预算**）
+
+守卫真跑 ⇒ 每请求多出**常数级**的授权层 SELECT ⇒ ⇒ ⇒ 「整请求 SELECT ≤ N」的断言整体变红。
+⚠️ **错误修法**是放宽预算 ⇒ ⇒ ⇒ **N+1 守卫自己被削弱了**。
+⇒ **正确修法** = **分两桶**：**业务**（端点自己的查询，≤ 3 / ≤ 5 · **一个数字都没放松**）
+· **授权层**（守卫 + 自动补授权，≤ 6 · 每请求**常数** ⇒ 不随行数增长）。
+
+### 计划假设被实测推翻（**如实记录**）
+
+- 计划写「守卫端点基线 186 ⇒ 实测 220」⇒ ⇒ ⇒ **实测 225**（T1 修好工具后才数得对）。
+- 计划写「D 的破坏面 >20 ⇒ 拆批」⇒ ⇒ ⇒ **实测破坏面 257 → 2**（修完只剩 **2** 例查询数断言）
+  ⇒ ⇒ ⇒ **远低于**阈值 ⇒ ⇒ ⇒ **不拆批**。
+- 计划写「本批零契约变更 ⇒ 4 个契约文件零 diff」⇒ ⇒ ⇒ **实际有 diff**：T3 改了 `get_style` 的 docstring
+  ⇒ ⇒ ⇒ 契约 `description` 随之变化 ⇒ ⇒ ⇒ **仅 description** ⇒ ⇒ ⇒ 零 schema / 零字段 / 零端点
+  ⇒ ⇒ ⇒ 滚动 `openapi-baseline.json`。
+- ⚠️ **D 的真实语义代价**（已写进规格测试）：SQLite **不强制 FK** ⇒ ⇒ ⇒ 「未知项目」在默认 `client` 下
+  会因补授权成功而返回 **200** 而非 404 ⇒ ⇒ ⇒ 该断言用 `in (200, 404)` ⇒ ⇒ ⇒ **别被后人误读**。
+
+### 验证
+
+- 后端 5 车道（**逐条**）：默认 **7408 passed**（基线 7373 ⇒ **+35**）· pcs_test **103**
+  · PG **56** · E2E **40** · 视觉 **4** ⇒ 全 EXIT=0
+  ⇒ ⚠️ 默认车道**独占复跑**一遍（首跑时与前端 vitest 有 2 分钟重叠 ⇒ 违反「车道不并发」）
+  ⇒ ⇒ ⇒ 复跑 **7408 passed · 1201.93s**（与首跑逐个用例一致）⇒ ⇒ ⇒ 结论以复跑为准
+  ⇒ ⚠️ PG **首跑 1 红**（`test_ws_delivers_notification_published_by_another_worker`
+  · Redis 抖动 ⇒ 复跑整条车道绿）⇒ ⇒ ⇒ 登记 `TODO-280`（**不属本批** ⇒ 只登记）
+- 9 闸门全 EXIT=0（ruff `app tests` clean · SAST 未处置高危 = 0 · 告警规则 6 条 ·
+  文档 + 台账自洽（开着 **56** · 已关闭 **198** · 归档正文 **174**）· 裸载荷 **71 ≤ 71** ·
+  G-08 baseline + regen（**drift check 完全一致**）· 迁移幂等 155 条 0 违规 · 镜像应用层高危 = 0）
+- **变异自证 3 处**（全部打红后还原复跑全绿）：
+  ① **新增一条漏守卫的端点**（挂真 router ⇒ 进 `app.openapi()`）⇒ 前向棘轮 **红 2 例**
+  ② **关掉 `client` 的自动补授权** ⇒ `test_client_auto_grant.py` **红 1 例**
+  ③ **删一条豁免** ⇒ 豁免下限棘轮 **红 2 例**（**「只剩 7 条，下限 8 条」**）
+- 前端（**本批顺带跑** —— `api.d.ts` 被 regen 动过）：typecheck clean · lint clean ·
+  vitest **139 files / 1227 tests**（= 批 S2l baseline，**持平**）
+- QA 报告：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md`
+
+### 台账
+
+- 闭 `TODO-128`（正文搬进 `docs/archives/TODOS-closed.md`）⇒ 已关闭 197 → **198**（归档正文 174）
+- 新登记 **`TODO-279`**（`GET /report-builder/executions/{task_id}` 漏传 `actor_roles`
+  ⇒ SYSTEM_ADMIN 可能被 404 —— **口径不一致，非越权** ⇒ 本批只登记）
+- 新登记 **`TODO-280`**（PG 车道 `test_ws_delivers_notification_published_by_another_worker`
+  **偶发红** ⇒ Redis 抖动 ⇒ 本批零改动触及该路径 ⇒ 只登记）
+- 解法文档 2 份：`docs/solutions/testing-issues/audit-tool-blind-spot-router-vars-and-class-methods.md`
+  · `docs/solutions/testing-issues/permissive-test-client-hides-guard-defects.md`
+
+---
+
 ## [批 S2l] — mock seed 的 **id 契约化（uuid）** + **uuid 格式棘轮** + **mock store**（闭 TODO-276 + TODO-277）· 2026-12-10
 
 ### 范围
