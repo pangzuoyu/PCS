@@ -91,11 +91,24 @@ async def _guard_client(db_engine):
 
 @pytest.fixture
 def select_counter(db_engine):
-    """数 SELECT（禁 N+1 的守卫用）。"""
-    counter = {"n": 0}
+    """数 SELECT（禁 N+1 的守卫用）。
+
+    ⚠️ **分两桶**（批 S2m · T4）：默认 `client` 改成**跑真守卫**之后
+    ⇒ ⇒ ⇒ 每请求会多出**授权层**的 SELECT（`users.status` 账号状态判定
+    · `user_projects` 守卫查询 · 自动补授权时取 `users` 行）
+    ⇒ ⇒ ⇒ 那些是**每请求常数**（不随数据行数增长）⇒ ⇒ ⇒ **不进**业务预算
+    ⇒ ⇒ ⇒ 但**单独钉住**（不许随行数增长）。
+
+    ⇒ `counter["n"]` = **业务** SELECT 数 · `counter["auth"]` = 授权层 SELECT 数。
+    """
+    counter = {"n": 0, "auth": 0}
 
     def _hook(conn, cursor, statement, parameters, context, executemany):  # noqa: ANN001
-        if statement.lstrip().upper().startswith("SELECT"):
+        if not statement.lstrip().upper().startswith("SELECT"):
+            return
+        if "FROM users" in statement or "FROM user_projects" in statement:
+            counter["auth"] += 1
+        else:
             counter["n"] += 1
 
     event.listen(db_engine.sync_engine, "before_cursor_execute", _hook)
@@ -440,11 +453,16 @@ async def test_unknown_deliverable_is_404_with_code(client, auth):
 async def test_request_does_not_n_plus_one(
     client, auth, db_session, project_id, select_counter
 ):
-    """整次请求的 SELECT 数 ≤ 5（禁 N+1）⇒ 靠**一条批量查询**取回两段的观测行。
+    """整次请求的**业务** SELECT 数 ≤ 5（禁 N+1）⇒ 靠**一条批量查询**取回两段的观测行。
 
     ⚠️ 计数**只算请求期间**的 SELECT —— 造数据的查询不计入。
     ⚠️ 现状实测 **3 条**（取交付物 1 + 取当前版本 1 + 批量取观测行 1）。
     ⇒ 若有人退回「每段各查一次 + 每段反查项目」，就是 7 条 ⇒ 本条变红。
+
+    ⚠️ **批 S2m · T4**：默认 `client` 改成**跑真守卫** ⇒ 每请求多出**授权层**
+    SELECT（`users.status` + `user_projects` + 补授权取 `users` 行）⇒
+    ⇒ ⇒ 那些是**每请求常数**（不随数据行数增长）⇒ ⇒ ⇒ **不进**业务预算
+    ⇒ ⇒ ⇒ 但**单独钉住**「授权层查询不随行数增长」（见 `select_counter` 夹具）。
     """
     deliverable, version = await _make_deliverable(db_session, project_id)
     assert version is not None
@@ -463,9 +481,13 @@ async def test_request_does_not_n_plus_one(
     )
 
     select_counter["n"] = 0
+    select_counter["auth"] = 0
     resp = await client.get(
         f"/api/v1/deliverables/{deliverable.deliverable_id}/progress", headers=auth
     )
 
     assert resp.status_code == 200, resp.text
     assert select_counter["n"] <= 5, f"SELECT 数 {select_counter['n']} > 5（N+1）"
+    assert select_counter["auth"] <= 6, (
+        f"授权层 SELECT {select_counter['auth']} 条 ⇒ 授权层 N+1（应随行数不变）"
+    )
