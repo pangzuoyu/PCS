@@ -102,6 +102,68 @@ async def test_next_value_creates_sequence_if_missing(db, project_id, template_i
     assert v == 1
 
 
+async def test_concurrent_first_call_on_the_same_scope_does_not_blow_up(
+        db, project_id, template_id, monkeypatch,
+):
+    """TODO-231：同 scope 的**并发首调** ⇒ ⇒ ⇒ **不撞 500**（唯一约束要能救回来）。
+
+    ## 症状
+
+    `SELECT ... FOR UPDATE` 锁的是**已存在的行** ⇒ ⇒ ⇒ 首调时行不存在
+    ⇒ ⇒ ⇒ 锁不到任何东西 ⇒ ⇒ ⇒ 两个并发首调**都** `add()` ⇒ ⇒ ⇒
+    撞 `uq_doc_no_sequences_proj_template_scope` ⇒ ⇒ ⇒ `IntegrityError`
+    ⇒ ⇒ ⇒ 此前**没被捕获** ⇒ ⇒ ⇒ 冒到 API 层 ⇒ ⇒ ⇒ **500**。
+
+    ## 怎么**确定性**地复现这个竞态
+
+    并发本身在 SQLite 上复现不了（单连接）⇒ ⇒ ⇒ 这里**拆成两半**：
+
+    1. 「首次加锁读**查不到**」⇒ 用 monkeypatch 让**第一次**读查不到
+       （模拟「另一个事务刚插了、还没提交」）；
+    2. 「插入**真的**撞唯一约束」⇒ 那行**已经在库里**（赢家赢的）。
+
+    ⇒ ⇒ ⇒ 于是 `add() + flush()` **必然**撞约束 ⇒ ⇒ ⇒
+    修法（savepoint ⇒ `IntegrityError` ⇒ 重读那行）**必然**被走到
+    ⇒ ⇒ ⇒ **不修 ⇒ ⇒ ⇒ 这条直接红**（`IntegrityError` 冒出去）。
+
+    ⚠️ **为什么这条必须在默认车道**：PG 车道的并发用例只能证明
+    「PG 上不炸」⇒ ⇒ ⇒ 而「崩溃路径被救回来了」这件事**只有确定性单测**
+    钉得住 ⇒ ⇒ ⇒ 两个都要（PG 那条见
+    `tests/api/v1/test_numbering_concurrency_pg.py`）。
+    """
+    from sqlalchemy import select
+
+    from app.models.config_domain import DocNoSequence
+    from app.services import numbering_service as ns
+
+    # ① 赢家那行**已经在库里**（并已提交 ⇒ 后面重读**看得见**）
+    db.add(DocNoSequence(
+        project_id=project_id, template_id=template_id,
+        scope_key="race_scope", current_value=1,
+    ))
+    await db.commit()
+
+    real = ns.build_sequence_for_update_stmt
+    calls: list[int] = []
+
+    def _first_call_misses(pid, tid, scope_key):
+        calls.append(1)
+        if len(calls) == 1:
+            # ⇒ ⇒ ⇒ 模拟「另一个事务刚插了、还没提交」⇒ 我这边**查不到**
+            return select(DocNoSequence).where(
+                DocNoSequence.scope_key == "__no_such_scope__")
+        return real(pid, tid, scope_key)
+
+    monkeypatch.setattr(ns, "build_sequence_for_update_stmt", _first_call_misses)
+
+    v = await ns.NumberingService(db).next_value(project_id, template_id, "race_scope")
+
+    assert len(calls) == 2, (
+        f"应先查一次（查不到）→ 撞约束 → 重读一次；实得 {len(calls)} 次 ⇒ ⇒ ⇒ "
+        f"要么没走救回路径，要么重读没发生")
+    assert v == 2, f"应接着赢家的 1 往下取（= 2），实得 {v}"
+
+
 async def test_concurrent_calls_yield_unique_values(db_engine, db, project_id, template_id):
     # 预热创建 sequence（用普通 db session，commit 持久化）
     svc = NumberingService(db)

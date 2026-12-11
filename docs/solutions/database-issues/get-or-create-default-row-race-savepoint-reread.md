@@ -54,3 +54,36 @@ except IntegrityError:
   「模式 grep」查同文件的同形方法**，别只看单方法；
 - 这是本仓 solutions 语料第二次记同族（前次：`dialect-options-invisible-on-sqlite`
   symptom 2）⇒ 新写 get-or-create 时直接来查这条。
+
+---
+
+## 同族第二个实例（2026-12-12 · `TODO-231` · `numbering_service.next_value`）
+
+第二个实例**多一层**：恢复分支**要写**（自增 `current_value`）⇒ ⇒ ⇒
+重读之后**必须重新加锁**再改 ⇒ ⇒ ⇒ 用
+`build_sequence_for_update_stmt`（`app/services/numbering_service.py` · 内部走
+共享核心 `app/db/locking.py::apply_row_lock` ⇒ ⇒ ⇒ `FOR UPDATE` +
+`populate_existing`）重读
+⇒ ⇒ ⇒ ⇒ **不能**用普通 `select` 重读（那读到的是**未加锁**的行 ⇒ ⇒ ⇒
+两个输家会同时自增 ⇒ ⇒ ⇒ **丢号**）。
+
+⚠️ **触发窗口的成因与本条不同**：`SELECT ... FOR UPDATE` 锁的是**已存在的行**
+⇒ ⇒ ⇒ 行不存在时**锁不到任何东西** ⇒ ⇒ ⇒ 两个并发首调**都**走到 INSERT
+⇒ ⇒ ⇒ 撞 `uq_doc_no_sequences_proj_template_scope` ⇒ ⇒ ⇒ 此前 `IntegrityError`
+**没被捕获** ⇒ ⇒ ⇒ 冒到 API 层 ⇒ ⇒ ⇒ **500**
+⇒ ⇒ ⇒ 而「**首次取号**」是最常见的路径（每个新 scope 的第一次）。
+
+**检测**：SQLite 表达不了真并发 ⇒ ⇒ ⇒ 用 **PG 车道**用例
+（`pcs-backend/tests/api/v1/test_numbering_concurrency_pg.py` · 两个独立连接 ·
+同一 scope 的首调）⇒ ⇒ ⇒ 断言 `sorted(结果) == ["1", "2"]`
+（**赢家拿 1 · 输家重读后拿 2** ⇒ ⇒ ⇒ **不丢号**）⇒ ⇒ ⇒ 终值 == 2。
+
+⚠️ 断言**不是**「两个都是 1」—— 那是**丢号**的症状；本条要的是**两个不同的号**。
+
+**教训**
+
+- 同文件的兄弟方法（`get_or_create_change_notice_template`）**早就修好了**
+  ⇒ ⇒ ⇒ 「**模式 grep** 同文件同形方法」这条教训**第二次生效**
+  ⇒ ⇒ ⇒ 写新的 get-or-create 前先 grep 本文件有没有修好的同族；
+- **恢复分支要写** ⇒ ⇒ ⇒ 「只读不写」那条不适用 ⇒ ⇒ ⇒ 但**「只改自己那一个字段」
+  + 「改之前重新加锁」**两条仍然适用 ⇒ ⇒ ⇒ ⇒ 照抄时别把「只读不写」也照抄过来。

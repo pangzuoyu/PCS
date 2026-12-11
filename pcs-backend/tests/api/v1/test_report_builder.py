@@ -659,6 +659,46 @@ async def test_polling_right_after_202_returns_queued_not_404(
 
 
 @pytest.mark.asyncio
+async def test_system_admin_can_poll_another_users_execution(
+        client, fake_queue, db_session):
+    """**SYSTEM_ADMIN 轮询别人定义的执行进度 ⇒ 不是 404**（TODO-279）。
+
+    ## 断什么
+
+    轮询端点把可见性**委托**给 `DefinitionService.get` ⇒ ⇒ ⇒ 而
+    `visible_clause(user_id, actor_roles)` 的 **SYSTEM_ADMIN 全局 bypass
+    只在 `actor_roles` 传进来时生效** ⇒ ⇒ ⇒ 漏传 ⇒ ⇒ ⇒ 管理员拿不到
+    别人的**项目级**定义 ⇒ ⇒ ⇒ 轮询直接 404。
+
+    ⚠️ **症状与「能 publish 却 GET 不到」同源**（`visible_clause` docstring
+    自己写着）⇒ ⇒ ⇒ 本批把 `actor_roles` 补齐 ⇒ 两处口径一致。
+
+    ⚠️ 为什么这条**只在项目级定义上**才红：项目级 + `ALL_USERS` 的可见性
+    还要求「我在该项目有授权」⇒ ⇒ ⇒ 管理员**没有**授权（`_make_project`
+    不建授权行）⇒ ⇒ ⇒ 唯一能看见它的路径就是 **SYSTEM_ADMIN 的 bypass**。
+    """
+    proj = await _make_project(db_session)
+    d = await _make(client, "author-1", project_id=str(proj.project_id),
+                    definition_json=DEF_JSON_EQUIP)
+    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+
+    r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
+    assert r.status_code == 202, r.text
+    task_id = r.json()["task_id"]
+
+    poll = await client.get(f"/api/v1/report-builder/executions/{task_id}",
+                            headers=_auth("admin", "SYSTEM_ADMIN"))
+    assert poll.status_code == 200, (
+        f"SYSTEM_ADMIN 轮询别人定义的执行进度得到 {poll.status_code} —— "
+        f"管理员在报表面板上会看到「任务不存在」：{poll.text}")
+    body = poll.json()
+    # ⚠️ **不钉具体状态值**：端点刻意把「已入队未开始」与「正在渲染」合成
+    # 一个状态（同 `test_polling_right_after_202_returns_queued_not_404`）。
+    assert body["status"] in ("QUEUED", "RUNNING"), f"实得 {body['status']}"
+    assert body["def_id"] == d["def_id"]
+
+
+@pytest.mark.asyncio
 async def test_execute_writes_execution_log_with_snapshot(client, db_session):
     """b9：每次执行写 `report_execution_logs`，含**条件快照 + 行数**。
 

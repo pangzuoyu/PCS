@@ -490,7 +490,11 @@ async def execution_status(task_id: str, actor: ActorDep,
     # 可见性：执行日志没有直接的权限列，按**定义**走 —— 复用
     # `DefinitionService.get`（它已内建「DRAFT 仅创建人可见」判定）。
     # 在这里另写一遍可见性规则就等于有两份规则，而两份会漂移。
-    await DefinitionService(db).get(def_id=row.def_id, user_id=actor.user_id)
+    # ⚠️ **roles 要传下去**（2026-12-12 · TODO-279）—— 与其余 **12** 处
+    # 调用点逐字同形 ⇒ ⇒ ⇒ 否则 SYSTEM_ADMIN 的全局 bypass 在**可见性**
+    # 这一侧不生效 ⇒ ⇒ ⇒ 「能 publish 却轮询 GET 不到」⇒ ⇒ ⇒ 404。
+    await DefinitionService(db).get(
+        def_id=row.def_id, user_id=actor.user_id, actor_roles=list(actor.roles))
     # ⚠️ 直接读 `row.status`，**不用 `report_file_id IS NULL` 合成**
     # （TODO-064）。合成版分不出「已入队」「正在跑」「已经僵死」三种 ——
     # 而回收器需要给第三种留下位置，否则被它标 FAILED 的行在轮询端点

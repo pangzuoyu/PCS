@@ -65,23 +65,6 @@ class EquipListBulkSyncRequest(BaseModel):
     )
 
 
-class EquipListListFilter(BaseModel):
-    """GET /api/v1/equipment-list query params。
-
-    业务：项目视图按 tag_number 前缀 / source_module / sign_status 过滤。
-    """
-
-    project_id: uuid.UUID | None = Field(None, description="按项目过滤")
-    workspace_id: uuid.UUID | None = Field(None, description="按 workspace 过滤")
-    source_module: str | None = Field(None, description="按源模块过滤")
-    sign_status: str | None = Field(None, description="按签审状态过滤（DRAFT/CHECKED/STALE 等）")
-    equipment_status: str | None = Field(
-        None, description="按设备状态过滤（N=New/E=Existing/D=Deleted/M=Modified/F=Frozen）"
-    )
-    limit: int = Field(100, ge=1, le=500, description="返回数量上限 1-500")
-    offset: int = Field(0, ge=0, description="分页 offset")
-
-
 # ---------------------------------------------------------------------------
 # Response schemas
 # ---------------------------------------------------------------------------
