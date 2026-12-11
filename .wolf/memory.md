@@ -6127,3 +6127,74 @@
 | 11:06 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | inline fix | ~54 |
 | 11:06 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | 1→5 lines | ~48 |
 | 11:07 | Edited CHANGELOG.md | 4→6 lines | ~102 |
+| 11:15 | Session end: 1309 writes across 348 files (_purge.py, clean_e2e_residue.py, test_clean_e2e_residue.py, qa-report-pcs-backend-2026-12-02-todo-227.md, openapi_envelope.py) | 491 reads | ~770604 tok |
+
+## Session: 2026-12-11 11:15
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:33 | Created docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | — | ~1594 |
+| 17:55 | Edited TODOS.md | inline fix | ~14 |
+| 17:55 | Edited TODOS.md | inline fix | ~10 |
+| 17:55 | Edited TODOS.md | inline fix | ~11 |
+| 17:55 | Edited TODOS.md | inline fix | ~10 |
+| 17:55 | Edited TODOS.md | inline fix | ~10 |
+| 17:55 | Edited TODOS.md | inline fix | ~14 |
+| 17:55 | Edited TODOS.md | inline fix | ~10 |
+| 17:55 | Edited TODOS.md | inline fix | ~14 |
+| 17:55 | Edited TODOS.md | inline fix | ~10 |
+| 17:55 | Edited TODOS.md | inline fix | ~12 |
+| 17:56 | Edited TODOS.md | 3→5 lines | ~623 |
+| 18:00 | Edited TODOS.md | expanded (+6 lines) | ~183 |
+| 18:00 | Edited TODOS.md | 2→5 lines | ~78 |
+| 18:00 | Edited TODOS.md | expanded (+13 lines) | ~317 |
+| 18:00 | Edited TODOS.md | 141() → 186() | ~140 |
+| 18:00 | Edited TODOS.md | expanded (+7 lines) | ~279 |
+| 18:00 | Edited TODOS.md | inline fix | ~42 |
+| 18:00 | Edited TODOS.md | 2→2 lines | ~38 |
+| 18:01 | Edited TODOS.md | "app/services/calc_lineage" → "app/services/calc_lineage" | ~13 |
+| 18:01 | Edited TODOS.md | 6→11 lines | ~141 |
+| 18:01 | Edited TODOS.md | 1→2 lines | ~33 |
+| 18:02 | Edited TODOS.md | expanded (+16 lines) | ~280 |
+| 18:02 | Edited TODOS.md | expanded (+11 lines) | ~296 |
+| 18:03 | Edited TODOS.md | expanded (+9 lines) | ~167 |
+| 18:03 | Edited TODOS.md | expanded (+12 lines) | ~256 |
+| 18:03 | Edited TODOS.md | expanded (+23 lines) | ~500 |
+| 18:04 | Edited TODOS.md | expanded (+15 lines) | ~291 |
+| 18:04 | Edited TODOS.md | expanded (+17 lines) | ~333 |
+| 18:05 | Edited TODOS.md | expanded (+33 lines) | ~822 |
+| 18:06 | Edited TODOS.md | expanded (+11 lines) | ~266 |
+| 18:07 | Edited TODOS.md | inline fix | ~82 |
+| 18:07 | Edited TODOS.md | 3→7 lines | ~76 |
+| 18:07 | Edited TODOS.md | expanded (+17 lines) | ~339 |
+| 18:09 | Edited TODOS.md | 12→17 lines | ~265 |
+| 18:09 | Edited TODOS.md | expanded (+17 lines) | ~360 |
+| 18:10 | Edited TODOS.md | expanded (+13 lines) | ~414 |
+| 18:12 | Edited TODOS.md | 2→5 lines | ~113 |
+| 18:12 | Edited TODOS.md | 54 → 57 | ~33 |
+| 18:13 | Edited TODOS.md | expanded (+99 lines) | ~1339 |
+| 18:13 | Edited pcs-backend/app/services/component_cas.py | 8→12 lines | ~157 |
+| 18:13 | Edited pcs-backend/app/services/component_cas.py | 1→2 lines | ~34 |
+| 18:13 | Edited pcs-backend/app/models/config_domain.py | 3→4 lines | ~84 |
+| 18:14 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | expanded (+9 lines) | ~203 |
+| 18:14 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | 13→17 lines | ~228 |
+| 18:14 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | inline fix | ~8 |
+| 18:14 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | inline fix | ~35 |
+| 18:14 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | 2→6 lines | ~198 |
+| 18:14 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | inline fix | ~43 |
+| 18:14 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | 10→10 lines | ~151 |
+| 18:14 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | 9→9 lines | ~262 |
+| 18:15 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | 10→11 lines | ~178 |
+| 18:15 | Edited CHANGELOG.md | expanded (+87 lines) | ~978 |
+| 18:16 | Created docs/solutions/workflow-patterns/closing-ledger-entry-must-flatten-subheadings.md | — | ~625 |
+| 18:16 | Created docs/solutions/workflow-patterns/ledger-anchor-must-not-be-relative.md | — | ~631 |
+| 18:20 | Edited TODOS.md | Field() → Query() | ~474 |
+| 18:20 | Edited TODOS.md | inline fix | ~24 |
+| 18:20 | Edited CHANGELOG.md | inline fix | ~89 |
+| 18:20 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | inline fix | ~76 |
+| 18:39 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-t1.md | — | ~490 |
+| 18:43 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-t1.md | 5→6 lines | ~108 |
+| 18:43 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-t1.md | expanded (+16 lines) | ~303 |
+| 18:43 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-t1.md | 2→7 lines | ~86 |
+| 18:43 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-t1.md | 3→2 lines | ~31 |
+| 18:43 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-t1.md | expanded (+10 lines) | ~312 |

@@ -58,7 +58,7 @@
 | `TODO-237` | 🟡 | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 |
 | `TODO-279` | 🟡 | `GET /report-builder/executions/{task_id}` 漏传 `actor_roles` ⇒ 管理员可能被 404 |
 | `TODO-280` | 🟡 | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红** ⇒ Redis 抖动 |
-| `TODO-281` | 🟡 | `equip_list` 契约把 `F` 描述成「Frozen」⇒ 枚举里 `F` 是 **Future** |
+| `TODO-281` | 🟡 | `equip_list` 的**死模型**里 `F=Frozen` ⇒ 枚举是 **Future** ⇒ 同一组查询参数**两份真相** |
 | `TODO-282` | 🟡 | `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** |
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
@@ -999,34 +999,40 @@ PG 车道**首跑** `1 failed, 55 passed` ⇒ 失败的是
 
 ⚠️ **不属本批**（批 S2m 是 TODO-128 收尾半）⇒ ⇒ ⇒ 本批**只登记**。
 
-## TODO-281: `equip_list` 契约把 `F` 描述成「Frozen」⇒ 枚举里 `F` 是 **Future** 🟡
+## TODO-281: `equip_list` 的 `F=Frozen` 文案与枚举 `F=Future` 不符 ⇒ 且**那句在死模型里** 🟡
 
 **证据**（2026-12-11 · 批 T1 审计实测 · 逐字对照）：
 
-| 位置 | 写法 |
+| 位置 | 内容 |
 |---|---|
-| `pcs-backend/app/schemas/equip_list.py:78-79` | `equipment_status` 的 `description` = 「按设备状态过滤（**N=New/E=Existing/D=Deleted/M=Modified/F=Frozen**）」 |
+| `pcs-backend/app/schemas/equip_list.py:78-79` | `EquipListListFilter.equipment_status` 的 `description` = 「按设备状态过滤（**N=New/E=Existing/D=Deleted/M=Modified/F=Frozen**）」 |
 | `pcs-backend/app/models/enums.py:300` | `EquipmentStatus` 的 docstring = 「**F = Future** 预留（规划中的未来设备位号）」 |
-| `pcs-backend/app/models/enums.py:313` | `F = "F"`（枚举**值**只有字母 `F` ⇒ 两种语义**共用同一个码值**） |
+| `pcs-backend/app/models/enums.py:313` | `F = "F"`（枚举**值**只有字母 `F` ⇒ 两种语义**共用同一个码值**）|
+| `pcs-backend/app/api/v1/equip_list.py:167` | **活端点** `GET /api/v1/equipment-list` 的 `equipment_status` 是**手写** `Query(None, max_length=2)` ⇒ ⇒ ⇒ **没有 description** |
 
-⇒ ⇒ ⇒ **同一个码值 `F` 在契约文案里是「Frozen（冻结）」· 在枚举里是「Future（预留）」**
-⇒ ⇒ ⇒ 两者是**不同概念**（冻结 = 已定型不可改；预留 = 规划中的未来位号）
-⇒ ⇒ ⇒ 读契约的前端/调用方会把它理解成 Frozen ⇒ ⇒ ⇒ **语义误导**。
+⇒ ⇒ ⇒ ⚠️ **比原判更糟一层**：`EquipListListFilter`（`equip_list.py:68`）**全仓零引用**
+（`app/` **0** · `tests/` **0** · `docs/openapi.json` **0 命中** · 同文件其余 6 个 schema 各有 2~6 处引用）
+⇒ ⇒ ⇒ 而**活端点把同样那 7 个查询参数手写了一遍**（`equip_list.py:163-169`）
+⇒ ⇒ ⇒ ⇒ **同一组查询参数有两处真相**：一处是**死模型** · 一处是**手写 Query 声明**
+⇒ ⇒ ⇒ ⇒ ⇒ 「F=Frozen」这句错文案**根本不在契约里** ⇒ ⇒ ⇒ 它**误导不到前端**
+⇒ ⇒ ⇒ ⇒ ⇒ 但它**误导得到下一个读这个文件的人**（与「零调用方 helper 可能是冻结的桩」同族）。
 
-**为什么没被发现**：`F` 只是**值**（`"F"`）没变 ⇒ ⇒ ⇒ 契约**校验层面零变化**
-⇒ ⇒ ⇒ `openapi-baseline.json` **不需要滚** ⇒ ⇒ ⇒ 也没有任何测试会红
-⇒ ⇒ ⇒ 只能靠**人读文案**发现。
+⇒ ⇒ ⇒ 且**码值 `F` 本身没错**（枚举值就是 `"F"`）⇒ ⇒ ⇒ 这是**纯文案错** ⇒ ⇒ ⇒ 零行为影响。
 
-**待办**（**只改文案 · 不改值**）：
-① 把 `equip_list.py:79` 的 `F=Frozen` 改成 `F=Future`（与 `enums.py:300` 对齐）；
-② ⚠️ **顺带核一遍同一枚举在别处的文案** —— `equip_list.py:31` · `:111` · `:148`
-也提到了 `equipment_status`（其中 `:148` 写的是 `True=新建（equipment_status="N"）/ False=更新（"E"）`
-⇒ ⇒ ⇒ 那句**没说 F** ⇒ ⇒ ⇒ 只需改 `:79` 一处）；
-③ 改的是 `Field(description=...)` ⇒ ⇒ ⇒ **契约 `description` 变化** ⇒ ⇒ ⇒ **要滚 `openapi.json` + `openapi-baseline.json`**
-⇒ ⇒ ⇒ 连带前端 `src/types/api.d.ts`（若 `description` 进类型注释则要重新生成）
-⇒ ⇒ ⇒ ⚠️ **别顺手改枚举值**（那才是破坏性变更）。
+**待办**（三选一 ⇒ ⇒ ⇒ 但**都要先定「死模型留不留」**）：
+① **删死模型**（`EquipListListFilter`）⇒ ⇒ ⇒ 活端点那 7 个手写参数就是唯一真相
+⇒ ⇒ ⇒ **契约零变化**（它压根不在契约里）⇒ ⇒ ⇒ **不用滚 `openapi-baseline.json`**
+⇒ ⇒ ⇒ ⚠️ 删前先 `grep` 全仓（含 `scripts/` 与 `docs/`）确认真的零引用；
+② **让活端点改用它** ⇒ ⇒ ⇒ 契约**变**（参数描述会进 OpenAPI）⇒ ⇒ ⇒ 要滚基线 + 前端类型重生成
+⇒ ⇒ ⇒ ⇒ **代价大** ⇒ ⇒ ⇒ **不划算**；
+③ **只把文案改对**（`F=Frozen` ⇒ `F=Future`）⇒ ⇒ ⇒ 零契约变化
+⇒ ⇒ ⇒ 但**死模型还在** ⇒ ⇒ ⇒ 只是把一个没人读的模型修对 ⇒ ⇒ ⇒ **治标**。
 
-**归属**：独立小批（1 行文案 + 滚契约基线）。
+⇒ ⇒ ⇒ **建议 ①**（顺带治「两份真相」）· 若嫌 ① 动得多 ⇒ ⇒ ⇒ **至少 ③**（一行）。
+
+⚠️ **别改枚举值**（那才是破坏性变更）· ⚠️ **别手改 `docs/openapi.json`**（导出产物会滞后 ⇒ 要 regen）。
+
+**归属**：独立小批（一处删除 + 一处文案）。
 
 ## TODO-282: `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** 🟡
 
