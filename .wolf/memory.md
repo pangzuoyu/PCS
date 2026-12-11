@@ -6048,3 +6048,82 @@
 | 19:50 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-12-10-batch-s2l.md | — | ~2427 |
 | 19:52 | Edited docs/superpowers/plans/2026-12-10-batch-s2l-mock-seed-uuid.md | 1→2 lines | ~34 |
 | 19:52 | Edited CHANGELOG.md | expanded (+71 lines) | ~861 |
+| 19:53 | Edited .gstack/qa-reports/qa-report-pcs-frontend-2026-12-10-batch-s2l.md | modified feat() | ~136 |
+| 20:01 | Created docs/superpowers/plans/2026-12-10-batch-s2m-todo128-strict-client.md | — | ~1589 |
+| 20:29 | Edited pcs-backend/scripts/audit_list_endpoints.py | expanded (+24 lines) | ~243 |
+| 20:40 | Created pcs-backend/tests/tmp_probe_revise.py | — | ~313 |
+| 20:41 | Edited pcs-backend/tests/api/v1/test_report_styles_write.py | modified test_create_without_style_field_is_not_a_500() | ~348 |
+| 20:41 | Edited pcs-backend/app/schemas/report.py | expanded (+7 lines) | ~158 |
+| 20:41 | Edited pcs-backend/app/schemas/report.py | 3→5 lines | ~67 |
+| 20:43 | Created pcs-backend/tests/api/v1/test_report_style_read_scope.py | — | ~2502 |
+| 20:43 | Edited pcs-backend/tests/api/v1/test_report_style_read_scope.py | modified test_company_wide_style_still_requires_system_admin() | ~188 |
+| 20:43 | Edited pcs-backend/tests/api/v1/test_report_style_read_scope.py | 3→2 lines | ~29 |
+| 20:43 | Edited pcs-backend/tests/api/v1/test_report_style_read_scope.py | 2→1 lines | ~10 |
+| 20:43 | Edited pcs-backend/tests/api/v1/test_report_style_read_scope.py | 4→3 lines | ~48 |
+| 20:43 | Edited pcs-backend/app/api/v1/report.py | 1→4 lines | ~27 |
+| 20:43 | Edited pcs-backend/app/api/v1/report.py | modified get_style() | ~653 |
+| 20:44 | Edited pcs-backend/scripts/audit_list_endpoints.py | expanded (+7 lines) | ~135 |
+| 20:44 | Created pcs-backend/tests/guard_matrix_s2m_specs.py | — | ~725 |
+| 20:44 | Edited pcs-backend/tests/guard_matrix_common.py | expanded (+8 lines) | ~179 |
+| 20:44 | Edited pcs-backend/tests/guard_matrix_common.py | added 1 import(s) | ~29 |
+| 20:44 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | 8→13 lines | ~141 |
+| 20:49 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | 22→26 lines | ~252 |
+| 20:49 | Edited pcs-backend/tests/scripts/test_audit_guard_candidates.py | 6→7 lines | ~75 |
+| 08:35 | Edited pcs-backend/tests/conftest.py | expanded (+101 lines) | ~926 |
+| 08:36 | Created pcs-backend/tests/api/v1/test_project_scope_forward_ratchet.py | — | ~2870 |
+| 08:36 | Edited pcs-backend/tests/api/v1/test_project_scope_forward_ratchet.py | 10→13 lines | ~107 |
+| 08:36 | Edited pcs-backend/tests/api/v1/test_project_scope_forward_ratchet.py | 3→4 lines | ~45 |
+| 08:37 | Edited pcs-backend/tests/api/v1/test_project_scope_forward_ratchet.py | modified test_the_rules_are_not_vacuous() | ~317 |
+| 08:53 | Edited pcs-backend/tests/conftest.py | modified client() | ~486 |
+| 08:53 | Edited pcs-backend/tests/conftest.py | added error handling | ~947 |
+| 09:16 | Edited pcs-backend/tests/conftest.py | reduced (-6 lines) | ~417 |
+| 09:16 | Edited pcs-backend/tests/conftest.py | 6→9 lines | ~84 |
+| 09:17 | Edited pcs-backend/tests/conftest.py | modified _ensure_project_row() | ~836 |
+| 09:18 | Edited pcs-backend/tests/conftest.py | added 1 import(s) | ~50 |
+| 09:45 | Created pcs-backend/tests/tmp_probe_counts.py | — | ~404 |
+| 09:46 | Created pcs-backend/tests/tmp_probe_counts2.py | — | ~365 |
+| 09:48 | Edited pcs-backend/tests/api/v1/test_deliverables_current_version.py | expanded (+6 lines) | ~174 |
+| 09:48 | Edited pcs-backend/tests/api/v1/test_deliverables_current_version.py | expanded (+10 lines) | ~440 |
+| 09:49 | Edited pcs-backend/tests/api/v1/test_deliverables_progress_aggregate.py | modified select_counter() | ~262 |
+| 09:49 | Edited pcs-backend/tests/api/v1/test_deliverables_progress_aggregate.py | expanded (+9 lines) | ~385 |
+| 09:55 | Created pcs-backend/tests/api/v1/test_client_auto_grant.py | — | ~1847 |
+| 09:55 | Edited pcs-backend/tests/api/v1/test_client_auto_grant.py | inline fix | ~15 |
+| 09:55 | Edited pcs-backend/tests/api/v1/test_client_auto_grant.py | added 1 import(s) | ~20 |
+| 09:56 | Edited pcs-backend/tests/api/v1/test_client_auto_grant.py | 6→7 lines | ~70 |
+| 09:56 | Edited pcs-backend/tests/api/v1/test_client_auto_grant.py | 4→6 lines | ~60 |
+| 09:56 | Edited pcs-backend/tests/api/v1/test_strict_client_fixture.py | 16→21 lines | ~198 |
+| 09:56 | Edited pcs-backend/tests/api/v1/test_strict_client_fixture.py | test_legacy_client_bypasses_the_guard() → test_default_client_auto_grants_instead_of_bypassing_the_guard() | ~190 |
+| 09:56 | Edited pcs-backend/tests/api/v1/test_strict_client_fixture.py | 6→7 lines | ~77 |
+| 09:57 | Edited pcs-backend/tests/guard_matrix_s2m_specs.py | inline fix | ~26 |
+| 09:58 | Edited pcs-backend/tests/guard_matrix_s2m_specs.py | inline fix | ~25 |
+| 09:58 | Edited pcs-backend/tests/guard_matrix_s2m_specs.py | inline fix | ~25 |
+| 10:01 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | expanded (+7 lines) | ~225 |
+| 10:01 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 2→6 lines | ~80 |
+| 10:03 | Edited TODOS.md | expanded (+47 lines) | ~594 |
+| 10:03 | Edited TODOS.md | expanded (+24 lines) | ~304 |
+| 10:03 | Edited TODOS.md | "TODO-128" → "TODO-279" | ~26 |
+| 10:05 | Created docs/solutions/testing-issues/audit-tool-blind-spot-router-vars-and-class-methods.md | — | ~1001 |
+| 10:05 | Created docs/solutions/testing-issues/permissive-test-client-hides-guard-defects.md | — | ~1110 |
+| 10:13 | Edited CHANGELOG.md | expanded (+104 lines) | ~1210 |
+| 10:17 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | — | ~1330 |
+| 10:39 | Edited pcs-backend/app/api/v1/checklist.py | check_project_access_or_404() → PROOF() | ~62 |
+| 10:41 | Edited pcs-backend/app/api/v1/checklist.py | modified mutation_probe() | ~105 |
+| 10:42 | Edited pcs-backend/tests/conftest.py | inline fix | ~16 |
+| 10:42 | Edited pcs-backend/tests/conftest.py | 2→1 lines | ~17 |
+| 10:44 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | expanded (+17 lines) | ~196 |
+| 10:44 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | expanded (+25 lines) | ~357 |
+| 10:44 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | expanded (+13 lines) | ~335 |
+| 10:44 | Edited TODOS.md | 1→2 lines | ~57 |
+| 10:45 | Edited TODOS.md | expanded (+21 lines) | ~275 |
+| 10:45 | Edited TODOS.md | 55 → 56 | ~33 |
+| 10:45 | Edited CHANGELOG.md | expanded (+15 lines) | ~385 |
+| 10:45 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | 3→8 lines | ~118 |
+| 10:45 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | inline fix | ~22 |
+| 10:45 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | 1→2 lines | ~75 |
+| 10:49 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | inline fix | ~20 |
+| 10:49 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | expanded (+8 lines) | ~78 |
+| 10:50 | Edited CHANGELOG.md | 2→2 lines | ~25 |
+| 10:51 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | inline fix | ~30 |
+| 11:06 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | inline fix | ~54 |
+| 11:06 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-11-batch-s2m.md | 1→5 lines | ~48 |
+| 11:07 | Edited CHANGELOG.md | 4→6 lines | ~102 |
