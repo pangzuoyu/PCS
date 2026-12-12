@@ -276,6 +276,23 @@
 
 ---
 
+## A3-3 落地实况（2026-12-12 · 与计划的偏离）
+
+| 计划写的 | 实际做的 | 为什么 |
+|---|---|---|
+| T3-a：3 个函数搬到 `app/api/v1/_rbac_audit.py` | 同上，**外加 `best_effort_user_id`** 也搬 | 它是 `record_rbac_denial` 的伴生函数 ⇒ ⇒ ⇒ 拆开留两处没意义 |
+| T3-a：「`core/errors.py` 只留造错误响应」 | **`install_exception_handlers` 也搬走** ⇒ ⇒ ⇒ 新模块 `app/api/v1/_exception_handlers.py` | 它是那 3 个函数的**调用点** ⇒ ⇒ ⇒ 留在 `core` ⇒ ⇒ ⇒ `core → api`（新违规）⇒ ⇒ ⇒ 只能一起搬（计划 §T3-a 已预告「调用点也一起搬」但没指出它本身也要出 `core`）|
+| T3-a：函数名保持 `_` 前缀 | **去掉**前缀（`audit_target_is_lane` / `write_rbac_audit_row` / `record_rbac_denial`）| 模块本身已是私有的（`_rbac_audit`）⇒ ⇒ ⇒ 模块名承担了私有性 ⇒ ⇒ ⇒ 函数名再带 `_` 是冗余 |
+| T3-b：注入 `enqueue_ai_audit_log` | **注入两个**：`enqueue_audit` + `derive_user_id` | `user_id` 的派生在 `app/services/token_issuer.py` ⇒ ⇒ ⇒ 留在 `core` 就是 `core → services` ⇒ ⇒ ⇒ 一起注入（**都是必填 kwargs** ⇒ 漏注入 ⇒ 启动即炸）|
+| T4-b：行为回归 | 新增 `tests/api/v1/test_a3_3_layering_regression.py`（7 例）+ `tests/test_rbac_audit.py` 改指新模块 | 旧的 RBAC 用例本来就在钉行为 ⇒ ⇒ ⇒ **不重写**，只换 patch 目标 ⇒ ⇒ ⇒ 再补「注入必填 / 搬家后形状 / 车道早退」三条新断言 |
+| （计划未提）| **12 个文件的 `install_exception_handlers` import 改写** + **6 处 docstring 路径引用**更新 | 搬家的必然连带（`main.py` · `conftest.py` · 9 个测试文件）|
+| （计划未提）| `docs/architecture/module-dependencies.md` 重生成 | `core → db` / `core → services` 两条边**从图上消失** ⇒ ⇒ ⇒ `core` 现在只指向自己 |
+
+⇒ ⇒ ⇒ **实测**：`_ALLOWED_CORE_CROSS_LAYER` **已删除** ⇒ `core` **零向上依赖**（`ast.walk` 口径 ⇒ 函数内懒导入也算）
+⇒ ⇒ ⇒ 生成图里 `core --> db` / `core --> services` 两条边**都没了**。
+
+---
+
 ## 尚未解决
 
 1. **workspace 候选不含别人拥有的 PERSONAL / TEMPORARY** —— 刻意口径（别人的个人暂存区）⇒ 明确登记，不是缺陷
@@ -283,5 +300,6 @@
 3. ~~**任务名常量与 worker 函数名是两处**~~ —— **A3-2 已落地**：任务名在 `app/core/task_names.py`（零依赖）⇒ ⇒ ⇒ worker 侧改名 ⇒ ⇒ ⇒ **守卫测试**（`test_task_name_constants_are_all_registered_in_the_worker`）红 ⇒ ⇒ ⇒ 不是运行期才发现
 4. **workspace 切换只影响「订阅了 workspaceId 的组件」** —— 其它页面不重取（口径：只重取用到它的）⇒ 逐页核
 5. ~~**enums 全量迁移是大 diff**~~ —— **A3-2 已落地**（`app/models/enums.py` 已删 ⇒ 残留 import = ImportError）⇒ ⇒ ⇒ 风险已由四车道 + 守卫兜住
-6. **批 S2l / S2m / T1 / A1 / A2 / A3-1 / A3-2 仍未 push**（`origin/main` = `84a1d41d`）⇒ 需另行授权
-7. **`core → services` / `core → db` 仍是 allowlist 例外**（6 处）—— 属 **A3-3**（core 清零 + 删 allowlist + 行为回归）⇒ ⇒ ⇒ 本批**不动**（动了就要动审计 / 限流的行为）
+6. **批 S2l / S2m / T1 / A1 / A2 / A3-1 / A3-2 / A3-3 仍未 push**（`origin/main` = `84a1d41d`）⇒ 需另行授权
+7. ~~**`core → services` / `core → db` 仍是 allowlist 例外**（6 处）~~ —— **A3-3 已闭**：`core` **零向上依赖** ⇒ ⇒ ⇒ `_ALLOWED_CORE_CROSS_LAYER` **已删除** ⇒ ⇒ ⇒ 「`core` 是最底层」**从「例外清单撑着」变成「真禁」** ⇒ ⇒ ⇒ 行为由 `tests/api/v1/test_a3_3_layering_regression.py`（7 例）+ `tests/test_rbac_audit.py` 钉住
+8. **RBAC 审计 / 限流现在住在 api 层** —— 若日后 **worker** 也要写 RBAC 审计 ⇒ ⇒ ⇒ 它**不能** import `api`（层规则）⇒ ⇒ ⇒ 那时要**下沉到 `services`**（不是 core ⇒ core 不做 I/O）⇒ **本批不预做**

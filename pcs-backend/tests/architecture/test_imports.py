@@ -49,12 +49,15 @@ worker 是**入口**（ARQ 定时/异步任务）⇒ ⇒ ⇒ 它引 `services` /
 
 ## 例外清单
 
-只有 **真例外**才进 allowlist ⇒ ⇒ ⇒ 且必须写明原因 ⇒ ⇒ ⇒
-**不许为了让守卫变绿而改坏生产代码**。
+**空。**（批 **A3-3** 清零 ⇒ 本文件**不再有** allowlist。）
 
-⚠️ `core → services` / `core → db` 是**已知遗留**（`core/errors.py` 复用
-`PcsError` + 建会话回滚）⇒ ⇒ ⇒ 批 **A3-3** 清零 ⇒ ⇒ ⇒ 清零后本 allowlist
-删除 ⇒ ⇒ ⇒ 本文件届时不需要改规则表。
+⚠️ 历史（留档，别再抄回去）：`core → services` / `core → db` 曾是
+**已知遗留**（`core/errors.py` 里复用 `PcsError` + 建会话回滚 ⇒ 破循环懒导入）
+⇒ ⇒ ⇒ 那时只能靠 allowlist 撑着 ⇒ ⇒ ⇒ **例外清单 = 「分层不受管」的形状**。
+
+⇒ ⇒ ⇒ 批 A3-3 把它们**搬走**（RBAC 审计 / 限流 → `app/api/v1/_rbac_audit.py`；
+AI 审计入队 → **构造注入**）⇒ ⇒ ⇒ `core` **零向上依赖**
+⇒ ⇒ ⇒ 现在这条规则**是真禁**，不是「例外清单撑着」。
 
 实现：ast 解析顶层包内所有 .py ⇒ 抽取 import 目标 ⇒ 检查违规。
 ⚠️ 走 `ast.walk` ⇒ ⇒ ⇒ **函数内 / if 内的懒导入也算**（否则守卫有洞）。
@@ -83,14 +86,9 @@ _ALLOWED: dict[str, frozenset[str]] = {
     "schemas": frozenset({"core"}),
     "models": frozenset({"db", "core"}),
     "db": frozenset({"core"}),
-    # ⚠️ `core` 只许依赖自己 ⇒ ⇒ ⇒ 例外见 `_ALLOWED_CORE_CROSS_LAYER`。
+    # ⚠️ `core` 只许依赖自己 ⇒ ⇒ ⇒ **零例外**（批 A3-3 起 allowlist 已删除）。
     "core": frozenset(),
 }
-
-#: 已知遗留 allowlist：`core → services` / `core → db`
-#: （`core/errors.py` 复用 `PcsError` + 建会话回滚 ⇒ **真双向依赖**）
-#: ⇒ ⇒ ⇒ 批 **A3-3** 把这两条清掉 ⇒ ⇒ ⇒ 届时本 allowlist **删除**。
-_ALLOWED_CORE_CROSS_LAYER: frozenset[str] = frozenset({"services", "db"})
 
 
 def _collect_imports(layer: str) -> dict[str, set[str]]:
@@ -132,9 +130,7 @@ def _collect_imports(layer: str) -> dict[str, set[str]]:
 
 
 def _allowed_for(layer: str) -> frozenset[str]:
-    """某层允许依赖的层集合（含 core 的遗留例外）。"""
-    if layer == "core":
-        return _ALLOWED["core"] | _ALLOWED_CORE_CROSS_LAYER
+    """某层允许依赖的层集合（**零例外** ⇒ 直接查表）。"""
     return _ALLOWED[layer]
 
 
@@ -232,19 +228,23 @@ def test_db_does_not_import_upper_layers() -> None:
         assert not bad, f"db/{rel} 不应 import app.{bad}（db 只能依赖 core）"
 
 
-def test_core_does_not_import_upper_layers_except_known_allowlist() -> None:
-    """core 层禁止 import api/services/models/db（services · db 是已知遗留例外）。
+def test_core_does_not_import_upper_layers() -> None:
+    """⚠️ `core` **零**向上依赖（批 A3-3 起 allowlist **已删除** ⇒ 真禁）。
 
-    已知遗留（**函数内懒导入**，为破循环）：
-    - core/errors.py → app.services.exceptions（PcsError 复用）
-    - core/errors.py → app.db.session（建会话以回滚/关闭）
-    ⇒ core ↔ services / db 是**真双向依赖**，不能禁 ⇒ 只能显式 allowlist。
-    ⇒ ⇒ ⇒ **批 A3-3** 把它们清掉 ⇒ ⇒ ⇒ 届时本 allowlist 与本条同时删除。
+    历史：`core/errors.py` 曾为破循环**函数内懒导入** `app.services` /
+    `app.db` ⇒ 只能靠 allowlist 撑着 ⇒ ⇒ ⇒ 例外清单 = 「分层不受管」的形状。
+    ⇒ ⇒ ⇒ 批 A3-3 把它**搬走**（RBAC 审计 / 限流 → api 层；
+    AI 审计入队 → **构造注入**）⇒ ⇒ ⇒ 现在这条**没有例外**。
+
+    ⚠️ `ast.walk` ⇒ ⇒ ⇒ **函数内的懒导入也算** ⇒ ⇒ ⇒ 挪进函数里绕不过去。
     """
     deps = _collect_imports("core")
     for rel, ds in deps.items():
-        bad = ds - _ALLOWED_CORE_CROSS_LAYER
-        assert not bad, f"core/{rel} 不应 import app.{bad}（core 是最底层）"
+        assert not ds, (
+            f"core/{rel} 不应 import app.{sorted(ds)}（core 是最底层 · 零例外）"
+            "⇒ ⇒ ⇒ 要用上层的东西 ⇒ **构造注入**（见 ai_audit_middleware）"
+            "⇒ ⇒ ⇒ 或把实现搬到 core（纯数据 / 无 I/O 的那种）"
+        )
 
 
 def test_layers_present_in_repo() -> None:
@@ -306,7 +306,7 @@ _DOC_REFERENCE = {
         "schemas → core",
         "models → db · core",
         "db → core",
-        "core → core（services · db 为已知遗留 allowlist，批 A3-3 清零）",
+        "core → core（**零例外** · 批 A3-3 起 allowlist 已删除）",
         "api ⊄ imports(workers) · services ⊄ imports(api, workers)",
         "workers ⊄ imports(api)",
         "schemas ⊄ imports(models, services)",

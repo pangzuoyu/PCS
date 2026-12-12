@@ -23,7 +23,7 @@
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（51 条）⇒ ⇒ **已关闭**的 208 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（52 条）⇒ ⇒ **已关闭**的 208 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -56,6 +56,7 @@
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
 | `TODO-284` | 🟡 | `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） |
 | `TODO-285` | 🟢 | `CLAUDE.md` 的批末闸门**路径写错** ⇒ 照抄会「文件不存在」 |
+| `TODO-286` | 🟢 | RBAC 审计 / 限流现居 **api 层** ⇒ 将来 worker 侧要用 ⇒ 只能下沉 `services` |
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
 | `TODO-141` | 🟡 | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） |
 | `TODO-144` | 🟡 | WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） |
@@ -1101,6 +1102,27 @@ source: Mapped[str] = mapped_column(
 判成漂移 ⇒ ⇒ ⇒ 要迁移 + **两库各跑一次 `alembic check`（独立进程）** + 直查库确认 revision）
 ⇒ ⇒ ⇒ ⇒ ⇒ **词表裁不裁**（按现状 `CALC` / `CIA` vs 含历史值 `USER` / `AI`）
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **待人裁** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本批只登记**。
+
+## TODO-286: RBAC 审计 / 限流现居 **api 层** ⇒ 将来 worker 侧要用 ⇒ 只能下沉 `services` 🟢
+
+**证据**（2026-12-12 · 批 A3-3 · T3-a 实测）：
+
+`core/errors.py` 里的三个函数（车道判据 · 写 `RBAC_DENIED` 审计行 · per-IP 滑动窗口限流）
+**全是 I/O** ⇒ ⇒ ⇒ 按「带行为的留 services · 纯数据下沉 core」那条口径，它们**不属于 `core`**
+⇒ ⇒ ⇒ 批 A3-3 把它们搬到 **`app/api/v1/_rbac_audit.py`**（异常处理器注册处一起搬 ⇒ `app/api/v1/_exception_handlers.py`）
+⇒ ⇒ ⇒ `core` **零向上依赖** ⇒ ⇒ ⇒ `_ALLOWED_CORE_CROSS_LAYER` allowlist **整个删除**。
+
+⚠️ **新形状的代价**：`api` 是**入口层**（与 `workers` 平级）⇒ ⇒ ⇒
+**worker 不能 import api**（层规则：worker → services/schemas/models/db/core）
+⇒ ⇒ ⇒ 若将来 **worker 侧**也要写 RBAC 审计 ⇒ ⇒ ⇒ 唯一去处 = **`services`**
+（**不是** `core` ⇒ core 是零依赖叶子 ⇒ 不做 I/O）。
+
+**待办**：等到**真有** worker 侧 RBAC 审计需求时，再把 `app/api/v1/_rbac_audit.py`
+下沉到 `app/services/rbac_audit.py`（`api → services` **合法** ⇒ 零层图改动）。
+⇒ ⇒ ⇒ **本批不预做**（YAGNI：现在下沉 = 把 api 层的东西搬去一个还没有消费者的层）。
+
+**风险**：⭕ **低** —— 现状**自洽**（api 层自用 ⇒ 不违反任何层规则）；
+只有「worker 侧也要写」这个**假设需求**落地时才会有动作。
 
 ## TODO-285: `CLAUDE.md` 的批末闸门**路径写错** ⇒ 照抄会「文件不存在」 🟢
 
@@ -2350,4 +2372,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-231` | `next_value` 对**不存在**的行加锁 ⇒ 撞唯一约束 ⇒ 500 ✅ 已闭（2026-12-12 · **批 A2**）⇒ 插入包在 `begin_nested()`（savepoint）里 ⇒ 撞 `uq_doc_no_sequences_proj_template_scope` ⇒ **捕获 `IntegrityError`** ⇒ 回滚 savepoint ⇒ 重读该行 ⇒ `current_value += 1` ⇒ ⇒ ⇒ ⇒ **不丢号**（并发首调拿到 **1 和 2** · 不是两个 1 · 也不是 500）⇒ ⇒ ⇒ ⇒ 守卫：默认车道（单测）+ **PG 车道并发用例**（两个独立连接 · 同一 scope 的首调 ⇒ `sorted == ["1","2"]` · 最终值 **2**）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **变异自证**：去掉 try/except ⇒ 该例红 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ PG 车道 **57 passed**（批 A1 基线 56 ⇒ 新用例**真跑了** · 不是静默 skip） | 2026-12-12 |
 | `TODO-232` | `_locked_select` 假定记录型表是**单列**主键 ✅ 已闭（2026-12-12 · **批 A2**）⇒ ⚠️ 派生代码在**共用核心** `app/db/locking.py::build_record_for_update_stmt`（不是 `_locked_select` 那个调用点）⇒ ⇒ ⇒ ⇒ 那儿加断言：`len(primary_key) != 1` ⇒ **抛 `ValueError`**（消息含「**复合主键**」+ 模型名）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **两列主键** ⇒ 立即响 ⇒ ⇒ ⇒ ⇒ 注册表 **22 个**模型**全单列主键**（守卫钉住）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **将来引入复合主键会红**（不是静默锁不到行）⇒ ⇒ ⇒ ⇒ 守卫：单测（**两列主键 ⇒ 抛错** + 注册表全单列） | 2026-12-12 |
 | `TODO-241` | Excel 导入模板的**列名 spec 自相矛盾** ✅ 已闭（2026-12-12 · **批 A2**）⇒ 修订 `spec/PCS-SPEC-P3-SIM SIM 模块 输入.md`：① **以 §2.2 为准**（附录 A 的 `Temperature (°C)` ⇒ `Temp (°C)`）② 附录 A 补「⚠️ 列名别名（解析器两种写法都认）」块（`Temp (°C)`/`Temperature (°C)` · `Component Name`/`Component Name (alias ok)`）③ 版本 V1.3 ⇒ **V1.3.1（完整版）** + 文末「V1.3 → V1.3.1 增量 Diff」段 ⇒ ⇒ ⇒ ⇒ 同步 `docs/PCS-UI-SPEC.md`（**V2.25** · §7.13 记状态词表 + §12.4 修订行）⇒ ⇒ ⇒ ⇒ ⚠️ **纯文档修订 · 零代码改动 · 零契约变化**（`excel_parser.COLUMN_ALIASES` **本来就认两种写法** ⇒ 模板表头别名零风险）⇒ ⇒ ⇒ ⇒ ⇒ 守卫：**新用例** `tests/architecture/test_sim_spec_template_columns.py`（附录 A 的 Sheet 1/2 列名 **== §2.2** · 逐条）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **变异自证 3 处**（温度列改回旧写法 · Sheet 2 少一列 · 删别名说明 ⇒ **三处全红**） | 2026-12-12 |
-| `TODO-234` | `app/db` / `schemas` / `workers` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 ✅ 已闭（2026-12-12 · **批 A3-2**）⇒ ⇒ ⇒ ① **`db` 已进**（批 A2 段二 T6） ⇒ ⇒ ⇒ ② **`schemas` / `workers` 已进**（批 A3-2 · T2-c）⇒ ⇒ ⇒ `LAYERS` = `("api","workers","services","schemas","models","db","core")`（**七层**） ⇒ ⇒ ⇒ ③ ⚠️ **「`core → db` 禁止」当初的写法和代码事实相反**（`core/errors.py` 在**函数体内**懒导入 `app.db.session` ⇒ ⇒ ⇒ `core ↔ db` 是**真双向依赖**） ⇒ ⇒ ⇒ 处置是**显式 allowlist**（`_ALLOWED_CORE_CROSS_LAYER` 含 `db` · 逐条写明原因） ⇒ ⇒ ⇒ 见 `docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md` ⇒ ⇒ ⇒ ④ 批 A3-2 **实测把五条边清零并真禁**（`schemas→models` 8→0 · `schemas→services` 5→0 · `api→workers` 3→0 · `services→workers` 3→0 · `workers→api` 0）⇒ ⇒ ⇒ **不是靠 allowlist 撑着** ⇒ ⇒ ⇒ ⑤ `app/core/__init__.py` 补上 ⇒ ⇒ ⇒ `core` 层不再从**模块依赖图**里消失（SPEC §3.2.6 交付物） ⇒ ⇒ ⇒ ⚠️ **残余**：`core → services` / `core → db` 两条 allowlist 例外 ⇒ ⇒ ⇒ 属**批 A3-3**（core 清零 + 删 allowlist + 行为回归） | 2026-12-12 |
+| `TODO-234` | `app/db` / `schemas` / `workers` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 ✅ 已闭（2026-12-12 · **批 A3-2**）⇒ ⇒ ⇒ ① **`db` 已进**（批 A2 段二 T6） ⇒ ⇒ ⇒ ② **`schemas` / `workers` 已进**（批 A3-2 · T2-c）⇒ ⇒ ⇒ `LAYERS` = `("api","workers","services","schemas","models","db","core")`（**七层**） ⇒ ⇒ ⇒ ③ ⚠️ **「`core → db` 禁止」当初的写法和代码事实相反**（`core/errors.py` 在**函数体内**懒导入 `app.db.session` ⇒ ⇒ ⇒ `core ↔ db` 是**真双向依赖**） ⇒ ⇒ ⇒ 处置是**显式 allowlist**（`_ALLOWED_CORE_CROSS_LAYER` 含 `db` · 逐条写明原因） ⇒ ⇒ ⇒ 见 `docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md` ⇒ ⇒ ⇒ ④ 批 A3-2 **实测把五条边清零并真禁**（`schemas→models` 8→0 · `schemas→services` 5→0 · `api→workers` 3→0 · `services→workers` 3→0 · `workers→api` 0）⇒ ⇒ ⇒ **不是靠 allowlist 撑着** ⇒ ⇒ ⇒ ⑤ `app/core/__init__.py` 补上 ⇒ ⇒ ⇒ `core` 层不再从**模块依赖图**里消失（SPEC §3.2.6 交付物） ⇒ ⇒ ⇒ ⚠️ **残余已闭**（批 **A3-3** · 2026-12-12）：`core → services` / `core → db` 两条 allowlist **已删除** ⇒ ⇒ ⇒ `core` **零向上依赖**（`ast.walk` 口径 ⇒ 函数内懒导入也算）⇒ ⇒ ⇒ 三个 RBAC 函数搬到 `app/api/v1/_rbac_audit.py` · AI 审计入队改**构造注入**⇒ ⇒ ⇒ 行为回归见 `tests/api/v1/test_a3_3_layering_regression.py` ⇒ ⇒ ⇒ 新登记 `TODO-286`（RBAC 审计现居 api 层） ⇒ **零向上依赖是「真禁」不是例外清单撑着** | 2026-12-12 |

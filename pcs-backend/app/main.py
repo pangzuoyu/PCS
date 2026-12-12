@@ -7,12 +7,14 @@
 import uuid
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import api_router
+from app.api.v1._exception_handlers import install_exception_handlers
 from app.api.v1.metrics import router as metrics_router
 from app.api.v1.mock_auth import router as mock_auth_router
 from app.core.ai_audit_middleware import AIAuditMiddleware
@@ -23,7 +25,6 @@ from app.core.config import (
     parse_cors_origins,
     validate_cors_for_production,
 )
-from app.core.errors import install_exception_handlers
 from app.core.logging import _trace_id_var, setup_logging
 from app.core.metrics import PrometheusMiddleware
 from app.core.openapi_envelope import install_error_envelope_openapi
@@ -32,8 +33,10 @@ from app.db.session import (
     dispose_sync_engine,
     get_async_session_factory,
 )
+from app.services.ai import arq_queue as ai_arq_queue
 from app.services.coefficient_service import CoefficientService
 from app.services.system_setting_service import seed_defaults as seed_system_setting_defaults
+from app.services.token_issuer import derive_user_id
 
 
 def _iter_mounted_paths(routes, prefix: str = "") -> Iterator[str]:
@@ -222,6 +225,25 @@ async def _close_redis_connections() -> None:
             log.warning("关闭 %s 的 Redis 连接失败", label, exc_info=True)
 
 
+async def _enqueue_ai_audit_log(**fields: Any) -> Any:
+    """注入给 AI 审计中间件的**稳定入口**（批 A3-3 · T3-b）。
+
+    ⚠️ **为什么要这一层「晚绑定」包装**：注入点必须是**一个固定的可调用**
+    ⇒ ⇒ ⇒ 而**实现**在**调用时**才从 `app.services.ai.arq_queue` 取
+    ⇒ ⇒ ⇒ 这样测试可以桩**定义处**
+    （`app.services.ai.arq_queue.enqueue_ai_audit_log`）
+    ⇒ ⇒ ⇒ 而不必去摸「已建好的 app 里那个中间件实例的私有属性」。
+
+    ⚠️ **教训出处**（bug-2162）：`from x import y` 之后，**桩定义处对消费者无效**
+    ⇒ ⇒ ⇒ 消费者必须持有**自己的绑定**；而本仓现在**没有** `from x import y`
+    （中间件在 `core` ⇒ 不得 import `services`）⇒ ⇒ ⇒ 改用「**注入 + 晚绑定**」
+    ⇒ ⇒ ⇒ 两侧的桩法都成立。
+
+    ⚠️ **不改变生产行为** —— 调用时取到的就是真实现。
+    """
+    return await ai_arq_queue.enqueue_ai_audit_log(**fields)
+
+
 def create_app() -> FastAPI:
     """PCS 后端 FastAPI 应用工厂。
 
@@ -256,7 +278,14 @@ def create_app() -> FastAPI:
     # ⚠️ **AI 审计中间件**（P10-A · SPEC §3.3.2「AI 审计日志：记录所有 AI
     #    请求响应」）：只作用于 `/api/v1/ai/` 前缀 ⇒ 其它路径零开销。
     #    ⇒ 必须在路由挂载**之前**注册（`add_middleware` 在 app 启动前生效）。
-    app.add_middleware(AIAuditMiddleware)
+    # ⚠️ **两个依赖在这里注入**（批 A3-3 · T3-b）—— 它们住在 `services` 层
+    #    ⇒ ⇒ ⇒ 中间件（在 `core`）不能 import ⇒ ⇒ ⇒ 构造注入
+    #    ⇒ ⇒ ⇒ 忘了注入 ⇒ **启动即炸**（不是静默丢审计行）。
+    app.add_middleware(
+        AIAuditMiddleware,
+        enqueue_audit=_enqueue_ai_audit_log,
+        derive_user_id=derive_user_id,
+    )
 
     # ⚠️ **Prometheus 指标中间件**（P10-C · T1a · 计划见 P10-C 计划文档）
     # ⇒ ⇒ 记录请求量 / 延迟 / 在飞数 ⇒ ⇒ `/metrics` 抓得到。

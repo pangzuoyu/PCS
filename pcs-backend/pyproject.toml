@@ -138,9 +138,14 @@ markers = [
 ]
 
 # P4-TASK0 架构层依赖约束（ADR-0031 残余）。
-# 实际校验由 tests/architecture/test_imports.py 用 importlib 自实现（不引入新依赖）。
+# 实际校验由 tests/architecture/test_imports.py 用 ast 自实现（不引入新依赖）。
 # 本节作为契约文档；CI 跑 test_imports.py 强制执行。
 # 若未来引入 importlinter 包，本节直接作为 importlinter 配置文件即可。
+#
+# ⚠️ **零例外**（批 A3-3 起）：`core` 只许依赖自己 ⇒ ⇒ ⇒ 不再有 allowlist。
+#    历史：`core → services` / `core → db` 曾是「函数内懒导入破循环」的遗留
+#    ⇒ ⇒ ⇒ 已搬走（RBAC 审计/限流 → `app/api/v1/_rbac_audit.py`；
+#    AI 审计入队 → **构造注入**）。
 #
 # [tool.importlinter:contract:api-downstream]        # TOML key 不允许冒号 → 注释占位
 # type = "layers"

@@ -11,17 +11,20 @@
 - 本模块仅保留 PermissionDeniedError + _user_attr 辅助。
 
 user 对象需具备 `.roles: Iterable[str]` 与 `.workspace_ids: Iterable[uuid.UUID]`
-属性；ORM User（app.models.project.User）只有 .roles，.workspace_ids 由调用方
+属性；ORM User 只有 .roles，.workspace_ids 由调用方
 按业务上下文组装（ACL 模块不耦合 ORM）。
+
+⚠️ **本文件（`core`）的注释刻意不点名别的层的具体路径** ⇒ ⇒ ⇒ 那些模块
+搬家时注释**不会腐烂**（点名 = 腐烂的种子）。
 
 ## ⚠️ 为什么角色清单落在**core**
 
 `REVIEW_ROLES` 此前**写了两遍**（2026-11-23 · P10-I · T1 · hermes A-3 查出）：
 
-| 位置 | 名字 | 形状 |
+| 位置（**按角色说，不点名路径**）| 名字 | 形状 |
 |---|---|---|
-| `app/api/v1/report_builder.py` | `PUBLISH_ROLES` | tuple |
-| `app/services/report/definition_service.py` | `OBSOLETE_ROLES` | frozenset |
+| 报表构建路由（api 层）| `PUBLISH_ROLES` | tuple |
+| 报告定义服务（services 层）| `OBSOLETE_ROLES` | frozenset |
 
 ⇒ ⇒ **同一组角色、两个副本、两个名字** ⇒ ⇒ 改一处忘了另一处
 ⇒ ⇒ **没有任何测试会发现**（两处都自洽）

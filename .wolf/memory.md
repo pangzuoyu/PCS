@@ -6406,3 +6406,41 @@
 | 09:46 | Edited pcs-backend/app/services/report/definition_service.py | inline fix | ~23 |
 | 09:47 | Edited pcs-backend/scripts/gen_module_dependencies.py | 13→18 lines | ~186 |
 | 10:20 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg2.md | — | ~2578 |
+| 11:14 | Created pcs-backend/app/api/v1/_rbac_audit.py | — | ~1448 |
+| 11:14 | Created pcs-backend/app/api/v1/_exception_handlers.py | — | ~1679 |
+| 11:15 | Edited pcs-backend/app/core/errors.py | reduced (-7 lines) | ~251 |
+| 11:15 | Edited pcs-backend/app/core/ai_audit_middleware.py | 5→4 lines | ~40 |
+| 11:15 | Edited pcs-backend/app/core/ai_audit_middleware.py | modified _extract_user_id() | ~260 |
+| 11:15 | Edited pcs-backend/app/core/ai_audit_middleware.py | modified __init__() | ~233 |
+| 11:15 | Edited pcs-backend/app/core/ai_audit_middleware.py | 2→5 lines | ~62 |
+| 11:15 | Edited pcs-backend/app/main.py | added 2 import(s) | ~283 |
+| 11:16 | Edited pcs-backend/app/main.py | expanded (+7 lines) | ~134 |
+| 11:16 | Edited pcs-backend/app/core/acl.py | 4→7 lines | ~62 |
+| 11:16 | Edited pcs-backend/app/core/acl.py | 5→5 lines | ~41 |
+| 11:16 | Edited pcs-backend/tests/architecture/test_imports.py | 45→43 lines | ~418 |
+| 11:16 | Edited pcs-backend/tests/architecture/test_imports.py | modified _allowed_for() | ~33 |
+| 11:16 | Edited pcs-backend/tests/architecture/test_imports.py | modified test_core_does_not_import_upper_layers() | ~192 |
+| 11:16 | Edited pcs-backend/tests/architecture/test_imports.py | 2→2 lines | ~17 |
+| 11:16 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | modified ai_client() | ~140 |
+| 11:17 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | modified fake_enqueue() | ~268 |
+| 11:17 | Created pcs-backend/tests/api/v1/test_a3_3_layering_regression.py | — | ~1551 |
+| 11:18 | Edited pcs-backend/tests/api/v1/test_a3_3_layering_regression.py | 4→5 lines | ~46 |
+| 11:18 | Edited pcs-backend/pyproject.toml | 9→14 lines | ~157 |
+| 11:18 | Edited docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md | expanded (+49 lines) | ~474 |
+| 11:19 | Edited docs/superpowers/plans/2026-12-12-todo-cleanup-batch-a3.md | expanded (+17 lines) | ~381 |
+| 11:19 | Edited docs/superpowers/plans/2026-12-12-todo-cleanup-batch-a3.md | 3→4 lines | ~140 |
+| 11:19 | Edited TODOS.md | expanded (+21 lines) | ~263 |
+| 11:19 | Edited TODOS.md | 2→3 lines | ~38 |
+| 11:20 | Edited TODOS.md | 2→2 lines | ~33 |
+| 11:20 | Edited pcs-backend/tests/test_errors.py | 3→3 lines | ~33 |
+| 11:38 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md | — | ~1801 |
+| 11:46 | Edited pcs-backend/app/main.py | added 1 import(s) | ~77 |
+| 11:46 | Edited pcs-backend/app/main.py | modified _enqueue_ai_audit_log() | ~190 |
+| 11:46 | Edited pcs-backend/app/main.py | 6→6 lines | ~41 |
+| 11:46 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | modified ai_client() | ~118 |
+| 11:51 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md | expanded (+10 lines) | ~141 |
+| 11:52 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md | 1→3 lines | ~62 |
+| 12:10 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md | 2→2 lines | ~80 |
+| 12:11 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md | 2→2 lines | ~52 |
+| 12:12 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md | 2→2 lines | ~48 |
+| 12:12 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md | inline fix | ~28 |

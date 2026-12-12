@@ -34,8 +34,15 @@ MAX_HASH_BYTES = 1024 * 1024
 
 
 @pytest_asyncio.fixture
-async def ai_client(db_engine):
-    """走 `create_app()` 的客户端 ⇒ **真实中间件链**（含 AI 审计中间件）。"""
+async def ai_client(db_engine, recorded_audits):
+    """走 `create_app()` 的客户端 ⇒ **真实中间件链**（含 AI 审计中间件）。
+
+    ⚠️ **显式依赖 `recorded_audits`**（批 A3-3 · T3-b 之后）：入队函数是
+    **构造注入**的 ⇒ ⇒ ⇒ 注入点是 `main._enqueue_ai_audit_log`（**晚绑定包装**）
+    ⇒ ⇒ ⇒ 实现**调用时**才从 `app.services.ai.arq_queue` 取
+    ⇒ ⇒ ⇒ 桩**定义处**即可生效 ⇒ ⇒ ⇒ **与 app 何时创建无关**。
+    ⇒ ⇒ ⇒ 仍**显式依赖**（顺序无关也钉死 ⇒ 双保险；不靠 autouse 的运气）。
+    """
     from httpx import ASGITransport, AsyncClient
 
     from app.main import create_app
@@ -77,13 +84,19 @@ def recorded_audits(monkeypatch) -> list[dict]:
     一堆测试残留）。
     ⇒ autouse + 每个用例自己从 `recorded_audits` 里读断言。
 
-    ⚠️ **patch 的是中间件模块里的那个引用**
-    （`app.core.ai_audit_middleware.enqueue_ai_audit_log`），
-    **不是**源模块 `app.services.ai.arq_queue` ⇒ 因为中间件是
-    `from ... import enqueue_ai_audit_log`（**绑定了名字**），
-    patch 源模块**不会**影响中间件手里的引用。
+    ⚠️ **patch 的是**注入源（批 A3-3 · T3-b 之后）：
+    中间件住在 `core` ⇒ ⇒ ⇒ 不能 import `services` ⇒ ⇒ ⇒ 入队函数
+    由 `app/main.py` 在 `create_app()` 时**构造注入**
+    ⇒ ⇒ ⇒ patch 目标 = `app.services.ai.arq_queue.enqueue_ai_audit_log`
+    （**源模块**）⇒ ⇒ ⇒ `main.py` 取的是
+    `ai_arq_queue.enqueue_ai_audit_log`（**属性访问**）⇒ ⇒ ⇒ 此刻的
+    替换值会被绑进去。
+
+    ⚠️ **顺序**：patch 必须发生在 `create_app()` **之前**
+    ⇒ ⇒ ⇒ `ai_client` fixture **显式依赖** `recorded_audits`
+    （pytest 按依赖序建 fixture ⇒ 不靠 autouse 的运气）。
     """
-    import app.core.ai_audit_middleware as mw
+    import app.services.ai.arq_queue as arq_queue
 
     calls: list[dict] = []
 
@@ -91,7 +104,7 @@ def recorded_audits(monkeypatch) -> list[dict]:
         calls.append(fields)
         return True
 
-    monkeypatch.setattr(mw, "enqueue_ai_audit_log", fake_enqueue)
+    monkeypatch.setattr(arq_queue, "enqueue_ai_audit_log", fake_enqueue)
     return calls
 
 

@@ -70,7 +70,7 @@ async def _guard_client(db_engine):
     from sqlalchemy.ext.asyncio import async_sessionmaker
 
     from app.api.v1 import api_router
-    from app.core.errors import install_exception_handlers
+    from app.api.v1._exception_handlers import install_exception_handlers
     from app.db.session import get_db
 
     factory = async_sessionmaker(db_engine, expire_on_commit=False)

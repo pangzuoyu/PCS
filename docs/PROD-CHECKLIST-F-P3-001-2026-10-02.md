@@ -88,13 +88,13 @@ def resolve_role(groups: tuple[str, ...]) -> str:
 
 ### 5. audit log 加强 — ✅ DONE (Sprint 3b, 2026-10-03)
 
-**实施**: `pcs-backend/app/core/errors.py` 全局异常 handler choke point:
+**实施**: 全局异常 handler choke point ⇒ ⚠️ **2026-12-12 · 批 A3-3 已搬家** ⇒ 原 `pcs-backend/app/core/errors.py` ⇒ ⇒ ⇒ 现在 `pcs-backend/app/api/v1/_exception_handlers.py`（注册）· `pcs-backend/app/api/v1/_rbac_audit.py`（审计 + 限流）⇒ ⇒ ⇒ 原因：`core` 必须**零向上依赖**
 - 401/403 (PcsError MISSING_ROLE/INVALID_ROLE/MISSING_BEARER + HTTPException require_roles 拒绝)
-  → `_record_rbac_denial` → audit_logs 写 RBAC_DENIED (resource_type=AUTHZ, detail 含
+  → `record_rbac_denial` → audit_logs 写 RBAC_DENIED (resource_type=AUTHZ, detail 含
   path/method/ip/status/code/rate_limited; user_id best-effort 从 Bearer 解)
 - per-IP 滑动窗口限流 (复用 F-P2-006 `check_rate_limit`): >5 次/min 同 IP →
   第 6 次起 429 RBAC_RATE_LIMITED (429 事件也写 audit, rate_limited=true)
-- `_write_rbac_audit_row` 独立 session (get_async_session_factory), best-effort
+- `write_rbac_audit_row` 独立 session (get_async_session_factory), best-effort
   (失败仅 log warning 不阻断错误响应); pytest 环境跳过防测试写真库
 - `AuditService.write` 放宽 `AuditAction | str` (core 层禁止 import models,
   architecture test 约束; str 经 services 层合法路径转枚举值)
