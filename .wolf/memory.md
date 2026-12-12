@@ -6356,3 +6356,53 @@
 | 09:15 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg1.md | — | ~1870 |
 | 09:18 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg1.md | inline fix | ~29 |
 | 09:18 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg1.md | expanded (+9 lines) | ~90 |
+| 09:31 | Created pcs-backend/app/core/task_names.py | — | ~348 |
+| 09:31 | Edited pcs-backend/app/api/v1/report.py | added 1 import(s) | ~34 |
+| 09:31 | Edited pcs-backend/app/api/v1/report.py | 5→9 lines | ~123 |
+| 09:31 | Edited pcs-backend/app/api/v1/report.py | 2→2 lines | ~18 |
+| 09:31 | Edited pcs-backend/app/services/report/arq_queue.py | 9→12 lines | ~182 |
+| 09:31 | Edited pcs-backend/app/services/report/arq_queue.py | 2→2 lines | ~16 |
+| 09:31 | Edited pcs-backend/app/services/report/arq_queue.py | added 1 import(s) | ~41 |
+| 09:31 | Edited pcs-backend/app/services/ai/arq_queue.py | 12→13 lines | ~155 |
+| 09:31 | Edited pcs-backend/app/services/ai/arq_queue.py | added 1 import(s) | ~43 |
+| 09:31 | Edited pcs-backend/tests/workers/test_worker_registers_all_enqueued_tasks.py | 3→8 lines | ~89 |
+| 09:31 | Edited pcs-backend/tests/workers/test_worker_registers_all_enqueued_tasks.py | added 2 condition(s) | ~335 |
+| 09:31 | Edited pcs-backend/tests/workers/test_worker_registers_all_enqueued_tasks.py | modified _imported_task_constants() | ~247 |
+| 09:31 | Edited pcs-backend/tests/workers/test_worker_registers_all_enqueued_tasks.py | modified _enqueue_calls() | ~219 |
+| 09:31 | Edited pcs-backend/tests/workers/test_worker_registers_all_enqueued_tasks.py | modified _enqueue_calls() | ~361 |
+| 09:31 | Edited pcs-backend/tests/workers/test_worker_registers_all_enqueued_tasks.py | modified test_task_name_constants_are_all_registered_in_the_worker() | ~636 |
+| 09:33 | Edited pcs-backend/app/core/enums.py | expanded (+14 lines) | ~164 |
+| 09:33 | Edited pcs-backend/app/core/enums.py | modified NotificationKind() | ~249 |
+| 09:33 | Edited pcs-backend/app/models/notification.py | 2→3 lines | ~33 |
+| 09:33 | Edited pcs-backend/app/models/notification.py | modified Notification() | ~107 |
+| 09:33 | Edited pcs-backend/app/models/notification.py | 2→2 lines | ~28 |
+| 09:33 | Edited pcs-backend/app/schemas/notification.py | modified from_detail() | ~980 |
+| 09:34 | Edited pcs-backend/app/services/notifications/__init__.py | 12→17 lines | ~163 |
+| 09:34 | Created pcs-backend/app/schemas/report_style.py | — | ~1098 |
+| 09:34 | Edited pcs-backend/app/services/report/style.py | modified heat_detail_styles() | ~298 |
+| 09:34 | Created pcs-backend/app/core/formats.py | — | ~231 |
+| 09:34 | Created pcs-backend/app/core/limits.py | — | ~198 |
+| 09:34 | Created pcs-backend/app/core/property_fields.py | — | ~330 |
+| 09:34 | Edited pcs-backend/app/services/report/watermark.py | added 1 import(s) | ~144 |
+| 09:35 | Edited pcs-backend/app/api/v1/report_builder.py | added 1 import(s) | ~34 |
+| 09:35 | Edited pcs-backend/app/services/property_auto_complete.py | added 2 import(s) | ~80 |
+| 09:35 | Edited pcs-backend/app/services/property_auto_complete.py | reduced (-7 lines) | ~166 |
+| 09:35 | Edited pcs-backend/app/schemas/property.py | expanded (+6 lines) | ~110 |
+| 09:35 | Edited pcs-backend/app/schemas/property.py | modified _build_property_bag() | ~83 |
+| 09:35 | Edited pcs-backend/app/schemas/property.py | 4→4 lines | ~36 |
+| 09:35 | Edited pcs-backend/app/schemas/report.py | 17→17 lines | ~154 |
+| 09:36 | Created pcs-backend/tests/architecture/test_imports.py | — | ~2699 |
+| 09:36 | Created pcs-backend/app/core/__init__.py | — | ~173 |
+| 09:36 | Edited pcs-backend/scripts/gen_module_dependencies.py | 2→2 lines | ~42 |
+| 09:36 | Edited pcs-backend/scripts/gen_module_dependencies.py | 18→22 lines | ~248 |
+| 09:37 | Edited pcs-backend/scripts/gen_module_dependencies.py | 4→6 lines | ~87 |
+| 09:37 | Edited pcs-backend/tests/architecture/test_imports.py | modified test_layers_present_in_repo() | ~363 |
+| 09:37 | Edited pcs-backend/tests/api/v1/test_deliverable_customer_approval_proxy.py | 2→2 lines | ~31 |
+| 09:38 | Edited pcs-backend/tests/architecture/test_imports.py | added error handling | ~267 |
+| 09:39 | Edited pcs-backend/pyproject.toml | 3→3 lines | ~54 |
+| 09:40 | Edited docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md | expanded (+81 lines) | ~768 |
+| 09:43 | Edited docs/superpowers/plans/2026-12-12-todo-cleanup-batch-a3.md | expanded (+16 lines) | ~351 |
+| 09:43 | Edited docs/superpowers/plans/2026-12-12-todo-cleanup-batch-a3.md | 8→9 lines | ~207 |
+| 09:46 | Edited pcs-backend/app/services/report/definition_service.py | inline fix | ~23 |
+| 09:47 | Edited pcs-backend/scripts/gen_module_dependencies.py | 13→18 lines | ~186 |
+| 10:20 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg2.md | — | ~2578 |

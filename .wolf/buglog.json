@@ -9807,6 +9807,23 @@
         "contract-change",
         "openapi"
       ]
+    },
+    {
+      "id": "bug-2361",
+      "timestamp": "2026-12-12T10:30:00+08:00",
+      "error_message": "`docs/architecture/module-dependencies.md`（SPEC §3.2.6 要求的交付物「模块依赖图」）**整层缺 `core`** —— 图里只有 api/workers/services/schemas/models/db 六层 ⇒ ⇒ ⇒ **最底层（零依赖叶子）完全不可见** ⇒ ⇒ ⇒ 图与守卫（`tests/architecture/test_imports.py` 的 `LAYERS`）**各说各话**（守卫管七层 · 图只画六层）",
+      "file": "pcs-backend/scripts/gen_module_dependencies.py",
+      "root_cause": "**「层」的判定口径 = 该目录下有 `__init__.py`**（`_layers()` 的过滤条件）⇒ ⇒ ⇒ 而 `app/core/` 当时**没有** marker ⇒ ⇒ ⇒ **整层被过滤掉** ⇒ ⇒ ⇒ 生成器**不是画错了，是根本没看见这一层** ⇒ ⇒ ⇒ 根因是「生成器的口径」与「仓库实际布局」**没对齐**，且**没有任何测试/闸门能发现**（图照样生成、照样进 CI、`--check` 也照样绿 ⇒ ⇒ ⇒ **假绿**）",
+      "fix": "① 补 `app/core/__init__.py`（marker）⇒ ⇒ ⇒ `core` 层与其余六层**一致** ⇒ ⇒ ⇒ 图重生成后为**七层**（`api→core` · `core→db` · `core→services` · `db→core` · `models→core` · `schemas→core` · `services→core` · `workers→core` 全在图里）；② 生成器的 `GUARDED_LAYERS` 与守卫 `LAYERS` **同源**（都是七层）⇒ ⇒ ⇒ 「图说一套、守卫做一套」的形状被消除；③ 「被守卫的五层」表述**作废**（表题改为「被守卫的七层」）⇒ ⇒ ⇒ 配套补一条**已知遗留**说明（`core` 的 `services`·`db` 是函数内懒导入破循环 ⇒ 走 allowlist ⇒ 批 A3-3 清零）；④ **教训写进** `docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md` §7.4/§7.5（「生成器的层判定口径与守卫的层清单必须同源」）",
+      "fix_commit": "2724836e",
+      "tags": [
+        "architecture",
+        "dependency-graph",
+        "deliverable-defect",
+        "false-green",
+        "layering",
+        "generators"
+      ]
     }
   ]
 }
