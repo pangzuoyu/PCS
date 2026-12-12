@@ -134,7 +134,7 @@ async def _seed_stream(
         stream_name=f"S-S2H-{project_id.hex[:8]}",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         approval_depth=1,
     )
     db.add(stream)

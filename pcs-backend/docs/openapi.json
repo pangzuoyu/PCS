@@ -47435,14 +47435,14 @@
           "LAB"
         ],
         "title": "StreamSource",
-        "description": "物流**录入通道** 4 态（`streams.source`，String(20)）。\n\n⚠️ **与 `StreamSourceType`（13 值）不是一回事**：\n- 本枚举 = **怎么进系统的**（手动向导 / 模拟软件导出 / Excel 导入 / 化验报告）\n- `StreamSourceType` = **数据怎么算出来的**（3 人工/导入 + 10 个设备计算出口流）\n\n⚠️ 两者有 3 处重叠且拼写不同（`SIM_IMPORT` 同名 / `MANUAL_ENTRY`↔`MANUAL` /\n`LAB_REPORT`↔`LAB`）⇒ **两列必须由同一处写入**（见 `import_service` /\n`outlet_stream` 的映射），并有测试钉住配对关系。"
+        "description": "物流**录入通道** 4 态（`streams.source`，String(20)）。\n\n⚠️ **与 `StreamSourceType`（13 值）不是一回事**：\n- 本枚举 = **怎么进系统的**（手动向导 / 模拟软件导出 / Excel 导入 / 化验报告）\n- `StreamSourceType` = **数据怎么算出来的**（3 人工/导入 + 10 个设备计算出口流）\n\n⚠️ 两者有 3 处重叠（`MANUAL` / `SIM_IMPORT` / `LAB`）⇒ **拼写一致**\n（2026-12-12 · p10_017 把 `source_type` 侧的 `MANUAL_ENTRY`/`LAB_REPORT`\n改成同名）⇒ **两列必须由同一处写入**（见 `import_service` /\n`outlet_stream` 的映射），并有测试钉住配对关系。\n⚠️ **两列仍正交** —— 4 值 ⊂ 13 值，Excel 行上 `source='EXCEL'` 而\n`source_type='SIM_IMPORT'` 是**有意的**（`source_type` 词表里没有 EXCEL）。"
       },
       "StreamSourceType": {
         "type": "string",
         "enum": [
           "SIM_IMPORT",
-          "MANUAL_ENTRY",
-          "LAB_REPORT",
+          "MANUAL",
+          "LAB",
           "FLASH_CALCULATED",
           "PIPE_CALCULATED",
           "PUMP_CALCULATED",
@@ -47455,7 +47455,7 @@
           "DEVICE_CALCULATED"
         ],
         "title": "StreamSourceType",
-        "description": "物流来源类型 13 值（`streams.source_type`，String(30)）。\n\n3 类人工/导入来源 + 10 类设备计算出口流。\n\n⚠️ 契约的 description 此前只列了 5 个（SIM_IMPORT/MANUAL_ENTRY/\nLAB_REPORT/FLASH_CALCULATED/DEVICE_CALCULATED），**漏掉其中 10 个\n`*_CALCULATED`** —— 而 `outlet_stream.py` 的每个 persist 模块都在写它们。\n若当初有人照 description「收窄」枚举，13 个合法值会只剩 3 个。\n这正是「词表只写在散文里」的危害：散文既可能写少，也可能写错\n（`StreamResponse.sign_status` 的 description 就把 9 态写成了 4 态）。\n\n出口流那 10 个值由 `app/services/outlet_stream.py` 产出，引用本枚举而\n非散落字面量 —— `DEVICE_CALCULATED` 曾因散落写法被 Literal 遗漏过一次\n（A-03/C-05 LOW 修复记录在 outlet_stream 的注释里）。"
+        "description": "物流来源类型 13 值（`streams.source_type`，String(30)）。\n\n3 类人工/导入来源 + 10 类设备计算出口流。\n\n⚠️ 契约的 description 此前只列了 5 个（SIM_IMPORT/MANUAL_ENTRY/\nLAB_REPORT/FLASH_CALCULATED/DEVICE_CALCULATED），**漏掉其中 10 个\n`*_CALCULATED`** —— 而 `outlet_stream.py` 的每个 persist 模块都在写它们。\n若当初有人照 description「收窄」枚举，13 个合法值会只剩 3 个。\n这正是「词表只写在散文里」的危害：散文既可能写少，也可能写错\n（`StreamResponse.sign_status` 的 description 就把 9 态写成了 4 态）。\n\n出口流那 10 个值由 `app/services/outlet_stream.py` 产出，引用本枚举而\n非散落字面量 —— `DEVICE_CALCULATED` 曾因散落写法被 Literal 遗漏过一次\n（A-03/C-05 LOW 修复记录在 outlet_stream 的注释里）。\n\n⚠️ **2026-12-12（p10_017）**：`MANUAL_ENTRY` → `MANUAL` · `LAB_REPORT` →\n`LAB`（**成员名与值同时改**）。理由：`streams.source`（录入通道 4 值）与\n本列（产出方式 13 值）**语义正交**（**不合并**），但 3 个重叠概念此前\n有 2 个**拼写不同** ⇒ 「同一概念两份拼写」是漂移的温床\n⇒ 改后 3 个重叠值（`MANUAL` / `SIM_IMPORT` / `LAB`）**拼写一致**，\n**两列仍然正交**。\n⚠️ 旧拼写**不保留别名**（无兼容期）⇒ 数据由迁移 `p10_017` 回填，\n前后端**必须同批上线**。\n⚠️ `checklist.source_type` 是**另一套词表**（`LAB_REPORT` 是它的合法值）\n⇒ **一个字都不许动**。"
       },
       "StreamStatePointResponse": {
         "properties": {

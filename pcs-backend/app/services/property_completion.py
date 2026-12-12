@@ -76,7 +76,7 @@ class ParsedStatePoint:
     vapor_composition: dict[str, float] | None = None
     liquid_composition: dict[str, float] | None = None
     source_type: str | None = None
-    # 来源：SIM_IMPORT / MANUAL_ENTRY / FLASH_CALCULATED / DEVICE_CALCULATED
+    # 来源：SIM_IMPORT / MANUAL / FLASH_CALCULATED / DEVICE_CALCULATED
 
 
 def complete_properties(stream: _StreamLike) -> dict[str, Any]:

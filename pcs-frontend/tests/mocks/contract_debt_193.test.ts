@@ -253,7 +253,7 @@ describe('mock ↔ 契约 · streams（记录面）', () => {
         record_hash: '0000000000000000',
         estimated_flags_json: null,
         profile_json: null,
-        source_type: 'MANUAL_ENTRY',
+        source_type: 'MANUAL',
         created_at: '2026-09-10T10:00:00Z',
       },
     ]);

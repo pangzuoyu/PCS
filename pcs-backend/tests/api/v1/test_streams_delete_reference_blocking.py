@@ -66,7 +66,7 @@ def _payload(**kw) -> dict[str, Any]:
         stream_name="S-101",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         temp=80.0,
         press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         phase="LIQUID",
@@ -126,7 +126,7 @@ async def test_delete_blocked_when_state_point_references(
         phase="LIQUID",
         mass_flow=1000.0,
         composition_json={"71-43-2": 1.0},
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
     )
     db.add(sp)
     await db.commit()
@@ -203,7 +203,7 @@ async def test_delete_blocked_when_downstream_stream_references(
         stream_name=f"S-102-{uuid.uuid4().hex[:6]}",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         approval_depth=1,
         upstream_stream_id=uuid.UUID(sid),
     )
@@ -240,7 +240,7 @@ async def test_delete_blocked_lists_all_referencing_tables(
         phase="LIQUID",
         mass_flow=1000.0,
         composition_json={"71-43-2": 1.0},
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
     )
     flash = FlashResult(
         stream_id=uuid.UUID(sid),

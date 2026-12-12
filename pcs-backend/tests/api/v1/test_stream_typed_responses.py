@@ -61,7 +61,7 @@ async def _make_stream(db: AsyncSession, project: Project) -> Stream:
         stream_name=f"S-{uuid.uuid4().hex[:6]}",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         project_id=project.project_id,
         workspace_id=project.workspace_id,
         phase="LIQUID",
@@ -101,7 +101,7 @@ async def test_state_point_list_has_the_named_fields(
         phase="LIQUID",
         mass_flow=1000.0,
         composition_json={},
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         record_hash="0" * 16,
     )
     db.add(sp)

@@ -529,7 +529,7 @@ async def _ensure_streams(
                 data_mode="CHEMICAL",
                 phase="LIQUID",
                 source="SIM_IMPORT" if index else "MANUAL",
-                source_type="SIM_IMPORT" if index else "MANUAL_ENTRY",
+                source_type="SIM_IMPORT" if index else "MANUAL",
                 composition_json={"7732-18-5": 1.0},
                 vapor_composition_json={"7732-18-5": 1.0},
                 property_estimation_json={

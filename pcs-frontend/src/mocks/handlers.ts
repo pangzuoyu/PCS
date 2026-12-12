@@ -482,7 +482,7 @@ const devOnlyMockHandlers = [
         record_hash: "0000000000000000",
         estimated_flags_json: null,
         profile_json: null,
-        source_type: "MANUAL_ENTRY",
+        source_type: "MANUAL",
         created_at: "2026-09-10T10:00:00Z",
       },
     ]);
@@ -499,7 +499,7 @@ const devOnlyMockHandlers = [
   }),
   // ⚠️ 血缘图 —— **契约派生**（P9B-4 T0-D · TODO-136）。
   //    后端 `record_type='streams'` 走「按源引用查」⇒ root 是**合成**的：
-  //    - `source` = **物流来源**（录入通道 4 值）⇒ 此前写的 `MANUAL_ENTRY`
+  //    - `source` = **物流来源**（录入通道 4 值）⇒ 此前写的 `MANUAL`
   //      是 `StreamSourceType` 的值 ⇒ **词表用错了**；
   //    - `lineage_id` = **真 uuid 形状**（后端是确定性 uuid5）⇒ 此前写的
   //      `"l-root"` 不是 uuid；
@@ -533,7 +533,7 @@ const devOnlyMockHandlers = [
       stream_name: String(payload["stream_name"] ?? "新物流"),
       case_type: (payload["case_type"] as StreamResponse["case_type"]) ?? "NORMAL",
       data_mode: (payload["data_mode"] as StreamResponse["data_mode"]) ?? "CHEMICAL",
-      source_type: "MANUAL_ENTRY",
+      source_type: "MANUAL",
       source: "MANUAL",
       sign_status: "DRAFT",
       approval_depth: 1,

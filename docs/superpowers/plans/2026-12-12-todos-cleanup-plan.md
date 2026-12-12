@@ -49,11 +49,17 @@
    ⇒ **一个字都不许动**。
 2. **ORM CHECK 同步**：`ck_streams_source_type` 的字面量文本随枚举改（**必须与迁移逐字一致** ⇒ 否则 `alembic check` 报漂移）。
 3. **迁移 `p10_017`（新增 · 4 步 · 顺序不可换）**：
-   ① `UPDATE streams SET source_type='MANUAL' WHERE source_type='MANUAL_ENTRY'`；
-   ② 同上 `LAB_REPORT → LAB`；
-   ③ `DROP CONSTRAINT ck_streams_source_type` + 按**枚举取值**重建（`sa.CheckConstraint` 由 `StreamSourceType` 迭代生成 ⇒ 迁移里**不写死字面量**）；
-   ④ ⚠️ **不动 `ck_streams_source_valid`**（4 值未变 ⇒ 无需重建 ⇒ 少一次全表锁）。
-   ⇒ ⚠️ **顺序不可换的原因**：PG 的 CHECK **即时校验** ⇒ 若先换 CHECK 再 UPDATE ⇒ 存量旧值立刻违反新约束 ⇒ **UPDATE 直接失败** ⇒ 必须「先 UPDATE、后换 CHECK」。
+   ① `DROP CONSTRAINT ck_streams_source_type`（**期间不受约束**）；
+   ② `UPDATE streams SET source_type='MANUAL' WHERE source_type='MANUAL_ENTRY'`；
+   ③ 同上 `LAB_REPORT → LAB`；
+   ④ 按**枚举取值**重建 `ck_streams_source_type`（由 `StreamSourceType` 迭代生成 ⇒ 迁移里**不写死字面量**）；
+   ⇒ ⚠️ **不动 `ck_streams_source_valid`**（4 值未变 ⇒ 无需重建 ⇒ 少一次全表锁）。
+   ⇒ ⚠️ **顺序不可换的原因**（2026-12-12 **在开发库 `pcs` 上实测校正**）：
+   PG 的 CHECK **即时校验** ⇒ 两侧都被夹死 ——
+   - 先 UPDATE 后换约束 ⇒ 旧值域（只有 `MANUAL_ENTRY`/`LAB_REPORT`）**当场拒写**新值
+     ⇒ `IntegrityError: violates check constraint`（实测炸过）；
+   - 先建新约束后 UPDATE ⇒ PG 建约束时**校验存量行** ⇒ 存量旧值违反新约束 ⇒ `ADD CONSTRAINT` 失败。
+   ⇒ 唯一可行顺序：**DROP → UPDATE → ADD**（alembic 单事务 ⇒ 原子）。
    ⇒ ⚠️ **历史档不改**：`p9_015` 的硬编码**保留原样**（不追改已发布迁移）⇒ 由「守卫」保证「head 链上重建该 CHECK 的迁移必须从枚举取值」。
    ⇒ ⚠️ 回填里的**旧值字面量**（`'MANUAL_ENTRY'`）是**历史取值**、不是词表定义 ⇒ 守卫必须能区分二者。
 4. **写入点**：Excel ⇒ `source=EXCEL` + `source_type=SIM_IMPORT`（**不动**）· PRO/II ⇒ `SIM_IMPORT` · 手工 ⇒ `MANUAL` · 出口流 ⇒ `source` 继承上游 + `source_type=*_CALCULATED`。

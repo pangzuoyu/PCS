@@ -122,7 +122,7 @@ def _streams_specs() -> list[S2Spec]:
                 "phase": "LIQUID",
                 "mass_flow": 1000.0,
                 "composition_json": {"74-98-6": 0.3, "106-97-8": 0.7},
-                "source_type": "MANUAL_ENTRY",
+                "source_type": "MANUAL",
             },
             prepare=prepare_stream(status="CHECKED"),
             positive_status=201,

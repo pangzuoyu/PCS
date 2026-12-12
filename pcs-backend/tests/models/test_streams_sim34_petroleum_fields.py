@@ -257,7 +257,7 @@ async def test_petroleum_fields_round_trip(db, make_project):
         workspace_id=proj.workspace_id,
         stream_name="NAPHTHA-101",
         data_mode="PETROLEUM",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         approval_depth=1,
         rvp=10.5,
         tvp=12.3,

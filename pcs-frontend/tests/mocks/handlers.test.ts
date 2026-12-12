@@ -690,7 +690,7 @@ describe("项目作用域 mock 形状 ↔ OpenAPI（P10-H · T1）", () => {
 
   it("血缘 mock 的合成 root 用**物流来源**词表（不是 StreamSourceType）", () => {
     // ⚠️ 合成 root 的 `source` = **物流来源**（录入通道 4 值）
-    //    ⇒ 此前写的 `MANUAL_ENTRY` 是 `StreamSourceType` 的值 ⇒ **词表用错了**
+    //    ⇒ 此前写的 `MANUAL` 是 `StreamSourceType` 的值 ⇒ **词表用错了**
     //    ⇒ 两套词表混用 ⇒ 用户看不懂「来源」列。
     const data = buildLineageGraph("streams", STREAM_102);
     expect(data.root?.source).toBe("MANUAL");

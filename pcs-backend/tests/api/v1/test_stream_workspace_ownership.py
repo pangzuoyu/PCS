@@ -90,7 +90,7 @@ def _payload() -> dict:
         "stream_name": f"S-{uuid.uuid4().hex[:6]}",
         "case_type": "NORMAL",
         "data_mode": "CHEMICAL",
-        "source_type": "MANUAL_ENTRY",
+        "source_type": "MANUAL",
         "phase": "LIQUID",
         "temp": 80.0,
         "press": 0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）

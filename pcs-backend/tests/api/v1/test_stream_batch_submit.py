@@ -68,7 +68,7 @@ async def _make_draft(db: AsyncSession, proj, name: str) -> Stream:
         stream_name=name,
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         source="MANUAL",
         phase="LIQUID",
         temp=80.0,

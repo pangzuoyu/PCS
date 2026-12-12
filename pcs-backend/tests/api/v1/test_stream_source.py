@@ -10,10 +10,10 @@ SPEC §7.7.1 的物流列表有「来源」列（SIM导入 / 手动 / Excel / �
 - `source`（本列）⇒ **录入通道**（怎么进系统的）
   ⇒ 4 值：MANUAL / SIM_IMPORT / EXCEL / LAB
 - `source_type`（既有）⇒ **产出方式**（数据怎么算出来的）
-  ⇒ 13 值：SIM_IMPORT / MANUAL_ENTRY / LAB_REPORT + 10 个 `*_CALCULATED`
+  ⇒ 13 值：SIM_IMPORT / MANUAL / LAB + 10 个 `*_CALCULATED`
 
-⚠️ 两者有 3 处取值重叠但拼写不同（SIM_IMPORT 同名 / MANUAL_ENTRY↔MANUAL /
-LAB_REPORT↔LAB）⇒ **防漂移靠本文件末尾的一致性断言**，不是靠「大家记得填对」。
+⚠️ 两者有 3 处取值重叠但拼写不同（SIM_IMPORT 同名 / MANUAL↔MANUAL /
+LAB↔LAB）⇒ **防漂移靠本文件末尾的一致性断言**，不是靠「大家记得填对」。
 
 ## 4 个取值
 
@@ -76,7 +76,7 @@ def _payload(**kw) -> dict[str, Any]:
         stream_name="S-101",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         temp=80.0,
         press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         phase="LIQUID",
@@ -140,7 +140,7 @@ async def test_db_check_constraint_rejects_invalid_source(db_session):
         stream_name="S-CHECK",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         source="NOT_A_REAL_SOURCE",
         approval_depth=1,
         record_hash="h",

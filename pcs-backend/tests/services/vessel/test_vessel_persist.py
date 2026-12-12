@@ -88,7 +88,7 @@ async def StreamService_create(db: AsyncSession, proj: Project) -> tuple[Stream,
             stream_name="S-V-101",
             case_type="NORMAL",
             data_mode="CHEMICAL",
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
             temp=80.0,
             press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             phase="LIQUID",  # 避免 MIXED 必填 vapor/liquid_composition

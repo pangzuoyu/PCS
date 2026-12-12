@@ -61,7 +61,7 @@ def _payload(**kw) -> dict[str, Any]:
         stream_name="S-101",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         temp=80.0,
         press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         phase="LIQUID",

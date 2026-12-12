@@ -47,7 +47,7 @@ def _make_stream(proj: Project, name: str = "S-101") -> Stream:
         workspace_id=proj.workspace_id,
         stream_name=name,
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         approval_depth=1,
     )
 

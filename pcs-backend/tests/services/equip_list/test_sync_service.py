@@ -75,7 +75,7 @@ async def pws_setup(db_session: AsyncSession) -> AsyncIterator[dict]:
         stream_name=f"S-{stream_id.hex[:8]}",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         approval_depth=1,
         press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         temp=298.15,
@@ -220,7 +220,7 @@ async def test_sync_from_source_uses_company_level_type_code_when_no_project_ove
         stream_name="S-test",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         approval_depth=1,
         press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         temp=298.15,

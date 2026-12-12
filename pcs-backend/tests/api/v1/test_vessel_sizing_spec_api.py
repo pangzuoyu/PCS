@@ -66,7 +66,7 @@ async def checked_stream(db: AsyncSession, make_project) -> Stream:
             stream_name="S-V-SPEC-101",
             case_type="NORMAL",
             data_mode="CHEMICAL",
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
             temp=80.0,
             press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             phase="LIQUID",

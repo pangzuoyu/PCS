@@ -78,7 +78,7 @@ async def seeded_stream(db: AsyncSession, make_project) -> Stream:
             stream_name="S-101",
             case_type="NORMAL",
             data_mode="CHEMICAL",
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
             temp=80.0,
             press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             phase="LIQUID",
@@ -308,7 +308,7 @@ async def test_calculate_unreliable_stream_422(
             stream_name="S-UNC",
             case_type="NORMAL",
             data_mode="CHEMICAL",
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
             temp=80.0,
             press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             phase="LIQUID",
@@ -691,7 +691,7 @@ async def test_writeback_single_phase_no_vapor_fraction(
             stream_name="S-102",
             case_type="NORMAL",
             data_mode="CHEMICAL",
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
             temp=250.0,
             press=10.0,
             phase="LIQUID",

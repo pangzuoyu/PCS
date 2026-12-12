@@ -80,7 +80,7 @@ async def _make_stream(
         stream_name=f"S-{uuid.uuid4().hex[:6]}",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         approval_depth=1,
         upstream_stream_id=upstream_stream_id,
     )
@@ -152,7 +152,7 @@ async def test_reference_count_excludes_own_state_points(db_session, project):
             phase="L",
             mass_flow=1000.0,
             composition_json={"7732-18-5": 1.0},
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
         )
     )
     await db_session.commit()

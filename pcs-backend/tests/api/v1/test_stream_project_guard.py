@@ -116,7 +116,7 @@ async def make_stream(db: AsyncSession):
             stream_name=name or f"S-{uuid.uuid4().hex[:6]}",
             case_type="NORMAL",
             data_mode="CHEMICAL",
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
             source="MANUAL",
             phase="LIQUID",
             temp=80.0,
@@ -155,7 +155,7 @@ async def make_state_point(db: AsyncSession):
             phase="LIQUID",
             mass_flow=1000.0,
             composition_json={},
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
         )
         db.add(sp)
         await db.commit()
@@ -588,7 +588,7 @@ _OWN_PROJECT_SIMPLE_CASES = [
             "phase": "LIQUID",
             "mass_flow": 1000.0,
             "composition_json": {},
-            "source_type": "MANUAL_ENTRY",
+            "source_type": "MANUAL",
         },
         201,
     ),
