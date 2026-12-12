@@ -464,7 +464,7 @@ P3-OPEN-011	[Pydantic Schema 覆盖 + 表单 CI 漂移校验 — §3.2.5 实施�
 6. ❌ P3-OPEN-006 `viscosity_temperature_curve JSONB` 字段未加 streams 表
 7. ❌ P3-OPEN-007 streams.case_type 字段未加（与 state_point.case_type 语义不同）
 8. ❌ P3-OPEN-005 16 字段扩展部分缺失：`surface_tension` / `api_gravity` / `critical_temp` / `critical_press` / `vapor_*` / `actual_vol_flow`（`enthalpy` / `entropy` 已存在）
-9. ❌ P3-OPEN-005 `import_source_type` 枚举 + `import_original_row` JSONB 字段未加（现有 `source_type` 复用 SIM_IMPORT/MANUAL_ENTRY 等 5 枚举，需扩展到 SIM/MANUAL/EXCEL/LAB 4 值并加 `import_original_row`）
+9. ❌ P3-OPEN-005 `import_source_type` 枚举 + `import_original_row` JSONB 字段未加（现有 `source_type` 复用 SIM_IMPORT/MANUAL 等 5 枚举，需扩展到 SIM/MANUAL/EXCEL/LAB 4 值并加 `import_original_row`）
 10. ❌ §3.2.2 §3.2.2 三模式手动创建（CHEMICAL/PETROLEUM/SOLID）业务逻辑未实现（数据模式 enum 已定义）
 11. ❌ §3.2.2 物流校对门禁状态机（StreamSignStatus 4 态 DRAFT/IN_APPROVAL/CHECKED/OBSOLETE 转移表 + 限权 + 引用保护）未实现
 12. ❌ §3.2.2 设备连接字段生效（设备计算完成后自动创建出口物流 source_type=DEVICE_CALCULATED，sign_status=DRAFT）未接线

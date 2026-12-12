@@ -320,7 +320,7 @@ class Stream(TimestampMixin, Base):
         ),
         CheckConstraint(
             "source_type IS NULL OR source_type IN ("
-            "'SIM_IMPORT','MANUAL_ENTRY','LAB_REPORT','FLASH_CALCULATED',"
+            "'SIM_IMPORT','MANUAL','LAB','FLASH_CALCULATED',"
             "'PIPE_CALCULATED','PUMP_CALCULATED','PIPE_NET_CALCULATED',"
             "'VESSEL_CALCULATED','SEP_EQUIP_CALCULATED','PSV_CALCULATED',"
             "'HEAT_CALCULATED','RESTRICTION_CALCULATED','DEVICE_CALCULATED')",
@@ -531,7 +531,7 @@ class Stream(TimestampMixin, Base):
     )
     source_type: Mapped[str] = mapped_column(
         String(30),
-        comment="SIM_IMPORT/MANUAL_ENTRY/LAB_REPORT/FLASH_CALCULATED/DEVICE_CALCULATED",
+        comment="SIM_IMPORT/MANUAL/LAB/FLASH_CALCULATED/DEVICE_CALCULATED",
     )
     # ⚠️ **录入通道**（4 值 · 与上面的 `source_type` 正交）——
     #    `source` = 这条物流**怎么进系统的**；`source_type` = 它的数据**怎么算出来的**。
@@ -757,7 +757,7 @@ class StreamStatePoint(Base):
     )
     source_type: Mapped[str] = mapped_column(
         String(30),
-        comment="SIM_IMPORT/MANUAL_ENTRY/FLASH_CALCULATED/DEVICE_CALCULATED（无 LAB_REPORT）",
+        comment="SIM_IMPORT/MANUAL/FLASH_CALCULATED/DEVICE_CALCULATED（无 LAB）",
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

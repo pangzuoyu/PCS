@@ -337,7 +337,7 @@ def prepare_stream(*, status: str = "CHECKED", with_state_point: bool = False) -
                 stream_name=f"S-MX-{uuid.uuid4().hex[:8]}",
                 case_type="NORMAL",
                 data_mode="CHEMICAL",
-                source_type="MANUAL_ENTRY",
+                source_type="MANUAL",
                 temp=80.0,
                 press=0.2,
                 phase="LIQUID",
@@ -366,7 +366,7 @@ def prepare_stream(*, status: str = "CHECKED", with_state_point: bool = False) -
                 phase="LIQUID",
                 mass_flow=1000.0,
                 composition_json={"74-98-6": 0.3, "106-97-8": 0.7},
-                source_type="MANUAL_ENTRY",
+                source_type="MANUAL",
             ),
             actor=uuid.uuid4(),
         )

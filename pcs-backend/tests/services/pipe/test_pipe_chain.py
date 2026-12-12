@@ -628,7 +628,7 @@ async def _make_project_workspace_stream(
         stream_name=f"S-{source_stream_id.hex[:8]}",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         sign_status=StreamSignStatus.CHECKED,
         approval_depth=1,
         press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
@@ -773,7 +773,7 @@ async def _build_full_project_workspace_stream(
         stream_name=f"S-{source_stream_id.hex[:8]}",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         sign_status=StreamSignStatus.CHECKED,
         approval_depth=1,
         press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
@@ -927,7 +927,7 @@ async def test_api_calc_chain_stream_draft_403(
         stream_name=f"S-{source_stream_id.hex[:8]}",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         sign_status=StreamSignStatus.DRAFT,  # DRAFT → 守卫拒
         approval_depth=1,
         press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
@@ -1049,7 +1049,7 @@ async def test_api_calc_chain_reads_source_press_as_mpag_gauge(
         stream_name=f"S-{source_stream_id.hex[:8]}",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         sign_status=StreamSignStatus.CHECKED,
         approval_depth=1,
         press=2.0,  # ⚠️ **表压 MPaG**（不是 Pa）
@@ -1137,7 +1137,7 @@ async def test_api_calc_chain_outlet_stream_press_is_mpag_gauge(
         stream_name=f"S-{source_stream_id.hex[:8]}",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         sign_status=StreamSignStatus.CHECKED,
         approval_depth=1,
         press=2.0,

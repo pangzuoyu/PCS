@@ -52,7 +52,7 @@ async def make_stream(db: AsyncSession, make_project):
             stream_name=stream_name,
             case_type="NORMAL",
             data_mode="CHEMICAL",
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
             approval_depth=1,
             sign_status=StreamSignStatus.DRAFT,
             composition_json={"WATER": 1.0},

@@ -20801,9 +20801,12 @@ export interface components {
          *     - 本枚举 = **怎么进系统的**（手动向导 / 模拟软件导出 / Excel 导入 / 化验报告）
          *     - `StreamSourceType` = **数据怎么算出来的**（3 人工/导入 + 10 个设备计算出口流）
          *
-         *     ⚠️ 两者有 3 处重叠且拼写不同（`SIM_IMPORT` 同名 / `MANUAL_ENTRY`↔`MANUAL` /
-         *     `LAB_REPORT`↔`LAB`）⇒ **两列必须由同一处写入**（见 `import_service` /
+         *     ⚠️ 两者有 3 处重叠（`MANUAL` / `SIM_IMPORT` / `LAB`）⇒ **拼写一致**
+         *     （2026-12-12 · p10_017 把 `source_type` 侧的 `MANUAL_ENTRY`/`LAB_REPORT`
+         *     改成同名）⇒ **两列必须由同一处写入**（见 `import_service` /
          *     `outlet_stream` 的映射），并有测试钉住配对关系。
+         *     ⚠️ **两列仍正交** —— 4 值 ⊂ 13 值，Excel 行上 `source='EXCEL'` 而
+         *     `source_type='SIM_IMPORT'` 是**有意的**（`source_type` 词表里没有 EXCEL）。
          * @enum {string}
          */
         StreamSource: "MANUAL" | "SIM_IMPORT" | "EXCEL" | "LAB";
@@ -20823,9 +20826,20 @@ export interface components {
          *     出口流那 10 个值由 `app/services/outlet_stream.py` 产出，引用本枚举而
          *     非散落字面量 —— `DEVICE_CALCULATED` 曾因散落写法被 Literal 遗漏过一次
          *     （A-03/C-05 LOW 修复记录在 outlet_stream 的注释里）。
+         *
+         *     ⚠️ **2026-12-12（p10_017）**：`MANUAL_ENTRY` → `MANUAL` · `LAB_REPORT` →
+         *     `LAB`（**成员名与值同时改**）。理由：`streams.source`（录入通道 4 值）与
+         *     本列（产出方式 13 值）**语义正交**（**不合并**），但 3 个重叠概念此前
+         *     有 2 个**拼写不同** ⇒ 「同一概念两份拼写」是漂移的温床
+         *     ⇒ 改后 3 个重叠值（`MANUAL` / `SIM_IMPORT` / `LAB`）**拼写一致**，
+         *     **两列仍然正交**。
+         *     ⚠️ 旧拼写**不保留别名**（无兼容期）⇒ 数据由迁移 `p10_017` 回填，
+         *     前后端**必须同批上线**。
+         *     ⚠️ `checklist.source_type` 是**另一套词表**（`LAB_REPORT` 是它的合法值）
+         *     ⇒ **一个字都不许动**。
          * @enum {string}
          */
-        StreamSourceType: "SIM_IMPORT" | "MANUAL_ENTRY" | "LAB_REPORT" | "FLASH_CALCULATED" | "PIPE_CALCULATED" | "PUMP_CALCULATED" | "PIPE_NET_CALCULATED" | "VESSEL_CALCULATED" | "SEP_EQUIP_CALCULATED" | "PSV_CALCULATED" | "HEAT_CALCULATED" | "RESTRICTION_CALCULATED" | "DEVICE_CALCULATED";
+        StreamSourceType: "SIM_IMPORT" | "MANUAL" | "LAB" | "FLASH_CALCULATED" | "PIPE_CALCULATED" | "PUMP_CALCULATED" | "PIPE_NET_CALCULATED" | "VESSEL_CALCULATED" | "SEP_EQUIP_CALCULATED" | "PSV_CALCULATED" | "HEAT_CALCULATED" | "RESTRICTION_CALCULATED" | "DEVICE_CALCULATED";
         /**
          * StreamStatePointResponse
          * @description 完整响应：含 ID + 审计字段。

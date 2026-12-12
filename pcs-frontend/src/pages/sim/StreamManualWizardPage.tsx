@@ -225,7 +225,7 @@ export function StreamManualWizardPage({ projectId }: Props): JSX.Element {
             mass_flow: row.massFlow,
             composition_json: payload.composition_json ?? {},
             vapor_fraction: row.vaporFraction,
-            source_type: 'MANUAL_ENTRY',
+            source_type: 'MANUAL',
           });
         } catch (err) {
           setErrorMsg(describePcsError(err, '状态点写入失败'));

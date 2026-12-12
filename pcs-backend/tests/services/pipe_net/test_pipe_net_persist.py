@@ -203,7 +203,7 @@ async def _make_project_workspace_stream(
         stream_name=f"S-{source_stream_id.hex[:8]}",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         sign_status=StreamSignStatus.CHECKED,
         approval_depth=1,
         press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）

@@ -108,7 +108,7 @@ async def make_stream(db: AsyncSession):
             stream_name=f"S-{uuid.uuid4().hex[:6]}",
             case_type="NORMAL",
             data_mode="CHEMICAL",
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
             source="MANUAL",
             phase="LIQUID",
             temp=80.0,

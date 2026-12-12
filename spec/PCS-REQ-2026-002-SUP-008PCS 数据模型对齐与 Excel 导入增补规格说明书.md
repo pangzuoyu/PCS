@@ -225,7 +225,7 @@ ALTER TABLE streams ADD COLUMN vapor_z_factor FLOAT;
 ALTER TABLE streams ADD COLUMN vapor_pressure FLOAT;
 ALTER TABLE streams ADD COLUMN actual_vol_flow FLOAT;
 ALTER TABLE streams ADD COLUMN case_type VARCHAR(20) DEFAULT 'NORMAL';  -- NORMAL/END_OF_RUN/START/TURN_DOWN
-ALTER TABLE streams ADD COLUMN import_source_type VARCHAR(30) DEFAULT 'MANUAL_ENTRY'; -- SIM/MANUAL/EXCEL/LAB
+ALTER TABLE streams ADD COLUMN import_source_type VARCHAR(30) DEFAULT 'MANUAL'; -- SIM/MANUAL/EXCEL/LAB
 ALTER TABLE streams ADD COLUMN import_original_row JSONB;
 3.2.2 piping_results 表扩展字段
 sql

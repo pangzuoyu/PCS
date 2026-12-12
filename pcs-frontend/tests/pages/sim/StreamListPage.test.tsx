@@ -38,7 +38,7 @@ function makeStream(over: Partial<Stream> = {}): Stream {
     record_hash: 'a3f9b2e1c21ed7a8',
     case_type: 'NORMAL',
     data_mode: 'CHEMICAL',
-    source_type: 'MANUAL_ENTRY',
+    source_type: 'MANUAL',
     source: 'MANUAL',
     approval_depth: 2,
     // ⚠️ **被引用数**（P9B-4 · TODO-108）：契约里它带默认值 ⇒ openapi-typescript

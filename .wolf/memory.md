@@ -6535,3 +6535,41 @@
 | 21:33 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a6.md | expanded (+12 lines) | ~263 |
 | 21:33 | Edited CLAUDE.md | 1→3 lines | ~64 |
 | 21:34 | Edited CLAUDE.md | 3→2 lines | ~45 |
+| 21:39 | Session end: 402 writes across 124 files (2026-12-11-todo-cleanup-batch-t1.md, TODOS.md, component_cas.py, config_domain.py, CHANGELOG.md) | 115 reads | ~222264 tok |
+
+## Session: 2026-12-12 21:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:41 | Created .superpowers/sdd/2026-12-12-todos-cleanup-plan/progress.md | — | ~706 |
+| 21:43 | Created pcs-backend/tests/migration_chain.py | — | ~913 |
+| 21:44 | Created pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | — | ~4019 |
+| 21:44 | Edited pcs-backend/tests/alembic/test_p8_011_streams_vocab.py | added 2 import(s) | ~114 |
+| 21:44 | Edited pcs-backend/tests/alembic/test_p8_011_streams_vocab.py | modified _in_list() | ~826 |
+| 21:45 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | 10→11 lines | ~85 |
+| 21:45 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | modified main() | ~210 |
+| 21:45 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | modified main() | ~187 |
+| 21:45 | Edited pcs-backend/tests/migration_chain.py | modified _revision_and_down() | ~367 |
+| 21:45 | Edited pcs-backend/tests/migration_chain.py | modified chain_from_head() | ~294 |
+| 21:46 | Edited pcs-backend/app/core/enums.py | modified StreamSourceType() | ~327 |
+| 21:46 | Edited pcs-backend/app/core/enums.py | 4→7 lines | ~100 |
+| 21:46 | Edited pcs-backend/app/models/project.py | 8→8 lines | ~118 |
+| 21:46 | Edited pcs-backend/app/models/project.py | "SIM_IMPORT/MANUAL_ENTRY/L" → "SIM_IMPORT/MANUAL/LAB/FLA" | ~20 |
+| 21:46 | Edited pcs-backend/app/models/project.py | "SIM_IMPORT/MANUAL_ENTRY/F" → "SIM_IMPORT/MANUAL/FLASH_C" | ~20 |
+| 21:46 | Created pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py | — | ~1184 |
+| 21:47 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | expanded (+6 lines) | ~188 |
+| 21:47 | Edited pcs-backend/tests/migration_chain.py | modified latest_touching() | ~243 |
+| 21:47 | Edited pcs-backend/tests/alembic/test_p8_011_streams_vocab.py | modified test_head() | ~543 |
+| 21:48 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | 2→2 lines | ~22 |
+| 22:01 | Edited pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py | expanded (+6 lines) | ~166 |
+| 22:01 | Edited pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py | modified upgrade() | ~373 |
+| 22:02 | Created pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | — | ~4160 |
+| 22:03 | Edited docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | expanded (+6 lines) | ~187 |
+| 22:04 | Created docs/adr/0054-stream-source-vs-source-type-vocabulary.md | — | ~1223 |
+| 22:04 | Edited docs/adr/README.md | inline fix | ~50 |
+| 22:04 | Edited docs/adr/README.md | 1→2 lines | ~58 |
+| 22:05 | Edited TODOS.md | — | ~0 |
+| 22:05 | Edited TODOS.md | 3→6 lines | ~376 |
+| 22:05 | Edited TODOS.md | inline fix | ~39 |
+| 22:05 | Edited TODOS.md | inline fix | ~33 |
+| 22:06 | Created docs/PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md | — | ~809 |

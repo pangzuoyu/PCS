@@ -59,7 +59,7 @@ async def test_list_by_project_uses_selectinload_no_n_plus_one(
             stream_name=f"S-{i:03d}",
             case_type="NORMAL",
             data_mode="CHEMICAL",
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
             approval_depth=1,
             composition_json={"WATER": 1.0},
         )
@@ -75,7 +75,7 @@ async def test_list_by_project_uses_selectinload_no_n_plus_one(
                 phase="LIQUID",
                 mass_flow=1000.0,
                 composition_json={"WATER": 1.0},
-                source_type="MANUAL_ENTRY",
+                source_type="MANUAL",
             )
             db.add(sp)
     await db.commit()
@@ -125,7 +125,7 @@ async def test_list_by_project_relationship_loaded(db: AsyncSession, make_projec
         stream_name="REL",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         approval_depth=1,
         composition_json={"WATER": 1.0},
     )
@@ -140,7 +140,7 @@ async def test_list_by_project_relationship_loaded(db: AsyncSession, make_projec
         phase="LIQUID",
         mass_flow=1000.0,
         composition_json={"WATER": 1.0},
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
     )
     db.add(sp)
     await db.commit()

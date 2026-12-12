@@ -42,7 +42,7 @@ const stream: Stream = {
   record_hash: 'a3f9b2e1c21ed7a8',
   case_type: 'NORMAL',
   data_mode: 'CHEMICAL',
-  source_type: 'MANUAL_ENTRY',
+  source_type: 'MANUAL',
   source: 'MANUAL',
   approval_depth: 2,
   created_at: '2026-09-15 14:00',

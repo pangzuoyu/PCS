@@ -64,7 +64,7 @@ const server = setupServer(
         stream_name: '新物流',
         case_type: 'NORMAL',
         data_mode: 'CHEMICAL',
-        source_type: 'MANUAL_ENTRY',
+        source_type: 'MANUAL',
         source: 'MANUAL',
         sign_status: 'DRAFT',
         approval_depth: 1,

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-12T13:34:06.625Z",
-    "fileCount": 1928,
+    "lastScanned": "2026-12-12T14:06:39.841Z",
+    "fileCount": 1934,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "3c4437ef74eff35df9e832a162cecb3fcba5f01cdbd3151bad403056d251bce6",
-    "storeUpdatedAt": "2026-12-12T13:34:06.640Z",
-    "rootHash": "0505c3c362e6d1ec"
+    "renderedHash": "2832c687272e19b7cbb03273a1c7db133ce6d6e5e363c22a10be78d902984644",
+    "storeUpdatedAt": "2026-12-12T14:06:39.856Z",
+    "rootHash": "0f71666b0e939de0"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -1085,11 +1085,11 @@
     },
     "docs/adr/README.md": {
       "description": "Project documentation",
-      "tokens": 870,
-      "hash": "83fe38eb815a6de0",
-      "size": 6092,
-      "mtimeMs": 1796628451950.9468,
-      "updatedAt": "2026-12-07T07:27:32.000Z",
+      "tokens": 936,
+      "hash": "4b9a912c46733c94",
+      "size": 6487,
+      "mtimeMs": 1797084295154.7068,
+      "updatedAt": "2026-12-12T14:04:55.207Z",
       "source": "hook"
     },
     "docs/adr/signatures/0028-acceptance-resolution.md": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 41409,
-      "hash": "f769a9871115fa02",
-      "size": 270743,
-      "mtimeMs": 1797078132702.8577,
-      "updatedAt": "2026-12-12T12:22:12.765Z",
+      "tokens": 41688,
+      "hash": "adf47eb250ac10e3",
+      "size": 272472,
+      "mtimeMs": 1797084325656.1545,
+      "updatedAt": "2026-12-12T14:05:25.726Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -12989,11 +12989,11 @@
     },
     "pcs-backend/app/models/project.py": {
       "description": "项目/工作区/成员 ORM 模型（核心租户隔离维度）。",
-      "tokens": 9206,
-      "hash": "2867f56d0221010d",
-      "size": 37377,
-      "mtimeMs": 1796687440121.2083,
-      "updatedAt": "2026-12-07T23:50:40.176Z",
+      "tokens": 9194,
+      "hash": "508b22b109bdaf3d",
+      "size": 37336,
+      "mtimeMs": 1797083182982.47,
+      "updatedAt": "2026-12-12T13:46:23.039Z",
       "source": "hook",
       "symbols": [
         {
@@ -13029,14 +13029,14 @@
           "kind": "class",
           "startLine": 295,
           "endLine": 704,
-          "tokens": 5193
+          "tokens": 5186
         },
         {
           "name": "StreamStatePoint",
           "kind": "class",
           "startLine": 705,
           "endLine": 770,
-          "tokens": 780
+          "tokens": 776
         }
       ]
     },
@@ -28712,46 +28712,60 @@
     },
     "pcs-backend/tests/alembic/test_p8_011_streams_vocab.py": {
       "description": "`streams` 词表 CHECK 的迁移（p8_011）的结构自检。",
-      "tokens": 1220,
-      "hash": "f8aa5f2d7b6a5997",
-      "size": 5523,
-      "mtimeMs": 1792382478852.5645,
-      "updatedAt": "2026-10-19T04:01:18.906Z",
+      "tokens": 2200,
+      "hash": "0877d762a0c81e5d",
+      "size": 9997,
+      "mtimeMs": 1797083242035.2175,
+      "updatedAt": "2026-12-12T13:47:22.090Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_orm_check_sql",
           "kind": "fn",
-          "startLine": 41,
-          "endLine": 47,
+          "startLine": 44,
+          "endLine": 50,
           "tokens": 54
         },
         {
           "name": "TestMigrationFileShape",
           "kind": "class",
-          "startLine": 48,
-          "endLine": 79,
-          "tokens": 321
+          "startLine": 51,
+          "endLine": 87,
+          "tokens": 382
         },
         {
           "name": "TestOrmChecksMatchEnums",
           "kind": "class",
-          "startLine": 80,
-          "endLine": 108,
+          "startLine": 88,
+          "endLine": 116,
           "tokens": 262
+        },
+        {
+          "name": "TestChecksAreBidirectional",
+          "kind": "class",
+          "startLine": 117,
+          "endLine": 150,
+          "tokens": 303
+        },
+        {
+          "name": "TestHeadChainVocabulary",
+          "kind": "class",
+          "startLine": 151,
+          "endLine": 205,
+          "tokens": 595
         },
         {
           "name": "TestRawPhaseHasNoCheck",
           "kind": "class",
-          "startLine": 109,
-          "endLine": 120,
+          "startLine": 206,
+          "endLine": 217,
           "tokens": 121
         },
         {
           "name": "TestEnumVocabularyCounts",
           "kind": "class",
-          "startLine": 121,
-          "endLine": 140,
+          "startLine": 218,
+          "endLine": 237,
           "tokens": 197
         }
       ]
@@ -70565,11 +70579,11 @@
     },
     "pcs-backend/app/core/enums.py": {
       "description": "业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。",
-      "tokens": 6534,
-      "hash": "bc5c32c45e028575",
-      "size": 30612,
-      "mtimeMs": 1797039216309.4414,
-      "updatedAt": "2026-12-12T01:33:36.366Z",
+      "tokens": 6703,
+      "hash": "8403ae6c77aa0358",
+      "size": 31590,
+      "mtimeMs": 1797083173879.1902,
+      "updatedAt": "2026-12-12T13:46:13.930Z",
       "source": "hook",
       "symbols": [
         {
@@ -70604,182 +70618,182 @@
           "name": "StreamSourceType",
           "kind": "class",
           "startLine": 104,
-          "endLine": 137,
-          "tokens": 340
+          "endLine": 148,
+          "tokens": 458
         },
         {
           "name": "StreamSource",
           "kind": "class",
-          "startLine": 138,
-          "endLine": 155,
-          "tokens": 162
+          "startLine": 149,
+          "endLine": 169,
+          "tokens": 213
         },
         {
           "name": "DeliverableSignStatus",
           "kind": "class",
-          "startLine": 156,
-          "endLine": 168,
+          "startLine": 170,
+          "endLine": 182,
           "tokens": 91
         },
         {
           "name": "WorkspaceType",
           "kind": "class",
-          "startLine": 169,
-          "endLine": 180,
+          "startLine": 183,
+          "endLine": 194,
           "tokens": 84
         },
         {
           "name": "WorkspaceStatus",
           "kind": "class",
-          "startLine": 181,
-          "endLine": 194,
+          "startLine": 195,
+          "endLine": 208,
           "tokens": 119
         },
         {
           "name": "ProductCategory",
           "kind": "class",
-          "startLine": 195,
-          "endLine": 213,
+          "startLine": 209,
+          "endLine": 227,
           "tokens": 161
         },
         {
           "name": "UnitSystem",
           "kind": "class",
-          "startLine": 214,
-          "endLine": 232,
+          "startLine": 228,
+          "endLine": 246,
           "tokens": 164
         },
         {
           "name": "ProjectTemplateStatus",
           "kind": "class",
-          "startLine": 233,
-          "endLine": 251,
+          "startLine": 247,
+          "endLine": 265,
           "tokens": 164
         },
         {
           "name": "ProjectStatus",
           "kind": "class",
-          "startLine": 252,
-          "endLine": 268,
+          "startLine": 266,
+          "endLine": 282,
           "tokens": 153
         },
         {
           "name": "GasMedium",
           "kind": "class",
-          "startLine": 269,
-          "endLine": 298,
+          "startLine": 283,
+          "endLine": 312,
           "tokens": 365
         },
         {
           "name": "SnapshotStatus",
           "kind": "class",
-          "startLine": 299,
-          "endLine": 306,
+          "startLine": 313,
+          "endLine": 320,
           "tokens": 53
         },
         {
           "name": "EquipmentStatus",
           "kind": "class",
-          "startLine": 307,
-          "endLine": 329,
+          "startLine": 321,
+          "endLine": 343,
           "tokens": 138
         },
         {
           "name": "CalcStatus",
           "kind": "class",
-          "startLine": 330,
-          "endLine": 341,
+          "startLine": 344,
+          "endLine": 355,
           "tokens": 76
         },
         {
           "name": "ActualDataStatus",
           "kind": "class",
-          "startLine": 342,
-          "endLine": 353,
+          "startLine": 356,
+          "endLine": 367,
           "tokens": 83
         },
         {
           "name": "StateTransition",
           "kind": "class",
-          "startLine": 354,
-          "endLine": 374,
+          "startLine": 368,
+          "endLine": 388,
           "tokens": 210
         },
         {
           "name": "UserStatus",
           "kind": "class",
-          "startLine": 375,
-          "endLine": 385,
+          "startLine": 389,
+          "endLine": 399,
           "tokens": 64
         },
         {
           "name": "AuditAction",
           "kind": "class",
-          "startLine": 386,
-          "endLine": 549,
+          "startLine": 400,
+          "endLine": 563,
           "tokens": 1816
         },
         {
           "name": "ConfigStatus",
           "kind": "class",
-          "startLine": 550,
-          "endLine": 563,
+          "startLine": 564,
+          "endLine": 577,
           "tokens": 91
         },
         {
           "name": "ConfigTransition",
           "kind": "class",
-          "startLine": 564,
-          "endLine": 577,
+          "startLine": 578,
+          "endLine": 591,
           "tokens": 98
         },
         {
           "name": "PipeType",
           "kind": "class",
-          "startLine": 578,
-          "endLine": 591,
+          "startLine": 592,
+          "endLine": 605,
           "tokens": 104
         },
         {
           "name": "CheckResult",
           "kind": "class",
-          "startLine": 592,
-          "endLine": 602,
+          "startLine": 606,
+          "endLine": 616,
           "tokens": 60
         },
         {
           "name": "PumpOperation",
           "kind": "class",
-          "startLine": 603,
-          "endLine": 613,
+          "startLine": 617,
+          "endLine": 627,
           "tokens": 60
         },
         {
           "name": "DesignStage",
           "kind": "class",
-          "startLine": 614,
-          "endLine": 623,
+          "startLine": 628,
+          "endLine": 637,
           "tokens": 62
         },
         {
           "name": "FlowPattern",
           "kind": "class",
-          "startLine": 624,
-          "endLine": 638,
+          "startLine": 638,
+          "endLine": 652,
           "tokens": 95
         },
         {
           "name": "TwoPhaseCheck",
           "kind": "class",
-          "startLine": 639,
-          "endLine": 649,
+          "startLine": 653,
+          "endLine": 663,
           "tokens": 61
         },
         {
           "name": "ReliefScenario",
           "kind": "class",
-          "startLine": 650,
-          "endLine": 750,
+          "startLine": 664,
+          "endLine": 764,
           "tokens": 864
         }
       ]
@@ -71845,11 +71859,11 @@
     },
     "docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md": {
       "description": "TODOS 剩余 51 条 · 清理计划（**2 批** · 2026-12-12 经 `/plan-eng-review` 修订）",
-      "tokens": 5941,
-      "hash": "1a28ee7cc2caa08c",
-      "size": 37539,
-      "mtimeMs": 1797081988845.3408,
-      "updatedAt": "2026-12-12T13:26:28.902Z",
+      "tokens": 6002,
+      "hash": "94d2816518e72551",
+      "size": 37931,
+      "mtimeMs": 1797084237169.8452,
+      "updatedAt": "2026-12-12T14:03:57.229Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a6.md": {
@@ -71859,6 +71873,311 @@
       "size": 8718,
       "mtimeMs": 1797082389548.2498,
       "updatedAt": "2026-12-12T13:33:09.602Z",
+      "source": "hook"
+    },
+    ".superpowers/sdd/2026-12-12-todos-cleanup-plan/progress.md": {
+      "description": "SDD ledger — plan: docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md",
+      "tokens": 662,
+      "hash": "639498623627f97e",
+      "size": 4140,
+      "mtimeMs": 1797082905008.3364,
+      "updatedAt": "2026-12-12T13:41:45.059Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/migration_chain.py": {
+      "description": "迁移链解析 —— 「head 链上最后一次动某条 CHECK 的迁移是哪一条」的机械答案。",
+      "tokens": 1162,
+      "hash": "e39da7fb728af3f6",
+      "size": 5115,
+      "mtimeMs": 1797083231260.9072,
+      "updatedAt": "2026-12-12T13:47:11.311Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_revision_and_down",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 60,
+          "tokens": 368
+        },
+        {
+          "name": "migration_files",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 70,
+          "tokens": 78
+        },
+        {
+          "name": "chain_from_head",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 100,
+          "tokens": 294
+        },
+        {
+          "name": "latest_touching",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 124,
+          "tokens": 244
+        }
+      ]
+    },
+    "pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py": {
+      "description": "p10_017：`streams.source_type` 词表改名（`MANUAL_ENTRY`→`MANUAL` · `LAB_REPORT`→`LAB`）。",
+      "tokens": 4160,
+      "hash": "391915664a4bc58d",
+      "size": 16932,
+      "mtimeMs": 1797084149332.511,
+      "updatedAt": "2026-12-12T14:02:29.386Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 70,
+          "tokens": 65
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 74,
+          "tokens": 19
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 82,
+          "tokens": 79
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 91,
+          "tokens": 80
+        },
+        {
+          "name": "_orm_check_sql",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 98,
+          "tokens": 54
+        },
+        {
+          "name": "_in_list",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 104,
+          "tokens": 51
+        },
+        {
+          "name": "test_ORM",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 110,
+          "tokens": 60
+        },
+        {
+          "name": "test_ORM",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 116,
+          "tokens": 51
+        },
+        {
+          "name": "test_ORM",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 127,
+          "tokens": 111
+        },
+        {
+          "name": "_migration_tree",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 132,
+          "tokens": 51
+        },
+        {
+          "name": "_constants",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 149,
+          "tokens": 178
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 155,
+          "tokens": 43
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 156,
+          "endLine": 161,
+          "tokens": 52
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 189,
+          "tokens": 271
+        },
+        {
+          "name": "_FakeOp",
+          "kind": "class",
+          "startLine": 190,
+          "endLine": 202,
+          "tokens": 109
+        },
+        {
+          "name": "_load_migration_module",
+          "kind": "fn",
+          "startLine": 203,
+          "endLine": 213,
+          "tokens": 94
+        },
+        {
+          "name": "_run_upgrade",
+          "kind": "fn",
+          "startLine": 214,
+          "endLine": 221,
+          "tokens": 47
+        },
+        {
+          "name": "test_upgrade",
+          "kind": "fn",
+          "startLine": 222,
+          "endLine": 226,
+          "tokens": 23
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 227,
+          "endLine": 254,
+          "tokens": 290
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 255,
+          "endLine": 261,
+          "tokens": 74
+        },
+        {
+          "name": "test_downgrade",
+          "kind": "fn",
+          "startLine": 262,
+          "endLine": 276,
+          "tokens": 130
+        },
+        {
+          "name": "_pg_url",
+          "kind": "fn",
+          "startLine": 277,
+          "endLine": 291,
+          "tokens": 129
+        },
+        {
+          "name": "test_p10_017_backfills_old_values_on_real_postgres",
+          "kind": "fn",
+          "startLine": 292,
+          "endLine": 332,
+          "tokens": 335
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 333,
+          "endLine": 355,
+          "tokens": 301
+        },
+        {
+          "name": "check",
+          "kind": "fn",
+          "startLine": 356,
+          "endLine": 402,
+          "tokens": 474
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 403,
+          "endLine": 436,
+          "tokens": 322
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 437,
+          "endLine": 456,
+          "tokens": 195
+        }
+      ]
+    },
+    "pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py": {
+      "description": "`streams.source_type` 词表改名（`MANUAL_ENTRY`→`MANUAL` · `LAB_REPORT`→`LAB`）。",
+      "tokens": 1271,
+      "hash": "b05454c80c4849c7",
+      "size": 5956,
+      "mtimeMs": 1797084117902.0242,
+      "updatedAt": "2026-12-12T14:01:57.957Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_enum_values",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 97,
+          "tokens": 58
+        },
+        {
+          "name": "_in_list",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 101,
+          "tokens": 27
+        },
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 130,
+          "tokens": 241
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 159,
+          "tokens": 252
+        }
+      ]
+    },
+    "docs/adr/0054-stream-source-vs-source-type-vocabulary.md": {
+      "description": "ADR-0054：`streams.source` 与 `streams.source_type` **两列正交** + **重叠概念单一拼写**",
+      "tokens": 1147,
+      "hash": "e42f72be6d2a088f",
+      "size": 7101,
+      "mtimeMs": 1797084284168.5447,
+      "updatedAt": "2026-12-12T14:04:44.226Z",
+      "source": "hook"
+    },
+    "docs/PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md": {
+      "description": "PCS-NOTE — `streams.source_type` 词表拼写统一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.1）",
+      "tokens": 758,
+      "hash": "42ba8e6c49e60a4a",
+      "size": 4443,
+      "mtimeMs": 1797084399786.2288,
+      "updatedAt": "2026-12-12T14:06:39.841Z",
       "source": "hook"
     }
   }

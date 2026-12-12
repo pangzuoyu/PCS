@@ -245,7 +245,7 @@ async def _ensure_streams(
                 data_mode="CHEMICAL",
                 phase="LIQUID",
                 source="SIM_IMPORT" if index else "MANUAL",
-                source_type="SIM_IMPORT" if index else "MANUAL_ENTRY",
+                source_type="SIM_IMPORT" if index else "MANUAL",
                 approval_depth=1,
             ),
         )

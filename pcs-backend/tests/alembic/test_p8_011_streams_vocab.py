@@ -26,11 +26,14 @@ from __future__ import annotations
 
 import ast
 import pathlib
+import re
 
 import pytest
 
-from app.core.enums import StreamDataMode, StreamPhase, StreamSourceType
+from app.core.enums import StreamDataMode, StreamPhase, StreamSource, StreamSourceType
 from app.models.project import Stream
+
+from tests.migration_chain import latest_touching
 
 _MIGRATION = (
     pathlib.Path(__file__).resolve().parents[2]
@@ -109,6 +112,95 @@ class TestOrmChecksMatchEnums:
     def test_CHECK允许NULL(self, col, enum_):
         """三列都可空（`phase` 尤其：认不出词表外值时就是 NULL）。"""
         assert f"{col} IS NULL" in _orm_check_sql(f"ck_streams_{col}")
+
+
+class TestChecksAreBidirectional:
+    """⚠️ **双向** —— 不许有枚举外的值（旧拼写残留就是从单向的缝里漏过去的）。
+
+    单向的「CHECK ⊇ 枚举」只能挡住「枚举加了值但 CHECK 没跟」；
+    **挡不住**「CHECK 里留着上一轮的旧拼写」⇒ 那正是 p10_017 要治的病。
+    """
+
+    @staticmethod
+    def _in_list(sql: str) -> set[str]:
+        m = re.search(r"IN\s*\(([^)]*)\)", sql)
+        assert m, f"CHECK 表达式里没有 IN 列表：{sql!r}"
+        return set(re.findall(r"'([^']+)'", m.group(1)))
+
+    @pytest.mark.parametrize(
+        "col,enum_",
+        [
+            ("phase", StreamPhase),
+            ("data_mode", StreamDataMode),
+            ("source_type", StreamSourceType),
+        ],
+    )
+    def test_CHECK不多于枚举(self, col, enum_):
+        sql = _orm_check_sql(f"ck_streams_{col}")
+        extra = self._in_list(sql) - {v.value for v in enum_}
+        assert not extra, (
+            f"ck_streams_{col} 里有枚举外的值: {extra} —— "
+            "上一轮的旧拼写残留 ⇒ 词表外的东西照样写得进去"
+        )
+
+    def test_录入通道CHECK等于StreamSource枚举(self):
+        sql = _orm_check_sql("ck_streams_source_valid")
+        assert self._in_list(sql) == {v.value for v in StreamSource}
+
+
+class TestHeadChainVocabulary:
+    """⚠️ **head 链**上的取值来源（`alembic check` 看不见跨库漂移）。
+
+    `alembic check` 只比 ORM ↔ **你连上的那个库**；「迁移里硬编码了一份取值」
+    这类漂移，它**永远看不见** ⇒ 只能自己钉。
+    """
+
+    @pytest.mark.parametrize(
+        "constraint", ["ck_streams_phase", "ck_streams_data_mode", "ck_streams_source_type"]
+    )
+    def test_head链上动该CHECK的迁移不许硬编码取值(self, constraint):
+        # ⚠️ 先找**代码里带引号**的提及；找不到再退回全文提及
+        #    （`p8_011` 的约束名是 `f"ck_streams_{col}"` **动态拼**出来的）。
+        found = latest_touching(constraint) or latest_touching(
+            constraint, code_only=False
+        )
+        assert found is not None, f"head 链上没有任何迁移提到 {constraint}"
+        rev, path = found
+        text = path.read_text(encoding="utf-8")
+        # ⚠️ 只查 `upgrade()` —— `downgrade()` **必须**硬编码历史取值
+        #    （枚举已经改回去了，取不到旧值）⇒ 那不是「第二份定义」。
+        tree = ast.parse(text, filename=str(path))
+        upgrade_fn = next(
+            n
+            for n in ast.walk(tree)
+            if isinstance(n, ast.FunctionDef) and n.name == "upgrade"
+        )
+        src = ast.get_source_segment(text, upgrade_fn) or ""
+        offenders = re.findall(r"IN\s*\(\s*'[^)]*\)", src)
+        assert not offenders, (
+            f"{rev} 的 upgrade() 里硬编码了 CHECK 取值: {offenders} —— "
+            "取值必须来自 app/core/enums.py"
+        )
+
+    def test_录入通道CHECK的历史迁移取值等于枚举(self):
+        """`ck_streams_source_valid` 由 `p9_015` 硬编码 ⇒ 它**必须**与枚举等价。
+
+        ⚠️ 若将来有人给 `StreamSource` 加第 5 个值却没重建这条 CHECK ⇒
+        这里立刻红 ⇒ 而不是等到某个合法值写不进去才发现。
+
+        ⚠️ `alembic check` **看不见**这条漂移（PG 反射出的 CHECK 文本
+        与 ORM 文本无法逐字比对 ⇒ alembic 判「无法比较 ⇒ 假定相同」）。
+        """
+        found = latest_touching("ck_streams_source_valid")
+        assert found is not None
+        rev, path = found
+        text = path.read_text(encoding="utf-8")
+        m = re.search(r"source\s+IN\s*\(([^)]*)\)", text)
+        assert m, f"{rev} 里找不到 source 的 IN 列表"
+        values = set(re.findall(r"'([^']+)'", m.group(1)))
+        assert values == {v.value for v in StreamSource}, (
+            f"{rev} 里 source 的取值与 StreamSource 枚举不等价: {values}"
+        )
 
 
 class TestRawPhaseHasNoCheck:

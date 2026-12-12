@@ -128,7 +128,7 @@ async def _mk_stream(db: AsyncSession, *, project_id: uuid.UUID, workspace_id: u
             workspace_id=workspace_id,
             stream_name="s",
             data_mode="CHEMICAL",
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
             approval_depth=1,
         )
     )

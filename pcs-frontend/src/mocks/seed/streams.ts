@@ -29,7 +29,7 @@ export const seedStreams: Stream[] = [
     // 契约 StreamResponse 的 5 个必填字段（此前 seed 缺，ajv 校验直接红）
     case_type: 'NORMAL',
     data_mode: 'CHEMICAL',
-    source_type: 'MANUAL_ENTRY',
+    source_type: 'MANUAL',
     source: 'MANUAL',
     approval_depth: 2,
     created_at: '2026-09-15T08:00:00Z',
@@ -104,7 +104,7 @@ export const seedStreams: Stream[] = [
     // 契约 StreamResponse 的 5 个必填字段（此前 seed 缺，ajv 校验直接红）
     case_type: 'NORMAL',
     data_mode: 'CHEMICAL',
-    source_type: 'LAB_REPORT',
+    source_type: 'LAB',
     source: 'LAB',
     approval_depth: 2,
     created_at: '2026-09-15T08:00:00Z',

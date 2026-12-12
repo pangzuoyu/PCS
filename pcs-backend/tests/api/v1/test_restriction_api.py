@@ -52,7 +52,7 @@ async def source_stream(db: AsyncSession, project_id, workspace_id) -> Stream:
         stream_name=f"S-RES-{project_id.hex[:8]}",
         case_type="NORMAL",
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
         approval_depth=1,
     )
     db.add(s)

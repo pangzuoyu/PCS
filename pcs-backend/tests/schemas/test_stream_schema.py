@@ -45,12 +45,12 @@ def test_stream_base_accepts_minimal_valid():
         stream_name="S-101",
         case_type=StreamCaseType.NORMAL,
         data_mode="CHEMICAL",
-        source_type="MANUAL_ENTRY",  # source_type 必填
+        source_type="MANUAL",  # source_type 必填
     )
     assert s.stream_name == "S-101"
     assert s.case_type == StreamCaseType.NORMAL
     assert s.data_mode == "CHEMICAL"
-    assert s.source_type == "MANUAL_ENTRY"
+    assert s.source_type == "MANUAL"
 
 
 def test_stream_case_type_enum_values():
@@ -95,7 +95,7 @@ def test_stream_state_point_base_accepts_minimal_valid():
         phase="LIQUID",
         mass_flow=1000.0,
         composition_json={"7732-18-5": 1.0},
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
     )
     assert sp.case_type == StatePointCaseType.NORMAL
     assert sp.temp == 50.0

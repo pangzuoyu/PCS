@@ -107,7 +107,7 @@ async def test_api_block_message_contains_unit_hint(client, make_project) -> Non
                 "stream_name": "S-HINT-1",
                 "case_type": "NORMAL",
                 "data_mode": "CHEMICAL",
-                "source_type": "MANUAL_ENTRY",
+                "source_type": "MANUAL",
                 "temp": 25.0,
                 "press": 999999.0,  # ⚠️ MPaG 越界（SIM-V03）
                 "phase": "LIQUID",

@@ -8515,3 +8515,47 @@ PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导�
 
 ---
 
+## TODO-105: `streams.source`（4 值 · 录入通道）与 `streams.source_type`（13 值 · 产出方式）长期是否合并 🟡
+
+**现状**（2026-11-02 实测）：两列**语义正交** —— `source` = 这条物流**怎么进系统的**
+（MANUAL / SIM_IMPORT / EXCEL / LAB），`source_type` = 这条物流的**数据怎么算出来的**
+（3 个人工/导入 + 10 个 `*_CALCULATED` 设备计算出口流）。
+
+⚠️ 两列有 **3 处取值重叠但拼写不同**（`SIM_IMPORT` 同名 / `MANUAL_ENTRY`↔`MANUAL` /
+`LAB_REPORT`↔`LAB`）⇒ **同一概念两份定义 ⇒ 漂移的温床**
+（bug-187~191 / bug-2040 同族）。
+
+**本批做法**（防漂移，不是合并）：**两列在每个写入点成对赋值**
+（`import_service` / `outlet_stream`），并有测试钉住配对关系。
+
+**长期选项**：① 把 `source_type` 的 3 个人工值收窄进 `source`（破坏既有契约，不划算）；
+② 在 ADR 层写明「两列正交」并永久保留。
+
+**归属：** T2.5 落地后随 ADR 一并登记。
+
+## TODO-106: Excel 导入行的 `source_type` 仍是 `SIM_IMPORT` ⇒ 是否扩该词表 🟡
+
+**现状**（2026-11-02 实测）：`import_service._excel_preview_entry` 把 Excel 行的
+`source_type` 也写成 `SIM_IMPORT` ⇒ 既有契约里**分不出** Excel 行与 PRO/II 行。
+
+**本批做法**：新增的 `source` 列写 `EXCEL`（⇒ 两列取值**不同是有意的**）
+⇒ 前端按 `source` 区分 ⇒ **既有 `source_type` 保持不动**
+（改它要动既有枚举与契约 ⇒ 破坏性变更）。
+
+**触发条件**：需要按 `source_type` 区分 Excel 与 PRO/II 时。
+
+**归属：** 下一批或独立 ADR。
+
+## TODO-107: 10 个 `*_CALCULATED` 设备计算出口流在 `source` 的 4 值里无对应 ⇒ 是否加第 5 值 `CALCULATED` 🟡
+
+**现状**（2026-11-02 实测）：`pcs_test` 的 202 行物流里 101 行是
+`PIPE_CALCULATED` / `PIPE_NET_CALCULATED`（设备计算出口流）⇒
+`source` 的 4 值（MANUAL / SIM_IMPORT / EXCEL / LAB）里**没有**对应值。
+
+**本批规则**：出口流**继承其上游物流的 `source`**（不造第 5 值、不撒谎）
+⇒ 测试钉住。
+
+**触发条件**：需要按「来源」区分「人工录入的物流」与「设备算出来的出口流」时。
+
+**归属：** 下一批。
+

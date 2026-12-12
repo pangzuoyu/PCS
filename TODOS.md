@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 210 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 213 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（51 条）⇒ ⇒ **已关闭**的 210 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（49 条）⇒ ⇒ **已关闭**的 213 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -42,9 +42,6 @@
 | `TODO-092` | 🟡 | ADMIN「角色分配」没有后端端点 |
 | `TODO-098` | 🟢 | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 |
 | `TODO-100` | 🟢 | 下一轮 review **必须**覆盖的未深审部分（复审追问 2） |
-| `TODO-105` | 🟡 | `streams.source`（4 值 · 录入通道）与 `streams.source_type`（13 值 · 产出方式）长期是否合并 |
-| `TODO-106` | 🟡 | Excel 导入行的 `source_type` 仍是 `SIM_IMPORT` ⇒ 是否扩该词表 |
-| `TODO-107` | 🟡 | 10 个 `*_CALCULATED` 设备计算出口流在 `source` 的 4 值里无对应 ⇒ 是否加第 5 值 `CALCULATED` |
 | `TODO-109` | 🟡 | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 |
 | `TODO-110` | 🟡 | `CreateStreamRequest.payload` 与 state-points body 是**裸 object** ⇒ 前端拿不到具名类型 |
 | `TODO-111` | 🟡 | 物流详情三个端点的响应是**裸 dict / 裸 object 数组** ⇒ 前端手写本地类型 |
@@ -78,6 +75,7 @@
 | `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈51k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈27k token |
 | `TODO-274` | 🟡 | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段） |
 | `TODO-278` | 🟢 | 其余 **5 类结果记录**的 mock POST **仍无状态** ⇒ 「保存后看到新行」只对冷却塔成立 |
+| `TODO-288` | 🟡 | `spec/` 里 `source_type` 的**词表值域**（`COMMON_DB`/`ASSUMED`/`EXTERNAL_INPUT`…）与代码的 **13 值**不一致 ⇒ ⇒ ⇒ 属**另一族**失真（不是拼写）⇒ ⇒ ⇒ 交人（工艺口径） |
 
 
 
@@ -693,50 +691,6 @@ scope **必须包含**以下三项（**不是**「如果时间允许」，是 sc
 `deliverables` / `record_edits` 两个 API）—— 这两项是**文件名级别**的锚点，**不随批次漂移**
 ⇒ ⇒ ⇒ 可以单独深审。
 ⇒ ⇒ ⇒ 「未深审部分」需要一个**新锚点**才能进台账 ⇒ ⇒ ⇒ 另登记 **`TODO-282`**。
-
-## TODO-105: `streams.source`（4 值 · 录入通道）与 `streams.source_type`（13 值 · 产出方式）长期是否合并 🟡
-
-**现状**（2026-11-02 实测）：两列**语义正交** —— `source` = 这条物流**怎么进系统的**
-（MANUAL / SIM_IMPORT / EXCEL / LAB），`source_type` = 这条物流的**数据怎么算出来的**
-（3 个人工/导入 + 10 个 `*_CALCULATED` 设备计算出口流）。
-
-⚠️ 两列有 **3 处取值重叠但拼写不同**（`SIM_IMPORT` 同名 / `MANUAL_ENTRY`↔`MANUAL` /
-`LAB_REPORT`↔`LAB`）⇒ **同一概念两份定义 ⇒ 漂移的温床**
-（bug-187~191 / bug-2040 同族）。
-
-**本批做法**（防漂移，不是合并）：**两列在每个写入点成对赋值**
-（`import_service` / `outlet_stream`），并有测试钉住配对关系。
-
-**长期选项**：① 把 `source_type` 的 3 个人工值收窄进 `source`（破坏既有契约，不划算）；
-② 在 ADR 层写明「两列正交」并永久保留。
-
-**归属：** T2.5 落地后随 ADR 一并登记。
-
-## TODO-106: Excel 导入行的 `source_type` 仍是 `SIM_IMPORT` ⇒ 是否扩该词表 🟡
-
-**现状**（2026-11-02 实测）：`import_service._excel_preview_entry` 把 Excel 行的
-`source_type` 也写成 `SIM_IMPORT` ⇒ 既有契约里**分不出** Excel 行与 PRO/II 行。
-
-**本批做法**：新增的 `source` 列写 `EXCEL`（⇒ 两列取值**不同是有意的**）
-⇒ 前端按 `source` 区分 ⇒ **既有 `source_type` 保持不动**
-（改它要动既有枚举与契约 ⇒ 破坏性变更）。
-
-**触发条件**：需要按 `source_type` 区分 Excel 与 PRO/II 时。
-
-**归属：** 下一批或独立 ADR。
-
-## TODO-107: 10 个 `*_CALCULATED` 设备计算出口流在 `source` 的 4 值里无对应 ⇒ 是否加第 5 值 `CALCULATED` 🟡
-
-**现状**（2026-11-02 实测）：`pcs_test` 的 202 行物流里 101 行是
-`PIPE_CALCULATED` / `PIPE_NET_CALCULATED`（设备计算出口流）⇒
-`source` 的 4 值（MANUAL / SIM_IMPORT / EXCEL / LAB）里**没有**对应值。
-
-**本批规则**：出口流**继承其上游物流的 `source`**（不造第 5 值、不撒谎）
-⇒ 测试钉住。
-
-**触发条件**：需要按「来源」区分「人工录入的物流」与「设备算出来的出口流」时。
-
-**归属：** 下一批。
 
 ## TODO-109: `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 🟡
 
@@ -2108,12 +2062,35 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ---
 
+## TODO-288: `spec/` 里 `source_type` 的**词表值域**与代码的 13 值长期不一致 🟡
+
+**现状**（2026-12-12 实测 · 随 TODO-105/106/107 的关闭而**顺带查出**）：
+
+`spec/` 里有 3 处 `source_type` 的**词表行**列的**值**在代码里**根本不存在** ——
+`COMMON_DB`（`PCS-DICT-005:560`）· `CALCULATED` · `ASSUMED` · `EXTERNAL_INPUT`
+（`PCS-DICT-009:23` 的颜色/来源标记表）⇒ ⇒ ⇒ 代码侧的真值是 **13 值**
+（`StreamSourceType`：3 个人工/导入 + 10 个 `*_CALCULATED`）。
+
+⚠️ 这**不是**拼写问题（**拼写**已在 2026-12-12 的 `p10_017` 批统一 ⇒ 见
+`docs/PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md`），
+而是**值域**问题 ⇒ ⇒ ⇒ 属「**同一概念多份定义**」的**另一族**。
+
+**本批做法**：**只统一拼写**，**不动值域** ⇒ 理由：改值域 = 改 SPEC 的**语义**
+（`COMMON_DB` 是不是真的该有？）⇒ 那是**产品/工艺口径**，**不代裁**。
+
+**归属**：交人（工艺口径裁决）；与 `PCS-DICT-005` / `PCS-DICT-009` 的**版本管理**一并处理。
+
+---
+
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（210 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（213 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-105` | `streams.source` 与 `streams.source_type` **长期是否合并** ✅ 已闭（2026-12-12 · **清理计划 §1.1**）⇒ ⇒ ⇒ 裁决 = **D3 · 不合并**（两列**语义正交**：`source` = **入口通道** 4 值 · `source_type` = **产出方式** 13 值 ⇒ 合并 = 破坏既有契约 + 值域爆炸）⇒ ⇒ ⇒ 但「**同一概念两份拼写**」（`MANUAL_ENTRY`↔`MANUAL` · `LAB_REPORT`↔`LAB`）⇒ ⇒ ⇒ **统一拼写**：`StreamSourceType` 的 3 个人工值改名 `MANUAL` / `LAB` ⇒ ⇒ ⇒ ⚠️ **作用域只有 3 处词表定义**（枚举 · `streams.source_type` · `stream_state_points.source_type`）⇒ **禁全局 grep 替换**（`checklist.source_type` 的 `LAB_REPORT` 是**另一套词表的合法值**）⇒ ⇒ ⇒ 迁移 `p10_017`（`DROP → UPDATE ×2 → ADD`）⇒ ⇒ ⇒ ⇒ **ADR-0054**（`docs/adr/0054-stream-source-vs-source-type-vocabulary.md` · accepted）⇒ ⇒ ⇒ ⇒ 守卫：`tests/alembic/test_p10_017_stream_source_vocab_rename.py`（顺序 + 枚举 ↔ CHECK **双向**）+ 真 PG 回填（PG 车道） | 2026-12-12 |
+| `TODO-106` | Excel 导入行的 `source_type` 仍是 `SIM_IMPORT` ⇒ **是否扩该词表** ✅ 已闭（2026-12-12 · **清理计划 §1.1**）⇒ ⇒ ⇒ 裁决 = **不扩**（扩 `source_type` = 破坏既有枚举与契约）⇒ ⇒ ⇒ 判别 Excel / PRO-II **按 `source` 分**（`source=EXCEL` ∧ `source_type=SIM_IMPORT` ⇒ 两列**不同是有意的**）⇒ ⇒ ⇒ 口径写进 **ADR-0054 决策 3**（配对表） | 2026-12-12 |
+| `TODO-107` | 10 个 `*_CALCULATED` 出口流在 `source` 的 4 值里无对应 ⇒ **是否加第 5 值 `CALCULATED`** ✅ 已闭（2026-12-12 · **清理计划 §1.1**）⇒ ⇒ ⇒ 裁决 = **不加**（`CALCULATED` 是**撒谎** —— 出口流的入口通道不是「计算出来的」）⇒ ⇒ ⇒ 出口流**继承其上游物流的 `source`**（不造第 5 值）⇒ ⇒ ⇒ 口径写进 **ADR-0054 决策 1 / 决策 3** ⇒ ⇒ ⇒ ⚠️ **本条本来就有测试钉住**（配对关系）⇒ 本次只是把口径**升格成 ADR** | 2026-12-12 |
 | `TODO-221` | 生产镜像的**基础镜像没钉 digest** ⇒ ⇒ ⇒ 系统层 29 条 HIGH/CRITICAL（openssl 20）✅ 已闭（2026-12-12 · **批 A6**）· ① **钉 digest**：`pcs-backend/Dockerfile` 与新增的 `pcs-backend/Dockerfile.worker` 都钉 `sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58`（`ghcr.io/astral-sh/uv:python3.12-bookworm-slim`）⇒ ⇒ ⇒ compose 的 worker 改为**自建** ⇒ ⇒ ⇒ 原本 compose 里直接拉浮动 tag 的缝一并闭合· ② ⚠️ **钉 digest 只是「冻结」旧包** ⇒ ⇒ ⇒ 必须**构建时装安全更新** ⇒ ⇒ ⇒ 新脚本 `pcs-backend/scripts/docker_apt_security_upgrade.sh`（**fail-closed**：apt 失败 ⇒ 构建失败）· ③ ⚠️ **worker 此前没有自己的镜像** ⇒ ⇒ ⇒ 它的系统层**对扫描闸门不可见** ⇒ ⇒ ⇒ 新增 `Dockerfile.worker` ⇒ 派生 `pcs-backend:worker` ⇒ ⇒ ⇒ **两个镜像都在闸门视野内**· ④ **新守卫** `scripts/check_base_image_pin.py`（R1–R4：每个 `Dockerfile*` 必须钉 digest · 全部钉**同一个** · compose 引用也钉同一个 · **每个 Dockerfile 都得被 compose 用上**）⇒ 接入 `scripts/check_docs_complete.sh` ⑨ ⇒ 用例 **19 条**（含 2 处变异自证）· ⑤ **镜像源可覆盖**（build-arg）⇒ 本机直连 `deb.debian.org` 会 connection reset ⇒ 国内镜像站秒级完成 ⇒ ⚠️ **security 仓路径与主仓不同**· ⑥ **实测**：两个镜像的系统层 HIGH/CRITICAL **29 → 6**（openssl 3.0.18 → 3.0.22-1~deb12u2）· 应用层 **0 条 HIGH/CRITICAL** 不变· ⑦ 残余 6 条修复**只在 trixie 或不存在** ⇒ 另立 `TODO-287`· ⑧ **扫描脚本加 `--system-only`**（worker 不烤应用层 ⇒ 空清单是**事实**不是漏扫 ⇒ 只跳应用层 · **不**把失败降级成通过 ⇒ 只证明「扫过了」不证明「干净」）· ⚠️ **口径不变**：系统层**报告但不下「= 0」的闸** ⇒ 会逼人做**假的承诺** | 2026-12-12 |
 | `TODO-242` | `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** ✅ 已闭（2026-12-11 · **批 A1** · TODO 裁决批）· ① **裁决**：用户选「**连导入侧一起改名** `SIM_TEMPLATE_VERSION_MISMATCH`」⇒ 导入侧改用 `SIM_`（`app/services/import_service.py:781` · ⚠️ **必须保持字面量 `raise PcsError(code=…)`** —— `meta_service._scan_error_codes` 是 **AST 扫描** ⇒ 用别名会**静默漏注册**）· ② 报表侧（spec P8:713/731）改用 **`REPORT_TEMPLATE_VERSION_MISMATCH`** ⇒ ⇒ ⇒ 两域彻底分开 ⇒ ⇒ ⇒ 「客户端按 `code` 分支时分不清是导入还是报表」的问题消失· ② **契约零变化**（OpenAPI 不枚举错误码 ⇒ `ErrorCodeItem.code` 是裸 `str`）⇒ ⇒ ⇒ **不滚基线**；`_UI_BEHAVIORS` 按 HTTP 状态派生 ⇒ `inline_field_error` 不变 ⇒ ⇒ ⇒ 前端零改动· ③ **原处方有个错**（已订正）：原文说「spec 里那个预留**还带着 `ui_behavior`**」⇒ ⇒ ⇒ 实测 **P8 spec 里没有 `ui_behavior` 字段** ⇒ ⇒ ⇒ 那条前提不成立· ④ ⚠️ **常量 `STREAM_TEMPLATE_VERSION`（`import_service.py:972`）不动**（另一个符号 · 牵动模板 sheet 写入 + 6 处测试）· ⑤ 历史档（`docs/archives/TODOS-closed.md` · `docs/superpowers/plans/2026-12-06-todo-014-034-035.md`）**只加注记不改史实**· ⑥ 测试 **+1 例**（meta 清单含新码 `SIM_TEMPLATE_VERSION_MISMATCH` / 422 / `inline_field_error` · 且**不含**旧码） | 2026-12-11 |
 | `TODO-139` | 物流来源 vs 计算来源是不是**同一个概念** ✅ 已闭（2026-12-11 · **批 A1** · TODO 裁决批）· ① **裁决**：**不必再裁** ⇒ ⇒ ⇒ 因为「统一词表」与「UI 明确区分」**两种口径下本批的处置都成立** ⇒ ⇒ ⇒ ⇒ 前端「来源」列**只显示计算来源** + root 行把物流来源放 **tooltip**（`streams.source` 的 4 值 `MANUAL`/`SIM_IMPORT`/`EXCEL`/`LAB`）+ **SPEC §7.7.2 注明两套词表** ⇒ ⇒ ⇒ ⇒ 两种口径下都正确 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **无待决动作** ⇒ ⇒ ⇒ ⇒ 将来若决定统一 ⇒ ⇒ ⇒ 前端改一行（去掉 tooltip）⇒ ⇒ ⇒ **不是架构级改动** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ · ② 落地证据：SPEC **V2.13**（`docs/PCS-UI-SPEC.md:2780` 修订记录）登记了「两套词表（「来源」列）—— 血缘 Tab 显示**计算来源**（`CALC` 等）· 物流本身的来源在**基础信息** Tab · **根行**的来源带 **Tooltip** 标明「物流来源（录入通道）」· ③ 触发条件（用户反馈「来源列显示混乱」）已由 §7.7.2 的 tooltip 口径覆盖 ⇒ ⇒ ⇒ ⇒ 无需再评估 | 2026-12-11 |

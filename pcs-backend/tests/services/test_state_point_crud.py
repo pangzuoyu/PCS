@@ -55,7 +55,7 @@ async def make_project(db: AsyncSession):
             stream_name="S-101",
             case_type="NORMAL",
             data_mode="CHEMICAL",
-            source_type="MANUAL_ENTRY",
+            source_type="MANUAL",
             temp=80.0,
             press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
             phase="LIQUID",
@@ -77,7 +77,7 @@ def _state_point_payload(**kw) -> dict:
         phase="LIQUID",
         mass_flow=1000.0,
         composition_json={"WATER": 1.0},
-        source_type="MANUAL_ENTRY",
+        source_type="MANUAL",
     )
     base.update(kw)
     return base
