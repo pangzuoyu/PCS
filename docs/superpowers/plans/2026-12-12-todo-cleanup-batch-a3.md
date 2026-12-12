@@ -1,4 +1,4 @@
-# 批 A3 —— 三条「例外 / 占位」清零（含未解决 1-6）
+# 批 A3 —— 三条「例外 / 占位」清零（含未解决 1-6 **全部**本批解决）
 
 > 前置：批 A2 段二（`272186e0` · 未 push）已闭。本计划**待批准**，**未开工**。
 
@@ -10,25 +10,25 @@
 | `234` | `schemas` / `workers` 不受管 | `workers → {core,db,models,services}` ⇒ 零成本可加。`schemas → {models,services}`，其中 **5 处模块级**（4 文件）⇒ 照「schemas 不得依赖 services」写必红 ⇒ 先修方向。全仓**模块级 import 环 = 0** |
 | `core → db` | allowlist 是「例外不是许可」 | core 向上依赖**共 4 处**：`core/errors.py` 3 处函数级（`app.db.session`×2 · `app.services.audit_service` · `app.services._sliding_window_rate_limit`）+ `core/ai_audit_middleware.py` **模块级**（`app.services.ai.arq_queue`）⇒ 搬走 ⇒ `_ALLOWED_CORE_CROSS_LAYER` **可删空** |
 
-**用户裁决**（2026-12-12 · 两轮）：① `workspace_id` **一并做**（扩 store + **顶栏加 workspace 选择器** · UI + SPEC 修订）② `schemas` **下沉**（模型→`schemas/` · 常量→`core/`）③ `app/models/enums.py` → **`app/core/enums.py`**（`models` 留 re-export shim）④ core 清零**单独一段（A3-3）** ⑤ **「尚未解决 1-6 本批全解决」**。
+**用户裁决**（2026-12-12 · 三轮）：① `workspace_id` **一并做**（扩 store + **顶栏加 workspace 选择器** · UI + SPEC 修订）② `schemas` **下沉**（模型→`schemas/` · 常量→`core/`）③ `app/models/enums.py` → **`app/core/enums.py`** ④ core 清零**单独一段（A3-3）** ⑤ **「尚未解决 1-6 全部本批解决」**（含上版 1-4）。
 
 ## 层图（目标 · 七层）
 
 | 层 | 允许 import | 禁 |
 |---|---|---|
-| `api` | services, schemas, models, db, core | `workers`（**模块级**）|
+| `api` | services, schemas, models, db, core | **`workers`（任何层级）** |
 | `workers` | services, schemas, models, db, core | `api` |
-| `services` | schemas, models, db, core | `api`、`workers`（**模块级**）|
+| `services` | schemas, models, db, core | **`api`、`workers`（任何层级）** |
 | `schemas` | models, core | api, services, workers |
 | `models` | db, core | api, services, schemas, workers |
 | `db` | core | 其它 |
 | `core` | core | **全部**（**任何层级**）|
 
-⚠️ **`api → workers` / `services → workers` 现状 = 函数内注册 ARQ 任务体**（`api/v1/report.py:160` · `services/report/arq_queue.py:84` · `services/ai/arq_queue.py:103`）⇒ ⇒ ⇒ **模块级禁** · 函数级**允许但须列名 + 写原因**（= 未解决 4 的口径）⇒ ⇒ ⇒ 守卫要**区分模块级 / 函数级**（现 `_collect_imports` 用 `ast.walk` ⇒ 一律算依赖 ⇒ 须扩成两级）。
+⚠️ **workers 例外 = 0**（解决 4）：现状 3 处 `→ app.workers` 全是 **`# noqa: F401` 的「防呆检查」**（注释原文：「仍 import 一下：让『函数不存在』在**入队前**就炸」）⇒ 入队用的是**字符串任务名**（`pool.enqueue_job("execute_definition_task", ...)`）⇒ ⇒ ⇒ **不是注册依赖** ⇒ ⇒ ⇒ 把任务名常量下沉到 `core` 即可把 3 处 import **全删**（见 T4-b）⇒ ⇒ ⇒ 于是 workers 可**严格禁**（无需 allowlist、无「函数级不红」的口子）。
 
 ---
 
-## T1 · 前端：占位 id 清零 + workspace 选择器（闭 `TODO-167` · 解决 1）
+## T1 · 前端：占位 id 清零 + workspace 选择器（闭 `TODO-167` · 解决 1 · 2）
 
 **范围** = 9 页面文件 / 30 处（`src/mocks/` 不在内）：
 
@@ -44,37 +44,46 @@
 | `pages/sep_equip/SepEquipComputePage.tsx` | 2 | `listByProject` |
 | `pages/vessel/VesselComputePage.tsx` | 2 | `listByProject` |
 
-**T1-a · store 扩 workspace**（`src/store/projectScope.ts`）
+**T1-a · store 暴露 workspace（解决 1）**
 
-- 候选工作区 = **同一次 `GET /workspaces`** 的响应（现在只取 `project_id` ⇒ 改成取全字段 `WorkspaceOut`）⇒ 零新增请求；
-- `workspaces: {workspaceId, name, workspaceType, projectId}[]` · `currentWorkspaceId` · `selectWorkspace()`；
-- 口径：`currentWorkspaceId` = **当前项目下**的工作区；默认取 **FORMAL 优先 · 其余按接口序**（`WorkspaceOut.workspace_type` = FORMAL/PERSONAL/TEMPORARY · `status` = ACTIVE/ARCHIVED ⇒ **只列 ACTIVE**）；
+⚠️ **实测**：`GET /workspaces` 对非 admin **只列自己拥有的**（`workspaces.py:96` + `owner_id` 闸）⇒ ⇒ ⇒ 别人建的项目 ⇒ 拿不到它的工作区 ⇒ ⇒ ⇒ 光靠 `/workspaces` **不够**。
+
+⇒ **候选 = 两个来源的并集**：
+
+| 来源 | 端点 | 覆盖 | 代价 |
+|---|---|---|---|
+| ① **项目自带的正式工作区** | `GET /projects/{id}` ⇒ **`ProjectOut.workspace_id`**（**后端新增字段**）| 任何被授权的用户都拿得到 | **契约变更**（加字段）⇒ 滚 baseline + 前端类型重生成 |
+| ② **我自己拥有**且挂该项目下的工作区 | `GET /workspaces`（现有那一次）| 我的 PERSONAL / TEMPORARY | 零 |
+
+- ⇒ ⇒ ⇒ **非 admin 也能拿到项目正式工作区** ⇒ 原「别人建的项目工作区不在候选」的缺口**关闭**；
+- ⇒ 口径：**不暴露别人拥有的 PERSONAL / TEMPORARY**（那是别人的个人暂存区 ⇒ 刻意不给）—— 这是**刻意口径**，不是缺陷；
+- store 增 `workspaces: {workspaceId, name, workspaceType, projectId}[]` · `currentWorkspaceId` · `selectWorkspace()`；
+- 默认选中 = **项目自带的那个**（FORMAL）优先 ⇒ 其余按接口序；只列 `status=ACTIVE`；
 - 换项目 ⇒ 重算 `currentWorkspaceId`；
-- ⚠️ **口径登记**：非 admin 时 `GET /workspaces` 带 `owner_id` ⇒ 只看得到**自己拥有**的工作区 ⇒ 别人建的项目工作区**不在候选**（后端授权面，非前端能补）⇒ 登记。
+- ⚠️ `GET /projects/{id}` **已经在拉**（取项目名）⇒ ⇒ ⇒ **零新增请求**。
 
-**T1-b · 顶栏加 workspace 选择器**（`src/components/common/ProjectSelector.tsx`）
+**T1-b · 顶栏加 workspace 选择器**
 
 - 项目下拉**右侧**加第二个 `Select`（`data-testid="workspace-selector"`）⇒ 候选 = 当前项目的 workspace；
 - 标签按 SPEC §3.2：**FORMAL 绿标 / PERSONAL 灰标 / TEMPORARY 灰斜体**；
-- 当前项目**无** workspace ⇒ 不渲染该下拉（不是空下拉）；
-- 切换 ⇒ 只改 store ⇒ 消费 `workspace_id` 的页面自动跟着变（**不重载页面** ⇒ 与 SPEC「切换后全局刷新」的既有口径一致：项目切换本身会重取数据）。
+- 当前项目**无** workspace ⇒ 不渲染该下拉（不是空下拉）。
 
-**T1-c · 页面改法**
+**T1-c · 页面改法 + 「不定格」（解决 2）**
 
 - 组件级页面（要 props）⇒ 照 `ProjectScopeGate` 形状 ⇒ **路由层**传真 id；
-- 页面自取数 ⇒ `useProjectScope()` ⇒ **拿不到作用域就不发请求**（不是发占位）；
-- `workspace_id` 参数 ⇒ 取 `currentWorkspaceId` ⇒ **没有就不发该请求**；
+- 页面自取数的 ⇒ `useProjectScope()` ⇒ **拿不到作用域就不发请求**（不是发占位）；
+- ⚠️ **workspace_id 必须读「当前值」** ⇒ ⇒ ⇒ **不得在 mount 时定格**（`useState` 捕获 / `useEffect` 空依赖里取一次）⇒ ⇒ ⇒ 否则切换后提交体里还是旧 workspace ⇒ ⇒ ⇒ 消费 `workspaceId` 的组件**直接读 store**（zustand 值变 ⇒ 自动重渲染）；
 - ⚠️ **props 与路由必须同批改**（段二教训：只改一侧 ⇒ 静默回退）。
 
 **T1-d · 守卫（棘轮）**
 
-- 新测试：每页「请求 URL **不含** `PLACEHOLDER_PROJECT_ID`」+「无作用域 ⇒ **零请求**」；
-- **跨文件守卫**：扫 `src/pages/**` 里**裸** `PROJECT_ID` 出现次数 = **0**（口径 = 排除 `PLACEHOLDER_` / `MOCK_` / `VITE_` 前缀）；
-- workspace：顶栏切换 ⇒ 消费页的 `workspace_id` 跟着变（1 例）。
+- 每页 1 例「请求 URL **不含** `PLACEHOLDER_PROJECT_ID`」+「无作用域 ⇒ **零请求**」；
+- **跨文件守卫**：`src/pages/**` 里**裸** `PROJECT_ID` 出现次数 = **0**（口径 = 排除 `PLACEHOLDER_` / `MOCK_` / `VITE_` 前缀）；
+- **切换即生效**：改 store 的 `currentWorkspaceId` ⇒ 消费页下一次提交体的 `workspace_id` **跟着变**（1 例，热页 + 冷页各 1）。
 
 **T1-e · SPEC 修订**（`docs/PCS-UI-SPEC.md`）
 
-- §3.2 TopBar「工作区切换」行补：候选 = **当前项目下**的工作区 · 数据源 `GET /workspaces` · 只列 `status=ACTIVE` · 无候选则不显示；
+- §3.2 TopBar「工作区切换」行补：候选 = **项目自带正式工作区 ∪ 我自己拥有且挂该项目下的工作区** · 数据源 `GET /projects/{id}` + `GET /workspaces` · 只列 `ACTIVE` · 无候选则不显示；
 - §12.4 加修订行 + **版本 V2.25 → V2.26**。
 
 **T1-f · 变异自证**：把某页改回占位 ⇒ 该页断言必须红。
@@ -95,20 +104,27 @@
 
 - ⚠️ **旧路径留 re-export**（`services/report/style.py` 里 `from app.schemas.report_style import ReportStyle`）⇒ 不破现有 import ⇒ 方向是 **services → schemas**（合法）；
 - ⚠️ `schemas/property.py` 的「唯一真相源 = `PropertyAutoCompleter` 的字段集」注释要改（真相源搬到 `core/property_fields.py` ⇒ 类从那里读 ⇒ 仍是**单一真相源**，只是位置变了）；
-- ⚠️ **带行为的类不被 schema 依赖**（解决 2）—— 本批靠「**行为留 services + 数据下沉 core**」拆开 ⇒ ⇒ ⇒ **`schemas` 层只许依赖「纯数据」（常量 / 模型 / 无状态函数）」** ⇒ ⇒ ⇒ 这条口径写进守卫 docstring + `docs/solutions/`（**不是** allowlist）。
+- ⚠️ **带行为的类不被 schema 依赖**（解决 2 的机制）—— 本批靠「**行为留 services + 数据下沉 core**」拆开 ⇒ ⇒ ⇒ **`schemas` 层只许依赖「纯数据」（常量 / 模型 / 无状态函数）」** ⇒ ⇒ ⇒ 这条口径写进守卫 docstring + `docs/solutions/`（**不是** allowlist）。
 
-**T2-b · enums 下沉**（解决 3）
+**T2-b · enums 全量下沉 + 删 shim**（解决 3）
 
-- `app/models/enums.py`（712 行 · 32 个 `str, Enum` + `to_value`）⇒ 搬到 **`app/core/enums.py`**；
-- `app/models/enums.py` 留 **re-export shim**（`from app.core.enums import *` + 显式 `__all__`）⇒ ⇒ ⇒ **94 个导入点 / 32 个文件零改动**；
-- ⇒ ⇒ ⇒ `schemas → models` **实测 8 个文件全部只 import `app.models.enums`** ⇒ 下沉后 **归零** ⇒ ⇒ ⇒ **可禁 `schemas ⊄ imports(models)`**（原口径是「不对称待裁决」⇒ 本批**裁掉**：models 不再被 schemas 依赖）；
-- ⇒ ⇒ ⇒ `models → core` 成为合法边（shim 引入）⇒ 守卫 `models` 行允许 `core`。
+⚠️ **实测**：导入面 **86 个 `app/` 内文件** + 约 30 个 `tests/` / `scripts/` 文件 ⇒ 上版「94 处 / 32 文件」是**低估值** ⇒ ⇒ ⇒ 靠 shim 挡住 ⇒ shim 会长回去 ⇒ ⇒ ⇒ **本批改成彻底迁移**：
+
+| 步骤 | 做什么 |
+|---|---|
+| ① | `app/models/enums.py`（712 行 · 32 个 `str, Enum` + `to_value`）⇒ 搬到 **`app/core/enums.py`**（**零依赖** ⇒ 不 import app.models）|
+| ② | **全仓机械替换** `from app.models.enums import` ⇒ `from app.core.enums import`（`app/` 86 文件 + `tests/` + `scripts/`）|
+| ③ | **删掉 `app/models/enums.py`** ⇒ ⇒ ⇒ 任何漏改的地方**直接 ImportError**（响亮失败，不是静默走 shim）|
+| ④ | 守卫测试：`app/` 内 `app.models.enums` 引用数 = **0**（棘轮 ⇒ 以后长不回来）|
+
+- ⇒ ⇒ ⇒ `schemas → models` **实测 8 个文件全部只 import `app.models.enums`** ⇒ 下沉后**归零** ⇒ ⇒ ⇒ **可禁 `schemas ⊄ imports(models)`**（原「不对称待裁决」**裁掉**：models 不再被 schemas 依赖）；
+- ⇒ ⇒ ⇒ `models → core` 成为合法边（ORM 文件 import `core.enums`）⇒ 守卫 `models` 行允许 `core`；
+- ⚠️ `app/core/enums.py` **不得** import `app.models` ⇒ 否则 core 又有了向上依赖。
 
 **T2-c · 守卫扩七层**
 
 - `LAYERS` = `("api","workers","services","schemas","models","db","core")`；
-- 规则按上文层图；**新增模块级 / 函数级区分**（`_collect_imports` 扩成返回 `{module_deps, all_deps}`）；
-- `services → workers` / `api → workers` 的**函数级**例外 ⇒ 落成**列名 allowlist**（3 处 + 写明「ARQ 任务体注册」）；
+- 规则按上文层图（workers 例外 = 0 ⇒ **无 allowlist** ⇒ 守卫**不必**区分模块级 / 函数级）；
 - `gen_module_dependencies.py` 的 `GUARDED_LAYERS` 同步 ⇒ 依赖图重生成。
 
 ---
@@ -131,39 +147,43 @@
 - `from app.services.ai.arq_queue import enqueue_ai_audit_log`（**模块级**）⇒ 改成**构造注入**（middleware 构造函数收一个可调用）⇒ 由 `main.py` 注入实现；
 - ⇒ ⇒ ⇒ core **零**向上依赖（任何层级）⇒ `_ALLOWED_CORE_CROSS_LAYER` **整体删除**。
 
-**T3-c · `core/acl.py` 的两处跨层 docstring 引用修掉**（解决 5）
+**T3-c · `core/acl.py` 的两处跨层 docstring 引用修掉**
 
 - `:14` 提 `app.models.project.User` · `:24` 表格里列 `app/services/report/definition_service.py` ⇒ ⇒ ⇒ 都改成**不点名跨层路径**（写「ORM User」/「报告定义服务」）⇒ ⇒ ⇒ 注释不会随搬家腐烂。
 
 ---
 
-## T4 · A3-3 的行为回归 + 口径明文化（解决 4 · 6）
+## T4 · workers 口径 + A3-3 行为回归（解决 4 · 6）
 
-**T4-a · A3-3 行为回归测试**（解决 6 · 审计 / 限流搬家 ⇒ **行为必须不变**）
+**T4-a · workers 严格禁（解决 4）**
+
+- 新增 **`app/core/task_names.py`**：3 个**任务名常量**（`REPORT_TASK = "generate_report_task"` · `REPORT_BUILDER_TASK = "execute_definition_task"` · `AI_AUDIT_TASK = "write_ai_audit_log"`）⇒ core 是最底层 ⇒ 合法；
+- 3 处 `# noqa: F401` 的 `from app.workers.… import …` ⇒ **删掉**，改用 `core.task_names` 的常量 ⇒ ⇒ ⇒ `api`/`services` → `workers` = **0（任何层级）**；
+- ⚠️ **保「入队前就炸」的 fail-fast 语义** ⇒ 由**守卫测试**接管：断言 `core.task_names` 的每个常量值 ∈ `WorkerSettings.functions` 里各函数的 `__name__` 集合 ⇒ ⇒ ⇒ 函数名写错 ⇒ **测试红**（原语义是运行期早炸，现在提前到测试期）⇒ ⇒ ⇒ 更强；
+- ⇒ ⇒ ⇒ 守卫写成：`api` / `services` **任何层级**不得 import `app.workers` ⇒ **零例外** ⇒ ⇒ ⇒ 原「函数级不红」的口子**消失**。
+
+**T4-b · A3-3 行为回归测试**（解决 6 · 审计 / 限流搬家 ⇒ **行为必须不变**）
 
 | 断言 | 口径 |
 |---|---|
-| RBAC 拒绝 ⇒ **审计行仍写**（`audit_logs` 有行 · actor/detail 对得上）| 搬家后**行数与字段**不变 |
+| RBAC 拒绝 ⇒ **审计行仍写**（`audit_logs` 有行 · actor / detail 对得上）| 搬家后**行数与字段**不变 |
 | per-IP 超限 ⇒ 仍 **429**（状态码 + 错误码）| 不放宽阈值 |
 | 车道隔离早退仍生效（pytest 下**不写真库**）| `_audit_target_is_lane` 的早退分支 |
 
-⇒ ⇒ ⇒ **车道 + 浏览器双重确认**：默认车道 / PG 车道 / E2E 车道**逐条列名** + 浏览器回归（403 路径能观察到审计写入）。
+⇒ ⇒ ⇒ **车道 + 浏览器双重确认**：默认 / PG / E2E 车道**逐条列名** + 浏览器回归（403 路径能观察到审计写入）。
 
-**T4-b · workers 口径写进守卫 docstring**（解决 4）
+**T4-c · 两条口径写进守卫 docstring**
 
-- 「workers = **顶层**，与 api 同层」+「`api`/`services` → `workers` **只许函数内**（ARQ 任务体注册）⇒ 模块级**禁**」+ 例外 3 处**列名 + 原因**。
-
-**T4-c · 「带行为的类」口径写进守卫 docstring**（解决 2）
-
-- 「`schemas` 层只许依赖**纯数据**」+「带行为的类留在 `services` · 其**数据**下沉到 `core`」+ 本批实例（`PropertyAutoCompleter` → `core/property_fields.py`）。
+- **带行为的类**（解决 2 的机制）：「`schemas` 层只许依赖**纯数据**」+「带行为的类留在 `services` · 其**数据**下沉到 `core`」+ 本批实例（`PropertyAutoCompleter` → `core/property_fields.py`）；
+- **workers**（解决 4）：「workers = **顶层**，与 api 同层」+「`api`/`services` → `workers` **零依赖**（任务名走 `core.task_names` 常量）」。
 
 ---
 
 ## T5 · 台账
 
 - **闭 `TODO-167`** —— 前端 9 文件清零 + 顶栏 workspace 选择器 + **订正计数口径**（`src/mocks` 36 处是 mock 本地常量 ⇒ 不在本条范围）；
-- **闭 `TODO-234`** —— 7 层全进守卫 + `schemas` 方向修对（**不是** allowlist）+ `enums` 下沉（`models/enums.py` 留 shim ⇒ 94 导入点零改动）；
-- **新登记**：① 非 admin 时 workspace 候选只含**自己拥有**的工作区（后端授权面）② `app/services/**` 里「带行为的类」被 schema 依赖 ⇒ 本批用「数据下沉 core」拆开（口径已写进守卫）③ `core` 的跨层 docstring 引用已清（无债）。
+- **闭 `TODO-234`** —— 7 层全进守卫 + `schemas` 方向修对（**不是** allowlist）+ `enums` **全量下沉 + 删 shim**（残留 import 直接 ImportError ⇒ 不会静默长回来）；
+- **新登记**：① `ProjectOut` 加 `workspace_id` ⇒ **契约变更**（加字段）⇒ 已在本批滚 baseline + 重生成前端类型 ② 任务名常量与 worker 函数名**两处** ⇒ 靠守卫测试同步 ③ 非 admin 拿不到**别人**的 PERSONAL/TEMPORARY（刻意口径）。
 
 ---
 
@@ -178,14 +198,17 @@
    · E2E scripts/pytest_e2e.sh · 视觉 -m visual
 ⑤ 前端 npm run typecheck / lint（脚本口径）/ test ≥ 139 文件 1236 测试
 ⑥ 契约：export_openapi → gen-api-types → check-api-drift → payload coverage
-   ⇒ 下沉**不改字段** ⇒ 契约零变化 ⇒ 不滚 openapi-baseline.json（要实测确认）
+   ⇒ ⚠️ ProjectOut 加 workspace_id = **加字段** ⇒ 契约**有**变化
+   ⇒ ⇒ ⇒ 批末 cp openapi.json openapi-baseline.json（+ 前端类型重生成）
 ⑦ 新增用例（先 RED → GREEN）：
    - 前端：9 个页面各 1 例「请求不含占位 id」+「无作用域 ⇒ 零请求」
    - 前端：跨文件棘轮（src/pages 裸 PROJECT_ID = 0）
-   - 前端：顶栏 workspace 选择器（渲染 / 切换 ⇒ 消费页 workspace_id 跟着变 / 无候选 ⇒ 不渲染）
-   - 后端：schemas 下沉后「schemas 不 import services / models」守卫红→绿
-   - 后端：workers 进守卫（模块级禁 workers · 函数级 3 处例外列名）
-   - 后端：core 清零后「core 零向上依赖」守卫 + 审计行仍写 + 限流仍 429 + 车道隔离早退
+   - 前端：顶栏 workspace 选择器（渲染 / 无候选不渲染 / **非 admin 也有项目工作区**）
+   - 前端：切 workspace ⇒ 提交体 workspace_id 跟着变（不定格）
+   - 后端：schemas 不 import services / models（守卫红→绿）
+   - 后端：app 内 app.models.enums 引用 = 0（棘轮）
+   - 后端：core.task_names 常量 ∈ WorkerSettings.functions（fail-fast 转测试期）
+   - 后端：core 零向上依赖 + 审计行仍写 + 限流仍 429 + 车道隔离早退
 ⑧ 变异自证（/tmp 运行时插件 · 仓库零改动）：
    - 把某页改回占位 ⇒ 该页用例红
    - 把 schemas 的下沉 import 改回 services ⇒ 分层守卫红
@@ -198,17 +221,17 @@
 
 | 段 | 内容 | 风险 |
 |---|---|---|
-| **A3-1** | T1（前端占位清零 + store 扩 workspace + 顶栏选择器 + SPEC 修订）| 低（前端 · 契约零变化）|
-| **A3-2** | T2（schemas 下沉 + enums 下沉 + 7 层守卫）| 中（后端 import 面广 · 字段不变 ⇒ 契约零变化）|
-| **A3-3** | T3 + T4（core 清零 + allowlist 删除 + 行为回归）| **较高**（审计 / 限流的**行为**搬家 ⇒ 必须保行为）|
+| **A3-1** | T1（前端占位清零 + store 暴露 workspace + 顶栏选择器 + SPEC）| 低-中（**前端 + `ProjectOut` 加字段** ⇒ 契约变更 ⇒ 滚 baseline）|
+| **A3-2** | T2（schemas 下沉 + **enums 全量迁移 + 删 shim** + 7 层守卫）| 中（**大 diff · 机械替换** · 字段不变）|
+| **A3-3** | T3 + T4（core 清零 + allowlist 删除 + task_names + 行为回归）| **较高**（审计 / 限流的**行为**搬家 ⇒ 必须保行为）|
 
 ---
 
 ## 尚未解决
 
-1. **workspace 候选面** —— 非 admin 只看得到**自己拥有**的工作区 ⇒ 别人建的项目工作区不在下拉里（后端授权面，本批不扩）
-2. **workspace 切换不触发全局刷新** —— 本批只改 store ⇒ 消费页靠 `useProjectScope` 重渲染；已有页面若**只在 mount 时**取一次 workspace ⇒ 切换后不跟着变 ⇒ 逐页核（未取到就登记）
-3. **`models/enums.py` shim 是过渡态** —— 94 个导入点仍指 `app.models.enums` ⇒ 日后新代码应直接引 `app.core.enums`（需一条棘轮，否则 shim 会长回去）
-4. **`api`/`services` → `workers` 的函数级例外** —— 3 处列名在守卫里 ⇒ 日后新增函数级 import **不红**（只红模块级）⇒ 要不要连函数级也禁（会破 ARQ 注册模式）是**未裁**的取舍
-5. **A3-3 行为回归的「车道隔离早退」** —— pytest 下不写真库 ⇒ 该分支只有**单测**证据 ⇒ 真库行为靠 PG 车道间接验
+1. **workspace 候选不含别人拥有的 PERSONAL / TEMPORARY** —— 刻意口径（别人的个人暂存区）⇒ 明确登记，不是缺陷
+2. **`ProjectOut` 加 `workspace_id` 是契约变更** —— 本批滚 baseline + 前端类型重生成 ⇒ 消费方（其它服务）需跟进
+3. **任务名常量与 worker 函数名是两处** —— 靠**守卫测试**同步（不是运行期）⇒ 改名要同时改两处
+4. **workspace 切换只影响「订阅了 workspaceId 的组件」** —— 其它页面不重取（口径：只重取用到它的）⇒ 逐页核
+5. **enums 全量迁移是大 diff**（`app/` 86 文件 + tests/scripts）⇒ 风险在机械替换 ⇒ 靠守卫 + 四车道兜底
 6. **批 S2l / S2m / T1 / A1 / A2 仍未 push**（`origin/main` = `84a1d41d`）⇒ 需另行授权
