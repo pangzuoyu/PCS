@@ -9863,6 +9863,38 @@
         "false-green",
         "gate"
       ]
+    },
+    {
+      "id": "bug-2364",
+      "timestamp": "2026-12-12T20:30:00+08:00",
+      "error_message": "worker 服务的 compose 直接拉**浮动 tag** 的基础镜像（`image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim`）⇒ ⇒ ⇒ ① 它的**系统层对扫描闸门不可见**（`scripts/scan_image_vulns.py` 只扫 `pcs-backend:local` ⇒ ⇒ ⇒ worker 的漏洞**永远不被看见** ⇒ ⇒ ⇒ ⇒ **假绿**）⇒ ⇒ ⇒ ② 基础镜像**没钉 digest** ⇒ ⇒ ⇒ 同一份配置今天构建与明天构建**拿到的可能不是同一个镜像** ⇒ ⇒ ⇒ ⇒ **构建不可复现**",
+      "file": "docker-compose.yml",
+      "root_cause": "**闸门只扫「闸门点名的那一个镜像」** ⇒ ⇒ ⇒ ⇒ 而「worker 用什么镜像」这件事本身**是散落在 compose 里的自由文本**⇒ ⇒ ⇒ ⇒ 没有任何东西要求它**出现在闸门的视野里** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 与「**存在性 ≠ 被用上**」同族⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **加了守卫也白加**（守卫只看被点名的那一个）",
+      "fix": "✅ **已修**（2026-12-12 · 批 A6）⇒ ⇒ ⇒ ① 新增 **`pcs-backend/Dockerfile.worker`**（**自建** worker 镜像）⇒ ⇒ ⇒ ⇒ compose 的 worker 改成 `build:`（**同一个**已钉 digest 的基础镜像 + 同样的 apt 安全更新）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **两个镜像都在闸门视野内** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ② 两个 Dockerfile 的 `FROM` 都钉**同一个** digest（`sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58`）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ③ **新守卫** `scripts/check_base_image_pin.py`（R1 每个 Dockerfile 必须钉 · R2 全部钉**同一个** · R3 compose 引用的基础镜像也钉同一个 · **R4 每个 Dockerfile 都得被 compose 用上**（防「有镜像没人构建」））⇒ ⇒ ⇒ ⇒ 挂进 `scripts/check_docs_complete.sh` 第 **⑨** 段 ⇒ ⇒ ⇒ ⇒ 用例 **19 条**（含 2 处变异自证）⇒ ⇒ ⇒ ⇒ ④ `scripts/scan_image_vulns.py` 加 **`--system-only`**（worker **不烤应用层** ⇒ 空清单是**事实**不是漏扫）⇒ ⇒ ⇒ ⇒ ⚠️ 该模式**只跳应用层**、**不把失败降级成通过** ⇒ ⇒ ⇒ ⇒ 只证明「扫过了」· **不**证明「干净」",
+      "fix_commit": "e8348173",
+      "tags": [
+        "TODO-221",
+        "batch-a6",
+        "docker",
+        "false-green",
+        "supply-chain"
+      ]
+    },
+    {
+      "id": "bug-2365",
+      "timestamp": "2026-12-12T20:30:00+08:00",
+      "error_message": "以为「钉了 digest ⇒ 漏洞就少了」⇒ ⇒ ⇒ ⇒ **假的**：钉 digest 只是**冻结**基础镜像里那批**已经过时**的 Debian 包⇒ ⇒ ⇒ ⇒ 系统层 HIGH/CRITICAL **29 条一条不少**（实测钉完仍 29 条）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **信任决策被当成了修复** ⇒ ⇒ ⇒ ⇒ ⇒ 真正的修复 = **构建时装安全更新**",
+      "file": "pcs-backend/Dockerfile",
+      "root_cause": "**「钉 digest」与「装安全更新」是两件独立的事** ⇒ ⇒ ⇒ ⇒ 前者管**可复现性**（信任 · 谁构建都拿到同一个镜像）⇒ ⇒ ⇒ ⇒ 后者管**新鲜度**（那个镜像里的包是不是最新的安全版）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 只做前者 ⇒ ⇒ ⇒ ⇒ ⇒ **漏洞一条不少** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 而且**两者会互相掩盖**（钉了 digest ⇒ 「这事处理过了」的错觉 ⇒ ⇒ ⇒ ⇒ ⇒ 守卫也只查钉没钉）",
+      "fix": "✅ **已修**（2026-12-12 · 批 A6）⇒ ⇒ ⇒ 新脚本 **`pcs-backend/scripts/docker_apt_security_upgrade.sh`**⇒ ⇒ ⇒ ⇒ **fail-closed**（apt 失败 ⇒ 构建失败 ⇒ ⇒ ⇒ ⇒ **不许**「更新失败也继续构建」）⇒ ⇒ ⇒ ⇒ 两个 Dockerfile 都调它 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 实测系统层 HIGH/CRITICAL **29 → 6**（openssl 3.0.18 → **3.0.22-1~deb12u2** · **两个镜像都是 6**）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **残余 6 条**（gzip / libgcrypt20 / libtasn1-6 / openssl ×3）的修复**只在 trixie 或不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ bookworm 内闭不了 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 登记 **`TODO-287`**（换发行版 vs 风险接受 · **交人**）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **口径不变**：系统层**报告但不下「= 0」的闸** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （Debian 的安全更新由**重建镜像**吸收 ⇒ ⇒ ⇒ ⇒ 「系统层必须 0」会逼人做**假的承诺**）⇒ ⇒ ⇒ ⇒ ⚠️ **镜像源可覆盖**（build-arg）⇒ ⇒ ⇒ ⇒ 本机直连 `deb.debian.org` 的 `Packages`（8.8 MB）会 **connection reset**（约 11 分钟后）⇒ ⇒ ⇒ ⇒ 国内镜像站**秒级**完成 ⇒ ⇒ ⇒ ⇒ ⚠️ **security 仓路径与主仓不同**",
+      "fix_commit": "e8348173",
+      "tags": [
+        "TODO-221",
+        "TODO-287",
+        "batch-a6",
+        "docker",
+        "supply-chain"
+      ]
     }
   ]
 }
