@@ -236,7 +236,7 @@ class StyleService:
         """
         if row.project_id is not None:
             return
-        from app.models.enums import AuditAction
+        from app.core.enums import AuditAction
         from app.services.audit_service import AuditService
 
         await AuditService(self.db).write(

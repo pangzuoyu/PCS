@@ -35,7 +35,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import WorkflowProgressState, WorkflowType
+from app.core.enums import WorkflowProgressState, WorkflowType
 from app.models.workflow_progress import WorkflowProgress
 
 #: 终态集合 —— 这三种之后该步骤不再推进，故都要打 completed_at。

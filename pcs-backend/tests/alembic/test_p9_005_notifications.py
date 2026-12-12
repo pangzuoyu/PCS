@@ -25,8 +25,8 @@ ADR-0049 §① 的 DTO 写的是 `kind: str`。若 DB 侧再开一个 PG enum，
 import pytest
 
 import app.models  # noqa: F401  触发全部 model 注册
+from app.core.enums import NotificationKind
 from app.db.base import Base
-from app.models.notification import NotificationKind
 
 _BUSINESS_COLUMNS = {
     "recipient_id",

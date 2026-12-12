@@ -22,8 +22,8 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import ProductCategory
 from app.core.errors import PcsError
-from app.models.enums import ProductCategory
 from app.models.project import Project, Workspace
 from app.models.util import UtilityPowerItem
 from app.services.util.utility_energy_summary_service import (

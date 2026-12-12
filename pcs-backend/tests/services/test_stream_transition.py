@@ -19,7 +19,7 @@ import pytest_asyncio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import StateTransition, StreamSignStatus
+from app.core.enums import StateTransition, StreamSignStatus
 from app.models.project import Project, Stream, Workspace
 from app.services.exceptions import PcsError
 from app.services.stream_service import StreamService

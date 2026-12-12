@@ -20,8 +20,8 @@ from __future__ import annotations
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.notification import Notification
+from app.schemas.notification import NotificationDetail, NotificationPayload
 from app.services.notifications.channel import DeliveryResult
-from app.services.notifications.payload import NotificationDetail, NotificationPayload
 
 
 class InAppChannel:

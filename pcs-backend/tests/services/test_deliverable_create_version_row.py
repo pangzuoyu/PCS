@@ -21,13 +21,13 @@ import uuid
 import pytest
 from sqlalchemy import select
 
+from app.core.enums import DeliverableSignStatus
 from app.models.deliverable import (
     Deliverable,
     DeliverableVersion,
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
-from app.models.enums import DeliverableSignStatus
 from app.services.deliverable_service import DeliverableService
 
 

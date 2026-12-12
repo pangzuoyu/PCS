@@ -27,8 +27,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import RecordSignStatus9
 from app.models.calc import CoolingTowerResult
-from app.models.enums import RecordSignStatus9
 from app.services.atmosphere import resolve_atmosphere_basis
 from app.services.calc_lineage import compute_record_hash, finalize_calc_record
 from app.services.cool_tower.merkel import (

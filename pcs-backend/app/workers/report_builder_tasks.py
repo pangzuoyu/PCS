@@ -23,7 +23,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import AuditAction
+from app.core.enums import AuditAction
 from app.services.audit_service import AuditService
 
 logger = logging.getLogger(__name__)

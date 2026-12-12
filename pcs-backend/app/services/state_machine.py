@@ -13,13 +13,13 @@ from typing import TYPE_CHECKING
 from sqlalchemy import inspect
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.metrics import STATE_MACHINE_TRANSITION_FAILURES
-from app.models.enums import (
+from app.core.enums import (
     AuditAction,
     RecordSignStatus9,
     SnapshotStatus,
     StateTransition,
 )
+from app.core.metrics import STATE_MACHINE_TRANSITION_FAILURES
 from app.services.record_snapshot_codec import (
     apply_snapshot_data,
     capture_record_data,

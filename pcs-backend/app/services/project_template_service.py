@@ -8,12 +8,12 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import ProjectTemplateStatus
 from app.models.config_domain import PipeClass, ProjectTemplate
 from app.models.deliverable import (
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
-from app.models.enums import ProjectTemplateStatus
 from app.models.pipe_code_template import PipeCodeTemplate, ProjectPipeCodeConfig
 from app.models.project import Project
 from app.models.project_template_pipe_class import ProjectTemplatePipeClass

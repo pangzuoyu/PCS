@@ -7,10 +7,12 @@
 
 ## 口径
 
-- **层**（layer）= `app/` 下的**一级子包**（`api` · `core` · `db` · `models`
-  · `schemas` · `seeds` · `services` · `workers`）⇒ ⇒ ⇒ 与
+- **层**（layer）= `app/` 下的**一级子包**（`api` · `workers` · `services`
+  · `schemas` · `models` · `db` · `core`）⇒ ⇒ ⇒ 与
   `tests/architecture/test_imports.py` 的分层守卫**同一套口径**
   ⇒ ⇒ ⇒ ⇒ 图与守卫**不会各说各话**。
+  ⚠️ 「层」的判定 = **有 `__init__.py`** ⇒ ⇒ ⇒ `app/core/__init__.py`
+  （批 A3-2 补）—— 否则 core 整层从图里消失 ⇒ ⇒ ⇒ 交付物漏了最底层。
 - **模块**（module）= `app/<层>/<子模块>.py` ⇒ ⇒ ⇒ 图的下钻粒度。
 - 只统计**跨层**的 `import app.X` / `from app.X import …`
   ⇒ ⇒ ⇒ 同层内部引用不进图（否则图会被噪声淹没）。
@@ -36,8 +38,8 @@ REPO_ROOT = BACKEND_DIR.parent
 APP_DIR = BACKEND_DIR / "app"
 OUT_PATH = REPO_ROOT / "docs" / "architecture" / "module-dependencies.md"
 
-#: 与 `tests/architecture/test_imports.py` 的 LAYERS 一致（守卫只查这五层）
-GUARDED_LAYERS = ("api", "services", "models", "db", "core")
+#: 与 `tests/architecture/test_imports.py` 的 LAYERS 一致（守卫查这七层）
+GUARDED_LAYERS = ("api", "workers", "services", "schemas", "models", "db", "core")
 
 
 def _layers() -> list[str]:
@@ -113,27 +115,36 @@ def render(layer_deps: dict[str, set[str]], module_deps: dict[str, set[str]]) ->
             lines.append(f'  {layer}')
     lines.append("```")
     lines.append("")
-    lines.append("**被守卫的五层**（`tests/architecture/test_imports.py`）：")
+    lines.append("**被守卫的七层**（`tests/architecture/test_imports.py`）：")
     lines.append("")
     lines.append("| 层 | 允许依赖 | 禁止依赖 |")
     lines.append("|---|---|---|")
     rules = {
-        "api": "services · models · db · core",
-        "services": "models · db · core",
+        "api": "services · schemas · models · db · core",
+        "workers": "services · schemas · models · db · core",
+        "services": "schemas · models · db · core",
+        "schemas": "core",
         "models": "db · core",
         "db": "core",
         "core": "（不依赖任何上层）",
     }
     banned_map = {
-        "api": "—",
-        "services": "api",
-        "models": "services / api",
-        "db": "api / services / models",
-        "core": "api / models（⚠️ 遗留：`services` · `db` 走**函数内懒导入**破循环 ⇒ 已 allowlist）",
+        "api": "workers",
+        "workers": "api",
+        "services": "api / workers",
+        "schemas": "models / services / api / workers",
+        "models": "services / schemas / api / workers",
+        "db": "api / services / schemas / models / workers",
+        "core": "api / services / models / db",
     }
     for layer in GUARDED_LAYERS:
         allowed = rules.get(layer, "")
         lines.append(f"| `{layer}` | {allowed} | {banned_map[layer]} |")
+    lines.append("")
+    lines.append(
+        "⚠️ `core` 的 `services` · `db` 是**已知遗留**（函数内懒导入破循环）"
+        " ⇒ ⇒ ⇒ 走 allowlist ⇒ ⇒ ⇒ 批 A3-3 清零。"
+    )
     lines.append("")
     lines.append("## 二、模块 → 模块（细粒度 · 只列**跨层**）")
     lines.append("")

@@ -30,8 +30,8 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import RecordSignStatus9
 from app.models.calc import FiltrationResult
-from app.models.enums import RecordSignStatus9
 from app.services.calc_lineage import compute_record_hash, finalize_calc_record
 
 # P6-3 Task 34 — filtration_persist formula version

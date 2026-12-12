@@ -27,7 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import PcsError
 from app.models.notification import Notification
-from app.services.notifications.payload import NotificationDetail
+from app.schemas.notification import NotificationDetail
 
 logger = logging.getLogger(__name__)
 

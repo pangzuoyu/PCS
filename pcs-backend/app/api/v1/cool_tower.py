@@ -35,9 +35,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1._guard import check_project_access_or_404, check_record_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
+from app.core.enums import RecordSignStatus9
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
-from app.models.enums import RecordSignStatus9
 from app.schemas.cool_tower import (
     CoolTowerResultCreateRequest,
     CoolTowerResultListResponse,

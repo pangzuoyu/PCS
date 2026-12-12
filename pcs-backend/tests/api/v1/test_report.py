@@ -134,7 +134,7 @@ async def test_download_writes_audit(client, db, auth_pc, report_file, report_fi
     """下载写 REPORT_DOWNLOADED —— 「谁在什么时候导出过这份计算书」是审计要求。"""
     from sqlalchemy import select
 
-    from app.models.enums import AuditAction
+    from app.core.enums import AuditAction
     from app.models.system import AuditLog
 
     await client.get(f"/api/v1/report/{report_file.report_file_id}/download",

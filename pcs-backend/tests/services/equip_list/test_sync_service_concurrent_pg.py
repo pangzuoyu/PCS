@@ -35,9 +35,9 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import delete, select, text, update
 
+from app.core.enums import RecordSignStatus9
 from app.db.session import dispose_engines_async, get_async_session_factory
 from app.models.calc import PumpResult
-from app.models.enums import RecordSignStatus9
 from app.models.equipment import EquipmentList, EquipmentTypeCode
 from app.models.project import Project, Workspace
 from app.services.advisory_lock import acquire_equip_list_lock

@@ -13,7 +13,7 @@ V1.1 改进：
 - CSV 导出：/meta/permissions.csv
 
 设计原则：
-- 枚举从 app/models/enums.py + schemas/stream.py 派生（颜色/icon 写死映射）
+- 枚举从 app/core/enums.py + schemas/stream.py 派生（颜色/icon 写死映射）
 - state-machine 字段从 app/services/state_machine.ALLOWED_TRANSITIONS +
   TRANSITION_ROLES + TRANSITION_AUDIT_ACTION + SNAPSHOT_TRIGGERS 派生
 - errors / permissions V1.1 自动 AST 扫仓（前端可直接消费全量）
@@ -24,7 +24,7 @@ import ast
 import glob
 from typing import Any
 
-from app.models.enums import (
+from app.core.enums import (
     ActualDataStatus,
     CalcStatus,
     CheckResult,
@@ -52,7 +52,7 @@ from app.services.state_machine import (
     TRANSITION_ROLES,
 )
 
-# ⚠️ `StreamDataMode` 的定义 2026-10-19 从这里搬到 `app/models/enums.py`。
+# ⚠️ `StreamDataMode` 的定义 2026-10-19 从这里搬到 `app/core/enums.py`。
 # 原来它在这里，而 `schemas/stream.py` 用的是**裸 `str`** —— 于是
 # 「meta 端点返的 enum」与「响应 schema 接受的类型」是两份互不引用的定义，
 # 改一处不会带动另一处。这正是 bug-187/188/190 这一族的根：

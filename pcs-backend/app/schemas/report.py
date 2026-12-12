@@ -16,7 +16,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-from app.services.report.style import (
+from app.core.formats import EXPORT_FORMATS
+from app.schemas.report_style import (
     HeaderFooterConfig,
     Margins,
     ReportStyle,
@@ -25,13 +26,12 @@ from app.services.report.style import (
 
 #: SPEC §3.2.2(2) 的 output_format 枚举。
 #:
-#: **从渲染层派生，不在本文件另抄一份**（2026-10-18，#19）。此前这里是
+#: **从权威副本派生，不在本文件另抄一份**（2026-10-18，#19）。此前这里是
 #: 硬编码的 `("pdf", "xlsx", "docx")` —— 少了 csv，于是
 #: `POST /report/generate` 直连入口拒 csv，而走定义的 execute 端点收 csv。
 #: 同一个产品、同一个格式，两条路一个成一个不成，且两边都不报错。
-#: 权威副本在 `watermark.EXPORT_FORMATS`：它列什么就真的渲染得出什么。
-from app.services.report.watermark import EXPORT_FORMATS
-
+#: 权威副本在 `app/core/formats.py::EXPORT_FORMATS`（批 A3-2 从
+#: `watermark.EXPORT_FORMATS` 下沉到 `core` ⇒ 契约层不必再引服务层）。
 SUPPORTED_OUTPUT_FORMATS = EXPORT_FORMATS
 
 

@@ -54,7 +54,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import AuditAction
+from app.core.enums import AuditAction
 from app.models.report import ReportFile
 from app.services.audit_service import AuditService
 from app.services.report.style import ReportStyle

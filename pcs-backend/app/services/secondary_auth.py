@@ -28,8 +28,8 @@ from __future__ import annotations
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import AuditAction
 from app.core.errors import PcsError
-from app.models.enums import AuditAction
 from app.services import ldap_client
 from app.services.audit_service import AuditService
 

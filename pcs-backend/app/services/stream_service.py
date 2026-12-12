@@ -44,8 +44,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.enums import StateTransition, StreamSignStatus
 from app.db.locking import apply_row_lock
-from app.models.enums import StateTransition, StreamSignStatus
 from app.models.project import Stream, StreamStatePoint
 from app.schemas.stream import (
     StreamCreate,

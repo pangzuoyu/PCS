@@ -19,7 +19,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import StreamSignStatus
+from app.core.enums import StreamSignStatus
 
 # 9 态全集（与 P3.2 SIM-13 锁定值一致）
 EXPECTED_9_VALUES: frozenset[str] = frozenset({

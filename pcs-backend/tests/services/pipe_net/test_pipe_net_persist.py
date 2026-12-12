@@ -21,8 +21,8 @@ import pytest_asyncio
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import StreamSignStatus
 from app.db.session import dispose_engines_async, get_async_session_factory
-from app.models.enums import StreamSignStatus
 from app.models.project import Project, Stream, Workspace
 from app.models.system import DataLineage
 from app.services.outlet_stream import OutletStreamProjectMismatchError

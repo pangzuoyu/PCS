@@ -25,7 +25,7 @@ from typing import get_args, get_origin
 import pytest
 from pydantic import ValidationError
 
-from app.models.enums import ConfigStatus
+from app.core.enums import ConfigStatus
 from app.schemas.pipe_class import PipeClassResponse
 
 # 与 PipeClassBase 必填字段一致的最小响应

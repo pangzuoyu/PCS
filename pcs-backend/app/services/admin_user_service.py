@@ -13,8 +13,8 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import AuditAction, UserStatus
 from app.core.errors import PcsError
-from app.models.enums import AuditAction, UserStatus
 from app.models.project import User
 
 

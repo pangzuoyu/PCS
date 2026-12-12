@@ -29,6 +29,7 @@ import datetime as dt
 import io
 
 from app.core.config import get_settings
+from app.core.formats import EXPORT_FORMATS
 from app.services.report.blocks import Block, HeadingBlock, TableBlock
 
 NON_ISSUED_PREFIX = "非发布件"
@@ -37,10 +38,10 @@ DEMO_MARK = "DEMO"
 #: 演示版报表定义数量上限（SPEC §3.2.2(8)，SUP-006）
 DEMO_MAX_DEFINITIONS = 3
 
-#: 即席导出的全部格式。CSV 此前不在 `report_service.SUPPORTED_FORMATS`
-#: 里（那边注释写「Excel/CSV 走 xlsx 渲染器」），于是用户在输出格式下拉
-#: 框里**选不到 CSV** —— SPEC 明确要求三种都可导出。
-EXPORT_FORMATS = ("pdf", "xlsx", "docx", "csv")
+#: ⚠️ `EXPORT_FORMATS` 的**真相源**在 `app/core/formats.py`（批 A3-2 · T2-a）
+#: ⇒ ⇒ ⇒ 契约层（`app/schemas/report.py`）不必再引**服务层** ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ `schemas → services` 归零 ⇒ ⇒ ⇒ 本模块再导出它 ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ 旧路径 `watermark.EXPORT_FORMATS` 仍然可用（清单仍只有一份）。
 
 _EXT = {"pdf": "pdf", "xlsx": "xlsx", "docx": "docx", "csv": "csv"}
 

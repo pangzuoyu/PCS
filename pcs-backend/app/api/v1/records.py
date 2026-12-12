@@ -25,10 +25,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_workspace, require_formal_workspace_type
 from app.api.v1.config import _Actor, current_actor
+from app.core.enums import StateTransition
 from app.db.session import get_db
 from app.models.calc import PipingResult
 from app.models.deliverable import RecordChangeSnapshot
-from app.models.enums import StateTransition
 from app.models.project import Workspace
 from app.schemas.records import RecordTransitionRequest
 from app.services.state_machine import StateMachineService

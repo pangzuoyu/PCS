@@ -22,8 +22,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
+from app.core.enums import WorkspaceStatus, WorkspaceType
 from app.db.session import get_db
-from app.models.enums import WorkspaceStatus, WorkspaceType
 from app.models.project import Workspace
 from app.schemas.workspace import WorkspaceCreate, WorkspaceOut
 from app.services.advisory_lock import acquire_record_lock

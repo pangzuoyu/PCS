@@ -28,8 +28,8 @@ import uuid
 
 import pytest
 
+from app.core.enums import UserStatus
 from app.core.security import create_access_token
-from app.models.enums import UserStatus
 from app.models.project import User
 
 pytestmark = pytest.mark.asyncio

@@ -492,8 +492,8 @@ async def test_piping_results_pipe_chain_roundtrip_all_columns() -> None:
     # → Workspace.project_id 回填 → CS-STD PipeClass → Stream。
     from sqlalchemy.dialects.postgresql import insert as pg_insert
 
+    from app.core.enums import StreamSignStatus
     from app.models.config_domain import PipeClass
-    from app.models.enums import StreamSignStatus
     from app.models.project import Project, Stream, Workspace
 
     factory = get_async_session_factory()

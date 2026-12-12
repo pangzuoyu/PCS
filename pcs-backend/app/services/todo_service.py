@@ -37,12 +37,12 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.deliverable import Deliverable, DeliverableVersion, SignatureMatrix
-from app.models.enums import (
+from app.core.enums import (
     DeliverableSignStatus,
     WorkflowProgressState,
     WorkflowType,
 )
+from app.models.deliverable import Deliverable, DeliverableVersion, SignatureMatrix
 from app.models.project import UserProject
 from app.models.workflow_progress import WorkflowProgress
 from app.services.exceptions import PcsError

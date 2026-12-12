@@ -27,18 +27,18 @@ import uuid
 import pytest
 from sqlalchemy import delete, select, update
 
-from app.models.calc import ReliefResult
-from app.models.deliverable import (
-    Deliverable,
-    DeliverableRecordBinding,
-    DeliverableVersion,
-)
-from app.models.enums import (
+from app.core.enums import (
     DeliverableSignStatus,
     RecordSignStatus9,
     ReliefScenario,
     WorkflowProgressState,
     WorkflowType,
+)
+from app.models.calc import ReliefResult
+from app.models.deliverable import (
+    Deliverable,
+    DeliverableRecordBinding,
+    DeliverableVersion,
 )
 from app.models.project import Project, Workspace
 from app.models.workflow_progress import WorkflowProgress

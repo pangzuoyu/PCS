@@ -33,14 +33,14 @@ import uuid
 import pytest
 from sqlalchemy import select
 
-from app.models.calc import ReliefResult
-from app.models.deliverable import Deliverable
-from app.models.enums import (
+from app.core.enums import (
     DeliverableSignStatus,
     RecordSignStatus9,
     ReliefScenario,
     StateTransition,
 )
+from app.models.calc import ReliefResult
+from app.models.deliverable import Deliverable
 from app.models.project import Project, Workspace
 from app.services.change_notice_service import (
     ChangeNoticeService,

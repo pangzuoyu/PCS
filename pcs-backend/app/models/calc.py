@@ -26,8 +26,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base
-from app.models.enums import (
+from app.core.enums import (
     CheckResult,
     DesignStage,
     FlowPattern,
@@ -36,6 +35,7 @@ from app.models.enums import (
     ReliefScenario,
     TwoPhaseCheck,
 )
+from app.db.base import Base
 from app.models.mixins import RecordMixin, TaggedRecordMixin
 
 

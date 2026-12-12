@@ -55,7 +55,7 @@ async def test_settle_validation_missing_material(client, sample_pc_token):
 
 async def test_search_returns_only_published(client, sample_pc_token, db, make_asset):
     # 一条 PUBLISHED + 一条 DRAFT
-    from app.models.enums import ConfigStatus
+    from app.core.enums import ConfigStatus
     pub = await make_asset(
         status=ConfigStatus.PUBLISHED.value, category="CATEGORY_6", name="循环水泵 X"
     )

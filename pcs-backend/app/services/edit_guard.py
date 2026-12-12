@@ -58,7 +58,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import AuditAction
+from app.core.enums import AuditAction
 from app.schemas.edit_conflict import ConflictDetail, EditAuditDetail
 from app.services.audit_service import AuditService
 from app.services.calc_lineage import RECORD_TYPE_REGISTRY

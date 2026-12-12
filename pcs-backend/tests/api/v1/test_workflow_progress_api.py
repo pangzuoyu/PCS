@@ -23,8 +23,8 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import WorkflowProgressState, WorkflowType
 from app.models.deliverable import Deliverable, DeliverableVersion
-from app.models.enums import WorkflowProgressState, WorkflowType
 from app.models.workflow_progress import WorkflowProgress
 
 pytestmark = pytest.mark.asyncio

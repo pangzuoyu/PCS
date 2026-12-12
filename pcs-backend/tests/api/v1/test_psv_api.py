@@ -25,9 +25,9 @@ import pytest_asyncio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import StreamSignStatus
 from app.core.security import create_access_token
 from app.models.calc import PsvResult
-from app.models.enums import StreamSignStatus
 from app.models.project import Project, Stream, Workspace
 from app.models.psv_standards import ProjectCalculationStandardProfile
 from app.models.system import DataLineage

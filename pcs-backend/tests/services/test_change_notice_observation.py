@@ -19,13 +19,13 @@ import uuid
 import pytest
 from sqlalchemy import select
 
-from app.models.calc import ReliefResult
-from app.models.deliverable import Deliverable
-from app.models.enums import (
+from app.core.enums import (
     DeliverableSignStatus,
     WorkflowProgressState,
     WorkflowType,
 )
+from app.models.calc import ReliefResult
+from app.models.deliverable import Deliverable
 from app.models.workflow_progress import WorkflowProgress
 from app.services import change_notice_service as cn_mod
 from app.services.change_notice_service import (

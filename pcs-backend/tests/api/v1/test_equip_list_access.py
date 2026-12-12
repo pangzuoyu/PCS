@@ -190,8 +190,8 @@ async def test_equipment_list_requires_authentication(strict_client, db_session)
 
 async def _mk_checked_pump(db_session, project_id, workspace_id, tag="P-1001"):
     """造一条 **CHECKED** 的泵结果（= sync 的源记录）。"""
+    from app.core.enums import RecordSignStatus9
     from app.models.calc import PumpResult
-    from app.models.enums import RecordSignStatus9
 
     pump = PumpResult(
         pump_id=uuid.uuid4(),

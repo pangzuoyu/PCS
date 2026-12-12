@@ -20,8 +20,8 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import AuditAction
 from app.core.errors import PcsError
-from app.models.enums import AuditAction
 from app.models.system import SystemSetting
 
 #: 默认参数清单 —— **键的集合由开发者控制**（见模块 docstring 的 P2-3）。

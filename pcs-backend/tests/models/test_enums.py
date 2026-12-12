@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.models.enums import AuditAction
+from app.core.enums import AuditAction
 
 
 def test_config_audit_actions_exist():

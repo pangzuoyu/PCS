@@ -18,12 +18,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from app.core.enums import ReliefScenario
 from app.models.calc import (
     ColumnSizingResult,
     MixerResult,
     ReliefResult,
 )
-from app.models.enums import ReliefScenario
 from app.services.calc_lineage import RECORD_TYPE_REGISTRY
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -24,12 +24,13 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 
+from app.core.enums import NotificationKind
 from app.core.security import create_access_token
 from app.main import create_app
-from app.models.notification import Notification, NotificationKind
+from app.models.notification import Notification
+from app.schemas.notification import NotificationDetail, NotificationPayload
 from app.services.broadcaster import Broadcaster, UserSubscriptionRegistry, set_broadcaster
 from app.services.notifications.in_app import InAppChannel
-from app.services.notifications.payload import NotificationDetail, NotificationPayload
 from tests.lane_guards import require_real_redis
 
 REDIS_URL = "redis://localhost:6379/9"

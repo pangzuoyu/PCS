@@ -25,8 +25,8 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import PumpOperation
 from app.models.calc import PumpResult
-from app.models.enums import PumpOperation
 from app.models.project import Stream
 from app.services.calc_lineage import finalize_calc_record
 from app.services.outlet_stream import create_outlet_stream

@@ -31,9 +31,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
+from app.core.enums import ProjectStatus
 from app.core.errors import PcsError
 from app.db.session import get_db
-from app.models.enums import ProjectStatus
 from app.models.project import Project, User, Workspace
 from app.models.util import UtilityEnergySummary
 from app.schemas.project import (

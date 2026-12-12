@@ -30,8 +30,8 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import AuditAction
 from app.models.calc import CostEstResult
-from app.models.enums import AuditAction
 from app.models.system import AuditLog
 from tests.merkel_inputs import MERKEL_INPUTS, MERKEL_KAV_L
 

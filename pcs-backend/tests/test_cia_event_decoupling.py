@@ -58,7 +58,7 @@ def _set_signed(rec, status):
 
 async def _seed_parent_child(db_session):
     """建 parent + child 血缘, child 已 CHECKED (propagate 的前提)."""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.lineage import LineageTracker
 
     pipe = _make_pipe()
@@ -125,7 +125,7 @@ async def test_event_carries_record_and_reason(db_session, monkeypatch):
 
 async def test_state_transition_still_happens_via_listener(db_session):
     """事件化只是改触发路径 —— sign_status 仍须真的变 STALE."""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.cia_engine import CIAEngine
 
     pipe, child = await _seed_parent_child(db_session)
@@ -198,7 +198,7 @@ async def test_scan_stale_does_not_count_when_no_listener(db_session):
 
     这正是 `clear_listeners()` 文档里说的「模拟进程重启」能到达的状态。
     """
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.cia_engine import CIAEngine
     from app.services.events import clear_listeners
     from app.services.lineage import LineageTracker

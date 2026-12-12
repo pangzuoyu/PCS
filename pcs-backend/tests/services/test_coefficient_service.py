@@ -19,8 +19,8 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import select
 
+from app.core.enums import AuditAction
 from app.models.config_domain import CoefficientTable
-from app.models.enums import AuditAction
 from app.models.system import AuditLog
 from app.services.coefficient_service import (
     CoefficientNotFoundError,

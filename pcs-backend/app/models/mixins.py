@@ -22,7 +22,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column
 
-from app.models.enums import RecordSignStatus9
+from app.core.enums import RecordSignStatus9
 
 
 class TimestampMixin:

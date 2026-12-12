@@ -15,8 +15,8 @@ from typing import Any
 import pytest
 import pytest_asyncio
 
+from app.core.enums import StreamSignStatus
 from app.core.security import create_access_token
-from app.models.enums import StreamSignStatus
 from app.models.project import Project, Workspace
 
 

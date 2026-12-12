@@ -16,7 +16,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.services.report.definition_service import MAX_ROWS_CEILING
+from app.core.limits import MAX_ROWS_CEILING
 
 
 class ReportBuilderField(BaseModel):
@@ -140,7 +140,7 @@ class ReportDefinitionBody(BaseModel):
 
 # ⚠️ 上限 10000 = P8 引擎的硬边界（`query_engine.assemble` 的 batch 边界）。
 #    **这是实现限制，不是 SPEC 要求** —— SPEC 只规定默认值 10000，未规定上限。
-#    未来引入真分批后此上限可提高。见 definition_service.MAX_ROWS_CEILING。
+#    未来引入真分批后此上限可提高。见 app/core/limits.py::MAX_ROWS_CEILING。
     MaxRows: int = Field(default=10000, ge=1, le=MAX_ROWS_CEILING)
     OutputFormat: str = "pdf"
     # ADR-0028 的 detail_level 双分级（BASIC 9 字段 / DETAIL 39+）。
@@ -169,7 +169,7 @@ class ReportDefinitionUpsert(BaseModel):
     shared_with: str = "CREATOR_ONLY"
 # ⚠️ 上限 10000 = P8 引擎的硬边界（`query_engine.assemble` 的 batch 边界）。
 #    **这是实现限制，不是 SPEC 要求** —— SPEC 只规定默认值 10000，未规定上限。
-#    未来引入真分批后此上限可提高。见 definition_service.MAX_ROWS_CEILING。
+#    未来引入真分批后此上限可提高。见 app/core/limits.py::MAX_ROWS_CEILING。
     max_rows: int = Field(default=10000, ge=1, le=MAX_ROWS_CEILING)
 
 

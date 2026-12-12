@@ -40,12 +40,12 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.deliverable import Deliverable, DeliverableVersion, SignatureMatrix
-from app.models.enums import (
+from app.core.enums import (
     DeliverableSignStatus,
     WorkflowProgressState,
     WorkflowType,
 )
+from app.models.deliverable import Deliverable, DeliverableVersion, SignatureMatrix
 from app.models.workflow_progress import WorkflowProgress
 
 pytestmark = pytest.mark.asyncio

@@ -30,8 +30,8 @@ import pytest_asyncio
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import RecordSignStatus9
 from app.models.calc import PumpResult
-from app.models.enums import RecordSignStatus9
 from app.models.equipment import EquipmentList, EquipmentTypeCode
 from app.models.project import Project, Stream, Workspace
 from app.services.equip_list.sync_service import sync_from_source
@@ -419,8 +419,8 @@ async def _equip_with_source(
     （`Enum(RecordSignStatus9, native_enum=True)`）的 bind processor 只认
     枚举成员 ⇒ ⇒ ⇒ 传裸字符串会 LookupError。
     """
+    from app.core.enums import ActualDataStatus, RecordSignStatus9
     from app.models.calc import PumpResult
-    from app.models.enums import ActualDataStatus, RecordSignStatus9
 
     record = await sync_from_source(
         source_module="PUMP",

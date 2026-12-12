@@ -26,8 +26,8 @@ ADR-0049 §② 裁决待办走**实时计算**，不建表。建了就多一个�
 import pytest
 
 import app.models  # noqa: F401  触发全部 model 注册
+from app.core.enums import WorkflowProgressState, WorkflowType
 from app.db.base import Base
-from app.models.enums import WorkflowProgressState, WorkflowType
 
 # P9A-OBS-001 的 8 个 + P9A-OBS-002/003 强制的 2 个（见模块 docstring）
 _BUSINESS_COLUMNS = {

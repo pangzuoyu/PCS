@@ -22,6 +22,7 @@ from typing import Any, Protocol
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import AuditAction, ConfigTransition
 from app.models.calc import PipingResult
 from app.models.config_domain import (
     ConfigApproval,
@@ -30,7 +31,6 @@ from app.models.config_domain import (
     PipeClass,
     ProjectPipeClass,
 )
-from app.models.enums import AuditAction, ConfigTransition
 from app.schemas.pipe_class import PipeClassCreate, PipeClassUpdate
 from app.services.audit_service import AuditService
 from app.services.config_state_machine import (

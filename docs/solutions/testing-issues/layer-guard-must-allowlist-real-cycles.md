@@ -76,3 +76,84 @@ PYTHONPATH=/tmp/mutplug_a2s2 MUTATION=M1 uv run pytest -p mutplugin tests/archit
 > 守卫规则的**形状**（禁 / 允许）必须由**实测的依赖图**决定，
 > 而不是由「理想分层图」决定 ⇒ ⇒ ⇒ **理想图**和**真实图**不一致时，
 > 真实图里的**例外**要**显式 allowlist + 写明原因** ⇒ ⇒ ⇒ 不能靠改生产代码去迎合理想图。
+
+---
+
+## 七、延伸（批 A3-2 · 2026-12-12）：守卫从「五层」扩到「**七层**」
+
+### 7.1 七层图
+
+```
+api      → services · schemas · models · db · core
+workers  → services · schemas · models · db · core
+services → schemas · models · db · core
+schemas  → core
+models   → db · core
+db       → core
+core     → core（core → services / db 为已知遗留 allowlist，批 A3-3 清零）
+```
+
+⇒ ⇒ ⇒ 「被守卫的五层」已作废（`docs/architecture/module-dependencies.md` 同步重生成）。
+
+### 7.2 两条**写下来**的口径（不再每次重新裁）
+
+**① 「带行为的类」留 services · 「纯数据」下沉 core/schemas**
+
+判据：**有没有状态 / 有没有 I/O / 有没有分支决策**。
+
+- 有 ⇒ 留 services（`PropertyAutoCompleter` 会查库、会估算 ⇒ 是服务）
+- 没有 ⇒ 下沉：**常量 / 枚举 → `core`** · **请求/响应/载荷模型 → `schemas`**
+
+⚠️ **为什么枚举下沉 `core` 而不是留 `models`**：枚举**不是 ORM** ⇒ 住在 `models` 层
+⇒ ⇒ ⇒ 纯数据的 `schemas` 层要引它 ⇒ ⇒ ⇒ `schemas → models` ⇒ ⇒ ⇒ 分层不对称。
+⇒ ⇒ ⇒ 枚举下沉 `core`（叶子 · 零依赖）⇒ ⇒ ⇒ `schemas → models` **归零并被禁**。
+
+⚠️ **为什么 `schemas` 不能引 `services`**：契约层是**纯数据** ⇒ 引服务层
+⇒ ⇒ ⇒ 那些服务函数就可能被顺手塞进 schema ⇒ ⇒ ⇒ 契约与行为耦合 ⇒ ⇒ ⇒ 层次图塌了。
+
+**② `workers` 是**顶层**（与 `api` 平级）**
+
+worker 是**入口**（ARQ 定时/异步任务）⇒ 引 `services`/`models`/`db`/`core` 合规
+⇒ ⇒ ⇒ 但 **`api` 与 `services` 一律不得引 `workers`** ⇒ ⇒ ⇒ 方向反了
+（被调用方引调用方 ⇒ 循环依赖 + 测试要起 worker）。
+
+⚠️ 曾经有 **3 处反着引**（`# noqa: F401` 的「import 一下好提前发现函数不存在」）
+⇒ ⇒ ⇒ 批 A3-2 把**任务名**下沉到 `app/core/task_names.py`（零依赖叶子）
+⇒ ⇒ ⇒ 反向依赖归零 ⇒ ⇒ ⇒ 「入队前就炸」的 fail-fast 语义**改由测试期守卫接管**
+（`tests/workers/test_worker_registers_all_enqueued_tasks.py`）。
+
+⚠️ **ARQ 陷阱**（bug-166 / bug-163）：`enqueue_job` 必须传**函数名字符串**
+（`self.functions` 的键是 `str`）⇒ 传函数对象 ⇒ **202 + 任务静默失败**。
+
+### 7.3 实测结果（⇒ ⇒ ⇒ 决定了哪些规则能**真禁**）
+
+| 边 | 批 A3-2 前 | 处置 | 批 A3-2 后 |
+|---|---|---|---|
+| `schemas → models` | 8 处（全部只 import `app.models.enums`）| 枚举下沉 `core` | **0** ⇒ **真禁** |
+| `schemas → services` | 5 处（纯数据模型却住在 services）| 下沉 `schemas` | **0** ⇒ **真禁** |
+| `api → workers` | 3 处 | 任务名下沉 `core/task_names.py` | **0** ⇒ **真禁** |
+| `services → workers` | 3 处（同上）| 同上 | **0** ⇒ **真禁** |
+| `workers → api` | 0 | — | **0** ⇒ **真禁** |
+| `core → services` / `core → db` | 2 + 4 | **不动**（破循环手法）| 保留 ⇒ 批 A3-3 清零 |
+
+⇒ ⇒ ⇒ **两条「不对称待裁决」由此裁掉**（不需要 allowlist 撑着）。
+
+### 7.4 交付物缺陷：`app/core/` 缺 `__init__.py` ⇒ **整层从依赖图里消失**
+
+`scripts/gen_module_dependencies.py::_layers()` 按「有 `__init__.py`」判定层
+⇒ ⇒ ⇒ `app/core/` 当时**没有** marker ⇒ ⇒ ⇒ **core 整层从生成的模块依赖图里消失**
+⇒ ⇒ ⇒ 而 SPEC §3.2.6 的交付物恰恰是「模块依赖图」⇒ ⇒ ⇒ **交付物漏了最底层**。
+⇒ ⇒ ⇒ 批 A3-2 补 `app/core/__init__.py` ⇒ ⇒ ⇒ core 与其余六层一致。
+
+⚠️ **教训**：生成器的「层判定口径」与守卫的「层清单」必须**同源**
+⇒ ⇒ ⇒ 否则「图说一套、守卫做一套」，而这次是「图少一层」。
+
+### 7.5 教训（延伸）
+
+> ① 守卫扩层时，**先实测每条边**，再决定「禁」还是「allowlist」
+>    ⇒ ⇒ ⇒ 能真禁的**当场禁**（不留 allowlist 撑着）⇒ ⇒ ⇒ 例外清单越短越好。
+> ② 「带行为 vs 纯数据」「入口层 vs 被调层」这类**归属口径必须写进代码**，
+>    否则每次搬文件都会重新吵一遍。
+> ③ 搬文件时**不留 shim** ⇒ ⇒ ⇒ 漏改是**响亮的 ImportError**
+>    ⇒ ⇒ ⇒ 再配一条「旧路径零引用」的**棘轮测试**（`test_enums_lives_in_core_…`）
+>    ⇒ ⇒ ⇒ 免得「改到一半提交」。

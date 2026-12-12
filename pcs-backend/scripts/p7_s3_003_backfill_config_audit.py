@@ -33,9 +33,9 @@ from sqlalchemy import select  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
 
 from app.core.config import get_settings  # noqa: E402
+from app.core.enums import AuditAction  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.models.config import ConfigEnergyConversionFactor  # noqa: E402
-from app.models.enums import AuditAction  # noqa: E402
 from app.models.system import AuditLog  # noqa: E402
 from app.services.audit_service import AuditService  # noqa: E402
 

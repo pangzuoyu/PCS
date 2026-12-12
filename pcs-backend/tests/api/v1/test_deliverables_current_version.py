@@ -26,12 +26,12 @@ import pytest
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import DeliverableSignStatus
 from app.models.deliverable import (
     Deliverable,
     DeliverableVersion,
     SignatureMatrix,
 )
-from app.models.enums import DeliverableSignStatus
 from app.services.deliverable_service import DeliverableService
 
 pytestmark = pytest.mark.asyncio

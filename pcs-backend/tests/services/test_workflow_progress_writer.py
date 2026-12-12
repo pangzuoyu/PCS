@@ -21,7 +21,7 @@ import uuid
 import pytest
 from sqlalchemy import func, select
 
-from app.models.enums import WorkflowProgressState, WorkflowType
+from app.core.enums import WorkflowProgressState, WorkflowType
 from app.models.workflow_progress import WorkflowProgress
 from app.services.workflow_progress_writer import record_step
 

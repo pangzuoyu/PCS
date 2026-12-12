@@ -14,7 +14,7 @@
 
 ## 为什么迁移里也不能硬编码取值
 
-迁移里写死 `('VAPOR','LIQUID',...)` 会与 `app/models/enums.py` 形成
+迁移里写死 `('VAPOR','LIQUID',...)` 会与 `app/core/enums.py` 形成
 **第二份定义** —— 那正是 bug-187~191 这一族的根（同一概念两份定义，
 漂移只是时间问题）。所以：
 
@@ -29,7 +29,7 @@ import pathlib
 
 import pytest
 
-from app.models.enums import StreamDataMode, StreamPhase, StreamSourceType
+from app.core.enums import StreamDataMode, StreamPhase, StreamSourceType
 from app.models.project import Stream
 
 _MIGRATION = (
@@ -78,7 +78,7 @@ class TestMigrationFileShape:
         ]
         assert not literals, (
             "upgrade() 里出现了 ≥3 个字符串组成的序列字面量 —— 取值必须来自 "
-            "_enum_values()，否则就与 app/models/enums.py 形成了第二份定义"
+            "_enum_values()，否则就与 app/core/enums.py 形成了第二份定义"
         )
 
 

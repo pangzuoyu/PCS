@@ -21,7 +21,7 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import AuditAction, StreamSignStatus
+from app.core.enums import AuditAction, StreamSignStatus
 from app.models.project import Stream
 from app.services.stream_service import composition_mole_fraction_total
 from app.services.system_setting_service import get_setting_value

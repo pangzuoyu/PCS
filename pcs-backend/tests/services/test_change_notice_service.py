@@ -30,6 +30,11 @@ from dataclasses import dataclass
 import pytest
 from sqlalchemy import select
 
+from app.core.enums import (
+    DeliverableSignStatus,
+    RecordSignStatus9,
+    ReliefScenario,
+)
 from app.models.calc import ReliefResult
 from app.models.deliverable import (
     ChangeNoticeDetail,
@@ -38,11 +43,6 @@ from app.models.deliverable import (
     DeliverableVersion,
     RecordChangeSnapshot,
     SignatureMatrix,
-)
-from app.models.enums import (
-    DeliverableSignStatus,
-    RecordSignStatus9,
-    ReliefScenario,
 )
 from app.models.system import AuditLog
 from app.services import change_notice_service

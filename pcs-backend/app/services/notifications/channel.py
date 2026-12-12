@@ -23,7 +23,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
-from app.services.notifications.payload import NotificationPayload
+from app.schemas.notification import NotificationPayload
 
 
 @dataclass(frozen=True)

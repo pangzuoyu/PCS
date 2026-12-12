@@ -15,6 +15,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import to_value
 from app.models.calc import (
     CoolingTowerResult,
     CvResult,
@@ -25,7 +26,6 @@ from app.models.calc import (
     PumpResult,
     VesselResult,
 )
-from app.models.enums import to_value
 
 
 class UnsupportedSourceModuleError(ValueError):

@@ -18,15 +18,16 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import select
 
+from app.core.enums import NotificationKind
 from app.db.base import Base
-from app.models.notification import Notification, NotificationKind
+from app.models.notification import Notification
+from app.schemas.notification import NotificationDetail
 from app.services.notifications.channel import (
     DeliveryResult,
     NotificationChannel,
     NotificationPayload,
 )
 from app.services.notifications.in_app import InAppChannel
-from app.services.notifications.payload import NotificationDetail
 
 _APP = pathlib.Path(__file__).resolve().parents[2] / "app"
 

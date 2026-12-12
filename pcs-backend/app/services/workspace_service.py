@@ -14,8 +14,8 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import AuditAction, WorkspaceType
 from app.core.errors import PcsError
-from app.models.enums import AuditAction, WorkspaceType
 from app.models.project import Project, Workspace
 from app.services.audit_service import AuditService
 

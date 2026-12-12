@@ -190,7 +190,7 @@ def test_the_guard_detects_an_unregistered_write_site(tmp_path: Path) -> None:
     """⚠️ **负控** —— 多一个写点必须被抓到。"""
     offender = tmp_path / "offender.py"
     offender.write_text(
-        "from app.models.enums import DeliverableSignStatus\n"
+        "from app.core.enums import DeliverableSignStatus\n"
         "\n"
         "\n"
         "class S:\n"
@@ -209,7 +209,7 @@ def test_the_guard_does_not_flag_record_sign_status(tmp_path: Path) -> None:
     """⚠️ **别误伤** —— `RecordSignStatus9` 是**记录**的枚举，不是交付物的。"""
     innocent = tmp_path / "innocent.py"
     innocent.write_text(
-        "from app.models.enums import RecordSignStatus9\n"
+        "from app.core.enums import RecordSignStatus9\n"
         "\n"
         "\n"
         "def f(record):\n"

@@ -1490,7 +1490,7 @@ async def test_builder_failure_writes_one_audit_row_per_attempt(
     """
     from sqlalchemy import select
 
-    from app.models.enums import AuditAction
+    from app.core.enums import AuditAction
     from app.models.system import AuditLog
     from app.services.report import builder_service
     from app.workers import report_builder_tasks as tasks

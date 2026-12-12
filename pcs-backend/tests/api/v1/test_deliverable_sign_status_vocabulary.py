@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.models.enums import DeliverableSignStatus
+from app.core.enums import DeliverableSignStatus
 
 #: 交付物签审状态 4 态（与 `DeliverableSignStatus` 同源）。
 EXPECTED_VALUES = {s.value for s in DeliverableSignStatus}

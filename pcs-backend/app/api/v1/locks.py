@@ -49,8 +49,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_record_access_or_404
 from app.api.v1.config import _Actor, current_actor
+from app.core.enums import AuditAction
 from app.db.session import get_db
-from app.models.enums import AuditAction
 from app.schemas.lock import LockHolderResponse, LockResponse
 from app.services.audit_service import AuditService
 from app.services.edit_guard import TABLE_CAPABILITIES, UnregisteredTableError, capability_of

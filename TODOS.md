@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 207 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 208 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（52 条）⇒ ⇒ **已关闭**的 207 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（51 条）⇒ ⇒ **已关闭**的 208 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -48,7 +48,6 @@
 | `TODO-109` | 🟡 | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 |
 | `TODO-110` | 🟡 | `CreateStreamRequest.payload` 与 state-points body 是**裸 object** ⇒ 前端拿不到具名类型 |
 | `TODO-111` | 🟡 | 物流详情三个端点的响应是**裸 dict / 裸 object 数组** ⇒ 前端手写本地类型 |
-| `TODO-234` | 🟡 | `app/db` **已进** `LAYERS`（段二 T6）⇒ ⇒ ⇒ 剩 `schemas` / `workers` 仍不受管 |
 | `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
 | `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
 | `TODO-237` | 🟡 | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 |
@@ -66,7 +65,7 @@
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
 | `TODO-150` | 🟡 | AI 端点的权限模型待定（现在任何已认证用户都能调，但一律 501） |
 | `TODO-155` | 🟡 | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） |
-| `TODO-167` | 🟡 | `src/pages` **12 文件已清零**（批 A3-1 · T1-c）⇒ ⇒ ⇒ 余 `src/mocks/` 40 处（mock 本地常量）+ `env.ts` 4 处（`PLACEHOLDER_PROJECT_ID` 零消费者 ⇒ 改名仅文档收益） |
+| `TODO-167` | 🟡 | 前端还有别处把**占位常量**当真项目 id 用 |
 | `TODO-192` | 🟠 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批） |
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
 | `TODO-219` | 🟠 | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 |
@@ -810,34 +809,6 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
 ⇒ ⇒ ⇒ 顺带把裸字段数降 2（后端那 3 条已不再裸）。
 
 **归属**：下一批（契约面统一收口时一并做 · 与 TODO-110 同族）。
-
-## TODO-234: `app/db` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 🟢
-
-**证据**（2026-12-06 · TODO-119 收口时实测）：
-
-- `tests/architecture/test_imports.py:19` ⇒ `LAYERS = ("api", "services", "models", "core")`
-  ⇒ ⇒ ⇒ **`app/db` 不在受管层里**；
-- ⇒ ⇒ ⇒ `app/db/*` 可以 import 任何东西 ⇒ ⇒ ⇒ ⇒ 包括 `core`（合法）
-  **与 `api`/`services`（也合法，但不受管）**；
-- ⚠️ 本批新增 `app/db/locking.py`（零 `app.*` import ⇒ 本身没问题）
-  ⇒ ⇒ ⇒ 但**机制**上「`app/db` 是不受管区」这件事**一直存在**。
-
-**建议**：把 `db` 加进 `LAYERS`（`db → core` 合法 · `core → db` 禁止）
-⇒ ⇒ ⇒ ⇒ 需要先核 `app/db/session.py` 现有的 import 面（它已经 import `core`）
-⇒ ⇒ ⇒ ⚠️ 别一次性加太多层 ⇒ ⇒ ⇒ ⇒ 先加 `db` 一层即可。
-
-⚠️ **2026-12-12 复核 —— `db` 已进 `LAYERS`（批 A2 段二 · T6）**：
-- `LAYERS = ("api", "services", "models", "db", "core")` ⇒ ⇒ ⇒ 新增
-  `test_db_does_not_import_upper_layers`（`db` 只许依赖 `core`）⇒ ⇒ ⇒
-  实测 `app/db` 4 个文件只 import `app.core` ⇒ ⇒ ⇒ 今天满足；
-- ⚠️ **原建议里的「`core → db` 禁止」是错的** ⇒ ⇒ ⇒ `core/errors.py` 在
-  **函数体内**懒导入 `app.db.session`（建会话以回滚 / 关闭）⇒ ⇒ ⇒
-  **`core ↔ db` 是真双向依赖** ⇒ ⇒ ⇒ 禁掉它 = 要么改坏破循环手法、要么复制
-  `PcsError` ⇒ ⇒ ⇒ 处置是**显式 allowlist**（`_ALLOWED_CORE_CROSS_LAYER`
-  含 `db`）+ 写明原因（与既有的 `core → services` 同一口径）
-  ⇒ ⇒ ⇒ 见 `docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md`；
-- ⇒ ⇒ ⇒ **`schemas` / `workers` 仍不在 `LAYERS`**（本批只加 `db` 一层）
-  ⇒ ⇒ ⇒ **本条保留**（🟢 → 🟡）。
 
 ## TODO-235: 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 🟠
 
@@ -2165,7 +2136,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（207 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（208 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2379,3 +2350,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-231` | `next_value` 对**不存在**的行加锁 ⇒ 撞唯一约束 ⇒ 500 ✅ 已闭（2026-12-12 · **批 A2**）⇒ 插入包在 `begin_nested()`（savepoint）里 ⇒ 撞 `uq_doc_no_sequences_proj_template_scope` ⇒ **捕获 `IntegrityError`** ⇒ 回滚 savepoint ⇒ 重读该行 ⇒ `current_value += 1` ⇒ ⇒ ⇒ ⇒ **不丢号**（并发首调拿到 **1 和 2** · 不是两个 1 · 也不是 500）⇒ ⇒ ⇒ ⇒ 守卫：默认车道（单测）+ **PG 车道并发用例**（两个独立连接 · 同一 scope 的首调 ⇒ `sorted == ["1","2"]` · 最终值 **2**）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **变异自证**：去掉 try/except ⇒ 该例红 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ PG 车道 **57 passed**（批 A1 基线 56 ⇒ 新用例**真跑了** · 不是静默 skip） | 2026-12-12 |
 | `TODO-232` | `_locked_select` 假定记录型表是**单列**主键 ✅ 已闭（2026-12-12 · **批 A2**）⇒ ⚠️ 派生代码在**共用核心** `app/db/locking.py::build_record_for_update_stmt`（不是 `_locked_select` 那个调用点）⇒ ⇒ ⇒ ⇒ 那儿加断言：`len(primary_key) != 1` ⇒ **抛 `ValueError`**（消息含「**复合主键**」+ 模型名）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **两列主键** ⇒ 立即响 ⇒ ⇒ ⇒ ⇒ 注册表 **22 个**模型**全单列主键**（守卫钉住）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **将来引入复合主键会红**（不是静默锁不到行）⇒ ⇒ ⇒ ⇒ 守卫：单测（**两列主键 ⇒ 抛错** + 注册表全单列） | 2026-12-12 |
 | `TODO-241` | Excel 导入模板的**列名 spec 自相矛盾** ✅ 已闭（2026-12-12 · **批 A2**）⇒ 修订 `spec/PCS-SPEC-P3-SIM SIM 模块 输入.md`：① **以 §2.2 为准**（附录 A 的 `Temperature (°C)` ⇒ `Temp (°C)`）② 附录 A 补「⚠️ 列名别名（解析器两种写法都认）」块（`Temp (°C)`/`Temperature (°C)` · `Component Name`/`Component Name (alias ok)`）③ 版本 V1.3 ⇒ **V1.3.1（完整版）** + 文末「V1.3 → V1.3.1 增量 Diff」段 ⇒ ⇒ ⇒ ⇒ 同步 `docs/PCS-UI-SPEC.md`（**V2.25** · §7.13 记状态词表 + §12.4 修订行）⇒ ⇒ ⇒ ⇒ ⚠️ **纯文档修订 · 零代码改动 · 零契约变化**（`excel_parser.COLUMN_ALIASES` **本来就认两种写法** ⇒ 模板表头别名零风险）⇒ ⇒ ⇒ ⇒ ⇒ 守卫：**新用例** `tests/architecture/test_sim_spec_template_columns.py`（附录 A 的 Sheet 1/2 列名 **== §2.2** · 逐条）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **变异自证 3 处**（温度列改回旧写法 · Sheet 2 少一列 · 删别名说明 ⇒ **三处全红**） | 2026-12-12 |
+| `TODO-234` | `app/db` / `schemas` / `workers` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 ✅ 已闭（2026-12-12 · **批 A3-2**）⇒ ⇒ ⇒ ① **`db` 已进**（批 A2 段二 T6） ⇒ ⇒ ⇒ ② **`schemas` / `workers` 已进**（批 A3-2 · T2-c）⇒ ⇒ ⇒ `LAYERS` = `("api","workers","services","schemas","models","db","core")`（**七层**） ⇒ ⇒ ⇒ ③ ⚠️ **「`core → db` 禁止」当初的写法和代码事实相反**（`core/errors.py` 在**函数体内**懒导入 `app.db.session` ⇒ ⇒ ⇒ `core ↔ db` 是**真双向依赖**） ⇒ ⇒ ⇒ 处置是**显式 allowlist**（`_ALLOWED_CORE_CROSS_LAYER` 含 `db` · 逐条写明原因） ⇒ ⇒ ⇒ 见 `docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md` ⇒ ⇒ ⇒ ④ 批 A3-2 **实测把五条边清零并真禁**（`schemas→models` 8→0 · `schemas→services` 5→0 · `api→workers` 3→0 · `services→workers` 3→0 · `workers→api` 0）⇒ ⇒ ⇒ **不是靠 allowlist 撑着** ⇒ ⇒ ⇒ ⑤ `app/core/__init__.py` 补上 ⇒ ⇒ ⇒ `core` 层不再从**模块依赖图**里消失（SPEC §3.2.6 交付物） ⇒ ⇒ ⇒ ⚠️ **残余**：`core → services` / `core → db` 两条 allowlist 例外 ⇒ ⇒ ⇒ 属**批 A3-3**（core 清零 + 删 allowlist + 行为回归） | 2026-12-12 |

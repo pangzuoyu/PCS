@@ -53,7 +53,7 @@ import type { components } from './api';
  */
 export type Stream = components['schemas']['StreamResponse'];
 
-/** 契约的 `StreamPhase`（后端 `app/models/enums.py` 是唯一来源）。 */
+/** 契约的 `StreamPhase`（后端 `app/core/enums.py` 是唯一来源）。 */
 export type StreamPhase = components['schemas']['StreamPhase'];
 
 /**

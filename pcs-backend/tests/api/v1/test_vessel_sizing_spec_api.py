@@ -17,9 +17,9 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import StreamSignStatus
 from app.core.security import create_access_token
 from app.models.calc import VesselResult
-from app.models.enums import StreamSignStatus
 from app.models.project import Project, Stream, Workspace
 from app.schemas.stream import StreamCreate
 from app.services.stream_service import StreamService

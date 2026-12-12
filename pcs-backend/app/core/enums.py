@@ -2,6 +2,20 @@
 
 含 ProjectRole / WorkspaceType / WorkspaceStatus / ConfigStatus 等；
 DB 字段使用 VARCHAR（不是 PG enum）以便演进，新枚举值直接加即可。
+
+## 为什么住在 `core`（批 A3-2 · T2-b）
+
+原先在 `app/models/enums.py` ⇒ ⇒ ⇒ 但**枚举不是 ORM** ⇒ ⇒ ⇒ 住在 `models`
+层 ⇒ ⇒ ⇒ 于是「纯数据的 `schemas` 层」要引它 ⇒ ⇒ ⇒ `schemas → models`
+⇒ ⇒ ⇒ 分层不对称（`schemas` 应当只依赖**纯数据**）。
+
+⇒ ⇒ ⇒ 搬到 `core`（叶子层 · **零依赖**）⇒ ⇒ ⇒ 任何层都能引
+⇒ ⇒ ⇒ `schemas → models` 可以**归零并被禁**。
+
+⚠️ **旧路径已删除**（不留 shim）⇒ ⇒ ⇒ 漏改 = **响亮的 ImportError**
+⇒ ⇒ ⇒ 而不是「悄悄改了语义」。
+
+⚠️ 本模块**不得 import 任何 `app.*`** ⇒ ⇒ ⇒ 否则 `core` 就不是叶子层了。
 """
 
 import enum
@@ -682,6 +696,29 @@ class WorkflowType(str, enum.Enum):
     SIGN = "SIGN"
     CHANGE_NOTICE = "CHANGE_NOTICE"
     CUSTOMER_APPROVAL_PROXY = "CUSTOMER_APPROVAL_PROXY"
+
+
+class NotificationKind(enum.StrEnum):
+    """通知种类 —— 本仓**唯一**的 kind 清单。
+
+    四个成员对应用户 2026-10-20 裁决的最小接线集合。
+    新增触发源前先回 ADR-0049 补记：这张表是裁决过的边界，
+    「顺手再加一个」会让通知流退化成无人设计的杂烩。
+
+    ⚠️ **为什么是 `StrEnum` 而不是本模块其它枚举用的 `(str, enum.Enum)`** ——
+    `NotificationPayload.from_detail` 里写的是 `kind=str(kind)`
+    ⇒ ⇒ ⇒ `(str, Enum)` 在 3.11+ 的 `str()` 返回 `"NotificationKind.X"`
+    ⇒ ⇒ ⇒ **落库的值会变**（从 `SIGN_COMPLETED` 变成 `NotificationKind.SIGN_COMPLETED`）
+    ⇒ ⇒ ⇒ `StrEnum` 的 `str()` 直接给成员值 ⇒ ⇒ ⇒ 落库值不变。
+
+    ⚠️ 本仓**只有这一个**枚举是 `StrEnum` ⇒ ⇒ ⇒ 其它枚举要改成
+    `StrEnum` 之前，先查清有没有 `str(x)` 的调用点（值会变）。
+    """
+
+    SIGN_COMPLETED = "SIGN_COMPLETED"
+    STEP_RETURNED = "STEP_RETURNED"
+    PROXY_RECORDED = "PROXY_RECORDED"
+    CHANGE_NOTICE_APPROVED = "CHANGE_NOTICE_APPROVED"
 
 
 

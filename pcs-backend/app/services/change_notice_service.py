@@ -27,6 +27,13 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import (
+    AuditAction,
+    DeliverableSignStatus,
+    RecordSignStatus9,
+    WorkflowProgressState,
+    WorkflowType,
+)
 from app.db.locking import build_record_for_update_stmt
 from app.models.deliverable import (
     ChangeNoticeDetail,
@@ -35,20 +42,13 @@ from app.models.deliverable import (
     DeliverableVersion,
     RecordChangeSnapshot,
 )
-from app.models.enums import (
-    AuditAction,
-    DeliverableSignStatus,
-    RecordSignStatus9,
-    WorkflowProgressState,
-    WorkflowType,
-)
+from app.schemas.notification import NotificationPayload
 from app.services.audit_service import AuditService
 from app.services.deliverable_service import (
     DeliverableService,
     build_deliverable_for_update_stmt,
 )
 from app.services.exceptions import PcsError
-from app.services.notifications.payload import NotificationPayload
 from app.services.numbering_service import NumberingService
 from app.services.signature_matrix_service import SignatureMatrixService
 from app.services.workflow_progress_writer import record_step
@@ -587,9 +587,9 @@ class ChangeNoticeService:
 
         无人可通知时不额外 commit —— 多一次提交没有任何数据好处。
         """
-        from app.models.notification import NotificationKind
+        from app.core.enums import NotificationKind
+        from app.schemas.notification import NotificationDetail
         from app.services.notifications.notify import notify_role
-        from app.services.notifications.payload import NotificationDetail
 
         return await notify_role(
             db,

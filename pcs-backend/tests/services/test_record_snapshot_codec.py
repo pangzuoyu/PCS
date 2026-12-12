@@ -18,9 +18,9 @@ from decimal import Decimal
 import pytest
 from sqlalchemy import select
 
+from app.core.enums import RecordSignStatus9, ReliefScenario, SnapshotStatus
 from app.models.calc import ReliefResult
 from app.models.deliverable import RecordChangeSnapshot
-from app.models.enums import RecordSignStatus9, ReliefScenario, SnapshotStatus
 from app.models.project import Project, Workspace
 from app.services.record_snapshot_codec import (
     apply_snapshot_data,

@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pytest
 
-from app.models.enums import EquipmentStatus
+from app.core.enums import EquipmentStatus
 
 #: 仓库根 = 本文件的上三级（tests/architecture/ → tests/ → pcs-backend/ → 根）
 _REPO_ROOT = Path(__file__).resolve().parents[3]
