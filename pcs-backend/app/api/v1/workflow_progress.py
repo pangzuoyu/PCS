@@ -74,11 +74,15 @@ async def get_workflow_progress(
     data = await WorkflowProgressService.get(
         db, workflow_type=wf_type, workflow_id=workflow_id
     )
+    # ⚠️ **码 + 文案**必须与 service 那条「工作流不存在」**逐字同形**
+    # ⇒ ⇒ 「不存在」与「无权」在信封层**不可区分**（存在性不泄露）。
     await check_project_access_or_404(
         db,
         user_id=actor.user_id,
         project_id=data["project_id"],
         actor_roles=actor.roles,
+        not_found_code="WORKFLOW_NOT_FOUND",
+        not_found_message=f"{wf_type.value} 工作流 {workflow_id} 不存在",
     )
     # 观测行的 project_id 是授权的唯一依据（workflow_id 多态，join 不回项目）。
     # 与反查出来的宿主项目不一致 ⇒ 当作不存在（不泄漏「存在但无权」）。

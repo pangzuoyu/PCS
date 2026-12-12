@@ -131,9 +131,13 @@ async def _guard_project(db: AsyncSession, row: ReportFile, actor: _Actor) -> No
     """项目访问权校验。`project_id` 可空（公司级样式/文件），空则只过角色。"""
     if row.project_id is None:
         return
+    # ⚠️ **码 + 文案**必须与 `_load_or_404` 那条**逐字同形**
+    # ⇒ ⇒ 「文件不存在」与「无权」在信封层**不可区分**（存在性不泄露）。
     await check_project_access_or_404(db, user_id=actor.user_id,
                                        project_id=row.project_id,
-                                       actor_roles=actor.roles)
+                                       actor_roles=actor.roles,
+                                       not_found_code="REPORT_FILE_NOT_FOUND",
+                                       not_found_message="报表文件不存在")
 
 
 # --- 生成 -------------------------------------------------------------------

@@ -198,7 +198,8 @@ async def test_unauthorized_project_is_404(
     )
     assert r.status_code == 404, r.text
     body = r.json()
-    assert body["code"] == "HTTP_404"
+    # ⚠️ 码 = `PROJECT_NOT_FOUND`（守卫**默认分支** · 2026-12-12 · §1.2）
+    assert body["code"] == "PROJECT_NOT_FOUND"
     assert body["message"] == f"Project not found: {project.project_id}"
 
 

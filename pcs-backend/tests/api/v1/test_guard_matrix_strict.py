@@ -715,6 +715,70 @@ async def test_granted_caller_is_not_guard_404(
 
 
 # ---------------------------------------------------------------------------
+# D9-A · 正向断言：默认分支的码 **必须** == `PROJECT_NOT_FOUND`
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_guard_default_branch_code_is_project_not_found(db_session):
+    """⚠️ **D9-A**（清理计划 §1.5）：默认分支的码 **必须** == `PROJECT_NOT_FOUND`。
+
+    ⇒ ⇒ 有人把它改回 `HTTPException` ⇒ ⇒ ⇒ 信封码回到 `HTTP_404`
+    ⇒ ⇒ ⇒ 而「项目不存在」是 `PROJECT_NOT_FOUND` ⇒ ⇒ ⇒ 码这一层又可区分
+    ⇒ ⇒ ⇒ **存在性可枚举** ⇒ ⇒ ⇒ 这里当场红。
+
+    ⚠️ 「默认分支」= **不传** `not_found_code` / `not_found_message`
+    ⇒ ⇒ ⇒ 这是 112 处调用点的形状 ⇒ ⇒ ⇒ 它的码**就是**「无权」的码。
+    """
+    from app.api.v1._guard import check_project_access_or_404
+    from app.services.exceptions import PcsError
+
+    with pytest.raises(PcsError) as exc:
+        await check_project_access_or_404(
+            db_session, user_id=uuid.uuid4(), project_id=uuid.uuid4(),
+        )
+    assert exc.value.status == 404
+    assert exc.value.code == "PROJECT_NOT_FOUND", (
+        f"默认分支的码变成了 {exc.value.code!r} ⇒ ⇒ 前端按 code 分流 ⇒ ⇒ "
+        f"「无权」与「不存在」又可区分 ⇒ ⇒ 存在性可枚举"
+    )
+
+
+def test_no_guard_call_site_passes_a_dict_not_found_message() -> None:
+    """⚠️ **D12-C 的机器闸**：守卫的 `not_found_message` **必须**是 `str`。
+
+    ⇒ ⇒ 传 dict ⇒ ⇒ 信封的 `message` 会变成 **Python 字面量**
+    ⇒ ⇒ ⇒ `"{'code': …}"` ⇒ ⇒ ⇒ 客户端看到的是**垃圾串**。
+    ⇒ ⇒ ⇒ 守卫入口现在会抛 `TypeError`（当场报错）
+    ⇒ ⇒ ⇒ 但**别等运行到那一行才炸** ⇒ ⇒ ⇒ 这里**静态**拦住。
+    """
+    import ast
+
+    api_dir = BACKEND / "app"
+    offenders: list[str] = []
+    for path in sorted(api_dir.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            name = getattr(func, "id", None) or getattr(func, "attr", None)
+            if name not in (
+                "check_project_access_or_404", "check_record_access_or_404",
+            ):
+                continue
+            for kw in node.keywords:
+                if kw.arg == "not_found_message" and isinstance(kw.value, ast.Dict):
+                    offenders.append(
+                        f"{path.relative_to(BACKEND)}:{node.lineno}"
+                    )
+    assert not offenders, (
+        "守卫的 `not_found_message` 被传成了 dict（信封的 message 会变成 Python 字面量）"
+        f" ⇒ ⇒ 改传字符串 + `not_found_code`：{offenders}"
+    )
+
+
+# ---------------------------------------------------------------------------
 # 棘轮
 # ---------------------------------------------------------------------------
 

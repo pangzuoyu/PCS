@@ -62,18 +62,22 @@ async def test_project_guard_default_message_is_unchanged(db_session):
 
     ⇒ ⇒ 124 处 project 级调用依赖它 ⇒ ⇒ 这是**最大的回归风险点**
     ⇒ ⇒ ⇒ 用一条测试钉死。
-    """
-    from fastapi import HTTPException
 
+    ⚠️ **2026-12-12 改写**（清理计划 §1.2 · TODO-192 #9）：
+    默认分支由 `HTTPException` 改抛 `PcsError` ⇒ ⇒ **钉子语义不变**
+    （**文案一个字都不改**）⇒ ⇒ 只是从「异常类型」改成「信封字段」。
+    """
     from app.api.v1._guard import check_project_access_or_404
+    from app.services.exceptions import PcsError
 
     project_id = uuid.uuid4()
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(PcsError) as exc:
         await check_project_access_or_404(
             db_session, user_id=uuid.uuid4(), project_id=project_id,
         )
-    assert exc.value.status_code == 404
-    assert exc.value.detail == f"Project not found: {project_id}"
+    assert exc.value.status == 404
+    assert exc.value.code == "PROJECT_NOT_FOUND"
+    assert exc.value.message == f"Project not found: {project_id}"
 
 
 # ---------------------------------------------------------------------------

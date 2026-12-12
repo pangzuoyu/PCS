@@ -21,7 +21,8 @@
 - 同 (project, stream_name) 重复 → 422 SIM_STREAM_DUPLICATE_NAME
 - 单查/更新/删除 → 404 SIM_STREAM_NOT_FOUND / SIM_STATEPOINT_NOT_FOUND
 - ORM datetime → ISO str（API 层 _to_response_dict）
-- 业务错走 core.errors.PcsError envelope；HTTPException 仅用于 401/403/404 project 不存在
+- 业务错走 core.errors.PcsError envelope；HTTPException 仅用于 401/403
+  （404 project 不存在 ⇒ 也走 `PcsError(code="PROJECT_NOT_FOUND")` ⇒ 与守卫**逐字同形**）
 - /streams/validate：仅跑 SIM-3 物性补全 + SIM-7 冲突检测，不写库
 """
 from __future__ import annotations
@@ -160,7 +161,13 @@ async def _load_project(db: AsyncSession, project_id: uuid.UUID) -> Project:
 
     project = await db.get(Project, project_id)
     if project is None:
-        raise HTTPException(status_code=404, detail=f"Project {project_id} 不存在")
+        # ⚠️ **码 + 文案**必须与守卫那条**逐字同形**（`PROJECT_NOT_FOUND` /
+        #    "Project not found: …"）⇒ ⇒ 「项目不存在」与「无权」**不可区分**。
+        raise PcsError(
+            code="PROJECT_NOT_FOUND",
+            message=f"Project not found: {project_id}",
+            status=404,
+        )
     return project
 
 
