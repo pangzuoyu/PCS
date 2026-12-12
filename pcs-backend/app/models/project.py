@@ -26,8 +26,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base
-from app.models.enums import (
+from app.core.enums import (
     ProductCategory,
     ProjectStatus,
     StreamSignStatus,
@@ -35,6 +34,7 @@ from app.models.enums import (
     UserStatus,
     WorkspaceStatus,
 )
+from app.db.base import Base
 from app.models.mixins import TimestampMixin
 
 

@@ -29,7 +29,7 @@ from typing import get_args
 import pytest
 from pydantic import ValidationError
 
-from app.models.enums import (
+from app.core.enums import (
     StreamDataMode,
     StreamPhase,
     StreamSignStatus,

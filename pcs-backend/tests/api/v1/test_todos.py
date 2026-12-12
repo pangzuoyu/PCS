@@ -22,6 +22,7 @@ from time import perf_counter
 import pytest
 from sqlalchemy import select
 
+from app.core.enums import DeliverableSignStatus, WorkflowProgressState, WorkflowType
 from app.db.base import Base
 from app.models.deliverable import (
     Deliverable,
@@ -29,7 +30,6 @@ from app.models.deliverable import (
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
-from app.models.enums import DeliverableSignStatus, WorkflowProgressState, WorkflowType
 from app.models.project import UserProject
 from app.models.workflow_progress import WorkflowProgress
 from app.services import todo_service

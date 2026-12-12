@@ -8,8 +8,8 @@ from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import WorkspaceType
 from app.db.session import get_db
-from app.models.enums import WorkspaceType
 from app.models.project import Workspace
 from app.services.exceptions import (
     WorkspaceNotFoundError,

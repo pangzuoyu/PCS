@@ -26,8 +26,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import UserStatus
 from app.core.errors import PcsError
-from app.models.enums import UserStatus
 from app.models.project import User, UserProject
 
 #: 项目内角色词表。

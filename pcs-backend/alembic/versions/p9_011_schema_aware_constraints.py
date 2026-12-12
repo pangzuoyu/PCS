@@ -48,7 +48,7 @@ SELECT 1 FROM pg_constraint WHERE conname = '<名字>'
 | `ck_streams_data_mode` | `streams` | `p8_011`（取值来自 `StreamDataMode` 枚举） |
 | `ck_streams_source_type` | `streams` | `p8_011`（取值来自 `StreamSourceType` 枚举） |
 
-⚠️ 三条 `ck_streams_*` 的取值**直接引用 ORM 枚举**（`app/models/enums.py` 是
+⚠️ 三条 `ck_streams_*` 的取值**直接引用 ORM 枚举**（`app/core/enums.py` 是
 唯一来源）—— 硬编码一份就是 bug-187~191 那一族的「两份定义」。
 
 ## Revision
@@ -88,7 +88,7 @@ _STREAMS_TABLE = "streams"
 
 def _stream_check_targets() -> list[tuple[str, str, str]]:
     """三条 `ck_streams_*`（取值**直接引用 ORM 枚举** ⇒ 不会与契约漂移）。"""
-    from app.models.enums import StreamDataMode, StreamPhase, StreamSourceType
+    from app.core.enums import StreamDataMode, StreamPhase, StreamSourceType
 
     specs = [
         ("phase", tuple(sorted(p.value for p in StreamPhase))),

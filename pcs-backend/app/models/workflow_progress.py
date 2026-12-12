@@ -33,8 +33,8 @@ from datetime import datetime
 from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.enums import WorkflowProgressState, WorkflowType
 from app.db.base import Base
-from app.models.enums import WorkflowProgressState, WorkflowType
 from app.models.mixins import TimestampMixin
 
 

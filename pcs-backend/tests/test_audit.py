@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.models.enums import AuditAction
+from app.core.enums import AuditAction
 
 pytestmark = pytest.mark.asyncio
 

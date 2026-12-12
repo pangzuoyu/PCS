@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import pytest
 
+from app.core.enums import WorkspaceStatus
 from app.core.security import create_access_token
-from app.models.enums import WorkspaceStatus
 from app.models.project import Workspace
 
 pytestmark = pytest.mark.asyncio

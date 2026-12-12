@@ -157,7 +157,7 @@ async def test_create_outlet_stream_called(
     test_db, source_stream, project_id, workspace_id
 ):
     """outlet stream 链创建：source_type=DEVICE_CALCULATED, change_type=FRICTION_PRESSURE_DROP。"""
-    from app.models.enums import StreamSignStatus
+    from app.core.enums import StreamSignStatus
 
     req = _base_request(project_id, workspace_id)
     await CvService.persist_calculate(

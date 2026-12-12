@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import AuditAction
+from app.core.enums import AuditAction
 from app.models.system import ProjectInputChecklist
 from app.schemas.checklist import ChecklistCompleteness, ChecklistItemCreate, ChecklistItemPut
 from app.services.audit_service import AuditService

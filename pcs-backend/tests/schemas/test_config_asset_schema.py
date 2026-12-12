@@ -17,7 +17,7 @@ import uuid
 import pytest
 from pydantic import ValidationError
 
-from app.models.enums import ConfigStatus
+from app.core.enums import ConfigStatus
 from app.schemas.config import AssetResponse
 
 _BASE = {

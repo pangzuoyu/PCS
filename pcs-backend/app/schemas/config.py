@@ -12,7 +12,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from app.models.enums import ConfigStatus
+from app.core.enums import ConfigStatus
 
 #: `config_assets.category` 取值域。DB 侧有 CheckConstraint
 #: `config_assets_category_chk` 兜底；这里写出来是为了让**契约可枚举** ——

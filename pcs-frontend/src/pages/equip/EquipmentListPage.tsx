@@ -44,7 +44,7 @@ const SOURCE_OPTIONS = [
 /**
  * 设备状态词表（契约里 `equipment_status` 是**裸 `string`** ⇒ 类型级派生不了）。
  *
- * ⚠️ **真相源是后端** `app/models/enums.py::EquipmentStatus`（N/E/D/M/F）
+ * ⚠️ **真相源是后端** `app/core/enums.py::EquipmentStatus`（N/E/D/M/F）
  * ⇒ ⇒ ⇒ 这里**不写死**词表 ⇒ ⇒ ⇒ 改成 import `src/constants/equipmentStatus.json`
  * ⇒ ⇒ ⇒ 后端守卫 `tests/architecture/test_equipment_status_vocabulary.py`
  * 逐条比对 ⇒ ⇒ ⇒ **两边漂移会红**（TODO-239）。

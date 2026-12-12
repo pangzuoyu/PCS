@@ -24,18 +24,18 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import (
+    AuditAction,
+    DeliverableSignStatus,
+    WorkflowProgressState,
+    WorkflowType,
+)
 from app.models.deliverable import (
     CustomerApprovalAttachment,
     Deliverable,
     DeliverableVersion,
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
-)
-from app.models.enums import (
-    AuditAction,
-    DeliverableSignStatus,
-    WorkflowProgressState,
-    WorkflowType,
 )
 from app.models.system import AuditLog
 from app.models.workflow_progress import WorkflowProgress
@@ -378,7 +378,8 @@ class TestProxyNotificationTrigger:
     async def test_submitter_is_notified(
         self, client, auth, db_session, project_id, ldap_ok, credential, make_user
     ):
-        from app.models.notification import Notification, NotificationKind
+        from app.core.enums import NotificationKind
+        from app.models.notification import Notification
 
         designer = await make_user("des", ["DESIGNER"])
         d, v = await _pending(db_session, project_id, designer_id=designer)

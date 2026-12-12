@@ -41,8 +41,8 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[3]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
+from app.core.enums import RecordSignStatus9, ReliefScenario  # noqa: E402
 from app.db.session import dispose_engines_async  # noqa: E402
-from app.models.enums import RecordSignStatus9, ReliefScenario  # noqa: E402
 from app.services.flare import (  # noqa: E402
     FlareAggregatorInputError,
     FlareLoad,
@@ -443,9 +443,9 @@ async def test_g07_end_to_end_real_pcs_test() -> None:
     """
     from sqlalchemy import delete, text
 
+    from app.core.enums import WorkspaceType
     from app.db.session import get_async_session_factory
     from app.models.calc import ReliefResult
-    from app.models.enums import WorkspaceType
     from app.models.project import Project, Workspace
 
     # 重置 async engine（autouse-equivalent —— 本测试独立保护）

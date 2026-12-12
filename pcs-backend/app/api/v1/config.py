@@ -53,10 +53,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1.auth import _decode_bearer
 from app.core.acl import _user_attr
 from app.core.commit_or_rollback import commit_or_rollback
+from app.core.enums import ConfigStatus, ConfigTransition
 from app.core.errors import PcsError
 from app.db.session import get_db
 from app.models.config_domain import ConfigAsset, ConfigVersion
-from app.models.enums import ConfigStatus, ConfigTransition
 from app.schemas.config import (
     AssetResponse,
     ConfigCategory,

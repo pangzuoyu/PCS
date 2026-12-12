@@ -30,9 +30,9 @@ from typing import Any
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import UserStatus
 from app.core.errors import PcsError
 from app.core.security import create_access_token, create_refresh_token
-from app.models.enums import UserStatus
 from app.services.user_status_service import is_disabled_status
 
 #: 保留值：mock 令牌的 `tv` 哨兵。真实用户 `token_version >= 1`
@@ -287,7 +287,7 @@ async def _record_denied_login(
     单独 commit：随后要抛异常，不 commit 这条审计会随事务一起回滚，
     等于「拒绝了但没记录」。
     """
-    from app.models.enums import AuditAction
+    from app.core.enums import AuditAction
     from app.services.audit_service import AuditService
 
     await AuditService(session).write(

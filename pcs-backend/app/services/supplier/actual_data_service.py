@@ -19,8 +19,8 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import ActualDataStatus
 from app.core.errors import PcsError
-from app.models.enums import ActualDataStatus
 from app.models.equipment import EquipmentList
 
 # 单台设备参数集上限 —— 与 `ActualDataEntryRequest.entries` 的 max_length 同源。

@@ -21,8 +21,8 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import AuditAction, ConfigTransition
 from app.models.config_domain import ConfigAsset, ConfigVersion
-from app.models.enums import AuditAction, ConfigTransition
 from app.models.pipe_code_template import (
     PipeCodeTemplate,
     ProjectPipeCodeConfig,

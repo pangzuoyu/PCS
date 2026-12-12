@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-from app.models.enums import StreamSignStatus
+from app.core.enums import StreamSignStatus
 
 
 class _FakeStream:

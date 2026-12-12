@@ -41,7 +41,7 @@
 
 from __future__ import annotations
 
-from app.models.enums import StreamPhase
+from app.core.enums import StreamPhase
 
 #: 相态词表：归一前的写法 ⇒ `StreamPhase` 的**词**。
 #:

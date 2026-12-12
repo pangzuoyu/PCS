@@ -17,9 +17,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
+from app.core.enums import WorkflowProgressState
 from app.core.errors import PcsError
 from app.db.session import get_db
-from app.models.enums import WorkflowProgressState
 from app.schemas.workflow_progress import (
     WorkflowProgressItemResponse,
     WorkflowProgressResponse,

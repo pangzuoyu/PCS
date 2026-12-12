@@ -24,6 +24,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.core.property_fields import COMMON_FIELDS as _CORE_COMMON_FIELDS
+from app.core.property_fields import ESTIMATABLE_FIELDS as _CORE_ESTIMATABLE_FIELDS
 from app.services.common_service import CommonService
 from app.services.exceptions import PcsError
 
@@ -62,22 +64,15 @@ class PropertyAutoCompleter:
     # COMMON 库可提供的核心物性集（命中即不估算）
     # ⚠️ **公开**（2026-11-23 · P10-H · TODO-199）—— 契约侧要据此**生成**
     #   物性袋 schema（`app/schemas/property.py`）⇒ ⇒ 字段清单**只有这一份**
-    #   ⇒ ⇒ 抄第二份必然漂 ⇒ ⇒ 「哪个字段是物性」由**这个类**说了算。
-    COMMON_FIELDS: frozenset[str] = frozenset(
-        {"mw", "tc_k", "pc_pa", "tb_k", "tm_k"}
-    )
+    #   ⇒ ⇒ 抄第二份必然漂 ⇒ ⇒ 「哪个字段是物性」由**这张表**说了算。
+    # ⚠️ **真相源在 `app/core/property_fields.py`**（批 A3-2 · T2-a）—— 字段表是
+    #   **纯数据**（不属于「带行为的类」）⇒ ⇒ ⇒ 契约层引 `core` 而不是引本类
+    #   ⇒ ⇒ ⇒ `schemas → services` 归零 ⇒ ⇒ ⇒ 本类从 `core` 读（仍只有一份）。
+    COMMON_FIELDS: frozenset[str] = _CORE_COMMON_FIELDS
 
     # 估算可提供的扩展物性集（COMMON 库不提供）
     # ⚠️ **公开**（同上）—— 契约侧据此生成 schema。
-    ESTIMATABLE_FIELDS: frozenset[str] = frozenset(
-        {
-            "acentric_factor",  # Lee-Kesler
-            "liquid_density",   # Rackett @ Tb
-            "viscosity_gas",    # Gharagheizi
-            "thermal_conductivity_gas",  # Gharagheizi
-            # critical (Tc/Pc/Vc) 走估算时也走 chemicals.critical
-        }
-    )
+    ESTIMATABLE_FIELDS: frozenset[str] = _CORE_ESTIMATABLE_FIELDS
 
     def complete(
         self, cas: str, *, target_fields: set[str] | None = None

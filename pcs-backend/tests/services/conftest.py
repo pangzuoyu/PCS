@@ -18,8 +18,8 @@ from typing import NamedTuple
 import pytest
 import pytest_asyncio
 
+from app.core.enums import ConfigStatus
 from app.models.config_domain import ConfigAsset, ConfigVersion, DocNoSequence, NumberingTemplate
-from app.models.enums import ConfigStatus
 
 
 class _AuthUser(NamedTuple):

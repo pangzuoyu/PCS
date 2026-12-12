@@ -15,8 +15,8 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import AuditAction, ConfigTransition
 from app.models.config_domain import ConfigAsset, ConfigVersion
-from app.models.enums import AuditAction, ConfigTransition
 from app.models.stream_symbol import ProjectStreamSymbol, StreamSymbol
 from app.services.audit_service import AuditService
 from app.services.config_state_machine import ConfigStateMachine, InvalidTransitionError

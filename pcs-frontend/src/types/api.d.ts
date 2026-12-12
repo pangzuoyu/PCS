@@ -20201,7 +20201,7 @@ export interface components {
         };
         /**
          * StreamPropertyBag
-         * @description 物性袋（COMMON 物性 + 逐字段估算标记）。字段表由 `PropertyAutoCompleter` 的字段集生成 ⇒ ⇒ 唯一真相源。
+         * @description 物性袋（COMMON 物性 + 逐字段估算标记）。字段表由 `app/core/property_fields.py` 的字段集生成 ⇒ ⇒ 唯一真相源。
          */
         StreamPropertyBag: {
             /**
@@ -21946,7 +21946,7 @@ export interface components {
          * UtilGasMediaCreateRequest
          * @description 手动创建 UtilityGasMedia (P7-6B 收尾).
          *
-         *     介质 → CONFIG 行映射见 app/models/enums.py::GasMedium:
+         *     介质 → CONFIG 行映射见 app/core/enums.py::GasMedium:
          *         PROCESS_GAS 0.85 / NITROGEN 0.15 / PURIFIED_AIR 0.038 /
          *         NON_PURIFIED_AIR 0.028 / PLANT_AIR 0.028 kg标油/Nm³
          *     净化空气与氮气差近 4 倍, gas_medium 错填即高估/低估 —— 故用 enum 锁死。

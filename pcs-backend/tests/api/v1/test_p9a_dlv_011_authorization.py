@@ -26,12 +26,12 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import RecordSignStatus9, ReliefScenario
 from app.models.calc import ReliefResult
 from app.models.deliverable import (
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
-from app.models.enums import RecordSignStatus9, ReliefScenario
 from app.models.project import Project, UserProject, Workspace
 
 pytestmark = pytest.mark.asyncio

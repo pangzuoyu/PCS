@@ -816,7 +816,7 @@ async def list_energy_summary(
 #
 # 这两类此前无子表 (service 里 gas_nm3_yr / low_temp_heat_gj_yr 硬编码 None),
 # 而 CONFIG 系数 (GB 30251-2024 附录A 序号31/32/33/34) 一直存在却无代码读取。
-# 介质 → CONFIG 行映射见 app/models/enums.py::GasMedium。
+# 介质 → CONFIG 行映射见 app/core/enums.py::GasMedium。
 # 沿用既有子表端点约定: ACL DESIGNER/PROCESS_CONTROLLER/SYSTEM_ADMIN +
 # check_project_access_or_404 (BLOCKER-3 P7-7+) + annual 缺省服务端派生。
 # ===========================================================================

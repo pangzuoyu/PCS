@@ -103,7 +103,7 @@ async def test_list_filter_by_sign_status(
     """`?sign_status=CHECKED` ⇒ 只返回状态匹配的（不是「带了参数但没筛」）。"""
     from sqlalchemy import update
 
-    from app.models.enums import StreamSignStatus
+    from app.core.enums import StreamSignStatus
     from app.models.project import Stream
 
     proj = await make_project()

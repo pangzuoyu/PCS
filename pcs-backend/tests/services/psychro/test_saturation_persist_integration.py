@@ -57,9 +57,9 @@ async def test_save_saturation_w_calc_g07_real_pcs_test() -> None:
     """
     from sqlalchemy import delete
 
+    from app.core.enums import WorkspaceType
     from app.db.session import get_async_session_factory
     from app.models.calc import PsychroResult
-    from app.models.enums import WorkspaceType
     from app.models.project import Project, Workspace
 
     await dispose_engines_async()
@@ -184,9 +184,9 @@ async def test_save_saturation_w_with_other_fields_preserves_nulls() -> None:
     """G-07：SATURATION_W_CALC 4 列与既有 7 业务列共存（不冲突）。"""
     from sqlalchemy import delete
 
+    from app.core.enums import WorkspaceType
     from app.db.session import get_async_session_factory
     from app.models.calc import PsychroResult
-    from app.models.enums import WorkspaceType
     from app.models.project import Project, Workspace
 
     await dispose_engines_async()

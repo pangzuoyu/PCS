@@ -6,20 +6,20 @@ import pytest
 
 
 def test_state_transition_enum_has_13_entries():
-    from app.models.enums import StateTransition
+    from app.core.enums import StateTransition
 
     assert len(StateTransition) == 13, sorted(s.value for s in StateTransition)
 
 
 def test_snapshot_status_enum_has_3_entries():
-    from app.models.enums import SnapshotStatus
+    from app.core.enums import SnapshotStatus
 
     assert {s.value for s in SnapshotStatus} == {"ACTIVE", "CONSUMED", "ABANDONED"}
 
 
 def test_allowed_transitions_complete_13_events():
     """ALLOWED_TRANSITIONS 应覆盖全部 13 个 StateTransition。"""
-    from app.models.enums import StateTransition
+    from app.core.enums import StateTransition
     from app.services.state_machine import ALLOWED_TRANSITIONS
 
     covered = {t for (_, t) in ALLOWED_TRANSITIONS.keys()}
@@ -27,7 +27,7 @@ def test_allowed_transitions_complete_13_events():
 
 
 def test_draft_can_submit_for_check():
-    from app.models.enums import RecordSignStatus9, StateTransition
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.services.state_machine import ALLOWED_TRANSITIONS
 
     assert (
@@ -40,7 +40,7 @@ def test_draft_can_submit_for_check():
 
 
 def test_check_rejected_can_resubmit():
-    from app.models.enums import RecordSignStatus9, StateTransition
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.services.state_machine import ALLOWED_TRANSITIONS
 
     assert (
@@ -50,7 +50,7 @@ def test_check_rejected_can_resubmit():
 
 
 def test_in_approval_pass_check_to_checked():
-    from app.models.enums import RecordSignStatus9, StateTransition
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.services.state_machine import ALLOWED_TRANSITIONS
 
     assert (
@@ -72,7 +72,7 @@ def test_in_approval_pass_check_to_checked():
 
 def test_changed_can_request_reversal():
     """ADR-0012：撤销仅对 CHANGED 发起；CHECKED 不能再 request_reversal。"""
-    from app.models.enums import RecordSignStatus9, StateTransition
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.services.state_machine import ALLOWED_TRANSITIONS
 
     assert (
@@ -87,7 +87,7 @@ def test_changed_can_request_reversal():
 
 def test_checked_can_initiate_change():
     """ADR-0002：CHECKED → CHANGE_PENDING 主动变更路径。"""
-    from app.models.enums import RecordSignStatus9, StateTransition
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.services.state_machine import ALLOWED_TRANSITIONS
 
     assert (
@@ -97,7 +97,7 @@ def test_checked_can_initiate_change():
 
 
 def test_reversal_pending_resolves_back_to_checked_or_changed():
-    from app.models.enums import RecordSignStatus9, StateTransition
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.services.state_machine import ALLOWED_TRANSITIONS
 
     targets = {
@@ -112,7 +112,7 @@ def test_reversal_pending_resolves_back_to_checked_or_changed():
 
 
 def test_checked_to_stale_to_change_pending():
-    from app.models.enums import RecordSignStatus9, StateTransition
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.services.state_machine import ALLOWED_TRANSITIONS
 
     assert (
@@ -131,7 +131,7 @@ def test_checked_to_stale_to_change_pending():
 
 
 def test_change_pending_can_abandon_to_checked():
-    from app.models.enums import RecordSignStatus9, StateTransition
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.services.state_machine import ALLOWED_TRANSITIONS
 
     assert (
@@ -143,7 +143,7 @@ def test_change_pending_can_abandon_to_checked():
 
 
 def test_stale_resolve_two_paths():
-    from app.models.enums import RecordSignStatus9, StateTransition
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.services.state_machine import ALLOWED_TRANSITIONS
 
     assert (
@@ -162,7 +162,7 @@ def test_stale_resolve_two_paths():
 
 def test_obsolete_from_any_state():
     """OBSOLETE 是终止态：可从任何 9 态发起。"""
-    from app.models.enums import RecordSignStatus9, StateTransition
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.services.state_machine import ALLOWED_TRANSITIONS
 
     for status in RecordSignStatus9:
@@ -178,8 +178,8 @@ async def test_invalid_transition_raises(db_session):
     """DRAFT + APPLY_CHANGE 非法，应抛 InvalidTransition。"""
     import uuid
 
+    from app.core.enums import RecordSignStatus9
     from app.models.calc import PipingResult
-    from app.models.enums import RecordSignStatus9
     from app.services.state_machine import InvalidTransition, StateMachineService
 
     rec = PipingResult(
@@ -211,7 +211,7 @@ async def test_invalid_transition_raises(db_session):
     db_session.add(rec)
     await db_session.flush()
     svc = StateMachineService(db_session)
-    from app.models.enums import StateTransition
+    from app.core.enums import StateTransition
 
     with pytest.raises(InvalidTransition):
         await svc.transition(
@@ -234,8 +234,8 @@ async def test_invalid_transition_is_counted_for_prometheus(db_session):
 
     from prometheus_client import REGISTRY
 
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.models.calc import PipingResult
-    from app.models.enums import RecordSignStatus9, StateTransition
     from app.services.state_machine import InvalidTransition, StateMachineService
 
     def _value() -> float:
@@ -296,8 +296,8 @@ async def test_stale_resolved_audit_contains_three_fields(db_session):
     stale_resolution_path / hash_changed / changed_fields 三字段"""
     import uuid
 
+    from app.core.enums import AuditAction, RecordSignStatus9, StateTransition
     from app.models.calc import PipingResult
-    from app.models.enums import AuditAction, RecordSignStatus9, StateTransition
     from app.services.state_machine import StateMachineService
 
     # 准备 STALE 记录（RESOLVE_STALE_NO_CHANGE 前置条件是 STALE）
@@ -367,8 +367,8 @@ async def test_stale_resolved_changed_audit_path(db_session):
     """
     import uuid
 
+    from app.core.enums import AuditAction, RecordSignStatus9, StateTransition
     from app.models.calc import PipingResult
-    from app.models.enums import AuditAction, RecordSignStatus9, StateTransition
     from app.services.state_machine import StateMachineService
 
     rec = PipingResult(
@@ -433,8 +433,8 @@ async def test_stale_resolved_changed_fields_list_format(db_session):
     """
     import uuid
 
+    from app.core.enums import AuditAction, RecordSignStatus9, StateTransition
     from app.models.calc import PipingResult
-    from app.models.enums import AuditAction, RecordSignStatus9, StateTransition
     from app.services.state_machine import StateMachineService
 
     rec = PipingResult(

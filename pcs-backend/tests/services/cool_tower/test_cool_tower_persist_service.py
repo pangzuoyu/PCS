@@ -26,9 +26,9 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[3]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
+from app.core.enums import RecordSignStatus9  # noqa: E402
 from app.db.session import dispose_engines_async  # noqa: E402
 from app.models.calc import CoolingTowerResult  # noqa: E402
-from app.models.enums import RecordSignStatus9  # noqa: E402
 from app.services.cool_tower import (  # noqa: E402
     CoolTowerPersistInputError,
     get_cool_tower_result,
@@ -366,9 +366,9 @@ async def test_save_cool_tower_result_g07_real_pcs_test() -> None:
     """
     from sqlalchemy import delete, select
 
+    from app.core.enums import WorkspaceType
     from app.db.session import get_async_session_factory
     from app.models.calc import CoolingTowerResult
-    from app.models.enums import WorkspaceType
     from app.models.project import Project, Workspace
 
     await dispose_engines_async()

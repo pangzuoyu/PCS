@@ -144,7 +144,7 @@ markers = [
 #
 # [tool.importlinter:contract:api-downstream]        # TOML key 不允许冒号 → 注释占位
 # type = "layers"
-# layers = ["app.api", "app.services", "app.models", "app.core"]
+# layers = ["app.api", "app.workers", "app.services", "app.schemas", "app.models", "app.db", "app.core"]
 
 # ADR-0030 决策 3：取消 vendoring，依赖 uv/pip 从 PyPI 拉精确版本。
 # 历史上 [tool.uv.sources] 指向 vendor/{fluids,chemicals,thermo} editable 路径。

@@ -73,7 +73,7 @@ from app.models.deliverable import (
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
-from app.models.enums import DeliverableSignStatus
+from app.core.enums import DeliverableSignStatus
 from app.models.project import Project, User, Workspace
 from app.services.deliverable_service import (
     DeliverableService,

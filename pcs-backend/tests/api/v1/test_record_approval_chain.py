@@ -33,10 +33,10 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import RecordSignStatus9
 from app.core.security import create_access_token
 from app.models.calc import PipingResult
 from app.models.deliverable import ProjectSignatureMatrixBinding
-from app.models.enums import RecordSignStatus9
 from app.services.signature_matrix_service import SignatureMatrixService
 
 pytestmark = pytest.mark.asyncio

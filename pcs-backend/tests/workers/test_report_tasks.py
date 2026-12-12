@@ -20,7 +20,7 @@ import uuid
 
 import pytest
 
-from app.models.enums import AuditAction
+from app.core.enums import AuditAction
 from app.models.report import REPORT_FILE_STATUSES, ReportDefinition, ReportExecutionLog
 from app.models.system import AuditLog
 from app.services.report.style import ReportStyle

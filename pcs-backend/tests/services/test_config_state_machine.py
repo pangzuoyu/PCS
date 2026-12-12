@@ -15,8 +15,8 @@ import uuid
 import pytest
 from sqlalchemy import select
 
+from app.core.enums import ConfigStatus, ConfigTransition
 from app.models.config_domain import ConfigApproval
-from app.models.enums import ConfigStatus, ConfigTransition
 from app.models.system import AuditLog
 from app.services.config_state_machine import (
     ConfigStateMachine,

@@ -136,7 +136,7 @@ async def test_confirm_recalc_with_lineage_no_mismatch(client, db_session, user_
 
 async def test_confirm_recalc_hash_mismatch_marks_stale(client, db_session, user_id):
     """hash 写错时：scan 检测出 mismatch 并标 STALE."""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.lineage import LineageTracker
 
     pipe = _make_pipe()

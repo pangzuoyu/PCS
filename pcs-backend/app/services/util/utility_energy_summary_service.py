@@ -54,7 +54,7 @@ _EQUIVALENT_VALUE_PRODUCT_CATEGORIES = frozenset({"REFINING", "ETHYLENE"})
 
 # gas_medium → (CONFIG energy_type, sub_type | None) — P7-6B 收尾。
 # 净化空气 0.038 与氮气 0.15 差近 4 倍, 必须按介质分桶查表。
-# 见 app/models/enums.py::GasMedium docstring (含完整映射表 + 附录A 序号)。
+# 见 app/core/enums.py::GasMedium docstring (含完整映射表 + 附录A 序号)。
 _GAS_MEDIUM_TO_CONFIG: dict[str, tuple[str, str | None]] = {
     "PROCESS_GAS": ("GAS", None),
     "NITROGEN": ("NITROGEN", None),

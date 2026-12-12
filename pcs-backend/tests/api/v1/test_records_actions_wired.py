@@ -27,8 +27,8 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import RecordSignStatus9
 from app.models.calc import PipingResult
-from app.models.enums import RecordSignStatus9
 from app.services.calc_lineage import RECORD_TYPE_REGISTRY
 
 pytestmark = pytest.mark.asyncio
@@ -90,13 +90,13 @@ async def _bind_to_approved_deliverable(
     （那列**全仓只被读、从不被写 True** ⇒ 门永远不触发）⇒ 真实条件 = 记录被
     一张 **APPROVED** 的交付物绑定。
     """
+    from app.core.enums import DeliverableSignStatus
     from app.models.deliverable import (
         Deliverable,
         DeliverableRecordBinding,
         DeliverableVersion,
         SignatureMatrix,
     )
-    from app.models.enums import DeliverableSignStatus
 
     matrix = SignatureMatrix(
         matrix_name=f"矩阵-{uuid.uuid4().hex[:8]}",

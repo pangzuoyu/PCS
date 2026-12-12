@@ -13,8 +13,8 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import AuditAction
 from app.models.config_domain import CoefficientTable
-from app.models.enums import AuditAction
 from app.services.audit_service import AuditService
 
 

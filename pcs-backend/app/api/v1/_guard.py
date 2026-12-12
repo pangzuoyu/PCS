@@ -170,7 +170,7 @@ async def require_formal_project_workspace(
     # ⚠️ 用 **service 变体**（`app/services/exceptions.py::PcsError`，它是 core
     #    变体的**子类**）⇒ `except core.PcsError` 与 `except service.PcsError`
     #    **都捕得到**（TODO-080 第 3 条的统一方向：抛出方用**子类**）。
-    from app.models.enums import WorkspaceType
+    from app.core.enums import WorkspaceType
     from app.models.project import Project, Workspace
     from app.services.exceptions import PcsError
 

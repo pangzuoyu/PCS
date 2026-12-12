@@ -80,7 +80,7 @@ import asyncio, os, uuid
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.core.errors import PcsError
-from app.models.enums import StateTransition
+from app.core.enums import StateTransition
 from app.models.project import Project, Stream, User, UserProject, Workspace
 from app.services.stream_batch_service import submit_batch
 from app.services.stream_service import StreamService

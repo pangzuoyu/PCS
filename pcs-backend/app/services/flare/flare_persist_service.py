@@ -27,8 +27,8 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import RecordSignStatus9
 from app.models.calc import FlareSystemResult
-from app.models.enums import RecordSignStatus9
 from app.services.calc_lineage import compute_record_hash, finalize_calc_record
 
 # P6-2 Task 23 — flare_persist formula version（与 Task 18 ORM 一致锚点）

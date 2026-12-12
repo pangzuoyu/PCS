@@ -16,9 +16,15 @@ TODO-199：4 条端点的契约**本身就是裸 object** ⇒ ⇒ 前端拿不�
 
 ## 物性袋的字段表**只有一份**
 
-`PropertyAutoCompleter.COMMON_FIELDS` ∪ `ESTIMATABLE_FIELDS`（**公开常量**）
-⇒ ⇒ `StreamPropertyBag` 用 `create_model` **从它生成** ⇒ ⇒ 抄第二份必然漂
-⇒ ⇒ 「哪个 key 是物性」由**服务层**说了算（与 BEDD 的分组表同一手法）。
+`app/core/property_fields.py` 的 `COMMON_FIELDS` ∪ `ESTIMATABLE_FIELDS`
+（**纯数据**）⇒ ⇒ `StreamPropertyBag` 用 `create_model` **从它生成**
+⇒ ⇒ 抄第二份必然漂 ⇒ ⇒ 「哪个 key 是物性」由**这张表**说了算
+（与 BEDD 的分组表同一手法）。
+
+⚠️ **原先这两张表是 `PropertyAutoCompleter` 的类属性**（服务层）⇒ ⇒ ⇒
+契约层要引**服务层** ⇒ ⇒ ⇒ `schemas → services` ⇒ ⇒ ⇒ 方向反了
+⇒ ⇒ ⇒ 批 A3-2 把它们下沉到 `core`（纯数据）⇒ ⇒ ⇒ 服务类从 `core` 读
+⇒ ⇒ ⇒ 清单**仍只有一份**。
 
 ## 为什么 `extra="allow"`
 
@@ -32,15 +38,14 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
-from app.services.property_auto_complete import PropertyAutoCompleter
+from app.core.property_fields import COMMON_FIELDS, ESTIMATABLE_FIELDS
 
 
 def _build_property_bag() -> type[BaseModel]:
-    """从服务层的字段表生成**物性袋**模型（值 + 逐字段估算标记）。"""
+    """从**字段表**（`app/core/property_fields.py`）生成**物性袋**模型
+    （值 + 逐字段估算标记）。"""
     fields: dict[str, Any] = {}
-    for name in sorted(
-        PropertyAutoCompleter.COMMON_FIELDS | PropertyAutoCompleter.ESTIMATABLE_FIELDS
-    ):
+    for name in sorted(COMMON_FIELDS | ESTIMATABLE_FIELDS):
         fields[name] = (float | None, Field(default=None, description=f"物性 {name}"))
         fields[f"estimated_{name}"] = (
             bool | None,
@@ -57,7 +62,7 @@ def _build_property_bag() -> type[BaseModel]:
     )
     model.__doc__ = (
         "物性袋（COMMON 物性 + 逐字段估算标记）。"
-        "字段表由 `PropertyAutoCompleter` 的字段集生成 ⇒ ⇒ 唯一真相源。"
+        "字段表由 `app/core/property_fields.py` 的字段集生成 ⇒ ⇒ 唯一真相源。"
     )
     return model
 

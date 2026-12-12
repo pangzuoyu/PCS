@@ -47,6 +47,11 @@ ARQ_QUEUE = Path("app/services/report/arq_queue.py")
 #: 扫描器只覆盖一半入口时，「入队 ⊆ 注册」这个不变量是**假**的。
 REPORT_API = Path("app/api/v1/report.py")
 WORKER = Path("app/workers/worker.py")
+#: 任务名常量的**唯一真相源**（`core` 层的零依赖叶子模块）。
+#: ⚠️ 入队点引的是**常量名**（不是字面量）⇒ ⇒ ⇒ 扫描器必须能把它
+#: ⇒ ⇒ ⇒ **还原成字符串值**，否则会扫到 `REPORT_TASK` 这个**标识符**
+#: ⇒ ⇒ ⇒ 而 worker 注册的是 `generate_report_task` ⇒ ⇒ ⇒ 假红。
+TASK_NAMES = Path("app/core/task_names.py")
 
 #: 两条已知的入队调用形态。改了任一形态，第一条测试会空过 ——
 #: 而空过的断言长得和通过一模一样。
@@ -71,6 +76,40 @@ def _cron_job(func_name: str):
         f"WorkerSettings.cron_jobs 里没有 coroutine 为 {func_name} 的 job："
         f"{[getattr(getattr(j, 'coroutine', j), '__name__', j) for j in WorkerSettings.cron_jobs]}")
 
+
+
+def _task_name_constants() -> dict[str, str]:
+    """`app/core/task_names.py` 里的 {常量名: 字符串值}。
+
+    ⚠️ 走 **AST** 而非 `import`：import 会把 `app.core.task_names` 拉进
+    导入链（虽然它零依赖，但扫描器不该靠运行时代码）。
+    """
+    tree = ast.parse(TASK_NAMES.read_text())
+    out: dict[str, str] = {}
+    for node in tree.body:
+        if (isinstance(node, ast.Assign)
+                and isinstance(node.value, ast.Constant)
+                and isinstance(node.value.value, str)):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    out[target.id] = node.value.value
+    return out
+
+
+def _imported_task_constants(path: Path) -> set[str]:
+    """该文件从 `app.core.task_names` **实际 import 了**哪些常量名。
+
+    ⚠️ 只认「真的 import 过」的 ⇒ ⇒ ⇒ 否则文件里随便写个同名局部变量
+    ⇒ ⇒ ⇒ 也会被当成任务名 ⇒ ⇒ ⇒ 守卫会失真。
+    """
+    out: set[str] = set()
+    tree = ast.parse(path.read_text())
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.ImportFrom)
+                and node.module == "app.core.task_names"):
+            for alias in node.names:
+                out.add(alias.asname or alias.name)
+    return out
 
 
 def _enqueued_func_names() -> set[str]:  # noqa: C901
@@ -113,11 +152,19 @@ def _enqueued_func_names() -> set[str]:  # noqa: C901
             if not hit:
                 continue
             first = node.args[0]
-            # 两种形态都要认：裸函数变量（修复前）与名字字符串（修复后）。
+            # 三种形态都要认：裸函数变量（修复前）、名字字符串（修复后）、
+            # **常量名**（现在）—— 任务名住在 `app/core/task_names.py`，
+            # 入队点引的是常量 ⇒ ⇒ ⇒ 扫描器必须**还原成字符串值**，
+            # 否则扫到的是标识符 `REPORT_TASK` ⇒ ⇒ ⇒ 与 worker 注册的
+            # `generate_report_task` 对不上 ⇒ ⇒ ⇒ **假红**。
             # 只认其一时，另一个版本会「扫不到」而不是「报错」——
             # 而 `assert enqueued` 那种存在性断言只在**完全**扫不到时才响。
             if isinstance(first, ast.Name) and first.id not in param_names:
-                names.add(first.id)
+                constants = _task_name_constants()
+                if first.id in constants and first.id in _imported_task_constants(path):
+                    names.add(constants[first.id])
+                else:
+                    names.add(first.id)
             elif isinstance(first, ast.Constant) and isinstance(first.value, str):
                 names.add(first.value)
     return names
@@ -159,6 +206,67 @@ def test_enqueued_functions_are_all_registered_in_the_worker():
         f"且超时提示会说「文件可能仍在后台生成」，那是**假的**，"
         f"会把人引去查 Redis 健康度（而 Redis 是好的）。"
     )
+
+
+def test_task_name_constants_are_all_registered_in_the_worker():
+    """⚠️ 「入队前就炸」的 fail-fast 语义 —— **由本条接管**。
+
+    批 A3-2 之前，那三处入队点各自带一行
+
+    ```python
+    from app.workers.xxx import yyy_task  # noqa: F401
+    ```
+
+    目的就是「函数不存在就在**入队前**炸，而不是静默」⇒ ⇒ ⇒ 但它让
+    `api`/`services` **依赖了 `workers`**（方向反了）⇒ ⇒ ⇒ 分层守卫必红。
+
+    ⇒ ⇒ ⇒ 任务名搬到 `app/core/task_names.py`（零依赖的叶子模块）⇒
+    ⇒ ⇒ 语义由本条**在测试期**接管：每个常量值必须 ∈ worker 注册的
+    ⇒ ⇒ ⇒ 各函数 `__name__` ⇒ ⇒ ⇒ 少注册一个 ⇒ ⇒ ⇒ **这里立刻红**。
+    """
+    from app.core import task_names
+    from app.workers.worker import WorkerSettings
+
+    registered = {f.__name__ for f in WorkerSettings.functions}
+    constants = {k: v for k, v in vars(task_names).items()
+                 if not k.startswith("_") and isinstance(v, str)}
+
+    assert constants, (
+        "没从 `app.core.task_names` 读到任何常量 —— "
+        "要么模块被挪走/改名，要么常量被改成了非字面量 ⇒ "
+        "本条会**空过**（空过的断言长得和通过一模一样）")
+
+    missing = {k: v for k, v in constants.items() if v not in registered}
+    assert not missing, (
+        f"这些任务名在 `app/core/task_names.py` 里定义了，"
+        f"但 worker 没注册对应函数：{missing}\n"
+        f"worker 注册的是：{sorted(registered)}\n"
+        f"症状：入队成功 → API 返 202 + task_id → worker 找不到函数 → "
+        f"job failed → 轮询永远 RUNNING 直到超时。")
+
+
+def test_task_names_module_stays_a_leaf():
+    """⚠️ `app/core/task_names.py` **不得 import 任何 `app.*`**。
+
+    它是 `core` 层的叶子模块 ⇒ ⇒ ⇒ 任何层（`api`/`services`/`workers`）
+    都能引它 ⇒ ⇒ ⇒ 一旦它引了 `app.workers` ⇒ ⇒ ⇒ 「api 不依赖 workers」
+    ⇒ ⇒ ⇒ 这条守卫就**白写了**（绕了一圈又回到原处）。
+
+    同理 `app/core/enums.py` 等 `core` 下的常量模块也不得反向依赖。
+    """
+    tree = ast.parse(TASK_NAMES.read_text())
+    offenders: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("app"):
+            offenders.append(f"from {node.module} import …")
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.startswith("app"):
+                    offenders.append(f"import {alias.name}")
+    assert not offenders, (
+        f"`app/core/task_names.py` 引了上层模块：{offenders} ⇒ "
+        "⇒ core 就不是叶子层了 ⇒ 「api/services 不依赖 workers」"
+        "这条守卫会被绕回去。")
 
 
 def test_the_scanner_actually_sees_the_known_enqueue_sites():
@@ -264,8 +372,13 @@ def test_cron_jobs_pass_arq_a_ctx_taking_callable(name):
 # job 静静 failed，没有任何一层报错。
 
 
-def _enqueue_calls() -> list[ast.Call]:
-    out: list[ast.Call] = []
+def _enqueue_calls() -> list[tuple[Path, ast.Call]]:
+    """所有入队调用点 —— 连同**所在文件**。
+
+    ⚠️ 带上文件是因为「常量名合法」的判定要看**那个文件有没有真的
+    ⇒ ⇒ ⇒ 从 `app.core.task_names` import 它」⇒ ⇒ ⇒ 单看 AST 节点不够。
+    """
+    out: list[tuple[Path, ast.Call]] = []
     for path in (ARQ_QUEUE, REPORT_API):
         tree = ast.parse(path.read_text())
         for node in ast.walk(tree):
@@ -277,7 +390,7 @@ def _enqueue_calls() -> list[ast.Call]:
                    isinstance(target, ast.Attribute)
                    and target.attr in _ENQUEUE_METHODS)
             if hit:
-                out.append(node)
+                out.append((path, node))
     return out
 
 
@@ -304,15 +417,26 @@ def test_every_enqueue_site_passes_a_function_name_string_not_an_object():
                     inner_lines.add(sub.lineno)
 
     offenders = []
-    for call in _enqueue_calls():
+    constants = _task_name_constants()
+    for path, call in _enqueue_calls():
         if call.lineno in inner_lines:
             continue
         first = call.args[0]
-        if not (isinstance(first, ast.Constant) and isinstance(first.value, str)):
+        ok = isinstance(first, ast.Constant) and isinstance(first.value, str)
+        if not ok and isinstance(first, ast.Name):
+            # ⚠️ **常量名**也算字符串 —— 任务名现在住在
+            # `app/core/task_names.py`（零依赖的叶子模块）⇒ ⇒ ⇒ 入队点引常量
+            # ⇒ ⇒ ⇒ 而 `app.core.task_names` 里那些名字的值**就是字符串**
+            # ⇒ ⇒ ⇒ 运行时传给 arq 的仍是 str ⇒ ⇒ ⇒ 语义不变。
+            # ⚠️ 但必须是**那个文件真的 import 过**的常量 ⇒ ⇒ ⇒ 否则
+            # ⇒ ⇒ 局部变量同名也会被放过 ⇒ ⇒ ⇒ 守卫失真。
+            ok = (first.id in constants
+                  and first.id in _imported_task_constants(path))
+        if not ok:
             label = (first.id if isinstance(first, ast.Name)
                      else type(first).__name__)
             line = getattr(first, "lineno", "?")
-            offenders.append(f"第 {line} 行传了 {label}（应为字符串名字）")
+            offenders.append(f"{path}:{line} 传了 {label}（应为字符串名字）")
     assert not offenders, (
         "这些入队点传的是函数对象而非名字字符串：\n  "
         + "\n  ".join(offenders)

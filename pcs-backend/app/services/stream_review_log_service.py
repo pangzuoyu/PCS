@@ -42,7 +42,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import StateTransition
+from app.core.enums import StateTransition
 from app.models.system import AuditLog
 from app.schemas.stream_review_log import ReviewLogItem
 

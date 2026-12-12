@@ -27,16 +27,17 @@ import uuid
 import pytest
 from sqlalchemy import select
 
-from app.models.calc import ReliefResult
-from app.models.deliverable import Deliverable
-from app.models.enums import (
+from app.core.enums import (
     DeliverableSignStatus,
+    NotificationKind,
     RecordSignStatus9,
     ReliefScenario,
     WorkflowProgressState,
     WorkflowType,
 )
-from app.models.notification import Notification, NotificationKind
+from app.models.calc import ReliefResult
+from app.models.deliverable import Deliverable
+from app.models.notification import Notification
 from app.models.project import Project, UserProject, Workspace
 from app.models.workflow_progress import WorkflowProgress
 from app.services.change_notice_service import (

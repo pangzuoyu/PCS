@@ -23,7 +23,7 @@ async def test_cleanup_expired_removes_past_temporary(db_session):
     import uuid
     from datetime import datetime, timedelta
 
-    from app.models.enums import WorkspaceType
+    from app.core.enums import WorkspaceType
     from app.models.project import Workspace
     from app.services.workspace_service import WorkspaceService
 
@@ -71,7 +71,7 @@ async def test_touch_workspace_via_service(db_session):
     """touch_workspace task 入口（直接调用 service）。"""
     import uuid
 
-    from app.models.enums import WorkspaceType
+    from app.core.enums import WorkspaceType
     from app.models.project import Workspace
     from app.services.workspace_service import WorkspaceService
 

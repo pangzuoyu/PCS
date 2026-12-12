@@ -19,7 +19,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from app.models.enums import StreamPhase
+from app.core.enums import StreamPhase
 from app.services.conflict_types import Conflict, ConflictLevel, ConflictReport
 from app.services.proii_parser import ProiiParseResult
 from app.services.proii_rules import PROII_RULES, ProiiRuleContext
@@ -334,7 +334,7 @@ class ConflictResolver:
     # SIM-V04：相态枚举非法
     # -----------------------------------------------------------------
 
-    # 单一来源：`StreamPhase`（app/models/enums.py）。
+    # 单一来源：`StreamPhase`（app/core/enums.py）。
     # 此前这里是一份独立的字面量集，而 schema 侧是裸 `str` ——
     # 两份定义各改各的。有测试锁住两者一致。
     _VALID_PHASES = frozenset(p.value for p in StreamPhase)

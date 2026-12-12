@@ -20,8 +20,8 @@ SPEC 只写了 `?category=` 一个查询参数 —— 所以**只实现 category
 """
 from __future__ import annotations
 
+from app.core.enums import ConfigStatus
 from app.core.security import create_access_token
-from app.models.enums import ConfigStatus
 
 _ASSETS = [
     ("CATEGORY_3", "饱和液体密度表"),

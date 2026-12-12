@@ -3,7 +3,7 @@
 ## 为什么现在才补（2026-10-19，TODO-042 遗留）
 
 2026-10-19 把这三个字段从裸 `str` 收紧成契约枚举（`StreamPhase` /
-`StreamDataMode` / `StreamSourceType`，见 `app/models/enums.py`）。但**契约
+`StreamDataMode` / `StreamSourceType`，见 `app/core/enums.py`）。但**契约
 比 DB 严**：`streams` 表上只有 `ck_streams_case_type` 一条 CHECK，这三列在
 DB 层仍是自由字符串。于是出现一个不对称的局面：
 
@@ -23,7 +23,7 @@ description 本身就不可信，这是 bug-191 的实测结论：
 | `source_type` | 5 个 | **13 个** | 照它写会砍掉全部 10 个 `*_CALCULATED` 出口流值 |
 | `sign_status` | 4 态 | **9 态**（PG enum `streamsignstatus`） | 照它写会拒掉 5 个合法值 |
 
-⇒ 本迁移的值**直接引用枚举**（`app/models/enums.py` 是唯一来源），
+⇒ 本迁移的值**直接引用枚举**（`app/core/enums.py` 是唯一来源），
 并在迁移模块里断言「ORM 枚举的取值集合 == 这里写进 CHECK 的集合」——
 两处再次漂移时这条迁移自己会红。
 
@@ -64,10 +64,10 @@ _TABLE = "streams"
 def _enum_values() -> dict[str, tuple[str, ...]]:
     """从 ORM 枚举取取值集合 —— 迁移不许硬编码一份。
 
-    硬编码会与 `app/models/enums.py` 形成**第二份定义**，那正是 bug-187~191
+    硬编码会与 `app/core/enums.py` 形成**第二份定义**，那正是 bug-187~191
     这一族问题的根（同一概念两份定义，漂移只是时间问题）。
     """
-    from app.models.enums import StreamDataMode, StreamPhase, StreamSourceType
+    from app.core.enums import StreamDataMode, StreamPhase, StreamSourceType
 
     return {
         "phase": tuple(sorted(p.value for p in StreamPhase)),

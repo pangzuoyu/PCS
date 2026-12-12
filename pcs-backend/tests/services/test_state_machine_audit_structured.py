@@ -21,8 +21,8 @@ from typing import Any
 
 import pytest
 
+from app.core.enums import StateTransition
 from app.models.deliverable import RecordChangeSnapshot
-from app.models.enums import StateTransition
 from app.models.project import Stream
 from app.services.state_machine import StateMachineService
 

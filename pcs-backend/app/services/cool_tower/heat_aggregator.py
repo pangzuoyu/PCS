@@ -25,8 +25,8 @@ from dataclasses import dataclass, field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import RecordSignStatus9
 from app.models.calc import HeatResult
-from app.models.enums import RecordSignStatus9
 from app.services.exceptions import PcsError
 
 

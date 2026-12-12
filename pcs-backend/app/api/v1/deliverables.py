@@ -27,9 +27,9 @@ from app.api.v1._guard import (
     require_formal_project_workspace,
 )
 from app.api.v1.config import _Actor, current_actor, require_roles
+from app.core.enums import DeliverableSignStatus, StateTransition
 from app.db.session import get_db
 from app.models.deliverable import Deliverable
-from app.models.enums import DeliverableSignStatus, StateTransition
 from app.schemas.deliverable import (
     DeliverableListResponse,
     DeliverableResponse,

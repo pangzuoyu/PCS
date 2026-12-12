@@ -24,9 +24,9 @@ import uuid
 import pytest
 from sqlalchemy import select
 
+from app.core.enums import RecordSignStatus9, ReliefScenario
 from app.models.calc import ReliefResult
 from app.models.deliverable import Deliverable
-from app.models.enums import RecordSignStatus9, ReliefScenario
 from app.models.project import Project, Workspace
 from app.services.change_notice_service import (
     ChangeNoticeService,

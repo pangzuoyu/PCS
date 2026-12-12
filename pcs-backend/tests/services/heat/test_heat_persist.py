@@ -154,7 +154,7 @@ async def test_import_htri_heat_result_creates_heat_outlet(db):
     assert outlet.upstream_stream_id == source.stream_id
     assert outlet.upstream_equipment_type == "HEAT"
     # sign_status=DRAFT（calc 入口守卫兜底）
-    from app.models.enums import StreamSignStatus
+    from app.core.enums import StreamSignStatus
 
     assert outlet.sign_status == StreamSignStatus.DRAFT
     # stream_properties_json 含 HEAT_EXCHANGE 元数据

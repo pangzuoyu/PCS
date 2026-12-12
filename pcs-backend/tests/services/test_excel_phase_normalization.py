@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.models.enums import StreamPhase
+from app.core.enums import StreamPhase
 from app.services.excel_parser import (
     _parse_stream_meta,
     parse_excel_file,

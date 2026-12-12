@@ -21,9 +21,9 @@ import pytest_asyncio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.core.enums import StreamSignStatus
 from app.db.base import Base as SA_Base
 from app.models.calc import PumpResult
-from app.models.enums import StreamSignStatus
 from app.models.project import Project, Stream, Workspace
 from app.services.pump.curve_service import PumpCurve, PumpCurvePoint
 from app.services.pump.pump_chain_persist import persist_pump_chain_result

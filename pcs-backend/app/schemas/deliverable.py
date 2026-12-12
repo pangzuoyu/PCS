@@ -16,7 +16,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import DeliverableSignStatus
+from app.core.enums import DeliverableSignStatus
 
 
 class DeliverableResponse(BaseModel):

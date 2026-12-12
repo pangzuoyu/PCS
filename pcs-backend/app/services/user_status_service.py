@@ -62,7 +62,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import UserStatus
+from app.core.enums import UserStatus
 from app.models.project import User
 
 

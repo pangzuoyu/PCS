@@ -17,7 +17,7 @@ import uuid
 
 from pydantic import BaseModel, Field
 
-from app.models.enums import ActualDataStatus, RecordSignStatus9
+from app.core.enums import ActualDataStatus, RecordSignStatus9
 
 # ---------------------------------------------------------------------------
 # Request schemas

@@ -11,7 +11,7 @@
  * 角色门禁用同一条迁移的 `allowed_roles`（SPEC §5.5.1：**前端不得自行推导能力**）。
  *
  * ⚠️ 契约里的 schema 名是 **`StateTransition-Output`** —— 后端 `meta.py` 的
- * `StateTransition` 与 `models/enums.py` 的同名枚举撞名，FastAPI 给前者加了
+ * `StateTransition` 与 `core/enums.py` 的同名枚举撞名，FastAPI 给前者加了
  * `-Output` 后缀。
  */
 import { api } from './client';

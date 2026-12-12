@@ -19,8 +19,8 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import RecordSignStatus9
 from app.models.calc import PipingResult
-from app.models.enums import RecordSignStatus9
 
 pytestmark = pytest.mark.asyncio
 

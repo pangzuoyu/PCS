@@ -30,7 +30,7 @@ from pathlib import Path
 
 import pytest
 
-from app.models.enums import StreamPhase
+from app.core.enums import StreamPhase
 from app.services import excel_parser, import_service
 from app.services.phase_vocab import (
     OUT_OF_VOCABULARY_KNOWN,

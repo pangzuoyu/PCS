@@ -33,8 +33,8 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy import select
 
+from app.core.enums import RecordSignStatus9
 from app.models.calc import CoolingTowerResult, CostEstResult
-from app.models.enums import RecordSignStatus9
 from app.services.calc_lineage import (
     backfill_record_hash,
     compute_record_hash,

@@ -591,7 +591,7 @@ async def _make_project_workspace_stream(
     INSERT 顺序：Workspace（project_id=NULL）→ Project（workspace_id 引用）
     → Workspace.project_id 回填 → CS-STD PipeClass → Stream。
     """
-    from app.models.enums import StreamSignStatus
+    from app.core.enums import StreamSignStatus
     from app.models.project import Project, Stream, Workspace
 
     # 顺序：Workspace（project_id NULL）先 flush → Project.workspace_id 引用
@@ -742,7 +742,7 @@ async def _build_full_project_workspace_stream(
     db, project_id: uuid.UUID, workspace_id: uuid.UUID, source_stream_id: uuid.UUID
 ) -> None:
     """API 测试用：创建完整 Project + Workspace + Stream（CHECKED）。"""
-    from app.models.enums import StreamSignStatus
+    from app.core.enums import StreamSignStatus
     from app.models.project import Project, Stream, Workspace
 
     # 顺序：Workspace 先 flush → Project.workspace_id 引用 → Stream
@@ -893,7 +893,7 @@ async def test_api_calc_chain_stream_draft_403(
     client, db_session, sample_designer_token
 ):
     """源流 sign_status=DRAFT → 403 STREAM_NOT_CHECKED。"""
-    from app.models.enums import StreamSignStatus
+    from app.core.enums import StreamSignStatus
     from app.models.project import Project, Stream, Workspace
 
     project_id = uuid.uuid4()
@@ -1014,8 +1014,8 @@ async def test_api_calc_chain_reads_source_press_as_mpag_gauge(
     ⚠️ 此前**直接当 Pa 用** ⇒ ⇒ ⇒ 2 MPaG 的流被当成 2 Pa ⇒ ⇒ ⇒
     压降算出来的出口压力是**负的**（⇒ ⇒ ⇒ 物理上不可能）。
     """
+    from app.core.enums import StreamSignStatus
     from app.models.calc import PipingResult
-    from app.models.enums import StreamSignStatus
     from app.models.project import Project, Stream, Workspace
 
     project_id = uuid.uuid4()
@@ -1103,7 +1103,7 @@ async def test_api_calc_chain_outlet_stream_press_is_mpag_gauge(
     client, db_session, sample_designer_token
 ):
     """⚠️ **出口流的 `press` 也是 MPaG 表压**（此前直接写了 Pa ⇒ 差 10⁶ 倍）。"""
-    from app.models.enums import StreamSignStatus
+    from app.core.enums import StreamSignStatus
     from app.models.project import Project, Stream, Workspace
 
     project_id = uuid.uuid4()

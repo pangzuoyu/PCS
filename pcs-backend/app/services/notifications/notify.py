@@ -42,10 +42,10 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.notification import NotificationKind
+from app.core.enums import NotificationKind
+from app.schemas.notification import NotificationDetail, NotificationPayload
 from app.services.notification_recipients import resolve_role_recipients
 from app.services.notifications.in_app import InAppChannel
-from app.services.notifications.payload import NotificationDetail, NotificationPayload
 
 
 async def notify(

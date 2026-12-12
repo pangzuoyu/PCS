@@ -14,13 +14,13 @@ import uuid
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import DeliverableSignStatus
 from app.models.deliverable import (
     Deliverable,
     DeliverableRecordBinding,
     DeliverableVersion,
     SignatureMatrix,
 )
-from app.models.enums import DeliverableSignStatus
 
 pytestmark = pytest.mark.asyncio
 

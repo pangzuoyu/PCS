@@ -37,8 +37,9 @@ from urllib.parse import quote
 import pytest
 from sqlalchemy import insert
 
+from app.core.enums import NotificationKind
 from app.core.security import create_access_token
-from app.models.notification import Notification, NotificationKind
+from app.models.notification import Notification
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.slow]
 

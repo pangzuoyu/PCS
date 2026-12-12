@@ -47,6 +47,7 @@ from app.api.v1._guard import (
 )
 from app.api.v1.config import _Actor, current_actor
 from app.core.config import get_settings
+from app.core.task_names import REPORT_TASK
 from app.db.session import get_db
 from app.models.report import ReportFile, ReportStyleRow
 from app.schemas.report import (
@@ -156,8 +157,12 @@ async def generate_report(body: ReportGenerateRequest, db: DbDep, actor: ActorDe
 
     # ⚠️ 传**名字字符串**（同 arq_queue 的理由：worker 用
     # `self.functions[function_name]` 查，键全是 str；传函数对象 →
-    # job silently failed，API 却返 202）。仍 import 以便提前发现函数不存在。
-    from app.workers.report_tasks import generate_report_task  # noqa: F401
+    # job silently failed，API 却返 202）。
+    # ⚠️ 名字来自 `app/core/task_names.py`（**零依赖**的叶子模块）⇒
+    # ⇒ ⇒ **本层不再 import `app.workers`**（worker 在本层**之上**，方向反了）。
+    # ⇒ ⇒ ⇒ 「函数不存在就在入队前炸」由守卫测试接管：
+    # ⇒ ⇒ ⇒ `tests/workers/test_worker_registers_all_enqueued_tasks.py`
+    # ⇒ ⇒ ⇒ 断言每个常量 ∈ `WorkerSettings.functions` 的 `__name__` 集合。
 
     # ⚠️ **task_id 自选，并在入队之前**用它建好 PENDING 行（TODO-063）。
     # 顺序不能反：若先入队再建行，worker 可能抢在前面把行建掉，
@@ -187,7 +192,7 @@ async def generate_report(body: ReportGenerateRequest, db: DbDep, actor: ActorDe
             code="REPORT_QUEUE_UNAVAILABLE", status=503) from e
     try:
         job = await pool.enqueue_job(
-            "generate_report_task",
+            REPORT_TASK,
             report_type=body.report_type,
             project_id=str(body.project_id),
             record_ids=[str(r) for r in body.record_ids],

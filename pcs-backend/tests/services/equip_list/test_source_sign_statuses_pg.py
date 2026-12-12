@@ -34,9 +34,9 @@ from collections.abc import AsyncIterator
 import pytest_asyncio
 from sqlalchemy import delete, update
 
+from app.core.enums import RecordSignStatus9
 from app.db.session import dispose_engines_async, get_async_session_factory
 from app.models.calc import PumpResult
-from app.models.enums import RecordSignStatus9
 from app.models.project import Project, Workspace
 from app.services.equip_list.source_resolver import get_source_sign_statuses
 from tests.lane_guards import pcs_test_only

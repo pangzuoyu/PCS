@@ -40,12 +40,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.acl import REVIEW_ROLES
 from app.core.config import get_settings
-from app.models.notification import NotificationKind
+from app.core.enums import NotificationKind
+from app.core.limits import MAX_ROWS_CEILING  # noqa: F401  —— 再导出（旧路径兼容，见 :111）
 from app.models.project import UserProject
 from app.models.report import ReportDefinition
+from app.schemas.notification import NotificationDetail, NotificationPayload
 from app.services.exceptions import PcsError
 from app.services.notifications.notify import notify
-from app.services.notifications.payload import NotificationDetail, NotificationPayload
 from app.services.report.datasource_registry import (
     DATASOURCES,
     source_supports_project_scope,
@@ -107,7 +108,10 @@ class RejectOutcome:
 # ——超了本该分批处理而不是抛错。两者被写成了同一个参数。
 # 补齐真分批（内存边界、跨批状态、进度上报）是独立工作量，不在 P8。
 # 有测试钉住两者相等，见 `test_every_advertised_max_rows_ceiling_equals_the_engine_limit`。
-MAX_ROWS_CEILING = 10000
+#: ⚠️ `MAX_ROWS_CEILING` 的**真相源**在 `app/core/limits.py`（批 A3-2 · T2-a）
+#: ⇒ ⇒ ⇒ 契约层（`app/schemas/report_builder.py`）不必再引**服务层** ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ `schemas → services` 归零 ⇒ ⇒ ⇒ 本模块再导出它 ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ 旧路径 `definition_service.MAX_ROWS_CEILING` 仍然可用。
 DEFAULT_VERSION = "0.1.0"
 
 

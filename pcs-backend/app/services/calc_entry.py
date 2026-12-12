@@ -24,7 +24,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import StreamSignStatus
+from app.core.enums import StreamSignStatus
 from app.models.project import Stream
 from app.services.exceptions import PcsError
 from app.services.unreliable_stream_guard import UnreliableStreamGuard

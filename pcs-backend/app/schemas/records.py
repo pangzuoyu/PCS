@@ -8,7 +8,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from app.models.enums import RecordSignStatus9, StateTransition
+from app.core.enums import RecordSignStatus9, StateTransition
 
 
 class RecordTransitionRequest(BaseModel):

@@ -21,7 +21,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-from app.models.enums import ConfigStatus
+from app.core.enums import ConfigStatus
 
 
 class PipeClassBase(BaseModel):

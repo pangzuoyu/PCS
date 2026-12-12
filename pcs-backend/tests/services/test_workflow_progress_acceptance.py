@@ -31,7 +31,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import WorkflowProgressState, WorkflowType
+from app.core.enums import WorkflowProgressState, WorkflowType
 from app.models.workflow_progress import WorkflowProgress
 from app.services.workflow_progress_writer import record_step
 

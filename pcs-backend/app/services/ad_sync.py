@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import AuditAction, UserStatus
+from app.core.enums import AuditAction, UserStatus
 from app.models.project import User
 from app.services.ldap_client import DirectoryUser, enumerate_users, resolve_role
 from app.services.token_issuer import derive_user_id

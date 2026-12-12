@@ -22,6 +22,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import DeliverableSignStatus
 from app.models.config_domain import NumberingTemplate
 from app.models.deliverable import (
     Deliverable,
@@ -29,7 +30,6 @@ from app.models.deliverable import (
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
-from app.models.enums import DeliverableSignStatus
 from app.models.project import Project, Workspace
 
 pytestmark = pytest.mark.asyncio

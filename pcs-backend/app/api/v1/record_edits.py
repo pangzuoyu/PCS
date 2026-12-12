@@ -31,8 +31,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.api.v1.records_actions import load_record
+from app.core.enums import AuditAction
 from app.db.session import get_db
-from app.models.enums import AuditAction
 from app.models.system import AuditLog
 from app.schemas.record_edits import RecordEditItem, RecordEditsResponse
 

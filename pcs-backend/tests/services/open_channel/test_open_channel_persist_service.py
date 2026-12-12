@@ -25,9 +25,9 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[3]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
+from app.core.enums import RecordSignStatus9  # noqa: E402
 from app.db.session import dispose_engines_async  # noqa: E402
 from app.models.calc import OpenChannelResult  # noqa: E402
-from app.models.enums import RecordSignStatus9  # noqa: E402
 from app.services.open_channel import (  # noqa: E402
     OpenChannelPersistInputError,
     create_open_channel_result_direct,
@@ -494,9 +494,9 @@ async def test_save_open_channel_result_g07_real_pcs_test() -> None:
     """
     from sqlalchemy import delete, select
 
+    from app.core.enums import WorkspaceType
     from app.db.session import get_async_session_factory
     from app.models.calc import OpenChannelResult
-    from app.models.enums import WorkspaceType
     from app.models.project import Project, Workspace
 
     await dispose_engines_async()

@@ -34,7 +34,7 @@ from typing import Literal
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import StreamSignStatus
+from app.core.enums import StreamSignStatus
 from app.models.project import Stream
 from app.services.atmosphere import row_atmosphere_pa
 from app.services.exceptions import PcsError

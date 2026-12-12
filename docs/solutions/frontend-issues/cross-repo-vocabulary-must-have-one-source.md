@@ -40,7 +40,7 @@ tags:
 
 ① **词表落成一个 JSON**（`pcs-frontend/src/constants/equipmentStatus.json`）
    ⇒ ⇒ ⇒ 前端**不再手抄**；
-② **真相源仍在后端**（`app/models/enums.py::EquipmentStatus`）⇒ ⇒ ⇒ 前端 JSON 是
+② **真相源仍在后端**（`app/core/enums.py::EquipmentStatus`）⇒ ⇒ ⇒ 前端 JSON 是
    **导出物**，不是第二份真相；
 ③ **跨仓守卫**（`pcs-backend/tests/architecture/test_equipment_status_vocabulary.py`）
    ⇒ ⇒ ⇒ **后端**的测试逐条比对「前端 JSON 的键集合 == 后端枚举的值集合」

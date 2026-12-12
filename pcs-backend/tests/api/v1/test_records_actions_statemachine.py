@@ -24,8 +24,8 @@ import uuid
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import RecordSignStatus9
 from app.models.calc import PipingResult
-from app.models.enums import RecordSignStatus9
 
 pytestmark = pytest.mark.asyncio
 
@@ -254,7 +254,7 @@ class TestApprovalStep:
         """
         from sqlalchemy import select
 
-        from app.models.enums import AuditAction
+        from app.core.enums import AuditAction
         from app.models.system import AuditLog
 
         rec = await self._submitted(
@@ -383,7 +383,7 @@ class TestAbandonChange:
         """审计必须是 `CHANGE_ABANDONED` —— 「放弃过」要能查出来。"""
         from sqlalchemy import select
 
-        from app.models.enums import AuditAction
+        from app.core.enums import AuditAction
         from app.models.system import AuditLog
 
         rec = await _make_record(

@@ -93,7 +93,7 @@ if required_role is not None:
 
 ### ⑤ PCS 没有项目生命周期
 
-`app/models/enums.py:150-160`（`WorkspaceStatus` 的 docstring，ProjectStatus 那句在 `:155`）：
+`app/core/enums.py:181-192`（`WorkspaceStatus` 的 docstring，ProjectStatus 那句在 `:187`）：
 
 > 与 ProjectStatus 5-state 区分: Project 维持仅 ACTIVE default (Issue 2 拆出),
 > **待业务需求驱动落地** ARCHIVED/IN_PROGRESS/CLOSED 等 5-state.

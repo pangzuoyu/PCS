@@ -32,6 +32,12 @@ from typing import Any
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import (
+    AuditAction,
+    DeliverableSignStatus,
+    WorkflowProgressState,
+    WorkflowType,
+)
 from app.core.errors import PcsError
 from app.db.locking import apply_row_lock
 from app.models.config_domain import NumberingTemplate
@@ -43,21 +49,15 @@ from app.models.deliverable import (
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
-from app.models.enums import (
-    AuditAction,
-    DeliverableSignStatus,
-    WorkflowProgressState,
-    WorkflowType,
-)
 from app.models.project import Project
 from app.models.system import AuditLog
 from app.models.workflow_progress import WorkflowProgress
 from app.schemas.deliverable_progress import WorkflowProgressSection
+from app.schemas.notification import NotificationPayload
 from app.schemas.workflow_progress import WorkflowProgressItemResponse
 from app.services import revision_sequence
 from app.services.audit_service import AuditService
 from app.services.notifications.notify import publish
-from app.services.notifications.payload import NotificationPayload
 from app.services.numbering_service import NumberingService
 from app.services.secondary_auth import verify_secondary_auth
 from app.services.signature_matrix_service import SignatureMatrixService
@@ -1445,9 +1445,9 @@ class DeliverableService:
         ⚠️ **只写不推、不提交**：本方法在业务变更的**同一个事务**里写通知行，
         由调用方一次提交，然后才推送。详见 `notify.notify` 的 docstring。
         """
-        from app.models.notification import NotificationKind
+        from app.core.enums import NotificationKind
+        from app.schemas.notification import NotificationDetail
         from app.services.notifications.notify import notify, notify_role
-        from app.services.notifications.payload import NotificationDetail
 
         detail = NotificationDetail(
             project_id=deliverable.project_id,
@@ -1764,9 +1764,9 @@ class DeliverableService:
 
         ⚠️ **只写不推、不提交**（同 `_notify_sign_outcome`）。
         """
-        from app.models.notification import NotificationKind
+        from app.core.enums import NotificationKind
+        from app.schemas.notification import NotificationDetail
         from app.services.notifications.notify import notify
-        from app.services.notifications.payload import NotificationDetail
 
         if version.created_by is None:
             return []

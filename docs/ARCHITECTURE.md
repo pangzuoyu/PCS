@@ -154,7 +154,7 @@ sequenceDiagram
     A->>D: 写签署行 + 审计
 ```
 
-- **记录层 9 态**（`app/models/enums.py::RecordSignStatus9`）：
+- **记录层 9 态**（`app/core/enums.py::RecordSignStatus9`）：
   `DRAFT` · `IN_APPROVAL` · `CHECKED` · `CHECK_REJECTED` · `STALE` ·
   `CHANGE_PENDING` · `CHANGED` · `REVERSAL_PENDING` · `OBSOLETE`。
 - **配置层 5 态**：`DRAFT` · `PENDING` · `APPROVED` · `PUBLISHED` · `OBSOLETE`。

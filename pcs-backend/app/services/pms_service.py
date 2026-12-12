@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import RecordSignStatus9
+from app.core.enums import RecordSignStatus9
 from app.models.pms import PmsItem
 from app.models.project import Project
 from app.schemas.pms import PmsItemCreate, PmsItemUpdate

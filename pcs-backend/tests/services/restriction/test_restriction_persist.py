@@ -165,7 +165,7 @@ async def test_create_outlet_stream_isoenthalpic(
     关键区别于 CV：control_valve 是 FRICTION_PRESSURE_DROP，限制装置是
     ISOENTHALPIC（等熵焓降；SPEC §3.2.2 line 192 + ADR-0022 V1.0）。
     """
-    from app.models.enums import StreamSignStatus
+    from app.core.enums import StreamSignStatus
 
     req = _base_request(project_id, workspace_id)
     await RestrictionService.persist_calculate(

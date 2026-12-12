@@ -30,8 +30,8 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import DesignStage
 from app.models.calc import RestrictionResult
-from app.models.enums import DesignStage
 from app.services.calc_lineage import compute_record_hash
 from app.services.outlet_stream import create_outlet_stream
 from app.services.restriction.restriction_engine import RestrictionEngine

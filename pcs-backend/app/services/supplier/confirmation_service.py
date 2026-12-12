@@ -11,7 +11,7 @@
    `can_confirm`，它已把「不可判」也算作阻断（fail-closed）。
 2. **实际数据不参与设备记录门禁哈希**（§3.2.4(5)）—— 本模块**不碰**
    `sign_status` / `record_hash`。实际数据的确认门禁是 `actual_data_status`，
-   与记录签审 9 态互不替代（见 `app/models/enums.py` EquipmentStatus 文档）。
+   与记录签审 9 态互不替代（见 `app/core/enums.py` EquipmentStatus 文档）。
 3. **已确认的实际数据修改需校核人退回**（§3.2.4(5)）—— 门禁在
    `actual_data_service.record_actual_data`，本模块提供 `reject_check` 解锁。
 
@@ -27,8 +27,8 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import ActualDataStatus
 from app.core.errors import PcsError
-from app.models.enums import ActualDataStatus
 from app.services.events import derive_event_id, emit_event
 from app.services.supplier.deviation_report import build_report, can_confirm
 

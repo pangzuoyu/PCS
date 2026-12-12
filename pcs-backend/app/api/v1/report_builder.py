@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.acl import REVIEW_ROLES
+from app.core.limits import MAX_ROWS_CEILING
 from app.db.session import get_db
 from app.models.report import ReportExecutionLog
 from app.schemas.report_builder import (
@@ -46,7 +47,6 @@ from app.services.report import watermark
 from app.services.report.datasource_registry import DATASOURCES, JOINS
 from app.services.report.definition_service import (
     DEFINITION_STATUSES,
-    MAX_ROWS_CEILING,
     DefinitionService,
 )
 from app.services.user_project_service import require_project_access_or_404

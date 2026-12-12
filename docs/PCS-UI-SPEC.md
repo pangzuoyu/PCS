@@ -2837,7 +2837,7 @@ None（无 TOE 折算，纯 utility 计数）」。这与炼化强制国标 **GB
 | 工艺气体 / 氮气 / 仪表空气 | 无 CONFIG 系数接线 | 新增 `utility_gas_media` 子表，按 `gas_medium` 分桶查 `ConfigEnergyConversionFactor` |
 | 低温热 | `_compute_totals` 硬编码错误系数 0.0341（偏离 +184.2% 且量纲错） | 新增 `utility_low_temp_heat` 子表（GJ），系数 0.012 kg标油/MJ 走 CONFIG 查表 + fail-closed |
 
-`gas_medium` → CONFIG 行映射（见 `app/models/enums.py::GasMedium`）：
+`gas_medium` → CONFIG 行映射（见 `app/core/enums.py::GasMedium`）：
 
 | gas_medium | CONFIG energy_type | sub_type | kg标油/Nm³ |
 |---|---|---|---|
@@ -2893,7 +2893,7 @@ None（无 TOE 折算，纯 utility 计数）」。这与炼化强制国标 **GB
    在 `user_projects` 端点响应里显示，但 `check_user_project_access(required_role=...)`
    的比对分支**全仓 4 个调用点没有一个传它** ⇒ 签署链路**根本不读**项目内角色。
 3. **「项目开始前」没有可挂靠的时点**。`ProjectStatus` 5-state 被刻意拆出
-   （`app/models/enums.py:148-160`「待业务需求驱动落地」），`projects.status`
+   （`app/core/enums.py:181-192`「待业务需求驱动落地」），`projects.status`
    只有 `ACTIVE` 默认，且**全仓没有项目创建端点**。
 
 另有一处**词表漂移**（ADR-0050 背景 §①）：`current_actor._ALLOWED_ROLES`（含 `VIEWER`）、

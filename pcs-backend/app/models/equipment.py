@@ -28,8 +28,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
+from app.core.enums import ActualDataStatus, CalcStatus, EquipmentStatus
 from app.db.base import Base
-from app.models.enums import ActualDataStatus, CalcStatus, EquipmentStatus
 from app.models.mixins import TaggedRecordMixin, TimestampMixin
 
 

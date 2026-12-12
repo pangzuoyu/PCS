@@ -260,11 +260,28 @@
 
 ---
 
+## A3-2 落地实况（2026-12-12 · 与计划的偏离）
+
+| 计划写的 | 实际做的 | 为什么 |
+|---|---|---|
+| T2-a：`services/notifications/payload.py` → **`schemas/notifications.py`** | → **`schemas/notification.py`**（**合并进已有的同名单数文件**）| 仓里**已有** `app/schemas/notification.py` ⇒ ⇒ ⇒ 再建一个 `notifications.py` ⇒ ⇒ ⇒ 两个近似模块名 ⇒ ⇒ ⇒ 迟早 import 错 |
+| T2-b：枚举搬到 `core/enums.py` | 同上，**外加** `NotificationKind`（原住 `models/notification.py`）也搬进 `core/enums.py` | `NotificationPayload` 下沉 `schemas` 后要引 `NotificationKind` ⇒ ⇒ ⇒ 若它留在 `models` ⇒ ⇒ ⇒ **`schemas → models` 边又出现** ⇒ ⇒ ⇒ 守卫刚禁掉又长回来 ⇒ ⇒ ⇒ 一起下沉（`StrEnum` ⇒ `str(kind)` 仍是 `"SIGN_COMPLETED"`）|
+| T4-a 在 A3-3 | **T4-a 提前到 A3-2** | 七层守卫一旦禁 `api`/`services` → `workers` ⇒ ⇒ ⇒ 那 **3 处 `# noqa: F401`** 立刻红 ⇒ ⇒ ⇒ 「守卫第一天就绿」要求 T4-a 与 T2-c 同批 ⇒ ⇒ ⇒ 提前 |
+| （计划未提）| **补 `app/core/__init__.py`** | `gen_module_dependencies.py::_layers()` 按「有 `__init__.py`」判层 ⇒ ⇒ ⇒ `core` **整层从模块依赖图里消失** ⇒ ⇒ ⇒ SPEC §3.2.6 的交付物漏了最底层 |
+| T2-c：守卫扩七层 | 同上，**外加** `_ALLOWED_CORE_CROSS_LAYER` **保留** `{services, db}` | `core/errors.py` 的破循环懒导入**不动**（A3-3 才清）⇒ ⇒ ⇒ 例外清单**逐条带原因**（延续 A2 段二的教训）|
+
+⇒ ⇒ ⇒ **实测边数**：`schemas→services` 5→**0** · `schemas→models` 8→**0** · `api→workers` 3→**0** ·
+`services→workers` 3→**0** · `workers→api` 0 ⇒ ⇒ ⇒ **五条是真禁**（不是 allowlist 撑着）⇒ ⇒ ⇒
+剩余例外只有 `core→services`(4) / `core→db`(2) ⇒ ⇒ ⇒ **A3-3 清零**。
+
+---
+
 ## 尚未解决
 
 1. **workspace 候选不含别人拥有的 PERSONAL / TEMPORARY** —— 刻意口径（别人的个人暂存区）⇒ 明确登记，不是缺陷
 2. **`ProjectOut` 加 `workspace_id` 是契约变更** —— 本批滚 baseline + 前端类型重生成 ⇒ 消费方（其它服务）需跟进
-3. **任务名常量与 worker 函数名是两处** —— 靠**守卫测试**同步（不是运行期）⇒ 改名要同时改两处
+3. ~~**任务名常量与 worker 函数名是两处**~~ —— **A3-2 已落地**：任务名在 `app/core/task_names.py`（零依赖）⇒ ⇒ ⇒ worker 侧改名 ⇒ ⇒ ⇒ **守卫测试**（`test_task_name_constants_are_all_registered_in_the_worker`）红 ⇒ ⇒ ⇒ 不是运行期才发现
 4. **workspace 切换只影响「订阅了 workspaceId 的组件」** —— 其它页面不重取（口径：只重取用到它的）⇒ 逐页核
-5. **enums 全量迁移是大 diff**（`app/` 86 文件 + tests/scripts）⇒ 风险在机械替换 ⇒ 靠守卫 + 四车道兜底
-6. **批 S2l / S2m / T1 / A1 / A2 仍未 push**（`origin/main` = `84a1d41d`）⇒ 需另行授权
+5. ~~**enums 全量迁移是大 diff**~~ —— **A3-2 已落地**（`app/models/enums.py` 已删 ⇒ 残留 import = ImportError）⇒ ⇒ ⇒ 风险已由四车道 + 守卫兜住
+6. **批 S2l / S2m / T1 / A1 / A2 / A3-1 / A3-2 仍未 push**（`origin/main` = `84a1d41d`）⇒ 需另行授权
+7. **`core → services` / `core → db` 仍是 allowlist 例外**（6 处）—— 属 **A3-3**（core 清零 + 删 allowlist + 行为回归）⇒ ⇒ ⇒ 本批**不动**（动了就要动审计 / 限流的行为）

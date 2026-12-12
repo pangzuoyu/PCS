@@ -423,8 +423,8 @@ async def test_track_with_source_ref(db_session):
 
 async def test_p4_flash_full_path(db_session):
     """FLASH 模块接入：装饰器自动落血缘 + 状态机走 DRAFT→CHECKED。"""
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.models.calc import FlareSystemResult
-    from app.models.enums import RecordSignStatus9, StateTransition
     from app.services.lineage import LineageTracker, lineage
     from app.services.state_machine import StateMachineService
 
@@ -517,7 +517,7 @@ async def _assert_p4_full_path(
     mutate,
 ):
     """P4 三模块共用的全路径断言（PUMP / PIPE / PIPE_NET 形状一致）。"""
-    from app.models.enums import RecordSignStatus9, StateTransition
+    from app.core.enums import RecordSignStatus9, StateTransition
     from app.models.system import AuditLog
     from app.services.lineage import LineageTracker, lineage
     from app.services.state_machine import StateMachineService

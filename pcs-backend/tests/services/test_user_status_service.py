@@ -32,7 +32,7 @@ from pathlib import Path
 
 import pytest
 
-from app.models.enums import UserStatus
+from app.core.enums import UserStatus
 
 APP_DIR = Path(__file__).resolve().parents[2] / "app"
 

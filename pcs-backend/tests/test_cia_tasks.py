@@ -58,7 +58,7 @@ async def _flush_full(session, *objs):
 
 async def test_incremental_runs_scan_and_commits(db_session):
     """incremental 任务：调用 scan_stale + commit。"""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.lineage import LineageTracker
     from app.workers.cia_tasks import scan_stale_incremental
 

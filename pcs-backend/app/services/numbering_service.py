@@ -18,9 +18,9 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import AuditAction
 from app.db.locking import apply_row_lock
 from app.models.config_domain import DocNoSequence, NumberingTemplate
-from app.models.enums import AuditAction
 from app.services.audit_service import AuditService
 
 

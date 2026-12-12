@@ -59,7 +59,7 @@ from sqlalchemy import select  # noqa: E402
 from app.db.session import get_async_session_factory  # noqa: E402
 from app.models.config_domain import PipeClass, ProjectTemplate  # noqa: E402
 from app.models.deliverable import SignatureMatrix  # noqa: E402
-from app.models.enums import ProjectTemplateStatus  # noqa: E402
+from app.core.enums import ProjectTemplateStatus  # noqa: E402
 from app.models.pipe_code_template import PipeCodeTemplate  # noqa: E402
 from app.models.project import Workspace  # noqa: E402
 from app.models.project_template_pipe_class import ProjectTemplatePipeClass  # noqa: E402

@@ -8375,3 +8375,31 @@ PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导�
 
 **归属**：独立小批（一处删除 + 一处文案）。
 
+## TODO-234: `app/db` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 🟢
+
+**证据**（2026-12-06 · TODO-119 收口时实测）：
+
+- `tests/architecture/test_imports.py:19` ⇒ `LAYERS = ("api", "services", "models", "core")`
+  ⇒ ⇒ ⇒ **`app/db` 不在受管层里**；
+- ⇒ ⇒ ⇒ `app/db/*` 可以 import 任何东西 ⇒ ⇒ ⇒ ⇒ 包括 `core`（合法）
+  **与 `api`/`services`（也合法，但不受管）**；
+- ⚠️ 本批新增 `app/db/locking.py`（零 `app.*` import ⇒ 本身没问题）
+  ⇒ ⇒ ⇒ 但**机制**上「`app/db` 是不受管区」这件事**一直存在**。
+
+**建议**：把 `db` 加进 `LAYERS`（`db → core` 合法 · `core → db` 禁止）
+⇒ ⇒ ⇒ ⇒ 需要先核 `app/db/session.py` 现有的 import 面（它已经 import `core`）
+⇒ ⇒ ⇒ ⚠️ 别一次性加太多层 ⇒ ⇒ ⇒ ⇒ 先加 `db` 一层即可。
+
+⚠️ **2026-12-12 复核 —— `db` 已进 `LAYERS`（批 A2 段二 · T6）**：
+- `LAYERS = ("api", "services", "models", "db", "core")` ⇒ ⇒ ⇒ 新增
+  `test_db_does_not_import_upper_layers`（`db` 只许依赖 `core`）⇒ ⇒ ⇒
+  实测 `app/db` 4 个文件只 import `app.core` ⇒ ⇒ ⇒ 今天满足；
+- ⚠️ **原建议里的「`core → db` 禁止」是错的** ⇒ ⇒ ⇒ `core/errors.py` 在
+  **函数体内**懒导入 `app.db.session`（建会话以回滚 / 关闭）⇒ ⇒ ⇒
+  **`core ↔ db` 是真双向依赖** ⇒ ⇒ ⇒ 禁掉它 = 要么改坏破循环手法、要么复制
+  `PcsError` ⇒ ⇒ ⇒ 处置是**显式 allowlist**（`_ALLOWED_CORE_CROSS_LAYER`
+  含 `db`）+ 写明原因（与既有的 `core → services` 同一口径）
+  ⇒ ⇒ ⇒ 见 `docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md`；
+- ⇒ ⇒ ⇒ **`schemas` / `workers` 仍不在 `LAYERS`**（本批只加 `db` 一层）
+  ⇒ ⇒ ⇒ **本条保留**（🟢 → 🟡）。
+

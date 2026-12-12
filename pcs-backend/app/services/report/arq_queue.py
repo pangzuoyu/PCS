@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import logging
 
+from app.core.task_names import REPORT_BUILDER_TASK
+
 logger = logging.getLogger(__name__)
 
 
@@ -80,8 +82,11 @@ async def enqueue_definition_execution(*, def_id: str, project_id: str,
     # 传函数对象：入队成功、API 返 202，然后
     # `worker: job <id>, function <function ... at 0x…> not found` → job failed，
     # 全链路无一处报错，轮询只会一直 RUNNING 到超时。
-    # 仍 import 一下：让「函数不存在」在**入队前**就炸，而不是静默。
-    from app.workers.report_builder_tasks import execute_definition_task  # noqa: F401
+    # ⚠️ 名字来自 `app/core/task_names.py`（**零依赖**的叶子模块）⇒
+    # ⇒ ⇒ **services 不再 import `app.workers`**（worker 在 services **之上**，
+    # ⇒ ⇒ ⇒ 方向反了）⇒ ⇒ ⇒ 「函数不存在就在入队前炸」由守卫测试接管：
+    # ⇒ ⇒ ⇒ `tests/workers/test_worker_registers_all_enqueued_tasks.py`
+    # ⇒ ⇒ ⇒ 断言每个常量 ∈ `WorkerSettings.functions` 的 `__name__` 集合。
 
     # ⚠️ **不要**在这里设重试次数 —— 两处都试过且都不对：
     #   1. `max_tries=3`：`enqueue_job` 没有这个形参，未识别的 kwargs 会被
@@ -92,7 +97,7 @@ async def enqueue_definition_execution(*, def_id: str, project_id: str,
     # （`worker.py:549`：`self.max_tries if function.max_tries is None`）。
     extra = {"_job_id": job_id} if job_id else {}
     return await _enqueue(
-        "execute_definition_task",
+        REPORT_BUILDER_TASK,
         def_id=def_id, project_id=project_id, user_id=user_id,
         filters=filters, max_rows=max_rows, output_format=output_format,
         # ⚠️ **roles 要进任务体** —— 任务里那道 scope 授权判定要判

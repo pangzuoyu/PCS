@@ -21,7 +21,7 @@ import uuid
 
 import pytest
 
-from app.models.enums import RecordSignStatus9
+from app.core.enums import RecordSignStatus9
 from app.models.equipment import EquipmentList
 from app.models.system import DataLineage
 

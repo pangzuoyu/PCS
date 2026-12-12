@@ -324,7 +324,7 @@ def prepare_stream(*, status: str = "CHECKED", with_state_point: bool = False) -
     状态点**没有** `project_id` / `workspace_id` 列（bug-067）⇒ ⇒ ⇒
     它的项目归属只能**经物流**解析 ⇒ ⇒ ⇒ 必须与物流**一起**造。
     """
-    from app.models.enums import StreamSignStatus
+    from app.core.enums import StreamSignStatus
     from app.schemas.stream import StreamCreate
     from app.services.stream_service import StreamService
 

@@ -18,7 +18,8 @@ ADR-0049 §① 的 DTO 声明的是 `kind: str`。若 DB 侧再开一个 PG enum
 「Python 侧有哪些 kind」与「DB 允许哪些 kind」就成了两份必须同步维护的清单 ——
 本仓已经为 `RECORD_TYPE_REGISTRY` 的同类问题付过代价（TODO-058 裁决：
 注册表是表枚举，能力是从 `RecordMixin` 推导的谓词，**不给同一件事建两份人工清单**）。
-⇒ 单一来源是 `NotificationKind`，DB 列放宽为 String，新增 kind 不需要迁移。
+⇒ 单一来源是 `NotificationKind`（住在 `app/core/enums.py` —— 枚举**不是** ORM，
+不该住在 `models` 层），DB 列放宽为 String，新增 kind 不需要迁移。
 
 ## 写侧纪律
 
@@ -35,7 +36,6 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from enum import StrEnum
 
 from sqlalchemy import DateTime, ForeignKey, Index, String, Text, Uuid, text
 from sqlalchemy.dialects.postgresql import JSONB
@@ -43,20 +43,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 from app.models.mixins import TimestampMixin
-
-
-class NotificationKind(StrEnum):
-    """通知种类 —— 本仓**唯一**的 kind 清单。
-
-    四个成员对应用户 2026-10-20 裁决的最小接线集合。
-    新增触发源前先回 ADR-0049 补记：这张表是裁决过的边界，
-    「顺手再加一个」会让通知流退化成无人设计的杂烩。
-    """
-
-    SIGN_COMPLETED = "SIGN_COMPLETED"
-    STEP_RETURNED = "STEP_RETURNED"
-    PROXY_RECORDED = "PROXY_RECORDED"
-    CHANGE_NOTICE_APPROVED = "CHANGE_NOTICE_APPROVED"
 
 
 class Notification(TimestampMixin, Base):
@@ -96,7 +82,7 @@ class Notification(TimestampMixin, Base):
     kind: Mapped[str] = mapped_column(
         String(40),
         nullable=False,
-        comment="NotificationKind 枚举之一；本仓唯一清单在 app/models/notification.py。"
+        comment="NotificationKind 枚举之一；本仓唯一清单在 app/core/enums.py。"
         "无读路径按 kind 过滤 ⇒ 不建索引",
     )
     title: Mapped[str] = mapped_column(String(200), nullable=False, comment="铃铛上的一行标题")

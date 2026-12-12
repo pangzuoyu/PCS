@@ -49,6 +49,7 @@ from sqlalchemy import update
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import DeliverableSignStatus
 from app.core.errors import PcsError
 from app.models.deliverable import (
     Deliverable,
@@ -56,7 +57,6 @@ from app.models.deliverable import (
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
-from app.models.enums import DeliverableSignStatus
 from app.services import deliverable_service
 from app.services.deliverable_service import DeliverableService
 

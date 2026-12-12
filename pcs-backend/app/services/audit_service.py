@@ -19,7 +19,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import AuditAction
+from app.core.enums import AuditAction
 from app.models.system import AuditLog
 
 

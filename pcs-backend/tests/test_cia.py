@@ -86,7 +86,7 @@ async def test_scan_no_records_returns_zero(db_session):
 
 async def test_scan_no_lineage_returns_zero(db_session):
     """记录存在但无血缘：scan 应跳过（无法比对）。"""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.cia_engine import CIAEngine
 
     pipe = _make_pipe()
@@ -99,7 +99,7 @@ async def test_scan_no_lineage_returns_zero(db_session):
 
 async def test_scan_marks_stale_on_hash_mismatch(db_session):
     """血缘 hash 与当前 hash 不一致 → MARK_STALE。"""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.cia_engine import CIAEngine
     from app.services.lineage import LineageTracker
 
@@ -137,8 +137,8 @@ async def test_scan_does_not_commit_partial_transition_on_failure(db_session, mo
     本次 diff 之前，被吞掉的调用在抛错前不写任何东西，吞掉是无害的；把它改走
     `emit_event`（会插入 claim 并让 FSM 在 `:348` flush）才让半写变得可达。
     """
+    from app.core.enums import RecordSignStatus9
     from app.models.calc import PipingResult
-    from app.models.enums import RecordSignStatus9
     from app.services.cia_engine import CIAEngine
     from app.services.lineage import LineageTracker
 
@@ -190,7 +190,7 @@ async def test_scan_does_not_commit_partial_transition_on_failure(db_session, mo
 
 async def test_scan_no_mismatch_no_mark(db_session):
     """hash 一致时不标记。"""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.cia_engine import CIAEngine
     from app.services.lineage import LineageTracker, _compute_hash
 
@@ -214,7 +214,7 @@ async def test_scan_no_mismatch_no_mark(db_session):
 
 async def test_scan_project_id_filter(db_session):
     """scan_stale(project_id=...) 应只扫指定 project。"""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.cia_engine import CIAEngine
     from app.services.lineage import LineageTracker
 
@@ -238,7 +238,7 @@ async def test_scan_project_id_filter(db_session):
 
 async def test_scan_skips_non_tracked_states(db_session):
     """DRAFT/STALE 状态不参与扫描。"""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.cia_engine import CIAEngine
     from app.services.lineage import LineageTracker
 
@@ -272,7 +272,7 @@ async def test_propagate_no_lineage_returns_zero(db_session):
 
 async def test_propagate_marks_downstream_stale(db_session):
     """下游 record 被标 STALE。"""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.cia_engine import CIAEngine
     from app.services.lineage import LineageTracker
 
@@ -300,7 +300,7 @@ async def test_propagate_marks_downstream_stale(db_session):
 
 async def test_propagate_dedup(db_session):
     """同一 record 被多条 parent 引用时只标一次。"""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.cia_engine import CIAEngine
     from app.services.lineage import LineageTracker
 
@@ -393,7 +393,7 @@ async def test_propagate_to_equipment_other_type_returns_zero(db_session):
 
 async def test_propagate_to_equipment_scan_attempts_3_marks_need_recalc(db_session):
     """scan_attempts >= 3：actual_data_status=NEED_RECALC + audit_logs 写 CIA_NOTIFIED。"""
-    from app.models.enums import ActualDataStatus, AuditAction
+    from app.core.enums import ActualDataStatus, AuditAction
     from app.services.cia_engine import CIAEngine
 
     pipe = _make_pipe()
@@ -439,7 +439,7 @@ async def test_propagate_to_equipment_scan_attempts_below_3_no_need_recalc(db_se
     """scan_attempts < 3：状态机 MARK_STALE，不写 NEED_RECALC、不写 CIA_NOTIFIED 审计。"""
     from sqlalchemy import select
 
-    from app.models.enums import ActualDataStatus, AuditAction, RecordSignStatus9
+    from app.core.enums import ActualDataStatus, AuditAction, RecordSignStatus9
     from app.models.system import AuditLog
     from app.services.cia_engine import CIAEngine
 
@@ -516,7 +516,7 @@ async def test_load_record_missing(db_session):
 
 async def test_mark_stale_then_propagate_returns_counts(db_session):
     """高层函数返回 propagate + equipment 计数。"""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.cia_engine import mark_stale_then_propagate
     from app.services.lineage import LineageTracker
 
@@ -549,7 +549,7 @@ async def test_mark_stale_then_propagate_returns_counts(db_session):
 
 async def test_scan_handles_state_machine_rejection(db_session):
     """MARK_STALE 被状态机拒绝时，scan 不应崩溃。"""
-    from app.models.enums import RecordSignStatus9
+    from app.core.enums import RecordSignStatus9
     from app.services.cia_engine import CIAEngine
     from app.services.lineage import LineageTracker
 

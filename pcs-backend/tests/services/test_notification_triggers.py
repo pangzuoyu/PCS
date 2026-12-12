@@ -22,7 +22,8 @@ import uuid
 import pytest
 from sqlalchemy import select
 
-from app.models.notification import Notification, NotificationKind
+from app.core.enums import NotificationKind
+from app.models.notification import Notification
 from app.models.project import UserProject
 from app.services.notification_recipients import resolve_role_recipients
 

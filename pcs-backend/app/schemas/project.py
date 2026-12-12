@@ -18,7 +18,7 @@ import uuid
 
 from pydantic import BaseModel, Field
 
-from app.models.enums import ProductCategory, ProjectStatus, UnitSystem
+from app.core.enums import ProductCategory, ProjectStatus, UnitSystem
 
 
 class ProjectOut(BaseModel):

@@ -24,15 +24,15 @@ import pytest_asyncio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import RecordSignStatus9, to_value
 from app.models.calc import PumpResult
-from app.models.enums import RecordSignStatus9, to_value
 from app.models.equipment import EquipmentList, EquipmentTypeCode
 from app.models.project import Project, Stream, Workspace
 from app.services.equip_list.source_resolver import UnsupportedSourceModuleError
 from app.services.equip_list.sync_service import sync_from_source
 from app.services.equipment_type_code_service import EquipmentTypeCodeService
 
-# M1 fix: 删除本地 _sign_status_value helper，统一用 app.models.enums.to_value
+# M1 fix: 删除本地 _sign_status_value helper，统一用 app.core.enums.to_value
 # (跨 DB enum/str dual-format 兼容)
 _sign_status_value = to_value
 

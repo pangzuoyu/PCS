@@ -26,9 +26,9 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[3]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
+from app.core.enums import RecordSignStatus9  # noqa: E402
 from app.db.session import dispose_engines_async  # noqa: E402
 from app.models.calc import FiltrationResult  # noqa: E402
-from app.models.enums import RecordSignStatus9  # noqa: E402
 from app.services.filtration import (  # noqa: E402
     FiltrationPersistInputError,
     create_filtration_result_direct,
@@ -498,9 +498,9 @@ async def test_save_filtration_result_g07_real_pcs_test() -> None:
     """
     from sqlalchemy import delete, select
 
+    from app.core.enums import WorkspaceType
     from app.db.session import get_async_session_factory
     from app.models.calc import FiltrationResult
-    from app.models.enums import WorkspaceType
     from app.models.project import Project, Workspace
 
     await dispose_engines_async()

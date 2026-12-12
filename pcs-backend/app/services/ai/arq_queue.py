@@ -22,6 +22,8 @@ import logging
 import uuid
 from typing import Any
 
+from app.core.task_names import AI_AUDIT_TASK
+
 logger = logging.getLogger(__name__)
 
 #: **入队超时**（评审 #16 · 2026-11-12）—— Redis 不可达时**快速失败**。
@@ -100,16 +102,17 @@ async def enqueue_ai_audit_log(**fields: Any) -> bool:
     Returns:
         True ⇒ 已入队；False ⇒ 入队失败（已记 warning）。
     """
-    from app.workers.ai_audit_tasks import write_ai_audit_log  # noqa: F401
-
     payload = _jsonable(fields)
     try:
         pool = await _get_pool()
         # ⚠️ 传**名字字符串**（不是函数对象）—— 见模块 docstring。
+        # ⚠️ 名字来自 `app/core/task_names.py`（**零依赖**的叶子模块）⇒
+        # ⇒ ⇒ **services 不再 import `app.workers`**（worker 在 services 之上）
+        # ⇒ ⇒ ⇒ 「函数不存在就在入队前炸」由守卫测试接管。
         # ⚠️ **超时兜底**（评审 #16）—— 入队在中间件的 `finally` 里 await
         # ⇒ 没有超时 ⇒ Redis 半死不活时**HTTP 连接被无限期钉住**。
         job = await asyncio.wait_for(
-            pool.enqueue_job("write_ai_audit_log", **payload),
+            pool.enqueue_job(AI_AUDIT_TASK, **payload),
             timeout=ENQUEUE_TIMEOUT_S,
         )
     except TimeoutError:

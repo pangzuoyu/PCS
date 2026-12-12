@@ -23,9 +23,9 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import ProjectTemplateStatus
 from app.core.security import create_access_token
 from app.models.config_domain import ProjectTemplate
-from app.models.enums import ProjectTemplateStatus
 from app.models.project import Project, Workspace
 
 pytestmark = pytest.mark.asyncio

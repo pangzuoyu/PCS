@@ -467,9 +467,9 @@ async def test_save_cost_est_result_g07_real_pcs_test() -> None:
     """
     from sqlalchemy import delete, select, text
 
+    from app.core.enums import WorkspaceType
     from app.db.session import get_async_session_factory
     from app.models.calc import CostEstResult
-    from app.models.enums import WorkspaceType
     from app.models.equipment import EquipmentList
     from app.models.project import Project, Workspace
 

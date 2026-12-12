@@ -17,8 +17,9 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import select
 
-from app.models.notification import Notification, NotificationKind
-from app.services.notifications.payload import NotificationDetail, NotificationPayload
+from app.core.enums import NotificationKind
+from app.models.notification import Notification
+from app.schemas.notification import NotificationDetail, NotificationPayload
 from app.workers.notification_tasks import NOTIFICATION_RETENTION_DAYS, cleanup_old_notifications
 
 pytestmark = pytest.mark.asyncio

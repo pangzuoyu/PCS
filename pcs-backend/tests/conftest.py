@@ -36,6 +36,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.schema import ColumnDefault
 
 from app.api.v1 import api_router
+from app.core.enums import ConfigStatus
 from app.core.security import create_access_token
 from app.db.base import Base as SA_Base
 from app.db.session import get_db
@@ -44,7 +45,6 @@ from app.models.config_domain import (
     ConfigVersion,
     DocNoSequence,
 )
-from app.models.enums import ConfigStatus
 from app.services.user_project_service import UserProjectService
 
 # ---------------------------------------------------------------------------
@@ -238,7 +238,7 @@ async def workspace(db_session, workspace_id, project_id):
     ⇒ ⇒ 这也补上了另一个「替身比被测物更宽容」：``project_id`` fixture
     只建**授权行**、**不建 Project 行** ⇒ ⇒ SQLite 不强制 FK ⇒ ⇒ 绿灯。
     """
-    from app.models.enums import WorkspaceType
+    from app.core.enums import WorkspaceType
     from app.models.project import Project, Workspace
 
     ws = Workspace(
