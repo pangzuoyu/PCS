@@ -195,11 +195,14 @@ uv run python scripts/seed_user_project_access.py --username <用户名> --proje
 3. **闸门**（改动相关时才跑，但**每个批末都要过一遍**）：
    `bash scripts/check_docs_complete.sh`（含台账闸 + **`CLAUDE.md` 脚本路径闸**
    `scripts/check_claude_md_gate_paths.py` ⇒ 清单里的路径**逐条核对存在性**
-   ⇒ 免得清单漂成「照抄 ⇒ 文件不存在 ⇒ 闸门假绿」· TODO-285）·
+   ⇒ 免得清单漂成「照抄 ⇒ 文件不存在 ⇒ 闸门假绿」· TODO-285 · +
+   **`CLAUDE.md` 脚本语义闸** `scripts/check_claude_md_gate_semantics.py`
+   ⇒ 清单里关于脚本的**说法**（判据形态 · 用哪个解释器）**逐条对着源码核对**
+   ⇒ 免得清单漂成「照抄 ⇒ 按错说法判 ⇒ 闸门假绿」· bug-2363）·
    `scripts/check_sast.py`（⚠️ **仓根** `scripts/` ⇒ 不是 `pcs-backend/scripts/`）·
    `scripts/scan_image_vulns.py --image <tag>`（⚠️ 同上 · **仓根** `scripts/`）·
    `bash pcs-backend/scripts/check_alert_rules.sh` ·
-   `cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py`（⚠️ 必须**在 `pcs-backend/` 下**跑 ⇒ 它 `import app` ⇒ 且**退出码恒 0** ⇒ 别拿退出码判它成功 ⇒ **逐条读输出**）
+   `cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py`（⚠️ **要用后端 venv 的解释器** —— `app` 只装在那个 venv 里 ⇒ 别的解释器 ⇒ `ModuleNotFoundError`；⚠️ **跟 CWD 无关**（`app` 是 editable 装进 venv 的）⇒ ⇒ ⇒ 关键在**哪个解释器**；仓根**裸** `uv run` 不行 —— 仓根没有 `pyproject.toml`）⇒ ⇒ ⇒ **退出码是判据**（裸字段 > 基线 ⇒ exit 1）⇒ ⇒ ⇒ 逐条读输出是为了看**欠账数**，不是判成败）
 4. **前端回归**（先 `npm run dev` 起 vite，端口 5173）：
    - `npm run typecheck` clean（= `tsc --noEmit`）
    - `npm run lint` clean（自带 `--max-warnings 0` 与 `.` 范围，**别用裸 `npx eslint src/` 替代**）

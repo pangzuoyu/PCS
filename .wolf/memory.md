@@ -6461,3 +6461,19 @@
 | 14:59 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_paths.py | 8→12 lines | ~192 |
 | 15:07 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a4.md | — | ~1973 |
 | 15:26 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a4.md | inline fix | ~72 |
+| 17:32 | Created scripts/check_claude_md_gate_semantics.py | — | ~2809 |
+| 17:32 | Edited scripts/check_claude_md_gate_semantics.py | 2→5 lines | ~66 |
+| 17:32 | Edited scripts/check_claude_md_gate_semantics.py | 5→7 lines | ~110 |
+| 17:33 | Edited scripts/check_claude_md_gate_semantics.py | 4→4 lines | ~39 |
+| 17:33 | Edited scripts/check_claude_md_gate_semantics.py | modified _normalize() | ~75 |
+| 17:33 | Edited scripts/check_claude_md_gate_semantics.py | 2→2 lines | ~38 |
+| 17:33 | Edited scripts/check_claude_md_gate_semantics.py | 4→5 lines | ~55 |
+| 17:33 | Edited CLAUDE.md | 7→10 lines | ~232 |
+| 17:33 | Edited scripts/check_docs_complete.sh | expanded (+17 lines) | ~183 |
+| 17:34 | Created pcs-backend/tests/scripts/test_check_claude_md_gate_semantics.py | — | ~2485 |
+| 17:34 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_semantics.py | modified test_line_numbers_are_reported() | ~181 |
+| 17:35 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_semantics.py | 3→6 lines | ~58 |
+| 17:35 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_semantics.py | 2→5 lines | ~48 |
+| 17:35 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_semantics.py | 3→6 lines | ~67 |
+| 17:37 | Created docs/solutions/workflow-patterns/gate-list-semantics-must-be-derived-from-source.md | — | ~892 |
+| 18:12 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a5.md | — | ~2194 |

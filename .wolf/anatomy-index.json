@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-12T07:26:54.564Z",
-    "fileCount": 1918,
+    "lastScanned": "2026-12-12T10:12:40.410Z",
+    "fileCount": 1922,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "a69bef0d528ceee020255d921c594196b328bd261a60ab24c1a7865205d6f5e4",
-    "storeUpdatedAt": "2026-12-12T07:26:54.578Z",
-    "rootHash": "01c2a70f2c3ade53"
+    "renderedHash": "ba0fc2ef1f10b0e1b9474c3daf2a4c76667049d8cd9b805a242b400fa636e42f",
+    "storeUpdatedAt": "2026-12-12T10:12:40.425Z",
+    "rootHash": "508271bae9315531"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -768,11 +768,11 @@
     },
     "CLAUDE.md": {
       "description": "OpenWolf",
-      "tokens": 2590,
-      "hash": "477c213507129777",
-      "size": 16396,
-      "mtimeMs": 1797056791692.6558,
-      "updatedAt": "2026-12-12T06:26:31.741Z",
+      "tokens": 2671,
+      "hash": "a1dad85736e133cb",
+      "size": 16975,
+      "mtimeMs": 1797068015057.1257,
+      "updatedAt": "2026-12-12T09:33:35.112Z",
       "source": "hook"
     },
     "CONTEXT.md": {
@@ -56293,11 +56293,11 @@
     },
     "scripts/check_docs_complete.sh": {
       "description": "文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6）",
-      "tokens": 1358,
-      "hash": "59530bd9338399fe",
-      "size": 7352,
-      "mtimeMs": 1797056812147.1162,
-      "updatedAt": "2026-12-12T06:26:52.198Z",
+      "tokens": 1532,
+      "hash": "ba5dd4fcc84a79c5",
+      "size": 8461,
+      "mtimeMs": 1797068035909.097,
+      "updatedAt": "2026-12-12T09:33:55.964Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-p10e-docs.md": {
@@ -71222,6 +71222,277 @@
       "size": 11385,
       "mtimeMs": 1797060414508.1033,
       "updatedAt": "2026-12-12T07:26:54.563Z",
+      "source": "hook"
+    },
+    "scripts/check_claude_md_gate_semantics.py": {
+      "description": "`CLAUDE.md` 闸门清单里每条脚本的**语义**必须与脚本源码一致（bug-2363）。",
+      "tokens": 2948,
+      "hash": "c6df80220f409dcf",
+      "size": 12854,
+      "mtimeMs": 1797068006522.1372,
+      "updatedAt": "2026-12-12T09:33:26.577Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ScriptFacts",
+          "kind": "class",
+          "startLine": 86,
+          "endLine": 94,
+          "tokens": 42
+        },
+        {
+          "name": "DocRef",
+          "kind": "class",
+          "startLine": 95,
+          "endLine": 103,
+          "tokens": 34
+        },
+        {
+          "name": "_py_facts",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 141,
+          "tokens": 480
+        },
+        {
+          "name": "_sh_facts",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 151,
+          "tokens": 127
+        },
+        {
+          "name": "derive_facts",
+          "kind": "fn",
+          "startLine": 152,
+          "endLine": 160,
+          "tokens": 79
+        },
+        {
+          "name": "_is_gate_script",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 165,
+          "tokens": 48
+        },
+        {
+          "name": "_normalize",
+          "kind": "fn",
+          "startLine": 166,
+          "endLine": 173,
+          "tokens": 57
+        },
+        {
+          "name": "_fenced_blocks",
+          "kind": "fn",
+          "startLine": 174,
+          "endLine": 187,
+          "tokens": 123
+        },
+        {
+          "name": "extract_refs",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 211,
+          "tokens": 216
+        },
+        {
+          "name": "check_text",
+          "kind": "fn",
+          "startLine": 212,
+          "endLine": 255,
+          "tokens": 488
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 256,
+          "endLine": 304,
+          "tokens": 487
+        }
+      ]
+    },
+    "pcs-backend/tests/scripts/test_check_claude_md_gate_semantics.py": {
+      "description": "`scripts/check_claude_md_gate_semantics.py` 的守卫（bug-2363）。",
+      "tokens": 2543,
+      "hash": "9b11a0e50b2adb3c",
+      "size": 11575,
+      "mtimeMs": 1797068124186.9553,
+      "updatedAt": "2026-12-12T09:35:24.268Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_load_module",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 48,
+          "tokens": 100
+        },
+        {
+          "name": "fake_repo",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 81,
+          "tokens": 309
+        },
+        {
+          "name": "test_the_real_claude_md_agrees_with_the_scripts",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 92,
+          "tokens": 94
+        },
+        {
+          "name": "test_the_real_guard_exits_zero",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 97,
+          "tokens": 32
+        },
+        {
+          "name": "test_the_guard_is_wired_into_the_docs_gate",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 103,
+          "tokens": 72
+        },
+        {
+          "name": "test_the_shipped_guard_is_referenced_in_claude_md",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 112,
+          "tokens": 66
+        },
+        {
+          "name": "test_a_false_disclaimer_is_reported",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 123,
+          "tokens": 107
+        },
+        {
+          "name": "test_markdown_bold_does_not_hide_the_disclaimer",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 130,
+          "tokens": 88
+        },
+        {
+          "name": "test_a_true_exit_code_claim_is_accepted",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 136,
+          "tokens": 72
+        },
+        {
+          "name": "test_a_script_that_cannot_fail_must_be_disclaimed",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 147,
+          "tokens": 114
+        },
+        {
+          "name": "test_a_disclaimer_for_a_script_that_cannot_fail_is_accepted",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 156,
+          "tokens": 85
+        },
+        {
+          "name": "test_a_shell_script_with_set_e_is_trustworthy",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 166,
+          "tokens": 94
+        },
+        {
+          "name": "test_a_backend_venv_script_needs_a_backend_venv_invocation",
+          "kind": "fn",
+          "startLine": 167,
+          "endLine": 177,
+          "tokens": 116
+        },
+        {
+          "name": "test_a_backend_venv_script_is_accepted_with_cd_pcs_backend",
+          "kind": "fn",
+          "startLine": 178,
+          "endLine": 183,
+          "tokens": 74
+        },
+        {
+          "name": "test_a_backend_venv_script_is_accepted_with_explicit_project",
+          "kind": "fn",
+          "startLine": 184,
+          "endLine": 189,
+          "tokens": 76
+        },
+        {
+          "name": "test_a_plain_script_needs_no_backend_venv",
+          "kind": "fn",
+          "startLine": 190,
+          "endLine": 198,
+          "tokens": 68
+        },
+        {
+          "name": "test_empty_document_is_a_failure",
+          "kind": "fn",
+          "startLine": 199,
+          "endLine": 204,
+          "tokens": 65
+        },
+        {
+          "name": "test_line_numbers_are_reported",
+          "kind": "fn",
+          "startLine": 205,
+          "endLine": 212,
+          "tokens": 82
+        },
+        {
+          "name": "test_non_script_references_are_ignored",
+          "kind": "fn",
+          "startLine": 213,
+          "endLine": 227,
+          "tokens": 105
+        },
+        {
+          "name": "test_mutation_claiming_every_script_is_trustworthy",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 244,
+          "tokens": 168
+        },
+        {
+          "name": "test_mutation_blinding_the_disclaimer_pattern",
+          "kind": "fn",
+          "startLine": 245,
+          "endLine": 260,
+          "tokens": 138
+        },
+        {
+          "name": "test_mutation_blinding_the_backend_venv_fact",
+          "kind": "fn",
+          "startLine": 261,
+          "endLine": 276,
+          "tokens": 158
+        }
+      ]
+    },
+    "docs/solutions/workflow-patterns/gate-list-semantics-must-be-derived-from-source.md": {
+      "description": "清单里对脚本的**说法**也得机器化 ⇒ ⇒ ⇒ 而且**只能从脚本自己的源码派生**",
+      "tokens": 836,
+      "hash": "5bc1a78e7ce8d35b",
+      "size": 5843,
+      "mtimeMs": 1797068226169.759,
+      "updatedAt": "2026-12-12T09:37:06.220Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a5.md": {
+      "description": "QA 报告 —— 批 A5（`bug-2363` 闭合 · `CLAUDE.md` 闸门清单的**说法** ⇒ 从脚本源码**派生**）",
+      "tokens": 2057,
+      "hash": "ddf31382a5644709",
+      "size": 12346,
+      "mtimeMs": 1797070360358.1365,
+      "updatedAt": "2026-12-12T10:12:40.410Z",
       "source": "hook"
     }
   }

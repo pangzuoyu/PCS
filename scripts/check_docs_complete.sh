@@ -163,6 +163,23 @@ else
   fi
 fi
 
+echo "=== ⑧ CLAUDE.md 闸门清单里关于脚本的说法必须与源码一致（bug-2363）"
+# ⚠️ **清单里的语义也是手写的** ⇒ ⇒ ⇒ 手写就会漂 ⇒ ⇒ ⇒ ⇒ 漂了没人发现
+# ⇒ ⇒ ⇒ ⇒ 典型：说「退出码恒 0」而脚本其实 `return 1` ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「教人忽略退出码」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **闸门假绿**
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+if [[ -z "$py" ]]; then
+  echo "[SKIP] 找不到 python ⇒ ⇒ ⇒ 语义核对本机跑不了（CI 会跑）"
+else
+  if "$py" scripts/check_claude_md_gate_semantics.py; then
+    echo "[OK]   CLAUDE.md 闸门清单的判据形态与运行环境与脚本源码一致"
+  else
+    echo "[FAIL] CLAUDE.md 闸门清单里关于脚本的说法与源码**对不上** ⇒ ⇒ ⇒ 照着错话跑 ⇒ ⇒ ⇒ 闸门假绿" >&2
+    echo "       ⇒ ⇒ ⇒ 跑：$py scripts/check_claude_md_gate_semantics.py 看是哪几条" >&2
+    FAIL=1
+  fi
+fi
+
 if (( FAIL != 0 )); then
   echo ""
   echo "[FAIL] 文档交付物不完整 ⇒ ⇒ ⇒ SPEC §3.2.5「文档未完成不得合并 P10」" >&2

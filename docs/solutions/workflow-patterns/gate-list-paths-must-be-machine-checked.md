@@ -7,7 +7,7 @@ severity: medium
 symptoms:
   - "照 `CLAUDE.md`「Per-Batch QA Gate」段抄命令跑闸门 ⇒ ⇒ ⇒ `python3 pcs-backend/scripts/check_sast.py` 报 `can't open file` ⇒ ⇒ ⇒ **闸门看起来「跑了」**（脚本根本没启动 ⇒ 什么都没查）⇒ ⇒ ⇒ **假绿**"
   - "`pcs-backend/scripts/scan_image_vulns.py --image <tag>` 同形 ⇒ ⇒ ⇒ 两个闸门**一次都没被这条清单真正执行过**"
-  - "⚠️ **同族第三处（路径对 · 写法错）**：`pcs-backend/scripts/check_openapi_payload_coverage.py` **文件存在** ⇒ 但它 `import app` ⇒ ⇒ ⇒ **必须在 `pcs-backend/` 下跑** ⇒ ⇒ ⇒ 照抄 ⇒ ⇒ ⇒ 要么 `ModuleNotFoundError` · 要么（更坏）**退出码恒 0** ⇒ ⇒ ⇒ ⇒ 「退出码 0 = 通过」的**假绿**"
+  - "⚠️ **同族第三处（路径对 · 写法错）**：`pcs-backend/scripts/check_openapi_payload_coverage.py` **文件存在** ⇒ 但它 `import app` ⇒ ⇒ ⇒ **必须用后端 venv 的解释器**跑 ⇒ ⇒ ⇒ 照抄 ⇒ ⇒ ⇒ `ModuleNotFoundError` ⇒ ⇒ ⇒ ⇒ 闸门根本没启动 ⇒ ⇒ ⇒ ⇒ **假绿**（⚠️ **不是** CWD 问题 —— `app` 是 editable 装进 venv 的 ⇒ **CWD 无关**）"
   - "闸门清单**不是从仓库里读出来的** ⇒ ⇒ ⇒ 手抄就会漂 ⇒ ⇒ ⇒ 而**没有任何东西会发现它漂了**"
 root_cause: hand_copied_gate_list_is_not_derived_from_the_repo
 resolution_type: workflow_fix
@@ -52,7 +52,7 @@ tags:
 
 ⚠️ 还有第三种：**路径对、写法错**（`check_openapi_payload_coverage.py`）
 ⇒ ⇒ ⇒ 「文件存在」这个判据**不够**
-⇒ ⇒ ⇒ ⇒ 但也**别指望一条存在性守卫能管住它**（见下面的边界）。
+⇒ ⇒ ⇒ ⇒ 但**存在性守卫管不了** ⇒ ⇒ ⇒ ⇒ ⇒ 已由**第二条守卫**（语义守卫）管住 —— 见批 A5。
 
 ## ✅ 处置
 
@@ -62,7 +62,11 @@ tags:
 
 ② **同族第三处一并改**：`check_openapi_payload_coverage.py` ⇒ ⇒ ⇒
 改成 `cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py`
-⇒ ⇒ ⇒ 并标注「**退出码恒 0** ⇒ **逐条读输出**」。
+⇒ ⇒ ⇒ 并标注「**退出码是判据**（裸字段 > 基线 ⇒ exit 1）」。
+
+⚠️ **批 A4 当时标注的是「退出码恒 0 ⇒ 逐条读输出」⇒ ⇒ ⇒ 那句话是错的**
+⇒ ⇒ ⇒（该脚本**自引入起就有 `return 1`** ⇒ 退出码一直是判据）
+⇒ ⇒ ⇒ ⇒ 已在批 A5 订正 ⇒ ⇒ ⇒ ⇒ 机制见 `gate-list-semantics-must-be-derived-from-source.md`。
 
 ③ ⚠️ **同源问题**（本条的核心）⇒ ⇒ ⇒ 新守卫
 **`scripts/check_claude_md_gate_paths.py`**（**仓根**）：
@@ -96,9 +100,11 @@ tags:
 
 ⚠️ **但别夸大守卫的覆盖面**：
 
-> **「文件存在」≠「写法对」** ⇒ ⇒ ⇒ 「必须在哪个目录跑」**存在性守卫管不了**
-> ⇒ ⇒ ⇒ ⇒ 那属于**清单语义** ⇒ ⇒ ⇒ 靠**就地标注** + 批末**逐条跑 + 逐条列名**
-> ⇒ ⇒ ⇒ ⇒ （QA 报告里「逐条列名」这条规矩就是为它准备的 —— 见 `TODO-222` 的教训）。
+> **「文件存在」≠「写法对」** ⇒ ⇒ ⇒ 「在哪个目录跑 / 退出码能不能信」**存在性守卫管不了**
+> ⇒ ⇒ ⇒ ⇒ 那属于**清单语义** ⇒ ⇒ ⇒ ⇒ **批 A5 已补第二条守卫**（从**脚本源码**派生）
+> ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 但语义守卫也有边界（免责措辞是**手写短语表** ⇒ 换个说法可能漏）
+> ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 仍要靠**就地标注** + 批末**逐条跑 + 逐条列名**
+> ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （QA 报告里「逐条列名」这条规矩就是为它准备的 —— 见 `TODO-222` 的教训）。
 
 **解法文档**：本文件 ·
-**关联**：`TODO-285` · `bug-2355` · 批 A4
+**关联**：`TODO-285` · `bug-2355` · `bug-2363` · 批 A4 / 批 A5
