@@ -41,8 +41,8 @@ async def test_mock_login_endpoint_does_not_create_user_row(db_engine, db_sessio
     from httpx import ASGITransport
     from sqlalchemy.ext.asyncio import async_sessionmaker
 
+    from app.api.v1._exception_handlers import install_exception_handlers
     from app.api.v1.mock_auth import router as mock_auth_router
-    from app.core.errors import install_exception_handlers
     from app.db.session import get_db
 
     app = FastAPI()

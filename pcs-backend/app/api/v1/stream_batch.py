@@ -56,7 +56,7 @@ async def batch_submit_streams(
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
 
     # ⚠️ service 抛的 `PcsError`（如超限 422）**不用**在这里转 —— 全局
-    # handler（`app/core/errors.py::install_exception_handlers`）已经把它
+    # handler（`app/api/v1/_exception_handlers.py::install_exception_handlers`）已经把它
     # 渲染成统一信封 `{code, message, detail, trace_id}` ⇒ 在这里 try/except
     # 再 raise 只是把同一个异常抛两遍。
     return await submit_batch(

@@ -43,7 +43,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.api.v1._errors import to_http_error
-from app.core.errors import PcsError, install_exception_handlers
+from app.api.v1._exception_handlers import install_exception_handlers
+from app.core.errors import PcsError
 
 #: 批 K 时 `app/api/v1/` 下的 `_to_http` 副本**全部**在这里（实测 16 份）。
 #:

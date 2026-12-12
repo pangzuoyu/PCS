@@ -23,9 +23,9 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
+from app.api.v1._exception_handlers import install_exception_handlers
 from app.core.ai_errors import AINotImplementedError
 from app.core.ai_sanitizer import sanitize_for_ai
-from app.core.errors import install_exception_handlers
 from app.core.outbound_ai_client import OutboundAIClient
 
 

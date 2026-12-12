@@ -32,7 +32,8 @@ def test_pcserror_detail_reaches_envelope() -> None:
     """
     from fastapi import FastAPI
 
-    from app.core.errors import PcsError, install_exception_handlers
+    from app.api.v1._exception_handlers import install_exception_handlers
+    from app.core.errors import PcsError
 
     app = FastAPI()
     install_exception_handlers(app)

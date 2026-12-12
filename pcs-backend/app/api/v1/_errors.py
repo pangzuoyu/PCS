@@ -4,7 +4,7 @@
 
 FastAPI 自动给「有参数或有请求体」的端点加一条 422 ⇒ 引用
 `components.schemas.HTTPValidationError`（`{detail: ValidationError[]}`）。
-**但本仓的运行时不是这样** ⇒ `app/core/errors.py` 注册的异常处理器渲染的是
+**但本仓的运行时不是这样** ⇒ `app/api/v1/_exception_handlers.py` 注册的异常处理器渲染的是
 **统一错误信封** `ErrorResponse` = `{code, message, detail, trace_id}`
 ⇒ ⇒ ⇒ 契约里那条 422 描述的**响应体形状与实际返回的不是同一个**。
 

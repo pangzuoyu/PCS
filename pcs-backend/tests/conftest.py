@@ -327,7 +327,7 @@ async def client(db_engine, monkeypatch, request) -> AsyncIterator[AsyncClient]:
     # 建一个最小 app 避免 lifespan 触发真实 DB probe
     from fastapi import FastAPI
 
-    from app.core.errors import install_exception_handlers
+    from app.api.v1._exception_handlers import install_exception_handlers
 
     app = FastAPI(title="PCS Test")
     install_exception_handlers(app)
@@ -743,7 +743,7 @@ async def strict_client(db_engine) -> AsyncIterator[AsyncClient]:
 
     from fastapi import FastAPI
 
-    from app.core.errors import install_exception_handlers
+    from app.api.v1._exception_handlers import install_exception_handlers
 
     app = FastAPI(title="PCS Test (strict)")
     install_exception_handlers(app)

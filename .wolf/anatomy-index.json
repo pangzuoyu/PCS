@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-12T02:20:44.905Z",
-    "fileCount": 1909,
+    "lastScanned": "2026-12-12T04:12:57.359Z",
+    "fileCount": 1914,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "5d44eb96e9ee823322746b2178a47a41744f6886bb856493497fae85f71995e0",
-    "storeUpdatedAt": "2026-12-12T02:20:44.920Z",
-    "rootHash": "207af0f1ed02221e"
+    "renderedHash": "34c84f911a5b475632ff6debf0c11aa9ba5e5d67d7a299dba298d78aaab41db7",
+    "storeUpdatedAt": "2026-12-12T04:12:57.373Z",
+    "rootHash": "9e6d4c1de34a1677"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 40916,
-      "hash": "65076e2ca0426ce2",
-      "size": 267378,
-      "mtimeMs": 1797037167126.0803,
-      "updatedAt": "2026-12-12T00:59:27.180Z",
+      "tokens": 41037,
+      "hash": "921f91af7c9d30f3",
+      "size": 268180,
+      "mtimeMs": 1797045601793.7817,
+      "updatedAt": "2026-12-12T03:20:01.849Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -15949,68 +15949,68 @@
       ]
     },
     "pcs-backend/app/core/errors.py": {
-      "description": "FastAPI 全局异常处理器 + 统一 PcsError 信封。",
-      "tokens": 4235,
-      "hash": "56b9f2e6d3ed3256",
-      "size": 17997,
-      "mtimeMs": 1796682573892.8435,
-      "updatedAt": "2026-12-07T22:29:33.941Z",
+      "description": "统一 `PcsError` + 错误信封（**`core` 叶子层 · 零向上依赖**）。",
+      "tokens": 4162,
+      "hash": "a3c136c28ca79287",
+      "size": 17953,
+      "mtimeMs": 1797045306260.4448,
+      "updatedAt": "2026-12-12T03:15:06.312Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_truncate_deep",
           "kind": "fn",
-          "startLine": 42,
-          "endLine": 66,
+          "startLine": 35,
+          "endLine": 59,
           "tokens": 216
         },
         {
           "name": "_audit_target_is_lane",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 98,
+          "startLine": 60,
+          "endLine": 91,
           "tokens": 315
         },
         {
           "name": "_write_rbac_audit_row",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 133,
+          "startLine": 92,
+          "endLine": 126,
           "tokens": 378
         },
         {
           "name": "_best_effort_user_id",
           "kind": "fn",
-          "startLine": 134,
-          "endLine": 149,
+          "startLine": 127,
+          "endLine": 142,
           "tokens": 170
         },
         {
           "name": "_record_rbac_denial",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 175,
+          "startLine": 143,
+          "endLine": 168,
           "tokens": 242
         },
         {
           "name": "PcsError",
           "kind": "class",
-          "startLine": 176,
-          "endLine": 290,
+          "startLine": 169,
+          "endLine": 283,
           "tokens": 1141
         },
         {
           "name": "ErrorResponse",
           "kind": "class",
-          "startLine": 291,
-          "endLine": 303,
+          "startLine": 284,
+          "endLine": 296,
           "tokens": 76
         },
         {
           "name": "install_exception_handlers",
           "kind": "fn",
-          "startLine": 304,
-          "endLine": 417,
+          "startLine": 297,
+          "endLine": 410,
           "tokens": 1304
         }
       ]
@@ -32621,54 +32621,61 @@
     },
     "pcs-backend/app/main.py": {
       "description": "FastAPI 应用入口（lifespan + 路由挂载 + 异常处理器注册）。",
-      "tokens": 3276,
-      "hash": "47121b122f502bb4",
-      "size": 15280,
-      "mtimeMs": 1796212490964.43,
-      "updatedAt": "2026-12-02T11:54:51.026Z",
+      "tokens": 3555,
+      "hash": "707ed4215f4c30a9",
+      "size": 16802,
+      "mtimeMs": 1797047175800.8555,
+      "updatedAt": "2026-12-12T03:46:15.852Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_iter_mounted_paths",
           "kind": "fn",
-          "startLine": 39,
-          "endLine": 65,
+          "startLine": 42,
+          "endLine": 68,
           "tokens": 305
         },
         {
           "name": "assert_mock_auth_not_exposed",
           "kind": "fn",
-          "startLine": 66,
-          "endLine": 96,
+          "startLine": 69,
+          "endLine": 99,
           "tokens": 369
         },
         {
           "name": "_validate_ai_startup_config",
           "kind": "fn",
-          "startLine": 97,
-          "endLine": 129,
+          "startLine": 100,
+          "endLine": 132,
           "tokens": 312
         },
         {
           "name": "lifespan",
           "kind": "fn",
-          "startLine": 130,
-          "endLine": 196,
+          "startLine": 133,
+          "endLine": 199,
           "tokens": 794
         },
         {
           "name": "_close_redis_connections",
           "kind": "fn",
-          "startLine": 197,
-          "endLine": 224,
+          "startLine": 200,
+          "endLine": 227,
           "tokens": 272
+        },
+        {
+          "name": "_enqueue_ai_audit_log",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 246,
+          "tokens": 182
         },
         {
           "name": "create_app",
           "kind": "fn",
-          "startLine": 225,
-          "endLine": 302,
-          "tokens": 859
+          "startLine": 247,
+          "endLine": 331,
+          "tokens": 915
         }
       ]
     },
@@ -41317,11 +41324,11 @@
     },
     "pcs-backend/pyproject.toml": {
       "description": "\", \"**/migrations/**\"]",
-      "tokens": 1467,
-      "hash": "181518d6978d204c",
-      "size": 7425,
-      "mtimeMs": 1797039564139.2947,
-      "updatedAt": "2026-12-12T01:39:24.190Z",
+      "tokens": 1519,
+      "hash": "613663038c6f472b",
+      "size": 7755,
+      "mtimeMs": 1797045520856.986,
+      "updatedAt": "2026-12-12T03:18:40.909Z",
       "source": "hook"
     },
     "pcs-frontend/tests/components/common/StateBadge.test.tsx": {
@@ -46663,212 +46670,212 @@
     },
     "pcs-backend/tests/api/v1/test_ai_audit_middleware.py": {
       "description": "AI 审计中间件（P10-A · Task T11 · Review Focus #1 #2）。",
-      "tokens": 3628,
-      "hash": "7e87479fdbd2872d",
-      "size": 15657,
-      "mtimeMs": 1794532816817.342,
-      "updatedAt": "2026-11-13T01:20:16.862Z",
+      "tokens": 3786,
+      "hash": "02da361a2e5094a6",
+      "size": 16468,
+      "mtimeMs": 1797047186691.1035,
+      "updatedAt": "2026-12-12T03:46:26.745Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ai_client",
           "kind": "fn",
           "startLine": 37,
-          "endLine": 64,
-          "tokens": 234
+          "endLine": 71,
+          "tokens": 319
         },
         {
           "name": "designer_headers",
           "kind": "fn",
-          "startLine": 65,
-          "endLine": 70,
+          "startLine": 72,
+          "endLine": 77,
           "tokens": 56
         },
         {
           "name": "recorded_audits",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 97,
-          "tokens": 219
+          "startLine": 78,
+          "endLine": 110,
+          "tokens": 292
         },
         {
           "name": "_count",
           "kind": "fn",
-          "startLine": 98,
-          "endLine": 101,
+          "startLine": 111,
+          "endLine": 114,
           "tokens": 36
         },
         {
           "name": "test_ai_request_body_still_reaches_pydantic",
           "kind": "fn",
-          "startLine": 102,
-          "endLine": 114,
+          "startLine": 115,
+          "endLine": 127,
           "tokens": 106
         },
         {
           "name": "test_request_id_is_server_generated_uuid",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 125,
+          "startLine": 128,
+          "endLine": 138,
           "tokens": 104
         },
         {
           "name": "test_client_request_id_is_stored_not_generated",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 142,
+          "startLine": 139,
+          "endLine": 155,
           "tokens": 151
         },
         {
           "name": "test_audit_is_written_even_when_auth_fails",
           "kind": "fn",
-          "startLine": 143,
-          "endLine": 155,
+          "startLine": 156,
+          "endLine": 168,
           "tokens": 134
         },
         {
           "name": "test_non_ai_paths_are_not_audited",
           "kind": "fn",
-          "startLine": 156,
-          "endLine": 163,
+          "startLine": 169,
+          "endLine": 176,
           "tokens": 87
         },
         {
           "name": "test_audit_is_enqueued_not_written_inline",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 179,
+          "startLine": 177,
+          "endLine": 192,
           "tokens": 136
         },
         {
           "name": "test_audit_records_500_when_no_response_is_sent",
           "kind": "fn",
-          "startLine": 180,
-          "endLine": 194,
+          "startLine": 193,
+          "endLine": 207,
           "tokens": 129
         },
         {
           "name": "test_large_body_is_not_hashed",
           "kind": "fn",
-          "startLine": 195,
-          "endLine": 216,
+          "startLine": 208,
+          "endLine": 229,
           "tokens": 197
         },
         {
           "name": "test_small_body_is_hashed",
           "kind": "fn",
-          "startLine": 217,
-          "endLine": 227,
+          "startLine": 230,
+          "endLine": 240,
           "tokens": 117
         },
         {
           "name": "test_audit_records_the_endpoint_and_duration",
           "kind": "fn",
-          "startLine": 228,
-          "endLine": 243,
+          "startLine": 241,
+          "endLine": 256,
           "tokens": 152
         },
         {
           "name": "test_audit_records_the_authenticated_user",
           "kind": "fn",
-          "startLine": 244,
-          "endLine": 257,
+          "startLine": 257,
+          "endLine": 270,
           "tokens": 122
         },
         {
           "name": "test_oversized_body_is_truncated_not_buffered",
           "kind": "fn",
-          "startLine": 258,
-          "endLine": 283,
+          "startLine": 271,
+          "endLine": 296,
           "tokens": 218
         },
         {
           "name": "test_neighbour_path_under_api_v1_ai_is_not_audited",
           "kind": "fn",
-          "startLine": 284,
-          "endLine": 300,
+          "startLine": 297,
+          "endLine": 313,
           "tokens": 150
         },
         {
           "name": "test_oversized_body_is_rejected_with_413_and_still_audited",
           "kind": "fn",
-          "startLine": 301,
-          "endLine": 324,
+          "startLine": 314,
+          "endLine": 337,
           "tokens": 224
         },
         {
           "name": "test_deeply_nested_body_still_leaves_an_audit_row",
           "kind": "fn",
-          "startLine": 325,
-          "endLine": 358,
-          "tokens": 326
+          "startLine": 338,
+          "endLine": 371,
+          "tokens": 327
         },
         {
           "name": "test_audit_hash_is_computed_off_the_event_loop",
           "kind": "fn",
-          "startLine": 359,
-          "endLine": 386,
+          "startLine": 372,
+          "endLine": 399,
           "tokens": 220
         },
         {
           "name": "test_audit_row_request_id_matches_the_response",
           "kind": "fn",
-          "startLine": 387,
-          "endLine": 410,
+          "startLine": 400,
+          "endLine": 423,
           "tokens": 249
         }
       ]
     },
     "pcs-backend/app/core/ai_audit_middleware.py": {
       "description": "AI 请求的**审计中间件**（P10-A · Task T11）—— 纯 ASGI。",
-      "tokens": 2690,
-      "hash": "4808ec69f3782e3d",
-      "size": 11573,
-      "mtimeMs": 1794493479341.8123,
-      "updatedAt": "2026-11-12T14:24:39.392Z",
+      "tokens": 2919,
+      "hash": "6ce89caf2a4ed21c",
+      "size": 12714,
+      "mtimeMs": 1797045352864.3572,
+      "updatedAt": "2026-12-12T03:15:52.920Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_extract_user_id",
           "kind": "fn",
-          "startLine": 62,
-          "endLine": 86,
-          "tokens": 250
+          "startLine": 64,
+          "endLine": 90,
+          "tokens": 260
         },
         {
           "name": "_read_body",
           "kind": "fn",
-          "startLine": 87,
-          "endLine": 115,
+          "startLine": 91,
+          "endLine": 119,
           "tokens": 266
         },
         {
           "name": "_is_ai_path",
           "kind": "fn",
-          "startLine": 116,
-          "endLine": 126,
+          "startLine": 120,
+          "endLine": 130,
           "tokens": 98
         },
         {
           "name": "_replay_receive",
           "kind": "fn",
-          "startLine": 127,
-          "endLine": 144,
+          "startLine": 131,
+          "endLine": 148,
           "tokens": 134
         },
         {
           "name": "_response_summary",
           "kind": "fn",
-          "startLine": 145,
-          "endLine": 151,
+          "startLine": 149,
+          "endLine": 155,
           "tokens": 54
         },
         {
           "name": "AIAuditMiddleware",
           "kind": "class",
-          "startLine": 152,
-          "endLine": 279,
-          "tokens": 1384
+          "startLine": 156,
+          "endLine": 305,
+          "tokens": 1572
         }
       ]
     },
@@ -53217,25 +53224,25 @@
     },
     "pcs-backend/app/core/acl.py": {
       "description": "ACL 工具（基于 user 对象的 duck-typing）。",
-      "tokens": 536,
-      "hash": "c1239e47921b26bc",
-      "size": 2761,
-      "mtimeMs": 1795428047914.0442,
-      "updatedAt": "2026-11-23T10:00:47.964Z",
+      "tokens": 542,
+      "hash": "65195b8fa8b8dd56",
+      "size": 2936,
+      "mtimeMs": 1797045369646.324,
+      "updatedAt": "2026-12-12T03:16:09.709Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PermissionDeniedError",
           "kind": "class",
-          "startLine": 47,
-          "endLine": 50,
+          "startLine": 50,
+          "endLine": 53,
           "tokens": 25
         },
         {
           "name": "_user_attr",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 66,
+          "startLine": 54,
+          "endLine": 69,
           "tokens": 110
         }
       ]
@@ -70029,82 +70036,82 @@
     },
     "pcs-backend/tests/architecture/test_imports.py": {
       "description": "/*.py，返回 {file_relpath: {imported_top_modules}}。",
-      "tokens": 3180,
-      "hash": "7aa92b771b8df6ad",
-      "size": 14415,
-      "mtimeMs": 1797039530842.0273,
-      "updatedAt": "2026-12-12T01:38:50.894Z",
+      "tokens": 3150,
+      "hash": "9056baccbcf165a3",
+      "size": 14496,
+      "mtimeMs": 1797045388596.2852,
+      "updatedAt": "2026-12-12T03:16:28.649Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_collect_imports",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 133,
+          "startLine": 94,
+          "endLine": 131,
           "tokens": 427
         },
         {
           "name": "_allowed_for",
           "kind": "fn",
-          "startLine": 134,
-          "endLine": 145,
-          "tokens": 106
+          "startLine": 132,
+          "endLine": 141,
+          "tokens": 83
         },
         {
           "name": "test_no_layer_imports_a_forbidden_layer",
           "kind": "fn",
-          "startLine": 146,
-          "endLine": 163,
+          "startLine": 142,
+          "endLine": 159,
           "tokens": 174
         },
         {
           "name": "test_api_does_not_import_workers",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 174,
+          "startLine": 160,
+          "endLine": 170,
           "tokens": 113
         },
         {
           "name": "test_services_does_not_import_api_or_workers",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 185,
+          "startLine": 171,
+          "endLine": 181,
           "tokens": 119
         },
         {
           "name": "test_workers_does_not_import_api",
           "kind": "fn",
-          "startLine": 186,
-          "endLine": 192,
+          "startLine": 182,
+          "endLine": 188,
           "tokens": 69
         },
         {
           "name": "test_schemas_does_not_import_models_or_services",
           "kind": "fn",
-          "startLine": 193,
-          "endLine": 213,
+          "startLine": 189,
+          "endLine": 209,
           "tokens": 220
         },
         {
           "name": "test_models_does_not_import_services_schemas_or_api",
           "kind": "fn",
-          "startLine": 214,
-          "endLine": 222,
+          "startLine": 210,
+          "endLine": 218,
           "tokens": 115
         },
         {
           "name": "test_db_does_not_import_upper_layers",
           "kind": "fn",
-          "startLine": 223,
-          "endLine": 234,
+          "startLine": 219,
+          "endLine": 230,
           "tokens": 120
         },
         {
-          "name": "test_core_does_not_import_upper_layers_except_known_allowlist",
+          "name": "test_core_does_not_import_upper_layers",
           "kind": "fn",
-          "startLine": 235,
+          "startLine": 231,
           "endLine": 249,
-          "tokens": 170
+          "tokens": 192
         },
         {
           "name": "test_layers_present_in_repo",
@@ -70118,17 +70125,17 @@
           "kind": "fn",
           "startLine": 256,
           "endLine": 315,
-          "tokens": 644
+          "tokens": 642
         }
       ]
     },
     "docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md": {
       "description": "分层守卫遇到**真双向依赖**时：只能 allowlist，不能禁",
-      "tokens": 1206,
-      "hash": "800cf65470ac5620",
-      "size": 8011,
-      "mtimeMs": 1797039614080.203,
-      "updatedAt": "2026-12-12T01:40:14.137Z",
+      "tokens": 1616,
+      "hash": "a39c55c4597d6783",
+      "size": 10861,
+      "mtimeMs": 1797045535951.9492,
+      "updatedAt": "2026-12-12T03:18:56.007Z",
       "source": "hook"
     },
     "docs/solutions/frontend-issues/placeholder-project-id-fallback-hides-real-404.md": {
@@ -70151,11 +70158,11 @@
     },
     "docs/superpowers/plans/2026-12-12-todo-cleanup-batch-a3.md": {
       "description": "批 A3 —— 三条「例外 / 占位」清零（含未解决 1-6 **全部**本批解决）",
-      "tokens": 3690,
-      "hash": "18b3e1e2fd4ba9d6",
-      "size": 22188,
-      "mtimeMs": 1797039790713.0105,
-      "updatedAt": "2026-12-12T01:43:10.763Z",
+      "tokens": 4117,
+      "hash": "11d685c50591beaf",
+      "size": 24816,
+      "mtimeMs": 1797045555712.9,
+      "updatedAt": "2026-12-12T03:19:15.764Z",
       "source": "hook"
     },
     "pcs-frontend/src/components/common/ScopeNotice.tsx": {
@@ -70877,6 +70884,164 @@
       "size": 13824,
       "mtimeMs": 1797042044852.628,
       "updatedAt": "2026-12-12T02:20:44.905Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/api/v1/_rbac_audit.py": {
+      "description": "RBAC 拒绝事件的**审计写入** + **per-IP 滑动窗口限流**（F-P3-001 #5）。",
+      "tokens": 1448,
+      "hash": "0515f279d02273f1",
+      "size": 6477,
+      "mtimeMs": 1797045289960.4736,
+      "updatedAt": "2026-12-12T03:14:50.012Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "audit_target_is_lane",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 73,
+          "tokens": 315
+        },
+        {
+          "name": "write_rbac_audit_row",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 108,
+          "tokens": 370
+        },
+        {
+          "name": "best_effort_user_id",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 124,
+          "tokens": 170
+        },
+        {
+          "name": "record_rbac_denial",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 159,
+          "tokens": 291
+        }
+      ]
+    },
+    "pcs-backend/app/api/v1/_exception_handlers.py": {
+      "description": "全局异常处理器注册（`install_exception_handlers`）。",
+      "tokens": 1679,
+      "hash": "dcd8c224207d5ab0",
+      "size": 6842,
+      "mtimeMs": 1797045296919.4614,
+      "updatedAt": "2026-12-12T03:14:56.972Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "install_exception_handlers",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 156,
+          "tokens": 1316
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_a3_3_layering_regression.py": {
+      "description": "批 A3-3（T3 + T4-b/c）的**行为回归**—— 搬家不许改行为。",
+      "tokens": 1576,
+      "hash": "6dfb0434ce99c5c1",
+      "size": 6484,
+      "mtimeMs": 1797045492016.0554,
+      "updatedAt": "2026-12-12T03:18:12.065Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_ai_audit_middleware_requires_injected_dependencies",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 48,
+          "tokens": 153
+        },
+        {
+          "name": "test_ai_audit_middleware_raises_when_dependencies_missing",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 63,
+          "tokens": 152
+        },
+        {
+          "name": "test_exception_handlers_moved_out_of_core",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 72,
+          "tokens": 104
+        },
+        {
+          "name": "test_core_errors_keeps_only_pure_pieces",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 79,
+          "tokens": 72
+        },
+        {
+          "name": "test_ai_audit_middleware_has_no_module_level_services_import",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 106,
+          "tokens": 358
+        },
+        {
+          "name": "test_rbac_denial_still_writes_audit_row",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 129,
+          "tokens": 225
+        },
+        {
+          "name": "test_lane_isolation_early_return_still_blocks_writes",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 158,
+          "tokens": 244
+        }
+      ]
+    },
+    "pcs-backend/tests/test_errors.py": {
+      "description": "全局异常信封测试：404 / 405 / 422 均走 ErrorResponse 信封（code/trace_id 字段断言）。",
+      "tokens": 525,
+      "hash": "0ea25e943e208aa0",
+      "size": 2219,
+      "mtimeMs": 1797045647171.6611,
+      "updatedAt": "2026-12-12T03:20:47.221Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_404_uses_envelope",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 61
+        },
+        {
+          "name": "test_405_uses_envelope",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 22,
+          "tokens": 51
+        },
+        {
+          "name": "test_pcserror_detail_reaches_envelope",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 56,
+          "tokens": 345
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md": {
+      "description": "QA 报告 —— 批 A3 段三（`core` 零向上依赖 + allowlist 删除 + 行为回归）",
+      "tokens": 1920,
+      "hash": "536532407483bd95",
+      "size": 10930,
+      "mtimeMs": 1797048777310.8643,
+      "updatedAt": "2026-12-12T04:12:57.359Z",
       "source": "hook"
     }
   }

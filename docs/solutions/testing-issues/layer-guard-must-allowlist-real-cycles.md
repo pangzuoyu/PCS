@@ -157,3 +157,52 @@ worker 是**入口**（ARQ 定时/异步任务）⇒ 引 `services`/`models`/`db
 > ③ 搬文件时**不留 shim** ⇒ ⇒ ⇒ 漏改是**响亮的 ImportError**
 >    ⇒ ⇒ ⇒ 再配一条「旧路径零引用」的**棘轮测试**（`test_enums_lives_in_core_…`）
 >    ⇒ ⇒ ⇒ 免得「改到一半提交」。
+
+---
+
+## 八、延伸（批 A3-3 · 2026-12-12）：allowlist 是**分期** ⇒ ⇒ ⇒ 归零
+
+### 8.1 事实：第三节的 allowlist 是**过渡态**，不是终态
+
+第三节写「真双向依赖 ⇒ 只能 allowlist」⇒ ⇒ ⇒ **这个结论只在「不许改生产代码」的
+当场成立** ⇒ ⇒ ⇒ 它其实在说「现在没时间重构」⇒ ⇒ ⇒ 而**时间到了**就得还。
+
+批 A3-3 把 `core → services` / `core → db` **清零** ⇒ ⇒ ⇒ `_ALLOWED_CORE_CROSS_LAYER`
+**整个删除** ⇒ ⇒ ⇒ 「`core` 是最底层」从「例外清单撑着」变成「**真禁**」。
+
+⚠️ **清零手法不是「改 import」而是「改结构」** —— 两种：
+
+| 手法 | 用在哪 | 例子 |
+|---|---|---|
+| **搬走**（I/O 承载的代码不配住 `core`）| RBAC 审计 / 限流 | `core/errors.py` → `app/api/v1/_rbac_audit.py` |
+| **构造注入**（`core` 只留协议，实现由上层给）| AI 审计中间件 | `AIAuditMiddleware(app, *, enqueue_audit=…, derive_user_id=…)` |
+
+### 8.2 构造注入的**必填**要求（否则等于没做）
+
+注入参数**必须无默认值** ⇒ ⇒ ⇒ 忘了注入 ⇒ **启动即炸**（`TypeError`）
+⇒ ⇒ ⇒ 而**不是**静默降级（静默降级 = 审计表静默为空，而所有断言照样全绿）。
+
+回归钉在 `tests/api/v1/test_a3_3_layering_regression.py`：
+`inspect.signature` 断言 `default is empty` + 真构造一次断言抛 `TypeError`。
+
+### 8.3 注入源的 **patch 目标**变了（测试层的一个坑）
+
+改造前：中间件**自己** `from app.services.ai.arq_queue import enqueue_ai_audit_log`
+⇒ ⇒ ⇒ 测试 patch 的是**中间件模块里的那个名字**。
+
+改造后：注入由 `app/main.py` 在 `create_app()` 时完成
+⇒ ⇒ ⇒ 测试 patch 的是**源模块**（`app.services.ai.arq_queue.enqueue_ai_audit_log`）
+⇒ ⇒ ⇒ 且**必须 patch 早于 `create_app()`** ⇒ ⇒ ⇒
+**fixture 必须显式依赖**那个 patch fixture（`ai_client(db_engine, recorded_audits)`）
+⇒ ⇒ ⇒ **不能靠 autouse 的隐式顺序**。
+
+### 8.4 教训（延伸）
+
+> ④ **allowlist 是欠债** ⇒ ⇒ ⇒ 写下它时就要写「何时还」⇒ ⇒ ⇒
+>    否则它会**静默变成常态**（「例外清单 = 分层不受管的形状」）。
+> ⑤ 破「`core` → 上层」的正解是**依赖倒置**，不是**改 import 形状**：
+>    要么**搬走**（I/O 承载的代码不配住叶子层）⇒ ⇒ ⇒
+>    要么**构造注入**（叶子层只留协议）⇒ ⇒ ⇒ 且注入参数**必填**。
+> ⑥ 注入改造会**改变测试的 patch 目标** ⇒ ⇒ ⇒
+>    「补丁打在哪个名字上」是**注入点决定的**，不是被测模块决定的
+>    ⇒ ⇒ ⇒ 改注入点 ⇒ ⇒ ⇒ 必须同步改 fixture 依赖关系（否则顺序错 ⇒ 静默不拦 ⇒ 污染真队列）。

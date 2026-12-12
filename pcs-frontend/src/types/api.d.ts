@@ -7657,7 +7657,7 @@ export interface components {
          *     行为**（运行时一律 501）⇒ 前端派生不出 501 信封的类型 ⇒
          *     任何按契约生成的客户端会等一个不会来的 200。
          *
-         *     字段与 `app/core/errors.py` 的 501 handler **逐字一致**。
+         *     字段与 `app/api/v1/_exception_handlers.py` 的 501 handler **逐字一致**。
          */
         AiNotImplementedResponse: {
             /**

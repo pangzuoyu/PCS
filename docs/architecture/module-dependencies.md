@@ -13,8 +13,7 @@ graph LR
   api --> models
   api --> schemas
   api --> services
-  core --> db
-  core --> services
+  core
   db --> core
   models --> core
   models --> db
@@ -51,7 +50,9 @@ graph LR
 | `api.deps` | `app.core.enums` · `app.db.session` · `app.models.project` · `app.services.exceptions` |
 | `api.v1` | `app.api.v1` |
 | `api.v1._errors` | `app.core.errors` |
+| `api.v1._exception_handlers` | `app.api.v1` · `app.core.ai_errors` · `app.core.errors` |
 | `api.v1._guard` | `app.core.enums` · `app.models.project` · `app.services.exceptions` · `app.services.user_project_service` |
+| `api.v1._rbac_audit` | `app.core.db_guard` · `app.core.security` · `app.db.session` · `app.services._sliding_window_rate_limit` · `app.services.audit_service` |
 | `api.v1.admin_users` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.services.ad_sync` · `app.services.admin_user_service` |
 | `api.v1.ai` | `app.api.v1` |
 | `api.v1.ai.routes` | `app.api.v1` · `app.core.ai_cidr` · `app.core.ai_errors` · `app.core.config` · `app.core.errors` · `app.db.session` · `app.schemas.ai` · `app.services.system_setting_service` |
@@ -115,14 +116,13 @@ graph LR
 | `api.v1.workflow_progress` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.schemas.workflow_progress` · `app.services.workflow_progress_service` |
 | `api.v1.workspaces` | `app.api.v1` · `app.core.enums` · `app.db.session` · `app.models.project` · `app.schemas.workspace` · `app.services.advisory_lock` · `app.services.exceptions` · `app.services.workspace_service` |
 | `api.v1.ws` | `app.api.v1` · `app.core.config` · `app.core.errors` · `app.db.session` · `app.services.broadcaster` · `app.services.user_status_service` |
-| `core.ai_audit_middleware` | `app.core.ai_sanitizer` · `app.core.config` · `app.core.logging` · `app.core.security` · `app.services.ai` · `app.services.token_issuer` |
-| `core.errors` | `app.core.ai_errors` · `app.core.db_guard` · `app.core.security` · `app.db.session` · `app.services._sliding_window_rate_limit` · `app.services.audit_service` |
+| `core.ai_audit_middleware` | `app.core.ai_sanitizer` · `app.core.config` · `app.core.logging` · `app.core.security` |
 | `core.metrics` | `app.core.config` |
 | `core.outbound_ai_client` | `app.core.ai_cidr` · `app.core.ai_errors` · `app.core.ai_sanitizer` |
 | `core.security` | `app.core.config` |
 | `core.upload_size_limit` | `app.core.errors` |
 | `db.session` | `app.core.config` · `app.core.metrics` |
-| `main` | `app.api.v1` · `app.core.ai_audit_middleware` · `app.core.ai_cidr` · `app.core.ai_sanitizer` · `app.core.config` · `app.core.errors` · `app.core.logging` · `app.core.metrics` · `app.core.openapi_envelope` · `app.db.session` · `app.services.ai` · `app.services.broadcaster` · `app.services.coefficient_service` · `app.services.edit_lock` · `app.services.pipe_class_service` · `app.services.system_setting_service` |
+| `main` | `app.api.v1` · `app.core.ai_audit_middleware` · `app.core.ai_cidr` · `app.core.ai_sanitizer` · `app.core.config` · `app.core.logging` · `app.core.metrics` · `app.core.openapi_envelope` · `app.db.session` · `app.services.ai` · `app.services.broadcaster` · `app.services.coefficient_service` · `app.services.edit_lock` · `app.services.pipe_class_service` · `app.services.system_setting_service` · `app.services.token_issuer` |
 | `models` | `app.models.calc` · `app.models.config` · `app.models.config_domain` · `app.models.deliverable` · `app.models.equipment` · `app.models.htri_template` · `app.models.notification` · `app.models.pipe_code_template` · `app.models.pms` · `app.models.project` · `app.models.project_template_pipe_class` · `app.models.psv_standards` · `app.models.record_comment` · `app.models.report` · `app.models.sim_import` · `app.models.sim_tower` · `app.models.sim_unit_op` · `app.models.stream_symbol` · `app.models.system` · `app.models.util` · `app.models.workflow_progress` |
 | `models.calc` | `app.core.enums` · `app.db.base` · `app.models.mixins` |
 | `models.config` | `app.db.base` |

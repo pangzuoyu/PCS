@@ -18,6 +18,9 @@
    只原样留痕，不拿它当幂等键）。
 4. **缓存并重放 body** ⇒ 下游 Pydantic 仍能收到（Review Focus #2）。
 5. **入队审计**（`enqueue_ai_audit_log`）⇒ 失败降级（不抛）。
+   ⚠️ **入队函数与 `derive_user_id` 都是构造注入的**（批 A3-3 · T3-b）
+   ⇒ ⇒ ⇒ 它们住在 `services` 层 ⇒ ⇒ ⇒ `core` **零向上依赖**
+   ⇒ ⇒ ⇒ 注入由 `app/main.py` 完成（那两个实现**在 app 层之外** ⇒ 不受层规则约束）。
 
 ## 两条最容易漏的
 
@@ -40,7 +43,6 @@ from starlette.responses import JSONResponse
 from app.core.ai_sanitizer import hash_sanitized
 from app.core.config import get_settings
 from app.core.logging import get_current_trace_id
-from app.services.ai.arq_queue import enqueue_ai_audit_log
 
 logger = logging.getLogger(__name__)
 
@@ -59,17 +61,19 @@ Receive = Callable[[], Awaitable[dict[str, Any]]]
 Send = Callable[[dict[str, Any]], Awaitable[None]]
 
 
-def _extract_user_id(authorization: str | None) -> uuid.UUID | None:
+def _extract_user_id(
+    authorization: str | None, derive_user_id: Callable[[str], uuid.UUID]
+) -> uuid.UUID | None:
     """从 `Authorization: Bearer <token>` 解出 `user_id`（**失败 ⇒ None**）。
 
     ⚠️ **不抛** —— 认证失败正是**最该留痕**的场景（Review Focus #1）。
-    ⚠️ 派生用 `derive_user_id`（`app/services/token_issuer.py`）——
-    那是 user_id 的**唯一**派生点（与登录路径同口径）⇒ 不另写一套。
+    ⚠️ 派生用**注入的** `derive_user_id`（唯一派生点在
+    `app/services/token_issuer.py` · 与登录路径同口径）⇒ 不另写一套。
+    ⇒ ⇒ ⇒ **注入**是为了让 `core` **零向上依赖**（批 A3-3 · T3-b）。
     """
     if not authorization or not authorization.lower().startswith("bearer "):
         return None
     from app.core.security import decode_token
-    from app.services.token_issuer import derive_user_id
 
     try:
         payload = decode_token(authorization.split(" ", 1)[1].strip())
@@ -150,11 +154,31 @@ def _response_summary(status_code: int) -> str:
 
 
 class AIAuditMiddleware:
-    """纯 ASGI 的 AI 审计中间件。"""
+    """纯 ASGI 的 AI 审计中间件。
 
-    def __init__(self, app: Callable[..., Awaitable[None]], *, prefix: str = AI_PATH_PREFIX):
+    ⚠️ **两个依赖是构造注入的**（批 A3-3 · T3-b）：
+
+    | 参数 | 实现（在 services 层）| 为什么不能在这里 import |
+    |---|---|---|
+    | `enqueue_audit` | `app.services.ai.arq_queue.enqueue_ai_audit_log` | `core` **零向上依赖** |
+    | `derive_user_id` | `app.services.token_issuer.derive_user_id` | 同上 |
+
+    ⇒ ⇒ ⇒ 两个参数**都是必填**（无默认值）⇒ ⇒ ⇒ 忘了注入 ⇒ **启动即炸**
+    （`TypeError`）⇒ ⇒ ⇒ **不会静默降级**（静默 = 审计行静默为空）。
+    """
+
+    def __init__(
+        self,
+        app: Callable[..., Awaitable[None]],
+        *,
+        enqueue_audit: Callable[..., Awaitable[Any]],
+        derive_user_id: Callable[[str], uuid.UUID],
+        prefix: str = AI_PATH_PREFIX,
+    ):
         self.app = app
         self.prefix = prefix
+        self._enqueue_audit = enqueue_audit
+        self._derive_user_id = derive_user_id
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         path = str(scope.get("path", ""))
@@ -167,7 +191,9 @@ class AIAuditMiddleware:
 
         headers = Headers(scope=scope)
         client_request_id = headers.get("x-request-id")
-        user_id = _extract_user_id(headers.get("authorization"))
+        user_id = _extract_user_id(
+            headers.get("authorization"), self._derive_user_id
+        )
         # ⚠️ `started` 必须在**读 body 之前**（评审 L-5）—— 否则
         #    `duration_ms` 不含读 body 的时间（≈ 一个「假」的耗时）。
         started = time.monotonic()
@@ -259,7 +285,7 @@ class AIAuditMiddleware:
                 logger.warning("AI 审计哈希失败（已降级，行照写）", exc_info=True)
                 digest = None
         try:
-            await enqueue_ai_audit_log(
+            await self._enqueue_audit(
                 request_id=request_id,
                 client_request_id=client_request_id,
                 endpoint=str(scope.get("path", "")),

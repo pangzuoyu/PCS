@@ -5,7 +5,7 @@
 - 401 (current_actor MISSING_BEARER) → audit_logs 写 RBAC_DENIED
 - >5/min 同 IP → 第 6 次起 429 RBAC_RATE_LIMITED
 - 404 (guard) / 200 → 不写 audit (仅 401/403 计数)
-- _write_rbac_audit_row 真实 DB 写入路径 (SQLite test engine)
+- write_rbac_audit_row 真实 DB 写入路径 (SQLite test engine)
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import uuid
 
 import pytest
 
-import app.core.errors as errors_mod
+import app.api.v1._rbac_audit as rbac_audit_mod
 from app.core.security import create_access_token
 
 pytestmark = pytest.mark.asyncio
@@ -31,13 +31,13 @@ def _clear_rate_limits():
 
 @pytest.fixture
 def audit_recorder(monkeypatch):
-    """捕获 _write_rbac_audit_row 调用 (不写真库)."""
+    """捕获 write_rbac_audit_row 调用 (不写真库)."""
     calls: list[dict] = []
 
     async def _fake_write(user_id, detail):
         calls.append({"user_id": user_id, "detail": detail})
 
-    monkeypatch.setattr(errors_mod, "_write_rbac_audit_row", _fake_write)
+    monkeypatch.setattr(rbac_audit_mod, "write_rbac_audit_row", _fake_write)
     return calls
 
 
@@ -162,7 +162,7 @@ async def test_rate_limit_recovers_after_window(client, audit_recorder, monkeypa
 
 async def test_write_rbac_audit_row_persists_via_own_session(
         db_engine, db, monkeypatch):
-    """`_write_rbac_audit_row` 自己开 session 写入 audit_logs 并提交。
+    """`write_rbac_audit_row` 自己开 session 写入 audit_logs 并提交。
 
     - monkeypatch get_async_session_factory → 测试 engine factory
     - 清 PYTEST_CURRENT_TEST (writer 在 pytest 下默认跳过防写真库)
@@ -191,7 +191,7 @@ async def test_write_rbac_audit_row_persists_via_own_session(
         "code": "HTTP_403",
         "rate_limited": False,
     }
-    await errors_mod._write_rbac_audit_row(
+    await rbac_audit_mod.write_rbac_audit_row(
         user_id=uuid.uuid4(), detail=detail,
     )
 
@@ -320,7 +320,7 @@ async def test_under_pytest_a_non_lane_database_is_not_even_connected(
         schema="public",
     )
 
-    await errors_mod._write_rbac_audit_row(user_id=None, detail={"path": "/x"})
+    await rbac_audit_mod.write_rbac_audit_row(user_id=None, detail={"path": "/x"})
 
     assert _StubAuditService.calls == [], "非白名单库竟然写了审计行"
     assert factory.opened == 0, "非白名单库竟然被连上了 ⇒ 单测车道会去碰开发库"
@@ -337,7 +337,7 @@ async def test_under_pytest_the_lane_database_but_public_schema_is_not_written(
         schema="public",
     )
 
-    await errors_mod._write_rbac_audit_row(user_id=None, detail={"path": "/x"})
+    await rbac_audit_mod.write_rbac_audit_row(user_id=None, detail={"path": "/x"})
 
     assert _StubAuditService.calls == [], "public schema 竟然被写了审计行"
     assert factory.opened == 1, "白名单库应当被连上再判定（真判据 = 真实连接）"
@@ -355,7 +355,7 @@ async def test_under_pytest_an_isolated_lane_context_writes_the_audit_row(
     )
 
     detail = {"path": "/api/v1/audit-logs", "status": 403}
-    await errors_mod._write_rbac_audit_row(user_id=uuid.uuid4(), detail=detail)
+    await rbac_audit_mod.write_rbac_audit_row(user_id=uuid.uuid4(), detail=detail)
 
     assert len(_StubAuditService.calls) == 1, "隔离 schema 里竟然没写审计行"
     call = _StubAuditService.calls[0]
@@ -375,6 +375,6 @@ async def test_under_pytest_a_url_that_lies_about_the_lane_is_rejected(
         schema="e2e_ab12cd34",
     )
 
-    await errors_mod._write_rbac_audit_row(user_id=None, detail={"path": "/x"})
+    await rbac_audit_mod.write_rbac_audit_row(user_id=None, detail={"path": "/x"})
 
     assert _StubAuditService.calls == [], "真连接不在白名单却写了审计行"
