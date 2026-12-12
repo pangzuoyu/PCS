@@ -188,7 +188,8 @@ async def test_merkel_unauthorized_project_is_404(
     r = await strict_client.post("/api/v1/cool-tower/merkel", json=body, headers=actor_headers)
     assert r.status_code == 404, r.text
     body_json = r.json()
-    assert body_json["code"] == "HTTP_404"
+    # ⚠️ 码 = `PROJECT_NOT_FOUND`（守卫**默认分支** · 2026-12-12 · §1.2）
+    assert body_json["code"] == "PROJECT_NOT_FOUND"
     assert body_json["message"] == f"Project not found: {project.project_id}"
 
 

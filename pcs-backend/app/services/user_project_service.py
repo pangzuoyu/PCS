@@ -370,7 +370,7 @@ async def require_project_access_or_404(
     ## 为什么服务层要有一份
 
     ⚠️ **API 层已有同名的一份**（`app/api/v1/_guard.py::check_project_access_or_404`
-    ⇒ ⇒ 抛 `HTTPException`）⇒ ⇒ 但**服务层不能 import API 层**
+    ⇒ ⇒ 抛 `PcsError`）⇒ ⇒ 但**服务层不能 import API 层**
     （`app/services/**` 从来不依赖 `app/api/**` ⇒ ⇒ 反向依赖会把
     「层」这个概念废掉）⇒ ⇒ ⇒ 这里给服务层一份**同语义**的实现。
 
@@ -378,22 +378,22 @@ async def require_project_access_or_404(
 
     | | API 层那份 | 本份（服务层） |
     |---|---|---|
-    | 无权 | `HTTPException(404, "…")` | `PcsError("项目不存在：…", code="PROJECT_NOT_FOUND")` |
+    | 无权 | `PcsError(code="PROJECT_NOT_FOUND", "Project not found: …")` | `PcsError(code="PROJECT_NOT_FOUND", "Project not found: …")` |
     | SYSTEM_ADMIN | **全局 bypass** | **全局 bypass** |
     | 存在性 | **不泄露**（404 与「不存在」同形） | **不泄露** |
 
-    ⇒ ⇒ 两份的**消息文本**不同（`"Project not found: …"` vs `"项目不存在：…"`）
-    ⇒ ⇒ ⇒ 但**状态码（404）与不泄露存在性的形状一致** ⇒ ⇒ ⇒ 这才是要守的语义。
+    ⇒ ⇒ 两份的**消息文本**（2026-12-12 · 清理计划 §1.2）**已统一**为
+    `"Project not found: …"` ⇒ ⇒ ⇒ 码也一样（`PROJECT_NOT_FOUND`）
+    ⇒ ⇒ ⇒ **逐字同形** ⇒ ⇒ ⇒ 文本层与码层**都**不可区分。
 
     ⇒ ⇒ 403 **不行** ⇒ ⇒ 403 会泄露「这个项目存在」。
 
     ## 什么时候用哪一份
 
-    ⇒ ⇒ **端点层**用 API 那份（HTTPException 是 FastAPI 的原生形状）；
+    ⇒ ⇒ **端点层**用 API 那份（`PcsError` · 与本份**同一形状**）；
     ⇒ ⇒ **service / worker 层**用本份（`PcsError` 是本仓的业务错误信封）
-    ⇒ ⇒ ⇒ **同一个失败在两层是两种信封** ⇒ ⇒ 这是**已知的不一致**
-    ⇒ ⇒ 记在 TODO-174 的备注里 ⇒ ⇒ 将来若要统一 ⇒ ⇒ 改这一处即可
-    （端点层改用本份 ⇒ ⇒ 形状一致 ⇒ ⇒ 但会动 21+ 端点的错误信封 ⇒ ⇒ 属另一批）。
+    ⇒ ⇒ ⇒ 两份的**码 + 文案 + 状态码**现在**逐字相同**（2026-12-12 起）
+    ⇒ ⇒ ⇒ 差别只剩**抛出的模块**。
     """
     if actor_roles and "SYSTEM_ADMIN" in actor_roles:
         return  # SYSTEM_ADMIN 全局访问权（与 API 层那份同口径）
@@ -402,7 +402,7 @@ async def require_project_access_or_404(
     )
     if not has_access:
         raise PcsError(
-            f"项目不存在：{project_id}",
+            f"Project not found: {project_id}",
             code="PROJECT_NOT_FOUND",
             status=404,
         )

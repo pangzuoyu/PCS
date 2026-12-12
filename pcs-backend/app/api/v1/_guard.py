@@ -28,7 +28,7 @@ async def check_project_access_or_404(
     project_id: uuid.UUID,
     actor_roles: list[str] | None = None,
     not_found_code: str | None = None,
-    not_found_message: str | dict[str, Any] | None = None,
+    not_found_message: str | None = None,
 ) -> None:
     """检查 user 对 project_id 的访问权；无权抛 404。
 
@@ -51,16 +51,39 @@ async def check_project_access_or_404(
 
     | 参数 | 抛出的形状 | 用途 |
     |---|---|---|
-    | 都不给 | `HTTPException(404, "Project not found: …")` | **默认 = 现状** ⇒ ⇒ 124 处**零影响** |
+    | 都不给 | `PcsError(code="PROJECT_NOT_FOUND", "Project not found: …", 404)` | **默认** ⇒ ⇒ 112 处**零改动** |
     | 给 `not_found_message` | `HTTPException(404, detail=<它>)` | 端点自己抛 `HTTPException` 的族 |
     | 给 `not_found_code` | `PcsError(code=…, message=…, 404)` | 端点自己抛 `PcsError` 的族 |
 
     ⚠️ **默认文案一个字都不能改**（`"Project not found: {project_id}"`）
-    ⇒ ⇒ 124 处调用依赖它 ⇒ ⇒ 有测试钉子（`test_project_guard_default_message_is_unchanged`）。
+    ⇒ ⇒ 112 处调用依赖它 ⇒ ⇒ 有测试钉子（`test_project_guard_default_message_is_unchanged`）。
 
     ⚠️ **code 与 message 必须**一起**对齐** ⇒ ⇒ 只对齐 message 而 code 不同
     ⇒ ⇒ ⇒ 前端按 code 分流时**仍然能区分** ⇒ ⇒ ⇒ 那就没修掉。
+
+    ## ⚠️ 默认分支的**码**（2026-12-12 · TODO-192 #9 · 清理计划 §1.2）
+
+    改前默认分支抛 `HTTPException` ⇒ ⇒ 信封 `code="HTTP_404"`
+    ⇒ ⇒ 而「项目不存在」抛的是 `PcsError(code="PROJECT_NOT_FOUND")`
+    ⇒ ⇒ ⇒ **两种情况码不同** ⇒ ⇒ ⇒ 前端按 code 分流 ⇒ ⇒ ⇒ 存在性可枚举。
+
+    ⇒ ⇒ ⇒ 改抛 `PcsError(code="PROJECT_NOT_FOUND", message=<同一句>, 404)`
+    ⇒ ⇒ ⇒ **文案一个字都不改**（112 处依赖它）⇒ ⇒ ⇒ 只改**信封的码**。
+
+    ⚠️ **参数形状**（D12-C）：`not_found_message` **必须是 `str`**
+    ⇒ ⇒ 传 dict 会让信封的 `message` 变成 **Python 字面量**
+    ⇒ ⇒ ⇒ **入口断言** ⇒ ⇒ ⇒ 传 dict **当场报错** ⇒ ⇒ ⇒ 机器挡住复发。
     """
+    # ⚠️ **入口断言**（D12-C）：形状错了就**当场报错** ⇒ ⇒ 机器挡住复发。
+    if not_found_message is not None and not isinstance(not_found_message, str):
+        raise TypeError(
+            "not_found_message 必须是 str（dict 会让信封的 message 变成"
+            f" Python 字面量）：收到 {type(not_found_message).__name__}"
+        )
+    if not_found_code is not None and not isinstance(not_found_code, str):
+        raise TypeError(
+            f"not_found_code 必须是 str：收到 {type(not_found_code).__name__}"
+        )
     if actor_roles and "SYSTEM_ADMIN" in actor_roles:
         return  # SYSTEM_ADMIN 全局访问权
     has_access = await UserProjectService.check_user_project_access(
@@ -68,11 +91,15 @@ async def check_project_access_or_404(
     )
     if has_access:
         return
-    # ⚠️ **默认分支 = 现状**（`not_found_*` 都不给）⇒ ⇒ 124 处零影响。
+    # ⚠️ **默认分支**（`not_found_*` 都不给）⇒ ⇒ 112 处零改动。
+    #    ⇒ 码 = `PROJECT_NOT_FOUND`（与「项目不存在」**逐字同形** ⇒ 不可区分）。
     if not_found_code is None and not_found_message is None:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Project not found: {project_id}",
+        from app.services.exceptions import PcsError
+
+        raise PcsError(
+            code="PROJECT_NOT_FOUND",
+            message=f"Project not found: {project_id}",
+            status=404,
         )
     if not_found_code is not None:
         # ⚠️ 端点自己抛的是 `PcsError(code=…)` ⇒ ⇒ 守卫也要抛**同一形状**
@@ -118,7 +145,7 @@ async def check_record_access_or_404(
     record: Any,
     actor_roles: list[str] | None = None,
     not_found_code: str | None = None,
-    not_found_message: str | dict[str, Any] | None = None,
+    not_found_message: str | None = None,
 ) -> None:
     """检查 user 对 record.project_id 的访问权；无权抛 404。
 

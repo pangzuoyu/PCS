@@ -37,6 +37,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import authorized_project_ids, check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
+from app.core.errors import PcsError
 from app.db.session import get_db
 from app.models.sim_import import (
     SimImport,
@@ -338,22 +339,20 @@ async def get_import_by_id(
         await db.execute(select(SimImport).where(SimImport.import_id == import_id))
     ).scalar_one_or_none()
     if imp is None:
-        raise HTTPException(
-            status_code=404,
-            detail={
-                "code": "SIM_IMPORT_NOT_FOUND",
-                "message": f"sim_import {import_id} 不存在",
-            },
+        # ⚠️ **码 + 文案**必须与守卫那条**逐字同形**（D12-C）⇒ ⇒ 「不存在」
+        #    与「无权」在信封层**不可区分**。
+        raise PcsError(
+            code="SIM_IMPORT_NOT_FOUND",
+            message=f"sim_import {import_id} 不存在",
+            status=404,
         )
     # BLOCKER-3 P7-7+: record 派生 project 守卫（SYSTEM_ADMIN bypass via actor_roles 双写兼容）
     actor_roles_list = list(user.roles)
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=imp.project_id,
         actor_roles=actor_roles_list,
-        not_found_message={
-            "code": "SIM_IMPORT_NOT_FOUND",
-            "message": f"sim_import {import_id} 不存在",
-        },
+        not_found_code="SIM_IMPORT_NOT_FOUND",
+        not_found_message=f"sim_import {import_id} 不存在",
     )
     return _to_detail(imp)
 
@@ -375,22 +374,20 @@ async def get_preview_streams(
         await db.execute(select(SimImport).where(SimImport.import_id == import_id))
     ).scalar_one_or_none()
     if imp is None:
-        raise HTTPException(
-            status_code=404,
-            detail={
-                "code": "SIM_IMPORT_NOT_FOUND",
-                "message": f"sim_import {import_id} 不存在",
-            },
+        # ⚠️ **码 + 文案**必须与守卫那条**逐字同形**（D12-C）⇒ ⇒ 「不存在」
+        #    与「无权」在信封层**不可区分**。
+        raise PcsError(
+            code="SIM_IMPORT_NOT_FOUND",
+            message=f"sim_import {import_id} 不存在",
+            status=404,
         )
     # BLOCKER-3 P7-7+: record 派生 project 守卫（SYSTEM_ADMIN bypass via actor_roles 双写兼容）
     actor_roles_list = list(user.roles)
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=imp.project_id,
         actor_roles=actor_roles_list,
-        not_found_message={
-            "code": "SIM_IMPORT_NOT_FOUND",
-            "message": f"sim_import {import_id} 不存在",
-        },
+        not_found_code="SIM_IMPORT_NOT_FOUND",
+        not_found_message=f"sim_import {import_id} 不存在",
     )
     if imp.status != SimImportStatus.PREVIEW:
         raise HTTPException(
@@ -435,22 +432,20 @@ async def list_warnings_for_import(
         await db.execute(select(SimImport).where(SimImport.import_id == import_id))
     ).scalar_one_or_none()
     if imp is None:
-        raise HTTPException(
-            status_code=404,
-            detail={
-                "code": "SIM_IMPORT_NOT_FOUND",
-                "message": f"sim_import {import_id} 不存在",
-            },
+        # ⚠️ **码 + 文案**必须与守卫那条**逐字同形**（D12-C）⇒ ⇒ 「不存在」
+        #    与「无权」在信封层**不可区分**。
+        raise PcsError(
+            code="SIM_IMPORT_NOT_FOUND",
+            message=f"sim_import {import_id} 不存在",
+            status=404,
         )
     # BLOCKER-3 P7-7+: record 派生 project 守卫（SYSTEM_ADMIN bypass via actor_roles 双写兼容）
     actor_roles_list = list(user.roles)
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=imp.project_id,
         actor_roles=actor_roles_list,
-        not_found_message={
-            "code": "SIM_IMPORT_NOT_FOUND",
-            "message": f"sim_import {import_id} 不存在",
-        },
+        not_found_code="SIM_IMPORT_NOT_FOUND",
+        not_found_message=f"sim_import {import_id} 不存在",
     )
     rows = (
         (

@@ -353,7 +353,8 @@ def _cost_est_specs() -> list[S2Spec]:
             "equipment_name": "S2E 设备",
             "tag_number": "S2E-EQ-001",
         },
-        "guard_code": "HTTP_404",
+        # ⚠️ 守卫走**默认分支** ⇒ ⇒ 码 = `PROJECT_NOT_FOUND`（2026-12-12 · §1.2）
+        "guard_code": "PROJECT_NOT_FOUND",
         "body_from_pk": ("equipment_id",),
         "zero_write": "row+count",
         "zero_write_model": CostEstResult,
@@ -415,9 +416,11 @@ def _cost_est_specs() -> list[S2Spec]:
 def _imports_specs() -> list[S2Spec]:
     """⇒ ⇒ ⇒ **`imports` 族**（3 条）。
 
-    ⚠️ 守卫的 `not_found_message` 是**dict** ⇒ ⇒ ⇒ 抛的是
-    `HTTPException(404, detail={…})` ⇒ ⇒ ⇒ 信封码 = `HTTP_404`
-    ⇒ ⇒ ⇒ 与端点自己的 404 **同码** ⇒ ⇒ ⇒ 牙齿靠「记录真的在」。
+    ⚠️ 守卫传的是 `not_found_code="SIM_IMPORT_NOT_FOUND"` + **字符串** message
+    ⇒ ⇒ ⇒ 抛 `PcsError` ⇒ ⇒ ⇒ 信封码 = `SIM_IMPORT_NOT_FOUND`
+    ⇒ ⇒ ⇒ 与端点自己的 404 **逐字同形**（码 + 文案）⇒ ⇒ ⇒ 不可区分。
+    ⚠️ 2026-12-12 · §1.2 之前这里传的是 **dict** ⇒ ⇒ ⇒ 信封的 `message`
+    ⇒ ⇒ ⇒ 成了 Python 字面量 ⇒ ⇒ ⇒ 本批已改成字符串（D12-C）。
     ⚠️ `preview-streams` **只对 `PREVIEW` 状态可读** ⇒ ⇒ ⇒
     种子状态必须是 `PREVIEW`（否则 410 `SIM_IMPORT_NOT_PREVIEW`）。
     """
@@ -434,7 +437,7 @@ def _imports_specs() -> list[S2Spec]:
             "created_by": uuid.uuid4(),
             "expires_at": datetime.now(UTC) + timedelta(days=1),
         },
-        "guard_code": "HTTP_404",
+        "guard_code": "SIM_IMPORT_NOT_FOUND",
         "positive_status": 200,
     }
     return [
@@ -490,7 +493,8 @@ def _report_specs() -> list[S2Spec]:
         "model": ReportFile,
         "pk_attr": "report_file_id",
         "workspace": False,
-        "guard_code": "HTTP_404",
+        # ⚠️ 守卫带 `not_found_code="REPORT_FILE_NOT_FOUND"` ⇒ ⇒ 码 = 它
+        "guard_code": "REPORT_FILE_NOT_FOUND",
         "prepare": _prepare_report_file,
         "positive_status": 200,
     }
@@ -577,7 +581,7 @@ def _sep_equip_specs() -> list[S2Spec]:
 
     ⚠️ **守卫是条件式**：`if _src_stream is not None and project_id is not None`
     ⇒ ⇒ ⇒ 流**必须存在且有项目** ⇒ ⇒ ⇒ 否则守卫整个跳过（恒绿）。
-    ⚠️ 守卫用的是**默认**形状 ⇒ ⇒ ⇒ 守卫码 = `HTTP_404`。
+    ⚠️ 守卫用的是**默认**形状 ⇒ ⇒ ⇒ 守卫码 = `PROJECT_NOT_FOUND`（2026-12-12 · §1.2）。
     """
     from app.models.calc import SepEquipResult
 
@@ -605,7 +609,7 @@ def _sep_equip_specs() -> list[S2Spec]:
                 },
             },
             body_from_pk=("source_stream_id",),
-            guard_code="HTTP_404",
+            guard_code="PROJECT_NOT_FOUND",
             prepare=_prepare_checked_stream,
             zero_write="row+count",
             zero_write_model=SepEquipResult,
@@ -625,7 +629,8 @@ def _workflow_progress_specs() -> list[S2Spec]:
     ⚠️ **观测行先查、守卫后查** ⇒ ⇒ ⇒ 宿主行不存在 ⇒ **先** 404
     `WORKFLOW_NOT_FOUND` ⇒ ⇒ ⇒ 宿主必须存在 ⇒ ⇒ ⇒ `workflow_id`
     = **交付物 id**（`workflow_type=CHANGE_NOTICE` 的宿主是 `deliverables`）。
-    ⚠️ 守卫码 `HTTP_404` ⇒ ⇒ ⇒ **可分辨**（与 `WORKFLOW_NOT_FOUND` 不同）。
+    ⚠️ 守卫码 `WORKFLOW_NOT_FOUND` ⇒ ⇒ ⇒ 与「工作流不存在」**同码**
+    ⇒ ⇒ ⇒ 「无权」与「不存在」**不可分辨**（2026-12-12 · §1.2）。
     """
     from app.models.deliverable import Deliverable
 
@@ -639,7 +644,7 @@ def _workflow_progress_specs() -> list[S2Spec]:
             pk_attr="deliverable_id",
             fields=_deliverable_fields(),
             workspace=False,
-            guard_code="HTTP_404",
+            guard_code="WORKFLOW_NOT_FOUND",
             pre_seeds=(_matrix_seed(),),
             main_refs={"matrix_id": "matrix"},
             positive_status=200,
