@@ -8,7 +8,7 @@
 ## `{module}` 的取值
 
 取自 `calc_lineage.RECORD_TYPE_REGISTRY` 的键（唯一真值源，不另起注册表）。
-该注册表的键**大小写风格不统一**（`PipingResult` vs `cv_result`）——
+该注册表的键**统一是类名**（`PipingResult` vs `CvResult` · TODO-055 后）——
 `test_unknown_module_is_rejected` 钉住「注册表外的名字一律拒」，
 风格不统一本身登记在 TODO 里。
 

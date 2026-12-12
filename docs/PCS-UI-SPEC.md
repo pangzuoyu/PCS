@@ -741,11 +741,13 @@ body {decision: "NO_CHANGE"|"CHANGED", reason: "…"}
 CHANGED ⇒「确认：结果已变」+ 提示「须重新签署」）。
 ⚠️ **不得自动重试**（会无限循环覆盖）。
 ⚠️ record_type 用 `RECORD_TYPE_REGISTRY` 的**键**（`PipingResult` / `CostEstResult` /
-`cooling_tower_result` / `psychro_result` …）—— **与 /locks、/records 同一套**
+`CoolingTowerResult` / `PsychroResult` …）—— **与 /locks、/records 同一套**
 （V2.0 归一，原来的「类名 vs 表名」分叉已消除，见 TODO-060）。
-⚠️ **键不总是类名**：`RECORD_TYPE_REGISTRY` 的 21 个键里有 5 个是 snake_case
-（`cv_result` / `restriction_result` / `flare_system_result` /
-`cooling_tower_result` / `psychro_result`）⇒ 前端**不得**用「类名」反推该传什么。
+✅ **键 == 类名**（V2.0 补 · TODO-055 · 2026-12-12）：`RECORD_TYPE_REGISTRY` 的
+22 个键**全部**等于对应 ORM 类的类名 ⇒ ⇒ ⇒ 前端**可以**用「类名」反推该传什么
+⇒ ⇒ ⇒ 且那 5 个旧 snake_case 键（`cv_result` / `restriction_result` /
+`flare_system_result` / `cooling_tower_result` / `psychro_result`）**已作废**
+（**不留别名** ⇒ 传旧键 ⇒ 404）。
 ⚠️ OpenAPI 的 `{record_type}` 参数带 `enum`（`/locks` 三个端点已带）⇒ 取值以
 生成的 `api.d.ts` 为准。
 
@@ -995,8 +997,8 @@ text
 
 P9A-LCK-001 取锁
 进入编辑态 ⇒ POST /api/v1/locks/{record_type}/{record_id}/acquire
-（record_type = `RECORD_TYPE_REGISTRY` 的**键**，如 `CostEstResult` /
-`cooling_tower_result` / `psychro_result` —— **不是**表名 `cost_est_results`）。
+（record_type = `RECORD_TYPE_REGISTRY` 的**键** = **类名**，如 `CostEstResult` /
+`CoolingTowerResult` / `PsychroResult` —— **不是**表名 `cost_est_results`）。
 ⚠️ 未登记的取值 ⇒ **404**（V2.0 起 `/locks` 会校验；原先不校验 ⇒ 前端传错拼写会
 200 成功、锁写进一个**没人读**的命名空间 ⇒ 两个人能同时编辑同一条记录）。
 
@@ -1062,7 +1064,7 @@ text
   "message": "该记录无法安全保存，请刷新后重新编辑",
   "detail": {
     "conflict": {
-      "record_type": "cooling_tower_result",
+      "record_type": "CoolingTowerResult",
       "record_id": "…uuid…",
       "your_expected_hash": "…16 hex…",
       "current_hash": "…16 hex…",
@@ -2807,6 +2809,7 @@ V2.24	2026-12-11	**§7.20「角色分配」从「⏳ 未实现」改成「后端
 
 V2.25	2026-12-12	**§7.13 EQUIP_LIST 的「设备状态」词表落地**（TODO-239）· ① **词表 = 后端 `EquipmentStatus` 的 N/E/D/M/F**（新建/已有/删除/修改/预留）⇒ ⇒ ⇒ 此前前端写死的是 **A/B/C/D** ⇒ ⇒ ⇒ 那是**另一套词表** ⇒ ⇒ ⇒ 「按状态筛选」**永远筛不出东西**（mock 模式也筛不出 —— seed 与选项表**同源错** ⇒ ⇒ ⇒ **假绿**）⇒ ⇒ ⇒ 本版把词表落成 `src/constants/equipmentStatus.json` ⇒ ⇒ ⇒ 并由后端守卫 `tests/architecture/test_equipment_status_vocabulary.py` **逐条比对**后端枚举 ⇒ ⇒ ⇒ **两边漂移即红**；② **「设备状态」列显示中文标签**（不是短码）⇒ ⇒ ⇒ 未知码**回退显示原码**（不吞信息）⇒ ⇒ ⇒ 筛选下拉 = **5 个中文标签 + 「全部状态」**。	Claude Code
 V2.26	2026-12-12	**§3.2 TopBar「工作区切换」补候选口径 + 批 A3 · T1 的作用域收口**（TODO-167）· ① **候选 = 项目自带的 FORMAL 工作区 ∪ 我自己拥有且挂该项目下的工作区**（数据源 `GET /projects/{id}` 的 `workspace_id` + `GET /workspaces` · 只列 `ACTIVE`）⇒ ⇒ ⇒ **非 admin 也能拿到别人建的项目的工作区**（此前 `GET /workspaces` 只列自己拥有的 ⇒ ⇒ ⇒ 前端只能发**占位 id** ⇒ ⇒ ⇒ 生产上必 404 / MISMATCH）；② ⚠️ **契约增量** —— `ProjectOut` 加**必填** `workspace_id`（uuid）⇒ ⇒ ⇒ 前端类型已重生成 ⇒ ⇒ ⇒ **OpenAPI 基线已滚**；③ **页面不再发占位 id** —— **12 个页面文件**（HEAT / CV / VESSEL / SEP_EQUIP / 交付物进度 / 签署矩阵 / 结果列表 / 冷却水子表 / 综合能耗 / SIM 物流一览 / SIM 物流向导 / 路由包装 `routeWrappers`）改为**读当前作用域** ⇒ ⇒ ⇒ **拿不到作用域 ⇒ 零请求 + 显示作用域说明**（不是发占位 id）；④ ⚠️ **工作区不拿 project id 顶上**（此前「同源占位」⇒ ⇒ ⇒ 生产上必错）⇒ ⇒ ⇒ 没有工作区 ⇒ **不发**要 `workspace_id` 的请求；⑤ **切换立即生效**（读 store 当前值 ⇒ ⇒ ⇒ 不在 mount 时定格）。	Claude Code
+V2.27	2026-12-12	**`record_type` 词表的「键 == 类名」归一**（TODO-055 · TODO-062 · 清理计划 §1.3）· ① **注册表键全部改成类名** —— `RECORD_TYPE_REGISTRY` 的 22 个键**全部**等于对应 ORM 类的类名 ⇒ ⇒ 那 5 个 snake_case 键（`cv_result` / `restriction_result` / `flare_system_result` / `cooling_tower_result` / `psychro_result`）**已作废**（`CvResult` / `RestrictionResult` / `FlareSystemResult` / `CoolingTowerResult` / `PsychroResult`）⇒ ⇒ ⇒ **不留别名** ⇒ ⇒ ⇒ **传旧键一律 404**；② **§6.7.1 的「键不总是类名」那句被推翻** —— 前端**可以**用类名反推该传什么；③ **§6.21 P9A-LCK-001** 的取值举例同步改成类名；④ `cia_engine.REGISTRY` 的 3 个键（`config_asset` / `config_version` / `equipment_list`）**只改一侧**（改成 `ConfigAsset` / `ConfigVersion` / `EquipmentList`）⇒ ⇒ ⇒ CIA 的反向传播路由**终于匹配得上**`data_lineage.record_type` 里写的类名 ⇒ ⇒ ⇒ 那三类记录不再被**静默跳过**；⑤ **破坏性变更**（前后端**必须同批上线**）⇒ 数据由迁移 `p10_017` 回填；⑥ OpenAPI 的 `{record_type}` `enum` 自动跟随（`/locks` 三端点）⇒ 前端 `api.d.ts` **重新生成**。	Claude Code
 
 ---
 

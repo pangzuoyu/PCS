@@ -39,7 +39,7 @@ from app.core.security import create_access_token
 pytestmark = pytest.mark.asyncio
 
 _SUBJECT = "s2i-designer"
-_RECORD_TYPE = "psychro_result"
+_RECORD_TYPE = "PsychroResult"
 
 
 @pytest.fixture
@@ -85,7 +85,7 @@ async def make_project(db: AsyncSession):
 async def _seed_psychro(
     db: AsyncSession, project_id: uuid.UUID, workspace_id: uuid.UUID
 ) -> Any:
-    """造一条 `PsychroResult`（`psychro_result` 是**登记在案**的可编辑表）。"""
+    """造一条 `PsychroResult`（`PsychroResult` 是**登记在案**的可编辑表）。"""
     from app.models.calc import PsychroResult
 
     row = PsychroResult(

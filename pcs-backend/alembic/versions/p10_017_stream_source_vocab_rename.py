@@ -43,6 +43,35 @@ PG 的 CHECK 是**即时校验**的 ⇒ 三步的顺序被两侧夹死：
 `tests/alembic/test_p10_017_stream_source_vocab_rename.py` 只要求
 **重建 CHECK 的那一步**不许硬编码取值。
 
+## ⚠️ 本迁移还承担**第二件事**（2026-12-12 追加 · 清理计划 §1.3）
+
+`RECORD_TYPE_REGISTRY` 的 **5 个键不是类名**（`cv_result` / `restriction_result` /
+`flare_system_result` / `cooling_tower_result` / `psychro_result`）
+⇒ ⇒ ⇒ 而**写库那一侧**写的是 `record.__class__.__name__`（**类名**）
+⇒ ⇒ ⇒ 这 5 个类型的血缘行**永远查不到**（`lineage_registry.py` 只能绕开派生）。
+
+⇒ ⇒ ⇒ 本迁移追加 **步骤 ⑤⑥**：把**存注册表键的列**里的旧键回填成类名。
+
+⚠️ **只动「存注册表键」的列** —— 这是本步骤最容易出错的地方：
+
+| 列 | 存什么 | 回填？ |
+|---|---|---|
+| `audit_logs.resource_type` | **注册表键** | ✅ 回填 |
+| `record_comments.record_type` | **注册表键**（客户端传的） | ✅ 回填 |
+| `data_lineage.record_type` | **类名**（`cls.__name__`） | ⚠️ 只回填 3 个 cia 旧键（见下） |
+| `record_change_snapshots.record_type` | **类名** | ❌ 不动 |
+| `deliverable_record_bindings.record_type` | **类名** | ❌ 不动 |
+| `change_notice_details.source_record_type` | **类名** | ❌ 不动 |
+
+⇒ ⇒ ⇒ 动错列 = 把血缘链打断（**静默**）。
+
+⚠️ `data_lineage` 那一步只回填 **cia 侧的 3 个旧键**
+（`config_asset` / `config_version` / `equipment_list` ⇒ `ConfigAsset` /
+`ConfigVersion` / `EquipmentList`）⇒ ⇒ ⇒ **实测（2026-12-12 · 两库各查）
+这 3 个值在 `data_lineage` 里一行都没有** ⇒ ⇒ ⇒ 当前两个库上是 **0 行**
+⇒ ⇒ ⇒ 保留它是为了「别的环境确实写过这些行」的情形
+⇒ ⇒ ⇒ 而**改成类名**恰好把那类行**救活**（改之前它们在血缘查询里**查不到**）。
+
 ## ⚠️ `ck_streams_source_valid` **不动**
 
 它的 4 个值（`MANUAL`/`SIM_IMPORT`/`EXCEL`/`LAB`）**没变** ⇒ 重建它只是
@@ -68,6 +97,34 @@ _TABLE = "streams"
 
 #: 旧拼写 → 新拼写（**历史取值** ⇒ 见模块 docstring 的警告）。
 _RENAME = (("MANUAL_ENTRY", "MANUAL"), ("LAB_REPORT", "LAB"))
+
+#: `RECORD_TYPE_REGISTRY` 的 **5 个蛇形键 → 类名**（TODO-055 · 2026-12-12）。
+#:
+#: ⚠️ **历史取值**（见模块 docstring 的警告）—— 不是「词表的第二份定义」。
+#: ⚠️ 键 = `RECORD_TYPE_REGISTRY` 的键；值 = 对应 ORM 类的**类名**
+#: ⇒ ⇒ ⇒ 改完之后「键」与「写库那一侧的值」**逐字同形**。
+_REGISTRY_KEY_RENAME = (
+    ("cv_result", "CvResult"),
+    ("restriction_result", "RestrictionResult"),
+    ("flare_system_result", "FlareSystemResult"),
+    ("cooling_tower_result", "CoolingTowerResult"),
+    ("psychro_result", "PsychroResult"),
+)
+
+#: `cia_engine.REGISTRY` 的 **3 个旧键 → 类名**（TODO-062 · 2026-12-12）。
+_CIA_REGISTRY_RENAME = (
+    ("config_asset", "ConfigAsset"),
+    ("config_version", "ConfigVersion"),
+    ("equipment_list", "EquipmentList"),
+)
+
+#: **存「注册表键」的列** —— 回填只动这几列（见模块 docstring 的那张表）。
+#:
+#: ⚠️ **存类名的列一律不在这里** ⇒ ⇒ ⇒ 动错列 = 把血缘链打断（静默）。
+_REGISTRY_KEY_COLUMNS = (
+    ("audit_logs", "resource_type"),
+    ("record_comments", "record_type"),
+)
 
 #: `downgrade()` 用的**旧词表**（13 值）—— 枚举已经改回去了 ⇒ 取不到旧值
 #: ⇒ 这里**必须**硬编码（历史事实，不是「第二份定义」）。
@@ -127,6 +184,27 @@ def upgrade() -> None:
         """
     )
 
+    # ④~⑥ —— 第二件事：**注册表键 → 类名**（TODO-055 / TODO-062）
+    #
+    # ⚠️ **幂等**：UPDATE 只命中旧值 ⇒ 跑第二遍是 0 行 ⇒ ⇒ ⇒ 可反复跑。
+    # ⚠️ **只动「存注册表键」的列**（见模块 docstring 的那张表）⇒ ⇒ ⇒
+    #    存类名的列（血缘 / 快照 / 交付绑定 / 变更通知）**一律不动**。
+
+    # ⑤ 回填**存注册表键**的两张表
+    for table, column in _REGISTRY_KEY_COLUMNS:
+        for old, new in _REGISTRY_KEY_RENAME:
+            op.execute(
+                f"UPDATE {table} SET {column} = '{new}' WHERE {column} = '{old}'"
+            )
+
+    # ⑥ 回填 `data_lineage` 里的 **cia 侧旧键**
+    #    （实测两库皆 0 行 ⇒ 这是**兜底**；改成类名恰好救活那类行）
+    for old, new in _CIA_REGISTRY_RENAME:
+        op.execute(
+            f"UPDATE data_lineage SET record_type = '{new}' "
+            f"WHERE record_type = '{old}'"
+        )
+
 
 def downgrade() -> None:
     """反向：删约束 → 把新拼写改回旧拼写 → 用**旧词表**重建约束。
@@ -156,3 +234,19 @@ def downgrade() -> None:
         END $$;
         """
     )
+
+    # 反向：类名 → 旧蛇形键（**只在存注册表键的列**上反向）
+    #
+    # ⚠️ `data_lineage` 的 3 个 cia 键**也**反向（它们本来就在那儿）⇒ ⇒ ⇒
+    #    改成蛇形后，CIA 的路由又回到「查不到」的老状态 ⇒ ⇒ ⇒ 但那是
+    #    **降级**语义（回退到旧版本）⇒ ⇒ ⇒ 与旧代码一致 ⇒ 正确。
+    for table, column in _REGISTRY_KEY_COLUMNS:
+        for old, new in _REGISTRY_KEY_RENAME:
+            op.execute(
+                f"UPDATE {table} SET {column} = '{old}' WHERE {column} = '{new}'"
+            )
+    for old, new in _CIA_REGISTRY_RENAME:
+        op.execute(
+            f"UPDATE data_lineage SET record_type = '{old}' "
+            f"WHERE record_type = '{new}'"
+        )

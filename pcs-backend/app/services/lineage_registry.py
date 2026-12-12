@@ -17,10 +17,11 @@ entry = DataLineage(record_type=record.__class__.__name__, ...)
 
 ⇒ 守卫注册表的键**必须**是**同一个值**才匹配得上。
 
-⚠️ `RECORD_TYPE_REGISTRY` 的键有 **5 个不是类名**（实测 2026-11-10）：
-`cv_result` / `restriction_result` / `flare_system_result` /
-`cooling_tower_result` / `psychro_result` ⇒ **派生时一律用 `model.__name__`**，
-不抄 registry 的键（否则这 5 个类型的血缘行**永远查不到** ⇒ 等于没守卫）。
+⚠️ ~~`RECORD_TYPE_REGISTRY` 的键有 5 个不是类名（实测 2026-11-10）~~
+⇒ **2026-12-12 已消解**（TODO-055）：那 5 个键已改成**类名**
+⇒ ⇒ ⇒ 现在「键」与「类名」**逐字同形** ⇒ ⇒ ⇒ 下面按 `model.__name__` 派生
+与「按键派生」**等价** ⇒ ⇒ ⇒ 保留 `model.__name__`（它直接就是写库那一侧的值
+⇒ ⇒ ⇒ 将来键若再改，这里仍然对）。
 
 ## `streams` 为什么单独登记
 

@@ -125,8 +125,8 @@ async def test_two_sessions_one_holder(real_redis):
     b = EditLockService(real_redis)
     try:
         me, other = uuid.uuid4(), uuid.uuid4()
-        r1 = await a.acquire(record_type="psychro_result", record_id=rid, user_id=me)
-        r2 = await b.acquire(record_type="psychro_result", record_id=rid, user_id=other)
+        r1 = await a.acquire(record_type="PsychroResult", record_id=rid, user_id=me)
+        r2 = await b.acquire(record_type="PsychroResult", record_id=rid, user_id=other)
         assert r1.success is True
         assert r2.success is False
         assert r2.holder is not None and r2.holder.user_id == me

@@ -61,7 +61,7 @@ export interface AffectedRecord {
   record_id: string;
   /**
    * 记录类型 = **`RECORD_TYPE_REGISTRY` 的键**（`PipingResult` /
-   * `CostEstResult` / `cooling_tower_result` …）。
+   * `CostEstResult` / `CoolingTowerResult` …）。
    *
    * ⚠️ **不是**分类词（`PIPE` / `PUMP` / `UTIL`）—— 那是第 7 套词表，
    * 后端 `/change-impact` 对未登记的词 **404**。
@@ -94,9 +94,9 @@ const RECORD_TYPE_PRESENTATION: Record<string, RecordTypePresentation> = {
   CostEstResult: { label: '成本估算结果', icon: '¥', color: 'var(--state-stale, #D29922)' },
   FiltrationResult: { label: '过滤结果', icon: '⌗', color: 'var(--state-stale, #D29922)' },
   OpenChannelResult: { label: '明渠结果', icon: '≈', color: 'var(--state-stale, #D29922)' },
-  cooling_tower_result: { label: '冷却塔结果', icon: '☂', color: 'var(--state-stale, #D29922)' },
-  flare_system_result: { label: '火炬系统结果', icon: '✦', color: 'var(--state-stale, #D29922)' },
-  psychro_result: { label: '湿空气结果', icon: '◐', color: 'var(--state-stale, #D29922)' },
+  CoolingTowerResult: { label: '冷却塔结果', icon: '☂', color: 'var(--state-stale, #D29922)' },
+  FlareSystemResult: { label: '火炬系统结果', icon: '✦', color: 'var(--state-stale, #D29922)' },
+  PsychroResult: { label: '湿空气结果', icon: '◐', color: 'var(--state-stale, #D29922)' },
 };
 
 /** fallback：默认图标 + **原始键文本**（label 为空 ⇒ 渲染时用键本身）。 */

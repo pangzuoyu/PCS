@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 213 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 216 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（49 条）⇒ ⇒ **已关闭**的 213 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（46 条）⇒ ⇒ **已关闭**的 216 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -35,9 +35,6 @@
 | `TODO-238` | 🟠 | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 |
 | `TODO-239` | 🟡 | 设备状态词表 —— **前端已对齐**（N/E/D/M/F + 中文标签）· 剩**后端词表校验（422）**未做 |
 | `TODO-240` | 🟡 | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 |
-| `TODO-046` | 🟡 | 其它表的裸串词表尚未系统排查（🟡，2026-10-19） |
-| `TODO-055` |  | `RECORD_TYPE_REGISTRY` 的键风格不统一（P9A B4a 登记） |
-| `TODO-062` | 🟡 | `cia_engine.REGISTRY` 是 `record_type` 的**第 6 套词表**，且自相矛盾（🟡） |
 | `TODO-064` | 🟡 | 全仓 **57 个**手写类型与生成契约 schema 同名（🟡 长期债，已有棘轮守卫） |
 | `TODO-092` | 🟡 | ADMIN「角色分配」没有后端端点 |
 | `TODO-098` | 🟢 | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 |
@@ -75,7 +72,7 @@
 | `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈51k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈27k token |
 | `TODO-274` | 🟡 | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段） |
 | `TODO-278` | 🟢 | 其余 **5 类结果记录**的 mock POST **仍无状态** ⇒ 「保存后看到新行」只对冷却塔成立 |
-| `TODO-288` | 🟡 | `spec/` 里 `source_type` 的**词表值域**（`COMMON_DB`/`ASSUMED`/`EXTERNAL_INPUT`…）与代码的 **13 值**不一致 ⇒ ⇒ ⇒ 属**另一族**失真（不是拼写）⇒ ⇒ ⇒ 交人（工艺口径） |
+| `TODO-288` | 🟡 | `spec/` 里 `source_type` 的**词表值域**与代码的 13 值长期不一致 |
 
 
 
@@ -412,118 +409,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
   —— 严格路径要 `as const`，而 `as const` 一旦为了「让闸闭嘴」而加，闸就没了；
 - `ConflictResolver._VALID_PHASES` 等**其它表**的裸串词表（如 `config_domain` 里
   **4 张**子表用 `default="ACTIVE"` 而 `ConfigAsset` 用 `ConfigStatus`）尚未系统排查。
-
----
-
-## TODO-046: 其它表的裸串词表尚未系统排查（🟡，2026-10-19）
-
-**实测口径（2026-12-06 · 批 8 复核）**：`app/models/**` 的 `Column(...)` /
-`mapped_column(...)` 里 **`default` / `server_default` 是裸字符串字面量**的共
-**58 处 / 12 个模型文件 / 25 个不同字面量**（其中 **8 个**是版本号 / 数字 / 空串
-之类**非词表**：`''` `'-'` `'0.1.0'` `'1'` `'2019'` `'8000'` `'false'` `'v1'`
-⇒ ⇒ **真·词表字面量 ≈ 50 处**）。
-⚠️ **没有审计脚本** —— 上面的数是**一次性 AST 探针**（`app/models` 里
-`default=`/`server_default=` 的字符串常量）⇒ ⇒ **会随模型新增而漂**
-⇒ ⇒ 要长期盯 ⇒ ⇒ 得写成**棘轮脚本**（本批**未做**，登记在此）。
-⚠️ 本次测量**只覆盖 `default`/`server_default`** ⇒ **不含**
-`String(...)` 内联、`Enum` 类型但**取值越界**、以及**取值域**（哪些值真出现过）。
-
-### 已知的一处
-
-`app/models/config_domain.py` 里有**两套状态词表并存**：
-
-- `ConfigAsset.status` / `PipeClass.status` → `ConfigStatus`
-  （5 态：DRAFT/PENDING/APPROVED/PUBLISHED/OBSOLETE，DB 侧无 CHECK，
-  契约侧已枚举化 —— bug-187/188 修的就是这个）
-- **4 张子表**的 `status` → `default="ACTIVE"`：
-  `formula_definitions`（`:140`）/ `coefficient_tables`（`:162`）/
-  `template_files`（`:189`）/ `numbering_template`（`:377`）
-
-`ACTIVE` **不属于 `ConfigStatus`**。也就是说同一个 `config_domain` 模块里，
-父表走审批链、子表用一个审批链里根本没有的状态。
-
-⚠️ **2026-12-11 复核 —— 原写「5 张子表」已过期**：`project_templates` **不在此列**了
-⇒ ⇒ ⇒ 它已改用 `ProjectTemplateStatus.DRAFT.value`（`config_domain.py:236`）
-⇒ ⇒ ⇒ 且带 **CHECK** `ck_project_templates_status`
-（ORM `config_domain.py:267` · 迁移 `alembic/versions/p10_006_project_wizard_fields.py:113`）
-⇒ ⇒ ⇒ 且 `p10_006` 已把历史值 `ACTIVE` **回填成 `DRAFT`**（同文件 `:110`）
-⇒ ⇒ ⇒ ⇒ **剩 4 张**（不是 5 张）。
-
-### 为什么现在不动
-
-子表各自的业务语义没查清 —— 它们可能**确实**只需要「启用/停用」两态
-（那 `ACTIVE` 是对的，与父表的 5 态无关），也可能跟错了一直没人发现。
-**猜错方向会把一个能用的东西改坏**，而这类判断必须逐表读代码/问业务。
-
-### 开工前要做的三件事
-
-1. 逐个列出这 4 张表的 status **实际取值**（代码产地 + 真库 DISTINCT，
-   两个库各查一次）；
-2. 确认它们**是否真的经过审批链** —— 若没有，`ACTIVE` 可能是刻意简化，
-   该加的是 CHECK + 契约枚举，而不是换成 `ConfigStatus`；
-3. 与 `POST /config/assets/{id}/{submit,approve,publish,obsolete}` 的行为对照：
-   这四个端点**改不到子表的 status**（它们操作的是 `config_assets` 行）。
-
-⚠️ **教训（来自 bug-187）**：这类判断**必须靠证据，不能靠对称性直觉** ——
-上轮我就是看到「前端 3 态 / 后端注释 5 态」的矛盾就选了看起来更完整的那个，
-而真正该问的是「哪个状态机是活的」（哪些端点真的会产生它）。
-
-## TODO-055: `RECORD_TYPE_REGISTRY` 的键风格不统一（P9A B4a 登记）
-
-`app/services/calc_lineage.py:91` 的注册表键混用两种风格：
-`PipingResult` / `PumpResult`（类名）与 `cv_result` / `flare_system_result`（蛇形）。
-
-P9A B4a 的 `POST /records/{module}/{id}/...` **直接以该注册表的键作为 URL 段**
-（唯一真值源，不另起映射表），所以这个不统一现在**暴露在 API 形状上**：
-同一个概念在 URL 里可能写成 `/records/PipingResult/...` 也可能是
-`/records/cv_result/...`。
-
-**未改的理由**：改键名会让 `finalize_calc_record` 等既有调用方一起断，
-而 P9A 的范围是「接线」不是「重构注册表」。
-
-- **发现**：2026-10-20，P9A B4a
-- **归属**：独立一轮（改注册表键 + 全部调用方 + 迁移注释同步）
-- **严重度**：LOW（功能无缺陷 —— 两种写法都能解析；代价是 URL 形状不统一）
-- **关联**：TODO-048（同一注册表的另一处语义问题）
-
-**本批登记（2026-12-12 · 批 A2）**：**独立一轮** ⇒ ⇒ ⇒ 本批**不动**
-⇒ ⇒ ⇒ ⇒ **前提（开那一轮前必须先知道的三件事）**：
-① 改注册表键 ⇒ ⇒ ⇒ `finalize_calc_record` 的**全部调用方**都要改
-⇒ ⇒ ⇒ ⇒ ⇒ （收口入口只有那一个 ⇒ ⇒ ⇒ 改键 = 改那条链上的每一处）；
-② **URL 形状变** ⇒ ⇒ ⇒ `POST /records/{module}/{id}/...` 的 `{module}` 段取值变
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **契约变更** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 要滚 `openapi-baseline.json`
-+ 前端 `api.d.ts` 重生成 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **前端按旧 URL 调的会 404**；
-③ 旧键在 `record_type` 列里**已经存着**的历史数据怎么办
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **迁移批**一起处理（与 `TODO-283` ② / `TODO-284` 同族）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **别在「改键」那一轮里顺手改注释**。
-
----
-
-## TODO-062: `cia_engine.REGISTRY` 是 `record_type` 的**第 6 套词表**，且自相矛盾（🟡）
-
-2026-10-20 实测（P9A-5 Task A 顺带发现，**未修**）：
-
-```
-app/services/cia_engine.py:46-52  REGISTRY = {"config_asset": ConfigAsset,
-                                              "config_version": ConfigVersion,
-                                              "equipment_list": EquipmentList}
-app/services/cia_engine.py:160    data_lineage.record_type 写的是 cls.__name__（类名）
-```
-
-⇒ `REGISTRY` 的键是 snake 单数，而它**自己写进 DB 的值**是 PascalCase 类名
-⇒ `cia_engine.py:447` 的 `_get_record(record_type)` 用 `REGISTRY.get(record_type)`
-路由时，DB 里存的类名**永远匹配不上** ⇒ 注释自己承认的「未登记返回 None
-（**静默跳过**）」。
-
-- **为什么没在 P9A-5 Task A 里修**：改它要**重路由 CIA 扫描**（哪些配置资产被
-  CIA 跟踪），属于 CIA 引擎的行为变更，不在「归一契约面词表」的范围内。
-- **后果**：CIA 扫描对 `config_asset` / `config_version` / `equipment_list`
-  这三类记录**静默跳过**（不报错、不告警）。
-- **建议**：单独一笔。先用真库确认这三类记录在 `data_lineage` 里到底存的
-  是什么值，再决定是改 `_get_record` 的路由还是改写入端 ⇒ **不要**两边一起改。
-- **严重度**：MEDIUM（当前静默跳过，无数据损坏）
-- **关联**：TODO-060（已闭环，本次把它收敛到 `RECORD_TYPE_REGISTRY` 的键）·
-  ADR-0050 §未决 2
 
 ---
 
@@ -2084,7 +1969,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（213 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（216 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2304,3 +2189,6 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-241` | Excel 导入模板的**列名 spec 自相矛盾** ✅ 已闭（2026-12-12 · **批 A2**）⇒ 修订 `spec/PCS-SPEC-P3-SIM SIM 模块 输入.md`：① **以 §2.2 为准**（附录 A 的 `Temperature (°C)` ⇒ `Temp (°C)`）② 附录 A 补「⚠️ 列名别名（解析器两种写法都认）」块（`Temp (°C)`/`Temperature (°C)` · `Component Name`/`Component Name (alias ok)`）③ 版本 V1.3 ⇒ **V1.3.1（完整版）** + 文末「V1.3 → V1.3.1 增量 Diff」段 ⇒ ⇒ ⇒ ⇒ 同步 `docs/PCS-UI-SPEC.md`（**V2.25** · §7.13 记状态词表 + §12.4 修订行）⇒ ⇒ ⇒ ⇒ ⚠️ **纯文档修订 · 零代码改动 · 零契约变化**（`excel_parser.COLUMN_ALIASES` **本来就认两种写法** ⇒ 模板表头别名零风险）⇒ ⇒ ⇒ ⇒ ⇒ 守卫：**新用例** `tests/architecture/test_sim_spec_template_columns.py`（附录 A 的 Sheet 1/2 列名 **== §2.2** · 逐条）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **变异自证 3 处**（温度列改回旧写法 · Sheet 2 少一列 · 删别名说明 ⇒ **三处全红**） | 2026-12-12 |
 | `TODO-234` | `app/db` / `schemas` / `workers` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 ✅ 已闭（2026-12-12 · **批 A3-2**）⇒ ⇒ ⇒ ① **`db` 已进**（批 A2 段二 T6） ⇒ ⇒ ⇒ ② **`schemas` / `workers` 已进**（批 A3-2 · T2-c）⇒ ⇒ ⇒ `LAYERS` = `("api","workers","services","schemas","models","db","core")`（**七层**） ⇒ ⇒ ⇒ ③ ⚠️ **「`core → db` 禁止」当初的写法和代码事实相反**（`core/errors.py` 在**函数体内**懒导入 `app.db.session` ⇒ ⇒ ⇒ `core ↔ db` 是**真双向依赖**） ⇒ ⇒ ⇒ 处置是**显式 allowlist**（`_ALLOWED_CORE_CROSS_LAYER` 含 `db` · 逐条写明原因） ⇒ ⇒ ⇒ 见 `docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md` ⇒ ⇒ ⇒ ④ 批 A3-2 **实测把五条边清零并真禁**（`schemas→models` 8→0 · `schemas→services` 5→0 · `api→workers` 3→0 · `services→workers` 3→0 · `workers→api` 0）⇒ ⇒ ⇒ **不是靠 allowlist 撑着** ⇒ ⇒ ⇒ ⑤ `app/core/__init__.py` 补上 ⇒ ⇒ ⇒ `core` 层不再从**模块依赖图**里消失（SPEC §3.2.6 交付物） ⇒ ⇒ ⇒ ⚠️ **残余已闭**（批 **A3-3** · 2026-12-12）：`core → services` / `core → db` 两条 allowlist **已删除** ⇒ ⇒ ⇒ `core` **零向上依赖**（`ast.walk` 口径 ⇒ 函数内懒导入也算）⇒ ⇒ ⇒ 三个 RBAC 函数搬到 `app/api/v1/_rbac_audit.py` · AI 审计入队改**构造注入**⇒ ⇒ ⇒ 行为回归见 `tests/api/v1/test_a3_3_layering_regression.py` ⇒ ⇒ ⇒ 新登记 `TODO-286`（RBAC 审计现居 api 层） ⇒ **零向上依赖是「真禁」不是例外清单撑着** | 2026-12-12 |
 | `TODO-285` | `CLAUDE.md` 的批末闸门**路径写错** ⇒ 照抄会「文件不存在」 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-12 · **批 A4** · 文档订正批）⇒ ⇒ ⇒ ① **改文档**：两条 SAST / 镜像扫描路径改成**仓根** `scripts/check_sast.py` · `scripts/scan_image_vulns.py`（就地标注「⚠️ **仓根** `scripts/`」）⇒ ⇒ ⇒ ② ⚠️ **顺手查出同族第三处**：`pcs-backend/scripts/check_openapi_payload_coverage.py` **文件存在**（路径对）⇒ 但**写法是错的**（它 `import app` ⇒ **必须用后端 venv 的解释器**跑 ⇒ 别的解释器 ⇒ `ModuleNotFoundError`；⚠️ **不是「必须在 `pcs-backend/` 下跑」** —— `app` 是 editable 装进 venv 的 ⇒ **CWD 无关**；仓根**裸** `uv run` 不行 —— 仓根没有 `pyproject.toml`）⇒ ⇒ ⇒ 改成 `cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py` + 就地标注「**退出码是判据**（裸字段 > 基线 ⇒ exit 1）⇒ 逐条读输出是为了看**欠账数**，不是判成败」⇒ ⇒ ⇒ ③ ⚠️ **同源问题**（本条核心）⇒ ⇒ ⇒ 新守卫 `scripts/check_claude_md_gate_paths.py`（**仓根**）⇒ ⇒ ⇒ **从 `CLAUDE.md` 里把路径抽出来**（不另维护清单 ⇒ 否则又是「两份真相源」）⇒ ⇒ ⇒ 每条**必须解析到真实文件** ⇒ ⇒ ⇒ 两种口径都认（仓根相对 / `cd pcs-backend &&` 相对）⇒ ⇒ ⇒ ⚠️ **抽到 0 条 ⇒ 判失败**（空跑 = 假绿）⇒ ⇒ ⇒ 挂进 `scripts/check_docs_complete.sh` 第 **⑦** 段 ⇒ ⇒ ⇒ 守卫 **11 例**（`pcs-backend/tests/scripts/test_check_claude_md_gate_paths.py`）⇒ ⇒ ⇒ **变异自证 2 处**（把「必须解析到真实文件」改松 ⇒ 判红 · 把「空跑判失败」改松 ⇒ 判红）⇒ ⇒ ⇒ ⚠️ **运行时插件变异**（进程内改 `Path.read_text` ⇒ 往真 `CLAUDE.md` 注入错路径）⇒ ⇒ ⇒ ⇒ **2 例实测打红**（仓库**零改动**）⇒ ⇒ ⇒ ④ ⚠️ **边界**（本守卫**只管存在性**）：路径存在 ≠ 写法对 ⇒ ⇒ ⇒ 「在哪个目录跑 / 退出码能不能信」原是**管不了**的 ⇒ ⇒ ⇒ ⇒ ⚠️ **批 A5（`bug-2363`）已补第二条守卫** `scripts/check_claude_md_gate_semantics.py`（从**脚本源码**派生判据形态 + 运行环境 ⇒ 再核对文档的说法 ⇒ 21 处引用逐条核）⇒ ⇒ ⇒ ⇒ 残余边界：免责措辞是**手写短语表** ⇒ ⇒ ⇒ 换个说法可能漏 ⇒ ⇒ ⇒ 仍靠**批末逐条读输出**兜底 ⇒ ⇒ ⇒ ⇒ ⚠️ **批 A5 订正**：`bug-2363` 的登记前提**实测是错的**（该脚本自 `773800a9` 起就有 `return 1` ⇒ 它的退出码**一直是判据**（不是批 A4 说的「恒 0」）；而 `app` 是 editable 装进 venv 的 ⇒ **CWD 无关** ⇒ **不是**「必须在 `pcs-backend/` 下跑」）⇒ ⇒ ⇒ ⇒ 批 A4 把错话写进了 `CLAUDE.md` ⇒ ⇒ ⇒ ⇒ 已订正 + 用新守卫把这类漂**机器化挡住** | 2026-12-12 |
+| `TODO-046` | 其它表的**裸串词表**「尚未系统排查」 ✅ 已闭（2026-12-12 · 清理计划 §1.3）⇒ ① 审计脚本 `scripts/check_vocab_consistency.py` 的 **C1** 落地：扫 `app/models/**` 的 `default` / `server_default` **字符串字面量** ⇒ 逐条登记进 `ALLOWED_BARE_VOCAB` ⇒ **新增一个裸串而没登记 ⇒ 当场红** ⇒ 25 个字面量 / 58 处使用**全部登记**（含版本号 / 数值 / 空串等**非词表**）⇒ ② 挂进 `scripts/check_docs_complete.sh` **第 ⑩ 步** ⇒ ③ ⚠️ 「4 张子表 `default="ACTIVE"`」已进登记表（状态族 config_domain / equipment / system）⇒ **不再是「未排查」**；但「`ACTIVE` 是否该换成 `ConfigStatus`」是**业务语义**问题（子表是否真过审批链 ⇒ 需逐表读代码 / 问业务）⇒ **不在本条范围**（已登记在案 ⇒ 不再是盲区） | 2026-12-12 |
+| `TODO-055` | `RECORD_TYPE_REGISTRY` 的**键风格不统一** ✅ 已闭（2026-12-12 · 清理计划 §1.3）⇒ ① **5 个蛇形键直接改成类名**（`cv_result`→`CvResult` · `restriction_result`→`RestrictionResult` · `flare_system_result`→`FlareSystemResult` · `cooling_tower_result`→`CoolingTowerResult` · `psychro_result`→`PsychroResult`）⇒ ⚠️ **不兼容**（D13-C）⇒ **不留别名** ⇒ 旧键一律 **404** ⇒ ② **数据迁移** `p10_017` 步骤 ⑤⑥ ⇒ ⚠️ **只动「存注册表键」的两张列**（`audit_logs.resource_type` / `record_comments.record_type`）⇒ 存**类名**的 4 张列（`data_lineage` / `record_change_snapshots` / `deliverable_record_bindings` / `change_notice_details`）**一个都不许动**（动错列 = 把血缘链打断，**静默**）⇒ ③ **契约自动跟随**（`locks.py:73` 从 `sorted(TABLE_CAPABILITIES)` **派生**枚举）⇒ 前端 `api.d.ts` 重生成 ⇒ ④ **前端 18 个文件同批改**（零兼容期 ⇒ 后端与前端**必须同批上线**）⇒ ⑤ **守卫**：`tests/alembic/test_p10_017_registry_key_backfill.py`（静态 + 运行时 + **正向**断言「键 == 类名」+ 真 PG 回填）+ `scripts/check_vocab_consistency.py` **C2 / C4** ⇒ **正向断言**钉住「键 == 类名」⇒ **不留「旧键不在了」那种反向断言**（旧键消失也可能是「整张表被清空」造成的） | 2026-12-12 |
+| `TODO-062` | `cia_engine.REGISTRY` 是 `record_type` 的**第 6 套词表**，且自相矛盾 ✅ 已闭（2026-12-12 · 清理计划 §1.3）⇒ ① **3 个键改成类名**（`config_asset`→`ConfigAsset` · `config_version`→`ConfigVersion` · `equipment_list`→`EquipmentList`）⇒ ⚠️ **只改一侧**（**不改写库端** —— 写库端 `lineage.py:109` 写的**本来就是** `record.__class__.__name__`）⇒ ② **真缺陷已修**：CIA 的反向传播路由 `REGISTRY.get(record_type)` **终于**匹配得上写库值 ⇒ 那三类记录（`ConfigAsset` / `ConfigVersion` / `EquipmentList`）**不再被静默跳过**（此前**永远**匹配不上 ⇒ 永远不标 STALE）⇒ ③ **守卫**：`tests/alembic/test_p10_017_registry_key_backfill.py`（静态 + 运行时 + **正向**断言 + 真 PG 回填）+ `scripts/check_vocab_consistency.py` **C3**（含「`lineage.py` 仍写 `__class__.__name__`」的断言）⇒ ④ ⚠️ **`data_lineage` 不改写任何行**（那儿存的是**类名**）⇒ 迁移里那 3 条 `data_lineage` UPDATE 是**防御性**的（当前库 0 行命中） | 2026-12-12 |

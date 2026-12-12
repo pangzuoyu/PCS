@@ -107,12 +107,14 @@ RECORD_TYPE_REGISTRY: dict[str, type] = {
     # P5-2-4 新增（2026-09-17，SEP_EQUIP 旋风/丝网/重力/叶片/纤维）
     "SepEquipResult": SepEquipResult,
     # P6-1 Task 7 新增（2026-09-19，SPEC §3.2.1.6/§3.2.2.6 + DICT V3.3）
-    "cv_result": CvResult,
-    "restriction_result": RestrictionResult,
+    "CvResult": CvResult,
+    "RestrictionResult": RestrictionResult,
     # P6-2 Task 18 新增（2026-09-24，SPEC §3.2.3/§3.2.4/§3.2.5 + PCS-DICT-005/007）
-    "flare_system_result": FlareSystemResult,
-    "cooling_tower_result": CoolingTowerResult,
-    "psychro_result": PsychroResult,
+    # ⚠️ 键 = **类名**（TODO-055 · 2026-12-12）—— 写库那一侧写的是
+    #    `record.__class__.__name__` ⇒ ⇒ ⇒ 键必须与之逐字同形。
+    "FlareSystemResult": FlareSystemResult,
+    "CoolingTowerResult": CoolingTowerResult,
+    "PsychroResult": PsychroResult,
     # P6-3 Task 30 新增（2026-09-25，SPEC §3.2.6/§3.2.7/§3.2.8）
     "OpenChannelResult": OpenChannelResult,
     "FiltrationResult": FiltrationResult,

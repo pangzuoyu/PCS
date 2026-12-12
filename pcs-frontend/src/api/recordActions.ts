@@ -2,7 +2,7 @@
  * 记录级写面客户端（9 态动作 + 批注）—— P9B-2 · SPEC §6.3 / §7.19.1。
  *
  * ⚠️ **`{module}` 是 `RECORD_TYPE_REGISTRY` 的键**（`CostEstResult` /
- * `cooling_tower_result` …），**不是表名** —— 后端 `resolve_record_model`
+ * `CoolingTowerResult` …），**不是表名** —— 后端 `resolve_record_model`
  * 查的就是那个注册表，传错 ⇒ 422 `RECORD_MODULE_UNKNOWN`。
  * ⇒ 复用 `src/api/records.ts` 的 `RecordActionModule`，**不另起词表**
  * （⚠️ 它比 `EDITABLE_RECORD_TYPES` 宽 —— 那是「有编辑路径的表」清单）。

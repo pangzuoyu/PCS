@@ -1164,9 +1164,10 @@ class ChangeNoticeService:
     async def _record_model_by_class_name(name: str) -> type | None:
         """记录类型的**类名** → ORM 模型。
 
-        ⚠️ 按**类名**找而不是按注册表的键：`RECORD_TYPE_REGISTRY` 的键风格
-        不统一（`PipingResult` / `cv_result` 混着），而 binding 里存的是
-        ORM 类名 ⇒ 按键找会漏。
+        ⚠️ 按**类名**找而不是按注册表的键：binding 里存的是 ORM 类名
+        ⇒ 按键找会漏（历史上键风格还不统一 —— `PipingResult` / `CvResult`
+        混着 —— TODO-055 已把那 5 个键改成类名 ⇒ 现在两者等价，
+        这里保留「按类名找」是因为它**直接**对应 binding 里存的值）。
         """
         from app.services.calc_lineage import RECORD_TYPE_REGISTRY
 

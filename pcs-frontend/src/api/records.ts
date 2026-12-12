@@ -9,7 +9,7 @@
  * 通用部分（取锁 / 心跳 / 基线 / 保存 / 409）写在**共用组件**里。
  *
  * ⚠️ **词表只有这一套**：`record_type` 用 `RECORD_TYPE_REGISTRY` 的**键**
- * （`CostEstResult` / `cooling_tower_result` …），**不是表名**
+ * （`CostEstResult` / `CoolingTowerResult` …），**不是表名**
  * （`cost_est_results`）⇒ 后端 `/locks` **会校验** `record_type`，传错 ⇒ 404。
  */
 import { api } from './client';
@@ -25,9 +25,9 @@ export const EDITABLE_RECORD_TYPES = [
   'CostEstResult',
   'FiltrationResult',
   'OpenChannelResult',
-  'cooling_tower_result',
-  'flare_system_result',
-  'psychro_result',
+  'CoolingTowerResult',
+  'FlareSystemResult',
+  'PsychroResult',
 ] as const;
 
 export type EditableRecordType = (typeof EDITABLE_RECORD_TYPES)[number];
@@ -71,9 +71,9 @@ export const RESULT_BASES: Record<EditableRecordType, string> = {
   CostEstResult: '/cost-est/results',
   FiltrationResult: '/filtration/results',
   OpenChannelResult: '/open-channel/results',
-  cooling_tower_result: '/cool-tower/results',
-  flare_system_result: '/flare/results',
-  psychro_result: '/psychro/results',
+  CoolingTowerResult: '/cool-tower/results',
+  FlareSystemResult: '/flare/results',
+  PsychroResult: '/psychro/results',
 };
 
 /**
@@ -90,9 +90,9 @@ export const RESULT_OFFSET_PARAMS: Record<EditableRecordType, 'offset' | 'skip'>
   CostEstResult: 'skip',
   FiltrationResult: 'skip',
   OpenChannelResult: 'skip',
-  cooling_tower_result: 'offset',
-  flare_system_result: 'offset',
-  psychro_result: 'offset',
+  CoolingTowerResult: 'offset',
+  FlareSystemResult: 'offset',
+  PsychroResult: 'offset',
 };
 
 /** base → 偏移参数名（由上面两张表派生 ⇒ 不会与 `RESULT_BASES` 漂移）。 */

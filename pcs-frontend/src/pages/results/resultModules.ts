@@ -167,9 +167,9 @@ const FILTRATION: ResultModuleDef<FiltrationResultResponse> = {
 };
 
 const FLARE: ResultModuleDef<FlareResultResponse> = {
-  recordType: 'flare_system_result',
+  recordType: 'FlareSystemResult',
   hasSignStatus: true,
-  base: RESULT_BASES.flare_system_result,
+  base: RESULT_BASES.FlareSystemResult,
   pk: 'id',
   route: '/results/flare',
   title: '火炬系统结果',
@@ -249,9 +249,9 @@ const OPEN_CHANNEL: ResultModuleDef<OpenChannelResultResponse> = {
 };
 
 const PSYCHRO: ResultModuleDef<PsychroResultResponse> = {
-  recordType: 'psychro_result',
+  recordType: 'PsychroResult',
   hasSignStatus: true,
-  base: RESULT_BASES.psychro_result,
+  base: RESULT_BASES.PsychroResult,
   pk: 'id',
   route: '/results/psychro',
   title: '湿空气计算结果',
@@ -287,9 +287,9 @@ const PSYCHRO: ResultModuleDef<PsychroResultResponse> = {
 };
 
 const COOL_TOWER: ResultModuleDef<CoolTowerResultResponse> = {
-  recordType: 'cooling_tower_result',
+  recordType: 'CoolingTowerResult',
   hasSignStatus: true,
-  base: RESULT_BASES.cooling_tower_result,
+  base: RESULT_BASES.CoolingTowerResult,
   pk: 'id',
   route: '/results/cool-tower',
   title: '冷却塔计算结果',

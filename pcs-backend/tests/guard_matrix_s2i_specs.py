@@ -18,7 +18,7 @@ TODO-129 后半逐条判定时，`locks` ×3 被判成**真缺口**：
 `_require_editable_record_type` ⇒ ⇒ ⇒ 未登记 ⇒ **404**（不是守卫的 404）
 ⇒ ⇒ ⇒ 断言会失真 ⇒ ⇒ ⇒ 必须登记在案的键。
 
-选 `psychro_result` ⇒ ⇒ ⇒ 它的必填列最少（`calc_type` / `tag_number` /
+选 `PsychroResult` ⇒ ⇒ ⇒ 它的必填列最少（`calc_type` / `tag_number` /
 `created_at` + 框架自动注入的 `project_id` / `workspace_id`）。
 
 ## ⚠️ `{record_type}` 用 `fixed_params` 而不是 `param`
@@ -62,7 +62,7 @@ def _locks_specs() -> list[S2Spec]:
         # ⇒ ⇒ ⇒ 只能断状态码（与 `equip_list` 族同款取舍）。
         "guard_code": "HTTP_404",
         # ⚠️ `{record_type}` 是**固定**占位符 ⇒ 必须给 `fixed_params`。
-        "fixed_params": {"record_type": "psychro_result"},
+        "fixed_params": {"record_type": "PsychroResult"},
     }
     return [
         S2Spec(

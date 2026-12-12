@@ -847,13 +847,13 @@ describe("P9B-2 签署流程 / ADMIN 的 mock 形状 ↔ OpenAPI", () => {
 
   it("记录写动作 + 送审 + 推进 + ADMIN 停用/同步的响应形状", () => {
     validateOp("/api/v1/records/{module}/{record_id}/obsolete", "post", {
-      record_type: "cooling_tower_result",
+      record_type: "CoolingTowerResult",
       record_id: RECORD_1,
       from_status: "DRAFT",
       to_status: "OBSOLETE",
     });
     validateOp("/api/v1/records/{module}/{record_id}/submit-approval", "post", {
-      record_type: "cooling_tower_result",
+      record_type: "CoolingTowerResult",
       record_id: RECORD_1,
       from_status: "DRAFT",
       to_status: "IN_APPROVAL",
@@ -862,7 +862,7 @@ describe("P9B-2 签署流程 / ADMIN 的 mock 形状 ↔ OpenAPI", () => {
       approval_role: "CHECKER",
     });
     validateOp("/api/v1/records/{module}/{record_id}/approval-step", "post", {
-      record_type: "cooling_tower_result",
+      record_type: "CoolingTowerResult",
       record_id: RECORD_1,
       from_status: "IN_APPROVAL",
       to_status: "IN_APPROVAL",

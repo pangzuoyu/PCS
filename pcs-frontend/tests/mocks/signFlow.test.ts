@@ -224,10 +224,10 @@ describe('mock 保真度 —— 编辑审计分页', () => {
   });
 
   it('⚠️ `/records/:module/:record_id/edits` mock **认 limit / offset**（TODO-097）', async () => {
-    const first = await api.get(`/records/cooling_tower_result/${RECORD_1}/edits`, {
+    const first = await api.get(`/records/CoolingTowerResult/${RECORD_1}/edits`, {
       params: { limit: 1, offset: 0 },
     });
-    const second = await api.get(`/records/cooling_tower_result/${RECORD_1}/edits`, {
+    const second = await api.get(`/records/CoolingTowerResult/${RECORD_1}/edits`, {
       params: { limit: 1, offset: 1 },
     });
 

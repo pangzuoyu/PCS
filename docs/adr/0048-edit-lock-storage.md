@@ -500,12 +500,16 @@ commit 之前）。
    - `has_conflict_detection(错拼写)` 返回 False ⇒ 降级横幅会**错误地**追加
      「；本次编辑无冲突检测」，而该表其实**有**冲突检测 ⇒ 用户在**有保护**的状态下
      被告知自己在无保护状态下编辑。
-   - 「键 = 类名」**不成立**：注册表 21 个键里 5 个是 snake_case
+   - 「键 = 类名」**当时不成立**：注册表 21 个键里 5 个是 snake_case
      （`cooling_tower_result` 等）⇒ 键不总是类名。
    ⇒ 已加校验（未登记 ⇒ 404）、OpenAPI 带 `enum`、SPEC 升 **V2.0**。
-   仍欠：① 键的**风格**不统一（TODO-055，改它要动 `/change-impact` 与
-   `/records/{module}` 两个已发布契约 + 存量 DB 列）；② `cia_engine.REGISTRY`
-   是**第 6 套**词表且其键与它写进 `data_lineage` 的值对不上（TODO-062）。
+   ✅ **两笔欠账已清（2026-12-12）**：① 键的**风格**已统一（TODO-055 ⇒ 22 个键
+   全部 = 类名 ⇒ 5 个 snake_case 键**已作废**；破坏性变更 ⇒ 数据由 `p10_017`
+   回填 + 前后端同批上线）；② `cia_engine.REGISTRY`（第 6 套词表）的 3 个键
+   已改成类名（TODO-062 ⇒ 它的路由 `REGISTRY.get(record_type)` 现在**匹配得上**
+   `data_lineage.record_type` 里写的类名 ⇒ 那三类记录不再被静默跳过）。
+   ⚠️ `scripts/check_vocab_consistency.py`（C2/C3/C4）现在**盯着**这三条
+   ⇒ ⇒ ⇒ 风格再漂，闸门直接红。
 4. ~~**「编辑保存」是否写 `audit_logs` 未裁决**~~ —— **已裁决**：写（§⑦ 裁决 2）。
    随之产生的**新**未决项：**`audit_logs` 的保留期**（P9-OPEN-003 只定了导出格式）。
    编辑审计让这张表的增速取决于编辑频率，P9A 须一并提出保留期方案。

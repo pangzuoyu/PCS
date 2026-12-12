@@ -13,7 +13,7 @@ import { setupServer } from 'msw/node';
 
 import { CommentPanel } from '../../../src/components/common/CommentPanel';
 
-const MODULE = 'cooling_tower_result';
+const MODULE = 'CoolingTowerResult';
 const RECORD_ID = '11111111-2222-3333-4444-555555555555';
 
 let listStatus = 200;

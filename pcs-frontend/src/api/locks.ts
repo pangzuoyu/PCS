@@ -7,7 +7,7 @@
  * - `POST /locks/{record_type}/{record_id}/release` —— 释放（仅持有者）
  *
  * ⚠️ **`record_type` 用 `RECORD_TYPE_REGISTRY` 的键**（`CostEstResult` /
- * `cooling_tower_result` …），**不是表名**（`cost_est_results`）。全仓只有
+ * `CoolingTowerResult` …），**不是表名**（`cost_est_results`）。全仓只有
  * 这一套词表（P9A-5 Task A / SPEC V2.0）；后端会校验，传表名 ⇒ 404。
  * 键不总是类名：注册表 21 键里 5 个是 snake_case。
  * ⚠️ 词表与基线类型**住在 `records.ts`**（记录域的单一来源）⇒ 本文件

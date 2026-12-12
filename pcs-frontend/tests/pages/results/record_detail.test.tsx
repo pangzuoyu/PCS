@@ -13,7 +13,7 @@ import { setupServer } from 'msw/node';
 import { RecordDetailDrawer } from '../../../src/pages/results/RecordDetailDrawer';
 import { useAuth } from '../../../src/store/auth';
 
-const MODULE = 'cooling_tower_result';
+const MODULE = 'CoolingTowerResult';
 const ID_A = '11111111-2222-3333-4444-555555555555';
 const ID_B = '99999999-8888-7777-6666-555555555555';
 

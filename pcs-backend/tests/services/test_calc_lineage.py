@@ -98,12 +98,12 @@ def test_registry_contains_all_calc_record_types() -> None:
         # P5-2-4 新增（2026-09-17，SEP_EQUIP 旋风/丝网/重力/叶片/纤维）
         "SepEquipResult",
         # P6-1 Task 7 新增（2026-09-19，SPEC §3.2.1.6/§3.2.2.6 + DICT V3.3）
-        "cv_result",
-        "restriction_result",
+        "CvResult",
+        "RestrictionResult",
         # P6-2 Task 18 新增（2026-09-24，SPEC §3.2.3/§3.2.4/§3.2.5 + PCS-DICT-005/007）
-        "flare_system_result",
-        "cooling_tower_result",
-        "psychro_result",
+        "FlareSystemResult",
+        "CoolingTowerResult",
+        "PsychroResult",
         # P6-3 Task 30 新增（2026-09-25，SPEC §3.2.6/§3.2.7/§3.2.8）
         "OpenChannelResult",
         "FiltrationResult",
@@ -253,10 +253,10 @@ class TestFinalizeRejectsModelsWithoutRecordHash:
         ⇒ ⇒ ⇒ 这条测试把它的**形状**钉住（**值都是 ORM 类** · 键是「名字」）
         ⇒ ⇒ ⇒ 免得有人后来把它当成「支持清单」往里加类型。
 
-        ⚠️ **键有两种风格**（类名 `PipingResult` 与蛇形 `cv_result`）
-        ⇒ ⇒ ⇒ 那是 **TODO-055**（暴露在 `/records/{module}/{id}/…` 的 URL 形状上）
-        ⇒ ⇒ ⇒ ⇒ 本测试**不断言**「键 == 类名」⇒ ⇒ ⇒ **那是还不成立的不变式**
-        ⇒ ⇒ ⇒ ⇒（断它会立刻红 ⇒ ⇒ ⇒ ⇒ 而它正是 TODO-055 要修的东西）
+        ⚠️ **「键 == 类名」现在是成立的不变式**（TODO-055 · 2026-12-12 修完）
+        ⇒ ⇒ ⇒ ⇒ 那条不变式由 `tests/api/v1/test_record_type_vocabulary.py` 与
+        ⇒ ⇒ ⇒ ⇒ `scripts/check_vocab_consistency.py`（C2）钉住
+        ⇒ ⇒ ⇒ ⇒ **不在这里重复断**（同一件事断两遍 ⇒ 两处漂移）。
         """
         assert RECORD_TYPE_REGISTRY["PipingResult"] is PipingResult
         for name, cls in RECORD_TYPE_REGISTRY.items():
