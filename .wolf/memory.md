@@ -6444,3 +6444,20 @@
 | 12:11 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md | 2→2 lines | ~52 |
 | 12:12 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md | 2→2 lines | ~48 |
 | 12:12 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md | inline fix | ~28 |
+| 14:26 | Created scripts/check_claude_md_gate_paths.py | — | ~1526 |
+| 14:26 | Edited CLAUDE.md | 2→2 lines | ~41 |
+| 14:26 | Edited CLAUDE.md | "pcs-backend/scripts/check" → "cd pcs-backend && uv run " | ~44 |
+| 14:26 | Edited CLAUDE.md | 1→3 lines | ~47 |
+| 14:26 | Edited scripts/check_claude_md_gate_paths.py | modified main() | ~354 |
+| 14:26 | Edited scripts/check_claude_md_gate_paths.py | — | ~0 |
+| 14:26 | Edited scripts/check_docs_complete.sh | expanded (+19 lines) | ~216 |
+| 14:26 | Edited scripts/check_docs_complete.sh | 6→4 lines | ~64 |
+| 14:27 | Created pcs-backend/tests/scripts/test_check_claude_md_gate_paths.py | — | ~1397 |
+| 14:27 | Edited scripts/check_claude_md_gate_paths.py | modified check_text() | ~145 |
+| 14:27 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_paths.py | modified fake_repo() | ~241 |
+| 14:27 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_paths.py | modified test_both_path_conventions_are_accepted() | ~166 |
+| 14:27 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_paths.py | modified test_mutation_loosening_the_criterion_makes_the_bogus_case_pass() | ~223 |
+| 14:32 | Created docs/solutions/workflow-patterns/gate-list-paths-must-be-machine-checked.md | — | ~872 |
+| 14:59 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_paths.py | 8→12 lines | ~192 |
+| 15:07 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a4.md | — | ~1973 |
+| 15:26 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a4.md | inline fix | ~72 |
