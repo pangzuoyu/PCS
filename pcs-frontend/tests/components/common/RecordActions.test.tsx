@@ -22,7 +22,7 @@ import { setupServer } from 'msw/node';
 import { RecordActions } from '../../../src/components/common/RecordActions';
 import { useAuth } from '../../../src/store/auth';
 
-const MODULE = 'cooling_tower_result';
+const MODULE = 'CoolingTowerResult';
 const RECORD_ID = '11111111-2222-3333-4444-555555555555';
 
 let recordCalls = 0;

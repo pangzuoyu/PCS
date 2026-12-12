@@ -15,7 +15,7 @@ import { setupServer } from 'msw/node';
 
 import { RecordTimeline } from '../../../src/components/common/RecordTimeline';
 
-const MODULE = 'cooling_tower_result';
+const MODULE = 'CoolingTowerResult';
 const RECORD_ID = '11111111-2222-3333-4444-555555555555';
 
 let items: { audit_id: string; changed_fields: string[]; user_id?: string | null; occurred_at: string }[] = [];

@@ -145,11 +145,11 @@ const router = createBrowserRouter([
       { path: 'admin/system-settings', element: <SystemSettingsRoute /> },
 
       // P9B-1 结果记录（SPEC §6.21：通用页 + 6 个模块描述符）
-      { path: 'results/cool-tower', element: <ResultListRoute module="cooling_tower_result" /> },
+      { path: 'results/cool-tower', element: <ResultListRoute module="CoolingTowerResult" /> },
       { path: 'results/filtration', element: <ResultListRoute module="FiltrationResult" /> },
-      { path: 'results/flare', element: <ResultListRoute module="flare_system_result" /> },
+      { path: 'results/flare', element: <ResultListRoute module="FlareSystemResult" /> },
       { path: 'results/open-channel', element: <ResultListRoute module="OpenChannelResult" /> },
-      { path: 'results/psychro', element: <ResultListRoute module="psychro_result" /> },
+      { path: 'results/psychro', element: <ResultListRoute module="PsychroResult" /> },
       { path: 'results/cost-est', element: <ResultListRoute module="CostEstResult" /> },
 
       // P9B-1 交付物进度（SPEC §6.24）

@@ -27,9 +27,10 @@ ADR-0048 §⑥ 记的教训：`cost_est_results` 曾经「登记在
 - `has_conflict_detection("CostEstResult")` 返回 False ⇒ 降级横幅会**错误地**
   追加「；本次编辑无冲突检测」，而该表其实**有**冲突检测。
 
-⚠️ **为什么不是「类名」**：`RECORD_TYPE_REGISTRY` 的 21 个键里**有 5 个 ≠ 类名**
-（`cv_result` / `restriction_result` / `flare_system_result` /
-`cooling_tower_result` / `psychro_result`）⇒ 「类名」本身不是一套词表。
+⚠️ **为什么不是「类名」**：~~`RECORD_TYPE_REGISTRY` 的 21 个键里有 5 个 ≠ 类名~~
+⇒ **2026-12-12 已消解**（TODO-055）：那 5 个键已改成**类名**
+⇒ ⇒ ⇒ 现在「类名」**就是**一套词表 ⇒ ⇒ ⇒ 本表的键 = 类名 = 注册表键
+⇒ ⇒ ⇒ 三者逐字同形（`scripts/check_vocab_consistency.py` 的 C2/C4 盯着）。
 ⚠️ **为什么不用表名反查**：表名是复数（`cost_est_results`）、注册表键是单数
 （`CostEstResult`）⇒ 反查**对 21 个全部失败**（TODO-060 原写「双向可换」，
 实测为假）。
@@ -96,8 +97,8 @@ class TableCapability:
 #: ⚠️ **只登记有编辑路径的表** —— 其余表保护的是一个不存在的并发。
 #: ⚠️ 键 = `RECORD_TYPE_REGISTRY` 的键（P9A-5 Task A，TODO-060）。
 TABLE_CAPABILITIES: dict[str, TableCapability] = {
-    "cooling_tower_result": TableCapability(
-        model=RECORD_TYPE_REGISTRY["cooling_tower_result"],
+    "CoolingTowerResult": TableCapability(
+        model=RECORD_TYPE_REGISTRY["CoolingTowerResult"],
         pk_attr="cooling_tower_id",
         has_record_hash=True,
         has_updated_at=True,
@@ -108,8 +109,8 @@ TABLE_CAPABILITIES: dict[str, TableCapability] = {
         has_record_hash=True,
         has_updated_at=True,
     ),
-    "flare_system_result": TableCapability(
-        model=RECORD_TYPE_REGISTRY["flare_system_result"],
+    "FlareSystemResult": TableCapability(
+        model=RECORD_TYPE_REGISTRY["FlareSystemResult"],
         pk_attr="flare_id",
         has_record_hash=True,
         has_updated_at=True,
@@ -120,8 +121,8 @@ TABLE_CAPABILITIES: dict[str, TableCapability] = {
         has_record_hash=True,
         has_updated_at=True,
     ),
-    "psychro_result": TableCapability(
-        model=RECORD_TYPE_REGISTRY["psychro_result"],
+    "PsychroResult": TableCapability(
+        model=RECORD_TYPE_REGISTRY["PsychroResult"],
         pk_attr="psychro_id",
         has_record_hash=True,
         has_updated_at=True,

@@ -26439,7 +26439,7 @@ export interface operations {
             };
             path: {
                 /** @description 记录类型：`RECORD_TYPE_REGISTRY` 的键（如 `CostEstResult`）—— **不是**表名（`cost_est_results`），全仓只有这一套词表（TODO-060） */
-                record_type: "CostEstResult" | "FiltrationResult" | "OpenChannelResult" | "cooling_tower_result" | "flare_system_result" | "psychro_result";
+                record_type: "CoolingTowerResult" | "CostEstResult" | "FiltrationResult" | "FlareSystemResult" | "OpenChannelResult" | "PsychroResult";
                 record_id: string;
             };
             cookie?: never;
@@ -26483,7 +26483,7 @@ export interface operations {
             };
             path: {
                 /** @description 记录类型：`RECORD_TYPE_REGISTRY` 的键（如 `CostEstResult`）—— **不是**表名（`cost_est_results`），全仓只有这一套词表（TODO-060） */
-                record_type: "CostEstResult" | "FiltrationResult" | "OpenChannelResult" | "cooling_tower_result" | "flare_system_result" | "psychro_result";
+                record_type: "CoolingTowerResult" | "CostEstResult" | "FiltrationResult" | "FlareSystemResult" | "OpenChannelResult" | "PsychroResult";
                 record_id: string;
             };
             cookie?: never;
@@ -26527,7 +26527,7 @@ export interface operations {
             };
             path: {
                 /** @description 记录类型：`RECORD_TYPE_REGISTRY` 的键（如 `CostEstResult`）—— **不是**表名（`cost_est_results`），全仓只有这一套词表（TODO-060） */
-                record_type: "CostEstResult" | "FiltrationResult" | "OpenChannelResult" | "cooling_tower_result" | "flare_system_result" | "psychro_result";
+                record_type: "CoolingTowerResult" | "CostEstResult" | "FiltrationResult" | "FlareSystemResult" | "OpenChannelResult" | "PsychroResult";
                 record_id: string;
             };
             cookie?: never;

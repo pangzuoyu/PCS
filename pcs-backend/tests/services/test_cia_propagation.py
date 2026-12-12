@@ -75,7 +75,7 @@ async def _flush(db, *objs):
 
 
 async def test_propagate_marks_downstream_stale(db, make_asset):
-    """1 个 config_version 触发 1 条血缘 → 下游 record.sign_status 变 STALE。"""
+    """1 个 ConfigVersion 触发 1 条血缘 → 下游 record.sign_status 变 STALE。"""
     from app.services.cia_engine import CIAEngine
 
     bundle = await make_asset(status="PUBLISHED")
@@ -85,15 +85,15 @@ async def test_propagate_marks_downstream_stale(db, make_asset):
     await _flush(db, eq)
 
     db.add(_lineage(
-        source_ref_type="config_version",
+        source_ref_type="ConfigVersion",
         source_ref_id=cfg_v.version_id,
-        record_type="equipment_list",
+        record_type="EquipmentList",
         record_id=eq.equipment_id,
     ))
     await db.flush()
 
     n = await CIAEngine(db).propagate_from_source(
-        "config_version", cfg_v.version_id
+        "ConfigVersion", cfg_v.version_id
     )
     assert n == 1
     await db.refresh(eq)
@@ -113,21 +113,21 @@ async def test_propagate_handles_cycle(db, make_asset):
 
     db.add_all([
         _lineage(
-            source_ref_type="config_version",
+            source_ref_type="ConfigVersion",
             source_ref_id=cfg_v.version_id,
-            record_type="equipment_list",
+            record_type="EquipmentList",
             record_id=eq_a.equipment_id,
         ),
         _lineage(
-            source_ref_type="equipment_list",
+            source_ref_type="EquipmentList",
             source_ref_id=eq_a.equipment_id,
-            record_type="equipment_list",
+            record_type="EquipmentList",
             record_id=eq_b.equipment_id,
         ),
         _lineage(
-            source_ref_type="equipment_list",
+            source_ref_type="EquipmentList",
             source_ref_id=eq_b.equipment_id,
-            record_type="equipment_list",
+            record_type="EquipmentList",
             record_id=eq_a.equipment_id,  # cycle: B → A
         ),
     ])
@@ -135,7 +135,7 @@ async def test_propagate_handles_cycle(db, make_asset):
 
     # 不应崩、不应死循环
     n = await CIAEngine(db).propagate_from_source(
-        "config_version", cfg_v.version_id
+        "ConfigVersion", cfg_v.version_id
     )
     # A 标一次（cfg → A）；B 标一次（A → B）；再次访问 A 被 visited 跳过
     assert n == 2
@@ -163,24 +163,24 @@ async def test_propagate_respects_max_depth(db, make_asset):
 
     rows = [
         _lineage(
-            source_ref_type="config_version",
+            source_ref_type="ConfigVersion",
             source_ref_id=cfg_v.version_id,
-            record_type="equipment_list",
+            record_type="EquipmentList",
             record_id=chain[0].equipment_id,
         ),
     ]
     for i in range(9):  # d_i → d_{i+1}，i = 0..8 (9 edges)
         rows.append(_lineage(
-            source_ref_type="equipment_list",
+            source_ref_type="EquipmentList",
             source_ref_id=chain[i].equipment_id,
-            record_type="equipment_list",
+            record_type="EquipmentList",
             record_id=chain[i + 1].equipment_id,
         ))
     db.add_all(rows)
     await db.flush()
 
     n = await CIAEngine(db).propagate_from_source(
-        "config_version", cfg_v.version_id
+        "ConfigVersion", cfg_v.version_id
     )
     assert n == 8  # d1..d8 marked
 
@@ -208,9 +208,9 @@ async def test_propagate_marks_multiple_downstream_records(db, make_asset):
 
     rows = [
         _lineage(
-            source_ref_type="config_version",
+            source_ref_type="ConfigVersion",
             source_ref_id=cfg_v.version_id,
-            record_type="equipment_list",
+            record_type="EquipmentList",
             record_id=r.equipment_id,
         )
         for r in records
@@ -219,7 +219,7 @@ async def test_propagate_marks_multiple_downstream_records(db, make_asset):
     await db.flush()
 
     n = await CIAEngine(db).propagate_from_source(
-        "config_version", cfg_v.version_id
+        "ConfigVersion", cfg_v.version_id
     )
     assert n == 5
     for r in records:
@@ -235,16 +235,16 @@ async def test_propagate_skips_missing_record(db, make_asset):
     cfg_v = bundle.version
 
     db.add(_lineage(
-        source_ref_type="config_version",
+        source_ref_type="ConfigVersion",
         source_ref_id=cfg_v.version_id,
-        record_type="equipment_list",
+        record_type="EquipmentList",
         record_id=uuid.uuid4(),  # 幽灵 record
     ))
     await db.flush()
 
     # 不应崩
     n = await CIAEngine(db).propagate_from_source(
-        "config_version", cfg_v.version_id
+        "ConfigVersion", cfg_v.version_id
     )
     assert n == 0  # 找不到 record，不标记任何东西
 
@@ -279,9 +279,9 @@ async def test_cia_propagation_perf_budget(db, make_asset):
 
     rows = [
         _lineage(
-            source_ref_type="config_version",
+            source_ref_type="ConfigVersion",
             source_ref_id=cfg_v.version_id,
-            record_type="equipment_list",
+            record_type="EquipmentList",
             record_id=r.equipment_id,
         )
         for r in level1
@@ -289,9 +289,9 @@ async def test_cia_propagation_perf_budget(db, make_asset):
     for i, parent in enumerate(level1):
         for child in level2[i * 9 : (i + 1) * 9]:
             rows.append(_lineage(
-                source_ref_type="equipment_list",
+                source_ref_type="EquipmentList",
                 source_ref_id=parent.equipment_id,
-                record_type="equipment_list",
+                record_type="EquipmentList",
                 record_id=child.equipment_id,
             ))
     db.add_all(rows)
@@ -299,7 +299,7 @@ async def test_cia_propagation_perf_budget(db, make_asset):
 
     start = time.monotonic()
     n = await CIAEngine(db).propagate_from_source(
-        "config_version", cfg_v.version_id
+        "ConfigVersion", cfg_v.version_id
     )
     elapsed = time.monotonic() - start
 

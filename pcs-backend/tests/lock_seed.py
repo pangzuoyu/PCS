@@ -71,7 +71,7 @@ async def _seed_psychro(session: AsyncSession) -> str:
 #: `TABLE_CAPABILITIES` 的键 ⇒ 种子函数。
 _SEEDERS = {
     "CostEstResult": _seed_cost_est,
-    "psychro_result": _seed_psychro,
+    "PsychroResult": _seed_psychro,
 }
 
 
@@ -81,7 +81,7 @@ async def seed_lock_record(session: AsyncSession, record_type: str) -> str:
     Args:
         session: AsyncSession（与端点**同一个 engine** ⇒ 端点看得见）。
         record_type: `TABLE_CAPABILITIES` 的键（如 `CostEstResult` /
-            `psychro_result`）—— ⚠️ **不是**表名、**不是**类名
+            `PsychroResult`）—— ⚠️ **不是**表名（是**类名** = 注册表键）
             （词表唯一来源 = `RECORD_TYPE_REGISTRY` 的键 · TODO-060）。
 
     Returns:

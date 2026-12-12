@@ -6573,3 +6573,41 @@
 | 22:05 | Edited TODOS.md | inline fix | ~39 |
 | 22:05 | Edited TODOS.md | inline fix | ~33 |
 | 22:06 | Created docs/PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md | — | ~809 |
+| 22:10 | Created pcs-backend/tests/api/v1/test_guard_code_unification.py | — | ~1812 |
+| 22:12 | Edited pcs-backend/app/api/v1/_guard.py | 7→7 lines | ~60 |
+| 22:12 | Edited pcs-backend/app/api/v1/_guard.py | modified isinstance() | ~756 |
+| 22:12 | Edited pcs-backend/app/api/v1/_guard.py | 4→4 lines | ~40 |
+| 22:12 | Edited pcs-backend/app/services/user_project_service.py | 5→5 lines | ~41 |
+| 22:12 | Edited pcs-backend/app/services/user_project_service.py | 2→3 lines | ~44 |
+| 22:12 | Edited pcs-backend/app/services/user_project_service.py | inline fix | ~15 |
+| 22:13 | Edited pcs-backend/tests/api/v1/test_404_message_alignment.py | modified test_project_guard_default_message_is_unchanged() | ~227 |
+| 22:15 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified test_guard_default_branch_code_is_project_not_found() | ~727 |
+| 22:21 | Edited pcs-backend/app/api/v1/streams.py | 1→2 lines | ~40 |
+| 22:25 | Created scripts/check_vocab_consistency.py | — | ~2751 |
+| 22:25 | Edited scripts/check_vocab_consistency.py | modified isinstance() | ~205 |
+| 22:25 | Edited scripts/check_vocab_consistency.py | modified _dict_literal_items() | ~991 |
+| 22:27 | Edited pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py | expanded (+29 lines) | ~335 |
+| 22:27 | Edited pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py | expanded (+28 lines) | ~282 |
+| 22:27 | Edited pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py | expanded (+21 lines) | ~342 |
+| 22:28 | Edited pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py | expanded (+16 lines) | ~299 |
+| 22:28 | Created pcs-backend/tests/alembic/test_p10_017_registry_key_backfill.py | — | ~3990 |
+| 22:38 | Edited pcs-backend/app/services/calc_lineage.py | 6→8 lines | ~108 |
+| 22:38 | Edited pcs-backend/app/services/edit_guard.py | 3→4 lines | ~63 |
+| 22:38 | Edited pcs-backend/app/services/cia_engine.py | expanded (+7 lines) | ~156 |
+| 22:39 | Edited pcs-backend/app/services/lineage_registry.py | 4→5 lines | ~67 |
+| 22:39 | Edited pcs-backend/app/services/change_notice_service.py | 3→4 lines | ~55 |
+| 22:39 | Edited pcs-backend/app/api/v1/records_actions.py | 2→4 lines | ~49 |
+| 22:40 | Edited pcs-backend/tests/api/v1/test_record_type_vocabulary.py | 9→11 lines | ~128 |
+| 22:40 | Edited pcs-backend/tests/api/v1/test_record_type_vocabulary.py | 14→13 lines | ~96 |
+| 22:40 | Edited pcs-backend/tests/api/v1/test_record_type_vocabulary.py | modified test_every_key_equals_its_class_name() | ~255 |
+| 22:40 | Edited pcs-backend/tests/api/v1/test_record_type_vocabulary.py | modified test_capability_keys_are_registry_keys() | ~32 |
+| 22:41 | Edited pcs-backend/tests/api/v1/test_lineage_by_source_ref.py | test_registry_key_cv_result_is_404() → test_old_snake_case_key_is_404() | ~111 |
+| 22:42 | Edited pcs-backend/tests/alembic/test_p10_017_registry_key_backfill.py | modified seed() | ~1513 |
+| 22:42 | Edited pcs-backend/tests/alembic/test_p10_017_registry_key_backfill.py | added 1 import(s) | ~13 |
+| 22:46 | Created docs/PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md | — | ~1042 |
+| 22:47 | Edited scripts/check_docs_complete.sh | expanded (+21 lines) | ~231 |
+| 22:51 | Edited TODOS.md | — | ~0 |
+| 22:51 | Edited TODOS.md | inline fix | ~39 |
+| 22:51 | Edited TODOS.md | inline fix | ~33 |
+| 22:54 | Edited docs/PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md | 3→6 lines | ~75 |
+| 22:54 | Edited docs/PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md | 3→4 lines | ~47 |

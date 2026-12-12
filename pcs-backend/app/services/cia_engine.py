@@ -44,10 +44,17 @@ CIA_TRACKED_TYPES: tuple[str, ...] = ("PipingResult",)
 
 # data_lineage.record_type → ORM 模型 映射表（反向传播路由）
 # 未登记的 record_type 静默跳过，避免某模块删表后遗留 lineage 行导致传播中断
+#
+# ⚠️ **键 = 类名**（TODO-062 · 2026-12-12）—— 写库那一侧
+#    （`app/services/lineage.py`）写的是 `record.__class__.__name__`
+# ⇒ ⇒ ⇒ 键必须与之**逐字同形** ⇒ ⇒ ⇒ 原先的 `config_asset` /
+#    `config_version` / `equipment_list`（**表名**）**永远匹配不上**
+# ⇒ ⇒ ⇒ 这三类记录永远不会被标 STALE（静默跳过）。
+# ⇒ ⇒ ⇒ `scripts/check_vocab_consistency.py` 的 C3 盯着这件事。
 REGISTRY: dict[str, type] = {
-    "config_asset": ConfigAsset,
-    "config_version": ConfigVersion,
-    "equipment_list": EquipmentList,
+    "ConfigAsset": ConfigAsset,
+    "ConfigVersion": ConfigVersion,
+    "EquipmentList": EquipmentList,
 }
 
 # 系统占位 actor UUID（CIA/SYSADMIN 触发的转移无 actor；填占位 UUID）

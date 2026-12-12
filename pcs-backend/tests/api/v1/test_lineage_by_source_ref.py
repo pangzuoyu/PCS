@@ -563,10 +563,11 @@ async def test_unknown_record_type_is_404(
     assert r.status_code == 404, r.text
 
 
-async def test_registry_key_cv_result_is_404(strict_client, designer_headers):
-    """⚠️ `cv_result` 是 **registry 的键**，但**不是**血缘行里的 `record_type`。
+async def test_old_snake_case_key_is_404(strict_client, designer_headers):
+    """⚠️ **旧的蛇形键整个消失**（TODO-055 · 2026-12-12 改名后）。
 
-    血缘行里写的是类名 `CvResult` ⇒ 用 `cv_result` 查 ⇒ 未登记 ⇒ **404**。
+    `cv_result` 不再是任何注册表里的键 ⇒ 端点**不认识**它 ⇒ **404**。
+    ⚠️ 这条钉住「**不留别名**」⇒ ⇒ ⇒ 两套拼写不会并存。
     """
     r = await strict_client.get(
         f"/api/v1/lineage/cv_result/{uuid.uuid4()}/graph", headers=designer_headers

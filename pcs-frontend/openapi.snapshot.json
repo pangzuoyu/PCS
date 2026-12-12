@@ -4468,12 +4468,12 @@
               "type": "string",
               "description": "记录类型：`RECORD_TYPE_REGISTRY` 的键（如 `CostEstResult`）—— **不是**表名（`cost_est_results`），全仓只有这一套词表（TODO-060）",
               "enum": [
+                "CoolingTowerResult",
                 "CostEstResult",
                 "FiltrationResult",
+                "FlareSystemResult",
                 "OpenChannelResult",
-                "cooling_tower_result",
-                "flare_system_result",
-                "psychro_result"
+                "PsychroResult"
               ],
               "title": "Record Type"
             },
@@ -4556,12 +4556,12 @@
               "type": "string",
               "description": "记录类型：`RECORD_TYPE_REGISTRY` 的键（如 `CostEstResult`）—— **不是**表名（`cost_est_results`），全仓只有这一套词表（TODO-060）",
               "enum": [
+                "CoolingTowerResult",
                 "CostEstResult",
                 "FiltrationResult",
+                "FlareSystemResult",
                 "OpenChannelResult",
-                "cooling_tower_result",
-                "flare_system_result",
-                "psychro_result"
+                "PsychroResult"
               ],
               "title": "Record Type"
             },
@@ -4644,12 +4644,12 @@
               "type": "string",
               "description": "记录类型：`RECORD_TYPE_REGISTRY` 的键（如 `CostEstResult`）—— **不是**表名（`cost_est_results`），全仓只有这一套词表（TODO-060）",
               "enum": [
+                "CoolingTowerResult",
                 "CostEstResult",
                 "FiltrationResult",
+                "FlareSystemResult",
                 "OpenChannelResult",
-                "cooling_tower_result",
-                "flare_system_result",
-                "psychro_result"
+                "PsychroResult"
               ],
               "title": "Record Type"
             },

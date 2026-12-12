@@ -98,15 +98,15 @@ async def test_acquire_by_another_user_returns_409_with_holder_info(
     client, sample_user_token, sample_pc_token, lock_service, db_session
 ):
     """他人持锁 ⇒ **409 + 持锁人信息**（不是裸 409）。"""
-    rid = await seed_lock_record(db_session, "psychro_result")
+    rid = await seed_lock_record(db_session, "PsychroResult")
     r1 = await client.post(
-        f"/api/v1/locks/psychro_result/{rid}/acquire",
+        f"/api/v1/locks/PsychroResult/{rid}/acquire",
         headers=_auth(sample_user_token),
     )
     assert r1.status_code == 200
 
     r2 = await client.post(
-        f"/api/v1/locks/psychro_result/{rid}/acquire",
+        f"/api/v1/locks/PsychroResult/{rid}/acquire",
         headers=_auth(sample_pc_token),
     )
     assert r2.status_code == 409, f"got {r2.status_code}: {r2.text}"

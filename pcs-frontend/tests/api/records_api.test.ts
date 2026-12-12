@@ -160,8 +160,8 @@ describe('recordsApi —— 词表与路径的单一来源', () => {
     expect(RESULT_BASES.CostEstResult).toBe('/cost-est/results');
     expect(RESULT_BASES.FiltrationResult).toBe('/filtration/results');
     expect(RESULT_BASES.OpenChannelResult).toBe('/open-channel/results');
-    expect(RESULT_BASES.cooling_tower_result).toBe('/cool-tower/results');
-    expect(RESULT_BASES.flare_system_result).toBe('/flare/results');
-    expect(RESULT_BASES.psychro_result).toBe('/psychro/results');
+    expect(RESULT_BASES.CoolingTowerResult).toBe('/cool-tower/results');
+    expect(RESULT_BASES.FlareSystemResult).toBe('/flare/results');
+    expect(RESULT_BASES.PsychroResult).toBe('/psychro/results');
   });
 });

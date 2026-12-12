@@ -17,13 +17,15 @@
 - `has_conflict_detection("CostEstResult")` 返回 False（不在 `GUARDED_TABLES`）
   ⇒ Redis 降级时横幅会**错误地**追加「；本次编辑无冲突检测」，而该表其实**有**检测。
 
-## 裁决：单一来源 = `RECORD_TYPE_REGISTRY` 的键
+## 裁决：单一来源 = `RECORD_TYPE_REGISTRY` 的键 = **类名**
 
-⚠️ **不是「类名」**：`RECORD_TYPE_REGISTRY` 的 21 个键里有 **5 个 ≠ 类名**
-（`cv_result` / `restriction_result` / `flare_system_result` /
-`cooling_tower_result` / `psychro_result`）⇒ 「类名」本身不是一套词表。
-⚠️ 也不是「表名」：`__tablename__` → 注册表键的反查**对 21 个全部失败**
-（表名是复数 `xxx_results`，注册表里是 `xxx_result` 单数）——
+⚠️ **「键 == 类名」**（TODO-055 · 2026-12-12 起）：`RECORD_TYPE_REGISTRY` 的
+22 个键**全部**等于对应 ORM 类的类名 ⇒ ⇒ ⇒ 「类名」**就是**一套词表
+⇒ ⇒ ⇒ 契约面（`/locks` · `/records/{module}` · `/change-impact`）与
+**写库那一侧**（`record.__class__.__name__`）**逐字同形**
+⇒ ⇒ ⇒ 血缘 / 并发令牌不再「查得到表、查不到行」。
+⚠️ 也不是「表名」：`__tablename__` → 注册表键的反查**对 22 个全部失败**
+（表名是复数 `xxx_results`，注册表里是单数 `xxx_result`）——
 ⇒ 「双向可换」（TODO-060 原话）**实测为假**，只有「键 → 表名」单向成立。
 """
 from __future__ import annotations
@@ -45,18 +47,17 @@ pytestmark = pytest.mark.asyncio
 
 REDIS_URL = "redis://localhost:6379/9"
 
-#: 6 张有编辑路径的表，其注册表键（= 契约面唯一词表）。
+#: 6 张有编辑路径的表，其注册表键（= 契约面唯一词表 = **类名**）。
 #:
-#: ⚠️ **这 6 个键的风格不统一**（3 个 snake_case + 3 个 PascalCase）——
-#: `RECORD_TYPE_REGISTRY` 的历史遗留（TODO-055 已登记）。归一的**目标**是
-#: 「只有一套」，风格统一是**另一笔**（要动 `/change-impact` 与
-#: `/records/{module}` 两个已发布契约 + 存量 DB 列）⇒ 本次不做。
+#: ⚠️ **这 6 个键现在风格统一**（全是 PascalCase 类名）—— TODO-055
+#: （2026-12-12）把那 3 个 snake_case 键改成了类名
+#: ⇒ ⇒ ⇒ 「类名 / 注册表键 / 写库值」三者**逐字同形**。
 EXPECTED_KEYS = {
-    "cooling_tower_result",
+    "CoolingTowerResult",
     "FiltrationResult",
-    "flare_system_result",
+    "FlareSystemResult",
     "OpenChannelResult",
-    "psychro_result",
+    "PsychroResult",
     "CostEstResult",
 }
 
@@ -89,7 +90,7 @@ async def lock_service():
 
 
 async def test_capability_keys_are_registry_keys():
-    """`TABLE_CAPABILITIES` 的键 = 注册表键（**不是**表名、**不是**类名）。"""
+    """`TABLE_CAPABILITIES` 的键 = 注册表键 = **类名**（**不是**表名）。"""
     assert set(TABLE_CAPABILITIES) == EXPECTED_KEYS
     for key in TABLE_CAPABILITIES:
         assert key in RECORD_TYPE_REGISTRY, f"{key} 不在注册表里 ⇒ 又一套词表"
@@ -106,18 +107,33 @@ async def test_no_key_equals_a_table_name():
     assert not offenders, f"表名又混进能力表了：{offenders}"
 
 
-async def test_no_key_equals_a_class_name_it_should_not():
-    """⚠️ 防回归：3 个键**看起来像**类名但**不是**（注册表的历史遗留）。
+async def test_every_key_equals_its_class_name():
+    """⚠️ 防回归：能力表的**每一个键都等于它指向的类的类名**。
 
-    这三条钉住「归一的基准是注册表键，不是类名」—— 若哪天有人把
-    `cooling_tower_result` 悄悄改成 `CoolingTowerResult`，本例立刻红。
+    这条钉住「归一的基准 = 类名」—— 若哪天有人把 `CoolingTowerResult`
+    悄悄改成 `cooling_tower_result`，本例立刻红。
+
+    ⚠️ **正向断言**（不是「旧键不在了」那种反向断言）：反向断言在
+    「整张表被清空」时也是绿的 ⇒ ⇒ ⇒ 这里断的是**逐字同形**这件事本身。
     """
-    not_class_name = {"cooling_tower_result", "flare_system_result", "psychro_result"}
-    assert not_class_name <= set(TABLE_CAPABILITIES)
-    for key in not_class_name:
-        assert key != RECORD_TYPE_REGISTRY[key].__name__, (
-            f"{key} 现在等于类名了 ⇒ 归一的基准变了（键 vs 类名不再有区别）"
+    for key in TABLE_CAPABILITIES:
+        assert key == RECORD_TYPE_REGISTRY[key].__name__, (
+            f"{key} ≠ 它指向的类名 ⇒ 写库那一侧"
+            f"（`record.__class__.__name__`）永远匹配不上"
         )
+
+
+async def test_no_snake_case_key_survives():
+    """⚠️ 防回归：那 5 个蛇形键**整个消失**（不留别名 ⇒ 不两套拼写并存）。"""
+    stale = {
+        "cv_result",
+        "restriction_result",
+        "flare_system_result",
+        "cooling_tower_result",
+        "psychro_result",
+    }
+    assert not (stale & set(RECORD_TYPE_REGISTRY)), stale & set(RECORD_TYPE_REGISTRY)
+    assert not (stale & set(TABLE_CAPABILITIES)), stale & set(TABLE_CAPABILITIES)
 
 
 async def test_capability_model_comes_from_the_registry_not_a_second_list():

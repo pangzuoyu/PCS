@@ -183,11 +183,11 @@ if required_role is not None:
 | `RELIEF` | `ReliefResult` |
 | `COLUMN_SIZING` | `ColumnSizingResult` |
 | `MIXER` | `MixerResult` |
-| `CV` | `cv_result` |
-| `RESTRICTION` | `restriction_result` |
-| `FLARE` | `flare_system_result` |
-| `COOLING_TOWER` | `cooling_tower_result` |
-| `PSYCHRO` | `psychro_result` |
+| `CV` | `CvResult` |
+| `RESTRICTION` | `RestrictionResult` |
+| `FLARE` | `FlareSystemResult` |
+| `COOLING_TOWER` | `CoolingTowerResult` |
+| `PSYCHRO` | `PsychroResult` |
 | `OPEN_CHANNEL` | `OpenChannelResult` |
 | `FILTRATION` | `FiltrationResult` |
 | `COST_EST` | `CostEstResult` |
@@ -197,21 +197,23 @@ if required_role is not None:
 
 ⚠️ `ProjectCalculationStandardProfile` **不是工作集**（是配置），不入表。
 
-⚠️ **键名不一致必须点名**：`RECORD_TYPE_REGISTRY`（`app/services/calc_lineage.py:83-113`）
-的 21 个键里 **16 个 PascalCase + 5 个 snake_case**
-（`cv_result` `restriction_result` `flare_system_result` `cooling_tower_result` `psychro_result`）。
-而 **`record_comments.record_type` 列存的是客户端传的注册表键**
-（`app/api/v1/records_actions.py:514` 写的是路径参数 `module` 本身，
-经 `resolve_record_model()` 校验 ⇒ 只接受注册表键）
-⇒ `cv_result` 这个键在 `record_comments.record_type` 里存的是 **`"cv_result"`，
-不是 `"CvResult"`**。
-⚠️ **本段原文（2026-10-20 写）写成「DB 列存类名」，是事实错误**：
-把 `data_lineage.record_type`（`lineage.py:109` 确实写 `__class__.__name__`）
-与 `record_comments.record_type` 混为一谈。实测同一张库里
-`record_type` 这一列名**至少 3 种存法**（类名 / 表名 / 注册表键）。
-⇒ **路径参数 `{module}` 与 `record_comments` 列都用注册表键**（唯一词表，
-P9A-5 Task A / SPEC V2.0）；`data_lineage` / `record_change_snapshots`
-存类名，属**历史存量**，本轮不动。
+✅ **键名现已统一**（2026-12-12 · TODO-055）：`RECORD_TYPE_REGISTRY`
+（`app/services/calc_lineage.py`）的 22 个键**全部**是 PascalCase，
+且**全部等于对应 ORM 类的类名**（`CvResult` / `RestrictionResult` /
+`FlareSystemResult` / `CoolingTowerResult` / `PsychroResult` …）。
+⇒ 那 5 个 snake_case 键**已作废**（**不留别名** ⇒ 传旧键 ⇒ 404）
+⇒ ⇒ ⇒ **「注册表键」「类名」「写库那一侧的值」三者逐字同形**
+⇒ ⇒ ⇒ 不再存在「同一个列名 3 种存法」里的第 3 种。
+
+⚠️ **列仍分两类**（这是**事实**，不是漂移）：
+| 列 | 存什么 | 写入方 |
+|---|---|---|
+| `record_comments.record_type` · `audit_logs.resource_type`（编辑/锁那部分） | **注册表键**（= 类名） | 客户端路径参数 / `edit_guard` / `locks` |
+| `data_lineage.record_type` · `record_change_snapshots.record_type` · `deliverable_record_bindings.record_type` · `change_notice_details.source_record_type` | **类名** | `lineage.py:109`（`record.__class__.__name__`） |
+
+⇒ 因为**键 == 类名**，两类列现在存的值**逐字相同** ⇒ ⇒ ⇒ 查得到。
+（`audit_logs.resource_type` 另有**表名**取值 —— 状态机那部分按
+`__tablename__` 写，与本条无关。）
 
 ### §⑤ 三个判定函数（**唯一实现**）
 

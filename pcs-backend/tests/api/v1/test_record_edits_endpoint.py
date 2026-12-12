@@ -37,7 +37,7 @@ from tests.merkel_inputs import MERKEL_INPUTS, MERKEL_KAV_L
 
 pytestmark = pytest.mark.asyncio
 
-_MODULE = "cooling_tower_result"
+_MODULE = "CoolingTowerResult"
 
 
 @pytest.fixture

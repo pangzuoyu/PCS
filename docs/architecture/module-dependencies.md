@@ -102,7 +102,7 @@ graph LR
 | `api.v1.restriction` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.schemas.restriction` · `app.services.restriction` |
 | `api.v1.sep_equip` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.models.system` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.sep_equip` |
 | `api.v1.signature_matrices` | `app.api.v1` · `app.db.session` · `app.models.deliverable` · `app.schemas.signature_matrix` · `app.services.signature_matrix_service` |
-| `api.v1.sim_imports_query` | `app.api.v1` · `app.db.session` · `app.models.sim_import` |
+| `api.v1.sim_imports_query` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.sim_import` |
 | `api.v1.status` | `app.api.v1` · `app.core.config` · `app.db.session` |
 | `api.v1.stream_batch` | `app.api.v1` · `app.db.session` · `app.schemas.stream_batch` · `app.services.stream_batch_service` |
 | `api.v1.stream_symbols` | `app.api.v1` · `app.db.session` · `app.services.stream_symbol_service` |

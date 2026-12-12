@@ -8559,3 +8559,115 @@ PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导�
 
 **归属：** 下一批。
 
+## TODO-046: 其它表的裸串词表尚未系统排查（🟡，2026-10-19）
+
+**实测口径（2026-12-06 · 批 8 复核）**：`app/models/**` 的 `Column(...)` /
+`mapped_column(...)` 里 **`default` / `server_default` 是裸字符串字面量**的共
+**58 处 / 12 个模型文件 / 25 个不同字面量**（其中 **8 个**是版本号 / 数字 / 空串
+之类**非词表**：`''` `'-'` `'0.1.0'` `'1'` `'2019'` `'8000'` `'false'` `'v1'`
+⇒ ⇒ **真·词表字面量 ≈ 50 处**）。
+⚠️ **没有审计脚本** —— 上面的数是**一次性 AST 探针**（`app/models` 里
+`default=`/`server_default=` 的字符串常量）⇒ ⇒ **会随模型新增而漂**
+⇒ ⇒ 要长期盯 ⇒ ⇒ 得写成**棘轮脚本**（本批**未做**，登记在此）。
+⚠️ 本次测量**只覆盖 `default`/`server_default`** ⇒ **不含**
+`String(...)` 内联、`Enum` 类型但**取值越界**、以及**取值域**（哪些值真出现过）。
+
+### 已知的一处
+
+`app/models/config_domain.py` 里有**两套状态词表并存**：
+
+- `ConfigAsset.status` / `PipeClass.status` → `ConfigStatus`
+  （5 态：DRAFT/PENDING/APPROVED/PUBLISHED/OBSOLETE，DB 侧无 CHECK，
+  契约侧已枚举化 —— bug-187/188 修的就是这个）
+- **4 张子表**的 `status` → `default="ACTIVE"`：
+  `formula_definitions`（`:140`）/ `coefficient_tables`（`:162`）/
+  `template_files`（`:189`）/ `numbering_template`（`:377`）
+
+`ACTIVE` **不属于 `ConfigStatus`**。也就是说同一个 `config_domain` 模块里，
+父表走审批链、子表用一个审批链里根本没有的状态。
+
+⚠️ **2026-12-11 复核 —— 原写「5 张子表」已过期**：`project_templates` **不在此列**了
+⇒ ⇒ ⇒ 它已改用 `ProjectTemplateStatus.DRAFT.value`（`config_domain.py:236`）
+⇒ ⇒ ⇒ 且带 **CHECK** `ck_project_templates_status`
+（ORM `config_domain.py:267` · 迁移 `alembic/versions/p10_006_project_wizard_fields.py:113`）
+⇒ ⇒ ⇒ 且 `p10_006` 已把历史值 `ACTIVE` **回填成 `DRAFT`**（同文件 `:110`）
+⇒ ⇒ ⇒ ⇒ **剩 4 张**（不是 5 张）。
+
+### 为什么现在不动
+
+子表各自的业务语义没查清 —— 它们可能**确实**只需要「启用/停用」两态
+（那 `ACTIVE` 是对的，与父表的 5 态无关），也可能跟错了一直没人发现。
+**猜错方向会把一个能用的东西改坏**，而这类判断必须逐表读代码/问业务。
+
+### 开工前要做的三件事
+
+1. 逐个列出这 4 张表的 status **实际取值**（代码产地 + 真库 DISTINCT，
+   两个库各查一次）；
+2. 确认它们**是否真的经过审批链** —— 若没有，`ACTIVE` 可能是刻意简化，
+   该加的是 CHECK + 契约枚举，而不是换成 `ConfigStatus`；
+3. 与 `POST /config/assets/{id}/{submit,approve,publish,obsolete}` 的行为对照：
+   这四个端点**改不到子表的 status**（它们操作的是 `config_assets` 行）。
+
+⚠️ **教训（来自 bug-187）**：这类判断**必须靠证据，不能靠对称性直觉** ——
+上轮我就是看到「前端 3 态 / 后端注释 5 态」的矛盾就选了看起来更完整的那个，
+而真正该问的是「哪个状态机是活的」（哪些端点真的会产生它）。
+
+## TODO-055: `RECORD_TYPE_REGISTRY` 的键风格不统一（P9A B4a 登记）
+
+`app/services/calc_lineage.py:91` 的注册表键混用两种风格：
+`PipingResult` / `PumpResult`（类名）与 `cv_result` / `flare_system_result`（蛇形）。
+
+P9A B4a 的 `POST /records/{module}/{id}/...` **直接以该注册表的键作为 URL 段**
+（唯一真值源，不另起映射表），所以这个不统一现在**暴露在 API 形状上**：
+同一个概念在 URL 里可能写成 `/records/PipingResult/...` 也可能是
+`/records/cv_result/...`。
+
+**未改的理由**：改键名会让 `finalize_calc_record` 等既有调用方一起断，
+而 P9A 的范围是「接线」不是「重构注册表」。
+
+- **发现**：2026-10-20，P9A B4a
+- **归属**：独立一轮（改注册表键 + 全部调用方 + 迁移注释同步）
+- **严重度**：LOW（功能无缺陷 —— 两种写法都能解析；代价是 URL 形状不统一）
+- **关联**：TODO-048（同一注册表的另一处语义问题）
+
+**本批登记（2026-12-12 · 批 A2）**：**独立一轮** ⇒ ⇒ ⇒ 本批**不动**
+⇒ ⇒ ⇒ ⇒ **前提（开那一轮前必须先知道的三件事）**：
+① 改注册表键 ⇒ ⇒ ⇒ `finalize_calc_record` 的**全部调用方**都要改
+⇒ ⇒ ⇒ ⇒ ⇒ （收口入口只有那一个 ⇒ ⇒ ⇒ 改键 = 改那条链上的每一处）；
+② **URL 形状变** ⇒ ⇒ ⇒ `POST /records/{module}/{id}/...` 的 `{module}` 段取值变
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **契约变更** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 要滚 `openapi-baseline.json`
++ 前端 `api.d.ts` 重生成 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **前端按旧 URL 调的会 404**；
+③ 旧键在 `record_type` 列里**已经存着**的历史数据怎么办
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **迁移批**一起处理（与 `TODO-283` ② / `TODO-284` 同族）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **别在「改键」那一轮里顺手改注释**。
+
+---
+
+## TODO-062: `cia_engine.REGISTRY` 是 `record_type` 的**第 6 套词表**，且自相矛盾（🟡）
+
+2026-10-20 实测（P9A-5 Task A 顺带发现，**未修**）：
+
+```
+app/services/cia_engine.py:46-52  REGISTRY = {"config_asset": ConfigAsset,
+                                              "config_version": ConfigVersion,
+                                              "equipment_list": EquipmentList}
+app/services/cia_engine.py:160    data_lineage.record_type 写的是 cls.__name__（类名）
+```
+
+⇒ `REGISTRY` 的键是 snake 单数，而它**自己写进 DB 的值**是 PascalCase 类名
+⇒ `cia_engine.py:447` 的 `_get_record(record_type)` 用 `REGISTRY.get(record_type)`
+路由时，DB 里存的类名**永远匹配不上** ⇒ 注释自己承认的「未登记返回 None
+（**静默跳过**）」。
+
+- **为什么没在 P9A-5 Task A 里修**：改它要**重路由 CIA 扫描**（哪些配置资产被
+  CIA 跟踪），属于 CIA 引擎的行为变更，不在「归一契约面词表」的范围内。
+- **后果**：CIA 扫描对 `config_asset` / `config_version` / `equipment_list`
+  这三类记录**静默跳过**（不报错、不告警）。
+- **建议**：单独一笔。先用真库确认这三类记录在 `data_lineage` 里到底存的
+  是什么值，再决定是改 `_get_record` 的路由还是改写入端 ⇒ **不要**两边一起改。
+- **严重度**：MEDIUM（当前静默跳过，无数据损坏）
+- **关联**：TODO-060（已闭环，本次把它收敛到 `RECORD_TYPE_REGISTRY` 的键）·
+  ADR-0050 §未决 2
+
+---
+

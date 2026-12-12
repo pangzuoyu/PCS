@@ -147,7 +147,7 @@ export const seedDeliverableSnapshot: DeliverableSnapshot = {
 
 /** 记录编辑历史（TODO-066 · 按项目守卫的读端点）。 */
 export const seedRecordEdits: RecordEdits = {
-  record_type: 'cooling_tower_result',
+  record_type: 'CoolingTowerResult',
   record_id: RECORD_1,
   items: [
     {
@@ -166,7 +166,7 @@ export const seedRecordComments: CommentList = {
   items: [
     {
       comment_id: COMMENT_1,
-      record_type: 'cooling_tower_result',
+      record_type: 'CoolingTowerResult',
       record_id: RECORD_1,
       body: '冷却水量取 50 m3/h 是否含补水？',
       author_id: USER_BOB,

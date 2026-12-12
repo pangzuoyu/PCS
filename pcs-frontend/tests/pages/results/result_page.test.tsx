@@ -27,7 +27,7 @@ import type { components } from '../../../src/types/api';
 
 type CoolTowerRow = components['schemas']['CoolTowerResultResponse'];
 
-const MODULE = moduleByRecordType('cooling_tower_result');
+const MODULE = moduleByRecordType('CoolingTowerResult');
 
 const PROJECT_ID = '00000000-0000-0000-0000-000000000001';
 const WORKSPACE_ID = '00000000-0000-0000-0000-000000000002';
@@ -115,7 +115,7 @@ function conflictEnvelope(basis: 'record_hash' | 'updated_at' | 'no_baseline') {
     message: '该记录无法安全保存，请刷新后重新编辑',
     detail: {
       conflict: {
-        record_type: 'cooling_tower_result',
+        record_type: 'CoolingTowerResult',
         record_id: 'r1',
         your_expected_hash: CURRENT_HASH,
         current_hash: NEW_HASH,
@@ -164,7 +164,7 @@ const server = setupServer(
     if (params.op === 'acquire' && (lockBlocked || params.recordId === ROW_LOCKED.id)) {
       return HttpResponse.json(
         {
-          record_type: 'cooling_tower_result',
+          record_type: 'CoolingTowerResult',
           record_id: params.recordId,
           operation: 'acquire',
           success: false,
@@ -181,7 +181,7 @@ const server = setupServer(
       );
     }
     return HttpResponse.json({
-      record_type: 'cooling_tower_result',
+      record_type: 'CoolingTowerResult',
       record_id: params.recordId,
       operation: params.op,
       success: true,
@@ -415,7 +415,7 @@ describe('ResultEditDrawer —— 关闭与释放锁（RF-10）', () => {
 
       await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
       const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
-      expect(String(url)).toContain('/api/v1/locks/cooling_tower_result/');
+      expect(String(url)).toContain('/api/v1/locks/CoolingTowerResult/');
       expect(String(url)).toContain('/release');
       // ⚠️ sendBeacon **带不了** Authorization 头 ⇒ 必然 401 ⇒ 不能用
       expect(init.keepalive).toBe(true);
@@ -463,7 +463,7 @@ describe('ResultListPage —— 跨模块切换', () => {
     });
     try {
       const { rerender } = render(
-        <ResultListPage module={moduleByRecordType('cooling_tower_result')} />,
+        <ResultListPage module={moduleByRecordType('CoolingTowerResult')} />,
       );
       await waitFor(() =>
         expect(screen.getAllByTestId('result-edit-button').length).toBe(ROWS.length),
@@ -634,7 +634,7 @@ describe('ResultListPage —— 详情入口', () => {
       ),
       http.get('/api/v1/records/:module/:recordId/edits', () =>
         HttpResponse.json({
-          record_type: 'cooling_tower_result',
+          record_type: 'CoolingTowerResult',
           record_id: ROW_DRAFT.id,
           items: [],
           total: 0,

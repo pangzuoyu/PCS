@@ -197,6 +197,27 @@ else
   fi
 fi
 
+echo "=== ⑩ 词表一致性审计（TODO-046 / TODO-055 / TODO-062 · 清理计划 §1.3）"
+# ⚠️ **为什么要有这道闸**：`record_type` 过去有 **5 个注册表键不是类名**
+# ⇒ ⇒ ⇒ 而**写库那一侧**写的是 `record.__class__.__name__` ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ 那 5 个类型的血缘行**永远查不到** ⇒ ⇒ ⇒ **静默**
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 而这种漂移**没有任何闸门能发现** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 词表会继续漂 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⚠️ 本脚本是**纯 AST**（不 import `app.*`）⇒ ⇒ ⇒ 无依赖 · 无副作用 ·
+# ⇒ ⇒ ⇒ ⇒ 跨机器一致（`python3` 就能跑）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+if [[ -z "$py" ]]; then
+  echo "[SKIP] 找不到 python ⇒ ⇒ ⇒ 词表审计本机跑不了（CI 会跑）"
+else
+  if "$py" scripts/check_vocab_consistency.py; then
+    echo "[OK]   词表一致（注册表键 == 类名 == 写库值）"
+  else
+    echo "[FAIL] 词表漂移 ⇒ ⇒ ⇒ 注册表键与写库那一侧**不同形** ⇒ ⇒ ⇒ 血缘 / 并发令牌会**静默查不到**" >&2
+    echo "       ⇒ ⇒ ⇒ 跑：$py scripts/check_vocab_consistency.py 看是哪几条" >&2
+    FAIL=1
+  fi
+fi
+
 if (( FAIL != 0 )); then
   echo ""
   echo "[FAIL] 文档交付物不完整 ⇒ ⇒ ⇒ SPEC §3.2.5「文档未完成不得合并 P10」" >&2

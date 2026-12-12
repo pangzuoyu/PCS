@@ -21,7 +21,7 @@ import { commentsApi, recordActionsApi } from '../../src/api/recordActions';
 import type { components } from '../../src/types/api';
 
 const RECORD_ID = '11111111-2222-3333-4444-555555555555';
-const MODULE = 'cooling_tower_result';
+const MODULE = 'CoolingTowerResult';
 
 let lastBody: unknown = null;
 let lastUrl = '';

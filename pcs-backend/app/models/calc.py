@@ -363,7 +363,7 @@ class FlareSystemResult(TaggedRecordMixin, RecordMixin, Base):
     PCS-DICT-005 §3.1 辐射校验完整产物）。
     standard_profile_code 默认 API_521（C-07 锁定 String(16)）。
 
-    RECORD_TYPE_REGISTRY 注册键 = "flare_system_result"（P6-2 Task 18）。
+    RECORD_TYPE_REGISTRY 注册键 = "FlareSystemResult"（P6-2 Task 18）。
     """
 
     __tablename__ = "flare_system_results"
@@ -818,7 +818,7 @@ class CvResult(TaggedRecordMixin, Base):
     v3_1 既有 stub 列（cv_value/flow_rate/pressure_drop/choked_flow）保留以防
     既有查询/测试引用；新字段由 cv_engine（Task 8）写入并启用。
 
-    RECORD_TYPE_REGISTRY 注册键 = "cv_result"（P6-1 Task 7 / ADR-0031）。
+    RECORD_TYPE_REGISTRY 注册键 = "CvResult"（P6-1 Task 7 / ADR-0031）。
     """
 
     __tablename__ = "cv_results"
@@ -933,7 +933,7 @@ class RestrictionResult(TaggedRecordMixin, Base):
     v3_1 既有 stub 列 restriction_type 保留以防既有查询/测试引用；新字段由
     cv_engine（Task 8）写入并启用。
 
-    RECORD_TYPE_REGISTRY 注册键 = "restriction_result"（P6-1 Task 7 / ADR-0031）。
+    RECORD_TYPE_REGISTRY 注册键 = "RestrictionResult"（P6-1 Task 7 / ADR-0031）。
     """
 
     __tablename__ = "restriction_results"
@@ -1007,7 +1007,7 @@ class CoolingTowerResult(TaggedRecordMixin, RecordMixin, Base):
     + JSONB 容器（data_sheet_json 14 子结构 + 通用 input/output）。
     standard_profile_code 默认 CTI_ATC_105（C-07 锁定 String(16)）。
 
-    RECORD_TYPE_REGISTRY 注册键 = "cooling_tower_result"（P6-2 Task 18）。
+    RECORD_TYPE_REGISTRY 注册键 = "CoolingTowerResult"（P6-2 Task 18）。
     """
 
     __tablename__ = "cooling_tower_results"
@@ -1090,7 +1090,7 @@ class PsychroResult(TaggedRecordMixin, RecordMixin, Base):
     饱和温度），仅 PATCH/SATURATION_W_CALC 等显式 calc_type 落库时填；
     既有 calc_type（HUMIDITY_RATIO 等）保持 NULL。
 
-    RECORD_TYPE_REGISTRY 注册键 = "psychro_result"（P6-2 Task 18）。
+    RECORD_TYPE_REGISTRY 注册键 = "PsychroResult"（P6-2 Task 18）。
     """
 
     __tablename__ = "psychro_results"

@@ -128,7 +128,7 @@ function conflictByScenario(recordId: string): {
     message: "该记录无法安全保存，请刷新后重新编辑",
     detail: {
       conflict: {
-        record_type: "cooling_tower_result",
+        record_type: "CoolingTowerResult",
         record_id: recordId,
         your_expected_hash: "a3f9c21d8b7e6f50",
         current_hash: "ffffffffffffffff",
@@ -239,7 +239,7 @@ const SEED_AUDIT_LOG_ITEMS: SeedAuditLogRow[] = [
     audit_id: '66666666-6666-6666-6666-666666666667',
     user_id: '00000000-0000-0000-0000-000000000001',
     action: 'RECORD_EDITED',
-    resource_type: 'cooling_tower_result',
+    resource_type: 'CoolingTowerResult',
     resource_id: RECORD_1,
     detail_json: { changed_fields: ['duty_kw'] },
     occurred_at: '2026-10-03T09:05:00+00:00',
