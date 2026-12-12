@@ -9852,15 +9852,16 @@
       "error_message": "`CLAUDE.md` 的闸门清单里对脚本的**说法**（怎么跑 · 退出码能不能信）是**手写的散文**⇒ ⇒ ⇒ 手写就会漂 ⇒ ⇒ ⇒ ⇒ **批 A4 在自己的批次里就漂了一次**⇒ ⇒ ⇒ ⇒ 「路径存在性」守卫结构上**管不到**它 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 没有任何机器判据能发现它漂了",
       "file": "CLAUDE.md",
       "root_cause": "**人写的、关于代码的说法**没有机器判据 ⇒ ⇒ ⇒ 与 TODO-285 同源（路径也是手抄的）⇒ ⇒ ⇒ 但比路径更隐蔽：路径漂了会 `No such file`，**说法漂了不会报错**⇒ ⇒ ⇒ ⇒ 照着错话做只会「安静地做错」（教人忽略一个真的判据）⇒ ⇒ ⇒ ⇒ 存在性守卫（`check_claude_md_gate_paths.py`）只解析**路径**⇒ ⇒ ⇒ ⇒ 对语义**完全无感**",
-      "fix": "✅ **已修**（2026-12-12 · 批 A5）⇒ ⇒ ⇒ ⚠️ **原登记的两条前提都被实测推翻**：① 「退出码恒 0」—— **假的**：`check_openapi_payload_coverage.py` 自引入（`773800a9`）起就有 `return 1` ⇒ ⇒ ⇒ 把 `BASELINE_BARE_FIELDS` 改成 0 跑 ⇒ `FAIL: 裸载荷字段从 0 涨到 71` ⇒ **EXIT=1** ⇒ ⇒ ⇒ 退出码**一直是判据**；② 「必须在 `pcs-backend/` 下跑（因 `import app`）」—— **也是假的**：`app` 是 **editable 装进后端 venv** 的（`_editable_impl_pcs_backend.pth`）⇒ ⇒ ⇒ **CWD 无关**⇒ ⇒ ⇒ 真正的约束是「**用哪个解释器**」（仓根**裸** `uv run` 不行 —— 仓根没有 `pyproject.toml`）⇒ ⇒ ⇒ ⇒ 处置（不是「就地标注」）⇒ ⇒ ⇒ **从脚本自己的源码派生事实** ⇒ 新守卫 `scripts/check_claude_md_gate_semantics.py`（仓根）⇒ ⇒ ⇒ 派生 `has_nonzero_exit`（Python AST + Shell 正则）与 `needs_backend_venv` ⇒ ⇒ ⇒ 三条规则：**R1a**（脚本能退非零 ⇒ 文档不许说「退出码不可信」）· **R1b**（脚本退不出非零 ⇒ 文档**必须**说「退出码不可信」）· **R2**（脚本要后端 venv ⇒ 上下文必须给后端 venv 的跑法）⇒ ⇒ ⇒ 挂进 `scripts/check_docs_complete.sh` 第 ⑧ 段 ⇒ ⇒ ⇒ `CLAUDE.md` 的错误标注已订正⇒ ⇒ ⇒ 守卫 20 例 + 3 处变异自证 + 运行时插件变异（真 `CLAUDE.md` 注入错标注 ⇒ 实测打红）⇒ ⇒ ⇒ 解法文档 `docs/solutions/workflow-patterns/gate-list-semantics-must-be-derived-from-source.md`⇒ ⇒ ⇒ ⚠️ **边界**：免责措辞是**手写短语表** ⇒ 换个说法可能漏 ⇒ 仍要靠批末逐条读输出兜底",
+      "fix": "✅ **已修**（2026-12-12 · 批 A5）⇒ ⇒ ⇒ ⚠️ **原登记的两条前提都被实测推翻**：① 「退出码恒 0」—— **假的**：`check_openapi_payload_coverage.py` 自引入（`773800a9`）起就有 `return 1` ⇒ ⇒ ⇒ 把 `BASELINE_BARE_FIELDS` 改成 0 跑 ⇒ `FAIL: 裸载荷字段从 0 涨到 71` ⇒ **EXIT=1** ⇒ ⇒ ⇒ 退出码**一直是判据**；② 「必须在 `pcs-backend/` 下跑（因 `import app`）」—— **也是假的**：`app` 是 **editable 装进后端 venv** 的（`_editable_impl_pcs_backend.pth`）⇒ ⇒ ⇒ **CWD 无关**⇒ ⇒ ⇒ 真正的约束是「**用哪个解释器**」（仓根**裸** `uv run` 不行 —— 仓根没有 `pyproject.toml`）⇒ ⇒ ⇒ ⇒ 处置（不是「就地标注」）⇒ ⇒ ⇒ **从脚本自己的源码派生事实** ⇒ 新守卫 `scripts/check_claude_md_gate_semantics.py`（仓根）⇒ ⇒ ⇒ 派生 `has_nonzero_exit`（Python AST + Shell 正则）与 `needs_backend_venv` ⇒ ⇒ ⇒ 三条规则：**R1a**（脚本能退非零 ⇒ 文档不许说「退出码不可信」）· **R1b**（脚本退不出非零 ⇒ 文档**必须**说「退出码不可信」）· **R2**（脚本要后端 venv ⇒ 上下文必须给后端 venv 的跑法）⇒ ⇒ ⇒ 挂进 `scripts/check_docs_complete.sh` 第 ⑧ 段 ⇒ ⇒ ⇒ `CLAUDE.md` 的错误标注已订正⇒ ⇒ ⇒ 守卫 20 例 + 3 处变异自证 + 运行时插件变异（真 `CLAUDE.md` 注入错标注 ⇒ 实测打红）⇒ ⇒ ⇒ 解法文档 `docs/solutions/workflow-patterns/gate-list-semantics-must-be-derived-from-source.md`⇒ ⇒ ⇒ ⚠️ **边界**：免责措辞是**手写短语表** ⇒ 换个说法可能漏 ⇒ 仍要靠批末逐条读输出兜底 ⇒ ⇒ ⇒ ⇒ ⚠️ **批 A6 已闭合这条残余边界**：v1 的「免责措辞手写短语表」**从关键路径上删掉了** ⇒ ⇒ ⇒ 判据形态改由**闭集标注**承载（`〔判据=退出码|读输出〕` / `〔env=backend-venv|any〕`）⇒ ⇒ ⇒ 标注**逐条对着源码派生的事实核对**（`has_nonzero_exit` / `needs_backend_venv`）⇒ ⇒ ⇒ 「换个说法」**结构上不可能** ⇒ ⇒ ⇒ 另加**机器定界**（`<!-- GATE-LIST:BEGIN/END -->` ⇒ 标记缺失 = 判失败 ⇒ 防「删标记 ⇒ 空跑 ⇒ 假绿」）⇒ ⇒ ⇒ 规则从 R1a/R1b/R2 改成 **S1–S5**（标注齐全 / 判据形态一致 / 运行环境一致 / 判据只能由标注承载（散文里的概念词会被打红）/ 后端 venv 跑法必须给）⇒ ⇒ ⇒ 守卫 27 例 + 4 处变异自证 ⇒ ⇒ ⇒ 解法文档同步改写「边界」段",
       "fix_commit": "4a585c45",
       "tags": [
-        "docs-drift",
-        "gate",
-        "false-green",
         "TODO-285",
         "batch-a4",
-        "batch-a5"
+        "batch-a5",
+        "batch-a6",
+        "docs-drift",
+        "false-green",
+        "gate"
       ]
     }
   ]

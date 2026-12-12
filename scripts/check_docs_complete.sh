@@ -180,6 +180,23 @@ else
   fi
 fi
 
+echo "=== ⑨ 基础镜像的 digest 钉法必须逐处一致（TODO-221）"
+# ⚠️ **钉 digest 是可复现构建的前提** ⇒ ⇒ ⇒ 而「两处钉得不一样」这件事
+# ⇒ ⇒ ⇒ **没有任何闸门能发现** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **假绿**
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ 附带一条：**有 Dockerfile 没人构建** ⇒ ⇒ ⇒ ⇒ 「worker 已打补丁」是假的
+if [[ -z "$py" ]]; then
+  echo "[SKIP] 找不到 python ⇒ ⇒ ⇒ 镜像钉法检查本机跑不了（CI 会跑）"
+else
+  if "$py" scripts/check_base_image_pin.py; then
+    echo "[OK]   基础镜像 digest 钉法逐处一致"
+  else
+    echo "[FAIL] 基础镜像**没钉 digest** / **各处不一致** / **有镜像没人构建** ⇒ ⇒ ⇒ 构建不可复现 ⇒ ⇒ ⇒ 漏洞修不掉也证明不了" >&2
+    echo "       ⇒ ⇒ ⇒ 跑：$py scripts/check_base_image_pin.py 看是哪几条" >&2
+    FAIL=1
+  fi
+fi
+
 if (( FAIL != 0 )); then
   echo ""
   echo "[FAIL] 文档交付物不完整 ⇒ ⇒ ⇒ SPEC §3.2.5「文档未完成不得合并 P10」" >&2

@@ -58,9 +58,26 @@ services:
     # ARQ worker：跑报表异步生成（`generate_report_task` /
     # `execute_definition_task`）与三个 cron。
     #
-    # ⚠️ **没有 Dockerfile**，直接用 uv 官方镜像挂源码跑 —— 与 README 里
-    # 「后端本地 `uv run uvicorn`」的开发方式一致，不额外引入构建产物。
-    image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+    # ⚠️ **改成自建镜像**（`pcs-backend/Dockerfile.worker`）—— 2026-12-12 之前
+    # 这里**直接拉** uv 官方镜像 ⇒ ⇒ ⇒ 它的系统层与基础镜像**一模一样**
+    # ⇒ ⇒ ⇒ 那 **28 条 HIGH/CRITICAL** 一条不少 ⇒ ⇒ ⇒ 而扫描闸只扫
+    # `pcs-backend:local` ⇒ ⇒ ⇒ ⇒ ⇒ **worker 的暴露根本没人看见**（假绿）。
+    # ⇒ ⇒ ⇒ 派生镜像**同一 digest + 同一套 Debian 安全更新** ⇒ ⇒ ⇒ 两边同款。
+    #
+    # ⚠️ **依赖仍是运行时现装**（`uv run --frozen` ⇒ ⇒ ⇒ 源码只读挂载 +
+    # venv 落 `/opt/venv`）⇒ ⇒ ⇒ 与 README 里「后端本地 `uv run uvicorn`」
+    # 一致 ⇒ ⇒ ⇒ 只是**系统层**换成了打过补丁的。
+    image: pcs-backend:worker
+    build:
+      context: ./pcs-backend
+      dockerfile: Dockerfile.worker
+      # ⚠️ **构建用宿主网络** —— 同 migrate/seed：容器内网到 pypi / deb 源被限速。
+      network: host
+      # ⚠️ **镜像源默认官方**（bug-2243：仓内不写死第三方源）⇒ ⇒ ⇒
+      # ⇒ ⇒ ⇒ 需要时用环境变量覆盖（例：DEBIAN_MIRROR=https://mirrors.aliyun.com/debian）。
+      args:
+        DEBIAN_MIRROR: ${DEBIAN_MIRROR:-https://deb.debian.org/debian}
+        DEBIAN_SECURITY_MIRROR: ${DEBIAN_SECURITY_MIRROR:-https://deb.debian.org/debian-security}
     working_dir: /app
     command: ["uv", "run", "--frozen", "arq", "app.workers.worker.WorkerSettings"]
     # ⚠️ venv 必须放到挂载点**之外**（/opt/venv）。默认会写进 /app/.venv，

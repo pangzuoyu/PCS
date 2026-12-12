@@ -147,17 +147,20 @@ uv run python scripts/seed_user_project_access.py --username <用户名> --proje
 
 ## 发布前检查（必做）
 
+<!-- GATE-LIST:BEGIN -->
 - [ ] `alembic check` 在两库（pcs / pcs_test）各 exit 0 —— ⚠️ 必须**独立进程**跑，
       见 cerebrum「alembic settings 缓存」；且**直查库**确认 revision 与目标列
-- [ ] `scripts/pytest_pg.sh` exit 0 —— 覆盖 `tests/alembic/` 的引擎级用例与并发类用例
-- [ ] `check_openapi_payload_coverage.py` RC 0（裸字段 ≤ 基线）
-- [ ] `check_migration_idempotency.py` RC 0
+- [ ] `scripts/pytest_pg.sh`〔判据=退出码〕〔env=any〕 —— 覆盖 `tests/alembic/` 的引擎级用例与并发类用例
+- [ ] `check_openapi_payload_coverage.py`〔判据=退出码〕〔env=backend-venv〕（裸字段 ≤ 基线）
+- [ ] `pcs-backend/scripts/check_migration_idempotency.py`〔判据=退出码〕〔env=any〕
+      （⚠️ **在 pcs-backend/scripts/ 下** ⇒ 仓根裸跑会报 No such file ⇒ ⇒ ⇒ **路径要带 pcs-backend/ 前缀**）
 - [ ] 前后端全量测试绿
 - [ ] 部署前确认**没有**遗留账号行：`SELECT count(*) FROM users WHERE user_id <> uuid5_derived(username)` = 0
       ⇒ > 0 ⇒ 先按 TODO-137 迁移（授权转到派生 id），否则 legacy 用户**处处 404**
       （`ensure_user_row` 只认派生 id ⇒ 建行撞唯一约束 ⇒ 显式 409 `USER_ID_CONFLICT`）
 - [ ] **每环境的部署前置清单**跑完 ⇒ ⇒ 见 **`docs/deploy-prerequisites.md`**
       （① 遗留账号迁移 · ② seed 授权行 · ③ 两库各跑一次 `alembic check` · ④ 遗留账号行数 = 0）
+<!-- GATE-LIST:END -->
 
 ⚠️ 第 1 条验「迁移与 ORM 一致」，第 2 条验「迁移在**真实 PG** 上跑得通 + 并发语义正确」
 ⇒ 两者**不互相替代** ⇒ 「只跑 alembic check」不算发布前检查通过。
@@ -193,16 +196,33 @@ uv run python scripts/seed_user_project_access.py --username <用户名> --proje
    - ⚠️ `pg` / `e2e` 标记的用例平时被 `pytest.skip` **静默跳过** ⇒ ⇒ ⇒
      **默认车道的绿灯证明不了它们跑过** ⇒ ⇒ ⇒ ⇒ 必须走上面两个脚本
 3. **闸门**（改动相关时才跑，但**每个批末都要过一遍**）：
-   `bash scripts/check_docs_complete.sh`（含台账闸 + **`CLAUDE.md` 脚本路径闸**
-   `scripts/check_claude_md_gate_paths.py` ⇒ 清单里的路径**逐条核对存在性**
-   ⇒ 免得清单漂成「照抄 ⇒ 文件不存在 ⇒ 闸门假绿」· TODO-285 · +
-   **`CLAUDE.md` 脚本语义闸** `scripts/check_claude_md_gate_semantics.py`
-   ⇒ 清单里关于脚本的**说法**（判据形态 · 用哪个解释器）**逐条对着源码核对**
-   ⇒ 免得清单漂成「照抄 ⇒ 按错说法判 ⇒ 闸门假绿」· bug-2363）·
-   `scripts/check_sast.py`（⚠️ **仓根** `scripts/` ⇒ 不是 `pcs-backend/scripts/`）·
-   `scripts/scan_image_vulns.py --image <tag>`（⚠️ 同上 · **仓根** `scripts/`）·
-   `bash pcs-backend/scripts/check_alert_rules.sh` ·
-   `cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py`（⚠️ **要用后端 venv 的解释器** —— `app` 只装在那个 venv 里 ⇒ 别的解释器 ⇒ `ModuleNotFoundError`；⚠️ **跟 CWD 无关**（`app` 是 editable 装进 venv 的）⇒ ⇒ ⇒ 关键在**哪个解释器**；仓根**裸** `uv run` 不行 —— 仓根没有 `pyproject.toml`）⇒ ⇒ ⇒ **退出码是判据**（裸字段 > 基线 ⇒ exit 1）⇒ ⇒ ⇒ 逐条读输出是为了看**欠账数**，不是判成败）
+   <!-- GATE-LIST:BEGIN -->
+   - `bash scripts/check_docs_complete.sh`〔判据=退出码〕〔env=any〕
+     （含台账闸 + 路径闸 + 语义闸 ⇒ ⇒ ⇒ 三个守卫都在里面 ⇒ ⇒ ⇒ 跑这一条就够）
+   - `scripts/check_claude_md_gate_paths.py`〔判据=退出码〕〔env=any〕
+     ⇒ 清单里的路径**逐条核对存在性** ⇒ ⇒ ⇒ 免得清单漂成「照抄 ⇒ 文件不存在 ⇒ 闸门假绿」· TODO-285
+   - `scripts/check_claude_md_gate_semantics.py`〔判据=退出码〕〔env=any〕
+     ⇒ 清单里关于脚本的**说法**（判据形态 · 用哪个解释器）**逐条对着源码核对**
+     ⇒ ⇒ ⇒ 免得清单漂成「照抄 ⇒ 按错说法判 ⇒ 闸门假绿」· bug-2363
+     ⇒ ⇒ ⇒ ⚠️ **判据形态只由〔判据=…〕标注承载** ⇒ ⇒ ⇒ 散文里写判据会被打红
+   - `scripts/check_sast.py`〔判据=退出码〕〔env=any〕（⚠️ **仓根** `scripts/` ⇒ 不是 `pcs-backend/scripts/`）
+   - `scripts/scan_image_vulns.py --image <tag>`〔判据=退出码〕〔env=any〕（⚠️ 同上 · **仓根** `scripts/`）
+     ⇒ ⚠️ **两个镜像都要扫** ⇒ ⇒ ⇒ `pcs-backend:local`（烤应用层 ⇒ ⇒ ⇒ 应用层的闸**对它有效**）
+     ⇒ ⇒ ⇒ 与 `pcs-backend:worker`（**不烤应用层** ⇒ ⇒ ⇒ 依赖运行时现装 ⇒ ⇒ ⇒
+     ⇒ ⇒ ⇒ ⇒ ⇒ 应用层清单为空是**事实** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **必须加 `--system-only`**）
+     ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 否则「空清单」会被当成「扫漏了」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 报错 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+     ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **`--system-only` 不许被当成「这个镜像干净了」的证明**（它只证明**扫过了**）
+   - `scripts/check_base_image_pin.py`〔判据=退出码〕〔env=any〕
+     ⇒ **基础镜像的 digest 钉法逐处核对**（**每个** `pcs-backend/Dockerfile*` 的 `FROM` 必须钉
+     ⇒ ⇒ ⇒ 且**全部**钉**同一个** digest ⇒ ⇒ ⇒ 且每个 Dockerfile 都**被 compose 用上**）
+     ⇒ ⇒ ⇒ 免得只钉一处 / 两处分叉 / 有镜像没人构建 ⇒ ⇒ ⇒ 缝还留着 · TODO-221
+   - `bash pcs-backend/scripts/check_alert_rules.sh`〔判据=退出码〕〔env=any〕
+   - `cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py`〔判据=退出码〕〔env=backend-venv〕
+     （⚠️ **要用后端 venv 的解释器** —— `app` 只装在那个 venv 里 ⇒ 别的解释器 ⇒ `ModuleNotFoundError`；
+      ⚠️ **跟 CWD 无关**（`app` 是 editable 装进 venv 的）⇒ ⇒ ⇒ 关键在**哪个解释器**；仓根**裸** `uv run` 不行 —— 仓根没有 `pyproject.toml`；
+      ⇒ ⇒ ⇒ 裸字段超基线时它会失败 ⇒ ⇒ ⇒ 逐条读输出是为了看**欠账数**，不是判成败）
+   <!-- GATE-LIST:END -->
+
 4. **前端回归**（先 `npm run dev` 起 vite，端口 5173）：
    - `npm run typecheck` clean（= `tsc --noEmit`）
    - `npm run lint` clean（自带 `--max-warnings 0` 与 `.` 范围，**别用裸 `npx eslint src/` 替代**）

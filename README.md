@@ -57,7 +57,7 @@
 | `postgres` | `postgres:18-alpine` | 5432 | **唯一持久化真相** |
 | `postgres-pgtest` | `postgres:18-alpine` | 5433 | **独立实例**（PG / E2E 车道用）· profile `pg`/`test` |
 | `redis` | `redis:7-alpine` | 6379 | ARQ 队列（**挂卷** ⇒ 队列不随容器重建消失）|
-| `worker` | `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` | —— | ARQ worker（异步报表 + 3 个 cron）|
+| `worker` | `pcs-backend:worker`（自建 · 从**钉了 digest** 的基础镜像派生 + Debian 安全更新）| —— | ARQ worker（异步报表 + 3 个 cron）|
 | `migrate` / `seed` | `pcs-backend:local`（自建）| —— | **一次性任务** · profile `test` · **抢车道锁** |
 | `prometheus` | `prom/prometheus:v3.5.0` | —— | 抓 `/metrics`（**模板渲染**，`PCS_BACKEND_TARGET` 给抓取目标）|
 | `grafana` | `grafana/grafana:12.1.0` | —— | `pcs-overview` 看板（8 面板，**预置**）|

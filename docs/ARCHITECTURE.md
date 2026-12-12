@@ -228,7 +228,7 @@ graph TB
 | `postgres` | `postgres:18-alpine` | 5432 | `pgdata` → `/var/lib/postgresql/data` | — |
 | `postgres-pgtest` | `postgres:18-alpine` | 5433 | `pgtestdata` → `/var/lib/postgresql` | `pg` · `test` |
 | `redis` | `redis:7-alpine` | 6379 | `redisdata` → `/data` | — |
-| `worker` | `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` | — | 源码只读挂载 | — |
+| `worker` | `pcs-backend:worker`（自建 · 基础镜像**钉 digest** + Debian 安全更新）| — | 源码只读挂载 | — |
 | `migrate` | `pcs-backend:local`（自建） | — | — | `test` |
 | `seed` | `pcs-backend:local`（自建） | — | — | `test` |
 | `prometheus` | `prom/prometheus:v3.5.0` | — | `promdata` | — |
