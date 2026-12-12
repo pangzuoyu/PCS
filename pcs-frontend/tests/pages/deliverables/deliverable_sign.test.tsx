@@ -18,7 +18,7 @@
  * 被测的是「我们怎么消费后端的响应与错误」，不是「mock 的行为」⇒ mock
  * 服务端（返回**契约形状**）。
  */
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -259,6 +259,21 @@ const server = setupServer(
     });
   }),
 );
+
+// ⚠️ **项目作用域**（批 A3 · T1-c）—— 页面现在**真值**取项目/工作区 id
+// ⇒ ⇒ ⇒ 拿不到作用域 ⇒ **不发请求** ⇒ ⇒ ⇒ 测试里必须给出作用域。
+vi.mock('../../../src/hooks/useProjectScope', () => ({
+  useProjectScope: () => ({
+    projectId: '00000000-0000-0000-0000-000000000001',
+    workspaceId: '00000000-0000-0000-0000-000000000002',
+    projects: [],
+    workspaces: [],
+    loading: false,
+    error: null,
+    selectProject: vi.fn(),
+    selectWorkspace: vi.fn(),
+  }),
+}));
 
 describe('交付物级签署写面（T8）', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));

@@ -53,7 +53,8 @@ import { projectsApi } from '../../api/projects';
 import { useAuth } from '../../store/auth';
 import { metaApi } from '../../api/meta';
 import { signatureMatricesApi } from '../../api/signatureMatrices';
-import { PROJECT_ID } from '../../constants/env';
+import { useProjectScope } from '../../hooks/useProjectScope';
+import { ScopeNotice } from '../../components/common/ScopeNotice';
 import type { components } from '../../types/api';
 
 /**
@@ -163,8 +164,13 @@ export function DeliverableProgressPage(): JSX.Element {
   const [sequenceName, setSequenceName] = useState<string | null>(null);
   const role = useAuth((s) => s.role);
 
+  // ⚠️ **项目作用域**（批 A3 · T1-c）⇒ ⇒ ⇒ 真 project id（不是占位）
+  const { projectId, error: scopeError } = useProjectScope();
+
   // ⚠️ 门禁数据**各拉一次**（页面级 ⇒ 不是每行一次 ⇒ 无 N+1）。
   useEffect(() => {
+    // ⚠️ **没有作用域 ⇒ 零请求**（不是发占位 id ⇒ 那是生产上的 404）
+    if (!projectId) return;
     let cancelled = false;
     void metaApi
       .stateMachine()
@@ -177,7 +183,7 @@ export function DeliverableProgressPage(): JSX.Element {
         // ⚠️ 拉不到 ⇒ **不禁用**（前端不知道 ⇒ 不猜）⇒ 后端 403 兜底
       });
     void signatureMatricesApi
-      .listProjectBindings(PROJECT_ID)
+      .listProjectBindings(projectId)
       .then((bindings) => {
         if (cancelled) return;
         setBoundMatrixIds(new Set(bindings.map((b) => b.matrix_id)));
@@ -186,7 +192,7 @@ export function DeliverableProgressPage(): JSX.Element {
         // ⚠️ 拉不到 ⇒ 同上（不猜）
       });
     void projectsApi
-      .versionSequence(PROJECT_ID)
+      .versionSequence(projectId)
       .then((cfg) => {
         if (cancelled) return;
         setSequenceName(cfg.sequence_name);
@@ -197,9 +203,11 @@ export function DeliverableProgressPage(): JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [projectId]);
 
   useEffect(() => {
+    // ⚠️ **没有作用域 ⇒ 零请求**（不是发占位 id ⇒ 那是生产上的 404）
+    if (!projectId) return;
     let cancelled = false;
     setLoading(true);
     // ⚠️ 评审 #11：**先清上一次的错** —— 不清的话一次失败后 `listError` 永远
@@ -208,7 +216,7 @@ export function DeliverableProgressPage(): JSX.Element {
     setListError(null);
     void api
       .get<DeliverableList>('/deliverables', {
-        params: { project_id: PROJECT_ID, limit: pageSize, offset: (page - 1) * pageSize },
+        params: { project_id: projectId, limit: pageSize, offset: (page - 1) * pageSize },
       })
       .then((res) => {
         if (cancelled) return;
@@ -230,7 +238,7 @@ export function DeliverableProgressPage(): JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, [page, pageSize, reloadToken]);
+  }, [page, pageSize, reloadToken, projectId]);
 
   // ⚠️ **行展开才拉**（列表加载时**不**预取）⇒ 无 N+1。
   //    ⇒ 每个展开的行**各自**拉一次（互不影响 ⇒ 多行不串）。
@@ -481,6 +489,9 @@ export function DeliverableProgressPage(): JSX.Element {
           </Space>
         }
       />
+      {/* ⚠️ **没有项目作用域 ⇒ 不渲染表格**（列表本身要 project_id ⇒
+          拿不到就**不发**请求，不是发占位 id）。 */}
+      {scopeError && <ScopeNotice error={scopeError} />}
       {/* ⚠️ **列表加载失败 ⇒ 不渲染表格**（渲染空表会被读成「这个项目没有
           交付物」；真相可能是「你没权限」⇒ 403 ≠ 空表，RF-12）。 */}
       {listError && (
@@ -499,7 +510,7 @@ export function DeliverableProgressPage(): JSX.Element {
           </Button>
         </Space>
       )}
-      {!listError && (
+      {!listError && projectId && (
       <Table<Deliverable>
         rowKey="deliverable_id"
         columns={columns}

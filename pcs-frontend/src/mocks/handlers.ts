@@ -729,6 +729,20 @@ const devOnlyMockHandlers = [
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
     return HttpResponse.json(seedWorkspaces);
   }),
+  // ⚠️ **单条工作区**（批 A3 · T1-a）—— 项目自带的 FORMAL 工作区**不在**
+  //    `GET /workspaces` 的结果里（它属于项目，不属于当前用户）⇒ ⇒ ⇒ 前端
+  //    只能按 id 取它的名字/类型 ⇒ ⇒ ⇒ mock 必须有这个端点。
+  http.get("/api/v1/workspaces/:workspace_id", ({ request, params }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const row = seedWorkspaces.find((w) => w.workspace_id === params.workspace_id);
+    if (!row) {
+      return HttpResponse.json(
+        { code: "WORKSPACE_NOT_FOUND", message: `Workspace not found: ${params.workspace_id}` },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json(row);
+  }),
   http.get("/api/v1/checklist/projects/:project_id", ({ request, params }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
     return HttpResponse.json(seedChecklist.filter((c) => c.project_id === params.project_id));

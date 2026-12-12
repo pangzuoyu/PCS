@@ -50,7 +50,7 @@ interface Props {
   /**
    * 项目 id（**必填**）。
    *
-   * ⚠️ 此前是 `projectId = PROJECT_ID` 兜底 ⇒ ⇒ ⇒ 页面**自己猜**项目
+   * ⚠️ 此前是「**占位 project id**」兜底 ⇒ ⇒ ⇒ 页面**自己猜**项目
    * ⇒ ⇒ ⇒ 真后端下 404（TODO-167）⇒ ⇒ ⇒ 现由路由层 `useProjectScope()`
    * 提供**真** id ⇒ ⇒ ⇒ 页面不再兜底。
    */

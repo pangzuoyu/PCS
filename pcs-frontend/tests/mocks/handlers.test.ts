@@ -535,6 +535,7 @@ describe("通知 / 待办 mock 形状 ↔ OpenAPI（TODO-065）", () => {
       "/api/v1/util/heat-exchange-items",
       "/api/v1/vessel/calculate",
       "/api/v1/workspaces",
+      "/api/v1/workspaces/{workspace_id}",
       // P10-H · T3（2026-11-23 · TODO-193）：**14 条欠账已还**
       // ⇒ ⇒ 从「欠账清单」移进**已校验名单**（校验在
       // `tests/mocks/contract_debt_193.test.ts`）⇒ ⇒ 这里只登记「已覆盖」。

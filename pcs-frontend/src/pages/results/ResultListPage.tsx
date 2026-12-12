@@ -24,7 +24,8 @@ import { StateBadge } from '../../components/common/StateBadge';
 import { NumericCell } from '../../components/common/NumericCell';
 import { recordsApi } from '../../api/records';
 import { useEditBaseline, isRowEditable } from '../../hooks/useEditBaseline';
-import { PROJECT_ID } from '../../constants/env';
+import { useProjectScope } from '../../hooks/useProjectScope';
+import { ScopeNotice } from '../../components/common/ScopeNotice';
 import { ResultEditDrawer } from './ResultEditDrawer';
 import { RecordDetailDrawer } from './RecordDetailDrawer';
 import { ChangeNoticeAction } from './ChangeNoticeAction';
@@ -102,6 +103,9 @@ export function ResultListPage({ module }: Props): JSX.Element {
   /** 动作成功后**重拉列表**（状态变了 ⇒ 按钮必须跟着变）。 */
   const [reloadToken, setReloadToken] = useState(0);
 
+  // ⚠️ **项目作用域**（批 A3 · T1-c）⇒ ⇒ ⇒ 真 project id（不是占位）
+  const { projectId, error: scopeError } = useProjectScope();
+
   useEffect(() => {
     let cancelled = false;
     // ⚠️ meta **只拉一次**（页面级）⇒ 行内按钮的角色闸不产生 N+1
@@ -121,6 +125,8 @@ export function ResultListPage({ module }: Props): JSX.Element {
   }, []);
 
   useEffect(() => {
+    // ⚠️ **没有作用域 ⇒ 零请求**（不是发占位 id ⇒ 那是生产上的 404）
+    if (!projectId) return;
     let cancelled = false;
     setLoading(true);
     // ⚠️ 换模块时**先清空**旧行：否则会短暂渲染「上一模块的行 + 本模块的
@@ -128,7 +134,7 @@ export function ResultListPage({ module }: Props): JSX.Element {
     setRecords([]);
     void recordsApi
       .list<ResultRow>(module.base, {
-        project_id: PROJECT_ID,
+        project_id: projectId,
         limit: pageSize,
         offset: (page - 1) * pageSize,
       })
@@ -149,7 +155,7 @@ export function ResultListPage({ module }: Props): JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, [module.base, page, pageSize, reloadToken]);
+  }, [module.base, page, pageSize, reloadToken, projectId]);
 
   /**
    * 变更动作成功后**就地更新**行的 `sign_status`（不重拉列表）。
@@ -239,6 +245,10 @@ export function ResultListPage({ module }: Props): JSX.Element {
   return (
     <div data-testid="result-list-page" data-module={module.recordType}>
       <PageHeader title={module.title} actions={<span />} />
+      {/* ⚠️ **没有项目作用域 ⇒ 不渲染表格**（列表要 project_id ⇒
+          拿不到就**不发**请求，不是发占位 id）。 */}
+      {scopeError && <ScopeNotice error={scopeError} />}
+      {projectId && (
       <Table<ResultRow>
         // ⚠️ 主键取不到时**用整行内容兜底**（不产生重复 key）：
         // 正常路径下每个模块的行都带自己的主键；取不到只可能是「状态里
@@ -261,6 +271,7 @@ export function ResultListPage({ module }: Props): JSX.Element {
           },
         }}
       />
+      )}
       {editing && (
         <ResultEditDrawer
           open

@@ -9,7 +9,7 @@
  *
  * 用 MSW node server (仿 cooling_water.test.tsx) — fetch 真请求 + 断言契约。
  */
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -80,6 +80,21 @@ afterEach(() => {
 afterAll(() => {
   server.close();
 });
+
+// ⚠️ **项目作用域**（批 A3 · T1-c）—— 页面现在**真值**取项目/工作区 id
+// ⇒ ⇒ ⇒ 拿不到作用域 ⇒ **不发请求** ⇒ ⇒ ⇒ 测试里必须给出作用域。
+vi.mock('../../../src/hooks/useProjectScope', () => ({
+  useProjectScope: () => ({
+    projectId: '00000000-0000-0000-0000-000000000001',
+    workspaceId: '00000000-0000-0000-0000-000000000002',
+    projects: [],
+    workspaces: [],
+    loading: false,
+    error: null,
+    selectProject: vi.fn(),
+    selectWorkspace: vi.fn(),
+  }),
+}));
 
 describe('EnergySummaryAggregatePage — T5 综合能耗 (P7 Sprint 2 frontend)', () => {
   it('渲染 PageHeader + 触发聚合表单 (业务年度 + 电当量值)', () => {

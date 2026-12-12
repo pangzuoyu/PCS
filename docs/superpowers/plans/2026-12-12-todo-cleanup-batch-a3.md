@@ -1,6 +1,11 @@
 # 批 A3 —— 三条「例外 / 占位」清零（含未解决 1-6 **全部**本批解决）
 
-> 前置：批 A2 段二（`272186e0` · 未 push）已闭。本计划**待批准**，**未开工**。
+> 前置：批 A2 段二（`272186e0` · 未 push）已闭。
+>
+> **进度（2026-12-12）**：
+> - **A3-1（T1 · 前端占位清零 + workspace 选择器）—— ✅ 已落地 · QA 闸门跑完**
+> - **A3-2（T2 · schemas 下沉 + enums 全量迁移 + 7 层守卫）—— ⏳ 未开工**
+> - **A3-3（T3 + T4 · core 清零 + task_names + 行为回归）—— ⏳ 未开工**
 
 ## Context（实测 · 2026-12-12）
 
@@ -29,6 +34,34 @@
 ---
 
 ## T1 · 前端：占位 id 清零 + workspace 选择器（闭 `TODO-167` · 解决 1 · 2）
+
+> ✅ **A3-1 已落地（2026-12-12）** ⇒ 实测口径与计划**有出入**，以下以实测为准：
+>
+> | 项 | 计划估 | **实测** |
+> |---|---|---|
+> | 页面文件 | 9 文件 / 30 处 | **12 文件**（含 `routeWrappers.tsx` 3 处 · A2 段二遗留）|
+> | `src/pages` 裸 `PROJECT_ID` | 30 | **0**（清零）|
+> | `src/mocks` | 不在范围 | **36 裸**（各文件本地常量）⇒ 确认**不在范围** |
+> | `src/constants/env.ts` | — | **4 裸**（`PLACEHOLDER_PROJECT_ID` **零消费者** ⇒ 改名仅文档收益）|
+>
+> **契约变更**：`ProjectOut.workspace_id`（uuid · **required**）⇒ 后端 `_to_out()` 返它
+> ⇒ 基线已滚 + 前端类型已重生成（`gate_08_openapi_contract.sh` exit 0）。
+>
+> **落地形状**：
+> - 12 个页面文件全部改走 `useProjectScope()` ⇒ **拿不到作用域 ⇒ 零请求** + `<ScopeNotice>`；
+> - `workspace_id` **不再借 `project_id`**（旧 `workspace_id || projId` 废止）⇒ 缺作用域 ⇒ **硬阻断**；
+> - **提交时读**作用域值（不是 mount 时定格）⇒ 切换即时生效；
+> - 顶栏第二个 `Select`（`data-testid="workspace-selector"`）⇒ 候选 = 项目自带 FORMAL
+>   ∪ 我自己拥有且挂该项目下的工作区 ⇒ **别人的 PERSONAL/TEMPORARY 刻意不给**
+>   ⇒ **无候选 ⇒ 不渲染**；
+> - SPEC **V2.25 → V2.26**（§3.2 候选口径 + §12.4 修订行）。
+>
+> **棘轮**（`pcs-frontend/tests/pages/projectScopeRatchet.test.tsx` · 7 例）：
+> ① 静态 `src/pages/**` 裸 `PROJECT_ID` = **0** ② 动态「无作用域 ⇒ 零请求」
+> ③ 提交体是真值 ④ **切换 ⇒ `workspace_id` 跟着变** ⑤ 冷页（冷却水子表）同样零请求。
+>
+> **变异自证**（`/tmp` 副本 · 仓库零改动）：把 HEAT 页改回占位 id
+> ⇒ **5 例红 / 2 例过**（静态棘轮 + 3 条动态断言同时红）⇒ ⇒ ⇒ 棘轮**真的会响**。
 
 **范围** = 9 页面文件 / 30 处（`src/mocks/` 不在内）：
 

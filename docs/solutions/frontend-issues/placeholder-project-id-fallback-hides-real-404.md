@@ -96,3 +96,60 @@ transform(code, id) {
 > **占位值 = 假绿的温床**。任何「拿不到真值就用一个常量顶上」的地方，
 > 都要问一句：**这个常量在测试里会不会命中 mock？**
 > 会 ⇒ ⇒ ⇒ 这条路径在生产上就是 404，而测试**永远不会告诉你**。
+
+## 六、延伸（批 A3-1 · T1-c · 2026-12-12）
+
+上面处置的是**三个路由**；本批把**整个 `src/pages/`** 清零 ⇒ ⇒ ⇒
+**12 个页面文件**（含 A2 段二遗留的 `routeWrappers.tsx` 3 处）。
+
+⇒ ⇒ ⇒ 落地时暴露了**三条**新的坑：
+
+### ① 拿不到作用域 ≠ 发占位 ⇒ ⇒ ⇒ 是「**零请求**」
+
+页面自取数的写法统一成：
+
+```tsx
+const { projectId, workspaceId, error: scopeError } = useProjectScope();
+
+useEffect(() => {
+  if (!projectId) return;     // ⚠️ 拿不到 ⇒ **不发**（不是发占位）
+  streamApi.listByProject(projectId).then(...);
+}, [projectId]);                // ⚠️ 依赖是真值 ⇒ 换项目自动重取
+
+if (scopeError || !projectId) {
+  return <><PageHeader ... /><ScopeNotice error={scopeError} /></>;
+}
+```
+
+⚠️ **依赖数组里放真值**（不是 `[]`）⇒ ⇒ ⇒ 换项目会重取。
+
+### ② `workspace_id` **不得借 `project_id`**
+
+旧写法 `project_id || PROJECT_ID` / `workspace_id || projId` 很常见 ⇒ ⇒ ⇒
+**两个不同语义的 id 被绑在一起** ⇒ ⇒ ⇒ 请求体里的 `workspace_id`
+其实是 project id ⇒ ⇒ ⇒ 后端 `resolve_workspace_project` 反查不到 ⇒ ⇒ ⇒ 404。
+
+⇒ ⇒ ⇒ 本批改成 `??`（只取作用域真值）⇒ ⇒ ⇒ **缺作用域 ⇒ 硬阻断**（不发请求）。
+
+### ③ 「切换即生效」= **提交时读**，不是 mount 时定格
+
+```tsx
+// ❌ mount 时定格
+const [ws] = useState(() => scopeWorkspaceId);
+
+// ✅ 提交时读当前值
+const { workspaceId } = useProjectScope();
+await api.import({ project_id: projectId, workspace_id: workspaceId });
+```
+
+⚠️ 页面在 **mount** 时把 workspace 抄进 `useState` ⇒ ⇒ ⇒ 顶栏切换后
+**提交体还是旧 workspace** ⇒ ⇒ ⇒ 用户以为切换没生效。
+
+⇒ ⇒ ⇒ 棘轮里必须有一条**「切换 ⇒ 下一次提交体的 `workspace_id` 跟着变」**
+（`tests/pages/projectScopeRatchet.test.tsx`）⇒ ⇒ ⇒ 否则这条债**测不出来**。
+
+### ④ 静态棘轮的**口径**
+
+扫 `src/pages/**` 里**裸** `PROJECT_ID` 出现次数 = 0 ⇒ ⇒ ⇒ **必须排除**
+`PLACEHOLDER_` / `MOCK_` / `VITE_` 前缀 ⇒ ⇒ ⇒ 否则 mock 自己的本地常量
+（`src/mocks/seed/*.ts`）会**假红** ⇒ ⇒ ⇒ 棘轮第一次跑就被人注释掉 ⇒ ⇒ ⇒ 失效。

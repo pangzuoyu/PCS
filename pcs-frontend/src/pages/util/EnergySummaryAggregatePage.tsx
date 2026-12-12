@@ -35,7 +35,8 @@ import {
 import { PageHeader } from '../../components/common/PageHeader';
 import { utilApi } from '../../api/util';
 import type { components } from '../../types/api';
-import { PROJECT_ID } from '../../constants/env';
+import { useProjectScope } from '../../hooks/useProjectScope';
+import { ScopeNotice } from '../../components/common/ScopeNotice';
 import type { StrictColumns } from '../../types/strictColumns';
 
 type UtilEnergySummaryAggregateRequest =
@@ -113,8 +114,15 @@ export function EnergySummaryAggregatePage({
   workspace_id,
   project_id,
 }: Props): JSX.Element {
-  const projId = project_id || PROJECT_ID;
-  const wsId = workspace_id || projId;
+  // ⚠️ **项目 / 工作区作用域**（批 A3 · T1-c）⇒ ⇒ ⇒ 真值，不是占位 id
+  const {
+    projectId: scopeProjectId,
+    workspaceId: scopeWorkspaceId,
+    error: scopeError,
+  } = useProjectScope();
+  const projId = project_id ?? scopeProjectId;
+  // ⚠️ **工作区**不再拿 project id 顶上（那正是「同源占位」的债）
+  const wsId = workspace_id ?? scopeWorkspaceId;
   const [form] = Form.useForm();
   const [result, setResult] = useState<UtilEnergySummaryResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -125,6 +133,11 @@ export function EnergySummaryAggregatePage({
   ): Promise<void> => {
     setErrorMsg(null);
     setResult(null);
+    // ⚠️ **没有作用域 ⇒ 不发请求**（发占位 id ⇒ 生产上必 404 / MISMATCH）
+    if (!projId || !wsId) {
+      setErrorMsg('没有可用的项目/工作区作用域，无法聚合');
+      return;
+    }
     const business_year = coerceNum(values.business_year, 2026);
     const electricity_value_type =
       String(values.electricity_value_type ?? 'EQUIVALENT');
@@ -203,6 +216,10 @@ export function EnergySummaryAggregatePage({
         message="R1 §7 分类聚合 (3 类 dict): steam_by_pressure_level (9 档) + fuel_gas_by_source (3 类) + water_by_type (9 类, 待 P7-6B 冷却水子表落地). 总能耗 MJ / 折标油 / 折标煤 / 容差 ≤2% per P7-OPEN-009 §6."
         style={{ marginBottom: 16 }}
       />
+
+      {/* ⚠️ **没有项目作用域 ⇒ 聚合按钮点不动**（body 要 project_id +
+          workspace_id ⇒ 拿不到就**不发**请求，不是发占位 id）。 */}
+      {scopeError && <ScopeNotice error={scopeError} />}
 
       {errorMsg && (
         <Alert

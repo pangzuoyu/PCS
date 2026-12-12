@@ -45,7 +45,7 @@ import {
   type MatrixStepInput,
   type SignatureMatrix,
 } from '../../api/signatureMatrices';
-import { PROJECT_ID } from '../../constants/env';
+import { useProjectScope } from '../../hooks/useProjectScope';
 
 /** 可担任签署步骤的角色（= 后端 `sign_role` 是**全局角色**）。 */
 const SIGN_ROLES = [
@@ -94,6 +94,9 @@ export function SignatureMatrixPage(): JSX.Element {
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm<MatrixFormValue>();
   const [bindForm] = Form.useForm<{ module: string; matrix_id: string }>();
+
+  // ⚠️ **项目作用域**（批 A3 · T1-c）⇒ 绑定/解绑要真 project id（不是占位）
+  const { projectId } = useProjectScope();
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -170,8 +173,13 @@ export function SignatureMatrixPage(): JSX.Element {
   async function bind(): Promise<void> {
     const values = await bindForm.validateFields();
     setError(null);
+    // ⚠️ **没有作用域 ⇒ 不发请求**（发占位 id ⇒ 生产上必 404）
+    if (!projectId) {
+      setError('没有可用的项目作用域，无法绑定');
+      return;
+    }
     try {
-      await signatureMatricesApi.bind(PROJECT_ID, values);
+      await signatureMatricesApi.bind(projectId, values);
       await reload();
     } catch (err) {
       const env = extractPcsError(err);
@@ -181,8 +189,12 @@ export function SignatureMatrixPage(): JSX.Element {
 
   async function unbind(module: string): Promise<void> {
     setError(null);
+    if (!projectId) {
+      setError('没有可用的项目作用域，无法解绑');
+      return;
+    }
     try {
-      await signatureMatricesApi.unbind(PROJECT_ID, module);
+      await signatureMatricesApi.unbind(projectId, module);
       await reload();
     } catch (err) {
       const env = extractPcsError(err);

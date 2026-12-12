@@ -39365,6 +39365,12 @@
           },
           "status": {
             "$ref": "#/components/schemas/ProjectStatus"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspace Id",
+            "description": "项目自带的正式工作区 id（projects.workspace_id · FORMAL）"
           }
         },
         "type": "object",
@@ -39376,7 +39382,8 @@
           "product_category",
           "electricity_value_type",
           "unit_system",
-          "status"
+          "status",
+          "workspace_id"
         ],
         "title": "ProjectOut",
         "description": "项目只读响应 (product_category 视角的最小字段集)."

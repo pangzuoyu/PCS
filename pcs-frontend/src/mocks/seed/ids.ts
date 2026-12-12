@@ -52,6 +52,15 @@ export const ASSET_STD = '00000000-0000-0000-0000-000000000015';
  */
 export const WORKSPACE_ID = '00000000-0000-0000-0000-000000000002';
 
+/**
+ * **项目 0002 自带的 FORMAL 工作区**（批 A3 · T1-a）。
+ *
+ * ⚠️ `ProjectOut.workspace_id` 是**必填** ⇒ ⇒ ⇒ 两个 seed 项目都得有
+ * ⇒ ⇒ ⇒ 项目 0001 用既有的 `WORKSPACE_ID`（= 0002）⇒ 项目 0002 用这个
+ * （= 0003 ⇒ 与前两者**不重号**）。
+ */
+export const WORKSPACE_ID_P2 = '00000000-0000-0000-0000-000000000003';
+
 /** 未占用的 FORMAL 工作区（模板向导用 —— 已挂项目的 FORMAL 必 409）。 */
 export const WS_FORMAL_FREE = '00000000-0000-0000-0000-0000000000f1';
 /** PERSONAL 工作区。 */

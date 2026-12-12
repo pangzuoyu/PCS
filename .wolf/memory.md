@@ -6310,3 +6310,49 @@
 | 06:30 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-a2.md | expanded (+34 lines) | ~436 |
 | 06:30 | Edited docs/superpowers/plans/2026-12-11-todo-cleanup-batch-a2.md | 5→9 lines | ~141 |
 | 06:30 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a2-seg2.md | — | ~1608 |
+| 08:20 | Created docs/superpowers/plans/2026-12-12-todo-cleanup-batch-a3.md | — | ~2042 |
+| 08:30 | Created docs/superpowers/plans/2026-12-12-todo-cleanup-batch-a3.md | — | ~2752 |
+| 08:32 | Created docs/superpowers/plans/2026-12-12-todo-cleanup-batch-a3.md | — | ~3128 |
+| 08:42 | Edited pcs-backend/app/schemas/project.py | expanded (+12 lines) | ~174 |
+| 08:42 | Edited pcs-backend/app/api/v1/projects.py | 3→4 lines | ~34 |
+| 08:43 | Edited pcs-backend/tests/api/v1/test_project_creation.py | modified test_project_out_exposes_workspace_id() | ~300 |
+| 08:44 | Edited pcs-frontend/src/store/projectScope.ts | expanded (+32 lines) | ~523 |
+| 08:44 | Edited pcs-frontend/src/store/projectScope.ts | added optional chaining | ~1098 |
+| 08:45 | Edited pcs-frontend/src/store/projectScope.ts | expanded (+21 lines) | ~163 |
+| 08:45 | Edited pcs-frontend/src/store/projectScope.ts | added 2 condition(s) | ~1019 |
+| 08:45 | Created pcs-frontend/src/hooks/useProjectScope.ts | — | ~745 |
+| 08:45 | Created pcs-frontend/src/components/common/ProjectSelector.tsx | — | ~1000 |
+| 08:46 | Created pcs-frontend/src/components/common/ScopeNotice.tsx | — | ~228 |
+| 08:46 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | 3→3 lines | ~33 |
+| 08:46 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | added 2 import(s) | ~65 |
+| 08:46 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | 4→3 lines | ~50 |
+| 08:46 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | CSS: error | ~353 |
+| 08:46 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | added 1 condition(s) | ~364 |
+| 08:47 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | added 1 condition(s) | ~103 |
+| 08:47 | Edited pcs-frontend/src/pages/vessel/VesselComputePage.tsx | added 1 import(s) | ~64 |
+| 08:47 | Edited pcs-frontend/src/pages/vessel/VesselComputePage.tsx | CSS: error | ~139 |
+| 08:47 | Edited pcs-frontend/src/pages/vessel/VesselComputePage.tsx | 4→4 lines | ~24 |
+| 08:47 | Edited pcs-frontend/src/pages/vessel/VesselComputePage.tsx | added 1 condition(s) | ~113 |
+| 08:48 | Edited pcs-frontend/src/pages/sep_equip/SepEquipComputePage.tsx | added 1 condition(s) | ~119 |
+| 08:48 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | inline fix | ~22 |
+| 08:48 | Edited pcs-frontend/src/pages/deliverables/DeliverableProgressPage.tsx | 2→5 lines | ~58 |
+| 08:48 | Edited pcs-frontend/src/pages/results/ResultListPage.tsx | CSS: error | ~61 |
+| 08:49 | Edited pcs-frontend/src/pages/results/ResultListPage.tsx | 4→8 lines | ~96 |
+| 08:49 | Edited pcs-frontend/src/pages/results/ResultListPage.tsx | 6→7 lines | ~37 |
+| 08:49 | Edited pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx | 7→11 lines | ~128 |
+| 08:49 | Edited pcs-frontend/src/pages/util/CoolingWaterPage.tsx | added 1 condition(s) | ~63 |
+| 08:49 | Edited pcs-frontend/src/pages/util/CoolingWaterPage.tsx | 7→11 lines | ~110 |
+| 08:55 | Created pcs-frontend/tests/components/common/workspaceSelector.test.tsx | — | ~1787 |
+| 08:55 | Created pcs-frontend/tests/pages/projectScopeRatchet.test.tsx | — | ~2079 |
+| 08:59 | Edited TODOS.md | inline fix | ~41 |
+| 08:59 | Edited TODOS.md | expanded (+30 lines) | ~407 |
+| 09:04 | Edited docs/superpowers/plans/2026-12-12-todo-cleanup-batch-a3.md | 3→8 lines | ~76 |
+| 09:05 | Edited docs/superpowers/plans/2026-12-12-todo-cleanup-batch-a3.md | expanded (+28 lines) | ~342 |
+| 09:05 | Edited docs/solutions/frontend-issues/placeholder-project-id-fallback-hides-real-404.md | added 2 condition(s) | ~446 |
+| 09:08 | Edited docs/PCS-UI-SPEC.md | inline fix | ~43 |
+| 09:08 | Edited pcs-frontend/src/hooks/useProjectScope.ts | 6→8 lines | ~96 |
+| 09:08 | Edited pcs-frontend/src/hooks/useProjectScope.ts | 4→4 lines | ~62 |
+| 09:08 | Edited pcs-frontend/src/hooks/useProjectScope.ts | 3→3 lines | ~41 |
+| 09:15 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg1.md | — | ~1870 |
+| 09:18 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg1.md | inline fix | ~29 |
+| 09:18 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg1.md | expanded (+9 lines) | ~90 |
