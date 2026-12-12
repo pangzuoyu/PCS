@@ -1,7 +1,7 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-12（第 **112** 轮 ·
-> **批 A4** = `TODO-285` 闭合（`CLAUDE.md` 闸门清单路径订正 + **同源守卫**）· **本地未 push**）
+> Read this FIRST when starting a session. Last updated: 2026-12-12（第 **113** 轮 ·
+> **批 A5** = `bug-2363`（`CLAUDE.md` 闸门清单的**说法** ⇒ 从脚本源码**派生** + 新守卫）· **本地未 push**）
 > ⇒ ⇒ ⇒ 台账 **还开 51 条** · **已关闭 209 条**
 > ⇒ ⇒ ⇒ ⚠️ **本地 commit 未 push**（`origin/main` = `3a7e7e60`）⇒ ⇒ ⇒ push 需另行授权
 > ⇒ ⇒ ⇒ 本文件 ~2k token；**规则类知识在 `.wolf/cerebrum.md`**（按主题查，别通读）。
@@ -20,9 +20,31 @@
 4. ⭕ **上线前置 3 项未达成（交人）**：TODO-224 周期性备份 · TODO-225 告警静默/升级路径 · TODO-226 应急联系人
 5. ⭕ **`TODO-286`** —— RBAC 审计 / 限流现居 **api 层** ⇒ 若日后 **worker** 也要写
    ⇒ ⇒ ⇒ 不能 import `api`（层规则）⇒ ⇒ ⇒ 那时**下沉到 `services`**（不是 core ⇒ core 不做 I/O）
-6. ⭕ ⚠️ **本批新登记的边界**（`bug-2363`）：**「文件存在」守卫管不了「在哪个目录跑 / 退出码能不能信」**
-   ⇒ ⇒ ⇒ 闸门清单里凡有「依赖 CWD」或「退出码恒 0」的脚本 ⇒ ⇒ ⇒ 只能靠**就地标注** +
-   批末**逐条跑 + 逐条列名**（QA 报告口径）⇒ ⇒ ⇒ 尚未机械化
+6. ✅ **`bug-2363` 已在批 A5 闭合** ⇒ ⇒ ⇒ 「在哪个目录跑 / 退出码能不能信」**已机械化**
+   ⇒ ⇒ ⇒ 新守卫 `scripts/check_claude_md_gate_semantics.py`（**从脚本源码派生** `has_nonzero_exit`
+   + `needs_backend_venv`）⇒ ⇒ ⇒ ⚠️ **残余边界**：免责措辞是**手写短语表** ⇒ 换个说法可能漏
+   ⇒ ⇒ ⇒ ⇒ 仍要靠批末**逐条读输出**兜底
+
+---
+
+## ✅ Done（第 113 轮 · 批 A5 · 2026-12-12 · **本地未 push**）
+
+| 任务 | 落地 |
+|---|---|
+| **A5-① 取证** | `bug-2363` 的**两条登记前提都被实测推翻**：① 「退出码恒 0」—— **假的**（`check_openapi_payload_coverage.py` 自 `773800a9` 起就有 `return 1`；把 `BASELINE_BARE_FIELDS` 改成 0 ⇒ `FAIL: 裸载荷字段从 0 涨到 71` ⇒ **EXIT=1**）；② 「必须在 `pcs-backend/` 下跑（因 `import app`）」—— **假的**（`app` 是 **editable 装进后端 venv** 的 ⇒ **CWD 无关** ⇒ 真约束是「**用哪个解释器**」）⇒ ⇒ ⇒ ⇒ 病根实为「**说法也是手写的**」⇒ ⇒ ⇒ 批 A4 **在自己批次里就漂了一次** |
+| **A5-② 语义守卫** | 新脚本 **`scripts/check_claude_md_gate_semantics.py`**（**仓根**）⇒ ⇒ ⇒ **从脚本自己的源码派生**两条事实（`has_nonzero_exit` = Python AST + Shell 正则 · `needs_backend_venv` = import `app` / 调 `python` 却没自给自足）⇒ ⇒ ⇒ 三条规则 **R1a / R1b / R2**（双向 ⇒ 「说不可信但脚本能失败」与「脚本退不出非零但文档当 exit 0 = 通过」**都咬住**）⇒ ⇒ ⇒ ⚠️ **空跑 = 假绿** ⇒ 抽到 0 条判失败 ⇒ ⇒ ⇒ 挂进 `scripts/check_docs_complete.sh` 第 **⑧** 段 |
+| **A5-③ 守卫** | `pcs-backend/tests/scripts/test_check_claude_md_gate_semantics.py` **20 例**（**假仓库树** · 三个脚本**刻意复刻三种形状**：`return 1` + `import app` / 恒 0 / `set -e`）⇒ ⇒ ⇒ **变异自证 3 处**（改松「退出码可信」/ 改瞎「免责措辞」/ 改瞎「要后端 venv」⇒ 各打红）⇒ ⇒ ⇒ ⚠️ **运行时插件变异**（进程内改 `Path.read_text` ⇒ 往**真** `CLAUDE.md` 注入「**退出码恒 0**」⇒ **实测打红** · 仓库零改动）|
+| **A5-④ 订正** | `CLAUDE.md` 闸门清单：载荷覆盖脚本那条的**错误标注改掉**（「退出码是判据（裸字段 > 基线 ⇒ exit 1）」+「跟 CWD 无关」）⇒ ⇒ ⇒ `TODOS.md` `TODO-285` 闭条目同步订正（台账 exit 0 · 计数不变）⇒ ⇒ ⇒ `docs/solutions/workflow-patterns/gate-list-paths-must-be-machine-checked.md` 同族第三处订正 ⇒ ⇒ ⇒ 新解法文档 `gate-list-semantics-must-be-derived-from-source.md` ⇒ ⇒ ⇒ buglog `bug-2363` **整条重写** + `bug-2355` ② 订正 |
+| **A5-批末闸门** | 见 QA 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a5.md`（本地 · `.gstack/` 已 gitignore）|
+
+**更早**：第 112 轮批 A4 = `TODO-285` 闭合（闸门清单**路径**订正 + 存在性守卫）· 第 111 轮批 A3-3 = `core` 零向上依赖 · 第 110 轮批 A3-2 = schemas 下沉 + 七层守卫 ·
+第 109 轮批 A3-1 = 前端项目作用域收口 · 第 108 轮批 A2 段二 = 分层守卫加 `db` 层 ·
+第 107 轮批 A2 段一 · 第 106 轮批 T1 · 第 105 轮批 S2m · 第 104 轮批 S2l · 第 103 轮批 S2k ·
+第 102 轮批 S2j · 第 101 轮批 S2i · 第 100 轮批 S2h · 第 99 轮批 S2g · 第 98 轮批 S2f ·
+第 97 轮批 S2e · 第 96 轮批 S2d · 第 95 轮批 S2c · 第 94 轮批 S2b · 第 93 批 S2 · 第 92 批 S1 ·
+第 91 批 R · 第 90 批 Q · 第 89 批 P · 第 88 批 O · 第 87 批 N · 第 86 批 M ·
+第 85 批 L · 第 84 批 K · 第 83 批 J · 第 82 批 I · 第 81 批 H · 第 80 批 G · 第 79 批 F ·
+第 78 批 E · 第 77 批 D · 第 76 批 C · 第 75 批 B · 批 A = **014**。
 
 ---
 
@@ -30,7 +52,7 @@
 
 | 任务 | 落地 |
 |---|---|
-| **A4-① 改文档** | `CLAUDE.md` 闸门清单：两条 SAST / 镜像扫描路径 ⇒ **仓根** `scripts/check_sast.py` · `scripts/scan_image_vulns.py`（**就地标注**「⚠️ **仓根** `scripts/`」）⇒ ⇒ ⇒ ⚠️ **同族第三处**（路径对 · **写法错**）：`check_openapi_payload_coverage.py` ⇒ 改成 `cd pcs-backend && uv run python …`（它 `import app` ⇒ 依赖 CWD）+ 标注「**退出码恒 0** ⇒ **逐条读输出**」|
+| **A4-① 改文档** | `CLAUDE.md` 闸门清单：两条 SAST / 镜像扫描路径 ⇒ **仓根** `scripts/check_sast.py` · `scripts/scan_image_vulns.py`（**就地标注**「⚠️ **仓根** `scripts/`」）⇒ ⇒ ⇒ ⚠️ **同族第三处**（路径对 · **写法错**）：`check_openapi_payload_coverage.py` ⇒ 改成 `cd pcs-backend && uv run python …`（它 `import app` ⇒ 依赖 CWD）+ 标注「**退出码恒 0** ⇒ **逐条读输出**」（⚠️ **这句已被批 A5 实测推翻并订正**）|
 | **A4-② 同源守卫** | 新脚本 **`scripts/check_claude_md_gate_paths.py`**（**仓根**）⇒ ⇒ ⇒ **从 `CLAUDE.md` 里抽路径**（不另维护清单 ⇒ 否则「两份真相源」）⇒ ⇒ ⇒ 每条**必须解析到真实文件**（两种口径都认：仓根相对 / `cd pcs-backend &&` 相对）⇒ ⇒ ⇒ ⚠️ **抽到 0 条 ⇒ 判失败**（空跑 = 假绿）⇒ ⇒ ⇒ 挂进 `scripts/check_docs_complete.sh` 第 **⑦** 段 |
 | **A4-③ 守卫** | `pcs-backend/tests/scripts/test_check_claude_md_gate_paths.py` **11 例**（含**假仓库树** · 布局**刻意复刻真实 bug 形状**：文件只在仓根 ⇒ 「写 `pcs-backend/scripts/…`」= 错写法）⇒ ⇒ ⇒ **变异自证 2 处**（改松「必须解析到真实文件」/ 改松「空跑判失败」⇒ 各打红）⇒ ⇒ ⇒ ⚠️ **运行时插件变异**（进程内改 `Path.read_text` ⇒ 往**真** `CLAUDE.md` 注入错路径 ⇒ **2 例实测打红** · 仓库零改动）|
 | **A4-④ 台账** | `TODO-285` **闭**（开 **51** / 闭 **209** / 归档正文 **185**）⇒ ⇒ ⇒ 正文搬进 `docs/archives/TODOS-closed.md` ⇒ ⇒ ⇒ `scripts/check_todo_ledger.py` exit 0 · `scripts/check_docs_complete.sh` exit 0（**含新第 ⑦ 段**）|
@@ -51,8 +73,10 @@
 ## Context
 
 - 分支 `main` · 上游 `origin/main` = **`3a7e7e60`**（批 A3-3 及以前已 push）⇒ ⇒ ⇒ 本批（A4）**未 push**。
-- ⚠️ `uv run pytest` **必须在 `pcs-backend/` 下跑**；`check_openapi_payload_coverage.py` 同理（它 `import app`）
-  ⇒ ⚠️ 那个脚本**退出码恒 0** ⇒ 别用退出码判它成功；**`check_sast.py` / `scan_image_vulns.py` 在仓库根 `scripts/`**
+- ⚠️ `uv run pytest` **必须在 `pcs-backend/` 下跑**；`check_openapi_payload_coverage.py` 要用**后端 venv 的解释器**
+  （`app` 是 editable 装进那个 venv 的 ⇒ **CWD 无关** ⇒ 仓根用 `pcs-backend/.venv/bin/python` 跑也行）
+  ⇒ ⚠️ 那个脚本的**退出码是判据**（源码有 `return 1` ⇒ 裸字段 > 基线 ⇒ exit 1）⇒ **别信旧文档里「退出码恒 0」那句**
+  （那已被实测推翻 · 批 A5 订正）；**`check_sast.py` / `scan_image_vulns.py` 在仓库根 `scripts/`**
   （**已订正** ⇒ `CLAUDE.md` 现在写对了 ⇒ 且有守卫盯着）；`check_migration_idempotency.py` 在 **`pcs-backend/scripts/`**；
   **`alembic` 走 `uv run python`**。
 - ⚠️ **后台跑测试要 `dangerouslyDisableSandbox: true`** ⇒ 否则**进程被沙箱杀掉**（输出 0 字节、看着像没跑）。

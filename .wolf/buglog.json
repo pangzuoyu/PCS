@@ -9715,7 +9715,7 @@
       "error_message": "照 `CLAUDE.md`「Per-Batch QA Gate」段抄命令跑闸门 ⇒ ⇒ ⇒ `python3 pcs-backend/scripts/check_sast.py` 报 `can't open file` ⇒ ⇒ ⇒ **闸门看起来「跑了」**（脚本根本没启动 ⇒ 什么都没查）⇒ ⇒ ⇒ **假绿**",
       "file": "CLAUDE.md",
       "root_cause": "`CLAUDE.md` 写的两个闸门路径 `pcs-backend/scripts/check_sast.py` / `pcs-backend/scripts/scan_image_vulns.py` **不存在** ⇒ ⇒ ⇒ 真实位置是**仓根** `scripts/check_sast.py` / `scripts/scan_image_vulns.py` ⇒ ⇒ ⇒ 而清单是**手抄**的（不是从仓库里读出来的）⇒ ⇒ ⇒ 手抄就会漂 ⇒ ⇒ ⇒ 且「脚本没启动」与「脚本跑绿」在终端上**长得不一样**（前者有报错）⇒ ⇒ ⇒ 但如果调用方**不检查退出码 / 不看 stderr**，就与「跑了但没发现问题」无法区分",
-      "fix": "✅ **已修**（2026-12-12 · 批 A4 · TODO-285 闭合）⇒ ⇒ ⇒ ① **改文档**：`CLAUDE.md` 两条路径改成**仓根** `scripts/check_sast.py` / `scripts/scan_image_vulns.py`（并就地标注「⚠️ **仓根** `scripts/`」）⇒ ⇒ ⇒ ② ⚠️ **同族第三处**（路径对 · **写法错**）：`check_openapi_payload_coverage.py` 必须 `cd pcs-backend && uv run python` 跑（它 `import app`）且**退出码恒 0** ⇒ ⇒ ⇒ 一并改并标注 ⇒ ⇒ ⇒ ③ ⚠️ **同源问题**：新守卫 `scripts/check_claude_md_gate_paths.py`（**从 `CLAUDE.md` 里抽路径** ⇒ 不另维护清单 ⇒ 每条**必须解析到真实文件** ⇒ 两种口径都认 ⇒ **抽到 0 条判失败** ⇒ 挂进 `scripts/check_docs_complete.sh` 第 ⑦ 段）⇒ ⇒ ⇒ 守卫 11 例 + 变异自证 2 处 + 运行时插件变异（真 `CLAUDE.md` 注入错路径 ⇒ 2 例实测打红）⇒ ⇒ ⇒ 解法文档 `docs/solutions/workflow-patterns/gate-list-paths-must-be-machine-checked.md`",
+      "fix": "✅ **已修**（2026-12-12 · 批 A4 · TODO-285 闭合）⇒ ⇒ ⇒ ① **改文档**：`CLAUDE.md` 两条路径改成**仓根** `scripts/check_sast.py` / `scripts/scan_image_vulns.py`（并就地标注「⚠️ **仓根** `scripts/`」）⇒ ⇒ ⇒ ② ⚠️ **同族第三处**（路径对 · **写法错**）：`check_openapi_payload_coverage.py` 必须**用后端 venv 的解释器**跑（它 `import app`）⇒ ⇒ ⇒ ⚠️ **不是「必须在 `pcs-backend/` 下跑」**（`app` 是 **editable 装进后端 venv** 的 ⇒ **CWD 无关**）⇒ ⇒ ⇒ 且它的**退出码一直是判据**（源码里有 `return 1`）⇒ ⇒ ⇒ ⇒ 批 A4 曾把这一处标成「退出码恒 0」⇒ ⇒ ⇒ **那处标注是错的**⇒ ⇒ ⇒ 已在批 A5 订正 ⇒ ⇒ ⇒ ③ ⚠️ **同源问题**：新守卫 `scripts/check_claude_md_gate_paths.py`（**从 `CLAUDE.md` 里抽路径** ⇒ 不另维护清单 ⇒ 每条**必须解析到真实文件** ⇒ 两种口径都认 ⇒ **抽到 0 条判失败** ⇒ 挂进 `scripts/check_docs_complete.sh` 第 ⑦ 段）⇒ ⇒ ⇒ 守卫 11 例 + 变异自证 2 处 + 运行时插件变异（真 `CLAUDE.md` 注入错路径 ⇒ 2 例实测打红）⇒ ⇒ ⇒ 解法文档 `docs/solutions/workflow-patterns/gate-list-paths-must-be-machine-checked.md`",
       "fix_commit": "95537c01",
       "tags": [
         "TODO-285",
@@ -9724,7 +9724,8 @@
         "false-green",
         "gate",
         "guard",
-        "sast"
+        "sast",
+        "batch-a5"
       ]
     },
     {
@@ -9848,17 +9849,18 @@
     {
       "id": "bug-2363",
       "timestamp": "2026-12-12T14:30:00+08:00",
-      "error_message": "照 `CLAUDE.md` 闸门清单跑 `pcs-backend/scripts/check_openapi_payload_coverage.py` ⇒ ⇒ ⇒ **路径存在**（所以「存在性」检查抓不到它）⇒ ⇒ ⇒ 但它 `import app` ⇒ ⇒ ⇒ **必须在 `pcs-backend/` 下跑** ⇒ ⇒ ⇒ 照抄 ⇒ ⇒ ⇒ 要么 `ModuleNotFoundError` ⇒ ⇒ ⇒ 要么（在能 import 的环境里）**退出码恒 0** ⇒ ⇒ ⇒ ⇒ 「退出码 0 = 通过」的**假绿**",
+      "error_message": "`CLAUDE.md` 的闸门清单里对脚本的**说法**（怎么跑 · 退出码能不能信）是**手写的散文**⇒ ⇒ ⇒ 手写就会漂 ⇒ ⇒ ⇒ ⇒ **批 A4 在自己的批次里就漂了一次**⇒ ⇒ ⇒ ⇒ 「路径存在性」守卫结构上**管不到**它 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 没有任何机器判据能发现它漂了",
       "file": "CLAUDE.md",
-      "root_cause": "`CLAUDE.md` 的闸门清单只写**路径** ⇒ ⇒ ⇒ ⇒ 不写**运行目录**与**解释器** ⇒ ⇒ ⇒ 而这个脚本与另两个闸门**形状不同**（① `import app` ⇒ 依赖 CWD；② **退出码恒 0** ⇒ 退出码**不能**当判据）⇒ ⇒ ⇒ ⇒ 「存在性守卫」对它**完全无感** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **清单语义**（在哪个目录跑 / 退出码能不能信）**没有任何机器判据**",
-      "fix": "✅ **已修**（2026-12-12 · 批 A4 · 与 `TODO-285` 同批）⇒ ⇒ ⇒ `CLAUDE.md` 改成 `cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py` + 就地标注「⚠️ 必须在 `pcs-backend/` 下跑」+「**退出码恒 0** ⇒ **逐条读输出**」⇒ ⇒ ⇒ ⚠️ **边界已登记**（在 `TODO-285` 的闭条目里 + 解法文档里）：**存在性守卫管不了「在哪个目录跑」** ⇒ ⇒ ⇒ 靠**就地标注** + 批末**逐条跑 + 逐条列名**",
+      "root_cause": "**人写的、关于代码的说法**没有机器判据 ⇒ ⇒ ⇒ 与 TODO-285 同源（路径也是手抄的）⇒ ⇒ ⇒ 但比路径更隐蔽：路径漂了会 `No such file`，**说法漂了不会报错**⇒ ⇒ ⇒ ⇒ 照着错话做只会「安静地做错」（教人忽略一个真的判据）⇒ ⇒ ⇒ ⇒ 存在性守卫（`check_claude_md_gate_paths.py`）只解析**路径**⇒ ⇒ ⇒ ⇒ 对语义**完全无感**",
+      "fix": "✅ **已修**（2026-12-12 · 批 A5）⇒ ⇒ ⇒ ⚠️ **原登记的两条前提都被实测推翻**：① 「退出码恒 0」—— **假的**：`check_openapi_payload_coverage.py` 自引入（`773800a9`）起就有 `return 1` ⇒ ⇒ ⇒ 把 `BASELINE_BARE_FIELDS` 改成 0 跑 ⇒ `FAIL: 裸载荷字段从 0 涨到 71` ⇒ **EXIT=1** ⇒ ⇒ ⇒ 退出码**一直是判据**；② 「必须在 `pcs-backend/` 下跑（因 `import app`）」—— **也是假的**：`app` 是 **editable 装进后端 venv** 的（`_editable_impl_pcs_backend.pth`）⇒ ⇒ ⇒ **CWD 无关**⇒ ⇒ ⇒ 真正的约束是「**用哪个解释器**」（仓根**裸** `uv run` 不行 —— 仓根没有 `pyproject.toml`）⇒ ⇒ ⇒ ⇒ 处置（不是「就地标注」）⇒ ⇒ ⇒ **从脚本自己的源码派生事实** ⇒ 新守卫 `scripts/check_claude_md_gate_semantics.py`（仓根）⇒ ⇒ ⇒ 派生 `has_nonzero_exit`（Python AST + Shell 正则）与 `needs_backend_venv` ⇒ ⇒ ⇒ 三条规则：**R1a**（脚本能退非零 ⇒ 文档不许说「退出码不可信」）· **R1b**（脚本退不出非零 ⇒ 文档**必须**说「退出码不可信」）· **R2**（脚本要后端 venv ⇒ 上下文必须给后端 venv 的跑法）⇒ ⇒ ⇒ 挂进 `scripts/check_docs_complete.sh` 第 ⑧ 段 ⇒ ⇒ ⇒ `CLAUDE.md` 的错误标注已订正⇒ ⇒ ⇒ 守卫 20 例 + 3 处变异自证 + 运行时插件变异（真 `CLAUDE.md` 注入错标注 ⇒ 实测打红）⇒ ⇒ ⇒ 解法文档 `docs/solutions/workflow-patterns/gate-list-semantics-must-be-derived-from-source.md`⇒ ⇒ ⇒ ⚠️ **边界**：免责措辞是**手写短语表** ⇒ 换个说法可能漏 ⇒ 仍要靠批末逐条读输出兜底",
       "fix_commit": "95537c01",
       "tags": [
         "docs-drift",
         "gate",
         "false-green",
         "TODO-285",
-        "batch-a4"
+        "batch-a4",
+        "batch-a5"
       ]
     }
   ]
