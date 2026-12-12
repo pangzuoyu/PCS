@@ -1,14 +1,14 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-12T04:12:57.359Z
-> Files: 1914 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-12T07:26:54.564Z
+> Files: 1918 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
 - `CHANGELOG.md` — PCS Project Changelog (~19012 tok)
-- `CLAUDE.md` — OpenWolf (~2519 tok)
+- `CLAUDE.md` — OpenWolf (~2590 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
@@ -231,6 +231,7 @@
 - `qa-report-pcs-backend-2026-12-12-batch-a3-seg1.md` — QA 报告 —— 批 A3 段一（前端作用域收口 + 顶栏工作区选择器） (~1845 tok)
 - `qa-report-pcs-backend-2026-12-12-batch-a3-seg2.md` — QA 报告 —— 批 A3 段二（schemas 下沉 + enums 全量迁移 + 七层守卫） (~2417 tok)
 - `qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md` — QA 报告 —— 批 A3 段三（`core` 零向上依赖 + allowlist 删除 + 行为回归） (~1920 tok)
+- `qa-report-pcs-backend-2026-12-12-batch-a4.md` — QA 报告 —— 批 A4（`TODO-285` 闭合 · `CLAUDE.md` 闸门清单路径订正 + **同源守卫**） (~1871 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -770,6 +771,7 @@
 - `closing-ledger-entry-must-flatten-subheadings.md` — 闭台账条目前 ⇒ ⇒ ⇒ 必须先把它的**子标题压平** (~586 tok)
 - `commit-gate-must-read-preview-stored-report.md` — commit 阶段的闸 ⇒ ⇒ ⇒ 只能吃 **preview 时存下的那份报告** (~738 tok)
 - `enum-vocabulary-must-have-one-source.md` — 枚举词表**抄了两份** ⇒ ⇒ ⇒ 一层认了、另一层没认（**用户看到矛盾而非错误**） (~748 tok)
+- `gate-list-paths-must-be-machine-checked.md` — 闸门清单是**手抄**的 ⇒ ⇒ ⇒ 手抄就会漂 ⇒ ⇒ ⇒ **清单里的每条路径都得由守卫核对** (~818 tok)
 - `import-gate-must-not-reject-legal-input.md` — 导入闸门：**先证明合法输入不被拒**，再上线 (~983 tok)
 - `ledger-anchor-must-not-be-relative.md` — 台账里的「**相对锚点**」会静默失效 ⇒ ⇒ ⇒ 锚点必须落在**文件名**上 (~592 tok)
 - `mutable-project-parameter-must-be-pinned-at-write-time.md` — 项目参数**可改** ⇒ ⇒ ⇒ 依赖它的历史数据必须**在写入时钉死** (~681 tok)
@@ -2229,6 +2231,7 @@
 - `test_audit_list_endpoints.py` — 守卫覆盖审计的端点枚举脚本（P10-F · F3）的守卫。 (~7550 tok)
 - `test_backup_restore_drill.py` — 备份演练脚本的守卫（P10-C · T1 · 评审 #18 / #21 / #27）。 (~2297 tok)
 - `test_check_alert_rules.py` — 告警规则断言的守卫（P10-F · F5-T1）。 (~693 tok)
+- `test_check_claude_md_gate_paths.py` — `scripts/check_claude_md_gate_paths.py` 的守卫（TODO-285）。 (~1499 tok)
 - `test_check_docs_complete.py` — `scripts/check_docs_complete.sh` 的守卫（P10-F · F6 收口）。 (~652 tok)
 - `test_check_docstring_coverage.py` — 注释覆盖率闸门脚本的守卫（P10-E · E3 · SPEC §3.2.6）。 (~814 tok)
 - `test_check_migration_idempotency.py` — F-P3-002 fix: 测试 check_migration_idempotency 脚本行为. (~1748 tok)
@@ -2881,7 +2884,8 @@
 
 ## scripts/
 
-- `check_docs_complete.sh` — 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6） (~1184 tok)
+- `check_claude_md_gate_paths.py` — `CLAUDE.md` 里提到的**每个脚本路径**都必须真实存在（TODO-285）。 (~1586 tok)
+- `check_docs_complete.sh` — 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6） (~1358 tok)
 - `check_route_doc_coverage.py` — 前端路由 → 用户手册落点 的**覆盖闸**（P10-E · D-E4 · `TODOS.md` TODO-215）。 (~2608 tok)
 - `check_sast.py` — class: key, find_bandit, run_bandit, normalize_path + 4 more (~2616 tok)
 - `check_todo_ledger.py` — ParseProblem: parse_ledger, check (~3035 tok)

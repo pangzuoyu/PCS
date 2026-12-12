@@ -146,6 +146,23 @@ else
   fi
 fi
 
+echo "=== ⑦ CLAUDE.md 闸门清单里的脚本路径必须真实存在（TODO-285）"
+# ⚠️ **闸门清单是手抄的** ⇒ ⇒ ⇒ 手抄就会漂 ⇒ ⇒ ⇒ ⇒ 漂了 ⇒ ⇒ ⇒ ⇒
+# 「照着跑」得到 `No such file or directory` ⇒ ⇒ ⇒ ⇒ ⇒ **闸门假绿**
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+if [[ -z "$py" ]]; then
+  echo "[SKIP] 找不到 python ⇒ ⇒ ⇒ 路径存在性检查本机跑不了（CI 会跑）"
+else
+  if "$py" scripts/check_claude_md_gate_paths.py; then
+    echo "[OK]   CLAUDE.md 闸门清单里的脚本路径全部存在"
+  else
+    echo "[FAIL] CLAUDE.md 闸门清单里有**不存在的脚本路径** ⇒ ⇒ ⇒ 照抄会「文件不存在」⇒ ⇒ ⇒ 闸门假绿" >&2
+    echo "       ⇒ ⇒ ⇒ 跑：$py scripts/check_claude_md_gate_paths.py 看是哪几条" >&2
+    FAIL=1
+  fi
+fi
+
 if (( FAIL != 0 )); then
   echo ""
   echo "[FAIL] 文档交付物不完整 ⇒ ⇒ ⇒ SPEC §3.2.5「文档未完成不得合并 P10」" >&2

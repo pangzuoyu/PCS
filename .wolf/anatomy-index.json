@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-12T04:12:57.359Z",
-    "fileCount": 1914,
+    "lastScanned": "2026-12-12T07:26:54.564Z",
+    "fileCount": 1918,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "34c84f911a5b475632ff6debf0c11aa9ba5e5d67d7a299dba298d78aaab41db7",
-    "storeUpdatedAt": "2026-12-12T04:12:57.373Z",
-    "rootHash": "9e6d4c1de34a1677"
+    "renderedHash": "a69bef0d528ceee020255d921c594196b328bd261a60ab24c1a7865205d6f5e4",
+    "storeUpdatedAt": "2026-12-12T07:26:54.578Z",
+    "rootHash": "01c2a70f2c3ade53"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -768,11 +768,11 @@
     },
     "CLAUDE.md": {
       "description": "OpenWolf",
-      "tokens": 2519,
-      "hash": "70d8535bd1c4a35b",
-      "size": 15928,
-      "mtimeMs": 1796143927926.4937,
-      "updatedAt": "2026-12-01T16:52:07.977Z",
+      "tokens": 2590,
+      "hash": "477c213507129777",
+      "size": 16396,
+      "mtimeMs": 1797056791692.6558,
+      "updatedAt": "2026-12-12T06:26:31.741Z",
       "source": "hook"
     },
     "CONTEXT.md": {
@@ -56293,11 +56293,11 @@
     },
     "scripts/check_docs_complete.sh": {
       "description": "文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6）",
-      "tokens": 1184,
-      "hash": "a84e5a736e6cf33e",
-      "size": 6287,
-      "mtimeMs": 1796123484136.051,
-      "updatedAt": "2026-12-01T11:11:24.201Z",
+      "tokens": 1358,
+      "hash": "59530bd9338399fe",
+      "size": 7352,
+      "mtimeMs": 1797056812147.1162,
+      "updatedAt": "2026-12-12T06:26:52.198Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-30-p10e-docs.md": {
@@ -71042,6 +71042,186 @@
       "size": 10930,
       "mtimeMs": 1797048777310.8643,
       "updatedAt": "2026-12-12T04:12:57.359Z",
+      "source": "hook"
+    },
+    "scripts/check_claude_md_gate_paths.py": {
+      "description": "`CLAUDE.md` 里提到的**每个脚本路径**都必须真实存在（TODO-285）。",
+      "tokens": 1586,
+      "hash": "3dfd57cb73eb33f0",
+      "size": 7389,
+      "mtimeMs": 1797056843853.7952,
+      "updatedAt": "2026-12-12T06:27:23.907Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Ref",
+          "kind": "class",
+          "startLine": 77,
+          "endLine": 83,
+          "tokens": 19
+        },
+        {
+          "name": "extract_refs",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 92,
+          "tokens": 86
+        },
+        {
+          "name": "_candidate_paths",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 99,
+          "tokens": 62
+        },
+        {
+          "name": "_find_bare",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 111,
+          "tokens": 101
+        },
+        {
+          "name": "resolve",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 121,
+          "tokens": 89
+        },
+        {
+          "name": "check_text",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 147,
+          "tokens": 244
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 185,
+          "tokens": 370
+        }
+      ]
+    },
+    "pcs-backend/tests/scripts/test_check_claude_md_gate_paths.py": {
+      "description": "`scripts/check_claude_md_gate_paths.py` 的守卫（TODO-285）。",
+      "tokens": 1499,
+      "hash": "bb90b2a4b50a9858",
+      "size": 6768,
+      "mtimeMs": 1797058769805.4922,
+      "updatedAt": "2026-12-12T06:59:29.860Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_load_module",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 47,
+          "tokens": 99
+        },
+        {
+          "name": "fake_repo",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 71,
+          "tokens": 268
+        },
+        {
+          "name": "test_the_real_claude_md_has_only_existing_paths",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 83,
+          "tokens": 110
+        },
+        {
+          "name": "test_the_real_guard_exits_zero",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 88,
+          "tokens": 32
+        },
+        {
+          "name": "test_the_guard_is_wired_into_the_docs_gate",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 97,
+          "tokens": 76
+        },
+        {
+          "name": "test_a_bogus_path_is_reported",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 105,
+          "tokens": 77
+        },
+        {
+          "name": "test_both_path_conventions_are_accepted",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 118,
+          "tokens": 114
+        },
+        {
+          "name": "test_bare_filename_is_resolved",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 123,
+          "tokens": 52
+        },
+        {
+          "name": "test_empty_document_is_a_failure",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 129,
+          "tokens": 65
+        },
+        {
+          "name": "test_line_numbers_are_reported",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 137,
+          "tokens": 69
+        },
+        {
+          "name": "test_the_shipped_script_itself_is_referenced_in_claude_md",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 146,
+          "tokens": 66
+        },
+        {
+          "name": "test_mutation_loosening_the_criterion_makes_the_bogus_case_pass",
+          "kind": "fn",
+          "startLine": 147,
+          "endLine": 159,
+          "tokens": 134
+        },
+        {
+          "name": "test_mutation_emptying_the_extraction_makes_the_empty_case_pass",
+          "kind": "fn",
+          "startLine": 160,
+          "endLine": 169,
+          "tokens": 90
+        }
+      ]
+    },
+    "docs/solutions/workflow-patterns/gate-list-paths-must-be-machine-checked.md": {
+      "description": "闸门清单是**手抄**的 ⇒ ⇒ ⇒ 手抄就会漂 ⇒ ⇒ ⇒ **清单里的每条路径都得由守卫核对**",
+      "tokens": 818,
+      "hash": "029c2422322a9c77",
+      "size": 5642,
+      "mtimeMs": 1797057154458.662,
+      "updatedAt": "2026-12-12T06:32:34.517Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a4.md": {
+      "description": "QA 报告 —— 批 A4（`TODO-285` 闭合 · `CLAUDE.md` 闸门清单路径订正 + **同源守卫**）",
+      "tokens": 1871,
+      "hash": "764eab957a3ce5dd",
+      "size": 11385,
+      "mtimeMs": 1797060414508.1033,
+      "updatedAt": "2026-12-12T07:26:54.563Z",
       "source": "hook"
     }
   }

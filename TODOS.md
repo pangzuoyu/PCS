@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 208 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 209 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（52 条）⇒ ⇒ **已关闭**的 208 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（51 条）⇒ ⇒ **已关闭**的 209 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -55,7 +55,6 @@
 | `TODO-282` | 🟡 | `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** |
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
 | `TODO-284` | 🟡 | `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） |
-| `TODO-285` | 🟢 | `CLAUDE.md` 的批末闸门**路径写错** ⇒ 照抄会「文件不存在」 |
 | `TODO-286` | 🟢 | RBAC 审计 / 限流现居 **api 层** ⇒ 将来 worker 侧要用 ⇒ 只能下沉 `services` |
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
 | `TODO-141` | 🟡 | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） |
@@ -1124,37 +1123,6 @@ source: Mapped[str] = mapped_column(
 **风险**：⭕ **低** —— 现状**自洽**（api 层自用 ⇒ 不违反任何层规则）；
 只有「worker 侧也要写」这个**假设需求**落地时才会有动作。
 
-## TODO-285: `CLAUDE.md` 的批末闸门**路径写错** ⇒ 照抄会「文件不存在」 🟢
-
-**证据**（2026-12-12 · 批 A2 段一跑闸门时实测）：
-
-`CLAUDE.md`（仓库级）「Per-Batch QA Gate」段写：
-
-- `pcs-backend/scripts/check_sast.py`
-- `pcs-backend/scripts/scan_image_vulns.py --image <tag>`
-
-⚠️ **这两个文件在 `pcs-backend/scripts/` 下不存在** ⇒ 照抄会得到
-`can't open file '…/pcs-backend/scripts/check_sast.py'` ⇒ ⇒ ⇒ **闸门看起来「跑了」**
-（脚本没跑 ⇒ 什么都没查）⇒ ⇒ ⇒ **假绿**。
-
-**实测的真实位置**（仓根 `scripts/`）：
-
-| CLAUDE.md 写的 | 真实路径 |
-|---|---|
-| `pcs-backend/scripts/check_sast.py` | `scripts/check_sast.py`（仓根）|
-| `pcs-backend/scripts/scan_image_vulns.py` | `scripts/scan_image_vulns.py`（仓根）|
-
-⚠️ **其余闸门路径是对的**（`pcs-backend/scripts/check_openapi_payload_coverage.py` ·
-`pcs-backend/scripts/check_alert_rules.sh` · `pcs-backend/scripts/pytest_pg.sh` · …）
-⇒ ⇒ ⇒ **只有 SAST 与镜像漏洞扫描这两条错**。
-
-**待办**：① 把 `CLAUDE.md` 那两行改成**仓根**路径；
-② ⚠️ **同源问题**：`CLAUDE.md` 的闸门清单**不是从仓库里读出来的** ⇒ ⇒ ⇒ 手抄就会漂
-⇒ ⇒ ⇒ ⇒ 建议**清单里的每条路径都由一条守卫核对存在性**（或至少在批末跑闸门时
-**逐条 `test -f`**）⇒ ⇒ ⇒ ⇒ **本条只登记**（改 `CLAUDE.md` = 改用户级约定 ⇒ 需授权）。
-
-**归属**：文档订正批（与 `TODO-282` / `TODO-283` 的**纯文档半边**同批最省事）。
-
 ## TODO-138: `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 🟡
 
 **现状**（2026-11-10 · P9B-4 体验批 T0-D 的注册完整性快照实测）：
@@ -2158,7 +2126,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（208 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（209 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2373,3 +2341,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-232` | `_locked_select` 假定记录型表是**单列**主键 ✅ 已闭（2026-12-12 · **批 A2**）⇒ ⚠️ 派生代码在**共用核心** `app/db/locking.py::build_record_for_update_stmt`（不是 `_locked_select` 那个调用点）⇒ ⇒ ⇒ ⇒ 那儿加断言：`len(primary_key) != 1` ⇒ **抛 `ValueError`**（消息含「**复合主键**」+ 模型名）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **两列主键** ⇒ 立即响 ⇒ ⇒ ⇒ ⇒ 注册表 **22 个**模型**全单列主键**（守卫钉住）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **将来引入复合主键会红**（不是静默锁不到行）⇒ ⇒ ⇒ ⇒ 守卫：单测（**两列主键 ⇒ 抛错** + 注册表全单列） | 2026-12-12 |
 | `TODO-241` | Excel 导入模板的**列名 spec 自相矛盾** ✅ 已闭（2026-12-12 · **批 A2**）⇒ 修订 `spec/PCS-SPEC-P3-SIM SIM 模块 输入.md`：① **以 §2.2 为准**（附录 A 的 `Temperature (°C)` ⇒ `Temp (°C)`）② 附录 A 补「⚠️ 列名别名（解析器两种写法都认）」块（`Temp (°C)`/`Temperature (°C)` · `Component Name`/`Component Name (alias ok)`）③ 版本 V1.3 ⇒ **V1.3.1（完整版）** + 文末「V1.3 → V1.3.1 增量 Diff」段 ⇒ ⇒ ⇒ ⇒ 同步 `docs/PCS-UI-SPEC.md`（**V2.25** · §7.13 记状态词表 + §12.4 修订行）⇒ ⇒ ⇒ ⇒ ⚠️ **纯文档修订 · 零代码改动 · 零契约变化**（`excel_parser.COLUMN_ALIASES` **本来就认两种写法** ⇒ 模板表头别名零风险）⇒ ⇒ ⇒ ⇒ ⇒ 守卫：**新用例** `tests/architecture/test_sim_spec_template_columns.py`（附录 A 的 Sheet 1/2 列名 **== §2.2** · 逐条）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **变异自证 3 处**（温度列改回旧写法 · Sheet 2 少一列 · 删别名说明 ⇒ **三处全红**） | 2026-12-12 |
 | `TODO-234` | `app/db` / `schemas` / `workers` 不在 `test_imports.py` 的 `LAYERS` 里 ⇒ 分层不受管 ✅ 已闭（2026-12-12 · **批 A3-2**）⇒ ⇒ ⇒ ① **`db` 已进**（批 A2 段二 T6） ⇒ ⇒ ⇒ ② **`schemas` / `workers` 已进**（批 A3-2 · T2-c）⇒ ⇒ ⇒ `LAYERS` = `("api","workers","services","schemas","models","db","core")`（**七层**） ⇒ ⇒ ⇒ ③ ⚠️ **「`core → db` 禁止」当初的写法和代码事实相反**（`core/errors.py` 在**函数体内**懒导入 `app.db.session` ⇒ ⇒ ⇒ `core ↔ db` 是**真双向依赖**） ⇒ ⇒ ⇒ 处置是**显式 allowlist**（`_ALLOWED_CORE_CROSS_LAYER` 含 `db` · 逐条写明原因） ⇒ ⇒ ⇒ 见 `docs/solutions/testing-issues/layer-guard-must-allowlist-real-cycles.md` ⇒ ⇒ ⇒ ④ 批 A3-2 **实测把五条边清零并真禁**（`schemas→models` 8→0 · `schemas→services` 5→0 · `api→workers` 3→0 · `services→workers` 3→0 · `workers→api` 0）⇒ ⇒ ⇒ **不是靠 allowlist 撑着** ⇒ ⇒ ⇒ ⑤ `app/core/__init__.py` 补上 ⇒ ⇒ ⇒ `core` 层不再从**模块依赖图**里消失（SPEC §3.2.6 交付物） ⇒ ⇒ ⇒ ⚠️ **残余已闭**（批 **A3-3** · 2026-12-12）：`core → services` / `core → db` 两条 allowlist **已删除** ⇒ ⇒ ⇒ `core` **零向上依赖**（`ast.walk` 口径 ⇒ 函数内懒导入也算）⇒ ⇒ ⇒ 三个 RBAC 函数搬到 `app/api/v1/_rbac_audit.py` · AI 审计入队改**构造注入**⇒ ⇒ ⇒ 行为回归见 `tests/api/v1/test_a3_3_layering_regression.py` ⇒ ⇒ ⇒ 新登记 `TODO-286`（RBAC 审计现居 api 层） ⇒ **零向上依赖是「真禁」不是例外清单撑着** | 2026-12-12 |
+| `TODO-285` | `CLAUDE.md` 的批末闸门**路径写错** ⇒ 照抄会「文件不存在」 ⇒ ⇒ ⇒ ✅ 已闭（2026-12-12 · **批 A4** · 文档订正批）⇒ ⇒ ⇒ ① **改文档**：两条 SAST / 镜像扫描路径改成**仓根** `scripts/check_sast.py` · `scripts/scan_image_vulns.py`（就地标注「⚠️ **仓根** `scripts/`」）⇒ ⇒ ⇒ ② ⚠️ **顺手查出同族第三处**：`pcs-backend/scripts/check_openapi_payload_coverage.py` **文件存在**（路径对）⇒ 但**写法是错的**（它 `import app` ⇒ **必须在 `pcs-backend/` 下跑**；且**退出码恒 0** ⇒ 照抄要么 `ModuleNotFoundError` 要么「退出码 0 = 通过」的**假绿**）⇒ ⇒ ⇒ 改成 `cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py` + 就地标注「退出码恒 0 ⇒ **逐条读输出**」⇒ ⇒ ⇒ ③ ⚠️ **同源问题**（本条核心）⇒ ⇒ ⇒ 新守卫 `scripts/check_claude_md_gate_paths.py`（**仓根**）⇒ ⇒ ⇒ **从 `CLAUDE.md` 里把路径抽出来**（不另维护清单 ⇒ 否则又是「两份真相源」）⇒ ⇒ ⇒ 每条**必须解析到真实文件** ⇒ ⇒ ⇒ 两种口径都认（仓根相对 / `cd pcs-backend &&` 相对）⇒ ⇒ ⇒ ⚠️ **抽到 0 条 ⇒ 判失败**（空跑 = 假绿）⇒ ⇒ ⇒ 挂进 `scripts/check_docs_complete.sh` 第 **⑦** 段 ⇒ ⇒ ⇒ 守卫 **11 例**（`pcs-backend/tests/scripts/test_check_claude_md_gate_paths.py`）⇒ ⇒ ⇒ **变异自证 2 处**（把「必须解析到真实文件」改松 ⇒ 判红 · 把「空跑判失败」改松 ⇒ 判红）⇒ ⇒ ⇒ ⚠️ **运行时插件变异**（进程内改 `Path.read_text` ⇒ 往真 `CLAUDE.md` 注入错路径）⇒ ⇒ ⇒ ⇒ **2 例实测打红**（仓库**零改动**）⇒ ⇒ ⇒ ④ ⚠️ **边界**（本守卫**只管存在性**）：路径存在 ≠ 写法对 ⇒ ⇒ ⇒ 「必须在哪个目录跑」（如 ②）**管不了** ⇒ ⇒ ⇒ ⇒ 那是**清单语义**问题 ⇒ ⇒ ⇒ 靠文档标注 + 批末逐条跑（QA 报告里**逐条列名**）⇒ ⇒ ⇒ ⇒ 本条**不假装**能挡住它 | 2026-12-12 |

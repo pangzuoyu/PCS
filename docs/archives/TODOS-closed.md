@@ -8403,3 +8403,34 @@ PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导�
 - ⇒ ⇒ ⇒ **`schemas` / `workers` 仍不在 `LAYERS`**（本批只加 `db` 一层）
   ⇒ ⇒ ⇒ **本条保留**（🟢 → 🟡）。
 
+## TODO-285: `CLAUDE.md` 的批末闸门**路径写错** ⇒ 照抄会「文件不存在」 🟢
+
+**证据**（2026-12-12 · 批 A2 段一跑闸门时实测）：
+
+`CLAUDE.md`（仓库级）「Per-Batch QA Gate」段写：
+
+- `pcs-backend/scripts/check_sast.py`
+- `pcs-backend/scripts/scan_image_vulns.py --image <tag>`
+
+⚠️ **这两个文件在 `pcs-backend/scripts/` 下不存在** ⇒ 照抄会得到
+`can't open file '…/pcs-backend/scripts/check_sast.py'` ⇒ ⇒ ⇒ **闸门看起来「跑了」**
+（脚本没跑 ⇒ 什么都没查）⇒ ⇒ ⇒ **假绿**。
+
+**实测的真实位置**（仓根 `scripts/`）：
+
+| CLAUDE.md 写的 | 真实路径 |
+|---|---|
+| `pcs-backend/scripts/check_sast.py` | `scripts/check_sast.py`（仓根）|
+| `pcs-backend/scripts/scan_image_vulns.py` | `scripts/scan_image_vulns.py`（仓根）|
+
+⚠️ **其余闸门路径是对的**（`pcs-backend/scripts/check_openapi_payload_coverage.py` ·
+`pcs-backend/scripts/check_alert_rules.sh` · `pcs-backend/scripts/pytest_pg.sh` · …）
+⇒ ⇒ ⇒ **只有 SAST 与镜像漏洞扫描这两条错**。
+
+**待办**：① 把 `CLAUDE.md` 那两行改成**仓根**路径；
+② ⚠️ **同源问题**：`CLAUDE.md` 的闸门清单**不是从仓库里读出来的** ⇒ ⇒ ⇒ 手抄就会漂
+⇒ ⇒ ⇒ ⇒ 建议**清单里的每条路径都由一条守卫核对存在性**（或至少在批末跑闸门时
+**逐条 `test -f`**）⇒ ⇒ ⇒ ⇒ **本条只登记**（改 `CLAUDE.md` = 改用户级约定 ⇒ 需授权）。
+
+**归属**：文档订正批（与 `TODO-282` / `TODO-283` 的**纯文档半边**同批最省事）。
+

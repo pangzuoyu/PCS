@@ -9715,13 +9715,15 @@
       "error_message": "照 `CLAUDE.md`「Per-Batch QA Gate」段抄命令跑闸门 ⇒ ⇒ ⇒ `python3 pcs-backend/scripts/check_sast.py` 报 `can't open file` ⇒ ⇒ ⇒ **闸门看起来「跑了」**（脚本根本没启动 ⇒ 什么都没查）⇒ ⇒ ⇒ **假绿**",
       "file": "CLAUDE.md",
       "root_cause": "`CLAUDE.md` 写的两个闸门路径 `pcs-backend/scripts/check_sast.py` / `pcs-backend/scripts/scan_image_vulns.py` **不存在** ⇒ ⇒ ⇒ 真实位置是**仓根** `scripts/check_sast.py` / `scripts/scan_image_vulns.py` ⇒ ⇒ ⇒ 而清单是**手抄**的（不是从仓库里读出来的）⇒ ⇒ ⇒ 手抄就会漂 ⇒ ⇒ ⇒ 且「脚本没启动」与「脚本跑绿」在终端上**长得不一样**（前者有报错）⇒ ⇒ ⇒ 但如果调用方**不检查退出码 / 不看 stderr**，就与「跑了但没发现问题」无法区分",
-      "fix": "登记 `TODO-285`（含实测的真实路径对照表）⇒ ⇒ ⇒ 处置留给文档订正批（改 `CLAUDE.md` = 改用户级约定 ⇒ 需授权）⇒ ⇒ ⇒ 同条建议：闸门清单里的每条路径**都由一条守卫核对存在性**，或至少批末**逐条 `test -f`** ⇒ ⇒ ⇒ 批 A2 实测：SAST 闸门**真实跑过**（bandit 28 命中 · 高危 1 条已豁免 · 未处置 0）⇒ ⇒ ⇒ 结论有效",
+      "fix": "✅ **已修**（2026-12-12 · 批 A4 · TODO-285 闭合）⇒ ⇒ ⇒ ① **改文档**：`CLAUDE.md` 两条路径改成**仓根** `scripts/check_sast.py` / `scripts/scan_image_vulns.py`（并就地标注「⚠️ **仓根** `scripts/`」）⇒ ⇒ ⇒ ② ⚠️ **同族第三处**（路径对 · **写法错**）：`check_openapi_payload_coverage.py` 必须 `cd pcs-backend && uv run python` 跑（它 `import app`）且**退出码恒 0** ⇒ ⇒ ⇒ 一并改并标注 ⇒ ⇒ ⇒ ③ ⚠️ **同源问题**：新守卫 `scripts/check_claude_md_gate_paths.py`（**从 `CLAUDE.md` 里抽路径** ⇒ 不另维护清单 ⇒ 每条**必须解析到真实文件** ⇒ 两种口径都认 ⇒ **抽到 0 条判失败** ⇒ 挂进 `scripts/check_docs_complete.sh` 第 ⑦ 段）⇒ ⇒ ⇒ 守卫 11 例 + 变异自证 2 处 + 运行时插件变异（真 `CLAUDE.md` 注入错路径 ⇒ 2 例实测打红）⇒ ⇒ ⇒ 解法文档 `docs/solutions/workflow-patterns/gate-list-paths-must-be-machine-checked.md`",
       "fix_commit": "1c289aec",
       "tags": [
-        "docs-drift",
-        "gate",
-        "false-green",
         "TODO-285",
+        "batch-a4",
+        "docs-drift",
+        "false-green",
+        "gate",
+        "guard",
         "sast"
       ]
     },
@@ -9841,6 +9843,22 @@
         "allowlist",
         "debt",
         "A3-3"
+      ]
+    },
+    {
+      "id": "bug-2363",
+      "timestamp": "2026-12-12T14:30:00+08:00",
+      "error_message": "照 `CLAUDE.md` 闸门清单跑 `pcs-backend/scripts/check_openapi_payload_coverage.py` ⇒ ⇒ ⇒ **路径存在**（所以「存在性」检查抓不到它）⇒ ⇒ ⇒ 但它 `import app` ⇒ ⇒ ⇒ **必须在 `pcs-backend/` 下跑** ⇒ ⇒ ⇒ 照抄 ⇒ ⇒ ⇒ 要么 `ModuleNotFoundError` ⇒ ⇒ ⇒ 要么（在能 import 的环境里）**退出码恒 0** ⇒ ⇒ ⇒ ⇒ 「退出码 0 = 通过」的**假绿**",
+      "file": "CLAUDE.md",
+      "root_cause": "`CLAUDE.md` 的闸门清单只写**路径** ⇒ ⇒ ⇒ ⇒ 不写**运行目录**与**解释器** ⇒ ⇒ ⇒ 而这个脚本与另两个闸门**形状不同**（① `import app` ⇒ 依赖 CWD；② **退出码恒 0** ⇒ 退出码**不能**当判据）⇒ ⇒ ⇒ ⇒ 「存在性守卫」对它**完全无感** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **清单语义**（在哪个目录跑 / 退出码能不能信）**没有任何机器判据**",
+      "fix": "✅ **已修**（2026-12-12 · 批 A4 · 与 `TODO-285` 同批）⇒ ⇒ ⇒ `CLAUDE.md` 改成 `cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py` + 就地标注「⚠️ 必须在 `pcs-backend/` 下跑」+「**退出码恒 0** ⇒ **逐条读输出**」⇒ ⇒ ⇒ ⚠️ **边界已登记**（在 `TODO-285` 的闭条目里 + 解法文档里）：**存在性守卫管不了「在哪个目录跑」** ⇒ ⇒ ⇒ 靠**就地标注** + 批末**逐条跑 + 逐条列名**",
+      "fix_commit": "",
+      "tags": [
+        "docs-drift",
+        "gate",
+        "false-green",
+        "TODO-285",
+        "batch-a4"
       ]
     }
   ]
