@@ -16249,6 +16249,12 @@ export interface components {
             electricity_value_type: string;
             unit_system: components["schemas"]["UnitSystem"];
             status: components["schemas"]["ProjectStatus"];
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description 项目自带的正式工作区 id（projects.workspace_id · FORMAL）
+             */
+            workspace_id: string;
         };
         /**
          * ProjectPipeClassCreateRequest

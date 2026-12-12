@@ -161,6 +161,10 @@ export const signFlowHandlers = [
       unit_system: (body.unit_system as 'SI' | 'US') ?? 'SI',
       // ⚠️ **项目两态**（P10-K · W-2c）—— 向导第 1 步显式传 DRAFT
       status: (body.status as 'DRAFT' | 'ACTIVE') ?? 'ACTIVE',
+      // ⚠️ **项目自带的 FORMAL 工作区**（批 A3 · T1-a）—— 后端建项目时
+      //   **同事务**建一份 FORMAL 工作区并回填 `projects.workspace_id`
+      //   ⇒ ⇒ ⇒ mock 也要给一个（契约必填 ⇒ 少一个字段 = 违约）。
+      workspace_id: newMockUuid('0022', projectCounter++),
     };
     // ⚠️ **登记进「已建项目」清单** ⇒ ⇒ ⇒ 否则后续
     //   `GET /projects/{id}` 在 mock 通道**查不到** ⇒ ⇒ ⇒ 404。

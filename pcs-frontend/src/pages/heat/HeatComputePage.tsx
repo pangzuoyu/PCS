@@ -13,8 +13,8 @@
  * - input_json / output_json 双轨（output_json.total_weight_kg P7 UTIL 消费）
  * - 错误码：HEAT_INPUT_ERROR 422 / HEAT_NOT_FOUND 404 / HEAT_PROJECT_MISMATCH 422 /
  *         SIM_STREAM_NOT_FOUND 404
- * - workspace_id：当前简化由 PROJECT_ID 同源占位（项目级 workspace 上下文）；
- *   V1.5 阶段接入 meta/projects 取真实 workspace_id。
+ * - workspace_id：**真值**（批 A3 · T1-c）⇒ 来自顶栏的项目/工作区作用域
+ *   （`useProjectScope`）⇒ ⇒ 拿不到作用域 ⇒ **不发请求**（不是发占位 id）。
  */
 import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
@@ -48,8 +48,9 @@ import type {
   TemaType,
   WeightEstimateResponse,
 } from '../../types/heat';
-import { PROJECT_ID } from '../../constants/env';
 import { streamApi } from '../../api/stream';
+import { useProjectScope } from '../../hooks/useProjectScope';
+import { ScopeNotice } from '../../components/common/ScopeNotice';
 
 /**streams 列表条目（仅取 Select 所需子集，避免引入全 stream 详情类型）。*/
 interface StreamListItem {
@@ -108,12 +109,17 @@ export function HeatComputePage(): JSX.Element {
   const [streamOptions, setStreamOptions] = useState<{ value: string; label: JSX.Element }[]>([]);
   const [streamsLoading, setStreamsLoading] = useState(false);
 
+  // ⚠️ **项目 / 工作区作用域**（批 A3 · T1-c）⇒ ⇒ ⇒ **真值**，不是占位 id
+  const { projectId, workspaceId, error: scopeError } = useProjectScope();
+
   // OPEN-6：源流从 Input 改为 Select（按 V1.5 接 streams 列表）
   useEffect(() => {
+    // ⚠️ **拿不到作用域 ⇒ 零请求**（不是发占位 id ⇒ 那是生产上的 404）
+    if (!projectId) return;
     let cancelled = false;
     setStreamsLoading(true);
     streamApi
-      .listByProject(PROJECT_ID)
+      .listByProject(projectId)
       .then((streams) => {
         if (cancelled) return;
         const opts = (streams as StreamListItem[]).map((s) => ({
@@ -138,11 +144,17 @@ export function HeatComputePage(): JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [projectId]);
 
   const onImport = async () => {
     if (!importFile) {
       message.warning('请先选择 HTRI .txt 文件');
+      return;
+    }
+    // ⚠️ **没有工作区作用域 ⇒ 不发请求**（后端 schema 只校验 UUID 不验存在 ⇒
+    //    发占位 id ⇒ 生产上必报 HEAT_PROJECT_MISMATCH / 404）
+    if (!projectId || !workspaceId) {
+      message.warning('没有可用的项目/工作区作用域，无法导入');
       return;
     }
     let values;
@@ -155,12 +167,9 @@ export function HeatComputePage(): JSX.Element {
     try {
       const resp = await heatApi.importHtri({
         file: importFile,
-        project_id: PROJECT_ID,
-        // HEAT-WORKSPACE-ID-INCORRECT — HIGH P5-3 fe — 当前 mock 模式硬复用
-        // PROJECT_ID 作为 workspace_id；后端 schema 仅校验 UUID 不验存在，
-        // 但生产环境启用 workspace 存在性校验后必报 HEAT_PROJECT_MISMATCH/404。
-        // TODO(P5c+)：接入 meta/projects + useCurrentWorkspace 后切真值。
-        workspace_id: PROJECT_ID,
+        project_id: projectId,
+        // ⚠️ **真值**（批 A3 · T1-c）—— 不再是「同源占位」
+        workspace_id: workspaceId,
         equipment_no: values.equipment_no,
         tag_number: values.tag_number,
         exchanger_category: values.exchanger_category,
@@ -174,7 +183,7 @@ export function HeatComputePage(): JSX.Element {
         calc_id: resp.calc_id,
         calc_type: resp.calc_type,
         project_id: resp.project_id,
-        workspace_id: PROJECT_ID, // 占位：V1.5 接 meta 后真值
+        workspace_id: workspaceId,
         tag_number: resp.tag_number,
         equipment_no: resp.equipment_no,
         equipment_name: resp.equipment_name,
@@ -255,6 +264,16 @@ export function HeatComputePage(): JSX.Element {
         formula_ref: v.formula_ref,
       }))
     : [];
+
+  // ⚠️ **没有作用域 ⇒ 不渲染业务区**（拿不到就**不发**请求，不是发占位 id）
+  if (scopeError || !projectId) {
+    return (
+      <div data-testid="heat-compute-page">
+        <PageHeader title="换热器计算" module="HEAT" actions={null} />
+        <ScopeNotice error={scopeError} />
+      </div>
+    );
+  }
 
   return (
     <Spin spinning={importing || estimating}>

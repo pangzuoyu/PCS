@@ -39,6 +39,18 @@ class ProjectOut(BaseModel):
     # ⚠️ **项目两态**（P10-K · W-2c）—— `DRAFT` = 向导没走完
     # ⇒ ⇒ ⇒ ⚠️ **今天没有任何守卫读它** ⇒ ⇒ ⇒ 它只是**标签**。
     status: ProjectStatus
+    # ⚠️ **项目自带的正式工作区**（批 A3 · T1-a · 2026-12-12）
+    #
+    # ⚠️ **为什么必须暴露**：前端要按项目取「工作区作用域」⇒ 而
+    # `GET /workspaces` 对**非 admin 只列自己拥有的**（`workspaces.py:96` 的
+    # `owner_id` 闸）⇒ ⇒ ⇒ 别人建的项目 ⇒ 前端**拿不到**它的工作区
+    # ⇒ ⇒ ⇒ 前端只能发**占位 id**（= 生产上 404 / 库外 uuid）。
+    # ⇒ ⇒ ⇒ `projects.workspace_id` 是**项目自己的**那个工作区
+    # ⇒ ⇒ ⇒ 任何被授权的用户都能从 `GET /projects/{id}` 拿到它。
+    workspace_id: uuid.UUID = Field(
+        ...,
+        description="项目自带的正式工作区 id（projects.workspace_id · FORMAL）",
+    )
 
 
 class ProductCategoryUpdate(BaseModel):

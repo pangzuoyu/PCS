@@ -66,7 +66,7 @@
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
 | `TODO-150` | 🟡 | AI 端点的权限模型待定（现在任何已认证用户都能调，但一律 501） |
 | `TODO-155` | 🟡 | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） |
-| `TODO-167` | 🟡 | `routeWrappers` 3 处**已清**（段二 T7）⇒ ⇒ ⇒ 余 12 页面 + `src/mocks/` 仍用**占位常量**当真项目 id |
+| `TODO-167` | 🟡 | `src/pages` **12 文件已清零**（批 A3-1 · T1-c）⇒ ⇒ ⇒ 余 `src/mocks/` 40 处（mock 本地常量）+ `env.ts` 4 处（`PLACEHOLDER_PROJECT_ID` 零消费者 ⇒ 改名仅文档收益） |
 | `TODO-192` | 🟠 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批） |
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
 | `TODO-219` | 🟠 | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 |
@@ -1595,6 +1595,36 @@ job 被 ARQ 当场判死），这两条断言**照样绿**。
   （其中 **2 处**是本次新增的**注释提及** ⇒ ⇒ ⇒ **代码引用 79 → 71**）；
 - ⇒ ⇒ ⇒ **余 12 个页面文件 + `src/mocks/` 仍用占位 id**
   ⇒ ⇒ ⇒ **本条保留**（🟡）⇒ ⇒ ⇒ 逐页换法见上面的「建议改法」。
+
+⚠️ **2026-12-12 复核 —— `src/pages` 那 12 个页面文件**已清零**（批 A3-1 · T1-c）**：
+
+- **12 个页面文件全部改走 `useProjectScope()`**（真值来源 = `src/store/projectScope.ts`）
+  ⇒ ⇒ ⇒ 拿不到作用域 ⇒ ⇒ **零请求** + 渲染 `<ScopeNotice>`（**不是**发占位 id）；
+- **契约缺口先补**：`GET /workspaces` 对非 admin **只列自己的**工作区
+  ⇒ ⇒ ⇒ 别人建的项目的工作区**拿不到** ⇒ ⇒ ⇒ 新增契约字段
+  **`ProjectOut.workspace_id`（uuid · required）** = 项目自带的 FORMAL 工作区
+  ⇒ ⇒ ⇒ **非 admin 的唯一入口** ⇒ ⇒ ⇒ 基线已滚 + 前端类型已重生成；
+- **顶栏工作区选择器**（SPEC §3.2 · V2.26）⇒ 候选 = 项目自带 FORMAL ∪ 我自己拥有
+  且挂该项目下的工作区 ⇒ ⇒ ⇒ 别人的 PERSONAL/TEMPORARY **故意不给**
+  ⇒ ⇒ ⇒ **没有候选 ⇒ 不渲染下拉**；
+- **`workspace_id` 不再借 `project_id`**（旧 `workspace_id || projId` 写法废止）
+  ⇒ ⇒ ⇒ 缺作用域 ⇒ **硬阻断**（不发请求）；
+- **切换即时生效**（不是 mount 时定格）⇒ ⇒ ⇒ 页面在**提交时**读作用域值。
+- 计数（口径 = 裸 `PROJECT_ID` 出现次数）⇒ ⇒ ⇒ **73 → 40 处**：
+
+  | 范围 | 裸 `PROJECT_ID` | 说明 |
+  |---|---|---|
+  | `src/pages/` | **0** | ✅ **清零**（含 `routeWrappers.tsx`）|
+  | `src/mocks/` | 36 | 各文件**自己定义**的本地常量（mock 项目的 id）⇒ **不是** `env.ts` 的消费者 ⇒ **不在页面棘轮口径内** |
+  | `src/constants/env.ts` | 4 | `PROJECT_ID` 旧名**别名 + 定义** ⇒ `PLACEHOLDER_PROJECT_ID` **零消费者** ⇒ 改名只剩**文档收益** |
+  | `src/store/` | 0 | `VITE_PROJECT_ID`（env hint）|
+
+- **棘轮**（`pcs-frontend/tests/pages/projectScopeRatchet.test.tsx`）：
+  ① **静态** —— `src/pages/**` 裸 `PROJECT_ID` 出现次数 = **0**；
+  ② **动态** —— 「没有作用域 ⇒ **零请求**」+「提交体是真值」+
+  「**切换工作区 ⇒ 下一次提交的 `workspace_id` 跟着变**」。
+- ⇒ ⇒ ⇒ **本条余 `src/mocks/` + `env.ts` 别名 ⇒ ⇒ 保留**（🟡）
+  ⇒ ⇒ ⇒ 前者**不是缺陷**（mock 本地常量）⇒ ⇒ ⇒ 后者只剩改名（文档收益）。
 
 ---
 

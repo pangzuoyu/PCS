@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-11T22:30:41.319Z",
-    "fileCount": 1890,
+    "lastScanned": "2026-12-12T01:18:06.208Z",
+    "fileCount": 1900,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d8214bed1d30fb3677ffa01c7608f52c319bbe0f58a8450e000e498eabd1e781",
-    "storeUpdatedAt": "2026-12-11T22:30:41.334Z",
-    "rootHash": "7984955ff5b66597"
+    "renderedHash": "fbe88a8ca837b2ca325d013caf052b490abbf6d22cfdac603971ce06c94c28a2",
+    "storeUpdatedAt": "2026-12-12T01:18:06.223Z",
+    "rootHash": "dd4076471a87d56d"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -1752,11 +1752,11 @@
     },
     "docs/PCS-UI-SPEC.md": {
       "description": "",
-      "tokens": 24276,
-      "hash": "82cef0f37016e505",
-      "size": 163823,
-      "mtimeMs": 1797007598479.7546,
-      "updatedAt": "2026-12-11T16:46:38.534Z",
+      "tokens": 24547,
+      "hash": "cf5e1ce2d03a1f99",
+      "size": 165775,
+      "mtimeMs": 1797037684286.459,
+      "updatedAt": "2026-12-12T01:08:04.341Z",
       "source": "hook"
     },
     "docs/superpowers/plans/2026-08-29-p0-skeleton-schema.md": {
@@ -12355,70 +12355,70 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 40544,
-      "hash": "1ca175f33e0c2aaf",
-      "size": 264989,
-      "mtimeMs": 1797028210805.351,
-      "updatedAt": "2026-12-11T22:30:10.859Z",
+      "tokens": 40916,
+      "hash": "65076e2ca0426ce2",
+      "size": 267378,
+      "mtimeMs": 1797037167126.0803,
+      "updatedAt": "2026-12-12T00:59:27.180Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
       "description": "EnergySummaryAggregatePage — 综合能耗聚合 UI（P7 Sprint 2 T5 / R1 §7）。",
-      "tokens": 3359,
-      "hash": "d01188e9784c3bf5",
-      "size": 12352,
-      "mtimeMs": 1790945323664.6187,
-      "updatedAt": "2026-10-02T12:48:43.708Z",
+      "tokens": 3544,
+      "hash": "9a1bbbc752cad337",
+      "size": 13243,
+      "mtimeMs": 1797036561133.0298,
+      "updatedAt": "2026-12-12T00:49:21.183Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 46,
-          "endLine": 49,
+          "startLine": 47,
+          "endLine": 50,
           "tokens": 20
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 50,
-          "endLine": 57,
+          "startLine": 51,
+          "endLine": 58,
           "tokens": 80
         },
         {
           "name": "coerceNum",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 79,
+          "startLine": 59,
+          "endLine": 80,
           "tokens": 129
         },
         {
           "name": "R1ClassRow",
           "kind": "section",
-          "startLine": 80,
-          "endLine": 86,
+          "startLine": 81,
+          "endLine": 87,
           "tokens": 30
         },
         {
           "name": "flattenR1Classification",
           "kind": "fn",
-          "startLine": 87,
-          "endLine": 106,
+          "startLine": 88,
+          "endLine": 107,
           "tokens": 166
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 107,
-          "endLine": 111,
+          "startLine": 108,
+          "endLine": 112,
           "tokens": 20
         },
         {
           "name": "EnergySummaryAggregatePage",
           "kind": "fn",
-          "startLine": 112,
-          "endLine": 409,
-          "tokens": 2533
+          "startLine": 113,
+          "endLine": 426,
+          "tokens": 2691
         }
       ]
     },
@@ -17855,57 +17855,64 @@
     },
     "pcs-backend/app/schemas/project.py": {
       "description": "项目 schema —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。",
-      "tokens": 1127,
-      "hash": "2c629c01d857b81b",
-      "size": 5634,
-      "mtimeMs": 1795567902462.7715,
-      "updatedAt": "2026-11-25T00:51:42.516Z",
+      "tokens": 1513,
+      "hash": "560fd601d7b8afd2",
+      "size": 7628,
+      "mtimeMs": 1797036174168.462,
+      "updatedAt": "2026-12-12T00:42:54.229Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ProjectOut",
           "kind": "class",
           "startLine": 24,
-          "endLine": 43,
-          "tokens": 175
+          "endLine": 55,
+          "tokens": 314
         },
         {
           "name": "ProductCategoryUpdate",
           "kind": "class",
-          "startLine": 44,
-          "endLine": 56,
+          "startLine": 56,
+          "endLine": 68,
           "tokens": 94
         },
         {
           "name": "UnitSystemUpdate",
           "kind": "class",
-          "startLine": 57,
-          "endLine": 69,
+          "startLine": 69,
+          "endLine": 81,
           "tokens": 84
         },
         {
           "name": "ProjectStatusUpdate",
           "kind": "class",
-          "startLine": 70,
-          "endLine": 82,
+          "startLine": 82,
+          "endLine": 94,
           "tokens": 116
         },
         {
           "name": "ProjectCreate",
           "kind": "class",
-          "startLine": 83,
-          "endLine": 128,
+          "startLine": 95,
+          "endLine": 141,
           "tokens": 493
+        },
+        {
+          "name": "ProjectVersionSequenceOut",
+          "kind": "class",
+          "startLine": 142,
+          "endLine": 165,
+          "tokens": 246
         }
       ]
     },
     "pcs-backend/app/api/v1/projects.py": {
       "description": "项目 API —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。",
-      "tokens": 5180,
-      "hash": "74933b2151566919",
-      "size": 23379,
-      "mtimeMs": 1796667036565.773,
-      "updatedAt": "2026-12-07T18:10:36.616Z",
+      "tokens": 5192,
+      "hash": "f5348026d2c9eec7",
+      "size": 23421,
+      "mtimeMs": 1797036176319.4258,
+      "updatedAt": "2026-12-12T00:42:56.376Z",
       "source": "hook",
       "symbols": [
         {
@@ -17919,49 +17926,49 @@
           "name": "_to_out",
           "kind": "fn",
           "startLine": 90,
-          "endLine": 110,
-          "tokens": 175
+          "endLine": 111,
+          "tokens": 187
         },
         {
           "name": "create_project",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 298,
+          "startLine": 112,
+          "endLine": 299,
           "tokens": 2097
         },
         {
           "name": "get_project",
           "kind": "fn",
-          "startLine": 299,
-          "endLine": 325,
+          "startLine": 300,
+          "endLine": 326,
           "tokens": 251
         },
         {
           "name": "get_project_version_sequence",
           "kind": "fn",
-          "startLine": 326,
-          "endLine": 365,
+          "startLine": 327,
+          "endLine": 366,
           "tokens": 396
         },
         {
           "name": "set_product_category",
           "kind": "fn",
-          "startLine": 366,
-          "endLine": 421,
+          "startLine": 367,
+          "endLine": 422,
           "tokens": 508
         },
         {
           "name": "set_unit_system",
           "kind": "fn",
-          "startLine": 422,
-          "endLine": 463,
+          "startLine": 423,
+          "endLine": 464,
           "tokens": 373
         },
         {
           "name": "set_project_status",
           "kind": "fn",
-          "startLine": 464,
-          "endLine": 517,
+          "startLine": 465,
+          "endLine": 518,
           "tokens": 501
         }
       ]
@@ -36406,33 +36413,33 @@
     },
     "pcs-frontend/src/pages/results/ResultListPage.tsx": {
       "description": "ResultListPage —— 通用结果列表页（P9B-1 · SPEC §6.21）。",
-      "tokens": 2207,
-      "hash": "4a9aa43337d66bbd",
-      "size": 9426,
-      "mtimeMs": 1793097097342.7715,
-      "updatedAt": "2026-10-27T10:31:37.396Z",
+      "tokens": 2587,
+      "hash": "cbe326069aaba4be",
+      "size": 11185,
+      "mtimeMs": 1797036546380.2734,
+      "updatedAt": "2026-12-12T00:49:06.433Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 36,
-          "endLine": 44,
+          "startLine": 38,
+          "endLine": 46,
           "tokens": 40
         },
         {
           "name": "ResultEditButton",
           "kind": "fn",
-          "startLine": 45,
-          "endLine": 83,
+          "startLine": 47,
+          "endLine": 85,
           "tokens": 262
         },
         {
           "name": "ResultListPage",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 262,
-          "tokens": 1513
+          "startLine": 86,
+          "endLine": 301,
+          "tokens": 1858
         }
       ]
     },
@@ -36592,46 +36599,46 @@
     },
     "pcs-frontend/src/pages/deliverables/DeliverableProgressPage.tsx": {
       "description": "DeliverableProgressPage —— 交付物的签署进度（P9B-1 · SPEC §6.24 · P9B-2 扩展）。",
-      "tokens": 6758,
-      "hash": "b888c720f170e185",
-      "size": 29093,
-      "mtimeMs": 1793634273155.9617,
-      "updatedAt": "2026-11-02T15:44:33.210Z",
+      "tokens": 7309,
+      "hash": "3d273c5d1b5d5410",
+      "size": 31733,
+      "mtimeMs": 1797036523958.6438,
+      "updatedAt": "2026-12-12T00:48:44.010Z",
       "source": "hook",
       "symbols": [
         {
           "name": "DetailState",
           "kind": "section",
-          "startLine": 82,
-          "endLine": 103,
+          "startLine": 84,
+          "endLine": 105,
           "tokens": 130
         },
         {
           "name": "DeliverableProgressPage",
           "kind": "fn",
-          "startLine": 104,
-          "endLine": 616,
-          "tokens": 5162
+          "startLine": 106,
+          "endLine": 674,
+          "tokens": 5690
         },
         {
           "name": "computeNextStep",
           "kind": "fn",
-          "startLine": 617,
-          "endLine": 639,
+          "startLine": 675,
+          "endLine": 697,
           "tokens": 209
         },
         {
           "name": "parseDetail",
           "kind": "fn",
-          "startLine": 640,
-          "endLine": 654,
+          "startLine": 698,
+          "endLine": 712,
           "tokens": 111
         },
         {
           "name": "SectionBlock",
           "kind": "fn",
-          "startLine": 655,
-          "endLine": 691,
+          "startLine": 713,
+          "endLine": 749,
           "tokens": 382
         }
       ]
@@ -39393,11 +39400,11 @@
     },
     "pcs-backend/tests/api/v1/test_project_creation.py": {
       "description": "项目创建 API（`POST /projects`）+ 默认绑 RECORD 矩阵 —— P9B-2 · T-1。",
-      "tokens": 5232,
-      "hash": "8fbb34ee1fa268dd",
-      "size": 20707,
-      "mtimeMs": 1794988662518.8423,
-      "updatedAt": "2026-11-18T07:57:42.567Z",
+      "tokens": 5529,
+      "hash": "fe0e7ca9609f1a42",
+      "size": 22082,
+      "mtimeMs": 1797036211951.829,
+      "updatedAt": "2026-12-12T00:43:32.002Z",
       "source": "hook",
       "symbols": [
         {
@@ -39471,74 +39478,81 @@
           "tokens": 282
         },
         {
-          "name": "test_create_project_defaults_status_and_product_category",
+          "name": "test_project_out_exposes_workspace_id",
           "kind": "fn",
           "startLine": 224,
-          "endLine": 248,
+          "endLine": 244,
+          "tokens": 242
+        },
+        {
+          "name": "test_create_project_defaults_status_and_product_category",
+          "kind": "fn",
+          "startLine": 245,
+          "endLine": 269,
           "tokens": 239
         },
         {
           "name": "test_create_project_binds_default_record_matrix",
           "kind": "fn",
-          "startLine": 249,
-          "endLine": 279,
+          "startLine": 270,
+          "endLine": 300,
           "tokens": 341
         },
         {
           "name": "test_ensure_default_record_matrix_is_idempotent",
           "kind": "fn",
-          "startLine": 280,
-          "endLine": 328,
+          "startLine": 301,
+          "endLine": 349,
           "tokens": 465
         },
         {
           "name": "test_ensure_default_record_matrix_does_not_override_existing_binding",
           "kind": "fn",
-          "startLine": 329,
-          "endLine": 375,
+          "startLine": 350,
+          "endLine": 396,
           "tokens": 442
         },
         {
           "name": "test_list_project_bindings_returns_normalized_steps",
           "kind": "fn",
-          "startLine": 376,
-          "endLine": 410,
+          "startLine": 397,
+          "endLine": 431,
           "tokens": 290
         },
         {
           "name": "test_list_project_bindings_empty_when_no_binding",
           "kind": "fn",
-          "startLine": 411,
-          "endLine": 436,
+          "startLine": 432,
+          "endLine": 457,
           "tokens": 239
         },
         {
           "name": "test_list_project_bindings_404_for_other_project",
           "kind": "fn",
-          "startLine": 437,
-          "endLine": 470,
+          "startLine": 458,
+          "endLine": 491,
           "tokens": 302
         },
         {
           "name": "test_create_project_in_personal_workspace_is_rejected",
           "kind": "fn",
-          "startLine": 471,
-          "endLine": 489,
+          "startLine": 492,
+          "endLine": 510,
           "tokens": 170
         },
         {
           "name": "test_create_project_duplicate_no_is_409_not_500",
           "kind": "fn",
-          "startLine": 490,
-          "endLine": 516,
+          "startLine": 511,
+          "endLine": 537,
           "tokens": 269
         },
         {
           "name": "test_create_project_other_integrity_error_is_not_409",
           "kind": "fn",
-          "startLine": 517,
-          "endLine": 566,
-          "tokens": 489
+          "startLine": 538,
+          "endLine": 592,
+          "tokens": 544
         }
       ]
     },
@@ -51109,12 +51123,28 @@
     },
     "pcs-frontend/src/hooks/useProjectScope.ts": {
       "description": "`useProjectScope` —— 当前**项目作用域**（P10-H · T1 · TODO-194）。",
-      "tokens": 471,
-      "hash": "b52818fe1183b4c0",
-      "size": 2182,
-      "mtimeMs": 1795390535513.7698,
-      "updatedAt": "2026-11-22T23:35:35.566Z",
-      "source": "hook"
+      "tokens": 760,
+      "hash": "ec894bdb157afba5",
+      "size": 3637,
+      "mtimeMs": 1797037710384.8335,
+      "updatedAt": "2026-12-12T01:08:30.457Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ProjectScope",
+          "kind": "section",
+          "startLine": 42,
+          "endLine": 62,
+          "tokens": 158
+        },
+        {
+          "name": "useProjectScope",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 90,
+          "tokens": 272
+        }
+      ]
     },
     "pcs-frontend/src/pages/pms/PmsPage.tsx": {
       "description": "PmsPage — PMS 管道材料规格（P10-H · T2 · TODO-195）。",
@@ -51774,58 +51804,95 @@
     },
     "pcs-frontend/src/store/projectScope.ts": {
       "description": "项目作用域 store（P10-H · T1 · TODO-194）。",
-      "tokens": 1542,
-      "hash": "eb36e04052e454d7",
-      "size": 6606,
-      "mtimeMs": 1795390531516.66,
-      "updatedAt": "2026-11-22T23:35:31.565Z",
+      "tokens": 3241,
+      "hash": "1ce36ea988ddc130",
+      "size": 14950,
+      "mtimeMs": 1797036313228.139,
+      "updatedAt": "2026-12-12T00:45:13.279Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ProjectOption",
           "kind": "section",
-          "startLine": 44,
-          "endLine": 49,
-          "tokens": 30
+          "startLine": 45,
+          "endLine": 67,
+          "tokens": 180
+        },
+        {
+          "name": "WorkspaceOption",
+          "kind": "section",
+          "startLine": 68,
+          "endLine": 75,
+          "tokens": 50
         },
         {
           "name": "ProjectScopeState",
           "kind": "section",
-          "startLine": 50,
-          "endLine": 65,
-          "tokens": 113
+          "startLine": 76,
+          "endLine": 137,
+          "tokens": 480
         },
         {
           "name": "httpStatus",
           "kind": "fn",
-          "startLine": 66,
-          "endLine": 70,
+          "startLine": 138,
+          "endLine": 142,
           "tokens": 49
         },
         {
           "name": "fetchCandidateIds",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 107,
-          "tokens": 348
+          "startLine": 143,
+          "endLine": 186,
+          "tokens": 418
         },
         {
           "name": "fetchNames",
           "kind": "fn",
-          "startLine": 108,
-          "endLine": 185,
-          "tokens": 643
+          "startLine": 187,
+          "endLine": 216,
+          "tokens": 271
+        },
+        {
+          "name": "fetchWorkspaceDetail",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 231,
+          "tokens": 118
+        },
+        {
+          "name": "buildWorkspaces",
+          "kind": "fn",
+          "startLine": 232,
+          "endLine": 394,
+          "tokens": 1298
         }
       ]
     },
     "pcs-frontend/src/components/common/ProjectSelector.tsx": {
-      "description": "`ProjectSelector` —— 顶栏的**项目切换**（P10-H · T1 · TODO-194）。",
-      "tokens": 464,
-      "hash": "e5d74303fae48d7f",
-      "size": 1952,
-      "mtimeMs": 1795390716308.0027,
-      "updatedAt": "2026-11-22T23:38:36.357Z",
-      "source": "hook"
+      "description": "`ProjectSelector` —— 顶栏的**项目切换**（P10-H · T1 · TODO-194）",
+      "tokens": 1000,
+      "hash": "af941fa186508902",
+      "size": 4148,
+      "mtimeMs": 1797036348516.5518,
+      "updatedAt": "2026-12-12T00:45:48.564Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "workspaceTypeTag",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 61,
+          "tokens": 139
+        },
+        {
+          "name": "ProjectSelector",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 137,
+          "tokens": 590
+        }
+      ]
     },
     "pcs-frontend/src/mocks/seed/projects.ts": {
       "description": "项目 + 我的授权 seed（P10-H · T1 · TODO-194 · 项目选择器的数据源）。",
@@ -69931,11 +69998,11 @@
     },
     "docs/solutions/frontend-issues/placeholder-project-id-fallback-hides-real-404.md": {
       "description": "占位 project id 兜底 ⇒ ⇒ ⇒ **把「没有作用域」变成静默 404**",
-      "tokens": 632,
-      "hash": "cbd3f4b17f7cd1b8",
-      "size": 3764,
-      "mtimeMs": 1797026689917.3472,
-      "updatedAt": "2026-12-11T22:04:49.965Z",
+      "tokens": 1019,
+      "hash": "9df25664a3c9f6da",
+      "size": 6108,
+      "mtimeMs": 1797037523111.511,
+      "updatedAt": "2026-12-12T01:05:23.161Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a2-seg2.md": {
@@ -69945,6 +70012,404 @@
       "size": 8499,
       "mtimeMs": 1797028241247.251,
       "updatedAt": "2026-12-11T22:30:41.319Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-12-todo-cleanup-batch-a3.md": {
+      "description": "批 A3 —— 三条「例外 / 占位」清零（含未解决 1-6 **全部**本批解决）",
+      "tokens": 3283,
+      "hash": "78b7e6f4eecb4951",
+      "size": 19819,
+      "mtimeMs": 1797037502533.0215,
+      "updatedAt": "2026-12-12T01:05:02.585Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/components/common/ScopeNotice.tsx": {
+      "description": "`ScopeNotice` —— 「**没有项目作用域**」的提示（批 A3 · T1-c · TODO-167）。",
+      "tokens": 228,
+      "hash": "0262973159b66933",
+      "size": 1116,
+      "mtimeMs": 1797036368192.2246,
+      "updatedAt": "2026-12-12T00:46:08.252Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/pages/heat/HeatComputePage.tsx": {
+      "description": "HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。",
+      "tokens": 4836,
+      "hash": "4e3e3d240fa7be35",
+      "size": 18270,
+      "mtimeMs": 1797036423812.3015,
+      "updatedAt": "2026-12-12T00:47:03.864Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "StreamListItem",
+          "kind": "section",
+          "startLine": 56,
+          "endLine": 62,
+          "tokens": 33
+        },
+        {
+          "name": "PcsErrorEnvelope",
+          "kind": "section",
+          "startLine": 63,
+          "endLine": 69,
+          "tokens": 32
+        },
+        {
+          "name": "extractPcsError",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 99,
+          "tokens": 301
+        },
+        {
+          "name": "HeatComputePage",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 507,
+          "tokens": 3981
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/vessel/VesselComputePage.tsx": {
+      "description": "VesselComputePage — VESSEL 容器计算界面（P5-1-4 / Task 5）。",
+      "tokens": 5084,
+      "hash": "6955775d4019ac7f",
+      "size": 18717,
+      "mtimeMs": 1797036478913.389,
+      "updatedAt": "2026-12-12T00:47:58.973Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "StreamLite",
+          "kind": "section",
+          "startLine": 47,
+          "endLine": 53,
+          "tokens": 40
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 54,
+          "endLine": 63,
+          "tokens": 85
+        },
+        {
+          "name": "PcsErrorEnvelope",
+          "kind": "section",
+          "startLine": 64,
+          "endLine": 67,
+          "tokens": 20
+        },
+        {
+          "name": "extractPcsError",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 79,
+          "tokens": 128
+        },
+        {
+          "name": "coerceNum",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 114,
+          "tokens": 246
+        },
+        {
+          "name": "VesselComputePage",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 505,
+          "tokens": 3993
+        },
+        {
+          "name": "NumberRowProps",
+          "kind": "section",
+          "startLine": 506,
+          "endLine": 513,
+          "tokens": 40
+        },
+        {
+          "name": "NumberRow",
+          "kind": "fn",
+          "startLine": 514,
+          "endLine": 533,
+          "tokens": 102
+        },
+        {
+          "name": "renderCheckTag",
+          "kind": "fn",
+          "startLine": 534,
+          "endLine": 541,
+          "tokens": 91
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/sep_equip/SepEquipComputePage.tsx": {
+      "description": "SepEquipComputePage — SEP_EQUIP 分离设备计算界面（P5-2-4 / Task 12）。",
+      "tokens": 4406,
+      "hash": "d50ec04dbe4011c9",
+      "size": 16264,
+      "mtimeMs": 1797036491818.1753,
+      "updatedAt": "2026-12-12T00:48:11.870Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "StreamLite",
+          "kind": "section",
+          "startLine": 45,
+          "endLine": 51,
+          "tokens": 40
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 52,
+          "endLine": 62,
+          "tokens": 113
+        },
+        {
+          "name": "PcsErrorEnvelope",
+          "kind": "section",
+          "startLine": 63,
+          "endLine": 66,
+          "tokens": 20
+        },
+        {
+          "name": "extractPcsError",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 113,
+          "tokens": 346
+        },
+        {
+          "name": "SepEquipComputePage",
+          "kind": "fn",
+          "startLine": 114,
+          "endLine": 318,
+          "tokens": 1788
+        },
+        {
+          "name": "DeviceParamsFieldsProps",
+          "kind": "section",
+          "startLine": 319,
+          "endLine": 326,
+          "tokens": 68
+        },
+        {
+          "name": "DeviceParamsFields",
+          "kind": "fn",
+          "startLine": 327,
+          "endLine": 483,
+          "tokens": 1414
+        },
+        {
+          "name": "NumberFieldProps",
+          "kind": "section",
+          "startLine": 484,
+          "endLine": 490,
+          "tokens": 35
+        },
+        {
+          "name": "NumberField",
+          "kind": "fn",
+          "startLine": 491,
+          "endLine": 508,
+          "tokens": 92
+        },
+        {
+          "name": "renderResultValue",
+          "kind": "fn",
+          "startLine": 509,
+          "endLine": 530,
+          "tokens": 168
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/cv/CvComputePage.tsx": {
+      "description": "CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。",
+      "tokens": 3741,
+      "hash": "35e84bd52d78922a",
+      "size": 14185,
+      "mtimeMs": 1797036497657.0786,
+      "updatedAt": "2026-12-12T00:48:17.712Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PcsErrorEnvelope",
+          "kind": "section",
+          "startLine": 41,
+          "endLine": 44,
+          "tokens": 20
+        },
+        {
+          "name": "extractPcsError",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 53,
+          "tokens": 96
+        },
+        {
+          "name": "coerceNum",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 58,
+          "tokens": 49
+        },
+        {
+          "name": "StreamLite",
+          "kind": "section",
+          "startLine": 59,
+          "endLine": 63,
+          "tokens": 20
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 64,
+          "endLine": 76,
+          "tokens": 111
+        },
+        {
+          "name": "NumberField",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 105,
+          "tokens": 146
+        },
+        {
+          "name": "BoolTag",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 109,
+          "tokens": 46
+        },
+        {
+          "name": "CvComputePage",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 379,
+          "tokens": 2909
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/util/CoolingWaterPage.tsx": {
+      "description": "CoolingWaterPage — P7-6B 冷却水子表 UI（P7 Sprint 2 R1 §7.2）。",
+      "tokens": 3516,
+      "hash": "1bf21aee0c93f95f",
+      "size": 13194,
+      "mtimeMs": 1797036578345.7456,
+      "updatedAt": "2026-12-12T00:49:38.400Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PcsErrorEnvelope",
+          "kind": "section",
+          "startLine": 44,
+          "endLine": 47,
+          "tokens": 20
+        },
+        {
+          "name": "extractPcsError",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 55,
+          "tokens": 80
+        },
+        {
+          "name": "coerceNum",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 60,
+          "tokens": 44
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 61,
+          "endLine": 65,
+          "tokens": 20
+        },
+        {
+          "name": "CoolingWaterPage",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 413,
+          "tokens": 2946
+        }
+      ]
+    },
+    "pcs-frontend/tests/components/common/workspaceSelector.test.tsx": {
+      "description": "**工作区选择器**测试（批 A3 · T1-b · TODO-167 · SPEC §3.2 TopBar）。",
+      "tokens": 1787,
+      "hash": "422cdce77d74b428",
+      "size": 7154,
+      "mtimeMs": 1797036916345.187,
+      "updatedAt": "2026-12-12T00:55:16.396Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ok",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 36,
+          "tokens": 27
+        },
+        {
+          "name": "grant",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 55,
+          "tokens": 121
+        },
+        {
+          "name": "serve",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 93,
+          "tokens": 364
+        },
+        {
+          "name": "openWorkspaceDropdown",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 195,
+          "tokens": 983
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/projectScopeRatchet.test.tsx": {
+      "description": "**项目 / 工作区作用域**的棘轮（批 A3 · T1-d · TODO-167）。",
+      "tokens": 2079,
+      "hash": "17d834752bf03da0",
+      "size": 8247,
+      "mtimeMs": 1797036932628.92,
+      "updatedAt": "2026-12-12T00:55:32.680Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "walk",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 43,
+          "tokens": 97
+        },
+        {
+          "name": "codeLines",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 209,
+          "tokens": 1651
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a3-seg1.md": {
+      "description": "QA 报告 —— 批 A3 段一（前端作用域收口 + 顶栏工作区选择器）",
+      "tokens": 1845,
+      "hash": "a801011e5e43de5f",
+      "size": 10513,
+      "mtimeMs": 1797038286154.261,
+      "updatedAt": "2026-12-12T01:18:06.208Z",
       "source": "hook"
     }
   }

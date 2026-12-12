@@ -9,7 +9,7 @@
  *
  * 用 MSW node server (仿 tests/api/stream_api.test.ts pattern) — fetch 真请求 + 断言契约。
  */
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -112,6 +112,21 @@ afterEach(() => {
 afterAll(() => {
   server.close();
 });
+
+// ⚠️ **项目作用域**（批 A3 · T1-c）—— 页面现在**真值**取项目/工作区 id
+// ⇒ ⇒ ⇒ 拿不到作用域 ⇒ **不发请求** ⇒ ⇒ ⇒ 测试里必须给出作用域。
+vi.mock('../../../src/hooks/useProjectScope', () => ({
+  useProjectScope: () => ({
+    projectId: '00000000-0000-0000-0000-000000000001',
+    workspaceId: '00000000-0000-0000-0000-000000000002',
+    projects: [],
+    workspaces: [],
+    loading: false,
+    error: null,
+    selectProject: vi.fn(),
+    selectWorkspace: vi.fn(),
+  }),
+}));
 
 describe('CoolingWaterPage — R1 §7.2 9 类水 (P7-6B frontend)', () => {
   it('渲染 PageHeader + 4 Statistic Card + CRUD form', async () => {

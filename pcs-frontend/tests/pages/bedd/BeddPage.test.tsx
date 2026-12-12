@@ -48,6 +48,9 @@ beforeEach(() => {
     projects: [],
     loading: false,
     error: null,
+    workspaceId: 'w1',
+    workspaces: [],
+    selectWorkspace: vi.fn(),
     selectProject: vi.fn(),
   });
   get.mockImplementation((url: string) => {
@@ -81,6 +84,9 @@ describe('BeddPage — 分组 Tab', () => {
       projects: [],
       loading: false,
       error: '当前身份没有可用的项目作用域',
+      workspaceId: 'w1',
+      workspaces: [],
+      selectWorkspace: vi.fn(),
       selectProject: vi.fn(),
     });
     render(<BeddPage />);

@@ -31,9 +31,10 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
-import { PROJECT_ID } from '../../constants/env';
 import { sepEquipApi, type SepEquipCalculateResponse } from '../../api/sepEquip';
 import { streamApi } from '../../api/stream';
+import { useProjectScope } from '../../hooks/useProjectScope';
+import { ScopeNotice } from '../../components/common/ScopeNotice';
 import type {
   CycloneParams,
   GravitySeparatorParams,
@@ -125,13 +126,18 @@ export function SepEquipComputePage({
   const [fetchedStreams, setFetchedStreams] = useState<StreamLite[] | null>(null);
   const [streamsLoading, setStreamsLoading] = useState(false);
 
+  // ⚠️ **项目作用域**（批 A3 · T1-c）⇒ ⇒ ⇒ 真值，不是占位 id
+  const { projectId, error: scopeError } = useProjectScope();
+
   // OPEN-4-2：未注入 streams 时走 streamApi 自取
   useEffect(() => {
     if (streamsProp !== undefined) return;
+    // ⚠️ **拿不到作用域 ⇒ 零请求**（不是发占位 id ⇒ 那是生产上的 404）
+    if (!projectId) return;
     let cancelled = false;
     setStreamsLoading(true);
     streamApi
-      .listByProject(PROJECT_ID)
+      .listByProject(projectId)
       .then((list) => {
         if (cancelled) return;
         // streamApi 不返 sign_status（轻量子集）；不伪造 CHECKED，
@@ -153,7 +159,7 @@ export function SepEquipComputePage({
     return () => {
       cancelled = true;
     };
-  }, [streamsProp]);
+  }, [streamsProp, projectId]);
 
   const streams = streamsProp ?? fetchedStreams ?? [];
   const checkedStreams = streams; // sign_status 过滤在 streamApi/mock 阶段由调用方控制
@@ -203,6 +209,16 @@ export function SepEquipComputePage({
       setCalculating(false);
     }
   };
+
+  // ⚠️ **没有作用域 ⇒ 不渲染业务区**（拿不到就**不发**请求，不是发占位 id）
+  if (scopeError || !projectId) {
+    return (
+      <div data-testid="sep-equip-compute-page">
+        <PageHeader title="SEP_EQUIP 分离设备计算" module="SEP_EQUIP" actions={null} />
+        <ScopeNotice error={scopeError} />
+      </div>
+    );
+  }
 
   return (
     <div data-testid="sep-equip-compute-page">

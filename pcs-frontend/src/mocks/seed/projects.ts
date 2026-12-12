@@ -9,6 +9,8 @@
  */
 import type { components } from '../../types/api';
 
+import { WORKSPACE_ID, WORKSPACE_ID_P2 } from './ids';
+
 type ProjectOut = components['schemas']['ProjectOut'];
 type UserProjectResponse = components['schemas']['UserProjectResponse'];
 type ProjectVersionSequenceOut =
@@ -31,6 +33,9 @@ export const seedProjects: ProjectOut[] = [
     unit_system: 'SI',
     // ⚠️ 项目两态（P10-K · W-2c）—— DRAFT = 向导没走完
     status: 'ACTIVE',
+    // ⚠️ **项目自带的正式工作区**（批 A3 · T1-a · 契约新增必填字段）
+    // ⇒ ⇒ ⇒ 前端**非 admin** 拿项目工作区的**唯一入口**。
+    workspace_id: WORKSPACE_ID,
   },
   {
     project_id: '00000000-0000-0000-0000-000000000002',
@@ -41,6 +46,7 @@ export const seedProjects: ProjectOut[] = [
     electricity_value_type: 'EQUIVALENT_VALUE',
     unit_system: 'SI',
     status: 'ACTIVE',
+    workspace_id: WORKSPACE_ID_P2,
   },
 ];
 

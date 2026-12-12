@@ -23,6 +23,7 @@ import {
   USER_ALICE,
   USER_BOB,
   WORKSPACE_ID,
+  WORKSPACE_ID_P2,
   WS_FORMAL_FREE,
   WS_PERSONAL,
   WS_TEMPORARY,
@@ -40,6 +41,19 @@ export const seedWorkspaces: Workspace[] = [
     retention_days: null,
     // ⚠️ 2026-10-18 契约补齐：WorkspaceOut 要求 status，手写 Workspace
     // 类型没有它 —— 真后端下工作区列表的状态列恒为 undefined。
+    status: 'ACTIVE',
+  },
+  {
+    // ⚠️ **项目 0002 自带的 FORMAL 工作区**（批 A3 · T1-a）—— `ProjectOut`
+    //   的 `workspace_id` 必填 ⇒ ⇒ ⇒ 项目 0002 也得有一个挂它的工作区。
+    workspace_id: WORKSPACE_ID_P2,
+    workspace_type: 'FORMAL',
+    name: '炼油改扩建项目',
+    project_id: '00000000-0000-0000-0000-000000000002',
+    owner_id: USER_BOB,
+    created_at: '2026-09-20T09:00:00Z',
+    last_active_at: '2026-09-20T09:00:00Z',
+    retention_days: null,
     status: 'ACTIVE',
   },
   {

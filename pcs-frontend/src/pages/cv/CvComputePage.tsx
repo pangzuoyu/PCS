@@ -4,7 +4,7 @@
  * SPEC §7.12 设备计算统一页面模式 + OpenAPI：
  * - POST /api/v1/cv/calculate（IEC 60534-2-1 Cv + P6-4 C-24 Masonelian fl）
  * - 输入：phase 分支（LIQUID：SG/ρ + dP_bar + Pv/Pc；GAS：M/Z/γ + dP_pa + xT）
- *   + project_id/workspace_id（PROJECT_ID 同源占位，与 HeatComputePage 同模式）
+ *   + project_id/workspace_id（**真值** · 批 A3 · T1-c ⇒ 来自 `useProjectScope`）
  *   + source_stream_id（CHECKED 物流锚点）
  * - 输出：Cv_calculated/Cv_selected + choked/cavitation/flashing + 噪音 +
  *   P6-4 三新字段（fl / flash_steam_rate_kg_s / masonelian_model，仅 LIQUID 填充）
@@ -28,8 +28,9 @@ import {
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { cvApi } from '../../api/cv';
-import { PROJECT_ID } from '../../constants/env';
 import { streamApi } from '../../api/stream';
+import { useProjectScope } from '../../hooks/useProjectScope';
+import { ScopeNotice } from '../../components/common/ScopeNotice';
 import type {
   CvCalculateRequest,
   CvCalculateResponse,
@@ -134,11 +135,16 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
 
+  // ⚠️ **项目 / 工作区作用域**（批 A3 · T1-c）⇒ ⇒ ⇒ 真值，不是占位 id
+  const { projectId, workspaceId, error: scopeError } = useProjectScope();
+
   useEffect(() => {
     if (streamsProp !== undefined) return;
+    // ⚠️ **拿不到作用域 ⇒ 零请求**（不是发占位 id ⇒ 那是生产上的 404）
+    if (!projectId) return;
     let cancelled = false;
     streamApi
-      .listByProject(PROJECT_ID)
+      .listByProject(projectId)
       .then((list) => {
         if (cancelled) return;
         setFetchedStreams(list.map((s) => ({ stream_id: s.stream_id, tag_number: s.tag_number })));
@@ -149,7 +155,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
     return () => {
       cancelled = true;
     };
-  }, [streamsProp]);
+  }, [streamsProp, projectId]);
 
   const streams = streamsProp ?? fetchedStreams ?? [];
 
@@ -158,12 +164,18 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
       setError('请选择源物流');
       return;
     }
+    // ⚠️ **没有工作区作用域 ⇒ 不发请求**（后端 schema 只校验 UUID 不验存在 ⇒
+    //    发占位 id ⇒ 生产上必报 404 / MISMATCH）
+    if (!projectId || !workspaceId) {
+      setError('没有可用的项目/工作区作用域，无法计算');
+      return;
+    }
     setError(null);
     setCalculating(true);
     const req: CvCalculateRequest = {
-      project_id: PROJECT_ID,
-      // HEAT-WORKSPACE-ID-INCORRECT 同模式：mock 阶段 PROJECT_ID 同源占位
-      workspace_id: PROJECT_ID,
+      project_id: projectId,
+      // ⚠️ **真值**（批 A3 · T1-c）—— 不再是「同源占位」
+      workspace_id: workspaceId,
       design_stage: 'BASIC',
       standard_profile_code: 'IEC_60534',
       fluid_phase: phase,
@@ -192,6 +204,16 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
       setCalculating(false);
     }
   };
+
+  // ⚠️ **没有作用域 ⇒ 不渲染业务区**（拿不到就**不发**请求，不是发占位 id）
+  if (scopeError || !projectId) {
+    return (
+      <div data-testid="cv-compute-page">
+        <PageHeader title="CV 控制阀计算" actions={null} />
+        <ScopeNotice error={scopeError} />
+      </div>
+    );
+  }
 
   return (
     <div data-testid="cv-compute-page">

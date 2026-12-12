@@ -221,6 +221,27 @@ async def test_create_project_persists_row(client, db_session, admin_headers):
     assert resp2.json()["project_no"] == payload["project_no"]
 
 
+async def test_project_out_exposes_workspace_id(client, db_session, admin_headers):
+    """`ProjectOut.workspace_id` = 项目自带的正式工作区（批 A3 · T1-a）。
+
+    ⚠️ **为什么必须有它**：前端要按项目取「工作区作用域」，而
+    `GET /workspaces` 对**非 admin 只列自己拥有的** ⇒ ⇒ ⇒ 别人建的项目
+    ⇒ 前端拿不到它的工作区 ⇒ ⇒ ⇒ 只能发**占位 id**（生产上 404 / 库外 uuid）
+    ⇒ ⇒ ⇒ 这个字段是**非 admin 用户拿到项目工作区的唯一入口**。
+    """
+    workspace_id = await _make_workspace(db_session)
+    resp = await client.post(
+        "/api/v1/projects", json=_payload(workspace_id), headers=admin_headers
+    )
+    assert resp.status_code == 201, resp.text
+    project_id = resp.json()["project_id"]
+    assert resp.json()["workspace_id"] == str(workspace_id)
+
+    resp2 = await client.get(f"/api/v1/projects/{project_id}", headers=admin_headers)
+    assert resp2.status_code == 200
+    assert resp2.json()["workspace_id"] == str(workspace_id)
+
+
 async def test_create_project_defaults_status_and_product_category(
     client, db_session, admin_headers
 ):

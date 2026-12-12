@@ -99,6 +99,7 @@ def _to_out(record: Project) -> ProjectOut:
         ),
         unit_system=record.unit_system,
         status=record.status,
+        workspace_id=record.workspace_id,
     )
 
 

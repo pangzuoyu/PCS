@@ -30,7 +30,7 @@ import {
   mockPsvStandardProfile,
 } from '../../src/mocks/handlers';
 import { mockHeatDetail, mockHeatWeightResult } from '../../src/mocks/heat';
-import { seedChecklist } from '../../src/mocks/seed/workspaces';
+import { seedChecklist, seedWorkspaces } from '../../src/mocks/seed/workspaces';
 import { seedStreams } from '../../src/mocks/seed/streams';
 // ⚠️ **批 S2l · TODO-276**：契约声明 uuid 的字段（`state_point_id` /
 //    `stream_id` / `record_id` …）⇒ 一律用**常量** ⇒ 改值只改一处。
@@ -115,6 +115,23 @@ describe('mock ↔ 契约 · checklist', () => {
       '/api/v1/checklist/projects/{project_id}/completeness',
       'get',
       body,
+    );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// ①-bis workspaces（1 条 · 批 A3 · T1-a 新增的 mock 端点）
+// ---------------------------------------------------------------------------
+
+describe('mock ↔ 契约 · workspaces', () => {
+  it('GET /api/v1/workspaces/{workspace_id} ⇒ WorkspaceOut', () => {
+    // ⚠️ 批 A3 · T1-a：项目自带的 FORMAL 工作区**不在** `GET /workspaces`
+    //   的结果里（它属于项目，不属于当前用户）⇒ ⇒ ⇒ 前端只能按 id 取
+    //   ⇒ ⇒ ⇒ mock 必须有这个端点 ⇒ ⇒ ⇒ 且形状要过契约校验。
+    expectContract(
+      '/api/v1/workspaces/{workspace_id}',
+      'get',
+      seedWorkspaces.find((w) => w.workspace_id === '00000000-0000-0000-0000-000000000002'),
     );
   });
 });

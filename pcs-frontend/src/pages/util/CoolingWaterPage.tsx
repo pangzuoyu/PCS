@@ -34,7 +34,8 @@ import {
 import { PageHeader } from '../../components/common/PageHeader';
 import { utilApi, WATER_TYPE_OPTIONS } from '../../api/util';
 import type { components } from '../../types/api';
-import { PROJECT_ID } from '../../constants/env';
+import { useProjectScope } from '../../hooks/useProjectScope';
+import { ScopeNotice } from '../../components/common/ScopeNotice';
 import type { StrictColumns } from '../../types/strictColumns';
 
 type UtilHeatExchangeCreateRequest = components['schemas']['UtilHeatExchangeCreateRequest'];
@@ -66,10 +67,15 @@ export function CoolingWaterPage({
   workspace_id,
   project_id,
 }: Props): JSX.Element {
-  const projId = project_id || PROJECT_ID;
-  // P7-6B 冷却水子表通过 PROJECT_ID 同源占位 (与 HeatComputePage 同模式);
-  // workspace_id 由 meta/projects 取真实值; 当前 batch 简化用 project_id 复用.
-  const wsId = workspace_id || projId;
+  // ⚠️ **项目 / 工作区作用域**（批 A3 · T1-c）⇒ ⇒ ⇒ 真值，不是占位 id
+  // ⚠️ **工作区**不再拿 project id 顶上（那正是「同源占位」的债 · TODO-167）
+  const {
+    projectId: scopeProjectId,
+    workspaceId: scopeWorkspaceId,
+    error: scopeError,
+  } = useProjectScope();
+  const projId = project_id ?? scopeProjectId;
+  const wsId = workspace_id ?? scopeWorkspaceId;
   const [form] = Form.useForm();
   const [data, setData] = useState<UtilHeatExchangeResponse[]>([]);
   const [loading, setLoading] = useState(false);
@@ -79,6 +85,11 @@ export function CoolingWaterPage({
   const load = async (): Promise<void> => {
     setLoading(true);
     setErrorMsg(null);
+    // ⚠️ **没有作用域 ⇒ 不发请求**（发占位 id ⇒ 生产上必 404）
+    if (!projId || !wsId) {
+      setLoading(false);
+      return;
+    }
     try {
       const rows = await utilApi.listHeatExchange({
         project_id: projId,
@@ -152,6 +163,11 @@ export function CoolingWaterPage({
     }
     if (consumption_t_h <= 0) {
       setErrorMsg('小时消耗必须 > 0');
+      return;
+    }
+    // ⚠️ **没有作用域 ⇒ 不发请求**（发占位 id ⇒ 生产上必 404）
+    if (!projId || !wsId) {
+      setErrorMsg('没有可用的项目/工作区作用域，无法创建');
       return;
     }
     const body: UtilHeatExchangeCreateRequest = {
@@ -253,6 +269,10 @@ export function CoolingWaterPage({
         message="复用 utility_heat_exchange.medium_type 9 类水设计；不新建表。R1 §7.2 折标系数来自 GB 30251-2024 附录 A 工艺室 2026-10-08 签齐。"
         style={{ marginBottom: 16 }}
       />
+
+      {/* ⚠️ **没有项目作用域 ⇒ 不渲染业务区**（列表/创建都要 project_id +
+          workspace_id ⇒ 拿不到就**不发**请求，不是发占位 id）。 */}
+      {scopeError && <ScopeNotice error={scopeError} />}
 
       {errorMsg && (
         <Alert

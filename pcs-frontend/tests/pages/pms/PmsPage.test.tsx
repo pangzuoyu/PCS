@@ -70,6 +70,9 @@ beforeEach(() => {
     projects: [],
     loading: false,
     error: null,
+    workspaceId: 'w1',
+    workspaces: [],
+    selectWorkspace: vi.fn(),
     selectProject: vi.fn(),
   });
   get.mockResolvedValue({ data: { items: ITEMS, total: 2, limit: 100, offset: 0 } } as never);
@@ -92,6 +95,9 @@ describe('PmsPage — 取数与渲染', () => {
       projects: [],
       loading: false,
       error: '当前身份没有可用的项目作用域',
+      workspaceId: 'w1',
+      workspaces: [],
+      selectWorkspace: vi.fn(),
       selectProject: vi.fn(),
     });
     render(<PmsPage />);

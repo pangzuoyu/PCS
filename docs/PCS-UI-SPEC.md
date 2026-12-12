@@ -1,7 +1,7 @@
 PCS-UI-SPEC.md
 yaml
 文件标识: PCS-UI-SPEC-2026-002
-当前版本: V2.25
+当前版本: V2.26
 发布日期: 2026-12-12
 适用对象: 前端开发（Claude Code）、UI 走查、测试
 依据文档:
@@ -212,7 +212,7 @@ text
 元素	行为
 Logo	点击回项目总览
 项目切换	下拉，显示最近项目 + 搜索
-工作区切换	FORMAL 绿标 / PERSONAL 灰标 / TEMPORARY 灰斜体；切换后全局刷新
+工作区切换	FORMAL 绿标 / PERSONAL 灰标 / TEMPORARY 灰斜体；切换后全局刷新。⚠️ **候选口径（批 A3 · V2.26）**：= **项目自带的正式工作区**（`GET /projects/{id}` 的 `workspace_id`）∪ **我自己拥有且挂该项目下的工作区**（`GET /workspaces` · 只列 `ACTIVE`）⇒ ⇒ ⇒ **非 admin 也能拿到别人建的项目的工作区**（`GET /workspaces` 对非 admin 只列自己拥有的）⇒ ⇒ ⇒ **别人的 PERSONAL / TEMPORARY 不列**（口径，不是缺陷）⇒ ⇒ ⇒ **无候选 ⇒ 不渲染该下拉**（不是渲染空框）⇒ ⇒ ⇒ 切换后**所有按 `workspace_id` 发请求的页面立即改用新值**（不重启、不定格）
 单位制	显示当前单位制，只读（在 PMS 中修改）
 全局搜索	位号 / 物流号 / 管道号 / 设备位号；结果分组
 通知	未读数红点；点击打开通知中心抽屉
@@ -2806,6 +2806,7 @@ V2.23	2026-11-25	**§7.10.6 的 D1 / D3 两条规则落地**（TODO-210 批 · V
 V2.24	2026-12-11	**§7.20「角色分配」从「⏳ 未实现」改成「后端已实现 · 前端未实现」**（TODO-092 · 批 A1 裁决落地）· ① **后端端点** `PUT /api/v1/admin/users/{user_id}/roles`（**SYSTEM_ADMIN 才可见**，与本页其余 ADMIN 入口同口径）⇒ ⇒ ⇒ 请求体 `{ "role": "<单值>" }`（**不是 `roles` 列表** —— JWT 的 `role` claim 是单值 ⇒ 收 list 会造出第二个真相源）⇒ ⇒ ⇒ 响应 `{user_id, username, roles, token_version}`；②**两条守卫** —— **禁改自己**（409 `SELF_ROLE_CHANGE_FORBIDDEN` ⇒ 否则 admin 能把自己降级 ⇒ 把自己关在门外）· 非法角色 **422 `INVALID_ROLE`**（词表 = **`ALLOWED_ROLES`** ⇒ ⚠️ **`DATA_ADMIN` 不在其中**（它在 `ApprovalRole` 里）⇒ 收下它会让该用户下次 refresh 拿 403 ⇒ 前端**不得**把它放进下拉）；③⚠️ **改角色 ≠ 立刻改权限** —— `users.roles` **不参与请求期鉴权**（`current_actor` 读 JWT 的 `role` claim）⇒ ⇒ ⇒ 在手 access token **仍按旧角色**通过（ADR-0046 §④）⇒ ⇒ ⇒ 本端点让存量 refresh **全部 401**（`token_version += 1`）⇒ ⇒ ⇒ 用户**必须 refresh** ⇒ 而 refresh 已改成**查库取角色** ⇒ ⇒ ⇒ ⇒ 新 access 才是新角色 ⇒ ⇒ ⇒ ⇒ 前端提示**不能写「立即生效」**；④⚠️ **手工角色会被下次真实登录覆盖**（`token_issuer._write_real_role` ⇒ **无条件覆盖** `roles=[role]`）⇒ ⇒ ⇒ ⇒ 本端点是「**临时纠错 / 临时授权**」，**不是**永久角色来源 ⇒ ⇒ ⇒ ⇒ 前端该给一句提示；⑤**前端仍待做** —— `src/api/admin.ts` 加方法 + MSW handler + 角色分配 UI（`UserAdminPage.tsx` 的 roles 列现在**只展示**）⇒ ⇒ ⇒ **本版只登记后端**。	Claude Code
 
 V2.25	2026-12-12	**§7.13 EQUIP_LIST 的「设备状态」词表落地**（TODO-239）· ① **词表 = 后端 `EquipmentStatus` 的 N/E/D/M/F**（新建/已有/删除/修改/预留）⇒ ⇒ ⇒ 此前前端写死的是 **A/B/C/D** ⇒ ⇒ ⇒ 那是**另一套词表** ⇒ ⇒ ⇒ 「按状态筛选」**永远筛不出东西**（mock 模式也筛不出 —— seed 与选项表**同源错** ⇒ ⇒ ⇒ **假绿**）⇒ ⇒ ⇒ 本版把词表落成 `src/constants/equipmentStatus.json` ⇒ ⇒ ⇒ 并由后端守卫 `tests/architecture/test_equipment_status_vocabulary.py` **逐条比对**后端枚举 ⇒ ⇒ ⇒ **两边漂移即红**；② **「设备状态」列显示中文标签**（不是短码）⇒ ⇒ ⇒ 未知码**回退显示原码**（不吞信息）⇒ ⇒ ⇒ 筛选下拉 = **5 个中文标签 + 「全部状态」**。	Claude Code
+V2.26	2026-12-12	**§3.2 TopBar「工作区切换」补候选口径 + 批 A3 · T1 的作用域收口**（TODO-167）· ① **候选 = 项目自带的 FORMAL 工作区 ∪ 我自己拥有且挂该项目下的工作区**（数据源 `GET /projects/{id}` 的 `workspace_id` + `GET /workspaces` · 只列 `ACTIVE`）⇒ ⇒ ⇒ **非 admin 也能拿到别人建的项目的工作区**（此前 `GET /workspaces` 只列自己拥有的 ⇒ ⇒ ⇒ 前端只能发**占位 id** ⇒ ⇒ ⇒ 生产上必 404 / MISMATCH）；② ⚠️ **契约增量** —— `ProjectOut` 加**必填** `workspace_id`（uuid）⇒ ⇒ ⇒ 前端类型已重生成 ⇒ ⇒ ⇒ **OpenAPI 基线已滚**；③ **页面不再发占位 id** —— **12 个页面文件**（HEAT / CV / VESSEL / SEP_EQUIP / 交付物进度 / 签署矩阵 / 结果列表 / 冷却水子表 / 综合能耗 / SIM 物流一览 / SIM 物流向导 / 路由包装 `routeWrappers`）改为**读当前作用域** ⇒ ⇒ ⇒ **拿不到作用域 ⇒ 零请求 + 显示作用域说明**（不是发占位 id）；④ ⚠️ **工作区不拿 project id 顶上**（此前「同源占位」⇒ ⇒ ⇒ 生产上必错）⇒ ⇒ ⇒ 没有工作区 ⇒ **不发**要 `workspace_id` 的请求；⑤ **切换立即生效**（读 store 当前值 ⇒ ⇒ ⇒ 不在 mount 时定格）。	Claude Code
 
 ---
 

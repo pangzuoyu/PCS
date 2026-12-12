@@ -20,7 +20,7 @@
  * 4. ⚠️ 前端**不得**自行按项目过滤交付物 —— 后端已做项目守卫
  *    （`check_project_access_or_404`）⇒ 前端过滤会把「无权限」说成「无数据」。
  */
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -251,6 +251,21 @@ const server = setupServer(
     });
   }),
 );
+
+// ⚠️ **项目作用域**（批 A3 · T1-c）—— 页面现在**真值**取项目/工作区 id
+// ⇒ ⇒ ⇒ 拿不到作用域 ⇒ **不发请求** ⇒ ⇒ ⇒ 测试里必须给出作用域。
+vi.mock('../../../src/hooks/useProjectScope', () => ({
+  useProjectScope: () => ({
+    projectId: '00000000-0000-0000-0000-000000000001',
+    workspaceId: '00000000-0000-0000-0000-000000000002',
+    projects: [],
+    workspaces: [],
+    loading: false,
+    error: null,
+    selectProject: vi.fn(),
+    selectWorkspace: vi.fn(),
+  }),
+}));
 
 describe('DeliverableProgressPage —— 交付物进度（SPEC §6.24）', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));

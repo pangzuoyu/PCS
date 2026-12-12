@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-11T22:30:41.319Z
-> Files: 1890 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-12T01:18:06.208Z
+> Files: 1900 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4101 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~40544 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~40916 tok)
 
 ## .claude/rules/
 
@@ -228,6 +228,7 @@
 - `qa-report-pcs-backend-2026-12-11-batch-t1.md` — QA 报告 — PCS 批 T1（TODO 清理批 10）· 2026-12-11 (~818 tok)
 - `qa-report-pcs-backend-2026-12-12-batch-a2-seg2.md` — QA 报告 —— PCS 批 A2 · 段二（2026-12-12） (~1508 tok)
 - `qa-report-pcs-backend-2026-12-12-batch-a2.md` — QA 报告 · pcs-backend + pcs-frontend · 批 A2 段一（2026-12-12） (~1692 tok)
+- `qa-report-pcs-backend-2026-12-12-batch-a3-seg1.md` — QA 报告 —— 批 A3 段一（前端作用域收口 + 顶栏工作区选择器） (~1845 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -506,7 +507,7 @@
 - `PCS-SIGN-F-P0-001-2026-10-08.md` — PCS 折标系数正式签字确认书 (~1611 tok)
 - `PCS-SIGN-T5-2026-10-05.md` — T5 综合能耗验收 — 正式封版 (2026-10-05) (~1431 tok)
 - `PCS-T5-R1-ACCEPTANCE-2026-10-02.md` — PCS T5 ≤2% 验收报告 — F-P0-001 R1 综合能耗汇总 (~978 tok)
-- `PCS-UI-SPEC.md` (~24276 tok)
+- `PCS-UI-SPEC.md` (~24547 tok)
 - `PROD-CHECKLIST-F-P3-001-2026-10-02.md` — F-P3-001 Production 前置 Checklist (~1321 tok)
 - `production-readiness-F4-evidence.md` — P10-F · F4 证据档（生产就绪 · **技术项**）· 2026-12-01 (~5043 tok)
 - `production-readiness-F5-evidence.md` — P10-F · F5 证据档（生产就绪 · **运维项**）· 2026-12-01 (~967 tok)
@@ -717,7 +718,7 @@
 
 - `cross-repo-vocabulary-must-have-one-source.md` — 跨仓词表：**前端各写一份** ⇒ ⇒ ⇒ 筛选永远筛不出（且 mock **假绿**） (~605 tok)
 - `in-memory-token-session-cannot-survive-reload.md` — token 只存内存 ⇒ 整页刷新必然掉登录 ⇒ 「恢复」要靠**不是凭据**的东西 (~829 tok)
-- `placeholder-project-id-fallback-hides-real-404.md` — 占位 project id 兜底 ⇒ ⇒ ⇒ **把「没有作用域」变成静默 404** (~632 tok)
+- `placeholder-project-id-fallback-hides-real-404.md` — 占位 project id 兜底 ⇒ ⇒ ⇒ **把「没有作用域」变成静默 404** (~1019 tok)
 - `raw-fetch-bypasses-axios-token-interceptor.md` — 裸 `fetch` 绕开了 axios 拦截器 ⇒ 两条取数通道 ⇒ 只有一条被测过 (~503 tok)
 - `type-gate-only-covers-what-is-under-it.md` — 类型闸只管「**已经在闸下**的东西」⇒ ⇒ ⇒ 覆盖面要**另有一条**闸 (~780 tok)
 
@@ -848,6 +849,7 @@
 - `2026-12-10-batch-s2m-todo128-strict-client.md` — 批 S2m —— TODO-128 收尾半：「默认 `client` 改严格」到底还剩多大 (~1490 tok)
 - `2026-12-11-todo-cleanup-batch-a2.md` — 批 A2 —— 清理批 12：八处「做」+ 四条订正 + 三条登记 (~3992 tok)
 - `2026-12-11-todo-cleanup-batch-t1.md` — 批 T1 —— TODO 清理批 10（56 条全量核验后的第一批） (~2246 tok)
+- `2026-12-12-todo-cleanup-batch-a3.md` — 批 A3 —— 三条「例外 / 占位」清零（含未解决 1-6 **全部**本批解决） (~3283 tok)
 
 ## docs/superpowers/specs/
 
@@ -1639,7 +1641,7 @@
 - `pipe.py` — P4-2-5 PIPE 计算链 API。 (~2410 tok)
 - `pms.py` — PMS 管道材料规格 API（P10-H · T2 · TODO-195）。 (~1389 tok)
 - `project_templates.py` — 项目模板 API（P10-K · W-3 / W-3d · SPEC §7.5 项目向导第 3 步）。 (~1066 tok)
-- `projects.py` — 项目 API —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~5180 tok)
+- `projects.py` — 项目 API —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~5192 tok)
 - `psychro.py` — P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。 (~8037 tok)
 - `pump.py` — P4-4-4 PUMP 链 API。 (~2574 tok)
 - `record_edits.py` — 记录编辑审计读端点（TODO-066 · P9B-2 · T1）。 (~976 tok)
@@ -1728,7 +1730,7 @@
 - `pipe_line_list.py` — 管道一览表响应 schema（P10-C · T2 · TODO-159）。 (~1068 tok)
 - `pms.py` — PMS 管道材料规格的请求/响应契约（P10-H · T2 · TODO-195）。 (~491 tok)
 - `project_template.py` — Pydantic: ApprovalStep (~2260 tok)
-- `project.py` — 项目 schema —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~1127 tok)
+- `project.py` — 项目 schema —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~1513 tok)
 - `property.py` — 物性相关的**具名**契约（P10-H · TODO-199）。 (~1075 tok)
 - `psychro.py` — PSYCHRO Pydantic 请求/响应模型（P6-2 Task 26）。 (~9270 tok)
 - `record_edits.py` — 编辑审计读端点的响应（TODO-066 · P9B-2 · T1）。 (~336 tok)
@@ -2057,7 +2059,7 @@
 - `test_pms_bedd_api.py` — PMS / BEDD 端点（P10-H · T2 · TODO-195）。 (~3304 tok)
 - `test_probe_stale_read.py` — 临时探针：验证 T3 引入的 identity map 陈旧读（C-1）。**不提交**。 (~604 tok)
 - `test_project_constraints_pg.py` — 项目**词表 CHECK 约束**在真 PG 上的行为（P10-K · W-2 / W-2c / W-3b）。 (~2143 tok)
-- `test_project_creation.py` — 项目创建 API（`POST /projects`）+ 默认绑 RECORD 矩阵 —— P9B-2 · T-1。 (~5232 tok)
+- `test_project_creation.py` — 项目创建 API（`POST /projects`）+ 默认绑 RECORD 矩阵 —— P9B-2 · T-1。 (~5529 tok)
 - `test_project_owner_access.py` — 「建项目 ⇒ 自动授权创建者」—— P9B-4 紧急批次 T0。 (~2165 tok)
 - `test_project_product_category.py` — 项目产品类别 API (product_category, GB 30251-2024 §6.1.5 电折标口径判据). (~2174 tok)
 - `test_project_scope_forward_ratchet.py` — 批 S2m · T2 —— **前向棘轮**：「新端点漏项目守卫 ⇒ 立刻红」。 (~3174 tok)
@@ -2467,10 +2469,11 @@
 - `EditConflictModal.tsx` — EditConflictModal —— 409 保存冲突弹窗（P9B-1 · SPEC §6.21 P9A-LCK-005）。 (~1222 tok)
 - `EditLockIndicator.tsx` — EditLockIndicator —— 编辑锁状态提示（P9B-1 · SPEC §6.21 P9A-LCK-003）。 (~527 tok)
 - `NotificationCenter.tsx` — NotificationCenter — 通知中心（P45-1-13 建 · P9A Z 收口按契约重绑）。 (~1844 tok)
-- `ProjectSelector.tsx` — `ProjectSelector` —— 顶栏的**项目切换**（P10-H · T1 · TODO-194）。 (~464 tok)
+- `ProjectSelector.tsx` — `ProjectSelector` —— 顶栏的**项目切换**（P10-H · T1 · TODO-194） (~1000 tok)
 - `RealtimeStatusBanner.tsx` — RealtimeStatusBanner —— 通知实时推送的状态与降级（P9B-1 · SPEC §6.23）。 (~381 tok)
 - `RecordActions.tsx` — RecordActions —— 记录操作按钮组（P9B-2 · T4 · SPEC §6.3）。 (~3443 tok)
 - `RecordTimeline.tsx` — 记录状态时间线（P9B-2 · T5 · SPEC §7.19.1「状态时间线」）。 (~750 tok)
+- `ScopeNotice.tsx` — `ScopeNotice` —— 「**没有项目作用域**」的提示（批 A3 · T1-c · TODO-167）。 (~228 tok)
 - `StateBadge.tsx` — StateBadge — 9 态工程状态徽章组件（P45-1-1 / Task 6）。 (~3141 tok)
 - `StateBadgeBoundary.tsx` — 状态徽章的**局部**错误边界 —— 一个未知状态**不能打挂整页**。 (~530 tok)
 - `TodoPanel.tsx` — TodoPanel —— 我的待办（P9B-1 · SPEC §6.22 · ADR-0049 §②）。 (~787 tok)
@@ -2490,7 +2493,7 @@
 
 - `useEditBaseline.ts` — 三档并发基线判定（P9B-1 · SPEC §6.21 P9A-LCK-006 · ADR-0048 §⑥）。 (~824 tok)
 - `useEditLock.ts` — 编辑锁 hook（P9B-1 · SPEC §6.21 P9A-LCK-001~005 · ADR-0048）。 (~1439 tok)
-- `useProjectScope.ts` — `useProjectScope` —— 当前**项目作用域**（P10-H · T1 · TODO-194）。 (~471 tok)
+- `useProjectScope.ts` — `useProjectScope` —— 当前**项目作用域**（P10-H · T1 · TODO-194）。 (~760 tok)
 
 ## pcs-frontend/src/layouts/
 
@@ -2565,14 +2568,22 @@
 
 - `MerkelPage.tsx` — COOL_TOWER Merkel 冷却数计算页（批 R · TODO-270）。 (~4302 tok)
 
+## pcs-frontend/src/pages/cv/
+
+- `CvComputePage.tsx` — CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。 (~3741 tok)
+
 ## pcs-frontend/src/pages/deliverables/
 
-- `DeliverableProgressPage.tsx` — DeliverableProgressPage —— 交付物的签署进度（P9B-1 · SPEC §6.24 · P9B-2 扩展）。 (~6758 tok)
+- `DeliverableProgressPage.tsx` — DeliverableProgressPage —— 交付物的签署进度（P9B-1 · SPEC §6.24 · P9B-2 扩展）。 (~7309 tok)
 - `SignatureMatrixPage.tsx` — SignatureMatrixPage —— 签署矩阵管理面（TODO-079 · P9A-DLV-011 T3 的前端）。 (~3742 tok)
 
 ## pcs-frontend/src/pages/equip/
 
 - `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~2897 tok)
+
+## pcs-frontend/src/pages/heat/
+
+- `HeatComputePage.tsx` — HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。 (~4836 tok)
 
 ## pcs-frontend/src/pages/pipe/
 
@@ -2607,8 +2618,12 @@
 - `ChangeNoticeAction.tsx` — ChangeNoticeAction —— 结果记录行上的**变更动作**（TODO-083 · P9A-DLV-011 T4 的前端）。 (~1407 tok)
 - `RecordDetailDrawer.tsx` — 记录详情抽屉（P9B-2 · T5 · SPEC §7.19.1）。 (~628 tok)
 - `ResultEditDrawer.tsx` — ResultEditDrawer —— 通用编辑抽屉（P9B-1 · SPEC §6.21 P9A-LCK-001~006）。 (~2821 tok)
-- `ResultListPage.tsx` — ResultListPage —— 通用结果列表页（P9B-1 · SPEC §6.21）。 (~2207 tok)
+- `ResultListPage.tsx` — ResultListPage —— 通用结果列表页（P9B-1 · SPEC §6.21）。 (~2587 tok)
 - `resultModules.ts` — 6 个可编辑结果模块的**类型化描述符**（P9B-1 · SPEC §6.21）。 (~3518 tok)
+
+## pcs-frontend/src/pages/sep_equip/
+
+- `SepEquipComputePage.tsx` — SepEquipComputePage — SEP_EQUIP 分离设备计算界面（P5-2-4 / Task 12）。 (~4406 tok)
 
 ## pcs-frontend/src/pages/sim/
 
@@ -2636,7 +2651,12 @@
 
 ## pcs-frontend/src/pages/util/
 
-- `EnergySummaryAggregatePage.tsx` — EnergySummaryAggregatePage — 综合能耗聚合 UI（P7 Sprint 2 T5 / R1 §7）。 (~3359 tok)
+- `CoolingWaterPage.tsx` — CoolingWaterPage — P7-6B 冷却水子表 UI（P7 Sprint 2 R1 §7.2）。 (~3516 tok)
+- `EnergySummaryAggregatePage.tsx` — EnergySummaryAggregatePage — 综合能耗聚合 UI（P7 Sprint 2 T5 / R1 §7）。 (~3544 tok)
+
+## pcs-frontend/src/pages/vessel/
+
+- `VesselComputePage.tsx` — VesselComputePage — VESSEL 容器计算界面（P5-1-4 / Task 5）。 (~5084 tok)
 
 ## pcs-frontend/src/pages/wizard/
 
@@ -2646,7 +2666,7 @@
 
 - `auth.ts` — Zustand auth store 形状（双 token + 用户身份 + setSession 写入 + clear 清理）。 (~933 tok)
 - `degradation.ts` — 降级横幅的全局状态（P9B-1 · SPEC §6.21 P9A-LCK-004）。 (~182 tok)
-- `projectScope.ts` — 项目作用域 store（P10-H · T1 · TODO-194）。 (~1542 tok)
+- `projectScope.ts` — 项目作用域 store（P10-H · T1 · TODO-194）。 (~3241 tok)
 
 ## pcs-frontend/src/types/
 
@@ -2694,6 +2714,7 @@
 - `StateBadge.test.tsx` — StateBadge 测试（P45-1-1 / Task 6）。 (~2854 tok)
 - `TodoPanel.test.tsx` — TodoPanel 的守卫（P9B-1 Task T5 · SPEC §6.22）。 (~575 tok)
 - `WorkflowProgressPanel.test.tsx` — WorkflowProgressPanel 的守卫（P9B-1 Task T5 · SPEC §6.24）。 (~2850 tok)
+- `workspaceSelector.test.tsx` — **工作区选择器**测试（批 A3 · T1-b · TODO-167 · SPEC §3.2 TopBar）。 (~1787 tok)
 
 ## pcs-frontend/tests/hooks/
 
@@ -2724,6 +2745,7 @@
 ## pcs-frontend/tests/pages/
 
 - `DashboardPage.test.tsx` — 仪表盘的**守卫条件**（评审 #24 · P10-F · F2-T2）。 (~1140 tok)
+- `projectScopeRatchet.test.tsx` — **项目 / 工作区作用域**的棘轮（批 A3 · T1-d · TODO-167）。 (~2079 tok)
 - `routeWrappers.fetch.test.tsx` — `useFetch` 的失败态 + **401 与 axios 通道共用一份真相源**（P10-F · 评审 #9）。 (~3576 tok)
 - `routeWrappers.projectScope.test.tsx` — 「项目作用域」路由层测试（P10-C · T2 · TODO-159）。 (~2276 tok)
 - `rowKey_contract.test.ts` — **棘轮**：antd `Table` 的 `rowKey` 必须是**契约里真实存在的字段**。 (~1406 tok)
