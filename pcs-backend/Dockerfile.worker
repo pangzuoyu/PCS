@@ -1,0 +1,41 @@
+# PCS **worker 镜像**（ARQ worker · 异步报表 + 3 个 cron）—— TODO-221
+#
+# ## 为什么单独一个 Dockerfile
+#
+# compose 的 `worker` 服务原先**直接拉** uv 官方镜像（**不 build**）⇒ ⇒ ⇒
+# 它的系统层与基础镜像**一模一样** ⇒ ⇒ ⇒ 那 **28 条 HIGH/CRITICAL** 一条不少
+# ⇒ ⇒ ⇒ ⇒ 而镜像扫描闸只扫 `pcs-backend:local` ⇒ ⇒ ⇒ ⇒ ⇒ **worker 的暴露没人看见**
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#
+# ⇒ ⇒ ⇒ 改成**从钉了 digest 的基础镜像派生** ⇒ ⇒ ⇒ 同样跑一次 Debian 安全更新
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#
+# ## ⚠️ **必须与 `Dockerfile` 用同一个 digest**
+#
+# 两个镜像（生产 API / worker）⇒ ⇒ ⇒ 同一个基础镜像 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 同一个 digest
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ 守卫 `scripts/check_base_image_pin.py` 会**逐处核对** ⇒ ⇒ ⇒ 钉歪了立刻打红。
+#
+# ## 用法
+#
+#     docker build --network host \
+#         --build-arg DEBIAN_MIRROR=https://mirrors.aliyun.com/debian \
+#         --build-arg DEBIAN_SECURITY_MIRROR=https://mirrors.aliyun.com/debian-security \
+#         -t pcs-backend:worker -f Dockerfile.worker pcs-backend
+#
+# ⚠️ compose 的 `worker` 服务**已配好 build** ⇒ ⇒ ⇒ `docker compose up` 会自动构建。
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58
+
+#: apt 主仓源（**默认官方** ⇒ 第三方镜像只作 build-arg 覆盖 ⇒ 评审 #26）
+ARG DEBIAN_MIRROR=https://deb.debian.org/debian
+#: ⚠️ **安全仓与主仓不是同一个路径** ⇒ ⇒ ⇒ 阿里云是 `…/debian-security`（另开一个源）
+ARG DEBIAN_SECURITY_MIRROR=https://deb.debian.org/debian-security
+
+# ⚠️ **fail-closed** ⇒ ⇒ ⇒ apt 连续失败 ⇒ ⇒ ⇒ **构建失败** ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ 绝不允许「apt 拉不动 ⇒ 悄悄出一份带旧安全包的镜像」（那正是假绿）
+COPY scripts/docker_apt_security_upgrade.sh /tmp/docker_apt_security_upgrade.sh
+RUN set -eux; \
+    sh /tmp/docker_apt_security_upgrade.sh; \
+    rm -f /tmp/docker_apt_security_upgrade.sh

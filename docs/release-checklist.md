@@ -32,7 +32,7 @@
 |---|---|---|---|---|
 | 1 | 安全扫描通过 | `python3 scripts/check_sast.py` | 应用层 SAST 闸：bandit **HIGH 未处置 = 0**（豁免台账 `scripts/sast_exemptions.json` · 每条挂活着的 TODO）| ✅ |
 | 2 | 依赖漏洞扫描通过 | `cd pcs-backend && uv audit --no-dev`<br>`cd pcs-frontend && npm audit --production` | 后端 **no known vulnerabilities**（112 → 0）· 前端剩 2 moderate（**豁免 + TODO-220** · 不可达）| ✅ |
-| 3 | 容器镜像扫描通过 | `python3 scripts/scan_image_vulns.py --image <tag>` | 应用层 **HIGH/CRITICAL 未处置 = 0**（处置前 44 → 0）· 系统层 29 条 ⇒ **TODO-221** | ⚠️ **有条件通过**（见 §三）|
+| 3 | 容器镜像扫描通过 | `python3 scripts/scan_image_vulns.py --image <tag>` | 应用层 **HIGH/CRITICAL 未处置 = 0**（处置前 44 → 0）· 系统层 **29 → 6**（2026-12-12 批 A6 · 钉 digest + 构建时装安全更新）⇒ 残余 6 条 ⇒ **TODO-287** | ⚠️ **有条件通过**（见 §三）|
 | 4 | 回滚演练成功 | 见 `docs/production-readiness-F4-evidence.md` §F4-T4 | 代码 `git revert` + 镜像 **v2→v1→v2** 真跑（每次 `/api/v1/health` 200 + `database:up`）| ✅ |
 | 5 | 数据迁移演练成功 | 见同档 §F4-T5 | 隔离 schema 上 `upgrade→downgrade→upgrade` · **直查 revision 真变** | ✅ |
 | 6 | 监控告警演练成功，**静默与升级验证** | `bash pcs-backend/scripts/check_alert_rules.sh` | **触发/恢复 ✅**（`promtool test rules` SUCCESS · 6 条规则全覆盖）· **静默/升级 ❌ 路径不存在** | ❌ **TODO-225** |
@@ -138,7 +138,7 @@ uv run python scripts/clean_e2e_residue.py --apply    # 真删
 | 项 | 判据 | 备注 |
 |---|---|---|
 | 镜像 tag | **不可变**（`pcs-backend:<git-sha>`）⇒ ⇒ ⇒ 不用 `latest` | 回滚 = 换 tag（演练已验）· ⚠️ **当前 compose 用的是 `pcs-backend:local`（可变）** ⇒ ⇒ ⇒ ⇒ ⇒ 要改成 `<git-sha>` 才满足本行 |
-| 基础镜像 | ⚠️ **当前没钉 digest** ⇒ ⇒ ⇒ ⇒ **TODO-221** | 系统层 29 条 HIGH/CRITICAL（`openssl` 20）|
+| 基础镜像 | ✅ **已钉 digest**（`pcs-backend/Dockerfile` + `pcs-backend/Dockerfile.worker` · **同一个** `sha256:e5b65587…`）⇒ 守卫 `scripts/check_base_image_pin.py` | 系统层 **29 → 6** ⇒ 残余 6 条（修复**只在 trixie**）⇒ **TODO-287** |
 | 构建命令 | `docker build --network host --build-arg UV_HTTP_TIMEOUT=1800 …` | ⚠️ **bridge 拉不动官方 CDN** · 默认 600 s 不够 |
 | 健康探针 | `GET /api/v1/health` ⇒ ⇒ ⇒ **恒 200** ⇒ ⇒ ⇒ 看 body 的 `status` / `database` | 恒 200 ⇒ **不能只看 HTTP 码** |
 

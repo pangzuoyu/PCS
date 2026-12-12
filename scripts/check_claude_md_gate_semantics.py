@@ -1,24 +1,33 @@
 #!/usr/bin/env python3
-"""`CLAUDE.md` 闸门清单里每条脚本的**语义**必须与脚本源码一致（bug-2363）。
+"""`CLAUDE.md` 闸门清单里每条脚本的**判据形态**必须与脚本源码一致（bug-2363 · v2）。
 
-## 它和 `check_claude_md_gate_paths.py` 的分工
+## v1 的残余边界（v2 要治的那条）
 
-| 守卫 | 管什么 | 管不了什么 |
+⚠️ **v1 用「手写短语表」认免责措辞**（`_DISCLAIMER_RE`）⇒ ⇒ ⇒
+**换个说法就可能漏** ⇒ ⇒ ⇒ ⇒ 漏掉的方向恰恰最危险：
+
+> 脚本**能**退非零（`return 1`）· 文档却说「退出码不可信」
+> ⇒ ⇒ ⇒ ⇒ 那条标注**教人忽略一个真的判据** ⇒ ⇒ ⇒ ⇒ **真回归会被放过**。
+
+⇒ ⇒ ⇒ ⇒ 病根不是「短语表不够长」⇒ ⇒ ⇒ ⇒ 而是「**判据形态由散文承载**」
+⇒ ⇒ ⇒ ⇒ 散文**必然**会被改写 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **机器判据抓不住改写后的散文**。
+
+## ✅ v2 的处置：**判据形态改由规范标注承载**（闭集 · 由本守卫拥有）
+
+| 标注 | 含义 | 对应的源码事实 |
 |---|---|---|
-| `check_claude_md_gate_paths.py` | **路径存在** | 「写法对不对」 |
-| **本脚本** | **判据形态**（退出码能不能信）· **运行环境**（用哪个解释器 / 在哪跑） | 路径存在 |
+| `〔判据=退出码〕` | 该脚本的**退出码就是判据** | `has_nonzero_exit` = 真 |
+| `〔判据=读输出〕` | 该脚本**退不出非零** ⇒ ⇒ ⇒ 必须逐条读输出 | `has_nonzero_exit` = 假 |
+| `〔env=backend-venv〕` | 必须用**后端 venv 的解释器**跑 | `needs_backend_venv` = 真 |
+| `〔env=any〕` | 解释器 / 目录随意 | `needs_backend_venv` = 假 |
 
-## 为什么要有它
+⇒ ⇒ ⇒ 标注**逐条对着源码核对** ⇒ ⇒ ⇒ 标错 / 漏标立刻打红
+⇒ ⇒ ⇒ ⇒ 而「换个说法」**不再可能**（没有说法了 · 只有闭集标注）。
 
-⚠️ **真实发生过的形状**（2026-12-12 · 批 A4 ⇒ bug-2363）：
-`CLAUDE.md` 的闸门清单里写「⚠️ **退出码恒 0** ⇒ **别拿退出码判它成功**」
-⇒ ⇒ ⇒ 而 `check_openapi_payload_coverage.py` 的**源码里就有 `return 1`**
-⇒ ⇒ ⇒ 那条标注**教人忽略一个真的判据** ⇒ ⇒ ⇒ ⇒ **真回归会被放过**。
-
-⇒ ⇒ ⇒ 病根与 TODO-285 同源：**清单里关于脚本的说法是手写的** ⇒ ⇒ ⇒ 会漂
-⇒ ⇒ ⇒ ⇒ 漂了没人发现（照抄的人只会照着错话做）。
-
-⇒ ⇒ ⇒ ⇒ 处置：**别再手写** ⇒ ⇒ ⇒ **从脚本自己的源码派生** ⇒ ⇒ ⇒ 再核对文档。
+⚠️ **范围**：只核对**带定界标记**的闸门清单段落
+（`<!-- GATE-LIST:BEGIN -->` … `<!-- GATE-LIST:END -->`）
+⇒ ⇒ ⇒ 「哪一段是闸门清单」也是机器可定的 ⇒ ⇒ ⇒ 不是一句人话
+⇒ ⇒ ⇒ ⇒ 标记缺失 ⇒ ⇒ ⇒ 判失败（防「删掉标记 ⇒ 守卫空跑 ⇒ 假绿」）。
 
 ## 派生两条事实（**只看源码**）
 
@@ -27,13 +36,13 @@
 | `has_nonzero_exit` | Python：`return <非零>` / `sys.exit(<非零>)` / `SystemExit(<非零>)`；Shell：`set -e` 或 `exit <非零>` | **退出码是不是判据** |
 | `needs_backend_venv` | Python：import 了 `app` 包（或后端目录下的第三方库）；Shell：调了 `python`/`pytest` 却**没有**自给自足（`uv run` / 自己 `cd`） | **必须用后端 venv 的解释器吗** |
 
-## 三条规则
+## 规则
 
-- **R1a**：脚本**有**非零退出路径 ⇒ ⇒ ⇒ 文档**不许**说「退出码不可信」
-  ⇒ ⇒ ⇒ （说了 = 教人忽略判据 = 假绿）；
-- **R1b**：脚本**没有**非零退出路径 ⇒ ⇒ ⇒ 文档**必须**说「退出码不可信」
-  ⇒ ⇒ ⇒ （不说 = 「exit 0 = 通过」= 假绿）；
-- **R2**：脚本**需要后端 venv** ⇒ ⇒ ⇒ 调用它的上下文**必须**给出后端 venv 的跑法
+- **S1**：闸门清单段落里的每条闸门脚本**必须**带齐两个标注 ⇒ ⇒ ⇒ 漏标 = 判据没被机器管；
+- **S2**：`〔判据=…〕` 必须与 `has_nonzero_exit` 一致；
+- **S3**：`〔env=…〕` 必须与 `needs_backend_venv` 一致；
+- **S4**：闸门脚本的**那几行**里不许出现判据散文（概念词）⇒ ⇒ ⇒ 判据只能由标注承载；
+- **S5**：脚本需要后端 venv 时，调用它的上下文**必须**给出后端 venv 的跑法
   ⇒ ⇒ ⇒ （没给 = `ModuleNotFoundError` = 闸门根本没启动 = 假绿）。
 
 ## 用法
@@ -57,9 +66,21 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_claude_md_gate_paths as _paths  # noqa: E402
 
-#: 「这条脚本的退出码不可信」类措辞 ⇒ ⇒ ⇒ 出现它 ⇒ ⇒ ⇒ 文档在教人忽略退出码
-_DISCLAIMER_RE = re.compile(
-    r"退出码恒\s*0|退出码不可信|别拿退出码|退出码不代表|退出码不看|退出码不能(?:当判据|信)"
+#: 闸门清单段落的**定界标记**（写在文档里）⇒ ⇒ ⇒ 范围机器可定
+GATE_BEGIN = "<!-- GATE-LIST:BEGIN -->"
+GATE_END = "<!-- GATE-LIST:END -->"
+
+#: 规范标注（**闭集** · 由本守卫拥有）⇒ ⇒ ⇒ 判据形态不再由散文承载
+_ANN_VERDICT_RE = re.compile(r"〔判据=(退出码|读输出)〕")
+_ANN_ENV_RE = re.compile(r"〔env=(backend-venv|any)〕")
+#: 任何标注（扫概念词前先摘掉 ⇒ ⇒ ⇒ 标注本身不算散文）
+_ANNOTATION_RE = re.compile(r"〔[^〕]*〕")
+
+#: 「判据形态」的**概念词** ⇒ ⇒ ⇒ 清单里**只允许**出现在规范标注里
+#: ⚠️ 这是一张**手写**的词表 ⇒ ⇒ ⇒ 它漏了只影响「文档质量」
+#: ⇒ ⇒ ⇒ ⇒ **机器判据永远以标注为准** ⇒ ⇒ ⇒ ⇒ 不会造成闸门假绿。
+_CONCEPT_WORD_RE = re.compile(
+    r"退出码|返回码|状态码|非零码|退出状态|\bRC\b|exit\s*code|status\s*code|exit\s*0|RC\s*0"
 )
 
 #: 「用后端 venv 的解释器跑」的几种写法
@@ -69,9 +90,6 @@ _VENV_RE = re.compile(
 
 #: 一行是不是**真的在调用**某个脚本 ⇒ ⇒ ⇒ 只在调用处才谈得上「怎么跑 / 怎么判」
 _INVOCATION_RE = re.compile(r"(?:^|[\s;&|(\[{「（【=，、：])(?:bash|python3?|uv|node)\s")
-
-#: 文档在**拿退出码当判据**的说法（`RC 0` / `exit 0` / 「退出码」）
-_EXIT_CODE_CLAIM_RE = re.compile(r"RC\s*0|exit\s*0|退出码")
 
 #: Shell：非零退出的两条来源（`set -e` ⇒ 失败即退；显式 `exit <非零>`）
 _SH_SET_E_RE = re.compile(r"^\s*set\s+-[a-z]*e", re.MULTILINE)
@@ -164,10 +182,7 @@ def _is_gate_script(path: Path) -> bool:
 
 
 def _normalize(text: str) -> str:
-    """去掉 markdown 强调 / 代码标记 ⇒ ⇒ ⇒ 否则 `**退出码恒 0**` 这种写法**匹配不到**。
-
-    ⚠️ 手写措辞的判据**必须**先归一化 ⇒ ⇒ ⇒ 否则粗体一个词就把守卫**骗过去**了。
-    """
+    """去掉 markdown 强调 / 代码标记 ⇒ ⇒ ⇒ 否则 `**〔判据=退出码〕**` 匹配不到。"""
     return re.sub(r"[*`]", "", text)
 
 
@@ -209,47 +224,122 @@ def extract_refs(text: str) -> list[DocRef]:
     return refs
 
 
-def check_text(text: str, repo_root: Path) -> list[str]:
-    """检查一份文档正文 ⇒ 返回问题清单（空 = 过）。"""
+def extract_sections(text: str) -> list[tuple[int, int]]:
+    """抽出所有闸门清单段落的（起, 止）行号（1 基 · 闭区间）。"""
+    sections: list[tuple[int, int]] = []
+    start: int | None = None
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        if GATE_BEGIN in line:
+            start = lineno
+        elif GATE_END in line and start is not None:
+            sections.append((start, lineno))
+            start = None
+    return sections
+
+
+def _concept_hits(context: str) -> list[str]:
+    """上下文里（**摘掉标注之后**）出现的判据概念词。"""
+    stripped = _ANNOTATION_RE.sub("", context)
+    return [match.group(0) for match in _CONCEPT_WORD_RE.finditer(stripped)]
+
+
+def check_text(text: str, repo_root: Path, *, allow_empty: bool = False) -> list[str]:
+    """检查一份文档正文 ⇒ 返回问题清单（空 = 过）。
+
+    ⚠️ `allow_empty` 是**测试用的缝隙**（默认关）⇒ ⇒ ⇒ 它存在的唯一目的是
+    让「变异自证」能把「空跑判失败」这条判据**改松** ⇒ ⇒ ⇒ 从而证明那条判据
+    **真的在管**（不是「反正绿的」）。
+    """
     problems: list[str] = []
+    sections = extract_sections(text)
+    if not sections:
+        # ⚠️ **空跑 = 假绿** ⇒ ⇒ ⇒ 没有闸门清单段落 ⇒ ⇒ ⇒ 判失败（不是「通过」）
+        if not allow_empty:
+            problems.append(
+                "文档里**没有闸门清单段落**（定界标记 `<!-- GATE-LIST:BEGIN -->` 缺失）"
+                "⇒ ⇒ ⇒ 守卫空跑 ⇒ ⇒ ⇒ 判失败"
+            )
+        return problems
+
     refs = extract_refs(text)
-    checked: list[tuple[DocRef, ScriptFacts]] = []
+
+    # ---- S5（全文档）：要后端 venv 的脚本 ⇒ ⇒ ⇒ 调用上下文必须给出跑法 ----
     for ref in refs:
         resolved = _paths.resolve(ref.token, repo_root)
         if resolved is None or not _is_gate_script(resolved):
             continue
-        checked.append((ref, derive_facts(resolved)))
-
-    if not checked:
-        problems.append("文档里**一条闸门脚本都没解析到** ⇒ ⇒ ⇒ 闸门空跑 ⇒ ⇒ ⇒ 判失败")
-        return problems
-
-    for ref, facts in checked:
-        name = facts.path.name
-        disclaimer = bool(_DISCLAIMER_RE.search(ref.context))
-        if facts.has_nonzero_exit and disclaimer:
-            problems.append(
-                f"第 {ref.line} 行说 `{name}` 的**退出码不可信** ⇒ ⇒ ⇒ "
-                f"但它源码里**有非零退出路径** ⇒ ⇒ ⇒ 退出码**是**判据 "
-                f"⇒ ⇒ ⇒ 这条标注会让人忽略真回归"
-            )
-        if not facts.has_nonzero_exit and not disclaimer:
-            claims_exit_code = bool(_EXIT_CODE_CLAIM_RE.search(ref.context))
-            if claims_exit_code or ref.is_invocation:
-                problems.append(
-                    f"第 {ref.line} 行的 `{name}` **没有任何非零退出路径** ⇒ ⇒ ⇒ "
-                    f"「exit 0 = 通过」是**假绿** ⇒ ⇒ ⇒ 文档必须标注「退出码不可信 ⇒ 逐条读输出」"
-                )
+        facts = derive_facts(resolved)
         if (
             facts.needs_backend_venv
             and ref.is_invocation
             and not _VENV_RE.search(ref.context)
         ):
             problems.append(
-                f"第 {ref.line} 行要跑 `{name}` ⇒ ⇒ ⇒ 它**需要后端 venv 的解释器** "
+                f"第 {ref.line} 行要跑 `{facts.path.name}` ⇒ ⇒ ⇒ 它**需要后端 venv 的解释器** "
                 f"⇒ ⇒ ⇒ 但上下文没给跑法（`cd pcs-backend` / `--project pcs-backend`）"
                 f"⇒ ⇒ ⇒ 照抄会 `ModuleNotFoundError` ⇒ ⇒ ⇒ 闸门根本没启动"
             )
+
+    for start, end in sections:
+        section_refs = [ref for ref in refs if start <= ref.line <= end]
+        checked: list[tuple[DocRef, ScriptFacts]] = []
+        for ref in section_refs:
+            resolved = _paths.resolve(ref.token, repo_root)
+            if resolved is None or not _is_gate_script(resolved):
+                continue
+            checked.append((ref, derive_facts(resolved)))
+
+        if not checked:
+            problems.append(
+                f"第 {start}–{end} 行的闸门清单段落里**一条闸门脚本都没解析到**"
+                f"⇒ ⇒ ⇒ 空跑 ⇒ ⇒ ⇒ 判失败"
+            )
+            continue
+
+        for ref, facts in checked:
+            name = facts.path.name
+            verdict = _ANN_VERDICT_RE.search(ref.context)
+            env = _ANN_ENV_RE.search(ref.context)
+
+            # ---- S1：标注齐全 ----
+            if verdict is None or env is None:
+                missing = []
+                if verdict is None:
+                    missing.append("〔判据=…〕")
+                if env is None:
+                    missing.append("〔env=…〕")
+                problems.append(
+                    f"第 {ref.line} 行的 `{name}` **缺规范标注** {'、'.join(missing)}"
+                    f"⇒ ⇒ ⇒ 判据形态没有机器判据 ⇒ ⇒ ⇒ 漂了没人发现 ⇒ ⇒ ⇒ 闸门假绿"
+                )
+                continue
+
+            # ---- S2：判据形态与源码一致 ----
+            expect_verdict = "退出码" if facts.has_nonzero_exit else "读输出"
+            if verdict.group(1) != expect_verdict:
+                problems.append(
+                    f"第 {ref.line} 行的 `{name}` 标着〔判据={verdict.group(1)}〕"
+                    f"⇒ ⇒ ⇒ 而源码{'有' if facts.has_nonzero_exit else '没有'}非零退出路径"
+                    f"⇒ ⇒ ⇒ 正确标注是〔判据={expect_verdict}〕"
+                )
+
+            # ---- S3：运行环境与源码一致 ----
+            expect_env = "backend-venv" if facts.needs_backend_venv else "any"
+            if env.group(1) != expect_env:
+                problems.append(
+                    f"第 {ref.line} 行的 `{name}` 标着〔env={env.group(1)}〕"
+                    f"⇒ ⇒ ⇒ 而源码{'要' if facts.needs_backend_venv else '不要'}后端 venv"
+                    f"⇒ ⇒ ⇒ 正确标注是〔env={expect_env}〕"
+                )
+
+            # ---- S4：判据只能由标注承载（散文里不许出现判据说法）----
+            hits = _concept_hits(ref.context)
+            if hits:
+                problems.append(
+                    f"第 {ref.line} 行的 `{name}` 旁边出现判据散文「{'、'.join(hits)}」"
+                    f"⇒ ⇒ ⇒ 判据形态**只能**由〔判据=…〕标注承载"
+                    f"⇒ ⇒ ⇒ 散文会漂 ⇒ ⇒ ⇒ 而标注是机器核对的 ⇒ ⇒ ⇒ 两者会打架"
+                )
     return problems
 
 
@@ -278,9 +368,12 @@ def main(argv: list[str] | None = None) -> int:
             if resolved is None or not _is_gate_script(resolved):
                 continue
             facts = derive_facts(resolved)
+            verdict = _ANN_VERDICT_RE.search(ref.context)
+            env = _ANN_ENV_RE.search(ref.context)
             print(
                 f"{ref.line}: {ref.token} → {resolved.relative_to(repo_root)} · "
-                f"退出码可信={facts.has_nonzero_exit} · 需后端venv={facts.needs_backend_venv}"
+                f"退出码可信={facts.has_nonzero_exit} · 需后端venv={facts.needs_backend_venv} · "
+                f"标注={verdict.group(1) if verdict else '—'} / {env.group(1) if env else '—'}"
             )
         return 0
 

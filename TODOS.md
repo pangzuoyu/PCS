@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 209 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 210 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（51 条）⇒ ⇒ **已关闭**的 209 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（51 条）⇒ ⇒ **已关闭**的 210 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -70,7 +70,7 @@
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
 | `TODO-219` | 🟠 | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 |
 | `TODO-220` | 🟡 | 前端 `react-router` v6 → v7 的**破坏性升级**（**4 条 advisory · 含 1 条 high**）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** |
-| `TODO-221` | 🟠 | 生产镜像的**基础镜像没钉 digest** ⇒ ⇒ ⇒ 系统层 29 条 HIGH/CRITICAL（openssl 20）⇒ ⇒ ⇒ 待处置 |
+| `TODO-287` | 🟠 | 镜像系统层**残余 6 条 HIGH/CRITICAL** + **定期重建节奏未定** ⇒ ⇒ ⇒ |
 | `TODO-223` | 🟢 | 镜像扫描目前用 **OSV 替代**（trivy **现已可跑** · 待做一次对账） |
 | `TODO-224` | 🔴 | **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** |
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
@@ -1812,51 +1812,30 @@ ARQ / 索引 / 文档 frontmatter …）⇒ ⇒ 不逐条开 TODO。
 
 ---
 
-## TODO-221: 生产镜像的**基础镜像没钉 digest** ⇒ ⇒ ⇒ 系统层 29 条 HIGH/CRITICAL（openssl 20）⇒ ⇒ ⇒ 待处置 🟠
+## TODO-287: 镜像系统层**残余 6 条 HIGH/CRITICAL** + **定期重建节奏未定** ⇒ ⇒ ⇒ 🟠
 
-**来源**：2026-12-01 · P10-F · F4-T3（镜像扫描的**系统层**结果）
+**来源**：2026-12-12 · 批 A6（`TODO-221` 处置后的残余）
 
-**现状**：`pcs-backend/Dockerfile` 的 `FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim`
-⇒ ⇒ ⇒ **是 tag，不是 digest** ⇒ ⇒ ⇒ ⇒ 同一份 Dockerfile 今天构建与明天构建
-⇒ ⇒ ⇒ ⇒ **拿到的可能不是同一个基础镜像** ⇒ ⇒ ⇒ ⇒ 而基础镜像里装着
-**Debian 的系统包**（实测 **105** 个）。
+**证据**：`python3 scripts/scan_image_vulns.py --image pcs-backend:local`
+与 `--image pcs-backend:worker --system-only` ⇒ ⇒ ⇒ 系统层 HIGH/CRITICAL **29 → 6** ⇒ ⇒ ⇒ 残余：
 
-⚠️ **实测（2026-12-01 · `scripts/scan_image_vulns.py` · OSV）**：
+| 包 | 备注 |
+|---|---|
+| `gzip` 1.12-1 | 修复**只在 trixie** |
+| `libtasn1-6` 6.5.3-1+deb12u1 | 修复**只在 trixie** |
+| `libgcrypt20` 1.10.1-3 | 修复**只在 trixie** |
+| `openssl` ×3 | 3.0.22-1~deb12u2 已装 ⇒ 余下 3 条属别的 CVE 组合 |
 
-| 层 | CRITICAL | HIGH | MODERATE | LOW |
-|---|---|---|---|---|
-| 应用层（PyPI · 61 个包） | 14 | 52 | 46 | 0 |
-| **系统层（Debian 12 · 105 个包）** | **3** | **26** | 29 | 4 |
+**为什么还开着**：
 
-⇒ ⇒ ⇒ 系统层 HIGH/CRITICAL **29 条**，其中 **openssl 占 20 条**
-⇒ ⇒ ⇒ ⇒ 根因 = 基础镜像的 Debian 包**没跟上安全更新**（tag 没钉 + 没定期重建）。
+1. bookworm 内**没有**这些修复 ⇒ ⇒ ⇒ 要么把基础镜像换到 **trixie**（⇒ 是一次**发行版升级**
+   ⇒ ⇒ ⇒ 需回归）⇒ ⇒ ⇒ 要么**显式接受**这 6 条（登记风险）⇒ ⇒ ⇒ ⇒ **交人**。
+2. ⚠️ **「定期重建基础镜像」的节奏仍未定**（`TODO-221` 原文第 2 条）⇒ ⇒ ⇒ 那是**流程**
+   （发布节奏）⇒ ⇒ ⇒ **交人**。
 
-**为什么本批不直接修**：
+⚠️ **不许**把系统层写成「必须 0」的闸 ⇒ ⇒ ⇒ 会逼人做**假的承诺**（`TODO-221` 的口径仍成立）。
 
-1. 钉 digest ⇒ ⇒ ⇒ 需要**运维侧**决定钉哪个 digest（信任决策）⇒ ⇒ ⇒ **交人**。
-2. 「定期重建基础镜像」⇒ ⇒ ⇒ 是**流程**（需要发布节奏）⇒ ⇒ ⇒ **交人**。
-3. ⚠️ **更关键**：F4 的纪律是「产出**证据与清单**，不偷偷改部署拓扑」
-   ⇒ ⇒ ⇒ ⇒ 改 `FROM` 行 ⇒ ⇒ ⇒ ⇒ 那是**改生产部署物**⇒ ⇒ ⇒ ⇒ 不在本批。
-
-**处置结论（当前口径）**：系统层**报告但不下「= 0」的闸**（`scripts/scan_image_vulns.py`
-只对**应用层**设闸）⇒ ⇒ ⇒ 理由写在该脚本的 docstring 里：Debian 的安全更新
-由**重建镜像**吸收 ⇒ ⇒ ⇒ 把「系统层必须 0」写成闸 ⇒ ⇒ ⇒ ⇒ 会逼人做**假的承诺**。
-
-**要做的**：
-
-1. 钉 digest：`FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:…`
-   ⇒ ⇒ ⇒ 并把「更新基础镜像」写成一条**有节奏**的动作（跟 SPEC 的发布节奏对齐）。
-2. 重建后跑 `python3 scripts/scan_image_vulns.py --image pcs-backend:local`
-   ⇒ ⇒ ⇒ 系统层数字应显著下降 ⇒ ⇒ ⇒ 下降不了 ⇒ ⇒ ⇒ 说明基础镜像本身太旧 ⇒ ⇒ ⇒ 换别的。
-
-⚠️ **订正（2026-12-11 · 批 A1 实测）—— 未钉的**不只** Dockerfile 一处**：
-`docker-compose.yml:63` 的 `image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim`
-**同样是 tag**（compose 里那个**不 build**，直接拉）⇒ ⇒ ⇒ **两处都要钉** ⇒ ⇒ ⇒
-只钉 Dockerfile ⇒ ⇒ ⇒ compose 仍拉浮动 tag ⇒ ⇒ ⇒ 缝还在。
-⚠️ 仓内**没有第一方 digest 先例**（唯一一处 digest 钉法在 `vendor/` 下）⇒ ⇒ ⇒
-钉的时候**没有可抄的范式** ⇒ ⇒ ⇒ 这是本条**难**的一部分。
-
-**归属**：**交人**（信任决策 + 发布节奏）· 下一次镜像重建时一并做
+**归属**：**交人**（发行版升级 vs 风险接受 · 发布节奏）
 
 ---
 
@@ -1889,7 +1868,9 @@ ARQ / 索引 / 文档 frontmatter …）⇒ ⇒ 不逐条开 TODO。
   ⇒ ⇒ ⇒ ⇒ ⇒ **首次跑仍要联网拉库**（那一步还可能断）
   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本条现在真正可做**（不是「工具可达时」才做）
   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **但仍建议独立批做**（拉库慢 + 别污染本批车道）。
-- ⇒ ⇒ ⇒ ⇒ **「现在就能做」** ⇒ ⇒ ⇒ ⇒ 与 TODO-221 的镜像重建同批做最划算。
+- ⇒ ⇒ ⇒ ⇒ **「现在就能做」** ⇒ ⇒ ⇒ ⇒ ⚠️ **订正（2026-12-12 · 批 A6）**：
+  `TODO-221` 的镜像重建**已落地**（`pcs-backend:local` / `pcs-backend:worker` 都已重建）
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 对账对象**已就位** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本条现在更该做了**。
 
 **要做的**（**现在就能做** —— 原触发条件「trivy 拿得到时」已满足）：
 
@@ -1901,7 +1882,7 @@ ARQ / 索引 / 文档 frontmatter …）⇒ ⇒ 不逐条开 TODO。
 3. 若 trivy 能**常态化**跑 ⇒ ⇒ ⇒ 那就把 trivy 设为**主**、OSV 版降为**兜底**
    （trivy 有漏洞库缓存 ⇒ 断网时也能跑 ⇒ 而 OSV 版**必须联网**）。
 
-**归属**：**现在可做**（与 TODO-221 的镜像重建同批做最划算）
+**归属**：**现在可做**（⚠️ 镜像重建已于 **2026-12-12 · 批 A6** 落地 ⇒ 对账对象已就位）
 
 **本批登记（2026-12-12 · 批 A2）**：**不夹带本批** ⇒ ⇒ ⇒ 理由两条：
 ① **首次跑要联网拉漏洞库**（`~/.cache/trivy` 不存在 ⇒ 拉库慢且可能断）
@@ -1909,6 +1890,9 @@ ARQ / 索引 / 文档 frontmatter …）⇒ ⇒ 不逐条开 TODO。
 ② 要 **docker**（`docker run --rm -v ~/.cache/trivy:…`）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **与 `TODO-221`（镜像重建）同批最划算**
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **留到那一轮**。
+⇒ ⇒ ⇒ ⚠️ **订正（2026-12-12 · 批 A6）**：那一轮**已经过去了** ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ **镜像重建已落地**（`pcs-backend:local` / `pcs-backend:worker`）⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本条现在没有「搭车」的借口了** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 独立批做。
 
 ---
 
@@ -2126,10 +2110,11 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（209 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（210 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-221` | 生产镜像的**基础镜像没钉 digest** ⇒ ⇒ ⇒ 系统层 29 条 HIGH/CRITICAL（openssl 20）✅ 已闭（2026-12-12 · **批 A6**）· ① **钉 digest**：`pcs-backend/Dockerfile` 与新增的 `pcs-backend/Dockerfile.worker` 都钉 `sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58`（`ghcr.io/astral-sh/uv:python3.12-bookworm-slim`）⇒ ⇒ ⇒ compose 的 worker 改为**自建** ⇒ ⇒ ⇒ 原本 compose 里直接拉浮动 tag 的缝一并闭合· ② ⚠️ **钉 digest 只是「冻结」旧包** ⇒ ⇒ ⇒ 必须**构建时装安全更新** ⇒ ⇒ ⇒ 新脚本 `pcs-backend/scripts/docker_apt_security_upgrade.sh`（**fail-closed**：apt 失败 ⇒ 构建失败）· ③ ⚠️ **worker 此前没有自己的镜像** ⇒ ⇒ ⇒ 它的系统层**对扫描闸门不可见** ⇒ ⇒ ⇒ 新增 `Dockerfile.worker` ⇒ 派生 `pcs-backend:worker` ⇒ ⇒ ⇒ **两个镜像都在闸门视野内**· ④ **新守卫** `scripts/check_base_image_pin.py`（R1–R4：每个 `Dockerfile*` 必须钉 digest · 全部钉**同一个** · compose 引用也钉同一个 · **每个 Dockerfile 都得被 compose 用上**）⇒ 接入 `scripts/check_docs_complete.sh` ⑨ ⇒ 用例 **19 条**（含 2 处变异自证）· ⑤ **镜像源可覆盖**（build-arg）⇒ 本机直连 `deb.debian.org` 会 connection reset ⇒ 国内镜像站秒级完成 ⇒ ⚠️ **security 仓路径与主仓不同**· ⑥ **实测**：两个镜像的系统层 HIGH/CRITICAL **29 → 6**（openssl 3.0.18 → 3.0.22-1~deb12u2）· 应用层 **0 条 HIGH/CRITICAL** 不变· ⑦ 残余 6 条修复**只在 trixie 或不存在** ⇒ 另立 `TODO-287`· ⑧ **扫描脚本加 `--system-only`**（worker 不烤应用层 ⇒ 空清单是**事实**不是漏扫 ⇒ 只跳应用层 · **不**把失败降级成通过 ⇒ 只证明「扫过了」不证明「干净」）· ⚠️ **口径不变**：系统层**报告但不下「= 0」的闸** ⇒ 会逼人做**假的承诺** | 2026-12-12 |
 | `TODO-242` | `STREAM_TEMPLATE_VERSION_MISMATCH` **一个错误码两个域** ✅ 已闭（2026-12-11 · **批 A1** · TODO 裁决批）· ① **裁决**：用户选「**连导入侧一起改名** `SIM_TEMPLATE_VERSION_MISMATCH`」⇒ 导入侧改用 `SIM_`（`app/services/import_service.py:781` · ⚠️ **必须保持字面量 `raise PcsError(code=…)`** —— `meta_service._scan_error_codes` 是 **AST 扫描** ⇒ 用别名会**静默漏注册**）· ② 报表侧（spec P8:713/731）改用 **`REPORT_TEMPLATE_VERSION_MISMATCH`** ⇒ ⇒ ⇒ 两域彻底分开 ⇒ ⇒ ⇒ 「客户端按 `code` 分支时分不清是导入还是报表」的问题消失· ② **契约零变化**（OpenAPI 不枚举错误码 ⇒ `ErrorCodeItem.code` 是裸 `str`）⇒ ⇒ ⇒ **不滚基线**；`_UI_BEHAVIORS` 按 HTTP 状态派生 ⇒ `inline_field_error` 不变 ⇒ ⇒ ⇒ 前端零改动· ③ **原处方有个错**（已订正）：原文说「spec 里那个预留**还带着 `ui_behavior`**」⇒ ⇒ ⇒ 实测 **P8 spec 里没有 `ui_behavior` 字段** ⇒ ⇒ ⇒ 那条前提不成立· ④ ⚠️ **常量 `STREAM_TEMPLATE_VERSION`（`import_service.py:972`）不动**（另一个符号 · 牵动模板 sheet 写入 + 6 处测试）· ⑤ 历史档（`docs/archives/TODOS-closed.md` · `docs/superpowers/plans/2026-12-06-todo-014-034-035.md`）**只加注记不改史实**· ⑥ 测试 **+1 例**（meta 清单含新码 `SIM_TEMPLATE_VERSION_MISMATCH` / 422 / `inline_field_error` · 且**不含**旧码） | 2026-12-11 |
 | `TODO-139` | 物流来源 vs 计算来源是不是**同一个概念** ✅ 已闭（2026-12-11 · **批 A1** · TODO 裁决批）· ① **裁决**：**不必再裁** ⇒ ⇒ ⇒ 因为「统一词表」与「UI 明确区分」**两种口径下本批的处置都成立** ⇒ ⇒ ⇒ ⇒ 前端「来源」列**只显示计算来源** + root 行把物流来源放 **tooltip**（`streams.source` 的 4 值 `MANUAL`/`SIM_IMPORT`/`EXCEL`/`LAB`）+ **SPEC §7.7.2 注明两套词表** ⇒ ⇒ ⇒ ⇒ 两种口径下都正确 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **无待决动作** ⇒ ⇒ ⇒ ⇒ 将来若决定统一 ⇒ ⇒ ⇒ 前端改一行（去掉 tooltip）⇒ ⇒ ⇒ **不是架构级改动** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ · ② 落地证据：SPEC **V2.13**（`docs/PCS-UI-SPEC.md:2780` 修订记录）登记了「两套词表（「来源」列）—— 血缘 Tab 显示**计算来源**（`CALC` 等）· 物流本身的来源在**基础信息** Tab · **根行**的来源带 **Tooltip** 标明「物流来源（录入通道）」· ③ 触发条件（用户反馈「来源列显示混乱」）已由 §7.7.2 的 tooltip 口径覆盖 ⇒ ⇒ ⇒ ⇒ 无需再评估 | 2026-12-11 |
 | `TODO-196` | DMC 专用组分的 CAS 号**待工艺室签字** ✅ 已闭（2026-12-11 · **批 T1** · TODO 清理批 10）· ① **签字已落**：`docs/adr/signatures/dmc-component-cas-signoff.md`（§二 逐条表 10 条 CAS + 分子量 + 公开源 · §五 状态「已确认」）· 确认人 **owner**（项目负责人）· 日期 **2026-11-24** ⇒ ⇒ ⇒ 代码 10 条 CAS 与签字表**逐条一致**（`app/services/component_cas.py:101-110`）⇒ 2026-11-23 查出的 3 条错号确已修正（`ISO_BUTANE`=75-28-5 · `DIPROPYLENE`=25265-71-8 · `TRIPROPYLENE`=24800-44-0）· 自动化守卫在位（`tests/services/test_component_cas.py` 42×② 关 + 11 条分子量 = **95 断言** + `scripts/verify_component_cas.py` 联网那半）· ⚠️ **签署性质**：**项目负责人代签** ⇒ ⇒ ⇒ **不是工艺室独立签字文件** ⇒ ⇒ ⇒ 签字表内已留「工艺室独立签署」追加栏（**那栏仍空**）⇒ ⇒ ⇒ **确认的是编号本身** ⇒ ⇒ ⇒ 不是对「配方与工况正确」的确认· ⚠️ 连带订正 `app/services/component_cas.py:18-25` · `:101` 的过期注释（原文写「尚未经工艺室逐条核对」⇒ 改为「项目负责人 2026-11-24 已确认；工艺室独立签署栏见签字表」）· ⚠️ **正文结构**：原先 `TODO-196` 标题下挂着 151 行（核完记录 + 2026-11-24 逐条裁决 8 条）⇒ 那些 `##` 小节**编号不领头** ⇒ `slim_todos.py` 的 `extent()` 只切走 1 行标题 ⇒ **留 155 行孤儿正文且台账闸不红** ⇒ ⇒ ⇒ 本批**先把 10 个小节降级为 `###`**（`1321–1470`）⇒ ⇒ ⇒ 归档时整段带走（C8 实测只命中 `TODO-196` 本身） | 2026-12-11 |

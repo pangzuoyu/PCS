@@ -8434,3 +8434,84 @@ PROPALD）⇒ ⇒ 别名表里没有 ⇒ ⇒ 组成落不到 CAS ⇒ ⇒ 「导�
 
 **归属**：文档订正批（与 `TODO-282` / `TODO-283` 的**纯文档半边**同批最省事）。
 
+## TODO-221: 生产镜像的**基础镜像没钉 digest** ⇒ ⇒ ⇒ 系统层 29 条 HIGH/CRITICAL（openssl 20）⇒ ⇒ ⇒ ✅ 已闭（2026-12-12 · 批 A6）
+
+**来源**：2026-12-01 · P10-F · F4-T3（镜像扫描的**系统层**结果）
+
+**现状**：`pcs-backend/Dockerfile` 的 `FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim`
+⇒ ⇒ ⇒ **是 tag，不是 digest** ⇒ ⇒ ⇒ ⇒ 同一份 Dockerfile 今天构建与明天构建
+⇒ ⇒ ⇒ ⇒ **拿到的可能不是同一个基础镜像** ⇒ ⇒ ⇒ ⇒ 而基础镜像里装着
+**Debian 的系统包**（实测 **105** 个）。
+
+⚠️ **实测（2026-12-01 · `scripts/scan_image_vulns.py` · OSV）**：
+
+| 层 | CRITICAL | HIGH | MODERATE | LOW |
+|---|---|---|---|---|
+| 应用层（PyPI · 61 个包） | 14 | 52 | 46 | 0 |
+| **系统层（Debian 12 · 105 个包）** | **3** | **26** | 29 | 4 |
+
+⇒ ⇒ ⇒ 系统层 HIGH/CRITICAL **29 条**，其中 **openssl 占 20 条**
+⇒ ⇒ ⇒ ⇒ 根因 = 基础镜像的 Debian 包**没跟上安全更新**（tag 没钉 + 没定期重建）。
+
+**为什么本批不直接修**：
+
+1. 钉 digest ⇒ ⇒ ⇒ 需要**运维侧**决定钉哪个 digest（信任决策）⇒ ⇒ ⇒ **交人**。
+2. 「定期重建基础镜像」⇒ ⇒ ⇒ 是**流程**（需要发布节奏）⇒ ⇒ ⇒ **交人**。
+3. ⚠️ **更关键**：F4 的纪律是「产出**证据与清单**，不偷偷改部署拓扑」
+   ⇒ ⇒ ⇒ ⇒ 改 `FROM` 行 ⇒ ⇒ ⇒ ⇒ 那是**改生产部署物**⇒ ⇒ ⇒ ⇒ 不在本批。
+
+**处置结论（当前口径）**：系统层**报告但不下「= 0」的闸**（`scripts/scan_image_vulns.py`
+只对**应用层**设闸）⇒ ⇒ ⇒ 理由写在该脚本的 docstring 里：Debian 的安全更新
+由**重建镜像**吸收 ⇒ ⇒ ⇒ 把「系统层必须 0」写成闸 ⇒ ⇒ ⇒ ⇒ 会逼人做**假的承诺**。
+
+**要做的**：
+
+1. 钉 digest：`FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:…`
+   ⇒ ⇒ ⇒ 并把「更新基础镜像」写成一条**有节奏**的动作（跟 SPEC 的发布节奏对齐）。
+2. 重建后跑 `python3 scripts/scan_image_vulns.py --image pcs-backend:local`
+   ⇒ ⇒ ⇒ 系统层数字应显著下降 ⇒ ⇒ ⇒ 下降不了 ⇒ ⇒ ⇒ 说明基础镜像本身太旧 ⇒ ⇒ ⇒ 换别的。
+
+⚠️ **订正（2026-12-11 · 批 A1 实测）—— 未钉的**不只** Dockerfile 一处**：
+`docker-compose.yml:63` 的 `image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim`
+**同样是 tag**（compose 里那个**不 build**，直接拉）⇒ ⇒ ⇒ **两处都要钉** ⇒ ⇒ ⇒
+只钉 Dockerfile ⇒ ⇒ ⇒ compose 仍拉浮动 tag ⇒ ⇒ ⇒ 缝还在。
+⚠️ 仓内**没有第一方 digest 先例**（唯一一处 digest 钉法在 `vendor/` 下）⇒ ⇒ ⇒
+钉的时候**没有可抄的范式** ⇒ ⇒ ⇒ 这是本条**难**的一部分。
+
+**归属**：**交人**（信任决策 + 发布节奏）· 下一次镜像重建时一并做
+
+### ✅ 2026-12-12 · 批 A6 · 处置（根因已消除 · 残余量另立 `TODO-287`）
+
+1. **钉 digest** —— `pcs-backend/Dockerfile` 与新增的 `pcs-backend/Dockerfile.worker` 都钉
+   `sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58`
+   （`ghcr.io/astral-sh/uv:python3.12-bookworm-slim`）⇒ ⇒ ⇒ compose 的 worker 改为**自建**
+   ⇒ ⇒ ⇒ 原本 compose 里那处直接拉浮动 tag 的缝一并闭合。
+2. ⚠️ **钉 digest 只是「冻结」旧的 Debian 包** ⇒ ⇒ ⇒ 必须**构建时装安全更新** ⇒ ⇒ ⇒
+   新脚本 `pcs-backend/scripts/docker_apt_security_upgrade.sh`（**fail-closed**：apt 失败 ⇒ 构建失败）
+   ⇒ ⇒ ⇒ 两个 Dockerfile 都调它。
+3. ⚠️ **worker 此前没有自己的镜像**（compose 直接拉基础镜像）⇒ ⇒ ⇒ 它的系统层
+   **对扫描闸门不可见**（闸门只扫 `pcs-backend:local`）⇒ ⇒ ⇒ 新增 `pcs-backend/Dockerfile.worker`
+   ⇒ 派生 `pcs-backend:worker` ⇒ ⇒ ⇒ **两个镜像都在闸门视野内**。
+4. **新守卫** `scripts/check_base_image_pin.py`（R1–R4）：每个 `pcs-backend/Dockerfile*` 的 `FROM`
+   必须钉 digest · 全部钉**同一个** digest · compose 引用的基础镜像也钉同一个 ·
+   **每个 Dockerfile 都得被 compose 用上**（防「有镜像没人构建」）⇒ ⇒ ⇒ 接入
+   `scripts/check_docs_complete.sh` ⑨ ⇒ ⇒ ⇒ 用例 **19 条**（含 2 处变异自证）。
+5. **镜像源可覆盖**（build-arg `DEBIAN_MIRROR` / `DEBIAN_SECURITY_MIRROR`）：本机直连
+   `deb.debian.org` 的 `Packages`（8.8 MB）会 **connection reset**（约 11 分钟后）⇒ ⇒ ⇒
+   国内镜像站（`mirrors.aliyun.com/debian` + `mirrors.aliyun.com/debian-security`）**秒级**完成
+   ⇒ ⇒ ⇒ ⚠️ **security 仓路径与主仓不同**（别只改一个）。
+6. **实测**：两个镜像的系统层 HIGH/CRITICAL **29 → 6**（openssl 3.0.18 → **3.0.22-1~deb12u2**）
+   ⇒ ⇒ ⇒ 应用层 **0 条 HIGH/CRITICAL**（不变 · 仍设闸）。
+7. **残余 6 条**（gzip / libgcrypt20 / libtasn1-6 / openssl ×3）的修复**只在 trixie 或不存在**
+   ⇒ ⇒ ⇒ bookworm 内闭不了 ⇒ ⇒ ⇒ 另立 `TODO-287`（**交人**）。
+8. **扫描脚本加 `--system-only`**：worker 镜像**不烤应用层**（依赖运行时 `uv run --frozen` 装）
+   ⇒ ⇒ ⇒ 应用层清单为空是**事实**不是漏扫 ⇒ ⇒ ⇒ 该模式**只跳应用层**、**不把失败降级成通过**
+   ⇒ ⇒ ⇒ 退出码仍由应用层闸门驱动 ⇒ ⇒ ⇒ 该模式下恒 0 ⇒ ⇒ ⇒ 只证明「扫过了」· **不**证明「干净」。
+
+⚠️ **口径不变**：系统层**报告但不下「= 0」的闸**（`scripts/scan_image_vulns.py` 只对**应用层**设闸）
+⇒ ⇒ ⇒ 理由：Debian 的安全更新由**重建镜像**吸收 ⇒ ⇒ ⇒ 写成「系统层必须 0」会逼人做**假的承诺**。
+
+**归属**：✅ 已闭（2026-12-12 · 批 A6）· 残余量 + 「定期重建」节奏见 `TODO-287`
+
+---
+

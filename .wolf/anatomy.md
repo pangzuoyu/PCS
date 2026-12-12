@@ -1,20 +1,20 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-12T10:12:40.410Z
-> Files: 1922 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-12T13:34:06.625Z
+> Files: 1928 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
 - `CHANGELOG.md` — PCS Project Changelog (~19012 tok)
-- `CLAUDE.md` — OpenWolf (~2671 tok)
+- `CLAUDE.md` — OpenWolf (~2944 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
-- `docker-compose.yml` — Docker Compose services (~4101 tok)
+- `docker-compose.yml` — Docker Compose services (~4327 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
-- `README.md` — Project documentation (~3208 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~41037 tok)
+- `README.md` — Project documentation (~3212 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~41409 tok)
 
 ## .claude/rules/
 
@@ -233,6 +233,7 @@
 - `qa-report-pcs-backend-2026-12-12-batch-a3-seg3.md` — QA 报告 —— 批 A3 段三（`core` 零向上依赖 + allowlist 删除 + 行为回归） (~1920 tok)
 - `qa-report-pcs-backend-2026-12-12-batch-a4.md` — QA 报告 —— 批 A4（`TODO-285` 闭合 · `CLAUDE.md` 闸门清单路径订正 + **同源守卫**） (~1871 tok)
 - `qa-report-pcs-backend-2026-12-12-batch-a5.md` — QA 报告 —— 批 A5（`bug-2363` 闭合 · `CLAUDE.md` 闸门清单的**说法** ⇒ 从脚本源码**派生**） (~2057 tok)
+- `qa-report-pcs-backend-2026-12-12-batch-a6.md` — QA 报告 —— 批 A6（`TODO-221` 闭合 · 镜像 **钉 digest + 构建时装安全更新** · 语义守卫 **v2**） (~1516 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -458,7 +459,7 @@
 
 ## docs/
 
-- `ARCHITECTURE.md` — PCS 架构文档 (~2642 tok)
+- `ARCHITECTURE.md` — PCS 架构文档 (~2644 tok)
 - `ce-code-review-p5-p6-summary.md` — ce-code-review P5+P6 全范围 Summary (~1831 tok)
 - `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~4337 tok)
 - `go-no-go-template.md` — Go/No-Go 会议纪要模板（P10-F · F5-T5） (~798 tok)
@@ -515,8 +516,8 @@
 - `PROD-CHECKLIST-F-P3-001-2026-10-02.md` — F-P3-001 Production 前置 Checklist (~1321 tok)
 - `production-readiness-F4-evidence.md` — P10-F · F4 证据档（生产就绪 · **技术项**）· 2026-12-01 (~5043 tok)
 - `production-readiness-F5-evidence.md` — P10-F · F5 证据档（生产就绪 · **运维项**）· 2026-12-01 (~967 tok)
-- `production-readiness-F6-closeout.md` — P10-F · F6 收口（生产就绪 · **收口批**）· 2026-12-01 (~1110 tok)
-- `release-checklist.md` — 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4） (~2017 tok)
+- `production-readiness-F6-closeout.md` — P10-F · F6 收口（生产就绪 · **收口批**）· 2026-12-01 (~1150 tok)
+- `release-checklist.md` — 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4） (~2061 tok)
 - `revision-sequence-gap-analysis.md` — 版本序列三方对照 —— REF-STD-0038 ↔ SUP-004 ↔ PCS 实现 (~2794 tok)
 - `RUNBOOK.md` — PCS Runbook（运维手册） (~4260 tok)
 - `sprint3-plan-2026-10-02.md` — Sprint 3 计划: Production 前置 + Audit 可观测性 (~5668 tok)
@@ -773,7 +774,7 @@
 - `commit-gate-must-read-preview-stored-report.md` — commit 阶段的闸 ⇒ ⇒ ⇒ 只能吃 **preview 时存下的那份报告** (~738 tok)
 - `enum-vocabulary-must-have-one-source.md` — 枚举词表**抄了两份** ⇒ ⇒ ⇒ 一层认了、另一层没认（**用户看到矛盾而非错误**） (~748 tok)
 - `gate-list-paths-must-be-machine-checked.md` — 闸门清单是**手抄**的 ⇒ ⇒ ⇒ 手抄就会漂 ⇒ ⇒ ⇒ **清单里的每条路径都得由守卫核对** (~818 tok)
-- `gate-list-semantics-must-be-derived-from-source.md` — 清单里对脚本的**说法**也得机器化 ⇒ ⇒ ⇒ 而且**只能从脚本自己的源码派生** (~836 tok)
+- `gate-list-semantics-must-be-derived-from-source.md` — 清单里对脚本的**说法**也得机器化 ⇒ ⇒ ⇒ 而且**只能从脚本自己的源码派生** (~1169 tok)
 - `import-gate-must-not-reject-legal-input.md` — 导入闸门：**先证明合法输入不被拒**，再上线 (~983 tok)
 - `ledger-anchor-must-not-be-relative.md` — 台账里的「**相对锚点**」会静默失效 ⇒ ⇒ ⇒ 锚点必须落在**文件名**上 (~592 tok)
 - `mutable-project-parameter-must-be-pinned-at-write-time.md` — 项目参数**可改** ⇒ ⇒ ⇒ 依赖它的历史数据必须**在写入时钉死** (~681 tok)
@@ -856,6 +857,7 @@
 - `2026-12-11-todo-cleanup-batch-a2.md` — 批 A2 —— 清理批 12：八处「做」+ 四条订正 + 三条登记 (~3992 tok)
 - `2026-12-11-todo-cleanup-batch-t1.md` — 批 T1 —— TODO 清理批 10（56 条全量核验后的第一批） (~2246 tok)
 - `2026-12-12-todo-cleanup-batch-a3.md` — 批 A3 —— 三条「例外 / 占位」清零（含未解决 1-6 **全部**本批解决） (~4117 tok)
+- `2026-12-12-todos-cleanup-plan.md` — TODOS 剩余 51 条 · 清理计划（**2 批** · 2026-12-12 经 `/plan-eng-review` 修订） (~5941 tok)
 
 ## docs/superpowers/specs/
 
@@ -1515,7 +1517,8 @@
 
 - `.dockerignore` — ⚠️ **这个文件是「镜像不装凭据」的闸**（P10-C · 评审 #3 · P0/P1） (~385 tok)
 - `.tmp_probe_write.txt` (~2 tok)
-- `Dockerfile` — Docker container definition (~2310 tok)
+- `Dockerfile` — Docker container definition (~2892 tok)
+- `Dockerfile.worker` — PCS **worker 镜像**（ARQ worker · 异步报表 + 3 个 cron）—— TODO-221 (~492 tok)
 - `pyproject.toml` — ", "**/migrations/**"] (~1519 tok)
 
 ## pcs-backend/.tmp/
@@ -1941,6 +1944,7 @@
 - `clean_e2e_residue.py` — 清理 **E2E 流程级测试残留**（`pcs_pgtest` 的 public schema）—— TODO-154 剩的那一半。 (~2417 tok)
 - `compose_lane_lock.sh` — 一次性写者（compose 的 `migrate` / `seed`）的**容器侧**车道锁。 (~692 tok)
 - `compose_test_stack.sh` — **真跑一遍**测试栈（migrate + seed）并**直查库**验证结果。 (~1298 tok)
+- `docker_apt_security_upgrade.sh` — 把 **Debian 的安全更新**吸收进镜像层（TODO-221）。 (~412 tok)
 - `ensure_lane_db.py` — 真库车道的**库自检**（幂等）—— 建库 + 对齐到 head。 (~478 tok)
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)
 - `gen_compact_orm.py` — 从 ORM metadata 生成 `docs/schema_compact_orm.md`（TODO-103 · P9B-3 · T1）。 (~1644 tok)
@@ -2233,8 +2237,9 @@
 - `test_audit_list_endpoints.py` — 守卫覆盖审计的端点枚举脚本（P10-F · F3）的守卫。 (~7550 tok)
 - `test_backup_restore_drill.py` — 备份演练脚本的守卫（P10-C · T1 · 评审 #18 / #21 / #27）。 (~2297 tok)
 - `test_check_alert_rules.py` — 告警规则断言的守卫（P10-F · F5-T1）。 (~693 tok)
+- `test_check_base_image_pin.py` — `scripts/check_base_image_pin.py` 的守卫（TODO-221）。 (~2686 tok)
 - `test_check_claude_md_gate_paths.py` — `scripts/check_claude_md_gate_paths.py` 的守卫（TODO-285）。 (~1499 tok)
-- `test_check_claude_md_gate_semantics.py` — `scripts/check_claude_md_gate_semantics.py` 的守卫（bug-2363）。 (~2543 tok)
+- `test_check_claude_md_gate_semantics.py` — `scripts/check_claude_md_gate_semantics.py` 的守卫（bug-2363 · **v2**）。 (~3731 tok)
 - `test_check_docs_complete.py` — `scripts/check_docs_complete.sh` 的守卫（P10-F · F6 收口）。 (~652 tok)
 - `test_check_docstring_coverage.py` — 注释覆盖率闸门脚本的守卫（P10-E · E3 · SPEC §3.2.6）。 (~814 tok)
 - `test_check_migration_idempotency.py` — F-P3-002 fix: 测试 check_migration_idempotency 脚本行为. (~1748 tok)
@@ -2887,14 +2892,15 @@
 
 ## scripts/
 
+- `check_base_image_pin.py` — 基础镜像的**digest 钉法**必须**逐处一致**（TODO-221）。 (~2644 tok)
 - `check_claude_md_gate_paths.py` — `CLAUDE.md` 里提到的**每个脚本路径**都必须真实存在（TODO-285）。 (~1586 tok)
-- `check_claude_md_gate_semantics.py` — `CLAUDE.md` 闸门清单里每条脚本的**语义**必须与脚本源码一致（bug-2363）。 (~2948 tok)
-- `check_docs_complete.sh` — 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6） (~1532 tok)
+- `check_claude_md_gate_semantics.py` — `CLAUDE.md` 闸门清单里每条脚本的**判据形态**必须与脚本源码一致（bug-2363 · v2）。 (~3961 tok)
+- `check_docs_complete.sh` — 文档交付物完整性闸门（P10-E · E8 · SPEC §3.2.5 / §3.2.6） (~1699 tok)
 - `check_route_doc_coverage.py` — 前端路由 → 用户手册落点 的**覆盖闸**（P10-E · D-E4 · `TODOS.md` TODO-215）。 (~2608 tok)
 - `check_sast.py` — class: key, find_bandit, run_bandit, normalize_path + 4 more (~2616 tok)
 - `check_todo_ledger.py` — ParseProblem: parse_ledger, check (~3035 tok)
 - `sast_exemptions.json` (~232 tok)
-- `scan_image_vulns.py` — python_packages, debian_packages, debian_release, osv_query (~3892 tok)
+- `scan_image_vulns.py` — python_packages, debian_packages, debian_release, osv_query (~4255 tok)
 - `slim_todos.py` — TODOS.md 瘦身 —— 把**已关闭**的条目搬进归档文件，正文只留**还开着**的。 (~4432 tok)
 
 ## spec/
@@ -2903,5 +2909,5 @@
 - `P10 AI预留与测试部署开发规格说明书.md` — app/api/v1/ai/__init__.py (~5187 tok)
 - `PCS-DICT-ALL-003 V3.6.md` — Declares seed (~3318 tok)
 - `PCS-REQ-2026-002-SPEC-P9 P9 工作流与权限开发规格说明书（修订版）.md` — 变更	原因 (~12092 tok)
-- `PCS-SPEC-P10 V1.3.1 P10 AI预留与测试部署开发规格说明书.md` (~11971 tok)
+- `PCS-SPEC-P10 V1.3.1 P10 AI预留与测试部署开发规格说明书.md` (~12130 tok)
 - `PCS-SPEC-P3-SIM SIM 模块 输入.md` — Declares VAPOR (~14371 tok)

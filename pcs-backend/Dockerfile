@@ -57,6 +57,15 @@
 #     docker run --rm -p 8000:8000 -e SECRET_KEY=<>=32 字节> -e DATABASE_URL=... \
 #         pcs-backend:local
 #
+# ⚠️ **本机要覆盖镜像源**（`pypi.org` / `deb.debian.org` 在本机不稳 ⇒ 实测
+# `deb.debian.org` 拉 8.8 MB 的 `Packages` 会**连接重置** ⇒ 11 分钟后失败）：
+#
+#     docker build --network host \
+#         --build-arg UV_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ \
+#         --build-arg DEBIAN_MIRROR=https://mirrors.aliyun.com/debian \
+#         --build-arg DEBIAN_SECURITY_MIRROR=https://mirrors.aliyun.com/debian-security \
+#         -t pcs-backend:local pcs-backend
+#
 # ⚠️⚠️ **`--network host` 是必需的**（2026-12-01 · P10-F · F4 实测）：
 # 锁里的包体 URL 指的是 **`files.pythonhosted.org`**（官方域名 ⇒ ⇒ ⇒ 「不写死镜像源」）
 # ⇒ ⇒ ⇒ 而 docker build 默认走**bridge 网络** ⇒ ⇒ ⇒ 实测**从 bridge 拉不动
@@ -71,12 +80,28 @@
 # ⚠️ 源码 baked in ⇒ ⇒ **改代码要重新构建** ⇒ ⇒ 日常开发仍用
 # `docker-compose.yml` 里的**源码挂载**（本镜像也可只当「带 flock 的
 # uv 环境」用 ⇒ ⇒ 挂载覆盖 `/app` 即可）。
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58
+
+# ⚠️ **基础镜像钉 digest**（TODO-221）⇒ ⇒ ⇒ 今天构建与明天构建**拿到的同一个**基础镜像
+# ⇒ ⇒ ⇒ ⚠️ **但钉 digest 修不了漏洞** ⇒ ⇒ ⇒ 它只是**冻结**（冻结住旧 Debian 包）
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 真正的修法在下面那一步：「**重建时把安全更新装上**」
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **刷新 digest 的流程**：改这个 sha256 ⇒ ⇒ ⇒ 重跑本文件的构建
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
 
 #: pypi 源（**默认官方** ⇒ ⇒ 第三方镜像只作 build-arg 覆盖 ⇒ 评审 #26）
 ARG UV_INDEX_URL=https://pypi.org/simple/
-#: apt 源（同上 · **默认官方**）
+#: apt 主仓源（同上 · **默认官方**）
 ARG DEBIAN_MIRROR=https://deb.debian.org/debian
+#: ⚠️ **apt 安全仓源** —— 与主仓**不是同一个路径** ⇒ ⇒ ⇒ `${DEBIAN_MIRROR}/debian-security`
+#: ⇒ ⇒ ⇒ 对镜像站（阿里云等）**是错的** ⇒ ⇒ ⇒ ⇒ 实测报 `does not have a Release file`
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+ARG DEBIAN_SECURITY_MIRROR=https://deb.debian.org/debian-security
+
 #: ⚠️ **下载超时 / 重试次数**（**可按网络状况调** · TODO-212）
 #: ⇒ ⇒ ⇒ 默认 600 s / 10 次是给「**慢但通**」的网络留的 ⇒ ⇒ ⇒
 #: ⇒ ⇒ ⇒ 而**网络不稳**时（实测本轮：单个 wheel 600 s 超时 × 重试 ⇒ ⇒ ⇒
@@ -105,28 +130,39 @@ ENV ENV=production \
     PYTHONPATH=/app \
     PATH="/opt/venv/bin:${PATH}"
 
-# `flock`（util-linux）⇒ ⇒ 车道锁
+# ⚠️ **Debian 的安全更新**（TODO-221）⇒ ⇒ ⇒ 系统层 28 条 HIGH/CRITICAL 的**真正修法**
 #
-# ⚠️ **先看有没有**：Debian 的 `util-linux` 是 **priority: required** ⇒ ⇒
-#    slim 基础镜像**通常自带** `flock` ⇒ ⇒ ⇒ **不必 apt** ⇒ ⇒ 构建不碰网络
-#    （实测：apt 拉那个 8.8 MB 的 `Packages` 会**反复失败重试** ⇒ ⇒ 卡几分钟）。
-# ⚠️ 万一没有 ⇒ ⇒ 再 apt（**带重试** ⇒ ⇒ 镜像源抖一下不必
-#    重跑整个构建）⇒ ⇒ 源由 `${DEBIAN_MIRROR}` 决定（**不写死** ⇒ 评审 #26）。
+# ⚠️ **钉 digest 修不了它** ⇒ ⇒ ⇒ 钉住只是**冻结**（冻结住 28 条漏洞）
+# ⇒ ⇒ ⇒ 真正修掉的是「**重建时把安全更新装上**」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **fail-closed** ⇒ ⇒ ⇒ apt 连续失败 ⇒ ⇒ ⇒ **构建失败**
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 绝不允许「apt 拉不动 ⇒ 悄悄出一份带旧安全包的镜像」
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （那正是假绿）
+#
+# ⚠️ **本机实测**（2026-12-12）：`deb.debian.org` 在容器里拉 8.8 MB 的 `Packages`
+# ⇒ ⇒ ⇒ 会**连接重置** ⇒ ⇒ ⇒ 实测 **11 分钟后失败** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 换**国内镜像站**（阿里云）⇒ ⇒ ⇒ 同一脚本**秒级**完成
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#
+# ⚠️ **构建要显式覆盖镜像源**（本机 `pypi.org` / `deb.debian.org` 都不稳）：
+#
+#     docker build --network host \
+#         --build-arg UV_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ \
+#         --build-arg DEBIAN_MIRROR=https://mirrors.aliyun.com/debian \
+#         --build-arg DEBIAN_SECURITY_MIRROR=https://mirrors.aliyun.com/debian-security \
+#         -t pcs-backend:local pcs-backend
+#
+# ⚠️ **安全仓的路径与主仓不同** ⇒ ⇒ ⇒ 阿里云是 `…/debian` + `…/debian-security` 两个源
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+COPY scripts/docker_apt_security_upgrade.sh /tmp/docker_apt_security_upgrade.sh
 RUN set -eux; \
+    sh /tmp/docker_apt_security_upgrade.sh; \
+    rm -f /tmp/docker_apt_security_upgrade.sh; \
     if ! command -v flock >/dev/null 2>&1; then \
-      printf 'deb %s bookworm main\n\
-deb %s bookworm-updates main\n\
-deb %s/debian-security bookworm-security main\n' \
-        "${DEBIAN_MIRROR}" "${DEBIAN_MIRROR}" "${DEBIAN_MIRROR}" \
-        > /etc/apt/sources.list; \
-      rm -f /etc/apt/sources.list.d/debian.sources; \
-      for i in 1 2 3; do \
-        apt-get update && \
-        apt-get install -y --no-install-recommends util-linux ca-certificates && \
-        break; \
-        echo "apt 第 $i 次失败 ⇒ ⇒ 重试"; sleep 5; \
-      done; \
-      rm -rf /var/lib/apt/lists/*; \
+      apt-get update -qq && \
+      apt-get install -y --no-install-recommends util-linux ca-certificates; \
     fi; \
     command -v flock
 

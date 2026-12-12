@@ -6477,3 +6477,61 @@
 | 17:35 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_semantics.py | 3→6 lines | ~67 |
 | 17:37 | Created docs/solutions/workflow-patterns/gate-list-semantics-must-be-derived-from-source.md | — | ~892 |
 | 18:12 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a5.md | — | ~2194 |
+| 19:43 | Created scripts/check_claude_md_gate_semantics.py | — | ~3961 |
+| 19:44 | Edited CLAUDE.md | 14→16 lines | ~212 |
+| 19:44 | Edited CLAUDE.md | expanded (+11 lines) | ~360 |
+| 19:44 | Created scripts/check_base_image_pin.py | — | ~2027 |
+| 19:45 | Edited scripts/check_base_image_pin.py | modified extract_dockerfile_refs() | ~94 |
+| 20:02 | Created pcs-backend/scripts/docker_apt_security_upgrade.sh | — | ~412 |
+| 20:03 | Edited pcs-backend/Dockerfile | expanded (+16 lines) | ~322 |
+| 20:04 | Edited pcs-backend/Dockerfile | expanded (+9 lines) | ~169 |
+| 20:04 | Created pcs-backend/Dockerfile.worker | — | ~492 |
+| 20:06 | Edited docker-compose.yml | expanded (+17 lines) | ~309 |
+| 20:07 | Created scripts/check_base_image_pin.py | — | ~2644 |
+| 20:07 | Created pcs-backend/tests/scripts/test_check_claude_md_gate_semantics.py | — | ~3527 |
+| 20:08 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_semantics.py | 6→8 lines | ~99 |
+| 20:08 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_semantics.py | modified test_mutation_blinding_the_backend_venv_fact() | ~300 |
+| 20:08 | Edited pcs-backend/tests/scripts/test_check_claude_md_gate_semantics.py | modified test_mutation_blinding_the_backend_venv_fact() | ~344 |
+| 20:09 | Created pcs-backend/tests/scripts/test_check_base_image_pin.py | — | ~2562 |
+| 20:09 | Edited pcs-backend/tests/scripts/test_check_base_image_pin.py | modified _compose() | ~217 |
+| 20:10 | Edited scripts/check_docs_complete.sh | expanded (+17 lines) | ~196 |
+| 20:10 | Edited README.md | inline fix | ~30 |
+| 20:10 | Edited docs/ARCHITECTURE.md | inline fix | ~24 |
+| 20:11 | Edited CLAUDE.md | 3→4 lines | ~70 |
+| 20:11 | Edited docs/solutions/workflow-patterns/gate-list-semantics-must-be-derived-from-source.md | expanded (+33 lines) | ~346 |
+| 20:12 | Edited docs/solutions/workflow-patterns/gate-list-semantics-must-be-derived-from-source.md | expanded (+6 lines) | ~237 |
+| 20:14 | Edited scripts/scan_image_vulns.py | expanded (+14 lines) | ~290 |
+| 20:14 | Edited scripts/scan_image_vulns.py | modified python_packages() | ~370 |
+| 20:14 | Edited scripts/scan_image_vulns.py | expanded (+12 lines) | ~720 |
+| 20:16 | Edited CLAUDE.md | 1→6 lines | ~122 |
+| 20:20 | Edited TODOS.md | inline fix | ~28 |
+| 20:20 | Edited TODOS.md | expanded (+60 lines) | ~744 |
+| 20:21 | Edited TODOS.md | 3→4 lines | ~355 |
+| 20:22 | Edited TODOS.md | 1→3 lines | ~54 |
+| 20:22 | Edited TODOS.md | inline fix | ~17 |
+| 20:22 | Edited TODOS.md | 2→5 lines | ~74 |
+| 20:22 | Edited docs/release-checklist.md | inline fix | ~57 |
+| 20:22 | Edited docs/release-checklist.md | "openssl" → "pcs-backend/Dockerfile" | ~56 |
+| 20:22 | Edited docs/production-readiness-F6-closeout.md | inline fix | ~94 |
+| 20:22 | Edited spec/PCS-SPEC-P10 V1.3.1 P10 AI预留与测试部署开发规格说明书.md | inline fix | ~137 |
+| 20:22 | Edited spec/PCS-SPEC-P10 V1.3.1 P10 AI预留与测试部署开发规格说明书.md | 2→2 lines | ~8 |
+| 20:22 | Edited spec/PCS-SPEC-P10 V1.3.1 P10 AI预留与测试部署开发规格说明书.md | 1→2 lines | ~141 |
+| 20:30 | Created docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | — | ~1404 |
+| 20:34 | Created docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | — | ~2131 |
+| 20:39 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a6.md | — | ~962 |
+| 21:24 | Created docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | — | ~5142 |
+| 21:24 | Edited docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | expanded (+8 lines) | ~342 |
+| 21:24 | Edited docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | 2→7 lines | ~130 |
+| 21:24 | Edited docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | expanded (+6 lines) | ~213 |
+| 21:25 | Edited docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | inline fix | ~109 |
+| 21:25 | Edited docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | inline fix | ~99 |
+| 21:25 | Edited docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | inline fix | ~47 |
+| 21:26 | Edited docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | 1→6 lines | ~134 |
+| 21:26 | Edited docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | 1→6 lines | ~306 |
+| 21:26 | Edited docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md | expanded (+26 lines) | ~635 |
+| 21:32 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a6.md | 9→11 lines | ~261 |
+| 21:32 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a6.md | "python3 scripts/check_mig" → "cd pcs-backend && python3" | ~63 |
+| 21:33 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a6.md | 6→10 lines | ~275 |
+| 21:33 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-12-batch-a6.md | expanded (+12 lines) | ~263 |
+| 21:33 | Edited CLAUDE.md | 1→3 lines | ~64 |
+| 21:34 | Edited CLAUDE.md | 3→2 lines | ~45 |

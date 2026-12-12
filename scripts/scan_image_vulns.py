@@ -29,17 +29,31 @@ F4-T3 原计划用 `trivy`（官方建议）⇒ ⇒ ⇒ **本机拿不到它**�
 | **系统层**（Debian · 镜像里的 dpkg 包） | 报告**全部**；处置结论写进证据文档（基础镜像按 tag 走 ⇒ ⇒ ⇒ 见 TODO-221）|
 
 ⚠️ **系统层不设「= 0」的闸** ⇒ ⇒ ⇒ 理由：Debian bookworm-slim 的安全更新
-由**重建镜像**吸收 ⇒ ⇒ ⇒ 而本仓的基础镜像**没钉 digest**（TODO-221）
-⇒ ⇒ ⇒ ⇒ 把「系统层必须 0」写成闸 ⇒ ⇒ ⇒ ⇒ 会逼人做**假的承诺**
+由**重建镜像**吸收 ⇒ ⇒ ⇒ 而本仓的基础镜像**现在钉了 digest**（TODO-221 · 批 A6）
+⇒ ⇒ ⇒ ⇒ 「系统层必须 0」仍然写成闸 ⇒ ⇒ ⇒ ⇒ 会逼人做**假的承诺**
 ⇒ ⇒ ⇒ ⇒ 那正是本批要消灭的东西。
 
 ## 用法
 
     python3 scripts/scan_image_vulns.py --image pcs-backend:local
     python3 scripts/scan_image_vulns.py --image pcs-backend:local --json out.json
+    python3 scripts/scan_image_vulns.py --image pcs-backend:worker --system-only
 
 ⚠️ **要 docker**（本脚本**进容器列清单**）⇒ ⇒ ⇒ 没 docker ⇒ ⇒ ⇒ 直接失败
 （不是「跳过」—— 「跳过」与「没扫过」不可区分）。
+
+## ⚠️ `--system-only`（**只扫系统层**）
+
+`pcs-backend:worker`（`pcs-backend/Dockerfile.worker`）**不烤应用层**
+⇒ ⇒ ⇒ 依赖是**运行时**现装的（`uv run --frozen`）⇒ ⇒ ⇒ 镜像里**没有** venv
+⇒ ⇒ ⇒ ⇒ 本脚本的应用层闸**对它无意义** ⇒ ⇒ ⇒ ⇒ 而应用层清单**是空的**
+⇒ ⇒ ⇒ ⇒ 「扫了个空」按现有逻辑会被**当成失败**（那是对的：对生产镜像而言）。
+
+⇒ ⇒ ⇒ ⇒ `--system-only` **只**跳掉应用层 ⇒ ⇒ ⇒ 系统层照扫照报
+⇒ ⇒ ⇒ ⇒ ⚠️ **但它不许把失败降级成通过** ⇒ ⇒ ⇒ 系统层的 HIGH/CRITICAL
+**照旧**打印出来 ⇒ ⇒ ⇒ ⇒ （系统层没有「= 0」的闸 ⇒ ⇒ ⇒ ⇒ 退出码仍以
+**应用层**为准 ⇒ ⇒ ⇒ ⇒ `--system-only` 时**恒 0** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ **别把它当成「worker 干净了」的证明** —— 它只证明**扫过了**。
 """
 from __future__ import annotations
 
@@ -74,13 +88,15 @@ def _docker_run(image: str, script: str) -> str:
     return proc.stdout
 
 
-def python_packages(image: str) -> list[tuple[str, str]]:
+def python_packages(image: str, *, allow_empty: bool = False) -> list[tuple[str, str]]:
     """⇒ 镜像 venv 里的 Python 包（名 · 版本）。
 
     ⚠️ **不认死 python3.12** ⇒ ⇒ ⇒ site-packages 目录名带版本号
     ⇒ ⇒ ⇒ 用通配找 ⇒ ⇒ ⇒ 否则镜像换 Python 版本就扫成「0 个包」。
     ⚠️ **空清单 = 危险** ⇒ ⇒ ⇒ 找不到 site-packages ⇒ ⇒ ⇒ 直接报错
     ⇒ ⇒ ⇒ 「扫了 0 个包」与「没扫」不可区分。
+    ⚠️ `allow_empty` **只**给 `--system-only` 用 ⇒ ⇒ ⇒ 那种镜像**本来就没有**
+    应用层 ⇒ ⇒ ⇒ ⇒ 它的「空」是**事实**，不是「扫漏了」。
     """
     out = _docker_run(
         image,
@@ -101,7 +117,7 @@ def python_packages(image: str) -> list[tuple[str, str]]:
         if not name or not version:
             continue
         items.append((name.lower().replace("_", "-"), version))
-    if not items:
+    if not items and not allow_empty:
         raise RuntimeError(
             f"{image} 里**没列出任何 Python 包** ⇒ ⇒ ⇒ 扫了个空 ⇒ ⇒ ⇒ 不可信"
         )
@@ -318,10 +334,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--image", default="pcs-backend:local")
     parser.add_argument("--json", dest="json_out", default="")
+    parser.add_argument(
+        "--system-only",
+        action="store_true",
+        help="只扫系统层（给**不烤应用层**的镜像用 · 如 pcs-backend:worker）",
+    )
     args = parser.parse_args(argv)
 
     try:
-        py = python_packages(args.image)
+        py = python_packages(args.image, allow_empty=args.system_only)
         deb = debian_packages(args.image)
         release = debian_release(args.image)
     except RuntimeError as exc:
@@ -355,21 +376,28 @@ def main(argv: list[str] | None = None) -> int:
                 f"{row['package']} {row['version']} · {row['id']} · 豁免挂的 `{todo}` 不在 TODOS.md 里（债还了 ⇒ 豁免过期）"
             )
 
-    print("")
-    print("=== 应用层（PyPI）· HIGH / CRITICAL ===")
-    if not blocking:
-        print(f"[OK] 0 条（应用层 HIGH/CRITICAL 共 "
-              f"{sum(1 for r in py_rows if r['severity'] in HIGH_SEVERITIES)} 条，全部在豁免台账内）")
+    if args.system_only:
+        print("")
+        print("=== 应用层（PyPI）· **跳过**（--system-only）")
+        print("[INFO] 这个镜像**不烤应用层** ⇒ ⇒ ⇒ 依赖是运行时现装的 ⇒ ⇒ ⇒ "
+              "应用层清单为空是**事实** ⇒ ⇒ ⇒ ⇒ 应用层的闸对它**无意义**")
+        print("[INFO] ⚠️ **别把它当成「这个镜像干净了」的证明** —— 它只证明**扫过了**")
     else:
-        for b in blocking:
-            print(f"  · {b}")
+        print("")
+        print("=== 应用层（PyPI）· HIGH / CRITICAL ===")
+        if not blocking:
+            print(f"[OK] 0 条（应用层 HIGH/CRITICAL 共 "
+                  f"{sum(1 for r in py_rows if r['severity'] in HIGH_SEVERITIES)} 条，全部在豁免台账内）")
+        else:
+            for b in blocking:
+                print(f"  · {b}")
 
-    print("")
-    print("=== 应用层（PyPI）· 全部发现 ===")
-    for row in py_rows:
-        cves = (" · " + ",".join(row["cves"])) if row["cves"] else ""
-        fixed = (" · 修复版本 " + ",".join(row["fixed"])) if row["fixed"] else ""
-        print(f"  [{row['severity']:8}] {row['package']}=={row['version']} · {row['id']}{cves}{fixed}")
+        print("")
+        print("=== 应用层（PyPI）· 全部发现 ===")
+        for row in py_rows:
+            cves = (" · " + ",".join(row["cves"])) if row["cves"] else ""
+            fixed = (" · 修复版本 " + ",".join(row["fixed"])) if row["fixed"] else ""
+            print(f"  [{row['severity']:8}] {row['package']}=={row['version']} · {row['id']}{cves}{fixed}")
 
     print("")
     print(f"=== 系统层（Debian:{release or '?'}）· 汇总 ===")
