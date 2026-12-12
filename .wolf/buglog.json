@@ -9832,7 +9832,7 @@
       "file": "pcs-backend/app/core/ai_audit_middleware.py",
       "root_cause": "**allowlist 掩盖了欠债**（同 bug-2361 的形状：闸门在跑，但口径不对 ⇒ 假绿）—— ① 守卫的 `core` 规则**自带例外清单** `_ALLOWED_CORE_CROSS_LAYER` ⇒ ⇒ ⇒ `core` 的向上依赖**被显式豁免** ⇒ ⇒ ⇒ 「core 是叶子」从「真禁」退化成「有条件禁」；② 被豁免的边有**两个真实成因**（**循环依赖**与 **I/O 承载的代码放错层**）⇒ ⇒ ⇒ 而**循环**的解法（函数内懒导入）**掩盖**了第二个成因（RBAC 审计 / 限流 / 异常处理器本来就带 I/O ⇒ **不该住叶子层**）⇒ ⇒ ⇒ 于是「搬走」这条正解被一直拖着；③ 唯一让这条边显得「必要」的耦合是**AI 审计中间件**（`core` 需要 `services` 的入队函数与 `derive_user_id`）⇒ ⇒ ⇒ 但那本质是**依赖倒置没做**，不是「必须向上依赖」",
       "fix": "① **RBAC 审计 / 限流 / 异常处理器**（带 I/O）**搬出 `core`** ⇒ 新模块 `app/api/v1/_rbac_audit.py` · `app/api/v1/_exception_handlers.py`（12 个文件的 import 直接改指新路径 ⇒ **不留 shim** ⇒ 漏改是响亮的 ImportError）；② **AI 审计中间件改构造注入**（`AIAuditMiddleware(app, *, enqueue_audit=…, derive_user_id=…)`）⇒ `app/main.py` 在 `create_app()` 时注入 ⇒ **注入参数必填无默认值** ⇒ 忘了注入 = 启动即炸（不是静默降级）；③ 注入点用**晚绑定包装** `_enqueue_ai_audit_log`（实现**调用时**才从 `app.services.ai.arq_queue` 取）⇒ 测试可桩**定义处**（避开 bug-2162 的「桩定义处对消费者无效」陷阱）；④ **`_ALLOWED_CORE_CROSS_LAYER` 整个删除** ⇒ `core` 的规则变成**真禁** ⇒ 新增 `test_core_does_not_import_upper_layers`；⑤ 生成图重生成 ⇒ `core --> db` / `core --> services` 两条边消失",
-      "fix_commit": "",
+      "fix_commit": "cff4abba",
       "tags": [
         "architecture",
         "layering",
