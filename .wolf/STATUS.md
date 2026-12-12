@@ -1,9 +1,9 @@
 # STATUS — PCS
 
 > Read this FIRST when starting a session. Last updated: 2026-12-12（第 **114** 轮 ·
-> **批 A6** = `TODO-221` 闭合（镜像**钉 digest + 构建时装安全更新** ⇒ 系统层 29 → **6**）· **本地未 push**）
+> **批 A6** = `TODO-221` 闭合（镜像**钉 digest + 构建时装安全更新** ⇒ 系统层 29 → **6**）· **已 push**）
 > ⇒ ⇒ ⇒ 台账 **还开 51 条** · **已关闭 210 条**
-> ⇒ ⇒ ⇒ ⚠️ **本地 commit 未 push**（`origin/main` = `3a7e7e60`）⇒ ⇒ ⇒ push 需另行授权
+> ⇒ ⇒ ⇒ ✅ **已 push**（`origin/main` = `4aa24eaf` · 批 A6 落地）
 > ⇒ ⇒ ⇒ 本文件 ~2k token；**规则类知识在 `.wolf/cerebrum.md`**（按主题查，别通读）。
 
 ---
@@ -32,7 +32,7 @@
 
 ---
 
-## ✅ Done（第 114 轮 · 批 A6 · 2026-12-12 · **本地未 push**）
+## ✅ Done（第 114 轮 · 批 A6 · 2026-12-12 · **已 push**）
 
 | 任务 | 落地 |
 |---|---|
@@ -90,7 +90,7 @@
 
 ## Context
 
-- 分支 `main` · 上游 `origin/main` = **`3a7e7e60`**（批 A3-3 及以前已 push）⇒ ⇒ ⇒ 本批（A6）**未 push**（本地 HEAD = `e8348173`）。
+- 分支 `main` · 上游 `origin/main` = **`4aa24eaf`** ⇒ ⇒ ⇒ 本批（A6）**已 push**（`e8348173` + `4aa24eaf`）。
 - ⚠️ `uv run pytest` **必须在 `pcs-backend/` 下跑**；`check_openapi_payload_coverage.py` 要用**后端 venv 的解释器**
   （`app` 是 editable 装进那个 venv 的 ⇒ **CWD 无关** ⇒ 仓根用 `pcs-backend/.venv/bin/python` 跑也行）
   ⇒ ⚠️ 那个脚本的**退出码是判据**（源码有 `return 1` ⇒ 裸字段 > 基线 ⇒ exit 1）⇒ **别信旧文档里「退出码恒 0」那句**
