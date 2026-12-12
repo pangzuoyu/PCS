@@ -1,6 +1,6 @@
 # 批 A3 —— 三条「例外 / 占位」清零（含未解决 1-6 **全部**本批解决）
 
-> 前置：批 A2 段二（`272186e0` · 未 push）已闭。
+> 前置：批 A2 段二（`272186e0`）已闭。
 >
 > **进度（2026-12-12）**：
 > - **A3-1（T1 · 前端占位清零 + workspace 选择器）—— ✅ 已落地 · QA 闸门跑完**
@@ -300,6 +300,6 @@
 3. ~~**任务名常量与 worker 函数名是两处**~~ —— **A3-2 已落地**：任务名在 `app/core/task_names.py`（零依赖）⇒ ⇒ ⇒ worker 侧改名 ⇒ ⇒ ⇒ **守卫测试**（`test_task_name_constants_are_all_registered_in_the_worker`）红 ⇒ ⇒ ⇒ 不是运行期才发现
 4. **workspace 切换只影响「订阅了 workspaceId 的组件」** —— 其它页面不重取（口径：只重取用到它的）⇒ 逐页核
 5. ~~**enums 全量迁移是大 diff**~~ —— **A3-2 已落地**（`app/models/enums.py` 已删 ⇒ 残留 import = ImportError）⇒ ⇒ ⇒ 风险已由四车道 + 守卫兜住
-6. **批 S2l / S2m / T1 / A1 / A2 / A3-1 / A3-2 / A3-3 仍未 push**（`origin/main` = `84a1d41d`）⇒ 需另行授权
+6. ~~**批 S2l / S2m / T1 / A1 / A2 / A3-1 / A3-2 / A3-3 仍未 push**~~ —— **已 push**（`origin/main` = `3a7e7e60` · 2026-12-12）⇒ ⇒ ⇒ 批 A3 **整体已上远端**
 7. ~~**`core → services` / `core → db` 仍是 allowlist 例外**（6 处）~~ —— **A3-3 已闭**：`core` **零向上依赖** ⇒ ⇒ ⇒ `_ALLOWED_CORE_CROSS_LAYER` **已删除** ⇒ ⇒ ⇒ 「`core` 是最底层」**从「例外清单撑着」变成「真禁」** ⇒ ⇒ ⇒ 行为由 `tests/api/v1/test_a3_3_layering_regression.py`（7 例）+ `tests/test_rbac_audit.py` 钉住
 8. **RBAC 审计 / 限流现在住在 api 层** —— 若日后 **worker** 也要写 RBAC 审计 ⇒ ⇒ ⇒ 它**不能** import `api`（层规则）⇒ ⇒ ⇒ 那时要**下沉到 `services`**（不是 core ⇒ core 不做 I/O）⇒ **本批不预做**
