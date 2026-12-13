@@ -10041,6 +10041,30 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-13T20:40:00+08:00"
+    },
+    {
+      "id": "bug-2374",
+      "timestamp": "2026-12-13T21:40:00+08:00",
+      "error_message": "`POST /api/v1/report/generate` 回的 `report_file_id` 在 worker 跑完后**永久 404** —— `GET /api/v1/report/{id}/status` 恒返 404 `REPORT_FILE_NOT_FOUND` ⇒ ⇒ ⇒ 调用方拿 202 里那个 id 轮询 ⇒ 永远等不到终态 ⇒ ⇒ ⇒ 而契约里明写「`report_file_id` 是**轮询的必需品**」（`app/schemas/report.py::ReportGenerateResponse`）⇒ ⇒ ⇒ **契约被实现违反**",
+      "file": "pcs-backend/app/workers/report_tasks.py",
+      "root_cause": "**worker 另起一行登记成品 ⇒ 端点建的那一行被删掉 ⇒ id 变了**。\n\n时序：① 端点入队前用 `report_service.ensure_pending_row` 建 PENDING 行（content_hash = `pending:<task_id>`）⇒ **回给调用方的就是这一行的 `report_file_id`**；② worker 的 `_mark_pending` 按 `content_hash` 占位符**找回同一行**；③ 渲染完 `report_service.generate` → `store_rendered` **自选了一个新 id**（`new_file_id = uuid4()`，因为二维码签名要绑 id）⇒ `_upsert_report_file` 按 content_hash upsert ⇒ **新建了第二行**；④ `_finalize` 的 dup 分支（`content_hash == digest and report_file_id != row.report_file_id`）**命中了刚建的那一行** ⇒ ⇒ ⇒ **把端点建的占位行 `db.delete(row)` 删掉** ⇒ ⇒ ⇒ 返回**另一个 id** ⇒ ⇒ ⇒ 端点回的那个 id 从此不存在。\n\n⚠️ 为什么此前没人发现：`tests/workers/test_report_tasks.py::test_task_marks_row_succeeded_with_real_path` 断言的是「最后只剩一行、它是 SUCCEEDED」⇒ ⇒ ⇒ **哪一行它不管** ⇒ ⇒ ⇒ 「占位行被删、成品行换了 id」**照样绿** ⇒ ⇒ ⇒ 典型的「空洞绿灯」。而真正走队列的那段此前**根本没有端到端覆盖**（TODO-155）⇒ ⇒ ⇒ 两段拼起来 = 这个缺陷从未被任何用例看见。",
+      "fix": "✅ **已修**（2026-12-13 · 清理计划 §155）⇒ ⇒ ⇒ ① `report_service.generate` / `store_rendered` 增 `report_file_id` 参数 ⇒ **id 在渲染之前定下来**（它被签进二维码里 ⇒ 事后改 id = 文件里的签名失效）⇒ ⇒ ⇒ ② `_upsert_report_file` 增「**按 id 就地更新**」那一支（同一主键不能新建 ⇒ ⇒ ⇒ 只能就地改 content_hash / file_path / file_format / size / status / has_assumption_page）⇒ ⇒ ⇒ ③ worker 传 `row.report_file_id` ⇒ ⇒ ⇒ **同一个 id 活到最后** ⇒ ⇒ ⇒ ④ 端点回的 `report_file_id` ⇒ 轮询 ⇒ SUCCEEDED ⇒ 下载 ⇒ verify 全部自洽。\n\n⚠️ **去重路径不变**：内容指纹已有既存行时仍复用那一行（`content_hash` UNIQUE ⇒ 不能两行同指纹）⇒ ⇒ ⇒ 那一支下端点回的行仍会被删 ⇒ ⇒ ⇒ 属**已知残留**（同内容重复生成才触发）⇒ ⇒ ⇒ 未修，登记在此。\n\n⚠️ **顺带补上一条单测的空洞绿灯**：新增 `tests/workers/test_report_tasks.py::test_task_keeps_the_row_id_the_endpoint_handed_out`（断言**同一个 id** ⇒ RED 实测 id 变了 ⇒ 修完 GREEN）",
+      "fix_commit": "ab08647",
+      "tags": [
+        "report",
+        "arq",
+        "queue",
+        "contract",
+        "todo-155",
+        "e2e"
+      ],
+      "related_bugs": [
+        "bug-163",
+        "bug-165",
+        "bug-2165"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-13T21:40:00+08:00"
     }
   ]
 }
