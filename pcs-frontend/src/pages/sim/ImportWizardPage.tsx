@@ -24,6 +24,7 @@ import { Alert, Button, Empty, Space, Steps, Typography, Upload } from 'antd';
 import { InboxOutlined } from '@ant-design/icons';
 
 import { importApi } from '../../api/imports';
+import { errorText } from '../../api/errors';
 import { useProjectScope } from '../../hooks/useProjectScope';
 
 const { Dragger } = Upload;
@@ -71,10 +72,16 @@ function summarizePreview(preview: Record<string, unknown> | undefined): Preview
   return { templateVersion: version, warnings, streamCount };
 }
 
-function errorText(e: unknown): string {
-  if (e instanceof Error) return e.message;
-  return String(e);
-}
+/**
+ * ⚠️ **统一走 `src/api/errors.ts` 的 `errorText`**（评审 MINOR · 2026-12-14）。
+ *
+ * 此前这个文件**自己抄了一份** `errorText(e)`（只取 `e.message`）⇒ ⇒ ⇒
+ * axios 的 `e.message` 是 `"Request failed with status code 422"`
+ * ⇒ ⇒ ⇒ **后端的中文原文被顶掉**（用户看到机器串，看不懂哪里错了）。
+ *
+ * ⇒ 改用共享实现：信封里有 `message` ⇒ 显示**后端原文**（带 code 前缀）；
+ * 没有信封（网络错误等）⇒ 显示**调用点自己的兜底文案**（全仓同一口径）。
+ */
 
 export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
   const { projectId } = useProjectScope();
@@ -100,7 +107,7 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
       // ⚠️ 中间那步（字段映射）对用户没做事 ⇒ 直接进预览
       setStep(2);
     } catch (e) {
-      setError(errorText(e));
+      setError(errorText(e, '上传失败'));
     } finally {
       setBusy(false);
     }
@@ -124,7 +131,7 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
       a.remove();
       URL.revokeObjectURL(url);
     } catch (e) {
-      setError(errorText(e));
+      setError(errorText(e, '模板下载失败'));
     }
   };
 
@@ -138,7 +145,7 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
       const res = await importApi.commitExcel(projectId, importId);
       setCommittedCount(res.committed_count);
     } catch (e) {
-      setError(errorText(e));
+      setError(errorText(e, '导入失败'));
     } finally {
       setBusy(false);
     }

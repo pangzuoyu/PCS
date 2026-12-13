@@ -150,7 +150,38 @@ describe('ImportWizardPage — 导入链路 (TODO-243)', () => {
     await pickFile(container, xlsxFile()).catch(() => undefined);
 
     await waitFor(() => {
-      expect(screen.getByTestId('import-wizard-error').textContent).toContain('boom');
+      // ⚠️ **兜底文案**（不是 `boom`）：统一走 `src/api/errors.ts` 的
+      // `errorText(err, fallback)` ⇒ ⇒ ⇒ **没有错误信封**（裸 `Error` /
+      // 网络错误）⇒ 显示调用点的兜底 ⇒ ⇒ ⇒ 全仓同一口径。
+      expect(screen.getByTestId('import-wizard-error').textContent).toContain('上传失败');
     });
+  });
+
+  it('后端错误信封 ⇒ 显示**后端原文**（不许退化成 axios 的 "Request failed with status code 422"）', async () => {
+    // ⚠️ 评审 MINOR（2026-12-14）：此前本页**自己抄了一份** `errorText(e)`
+    // （只取 `e.message`）⇒ ⇒ ⇒ axios 的 message 是机器串 ⇒ ⇒ ⇒
+    // 后端的中文原文被顶掉 ⇒ 用户看不懂哪里错了。
+    mockedImportApi.previewExcel.mockRejectedValue({
+      isAxiosError: true,
+      message: 'Request failed with status code 422',
+      response: {
+        status: 422,
+        data: {
+          code: 'IMPORT_TEMPLATE_VERSION_UNSUPPORTED',
+          message: '模板版本 2.0 不受支持',
+        },
+      },
+    });
+    const { container } = render(<ImportWizardPage />);
+    await pickFile(container, xlsxFile()).catch(() => undefined);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('import-wizard-error').textContent).toContain(
+        '模板版本 2.0 不受支持',
+      );
+    });
+    expect(screen.getByTestId('import-wizard-error').textContent).not.toContain(
+      'Request failed with status code 422',
+    );
   });
 });
