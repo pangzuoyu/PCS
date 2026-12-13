@@ -10088,6 +10088,85 @@
         "bug-2149"
       ],
       "status": "fixed"
+    },
+    {
+      "id": "bug-2376",
+      "timestamp": "2026-12-14T06:20:00+08:00",
+      "error_message": "同内容**重复生成** ⇒ worker 的去重分支 `db.delete(row)` 删掉了端点建的那一行 ⇒ ⇒ ⇒ 端点 202 里回的 `report_file_id` **永久 404** ⇒ ⇒ ⇒ 契约「`report_file_id` 是**轮询的必需品**」被违反（bug-2374 的**已知残留**）",
+      "file": "pcs-backend/app/workers/report_tasks.py",
+      "root_cause": "bug-2374 的修法把「正常路径」的 id 钉住了（渲染前定 id · 按 id 就地更新）⇒ ⇒ ⇒ 但**去重路径**（内容指纹已有既存行）走的是**另一支**：那一支**复用既存行** ⇒ ⇒ ⇒ 端点建的那一行**没有对应成品** ⇒ ⇒ ⇒ `_finalize` 的 dup 分支把它 `db.delete(row)` 删掉 ⇒ ⇒ ⇒ 端点回的那个 id 从此不存在。\n\n⚠️ 为什么没人看见：去重路径的既有断言是「**最后只剩一行**、它是 SUCCEEDED」⇒ ⇒ ⇒ **哪一行它不管** ⇒ ⇒ ⇒ 「占位行被删、成品行是另一行」**照样绿**（与 bug-2374 的「空洞绿灯」同一族）。",
+      "fix": "✅ **已修**（2026-12-14 · 清理计划批 2 · 最终评审 IMPORTANT）⇒ ⇒ ⇒ ① worker 的 dup 分支**不再删行** ⇒ ⇒ ⇒ 改成**就地改成「指针行」**（`content_hash = \"dup:<自身 uuid hex>\"` · `dup_of` = 成品 id · `file_path`/`file_format`/`size_bytes`/`status` 等**沿用成品**）⇒ ⇒ ⇒ **端点回的 id 一直有效** ⇒ ⇒ ⇒ 202 契约恢复；② `report_files` 加**可空 UUID 列 `dup_of`**（迁移 `p10_020` · 幂等 · **刻意不加 FK** —— 自引用 FK 会把成品连同指针**级联删掉**）⇒ ⇒ ⇒ 目标 id 有了落点（`content_hash` 是 UNIQUE ⇒ 塞不下两个 uuid ⇒ 64 字符上限）；③ 端点侧 `_resolve_artifact()` **跟随 `dup_of`** 找到成品（带链长上限 + 环保护）⇒ ⇒ ⇒ verify / hash 两个端点跟到成品再算（指针行的 `\"dup:...\"` **不是**哈希）。\n\n**测试**：worker 侧「指针行指对成品」+ API 侧「指针行解析到成品」+ 迁移侧 5 条静态形状 + 1 条 `pg` 引擎级（真 PG 上列出现 / 可空 / 两个指针行指同一成品**不撞** UNIQUE / 重复指针值被拦下）。\n\n⚠️ 指针值**逐行唯一**（`dup:` + 自身 uuid hex）⇒ ⇒ ⇒ 同内容的第 N 次重复生成**各写各的指针行** ⇒ ⇒ ⇒ `uq_report_files_content_hash` **永不撞**。",
+      "fix_commit": "55fdc1a9",
+      "tags": [
+        "report",
+        "worker",
+        "queue",
+        "contract",
+        "dedup",
+        "pointer-row"
+      ],
+      "related_bugs": [
+        "bug-2374",
+        "bug-2165"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-14T06:20:00+08:00"
+    },
+    {
+      "id": "bug-2377",
+      "timestamp": "2026-12-14T06:20:00+08:00",
+      "error_message": "同内容**重复生成** ⇒ worker **重新渲染**并按 **digest 寻址**落盘 ⇒ ⇒ ⇒ 路径相同 ⇒ ⇒ ⇒ **已交付的那份文件被覆盖**（含文件里的二维码签名）⇒ ⇒ ⇒ 已经发给现场的文件**内容变了**",
+      "file": "pcs-backend/app/services/report/report_service.py",
+      "root_cause": "`store_rendered` 原本的顺序是「**先渲染**（`_render_sync`）⇒ ⇒ ⇒ 再算 `content_hash` ⇒ ⇒ ⇒ 再 upsert」⇒ ⇒ ⇒ 去重判断发生在**渲染之后** ⇒ ⇒ ⇒ 重复生成时**照样渲染** ⇒ ⇒ ⇒ 而文件路径是**内容寻址**的（`paths.new_file_path(digest, ext)` ⇒ `digest[:16].ext`）⇒ ⇒ ⇒ 同内容 ⇒ 同路径 ⇒ ⇒ ⇒ **写回同一路径** ⇒ ⇒ ⇒ 先前已交付的文件**被覆盖**。\n\n⚠️ 同一批评审还查出：已交付文件的**二维码签名**是绑 id 的 ⇒ ⇒ ⇒ 内容被改 ⇒ ⇒ ⇒ 那个二维码的验签**也会失效**。",
+      "fix": "✅ **已修**（2026-12-14 · 清理计划批 2 · 最终评审 IMPORTANT · 与 bug-2376 同批）⇒ ⇒ ⇒ `store_rendered` 改成「**先查后渲**」：先算 canonical 内容摘要 `_content_hash(blocks, style, output_format, ctx)` ⇒ ⇒ ⇒ 按它查 `ReportFile` ⇒ ⇒ ⇒ **命中既存行** ⇒ ⇒ ⇒ **直接复用**（记审计 `deduplicated=True` ⇒ ⇒ ⇒ **不渲染、不落盘**）⇒ ⇒ ⇒ **已交付的文件原样不动** ⇒ ⇒ ⇒ 重复生成的代价从「重渲染 + 覆盖」降到「一次查询」。",
+      "fix_commit": "55fdc1a9",
+      "tags": [
+        "report",
+        "dedup",
+        "file",
+        "qr"
+      ],
+      "related_bugs": [
+        "bug-2376"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-14T06:20:00+08:00"
+    },
+    {
+      "id": "bug-2378",
+      "timestamp": "2026-12-14T06:20:00+08:00",
+      "error_message": "通知 WS 在**握手期**断开 ⇒ ⇒ ⇒ `accept()` 抛 ⇒ ⇒ ⇒ `finally` 不跑 ⇒ ⇒ ⇒ **sink 连同 Redis 订阅一起泄漏** ⇒ ⇒ ⇒ 重连循环里每次尝试漏一个 ⇒ ⇒ ⇒ 「Too many open connections」（与 `UserSubscriptionRegistry.add` 的 F-3 同一族）",
+      "file": "pcs-backend/app/api/v1/ws.py",
+      "root_cause": "TODO-280（本批 §280）把顺序改成「**订阅先于握手**」（`registry.add()` 在 `accept()` 之前）⇒ ⇒ ⇒ 握手**之前**就**已经有 sink**了 ⇒ ⇒ ⇒ 客户端在握手期断开 ⇒ ⇒ ⇒ `await websocket.accept()` 抛 `WebSocketDisconnect` ⇒ ⇒ ⇒ 而那时的 `accept()` 在 `try:` **外面** ⇒ ⇒ ⇒ `finally` 里的 `registry.remove(user_id, sink)` **不跑** ⇒ ⇒ ⇒ 泄漏。\n\n⚠️ **改动前不漏**：那时 `accept()` 在前、`registry.add()` 在后 ⇒ ⇒ ⇒ 握手期断开时**还没有 sink** ⇒ ⇒ ⇒ 无可泄漏 ⇒ ⇒ ⇒ **这个窗口是本批那次改动开出来的** ⇒ ⇒ ⇒ 属本批的账，不属延后 backlog。",
+      "fix": "✅ **已修**（2026-12-14 · 清理计划批 2 · 最终评审）⇒ ⇒ ⇒ `await websocket.accept()` **移进 `try:`**（`while True:` 之前）⇒ ⇒ ⇒ 任何异常路径（含握手期断开）都**必经 `finally`** ⇒ ⇒ ⇒ `registry.remove` 必跑 ⇒ ⇒ ⇒ 不漏。\n\n**测试**：新增「握手期断开 ⇒ `registry.remove` 与 `add` 次数相等」（假 WS 的 `accept()` 抛 `WebSocketDisconnect` · 假 registry 记账）⇒ ⇒ ⇒ 修复前红、修复后绿。",
+      "fix_commit": "e2c683ca",
+      "tags": [
+        "websocket",
+        "resource-leak",
+        "notification",
+        "todo-280"
+      ],
+      "related_bugs": [
+        "bug-2374"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-14T06:20:00+08:00"
+    },
+    {
+      "id": "bug-2379",
+      "timestamp": "2026-12-14T06:20:00+08:00",
+      "error_message": "导入向导的错误提示**顶掉**后端的中文原文 ⇒ ⇒ ⇒ 用户看到 `\"Request failed with status code 422\"` ⇒ ⇒ ⇒ 看不懂哪里错了",
+      "file": "pcs-frontend/src/pages/sim/ImportWizardPage.tsx",
+      "root_cause": "该页**自己抄了一份** `errorText(e)`（只取 `e.message`）⇒ ⇒ ⇒ axios 的 `e.message` 是**机器串** ⇒ ⇒ ⇒ 后端错误信封里的 `message`（中文原文）**根本没被读** ⇒ ⇒ ⇒ 用户只看到状态码串。",
+      "fix": "✅ **已修**（2026-12-14 · 清理计划批 2 · 最终评审）⇒ ⇒ ⇒ 删掉本地那份 ⇒ ⇒ ⇒ 改用 `src/api/errors.ts` 的**共享** `errorText(e, fallback)` ⇒ ⇒ ⇒ 有信封 ⇒ 显示**后端原文**；没信封（网络错误 / 裸 `Error`）⇒ 显示**调用点自己的兜底文案**（「上传失败」/「模板下载失败」/「导入失败」）⇒ ⇒ ⇒ 全仓同一口径。\n\n**测试**：两例（兜底文案 / 后端中文原文且**不含** axios 机器串）⇒ ⇒ ⇒ 先在**未修**的文件上跑 ⇒ **2 failed** ⇒ 再修 ⇒ 绿。",
+      "fix_commit": "80b6ffc1",
+      "tags": [
+        "frontend",
+        "error-handling",
+        "ux"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-14T06:20:00+08:00"
     }
   ]
 }
