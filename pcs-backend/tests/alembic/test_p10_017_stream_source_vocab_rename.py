@@ -32,6 +32,7 @@
 from __future__ import annotations
 
 import ast
+import json
 import re
 from pathlib import Path
 
@@ -194,6 +195,46 @@ def test_迁移从枚举取值而不是硬编码一份():
     assert not problems, "；".join(problems)
 
 
+def constraint_lookup_problems(module_text: str) -> list[str]:
+    """「查 `pg_constraint` 必须**限定 schema**」的判据 —— 问题列表（空 = 好）。
+
+    ⚠️ **为什么要有这条**（2026-12-13 引擎级验证时踩出来的真缺陷）：
+    `pg_constraint` 是**每库**的，不是**每 schema**的
+    ⇒ ⇒ ⇒ 只按 `conname` 查 ⇒ 库里**别的 schema** 有同名列
+    ⇒ ⇒ ⇒ 本 schema 的约束**被静默跳过** ⇒ ⇒ ⇒ **安全网根本没装**
+    ⇒ ⇒ ⇒ 而这**正是**本迁移要装的那张网。
+
+    ⇒ ⇒ ⇒ 判据：每处 `FROM pg_constraint` 的 WHERE 子句里
+    必须出现 `conrelid`（按表限定）或 `connamespace`（按 schema 限定）。
+
+    ⚠️ 抽成**独立函数** ⇒ ⇒ ⇒ 「变异自证」能拿改坏的副本跑它。
+    """
+    problems: list[str] = []
+    for match in re.finditer(r"FROM pg_constraint", module_text):
+        tail = module_text[match.end(): match.end() + 300]
+        cut = tail.find(")")
+        clause = tail[:cut] if cut != -1 else tail
+        if "conrelid" not in clause and "connamespace" not in clause:
+            problems.append(clause.strip()[:160])
+    return problems
+
+
+def test_查pg_constraint时必须限定schema():
+    """⚠️ 只按名字查 ⇒ 别的 schema 有同名列 ⇒ 本 schema 的约束**静默不建**。"""
+    problems = constraint_lookup_problems(MIGRATION.read_text(encoding="utf-8"))
+    assert not problems, "；".join(problems)
+
+
+def test_p10_018也必须限定schema():
+    """同一条坑在 `p10_018` 上一样成立（它也重建 CHECK）⇒ ⇒ ⇒ 一并钉住。"""
+    p10_018 = (
+        Path(__file__).resolve().parents[2]
+        / "alembic" / "versions" / "p10_018_streams_source_check_from_enum.py"
+    )
+    problems = constraint_lookup_problems(p10_018.read_text(encoding="utf-8"))
+    assert not problems, "；".join(problems)
+
+
 # ---------------------------------------------------------------------------
 # ⚠️ **运行时**钉住：迁移必须真能跑，且**顺序不可换**
 # ---------------------------------------------------------------------------
@@ -283,21 +324,6 @@ def test_downgrade可执行且反向回填():
 
 # ---------------------------------------------------------------------------
 # ⚠️ **引擎级**验证（真 PG · 隔离 schema）—— 唯一入口 `scripts/pytest_pg.sh`
-# ---------------------------------------------------------------------------
-
-
-def _pg_url() -> str | None:
-    """PostgreSQL URL：`DATABASE_URL` 环境变量优先，否则 `.env`（不出现在命令行）。"""
-    import os
-
-    url = os.environ.get("DATABASE_URL")
-    if not url:
-        env_file = Path(__file__).resolve().parents[2] / ".env"
-        if env_file.exists():
-            from dotenv import dotenv_values
-
-            url = dotenv_values(env_file).get("DATABASE_URL")
-    return url if url and url.startswith("postgres") else None
 
 
 @pytest.mark.pg
@@ -313,41 +339,76 @@ def test_p10_017_backfills_old_values_on_real_postgres():
 
     无 PG ⇒ **skip**。⚠️ 引擎级验证**必须**在发布前经 `scripts/pytest_pg.sh`
     手动跑（唯一入口）⇒ 平时这里的绿灯**证明不了**它跑过。
-    """
-    import os
-    import subprocess
-    import sys
-    import uuid
 
-    url = _pg_url()
+    ⚠️ **隔离 schema 的脚手架在 `tests/alembic/pg_iso.py`**（2026-12-13 修）——
+    原先这里内联的三段脚本**从未真的跑过**（`%`-格式化 + `\\1` 分组引用两处坏法）。
+    """
+    import asyncio
+
+    from tests.alembic.pg_iso import (
+        create_schema,
+        drop_schema,
+        iso_url,
+        new_schema,
+        pg_url,
+        run_python,
+    )
+
+    url = pg_url()
     if url is None:
         pytest.skip(
             "无 PostgreSQL URL（DATABASE_URL / .env）—— "
             "引擎级验证须经 scripts/pytest_pg.sh 跑（唯一入口）"
         )
 
-    schema = f"iso_p10_017_{uuid.uuid4().hex[:8]}"
-    root = Path(__file__).resolve().parents[2]
+    schema = new_schema("iso_p10_017")
 
-    script = f"""
-import asyncio, os, re
-os.environ["DATABASE_URL"] = re.sub(
-    r"(\\?|$)", r"?options=-csearch_path={schema}\\1", os.environ["DATABASE_URL"], count=1
-)
+    # ⚠️ **脚本里不插 Python 字面量** ⇒ ⇒ ⇒ 一律走 **JSON / 环境变量**。
+    # ⚠️ **URL 由外部带好 `search_path`** ⇒ ⇒ ⇒ 脚本里**不做** URL 重写
+    #    （`re.sub` + `\\1` 那条路会把分组引用吃掉 ⇒ 见 `pg_iso` 的模块 docstring）。
+    # ⚠️ **旧 CHECK 的值域** —— 必须与「**已部署的旧库**」一致 ⇒
+    #    ⇒ 取 `p10_017.downgrade()` 里那份**历史取值**（迁移的唯一出处）。
+    _old_values = list(_load_migration_module()._OLD_SOURCE_TYPE_VALUES)
+    assert "MANUAL_ENTRY" in _old_values and "LAB_REPORT" in _old_values, _old_values
+
+    script = """
+import asyncio, json, os
 from alembic import command
 from alembic.config import Config
+
 cfg = Config("alembic.ini")
 command.upgrade(cfg, "p10_016")
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
+OLD_VALUES = json.loads(os.environ["OLD_VALUES_JSON"])
+
 async def main():
     engine = create_async_engine(os.environ["DATABASE_URL"])
     async with engine.begin() as conn:
         # ⚠️ 隔离 schema 里把 FK 拆掉 —— 否则插不进「没有真实项目」的物流行
-        await conn.execute(text("ALTER TABLE streams DROP CONSTRAINT IF EXISTS fk_streams_project_id_projects"))
-        await conn.execute(text("ALTER TABLE streams DROP CONSTRAINT IF EXISTS fk_streams_workspace_id_workspaces"))
+        rows = (await conn.execute(text(
+            "SELECT conrelid::regclass::text, conname FROM pg_constraint "
+            "WHERE contype = 'f' AND connamespace = (SELECT oid FROM pg_namespace WHERE nspname = current_schema())"
+        ))).all()
+        for rel, name in rows:
+            await conn.execute(
+                text('ALTER TABLE "' + rel + '" DROP CONSTRAINT IF EXISTS "' + name + '"')
+            )
+        # ⚠️⚠️ **把 CHECK 换成「旧值域」** —— 关键的一步：
+        #    `p8_011` 是**按枚举取值**建这条 CHECK 的 ⇒ ⇒ ⇒ **今天**重放历史链
+        #    ⇒ 建出来的是**新值域**（`MANUAL`/`LAB`）⇒ ⇒ ⇒ 插旧拼写会当场被拒
+        #    ⇒ ⇒ ⇒ 而**已部署的旧库**里这条 CHECK 是**旧值域**
+        #    ⇒ ⇒ ⇒ 想验「存量旧行被回填」，必须先把 CHECK **还原成旧值域**。
+        await conn.execute(text(
+            "ALTER TABLE streams DROP CONSTRAINT IF EXISTS ck_streams_source_type"
+        ))
+        in_list = ",".join("'" + v + "'" for v in OLD_VALUES)
+        await conn.execute(text(
+            "ALTER TABLE streams ADD CONSTRAINT ck_streams_source_type "
+            "CHECK (source_type IS NULL OR source_type IN (" + in_list + "))"
+        ))
         for i, old in enumerate(("MANUAL_ENTRY", "LAB_REPORT")):
             await conn.execute(
                 text(
@@ -356,7 +417,7 @@ async def main():
                     "VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), :name, "
                     "'CHEMICAL', :old, 'MANUAL', 'DRAFT', 0, '') "
                 ),
-                {{"name": f"S-OLD-{{i}}", "old": old}},
+                {"name": "S-OLD-%d" % i, "old": old},
             )
     await engine.dispose()
 
@@ -376,9 +437,15 @@ async def check():
         values = [r[0] for r in rows]
         assert values == ["MANUAL", "LAB"], values
         # ⚠️ 新 CHECK 必须拒写旧拼写
+        #    ⚠️ **只许** `CheckViolation` 算「拦住」—— 别的异常（比如 FK 没拆掉）
+        #    也被吞掉 ⇒ ⇒ ⇒ 守卫就成了「插不进任何东西都算过」⇒ ⇒ ⇒ 假绿。
+        #    ⚠️ SQLAlchemy 把 DBAPI 的异常**包了一层** ⇒ ⇒ ⇒ 判**底层**那个。
+        import psycopg
+        from sqlalchemy.exc import IntegrityError
+
         try:
-            async with engine.begin() as conn:
-                await conn.execute(
+            async with engine.begin() as bad_conn:
+                await bad_conn.execute(
                     text(
                         "INSERT INTO streams (stream_id, project_id, workspace_id, stream_name, "
                         "data_mode, source_type, source, sign_status, approval_depth, record_hash) "
@@ -386,8 +453,10 @@ async def check():
                         "'CHEMICAL', 'MANUAL_ENTRY', 'MANUAL', 'DRAFT', 0, '')"
                     )
                 )
-        except Exception:
-            pass
+        except IntegrityError as exc:
+            assert isinstance(exc.orig, psycopg.errors.CheckViolation), (
+                f"插入旧拼写报的**不是** CHECK 违例（⇒ 守卫会假绿）：{exc.orig!r}"
+            )
         else:
             raise AssertionError("新 CHECK 没拦住旧拼写")
         # ⇒ ck_streams_source_valid 必须**原封不动**
@@ -406,62 +475,19 @@ asyncio.run(check())
 print("P10_017_ENGINE_OK")
 """
 
-    cleanup = None
     try:
-        create_schema_script = """
-import asyncio, os
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import create_async_engine
-async def main():
-    engine = create_async_engine(os.environ["BASE_PG_URL"])
-    async with engine.begin() as conn:
-        await conn.execute(text("CREATE SCHEMA %s" % SCHEMA))
-    await engine.dispose()
-asyncio.run(main())
-""" % schema
-        result = subprocess.run(
-            [sys.executable, "-c", create_schema_script],
-            env={**os.environ, "BASE_PG_URL": url},
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=300,
-        )
-        assert result.returncode == 0, f"CREATE SCHEMA 失败:\n{result.stderr}"
-
-        result = subprocess.run(
-            [sys.executable, "-c", script],
-            env={**os.environ, "DATABASE_URL": url},
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=600,
+        asyncio.run(create_schema(url, schema))
+        result = run_python(
+            script,
+            {
+                "DATABASE_URL": iso_url(url, schema),
+                "ISO_SCHEMA": schema,
+                "OLD_VALUES_JSON": json.dumps(_old_values),
+            },
         )
         assert result.returncode == 0, (
             f"升级/断言失败:\n{result.stdout}\n{result.stderr}"
         )
         assert "P10_017_ENGINE_OK" in result.stdout
     finally:
-        drop_schema_script = """
-import asyncio, os
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import create_async_engine
-async def main():
-    engine = create_async_engine(os.environ["BASE_PG_URL"])
-    async with engine.begin() as conn:
-        await conn.execute(text("DROP SCHEMA IF EXISTS %s CASCADE" % SCHEMA))
-    await engine.dispose()
-asyncio.run(main())
-""" % schema
-        cleanup = subprocess.run(
-            [sys.executable, "-c", drop_schema_script],
-            env={**os.environ, "BASE_PG_URL": url},
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=120,
-        )
-    assert cleanup is not None and cleanup.returncode == 0, (
-        f"DROP SCHEMA {schema} 失败（隔离 schema 可能残留在库里）:\n"
-        f"{cleanup.stdout}\n{cleanup.stderr}"
-    )
+        asyncio.run(drop_schema(url, schema))
