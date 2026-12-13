@@ -48,6 +48,55 @@ def _orm_check_sql(name: str) -> str:
     raise AssertionError(f"ORM 没有声明 {name}")
 
 
+def hardcoded_check_literals(migration_text: str) -> list[str]:
+    """迁移的 `upgrade()` 里**硬编码**的 CHECK 取值列表（空 = 好）。
+
+    ⚠️ 抽成**独立函数**（而不是内联在断言里）⇒ ⇒ ⇒ 「变异自证」能用
+    **改坏的副本**跑它 ⇒ ⇒ ⇒ 证明这条守卫**真的能抓住**硬编码
+    （而不是「比较的是空集 ⇒ 恒绿」）。
+    """
+    tree = ast.parse(migration_text)
+    upgrade_fn = next(
+        n for n in ast.walk(tree)
+        if isinstance(n, ast.FunctionDef) and n.name == "upgrade"
+    )
+    src = ast.get_source_segment(migration_text, upgrade_fn) or ""
+    return re.findall(r"IN\s*\(\s*'[^)]*\)", src)
+
+
+def enum_backed_check_problems(migration_text: str) -> list[str]:
+    """「这条 CHECK 的取值**必须**来自枚举」的判据 —— 返回**问题列表**（空 = 好）。
+
+    ⚠️ **两条**判据（缺一不可）：
+
+    1. `upgrade()` 里**不许**出现带引号字面量的 `IN (...)`；
+    2. `upgrade()` **必须**引用 `_enum_values()`（枚举取值的唯一入口）。
+
+    ⚠️ **为什么第 2 条不能省**（2026-12-13 变异自证时发现的缝）：
+    只看第 1 条 ⇒ 有人把取值写成
+    `values = "'MANUAL','SIM_IMPORT','EXCEL','LAB'"` 再 `IN ({values})`
+    ⇒ ⇒ ⇒ **源码里看不到 `IN ('...')`** ⇒ ⇒ ⇒ 第 1 条**抓不到**
+    ⇒ ⇒ ⇒ 而取值**照样是第二份定义** ⇒ ⇒ ⇒ 守卫假绿。
+    ⇒ ⇒ ⇒ 第 2 条把那扇门堵上。
+    """
+    problems: list[str] = []
+    literals = hardcoded_check_literals(migration_text)
+    if literals:
+        problems.append(f"upgrade() 里硬编码了 CHECK 取值: {literals}")
+    tree = ast.parse(migration_text)
+    upgrade_fn = next(
+        n for n in ast.walk(tree)
+        if isinstance(n, ast.FunctionDef) and n.name == "upgrade"
+    )
+    src = ast.get_source_segment(migration_text, upgrade_fn) or ""
+    if "_enum_values()" not in src:
+        problems.append(
+            "upgrade() 没有引用 `_enum_values()` —— 取值必须来自枚举"
+            "（否则就是第二份定义）"
+        )
+    return problems
+
+
 class TestMigrationFileShape:
     def test_迁移文件存在(self):
         assert _MIGRATION.is_file()
@@ -169,14 +218,7 @@ class TestHeadChainVocabulary:
         text = path.read_text(encoding="utf-8")
         # ⚠️ 只查 `upgrade()` —— `downgrade()` **必须**硬编码历史取值
         #    （枚举已经改回去了，取不到旧值）⇒ 那不是「第二份定义」。
-        tree = ast.parse(text, filename=str(path))
-        upgrade_fn = next(
-            n
-            for n in ast.walk(tree)
-            if isinstance(n, ast.FunctionDef) and n.name == "upgrade"
-        )
-        src = ast.get_source_segment(text, upgrade_fn) or ""
-        offenders = re.findall(r"IN\s*\(\s*'[^)]*\)", src)
+        offenders = hardcoded_check_literals(text)
         assert not offenders, (
             f"{rev} 的 upgrade() 里硬编码了 CHECK 取值: {offenders} —— "
             "取值必须来自 app/core/enums.py"
@@ -223,16 +265,9 @@ class TestHeadChainVocabulary:
             "⇒ 必须有一条更新的迁移按枚举重建它"
         )
         text = path.read_text(encoding="utf-8")
-        tree = ast.parse(text, filename=str(path))
-        upgrade_fn = next(
-            n
-            for n in ast.walk(tree)
-            if isinstance(n, ast.FunctionDef) and n.name == "upgrade"
-        )
-        src = ast.get_source_segment(text, upgrade_fn) or ""
-        offenders = re.findall(r"IN\s*\(\s*'[^)]*\)", src)
-        assert not offenders, (
-            f"{rev} 的 upgrade() 里硬编码了 CHECK 取值: {offenders} —— "
+        problems = enum_backed_check_problems(text)
+        assert not problems, (
+            f"{rev} 的 upgrade()：{'；'.join(problems)} —— "
             "取值必须来自 app/core/enums.py"
         )
 
