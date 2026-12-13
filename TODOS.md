@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 240 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 242 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（27 条）⇒ ⇒ **已关闭**的 240 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（25 条）⇒ ⇒ **已关闭**的 242 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -33,7 +33,6 @@
 | `TODO-238` | 🟠 | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 |
 | `TODO-240` | 🟡 | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 |
 | `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
-| `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
 | `TODO-290` | 🟡 | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** |
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
 | `TODO-284` | 🟡 | `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） |
@@ -42,7 +41,6 @@
 | `TODO-147` | 🟡 | pgvector 扩展与 `document_chunks.embedding_vector` 的维度（待裁决） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
 | `TODO-150` | 🟡 | AI 端点的权限模型待定（现在任何已认证用户都能调，但一律 501） |
-| `TODO-192` | 🟠 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批） |
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
 | `TODO-219` | 🟠 | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 |
 | `TODO-220` | 🟡 | 前端 `react-router` v6 → v7 的**破坏性升级**（**4 条 advisory · 含 1 条 high**）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** |
@@ -365,46 +363,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - **严重度**：MEDIUM（当前无功能故障；③ 的那些少字段时**静默**）
 - **关联**：`TODO-064`（已闭 · 判据与棘轮）· `pcs-frontend/scripts/audit-handwritten-types.mjs`
   （`--ratchet` 退出码 1）· `pcs-frontend/tests/types/handwritten_types_verdict.test.ts`
-
-## TODO-235: 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 🟠
-
-**证据**（2026-12-06 · 第 74 轮 QA 清理批实测）：
-
-- 真后端 Playwright 车道（`npx playwright test --project=real-backend`）
-  **首轮 3 passed / 6 failed** ⇒ ⇒ ⇒ 直查 `pcs_pgtest` 发现：
-  只有 `scripts/seed_e2e_data.py` 的基础种子（项目 `b563e3e8-…` + 2 条物流
-  + **0 个交付物**）⇒ ⇒ ⇒ **缺** `scripts/seed_e2e_flows.py` 的流程级种子
-  （FLOW_PROJECT_ID `2488b011-14fc-584b-966e-1e2dfaeb9eb7` **不存在**）；
-- ⇒ ⇒ ⇒ 手工灌完 `seed_e2e_flows.py`（幂等）⇒ ⇒ ⇒ 复跑 ⇒ **9 passed / 9**
-  ⇒ ⇒ ⇒ ⇒ ⇒ 证实那 6 条失败**只**是种子缺失，**与本批改动无关**；
-- ⚠️ **灌种子的 URL 必须派生**（`.env` 指 :5432 的开发库 `pcs` ⇒ 车道库在
-  :5433 的 `pcs_pgtest`）⇒ ⇒ ⇒ 本批靠**进程内** `os.environ` + `re.sub` 派生
-  ⇒ ⇒ ⇒ ⚠️ **口令不能写命令行**（会被权限分类器拦）；
-- ⚠️ **每个重建过 `pcs_pgtest` 的人都要重新发现一遍这件事** ⇒ ⇒ ⇒
-  真后端车道第一次跑必然红 ⇒ ⇒ ⇒ **红的原因与环境无关** ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ 极易被误判成「上一批改坏了」。
-
-**建议**：把「起库 → 迁移 → 灌两套种子 → 起后端 → 跑真后端车道」串成
-**一条脚本**（形态参照 `scripts/serve_e2e_backend.sh` —— 它已经收进了
-「库名 / 端口 / mock 登录双闸」三件事）⇒ ⇒ ⇒ ⇒ 落在
-`pcs-backend/scripts/`（与 `serve_e2e_backend.sh` 同目录 ⇒ ⇒ ⇒ 同一个心智模型）
-⇒ ⇒ ⇒ ⇒ 或直接扩 `serve_e2e_backend.sh`（起服前先灌种子）。
-
-⚠️ **2026-12-11 复核 —— 前三段已由 compose 串起，缺的是后两段**：
-
-- ✅ **两个种子都跑** —— `docker-compose.yml:211-218` 的 `seed` 服务
-  `command` 是 `sh -c 'seed_e2e_data.py && seed_e2e_flows.py'`
-  ⇒ ⇒ ⇒ **流程级种子不再是「缺的那个」**（`&&` ⇒ fail-closed）。
-- ✅ **「起库 → 迁移 → 灌种子 → 直查库」已串成一条** ——
-  `pcs-backend/scripts/compose_test_stack.sh` 执行这四步并**直查库**验证
-  （文件头 §「本脚本执行四步」：① 起 `postgres-pgtest` ② `alembic upgrade head`
-  ③ `seed`（**跑两遍**验幂等）④ 直查 `alembic_version` + 种子表行数）。
-- ❌ **仍缺** —— **「起后端」+「跑真后端车道」**（`--project=real-backend`）
-  **没有**被并进同一条入口 ⇒ ⇒ ⇒ 「每个重建过 `pcs_pgtest` 的人都要重新发现一遍」
-  这个坑**仍在**。
-- ⚠️ **原有的「必须分两段」结论不变** ⇒ 后端要**占着车道锁**
-  （`serve_e2e_backend.sh` 整个生命周期持 `flock`）⇒ ⇒ ⇒ 而 E2E 车道要**同一把锁**
-  ⇒ ⇒ ⇒ ⇒ 放一起 ⇒ ⇒ ⇒ 自锁 ⇒ ⇒ ⇒ ⇒ 必得分**两段**。
 
 ## TODO-290: 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** 🟡
 
@@ -1197,7 +1155,7 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（240 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（242 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1444,3 +1402,5 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 | `TODO-146` | AI 可选依赖（langchain / ollama / vllm）本批未加 —— 待网络与独立批次 ✅ 已闭（2026-12-14 · 清理计划 §146）⇒ ⇒ ⇒ **AI 依赖进 `[project.optional-dependencies].ai`**（`langchain>=0.3` + `ollama>=0.4`）⇒ ⇒ ⇒ ⚠️ **vllm 故意不在这个组里**（实测 `vllm>=0.8` 要求 `numpy<2.5` ⇒ ⇒ ⇒ 而本仓锁 numpy 2.5.2 ⇒ ⇒ ⇒ `uv pip compile` 报 *requirements are unsatisfiable* ⇒ ⇒ ⇒ 放进来 ⇒ uv 必须降 numpy ⇒ ⇒ ⇒ **默认环境被连带改** ⇒ ⇒ ⇒ 那正是「可选组不影响默认环境」要避免的事）⇒ ⇒ ⇒ 锁文件**只新增 26 个包**（base 84 个包**逐字不动** · **0 处版本变化**）⇒ ⇒ ⇒ ⚠️ 镜像源不可达 ⇒ 走 aliyun 镜像解析 ⇒ 镜像的 simple index **不带 `size`/`upload-time`** ⇒ ⇒ ⇒ 用「官方 PyPI JSON API 补元数据 + 只搬动新增包块」的方式保住 base 包的元数据逐字不动 ⇒ ⇒ ⇒ 判定 = `uv lock --check` 与 uv 自己的输出**仅差 registry URL 与空行**（结构等价）⇒ ⇒ ⇒ 验证：`uv sync`（默认组）**只重装本地 editable 包** ⇒ 默认环境零变化；`uv sync --extra ai --dry-run` ⇒ **+26 包 · 0 卸载**；`langchain`/`ollama` 在默认环境下**不可 import** ⇒ ⇒ ⇒ **新守卫** `tests/test_pyproject_optional_deps.py`（4 例：`ai` 组恰是两项 · `vllm` 不在任何可选组 · 默认依赖里没有 AI 包 · 锁里它们挂在 `optional-dependencies`）⇒ ⇒ ⇒ **变异自证 2 次**（删 `langchain` ⇒ 1 failed；加 `vllm` ⇒ 2 failed）⇒ ⇒ ⇒ commit `8029d0be` | 2026-12-14 |
 | `TODO-223` | 镜像扫描目前用 **OSV 替代**（trivy **现已可跑** · 待做一次对账） ✅ 已闭（2026-12-14 · 清理计划 §223）⇒ ⇒ ⇒ **对账已做**（`docs/PCS-NOTE-镜像漏洞扫描-口径对账-2026-12-14.md`）⇒ ⇒ ⇒ trivy 0.76.2 扫两个镜像（`docker save` + `--input` ⇒ docker.sock 挂载被权限分类器拒）⇒ ⇒ ⇒ 系统层 **343** 条（local 与 worker **逐字相同** ⇒ 同一基础镜像层）· 应用层 python **6** 条（全是 `pip` 自己 ⇒ 登记 `TODO-293`）· cargo **9** 条（**只在 local** ⇒ worker 不烤应用层 ⇒ 登记 `TODO-292`）⇒ ⇒ ⇒ OSV 口径：PyPI **0** 条 HIGH/CRITICAL · Debian **29** 条（其中 HIGH/CRITICAL 6）⇒ ⇒ ⇒ **三处差异全部归因**：① **覆盖面**（OSV 的 Debian 数据集小 ⇒ krb5 家族 56 条 OSV 一条都没有）② **严重度来源**（OSV 的 Debian 公告无 `database_specific.severity` ⇒ 本仓脚本**自算** CVSS v3.1 base 分；trivy 用 Debian/NVD 档位 ⇒ 归一化 CVE 号后 6 条**全是同 6 个 CVE**、**5/6 档位分歧**）③ **扫描范围**（OSV 只扫 PyPI + Debian ⇒ **看不见 Cargo**）⇒ ⇒ ⇒ **断言**：**应用层 HIGH/CRITICAL = 0 由两个工具互证**（可下断言）· **系统层以 trivy 口径为超集**（71 条发现 / 25 个 CVE / 15 个包）⇒ ⇒ ⇒ ⚠️ **`TODO-287` 的「残余 6 条」是 OSV 口径 ⇒ 已订正**（否则是假绿：只覆盖 OSV 一半覆盖面）⇒ ⇒ ⇒ **可修复性口径两工具一致**（6 条在 bookworm 都无修复版 ⇒ 修复版本是 `deb13u1` = trixie ⇒ `TODO-287` 的结论不变） | 2026-12-14 |
 | `TODO-259` | `.wolf/cerebrum.md` **体积 ≈51k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈27k token ✅ 已闭（2026-12-14 · 清理计划 §259 · **本批最后一步 · 单独提交**）⇒ ⇒ ⇒ ① **清退方式 = 位置迁移，不改正文**（依据本文件**自己**的清退规则 ①「同一主题里最旧的一条要么被取代、要么移进归档」）⇒ ⇒ ⇒ **同一主题内最旧的 115 条逐字移入 `.wolf/cerebrum.archive.md`**（新增 `## 归档 · 2026-12-14` 段）⇒ ⇒ ⇒ 热路径留 **61 条**（A 8 · B 12 · C 16 · D 8 · E 7 · F 7 · 主题0 3）⇒ ⇒ ⇒ ② **体积**：**127 298 字符 / ≈51 178 token** ⇒ ⇒ ⇒ **55 616 字符 / ≈21 864 token**（CJK/1.45 + 其余/3.6）⇒ ⇒ ⇒ **≤24 000 达标** ⇒ ⇒ ⇒ ③ **0 条内容丢失**（176 条标题**逐条核对** ⇒ 全部命中主文件或归档）⇒ ⇒ ⇒ ④ **索引表改成「留 N（归档 M）」** + 每主题加「归档的**仍在生效** ⇒ 命中关键词却搜不到 ⇒ 去归档文件 grep」的提示 ⇒ ⇒ ⇒ ⑤ ⚠️ **归档 ≠ 作废** —— 已移走的条目**可能仍在生效**（如 `populate_existing` C-1 铁律仍在主文件 `:420`）⇒ ⇒ ⇒ ⑥ **清退规则 ④**（新增）：**别用行号引用本文件**（清退会移位）⇒ ⇒ ⇒ 闭条目里残留的行号引用（如 `TODO-119` 的 `:478` / `:1016`）**已失效** ⇒ ⇒ ⇒ 一律按「已移位」处理 ⇒ ⇒ ⇒ ⑦ 归档文件 **57 493 → 108 010 字符**（**只增不减** ⇒ 旧条目仍可 grep） | 2026-12-14 |
+| `TODO-192` | ce-code-review（P10-F 整批）的修复项 —— 10/11 已修 ⇒ 只剩 #9 ✅ 已闭（2026-12-12 · 清理计划 §1.2 · commit `7a091079`）⇒ ⇒ ⇒ ① **#9「无权」三层三种错误码**已归一：API 守卫**默认分支**改抛 `PcsError(code="PROJECT_NOT_FOUND", message="Project not found: {project_id}")`（文案**逐字不动** ⇒ 只换码）· **服务层** `require_project_access_or_404` 同码 + **英文** message（中文文案 ⇒ 文本层可区分 ⇒ 枚举向量仍在）· **端点自抛族** 5 处（`cost_est` ×3 · `report` ×1 · `workflow_progress` ×1）逐个归一 ⇒ ⇒ ⇒ ② 顺带修 `not_found_message` 传 **dict** ⇒ 信封 `message` 变 Python repr ⇒ 守卫入口收窄为 `str` ⇒ **当场 `TypeError`** ⇒ ⇒ ⇒ ③ 守卫 7 例（`test_guard_code_unification.py`）+ `test_404_message_alignment.py` 的 **AST 棘轮**（禁 dict 形态）+ 守卫矩阵正向断言（默认分支码 == `PROJECT_NOT_FOUND`）⇒ ⇒ ⇒ ④ ⚠️ **实测清点 150 处调用点**（default 112 / message-only 29 / both 9）⇒ 与计划写的「200 / 38 / 9 / 162」不符 ⇒ 以实测为准 ⇒ ⇒ ⇒ ⑤ ⚠️ **范围外**（明确登记 ⇒ 不许丢）：**批量端点族 207**（`PROJECT_ACCESS_DENIED`）**未归一** ⇒ ⇒ ⇒ 登记为 **`TODO-294`** | 2026-12-12 |
+| `TODO-235` | 真后端 Playwright 车道没有「起库→迁移→灌种子→起后端→跑车道」的单入口 ✅ 已闭（2026-12-13 · 清理计划 §235 · commit `ef3d3285`）⇒ ⇒ ⇒ ① 新增 `pcs-backend/scripts/run_real_backend_e2e.sh`：**五步串成一条** —— ① `compose_test_stack`（起库 + 迁移 + 灌**两套**种子 + 直查库）② `serve_e2e_backend`（后台起 + 等 `/api/v1/health` 就绪）③ `npm run e2e:real` ④ 收尾**只 kill 自己起的那个 PID**（车道锁随之释放）⇒ ⇒ ⇒ ② 守卫 7 例（五步齐 / 顺序固定 / **就绪判据在跑车道之前** / 收尾**不误杀别人的车道** / **不与** `pytest_e2e.sh` **自锁**）⇒ ⇒ ⇒ ③ ⚠️ 沿用本条目正文自己写的结论：「**必须分两段**」不变（后端占车道锁 ⇒ E2E 车道要同一把锁 ⇒ 放一起必自锁）⇒ ⇒ ⇒ 那条锁由**收尾只杀自己的 PID** 解开 | 2026-12-13 |

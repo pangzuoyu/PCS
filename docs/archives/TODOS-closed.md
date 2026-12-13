@@ -9770,3 +9770,43 @@ SPEC §3.2.1(8) 要求在 `pyproject.toml` 加 `[project.optional-dependencies] 
 
 ---
 
+## TODO-235: 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 🟠
+
+**证据**（2026-12-06 · 第 74 轮 QA 清理批实测）：
+
+- 真后端 Playwright 车道（`npx playwright test --project=real-backend`）
+  **首轮 3 passed / 6 failed** ⇒ ⇒ ⇒ 直查 `pcs_pgtest` 发现：
+  只有 `scripts/seed_e2e_data.py` 的基础种子（项目 `b563e3e8-…` + 2 条物流
+  + **0 个交付物**）⇒ ⇒ ⇒ **缺** `scripts/seed_e2e_flows.py` 的流程级种子
+  （FLOW_PROJECT_ID `2488b011-14fc-584b-966e-1e2dfaeb9eb7` **不存在**）；
+- ⇒ ⇒ ⇒ 手工灌完 `seed_e2e_flows.py`（幂等）⇒ ⇒ ⇒ 复跑 ⇒ **9 passed / 9**
+  ⇒ ⇒ ⇒ ⇒ ⇒ 证实那 6 条失败**只**是种子缺失，**与本批改动无关**；
+- ⚠️ **灌种子的 URL 必须派生**（`.env` 指 :5432 的开发库 `pcs` ⇒ 车道库在
+  :5433 的 `pcs_pgtest`）⇒ ⇒ ⇒ 本批靠**进程内** `os.environ` + `re.sub` 派生
+  ⇒ ⇒ ⇒ ⚠️ **口令不能写命令行**（会被权限分类器拦）；
+- ⚠️ **每个重建过 `pcs_pgtest` 的人都要重新发现一遍这件事** ⇒ ⇒ ⇒
+  真后端车道第一次跑必然红 ⇒ ⇒ ⇒ **红的原因与环境无关** ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ 极易被误判成「上一批改坏了」。
+
+**建议**：把「起库 → 迁移 → 灌两套种子 → 起后端 → 跑真后端车道」串成
+**一条脚本**（形态参照 `scripts/serve_e2e_backend.sh` —— 它已经收进了
+「库名 / 端口 / mock 登录双闸」三件事）⇒ ⇒ ⇒ ⇒ 落在
+`pcs-backend/scripts/`（与 `serve_e2e_backend.sh` 同目录 ⇒ ⇒ ⇒ 同一个心智模型）
+⇒ ⇒ ⇒ ⇒ 或直接扩 `serve_e2e_backend.sh`（起服前先灌种子）。
+
+⚠️ **2026-12-11 复核 —— 前三段已由 compose 串起，缺的是后两段**：
+
+- ✅ **两个种子都跑** —— `docker-compose.yml:211-218` 的 `seed` 服务
+  `command` 是 `sh -c 'seed_e2e_data.py && seed_e2e_flows.py'`
+  ⇒ ⇒ ⇒ **流程级种子不再是「缺的那个」**（`&&` ⇒ fail-closed）。
+- ✅ **「起库 → 迁移 → 灌种子 → 直查库」已串成一条** ——
+  `pcs-backend/scripts/compose_test_stack.sh` 执行这四步并**直查库**验证
+  （文件头 §「本脚本执行四步」：① 起 `postgres-pgtest` ② `alembic upgrade head`
+  ③ `seed`（**跑两遍**验幂等）④ 直查 `alembic_version` + 种子表行数）。
+- ❌ **仍缺** —— **「起后端」+「跑真后端车道」**（`--project=real-backend`）
+  **没有**被并进同一条入口 ⇒ ⇒ ⇒ 「每个重建过 `pcs_pgtest` 的人都要重新发现一遍」
+  这个坑**仍在**。
+- ⚠️ **原有的「必须分两段」结论不变** ⇒ 后端要**占着车道锁**
+  （`serve_e2e_backend.sh` 整个生命周期持 `flock`）⇒ ⇒ ⇒ 而 E2E 车道要**同一把锁**
+  ⇒ ⇒ ⇒ ⇒ 放一起 ⇒ ⇒ ⇒ 自锁 ⇒ ⇒ ⇒ ⇒ 必得分**两段**。
+
