@@ -47,10 +47,14 @@ APP_ROOT = Path(__file__).resolve().parents[2] / "app"
 
 #: 允许写 `deliverables.sign_status` 的**函数**（`文件#类.方法`）。
 #: ⚠️ 加一行必须写理由 —— 这是**显式放行**，不是顺手一提。
+#: ⚠️ **TODO-098（纯重构）**：`deliverable_service.py` 拆成
+#: `app/services/deliverable/` 下的五个 mixin 模块 ⇒ ⇒ ⇒ **路径变了**
+#: ⇒ ⇒ ⇒ **限定名（`类名.方法名`）刻意不变**（各 mixin 的类名仍叫
+#: `DeliverableService`）⇒ ⇒ ⇒ 本白名单**只改路径、不改限定名**。
 ALLOWED_WRITE_SITES: frozenset[str] = frozenset(
     {
-        "services/deliverable_service.py#DeliverableService.create_version_row",
-        "services/deliverable_service.py#DeliverableService.sign_step",
+        "services/deliverable/issue.py#DeliverableService.create_version_row",
+        "services/deliverable/sign.py#DeliverableService.sign_step",
         "services/change_notice_service.py#ChangeNoticeService.cancel_change_notice",
     }
 )
@@ -58,8 +62,8 @@ ALLOWED_WRITE_SITES: frozenset[str] = frozenset(
 #: **必须持 D 行锁**的函数（写 `sign_status` 或守护它的闸）。
 MUST_LOCK: frozenset[str] = frozenset(
     {
-        "services/deliverable_service.py#DeliverableService.issue",
-        "services/deliverable_service.py#DeliverableService.sign_step",
+        "services/deliverable/issue.py#DeliverableService.issue",
+        "services/deliverable/sign.py#DeliverableService.sign_step",
         "services/change_notice_service.py#ChangeNoticeService.cancel_change_notice",
     }
 )
@@ -67,7 +71,7 @@ MUST_LOCK: frozenset[str] = frozenset(
 #: `create_version_row` 的允许调用方（其余都要自己持 D 锁）。
 ALLOWED_CREATE_VERSION_CALLERS: frozenset[str] = frozenset(
     {
-        "services/deliverable_service.py#DeliverableService.issue",
+        "services/deliverable/issue.py#DeliverableService.issue",
         "services/change_notice_service.py#ChangeNoticeService.create_change_notice",
     }
 )
