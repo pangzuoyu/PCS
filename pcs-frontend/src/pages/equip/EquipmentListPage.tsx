@@ -23,7 +23,7 @@ import { Alert, Empty, Input, Select, Space, Spin, Table, Tag, Typography } from
 
 import { StateBadge } from '../../components/common/StateBadge';
 import { equipListApi } from '../../api/equipList';
-import type { EquipListItem } from '../../api/equipList';
+import type { EquipListItem, EquipmentStatusCode } from '../../api/equipList';
 import { errorText } from '../../api/errors';
 import EQUIPMENT_STATUS_LABELS from '../../constants/equipmentStatus.json';
 import { useProjectScope } from '../../hooks/useProjectScope';
@@ -42,21 +42,26 @@ const SOURCE_OPTIONS = [
 ];
 
 /**
- * 设备状态词表（契约里 `equipment_status` 是**裸 `string`** ⇒ 类型级派生不了）。
+ * 设备状态词表 —— **码值来自契约**（`EquipmentStatus` 组件）· **标签**来自
+ * `src/constants/equipmentStatus.json`。
  *
  * ⚠️ **真相源是后端** `app/core/enums.py::EquipmentStatus`（N/E/D/M/F）
- * ⇒ ⇒ ⇒ 这里**不写死**词表 ⇒ ⇒ ⇒ 改成 import `src/constants/equipmentStatus.json`
- * ⇒ ⇒ ⇒ 后端守卫 `tests/architecture/test_equipment_status_vocabulary.py`
- * 逐条比对 ⇒ ⇒ ⇒ **两边漂移会红**（TODO-239）。
+ * ⇒ ⇒ ⇒ 码值由**契约派生**（TODO-239②：后端把过滤参数枚举化 ⇒ 契约产出
+ * 具名组件）⇒ ⇒ ⇒ 标签（中文）**留在前端 JSON** ⇒ ⇒ ⇒ 契约不承载中文语义。
+ * ⇒ ⇒ ⇒ JSON 的**键集合**与后端枚举的一致性 ⇒ ⇒ ⇒ 由后端守卫
+ * `tests/architecture/test_equipment_status_vocabulary.py` 逐条比对
+ * ⇒ ⇒ ⇒ **两边漂移会红**（TODO-239①）⇒ ⇒ ⇒ 下面的 `as` 断言**有守卫背书**。
  *
  * ⚠️ 此前这里写死的是 **A/B/C/D** ⇒ ⇒ ⇒ 那是**另一套词表**
  * ⇒ ⇒ ⇒ 与后端**完全不同** ⇒ ⇒ ⇒ 筛出来的结果永远为空。
  */
-const STATUS_OPTIONS = [
+const STATUS_CODES = Object.keys(EQUIPMENT_STATUS_LABELS) as EquipmentStatusCode[];
+
+const STATUS_OPTIONS: { value: EquipmentStatusCode | ''; label: string }[] = [
   { value: '', label: '全部状态' },
-  ...Object.entries(EQUIPMENT_STATUS_LABELS).map(([value, label]) => ({
+  ...STATUS_CODES.map((value) => ({
     value,
-    label,
+    label: EQUIPMENT_STATUS_LABELS[value],
   })),
 ];
 
@@ -115,7 +120,9 @@ export function EquipmentListPage({ onSelect }: Props = {}): JSX.Element {
   const { projectId, error: scopeError, loading: scopeLoading } = useProjectScope();
   const [typeFilter, setTypeFilter] = useState('');
   const [source, setSource] = useState('');
-  const [status, setStatus] = useState('');
+  // ⚠️ 类型 = **契约派生**的码值并集（不是裸 `string`）⇒ ⇒ ⇒ 非法状态码
+  //    在**类型层**就传不出去（TODO-239②）。
+  const [status, setStatus] = useState<EquipmentStatusCode | ''>('');
   const [rows, setRows] = useState<EquipListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);

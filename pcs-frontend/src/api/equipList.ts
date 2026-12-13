@@ -19,13 +19,23 @@ export type EquipListItem = components['schemas']['EquipListResponse'];
 /** 设备台账列表响应（契约 `EquipListListResponse`）。 */
 export type EquipListListResponse = components['schemas']['EquipListListResponse'];
 
+/**
+ * 设备状态**码值**（契约组件 `EquipmentStatus` · N/E/D/M/F）。
+ *
+ * ⚠️ 2026-12-13 之前这个过滤参数在契约里是**裸 `string`** ⇒ 类型层派生不出来
+ * ⇒ ⇒ ⇒ 前端只能靠 `src/constants/equipmentStatus.json` + 跨仓守卫（TODO-239①）。
+ * ⇒ ⇒ ⇒ 后端把参数**枚举化**之后（TODO-239②）⇒ ⇒ ⇒ 契约里有了**具名组件**
+ * ⇒ ⇒ ⇒ 这里直接派生 ⇒ ⇒ ⇒ **类型层**就挡得住非法状态码。
+ */
+export type EquipmentStatusCode = components['schemas']['EquipmentStatus'];
+
 /** 列表查询参数（**全部可选** —— 后端据此过滤）。 */
 export interface EquipListParams {
   project_id?: string;
   workspace_id?: string;
   source_module?: string;
   sign_status?: string;
-  equipment_status?: string;
+  equipment_status?: EquipmentStatusCode;
   limit?: number;
   offset?: number;
 }

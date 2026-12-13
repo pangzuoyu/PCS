@@ -9046,3 +9046,76 @@ JWT 的 claim 是单值 ⇒ 收 list 会造出第二个真相源）
 
 ⚠️ **本条保持开启**（只做后端 ⇒ 前端那半还没做）。
 
+### TODO-239: 设备状态词表 —— **前端已对齐**（N/E/D/M/F + 中文标签）· **后端词表校验（422）已补** ✅
+
+**原状**（2026-12-06 · 批 A 实测 —— **历史取证** · 下面的「现状」已不成立）：
+
+- 前端 `pcs-frontend/src/pages/equip/EquipmentListPage.tsx:44-50` 的
+  `STATUS_OPTIONS` = **A / B / C / D**；
+- 后端 `EquipmentList.equipment_status` 的词表是 `EquipmentStatus` =
+  **N**（New）/ **E**（Existing）/ **D**（Delete）/ **M**（Modified）/ **F**（Future）
+  （`app/models/enums.py::EquipmentStatus` ⇒ ⚠️ **枚举在 `enums.py`**
+  ⇒ ⇒ ⇒ 契约里那处 description 来自 `EquipListListFilter`
+  ⇒ ⇒ ⇒ ⇒ **该模型已于 2026-12-12 删除** ⇒ ⇒ ⇒ ⇒ 见 `TODO-281`）；
+- ⇒ ⇒ ⇒ 两边**没有交集** ⇒ ⇒ ⇒ 用户在任何状态下筛选都返回**空列表**
+  ⇒ ⇒ ⇒ 而且**不报错**（静默空 ⇒ 比报错更难发现）；
+- ⚠️ 前端 seed（`src/mocks/seed/equipment.ts`）也用的 `'A'` / `'B'`
+  ⇒ ⇒ ⇒ mock 模式下「筛选器有值」看起来**能用** ⇒ ⇒ ⇒ **假绿**；
+- ⚠️ 后端 `equipment_status` 的 Query 参数**不校验词表**（只有 `max_length=2`）
+  ⇒ ⇒ ⇒ 后端也拦不住 ⇒ ⇒ ⇒ ⚠️ **这一条仍然成立**（见下面「② 仍未做」）。
+
+**① 已落地**（2026-12-12 · 批 A2 · 前端侧）：
+
+- 前端选项**不再是手抄** ⇒ ⇒ ⇒ 改为 import
+  `pcs-frontend/src/constants/equipmentStatus.json`
+  （`N` 新建 / `E` 已有 / `D` 删除 / `M` 修改 / `F` 预留）⇒ ⇒ ⇒ **单一真相源**；
+- 表格「设备状态」列显示**中文标签**（不是短码）⇒ ⇒ ⇒ 未知码**回退显示原码**
+  ⇒ ⇒ ⇒ 不吞信息；
+- 前端 seed（`src/mocks/seed/equipment.ts`）**同源改掉** ⇒ ⇒ ⇒ **假绿的那条路也堵了**；
+- **跨仓守卫**：`pcs-backend/tests/architecture/test_equipment_status_vocabulary.py`
+  ⇒ ⇒ ⇒ 逐条比对**前端 JSON 的键集合 == 后端 `EquipmentStatus` 的值集合**
+  ⇒ ⇒ ⇒ 两边漂移**即红** ⇒ ⇒ ⇒ ⚠️ **包在但文件不在 ⇒ 失败**（不是跳过）
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 守卫不许在无人察觉时消失（照 `test_frontend_state_machine_seed.py` 的形状）；
+- 前端用例 **3 例**（`pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx`）
+  ⇒ ⇒ ⇒ 下拉 = 5 个中文标签 + 「全部状态」· 表格列显示中文标签
+  · 按状态筛选请求带 `equipment_status: 'E'`
+  ⇒ ⇒ ⇒ **变异自证**：把选项退回 A/B/C/D ⇒ 2 例红 ⇒ ⇒ ⇒ 还原后 14 passed；
+- ⚠️ **契约枚举化没做** ⇒ ⇒ ⇒ `EquipListResponse['equipment_status']` **仍是裸 `string`**
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 所以「**由生成类型派生**」这条**没落地**
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **改成了「单一 JSON + 跨仓守卫」**
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **等价效力**（漂移仍会被抓住）· **零契约变更**。
+
+**② 已落地**（2026-12-13 · 批 2 · TODO-239②）—— **后端词表校验（非法 ⇒ 422）**：
+
+- ⚠️ **确实动了契约**（这一步是**已知代价**，不是顺带）：
+  `GET /api/v1/equipment-list` 的 `equipment_status` 查询参数
+  由**裸 `string`（`max_length=2`）** ⇒ ⇒ ⇒ 改成 **`EquipmentStatus` 枚举**
+  ⇒ ⇒ ⇒ 契约里产出**具名组件** `EquipmentStatus`（`enum: [N,E,D,M,F]`）
+  ⇒ ⇒ ⇒ 参数 schema = `anyOf: [$ref(EquipmentStatus), null]`
+  ⇒ ⇒ ⇒ ⚠️ **形状与 bug-2113 同款**（契约产出带 enum 的具名组件）⇒ ⇒ ⇒
+  前端生成类型 ⇒ 查询参数变成**5 个字面量的并集** ⇒ ⇒ ⇒ **非法码类型层传不出去**；
+- ⚠️ **前端那半也顺势收口**：`src/api/equipList.ts` 新增
+  `EquipmentStatusCode = components['schemas']['EquipmentStatus']`
+  ⇒ ⇒ ⇒ `EquipListParams.equipment_status` 改成**它**（不再是裸 `string`）
+  ⇒ ⇒ ⇒ `EquipmentListPage.tsx` 的状态 state 改成 `EquipmentStatusCode | ''`
+  ⇒ ⇒ ⇒ 下拉选项由 **JSON 的键**（`as` 断言）⇒ ⇒ ⇒ **该断言有跨仓守卫背书**
+  （`test_equipment_status_vocabulary.py` 逐条比对 JSON 键 ↔ 后端枚举）
+  ⇒ ⇒ ⇒ ⚠️ **中文标签仍留前端 JSON** ⇒ ⇒ ⇒ 契约**不承载**中文语义；
+- ⚠️ **`to_value(None)` 的坑**（实测踩到）：`to_value` 对 `None` 返回
+  `"None"`（**不是** `None`）⇒ ⇒ ⇒ 不传过滤条件时 ⇒ ⇒ ⇒ 按 `"None"` 过滤
+  ⇒ ⇒ ⇒ **空列表** ⇒ ⇒ ⇒ 3 条既有用例当场红 ⇒ ⇒ ⇒ 修法 =
+  `to_value(x) if x is not None else None`；
+- **守卫**：`tests/api/v1/test_equip_list_status_vocab.py`（**5 例**）——
+  ① 契约里的 `enum` 就是 N/E/D/M/F · ② 契约枚举 == 后端 `EquipmentStatus`
+  · ③ **非法值 ⇒ 422 + `VALIDATION_ERROR`**（此前是 **200 + 静默空列表**）
+  · ④ 5 个合法值都 **200** · ⑤ 过滤**真的**生效（N 命中 · D 不命中）
+  ⇒ ⇒ ⇒ **RED 3 failed**（非法值返回 200 + 契约无 enum）⇒ ⇒ ⇒ **GREEN 25 passed**
+  （含 `test_equip_list.py` / `test_equip_list_query_params.py` / 跨仓守卫）；
+- ⚠️ **契约产物已重生成**（`openapi.json` · `openapi.snapshot.json` · `api.d.ts`）
+  ⇒ ⇒ ⇒ **A-08 契约闸 exit 0**（裸载荷 **71 = 基线**，未增加）
+  ⇒ ⇒ ⇒ ⚠️ **`openapi-baseline.json` 的滚动留到批末**（批 2 还有别的契约面改动）
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **批末一次滚** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 避免中间态反复漂；
+- ⚠️ **与 TODO-046 同族但**不同批**（其它表的裸串词表尚未系统排查）
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **留登记**（本条不做）
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **建议与 `046` 同批做**（一次把裸串词表收干净）。
+

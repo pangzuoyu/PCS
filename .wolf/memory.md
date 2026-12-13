@@ -6795,3 +6795,7 @@
 | 13:15 | Edited pcs-frontend/src/mocks/signFlow.ts | inline fix | ~24 |
 | 13:15 | Edited docs/PCS-UI-SPEC.md | inline fix | ~6 |
 | 13:16 | Edited docs/PCS-UI-SPEC.md | expanded (+24 lines) | ~254 |
+| 16:09 | Created pcs-backend/tests/api/v1/test_equip_list_status_vocab.py | — | ~1144 |
+| 16:09 | Edited pcs-backend/tests/api/v1/test_equip_list_status_vocab.py | 1→6 lines | ~74 |
+| 16:10 | Edited pcs-backend/tests/api/v1/test_equip_list_status_vocab.py | modified _status_param_schema() | ~271 |
+| 16:11 | Edited pcs-backend/app/api/v1/equip_list.py | 1→3 lines | ~34 |

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-13T05:16:12.578Z",
-    "fileCount": 1965,
+    "lastScanned": "2026-12-13T08:11:01.985Z",
+    "fileCount": 1966,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "475c77d24c509ba2ab8f74b81f9a72517b93c539f326d6a618bd3d882bb2578e",
-    "storeUpdatedAt": "2026-12-13T05:16:12.593Z",
-    "rootHash": "fd4e2589f0157feb"
+    "renderedHash": "dfbfe10bbe4c22b0aee0af4c24d5e8eb051efecbb463fc51e1c34f358dcdddc7",
+    "storeUpdatedAt": "2026-12-13T08:11:02.001Z",
+    "rootHash": "aff9a84950df70ea"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -51562,11 +51562,11 @@
     },
     "pcs-backend/app/api/v1/equip_list.py": {
       "description": "S1-4b EQUIP_LIST API endpoints。",
-      "tokens": 4812,
-      "hash": "06a19a2114041765",
-      "size": 18509,
-      "mtimeMs": 1796560003507.7803,
-      "updatedAt": "2026-12-06T12:26:43.563Z",
+      "tokens": 4930,
+      "hash": "5a3878b68be82500",
+      "size": 19158,
+      "mtimeMs": 1797149461931.074,
+      "updatedAt": "2026-12-13T08:11:01.985Z",
       "source": "hook",
       "symbols": [
         {
@@ -51601,35 +51601,35 @@
           "name": "list_equipment",
           "kind": "fn",
           "startLine": 160,
-          "endLine": 230,
-          "tokens": 749
+          "endLine": 239,
+          "tokens": 862
         },
         {
           "name": "get_equipment",
           "kind": "fn",
-          "startLine": 231,
-          "endLine": 273,
+          "startLine": 240,
+          "endLine": 282,
           "tokens": 435
         },
         {
           "name": "delete_equipment",
           "kind": "fn",
-          "startLine": 274,
-          "endLine": 367,
+          "startLine": 283,
+          "endLine": 376,
           "tokens": 896
         },
         {
           "name": "sync_equipment",
           "kind": "fn",
-          "startLine": 368,
-          "endLine": 441,
+          "startLine": 377,
+          "endLine": 450,
           "tokens": 703
         },
         {
           "name": "bulk_sync_equipment",
           "kind": "fn",
-          "startLine": 442,
-          "endLine": 492,
+          "startLine": 451,
+          "endLine": 501,
           "tokens": 498
         }
       ]
@@ -73799,6 +73799,59 @@
           "startLine": 76,
           "endLine": 80,
           "tokens": 49
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_equip_list_status_vocab.py": {
+      "description": "`GET /api/v1/equipment-list` 的 `equipment_status` **词表校验**（TODO-239②）。",
+      "tokens": 1300,
+      "hash": "d3a5a302a70906a9",
+      "size": 5756,
+      "mtimeMs": 1797149411193.8752,
+      "updatedAt": "2026-12-13T08:10:11.252Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_status_param_schema",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 61,
+          "tokens": 271
+        },
+        {
+          "name": "test_contract_exposes_status_enum",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 70,
+          "tokens": 88
+        },
+        {
+          "name": "test_contract_enum_matches_backend_enum",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 78,
+          "tokens": 77
+        },
+        {
+          "name": "test_illegal_status_is_422",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 92,
+          "tokens": 138
+        },
+        {
+          "name": "test_legal_status_is_200",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 103,
+          "tokens": 118
+        },
+        {
+          "name": "test_status_filter_still_filters",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 136,
+          "tokens": 335
         }
       ]
     }
