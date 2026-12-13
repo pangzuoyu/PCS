@@ -227,6 +227,54 @@ async def test_propagate_marks_multiple_downstream_records(db, make_asset):
         assert r.sign_status == RecordSignStatus9.STALE
 
 
+async def test_propagate_does_not_over_mark_unrelated_records(db, make_asset):
+    """⚠️ **不多标** —— 覆盖图 GAP「打开后标记范围正确（不多标）」。
+
+    造两台**同类型**设备：
+
+    - ① 有血缘（真的下游）⇒ **该**被标 STALE；
+    - ② 无血缘（只是同类型）⇒ **不该**被标。
+
+    ⇒ ⇒ ⇒ 只断「标了几条」**不够** —— 「全标了」也能满足那个数字
+    ⇒ ⇒ ⇒ 这里断的是**范围**：**没被点名的那台必须原样不动**。
+
+    ⚠️ 为什么要这条：CIA 路由**打开**后（`ConfigAsset` / `ConfigVersion` /
+    `EquipmentList` 三类进 `REGISTRY`）⇒ ⇒ ⇒ 「STALE 标记范围」从
+    「一类记录」扩大到「三类记录」⇒ ⇒ ⇒ 范围判据必须有钉子。
+    """
+    from app.services.cia_engine import CIAEngine
+
+    bundle = await make_asset(status="PUBLISHED")
+    cfg_v = bundle.version
+
+    downstream = _make_equipment()
+    unrelated = _make_equipment()
+    await _flush(db, downstream, unrelated)
+
+    db.add(_lineage(
+        source_ref_type="ConfigVersion",
+        source_ref_id=cfg_v.version_id,
+        record_type="EquipmentList",
+        record_id=downstream.equipment_id,
+    ))
+    await db.flush()
+
+    n = await CIAEngine(db).propagate_from_source(
+        "ConfigVersion", cfg_v.version_id
+    )
+    assert n == 1, f"标了 {n} 条 ⇒ ⇒ ⇒ 范围不对（只有 1 台有血缘）"
+
+    await db.refresh(downstream)
+    await db.refresh(unrelated)
+    assert downstream.sign_status == RecordSignStatus9.STALE, (
+        f"有血缘的设备没被标 STALE：{downstream.sign_status}"
+    )
+    assert unrelated.sign_status != RecordSignStatus9.STALE, (
+        f"**无血缘**的设备也被标了 STALE（{unrelated.sign_status}）"
+        "⇒ ⇒ ⇒ 标记范围过宽 ⇒ ⇒ ⇒ 打开 CIA 路由会把无关记录标脏"
+    )
+
+
 async def test_propagate_skips_missing_record(db, make_asset):
     """lineage 指向不存在的 record_id：静默跳过，不抛错。"""
     from app.services.cia_engine import CIAEngine

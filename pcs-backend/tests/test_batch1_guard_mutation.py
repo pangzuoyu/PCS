@@ -47,6 +47,7 @@ BACKEND = REPO_ROOT / "pcs-backend"
 #: 批 1 的两条相关迁移（head 链上）。
 P10_017 = BACKEND / "alembic" / "versions" / "p10_017_stream_source_vocab_rename.py"
 P10_018 = BACKEND / "alembic" / "versions" / "p10_018_streams_source_check_from_enum.py"
+P10_019 = BACKEND / "alembic" / "versions" / "p10_019_stream_state_points_source_vocab.py"
 
 
 # ---------------------------------------------------------------------------
@@ -272,6 +273,27 @@ class TestConstraintLookupIsSchemaScoped:
             1,
         )
         assert broken != text, "p10_018 的形状变了 ⇒ 本用例失去意义"
+        assert constraint_lookup_problems(broken), "去掉 schema 限定却没被抓住"
+
+    def test_正向对照_p10_019的约束查询也限定了schema(self):
+        from tests.alembic.test_p10_017_stream_source_vocab_rename import (
+            constraint_lookup_problems,
+        )
+
+        assert constraint_lookup_problems(P10_019.read_text(encoding="utf-8")) == []
+
+    def test_变异_p10_019副本去掉schema限定_必须报红(self):
+        from tests.alembic.test_p10_017_stream_source_vocab_rename import (
+            constraint_lookup_problems,
+        )
+
+        text = P10_019.read_text(encoding="utf-8")
+        broken = text.replace(
+            "                  AND conrelid = to_regclass('{_TABLE}')\n",
+            "",
+            1,
+        )
+        assert broken != text, "p10_019 的形状变了 ⇒ 本用例失去意义"
         assert constraint_lookup_problems(broken), "去掉 schema 限定却没被抓住"
 
 
