@@ -53,13 +53,17 @@ actor 层在「按 `user_id` **查不到行**」时**兜底按 `username` 查一
 ⚠️ 代价是**每请求多一次查询**（实测数字见 P9B-4 的 ledger + commit 正文）⇒
 若 P95 超标，唯一出路是「把 `status` 塞进 token claim」（**破坏性变更**，
 token 结构 + 所有签发路径 + 所有验证路径 ⇒ 独立批，不在本批顺手做）。
+⚠️ **2026-12-13 订正**：这次「多一次查询」是「**查 `users` 表**」这一次
+（不是**两次**查 `users`）⇒ ⇒ ⇒ `is_account_disabled` 内部**恒为一条 SQL**
+（`user_id` 命中与 `username` 兜底**合在一条 `OR` 查询**里）
+⇒ ⇒ ⇒ 「每请求多一次查询」这句话**仍成立**（相对「不查」而言）。
 """
 
 from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import case, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import UserStatus
@@ -84,36 +88,50 @@ async def is_account_disabled(
 
     ⚠️ **无行 ⇒ False（放行）** —— 理由见模块 docstring（mock 登录 / 遗留行）。
 
-    ## ⚠️ **兜底按 `username` 查一次**（TODO-145 · 2026-12-13）
+    ## ⚠️ **兜底按 `username` 查**（TODO-145 · 2026-12-13）
 
-    查表**顺序**：
+    查表**语义**（与「兜底」的结论一致）：
 
-    ① 按 `user_id` 查 ⇒ **查到行** ⇒ 那行就是**权威** ⇒ 用它的 `status`
-       （⚠️ **不再**兜底 —— 否则会用**另一个身份**的结论覆盖权威行 ⇒ 分叉）；
-    ② **没查到行** **且** 给了 `username` ⇒ **再按 `username` 查一次**
+    ① **按 `user_id` 命中的行** ⇒ 那行就是**权威** ⇒ 用它的 `status`
+       （⚠️ **优先于**同名行 —— 否则会用**另一个身份**的结论覆盖权威行 ⇒ 分叉）；
+    ② **没按 `user_id` 命中** **且** 给了 `username` ⇒ **按 `username` 命中**的行
        ⇒ ⇒ ⇒ 这一步让「每请求路径」与「登录路径」**结论一致**
        （登录按 `username` 查 ⇒ ⇒ ⇒ 遗留行（`user_id` ≠ 派生值）在登录时被拒
        ⇒ ⇒ ⇒ 每请求路径若只按 `user_id` 查 ⇒ **查不到 ⇒ 放行** ⇒ ⇒ ⇒
        ⇒ ⇒ ⇒ **两条路径相反** ⇒ ⇒ ⇒ 本兜底把它**对齐**）；
-    ③ 仍**没有行** ⇒ **放行**（`False`）—— ⚠️ **mock 边界**：
+    ③ **一条都没命中** ⇒ **放行**（`False`）—— ⚠️ **mock 边界**：
        mock 登录**不落 `users` 表**（ADR-0046 §③b）⇒ ⇒ ⇒ 查不到 ⇒ 放行
        ⇒ ⇒ ⇒ 这个边界**没有**被兜底改掉（mock 用户**没有同名行**）。
 
-    ⚠️ **代价**：`user_id` 查不到行时**多一次查询**（mock 用户**每请求**一次）
-    ⇒ ⇒ ⇒ 这是「停用即刻生效」的代价（模块 docstring 已记）。
+    ## ⚠️ **一条 SQL**（不是两次查）
+
+    ⚠️ **2026-12-13 改**：原先是「先按 `user_id` 查 ⇒ 查不到**再**按 `username`
+    查」⇒ ⇒ ⇒ **两次查询** ⇒ ⇒ ⇒ 而 `users.status` 的**每请求次数**是被
+    `tests/api/v1/test_deliverables_current_version.py` 的
+    `test_list_endpoint_is_not_n_plus_one` **钉成「恰好 1 次」**的
+    ⇒ ⇒ ⇒ 「两次查」的形状 ⇒ ⇒ ⇒ **把那条守卫弄红了**
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **改实现，不改守卫**（守卫钉的是「每请求**常数**次」）
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 现在的形状是**一条** `OR` 查询 + `ORDER BY` 让
+    **`user_id` 命中行排在前面** ⇒ ⇒ ⇒ **优先级不变**（仍是「`user_id` 行权威」）
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **查询数恒为 1**（`username` 给不给都是 1）。
+
+    ⚠️ `limit(1)` + `scalar_one_or_none`：同名多行时取**优先级最高**的那行
+    ⇒ ⇒ ⇒ （不取 `scalar_one_or_none` 免得 `MultipleResultsFound` ⇒ 500）。
     """
-    status = (
-        await session.execute(
-            select(User.status).where(User.user_id == user_id)
-        )
-    ).scalar_one_or_none()
-    if status is None and username:
-        # ⇒ 兜底：按 **username** 查（遗留行形状 · TODO-145）
-        # ⚠️ `limit(1)`：username **未必**有唯一约束 ⇒ ⇒ ⇒ 多行时取第一行
-        # ⇒ ⇒ ⇒ （不取 `scalar_one_or_none` ⇒ 免得 `MultipleResultsFound` ⇒ 500）
+    if username:
+        # ⇒ 一条查询同时覆盖两种命中 ⇒ ORDER BY 让 user_id 行优先
         status = (
             await session.execute(
-                select(User.status).where(User.username == username).limit(1)
+                select(User.status)
+                .where(or_(User.user_id == user_id, User.username == username))
+                .order_by(case((User.user_id == user_id, 0), else_=1))
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+    else:
+        status = (
+            await session.execute(
+                select(User.status).where(User.user_id == user_id)
             )
         ).scalar_one_or_none()
     return is_disabled_status(status)

@@ -305,3 +305,112 @@ async def test_每请求路径必须把用户名传给判定(db_session):
     assert "username=username" in ws_src, (
         "_account_disabled_now 没把 username 传给 is_account_disabled"
     )
+
+
+# ---------------------------------------------------------------------------
+# 4. **一条 SQL**（2026-12-13 · 批 2）
+# ---------------------------------------------------------------------------
+#
+# ⚠️ **为什么钉它**：`is_account_disabled` 曾是「先按 `user_id` 查 ⇒ 查不到
+# **再**按 `username` 查」⇒ ⇒ ⇒ **两次查询** ⇒ ⇒ ⇒ 把
+# `tests/api/v1/test_deliverables_current_version.py` 的
+# `test_list_endpoint_is_not_n_plus_one`（钉「`users.status` **每请求恰好 1 次**」）
+# **弄红了** ⇒ ⇒ ⇒ 现在是**一条** `OR` 查询 ⇒ ⇒ ⇒ 这里把形状**钉住**
+# ⇒ ⇒ ⇒ 免得有人「图省事」改回两次查（守卫会再红一次 ⇒ 浪费一轮排查）。
+#
+# ⚠️ **顺带钉住优先级**：`user_id` 命中的行**优先于**同名行
+# ⇒ ⇒ ⇒ 「`user_id` 行权威」这条语义在单查询形状下**仍然成立**。
+
+
+@pytest.mark.asyncio
+async def test_判定恒为一条SQL(db_session, monkeypatch):
+    """⚠️ **恒为一条** `SELECT`（不管 `user_id` 命不命中）。"""
+    from sqlalchemy import event
+
+    from app.core.enums import UserStatus
+    from app.services.token_issuer import derive_user_id
+    from app.services.user_status_service import is_account_disabled
+
+    statements: list[str] = []
+
+    def _record(conn, cursor, statement, parameters, context, executemany):  # noqa: ANN001
+        statements.append(statement)
+
+    engine = db_session.get_bind()
+    sync_engine = getattr(engine, "sync_engine", engine)
+    event.listen(sync_engine, "before_cursor_execute", _record)
+    try:
+        # ① `user_id` **命中** ⇒ 仍只查一次
+        await _mk_user(
+            db_session,
+            user_id=derive_user_id("single-sql-user"),
+            username="single-sql-user",
+            status=UserStatus.ACTIVE.value,
+        )
+        statements.clear()
+        assert (
+            await is_account_disabled(
+                db_session,
+                user_id=derive_user_id("single-sql-user"),
+                username="single-sql-user",
+            )
+            is False
+        )
+        hit_count = len([s for s in statements if "FROM users" in s])
+
+        # ② `user_id` **查不到**（遗留行形状）⇒ 兜底 ⇒ **仍只查一次**
+        statements.clear()
+        legacy_user_id = uuid.uuid4()  # ⚠️ **不是**派生值 ⇒ 遗留行形状
+        await _mk_user(
+            db_session,
+            user_id=legacy_user_id,
+            username="legacy-single-sql-user",
+            status=UserStatus.DISABLED.value,
+        )
+        legacy_derived = derive_user_id("legacy-single-sql-user")
+        assert legacy_derived != legacy_user_id  # ⇒ 派生值 ≠ 遗留 user_id ⇒ 走兜底
+        assert (
+            await is_account_disabled(
+                db_session,
+                user_id=legacy_derived,
+                username="legacy-single-sql-user",
+            )
+            is True
+        )
+        miss_count = len([s for s in statements if "FROM users" in s])
+    finally:
+        event.remove(sync_engine, "before_cursor_execute", _record)
+
+    assert hit_count == 1, f"user_id 命中时查了 {hit_count} 次 users（应 1 次）"
+    assert miss_count == 1, f"兜底路径查了 {miss_count} 次 users（应 1 次）"
+
+
+@pytest.mark.asyncio
+async def test_单查询形状下_user_id行仍然权威(db_session):
+    """`user_id` 命中的行**优先于**同名行（ORDER BY 保证）。"""
+    from app.core.enums import UserStatus
+    from app.services.token_issuer import derive_user_id
+    from app.services.user_status_service import is_account_disabled
+
+    username = "authoritative-single-sql"
+    await _mk_user(
+        db_session,
+        user_id=derive_user_id(username),
+        username=username,
+        status=UserStatus.ACTIVE.value,
+    )
+    # ⇒ 另一个用户名的**停用行** ⇒ 若它被选中 ⇒ 判拒 ⇒ 断言放行即证明没选它
+    await _mk_user(
+        db_session,
+        user_id=uuid.uuid4(),
+        username="other-disabled-single-sql",
+        status=UserStatus.DISABLED.value,
+    )
+    assert (
+        await is_account_disabled(
+            db_session,
+            user_id=derive_user_id(username),
+            username="other-disabled-single-sql",
+        )
+        is False
+    )
