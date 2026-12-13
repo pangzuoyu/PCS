@@ -34,6 +34,9 @@ const USER = {
 
 let listCalls = 0;
 let disableCalls = 0;
+/** TODO-092：改角色的 PUT 次数与**请求体**（单值 `role`）。 */
+let roleCalls = 0;
+let rolePayloads: unknown[] = [];
 /** 403 ⇒ 模拟「无权查看」；200 ⇒ 正常。 */
 let listStatus = 200;
 let syncResult: AdSyncResult = {
@@ -72,6 +75,17 @@ const server = setupServer(
       token_version: 4,
     });
   }),
+  http.put('/api/v1/admin/users/:userId/roles', async ({ request }) => {
+    roleCalls += 1;
+    const body = (await request.json()) as { role: string };
+    rolePayloads.push(body);
+    return HttpResponse.json({
+      user_id: USER.user_id,
+      username: USER.username,
+      roles: [body.role],
+      token_version: 4,
+    });
+  }),
   http.post('/api/v1/admin/users/sync', () => HttpResponse.json(syncResult)),
 );
 
@@ -81,6 +95,8 @@ describe('UserAdminPage —— ADMIN 用户管理', () => {
   beforeEach(() => {
     listCalls = 0;
     disableCalls = 0;
+    roleCalls = 0;
+    rolePayloads = [];
     listStatus = 200;
     syncResult = {
       ok: true,
@@ -91,7 +107,7 @@ describe('UserAdminPage —— ADMIN 用户管理', () => {
       skipped_empty: false,
       error: null,
     };
-    useAuth.setState({ role: 'SYSTEM_ADMIN', accessToken: 'test-token' });
+    useAuth.setState({ role: 'SYSTEM_ADMIN', accessToken: 'test-token', userId: 'someone-else' });
   });
 
   it('列表渲染 display_name / roles / status / token_version', async () => {
@@ -238,5 +254,74 @@ describe('UserAdminPage —— ADMIN 用户管理', () => {
 
     await waitFor(() => expect(screen.getByTestId('admin-notice')).toBeTruthy());
     expect(screen.getByTestId('admin-notice').textContent).toContain('AD 同步完成');
+  });
+
+  // === TODO-092 · 前端角色分配 UI ===
+
+  it('⚠️ 改角色**要二次确认**（未确认 ⇒ **不调 PUT**）', async () => {
+    // ⚠️ 改角色 ⇒ 存量 refresh 全部作废 ⇒ 那个用户当场被踢下线 ⇒ 误点即误伤。
+    render(<UserAdminPage />);
+    await waitFor(() => expect(screen.getByText('张三')).toBeTruthy());
+
+    fireEvent.click(screen.getByTestId('admin-set-role-u-1'));
+
+    await waitFor(() => expect(screen.getByTestId('admin-set-role-confirm')).toBeTruthy());
+    const modalText = screen.getByTestId('admin-set-role-confirm').textContent ?? '';
+    expect(modalText).toContain('zhangsan');
+    expect(modalText).toContain('refresh');
+    // ⚠️ **未确认 ⇒ 一个 PUT 都不发**
+    expect(roleCalls).toBe(0);
+  });
+
+  it('⚠️ 改角色 ⇒ 选新角色 ⇒ 确认 ⇒ 调 PUT（**单值 role**）⇒ **重新拉列表**', async () => {
+    render(<UserAdminPage />);
+    await waitFor(() => expect(screen.getByText('张三')).toBeTruthy());
+
+    fireEvent.click(screen.getByTestId('admin-set-role-u-1'));
+    await waitFor(() => expect(screen.getByTestId('admin-set-role-ok')).toBeTruthy());
+
+    // ⚠️ **真的换一个角色**（默认草稿 = 他现在的角色 ⇒ 不选就等于没改）
+    // ⚠️ antd 的 Select ⇒ 展开靠 `.ant-select-selector` 上的 **mouseDown**
+    const selector = document.querySelector('.ant-select-selector');
+    expect(selector).toBeTruthy();
+    fireEvent.mouseDown(selector as Element);
+    await waitFor(() =>
+      expect(document.querySelectorAll('.ant-select-item-option').length).toBeGreaterThan(0),
+    );
+    const options = document.querySelectorAll('.ant-select-item-option');
+    const checker = Array.from(options).find((o) => o.textContent === 'CHECKER');
+    expect(checker).toBeTruthy();
+    fireEvent.click(checker as Element);
+
+    fireEvent.click(screen.getByTestId('admin-set-role-ok'));
+
+    await waitFor(() => expect(roleCalls).toBe(1));
+    expect(rolePayloads).toEqual([{ role: 'CHECKER' }]);
+    // ⚠️ 改完**重新拉列表**（`token_version` 变了）
+    await waitFor(() => expect(listCalls).toBe(2));
+    await waitFor(() => expect(screen.getByTestId('admin-notice')).toBeTruthy());
+    expect(screen.getByTestId('admin-notice').textContent).toContain('重新登录');
+  });
+
+  it('⚠️ 改角色**取消** ⇒ 不调 PUT', async () => {
+    render(<UserAdminPage />);
+    await waitFor(() => expect(screen.getByText('张三')).toBeTruthy());
+
+    fireEvent.click(screen.getByTestId('admin-set-role-u-1'));
+    await waitFor(() => expect(screen.getByTestId('admin-set-role-cancel')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('admin-set-role-cancel'));
+
+    await waitFor(() => expect(screen.queryByTestId('admin-set-role-confirm')).toBeNull());
+    expect(roleCalls).toBe(0);
+  });
+
+  it('⚠️ **不能改自己的角色**（按钮禁用 —— 后端 409）', async () => {
+    // ⚠️ admin 能把自己降级 ⇒ 把自己关在门外 ⇒ 后端 409 `SELF_ROLE_CHANGE_FORBIDDEN`。
+    useAuth.setState({ role: 'SYSTEM_ADMIN', accessToken: 'test-token', userId: 'u-1' });
+    render(<UserAdminPage />);
+    await waitFor(() => expect(screen.getByText('张三')).toBeTruthy());
+
+    const btn = screen.getByTestId('admin-set-role-u-1') as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
   });
 });

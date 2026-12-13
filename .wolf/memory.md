@@ -6741,3 +6741,57 @@
 | 12:19 | Edited pcs-backend/tests/services/test_cia_propagation_pg.py | 3→4 lines | ~84 |
 | 12:27 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-13-batch1-todos-cleanup.md | expanded (+38 lines) | ~525 |
 | 12:28 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-13-batch1-todos-cleanup.md | p10_018() → p10_019() | ~98 |
+| 12:33 | Created pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py | — | ~2116 |
+| 12:35 | Edited pcs-backend/tests/conftest.py | modified grant_actor_project() | ~247 |
+| 12:43 | Edited pcs-backend/tests/api/v1/test_client_auto_grant.py | 6→3 lines | ~48 |
+| 12:43 | Edited pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py | expanded (+9 lines) | ~189 |
+| 12:44 | Edited TODOS.md | expanded (+34 lines) | ~430 |
+| 12:45 | Edited pcs-backend/tests/services/test_user_status_service.py | modified test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer() | ~33 |
+| 12:46 | Edited pcs-backend/app/services/user_status_service.py | modified is_account_disabled() | ~433 |
+| 12:46 | Edited pcs-backend/app/api/v1/config.py | modified is_account_disabled() | ~85 |
+| 12:46 | Edited pcs-backend/app/api/v1/auth.py | 1→3 lines | ~31 |
+| 12:47 | Edited pcs-backend/app/api/v1/ws.py | modified _authenticate() | ~92 |
+| 12:47 | Edited pcs-backend/app/api/v1/ws.py | 2→2 lines | ~29 |
+| 12:47 | Edited pcs-backend/app/api/v1/ws.py | inline fix | ~20 |
+| 12:47 | Edited pcs-backend/app/api/v1/ws.py | inline fix | ~15 |
+| 12:47 | Edited pcs-backend/app/api/v1/ws.py | modified _account_disabled_now() | ~181 |
+| 12:47 | Edited pcs-backend/app/api/v1/ws.py | inline fix | ~20 |
+| 12:47 | Edited pcs-backend/tests/api/v1/test_ws_notifications.py | 2→3 lines | ~54 |
+| 12:47 | Edited pcs-backend/app/services/user_status_service.py | 16→16 lines | ~181 |
+| 12:48 | Edited pcs-backend/tests/api/v1/test_user_disabled_guard.py | modified _mk_legacy_user() | ~850 |
+| 12:48 | Edited pcs-backend/tests/api/v1/test_user_disabled_guard.py | inline fix | ~12 |
+| 12:48 | Edited pcs-backend/tests/services/test_user_status_service.py | modified test_() | ~642 |
+| 12:49 | Edited TODOS.md | 4→5 lines | ~38 |
+| 12:50 | Edited TODOS.md | expanded (+28 lines) | ~315 |
+| 12:50 | Edited TODOS.md | inline fix | ~19 |
+| 12:50 | Edited TODOS.md | — | ~0 |
+| 12:52 | Edited pcs-backend/tests/api/v1/test_ws_notifications.py | inline fix | ~20 |
+| 12:53 | Edited pcs-backend/tests/api/v1/test_ws_notifications.py | modified _close_reason_for() | ~236 |
+| 12:53 | Edited pcs-backend/app/api/v1/ws.py | expanded (+7 lines) | ~512 |
+| 12:53 | Edited pcs-backend/app/api/v1/ws.py | added error handling | ~245 |
+| 12:55 | Edited pcs-backend/app/api/v1/ws.py | added error handling | ~284 |
+| 12:59 | Created pcs-backend/scripts/lane_lock_holder.sh | — | ~589 |
+| 13:00 | Created pcs-backend/tests/scripts/test_lane_lock_holder.py | — | ~1009 |
+| 13:05 | Created pcs-backend/scripts/lane_lock_holder.sh | — | ~829 |
+| 13:05 | Edited pcs-backend/tests/scripts/test_lane_lock_holder.py | modified test_() | ~236 |
+| 13:06 | Edited pcs-backend/tests/scripts/test_lane_lock_holder.py | inline fix | ~10 |
+| 13:06 | Edited pcs-backend/tests/scripts/test_lane_lock_holder.py | expanded (+9 lines) | ~208 |
+| 13:09 | Created pcs-backend/scripts/run_real_backend_e2e.sh | — | ~820 |
+| 13:09 | Edited pcs-backend/scripts/run_real_backend_e2e.sh | 3→3 lines | ~42 |
+| 13:09 | Created pcs-backend/tests/scripts/test_run_real_backend_e2e.py | — | ~805 |
+| 13:09 | Edited pcs-backend/tests/scripts/test_run_real_backend_e2e.py | inline fix | ~7 |
+| 13:12 | Edited pcs-frontend/src/api/admin.ts | expanded (+13 lines) | ~307 |
+| 13:12 | Edited pcs-frontend/src/pages/admin/UserAdminPage.tsx | added 2 import(s) | ~118 |
+| 13:12 | Edited pcs-frontend/src/pages/admin/UserAdminPage.tsx | CSS: user, role | ~94 |
+| 13:12 | Edited pcs-frontend/src/pages/admin/UserAdminPage.tsx | 4→2 lines | ~40 |
+| 13:13 | Edited pcs-frontend/src/pages/admin/UserAdminPage.tsx | modified syncAd() | ~8 |
+| 13:13 | Edited pcs-frontend/src/pages/admin/UserAdminPage.tsx | added error handling | ~290 |
+| 13:13 | Edited pcs-frontend/src/pages/admin/UserAdminPage.tsx | expanded (+12 lines) | ~301 |
+| 13:13 | Edited pcs-frontend/src/pages/admin/UserAdminPage.tsx | modified UserAdminPage() | ~60 |
+| 13:13 | Edited pcs-frontend/src/pages/admin/UserAdminPage.tsx | added optional chaining | ~477 |
+| 13:13 | Edited pcs-frontend/src/mocks/signFlow.ts | added optional chaining | ~337 |
+| 13:13 | Edited pcs-frontend/tests/pages/admin/user_admin.test.tsx | added nullish coalescing | ~773 |
+| 13:14 | Created pcs-backend/tests/architecture/test_admin_role_vocabulary.py | — | ~639 |
+| 13:15 | Edited pcs-frontend/src/mocks/signFlow.ts | inline fix | ~24 |
+| 13:15 | Edited docs/PCS-UI-SPEC.md | inline fix | ~6 |
+| 13:16 | Edited docs/PCS-UI-SPEC.md | expanded (+24 lines) | ~254 |
