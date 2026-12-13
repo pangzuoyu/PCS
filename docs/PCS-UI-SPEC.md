@@ -1,8 +1,8 @@
 PCS-UI-SPEC.md
 yaml
 文件标识: PCS-UI-SPEC-2026-002
-当前版本: V2.26
-发布日期: 2026-12-12
+当前版本: V2.28
+发布日期: 2026-12-13
 适用对象: 前端开发（Claude Code）、UI 走查、测试
 依据文档:
   - PCS-REQ-2026-002-SPEC-P0 V1.2
@@ -2810,6 +2810,8 @@ V2.24	2026-12-11	**§7.20「角色分配」从「⏳ 未实现」改成「后端
 V2.25	2026-12-12	**§7.13 EQUIP_LIST 的「设备状态」词表落地**（TODO-239）· ① **词表 = 后端 `EquipmentStatus` 的 N/E/D/M/F**（新建/已有/删除/修改/预留）⇒ ⇒ ⇒ 此前前端写死的是 **A/B/C/D** ⇒ ⇒ ⇒ 那是**另一套词表** ⇒ ⇒ ⇒ 「按状态筛选」**永远筛不出东西**（mock 模式也筛不出 —— seed 与选项表**同源错** ⇒ ⇒ ⇒ **假绿**）⇒ ⇒ ⇒ 本版把词表落成 `src/constants/equipmentStatus.json` ⇒ ⇒ ⇒ 并由后端守卫 `tests/architecture/test_equipment_status_vocabulary.py` **逐条比对**后端枚举 ⇒ ⇒ ⇒ **两边漂移即红**；② **「设备状态」列显示中文标签**（不是短码）⇒ ⇒ ⇒ 未知码**回退显示原码**（不吞信息）⇒ ⇒ ⇒ 筛选下拉 = **5 个中文标签 + 「全部状态」**。	Claude Code
 V2.26	2026-12-12	**§3.2 TopBar「工作区切换」补候选口径 + 批 A3 · T1 的作用域收口**（TODO-167）· ① **候选 = 项目自带的 FORMAL 工作区 ∪ 我自己拥有且挂该项目下的工作区**（数据源 `GET /projects/{id}` 的 `workspace_id` + `GET /workspaces` · 只列 `ACTIVE`）⇒ ⇒ ⇒ **非 admin 也能拿到别人建的项目的工作区**（此前 `GET /workspaces` 只列自己拥有的 ⇒ ⇒ ⇒ 前端只能发**占位 id** ⇒ ⇒ ⇒ 生产上必 404 / MISMATCH）；② ⚠️ **契约增量** —— `ProjectOut` 加**必填** `workspace_id`（uuid）⇒ ⇒ ⇒ 前端类型已重生成 ⇒ ⇒ ⇒ **OpenAPI 基线已滚**；③ **页面不再发占位 id** —— **12 个页面文件**（HEAT / CV / VESSEL / SEP_EQUIP / 交付物进度 / 签署矩阵 / 结果列表 / 冷却水子表 / 综合能耗 / SIM 物流一览 / SIM 物流向导 / 路由包装 `routeWrappers`）改为**读当前作用域** ⇒ ⇒ ⇒ **拿不到作用域 ⇒ 零请求 + 显示作用域说明**（不是发占位 id）；④ ⚠️ **工作区不拿 project id 顶上**（此前「同源占位」⇒ ⇒ ⇒ 生产上必错）⇒ ⇒ ⇒ 没有工作区 ⇒ **不发**要 `workspace_id` 的请求；⑤ **切换立即生效**（读 store 当前值 ⇒ ⇒ ⇒ 不在 mount 时定格）。	Claude Code
 V2.27	2026-12-12	**`record_type` 词表的「键 == 类名」归一**（TODO-055 · TODO-062 · 清理计划 §1.3）· ① **注册表键全部改成类名** —— `RECORD_TYPE_REGISTRY` 的 22 个键**全部**等于对应 ORM 类的类名 ⇒ ⇒ 那 5 个 snake_case 键（`cv_result` / `restriction_result` / `flare_system_result` / `cooling_tower_result` / `psychro_result`）**已作废**（`CvResult` / `RestrictionResult` / `FlareSystemResult` / `CoolingTowerResult` / `PsychroResult`）⇒ ⇒ ⇒ **不留别名** ⇒ ⇒ ⇒ **传旧键一律 404**；② **§6.7.1 的「键不总是类名」那句被推翻** —— 前端**可以**用类名反推该传什么；③ **§6.21 P9A-LCK-001** 的取值举例同步改成类名；④ `cia_engine.REGISTRY` 的 3 个键（`config_asset` / `config_version` / `equipment_list`）**只改一侧**（改成 `ConfigAsset` / `ConfigVersion` / `EquipmentList`）⇒ ⇒ ⇒ CIA 的反向传播路由**终于匹配得上**`data_lineage.record_type` 里写的类名 ⇒ ⇒ ⇒ 那三类记录不再被**静默跳过**；⑤ **破坏性变更**（前后端**必须同批上线**）⇒ 数据由迁移 `p10_017` 回填；⑥ OpenAPI 的 `{record_type}` `enum` 自动跟随（`/locks` 三端点）⇒ 前端 `api.d.ts` **重新生成**。	Claude Code
+
+V2.28	2026-12-13	**cv 计算支持气体相态**（TODO-274 · 清理计划 §1.4 · 重新框成**缺陷修复** · 工程评审裁决 D8-A）· ① **为什么** —— 引擎早有气相公式（`cv_engine._compute_Cv_gas`）⇒ 但**契约里只有 `Q_m3h`**（液体实流量）⇒ ⇒ ⇒ **GAS / TWO_PHASE 经 API 恒 422**（不是「不支持」，是**发不出去**）；② **契约（破坏性变更 · 前后端必须同批上线）** —— `CvCalculateRequest`：`Q_m3h` 由**必填**改**可选**（⇒ **仅 LIQUID 路径必填**）· 新增 `Q_Nm3h`（**标况体积流量** ⇒ **GAS / TWO_PHASE 路径必填**）· 响应新增 `approximation_note`（**仅 TWO_PHASE 非空**）；③ **按相态的必填参数表** —— `LIQUID` = `Q_m3h`+`SG`+`dP_bar`；`GAS`/`TWO_PHASE` = `Q_Nm3h`+`M`+`Z`+`gamma`+`dP_pa`（表在 `app/services/cv/cv_phase_rules.py` ⇒ **端点层**按相态点名缺哪个）⇒ ⇒ ⇒ 缺参数 ⇒ **422 `CV_INVALID_INPUT`**（**不是** `VALIDATION_ERROR` ⇒ ⇒ ⇒ 与 cv 族既有错误码一致）⇒ ⇒ ⇒ 校验**放端点不放 Pydantic `model_validator`**（放模型里会得到 `VALIDATION_ERROR` ⇒ ⇒ ⇒ 破坏既有测试钉住的码）；④ **`TWO_PHASE` 走气相分支**（引擎分流：非 LIQUID ⇒ 气相）⇒ ⇒ ⇒ 结果是**近似值** ⇒ ⇒ ⇒ **响应必须带 `approximation_note`** ⇒ ⇒ ⇒ **前端必须显示**（antd `Alert`）—— 否则用户把近似值当精确值用（**静默降级**）；⑤ **前端** —— GAS/TWO_PHASE 发 `Q_Nm3h`、不发 `Q_m3h`；LIQUID 反之（**两个流量各走各的相态** ⇒ 不该的那个**显式置 `null`**）；TWO_PHASE 的表单走**气相字段**（此前走液相 ⇒ 必 422）；⑥ **mock 与后端同口径** —— `src/mocks/handlers.ts` 的 `isLiquid` 此前把 `TWO_PHASE` 当液相 ⇒ ⇒ ⇒ mock 下「能算」而真后端 422 ⇒ ⇒ ⇒ 本次改正 + 补同一条 422 规则；⑦ **错误文案只列不合格的参数**（此前把**全部**参数都列进「必须为正数」清单 ⇒ 用户分不清哪个坏了）；⑧ **登记的剩余失真**（不在本批）：`rho` 与 `SG` 的「二选一」口径**不成立**（后端只认 `SG`）· `VAPOR` 相态引擎支持但**契约无此值** · 两相流详细法留 **P6+**；⑨ 详见 `docs/PCS-NOTE-SPEC-cv-气体相态-2026-12-13.md`。	Claude Code
 
 ---
 

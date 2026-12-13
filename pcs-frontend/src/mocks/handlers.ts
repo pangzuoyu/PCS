@@ -964,8 +964,34 @@ const devOnlyMockHandlers = [
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
     const body = (await request.json().catch(() => ({}))) as {
       fluid_phase?: string;
+      Q_Nm3h?: number | null;
+      M?: number | null;
+      Z?: number | null;
+      gamma?: number | null;
+      dP_pa?: number | null;
     };
-    const isLiquid = body.fluid_phase === "LIQUID" || body.fluid_phase === "TWO_PHASE";
+    // ⚠️ **TWO_PHASE 与 GAS 同分支**（后端 `cv_engine`：非 LIQUID ⇒ 气相）
+    // ⇒ ⇒ ⇒ mock 必须与后端**同口径** ⇒ ⇒ ⇒ 否则前端在 mock 下「能算」、
+    // ⇒ ⇒ ⇒ 真后端 422（口径漂移）。
+    const isLiquid = body.fluid_phase === "LIQUID";
+    // ⚠️ **气相必填参数**（TODO-274 · 清理计划 §1.4）⇒ ⇒ ⇒ 缺一个就 422
+    // ⇒ ⇒ ⇒ 与后端 `app/services/cv/cv_phase_rules.py` 同口径。
+    if (!isLiquid) {
+      const missing = (['Q_Nm3h', 'M', 'Z', 'gamma', 'dP_pa'] as const).filter(
+        (k) => body[k] == null,
+      );
+      if (missing.length > 0) {
+        return HttpResponse.json(
+          {
+            code: "CV_INVALID_INPUT",
+            message: `${body.fluid_phase ?? 'GAS'} 路径缺少必填参数：${missing.join('、')}`,
+            detail: null,
+            trace_id: "",
+          },
+          { status: 422 },
+        );
+      }
+    }
     const res: CvCalculateResponse = {
       cv_result_id: "00000000-0000-0000-0000-0000000000c7",
       tag_number: "CV-0001",
@@ -980,6 +1006,11 @@ const devOnlyMockHandlers = [
       fl: isLiquid ? 0.85 : null,
       flash_steam_rate_kg_s: isLiquid ? 0.0042 : null,
       masonelian_model: isLiquid ? "MASONELIAN_1973" : null,
+      // ⚠️ **近似说明**（TODO-274）—— TWO_PHASE 走气相近似分支 ⇒ 必须标注
+      approximation_note:
+        body.fluid_phase === "TWO_PHASE"
+          ? "两相流（TWO_PHASE）当前按**气相近似分支**计算（IEC 60534-2-1 §6.3 单相气体公式）⇒ 结果为**近似值**；两相流详细法待 P6+"
+          : null,
       standard_profile_code: "IEC_60534",
       design_stage: "BASIC",
       record_hash: "msw-cv-hash",

@@ -48,11 +48,13 @@ from app.schemas.property import (
     StreamTransitionResponse,
 )
 from app.schemas.stream import (
+    StreamBase,
     StreamCreate,
     StreamPhase,
     StreamResponse,
     StreamSignStatus,
     StreamSource,
+    StreamStatePointBase,
     StreamStatePointCreate,
     StreamStatePointResponse,
     StreamStatePointUpdate,
@@ -129,7 +131,10 @@ class CreateStreamRequest(BaseModel):
             "⇒ 字段**保留**（删字段 = 破坏性契约变更）但**不再被读取**。"
         ),
     )
-    payload: dict[str, Any] = Field(
+    # ⚠️ **TODO-110（清理计划 §1.4）**：payload 由**裸 object** 改成**具名**
+    # ⇒ ⇒ ⇒ 契约里是 `$ref StreamBase` ⇒ ⇒ ⇒ 前端能拿到编译期约束
+    # ⇒ ⇒ ⇒ （过去是 `additionalProperties: true` ⇒ 前端只能手写副本）
+    payload: StreamBase = Field(
         ..., description="StreamBase 字段（stream_name/case_type/data_mode/...）"
     )
 
@@ -267,6 +272,34 @@ async def _load_stream_guarded(
     return stream
 
 
+async def _guard_state_point_dep(
+    stream_id: uuid.UUID,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> Stream:
+    """状态点写入端的**角色 + 项目守卫**（**在载荷校验之前**）。
+
+    ## ⚠️ 为什么必须是 **dependency**，不能写在端点体里
+
+    FastAPI 的顺序是**先解依赖、后校验请求体**
+    （`solve_dependencies` 里依赖在循环里 `call`，请求体在循环之后
+    `request_body_to_args`）⇒ ⇒ ⇒
+
+    - 守卫写在**端点体**里 ⇒ **载荷校验抢先** ⇒ 跨项目 + 载荷不合法 ⇒
+      **422**（而不是 404）⇒ ⇒ ⇒ 「无权」与「载荷错」因此**可区分**；
+    - 守卫写成 **dependency** ⇒ 依赖先跑 ⇒ 跨项目 ⇒ **404**
+      ⇒ ⇒ ⇒ 与「不存在」**逐字同形**（`SIM_STREAM_NOT_FOUND`）。
+
+    钉子：`tests/api/v1/test_stream_project_guard.py::test_create_state_point_in_another_project_is_404`
+    （载荷缺 `source_type` ⇒ 仍必须 **404**，不是 422）。
+
+    ⚠️ **角色判定在前**（`require_roles` → 守卫）—— 与改造前的端点内顺序**逐字一致**
+    （403 是**角色**的判定，不是存在性的判定 ⇒ 不影响「不可枚举」结论）。
+    """
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    return await _load_stream_guarded(db, stream_id, user)
+
+
 async def _load_state_point_guarded(
     db: AsyncSession, state_point_id: uuid.UUID, user: _Actor
 ) -> tuple[StreamStatePoint, Stream]:
@@ -330,7 +363,7 @@ async def create_stream(
         stream_create = StreamCreate(
             project_id=project_id,
             workspace_id=workspace_id,
-            **req.payload,
+            **req.payload.model_dump(),
         )
     except Exception as e:
         raise HTTPException(status_code=422, detail=f"请求体不合法: {e}") from e
@@ -374,7 +407,7 @@ async def validate_stream(
         stream_create = StreamCreate(
             project_id=project_id,
             workspace_id=workspace_id,
-            **req.payload,
+            **req.payload.model_dump(),
         )
     except Exception as e:
         raise HTTPException(status_code=422, detail=f"请求体不合法: {e}") from e
@@ -518,16 +551,20 @@ def _state_point_to_response(sp: StreamStatePoint) -> dict[str, Any]:
 )
 async def create_state_point(
     stream_id: uuid.UUID,
-    payload: dict[str, Any],
+    # ⚠️ **TODO-110（清理计划 §1.4）**：body 由**裸 object** 改成**具名**
+    # ⇒ ⇒ ⇒ 契约里是 `$ref StreamStatePointBase` ⇒ ⇒ ⇒ 前端能拿到编译期约束
+    payload: StreamStatePointBase,
+    # ⚠️ **角色 + 项目守卫放进 dependency** —— FastAPI **先解依赖、后校验请求体**
+    # ⇒ ⇒ ⇒ 跨项目 + 载荷不合法 ⇒ **404**（不是 422）⇒ 不可枚举
+    # （理由与钉子见 `_guard_state_point_dep` 的 docstring）。
+    _guarded: Annotated[Stream, Depends(_guard_state_point_dep)],
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> dict[str, Any]:
     """创建状态点：SIM-9 冲突检测，BLOCK 拒绝。"""
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
-    # ⚠ **守卫是这里最外层的检查** —— 在**载荷校验之前**（理由同 `update_stream`）。
-    await _load_stream_guarded(db, stream_id, user)
+    # ⚠️ 角色判定与项目守卫**已在 `_guard_state_point_dep` 里跑过**（依赖先于载荷校验）
     try:
-        sp_create = StreamStatePointCreate(stream_id=stream_id, **payload)
+        sp_create = StreamStatePointCreate(stream_id=stream_id, **payload.model_dump())
     except Exception as e:
         raise HTTPException(status_code=422, detail=f"请求体不合法: {e}") from e
     try:

@@ -13,8 +13,12 @@ import { Alert, Card, Table, Typography } from 'antd';
 import { streamApi, type StreamProperties } from '../../../api/stream';
 import { describePcsError } from '../../../api/errors';
 
-/** 物性分组（与后端返回的 4 个键同名）。 */
-const GROUPS: { key: string; label: string }[] = [
+/** 物性分组（与后端返回的 4 个键同名）。
+ *
+ * ⚠️ `key` 的类型是 **`keyof StreamProperties`**（契约派生 · TODO-111）
+ * ⇒ ⇒ ⇒ 键名写错 ⇒ **编译期红**（过去是 `string` ⇒ 写错也编译得过 ⇒ 运行时空表）。
+ */
+const GROUPS: { key: keyof StreamProperties; label: string }[] = [
   { key: 'user_provided', label: '用户提供' },
   { key: 'calculated', label: '计算值' },
   { key: 'effective', label: '生效值' },

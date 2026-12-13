@@ -8671,3 +8671,78 @@ app/services/cia_engine.py:160    data_lineage.record_type 写的是 cls.__name_
 
 ---
 
+## TODO-110: `CreateStreamRequest.payload` 与 state-points body 是**裸 object** ⇒ 前端拿不到具名类型 🟡
+
+**现状**（2026-11-03 实测）：契约里
+
+- `POST /projects/{id}/streams` 的 body = `{payload: {…}}`，而 `payload` 是
+  `additionalProperties: true` 的**裸 object**（**无结构**）⇒ 前端**没有**
+  `StreamCreate` 的具名 schema 可引用；
+- `POST /streams/{id}/state-points` 的 body 同样是裸 object。
+
+⇒ 本批前端只能：① 从**响应** schema `StreamResponse` 取字段名（`StreamBase` 与
+`StreamResponse` 同名同义）拼出载荷类型；② 状态点载荷**手写**一份
+（`src/api/stream.ts::StatePointPayload`）。
+
+⚠️ 这是**裸载荷闸门**（`check_openapi_payload_coverage.py`）里的已知缺口之一
+⇒ 前端类型与后端字段名**没有编译期约束** ⇒ 后端改字段名时前端不会红。
+
+**建议**：后端把 `StreamBase` / `StreamStatePointBase` 提成**具名 schema**
+（`CreateStreamRequest.payload` → `$ref`）⇒ 前端直接
+`components['schemas']['StreamBase']` ⇒ 同时把裸字段数降 2。
+
+**归属**：下一批（契约面统一收口时一并做）。
+
+## TODO-111: 物流详情三个端点的响应是**裸 dict / 裸 object 数组** ⇒ 前端手写本地类型 🟡
+
+**现状**（2026-11-03 实测）：契约里
+
+- `GET /streams/{id}/properties` ⇒ 裸 dict（`additionalProperties: true`）
+- `GET /streams/{id}/state-points` ⇒ 裸 object 数组
+- `GET /lineage/{record_type}/{record_id}/graph` ⇒ 裸 dict
+
+⇒ 前端**没有**具名 schema 可引用 ⇒ 本地手写了三份类型
+（`src/api/stream.ts::StreamProperties` / `StreamStatePoint` / `LineageGraph`）
+⇒ **字段名没有编译期约束**（后端改字段名时前端不会红）。
+
+⚠️ **2026-12-11 复核 —— 后端已全做完，前端只剩 1/3**：
+
+- **后端 3/3 ✅** —— 现场从 `app.openapi()` 量：
+  `GET /api/v1/streams/{stream_id}/properties` ⇒ `$ref StreamPropertiesResponse`；
+  `GET /api/v1/streams/{stream_id}/state-points` ⇒ `array of StreamStatePointResponse`；
+  `GET /api/v1/lineage/{record_type}/{record_id}/graph` ⇒ `$ref LineageGraphResponse`。
+- **前端 1/3 ⚠️** —— `src/api/stream.ts:164`
+  `export type LineageGraph = components['schemas']['LineageGraphResponse']` ✅ 已改；
+  但 `StreamProperties`（`:125`）与 `StreamStatePoint`（`:134`）**仍是手写 `interface`**
+  ⇒ ⇒ ⇒ **这两份仍无编译期约束**（后端改字段名时前端不会红）⇒ ⇒ ⇒ **本条仍未闭环**。
+
+⇒ ⇒ ⇒ **剩下的动作只有前端那两条**：把 `StreamProperties` / `StreamStatePoint`
+改成 `components['schemas'][...]` 的 re-export（字段若有出入要逐字段核对）。
+⇒ ⇒ ⇒ 顺带把裸字段数降 2（后端那 3 条已不再裸）。
+
+**归属**：下一批（契约面统一收口时一并做 · 与 TODO-110 同族）。
+
+### TODO-274: `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段）🟡
+
+**来源**：2026-12-09 · **批 S2f**（TODO-272 的同族普查）实测撞到。
+
+**现状（实测）**：`CvCalculateRequest` 的字段里**只有** `Q_m3h`（液体实流量）
+⇒ ⇒ ⇒ **没有** `Q_Nm3h`（标况流量）等气体字段，而 `extra='forbid'`
+⇒ ⇒ ⇒ **传不进去** ⇒ ⇒ ⇒ 引擎看到的 `Q_Nm3h` **恒为 `0.0`**
+⇒ ⇒ ⇒ `_compute_Cv_gas` 的「所有参数必须正数」校验**必然触发**
+⇒ ⇒ ⇒ `GAS` 相态**恒 422**，**永远算不出结果**。
+
+**附带**：那条文案把**正值也列进**「必须正数」清单
+（`_compute_Cv_gas 所有参数必须正数：Q_Nm3h=0.0, P1_pa=100000.0, T1_k=300.0, …`）
+⇒ ⇒ ⇒ 用户看不出**到底哪个**参数不合格 ⇒ ⇒ ⇒ **文案也要一起改**
+（只列**不合格**的那些）。
+
+⚠️ **为什么本批不动**：要修就得**改契约**（加 `Q_Nm3h` / `M` / `Z` / `gamma` / `xT` /
+`dP_pa` 等气体字段 + 相态条件校验）⇒ ⇒ ⇒ **契约变更** ⇒ ⇒ ⇒ 滚 baseline +
+前端 `api.d.ts` + 手册 + **SPEC 侧要不要支持气体相态**的**产品语义裁决**
+⇒ ⇒ ⇒ **须先写计划 + 用户批准**。
+
+**归属**：**待裁决**（本条**只登记**，不动手）
+
+---
+

@@ -14,6 +14,7 @@
  */
 import { useEffect, useState } from 'react';
 import {
+  Alert,
   Button,
   Card,
   Col,
@@ -113,6 +114,10 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
   const [phase, setPhase] = useState<CvFluidPhase>('LIQUID');
 
   const [qM3h, setQM3h] = useState(10);
+  // ⚠️ **标况体积流量**（TODO-274 · 清理计划 §1.4）—— **GAS / TWO_PHASE 路径必填**
+  // ⇒ ⇒ ⇒ 此前前端**只发 `Q_m3h`** ⇒ ⇒ ⇒ 而气相公式吃的是 `Q_Nm3h`
+  // ⇒ ⇒ ⇒ ⇒ 后端放开气体相态后 ⇒ ⇒ ⇒ 前端必须补这个字段。
+  const [qNm3h, setQNm3h] = useState(1000);
   const [p1Pa, setP1Pa] = useState(600000);
   const [p2Pa, setP2Pa] = useState(400000);
   const [t1K, setT1K] = useState(293.15);
@@ -179,14 +184,31 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
       design_stage: 'BASIC',
       standard_profile_code: 'IEC_60534',
       fluid_phase: phase,
-      Q_m3h: qM3h,
+      // ⚠️ **两个流量各走各的相态**（TODO-274）⇒ ⇒ ⇒ 不该的那个**显式置 null**
+      // ⇒ ⇒ ⇒（缺省与显式 null 同形 ⇒ 后端都当「没给」）。
+      Q_m3h: phase === 'LIQUID' ? qM3h : null,
+      Q_Nm3h: phase === 'LIQUID' ? null : qNm3h,
       P1_pa: p1Pa,
       P2_pa: p2Pa,
       T1_k: t1K,
       source_stream_id: streamId,
-      ...(phase === 'LIQUID' || phase === 'TWO_PHASE'
+      // ⚠️ **TWO_PHASE 与 GAS 同分支**（后端 `cv_engine` 的分流：非 LIQUID ⇒ 气相）
+      // ⇒ ⇒ ⇒ 前端**必须**给气相字段 ⇒ ⇒ ⇒ 否则后端 422「缺少必填参数」。
+      ...(phase === 'LIQUID'
         ? { SG: sg, dP_bar: dpBar, Pv: pvPa, Pc: pcPa, FL: fl, FF: 0.96, xT: null }
-        : { M: m, Z: z, gamma, dP_pa: dpPa, xT, FL: null, FF: null }),
+        : {
+            SG: null,
+            dP_bar: null,
+            Pv: null,
+            Pc: null,
+            FL: null,
+            FF: null,
+            M: m,
+            Z: z,
+            gamma,
+            dP_pa: dpPa,
+            xT,
+          }),
     };
     try {
       const r = onCalculateProp ? onCalculateProp(req) : await cvApi.calculate(req);
@@ -255,12 +277,16 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                   options={PHASE_OPTIONS}
                 />
               </Form.Item>
-              <NumberField label="体积流量 Q（m³/h）" testId="cv-q" value={qM3h} step={1} min={0} onChange={setQM3h} />
+              {phase === 'LIQUID' ? (
+                <NumberField label="体积流量 Q（m³/h）" testId="cv-q" value={qM3h} step={1} min={0} onChange={setQM3h} />
+              ) : (
+                <NumberField label="标况体积流量 Q（N·m³/h）" testId="cv-q-nm3h" value={qNm3h} step={10} min={0} onChange={setQNm3h} />
+              )}
               <NumberField label="阀前绝压 P1（Pa）" testId="cv-p1" value={p1Pa} step={10000} min={0} onChange={setP1Pa} />
               <NumberField label="阀后绝压 P2（Pa）" testId="cv-p2" value={p2Pa} step={10000} min={0} onChange={setP2Pa} />
               <NumberField label="入口温度 T1（K）" testId="cv-t1" value={t1K} step={1} min={0} onChange={setT1K} />
 
-              {(phase === 'LIQUID' || phase === 'TWO_PHASE') && (
+              {phase === 'LIQUID' && (
                 <div data-testid="cv-liquid-fields">
                   <Typography.Title level={5} style={{ marginTop: 8 }}>
                     液相分支（LIQUID）
@@ -273,10 +299,10 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                 </div>
               )}
 
-              {phase === 'GAS' && (
+              {phase !== 'LIQUID' && (
                 <div data-testid="cv-gas-fields">
                   <Typography.Title level={5} style={{ marginTop: 8 }}>
-                    气相分支（GAS）
+                    气相分支（GAS{phase === 'TWO_PHASE' ? ' · TWO_PHASE 按气相近似' : ''}）
                   </Typography.Title>
                   <NumberField label="分子量 M（kg/kmol）" testId="cv-m" value={m} step={0.5} min={0} onChange={setM} />
                   <NumberField label="压缩因子 Z" testId="cv-z" value={z} step={0.01} min={0} onChange={setZ} />
@@ -360,6 +386,18 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                   记录 {result.tag_number} · {result.standard_profile_code} ·{' '}
                   {result.design_stage} · hash {result.record_hash}
                 </Typography.Paragraph>
+
+                {/* ⚠️ **近似说明**（TODO-274）—— TWO_PHASE 走的是**气相近似分支**
+                    ⇒ ⇒ ⇒ 不显示 ⇒ ⇒ ⇒ 用户会把近似值当精确值用（静默降级）。*/}
+                {result.approximation_note && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    style={{ marginTop: 8 }}
+                    data-testid="cv-approximation-note"
+                    message={result.approximation_note}
+                  />
+                )}
               </>
             ) : (
               !error && (

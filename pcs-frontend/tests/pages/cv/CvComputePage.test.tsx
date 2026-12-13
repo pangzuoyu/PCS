@@ -10,7 +10,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 
 import { CvComputePage } from '../../../src/pages/cv/CvComputePage';
-import type { CvCalculateResponse } from '../../../src/types/cv';
+import type { CvCalculateRequest, CvCalculateResponse } from '../../../src/types/cv';
 
 // mock streamApi（CvComputePage 无 streams 注入时自取）
 vi.mock('../../../src/api/stream', () => ({
@@ -46,14 +46,36 @@ const liquidResponse: CvCalculateResponse = {
   outlet_stream_id: 'os-1',
 };
 
+/**当前**打开**的那个下拉（antd 会把关掉的留在 DOM 里 ⇒ 不能取第一个）。*/
+function activeDropdown(): HTMLElement {
+  const dd = Array.from(document.querySelectorAll('.ant-select-dropdown')).find(
+    (d) => !d.className.includes('ant-select-dropdown-hidden'),
+  );
+  if (!dd) throw new Error('没有打开的下拉');
+  return dd as HTMLElement;
+}
+
 /**选物流 + 触发计算的小工具（antd Select mouseDown 模式，仿 Vessel 测试）。*/
 function selectStreamAndCalculate() {
   const selector = document.querySelector('.ant-select-selector') as HTMLElement;
   fireEvent.mouseDown(selector);
-  const dropdown = document.querySelector('.ant-select-dropdown') as HTMLElement;
+  const dropdown = activeDropdown();
   const option = within(dropdown).getByText('FEED-101').closest('.ant-select-item') as HTMLElement;
   fireEvent.click(option);
   fireEvent.click(screen.getByTestId('cv-calculate'));
+}
+
+/**切相态（antd Select mouseDown 模式）。*/
+async function selectPhase(label: string) {
+  const phaseSelector = screen
+    .getByTestId('cv-phase-select')
+    .closest('.ant-select')?.querySelector('.ant-select-selector') as HTMLElement;
+  fireEvent.mouseDown(phaseSelector);
+  await waitFor(() => {
+    expect(document.querySelector('.ant-select-dropdown')).toBeTruthy();
+  });
+  const dropdown = activeDropdown();
+  fireEvent.click(within(dropdown).getByText(label).closest('.ant-select-item') as HTMLElement);
 }
 
 // ⚠️ **项目作用域**（批 A3 · T1-c）—— 页面现在**真值**取项目/工作区 id
@@ -85,19 +107,55 @@ describe('CvComputePage — 渲染 (P6-5 前端补课)', () => {
   it('phase 切换 GAS → 气相字段替换液相字段', async () => {
     render(<CvComputePage streams={streams} />);
     // phase Select 是页面第二个 Select（第一个是物流）；用 testId 定位后 mouseDown
-    const phaseSelector = screen
-      .getByTestId('cv-phase-select')
-      .closest('.ant-select')?.querySelector('.ant-select-selector') as HTMLElement;
-    fireEvent.mouseDown(phaseSelector);
-    await waitFor(() => {
-      expect(document.querySelector('.ant-select-dropdown')).toBeTruthy();
-    });
-    const dropdown = document.querySelector('.ant-select-dropdown') as HTMLElement;
-    fireEvent.click(within(dropdown).getByText('气体 GAS').closest('.ant-select-item') as HTMLElement);
+    await selectPhase('气体 GAS');
     expect(screen.getByTestId('cv-gas-fields')).toBeTruthy();
     expect(screen.getByTestId('cv-m')).toBeTruthy();
     expect(screen.getByTestId('cv-xt')).toBeTruthy();
     expect(screen.queryByTestId('cv-liquid-fields')).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// TODO-274 · 清理计划 §1.4 —— **气体相态经 API 可用**
+// ---------------------------------------------------------------------------
+
+describe('CvComputePage — 气体相态载荷（TODO-274）', () => {
+  it('GAS 路径 → 请求带 Q_Nm3h（标况流量）且 **不带** Q_m3h', async () => {
+    const spy = vi.fn((_req: CvCalculateRequest) => liquidResponse);
+    render(<CvComputePage streams={streams} onCalculate={spy} />);
+    await selectPhase('气体 GAS');
+    selectStreamAndCalculate();
+    const req = spy.mock.calls[0][0];
+    expect(req.Q_Nm3h).toBeGreaterThan(0);
+    expect(req.Q_m3h).toBeNull();
+  });
+
+  it('LIQUID 路径 → 请求带 Q_m3h 且 **不带** Q_Nm3h', () => {
+    const spy = vi.fn((_req: CvCalculateRequest) => liquidResponse);
+    render(<CvComputePage streams={streams} onCalculate={spy} />);
+    selectStreamAndCalculate();
+    const req = spy.mock.calls[0][0];
+    expect(req.Q_m3h).toBeGreaterThan(0);
+    expect(req.Q_Nm3h).toBeNull();
+  });
+
+  it('TWO_PHASE → 走**气相**字段（后端同一分支）', async () => {
+    render(<CvComputePage streams={streams} />);
+    await selectPhase('两相流 TWO_PHASE');
+    expect(screen.getByTestId('cv-gas-fields')).toBeTruthy();
+    expect(screen.queryByTestId('cv-liquid-fields')).toBeNull();
+  });
+
+  it('TWO_PHASE → 结果区显示「近似值」说明', async () => {
+    const twoPhaseResponse: CvCalculateResponse = {
+      ...liquidResponse,
+      fluid_phase: 'TWO_PHASE',
+      approximation_note: '两相流（TWO_PHASE）当前按**气相近似分支**计算 ⇒ 结果为**近似值**',
+    };
+    render(<CvComputePage streams={streams} onCalculate={() => twoPhaseResponse} />);
+    await selectPhase('两相流 TWO_PHASE');
+    selectStreamAndCalculate();
+    expect(screen.getByTestId('cv-approximation-note').textContent).toContain('近似值');
   });
 });
 

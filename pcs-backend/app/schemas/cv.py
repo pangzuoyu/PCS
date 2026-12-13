@@ -57,8 +57,17 @@ class CvCalculateRequest(BaseModel):
         ..., description="流体相态：LIQUID 液体 / GAS 气体 / TWO_PHASE 两相流"
     )
 
-    # 工况（10 字段，必填核心三项 + 工况扩展）
-    Q_m3h: float = Field(..., description="体积流量 m³/h（LIQUID 路径用 SI 实流量）")
+    # 工况（必填核心三项 + 工况扩展）
+    # ⚠️ **TODO-274（清理计划 §1.4 · D8-A）**：`Q_m3h` 由**必填**改「**LIQUID 路径必填**」
+    # ⇒ ⇒ ⇒ 契约层**不能**再把它列进 `required`（否则气体请求被一个它根本不用的量卡住）
+    # ⇒ ⇒ ⇒ 缺省时的判定见 `app/services/cv/cv_phase_rules.py`（按相态聚合缺哪几个）。
+    Q_m3h: float | None = Field(
+        None, description="体积流量 m³/h（**LIQUID 路径必填**；GAS 路径用 Q_Nm3h）"
+    )
+    Q_Nm3h: float | None = Field(
+        None,
+        description="标况体积流量 Nm³/h（**GAS / TWO_PHASE 路径必填**；LIQUID 路径不用）",
+    )
     P1_pa: float = Field(..., description="阀前绝压 Pa")
     P2_pa: float = Field(..., description="阀后绝压 Pa")
     T1_k: float = Field(..., description="入口温度 K")
@@ -123,6 +132,17 @@ class CvCalculateResponse(BaseModel):
     masonelian_model: str | None = Field(
         None,
         description="Masonelian fl 模型口径：MASONELIAN_1973（默认）/ CHAPMAN_JANS / TONG",
+    )
+    # ⚠️ **TODO-274（清理计划 §1.4 · D8-A · 人裁点默认口径①）**
+    # ⇒ `TWO_PHASE` 走的是**同一条气相分支**（`cv_engine.py`「TwoPhase 详细法留 P6+」）
+    # ⇒ ⇒ ⇒ 放开 GAS 会**顺带放出两相流的近似结果** ⇒ ⇒ ⇒ 必须在响应里**标注**，
+    #      否则用户会把近似值当精确值用（**静默降级**）。
+    approximation_note: str | None = Field(
+        None,
+        description=(
+            "近似说明（仅 TWO_PHASE 非空）：当前按气相近似分支计算 ⇒ 结果为近似值；"
+            "两相流详细法待 P6+"
+        ),
     )
     standard_profile_code: str = Field(
         ...,

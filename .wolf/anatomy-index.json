@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-12T14:54:13.629Z",
-    "fileCount": 1939,
+    "lastScanned": "2026-12-13T01:32:57.527Z",
+    "fileCount": 1945,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "c0ab8685cb84aac58a43f482e59d2ee491d93e69030c6fc2e7c19383d33e4252",
-    "storeUpdatedAt": "2026-12-12T14:54:13.644Z",
-    "rootHash": "0e66a26adc4145d7"
+    "renderedHash": "cc130121dfab57385b9cd21b01caef2911806d08d76d7fb8d99c4839db779c3d",
+    "storeUpdatedAt": "2026-12-13T01:32:57.543Z",
+    "rootHash": "c49dad078bfa1913"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -1752,11 +1752,11 @@
     },
     "docs/PCS-UI-SPEC.md": {
       "description": "",
-      "tokens": 24547,
-      "hash": "cf5e1ce2d03a1f99",
-      "size": 165775,
-      "mtimeMs": 1797037684286.459,
-      "updatedAt": "2026-12-12T01:08:04.341Z",
+      "tokens": 25135,
+      "hash": "a313fcc42b3cafbb",
+      "size": 169610,
+      "mtimeMs": 1797125211640.74,
+      "updatedAt": "2026-12-13T01:26:51.695Z",
       "source": "hook"
     },
     "docs/superpowers/plans/2026-08-29-p0-skeleton-schema.md": {
@@ -13878,11 +13878,11 @@
     },
     "pcs-frontend/src/mocks/handlers.ts": {
       "description": "MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16）",
-      "tokens": 22406,
-      "hash": "2082fe75f4ded228",
-      "size": 88607,
-      "mtimeMs": 1796900756797.3162,
-      "updatedAt": "2026-12-10T11:05:56.853Z",
+      "tokens": 22885,
+      "hash": "bbd1244566ea8c1e",
+      "size": 90730,
+      "mtimeMs": 1797125105458.2144,
+      "updatedAt": "2026-12-13T01:25:05.514Z",
       "source": "hook",
       "symbols": [
         {
@@ -13897,7 +13897,7 @@
           "kind": "fn",
           "startLine": 148,
           "endLine": 279,
-          "tokens": 1263
+          "tokens": 1262
         },
         {
           "name": "buildReviewLog",
@@ -13917,28 +13917,28 @@
           "name": "buildCoolTowerResult",
           "kind": "fn",
           "startLine": 373,
-          "endLine": 1068,
-          "tokens": 8606
+          "endLine": 1113,
+          "tokens": 9085
         },
         {
           "name": "buildNotificationList",
           "kind": "fn",
-          "startLine": 1069,
-          "endLine": 1076,
+          "startLine": 1114,
+          "endLine": 1121,
           "tokens": 64
         },
         {
           "name": "buildTodoList",
           "kind": "fn",
-          "startLine": 1077,
-          "endLine": 1086,
+          "startLine": 1122,
+          "endLine": 1131,
           "tokens": 77
         },
         {
           "name": "buildBatchSubmitResponse",
           "kind": "fn",
-          "startLine": 1087,
-          "endLine": 1874,
+          "startLine": 1132,
+          "endLine": 1919,
           "tokens": 9944
         }
       ]
@@ -15293,222 +15293,222 @@
     },
     "pcs-backend/app/api/v1/streams.py": {
       "description": "P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。",
-      "tokens": 9180,
-      "hash": "a1d2723a02d8e37b",
-      "size": 37357,
-      "mtimeMs": 1797085274508.4873,
-      "updatedAt": "2026-12-12T14:21:14.560Z",
+      "tokens": 9598,
+      "hash": "41791e32b3a3fd7d",
+      "size": 39560,
+      "mtimeMs": 1797123288325.3018,
+      "updatedAt": "2026-12-13T00:54:48.379Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ValidateStreamResponse",
           "kind": "class",
-          "startLine": 77,
-          "endLine": 101,
+          "startLine": 79,
+          "endLine": 103,
           "tokens": 206
         },
         {
           "name": "_conflict_to_dict",
           "kind": "fn",
-          "startLine": 102,
-          "endLine": 118,
+          "startLine": 104,
+          "endLine": 120,
           "tokens": 144
         },
         {
           "name": "CreateStreamRequest",
           "kind": "class",
-          "startLine": 119,
-          "endLine": 136,
-          "tokens": 162
+          "startLine": 121,
+          "endLine": 141,
+          "tokens": 210
         },
         {
           "name": "UpdateStreamRequest",
           "kind": "class",
-          "startLine": 137,
-          "endLine": 142,
+          "startLine": 142,
+          "endLine": 147,
           "tokens": 44
         },
         {
           "name": "TransitionRequest",
           "kind": "class",
-          "startLine": 143,
-          "endLine": 155,
+          "startLine": 148,
+          "endLine": 160,
           "tokens": 100
         },
         {
           "name": "_load_project",
           "kind": "fn",
-          "startLine": 156,
-          "endLine": 173,
+          "startLine": 161,
+          "endLine": 178,
           "tokens": 156
         },
         {
           "name": "_to_response_dict",
           "kind": "fn",
-          "startLine": 174,
-          "endLine": 231,
+          "startLine": 179,
+          "endLine": 236,
           "tokens": 574
         },
         {
           "name": "_load_stream_guarded",
           "kind": "fn",
-          "startLine": 232,
-          "endLine": 269,
+          "startLine": 237,
+          "endLine": 274,
           "tokens": 310
+        },
+        {
+          "name": "_guard_state_point_dep",
+          "kind": "fn",
+          "startLine": 275,
+          "endLine": 302,
+          "tokens": 278
         },
         {
           "name": "_load_state_point_guarded",
           "kind": "fn",
-          "startLine": 270,
-          "endLine": 306,
+          "startLine": 303,
+          "endLine": 339,
           "tokens": 317
         },
         {
           "name": "create_stream",
           "kind": "fn",
-          "startLine": 307,
-          "endLine": 349,
-          "tokens": 446
+          "startLine": 340,
+          "endLine": 382,
+          "tokens": 449
         },
         {
           "name": "validate_stream",
           "kind": "fn",
-          "startLine": 350,
-          "endLine": 400,
-          "tokens": 556
+          "startLine": 383,
+          "endLine": 433,
+          "tokens": 560
         },
         {
           "name": "list_project_streams",
           "kind": "fn",
-          "startLine": 401,
-          "endLine": 442,
+          "startLine": 434,
+          "endLine": 475,
           "tokens": 482
         },
         {
           "name": "get_stream",
           "kind": "fn",
-          "startLine": 443,
-          "endLine": 454,
+          "startLine": 476,
+          "endLine": 487,
           "tokens": 124
         },
         {
           "name": "update_stream",
           "kind": "fn",
-          "startLine": 455,
-          "endLine": 481,
+          "startLine": 488,
+          "endLine": 514,
           "tokens": 285
         },
         {
           "name": "delete_stream",
           "kind": "fn",
-          "startLine": 482,
-          "endLine": 502,
+          "startLine": 515,
+          "endLine": 535,
           "tokens": 202
         },
         {
           "name": "_state_point_to_response",
           "kind": "fn",
-          "startLine": 503,
-          "endLine": 518,
+          "startLine": 536,
+          "endLine": 551,
           "tokens": 165
         },
         {
           "name": "create_state_point",
           "kind": "fn",
-          "startLine": 519,
-          "endLine": 546,
-          "tokens": 293
+          "startLine": 552,
+          "endLine": 583,
+          "tokens": 364
         },
         {
           "name": "list_state_points",
           "kind": "fn",
-          "startLine": 547,
-          "endLine": 566,
+          "startLine": 584,
+          "endLine": 603,
           "tokens": 200
         },
         {
           "name": "get_state_point",
           "kind": "fn",
-          "startLine": 567,
-          "endLine": 583,
+          "startLine": 604,
+          "endLine": 620,
           "tokens": 172
         },
         {
           "name": "update_state_point",
           "kind": "fn",
-          "startLine": 584,
-          "endLine": 608,
+          "startLine": 621,
+          "endLine": 645,
           "tokens": 285
         },
         {
           "name": "delete_state_point",
           "kind": "fn",
-          "startLine": 609,
-          "endLine": 631,
+          "startLine": 646,
+          "endLine": 668,
           "tokens": 224
         },
         {
           "name": "_transition_endpoint",
           "kind": "fn",
-          "startLine": 632,
-          "endLine": 695,
+          "startLine": 669,
+          "endLine": 732,
           "tokens": 532
         },
         {
           "name": "submit_stream",
           "kind": "fn",
-          "startLine": 696,
-          "endLine": 724,
+          "startLine": 733,
+          "endLine": 761,
           "tokens": 255
         },
         {
           "name": "_composition_gate",
           "kind": "fn",
-          "startLine": 725,
-          "endLine": 749,
+          "startLine": 762,
+          "endLine": 786,
           "tokens": 223
         },
         {
           "name": "approve_stream",
           "kind": "fn",
-          "startLine": 750,
-          "endLine": 765,
+          "startLine": 787,
+          "endLine": 802,
           "tokens": 152
         },
         {
           "name": "reject_stream",
           "kind": "fn",
-          "startLine": 766,
-          "endLine": 783,
+          "startLine": 803,
+          "endLine": 820,
           "tokens": 163
         },
         {
           "name": "initiate_change_stream",
           "kind": "fn",
-          "startLine": 784,
-          "endLine": 801,
+          "startLine": 821,
+          "endLine": 838,
           "tokens": 161
         },
         {
           "name": "pass_change_stream",
           "kind": "fn",
-          "startLine": 802,
-          "endLine": 818,
+          "startLine": 839,
+          "endLine": 855,
           "tokens": 163
         },
         {
           "name": "mark_stale_stream",
           "kind": "fn",
-          "startLine": 819,
-          "endLine": 839,
-          "tokens": 204
-        },
-        {
-          "name": "EstimatePropertiesRequest",
-          "kind": "class",
-          "startLine": 840,
-          "endLine": 940,
-          "tokens": 1018
+          "startLine": 856,
+          "endLine": 977,
+          "tokens": 1222
         }
       ]
     },
@@ -42163,11 +42163,11 @@
     },
     "pcs-frontend/src/api/stream.ts": {
       "description": "SIM 物流 API 客户端（P9B-3 · T6/T7/T8 扩展）。",
-      "tokens": 2454,
-      "hash": "e78e6b23d8d7de0b",
-      "size": 11007,
-      "mtimeMs": 1794362570533.9856,
-      "updatedAt": "2026-11-11T02:02:50.583Z",
+      "tokens": 2339,
+      "hash": "497a6433366351ab",
+      "size": 10745,
+      "mtimeMs": 1797125577473.0645,
+      "updatedAt": "2026-12-13T01:32:57.527Z",
       "source": "hook",
       "symbols": [
         {
@@ -42181,29 +42181,8 @@
           "name": "StreamListItem",
           "kind": "section",
           "startLine": 68,
-          "endLine": 108,
-          "tokens": 302
-        },
-        {
-          "name": "StatePointPayload",
-          "kind": "section",
-          "startLine": 109,
-          "endLine": 124,
-          "tokens": 138
-        },
-        {
-          "name": "StreamProperties",
-          "kind": "section",
-          "startLine": 125,
-          "endLine": 133,
-          "tokens": 54
-        },
-        {
-          "name": "StreamStatePoint",
-          "kind": "section",
-          "startLine": 134,
-          "endLine": 267,
-          "tokens": 1344
+          "endLine": 248,
+          "tokens": 1723
         }
       ]
     },
@@ -42344,32 +42323,32 @@
     },
     "pcs-frontend/src/pages/sim/tabs/StreamPropertiesTab.tsx": {
       "description": "物流详情 —— 「物性」Tab（SPEC §7.7.2 · P9B-3 · T8）。",
-      "tokens": 904,
-      "hash": "e8c964cef3b128c0",
-      "size": 3436,
-      "mtimeMs": 1793641319616.019,
-      "updatedAt": "2026-11-02T17:41:59.659Z",
+      "tokens": 944,
+      "hash": "d1e5f30821483785",
+      "size": 3666,
+      "mtimeMs": 1797124001952.1396,
+      "updatedAt": "2026-12-13T01:06:42.010Z",
       "source": "hook",
       "symbols": [
         {
           "name": "isRecord",
           "kind": "fn",
-          "startLine": 24,
-          "endLine": 27,
+          "startLine": 28,
+          "endLine": 31,
           "tokens": 44
         },
         {
           "name": "renderValue",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 33,
+          "startLine": 32,
+          "endLine": 37,
           "tokens": 56
         },
         {
           "name": "StreamPropertiesTab",
           "kind": "fn",
-          "startLine": 34,
-          "endLine": 104,
+          "startLine": 38,
+          "endLine": 108,
           "tokens": 586
         }
       ]
@@ -49772,11 +49751,11 @@
     },
     "pcs-backend/scripts/audit_list_endpoints.py": {
       "description": "**守卫覆盖审计**的端点枚举（P10-F · F3）。",
-      "tokens": 9538,
-      "hash": "81127cf6b6463567",
-      "size": 43261,
-      "mtimeMs": 1796906642871.1196,
-      "updatedAt": "2026-12-10T12:44:02.930Z",
+      "tokens": 10480,
+      "hash": "46c5316c2e300b61",
+      "size": 47418,
+      "mtimeMs": 1797124653748.1233,
+      "updatedAt": "2026-12-13T01:17:33.802Z",
       "source": "hook",
       "symbols": [
         {
@@ -49864,126 +49843,133 @@
           "tokens": 158
         },
         {
-          "name": "_local_func_map",
+          "name": "_dependency_targets",
           "kind": "fn",
           "startLine": 432,
-          "endLine": 440,
+          "endLine": 485,
+          "tokens": 567
+        },
+        {
+          "name": "_local_func_map",
+          "kind": "fn",
+          "startLine": 486,
+          "endLine": 494,
           "tokens": 73
         },
         {
           "name": "_conditional_guard_calls",
           "kind": "fn",
-          "startLine": 441,
-          "endLine": 482,
+          "startLine": 495,
+          "endLine": 536,
           "tokens": 408
         },
         {
           "name": "_unconditional_guard_calls",
           "kind": "fn",
-          "startLine": 483,
-          "endLine": 509,
+          "startLine": 537,
+          "endLine": 563,
           "tokens": 271
         },
         {
           "name": "_self_calls",
           "kind": "fn",
-          "startLine": 510,
-          "endLine": 522,
+          "startLine": 564,
+          "endLine": 576,
           "tokens": 134
         },
         {
           "name": "_resolve_guards_in",
           "kind": "fn",
-          "startLine": 523,
-          "endLine": 554,
+          "startLine": 577,
+          "endLine": 608,
           "tokens": 329
         },
         {
           "name": "_resolve_local_guards",
           "kind": "fn",
-          "startLine": 555,
-          "endLine": 580,
+          "startLine": 609,
+          "endLine": 634,
           "tokens": 235
         },
         {
           "name": "_class_method_map",
           "kind": "fn",
-          "startLine": 581,
-          "endLine": 600,
+          "startLine": 635,
+          "endLine": 654,
           "tokens": 192
         },
         {
           "name": "_instance_method_calls",
           "kind": "fn",
-          "startLine": 601,
-          "endLine": 631,
+          "startLine": 655,
+          "endLine": 685,
           "tokens": 342
         },
         {
           "name": "_called_names",
           "kind": "fn",
-          "startLine": 632,
-          "endLine": 647,
+          "startLine": 686,
+          "endLine": 701,
           "tokens": 122
         },
         {
           "name": "_imported_helpers",
           "kind": "fn",
-          "startLine": 648,
-          "endLine": 688,
+          "startLine": 702,
+          "endLine": 742,
           "tokens": 482
         },
         {
           "name": "_svc_module_tree",
           "kind": "fn",
-          "startLine": 689,
-          "endLine": 701,
+          "startLine": 743,
+          "endLine": 755,
           "tokens": 140
         },
         {
           "name": "_module_index",
           "kind": "fn",
-          "startLine": 702,
-          "endLine": 709,
+          "startLine": 756,
+          "endLine": 763,
           "tokens": 80
         },
         {
           "name": "required_roles",
           "kind": "fn",
-          "startLine": 710,
-          "endLine": 728,
-          "tokens": 199
+          "startLine": 764,
+          "endLine": 797,
+          "tokens": 334
         },
         {
           "name": "enumerate_endpoints",
           "kind": "fn",
-          "startLine": 729,
-          "endLine": 851,
-          "tokens": 1645
+          "startLine": 798,
+          "endLine": 936,
+          "tokens": 1884
         },
         {
           "name": "_counts",
           "kind": "fn",
-          "startLine": 852,
-          "endLine": 864,
+          "startLine": 937,
+          "endLine": 949,
           "tokens": 109
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 865,
-          "endLine": 905,
+          "startLine": 950,
+          "endLine": 990,
           "tokens": 395
         }
       ]
     },
     "pcs-backend/tests/scripts/test_audit_list_endpoints.py": {
       "description": "守卫覆盖审计的端点枚举脚本（P10-F · F3）的守卫。",
-      "tokens": 7550,
-      "hash": "f7fc440fd4c2ac64",
-      "size": 34157,
-      "mtimeMs": 1796818465139.8774,
-      "updatedAt": "2026-12-09T12:14:25.197Z",
+      "tokens": 9797,
+      "hash": "57be9b5927239dd5",
+      "size": 44490,
+      "mtimeMs": 1797124958695.8572,
+      "updatedAt": "2026-12-13T01:22:38.750Z",
       "source": "hook",
       "symbols": [
         {
@@ -50193,8 +50179,8 @@
           "name": "_inner",
           "kind": "fn",
           "startLine": 343,
-          "endLine": 831,
-          "tokens": 4517
+          "endLine": 1077,
+          "tokens": 6764
         }
       ]
     },
@@ -67945,11 +67931,11 @@
     },
     "pcs-backend/app/services/cv/cv_engine.py": {
       "description": "cv_engine IEC 60534-2-1 控制阀 Cv 计算核心（P6-1 Task 8）。",
-      "tokens": 6512,
-      "hash": "7f0e7fe34bbc88ba",
-      "size": 28158,
-      "mtimeMs": 1796784620107.5793,
-      "updatedAt": "2026-12-09T02:50:20.159Z",
+      "tokens": 6624,
+      "hash": "245b090a6b4ad1ef",
+      "size": 28760,
+      "mtimeMs": 1797122977002.7485,
+      "updatedAt": "2026-12-13T00:49:37.057Z",
       "source": "hook",
       "symbols": [
         {
@@ -67963,61 +67949,61 @@
           "name": "_compute_Cv_liquid",
           "kind": "fn",
           "startLine": 111,
-          "endLine": 204,
-          "tokens": 809
+          "endLine": 212,
+          "tokens": 878
         },
         {
           "name": "_compute_Cv_gas",
           "kind": "fn",
-          "startLine": 205,
-          "endLine": 299,
-          "tokens": 763
+          "startLine": 213,
+          "endLine": 311,
+          "tokens": 806
         },
         {
           "name": "_compute_noise_sil",
           "kind": "fn",
-          "startLine": 300,
-          "endLine": 335,
+          "startLine": 312,
+          "endLine": 347,
           "tokens": 298
         },
         {
           "name": "_water_saturation_pressure_kpa",
           "kind": "fn",
-          "startLine": 336,
-          "endLine": 372,
+          "startLine": 348,
+          "endLine": 384,
           "tokens": 295
         },
         {
           "name": "_validate_flash_consistency",
           "kind": "fn",
-          "startLine": 373,
-          "endLine": 425,
+          "startLine": 385,
+          "endLine": 437,
           "tokens": 429
         },
         {
           "name": "CvEngine",
           "kind": "class",
-          "startLine": 426,
-          "endLine": 671,
+          "startLine": 438,
+          "endLine": 683,
           "tokens": 2917
         }
       ]
     },
     "pcs-backend/app/api/v1/cv.py": {
       "description": "P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。",
-      "tokens": 1235,
-      "hash": "1e891b236a23f897",
-      "size": 4871,
-      "mtimeMs": 1796784628005.5273,
-      "updatedAt": "2026-12-09T02:50:28.063Z",
+      "tokens": 1535,
+      "hash": "4581cc720e9547f8",
+      "size": 6377,
+      "mtimeMs": 1797122962907.8706,
+      "updatedAt": "2026-12-13T00:49:22.960Z",
       "source": "hook",
       "symbols": [
         {
           "name": "cv_calculate",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 118,
-          "tokens": 818
+          "startLine": 48,
+          "endLine": 145,
+          "tokens": 1100
         }
       ]
     },
@@ -70412,68 +70398,68 @@
     },
     "pcs-frontend/src/pages/cv/CvComputePage.tsx": {
       "description": "CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。",
-      "tokens": 3741,
-      "hash": "35e84bd52d78922a",
-      "size": 14185,
-      "mtimeMs": 1797036497657.0786,
-      "updatedAt": "2026-12-12T00:48:17.712Z",
+      "tokens": 4138,
+      "hash": "2e85ad0a522d7a4b",
+      "size": 16016,
+      "mtimeMs": 1797125082454.3162,
+      "updatedAt": "2026-12-13T01:24:42.507Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 41,
-          "endLine": 44,
+          "startLine": 42,
+          "endLine": 45,
           "tokens": 20
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 45,
-          "endLine": 53,
+          "startLine": 46,
+          "endLine": 54,
           "tokens": 96
         },
         {
           "name": "coerceNum",
           "kind": "fn",
-          "startLine": 54,
-          "endLine": 58,
+          "startLine": 55,
+          "endLine": 59,
           "tokens": 49
         },
         {
           "name": "StreamLite",
           "kind": "section",
-          "startLine": 59,
-          "endLine": 63,
+          "startLine": 60,
+          "endLine": 64,
           "tokens": 20
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 64,
-          "endLine": 76,
+          "startLine": 65,
+          "endLine": 77,
           "tokens": 111
         },
         {
           "name": "NumberField",
           "kind": "fn",
-          "startLine": 77,
-          "endLine": 105,
+          "startLine": 78,
+          "endLine": 106,
           "tokens": 146
         },
         {
           "name": "BoolTag",
           "kind": "fn",
-          "startLine": 106,
-          "endLine": 109,
+          "startLine": 107,
+          "endLine": 110,
           "tokens": 46
         },
         {
           "name": "CvComputePage",
           "kind": "fn",
-          "startLine": 110,
-          "endLine": 379,
-          "tokens": 2909
+          "startLine": 111,
+          "endLine": 417,
+          "tokens": 3303
         }
       ]
     },
@@ -72560,6 +72546,245 @@
       "size": 6291,
       "mtimeMs": 1797087253578.621,
       "updatedAt": "2026-12-12T14:54:13.628Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_cv_gas_phase.py": {
+      "description": "Cv 计算的**气体相态**路径（TODO-274 · 清理计划 §1.4 · D8-A）。",
+      "tokens": 1940,
+      "hash": "5105a1ef6b5650fc",
+      "size": 8154,
+      "mtimeMs": 1797087951331.7417,
+      "updatedAt": "2026-12-12T15:05:51.381Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "source_stream",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 53,
+          "tokens": 133
+        },
+        {
+          "name": "_auth_headers",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 62,
+          "tokens": 75
+        },
+        {
+          "name": "_gas_body",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 94,
+          "tokens": 240
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 111,
+          "tokens": 156
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 128,
+          "tokens": 176
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 153,
+          "tokens": 250
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 178,
+          "tokens": 247
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 179,
+          "endLine": 204,
+          "tokens": 253
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 205,
+          "endLine": 215,
+          "tokens": 150
+        }
+      ]
+    },
+    "pcs-backend/app/schemas/cv.py": {
+      "description": "调节阀 Cv 计算 Pydantic schema（P6-1 Task 10 / SPEC §3.2.1 / P6-1.5 C-07）。",
+      "tokens": 1751,
+      "hash": "89923c1e09d88136",
+      "size": 7973,
+      "mtimeMs": 1797122941581.0574,
+      "updatedAt": "2026-12-13T00:49:01.641Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CvCalculateRequest",
+          "kind": "class",
+          "startLine": 27,
+          "endLine": 98,
+          "tokens": 791
+        },
+        {
+          "name": "CvCalculateResponse",
+          "kind": "class",
+          "startLine": 99,
+          "endLine": 157,
+          "tokens": 739
+        }
+      ]
+    },
+    "pcs-backend/app/services/cv/cv_phase_rules.py": {
+      "description": "Cv 计算的**按相态必填参数**规则（TODO-274 · 清理计划 §1.4 · D8-A）。",
+      "tokens": 582,
+      "hash": "eb246afc25d3c7fa",
+      "size": 3027,
+      "mtimeMs": 1797122950342.9802,
+      "updatedAt": "2026-12-13T00:49:10.390Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "missing_phase_params",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 65,
+          "tokens": 180
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_stream_payload_named_models.py": {
+      "description": "物流写入载荷的**具名模型**（TODO-110 · 清理计划 §1.4）。",
+      "tokens": 1698,
+      "hash": "92aed9dde79215fc",
+      "size": 6742,
+      "mtimeMs": 1797123105090.6897,
+      "updatedAt": "2026-12-13T00:51:45.143Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_ref_of",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 46,
+          "tokens": 122
+        },
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 71,
+          "tokens": 191
+        },
+        {
+          "name": "designer_headers",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 76,
+          "tokens": 48
+        },
+        {
+          "name": "_stream_payload",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 91,
+          "tokens": 95
+        },
+        {
+          "name": "_state_point_payload",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 112,
+          "tokens": 157
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 124,
+          "tokens": 154
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 140,
+          "tokens": 195
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 141,
+          "endLine": 153,
+          "tokens": 118
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 174,
+          "tokens": 190
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 175,
+          "endLine": 191,
+          "tokens": 175
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/cv/CvComputePage.test.tsx": {
+      "description": "CvComputePage 测试（P6-5 前端补课 / 3 计算页之三）。",
+      "tokens": 2094,
+      "hash": "b774b3c9ceb95077",
+      "size": 8112,
+      "mtimeMs": 1797125045441.4792,
+      "updatedAt": "2026-12-13T01:24:05.492Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "activeDropdown",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 58,
+          "tokens": 92
+        },
+        {
+          "name": "selectStreamAndCalculate",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 68,
+          "tokens": 118
+        },
+        {
+          "name": "selectPhase",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 206,
+          "tokens": 1491
+        }
+      ]
+    },
+    "docs/PCS-NOTE-SPEC-cv-气体相态-2026-12-13.md": {
+      "description": "PCS-NOTE — `cv/calculate` **支持气体相态**的 **SPEC 修订登记**（2026-12-13 · 清理计划 §1.4）",
+      "tokens": 818,
+      "hash": "c20f97218a404d4d",
+      "size": 5217,
+      "mtimeMs": 1797125158774.977,
+      "updatedAt": "2026-12-13T01:25:58.822Z",
       "source": "hook"
     }
   }

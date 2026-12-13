@@ -6611,3 +6611,45 @@
 | 22:51 | Edited TODOS.md | inline fix | ~33 |
 | 22:54 | Edited docs/PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md | 3→6 lines | ~75 |
 | 22:54 | Edited docs/PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md | 3→4 lines | ~47 |
+| 23:05 | Created pcs-backend/tests/api/v1/test_cv_gas_phase.py | — | ~1940 |
+| 08:48 | Edited pcs-backend/app/schemas/cv.py | expanded (+9 lines) | ~147 |
+| 08:49 | Edited pcs-backend/app/schemas/cv.py | expanded (+11 lines) | ~155 |
+| 08:49 | Created pcs-backend/app/services/cv/cv_phase_rules.py | — | ~582 |
+| 08:49 | Edited pcs-backend/app/api/v1/cv.py | added 1 import(s) | ~52 |
+| 08:49 | Edited pcs-backend/app/api/v1/cv.py | expanded (+16 lines) | ~212 |
+| 08:49 | Edited pcs-backend/app/api/v1/cv.py | 5→5 lines | ~47 |
+| 08:49 | Edited pcs-backend/app/api/v1/cv.py | expanded (+10 lines) | ~129 |
+| 08:49 | Edited pcs-backend/app/services/cv/cv_engine.py | expanded (+10 lines) | ~129 |
+| 08:49 | Edited pcs-backend/app/services/cv/cv_engine.py | 16→14 lines | ~123 |
+| 08:49 | Edited pcs-backend/app/services/cv/cv_engine.py | 16→20 lines | ~153 |
+| 08:51 | Created pcs-backend/tests/api/v1/test_stream_payload_named_models.py | — | ~1698 |
+| 08:52 | Edited pcs-backend/app/api/v1/streams.py | 11→13 lines | ~79 |
+| 08:52 | Edited pcs-backend/app/api/v1/streams.py | 3→6 lines | ~83 |
+| 08:52 | Edited pcs-backend/app/api/v1/streams.py | modified create_state_point() | ~188 |
+| 08:54 | Edited pcs-backend/app/api/v1/streams.py | modified _guard_state_point_dep() | ~284 |
+| 08:54 | Edited pcs-backend/app/api/v1/streams.py | modified create_state_point() | ~194 |
+| 09:06 | Edited pcs-frontend/src/api/stream.ts | added nullish coalescing | ~170 |
+| 09:06 | Edited pcs-frontend/src/pages/sim/tabs/StreamPropertiesTab.tsx | 7→11 lines | ~112 |
+| 09:17 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified _dependency_targets() | ~428 |
+| 09:17 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified _dependency_targets() | ~231 |
+| 09:17 | Edited pcs-backend/scripts/audit_list_endpoints.py | 2→3 lines | ~64 |
+| 09:17 | Edited pcs-backend/scripts/audit_list_endpoints.py | 2→3 lines | ~46 |
+| 09:17 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified required_roles() | ~334 |
+| 09:17 | Edited pcs-backend/scripts/audit_list_endpoints.py | inline fix | ~19 |
+| 09:17 | Edited pcs-backend/scripts/audit_list_endpoints.py | modified list() | ~251 |
+| 09:22 | Edited pcs-backend/tests/scripts/test_audit_list_endpoints.py | modified test_dependency_guards_are_discovered() | ~459 |
+| 09:23 | Edited pcs-frontend/tests/pages/cv/CvComputePage.test.tsx | added optional chaining | ~295 |
+| 09:23 | Edited pcs-frontend/tests/pages/cv/CvComputePage.test.tsx | CSS: twoPhaseResponse, fluid_phase, approximation_note | ~642 |
+| 09:24 | Edited pcs-frontend/tests/pages/cv/CvComputePage.test.tsx | added 1 condition(s) | ~358 |
+| 09:24 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 2→6 lines | ~83 |
+| 09:24 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | CSS: qM3h, Q_Nm3h, null | ~233 |
+| 09:24 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 30→34 lines | ~710 |
+| 09:24 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | expanded (+12 lines) | ~210 |
+| 09:24 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 7→8 lines | ~21 |
+| 09:25 | Edited pcs-frontend/src/mocks/handlers.ts | added 2 condition(s) | ~619 |
+| 09:25 | Created docs/PCS-NOTE-SPEC-cv-气体相态-2026-12-13.md | — | ~872 |
+| 09:26 | Edited docs/PCS-UI-SPEC.md | 2→2 lines | ~8 |
+| 09:26 | Edited docs/PCS-UI-SPEC.md | 3→5 lines | ~385 |
+| 09:32 | Edited pcs-frontend/src/api/stream.ts | 6→6 lines | ~83 |
+| 09:32 | Edited pcs-frontend/src/api/stream.ts | reduced (-11 lines) | ~70 |
+| 09:32 | Edited pcs-frontend/src/api/stream.ts | 22→20 lines | ~132 |
