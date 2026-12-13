@@ -18,18 +18,17 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 228 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 229 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（35 条）⇒ ⇒ **已关闭**的 228 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（34 条）⇒ ⇒ **已关闭**的 229 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
 | `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（**除冷却塔外都未做**） |
 | `TODO-243` | 🟢 | 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 |
-| `TODO-244` | 🟡 | Excel 导入的**多余列仍静默丢弃**（本批只加了 warning） |
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
 | `TODO-238` | 🟠 | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 |
@@ -119,15 +118,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 
 **建议**：等前端真正接上模板下载/上传时一起做（⇒ 届时 `template_version`
 与 `warnings`（含「未标注模板版本」）需要在前端有呈现位）。
-
-### TODO-244: Excel 导入的**多余列仍静默丢弃**（本批只加了 warning） 🟡
-
-**证据**（2026-12-06 · 批 B 实测）：parser 对**缺必填列**是硬失败（好），
-但对**多余列**只是忽略 ⇒ ⇒ ⇒ 用户表格里改名/加列的那部分**无声丢失**。
-批 B 只在 warning 里点名（版本缺失那类），**多余列仍未点名**。
-
-**建议**：解析时收集「表中出现但不在白名单的列名」⇒ ⇒ ⇒ 一并进 `warnings`
-⇒ ⇒ ⇒ 让用户看见丢了什么；再决定是否升级成硬失败。
 
 ### TODO-039 + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**）
 
@@ -1463,7 +1453,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（228 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（229 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1698,3 +1688,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-167` | 前端还有别处把**占位常量**当真项目 id 用 ✅ 已闭（2026-12-13 · 清理计划 §167）⇒ ⇒ ⇒ ① **`src/mocks/`** 的裸 `PROJECT_ID` **全部改名** `MOCK_PROJECT_ID`（**唯一**定义在 `src/mocks/seed/ids.ts`；`seed/pms.ts` 用 `import` + `export {}` ⇒ 光 `export { X } from` **不产生本地绑定** ⇒ TS2304）⇒ ⇒ ⇒ ② **`src/constants/env.ts`** 的 `PLACEHOLDER_PROJECT_ID` / `PROJECT_ID` **删掉**（**零消费者** ⇒ 常量 = **纯陷阱**：下一个人会 import 它）⇒ ⇒ ⇒ ③ **AST 守卫**（`tests/lib/project_id_constants.test.ts` · 4 例）⇒ 用 **TS AST** 而**不是正则** ⇒ ⇒ ⇒ 正则会连**注释**一起命中 ⇒ ⇒ ⇒ 逼人**不许解释** ⇒ ⇒ ⇒ 不可接受；守卫钉「`src/` 里**没有裸** `PROJECT_ID` 标识符」+「mock 侧只有**一份**定义」⇒ ⇒ ⇒ **变异自证**：加一处 `export const PROJECT_ID` ⇒ 守卫红 ⇒ ⇒ ⇒ 还原 ⇒ 4 passed · typecheck / lint clean · vitest 143 文件 / 1268 例全绿 | 2026-12-13 |
 | `TODO-280` | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红** ⇒ Redis 抖动 ✅ 已闭（2026-12-13 · 清理计划 §280）⇒ ⇒ ⇒ ① **偶发率量化**（连跑 PG 车道 N 轮）：修前 **11 有效轮 ⇒ 4 绿 / 7 红**（WS-HIT ⇒ **64 %**；红的**永远是**同一条用例）⇒ ⇒ ⇒ 修后 **11 / 11 全绿**（0 次 WS-HIT）⇒ ⇒ ⇒ ② **根因** = `accept()` **先于** `registry.add()` ⇒ ⇒ ⇒ 客户端**以为连上了**而 Redis 订阅**还没建好** ⇒ ⇒ ⇒ 那一刻发布的消息**丢失**（pub/sub **无补发**）⇒ ⇒ ⇒ ③ **修法 = 收紧触发条件**（**订阅就位**再 `accept()`）⇒ ⇒ ⇒ ⚠️ **不是**放宽超时（② 明写「不做」⇒ ⇒ ⇒ 10s 有界等待**原样保留**）⇒ ⇒ ⇒ 订阅失败 ⇒ 握手**不能**成功（关连接 1008 `HANDSHAKE_FAILED` ⇒ 不留「连上了却收不到」的连接）· ⚠️ **修前第 1 轮作废**（那轮我**在车道运行途中改了** `scripts/pytest_pg.sh` ⇒ bash 惰性读脚本 ⇒ 报「EOF 未预期的引号」⇒ 不是产品行为 ⇒ 不计入）· ⚠️ **③（拆成「Redis 层」+「WS 层」两段）没做**⇒ ⇒ ⇒ 可选优化 ⇒ ⇒ ⇒ 登记为延后项 | 2026-12-13 |
 | `TODO-109` | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 ✅ 已闭（2026-12-13 · 清理计划 §109）⇒ ⇒ ⇒ ① **删掉** `StreamListItem` 与 `listByProject` ⇒ ⇒ ⇒ 四个计算页（Vessel / SepEquip / Heat / Cv）**统一走** `list`（契约派生 `StreamResponse`）⇒ ⇒ ⇒ ② **标签改用 `stream_name`**（契约叫它「**管段物流号**」）⇒ ⇒ ⇒ **顺带修掉「标签恒为 `undefined`」**（`tag_number` **不在契约里** —— 物流是**流量**不是设备 · 位号是 `TaggedRecordMixin` 给**计算记录**的）⇒ ⇒ ⇒ ③ **棘轮**（新 `tests/api/stream_api_contract.test.ts` · 5 例）⇒ **TS AST** 而非正则（正则连注释/字符串一起命中 ⇒ ⇒ ⇒ 逼人删解释 ⇒ ⇒ ⇒ 不可接受）⇒ ⇒ ⇒ 钉「`src/api/**` 里「手写 `interface` 当 axios 响应」的**数量不许涨**（4 → **3**）⇒ ⇒ ⇒ **变异自证**：加回 `StreamListItem` ⇒ 守卫红 ⇒ ⇒ ⇒ 还原 ⇒ 5 passed · typecheck / lint clean · vitest 144 文件 / 1274 例全绿 | 2026-12-13 |
+| `TODO-244` | Excel 导入的**多余列仍静默丢弃**（本批只加了 warning） ✅ 已闭（2026-12-13 · 清理计划 §244）⇒ ⇒ ⇒ ① **解析层收集**：表里出现但**不在白名单**的列名 ⇒ 进 `ExcelParseResult.warnings` ⇒ ⇒ ⇒ **点名**是哪几列（`Sheet N 有未识别的列（已忽略）: …`）⇒ ⇒ ⇒ 让用户看见丢了什么 ⇒ ⇒ ⇒ ② **白名单**：Sheet 1 = **必填 7 列** ∪ `Pressure (kPaG)`（**表压**口径 · 与绝对压二选一 ⇒ 不算多余）· Sheet 2 = **组分 4 列** ⇒ ⇒ ⇒ ③ **比较用归一后的名字**（`_canon_header`）⇒ ⇒ ⇒ **别名列**（`Temperature (°C)`）**不算**多余列 ⇒ ⇒ ⇒ **报告用表里原样**的名字 ⇒ 用户**认得出**是哪一列 ⇒ ⇒ ⇒ ④ **不是硬失败**（条目原文：「再决定是否升级成硬失败」）⇒ 本条只钉「**看得见**」⇒ ⇒ ⇒ 升级与否是**另一次裁决** ⇒ ⇒ ⇒ ⑤ **warnings 有下游**：`import_service` 把 `result.warnings` 并进预览响应的 `warnings` ⇒ ⇒ ⇒ 并落 `import_warnings` ⇒ ⇒ ⇒ 前端**看得见** ⇒ ⇒ ⇒ ⑥ 守卫 `tests/services/test_excel_extra_columns.py`（**6 例**：Sheet 1 点名 / Sheet 2 点名 / 多余列**不破坏**解析 / 无多余列⇒**不产**噪声 warning / 表压列**不**被误报 / 别名列**不**被误报）⇒ **RED 2 failed** ⇒ ⇒ ⇒ **GREEN 6 passed** · 全部 excel 相关用例 **46 passed** · `tests/services/` **3876 passed** | 2026-12-13 |
