@@ -27,9 +27,9 @@ vi.mock('../../../src/api/heat', () => ({
 // mock streamApi：避免 useEffect 真发请求（OPEN-6 Select 数据源）
 vi.mock('../../../src/api/stream', () => ({
   streamApi: {
-    listByProject: vi.fn().mockResolvedValue([
-      { stream_id: 's-101', tag_number: 'S-101', stream_name: '进料物流', phase: 'LIQUID' },
-      { stream_id: 's-102', tag_number: 'S-102', stream_name: '塔顶蒸汽', phase: 'VAPOR' },
+    list: vi.fn().mockResolvedValue([
+      { stream_id: 's-101', stream_name: '进料物流', phase: 'LIQUID' },
+      { stream_id: 's-102', stream_name: '塔顶蒸汽', phase: 'VAPOR' },
     ]),
   },
 }));

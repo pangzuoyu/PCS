@@ -44,7 +44,13 @@ import type {
 
 interface StreamLite {
   stream_id: string;
-  tag_number: string;
+  /**
+   * 物流号（契约里叫「**管段物流号**」= `stream_name`）。
+   *
+   * ⚠️ 此前这里是 `tag_number` —— **契约里根本没有那个字段**
+   * ⇒ ⇒ ⇒ 标签**恒为 `undefined`** ⇒ ⇒ ⇒ TODO-109 改成 `stream_name`。
+   */
+  stream_name: string;
   /**可选：父组件注入时携带；streamApi 自取路径不返（后端 403 兜底）。*/
   sign_status?: string;
 }
@@ -137,15 +143,15 @@ export function SepEquipComputePage({
     let cancelled = false;
     setStreamsLoading(true);
     streamApi
-      .listByProject(projectId)
+      .list(projectId)
       .then((list) => {
         if (cancelled) return;
-        // streamApi 不返 sign_status（轻量子集）；不伪造 CHECKED，
-        // 真实 ACL/状态由后端 /sep-equip/calculate STREAM_NOT_CHECKED 403 兜底
+        // ⚠️ **不伪造 CHECKED**，也不在前端过滤 ⇒ ⇒ ⇒ 真实 ACL/状态由后端
+        // /sep-equip/calculate STREAM_NOT_CHECKED 403 兜底
         setFetchedStreams(
           list.map((s) => ({
             stream_id: s.stream_id,
-            tag_number: s.tag_number,
+            stream_name: s.stream_name,
           })),
         );
       })
@@ -251,7 +257,7 @@ export function SepEquipComputePage({
                   disabled={streamsLoading}
                   options={checkedStreams.map((s) => ({
                     value: s.stream_id,
-                    label: s.tag_number,
+                    label: s.stream_name,
                   }))}
                 />
               </Form.Item>

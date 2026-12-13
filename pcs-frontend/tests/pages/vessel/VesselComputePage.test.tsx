@@ -38,15 +38,16 @@ vi.mock('../../../src/api/vessel', () => ({
 
 vi.mock('../../../src/api/stream', () => ({
   streamApi: {
-    listByProject: vi.fn().mockResolvedValue([
-      { stream_id: 's-1', tag_number: 'FEED-101', stream_name: '进料' },
+    list: vi.fn().mockResolvedValue([
+      // ⚠️ `stream_name` = 契约里的「**管段物流号**」⇒ ⇒ ⇒ 这就是标签
+      { stream_id: 's-1', stream_name: 'FEED-101' },
     ]),
   },
 }));
 
 const streams = [
-  { stream_id: 's-1', tag_number: 'FEED-101', sign_status: 'CHECKED' },
-  { stream_id: 's-2', tag_number: 'PROD-201', sign_status: 'DRAFT' },
+  { stream_id: 's-1', stream_name: 'FEED-101', sign_status: 'CHECKED' },
+  { stream_id: 's-2', stream_name: 'PROD-201', sign_status: 'DRAFT' },
 ];
 
 // ⚠️ **项目作用域**（批 A3 · T1-c）—— 页面现在**真值**取项目/工作区 id
@@ -100,7 +101,7 @@ describe('VesselComputePage — 错误路径 (P5-1-4)', () => {
 });
 
 describe('VesselComputePage — OPEN-4-1: 无 Props 时自取 streams + vesselApi', () => {
-  it('未传 streams：渲染后 streamApi.listByProject 触发，Select 显示流', async () => {
+  it('未传 streams：渲染后 streamApi.list 触发，Select 显示流', async () => {
     render(<VesselComputePage />);
     // 等 streamApi 解析 + 打开下拉验证 option 文本（仿 WorkspaceSwitcher）
     await waitFor(() => {

@@ -1,19 +1,16 @@
 /**
  * SIM 物流 API 客户端（P9B-3 · T6/T7/T8 扩展）。
  *
- * ⚠️ **两个列表方法并存，各有各的形状**（别合并）：
+ * ⚠️ **只有一个列表方法**（TODO-109 · 2026-12-13）：
+ * `list`（**契约派生** `StreamResponse` + 四项筛选）⇒ ⇒ ⇒ 物流列表页（T6）
+ * 与 Vessel / SepEquip / Heat / Cv 四个计算页**共用**。
  *
- * | 方法 | 返回 | 谁在用 |
- * |---|---|---|
- * | `listByProject` | **手写轻量子集**（`StreamListItem`，5 字段） | Vessel / SepEquip / Heat / Cv 四个计算页（OPEN-4-1/2/6） |
- * | `list` | **契约派生**（`StreamResponse` 完整 + 四项筛选） | 物流列表页（T6） |
- *
- * ⚠️ **`listByProject` 的名字与形状都保持不变** —— 计划要求把它的返回类型换成
- * 契约派生，但**实测会打破 4 个消费者**：它们把结果映射成
- * `{stream_id, tag_number}`（`tag_number` **不在契约里**，物流没有位号）⇒
- * 换成契约派生后那 4 处 `s.tag_number` 全部编译不过 ⇒ 本批**另开** `list`
- * 走契约派生，`listByProject` 一行不动（代价：那份手写轻量子集继续是技术债，
- * 已登记 TODO-109）。
+ * ⚠️ **此前还有一个 `listByProject`**（**手写轻量子集** `StreamListItem` · 5 字段）
+ * ⇒ ⇒ ⇒ 它的 `tag_number` **不在契约里**（物流是**流量**不是设备，
+ * 位号是 `TaggedRecordMixin` 给**计算记录**的 NOT NULL 唯一字段）
+ * ⇒ ⇒ ⇒ 四个计算页的 Select 标签**恒为 `undefined`**
+ * ⇒ ⇒ ⇒ 而 mock 的 seed 也不带它 ⇒ ⇒ ⇒ **假绿**（组件测试注入的 fixture 有）。
+ * ⇒ ⇒ ⇒ **已删** ⇒ ⇒ ⇒ 标签改用 **`stream_name`**（契约里它叫「**管段物流号**」）。
  *
  * ⚠️ 类型**契约派生** —— 手写副本缺几十个必填字段 ⇒ 后端加字段前端静默丢。
  */
@@ -57,20 +54,6 @@ export interface StreamListFilters {
   phase?: components['schemas']['StreamPhase'];
   sign_status?: StreamSignStatus;
   source?: StreamSource;
-}
-
-/**
- * 轻量子集（**手写**）—— 四个计算页的老消费者在用。
- *
- * ⚠️ `tag_number` **不在契约里**（物流是流量不是设备，没有位号）⇒ 这份形状
- * 已经是历史债；新代码请用 `list()`。
- */
-export interface StreamListItem {
-  stream_id: string;
-  tag_number: string;
-  stream_name: string;
-  phase?: string;
-  subphase?: string;
 }
 
 /** 契约的 `ValidateStreamResponse`（校验三色）。 */
@@ -145,16 +128,16 @@ export type LineageRoot = components['schemas']['LineageRoot'];
 export type LineageGraph = components['schemas']['LineageGraphResponse'];
 
 export const streamApi = {
-  /** 物流列表（契约派生 + 四项筛选）—— 物流列表页用。 */
+  /**
+   * 物流列表（**契约派生** + 四项筛选）。
+   *
+   * ⚠️ **唯一**的列表方法（TODO-109）⇒ ⇒ ⇒ 物流列表页与四个计算页
+   * （Vessel / SepEquip / Heat / Cv）**共用**它 ⇒ ⇒ ⇒ 返回形状 = 契约的
+   * `StreamResponse` ⇒ ⇒ ⇒ **标签用 `stream_name`**（契约叫它「管段物流号」）。
+   */
   list: (projectId: string, filters: StreamListFilters = {}): Promise<Stream[]> =>
     api
       .get<Stream[]>(`/projects/${projectId}/streams`, { params: filters })
-      .then((r) => r.data),
-
-  /** GET /api/v1/projects/{project_id}/streams（**轻量子集** · 老消费者专用）。 */
-  listByProject: (projectId: string): Promise<StreamListItem[]> =>
-    api
-      .get<StreamListItem[]>(`/projects/${projectId}/streams`)
       .then((r) => r.data),
 
   /**

@@ -15,16 +15,16 @@ import type { CvCalculateRequest, CvCalculateResponse } from '../../../src/types
 // mock streamApi（CvComputePage 无 streams 注入时自取）
 vi.mock('../../../src/api/stream', () => ({
   streamApi: {
-    listByProject: vi.fn().mockResolvedValue([
-      { stream_id: 's-1', tag_number: 'FEED-101' },
-      { stream_id: 's-2', tag_number: 'OUT-201' },
+    list: vi.fn().mockResolvedValue([
+      { stream_id: 's-1', stream_name: 'FEED-101' },
+      { stream_id: 's-2', stream_name: 'OUT-201' },
     ]),
   },
 }));
 
 const streams = [
-  { stream_id: 's-1', tag_number: 'FEED-101' },
-  { stream_id: 's-2', tag_number: 'OUT-201' },
+  { stream_id: 's-1', stream_name: 'FEED-101' },
+  { stream_id: 's-2', stream_name: 'OUT-201' },
 ];
 
 const liquidResponse: CvCalculateResponse = {

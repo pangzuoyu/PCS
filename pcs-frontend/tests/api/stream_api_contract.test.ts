@@ -20,6 +20,12 @@
  * 四个计算页统一走 `list`（契约派生），标签改用 **`stream_name`**
  * （契约里它叫「**管段物流号**」—— 就是那个标识）。
  *
+ * ## 为什么用 **TS AST** 而不是正则
+ *
+ * 正则会连**注释**和**字符串**一起命中 ⇒ ⇒ ⇒ 「注释里提到旧名」也算违规
+ * ⇒ ⇒ ⇒ 那就逼着人**不许解释** ⇒ ⇒ ⇒ 解释恰恰是**该留**的
+ * ⇒ ⇒ ⇒ 正则口径 = 逼人删历史 ⇒ ⇒ ⇒ **不可接受** ⇒ ⇒ ⇒ 改 AST。
+ *
  * ## 为什么还有一条**通用**棘轮
  *
  * 上面那几条是**定点**（点名 ⇒ 不许回来）。
@@ -34,6 +40,8 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+
+import ts from 'typescript';
 
 import { streamApi } from '../../src/api/stream';
 import type { components } from '../../src/types/api';
@@ -58,18 +66,56 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+function parse(file: string): ts.SourceFile {
+  return ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+}
+
+/** 文件里（**代码**里，不是注释/字符串）出现的全部标识符名。 */
+function identifierNames(file: string): Set<string> {
+  const sf = parse(file);
+  const names = new Set<string>();
+  const visit = (node: ts.Node): void => {
+    if (ts.isIdentifier(node)) names.add(node.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return names;
+}
+
 /**
- * `src/api/**` 里「手写 `interface` 被用作 axios 响应泛型」的清单。
+ * 该页面上「stream 轻量形状」那个本地 `interface` 的属性名。
  *
- * ⚠️ **只认 `export interface`** —— `export type X = components['schemas'][…]`
- * 是**契约派生**（本仓的正解）⇒ ⇒ ⇒ 不算违规。
+ * ⚠️ **为什么定位到 interface 而不是扫成员访问**：页面里**还有别的**
+ * `tag_number` —— 那是**设备**的位号（`HeatComputePage` 的
+ * `values.tag_number` / `resp.tag_number` / `heatDetail.tag_number`）
+ * ⇒ ⇒ ⇒ **合法** ⇒ ⇒ ⇒ 扫成员访问会把它们一起打红
+ * ⇒ ⇒ ⇒ 只钉「stream 那份轻量形状」。
  */
+function streamLiteProps(file: string): string[] {
+  const sf = parse(file);
+  for (const stmt of sf.statements) {
+    if (!ts.isInterfaceDeclaration(stmt)) continue;
+    if (stmt.name.text !== 'StreamLite' && stmt.name.text !== 'StreamListItem') continue;
+    return stmt.members
+      .filter(ts.isPropertySignature)
+      .map((m) => m.name.getText(sf));
+  }
+  return [];
+}
+
+/** `src/api/**` 里「手写 `interface` 被用作 axios 响应泛型」的清单。 */
 function handwrittenApiResponseTypes(): string[] {
   const hits: string[] = [];
   for (const file of walk(API_DIR)) {
+    const sf = parse(file);
     const src = readFileSync(file, 'utf8');
-    for (const m of src.matchAll(/export\s+interface\s+([A-Za-z0-9_]+)/g)) {
-      const name = m[1];
+    for (const stmt of sf.statements) {
+      if (!ts.isInterfaceDeclaration(stmt)) continue;
+      const exported = stmt.modifiers?.some(
+        (m) => m.kind === ts.SyntaxKind.ExportKeyword,
+      );
+      if (!exported) continue;
+      const name = stmt.name.text;
       const asGeneric = new RegExp(
         `\\.(get|post|put|patch|delete)<${name}\\b`,
       ).test(src);
@@ -81,24 +127,26 @@ function handwrittenApiResponseTypes(): string[] {
 
 describe('streamApi · 契约派生收口（TODO-109）', () => {
   it('`src/api/stream.ts` 不再导出**手写**轻量子集', () => {
-    const src = readFileSync(join(API_DIR, 'stream.ts'), 'utf8');
-    expect(src).not.toMatch(/export\s+interface\s+StreamListItem\b/);
-    expect(src).not.toContain('listByProject');
+    const names = identifierNames(join(API_DIR, 'stream.ts'));
+    expect(names.has('StreamListItem')).toBe(false);
+    expect(names.has('listByProject')).toBe(false);
   });
 
   it('四个计算页统一走 `list`，且不再引用 `listByProject`', () => {
     for (const rel of CONSUMER_PAGES) {
-      const src = readFileSync(join(ROOT, rel), 'utf8');
-      expect(src, rel).not.toContain('listByProject');
-      expect(src, rel).toContain('streamApi.list(');
+      const file = join(ROOT, rel);
+      const names = identifierNames(file);
+      expect(names.has('listByProject'), rel).toBe(false);
+      // ⚠️ 匹配 `streamApi.list(...)`（允许换行 / 缩进）
+      expect(readFileSync(file, 'utf8'), rel).toMatch(/streamApi\s*\.\s*list\s*\(/);
     }
   });
 
-  it('四个计算页的标签改用 `stream_name`（不再读契约里没有的 `tag_number`）', () => {
+  it('四个计算页的「stream 轻量形状」用 `stream_name`（不再有契约里没有的 `tag_number`）', () => {
     for (const rel of CONSUMER_PAGES) {
-      const src = readFileSync(join(ROOT, rel), 'utf8');
-      expect(src, rel).not.toMatch(/s\.tag_number/);
-      expect(src, rel).toMatch(/s\.stream_name/);
+      const props = streamLiteProps(join(ROOT, rel));
+      expect(props, rel).toContain('stream_name');
+      expect(props, rel).not.toContain('tag_number');
     }
   });
 
