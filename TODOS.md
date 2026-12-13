@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 223 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 224 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（40 条）⇒ ⇒ **已关闭**的 223 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（39 条）⇒ ⇒ **已关闭**的 224 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -36,7 +36,6 @@
 | `TODO-239` | 🟡 | 设备状态词表 —— **前端已对齐**（N/E/D/M/F + 中文标签）· 剩**后端词表校验（422）**未做 |
 | `TODO-240` | 🟡 | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 |
 | `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
-| `TODO-092` | 🟡 | ADMIN「角色分配」没有后端端点 |
 | `TODO-098` | 🟢 | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 |
 | `TODO-100` | 🟢 | 下一轮 review **必须**覆盖的未深审部分（复审追问 2） |
 | `TODO-109` | 🟡 | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 |
@@ -443,77 +442,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - **严重度**：MEDIUM（当前无功能故障；③ 的那些少字段时**静默**）
 - **关联**：`TODO-064`（已闭 · 判据与棘轮）· `pcs-frontend/scripts/audit-handwritten-types.mjs`
   （`--ratchet` 退出码 1）· `pcs-frontend/tests/types/handwritten_types_verdict.test.ts`
-
-## TODO-092: ADMIN「角色分配」没有后端端点 🟡
-
-**What:** `GET /admin/users` / `PUT /admin/users/{id}/disable` /
-`POST /admin/users/sync` **三个端点里没有「改角色」** ⇒ 用户的全局角色
-（`users.roles`）**只能靠 AD 同步的组映射**改 ⇒ 想手工给某人加/减一个角色，
-**没有路**。
-
-**Why:** AD 同步是「目录说了算」；本地手工调整（临时授权、纠错）没有出口 ⇒
-管理员只能去改 AD ⇒ 生效还取决于下次同步。
-
-**Pros:** 补一个 `PUT /admin/users/{id}/roles` ⇒ 管理员能手工纠错；
-与「停用」并排 ⇒ 同一套审计（`token_version` 也要跟着涨，否则旧 token 仍有效）。
-
-**Cons:** 新端点 + 契约 + 测试；**角色来源的权威性**要想清楚（AD 同步会不会把
-手工改的角色冲掉 ⇒ 需要「手工优先」或「标记来源」）。
-
-**Context:** 2026-10-27 `/plan-eng-review` 复审 P9B-2 时确认（`app/api/v1/admin_users.py`
-只有 list / disable / sync 三个端点）⇒ P9B-2 的 ADMIN 前端**不含**角色分配
-（计划的「NOT in scope」已登记）。
-
-**Depends on / blocked by:** 无（独立）。**归属：** P9B-3 或更后的 ADMIN 批次；
-**触发条件：** ADMIN 前端要能改角色时。
-
-⚠️ **2026-11-02 委员会裁决 3（已登记，本批不做）**：
-① **「AD 同步覆盖 `users.roles`」是**当前行为**（不是缺陷，是现状）
-—— 记在此处是为了**留档**，不是待修；
-② 「角色来源的权威性」（AD 同步会不会冲掉手工改的角色）**升格为独立 ADR**
-—— **不是**计划里能拍的事 ⇒ 本批**不做**角色分配页，
-SPEC §7.20 的「角色分配」标 ⏳；
-③ 独立 ADR 的**编号与立项时机**待定（下一批开工前立）。
-
-✅ **2026-12-11 · 批 A1 裁决落地（用户裁决：「补端点 + 改 refresh 查库取角色」）**：
-
-① **原处方有个致命前提错了** —— 原文以为「补端点写 `users.roles` 就能改权限」
-⇒ ⇒ ⇒ 实测 **`users.roles` 根本不参与请求期鉴权**：`current_actor`
-（`app/api/v1/config.py:552,591`）读的是 **JWT 的 `role` claim** ⇒ ⇒ ⇒
-`users.roles` 全仓**只有** `notification_recipients.py:88-93` 在读
-⇒ ⇒ ⇒ ⇒ **只补端点 = 写了一个没人看的列** ⇒ ⇒ ⇒ 端点「200 了但权限没变」
-⇒ ⇒ ⇒ ⇒ 用户会以为成功 ⇒ ⇒ ⇒ ⇒ **比不做更坏**。
-⇒ ⇒ ⇒ ⇒ 所以本批**同时**改了 token 签发路径。
-
-② **端点**（新增）：`PUT /api/v1/admin/users/{user_id}/roles`
-⇒ ⇒ ⇒ 请求体 `{ "role": "..." }`（**单值** · 不是 `roles` 列表 ——
-JWT 的 claim 是单值 ⇒ 收 list 会造出第二个真相源）
-⇒ ⇒ ⇒ `require_roles(actor, "SYSTEM_ADMIN")` · **禁改自己**（409）
-⇒ ⇒ ⇒ 非法角色 422（词表 = **`ALLOWED_ROLES`** ⇒ ⚠️ `DATA_ADMIN` **不在其中**
-⇒ ⇒ ⇒ 它在 `ApprovalRole` 里 ⇒ 收下它会让该用户下次 refresh 拿 403 `INVALID_ROLE`）
-⇒ ⇒ ⇒ 写入下沉 `admin_user_service.set_user_roles`（ADR-0047 §①）
-⇒ ⇒ ⇒ 同事务：`roles=[role]` → `token_version += 1` → 审计 `USER_ROLE_UPDATED`
-⇒ ⇒ ⇒ （`detail` 带 `old_role` / `new_role` / `actor_username`）→ `db.commit()`。
-
-③ **refresh 查库取角色**（`app/api/v1/auth.py`）：`POST /auth/refresh` 现在
-从 `effective_auth_state`（**一次查询取 tv + roles` · `token_issuer.py`）
-拿角色 ⇒ ⇒ ⇒ 有行 ⇒ `role = roles[0]`；**无行 ⇒ 沿用 claim**
-（mock 登录按定义不落 `users` 表 · ADR-0046 §③b ⇒ 这里抛错会把 mock 路径整个断掉）；
-`roles` 为空 ⇒ 同样沿用 claim（fail-safe）⇒ ⇒ ⇒ ⇒ 「改角色 ⇒ 下次 refresh
-拿到新角色」成立 ⇒ ⇒ ⇒ ⇒ ⚠️ **在手 access token 仍按旧角色**（access 无 `tv`
-· ADR-0046 §④）—— 这条边界**未变**，也不该变。
-
-④ **覆盖语义（用户裁决「接受被覆盖，文档写清」）** —— 真实登录走
-`token_issuer._write_real_role` ⇒ **无条件覆盖** `roles=[role]` ⇒ ⇒ ⇒
-下次 LDAP 登录即回到目录角色；AD 全量同步在**组映射不到角色**时**保留**手工值
-⇒ ⇒ ⇒ ⇒ 本端点是「**临时纠错 / 临时授权**」，**不是**永久角色来源
-⇒ ⇒ ⇒ ⇒ 已写进端点 docstring + `docs/manual/admin-guide.md`。
-
-⑤ **前端未做**（本批只做后端）⇒ `src/api/admin.ts` 加方法 + MSW handler
-+ `UserAdminPage.tsx` 的角色分配 UI ⇒ ⇒ ⇒ **列为待办**
-⇒ ⇒ ⇒ SPEC `docs/PCS-UI-SPEC.md` 已改「**后端已实现 · 前端未实现**」。
-
-⚠️ **本条保持开启**（只做后端 ⇒ 前端那半还没做）。
 
 ## TODO-098: `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 🟢
 
@@ -1788,10 +1716,11 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（223 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（224 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-092` | ADMIN「角色分配」没有后端端点 ✅ 已闭（2026-12-13 · **批 2**）· ① **后端半**（批 A1 裁决落地）已在前批完成（`PUT /admin/users/{user_id}/roles` · 单值 `role` · `require_roles(SYSTEM_ADMIN)` · **禁改自己** 409 · 非法角色 422 · 写入下沉 `admin_user_service.set_user_roles` · 同事务 `roles=[role]` → `token_version += 1` → 审计 `USER_ROLE_UPDATED` · **refresh 查库取角色** ⇒ 「改角色 ⇒ 下次 refresh 拿到新角色」成立）· ② **前端半（本批）**：`src/api/admin.ts::setUserRoles`（契约派生 `components['schemas']['UserRolesOut']`）· MSW handler（**有状态**：改 `roles` + `token_version += 1` ⇒ 与后端同口径）· `UserAdminPage.tsx` 行操作里加「**改角色**」⇒ 下拉框（**单值**）+ **二次确认**（点名谁/改成什么/后果）+ **改完重新拉列表** + **禁改自己**（按钮禁用）· ③ **词表**：前端清单 `src/constants/roles.json` ⇒ 后端 `ALLOWED_ROLES` 是**唯一真相源** ⇒ 新增后端架构守卫逐条比对（`tests/architecture/test_admin_role_vocabulary.py` · 漂移即红）· ④ **SPEC** `docs/PCS-UI-SPEC.md` §7.20 改「✅ 已实现」+ 新增 **§7.20.2**（口径：单值 / 词表来源 / 二次确认 / 禁改自己 / 覆盖语义 / 错误码）· ⑤ 守卫：前端 4 例（二次确认未确认不调 PUT · 选新角色 ⇒ PUT 单值 + 重新拉列表 + 提示含「重新登录」· 取消不调 PUT · 不能改自己）+ 后端 3 例（词表一致 / 无重复 / 后端白名单非空）⇒ RED 前端 4 failed → GREEN 14 passed · ⑥ **覆盖语义不变**：「临时纠错 / 临时授权」⇒ 下次真实登录按目录角色**覆盖**（端点 docstring + `docs/manual/admin-guide.md` 已写） | 2026-12-13 |
 | `TODO-237` | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 ✅ 已闭（2026-12-13 · **批 2**）· ① **只做诊断，不做自动仲裁**：计划那行写的「**自动仲裁（stale 锁超时清理）**」**不实现** —— 本条正文自己写着「⚠️ **不要**顺手改成『自动杀掉占锁进程』… 可能是**别人正在跑的**车道 ⇒ ⇒ ⇒ 必须**报错让人判**」⇒ ⇒ ⇒ **条目正文比计划的摘要权威** ⇒ ⇒ ⇒ 只落 ①（打印持锁者）+ ③（报错文案带持锁者）· ②（锁文件写持锁者 PID ⇒ ⇒ ⇒ **不再用 `flock`**）属**机制变更** ⇒ ⇒ ⇒ **不夹带**（另立批）· ② **新增 `scripts/lane_lock_holder.sh`**：`fuser` → `lsof -t` → `/proc/*/fd` **三级兜底**⇒ 打印 `PID <pid> : <cmdline>` ⇒ **找不到就如实说「看不到持锁者」**（并给出宿主上的 `fuser -v` / `lsof` 命令）⇒ ⇒ ⇒ **零副作用 · 绝不杀任何进程**· ③ **四个抢锁点**（`pytest_pg.sh` · `serve_e2e_backend.sh` · `compose_test_stack.sh` · `compose_lane_lock.sh`）的 `flock -n` **失败分支**都调它 ⇒ ⇒ ⇒ 冲突时**一眼看出是谁占着**· ④ 守卫 8 例（报出 PID+命令行 / 没人占时如实说看不到 / **不杀**任何进程 / 四个脚本**都**调且**在 `flock -n` 之后** / 脚本可执行）⇒ RED 2 failed → GREEN 8 passed | 2026-12-13 |
 | `TODO-144` | WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） ✅ 已闭（2026-12-13 · **批 2**）· ① **选项 B**：新增 `_reject_handshake` ⇒ **先 `accept()` 再 `close(1008, reason=<错误码>)`**⇒ ⇒ ⇒ 握手**真的完成**（101）⇒ ⇒ ⇒ **原因到得了客户端**（`MISSING_TOKEN` / `INVALID_TOKEN` / `USER_DISABLED` / `HANDSHAKE_FAILED`）· ② ⚠️ **判据不是「能读到 reason」** ⇒ `Starlette` 的 `TestClient` 会把 **accept 前**的 close **还原成** `WebSocketDisconnect(1008, reason=…)` ⇒ ⇒ ⇒ 旧实现**也**能读到 ⇒ ⇒ ⇒ 假绿 ⇒ ⇒ ⇒ 唯一判据 = 「**握手完成过**」（`websocket_connect` 的 `__enter__` 不抛）· ③ **客户端契约**写进 `notifications_ws` docstring（握手成功 ⇒ `onclose.code=1008` + `reason`）· ④ ⚠️ 本仓**没有前端 WS 消费者** ⇒ ⇒ ⇒ 配套成本仍为 **0**· ⑤ 3 条新用例 ⇒ RED 3 failed → GREEN 28 passed | 2026-12-13 |
 | `TODO-145` | 遗留账号行上，登录路径与每请求路径的停用判定**相反** ✅ 已闭（2026-12-13 · **批 2**）· ① **对齐方式**：每请求路径（`is_account_disabled`）在「按 `user_id` **查不到行**」时**兜底按 `username` 查一次**（token 的 `sub` 就是用户名）⇒ ⇒ ⇒ **两条路径结论一致** ⇒ ⇒ ⇒ 遗留账号（`user_id` ≠ 派生值）的「停用」**也即刻生效**· ② **权威规则**：按 `user_id` **命中行** ⇒ 那行**权威** ⇒ **不再兜底**（兜底会用**另一个身份**的结论覆盖它 ⇒ 又一次分叉）· ③ **调用点补 `username`**：`current_actor`（`sub`）· `current_user`（`payload["sub"]`）· WS 投递复检（`_authenticate` 现在返回 `(user_id, username)` ⇒ 一路传到 `_account_disabled_now`）· ④ **双向回归**：`tests/services/test_user_status_service.py`（遗留停用行**都拒** · 遗留启用行**都放行** · 无行仍放行（mock 边界不变）· 按 `user_id` 命中时**不兜底** · 调用点**必须**传用户名）+ `tests/api/v1/test_user_disabled_guard.py`（端点级**双向**：登录 401 `USER_DISABLED` **且** 每请求 401 / 两者都放行）· ⑤ **代价**：按 `user_id` 查不到行时**多一次查询**（mock 用户**每请求**一次）· ⑥ ⚠️ **旧的那条「钉住现状」的用例**（`test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer`）已**删除**（它钉的是「**会相反**」⇒ 与本条对齐**互斥**） | 2026-12-13 |

@@ -34,6 +34,7 @@ type SubmitApprovalResponse = components['schemas']['SubmitApprovalResponse'];
 type ApprovalStepResponse = components['schemas']['ApprovalStepResponse'];
 type UserDisabledOut = components['schemas']['UserDisabledOut'];
 type AdSyncResultOut = components['schemas']['AdSyncResultOut'];
+type UserRolesOut = components['schemas']['UserRolesOut'];
 type ProjectCreate = components['schemas']['ProjectCreate'];
 type ProjectOut = components['schemas']['ProjectOut'];
 
@@ -480,6 +481,40 @@ export const signFlowHandlers = [
       user_id: user.user_id,
       username: user.username,
       status: user.status,
+      token_version: user.token_version,
+    };
+    return HttpResponse.json(body);
+  }),
+
+  // === ADMIN：改角色（TODO-092 · 回显新的 roles 与 token_version）===
+  http.put('/api/v1/admin/users/:user_id/roles', async ({ request, params }) => {
+    if (!isAuthed(request)) {
+      return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
+    }
+    const userId = String(params['user_id']);
+    const user = seedAdminUsers.find((u) => u.user_id === userId);
+    if (!user) {
+      return HttpResponse.json(
+        { code: 'USER_NOT_FOUND', message: '用户不存在' },
+        { status: 404 },
+      );
+    }
+    // ⚠️ **单值** `role`（契约 `UserRolesIn`）⇒ ⇒ ⇒ 词表由端点校验
+    const role = (await request.json()) as { role?: string };
+    if (!role?.role) {
+      return HttpResponse.json(
+        { code: 'INVALID_ROLE', message: 'role 不能为空' },
+        { status: 422 },
+      );
+    }
+    // ⚠️ **改角色 ⇒ 存量 refresh 全部作废**（`token_version += 1`）
+    //    ⇒ ⇒ ⇒ mock 与后端**同口径** ⇒ 前端「改完要重新登录」的提示是真的。
+    user.roles = [role.role];
+    user.token_version += 1;
+    const body: UserRolesOut = {
+      user_id: user.user_id,
+      username: user.username,
+      roles: user.roles,
       token_version: user.token_version,
     };
     return HttpResponse.json(body);

@@ -8975,3 +8975,74 @@ typecheck）。优先迁「零消费方」的（它们连棘轮都判死，会�
 ⚠️ 本条**不要**顺手改成「自动杀掉占锁进程」⇒ ⇒ ⇒ ⇒ 那是**危险动作**
 ⇒ ⇒ ⇒ ⇒ 可能是**别人正在跑的**车道 ⇒ ⇒ ⇒ ⇒ 必须**报错让人判**。
 
+## TODO-092: ADMIN「角色分配」没有后端端点 🟡
+
+**What:** `GET /admin/users` / `PUT /admin/users/{id}/disable` /
+`POST /admin/users/sync` **三个端点里没有「改角色」** ⇒ 用户的全局角色
+（`users.roles`）**只能靠 AD 同步的组映射**改 ⇒ 想手工给某人加/减一个角色，
+**没有路**。
+
+**Why:** AD 同步是「目录说了算」；本地手工调整（临时授权、纠错）没有出口 ⇒
+管理员只能去改 AD ⇒ 生效还取决于下次同步。
+
+**Pros:** 补一个 `PUT /admin/users/{id}/roles` ⇒ 管理员能手工纠错；
+与「停用」并排 ⇒ 同一套审计（`token_version` 也要跟着涨，否则旧 token 仍有效）。
+
+**Cons:** 新端点 + 契约 + 测试；**角色来源的权威性**要想清楚（AD 同步会不会把
+手工改的角色冲掉 ⇒ 需要「手工优先」或「标记来源」）。
+
+**Context:** 2026-10-27 `/plan-eng-review` 复审 P9B-2 时确认（`app/api/v1/admin_users.py`
+只有 list / disable / sync 三个端点）⇒ P9B-2 的 ADMIN 前端**不含**角色分配
+（计划的「NOT in scope」已登记）。
+
+**Depends on / blocked by:** 无（独立）。**归属：** P9B-3 或更后的 ADMIN 批次；
+**触发条件：** ADMIN 前端要能改角色时。
+
+⚠️ **2026-11-02 委员会裁决 3（已登记，本批不做）**：
+① **「AD 同步覆盖 `users.roles`」是**当前行为**（不是缺陷，是现状）
+—— 记在此处是为了**留档**，不是待修；
+② 「角色来源的权威性」（AD 同步会不会冲掉手工改的角色）**升格为独立 ADR**
+—— **不是**计划里能拍的事 ⇒ 本批**不做**角色分配页，
+SPEC §7.20 的「角色分配」标 ⏳；
+③ 独立 ADR 的**编号与立项时机**待定（下一批开工前立）。
+
+✅ **2026-12-11 · 批 A1 裁决落地（用户裁决：「补端点 + 改 refresh 查库取角色」）**：
+
+① **原处方有个致命前提错了** —— 原文以为「补端点写 `users.roles` 就能改权限」
+⇒ ⇒ ⇒ 实测 **`users.roles` 根本不参与请求期鉴权**：`current_actor`
+（`app/api/v1/config.py:552,591`）读的是 **JWT 的 `role` claim** ⇒ ⇒ ⇒
+`users.roles` 全仓**只有** `notification_recipients.py:88-93` 在读
+⇒ ⇒ ⇒ ⇒ **只补端点 = 写了一个没人看的列** ⇒ ⇒ ⇒ 端点「200 了但权限没变」
+⇒ ⇒ ⇒ ⇒ 用户会以为成功 ⇒ ⇒ ⇒ ⇒ **比不做更坏**。
+⇒ ⇒ ⇒ ⇒ 所以本批**同时**改了 token 签发路径。
+
+② **端点**（新增）：`PUT /api/v1/admin/users/{user_id}/roles`
+⇒ ⇒ ⇒ 请求体 `{ "role": "..." }`（**单值** · 不是 `roles` 列表 ——
+JWT 的 claim 是单值 ⇒ 收 list 会造出第二个真相源）
+⇒ ⇒ ⇒ `require_roles(actor, "SYSTEM_ADMIN")` · **禁改自己**（409）
+⇒ ⇒ ⇒ 非法角色 422（词表 = **`ALLOWED_ROLES`** ⇒ ⚠️ `DATA_ADMIN` **不在其中**
+⇒ ⇒ ⇒ 它在 `ApprovalRole` 里 ⇒ 收下它会让该用户下次 refresh 拿 403 `INVALID_ROLE`）
+⇒ ⇒ ⇒ 写入下沉 `admin_user_service.set_user_roles`（ADR-0047 §①）
+⇒ ⇒ ⇒ 同事务：`roles=[role]` → `token_version += 1` → 审计 `USER_ROLE_UPDATED`
+⇒ ⇒ ⇒ （`detail` 带 `old_role` / `new_role` / `actor_username`）→ `db.commit()`。
+
+③ **refresh 查库取角色**（`app/api/v1/auth.py`）：`POST /auth/refresh` 现在
+从 `effective_auth_state`（**一次查询取 tv + roles` · `token_issuer.py`）
+拿角色 ⇒ ⇒ ⇒ 有行 ⇒ `role = roles[0]`；**无行 ⇒ 沿用 claim**
+（mock 登录按定义不落 `users` 表 · ADR-0046 §③b ⇒ 这里抛错会把 mock 路径整个断掉）；
+`roles` 为空 ⇒ 同样沿用 claim（fail-safe）⇒ ⇒ ⇒ ⇒ 「改角色 ⇒ 下次 refresh
+拿到新角色」成立 ⇒ ⇒ ⇒ ⇒ ⚠️ **在手 access token 仍按旧角色**（access 无 `tv`
+· ADR-0046 §④）—— 这条边界**未变**，也不该变。
+
+④ **覆盖语义（用户裁决「接受被覆盖，文档写清」）** —— 真实登录走
+`token_issuer._write_real_role` ⇒ **无条件覆盖** `roles=[role]` ⇒ ⇒ ⇒
+下次 LDAP 登录即回到目录角色；AD 全量同步在**组映射不到角色**时**保留**手工值
+⇒ ⇒ ⇒ ⇒ 本端点是「**临时纠错 / 临时授权**」，**不是**永久角色来源
+⇒ ⇒ ⇒ ⇒ 已写进端点 docstring + `docs/manual/admin-guide.md`。
+
+⑤ **前端未做**（本批只做后端）⇒ `src/api/admin.ts` 加方法 + MSW handler
++ `UserAdminPage.tsx` 的角色分配 UI ⇒ ⇒ ⇒ **列为待办**
+⇒ ⇒ ⇒ SPEC `docs/PCS-UI-SPEC.md` 已改「**后端已实现 · 前端未实现**」。
+
+⚠️ **本条保持开启**（只做后端 ⇒ 前端那半还没做）。
+

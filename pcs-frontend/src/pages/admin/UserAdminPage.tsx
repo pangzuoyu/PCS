@@ -8,11 +8,13 @@
  * `skipped_empty=true` = 枚举到 0 个用户 ⇒ 两种都不是「同步成功」。
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, Card, Modal, Space, Table, Tag } from 'antd';
+import { Alert, Button, Card, Modal, Select, Space, Table, Tag } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
 import { adminApi, type AdminUser } from '../../api/admin';
 import { describePcsError } from '../../api/errors';
+import { useAuth } from '../../store/auth';
+import ROLE_CODES from '../../constants/roles.json';
 
 /**
  * 时间戳显示（**UTC**，固定格式）。
@@ -28,6 +30,8 @@ function formatUtc(iso: string | null | undefined): string {
 }
 
 export function UserAdminPage(): JSX.Element {
+  // ⚠️ **自己的 user_id**（来自 `/auth/me` 的权威 id）⇒ ⇒ ⇒ 用于「不能改自己」。
+  const selfUserId = useAuth((s) => s.userId);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -44,6 +48,11 @@ export function UserAdminPage(): JSX.Element {
   //    关掉提示 ⇒ 页面只剩「用户（0）」的空表 ⇒ 管理员读成「系统里一个用户都
   //    没有」⇒ 真相可能是「你没权限」（RF-12）⇒ 两个后果都不可接受。
   const [listFailed, setListFailed] = useState(false);
+  // ⚠️ **改角色要二次确认**（TODO-092）—— 改角色会让后端把**存量 refresh
+  //    全部作废**（`token_version += 1`）⇒ ⇒ ⇒ 那个用户**当场被踢下线**
+  //    ⇒ ⇒ ⇒ 误点即误伤一个人 ⇒ ⇒ ⇒ 确认框里要点名**谁**、**改成什么**。
+  const [roleTarget, setRoleTarget] = useState<AdminUser | null>(null);
+  const [roleDraft, setRoleDraft] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -92,8 +101,41 @@ export function UserAdminPage(): JSX.Element {
     }
   }
 
-  async function syncAd() {
-    setSyncing(true);
+  /** 打开「改角色」框（**不发请求**）。 */
+  function askSetRole(user: AdminUser): void {
+    setRoleTarget(user);
+    // ⚠️ 默认值 = **他现在的角色**（后端是**单值**角色 ⇒ 只改一个）
+    setRoleDraft(user.roles?.[0] ?? null);
+  }
+
+  async function confirmSetRole(): Promise<void> {
+    const user = roleTarget;
+    const role = roleDraft;
+    if (!user || !role) return;
+    setPendingId(user.user_id);
+    setErrorMsg(null);
+    setNotice(null);
+    try {
+      const res = await adminApi.setUserRoles(user.user_id, role);
+      // ⚠️ **重新拉列表**（不乐观更新单行）—— `token_version` 是
+      //    「存量 refresh 已全部作废」的凭据（ADR-0046 §⑤）。
+      await load();
+      setNotice({
+        type: 'success',
+        text:
+          `已把 ${res.username} 的角色改为 ${res.roles.join('/')}；` +
+          `token_version = ${res.token_version}（在手 refresh 全部失效，需重新登录）`,
+      });
+      setRoleTarget(null);
+      setRoleDraft(null);
+    } catch (err) {
+      setErrorMsg(describePcsError(err, '改角色失败'));
+    } finally {
+      setPendingId(null);
+    }
+  }
+
+  async function syncAd() {    setSyncing(true);
     setErrorMsg(null);
     setNotice(null);
     try {
@@ -212,21 +254,85 @@ export function UserAdminPage(): JSX.Element {
               title: '操作',
               key: '__actions',
               render: (_: unknown, row: AdminUser) => (
-                <Button
-                  size="small"
-                  danger
-                  data-testid={`admin-disable-${row.user_id}`}
-                  disabled={row.status === 'DISABLED' || pendingId === row.user_id}
-                  onClick={() => askDisable(row)}
-                >
-                  停用
-                </Button>
+                <Space>
+                  <Button
+                    size="small"
+                    data-testid={`admin-set-role-${row.user_id}`}
+                    // ⚠️ **不能改自己的角色** —— 后端 409 `SELF_ROLE_CHANGE_FORBIDDEN`
+                    //    （admin 能把自己降级 ⇒ 把自己关在门外）⇒ ⇒ ⇒ 前端直接**禁用**。
+                    disabled={row.user_id === selfUserId || pendingId === row.user_id}
+                    onClick={() => askSetRole(row)}
+                  >
+                    改角色
+                  </Button>
+                  <Button
+                    size="small"
+                    danger
+                    data-testid={`admin-disable-${row.user_id}`}
+                    disabled={row.status === 'DISABLED' || pendingId === row.user_id}
+                    onClick={() => askDisable(row)}
+                  >
+                    停用
+                  </Button>
+                </Space>
               ),
             },
           ]}
         />
       </Card>
       )}
+
+      {/* ⚠️ **改角色二次确认** —— 改完**存量 refresh 全部作废**（那个人当场
+          被踢下线）⇒ ⇒ ⇒ 确认框里要点名**谁**、**改成什么** */}
+      <Modal
+        open={roleTarget !== null}
+        title="改角色"
+        footer={null}
+        onCancel={() => {
+          setRoleTarget(null);
+          setRoleDraft(null);
+        }}
+        destroyOnHidden
+      >
+        <div data-testid="admin-set-role-confirm">
+          <p>
+            把 <strong>{roleTarget?.username}</strong>（{roleTarget?.display_name}）的全局角色改成：
+          </p>
+          <Select
+            data-testid="admin-set-role-select"
+            style={{ width: '100%' }}
+            value={roleDraft}
+            onChange={(v: string) => setRoleDraft(v)}
+            options={ROLE_CODES.map((code) => ({ value: code, label: code }))}
+          />
+          <p style={{ marginTop: 12 }}>
+            ⚠️ 改完 <strong>token_version 递增</strong> ⇒{' '}
+            <strong>在手 refresh 全部失效</strong>（该用户需重新登录）。
+            <br />
+            ⚠️ 这是「**临时纠错 / 临时授权**」—— 下次真实登录会按目录角色**覆盖**它。
+          </p>
+          <Space>
+            <Button
+              data-testid="admin-set-role-cancel"
+              onClick={() => {
+                setRoleTarget(null);
+                setRoleDraft(null);
+              }}
+            >
+              取消
+            </Button>
+            <Button
+              type="primary"
+              data-testid="admin-set-role-ok"
+              loading={pendingId !== null}
+              disabled={!roleDraft}
+              onClick={() => void confirmSetRole()}
+            >
+              确认改角色
+            </Button>
+          </Space>
+        </div>
+      </Modal>
 
       {/* ⚠️ **停用二次确认** —— 误点即误伤一个人（在手 refresh 全失效） */}
       <Modal
