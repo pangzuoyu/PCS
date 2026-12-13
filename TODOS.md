@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 219 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 220 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（43 条）⇒ ⇒ **已关闭**的 219 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（43 条）⇒ ⇒ **已关闭**的 220 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -35,7 +35,7 @@
 | `TODO-238` | 🟠 | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 |
 | `TODO-239` | 🟡 | 设备状态词表 —— **前端已对齐**（N/E/D/M/F + 中文标签）· 剩**后端词表校验（422）**未做 |
 | `TODO-240` | 🟡 | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 |
-| `TODO-064` | 🟡 | 全仓 **57 个**手写类型与生成契约 schema 同名（🟡 长期债，已有棘轮守卫） |
+| `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
 | `TODO-092` | 🟡 | ADMIN「角色分配」没有后端端点 |
 | `TODO-098` | 🟢 | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 |
 | `TODO-100` | 🟢 | 下一轮 review **必须**覆盖的未深审部分（复审追问 2） |
@@ -409,46 +409,43 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 
 ---
 
-## TODO-064: 全仓 **57 个**手写类型与生成契约 schema 同名（🟡 长期债，已有棘轮守卫）
+## TODO-289: **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） 🟡
 
-2026-10-20 实测（P9B-1 Task F0 顺带发现，**未修**）：
+**证据**（2026-12-13 · 清理计划 §1.5 · D7-A 实测）：
 
-`src/types/*.ts` 里有 **57 个** `export interface` 的名字**出现在
-`openapi.snapshot.json` 的 `components.schemas` 里** ⇒ 同一契约两份手抄。
+`TODO-064` 已于 2026-12-13 闭合（**判据 + 棘轮**已落地）⇒ ⇒ ⇒ 但它治的是
+「**看不清**」⇒ ⇒ ⇒ 债本身（同一契约两份手抄）**还在**⇒ ⇒ ⇒ **本条是那个债本身**。
 
-- **多数有消费方**（如 `HeatResultResponse` 被 `src/api/heat.ts` +
-  `src/mocks/heat.ts` import）⇒ 改它们要连带核对页面与 mocks ⇒ 不是删了就完。
-- ⚠️ **`npm run api:audit-types` 抓不到**：它维护的是一份**手写清单**
-  （**8 个**类型 · `scripts/audit-handwritten-types.mjs:91` 的 `AUDIT` 数组
-  ⇒ 2026-12-11 复核），结果模块与这批**都不在清单里**
-  ⇒ 「清单外的漂移」没有任何既有自动化会红。
-- 已知的**实质漂移**（不是「可能」）：`CostEstUpdateRequest` 等 6 个
-  `*UpdateRequest` **缺 `expected_hash`**（P9A-4 D2 之后后端必填）
-  ⇒ 按手写类型发请求必然 409。
-  ⚠️ **2026-12-11 复核 —— 这批已不成立**：那 18 个 `*UpdateRequest` /
-  `*ResultResponse` / `*ListResponse` **已在同批被删**（见下「本批做了什么」①）
-  ⇒ ⇒ ⇒ 「缺 `expected_hash` ⇒ 必然 409」**不再是活漂移**
-  ⇒ ⇒ ⇒ 本段保留为**历史取证**（这类漂移会随「整模块换生成类型」一起消失）。
+三档判据（`pcs-frontend/scripts/handwritten-types-inventory.mjs` · 基线
+`pcs-frontend/scripts/handwritten-types-baseline.json`）跑出来的**当前分布**：
 
-### 本批做了什么（不是全清）
+| 档 | 数量 | 含义 | 动作 |
+|---|---|---|---|
+| ① `DEAD` | **0** | 零消费方 | 删（当前无） |
+| ② `REEXPORT` | **23** | 字段名 / 粗分类 / 必填集与契约**一致** | **机械改成** `export type X = components['schemas']['X']` ⇒ 消费者零改动 |
+| ②b `CONTRACT` | **17** | **已经**是契约派生 | 不用动 |
+| ③ `MANUAL` | **45** | 字段不在契约里 / 类型不符 / 必填集不同 / 别名比不了 | **人工核清单**（脚本已列出**逐条原因**） |
 
-1. **删掉 6 个可编辑结果模块的 18 个**（`*UpdateRequest` / `*ResultResponse` /
-   `*ListResponse`）—— 全部**零消费方**且已漂移 ⇒ 直接判死，改用生成类型。
-2. **加棘轮守卫** `pcs-frontend/tests/types/no_handwritten_result_types.test.ts`：
-   - 定点：删掉的 18 个名字不许回来；
-   - 棘轮：同名手写类型数量**只许减不许增**（基线 **57**）；
-   - **零消费方 + 同名 ⇒ 直接判死**（除非登记例外）；
-   - 例外表不许变成死水（例外必须仍然存在）。
-   ⇒ 新写一个同名类型会红；修掉旧债会让计数下降。
+⇒ ⇒ ⇒ **本条 = ② 23 个 + ③ 45 个 = 68 个**（②b 那 17 个已完成）。
 
-### 建议
+**Why 还不做**：
+- ② 的 23 个虽然判据机械 ⇒ ⇒ ⇒ 但**改完仍要 `tsc` 说话**（判据只到
+  「字段名 + 粗分类 + 必填集」这一层 ⇒ 不覆盖嵌套结构 / 可空性）⇒ ⇒ ⇒
+  要**逐个模块**改 + 跑 vitest ⇒ ⇒ ⇒ 属**独立批次**（一次一个模块：
+  先 grep 消费方 → 改 import → `npm run typecheck` + `npm run test`）。
+- ③ 的 45 个**大多卡在「必填集不同」**（`required-set-differs`）⇒ ⇒ ⇒
+  那不是改名 ⇒ ⇒ ⇒ 是**契约与手写的必填口径本来就不同** ⇒ ⇒ ⇒
+  要逐个问「哪边对」⇒ ⇒ ⇒ **可能牵出业务口径问题**（⇒ 交人）。
 
-按模块逐个迁（一次一个模块：先 grep 消费方 → 改 import → 跑 vitest +
-typecheck）。优先迁「零消费方」的（它们连棘轮都判死，会直接红），
-其次是有 mocks 的（要同步 fixture 字段）。
+**归属**：独立批次（② 23 个可先做 · ③ 45 个按模块逐个核）。
 
-- **严重度**：MEDIUM（当前无功能故障；有消费方的那些仍在工作，但少字段时会静默）
-- **关联**：P9B-1 Task F0 · `scripts/audit-handwritten-types.mjs`（清单式审计的盲区）
+**为什么不用 `TODO-064` 继续挂**：`064` 的闭环定义是「**三档机械判据 + 纳入
+`api:audit-types` 棘轮**」（D7-A）⇒ ⇒ ⇒ 那已经做完 ⇒ ⇒ ⇒ 继续挂在 `064`
+名下 = 「判据做了但没人看清单」⇒ ⇒ ⇒ **拆条**（编号是追溯索引 ⇒ 拆得动）。
+
+- **严重度**：MEDIUM（当前无功能故障；③ 的那些少字段时**静默**）
+- **关联**：`TODO-064`（已闭 · 判据与棘轮）· `pcs-frontend/scripts/audit-handwritten-types.mjs`
+  （`--ratchet` 退出码 1）· `pcs-frontend/tests/types/handwritten_types_verdict.test.ts`
 
 ## TODO-092: ADMIN「角色分配」没有后端端点 🟡
 
@@ -1889,7 +1886,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（219 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（220 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2115,3 +2112,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-110` | `CreateStreamRequest.payload` 与 state-points body 是**裸 object** ⇒ 前端拿不到具名类型 ✅ 已闭（2026-12-13 · 清理计划 §1.4）⇒ ① **契约**：`CreateStreamRequest.payload` → `$ref StreamBase`（**新具名 schema**）· state-points body → `$ref StreamStatePointBase` ⇒ ⇒ ⇒ **前端两个载荷类型也改成契约派生**（`StreamCreatePayload` = `Pick<StreamBase, …>` · `StatePointPayload` = `StreamStatePointBase`）⇒ ⇒ ⇒ **手写副本清零** ⇒ ⇒ ⇒ 后端改字段名前端**当场红**；② ⚠️ **裸字段数净变化 = 0（不是计划预期的 −2）** —— `CreateStreamRequest.payload` 由裸 object 变具名（**−1**）⇒ 但**新具名 schema `StreamStatePointBase` 自己带一个 `composition_json`**（**任意 JSON 列** · 无固定结构）⇒ 仍算裸（**+1**）⇒ ⇒ ⇒ 棘轮 **71 ≤ 71 未涨**（`check_openapi_payload_coverage.py` exit 0）；③ 守卫：`tests/api/v1/test_stream_payload_named_models.py`（5 例 · 钉住两处 body 的 `$ref`）⇒ ④ 契约三件套已滚（`openapi.json` + 前端快照 + `api.d.ts`） | 2026-12-13 |
 | `TODO-111` | 物流详情三个端点的响应是**裸 dict / 裸 object 数组** ⇒ 前端手写本地类型 ✅ 已闭（2026-12-13 · 清理计划 §1.4）⇒ ① **后端 3/3 早已具名**（`StreamPropertiesResponse` / `StreamStatePointResponse` / `LineageGraphResponse`）⇒ ⇒ ⇒ 本批**只改前端**两条手写 `interface` → `components['schemas'][…]` 的 re-export（`StreamProperties` / `StreamStatePoint`）⇒ ⇒ ⇒ **三份手写副本清零**；② ⚠️ **渲染层仍按防御性读**（`?? '—'`）—— 契约说必填 ≠ 每一行都有值（端点 `response_model_exclude_unset=True`）⇒ ⇒ ⇒ 不因契约化就改成「必有」；③ 连带修掉 `StreamPropertiesTab.tsx` 的 **TS7053**（物性分组键曾是 `string` ⇒ 键名写错**编译期不红** ⇒ 运行时空表 ⇒ 现为 `keyof StreamProperties`） | 2026-12-13 |
 | `TODO-274` | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段）✅ 已闭（2026-12-13 · 清理计划 §1.4 · 重新框成**缺陷修复** · 裁决 D8-A）⇒ ① **根因**：引擎**早就有** `_compute_Cv_gas` ⇒ 恒 422 是**契约缺口**不是「不支持」⇒ ② **契约**：`CvCalculateRequest` 加 `Q_Nm3h`（**标况流量**）· `Q_m3h` 由**必填**改**可选**（⇒ 仅 LIQUID 路径必填）· 响应加 `approximation_note`；③ **按相态的必填参数表**落在 `app/services/cv/cv_phase_rules.py` ⇒ 校验放**端点层**（⇒ **422 `CV_INVALID_INPUT`**，**不是** `VALIDATION_ERROR` ⇒ 不破坏 cv 族既有错误码）⇒ ④ **TWO_PHASE 走气相分支**（引擎分流：非 LIQUID ⇒ 气相）⇒ 结果是**近似值** ⇒ 响应**必须**带 `approximation_note` ⇒ 前端**必须**显示（antd `Alert`）—— 否则用户把近似值当精确值用（**静默降级**）；⑤ **前端**：GAS/TWO_PHASE 发 `Q_Nm3h` 不发 `Q_m3h`（LIQUID 反之）· TWO_PHASE 的表单走**气相字段**（此前走液相 ⇒ 必 422）· **mock 与后端同口径**（此前 mock 把 TWO_PHASE 当液相 ⇒ mock 下「能算」而真后端 422）；⑥ **错误文案只列不合格的参数**（此前把**全部**参数都列进「必须正数」清单）⇒ ⑦ **SPEC 登记**：`docs/PCS-NOTE-SPEC-cv-气体相态-2026-12-13.md` + `PCS-UI-SPEC.md` **V2.28** ⇒ ⑧ ⚠️ **登记的剩余失真**（不在本批）：`rho`/`SG` 的「二选一」**不成立**（后端只认 `SG`）· `VAPOR` 引擎支持但**契约无此值** · 两相流详细法留 **P6+** | 2026-12-13 |
+| `TODO-064` | 全仓 **57 个**手写类型与生成契约 schema 同名（🟡 长期债，已有棘轮守卫） ✅ 已闭（2026-12-13 · 清理计划 §1.5 · **D7-A**）⇒ ⇒ ⇒ 闭环定义 =「**三档机械判据 + 纳入 `api:audit-types` 棘轮**」⇒ ⇒ ⇒ 交付：`pcs-frontend/scripts/handwritten-types-inventory.mjs`（新 · 三档判据：① 零消费方⇒DEAD ② 有消费方且字段/粗分类/必填集一致⇒REEXPORT ②b 已是契约派生⇒CONTRACT ③ 其余⇒MANUAL+**逐条原因**）· `pcs-frontend/scripts/handwritten-types-baseline.json`（新 · **棘轮基线 85 个 · 不许涨**）· `pcs-frontend/scripts/audit-handwritten-types.mjs`（扩展 · `--ratchet` 退出码 1 + `--write-baseline`）· `pcs-frontend/tests/types/handwritten_types_verdict.test.ts`（新 · 7 例 · 含 **3 条变异自证**）⇒ ⇒ ⇒ 实测分布：**① DEAD 0 · ② REEXPORT 23 · ②b CONTRACT 17 · ③ MANUAL 45**⇒ ⇒ ⇒ ⚠️ **债本身仍在**（68 个待迁）⇒ ⇒ ⇒ **拆条 `TODO-289`** | 2026-12-13 |

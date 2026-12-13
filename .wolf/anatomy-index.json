@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-13T01:32:57.527Z",
-    "fileCount": 1945,
+    "lastScanned": "2026-12-13T01:49:32.847Z",
+    "fileCount": 1949,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "cc130121dfab57385b9cd21b01caef2911806d08d76d7fb8d99c4839db779c3d",
-    "storeUpdatedAt": "2026-12-13T01:32:57.543Z",
-    "rootHash": "c49dad078bfa1913"
+    "renderedHash": "ecd9c3c7a42e7e21554e58ba1f2592c054187f82b98ffecdc47cac192d39873c",
+    "storeUpdatedAt": "2026-12-13T01:49:32.862Z",
+    "rootHash": "20653189c3670a18"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 41510,
-      "hash": "e44550f356ba7958",
-      "size": 271236,
-      "mtimeMs": 1797087078592.5356,
-      "updatedAt": "2026-12-12T14:51:18.646Z",
+      "tokens": 41224,
+      "hash": "5d7d96eda7682543",
+      "size": 269333,
+      "mtimeMs": 1797126572793.1807,
+      "updatedAt": "2026-12-13T01:49:32.847Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -28152,40 +28152,40 @@
     },
     "pcs-frontend/scripts/audit-handwritten-types.mjs": {
       "description": "手写类型 vs 生成契约的漂移审计（2026-10-19，TODO-039 审计）",
-      "tokens": 1937,
-      "hash": "9a4dcfeb69980d18",
-      "size": 8675,
-      "mtimeMs": 1792367660044.838,
-      "updatedAt": "2026-10-18T23:54:20.094Z",
+      "tokens": 2625,
+      "hash": "f7c0c54b3e0ff573",
+      "size": 12038,
+      "mtimeMs": 1797126306617.9822,
+      "updatedAt": "2026-12-13T01:45:06.672Z",
       "source": "hook",
       "symbols": [
         {
           "name": "deref",
           "kind": "fn",
-          "startLine": 42,
-          "endLine": 52,
+          "startLine": 51,
+          "endLine": 61,
           "tokens": 86
         },
         {
           "name": "jsonSchema",
           "kind": "fn",
-          "startLine": 53,
-          "endLine": 72,
+          "startLine": 62,
+          "endLine": 81,
           "tokens": 207
         },
         {
           "name": "tsFields",
           "kind": "fn",
-          "startLine": 73,
-          "endLine": 80,
+          "startLine": 82,
+          "endLine": 89,
           "tokens": 96
         },
         {
           "name": "pageUses",
           "kind": "fn",
-          "startLine": 81,
-          "endLine": 185,
-          "tokens": 1304
+          "startLine": 90,
+          "endLine": 252,
+          "tokens": 1954
         }
       ]
     },
@@ -28712,11 +28712,11 @@
     },
     "pcs-backend/tests/alembic/test_p8_011_streams_vocab.py": {
       "description": "`streams` 词表 CHECK 的迁移（p8_011）的结构自检。",
-      "tokens": 2200,
-      "hash": "0877d762a0c81e5d",
-      "size": 9997,
-      "mtimeMs": 1797083242035.2175,
-      "updatedAt": "2026-12-12T13:47:22.090Z",
+      "tokens": 2577,
+      "hash": "47e8417edc6d3162",
+      "size": 11833,
+      "mtimeMs": 1797125873104.7961,
+      "updatedAt": "2026-12-13T01:37:53.204Z",
       "source": "hook",
       "symbols": [
         {
@@ -28751,21 +28751,21 @@
           "name": "TestHeadChainVocabulary",
           "kind": "class",
           "startLine": 151,
-          "endLine": 205,
-          "tokens": 595
+          "endLine": 239,
+          "tokens": 972
         },
         {
           "name": "TestRawPhaseHasNoCheck",
           "kind": "class",
-          "startLine": 206,
-          "endLine": 217,
+          "startLine": 240,
+          "endLine": 251,
           "tokens": 121
         },
         {
           "name": "TestEnumVocabularyCounts",
           "kind": "class",
-          "startLine": 218,
-          "endLine": 237,
+          "startLine": 252,
+          "endLine": 271,
           "tokens": 197
         }
       ]
@@ -48776,11 +48776,11 @@
     },
     "pcs-frontend/package.json": {
       "description": "Node.js package manifest",
-      "tokens": 489,
-      "hash": "f39ffbbd99041c25",
-      "size": 1711,
-      "mtimeMs": 1794904439455.8025,
-      "updatedAt": "2026-11-17T08:33:59.503Z",
+      "tokens": 492,
+      "hash": "84e8384390a0efb4",
+      "size": 1721,
+      "mtimeMs": 1797126377464.7844,
+      "updatedAt": "2026-12-13T01:46:17.518Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/LoginPage.tsx": {
@@ -72785,6 +72785,186 @@
       "size": 5217,
       "mtimeMs": 1797125158774.977,
       "updatedAt": "2026-12-13T01:25:58.822Z",
+      "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_018_streams_source_check_from_enum.py": {
+      "description": "按 `StreamSource` 枚举重建 `streams.source` 的 CHECK（`ck_streams_source_valid`）。",
+      "tokens": 757,
+      "hash": "c14bbfbe0e6ff505",
+      "size": 3631,
+      "mtimeMs": 1797125894423.7778,
+      "updatedAt": "2026-12-13T01:38:14.494Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_enum_values",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 67,
+          "tokens": 71
+        },
+        {
+          "name": "_in_list",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 71,
+          "tokens": 27
+        },
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 91,
+          "tokens": 163
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 99,
+          "tokens": 88
+        }
+      ]
+    },
+    "pcs-frontend/scripts/handwritten-types-inventory.mjs": {
+      "description": "手写类型 × 生成契约的**同名清单**（TODO-064 · 清理计划 §1.5 · D7-A）。",
+      "tokens": 2749,
+      "hash": "afee210060c9777e",
+      "size": 12498,
+      "mtimeMs": 1797126310086.973,
+      "updatedAt": "2026-12-13T01:45:10.139Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "dirname_",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 43,
+          "tokens": 24
+        },
+        {
+          "name": "loadContract",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 48,
+          "tokens": 39
+        },
+        {
+          "name": "deref",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 59,
+          "tokens": 84
+        },
+        {
+          "name": "schemaFields",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 68,
+          "tokens": 63
+        },
+        {
+          "name": "walk",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 79,
+          "tokens": 89
+        },
+        {
+          "name": "handwrittenTypes",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 91,
+          "tokens": 124
+        },
+        {
+          "name": "sourceFiles",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 96,
+          "tokens": 37
+        },
+        {
+          "name": "consumerCount",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 114,
+          "tokens": 150
+        },
+        {
+          "name": "handwrittenFields",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 133,
+          "tokens": 198
+        },
+        {
+          "name": "typeKind",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 145,
+          "tokens": 121
+        },
+        {
+          "name": "contractTypeKind",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 168,
+          "tokens": 221
+        },
+        {
+          "name": "aliasBody",
+          "kind": "fn",
+          "startLine": 169,
+          "endLine": 175,
+          "tokens": 72
+        },
+        {
+          "name": "isContractDerived",
+          "kind": "fn",
+          "startLine": 176,
+          "endLine": 184,
+          "tokens": 84
+        },
+        {
+          "name": "collectInventory",
+          "kind": "fn",
+          "startLine": 185,
+          "endLine": 257,
+          "tokens": 718
+        },
+        {
+          "name": "loadBaseline",
+          "kind": "fn",
+          "startLine": 258,
+          "endLine": 282,
+          "tokens": 163
+        },
+        {
+          "name": "checkRatchet",
+          "kind": "fn",
+          "startLine": 283,
+          "endLine": 321,
+          "tokens": 360
+        }
+      ]
+    },
+    "pcs-frontend/scripts/handwritten-types-inventory.d.mts": {
+      "description": "`handwritten-types-inventory.mjs` 的类型声明（给 TS 侧用）。",
+      "tokens": 639,
+      "hash": "0efb7785c54504fb",
+      "size": 2932,
+      "mtimeMs": 1797126283856.043,
+      "updatedAt": "2026-12-13T01:44:43.909Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/types/handwritten_types_verdict.test.ts": {
+      "description": "同名手写类型的**三档判据**与**棘轮**（TODO-064 · 清理计划 §1.5 · D7-A）。",
+      "tokens": 876,
+      "hash": "f750d31387dede36",
+      "size": 3926,
+      "mtimeMs": 1797126326126.929,
+      "updatedAt": "2026-12-13T01:45:26.183Z",
       "source": "hook"
     }
   }

@@ -13,7 +13,7 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "api:gen": "bash scripts/gen-api-types.sh",
-    "api:audit-types": "node scripts/audit-handwritten-types.mjs",
+    "api:audit-types": "node scripts/audit-handwritten-types.mjs --ratchet",
     "api:check": "bash scripts/check-api-drift.sh",
     "e2e": "playwright test --project=chromium",
     "e2e:install": "playwright install chromium",
