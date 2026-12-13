@@ -16,6 +16,12 @@
 7. ⚠️ **测不到 ≠ 是 0** —— Redis 读不到 ⇒ ⇒ ⇒ 队列深度**不产出序列**
    （而不是报 0 ⇒ ⇒ ⇒ 否则「队列积压」告警永远显示正常）
 """
+# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
+#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
+#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
+#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
+#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
+#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import re

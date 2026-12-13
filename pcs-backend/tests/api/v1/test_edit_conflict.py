@@ -18,6 +18,12 @@
 ⇒ 冲突对象在 `detail.conflict`（ADR-0048 §⑦ 原文写的是顶层三字段，
 已按仓库信封归一 —— ADR 已修订）。
 """
+# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
+#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
+#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
+#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
+#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
+#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid

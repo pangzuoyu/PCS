@@ -72,8 +72,8 @@ def _payload(**kw) -> dict[str, Any]:
     return base
 
 
-async def _create(client, proj, headers, **kw) -> dict[str, Any]:
-    resp = await client.post(
+async def _create(strict_client, proj, headers, **kw) -> dict[str, Any]:
+    resp = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _payload(**kw)},
         headers=headers,
@@ -83,13 +83,14 @@ async def _create(client, proj, headers, **kw) -> dict[str, Any]:
 
 
 async def test_list_streams_includes_reference_count(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     """列表响应每行都带 `reference_count`。"""
     proj = await make_project()
-    await _create(client, proj, designer_headers, stream_name="S-1")
+    await grant_actor_project("ref-designer", proj.project_id)
+    await _create(strict_client, proj, designer_headers, stream_name="S-1")
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams", headers=designer_headers
     )
     assert resp.status_code == 200, resp.text
@@ -100,13 +101,14 @@ async def test_list_streams_includes_reference_count(
 
 
 async def test_list_streams_reference_count_is_zero_when_unreferenced(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     """无引用 ⇒ 0（**不是**缺字段、也不是 null）。"""
     proj = await make_project()
-    await _create(client, proj, designer_headers, stream_name="S-1")
+    await grant_actor_project("ref-designer", proj.project_id)
+    await _create(strict_client, proj, designer_headers, stream_name="S-1")
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams", headers=designer_headers
     )
     items = resp.json()
@@ -114,7 +116,7 @@ async def test_list_streams_reference_count_is_zero_when_unreferenced(
 
 
 async def test_list_streams_counts_downstream_streams(
-    client, db_session, make_project, designer_headers
+    strict_client, db_session, make_project, designer_headers, grant_actor_project
 ):
     """下游物流 ⇒ 被引用的那条计数 ≥ 1。"""
     from sqlalchemy import update
@@ -122,8 +124,9 @@ async def test_list_streams_counts_downstream_streams(
     from app.models.project import Stream
 
     proj = await make_project()
-    upstream = await _create(client, proj, designer_headers, stream_name="S-UP")
-    downstream = await _create(client, proj, designer_headers, stream_name="S-DOWN")
+    await grant_actor_project("ref-designer", proj.project_id)
+    upstream = await _create(strict_client, proj, designer_headers, stream_name="S-UP")
+    downstream = await _create(strict_client, proj, designer_headers, stream_name="S-DOWN")
 
     # 直连 DB 建「下游」关系（API 的创建载荷里没有 upstream_stream_id）
     await db_session.execute(
@@ -133,7 +136,7 @@ async def test_list_streams_counts_downstream_streams(
     )
     await db_session.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams", headers=designer_headers
     )
     items = {i["stream_name"]: i for i in resp.json()}
@@ -142,7 +145,7 @@ async def test_list_streams_counts_downstream_streams(
 
 
 async def test_list_streams_does_not_query_per_row(
-    client, monkeypatch, make_project, designer_headers
+    strict_client, monkeypatch, make_project, designer_headers, grant_actor_project
 ):
     """⚠️ **N+1 守卫**：列表 10 条物流 ⇒ 计数**不是** 10 次。
 
@@ -151,9 +154,10 @@ async def test_list_streams_does_not_query_per_row(
     from app.services.stream_service import StreamService
 
     proj = await make_project()
+    await grant_actor_project("ref-designer", proj.project_id)
     for i in range(10):
         await _create(
-            client, proj, designer_headers, stream_name=f"S-{i:02d}"
+            strict_client, proj, designer_headers, stream_name=f"S-{i:02d}"
         )
 
     calls: list[tuple[int, object]] = []
@@ -165,7 +169,7 @@ async def test_list_streams_does_not_query_per_row(
 
     monkeypatch.setattr(StreamService, "reference_counts", staticmethod(_spy))
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams", headers=designer_headers
     )
     assert resp.status_code == 200, resp.text

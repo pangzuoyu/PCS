@@ -27,6 +27,9 @@
 ⇒ ⇒ ⇒ 这里监听引擎的 `before_cursor_execute` ⇒ ⇒ ⇒ **当场**看见
 「有没有 INSERT user_projects」「补的角色是什么」「有没有 INSERT projects」。
 """
+# client-ok: **本文件就是 `client` 这条入口的规格测试** ⇒ ⇒ ⇒ 用 `client`
+#   是**被测对象本身**（不是「顺手用了」）⇒ ⇒ ⇒ 迁到 `strict_client` 会让它
+#   **测不到东西** ⇒ ⇒ ⇒ ⇒ 本行**长期保留**（不属于 TODO-141 的待迁债务）。
 
 from __future__ import annotations
 

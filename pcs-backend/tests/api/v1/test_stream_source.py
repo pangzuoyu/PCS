@@ -86,8 +86,8 @@ def _payload(**kw) -> dict[str, Any]:
     return base
 
 
-async def _create(client, proj, headers, **kw):
-    return await client.post(
+async def _create(strict_client, proj, headers, **kw):
+    return await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _payload(**kw)},
         headers=headers,
@@ -100,31 +100,34 @@ async def _create(client, proj, headers, **kw):
 
 
 async def test_create_without_source_defaults_to_manual(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     """不传 `source` ⇒ 落库为 `MANUAL`（默认值在**契约层**兜住）。"""
     proj = await make_project()
-    resp = await _create(client, proj, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    resp = await _create(strict_client, proj, designer_headers)
     assert resp.status_code == 201, resp.text
     assert resp.json()["source"] == "MANUAL"
 
 
 async def test_create_with_source_sim_import(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     """显式传 `source='SIM_IMPORT'` ⇒ 落库正确。"""
     proj = await make_project()
-    resp = await _create(client, proj, designer_headers, source="SIM_IMPORT")
+    await grant_actor_project("test-designer", proj.project_id)
+    resp = await _create(strict_client, proj, designer_headers, source="SIM_IMPORT")
     assert resp.status_code == 201, resp.text
     assert resp.json()["source"] == "SIM_IMPORT"
 
 
 async def test_create_with_invalid_source_is_422(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     """⚠️ 词表外的值 ⇒ **422**（API 路径上是 Pydantic 枚举先拒）。"""
     proj = await make_project()
-    resp = await _create(client, proj, designer_headers, source="INVALID")
+    await grant_actor_project("test-designer", proj.project_id)
+    resp = await _create(strict_client, proj, designer_headers, source="INVALID")
     assert resp.status_code == 422, resp.text
 
 
@@ -157,12 +160,13 @@ async def test_db_check_constraint_rejects_invalid_source(db_session):
 
 
 async def test_list_response_carries_source(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     """列表响应带 `source` 字段。"""
     proj = await make_project()
-    await _create(client, proj, designer_headers, source="EXCEL")
-    resp = await client.get(
+    await grant_actor_project("test-designer", proj.project_id)
+    await _create(strict_client, proj, designer_headers, source="EXCEL")
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams", headers=designer_headers
     )
     assert resp.status_code == 200, resp.text
@@ -171,15 +175,16 @@ async def test_list_response_carries_source(
     assert items[0]["source"] == "EXCEL"
 
 
-async def test_list_filter_by_source(client, make_project, designer_headers):
+async def test_list_filter_by_source(strict_client, make_project, designer_headers, grant_actor_project):
     """`?source=MANUAL` ⇒ 只返回匹配的。"""
     proj = await make_project()
-    await _create(client, proj, designer_headers, stream_name="S-A")
+    await grant_actor_project("test-designer", proj.project_id)
+    await _create(strict_client, proj, designer_headers, stream_name="S-A")
     await _create(
-        client, proj, designer_headers, stream_name="S-B", source="SIM_IMPORT"
+        strict_client, proj, designer_headers, stream_name="S-B", source="SIM_IMPORT"
     )
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams?source=SIM_IMPORT",
         headers=designer_headers,
     )

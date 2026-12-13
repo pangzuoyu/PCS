@@ -76,8 +76,8 @@ def _payload(**kw) -> dict[str, Any]:
     return base
 
 
-async def _create_stream(client, project_id, headers) -> str:
-    r = await client.post(
+async def _create_stream(strict_client, project_id, headers) -> str:
+    r = await strict_client.post(
         f"/api/v1/projects/{project_id}/streams",
         json={"payload": _payload()},
         headers=headers,
@@ -93,13 +93,14 @@ async def _create_stream(client, project_id, headers) -> str:
 
 @pytest.mark.asyncio
 async def test_delete_unreferenced_stream_succeeds(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     """无任何引用 → DELETE 204。"""
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
 
-    r = await client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
+    r = await strict_client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
     assert r.status_code == 204, r.text
 
 
@@ -110,11 +111,12 @@ async def test_delete_unreferenced_stream_succeeds(
 
 @pytest.mark.asyncio
 async def test_delete_blocked_when_state_point_references(
-    client, db, make_project, designer_headers
+    strict_client, db, make_project, designer_headers, grant_actor_project
 ):
     """存在 stream_state_points 引用 → 409 SIM_STREAM_REFERENCED。"""
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
 
     # 直接 DB 写入状态点
     sp = StreamStatePoint(
@@ -131,7 +133,7 @@ async def test_delete_blocked_when_state_point_references(
     db.add(sp)
     await db.commit()
 
-    r = await client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
+    r = await strict_client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
     assert r.status_code == 409, r.text
     body = r.json()
     assert body["code"] == "SIM_STREAM_REFERENCED"
@@ -146,11 +148,12 @@ async def test_delete_blocked_when_state_point_references(
 
 @pytest.mark.asyncio
 async def test_delete_blocked_when_flash_result_references(
-    client, db, make_project, designer_headers
+    strict_client, db, make_project, designer_headers, grant_actor_project
 ):
     """存在 flash_results 引用 → 409 SIM_STREAM_REFERENCED。"""
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
 
     flash = FlashResult(
         stream_id=uuid.UUID(sid),
@@ -165,7 +168,7 @@ async def test_delete_blocked_when_flash_result_references(
     db.add(flash)
     await db.commit()
 
-    r = await client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
+    r = await strict_client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
     assert r.status_code == 409, r.text
     body = r.json()
     assert body["code"] == "SIM_STREAM_REFERENCED"
@@ -179,7 +182,7 @@ async def test_delete_blocked_when_flash_result_references(
 
 @pytest.mark.asyncio
 async def test_delete_blocked_when_downstream_stream_references(
-    client, db, make_project, designer_headers
+    strict_client, db, make_project, designer_headers, grant_actor_project
 ):
     """存在**下游物流**引用（`streams.upstream_stream_id`）→ 409。
 
@@ -194,7 +197,8 @@ async def test_delete_blocked_when_downstream_stream_references(
     也不知道「先删下游 B」这条唯一出路）。
     """
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
 
     # 下游物流：B 的 upstream_stream_id = A（计算出口流就是这么写的）
     downstream = Stream(
@@ -210,7 +214,7 @@ async def test_delete_blocked_when_downstream_stream_references(
     db.add(downstream)
     await db.commit()
 
-    r = await client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
+    r = await strict_client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
     assert r.status_code == 409, r.text
     body = r.json()
     assert body["code"] == "SIM_STREAM_REFERENCED"
@@ -225,11 +229,12 @@ async def test_delete_blocked_when_downstream_stream_references(
 
 @pytest.mark.asyncio
 async def test_delete_blocked_lists_all_referencing_tables(
-    client, db, make_project, designer_headers
+    strict_client, db, make_project, designer_headers, grant_actor_project
 ):
     """多处引用时，错误信息应含所有引用表名（按表名去重）。"""
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
 
     sp = StreamStatePoint(
         stream_id=uuid.UUID(sid),
@@ -255,7 +260,7 @@ async def test_delete_blocked_lists_all_referencing_tables(
     db.add_all([sp, flash])
     await db.commit()
 
-    r = await client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
+    r = await strict_client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
     assert r.status_code == 409
     body = r.json()
     assert body["code"] == "SIM_STREAM_REFERENCED"
@@ -270,8 +275,8 @@ async def test_delete_blocked_lists_all_referencing_tables(
 
 
 @pytest.mark.asyncio
-async def test_delete_unknown_stream_returns_404(client, designer_headers):
-    r = await client.delete(
+async def test_delete_unknown_stream_returns_404(strict_client, designer_headers, grant_actor_project):
+    r = await strict_client.delete(
         f"/api/v1/streams/{uuid.uuid4()}", headers=designer_headers
     )
     assert r.status_code == 404
@@ -279,21 +284,23 @@ async def test_delete_unknown_stream_returns_404(client, designer_headers):
 
 @pytest.mark.asyncio
 async def test_delete_missing_bearer_returns_401(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
-    r = await client.delete(f"/api/v1/streams/{sid}")
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
+    r = await strict_client.delete(f"/api/v1/streams/{sid}")
     assert r.status_code == 401
 
 
 @pytest.mark.asyncio
 async def test_delete_viewer_role_forbidden(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
     viewer_token = create_access_token(subject="viewer", role="VIEWER")
     headers = {"Authorization": f"Bearer {viewer_token}"}
-    r = await client.delete(f"/api/v1/streams/{sid}", headers=headers)
+    r = await strict_client.delete(f"/api/v1/streams/{sid}", headers=headers)
     assert r.status_code == 403

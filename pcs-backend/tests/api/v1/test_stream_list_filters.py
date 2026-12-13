@@ -73,8 +73,8 @@ def _payload(**kw) -> dict[str, Any]:
     return base
 
 
-async def _create(client, proj, headers, **kw) -> dict[str, Any]:
-    resp = await client.post(
+async def _create(strict_client, proj, headers, **kw) -> dict[str, Any]:
+    resp = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _payload(**kw)},
         headers=headers,
@@ -83,13 +83,16 @@ async def _create(client, proj, headers, **kw) -> dict[str, Any]:
     return resp.json()
 
 
-async def test_list_filter_by_phase(client, make_project, designer_headers):
+async def test_list_filter_by_phase(
+    strict_client, make_project, designer_headers, grant_actor_project
+):
     """`?phase=VAPOR` ⇒ 只返回相态匹配的（不是「带了参数但没筛」）。"""
     proj = await make_project()
-    await _create(client, proj, designer_headers, stream_name="S-LIQ", phase="LIQUID")
-    await _create(client, proj, designer_headers, stream_name="S-VAP", phase="VAPOR")
+    await grant_actor_project("test-designer", proj.project_id)
+    await _create(strict_client, proj, designer_headers, stream_name="S-LIQ", phase="LIQUID")
+    await _create(strict_client, proj, designer_headers, stream_name="S-VAP", phase="VAPOR")
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams?phase=VAPOR",
         headers=designer_headers,
     )
@@ -98,7 +101,7 @@ async def test_list_filter_by_phase(client, make_project, designer_headers):
 
 
 async def test_list_filter_by_sign_status(
-    client, db_session, make_project, designer_headers
+    strict_client, db_session, make_project, designer_headers, grant_actor_project
 ):
     """`?sign_status=CHECKED` ⇒ 只返回状态匹配的（不是「带了参数但没筛」）。"""
     from sqlalchemy import update
@@ -107,8 +110,9 @@ async def test_list_filter_by_sign_status(
     from app.models.project import Stream
 
     proj = await make_project()
-    await _create(client, proj, designer_headers, stream_name="S-DRAFT")
-    checked = await _create(client, proj, designer_headers, stream_name="S-CHECKED")
+    await grant_actor_project("test-designer", proj.project_id)
+    await _create(strict_client, proj, designer_headers, stream_name="S-DRAFT")
+    checked = await _create(strict_client, proj, designer_headers, stream_name="S-CHECKED")
 
     # 直连 DB 改状态（本用例只关心**筛选**行为，不关心状态机怎么推进）
     await db_session.execute(
@@ -118,7 +122,7 @@ async def test_list_filter_by_sign_status(
     )
     await db_session.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams?sign_status=CHECKED",
         headers=designer_headers,
     )
@@ -127,14 +131,15 @@ async def test_list_filter_by_sign_status(
 
 
 async def test_list_filters_are_combined_with_and(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     """⚠️ 四项筛选按 **AND** 组合（SPEC §7.7.1）—— 不是「任一命中」。"""
     proj = await make_project()
-    await _create(client, proj, designer_headers, stream_name="S-1", phase="LIQUID")
-    await _create(client, proj, designer_headers, stream_name="S-2", phase="VAPOR")
+    await grant_actor_project("test-designer", proj.project_id)
+    await _create(strict_client, proj, designer_headers, stream_name="S-1", phase="LIQUID")
+    await _create(strict_client, proj, designer_headers, stream_name="S-2", phase="VAPOR")
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams?phase=LIQUID&case_type=NORMAL",
         headers=designer_headers,
     )
@@ -142,7 +147,7 @@ async def test_list_filters_are_combined_with_and(
     assert [i["stream_name"] for i in resp.json()] == ["S-1"]
 
     # 相态命中但工况不命中 ⇒ 空（AND ⇒ 一个都不返回）
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams?phase=LIQUID&case_type=TURN_DOWN",
         headers=designer_headers,
     )
