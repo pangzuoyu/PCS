@@ -35,6 +35,7 @@ from app.db.session import get_db
 from app.models.project import Stream
 from app.schemas.cv import CvCalculateRequest, CvCalculateResponse
 from app.services.cv.cv_persist import CvService
+from app.services.cv.cv_phase_rules import missing_phase_params
 
 router = APIRouter(prefix="/cv", tags=["cv"])
 
@@ -65,11 +66,27 @@ async def cv_calculate(
         db, user_id=user.user_id, project_id=req.project_id,
         actor_roles=user.roles,
     )
+    # ⚠️ **按相态的必填参数聚合判定**（TODO-274 · 清理计划 §1.4 · D8-A）
+    # ⇒ ⇒ ⇒ 一次列出**全部**缺项（不是「修一个报一个」）
+    # ⇒ ⇒ ⇒ 且**只列不合格的那些**（不把别相态的参数混进文案）
+    # ⇒ ⇒ ⇒ 放端点层（而非 Pydantic model_validator）⇒ ⇒ ⇒ 信封沿用
+    #     cv 端点既有约定 `code="CV_INVALID_INPUT"`（TODO-272）
+    payload_in = req.model_dump()
+    missing = missing_phase_params(req.fluid_phase, payload_in)
+    if missing:
+        raise PcsError(
+            code="CV_INVALID_INPUT",
+            message=(
+                f"{req.fluid_phase} 路径缺少必填参数：{'、'.join(missing)}"
+                f"（缺省 / 显式 null 都无法计算）"
+            ),
+            status=422,
+        )
     try:
         cv_result = await CvService.persist_calculate(
             db,
             source_stream_id=req.source_stream_id,
-            request=req.model_dump(),
+            request=payload_in,
         )
     except ValueError as e:
         # CvEngine 参数异常（SG<=0 / Pc<=Pv / Q<=0 等）→ 422 envelope
@@ -105,6 +122,16 @@ async def cv_calculate(
         fl=(cv_result.output_json or {}).get("fl"),
         flash_steam_rate_kg_s=(cv_result.output_json or {}).get("flash_steam_rate_kg_s"),
         masonelian_model=cv_result.masonelian_model,
+        # ⚠️ **TODO-274 · 人裁点默认口径①**：`TWO_PHASE` 走的是**同一条气相分支**
+        # ⇒ ⇒ ⇒ 放开 GAS 会顺带放出两相流的**近似**结果 ⇒ ⇒ ⇒ 响应里**标注**，
+        #      否则用户会把近似值当精确值用（**静默降级**）。
+        approximation_note=(
+            "两相流（TWO_PHASE）当前按**气相近似分支**计算"
+            "（IEC 60534-2-1 §6.3 单相气体公式）⇒ 结果为**近似值**；"
+            "两相流详细法待 P6+。"
+            if req.fluid_phase == "TWO_PHASE"
+            else None
+        ),
         standard_profile_code=cv_result.standard_profile_code,
         design_stage=cv_result.design_stage.value
         if hasattr(cv_result.design_stage, "value")

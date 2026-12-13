@@ -77,16 +77,14 @@ export interface StreamListItem {
 export type ValidateStreamResponse = components['schemas']['ValidateStreamResponse'];
 
 /**
- * 写入载荷 —— **契约派生**（字段名取自 `StreamResponse`）。
+ * 写入载荷 —— **契约派生**（字段名取自 `StreamBase` · TODO-110 已闭）。
  *
- * ⚠️ 契约里 `CreateStreamRequest.payload` 是**裸 object**
- * （`additionalProperties: true`，**没有结构**）⇒ 没有具名 schema 可引用 ⇒
- * 这里从**响应** schema 取字段名（`StreamBase` 与 `StreamResponse` 同名同义）。
- * ⚠️ 这是裸载荷闸门里的**已知缺口**（登记为 TODO-110）⇒ 后端把 payload
- * 收紧成具名 schema 后，这里换成 `components['schemas'][...]` 即可。
+ * ⚠️ 契约里 `CreateStreamRequest.payload` 现在**已具名**（`$ref StreamBase`）
+ * ⇒ ⇒ ⇒ 这里引用**请求**侧的那个 schema（不是响应侧的 `StreamResponse`）
+ * ⇒ ⇒ ⇒ 后端改字段名前端**不会静默失配**。
  */
 export type StreamCreatePayload = Pick<
-  Stream,
+  components['schemas']['StreamBase'],
   | 'stream_name'
   | 'description'
   | 'case_type'
@@ -100,47 +98,30 @@ export type StreamCreatePayload = Pick<
 >;
 
 /**
- * 状态点载荷 —— ⚠️ **手写**（契约里 state-points 的 body 同样是裸 object）。
+ * 状态点载荷 —— **契约派生**（TODO-110 已闭）。
  *
- * 字段与后端 `StreamStatePointBase` 逐字一致；必填项：
- * `state_label` / `case_type` / `temp` / `press` / `phase` / `mass_flow` /
- * `composition_json` / `source_type`。
+ * ⚠️ 契约里 state-points 的 body 现在**已具名**（`$ref StreamStatePointBase`）
+ * ⇒ ⇒ ⇒ 这里引用契约而不是手写副本 ⇒ ⇒ ⇒ 后端改字段名前端**不会静默失配**。
  */
-export interface StatePointPayload {
-  state_label: string;
-  case_type: 'NORMAL' | 'MIN' | 'MAX' | 'ALTERNATE';
-  temp: number;
-  press: number;
-  phase: components['schemas']['StreamPhase'];
-  mass_flow: number;
-  composition_json: Record<string, unknown>;
-  vapor_fraction?: number | null;
-  source_type: components['schemas']['StreamSourceType'];
-}
+export type StatePointPayload = components['schemas']['StreamStatePointBase'];
 
 /**
- * 物性（`GET /streams/{id}/properties`）—— ⚠️ 契约里响应是**裸 dict**
- * （`additionalProperties: true`，**无结构**）⇒ 本地类型（见 TODO-111）。
+ * 物性（`GET /streams/{id}/properties`）—— **契约派生**（TODO-111）。
+ *
+ * ⚠️ 后端响应模型**早已具名**（`StreamPropertiesResponse`：4 个物性袋 +
+ * `stream_id`）⇒ ⇒ ⇒ 这里引用契约而不是手写副本
+ * ⇒ ⇒ ⇒ 后端加字段前端**不会静默失配**。
  */
-export interface StreamProperties {
-  [key: string]: unknown;
-}
+export type StreamProperties = components['schemas']['StreamPropertiesResponse'];
 
 /**
- * 状态点（`GET /streams/{id}/state-points`）—— ⚠️ 裸 object 数组（TODO-111）。
+ * 状态点（`GET /streams/{id}/state-points`）—— **契约派生**（TODO-111）。
  *
- * ⚠️ 值类型一律**可选**：后端可能返回缺字段的行 ⇒ 渲染层必须防御性读。
+ * ⚠️ 后端响应模型**早已具名**（`StreamStatePointResponse`）⇒ ⇒ ⇒ 引用契约。
+ * ⚠️ 渲染层仍按**防御性**读（`?? '—'`）—— 契约说必填 ≠ 每一行都有值
+ * （端点 `response_model_exclude_unset=True` ⇒ 缺字段的行不会被补齐）。
  */
-export interface StreamStatePoint {
-  state_label?: string;
-  case_type?: string;
-  temp?: number | null;
-  press?: number | null;
-  phase?: string | null;
-  mass_flow?: number | null;
-  vapor_fraction?: number | null;
-  [key: string]: unknown;
-}
+export type StreamStatePoint = components['schemas']['StreamStatePointResponse'];
 
 /**
  * 血缘节点（`GET /lineage/{record_type}/{record_id}/graph` 的一项）——

@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 216 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 219 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（46 条）⇒ ⇒ **已关闭**的 216 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（43 条）⇒ ⇒ **已关闭**的 219 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -40,8 +40,6 @@
 | `TODO-098` | 🟢 | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 |
 | `TODO-100` | 🟢 | 下一轮 review **必须**覆盖的未深审部分（复审追问 2） |
 | `TODO-109` | 🟡 | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 |
-| `TODO-110` | 🟡 | `CreateStreamRequest.payload` 与 state-points body 是**裸 object** ⇒ 前端拿不到具名类型 |
-| `TODO-111` | 🟡 | 物流详情三个端点的响应是**裸 dict / 裸 object 数组** ⇒ 前端手写本地类型 |
 | `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
 | `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
 | `TODO-237` | 🟡 | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 |
@@ -70,7 +68,6 @@
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈51k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈27k token |
-| `TODO-274` | 🟡 | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段） |
 | `TODO-278` | 🟢 | 其余 **5 类结果记录**的 mock POST **仍无状态** ⇒ 「保存后看到新行」只对冷却塔成立 |
 | `TODO-288` | 🟡 | `spec/` 里 `source_type` 的**词表值域**与代码的 13 值长期不一致 |
 
@@ -597,57 +594,6 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
 统一走 `list`。
 
 **归属**：下一批（与 §7.7.1 其余筛选/列口径一并收口）。
-
-## TODO-110: `CreateStreamRequest.payload` 与 state-points body 是**裸 object** ⇒ 前端拿不到具名类型 🟡
-
-**现状**（2026-11-03 实测）：契约里
-
-- `POST /projects/{id}/streams` 的 body = `{payload: {…}}`，而 `payload` 是
-  `additionalProperties: true` 的**裸 object**（**无结构**）⇒ 前端**没有**
-  `StreamCreate` 的具名 schema 可引用；
-- `POST /streams/{id}/state-points` 的 body 同样是裸 object。
-
-⇒ 本批前端只能：① 从**响应** schema `StreamResponse` 取字段名（`StreamBase` 与
-`StreamResponse` 同名同义）拼出载荷类型；② 状态点载荷**手写**一份
-（`src/api/stream.ts::StatePointPayload`）。
-
-⚠️ 这是**裸载荷闸门**（`check_openapi_payload_coverage.py`）里的已知缺口之一
-⇒ 前端类型与后端字段名**没有编译期约束** ⇒ 后端改字段名时前端不会红。
-
-**建议**：后端把 `StreamBase` / `StreamStatePointBase` 提成**具名 schema**
-（`CreateStreamRequest.payload` → `$ref`）⇒ 前端直接
-`components['schemas']['StreamBase']` ⇒ 同时把裸字段数降 2。
-
-**归属**：下一批（契约面统一收口时一并做）。
-
-## TODO-111: 物流详情三个端点的响应是**裸 dict / 裸 object 数组** ⇒ 前端手写本地类型 🟡
-
-**现状**（2026-11-03 实测）：契约里
-
-- `GET /streams/{id}/properties` ⇒ 裸 dict（`additionalProperties: true`）
-- `GET /streams/{id}/state-points` ⇒ 裸 object 数组
-- `GET /lineage/{record_type}/{record_id}/graph` ⇒ 裸 dict
-
-⇒ 前端**没有**具名 schema 可引用 ⇒ 本地手写了三份类型
-（`src/api/stream.ts::StreamProperties` / `StreamStatePoint` / `LineageGraph`）
-⇒ **字段名没有编译期约束**（后端改字段名时前端不会红）。
-
-⚠️ **2026-12-11 复核 —— 后端已全做完，前端只剩 1/3**：
-
-- **后端 3/3 ✅** —— 现场从 `app.openapi()` 量：
-  `GET /api/v1/streams/{stream_id}/properties` ⇒ `$ref StreamPropertiesResponse`；
-  `GET /api/v1/streams/{stream_id}/state-points` ⇒ `array of StreamStatePointResponse`；
-  `GET /api/v1/lineage/{record_type}/{record_id}/graph` ⇒ `$ref LineageGraphResponse`。
-- **前端 1/3 ⚠️** —— `src/api/stream.ts:164`
-  `export type LineageGraph = components['schemas']['LineageGraphResponse']` ✅ 已改；
-  但 `StreamProperties`（`:125`）与 `StreamStatePoint`（`:134`）**仍是手写 `interface`**
-  ⇒ ⇒ ⇒ **这两份仍无编译期约束**（后端改字段名时前端不会红）⇒ ⇒ ⇒ **本条仍未闭环**。
-
-⇒ ⇒ ⇒ **剩下的动作只有前端那两条**：把 `StreamProperties` / `StreamStatePoint`
-改成 `components['schemas'][...]` 的 re-export（字段若有出入要逐字段核对）。
-⇒ ⇒ ⇒ 顺带把裸字段数降 2（后端那 3 条已不再裸）。
-
-**归属**：下一批（契约面统一收口时一并做 · 与 TODO-110 同族）。
 
 ## TODO-235: 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 🟠
 
@@ -1906,32 +1852,6 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 
 
-### TODO-274: `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段）🟡
-
-**来源**：2026-12-09 · **批 S2f**（TODO-272 的同族普查）实测撞到。
-
-**现状（实测）**：`CvCalculateRequest` 的字段里**只有** `Q_m3h`（液体实流量）
-⇒ ⇒ ⇒ **没有** `Q_Nm3h`（标况流量）等气体字段，而 `extra='forbid'`
-⇒ ⇒ ⇒ **传不进去** ⇒ ⇒ ⇒ 引擎看到的 `Q_Nm3h` **恒为 `0.0`**
-⇒ ⇒ ⇒ `_compute_Cv_gas` 的「所有参数必须正数」校验**必然触发**
-⇒ ⇒ ⇒ `GAS` 相态**恒 422**，**永远算不出结果**。
-
-**附带**：那条文案把**正值也列进**「必须正数」清单
-（`_compute_Cv_gas 所有参数必须正数：Q_Nm3h=0.0, P1_pa=100000.0, T1_k=300.0, …`）
-⇒ ⇒ ⇒ 用户看不出**到底哪个**参数不合格 ⇒ ⇒ ⇒ **文案也要一起改**
-（只列**不合格**的那些）。
-
-⚠️ **为什么本批不动**：要修就得**改契约**（加 `Q_Nm3h` / `M` / `Z` / `gamma` / `xT` /
-`dP_pa` 等气体字段 + 相态条件校验）⇒ ⇒ ⇒ **契约变更** ⇒ ⇒ ⇒ 滚 baseline +
-前端 `api.d.ts` + 手册 + **SPEC 侧要不要支持气体相态**的**产品语义裁决**
-⇒ ⇒ ⇒ **须先写计划 + 用户批准**。
-
-**归属**：**待裁决**（本条**只登记**，不动手）
-
----
-
-
-
 ### TODO-278: 其余 **5 类结果记录**的 mock POST **仍无状态** ⇒ 「保存后看到新行」只对冷却塔成立 🟢
 
 **来源**：2026-12-10 · **批 S2l**（TODO-277 的连带遗留）。
@@ -1969,7 +1889,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（216 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（219 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2192,3 +2112,6 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-046` | 其它表的**裸串词表**「尚未系统排查」 ✅ 已闭（2026-12-12 · 清理计划 §1.3）⇒ ① 审计脚本 `scripts/check_vocab_consistency.py` 的 **C1** 落地：扫 `app/models/**` 的 `default` / `server_default` **字符串字面量** ⇒ 逐条登记进 `ALLOWED_BARE_VOCAB` ⇒ **新增一个裸串而没登记 ⇒ 当场红** ⇒ 25 个字面量 / 58 处使用**全部登记**（含版本号 / 数值 / 空串等**非词表**）⇒ ② 挂进 `scripts/check_docs_complete.sh` **第 ⑩ 步** ⇒ ③ ⚠️ 「4 张子表 `default="ACTIVE"`」已进登记表（状态族 config_domain / equipment / system）⇒ **不再是「未排查」**；但「`ACTIVE` 是否该换成 `ConfigStatus`」是**业务语义**问题（子表是否真过审批链 ⇒ 需逐表读代码 / 问业务）⇒ **不在本条范围**（已登记在案 ⇒ 不再是盲区） | 2026-12-12 |
 | `TODO-055` | `RECORD_TYPE_REGISTRY` 的**键风格不统一** ✅ 已闭（2026-12-12 · 清理计划 §1.3）⇒ ① **5 个蛇形键直接改成类名**（`cv_result`→`CvResult` · `restriction_result`→`RestrictionResult` · `flare_system_result`→`FlareSystemResult` · `cooling_tower_result`→`CoolingTowerResult` · `psychro_result`→`PsychroResult`）⇒ ⚠️ **不兼容**（D13-C）⇒ **不留别名** ⇒ 旧键一律 **404** ⇒ ② **数据迁移** `p10_017` 步骤 ⑤⑥ ⇒ ⚠️ **只动「存注册表键」的两张列**（`audit_logs.resource_type` / `record_comments.record_type`）⇒ 存**类名**的 4 张列（`data_lineage` / `record_change_snapshots` / `deliverable_record_bindings` / `change_notice_details`）**一个都不许动**（动错列 = 把血缘链打断，**静默**）⇒ ③ **契约自动跟随**（`locks.py:73` 从 `sorted(TABLE_CAPABILITIES)` **派生**枚举）⇒ 前端 `api.d.ts` 重生成 ⇒ ④ **前端 18 个文件同批改**（零兼容期 ⇒ 后端与前端**必须同批上线**）⇒ ⑤ **守卫**：`tests/alembic/test_p10_017_registry_key_backfill.py`（静态 + 运行时 + **正向**断言「键 == 类名」+ 真 PG 回填）+ `scripts/check_vocab_consistency.py` **C2 / C4** ⇒ **正向断言**钉住「键 == 类名」⇒ **不留「旧键不在了」那种反向断言**（旧键消失也可能是「整张表被清空」造成的） | 2026-12-12 |
 | `TODO-062` | `cia_engine.REGISTRY` 是 `record_type` 的**第 6 套词表**，且自相矛盾 ✅ 已闭（2026-12-12 · 清理计划 §1.3）⇒ ① **3 个键改成类名**（`config_asset`→`ConfigAsset` · `config_version`→`ConfigVersion` · `equipment_list`→`EquipmentList`）⇒ ⚠️ **只改一侧**（**不改写库端** —— 写库端 `lineage.py:109` 写的**本来就是** `record.__class__.__name__`）⇒ ② **真缺陷已修**：CIA 的反向传播路由 `REGISTRY.get(record_type)` **终于**匹配得上写库值 ⇒ 那三类记录（`ConfigAsset` / `ConfigVersion` / `EquipmentList`）**不再被静默跳过**（此前**永远**匹配不上 ⇒ 永远不标 STALE）⇒ ③ **守卫**：`tests/alembic/test_p10_017_registry_key_backfill.py`（静态 + 运行时 + **正向**断言 + 真 PG 回填）+ `scripts/check_vocab_consistency.py` **C3**（含「`lineage.py` 仍写 `__class__.__name__`」的断言）⇒ ④ ⚠️ **`data_lineage` 不改写任何行**（那儿存的是**类名**）⇒ 迁移里那 3 条 `data_lineage` UPDATE 是**防御性**的（当前库 0 行命中） | 2026-12-12 |
+| `TODO-110` | `CreateStreamRequest.payload` 与 state-points body 是**裸 object** ⇒ 前端拿不到具名类型 ✅ 已闭（2026-12-13 · 清理计划 §1.4）⇒ ① **契约**：`CreateStreamRequest.payload` → `$ref StreamBase`（**新具名 schema**）· state-points body → `$ref StreamStatePointBase` ⇒ ⇒ ⇒ **前端两个载荷类型也改成契约派生**（`StreamCreatePayload` = `Pick<StreamBase, …>` · `StatePointPayload` = `StreamStatePointBase`）⇒ ⇒ ⇒ **手写副本清零** ⇒ ⇒ ⇒ 后端改字段名前端**当场红**；② ⚠️ **裸字段数净变化 = 0（不是计划预期的 −2）** —— `CreateStreamRequest.payload` 由裸 object 变具名（**−1**）⇒ 但**新具名 schema `StreamStatePointBase` 自己带一个 `composition_json`**（**任意 JSON 列** · 无固定结构）⇒ 仍算裸（**+1**）⇒ ⇒ ⇒ 棘轮 **71 ≤ 71 未涨**（`check_openapi_payload_coverage.py` exit 0）；③ 守卫：`tests/api/v1/test_stream_payload_named_models.py`（5 例 · 钉住两处 body 的 `$ref`）⇒ ④ 契约三件套已滚（`openapi.json` + 前端快照 + `api.d.ts`） | 2026-12-13 |
+| `TODO-111` | 物流详情三个端点的响应是**裸 dict / 裸 object 数组** ⇒ 前端手写本地类型 ✅ 已闭（2026-12-13 · 清理计划 §1.4）⇒ ① **后端 3/3 早已具名**（`StreamPropertiesResponse` / `StreamStatePointResponse` / `LineageGraphResponse`）⇒ ⇒ ⇒ 本批**只改前端**两条手写 `interface` → `components['schemas'][…]` 的 re-export（`StreamProperties` / `StreamStatePoint`）⇒ ⇒ ⇒ **三份手写副本清零**；② ⚠️ **渲染层仍按防御性读**（`?? '—'`）—— 契约说必填 ≠ 每一行都有值（端点 `response_model_exclude_unset=True`）⇒ ⇒ ⇒ 不因契约化就改成「必有」；③ 连带修掉 `StreamPropertiesTab.tsx` 的 **TS7053**（物性分组键曾是 `string` ⇒ 键名写错**编译期不红** ⇒ 运行时空表 ⇒ 现为 `keyof StreamProperties`） | 2026-12-13 |
+| `TODO-274` | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段）✅ 已闭（2026-12-13 · 清理计划 §1.4 · 重新框成**缺陷修复** · 裁决 D8-A）⇒ ① **根因**：引擎**早就有** `_compute_Cv_gas` ⇒ 恒 422 是**契约缺口**不是「不支持」⇒ ② **契约**：`CvCalculateRequest` 加 `Q_Nm3h`（**标况流量**）· `Q_m3h` 由**必填**改**可选**（⇒ 仅 LIQUID 路径必填）· 响应加 `approximation_note`；③ **按相态的必填参数表**落在 `app/services/cv/cv_phase_rules.py` ⇒ 校验放**端点层**（⇒ **422 `CV_INVALID_INPUT`**，**不是** `VALIDATION_ERROR` ⇒ 不破坏 cv 族既有错误码）⇒ ④ **TWO_PHASE 走气相分支**（引擎分流：非 LIQUID ⇒ 气相）⇒ 结果是**近似值** ⇒ 响应**必须**带 `approximation_note` ⇒ 前端**必须**显示（antd `Alert`）—— 否则用户把近似值当精确值用（**静默降级**）；⑤ **前端**：GAS/TWO_PHASE 发 `Q_Nm3h` 不发 `Q_m3h`（LIQUID 反之）· TWO_PHASE 的表单走**气相字段**（此前走液相 ⇒ 必 422）· **mock 与后端同口径**（此前 mock 把 TWO_PHASE 当液相 ⇒ mock 下「能算」而真后端 422）；⑥ **错误文案只列不合格的参数**（此前把**全部**参数都列进「必须正数」清单）⇒ ⑦ **SPEC 登记**：`docs/PCS-NOTE-SPEC-cv-气体相态-2026-12-13.md` + `PCS-UI-SPEC.md` **V2.28** ⇒ ⑧ ⚠️ **登记的剩余失真**（不在本批）：`rho`/`SG` 的「二选一」**不成立**（后端只认 `SG`）· `VAPOR` 引擎支持但**契约无此值** · 两相流详细法留 **P6+** | 2026-12-13 |

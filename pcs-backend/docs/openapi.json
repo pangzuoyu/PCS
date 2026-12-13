@@ -8576,9 +8576,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true,
-                "title": "Payload"
+                "$ref": "#/components/schemas/StreamStatePointBase"
               }
             }
           }
@@ -28812,9 +28810,7 @@
             "deprecated": true
           },
           "payload": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Payload",
+            "$ref": "#/components/schemas/StreamBase",
             "description": "StreamBase 字段（stream_name/case_type/data_mode/...）"
           }
         },
@@ -29503,9 +29499,28 @@
             "description": "流体相态：LIQUID 液体 / GAS 气体 / TWO_PHASE 两相流"
           },
           "Q_m3h": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Q M3H",
-            "description": "体积流量 m³/h（LIQUID 路径用 SI 实流量）"
+            "description": "体积流量 m³/h（**LIQUID 路径必填**；GAS 路径用 Q_Nm3h）"
+          },
+          "Q_Nm3h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q Nm3H",
+            "description": "标况体积流量 Nm³/h（**GAS / TWO_PHASE 路径必填**；LIQUID 路径不用）"
           },
           "P1_pa": {
             "type": "number",
@@ -29682,7 +29697,6 @@
           "project_id",
           "workspace_id",
           "fluid_phase",
-          "Q_m3h",
           "P1_pa",
           "P2_pa",
           "T1_k",
@@ -29790,6 +29804,18 @@
             ],
             "title": "Masonelian Model",
             "description": "Masonelian fl 模型口径：MASONELIAN_1973（默认）/ CHAPMAN_JANS / TONG"
+          },
+          "approximation_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approximation Note",
+            "description": "近似说明（仅 TWO_PHASE 非空）：当前按气相近似分支计算 ⇒ 结果为近似值；两相流详细法待 P6+"
           },
           "standard_profile_code": {
             "type": "string",
@@ -45856,6 +45882,955 @@
         "title": "StatusResponse",
         "description": "系统状态（**给状态页用的**）。"
       },
+      "StreamBase": {
+        "properties": {
+          "stream_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Stream Name",
+            "description": "管段物流号"
+          },
+          "case_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StreamCaseType"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "物流级工况：NORMAL/END_OF_RUN/START_OF_RUN/TURN_DOWN（可省略 ⇒ 落库 NULL）"
+          },
+          "data_mode": {
+            "$ref": "#/components/schemas/StreamDataMode",
+            "description": "数据模式：CHEMICAL（化学组成）/ PETROLEUM（石油特征）/ SOLID（固体物料）"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "物流描述"
+          },
+          "raw_phase": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Phase",
+            "description": "相态原始值；phase 为 NULL 且这里非空 = 该值不在相态词表内，待人工补录"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StreamPhase"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "主相态：VAPOR/LIQUID/MIXED/SOLID。⚠️ SPEC P3-SIM 只列 3 值（漏 SOLID），而 `import_service._phase_norm` 会产出 SOLID —— 以本枚举为准，SPEC 待修订。MIXED 合法但导入路径暂不产出（会置 None 并用 is_mixed_phase 记混相事实）。"
+          },
+          "temp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp",
+            "description": "温度 °C"
+          },
+          "press": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Press",
+            "description": "压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4 `pressure_mpag → press`；后端其余压力字段一律 MPaG）"
+          },
+          "mass_flow": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass Flow",
+            "description": "质量流量 kg/h"
+          },
+          "molar_flow": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Molar Flow",
+            "description": "摩尔流量 kmol/h"
+          },
+          "volumetric_flow": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volumetric Flow",
+            "description": "标准体积流量 m³/h"
+          },
+          "actual_vol_flow": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Vol Flow",
+            "description": "工况体积流量 m³/h（≠ 标准体积）"
+          },
+          "std_gas_flow": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Std Gas Flow",
+            "description": "标况气体流量 Nm³/h"
+          },
+          "vapor_fraction": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Fraction",
+            "description": "气相分率"
+          },
+          "liquid_fraction": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Fraction",
+            "description": "SIM-31: 液相分率 (0~1)，对称 vapor_fraction"
+          },
+          "molecular_weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Molecular Weight",
+            "description": "分子量（通用，气液相同）"
+          },
+          "liquid_density": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Density",
+            "description": "SIM-33 §3.6: 液相密度 kg/m³（原 density）"
+          },
+          "liquid_viscosity_dynamic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Viscosity Dynamic",
+            "description": "SIM-33 §3.6: 液相动力粘度 Pa·s（原 viscosity_dynamic）"
+          },
+          "liquid_viscosity_kinematic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Viscosity Kinematic",
+            "description": "SIM-33 §3.6: 液相运动粘度 m²/s（原 viscosity_kinematic）"
+          },
+          "liquid_thermal_conductivity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Thermal Conductivity",
+            "description": "SIM-33 §3.6: 液相导热系数 W/(m·K)（原 thermal_conductivity）"
+          },
+          "liquid_specific_heat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Specific Heat",
+            "description": "SIM-33 §3.6: 液相比热容 kJ/(kg·K)（原 specific_heat）"
+          },
+          "liquid_surface_tension": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Surface Tension",
+            "description": "SIM-33 §3.6: 液相表面张力 N/m（原 surface_tension）"
+          },
+          "liquid_compressibility_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Compressibility Factor",
+            "description": "SIM-33 §3.6: 液相压缩因子 Z（与 vapor_z 对称；原 compressibility_factor）"
+          },
+          "liquid_std_density": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Std Density",
+            "description": "SIM-33 §3.6: 液相标况密度 kg/m³（SIM-31 std_liq_density 迁 ORM）"
+          },
+          "liquid_mass_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Mass Rate",
+            "description": "SIM-33 §3.6: 液相质量流量 kg/h（SIM-31 JSONB 迁 ORM）"
+          },
+          "liquid_actual_m3hr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Actual M3Hr",
+            "description": "SIM-33 §3.6: 液相实际体积流量 m³/h（SIM-31 liq_actual_m3hr 迁 ORM）"
+          },
+          "vapor_mass_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Mass Rate",
+            "description": "SIM-33 §3.5: 气相质量流量 kg/h"
+          },
+          "vapor_actual_m3hr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Actual M3Hr",
+            "description": "SIM-33 §3.5: 气相实际体积流量 m³/h"
+          },
+          "vapor_normal_m3hr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Normal M3Hr",
+            "description": "SIM-33 §3.5: 气相标况体积流量 Nm³/h"
+          },
+          "vapor_mw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Mw",
+            "description": "SIM-33 §3.5: 气相分子量（专气相显示）"
+          },
+          "vapor_density": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Density",
+            "description": "SIM-33 §3.5: 气相密度 kg/m³（与 liquid_density 对称）"
+          },
+          "vapor_z": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Z",
+            "description": "SIM-33 §3.5: 气相压缩因子 Z（与 liquid_compressibility_factor 对称）"
+          },
+          "vapor_cp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Cp",
+            "description": "SIM-33 §3.5: 气相比热容 kJ/(kg·K)"
+          },
+          "vapor_viscosity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Viscosity",
+            "description": "SIM-33 §3.5: 气相动力粘度 Pa·s"
+          },
+          "vapor_thermal_cond": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Thermal Cond",
+            "description": "SIM-33 §3.5: 气相导热系数 W/(m·K)"
+          },
+          "api_gravity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Gravity",
+            "description": "API 度（°API），石油馏分专用"
+          },
+          "specific_gravity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specific Gravity",
+            "description": "SIM-31: 比重（water=1.0），对称 api_gravity"
+          },
+          "rvp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rvp",
+            "description": "SIM-34 §3.8: 雷德蒸气压 RVP（psi）"
+          },
+          "tvp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tvp",
+            "description": "SIM-34 §3.8: 真实蒸气压 TVP（psi）"
+          },
+          "watson_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watson K",
+            "description": "SIM-34 §3.8: 沃森特性因子 K（UOP K，无量纲）"
+          },
+          "flash_point": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flash Point",
+            "description": "SIM-34 §3.8: 闪点 °C"
+          },
+          "distillation_curves": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distillation Curves",
+            "description": "SIM-34 §3.9: 蒸馏曲线 8 种 schema（D86/TBP/EFV/D86_CRACKING/D1160/D2887/D5236/D7169）"
+          },
+          "critical_temp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Critical Temp",
+            "description": "临界温度 K"
+          },
+          "critical_press": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Critical Press",
+            "description": "临界压力 Pa"
+          },
+          "enthalpy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enthalpy",
+            "description": "焓 kJ/kg"
+          },
+          "entropy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entropy",
+            "description": "熵 kJ/(kg·K)"
+          },
+          "viscosity_temperature_curve": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viscosity Temperature Curve",
+            "description": "粘度-温度曲线 [{temp_k, viscosity_cp}, ...]"
+          },
+          "composition_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Composition Json",
+            "description": "总组成 CAS→摩尔分率"
+          },
+          "vapor_composition_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Composition Json",
+            "description": "气相组成（两相流必填）"
+          },
+          "liquid_composition_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Composition Json",
+            "description": "液相组成（两相流必填）"
+          },
+          "distillation_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distillation Json",
+            "description": "馏程 IBP→FBP"
+          },
+          "sara_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sara Json",
+            "description": "四组分 SARA"
+          },
+          "elemental_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elemental Json",
+            "description": "元素分析 C/H/O/N/S"
+          },
+          "metals_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metals Json",
+            "description": "金属含量"
+          },
+          "feedstock_specs_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedstock Specs Json",
+            "description": "原料规格"
+          },
+          "product_specs_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Specs Json",
+            "description": "产品规格"
+          },
+          "property_estimation_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Estimation Json",
+            "description": "物性估算方法"
+          },
+          "pseudo_components_json": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pseudo Components Json",
+            "description": "假组分"
+          },
+          "bulk_density_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bulk Density Min",
+            "description": "堆积密度下限 kg/m³"
+          },
+          "bulk_density_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bulk Density Max",
+            "description": "堆积密度上限 kg/m³"
+          },
+          "true_density": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "True Density",
+            "description": "真实密度 kg/m³"
+          },
+          "particle_size_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Particle Size Avg",
+            "description": "平均粒径 mm"
+          },
+          "particle_size_range": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Particle Size Range",
+            "description": "粒径范围"
+          },
+          "particle_shape": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Particle Shape",
+            "description": "颗粒形状"
+          },
+          "repose_angle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repose Angle",
+            "description": "休止角 °"
+          },
+          "vessel_cone_angle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vessel Cone Angle",
+            "description": "料仓锥角 °"
+          },
+          "upstream_stream_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upstream Stream Id",
+            "description": "上游物流 ID"
+          },
+          "upstream_equipment_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upstream Equipment Type",
+            "description": "上游设备类型：PUMP/CV/PIPE/HEAT/RESTRICTION/FLASH"
+          },
+          "upstream_equipment_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upstream Equipment Id",
+            "description": "上游设备记录 ID"
+          },
+          "change_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Type",
+            "description": "变化类型：ISOENTHALPIC/FRICTION_PRESSURE_DROP/HEAT_EXCHANGE/PUMP_WORK"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/StreamSourceType",
+            "description": "来源类型 13 值。⚠️ description 此前只列了 5 个，漏掉全部 10 个 `*_CALCULATED` 出口流值 —— 照它收窄会把合法值砍光。"
+          },
+          "source": {
+            "$ref": "#/components/schemas/StreamSource",
+            "description": "录入通道 4 值：MANUAL（手动创建）/ SIM_IMPORT（模拟软件导出，PRO/II·HYSYS·Aspen 都归它）/ EXCEL / LAB（化验报告，预留）。⚠️ **不是** `source_type`（那是产出方式 13 值）",
+            "default": "MANUAL"
+          },
+          "source_file": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source File",
+            "description": "源文件路径"
+          },
+          "lab_report_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lab Report Ref",
+            "description": "实验报告编号"
+          },
+          "import_original_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Import Original Row",
+            "description": "PRO/II 原始行号（溯源）"
+          },
+          "import_source_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Import Source Version",
+            "description": "PRO/II 解析器版本：V2.71/V4.17/V8.x"
+          },
+          "is_unreliable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Unreliable",
+            "description": "PRO/II 不可靠流标记：NULL=未设（手工/Excel 默认，等价 False）；TRUE=NOT_CONVERGED/ABORTED 单元产品；FALSE=CONVERGED/WARNINGS 流显式标"
+          },
+          "is_mixed_phase": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Mixed Phase",
+            "description": "PRO/II 原始相态 MIXED 标记：TRUE=汽液混相（MVP 未抽组成，phase 置 None）；FALSE/NULL=其他入口（手工/Excel）或 PRO/II 非 MIXED 流"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stream_name",
+          "data_mode",
+          "source_type"
+        ],
+        "title": "StreamBase",
+        "description": "Stream 基础字段。stream_name + data_mode 必填；case_type **可省略**。"
+      },
       "StreamBatchSubmitRequest": {
         "properties": {
           "stream_ids": {
@@ -47456,6 +48431,177 @@
         ],
         "title": "StreamSourceType",
         "description": "物流来源类型 13 值（`streams.source_type`，String(30)）。\n\n3 类人工/导入来源 + 10 类设备计算出口流。\n\n⚠️ 契约的 description 此前只列了 5 个（SIM_IMPORT/MANUAL_ENTRY/\nLAB_REPORT/FLASH_CALCULATED/DEVICE_CALCULATED），**漏掉其中 10 个\n`*_CALCULATED`** —— 而 `outlet_stream.py` 的每个 persist 模块都在写它们。\n若当初有人照 description「收窄」枚举，13 个合法值会只剩 3 个。\n这正是「词表只写在散文里」的危害：散文既可能写少，也可能写错\n（`StreamResponse.sign_status` 的 description 就把 9 态写成了 4 态）。\n\n出口流那 10 个值由 `app/services/outlet_stream.py` 产出，引用本枚举而\n非散落字面量 —— `DEVICE_CALCULATED` 曾因散落写法被 Literal 遗漏过一次\n（A-03/C-05 LOW 修复记录在 outlet_stream 的注释里）。\n\n⚠️ **2026-12-12（p10_017）**：`MANUAL_ENTRY` → `MANUAL` · `LAB_REPORT` →\n`LAB`（**成员名与值同时改**）。理由：`streams.source`（录入通道 4 值）与\n本列（产出方式 13 值）**语义正交**（**不合并**），但 3 个重叠概念此前\n有 2 个**拼写不同** ⇒ 「同一概念两份拼写」是漂移的温床\n⇒ 改后 3 个重叠值（`MANUAL` / `SIM_IMPORT` / `LAB`）**拼写一致**，\n**两列仍然正交**。\n⚠️ 旧拼写**不保留别名**（无兼容期）⇒ 数据由迁移 `p10_017` 回填，\n前后端**必须同批上线**。\n⚠️ `checklist.source_type` 是**另一套词表**（`LAB_REPORT` 是它的合法值）\n⇒ **一个字都不许动**。"
+      },
+      "StreamStatePointBase": {
+        "properties": {
+          "state_label": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "State Label",
+            "description": "状态点标签，如 设计工况/最大负荷"
+          },
+          "case_type": {
+            "$ref": "#/components/schemas/StatePointCaseType",
+            "description": "状态点级工况：NORMAL/MIN/MAX/ALTERNATE"
+          },
+          "temp": {
+            "type": "number",
+            "title": "Temp",
+            "description": "温度 °C"
+          },
+          "press": {
+            "type": "number",
+            "title": "Press",
+            "description": "压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4 `pressure_mpag → press`；后端其余压力字段一律 MPaG）"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/StreamPhase",
+            "description": "相态（与 Stream.phase 同一词表）"
+          },
+          "vapor_fraction": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Fraction",
+            "description": "气相分率"
+          },
+          "mass_flow": {
+            "type": "number",
+            "title": "Mass Flow",
+            "description": "质量流量 kg/h"
+          },
+          "composition_json": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Composition Json",
+            "description": "组成 CAS→摩尔分率"
+          },
+          "vapor_composition_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Composition Json",
+            "description": "气相组成"
+          },
+          "liquid_composition_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Composition Json",
+            "description": "液相组成"
+          },
+          "density": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Density",
+            "description": "密度 kg/m³"
+          },
+          "viscosity_dynamic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viscosity Dynamic",
+            "description": "动力粘度 Pa·s"
+          },
+          "enthalpy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enthalpy",
+            "description": "焓 kJ/kg"
+          },
+          "entropy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entropy",
+            "description": "熵 kJ/(kg·K)"
+          },
+          "estimated_flags_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Flags Json",
+            "description": "估算标记 {field: true if estimated}"
+          },
+          "profile_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Json",
+            "description": "沿程剖面 distance/pressures/temperatures"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/StreamSourceType",
+            "description": "来源类型（与 Stream.source_type 同一词表）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state_label",
+          "case_type",
+          "temp",
+          "press",
+          "phase",
+          "mass_flow",
+          "composition_json",
+          "source_type"
+        ],
+        "title": "StreamStatePointBase",
+        "description": "状态点基础字段。state_label + case_type 必填。"
       },
       "StreamStatePointResponse": {
         "properties": {

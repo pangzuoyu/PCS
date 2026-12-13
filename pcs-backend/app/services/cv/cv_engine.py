@@ -151,10 +151,18 @@ def _compute_Cv_liquid(
         - cavitation: 是否气蚀（仅液体路径）
         - flashing: 是否闪蒸（仅液体路径）
     """
-    if dP_bar <= 0 or Q_m3h < 0 or SG <= 0:
+    # ⚠️ **只列不合格的那些**（清理计划 §1.4 · `274` 硬要求）
+    # ⇒ ⇒ ⇒ 过去这条消息把**全部**参数都列出来 ⇒ ⇒ ⇒ 用户分不清是哪个坏了
+    offenders: list[str] = []
+    if Q_m3h < 0:
+        offenders.append(f"Q_m3h={Q_m3h}")
+    if SG <= 0:
+        offenders.append(f"SG={SG}")
+    if dP_bar <= 0:
+        offenders.append(f"dP_bar={dP_bar}")
+    if offenders:
         raise ValueError(
-            f"_compute_Cv_liquid 参数必须正数（Q 可为 0）："
-            f"Q_m3h={Q_m3h}, SG={SG}, dP_bar={dP_bar}"
+            f"_compute_Cv_liquid 参数必须正数（Q 可为 0）：" + "、".join(offenders)
         )
     if FL <= 0 or FL > 1.0 or FF <= 0 or FF > 1.0:
         raise ValueError(
@@ -245,20 +253,24 @@ def _compute_Cv_gas(
         - Cv_calculated: 流量系数（无量纲）
         - choked: 是否阻塞流
     """
-    if (
-        Q_Nm3h <= 0
-        or P1_pa <= 0
-        or T1_k <= 0
-        or M <= 0
-        or Z <= 0
-        or dP_pa <= 0
-        or gamma <= 0
-        or xT <= 0
+    # ⚠️ **只列不合格的那些**（清理计划 §1.4 · `274` 硬要求）
+    # ⇒ ⇒ ⇒ 过去这条消息把**全部 8 个参数**都列出来 ⇒ ⇒ ⇒ 用户分不清是哪个坏了
+    offenders: list[str] = []
+    for name, value in (
+        ("Q_Nm3h", Q_Nm3h),
+        ("P1_pa", P1_pa),
+        ("T1_k", T1_k),
+        ("M", M),
+        ("Z", Z),
+        ("dP_pa", dP_pa),
+        ("gamma", gamma),
+        ("xT", xT),
     ):
+        if value <= 0:
+            offenders.append(f"{name}={value}")
+    if offenders:
         raise ValueError(
-            f"_compute_Cv_gas 所有参数必须正数："
-            f"Q_Nm3h={Q_Nm3h}, P1_pa={P1_pa}, T1_k={T1_k}, M={M}, Z={Z}, "
-            f"dP_pa={dP_pa}, gamma={gamma}, xT={xT}"
+            f"_compute_Cv_gas 参数必须为正数：" + "、".join(offenders)
         )
 
     # 单位换算：Pa → bar（SI IEC 60534 N9 单位制）

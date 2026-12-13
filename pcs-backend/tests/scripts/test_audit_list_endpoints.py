@@ -413,6 +413,57 @@ async def plain(x: str):
 # ---------------------------------------------------------------------------
 
 
+# ---------------------------------------------------------------------------
+# 清理计划 §1.4 · `110` —— **依赖型守卫**（守卫写在 `Depends(...)` 里）
+# ---------------------------------------------------------------------------
+
+
+def test_dependency_guards_are_discovered(api_dir: Path) -> None:
+    """⚠️ **守卫写在依赖里 ⇒ ⇒ ⇒ 也算这个端点的守卫**（清理计划 §1.4）。
+
+    ⇒ ⇒ FastAPI 的顺序是「**先解依赖、后校验请求体**」⇒ ⇒ ⇒ 守卫写在端点体里
+    ⇒ ⇒ ⇒ **载荷校验抢先** ⇒ ⇒ ⇒ 「无权」与「载荷错」因此**可区分**
+    ⇒ ⇒ ⇒ 端点把守卫挪进依赖（真实形状：`streams.py::_guard_state_point_dep`）。
+
+    ⇒ ⇒ ⇒ 若审计工具只扫端点体 ⇒ ⇒ ⇒ 依赖里的守卫**看不见**
+    ⇒ ⇒ ⇒ 端点被误判 `role_only` ⇒ ⇒ ⇒ 「有守卫却从没被测过」
+    ⇒ ⇒ ⇒ ⇒ 且前向棘轮会**误报**「这个端点漏守卫」。
+    """
+    src = '''
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+
+router = APIRouter(prefix="/dep")
+
+
+async def _guard_thing(thing_id: str):
+    check_project_access_or_404(thing_id)
+    require_roles(thing_id, "DESIGNER")
+    return thing_id
+
+
+@router.post("/things/{thing_id}/points")
+async def create_point(
+    thing_id: str,
+    _guarded: Annotated[str, Depends(_guard_thing)],
+):
+    return {}
+'''
+    (api_dir / "demo_dep.py").write_text(src, encoding="utf-8")
+    by_func = {r["func"]: r for r in enumerate_endpoints(api_dir)}
+    row = by_func["create_point"]
+    assert row["state"] == "authz", (
+        "依赖里的项目守卫没被认出来 ⇒ ⇒ ⇒ 端点掉出守卫台账 ⇒ ⇒ ⇒ 从没被测过"
+    )
+    assert "check_project_access_or_404" in row["dependency_guards"], (
+        f"依赖守卫没被单独报出来：{row['dependency_guards']}"
+    )
+    assert row["required_roles"] == ["DESIGNER"], (
+        f"依赖里的角色闸没被抽出来：{row['required_roles']}"
+    )
+
+
 def test_required_roles_are_extracted(api_dir: Path) -> None:
     """⚠️ **角色闸要能被读出来**（批 S1）。
 

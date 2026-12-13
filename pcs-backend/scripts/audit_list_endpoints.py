@@ -429,6 +429,60 @@ def _local_calls(func: ast.FunctionDef, locals_: set[str]) -> list[str]:
     return found
 
 
+def _dependency_targets(func: ast.FunctionDef) -> list[str]:
+    """端点签名里 `Depends(...)` 指向的**依赖函数名**（去重、保序）。
+
+    ⚠️ **2026-12-13（清理计划 §1.4 · `110`）**：守卫写在**依赖**里是
+    **FastAPI 的合法形状** ⇒ ⇒ ⇒ 而且**往往是必须的** ——
+    FastAPI 的顺序是「**先解依赖、后校验请求体**」⇒ ⇒ ⇒ 守卫写在端点体里
+    ⇒ ⇒ ⇒ **载荷校验抢先** ⇒ ⇒ ⇒ 「无权」与「载荷错」因此**可区分**
+    ⇒ ⇒ ⇒ 端点把守卫挪进依赖（真实形状：`streams.py::_guard_state_point_dep`）。
+
+    ⇒ ⇒ ⇒ 若审计工具**只扫端点体** ⇒ ⇒ ⇒ 依赖里的守卫**看不见**
+    ⇒ ⇒ ⇒ 端点被误判 `role_only` ⇒ ⇒ ⇒ 「有守卫却从没被测过」
+    ⇒ ⇒ ⇒ ⇒ 且棘轮（`test_project_scope_forward_ratchet`）会**误报**。
+
+    ⚠️ **两种写法都要认**：
+    - `Annotated[X, Depends(_guard_x)]` ⇒ `Depends` 在**注解**里；
+    - `x: X = Depends(_guard_x)` ⇒ `Depends` 在**默认值**里。
+    """
+    found: list[str] = []
+
+    def _add_from_call(call: ast.Call) -> None:
+        if _call_tail(call) != "Depends" or not call.args:
+            return
+        target = call.args[0]
+        name: str | None = None
+        if isinstance(target, ast.Name):
+            name = target.id
+        elif isinstance(target, ast.Attribute):
+            name = target.attr
+        if name and name not in found:
+            found.append(name)
+
+    for arg in list(func.args.args) + list(func.args.kwonlyargs):
+        if arg.annotation is None:
+            continue
+        for node in ast.walk(arg.annotation):
+            if isinstance(node, ast.Call):
+                _add_from_call(node)
+    # ⚠️ **默认值**里的 `Depends`（`x: X = Depends(_guard_x)`）——
+    # ⚠️ 位置参数的默认值在 `args.defaults`（**对齐末尾几个**），
+    # ⚠️ 关键字参数的在 `args.kw_defaults`（逐个，可为 `None`）。
+    positional = list(func.args.args)
+    for arg, default in zip(positional[-len(func.args.defaults):], func.args.defaults):
+        for node in ast.walk(default):
+            if isinstance(node, ast.Call):
+                _add_from_call(node)
+    for default in func.args.kw_defaults:
+        if default is None:
+            continue
+        for node in ast.walk(default):
+            if isinstance(node, ast.Call):
+                _add_from_call(node)
+    return found
+
+
 def _local_func_map(tree: ast.Module) -> dict[str, ast.FunctionDef]:
     """模块里定义的**本地函数/异步函数** ⇒ 名字 → 定义节点。"""
     return {
@@ -707,7 +761,9 @@ def _module_index(api_dir: Path) -> dict[str, ast.Module]:
     return out
 
 
-def required_roles(func: ast.FunctionDef) -> list[str]:
+def required_roles(
+    func: ast.FunctionDef, funcs: dict[str, ast.FunctionDef] | None = None
+) -> list[str]:
     """端点里 `require_roles(...)` 声明的**允许角色**（去重、保序）。
 
     ⚠️ **2026-12-09 · 批 S1（TODO-128）**：守卫矩阵要发请求 ⇒ ⇒ ⇒ 必须知道
@@ -715,14 +771,27 @@ def required_roles(func: ast.FunctionDef) -> list[str]:
     ⇒ ⇒ ⇒ 连「项目守卫有没有触发」都测不到（403 盖住了 404）。
 
     ⇒ ⇒ 角色闸在**守卫之前** ⇒ ⇒ ⇒ 选错角色 ⇒ ⇒ ⇒ **越权断言变成 no-op**。
+
+    ⚠️ **2026-12-13（清理计划 §1.4 · `110`）**：角色闸写在**依赖**里时
+    ⇒ ⇒ ⇒ 端点体里扫不到 ⇒ ⇒ ⇒ `funcs` 给了就把**依赖里的角色闸**也算进来
+    ⇒ ⇒ ⇒ （`streams.py::_guard_state_point_dep` 就是这个形状）。
     """
     roles: list[str] = []
-    for node in ast.walk(func):
-        if isinstance(node, ast.Call) and _call_tail(node) == "require_roles":
-            for arg in node.args:
-                if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
-                    if arg.value not in roles:
-                        roles.append(arg.value)
+
+    def _scan(target: ast.FunctionDef) -> None:
+        for node in ast.walk(target):
+            if isinstance(node, ast.Call) and _call_tail(node) == "require_roles":
+                for arg in node.args:
+                    if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                        if arg.value not in roles:
+                            roles.append(arg.value)
+
+    _scan(func)
+    if funcs:
+        for dep_name in _dependency_targets(func):
+            dep = funcs.get(dep_name)
+            if dep is not None:
+                _scan(dep)
     return roles
 
 
@@ -812,6 +881,20 @@ def enumerate_endpoints(
                                     guards.append(g)
                                     indirect.append(g)
                                     cross.append(g)
+            # ⚠️ **依赖型守卫**（清理计划 §1.4 · `110`）⇒ ⇒ ⇒ 端点签名里
+            # ⇒ ⇒ ⇒ `Depends(_guard_x)` 指向的**本地依赖**里的守卫
+            # ⇒ ⇒ ⇒ **也算这个端点的守卫** ⇒ ⇒ ⇒ 否则端点表会说「没守卫」
+            # ⇒ ⇒ ⇒ ⇒ 而棘轮会误报「这个端点漏守卫」。
+            # ⚠️ 依赖**无条件**执行 ⇒ ⇒ ⇒ 它们的守卫**不是**「条件守卫」。
+            dependency_guards: list[str] = []
+            for dep_name in _dependency_targets(node):
+                if dep_name not in funcs:
+                    continue
+                for g in _resolve_local_guards(dep_name, funcs, aliases):
+                    if g not in guards:
+                        guards.append(g)
+                        indirect.append(g)
+                        dependency_guards.append(g)
             # ⚠️ **条件守卫**（批 S1 第三条盲区）⇒ ⇒ 只在分支里跑的守卫。
             unconditional = set(_unconditional_guard_calls(node, aliases))
             conditional = [
@@ -826,6 +909,7 @@ def enumerate_endpoints(
             guards = [g for g in guards if g not in SCOPE_FILTERS]
             indirect = [g for g in indirect if g not in SCOPE_FILTERS]
             cross = [g for g in cross if g not in SCOPE_FILTERS]
+            dependency_guards = [g for g in dependency_guards if g not in SCOPE_FILTERS]
             out.append(
                 {
                     "module": path.stem,
@@ -840,8 +924,9 @@ def enumerate_endpoints(
                     "scoped_filters": scoped_filters,
                     "indirect_guards": indirect,
                     "cross_module_guards": cross,
+                    "dependency_guards": dependency_guards,
                     "conditional_guards": conditional,
-                    "required_roles": required_roles(node),
+                    "required_roles": required_roles(node, funcs),
                     "state": classify(guards),
                     "local_calls": local_names,
                 }

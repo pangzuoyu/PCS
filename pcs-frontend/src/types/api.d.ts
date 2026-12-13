@@ -9779,13 +9779,8 @@ export interface components {
              * @description **已废弃 · 忽略**：一律取 URL 里那个项目的 `Project.workspace_id`。P9B-4 T0-C（TODO-133）：此字段此前取自**请求体**且**从不校验归属**⇒ 只拥有项目 A 权限的用户能把物流挂到**项目 B 的工作区**。⇒ 字段**保留**（删字段 = 破坏性契约变更）但**不再被读取**。
              */
             workspace_id?: string | null;
-            /**
-             * Payload
-             * @description StreamBase 字段（stream_name/case_type/data_mode/...）
-             */
-            payload: {
-                [key: string]: unknown;
-            };
+            /** @description StreamBase 字段（stream_name/case_type/data_mode/...） */
+            payload: components["schemas"]["StreamBase"];
         };
         /**
          * CreateSymbolRequest
@@ -10205,9 +10200,14 @@ export interface components {
             fluid_phase: "LIQUID" | "GAS" | "TWO_PHASE";
             /**
              * Q M3H
-             * @description 体积流量 m³/h（LIQUID 路径用 SI 实流量）
+             * @description 体积流量 m³/h（**LIQUID 路径必填**；GAS 路径用 Q_Nm3h）
              */
-            Q_m3h: number;
+            Q_m3h?: number | null;
+            /**
+             * Q Nm3H
+             * @description 标况体积流量 Nm³/h（**GAS / TWO_PHASE 路径必填**；LIQUID 路径不用）
+             */
+            Q_Nm3h?: number | null;
             /**
              * P1 Pa
              * @description 阀前绝压 Pa
@@ -10368,6 +10368,11 @@ export interface components {
              * @description Masonelian fl 模型口径：MASONELIAN_1973（默认）/ CHAPMAN_JANS / TONG
              */
             masonelian_model?: string | null;
+            /**
+             * Approximation Note
+             * @description 近似说明（仅 TWO_PHASE 非空）：当前按气相近似分支计算 ⇒ 结果为近似值；两相流详细法待 P6+
+             */
+            approximation_note?: string | null;
             /**
              * Standard Profile Code
              * @description 执行标准 profile code（C-07：默认 IEC_60534）
@@ -20042,6 +20047,416 @@ export interface components {
             ldap: components["schemas"]["ComponentStatus"];
         };
         /**
+         * StreamBase
+         * @description Stream 基础字段。stream_name + data_mode 必填；case_type **可省略**。
+         */
+        StreamBase: {
+            /**
+             * Stream Name
+             * @description 管段物流号
+             */
+            stream_name: string;
+            /** @description 物流级工况：NORMAL/END_OF_RUN/START_OF_RUN/TURN_DOWN（可省略 ⇒ 落库 NULL） */
+            case_type?: components["schemas"]["StreamCaseType"] | null;
+            /** @description 数据模式：CHEMICAL（化学组成）/ PETROLEUM（石油特征）/ SOLID（固体物料） */
+            data_mode: components["schemas"]["StreamDataMode"];
+            /**
+             * Description
+             * @description 物流描述
+             */
+            description?: string | null;
+            /**
+             * Raw Phase
+             * @description 相态原始值；phase 为 NULL 且这里非空 = 该值不在相态词表内，待人工补录
+             */
+            raw_phase?: string | null;
+            /** @description 主相态：VAPOR/LIQUID/MIXED/SOLID。⚠️ SPEC P3-SIM 只列 3 值（漏 SOLID），而 `import_service._phase_norm` 会产出 SOLID —— 以本枚举为准，SPEC 待修订。MIXED 合法但导入路径暂不产出（会置 None 并用 is_mixed_phase 记混相事实）。 */
+            phase?: components["schemas"]["StreamPhase"] | null;
+            /**
+             * Temp
+             * @description 温度 °C
+             */
+            temp?: number | null;
+            /**
+             * Press
+             * @description 压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4 `pressure_mpag → press`；后端其余压力字段一律 MPaG）
+             */
+            press?: number | null;
+            /**
+             * Mass Flow
+             * @description 质量流量 kg/h
+             */
+            mass_flow?: number | null;
+            /**
+             * Molar Flow
+             * @description 摩尔流量 kmol/h
+             */
+            molar_flow?: number | null;
+            /**
+             * Volumetric Flow
+             * @description 标准体积流量 m³/h
+             */
+            volumetric_flow?: number | null;
+            /**
+             * Actual Vol Flow
+             * @description 工况体积流量 m³/h（≠ 标准体积）
+             */
+            actual_vol_flow?: number | null;
+            /**
+             * Std Gas Flow
+             * @description 标况气体流量 Nm³/h
+             */
+            std_gas_flow?: number | null;
+            /**
+             * Vapor Fraction
+             * @description 气相分率
+             */
+            vapor_fraction?: number | null;
+            /**
+             * Liquid Fraction
+             * @description SIM-31: 液相分率 (0~1)，对称 vapor_fraction
+             */
+            liquid_fraction?: number | null;
+            /**
+             * Molecular Weight
+             * @description 分子量（通用，气液相同）
+             */
+            molecular_weight?: number | null;
+            /**
+             * Liquid Density
+             * @description SIM-33 §3.6: 液相密度 kg/m³（原 density）
+             */
+            liquid_density?: number | null;
+            /**
+             * Liquid Viscosity Dynamic
+             * @description SIM-33 §3.6: 液相动力粘度 Pa·s（原 viscosity_dynamic）
+             */
+            liquid_viscosity_dynamic?: number | null;
+            /**
+             * Liquid Viscosity Kinematic
+             * @description SIM-33 §3.6: 液相运动粘度 m²/s（原 viscosity_kinematic）
+             */
+            liquid_viscosity_kinematic?: number | null;
+            /**
+             * Liquid Thermal Conductivity
+             * @description SIM-33 §3.6: 液相导热系数 W/(m·K)（原 thermal_conductivity）
+             */
+            liquid_thermal_conductivity?: number | null;
+            /**
+             * Liquid Specific Heat
+             * @description SIM-33 §3.6: 液相比热容 kJ/(kg·K)（原 specific_heat）
+             */
+            liquid_specific_heat?: number | null;
+            /**
+             * Liquid Surface Tension
+             * @description SIM-33 §3.6: 液相表面张力 N/m（原 surface_tension）
+             */
+            liquid_surface_tension?: number | null;
+            /**
+             * Liquid Compressibility Factor
+             * @description SIM-33 §3.6: 液相压缩因子 Z（与 vapor_z 对称；原 compressibility_factor）
+             */
+            liquid_compressibility_factor?: number | null;
+            /**
+             * Liquid Std Density
+             * @description SIM-33 §3.6: 液相标况密度 kg/m³（SIM-31 std_liq_density 迁 ORM）
+             */
+            liquid_std_density?: number | null;
+            /**
+             * Liquid Mass Rate
+             * @description SIM-33 §3.6: 液相质量流量 kg/h（SIM-31 JSONB 迁 ORM）
+             */
+            liquid_mass_rate?: number | null;
+            /**
+             * Liquid Actual M3Hr
+             * @description SIM-33 §3.6: 液相实际体积流量 m³/h（SIM-31 liq_actual_m3hr 迁 ORM）
+             */
+            liquid_actual_m3hr?: number | null;
+            /**
+             * Vapor Mass Rate
+             * @description SIM-33 §3.5: 气相质量流量 kg/h
+             */
+            vapor_mass_rate?: number | null;
+            /**
+             * Vapor Actual M3Hr
+             * @description SIM-33 §3.5: 气相实际体积流量 m³/h
+             */
+            vapor_actual_m3hr?: number | null;
+            /**
+             * Vapor Normal M3Hr
+             * @description SIM-33 §3.5: 气相标况体积流量 Nm³/h
+             */
+            vapor_normal_m3hr?: number | null;
+            /**
+             * Vapor Mw
+             * @description SIM-33 §3.5: 气相分子量（专气相显示）
+             */
+            vapor_mw?: number | null;
+            /**
+             * Vapor Density
+             * @description SIM-33 §3.5: 气相密度 kg/m³（与 liquid_density 对称）
+             */
+            vapor_density?: number | null;
+            /**
+             * Vapor Z
+             * @description SIM-33 §3.5: 气相压缩因子 Z（与 liquid_compressibility_factor 对称）
+             */
+            vapor_z?: number | null;
+            /**
+             * Vapor Cp
+             * @description SIM-33 §3.5: 气相比热容 kJ/(kg·K)
+             */
+            vapor_cp?: number | null;
+            /**
+             * Vapor Viscosity
+             * @description SIM-33 §3.5: 气相动力粘度 Pa·s
+             */
+            vapor_viscosity?: number | null;
+            /**
+             * Vapor Thermal Cond
+             * @description SIM-33 §3.5: 气相导热系数 W/(m·K)
+             */
+            vapor_thermal_cond?: number | null;
+            /**
+             * Api Gravity
+             * @description API 度（°API），石油馏分专用
+             */
+            api_gravity?: number | null;
+            /**
+             * Specific Gravity
+             * @description SIM-31: 比重（water=1.0），对称 api_gravity
+             */
+            specific_gravity?: number | null;
+            /**
+             * Rvp
+             * @description SIM-34 §3.8: 雷德蒸气压 RVP（psi）
+             */
+            rvp?: number | null;
+            /**
+             * Tvp
+             * @description SIM-34 §3.8: 真实蒸气压 TVP（psi）
+             */
+            tvp?: number | null;
+            /**
+             * Watson K
+             * @description SIM-34 §3.8: 沃森特性因子 K（UOP K，无量纲）
+             */
+            watson_k?: number | null;
+            /**
+             * Flash Point
+             * @description SIM-34 §3.8: 闪点 °C
+             */
+            flash_point?: number | null;
+            /**
+             * Distillation Curves
+             * @description SIM-34 §3.9: 蒸馏曲线 8 种 schema（D86/TBP/EFV/D86_CRACKING/D1160/D2887/D5236/D7169）
+             */
+            distillation_curves?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Critical Temp
+             * @description 临界温度 K
+             */
+            critical_temp?: number | null;
+            /**
+             * Critical Press
+             * @description 临界压力 Pa
+             */
+            critical_press?: number | null;
+            /**
+             * Enthalpy
+             * @description 焓 kJ/kg
+             */
+            enthalpy?: number | null;
+            /**
+             * Entropy
+             * @description 熵 kJ/(kg·K)
+             */
+            entropy?: number | null;
+            /**
+             * Viscosity Temperature Curve
+             * @description 粘度-温度曲线 [{temp_k, viscosity_cp}, ...]
+             */
+            viscosity_temperature_curve?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Composition Json
+             * @description 总组成 CAS→摩尔分率
+             */
+            composition_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Vapor Composition Json
+             * @description 气相组成（两相流必填）
+             */
+            vapor_composition_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Liquid Composition Json
+             * @description 液相组成（两相流必填）
+             */
+            liquid_composition_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Distillation Json
+             * @description 馏程 IBP→FBP
+             */
+            distillation_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Sara Json
+             * @description 四组分 SARA
+             */
+            sara_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Elemental Json
+             * @description 元素分析 C/H/O/N/S
+             */
+            elemental_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Metals Json
+             * @description 金属含量
+             */
+            metals_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Feedstock Specs Json
+             * @description 原料规格
+             */
+            feedstock_specs_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Product Specs Json
+             * @description 产品规格
+             */
+            product_specs_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Property Estimation Json
+             * @description 物性估算方法
+             */
+            property_estimation_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Pseudo Components Json
+             * @description 假组分
+             */
+            pseudo_components_json?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Bulk Density Min
+             * @description 堆积密度下限 kg/m³
+             */
+            bulk_density_min?: number | null;
+            /**
+             * Bulk Density Max
+             * @description 堆积密度上限 kg/m³
+             */
+            bulk_density_max?: number | null;
+            /**
+             * True Density
+             * @description 真实密度 kg/m³
+             */
+            true_density?: number | null;
+            /**
+             * Particle Size Avg
+             * @description 平均粒径 mm
+             */
+            particle_size_avg?: number | null;
+            /**
+             * Particle Size Range
+             * @description 粒径范围
+             */
+            particle_size_range?: string | null;
+            /**
+             * Particle Shape
+             * @description 颗粒形状
+             */
+            particle_shape?: string | null;
+            /**
+             * Repose Angle
+             * @description 休止角 °
+             */
+            repose_angle?: number | null;
+            /**
+             * Vessel Cone Angle
+             * @description 料仓锥角 °
+             */
+            vessel_cone_angle?: number | null;
+            /**
+             * Upstream Stream Id
+             * @description 上游物流 ID
+             */
+            upstream_stream_id?: string | null;
+            /**
+             * Upstream Equipment Type
+             * @description 上游设备类型：PUMP/CV/PIPE/HEAT/RESTRICTION/FLASH
+             */
+            upstream_equipment_type?: string | null;
+            /**
+             * Upstream Equipment Id
+             * @description 上游设备记录 ID
+             */
+            upstream_equipment_id?: string | null;
+            /**
+             * Change Type
+             * @description 变化类型：ISOENTHALPIC/FRICTION_PRESSURE_DROP/HEAT_EXCHANGE/PUMP_WORK
+             */
+            change_type?: string | null;
+            /** @description 来源类型 13 值。⚠️ description 此前只列了 5 个，漏掉全部 10 个 `*_CALCULATED` 出口流值 —— 照它收窄会把合法值砍光。 */
+            source_type: components["schemas"]["StreamSourceType"];
+            /**
+             * @description 录入通道 4 值：MANUAL（手动创建）/ SIM_IMPORT（模拟软件导出，PRO/II·HYSYS·Aspen 都归它）/ EXCEL / LAB（化验报告，预留）。⚠️ **不是** `source_type`（那是产出方式 13 值）
+             * @default MANUAL
+             */
+            source: components["schemas"]["StreamSource"];
+            /**
+             * Source File
+             * @description 源文件路径
+             */
+            source_file?: string | null;
+            /**
+             * Lab Report Ref
+             * @description 实验报告编号
+             */
+            lab_report_ref?: string | null;
+            /**
+             * Import Original Row
+             * @description PRO/II 原始行号（溯源）
+             */
+            import_original_row?: number | null;
+            /**
+             * Import Source Version
+             * @description PRO/II 解析器版本：V2.71/V4.17/V8.x
+             */
+            import_source_version?: string | null;
+            /**
+             * Is Unreliable
+             * @description PRO/II 不可靠流标记：NULL=未设（手工/Excel 默认，等价 False）；TRUE=NOT_CONVERGED/ABORTED 单元产品；FALSE=CONVERGED/WARNINGS 流显式标
+             */
+            is_unreliable?: boolean | null;
+            /**
+             * Is Mixed Phase
+             * @description PRO/II 原始相态 MIXED 标记：TRUE=汽液混相（MVP 未抽组成，phase 置 None）；FALSE/NULL=其他入口（手工/Excel）或 PRO/II 非 MIXED 流
+             */
+            is_mixed_phase?: boolean | null;
+        };
+        /**
          * StreamBatchSubmitRequest
          * @description 批量提交校对的请求体。
          */
@@ -20840,6 +21255,98 @@ export interface components {
          * @enum {string}
          */
         StreamSourceType: "SIM_IMPORT" | "MANUAL" | "LAB" | "FLASH_CALCULATED" | "PIPE_CALCULATED" | "PUMP_CALCULATED" | "PIPE_NET_CALCULATED" | "VESSEL_CALCULATED" | "SEP_EQUIP_CALCULATED" | "PSV_CALCULATED" | "HEAT_CALCULATED" | "RESTRICTION_CALCULATED" | "DEVICE_CALCULATED";
+        /**
+         * StreamStatePointBase
+         * @description 状态点基础字段。state_label + case_type 必填。
+         */
+        StreamStatePointBase: {
+            /**
+             * State Label
+             * @description 状态点标签，如 设计工况/最大负荷
+             */
+            state_label: string;
+            /** @description 状态点级工况：NORMAL/MIN/MAX/ALTERNATE */
+            case_type: components["schemas"]["StatePointCaseType"];
+            /**
+             * Temp
+             * @description 温度 °C
+             */
+            temp: number;
+            /**
+             * Press
+             * @description 压力 MPaG（⚠️ 原写 kPa 是错的，见 DICT-007-SUP-011 §4.4 `pressure_mpag → press`；后端其余压力字段一律 MPaG）
+             */
+            press: number;
+            /** @description 相态（与 Stream.phase 同一词表） */
+            phase: components["schemas"]["StreamPhase"];
+            /**
+             * Vapor Fraction
+             * @description 气相分率
+             */
+            vapor_fraction?: number | null;
+            /**
+             * Mass Flow
+             * @description 质量流量 kg/h
+             */
+            mass_flow: number;
+            /**
+             * Composition Json
+             * @description 组成 CAS→摩尔分率
+             */
+            composition_json: {
+                [key: string]: unknown;
+            };
+            /**
+             * Vapor Composition Json
+             * @description 气相组成
+             */
+            vapor_composition_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Liquid Composition Json
+             * @description 液相组成
+             */
+            liquid_composition_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Density
+             * @description 密度 kg/m³
+             */
+            density?: number | null;
+            /**
+             * Viscosity Dynamic
+             * @description 动力粘度 Pa·s
+             */
+            viscosity_dynamic?: number | null;
+            /**
+             * Enthalpy
+             * @description 焓 kJ/kg
+             */
+            enthalpy?: number | null;
+            /**
+             * Entropy
+             * @description 熵 kJ/(kg·K)
+             */
+            entropy?: number | null;
+            /**
+             * Estimated Flags Json
+             * @description 估算标记 {field: true if estimated}
+             */
+            estimated_flags_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Profile Json
+             * @description 沿程剖面 distance/pressures/temperatures
+             */
+            profile_json?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description 来源类型（与 Stream.source_type 同一词表） */
+            source_type: components["schemas"]["StreamSourceType"];
+        };
         /**
          * StreamStatePointResponse
          * @description 完整响应：含 ID + 审计字段。
@@ -28639,9 +29146,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
+                "application/json": components["schemas"]["StreamStatePointBase"];
             };
         };
         responses: {
