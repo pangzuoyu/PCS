@@ -136,49 +136,61 @@ def test_shared_predicate_is_used_by_the_login_path():
 
 
 # ---------------------------------------------------------------------------
-# 3. 两条路径的**已知分歧**（遗留行 · TODO-137）
+# 3. 两条路径的**结论必须一致**（遗留行 · TODO-145 · 2026-12-13 批 2）
 # ---------------------------------------------------------------------------
+#
+# ⚠️ **2026-12-13 前**：这里钉的是「**会分歧**」（登录拒 · 每请求放行）
+# ⇒ ⇒ ⇒ 那是**已知边界**（TODO-145）⇒ ⇒ ⇒ 本批把它**对齐**了 ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ 下面钉的是「**一致**」⇒ ⇒ ⇒ 两条路径的结论**必须**相同。
+#
+# ⚠️ **对齐的方式**：每请求路径在「按 `user_id` **查不到行**」时
+# ⇒ ⇒ ⇒ **再按 `username` 兜底查一次**（token 的 `sub` 就是用户名）
+# ⇒ ⇒ ⇒ ⇒ 「无行 ⇒ 放行」的 mock 边界**不变**（mock 用户没有同名行
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 仍查不到 ⇒ 仍放行）。
+
+
+async def _mk_user(db, *, user_id, username, status):
+    """造一行 `users`。"""
+    from app.models.project import User
+
+    db.add(
+        User(
+            user_id=user_id,
+            username=username,
+            display_name=username,
+            roles=["DESIGNER"],
+            ad_groups=[],
+            status=status,
+        )
+    )
+    await db.commit()
 
 
 @pytest.mark.asyncio
-async def test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer(
-    db_session,
-):
-    """⚠️ **已知边界**（评审 #10 明确要求写进文档）：两条路径**会分歧**。
+async def test_遗留停用行_两条路径结论一致_都拒(db_session):
+    """遗留行（`user_id` ≠ 派生值）且 `status=DISABLED` ⇒ **两条路径都拒**。
 
-    遗留账号行（`user_id` ≠ 派生值 · TODO-137 形状）：
+    - **登录路径**按 `username` 查 ⇒ **查到**那一行 ⇒ `DISABLED` ⇒ 拒；
+    - **每请求路径**按派生 `user_id` 查 ⇒ **查不到** ⇒ **兜底按 `username` 查**
+      ⇒ **查到**那一行 ⇒ `DISABLED` ⇒ **也拒**。
 
-    - **登录路径**按 `username` 查 ⇒ **查到**那一行 ⇒ `status=DISABLED` ⇒ 拒；
-    - **每请求路径**按 `user_id` 查 ⇒ token 里的 `user_id` 是**派生值**
-      ⇒ **查不到** ⇒ 「无行 ⇒ 放行」⇒ **放行**。
-
-    ⇒ 同一个被停用的账号，**登录被拒、手里的 token 却还能用**。
-
-    ⚠️ 暴露面很小：遗留行的 `user_id` 不是派生值 ⇒ `ensure_user_row` 与
-    项目授权行都对不上 ⇒ 物流面**处处 404**（TODO-137 的既有结论）。
-
-    ⇒ 本测试**钉住现状**（不是认可它）⇒ 将来谁把 actor 层改成按 `username` 查
-    ⇒ 本测试会红 ⇒ 那时**正好**该把 docstring 与 `TODOS.md` 一起更新。
+    ⇒ ⇒ ⇒ **同一个被停用的账号，不会「登录被拒、手里的 token 却还能用」**。
     """
-    from app.models.project import User
     from app.services.token_issuer import derive_user_id
     from app.services.user_status_service import is_account_disabled
 
     legacy_user_id = uuid.uuid4()  # ⚠️ **不是**派生值 ⇒ 遗留行
     username = "legacy-disabled-user"
-    db_session.add(
-        User(
-            user_id=legacy_user_id,
-            username=username,
-            display_name=username,
-            roles=["DESIGNER"],
-            ad_groups=[],
-            status=UserStatus.DISABLED.value,
-        )
+    await _mk_user(
+        db_session,
+        user_id=legacy_user_id,
+        username=username,
+        status=UserStatus.DISABLED.value,
     )
-    await db_session.commit()
 
     # ① 登录路径（按 username）⇒ 查到那一行 ⇒ 判拒
+    from app.models.project import User
+
     login_row = (
         await db_session.execute(
             User.__table__.select().where(User.__table__.c.username == username)
@@ -187,7 +199,109 @@ async def test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer(
     assert login_row is not None
     assert login_row.status == UserStatus.DISABLED.value
 
-    # ② 每请求路径（按派生 user_id）⇒ 查不到 ⇒ 放行
+    # ② 每请求路径（按派生 user_id ⇒ 无行 ⇒ 兜底按 username ⇒ 查到 ⇒ 拒）
     derived = derive_user_id(username)
     assert derived != legacy_user_id
-    assert await is_account_disabled(db_session, user_id=derived) is False
+    assert await is_account_disabled(db_session, user_id=derived, username=username) is True
+
+
+@pytest.mark.asyncio
+async def test_遗留启用行_两条路径结论一致_都放行(db_session):
+    """遗留行但 `status=ACTIVE` ⇒ **两条路径都放行**（对齐不能变成「一律拒」）。"""
+    from app.services.token_issuer import derive_user_id
+    from app.services.user_status_service import is_account_disabled
+
+    username = "legacy-active-user"
+    await _mk_user(
+        db_session,
+        user_id=uuid.uuid4(),
+        username=username,
+        status=UserStatus.ACTIVE.value,
+    )
+    derived = derive_user_id(username)
+    assert await is_account_disabled(db_session, user_id=derived, username=username) is False
+
+
+@pytest.mark.asyncio
+async def test_无行且无同名行_仍放行_mock边界不变(db_session):
+    """⚠️ **mock 边界不许被对齐改掉**：没有任何行 ⇒ **放行**。
+
+    ⇒ mock 登录**不落 `users` 表**（ADR-0046 §③b）⇒ ⇒ ⇒ 判成拒 ⇒
+    ⇒ ⇒ ⇒ dev / E2E 的 mock 登录**全线挂掉** ⇒ ⇒ ⇒ 这是**必须**的边界。
+    """
+    from app.services.user_status_service import is_account_disabled
+
+    derived = uuid.uuid5(uuid.NAMESPACE_DNS, "mock-alice")
+    assert await is_account_disabled(db_session, user_id=derived, username="mock-alice") is False
+
+
+@pytest.mark.asyncio
+async def test_按user_id命中时不再兜底(db_session):
+    """⚠️ **按 `user_id` 查到了行 ⇒ 那行就是权威** ⇒ **不再**按 username 兜底。
+
+    ⇒ 理由：token 里的 `user_id`（有 claim 时）是**权威身份**
+    ⇒ ⇒ ⇒ 若它命中了一行 ⇒ 那一行的 `status` 就是答案
+    ⇒ ⇒ ⇒ 兜底会用**另一个身份**的结论覆盖它 ⇒ ⇒ ⇒ 分叉。
+
+    ⚠️ **造不出「同名两行」**（`users.username` **唯一**）⇒ ⇒ ⇒ 用
+    「**另一个用户名**的停用行」当兜底源 ⇒ ⇒ ⇒ 若发生兜底 ⇒ 判拒
+    ⇒ ⇒ ⇒ 断言放行 ⇒ ⇒ ⇒ 即证明「没兜底」。
+    """
+    from app.services.token_issuer import derive_user_id
+    from app.services.user_status_service import is_account_disabled
+
+    username = "authoritative-user"
+    user_id = derive_user_id(username)
+    await _mk_user(
+        db_session,
+        user_id=user_id,
+        username=username,
+        status=UserStatus.ACTIVE.value,
+    )
+    # ⇒ 另造一个**别的用户名**的停用行 ⇒ 若兜底按它查 ⇒ 会判拒
+    await _mk_user(
+        db_session,
+        user_id=uuid.uuid4(),
+        username="other-disabled-user",
+        status=UserStatus.DISABLED.value,
+    )
+    assert (
+        await is_account_disabled(
+            db_session, user_id=user_id, username="other-disabled-user"
+        )
+        is False
+    )
+
+
+@pytest.mark.asyncio
+async def test_每请求路径必须把用户名传给判定(db_session):
+    """⚠️ **调用点必须把用户名传下去** —— 否则兜底查**永不发生**。
+
+    ⇒ ⇒ ⇒ actor 层（`current_actor` / `current_user`）与 WS 投递复检
+    ⇒ ⇒ ⇒ 都得把 token 的 `sub` 传下去 ⇒ ⇒ ⇒ 否则「对齐」只停在服务层。
+
+    ⚠️ `current_actor` **自己**从 token 拿 `sub` ⇒ 它没有 `username` **形参**
+    ⇒ ⇒ ⇒ 判据是「**调用处把 `username=` 传给了判定**」（源码级）
+    ⇒ ⇒ ⇒ 而 WS 复检是**跨调用**传递 ⇒ ⇒ ⇒ 判据是「**形参存在**」。
+    """
+    import inspect
+
+    from app.api.v1 import config as config_mod
+    from app.api.v1 import ws as ws_mod
+
+    # ① actor 层：源码里必须出现 `username=` ⇒ 传给 `is_account_disabled`
+    actor_src = inspect.getsource(config_mod.current_actor)
+    assert "username=" in actor_src, (
+        "current_actor 没把用户名传给 is_account_disabled ⇒ ⇒ ⇒ 兜底查不发生"
+        " ⇒ ⇒ ⇒ 「两条路径对齐」只停在服务层"
+    )
+
+    # ② WS 复检：形参存在 ⇒ 且源码里传给了判定
+    params = inspect.signature(ws_mod._account_disabled_now).parameters
+    assert "username" in params, (
+        "_account_disabled_now 没有 `username` 形参 ⇒ ⇒ ⇒ 兜底查**传不下去**"
+    )
+    ws_src = inspect.getsource(ws_mod._account_disabled_now)
+    assert "username=username" in ws_src, (
+        "_account_disabled_now 没把 username 传给 is_account_disabled"
+    )

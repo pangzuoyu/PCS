@@ -8787,3 +8787,89 @@ typecheck）。优先迁「零消费方」的（它们连棘轮都判死，会�
 - **严重度**：MEDIUM（当前无功能故障；有消费方的那些仍在工作，但少字段时会静默）
 - **关联**：P9B-1 Task F0 · `scripts/audit-handwritten-types.mjs`（清单式审计的盲区）
 
+## TODO-145: 遗留账号行上，登录路径与每请求路径的停用判定**相反** ✅
+
+**现状**（2026-11-12 · P9B-4 评审 **#10** 逼出来的**诚实边界** · **已于
+2026-12-13 · 批 2 对齐** ⇒ 见下方「✅ 已对齐」块）：
+
+停用判定**两个入口**、**两个查表键**（**刻意的** —— 登录时只有用户名）：
+
+| 入口 | 查表键 | 停用的遗留账号 |
+|---|---|---|
+| 登录（`token_issuer.issue_tokens`） | `users.username` | **查到** ⇒ **拒** ✅ |
+| 每请求（`current_actor` / `current_user`） | `users.user_id` | **查不到** ⇒ **放行** ❌ |
+
+⇒ 一个 `user_id` ≠ 派生值、且 `status = DISABLED` 的**遗留账号**：
+**登录被拒，但手里已发出的 token 仍能访问** ⇒ 「停用即刻」在它身上**不成立**。
+
+**证据**：`app/services/user_status_service.py` 的模块 docstring（「查表键不同是
+刻意的」＋「两条路径在遗留行上会给出相反结论」）+ ADR-0046 §⑤ 同段
++ `tests/services/test_user_status_service.py::test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer`
+（**钉住现状**，不是认可它 ⇒ 将来谁改成按 username 查 ⇒ 该测试会红
+⇒ 那时正好该把本条与 docstring 一起更新）。
+
+⚠️ **暴露面很小**：遗留行的 `user_id` 对不上 ⇒ `ensure_user_row` 与项目授权行
+都认不出他 ⇒ 物流面**处处 404**（TODO-137 的既有结论）⇒ 他能到达的只有
+**不按项目**的端点（`/auth/me`、6 个 `/meta/*`）。
+
+**建议改法**（**独立批** · 与 TODO-137 的迁移**同批做**最省事）：
+- **首选**：TODO-137 的**一次性迁移**把遗留行转成派生 id ⇒ **该形状不再存在**
+  ⇒ 本条随之消失（**不需要改代码**）；
+- **次选**（若迁移推迟）：每请求路径**按 `username` 兜底查一次**
+  （token 的 `sub` 就是用户名）⇒ 两条路径结论一致 ⇒ ⚠️ 代价 = **多一次查询**
+  + 与「无行 ⇒ 放行」的 mock 边界要一起想清楚（mock 的 `sub` 是 mock 用户名
+  ⇒ 查不到行 ⇒ 仍放行 ⇒ 边界不变）。
+
+⚠️ **不要**把 actor 层的查表键**直接**改成 username ⇒ 那会让「按 `user_id`
+授权」（`user_projects` 的 FK 是 `user_id`）与「按 username 判状态」**分叉**
+⇒ 反而多一处口径。
+
+⇒ 归属：独立技术债（**与 TODO-137 合并处理**最省事）。
+
+---
+
+
+### ✅ 2026-12-02 · **暴露面已消失**（本条**仍开着** · 但前提不再成立）
+
+① **TODO-137 的迁移已关闭**（2026-11-24）⇒ ⇒ ⇒ 遗留账号行（`user_id` ≠ 派生值）
+   的**一次性运维动作**已有归属；
+② **2026-12-01 · F6 的部署前置清单在开发库 `pcs` 上真跑过** ⇒ ⇒ ⇒
+   `migrate_legacy_user_ids.py --dry-run` ⇒ **「没有遗留账号」** ⇒ ⇒ ⇒ ⇒
+   ⇒ **本条的前提（存在这样的遗留行）在开发库上已不成立**；
+③ ⇒ ⇒ ⇒ 而暴露面本来也**很小**（遗留行 ⇒ 物流面处处 404 ⇒ 他只碰得到
+   `/auth/me` 与 6 个 `/meta/*`）⇒ ⇒ ⇒ ⇒ 两条路径的判定**仍不一致**
+   （登录按 username · 每请求按 user_id）⇒ ⇒ ⇒ ⇒ 那条钉住的测试
+   （`test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer`）
+   ⇒ ⇒ ⇒ ⇒ **仍然有效**（它钉的是「机制」，不是「当前有没有这种行」）。
+
+⇒ ⇒ ⇒ **本条现在的真实含义** = 「若将来又出现遗留行 ⇒ 停用判定会不一致」
+⇒ ⇒ ⇒ ⇒ **触发条件**：迁移脚本在**别的库**上跑出遗留行 ⇒ ⇒ ⇒ ⇒ 那时再处置。
+
+### ✅ 2026-12-13 · 批 2 · **已对齐**（本条**关闭**）
+
+**落法**：**次选**（上面建议里的那条）⇒ 每请求路径**按 `username` 兜底查一次**
+⇒ **不再依赖 TODO-137 的迁移**（迁移是运维动作 ⇒ 换库就可能又出现遗留行
+⇒ ⇒ ⇒ 机制层对齐才是**真**的对齐）。
+
+**改了什么**：
+- `app/services/user_status_service.py::is_account_disabled` 新增 `username` 形参
+  ⇒ **①** 按 `user_id` **查到行** ⇒ 那行**权威**（**不再**兜底）
+  ⇒ **②** 查不到行 **且** 给了 `username` ⇒ **兜底按 `username` 查一次**
+  ⇒ **③** 仍无行 ⇒ **放行**（mock 边界**不变**）
+- 调用点补 `username`：`current_actor`（`sub`）· `current_user`（`payload["sub"]`）·
+  WS 投递复检（`_authenticate` 现在返回 `(user_id, username)` ⇒ 一路传到
+  `_account_disabled_now`）
+
+**双向回归**（**登录路径**与**每请求路径**同时钉）：
+- `tests/services/test_user_status_service.py`：遗留停用行**都拒** · 遗留启用行
+  **都放行** · 无行仍放行（mock 边界）· 按 `user_id` 命中时**不兜底**
+  · 调用点**必须**把用户名传下去
+- `tests/api/v1/test_user_disabled_guard.py`：端点级**双向**（登录 401
+  `USER_DISABLED` **且** 每请求 401 `USER_DISABLED` / 两者都放行）
+
+⚠️ **旧的那条「钉住现状」的用例**（`test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer`）
+已**删除** ⇒ 它钉的是「**会相反**」⇒ ⇒ ⇒ 与本条对齐**互斥**。
+
+**代价**：按 `user_id` 查不到行时**多一次查询**（mock 用户**每请求**一次）
+⇒ ⇒ ⇒ 这是「停用即刻生效」的价格（模块 docstring 已记）。
+

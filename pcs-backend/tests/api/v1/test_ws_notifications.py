@@ -10,6 +10,12 @@
 3. **WS 推送「连上了就算推送通了」** 是假绿。⇒
    `test_ws_delivers_notification_published_by_another_worker` 端到端走真 Redis。
 """
+# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
+#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
+#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
+#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
+#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
+#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import asyncio
@@ -386,8 +392,9 @@ async def test_ws_authenticate_allows_user_without_users_row(
 
     username = "ws-no-row-user"
     token = create_access_token(subject=username, role="DESIGNER")
-    got = await ws_mod._authenticate(None, f"Bearer {token}")
-    assert got == uuid.uuid5(uuid.NAMESPACE_DNS, username)
+    got_user_id, got_username = await ws_mod._authenticate(None, f"Bearer {token}")
+    assert got_user_id == uuid.uuid5(uuid.NAMESPACE_DNS, username)
+    assert got_username == username
 
 
 def test_ws_rejects_invalid_token():

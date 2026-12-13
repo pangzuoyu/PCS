@@ -582,7 +582,9 @@ async def current_actor(
 
     # P9B-4 T0-B（TODO-132）：账号状态判定 ⇒ 停用**立即生效**。
     # ⚠️ **无 `users` 行 ⇒ 放行**（mock 登录不落 users 表 · ADR-0046 §③b）。
-    if await is_account_disabled(db, user_id=user_id):
+    # ⚠️ **带 `username`**（TODO-145）：按 `user_id` 查不到行时**兜底按用户名查**
+    # ⇒ ⇒ ⇒ 遗留行（`user_id` ≠ 派生值）与**登录路径**结论**一致**。
+    if await is_account_disabled(db, user_id=user_id, username=sub):
         raise PcsError(
             code="USER_DISABLED",
             message=f"user account is disabled: {sub}",
