@@ -9961,6 +9961,86 @@
         "500",
         "multiple-results-found"
       ]
+    },
+    {
+      "id": "bug-2370",
+      "timestamp": "2026-12-13T20:40:00+08:00",
+      "error_message": "compose 的 `openldap-seed` 容器**从没把种子灌进目录** ⇒ ⇒ ⇒ 目录里**一个用户都没有** ⇒ ⇒ ⇒ 真 LDAP 登录**永远** `invalidCredentials` ⇒ ⇒ ⇒ 而 compose 的输出只留一行 `sleep: invalid option -- 'x'` ⇒ ⇒ ⇒ 失败还被 `|| true` 吞掉 ⇒ ⇒ ⇒ **看起来跑过了**",
+      "file": "docker-compose.yml",
+      "root_cause": "osixia/openldap 镜像的 ENTRYPOINT 是 `/container/run/startup.sh` ⇒ ⇒ ⇒ 它把 compose 传的 `command` **参数当成服务名**解析 ⇒ ⇒ ⇒ `command: [\"sleep 3 && ldapadd ...\"]` 被拆成「服务名」⇒ ⇒ ⇒ `sleep` 收到了非法参数 ⇒ ⇒ ⇒ **真正的 `ldapadd` 从没执行** ⇒ ⇒ ⇒ 而 `|| true` ⇒ ⇒ ⇒ 连失败都不报 ⇒ ⇒ ⇒ **假绿**",
+      "fix": "✅ **已修**（2026-12-13 · 清理计划 §236）⇒ ⇒ ⇒ `openldap-seed` 覆写 `entrypoint: [\"/bin/sh\", \"-c\"]`（绕开 startup.sh 的服务名解析）⇒ ⇒ ⇒ 口令**只走环境变量** `$$LDAP_ADMIN_PASSWORD`（**不进命令行**）⇒ ⇒ ⇒ 实测灌种后 4 个用户可 bind ⇒ ⇒ ⇒ E2E 车道 54 passed / 0 skipped",
+      "fix_commit": "f628409",
+      "tags": [
+        "infra",
+        "ldap",
+        "docker-compose",
+        "false-green",
+        "todo-236"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-13T20:40:00+08:00"
+    },
+    {
+      "id": "bug-2371",
+      "timestamp": "2026-12-13T20:40:00+08:00",
+      "error_message": "真 LDAP bind **永远** `invalidCredentials`（`LDAPBindError`）⇒ ⇒ ⇒ 角色**永远是兜底的 DESIGNER** ⇒ ⇒ ⇒ 「组 ⇒ 角色映射」这条链**从没跑通过**",
+      "file": "pcs-backend/app/core/config.py",
+      "root_cause": "`ldap_user_dn_template` 的默认值是 `cn={username},CN=Users,dc=test,dc=local` ⇒ ⇒ ⇒ 而**仓里自带**的 `infra/ldap/seed.ldif` 建的是 OpenLDAP 结构的 **`ou=Users`** ⇒ ⇒ ⇒ 两者**对不上** ⇒ ⇒ ⇒ 绑一个**根本不存在**的 DN ⇒ ⇒ ⇒ 目录永远回 invalidCredentials ⇒ ⇒ ⇒ mock 登录（不碰 LDAP）把这条路径**全掩盖了**",
+      "fix": "✅ **已修**（2026-12-13 · 清理计划 §236）⇒ ⇒ ⇒ 默认值改成 `cn={username},ou=Users,dc=test,dc=local`（与**仓内自带目录**一致）⇒ ⇒ ⇒ `.env` / `.env.example` / `docs/manual/admin-guide.md` / 测试里的 mock DN **四处一起**对齐 ⇒ ⇒ ⇒ ⚠️ 生产 **AD** 部署**必须显式配** `LDAP_USER_DN_TEMPLATE`（AD 的 Users 容器才是 `CN=Users`）⇒ ⇒ ⇒ E2E 车道实测 bind 成功",
+      "fix_commit": "f628409",
+      "tags": [
+        "auth",
+        "ldap",
+        "config",
+        "todo-236"
+      ],
+      "related_bugs": [
+        "bug-2370"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-13T20:40:00+08:00"
+    },
+    {
+      "id": "bug-2372",
+      "timestamp": "2026-12-13T20:40:00+08:00",
+      "error_message": "LDAP 用户条目上**没有 `memberOf`** ⇒ ⇒ ⇒ `resolve_role()` 拿到**空组列表** ⇒ ⇒ ⇒ **所有用户都落 DESIGNER 兜底**（实测 bob 拿到的角色是 DESIGNER 而不是 CHECKER）⇒ ⇒ ⇒ 「组 ⇒ 角色」映射**完全失效**且**不报错**",
+      "file": "infra/ldap/seed.ldif",
+      "root_cause": "两个叠加的错：① memberof overlay 的**默认配置**是 `olcMemberOfGroupOC: groupOfUniqueNames` + `olcMemberOfMemberAD: uniqueMember` ⇒ ⇒ ⇒ 而 seed 用的是 `groupOfNames` + `member` ⇒ ⇒ ⇒ overlay **根本不管这个组** ⇒ ⇒ ⇒ ② overlay 只在**被引用的用户条目已存在**时才把 `memberOf` 写上去 ⇒ ⇒ ⇒ 而 seed 里**组排在用户前面** ⇒ ⇒ ⇒ 引用的 DN 当时不存在 ⇒ ⇒ ⇒ **什么也不写** ⇒ ⇒ ⇒ 两条合起来 = `memberOf` 永远空",
+      "fix": "✅ **已修**（2026-12-13 · 清理计划 §236）⇒ ⇒ ⇒ seed 的组改 `groupOfUniqueNames` + `uniqueMember`（与 overlay 默认配置一致）⇒ ⇒ ⇒ **用户条目排在组条目之前**（被引用的用户先存在）⇒ ⇒ ⇒ 实测 4 个用户的 `memberOf` 全部到位 ⇒ ⇒ ⇒ E2E 车道的 4 组角色映射断言全绿",
+      "fix_commit": "f628409",
+      "tags": [
+        "auth",
+        "ldap",
+        "infra",
+        "role-mapping",
+        "todo-236"
+      ],
+      "related_bugs": [
+        "bug-2370",
+        "bug-2371"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-13T20:40:00+08:00"
+    },
+    {
+      "id": "bug-2373",
+      "timestamp": "2026-12-13T20:40:00+08:00",
+      "error_message": "`tests/api/v1/test_client_fixture_usage_guard.py` **两条断言同时红** ⇒ ⇒ ⇒ ① `test_每个用client的文件都写明了理由`：`test_equip_list_status_vocab.py` 缺 `# client-ok:` 标记 ⇒ ⇒ ⇒ ② `test_用client的文件数不超棘轮上限`：用 `client` 的文件数 **103 > 上限 102** ⇒ ⇒ ⇒ 且 `test_棘轮上限不得大于实际用量的宽松值` 也红",
+      "file": "pcs-backend/tests/api/v1/test_equip_list_status_vocab.py",
+      "root_cause": "§239 新增的这个文件用了 `client` fixture ⇒ ⇒ ⇒ 把 `tests/api/v1/` 里用 `client` 的文件数从 102 顶到 103 ⇒ ⇒ ⇒ **棘轮（只许降不许涨）** 与**口径闸**同时被顶破 ⇒ ⇒ ⇒ 默认车道红 ⇒ ⇒ ⇒ 且**加 `# client-ok:` 理由只能修好①**（数量还是 103 ⇒ ② 仍红）⇒ ⇒ ⇒ 唯一能同时修好两条的是**把用量降回 102**",
+      "fix": "✅ **已修**（2026-12-13 · 清理计划 §236）⇒ ⇒ ⇒ 把该文件的 3 个端点用例**迁到 `strict_client`**（不是加理由 —— 那是「放宽口径」不是「收敛」）⇒ ⇒ ⇒ 迁移后**还要自己补授权**（`grant_project`）⇒ ⇒ ⇒ 顺带补了模块 docstring 说明「用 `strict_client` 必须先 `grant_project`，否则带项目守卫的请求全 404 —— 那不是 bug，是你没授权」⇒ ⇒ ⇒ 守卫 4 条断言全绿（用量回到 102）",
+      "fix_commit": "f628409",
+      "tags": [
+        "tests",
+        "guard",
+        "ratchet",
+        "strict_client",
+        "todo-236"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-13T20:40:00+08:00"
     }
   ]
 }
