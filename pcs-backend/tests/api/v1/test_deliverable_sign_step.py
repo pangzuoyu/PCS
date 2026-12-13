@@ -12,6 +12,12 @@ sign-step 是签署矩阵 `steps_json` 的**第一个消费方**（此前该列�
   与 `SKIP` 是**相反于** `SIGN` 的动作，只接通 SIGN 会让「退回」永远 500，
   而用户看到的是「我按了退回，什么都没发生」。
 """
+# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
+#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
+#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
+#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
+#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
+#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid

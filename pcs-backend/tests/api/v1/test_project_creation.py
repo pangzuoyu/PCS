@@ -20,6 +20,12 @@ PCS 长期**没有 Project create API**（`app/api/v1/projects.py` 只有
 3. **默认绑**只在项目**还没绑** RECORD 矩阵时发生 ⇒ 人工改过的绑定**不被覆盖**
    （「谁该签」的决定权不在系统手里）。
 """
+# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
+#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
+#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
+#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
+#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
+#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 

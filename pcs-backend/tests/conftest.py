@@ -788,6 +788,33 @@ async def grant_project(db_session: AsyncSession):
     return _grant
 
 
+@pytest_asyncio.fixture
+async def grant_actor_project(grant_project):
+    """按**用户名**给某个项目授权（`strict_client` 迁移用 · TODO-141）。
+
+    ⚠️ **为什么按用户名而不是 user_id**：`strict_client` 的请求方身份来自
+    **JWT 的 `sub`** ⇒ ⇒ ⇒ 而 `sub` → `user_id` 的派生点在生产里是
+    **`derive_user_id()`（`uuid5(NAMESPACE_DNS, username)`）**
+    ⇒ ⇒ ⇒ 测试里手写 `uuid.uuid5(...)` 会**分叉出第二份派生**
+    ⇒ ⇒ ⇒ 这里直接复用**生产的那一个**派生点。
+
+    用法：`await grant_actor_project("test-designer", proj.project_id)`
+    """
+
+    async def _grant(
+        username: str,
+        project_id: uuid.UUID,
+        role_in_project: str = "DESIGNER",
+    ) -> None:
+        from app.services.token_issuer import derive_user_id
+
+        await grant_project(
+            derive_user_id(username), project_id, role_in_project=role_in_project
+        )
+
+    return _grant
+
+
 @pytest.fixture(autouse=True)
 def _avoid_real_db_probe(monkeypatch):
     """patch 同步 health check 为 True，避免 lifespan 触发真实连接。

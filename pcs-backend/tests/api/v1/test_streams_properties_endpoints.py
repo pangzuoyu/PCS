@@ -73,9 +73,9 @@ def _stream_payload(**kw) -> dict[str, Any]:
     return base
 
 
-async def _create_stream(client, project_id, headers, payload=None, patch=None):
+async def _create_stream(strict_client, project_id, headers, payload=None, patch=None):
     """POST 一个 stream，可选 PATCH 一些字段。返回 stream_id。"""
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{project_id}/streams",
         json={"payload": payload or _stream_payload()},
         headers=headers,
@@ -83,7 +83,7 @@ async def _create_stream(client, project_id, headers, payload=None, patch=None):
     assert r.status_code == 201, r.text
     sid = r.json()["stream_id"]
     if patch:
-        r2 = await client.patch(
+        r2 = await strict_client.patch(
             f"/api/v1/streams/{sid}",
             json={"payload": patch},
             headers=headers,
@@ -98,10 +98,11 @@ async def _create_stream(client, project_id, headers, payload=None, patch=None):
 
 
 @pytest.mark.asyncio
-async def test_get_stream_properties_empty(client, make_project, designer_headers):
+async def test_get_stream_properties_empty(strict_client, make_project, designer_headers, grant_actor_project):
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
-    r = await client.get(
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
+    r = await strict_client.get(
         f"/api/v1/streams/{sid}/properties", headers=designer_headers
     )
     assert r.status_code == 200, r.text
@@ -116,7 +117,7 @@ async def test_get_stream_properties_empty(client, make_project, designer_header
 
 @pytest.mark.asyncio
 async def test_get_stream_properties_returns_user_provided(
-    client, make_project, designer_headers, db
+    strict_client, make_project, designer_headers, db, grant_actor_project
 ):
     """直接 DB 写 user_provided_properties_json（schema 未暴露该字段，
     实际生产路径是 PropertyConflictResolver 写入），GET 应原样返回。"""
@@ -125,7 +126,8 @@ async def test_get_stream_properties_returns_user_provided(
     from app.models.project import Stream
 
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
 
     # 直接通过 DB 写入（绕过 schema 限制）
     stream = (
@@ -138,7 +140,7 @@ async def test_get_stream_properties_returns_user_provided(
     }
     await db.commit()
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/streams/{sid}/properties", headers=designer_headers
     )
     assert r.status_code == 200, r.text
@@ -151,28 +153,30 @@ async def test_get_stream_properties_returns_user_provided(
 
 
 @pytest.mark.asyncio
-async def test_get_stream_properties_unknown_404(client, designer_headers):
-    r = await client.get(
+async def test_get_stream_properties_unknown_404(strict_client, designer_headers, grant_actor_project):
+    r = await strict_client.get(
         f"/api/v1/streams/{uuid.uuid4()}/properties", headers=designer_headers
     )
     assert r.status_code == 404
 
 
 @pytest.mark.asyncio
-async def test_get_stream_properties_missing_bearer_401(client, make_project, designer_headers):
+async def test_get_stream_properties_missing_bearer_401(strict_client, make_project, designer_headers, grant_actor_project):
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
-    r = await client.get(f"/api/v1/streams/{sid}/properties")
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
+    r = await strict_client.get(f"/api/v1/streams/{sid}/properties")
     assert r.status_code == 401
 
 
 @pytest.mark.asyncio
 async def test_get_stream_properties_viewer_forbidden(
-    client, make_project, designer_headers, no_role_headers
+    strict_client, make_project, designer_headers, no_role_headers, grant_actor_project
 ):
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
-    r = await client.get(
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
+    r = await strict_client.get(
         f"/api/v1/streams/{sid}/properties", headers=no_role_headers
     )
     assert r.status_code == 403
@@ -185,12 +189,13 @@ async def test_get_stream_properties_viewer_forbidden(
 
 @pytest.mark.asyncio
 async def test_post_properties_estimate_benzene(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     """estimate 走 PropertyAutoCompleter.batch_complete：BENZENE 71-43-2 应返回结构。"""
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
-    r = await client.post(
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
+    r = await strict_client.post(
         f"/api/v1/streams/{sid}/properties/estimate",
         json={"cas_list": ["71-43-2"]},
         headers=designer_headers,
@@ -207,11 +212,12 @@ async def test_post_properties_estimate_benzene(
 
 @pytest.mark.asyncio
 async def test_post_properties_estimate_multiple_cas(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
-    r = await client.post(
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
+    r = await strict_client.post(
         f"/api/v1/streams/{sid}/properties/estimate",
         json={"cas_list": ["71-43-2", "7732-18-5"]},
         headers=designer_headers,
@@ -225,11 +231,12 @@ async def test_post_properties_estimate_multiple_cas(
 
 @pytest.mark.asyncio
 async def test_post_properties_estimate_empty_cas_list(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
-    r = await client.post(
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
+    r = await strict_client.post(
         f"/api/v1/streams/{sid}/properties/estimate",
         json={"cas_list": []},
         headers=designer_headers,
@@ -239,8 +246,8 @@ async def test_post_properties_estimate_empty_cas_list(
 
 
 @pytest.mark.asyncio
-async def test_post_properties_estimate_unknown_stream_404(client, designer_headers):
-    r = await client.post(
+async def test_post_properties_estimate_unknown_stream_404(strict_client, designer_headers, grant_actor_project):
+    r = await strict_client.post(
         f"/api/v1/streams/{uuid.uuid4()}/properties/estimate",
         json={"cas_list": ["71-43-2"]},
         headers=designer_headers,
@@ -250,11 +257,12 @@ async def test_post_properties_estimate_unknown_stream_404(client, designer_head
 
 @pytest.mark.asyncio
 async def test_post_properties_estimate_missing_bearer_401(
-    client, make_project, designer_headers
+    strict_client, make_project, designer_headers, grant_actor_project
 ):
     proj = await make_project()
-    sid = await _create_stream(client, proj.project_id, designer_headers)
-    r = await client.post(
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
+    r = await strict_client.post(
         f"/api/v1/streams/{sid}/properties/estimate",
         json={"cas_list": ["71-43-2"]},
     )

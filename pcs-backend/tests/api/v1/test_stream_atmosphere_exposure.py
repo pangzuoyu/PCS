@@ -87,13 +87,14 @@ async def _make_stream(
 
 
 async def test_stream_response_exposes_atmosphere_pa(
-    client, db: AsyncSession, make_project, designer_headers
+    strict_client, db: AsyncSession, make_project, designer_headers, grant_actor_project
 ):
     """⚠️ **每行的基准要能看见** —— 这是 TODO-265 的全部意义。"""
     project = await make_project()
+    await grant_actor_project("test-designer", project.project_id)
     stream = await _make_stream(db, project, atmosphere_pa=90000.0)
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/streams/{stream.stream_id}", headers=designer_headers
     )
     assert r.status_code == 200, r.text
@@ -108,14 +109,15 @@ async def test_stream_response_exposes_atmosphere_pa(
 
 
 async def test_stream_response_with_null_atmosphere_is_200(
-    client, db: AsyncSession, make_project, designer_headers
+    strict_client, db: AsyncSession, make_project, designer_headers, grant_actor_project
 ):
     """⚠️ **可空是硬要求** —— 存量行（回填脚本没跑 / 裸写）`NULL` ⇒
     契约若把它设成必填 ⇒ ⇒ `ResponseValidationError` ⇒ ⇒ 端点 500。"""
     project = await make_project()
+    await grant_actor_project("test-designer", project.project_id)
     stream = await _make_stream(db, project, atmosphere_pa=None)
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/streams/{stream.stream_id}", headers=designer_headers
     )
     assert r.status_code == 200, r.text
@@ -124,13 +126,14 @@ async def test_stream_response_with_null_atmosphere_is_200(
 
 
 async def test_stream_list_with_null_atmosphere_is_200(
-    client, db: AsyncSession, make_project, designer_headers
+    strict_client, db: AsyncSession, make_project, designer_headers, grant_actor_project
 ):
     """⚠️ **列表端点**同样不许 500（一个 NULL 行就能打挂整个列表页）。"""
     project = await make_project()
+    await grant_actor_project("test-designer", project.project_id)
     await _make_stream(db, project, atmosphere_pa=None)
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/projects/{project.project_id}/streams", headers=designer_headers
     )
     assert r.status_code == 200, r.text
@@ -145,10 +148,11 @@ async def test_stream_list_with_null_atmosphere_is_200(
 
 
 async def test_state_point_response_exposes_atmosphere_pa(
-    client, db: AsyncSession, make_project, designer_headers
+    strict_client, db: AsyncSession, make_project, designer_headers, grant_actor_project
 ):
     """⚠️ **状态点继承父物流的基准** ⇒ ⇒ ⇒ 也要能看见。"""
     project = await make_project()
+    await grant_actor_project("test-designer", project.project_id)
     stream = await _make_stream(db, project, atmosphere_pa=90000.0)
     sp = StreamStatePoint(
         stream_id=stream.stream_id,
@@ -166,7 +170,7 @@ async def test_state_point_response_exposes_atmosphere_pa(
     db.add(sp)
     await db.commit()
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/streams/{stream.stream_id}/state-points", headers=designer_headers
     )
     assert r.status_code == 200, r.text

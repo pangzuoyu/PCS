@@ -65,13 +65,13 @@ def _payload(**kw) -> dict[str, Any]:
 
 
 async def _make_stream(
-    client, db, project_id, sign_status: StreamSignStatus, designer_headers
+    strict_client, db, project_id, sign_status: StreamSignStatus, designer_headers
 ) -> str:
     """通过 API 创建 stream（DRAFT），再用 DB UPDATE 设 sign_status。"""
     from sqlalchemy import update
 
     # 1. POST 创建（DRAFT）
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{project_id}/streams",
         json={"payload": _payload()},
         headers=designer_headers,
@@ -99,13 +99,14 @@ async def _make_stream(
 @pytest.mark.asyncio
 @pytest.mark.parametrize("editable_status", [StreamSignStatus.DRAFT, StreamSignStatus.IN_APPROVAL])
 async def test_update_allowed_in_editable_status(
-    client, db, make_project, designer_headers, editable_status
+    strict_client, db, make_project, designer_headers, editable_status, grant_actor_project
 ):
     """DRAFT / IN_APPROVAL 状态可 PATCH（200）。"""
     proj = await make_project()
-    sid = await _make_stream(client, db, proj.project_id, editable_status, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _make_stream(strict_client, db, proj.project_id, editable_status, designer_headers)
 
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/streams/{sid}",
         json={"payload": {"temp": 90.0}},
         headers=designer_headers,
@@ -134,13 +135,14 @@ async def test_update_allowed_in_editable_status(
     ],
 )
 async def test_update_rejected_in_locked_status(
-    client, db, make_project, designer_headers, locked_status
+    strict_client, db, make_project, designer_headers, locked_status, grant_actor_project
 ):
     """CHECKED / STALE / CHANGED / OBSOLETE / CHECK_REJECTED / REVERSAL_PENDING → 409。"""
     proj = await make_project()
-    sid = await _make_stream(client, db, proj.project_id, locked_status, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _make_stream(strict_client, db, proj.project_id, locked_status, designer_headers)
 
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/streams/{sid}",
         json={"payload": {"temp": 90.0}},
         headers=designer_headers,
@@ -161,14 +163,15 @@ async def test_update_rejected_in_locked_status(
 
 @pytest.mark.asyncio
 async def test_update_blocked_by_validation_returns_422(
-    client, db, make_project, designer_headers
+    strict_client, db, make_project, designer_headers, grant_actor_project
 ):
     """DRAFT 状态下若 payload 触发 SIM-V BLOCK → 422 SIM_STREAM_BLOCKED（已有契约）。"""
     proj = await make_project()
-    sid = await _make_stream(client, db, proj.project_id, StreamSignStatus.DRAFT, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _make_stream(strict_client, db, proj.project_id, StreamSignStatus.DRAFT, designer_headers)
 
     # 压力越界（SIM-V03）
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/streams/{sid}",
         json={"payload": {"press": 1e10}},  # > 100 MPa（SIM-V03 上限）
         headers=designer_headers,
@@ -185,15 +188,16 @@ async def test_update_blocked_by_validation_returns_422(
 
 @pytest.mark.asyncio
 async def test_update_locked_error_message_includes_status_name(
-    client, db, make_project, designer_headers
+    strict_client, db, make_project, designer_headers, grant_actor_project
 ):
     """409 错误 message 应含 sign_status 枚举名，便于前端定位。"""
     proj = await make_project()
+    await grant_actor_project("test-designer", proj.project_id)
     sid = await _make_stream(
-        client, db, proj.project_id, StreamSignStatus.CHECKED, designer_headers
+        strict_client, db, proj.project_id, StreamSignStatus.CHECKED, designer_headers
     )
 
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/streams/{sid}",
         json={"payload": {"temp": 90.0}},
         headers=designer_headers,
@@ -209,8 +213,8 @@ async def test_update_locked_error_message_includes_status_name(
 
 
 @pytest.mark.asyncio
-async def test_update_unknown_stream_returns_404(client, designer_headers):
-    r = await client.patch(
+async def test_update_unknown_stream_returns_404(strict_client, designer_headers, grant_actor_project):
+    r = await strict_client.patch(
         f"/api/v1/streams/{uuid.uuid4()}",
         json={"payload": {"temp": 90.0}},
         headers=designer_headers,
@@ -220,11 +224,12 @@ async def test_update_unknown_stream_returns_404(client, designer_headers):
 
 @pytest.mark.asyncio
 async def test_update_missing_bearer_returns_401(
-    client, db, make_project, designer_headers
+    strict_client, db, make_project, designer_headers, grant_actor_project
 ):
     proj = await make_project()
-    sid = await _make_stream(client, db, proj.project_id, StreamSignStatus.DRAFT, designer_headers)
-    r = await client.patch(
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _make_stream(strict_client, db, proj.project_id, StreamSignStatus.DRAFT, designer_headers)
+    r = await strict_client.patch(
         f"/api/v1/streams/{sid}",
         json={"payload": {"temp": 90.0}},
     )
@@ -233,13 +238,14 @@ async def test_update_missing_bearer_returns_401(
 
 @pytest.mark.asyncio
 async def test_update_viewer_role_forbidden(
-    client, db, make_project, designer_headers
+    strict_client, db, make_project, designer_headers, grant_actor_project
 ):
     viewer_token = create_access_token(subject="viewer", role="VIEWER")
     headers = {"Authorization": f"Bearer {viewer_token}"}
     proj = await make_project()
-    sid = await _make_stream(client, db, proj.project_id, StreamSignStatus.DRAFT, designer_headers)
-    r = await client.patch(
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _make_stream(strict_client, db, proj.project_id, StreamSignStatus.DRAFT, designer_headers)
+    r = await strict_client.patch(
         f"/api/v1/streams/{sid}",
         json={"payload": {"temp": 90.0}},
         headers=headers,

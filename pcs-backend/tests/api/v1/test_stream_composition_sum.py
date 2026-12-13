@@ -97,8 +97,8 @@ def _payload(**kw) -> dict[str, Any]:
     return base
 
 
-async def _create_stream(client, proj, headers, **kw) -> dict[str, Any]:
-    resp = await client.post(
+async def _create_stream(strict_client, proj, headers, **kw) -> dict[str, Any]:
+    resp = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _payload(**kw)},
         headers=headers,
@@ -125,16 +125,17 @@ async def _force_composition(db: AsyncSession, stream_id: str, value: Any) -> No
 
 
 async def test_submit_rejected_when_composition_sum_out_of_range(
-    client, db_session, make_project, designer_headers
+    strict_client, db_session, make_project, designer_headers, grant_actor_project
 ):
     """⚠️ 组成合计 98.7% ⇒ 送审**被拒**（422 具名错误码），状态仍是 DRAFT。"""
     proj = await make_project()
-    stream = await _create_stream(client, proj, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    stream = await _create_stream(strict_client, proj, designer_headers)
     await _force_composition(
         db_session, stream["stream_id"], {"7732-18-5": 0.6, "7440-23-5": 0.387}
     )
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/streams/{stream['stream_id']}/submit",
         headers=designer_headers,
     )
@@ -143,7 +144,7 @@ async def test_submit_rejected_when_composition_sum_out_of_range(
     assert resp.json()["code"] == OUT_OF_RANGE_CODE, resp.text
 
     # ⚠️ 状态**不变**（没进校对）—— 门禁前置的要点
-    detail = await client.get(
+    detail = await strict_client.get(
         f"/api/v1/streams/{stream['stream_id']}", headers=designer_headers
     )
     assert detail.json()["sign_status"] == "DRAFT", detail.text
@@ -155,16 +156,17 @@ async def test_submit_rejected_when_composition_sum_out_of_range(
 
 
 async def test_submit_allowed_when_composition_sum_is_one(
-    client, db_session, make_project, designer_headers
+    strict_client, db_session, make_project, designer_headers, grant_actor_project
 ):
     """合计 = 1.0 ⇒ 放行（不是那个错误码）。"""
     proj = await make_project()
-    stream = await _create_stream(client, proj, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    stream = await _create_stream(strict_client, proj, designer_headers)
     await _force_composition(
         db_session, stream["stream_id"], {"7732-18-5": 0.6, "7440-23-5": 0.4}
     )
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/streams/{stream['stream_id']}/submit",
         headers=designer_headers,
     )
@@ -179,7 +181,7 @@ async def test_submit_allowed_when_composition_sum_is_one(
 
 
 async def test_submit_rejected_when_composition_is_empty_object(
-    client, db_session, make_project, designer_headers
+    strict_client, db_session, make_project, designer_headers, grant_actor_project
 ):
     """`composition_json = {}` ⇒ **未填写** ⇒ 拒绝提交校对。
 
@@ -187,10 +189,11 @@ async def test_submit_rejected_when_composition_is_empty_object(
     ⇒ 「忘了填」与「无组成」在那边分不开。
     """
     proj = await make_project()
-    stream = await _create_stream(client, proj, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    stream = await _create_stream(strict_client, proj, designer_headers)
     await _force_composition(db_session, stream["stream_id"], {})
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/streams/{stream['stream_id']}/submit",
         headers=designer_headers,
     )
@@ -200,14 +203,15 @@ async def test_submit_rejected_when_composition_is_empty_object(
 
 
 async def test_submit_allowed_when_composition_is_absent(
-    client, db_session, make_project, designer_headers
+    strict_client, db_session, make_project, designer_headers, grant_actor_project
 ):
     """`composition_json = null` ⇒ **无组成**（纯物质）⇒ 跳过校验，放行。"""
     proj = await make_project()
-    stream = await _create_stream(client, proj, designer_headers)
+    await grant_actor_project("test-designer", proj.project_id)
+    stream = await _create_stream(strict_client, proj, designer_headers)
     await _force_composition(db_session, stream["stream_id"], None)
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/streams/{stream['stream_id']}/submit",
         headers=designer_headers,
     )

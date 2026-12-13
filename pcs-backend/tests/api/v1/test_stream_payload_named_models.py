@@ -110,9 +110,9 @@ def _state_point_payload(**kw: Any) -> dict[str, Any]:
 
 
 @pytest.mark.asyncio
-async def test_创建物流的payload具名StreamBase(client):
+async def test_创建物流的payload具名StreamBase(strict_client, grant_actor_project):
     """⚠️ `CreateStreamRequest.payload` ⇒ `$ref StreamBase`（不是裸 object）。"""
-    r = await client.get("/openapi.json")
+    r = await strict_client.get("/openapi.json")
     assert r.status_code == 200, r.text
     schemas = r.json()["components"]["schemas"]
     prop = schemas["CreateStreamRequest"]["properties"]["payload"]
@@ -122,9 +122,9 @@ async def test_创建物流的payload具名StreamBase(client):
 
 
 @pytest.mark.asyncio
-async def test_状态点请求体具名StreamStatePointBase(client):
+async def test_状态点请求体具名StreamStatePointBase(strict_client, grant_actor_project):
     """⚠️ `POST /streams/{stream_id}/state-points` 的 body ⇒ `$ref StreamStatePointBase`。"""
-    r = await client.get("/openapi.json")
+    r = await strict_client.get("/openapi.json")
     assert r.status_code == 200, r.text
     spec = r.json()
     post = spec["paths"]["/api/v1/streams/{stream_id}/state-points"]["post"]
@@ -138,10 +138,11 @@ async def test_状态点请求体具名StreamStatePointBase(client):
 
 
 @pytest.mark.asyncio
-async def test_创建物流仍然201(client, make_project, designer_headers):
+async def test_创建物流仍然201(strict_client, make_project, designer_headers, grant_actor_project):
     """具名之后**创建物流**仍然 201（载荷形状逐字不变）。"""
     proj = await make_project()
-    r = await client.post(
+    await grant_actor_project("test-designer", proj.project_id)
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _stream_payload()},
         headers=designer_headers,
@@ -151,10 +152,11 @@ async def test_创建物流仍然201(client, make_project, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_创建状态点仍然201(client, make_project, designer_headers):
+async def test_创建状态点仍然201(strict_client, make_project, designer_headers, grant_actor_project):
     """具名之后**创建状态点**仍然 201。"""
     proj = await make_project()
-    created = await client.post(
+    await grant_actor_project("test-designer", proj.project_id)
+    created = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _stream_payload()},
         headers=designer_headers,
@@ -162,7 +164,7 @@ async def test_创建状态点仍然201(client, make_project, designer_headers):
     assert created.status_code == 201, created.text
     stream_id = created.json()["stream_id"]
 
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/streams/{stream_id}/state-points",
         json=_state_point_payload(),
         headers=designer_headers,
@@ -172,12 +174,13 @@ async def test_创建状态点仍然201(client, make_project, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_载荷缺必填字段时422并点名字段(client, make_project, designer_headers):
+async def test_载荷缺必填字段时422并点名字段(strict_client, make_project, designer_headers, grant_actor_project):
     """⚠️ 载荷缺必填字段 ⇒ **422** 且**点名**是哪个字段（不是 500 / 不是含糊文案）。"""
     proj = await make_project()
+    await grant_actor_project("test-designer", proj.project_id)
     payload = _stream_payload()
     del payload["stream_name"]
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": payload},
         headers=designer_headers,
