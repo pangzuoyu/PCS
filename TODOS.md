@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 221 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 222 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（42 条）⇒ ⇒ **已关闭**的 221 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（41 条）⇒ ⇒ **已关闭**的 222 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -50,7 +50,6 @@
 | `TODO-286` | 🟢 | RBAC 审计 / 限流现居 **api 层** ⇒ 将来 worker 侧要用 ⇒ 只能下沉 `services` |
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
 | `TODO-141` | 🟡 | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） |
-| `TODO-144` | 🟡 | WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） |
 | `TODO-146` | 🟡 | AI 可选依赖（langchain / ollama / vllm）本批未加 —— 待网络与独立批次 |
 | `TODO-147` | 🟡 | pgvector 扩展与 `document_chunks.embedding_vector` 的维度（待裁决） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
@@ -1005,53 +1004,6 @@ source: Mapped[str] = mapped_column(
   **把断言改掉**）⇒ ⇒ ⇒ ⇒ 本批只迁**形状一致**的（单主体 · 单项目）文件
   ⇒ ⇒ ⇒ 剩下的**逐个文件**处理。
 
-## TODO-144: WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） 🟡
-
-**现状**（2026-11-12 · P9B-4 评审 **#24** 的**剩余一半** · 评审给的两个选项里
-选了**最小方案**，传输层那一半未做）：
-
-`app/api/v1/ws.py` 的握手失败路径调 `websocket.close(code=1008, reason=<code>)`
-**且是在 `accept()` 之前** ⇒ 按 ASGI 规则，服务端会把它当成 **HTTP 403 握手拒绝**
-⇒ close code（1008）与 reason（`USER_DISABLED` / `MISSING_TOKEN` /
-`INVALID_TOKEN` / `HANDSHAKE_FAILED`）**到不了客户端**
-⇒ **每一种拒绝在客户端看来完全一样**。
-
-⚠️ **更隐蔽的一半**：Starlette 的 `TestClient` 会把 accept 前的 close **还原成**
-`WebSocketDisconnect(1008)` ⇒ **测试观察到的是一个部署里并不存在的拒绝语义**
-⇒ 「绿灯的测试，nobody 能观测的通道」。
-⇒ 本批已做的（最小方案）：**原因写进日志**（`logger.warning`）
-+ docstring **不再**承诺「客户端能区分拒绝原因」+ 契约测试旁加注。
-
-**证据**：`app/api/v1/ws.py::notifications_ws` 的 docstring（§「拒绝原因只对日志可见」）
-+ `tests/api/v1/test_ws_notifications.py::test_ws_requires_a_token`（断言 1008）。
-
-**要真正做到「原因到达客户端」** ⇒ 必须 **先 `accept()` 再 `close(code, reason)`**
-⇒ 客户端会看到「**连上了又断**」⇒ 与本模块 docstring 原来的论证
-（「先 accept 再关会让前端把它记成『连上了但没消息』」）**直接冲突**
-⇒ **这是传输层的设计裁决**，不是 bug 修复 ⇒ 需要**产品/架构裁决**：
-- **选项 A**（本批现状）：拒绝原因**只对日志可见** ⇒ 客户端只能看到
-  「连不上」，**不能**区分「被停用」与「token 坏了」；
-- **选项 B**：先 accept 再 close ⇒ 原因到达客户端 ⇒ 客户端要能处理
-  「刚连上就断」这一状态（前端目前**没有** WS 消费者）。
-
-⚠️ **暴露面**：本仓**没有** `/api/v1/ws/notifications` 的前端调用方
-⇒ 选项 B 的前端配套成本目前是 **0** ⇒ 若将来接上前端，**趁那时**一起做。
-
-**触发条件**：前端开始消费通知 WebSocket，且需要区分拒绝原因
-⇒ 那时做选项 B（**含**前端「连上即断」的处理）。
-
-⇒ 归属：独立设计债（不进 P9B-4 评审修复批）。
-
-**本批登记（2026-12-12 · 批 A2）**：**需产品 / 协议裁决** ⇒ ⇒ ⇒ 本批**不夹带**
-⇒ ⇒ ⇒ ⇒ ⚠️ 选项 B 会改**握手协议**（先 accept 再 close）⇒ ⇒ ⇒ ⇒ ⇒ 客户端要能处理
-「刚连上就断」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **前端 WS 客户端要联动**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不是纯后端一行**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **触发条件仍未变**（前端**没有** WS 通知消费者
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 选项 B 的配套成本仍是 **0**）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **趁那时一起做**（前端一接就立刻做）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不做**「只改后端」
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **原因到不了客户端 = 没改**。
-
 ## TODO-146: AI 可选依赖（langchain / ollama / vllm）本批未加 —— 待网络与独立批次 🟡
 
 **现状**（2026-11-12 · P10-A 批末 · SPEC 偏离登记 **D19**）：
@@ -1867,10 +1819,11 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（221 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（222 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-144` | WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） ✅ 已闭（2026-12-13 · **批 2**）· ① **选项 B**：新增 `_reject_handshake` ⇒ **先 `accept()` 再 `close(1008, reason=<错误码>)`**⇒ ⇒ ⇒ 握手**真的完成**（101）⇒ ⇒ ⇒ **原因到得了客户端**（`MISSING_TOKEN` / `INVALID_TOKEN` / `USER_DISABLED` / `HANDSHAKE_FAILED`）· ② ⚠️ **判据不是「能读到 reason」** ⇒ `Starlette` 的 `TestClient` 会把 **accept 前**的 close **还原成** `WebSocketDisconnect(1008, reason=…)` ⇒ ⇒ ⇒ 旧实现**也**能读到 ⇒ ⇒ ⇒ 假绿 ⇒ ⇒ ⇒ 唯一判据 = 「**握手完成过**」（`websocket_connect` 的 `__enter__` 不抛）· ③ **客户端契约**写进 `notifications_ws` docstring（握手成功 ⇒ `onclose.code=1008` + `reason`）· ④ ⚠️ 本仓**没有前端 WS 消费者** ⇒ ⇒ ⇒ 配套成本仍为 **0**· ⑤ 3 条新用例 ⇒ RED 3 failed → GREEN 28 passed | 2026-12-13 |
 | `TODO-145` | 遗留账号行上，登录路径与每请求路径的停用判定**相反** ✅ 已闭（2026-12-13 · **批 2**）· ① **对齐方式**：每请求路径（`is_account_disabled`）在「按 `user_id` **查不到行**」时**兜底按 `username` 查一次**（token 的 `sub` 就是用户名）⇒ ⇒ ⇒ **两条路径结论一致** ⇒ ⇒ ⇒ 遗留账号（`user_id` ≠ 派生值）的「停用」**也即刻生效**· ② **权威规则**：按 `user_id` **命中行** ⇒ 那行**权威** ⇒ **不再兜底**（兜底会用**另一个身份**的结论覆盖它 ⇒ 又一次分叉）· ③ **调用点补 `username`**：`current_actor`（`sub`）· `current_user`（`payload["sub"]`）· WS 投递复检（`_authenticate` 现在返回 `(user_id, username)` ⇒ 一路传到 `_account_disabled_now`）· ④ **双向回归**：`tests/services/test_user_status_service.py`（遗留停用行**都拒** · 遗留启用行**都放行** · 无行仍放行（mock 边界不变）· 按 `user_id` 命中时**不兜底** · 调用点**必须**传用户名）+ `tests/api/v1/test_user_disabled_guard.py`（端点级**双向**：登录 401 `USER_DISABLED` **且** 每请求 401 / 两者都放行）· ⑤ **代价**：按 `user_id` 查不到行时**多一次查询**（mock 用户**每请求**一次）· ⑥ ⚠️ **旧的那条「钉住现状」的用例**（`test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer`）已**删除**（它钉的是「**会相反**」⇒ 与本条对齐**互斥**） | 2026-12-13 |
 | `TODO-105` | `streams.source` 与 `streams.source_type` **长期是否合并** ✅ 已闭（2026-12-12 · **清理计划 §1.1**）⇒ ⇒ ⇒ 裁决 = **D3 · 不合并**（两列**语义正交**：`source` = **入口通道** 4 值 · `source_type` = **产出方式** 13 值 ⇒ 合并 = 破坏既有契约 + 值域爆炸）⇒ ⇒ ⇒ 但「**同一概念两份拼写**」（`MANUAL_ENTRY`↔`MANUAL` · `LAB_REPORT`↔`LAB`）⇒ ⇒ ⇒ **统一拼写**：`StreamSourceType` 的 3 个人工值改名 `MANUAL` / `LAB` ⇒ ⇒ ⇒ ⚠️ **作用域只有 3 处词表定义**（枚举 · `streams.source_type` · `stream_state_points.source_type`）⇒ **禁全局 grep 替换**（`checklist.source_type` 的 `LAB_REPORT` 是**另一套词表的合法值**）⇒ ⇒ ⇒ 迁移 `p10_017`（`DROP → UPDATE ×2 → ADD`）⇒ ⇒ ⇒ ⇒ **ADR-0054**（`docs/adr/0054-stream-source-vs-source-type-vocabulary.md` · accepted）⇒ ⇒ ⇒ ⇒ 守卫：`tests/alembic/test_p10_017_stream_source_vocab_rename.py`（顺序 + 枚举 ↔ CHECK **双向**）+ 真 PG 回填（PG 车道） | 2026-12-12 |
 | `TODO-106` | Excel 导入行的 `source_type` 仍是 `SIM_IMPORT` ⇒ **是否扩该词表** ✅ 已闭（2026-12-12 · **清理计划 §1.1**）⇒ ⇒ ⇒ 裁决 = **不扩**（扩 `source_type` = 破坏既有枚举与契约）⇒ ⇒ ⇒ 判别 Excel / PRO-II **按 `source` 分**（`source=EXCEL` ∧ `source_type=SIM_IMPORT` ⇒ 两列**不同是有意的**）⇒ ⇒ ⇒ 口径写进 **ADR-0054 决策 3**（配对表） | 2026-12-12 |

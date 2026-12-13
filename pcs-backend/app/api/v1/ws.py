@@ -86,6 +86,31 @@ async def _authenticate(
     return actor.user_id, actor.username
 
 
+async def _reject_handshake(websocket: WebSocket, reason: str) -> None:
+    """握手拒绝：**先 `accept()` 再 `close(code, reason)`**（TODO-144）。
+
+    ## 为什么**先 accept**
+
+    ASGI 里，**accept 之前**的 `close()` 会被服务端当成 **HTTP 403 握手拒绝**
+    ⇒ ⇒ ⇒ close code 与 reason **到不了客户端** ⇒ ⇒ ⇒ 「被停用」与
+    「token 坏了」在客户端看来**完全一样**。
+
+    ⇒ 先 accept（握手**真的完成**）⇒ 再 close ⇒ ⇒ ⇒ 客户端能读到
+    **错误码** ⇒ ⇒ ⇒ **可分流**。
+
+    ⚠️ **代价**：客户端会看到「**刚连上就断**」⇒ ⇒ ⇒ 客户端**必须**处理
+    这一状态（契约写在 `notifications_ws` 的 docstring 里）。
+
+    ⚠️ **`accept()` 本身也可能抛**（客户端在握手期间就走了）⇒ ⇒ ⇒
+    **吞掉** ⇒ ⇒ ⇒ 拒绝路径**不得**因为「客户端已走」而变成 500。
+    """
+    try:
+        await websocket.accept()
+        await websocket.close(code=_WS_POLICY_VIOLATION, reason=reason)
+    except Exception:  # noqa: BLE001 — 客户端可能在握手期间就断开 ⇒ 无所谓
+        logger.debug("通知 WS 拒绝路径：连接已不可用（原因=%s）", reason)
+
+
 @router.websocket("/ws/notifications")
 async def notifications_ws(
     websocket: WebSocket,
@@ -94,32 +119,39 @@ async def notifications_ws(
 ) -> None:
     """订阅当前用户的通知推送。
 
-    握手阶段鉴权失败 ⇒ 直接关连接（**不接受**再报错）。
-    先 accept 再关会让客户端认为连接已建立，随后收到一条空的关闭 ——
-    前端会把它记成「连上了但没消息」。
+    握手阶段鉴权失败 ⇒ **先 accept 再 close** ⇒ 拒绝原因**到得了客户端**
+    （TODO-144 · 2026-12-13）。
 
-    ## ⚠️ 拒绝原因**只对日志可见**（P9B-4 评审 #24）
+    ## ✅ 拒绝原因**到得了客户端**（TODO-144 · 批 2）
 
-    ASGI 规定：**accept 之前**的 close 会被服务端当成 **HTTP 403 握手拒绝**
-    ⇒ close code（1008）与 reason（`USER_DISABLED` / `MISSING_TOKEN` /
-    `INVALID_TOKEN`）**到不了客户端** ⇒ 每一种拒绝在客户端看来**完全一样**。
+    **旧行为**：accept **之前** close ⇒ 按 ASGI 规则，服务端把它当成
+    **HTTP 403 握手拒绝** ⇒ close code（1008）与 reason（`USER_DISABLED` /
+    `MISSING_TOKEN` / `INVALID_TOKEN`）**到不了客户端**
+    ⇒ ⇒ ⇒ **每一种拒绝在客户端看来完全一样**。
 
-    ⚠️ Starlette 的 `TestClient` 会把 accept 前的 close 还原成
-    `WebSocketDisconnect(1008)` ⇒ **测试观察到的是一个部署里不存在的拒绝语义**
-    ⇒ 「绿灯的测试，nobody 能观测的通道」。
+    ⚠️ **旧行为还有一个更隐蔽的一半**：`Starlette` 的 `TestClient` 会把
+    accept 前的 close **还原成** `WebSocketDisconnect(1008)` ⇒ ⇒ ⇒
+    **测试能读到 reason** ⇒ ⇒ ⇒ **但部署里（uvicorn）reason 到不了**
+    ⇒ ⇒ ⇒ 「绿灯的测试，nobody 能观测的通道」。
 
-    ⇒ 两条纪律：
-    ① **原因写进日志**（运维可查「谁在什么时候因为什么被拒」）；
-    ② 文档**不再**承诺「客户端能区分拒绝原因」。
+    ⇒ **本批的形状**：**先 `accept()` 再 `close(1008, reason=<code>)`**
+    ⇒ ⇒ ⇒ 握手**真的完成**（HTTP 101）⇒ ⇒ ⇒ 随后立刻带 reason 关连接
+    ⇒ ⇒ ⇒ **客户端能区分**「被停用」与「token 坏了」。
 
-    （要让原因**真正**到达客户端 ⇒ 必须**先 accept 再 close** ⇒ 那是**传输层
-    变更**（客户端会看到「连上了又断」）⇒ 属于设计裁决，不在本批顺手做。）
+    ⚠️ **客户端契约（将来接前端时按这个写）**：
+    ① 握手**成功**（101）⇒ 连接**建立** ⇒ 客户端**必须**处理
+       「**刚连上就断**」这一状态（`onopen` 紧跟 `onclose`）；
+    ② `onclose` 的 `code = 1008`（policy violation）⇒ **不是**正常关闭；
+    ③ `onclose` 的 `reason` = **错误码**（`MISSING_TOKEN` / `INVALID_TOKEN` /
+       `USER_DISABLED` / `HANDSHAKE_FAILED`）⇒ ⇒ ⇒ **按它分流**。
+    ⇒ ⚠️ 本仓**目前没有**前端 WS 消费者 ⇒ ⇒ ⇒ 配套成本为 **0**
+    ⇒ ⇒ ⇒ 但契约**写在这里** ⇒ 前端接上时**照着写**即可。
     """
     try:
         user_id, username = await _authenticate(token, authorization)
     except PcsError as e:
         logger.warning("通知 WS 握手被拒（原因=%s）", e.code)
-        await websocket.close(code=_WS_POLICY_VIOLATION, reason=e.code)
+        await _reject_handshake(websocket, e.code)
         return
     except Exception:  # noqa: BLE001 — 握手期的**任何**后端故障都不得裸穿成 500
         # ⚠️ **评审 #7**：鉴权要**查库**（判 `users.status`）⇒ 连接错误 /
@@ -128,7 +160,7 @@ async def notifications_ws(
         #    握手变成 **HTTP 500**（且**无日志**）⇒ 观测不到。
         #    ⇒ 与 `PcsError` 分支**同形**地关连接（1008）+ 记日志。
         logger.exception("通知 WS 握手失败（后端故障）")
-        await websocket.close(code=_WS_POLICY_VIOLATION, reason="HANDSHAKE_FAILED")
+        await _reject_handshake(websocket, "HANDSHAKE_FAILED")
         return
 
     await websocket.accept()
