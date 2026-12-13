@@ -10065,6 +10065,29 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-13T21:40:00+08:00"
+    },
+    {
+      "id": "bug-2375",
+      "timestamp": "2026-12-13T22:40:00+08:00",
+      "error_message": "§145 的「兜底按 `username` 查」把**每请求**的 `users.status` 查询从 **1 次**变成 **2 次** ⇒ ⇒ ⇒ 把 `tests/api/v1/test_deliverables_current_version.py::TestCurrentVersionIdOverHttp::test_list_endpoint_is_not_n_plus_one`（钉「`users.status` 每请求**恰好 1 次**」）**弄红了** ⇒ ⇒ ⇒ 批末车道才自曝",
+      "file": "pcs-backend/app/services/user_status_service.py",
+      "root_cause": "`is_account_disabled` 原形状是**两次查询**：① `SELECT users.status WHERE user_id = ?` ⇒ ② **若查不到行**且给了 `username` ⇒ **再** `SELECT users.status WHERE username = ? LIMIT 1`。\n\n⚠️ 第一次查询查不到行有两种常态：① **mock 登录不落 `users` 表**（ADR-0046 §③b）⇒ ⇒ ⇒ dev / E2E 的 mock 用户**每请求都走兜底**；② **遗留行**（`user_id` ≠ 派生值 · TODO-137/145）⇒ ⇒ ⇒ 同样走兜底。\n\n⇒ ⇒ ⇒ 于是「每请求 1 次」变成「每请求 2 次」⇒ ⇒ ⇒ 而那条守卫**恰好**钉的就是这个数字 ⇒ ⇒ ⇒ §145 提交时那条守卫**已经红了**（**当时没跑全量车道** ⇒ 批末才自曝）。",
+      "fix": "✅ **已修**（2026-12-13 · 清理计划批 2）⇒ ⇒ ⇒ **改实现，不改守卫**（仓库纪律：不许为了造证据而削弱生产守卫）⇒ ⇒ ⇒ `is_account_disabled` 改成**一条**查询：`SELECT users.status FROM users WHERE (user_id = :uid OR username = :name) ORDER BY CASE WHEN user_id = :uid THEN 0 ELSE 1 LIMIT 1` ⇒ ⇒ ⇒ **优先级不变**（`user_id` 命中的行仍**权威** ⇒ 不会被同名行覆盖）⇒ ⇒ ⇒ **查询数恒为 1**（`username` 给不给都是 1）⇒ ⇒ ⇒ 守卫的「恰好 1 次」从此**真的**成立（比原来更好：mock 用户从 2 次降到 1 次）。\n\n⚠️ **新增两条专项用例**钉住新形状（否则下一个人会「图省事」改回两次查 ⇒ 又一次红）：`tests/services/test_user_status_service.py::test_判定恒为一条SQL`（`user_id` 命中与兜底**各 1 条**）+ `::test_单查询形状下_user_id行仍然权威`（`ORDER BY` 的优先级）。",
+      "fix_commit": "4f61b70",
+      "tags": [
+        "auth",
+        "actor",
+        "users",
+        "n-plus-one",
+        "guard",
+        "todo-145",
+        "sql"
+      ],
+      "related_bugs": [
+        "bug-072",
+        "bug-2149"
+      ],
+      "status": "fixed"
     }
   ]
 }
