@@ -368,6 +368,26 @@ def _write_file(abs_path: Path, payload: bytes) -> None:
 #: 若占位符也长得像 hash，两者在日志与排查时会被误认。
 PENDING_HASH_PREFIX = "pending:"
 
+#: **复用指针**的 content_hash 前缀（`"dup:<指针行自己的 uuid hex>"`）。
+#:
+#: ⚠️ **为什么需要它**：「同内容重复生成」时，内容指纹已存在（UNIQUE ⇒ 不能两行
+#: 同指纹）⇒ ⇒ ⇒ 第二个请求的**占位行**（端点在入队时建的、**回给了调用方**的
+#: 那一行）不能是成品 ⇒ ⇒ ⇒ 它改成**指向成品那一行的指针** ⇒ ⇒ ⇒ 调用方拿到的
+#: id **照样解析**（状态 / 下载 / 哈希端点都跟到成品那一行）。
+#:
+#: ⚠️ **原来那一支是「删掉占位行」** ⇒ ⇒ ⇒ 调用方拿 202 里那个 id 去轮询
+#: `/report/{id}/status` ⇒ ⇒ ⇒ **永久 404** ⇒ ⇒ ⇒ 契约里明写
+#: 「`report_file_id` 是**轮询的必需品**」⇒ ⇒ ⇒ **契约被违反**。
+#:
+#: ⚠️ **指针值必须逐行唯一** ⇒ ⇒ ⇒ 这里放的是**指针行自己的** uuid
+#: （不是成品的）⇒ ⇒ ⇒ 同一个成品的第 2 次、第 3 次重复各有一行、各不撞
+#: `uq_report_files_content_hash`。**目标 id 另放一列**（`dup_of`）——
+#: 两个 UUID 塞不进 `content_hash` 的 64 位。
+#:
+#: ⚠️ **刻意不是十六进制**（同 `PENDING_HASH_PREFIX` 的理由）⇒ ⇒ ⇒ 指针不会
+#: 被误认成真指纹。
+DUP_HASH_PREFIX = "dup:"
+
 
 async def ensure_pending_row(db: AsyncSession, *, project_id: uuid.UUID | None,
                              task_id: str, output_format: str):
@@ -478,15 +498,44 @@ async def store_rendered(db: AsyncSession, *, blocks: list, project_id,
     # 而 `_content_hash` 哈希的是 Blocks + style + format + ctx，
     # **qr_payload 根本不在里面**（见该函数 docstring：刻意不对渲染字节取哈希）。
     #
-    # 去重命中时：签名用的是新自选的 id，而落盘/返回的是既有那一行 ——
-    # 刚渲染出来的字节被丢弃，磁盘上留下的旧文件里的二维码签的是它自己的 id。
-    # 自洽。代价是「修复前生成的旧文件里没有二维码」，它们不会被重新渲染。
+    # 去重命中时：**不渲染、不落盘**（见下面的「先查重，后渲染」）⇒ ⇒ ⇒
+    # 磁盘上留下的旧文件里的二维码签的是**它自己那一行**的 id ⇒ 自洽。
+    # 代价是「修复前生成的旧文件里没有二维码」，它们不会被重新渲染。
     #
     # ⚠️ **`report_file_id` 给了就用它**（2026-12-13 · TODO-155 实测）——
     # 异步路径必须用**端点建的那一行的 id** ⇒ 否则端点回给调用方的 id
     # 会随 worker 另起一行而**永久失效**（调用方轮询 ⇒ 404）。
     # ⇒ id 必须在渲染**之前**定下来（它被签进二维码里）⇒ 所以由调用方给。
     new_file_id = report_file_id or uuid.uuid4()
+
+    # ⚠️ **先查重，后渲染**（2026-12-14 · 评审 IMPORTANT）。
+    #
+    # 文件按**内容指纹**寻址（`paths.new_file_path(digest, ext)` ⇒
+    # `{digest[:16]}.{ext}`）⇒ ⇒ ⇒ **同内容 ⇒ 同一路径** ⇒ ⇒ ⇒
+    # 「先渲染、后查重」会把这一个路径上的**已交付文件原地覆盖** ⇒ ⇒ ⇒
+    # 而两份文件的二维码签的是**各自的 `report_file_id`** ⇒ ⇒ ⇒
+    # 第一次交付出去的那份纸质件，扫出来指向的是**第二次那一行** ⇒ ⇒ ⇒
+    # 现场核验到的不是自己手里那份（SPEC §2.5「文件不可变性」被破坏）。
+    #
+    # `_content_hash` 只哈希 **Blocks + style + format + ctx**（**不**哈希
+    # 渲染后的字节）⇒ ⇒ ⇒ 算它**不需要先渲染** ⇒ ⇒ ⇒ 查重可以提到前面。
+    digest = _content_hash(blocks=blocks, style=style,
+                           output_format=output_format, ctx=ctx)
+    existing = (await db.execute(
+        select(ReportFile).where(ReportFile.content_hash == digest)
+    )).scalar_one_or_none()
+    if existing is not None:
+        # 同内容已存在 ⇒ 复用那一行，**不渲染、不落盘**（去重语义不变）。
+        await audit.write(action="REPORT_GENERATED", resource_type="report",
+                          resource_id=existing.report_file_id,
+                          detail={**(audit_detail or {}),
+                                  "report_type": report_type,
+                                  "output_format": output_format,
+                                  "content_hash": digest,
+                                  "assumed_fields": assumed_fields,
+                                  "deduplicated": True})
+        return existing
+
     qr_payload = _build_qr_payload_for(
         report_file_id=new_file_id, title=report_type, ctx=ctx,
         record_hashes=(audit_detail or {}).get("record_hashes") or [],
@@ -510,8 +559,6 @@ async def store_rendered(db: AsyncSession, *, blocks: list, project_id,
                                   "error": f"{type(e).__name__}: {e}"})
         raise
 
-    digest = _content_hash(blocks=blocks, style=style,
-                           output_format=output_format, ctx=ctx)
     relpath = paths.new_file_path(digest, _EXT[output_format])
     try:
         _write_file(paths.resolve_path(relpath), payload)

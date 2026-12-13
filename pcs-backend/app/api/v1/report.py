@@ -269,6 +269,11 @@ async def download(report_file_id: uuid.UUID, db: DbDep, actor: ActorDep):
                         filename=path.name)
 
 
+#: **复用指针**的链长上限（正常只有一层：指针 → 成品）。
+#: ⚠️ 只防「数据被手改成环」，不是业务需要 ⇒ ⇒ ⇒ 走满就停在当前行。
+_MAX_POINTER_DEPTH = 8
+
+
 # --- verify（免登录 + 签名）-------------------------------------------------
 
 
@@ -307,7 +312,7 @@ async def verify(request: Request, report_file_id: uuid.UUID, db: DbDep,
     # 不一致返回 **200 + match=false** 而不是 404 —— 404 会让现场人员以为是
     # 「二维码无效」，而事实是「文件被改过」，那是两句不同的话。
     return ReportVerifyResponse(
-        match=_file_intact(row),
+        match=await _file_intact(db, row),
         doc_no=row.doc_no, rev=row.rev, generated_at=row.created_at)
 
 
@@ -317,7 +322,7 @@ async def report_hash(report_file_id: uuid.UUID, db: DbDep, actor: ActorDep):
     row = await _load_or_404(db, report_file_id)
     await _guard_project(db, row, actor)
     return ReportHashResponse(report_file_id=row.report_file_id,
-                        record_hash_digest=_expected_digest(row),
+                        record_hash_digest=await _expected_digest(db, row),
                         data_version=row.data_version,
                         generated_at=row.created_at)
 
@@ -517,23 +522,53 @@ _MEDIA = {"pdf": "application/pdf",
           "csv": "text/csv"}
 
 
-def _file_intact(row: ReportFile) -> bool:
-    """磁盘文件的内容指纹是否仍与登记时一致。
+async def _resolve_artifact(db: AsyncSession, row: ReportFile) -> ReportFile:
+    """跟随**复用指针**（`dup_of`）找到**成品**那一行。
+
+    ⚠️ 「同内容重复生成」时，第二个请求的那一行**不是成品**，而是**指向
+    成品那一行的指针**（worker 的去重分支落的行 —— 见
+    `app/workers/report_tasks.py::_finalize`）⇒ ⇒ ⇒ 端点必须**跟到成品**
+    去解析状态 / 哈希 / 完整性 ⇒ ⇒ ⇒ 否则审计拿到的「哈希」是 `"dup:..."`
+    ⇒ **既不是哈希也不是空**。
+
+    ⚠️ **链长上限**：正常只有一层（指针 → 成品）⇒ 但**不排除**数据被手改成
+    环 ⇒ ⇒ ⇒ 走满上限就**停在这一行**（端点不因脏数据 500 —— 与「不存在」
+    同形的 404 才是这里该有的形状）。
+    """
+    seen: set[uuid.UUID] = set()
+    cur = row
+    for _ in range(_MAX_POINTER_DEPTH):
+        if cur.dup_of is None or cur.report_file_id in seen:
+            return cur
+        seen.add(cur.report_file_id)
+        nxt = (await db.execute(
+            select(ReportFile).where(ReportFile.report_file_id == cur.dup_of)
+        )).scalar_one_or_none()
+        if nxt is None:
+            # 成品行没了（被清理）⇒ 停在这一行：拿不到就**不编造**。
+            return cur
+        cur = nxt
+    return cur
+
+
+async def _file_intact(db: AsyncSession, row: ReportFile) -> bool:
+    """磁盘文件的内容指纹是否仍与登记时一致（**跟指针走到成品**）。
 
     文件不在 / 读不出来 → **False**（而不是 True）：「无法验证」不等于「通过」。
     """
+    target = await _resolve_artifact(db, row)
     try:
-        path = paths.resolve_path(row.file_path)
+        path = paths.resolve_path(target.file_path)
         if not path.exists():
             return False
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
     except (OSError, PcsError):
         return False
-    return digest == row.content_hash
+    return digest == target.content_hash
 
 
-def _expected_digest(row: ReportFile) -> str:
-    """**交付文件的 sha256**（`content_hash`），供审计端点查。
+async def _expected_digest(db: AsyncSession, row: ReportFile) -> str:
+    """**交付文件的 sha256**（`content_hash`），供审计端点查（**跟指针走到成品**）。
 
     ⚠️ **读 `content_hash`，不是 `data_version`**（A1 裁决 · 2026-11-17 · P10-B
     评审 #3 / #12 / #14）：
@@ -547,10 +582,14 @@ def _expected_digest(row: ReportFile) -> str:
     ⚠️ **PENDING 行返回空串** —— 占位行的 `content_hash` 是 `"pending:<task_id>"`
     （行在**入队时**建、文件还没生成）⇒ ⇒ 原样返回 ⇒ 审计拿到的「哈希」是
     `pending:xxx` ⇒ **既不是哈希也不是空** ⇒ ⇒ 归一成空串。
+
+    ⚠️ **指针行跟到成品**（2026-12-14 · 评审 IMPORTANT）：去重命中时那一行
+    的 `content_hash` 是 `"dup:..."` ⇒ ⇒ ⇒ 不是哈希 ⇒ ⇒ ⇒ 必须跟到成品。
     """
     from app.services.report.report_service import PENDING_HASH_PREFIX
 
-    content_hash = row.content_hash or ""
+    target = await _resolve_artifact(db, row)
+    content_hash = target.content_hash or ""
     if content_hash.startswith(PENDING_HASH_PREFIX):
         return ""
     return content_hash

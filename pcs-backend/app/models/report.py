@@ -146,6 +146,20 @@ class ReportFile(TimestampMixin, Base):
     )
 
     report_file_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    # ⚠️ **复用指针**（2026-12-14 · 评审 IMPORTANT · bug-2374 遗留 ①）：
+    # 「同内容重复生成」时，第二个请求的那一行**不是成品**，而是**指向成品
+    # 那一行的指针** ⇒ ⇒ ⇒ 调用方拿 202 里那个 id 去轮询 / 下载 / 取哈希时，
+    # 端点必须**跟到成品**去解析。
+    #
+    # ⚠️ **为什么不能塞进 `content_hash`**：那一列是 64 位且 **UNIQUE**
+    # ⇒ ⇒ ⇒ 指针值必须**逐行唯一**（同一个成品的第 2、第 3 次重复各要一行）
+    # ⇒ ⇒ ⇒ 而「目标 id + 自身 id」两个 UUID 塞不进 64 位（68 位）
+    # ⇒ ⇒ ⇒ 只能另起一列。`data_version` 也不行 —— 它的语义是
+    # 「登记时冻结的数据版本」（A1 裁决）⇒ ⇒ ⇒ 塞进去就是**两字段语义塌陷**。
+    #
+    # ⚠️ **刻意无 FK**（同 `project_id` 的理由）：这是**自引用**，
+    # 级联删除会把指针行连同成品一起带走。
+    dup_of: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
     # 固定 10 类报表的 202 → 文件桥（TODO-063，alembic p8_006）。
     # 行由 `/report/generate` 在**入队时**建，worker 靠占位 content_hash
     # 找回**同一行**；ARQ 重试时 `_job_id` 不变，所以重试不留孤儿 PENDING。

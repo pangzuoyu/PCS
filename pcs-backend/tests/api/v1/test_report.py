@@ -242,6 +242,41 @@ async def test_authenticated_hash_endpoint_returns_full_hash(client, auth_pc, re
     assert all(c in "0123456789abcdef" for c in digest), digest
 
 
+async def test_pointer_row_resolves_to_the_artifact(client, auth_pc, db, project_id):
+    """**复用指针行**（`dup_of` 指向成品）的哈希端点必须**跟到成品**。
+
+    ⇒ 「同内容重复生成」时，第二个请求的行**不是成品**，而是**指向成品的指针**
+    ⇒ ⇒ ⇒ 哈希端点要**跟到成品那一行**去读
+    ⇒ ⇒ ⇒ 否则审计拿到的「哈希」是 `"dup:..."` ⇒ **既不是哈希也不是空**。
+
+    ⚠️ 这不是自造的形状：worker 的去重分支就落这种行（见
+    `tests/workers/test_report_tasks.py::test_duplicate_generation_keeps_the_second_rows_id_resolvable`）。
+
+    ⚠️ **只发一个请求**：`client` 的自动补授权写在**每个请求自己的 session** 里
+    ⇒ 第二个请求就又不认这个项目了 ⇒ ⇒ ⇒ 同一条用例里连发两个请求 ⇒ 第二个 404
+    ⇒ ⇒ ⇒ 与被测行为无关。
+    """
+    import uuid as _uuid
+
+    from app.models.report import ReportFile
+
+    artifact = await _mk_report_file(db, project_id)
+    pointer = ReportFile(
+        project_id=project_id, content_hash=f"dup:{_uuid.uuid4().hex}",
+        dup_of=artifact.report_file_id,
+        file_path=artifact.file_path, file_format=artifact.file_format,
+        size_bytes=artifact.size_bytes, status="SUCCEEDED",
+    )
+    db.add(pointer)
+    await db.flush()
+
+    r = await client.get(f"/api/v1/report/{pointer.report_file_id}/hash",
+                         headers=auth_pc)
+    assert r.status_code == 200, r.text
+    assert r.json()["record_hash_digest"] == artifact.content_hash, (
+        "指针行的哈希端点必须跟到成品那一行 ⇒ 而不是把 'dup:...' 吐给审计")
+
+
 async def test_hash_endpoint_requires_auth(client, report_file):
     """哈希端点必须**要凭据** —— 它给的是完整哈希，比 verify 的结论敏感得多。"""
     r = await client.get(f"/api/v1/report/{report_file.report_file_id}/hash")

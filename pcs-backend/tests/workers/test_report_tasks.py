@@ -197,6 +197,114 @@ async def test_task_keeps_the_row_id_the_endpoint_handed_out(db, project_id):
     assert rows[0].status == "SUCCEEDED"
 
 
+@pytest.mark.asyncio
+async def test_duplicate_generation_keeps_the_second_rows_id_resolvable(db, project_id):
+    """**同内容重复生成**：第二个请求的 `report_file_id` 必须**照样解析**。
+
+    ⚠️ `POST /report/generate` 在**入队时**建 PENDING 行，并把它的
+    `report_file_id` 回给调用方 ⇒ 契约里明写那是**轮询的必需品**
+    （`ReportGenerateResponse`）⇒ ⇒ ⇒ worker 跑完后**那个 id 必须还在**。
+
+    ⚠️ **去重命中那一支**（同内容 ⇒ 内容指纹已存在）原先的处置是
+    **删掉自己的占位行、返回已有行** ⇒ ⇒ ⇒ 调用方拿 202 里那个 id 去轮询
+    `/report/{id}/status` ⇒ ⇒ ⇒ **永久 404** ⇒ ⇒ ⇒ 契约被违反
+    ⇒ ⇒ ⇒ 触发条件只是「**同参数再点一次**」，不需要任何异常状态。
+
+    ⇒ 处置改成：占位行**不删** ⇒ 改成**指向成品那一行的指针行**
+    （`content_hash = "dup:<成品 id>"`）⇒ ⇒ ⇒ 调用方的 id 照样解析。
+    """
+    from sqlalchemy import select
+
+    from app.models.report import ReportFile
+
+    captured: list[str] = []
+    orig = generate_report_task.__globals__["_mark_pending"]
+
+    async def spy(*a, **k):
+        row = await orig(*a, **k)
+        captured.append(str(row.report_file_id))
+        return row
+
+    generate_report_task.__globals__["_mark_pending"] = spy
+    try:
+        first = await generate_report_task(
+            _job_ctx(db, job_id="job-a"), report_type="EQUIPMENT_LIST",
+            project_id=str(project_id), record_ids=[], output_format="pdf",
+            style_json={}, ctx_vars=CTX_VARS)
+        second = await generate_report_task(
+            _job_ctx(db, job_id="job-b"), report_type="EQUIPMENT_LIST",
+            project_id=str(project_id), record_ids=[], output_format="pdf",
+            style_json={}, ctx_vars=CTX_VARS)
+    finally:
+        generate_report_task.__globals__["_mark_pending"] = orig
+
+    assert len(captured) == 2, captured
+    assert captured[0] != captured[1], "两次请求应是两行（各自的 PENDING 行）"
+    rows = {str(r.report_file_id): r for r in
+            (await db.execute(select(ReportFile))).scalars().all()}
+    assert captured[1] in rows, (
+        "第二个请求的行被删了 ⇒ 调用方拿 202 里那个 id 轮询 ⇒ 永久 404")
+    assert rows[captured[1]].status == "SUCCEEDED"
+    assert str(rows[captured[1]].dup_of) == captured[0], (
+        "第二个请求的行必须**指向成品那一行**（dup_of）⇒ "
+        "否则哈希/下载端点无从跟到成品")
+    assert first == second, "同内容 ⇒ 复用同一份成品（去重语义不变）"
+
+
+@pytest.mark.asyncio
+async def test_duplicate_generation_does_not_overwrite_the_delivered_file(
+        db, project_id, monkeypatch):
+    """同内容重复生成**不得覆盖已交付的文件**（SPEC §2.5「文件不可变性」）。
+
+    ⚠️ 文件按**内容指纹**寻址（`{digest[:16]}.{ext}`）⇒ 同内容 ⇒ **同一路径**
+    ⇒ ⇒ ⇒ 第二次生成会把第一次那份**原地覆盖** ⇒ ⇒ ⇒ 而两份文件的二维码
+    签的是**各自的 `report_file_id`** ⇒ ⇒ ⇒ 第一次交付出去的那份纸质件
+    扫出来指向的是第二次那一行 ⇒ 现场核验到的不是自己手里那份。
+
+    ⚠️ 这不是理论风险：渲染发生在**去重判定之前** ⇒ ⇒ ⇒ 「先渲染、后查重」
+    这条顺序本身就会覆盖。
+
+    ⇒ 处置：**先查重、后渲染** —— 命中即复用既有成品，**不渲染、不落盘**。
+    """
+    from sqlalchemy import select
+
+    from app.models.report import ReportFile
+    from app.services.report import paths, report_service
+
+    renders: list[int] = []
+    orig_render = report_service._render_sync
+
+    def spy(*a, **k):
+        renders.append(1)
+        return orig_render(*a, **k)
+
+    # ⚠️ `store_rendered` 用 `sys.modules[__name__]._render_sync` 取渲染函数
+    # （属性查找，不是裸名 —— 见 bug-150 同族）⇒ ⇒ ⇒ 改模块属性才改得到。
+    monkeypatch.setattr(report_service, "_render_sync", spy)
+
+    first = await generate_report_task(
+        _job_ctx(db, job_id="job-a"), report_type="EQUIPMENT_LIST",
+        project_id=str(project_id), record_ids=[], output_format="pdf",
+        style_json={}, ctx_vars=CTX_VARS)
+
+    row = (await db.execute(
+        select(ReportFile).where(ReportFile.report_file_id == uuid.UUID(first))
+    )).scalar_one()
+    path = paths.resolve_path(row.file_path)
+    assert path.exists(), "第一次生成必须真的落了盘"
+    before = path.read_bytes()
+
+    await generate_report_task(
+        _job_ctx(db, job_id="job-b"), report_type="EQUIPMENT_LIST",
+        project_id=str(project_id), record_ids=[], output_format="pdf",
+        style_json={}, ctx_vars=CTX_VARS)
+
+    assert len(renders) == 1, (
+        f"去重命中后**又渲染了一遍**（共渲染 {len(renders)} 次）⇒ "
+        "渲染出来的字节会落到同一路径上 ⇒ 覆盖已交付的文件")
+    assert path.read_bytes() == before, "已交付的文件被覆盖了"
+
+
 # --- 失败路径 ---------------------------------------------------------------
 
 
