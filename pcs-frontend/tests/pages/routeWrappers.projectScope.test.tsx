@@ -28,7 +28,10 @@ import {
   StreamManualWizardRoute,
   PsvStandardProfileRoute,
 } from '../../src/pages/routeWrappers';
-import { PLACEHOLDER_PROJECT_ID } from '../../src/constants/env';
+// ⚠️ **占位项目 id 的值**（原 `src/constants/env.ts` 的 `PLACEHOLDER_PROJECT_ID`）
+// ⇒ ⇒ ⇒ TODO-167 把那个**零消费者**的导出**删掉**了 ⇒ ⇒ ⇒ 这里**本地**留一份
+// ⇒ ⇒ ⇒ 用途 = 「断言 URL 里**不含**它」⇒ ⇒ ⇒ 值必须**逐字**一致。
+const PLACEHOLDER_PROJECT_ID = '00000000-0000-0000-0000-000000000001';
 import { api } from '../../src/api/client';
 import { useProjectScopeStore } from '../../src/store/projectScope';
 

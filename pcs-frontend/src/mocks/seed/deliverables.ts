@@ -17,7 +17,7 @@ import {
   MATRIX_2,
   PROGRESS_1,
   PROGRESS_2,
-  PROJECT_ID,
+  MOCK_PROJECT_ID,
   USER_ALICE,
   USER_BOB,
   VERSION_2,
@@ -26,7 +26,7 @@ import {
 export const seedDeliverables: Deliverable[] = [
   {
     deliverable_id: DELIVERABLE_1,
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     deliverable_type: 'CALCULATION_BOOK',
     scope_type: 'PROJECT_ALL',
     scope_value: null,
@@ -48,7 +48,7 @@ export const seedDeliverables: Deliverable[] = [
   },
   {
     deliverable_id: DELIVERABLE_2,
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     deliverable_type: 'CALCULATION_BOOK',
     scope_type: 'PROJECT_ALL',
     scope_value: 'PUMP',
@@ -75,7 +75,7 @@ export const seedDeliverables: Deliverable[] = [
 export const seedWorkflowProgress = {
   workflow_type: 'SIGN',
   workflow_id: VERSION_2,
-  project_id: PROJECT_ID,
+  project_id: MOCK_PROJECT_ID,
   total: 2,
   pending: 1,
   in_progress: 1,

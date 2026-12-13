@@ -41,7 +41,7 @@ const openNotices = new Map<string, ChangeNoticeOpenResponse>();
  */
 const closedNotices = new Map<string, ChangeNoticeOpenResponse>();
 
-import { MATRIX_1, PROJECT_ID, newMockUuid } from './seed/ids';
+import { MATRIX_1, MOCK_PROJECT_ID, newMockUuid } from './seed/ids';
 
 /** 运行期新建的变更单 id（契约里这些字段都是 `format: uuid`）。 */
 let noticeCounter = 1;
@@ -180,7 +180,7 @@ export const changeNoticeHandlers = [
       // ⚠️ 后端口径：`workflow_id` = 变更单自己的 `deliverable_id`。
       workflow_id: noticeDeliverableId,
       matrix_id: MATRIX_1,
-      project_id: PROJECT_ID,
+      project_id: MOCK_PROJECT_ID,
       doc_no: `CN-${recordId.slice(0, 8).toUpperCase()}`,
       title: `${recordType} 变更单`,
       sign_status: 'PENDING',

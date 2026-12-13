@@ -6799,3 +6799,5 @@
 | 16:09 | Edited pcs-backend/tests/api/v1/test_equip_list_status_vocab.py | 1→6 lines | ~74 |
 | 16:10 | Edited pcs-backend/tests/api/v1/test_equip_list_status_vocab.py | modified _status_param_schema() | ~271 |
 | 16:11 | Edited pcs-backend/app/api/v1/equip_list.py | 1→3 lines | ~34 |
+| 16:17 | Created pcs-frontend/tests/lib/project_id_constants.test.ts | — | ~831 |
+| 16:20 | Edited pcs-frontend/tests/lib/project_id_constants.test.ts | 3→6 lines | ~114 |

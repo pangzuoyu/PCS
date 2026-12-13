@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T08:11:01.985Z
-> Files: 1966 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T08:20:38.847Z
+> Files: 1967 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -2793,6 +2793,7 @@
 
 - `csv.test.ts` — CSV 导出工具的**转义**规则（P9B-2 · T7 · RFC 4180）。 (~464 tok)
 - `pipeClassSch.test.ts` — `summarizeSchSeries` —— 把 `sch_series_json`（DN → Sch 映射）压成 (~1021 tok)
+- `project_id_constants.test.ts` — 「占位项目 id」常量的**收口**（TODO-167）。 (~1088 tok)
 
 ## pcs-frontend/tests/mocks/
 

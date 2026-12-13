@@ -9119,3 +9119,150 @@ JWT 的 claim 是单值 ⇒ 收 list 会造出第二个真相源）
   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **留登记**（本条不做）
   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **建议与 `046` 同批做**（一次把裸串词表收干净）。
 
+## TODO-167: 前端还有别处把**占位常量**当真项目 id 用 🟡
+
+**现状**（2026-11-17 · P10-F 的 F2-T2 期间发现）：
+
+评审 #24 的根因是「占位 id 被当真值用」⇒ ⇒ 本批已修**仪表盘**那一处
+（守卫条件改成「**拿到了真 project_id**」）⇒ ⇒ 并把常量改名成
+`PLACEHOLDER_PROJECT_ID`（`src/constants/env.ts`）⇒ ⇒ 旧名 `PROJECT_ID`
+保留为别名（语义 = 占位 id）。
+
+⇒ ⇒ **仍有 4 处引用**把它当**真 id** 用：
+
+- `src/pages/routeWrappers.tsx:136`（`StreamManualWizardRoute`）
+- `src/pages/routeWrappers.tsx:212`（`PipeLineListRoute`）
+- `src/pages/routeWrappers.tsx:331`（`PmsRoute`）
+- `src/pages/routeWrappers.tsx:335`（`BeddRoute`）
+
+⚠️ **2026-12-11 复核 —— 这 4 处已改 3 处**（**任务仍在 · 范围缩小**）：
+
+| 原点名 | 现状（2026-12-11 实测） |
+|---|---|
+| `routeWrappers.tsx:136`（`StreamManualWizardRoute`）| ⚠️ **仍在** —— 现在 **`:246`**：`projectId={PROJECT_ID}` |
+| `routeWrappers.tsx:212`（`PipeLineListRoute`）| ✅ **已改** —— 现在 `:337` · `useProjectScope()`（`:345`）取真项目 id |
+| `routeWrappers.tsx:331`（`PmsRoute`）| ✅ **已改** —— 现在 `:520` · `<PmsPage />`（页面自取数 · 作用域来自顶栏选择器）|
+| `routeWrappers.tsx:335`（`BeddRoute`）| ✅ **已改** —— 现在 `:523` · `<BeddPage />`（同上）|
+
+⇒ ⇒ ⇒ **3/4 已改** ⇒ ⇒ ⇒ `routeWrappers.tsx` 里**还剩 3 处** `PROJECT_ID`
+（`:246` `StreamManualWizardRoute` · `:251` `StreamListRoute` · `:467` `PsvStandardProfileRoute`）。
+
+⚠️ **2026-11-18 · 整支评审 I6 订正**：上面那份清单**严重低估**
+⇒ ⇒ 实测（`grep -rn PROJECT_ID src/`）⇒ ⇒ **12 个页面文件 · 38 处**
+（2026-12-06 复核：页面 12 文件 / 38 处；`src/mocks/` 4 文件 / 21 处；
+`src/constants/env.ts` 4 处 ⇒ **`src/` 合计 17 文件 / 63 处**）
+
+⚠️ **2026-12-11 复核 —— 计数已漂，重新逐文件量过**
+（口径 = 正则 `[A-Za-z_]*PROJECT_ID[A-Za-z_]*` 的**出现次数**，**不是**行数）：
+
+| 范围 | 文件数 | 出现次数 | 其中**裸** `PROJECT_ID` |
+|---|---|---|---|
+| `src/pages/` | 12 | **39** | 39 |
+| `src/mocks/` | 8 | **40** | 36 |
+| `src/constants/env.ts` | 1 | **7** | 4 |
+| `src/store/projectScope.ts` | 1 | 1 | **0**（`VITE_PROJECT_ID` 当 env hint 用）|
+| `src/vite-env.d.ts` | 1 | 1 | **0**（`VITE_PROJECT_ID`）|
+| **合计** | **23** | **88** | **79** |
+
+⚠️ **口径提醒**：`PLACEHOLDER_PROJECT_ID`（2 处 · 全在 `env.ts`）·
+`MOCK_PROJECT_ID`（4 处 · `src/mocks/seed/pms.ts`）·
+`VITE_PROJECT_ID`（3 处）都**含** `PROJECT_ID` 子串
+⇒ ⇒ ⇒ 「grep 出来多少」与「裸 `PROJECT_ID` 多少」**不是一回事**
+⇒ ⇒ ⇒ **裸 `PROJECT_ID` = 79 处**（这才是「把它当真项目 id 用」的候选面）。
+
+页面逐文件（**出现次数**）：
+
+| 文件 | 处数 | 用法 |
+|---|---|---|
+| `src/pages/heat/HeatComputePage.tsx` | 7 | `listByProject` + `project_id` + `workspace_id`（同源占位） |
+| `src/pages/cv/CvComputePage.tsx` | 6 | `listByProject` + `project_id` + `workspace_id`（同源占位） |
+| `src/pages/routeWrappers.tsx` | 4 | `StreamManualWizardRoute` · `StreamListRoute` · `PsvStandardProfileRoute`（+ 1 处 import） |
+| `src/pages/deliverables/DeliverableProgressPage.tsx` | 4 | `listProjectBindings` + 查询参数 |
+| `src/pages/deliverables/SignatureMatrixPage.tsx` | 3 | `bind` / `unbind` |
+| `src/pages/util/CoolingWaterPage.tsx` | 3 | `project_id \|\| PROJECT_ID` |
+| `src/pages/vessel/VesselComputePage.tsx` | 2 | `listByProject` |
+| `src/pages/sim/StreamManualWizardPage.tsx` | 2 | props 默认值 |
+| `src/pages/sim/StreamListPage.tsx` | 2 | props 默认值 |
+| `src/pages/sep_equip/SepEquipComputePage.tsx` | 2 | `listByProject` |
+| `src/pages/results/ResultListPage.tsx` | 2 | 查询参数 |
+| `src/pages/util/EnergySummaryAggregatePage.tsx` | 2 | `project_id \|\| PROJECT_ID` |
+
+⚠️ **不算在内**：`src/mocks/seed/*.ts` 里那几个 `PROJECT_ID` 是**各文件自己
+定义的本地常量**（mock 项目的 id）⇒ ⇒ **不是** `env.ts` 的消费者；
+`src/vite-env.d.ts` 里的是 `VITE_PROJECT_ID`（另一个东西）；
+`src/store/projectScope.ts` 里那 1 处也是 `VITE_PROJECT_ID`（env hint）。
+
+⇒ ⇒ **改名的收益目前是 0**（`PLACEHOLDER_PROJECT_ID` **零消费者** ⇒ ⇒
+新名字只是文档）⇒ ⇒ **改名的收益 = 让名字说真话** ⇒ ⇒ 真问题是
+「**拿哪个真 id**」⇒ ⇒ 归 TODO-159。
+
+⇒ ⇒ 那 3 个页面的 404 是 **TODO-159**（前端调了**不存在**的端点）的
+**既有白名单项** ⇒ ⇒ **本批不顺手改**（改了 ⇒ 白名单失效 ⇒ 反而掩盖真缺口）。
+
+⚠️ **2026-12-11 复核 —— `TODO-159` 已闭**（正文在 `docs/archives/TODOS-closed.md`）：
+- 3 个端点**已补齐**（P10-C · T2）⇒ ⇒ ⇒ 真后端扫描的**白名单已清空**
+  （归档正文：「白名单现在**是空的**」）；
+- ⇒ ⇒ ⇒ **「必须与 TODO-159 一起做」这个依赖已解除** ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ **本条现在是独立可做的一条**（不再是「等 TODO-159 那一批」）；
+- ⇒ ⇒ ⇒ **页面改真 id 的路子已经有了** —— `useProjectScope()` /
+  `src/store/projectScope.ts`（项目作用域 store · P10-H · T1 · TODO-194）
+  ⇒ ⇒ ⇒ ⇒ 剩下的就是**把还在用占位 id 的那几处接上去**。
+
+**建议改法**（**依赖已解除**）：
+- 把 `routeWrappers.tsx` **还剩的那 3 处**（`:246` · `:251` · `:467`）
+  改成走 `useProjectScope()`（照 `PipeLineListRoute`（`:337`）的现成写法）；
+- 把各计算页里 `project_id || PROJECT_ID` 的**占位兜底**换成真 id
+  ⇒ ⇒ ⇒ 然后「改名」那一步就只剩**文档收益**（`PLACEHOLDER_PROJECT_ID`
+  **零消费者** —— 2026-12-11 复核仍为 0）。
+
+**何时做**：**现在**（不再等 TODO-159）
+
+**归属**：P10-F（F2-T2 的延伸）· ⚠️ **原「与 TODO-159 绑定」已失效**
+
+⚠️ **2026-12-12 复核 —— `routeWrappers` 那 3 处已清（批 A2 段二 · T7）**：
+
+- `routeWrappers.tsx` 引入 `ProjectScopeGate`（形状照 `PipeLineListRoute`）
+  ⇒ ⇒ ⇒ 三个路由（`StreamListRoute` · `StreamManualWizardRoute` ·
+  `PsvStandardProfileRoute`）改为走 `useProjectScope()` 拿**真** id
+  ⇒ ⇒ ⇒ **拿不到作用域就不发请求**（`*‑scope-error` / `*-scope-loading`）
+  ⇒ ⇒ ⇒ **零占位兜底**；
+- ⚠️ **同批**把两个页面的 props 从 `projectId = PROJECT_ID`（兜底）改成
+  **必填** `projectId: string` ⇒ ⇒ ⇒ 只改路由不改 props ⇒ ⇒ ⇒ 页面里仍留着
+  静默回退 ⇒ ⇒ ⇒ **必须同批**；
+- 计数（口径 = 裸 `PROJECT_ID` 出现次数）⇒ ⇒ ⇒ **79 → 73 处**
+  （其中 **2 处**是本次新增的**注释提及** ⇒ ⇒ ⇒ **代码引用 79 → 71**）；
+- ⇒ ⇒ ⇒ **余 12 个页面文件 + `src/mocks/` 仍用占位 id**
+  ⇒ ⇒ ⇒ **本条保留**（🟡）⇒ ⇒ ⇒ 逐页换法见上面的「建议改法」。
+
+⚠️ **2026-12-12 复核 —— `src/pages` 那 12 个页面文件**已清零**（批 A3-1 · T1-c）**：
+
+- **12 个页面文件全部改走 `useProjectScope()`**（真值来源 = `src/store/projectScope.ts`）
+  ⇒ ⇒ ⇒ 拿不到作用域 ⇒ ⇒ **零请求** + 渲染 `<ScopeNotice>`（**不是**发占位 id）；
+- **契约缺口先补**：`GET /workspaces` 对非 admin **只列自己的**工作区
+  ⇒ ⇒ ⇒ 别人建的项目的工作区**拿不到** ⇒ ⇒ ⇒ 新增契约字段
+  **`ProjectOut.workspace_id`（uuid · required）** = 项目自带的 FORMAL 工作区
+  ⇒ ⇒ ⇒ **非 admin 的唯一入口** ⇒ ⇒ ⇒ 基线已滚 + 前端类型已重生成；
+- **顶栏工作区选择器**（SPEC §3.2 · V2.26）⇒ 候选 = 项目自带 FORMAL ∪ 我自己拥有
+  且挂该项目下的工作区 ⇒ ⇒ ⇒ 别人的 PERSONAL/TEMPORARY **故意不给**
+  ⇒ ⇒ ⇒ **没有候选 ⇒ 不渲染下拉**；
+- **`workspace_id` 不再借 `project_id`**（旧 `workspace_id || projId` 写法废止）
+  ⇒ ⇒ ⇒ 缺作用域 ⇒ **硬阻断**（不发请求）；
+- **切换即时生效**（不是 mount 时定格）⇒ ⇒ ⇒ 页面在**提交时**读作用域值。
+- 计数（口径 = 裸 `PROJECT_ID` 出现次数）⇒ ⇒ ⇒ **73 → 40 处**：
+
+  | 范围 | 裸 `PROJECT_ID` | 说明 |
+  |---|---|---|
+  | `src/pages/` | **0** | ✅ **清零**（含 `routeWrappers.tsx`）|
+  | `src/mocks/` | 36 | 各文件**自己定义**的本地常量（mock 项目的 id）⇒ **不是** `env.ts` 的消费者 ⇒ **不在页面棘轮口径内** |
+  | `src/constants/env.ts` | 4 | `PROJECT_ID` 旧名**别名 + 定义** ⇒ `PLACEHOLDER_PROJECT_ID` **零消费者** ⇒ 改名只剩**文档收益** |
+  | `src/store/` | 0 | `VITE_PROJECT_ID`（env hint）|
+
+- **棘轮**（`pcs-frontend/tests/pages/projectScopeRatchet.test.tsx`）：
+  ① **静态** —— `src/pages/**` 裸 `PROJECT_ID` 出现次数 = **0**；
+  ② **动态** —— 「没有作用域 ⇒ **零请求**」+「提交体是真值」+
+  「**切换工作区 ⇒ 下一次提交的 `workspace_id` 跟着变**」。
+- ⇒ ⇒ ⇒ **本条余 `src/mocks/` + `env.ts` 别名 ⇒ ⇒ 保留**（🟡）
+  ⇒ ⇒ ⇒ 前者**不是缺陷**（mock 本地常量）⇒ ⇒ ⇒ 后者只剩改名（文档收益）。
+
+---
+

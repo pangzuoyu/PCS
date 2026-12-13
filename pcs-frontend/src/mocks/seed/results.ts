@@ -24,7 +24,7 @@
 import type { components } from '../../types/api';
 
 import {
-  PROJECT_ID,
+  MOCK_PROJECT_ID,
   SCENARIO_CONFLICT_HASH,
   SCENARIO_CONFLICT_NO_BASELINE,
   SCENARIO_CONFLICT_UPDATED_AT,
@@ -55,7 +55,7 @@ export const SCENARIO = {
 export const seedCoolTowerResults: CoolTower[] = [
   {
     id: '11111111-1111-1111-1111-111111111111',
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     workspace_id: WORKSPACE_ID,
     tag_number: 'CT-001',
     standard_profile_code: 'GB-500',
@@ -73,7 +73,7 @@ export const seedCoolTowerResults: CoolTower[] = [
   },
   {
     id: '22222222-2222-2222-2222-222222222222',
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     workspace_id: WORKSPACE_ID,
     tag_number: 'CT-002',
     standard_profile_code: 'GB-500',
@@ -92,7 +92,7 @@ export const seedCoolTowerResults: CoolTower[] = [
   // 三个「场景记录」⇒ 浏览器 QA 可复现他人持锁 / 降级 / 三种 409。
   {
     id: SCENARIO.locked,
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     workspace_id: WORKSPACE_ID,
     tag_number: 'CT-LOCKED',
     standard_profile_code: 'GB-500',
@@ -110,7 +110,7 @@ export const seedCoolTowerResults: CoolTower[] = [
   },
   {
     id: SCENARIO.degraded,
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     workspace_id: WORKSPACE_ID,
     tag_number: 'CT-DEGRADED',
     standard_profile_code: 'GB-500',
@@ -128,7 +128,7 @@ export const seedCoolTowerResults: CoolTower[] = [
   },
   {
     id: SCENARIO.conflictHash,
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     workspace_id: WORKSPACE_ID,
     tag_number: 'CT-CONFLICT-HASH',
     standard_profile_code: 'GB-500',
@@ -146,7 +146,7 @@ export const seedCoolTowerResults: CoolTower[] = [
   },
   {
     id: SCENARIO.conflictUpdatedAt,
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     workspace_id: WORKSPACE_ID,
     tag_number: 'CT-CONFLICT-UPDATED-AT',
     standard_profile_code: 'GB-500',
@@ -164,7 +164,7 @@ export const seedCoolTowerResults: CoolTower[] = [
   },
   {
     id: SCENARIO.conflictNoBaseline,
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     workspace_id: WORKSPACE_ID,
     tag_number: 'CT-CONFLICT-NO-BASELINE',
     standard_profile_code: 'GB-500',
@@ -185,7 +185,7 @@ export const seedCoolTowerResults: CoolTower[] = [
 export const seedFiltrationResults: Filtration[] = [
   {
     result_id: '33333333-3333-3333-3333-333333333333',
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     workspace_id: WORKSPACE_ID,
     tag_number: 'F-001',
     filter_type: 'BAG',
@@ -208,7 +208,7 @@ export const seedFiltrationResults: Filtration[] = [
 export const seedFlareResults: Flare[] = [
   {
     id: '44444444-4444-4444-4444-444444444444',
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     workspace_id: WORKSPACE_ID,
     tag_number: 'FL-001',
     standard_profile_code: 'GB-500',
@@ -235,7 +235,7 @@ export const seedFlareResults: Flare[] = [
 export const seedOpenChannelResults: OpenChannel[] = [
   {
     result_id: '55555555-5555-5555-5555-555555555555',
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     workspace_id: WORKSPACE_ID,
     tag_number: 'CH-001',
     channel_type: 'RECTANGULAR',
@@ -261,7 +261,7 @@ export const seedOpenChannelResults: OpenChannel[] = [
 export const seedPsychroResults: Psychro[] = [
   {
     id: '66666666-6666-6666-6666-666666666666',
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     workspace_id: WORKSPACE_ID,
     tag_number: 'PS-001',
     standard_profile_code: 'GB-500',
@@ -288,7 +288,7 @@ export const seedCostEstResults: CostEst[] = [
   {
     result_id: '77777777-7777-7777-7777-777777777777',
     equipment_id: '88888888-8888-8888-8888-888888888888',
-    project_id: PROJECT_ID,
+    project_id: MOCK_PROJECT_ID,
     estimated_cost: 350000,
     currency: 'CNY',
     cost_index_year: 2024,

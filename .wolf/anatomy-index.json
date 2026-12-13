@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-13T08:11:01.985Z",
-    "fileCount": 1966,
+    "lastScanned": "2026-12-13T08:20:38.847Z",
+    "fileCount": 1967,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "dfbfe10bbe4c22b0aee0af4c24d5e8eb051efecbb463fc51e1c34f358dcdddc7",
-    "storeUpdatedAt": "2026-12-13T08:11:02.001Z",
-    "rootHash": "aff9a84950df70ea"
+    "renderedHash": "e38e6057bf0b38aaed120c29a96b78477a64706af0fdcf046bcc1b744e958acd",
+    "storeUpdatedAt": "2026-12-13T08:20:38.862Z",
+    "rootHash": "7607f9ac6e826303"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -73852,6 +73852,31 @@
           "startLine": 104,
           "endLine": 136,
           "tokens": 335
+        }
+      ]
+    },
+    "pcs-frontend/tests/lib/project_id_constants.test.ts": {
+      "description": "「占位项目 id」常量的**收口**（TODO-167）。",
+      "tokens": 1088,
+      "hash": "95d1ea7e3da772de",
+      "size": 5048,
+      "mtimeMs": 1797150038785.1785,
+      "updatedAt": "2026-12-13T08:20:38.847Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "walk",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 58,
+          "tokens": 207
+        },
+        {
+          "name": "bareProjectIdHits",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 109,
+          "tokens": 552
         }
       ]
     }
