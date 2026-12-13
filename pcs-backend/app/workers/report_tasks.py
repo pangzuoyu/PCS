@@ -57,6 +57,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.enums import AuditAction
 from app.models.report import ReportFile
 from app.services.audit_service import AuditService
+from app.services.report.report_service import DUP_HASH_PREFIX
 from app.services.report.style import ReportStyle
 
 logger = logging.getLogger(__name__)
@@ -105,8 +106,32 @@ async def _finalize(db: AsyncSession, row: ReportFile, *, digest: str,
         )
     )).scalar_one_or_none()
     if dup is not None:
-        # 同内容已存在（bug-155 修好后的复用语义）：删掉自己的占位行，返回已有行。
-        await db.delete(row)
+        # ⚠️ **不删**（2026-12-14 · 评审 IMPORTANT · bug-2374 遗留 ①）：
+        # 调用方手里的是**端点建的那一行**的 id（`POST /report/generate` 的 202
+        # 回给它的）⇒ ⇒ ⇒ 删掉它 ⇒ 调用方轮询 `/report/{id}/status`
+        # ⇒ ⇒ ⇒ **永久 404** ⇒ ⇒ ⇒ 契约里明写「`report_file_id` 是
+        # **轮询的必需品**」（`ReportGenerateResponse`）⇒ ⇒ ⇒ **契约被违反**。
+        #
+        # ⚠️ **触发条件只是「同参数再点一次」** —— 不需要任何异常状态。
+        #
+        # ⇒ 处置：占位行改成**指针行**（`dup_of` 指向成品那一行）
+        # ⇒ ⇒ ⇒ 调用方的 id **照样解析**（状态 / 下载 / 哈希端点都跟到成品那一行）
+        # ⇒ ⇒ ⇒ 成品仍然只有一份（去重语义不变）⇒ ⇒ ⇒ 返回值仍是成品那一行。
+        #
+        # ⚠️ **指针值逐行唯一** ⇒ ⇒ ⇒ 用**指针行自己的** uuid（不是成品的）
+        # ⇒ ⇒ ⇒ 同一个成品的第 2、第 3 次重复各有一行、各不撞
+        # `uq_report_files_content_hash`。
+        row.content_hash = f"{DUP_HASH_PREFIX}{row.report_file_id.hex}"
+        row.dup_of = dup.report_file_id
+        row.file_path = dup.file_path
+        row.file_format = dup.file_format
+        row.size_bytes = dup.size_bytes
+        row.status = "SUCCEEDED"
+        row.has_assumption_page = dup.has_assumption_page
+        row.doc_no = dup.doc_no
+        row.rev = dup.rev
+        row.heartbeat_at = _now()
+        row.error_message = None
         await db.flush()
         return str(dup.report_file_id)
 
