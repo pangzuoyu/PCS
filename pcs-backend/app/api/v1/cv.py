@@ -98,12 +98,36 @@ async def cv_calculate(
         #    `{code: "CV_INVALID_INPUT", message: <可读中文>}`。
         raise PcsError(code="CV_INVALID_INPUT", message=str(e), status=422) from e
 
-    # 查 outlet stream（service 层刚创建；单 outlet 锚定 source_stream_id）
+    # ⚠️ **查 outlet stream 必须按「本次计算那一条」定位**（2026-12-13 修）。
+    #
+    # ⇒ 旧写法：**只**按 `upstream_stream_id` 查 + `.scalar_one()`
+    # ⇒ ⇒ ⇒ 它假设「**一条源流只对应一条出口流**」
+    # ⇒ ⇒ ⇒ 而 pipe / pump / psv / cv **各算一次各建一条** ⇒ 同一条源流本来
+    #       就可以有多条出口流 ⇒ ⇒ ⇒ 第二次算同一源流 ⇒ 查到 2 行
+    # ⇒ ⇒ ⇒ `MultipleResultsFound` ⇒ ⇒ ⇒ **未捕获 ⇒ 500**
+    # ⇒ ⇒ ⇒ 「换个工况再算一遍」是**正常业务动作** ⇒ ⇒ ⇒ 端点必须照样成功。
+    #
+    # ⇒ 改按**本次计算独有**的 `device`（= `CV-{tag_number}`）定位
+    # ⇒ ⇒ ⇒ 精确到「这一条」⇒ ⇒ ⇒ 与源流有多少条出口流**无关**。
     outlet = (
         await db.execute(
-            select(Stream).where(Stream.upstream_stream_id == req.source_stream_id)
+            select(Stream)
+            .where(
+                Stream.upstream_stream_id == req.source_stream_id,
+                Stream.stream_properties_json["device"].as_string()
+                == f"CV-{cv_result.tag_number}",
+            )
+            .order_by(Stream.created_at.desc(), Stream.stream_id.desc())
+            .limit(1)
         )
-    ).scalar_one()
+    ).scalar_one_or_none()
+    if outlet is None:
+        # ⚠️ 不可达（service 层刚建完就 commit 了）⇒ ⇒ ⇒ 真发生 = 内部状态坏了
+        raise PcsError(
+            code="CV_CALC_FAILED",
+            message="出口流未落库（内部错误）",
+            status=500,
+        )
 
     return CvCalculateResponse(
         cv_result_id=cv_result.cv_id,

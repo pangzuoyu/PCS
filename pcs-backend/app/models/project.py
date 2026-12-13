@@ -30,6 +30,7 @@ from app.core.enums import (
     ProductCategory,
     ProjectStatus,
     StreamSignStatus,
+    StreamSourceType,
     UnitSystem,
     UserStatus,
     WorkspaceStatus,
@@ -716,6 +717,18 @@ class StreamStatePoint(Base):
             "case_type IN ('NORMAL','MIN','MAX','ALTERNATE')",
             name="ck_stream_state_points_case_type",
         ),
+        # ⚠️ **`source_type` 用的是同一份 `StreamSourceType` 词表**
+        # （`StreamStatePointBase.source_type` 必填 ⇒ Pydantic 按枚举校验
+        # ⇒  读的时候枚举外的值 ⇒ **500**）⇒ ⇒ ⇒ 列上**必须有** CHECK。
+        # ⇒ 取值**从枚举来**（不是第二份定义）⇒ ⇒ ⇒ 加枚举值只需改枚举。
+        CheckConstraint(
+            "source_type IN ("
+            + ",".join(
+                f"'{t.value}'" for t in sorted(StreamSourceType, key=lambda t: t.value)
+            )
+            + ")",
+            name="ck_stream_state_points_source_type",
+        ),
         UniqueConstraint(
             "stream_id",
             "case_type",
@@ -757,7 +770,10 @@ class StreamStatePoint(Base):
     )
     source_type: Mapped[str] = mapped_column(
         String(30),
-        comment="SIM_IMPORT/MANUAL/FLASH_CALCULATED/DEVICE_CALCULATED（无 LAB）",
+        # ⚠️ **与 `Stream.source_type` 同一份词表**（`StreamSourceType` · 13 值）
+        # ⇒ 旧文案写「无 LAB」是**过时的**（Pydantic 侧一直按枚举校验 ⇒ 13 值）
+        # ⇒ ⇒ ⇒ 词表的**唯一出处**是 `app/core/enums.py` ⇒ 这里只写指针。
+        comment="与 Stream.source_type 同一词表（StreamSourceType · 13 值）",
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

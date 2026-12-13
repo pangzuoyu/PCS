@@ -235,6 +235,16 @@ def test_p10_018也必须限定schema():
     assert not problems, "；".join(problems)
 
 
+def test_p10_019也必须限定schema():
+    """同一条坑在 `p10_019` 上一样成立（它也装 CHECK）⇒ ⇒ ⇒ 一并钉住。"""
+    p10_019 = (
+        Path(__file__).resolve().parents[2]
+        / "alembic" / "versions" / "p10_019_stream_state_points_source_vocab.py"
+    )
+    problems = constraint_lookup_problems(p10_019.read_text(encoding="utf-8"))
+    assert not problems, "；".join(problems)
+
+
 # ---------------------------------------------------------------------------
 # ⚠️ **运行时**钉住：迁移必须真能跑，且**顺序不可换**
 # ---------------------------------------------------------------------------
