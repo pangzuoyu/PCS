@@ -263,20 +263,6 @@ def test_cia的3个旧键不再是任何注册表的键():
 # ---------------------------------------------------------------------------
 
 
-def _pg_url() -> str | None:
-    """PostgreSQL URL：`DATABASE_URL` 环境变量优先，否则 `.env`（不出现在命令行）。"""
-    import os
-
-    url = os.environ.get("DATABASE_URL")
-    if not url:
-        env_file = Path(__file__).resolve().parents[2] / ".env"
-        if env_file.exists():
-            from dotenv import dotenv_values
-
-            url = dotenv_values(env_file).get("DATABASE_URL")
-    return url if url and url.startswith("postgres") else None
-
-
 @pytest.mark.pg
 def test_p10_017_backfills_registry_keys_on_real_postgres():
     """⚠️ 真 PG 上走一遍：**存量旧键 → 类名**。
@@ -290,31 +276,39 @@ def test_p10_017_backfills_registry_keys_on_real_postgres():
 
     无 PG ⇒ **skip**。⚠️ 引擎级验证**必须**在发布前经 `scripts/pytest_pg.sh`
     手动跑（唯一入口）⇒ 平时这里的绿灯**证明不了**它跑过。
-    """
-    import os
-    import subprocess
-    import sys
 
-    url = _pg_url()
+    ⚠️ **隔离 schema 的脚手架在 `tests/alembic/pg_iso.py`**（2026-12-13 修）——
+    原先这里内联的脚本**从未真的跑过**（URL 重写 + `%`-格式化两处坏法）。
+    """
+    import asyncio
+    import json
+
+    from tests.alembic.pg_iso import (
+        create_schema,
+        drop_schema,
+        iso_url,
+        new_schema,
+        pg_url,
+        run_python,
+    )
+
+    url = pg_url()
     if url is None:
         pytest.skip(
             "无 PostgreSQL URL（DATABASE_URL / .env）—— "
             "引擎级验证须经 scripts/pytest_pg.sh 跑（唯一入口）"
         )
 
-    schema = f"iso_p10_017k_{uuid.uuid4().hex[:8]}"
-    root = Path(__file__).resolve().parents[2]
+    schema = new_schema("iso_p10_017k")
 
     # ⚠️ **脚本里不插 Python 字面量** ⇒ ⇒ ⇒ 走 **JSON 环境变量**
     #    （f-string 里嵌引号 / 集合推导会炸语法，且插值出的字面量不可靠）。
-    script = '''
-import asyncio, json, os, re
-os.environ["DATABASE_URL"] = re.sub(
-    r"(\\?|$)", r"?options=-csearch_path=" + os.environ["ISO_SCHEMA"] + "\\1",
-    os.environ["DATABASE_URL"], count=1
-)
+    # ⚠️ **URL 由外部带好 `search_path`** ⇒ ⇒ ⇒ 脚本里**不做** URL 重写。
+    script = """
+import asyncio, json, os
 from alembic import command
 from alembic.config import Config
+
 cfg = Config("alembic.ini")
 command.upgrade(cfg, "p10_016")
 
@@ -329,12 +323,15 @@ COLUMNS = json.loads(os.environ["COLUMNS_JSON"])
 async def seed():
     engine = create_async_engine(os.environ["DATABASE_URL"])
     async with engine.begin() as conn:
-        # ⚠️ audit_logs 有 user_id 外键 ⇒ 隔离 schema 里没有 users 行 ⇒ 拆掉
-        for c in conn.execute(text(
-            "SELECT conname FROM pg_constraint WHERE conrelid = 'audit_logs'::regclass"
-        )).all():
+        # ⚠️ 隔离 schema 里没有 users / projects 行 ⇒ 拆掉**全部外键**
+        #    （只拆 FK ⇒ 不动 PK / CHECK —— 那些是本题要验的东西）。
+        rows = (await conn.execute(text(
+            "SELECT conrelid::regclass::text, conname FROM pg_constraint "
+            "WHERE contype = 'f' AND connamespace = (SELECT oid FROM pg_namespace WHERE nspname = current_schema())"
+        ))).all()
+        for rel, name in rows:
             await conn.execute(
-                text("ALTER TABLE audit_logs DROP CONSTRAINT IF EXISTS " + c[0])
+                text('ALTER TABLE "' + rel + '" DROP CONSTRAINT IF EXISTS "' + name + '"')
             )
         for old in OLD:
             await conn.execute(
@@ -348,10 +345,10 @@ async def seed():
             )
             await conn.execute(
                 text(
-                    "INSERT INTO record_comments (comment_id, record_type, record_id, body, "
-                    "author_id, created_at) "
-                    "VALUES (gen_random_uuid(), :old, gen_random_uuid(), 'x', "
-                    "gen_random_uuid(), now())"
+                    "INSERT INTO record_comments (comment_id, project_id, record_type, "
+                    "record_id, body, author_id, created_at) "
+                    "VALUES (gen_random_uuid(), gen_random_uuid(), :old, gen_random_uuid(), "
+                    "'x', gen_random_uuid(), now())"
                 ),
                 {"old": old},
             )
@@ -386,72 +383,22 @@ async def check():
 
 asyncio.run(check())
 print("P10_017_REGISTRY_OK")
-'''
+"""
 
-    cleanup = None
     try:
-        create_schema_script = '''
-import asyncio, os
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import create_async_engine
-async def main():
-    engine = create_async_engine(os.environ["BASE_PG_URL"])
-    async with engine.begin() as conn:
-        await conn.execute(text("CREATE SCHEMA " + os.environ["ISO_SCHEMA"]))
-    await engine.dispose()
-asyncio.run(main())
-'''
-        result = subprocess.run(
-            [sys.executable, "-c", create_schema_script],
-            env={**os.environ, "BASE_PG_URL": url, "ISO_SCHEMA": schema},
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=300,
-        )
-        assert result.returncode == 0, f"CREATE SCHEMA 失败:\n{result.stderr}"
-
-        result = subprocess.run(
-            [sys.executable, "-c", script],
-            env={
-                **os.environ,
-                "DATABASE_URL": url,
+        asyncio.run(create_schema(url, schema))
+        result = run_python(
+            script,
+            {
+                "DATABASE_URL": iso_url(url, schema),
                 "ISO_SCHEMA": schema,
                 "PAIRS_JSON": json.dumps(list(REGISTRY_KEY_RENAME)),
                 "COLUMNS_JSON": json.dumps([list(c) for c in REGISTRY_KEY_COLUMNS]),
             },
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=600,
         )
         assert result.returncode == 0, (
             f"升级/断言失败:\n{result.stdout}\n{result.stderr}"
         )
         assert "P10_017_REGISTRY_OK" in result.stdout
     finally:
-        drop_schema_script = '''
-import asyncio, os
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import create_async_engine
-async def main():
-    engine = create_async_engine(os.environ["BASE_PG_URL"])
-    async with engine.begin() as conn:
-        await conn.execute(
-            text("DROP SCHEMA IF EXISTS " + os.environ["ISO_SCHEMA"] + " CASCADE")
-        )
-    await engine.dispose()
-asyncio.run(main())
-'''
-        cleanup = subprocess.run(
-            [sys.executable, "-c", drop_schema_script],
-            env={**os.environ, "BASE_PG_URL": url, "ISO_SCHEMA": schema},
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=120,
-        )
-    assert cleanup is not None and cleanup.returncode == 0, (
-        f"DROP SCHEMA {schema} 失败（隔离 schema 可能残留在库里）:\n"
-        f"{cleanup.stdout}\n{cleanup.stderr}"
-    )
+        asyncio.run(drop_schema(url, schema))
