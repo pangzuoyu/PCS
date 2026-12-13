@@ -159,27 +159,39 @@ def test_它就是head链上最后一次动source_type_CHECK的迁移():
     assert found[1].name == MIGRATION.name, found
 
 
+def enum_source_problems(module_text: str) -> list[str]:
+    """迁移「取值来自枚举」的判据 —— 返回**问题列表**（空 = 好）。
+
+    ⚠️ 抽成**独立函数**（而不是内联断言）⇒ ⇒ ⇒ 「变异自证」能拿
+    **改坏的副本**跑它 ⇒ ⇒ ⇒ 证明这条守卫**真的能抓住**硬编码。
+    """
+    problems: list[str] = []
+    tree = ast.parse(module_text)
+    upgrade_fn = next(
+        n
+        for n in ast.walk(tree)
+        if isinstance(n, ast.FunctionDef) and n.name == "upgrade"
+    )
+    src = ast.get_source_segment(module_text, upgrade_fn) or ""
+    if re.search(r"IN\s*\(\s*'", src):
+        problems.append(
+            "upgrade() 里出现了带引号字面量的 IN 列表 —— 取值必须来自 StreamSourceType"
+        )
+    if "StreamSourceType" not in module_text:
+        problems.append("迁移没有提到 StreamSourceType")
+    if "_enum_values()" not in src and "StreamSourceType" not in src:
+        problems.append("upgrade() 没有从枚举取取值")
+    return problems
+
+
 def test_迁移从枚举取值而不是硬编码一份():
     """⚠️ **硬编码 = 第二份定义**（bug-187~191 的根）。
 
     机械判据：`upgrade()` 里**不许**出现「带引号字面量的 IN 列表」，
     且迁移**必须**提到 `StreamSourceType`（取值只能来自枚举）。
     """
-    tree = _migration_tree()
-    upgrade_fn = next(
-        n
-        for n in ast.walk(tree)
-        if isinstance(n, ast.FunctionDef) and n.name == "upgrade"
-    )
-    module_text = MIGRATION.read_text(encoding="utf-8")
-    src = ast.get_source_segment(module_text, upgrade_fn) or ""
-    assert not re.search(r"IN\s*\(\s*'", src), (
-        "upgrade() 里出现了带引号字面量的 IN 列表 —— 取值必须来自 StreamSourceType"
-    )
-    assert "StreamSourceType" in module_text, "迁移没有提到 StreamSourceType"
-    assert "_enum_values()" in src or "StreamSourceType" in src, (
-        "upgrade() 没有从枚举取取值"
-    )
+    problems = enum_source_problems(MIGRATION.read_text(encoding="utf-8"))
+    assert not problems, "；".join(problems)
 
 
 # ---------------------------------------------------------------------------
