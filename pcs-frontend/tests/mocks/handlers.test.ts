@@ -10,8 +10,9 @@
  * 直接 import 验证形状 + 注册一致性，效果等价且更稳定。
  */
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import Ajv, { type AnySchema } from "ajv";
 
 import { handlers, devOnlyMockHandlers, buildNotificationList, buildTodoList, buildBatchSubmitResponse, buildReviewLog, buildLineageGraph, mockMerkelResponse, buildCoolTowerResult } from "../../src/mocks/handlers";
@@ -68,6 +69,35 @@ ajv.addFormat("uuid", /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 /** 去掉 // 与 /* *\/ 注释 —— 断言「代码里没有 X」时必须剥，否则自己的说明文字会命中。 */
 function stripComments(src: string): string {
   return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+}
+
+/**
+ * 递归列出目录下的全部 `.ts` 源文件。
+ *
+ * ⚠️ **为什么必须递归扫整棵树**（TODO-098 拆分后）：
+ * `src/mocks/handlers.ts` 拆成了聚合器 + `src/mocks/domains/*.ts` ⇒
+ * 「只读 `handlers.ts` 源码」的守卫会**只看聚合器** ⇒ ⇒ ⇒ 违规代码躲在
+ * `domains/` 里照样绿灯 ⇒ ⇒ ⇒ 守卫失去意义。
+ */
+function listMockSourceFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...listMockSourceFiles(full));
+    else if (entry.name.endsWith(".ts")) out.push(full);
+  }
+  return out;
+}
+
+/** 在一棵 mock 源码树里找「合成 stream 详情 payload」的痕迹（去注释后匹配）。 */
+function findSyntheticStreamDetail(files: string[]): string[] {
+  const hits: string[] = [];
+  for (const f of files) {
+    if (/buildStreamDetail|StreamDetailPayload/.test(stripComments(readFileSync(f, "utf8")))) {
+      hits.push(f);
+    }
+  }
+  return hits;
 }
 
 function resolveRef(root: unknown, ref: string): unknown {
@@ -339,13 +369,34 @@ describe("endpoint seed fixture 响应体 ↔ OpenAPI", () => {
 
   it("mock 不再给 stream 详情包一层 .stream（bug-189 的形态）", () => {
     // 结构性守卫：只要 handler 里再出现合成 payload 的痕迹就红。
-    const src = readFileSync(
-      resolve(__dirname, "../../src/mocks/handlers.ts"), "utf8");
-    expect(stripComments(src)).not.toMatch(/buildStreamDetail|StreamDetailPayload/);
+    //
+    // ⚠️ **扫整棵 `src/mocks/` 树**（TODO-098 拆分后）：`handlers.ts` 现在
+    // 只是个聚合器 ⇒ 只读它会**失去意义**（违规代码躲在 `domains/*.ts`
+    // 里照样绿灯）。⇒ 递归读每个 `.ts`、去注释后逐个断言。
+    const mockSrcFiles = listMockSourceFiles(resolve(__dirname, "../../src/mocks"));
+    expect(mockSrcFiles.length).toBeGreaterThan(1);
+    expect(findSyntheticStreamDetail(mockSrcFiles)).toEqual([]);
     // seed 里也不该再有这个合成体
     const seedSrc = readFileSync(
       resolve(__dirname, "../../src/mocks/seed/streams.ts"), "utf8");
     expect(stripComments(seedSrc)).not.toMatch(/StreamDetailPayload/);
+  });
+
+  it("守卫负控：违规文本真的会被抓到（否则上面的绿灯毫无意义）", () => {
+    // ⚠️ **守卫必须有负控**：一个「怎么写都绿」的守卫等于没有守卫。
+    // 这里造一个**含违规文本的临时文件**喂给同一个检测函数 ⇒ 必须被抓到。
+    const tmpDir = mkdtempSync(join(tmpdir(), "pcs-mock-guard-"));
+    try {
+      const bad = join(tmpDir, "bad.ts");
+      writeFileSync(bad, "export function buildStreamDetail() { return {}; }\n");
+      expect(findSyntheticStreamDetail([bad])).toEqual([bad]);
+      // 干净文件不应被误报
+      const good = join(tmpDir, "good.ts");
+      writeFileSync(good, "export const fine = 1;\n");
+      expect(findSyntheticStreamDetail([good])).toEqual([]);
+    } finally {
+      rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 
   it("前端不再从详情响应里读 .stream（那是契约里没有的一层）", () => {

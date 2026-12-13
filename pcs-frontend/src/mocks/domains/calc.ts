@@ -1,0 +1,235 @@
+/**
+ * MSW mock —— **计算类端点**（dev-only）。
+ *
+ * ⚠️ **注册顺序即语义**（MSW「先匹配先赢」）：本组内部的相对顺序
+ *   （PSV → `...heatHandlers` → vessel → sep-equip → heating-value →
+ *   psychro → merkel → cv）**必须原样保留**。
+ */
+import { http, HttpResponse } from "msw";
+
+import { heatHandlers } from "../heat";
+import {
+  isAuthed,
+  mockMerkelResponse,
+  mockPsvCalculateResult,
+  mockPsvStandardProfile,
+  type CvCalculateResponse,
+  type HeatingValueCalcResponse,
+  type SaturationWaterContentResponse,
+  type SepEquipCalculateResponse,
+  type VesselCalculateResponse,
+} from "../fixtures";
+
+export const calcHandlers = [
+  // === P5-3 PSV 计算 ===
+  http.post("/api/v1/psv/calculate", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json(mockPsvCalculateResult, { status: 201 });
+  }),
+
+  // === P5-3 PSV 项目标准配置 GET ===
+  http.get("/api/v1/projects/:project_id/psv/standard-profile", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json(mockPsvStandardProfile);
+  }),
+
+  // === P5-3 PSV 项目标准配置 POST ===
+  http.post("/api/v1/projects/:project_id/psv/standard-profile", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json()) as {
+      profile_code?: string;
+      approval_json?: Record<string, unknown>;
+      approved_by?: string;
+    };
+    if (body.profile_code === "CUSTOM" && (!body.approval_json || !body.approved_by)) {
+      return HttpResponse.json(
+        { code: "PSV_INPUT_ERROR", message: "CUSTOM 必须填 approval_json + approved_by", detail: null, trace_id: "" },
+        { status: 422 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        ...mockPsvStandardProfile,
+        profile_code: body.profile_code ?? "API",
+      },
+      { status: 201 },
+    );
+  }),
+
+  // === P5-4 HEAT handlers（import + detail + weight-estimate）===
+  //    单一来源：src/mocks/heat.ts（防 P5c MEDIUM 双份维护漂移）
+  ...heatHandlers,
+
+  // === MSW-VESSEL-SEPEQUIP-MISSING — HIGH P5-3 fe — 补 vessel/sep-equip
+  // mock 让前端 MSW 模式与后端契约对齐，避免 per-batch QA 假阴性 ===
+  http.post("/api/v1/vessel/calculate", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json().catch(() => ({}))) as {
+      project_id?: string;
+      tag_number?: string;
+    };
+    // ⚠️ 2026-10-18 契约修正：原来返 vessel_id/project_id/tag_number/
+    // design_stage/output_json/created_at —— 契约里**一个都没有**。
+    // 真后端返统一 CalculateResponse 形状（主键叫 calc_id）。
+    const res: VesselCalculateResponse = {
+      calc_id: "00000000-0000-0000-0000-000000000000",
+      calc_type: "VESSEL",
+      record_hash: "msw-vessel-hash",
+      stream_id: "00000000-0000-0000-0000-000000000001",
+      lineage_ids: [],
+      result: { mock: true, source: "msw", tag_number: body.tag_number ?? "V-001" },
+      outlet_stream_id: "00000000-0000-0000-0000-000000000088",
+      outlet_stream_name: `S-VESSEL-${body.tag_number ?? "V-001"}-MSW`,
+    };
+    return HttpResponse.json(res, { status: 201 });
+  }),
+
+  http.post("/api/v1/sep-equip/calculate", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json().catch(() => ({}))) as {
+      project_id?: string;
+      tag_number?: string;
+    };
+    // ⚠️ 2026-10-18 契约修正：同 vessel —— 契约是统一 CalculateResponse 形状。
+    const res: SepEquipCalculateResponse = {
+      calc_id: "00000000-0000-0000-0000-000000000000",
+      calc_type: "SEP_EQUIP",
+      record_hash: "msw-sep-hash",
+      stream_id: "00000000-0000-0000-0000-000000000001",
+      lineage_ids: [],
+      result: { mock: true, source: "msw", tag_number: body.tag_number ?? "S-001" },
+      outlet_stream_id: "00000000-0000-0000-0000-000000000088",
+      outlet_stream_name: `S-SEP-${body.tag_number ?? "S-001"}-MSW`,
+    };
+    return HttpResponse.json(res, { status: 201 });
+  }),
+
+  // === P6-5 前端补课：3 计算端点（heating-value / saturation-water-content / cv）===
+  //    固定 demo 输出（与 vessel/calculate 同模式），页面测试用 vi.mock 不走这里。
+  http.post("/api/v1/common/heating-value/calculate", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const res: HeatingValueCalcResponse = {
+      feed_mw_kg_per_kmol: 17.4,
+      hhv_mj_per_sm3: 41.6,
+      hhv_btu_per_scf: 1116,
+      lhv_mj_per_sm3: 37.5,
+      lhv_btu_per_scf: 1006,
+      stoichiometric_air_sm3_per_sm3: 9.85,
+      flue_gas_sm3_per_sm3: 10.6,
+      flue_gas_composition: { CO2: 0.087, H2O: 0.173, N2: 0.73, O2: 0.0 },
+      flue_gas_mw_kg_per_kmol: 27.6,
+      // ⚠️ formula_ref 契约是 {[key: string]: string} —— 原来塞的 mock: true
+      // 是 boolean，真后端下同一个键是字符串。
+      formula_ref: { "74-82-8": "GPSA_23-2", mock: "true" },
+    };
+    return HttpResponse.json(res, { status: 200 });
+  }),
+
+  http.post("/api/v1/psychro/saturation-water-content/calculate", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const res: SaturationWaterContentResponse = {
+      saturation_w_kg_kg: 0.0201,
+      saturation_w_mg_sm3: 24700,
+      saturation_w_lb_per_mmscf: 1310,
+      saturation_T_c: 25.0,
+      temperature_out_of_range: false,
+      warning_message: null,
+      acidic_gas_correction_applied: false,
+      acidic_gas_correction_factor: 1.0,
+      formula_ref: "ASHRAE_RP-1845_CoolProp",
+      // ⚠️ 批 O · TODO-268：基准大气压 + 来源（真后端按「显式 > 项目 BEDD > 标准」给）
+      atmosphere_pa: 101325,
+      atmosphere_source: "STANDARD",
+    };
+    return HttpResponse.json(res, { status: 200 });
+  }),
+
+  // === 批 R · TODO-270：冷却塔 Merkel 冷却数（契约端点 · POST）===
+  http.post("/api/v1/cool-tower/merkel", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json().catch(() => ({}))) as {
+      project_id?: string;
+      t1_c?: number;
+      t2_c?: number;
+      ia_kj_kg?: number;
+    };
+    // ⚠️ 照后端口径：t1 ≤ t2 ⇒ 422 MERKEL_INPUT_ERROR
+    if (!body.project_id) {
+      return HttpResponse.json(
+        { code: "MERKEL_INPUT_ERROR", message: "project_id 必填", detail: null, trace_id: "" },
+        { status: 422 },
+      );
+    }
+    if (body.t1_c !== undefined && body.t2_c !== undefined && body.t1_c <= body.t2_c) {
+      return HttpResponse.json(
+        {
+          code: "MERKEL_INPUT_ERROR",
+          message: "进水温度 t1_c 必须大于出水温度 t2_c",
+          detail: null,
+          trace_id: "",
+        },
+        { status: 422 },
+      );
+    }
+    return HttpResponse.json(mockMerkelResponse, { status: 200 });
+  }),
+
+  http.post("/api/v1/cv/calculate", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json().catch(() => ({}))) as {
+      fluid_phase?: string;
+      Q_Nm3h?: number | null;
+      M?: number | null;
+      Z?: number | null;
+      gamma?: number | null;
+      dP_pa?: number | null;
+    };
+    // ⚠️ **TWO_PHASE 与 GAS 同分支**（后端 `cv_engine`：非 LIQUID ⇒ 气相）
+    // ⇒ ⇒ ⇒ mock 必须与后端**同口径** ⇒ ⇒ ⇒ 否则前端在 mock 下「能算」、
+    // ⇒ ⇒ ⇒ 真后端 422（口径漂移）。
+    const isLiquid = body.fluid_phase === "LIQUID";
+    // ⚠️ **气相必填参数**（TODO-274 · 清理计划 §1.4）⇒ ⇒ ⇒ 缺一个就 422
+    // ⇒ ⇒ ⇒ 与后端 `app/services/cv/cv_phase_rules.py` 同口径。
+    if (!isLiquid) {
+      const missing = (['Q_Nm3h', 'M', 'Z', 'gamma', 'dP_pa'] as const).filter(
+        (k) => body[k] == null,
+      );
+      if (missing.length > 0) {
+        return HttpResponse.json(
+          {
+            code: "CV_INVALID_INPUT",
+            message: `${body.fluid_phase ?? 'GAS'} 路径缺少必填参数：${missing.join('、')}`,
+            detail: null,
+            trace_id: "",
+          },
+          { status: 422 },
+        );
+      }
+    }
+    const res: CvCalculateResponse = {
+      cv_result_id: "00000000-0000-0000-0000-0000000000c7",
+      tag_number: "CV-0001",
+      fluid_phase: body.fluid_phase ?? "LIQUID",
+      Cv_calculated: 42.5,
+      Cv_selected: 50,
+      choked: false,
+      cavitation: false,
+      flashing: isLiquid,
+      noise_sil_db: 72.4,
+      // P6-4 C-24 三新字段：仅 LIQUID 路径填充（GAS 保持 null）
+      fl: isLiquid ? 0.85 : null,
+      flash_steam_rate_kg_s: isLiquid ? 0.0042 : null,
+      masonelian_model: isLiquid ? "MASONELIAN_1973" : null,
+      // ⚠️ **近似说明**（TODO-274）—— TWO_PHASE 走气相近似分支 ⇒ 必须标注
+      approximation_note:
+        body.fluid_phase === "TWO_PHASE"
+          ? "两相流（TWO_PHASE）当前按**气相近似分支**计算（IEC 60534-2-1 §6.3 单相气体公式）⇒ 结果为**近似值**；两相流详细法待 P6+"
+          : null,
+      standard_profile_code: "IEC_60534",
+      design_stage: "BASIC",
+      record_hash: "msw-cv-hash",
+      outlet_stream_id: "00000000-0000-0000-0000-0000000000c8",
+    };
+    return HttpResponse.json(res, { status: 201 });
+  }),
+];
