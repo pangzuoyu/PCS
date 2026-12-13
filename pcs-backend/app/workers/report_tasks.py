@@ -170,7 +170,13 @@ async def generate_report_task(
             out = await report_service.generate(
                 report_type=report_type, project_id=pid,
                 record_ids=[uuid.UUID(r) for r in record_ids],
-                output_format=output_format, style=style, ctx=ctx_vars, db=db)
+                output_format=output_format, style=style, ctx=ctx_vars, db=db,
+                # ⚠️ **成品登记在端点建的那一行的 id 上**（2026-12-13 · TODO-155
+                # 实测）—— 端点（`POST /report/generate`）在入队时建 PENDING 行
+                # 并把它的 `report_file_id` 回给调用方 ⇒ ⇒ ⇒ 契约里写明那个 id
+                # 是**轮询的必需品** ⇒ ⇒ ⇒ worker 另起一行 ⇒ ⇒ ⇒ 调用方轮询
+                # ⇒ ⇒ ⇒ **永久 404**。
+                report_file_id=row.report_file_id)
             file_id = await _finalize(
                 db, row, digest=out.content_hash, relpath=out.file_path,
                 size=out.size_bytes, fmt=output_format)
