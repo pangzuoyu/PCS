@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 220 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 221 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（43 条）⇒ ⇒ **已关闭**的 220 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（42 条）⇒ ⇒ **已关闭**的 221 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -51,7 +51,6 @@
 | `TODO-138` | 🟡 | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 |
 | `TODO-141` | 🟡 | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） |
 | `TODO-144` | 🟡 | WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） |
-| `TODO-145` | 🟡 | 遗留账号行上，登录路径与每请求路径的停用判定**相反** |
 | `TODO-146` | 🟡 | AI 可选依赖（langchain / ollama / vllm）本批未加 —— 待网络与独立批次 |
 | `TODO-147` | 🟡 | pgvector 扩展与 `document_chunks.embedding_vector` 的维度（待裁决） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
@@ -972,6 +971,40 @@ source: Mapped[str] = mapped_column(
 
 ⇒ 归属：独立技术债（不进本批）。
 
+**本批登记（2026-12-13 · 批 2 · TODO-141 的一半已落）**：
+
+⚠️ **本条**仍开着**（不能诚实关闭**）——「全量迁移」在本批**没做完**：
+
+| 半边 | 状态 |
+|---|---|
+| **架构守卫**（自动化） | ✅ **已落** —— `pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py` |
+| **搬迁**（把带项目维度的用例迁到 `strict_client`） | 🟡 **部分**（本批迁了 **9** 个文件 ⇒ 剩 **102** 个 = 棘轮基线） |
+
+- **架构守卫**的口径（**不用「白名单」· 用**文件内**理由**）：
+  每个 `tests/api/v1/**` 里用 `client` fixture 的文件**必须**带一行
+  `# client-ok: <理由>`（理由长度有下限 ⇒ 空话不算）⇒ ⇒ ⇒ **改代码的人
+  看得见**自己动了口径 ⇒ ⇒ ⇒ 不需要名单，也不会「名单腐化」。
+- **棘轮**：`CLIENT_FILE_BASELINE = 102`（= 本批迁完后的**实际**用量）
+  ⇒ ⇒ ⇒ **只许降不许涨** ⇒ ⇒ ⇒ 新文件带理由引入 `client` 也会红
+  ⇒ ⇒ ⇒ 「逐步收敛」不会「反弹」。
+- **守卫自带自检**（`_自检_扫描器能认出违规样本`）⇒ ⇒ ⇒ 改坏扫描器 ⇒ 自检红
+  ⇒ ⇒ ⇒ 免得「守卫悄悄扫不到任何东西 ⇒ 恒绿」。
+- **判据用 AST**（不是正则）⇒ ⇒ ⇒ 注释 / docstring 里提到 `client` **不算**
+  ⇒ ⇒ ⇒ 守卫**没法被「加行注释绕过」**。
+- **本批已迁的 9 个文件**（物流家族 · 项目维度最重的那一族）：
+  `test_stream_list_filters` · `test_stream_list_reference_count` ·
+  `test_stream_atmosphere_exposure` · `test_stream_composition_sum` ·
+  `test_stream_source` · `test_stream_payload_named_models` ·
+  `test_streams_properties_endpoints` · `test_streams_update_status_restriction` ·
+  `test_streams_delete_reference_blocking`
+  ⇒ ⇒ ⇒ 迁移形态：`client` → `strict_client` + 新 fixture `grant_actor_project`
+  （**按用户名**授权 ⇒ 复用生产的 `derive_user_id` 单点派生）
+  ⇒ ⇒ ⇒ 这些端点的**项目守卫是真的**（迁移前被自动补授权**掩盖**着）。
+- ⚠️ **搬迁为什么不能「一把梭」**：每个文件的**主体 × 项目**对应关系是
+  **逐个测试**的知识（多主体文件里还有「A 看不见 B」这种断言 ⇒ 乱授权会
+  **把断言改掉**）⇒ ⇒ ⇒ ⇒ 本批只迁**形状一致**的（单主体 · 单项目）文件
+  ⇒ ⇒ ⇒ 剩下的**逐个文件**处理。
+
 ## TODO-144: WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） 🟡
 
 **现状**（2026-11-12 · P9B-4 评审 **#24** 的**剩余一半** · 评审给的两个选项里
@@ -1019,62 +1052,6 @@ source: Mapped[str] = mapped_column(
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不做**「只改后端」
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **原因到不了客户端 = 没改**。
 
-## TODO-145: 遗留账号行上，登录路径与每请求路径的停用判定**相反** 🟡
-
-**现状**（2026-11-12 · P9B-4 评审 **#10** 逼出来的**诚实边界**）：
-
-停用判定**两个入口**、**两个查表键**（**刻意的** —— 登录时只有用户名）：
-
-| 入口 | 查表键 | 停用的遗留账号 |
-|---|---|---|
-| 登录（`token_issuer.issue_tokens`） | `users.username` | **查到** ⇒ **拒** ✅ |
-| 每请求（`current_actor` / `current_user`） | `users.user_id` | **查不到** ⇒ **放行** ❌ |
-
-⇒ 一个 `user_id` ≠ 派生值、且 `status = DISABLED` 的**遗留账号**：
-**登录被拒，但手里已发出的 token 仍能访问** ⇒ 「停用即刻」在它身上**不成立**。
-
-**证据**：`app/services/user_status_service.py` 的模块 docstring（「查表键不同是
-刻意的」＋「两条路径在遗留行上会给出相反结论」）+ ADR-0046 §⑤ 同段
-+ `tests/services/test_user_status_service.py::test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer`
-（**钉住现状**，不是认可它 ⇒ 将来谁改成按 username 查 ⇒ 该测试会红
-⇒ 那时正好该把本条与 docstring 一起更新）。
-
-⚠️ **暴露面很小**：遗留行的 `user_id` 对不上 ⇒ `ensure_user_row` 与项目授权行
-都认不出他 ⇒ 物流面**处处 404**（TODO-137 的既有结论）⇒ 他能到达的只有
-**不按项目**的端点（`/auth/me`、6 个 `/meta/*`）。
-
-**建议改法**（**独立批** · 与 TODO-137 的迁移**同批做**最省事）：
-- **首选**：TODO-137 的**一次性迁移**把遗留行转成派生 id ⇒ **该形状不再存在**
-  ⇒ 本条随之消失（**不需要改代码**）；
-- **次选**（若迁移推迟）：每请求路径**按 `username` 兜底查一次**
-  （token 的 `sub` 就是用户名）⇒ 两条路径结论一致 ⇒ ⚠️ 代价 = **多一次查询**
-  + 与「无行 ⇒ 放行」的 mock 边界要一起想清楚（mock 的 `sub` 是 mock 用户名
-  ⇒ 查不到行 ⇒ 仍放行 ⇒ 边界不变）。
-
-⚠️ **不要**把 actor 层的查表键**直接**改成 username ⇒ 那会让「按 `user_id`
-授权」（`user_projects` 的 FK 是 `user_id`）与「按 username 判状态」**分叉**
-⇒ 反而多一处口径。
-
-⇒ 归属：独立技术债（**与 TODO-137 合并处理**最省事）。
-
----
-
-
-### ✅ 2026-12-02 · **暴露面已消失**（本条**仍开着** · 但前提不再成立）
-
-① **TODO-137 的迁移已关闭**（2026-11-24）⇒ ⇒ ⇒ 遗留账号行（`user_id` ≠ 派生值）
-   的**一次性运维动作**已有归属；
-② **2026-12-01 · F6 的部署前置清单在开发库 `pcs` 上真跑过** ⇒ ⇒ ⇒
-   `migrate_legacy_user_ids.py --dry-run` ⇒ **「没有遗留账号」** ⇒ ⇒ ⇒ ⇒
-   ⇒ **本条的前提（存在这样的遗留行）在开发库上已不成立**；
-③ ⇒ ⇒ ⇒ 而暴露面本来也**很小**（遗留行 ⇒ 物流面处处 404 ⇒ 他只碰得到
-   `/auth/me` 与 6 个 `/meta/*`）⇒ ⇒ ⇒ ⇒ 两条路径的判定**仍不一致**
-   （登录按 username · 每请求按 user_id）⇒ ⇒ ⇒ ⇒ 那条钉住的测试
-   （`test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer`）
-   ⇒ ⇒ ⇒ ⇒ **仍然有效**（它钉的是「机制」，不是「当前有没有这种行」）。
-
-⇒ ⇒ ⇒ **本条现在的真实含义** = 「若将来又出现遗留行 ⇒ 停用判定会不一致」
-⇒ ⇒ ⇒ ⇒ **触发条件**：迁移脚本在**别的库**上跑出遗留行 ⇒ ⇒ ⇒ ⇒ 那时再处置。
 ## TODO-146: AI 可选依赖（langchain / ollama / vllm）本批未加 —— 待网络与独立批次 🟡
 
 **现状**（2026-11-12 · P10-A 批末 · SPEC 偏离登记 **D19**）：
@@ -1890,10 +1867,11 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（220 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（221 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-145` | 遗留账号行上，登录路径与每请求路径的停用判定**相反** ✅ 已闭（2026-12-13 · **批 2**）· ① **对齐方式**：每请求路径（`is_account_disabled`）在「按 `user_id` **查不到行**」时**兜底按 `username` 查一次**（token 的 `sub` 就是用户名）⇒ ⇒ ⇒ **两条路径结论一致** ⇒ ⇒ ⇒ 遗留账号（`user_id` ≠ 派生值）的「停用」**也即刻生效**· ② **权威规则**：按 `user_id` **命中行** ⇒ 那行**权威** ⇒ **不再兜底**（兜底会用**另一个身份**的结论覆盖它 ⇒ 又一次分叉）· ③ **调用点补 `username`**：`current_actor`（`sub`）· `current_user`（`payload["sub"]`）· WS 投递复检（`_authenticate` 现在返回 `(user_id, username)` ⇒ 一路传到 `_account_disabled_now`）· ④ **双向回归**：`tests/services/test_user_status_service.py`（遗留停用行**都拒** · 遗留启用行**都放行** · 无行仍放行（mock 边界不变）· 按 `user_id` 命中时**不兜底** · 调用点**必须**传用户名）+ `tests/api/v1/test_user_disabled_guard.py`（端点级**双向**：登录 401 `USER_DISABLED` **且** 每请求 401 / 两者都放行）· ⑤ **代价**：按 `user_id` 查不到行时**多一次查询**（mock 用户**每请求**一次）· ⑥ ⚠️ **旧的那条「钉住现状」的用例**（`test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer`）已**删除**（它钉的是「**会相反**」⇒ 与本条对齐**互斥**） | 2026-12-13 |
 | `TODO-105` | `streams.source` 与 `streams.source_type` **长期是否合并** ✅ 已闭（2026-12-12 · **清理计划 §1.1**）⇒ ⇒ ⇒ 裁决 = **D3 · 不合并**（两列**语义正交**：`source` = **入口通道** 4 值 · `source_type` = **产出方式** 13 值 ⇒ 合并 = 破坏既有契约 + 值域爆炸）⇒ ⇒ ⇒ 但「**同一概念两份拼写**」（`MANUAL_ENTRY`↔`MANUAL` · `LAB_REPORT`↔`LAB`）⇒ ⇒ ⇒ **统一拼写**：`StreamSourceType` 的 3 个人工值改名 `MANUAL` / `LAB` ⇒ ⇒ ⇒ ⚠️ **作用域只有 3 处词表定义**（枚举 · `streams.source_type` · `stream_state_points.source_type`）⇒ **禁全局 grep 替换**（`checklist.source_type` 的 `LAB_REPORT` 是**另一套词表的合法值**）⇒ ⇒ ⇒ 迁移 `p10_017`（`DROP → UPDATE ×2 → ADD`）⇒ ⇒ ⇒ ⇒ **ADR-0054**（`docs/adr/0054-stream-source-vs-source-type-vocabulary.md` · accepted）⇒ ⇒ ⇒ ⇒ 守卫：`tests/alembic/test_p10_017_stream_source_vocab_rename.py`（顺序 + 枚举 ↔ CHECK **双向**）+ 真 PG 回填（PG 车道） | 2026-12-12 |
 | `TODO-106` | Excel 导入行的 `source_type` 仍是 `SIM_IMPORT` ⇒ **是否扩该词表** ✅ 已闭（2026-12-12 · **清理计划 §1.1**）⇒ ⇒ ⇒ 裁决 = **不扩**（扩 `source_type` = 破坏既有枚举与契约）⇒ ⇒ ⇒ 判别 Excel / PRO-II **按 `source` 分**（`source=EXCEL` ∧ `source_type=SIM_IMPORT` ⇒ 两列**不同是有意的**）⇒ ⇒ ⇒ 口径写进 **ADR-0054 决策 3**（配对表） | 2026-12-12 |
 | `TODO-107` | 10 个 `*_CALCULATED` 出口流在 `source` 的 4 值里无对应 ⇒ **是否加第 5 值 `CALCULATED`** ✅ 已闭（2026-12-12 · **清理计划 §1.1**）⇒ ⇒ ⇒ 裁决 = **不加**（`CALCULATED` 是**撒谎** —— 出口流的入口通道不是「计算出来的」）⇒ ⇒ ⇒ 出口流**继承其上游物流的 `source`**（不造第 5 值）⇒ ⇒ ⇒ 口径写进 **ADR-0054 决策 1 / 决策 3** ⇒ ⇒ ⇒ ⚠️ **本条本来就有测试钉住**（配对关系）⇒ 本次只是把口径**升格成 ADR** | 2026-12-12 |

@@ -60,8 +60,14 @@ def set_registry(reg: UserSubscriptionRegistry | None) -> None:
     _registry = reg
 
 
-async def _authenticate(token: str | None, authorization: str | None) -> uuid.UUID:
-    """复用 REST 侧的 JWT 解析，返回 user_id。失败抛 PcsError。
+async def _authenticate(
+    token: str | None, authorization: str | None
+) -> tuple[uuid.UUID, str]:
+    """复用 REST 侧的 JWT 解析，返回 `(user_id, username)`。失败抛 PcsError。
+
+    ⚠️ **返回 `username` 是为了「停用判定两条路径对齐」（TODO-145）**：
+    投递前复检要按 `username` **兜底**查（遗留行 `user_id` ≠ 派生值 ⇒
+    只按 `user_id` 查 ⇒ 查不到 ⇒ 放行 ⇒ ⇒ ⇒ 与登录路径**相反**）。
 
     ⚠️ **P9B-4 T0-B（TODO-132）**：这里**直接调用** `current_actor`（**不走
     `Depends`**）⇒ `current_actor` 改 async / 改签名后**不会自动适配**
@@ -77,7 +83,7 @@ async def _authenticate(token: str | None, authorization: str | None) -> uuid.UU
     factory = get_async_session_factory()
     async with factory() as session:
         actor = await current_actor(session, authorization)
-    return actor.user_id
+    return actor.user_id, actor.username
 
 
 @router.websocket("/ws/notifications")
@@ -110,7 +116,7 @@ async def notifications_ws(
     变更**（客户端会看到「连上了又断」）⇒ 属于设计裁决，不在本批顺手做。）
     """
     try:
-        user_id = await _authenticate(token, authorization)
+        user_id, username = await _authenticate(token, authorization)
     except PcsError as e:
         logger.warning("通知 WS 握手被拒（原因=%s）", e.code)
         await websocket.close(code=_WS_POLICY_VIOLATION, reason=e.code)
@@ -128,7 +134,7 @@ async def notifications_ws(
     await websocket.accept()
     registry = get_registry()
 
-    sink = _make_sink(websocket, user_id)
+    sink = _make_sink(websocket, user_id, username)
 
     await registry.add(user_id, sink)
     try:
@@ -144,18 +150,24 @@ async def notifications_ws(
             await registry.remove(user_id, sink)
 
 
-async def _account_disabled_now(user_id: uuid.UUID) -> bool:
+async def _account_disabled_now(
+    user_id: uuid.UUID, username: str | None = None
+) -> bool:
     """这个账号**此刻**是否被停用（WS 投递路径复检 · 评审 #6）。
 
     ⚠️ **无行 ⇒ False（放行）**（与 HTTP 侧同口径 · mock 登录不落库）。
+
+    ⚠️ **`username` 是「两条路径对齐」的兜底键**（TODO-145）：遗留行
+    （`user_id` ≠ 派生值）按 `user_id` 查不到 ⇒ ⇒ ⇒ 兜底按 `username` 查
+    ⇒ ⇒ ⇒ 与登录路径**同一结论**。
     """
     factory = get_async_session_factory()
     async with factory() as session:
-        return await is_account_disabled(session, user_id=user_id)
+        return await is_account_disabled(session, user_id=user_id, username=username)
 
 
 def _make_sink(
-    websocket: WebSocket, user_id: uuid.UUID
+    websocket: WebSocket, user_id: uuid.UUID, username: str | None = None
 ) -> Callable[[dict], Awaitable[None]]:
     """造这条连接的 sink —— **投递前复检账号状态**（评审 #6）。
 
@@ -177,7 +189,7 @@ def _make_sink(
 
     async def sink(message: dict) -> None:
         try:
-            disabled = await _account_disabled_now(user_id)
+            disabled = await _account_disabled_now(user_id, username)
         except Exception:  # noqa: BLE001 — 复检失败 ⇒ 不投递（见上文）
             logger.exception("通知 WS 投递前复检失败（user=%s）", user_id)
             return

@@ -188,7 +188,9 @@ async def current_user(
     except (ValueError, TypeError):
         # ⚠️ 与 `current_actor` 同口径：claim 坏了 ⇒ 回退派生值（**不**炸）
         user_id = uuid.uuid5(_UUID5_NAMESPACE_DNS, str(payload.get("sub", "")))
-    if await is_account_disabled(db, user_id=user_id):
+    if await is_account_disabled(
+        db, user_id=user_id, username=str(payload.get("sub", ""))
+    ):
         raise PcsError(
             code="USER_DISABLED",
             message=f"user account is disabled: {payload.get('sub', 'unknown')}",

@@ -267,3 +267,83 @@ async def test_endpoints_depending_on_current_actor_still_work(
 # ⚠️ 那条用例放在**既有文件** `tests/api/v1/test_ws_notifications.py`
 # （与 WS 相关的断言与 WS 用例放一起 ⇒ 漏改时容易看到）。
 # ---------------------------------------------------------------------------
+
+
+# ---------------------------------------------------------------------------
+# TODO-145：遗留账号行 ⇒ **登录路径**与**每请求路径**结论**必须一致**
+#
+# ⚠️ **对齐前**（本批之前）：遗留行（`user_id` ≠ 派生值）若是 `DISABLED`
+# ⇒ ⇒ ⇒ **登录被拒**（按 `username` 查得到）
+# ⇒ ⇒ ⇒ 但**在手 token 仍可用**（每请求按派生 `user_id` 查 ⇒ 无行 ⇒ 放行）
+# ⇒ ⇒ ⇒ ⇒ **两条路径相反** ⇒ ⇒ ⇒ 「停用」对遗留账号**形同虚设**。
+#
+# ✅ **对齐后**：每请求路径在「按 `user_id` 查不到行」时**兜底按 `username` 查**
+# ⇒ ⇒ ⇒ 两条路径**同一结论**。
+#
+# ⇒ 这里用「**一个端点 + 一次登录**」把**双向**都钉住：
+# 登录路径 = `issue_tokens`（401 `USER_DISABLED`）/ 每请求路径 = actor 层（401 `USER_DISABLED`）。
+# ---------------------------------------------------------------------------
+
+
+async def _mk_legacy_user(db: AsyncSession, username: str, status: str) -> User:
+    """造一行**遗留** `users`（`user_id` ≠ 派生值 ⇒ token 里的 id **查不到它**）。"""
+    user = User(
+        user_id=uuid.uuid4(),  # ⚠️ **不是**派生值 ⇒ 遗留行
+        username=username,
+        display_name=username,
+        roles=["DESIGNER"],
+        ad_groups=[],
+        status=status,
+    )
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    return user
+
+
+async def test_遗留停用行_登录与每请求都拒(strict_client, db_session):
+    """遗留行 `DISABLED` ⇒ **登录路径**与**每请求路径**都拒（双向一致）。"""
+    from app.core.errors import PcsError
+    from app.services.token_issuer import issue_tokens
+
+    username = "legacy-disabled-designer"
+    user = await _mk_legacy_user(db_session, username, "DISABLED")
+    assert user.user_id != _derived_user_id(username), "本用例必须是**遗留行**"
+
+    # ① 登录路径（按 username 查）⇒ 拒
+    with pytest.raises(PcsError) as exc:
+        await issue_tokens(
+            username=username,
+            role="DESIGNER",
+            persist_user=True,
+            session=db_session,
+        )
+    assert exc.value.code == "USER_DISABLED", exc.value.code
+
+    # ② 每请求路径（按派生 user_id ⇒ 无行 ⇒ 兜底按 username ⇒ 查到 ⇒ 拒）
+    r = await strict_client.get("/api/v1/notifications", headers=_headers(username))
+    assert r.status_code == 401, r.text
+    assert r.json()["code"] == "USER_DISABLED", r.text
+
+
+async def test_遗留启用行_登录与每请求都放行(strict_client, db_session):
+    """遗留行 `ACTIVE` ⇒ **两条路径都放行**（对齐不能变成「一律拒」）。"""
+    from app.services.token_issuer import issue_tokens
+
+    username = "legacy-active-designer"
+    user = await _mk_legacy_user(db_session, username, "ACTIVE")
+    assert user.user_id != _derived_user_id(username), "本用例必须是**遗留行**"
+
+    # ① 登录路径 ⇒ 放行（能签出 token）
+    pair = await issue_tokens(
+        username=username,
+        role="DESIGNER",
+        persist_user=True,
+        session=db_session,
+    )
+    assert pair.access_token
+
+    # ② 每请求路径 ⇒ 放行
+    r = await strict_client.get("/api/v1/notifications", headers=_headers(username))
+    assert r.status_code == 200, r.text
+
