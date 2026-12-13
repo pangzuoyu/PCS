@@ -52,6 +52,15 @@ COMPONENT_COL_NAME = "Component Name"
 COMPONENT_COL_MOLE = "Mole Fraction"
 COMPONENT_COL_MASS = "Mass Flow (kg/h)"
 
+#: **Sheet 1 白名单**（= 必填列 + 表压口径的**可选**压力列）⇒ ⇒ ⇒
+#: 不在白名单里的列 = **多余列**（TODO-244：显式点名，不静默丢）。
+SHEET1_KNOWN_COLS = frozenset(REQUIRED_STREAM_COLS) | {PRESSURE_COL_GAUGE}
+
+#: **Sheet 2 白名单**（= 组分表四列）。
+SHEET2_KNOWN_COLS = frozenset(
+    {COMPONENT_COL_STREAM, COMPONENT_COL_NAME, COMPONENT_COL_MOLE, COMPONENT_COL_MASS}
+)
+
 # Sheet 名（中文/英文 fallback）
 SHEET1_NAMES = ("物流列表", "Streams", "Stream List")
 SHEET2_NAMES = ("组分组成", "Components", "Compositions")
@@ -160,6 +169,24 @@ def _row_to_dict(header_row: tuple, data_row: tuple) -> dict[str, object]:
         if not h_norm:
             continue
         out[h_norm] = data_row[i] if i < len(data_row) else None
+    return out
+
+
+def _extra_columns(header_row: tuple, known: set[str]) -> list[str]:
+    """表里出现但**不在白名单**的列名（**按出现顺序** · 去重）。
+
+    ⚠️ **比较用归一后的名字**（`_canon_header`）⇒ ⇒ ⇒ 别名列
+    （`Temperature (°C)`）**不算**多余列 ⇒ ⇒ ⇒ 但**报告用表里原样**的名字
+    ⇒ ⇒ ⇒ 用户在自己的表里**认得出来**是哪一列。
+    """
+    out: list[str] = []
+    for h in header_row:
+        canon = _canon_header(h)
+        if not canon or canon in known:
+            continue
+        raw = _norm_header(h)
+        if raw not in out:
+            out.append(raw)
     return out
 
 
@@ -302,6 +329,12 @@ def parse_excel_file(
 
         # 1st pass：构造流（无 composition）
         result = ExcelParseResult(template_version=_read_template_version(wb))
+        # ⚠️ **多余列（TODO-244）**：显式**点名**，不许静默丢
+        extra1 = _extra_columns(header1, set(SHEET1_KNOWN_COLS))
+        if extra1:
+            result.warnings.append(
+                f"Sheet 1 有未识别的列（已忽略）: {', '.join(extra1)}"
+            )
         tag_to_stream: dict[str, ParsedStream] = {}
         for i, row in enumerate(rows1[1:], start=2):  # row 2 起
             if not any(c not in (None, "") for c in row):
@@ -317,6 +350,12 @@ def parse_excel_file(
         rows2 = list(ws2.iter_rows(values_only=True))
         comp_header = rows2[0] if rows2 else ()
         comp_header_norm = [_canon_header(h) for h in comp_header]
+        # ⚠️ **多余列（TODO-244）**：显式**点名**，不许静默丢
+        extra2 = _extra_columns(comp_header, set(SHEET2_KNOWN_COLS))
+        if extra2:
+            result.warnings.append(
+                f"Sheet 2 有未识别的列（已忽略）: {', '.join(extra2)}"
+            )
         try:
             idx_stream = comp_header_norm.index(COMPONENT_COL_STREAM)
             idx_name = comp_header_norm.index(COMPONENT_COL_NAME)
