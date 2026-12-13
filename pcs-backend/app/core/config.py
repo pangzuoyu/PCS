@@ -60,7 +60,13 @@ class Settings(BaseSettings):
     jwt_audience: str | None = None
     ldap_url: str = "ldap://localhost:389"
     ldap_base_dn: str = "DC=test,DC=local"
-    ldap_user_dn_template: str = "cn={username},CN=Users,DC=test,DC=local"
+    # ⚠️ **默认模板必须与仓里自带的目录一致**（2026-12-13 · TODO-236 实测）：
+    # `infra/ldap/seed.ldif` 建的是 OpenLDAP 结构 ⇒ 用户落在 **`ou=Users`**
+    # ⇒ ⇒ ⇒ 模板写 `CN=Users` ⇒ **bind 永远 invalidCredentials**
+    # ⇒ ⇒ ⇒ 「真登录路径」从来没人跑通过（mock 登录掩盖了它）。
+    # ⚠️ **生产 AD 部署必须显式配** `LDAP_USER_DN_TEMPLATE`（AD 的 Users 容器
+    #    才是 `CN=Users`）⇒ ⇒ ⇒ 这个默认值 = **仓内自带测试目录**的形状。
+    ldap_user_dn_template: str = "cn={username},ou=Users,dc=test,dc=local"
     ldap_group_role_map: str = (
         "DESIGNER_GROUP:DESIGNER,CHECKER_GROUP:CHECKER,REVIEWER_GROUP:REVIEWER,"
         "APPROVER_GROUP:APPROVER,ADMIN_GROUP:SYSTEM_ADMIN"

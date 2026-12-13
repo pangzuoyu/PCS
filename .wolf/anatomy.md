@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T08:59:15.319Z
-> Files: 1978 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T11:36:49.215Z
+> Files: 1979 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -11,10 +11,10 @@
 - `CLAUDE.md` — OpenWolf (~2944 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
-- `docker-compose.yml` — Docker Compose services (~4327 tok)
+- `docker-compose.yml` — Docker Compose services (~4527 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
-- `README.md` — Project documentation (~3212 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~38776 tok)
+- `README.md` — Project documentation (~3346 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~39561 tok)
 
 ## .claude/rules/
 
@@ -881,7 +881,7 @@
 
 ## infra/ldap/
 
-- `seed.ldif` (~328 tok)
+- `seed.ldif` (~452 tok)
 
 ## neqsim/
 
@@ -1700,7 +1700,7 @@
 - `ai_cidr.py` — AI 端点的**内网 CIDR 校验**（P10-A · Task T5）。 (~1260 tok)
 - `ai_errors.py` — AI 侧的异常类型（P10-A · Task T8）。 (~220 tok)
 - `ai_sanitizer.py` — AI 请求的**递归脱敏** + 规范化哈希（P10-A · Task T6）。 (~1485 tok)
-- `config.py` — 应用全局配置（pydantic-settings + 环境变量 + .env 兜底）。 (~3398 tok)
+- `config.py` — 应用全局配置（pydantic-settings + 环境变量 + .env 兜底）。 (~3496 tok)
 - `db_guard.py` — 目标库白名单守卫 —— E2E 车道 / 种子脚本（P10-B 评审 #8 · P1）。 (~1183 tok)
 - `enums.py` — 业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。 (~6703 tok)
 - `errors.py` — 统一 `PcsError` + 错误信封（**`core` 叶子层 · 零向上依赖**）。 (~4162 tok)
@@ -2083,7 +2083,7 @@
 - `test_edit_lock_api.py` — 编辑锁 API 测试 —— P9A-4 D1（ADR-0048 §①⑤ · SPEC §6.21）。 (~2367 tok)
 - `test_equip_list_access.py` — **设备台账的项目授权**（P10-C · T3 · 2026-11-19）。 (~2928 tok)
 - `test_equip_list_query_params.py` — `GET /api/v1/equipment-list` 的查询参数 —— **唯一真相是活端点**（TODO-281）。 (~840 tok)
-- `test_equip_list_status_vocab.py` — `GET /api/v1/equipment-list` 的 `equipment_status` **词表校验**（TODO-239②）。 (~1300 tok)
+- `test_equip_list_status_vocab.py` — `GET /api/v1/equipment-list` 的 `equipment_status` **词表校验**（TODO-239②）。 (~1414 tok)
 - `test_equip_list.py` — S1-4b EQUIP_LIST API 测试（in-memory SQLite + httpx async client）。 (~5943 tok)
 - `test_error_envelope_convergence.py` — 错误信封收敛（批 L · TODO-262）的棘轮。 (~2416 tok)
 - `test_execution_poll_contract.py` — b11：执行时序契约 —— `task_id` 必须能查到 `report_file_id`。 (~663 tok)
@@ -2221,6 +2221,7 @@
 - `test_e2e_deliverable_rev.py` — WF-PATH-02/03 + E2E-011/012：交付物 Rev 与代录客户批准（P10-B · T5）。 (~1850 tok)
 - `test_e2e_equipment_util.py` — E2E-007/008：设备表 · 能耗汇总（P10-B · T4）。 (~929 tok)
 - `test_e2e_global_session_isolation.py` — 进程级 session factory 的隔离 —— P10-B 评审 **#19** · P1。 (~1171 tok)
+- `test_e2e_ldap_login.py` — **真 LDAP** 登录路径 E2E（TODO-236）。 (~2088 tok)
 - `test_e2e_permission_matrix.py` — E2E-016 + AUTH-E2E-01~10 + WF-PATH-04：权限矩阵（P10-B · T6）。 (~2528 tok)
 - `test_e2e_pipe_class_lookup.py` — 种子管级「按 id 查不 500」（P10-F · 评审 #17）。 (~607 tok)
 - `test_e2e_project_config.py` — E2E-001：项目创建 → 输入清单（P10-B · T3）。 (~1056 tok)

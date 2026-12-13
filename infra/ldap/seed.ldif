@@ -6,26 +6,23 @@ dn: ou=Users,dc=test,dc=local
 objectClass: organizationalUnit
 ou: Users
 
-dn: cn=DESIGNER_GROUP,ou=Groups,dc=test,dc=local
-objectClass: groupOfNames
-cn: DESIGNER_GROUP
-member: cn=alice,ou=Users,dc=test,dc=local
-
-dn: cn=CHECKER_GROUP,ou=Groups,dc=test,dc=local
-objectClass: groupOfNames
-cn: CHECKER_GROUP
-member: cn=bob,ou=Users,dc=test,dc=local
-
-dn: cn=APPROVER_GROUP,ou=Groups,dc=test,dc=local
-objectClass: groupOfNames
-cn: APPROVER_GROUP
-member: cn=carol,ou=Users,dc=test,dc=local
-
-dn: cn=ADMIN_GROUP,ou=Groups,dc=test,dc=local
-objectClass: groupOfNames
-cn: ADMIN_GROUP
-member: cn=dan,ou=Users,dc=test,dc=local
-
+# ⚠️ **用户条目必须排在组条目之前**（2026-12-13 · TODO-236 实测）——
+#
+# `memberOf` 由 OpenLDAP 的 **memberof overlay** 维护：它在**组的 `member`
+# 属性变化**时，把 `memberOf` 写到被引用的用户条目上 ⇒ ⇒ ⇒
+# **被引用的用户当时必须已经存在** ⇒ ⇒ ⇒
+# 组先、用户后 ⇒ ⇒ ⇒ overlay 引用了一个不存在的 DN ⇒ ⇒ ⇒ **什么也不写**
+# ⇒ ⇒ ⇒ 用户条目上**没有 memberOf** ⇒ ⇒ ⇒ `resolve_role()` 拿到空组列表
+# ⇒ ⇒ ⇒ 落到 dev 兜底 `DESIGNER` ⇒ ⇒ ⇒ **所有用户都是 DESIGNER**
+# ⇒ ⇒ ⇒ 「组 ⇒ 角色」这条链在这个目录里**从来没生效过**。
+#
+# ⇒ ⇒ ⇒ 下面先灌 4 个用户，再灌 4 个组（组引用**已存在**的用户）
+# ⇒ ⇒ ⇒ overlay 才会把 memberOf 补上。
+#
+# ⚠️ **组用 `groupOfUniqueNames` + `uniqueMember`**（不是 `groupOfNames` + `member`）——
+# 容器里 memberof overlay 的**默认配置**就是它：
+#   olcMemberOfGroupOC: groupOfUniqueNames · olcMemberOfMemberAD: uniqueMember
+# ⇒ ⇒ ⇒ 用 `groupOfNames`/`member` ⇒ overlay **不管它** ⇒ ⇒ ⇒ memberOf 永远空。
 dn: cn=alice,ou=Users,dc=test,dc=local
 objectClass: inetOrgPerson
 cn: alice
@@ -53,3 +50,23 @@ cn: dan
 sn: Admin
 displayName: Dan Admin
 userPassword: dan_pw
+
+dn: cn=DESIGNER_GROUP,ou=Groups,dc=test,dc=local
+objectClass: groupOfUniqueNames
+cn: DESIGNER_GROUP
+uniqueMember: cn=alice,ou=Users,dc=test,dc=local
+
+dn: cn=CHECKER_GROUP,ou=Groups,dc=test,dc=local
+objectClass: groupOfUniqueNames
+cn: CHECKER_GROUP
+uniqueMember: cn=bob,ou=Users,dc=test,dc=local
+
+dn: cn=APPROVER_GROUP,ou=Groups,dc=test,dc=local
+objectClass: groupOfUniqueNames
+cn: APPROVER_GROUP
+uniqueMember: cn=carol,ou=Users,dc=test,dc=local
+
+dn: cn=ADMIN_GROUP,ou=Groups,dc=test,dc=local
+objectClass: groupOfUniqueNames
+cn: ADMIN_GROUP
+uniqueMember: cn=dan,ou=Users,dc=test,dc=local

@@ -9387,3 +9387,94 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
 
 ---
 
+## TODO-236: 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** 🟡
+
+**证据**（2026-12-06 · 第 74 轮 QA 清理批实测）：
+
+- `pcs-backend/scripts/serve_e2e_backend.sh` ⇒ ⇒ ⇒ **硬编码**
+  `export PCS_ENABLE_MOCK_LOGIN=true`（注释写明「真后端通道必须显式开」）
+  ⇒ ⇒ ⇒ 而 `app/api/v1/mock_auth.py` 的双闸是「非生产 **且** 显式开」
+  ⇒ ⇒ ⇒ ⇒ ⇒ 真后端 e2e 走的是 **`POST /auth/mock-login`**
+  ⇒ ⇒ ⇒ ⇒ ⇒ **不是** `POST /auth/login`（LDAP bind）；
+- ⇒ ⇒ ⇒ 而 `POST /auth/login` 在**非 mock 模式**下 ⇒ LDAP 未配置 ⇒ **503**
+  ⇒ ⇒ ⇒ ⇒ ⇒ 真后端通道**根本跑不通真实登录** ⇒ ⇒ ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ ⇒ ⇒ 这条路径**至今没有任何端到端用例**；
+- ⚠️ 前端 `LoginPage` **只有 mock 登录表单**（无 LDAP 密码输入框）⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ **真实登录的前端入口也还不存在**（⇒ ⇒ ⇒ 这一条是**功能缺口**，
+  不是测试缺口）。
+
+⚠️ **2026-12-11 复核 —— 三处过期**（**任务本身不变**）：
+
+1. **「LDAP 未配置 ⇒ 503」不成立** —— `app/api/v1/auth.py` 里**没有 503**：
+   LDAP bind 失败走 `:330` ⇒ **`PcsError(code="INVALID_CREDENTIALS", status=401)`**；
+   **503 只在 AD *同步* 那条路**（`app/services/ldap_client.py:146` `LDAP_BIND_FAILED` ·
+   `:167` · `:197` `LDAP_SEARCH_FAILED` · `app/api/v1/admin_users.py:130`
+   `LDAP_SYNC_NOT_CONFIGURED`）⇒ ⇒ ⇒ 登录与同步**是两条路**，别混。
+2. **`auth.py:108` 指的是别的东西** —— 今天该行是 `MeResponse.role`；
+   正文里说的「role claim 缺失 ⇒ 静默降级 DESIGNER」（bug-085 已修为 require role）
+   在 **refresh** 路径（`auth.py:372` · `:406-411` `INVALID_REFRESH`），
+   **不在登录路径** ⇒ ⇒ ⇒ 「登录时角色映射」的真正位置是
+   **`app/services/ldap_client.py::resolve_role`（`:204`）**
+   ⇒ 调用点 `auth.py:331` `role = resolve_role(user.groups)`。
+3. **「宿主 LDAP 未就位」已不成立** —— compose 里**已有可绑定的 openldap**：
+   `docker-compose.yml` 的 `openldap` 服务（`osixia/openldap:1.5.0` · `dc=test,dc=local`）
+   + 一次性 `openldap-seed` 容器（灌 `infra/ldap/seed.ldif`）
+   ⇒ ⇒ ⇒ 且那份 ldif **带组映射**（`DESIGNER_GROUP`→alice · `CHECKER_GROUP`→bob ·
+   `APPROVER_GROUP`→carol · `ADMIN_GROUP`→dan）⇒ ⇒ ⇒ ⇒ **「可 bind 的 LDAP」就在仓里**。
+
+⇒ ⇒ ⇒ ⇒ 本条的**阻塞点只剩「没人写那条 e2e」**（不是环境缺失）⇒ ⇒ ⇒
+⚠️ **不再属于 ⚪ 类（宿主未就位）** ⇒ ⇒ ⇒ 降级为普通的「测试缺口」。
+
+**建议**：① 先裁决「真实 LDAP 登录的前端入口什么时候做」（若做 ⇒ ⇒ ⇒
+本条随之闭合一部分）⇒ ⇒ ⇒ ② 在有 LDAP 的环境里补一条真后端 e2e
+（`POST /auth/login` 走 bind ⇒ ⇒ ⇒ 断言「角色从 LDAP 组映射来」
+⇒ ⇒ ⇒ ⇒ 这正是 `app/services/ldap_client.py::resolve_role`（`:204`）
+**真正该被验的地方** ⇒ ⇒ ⇒ ⇒ mock token **验不到它**）
+⇒ ⇒ ⇒ ⇒ 环境直接用 compose 的 `openldap` + `openldap-seed`（`dc=test,dc=local`）。
+
+⚠️ 本条**依赖一个能 bind 的 LDAP** ⇒ ⇒ ⇒ ⇒ 但它**在仓里**（compose 服务）
+⇒ ⇒ ⇒ ⇒ ⇒ 属「可立即做」而非 ⚪ 类（宿主未就位）⇒ ⇒ ⇒ 但**该登记**
+（不然会一直「以为测过了」）。
+
+### ✅ 已闭（2026-12-13 · 清理计划 §236）—— 真实 LDAP 登录路径**有了端到端覆盖**
+
+**交付**：`pcs-backend/tests/e2e_flows/test_e2e_ldap_login.py`（**11 例** · E2E 车道
+· `pytestmark = pytest.mark.e2e`）—— 真 LDAP bind ⇒ ⇒ ⇒ 组→角色映射 ⇒ ⇒ ⇒ 真 JWT 签发
+⇒ ⇒ ⇒ 惰性建 `users` 行 ⇒ ⇒ ⇒ 登录审计落库（成功 **与** 失败）⇒ ⇒ ⇒ **一段都不省**
+⇒ ⇒ ⇒ **不靠 mock 登录**（mock 通道**验不到**的那几段第一次被覆盖）。
+
+⚠️ **写下这些用例时暴露了 3 个真实缺陷**（此前被 mock 登录掩盖 ⇒ ⇒ ⇒ 那条链
+**从来没跑通过**）：
+
+1. **compose 的 `openldap-seed` 从来没灌过种** —— osixia 镜像的 ENTRYPOINT
+   (`/container/run/startup.sh`) 会把 compose 的 `command` 参数**当成服务名**解析
+   ⇒ ⇒ ⇒ 实测 `sleep: invalid option -- 'x'` ⇒ ⇒ ⇒ **种没灌**（而 `|| true` 把失败吞了）
+   ⇒ ⇒ ⇒ 修法：`entrypoint: ["/bin/sh", "-c"]` + 口令只走**环境变量**
+   （`$$LDAP_ADMIN_PASSWORD` ⇒ ⇒ ⇒ **不进命令行**）。
+2. **`ldap_user_dn_template` 默认值与仓内目录不一致** —— 默认
+   `cn={username},CN=Users,dc=test,dc=local` 而 `infra/ldap/seed.ldif` 建的容器是
+   **`ou=Users`** ⇒ ⇒ ⇒ bind **永远** `invalidCredentials`
+   ⇒ ⇒ ⇒ 修法：默认值 + `.env` / `.env.example` + 文档 + 测试里的 mock DN **四处一起**对齐
+   ⇒ ⇒ ⇒ ⚠️ 生产 AD 部署**必须显式配**（AD 的 Users 容器才是 `CN=Users`）。
+3. **「组 ⇒ 角色」这条链在这个目录里从来没生效过** —— memberof overlay 的**默认配置**是
+   `groupOfUniqueNames` + `uniqueMember`（而 seed 用的是 `groupOfNames` + `member`
+   ⇒ ⇒ ⇒ overlay **不管它**）⇒ ⇒ ⇒ `memberOf` 永远空 ⇒ ⇒ ⇒ `resolve_role()` 拿到空组
+   ⇒ ⇒ ⇒ **所有人都落到 DESIGNER 兜底**（实测 bob 拿到的就是 DESIGNER）
+   ⇒ ⇒ ⇒ 修法：seed 改 `groupOfUniqueNames` + `uniqueMember` + **用户条目排在组之前**
+   （overlay 只在**被引用的用户已存在**时才写 `memberOf`）。
+
+**证据**：E2E 车道 `PG_PYTEST_MARK="e2e and ldap" bash scripts/pytest_e2e.sh`
+⇒ ⇒ ⇒ **54 passed / 0 skipped**（含新增 11 例）⇒ ⇒ ⇒ 车道闸门③「有 skip ⇒ 判红」
+⇒ ⇒ ⇒ **0 skip** ⇒ ⇒ ⇒ 绿灯**携带信息**（LDAP 不可达 ⇒ **直接判红** ⇒ ⇒ ⇒
+**不用 skip 表达「环境没就位」** ⇒ ⇒ ⇒ 那正是本仓最恨的假绿形状）。
+另：默认车道鉴权子集 ⇒ **94 passed**。
+
+⚠️ **顺带修掉一个我自己引入的红灯**（TODO-141 棘轮）：`tests/api/v1/test_equip_list_status_vocab.py`
+用了 `client` fixture ⇒ ⇒ ⇒ 用 `client` 的文件数 **103 > 棘轮上限 102** ⇒ ⇒ ⇒ 守卫两条断言
+同时红 ⇒ ⇒ ⇒ 修法 = **迁到 `strict_client`**（**不是**加 `# client-ok:` 理由
+⇒ ⇒ ⇒ 那是「放宽口径」不是「收敛」）⇒ ⇒ ⇒ 迁完 **102** ⇒ ⇒ ⇒ 两条断言都绿。
+
+⚠️ **遗留（另登记）**：前端 `LoginPage` **仍只有 mock 登录表单**（无 LDAP 密码输入框）
+⇒ ⇒ ⇒ 真实登录的**前端入口**仍缺 ⇒ ⇒ ⇒ 本条闭的是**端到端覆盖**缺口，
+**功能缺口**归 `TODO-290`。
+

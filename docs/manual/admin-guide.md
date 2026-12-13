@@ -111,7 +111,7 @@ cd pcs-frontend && npm run dev
 |---|---|---|
 | `ldap_url` | `ldap://localhost:389` | |
 | `ldap_base_dn` | `DC=test,DC=local` | |
-| `ldap_user_dn_template` | `cn={username},CN=Users,DC=test,DC=local` | |
+| `ldap_user_dn_template` | `cn={username},ou=Users,dc=test,dc=local` | |
 | `ldap_group_role_map` | `DESIGNER_GROUP:DESIGNER,CHECKER_GROUP:CHECKER,REVIEWER_GROUP:REVIEWER,APPROVER_GROUP:APPROVER,ADMIN_GROUP:SYSTEM_ADMIN` | **组 ⇒ 角色** |
 | `ldap_bind_dn` / `ldap_bind_password` | 空 | **服务账号**（`authenticate()` 是以终端用户身份 bind ⇒ ⇒ ⇒ 枚举读不到别人的条目）⇒ ⇒ ⇒ 留空 = 未配置 ⇒ 同步端点 503 + cron 记 WARN 后 no-op |
 | `ldap_user_filter` | `(objectClass=person)` | AD 用 `(objectClass=user)` |

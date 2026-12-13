@@ -322,7 +322,9 @@ services:
     environment:
       LDAP_ORGANISATION: PCS Test
       LDAP_DOMAIN: test.local
-      LDAP_ADMIN_PASSWORD: admin
+      # ⚠️ 口令**走环境变量**（可被宿主 env 覆盖）⇒ ⇒ ⇒ 同一个值喂给
+      #    openldap-seed（它要拿它 bind）⇒ ⇒ ⇒ 两边不会对不上。
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:-admin}
     ports: ["389:389"]
     volumes:
       - ldap-seed:/container/service/slapd/assets/test
@@ -330,10 +332,22 @@ services:
     # 用一次性容器把 seed.ldif 灌入 openldap，完成后退出
     image: osixia/openldap:1.5.0
     depends_on: [openldap]
-    command: >
-      sh -c "sleep 5 &&
-             ldapadd -x -H ldap://openldap:389 -D 'cn=admin,dc=test,dc=local' -w admin
-             -f /test/seed.ldif || true"
+    # ⚠️ **必须覆盖 entrypoint**（2026-12-13 · TODO-236 实测）：osixia 的
+    # ENTRYPOINT 是 `/container/run/startup.sh` ⇒ ⇒ 它把 `command` 的**每个参数**
+    # 当成「要跑的服务名」⇒ ⇒ ⇒ 原来的 `command: sh -c "sleep 5 && ldapadd ..."`
+    # 被它解析成 `sleep -x -H ...` ⇒ ⇒ ⇒ **seed 从来没灌进去**（而且**静默**——
+    # `|| true` 把 ldapadd 的失败也吞了）⇒ ⇒ ⇒ 「目录是空的」这件事
+    # 只有真正 bind 一次才会暴露。
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      # ⚠️ `$$` = compose 的**转义** ⇒ 传给容器 shell 的是 `$LDAP_ADMIN_PASSWORD`
+      # ⇒ ⇒ ⇒ **口令只在环境变量里**（不在命令行 / 不落文件）。
+      - >-
+        sleep 3 &&
+        ldapadd -x -H ldap://openldap:389 -D "cn=admin,dc=test,dc=local"
+        -w "$$LDAP_ADMIN_PASSWORD" -f /test/seed.ldif || true
+    environment:
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:-admin}
     volumes:
       - ./infra/ldap:/test:ro
     restart: "no"

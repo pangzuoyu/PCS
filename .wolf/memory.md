@@ -6841,3 +6841,15 @@
 | 16:57 | Edited pcs-frontend/src/mocks/browser.ts | 1→4 lines | ~44 |
 | 16:59 | Edited pcs-frontend/tests/mocks/resultPosts.test.ts | 2→1 lines | ~14 |
 | 16:59 | Edited pcs-frontend/tests/mocks/resultPosts.test.ts | added optional chaining | ~228 |
+| 19:13 | Edited docker-compose.yml | expanded (+14 lines) | ~384 |
+| 19:13 | Created pcs-backend/tests/e2e_flows/test_e2e_ldap_login.py | — | ~2211 |
+| 19:14 | Edited pcs-backend/tests/e2e_flows/test_e2e_ldap_login.py | modified ldap_directory() | ~336 |
+| 19:21 | Edited pcs-backend/app/core/config.py | expanded (+6 lines) | ~119 |
+| 19:23 | Created infra/ldap/seed.ldif | — | ~452 |
+| 19:30 | Edited README.md | expanded (+14 lines) | ~202 |
+| 19:35 | Edited pcs-backend/tests/api/v1/test_equip_list_status_vocab.py | modified test_illegal_status_is_422() | ~42 |
+| 19:35 | Edited pcs-backend/tests/api/v1/test_equip_list_status_vocab.py | modified test_legal_status_is_200() | ~52 |
+| 19:35 | Edited pcs-backend/tests/api/v1/test_equip_list_status_vocab.py | modified test_status_filter_still_filters() | ~274 |
+| 19:35 | Edited pcs-backend/tests/api/v1/test_equip_list_status_vocab.py | expanded (+10 lines) | ~114 |
+| 19:36 | Edited TODOS.md | expanded (+61 lines) | ~789 |
+| 19:36 | Edited TODOS.md | 3→3 lines | ~65 |

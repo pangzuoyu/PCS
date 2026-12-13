@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-13T08:59:15.319Z",
-    "fileCount": 1978,
+    "lastScanned": "2026-12-13T11:36:49.215Z",
+    "fileCount": 1979,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ea6a6d3e7408fb872b38d996618c5551ac8b1427521b4703addfee9cde6dbecc",
-    "storeUpdatedAt": "2026-12-13T08:59:15.334Z",
-    "rootHash": "3d773affa5852277"
+    "renderedHash": "8b9a38e04e5a94657891764c3559cd69208e5744a239686a35729ad1454b10cb",
+    "storeUpdatedAt": "2026-12-13T11:36:49.238Z",
+    "rootHash": "1d48c488d789a836"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -787,11 +787,11 @@
     },
     "docker-compose.yml": {
       "description": "Docker Compose services",
-      "tokens": 4327,
-      "hash": "1b8f7beea7f35c39",
-      "size": 21427,
-      "mtimeMs": 1797077205161.6177,
-      "updatedAt": "2026-12-12T12:06:45.212Z",
+      "tokens": 4527,
+      "hash": "6b88b26d518bc413",
+      "size": 22468,
+      "mtimeMs": 1797160400340.7192,
+      "updatedAt": "2026-12-13T11:13:20.391Z",
       "source": "hook"
     },
     "docs/adr/0001-two-layer-signing-model.md": {
@@ -2041,13 +2041,12 @@
     },
     "infra/ldap/seed.ldif": {
       "description": "",
-      "tokens": 328,
-      "hash": "e4dfd21766326cad",
-      "size": 1227,
-      "mtimeMs": 1788181881529.5493,
-      "updatedAt": "2026-10-02T12:43:34.570Z",
-      "source": "scan",
-      "importance": 0.1842
+      "tokens": 452,
+      "hash": "c0f645dac995eaf4",
+      "size": 2073,
+      "mtimeMs": 1797161021383.6418,
+      "updatedAt": "2026-12-13T11:23:41.435Z",
+      "source": "hook"
     },
     "neqsim/.config/checkstyle_neqsim.xml": {
       "description": "Declares name",
@@ -12346,20 +12345,20 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 3212,
-      "hash": "d135b787edf90159",
-      "size": 19684,
-      "mtimeMs": 1797077416862.7627,
-      "updatedAt": "2026-12-12T12:10:16.911Z",
+      "tokens": 3346,
+      "hash": "52489a7db2803f45",
+      "size": 20464,
+      "mtimeMs": 1797161426707.8423,
+      "updatedAt": "2026-12-13T11:30:26.763Z",
       "source": "hook"
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 38776,
-      "hash": "43760cf7899139bd",
-      "size": 252944,
-      "mtimeMs": 1797151446915.952,
-      "updatedAt": "2026-12-13T08:44:06.970Z",
+      "tokens": 39561,
+      "hash": "6ce4a8388bb68d18",
+      "size": 257638,
+      "mtimeMs": 1797161809147.187,
+      "updatedAt": "2026-12-13T11:36:49.215Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -12451,46 +12450,46 @@
     },
     "pcs-backend/app/core/config.py": {
       "description": "应用全局配置（pydantic-settings + 环境变量 + .env 兜底）。",
-      "tokens": 3398,
-      "hash": "a25f343a466b9773",
-      "size": 17064,
-      "mtimeMs": 1796009051608.644,
-      "updatedAt": "2026-11-30T03:24:11.656Z",
+      "tokens": 3496,
+      "hash": "bb313a979c8e63da",
+      "size": 17621,
+      "mtimeMs": 1797160861029.0037,
+      "updatedAt": "2026-12-13T11:21:01.083Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Settings",
           "kind": "class",
           "startLine": 31,
-          "endLine": 169,
-          "tokens": 1676
+          "endLine": 175,
+          "tokens": 1774
         },
         {
           "name": "get_settings",
           "kind": "fn",
-          "startLine": 170,
-          "endLine": 272,
+          "startLine": 176,
+          "endLine": 278,
           "tokens": 1049
         },
         {
           "name": "assert_secret_key_configured",
           "kind": "fn",
-          "startLine": 273,
-          "endLine": 282,
+          "startLine": 279,
+          "endLine": 288,
           "tokens": 69
         },
         {
           "name": "parse_cors_origins",
           "kind": "fn",
-          "startLine": 283,
-          "endLine": 290,
+          "startLine": 289,
+          "endLine": 296,
           "tokens": 67
         },
         {
           "name": "validate_cors_for_production",
           "kind": "fn",
-          "startLine": 291,
-          "endLine": 318,
+          "startLine": 297,
+          "endLine": 324,
           "tokens": 246
         }
       ]
@@ -73813,54 +73812,54 @@
     },
     "pcs-backend/tests/api/v1/test_equip_list_status_vocab.py": {
       "description": "`GET /api/v1/equipment-list` 的 `equipment_status` **词表校验**（TODO-239②）。",
-      "tokens": 1300,
-      "hash": "d3a5a302a70906a9",
-      "size": 5756,
-      "mtimeMs": 1797149411193.8752,
-      "updatedAt": "2026-12-13T08:10:11.252Z",
+      "tokens": 1414,
+      "hash": "52ad33f9f981e772",
+      "size": 6406,
+      "mtimeMs": 1797161746396.4614,
+      "updatedAt": "2026-12-13T11:35:46.449Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_status_param_schema",
           "kind": "fn",
-          "startLine": 34,
-          "endLine": 61,
+          "startLine": 44,
+          "endLine": 71,
           "tokens": 271
         },
         {
           "name": "test_contract_exposes_status_enum",
           "kind": "fn",
-          "startLine": 62,
-          "endLine": 70,
+          "startLine": 72,
+          "endLine": 80,
           "tokens": 88
         },
         {
           "name": "test_contract_enum_matches_backend_enum",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 78,
+          "startLine": 81,
+          "endLine": 88,
           "tokens": 77
         },
         {
           "name": "test_illegal_status_is_422",
           "kind": "fn",
-          "startLine": 79,
-          "endLine": 92,
-          "tokens": 138
+          "startLine": 89,
+          "endLine": 102,
+          "tokens": 142
         },
         {
           "name": "test_legal_status_is_200",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 103,
-          "tokens": 118
+          "startLine": 103,
+          "endLine": 113,
+          "tokens": 122
         },
         {
           "name": "test_status_filter_still_filters",
           "kind": "fn",
-          "startLine": 104,
-          "endLine": 136,
-          "tokens": 335
+          "startLine": 114,
+          "endLine": 146,
+          "tokens": 341
         }
       ]
     },
@@ -74172,6 +74171,73 @@
           "startLine": 208,
           "endLine": 257,
           "tokens": 556
+        }
+      ]
+    },
+    "pcs-backend/tests/e2e_flows/test_e2e_ldap_login.py": {
+      "description": "**真 LDAP** 登录路径 E2E（TODO-236）。",
+      "tokens": 2088,
+      "hash": "d63608aeacbde441",
+      "size": 9043,
+      "mtimeMs": 1797160451660.8438,
+      "updatedAt": "2026-12-13T11:14:11.716Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_reset_rate_limits",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 82,
+          "tokens": 84
+        },
+        {
+          "name": "ldap_directory",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 116,
+          "tokens": 327
+        },
+        {
+          "name": "_login",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 126,
+          "tokens": 117
+        },
+        {
+          "name": "test_login_binds_ldap_and_maps_group_to_role",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 147,
+          "tokens": 237
+        },
+        {
+          "name": "test_issued_token_carries_role_and_works_on_me",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 175,
+          "tokens": 299
+        },
+        {
+          "name": "test_login_with_wrong_password_is_401",
+          "kind": "fn",
+          "startLine": 176,
+          "endLine": 183,
+          "tokens": 89
+        },
+        {
+          "name": "test_login_with_unknown_user_is_401",
+          "kind": "fn",
+          "startLine": 184,
+          "endLine": 196,
+          "tokens": 134
+        },
+        {
+          "name": "test_login_writes_success_and_failure_audit_rows",
+          "kind": "fn",
+          "startLine": 197,
+          "endLine": 219,
+          "tokens": 258
         }
       ]
     }
