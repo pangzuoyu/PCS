@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-13T08:20:38.847Z",
-    "fileCount": 1967,
+    "lastScanned": "2026-12-13T08:27:34.522Z",
+    "fileCount": 1968,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "e38e6057bf0b38aaed120c29a96b78477a64706af0fdcf046bcc1b744e958acd",
-    "storeUpdatedAt": "2026-12-13T08:20:38.862Z",
-    "rootHash": "7607f9ac6e826303"
+    "renderedHash": "0f4a2d618a77bf0477a2a542bf8c4f32247d791d282a1b37baf086aeae849e93",
+    "storeUpdatedAt": "2026-12-13T08:27:34.537Z",
+    "rootHash": "3042c8633057e3f9"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -73877,6 +73877,31 @@
           "startLine": 59,
           "endLine": 109,
           "tokens": 552
+        }
+      ]
+    },
+    "pcs-frontend/tests/api/stream_api_contract.test.ts": {
+      "description": "`streamApi` 的**手写轻量子集**收口（TODO-109）。",
+      "tokens": 1144,
+      "hash": "91c39238afab6e2b",
+      "size": 5002,
+      "mtimeMs": 1797150454469.3835,
+      "updatedAt": "2026-12-13T08:27:34.522Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "walk",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 66,
+          "tokens": 125
+        },
+        {
+          "name": "handwrittenApiResponseTypes",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 121,
+          "tokens": 572
         }
       ]
     }
