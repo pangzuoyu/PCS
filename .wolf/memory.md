@@ -6881,3 +6881,5 @@
 | 20:58 | Edited pcs-backend/tests/conftest.py | expanded (+6 lines) | ~148 |
 | 20:59 | Edited pcs-backend/tests/conftest.py | 3→7 lines | ~88 |
 | 21:00 | Edited pcs-backend/tests/api/v1/test_deliverable_issue.py | modified test_renders_doc_no_from_template_segments() | ~441 |
+| 00:36 | Created pcs-backend/tests/test_pyproject_optional_deps.py | — | ~711 |
+| 00:41 | Created docs/PCS-NOTE-镜像漏洞扫描-口径对账-2026-12-14.md | — | ~1217 |

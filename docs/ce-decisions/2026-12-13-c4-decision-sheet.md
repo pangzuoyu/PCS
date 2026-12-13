@@ -22,7 +22,7 @@
 | 6 | `224` | 备份只有**一条手动命令**；全仓无 cron/systemd/备份服务；RTO 实测 7 秒达标、**RPO 无界** | **A** 宿主 cron · **B** systemd timer · **C** compose 加 `backup` 服务（worker 镜像**没有 `pg_dump`**）· **D** WAL 归档 + 周期全量（按 SPEC `P10-OPEN-004`）· **E** 维持现状 | `docker-compose.yml` · `backup_restore_drill.py` · `RUNBOOK.md` · `deploy-prerequisites.md` ⓪ · Postgres 配置（D） | **备份存哪**（本机 / 异机 / 对象存储）· 有无**能跑 cron/systemd 的宿主** · 要不要 **PITR** · 保留份数/天数 |
 | 7 | `225` | compose 只有 **Prometheus + Grafana**，`prometheus.yml` **无 `alerting:` 段** ⇒ 告警只落面板；admin-api 关 ⇒ **静默路径也不存在** | **A** 装 Alertmanager（一次解决静默+升级）· **B** 只开 `--web.enable-admin-api`（能静默，但**仍无升级** + 暴露 TSDB 删除面）· **C** 维持现状（SPEC 第 6 条验收不达成）· **D** 装 Alertmanager 但先不配接收器 | `docker-compose.yml` · `deploy/prometheus/prometheus.yml` · 新 `alertmanager.yml` · `rules.test.yml` · `RUNBOOK.md` · 发布清单 | **告警外发通道**（SMTP/webhook/IM）与凭据（`P10-OPEN-003` 待确认）· **告警接收人角色**（`P10-OPEN-005` 待确认 · 与 `226` 耦合）· 是否有外部监控平台接管 |
 | 8 | `226` | 发布清单 §四「应急联系人」8 行模板**全空** | **A** 只填角色（名字后补）· **B** 全表填实名 · **C** ①②③⑤ 先填 + ④（备份/告警接收人）标注「待 `224`/`225` 落地」 | `docs/release-checklist.md` §四（**唯一落点**）· `production-readiness-F5-evidence.md` · 清单里的 ❌ 标记 | **真实姓名 + 联系方式**（**不许代填**）· 响应时限是否照模板（15/30/60 min）· **Go/No-Go 签字人** |
-| 9 | `287` | 镜像系统层残余 **6 条 HIGH/CRITICAL**（gzip / libtasn1-6 / libgcrypt20 · openssl×3）⇒ 其中 3 条**修复只在 trixie**；系统层**没有「=0」的闸** | **A** 换发行版到 trixie（改两个 Dockerfile + 重解 digest + 全量回归）· **B** 显式接受（**零代码**，登记在证据文档）· **C** 接受 + 定**定期重建节奏**（人工 · 仓内无 CI）· **D** 接受 + 换镜像变体（不换发行版） | `Dockerfile` · `Dockerfile.worker` · `scripts/check_base_image_pin.py`（期望 digest + 「同一 digest」判据）· `docker-compose.yml` · 证据文档 · `RUNBOOK.md` | **重建节奏** · 单人开发下**能否承担发行版升级的回归** · trixie 上依赖可用性（需实测） |
+| 9 | `287` | 镜像系统层残余 **6 条 HIGH/CRITICAL**（gzip / libtasn1-6 / libgcrypt20 · openssl×3）⇒ 其中 3 条**修复只在 trixie**；系统层**没有「=0」的闸** ⚠️ **2026-12-14 口径订正**：这「6 条」是 **OSV 口径** ⇒ ⇒ ⇒ **trivy 口径 = 71 条发现 / 25 个 CVE / 15 个包**（krb5 家族 56 条 OSV 一条都没有 ⇒ **OSV 不是全量口径**）⇒ ⇒ ⇒ **裁的时候请按 trivy 口径** | **A** 换发行版到 trixie（改两个 Dockerfile + 重解 digest + 全量回归）· **B** 显式接受（**零代码**，登记在证据文档）· **C** 接受 + 定**定期重建节奏**（人工 · 仓内无 CI）· **D** 接受 + 换镜像变体（不换发行版） | `Dockerfile` · `Dockerfile.worker` · `scripts/check_base_image_pin.py`（期望 digest + 「同一 digest」判据）· `docker-compose.yml` · 证据文档 · `RUNBOOK.md` | **重建节奏** · 单人开发下**能否承担发行版升级的回归** · trixie 上依赖可用性（需实测） |
 | 10 | `148` | 机制 **100% 已落地**（`core/ai_cidr.py` + 每次请求的 `_ai_egress_guard`）；`.env.example` 那行是 **RFC1918 示例值** | **A** 沿用示例值（= 私有网随便发）· **B** 填真实内网网段（IT 给）· **C** 填更窄的清单（只填 AI 服务所在网段） | `.env.example` · `deploy-prerequisites.md`「附 · AI 内网出口配置」· **每环境**部署 env | **真实内网网段**（IT 提供 · `P10-OPEN-010` 待确认）· AI 服务将部署在哪个网段 |
 | 11 | `026` | 13 个结果类里**只有 `CoolingTowerResult`** 有 `data_sheet_json` ⇒ **12 个**待做；SPEC 原清单是 **9 表**（⇒ 剩 8 表）⇒ **两个集合不是同一个** | **A** 按 SPEC 做完 8 表 · **B** 按仓内 12 类全做（**超 SPEC** ⇒ 需 SPEC 修订登记）· **C** 先只做「平铺字段」子集（不加 JSONB）· **D** 按模块开发顺带（⇒ 当前无排期 = 不落地） | `models/calc.py` · `alembic/versions/`（多次迁移）· `PCS-DICT-007-SUP-*`（JSON 结构来源）· 前端 `api.d.ts` · 裸字段基线 | **哪些模块现在就要用**（无查询需求 ⇒ 展开即无用债）· **平铺字段 vs JSONB**（可查询 vs 保结构）· 各模块 JSON 结构**是否已在 SUP 文档定义** |
 | 12 | `040` | 前端 232 行**手写 SVG**、无 reactflow/dagre/elkjs、校验是 **mock**（只查孤立点+重复 tag）⇒ 但**后端已有** `validate_topology` + 环路检测 + Hardy-Cross 求解器（只有 `POST /solve`，模型只有 input/output_json） | **A** 只做前端图形层（reactflow + dagre + 环路高亮）· **B** 图形层 + 拓扑持久化端点（前后端同批 · 需迁移）· **C** 先只对齐契约（定拓扑 JSON 形状 · 三容器落地）· **D** 维持现状 | `package.json` + 锁文件 · `PipeNetTopologyPage.tsx` · `types/pipeNet.ts` → `api.d.ts` · `api/v1/pipe_net.py` · `models/calc.py` · SPEC 两份 | **「完整版」含哪些**（图形编辑 / 持久化 / 求解器前端化）· **拓扑 JSON 的权威形状**（SPEC 三容器 vs 仓里两容器）· 是否有真实管网项目要用 |
@@ -94,6 +94,7 @@
 ### 9 · `287` —— 镜像系统层残余 6 条
 
 - **现状**：两个 Dockerfile **同 digest**（`uv:python3.12-bookworm-slim`）· 构建时装 apt 安全更新（**fail-closed**）⇒ 残余 6 条（**29 → 6**）· 其中 **gzip / libtasn1-6 / libgcrypt20 三条的修复只在 trixie**。
+- ⚠️ **口径订正（2026-12-14 · `TODO-223` 对账）**：上条「6 条」是 **OSV 口径** ⇒ ⇒ ⇒ **trivy 口径下系统层 HIGH/CRITICAL = 71 条发现 / 25 个 CVE / 15 个包**（`libkrb5-3` / `libkrb5support0` / `libk5crypto3` / `libgssapi-krb5-2` **共 56 条**在 OSV 的 Debian 数据里**一条都没有**）⇒ ⇒ ⇒ 对账全文：`docs/PCS-NOTE-镜像漏洞扫描-口径对账-2026-12-14.md` ⇒ ⇒ ⇒ **可修复性口径两工具一致**（6 条在 bookworm 都**无修复版本** ⇒ 修复版本是 `deb13u1` = trixie）⇒ ⇒ ⇒ **本条的取舍不变，只是数字变大了**。
 - **闸门事实**：系统层**不设「= 0」的闸**（脚本 docstring：会逼人做**假的承诺**）⇒ **「显式接受」这条路零代码改动**。
 - ⚠️ 钉法守卫 R1–R4：**每个 Dockerfile 必须钉 digest · 全部同一 digest · compose 引用的也要 · 每个 Dockerfile 都被 compose 用上** ⇒ 换发行版要同步改并保持一致。
 - ⚠️ 基础镜像来自 `ghcr.io/astral-sh/uv`（**不是** Debian 官方）⇒ 「换 trixie」= 找 `uv:python3.12-trixie-slim` 变体（**存在与否需实测**）。
@@ -145,6 +146,15 @@
 
 ---
 
+## 附二 · 清理计划 §146 / §223 暴露的两条（同属「要人裁」，**不在原 15 条内**）
+
+| # | 条目 | 要人裁什么（背景） | 可选项 | 影响面 | 需要你给的输入 |
+|---|---|---|---|---|---|
+| 17 | **vllm 与 numpy 的取舍**（§146 · 已登记为 `TODO-146` 的注释） | AI 可选依赖组 `[project.optional-dependencies].ai` 现在只有 `langchain` + `ollama`（**已落地**：锁文件只 +26 包 · base 84 包**逐字不动** ⇒ 默认环境零影响）⇒ ⇒ ⇒ **vllm 故意不在里面**：实测 `vllm>=0.8` 要求 `numpy<2.5`（vllm<0.20 ⇒ numpy<2.3；vllm≥0.20 ⇒ numba 0.65 ⇒ numpy<2.5）⇒ ⇒ ⇒ 而本仓锁定的 numpy 是 **2.5.2** ⇒ ⇒ ⇒ `uv pip compile` 报 **requirements are unsatisfiable** ⇒ ⇒ ⇒ 放进去 ⇒ uv 必须**把 numpy 降到 <2.5** ⇒ ⇒ ⇒ **默认环境被连带改** ⇒ ⇒ ⇒ 那正是「可选组不影响默认环境」要避免的事 | **A** vllm **另开一套锁 / 独立环境**（默认环境不动 · 但部署多一套）· **B** 降 numpy 到 <2.5（**动默认环境** ⇒ 需回归 CoolProp / numpy 依赖面）· **C** 暂不用 vllm（**维持现状** · 只用 ollama）· **D** vllm 进可选组但**锁里固定 numpy <2.5**（⇒ 默认组 numpy 仍 2.5.2 ⇒ 需 uv 的 fork 特性） | `pcs-backend/pyproject.toml`（`ai` 组）· `pcs-backend/uv.lock`（numpy 2.5.2 那一条 + 26 个新包）· 镜像体积与构建时长 · AI 服务的部署形态 | **将来是否真要 vllm**（GPU 设施有无 · 与 `P10-OPEN-001` 耦合）· **能否接受两套锁** · numpy 降级的影响面谁来回归 |
+| 18 | **镜像里 vendored Rust GUI 的 `Cargo.lock`**（§223 · `TODO-292`） | trivy 在 `pcs-backend:local` 里扫出 **9 条 Rust 漏洞**（**1 CRITICAL `zip` CVE-2026-115905** + **1 HIGH `zip` CVE-2026-115909** + 7 MEDIUM/LOW），来源是 `app/vendor/CoolProp/wrappers/GUI/src-tauri/Cargo.lock` ⇒ ⇒ ⇒ ⚠️ **不是运行面**（那是 vendored 的 CoolProp **GUI 包装器**（Rust/Tauri），本仓**不构建它**）⇒ ⇒ ⇒ 但字节**在镜像里** ⇒ ⇒ ⇒ ⚠️ **OSV 脚本看不见这一类**（它只扫 PyPI + Debian）⇒ ⇒ ⇒ ⇒ 「扫描已过」不能只看 OSV | **A** 构建镜像时**排除该目录**（瘦身 + 扫描面干净）· **B** 升级 vendored 里的 crate（**改 vendor 内容** ⇒ 与 ADR-0030「取消 vendoring」的方向相反）· **C** **显式接受**（登记风险 · 不是运行面）· **D** 把 GUI 目录从仓库里移走（最彻底 · 但动 vendor 布局） | `pcs-backend/Dockerfile` · `pcs-backend/Dockerfile.worker` · `app/vendor/CoolProp/wrappers/GUI/` · 镜像构建上下文与体积 · `scripts/scan_image_vulns.py` 的扫描范围说明 | **是否还有人用那个 GUI 包装器**（vendor 里带进来是历史原因）· **扫描闸门要不要把 Cargo 纳入**（纳入则要引入 Rust 生态的扫描口径） |
+
+---
+
 ## 裁决记录（**留空 ⇒ 等人填**）
 
 > 请在下面按 `#编号 → 你的裁决` 追加（可直接写「A」/「B」或一段话）。
@@ -168,3 +178,5 @@
 | 14 | `240` | | |
 | 15 | `286` | | |
 | 16 | 交付物代录角色闸（深审 #1） | | |
+| 17 | vllm 与 numpy 的取舍（§146） | | |
+| 18 | vendored Rust GUI 的 Cargo.lock（§223） | | |
