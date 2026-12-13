@@ -811,3 +811,61 @@ async def test_握手拒绝_停用用户_原因到得了客户端(monkeypatch, d
     code, reason = _close_reason_for(f"/api/v1/ws/notifications?token={token}")
     assert code == 1008
     assert reason == "USER_DISABLED", f"reason={reason!r}"
+
+
+# ==========================================================================
+# TODO-280 引入的窗口：**订阅先于握手** ⇒ `accept()` 之前**已经有 sink**
+# ==========================================================================
+
+
+@pytest.mark.asyncio
+async def test_握手期断开_不得泄漏sink(monkeypatch):
+    """⚠️ **订阅先于握手**（TODO-280）⇒ ⇒ ⇒ `accept()` 之前**已经有 sink**了
+    ⇒ ⇒ ⇒ 客户端在握手期断开 ⇒ ⇒ ⇒ `accept()` 抛 ⇒ ⇒ ⇒ **sink 连同
+    Redis 订阅一起泄漏** ⇒ ⇒ ⇒ 重连循环里每次尝试漏一个 ⇒ ⇒ ⇒
+    「Too many open connections」（与 `UserSubscriptionRegistry.add` 的
+    F-3 警告同一族）。
+
+    ⚠️ 这是**本批改动引入的窗口**：改之前是「`accept()` → 订阅」⇒
+    握手期断开时**还没有 sink** ⇒ 漏不掉。
+
+    ⇒ 处置：`accept()` **放进** `try/finally` ⇒ ⇒ ⇒ 无论它怎么抛，
+    `finally` 都会摘掉 sink。
+    """
+    from starlette.websockets import WebSocketDisconnect
+
+    from app.api.v1 import ws as ws_mod
+
+    class _FakeWS:
+        async def accept(self):
+            raise WebSocketDisconnect(code=1006)
+
+        async def receive_text(self):
+            raise AssertionError("握手就断了 ⇒ 不该进收包循环")
+
+        async def close(self, code=1000, reason=""):
+            pass
+
+    class _FakeRegistry:
+        def __init__(self):
+            self.added: list = []
+            self.removed: list = []
+
+        async def add(self, user_id, sink):
+            self.added.append((user_id, sink))
+
+        async def remove(self, user_id, sink):
+            self.removed.append((user_id, sink))
+
+    async def _fake_auth(token, authorization):
+        return uuid.uuid4(), "u-test"
+
+    registry = _FakeRegistry()
+    monkeypatch.setattr(ws_mod, "_authenticate", _fake_auth)
+    monkeypatch.setattr(ws_mod, "get_registry", lambda: registry)
+
+    await ws_mod.notifications_ws(websocket=_FakeWS(), token="t", authorization=None)
+
+    assert registry.added, "订阅先于握手 ⇒ sink 应该已经注册了"
+    assert registry.removed == registry.added, (
+        "握手期断开 ⇒ sink 没被摘掉 ⇒ ⇒ ⇒ sink 与 Redis 订阅一起泄漏")

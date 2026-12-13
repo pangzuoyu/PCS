@@ -187,8 +187,14 @@ async def notifications_ws(
         await _reject_handshake(websocket, "HANDSHAKE_FAILED")
         return
 
-    await websocket.accept()
     try:
+        # ⚠️ **`accept()` 必须在 `try` 里面**（2026-12-14 · 评审 MINOR）。
+        # 「订阅先于握手」（TODO-280）⇒ ⇒ ⇒ `accept()` 之前**已经有 sink**了
+        # ⇒ ⇒ ⇒ 客户端在握手期断开 ⇒ ⇒ ⇒ `accept()` 抛 ⇒ ⇒ ⇒ 若它在 `try`
+        # **外面** ⇒ ⇒ ⇒ `finally` 不会跑 ⇒ ⇒ ⇒ **sink 连同 Redis 订阅一起
+        # 泄漏** ⇒ ⇒ ⇒ 重连循环里每次尝试漏一个 ⇒ ⇒ ⇒ 「Too many open
+        # connections」（与 `UserSubscriptionRegistry.add` 的 F-3 同一族）。
+        await websocket.accept()
         while True:
             raw = await websocket.receive_text()
             await _handle_client_frame(websocket, raw)
