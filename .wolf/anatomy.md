@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T13:00:06.747Z
-> Files: 1983 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T16:41:15.965Z
+> Files: 1985 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -477,6 +477,7 @@
 - `P7-REV-01-04-mock-decisions.md` — P7-REV-01~04 — 启动前裁决清单 mock 决议 (~1290 tok)
 - `PCS-CALC-BLOCKER-2-RECALC-2026-10-01.md` — PCS BLOCKER-2 重算结果 — 示例加氢 XLS 独立计算 (~803 tok)
 - `PCS-NOTE-3.4-描述文本契约-2026-10-07.md` — §3.4 约束①② 的对比契约定义（2026-10-07） (~869 tok)
+- `PCS-NOTE-镜像漏洞扫描-口径对账-2026-12-14.md` — 镜像漏洞扫描 · 口径对账（trivy ↔ OSV） (~1141 tok)
 - `PCS-NOTE-批L-压力基准大气压与相态词表-2026-12-08.md` — NOTE —— 批 L：压力**基准大气压**接项目 BEDD · 错误信封**消息不再为空** · 相态**词表**列举 (~1497 tok)
 - `PCS-NOTE-BLOCKER-2-2026-10-01.md` — PCS BLOCKER-2 状态登记 — 示例加氢 XLS 提取 (~710 tok)
 - `PCS-NOTE-catalyst_loading-取消-2026-10-05.md` — catalyst_loading 功能取消 — 该表不建，此功能先不做 (2026-10-05) (~925 tok)
@@ -2014,6 +2015,7 @@
 - `test_lane_isolation.py` — **默认车道**的隔离性（P10-F · F2-T5 · 评审期间新发现）。 (~2089 tok)
 - `test_lineage_api.py` — Lineage API 端到端测试（Sprint 3）。 (~2363 tok)
 - `test_mock_auth.py` — Mock auth + 生产环境禁用契约 + **双闸**（T0-F · TODO-135）。 (~2399 tok)
+- `test_pyproject_optional_deps.py` — `pyproject.toml` 的 **AI 可选依赖组**（TODO-146 · 清理计划 §146）守卫。 (~711 tok)
 - `test_rbac_audit.py` — F-P3-001 checklist #5: RBAC 401/403 audit log + per-IP rate limit 测试. (~3449 tok)
 - `test_records.py` — Records API 端到端（Sprint 2）。 (~2260 tok)
 - `test_schema.py` — V3.1 Schema 层契约：表数量、关键约束、ADR-0023 复合键。 (~3548 tok)

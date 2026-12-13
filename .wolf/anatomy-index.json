@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-13T13:00:06.747Z",
-    "fileCount": 1983,
+    "lastScanned": "2026-12-13T16:41:15.965Z",
+    "fileCount": 1985,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "060c9c7f5b211b83479cd28ec59b98140c57cc5657765c2da56f6cf36c9618e4",
-    "storeUpdatedAt": "2026-12-13T13:00:06.762Z",
-    "rootHash": "a8c076b4a900d58a"
+    "renderedHash": "55f19515211fc242f6eb11c7342fa31c33f8270507da8a70e7dfd844033d6735",
+    "storeUpdatedAt": "2026-12-13T16:41:15.984Z",
+    "rootHash": "d125c9cd125d8d64"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -74405,6 +74405,68 @@
       "size": 25506,
       "mtimeMs": 1797165140655.6377,
       "updatedAt": "2026-12-13T12:32:20.726Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/test_pyproject_optional_deps.py": {
+      "description": "`pyproject.toml` 的 **AI 可选依赖组**（TODO-146 · 清理计划 §146）守卫。",
+      "tokens": 711,
+      "hash": "6c25b0129b63527c",
+      "size": 3188,
+      "mtimeMs": 1797179787811.8723,
+      "updatedAt": "2026-12-13T16:36:27.867Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_pyproject",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 33,
+          "tokens": 29
+        },
+        {
+          "name": "_lock",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 37,
+          "tokens": 25
+        },
+        {
+          "name": "test_ai_extra_group_holds_langchain_and_ollama",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 43,
+          "tokens": 71
+        },
+        {
+          "name": "test_vllm_is_not_in_any_optional_group",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 55,
+          "tokens": 115
+        },
+        {
+          "name": "test_ai_dependencies_are_not_in_the_default_dependency_list",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 63,
+          "tokens": 93
+        },
+        {
+          "name": "test_lock_records_ai_packages_as_optional",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 73,
+          "tokens": 146
+        }
+      ]
+    },
+    "docs/PCS-NOTE-镜像漏洞扫描-口径对账-2026-12-14.md": {
+      "description": "镜像漏洞扫描 · 口径对账（trivy ↔ OSV）",
+      "tokens": 1141,
+      "hash": "eb38bdc03a60e3a8",
+      "size": 6646,
+      "mtimeMs": 1797180075879.2026,
+      "updatedAt": "2026-12-13T16:41:15.965Z",
       "source": "hook"
     }
   }

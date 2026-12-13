@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 237 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 239 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（28 条）⇒ ⇒ **已关闭**的 237 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（28 条）⇒ ⇒ **已关闭**的 239 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -39,7 +39,6 @@
 | `TODO-284` | 🟡 | `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） |
 | `TODO-286` | 🟢 | RBAC 审计 / 限流现居 **api 层** ⇒ 将来 worker 侧要用 ⇒ 只能下沉 `services` |
 | `TODO-141` | 🟡 | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） |
-| `TODO-146` | 🟡 | AI 可选依赖（langchain / ollama / vllm）本批未加 —— 待网络与独立批次 |
 | `TODO-147` | 🟡 | pgvector 扩展与 `document_chunks.embedding_vector` 的维度（待裁决） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
 | `TODO-150` | 🟡 | AI 端点的权限模型待定（现在任何已认证用户都能调，但一律 501） |
@@ -47,8 +46,9 @@
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
 | `TODO-219` | 🟠 | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 |
 | `TODO-220` | 🟡 | 前端 `react-router` v6 → v7 的**破坏性升级**（**4 条 advisory · 含 1 条 high**）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** |
-| `TODO-287` | 🟠 | 镜像系统层**残余 6 条 HIGH/CRITICAL** + **定期重建节奏未定** ⇒ ⇒ ⇒ |
-| `TODO-223` | 🟢 | 镜像扫描目前用 **OSV 替代**（trivy **现已可跑** · 待做一次对账） |
+| `TODO-287` | 🟠 | 镜像系统层残余（⚠️ **口径已订正 · 2026-12-14**）+ **定期重建节奏未定** ⇒ ⇒ ⇒ |
+| `TODO-292` | 🟡 | 镜像里 **vendored Rust GUI 的 `Cargo.lock`**（9 条漏洞）⇒ OSV 口径看不见 |
+| `TODO-293` | 🟢 | 镜像里 **`pip` 自身 6 条 CVE**（MEDIUM 5 + LOW 1） |
 | `TODO-224` | 🔴 | **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** |
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
@@ -617,28 +617,6 @@ source: Mapped[str] = mapped_column(
   **把断言改掉**）⇒ ⇒ ⇒ ⇒ 本批只迁**形状一致**的（单主体 · 单项目）文件
   ⇒ ⇒ ⇒ 剩下的**逐个文件**处理。
 
-## TODO-146: AI 可选依赖（langchain / ollama / vllm）本批未加 —— 待网络与独立批次 🟡
-
-**现状**（2026-11-12 · P10-A 批末 · SPEC 偏离登记 **D19**）：
-
-SPEC §3.2.1(8) 要求在 `pyproject.toml` 加 `[project.optional-dependencies] ai`
-并让「默认环境不装这三个包」。**本批未加**，实测原因：
-
-- `uv lock` 解析的是**一份版本集** ⇒ 把 `vllm` 加进去会把**默认环境**的
-  `numpy` 一并升级（实测触发了 15.8MiB 的 numpy 重装）
-  ⇒ 与「optional 组不影响默认环境」的意图**相反**；
-- 且重装会在批中动到**全仓 5700+ 测试共用**的 venv ⇒ 风险与收益不成比例。
-
-**已回滚**（`pyproject.toml` / `uv.lock` 复原，`uv lock --check` 通过、
-`uv sync --frozen` 干净）。
-
-**替代方案（已生效）**：架构守卫改为**扫源码**（不依赖包是否安装）
-⇒ 目标（AI SDK 只能从唯一出口出去）照样达成。
-
-**何时做**：网络可用 + 单独一批；**先验 `numpy` 不被连带升级**。
-
----
-
 ## TODO-147: pgvector 扩展与 `document_chunks.embedding_vector` 的维度（待裁决） 🟡
 
 **现状**（2026-11-12 · P10-A · SPEC 偏离登记 **D3 / D6**）：
@@ -949,7 +927,7 @@ ARQ / 索引 / 文档 frontmatter …）⇒ ⇒ 不逐条开 TODO。
 
 ---
 
-## TODO-287: 镜像系统层**残余 6 条 HIGH/CRITICAL** + **定期重建节奏未定** ⇒ ⇒ ⇒ 🟠
+## TODO-287: 镜像系统层残余（⚠️ **口径已订正 · 2026-12-14**）+ **定期重建节奏未定** ⇒ ⇒ ⇒ 🟠
 
 **来源**：2026-12-12 · 批 A6（`TODO-221` 处置后的残余）
 
@@ -962,6 +940,14 @@ ARQ / 索引 / 文档 frontmatter …）⇒ ⇒ 不逐条开 TODO。
 | `libtasn1-6` 6.5.3-1+deb12u1 | 修复**只在 trixie** |
 | `libgcrypt20` 1.10.1-3 | 修复**只在 trixie** |
 | `openssl` ×3 | 3.0.22-1~deb12u2 已装 ⇒ 余下 3 条属别的 CVE 组合 |
+
+⚠️ **口径订正（2026-12-14 · `TODO-223` 对账后）**：上表是 **OSV 口径**（6 条）
+⇒ ⇒ ⇒ **trivy 口径下系统层 HIGH/CRITICAL = 71 条发现 / 25 个 CVE / 15 个包**
+（其中 krb5 家族 `libkrb5-3` / `libkrb5support0` / `libk5crypto3` / `libgssapi-krb5-2`
+**共 56 条**在 OSV 的 Debian 数据里**一条都没有** ⇒ ⇒ ⇒ **OSV 不是「全量」口径**）
+⇒ ⇒ ⇒ 对账全文：`docs/PCS-NOTE-镜像漏洞扫描-口径对账-2026-12-14.md`
+⇒ ⇒ ⇒ **本条的「交人」内容不变**（bookworm 内闭不了 ⇒ 换发行版 vs 显式接受），
+**但「残余 6 条」这个数字已被订正** ⇒ ⇒ ⇒ 交人时应按 **trivy 口径**看。
 
 **为什么还开着**：
 
@@ -976,60 +962,43 @@ ARQ / 索引 / 文档 frontmatter …）⇒ ⇒ 不逐条开 TODO。
 
 ---
 
-## TODO-223: 镜像扫描目前用 **OSV 替代**（trivy **现已可跑** · 待做一次对账）🟢
+## TODO-292: 镜像里 **vendored Rust GUI 的 `Cargo.lock`**（9 条漏洞）⇒ OSV 口径看不见 🟡
 
-**来源**：2026-12-01 · P10-F · F4-T3（工具选型的偏离）
+**来源**：2026-12-14 · 清理计划 §223（trivy ↔ OSV 对账）
 
-**现状**：F4-T3 计划写的是 `trivy` ⇒ ⇒ ⇒ **实测三条路全断**：
+**事实**：trivy 在 `pcs-backend:local` 里扫出 **9 条 Rust 漏洞**，全部来自
+`app/vendor/CoolProp/wrappers/GUI/src-tauri/Cargo.lock`：
 
-| 路径 | 结果 |
-|---|---|
-| `docker.io` 拉容器 | ❌ 不可达 |
-| GitHub release 的 tarball | ❌ HTTP/2 error 92 · 536 KB 处断流 |
-| `ghcr.io/aquasecurity/trivy` | ❌ 层拉不下来（两轮都静默退出 · 镜像不存在）|
+| 严重度 | 包 | 公告 |
+|---|---|---|
+| **CRITICAL** | `zip` | CVE-2026-115905（修复 9.0.5） |
+| **HIGH** | `zip` | CVE-2026-115909（修复 9.0.0） |
+| MEDIUM | `zip` / `cookie` / `glib` / `rustls` ×2 | CVE-2026-115906 · GHSA-… |
 
-⇒ ⇒ ⇒ ⇒ 改用 **OSV.dev**（`api.osv.dev` · 实测 200）⇒ ⇒ ⇒
-⇒ ⇒ ⇒ 落 `scripts/scan_image_vulns.py`（扫**镜像里真实装的包**）
-⇒ ⇒ ⇒ ⇒ 应用层 HIGH/CRITICAL **处置前 44 条 → 处置后 0 条**。
+⚠️ **不是运行面** —— 那是 **vendored 的 CoolProp GUI 包装器**（Rust/Tauri），
+**本仓不构建它** ⇒ ⇒ ⇒ 但它的字节**在镜像里** ⇒ ⇒ ⇒ 只影响「镜像里有什么」，
+不影响「跑起来会怎样」。
 
-⚠️ **OSV 版替代不了 trivy 的**：没有**镜像层 diff**（只看最终文件系统）·
-没有 **reachability** 分析 · 没有 **SBOM / 签名** · 系统层的档位是**自己算**的
-⇒ ⇒ ⇒ ⇒ 所以它给的是**可复跑**的答案 ⇒ ⇒ ⇒ ⇒ 不是 trivy 的等价物。
+**为什么还开着**：处置方向是**镜像瘦身**（构建时排除该目录）或**显式接受**
+⇒ ⇒ ⇒ 属**取舍** ⇒ ⇒ ⇒ 交人。
 
-⚠️ **2026-12-11 复核 —— 「三条路全断」的前提**已翻案**（第 3 条路现在通）**：
-- **镜像已在本地** ⇒ ⇒ ⇒ `docker images` 实测有
-  **`ghcr.io/aquasecurity/trivy:0.76.2`（264 MB）**
-  ⇒ ⇒ ⇒ ⇒ **「`ghcr.io` 层拉不下来 · 镜像不存在」不再成立**
-  ⇒ ⇒ ⇒ ⇒ ⇒ **trivy 现在就能跑**（不必等网络）。
-- ⚠️ **但漏洞库还是空的** ⇒ ⇒ ⇒ `~/.cache/trivy` **不存在**
-  ⇒ ⇒ ⇒ ⇒ ⇒ **首次跑仍要联网拉库**（那一步还可能断）
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本条现在真正可做**（不是「工具可达时」才做）
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **但仍建议独立批做**（拉库慢 + 别污染本批车道）。
-- ⇒ ⇒ ⇒ ⇒ **「现在就能做」** ⇒ ⇒ ⇒ ⇒ ⚠️ **订正（2026-12-12 · 批 A6）**：
-  `TODO-221` 的镜像重建**已落地**（`pcs-backend:local` / `pcs-backend:worker` 都已重建）
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 对账对象**已就位** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本条现在更该做了**。
+⚠️ **对账意义**：这 9 条 **OSV 脚本根本看不见**（它只扫 PyPI + Debian）
+⇒ ⇒ ⇒ **OSV 不是「全量」口径** ⇒ ⇒ ⇒ 任何「扫描已过」的断言都不能只看 OSV。
 
-**要做的**（**现在就能做** —— 原触发条件「trivy 拿得到时」已满足）：
+---
 
-1. 跑一次 `trivy image --format json pcs-backend:local`
-   （⚠️ **首次会拉漏洞库** ⇒ ⇒ ⇒ 建议 `docker run --rm -v ~/.cache/trivy:/root/.cache/trivy …`
-   ⇒ ⇒ ⇒ **把库缓存挂出来** ⇒ ⇒ ⇒ 否则每次都重拉）
-2. 与 `scripts/scan_image_vulns.py` 的应用层结果**对账**
-   ⇒ ⇒ ⇒ 对不上 ⇒ ⇒ ⇒ **以 trivy 为准**并查为什么
-3. 若 trivy 能**常态化**跑 ⇒ ⇒ ⇒ 那就把 trivy 设为**主**、OSV 版降为**兜底**
-   （trivy 有漏洞库缓存 ⇒ 断网时也能跑 ⇒ 而 OSV 版**必须联网**）。
+## TODO-293: 镜像里 **`pip` 自身 6 条 CVE**（MEDIUM 5 + LOW 1）🟢
 
-**归属**：**现在可做**（⚠️ 镜像重建已于 **2026-12-12 · 批 A6** 落地 ⇒ 对账对象已就位）
+**来源**：2026-12-14 · 清理计划 §223（trivy ↔ OSV 对账）
 
-**本批登记（2026-12-12 · 批 A2）**：**不夹带本批** ⇒ ⇒ ⇒ 理由两条：
-① **首次跑要联网拉漏洞库**（`~/.cache/trivy` 不存在 ⇒ 拉库慢且可能断）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **别拖慢本批车道**；
-② 要 **docker**（`docker run --rm -v ~/.cache/trivy:…`）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **与 `TODO-221`（镜像重建）同批最划算**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **留到那一轮**。
-⇒ ⇒ ⇒ ⚠️ **订正（2026-12-12 · 批 A6）**：那一轮**已经过去了** ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ **镜像重建已落地**（`pcs-backend:local` / `pcs-backend:worker`）⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本条现在没有「搭车」的借口了** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 独立批做。
+**事实**：trivy 的 `python-pkg` 结果只有 **6 条**，全部是 **`pip` 自己**的公告
+（CVE-2025-8869 / CVE-2026-13346 / CVE-2026-3219 / CVE-2026-6357 / CVE-2026-8643 /
+CVE-2026-1703），修复版本都要求 **pip ≥ 26.x** ⇒ ⇒ ⇒ 而镜像里装的是旧 pip。
+
+⚠️ **应用层 HIGH/CRITICAL = 0** ⇒ ⇒ ⇒ 这一条**不构成风险**，
+只是「镜像里有个该升的工具」⇒ ⇒ ⇒ 处置：**构建时装新版 pip**（或在构建层 `pip install -U pip`）。
+
+**归属**：纯机械（镜像构建层）⇒ ⇒ ⇒ 可在任意批落地。
 
 ---
 
@@ -1256,7 +1225,7 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（237 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（239 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1500,3 +1469,5 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 | `TODO-098` | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 ✅ 已闭（2026-12-13 · 清理计划 §098）⇒ ⇒ ⇒ ① **前端**：`pcs-frontend/src/mocks/handlers.ts` **1926 → 100 行**（纯聚合：re-export + 数组 concat）· 新增 `src/mocks/fixtures.ts`（553 行 · 跨域 fixture/工具/`isAuthed`）+ 11 个域文件（`auth` 41 · `streams` 182 · `config` 209 · `notifications` 27 · `assetVersions` 16 · `calc` 235 · `util` 54 · `audit` 109 · `resultRecords` 210 · `deliverables` 85 · `contract` 301）⇒ ⇒ ⇒ **全部 < 800 行** ⇒ ⇒ ⇒ ⚠️ **原前提是错的**：「MSW 注册顺序无关 ⇒ 拆分安全」—— **MSW 是「先匹配先赢」⇒ 注册顺序就是语义** ⇒ ⇒ ⇒ 拆分必须**逐字保住顺序** ⇒ ⇒ ⇒ 做法 = 各域文件按**原文件里的先后次序**导出 handler 数组 · 聚合文件按同序 concat ⇒ ⇒ ⇒ **独立复核**：旧 **78** 条 (method, path) 多重集 == 新 **78** 条（`missing: []` / `extra: []` / `identical: True`）· 守卫 `tests/mocks/handlers.test.ts` 的源码扫描**从「只扫 handlers.ts」扩到「递归扫整个 `src/mocks/` 树」**（去注释后匹配 `buildStreamDetail`/`StreamDetailPayload`）+ **负控制用例**（临时造违规文件 ⇒ 必须被抓到）⇒ ⇒ ⇒ 基线 **1295 → 1296** · ② **后端**：`app/services/deliverable_service.py` **1864 → 279 行**（保留 docstring · `_TOKEN_SHAPE` · `_utcnow` · `_read_credential` · 3 个 dataclass · 2 个 stmt builder · `DeliverableService` **组合声明**）+ 新目录 `app/services/deliverable/`（`__init__` 1 · `query` 334 · `issue` 478 · `numbering` 205 · `sign` 503 · `proxy` 305）⇒ ⇒ ⇒ 棘轮白名单**只改路径、不改限定名**（各 mixin 类名仍叫 `DeliverableService`）⇒ ⇒ ⇒ **行为零变化** · 验证：`pytest tests/architecture/ -q` → **182 passed** · `pytest tests/ -q -k deliverable` → **197 passed / 14 skipped** · commit：前端 `b364620e` · 后端 `54ff5a8f` | 2026-12-13 |
 | `TODO-100` | 下一轮 review **必须**覆盖的未深审部分（复审追问 2） ✅ 已闭（2026-12-13 · 清理计划 §100）⇒ ⇒ ⇒ ① **本批实际排了一次深审**（`docs/ce-code-review/2026-12-13-todo100-deep-review/report.md` · 4 个文件逐行读 · live OpenAPI 对词表 · 4 次变异自证）⇒ ⇒ ⇒ **14 条 finding**（3 HIGH · 9 MEDIUM · 2 LOW）⇒ ⇒ ⇒ ② **HIGH-2**（写端点的守卫盲区：`test_deliverable_issue.py` 用默认 `client` ⇒ 项目守卫被 mock 成永远 True ⇒ 删掉 `_authorize` 全绿）**已修** ⇒ 新增 `strict_client` 的跨项目 404 + 逐字同形 + 正向对照 ⇒ 台账加 `/deliverables/{deliverable_id}/issue`（下限 23 → 24）⇒ ⇒ ⇒ ③ **HIGH-3**（签发响应丢词表：`sign_status`/`version_purpose` 是裸 `str`）**已修** ⇒ 改成 `DeliverableSignStatus` / `VersionPurpose`（13 值）⇒ 契约自带词表 + 补 `PENDING` 值断言 ⇒ ⇒ ⇒ ④ **MEDIUM #4 / #5 顺手修了**（snapshot 的 `sign_status` 补取值断言 · `doc_no` 首段断言从**恒真**改成 `startswith(f"{project_no}-")`）⇒ ⇒ ⇒ ⑤ **HIGH-1**（代录角色闸与 ADR-0007 冲突 ⇒ CUSTOMER 步骤无路可走）⇒ **交人**（C4 裁决单第 16 项 · 未代填）⇒ ⇒ ⇒ ⑥ 其余 **7 条 MEDIUM + 2 条 LOW** 登记为 `TODO-291` ⇒ ⇒ ⇒ ⑦ 变异自证 **4 次**（A 响应侧退回裸 str ⇒ 2 failed · B 运行时把 `_authorize` 置空 ⇒ 2 failed · C 签发响应写死 `APPROVED` ⇒ 2 failed · D `project_no` 渲染成空串 ⇒ 1 failed）**全部已还原** · commit `cf0e3e32` | 2026-12-13 |
 | `TODO-282` | `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** ✅ 已闭（2026-12-13 · 清理计划 §100/282）⇒ ⇒ ⇒ **新锚点 = 深审报告本身**（`docs/ce-code-review/2026-12-13-todo100-deep-review/report.md`）⇒ ⇒ ⇒ ⇒ 锚点不再是「待办」，而是**已发生的审查记录**⇒ ⇒ ⇒ ⇒ 未审到的部分（报告「未覆盖 / 未审到的部分」8 项）⇒ ⇒ ⇒ 已如实登记在该报告里 ⇒ ⇒ ⇒ ⇒ 随 `TODO-100` 一并闭合（同一 commit `cf0e3e32`） | 2026-12-13 |
+| `TODO-146` | AI 可选依赖（langchain / ollama / vllm）本批未加 —— 待网络与独立批次 ✅ 已闭（2026-12-14 · 清理计划 §146）⇒ ⇒ ⇒ **AI 依赖进 `[project.optional-dependencies].ai`**（`langchain>=0.3` + `ollama>=0.4`）⇒ ⇒ ⇒ ⚠️ **vllm 故意不在这个组里**（实测 `vllm>=0.8` 要求 `numpy<2.5` ⇒ ⇒ ⇒ 而本仓锁 numpy 2.5.2 ⇒ ⇒ ⇒ `uv pip compile` 报 *requirements are unsatisfiable* ⇒ ⇒ ⇒ 放进来 ⇒ uv 必须降 numpy ⇒ ⇒ ⇒ **默认环境被连带改** ⇒ ⇒ ⇒ 那正是「可选组不影响默认环境」要避免的事）⇒ ⇒ ⇒ 锁文件**只新增 26 个包**（base 84 个包**逐字不动** · **0 处版本变化**）⇒ ⇒ ⇒ ⚠️ 镜像源不可达 ⇒ 走 aliyun 镜像解析 ⇒ 镜像的 simple index **不带 `size`/`upload-time`** ⇒ ⇒ ⇒ 用「官方 PyPI JSON API 补元数据 + 只搬动新增包块」的方式保住 base 包的元数据逐字不动 ⇒ ⇒ ⇒ 判定 = `uv lock --check` 与 uv 自己的输出**仅差 registry URL 与空行**（结构等价）⇒ ⇒ ⇒ 验证：`uv sync`（默认组）**只重装本地 editable 包** ⇒ 默认环境零变化；`uv sync --extra ai --dry-run` ⇒ **+26 包 · 0 卸载**；`langchain`/`ollama` 在默认环境下**不可 import** ⇒ ⇒ ⇒ **新守卫** `tests/test_pyproject_optional_deps.py`（4 例：`ai` 组恰是两项 · `vllm` 不在任何可选组 · 默认依赖里没有 AI 包 · 锁里它们挂在 `optional-dependencies`）⇒ ⇒ ⇒ **变异自证 2 次**（删 `langchain` ⇒ 1 failed；加 `vllm` ⇒ 2 failed）⇒ ⇒ ⇒ commit `8029d0be` | 2026-12-14 |
+| `TODO-223` | 镜像扫描目前用 **OSV 替代**（trivy **现已可跑** · 待做一次对账） ✅ 已闭（2026-12-14 · 清理计划 §223）⇒ ⇒ ⇒ **对账已做**（`docs/PCS-NOTE-镜像漏洞扫描-口径对账-2026-12-14.md`）⇒ ⇒ ⇒ trivy 0.76.2 扫两个镜像（`docker save` + `--input` ⇒ docker.sock 挂载被权限分类器拒）⇒ ⇒ ⇒ 系统层 **343** 条（local 与 worker **逐字相同** ⇒ 同一基础镜像层）· 应用层 python **6** 条（全是 `pip` 自己 ⇒ 登记 `TODO-293`）· cargo **9** 条（**只在 local** ⇒ worker 不烤应用层 ⇒ 登记 `TODO-292`）⇒ ⇒ ⇒ OSV 口径：PyPI **0** 条 HIGH/CRITICAL · Debian **29** 条（其中 HIGH/CRITICAL 6）⇒ ⇒ ⇒ **三处差异全部归因**：① **覆盖面**（OSV 的 Debian 数据集小 ⇒ krb5 家族 56 条 OSV 一条都没有）② **严重度来源**（OSV 的 Debian 公告无 `database_specific.severity` ⇒ 本仓脚本**自算** CVSS v3.1 base 分；trivy 用 Debian/NVD 档位 ⇒ 归一化 CVE 号后 6 条**全是同 6 个 CVE**、**5/6 档位分歧**）③ **扫描范围**（OSV 只扫 PyPI + Debian ⇒ **看不见 Cargo**）⇒ ⇒ ⇒ **断言**：**应用层 HIGH/CRITICAL = 0 由两个工具互证**（可下断言）· **系统层以 trivy 口径为超集**（71 条发现 / 25 个 CVE / 15 个包）⇒ ⇒ ⇒ ⚠️ **`TODO-287` 的「残余 6 条」是 OSV 口径 ⇒ 已订正**（否则是假绿：只覆盖 OSV 一半覆盖面）⇒ ⇒ ⇒ **可修复性口径两工具一致**（6 条在 bookworm 都无修复版 ⇒ 修复版本是 `deb13u1` = trixie ⇒ `TODO-287` 的结论不变） | 2026-12-14 |
