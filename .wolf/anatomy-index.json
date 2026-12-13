@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-13T01:49:32.847Z",
-    "fileCount": 1949,
+    "lastScanned": "2026-12-13T04:28:06.763Z",
+    "fileCount": 1959,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ecd9c3c7a42e7e21554e58ba1f2592c054187f82b98ffecdc47cac192d39873c",
-    "storeUpdatedAt": "2026-12-13T01:49:32.862Z",
-    "rootHash": "20653189c3670a18"
+    "renderedHash": "7f9f79b8eb7853a7803adf66c9e06cb1d39190974424ca7aab4169eb4590c511",
+    "storeUpdatedAt": "2026-12-13T04:28:06.782Z",
+    "rootHash": "04e2b8142fefddf6"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 41224,
-      "hash": "5d7d96eda7682543",
-      "size": 269333,
-      "mtimeMs": 1797126572793.1807,
-      "updatedAt": "2026-12-13T01:49:32.847Z",
+      "tokens": 41100,
+      "hash": "a757c45057690dce",
+      "size": 268339,
+      "mtimeMs": 1797131150702.6143,
+      "updatedAt": "2026-12-13T03:05:50.761Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -12989,54 +12989,54 @@
     },
     "pcs-backend/app/models/project.py": {
       "description": "项目/工作区/成员 ORM 模型（核心租户隔离维度）。",
-      "tokens": 9194,
-      "hash": "508b22b109bdaf3d",
-      "size": 37336,
-      "mtimeMs": 1797083182982.47,
-      "updatedAt": "2026-12-12T13:46:23.039Z",
+      "tokens": 9394,
+      "hash": "249aee41ee15a3db",
+      "size": 38294,
+      "mtimeMs": 1797132707958.8809,
+      "updatedAt": "2026-12-13T03:31:48.012Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Project",
           "kind": "class",
-          "startLine": 41,
-          "endLine": 162,
+          "startLine": 42,
+          "endLine": 163,
           "tokens": 1619
         },
         {
           "name": "Workspace",
           "kind": "class",
-          "startLine": 163,
-          "endLine": 198,
+          "startLine": 164,
+          "endLine": 199,
           "tokens": 386
         },
         {
           "name": "User",
           "kind": "class",
-          "startLine": 199,
-          "endLine": 233,
+          "startLine": 200,
+          "endLine": 234,
           "tokens": 372
         },
         {
           "name": "UserProject",
           "kind": "class",
-          "startLine": 234,
-          "endLine": 294,
+          "startLine": 235,
+          "endLine": 295,
           "tokens": 645
         },
         {
           "name": "Stream",
           "kind": "class",
-          "startLine": 295,
-          "endLine": 704,
+          "startLine": 296,
+          "endLine": 705,
           "tokens": 5186
         },
         {
           "name": "StreamStatePoint",
           "kind": "class",
-          "startLine": 705,
-          "endLine": 770,
-          "tokens": 776
+          "startLine": 706,
+          "endLine": 786,
+          "tokens": 970
         }
       ]
     },
@@ -28712,11 +28712,11 @@
     },
     "pcs-backend/tests/alembic/test_p8_011_streams_vocab.py": {
       "description": "`streams` 词表 CHECK 的迁移（p8_011）的结构自检。",
-      "tokens": 2577,
-      "hash": "47e8417edc6d3162",
-      "size": 11833,
-      "mtimeMs": 1797125873104.7961,
-      "updatedAt": "2026-12-13T01:37:53.204Z",
+      "tokens": 2876,
+      "hash": "f75feecc8401e0eb",
+      "size": 13426,
+      "mtimeMs": 1797127421150.0337,
+      "updatedAt": "2026-12-13T02:03:41.198Z",
       "source": "hook",
       "symbols": [
         {
@@ -28727,45 +28727,59 @@
           "tokens": 54
         },
         {
+          "name": "hardcoded_check_literals",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 66,
+          "tokens": 148
+        },
+        {
+          "name": "enum_backed_check_problems",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 99,
+          "tokens": 312
+        },
+        {
           "name": "TestMigrationFileShape",
           "kind": "class",
-          "startLine": 51,
-          "endLine": 87,
+          "startLine": 100,
+          "endLine": 136,
           "tokens": 382
         },
         {
           "name": "TestOrmChecksMatchEnums",
           "kind": "class",
-          "startLine": 88,
-          "endLine": 116,
+          "startLine": 137,
+          "endLine": 165,
           "tokens": 262
         },
         {
           "name": "TestChecksAreBidirectional",
           "kind": "class",
-          "startLine": 117,
-          "endLine": 150,
+          "startLine": 166,
+          "endLine": 199,
           "tokens": 303
         },
         {
           "name": "TestHeadChainVocabulary",
           "kind": "class",
-          "startLine": 151,
-          "endLine": 239,
-          "tokens": 972
+          "startLine": 200,
+          "endLine": 274,
+          "tokens": 812
         },
         {
           "name": "TestRawPhaseHasNoCheck",
           "kind": "class",
-          "startLine": 240,
-          "endLine": 251,
+          "startLine": 275,
+          "endLine": 286,
           "tokens": 121
         },
         {
           "name": "TestEnumVocabularyCounts",
           "kind": "class",
-          "startLine": 252,
-          "endLine": 271,
+          "startLine": 287,
+          "endLine": 306,
           "tokens": 197
         }
       ]
@@ -67991,19 +68005,19 @@
     },
     "pcs-backend/app/api/v1/cv.py": {
       "description": "P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。",
-      "tokens": 1535,
-      "hash": "4581cc720e9547f8",
-      "size": 6377,
-      "mtimeMs": 1797122962907.8706,
-      "updatedAt": "2026-12-13T00:49:22.960Z",
+      "tokens": 1788,
+      "hash": "576aec36b5a06400",
+      "size": 7665,
+      "mtimeMs": 1797134137995.7979,
+      "updatedAt": "2026-12-13T03:55:38.053Z",
       "source": "hook",
       "symbols": [
         {
           "name": "cv_calculate",
           "kind": "fn",
           "startLine": 48,
-          "endLine": 145,
-          "tokens": 1100
+          "endLine": 169,
+          "tokens": 1353
         }
       ]
     },
@@ -68383,25 +68397,25 @@
     },
     "pcs-backend/app/api/v1/restriction.py": {
       "description": "P6-1 Task 14 + P6-2 S-01 限制装置计算 API +",
-      "tokens": 2033,
-      "hash": "4adb3635b41b11a8",
-      "size": 8173,
-      "mtimeMs": 1796821618754.064,
-      "updatedAt": "2026-12-09T13:06:58.839Z",
+      "tokens": 2328,
+      "hash": "7a99b0eba8cbc7dd",
+      "size": 9601,
+      "mtimeMs": 1797134166734.139,
+      "updatedAt": "2026-12-13T03:56:06.784Z",
       "source": "hook",
       "symbols": [
         {
           "name": "restriction_calculate",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 159,
-          "tokens": 957
+          "startLine": 72,
+          "endLine": 184,
+          "tokens": 1241
         },
         {
           "name": "calculate_drain_orifice_size",
           "kind": "fn",
-          "startLine": 160,
-          "endLine": 184,
+          "startLine": 185,
+          "endLine": 209,
           "tokens": 293
         }
       ]
@@ -71939,240 +71953,254 @@
     },
     "pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py": {
       "description": "p10_017：`streams.source_type` 词表改名（`MANUAL_ENTRY`→`MANUAL` · `LAB_REPORT`→`LAB`）。",
-      "tokens": 4160,
-      "hash": "391915664a4bc58d",
-      "size": 16932,
-      "mtimeMs": 1797084149332.511,
-      "updatedAt": "2026-12-12T14:02:29.386Z",
+      "tokens": 4742,
+      "hash": "0bb11346fef89d41",
+      "size": 20248,
+      "mtimeMs": 1797132778615.9382,
+      "updatedAt": "2026-12-13T03:32:58.674Z",
       "source": "hook",
       "symbols": [
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 70,
+          "startLine": 64,
+          "endLine": 71,
           "tokens": 65
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 74,
+          "startLine": 72,
+          "endLine": 75,
           "tokens": 19
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 75,
-          "endLine": 82,
+          "startLine": 76,
+          "endLine": 83,
           "tokens": 79
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 91,
+          "startLine": 84,
+          "endLine": 92,
           "tokens": 80
         },
         {
           "name": "_orm_check_sql",
           "kind": "fn",
-          "startLine": 92,
-          "endLine": 98,
+          "startLine": 93,
+          "endLine": 99,
           "tokens": 54
         },
         {
           "name": "_in_list",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 104,
+          "startLine": 100,
+          "endLine": 105,
           "tokens": 51
         },
         {
           "name": "test_ORM",
           "kind": "fn",
-          "startLine": 105,
-          "endLine": 110,
+          "startLine": 106,
+          "endLine": 111,
           "tokens": 60
         },
         {
           "name": "test_ORM",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 116,
+          "startLine": 112,
+          "endLine": 117,
           "tokens": 51
         },
         {
           "name": "test_ORM",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 127,
+          "startLine": 118,
+          "endLine": 128,
           "tokens": 111
         },
         {
           "name": "_migration_tree",
           "kind": "fn",
-          "startLine": 128,
-          "endLine": 132,
+          "startLine": 129,
+          "endLine": 133,
           "tokens": 51
         },
         {
           "name": "_constants",
           "kind": "fn",
-          "startLine": 133,
-          "endLine": 149,
+          "startLine": 134,
+          "endLine": 150,
           "tokens": 178
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 155,
+          "startLine": 151,
+          "endLine": 156,
           "tokens": 43
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 156,
-          "endLine": 161,
+          "startLine": 157,
+          "endLine": 162,
           "tokens": 52
+        },
+        {
+          "name": "enum_source_problems",
+          "kind": "fn",
+          "startLine": 163,
+          "endLine": 187,
+          "tokens": 238
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 162,
-          "endLine": 189,
-          "tokens": 271
+          "startLine": 188,
+          "endLine": 197,
+          "tokens": 84
+        },
+        {
+          "name": "constraint_lookup_problems",
+          "kind": "fn",
+          "startLine": 198,
+          "endLine": 221,
+          "tokens": 250
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 222,
+          "endLine": 227,
+          "tokens": 64
+        },
+        {
+          "name": "test_p10_018",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 237,
+          "tokens": 102
+        },
+        {
+          "name": "test_p10_019",
+          "kind": "fn",
+          "startLine": 238,
+          "endLine": 252,
+          "tokens": 157
         },
         {
           "name": "_FakeOp",
           "kind": "class",
-          "startLine": 190,
-          "endLine": 202,
+          "startLine": 253,
+          "endLine": 265,
           "tokens": 109
         },
         {
           "name": "_load_migration_module",
           "kind": "fn",
-          "startLine": 203,
-          "endLine": 213,
+          "startLine": 266,
+          "endLine": 276,
           "tokens": 94
         },
         {
           "name": "_run_upgrade",
           "kind": "fn",
-          "startLine": 214,
-          "endLine": 221,
+          "startLine": 277,
+          "endLine": 284,
           "tokens": 47
         },
         {
           "name": "test_upgrade",
           "kind": "fn",
-          "startLine": 222,
-          "endLine": 226,
+          "startLine": 285,
+          "endLine": 289,
           "tokens": 23
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 227,
-          "endLine": 254,
+          "startLine": 290,
+          "endLine": 317,
           "tokens": 290
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 255,
-          "endLine": 261,
+          "startLine": 318,
+          "endLine": 324,
           "tokens": 74
         },
         {
           "name": "test_downgrade",
           "kind": "fn",
-          "startLine": 262,
-          "endLine": 276,
-          "tokens": 130
-        },
-        {
-          "name": "_pg_url",
-          "kind": "fn",
-          "startLine": 277,
-          "endLine": 291,
-          "tokens": 129
+          "startLine": 325,
+          "endLine": 339,
+          "tokens": 112
         },
         {
           "name": "test_p10_017_backfills_old_values_on_real_postgres",
           "kind": "fn",
-          "startLine": 292,
-          "endLine": 332,
-          "tokens": 335
+          "startLine": 340,
+          "endLine": 396,
+          "tokens": 494
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 333,
-          "endLine": 355,
-          "tokens": 301
+          "startLine": 397,
+          "endLine": 438,
+          "tokens": 541
         },
         {
           "name": "check",
           "kind": "fn",
-          "startLine": 356,
-          "endLine": 402,
-          "tokens": 474
-        },
-        {
-          "name": "main",
-          "kind": "fn",
-          "startLine": 403,
-          "endLine": 436,
-          "tokens": 322
-        },
-        {
-          "name": "main",
-          "kind": "fn",
-          "startLine": 437,
-          "endLine": 456,
-          "tokens": 195
+          "startLine": 439,
+          "endLine": 504,
+          "tokens": 692
         }
       ]
     },
     "pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py": {
       "description": "`streams.source_type` 词表改名（`MANUAL_ENTRY`→`MANUAL` · `LAB_REPORT`→`LAB`）。",
-      "tokens": 2217,
-      "hash": "8d3a972487484e9f",
-      "size": 10654,
-      "mtimeMs": 1797085684197.1257,
-      "updatedAt": "2026-12-12T14:28:04.251Z",
+      "tokens": 2434,
+      "hash": "3b06d25c3a9030a8",
+      "size": 11768,
+      "mtimeMs": 1797128838721.974,
+      "updatedAt": "2026-12-13T02:27:18.777Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_enum_values",
           "kind": "fn",
-          "startLine": 148,
-          "endLine": 154,
+          "startLine": 168,
+          "endLine": 174,
           "tokens": 58
         },
         {
           "name": "_in_list",
           "kind": "fn",
-          "startLine": 155,
-          "endLine": 158,
+          "startLine": 175,
+          "endLine": 178,
           "tokens": 27
         },
         {
           "name": "upgrade",
           "kind": "fn",
-          "startLine": 159,
-          "endLine": 208,
-          "tokens": 444
+          "startLine": 179,
+          "endLine": 230,
+          "tokens": 465
         },
         {
           "name": "downgrade",
           "kind": "fn",
-          "startLine": 209,
-          "endLine": 253,
-          "tokens": 418
+          "startLine": 231,
+          "endLine": 277,
+          "tokens": 439
         }
       ]
     },
@@ -72337,11 +72365,11 @@
     },
     "pcs-backend/tests/alembic/test_p10_017_registry_key_backfill.py": {
       "description": "p10_017 步骤 ⑤⑥：**注册表键 → 类名**的回填守卫（TODO-055 / TODO-062）。",
-      "tokens": 4123,
-      "hash": "02efe92124575dc3",
-      "size": 16525,
-      "mtimeMs": 1797086531480.2737,
-      "updatedAt": "2026-12-12T14:42:11.534Z",
+      "tokens": 3599,
+      "hash": "154df9e0c92c8f53",
+      "size": 14777,
+      "mtimeMs": 1797128483830.7236,
+      "updatedAt": "2026-12-13T02:21:23.890Z",
       "source": "hook",
       "symbols": [
         {
@@ -72446,50 +72474,29 @@
           "name": "test_cia",
           "kind": "fn",
           "startLine": 255,
-          "endLine": 265,
-          "tokens": 130
-        },
-        {
-          "name": "_pg_url",
-          "kind": "fn",
-          "startLine": 266,
-          "endLine": 280,
-          "tokens": 129
+          "endLine": 266,
+          "tokens": 135
         },
         {
           "name": "test_p10_017_backfills_registry_keys_on_real_postgres",
           "kind": "fn",
-          "startLine": 281,
-          "endLine": 328,
-          "tokens": 408
+          "startLine": 267,
+          "endLine": 322,
+          "tokens": 438
         },
         {
           "name": "seed",
           "kind": "fn",
-          "startLine": 329,
-          "endLine": 363,
-          "tokens": 389
+          "startLine": 323,
+          "endLine": 360,
+          "tokens": 440
         },
         {
           "name": "check",
           "kind": "fn",
-          "startLine": 364,
-          "endLine": 396,
-          "tokens": 295
-        },
-        {
-          "name": "main",
-          "kind": "fn",
-          "startLine": 397,
-          "endLine": 436,
-          "tokens": 399
-        },
-        {
-          "name": "main",
-          "kind": "fn",
-          "startLine": 437,
-          "endLine": 458,
-          "tokens": 211
+          "startLine": 361,
+          "endLine": 405,
+          "tokens": 424
         }
       ]
     },
@@ -72789,39 +72796,39 @@
     },
     "pcs-backend/alembic/versions/p10_018_streams_source_check_from_enum.py": {
       "description": "按 `StreamSource` 枚举重建 `streams.source` 的 CHECK（`ck_streams_source_valid`）。",
-      "tokens": 757,
-      "hash": "c14bbfbe0e6ff505",
-      "size": 3631,
-      "mtimeMs": 1797125894423.7778,
-      "updatedAt": "2026-12-13T01:38:14.494Z",
+      "tokens": 849,
+      "hash": "c056b7e4a48ee56c",
+      "size": 4106,
+      "mtimeMs": 1797128851045.2808,
+      "updatedAt": "2026-12-13T02:27:31.101Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_enum_values",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 67,
+          "startLine": 65,
+          "endLine": 74,
           "tokens": 71
         },
         {
           "name": "_in_list",
           "kind": "fn",
-          "startLine": 68,
-          "endLine": 71,
+          "startLine": 75,
+          "endLine": 78,
           "tokens": 27
         },
         {
           "name": "upgrade",
           "kind": "fn",
-          "startLine": 72,
-          "endLine": 91,
-          "tokens": 163
+          "startLine": 79,
+          "endLine": 100,
+          "tokens": 184
         },
         {
           "name": "downgrade",
           "kind": "fn",
-          "startLine": 92,
-          "endLine": 99,
+          "startLine": 101,
+          "endLine": 108,
           "tokens": 88
         }
       ]
@@ -72966,6 +72973,485 @@
       "mtimeMs": 1797126326126.929,
       "updatedAt": "2026-12-13T01:45:26.183Z",
       "source": "hook"
+    },
+    "pcs-backend/tests/test_batch1_guard_mutation.py": {
+      "description": "批 1 新守卫的**变异自证**（清理计划 §1.6 ⑨ · 2026-12-13）。",
+      "tokens": 3671,
+      "hash": "ae5458512fa54aca",
+      "size": 15336,
+      "mtimeMs": 1797132792349.9473,
+      "updatedAt": "2026-12-13T03:33:12.406Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_load_vocab_audit",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 69,
+          "tokens": 128
+        },
+        {
+          "name": "vocab_audit",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 73,
+          "tokens": 15
+        },
+        {
+          "name": "TestC1BareVocabRatchet",
+          "kind": "class",
+          "startLine": 74,
+          "endLine": 103,
+          "tokens": 307
+        },
+        {
+          "name": "TestRegistryKeyShape",
+          "kind": "class",
+          "startLine": 104,
+          "endLine": 182,
+          "tokens": 781
+        },
+        {
+          "name": "TestMigrationEnumBacked",
+          "kind": "class",
+          "startLine": 183,
+          "endLine": 234,
+          "tokens": 586
+        },
+        {
+          "name": "TestConstraintLookupIsSchemaScoped",
+          "kind": "class",
+          "startLine": 235,
+          "endLine": 304,
+          "tokens": 722
+        },
+        {
+          "name": "_load_guard_mutant",
+          "kind": "fn",
+          "startLine": 305,
+          "endLine": 321,
+          "tokens": 193
+        },
+        {
+          "name": "TestGuardCodeUnification",
+          "kind": "class",
+          "startLine": 322,
+          "endLine": 359,
+          "tokens": 451
+        }
+      ]
+    },
+    "pcs-backend/tests/alembic/pg_iso.py": {
+      "description": "真 PG 上的**隔离 schema** 工具（引擎级迁移验证用 · 2026-12-13）。",
+      "tokens": 1070,
+      "hash": "d65ea9a689c937e1",
+      "size": 4956,
+      "mtimeMs": 1797128502732.646,
+      "updatedAt": "2026-12-13T02:21:42.784Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "pg_url",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 67,
+          "tokens": 250
+        },
+        {
+          "name": "iso_url",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 78,
+          "tokens": 94
+        },
+        {
+          "name": "new_schema",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 83,
+          "tokens": 38
+        },
+        {
+          "name": "create_schema",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 96,
+          "tokens": 113
+        },
+        {
+          "name": "drop_schema",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 109,
+          "tokens": 118
+        },
+        {
+          "name": "run_python",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 123,
+          "tokens": 122
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-13-batch1-todos-cleanup.md": {
+      "description": "QA 报告 · 后端 + 前端 · TODOS 清理计划 **批 1**（词表 · 守卫 · 契约）",
+      "tokens": 1946,
+      "hash": "8b36eb56ae51d510",
+      "size": 11652,
+      "mtimeMs": 1797136086708.3567,
+      "updatedAt": "2026-12-13T04:28:06.763Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/models/test_stream_state_points_source_vocab.py": {
+      "description": "`stream_state_points.source_type` 的词表守卫（批 1 · 覆盖图 GAP「旧拼写残留 ⇒ 列表不 500」）。",
+      "tokens": 1132,
+      "hash": "210346010b9431de",
+      "size": 5091,
+      "mtimeMs": 1797132681385.8538,
+      "updatedAt": "2026-12-13T03:31:21.441Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_check_sql",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 58,
+          "tokens": 87
+        },
+        {
+          "name": "_in_list",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 64,
+          "tokens": 51
+        },
+        {
+          "name": "_row",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 81,
+          "tokens": 126
+        },
+        {
+          "name": "TestOrmConstraintShape",
+          "kind": "class",
+          "startLine": 82,
+          "endLine": 103,
+          "tokens": 214
+        },
+        {
+          "name": "TestDatabaseActuallyRejectsOldSpellings",
+          "kind": "class",
+          "startLine": 104,
+          "endLine": 126,
+          "tokens": 268
+        }
+      ]
+    },
+    "pcs-backend/alembic/versions/p10_019_stream_state_points_source_vocab.py": {
+      "description": "`stream_state_points.source_type` 的词表收口（回填 + 装 CHECK）。",
+      "tokens": 1042,
+      "hash": "3efc60242dbe24ba",
+      "size": 5121,
+      "mtimeMs": 1797132721189.893,
+      "updatedAt": "2026-12-13T03:32:01.241Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_enum_values",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 76,
+          "tokens": 58
+        },
+        {
+          "name": "_in_list",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 80,
+          "tokens": 27
+        },
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 112,
+          "tokens": 264
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 125,
+          "tokens": 113
+        }
+      ]
+    },
+    "pcs-backend/tests/alembic/test_p10_019_stream_state_points_source_vocab.py": {
+      "description": "`p10_019`（`stream_state_points.source_type` 回填 + 装 CHECK）的结构与引擎级自检。",
+      "tokens": 2036,
+      "hash": "12e74ea0c971edd5",
+      "size": 8519,
+      "mtimeMs": 1797133221948.4387,
+      "updatedAt": "2026-12-13T03:40:21.997Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_module_text",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 35,
+          "tokens": 23
+        },
+        {
+          "name": "_upgrade_src",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 45,
+          "tokens": 73
+        },
+        {
+          "name": "TestMigrationFileShape",
+          "kind": "class",
+          "startLine": 46,
+          "endLine": 85,
+          "tokens": 434
+        },
+        {
+          "name": "test_p10_019_backfills_and_locks_stream_state_points_on_real_postgres",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 137,
+          "tokens": 414
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 159,
+          "tokens": 243
+        },
+        {
+          "name": "check",
+          "kind": "fn",
+          "startLine": 160,
+          "endLine": 216,
+          "tokens": 626
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_cia_propagation.py": {
+      "description": "CIAEngine 反向传播测试（P2 Sprint 3 Task 4.1）。",
+      "tokens": 2924,
+      "hash": "a7130550189a433b",
+      "size": 11910,
+      "mtimeMs": 1797133558059.3826,
+      "updatedAt": "2026-12-13T03:45:58.117Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_make_equipment",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 46,
+          "tokens": 114
+        },
+        {
+          "name": "_lineage",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 63,
+          "tokens": 104
+        },
+        {
+          "name": "_flush",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 76,
+          "tokens": 82
+        },
+        {
+          "name": "test_propagate_marks_downstream_stale",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 102,
+          "tokens": 205
+        },
+        {
+          "name": "test_propagate_handles_cycle",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 147,
+          "tokens": 384
+        },
+        {
+          "name": "test_propagate_respects_max_depth",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 198,
+          "tokens": 446
+        },
+        {
+          "name": "test_propagate_marks_multiple_downstream_records",
+          "kind": "fn",
+          "startLine": 199,
+          "endLine": 229,
+          "tokens": 238
+        },
+        {
+          "name": "test_propagate_does_not_over_mark_unrelated_records",
+          "kind": "fn",
+          "startLine": 230,
+          "endLine": 277,
+          "tokens": 407
+        },
+        {
+          "name": "test_propagate_skips_missing_record",
+          "kind": "fn",
+          "startLine": 278,
+          "endLine": 312,
+          "tokens": 288
+        },
+        {
+          "name": "test_cia_propagation_perf_budget",
+          "kind": "fn",
+          "startLine": 313,
+          "endLine": 360,
+          "tokens": 431
+        }
+      ]
+    },
+    "pcs-backend/tests/e2e_flows/test_e2e_vocab_contracts.py": {
+      "description": "清理计划 §1.7 覆盖图的**三个 `[GAP→E2E]`**（词表改名 · 契约 · 记录模块 URL）。",
+      "tokens": 1070,
+      "hash": "2d729eb1a7aefd83",
+      "size": 5179,
+      "mtimeMs": 1797133764622.5547,
+      "updatedAt": "2026-12-13T03:49:24.675Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_seed_stream_id",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 50,
+          "tokens": 61
+        },
+        {
+          "name": "_calc_gas",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 67,
+          "tokens": 148
+        },
+        {
+          "name": "test_gas",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 82,
+          "tokens": 145
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 102,
+          "tokens": 188
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 121,
+          "tokens": 175
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_calc_outlet_lookup.py": {
+      "description": "同一源流**算两次** ⇒ 计算端点必须仍然成功（2026-12-13 · 清理计划 §1.7 收口时发现）。",
+      "tokens": 1674,
+      "hash": "4c07f02871fba87e",
+      "size": 7070,
+      "mtimeMs": 1797134108266.4907,
+      "updatedAt": "2026-12-13T03:55:08.318Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "designer_headers",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 59,
+          "tokens": 45
+        },
+        {
+          "name": "designer_user_id",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 65,
+          "tokens": 58
+        },
+        {
+          "name": "seeded_project",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 103,
+          "tokens": 352
+        },
+        {
+          "name": "_orifice_body",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 128,
+          "tokens": 216
+        },
+        {
+          "name": "test_cv_calculate_",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 164,
+          "tokens": 349
+        },
+        {
+          "name": "test_restriction_calculate_",
+          "kind": "fn",
+          "startLine": 165,
+          "endLine": 189,
+          "tokens": 263
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_cia_propagation_pg.py": {
+      "description": "CIA 路由在**真 PG** 上：三类 `record_type` 的**行数 + 下游规模** + **标记范围**。",
+      "tokens": 2771,
+      "hash": "867c10b31503ff91",
+      "size": 12069,
+      "mtimeMs": 1797135581501.35,
+      "updatedAt": "2026-12-13T04:19:41.554Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 227,
+          "tokens": 1572
+        },
+        {
+          "name": "test_cia",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 272,
+          "tokens": 365
+        },
+        {
+          "name": "test_cia",
+          "kind": "fn",
+          "startLine": 273,
+          "endLine": 285,
+          "tokens": 123
+        }
+      ]
     }
   }
 }
