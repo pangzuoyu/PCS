@@ -18,17 +18,16 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 230 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 231 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（33 条）⇒ ⇒ **已关闭**的 230 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（32 条）⇒ ⇒ **已关闭**的 231 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
 | `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（**除冷却塔外都未做**） |
-| `TODO-243` | 🟢 | 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 |
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
 | `TODO-238` | 🟠 | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 |
@@ -108,15 +107,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
   **现成模板**: `CoolingTowerResult` 已按 DICT-007 §SUP-012 加了 14 子结构
   （`calc.py:1000-1080` · `data_sheet_json` 在 `:1064`），照它做剩下 12 个。
 - **Owner**: 待认领
-
-### TODO-243: 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 🟢
-
-**证据**（2026-12-06 · 批 B 实测）：前端 `pcs-frontend/src/pages/sim/` 的导入页
-**零网络调用**（不下载模板 · 不上传预览）⇒ ⇒ ⇒ 批 B 新增的「模板信息」sheet
-与 `template_version` 在**前端完全不可见** ⇒ ⇒ ⇒ 用户不会知道自己上传的是哪个版本的文件。
-
-**建议**：等前端真正接上模板下载/上传时一起做（⇒ 届时 `template_version`
-与 `warnings`（含「未标注模板版本」）需要在前端有呈现位）。
 
 ### TODO-039 + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**）
 
@@ -1419,7 +1409,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（230 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（231 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1656,3 +1646,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-109` | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 ✅ 已闭（2026-12-13 · 清理计划 §109）⇒ ⇒ ⇒ ① **删掉** `StreamListItem` 与 `listByProject` ⇒ ⇒ ⇒ 四个计算页（Vessel / SepEquip / Heat / Cv）**统一走** `list`（契约派生 `StreamResponse`）⇒ ⇒ ⇒ ② **标签改用 `stream_name`**（契约叫它「**管段物流号**」）⇒ ⇒ ⇒ **顺带修掉「标签恒为 `undefined`」**（`tag_number` **不在契约里** —— 物流是**流量**不是设备 · 位号是 `TaggedRecordMixin` 给**计算记录**的）⇒ ⇒ ⇒ ③ **棘轮**（新 `tests/api/stream_api_contract.test.ts` · 5 例）⇒ **TS AST** 而非正则（正则连注释/字符串一起命中 ⇒ ⇒ ⇒ 逼人删解释 ⇒ ⇒ ⇒ 不可接受）⇒ ⇒ ⇒ 钉「`src/api/**` 里「手写 `interface` 当 axios 响应」的**数量不许涨**（4 → **3**）⇒ ⇒ ⇒ **变异自证**：加回 `StreamListItem` ⇒ 守卫红 ⇒ ⇒ ⇒ 还原 ⇒ 5 passed · typecheck / lint clean · vitest 144 文件 / 1274 例全绿 | 2026-12-13 |
 | `TODO-244` | Excel 导入的**多余列仍静默丢弃**（本批只加了 warning） ✅ 已闭（2026-12-13 · 清理计划 §244）⇒ ⇒ ⇒ ① **解析层收集**：表里出现但**不在白名单**的列名 ⇒ 进 `ExcelParseResult.warnings` ⇒ ⇒ ⇒ **点名**是哪几列（`Sheet N 有未识别的列（已忽略）: …`）⇒ ⇒ ⇒ 让用户看见丢了什么 ⇒ ⇒ ⇒ ② **白名单**：Sheet 1 = **必填 7 列** ∪ `Pressure (kPaG)`（**表压**口径 · 与绝对压二选一 ⇒ 不算多余）· Sheet 2 = **组分 4 列** ⇒ ⇒ ⇒ ③ **比较用归一后的名字**（`_canon_header`）⇒ ⇒ ⇒ **别名列**（`Temperature (°C)`）**不算**多余列 ⇒ ⇒ ⇒ **报告用表里原样**的名字 ⇒ 用户**认得出**是哪一列 ⇒ ⇒ ⇒ ④ **不是硬失败**（条目原文：「再决定是否升级成硬失败」）⇒ 本条只钉「**看得见**」⇒ ⇒ ⇒ 升级与否是**另一次裁决** ⇒ ⇒ ⇒ ⑤ **warnings 有下游**：`import_service` 把 `result.warnings` 并进预览响应的 `warnings` ⇒ ⇒ ⇒ 并落 `import_warnings` ⇒ ⇒ ⇒ 前端**看得见** ⇒ ⇒ ⇒ ⑥ 守卫 `tests/services/test_excel_extra_columns.py`（**6 例**：Sheet 1 点名 / Sheet 2 点名 / 多余列**不破坏**解析 / 无多余列⇒**不产**噪声 warning / 表压列**不**被误报 / 别名列**不**被误报）⇒ **RED 2 failed** ⇒ ⇒ ⇒ **GREEN 6 passed** · 全部 excel 相关用例 **46 passed** · `tests/services/` **3876 passed** | 2026-12-13 |
 | `TODO-138` | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 ✅ 已闭（2026-12-13 · 清理计划 §138）⇒ ⇒ ⇒ ⚠️ **本条不是被「做掉」的 ⇒ ⇒ ⇒ 是被判定为「不做」** ⇒ ⇒ ⇒ ① **计划那一行是缺陷**：清理计划写「`TwoPhaseResult` 加 `project_id` ⇒ 迁移 + 血缘用例」⇒ ⇒ ⇒ 但**条目正文**（2026-11-10 委员会裁决）明写「✅ **不补列** ⇒ 明确『该类型不提供血缘查询』」⇒ ⇒ ⇒ **条目正文比计划的摘要权威**（同 `237` 的口径）⇒ ⇒ ⇒ **不补列** ⇒ ⇒ ⇒ ② **fail-closed 半边早已落地**（2026-11-11 · T0-D）：`TwoPhaseResult` **不登记**进 `LINEAGE_GUARDED_RECORD_TYPES` ⇒ 血缘端点对它 **404**（与「未登记类型」**逐字同形**）⇒ ⇒ ⇒ `docs/PCS-UI-SPEC.md` §7.7.2 已注明「`TwoPhaseResult` 不支持血缘查询」（V2.13 ④）⇒ ⇒ ⇒ ③ **本条只剩「补列」那一半** ⇒ ⇒ ⇒ 而它**已被裁决否决** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **无可执行动作** ⇒ ⇒ ⇒ ④ 计划「尚未解决」11（「存量行无从推导 ⇒ 是否接受不追溯」）**随之作废**（前提是补列 ⇒ 否决后没有存量行问题）⇒ ⇒ ⇒ ⑤ ⚠️ **触发条件随闭条目保留**（将来**真有用户**报「查不到两相流的血缘」⇒ ⇒ ⇒ **重开**本条 ⇒ ⇒ ⇒ 届时按「nullable + 后补 + 回填脚本」重估） | 2026-12-13 |
+| `TODO-243` | 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 ✅ 已闭（2026-12-13 · 清理计划 §243）⇒ ⇒ ⇒ ① **为什么**：导入页此前是**纯骨架**（4 步 UI 占位 · **零网络调用**）⇒ ⇒ ⇒ 后端 Excel 模板第 4 个 sheet「模板信息」（`template_version`）与预览里的 `warnings`（含 TODO-244 的**多余列点名**）在前端**完全看不见**⇒ ⇒ ⇒ 用户不知道自己上传的是哪个版本的文件 ⇒ ⇒ ⇒ ② **新客户端** `src/api/imports.ts`（三个端点**契约派生**：`StatefulPreviewResponse` / `StreamImportResult` ⇒ **不手写副本**）· ③ **页面接上真链路**（`ImportWizardPage`）：「**下载模板**」按钮（`GET /imports/excel/template`）· 上传 ⇒ `POST /imports/excel/preview`（stateful ⇒ 拿 `import_id`）⇒ **直接跳到「预览」步**（中间「字段映射」对用户无操作 ⇒ 列映射仍 ⏳ 未实现）· 「**确认导入**」⇒ 有 `import_id` 时才 `POST /imports/excel/commit` ⇒ ⇒ ⇒ ④ **预览步骤显示**：**模板版本**（**未标注** ⇒ 显示「未标注」· **不猜**）· 待导入条数 · **`warnings` 全文**⇒ ⇒ ⇒ ⑤ **MSW handlers** 新文件 `src/mocks/imports.ts`（**不**塞进 1918 行的 `handlers.ts` ⇒ TODO-098 要拆）· `browser.ts` **显式注册**（bug-2068 的教训）⇒ ⇒ ⇒ ⑥ **守卫**：页面 6 例（模板版本可见 / 未标注兜底 / warnings 可见 / 下载模板真调 / commit 带 `import_id` / 预览失败**不许静默**）+ mock 4 例（形状 + 路径在 OpenAPI 里）⇒ **RED**（模块不存在）⇒ ⇒ ⇒ **GREEN 10 passed** · 前端全量 **146 文件 / 1284 例全绿** · typecheck / lint clean · `api:audit-types` 棘轮 **85 不许涨** 未破 ⇒ ⇒ ⇒ ⑦ **SPEC 登记** `docs/PCS-UI-SPEC.md` **V2.29**（§7.7.3 Excel 分支接上真链路）⇒ ⇒ ⇒ ⚠️ **步骤条仍是 4 步简化版**（SPEC 的「校验结果 / 写入 DRAFT / 提交校对」三步**尚未拆出**⇒ 登记为欠账 · 不阻塞本条） | 2026-12-13 |
