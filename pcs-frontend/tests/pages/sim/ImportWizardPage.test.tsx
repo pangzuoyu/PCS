@@ -12,6 +12,21 @@ import { render, screen, fireEvent } from '@testing-library/react';
 
 import { ImportWizardPage } from '../../../src/pages/sim/ImportWizardPage';
 
+// ⚠️ **项目作用域**（TODO-243）—— 页面现在要**真项目 id** 才能发请求
+// ⇒ ⇒ ⇒ 测试里必须给出作用域（否则真实 hook 会去拉清单 ⇒ jsdom 里失败）。
+vi.mock('../../../src/hooks/useProjectScope', () => ({
+  useProjectScope: () => ({
+    projectId: '00000000-0000-0000-0000-000000000001',
+    workspaceId: null,
+    projects: [],
+    workspaces: [],
+    loading: false,
+    error: null,
+    selectProject: vi.fn(),
+    selectWorkspace: vi.fn(),
+  }),
+}));
+
 describe('ImportWizardPage — 渲染 (P45-3-1)', () => {
   beforeEach(() => {
     vi.clearAllMocks();

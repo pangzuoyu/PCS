@@ -1,23 +1,40 @@
 /**
- * ImportWizardPage — SIM 物流导入向导（P45-3-1 / Task 28 极简版）。
+ * ImportWizardPage — SIM 物流导入向导（P45-3-1 / Task 28 极简版 · **TODO-243 接上真链路**）。
  *
  * SPEC §7.7.3：
  * - 4 步骤：上传 → 字段映射 → 预览 → 确认
  * - 每步可前进/后退/跳过/确认
  *
- * Props：
- *   onConfirm?: () => void   // 最后一步确认导入
+ * ## TODO-243：此前是**纯骨架**（零网络调用）
  *
- * 注：本任务 V1 极简版仅实现步骤导航 + UI 占位；真实 Excel 解析 / 字段映射规则
- * 由后端 SIM-37b parser 链路负责，前端仅 UI 骨架。
+ * ⇒ ⇒ ⇒ 后端 Excel 模板的「模板信息」sheet（`template_version`）
+ * 与预览里的 `warnings`（含 TODO-244 的**多余列点名**）在前端**看不见**
+ * ⇒ ⇒ ⇒ 用户不知道自己上传的是哪个版本的文件、也不知道丢了哪几列。
+ *
+ * ⇒ ⇒ ⇒ 现在：上传 ⇒ **真调** `POST /imports/excel/preview`
+ * ⇒ ⇒ ⇒ ⇒ 预览步骤显示**模板版本** + **warnings**
+ * ⇒ ⇒ ⇒ 「下载模板」⇒ 真调 `GET /imports/excel/template`
+ * ⇒ ⇒ ⇒ 「确认导入」⇒ 有 `import_id` 时真调 `POST /imports/excel/commit`
+ *
+ * ⚠️ **字段映射步仍是占位**（V1：上传即自动映射）⇒ 上传成功后**直接跳到预览步**
+ * （中间那步对用户没有可做的事）⇒ ⇒ ⇒ 步骤条会从「上传」跳到「预览」。
  */
 import { useState } from 'react';
-import { Button, Empty, Space, Steps, Typography, Upload } from 'antd';
+import { Alert, Button, Empty, Space, Steps, Typography, Upload } from 'antd';
 import { InboxOutlined } from '@ant-design/icons';
+
+import { importApi } from '../../api/imports';
+import { useProjectScope } from '../../hooks/useProjectScope';
 
 const { Dragger } = Upload;
 
 interface Props {
+  /**
+   * 用户点了「确认导入」。
+   *
+   * ⚠️ **语义 = 「用户确认了」**（不是「导入成功了」）⇒ ⇒ ⇒
+   * **不论**有没有可提交的内容都会调 ⇒ ⇒ ⇒ 父组件用它做收尾（如刷新列表）。
+   */
   onConfirm?: () => void;
 }
 
@@ -28,8 +45,104 @@ const STEP_ITEMS = [
   { title: '确认', description: '确认导入' },
 ];
 
+/**
+ * 预览内容（**契约里是裸 dict** ⇒ 这里只取**要显示的**那几个字段）。
+ *
+ * ⚠️ `preview` 在契约里是 `{[key: string]: unknown}` ⇒ ⇒ ⇒ 读字段**必须**
+ * **防御性**（类型不保证 · 后端可能换形状）⇒ ⇒ ⇒ 缺的一律**兜底**。
+ */
+interface PreviewSummary {
+  /** 模板版本（`null` = 文件**没标**版本 ⇒ 显示「未标注」，**不猜**）。 */
+  templateVersion: string | null;
+  /** 解析/冲突告警（含 TODO-244 的**多余列点名**）。 */
+  warnings: string[];
+  /** 待导入物流条数。 */
+  streamCount: number;
+}
+
+function summarizePreview(preview: Record<string, unknown> | undefined): PreviewSummary {
+  const rawVersion = preview?.template_version;
+  const version =
+    typeof rawVersion === 'string' && rawVersion.trim() !== '' ? rawVersion.trim() : null;
+  const rawWarnings = preview?.warnings;
+  const warnings = Array.isArray(rawWarnings) ? rawWarnings.map((w) => String(w)) : [];
+  const rawStreams = preview?.preview_streams;
+  const streamCount = Array.isArray(rawStreams) ? rawStreams.length : 0;
+  return { templateVersion: version, warnings, streamCount };
+}
+
+function errorText(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  return String(e);
+}
+
 export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
+  const { projectId } = useProjectScope();
   const [step, setStep] = useState(0);
+  const [importId, setImportId] = useState<string | null>(null);
+  const [summary, setSummary] = useState<PreviewSummary | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [committedCount, setCommittedCount] = useState<number | null>(null);
+
+  /** 上传 ⇒ 预览（stateful）⇒ 落 `sim_imports` ⇒ 拿到 `import_id`。 */
+  const handleUpload = async (file: File): Promise<void> => {
+    if (!projectId) {
+      setError('没有可用的项目作用域（先在顶栏选一个项目）');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await importApi.previewExcel(projectId, file);
+      setImportId(res.import_id);
+      setSummary(summarizePreview(res.preview));
+      // ⚠️ 中间那步（字段映射）对用户没做事 ⇒ 直接进预览
+      setStep(2);
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** 下载 Excel 模板（后端生成 4 个 sheet，含「模板信息」）。 */
+  const handleDownload = async (): Promise<void> => {
+    if (!projectId) {
+      setError('没有可用的项目作用域（先在顶栏选一个项目）');
+      return;
+    }
+    setError(null);
+    try {
+      const blob = await importApi.downloadTemplate(projectId);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pcs_stream_import_template.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+
+  /** 确认导入（stateful commit）⇒ 有 `import_id` 时才真提交。 */
+  const handleConfirm = async (): Promise<void> => {
+    onConfirm?.();
+    if (!projectId || !importId) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await importApi.commitExcel(projectId, importId);
+      setCommittedCount(res.committed_count);
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div data-testid="import-wizard-page">
@@ -45,15 +158,41 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
         }))}
       />
 
+      {error && (
+        <Alert
+          data-testid="import-wizard-error"
+          type="error"
+          showIcon
+          message={error}
+          style={{ marginTop: 16 }}
+        />
+      )}
+
       <div style={{ marginTop: 24, minHeight: 240 }}>
         {step === 0 && (
           <div data-testid="import-wizard-step-upload">
-            <Dragger multiple={false} beforeUpload={() => false}>
-              <p className="ant-upload-drag-icon">
-                <InboxOutlined />
-              </p>
-              <p>点击或拖拽文件到此区域上传（仅 Excel / CSV）</p>
-            </Dragger>
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <Button
+                data-testid="import-wizard-download-template"
+                onClick={() => void handleDownload()}
+                disabled={!projectId}
+              >
+                下载 Excel 模板
+              </Button>
+              <Dragger
+                multiple={false}
+                disabled={busy}
+                beforeUpload={(file) => {
+                  void handleUpload(file as unknown as File);
+                  return false;
+                }}
+              >
+                <p className="ant-upload-drag-icon">
+                  <InboxOutlined />
+                </p>
+                <p>点击或拖拽文件到此区域上传（仅 Excel / CSV）</p>
+              </Dragger>
+            </Space>
           </div>
         )}
         {step === 1 && (
@@ -63,12 +202,45 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
         )}
         {step === 2 && (
           <div data-testid="import-wizard-step-preview">
-            <Empty description="预览 UI 占位（V1：后端 preview 端点未就绪）" />
+            {summary ? (
+              <Space direction="vertical" style={{ width: '100%' }}>
+                <div data-testid="import-wizard-template-version">
+                  模板版本：
+                  <Typography.Text strong>
+                    {summary.templateVersion ?? '未标注'}
+                  </Typography.Text>
+                </div>
+                <div data-testid="import-wizard-stream-count">
+                  待导入物流：<strong>{summary.streamCount}</strong> 条
+                </div>
+                <div data-testid="import-wizard-warnings">
+                  {summary.warnings.length === 0 ? (
+                    <Typography.Text type="secondary">无告警</Typography.Text>
+                  ) : (
+                    <ul style={{ margin: 0, paddingLeft: 20 }}>
+                      {summary.warnings.map((w) => (
+                        <li key={w}>{w}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </Space>
+            ) : (
+              <Empty description="尚未生成预览" />
+            )}
           </div>
         )}
         {step === 3 && (
           <div data-testid="import-wizard-step-confirm">
-            <Empty description="确认后导入，失败行将进入冲突队列（ConflictResolver 占位）" />
+            {committedCount === null ? (
+              <Empty description="确认后导入，失败行将进入冲突队列（ConflictResolver 占位）" />
+            ) : (
+              <Alert
+                type="success"
+                showIcon
+                message={`导入完成：成功落库 ${committedCount} 条`}
+              />
+            )}
           </div>
         )}
       </div>
@@ -93,7 +265,8 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
           <Button
             type="primary"
             data-testid="import-wizard-confirm"
-            onClick={() => onConfirm?.()}
+            loading={busy}
+            onClick={() => void handleConfirm()}
           >
             确认导入
           </Button>
