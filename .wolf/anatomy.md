@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T01:32:57.527Z
-> Files: 1945 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T01:49:32.847Z
+> Files: 1949 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4327 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3212 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~41510 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~41224 tok)
 
 ## .claude/rules/
 
@@ -1579,6 +1579,7 @@
 - `p10_015_calc_results_atmosphere_pa.py` — p10_015：批 Q —— 计算结果表的**基准大气压快照列**（TODO-269） (~720 tok)
 - `p10_016_merkel_inputs_atmosphere_source.py` — p10_016：批 S2j —— TODO-271：`merkel_integral` 的**落库口径**（用户裁决 D1-A / D2-乙 / D3-甲） (~1003 tok)
 - `p10_017_stream_source_vocab_rename.py` — `streams.source_type` 词表改名（`MANUAL_ENTRY`→`MANUAL` · `LAB_REPORT`→`LAB`）。 (~2217 tok)
+- `p10_018_streams_source_check_from_enum.py` — 按 `StreamSource` 枚举重建 `streams.source` 的 CHECK（`ck_streams_source_valid`）。 (~757 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -2028,7 +2029,7 @@
 - `test_p10_015_calc_results_atmosphere_pa.py` — p10_015 的断言 —— 计算结果表的**基准大气压快照列**（批 Q · TODO-269）。 (~2045 tok)
 - `test_p10_017_registry_key_backfill.py` — p10_017 步骤 ⑤⑥：**注册表键 → 类名**的回填守卫（TODO-055 / TODO-062）。 (~4123 tok)
 - `test_p10_017_stream_source_vocab_rename.py` — p10_017：`streams.source_type` 词表改名（`MANUAL_ENTRY`→`MANUAL` · `LAB_REPORT`→`LAB`）。 (~4160 tok)
-- `test_p8_011_streams_vocab.py` — `streams` 词表 CHECK 的迁移（p8_011）的结构自检。 (~2200 tok)
+- `test_p8_011_streams_vocab.py` — `streams` 词表 CHECK 的迁移（p8_011）的结构自检。 (~2577 tok)
 - `test_p9_001_users_token_version.py` — P9A 迁移基座的 schema 断言 —— 防「ORM 写了但没迁移」与「迁移写了但 ORM 没跟上」。 (~389 tok)
 - `test_p9_002_workflow_progress.py` — P9A 迁移基座的 schema 断言 —— workflow_progress（SPEC P9A-OBS-001 + ADR-0047）。 (~1500 tok)
 - `test_p9_005_notifications.py` — P9A C0 迁移基座的 schema 断言 —— notifications（ADR-0049 §①/§③）。 (~1611 tok)
@@ -2436,7 +2437,7 @@
 
 ## pcs-frontend/
 
-- `package.json` — Node.js package manifest (~489 tok)
+- `package.json` — Node.js package manifest (~492 tok)
 - `playwright.config.ts` — Playwright E2E 配置 (P7-6B frontend / R1 §7 闭环). (~964 tok)
 - `tsconfig.json` — TypeScript configuration (~191 tok)
 - `vite.config.ts` — `/api` 代理目标 —— **可用 env 覆盖**（`VITE_API_PROXY_TARGET`）。 (~329 tok)
@@ -2465,7 +2466,9 @@
 
 ## pcs-frontend/scripts/
 
-- `audit-handwritten-types.mjs` — 手写类型 vs 生成契约的漂移审计（2026-10-19，TODO-039 审计） (~1937 tok)
+- `audit-handwritten-types.mjs` — 手写类型 vs 生成契约的漂移审计（2026-10-19，TODO-039 审计） (~2625 tok)
+- `handwritten-types-inventory.d.mts` — `handwritten-types-inventory.mjs` 的类型声明（给 TS 侧用）。 (~639 tok)
+- `handwritten-types-inventory.mjs` — 手写类型 × 生成契约的**同名清单**（TODO-064 · 清理计划 §1.5 · D7-A）。 (~2749 tok)
 
 ## pcs-frontend/src/
 
@@ -2905,6 +2908,7 @@
 ## pcs-frontend/tests/types/
 
 - `configAsset.test.ts` — CONFIG 资产的**两张词表**必须与契约**逐字一致**（bug-190 · 2026-12-02）。 (~879 tok)
+- `handwritten_types_verdict.test.ts` — 同名手写类型的**三档判据**与**棘轮**（TODO-064 · 清理计划 §1.5 · D7-A）。 (~876 tok)
 - `no_handwritten_result_types.test.ts` — 防漂移：`src/types/` 的手写类型 vs 生成的契约（P9B-1 Task F0）。 (~1488 tok)
 - `strictColumns.test.ts` — `dataIndex` 闸的自检（2026-10-19，TODO-041）。 (~851 tok)
 

@@ -6653,3 +6653,28 @@
 | 09:32 | Edited pcs-frontend/src/api/stream.ts | 6→6 lines | ~83 |
 | 09:32 | Edited pcs-frontend/src/api/stream.ts | reduced (-11 lines) | ~70 |
 | 09:32 | Edited pcs-frontend/src/api/stream.ts | 22→20 lines | ~132 |
+| 09:37 | Edited pcs-backend/tests/alembic/test_p8_011_streams_vocab.py | modified test_() | ~600 |
+| 09:38 | Created pcs-backend/alembic/versions/p10_018_streams_source_check_from_enum.py | — | ~757 |
+| 09:41 | Created pcs-frontend/scripts/handwritten-types-inventory.mjs | — | ~1540 |
+| 09:42 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | added 1 condition(s) | ~267 |
+| 09:42 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | added 3 condition(s) | ~350 |
+| 09:42 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | modified handwrittenFields() | ~144 |
+| 09:43 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | modified collectInventory() | ~419 |
+| 09:43 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | added optional chaining | ~609 |
+| 09:43 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | modified contractTypeKind() | ~138 |
+| 09:43 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | expanded (+12 lines) | ~367 |
+| 09:43 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | added 1 condition(s) | ~67 |
+| 09:43 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | added 3 condition(s) | ~257 |
+| 09:44 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | added 1 condition(s) | ~359 |
+| 09:44 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | 8→10 lines | ~147 |
+| 09:44 | Edited pcs-frontend/scripts/audit-handwritten-types.mjs | expanded (+9 lines) | ~149 |
+| 09:44 | Created pcs-frontend/scripts/handwritten-types-inventory.d.mts | — | ~639 |
+| 09:44 | Edited pcs-frontend/scripts/audit-handwritten-types.mjs | added 1 condition(s) | ~300 |
+| 09:44 | Edited pcs-frontend/scripts/audit-handwritten-types.mjs | added 2 condition(s) | ~349 |
+| 09:44 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | added error handling | ~72 |
+| 09:45 | Edited pcs-frontend/scripts/audit-handwritten-types.mjs | 2→3 lines | ~50 |
+| 09:45 | Edited pcs-frontend/scripts/handwritten-types-inventory.mjs | added nullish coalescing | ~176 |
+| 09:45 | Created pcs-frontend/tests/types/handwritten_types_verdict.test.ts | — | ~876 |
+| 09:46 | Edited pcs-frontend/package.json | inline fix | ~22 |
+| 09:49 | Edited TODOS.md | "TODO-064" → "TODO-289" | ~20 |
+| 09:49 | Edited TODOS.md | expanded (+38 lines) | ~409 |

@@ -30,10 +30,19 @@
  *
  * 用法：`node scripts/audit-handwritten-types.mjs`（人读；退出码恒 0）
  *      `node scripts/audit-handwritten-types.mjs --json`（机读）
+ *      `node scripts/audit-handwritten-types.mjs --ratchet`（**棘轮**；有违反则退出码 1）
+ *      `node scripts/audit-handwritten-types.mjs --write-baseline`（重生成棘轮基线）
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+
+import {
+  collectInventory,
+  loadBaseline,
+  checkRatchet,
+  ROOT as INVENTORY_ROOT,
+} from './handwritten-types-inventory.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const api = JSON.parse(readFileSync(resolve(ROOT, 'openapi.snapshot.json'), 'utf8'));
@@ -140,9 +149,35 @@ const results = AUDIT.map((a) => {
            readByPage: used, liveCount: used ? used.length : null };
 });
 
-if (process.argv.includes('--json')) {
-  console.log(JSON.stringify(results, null, 2));
+/* ──────────────────────────────────────────────────────────────
+ * 同名清单 · 三档判据（TODO-064 · 清理计划 §1.5 · D7-A）
+ * ────────────────────────────────────────────────────────────── */
+const inventory = collectInventory();
+const baseline = loadBaseline();
+const { problems, hints } = checkRatchet(inventory, baseline);
+
+if (process.argv.includes('--write-baseline')) {
+  const next = {
+    说明:
+      'TODO-064 · 清理计划 §1.5 · D7-A「同名手写类型三档判据」的棘轮基线。' +
+      '**不许涨**（新增同名手写类型 ⇒ 红）；档位退化 ⇒ 红；清单变小 / 档位改进 ⇒ 只提示。',
+    生成命令: 'npm run api:audit-types -- --write-baseline',
+    names: inventory.map((r) => r.name),
+    tiers: Object.fromEntries(inventory.map((r) => [r.name, r.tier])),
+    reasons: Object.fromEntries(inventory.map((r) => [r.name, r.reason])),
+  };
+  writeFileSync(
+    resolve(INVENTORY_ROOT, 'scripts', 'handwritten-types-baseline.json'),
+    JSON.stringify(next, null, 2) + '\n',
+    'utf8',
+  );
+  console.log(`基线已重生成：${next.names.length} 个同名手写类型`);
   process.exit(0);
+}
+
+if (process.argv.includes('--json')) {
+  console.log(JSON.stringify({ audit: results, inventory, ratchet: { problems, hints } }, null, 2));
+  process.exit(process.argv.includes('--ratchet') && problems.length ? 1 : 0);
 }
 
 let live = 0;
@@ -182,3 +217,35 @@ console.log(`\n${'='.repeat(60)}`);
 console.log(live
   ? `合计 ${live} 处「页面在读、契约里没有」的字段 —— 生产上显示为空`
   : '没有「页面在读、契约里没有」的字段');
+
+/* ── 同名清单 · 三档判据 ─────────────────────────────────── */
+const TIER_LABEL = {
+  DEAD: '① DEAD（零消费方 ⇒ 删）',
+  REEXPORT: '② REEXPORT（可改 re-export）',
+  CONTRACT: '②b CONTRACT（已是契约派生）',
+  MANUAL: '③ MANUAL（人工核清单）',
+};
+console.log(`\n${'='.repeat(60)}`);
+console.log(`同名手写类型清单（三档判据 · D7-A）：${inventory.length} 个`);
+for (const tier of ['DEAD', 'REEXPORT', 'CONTRACT', 'MANUAL']) {
+  const group = inventory.filter((r) => r.tier === tier);
+  console.log(`\n${TIER_LABEL[tier]} —— ${group.length} 个`);
+  for (const r of group) {
+    const extra =
+      r.unknownFields.length || r.typeMismatches.length
+        ? `  ⚠ 契约外字段: ${r.unknownFields.join(',') || '—'} · 类型不符: ${r.typeMismatches.join(',') || '—'}`
+        : '';
+    console.log(`   ${r.name}  (${r.kind} · ${r.consumers} 消费方 · ${r.reason})  ${r.file}${extra}`);
+  }
+}
+if (hints.length) {
+  console.log(`\n提示（基线可以更新，不算失败）：`);
+  for (const h of hints) console.log(`   · ${h}`);
+}
+if (problems.length) {
+  console.log(`\n❌ 棘轮被打破：`);
+  for (const p of problems) console.log(`   · ${p}`);
+} else {
+  console.log(`\n✅ 棘轮未被打破（清单 ${inventory.length} 个 · 不许涨）`);
+}
+process.exit(process.argv.includes('--ratchet') && problems.length ? 1 : 0);

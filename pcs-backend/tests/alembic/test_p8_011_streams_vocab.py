@@ -182,24 +182,58 @@ class TestHeadChainVocabulary:
             "取值必须来自 app/core/enums.py"
         )
 
-    def test_录入通道CHECK的历史迁移取值等于枚举(self):
-        """`ck_streams_source_valid` 由 `p9_015` 硬编码 ⇒ 它**必须**与枚举等价。
+    def test_历史档p9_015的录入通道取值等于枚举(self):
+        """**历史档** `p9_015` 硬编码的那 4 个取值 ⇒ 必须与枚举等价。
 
         ⚠️ 若将来有人给 `StreamSource` 加第 5 个值却没重建这条 CHECK ⇒
         这里立刻红 ⇒ 而不是等到某个合法值写不进去才发现。
 
         ⚠️ `alembic check` **看不见**这条漂移（PG 反射出的 CHECK 文本
         与 ORM 文本无法逐字比对 ⇒ alembic 判「无法比较 ⇒ 假定相同」）。
+
+        ⚠️ **历史档不许改**（改历史迁移 = 已部署的库重放时行为变化）⇒
+        所以「head 链上的取值来源」由下面那条守卫负责。
         """
-        found = latest_touching("ck_streams_source_valid")
-        assert found is not None
-        rev, path = found
+        path = (
+            pathlib.Path(__file__).resolve().parents[2]
+            / "alembic" / "versions" / "p9_015_stream_source.py"
+        )
         text = path.read_text(encoding="utf-8")
         m = re.search(r"source\s+IN\s*\(([^)]*)\)", text)
-        assert m, f"{rev} 里找不到 source 的 IN 列表"
+        assert m, "p9_015 里找不到 source 的 IN 列表"
         values = set(re.findall(r"'([^']+)'", m.group(1)))
         assert values == {v.value for v in StreamSource}, (
-            f"{rev} 里 source 的取值与 StreamSource 枚举不等价: {values}"
+            f"p9_015 里 source 的取值与 StreamSource 枚举不等价: {values}"
+        )
+
+    def test_head链上重建录入通道CHECK的迁移从枚举取值(self):
+        """head 链上**最后**动 `ck_streams_source_valid` 的迁移 ⇒ 必须**按枚举重建**。
+
+        ⚠️ **为什么要有这条**：`p9_015`（历史档）**硬编码**了那 4 个取值
+        ⇒ ⇒ ⇒ 那是「同一概念两份定义」（bug-187~191 这一族的根）
+        ⇒ ⇒ ⇒ 后果：`StreamSource` 加第 5 个值 ⇒ **新库**跑完迁移仍是旧值域
+        ⇒ ⇒ ⇒ 而 `alembic check` **看不见**（PG 反射不出 CHECK 的字面量）
+        ⇒ ⇒ ⇒ 所以 head 链上必须有一条迁移**按枚举重建**它（历史档不动）。
+        """
+        found = latest_touching("ck_streams_source_valid")
+        assert found is not None, "head 链上没有任何迁移提到 ck_streams_source_valid"
+        rev, path = found
+        assert rev != "p9_015", (
+            f"head 链上最后动 ck_streams_source_valid 的仍是历史档 {rev}（硬编码）"
+            "⇒ 必须有一条更新的迁移按枚举重建它"
+        )
+        text = path.read_text(encoding="utf-8")
+        tree = ast.parse(text, filename=str(path))
+        upgrade_fn = next(
+            n
+            for n in ast.walk(tree)
+            if isinstance(n, ast.FunctionDef) and n.name == "upgrade"
+        )
+        src = ast.get_source_segment(text, upgrade_fn) or ""
+        offenders = re.findall(r"IN\s*\(\s*'[^)]*\)", src)
+        assert not offenders, (
+            f"{rev} 的 upgrade() 里硬编码了 CHECK 取值: {offenders} —— "
+            "取值必须来自 app/core/enums.py"
         )
 
 
