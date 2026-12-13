@@ -59,7 +59,13 @@ function coerceNum(v: unknown, fallback = 0): number {
 
 interface StreamLite {
   stream_id: string;
-  tag_number: string;
+  /**
+   * 物流号（契约里叫「**管段物流号**」= `stream_name`）。
+   *
+   * ⚠️ 此前这里是 `tag_number` —— **契约里根本没有那个字段**
+   * ⇒ ⇒ ⇒ 标签**恒为 `undefined`** ⇒ ⇒ ⇒ TODO-109 改成 `stream_name`。
+   */
+  stream_name: string;
 }
 
 interface Props {
@@ -149,10 +155,10 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
     if (!projectId) return;
     let cancelled = false;
     streamApi
-      .listByProject(projectId)
+      .list(projectId)
       .then((list) => {
         if (cancelled) return;
-        setFetchedStreams(list.map((s) => ({ stream_id: s.stream_id, tag_number: s.tag_number })));
+        setFetchedStreams(list.map((s) => ({ stream_id: s.stream_id, stream_name: s.stream_name })));
       })
       .catch(() => {
         if (!cancelled) setFetchedStreams([]);
@@ -265,7 +271,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                   onChange={setStreamId}
                   options={streams.map((s) => ({
                     value: s.stream_id,
-                    label: s.tag_number,
+                    label: s.stream_name,
                   }))}
                 />
               </Form.Item>

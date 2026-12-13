@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 227 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 228 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（36 条）⇒ ⇒ **已关闭**的 227 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（35 条）⇒ ⇒ **已关闭**的 228 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -37,7 +37,6 @@
 | `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
 | `TODO-098` | 🟢 | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 |
 | `TODO-100` | 🟢 | 下一轮 review **必须**覆盖的未深审部分（复审追问 2） |
-| `TODO-109` | 🟡 | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 |
 | `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
 | `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
 | `TODO-282` | 🟡 | `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** |
@@ -445,27 +444,6 @@ scope **必须包含**以下三项（**不是**「如果时间允许」，是 sc
 `deliverables` / `record_edits` 两个 API）—— 这两项是**文件名级别**的锚点，**不随批次漂移**
 ⇒ ⇒ ⇒ 可以单独深审。
 ⇒ ⇒ ⇒ 「未深审部分」需要一个**新锚点**才能进台账 ⇒ ⇒ ⇒ 另登记 **`TODO-282`**。
-
-## TODO-109: `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 🟡
-
-**现状**（2026-11-03 实测）：`src/api/stream.ts` 有**两个**列表方法：
-
-| 方法 | 返回 | 谁在用 |
-|---|---|---|
-| `listByProject` | **手写** `StreamListItem`（5 字段，含**契约里没有**的 `tag_number`） | Vessel / SepEquip / Heat / Cv 四个计算页 |
-| `list` | **契约派生** `StreamResponse` + 四项筛选 | 物流列表页（T6） |
-
-⚠️ 计划要求把 `listByProject` 的返回类型也换成契约派生 —— **实测会打破 4 个
-消费者**：它们把结果映射成 `{stream_id, tag_number}`，而 `tag_number`
-**不在契约里**（物流没有位号）⇒ 4 处 `s.tag_number` 全部编译不过。
-
-⇒ 本批**另开** `list` 走契约派生，`listByProject` 一行不动。
-
-**建议**：四个计算页的 Select 标签改用 `stream_name`（顺带修掉「标签恒为
-undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProject`，
-统一走 `list`。
-
-**归属**：下一批（与 §7.7.1 其余筛选/列口径一并收口）。
 
 ## TODO-235: 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 🟠
 
@@ -1485,7 +1463,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（227 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（228 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1719,3 +1697,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-064` | 全仓 **57 个**手写类型与生成契约 schema 同名（🟡 长期债，已有棘轮守卫） ✅ 已闭（2026-12-13 · 清理计划 §1.5 · **D7-A**）⇒ ⇒ ⇒ 闭环定义 =「**三档机械判据 + 纳入 `api:audit-types` 棘轮**」⇒ ⇒ ⇒ 交付：`pcs-frontend/scripts/handwritten-types-inventory.mjs`（新 · 三档判据：① 零消费方⇒DEAD ② 有消费方且字段/粗分类/必填集一致⇒REEXPORT ②b 已是契约派生⇒CONTRACT ③ 其余⇒MANUAL+**逐条原因**）· `pcs-frontend/scripts/handwritten-types-baseline.json`（新 · **棘轮基线 85 个 · 不许涨**）· `pcs-frontend/scripts/audit-handwritten-types.mjs`（扩展 · `--ratchet` 退出码 1 + `--write-baseline`）· `pcs-frontend/tests/types/handwritten_types_verdict.test.ts`（新 · 7 例 · 含 **3 条变异自证**）⇒ ⇒ ⇒ 实测分布：**① DEAD 0 · ② REEXPORT 23 · ②b CONTRACT 17 · ③ MANUAL 45**⇒ ⇒ ⇒ ⚠️ **债本身仍在**（68 个待迁）⇒ ⇒ ⇒ **拆条 `TODO-289`** | 2026-12-13 |
 | `TODO-167` | 前端还有别处把**占位常量**当真项目 id 用 ✅ 已闭（2026-12-13 · 清理计划 §167）⇒ ⇒ ⇒ ① **`src/mocks/`** 的裸 `PROJECT_ID` **全部改名** `MOCK_PROJECT_ID`（**唯一**定义在 `src/mocks/seed/ids.ts`；`seed/pms.ts` 用 `import` + `export {}` ⇒ 光 `export { X } from` **不产生本地绑定** ⇒ TS2304）⇒ ⇒ ⇒ ② **`src/constants/env.ts`** 的 `PLACEHOLDER_PROJECT_ID` / `PROJECT_ID` **删掉**（**零消费者** ⇒ 常量 = **纯陷阱**：下一个人会 import 它）⇒ ⇒ ⇒ ③ **AST 守卫**（`tests/lib/project_id_constants.test.ts` · 4 例）⇒ 用 **TS AST** 而**不是正则** ⇒ ⇒ ⇒ 正则会连**注释**一起命中 ⇒ ⇒ ⇒ 逼人**不许解释** ⇒ ⇒ ⇒ 不可接受；守卫钉「`src/` 里**没有裸** `PROJECT_ID` 标识符」+「mock 侧只有**一份**定义」⇒ ⇒ ⇒ **变异自证**：加一处 `export const PROJECT_ID` ⇒ 守卫红 ⇒ ⇒ ⇒ 还原 ⇒ 4 passed · typecheck / lint clean · vitest 143 文件 / 1268 例全绿 | 2026-12-13 |
 | `TODO-280` | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红** ⇒ Redis 抖动 ✅ 已闭（2026-12-13 · 清理计划 §280）⇒ ⇒ ⇒ ① **偶发率量化**（连跑 PG 车道 N 轮）：修前 **11 有效轮 ⇒ 4 绿 / 7 红**（WS-HIT ⇒ **64 %**；红的**永远是**同一条用例）⇒ ⇒ ⇒ 修后 **11 / 11 全绿**（0 次 WS-HIT）⇒ ⇒ ⇒ ② **根因** = `accept()` **先于** `registry.add()` ⇒ ⇒ ⇒ 客户端**以为连上了**而 Redis 订阅**还没建好** ⇒ ⇒ ⇒ 那一刻发布的消息**丢失**（pub/sub **无补发**）⇒ ⇒ ⇒ ③ **修法 = 收紧触发条件**（**订阅就位**再 `accept()`）⇒ ⇒ ⇒ ⚠️ **不是**放宽超时（② 明写「不做」⇒ ⇒ ⇒ 10s 有界等待**原样保留**）⇒ ⇒ ⇒ 订阅失败 ⇒ 握手**不能**成功（关连接 1008 `HANDSHAKE_FAILED` ⇒ 不留「连上了却收不到」的连接）· ⚠️ **修前第 1 轮作废**（那轮我**在车道运行途中改了** `scripts/pytest_pg.sh` ⇒ bash 惰性读脚本 ⇒ 报「EOF 未预期的引号」⇒ 不是产品行为 ⇒ 不计入）· ⚠️ **③（拆成「Redis 层」+「WS 层」两段）没做**⇒ ⇒ ⇒ 可选优化 ⇒ ⇒ ⇒ 登记为延后项 | 2026-12-13 |
+| `TODO-109` | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 ✅ 已闭（2026-12-13 · 清理计划 §109）⇒ ⇒ ⇒ ① **删掉** `StreamListItem` 与 `listByProject` ⇒ ⇒ ⇒ 四个计算页（Vessel / SepEquip / Heat / Cv）**统一走** `list`（契约派生 `StreamResponse`）⇒ ⇒ ⇒ ② **标签改用 `stream_name`**（契约叫它「**管段物流号**」）⇒ ⇒ ⇒ **顺带修掉「标签恒为 `undefined`」**（`tag_number` **不在契约里** —— 物流是**流量**不是设备 · 位号是 `TaggedRecordMixin` 给**计算记录**的）⇒ ⇒ ⇒ ③ **棘轮**（新 `tests/api/stream_api_contract.test.ts` · 5 例）⇒ **TS AST** 而非正则（正则连注释/字符串一起命中 ⇒ ⇒ ⇒ 逼人删解释 ⇒ ⇒ ⇒ 不可接受）⇒ ⇒ ⇒ 钉「`src/api/**` 里「手写 `interface` 当 axios 响应」的**数量不许涨**（4 → **3**）⇒ ⇒ ⇒ **变异自证**：加回 `StreamListItem` ⇒ 守卫红 ⇒ ⇒ ⇒ 还原 ⇒ 5 passed · typecheck / lint clean · vitest 144 文件 / 1274 例全绿 | 2026-12-13 |

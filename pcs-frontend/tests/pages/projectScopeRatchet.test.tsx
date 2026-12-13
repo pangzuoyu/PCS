@@ -87,7 +87,7 @@ vi.mock('../../src/hooks/useProjectScope', () => ({
   }),
 }));
 
-const listByProject = vi.fn().mockResolvedValue([]);
+const list = vi.fn().mockResolvedValue([]);
 const importHtri = vi.fn().mockResolvedValue({
   calc_id: 'h1',
   calc_type: 'HEAT',
@@ -102,7 +102,7 @@ const importHtri = vi.fn().mockResolvedValue({
 });
 
 vi.mock('../../src/api/stream', () => ({
-  streamApi: { listByProject: (...args: unknown[]) => listByProject(...args) },
+  streamApi: { list: (...args: unknown[]) => list(...args) },
 }));
 vi.mock('../../src/api/heat', () => ({
   heatApi: {
@@ -133,7 +133,7 @@ beforeEach(() => {
   scopeState.projectId = 'proj-real';
   scopeState.workspaceId = 'ws-real';
   scopeState.error = null;
-  listByProject.mockClear();
+  list.mockClear();
   importHtri.mockClear();
   listHeatExchange.mockClear();
   createHeatExchange.mockClear();
@@ -155,12 +155,12 @@ describe('HEAT 页 — 作用域闸门', () => {
     scopeState.error = '当前身份没有可用的项目作用域';
     render(<HeatComputePage />);
     expect(screen.getByTestId('scope-error')).toBeTruthy();
-    await waitFor(() => expect(listByProject).not.toHaveBeenCalled());
+    await waitFor(() => expect(list).not.toHaveBeenCalled());
   });
 
   it('有作用域 ⇒ 物流列表按**真 project id** 取', async () => {
     render(<HeatComputePage />);
-    await waitFor(() => expect(listByProject).toHaveBeenCalledWith('proj-real'));
+    await waitFor(() => expect(list).toHaveBeenCalledWith('proj-real'));
   });
 
   it('导入 ⇒ 提交体的 `project_id` / `workspace_id` 是**真值**', async () => {

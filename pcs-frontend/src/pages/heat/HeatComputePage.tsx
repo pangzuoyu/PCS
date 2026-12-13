@@ -52,10 +52,15 @@ import { streamApi } from '../../api/stream';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { ScopeNotice } from '../../components/common/ScopeNotice';
 
-/**streams 列表条目（仅取 Select 所需子集，避免引入全 stream 详情类型）。*/
+/**
+ * streams 列表条目（仅取 Select 所需子集，避免引入全 stream 详情类型）。
+ *
+ * ⚠️ 此前这里有 `tag_number` —— **契约里根本没有那个字段**
+ * （物流是**流量**不是设备，位号是 `TaggedRecordMixin` 给**计算记录**的）
+ * ⇒ ⇒ ⇒ 标签**恒为 `undefined`** ⇒ ⇒ ⇒ TODO-109 删掉它。
+ */
 interface StreamListItem {
   stream_id: string;
-  tag_number: string;
   stream_name: string;
   phase?: string;
 }
@@ -119,14 +124,14 @@ export function HeatComputePage(): JSX.Element {
     let cancelled = false;
     setStreamsLoading(true);
     streamApi
-      .listByProject(projectId)
+      .list(projectId)
       .then((streams) => {
         if (cancelled) return;
         const opts = (streams as StreamListItem[]).map((s) => ({
           value: s.stream_id,
           label: (
             <span>
-              <code>{s.stream_id}</code> {s.tag_number} — {s.stream_name}
+              <code>{s.stream_id}</code> {s.stream_name}
               {s.phase ? ` (${s.phase})` : ''}
             </span>
           ),
