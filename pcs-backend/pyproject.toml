@@ -34,6 +34,21 @@ dependencies = [
     "prometheus-client>=0.26.0",
 ]
 
+[project.optional-dependencies]
+# TODO-146（2026-12-13 · 清理计划 §146）：AI 可选依赖组。
+# ⚠️ **默认环境不装这三个包** —— `uv sync` / `uv run` 只装默认组 ⇒ 运行时零影响。
+# ⚠️ **vllm 故意不在这个组里**：实测 `vllm>=0.8` 要求 `numpy<2.5`
+# （vllm<0.20.0 ⇒ numpy<2.3；vllm>=0.20.0 ⇒ numba 0.65 ⇒ numpy<2.5）
+# ⇒ ⇒ ⇒ 而本仓锁定的 numpy 是 **2.5.2** ⇒ ⇒ ⇒ **两者不可同时满足**
+# （`uv pip compile` 实测：`your requirements are unsatisfiable`）
+# ⇒ ⇒ ⇒ 把它放进来 ⇒ uv 必须把 **numpy 降到 <2.5** ⇒ ⇒ ⇒ **默认环境被连带改**
+# ⇒ ⇒ ⇒ 那正是「optional 组不影响默认环境」要避免的事（D19 / TODO-146 的原教训）。
+# ⇒ ⇒ ⇒ 解法只有两条（**都要人裁**）：① 降 numpy（动默认环境）② vllm 单独一个锁。
+ai = [
+    "langchain>=0.3",
+    "ollama>=0.4",
+]
+
 # P6-6A-6 v5.1 — wheel 构建：hatch backend（uv default），include JSON sidecar (B-2 落实)
 # Behr 系数 JSON 必须在 wheel 安装后通过 importlib.resources 可访问
 [build-system]
