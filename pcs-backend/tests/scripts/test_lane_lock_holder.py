@@ -95,6 +95,39 @@ def test_持锁者脚本在没人占锁时如实说看不到(tmp_path):
     assert "看不到持锁者" in out, f"没人占锁时不该报出持锁者：\n{out}"
 
 
+def test_抢锁失败的对手不算持锁者(held_lock):
+    """⚠️⚠️ **粗口径会把「抢锁失败的对手」也报成持锁者**。
+
+    `fuser` / `lsof` / `/proc` 只能看出「**打开着这个锁文件**」
+    ⇒ ⇒ ⇒ 抢锁失败的那个 contender（它 `exec 9>` 打开了文件却**没拿到锁**）
+    ⇒ ⇒ ⇒ 也在名单里 ⇒ ⇒ ⇒ 报告**指错了人** ⇒ ⇒ ⇒ 害人去杀无辜进程。
+    ⇒ ⇒ ⇒ 首选 `lslocks`（**唯一知道 flock 锁**的工具）。
+    """
+    lock_file, pid = held_lock
+    # ⇒ ⇒ ⇒ 模拟真实场景：**抢锁失败**的 contender（`exec 9>` 打开了锁文件
+    #    却**没拿到锁**）在**自己的进程里**调报告脚本
+    #    ⚠️ `flock -n <file> <cmd>` 在**拿不到锁时根本不跑 `<cmd>`**
+    #    ⇒ ⇒ ⇒ 只能自己 `exec 9>` + `flock -n 9` 失败后再调
+    contender = subprocess.run(
+        [
+            "sh",
+            "-c",
+            'exec 9>"$1"; flock -n 9 || sh "$2" "$1"',
+            "sh",
+            str(lock_file),
+            str(HOLDER_SCRIPT),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    out = contender.stdout + contender.stderr
+    assert str(pid) in out, f"真正的持锁者（{pid}）没被报出来：\n{out}"
+    assert "粗口径" not in out, (
+        f"报告退化成了「打开着这个文件」的粗口径 ⇒ ⇒ ⇒ 真正的持锁者没被认出：\n{out}"
+    )
+
+
 def test_持锁者脚本不杀任何进程(held_lock):
     """⚠️⚠️ **绝不自动杀占锁进程** —— 可能是**别人正在跑的**车道。"""
     lock_file, pid = held_lock
