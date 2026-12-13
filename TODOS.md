@@ -23,7 +23,7 @@
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（25 条）⇒ ⇒ **已关闭**的 242 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（27 条）⇒ ⇒ **已关闭**的 242 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -52,6 +52,8 @@
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-288` | 🟡 | `spec/` 里 `source_type` 的**词表值域**与代码的 13 值长期不一致 |
 | `TODO-291` | 🟡 | 交付物 issue 面深审的 **7 条 MEDIUM + 2 条 LOW** 遗留 |
+| `TODO-295` | 🟡 | `GET /report/{id}/verify` 的 `match` **恒为 false** ⇒ ⇒ ⇒ 现场完整性校验**形同虚设** |
+| `TODO-296` | 🟢 | 前端导入向导**只显示** `committed_count` ⇒ ⇒ ⇒ `skipped_count` / `unreliable_count` **不可见** |
 
 
 
@@ -1150,6 +1152,70 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 **归属**：独立批次（#6 / #7 / #13 是**契约与角色的纯机械改动** ⇒ 可先做；
 #8 / #9 / #10 含**口径裁决** ⇒ 要先问「哪边对」；#11 牵**迁移** ⇒ 走 PG 车道 + 两库 `alembic check`）。
+
+---
+
+## TODO-295: `GET /report/{id}/verify` 的 `match` **恒为 false** ⇒ ⇒ ⇒ 现场完整性校验**形同虚设** 🟡
+
+**来源**：清理计划批 2 的**最终评审**（2026-12-14）⇒ ⇒ ⇒ 评审在复核
+「重复生成 ⇒ 指针行 ⇒ 端点跟到成品」这条链时**顺带**查出 ⇒ ⇒ ⇒ **先有**（早于本批），
+本批**只**把指针行那半修好 ⇒ ⇒ ⇒ 这一半**没动**。
+
+**事实**（`pcs-backend/app/api/v1/report.py`）：
+
+- `_file_intact()`（约 554 行）拿**磁盘文件的 sha256**（`sha256(path.read_bytes())`）
+  与 `target.content_hash` 比；
+- 而 `content_hash` 存的是 **canonical 内容摘要** ——
+  `report_service._content_hash(blocks, style, output_format, ctx)`，
+  **不是**渲染出来的字节的 sha256（**刻意**如此：内容摘要要跨渲染器稳定）；
+- ⇒ ⇒ ⇒ 两边**永不相等** ⇒ ⇒ ⇒ **`match` 对任何真文件恒为 `false`**。
+
+**后果**：端点 docstring 明写「现场扫码的人手里没有原始文件，唯一**可执行**的校验是
+文件完整性」⇒ ⇒ ⇒ 而这条校验**永远报「不一致」** ⇒ ⇒ ⇒ 现场人员看到
+`match=false` 无从判断「文件被改过」还是「这个校验坏了」⇒ ⇒ ⇒ **形同虚设**。
+
+**为什么没有测试发现**：单测里**没有**一条断言 `match=true`（真 PG 上也没有）
+⇒ ⇒ ⇒ 「绿灯」**证明不了**它能通过。
+
+**修法方向**（**需要口径裁决**，不代裁）：
+
+- ① **另存一列** `file_sha256`（渲染后文件的字节摘要）⇒ `match` 比它
+  ⇒ ⇒ 牵**迁移** ⇒ 须 PG 车道 + **两库各跑一次 `alembic check`**；
+- ② **改 `content_hash` 的语义**成字节摘要 ⇒ ⇒ ⇒ **契约变更**（哈希端点
+  `record_hash_digest` 也会跟着变）⇒ ⇒ ⇒ 与 ADR-0031 的落库约定抵触 ⇒ 须裁决；
+- ③ `verify` 端点**明示**「`match` 恒为 false（未接字节摘要）」⇒ ⇒ ⇒ 最省事，
+  但**继续形同虚设**。
+
+**归属**：独立批次（① 建议）—— 须裁决 ①/② 后再做。
+
+**证据**：`app/api/v1/report.py::_file_intact` / `app/services/report/report_service.py::_content_hash`。
+
+---
+
+## TODO-296: 前端导入向导**只显示** `committed_count` ⇒ ⇒ ⇒ `skipped_count` / `unreliable_count` **不可见** 🟢
+
+**来源**：清理计划批 2 的**最终评审**（2026-12-14 · MINOR）⇒ ⇒ ⇒ **本批已修**的
+是同一页的**错误文案**（`errorText`）⇒ ⇒ ⇒ 这一条**是另一个面**。
+
+**事实**（`pcs-frontend/src/pages/sim/ImportWizardPage.tsx`）：
+
+- `handleConfirm()` 只取 `res.committed_count` 存进 state；
+- 契约（`POST /imports/excel/commit`）返回 **3 个计数**：
+  `committed_count` / `unreliable_count` / `skipped_count`
+  （测试的 mock 里三个都有）；
+- ⇒ ⇒ ⇒ 确认步只显示「导入完成：成功落库 N 条」⇒ ⇒ ⇒
+  **被跳过的**与**标为不可靠的**那些行**用户看不到**。
+
+**为什么算缺陷**：导入是**批量**操作 ⇒ ⇒ ⇒ 「成功 10 条」旁边没有
+「跳过 3 条 / 不可靠 2 条」⇒ ⇒ ⇒ 用户以为全进去了 ⇒ ⇒ ⇒ 下一轮发现数据不对时
+**无从追起**（与 TODO-243 同族：信息不可见 ⇒ 用户被蒙在鼓里）。
+
+**修法方向**：确认步的 Alert 里**逐项显示**三个计数（`skipped_count` /
+`unreliable_count` 非 0 时**显式**点名，别只显示「无」）⇒ 纯前端、无契约变更。
+
+**归属**：独立小批（纯前端）。
+
+**证据**：`pcs-frontend/src/pages/sim/ImportWizardPage.tsx::handleConfirm`。
 
 ---
 
