@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 234 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 235 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（30 条）⇒ ⇒ **已关闭**的 234 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（29 条）⇒ ⇒ **已关闭**的 235 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -33,7 +33,6 @@
 | `TODO-238` | 🟠 | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 |
 | `TODO-240` | 🟡 | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 |
 | `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
-| `TODO-098` | 🟢 | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 |
 | `TODO-100` | 🟢 | 下一轮 review **必须**覆盖的未深审部分（复审追问 2） |
 | `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
 | `TODO-290` | 🟡 | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** |
@@ -368,15 +367,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - **严重度**：MEDIUM（当前无功能故障；③ 的那些少字段时**静默**）
 - **关联**：`TODO-064`（已闭 · 判据与棘轮）· `pcs-frontend/scripts/audit-handwritten-types.mjs`
   （`--ratchet` 退出码 1）· `pcs-frontend/tests/types/handwritten_types_verdict.test.ts`
-
-## TODO-098: `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 🟢
-
-**What:** **1864 / 1873 行**（2026-12-11 实测；原写「1462 / 1651」（2026-12-06）⇒ **再次漂**
-⇒ 更早的「1420 / 1029」也早已不成立）⇒ 每批继续长 ⇒ 提取债务无人排期。
-**Pre-existing**（评审 maintainability 登记）。
-
-**Fix 方向:** deliverable_service 按读面/写面/客户批准拆；handlers 按域拆文件
-（MSW 注册顺序无关 ⇒ 拆分安全）。
 
 ## TODO-100: 下一轮 review **必须**覆盖的未深审部分（复审追问 2） 🟢
 
@@ -1318,7 +1308,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（234 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（235 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1559,3 +1549,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-278` | 其余 **5 类**结果记录的 mock POST **仍无状态** ⇒ 「保存后看到新行」只对冷却塔成立 ✅ 已闭（2026-12-13 · 清理计划 §278）⇒ ⇒ ⇒ ① **前提复核（先查再动）**：契约里 **6 类**结果记录**都有** `POST /{module}/results`（201）⇒ ⇒ ⇒ mock 通道**只覆盖冷却塔** ⇒ ⇒ ⇒ 其余 5 类在 dev 通道**会撞 404** ⇒ ⇒ ⇒ ⚠️ 条目原话「mock POST 仍只回响应体、不落任何东西」**已过期**（更严重：那 5 个 POST **压根没写** ⇒ 无从加状态）⇒ ⇒ ⇒ ② **交付**：`src/mocks/store.ts` 补 **5 份可变 store**（`filtration/flare/openChannel/psychro/costEstResultStore` · `resetMockStores()` 一并复位）⇒ 新文件 `src/mocks/results.ts`（**不**塞进 1900+ 行的 `handlers.ts` ⇒ TODO-098 要拆）⇒ **5 个 POST handler**（GET / POST / PATCH **同读同写**同一份 store）⇒ ⇒ ⇒ ③ **口径照后端**：必填字段 · 默认值（flare `API_521` · psychro `ASHRAE_FUND_2021`）· 「至少一个业务字段」（flare/psychro ⇒ `FLARE_PERSIST_INPUT_ERROR` / `PSYCHRO_PERSIST_INPUT_ERROR`）· `sign_status` **9 态**校验（⇒ `FLARE_RESULT_SIGN_STATUS_INVALID` / `PSYCHRO_RESULT_SIGN_STATUS_INVALID`）· 缺必填 ⇒ 422 `VALIDATION_ERROR`（同后端请求校验层）⇒ ⇒ ⇒ ④ ⚠️ **位号重复不模拟**（后端这几个模块**没有**显式查重 ⇒ DB 唯一约束直接抛 `IntegrityError` ⇒ 500 ⇒ 那是后端缺陷 · 不是契约行为 ⇒ mock 不复刻 500）⇒ ⇒ ⇒ ⑤ **守卫** `tests/mocks/resultPosts.test.ts`（**11 例**：5 个模块**逐个** POST ⇒ 201 ⇒ 随后的 GET 列表里能读到新行 + id 唯一 · 缺必填 ⇒ 422 且**一行都不落** · 无业务字段 ⇒ 422 · 非法 `sign_status` ⇒ 422 · 无 token ⇒ 401 且**一行都不落** · 5 个路径**都在 OpenAPI 里且有 POST** ⇒ 契约漂移可见）⇒ **RED**（模块不存在）⇒ ⇒ ⇒ **GREEN 11 passed** ⇒ ⇒ ⇒ **变异自证**：抽掉 `store.push` ⇒ **5 例实测打红** ⇒ 还原后绿 ⇒ ⇒ ⇒ 前端全量 **147 文件 / 1294 例全绿** · typecheck / lint clean · `api:audit-types` 棘轮 **85 不许涨** 未破 | 2026-12-13 |
 | `TODO-236` | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** ✅ 已闭（2026-12-13 · 清理计划 §236）⇒ ⇒ ⇒ ① **交付**：`tests/e2e_flows/test_e2e_ldap_login.py`（**11 例** · E2E 车道）—— 真 LDAP bind ⇒ ⇒ ⇒ 组→角色映射 ⇒ ⇒ ⇒ 真 JWT 签发 ⇒ ⇒ ⇒ 惰性建 `users` 行 ⇒ ⇒ ⇒ 登录审计（成功 **与** 失败）⇒ ⇒ ⇒ **不靠 mock 登录** ⇒ ⇒ ⇒ mock 通道**验不到**的那几段第一次被覆盖 ⇒ ⇒ ⇒ ② ⚠️ **暴露 3 个真实缺陷**（此前被 mock 登录掩盖 ⇒ ⇒ ⇒ 那条链**从没跑通过**）：**compose 的 `openldap-seed` 从没灌过种**（osixia ENTRYPOINT 把 `command` 当服务名 ⇒ `sleep: invalid option -- 'x'` ⇒ 且 `||true` 吞掉失败）· **`ldap_user_dn_template` 默认值与仓内目录不一致**（`CN=Users` vs 目录的 `ou=Users` ⇒ bind **永远** `invalidCredentials`）· **「组 ⇒ 角色」从没生效过**（memberof overlay 默认配置是 `groupOfUniqueNames`/`uniqueMember` ⇒ seed 用 `groupOfNames`/`member` ⇒ overlay 不管它 ⇒ `memberOf` 永远空 ⇒ **所有人都落 DESIGNER 兜底** · 实测 bob 拿到的就是 DESIGNER）⇒ ⇒ ⇒ 三处**分别**修（seed 的 entrypoint+环境变量口令 / 默认值+`.env`+`.env.example`+文档+mock DN **四处对齐** / seed 改组类+**用户条目排在组之前**）⇒ ⇒ ⇒ ③ **证据**：E2E 车道 `PG_PYTEST_MARK="e2e and ldap" bash scripts/pytest_e2e.sh` ⇒ **54 passed / 0 skipped**（闸门③「有 skip ⇒ 判红」⇒ 0 skip ⇒ 绿灯携带信息 · LDAP 不可达 ⇒ **直接判红** ⇒ 不用 skip 表达「环境没就位」）· 默认车道鉴权子集 ⇒ **94 passed** ⇒ ⇒ ⇒ ④ **顺带修掉自己引入的红灯**（TODO-141 棘轮）：`test_equip_list_status_vocab.py` 用 `client` ⇒ 文件数 **103 > 上限 102** ⇒ 守卫两条断言同红 ⇒ ⇒ ⇒ 修法 = **迁到 `strict_client`**（不是加 `# client-ok:` 理由 ⇒ 那是放宽不是收敛）⇒ 迁完 **102** ⇒ 全绿 ⇒ ⇒ ⇒ ⑤ **遗留**：前端 `LoginPage` **仍只有 mock 登录表单** ⇒ 真实 LDAP 登录**无前端入口** ⇒ **另登记 `TODO-290`**（功能缺口 ≠ 覆盖缺口） | 2026-12-13 |
 | `TODO-155` | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） ✅ 已闭（2026-12-13 · 清理计划 §155）⇒ ⇒ ⇒ ① **交付** `pcs-backend/tests/e2e_flows/test_e2e_arq_worker.py`（新 · E2E 车道）—— **进程内**起**真** ARQ worker（连**真** Redis · `WorkerSettings.functions` · `cron_jobs=[]` · `handle_signals=False` · `on_shutdown=None`（生产那个钩子会 `dispose_engines_async()` ⇒ 会拆掉车道在用的 engine）· `retry_jobs=False`）⇒ ⇒ ⇒ 「HTTP 入队 → Redis → worker 消费 → 落库 / 改状态」整条链**真的走一遍**⇒ ⇒ ⇒ worker 的 DB 指向**隔离 schema**（`e2e_client` 已换掉 `app/db/session.py` 的模块级单例 ⇒ public 一个字节不动）· **Redis 不可达 ⇒ 直接判红（不 skip）**（同 `test_e2e_ldap_login.py` 口径 ⇒ skip 会让车道绿灯不携带信息）；② **两条用例**：AI 审计（`ai_audit_log` 的**唯一写入者**是 worker ⇒ 这行存在 = worker 真消费了 job ⇒ 队列断当场红）+ 报表生成（202 ⇒ 真 Redis ⇒ 真 worker ⇒ SUCCEEDED ⇒ 且 Redis 里有 `arq:result:<task_id>` ⇒ job **真跑完**了）；③ ⚠️ **第一次跑就撞出一个真实缺陷（bug-2374 · 已修）**：worker 完成后**端点建的那一行不见了** ⇒ `GET /report/{id}/status` **恒 404** ⇒ 调用方拿 202 里那个 `report_file_id` 轮询 ⇒ **永久 404** ⇒ 而契约明写「`report_file_id` 是**轮询的必需品**」（`app/schemas/report.py::ReportGenerateResponse`）⇒ **契约被实现违反** ⇒ 根因 = worker 渲染完另起一行登记成品 ⇒ `_finalize` 的 dup 分支把端点那行**删掉** ⇒ **id 变了** ⇒ 修法 = id 必须在**渲染前**定下来（它被签进二维码里）⇒ `report_service.generate(..., report_file_id=…)` 透传 ⇒ `_upsert_report_file` 增「按 id **就地更新**」那一支 ⇒ worker 传 `row.report_file_id` ⇒ **同一个 id 活到最后**；④ ⚠️ **顺带补上一条单测的「空洞绿灯」**：`test_task_marks_row_succeeded_with_real_path` 断言「最后只剩一行且 SUCCEEDED」⇒ **哪一行**它不管 ⇒ 「占位行被删、成品行换了 id」照样绿 ⇒ 新增 `test_task_keeps_the_row_id_the_endpoint_handed_out` 断言**同一个 id**（RED 实测 id 变了 ⇒ 修完 GREEN）；⑤ **证据**：E2E 车道 **56 passed / 0 skipped**（`bash scripts/pytest_e2e.sh` · exit 0）· 报表相关单测 **327 passed** | 2026-12-13 |
+| `TODO-098` | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 ✅ 已闭（2026-12-13 · 清理计划 §098）⇒ ⇒ ⇒ ① **前端**：`pcs-frontend/src/mocks/handlers.ts` **1926 → 100 行**（纯聚合：re-export + 数组 concat）· 新增 `src/mocks/fixtures.ts`（553 行 · 跨域 fixture/工具/`isAuthed`）+ 11 个域文件（`auth` 41 · `streams` 182 · `config` 209 · `notifications` 27 · `assetVersions` 16 · `calc` 235 · `util` 54 · `audit` 109 · `resultRecords` 210 · `deliverables` 85 · `contract` 301）⇒ ⇒ ⇒ **全部 < 800 行** ⇒ ⇒ ⇒ ⚠️ **原前提是错的**：「MSW 注册顺序无关 ⇒ 拆分安全」—— **MSW 是「先匹配先赢」⇒ 注册顺序就是语义** ⇒ ⇒ ⇒ 拆分必须**逐字保住顺序** ⇒ ⇒ ⇒ 做法 = 各域文件按**原文件里的先后次序**导出 handler 数组 · 聚合文件按同序 concat ⇒ ⇒ ⇒ **独立复核**：旧 **78** 条 (method, path) 多重集 == 新 **78** 条（`missing: []` / `extra: []` / `identical: True`）· 守卫 `tests/mocks/handlers.test.ts` 的源码扫描**从「只扫 handlers.ts」扩到「递归扫整个 `src/mocks/` 树」**（去注释后匹配 `buildStreamDetail`/`StreamDetailPayload`）+ **负控制用例**（临时造违规文件 ⇒ 必须被抓到）⇒ ⇒ ⇒ 基线 **1295 → 1296** · ② **后端**：`app/services/deliverable_service.py` **1864 → 279 行**（保留 docstring · `_TOKEN_SHAPE` · `_utcnow` · `_read_credential` · 3 个 dataclass · 2 个 stmt builder · `DeliverableService` **组合声明**）+ 新目录 `app/services/deliverable/`（`__init__` 1 · `query` 334 · `issue` 478 · `numbering` 205 · `sign` 503 · `proxy` 305）⇒ ⇒ ⇒ 棘轮白名单**只改路径、不改限定名**（各 mixin 类名仍叫 `DeliverableService`）⇒ ⇒ ⇒ **行为零变化** · 验证：`pytest tests/architecture/ -q` → **182 passed** · `pytest tests/ -q -k deliverable` → **197 passed / 14 skipped** · commit：前端 `b364620e` · 后端 `54ff5a8f` | 2026-12-13 |
