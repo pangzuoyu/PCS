@@ -8873,3 +8873,75 @@ typecheck）。优先迁「零消费方」的（它们连棘轮都判死，会�
 **代价**：按 `user_id` 查不到行时**多一次查询**（mock 用户**每请求**一次）
 ⇒ ⇒ ⇒ 这是「停用即刻生效」的价格（模块 docstring 已记）。
 
+## TODO-144: WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） ✅
+
+**现状**（2026-11-12 · P9B-4 评审 **#24** 的**剩余一半** · 评审给的两个选项里
+选了**最小方案**，传输层那一半未做）：
+
+`app/api/v1/ws.py` 的握手失败路径调 `websocket.close(code=1008, reason=<code>)`
+**且是在 `accept()` 之前** ⇒ 按 ASGI 规则，服务端会把它当成 **HTTP 403 握手拒绝**
+⇒ close code（1008）与 reason（`USER_DISABLED` / `MISSING_TOKEN` /
+`INVALID_TOKEN` / `HANDSHAKE_FAILED`）**到不了客户端**
+⇒ **每一种拒绝在客户端看来完全一样**。
+
+⚠️ **更隐蔽的一半**：Starlette 的 `TestClient` 会把 accept 前的 close **还原成**
+`WebSocketDisconnect(1008)` ⇒ **测试观察到的是一个部署里并不存在的拒绝语义**
+⇒ 「绿灯的测试，nobody 能观测的通道」。
+⇒ 本批已做的（最小方案）：**原因写进日志**（`logger.warning`）
++ docstring **不再**承诺「客户端能区分拒绝原因」+ 契约测试旁加注。
+
+**证据**：`app/api/v1/ws.py::notifications_ws` 的 docstring（§「拒绝原因只对日志可见」）
++ `tests/api/v1/test_ws_notifications.py::test_ws_requires_a_token`（断言 1008）。
+
+**要真正做到「原因到达客户端」** ⇒ 必须 **先 `accept()` 再 `close(code, reason)`**
+⇒ 客户端会看到「**连上了又断**」⇒ 与本模块 docstring 原来的论证
+（「先 accept 再关会让前端把它记成『连上了但没消息』」）**直接冲突**
+⇒ **这是传输层的设计裁决**，不是 bug 修复 ⇒ 需要**产品/架构裁决**：
+- **选项 A**（本批现状）：拒绝原因**只对日志可见** ⇒ 客户端只能看到
+  「连不上」，**不能**区分「被停用」与「token 坏了」；
+- **选项 B**：先 accept 再 close ⇒ 原因到达客户端 ⇒ 客户端要能处理
+  「刚连上就断」这一状态（前端目前**没有** WS 消费者）。
+
+⚠️ **暴露面**：本仓**没有** `/api/v1/ws/notifications` 的前端调用方
+⇒ 选项 B 的前端配套成本目前是 **0** ⇒ 若将来接上前端，**趁那时**一起做。
+
+**触发条件**：前端开始消费通知 WebSocket，且需要区分拒绝原因
+⇒ 那时做选项 B（**含**前端「连上即断」的处理）。
+
+⇒ 归属：独立设计债（不进 P9B-4 评审修复批）。
+
+**本批登记（2026-12-12 · 批 A2）**：**需产品 / 协议裁决** ⇒ ⇒ ⇒ 本批**不夹带**
+⇒ ⇒ ⇒ ⇒ ⚠️ 选项 B 会改**握手协议**（先 accept 再 close）⇒ ⇒ ⇒ ⇒ ⇒ 客户端要能处理
+「刚连上就断」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **前端 WS 客户端要联动**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不是纯后端一行**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **触发条件仍未变**（前端**没有** WS 通知消费者
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 选项 B 的配套成本仍是 **0**）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **趁那时一起做**（前端一接就立刻做）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不做**「只改后端」
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **原因到不了客户端 = 没改**。
+
+
+### ✅ 2026-12-13 · 批 2 · **原因已可达**（本条**关闭**）
+
+**落法**：**选项 B**（先 `accept()` 再 `close(1008, reason=<错误码>)`）
+⇒ ⇒ ⇒ 握手**真的完成**（HTTP 101）⇒ ⇒ ⇒ 随后立刻带 reason 关连接
+⇒ ⇒ ⇒ **客户端能区分**「被停用」/「token 坏了」/「缺 token」/「服务端故障」。
+
+⚠️ **判据不是「能读到 reason」** —— `Starlette` 的 `TestClient` 会把
+**accept 前**的 close **还原成** `WebSocketDisconnect(1008, reason=…)`
+⇒ ⇒ ⇒ 旧实现**也**能读到 reason ⇒ ⇒ ⇒ 那是**假绿**
+⇒ ⇒ ⇒ 唯一能区分的判据是「**握手完成过**」（`websocket_connect` 的
+`__enter__` **不抛**）⇒ ⇒ ⇒ `tests/api/v1/test_ws_notifications.py` 3 条新用例。
+
+⚠️ **客户端契约**（前端接上时**照着写**）：
+① 握手**成功** ⇒ 客户端**必须**处理「**刚连上就断**」（`onopen` 紧跟 `onclose`）；
+② `onclose.code = 1008`（policy violation）⇒ 不是正常关闭；
+③ `onclose.reason` = 错误码（`MISSING_TOKEN` / `INVALID_TOKEN` /
+`USER_DISABLED` / `HANDSHAKE_FAILED`）⇒ 按它分流。
+
+⚠️ **本仓没有前端 WS 消费者** ⇒ ⇒ ⇒ 配套成本仍为 **0**
+⇒ ⇒ ⇒ 契约写在 `app/api/v1/ws.py::notifications_ws` 的 docstring 里。
+
+**证据**：`app/api/v1/ws.py::_reject_handshake` + `notifications_ws` docstring
++ `tests/api/v1/test_ws_notifications.py`（3 条）⇒ **RED 3 failed → GREEN 28 passed**。
+

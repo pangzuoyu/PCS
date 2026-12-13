@@ -727,3 +727,87 @@ def test_lifespan_closes_the_redis_connections(monkeypatch):
     finally:
         set_broadcaster(None)
         ws_mod.set_registry(None)
+
+
+# ==========================================================================
+# TODO-144：握手拒绝的**原因**必须**到得了客户端**
+#
+# ⚠️ **2026-12-13 前**：拒绝发生在 `accept()` **之前** ⇒ 按 ASGI 规则
+# 服务端把它当成 **HTTP 403 握手拒绝** ⇒ close code（1008）与 reason
+# （`USER_DISABLED` / `MISSING_TOKEN` / `INVALID_TOKEN`）**到不了客户端**
+# ⇒ ⇒ ⇒ **每一种拒绝在客户端看来完全一样**。
+#
+# ✅ **本批**：先 `accept()` 再 `close(code, reason)` ⇒ ⇒ ⇒ 客户端能读到
+# **原因** ⇒ ⇒ ⇒ 「被停用」与「token 坏了」**可区分**。
+# ==========================================================================
+
+
+def _close_reason_for(url: str) -> tuple[int, str]:
+    """跑一次握手，拿 `(close code, reason)`。
+
+    ⚠️ **握手本身必须成功**（`websocket_connect(...)` 的 `__enter__` 不抛）
+    ⇒ ⇒ ⇒ 这才证明服务端**真的 accept 了** ⇒ ⇒ ⇒ 拒绝是「**连上之后**」
+    送来的 ⇒ ⇒ ⇒ **原因到得了客户端**。
+
+    ⚠️ **反例（TODO-144 的原状）**：在 `accept()` **之前** close ⇒
+    Starlette 的 `TestClient` 会把 close **还原成** `WebSocketDisconnect`
+    ⇒ ⇒ ⇒ 它在 `__enter__` 就抛 ⇒ ⇒ ⇒ **测试能读到 reason** ⇒ ⇒ ⇒
+    **但部署里（uvicorn）那是 HTTP 403 握手拒绝** ⇒ reason **到不了客户端**
+    ⇒ ⇒ ⇒ ⇒ 所以判据必须是「**握手成功**」而不是「**能读到 reason**」。
+    """
+    from starlette.websockets import WebSocketDisconnect
+
+    with TestClient(create_app()) as client:
+        with client.websocket_connect(url) as ws:
+            with pytest.raises(WebSocketDisconnect) as exc:
+                ws.receive_text()
+    return exc.value.code, exc.value.reason
+
+
+def test_握手拒绝_缺token_原因到得了客户端():
+    """⚠️ **缺 token** ⇒ 客户端能读到 `MISSING_TOKEN`。"""
+    code, reason = _close_reason_for("/api/v1/ws/notifications")
+    assert code == 1008, "未鉴权必须以 policy violation 关闭"
+    assert reason == "MISSING_TOKEN", (
+        f"拒绝原因到不了客户端（reason={reason!r}）⇒ ⇒ ⇒ 客户端无法区分"
+        "「被停用」与「token 坏了」"
+    )
+
+
+def test_握手拒绝_坏token_原因到得了客户端():
+    """⚠️ **坏 token** ⇒ 客户端能读到 `INVALID_TOKEN`。"""
+    code, reason = _close_reason_for("/api/v1/ws/notifications?token=not-a-jwt")
+    assert code == 1008
+    assert reason == "INVALID_TOKEN", f"reason={reason!r}"
+
+
+async def test_握手拒绝_停用用户_原因到得了客户端(monkeypatch, db_session, db_engine):
+    """⚠️ **被停用** ⇒ 客户端能读到 `USER_DISABLED`（与上面两种**可区分**）。"""
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+
+    from app.api.v1 import ws as ws_mod
+    from app.models.project import User
+
+    username = "ws-disabled-reason-user"
+    user_id = uuid.uuid5(uuid.NAMESPACE_DNS, username)
+    db_session.add(
+        User(
+            user_id=user_id,
+            username=username,
+            display_name=username,
+            roles=["DESIGNER"],
+            ad_groups=[],
+            status="DISABLED",
+        )
+    )
+    await db_session.commit()
+
+    factory = async_sessionmaker(db_engine, expire_on_commit=False)
+    monkeypatch.setattr(ws_mod, "get_async_session_factory", lambda: factory)
+
+    token = create_access_token(
+        subject=username, role="DESIGNER", extra={"user_id": str(user_id)}
+    )
+    code, reason = _close_reason_for(f"/api/v1/ws/notifications?token={token}")
+    assert code == 1008
+    assert reason == "USER_DISABLED", f"reason={reason!r}"
