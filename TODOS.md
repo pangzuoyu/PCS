@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 233 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 234 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（31 条）⇒ ⇒ **已关闭**的 233 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（30 条）⇒ ⇒ **已关闭**的 234 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -46,7 +46,6 @@
 | `TODO-147` | 🟡 | pgvector 扩展与 `document_chunks.embedding_vector` 的维度（待裁决） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
 | `TODO-150` | 🟡 | AI 端点的权限模型待定（现在任何已认证用户都能调，但一律 501） |
-| `TODO-155` | 🟡 | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） |
 | `TODO-192` | 🟠 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批） |
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
 | `TODO-219` | 🟠 | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 |
@@ -819,50 +818,6 @@ SPEC §3.2.1(1) 只写了 `Depends(current_user)`，**没说什么角色能调**
 
 ---
 
-## TODO-155: 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） 🟡
-
-**现状**（2026-11-13 · P10-B 计划的 /plan-eng-review · D6 的副产物；
-**2026-11-16 扩到报表** —— hermes 第三视角的 P0-1）：
-
-⚠️ **报表生成也在这条债里**（`E2E-009` / `E2E-015`）：
-`POST /api/v1/report/generate` 走 `create_pool(RedisSettings.from_dsn(...))`
-（`app/api/v1/report.py:181`）⇒ **Redis 不可达 ⇒ 入队失败 ⇒ 就地把那行标 `FAILED`**
-⇒ 「轮询到 `SUCCESS`」**不可达** ⇒ P10-B 因此改用**两段式**
-（202 受理 + **直调** `generate_report_task` / `execute_definition_task`）
-⇒ ⇒ **「入队 → Redis → worker 消费 → 改状态」那一段仍未被端到端覆盖**
-⇒ 与 AI 审计那条**同一个修法**（一起起 Redis + worker 就都覆盖了）。
-
-⚠️ **2026-12-11 复核 —— 行号 + 入队 helper 的现状**：
-
-- **行号**：原文写 `report.py:178` ⇒ ⇒ ⇒ 现在 `create_pool` 那行在 **`:181`**
-  （`:178` 是它上面那条 ⚠️ 注释）。
-- **入队 helper 现在有** ***三处***（原文只提「`arq_queue.py`」，会以为只有一份）：
-  1. `app/services/ai/arq_queue.py::enqueue_ai_audit_log`（`:95`）——
-     **AI 审计**那条；⚠️ **失败降级**（记 warning · **绝不抛** · `:98` 注释写明）
-     ⇒ ⇒ ⇒ 这正是下面「为什么重要」里说的「静默降级」；
-  2. `app/services/report/arq_queue.py::enqueue_definition_execution`（`:59`）——
-     **报表「定义执行」**那条；调用点 `app/api/v1/report_builder.py:638`；
-  3. ⚠️ **报表「生成」那条（`report.py`）仍自己内联 `create_pool`（`:181`）** ——
-     **没有**走 `report/arq_queue.py` ⇒ ⇒ ⇒ 而那份 helper 的头注却写着
-     「`app/api/v1/report.py` 与 `report_builder.py` 都要入队」
-     ⇒ ⇒ ⇒ ⇒ **两份 helper 的头注与代码不一致**（半迁移状态）。
-     ⇒ ⇒ ⇒ ⇒ 这**不影响本条的任务**（本条要的是「真过 Redis + worker 的端到端覆盖」）
-     ⇒ ⇒ ⇒ ⇒ 但**做的时候**要知道：报表生成那条**不**经过 `report/arq_queue.py`。
-
-P10-B 的 E2E-017 采用**两段式**：① spy `enqueue_ai_audit_log`（断「请求产生了审计」）
-② 直调 `app.workers.ai_audit_tasks` 的写库任务（断「落库这一段是对的」）
-⇒ **两段各自被钉住**，但「**真的经过 Redis 队列 + ARQ worker**」那一段
-**没被端到端覆盖** ⇒ 断在队列上时（Redis 挂了 / worker 没注册任务 /
-job 被 ARQ 当场判死），这两条断言**照样绿**。
-
-**为什么重要**：审计链路断在队列上的后果正是 SPEC 反复强调的那句
-——「审计表对 AI 调用失明」⇒ 而中间件入队失败是**静默降级**
-（`arq_queue.py` 记 warning 不抛）⇒ 没有端到端用例就没人知道。
-
-**何时做**：**P10-F**（与 TODO-152 同批做最划算 —— 都需要「车道里能起 worker」）
-⇒ 补法：在 E2E 车道里真起 Redis + `app/workers/worker.py` ⇒ 走完整链路
-⇒ **一次补两条**（AI 审计 + 报表生成）⇒ 别只补 AI 审计那条。
-
 # app/services/report/definition_service.py::visible_clause
 (ReportDefinition.created_by == user_id) | (status == "PUBLISHED" & shared_with == "ALL_USERS")
 ```
@@ -1363,7 +1318,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（233 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（234 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1603,3 +1558,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-243` | 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 ✅ 已闭（2026-12-13 · 清理计划 §243）⇒ ⇒ ⇒ ① **为什么**：导入页此前是**纯骨架**（4 步 UI 占位 · **零网络调用**）⇒ ⇒ ⇒ 后端 Excel 模板第 4 个 sheet「模板信息」（`template_version`）与预览里的 `warnings`（含 TODO-244 的**多余列点名**）在前端**完全看不见**⇒ ⇒ ⇒ 用户不知道自己上传的是哪个版本的文件 ⇒ ⇒ ⇒ ② **新客户端** `src/api/imports.ts`（三个端点**契约派生**：`StatefulPreviewResponse` / `StreamImportResult` ⇒ **不手写副本**）· ③ **页面接上真链路**（`ImportWizardPage`）：「**下载模板**」按钮（`GET /imports/excel/template`）· 上传 ⇒ `POST /imports/excel/preview`（stateful ⇒ 拿 `import_id`）⇒ **直接跳到「预览」步**（中间「字段映射」对用户无操作 ⇒ 列映射仍 ⏳ 未实现）· 「**确认导入**」⇒ 有 `import_id` 时才 `POST /imports/excel/commit` ⇒ ⇒ ⇒ ④ **预览步骤显示**：**模板版本**（**未标注** ⇒ 显示「未标注」· **不猜**）· 待导入条数 · **`warnings` 全文**⇒ ⇒ ⇒ ⑤ **MSW handlers** 新文件 `src/mocks/imports.ts`（**不**塞进 1918 行的 `handlers.ts` ⇒ TODO-098 要拆）· `browser.ts` **显式注册**（bug-2068 的教训）⇒ ⇒ ⇒ ⑥ **守卫**：页面 6 例（模板版本可见 / 未标注兜底 / warnings 可见 / 下载模板真调 / commit 带 `import_id` / 预览失败**不许静默**）+ mock 4 例（形状 + 路径在 OpenAPI 里）⇒ **RED**（模块不存在）⇒ ⇒ ⇒ **GREEN 10 passed** · 前端全量 **146 文件 / 1284 例全绿** · typecheck / lint clean · `api:audit-types` 棘轮 **85 不许涨** 未破 ⇒ ⇒ ⇒ ⑦ **SPEC 登记** `docs/PCS-UI-SPEC.md` **V2.29**（§7.7.3 Excel 分支接上真链路）⇒ ⇒ ⇒ ⚠️ **步骤条仍是 4 步简化版**（SPEC 的「校验结果 / 写入 DRAFT / 提交校对」三步**尚未拆出**⇒ 登记为欠账 · 不阻塞本条） | 2026-12-13 |
 | `TODO-278` | 其余 **5 类**结果记录的 mock POST **仍无状态** ⇒ 「保存后看到新行」只对冷却塔成立 ✅ 已闭（2026-12-13 · 清理计划 §278）⇒ ⇒ ⇒ ① **前提复核（先查再动）**：契约里 **6 类**结果记录**都有** `POST /{module}/results`（201）⇒ ⇒ ⇒ mock 通道**只覆盖冷却塔** ⇒ ⇒ ⇒ 其余 5 类在 dev 通道**会撞 404** ⇒ ⇒ ⇒ ⚠️ 条目原话「mock POST 仍只回响应体、不落任何东西」**已过期**（更严重：那 5 个 POST **压根没写** ⇒ 无从加状态）⇒ ⇒ ⇒ ② **交付**：`src/mocks/store.ts` 补 **5 份可变 store**（`filtration/flare/openChannel/psychro/costEstResultStore` · `resetMockStores()` 一并复位）⇒ 新文件 `src/mocks/results.ts`（**不**塞进 1900+ 行的 `handlers.ts` ⇒ TODO-098 要拆）⇒ **5 个 POST handler**（GET / POST / PATCH **同读同写**同一份 store）⇒ ⇒ ⇒ ③ **口径照后端**：必填字段 · 默认值（flare `API_521` · psychro `ASHRAE_FUND_2021`）· 「至少一个业务字段」（flare/psychro ⇒ `FLARE_PERSIST_INPUT_ERROR` / `PSYCHRO_PERSIST_INPUT_ERROR`）· `sign_status` **9 态**校验（⇒ `FLARE_RESULT_SIGN_STATUS_INVALID` / `PSYCHRO_RESULT_SIGN_STATUS_INVALID`）· 缺必填 ⇒ 422 `VALIDATION_ERROR`（同后端请求校验层）⇒ ⇒ ⇒ ④ ⚠️ **位号重复不模拟**（后端这几个模块**没有**显式查重 ⇒ DB 唯一约束直接抛 `IntegrityError` ⇒ 500 ⇒ 那是后端缺陷 · 不是契约行为 ⇒ mock 不复刻 500）⇒ ⇒ ⇒ ⑤ **守卫** `tests/mocks/resultPosts.test.ts`（**11 例**：5 个模块**逐个** POST ⇒ 201 ⇒ 随后的 GET 列表里能读到新行 + id 唯一 · 缺必填 ⇒ 422 且**一行都不落** · 无业务字段 ⇒ 422 · 非法 `sign_status` ⇒ 422 · 无 token ⇒ 401 且**一行都不落** · 5 个路径**都在 OpenAPI 里且有 POST** ⇒ 契约漂移可见）⇒ **RED**（模块不存在）⇒ ⇒ ⇒ **GREEN 11 passed** ⇒ ⇒ ⇒ **变异自证**：抽掉 `store.push` ⇒ **5 例实测打红** ⇒ 还原后绿 ⇒ ⇒ ⇒ 前端全量 **147 文件 / 1294 例全绿** · typecheck / lint clean · `api:audit-types` 棘轮 **85 不许涨** 未破 | 2026-12-13 |
 | `TODO-236` | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** ✅ 已闭（2026-12-13 · 清理计划 §236）⇒ ⇒ ⇒ ① **交付**：`tests/e2e_flows/test_e2e_ldap_login.py`（**11 例** · E2E 车道）—— 真 LDAP bind ⇒ ⇒ ⇒ 组→角色映射 ⇒ ⇒ ⇒ 真 JWT 签发 ⇒ ⇒ ⇒ 惰性建 `users` 行 ⇒ ⇒ ⇒ 登录审计（成功 **与** 失败）⇒ ⇒ ⇒ **不靠 mock 登录** ⇒ ⇒ ⇒ mock 通道**验不到**的那几段第一次被覆盖 ⇒ ⇒ ⇒ ② ⚠️ **暴露 3 个真实缺陷**（此前被 mock 登录掩盖 ⇒ ⇒ ⇒ 那条链**从没跑通过**）：**compose 的 `openldap-seed` 从没灌过种**（osixia ENTRYPOINT 把 `command` 当服务名 ⇒ `sleep: invalid option -- 'x'` ⇒ 且 `||true` 吞掉失败）· **`ldap_user_dn_template` 默认值与仓内目录不一致**（`CN=Users` vs 目录的 `ou=Users` ⇒ bind **永远** `invalidCredentials`）· **「组 ⇒ 角色」从没生效过**（memberof overlay 默认配置是 `groupOfUniqueNames`/`uniqueMember` ⇒ seed 用 `groupOfNames`/`member` ⇒ overlay 不管它 ⇒ `memberOf` 永远空 ⇒ **所有人都落 DESIGNER 兜底** · 实测 bob 拿到的就是 DESIGNER）⇒ ⇒ ⇒ 三处**分别**修（seed 的 entrypoint+环境变量口令 / 默认值+`.env`+`.env.example`+文档+mock DN **四处对齐** / seed 改组类+**用户条目排在组之前**）⇒ ⇒ ⇒ ③ **证据**：E2E 车道 `PG_PYTEST_MARK="e2e and ldap" bash scripts/pytest_e2e.sh` ⇒ **54 passed / 0 skipped**（闸门③「有 skip ⇒ 判红」⇒ 0 skip ⇒ 绿灯携带信息 · LDAP 不可达 ⇒ **直接判红** ⇒ 不用 skip 表达「环境没就位」）· 默认车道鉴权子集 ⇒ **94 passed** ⇒ ⇒ ⇒ ④ **顺带修掉自己引入的红灯**（TODO-141 棘轮）：`test_equip_list_status_vocab.py` 用 `client` ⇒ 文件数 **103 > 上限 102** ⇒ 守卫两条断言同红 ⇒ ⇒ ⇒ 修法 = **迁到 `strict_client`**（不是加 `# client-ok:` 理由 ⇒ 那是放宽不是收敛）⇒ 迁完 **102** ⇒ 全绿 ⇒ ⇒ ⇒ ⑤ **遗留**：前端 `LoginPage` **仍只有 mock 登录表单** ⇒ 真实 LDAP 登录**无前端入口** ⇒ **另登记 `TODO-290`**（功能缺口 ≠ 覆盖缺口） | 2026-12-13 |
+| `TODO-155` | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） ✅ 已闭（2026-12-13 · 清理计划 §155）⇒ ⇒ ⇒ ① **交付** `pcs-backend/tests/e2e_flows/test_e2e_arq_worker.py`（新 · E2E 车道）—— **进程内**起**真** ARQ worker（连**真** Redis · `WorkerSettings.functions` · `cron_jobs=[]` · `handle_signals=False` · `on_shutdown=None`（生产那个钩子会 `dispose_engines_async()` ⇒ 会拆掉车道在用的 engine）· `retry_jobs=False`）⇒ ⇒ ⇒ 「HTTP 入队 → Redis → worker 消费 → 落库 / 改状态」整条链**真的走一遍**⇒ ⇒ ⇒ worker 的 DB 指向**隔离 schema**（`e2e_client` 已换掉 `app/db/session.py` 的模块级单例 ⇒ public 一个字节不动）· **Redis 不可达 ⇒ 直接判红（不 skip）**（同 `test_e2e_ldap_login.py` 口径 ⇒ skip 会让车道绿灯不携带信息）；② **两条用例**：AI 审计（`ai_audit_log` 的**唯一写入者**是 worker ⇒ 这行存在 = worker 真消费了 job ⇒ 队列断当场红）+ 报表生成（202 ⇒ 真 Redis ⇒ 真 worker ⇒ SUCCEEDED ⇒ 且 Redis 里有 `arq:result:<task_id>` ⇒ job **真跑完**了）；③ ⚠️ **第一次跑就撞出一个真实缺陷（bug-2374 · 已修）**：worker 完成后**端点建的那一行不见了** ⇒ `GET /report/{id}/status` **恒 404** ⇒ 调用方拿 202 里那个 `report_file_id` 轮询 ⇒ **永久 404** ⇒ 而契约明写「`report_file_id` 是**轮询的必需品**」（`app/schemas/report.py::ReportGenerateResponse`）⇒ **契约被实现违反** ⇒ 根因 = worker 渲染完另起一行登记成品 ⇒ `_finalize` 的 dup 分支把端点那行**删掉** ⇒ **id 变了** ⇒ 修法 = id 必须在**渲染前**定下来（它被签进二维码里）⇒ `report_service.generate(..., report_file_id=…)` 透传 ⇒ `_upsert_report_file` 增「按 id **就地更新**」那一支 ⇒ worker 传 `row.report_file_id` ⇒ **同一个 id 活到最后**；④ ⚠️ **顺带补上一条单测的「空洞绿灯」**：`test_task_marks_row_succeeded_with_real_path` 断言「最后只剩一行且 SUCCEEDED」⇒ **哪一行**它不管 ⇒ 「占位行被删、成品行换了 id」照样绿 ⇒ 新增 `test_task_keeps_the_row_id_the_endpoint_handed_out` 断言**同一个 id**（RED 实测 id 变了 ⇒ 修完 GREEN）；⑤ **证据**：E2E 车道 **56 passed / 0 skipped**（`bash scripts/pytest_e2e.sh` · exit 0）· 报表相关单测 **327 passed** | 2026-12-13 |

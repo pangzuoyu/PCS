@@ -151,6 +151,52 @@ async def test_same_content_reuses_existing_file_across_async_boundary(db, proje
     assert a == b, "同内容两次异步生成应复用同一个 report_file_id"
 
 
+@pytest.mark.asyncio
+async def test_task_keeps_the_row_id_the_endpoint_handed_out(db, project_id):
+    """**端点建的那一行必须活到最后** —— 同一个 `report_file_id`。
+
+    ⚠️ `POST /report/generate` 在**入队时**就建 PENDING 行，并把它的
+    `report_file_id` 回给调用方 —— 契约里写明「`report_file_id` 是
+    **轮询的必需品**」（`app/schemas/report.py::ReportGenerateResponse`）
+    ⇒ ⇒ ⇒ worker 跑完后，**那个 id 必须还在**且状态是 SUCCEEDED
+    ⇒ ⇒ ⇒ 否则调用方拿着 202 里那个 id 去轮询 ⇒ ⇒ ⇒ **永久 404**。
+
+    ⚠️ **这条与 `test_task_marks_row_succeeded_with_real_path` 不是同一件事**：
+    那条只断言「最后只剩一行、它是 SUCCEEDED」⇒ ⇒ ⇒ **哪一行**它不管
+    ⇒ ⇒ ⇒ 「占位行被删掉、成品行换了 id」照样绿。
+    ⇒ ⇒ ⇒ 这里断言的是**同一个 id**（端点建的那一行）。
+    """
+    from sqlalchemy import select
+
+    from app.models.report import ReportFile
+
+    captured: list[str] = []
+    orig = generate_report_task.__globals__["_mark_pending"]
+
+    async def spy(*a, **k):
+        row = await orig(*a, **k)
+        captured.append(str(row.report_file_id))
+        return row
+
+    generate_report_task.__globals__["_mark_pending"] = spy
+    try:
+        out = await generate_report_task(
+            _job_ctx(db), report_type="EQUIPMENT_LIST", project_id=str(project_id),
+            record_ids=[], output_format="pdf", style_json={}, ctx_vars=CTX_VARS)
+    finally:
+        generate_report_task.__globals__["_mark_pending"] = orig
+
+    assert captured, "没抓到 PENDING 行"
+    assert out == captured[0], (
+        f"worker 返回的 report_file_id 变了：{out} ≠ 端点建的那一行 {captured[0]}"
+        " ⇒ ⇒ ⇒ 调用方拿 202 里那个 id 去轮询 ⇒ ⇒ ⇒ 永久 404"
+    )
+    rows = (await db.execute(select(ReportFile))).scalars().all()
+    assert len(rows) == 1, f"应只剩一行（端点建的那一行），实得 {len(rows)}"
+    assert str(rows[0].report_file_id) == captured[0]
+    assert rows[0].status == "SUCCEEDED"
+
+
 # --- 失败路径 ---------------------------------------------------------------
 
 

@@ -420,8 +420,19 @@ async def ensure_pending_row(db: AsyncSession, *, project_id: uuid.UUID | None,
 async def generate(*, report_type: str, project_id: uuid.UUID,
                    record_ids: list[uuid.UUID], output_format: str,
                    style: ReportStyle, ctx: dict,
-                   db: AsyncSession) -> ReportFile:
-    """生成一份报表并登记 `ReportFile`。返回已 upsert 的那一行。"""
+                   db: AsyncSession,
+                   report_file_id: uuid.UUID | None = None) -> ReportFile:
+    """生成一份报表并登记 `ReportFile`。返回已 upsert 的那一行。
+
+    ⚠️ **`report_file_id` = 「这张文件用哪个 id 登记」**（默认自选）。
+
+    ⚠️ **异步路径必须传端点建的那一行的 id**（`POST /report/generate` ⇒
+    202 里回给调用方的那个）⇒ ⇒ ⇒ 否则 worker 会另起一行、
+    **端点回的那个 id 就此失效** ⇒ ⇒ ⇒ 调用方拿它去轮询
+    `/report/{id}/status` ⇒ ⇒ ⇒ **永久 404**（2026-12-13 · TODO-155 实测）。
+    ⇒ ⇒ ⇒ id 必须在**渲染之前**定下来 —— 二维码签名把它签进了文件里
+    （`store_rendered` 的 `new_file_id`）⇒ ⇒ ⇒ 事后改 id = 文件里的签名失效。
+    """
     blocks, record_hashes, assumed_fields = await collect(
         report_type=report_type, project_id=project_id,
         record_ids=record_ids, db=db)
@@ -431,13 +442,15 @@ async def generate(*, report_type: str, project_id: uuid.UUID,
         title=report_type, assumed_fields=assumed_fields,
         audit_detail={"report_type": report_type,
                       "record_hashes": record_hashes},
+        report_file_id=report_file_id,
     )
 
 
 async def store_rendered(db: AsyncSession, *, blocks: list, project_id,
                          output_format: str, style: ReportStyle, ctx: dict,
                          title: str, assumed_fields: list[str] | None = None,
-                         audit_detail: dict | None = None) -> ReportFile:
+                         audit_detail: dict | None = None,
+                         report_file_id: uuid.UUID | None = None) -> ReportFile:
     """把**已经取好数**的 Block 渲染成文件并登记 `ReportFile`。
 
     与 `generate` 分开是因为两者只有「怎么取数」不同 —— 渲染、内容哈希
@@ -468,7 +481,12 @@ async def store_rendered(db: AsyncSession, *, blocks: list, project_id,
     # 去重命中时：签名用的是新自选的 id，而落盘/返回的是既有那一行 ——
     # 刚渲染出来的字节被丢弃，磁盘上留下的旧文件里的二维码签的是它自己的 id。
     # 自洽。代价是「修复前生成的旧文件里没有二维码」，它们不会被重新渲染。
-    new_file_id = uuid.uuid4()
+    #
+    # ⚠️ **`report_file_id` 给了就用它**（2026-12-13 · TODO-155 实测）——
+    # 异步路径必须用**端点建的那一行的 id** ⇒ 否则端点回给调用方的 id
+    # 会随 worker 另起一行而**永久失效**（调用方轮询 ⇒ 404）。
+    # ⇒ id 必须在渲染**之前**定下来（它被签进二维码里）⇒ 所以由调用方给。
+    new_file_id = report_file_id or uuid.uuid4()
     qr_payload = _build_qr_payload_for(
         report_file_id=new_file_id, title=report_type, ctx=ctx,
         record_hashes=(audit_detail or {}).get("record_hashes") or [],
@@ -608,6 +626,31 @@ async def _upsert_report_file(db: AsyncSession, **kw) -> ReportFile:
     )).scalar_one_or_none()
     if existing is not None:
         return existing
+
+    # ⚠️ **按 id 就地更新**（2026-12-13 · TODO-155 实测）——
+    # 异步路径下，端点在**入队时**就建好了一行 PENDING（占位 content_hash），
+    # 并把**它的 id** 回给了调用方 ⇒ ⇒ ⇒ 成品必须登记在**同一个 id** 上。
+    #
+    # ⚠️ 少了这一支会怎样：worker 另起一行（id 变）⇒ ⇒ ⇒ `_finalize`
+    # 走「dup 分支」把端点建的那一行**删掉** ⇒ ⇒ ⇒ 调用方拿 202 里那个 id
+    # 去轮询 `/report/{id}/status` ⇒ ⇒ ⇒ **永久 404**（契约里明写
+    # 「`report_file_id` 是**轮询的必需品**」）。
+    #
+    # ⚠️ **不能新建**（同一个主键）⇒ ⇒ ⇒ 只能就地改。
+    # ⇒ content_hash 从占位符换成真指纹（UNIQUE）—— 上面已确认**没有别的行**
+    # 持有这个指纹 ⇒ ⇒ ⇒ 不会撞唯一约束。
+    by_id = (await db.execute(
+        select(ReportFile).where(ReportFile.report_file_id == kw["report_file_id"])
+    )).scalar_one_or_none()
+    if by_id is not None:
+        by_id.content_hash = kw["content_hash"]
+        by_id.file_path = kw["relpath"]
+        by_id.file_format = kw["fmt"]
+        by_id.size_bytes = kw["size"]
+        by_id.status = "SUCCEEDED"
+        by_id.has_assumption_page = kw["has_assumption"]
+        await db.flush()
+        return by_id
 
     row = ReportFile(
         report_file_id=kw["report_file_id"],
