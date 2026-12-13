@@ -11455,6 +11455,24 @@ export interface components {
             reason?: string | null;
         };
         /**
+         * EquipmentStatus
+         * @description 设备在项目生命周期中的分类（DICT-002 定义）。
+         *
+         *     N = New 新建（项目新增设备）
+         *     E = Existing 已有（改造项目利用的原有设备）
+         *     D = Delete 删除/拆除（原有设备取消）
+         *     M = Modified 修改（原有设备保留但需改造）
+         *     F = Future 预留（规划中的未来设备位号）
+         *
+         *     与 calc_status / actual_data_status / sign_status 互不替代，各自独立：
+         *     - equipment_status：设备在项目里的角色
+         *     - calc_status：设备计算是否完成
+         *     - actual_data_status：供应商实际数据录入状态
+         *     - sign_status：审批门禁 9 态
+         * @enum {string}
+         */
+        EquipmentStatus: "N" | "E" | "D" | "M" | "F";
+        /**
          * ErgunCalcRequest
          * @description POST /filtration/ergun/calculate 请求。
          *
@@ -29727,7 +29745,8 @@ export interface operations {
                 workspace_id?: string | null;
                 source_module?: string | null;
                 sign_status?: string | null;
-                equipment_status?: string | null;
+                /** @description 按设备状态过滤（N 新建 / E 已有 / D 删除 / M 修改 / F 预留） */
+                equipment_status?: components["schemas"]["EquipmentStatus"] | null;
                 limit?: number;
                 offset?: number;
             };

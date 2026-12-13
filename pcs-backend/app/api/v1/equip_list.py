@@ -25,7 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
-from app.core.enums import to_value
+from app.core.enums import EquipmentStatus, to_value
 from app.db.session import get_db
 from app.schemas.equip_list import (
     EquipListBulkSyncRequest,
@@ -164,7 +164,14 @@ async def list_equipment(
     workspace_id: uuid.UUID | None = Query(None),
     source_module: str | None = Query(None, max_length=30),
     sign_status: str | None = Query(None, max_length=20),
-    equipment_status: str | None = Query(None, max_length=2),
+    # ⚠️ **词表校验**（TODO-239②）—— 原先是裸 `str`（只有 `max_length=2`）
+    # ⇒ ⇒ ⇒ 传前端**曾经**用过的 "A" ⇒ ⇒ ⇒ 后端照收 ⇒ ⇒ ⇒ **静默空列表**
+    # ⇒ ⇒ ⇒ 现在用**枚举** ⇒ ⇒ ⇒ 非法值 ⇒ ⇒ ⇒ 422（框架的 `VALIDATION_ERROR`）
+    # ⇒ ⇒ ⇒ 契约里也**看得见**取值范围（不是裸 `string`）⇒ ⇒ ⇒ 前端类型层派生得出来。
+    equipment_status: EquipmentStatus | None = Query(
+        None,
+        description="按设备状态过滤（N 新建 / E 已有 / D 删除 / M 修改 / F 预留）",
+    ),
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
 ) -> EquipListListResponse:
@@ -205,7 +212,9 @@ async def list_equipment(
         workspace_id=workspace_id,
         source_module=source_module,
         sign_status=sign_status,
-        equipment_status=equipment_status,
+        equipment_status=(
+            to_value(equipment_status) if equipment_status is not None else None
+        ),
         authorized_project_ids=authorized_project_ids,
         limit=limit,
         offset=offset,

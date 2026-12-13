@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 224 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 225 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（39 条）⇒ ⇒ **已关闭**的 224 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（38 条）⇒ ⇒ **已关闭**的 225 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -33,7 +33,6 @@
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
 | `TODO-238` | 🟠 | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 |
-| `TODO-239` | 🟡 | 设备状态词表 —— **前端已对齐**（N/E/D/M/F + 中文标签）· 剩**后端词表校验（422）**未做 |
 | `TODO-240` | 🟡 | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 |
 | `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
 | `TODO-098` | 🟢 | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 |
@@ -326,53 +325,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 （把 `_MODULE_DISPATCH` 提成**共享真相源**），还是把设备行当**独立记录**
 走 CIA；② 修完再谈「5 分钟窗口」；③ `scan_attempts` 由谁来传
 （cron 得**真的**记录扫描次数）。
-
-### TODO-239: 设备状态词表 —— **前端已对齐**（N/E/D/M/F + 中文标签）· 剩**后端词表校验（422）**未做 🟡
-
-**原状**（2026-12-06 · 批 A 实测 —— **历史取证** · 下面的「现状」已不成立）：
-
-- 前端 `pcs-frontend/src/pages/equip/EquipmentListPage.tsx:44-50` 的
-  `STATUS_OPTIONS` = **A / B / C / D**；
-- 后端 `EquipmentList.equipment_status` 的词表是 `EquipmentStatus` =
-  **N**（New）/ **E**（Existing）/ **D**（Delete）/ **M**（Modified）/ **F**（Future）
-  （`app/models/enums.py::EquipmentStatus` ⇒ ⚠️ **枚举在 `enums.py`**
-  ⇒ ⇒ ⇒ 契约里那处 description 来自 `EquipListListFilter`
-  ⇒ ⇒ ⇒ ⇒ **该模型已于 2026-12-12 删除** ⇒ ⇒ ⇒ ⇒ 见 `TODO-281`）；
-- ⇒ ⇒ ⇒ 两边**没有交集** ⇒ ⇒ ⇒ 用户在任何状态下筛选都返回**空列表**
-  ⇒ ⇒ ⇒ 而且**不报错**（静默空 ⇒ 比报错更难发现）；
-- ⚠️ 前端 seed（`src/mocks/seed/equipment.ts`）也用的 `'A'` / `'B'`
-  ⇒ ⇒ ⇒ mock 模式下「筛选器有值」看起来**能用** ⇒ ⇒ ⇒ **假绿**；
-- ⚠️ 后端 `equipment_status` 的 Query 参数**不校验词表**（只有 `max_length=2`）
-  ⇒ ⇒ ⇒ 后端也拦不住 ⇒ ⇒ ⇒ ⚠️ **这一条仍然成立**（见下面「② 仍未做」）。
-
-**① 已落地**（2026-12-12 · 批 A2 · 前端侧）：
-
-- 前端选项**不再是手抄** ⇒ ⇒ ⇒ 改为 import
-  `pcs-frontend/src/constants/equipmentStatus.json`
-  （`N` 新建 / `E` 已有 / `D` 删除 / `M` 修改 / `F` 预留）⇒ ⇒ ⇒ **单一真相源**；
-- 表格「设备状态」列显示**中文标签**（不是短码）⇒ ⇒ ⇒ 未知码**回退显示原码**
-  ⇒ ⇒ ⇒ 不吞信息；
-- 前端 seed（`src/mocks/seed/equipment.ts`）**同源改掉** ⇒ ⇒ ⇒ **假绿的那条路也堵了**；
-- **跨仓守卫**：`pcs-backend/tests/architecture/test_equipment_status_vocabulary.py`
-  ⇒ ⇒ ⇒ 逐条比对**前端 JSON 的键集合 == 后端 `EquipmentStatus` 的值集合**
-  ⇒ ⇒ ⇒ 两边漂移**即红** ⇒ ⇒ ⇒ ⚠️ **包在但文件不在 ⇒ 失败**（不是跳过）
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 守卫不许在无人察觉时消失（照 `test_frontend_state_machine_seed.py` 的形状）；
-- 前端用例 **3 例**（`pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx`）
-  ⇒ ⇒ ⇒ 下拉 = 5 个中文标签 + 「全部状态」· 表格列显示中文标签
-  · 按状态筛选请求带 `equipment_status: 'E'`
-  ⇒ ⇒ ⇒ **变异自证**：把选项退回 A/B/C/D ⇒ 2 例红 ⇒ ⇒ ⇒ 还原后 14 passed；
-- ⚠️ **契约枚举化没做** ⇒ ⇒ ⇒ `EquipListResponse['equipment_status']` **仍是裸 `string`**
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 所以「**由生成类型派生**」这条**没落地**
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **改成了「单一 JSON + 跨仓守卫」**
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **等价效力**（漂移仍会被抓住）· **零契约变更**。
-
-**② 仍未做**（后端词表校验 · 非法值 422）：
-
-- ⚠️ 要**改契约**（`equipment_status` 现在是裸 `string` ⇒ 枚举化 / 加校验都会动契约）
-  ⇒ ⇒ ⇒ ⇒ 要滚 `openapi-baseline.json` + 前端类型重生成；
-- ⇒ ⇒ ⇒ 与 TODO-046（**其它表的裸串词表**尚未系统排查）**同族**
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **留登记**（本批不做）
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **建议与 `046` 同批做**（一次把裸串词表收干净）。
 
 ### TODO-240: ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 🟡
 
@@ -1716,10 +1668,11 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（224 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（225 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-239` | 设备状态词表 —— **前端已对齐**（N/E/D/M/F + 中文标签）· **后端词表校验（422）已补** ✅ 已闭（2026-12-13 · **批 2**）· ① **前端侧**（批 A2 已落地）：选项改 import `pcs-frontend/src/constants/equipmentStatus.json`（单一真相源）· 表格列显示**中文标签**（未知码回退显示原码）· seed 同源改掉（堵死「假绿」那条路）· 跨仓守卫 `test_equipment_status_vocabulary.py` 逐条比对 JSON 键 ↔ 后端枚举（包在但文件不在 ⇒ **失败**不是跳过）· ② **后端侧（本批 · TODO-239②）**：`GET /api/v1/equipment-list` 的 `equipment_status` 查询参数由**裸 `string`（`max_length=2`）** ⇒ 改成 **`EquipmentStatus` 枚举** ⇒ ⇒ ⇒ 非法值 ⇒ **422 + `VALIDATION_ERROR`**（此前是 **200 + 静默空列表** ⇒ 前端曾用的 A/B/C/D 会「筛出空列表且不报错」）· 契约产出**具名组件** `EquipmentStatus`（`enum: [N,E,D,M,F]`）⇒ ⇒ ⇒ 前端生成类型 = **5 个字面量的并集** ⇒ ⇒ ⇒ **非法码类型层传不出去**（形状与 bug-2113 同款）· ③ **前端顺势收口**：`EquipListParams.equipment_status` 改成**契约派生**的 `EquipmentStatusCode`（不再是裸 `string`）· 页面 state 改成 `EquipmentStatusCode|''` · 下拉选项由 JSON 键派生（`as` 断言 ⇒ **有跨仓守卫背书**）⇒ ⇒ ⇒ **中文标签仍留前端 JSON** ⇒ ⇒ ⇒ 契约**不承载**中文语义 · ④ **守卫**：`tests/api/v1/test_equip_list_status_vocab.py`（**5 例**：契约 enum / 契约 == 后端枚举 / 非法值 422 / 5 个合法值 200 / 过滤真生效）⇒ **RED 3 failed** ⇒ ⇒ ⇒ **GREEN 25 passed** · ⑤ ⚠️ **踩到的坑**：`to_value(None)` 返回 `"None"`（**不是** `None`）⇒ ⇒ ⇒ 不传过滤条件时按 `"None"` 过滤 ⇒ ⇒ ⇒ **空列表** ⇒ ⇒ ⇒ 3 条既有用例当场红 ⇒ ⇒ ⇒ 修法 = `to_value(x) if x is not None else None` · ⑥ **契约产物已重生成** + **A-08 契约闸 exit 0**（裸载荷 **71 = 基线**）⇒ ⇒ ⇒ ⚠️ **`openapi-baseline.json` 的滚动留到批末一次滚** · ⑦ **与 TODO-046 同族**（其它表的裸串词表未系统排查）⇒ ⇒ ⇒ **留登记**（本条不做） | 2026-12-13 |
 | `TODO-092` | ADMIN「角色分配」没有后端端点 ✅ 已闭（2026-12-13 · **批 2**）· ① **后端半**（批 A1 裁决落地）已在前批完成（`PUT /admin/users/{user_id}/roles` · 单值 `role` · `require_roles(SYSTEM_ADMIN)` · **禁改自己** 409 · 非法角色 422 · 写入下沉 `admin_user_service.set_user_roles` · 同事务 `roles=[role]` → `token_version += 1` → 审计 `USER_ROLE_UPDATED` · **refresh 查库取角色** ⇒ 「改角色 ⇒ 下次 refresh 拿到新角色」成立）· ② **前端半（本批）**：`src/api/admin.ts::setUserRoles`（契约派生 `components['schemas']['UserRolesOut']`）· MSW handler（**有状态**：改 `roles` + `token_version += 1` ⇒ 与后端同口径）· `UserAdminPage.tsx` 行操作里加「**改角色**」⇒ 下拉框（**单值**）+ **二次确认**（点名谁/改成什么/后果）+ **改完重新拉列表** + **禁改自己**（按钮禁用）· ③ **词表**：前端清单 `src/constants/roles.json` ⇒ 后端 `ALLOWED_ROLES` 是**唯一真相源** ⇒ 新增后端架构守卫逐条比对（`tests/architecture/test_admin_role_vocabulary.py` · 漂移即红）· ④ **SPEC** `docs/PCS-UI-SPEC.md` §7.20 改「✅ 已实现」+ 新增 **§7.20.2**（口径：单值 / 词表来源 / 二次确认 / 禁改自己 / 覆盖语义 / 错误码）· ⑤ 守卫：前端 4 例（二次确认未确认不调 PUT · 选新角色 ⇒ PUT 单值 + 重新拉列表 + 提示含「重新登录」· 取消不调 PUT · 不能改自己）+ 后端 3 例（词表一致 / 无重复 / 后端白名单非空）⇒ RED 前端 4 failed → GREEN 14 passed · ⑥ **覆盖语义不变**：「临时纠错 / 临时授权」⇒ 下次真实登录按目录角色**覆盖**（端点 docstring + `docs/manual/admin-guide.md` 已写） | 2026-12-13 |
 | `TODO-237` | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 ✅ 已闭（2026-12-13 · **批 2**）· ① **只做诊断，不做自动仲裁**：计划那行写的「**自动仲裁（stale 锁超时清理）**」**不实现** —— 本条正文自己写着「⚠️ **不要**顺手改成『自动杀掉占锁进程』… 可能是**别人正在跑的**车道 ⇒ ⇒ ⇒ 必须**报错让人判**」⇒ ⇒ ⇒ **条目正文比计划的摘要权威** ⇒ ⇒ ⇒ 只落 ①（打印持锁者）+ ③（报错文案带持锁者）· ②（锁文件写持锁者 PID ⇒ ⇒ ⇒ **不再用 `flock`**）属**机制变更** ⇒ ⇒ ⇒ **不夹带**（另立批）· ② **新增 `scripts/lane_lock_holder.sh`**：`fuser` → `lsof -t` → `/proc/*/fd` **三级兜底**⇒ 打印 `PID <pid> : <cmdline>` ⇒ **找不到就如实说「看不到持锁者」**（并给出宿主上的 `fuser -v` / `lsof` 命令）⇒ ⇒ ⇒ **零副作用 · 绝不杀任何进程**· ③ **四个抢锁点**（`pytest_pg.sh` · `serve_e2e_backend.sh` · `compose_test_stack.sh` · `compose_lane_lock.sh`）的 `flock -n` **失败分支**都调它 ⇒ ⇒ ⇒ 冲突时**一眼看出是谁占着**· ④ 守卫 8 例（报出 PID+命令行 / 没人占时如实说看不到 / **不杀**任何进程 / 四个脚本**都**调且**在 `flock -n` 之后** / 脚本可执行）⇒ RED 2 failed → GREEN 8 passed | 2026-12-13 |
 | `TODO-144` | WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） ✅ 已闭（2026-12-13 · **批 2**）· ① **选项 B**：新增 `_reject_handshake` ⇒ **先 `accept()` 再 `close(1008, reason=<错误码>)`**⇒ ⇒ ⇒ 握手**真的完成**（101）⇒ ⇒ ⇒ **原因到得了客户端**（`MISSING_TOKEN` / `INVALID_TOKEN` / `USER_DISABLED` / `HANDSHAKE_FAILED`）· ② ⚠️ **判据不是「能读到 reason」** ⇒ `Starlette` 的 `TestClient` 会把 **accept 前**的 close **还原成** `WebSocketDisconnect(1008, reason=…)` ⇒ ⇒ ⇒ 旧实现**也**能读到 ⇒ ⇒ ⇒ 假绿 ⇒ ⇒ ⇒ 唯一判据 = 「**握手完成过**」（`websocket_connect` 的 `__enter__` 不抛）· ③ **客户端契约**写进 `notifications_ws` docstring（握手成功 ⇒ `onclose.code=1008` + `reason`）· ④ ⚠️ 本仓**没有前端 WS 消费者** ⇒ ⇒ ⇒ 配套成本仍为 **0**· ⑤ 3 条新用例 ⇒ RED 3 failed → GREEN 28 passed | 2026-12-13 |
