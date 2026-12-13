@@ -151,6 +151,7 @@ graph LR
 | `schemas.cost_est` | `app.schemas.edit_conflict` |
 | `schemas.deliverable` | `app.core.enums` |
 | `schemas.deliverable_progress` | `app.schemas.workflow_progress` |
+| `schemas.deliverable_write` | `app.core.enums` |
 | `schemas.equip_lib` | `app.schemas.config` |
 | `schemas.equip_list` | `app.core.enums` |
 | `schemas.filtration` | `app.schemas.edit_conflict` |
