@@ -9576,3 +9576,12 @@ worker 传 `row.report_file_id` ⇒ ⇒ ⇒ **同一个 id 活到最后**。
 
 ---
 
+## TODO-098: `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 🟢
+
+**What:** **1864 / 1873 行**（2026-12-11 实测；原写「1462 / 1651」（2026-12-06）⇒ **再次漂**
+⇒ 更早的「1420 / 1029」也早已不成立）⇒ 每批继续长 ⇒ 提取债务无人排期。
+**Pre-existing**（评审 maintainability 登记）。
+
+**Fix 方向:** deliverable_service 按读面/写面/客户批准拆；handlers 按域拆文件
+（MSW 注册顺序无关 ⇒ 拆分安全）。
+
