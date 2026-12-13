@@ -23,6 +23,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.enums import DeliverableSignStatus
+
 #: VersionPurpose 13 值（合并数据字典逐字）。
 #: 新增值要同时改字典、本常量与 `SignatureMatrix.version_purpose` 的取值。
 VersionPurpose = Literal[
@@ -76,8 +78,13 @@ class DeliverableIssueResponse(BaseModel):
     version_id: uuid.UUID
     rev: str = Field(description="版本号，字符串（'1'/'2'/…）")
     doc_no: str
-    version_purpose: str
-    sign_status: str = Field(description="签发后为 PENDING")
+    # ⚠️ **响应侧也带词表**（TODO-100 深审 HIGH-3）——
+    # 改前这两个字段是裸 `str` ⇒ 契约里是 `{"type": "string"}`
+    # ⇒ 前端/生成客户端拿不到词表 ⇒ 只能手写一份 union（PE-1 要消灭的东西）。
+    # ⇒ 与同族读面响应（`DeliverableResponse.sign_status` = `DeliverableSignStatus`）
+    #    对齐 ⇒ 契约自带词表 ⇒ 词表漂移在契约层就能抓到。
+    version_purpose: VersionPurpose = Field(description="版本目的（13 值词表）")
+    sign_status: DeliverableSignStatus = Field(description="签发后为 PENDING")
     issued_at: datetime = Field(description="版本签发时刻（= 版本行 created_at）")
 
 

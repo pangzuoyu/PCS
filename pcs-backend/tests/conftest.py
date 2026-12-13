@@ -409,6 +409,12 @@ AUDITED_PROJECT_SCOPED_ENDPOINTS: tuple[str, ...] = (
     # ⇒ ⇒ ⇒ 断言是「**别人的行不许出现**」⇒ ⇒ ⇒ 详见
     # ⇒ ⇒ ⇒ `tests/api/v1/test_guard_matrix_strict.py::LEDGER_ONLY_ENDPOINTS`。
     "/api/v1/imports/expired",
+    # 清理计划 §100（TODO-100 深审 HIGH-2 · 2026-12-13）：**签发**端点
+    # ⇒ ⇒ ⇒ 改前 `tests/api/v1/test_deliverable_issue.py` 用默认 `client`
+    # ⇒ ⇒ ⇒ 守卫被 mock 成永远 True ⇒ ⇒ ⇒ 删掉 `_authorize` 全绿（变异 M1）
+    # ⇒ ⇒ ⇒ 现在补 `strict_client` 的跨项目 404 + 逐字同形 + 正向对照
+    # ⇒ ⇒ ⇒ 进台账（棘轮逐条盯）。
+    "/api/v1/deliverables/{deliverable_id}/issue",
 )
 
 #: 台账的**下限**（**只增不减**）⇒ ⇒ 防止有人「悄悄把一条从清单里删掉」
@@ -422,7 +428,11 @@ AUDITED_PROJECT_SCOPED_ENDPOINTS: tuple[str, ...] = (
 #: ⇒ ⇒ ⇒ 「有人把条目删了」现在立刻红。
 #: ⚠️ 2026-12-09（批 S2h · TODO-129 后半）：+4（**4 条真缺口**修完后进台账）
 #: ⇒ ⇒ ⇒ **19 → 23**。
-AUDITED_PROJECT_SCOPED_ENDPOINTS_MIN = 23
+#: ⚠️ 2026-12-13（清理计划 §100 · TODO-100 深审 HIGH-2）：+1（**签发**端点
+#: ⇒ ⇒ ⇒ 深审实测「删掉 `_authorize` ⇒ 本文件 17 用例全绿」⇒ ⇒ ⇒ 补
+#: ⇒ ⇒ ⇒ `strict_client` 的跨项目 404 断言 ⇒ ⇒ ⇒ 进台账）
+#: ⇒ ⇒ ⇒ **23 → 24**。
+AUDITED_PROJECT_SCOPED_ENDPOINTS_MIN = 24
 
 # ---------------------------------------------------------------------------
 # 批 S2m · T2：**前向棘轮** —— 「新端点漏项目守卫 ⇒ 立刻红」
