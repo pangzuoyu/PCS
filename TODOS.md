@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 226 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 227 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（37 条）⇒ ⇒ **已关闭**的 226 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（36 条）⇒ ⇒ **已关闭**的 227 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -40,7 +40,6 @@
 | `TODO-109` | 🟡 | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 |
 | `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
 | `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
-| `TODO-280` | 🟡 | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红** ⇒ Redis 抖动 |
 | `TODO-282` | 🟡 | `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** |
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
 | `TODO-284` | 🟡 | `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） |
@@ -556,40 +555,6 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
 ⚠️ 本条**依赖一个能 bind 的 LDAP** ⇒ ⇒ ⇒ ⇒ 但它**在仓里**（compose 服务）
 ⇒ ⇒ ⇒ ⇒ ⇒ 属「可立即做」而非 ⚪ 类（宿主未就位）⇒ ⇒ ⇒ 但**该登记**
 （不然会一直「以为测过了」）。
-
-## TODO-280: PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红** ⇒ Redis 抖动 🟡
-
-**证据**（2026-12-11 · **批 S2m** 批末 QA 实测）：
-PG 车道**首跑** `1 failed, 55 passed` ⇒ 失败的是
-`tests/api/v1/test_ws_notifications.py::test_ws_delivers_notification_published_by_another_worker`
-⇒ ⇒ ⇒ **复跑整条 PG 车道 ⇒ 56 passed · EXIT=0** ⇒ ⇒ ⇒ 判定为**偶发**。
-⚠️ 本批**零改动**触及 WS / 通知 / Redis 路径 ⇒ ⇒ ⇒ **不是本批引入**。
-
-**根因（既有）**：`TODO-251`（✅ 已闭 2026-12-07）给这条用例的接收端加了**有界等待**
-（`_receive_json_with_timeout` · daemon 线程 · `join(timeout=10s)`）⇒ ⇒ ⇒
-**修的是「挂死」不是「抖动」** ⇒ ⇒ ⇒ Redis 抖动导致 10s 内没到 ⇒ ⇒ ⇒ **判红**（fail，不是 skip）。
-
-**待办**（**别再扩大成「重试掩盖」**）：
-① 先**量**偶发率（连跑 N 轮 PG 车道 ⇒ 统计红次数）⇒ ⇒ ⇒ 若 < 5% ⇒ 归「已知抖动」并登记；
-   ⚠️ **2026-12-13 · 批 1 批末已部分完成**：**10 轮** PG 车道 ⇒ **2 轮红**
-   （都在收尾改动之前；其中一轮与默认车道**并发** ⇒ CPU 争用 ⇒ 10s 收件窗口更易被挤掉）
-   ⇒ ⇒ ⇒ 其后 **6 轮连续全绿**（含**空载**连跑 5 轮）⇒ ⇒ ⇒ 样本仍小
-   ⇒ ⇒ ⇒ **不足以判定「< 5%」** ⇒ ⇒ ⇒ 批 2 继续量化（**别提前结案**）；
-② 若要收敛 ⇒ **收紧触发条件**（发布前 `flush` + 订阅确认）而不是放宽超时
-⇒ ⇒ ⇒ 放宽 10s 超时 = 把「有界」这条已闭的性质又还回去 ⇒ ⇒ ⇒ **不做**；
-③ 可选：把「跨 worker 推送」这条端到端证明拆成 **「Redis 层」+「WS 层」**两段
-⇒ ⇒ ⇒ 抖动只影响其中一段 ⇒ ⇒ ⇒ 更好定位。
-
-⚠️ **不属本批**（批 S2m 是 TODO-128 收尾半）⇒ ⇒ ⇒ 本批**只登记**。
-
-**本批登记（2026-12-12 · 批 A2）**：**偶发率仍未量** ⇒ ⇒ ⇒ 本批**不夹带**
-⇒ ⇒ ⇒ ⇒ 批 A2 的 PG 车道**跑过一次且绿**（57 passed）⇒ ⇒ ⇒ ⇒ ⚠️ **单次绿 ≠ 量了率**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **要连跑 N 轮**才谈得上「偶发率」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **成本高**（每轮是分钟级）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **另立一轮**做
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ 另：批 A2 的 PG 车道**新增了 1 例**
-（`tests/api/v1/test_numbering_concurrency_pg.py`）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **基线随之变 56 → 57** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **下一轮量偶发率时要用新基线**。
 
 ## TODO-282: `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** 🟡
 
@@ -1520,7 +1485,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（226 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（227 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1753,3 +1718,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-274` | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段）✅ 已闭（2026-12-13 · 清理计划 §1.4 · 重新框成**缺陷修复** · 裁决 D8-A）⇒ ① **根因**：引擎**早就有** `_compute_Cv_gas` ⇒ 恒 422 是**契约缺口**不是「不支持」⇒ ② **契约**：`CvCalculateRequest` 加 `Q_Nm3h`（**标况流量**）· `Q_m3h` 由**必填**改**可选**（⇒ 仅 LIQUID 路径必填）· 响应加 `approximation_note`；③ **按相态的必填参数表**落在 `app/services/cv/cv_phase_rules.py` ⇒ 校验放**端点层**（⇒ **422 `CV_INVALID_INPUT`**，**不是** `VALIDATION_ERROR` ⇒ 不破坏 cv 族既有错误码）⇒ ④ **TWO_PHASE 走气相分支**（引擎分流：非 LIQUID ⇒ 气相）⇒ 结果是**近似值** ⇒ 响应**必须**带 `approximation_note` ⇒ 前端**必须**显示（antd `Alert`）—— 否则用户把近似值当精确值用（**静默降级**）；⑤ **前端**：GAS/TWO_PHASE 发 `Q_Nm3h` 不发 `Q_m3h`（LIQUID 反之）· TWO_PHASE 的表单走**气相字段**（此前走液相 ⇒ 必 422）· **mock 与后端同口径**（此前 mock 把 TWO_PHASE 当液相 ⇒ mock 下「能算」而真后端 422）；⑥ **错误文案只列不合格的参数**（此前把**全部**参数都列进「必须正数」清单）⇒ ⑦ **SPEC 登记**：`docs/PCS-NOTE-SPEC-cv-气体相态-2026-12-13.md` + `PCS-UI-SPEC.md` **V2.28** ⇒ ⑧ ⚠️ **登记的剩余失真**（不在本批）：`rho`/`SG` 的「二选一」**不成立**（后端只认 `SG`）· `VAPOR` 引擎支持但**契约无此值** · 两相流详细法留 **P6+** | 2026-12-13 |
 | `TODO-064` | 全仓 **57 个**手写类型与生成契约 schema 同名（🟡 长期债，已有棘轮守卫） ✅ 已闭（2026-12-13 · 清理计划 §1.5 · **D7-A**）⇒ ⇒ ⇒ 闭环定义 =「**三档机械判据 + 纳入 `api:audit-types` 棘轮**」⇒ ⇒ ⇒ 交付：`pcs-frontend/scripts/handwritten-types-inventory.mjs`（新 · 三档判据：① 零消费方⇒DEAD ② 有消费方且字段/粗分类/必填集一致⇒REEXPORT ②b 已是契约派生⇒CONTRACT ③ 其余⇒MANUAL+**逐条原因**）· `pcs-frontend/scripts/handwritten-types-baseline.json`（新 · **棘轮基线 85 个 · 不许涨**）· `pcs-frontend/scripts/audit-handwritten-types.mjs`（扩展 · `--ratchet` 退出码 1 + `--write-baseline`）· `pcs-frontend/tests/types/handwritten_types_verdict.test.ts`（新 · 7 例 · 含 **3 条变异自证**）⇒ ⇒ ⇒ 实测分布：**① DEAD 0 · ② REEXPORT 23 · ②b CONTRACT 17 · ③ MANUAL 45**⇒ ⇒ ⇒ ⚠️ **债本身仍在**（68 个待迁）⇒ ⇒ ⇒ **拆条 `TODO-289`** | 2026-12-13 |
 | `TODO-167` | 前端还有别处把**占位常量**当真项目 id 用 ✅ 已闭（2026-12-13 · 清理计划 §167）⇒ ⇒ ⇒ ① **`src/mocks/`** 的裸 `PROJECT_ID` **全部改名** `MOCK_PROJECT_ID`（**唯一**定义在 `src/mocks/seed/ids.ts`；`seed/pms.ts` 用 `import` + `export {}` ⇒ 光 `export { X } from` **不产生本地绑定** ⇒ TS2304）⇒ ⇒ ⇒ ② **`src/constants/env.ts`** 的 `PLACEHOLDER_PROJECT_ID` / `PROJECT_ID` **删掉**（**零消费者** ⇒ 常量 = **纯陷阱**：下一个人会 import 它）⇒ ⇒ ⇒ ③ **AST 守卫**（`tests/lib/project_id_constants.test.ts` · 4 例）⇒ 用 **TS AST** 而**不是正则** ⇒ ⇒ ⇒ 正则会连**注释**一起命中 ⇒ ⇒ ⇒ 逼人**不许解释** ⇒ ⇒ ⇒ 不可接受；守卫钉「`src/` 里**没有裸** `PROJECT_ID` 标识符」+「mock 侧只有**一份**定义」⇒ ⇒ ⇒ **变异自证**：加一处 `export const PROJECT_ID` ⇒ 守卫红 ⇒ ⇒ ⇒ 还原 ⇒ 4 passed · typecheck / lint clean · vitest 143 文件 / 1268 例全绿 | 2026-12-13 |
+| `TODO-280` | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红** ⇒ Redis 抖动 ✅ 已闭（2026-12-13 · 清理计划 §280）⇒ ⇒ ⇒ ① **偶发率量化**（连跑 PG 车道 N 轮）：修前 **11 有效轮 ⇒ 4 绿 / 7 红**（WS-HIT ⇒ **64 %**；红的**永远是**同一条用例）⇒ ⇒ ⇒ 修后 **11 / 11 全绿**（0 次 WS-HIT）⇒ ⇒ ⇒ ② **根因** = `accept()` **先于** `registry.add()` ⇒ ⇒ ⇒ 客户端**以为连上了**而 Redis 订阅**还没建好** ⇒ ⇒ ⇒ 那一刻发布的消息**丢失**（pub/sub **无补发**）⇒ ⇒ ⇒ ③ **修法 = 收紧触发条件**（**订阅就位**再 `accept()`）⇒ ⇒ ⇒ ⚠️ **不是**放宽超时（② 明写「不做」⇒ ⇒ ⇒ 10s 有界等待**原样保留**）⇒ ⇒ ⇒ 订阅失败 ⇒ 握手**不能**成功（关连接 1008 `HANDSHAKE_FAILED` ⇒ 不留「连上了却收不到」的连接）· ⚠️ **修前第 1 轮作废**（那轮我**在车道运行途中改了** `scripts/pytest_pg.sh` ⇒ bash 惰性读脚本 ⇒ 报「EOF 未预期的引号」⇒ 不是产品行为 ⇒ 不计入）· ⚠️ **③（拆成「Redis 层」+「WS 层」两段）没做**⇒ ⇒ ⇒ 可选优化 ⇒ ⇒ ⇒ 登记为延后项 | 2026-12-13 |

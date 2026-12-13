@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T08:20:38.847Z
-> Files: 1967 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T08:27:34.522Z
+> Files: 1968 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -2759,6 +2759,7 @@
 - `records_api.test.ts` — 记录域 API 客户端的**请求契约**（P9B-1 Task T1）。 (~1821 tok)
 - `session_over_codes.test.ts` — 401「会话结束码」白名单（P9B-4 评审 #1）。 (~1244 tok)
 - `signature_matrices_api.test.ts` — 签署矩阵管理 API 客户端的**请求契约**（TODO-079 · P9A-DLV-011 T3 的前端）。 (~1650 tok)
+- `stream_api_contract.test.ts` — `streamApi` 的**手写轻量子集**收口（TODO-109）。 (~1144 tok)
 
 ## pcs-frontend/tests/components/
 
