@@ -16,6 +16,16 @@
 前端生成的类型里，这个参数从 `string` 变成 **5 个字面量的并集**
 ⇒ ⇒ ⇒ 非法值在**类型层**就传不出去 ⇒ ⇒ ⇒ 但那依赖「契约真的滚过」
 ⇒ ⇒ ⇒ 所以本文件把契约里的 `enum` 也钉死 ⇒ ⇒ ⇒ **漂移即红**。
+
+## ⚠️ 用 `strict_client` 而不是 `client`（TODO-141 棘轮）
+
+本文件 2026-12-13 从 `client` 迁到 `strict_client` ⇒ ⇒ ⇒
+① 「端点**有没有**项目守卫」这个维度**真的**被测到（`client` 会自动补授权
+⇒ ⇒ ⇒ 端点缺守卫也照样绿）② `tests/api/v1/` 用 `client` 的文件数回到
+棘轮上限（`CLIENT_FILE_BASELINE`）以内 ⇒ ⇒ ⇒ **只许降不许涨**。
+
+⇒ ⇒ ⇒ 用 `strict_client` 时**必须**自己补授权（`grant_project`）⇒ ⇒ ⇒
+否则带项目守卫的请求**全 404** —— 那不是 bug，是你没授权。
 """
 
 from __future__ import annotations
@@ -76,9 +86,9 @@ def test_contract_enum_matches_backend_enum() -> None:
     )
 
 
-async def test_illegal_status_is_422(client, sample_user_token):
+async def test_illegal_status_is_422(strict_client, sample_user_token):
     """**非法**状态码 ⇒ ⇒ ⇒ 422（不是静默空列表）。"""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equipment-list",
         params={"equipment_status": "A"},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -90,10 +100,10 @@ async def test_illegal_status_is_422(client, sample_user_token):
     assert r.json().get("code") == "VALIDATION_ERROR", r.json()
 
 
-async def test_legal_status_is_200(client, sample_user_token):
+async def test_legal_status_is_200(strict_client, sample_user_token):
     """合法状态码 ⇒ ⇒ ⇒ 200（词表校验不许把正常请求也拒了）。"""
     for code in _EXPECTED_CODES:
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/equipment-list",
             params={"equipment_status": code},
             headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -101,7 +111,7 @@ async def test_legal_status_is_200(client, sample_user_token):
         assert r.status_code == 200, f"{code} 被拒了：{r.status_code} {r.text}"
 
 
-async def test_status_filter_still_filters(client, db_session, sample_user_token, pws_setup_with_pump, grant_project):
+async def test_status_filter_still_filters(strict_client, db_session, sample_user_token, pws_setup_with_pump, grant_project):
     """过滤**真的**生效（枚举化不许把过滤逻辑改没）。"""
     from app.services.equip_list.sync_service import sync_from_source
     from app.services.token_issuer import derive_user_id
@@ -115,7 +125,7 @@ async def test_status_filter_still_filters(client, db_session, sample_user_token
         db=db_session,
     )
 
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equipment-list",
         params={"equipment_status": "N"},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -126,7 +136,7 @@ async def test_status_filter_still_filters(client, db_session, sample_user_token
         item["equipment_status"] == "N" for item in r.json()["items"]
     ), r.json()["items"]
 
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equipment-list",
         params={"equipment_status": "D"},
         headers={"Authorization": f"Bearer {sample_user_token}"},

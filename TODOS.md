@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 232 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 233 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（31 条）⇒ ⇒ **已关闭**的 232 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（31 条）⇒ ⇒ **已关闭**的 233 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -36,7 +36,7 @@
 | `TODO-098` | 🟢 | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 |
 | `TODO-100` | 🟢 | 下一轮 review **必须**覆盖的未深审部分（复审追问 2） |
 | `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
-| `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
+| `TODO-290` | 🟡 | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** |
 | `TODO-282` | 🟡 | `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** |
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
 | `TODO-284` | 🟡 | `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） |
@@ -463,54 +463,24 @@ scope **必须包含**以下三项（**不是**「如果时间允许」，是 sc
   （`serve_e2e_backend.sh` 整个生命周期持 `flock`）⇒ ⇒ ⇒ 而 E2E 车道要**同一把锁**
   ⇒ ⇒ ⇒ ⇒ 放一起 ⇒ ⇒ ⇒ 自锁 ⇒ ⇒ ⇒ ⇒ 必得分**两段**。
 
-## TODO-236: 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** 🟡
+## TODO-290: 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** 🟡
 
-**证据**（2026-12-06 · 第 74 轮 QA 清理批实测）：
+**来源**：2026-12-13 · 清理计划 §236 收尾时**从 `TODO-236` 正文里拆出**
+（`TODO-236` 闭的是**端到端覆盖**缺口；这条是**功能**缺口 ⇒ ⇒ ⇒ 混在一起闭掉
+= 把没做的功能混进「已闭」⇒ ⇒ ⇒ 本仓最恨的假绿形状）。
 
-- `pcs-backend/scripts/serve_e2e_backend.sh` ⇒ ⇒ ⇒ **硬编码**
-  `export PCS_ENABLE_MOCK_LOGIN=true`（注释写明「真后端通道必须显式开」）
-  ⇒ ⇒ ⇒ 而 `app/api/v1/mock_auth.py` 的双闸是「非生产 **且** 显式开」
-  ⇒ ⇒ ⇒ ⇒ ⇒ 真后端 e2e 走的是 **`POST /auth/mock-login`**
-  ⇒ ⇒ ⇒ ⇒ ⇒ **不是** `POST /auth/login`（LDAP bind）；
-- ⇒ ⇒ ⇒ 而 `POST /auth/login` 在**非 mock 模式**下 ⇒ LDAP 未配置 ⇒ **503**
-  ⇒ ⇒ ⇒ ⇒ ⇒ 真后端通道**根本跑不通真实登录** ⇒ ⇒ ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ ⇒ ⇒ 这条路径**至今没有任何端到端用例**；
-- ⚠️ 前端 `LoginPage` **只有 mock 登录表单**（无 LDAP 密码输入框）⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ **真实登录的前端入口也还不存在**（⇒ ⇒ ⇒ 这一条是**功能缺口**，
-  不是测试缺口）。
+**证据**（2026-12-13 · 实测）：
 
-⚠️ **2026-12-11 复核 —— 三处过期**（**任务本身不变**）：
+- 前端 `LoginPage` 的表单**只有 mock 登录**（选角色 + 登录）⇒ ⇒ ⇒
+  **没有**用户名/口令输入框 ⇒ ⇒ ⇒ 用户**无法**用 LDAP 账号登录；
+- ⇒ ⇒ ⇒ 后端 `POST /api/v1/auth/login`（真 LDAP bind）**有** E2E 覆盖了
+  （`tests/e2e_flows/test_e2e_ldap_login.py`）⇒ ⇒ ⇒ 缺的是**前端入口**；
+- ⇒ ⇒ ⇒ 真后端通道 `scripts/serve_e2e_backend.sh` 仍**硬编码**
+  `PCS_ENABLE_MOCK_LOGIN=true` ⇒ ⇒ ⇒ 前端**只能**走 mock 通道。
 
-1. **「LDAP 未配置 ⇒ 503」不成立** —— `app/api/v1/auth.py` 里**没有 503**：
-   LDAP bind 失败走 `:330` ⇒ **`PcsError(code="INVALID_CREDENTIALS", status=401)`**；
-   **503 只在 AD *同步* 那条路**（`app/services/ldap_client.py:146` `LDAP_BIND_FAILED` ·
-   `:167` · `:197` `LDAP_SEARCH_FAILED` · `app/api/v1/admin_users.py:130`
-   `LDAP_SYNC_NOT_CONFIGURED`）⇒ ⇒ ⇒ 登录与同步**是两条路**，别混。
-2. **`auth.py:108` 指的是别的东西** —— 今天该行是 `MeResponse.role`；
-   正文里说的「role claim 缺失 ⇒ 静默降级 DESIGNER」（bug-085 已修为 require role）
-   在 **refresh** 路径（`auth.py:372` · `:406-411` `INVALID_REFRESH`），
-   **不在登录路径** ⇒ ⇒ ⇒ 「登录时角色映射」的真正位置是
-   **`app/services/ldap_client.py::resolve_role`（`:204`）**
-   ⇒ 调用点 `auth.py:331` `role = resolve_role(user.groups)`。
-3. **「宿主 LDAP 未就位」已不成立** —— compose 里**已有可绑定的 openldap**：
-   `docker-compose.yml` 的 `openldap` 服务（`osixia/openldap:1.5.0` · `dc=test,dc=local`）
-   + 一次性 `openldap-seed` 容器（灌 `infra/ldap/seed.ldif`）
-   ⇒ ⇒ ⇒ 且那份 ldif **带组映射**（`DESIGNER_GROUP`→alice · `CHECKER_GROUP`→bob ·
-   `APPROVER_GROUP`→carol · `ADMIN_GROUP`→dan）⇒ ⇒ ⇒ ⇒ **「可 bind 的 LDAP」就在仓里**。
-
-⇒ ⇒ ⇒ ⇒ 本条的**阻塞点只剩「没人写那条 e2e」**（不是环境缺失）⇒ ⇒ ⇒
-⚠️ **不再属于 ⚪ 类（宿主未就位）** ⇒ ⇒ ⇒ 降级为普通的「测试缺口」。
-
-**建议**：① 先裁决「真实 LDAP 登录的前端入口什么时候做」（若做 ⇒ ⇒ ⇒
-本条随之闭合一部分）⇒ ⇒ ⇒ ② 在有 LDAP 的环境里补一条真后端 e2e
-（`POST /auth/login` 走 bind ⇒ ⇒ ⇒ 断言「角色从 LDAP 组映射来」
-⇒ ⇒ ⇒ ⇒ 这正是 `app/services/ldap_client.py::resolve_role`（`:204`）
-**真正该被验的地方** ⇒ ⇒ ⇒ ⇒ mock token **验不到它**）
-⇒ ⇒ ⇒ ⇒ 环境直接用 compose 的 `openldap` + `openldap-seed`（`dc=test,dc=local`）。
-
-⚠️ 本条**依赖一个能 bind 的 LDAP** ⇒ ⇒ ⇒ ⇒ 但它**在仓里**（compose 服务）
-⇒ ⇒ ⇒ ⇒ ⇒ 属「可立即做」而非 ⚪ 类（宿主未就位）⇒ ⇒ ⇒ 但**该登记**
-（不然会一直「以为测过了」）。
+**归属**：独立批（前端登录页加 LDAP 表单 + 真后端通道按环境开 mock 开关）。
+⚠️ **本条不做**「后端关掉 mock 登录」—— 那要**同时**有人能登进去
+⇒ ⇒ ⇒ 否则前端**谁都登不进**。
 
 ## TODO-282: `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** 🟡
 
@@ -1393,7 +1363,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（232 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（233 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1632,3 +1602,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-138` | `TwoPhaseResult` **没有 `project_id`** ⇒ 无法登记血缘守卫 ✅ 已闭（2026-12-13 · 清理计划 §138）⇒ ⇒ ⇒ ⚠️ **本条不是被「做掉」的 ⇒ ⇒ ⇒ 是被判定为「不做」** ⇒ ⇒ ⇒ ① **计划那一行是缺陷**：清理计划写「`TwoPhaseResult` 加 `project_id` ⇒ 迁移 + 血缘用例」⇒ ⇒ ⇒ 但**条目正文**（2026-11-10 委员会裁决）明写「✅ **不补列** ⇒ 明确『该类型不提供血缘查询』」⇒ ⇒ ⇒ **条目正文比计划的摘要权威**（同 `237` 的口径）⇒ ⇒ ⇒ **不补列** ⇒ ⇒ ⇒ ② **fail-closed 半边早已落地**（2026-11-11 · T0-D）：`TwoPhaseResult` **不登记**进 `LINEAGE_GUARDED_RECORD_TYPES` ⇒ 血缘端点对它 **404**（与「未登记类型」**逐字同形**）⇒ ⇒ ⇒ `docs/PCS-UI-SPEC.md` §7.7.2 已注明「`TwoPhaseResult` 不支持血缘查询」（V2.13 ④）⇒ ⇒ ⇒ ③ **本条只剩「补列」那一半** ⇒ ⇒ ⇒ 而它**已被裁决否决** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **无可执行动作** ⇒ ⇒ ⇒ ④ 计划「尚未解决」11（「存量行无从推导 ⇒ 是否接受不追溯」）**随之作废**（前提是补列 ⇒ 否决后没有存量行问题）⇒ ⇒ ⇒ ⑤ ⚠️ **触发条件随闭条目保留**（将来**真有用户**报「查不到两相流的血缘」⇒ ⇒ ⇒ **重开**本条 ⇒ ⇒ ⇒ 届时按「nullable + 后补 + 回填脚本」重估） | 2026-12-13 |
 | `TODO-243` | 前端 `/sim/import` 仍是**纯骨架** ⇒ ⇒ ⇒ 模板版本在前端不可见 ✅ 已闭（2026-12-13 · 清理计划 §243）⇒ ⇒ ⇒ ① **为什么**：导入页此前是**纯骨架**（4 步 UI 占位 · **零网络调用**）⇒ ⇒ ⇒ 后端 Excel 模板第 4 个 sheet「模板信息」（`template_version`）与预览里的 `warnings`（含 TODO-244 的**多余列点名**）在前端**完全看不见**⇒ ⇒ ⇒ 用户不知道自己上传的是哪个版本的文件 ⇒ ⇒ ⇒ ② **新客户端** `src/api/imports.ts`（三个端点**契约派生**：`StatefulPreviewResponse` / `StreamImportResult` ⇒ **不手写副本**）· ③ **页面接上真链路**（`ImportWizardPage`）：「**下载模板**」按钮（`GET /imports/excel/template`）· 上传 ⇒ `POST /imports/excel/preview`（stateful ⇒ 拿 `import_id`）⇒ **直接跳到「预览」步**（中间「字段映射」对用户无操作 ⇒ 列映射仍 ⏳ 未实现）· 「**确认导入**」⇒ 有 `import_id` 时才 `POST /imports/excel/commit` ⇒ ⇒ ⇒ ④ **预览步骤显示**：**模板版本**（**未标注** ⇒ 显示「未标注」· **不猜**）· 待导入条数 · **`warnings` 全文**⇒ ⇒ ⇒ ⑤ **MSW handlers** 新文件 `src/mocks/imports.ts`（**不**塞进 1918 行的 `handlers.ts` ⇒ TODO-098 要拆）· `browser.ts` **显式注册**（bug-2068 的教训）⇒ ⇒ ⇒ ⑥ **守卫**：页面 6 例（模板版本可见 / 未标注兜底 / warnings 可见 / 下载模板真调 / commit 带 `import_id` / 预览失败**不许静默**）+ mock 4 例（形状 + 路径在 OpenAPI 里）⇒ **RED**（模块不存在）⇒ ⇒ ⇒ **GREEN 10 passed** · 前端全量 **146 文件 / 1284 例全绿** · typecheck / lint clean · `api:audit-types` 棘轮 **85 不许涨** 未破 ⇒ ⇒ ⇒ ⑦ **SPEC 登记** `docs/PCS-UI-SPEC.md` **V2.29**（§7.7.3 Excel 分支接上真链路）⇒ ⇒ ⇒ ⚠️ **步骤条仍是 4 步简化版**（SPEC 的「校验结果 / 写入 DRAFT / 提交校对」三步**尚未拆出**⇒ 登记为欠账 · 不阻塞本条） | 2026-12-13 |
 | `TODO-278` | 其余 **5 类**结果记录的 mock POST **仍无状态** ⇒ 「保存后看到新行」只对冷却塔成立 ✅ 已闭（2026-12-13 · 清理计划 §278）⇒ ⇒ ⇒ ① **前提复核（先查再动）**：契约里 **6 类**结果记录**都有** `POST /{module}/results`（201）⇒ ⇒ ⇒ mock 通道**只覆盖冷却塔** ⇒ ⇒ ⇒ 其余 5 类在 dev 通道**会撞 404** ⇒ ⇒ ⇒ ⚠️ 条目原话「mock POST 仍只回响应体、不落任何东西」**已过期**（更严重：那 5 个 POST **压根没写** ⇒ 无从加状态）⇒ ⇒ ⇒ ② **交付**：`src/mocks/store.ts` 补 **5 份可变 store**（`filtration/flare/openChannel/psychro/costEstResultStore` · `resetMockStores()` 一并复位）⇒ 新文件 `src/mocks/results.ts`（**不**塞进 1900+ 行的 `handlers.ts` ⇒ TODO-098 要拆）⇒ **5 个 POST handler**（GET / POST / PATCH **同读同写**同一份 store）⇒ ⇒ ⇒ ③ **口径照后端**：必填字段 · 默认值（flare `API_521` · psychro `ASHRAE_FUND_2021`）· 「至少一个业务字段」（flare/psychro ⇒ `FLARE_PERSIST_INPUT_ERROR` / `PSYCHRO_PERSIST_INPUT_ERROR`）· `sign_status` **9 态**校验（⇒ `FLARE_RESULT_SIGN_STATUS_INVALID` / `PSYCHRO_RESULT_SIGN_STATUS_INVALID`）· 缺必填 ⇒ 422 `VALIDATION_ERROR`（同后端请求校验层）⇒ ⇒ ⇒ ④ ⚠️ **位号重复不模拟**（后端这几个模块**没有**显式查重 ⇒ DB 唯一约束直接抛 `IntegrityError` ⇒ 500 ⇒ 那是后端缺陷 · 不是契约行为 ⇒ mock 不复刻 500）⇒ ⇒ ⇒ ⑤ **守卫** `tests/mocks/resultPosts.test.ts`（**11 例**：5 个模块**逐个** POST ⇒ 201 ⇒ 随后的 GET 列表里能读到新行 + id 唯一 · 缺必填 ⇒ 422 且**一行都不落** · 无业务字段 ⇒ 422 · 非法 `sign_status` ⇒ 422 · 无 token ⇒ 401 且**一行都不落** · 5 个路径**都在 OpenAPI 里且有 POST** ⇒ 契约漂移可见）⇒ **RED**（模块不存在）⇒ ⇒ ⇒ **GREEN 11 passed** ⇒ ⇒ ⇒ **变异自证**：抽掉 `store.push` ⇒ **5 例实测打红** ⇒ 还原后绿 ⇒ ⇒ ⇒ 前端全量 **147 文件 / 1294 例全绿** · typecheck / lint clean · `api:audit-types` 棘轮 **85 不许涨** 未破 | 2026-12-13 |
+| `TODO-236` | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** ✅ 已闭（2026-12-13 · 清理计划 §236）⇒ ⇒ ⇒ ① **交付**：`tests/e2e_flows/test_e2e_ldap_login.py`（**11 例** · E2E 车道）—— 真 LDAP bind ⇒ ⇒ ⇒ 组→角色映射 ⇒ ⇒ ⇒ 真 JWT 签发 ⇒ ⇒ ⇒ 惰性建 `users` 行 ⇒ ⇒ ⇒ 登录审计（成功 **与** 失败）⇒ ⇒ ⇒ **不靠 mock 登录** ⇒ ⇒ ⇒ mock 通道**验不到**的那几段第一次被覆盖 ⇒ ⇒ ⇒ ② ⚠️ **暴露 3 个真实缺陷**（此前被 mock 登录掩盖 ⇒ ⇒ ⇒ 那条链**从没跑通过**）：**compose 的 `openldap-seed` 从没灌过种**（osixia ENTRYPOINT 把 `command` 当服务名 ⇒ `sleep: invalid option -- 'x'` ⇒ 且 `||true` 吞掉失败）· **`ldap_user_dn_template` 默认值与仓内目录不一致**（`CN=Users` vs 目录的 `ou=Users` ⇒ bind **永远** `invalidCredentials`）· **「组 ⇒ 角色」从没生效过**（memberof overlay 默认配置是 `groupOfUniqueNames`/`uniqueMember` ⇒ seed 用 `groupOfNames`/`member` ⇒ overlay 不管它 ⇒ `memberOf` 永远空 ⇒ **所有人都落 DESIGNER 兜底** · 实测 bob 拿到的就是 DESIGNER）⇒ ⇒ ⇒ 三处**分别**修（seed 的 entrypoint+环境变量口令 / 默认值+`.env`+`.env.example`+文档+mock DN **四处对齐** / seed 改组类+**用户条目排在组之前**）⇒ ⇒ ⇒ ③ **证据**：E2E 车道 `PG_PYTEST_MARK="e2e and ldap" bash scripts/pytest_e2e.sh` ⇒ **54 passed / 0 skipped**（闸门③「有 skip ⇒ 判红」⇒ 0 skip ⇒ 绿灯携带信息 · LDAP 不可达 ⇒ **直接判红** ⇒ 不用 skip 表达「环境没就位」）· 默认车道鉴权子集 ⇒ **94 passed** ⇒ ⇒ ⇒ ④ **顺带修掉自己引入的红灯**（TODO-141 棘轮）：`test_equip_list_status_vocab.py` 用 `client` ⇒ 文件数 **103 > 上限 102** ⇒ 守卫两条断言同红 ⇒ ⇒ ⇒ 修法 = **迁到 `strict_client`**（不是加 `# client-ok:` 理由 ⇒ 那是放宽不是收敛）⇒ 迁完 **102** ⇒ 全绿 ⇒ ⇒ ⇒ ⑤ **遗留**：前端 `LoginPage` **仍只有 mock 登录表单** ⇒ 真实 LDAP 登录**无前端入口** ⇒ **另登记 `TODO-290`**（功能缺口 ≠ 覆盖缺口） | 2026-12-13 |

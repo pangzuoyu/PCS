@@ -171,7 +171,7 @@ async def test_p9a_usr_004_acceptance_chain(client, db_session, monkeypatch):
     import app.services.ldap_client as ldap_mod
 
     monkeypatch.setattr(auth_mod, "authenticate", lambda u, p: ldap_mod.LdapUser(
-        username=u, dn=f"cn={u},CN=Users,DC=test,DC=local",
+        username=u, dn=f"cn={u},ou=Users,dc=test,dc=local",
         groups=("cn=DESIGNER_GROUP,ou=Groups,dc=test,dc=local",),
         display_name=u.title(),
     ))

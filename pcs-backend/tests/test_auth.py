@@ -75,7 +75,7 @@ def patched_ldap(monkeypatch):
         )
         return ldap_mod.LdapUser(
             username=username,
-            dn=f"cn={username},CN=Users,DC=test,DC=local",
+            dn=f"cn={username},ou=Users,dc=test,dc=local",
             groups=groups,
             display_name=username.title(),
         )
@@ -175,7 +175,7 @@ def test_refresh_preserves_roles(client, monkeypatch):
     def approver_auth(username: str, password: str) -> ldap_mod.LdapUser:
         return ldap_mod.LdapUser(
             username=username,
-            dn=f"cn={username},CN=Users,DC=test,DC=local",
+            dn=f"cn={username},ou=Users,dc=test,dc=local",
             groups=("cn=APPROVER_GROUP,ou=Groups,dc=test,dc=local",),
             display_name=username.title(),
         )

@@ -62,11 +62,25 @@
 | `prometheus` | `prom/prometheus:v3.5.0` | —— | 抓 `/metrics`（**模板渲染**，`PCS_BACKEND_TARGET` 给抓取目标）|
 | `grafana` | `grafana/grafana:12.1.0` | —— | `pcs-overview` 看板（8 面板，**预置**）|
 | `openldap` | `osixia/openldap:1.5.0` | 389 | 企业 AD / LDAP 认证源（dev 用）|
+| `openldap-seed` | `osixia/openldap:1.5.0` | —— | **一次性任务** · 把 `infra/ldap/seed.ldif` 灌进目录 |
 
 ```bash
 docker compose -f docker-compose.yml up -d postgres redis worker
 docker compose -f docker-compose.yml up -d prometheus grafana    # 监控栈
 ```
+
+⚠️ **LDAP（真登录路径）要单独起 + 灌种**：
+
+```bash
+docker compose -f docker-compose.yml up -d openldap
+docker compose -f docker-compose.yml run --rm openldap-seed
+```
+
+⇒ ⇒ ⇒ **E2E 车道的登录用例要求目录起着且已灌种**
+（`tests/e2e_flows/test_e2e_ldap_login.py`：真 bind → 组映射 → 真 JWT）
+⇒ ⇒ ⇒ **LDAP 不可达 ⇒ 直接判红（不 skip）** ⇒ ⇒ ⇒ 跑 E2E 车道前先把上面两条跑掉。
+⚠️ 目录里的用户落在 **`ou=Users`** ⇒ ⇒ ⇒ `LDAP_USER_DN_TEMPLATE` 默认值
+（`cn={username},ou=Users,dc=test,dc=local`）与之匹配 ⇒ ⇒ ⇒ **AD 部署要显式改**它。
 
 ⚠️ **一次性任务只在 `test` profile** ⇒ ⇒ ⇒ 日常 `docker compose up` **不**起它们
 ⇒ ⇒ ⇒ ⇒ 防止「建 schema」的任务混进日常车道。
@@ -87,7 +101,7 @@ docker compose -f docker-compose.yml up -d prometheus grafana    # 监控栈
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | 30 | 访问令牌有效期 |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | 7 | 刷新令牌有效期 |
 | `JWT_ISSUER` / `JWT_AUDIENCE` | 无 | 配了**才**校验 iss/aud |
-| `LDAP_URL` / `LDAP_BASE_DN` / `LDAP_USER_DN_TEMPLATE` | `ldap://localhost:389` · `DC=test,DC=local` · `cn={username},CN=Users,…` | 目录定位 |
+| `LDAP_URL` / `LDAP_BASE_DN` / `LDAP_USER_DN_TEMPLATE` | `ldap://localhost:389` · `DC=test,DC=local` · `cn={username},ou=Users,…` | 目录定位 |
 | `LDAP_BIND_DN` / `LDAP_BIND_PASSWORD` | 空 | **服务账号**（AD 同步要用）⇒ 空 ⇒ 同步端点 **503** |
 | `LDAP_GROUP_ROLE_MAP` | `DESIGNER_GROUP:DESIGNER,…,ADMIN_GROUP:SYSTEM_ADMIN` | **组 ⇒ 角色**（**全项目**生效）|
 | `LDAP_USER_FILTER` / `LDAP_USER_ATTRS` | `(objectClass=person)` / `displayName,mail,department,memberOf` | AD 用 `(objectClass=user)` |
