@@ -9585,3 +9585,84 @@ worker 传 `row.report_file_id` ⇒ ⇒ ⇒ **同一个 id 活到最后**。
 **Fix 方向:** deliverable_service 按读面/写面/客户批准拆；handlers 按域拆文件
 （MSW 注册顺序无关 ⇒ 拆分安全）。
 
+## TODO-100: 下一轮 review **必须**覆盖的未深审部分（复审追问 2） 🟢
+
+**What:** P9B-2R follow-up review 的 Coverage 段如实登记了盲区：以下**本批次的
+实质交付物**未被深审 ——
+
+- `pcs-backend/tests/api/v1/test_deliverable_issue.py`（PE-1 修复的测试面）；
+- `deliverables` / `record_edits` 两个 API 的改动；
+- 该批 diff 里余下的部分（14279 行中的其余部分）。
+
+**Why:** 这不是「本轮的失败」，是**已知盲区** —— 但 `record_edits` 是**本批次
+新增的端点**（TODO-066），`test_deliverable_issue.py` 是 PE-1 的测试 ⇒ 两者的
+交付物有一部分**没被验证过**。
+
+**归属:** 下一轮 ce-code-review 的 scope（**不是**「如果时间允许」，是 scope
+的一部分）。
+
+**触发条件:** 下一次跑 `ce-code-review` 时，在 scope 段显式列出这三项。
+
+**依据:** `docs/ce-code-review/20261102-004658-08a55f5c/report.md` §Coverage
+（委员会追问 2，2026-11-02）。
+
+⚠️ **2026-11-02 登记（下一轮 scope 的强制项）**：下一轮 ce-code-review 的
+scope **必须包含**以下三项（**不是**「如果时间允许」，是 scope 的一部分）：
+
+1. `pcs-backend/tests/api/v1/test_deliverable_issue.py`（PE-1 修复的测试面）；
+2. `deliverables` / `record_edits` 两个 API 的改动；
+3. 该批 diff 里余下的部分（14279 行中的其余部分）。
+
+⚠️ **2026-12-11 复核 —— 本条「锚点」已死**：
+- **「下一轮 review」这个相对锚点失效** —— 2026-11-02 之后**又跑了 5 轮**
+  ce-code-review（`20261109` / `20261111` / `20261112` / `20261117` / `20261123-hermes`）
+  ⇒ ⇒ ⇒ **无一轮**把这三项列为 scope 强制项
+  （`20261112` / `20261117` 两轮虽把相关文件纳进 diff scope，但 `synthesized-findings.json`
+  **零条**指向 `test_deliverable_issue` / `record_edits`）
+  ⇒ ⇒ ⇒ 「下一轮会覆盖」这个假设**已被 5 轮证伪**。
+- **第 3 项的数字与对象都过期** —— 该轮 `metadata.json` 记
+  `changed_lines = 12708`（**不是 14279**）· `head_sha = 77e3293`
+  ⇒ ⇒ ⇒ 且那批 diff 已被 12-02 / 12-06 / 12-08 的多提交改写
+  ⇒ ⇒ ⇒ ⇒ **照原文做会审错版本** ⇒ ⇒ ⇒ 第 3 项**不能按「该批 diff 的其余部分」执行**。
+⇒ ⇒ ⇒ **可执行的部分只剩第 1、2 项**（`test_deliverable_issue.py` ·
+`deliverables` / `record_edits` 两个 API）—— 这两项是**文件名级别**的锚点，**不随批次漂移**
+⇒ ⇒ ⇒ 可以单独深审。
+⇒ ⇒ ⇒ 「未深审部分」需要一个**新锚点**才能进台账 ⇒ ⇒ ⇒ 另登记 **`TODO-282`**。
+
+## TODO-282: `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** 🟡
+
+**证据**（2026-12-11 · 批 T1 复核 · 逐字核对 `docs/ce-code-review/` 的历史轮次）：
+
+`TODO-100` 登记于 2026-11-02（依据 `docs/ce-code-review/20261102-004658-08a55f5c/report.md` §Coverage
+· 委员会追问 2）⇒ ⇒ ⇒ 它要求的**触发条件**是「下一次跑 `ce-code-review` 时，
+在 scope 段显式列出三项」（① `tests/api/v1/test_deliverable_issue.py` ·
+② `deliverables` / `record_edits` 两个 API · ③ 该批 diff（14279 行）的其余部分）。
+
+**实测**：2026-11-02 之后**又跑了 5 轮** ce-code-review ——
+`20261109` / `20261111` / `20261112` / `20261117` / `20261123-hermes`
+⇒ ⇒ ⇒ **无一轮**把这三项列为 scope 强制项
+⇒ ⇒ ⇒ `20261112` / `20261117` 两轮虽把相关文件纳进 diff scope，
+但两轮的 `synthesized-findings.json` **零条**指向 `test_deliverable_issue` / `record_edits`
+⇒ ⇒ ⇒ 「下一轮会覆盖」这个假设**已被 5 轮证伪** ⇒ ⇒ ⇒ 锚点**彻底失效**。
+
+⚠️ **第 3 项的对象与数字都过期**：该轮 `metadata.json` 记
+`changed_lines = 12708`（**不是 14279**）· `head_sha = 77e3293`
+⇒ ⇒ ⇒ 且那批 diff 已被 12-02 / 12-06 / 12-08 的多提交改写
+⇒ ⇒ ⇒ **照原文做会审错版本** ⇒ ⇒ ⇒ 第 3 项**不能按「该批 diff 的其余部分」执行**。
+
+⇒ ⇒ ⇒ **可执行的部分只剩第 1、2 项** —— 这两项是**文件名级别**的锚点
+（`tests/api/v1/test_deliverable_issue.py` · `deliverables` / `record_edits` 两个 API）
+⇒ ⇒ ⇒ **不随批次漂移** ⇒ ⇒ ⇒ 可以单独深审。
+
+**待办**：
+① 给第 1、2 项**落一个不会漂移的锚点** —— 例如「下一批**代码审查类**批次的 scope 必须包含
+`test_deliverable_issue.py` + `record_edits` 端点」⇒ ⇒ ⇒ 锚点从「相对轮次」改成「相对批次类型」
+⇒ ⇒ ⇒ ⚠️ **2026-12-12（批 A2）已定**：锚点就是上面那句（**相对批次类型** · 不再相对轮次）
+⇒ ⇒ ⇒ ⇒ ⚠️ **深审仍未排期**（本批只落锚点 · 不排审查）；
+② ⚠️ **别把第 3 项复活**（它是「某批 diff 的其余部分」⇒ 那个 diff 已不存在）
+⇒ ⇒ ⇒ ⇒ **该项作废**（不是「待办」· 是「不许做」）；
+③ 深审要么**排进下一批审查**，要么**在本条里改成「已并入某批」并给出批号」
+⇒ ⇒ ⇒ **不许**再留一个「等下一轮」的相对锚点（**本条就是那个教训**）。
+
+**归属**：并进下一次代码审查批次（`STATUS.md` 的下一批候选之一）。
+

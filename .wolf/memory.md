@@ -6853,3 +6853,31 @@
 | 19:35 | Edited pcs-backend/tests/api/v1/test_equip_list_status_vocab.py | expanded (+10 lines) | ~114 |
 | 19:36 | Edited TODOS.md | expanded (+61 lines) | ~789 |
 | 19:36 | Edited TODOS.md | 3→3 lines | ~65 |
+| 19:41 | Created pcs-backend/tests/e2e_flows/test_e2e_arq_worker.py | — | ~2607 |
+| 19:48 | Edited pcs-backend/tests/workers/test_report_tasks.py | modified test_task_keeps_the_row_id_the_endpoint_handed_out() | ~508 |
+| 19:48 | Edited pcs-backend/app/services/report/report_service.py | modified generate() | ~454 |
+| 19:48 | Edited pcs-backend/app/services/report/report_service.py | 4→9 lines | ~109 |
+| 19:49 | Edited pcs-backend/app/services/report/report_service.py | expanded (+25 lines) | ~337 |
+| 19:49 | Edited pcs-backend/app/workers/report_tasks.py | expanded (+6 lines) | ~186 |
+| 19:51 | Edited TODOS.md | expanded (+54 lines) | ~655 |
+| 20:06 | Edited pcs-backend/tests/architecture/test_deliverable_sign_status_writes.py | 26→30 lines | ~339 |
+| 20:07 | Edited pcs-backend/app/services/user_status_service.py | expanded (+14 lines) | ~535 |
+| 20:07 | Edited pcs-backend/app/services/user_status_service.py | inline fix | ~12 |
+| 20:10 | Edited pcs-frontend/src/mocks/fixtures.ts | 3→8 lines | ~75 |
+| 20:15 | Edited pcs-frontend/tests/mocks/handlers.test.ts | added 1 import(s) | ~48 |
+| 20:15 | Edited pcs-frontend/tests/mocks/handlers.test.ts | added 3 condition(s) | ~305 |
+| 20:15 | Edited pcs-frontend/tests/mocks/handlers.test.ts | modified buildStreamDetail() | ~381 |
+| 20:16 | Edited pcs-backend/app/services/deliverable_service.py | 4→5 lines | ~30 |
+| 20:17 | Created docs/ce-decisions/2026-12-13-c4-fact-dossier.md | — | ~11392 |
+| 20:17 | Edited docs/ce-decisions/2026-12-13-c4-fact-dossier.md | 1→2 lines | ~90 |
+| 20:18 | Edited docs/ce-decisions/2026-12-13-c4-fact-dossier.md | inline fix | ~90 |
+| 20:32 | Created docs/ce-decisions/2026-12-13-c4-decision-sheet.md | — | ~4274 |
+| 20:57 | Edited pcs-backend/app/schemas/deliverable_write.py | added 1 import(s) | ~29 |
+| 20:57 | Edited pcs-backend/app/schemas/deliverable_write.py | 7→12 lines | ~173 |
+| 20:58 | Edited pcs-backend/tests/api/v1/test_deliverable_issue.py | modified test_writes_created_by_from_current_user() | ~1627 |
+| 20:58 | Edited pcs-backend/tests/api/v1/test_deliverable_issue.py | modified test_granted_user_can_issue() | ~206 |
+| 20:58 | Edited pcs-backend/tests/api/v1/test_deliverable_issue.py | 4→8 lines | ~112 |
+| 20:58 | Edited pcs-backend/tests/api/v1/test_deliverable_issue.py | expanded (+11 lines) | ~173 |
+| 20:58 | Edited pcs-backend/tests/conftest.py | expanded (+6 lines) | ~148 |
+| 20:59 | Edited pcs-backend/tests/conftest.py | 3→7 lines | ~88 |
+| 21:00 | Edited pcs-backend/tests/api/v1/test_deliverable_issue.py | modified test_renders_doc_no_from_template_segments() | ~441 |

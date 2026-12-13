@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 235 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 237 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（29 条）⇒ ⇒ **已关闭**的 235 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（28 条）⇒ ⇒ **已关闭**的 237 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -33,10 +33,8 @@
 | `TODO-238` | 🟠 | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 |
 | `TODO-240` | 🟡 | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 |
 | `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
-| `TODO-100` | 🟢 | 下一轮 review **必须**覆盖的未深审部分（复审追问 2） |
 | `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
 | `TODO-290` | 🟡 | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** |
-| `TODO-282` | 🟡 | `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** |
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
 | `TODO-284` | 🟡 | `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） |
 | `TODO-286` | 🟢 | RBAC 审计 / 限流现居 **api 层** ⇒ 将来 worker 侧要用 ⇒ 只能下沉 `services` |
@@ -56,6 +54,7 @@
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-259` | 🟡 | `.wolf/cerebrum.md` **体积 ≈51k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈27k token |
 | `TODO-288` | 🟡 | `spec/` 里 `source_type` 的**词表值域**与代码的 13 值长期不一致 |
+| `TODO-291` | 🟡 | 交付物 issue 面深审的 **7 条 MEDIUM + 2 条 LOW** 遗留 |
 
 
 
@@ -368,50 +367,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - **关联**：`TODO-064`（已闭 · 判据与棘轮）· `pcs-frontend/scripts/audit-handwritten-types.mjs`
   （`--ratchet` 退出码 1）· `pcs-frontend/tests/types/handwritten_types_verdict.test.ts`
 
-## TODO-100: 下一轮 review **必须**覆盖的未深审部分（复审追问 2） 🟢
-
-**What:** P9B-2R follow-up review 的 Coverage 段如实登记了盲区：以下**本批次的
-实质交付物**未被深审 ——
-
-- `pcs-backend/tests/api/v1/test_deliverable_issue.py`（PE-1 修复的测试面）；
-- `deliverables` / `record_edits` 两个 API 的改动；
-- 该批 diff 里余下的部分（14279 行中的其余部分）。
-
-**Why:** 这不是「本轮的失败」，是**已知盲区** —— 但 `record_edits` 是**本批次
-新增的端点**（TODO-066），`test_deliverable_issue.py` 是 PE-1 的测试 ⇒ 两者的
-交付物有一部分**没被验证过**。
-
-**归属:** 下一轮 ce-code-review 的 scope（**不是**「如果时间允许」，是 scope
-的一部分）。
-
-**触发条件:** 下一次跑 `ce-code-review` 时，在 scope 段显式列出这三项。
-
-**依据:** `docs/ce-code-review/20261102-004658-08a55f5c/report.md` §Coverage
-（委员会追问 2，2026-11-02）。
-
-⚠️ **2026-11-02 登记（下一轮 scope 的强制项）**：下一轮 ce-code-review 的
-scope **必须包含**以下三项（**不是**「如果时间允许」，是 scope 的一部分）：
-
-1. `pcs-backend/tests/api/v1/test_deliverable_issue.py`（PE-1 修复的测试面）；
-2. `deliverables` / `record_edits` 两个 API 的改动；
-3. 该批 diff 里余下的部分（14279 行中的其余部分）。
-
-⚠️ **2026-12-11 复核 —— 本条「锚点」已死**：
-- **「下一轮 review」这个相对锚点失效** —— 2026-11-02 之后**又跑了 5 轮**
-  ce-code-review（`20261109` / `20261111` / `20261112` / `20261117` / `20261123-hermes`）
-  ⇒ ⇒ ⇒ **无一轮**把这三项列为 scope 强制项
-  （`20261112` / `20261117` 两轮虽把相关文件纳进 diff scope，但 `synthesized-findings.json`
-  **零条**指向 `test_deliverable_issue` / `record_edits`）
-  ⇒ ⇒ ⇒ 「下一轮会覆盖」这个假设**已被 5 轮证伪**。
-- **第 3 项的数字与对象都过期** —— 该轮 `metadata.json` 记
-  `changed_lines = 12708`（**不是 14279**）· `head_sha = 77e3293`
-  ⇒ ⇒ ⇒ 且那批 diff 已被 12-02 / 12-06 / 12-08 的多提交改写
-  ⇒ ⇒ ⇒ ⇒ **照原文做会审错版本** ⇒ ⇒ ⇒ 第 3 项**不能按「该批 diff 的其余部分」执行**。
-⇒ ⇒ ⇒ **可执行的部分只剩第 1、2 项**（`test_deliverable_issue.py` ·
-`deliverables` / `record_edits` 两个 API）—— 这两项是**文件名级别**的锚点，**不随批次漂移**
-⇒ ⇒ ⇒ 可以单独深审。
-⇒ ⇒ ⇒ 「未深审部分」需要一个**新锚点**才能进台账 ⇒ ⇒ ⇒ 另登记 **`TODO-282`**。
-
 ## TODO-235: 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 🟠
 
 **证据**（2026-12-06 · 第 74 轮 QA 清理批实测）：
@@ -470,43 +425,6 @@ scope **必须包含**以下三项（**不是**「如果时间允许」，是 sc
 **归属**：独立批（前端登录页加 LDAP 表单 + 真后端通道按环境开 mock 开关）。
 ⚠️ **本条不做**「后端关掉 mock 登录」—— 那要**同时**有人能登进去
 ⇒ ⇒ ⇒ 否则前端**谁都登不进**。
-
-## TODO-282: `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** 🟡
-
-**证据**（2026-12-11 · 批 T1 复核 · 逐字核对 `docs/ce-code-review/` 的历史轮次）：
-
-`TODO-100` 登记于 2026-11-02（依据 `docs/ce-code-review/20261102-004658-08a55f5c/report.md` §Coverage
-· 委员会追问 2）⇒ ⇒ ⇒ 它要求的**触发条件**是「下一次跑 `ce-code-review` 时，
-在 scope 段显式列出三项」（① `tests/api/v1/test_deliverable_issue.py` ·
-② `deliverables` / `record_edits` 两个 API · ③ 该批 diff（14279 行）的其余部分）。
-
-**实测**：2026-11-02 之后**又跑了 5 轮** ce-code-review ——
-`20261109` / `20261111` / `20261112` / `20261117` / `20261123-hermes`
-⇒ ⇒ ⇒ **无一轮**把这三项列为 scope 强制项
-⇒ ⇒ ⇒ `20261112` / `20261117` 两轮虽把相关文件纳进 diff scope，
-但两轮的 `synthesized-findings.json` **零条**指向 `test_deliverable_issue` / `record_edits`
-⇒ ⇒ ⇒ 「下一轮会覆盖」这个假设**已被 5 轮证伪** ⇒ ⇒ ⇒ 锚点**彻底失效**。
-
-⚠️ **第 3 项的对象与数字都过期**：该轮 `metadata.json` 记
-`changed_lines = 12708`（**不是 14279**）· `head_sha = 77e3293`
-⇒ ⇒ ⇒ 且那批 diff 已被 12-02 / 12-06 / 12-08 的多提交改写
-⇒ ⇒ ⇒ **照原文做会审错版本** ⇒ ⇒ ⇒ 第 3 项**不能按「该批 diff 的其余部分」执行**。
-
-⇒ ⇒ ⇒ **可执行的部分只剩第 1、2 项** —— 这两项是**文件名级别**的锚点
-（`tests/api/v1/test_deliverable_issue.py` · `deliverables` / `record_edits` 两个 API）
-⇒ ⇒ ⇒ **不随批次漂移** ⇒ ⇒ ⇒ 可以单独深审。
-
-**待办**：
-① 给第 1、2 项**落一个不会漂移的锚点** —— 例如「下一批**代码审查类**批次的 scope 必须包含
-`test_deliverable_issue.py` + `record_edits` 端点」⇒ ⇒ ⇒ 锚点从「相对轮次」改成「相对批次类型」
-⇒ ⇒ ⇒ ⚠️ **2026-12-12（批 A2）已定**：锚点就是上面那句（**相对批次类型** · 不再相对轮次）
-⇒ ⇒ ⇒ ⇒ ⚠️ **深审仍未排期**（本批只落锚点 · 不排审查）；
-② ⚠️ **别把第 3 项复活**（它是「某批 diff 的其余部分」⇒ 那个 diff 已不存在）
-⇒ ⇒ ⇒ ⇒ **该项作废**（不是「待办」· 是「不许做」）；
-③ 深审要么**排进下一批审查**，要么**在本条里改成「已并入某批」并给出批号」
-⇒ ⇒ ⇒ **不许**再留一个「等下一轮」的相对锚点（**本条就是那个教训**）。
-
-**归属**：并进下一次代码审查批次（`STATUS.md` 的下一批候选之一）。
 
 ## TODO-283: spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` 🟡
 
@@ -1306,9 +1224,39 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ---
 
+## TODO-291: 交付物 issue 面深审的 **7 条 MEDIUM + 2 条 LOW** 遗留 🟡
+
+**来源**：`docs/ce-code-review/2026-12-13-todo100-deep-review/report.md`
+（清理计划 §100 的深审）⇒ ⇒ ⇒ `TODO-100` / `TODO-282` 闭合时**同批修掉**
+HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW 落在本条**。
+
+**MEDIUM（7 条）**
+
+| # | 位置 | 事实 | 修法方向 |
+|---|---|---|---|
+| 6 | `app/api/v1/record_edits.py:45-49` | 端点**没声明** `responses=WORKFLOW_ERRORS` ⇒ 契约里只声明 200/422（422 = FastAPI 默认 `HTTPValidationError`）⇒ 而它实际会返 401/403/404 ⇒ 消费者按错误形状解析 ⇒ 拿不到 `code` | 加 `responses=WORKFLOW_ERRORS`（`app/api/v1/_errors.py`）· 与 `deliverables.py` 逐字同口径 |
+| 7 | `app/api/v1/deliverables.py:131-134` | `deliverable_type` 是**自由字符串** ⇒ 拼错（如 `CALC_BOOK`）⇒ **200 + 空 items** ⇒ 前端渲染成「该项目没有交付物」 | 按 `TODO-095` 的同一口径改成枚举参数（词表 = `DeliverableType`）⇒ 非法值 422 |
+| 8 | `app/models/deliverable.py:53-57` / `app/schemas/deliverable.py:33` / 代码 | `deliverable_type` 词表**三处不一致**（模型注释 `CALC_BOOK` · schema 描述 `CALCULATION_BOOK`/`DRAWING` · 代码 `CALCULATION_BOOK`/`CHANGE_NOTICE`）⇒ 前端照描述写 union ⇒ 与后端永远对不上 | 定一份**权威词表**（枚举/常量）⇒ 模型注释 · schema 描述 · 代码三处引用它 |
+| 9 | `app/services/deliverable/issue.py::_assert_matrix_bound` | 签署矩阵的 `version_purpose` / `doc_type` **从不参与判定**（只被回显）⇒ 「矩阵按版本目的选步骤」是**死词表** | ① 在闸里比对（不匹配 ⇒ 409）**或** ② 明确记录「矩阵按 (project, module) 绑定 ⇒ 目的不分链」并把两列降级为「描述」 |
+| 10 | `app/api/v1/_exception_handlers.py:75-99` / `app/api/v1/config.py:111-121` | 403/422 的信封码（`HTTP_403` / `VALIDATION_ERROR`）**不在** meta 错误码词表（253 条）里 ⇒ 前端按 `/meta/error-codes` 分流时**无分支可走** | `require_roles` 抛 `PcsError(code=域码)` + 把两个码补进 meta 词表 |
+| 11 | `app/api/v1/record_edits.py:74-83` / `app/services/deliverable/query.py::list_actions` | 两个审计查询**吃不到索引**（`audit_logs` 没有 `(resource_type, resource_id)` 索引；`list_actions` 还用 `func.lower(resource_type)`）⇒ 每次**全表扫**单调增长的审计表 | 加复合索引（迁移 + ORM 同步 ⇒ ⚠️ **两库各跑一次 `alembic check`** · CLAUDE.md 漂移盲区）· `list_actions` 去掉 `lower()` 或改成大小写不敏感的存值 |
+| 12 | `app/api/v1/deliverables.py:95-118` 及其 4 个调用点 | `_authorize` 已经把行取出来并返回，调用点却**再取一次** ⇒ 纯冗余（`db.get` 命中 identity map ⇒ 不多发 SQL）⇒ 但读代码的人会以为「鉴权用的行」与「改的行」不是同一行 | 用 `_authorize` 的返回值，别再 `get_or_404` |
+
+**LOW（2 条）**
+
+| # | 位置 | 事实 |
+|---|---|---|
+| 13 | `app/api/v1/record_edits.py:42::_READ_ROLES` | **不含 CHECKER** ⇒ 9 态机里的「校核人」打不开编辑历史 ⇒ 403 ⇒ 与 `deliverables.py` 当初补 CHECKER 的裁决不一致 ⇒ 补上（编辑历史仍受项目守卫约束） |
+| 14 | `app/api/v1/deliverables.py:295, 342, 395` | 三处写端点在 `_authorize` 之后**重复取行** ⇒ 与 #12 同源 ⇒ 一并复用返回值 |
+
+**归属**：独立批次（#6 / #7 / #13 是**契约与角色的纯机械改动** ⇒ 可先做；
+#8 / #9 / #10 含**口径裁决** ⇒ 要先问「哪边对」；#11 牵**迁移** ⇒ 走 PG 车道 + 两库 `alembic check`）。
+
+---
+
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（235 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（237 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1550,3 +1498,5 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-236` | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** ✅ 已闭（2026-12-13 · 清理计划 §236）⇒ ⇒ ⇒ ① **交付**：`tests/e2e_flows/test_e2e_ldap_login.py`（**11 例** · E2E 车道）—— 真 LDAP bind ⇒ ⇒ ⇒ 组→角色映射 ⇒ ⇒ ⇒ 真 JWT 签发 ⇒ ⇒ ⇒ 惰性建 `users` 行 ⇒ ⇒ ⇒ 登录审计（成功 **与** 失败）⇒ ⇒ ⇒ **不靠 mock 登录** ⇒ ⇒ ⇒ mock 通道**验不到**的那几段第一次被覆盖 ⇒ ⇒ ⇒ ② ⚠️ **暴露 3 个真实缺陷**（此前被 mock 登录掩盖 ⇒ ⇒ ⇒ 那条链**从没跑通过**）：**compose 的 `openldap-seed` 从没灌过种**（osixia ENTRYPOINT 把 `command` 当服务名 ⇒ `sleep: invalid option -- 'x'` ⇒ 且 `||true` 吞掉失败）· **`ldap_user_dn_template` 默认值与仓内目录不一致**（`CN=Users` vs 目录的 `ou=Users` ⇒ bind **永远** `invalidCredentials`）· **「组 ⇒ 角色」从没生效过**（memberof overlay 默认配置是 `groupOfUniqueNames`/`uniqueMember` ⇒ seed 用 `groupOfNames`/`member` ⇒ overlay 不管它 ⇒ `memberOf` 永远空 ⇒ **所有人都落 DESIGNER 兜底** · 实测 bob 拿到的就是 DESIGNER）⇒ ⇒ ⇒ 三处**分别**修（seed 的 entrypoint+环境变量口令 / 默认值+`.env`+`.env.example`+文档+mock DN **四处对齐** / seed 改组类+**用户条目排在组之前**）⇒ ⇒ ⇒ ③ **证据**：E2E 车道 `PG_PYTEST_MARK="e2e and ldap" bash scripts/pytest_e2e.sh` ⇒ **54 passed / 0 skipped**（闸门③「有 skip ⇒ 判红」⇒ 0 skip ⇒ 绿灯携带信息 · LDAP 不可达 ⇒ **直接判红** ⇒ 不用 skip 表达「环境没就位」）· 默认车道鉴权子集 ⇒ **94 passed** ⇒ ⇒ ⇒ ④ **顺带修掉自己引入的红灯**（TODO-141 棘轮）：`test_equip_list_status_vocab.py` 用 `client` ⇒ 文件数 **103 > 上限 102** ⇒ 守卫两条断言同红 ⇒ ⇒ ⇒ 修法 = **迁到 `strict_client`**（不是加 `# client-ok:` 理由 ⇒ 那是放宽不是收敛）⇒ 迁完 **102** ⇒ 全绿 ⇒ ⇒ ⇒ ⑤ **遗留**：前端 `LoginPage` **仍只有 mock 登录表单** ⇒ 真实 LDAP 登录**无前端入口** ⇒ **另登记 `TODO-290`**（功能缺口 ≠ 覆盖缺口） | 2026-12-13 |
 | `TODO-155` | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） ✅ 已闭（2026-12-13 · 清理计划 §155）⇒ ⇒ ⇒ ① **交付** `pcs-backend/tests/e2e_flows/test_e2e_arq_worker.py`（新 · E2E 车道）—— **进程内**起**真** ARQ worker（连**真** Redis · `WorkerSettings.functions` · `cron_jobs=[]` · `handle_signals=False` · `on_shutdown=None`（生产那个钩子会 `dispose_engines_async()` ⇒ 会拆掉车道在用的 engine）· `retry_jobs=False`）⇒ ⇒ ⇒ 「HTTP 入队 → Redis → worker 消费 → 落库 / 改状态」整条链**真的走一遍**⇒ ⇒ ⇒ worker 的 DB 指向**隔离 schema**（`e2e_client` 已换掉 `app/db/session.py` 的模块级单例 ⇒ public 一个字节不动）· **Redis 不可达 ⇒ 直接判红（不 skip）**（同 `test_e2e_ldap_login.py` 口径 ⇒ skip 会让车道绿灯不携带信息）；② **两条用例**：AI 审计（`ai_audit_log` 的**唯一写入者**是 worker ⇒ 这行存在 = worker 真消费了 job ⇒ 队列断当场红）+ 报表生成（202 ⇒ 真 Redis ⇒ 真 worker ⇒ SUCCEEDED ⇒ 且 Redis 里有 `arq:result:<task_id>` ⇒ job **真跑完**了）；③ ⚠️ **第一次跑就撞出一个真实缺陷（bug-2374 · 已修）**：worker 完成后**端点建的那一行不见了** ⇒ `GET /report/{id}/status` **恒 404** ⇒ 调用方拿 202 里那个 `report_file_id` 轮询 ⇒ **永久 404** ⇒ 而契约明写「`report_file_id` 是**轮询的必需品**」（`app/schemas/report.py::ReportGenerateResponse`）⇒ **契约被实现违反** ⇒ 根因 = worker 渲染完另起一行登记成品 ⇒ `_finalize` 的 dup 分支把端点那行**删掉** ⇒ **id 变了** ⇒ 修法 = id 必须在**渲染前**定下来（它被签进二维码里）⇒ `report_service.generate(..., report_file_id=…)` 透传 ⇒ `_upsert_report_file` 增「按 id **就地更新**」那一支 ⇒ worker 传 `row.report_file_id` ⇒ **同一个 id 活到最后**；④ ⚠️ **顺带补上一条单测的「空洞绿灯」**：`test_task_marks_row_succeeded_with_real_path` 断言「最后只剩一行且 SUCCEEDED」⇒ **哪一行**它不管 ⇒ 「占位行被删、成品行换了 id」照样绿 ⇒ 新增 `test_task_keeps_the_row_id_the_endpoint_handed_out` 断言**同一个 id**（RED 实测 id 变了 ⇒ 修完 GREEN）；⑤ **证据**：E2E 车道 **56 passed / 0 skipped**（`bash scripts/pytest_e2e.sh` · exit 0）· 报表相关单测 **327 passed** | 2026-12-13 |
 | `TODO-098` | `deliverable_service.py` / `mocks/handlers.ts` 超 800 行上限 ✅ 已闭（2026-12-13 · 清理计划 §098）⇒ ⇒ ⇒ ① **前端**：`pcs-frontend/src/mocks/handlers.ts` **1926 → 100 行**（纯聚合：re-export + 数组 concat）· 新增 `src/mocks/fixtures.ts`（553 行 · 跨域 fixture/工具/`isAuthed`）+ 11 个域文件（`auth` 41 · `streams` 182 · `config` 209 · `notifications` 27 · `assetVersions` 16 · `calc` 235 · `util` 54 · `audit` 109 · `resultRecords` 210 · `deliverables` 85 · `contract` 301）⇒ ⇒ ⇒ **全部 < 800 行** ⇒ ⇒ ⇒ ⚠️ **原前提是错的**：「MSW 注册顺序无关 ⇒ 拆分安全」—— **MSW 是「先匹配先赢」⇒ 注册顺序就是语义** ⇒ ⇒ ⇒ 拆分必须**逐字保住顺序** ⇒ ⇒ ⇒ 做法 = 各域文件按**原文件里的先后次序**导出 handler 数组 · 聚合文件按同序 concat ⇒ ⇒ ⇒ **独立复核**：旧 **78** 条 (method, path) 多重集 == 新 **78** 条（`missing: []` / `extra: []` / `identical: True`）· 守卫 `tests/mocks/handlers.test.ts` 的源码扫描**从「只扫 handlers.ts」扩到「递归扫整个 `src/mocks/` 树」**（去注释后匹配 `buildStreamDetail`/`StreamDetailPayload`）+ **负控制用例**（临时造违规文件 ⇒ 必须被抓到）⇒ ⇒ ⇒ 基线 **1295 → 1296** · ② **后端**：`app/services/deliverable_service.py` **1864 → 279 行**（保留 docstring · `_TOKEN_SHAPE` · `_utcnow` · `_read_credential` · 3 个 dataclass · 2 个 stmt builder · `DeliverableService` **组合声明**）+ 新目录 `app/services/deliverable/`（`__init__` 1 · `query` 334 · `issue` 478 · `numbering` 205 · `sign` 503 · `proxy` 305）⇒ ⇒ ⇒ 棘轮白名单**只改路径、不改限定名**（各 mixin 类名仍叫 `DeliverableService`）⇒ ⇒ ⇒ **行为零变化** · 验证：`pytest tests/architecture/ -q` → **182 passed** · `pytest tests/ -q -k deliverable` → **197 passed / 14 skipped** · commit：前端 `b364620e` · 后端 `54ff5a8f` | 2026-12-13 |
+| `TODO-100` | 下一轮 review **必须**覆盖的未深审部分（复审追问 2） ✅ 已闭（2026-12-13 · 清理计划 §100）⇒ ⇒ ⇒ ① **本批实际排了一次深审**（`docs/ce-code-review/2026-12-13-todo100-deep-review/report.md` · 4 个文件逐行读 · live OpenAPI 对词表 · 4 次变异自证）⇒ ⇒ ⇒ **14 条 finding**（3 HIGH · 9 MEDIUM · 2 LOW）⇒ ⇒ ⇒ ② **HIGH-2**（写端点的守卫盲区：`test_deliverable_issue.py` 用默认 `client` ⇒ 项目守卫被 mock 成永远 True ⇒ 删掉 `_authorize` 全绿）**已修** ⇒ 新增 `strict_client` 的跨项目 404 + 逐字同形 + 正向对照 ⇒ 台账加 `/deliverables/{deliverable_id}/issue`（下限 23 → 24）⇒ ⇒ ⇒ ③ **HIGH-3**（签发响应丢词表：`sign_status`/`version_purpose` 是裸 `str`）**已修** ⇒ 改成 `DeliverableSignStatus` / `VersionPurpose`（13 值）⇒ 契约自带词表 + 补 `PENDING` 值断言 ⇒ ⇒ ⇒ ④ **MEDIUM #4 / #5 顺手修了**（snapshot 的 `sign_status` 补取值断言 · `doc_no` 首段断言从**恒真**改成 `startswith(f"{project_no}-")`）⇒ ⇒ ⇒ ⑤ **HIGH-1**（代录角色闸与 ADR-0007 冲突 ⇒ CUSTOMER 步骤无路可走）⇒ **交人**（C4 裁决单第 16 项 · 未代填）⇒ ⇒ ⇒ ⑥ 其余 **7 条 MEDIUM + 2 条 LOW** 登记为 `TODO-291` ⇒ ⇒ ⇒ ⑦ 变异自证 **4 次**（A 响应侧退回裸 str ⇒ 2 failed · B 运行时把 `_authorize` 置空 ⇒ 2 failed · C 签发响应写死 `APPROVED` ⇒ 2 failed · D `project_no` 渲染成空串 ⇒ 1 failed）**全部已还原** · commit `cf0e3e32` | 2026-12-13 |
+| `TODO-282` | `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** ✅ 已闭（2026-12-13 · 清理计划 §100/282）⇒ ⇒ ⇒ **新锚点 = 深审报告本身**（`docs/ce-code-review/2026-12-13-todo100-deep-review/report.md`）⇒ ⇒ ⇒ ⇒ 锚点不再是「待办」，而是**已发生的审查记录**⇒ ⇒ ⇒ ⇒ 未审到的部分（报告「未覆盖 / 未审到的部分」8 项）⇒ ⇒ ⇒ 已如实登记在该报告里 ⇒ ⇒ ⇒ ⇒ 随 `TODO-100` 一并闭合（同一 commit `cf0e3e32`） | 2026-12-13 |
