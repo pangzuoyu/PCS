@@ -32,6 +32,13 @@ op.create_check_constraint(
 - 「`p9_015` 的字面量 == 枚举」⇒ **历史档不许漂**；
 - 「head 链上最后动这条 CHECK 的迁移**不许硬编码取值**」⇒ **新链不许再漂**。
 
+## ⚠️ 「约束已存在」的判据必须**限定 schema**（2026-12-13）
+
+与 `p10_017` 同一个根因：`pg_constraint` 是**每库**不是**每 schema**
+⇒ ⇒ ⇒ 别的 schema 有同名列 ⇒ 本 schema 的 CHECK 被**静默跳过**
+⇒ ⇒ ⇒ 判据加上 `AND conrelid = to_regclass('streams')`
+（与 `ALTER TABLE streams` 解析到同一张表 ⇒ 判据与被改对象恒等）。
+
 ## ⚠️ 改 schema ⇒ 部署前置
 
 `alembic check` 在**两库**（`pcs` / `pcs_test`）**各跑一次**（**独立进程** ——
@@ -78,7 +85,9 @@ def upgrade() -> None:
         DO $$
         BEGIN
             IF NOT EXISTS (
-                SELECT 1 FROM pg_constraint WHERE conname = '{_CONSTRAINT}'
+                SELECT 1 FROM pg_constraint
+                WHERE conname = '{_CONSTRAINT}'
+                  AND conrelid = to_regclass('{_TABLE}')
             ) THEN
                 ALTER TABLE {_TABLE}
                     ADD CONSTRAINT {_CONSTRAINT}

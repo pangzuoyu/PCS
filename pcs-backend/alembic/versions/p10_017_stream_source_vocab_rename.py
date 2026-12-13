@@ -79,6 +79,26 @@ PG 的 CHECK 是**即时校验**的 ⇒ 三步的顺序被两侧夹死：
 （它的取值与 `StreamSource` 枚举的等价性由
 `tests/alembic/test_p8_011_streams_vocab.py::TestHeadChainVocabulary` 盯着。）
 
+## ⚠️ 「约束已存在」的判据必须**限定 schema**（2026-12-13 引擎级验证时才发现）
+
+本迁移判断「这条 CHECK 在不在」时写的是：
+
+```sql
+SELECT 1 FROM pg_constraint WHERE conname = 'ck_streams_source_type'
+```
+
+⇒ ⇒ ⇒ **`pg_constraint` 是每库的，不是每 schema 的**
+⇒ ⇒ ⇒ 库里**别的 schema**（例如某次演练留下的 `mig_drill`）有同名列
+⇒ ⇒ ⇒ 本 schema 的这条 CHECK **被静默跳过** ⇒ ⇒ ⇒ **约束根本没建出来**
+⇒ ⇒ ⇒ 而那正是本迁移要装的**安全网**。
+
+⇒ ⇒ ⇒ 判据改成 `AND conrelid = to_regclass('streams')`
+（`to_regclass` 按 `search_path` 解析 ⇒ 与 `ALTER TABLE streams` **解析到同一张表**
+⇒ ⇒ ⇒ 判据与被改的对象**恒等**）。
+
+⚠️ 与 `p9_011_schema_aware_constraints`（TODO-088）**同一个根因**、同一个修法
+⇒ ⇒ ⇒ 守卫：`tests/alembic/test_p10_017_stream_source_vocab_rename.py`。
+
 ## Revision
 
 `revision = p10_017`，`down_revision = p10_016`（当前 head）。
@@ -174,7 +194,9 @@ def upgrade() -> None:
         DO $$
         BEGIN
             IF NOT EXISTS (
-                SELECT 1 FROM pg_constraint WHERE conname = 'ck_streams_source_type'
+                SELECT 1 FROM pg_constraint
+                WHERE conname = 'ck_streams_source_type'
+                  AND conrelid = to_regclass('{_TABLE}')
             ) THEN
                 ALTER TABLE {_TABLE}
                     ADD CONSTRAINT ck_streams_source_type
@@ -225,7 +247,9 @@ def downgrade() -> None:
         DO $$
         BEGIN
             IF NOT EXISTS (
-                SELECT 1 FROM pg_constraint WHERE conname = 'ck_streams_source_type'
+                SELECT 1 FROM pg_constraint
+                WHERE conname = 'ck_streams_source_type'
+                  AND conrelid = to_regclass('{_TABLE}')
             ) THEN
                 ALTER TABLE {_TABLE}
                     ADD CONSTRAINT ck_streams_source_type

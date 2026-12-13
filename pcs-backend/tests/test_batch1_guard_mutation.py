@@ -231,6 +231,50 @@ class TestMigrationEnumBacked:
         assert problems, "p10_018 副本借变量硬编码却没被抓住"
 
 
+class TestConstraintLookupIsSchemaScoped:
+    """「查 `pg_constraint` 必须限定 schema」—— 2026-12-13 引擎级验证时发现的真缺陷。
+
+    ⚠️ 只按 `conname` 查 ⇒ 库里**别的 schema** 有同名列
+    ⇒ ⇒ ⇒ 本 schema 的约束**被静默跳过** ⇒ ⇒ ⇒ 安全网根本没装。
+    """
+
+    def test_正向对照_p10_017与p10_018的约束查询都限定了schema(self):
+        from tests.alembic.test_p10_017_stream_source_vocab_rename import (
+            constraint_lookup_problems,
+        )
+
+        assert constraint_lookup_problems(P10_017.read_text(encoding="utf-8")) == []
+        assert constraint_lookup_problems(P10_018.read_text(encoding="utf-8")) == []
+
+    def test_变异_p10_017副本去掉schema限定_必须报红(self):
+        from tests.alembic.test_p10_017_stream_source_vocab_rename import (
+            constraint_lookup_problems,
+        )
+
+        text = P10_017.read_text(encoding="utf-8")
+        broken = text.replace(
+            "                  AND conrelid = to_regclass('{_TABLE}')\n",
+            "",
+            1,
+        )
+        assert broken != text, "p10_017 的形状变了 ⇒ 本用例失去意义"
+        assert constraint_lookup_problems(broken), "去掉 schema 限定却没被抓住"
+
+    def test_变异_p10_018副本去掉schema限定_必须报红(self):
+        from tests.alembic.test_p10_017_stream_source_vocab_rename import (
+            constraint_lookup_problems,
+        )
+
+        text = P10_018.read_text(encoding="utf-8")
+        broken = text.replace(
+            "                  AND conrelid = to_regclass('{_TABLE}')\n",
+            "",
+            1,
+        )
+        assert broken != text, "p10_018 的形状变了 ⇒ 本用例失去意义"
+        assert constraint_lookup_problems(broken), "去掉 schema 限定却没被抓住"
+
+
 # ---------------------------------------------------------------------------
 # 守卫码统一（默认分支的码 == `PROJECT_NOT_FOUND`）
 # ---------------------------------------------------------------------------
