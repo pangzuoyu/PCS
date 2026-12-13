@@ -363,6 +363,23 @@ class TestIssueDocNo:
         格式取自 P2 计划设计 §3.5：`["project_no","-","doc_type","-","seq"]`
         （`segments_json` = 分段定义，字面量段原样拼接）。
         """
+        from app.models.project import Project
+
+        project = Project(
+            project_id=project_id,
+            project_no=f"PRJ-{uuid.uuid4().hex[:8]}",
+            project_name="编号渲染用项目",
+            owner_company="X",
+            location="X",
+            project_type="CHEMICAL",
+            design_phase="FEED",
+            unit_system="SI",
+            status="ACTIVE",
+            workspace_id=uuid.uuid4(),
+        )
+        db_session.add(project)
+        await db_session.commit()
+
         template = await _make_template(
             db_session, ["project_no", "-", "doc_type", "-", "seq"]
         )
@@ -377,7 +394,11 @@ class TestIssueDocNo:
 
         doc_no = resp.json()["doc_no"]
         assert doc_no.endswith("-CALCULATION_BOOK-1"), doc_no
-        assert doc_no.startswith(str(project_id)) or "-" in doc_no
+        # ⚠️ **首段必须是项目的 `project_no`**（TODO-100 深审 MEDIUM #5）——
+        # 原来的 `startswith(str(project_id)) or "-" in doc_no` 里
+        # **右操作数恒真**（模板必有字面量 "-"）⇒ ⇒ ⇒ 整条断言空转
+        # ⇒ ⇒ ⇒ 「`project_no` 段渲染成空串」这个真缺陷永远抓不到。
+        assert doc_no.startswith(f"{project.project_no}-"), doc_no
         assert doc_no != "CB-DRAFT", "模板编号必须覆盖草稿占位号"
 
     async def test_sequence_increments_per_issue(self, client, auth, db_session, project_id):
@@ -462,6 +483,132 @@ class TestIssueResponseContract:
         ).scalar_one()
         assert version.created_by == actor_id
 
+    async def test_sign_status_is_pending_after_issue(
+        self, client, auth, db_session, project_id
+    ):
+        """⚠️ **签发响应里的 `sign_status` 取值必须被钉住**（TODO-100 深审 HIGH-3）。
+
+        改前把端点里的 `sign_status=` 写死成 `"APPROVED"`（真值是 `PENDING`）
+        ⇒ **本文件全绿** ⇒ 前端把「签署中」显示成「已批准」。
+        """
+        d = await _make_deliverable(db_session, project_id)
+
+        resp = await _issue(client, auth, d.deliverable_id)
+
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["sign_status"] == "PENDING"
+        assert resp.json()["version_purpose"] == "ISSUED_FOR_CONSTRUCTION"
+
+
+class TestIssueResponseVocabulary:
+    """⚠️ **契约自带词表**（TODO-100 深审 HIGH-3）—— 签发响应不许是裸 `str`。
+
+    改前 `DeliverableIssueResponse.sign_status` / `.version_purpose` 都是裸 `str`
+    ⇒ 契约里是 `{"type": "string"}` ⇒ 词表漂移**抓不到它** ⇒ 前端只能手写 union。
+    同族读面响应（`DeliverableResponse.sign_status`）一直带 `DeliverableSignStatus`。
+    """
+
+    @staticmethod
+    def _schema() -> dict:
+        from app.main import app
+
+        return app.openapi()
+
+    async def test_sign_status_is_not_a_bare_string(self):
+        schemas = self._schema()["components"]["schemas"]
+        prop = schemas["DeliverableIssueResponse"]["properties"]["sign_status"]
+        if "$ref" in prop:
+            ref = prop["$ref"].rsplit("/", 1)[-1]
+            prop = schemas[ref]
+        assert "enum" in prop, (
+            f"sign_status 在契约里没有词表：{prop} ⇒ ⇒ 前端只能手写 union"
+        )
+        assert "PENDING" in prop["enum"], prop["enum"]
+
+    async def test_version_purpose_carries_the_13_value_vocabulary(self):
+        schemas = self._schema()["components"]["schemas"]
+        prop = schemas["DeliverableIssueResponse"]["properties"]["version_purpose"]
+        if "$ref" in prop:
+            ref = prop["$ref"].rsplit("/", 1)[-1]
+            prop = schemas[ref]
+        assert "enum" in prop, f"version_purpose 在契约里没有词表：{prop}"
+        assert len(prop["enum"]) == 13, prop["enum"]
+
+
+class TestIssueProjectGuard:
+    """⚠️ **跨项目签发必须 404**（TODO-100 深审 HIGH-2）—— 用 `strict_client`。
+
+    ⚠️ **为什么不能只用默认 `client`**：默认 `client` 把项目守卫 mock 成
+    **永远 True** ⇒ ⇒ ⇒ 「越权被拒」的断言是 **no-op** ⇒ ⇒ ⇒ 把端点里的
+    `await _authorize(...)` **整行删掉**，本文件**照样全绿**（深审变异 M1 实测）。
+
+    ⇒ 这里用 `strict_client`（不 mock 守卫）⇒ ⇒ 断言是真的。
+    """
+
+    async def test_issue_without_project_access_is_404(
+        self, strict_client, db_session, project_id
+    ):
+        """无权用户签发 ⇒ ⇒ **404**（不是 403 —— 不泄漏存在性）。"""
+        from app.core.security import create_access_token
+
+        d = await _make_deliverable(db_session, project_id)
+        outsider = create_access_token(subject="outsider", role="DESIGNER")
+
+        resp = await strict_client.post(
+            f"/api/v1/deliverables/{d.deliverable_id}/issue",
+            headers={"Authorization": f"Bearer {outsider}"},
+            json={"version_purpose": "ISSUED_FOR_CONSTRUCTION"},
+        )
+
+        assert resp.status_code == 404, resp.text
+        assert resp.json()["code"] == "DELIVERABLE_NOT_FOUND"
+
+    async def test_404_is_word_for_word_same_as_missing(
+        self, strict_client, db_session, project_id
+    ):
+        """无权与「不存在」的 `(code, message)` **逐字相同**（TODO-187b）。"""
+        from app.core.security import create_access_token
+
+        d = await _make_deliverable(db_session, project_id)
+        outsider = create_access_token(subject="outsider", role="DESIGNER")
+        headers = {"Authorization": f"Bearer {outsider}"}
+        missing_id = uuid.uuid4()
+
+        denied = await strict_client.post(
+            f"/api/v1/deliverables/{d.deliverable_id}/issue",
+            headers=headers,
+            json={"version_purpose": "ISSUED_FOR_CONSTRUCTION"},
+        )
+        missing = await strict_client.post(
+            f"/api/v1/deliverables/{missing_id}/issue",
+            headers=headers,
+            json={"version_purpose": "ISSUED_FOR_CONSTRUCTION"},
+        )
+
+        assert denied.status_code == missing.status_code == 404
+        assert denied.json()["code"] == missing.json()["code"]
+        assert denied.json()["message"].replace(str(d.deliverable_id), "<ID>") == (
+            missing.json()["message"].replace(str(missing_id), "<ID>")
+        ), (denied.json(), missing.json())
+
+    async def test_granted_user_can_issue(
+        self, strict_client, db_session, project_id, grant_actor_project
+    ):
+        """⚠️ **正向对照**：有授权 ⇒ ⇒ 200（否则上面两条可能是「恒 404」的假绿）。"""
+        from app.core.security import create_access_token
+
+        await grant_actor_project("member", project_id)
+        d = await _make_deliverable(db_session, project_id)
+        member = create_access_token(subject="member", role="DESIGNER")
+
+        resp = await strict_client.post(
+            f"/api/v1/deliverables/{d.deliverable_id}/issue",
+            headers={"Authorization": f"Bearer {member}"},
+            json={"version_purpose": "ISSUED_FOR_CONSTRUCTION"},
+        )
+
+        assert resp.status_code == 200, resp.text
+
 
 # [→E2E] test_doc_no_unique_under_concurrent_issue —— 10 并发签发同一
 # (project, template, scope)，断言 10 个 doc_no 互不相同。
@@ -492,3 +639,7 @@ async def test_snapshot_sign_status_is_bare_value(
     value = snap.json()["sign_status"]
     assert "." not in value, f"sign_status 泄漏了枚举类名: {value!r}"
     assert value == value.upper()
+    # ⚠️ **值也要钉**（TODO-100 深审 MEDIUM #4）—— 原来的
+    # `value == value.upper()` 对**任何**大写词都成立 ⇒ 把真值改成
+    # `"APPROVED"`（真值是 `PENDING`）照样绿 ⇒ 签署页会显示「已批准」。
+    assert value == "PENDING", f"刚签发的版本不可能是已批准：{value!r}"

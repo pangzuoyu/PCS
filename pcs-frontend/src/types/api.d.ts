@@ -10494,13 +10494,14 @@ export interface components {
             rev: string;
             /** Doc No */
             doc_no: string;
-            /** Version Purpose */
-            version_purpose: string;
             /**
-             * Sign Status
-             * @description 签发后为 PENDING
+             * Version Purpose
+             * @description 版本目的（13 值词表）
+             * @enum {string}
              */
-            sign_status: string;
+            version_purpose: "INTER_DISCIPLINE_CHECK" | "INTERNAL_REVIEW" | "CUSTOMER_REVIEW" | "RE_CUSTOMER_REVIEW" | "ISSUED_FOR_DESIGN" | "ISSUED_FOR_PURCHASE" | "ISSUED_FOR_CONSTRUCTION" | "ISSUED_FOR_USE" | "ISSUED_FOR_BID" | "ISSUED_FOR_CHANGE" | "AS_BUILT" | "INFORMATION_ONLY" | "VOID";
+            /** @description 签发后为 PENDING */
+            sign_status: components["schemas"]["DeliverableSignStatus"];
             /**
              * Issued At
              * Format: date-time

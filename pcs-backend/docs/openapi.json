@@ -30020,11 +30020,26 @@
           },
           "version_purpose": {
             "type": "string",
-            "title": "Version Purpose"
+            "enum": [
+              "INTER_DISCIPLINE_CHECK",
+              "INTERNAL_REVIEW",
+              "CUSTOMER_REVIEW",
+              "RE_CUSTOMER_REVIEW",
+              "ISSUED_FOR_DESIGN",
+              "ISSUED_FOR_PURCHASE",
+              "ISSUED_FOR_CONSTRUCTION",
+              "ISSUED_FOR_USE",
+              "ISSUED_FOR_BID",
+              "ISSUED_FOR_CHANGE",
+              "AS_BUILT",
+              "INFORMATION_ONLY",
+              "VOID"
+            ],
+            "title": "Version Purpose",
+            "description": "版本目的（13 值词表）"
           },
           "sign_status": {
-            "type": "string",
-            "title": "Sign Status",
+            "$ref": "#/components/schemas/DeliverableSignStatus",
             "description": "签发后为 PENDING"
           },
           "issued_at": {
