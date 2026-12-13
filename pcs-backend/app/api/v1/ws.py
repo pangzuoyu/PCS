@@ -163,12 +163,31 @@ async def notifications_ws(
         await _reject_handshake(websocket, "HANDSHAKE_FAILED")
         return
 
-    await websocket.accept()
     registry = get_registry()
 
     sink = _make_sink(websocket, user_id, username)
 
-    await registry.add(user_id, sink)
+    # ⚠️ **订阅先于握手**（TODO-280 · 2026-12-13）——
+    # 原顺序是「`accept()` → `registry.add()`」⇒ ⇒ ⇒ 客户端**以为连上了**，
+    # 而 Redis 订阅**还没建好** ⇒ ⇒ ⇒ 那一刻发布的消息**丢失**
+    # （Redis pub/sub **没有**补发）⇒ ⇒ ⇒ **竞态**
+    # ⇒ ⇒ ⇒ 表现 = PG 车道的「跨 worker 推送」用例**偶发红**
+    # （实测：连跑 10 轮红 2 轮；其中一轮与默认车道**并发** ⇒ CPU 争用
+    #   ⇒ 窗口更容易被挤掉）。
+    # ⇒ ⇒ ⇒ 改成「**订阅就位**再 `accept()`」⇒ ⇒ ⇒ 握手成功 ⇒
+    # ⇒ ⇒ ⇒ 订阅**必然**已就位 ⇒ ⇒ ⇒ 消息**不再丢** ⇒ ⇒ ⇒ 用例**不再偶发**。
+    # ⇒ ⚠️ 这是**收紧触发条件**，**不是**放宽超时（TODO-280 ② 明写「不做」）。
+    try:
+        await registry.add(user_id, sink)
+    except Exception:  # noqa: BLE001 — 订阅失败 ⇒ 握手**不能**成功
+        logger.exception("通知 WS 订阅建立失败（user=%s）", user_id)
+        # ⇒ `add` 可能已经把 sink 挂进 `_sinks` 再失败 ⇒ ⇒ ⇒ 摘掉（不泄漏）
+        with contextlib.suppress(Exception):
+            await registry.remove(user_id, sink)
+        await _reject_handshake(websocket, "HANDSHAKE_FAILED")
+        return
+
+    await websocket.accept()
     try:
         while True:
             raw = await websocket.receive_text()
