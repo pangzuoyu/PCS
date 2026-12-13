@@ -21,9 +21,21 @@
  */
 import type { components } from '../types/api';
 
-import { seedCoolTowerResults } from './seed/results';
+import {
+  seedCoolTowerResults,
+  seedCostEstResults,
+  seedFiltrationResults,
+  seedFlareResults,
+  seedOpenChannelResults,
+  seedPsychroResults,
+} from './seed/results';
 
 type CoolTower = components['schemas']['CoolTowerResultResponse'];
+type Filtration = components['schemas']['FiltrationResultResponse'];
+type Flare = components['schemas']['FlareResultResponse'];
+type OpenChannel = components['schemas']['OpenChannelResultResponse'];
+type Psychro = components['schemas']['PsychroResultResponse'];
+type CostEst = components['schemas']['CostEstResultResponse'];
 
 /**
  * 冷却塔结果的可变 store（初值 = seed）。
@@ -33,8 +45,31 @@ type CoolTower = components['schemas']['CoolTowerResultResponse'];
  */
 export const coolTowerResultStore: CoolTower[] = [...seedCoolTowerResults];
 
+/**
+ * 其余 **5 类**结果记录的可变 store（TODO-278）。
+ *
+ * ⚠️ **为什么现在才有**：契约里 6 类结果记录**都有** `POST /{module}/results`
+ * ⇒ ⇒ ⇒ mock 通道只覆盖了冷却塔 ⇒ ⇒ ⇒ 前端一旦加「存为结果」⇒ dev 通道 404。
+ * ⇒ ⇒ ⇒ 这里补齐 ⇒ ⇒ ⇒ GET / POST 同读同写（与冷却塔同一手法）。
+ */
+export const filtrationResultStore: Filtration[] = [...seedFiltrationResults];
+export const flareResultStore: Flare[] = [...seedFlareResults];
+export const openChannelResultStore: OpenChannel[] = [...seedOpenChannelResults];
+export const psychroResultStore: Psychro[] = [...seedPsychroResults];
+export const costEstResultStore: CostEst[] = [...seedCostEstResults];
+
 /** 复位所有 mock store（每个测试之后调 ⇒ ⇒ ⇒ 跨用例污染归零）。 */
 export function resetMockStores(): void {
   coolTowerResultStore.length = 0;
   coolTowerResultStore.push(...seedCoolTowerResults);
+  filtrationResultStore.length = 0;
+  filtrationResultStore.push(...seedFiltrationResults);
+  flareResultStore.length = 0;
+  flareResultStore.push(...seedFlareResults);
+  openChannelResultStore.length = 0;
+  openChannelResultStore.push(...seedOpenChannelResults);
+  psychroResultStore.length = 0;
+  psychroResultStore.push(...seedPsychroResults);
+  costEstResultStore.length = 0;
+  costEstResultStore.push(...seedCostEstResults);
 }

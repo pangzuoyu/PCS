@@ -6802,3 +6802,42 @@
 | 16:17 | Created pcs-frontend/tests/lib/project_id_constants.test.ts | — | ~831 |
 | 16:20 | Edited pcs-frontend/tests/lib/project_id_constants.test.ts | 3→6 lines | ~114 |
 | 16:27 | Created pcs-frontend/tests/api/stream_api_contract.test.ts | — | ~1144 |
+| 16:28 | Edited pcs-frontend/src/api/stream.ts | 16→13 lines | ~157 |
+| 16:28 | Edited pcs-frontend/src/api/stream.ts | removed 15 lines | ~12 |
+| 16:29 | Edited pcs-frontend/src/api/stream.ts | 14→14 lines | ~126 |
+| 16:29 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 4→4 lines | ~44 |
+| 16:29 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | 7→12 lines | ~86 |
+| 16:29 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | listByProject() → list() | ~120 |
+| 16:30 | Created pcs-frontend/tests/api/stream_api.test.ts | — | ~848 |
+| 16:30 | Created pcs-frontend/tests/api/stream_api_contract.test.ts | — | ~1521 |
+| 16:31 | Edited pcs-frontend/tests/api/stream_api_contract.test.ts | modified for() | ~82 |
+| 16:31 | Edited pcs-frontend/tests/api/stream_api_contract.test.ts | added 2 condition(s) | ~327 |
+| 16:31 | Edited pcs-frontend/tests/api/stream_api_contract.test.ts | removed 19 lines | ~14 |
+| 16:38 | Created pcs-backend/tests/services/test_excel_extra_columns.py | — | ~1105 |
+| 16:39 | Edited pcs-backend/tests/services/test_excel_extra_columns.py | inline fix | ~19 |
+| 16:39 | Edited pcs-backend/app/services/excel_parser.py | modified _row_to_dict() | ~240 |
+| 16:39 | Edited pcs-backend/app/services/excel_parser.py | expanded (+9 lines) | ~102 |
+| 16:39 | Edited pcs-backend/app/services/excel_parser.py | expanded (+6 lines) | ~117 |
+| 16:39 | Edited pcs-backend/app/services/excel_parser.py | expanded (+6 lines) | ~89 |
+| 16:42 | Edited TODOS.md | 1→2 lines | ~262 |
+| 16:44 | Edited TODOS.md | 1→2 lines | ~220 |
+| 16:46 | Created pcs-frontend/tests/pages/sim/ImportWizardPage.import.test.tsx | — | ~1395 |
+| 16:46 | Created pcs-frontend/src/api/imports.ts | — | ~592 |
+| 16:46 | Created pcs-frontend/src/pages/sim/ImportWizardPage.tsx | — | ~2433 |
+| 16:46 | Edited pcs-frontend/tests/pages/sim/ImportWizardPage.test.tsx | expanded (+15 lines) | ~138 |
+| 16:47 | Created pcs-frontend/src/mocks/imports.ts | — | ~634 |
+| 16:47 | Edited pcs-frontend/src/mocks/browser.ts | added 1 import(s) | ~43 |
+| 16:47 | Edited pcs-frontend/src/mocks/browser.ts | 1→4 lines | ~40 |
+| 16:47 | Created pcs-frontend/tests/mocks/import_handlers.test.ts | — | ~915 |
+| 16:48 | Edited pcs-frontend/tests/mocks/import_handlers.test.ts | 6→5 lines | ~28 |
+| 16:56 | Created pcs-frontend/tests/mocks/resultPosts.test.ts | — | ~2172 |
+| 16:56 | Edited pcs-frontend/src/mocks/store.ts | expanded (+12 lines) | ~176 |
+| 16:56 | Edited pcs-frontend/src/mocks/store.ts | modified resetMockStores() | ~362 |
+| 16:57 | Created pcs-frontend/src/mocks/results.ts | — | ~2179 |
+| 16:57 | Edited pcs-frontend/src/mocks/handlers.ts | expanded (+7 lines) | ~48 |
+| 16:57 | Edited pcs-frontend/src/mocks/handlers.ts | modified isAuthed() | ~23 |
+| 16:57 | Edited pcs-frontend/src/mocks/handlers.ts | 20→21 lines | ~421 |
+| 16:57 | Edited pcs-frontend/src/mocks/browser.ts | added 1 import(s) | ~26 |
+| 16:57 | Edited pcs-frontend/src/mocks/browser.ts | 1→4 lines | ~44 |
+| 16:59 | Edited pcs-frontend/tests/mocks/resultPosts.test.ts | 2→1 lines | ~14 |
+| 16:59 | Edited pcs-frontend/tests/mocks/resultPosts.test.ts | added optional chaining | ~228 |

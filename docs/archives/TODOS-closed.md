@@ -9372,3 +9372,18 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
 **建议**：等前端真正接上模板下载/上传时一起做（⇒ 届时 `template_version`
 与 `warnings`（含「未标注模板版本」）需要在前端有呈现位）。
 
+### TODO-278: 其余 **5 类结果记录**的 mock POST **仍无状态** ⇒ 「保存后看到新行」只对冷却塔成立 🟢
+
+**来源**：2026-12-10 · **批 S2l**（TODO-277 的连带遗留）。
+
+**现状**：批 S2l 给**冷却塔结果**引入了可变 store（`src/mocks/store.ts` ⇒ `POST` 追加 ⇒ `GET` 读 store），
+⇒ ⇒ ⇒ 但**另外 5 类**结果记录（`psychro` / `flare` / `filtration` / `open-channel` / `cost-est`）
+的 mock POST **仍然只回响应体、不落任何东西** ⇒ ⇒ ⇒ 它们的「保存后到列表页看到新行」在 mock 通道上**看不到**。
+
+⚠️ **为什么本批不做**：改动面 ×6（每个结果类型都要有自己的 store + 读面改读 store + `afterEach` reset）⇒ ⇒ ⇒
+**收益递减**（mock 演示效果）⇒ ⇒ ⇒ **不顺手做**。
+
+**归属**：独立批（mock store 推广）；优先级低。
+
+---
+

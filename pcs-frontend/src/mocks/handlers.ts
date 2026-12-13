@@ -71,7 +71,14 @@ import {
   seedUserProjects,
 } from "./seed/projects";
 import { seedDeliverables, seedWorkflowProgress } from "./seed/deliverables";
-import { coolTowerResultStore } from "./store";
+import {
+  coolTowerResultStore,
+  costEstResultStore,
+  filtrationResultStore,
+  flareResultStore,
+  openChannelResultStore,
+  psychroResultStore,
+} from "./store";
 import {
   ASSET_COEFF,
   ASSET_FORMULA,
@@ -145,7 +152,7 @@ function conflictByScenario(recordId: string): {
 const NEW_STREAM_ID = newMockUuid('0001', 1);
 
 /** JWT 守卫 — 无 token → 401 */
-function isAuthed(req: Request): boolean {
+export function isAuthed(req: Request): boolean {
   const auth = req.headers.get("Authorization");
   return !!auth && auth.startsWith("Bearer ") && auth !== "Bearer ";
 }
@@ -1486,23 +1493,24 @@ devOnlyMockHandlers.push(
   }),
   http.get("/api/v1/filtration/results", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json({ items: seedFiltrationResults, total: seedFiltrationResults.length, skip: 0, limit: 50 });
+    // ⚠️ **读 store 而不是 seed**（TODO-278）⇒ ⇒ ⇒ POST 存进去的行立刻能读回来。
+    return HttpResponse.json({ items: filtrationResultStore, total: filtrationResultStore.length, skip: 0, limit: 50 });
   }),
   http.get("/api/v1/flare/results", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json({ items: seedFlareResults, total: seedFlareResults.length, offset: 0, limit: 100 });
+    return HttpResponse.json({ items: flareResultStore, total: flareResultStore.length, offset: 0, limit: 100 });
   }),
   http.get("/api/v1/open-channel/results", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json({ items: seedOpenChannelResults, total: seedOpenChannelResults.length, skip: 0, limit: 50 });
+    return HttpResponse.json({ items: openChannelResultStore, total: openChannelResultStore.length, skip: 0, limit: 50 });
   }),
   http.get("/api/v1/psychro/results", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json({ items: seedPsychroResults, total: seedPsychroResults.length, offset: 0, limit: 100 });
+    return HttpResponse.json({ items: psychroResultStore, total: psychroResultStore.length, offset: 0, limit: 100 });
   }),
   http.get("/api/v1/cost-est/results", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json({ items: seedCostEstResults, total: seedCostEstResults.length, skip: 0, limit: 50 });
+    return HttpResponse.json({ items: costEstResultStore, total: costEstResultStore.length, skip: 0, limit: 50 });
   }),
 
   // PATCH：⚠️ 回**新的** `record_hash`（前端靠它刷新基线 —— RF-1）。
@@ -1520,7 +1528,7 @@ devOnlyMockHandlers.push(
     const conflict = conflictByScenario(String(params.id));
     if (conflict) return HttpResponse.json(conflict, { status: 409 });
     const body = (await request.json()) as Record<string, unknown>;
-    const base = seedFiltrationResults.find((r) => r.result_id === params.id);
+    const base = filtrationResultStore.find((r) => r.result_id === params.id);
     return HttpResponse.json({ ...(base ?? seedFiltrationResults[0]), ...body, record_hash: "ffffffffffffffff" });
   }),
   http.patch("/api/v1/flare/results/:id", async ({ request, params }) => {
@@ -1528,7 +1536,7 @@ devOnlyMockHandlers.push(
     const conflict = conflictByScenario(String(params.id));
     if (conflict) return HttpResponse.json(conflict, { status: 409 });
     const body = (await request.json()) as Record<string, unknown>;
-    const base = seedFlareResults.find((r) => r.id === params.id);
+    const base = flareResultStore.find((r) => r.id === params.id);
     return HttpResponse.json({ ...(base ?? seedFlareResults[0]), ...body, record_hash: "ffffffffffffffff" });
   }),
   http.patch("/api/v1/open-channel/results/:id", async ({ request, params }) => {
@@ -1536,7 +1544,7 @@ devOnlyMockHandlers.push(
     const conflict = conflictByScenario(String(params.id));
     if (conflict) return HttpResponse.json(conflict, { status: 409 });
     const body = (await request.json()) as Record<string, unknown>;
-    const base = seedOpenChannelResults.find((r) => r.result_id === params.id);
+    const base = openChannelResultStore.find((r) => r.result_id === params.id);
     return HttpResponse.json({ ...(base ?? seedOpenChannelResults[0]), ...body, record_hash: "ffffffffffffffff" });
   }),
   http.patch("/api/v1/psychro/results/:id", async ({ request, params }) => {
@@ -1544,7 +1552,7 @@ devOnlyMockHandlers.push(
     const conflict = conflictByScenario(String(params.id));
     if (conflict) return HttpResponse.json(conflict, { status: 409 });
     const body = (await request.json()) as Record<string, unknown>;
-    const base = seedPsychroResults.find((r) => r.id === params.id);
+    const base = psychroResultStore.find((r) => r.id === params.id);
     return HttpResponse.json({ ...(base ?? seedPsychroResults[0]), ...body, record_hash: "ffffffffffffffff" });
   }),
   http.patch("/api/v1/cost-est/results/:id", async ({ request, params }) => {
@@ -1552,7 +1560,7 @@ devOnlyMockHandlers.push(
     const conflict = conflictByScenario(String(params.id));
     if (conflict) return HttpResponse.json(conflict, { status: 409 });
     const body = (await request.json()) as Record<string, unknown>;
-    const base = seedCostEstResults.find((r) => r.result_id === params.id);
+    const base = costEstResultStore.find((r) => r.result_id === params.id);
     return HttpResponse.json({ ...(base ?? seedCostEstResults[0]), ...body, record_hash: "ffffffffffffffff" });
   }),
 
