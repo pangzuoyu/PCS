@@ -11,6 +11,7 @@ import { changeNoticeHandlers } from "./changeNotices";
 import { signFlowHandlers } from "./signFlow";
 import { systemSettingsHandlers } from "./systemSettings";
 import { importHandlers } from "./imports";
+import { resultPostHandlers } from "./results";
 
 export const worker = setupWorker(
   ...handlers,
@@ -28,6 +29,9 @@ export const worker = setupWorker(
   // SIM 导入（TODO-243）：Excel 模板下载 / 预览 / 提交 ⇒ 三个端点都在契约里
   // ⇒ ⇒ ⇒ 放**契约组**（参与 drift 校验）。
   ...importHandlers,
+  // 结果记录 POST（TODO-278）：其余 5 类结果记录的「存为结果」⇒ 有状态
+  // （落进 `src/mocks/store.ts`）⇒ ⇒ ⇒ 「保存后看到新行」在 mock 通道也成立。
+  ...resultPostHandlers,
   // REPORT_BUILDER（b10-b12 / c6）：真 client 打真后端会 401 ——
   // dev 的 mock-login 返回的是假 token。详见 reportBuilder.ts 头注。
   ...reportBuilderHandlers,

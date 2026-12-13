@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T08:27:34.522Z
-> Files: 1968 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T08:59:15.319Z
+> Files: 1978 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4327 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3212 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~41733 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~38776 tok)
 
 ## .claude/rules/
 
@@ -1795,7 +1795,7 @@
 - `edit_guard.py` — 编辑冲突 guard：**能力声明 + 阶梯判定 + 编辑审计**（ADR-0048 §⑥ §⑦）。 (~3357 tok)
 - `edit_lock.py` — 编辑锁：Redis 层的**悲观**互斥（ADR-0048 §①~⑤）。 (~2813 tok)
 - `equip_lib_similarity.py` — 设备库相似度计算（UI-SPEC §7.16 / P7 S3-2）。 (~1485 tok)
-- `excel_parser.py` — P3.2 SIM-5：Excel 批量导入解析器（spec 第二部分）。 (~3977 tok)
+- `excel_parser.py` — P3.2 SIM-5：Excel 批量导入解析器（spec 第二部分）。 (~4464 tok)
 - `exceptions.py` — PCS service 层统一异常。 (~1750 tok)
 - `import_service.py` — P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。 (~11093 tok)
 - `ldap_client.py` — LDAP 简易封装。Task 9 用，Task 10 引入 mock 旁路。 (~1910 tok)
@@ -2348,6 +2348,7 @@
 - `test_edit_guard.py` — 编辑冲突 guard 的**阶梯**测试 —— P9A-4 D2（ADR-0048 §⑥）。 (~3662 tok)
 - `test_edit_lock.py` — 编辑锁（Redis 层）测试 —— P9A-4 D1（ADR-0048 §①~⑤）。 (~3260 tok)
 - `test_excel_commit_blocked.py` — TODO-260（批 K · K-3）：Excel 导入路径的 **commit 拒 BLOCK**（用户裁决 K-D2）。 (~1770 tok)
+- `test_excel_extra_columns.py` — Excel 导入的**多余列**必须**显式点名**（TODO-244）。 (~1103 tok)
 - `test_excel_phase_normalization.py` — 批 K（K-3 的连带缺陷）：Excel `Phase` 列的**相态归一**。 (~1536 tok)
 - `test_excel_template_version.py` — TODO-034：Excel 模板版本管理（parser + 模板 + service 三层）。 (~2886 tok)
 - `test_notification_triggers.py` — P9A C1b：通知**触发接线**（用户 2026-10-20 裁决的最小集合）。 (~1502 tok)
@@ -2506,6 +2507,7 @@
 - `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~396 tok)
 - `errors.ts` — 统一错误信封的解析（P9B-1 · SPEC §6.21 P9A-LCK-006）。 (~1318 tok)
 - `health.ts` — 健康检查客户端（P9B-1 · SPEC §6.23 / P9A-NOT-006）。 (~189 tok)
+- `imports.ts` — SIM 导入 API 客户端（Excel 模板下载 / 预览 / 提交）· TODO-243。 (~592 tok)
 - `locks.ts` — 编辑锁**操作**客户端（P9B-1 · SPEC §6.21 · ADR-0048）。 (~941 tok)
 - `meta.ts` — Meta API 客户端（状态机 + 权限矩阵）—— P9B-2 · T4 的数据源。 (~590 tok)
 - `notifications.ts` — 通知 API 客户端（P9A Z 收口 · SPEC §6.20 · ADR-0049 §①）。 (~634 tok)
@@ -2516,7 +2518,7 @@
 - `reportBuilder.ts` — REPORT_BUILDER 前端客户端（b10–b12 + c6）。 (~2374 tok)
 - `signatureMatrices.ts` — 签署矩阵管理 API 客户端（TODO-070 · P9A-DLV-011 T3 的前端面）。 (~980 tok)
 - `status.ts` — 系统状态客户端（P10-C · T1b · SPEC §10.4）。 (~356 tok)
-- `stream.ts` — SIM 物流 API 客户端（P9B-3 · T6/T7/T8 扩展）。 (~2339 tok)
+- `stream.ts` — SIM 物流 API 客户端（P9B-3 · T6/T7/T8 扩展）。 (~2239 tok)
 - `systemSettings.ts` — 系统参数客户端（§7.20.1 · P9B-3）。 (~263 tok)
 - `todos.ts` — 待办 API 客户端（P9A Z 收口 · SPEC §6.22 · ADR-0049 §②）。 (~182 tok)
 
@@ -2569,15 +2571,17 @@
 
 ## pcs-frontend/src/mocks/
 
-- `browser.ts` — MSW browser worker — dev 环境挂载（P45-0-5） (~322 tok)
+- `browser.ts` — MSW browser worker — dev 环境挂载（P45-0-5） (~418 tok)
 - `changeNotices.ts` — 变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。 (~2150 tok)
-- `handlers.ts` — MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16） (~22885 tok)
+- `handlers.ts` — MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16） (~22942 tok)
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1436 tok)
+- `imports.ts` — SIM 导入 MSW handlers（Excel 模板 / 预览 / 提交）· TODO-243。 (~634 tok)
 - `mode.ts` — **mock 通道**的判定（一处真相源）。 (~133 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 的 MSW handlers + fixtures（b10–b12 / c6）。 (~3384 tok)
+- `results.ts` — 6 类结果记录的 mock **POST**（TODO-278）。 (~2179 tok)
 - `signatureMatrices.ts` — 签署矩阵的 seed + MSW handlers（TODO-079 · P9A-DLV-011 T3 的前端）。 (~1919 tok)
 - `signFlow.ts` — 签署流程 + ADMIN 的 MSW handlers（P9B-2 · T10）。 (~5357 tok)
-- `store.ts` — mock 的**内存 store**（批 S2l · TODO-277）。 (~358 tok)
+- `store.ts` — mock 的**内存 store**（批 S2l · TODO-277）。 (~772 tok)
 - `systemSettings.ts` — 系统参数的 seed + MSW handlers（P9B-3 · T5）。 (~1312 tok)
 
 ## pcs-frontend/src/mocks/seed/
@@ -2633,7 +2637,7 @@
 
 ## pcs-frontend/src/pages/cv/
 
-- `CvComputePage.tsx` — CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。 (~4138 tok)
+- `CvComputePage.tsx` — CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。 (~4185 tok)
 
 ## pcs-frontend/src/pages/deliverables/
 
@@ -2646,7 +2650,7 @@
 
 ## pcs-frontend/src/pages/heat/
 
-- `HeatComputePage.tsx` — HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。 (~4836 tok)
+- `HeatComputePage.tsx` — HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。 (~4872 tok)
 
 ## pcs-frontend/src/pages/pipe/
 
@@ -2690,6 +2694,7 @@
 
 ## pcs-frontend/src/pages/sim/
 
+- `ImportWizardPage.tsx` — ImportWizardPage — SIM 物流导入向导（P45-3-1 / Task 28 极简版 · **TODO-243 接上真链路**）。 (~2433 tok)
 - `StreamDetailPage.tsx` — StreamDetailPage — SIM 物流详情（SPEC §7.7.2 · P9B-3 · T8）。 (~1514 tok)
 - `StreamListPage.tsx` — SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。 (~5262 tok)
 - `StreamManualWizardPage.tsx` — 物流手动创建向导（SPEC §7.7.3「手工」分支 · P9B-3 · T7）。 (~5784 tok)
@@ -2759,7 +2764,8 @@
 - `records_api.test.ts` — 记录域 API 客户端的**请求契约**（P9B-1 Task T1）。 (~1821 tok)
 - `session_over_codes.test.ts` — 401「会话结束码」白名单（P9B-4 评审 #1）。 (~1244 tok)
 - `signature_matrices_api.test.ts` — 签署矩阵管理 API 客户端的**请求契约**（TODO-079 · P9A-DLV-011 T3 的前端）。 (~1650 tok)
-- `stream_api_contract.test.ts` — `streamApi` 的**手写轻量子集**收口（TODO-109）。 (~1144 tok)
+- `stream_api_contract.test.ts` — `streamApi` 的**手写轻量子集**收口（TODO-109）。 (~1575 tok)
+- `stream_api.test.ts` — streamApi 真跑测试（P5 frontend 全栈收口 / OPEN-6 · TODO-109 收口后）。 (~848 tok)
 
 ## pcs-frontend/tests/components/
 
@@ -2803,7 +2809,9 @@
 - `contract_uuid_fields_s2l.test.ts` — 契约声明 `format: uuid` 的字段 —— **批末审计补漏**（批 S2l · TODO-276）。 (~1183 tok)
 - `coolTowerStore.test.ts` — mock 的**内存 store**（批 S2l · TODO-277）。 (~1098 tok)
 - `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~11361 tok)
+- `import_handlers.test.ts` — SIM 导入 MSW handlers 真跑测试（TODO-243）。 (~909 tok)
 - `reportBuilderStatusFilter.test.ts` — MSW 的 `/report-builder/definitions` 必须**遵守 `status` 查询参数**。 (~782 tok)
+- `resultPosts.test.ts` — 6 类结果记录的 mock POST（TODO-278）。 (~2376 tok)
 - `signFlow.test.ts` — mock 保真度（P9B-2 · 延后的 minor · Batch D）。 (~1878 tok)
 - `systemSettings.test.tsx` — 系统参数 MSW handlers 真跑测试（P9B-3 · T5 · 评审 I-2）。 (~754 tok)
 
@@ -2895,6 +2903,8 @@
 
 ## pcs-frontend/tests/pages/sim/
 
+- `ImportWizardPage.import.test.tsx` — ImportWizardPage 的**导入链路**（TODO-243）。 (~1395 tok)
+- `ImportWizardPage.test.tsx` — ImportWizardPage 测试（P45-3-1 / Task 28 下半）。 (~675 tok)
 - `StreamDetailPage.test.tsx` — StreamDetailPage 测试（P45-3-1 / Task 28 下半）。 (~804 tok)
 - `streamDetailTabs.test.tsx` — 物流详情页 7 Tab 测试（SPEC §7.7.2 · P9B-3 · T8）。 (~1641 tok)
 - `StreamListPage.test.tsx` — SIM 物流列表页测试（SPEC §7.7.1 · P9B-3 · T6）。 (~8094 tok)

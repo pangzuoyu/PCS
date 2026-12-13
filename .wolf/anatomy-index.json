@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-13T08:27:34.522Z",
-    "fileCount": 1968,
+    "lastScanned": "2026-12-13T08:59:15.319Z",
+    "fileCount": 1978,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "0f4a2d618a77bf0477a2a542bf8c4f32247d791d282a1b37baf086aeae849e93",
-    "storeUpdatedAt": "2026-12-13T08:27:34.537Z",
-    "rootHash": "3042c8633057e3f9"
+    "renderedHash": "ea6a6d3e7408fb872b38d996618c5551ac8b1427521b4703addfee9cde6dbecc",
+    "storeUpdatedAt": "2026-12-13T08:59:15.334Z",
+    "rootHash": "3d773affa5852277"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12355,11 +12355,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 41733,
-      "hash": "e32bf12770b2dbe5",
-      "size": 272561,
-      "mtimeMs": 1797137446406.277,
-      "updatedAt": "2026-12-13T04:50:46.460Z",
+      "tokens": 38776,
+      "hash": "43760cf7899139bd",
+      "size": 252944,
+      "mtimeMs": 1797151446915.952,
+      "updatedAt": "2026-12-13T08:44:06.970Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -13878,68 +13878,68 @@
     },
     "pcs-frontend/src/mocks/handlers.ts": {
       "description": "MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16）",
-      "tokens": 22885,
-      "hash": "bbd1244566ea8c1e",
-      "size": 90730,
-      "mtimeMs": 1797125105458.2144,
-      "updatedAt": "2026-12-13T01:25:05.514Z",
+      "tokens": 22942,
+      "hash": "948ae76677b2acdf",
+      "size": 90975,
+      "mtimeMs": 1797152234022.3752,
+      "updatedAt": "2026-12-13T08:57:14.074Z",
       "source": "hook",
       "symbols": [
         {
           "name": "conflictByScenario",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 147,
+          "startLine": 118,
+          "endLine": 154,
           "tokens": 284
         },
         {
           "name": "isAuthed",
           "kind": "fn",
-          "startLine": 148,
-          "endLine": 279,
-          "tokens": 1262
+          "startLine": 155,
+          "endLine": 286,
+          "tokens": 1264
         },
         {
           "name": "buildReviewLog",
           "kind": "fn",
-          "startLine": 280,
-          "endLine": 317,
+          "startLine": 287,
+          "endLine": 324,
           "tokens": 415
         },
         {
           "name": "buildLineageGraph",
           "kind": "fn",
-          "startLine": 318,
-          "endLine": 372,
+          "startLine": 325,
+          "endLine": 379,
           "tokens": 466
         },
         {
           "name": "buildCoolTowerResult",
           "kind": "fn",
-          "startLine": 373,
-          "endLine": 1113,
+          "startLine": 380,
+          "endLine": 1120,
           "tokens": 9085
         },
         {
           "name": "buildNotificationList",
           "kind": "fn",
-          "startLine": 1114,
-          "endLine": 1121,
+          "startLine": 1121,
+          "endLine": 1128,
           "tokens": 64
         },
         {
           "name": "buildTodoList",
           "kind": "fn",
-          "startLine": 1122,
-          "endLine": 1131,
+          "startLine": 1129,
+          "endLine": 1138,
           "tokens": 77
         },
         {
           "name": "buildBatchSubmitResponse",
           "kind": "fn",
-          "startLine": 1132,
-          "endLine": 1919,
-          "tokens": 9944
+          "startLine": 1139,
+          "endLine": 1927,
+          "tokens": 9964
         }
       ]
     },
@@ -42182,35 +42182,28 @@
     },
     "pcs-frontend/src/mocks/browser.ts": {
       "description": "MSW browser worker — dev 环境挂载（P45-0-5）",
-      "tokens": 322,
-      "hash": "8986556516c74f09",
-      "size": 1469,
-      "mtimeMs": 1793640058401.7466,
-      "updatedAt": "2026-11-02T17:20:58.454Z",
+      "tokens": 418,
+      "hash": "a55ceff306dff134",
+      "size": 1973,
+      "mtimeMs": 1797152245670.2097,
+      "updatedAt": "2026-12-13T08:57:25.722Z",
       "source": "hook"
     },
     "pcs-frontend/src/api/stream.ts": {
       "description": "SIM 物流 API 客户端（P9B-3 · T6/T7/T8 扩展）。",
-      "tokens": 2339,
-      "hash": "497a6433366351ab",
-      "size": 10745,
-      "mtimeMs": 1797125577473.0645,
-      "updatedAt": "2026-12-13T01:32:57.527Z",
+      "tokens": 2239,
+      "hash": "d72c04b011005e81",
+      "size": 10288,
+      "mtimeMs": 1797150540382.4822,
+      "updatedAt": "2026-12-13T08:29:00.436Z",
       "source": "hook",
       "symbols": [
         {
           "name": "StreamListFilters",
           "kind": "section",
-          "startLine": 55,
-          "endLine": 67,
-          "tokens": 85
-        },
-        {
-          "name": "StreamListItem",
-          "kind": "section",
-          "startLine": 68,
-          "endLine": 248,
-          "tokens": 1723
+          "startLine": 52,
+          "endLine": 231,
+          "tokens": 1716
         }
       ]
     },
@@ -60266,75 +60259,82 @@
     },
     "pcs-backend/app/services/excel_parser.py": {
       "description": "P3.2 SIM-5：Excel 批量导入解析器（spec 第二部分）。",
-      "tokens": 3977,
-      "hash": "4f4e305b4d916bca",
-      "size": 16364,
-      "mtimeMs": 1796678741930.8987,
-      "updatedAt": "2026-12-07T21:25:41.984Z",
+      "tokens": 4464,
+      "hash": "1396669e135803c2",
+      "size": 18742,
+      "mtimeMs": 1797151170786.759,
+      "updatedAt": "2026-12-13T08:39:30.842Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ExcelParseResult",
           "kind": "class",
-          "startLine": 122,
-          "endLine": 132,
+          "startLine": 126,
+          "endLine": 136,
           "tokens": 101
         },
         {
           "name": "_norm_header",
           "kind": "fn",
-          "startLine": 133,
-          "endLine": 137,
+          "startLine": 137,
+          "endLine": 141,
           "tokens": 33
         },
         {
           "name": "_canon_header",
           "kind": "fn",
-          "startLine": 138,
-          "endLine": 147,
+          "startLine": 142,
+          "endLine": 151,
           "tokens": 67
         },
         {
           "name": "_find_sheet",
           "kind": "fn",
-          "startLine": 148,
-          "endLine": 159,
+          "startLine": 152,
+          "endLine": 163,
           "tokens": 78
         },
         {
           "name": "_row_to_dict",
           "kind": "fn",
-          "startLine": 160,
-          "endLine": 170,
+          "startLine": 164,
+          "endLine": 174,
           "tokens": 98
+        },
+        {
+          "name": "_extra_columns",
+          "kind": "fn",
+          "startLine": 175,
+          "endLine": 192,
+          "tokens": 143
         },
         {
           "name": "_read_template_version",
           "kind": "fn",
-          "startLine": 171,
-          "endLine": 193,
+          "startLine": 193,
+          "endLine": 215,
           "tokens": 203
         },
         {
           "name": "_parse_stream_meta",
           "kind": "fn",
-          "startLine": 194,
-          "endLine": 230,
-          "tokens": 422
+          "startLine": 216,
+          "endLine": 262,
+          "tokens": 520
         },
         {
           "name": "_alias",
           "kind": "fn",
-          "startLine": 231,
-          "endLine": 235,
+          "startLine": 263,
+          "endLine": 267,
           "tokens": 31
         },
         {
           "name": "parse_excel_file",
           "kind": "fn",
-          "startLine": 236,
-          "endLine": 411,
-          "tokens": 1904
+          "startLine": 268,
+          "endLine": 458,
+          "tokens": 2084
         }
       ]
     },
@@ -69170,12 +69170,21 @@
     },
     "pcs-frontend/src/mocks/store.ts": {
       "description": "mock 的**内存 store**（批 S2l · TODO-277）。",
-      "tokens": 358,
-      "hash": "e1f34048d815ad5c",
-      "size": 1890,
-      "mtimeMs": 1796897295130.7756,
-      "updatedAt": "2026-12-10T10:08:15.194Z",
-      "source": "hook"
+      "tokens": 772,
+      "hash": "1fdcd0f426e001e7",
+      "size": 3517,
+      "mtimeMs": 1797152202533.8213,
+      "updatedAt": "2026-12-13T08:56:42.585Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "resetMockStores",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 76,
+          "tokens": 161
+        }
+      ]
     },
     "pcs-frontend/tests/setup.ts": {
       "description": "antd Table / Row / Col use matchMedia for responsive breakpoints;",
@@ -70288,40 +70297,40 @@
     },
     "pcs-frontend/src/pages/heat/HeatComputePage.tsx": {
       "description": "HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。",
-      "tokens": 4836,
-      "hash": "4e3e3d240fa7be35",
-      "size": 18270,
-      "mtimeMs": 1797036423812.3015,
-      "updatedAt": "2026-12-12T00:47:03.864Z",
+      "tokens": 4872,
+      "hash": "79201228cd4006f5",
+      "size": 18502,
+      "mtimeMs": 1797150577589.6843,
+      "updatedAt": "2026-12-13T08:29:37.642Z",
       "source": "hook",
       "symbols": [
         {
           "name": "StreamListItem",
           "kind": "section",
-          "startLine": 56,
-          "endLine": 62,
-          "tokens": 33
+          "startLine": 62,
+          "endLine": 67,
+          "tokens": 26
         },
         {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 63,
-          "endLine": 69,
+          "startLine": 68,
+          "endLine": 74,
           "tokens": 32
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 99,
+          "startLine": 75,
+          "endLine": 104,
           "tokens": 301
         },
         {
           "name": "HeatComputePage",
           "kind": "fn",
-          "startLine": 100,
-          "endLine": 507,
-          "tokens": 3981
+          "startLine": 105,
+          "endLine": 512,
+          "tokens": 3978
         }
       ]
     },
@@ -70482,11 +70491,11 @@
     },
     "pcs-frontend/src/pages/cv/CvComputePage.tsx": {
       "description": "CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。",
-      "tokens": 4138,
-      "hash": "2e85ad0a522d7a4b",
-      "size": 16016,
-      "mtimeMs": 1797125082454.3162,
-      "updatedAt": "2026-12-13T01:24:42.507Z",
+      "tokens": 4185,
+      "hash": "33f0b0ee754714c3",
+      "size": 16281,
+      "mtimeMs": 1797150569956.847,
+      "updatedAt": "2026-12-13T08:29:30.009Z",
       "source": "hook",
       "symbols": [
         {
@@ -70514,36 +70523,36 @@
           "name": "StreamLite",
           "kind": "section",
           "startLine": 60,
-          "endLine": 64,
-          "tokens": 20
+          "endLine": 70,
+          "tokens": 69
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 65,
-          "endLine": 77,
+          "startLine": 71,
+          "endLine": 83,
           "tokens": 111
         },
         {
           "name": "NumberField",
           "kind": "fn",
-          "startLine": 78,
-          "endLine": 106,
+          "startLine": 84,
+          "endLine": 112,
           "tokens": 146
         },
         {
           "name": "BoolTag",
           "kind": "fn",
-          "startLine": 107,
-          "endLine": 110,
+          "startLine": 113,
+          "endLine": 116,
           "tokens": 46
         },
         {
           "name": "CvComputePage",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 417,
-          "tokens": 3303
+          "startLine": 117,
+          "endLine": 423,
+          "tokens": 3301
         }
       ]
     },
@@ -73882,26 +73891,287 @@
     },
     "pcs-frontend/tests/api/stream_api_contract.test.ts": {
       "description": "`streamApi` 的**手写轻量子集**收口（TODO-109）。",
-      "tokens": 1144,
-      "hash": "91c39238afab6e2b",
-      "size": 5002,
-      "mtimeMs": 1797150454469.3835,
-      "updatedAt": "2026-12-13T08:27:34.522Z",
+      "tokens": 1575,
+      "hash": "42972af80499de63",
+      "size": 6891,
+      "mtimeMs": 1797150689868.3467,
+      "updatedAt": "2026-12-13T08:31:29.918Z",
       "source": "hook",
       "symbols": [
         {
           "name": "walk",
           "kind": "fn",
-          "startLine": 52,
-          "endLine": 66,
-          "tokens": 125
+          "startLine": 60,
+          "endLine": 68,
+          "tokens": 75
+        },
+        {
+          "name": "parse",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 73,
+          "tokens": 52
+        },
+        {
+          "name": "identifierNames",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 93,
+          "tokens": 163
+        },
+        {
+          "name": "streamLiteProps",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 106,
+          "tokens": 124
         },
         {
           "name": "handwrittenApiResponseTypes",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 121,
-          "tokens": 572
+          "startLine": 107,
+          "endLine": 169,
+          "tokens": 656
+        }
+      ]
+    },
+    "pcs-frontend/tests/api/stream_api.test.ts": {
+      "description": "streamApi 真跑测试（P5 frontend 全栈收口 / OPEN-6 · TODO-109 收口后）。",
+      "tokens": 848,
+      "hash": "f3091dd92a0256ef",
+      "size": 3285,
+      "mtimeMs": 1797150627159.6409,
+      "updatedAt": "2026-12-13T08:30:27.214Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/services/test_excel_extra_columns.py": {
+      "description": "Excel 导入的**多余列**必须**显式点名**（TODO-244）。",
+      "tokens": 1103,
+      "hash": "bb069dca97f8d5cf",
+      "size": 4568,
+      "mtimeMs": 1797151150888.8313,
+      "updatedAt": "2026-12-13T08:39:10.943Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_build",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 61,
+          "tokens": 146
+        },
+        {
+          "name": "_extra_warnings",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 65,
+          "tokens": 30
+        },
+        {
+          "name": "test_sheet1_extra_column_is_named",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 78,
+          "tokens": 113
+        },
+        {
+          "name": "test_sheet2_extra_column_is_named",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 91,
+          "tokens": 111
+        },
+        {
+          "name": "test_extra_column_does_not_break_parsing",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 104,
+          "tokens": 106
+        },
+        {
+          "name": "test_no_extra_column_means_no_extra_warning",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 111,
+          "tokens": 78
+        },
+        {
+          "name": "test_optional_pressure_column_is_not_flagged",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 124,
+          "tokens": 134
+        },
+        {
+          "name": "test_alias_column_is_not_flagged",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 135,
+          "tokens": 130
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/sim/ImportWizardPage.import.test.tsx": {
+      "description": "ImportWizardPage 的**导入链路**（TODO-243）。",
+      "tokens": 1395,
+      "hash": "cd223fbe0c554b9d",
+      "size": 5496,
+      "mtimeMs": 1797151561357.864,
+      "updatedAt": "2026-12-13T08:46:01.411Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "xlsxFile",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 50,
+          "tokens": 64
+        },
+        {
+          "name": "pickFile",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 157,
+          "tokens": 990
+        }
+      ]
+    },
+    "pcs-frontend/src/api/imports.ts": {
+      "description": "SIM 导入 API 客户端（Excel 模板下载 / 预览 / 提交）· TODO-243。",
+      "tokens": 592,
+      "hash": "43dddd8f80039fdf",
+      "size": 2602,
+      "mtimeMs": 1797151571036.765,
+      "updatedAt": "2026-12-13T08:46:11.088Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/pages/sim/ImportWizardPage.tsx": {
+      "description": "ImportWizardPage — SIM 物流导入向导（P45-3-1 / Task 28 极简版 · **TODO-243 接上真链路**）。",
+      "tokens": 2433,
+      "hash": "e07151be7ef64ac3",
+      "size": 9893,
+      "mtimeMs": 1797151589178.577,
+      "updatedAt": "2026-12-13T08:46:29.234Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 31,
+          "endLine": 53,
+          "tokens": 155
+        },
+        {
+          "name": "PreviewSummary",
+          "kind": "section",
+          "startLine": 54,
+          "endLine": 62,
+          "tokens": 63
+        },
+        {
+          "name": "summarizePreview",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 73,
+          "tokens": 160
+        },
+        {
+          "name": "errorText",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 78,
+          "tokens": 31
+        },
+        {
+          "name": "ImportWizardPage",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 280,
+          "tokens": 1753
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/sim/ImportWizardPage.test.tsx": {
+      "description": "ImportWizardPage 测试（P45-3-1 / Task 28 下半）。",
+      "tokens": 675,
+      "hash": "4b0e0c6795840a89",
+      "size": 2705,
+      "mtimeMs": 1797151604934.4106,
+      "updatedAt": "2026-12-13T08:46:44.986Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/mocks/imports.ts": {
+      "description": "SIM 导入 MSW handlers（Excel 模板 / 预览 / 提交）· TODO-243。",
+      "tokens": 634,
+      "hash": "83e47e5b05cc2e6d",
+      "size": 2576,
+      "mtimeMs": 1797151652051.8994,
+      "updatedAt": "2026-12-13T08:47:32.101Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/mocks/import_handlers.test.ts": {
+      "description": "SIM 导入 MSW handlers 真跑测试（TODO-243）。",
+      "tokens": 909,
+      "hash": "1142224130d587f4",
+      "size": 3336,
+      "mtimeMs": 1797151685138.5283,
+      "updatedAt": "2026-12-13T08:48:05.191Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/mocks/resultPosts.test.ts": {
+      "description": "6 类结果记录的 mock POST（TODO-278）。",
+      "tokens": 2376,
+      "hash": "cd6544e9cca047c4",
+      "size": 9147,
+      "mtimeMs": 1797152355264.6333,
+      "updatedAt": "2026-12-13T08:59:15.319Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "listOf",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 41,
+          "tokens": 34
+        },
+        {
+          "name": "postOf",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 231,
+          "tokens": 2001
+        }
+      ]
+    },
+    "pcs-frontend/src/mocks/results.ts": {
+      "description": "6 类结果记录的 mock **POST**（TODO-278）。",
+      "tokens": 2179,
+      "hash": "8b9918ab1cd03985",
+      "size": 9152,
+      "mtimeMs": 1797152220112.5728,
+      "updatedAt": "2026-12-13T08:57:00.168Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ResultModuleSpec",
+          "kind": "section",
+          "startLine": 75,
+          "endLine": 203,
+          "tokens": 998
+        },
+        {
+          "name": "error",
+          "kind": "fn",
+          "startLine": 204,
+          "endLine": 207,
+          "tokens": 47
+        },
+        {
+          "name": "buildPostHandler",
+          "kind": "fn",
+          "startLine": 208,
+          "endLine": 257,
+          "tokens": 556
         }
       ]
     }
