@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 225 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 226 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（38 条）⇒ ⇒ **已关闭**的 225 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（37 条）⇒ ⇒ **已关闭**的 226 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -52,7 +52,6 @@
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
 | `TODO-150` | 🟡 | AI 端点的权限模型待定（现在任何已认证用户都能调，但一律 501） |
 | `TODO-155` | 🟡 | 「真过 Redis + ARQ worker」的那一段没被端到端覆盖（AI 审计 **+ 报表生成**） |
-| `TODO-167` | 🟡 | 前端还有别处把**占位常量**当真项目 id 用 |
 | `TODO-192` | 🟠 | **ce-code-review（P10-F 整批 · 2026-11-18）的修复项** —— ✅ 10/11 已修 ⇒ ⇒ **只剩 #9**（三层错误码不一致 ⇒ ⇒ 独立批） |
 | `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
 | `TODO-219` | 🟠 | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 |
@@ -1006,153 +1005,6 @@ job 被 ARQ 当场判死），这两条断言**照样绿**。
 ⇒ 补法：在 E2E 车道里真起 Redis + `app/workers/worker.py` ⇒ 走完整链路
 ⇒ **一次补两条**（AI 审计 + 报表生成）⇒ 别只补 AI 审计那条。
 
-## TODO-167: 前端还有别处把**占位常量**当真项目 id 用 🟡
-
-**现状**（2026-11-17 · P10-F 的 F2-T2 期间发现）：
-
-评审 #24 的根因是「占位 id 被当真值用」⇒ ⇒ 本批已修**仪表盘**那一处
-（守卫条件改成「**拿到了真 project_id**」）⇒ ⇒ 并把常量改名成
-`PLACEHOLDER_PROJECT_ID`（`src/constants/env.ts`）⇒ ⇒ 旧名 `PROJECT_ID`
-保留为别名（语义 = 占位 id）。
-
-⇒ ⇒ **仍有 4 处引用**把它当**真 id** 用：
-
-- `src/pages/routeWrappers.tsx:136`（`StreamManualWizardRoute`）
-- `src/pages/routeWrappers.tsx:212`（`PipeLineListRoute`）
-- `src/pages/routeWrappers.tsx:331`（`PmsRoute`）
-- `src/pages/routeWrappers.tsx:335`（`BeddRoute`）
-
-⚠️ **2026-12-11 复核 —— 这 4 处已改 3 处**（**任务仍在 · 范围缩小**）：
-
-| 原点名 | 现状（2026-12-11 实测） |
-|---|---|
-| `routeWrappers.tsx:136`（`StreamManualWizardRoute`）| ⚠️ **仍在** —— 现在 **`:246`**：`projectId={PROJECT_ID}` |
-| `routeWrappers.tsx:212`（`PipeLineListRoute`）| ✅ **已改** —— 现在 `:337` · `useProjectScope()`（`:345`）取真项目 id |
-| `routeWrappers.tsx:331`（`PmsRoute`）| ✅ **已改** —— 现在 `:520` · `<PmsPage />`（页面自取数 · 作用域来自顶栏选择器）|
-| `routeWrappers.tsx:335`（`BeddRoute`）| ✅ **已改** —— 现在 `:523` · `<BeddPage />`（同上）|
-
-⇒ ⇒ ⇒ **3/4 已改** ⇒ ⇒ ⇒ `routeWrappers.tsx` 里**还剩 3 处** `PROJECT_ID`
-（`:246` `StreamManualWizardRoute` · `:251` `StreamListRoute` · `:467` `PsvStandardProfileRoute`）。
-
-⚠️ **2026-11-18 · 整支评审 I6 订正**：上面那份清单**严重低估**
-⇒ ⇒ 实测（`grep -rn PROJECT_ID src/`）⇒ ⇒ **12 个页面文件 · 38 处**
-（2026-12-06 复核：页面 12 文件 / 38 处；`src/mocks/` 4 文件 / 21 处；
-`src/constants/env.ts` 4 处 ⇒ **`src/` 合计 17 文件 / 63 处**）
-
-⚠️ **2026-12-11 复核 —— 计数已漂，重新逐文件量过**
-（口径 = 正则 `[A-Za-z_]*PROJECT_ID[A-Za-z_]*` 的**出现次数**，**不是**行数）：
-
-| 范围 | 文件数 | 出现次数 | 其中**裸** `PROJECT_ID` |
-|---|---|---|---|
-| `src/pages/` | 12 | **39** | 39 |
-| `src/mocks/` | 8 | **40** | 36 |
-| `src/constants/env.ts` | 1 | **7** | 4 |
-| `src/store/projectScope.ts` | 1 | 1 | **0**（`VITE_PROJECT_ID` 当 env hint 用）|
-| `src/vite-env.d.ts` | 1 | 1 | **0**（`VITE_PROJECT_ID`）|
-| **合计** | **23** | **88** | **79** |
-
-⚠️ **口径提醒**：`PLACEHOLDER_PROJECT_ID`（2 处 · 全在 `env.ts`）·
-`MOCK_PROJECT_ID`（4 处 · `src/mocks/seed/pms.ts`）·
-`VITE_PROJECT_ID`（3 处）都**含** `PROJECT_ID` 子串
-⇒ ⇒ ⇒ 「grep 出来多少」与「裸 `PROJECT_ID` 多少」**不是一回事**
-⇒ ⇒ ⇒ **裸 `PROJECT_ID` = 79 处**（这才是「把它当真项目 id 用」的候选面）。
-
-页面逐文件（**出现次数**）：
-
-| 文件 | 处数 | 用法 |
-|---|---|---|
-| `src/pages/heat/HeatComputePage.tsx` | 7 | `listByProject` + `project_id` + `workspace_id`（同源占位） |
-| `src/pages/cv/CvComputePage.tsx` | 6 | `listByProject` + `project_id` + `workspace_id`（同源占位） |
-| `src/pages/routeWrappers.tsx` | 4 | `StreamManualWizardRoute` · `StreamListRoute` · `PsvStandardProfileRoute`（+ 1 处 import） |
-| `src/pages/deliverables/DeliverableProgressPage.tsx` | 4 | `listProjectBindings` + 查询参数 |
-| `src/pages/deliverables/SignatureMatrixPage.tsx` | 3 | `bind` / `unbind` |
-| `src/pages/util/CoolingWaterPage.tsx` | 3 | `project_id \|\| PROJECT_ID` |
-| `src/pages/vessel/VesselComputePage.tsx` | 2 | `listByProject` |
-| `src/pages/sim/StreamManualWizardPage.tsx` | 2 | props 默认值 |
-| `src/pages/sim/StreamListPage.tsx` | 2 | props 默认值 |
-| `src/pages/sep_equip/SepEquipComputePage.tsx` | 2 | `listByProject` |
-| `src/pages/results/ResultListPage.tsx` | 2 | 查询参数 |
-| `src/pages/util/EnergySummaryAggregatePage.tsx` | 2 | `project_id \|\| PROJECT_ID` |
-
-⚠️ **不算在内**：`src/mocks/seed/*.ts` 里那几个 `PROJECT_ID` 是**各文件自己
-定义的本地常量**（mock 项目的 id）⇒ ⇒ **不是** `env.ts` 的消费者；
-`src/vite-env.d.ts` 里的是 `VITE_PROJECT_ID`（另一个东西）；
-`src/store/projectScope.ts` 里那 1 处也是 `VITE_PROJECT_ID`（env hint）。
-
-⇒ ⇒ **改名的收益目前是 0**（`PLACEHOLDER_PROJECT_ID` **零消费者** ⇒ ⇒
-新名字只是文档）⇒ ⇒ **改名的收益 = 让名字说真话** ⇒ ⇒ 真问题是
-「**拿哪个真 id**」⇒ ⇒ 归 TODO-159。
-
-⇒ ⇒ 那 3 个页面的 404 是 **TODO-159**（前端调了**不存在**的端点）的
-**既有白名单项** ⇒ ⇒ **本批不顺手改**（改了 ⇒ 白名单失效 ⇒ 反而掩盖真缺口）。
-
-⚠️ **2026-12-11 复核 —— `TODO-159` 已闭**（正文在 `docs/archives/TODOS-closed.md`）：
-- 3 个端点**已补齐**（P10-C · T2）⇒ ⇒ ⇒ 真后端扫描的**白名单已清空**
-  （归档正文：「白名单现在**是空的**」）；
-- ⇒ ⇒ ⇒ **「必须与 TODO-159 一起做」这个依赖已解除** ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ **本条现在是独立可做的一条**（不再是「等 TODO-159 那一批」）；
-- ⇒ ⇒ ⇒ **页面改真 id 的路子已经有了** —— `useProjectScope()` /
-  `src/store/projectScope.ts`（项目作用域 store · P10-H · T1 · TODO-194）
-  ⇒ ⇒ ⇒ ⇒ 剩下的就是**把还在用占位 id 的那几处接上去**。
-
-**建议改法**（**依赖已解除**）：
-- 把 `routeWrappers.tsx` **还剩的那 3 处**（`:246` · `:251` · `:467`）
-  改成走 `useProjectScope()`（照 `PipeLineListRoute`（`:337`）的现成写法）；
-- 把各计算页里 `project_id || PROJECT_ID` 的**占位兜底**换成真 id
-  ⇒ ⇒ ⇒ 然后「改名」那一步就只剩**文档收益**（`PLACEHOLDER_PROJECT_ID`
-  **零消费者** —— 2026-12-11 复核仍为 0）。
-
-**何时做**：**现在**（不再等 TODO-159）
-
-**归属**：P10-F（F2-T2 的延伸）· ⚠️ **原「与 TODO-159 绑定」已失效**
-
-⚠️ **2026-12-12 复核 —— `routeWrappers` 那 3 处已清（批 A2 段二 · T7）**：
-
-- `routeWrappers.tsx` 引入 `ProjectScopeGate`（形状照 `PipeLineListRoute`）
-  ⇒ ⇒ ⇒ 三个路由（`StreamListRoute` · `StreamManualWizardRoute` ·
-  `PsvStandardProfileRoute`）改为走 `useProjectScope()` 拿**真** id
-  ⇒ ⇒ ⇒ **拿不到作用域就不发请求**（`*‑scope-error` / `*-scope-loading`）
-  ⇒ ⇒ ⇒ **零占位兜底**；
-- ⚠️ **同批**把两个页面的 props 从 `projectId = PROJECT_ID`（兜底）改成
-  **必填** `projectId: string` ⇒ ⇒ ⇒ 只改路由不改 props ⇒ ⇒ ⇒ 页面里仍留着
-  静默回退 ⇒ ⇒ ⇒ **必须同批**；
-- 计数（口径 = 裸 `PROJECT_ID` 出现次数）⇒ ⇒ ⇒ **79 → 73 处**
-  （其中 **2 处**是本次新增的**注释提及** ⇒ ⇒ ⇒ **代码引用 79 → 71**）；
-- ⇒ ⇒ ⇒ **余 12 个页面文件 + `src/mocks/` 仍用占位 id**
-  ⇒ ⇒ ⇒ **本条保留**（🟡）⇒ ⇒ ⇒ 逐页换法见上面的「建议改法」。
-
-⚠️ **2026-12-12 复核 —— `src/pages` 那 12 个页面文件**已清零**（批 A3-1 · T1-c）**：
-
-- **12 个页面文件全部改走 `useProjectScope()`**（真值来源 = `src/store/projectScope.ts`）
-  ⇒ ⇒ ⇒ 拿不到作用域 ⇒ ⇒ **零请求** + 渲染 `<ScopeNotice>`（**不是**发占位 id）；
-- **契约缺口先补**：`GET /workspaces` 对非 admin **只列自己的**工作区
-  ⇒ ⇒ ⇒ 别人建的项目的工作区**拿不到** ⇒ ⇒ ⇒ 新增契约字段
-  **`ProjectOut.workspace_id`（uuid · required）** = 项目自带的 FORMAL 工作区
-  ⇒ ⇒ ⇒ **非 admin 的唯一入口** ⇒ ⇒ ⇒ 基线已滚 + 前端类型已重生成；
-- **顶栏工作区选择器**（SPEC §3.2 · V2.26）⇒ 候选 = 项目自带 FORMAL ∪ 我自己拥有
-  且挂该项目下的工作区 ⇒ ⇒ ⇒ 别人的 PERSONAL/TEMPORARY **故意不给**
-  ⇒ ⇒ ⇒ **没有候选 ⇒ 不渲染下拉**；
-- **`workspace_id` 不再借 `project_id`**（旧 `workspace_id || projId` 写法废止）
-  ⇒ ⇒ ⇒ 缺作用域 ⇒ **硬阻断**（不发请求）；
-- **切换即时生效**（不是 mount 时定格）⇒ ⇒ ⇒ 页面在**提交时**读作用域值。
-- 计数（口径 = 裸 `PROJECT_ID` 出现次数）⇒ ⇒ ⇒ **73 → 40 处**：
-
-  | 范围 | 裸 `PROJECT_ID` | 说明 |
-  |---|---|---|
-  | `src/pages/` | **0** | ✅ **清零**（含 `routeWrappers.tsx`）|
-  | `src/mocks/` | 36 | 各文件**自己定义**的本地常量（mock 项目的 id）⇒ **不是** `env.ts` 的消费者 ⇒ **不在页面棘轮口径内** |
-  | `src/constants/env.ts` | 4 | `PROJECT_ID` 旧名**别名 + 定义** ⇒ `PLACEHOLDER_PROJECT_ID` **零消费者** ⇒ 改名只剩**文档收益** |
-  | `src/store/` | 0 | `VITE_PROJECT_ID`（env hint）|
-
-- **棘轮**（`pcs-frontend/tests/pages/projectScopeRatchet.test.tsx`）：
-  ① **静态** —— `src/pages/**` 裸 `PROJECT_ID` 出现次数 = **0**；
-  ② **动态** —— 「没有作用域 ⇒ **零请求**」+「提交体是真值」+
-  「**切换工作区 ⇒ 下一次提交的 `workspace_id` 跟着变**」。
-- ⇒ ⇒ ⇒ **本条余 `src/mocks/` + `env.ts` 别名 ⇒ ⇒ 保留**（🟡）
-  ⇒ ⇒ ⇒ 前者**不是缺陷**（mock 本地常量）⇒ ⇒ ⇒ 后者只剩改名（文档收益）。
-
----
-
 # app/services/report/definition_service.py::visible_clause
 (ReportDefinition.created_by == user_id) | (status == "PUBLISHED" & shared_with == "ALL_USERS")
 ```
@@ -1668,7 +1520,7 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（225 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（226 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1900,3 +1752,4 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 | `TODO-111` | 物流详情三个端点的响应是**裸 dict / 裸 object 数组** ⇒ 前端手写本地类型 ✅ 已闭（2026-12-13 · 清理计划 §1.4）⇒ ① **后端 3/3 早已具名**（`StreamPropertiesResponse` / `StreamStatePointResponse` / `LineageGraphResponse`）⇒ ⇒ ⇒ 本批**只改前端**两条手写 `interface` → `components['schemas'][…]` 的 re-export（`StreamProperties` / `StreamStatePoint`）⇒ ⇒ ⇒ **三份手写副本清零**；② ⚠️ **渲染层仍按防御性读**（`?? '—'`）—— 契约说必填 ≠ 每一行都有值（端点 `response_model_exclude_unset=True`）⇒ ⇒ ⇒ 不因契约化就改成「必有」；③ 连带修掉 `StreamPropertiesTab.tsx` 的 **TS7053**（物性分组键曾是 `string` ⇒ 键名写错**编译期不红** ⇒ 运行时空表 ⇒ 现为 `keyof StreamProperties`） | 2026-12-13 |
 | `TODO-274` | `cv/calculate` 的 **`GAS` / `TWO_PHASE` 相态经 API 不可用**（契约缺 `Q_Nm3h` 等气体字段）✅ 已闭（2026-12-13 · 清理计划 §1.4 · 重新框成**缺陷修复** · 裁决 D8-A）⇒ ① **根因**：引擎**早就有** `_compute_Cv_gas` ⇒ 恒 422 是**契约缺口**不是「不支持」⇒ ② **契约**：`CvCalculateRequest` 加 `Q_Nm3h`（**标况流量**）· `Q_m3h` 由**必填**改**可选**（⇒ 仅 LIQUID 路径必填）· 响应加 `approximation_note`；③ **按相态的必填参数表**落在 `app/services/cv/cv_phase_rules.py` ⇒ 校验放**端点层**（⇒ **422 `CV_INVALID_INPUT`**，**不是** `VALIDATION_ERROR` ⇒ 不破坏 cv 族既有错误码）⇒ ④ **TWO_PHASE 走气相分支**（引擎分流：非 LIQUID ⇒ 气相）⇒ 结果是**近似值** ⇒ 响应**必须**带 `approximation_note` ⇒ 前端**必须**显示（antd `Alert`）—— 否则用户把近似值当精确值用（**静默降级**）；⑤ **前端**：GAS/TWO_PHASE 发 `Q_Nm3h` 不发 `Q_m3h`（LIQUID 反之）· TWO_PHASE 的表单走**气相字段**（此前走液相 ⇒ 必 422）· **mock 与后端同口径**（此前 mock 把 TWO_PHASE 当液相 ⇒ mock 下「能算」而真后端 422）；⑥ **错误文案只列不合格的参数**（此前把**全部**参数都列进「必须正数」清单）⇒ ⑦ **SPEC 登记**：`docs/PCS-NOTE-SPEC-cv-气体相态-2026-12-13.md` + `PCS-UI-SPEC.md` **V2.28** ⇒ ⑧ ⚠️ **登记的剩余失真**（不在本批）：`rho`/`SG` 的「二选一」**不成立**（后端只认 `SG`）· `VAPOR` 引擎支持但**契约无此值** · 两相流详细法留 **P6+** | 2026-12-13 |
 | `TODO-064` | 全仓 **57 个**手写类型与生成契约 schema 同名（🟡 长期债，已有棘轮守卫） ✅ 已闭（2026-12-13 · 清理计划 §1.5 · **D7-A**）⇒ ⇒ ⇒ 闭环定义 =「**三档机械判据 + 纳入 `api:audit-types` 棘轮**」⇒ ⇒ ⇒ 交付：`pcs-frontend/scripts/handwritten-types-inventory.mjs`（新 · 三档判据：① 零消费方⇒DEAD ② 有消费方且字段/粗分类/必填集一致⇒REEXPORT ②b 已是契约派生⇒CONTRACT ③ 其余⇒MANUAL+**逐条原因**）· `pcs-frontend/scripts/handwritten-types-baseline.json`（新 · **棘轮基线 85 个 · 不许涨**）· `pcs-frontend/scripts/audit-handwritten-types.mjs`（扩展 · `--ratchet` 退出码 1 + `--write-baseline`）· `pcs-frontend/tests/types/handwritten_types_verdict.test.ts`（新 · 7 例 · 含 **3 条变异自证**）⇒ ⇒ ⇒ 实测分布：**① DEAD 0 · ② REEXPORT 23 · ②b CONTRACT 17 · ③ MANUAL 45**⇒ ⇒ ⇒ ⚠️ **债本身仍在**（68 个待迁）⇒ ⇒ ⇒ **拆条 `TODO-289`** | 2026-12-13 |
+| `TODO-167` | 前端还有别处把**占位常量**当真项目 id 用 ✅ 已闭（2026-12-13 · 清理计划 §167）⇒ ⇒ ⇒ ① **`src/mocks/`** 的裸 `PROJECT_ID` **全部改名** `MOCK_PROJECT_ID`（**唯一**定义在 `src/mocks/seed/ids.ts`；`seed/pms.ts` 用 `import` + `export {}` ⇒ 光 `export { X } from` **不产生本地绑定** ⇒ TS2304）⇒ ⇒ ⇒ ② **`src/constants/env.ts`** 的 `PLACEHOLDER_PROJECT_ID` / `PROJECT_ID` **删掉**（**零消费者** ⇒ 常量 = **纯陷阱**：下一个人会 import 它）⇒ ⇒ ⇒ ③ **AST 守卫**（`tests/lib/project_id_constants.test.ts` · 4 例）⇒ 用 **TS AST** 而**不是正则** ⇒ ⇒ ⇒ 正则会连**注释**一起命中 ⇒ ⇒ ⇒ 逼人**不许解释** ⇒ ⇒ ⇒ 不可接受；守卫钉「`src/` 里**没有裸** `PROJECT_ID` 标识符」+「mock 侧只有**一份**定义」⇒ ⇒ ⇒ **变异自证**：加一处 `export const PROJECT_ID` ⇒ 守卫红 ⇒ ⇒ ⇒ 还原 ⇒ 4 passed · typecheck / lint clean · vitest 143 文件 / 1268 例全绿 | 2026-12-13 |

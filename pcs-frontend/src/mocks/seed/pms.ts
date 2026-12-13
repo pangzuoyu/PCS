@@ -15,8 +15,11 @@ import type { UiSchemaField } from '../../components/common/SchemaForm';
 type PmsItemListResponse = components['schemas']['PmsItemListResponse'];
 type BeddResponse = components['schemas']['BeddResponse'];
 
-/** mock 通道的项目 id（与 `seed/workspaces.ts` 的 FORMAL 工作区一致）。 */
-export const MOCK_PROJECT_ID = '00000000-0000-0000-0000-000000000001';
+// ⚠️ mock 通道的项目 id **只有一份定义**（`seed/ids.ts`）⇒ ⇒ ⇒
+//    （TODO-167：此前 `ids.ts` 与本文件**各写一份**、值相同 ⇒ ⇒ ⇒ 改名时
+//    两边会分叉 ⇒ ⇒ ⇒ 合并 ⇒ ⇒ ⇒ 改一处即全 mock 生效）。
+import { MOCK_PROJECT_ID } from './ids';
+export { MOCK_PROJECT_ID };
 
 export const seedPmsList: PmsItemListResponse = {
   items: [

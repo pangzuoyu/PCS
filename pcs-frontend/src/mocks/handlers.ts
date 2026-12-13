@@ -79,7 +79,7 @@ import {
   ASSET_STD,
   ASSET_TMPL,
   MOCK_USER_IDS,
-  PROJECT_ID,
+  MOCK_PROJECT_ID,
   RECORD_1,
   STREAM_102,
   STATE_POINT_1,
@@ -1833,7 +1833,7 @@ export const handlers = [
     }
     return HttpResponse.json({
       ...seedProjects[0],
-      project_id: PROJECT_ID,
+      project_id: MOCK_PROJECT_ID,
       status: body.status,
     });
   }),

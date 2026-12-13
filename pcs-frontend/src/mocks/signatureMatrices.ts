@@ -22,7 +22,7 @@ import type { components } from '../types/api';
 type SignatureMatrix = components['schemas']['SignatureMatrixResponse'];
 type MatrixStepInput = components['schemas']['MatrixStepInput'];
 
-import { MATRIX_1, MATRIX_2, PROJECT_ID, newMockUuid } from './seed/ids';
+import { MATRIX_1, MATRIX_2, MOCK_PROJECT_ID, newMockUuid } from './seed/ids';
 
 export const seedSignatureMatrices: SignatureMatrix[] = [
   {
@@ -57,7 +57,7 @@ export const seedSignatureMatrices: SignatureMatrix[] = [
 ];
 
 /** 项目 × 模块 → 矩阵（换绑 = 改同一行）。 */
-const bindings = new Map<string, string>([[`${PROJECT_ID}:RECORD`, MATRIX_2]]);
+const bindings = new Map<string, string>([[`${MOCK_PROJECT_ID}:RECORD`, MATRIX_2]]);
 
 /**
  * 给项目绑一份 RECORD 矩阵（建项目时用）。
