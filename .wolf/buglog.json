@@ -9895,6 +9895,72 @@
         "docker",
         "supply-chain"
       ]
+    },
+    {
+      "id": "bug-2366",
+      "timestamp": "2026-12-13T11:00:00+08:00",
+      "error_message": "`pg_constraint` 是**每库**不是**每 schema** ⇒ ⇒ ⇒ 只按 `conname` 查「这条约束在不在」⇒ ⇒ ⇒ 库里**别的 schema**（实测：遗留的 `mig_drill`）有同名列 ⇒ ⇒ ⇒ 本 schema 的 CHECK **被静默跳过** ⇒ ⇒ ⇒ **安全网根本没装** ⇒ ⇒ ⇒ 实测症状：隔离 schema 里 `p10_017` 跑完后 `ck_streams_source_type` **不存在** ⇒ ⇒ ⇒ 旧拼写 `MANUAL_ENTRY` **照样写得进去**",
+      "file": "pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py",
+      "root_cause": "`pg_constraint` 查的是**整个数据库**的约束目录 ⇒ 而 `conname` **跨 schema 不唯一** ⇒ ⇒ ⇒ 幂等判据写成了「这个库里有没有叫这个名字的约束」⇒ ⇒ ⇒ 而不是「**这张表**上有没有这条约束」⇒ ⇒ ⇒ 在**多 schema 库**（隔离 schema 验证 / 影子 schema / 多租户）里 ⇒ ⇒ ⇒ 判据恒为真 ⇒ ⇒ ⇒ 跳过建约束 ⇒ ⇒ ⇒ **静默失效**（没有任何报错）⇒ ⇒ ⇒ 与 `p9_011_schema_aware_constraints`（TODO-088）**同一个根因**",
+      "fix": "✅ **已修**（2026-12-13 · 批 1 §1.6 ⑦ 引擎级验证时发现）⇒ ⇒ ⇒ `p10_017` 与 `p10_018` 的幂等判据都加上 `AND conrelid = to_regclass('streams')` ⇒ ⇒ ⇒ `to_regclass` 按 `search_path` 解析 ⇒ ⇒ ⇒ 与 `ALTER TABLE streams` **解析到同一张表** ⇒ ⇒ ⇒ 判据与被改对象**恒等** ⇒ ⇒ ⇒ 守卫：`tests/alembic/test_p10_017_stream_source_vocab_rename.py::constraint_lookup_problems`（`pg_constraint` 的 WHERE 子句必须出现 `conrelid` 或 `connamespace`）+ 变异自证（去掉限定 ⇒ 必须报红）⇒ ⇒ ⇒ ⚠️ **两个开发库都不在坏状态**（`pcs` / `pcs_test` 的 `public` 里 5 条 `ck_streams_*` 都在 ⇒ 不需要新迁移）",
+      "fix_commit": "7372016b",
+      "tags": [
+        "batch-1",
+        "alembic",
+        "migration",
+        "schema",
+        "silent-failure",
+        "TODO-088"
+      ]
+    },
+    {
+      "id": "bug-2367",
+      "timestamp": "2026-12-13T11:05:00+08:00",
+      "error_message": "两条 `pg` 标记的**引擎级**用例（`p10_017` 的两半）**写出来之后一次都没真跑过** ⇒ ⇒ ⇒ 一进 PG 车道就炸：① `no schema has been selected to create in` ② `TypeError: not enough arguments for format string` ③ `'coroutine' object has no attribute 'all'`",
+      "file": "pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py",
+      "root_cause": "① `pg` 标记的用例在**默认车道被静默 skip** ⇒ ⇒ ⇒ 「写完了」≠「跑过了」⇒ ⇒ ⇒ 脚手架的坏处**从未暴露**；② 隔离 schema 的脚手架本身有三处坏法：**`\"\\1\"` 在非 raw 串里**（⇒ 变 chr(1) ⇒ 分组引用丢失 ⇒ `search_path` 指向不存在的 schema）· **`%`-格式化模板里同时有 `%s` 与 `% SCHEMA`**（⇒ 模板还没用上就炸）· **缺 `await`**（`conn.execute` 是协程 ⇒ `.all()` 挂在协程上）；③ 判据也有两处**假绿**：插入被拒原来 `except Exception: pass`（⇒ 什么都算过）· `connamespace = current_schema()`（⇒ `oid = name` 没有该操作符）",
+      "fix": "✅ **已修**（2026-12-13）⇒ ⇒ ⇒ 新增 **`pcs-backend/tests/alembic/pg_iso.py`**（URL 加 `search_path` / 建删 schema / **独立进程**跑 alembic —— 因为 `alembic/env.py` 用 pydantic **缓存**的 `settings.database_url` 覆盖 URL ⇒ 同进程改环境变量不生效）⇒ ⇒ ⇒ 两条用例改用它 ⇒ ⇒ ⇒ 插入被拒**只认 `CheckViolation`**（并断言底层异常）⇒ ⇒ ⇒ `connamespace` 改成子查询取 `oid` ⇒ ⇒ ⇒ 库名走 `app/core/db_guard.py` 白名单（开发库 `pcs` 直接当作「没有 PG」）⇒ ⇒ ⇒ PG 车道 **59 passed**",
+      "fix_commit": "688b930c",
+      "tags": [
+        "batch-1",
+        "pg-lane",
+        "alembic",
+        "test-infra",
+        "silent-skip"
+      ]
+    },
+    {
+      "id": "bug-2368",
+      "timestamp": "2026-12-13T13:40:00+08:00",
+      "error_message": "`stream_state_points.source_type`（**与 `streams.source_type` 同一份 `StreamSourceType` 词表** · Pydantic 侧 `StreamStatePointBase.source_type` **必填**）**既没有 CHECK**、**也没被 `p10_017` 回填** ⇒ ⇒ ⇒ 存量旧拼写（`MANUAL_ENTRY` / `LAB_REPORT`）留在库里 ⇒ ⇒ ⇒ 读出时枚举校验失败 ⇒ ⇒ ⇒ **列表 500**",
+      "file": "pcs-backend/app/models/project.py",
+      "root_cause": "`p10_017`（词表拼写统一）只回填了 `streams.source_type` ⇒ ⇒ ⇒ 漏了**同词表的第二张表** `stream_state_points` ⇒ ⇒ ⇒ 而那张表**没有 CHECK** ⇒ ⇒ ⇒ 旧拼写写得进去也读不出 ⇒ ⇒ ⇒ 覆盖图 GAP「旧拼写残留 ⇒ 列表不 500」的**真实形状**",
+      "fix": "✅ **已修**（2026-12-13 · 清理计划 §1.7）⇒ ⇒ ⇒ 新增迁移 **`p10_019_stream_state_points_source_vocab.py`**（回填 + 装 `ck_stream_state_points_source_type`，取值**从枚举派生**不硬编码第二份；「约束已存在」判据**限定 schema** ⇒ bug-2366 同形）+ ORM 侧补同一条 CHECK ⇒ ⇒ ⇒ 守卫：单测 `tests/models/test_stream_state_points_source_vocab.py`（双向：CHECK == 枚举 ∧ 无旧拼写 ∧ 拒写旧拼写 + 正向对照）· PG 引擎级 `tests/alembic/test_p10_019_stream_state_points_source_vocab.py`（真 PG：旧行 → upgrade head → 已变新拼写 ∧ 旧拼写再也写不进去）· 变异自证 ⇒ ⇒ ⇒ 两库（`pcs` / `pcs_test`）各**独立进程**验：revision = **p10_019** · `alembic check` **exit 0** · 旧拼写 **0 行** · CHECK = **13 个枚举值**",
+      "fix_commit": "767c039d",
+      "tags": [
+        "batch-1",
+        "vocab",
+        "alembic",
+        "p10_019",
+        "stream-state-points"
+      ]
+    },
+    {
+      "id": "bug-2369",
+      "timestamp": "2026-12-13T13:40:00+08:00",
+      "error_message": "`POST /api/v1/cv/calculate` 与 `POST /api/v1/restriction/calculate` 对**同一条源流算第二次** ⇒ ⇒ ⇒ **500**（`sqlalchemy.exc.MultipleResultsFound` @ `app/api/v1/cv.py:106`）⇒ ⇒ ⇒ 而「换个工况再算一遍」是**正常业务动作**",
+      "file": "pcs-backend/app/api/v1/cv.py",
+      "root_cause": "两个端点算完之后**回头查出口流**时**只**按 `Stream.upstream_stream_id == req.source_stream_id` 查 + `.scalar_one()` ⇒ ⇒ ⇒ 它假设「**一条源流只对应一条出口流**」⇒ ⇒ ⇒ 而 pipe / pump / psv / cv / restriction **各算一次各建一条出口流** ⇒ ⇒ ⇒ 第二次算 ⇒ 查到 2 行 ⇒ ⇒ ⇒ `MultipleResultsFound` **未捕获 ⇒ 500** ⇒ ⇒ ⇒ 且**返回的 `outlet_stream_id` 本来就可能指错**（第一次的那条）",
+      "fix": "✅ **已修**（2026-12-13 · 清理计划 §1.7）⇒ ⇒ ⇒ 改按**本次计算独有**的 `device`（= `CV-{tag_number}` / `RES-{tag_number}`）定位出口流（+ `ORDER BY created_at DESC, stream_id DESC LIMIT 1`）⇒ ⇒ ⇒ 与源流有多少条出口流**无关** ⇒ ⇒ ⇒ 查不到时抛 `PcsError(code=\"CV_CALC_FAILED\" / \"RES_CALC_FAILED\", status=500)`（**不是** `HTTPException` + dict —— bug-058 先例：那个把整个 dict 的 **repr** 当 message）⇒ ⇒ ⇒ **两个端点一起修**（同形缺陷 ⇒ 只修一半 ⇒ 复发）⇒ ⇒ ⇒ 回归 `tests/api/v1/test_calc_outlet_lookup.py`（RED ⇒ `MultipleResultsFound` ⇒ GREEN）：两次算**都 201** ∧ **两次的 `outlet_stream_id` 不同** ⇒ ⇒ ⇒ ⚠️ 修复放在**端点层**（不改 `CvService.persist_calculate` 的返回类型 —— 它被 3 个测试文件断言为「返回 `CvResult` 实例」，且其余计算端点由 service 直接给 `outlet_stream_id` ⇒ 这两个端点是**仅有的「回头再查」者**）",
+      "fix_commit": "767c039d",
+      "tags": [
+        "batch-1",
+        "bug",
+        "cv",
+        "restriction",
+        "500",
+        "multiple-results-found"
+      ]
     }
   ]
 }

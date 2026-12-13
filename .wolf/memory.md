@@ -6678,3 +6678,66 @@
 | 09:46 | Edited pcs-frontend/package.json | inline fix | ~22 |
 | 09:49 | Edited TODOS.md | "TODO-064" → "TODO-289" | ~20 |
 | 09:49 | Edited TODOS.md | expanded (+38 lines) | ~409 |
+| 10:02 | Edited pcs-backend/tests/alembic/test_p8_011_streams_vocab.py | modified _orm_check_sql() | ~202 |
+| 10:02 | Edited pcs-backend/tests/alembic/test_p8_011_streams_vocab.py | reduced (-7 lines) | ~104 |
+| 10:03 | Edited pcs-backend/tests/alembic/test_p8_011_streams_vocab.py | reduced (-7 lines) | ~77 |
+| 10:03 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | modified enum_source_problems() | ~322 |
+| 10:03 | Edited pcs-backend/tests/alembic/test_p8_011_streams_vocab.py | modified hardcoded_check_literals() | ~460 |
+| 10:03 | Edited pcs-backend/tests/alembic/test_p8_011_streams_vocab.py | 9→9 lines | ~75 |
+| 10:04 | Created pcs-backend/tests/test_batch1_guard_mutation.py | — | ~2926 |
+| 10:04 | Edited pcs-backend/tests/test_batch1_guard_mutation.py | 2→2 lines | ~30 |
+| 10:04 | Edited pcs-backend/tests/test_batch1_guard_mutation.py | 2→2 lines | ~26 |
+| 10:05 | Created pcs-backend/tests/test_batch1_guard_mutation.py | — | ~2917 |
+| 10:05 | Edited pcs-backend/tests/test_batch1_guard_mutation.py | 4→8 lines | ~95 |
+| 10:05 | Edited pcs-backend/tests/test_batch1_guard_mutation.py | 3→5 lines | ~70 |
+| 10:13 | Created pcs-backend/tests/alembic/pg_iso.py | — | ~957 |
+| 10:14 | Edited pcs-backend/tests/alembic/test_p10_017_registry_key_backfill.py | reduced (-14 lines) | ~62 |
+| 10:17 | Edited pcs-backend/tests/alembic/pg_iso.py | 10→10 lines | ~160 |
+| 10:21 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | modified main() | ~524 |
+| 10:21 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | 4→8 lines | ~69 |
+| 10:21 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | added 1 import(s) | ~10 |
+| 10:21 | Edited pcs-backend/tests/alembic/test_p10_017_registry_key_backfill.py | modified seed() | ~426 |
+| 10:21 | Edited pcs-backend/tests/alembic/pg_iso.py | modified pg_url() | ~218 |
+| 10:21 | Edited pcs-backend/tests/alembic/pg_iso.py | added 1 import(s) | ~212 |
+| 10:26 | Edited pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py | 9→11 lines | ~95 |
+| 10:27 | Edited pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py | 8→10 lines | ~88 |
+| 10:27 | Edited pcs-backend/alembic/versions/p10_018_streams_source_check_from_enum.py | 3→5 lines | ~56 |
+| 10:27 | Edited pcs-backend/alembic/versions/p10_017_stream_source_vocab_rename.py | expanded (+20 lines) | ~180 |
+| 10:27 | Edited pcs-backend/alembic/versions/p10_018_streams_source_check_from_enum.py | expanded (+7 lines) | ~78 |
+| 10:27 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | modified test_() | ~500 |
+| 10:27 | Edited pcs-backend/tests/test_batch1_guard_mutation.py | modified test_() | ~610 |
+| 10:29 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | 15→19 lines | ~242 |
+| 10:32 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | 19→23 lines | ~311 |
+| 10:51 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-13-batch1-todos-cleanup.md | — | ~1479 |
+| 10:57 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-13-batch1-todos-cleanup.md | inline fix | ~39 |
+| 10:57 | Edited TODOS.md | inline fix | ~36 |
+| 11:05 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-13-batch1-todos-cleanup.md | 2→6 lines | ~83 |
+| 11:05 | Edited TODOS.md | 2→6 lines | ~81 |
+| 11:31 | Created pcs-backend/tests/models/test_stream_state_points_source_vocab.py | — | ~1132 |
+| 11:31 | Edited pcs-backend/tests/models/test_stream_state_points_source_vocab.py | modified test_() | ~118 |
+| 11:31 | Edited pcs-backend/tests/models/test_stream_state_points_source_vocab.py | added 1 import(s) | ~25 |
+| 11:31 | Edited pcs-backend/app/models/project.py | 8→9 lines | ~48 |
+| 11:31 | Edited pcs-backend/app/models/project.py | expanded (+12 lines) | ~252 |
+| 11:31 | Edited pcs-backend/app/models/project.py | 4→7 lines | ~95 |
+| 11:32 | Created pcs-backend/alembic/versions/p10_019_stream_state_points_source_vocab.py | — | ~1042 |
+| 11:32 | Created pcs-backend/tests/alembic/test_p10_019_stream_state_points_source_vocab.py | — | ~2068 |
+| 11:32 | Edited pcs-backend/tests/alembic/test_p10_019_stream_state_points_source_vocab.py | reduced (-6 lines) | ~112 |
+| 11:32 | Edited pcs-backend/tests/alembic/test_p10_017_stream_source_vocab_rename.py | modified test_p10_018() | ~203 |
+| 11:33 | Edited pcs-backend/tests/test_batch1_guard_mutation.py | modified test_() | ~361 |
+| 11:33 | Edited pcs-backend/tests/test_batch1_guard_mutation.py | 2→3 lines | ~76 |
+| 11:40 | Edited pcs-backend/tests/alembic/test_p10_019_stream_state_points_source_vocab.py | 7→7 lines | ~96 |
+| 11:40 | Edited pcs-backend/tests/alembic/test_p10_019_stream_state_points_source_vocab.py | 7→8 lines | ~144 |
+| 11:45 | Edited pcs-backend/tests/services/test_cia_propagation.py | modified test_propagate_does_not_over_mark_unrelated_records() | ~425 |
+| 11:49 | Created pcs-backend/tests/e2e_flows/test_e2e_vocab_contracts.py | — | ~1070 |
+| 11:55 | Created pcs-backend/tests/api/v1/test_calc_outlet_lookup.py | — | ~1674 |
+| 11:55 | Edited pcs-backend/app/api/v1/cv.py | expanded (+24 lines) | ~314 |
+| 11:55 | Edited pcs-backend/app/api/v1/restriction.py | expanded (+21 lines) | ~319 |
+| 11:56 | Edited pcs-backend/app/api/v1/restriction.py | HTTPException() → PcsError() | ~100 |
+| 11:56 | Edited pcs-backend/app/api/v1/restriction.py | added 1 import(s) | ~56 |
+| 12:14 | Created pcs-backend/tests/services/test_cia_propagation_pg.py | — | ~2531 |
+| 12:14 | Edited pcs-backend/tests/services/test_cia_propagation_pg.py | added 2 import(s) | ~71 |
+| 12:14 | Edited pcs-backend/tests/services/test_cia_propagation_pg.py | 4→3 lines | ~9 |
+| 12:19 | Edited pcs-backend/tests/services/test_cia_propagation_pg.py | expanded (+20 lines) | ~400 |
+| 12:19 | Edited pcs-backend/tests/services/test_cia_propagation_pg.py | 3→4 lines | ~84 |
+| 12:27 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-13-batch1-todos-cleanup.md | expanded (+38 lines) | ~525 |
+| 12:28 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-13-batch1-todos-cleanup.md | p10_018() → p10_019() | ~98 |
