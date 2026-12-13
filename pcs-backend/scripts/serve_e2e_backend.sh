@@ -55,6 +55,10 @@ mkdir -p "$(dirname "$LOCK_FILE")"
 exec 9>"$LOCK_FILE"
 if ! flock -n 9; then
   echo "FAIL: 另一条车道（PG 车道 / E2E 车道）正在跑 ⇒ 同一个库不能并发 ⇒ 先停掉它们再起本脚本" >&2
+  # ⚠️ **报出持锁者**（TODO-237）—— 只说「另一条车道在跑」⇒ ⇒ ⇒ 不知道**是谁**
+  # ⇒ ⇒ ⇒ 排查成本高（「怎么又锁住了？」）⇒ ⇒ ⇒ 打印 PID + 命令行 ⇒ ⇒ ⇒ 一眼看出
+  # ⇒ ⇒ ⇒ ⚠️ **只报告，不动手**（绝不自动杀 ⇒ 可能是别人正在跑的车道）。
+  sh "$(dirname "$0")/lane_lock_holder.sh" "$LOCK_FILE" >&2 || true
   exit 1
 fi
 

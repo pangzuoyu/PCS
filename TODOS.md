@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 222 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 223 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（41 条）⇒ ⇒ **已关闭**的 222 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（40 条）⇒ ⇒ **已关闭**的 223 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -42,7 +42,6 @@
 | `TODO-109` | 🟡 | `streamApi.listByProject` 的**手写轻量子集**何时统一到契约派生 |
 | `TODO-235` | 🟠 | 真后端 Playwright 车道的**种子是手工灌的** ⇒ ⇒ ⇒ 没有「起库→迁移→灌种子→起后端」的单入口 |
 | `TODO-236` | 🟡 | 真后端通道**强制开着 mock 登录** ⇒ ⇒ ⇒ 真实 LDAP 登录路径至今**无端到端覆盖** |
-| `TODO-237` | 🟡 | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 |
 | `TODO-280` | 🟡 | PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红** ⇒ Redis 抖动 |
 | `TODO-282` | 🟡 | `TODO-100` 的「下一轮 review 必须覆盖」锚点**已死** ⇒ 未深审部分需要**新锚点** |
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
@@ -678,36 +677,6 @@ undefined」的隐性缺陷）⇒ 之后删掉 `StreamListItem` 与 `listByProje
 ⚠️ 本条**依赖一个能 bind 的 LDAP** ⇒ ⇒ ⇒ ⇒ 但它**在仓里**（compose 服务）
 ⇒ ⇒ ⇒ ⇒ ⇒ 属「可立即做」而非 ⚪ 类（宿主未就位）⇒ ⇒ ⇒ 但**该登记**
 （不然会一直「以为测过了」）。
-
-## TODO-237: 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 🟡
-
-**证据**（2026-12-06 · 第 74 轮 QA 清理批实测）：
-
-- `bash scripts/pytest_pcs_test.sh` **首跑失败** ⇒ ⇒ ⇒ 报
-  「另一条车道（PG 车道 / E2E 车道）正在跑 ⇒ 同一个库不能并发建 schema」
-  ⇒ ⇒ ⇒ 而**当时并没有任何车道在跑** ⇒ ⇒ ⇒ 真凶是**残留**的
-  `scripts/serve_e2e_backend.sh`（它 `exec 9>"$LOCK_FILE"` + `flock -n 9`
-  ⇒ ⇒ ⇒ **整个生命周期占着锁**）；
-- ⇒ ⇒ ⇒ 手工 `TaskStop` 掉那个进程 ⇒ ⇒ ⇒ 复跑 ⇒ ⇒ ⇒ **立刻绿**
-  ⇒ ⇒ ⇒ ⇒ ⇒ 说明**机制本身是对的**（锁真的在拦并发）⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ 但**诊断成本高**：报错文案只说「另一条车道在跑」
-  ⇒ ⇒ ⇒ ⇒ **不告诉你是谁**（⇒ ⇒ ⇒ ⇒ 第一反应是「怎么又锁住了？」
-  ⇒ ⇒ ⇒ ⇒ `.wolf/cerebrum.md` 里那条「**残留进程会占住车道锁 ⇒ 几天都起不来**」
-  就是这么攒出来的）；
-- ⚠️ `flock <file> <cmd>` 的语义：**子进程继承锁 fd** ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ 杀掉 `flock` **不释放**锁 ⇒ ⇒ ⇒ ⇒ 必须杀**整个进程组**
-  ⇒ ⇒ ⇒ ⇒ 本批就是被这个绊了一次。
-
-**建议**：① 锁被占时**打印持锁者**（`fuser -v "$LOCK_FILE"` 或
-`lsof "$LOCK_FILE"` ⇒ ⇒ ⇒ 至少把 PID 打出来）⇒ ⇒ ⇒ ⇒ 成本极低
-⇒ ⇒ ⇒ ⇒ 收益 = 省掉「猜谁占着」的时间；② 更彻底：锁文件里写
-**持锁者的 PID + 命令行**（`flock` 拿不到 ⇒ ⇒ ⇒ ⇒ 得自己写锁协议
-⇒ ⇒ ⇒ ⇒ ⚠️ 那就**不再用 `flock`** ⇒ ⇒ ⇒ ⇒ 属**机制变更**
-⇒ ⇒ ⇒ ⇒ ⇒ 建议**另立**批，勿夹带）；③ 至少把「占锁者是谁」
-写进 `serve_e2e_backend.sh` 的报错文案。
-
-⚠️ 本条**不要**顺手改成「自动杀掉占锁进程」⇒ ⇒ ⇒ ⇒ 那是**危险动作**
-⇒ ⇒ ⇒ ⇒ 可能是**别人正在跑的**车道 ⇒ ⇒ ⇒ ⇒ 必须**报错让人判**。
 
 ## TODO-280: PG 车道的 `test_ws_delivers_notification_published_by_another_worker` **偶发红** ⇒ Redis 抖动 🟡
 
@@ -1819,10 +1788,11 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（222 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（223 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-237` | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 ✅ 已闭（2026-12-13 · **批 2**）· ① **只做诊断，不做自动仲裁**：计划那行写的「**自动仲裁（stale 锁超时清理）**」**不实现** —— 本条正文自己写着「⚠️ **不要**顺手改成『自动杀掉占锁进程』… 可能是**别人正在跑的**车道 ⇒ ⇒ ⇒ 必须**报错让人判**」⇒ ⇒ ⇒ **条目正文比计划的摘要权威** ⇒ ⇒ ⇒ 只落 ①（打印持锁者）+ ③（报错文案带持锁者）· ②（锁文件写持锁者 PID ⇒ ⇒ ⇒ **不再用 `flock`**）属**机制变更** ⇒ ⇒ ⇒ **不夹带**（另立批）· ② **新增 `scripts/lane_lock_holder.sh`**：`fuser` → `lsof -t` → `/proc/*/fd` **三级兜底**⇒ 打印 `PID <pid> : <cmdline>` ⇒ **找不到就如实说「看不到持锁者」**（并给出宿主上的 `fuser -v` / `lsof` 命令）⇒ ⇒ ⇒ **零副作用 · 绝不杀任何进程**· ③ **四个抢锁点**（`pytest_pg.sh` · `serve_e2e_backend.sh` · `compose_test_stack.sh` · `compose_lane_lock.sh`）的 `flock -n` **失败分支**都调它 ⇒ ⇒ ⇒ 冲突时**一眼看出是谁占着**· ④ 守卫 8 例（报出 PID+命令行 / 没人占时如实说看不到 / **不杀**任何进程 / 四个脚本**都**调且**在 `flock -n` 之后** / 脚本可执行）⇒ RED 2 failed → GREEN 8 passed | 2026-12-13 |
 | `TODO-144` | WS 握手拒绝的**原因**到不了客户端（accept 前 close ⇒ HTTP 403） ✅ 已闭（2026-12-13 · **批 2**）· ① **选项 B**：新增 `_reject_handshake` ⇒ **先 `accept()` 再 `close(1008, reason=<错误码>)`**⇒ ⇒ ⇒ 握手**真的完成**（101）⇒ ⇒ ⇒ **原因到得了客户端**（`MISSING_TOKEN` / `INVALID_TOKEN` / `USER_DISABLED` / `HANDSHAKE_FAILED`）· ② ⚠️ **判据不是「能读到 reason」** ⇒ `Starlette` 的 `TestClient` 会把 **accept 前**的 close **还原成** `WebSocketDisconnect(1008, reason=…)` ⇒ ⇒ ⇒ 旧实现**也**能读到 ⇒ ⇒ ⇒ 假绿 ⇒ ⇒ ⇒ 唯一判据 = 「**握手完成过**」（`websocket_connect` 的 `__enter__` 不抛）· ③ **客户端契约**写进 `notifications_ws` docstring（握手成功 ⇒ `onclose.code=1008` + `reason`）· ④ ⚠️ 本仓**没有前端 WS 消费者** ⇒ ⇒ ⇒ 配套成本仍为 **0**· ⑤ 3 条新用例 ⇒ RED 3 failed → GREEN 28 passed | 2026-12-13 |
 | `TODO-145` | 遗留账号行上，登录路径与每请求路径的停用判定**相反** ✅ 已闭（2026-12-13 · **批 2**）· ① **对齐方式**：每请求路径（`is_account_disabled`）在「按 `user_id` **查不到行**」时**兜底按 `username` 查一次**（token 的 `sub` 就是用户名）⇒ ⇒ ⇒ **两条路径结论一致** ⇒ ⇒ ⇒ 遗留账号（`user_id` ≠ 派生值）的「停用」**也即刻生效**· ② **权威规则**：按 `user_id` **命中行** ⇒ 那行**权威** ⇒ **不再兜底**（兜底会用**另一个身份**的结论覆盖它 ⇒ 又一次分叉）· ③ **调用点补 `username`**：`current_actor`（`sub`）· `current_user`（`payload["sub"]`）· WS 投递复检（`_authenticate` 现在返回 `(user_id, username)` ⇒ 一路传到 `_account_disabled_now`）· ④ **双向回归**：`tests/services/test_user_status_service.py`（遗留停用行**都拒** · 遗留启用行**都放行** · 无行仍放行（mock 边界不变）· 按 `user_id` 命中时**不兜底** · 调用点**必须**传用户名）+ `tests/api/v1/test_user_disabled_guard.py`（端点级**双向**：登录 401 `USER_DISABLED` **且** 每请求 401 / 两者都放行）· ⑤ **代价**：按 `user_id` 查不到行时**多一次查询**（mock 用户**每请求**一次）· ⑥ ⚠️ **旧的那条「钉住现状」的用例**（`test_legacy_row_is_denied_at_login_but_allowed_by_the_actor_layer`）已**删除**（它钉的是「**会相反**」⇒ 与本条对齐**互斥**） | 2026-12-13 |
 | `TODO-105` | `streams.source` 与 `streams.source_type` **长期是否合并** ✅ 已闭（2026-12-12 · **清理计划 §1.1**）⇒ ⇒ ⇒ 裁决 = **D3 · 不合并**（两列**语义正交**：`source` = **入口通道** 4 值 · `source_type` = **产出方式** 13 值 ⇒ 合并 = 破坏既有契约 + 值域爆炸）⇒ ⇒ ⇒ 但「**同一概念两份拼写**」（`MANUAL_ENTRY`↔`MANUAL` · `LAB_REPORT`↔`LAB`）⇒ ⇒ ⇒ **统一拼写**：`StreamSourceType` 的 3 个人工值改名 `MANUAL` / `LAB` ⇒ ⇒ ⇒ ⚠️ **作用域只有 3 处词表定义**（枚举 · `streams.source_type` · `stream_state_points.source_type`）⇒ **禁全局 grep 替换**（`checklist.source_type` 的 `LAB_REPORT` 是**另一套词表的合法值**）⇒ ⇒ ⇒ 迁移 `p10_017`（`DROP → UPDATE ×2 → ADD`）⇒ ⇒ ⇒ ⇒ **ADR-0054**（`docs/adr/0054-stream-source-vs-source-type-vocabulary.md` · accepted）⇒ ⇒ ⇒ ⇒ 守卫：`tests/alembic/test_p10_017_stream_source_vocab_rename.py`（顺序 + 枚举 ↔ CHECK **双向**）+ 真 PG 回填（PG 车道） | 2026-12-12 |

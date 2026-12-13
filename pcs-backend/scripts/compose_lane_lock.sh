@@ -65,6 +65,9 @@ exec 8>"$LOCK_FILE"
 if ! flock -n 8; then
   echo "FAIL: 另一条车道（PG 车道 / E2E 车道 / 测试栈）正在跑" >&2
   echo "      ⇒ ⇒ 同一个库不能并发建 schema（锁：$LOCK_FILE）" >&2
+  # ⚠️ **报出持锁者**（TODO-237）—— 容器里**可能看不到宿主进程**
+  # ⇒ ⇒ ⇒ 看不到时脚本会**如实说**「看不到」⇒ **不猜**。
+  sh "$(dirname "$0")/lane_lock_holder.sh" "$LOCK_FILE" >&2 || true
   exit 1
 fi
 
