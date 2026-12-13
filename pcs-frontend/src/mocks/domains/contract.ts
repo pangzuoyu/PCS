@@ -1,0 +1,301 @@
+/**
+ * MSW mock —— **OpenAPI 契约端点组**（`handlers`）。
+ *
+ * ⚠️ 这一组参与 **OpenAPI drift 校验** ⇒ ⇒ ⇒ 形状必须照抄契约。
+ * ⚠️ **注册顺序即语义**（MSW「先匹配先赢」）⇒ 组内相对顺序必须保留：
+ *   health → status → equipment-list → user-projects/me → projects/:id →
+ *   version-sequence → pms → bedd(GET/PUT) → apply-template →
+ *   projects status PATCH → unit-system PATCH → project-templates →
+ *   meta ui-schema/enums/state-machine/permissions/permissions.csv/error-codes
+ */
+import { http, HttpResponse } from "msw";
+
+import { MOCK_PROJECT_ID } from "../seed/ids";
+import { metaSeed } from "../seed/meta";
+import { seedEquipmentList } from "../seed/equipment";
+import { seedBedd, seedBeddUiSchema, seedPmsList, seedProjectTemplates } from "../seed/pms";
+import {
+  createdProjects,
+  seedProjects,
+  seedProjectVersionSequence,
+  seedUserProjects,
+} from "../seed/projects";
+import { isAuthed } from "../fixtures";
+
+export const contractGroupHandlers = [
+  // === 健康检查（SPEC §6.23 / P9A-NOT-006）===
+  // ⚠️ 此前**没有 mock** ⇒ 每个页面都报一次 404（控制台红）⇒ `MainLayout`
+  // 的实时状态横幅永远拿不到数据。
+  // ⚠️ 放**契约组**（不是 dev-only）：`/health` **本来就在契约里**
+  // ⇒ 它不是「没有契约可漂移」的那类（棘轮清单也不必动）。
+  http.get("/api/v1/health", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json({
+      status: "ok",
+      database: "up",
+      realtime: "available",
+      realtime_reason: null,
+    });
+  }),
+
+  // === 系统状态（P10-C · T1b · SPEC §7.22）===
+  // ⚠️ 放**契约组**：`/status` **本来就在契约里** ⇒ ⇒ 形状必须照抄
+  //    `StatusResponse`（5 个字段：status / checked_at / database / redis /
+  //    queue / ldap）⇒ ⇒ 否则 mock 与契约漂移。
+  // ⚠️ **不含敏感值** ⇒ ⇒ 不放口令 / 凭据 ⇒ ⇒ LDAP 那条**只到主机**
+  //    （后端 `_redact_url` 会把 `user:pass@` 换成 `***@` ⇒ ⇒ 口径一致）。
+  http.get("/api/v1/status", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json({
+      status: "ok",
+      checked_at: Date.now() / 1000,
+      database: { status: "ok", detail: null, latency_ms: 2.1 },
+      redis: { status: "ok", detail: null, latency_ms: 0.8 },
+      queue: {
+        status: "ok",
+        depth: 0,
+        // ⚠️ **只给「心跳时刻」**（后端口径变了 · 评审 #15）—— 以前回的是
+        // ⇒ ⇒ ⇒ ARQ 的整段 payload（`Nov-24 15:39:00 j_complete=12 …`）
+        // ⇒ ⇒ ⇒ 后端现在**解析时间戳**并只回时刻 ⇒ ⇒ ⇒ mock 必须跟着改
+        // ⇒ ⇒ ⇒ ⇒ 否则 mock 与契约漂移（Do-Not-Repeat：契约组必须照抄形状）。
+        worker_last_heartbeat: "2026-11-24 15:39:00",
+        worker_alive: true,
+      },
+      // ⚠️ **LDAP 是「已配置但未探测」⇒ ⇒ `unknown`**（评审 #16）——
+      // ⇒ ⇒ ⇒ 后端不再报 `ok`（那把「已配置」当成了「可达」⇒ ⇒ ⇒ 假绿）。
+      ldap: { status: "unknown", detail: "已配置（未探测）：ldap://localhost:389", latency_ms: null },
+    });
+  }),
+  // === 设备台账（P10-C · T3 · TODO-157）===
+  // ⚠️ 放**契约组**：`/equipment-list` **本来就在契约里** ⇒ ⇒ 形状必须照抄
+  //    `EquipListListResponse`（`{items, total, limit, offset}`）
+  //    ⇒ ⇒ 否则 mock 与契约漂移（= 页面在生产上读不到数的成因之一）。
+  http.get("/api/v1/equipment-list", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const q = new URL(request.url).searchParams;
+    let items = seedEquipmentList;
+    const projectId = q.get("project_id");
+    if (projectId) items = items.filter((e) => e.project_id === projectId);
+    const sourceModule = q.get("source_module");
+    if (sourceModule) items = items.filter((e) => e.source_module === sourceModule);
+    const equipmentStatus = q.get("equipment_status");
+    if (equipmentStatus) items = items.filter((e) => e.equipment_status === equipmentStatus);
+    const limit = Number(q.get("limit") ?? "100");
+    const offset = Number(q.get("offset") ?? "0");
+    return HttpResponse.json({
+      items: items.slice(offset, offset + limit),
+      total: items.length,
+      limit,
+      offset,
+    });
+  }),
+
+  // === 项目作用域（P10-H · T1 · TODO-194 · 项目选择器的数据源）===
+  // ⚠️ 放**契约组**：这两个端点**本来就在契约里**
+  // ⇒ ⇒ 形状必须照抄 `UserProjectResponse` / `ProjectOut`
+  // ⇒ ⇒ 否则 mock 与契约漂移。
+  http.get("/api/v1/user-projects/me", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json(seedUserProjects);
+  }),
+  http.get("/api/v1/projects/:project_id", ({ request, params }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    // ⚠️ **先查「已建项目」清单**（`signFlow.ts` 的 POST 建出来的）
+    // ⇒ ⇒ ⇒ 否则 dev 里「建完项目 ⇒ 打开它的页」⇒ ⇒ ⇒ **404**
+    // ⇒ ⇒ ⇒ ⇒（404 与「项目不存在」同形 ⇒ ⇒ ⇒ ⇒ 用户以为自己没建成）。
+    const row =
+      createdProjects.find((p) => p.project_id === params.project_id) ??
+      seedProjects.find((p) => p.project_id === params.project_id);
+    // ⚠️ **命中不到 ⇒ 404**（与真端点同形：`PROJECT_NOT_FOUND`）⇒ ⇒
+    //    否则「选了一个不存在的项目」在 mock 通道里看不出来。
+    if (!row) {
+      return HttpResponse.json(
+        { code: "PROJECT_NOT_FOUND", message: `Project not found: ${params.project_id}` },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json(row);
+  }),
+
+  // ⚠️ **版本序列回显**（批 K · K-2）—— `sequence_name` 的**前端读点**
+  //   （批 I 清过一次「写而不读」的死配置 ⇒ ⇒ ⇒ 不许再犯）。
+  // ⇒ ⇒ ⇒ 形状照抄契约 `ProjectVersionSequenceOut`（漂移棘轮盯着）。
+  http.get("/api/v1/projects/:project_id/version-sequence", ({ request, params }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const row =
+      createdProjects.find((p) => p.project_id === params.project_id) ??
+      seedProjects.find((p) => p.project_id === params.project_id);
+    // ⚠️ **命中不到 ⇒ 404**（与真端点同形）⇒ ⇒ 否则「选了一个不存在的项目」
+    //   在 mock 通道里看不出来。
+    if (!row) {
+      return HttpResponse.json(
+        { code: "PROJECT_NOT_FOUND", message: `Project not found: ${params.project_id}` },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({ ...seedProjectVersionSequence, project_id: params.project_id });
+  }),
+
+  // === PMS / BEDD（P10-H · T2 · TODO-195）===
+  // ⚠️ 放**契约组**：这两个端点**本来就在契约里**（后端 P10-H · T2 补的）
+  // ⇒ ⇒ 形状必须照抄契约 ⇒ ⇒ 否则 mock 与契约漂移。
+  http.get("/api/v1/projects/:project_id/pms", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json(seedPmsList);
+  }),
+  http.get("/api/v1/projects/:project_id/bedd", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json(seedBedd);
+  }),
+  // ⚠️ **`PUT` handler 此前是零**（P10-K · W-13）⇒ ⇒ ⇒ BEDD 页在 dev/mock
+  //   通道**保存不了** ⇒ ⇒ ⇒ 页面上「保存」永远报错 ⇒ ⇒ ⇒ 而**没人发现**
+  //   ⇒ ⇒ ⇒ ⇒ 因为「读」是好的 ⇒ ⇒ ⇒ ⇒ 只在真保存那一刻才炸。
+  // ⇒ ⇒ ⇒ 现在补上（**整份替换**，与真端点同语义）。
+  http.put("/api/v1/projects/:project_id/bedd", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json()) as { document?: Record<string, unknown> };
+    return HttpResponse.json({
+      ...seedBedd,
+      document: body?.document ?? {},
+      updated_at: new Date().toISOString(),
+    });
+  }),
+  // === 项目模板的**写路径**（P10-K · W-13）===
+  // ⚠️ **零 handler ⇒ 请求会打到真后端** ⇒ ⇒ ⇒ dev 里点「应用模板」⇒ ⇒ ⇒
+  //   404/401 ⇒ ⇒ ⇒ ⇒ 向导**跑不通**（而**读**路径是好的 ⇒ ⇒ ⇒ ⇒ 只在
+  //   真正写的那一刻才炸 ⇒ ⇒ ⇒ ⇒ 「点进去才发现」的老毛病）。
+  http.post("/api/v1/projects/:project_id/apply-template", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json()) as {
+      template_id?: string;
+      unit_system_source?: string;
+    };
+    if (!body?.template_id) {
+      return HttpResponse.json(
+        { code: "VALIDATION_ERROR", message: "缺少 template_id" },
+        { status: 422 },
+      );
+    }
+    // ⚠️ **来源合法性**（D1）⇒ ⇒ ⇒ 非法值 ⇒ ⇒ ⇒ 422（不是静默当 FORM）
+    if (
+      body.unit_system_source !== undefined &&
+      body.unit_system_source !== "FORM" &&
+      body.unit_system_source !== "TEMPLATE"
+    ) {
+      return HttpResponse.json(
+        {
+          code: "VALIDATION_ERROR",
+          message: `unit_system_source 只能是 FORM / TEMPLATE（收到 ${body.unit_system_source}）`,
+        },
+        { status: 422 },
+      );
+    }
+    const tpl = seedProjectTemplates.find((t) => t.template_id === body.template_id);
+    if (!tpl) {
+      return HttpResponse.json(
+        { code: "TEMPLATE_NOT_FOUND", message: `模板不存在：${body.template_id}` },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      template_id: tpl.template_id,
+      template_name: tpl.name,
+      template_version: tpl.version,
+      segments: {
+        stream_approval: "applied",
+        checklist_json: "seeded:0",
+        // ⚠️ **D1**：来源 = TEMPLATE ⇒ ⇒ ⇒ 模板的默认单位制**生效**
+        //   ⇒ ⇒ ⇒ FORM ⇒ ⇒ ⇒ **保留用户的值**（kept_form_value）
+        unit_system:
+          body.unit_system_source === "TEMPLATE" && tpl.unit_system
+            ? `applied:${tpl.unit_system}`
+            : "kept_form_value",
+      },
+    });
+  }),
+  // ⚠️ **项目状态**（P10-K · W-2d）—— 向导第 4 步「确认」调它。
+  http.patch("/api/v1/projects/:project_id/status", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json()) as { status?: string };
+    if (body?.status !== "ACTIVE" && body?.status !== "DRAFT") {
+      return HttpResponse.json(
+        { code: "VALIDATION_ERROR", message: "status 只能是 DRAFT / ACTIVE" },
+        { status: 422 },
+      );
+    }
+    return HttpResponse.json({
+      ...seedProjects[0],
+      project_id: MOCK_PROJECT_ID,
+      status: body.status,
+    });
+  }),
+  // ⚠️ **单位制**（P10-K · W-2b）—— BEDD 页的「改项目默认」入口。
+  http.patch("/api/v1/projects/:project_id/unit-system", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json()) as { unit_system?: string };
+    if (body?.unit_system !== "SI" && body?.unit_system !== "US") {
+      return HttpResponse.json(
+        { code: "VALIDATION_ERROR", message: "unit_system 只能是 SI / US" },
+        { status: 422 },
+      );
+    }
+    return HttpResponse.json({ ...seedProjects[0], unit_system: body.unit_system });
+  }),
+
+  // === 项目模板（P10-K · W-3）===
+  // ⚠️ **契约端点**（`GET /project-templates` 在 OpenAPI 里）⇒ ⇒ ⇒ 形状照抄契约
+  // ⇒ ⇒ ⇒ **不含** `default_config_json`（那是「应用模板」时才读的东西）。
+  http.get("/api/v1/project-templates", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json(seedProjectTemplates);
+  }),
+
+  // === 表单节点契约（uiSchema）===
+  // ⚠️ **契约端点**（`GET /meta/ui-schema/{resource}` 在 OpenAPI 里）
+  // ⇒ ⇒ 至少要服务 BEDD（BEDD 页的分组 Tab 由它驱动）。
+  // ⚠️ **未知 resource ⇒ 404**（与真后端同形：`UNKNOWN_UI_SCHEMA_RESOURCE`）。
+  http.get("/api/v1/meta/ui-schema/:resource", ({ request, params }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    if (params.resource !== "bedd") {
+      return HttpResponse.json(
+        { code: "UNKNOWN_UI_SCHEMA_RESOURCE", message: `未知资源：${params.resource}` },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json(seedBeddUiSchema);
+  }),
+
+  http.get("/api/v1/meta/enums", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER", message: "..." }, { status: 401 });
+    return HttpResponse.json(metaSeed.enums);
+  }),
+
+  http.get("/api/v1/meta/state-machine", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json(metaSeed.stateMachine);
+  }),
+
+  http.get("/api/v1/meta/permissions", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json(metaSeed.permissions);
+  }),
+
+  http.get("/api/v1/meta/permissions.csv", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const lines = ["role,resource,action,permission_code,frontend_behavior"];
+    for (const p of metaSeed.permissions) {
+      lines.push([p.role, p.resource, p.action, p.permission_code, p.frontend_behavior].join(","));
+    }
+    return new HttpResponse(lines.join("\n") + "\n", {
+      headers: {
+        "Content-Type": "text/csv",
+        "Content-Disposition": "attachment; filename=permissions.csv",
+      },
+    });
+  }),
+
+  http.get("/api/v1/meta/error-codes", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json(metaSeed.errorCodes);
+  }),
+];

@@ -39,7 +39,7 @@
  */
 import { http, HttpResponse } from 'msw';
 
-import { isAuthed } from './handlers';
+import { isAuthed } from './fixtures';
 import { newMockUuid } from './seed/ids';
 import {
   seedCostEstResults,
