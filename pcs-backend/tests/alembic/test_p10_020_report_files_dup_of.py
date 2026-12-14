@@ -127,9 +127,17 @@ from sqlalchemy.ext.asyncio import create_async_engine
 async def before():
     engine = create_async_engine(os.environ["DATABASE_URL"])
     async with engine.connect() as conn:
+        # ⚠️⚠️ **必须按 `current_schema()` 限定** —— `information_schema`
+        #    **不受 search_path 约束** ⇒ ⇒ ⇒ 不限定就会把 `public`（= `pcs_pgtest`
+        #    的 public schema · compose 的 migrate 服务把它升到 head ⇒ ⇒ ⇒
+        #    **它有 dup_of**）的列也算进来 ⇒ ⇒ ⇒ 断言「p10_019 上就有了 dup_of」
+        #    ⇒ ⇒ ⇒ **误报**（2026-12-14 实测踩过：PG 车道红，根因在此）。
+        #    ⇒ ⇒ ⇒ 同仓 `p9_013` / `p9_014` 的引擎级用例**已经是这么写的**
+        #    ⇒ ⇒ ⇒ 这里照抄它们的口径。
         rows = (await conn.execute(text(
             "SELECT column_name FROM information_schema.columns "
-            "WHERE table_name = 'report_files' AND column_name = 'dup_of'"
+            "WHERE table_schema = current_schema() "
+            "AND table_name = 'report_files' AND column_name = 'dup_of'"
         ))).all()
         assert not rows, "p10_019 上就有了 dup_of ⇒ 迁移链不对"
     await engine.dispose()
@@ -151,9 +159,12 @@ async def after():
     #    ⇒ ⇒ ⇒ 表现为「PG 车道挂死」（2026-12-14 实测踩过）。
     #    ⇒ ⇒ ⇒ 第一段**提交之后**再开第二段做「重复指针值」的反例。
     async with engine.begin() as conn:
+        # ⚠️ **同样要限定 `current_schema()`** —— 否则 `public` 的那一列也算进来
+        #    ⇒ ⇒ ⇒ `len(cols) == 1` 变成 2 ⇒ ⇒ ⇒ 断言挂。
         cols = (await conn.execute(text(
             "SELECT column_name, data_type, is_nullable FROM information_schema.columns "
-            "WHERE table_name = 'report_files' AND column_name = 'dup_of'"
+            "WHERE table_schema = current_schema() "
+            "AND table_name = 'report_files' AND column_name = 'dup_of'"
         ))).all()
         assert len(cols) == 1, cols
         assert cols[0][1] == "uuid" and cols[0][2] == "YES", cols
