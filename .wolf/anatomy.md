@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-14T14:08:10.974Z
-> Files: 2005 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-14T14:39:33.519Z
+> Files: 2009 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -354,6 +354,10 @@
 ## .superpowers/sdd/2026-12-12-todos-cleanup-plan/
 
 - `progress.md` — SDD ledger — plan: docs/superpowers/plans/2026-12-12-todos-cleanup-plan.md (~662 tok)
+
+## .superpowers/sdd/2026-12-14-ruling-implementation-batch2/
+
+- `progress.md` — SDD ledger — plan: docs/superpowers/plans/2026-12-14-ruling-implementation-batch2.md (~196 tok)
 
 ## .superpowers/sdd/PCS-PLAN-P4-CORE-ENGINE/
 
@@ -884,6 +888,7 @@
 - `2026-12-12-todo-cleanup-batch-a3.md` — 批 A3 —— 三条「例外 / 占位」清零（含未解决 1-6 **全部**本批解决） (~4117 tok)
 - `2026-12-12-todos-cleanup-plan.md` — TODOS 剩余 51 条 · 清理计划（**2 批** · 2026-12-12 经 `/plan-eng-review` 修订） (~6002 tok)
 - `2026-12-14-ruling-implementation-batch1.md` — 计划 · 裁决实施批 A（2026-12-14）—— 三条小口径 + 一条闭条 (~1110 tok)
+- `2026-12-14-ruling-implementation-batch2.md` — 计划 · 裁决实施批 B（2026-12-14）—— 矩阵闸 + 三个计数 + 七条 MINOR (~1123 tok)
 
 ## docs/superpowers/specs/
 
@@ -1873,6 +1878,10 @@
 - `cv_engine.py` — cv_engine IEC 60534-2-1 控制阀 Cv 计算核心（P6-1 Task 8）。 (~6624 tok)
 - `cv_phase_rules.py` — Cv 计算的**按相态必填参数**规则（TODO-274 · 清理计划 §1.4 · D8-A）。 (~582 tok)
 
+## pcs-backend/app/services/deliverable/
+
+- `issue.py` — 交付物**签发面**（签发簇 · TODO-098 拆分）。 (~5805 tok)
+
 ## pcs-backend/app/services/equip_list/
 
 - `persist_service.py` — S1-4b EQUIP_LIST persist service（bulk_sync + update + list helper）。 (~1900 tok)
@@ -2096,6 +2105,7 @@
 - `test_deliverable_actions.py` — `GET /deliverables/{id}/actions` 测试（P9A B4d）。 (~2733 tok)
 - `test_deliverable_customer_approval_proxy.py` — 代录客户批准端点测试（P9A B3 / SPEC P9A-DLV-008 / ADR-0007）。 (~3988 tok)
 - `test_deliverable_issue.py` — 交付物 issue 端点测试（P9A B1 / SPEC P9A-DLV-001·002·003）。 (~6569 tok)
+- `test_deliverable_matrix_scope_gate.py` — 签署矩阵的 `doc_type` / `version_purpose` **不再���死词表**（`TODO-291` #9）。 (~1915 tok)
 - `test_deliverable_sign_concurrency_pg.py` — `sign_step` 并发的**真行锁**验证（PG 车道 · TODO-093）。 (~2984 tok)
 - `test_deliverable_sign_status_vocabulary.py` — 交付物 `sign_status` 的**词表必须在契约产物里** —— P9B-2F（评审 #6）。 (~674 tok)
 - `test_deliverable_sign_step.py` — 交付物 sign-step 端点测试（P9A B2 / SPEC P9A-DLV-007）。 (~4590 tok)
