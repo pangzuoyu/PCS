@@ -314,9 +314,80 @@ _UI_BEHAVIORS = {
 }
 
 
+def _const_str(node: ast.expr | None) -> str:
+    """取字面量字符串（非字面量 ⇒ 空串）。
+
+    词表是**全仓派生**的 ⇒ ⇒ ⇒ 只有**字面量**能进表（别名 / 工厂函数产出的码
+    静默漏注册 ⇒ 前端拿不到 `ui_behavior` ⇒ 只能显示「服务器错误」）。
+    """
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    return ""
+
+
+def _const_int(node: ast.expr | None) -> int | None:
+    """取字面量整数（非字面量 ⇒ `None`）。"""
+    if isinstance(node, ast.Constant) and isinstance(node.value, int):
+        return node.value
+    return None
+
+
+def _kwarg(call: ast.Call, name: str) -> ast.expr | None:
+    """取 `Call` 的关键字实参节点。"""
+    for k in call.keywords:
+        if k.arg == name:
+            return k.value
+    return None
+
+
+def _error_response_call(node: ast.expr) -> ast.Call | None:
+    """从 `content=` 的表达式里找出 `ErrorResponse(...)` 调用。
+
+    形状有两种（全局 handler 都用第二种）：
+    - `content=ErrorResponse(code="X", ...)`;
+    - `content=ErrorResponse(code="X", ...).model_dump()`。
+    """
+    if isinstance(node, ast.Call):
+        if isinstance(node.func, ast.Name) and node.func.id == "ErrorResponse":
+            return node
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "model_dump":
+            inner = node.func.value
+            if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Name):
+                if inner.func.id == "ErrorResponse":
+                    return inner
+    return None
+
+
 def _scan_error_codes() -> list[dict[str, Any]]:
-    """AST 扫 app/ 全仓 raise PcsError(...) 实例。"""
+    """AST 扫 app/ 全仓的**错误码**（三类来源 · 全部**派生**）。
+
+    | 来源 | 产出 | 为什么 |
+    |---|---|---|
+    | `raise PcsError(code="X", …)` | `X` | 业务域码（**主**来源）|
+    | `raise HTTPException(status_code=N)` | `HTTP_<N>` | 全局 HTTP handler 的信封码 |
+    | `JSONResponse(status_code=N, content=ErrorResponse(code="X"))` | `X` | 全局 handler 的信封码 |
+
+    ⚠️ 后两类此前**扫不到** ⇒ ⇒ ⇒ `HTTP_403` / `VALIDATION_ERROR` /
+    `INTERNAL_ERROR` **不在词表里** ⇒ ⇒ ⇒ 前端按 `/meta/error-codes` 分流时
+    **无分支可走** ⇒ ⇒ ⇒ 403 与 500 在前端长得一样（TODO-291 #10）。
+
+    ⇒ 全部**从源码派生**（不手工名单）⇒ ⇒ ⇒ 改了 handler ⇒ 词表自动跟着走。
+    """
     codes: dict[str, dict[str, Any]] = {}
+
+    def _put(code: str, status: int, msg: str) -> None:
+        """登记一个码（同码多处 ⇒ **保留最长的消息**）。"""
+        if code in codes:
+            if msg and len(msg) > len(codes[code]["message"]):
+                codes[code]["message"] = msg
+            return
+        codes[code] = {
+            "code": code,
+            "http": status,
+            "message": msg,
+            "ui_behavior": _UI_BEHAVIORS.get(status, "block_toast"),
+        }
+
     for fn in glob.glob("app/**/*.py", recursive=True):
         if "test_" in fn or "/migrations/" in fn:
             continue
@@ -326,40 +397,45 @@ def _scan_error_codes() -> list[dict[str, Any]]:
             except SyntaxError:
                 continue
         for node in ast.walk(tree):
-            if not isinstance(node, ast.Raise):
-                continue
-            exc = node.exc
-            if not isinstance(exc, ast.Call):
-                continue
-            cf = exc.func
-            if not (isinstance(cf, ast.Name) and cf.id == "PcsError"):
-                continue
-            kw = {k.arg: k.value for k in exc.keywords if k.arg}
-            if "code" not in kw or not isinstance(kw["code"], ast.Constant):
-                continue
-            code = kw["code"].value
-            msg_node = kw.get("message", exc.args[0] if exc.args else None)
-            msg: str = ""
-            if isinstance(msg_node, ast.Constant):
-                msg = msg_node.value
-            elif isinstance(msg_node, ast.JoinedStr):
-                parts: list[str] = []
-                for x in msg_node.values:
-                    parts.append(x.value if isinstance(x, ast.Constant) else "...")
-                msg = "".join(parts)
-            status = 400
-            if "status" in kw and isinstance(kw["status"], ast.Constant):
-                status = kw["status"].value
-            if code in codes:
-                if msg and len(msg) > len(codes[code]["message"]):
-                    codes[code]["message"] = msg
-                continue
-            codes[code] = {
-                "code": code,
-                "http": status,
-                "message": msg,
-                "ui_behavior": _UI_BEHAVIORS.get(status, "block_toast"),
-            }
+            # ① raise PcsError(code="X", message=…, status=N)
+            if isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call):
+                exc = node.exc
+                if isinstance(exc.func, ast.Name) and exc.func.id == "PcsError":
+                    code = _const_str(_kwarg(exc, "code"))
+                    if code:
+                        msg_node = _kwarg(exc, "message")
+                        if msg_node is None and exc.args:
+                            msg_node = exc.args[0]
+                        msg = _const_str(msg_node)
+                        if not msg and isinstance(msg_node, ast.JoinedStr):
+                            parts: list[str] = []
+                            for x in msg_node.values:
+                                parts.append(
+                                    x.value if isinstance(x, ast.Constant) else "..."
+                                )
+                            msg = "".join(parts)
+                        status = _const_int(_kwarg(exc, "status"))
+                        _put(code, status if status is not None else 400, msg)
+                    continue
+                # ② raise HTTPException(status_code=N, detail=…) ⇒ HTTP_<N>
+                if isinstance(exc.func, ast.Name) and exc.func.id == "HTTPException":
+                    status = _const_int(_kwarg(exc, "status_code"))
+                    if status is not None:
+                        _put(f"HTTP_{status}", status, _const_str(_kwarg(exc, "detail")))
+                    continue
+            # ③ JSONResponse(status_code=N, content=ErrorResponse(code="X"))
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                if node.func.id != "JSONResponse":
+                    continue
+                status = _const_int(_kwarg(node, "status_code"))
+                if status is None:
+                    continue
+                err_call = _error_response_call(_kwarg(node, "content"))
+                if err_call is None:
+                    continue
+                code = _const_str(_kwarg(err_call, "code"))
+                if code:
+                    _put(code, status, _const_str(_kwarg(err_call, "message")))
     return sorted(codes.values(), key=lambda e: e["code"])
 
 

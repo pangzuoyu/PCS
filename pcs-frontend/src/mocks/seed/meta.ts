@@ -157,6 +157,11 @@ export const metaSeed: {
     { code: "INVALID_CREDENTIALS", http: 401, message: "凭据无效", ui_behavior: "inline_form_error" },
     { code: "MOCK_DISABLED", http: 403, message: "mock auth is disabled in production", ui_behavior: "disable_with_tooltip" },
     { code: "SIM_STREAM_ROLE_FORBIDDEN", http: 403, message: "角色 ... 无权执行 ...", ui_behavior: "disable_with_tooltip" },
+    // 域码：require_roles 抛的 403（后端 TODO-291 #10）⇒ 前端可按 code 分流
+    { code: "ROLE_FORBIDDEN", http: 403, message: "需要角色 ...", ui_behavior: "disable_with_tooltip" },
+    // 全局 handler 的信封码（后端词表**派生**出来的 ⇒ 前端也得认）
+    { code: "HTTP_403", http: 403, message: "需要角色 ...", ui_behavior: "disable_with_tooltip" },
+    { code: "VALIDATION_ERROR", http: 422, message: "request validation failed", ui_behavior: "inline_field_error" },
     { code: "RECORD_NOT_FOUND", http: 404, message: "记录 ... 不存在", ui_behavior: "block_toast" },
     { code: "PIPE_CLASS_NOT_FOUND", http: 404, message: "公司级等级 ... 不存在", ui_behavior: "block_toast" },
     { code: "STREAM_UNRELIABLE_BLOCKED", http: 422, message: "输入物流含不可靠流，拒绝下游计算", ui_behavior: "block_toast_with_trace" },
