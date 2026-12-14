@@ -10167,6 +10167,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-14T06:20:00+08:00"
+    },
+    {
+      "id": "bug-2380",
+      "timestamp": "2026-12-14T11:40:00+08:00",
+      "error_message": "PG 车道挂死（墙钟超时 600s）⇒ ⇒ ⇒ 不可判定 ⇒ ⇒ ⇒ 判红 —— `bash scripts/pytest_pg.sh` 只打出 `...` 就没有下文",
+      "file": "pcs-backend/tests/alembic/test_p10_020_report_files_dup_of.py",
+      "root_cause": "引擎级用例里「重复指针值必须被 UNIQUE 拦下」那段 INSERT 跑在**外层 `engine.begin()` 事务还没提交**时 ⇒ ⇒ ⇒ 内层事务插同一个唯一值 ⇒ ⇒ ⇒ **等外层提交** ⇒ ⇒ ⇒ 外层又在等内层结束 ⇒ ⇒ ⇒ **自死锁** ⇒ ⇒ ⇒ 表现为「车道挂死」而不是报错（连断言都到不了）。",
+      "fix": "✅ **已修**（2026-12-14 · 批 2 修复轮）⇒ ⇒ ⇒ 改成**分段事务**：第一段（成品 + 两个指针行）**提交之后**，再开第二段做「重复指针值」的反例 ⇒ ⇒ ⇒ 语义不变（UNIQUE 违例照样报），不再自锁。\n\n**遗留**：被墙钟杀掉的进程**没走 `finally`** ⇒ 隔离 schema `iso_p10_020_*` 留在 `pcs_pgtest` 里 ⇒ ⇒ ⇒ 已手动 `DROP SCHEMA ... CASCADE` 清掉。",
+      "fix_commit": "ae91e316",
+      "tags": [
+        "tests",
+        "postgres",
+        "deadlock",
+        "transaction"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-14T11:40:00+08:00"
     }
   ]
 }
