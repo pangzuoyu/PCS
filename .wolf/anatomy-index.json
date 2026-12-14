@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-14T13:30:06.622Z",
-    "fileCount": 2004,
+    "lastScanned": "2026-12-14T14:08:10.974Z",
+    "fileCount": 2005,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "85063cc652afe1644f93d6fc1cca2d89825c86b68216bd24475081fd560dc58d",
-    "storeUpdatedAt": "2026-12-14T13:30:06.637Z",
-    "rootHash": "a085430212fdf949"
+    "renderedHash": "3eddd0ca89c4426f3f91cc87637f8b475be6df28d0c6fd8e39c91058f53b93d3",
+    "storeUpdatedAt": "2026-12-14T14:08:10.990Z",
+    "rootHash": "0e0e884572d71ccf"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12354,11 +12354,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 40422,
-      "hash": "ea3345307433e46c",
-      "size": 261524,
-      "mtimeMs": 1797255006564.7808,
-      "updatedAt": "2026-12-14T13:30:06.621Z",
+      "tokens": 40842,
+      "hash": "b092878839b9cb9b",
+      "size": 264223,
+      "mtimeMs": 1797256087471.4504,
+      "updatedAt": "2026-12-14T13:48:07.535Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -75088,6 +75088,15 @@
       "size": 4515,
       "mtimeMs": 1797254864238.9114,
       "updatedAt": "2026-12-14T13:27:44.289Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-14-ruling-batch1.md": {
+      "description": "QA 报告 —— PCS 后端 · 裁决实施批 A（2026-12-14）",
+      "tokens": 1374,
+      "hash": "b99ef65259df4faa",
+      "size": 7954,
+      "mtimeMs": 1797257290922.6091,
+      "updatedAt": "2026-12-14T14:08:10.974Z",
       "source": "hook"
     }
   }

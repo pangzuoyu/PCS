@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-14T13:30:06.622Z
-> Files: 2004 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-14T14:08:10.974Z
+> Files: 2005 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4527 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~40422 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~40842 tok)
 
 ## .claude/rules/
 
@@ -235,6 +235,7 @@
 - `qa-report-pcs-backend-2026-12-12-batch-a5.md` — QA 报告 —— 批 A5（`bug-2363` 闭合 · `CLAUDE.md` 闸门清单的**说法** ⇒ 从脚本源码**派生**） (~2057 tok)
 - `qa-report-pcs-backend-2026-12-12-batch-a6.md` — QA 报告 —— 批 A6（`TODO-221` 闭合 · 镜像 **钉 digest + 构建时装安全更新** · 语义守卫 **v2**） (~1516 tok)
 - `qa-report-pcs-backend-2026-12-13-batch1-todos-cleanup.md` — QA 报告 · 后端 + 前端 · TODOS 清理计划 **批 1**（词表 · 守卫 · 契约） (~1946 tok)
+- `qa-report-pcs-backend-2026-12-14-ruling-batch1.md` — QA 报告 —— PCS 后端 · 裁决实施批 A（2026-12-14） (~1374 tok)
 - `qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md` — QA 报告 · pcs-backend · TODOS 清理计划（批 1 + 批 2）· 2026-12-14 (~2391 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
