@@ -1,5 +1,5 @@
 # PCS 紧凑对照表（ORM 版 · **生成物**）
-> 生成时间：2026-12-10 | 来源：app/models/*.py（**生成物，勿手改**）
+> 生成时间：2026-12-14 | 来源：app/models/*.py（**生成物，勿手改**）
 > 重新生成：`cd pcs-backend && uv run python scripts/gen_compact_orm.py`
 > 表数量：**108**（= ORM metadata 的全部表）
 
@@ -196,7 +196,7 @@
 ### relief_results
   relief_id|CHARPK!, source_equipment_id|CHAR!, relief_scenario|str!, reactor_volume|float, reactor_diameter|float, reactor_height|float, gas_tight_pressure|float, safety_factor|float!, relief_rate_tier_1|float!, relief_rate_tier_2|float!, relief_rate_tier_3|float!, required_relief_area|float, selected_psv_id|CHARFK, standard_profile_code|str, standard_refs_json|jsonb, formula_ref_json|jsonb, pending_review|bool!, migrated_default|bool!, override_reason|text, override_approval_json|jsonb, tag_number|str, sign_status|str!, record_hash|str!, approval_step|int, approval_depth|int!, approval_role|str, approval_chain_snapshot|jsonb, locked_by_deliverable|bool!, change_pending_since|dt, change_resolved_by|str, change_resolved_at|dt, change_abandoned_at|dt, change_abandoned_reason|str, obsoleted_reason|str, obsoleted_by|CHAR, obsoleted_at|dt, obsoleted_via_deliverable_id|CHAR, reversal_requested_at|dt, reversal_requested_by|CHAR, reversal_reason|str, reversal_approved_by|CHAR, reversal_approved_at|dt, stale_resolution_path|str, hash_changed|bool, changed_fields|jsonb, project_id|CHARFK!, workspace_id|CHARFK!, created_by|CHAR, created_at|dt!, updated_at|dt
 ### report_files
-  report_file_id|CHARPK!, task_id|str, project_id|CHAR, content_hash|str!, file_path|str!, file_format|str!, size_bytes|int!, doc_no|str, rev|str, style_version|str, data_version|str, status|str!, error_message|text, heartbeat_at|dt!, has_assumption_page|bool!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: content_hash]
+  report_file_id|CHARPK!, dup_of|CHAR, task_id|str, project_id|CHAR, content_hash|str!, file_path|str!, file_format|str!, size_bytes|int!, doc_no|str, rev|str, style_version|str, data_version|str, status|str!, error_message|text, heartbeat_at|dt!, has_assumption_page|bool!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: content_hash]
 ### report_styles
   style_id|CHARPK!, report_type|str!, project_id|CHARFK, style_json|jsonb!, version|str!, status|str!, created_by|CHAR, created_at|dt!, updated_at|dt  [UNIQUE: report_type+project_id+version]
 ### sim_calculator_results
