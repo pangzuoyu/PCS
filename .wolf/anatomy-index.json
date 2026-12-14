@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-14T14:39:33.519Z",
-    "fileCount": 2009,
+    "lastScanned": "2026-12-14T17:20:02.088Z",
+    "fileCount": 2010,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "a13d0953fb0249c9822efd7a8416e72f42073f15dfccacf199c0f68b61f6d077",
-    "storeUpdatedAt": "2026-12-14T14:39:33.534Z",
-    "rootHash": "1843c1e35b2b567a"
+    "renderedHash": "fa00c9e650d34445926b857646028ad71b9cbc42a53815d7bc66500295cfaeba",
+    "storeUpdatedAt": "2026-12-14T17:20:02.104Z",
+    "rootHash": "73c0152a02f75d12"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -74179,11 +74179,11 @@
     },
     "pcs-frontend/src/pages/sim/ImportWizardPage.tsx": {
       "description": "ImportWizardPage — SIM 物流导入向导（P45-3-1 / Task 28 极简版 · **TODO-243 接上真链路**）。",
-      "tokens": 2514,
-      "hash": "2c9223645abd917f",
-      "size": 10418,
-      "mtimeMs": 1797199829330.4395,
-      "updatedAt": "2026-12-13T22:10:29.391Z",
+      "tokens": 2975,
+      "hash": "6f12028836f19d0f",
+      "size": 12267,
+      "mtimeMs": 1797268802034.8584,
+      "updatedAt": "2026-12-14T17:20:02.088Z",
       "source": "hook",
       "symbols": [
         {
@@ -74211,8 +74211,8 @@
           "name": "ImportWizardPage",
           "kind": "fn",
           "startLine": 86,
-          "endLine": 287,
-          "tokens": 1753
+          "endLine": 318,
+          "tokens": 2206
         }
       ]
     },
@@ -75213,6 +75213,38 @@
           "startLine": 43,
           "endLine": 549,
           "tokens": 5424
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/sim/ImportWizardPage.counts.test.tsx": {
+      "description": "ImportWizardPage 的**导入结果三个计数**（`TODO-296`）。",
+      "tokens": 1172,
+      "hash": "059583ab969ff2f7",
+      "size": 4575,
+      "mtimeMs": 1797259478546.21,
+      "updatedAt": "2026-12-14T14:44:38.605Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "xlsxFile",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 48,
+          "tokens": 51
+        },
+        {
+          "name": "pickFile",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 58,
+          "tokens": 107
+        },
+        {
+          "name": "importAndWait",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 131,
+          "tokens": 680
         }
       ]
     }

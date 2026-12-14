@@ -7041,3 +7041,9 @@
 | 22:39 | Edited pcs-backend/app/services/deliverable/issue.py | added 1 import(s) | ~64 |
 | 22:39 | Edited pcs-backend/app/services/deliverable/issue.py | modified _assert_matrix_scope() | ~622 |
 | 22:39 | Edited pcs-backend/app/services/deliverable/issue.py | expanded (+6 lines) | ~110 |
+| 22:44 | Created pcs-frontend/tests/pages/sim/ImportWizardPage.counts.test.tsx | — | ~1172 |
+| 22:44 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | 5→5 lines | ~69 |
+| 22:45 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | inline fix | ~21 |
+| 22:45 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | setCommittedCount() → setResult() | ~26 |
+| 22:45 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | expanded (+29 lines) | ~496 |
+| 01:20 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | 34→36 lines | ~499 |

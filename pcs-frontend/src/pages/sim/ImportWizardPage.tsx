@@ -20,10 +20,10 @@
  * （中间那步对用户没有可做的事）⇒ ⇒ ⇒ 步骤条会从「上传」跳到「预览」。
  */
 import { useState } from 'react';
-import { Alert, Button, Empty, Space, Steps, Typography, Upload } from 'antd';
+import { Alert, Button, Empty, Space, Steps, Tag, Typography, Upload } from 'antd';
 import { InboxOutlined } from '@ant-design/icons';
 
-import { importApi } from '../../api/imports';
+import { importApi, type StreamImportResult } from '../../api/imports';
 import { errorText } from '../../api/errors';
 import { useProjectScope } from '../../hooks/useProjectScope';
 
@@ -90,7 +90,7 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
   const [summary, setSummary] = useState<PreviewSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [committedCount, setCommittedCount] = useState<number | null>(null);
+  const [result, setResult] = useState<StreamImportResult | null>(null);
 
   /** 上传 ⇒ 预览（stateful）⇒ 落 `sim_imports` ⇒ 拿到 `import_id`。 */
   const handleUpload = async (file: File): Promise<void> => {
@@ -143,7 +143,7 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
     setError(null);
     try {
       const res = await importApi.commitExcel(projectId, importId);
-      setCommittedCount(res.committed_count);
+      setResult(res);
     } catch (e) {
       setError(errorText(e, '导入失败'));
     } finally {
@@ -239,13 +239,44 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
         )}
         {step === 3 && (
           <div data-testid="import-wizard-step-confirm">
-            {committedCount === null ? (
+            {result === null ? (
               <Empty description="确认后导入，失败行将进入冲突队列（ConflictResolver 占位）" />
             ) : (
               <Alert
                 type="success"
                 showIcon
-                message={`导入完成：成功落库 ${committedCount} 条`}
+                message={`导入完成：成功落库 ${result.committed_count} 条`}
+                /* ⚠️ antd v5 的 `Alert` **不渲染 children** ⇒ ⇒ ⇒ 用 `description` */
+                description={
+                  /* ⚠️ **三个计数全显示**（TODO-296 · 裁决 2026-12-14 §6）——
+                    契约里 `committed_count` / `unreliable_count` / `skipped_count`
+                    **一直都有**，此前页面**只显示**第一个 ⇒ ⇒ ⇒ 「有 3 条不可靠」
+                    用户看不到 ⇒ ⇒ ⇒ **零值也显示**（隐藏「跳过 0 条」= 用户
+                    不知道还有这一档）⇒ ⇒ ⇒ **非零高亮**。 */
+                  <Space data-testid="import-result-counts" size="small" wrap>
+                    <Tag
+                      color={result.committed_count > 0 ? 'green' : undefined}
+                      data-testid="import-result-committed"
+                      data-nonzero={result.committed_count > 0 ? 'true' : 'false'}
+                    >
+                      成功落库 {result.committed_count}
+                    </Tag>
+                    <Tag
+                      color={result.unreliable_count > 0 ? 'orange' : undefined}
+                      data-testid="import-result-unreliable"
+                      data-nonzero={result.unreliable_count > 0 ? 'true' : 'false'}
+                    >
+                      不可靠 {result.unreliable_count}
+                    </Tag>
+                    <Tag
+                      color={result.skipped_count > 0 ? 'gold' : undefined}
+                      data-testid="import-result-skipped"
+                      data-nonzero={result.skipped_count > 0 ? 'true' : 'false'}
+                    >
+                      跳过 {result.skipped_count}
+                    </Tag>
+                  </Space>
+                }
               />
             )}
           </div>
