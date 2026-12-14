@@ -575,10 +575,19 @@ async def store_rendered(db: AsyncSession, *, blocks: list, project_id,
             code="REPORT_STORAGE_FAILED", status=500,
         ) from e
 
+    # ⚠️ **渲染后字节**的 sha256（TODO-295）—— 算的是**刚落盘的那份**字节
+    # （`payload` 与 `_write_file` 写的是同一个对象 ⇒ 逐字相同）
+    # ⇒ ⇒ ⇒ 现场校验重算磁盘文件时能对上。
+    #
+    # ⚠️ **与 `content_hash` 是两回事**（canonical 内容摘要）⇒ ⇒ ⇒
+    # 两个语义**不许**塌陷 ⇒ ⇒ ⇒ 这一列**另起**（迁移 `p10_022`）。
+    file_sha256 = hashlib.sha256(payload).hexdigest()
+
     row = await _upsert_report_file(
         db, project_id=project_id, content_hash=digest, relpath=relpath,
         size=len(payload), fmt=output_format,
         has_assumption=bool(assumed_fields),
+        file_sha256=file_sha256,
         report_file_id=new_file_id)
 
     try:
@@ -659,7 +668,9 @@ def _build_qr_payload_for(*, report_file_id: uuid.UUID, title: str, ctx: dict,
         report_file_id=report_file_id, secret=secret)
 
 
-async def _upsert_report_file(db: AsyncSession, **kw) -> ReportFile:
+async def _upsert_report_file(
+    db: AsyncSession, *, file_sha256: str | None = None, **kw
+) -> ReportFile:
     """按 content_hash upsert —— 同内容复用同一行（SPEC §2.5）。
 
     ⚠️ `report_file_id` 由调用方**预先自选**并传进来（2026-10-14），
@@ -667,6 +678,9 @@ async def _upsert_report_file(db: AsyncSession, **kw) -> ReportFile:
     这里新建行时用它，而不是让 ORM 现生成一个 ——
     否则画进 PDF 的二维码签的是 A、登记的是 B，扫出来必然 403。
     命中既有行时忽略它（走的是那一行自己的 id，其自洽）。
+
+    ⚠️ `file_sha256`（渲染后字节的摘要 · TODO-295）**可空** ⇒ ⇒ ⇒
+    缺省 = NULL（=「没登记字节摘要」⇒ 现场校验只能说「无法校验」）。
     """
     existing = (await db.execute(
         select(ReportFile).where(ReportFile.content_hash == kw["content_hash"])
@@ -696,6 +710,8 @@ async def _upsert_report_file(db: AsyncSession, **kw) -> ReportFile:
         by_id.size_bytes = kw["size"]
         by_id.status = "SUCCEEDED"
         by_id.has_assumption_page = kw["has_assumption"]
+        # ⚠️ 字节摘要（TODO-295）—— 占位 PENDING 行**没有**它 ⇒ 这里补上。
+        by_id.file_sha256 = file_sha256
         await db.flush()
         return by_id
 
@@ -705,6 +721,7 @@ async def _upsert_report_file(db: AsyncSession, **kw) -> ReportFile:
         file_path=kw["relpath"], file_format=kw["fmt"],
         size_bytes=kw["size"], status="SUCCEEDED",
         has_assumption_page=kw["has_assumption"],
+        file_sha256=file_sha256,
     )
     # ⚠️ **SAVEPOINT，不是 `db.rollback()`**（2026-10-18 修，评审 #22）。
     #

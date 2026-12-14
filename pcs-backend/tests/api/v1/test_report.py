@@ -220,6 +220,56 @@ async def test_verify_missing_file_is_not_a_pass(client, report_file):
     assert r.json()["match"] is False
 
 
+async def test_verify_reports_untampered_file_as_match_true(client, report_file):
+    """⚠️ **本批之前没有任何一条用例断言过 `match=true`**（TODO-295）。
+
+    ⇒ ⇒ ⇒ 「校验通过」这条路径**从没被走过** ⇒ ⇒ ⇒ 坏掉也没人知道
+    ⇒ ⇒ ⇒ 现在钉住它：**文件原样 ⇒ match=true**。
+
+    ⚠️ 比的是 `file_sha256`（**登记时的字节摘要**）⇒ ⇒ ⇒ 不是 `content_hash`
+    （canonical 内容摘要 ⇒ 与文件字节**永不相等** ⇒ ⇒ ⇒ 恒 false）。
+    """
+    from app.services.report import paths
+
+    p = paths.resolve_path(report_file.file_path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(b"%PDF-test")
+    try:
+        r = await client.get(
+            f"/api/v1/report/verify/{report_file.report_file_id}"
+            f"{_sig(report_file.report_file_id)}")
+        assert r.status_code == 200, r.text
+        assert r.json()["match"] is True
+    finally:
+        p.unlink(missing_ok=True)
+
+
+async def test_verify_legacy_row_without_digest_is_none_not_false(client, legacy_report_file):
+    """⚠️ **存量行**（`file_sha256` 为 NULL）⇒ ⇒ ⇒ `match` 必须是 **None**。
+
+    ⚠️ **不是 false** —— 「没法校验」与「校验失败」是**两句话**：
+    - false ⇒ 现场人员看到「文件被改过」⇒ ⇒ ⇒ 去查是不是被人动过；
+    - None ⇒ 「这份文件是登记之前生成的，系统没有它的字节摘要」⇒ ⇒ ⇒
+      **不能**说它被改过。
+
+    ⚠️ 这正是本批之前 `match` **恒 false** 的病根：那时「没法校验」与
+    「校验失败」被混成同一句话 ⇒ ⇒ ⇒ 现场人员无从判断。
+    """
+    from app.services.report import paths
+
+    p = paths.resolve_path(legacy_report_file.file_path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(b"%PDF-test")
+    try:
+        r = await client.get(
+            f"/api/v1/report/verify/{legacy_report_file.report_file_id}"
+            f"{_sig(legacy_report_file.report_file_id)}")
+        assert r.status_code == 200, r.text
+        assert r.json()["match"] is None
+    finally:
+        p.unlink(missing_ok=True)
+
+
 # --- hash（审计角色，另一个认证端点）----------------------------------------
 
 
@@ -400,7 +450,8 @@ async def _post(client, auth_pc, project_id, fmt="pdf"):
               "record_ids": [], "output_format": fmt}, headers=auth_pc)
 
 
-async def _mk_report_file(db, project_id, *, data_version="a" * 64):
+async def _mk_report_file(db, project_id, *, data_version="a" * 64,
+                          file_sha256=hashlib.sha256(b"%PDF-test").hexdigest()):
     import uuid
 
     from app.models.report import ReportFile
@@ -409,6 +460,10 @@ async def _mk_report_file(db, project_id, *, data_version="a" * 64):
         project_id=project_id, content_hash=uuid.uuid4().hex,
         file_path="fixture.pdf", file_format="pdf", size_bytes=4,
         status="SUCCEEDED", data_version=data_version,
+        # ⚠️ **登记时写入的字节摘要**（TODO-295）—— `verify` 拿它与磁盘上的
+        # 文件重算的 sha256 比 ⇒ ⇒ ⇒ 「文件被动过」才**看得出来**。
+        # ⚠️ 它与 `content_hash`（canonical 内容摘要）**不是一回事**。
+        file_sha256=file_sha256,
     )
     db.add(row)
     await db.flush()
@@ -419,6 +474,12 @@ async def _mk_report_file(db, project_id, *, data_version="a" * 64):
 async def report_file(db, project_id):
     """一条已完成的 report_files 行（SUCCEEDED + data_version 供比对）。"""
     return await _mk_report_file(db, project_id)
+
+
+@pytest.fixture
+async def legacy_report_file(db, project_id):
+    """**存量行**（`file_sha256` 为 NULL）—— 本批之前登记的文件都没有它。"""
+    return await _mk_report_file(db, project_id, file_sha256=None)
 
 
 @pytest.fixture

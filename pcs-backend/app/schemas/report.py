@@ -71,9 +71,20 @@ class ReportVerifyResponse(BaseModel):
 
     字段集合被 `test_verify_endpoint_returns_verdict_only` 用 `set(body) ==` 钉死，
     加字段就要同步想清楚「现场人员看到这个字段有什么用」——没有就别加。
+
+    ⚠️ `match` 是**三态**（TODO-295）：
+
+    | 值 | 含义 |
+    |---|---|
+    | `true` | 文件原样 |
+    | `false` | 文件被改过 / 不在 / 读不出来 |
+    | `null` | **无法校验**（存量行没有登记字节摘要）|
+
+    ⚠️ `null` **不是** `false` —— 「没法校验」与「校验失败」对现场人员是
+    **两句话**（前者不该被当成「文件被人动过」）。
     """
 
-    match: bool
+    match: bool | None
     doc_no: str | None = None
     rev: str | None = None
     generated_at: datetime | None = None

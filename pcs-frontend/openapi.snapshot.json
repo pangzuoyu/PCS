@@ -42270,7 +42270,14 @@
       "ReportVerifyResponse": {
         "properties": {
           "match": {
-            "type": "boolean",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Match"
           },
           "doc_no": {
@@ -42313,7 +42320,7 @@
           "match"
         ],
         "title": "ReportVerifyResponse",
-        "description": "校验结论。**不含任何哈希**（用户 2026-10-08 裁决）。\n\n字段集合被 `test_verify_endpoint_returns_verdict_only` 用 `set(body) ==` 钉死，\n加字段就要同步想清楚「现场人员看到这个字段有什么用」——没有就别加。"
+        "description": "校验结论。**不含任何哈希**（用户 2026-10-08 裁决）。\n\n字段集合被 `test_verify_endpoint_returns_verdict_only` 用 `set(body) ==` 钉死，\n加字段就要同步想清楚「现场人员看到这个字段有什么用」——没有就别加。\n\n⚠️ `match` 是**三态**（TODO-295）：\n\n| 值 | 含义 |\n|---|---|\n| `true` | 文件原样 |\n| `false` | 文件被改过 / 不在 / 读不出来 |\n| `null` | **无法校验**（存量行没有登记字节摘要）|\n\n⚠️ `null` **不是** `false` —— 「没法校验」与「校验失败」对现场人员是\n**两句话**（前者不该被当成「文件被人动过」）。"
       },
       "RequestReversalRequest": {
         "properties": {
