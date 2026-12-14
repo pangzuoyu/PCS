@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-14T03:55:18.994Z",
-    "fileCount": 1993,
+    "lastScanned": "2026-12-14T05:00:23.898Z",
+    "fileCount": 1994,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "c1ecfbe853df46025c776463b99d0821558f73b91905b6c73aa3cb294654304c",
-    "storeUpdatedAt": "2026-12-14T03:55:19.009Z",
-    "rootHash": "631fd3c7b019fc0e"
+    "renderedHash": "c126ca2f3a8564ec5ab384637387fd5f0f1bf8dd75c94c03d5f974dcb67abfa8",
+    "storeUpdatedAt": "2026-12-14T05:00:23.913Z",
+    "rootHash": "c6c8808a0cc29f61"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12354,11 +12354,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 39791,
-      "hash": "d47a7aa982227d1c",
-      "size": 257730,
-      "mtimeMs": 1797200061344.7444,
-      "updatedAt": "2026-12-13T22:14:21.400Z",
+      "tokens": 40171,
+      "hash": "062cc08bc499b750",
+      "size": 260326,
+      "mtimeMs": 1797224423839.6545,
+      "updatedAt": "2026-12-14T05:00:23.898Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -74399,12 +74399,12 @@
       "source": "hook"
     },
     "docs/ce-decisions/2026-12-13-c4-decision-sheet.md": {
-      "description": "C4 裁决单（2026-12-13）—— **只提问 · 不代填 · 不产代码**",
-      "tokens": 4006,
-      "hash": "c9b5c30234626e83",
-      "size": 25506,
-      "mtimeMs": 1797165140655.6377,
-      "updatedAt": "2026-12-13T12:32:20.726Z",
+      "description": "C4 裁决单（2026-12-13）—— **只提问 · 不代填 · 不产代码**（✅ **已裁决 · 2026-12-14**）",
+      "tokens": 5718,
+      "hash": "1cd443357c1571a5",
+      "size": 37703,
+      "mtimeMs": 1797224350473.9448,
+      "updatedAt": "2026-12-14T04:59:10.530Z",
       "source": "hook"
     },
     "pcs-backend/tests/test_pyproject_optional_deps.py": {
@@ -74599,6 +74599,15 @@
       "size": 4809,
       "mtimeMs": 1797218233175.4558,
       "updatedAt": "2026-12-14T03:17:13.228Z",
+      "source": "hook"
+    },
+    "docs/ce-decisions/2026-12-14-open-item-rulings.md": {
+      "description": "裁决记录 · 清理计划收尾后的**开条目**口径裁决（2026-12-14）",
+      "tokens": 1067,
+      "hash": "55d9a40e092b1b33",
+      "size": 8380,
+      "mtimeMs": 1797224315715.3142,
+      "updatedAt": "2026-12-14T04:58:35.767Z",
       "source": "hook"
     }
   }
