@@ -6999,3 +6999,11 @@
 | 18:46 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | added nullish coalescing | ~662 |
 | 18:49 | Edited TODOS.md | inline fix | ~41 |
 | 18:50 | Edited TODOS.md | expanded (+8 lines) | ~172 |
+| 20:44 | Edited pcs-backend/tests/alembic/test_p10_020_report_files_dup_of.py | expanded (+8 lines) | ~207 |
+| 20:44 | Edited pcs-backend/tests/alembic/test_p10_020_report_files_dup_of.py | 5→8 lines | ~123 |
+| 21:14 | Edited pcs-backend/tests/api/v1/test_equip_list_access.py | modified test_bulk_sync_failed_order_follows_the_request_order() | ~589 |
+| 21:15 | Edited pcs-backend/app/api/v1/equip_list.py | expanded (+16 lines) | ~410 |
+| 21:15 | Edited pcs-backend/tests/api/v1/test_equip_list_access.py | modified test_sync_of_a_missing_source_record_is_404() | ~426 |
+| 21:16 | Edited pcs-backend/app/services/equip_list/persist_service.py | modified source_not_found_message() | ~298 |
+| 21:16 | Edited pcs-backend/app/api/v1/equip_list.py | 3→6 lines | ~46 |
+| 21:16 | Edited pcs-backend/app/api/v1/equip_list.py | added error handling | ~223 |

@@ -29,6 +29,21 @@ from app.services.equip_list.sync_service import sync_from_source
 #: ⇒ ⇒ ⇒ 「无权」与「不存在」在批量层**逐字同形** ⇒ ⇒ ⇒ 枚举不出 id 是否存在。
 SOURCE_RECORD_NOT_FOUND = "SOURCE_RECORD_NOT_FOUND"
 
+#: 「源记录不存在」的**消息前缀**（**唯一**真相源）。
+#:
+#: ⚠️ **单对象端点的 404** 与 **批量层的失败项** ⇒ ⇒ ⇒ 共用这一句
+#: ⇒ ⇒ ⇒ 「不存在」与「跨项目」在两层都**逐字同形**
+#: ⇒ ⇒ ⇒ 枚举不出 id 是否存在（评审 Important · I-1 · 2026-12-14）。
+SOURCE_RECORD_NOT_FOUND_MESSAGE = "Source record not found"
+
+
+def source_not_found_message(source_record_id: Any) -> str:
+    """「源记录不存在」的**逐字文案**（单对象 404 与批量失败项**共用**）。
+
+    ⚠️ **唯一构造点** ⇒ ⇒ ⇒ 两层不会分叉 ⇒ ⇒ ⇒ 文案不携带信息。
+    """
+    return f"{SOURCE_RECORD_NOT_FOUND_MESSAGE}: {source_record_id}"
+
 
 def source_not_found_failed_item(entry: dict) -> dict[str, Any]:
     """「源记录不存在」的失败项（**唯一**构造点）。
@@ -37,13 +52,13 @@ def source_not_found_failed_item(entry: dict) -> dict[str, Any]:
     ⇒ ⇒ ⇒ 枚举不出那个 id 是否存在（此前跨项目那项写的是
     「无权同步项目 {project_id} 的设备」⇒ **直接泄漏 project_id**）。
 
-    ⚠️ 文案与单对象端点的 404（`app/api/v1/equip_list.py::_guard_source_project`）
-    **逐字相同** ⇒ ⇒ ⇒ 全站一条规则。
+    ⚠️ 文案与单对象端点的 404（`app/api/v1/equip_list.py`）**逐字相同**
+    ⇒ ⇒ ⇒ 全站一条规则（**同一个构造点**：`source_not_found_message`）。
     """
     return {
         "entry": entry,
         "error_code": SOURCE_RECORD_NOT_FOUND,
-        "error_message": f"Source record not found: {entry['source_record_id']}",
+        "error_message": source_not_found_message(entry["source_record_id"]),
     }
 
 
