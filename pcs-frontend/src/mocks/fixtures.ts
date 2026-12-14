@@ -468,6 +468,35 @@ export function buildBatchSubmitResponse(
   };
 }
 
+/**
+ * 批量提交校对的 **404 响应体**（人裁 2026-12-14 §5）。
+ *
+ * ⚠️ **404 的体仍是批次结果**（不是错误信封）⇒ ⇒ ⇒ 形状与 207 **同款**
+ *    ⇒ ⇒ ⇒ 契约里 404 登记的 model 就是 `StreamBatchSubmitResponse`。
+ *
+ * ⚠️ **为什么单独抽一个构造器**（TODO-298 · M-6）：404 分支此前在
+ *    `src/mocks/domains/streams.ts` 里**内联** ⇒ ⇒ ⇒ 测试只能**手搓**一份
+ *    去比对 ⇒ ⇒ ⇒ 两份会悄悄分叉 ⇒ ⇒ ⇒ 现在 handler 与测试**共用**这一个。
+ */
+export function buildBatchSubmitNotFoundResponse(
+  streamIds: string[],
+  missingIds: string[],
+  dryRun = false,
+): StreamBatchSubmitResponse {
+  const res = buildBatchSubmitResponse(streamIds, dryRun);
+  return {
+    ...res,
+    // ⚠️ 「不存在」的条目**不在成功清单里**（与后端逐字同形）。
+    succeeded: res.succeeded.filter((s) => !missingIds.includes(s.stream_id)),
+    failed: missingIds.map((id) => ({
+      status: "failed",
+      stream_id: id,
+      reason: "SIM_STREAM_NOT_FOUND",
+      detail: `物流 ${id} 不存在`,
+    })),
+  };
+}
+
 /** Rev seed — 4 个 Rev 字母覆盖 ISSUED_FOR_DESIGN/REVIEW/CONSTRUCTION/USE */
 export const seedRevisions: (RevVersion & { asset_id: string })[] = [
   // ASSET_FORMULA（Antoine 方程）— 4 Rev

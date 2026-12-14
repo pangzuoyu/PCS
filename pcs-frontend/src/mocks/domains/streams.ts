@@ -8,6 +8,7 @@ import { http, HttpResponse } from "msw";
 import { STATE_POINT_1 } from "../seed/ids";
 import { seedStreams } from "../seed/streams";
 import {
+  buildBatchSubmitNotFoundResponse,
   buildBatchSubmitResponse,
   buildLineageGraph,
   buildReviewLog,
@@ -173,17 +174,10 @@ export const streamHandlers = [
       return HttpResponse.json(res, { status: 207 });
     }
     // ⚠️ 「不存在」的条目 ⇒ 进 `failed`（与后端**逐字同形**）⇒ 整体 404。
+    // ⚠️ 404 体由**共享构造器**产出（TODO-298 · M-6）⇒ ⇒ ⇒ handler 与契约
+    //    校验测试**共用同一份** ⇒ ⇒ ⇒ 不会各造一份而悄悄分叉。
     return HttpResponse.json(
-      {
-        ...res,
-        succeeded: res.succeeded.filter((s) => !missing.includes(s.stream_id)),
-        failed: missing.map((id) => ({
-          status: "failed",
-          stream_id: id,
-          reason: "SIM_STREAM_NOT_FOUND",
-          detail: `物流 ${id} 不存在`,
-        })),
-      },
+      buildBatchSubmitNotFoundResponse(body.stream_ids, missing, body.dry_run === true),
       { status: 404 },
     );
   }),
