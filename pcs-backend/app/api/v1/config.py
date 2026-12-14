@@ -111,13 +111,24 @@ ALLOWED_ROLES: frozenset[str] = frozenset(
 def require_roles(user: _Actor, *allowed_roles: str) -> None:
     """等价于 `app.core.acl.require_role` 装饰器，但不影响 FastAPI 签名。
 
-    失败抛 HTTPException(403) — 与 brief 测试断言一致。
+    失败抛 `PcsError(code="ROLE_FORBIDDEN", status=403)`。
+
+    ⚠️ **为什么不用 `HTTPException(403)`**（TODO-291 #10 · 裁决 2026-12-14）：
+    `HTTPException` ⇒ 全局 handler 渲染成 `{"code": "HTTP_403"}` ⇒ ⇒ ⇒
+    「角色不够」与「路径不存在」在**前端长得一样** ⇒ ⇒ ⇒ 前端按
+    `/meta/error-codes` 分流时**没有域码可走** ⇒ ⇒ ⇒ 改抛**域码** ⇒
+    前端可按 `code` 分流（仍可按 HTTP 状态码判权限 ⇒ **行为兼容**）。
+
+    ⚠️ **消息逐字不变**（`需要角色 [...]`）⇒ ⇒ ⇒ 前端文案与既有断言不动。
+    ⚠️ **RBAC 审计 + per-IP 限流照旧** —— `PcsError` handler 对 401/403
+    走的是**同一段**（`app/api/v1/_exception_handlers.py`）。
     """
     roles: Iterable[str] | None = _user_attr(user, "roles")
     if roles is None or not any(r in allowed_roles for r in roles):
-        raise HTTPException(
-            status_code=403,
-            detail=f"需要角色 {list(allowed_roles)}",
+        raise PcsError(
+            code="ROLE_FORBIDDEN",
+            message=f"需要角色 {list(allowed_roles)}",
+            status=403,
         )
 
 

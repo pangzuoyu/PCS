@@ -32,7 +32,7 @@ AUTH_MATRIX = [
     ("DESIGNER", "submit-approval", 200, None),  # AUTH-E2E-01
     ("CHECKER", "submit-approval", 403, "APPROVAL_SELF_REVIEW_FORBIDDEN"),  # 02 ★
     ("CHECKER", "approval-step", 200, None),  # AUTH-E2E-03（待批角色就是 CHECKER）
-    ("DESIGNER", "approval-step", 403, "HTTP_403"),  # AUTH-E2E-04（粗闸就挡了）
+    ("DESIGNER", "approval-step", 403, "ROLE_FORBIDDEN"),  # AUTH-E2E-04（粗闸就挡了）
     # ⚠️ 矩阵链是 **CHECKER → REVIEWER → APPROVER** ⇒ 第一步的「待批角色」
     # 是 **CHECKER** ⇒ ⇒ **APPROVER / REVIEWER 现在批 = 插队**
     # ⇒ ⇒ 403 `APPROVAL_ROLE_MISMATCH`（不是「角色不够」，是「轮不到你」）
@@ -41,7 +41,7 @@ AUTH_MATRIX = [
     # ★ AUTH-E2E-05b：**轮到你时**你**批得动**（200）
     # ⇒ ⇒ 先由 CHECKER、REVIEWER 各批一步 ⇒ 待批角色才轮到 APPROVER
     ("APPROVER", "approval-step-late", 200, None),
-    ("DESIGNER", "audit-logs", 403, "HTTP_403"),  # AUTH-E2E-08
+    ("DESIGNER", "audit-logs", 403, "ROLE_FORBIDDEN"),  # AUTH-E2E-08
     ("SYSTEM_ADMIN", "audit-logs", 200, None),  # AUTH-E2E-07
 ]
 
