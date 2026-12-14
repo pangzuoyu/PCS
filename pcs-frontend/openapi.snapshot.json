@@ -9500,7 +9500,14 @@
             "description": "角色无权（需 DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN）"
           },
           "404": {
-            "description": "批次里有「不存在 / 跨项目」的条目 —— 与单对象端点**同口径**（响应体仍是批次结果：succeeded / failed 两张清单）"
+            "description": "批次里有「不存在 / 跨项目」的条目 —— 与单对象端点**同口径**（响应体仍是批次结果：succeeded / failed 两张清单）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamBatchSubmitResponse"
+                }
+              }
+            }
           },
           "422": {
             "description": "超过批次上限 —— SIM_STREAM_BATCH_LIMIT_EXCEEDED",
@@ -10134,7 +10141,14 @@
             }
           },
           "404": {
-            "description": "批次里有「源记录不存在 / 跨项目」的条目 —— 与单对象端点**同口径**（响应体仍是批量结果：succeeded / failed 两张清单）"
+            "description": "批次里有「源记录不存在 / 跨项目」的条目 —— 与单对象端点**同口径**（响应体仍是批量结果：succeeded / failed 两张清单）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipListBulkSyncResponse"
+                }
+              }
+            }
           },
           "422": {
             "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",

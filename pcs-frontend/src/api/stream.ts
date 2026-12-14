@@ -184,7 +184,21 @@ export const streamApi = {
         // ⚠️ 404 **也可能**是错误信封（不是批次结果）⇒ ⇒ ⇒ 形状不对就抛
         //    （否则调用方会在 `res.failed.map` 上炸出看不懂的 TypeError）。
         if (!Array.isArray(data?.succeeded) || !Array.isArray(data?.failed)) {
-          throw new Error('批量提交校对失败：响应不是批次结果');
+          // ⚠️⚠️ **带上信封**（TODO-298 · M-2）：此前抛**裸 Error** ⇒ 页面
+          //    渲染成「HTTP_500：批量提交校对失败」⇒ ⇒ ⇒ **后端真码 / 真文案
+          //    被丢掉**（用户看到的是前端自造的假码）⇒ ⇒ ⇒ 这里把
+          //    `response.data` 挂上 ⇒ 页面照常 `describePcsError` ⇒ 显示原文。
+          const raw = (data ?? {}) as unknown as Record<string, unknown>;
+          const code = typeof raw.code === 'string' ? raw.code : `HTTP_${r.status}`;
+          const message =
+            typeof raw.message === 'string'
+              ? raw.message
+              : '批量提交校对失败：响应不是批次结果';
+          const err = new Error(message) as Error & {
+            response: { status: number; data: { code: string; message: string } };
+          };
+          err.response = { status: r.status, data: { code, message } };
+          throw err;
         }
         return data;
       }),

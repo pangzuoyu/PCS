@@ -29679,7 +29679,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StreamBatchSubmitResponse"];
+                };
             };
             /** @description 超过批次上限 —— SIM_STREAM_BATCH_LIMIT_EXCEEDED */
             422: {
@@ -29940,7 +29942,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EquipListBulkSyncResponse"];
+                };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
             422: {

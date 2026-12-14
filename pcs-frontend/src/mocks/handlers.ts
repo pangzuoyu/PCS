@@ -88,6 +88,7 @@ export const contractHandlers = [...handlers, ...signatureMatrixHandlers, ...cha
 // ⚠️ 这些符号原先在 `handlers.ts` 里定义并被 10 个测试文件 import ⇒
 //   拆分后仍从 `handlers.ts` 取（否则调用方全要改）。
 export {
+  buildBatchSubmitNotFoundResponse,
   buildBatchSubmitResponse,
   buildCoolTowerResult,
   buildLineageGraph,
