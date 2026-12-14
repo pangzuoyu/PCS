@@ -159,12 +159,32 @@ export const streamHandlers = [
   }),
   // === 批量提交校对（P9B-3b · 207 Multi-Status）===
   // ⚠️ 路径是**两段** ⇒ 不会与 `/streams/:stream_id/submit`（三段）抢路由。
+  // ⚠️⚠️ **404 也是契约的一部分**（人裁 2026-12-14 §5）：批次里有
+  //    「**不存在 / 跨项目**」的条目 ⇒ 后端把**整体状态码**改成 **404**
+  //    （与单对象端点同口径）⇒ ⇒ ⇒ 响应体**仍是批次结果**
+  //    ⇒ ⇒ ⇒ mock 必须照抄（否则 dev 里看不出这条路径）。
   http.post("/api/v1/streams/batch-submit", async ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
     const body = (await request.json()) as { stream_ids: string[]; dry_run?: boolean };
+    const known = new Set(seedStreams.map((s) => s.stream_id));
+    const missing = body.stream_ids.filter((id) => !known.has(id));
+    const res = buildBatchSubmitResponse(body.stream_ids, body.dry_run === true);
+    if (missing.length === 0) {
+      return HttpResponse.json(res, { status: 207 });
+    }
+    // ⚠️ 「不存在」的条目 ⇒ 进 `failed`（与后端**逐字同形**）⇒ 整体 404。
     return HttpResponse.json(
-      buildBatchSubmitResponse(body.stream_ids, body.dry_run === true),
-      { status: 207 },
+      {
+        ...res,
+        succeeded: res.succeeded.filter((s) => !missing.includes(s.stream_id)),
+        failed: missing.map((id) => ({
+          status: "failed",
+          stream_id: id,
+          reason: "SIM_STREAM_NOT_FOUND",
+          detail: `物流 ${id} 不存在`,
+        })),
+      },
+      { status: 404 },
     );
   }),
   http.get("/api/v1/streams/:stream_id", ({ request, params }) => {

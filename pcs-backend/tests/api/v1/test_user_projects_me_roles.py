@@ -76,7 +76,8 @@ async def test_batch_submit_accepts_process_controller(client):
         headers=_headers("PROCESS_CONTROLLER"),
     )
     assert r.status_code != 403, f"合法角色被角色闸挡下：{r.text}"
-    assert r.status_code == 207, r.text
+    # ⚠️ 随机 uuid ⇒ 「不存在」⇒ 整体 **404**（人裁 2026-12-14 §5 · 口径归一）
+    assert r.status_code == 404, r.text
 
 
 async def test_batch_submit_rejects_a_role_outside_the_whitelist(client):

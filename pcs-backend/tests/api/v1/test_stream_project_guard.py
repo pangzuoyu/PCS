@@ -490,7 +490,11 @@ async def test_batch_submit_skips_cross_project_stream_as_not_found(
     strict_client, make_stream, two_projects, designer_headers
 ):
     """跨项目的那条 ⇒ 报告为失败，且理由与「不存在」**逐字相同**；
-    自己项目的那条 ⇒ **照常成功**（D2 部分成功语义不受守卫影响）。"""
+    自己项目的那条 ⇒ **照常成功**（D2 部分成功语义不受守卫影响）。
+
+    ⚠️ **整体状态码 = 404**（人裁 2026-12-14 §5）—— 批量层与单对象层
+    **口径归一** ⇒ 「不存在 = 无权」这条规则覆盖全站。
+    """
     project_a, project_b = two_projects
     own = await make_stream(project_a)
     foreign = await make_stream(project_b)
@@ -500,7 +504,7 @@ async def test_batch_submit_skips_cross_project_stream_as_not_found(
         json={"stream_ids": [str(own.stream_id), str(foreign.stream_id)]},
         headers=designer_headers,
     )
-    assert r.status_code == 207, r.text
+    assert r.status_code == 404, r.text
     body = r.json()
 
     assert [s["stream_id"] for s in body["succeeded"]] == [str(own.stream_id)]
@@ -513,7 +517,8 @@ async def test_batch_submit_skips_cross_project_stream_as_not_found(
 async def test_batch_submit_of_only_foreign_stream_looks_identical_to_missing(
     strict_client, make_stream, two_projects, designer_headers
 ):
-    """⚠️ **同形**：跨项目条目与「不存在」条目 ⇒ **逐字相同**的失败项。
+    """⚠️ **同形**：跨项目条目与「不存在」条目 ⇒ **逐字相同**的失败项
+    **和相同的状态码**。
 
     两次请求用**同一个 uuid**（第一次：不存在；第二次：存在但在别的项目）
     ⇒ 攻击者看到的失败项必须一模一样 ⇒ 无法判断那个 UUID 是否存在。
@@ -536,12 +541,39 @@ async def test_batch_submit_of_only_foreign_stream_looks_identical_to_missing(
         headers=designer_headers,
     )
 
-    assert r_missing.status_code == r_forbidden.status_code == 207
+    assert r_missing.status_code == r_forbidden.status_code == 404
     failed_missing = r_missing.json()["failed"]
     failed_forbidden = r_forbidden.json()["failed"]
     assert len(failed_missing) == len(failed_forbidden) == 1
     assert failed_missing[0]["reason"] == failed_forbidden[0]["reason"]
     assert failed_missing[0]["detail"] == failed_forbidden[0]["detail"]
+
+
+async def test_batch_not_found_answers_the_same_as_the_single_object_endpoint(
+    strict_client, make_stream, two_projects, designer_headers
+):
+    """⚠️ **口径归一**（人裁 2026-12-14 §5）：**同一个 id**，
+    批量端点与单对象端点 ⇒ **同状态码 + 同码**。
+
+    ⇒ ⇒ ⇒ 全站一条规则（「不存在 = 无权 = 404」）⇒ 枚举不出 UUID。
+    """
+    _project_a, project_b = two_projects
+    foreign = await make_stream(project_b)
+
+    r_batch = await strict_client.post(
+        "/api/v1/streams/batch-submit",
+        json={"stream_ids": [str(foreign.stream_id)]},
+        headers=designer_headers,
+    )
+    r_single = await strict_client.get(
+        f"/api/v1/streams/{foreign.stream_id}", headers=designer_headers
+    )
+
+    assert r_batch.status_code == r_single.status_code == 404, (
+        f"批量 {r_batch.status_code} vs 单对象 {r_single.status_code}"
+    )
+    assert r_batch.json()["failed"][0]["reason"] == "SIM_STREAM_NOT_FOUND"
+    assert r_single.json()["code"] == "SIM_STREAM_NOT_FOUND"
 
 
 # ---------------------------------------------------------------------------

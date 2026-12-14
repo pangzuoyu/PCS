@@ -188,13 +188,17 @@ async def test_equipment_list_requires_authentication(strict_client, db_session)
 # ---------------------------------------------------------------------------
 
 
-async def _mk_checked_pump(db_session, project_id, workspace_id, tag="P-1001"):
-    """造一条 **CHECKED** 的泵结果（= sync 的源记录）。"""
+async def _mk_checked_pump(db_session, project_id, workspace_id, tag="P-1001", pump_id=None):
+    """造一条 **CHECKED** 的泵结果（= sync 的源记录）。
+
+    ⚠️ `pump_id` 可指定 —— 「跨项目 vs 真不存在」的同形断言要用**同一个 id**
+    发两次请求（否则失败项里的 id 不同 ⇒ 文案当然不同 ⇒ 断言无意义）。
+    """
     from app.core.enums import RecordSignStatus9
     from app.models.calc import PumpResult
 
     pump = PumpResult(
-        pump_id=uuid.uuid4(),
+        pump_id=pump_id or uuid.uuid4(),
         project_id=project_id,
         workspace_id=workspace_id,
         tag_number=tag,
@@ -296,14 +300,15 @@ async def test_bulk_sync_skips_records_of_unauthorized_projects(
         },
         headers=_tok(me),
     )
-    assert r.status_code == 200, r.text
+    assert r.status_code == 404, r.text
     body = r.json()
     # ⇒ ⇒ 我有权的那条同步成功
     assert len(body["succeeded"]) == 1
     assert body["succeeded"][0]["item"]["tag_number"] == "P-MINE"
     # ⇒ ⇒ 别人的那条进 failed（**没写**）
     assert len(body["failed"]) == 1
-    assert body["failed"][0]["error_code"] == "PROJECT_ACCESS_DENIED"
+    # ⚠️ 与「源记录不存在」**同一个码**（人裁 2026-12-14 §5 · 口径归一）
+    assert body["failed"][0]["error_code"] == "SOURCE_RECORD_NOT_FOUND"
 
     # ⇒ ⇒ **库里不能有别人项目的那条设备**
     from sqlalchemy import select
@@ -316,3 +321,54 @@ async def test_bulk_sync_skips_records_of_unauthorized_projects(
         )
     ).scalars().all()
     assert not rows, "无权的源记录**不应**被同步成设备行"
+
+
+async def test_bulk_sync_cross_project_failed_item_is_verbatim_identical_to_missing(
+    strict_client, db_session, grant_project
+):
+    """⚠️⚠️ **逐字同形**（人裁 2026-12-14 §5）：跨项目的源记录与「真不存在」
+    的源记录 ⇒ 失败项**逐字相同**（码 + 文案 + 状态码全同）
+    ⇒ ⇒ ⇒ 枚举不出那个 id 是否存在。
+
+    ⚠️ **此前真的有洞**：跨项目那项的 `error_message` 是
+    「无权同步项目 {project_id} 的设备」⇒ ⇒ ⇒ **直接把 project_id 泄漏出去**
+    ⇒ ⇒ ⇒ 而「真不存在」那项是「source record not found: …」
+    ⇒ ⇒ ⇒ 两个码也**可区分** ⇒ ⇒ ⇒ 枚举向量是**开着的**。
+    """
+    me = uuid.uuid4()
+    pid_other, _tag, _eid = await _mk_project_with_equipment(db_session, "OTHER")
+    pid_mine, _tag2, _mine_eid = await _mk_project_with_equipment(db_session, "MINE")
+    await grant_project(me, pid_mine)
+    sid = uuid.uuid4()
+
+    def _body() -> dict:
+        return {
+            "entries": [
+                {
+                    "source_module": "PUMP",
+                    "source_service": "pump_service",
+                    "source_record_id": str(sid),
+                }
+            ]
+        }
+
+    # ① 此刻这条源记录**还不存在**
+    r_missing = await strict_client.post(
+        "/api/v1/equipment-list/bulk-sync", json=_body(), headers=_tok(me)
+    )
+
+    # ② 同一个 id，现在它**存在**但在**别的项目**里
+    await _mk_checked_pump(db_session, pid_other, uuid.uuid4(), tag="P-OTHER", pump_id=sid)
+    r_forbidden = await strict_client.post(
+        "/api/v1/equipment-list/bulk-sync", json=_body(), headers=_tok(me)
+    )
+
+    assert r_missing.status_code == r_forbidden.status_code == 404, (
+        f"跨项目 {r_forbidden.status_code} vs 不存在 {r_missing.status_code}"
+    )
+    f_missing = r_missing.json()["failed"][0]
+    f_forbidden = r_forbidden.json()["failed"][0]
+    assert f_forbidden["error_code"] == f_missing["error_code"] == "SOURCE_RECORD_NOT_FOUND"
+    assert f_forbidden["error_message"] == f_missing["error_message"]
+    # ⚠️ **不泄漏 project_id**（此前泄漏在这里）
+    assert str(pid_other) not in r_forbidden.text
