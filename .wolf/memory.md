@@ -6883,3 +6883,47 @@
 | 21:00 | Edited pcs-backend/tests/api/v1/test_deliverable_issue.py | modified test_renders_doc_no_from_template_segments() | ~441 |
 | 00:36 | Created pcs-backend/tests/test_pyproject_optional_deps.py | — | ~711 |
 | 00:41 | Created docs/PCS-NOTE-镜像漏洞扫描-口径对账-2026-12-14.md | — | ~1217 |
+| 01:00 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | — | ~792 |
+| 05:45 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | 4→7 lines | ~126 |
+| 05:46 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | expanded (+13 lines) | ~182 |
+| 05:47 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | inline fix | ~52 |
+| 05:48 | Created docs/solutions/database-issues/vocab-rename-migration-must-cover-every-column.md | — | ~656 |
+| 05:48 | Created docs/solutions/framework-integration-issues/websocket-subscribe-before-handshake.md | — | ~788 |
+| 05:49 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | 2→2 lines | ~70 |
+| 05:49 | Created docs/solutions/workflow-patterns/memory-file-archive-is-not-void.md | — | ~550 |
+| 05:50 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | expanded (+6 lines) | ~280 |
+| 05:57 | Edited pcs-backend/tests/workers/test_report_tasks.py | modified test_duplicate_generation_keeps_the_second_rows_id_resolvable() | ~582 |
+| 05:57 | Edited pcs-backend/tests/api/v1/test_report.py | modified test_pointer_row_resolves_to_the_artifact() | ~390 |
+| 05:58 | Edited pcs-backend/tests/api/v1/test_report.py | modified test_pointer_row_resolves_to_the_artifact() | ~367 |
+| 05:59 | Edited pcs-backend/app/services/report/report_service.py | expanded (+15 lines) | ~179 |
+| 05:59 | Edited pcs-backend/app/workers/report_tasks.py | delete() → _now() | ~294 |
+| 06:02 | Edited pcs-backend/tests/api/v1/test_report.py | modified test_pointer_row_resolves_to_the_artifact() | ~361 |
+| 06:02 | Edited pcs-backend/tests/api/v1/test_report.py | inline fix | ~14 |
+| 06:02 | Edited pcs-backend/tests/workers/test_report_tasks.py | modified test_duplicate_generation_does_not_overwrite_the_delivered_file() | ~679 |
+| 06:03 | Edited pcs-backend/app/models/report.py | expanded (+14 lines) | ~320 |
+| 06:03 | Created pcs-backend/alembic/versions/p10_020_report_files_dup_of.py | — | ~555 |
+| 06:03 | Edited pcs-backend/alembic/versions/p10_020_report_files_dup_of.py | 2→2 lines | ~24 |
+| 06:03 | Edited pcs-backend/alembic/versions/p10_020_report_files_dup_of.py | 2→1 lines | ~7 |
+| 06:03 | Edited pcs-backend/alembic/versions/p10_020_report_files_dup_of.py | modified downgrade() | ~33 |
+| 06:03 | Edited pcs-backend/app/services/report/report_service.py | expanded (+29 lines) | ~545 |
+| 06:03 | Edited pcs-backend/app/services/report/report_service.py | 3→1 lines | ~18 |
+| 06:03 | Edited pcs-backend/app/services/report/report_service.py | 14→19 lines | ~199 |
+| 06:03 | Edited pcs-backend/app/workers/report_tasks.py | 5→10 lines | ~129 |
+| 06:03 | Edited pcs-backend/app/workers/report_tasks.py | added 1 import(s) | ~70 |
+| 06:03 | Edited pcs-backend/app/api/v1/report.py | modified _file_intact() | ~840 |
+| 06:03 | Edited pcs-backend/app/api/v1/report.py | removed 16 lines | ~22 |
+| 06:04 | Edited pcs-backend/app/api/v1/report.py | 1→6 lines | ~49 |
+| 06:04 | Edited pcs-backend/app/api/v1/report.py | 3→3 lines | ~42 |
+| 06:04 | Edited pcs-backend/app/api/v1/report.py | 4→4 lines | ~71 |
+| 06:04 | Edited pcs-backend/app/services/report/report_service.py | 2→2 lines | ~40 |
+| 06:08 | Created pcs-backend/tests/alembic/test_p10_020_report_files_dup_of.py | — | ~2021 |
+| 06:09 | Edited pcs-backend/app/api/v1/ws.py | modified suppress() | ~231 |
+| 06:10 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | added 1 import(s) | ~45 |
+| 06:10 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | expanded (+6 lines) | ~98 |
+| 06:10 | Edited pcs-frontend/tests/pages/sim/ImportWizardPage.import.test.tsx | expanded (+31 lines) | ~426 |
+| 06:13 | Edited TODOS.md | 1→3 lines | ~70 |
+| 06:14 | Edited TODOS.md | expanded (+64 lines) | ~577 |
+| 06:14 | Edited TODOS.md | 25 → 27 | ~21 |
+| 06:19 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | expanded (+16 lines) | ~784 |
+| 06:20 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | 12→17 lines | ~292 |
+| 06:24 | Created docs/solutions/domain-data/dedup-must-happen-before-render-pointer-row-keeps-contract-id.md | — | ~911 |
