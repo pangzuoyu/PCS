@@ -52,8 +52,7 @@ class Deliverable(TimestampMixin, Base):
     )
     deliverable_type: Mapped[str] = mapped_column(
         String(30),
-        comment="DeliverableType：PIPE_LIST/EQUIP_LIST/CALC_BOOK/PUMP_DATASHEET/PSV_DATASHEET/"
-        "HEAT_DATASHEET/VESSEL_DATASHEET/UTIL_SUMMARY/CHANGE_NOTICE/CUSTOM_REPORT",
+        comment="交付物类型；取值词表见 app.core.enums.DeliverableType（唯一真相源）",
     )
     scope_type: Mapped[str] = mapped_column(
         String(20), comment="PROJECT_ALL/UNIT/SUB_PROJECT/CUSTOM"
