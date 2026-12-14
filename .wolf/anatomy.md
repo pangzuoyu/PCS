@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T16:41:15.965Z
-> Files: 1985 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T22:24:10.952Z
+> Files: 1992 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4527 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~39408 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~39791 tok)
 
 ## .claude/rules/
 
@@ -235,6 +235,7 @@
 - `qa-report-pcs-backend-2026-12-12-batch-a5.md` — QA 报告 —— 批 A5（`bug-2363` 闭合 · `CLAUDE.md` 闸门清单的**说法** ⇒ 从脚本源码**派生**） (~2057 tok)
 - `qa-report-pcs-backend-2026-12-12-batch-a6.md` — QA 报告 —— 批 A6（`TODO-221` 闭合 · 镜像 **钉 digest + 构建时装安全更新** · 语义守卫 **v2**） (~1516 tok)
 - `qa-report-pcs-backend-2026-12-13-batch1-todos-cleanup.md` — QA 报告 · 后端 + 前端 · TODOS 清理计划 **批 1**（词表 · 守卫 · 契约） (~1946 tok)
+- `qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md` — QA 报告 · pcs-backend · TODOS 清理计划（批 1 + 批 2）· 2026-12-14 (~2025 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -723,16 +724,19 @@
 - `new-filter-dimension-must-update-every-read-path.md` — 加一个**筛选维度** ⇒ ⇒ ⇒ **所有读路径**都要跟着改 (~761 tok)
 - `response-enum-nullable-must-match-db-nullability.md` — 响应的可空性必须与 DB 列**一致** —— 窄声明就是 500 (~489 tok)
 - `row-lock-must-include-populate-existing.md` — 行锁必须**连同** `populate_existing` 一起写 ⇒ ⇒ ⇒ 靠**结构**保证，不靠人记住 (~1238 tok)
+- `vocab-rename-migration-must-cover-every-column.md` — 词表改名的迁移必须按**词表**（不是按列）枚举落点 (~615 tok)
 
 ## docs/solutions/domain-data/
 
 - `cas-numbers-must-be-verified-not-recalled.md` — CAS 号不能凭记忆填 —— 用「三关」自证（bug-2197） (~603 tok)
+- `dedup-must-happen-before-render-pointer-row-keeps-contract-id.md` — 1. 症状：两个形状，**同一个根因的两半** (~854 tok)
 
 ## docs/solutions/framework-integration-issues/
 
 - `arq-028-worker-silent-failure-modes.md` — ARQ 0.28 worker: five silent failure modes from misread framework semantics (~1515 tok)
 - `openapi-422-shape-must-match-the-runtime-envelope.md` — 契约里的 **422 形状**必须与**运行时**一致 —— FastAPI 的默认值**不是**你的信封 (~1338 tok)
 - `serialization-must-go-through-the-response-model.md` — 序列化**必须走声明好的响应模型** —— 否则字段会**静默**少掉 (~739 tok)
+- `websocket-subscribe-before-handshake.md` — WebSocket：**订阅先于握手** · 拒绝时**先 accept 再 close** (~739 tok)
 
 ## docs/solutions/frontend-issues/
 
@@ -792,6 +796,7 @@
 - `gate-list-semantics-must-be-derived-from-source.md` — 清单里对脚本的**说法**也得机器化 ⇒ ⇒ ⇒ 而且**只能从脚本自己的源码派生** (~1169 tok)
 - `import-gate-must-not-reject-legal-input.md` — 导入闸门：**先证明合法输入不被拒**，再上线 (~983 tok)
 - `ledger-anchor-must-not-be-relative.md` — 台账里的「**相对锚点**」会静默失效 ⇒ ⇒ ⇒ 锚点必须落在**文件名**上 (~592 tok)
+- `memory-file-archive-is-not-void.md` — 记忆文件可以「**归档**」而不是「**作废**」—— 但**别用行号引用** (~515 tok)
 - `mutable-project-parameter-must-be-pinned-at-write-time.md` — 项目参数**可改** ⇒ ⇒ ⇒ 依赖它的历史数据必须**在写入时钉死** (~681 tok)
 - `new-endpoint-must-update-guard-candidate-verdicts.md` — 新增端点 ⇒ ⇒ ⇒ 审计候选**判定表** + **两条棘轮基线** 三处必须同步 (~857 tok)
 - `new-guard-must-not-steal-existing-error-code.md` — 新加的前置闸 ⇒ ⇒ ⇒ **不许抢**既有错误码 ⇒ ⇒ ⇒ 位置决定契约 (~744 tok)
@@ -1588,6 +1593,7 @@
 - `p10_017_stream_source_vocab_rename.py` — `streams.source_type` 词表改名（`MANUAL_ENTRY`→`MANUAL` · `LAB_REPORT`→`LAB`）。 (~2434 tok)
 - `p10_018_streams_source_check_from_enum.py` — 按 `StreamSource` 枚举重建 `streams.source` 的 CHECK（`ck_streams_source_valid`）。 (~849 tok)
 - `p10_019_stream_state_points_source_vocab.py` — `stream_state_points.source_type` 的词表收口（回填 + 装 CHECK）。 (~1042 tok)
+- `p10_020_report_files_dup_of.py` — `report_files.dup_of` —— **复用指针**列（评审 IMPORTANT · bug-2374 遗留 ①）。 (~527 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1677,7 +1683,7 @@
 - `records_actions.py` — records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。 (~11377 tok)
 - `records.py` — Records API（Sprint 2）。 (~3916 tok)
 - `report_builder.py` — `/api/v1/report-builder` 路由（Phase 2，REPORT_BUILDER）。 (~7058 tok)
-- `report.py` — `/api/v1/report` 路由。 (~5957 tok)
+- `report.py` — `/api/v1/report` 路由。 (~6412 tok)
 - `restriction.py` — P6-1 Task 14 + P6-2 S-01 限制装置计算 API + (~2328 tok)
 - `sep_equip.py` — P5-2-4 SEP_EQUIP API：POST /calculate 端点契约。 (~1773 tok)
 - `signature_matrices.py` — 签署矩阵管理端点（TODO-070 · P9A-DLV-011 T3）。 (~3071 tok)
@@ -1691,7 +1697,7 @@
 - `user_projects.py` — UserProject 管理 API（P7-7+ BLOCKER-3 admin 端点）。 (~1358 tok)
 - `util.py` — S1-5b UTIL API endpoints。 (~11049 tok)
 - `workspaces.py` — Workspace API（Sprint 1）。 (~2234 tok)
-- `ws.py` — WebSocket 实时推送端点（ADR-0049 §⑤ / P9-OPEN-006 关键路径）。 (~2581 tok)
+- `ws.py` — WebSocket 实时推送端点（ADR-0049 §⑤ / P9-OPEN-006 关键路径）。 (~2689 tok)
 
 ## pcs-backend/app/api/v1/ai/
 
@@ -1739,7 +1745,7 @@
 - `project.py` — 项目/工作区/成员 ORM 模型（核心租户隔离维度）。 (~9394 tok)
 - `psv_standards.py` — PSV 多标准配置 ORM（P5-0-5 Task 24a，SUP-P5-PSV-001 §3.1 + ADR-0028 V1.1）。 (~1824 tok)
 - `record_comment.py` — record_comments ORM（P9A B4c）。 (~631 tok)
-- `report.py` — P8 报表与输出 ORM（ADR-P8-001 全直接生成路线）。 (~3562 tok)
+- `report.py` — P8 报表与输出 ORM（ADR-P8-001 全直接生成路线）。 (~3733 tok)
 - `sim_import.py` — P3.x SIM-14: sim_imports + sim_import_warnings 表（stateful preview，D-4 等价闭环）。 (~1398 tok)
 - `sim_unit_op.py` — P3.x SIM-15: sim_unit_op_results + 6 专用结果表（单元 SUMMARY 存档）。 (~2006 tok)
 - `system.py` — 系统支撑 ORM 模型（审计/血缘/导入历史）。 (~3458 tok)
@@ -1916,7 +1922,7 @@
 - `renderer_docx.py` — DOCX 渲染器 —— python-docx 直接构建。 (~1533 tok)
 - `renderer_pdf.py` — PDF 渲染器 —— ReportLab Platypus 直接生成。 (~3712 tok)
 - `renderer_xlsx.py` — XLSX 渲染器 —— XlsxWriter 流式写入。 (~1142 tok)
-- `report_service.py` — 报表生成编排 —— 取数 → 渲染 → 落盘 → 记 `ReportFile` → 审计。 (~7252 tok)
+- `report_service.py` — 报表生成编排 —— 取数 → 渲染 → 落盘 → 记 `ReportFile` → 审计。 (~7797 tok)
 - `style_service.py` — c6：样式写入 —— 版本化 + 回滚 + 两档权限（用户 2026-10-13 裁决）。 (~2574 tok)
 - `style.py` — 报表样式的**行为**部分 —— ADR-P8-001：样式驱动生成，替代 .dotx/.xltx 模板。 (~1130 tok)
 - `watermark.py` — 导出水印与格式分发（P8b b8）。 (~1326 tok)
@@ -1938,7 +1944,7 @@
 - `edit_guard_tasks.py` — 并发令牌自检（ADR-0048 §⑥ 的残留风险，ARQ cron）。 (~226 tok)
 - `notification_tasks.py` — 通知保留期清理（ADR-0049 §④ / SPEC P9A-NOT-004，ARQ cron）。 (~332 tok)
 - `report_builder_tasks.py` — ARQ：自定义报表定义执行任务（b7）。 (~2890 tok)
-- `report_tasks.py` — ARQ 报表异步生成任务。 (~3925 tok)
+- `report_tasks.py` — ARQ 报表异步生成任务。 (~4240 tok)
 - `worker.py` — ARQ WorkerSettings（Sprint 1 + Sprint 3）。 (~2918 tok)
 
 ## pcs-backend/scripts/
@@ -2043,6 +2049,7 @@
 - `test_p10_017_registry_key_backfill.py` — p10_017 步骤 ⑤⑥：**注册表键 → 类名**的回填守卫（TODO-055 / TODO-062）。 (~3599 tok)
 - `test_p10_017_stream_source_vocab_rename.py` — p10_017：`streams.source_type` 词表改名（`MANUAL_ENTRY`→`MANUAL` · `LAB_REPORT`→`LAB`）。 (~4742 tok)
 - `test_p10_019_stream_state_points_source_vocab.py` — `p10_019`（`stream_state_points.source_type` 回填 + 装 CHECK）的结构与引擎级自检。 (~2036 tok)
+- `test_p10_020_report_files_dup_of.py` — `p10_020`（`report_files.dup_of` 复用指针列）的结构与引擎级自检。 (~2021 tok)
 - `test_p8_011_streams_vocab.py` — `streams` 词表 CHECK 的迁移（p8_011）的结构自检。 (~2876 tok)
 - `test_p9_001_users_token_version.py` — P9A 迁移基座的 schema 断言 —— 防「ORM 写了但没迁移」与「迁移写了但 ORM 没跟上」。 (~389 tok)
 - `test_p9_002_workflow_progress.py` — P9A 迁移基座的 schema 断言 —— workflow_progress（SPEC P9A-OBS-001 + ADR-0047）。 (~1500 tok)
@@ -2139,7 +2146,7 @@
 - `test_report_style_read_scope.py` — 报表样式的**读**面作用域 —— **已收紧**（批 S2m · 用户裁决 2026-12-10）。 (~2575 tok)
 - `test_report_styles_project_filter.py` — `GET /report/styles` 的 `project_id` **不再是死参数**（TODO-184）。 (~948 tok)
 - `test_report_styles_write.py` — c6：样式写入端点契约。 (~2536 tok)
-- `test_report.py` — `/api/v1/report` 路由契约。 (~6052 tok)
+- `test_report.py` — `/api/v1/report` 路由契约。 (~6498 tok)
 - `test_signature_matrix_api.py` — 签署矩阵管理面端点测试（TODO-070 · P9A-DLV-011 T3）。 (~2526 tok)
 - `test_sim_imports_template_endpoint.py` — P3.x SIM-25：GET /imports/excel/template 模板下载端点测试。 (~1818 tok)
 - `test_status_endpoint.py` — `GET /status` 的守卫（P10-C · T1b · SPEC §7.22）。 (~1183 tok)
@@ -2459,7 +2466,7 @@
 ## pcs-backend/tests/workers/
 
 - `test_notification_cleanup.py` — P9A C3：通知 30 天保留清理（ADR-0049 §④ / SPEC P9A-NOT-004）。 (~893 tok)
-- `test_report_tasks.py` — ARQ 报表异步任务 —— 状态持久化 + 重试审计 + 僵死回收。 (~8651 tok)
+- `test_report_tasks.py` — ARQ 报表异步任务 —— 状态持久化 + 重试审计 + 僵死回收。 (~9774 tok)
 - `test_worker_registers_all_enqueued_tasks.py` — 每个入队的函数都必须在 ARQ worker 注册 —— 2026-10-13 实测发现。 (~6392 tok)
 
 ## pcs-frontend/
@@ -2704,7 +2711,7 @@
 
 ## pcs-frontend/src/pages/sim/
 
-- `ImportWizardPage.tsx` — ImportWizardPage — SIM 物流导入向导（P45-3-1 / Task 28 极简版 · **TODO-243 接上真链路**）。 (~2433 tok)
+- `ImportWizardPage.tsx` — ImportWizardPage — SIM 物流导入向导（P45-3-1 / Task 28 极简版 · **TODO-243 接上真链路**）。 (~2514 tok)
 - `StreamDetailPage.tsx` — StreamDetailPage — SIM 物流详情（SPEC §7.7.2 · P9B-3 · T8）。 (~1514 tok)
 - `StreamListPage.tsx` — SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。 (~5262 tok)
 - `StreamManualWizardPage.tsx` — 物流手动创建向导（SPEC §7.7.3「手工」分支 · P9B-3 · T7）。 (~5784 tok)
@@ -2913,7 +2920,7 @@
 
 ## pcs-frontend/tests/pages/sim/
 
-- `ImportWizardPage.import.test.tsx` — ImportWizardPage 的**导入链路**（TODO-243）。 (~1395 tok)
+- `ImportWizardPage.import.test.tsx` — ImportWizardPage 的**导入链路**（TODO-243）。 (~1716 tok)
 - `ImportWizardPage.test.tsx` — ImportWizardPage 测试（P45-3-1 / Task 28 下半）。 (~675 tok)
 - `StreamDetailPage.test.tsx` — StreamDetailPage 测试（P45-3-1 / Task 28 下半）。 (~804 tok)
 - `streamDetailTabs.test.tsx` — 物流详情页 7 Tab 测试（SPEC §7.7.2 · P9B-3 · T8）。 (~1641 tok)
