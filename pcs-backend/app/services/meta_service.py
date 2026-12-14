@@ -328,6 +328,57 @@ def _const_str(node: ast.expr | None) -> str:
     return ""
 
 
+def _msg_text(node: ast.expr | None) -> str:
+    """取「消息」文本 —— **字面量**与 **f-string** 都认（评审 MINOR · M-3）。
+
+    ⚠️ 此前只有 `PcsError` 分支处理 f-string（拼常量段 + `...` 占位插值）
+    ⇒ ⇒ ⇒ `raise HTTPException(status_code=422, detail=f"请求体不合法: {…}")`
+    这一支的 message 是**空串** ⇒ ⇒ ⇒ 词表里 `HTTP_422` 的文案是空的
+    ⇒ ⇒ ⇒ 与 `PcsError` 分支**质量不一致** ⇒ ⇒ ⇒ 前端拿到空文案。
+
+    ⇒ ⇒ ⇒ 两个分支**共用**本函数 ⇒ ⇒ ⇒ 同一套口径。
+    """
+    if node is None:
+        return ""
+    text = _const_str(node)
+    if text:
+        return text
+    if isinstance(node, ast.JoinedStr):
+        parts: list[str] = []
+        for x in node.values:
+            parts.append(x.value if isinstance(x, ast.Constant) else "...")
+        return "".join(parts)
+    return ""
+
+
+def _pick_message(messages: list[str]) -> str:
+    """同码多处的 message **确定性**选择（评审 MINOR · M-4）。
+
+    ## 规则（按顺序）
+
+    1. **非空优先** —— 全是空串时返回空串，否则在非空的那些里挑；
+    2. **众数优先** —— 出现次数最多的那条（= 该码的**代表性**文案）；
+    3. **同频取字典序最小** —— 保证与扫描顺序（`glob` 的文件系统顺序）**无关**。
+
+    ## 为什么改
+
+    此前是「**同码最长**」⇒ ⇒ ⇒ 长度相同时取「**先扫到的**」
+    ⇒ ⇒ ⇒ 依赖 `glob` 的文件系统顺序 ⇒ ⇒ ⇒ **同一份代码在不同机器上
+    可能给出不同文案** ⇒ ⇒ ⇒ 词表**不是确定的** ⇒ ⇒ ⇒ 前端文案会漂。
+
+    ⚠️ 「众数」也顺带修掉「取到一条**无关**文案」的观感（同一码下的多条文案
+    多半是同一个意思的不同措辞 ⇒ 出现最多的那条最可能是公共文案）。
+    """
+    if not messages:
+        return ""
+    pool = [m for m in messages if m] or messages
+    counts: dict[str, int] = {}
+    for m in pool:
+        counts[m] = counts.get(m, 0) + 1
+    # 众数最多 ⇒ 同频取字典序最小 ⇒ 与扫描顺序无关
+    return min(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+
+
 def _const_int(node: ast.expr | None) -> int | None:
     """取字面量整数（**属性形态也算** —— `status.HTTP_429_TOO_MANY_REQUESTS`）。
 
@@ -408,19 +459,28 @@ def _scan_error_codes() -> list[dict[str, Any]]:
     ⇒ 全部**从源码派生**（不手工名单）⇒ ⇒ ⇒ 改了 handler ⇒ 词表自动跟着走。
     """
     codes: dict[str, dict[str, Any]] = {}
+    #: 同码的**候选文案**（评审 MINOR · M-4 ⇒ 选哪条必须是**确定性**的）
+    candidates: dict[str, list[str]] = {}
 
-    def _put(code: str, status: int, msg: str) -> None:
-        """登记一个码（同码多处 ⇒ **保留最长的消息**）。"""
-        if code in codes:
-            if msg and len(msg) > len(codes[code]["message"]):
-                codes[code]["message"] = msg
+    def _put(code: str, status: int, msg: str, *, authoritative: bool = False) -> None:
+        """登记一个码（同码多处 ⇒ **候选**文案，最后统一**确定性**地选一条）。
+
+        ⚠️ `authoritative=True`（**显式登记的域码**）⇒ 那条文案是**权威的**
+        ⇒ ⇒ ⇒ 直接覆盖其它候选（不参与众数竞争）。
+        """
+        if code not in codes:
+            codes[code] = {
+                "code": code,
+                "http": status,
+                "message": msg,
+                "ui_behavior": _UI_BEHAVIORS.get(status, "block_toast"),
+            }
+            candidates[code] = []
+        if authoritative:
+            codes[code]["message"] = msg
+            candidates[code] = [msg]
             return
-        codes[code] = {
-            "code": code,
-            "http": status,
-            "message": msg,
-            "ui_behavior": _UI_BEHAVIORS.get(status, "block_toast"),
-        }
+        candidates[code].append(msg)
 
     for fn in glob.glob("app/**/*.py", recursive=True):
         if "test_" in fn or "/migrations/" in fn:
@@ -440,14 +500,7 @@ def _scan_error_codes() -> list[dict[str, Any]]:
                         msg_node = _kwarg(exc, "message")
                         if msg_node is None and exc.args:
                             msg_node = exc.args[0]
-                        msg = _const_str(msg_node)
-                        if not msg and isinstance(msg_node, ast.JoinedStr):
-                            parts: list[str] = []
-                            for x in msg_node.values:
-                                parts.append(
-                                    x.value if isinstance(x, ast.Constant) else "..."
-                                )
-                            msg = "".join(parts)
+                        msg = _msg_text(msg_node)
                         status = _const_int(_kwarg(exc, "status"))
                         _put(code, status if status is not None else 400, msg)
                     continue
@@ -455,7 +508,7 @@ def _scan_error_codes() -> list[dict[str, Any]]:
                 if isinstance(exc.func, ast.Name) and exc.func.id == "HTTPException":
                     status = _const_int(_kwarg(exc, "status_code"))
                     if status is not None:
-                        _put(f"HTTP_{status}", status, _const_str(_kwarg(exc, "detail")))
+                        _put(f"HTTP_{status}", status, _msg_text(_kwarg(exc, "detail")))
                     continue
             # ③ JSONResponse(status_code=N, content=ErrorResponse(code="X"))
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
@@ -472,9 +525,20 @@ def _scan_error_codes() -> list[dict[str, Any]]:
                     _put(code, status, _const_str(_kwarg(err_call, "message")))
     # ⚠️ **显式登记的域码**（评审 Important · I-3）—— 这些码**不在 `raise` 里**
     # ⇒ ⇒ ⇒ AST 扫描看不见 ⇒ ⇒ ⇒ 逐个从**真相源** import 进来并入词表。
+    # ⇒ ⇒ ⇒ 它们的文案是**权威的**（从真相源常量取）⇒ ⇒ ⇒ `authoritative=True`
+    # ⇒ ⇒ ⇒ 不参与众数竞争（否则另一处的措辞可能盖掉真相源文案）。
     for module_path, code_attr, message_attr, http in _DECLARED_DOMAIN_CODES:
         module = importlib.import_module(module_path)
-        _put(getattr(module, code_attr), http, getattr(module, message_attr))
+        _put(
+            getattr(module, code_attr),
+            http,
+            getattr(module, message_attr),
+            authoritative=True,
+        )
+    # ⚠️ **同码多处的文案** ⇒ **确定性**地选一条（评审 MINOR · M-4）
+    # ⇒ ⇒ ⇒ 规则见 `_pick_message`（众数优先 · 同频取字典序最小 ⇒ 与扫描顺序无关）。
+    for code, entry in codes.items():
+        entry["message"] = _pick_message(candidates.get(code, []))
     return sorted(codes.values(), key=lambda e: e["code"])
 
 

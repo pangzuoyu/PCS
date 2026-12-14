@@ -469,7 +469,10 @@ async def sync_equipment(
             "description": (
                 "批次里有「源记录不存在 / 跨项目」的条目 —— 与单对象端点**同口径**"
                 "（响应体仍是批量结果：succeeded / failed 两张清单）"
-            )
+            ),
+            # ⚠️ **404 的体就是批量结果**（不是错误信封）⇒ ⇒ ⇒ 登记 model
+            # ⇒ ⇒ ⇒ 契约生成器拿得到 404 体 ⇒ ⇒ ⇒ mock 与真后端**形状可校验**。
+            "model": EquipListBulkSyncResponse,
         }
     },
 )

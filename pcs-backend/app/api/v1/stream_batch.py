@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.config import _Actor, current_actor, require_roles
@@ -37,7 +37,10 @@ router = APIRouter()
             "description": (
                 "批次里有「不存在 / 跨项目」的条目 —— 与单对象端点**同口径**"
                 "（响应体仍是批次结果：succeeded / failed 两张清单）"
-            )
+            ),
+            # ⚠️ **404 的体就是批次结果**（不是错误信封）⇒ ⇒ ⇒ 登记 model
+            # ⇒ ⇒ ⇒ 契约生成器拿得到 404 体 ⇒ ⇒ ⇒ mock 与真后端**形状可校验**。
+            "model": StreamBatchSubmitResponse,
         },
         422: {"description": "超过批次上限 —— SIM_STREAM_BATCH_LIMIT_EXCEEDED"},
     },
@@ -90,5 +93,7 @@ async def batch_submit_streams(
     #
     # ⚠️ **响应体不变** ⇒ 部分成功的成果不丢 ⇒ ⇒ ⇒ 客户端要**从响应体**读清单。
     if any(item.reason == SIM_STREAM_NOT_FOUND for item in result.failed):
-        response.status_code = 404
+        # ⚠️ 写法**与 `equip_list.py` 同款**（`status.HTTP_404_NOT_FOUND`）——
+        # ⇒ ⇒ ⇒ 同一批里两种 404 写法（字面量 vs 常量）已消除（评审 MINOR · M-1）。
+        response.status_code = status.HTTP_404_NOT_FOUND
     return result
