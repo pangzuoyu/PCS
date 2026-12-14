@@ -267,6 +267,51 @@ async def test_sync_of_another_projects_source_record_is_404(
     assert not rows, "无权的源记录**不应**被同步成设备行"
 
 
+async def test_sync_of_a_missing_source_record_is_404(
+    strict_client, db_session, grant_project
+):
+    """⚠️⚠️ **源记录不存在 ⇒ ⇒ 404**（与「跨项目」**同形**）—— 评审 Important · I-1。
+
+    ⇒ ⇒ ⇒ 此前 `sync_from_source` 抛的 `LookupError` **没人接**
+    ⇒ ⇒ ⇒ 落到兜底 500 `INTERNAL_ERROR`
+    ⇒ ⇒ ⇒ 而「跨项目」是 404 ⇒ ⇒ ⇒ **404 唯一地对应「存在但在别人项目」**
+    ⇒ ⇒ ⇒ 单对象端点上的**存在性可枚举**
+    ⇒ ⇒ ⇒ 且与本批刚归一的**批量层口径相反**（批量层：不存在 = 404）。
+
+    ⇒ ⇒ ⇒ 且 404 的**文案**必须与批量层那条**逐字相同**
+    ⇒ ⇒ ⇒ 否则「文案」又变成一条信道。
+    """
+    me = uuid.uuid4()
+    _pid_mine, _tag2, mine_equipment_id = await _mk_project_with_equipment(
+        db_session, "MINE"
+    )
+    await grant_project(me, _pid_mine)
+    sid = uuid.uuid4()
+
+    r = await strict_client.post(
+        f"/api/v1/equipment-list/{mine_equipment_id}/sync",
+        json={
+            "source_module": "PUMP",
+            "source_service": "pump_service",
+            "source_record_id": str(sid),
+        },
+        headers=_tok(me),
+    )
+    assert r.status_code == 404, f"源记录不存在 ⇒ 应 404（实际 {r.status_code}）：{r.text}"
+    body = r.json()
+    assert body["message"] == f"Source record not found: {sid}", body
+
+    # ⇒ ⇒ ⇒ 与**批量层**同一 id 的失败项**逐字同形**
+    from app.services.equip_list.persist_service import (
+        source_not_found_failed_item,
+    )
+
+    item = source_not_found_failed_item({"source_record_id": sid})
+    assert item["error_message"] == body["message"], (
+        "单对象 404 的文案与批量失败项**不一致** ⇒ ⇒ ⇒ 文案成了信道"
+    )
+
+
 async def test_bulk_sync_skips_records_of_unauthorized_projects(
     strict_client, db_session, grant_project
 ):
@@ -372,3 +417,55 @@ async def test_bulk_sync_cross_project_failed_item_is_verbatim_identical_to_miss
     assert f_forbidden["error_message"] == f_missing["error_message"]
     # ⚠️ **不泄漏 project_id**（此前泄漏在这里）
     assert str(pid_other) not in r_forbidden.text
+
+
+async def test_bulk_sync_failed_order_follows_the_request_order(
+    strict_client, db_session, grant_project
+):
+    """⚠️⚠️ **失败清单的顺序不得携带信息**（评审 Critical · C-1）。
+
+    ⇒ 「跨项目」与「真不存在」的失败项**逐字同形**（同一个码 + 同一句文案）
+    ⇒ ⇒ ⇒ **顺序就是唯一剩下的信道**
+    ⇒ ⇒ ⇒ 此前实现是 `failed = denied + failed`（两段分别收集再拼接）
+    ⇒ ⇒ ⇒ **跨项目项恒排在前面** ⇒ ⇒ ⇒ 交换请求顺序 ⇒ 响应顺序不变
+    ⇒ ⇒ ⇒ 攻击者据此判定**哪个 id 真实存在**（跨项目 = 存在）。
+
+    ⇒ ⇒ ⇒ 本用例把**同两条**（一个跨项目 + 一个不存在）**交换顺序**各发一次
+    ⇒ ⇒ ⇒ 断言两次的失败清单**都跟请求顺序一致** ⇒ ⇒ ⇒ 顺序不携带信息。
+    """
+    me = uuid.uuid4()
+    pid_other, _tag, _eid = await _mk_project_with_equipment(db_session, "OTHER")
+    pid_mine, _tag2, _mine_eid = await _mk_project_with_equipment(db_session, "MINE")
+    await grant_project(me, pid_mine)
+    # 跨项目（**存在**但在别人项目里）
+    sid_cross = uuid.uuid4()
+    await _mk_checked_pump(
+        db_session, pid_other, uuid.uuid4(), tag="P-OTHER", pump_id=sid_cross
+    )
+    # 真不存在
+    sid_missing = uuid.uuid4()
+
+    def _entry(sid: uuid.UUID) -> dict:
+        return {
+            "source_module": "PUMP",
+            "source_service": "pump_service",
+            "source_record_id": str(sid),
+        }
+
+    async def _failed_order(order: list[uuid.UUID]) -> list[str]:
+        r = await strict_client.post(
+            "/api/v1/equipment-list/bulk-sync",
+            json={"entries": [_entry(sid) for sid in order]},
+            headers=_tok(me),
+        )
+        assert r.status_code == 404, r.text
+        return [f["entry"]["source_record_id"] for f in r.json()["failed"]]
+
+    order_a = [sid_cross, sid_missing]
+    order_b = [sid_missing, sid_cross]
+    assert await _failed_order(order_a) == [str(s) for s in order_a], (
+        "失败清单的顺序**不跟请求顺序一致** ⇒ ⇒ ⇒ 顺序携带了信息"
+    )
+    assert await _failed_order(order_b) == [str(s) for s in order_b], (
+        "失败清单的顺序**不跟请求顺序一致** ⇒ ⇒ ⇒ 顺序携带了信息"
+    )

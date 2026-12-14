@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-14T10:50:08.769Z",
+    "lastScanned": "2026-12-14T13:16:15.686Z",
     "fileCount": 2003,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "309e8a6f0cc8589fb82d6f0066850a2ca2427d44232173477dbb244928ff47fd",
-    "storeUpdatedAt": "2026-12-14T10:50:08.784Z",
-    "rootHash": "b2fe5d23887d363b"
+    "renderedHash": "3a536c8cc0b5c42c6ad7debb18266e79749accf605e6cd4730495f7ed93a0b13",
+    "storeUpdatedAt": "2026-12-14T13:16:15.701Z",
+    "rootHash": "8a50c004a7f4dcf0"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -51638,11 +51638,11 @@
     },
     "pcs-backend/app/api/v1/equip_list.py": {
       "description": "S1-4b EQUIP_LIST API endpoints。",
-      "tokens": 5079,
-      "hash": "24a3f74a65fa1165",
-      "size": 20072,
-      "mtimeMs": 1797245084715.092,
-      "updatedAt": "2026-12-14T10:44:44.767Z",
+      "tokens": 5442,
+      "hash": "7096ec5e7cd6cd4e",
+      "size": 22035,
+      "mtimeMs": 1797254175633.162,
+      "updatedAt": "2026-12-14T13:16:15.686Z",
       "source": "hook",
       "symbols": [
         {
@@ -51656,67 +51656,67 @@
           "name": "_guard_source_project",
           "kind": "fn",
           "startLine": 82,
-          "endLine": 102,
-          "tokens": 164
+          "endLine": 105,
+          "tokens": 174
         },
         {
           "name": "_to_response",
           "kind": "fn",
-          "startLine": 103,
-          "endLine": 138,
+          "startLine": 106,
+          "endLine": 141,
           "tokens": 436
         },
         {
           "name": "_source_status_map",
           "kind": "fn",
-          "startLine": 139,
-          "endLine": 159,
+          "startLine": 142,
+          "endLine": 162,
           "tokens": 183
         },
         {
           "name": "list_equipment",
           "kind": "fn",
-          "startLine": 160,
-          "endLine": 239,
+          "startLine": 163,
+          "endLine": 242,
           "tokens": 862
         },
         {
           "name": "get_equipment",
           "kind": "fn",
-          "startLine": 240,
-          "endLine": 282,
+          "startLine": 243,
+          "endLine": 285,
           "tokens": 435
         },
         {
           "name": "delete_equipment",
           "kind": "fn",
-          "startLine": 283,
-          "endLine": 376,
+          "startLine": 286,
+          "endLine": 379,
           "tokens": 896
         },
         {
           "name": "sync_equipment",
           "kind": "fn",
-          "startLine": 377,
-          "endLine": 458,
-          "tokens": 760
+          "startLine": 380,
+          "endLine": 475,
+          "tokens": 924
         },
         {
           "name": "bulk_sync_equipment",
           "kind": "fn",
-          "startLine": 459,
-          "endLine": 513,
-          "tokens": 586
+          "startLine": 476,
+          "endLine": 546,
+          "tokens": 775
         }
       ]
     },
     "pcs-backend/tests/api/v1/test_equip_list_access.py": {
       "description": "**设备台账的项目授权**（P10-C · T3 · 2026-11-19）。",
-      "tokens": 3517,
-      "hash": "53dc8a71ee766e44",
-      "size": 14401,
-      "mtimeMs": 1797245017765.5164,
-      "updatedAt": "2026-12-14T10:43:37.815Z",
+      "tokens": 4442,
+      "hash": "08da6696bdf8d7ed",
+      "size": 18589,
+      "mtimeMs": 1797254143669.6501,
+      "updatedAt": "2026-12-14T13:15:43.727Z",
       "source": "hook",
       "symbols": [
         {
@@ -51790,18 +51790,32 @@
           "tokens": 478
         },
         {
-          "name": "test_bulk_sync_skips_records_of_unauthorized_projects",
+          "name": "test_sync_of_a_missing_source_record_is_404",
           "kind": "fn",
           "startLine": 270,
-          "endLine": 325,
+          "endLine": 314,
+          "tokens": 408
+        },
+        {
+          "name": "test_bulk_sync_skips_records_of_unauthorized_projects",
+          "kind": "fn",
+          "startLine": 315,
+          "endLine": 370,
           "tokens": 554
         },
         {
           "name": "test_bulk_sync_cross_project_failed_item_is_verbatim_identical_to_missing",
           "kind": "fn",
-          "startLine": 326,
-          "endLine": 375,
-          "tokens": 537
+          "startLine": 371,
+          "endLine": 421,
+          "tokens": 538
+        },
+        {
+          "name": "test_bulk_sync_failed_order_follows_the_request_order",
+          "kind": "fn",
+          "startLine": 422,
+          "endLine": 472,
+          "tokens": 518
         }
       ]
     },
@@ -74616,11 +74630,11 @@
     },
     "pcs-backend/tests/alembic/test_p10_020_report_files_dup_of.py": {
       "description": "`p10_020`（`report_files.dup_of` 复用指针列）的结构与引擎级自检。",
-      "tokens": 2013,
-      "hash": "b4e0c7bd4ff7a6b2",
-      "size": 8627,
-      "mtimeMs": 1797217736261.1711,
-      "updatedAt": "2026-12-14T03:08:56.316Z",
+      "tokens": 2195,
+      "hash": "69880a5acf3a0a02",
+      "size": 9544,
+      "mtimeMs": 1797252292170.346,
+      "updatedAt": "2026-12-14T12:44:52.221Z",
       "source": "hook",
       "symbols": [
         {
@@ -74655,15 +74669,15 @@
           "name": "before",
           "kind": "fn",
           "startLine": 127,
-          "endLine": 146,
-          "tokens": 202
+          "endLine": 154,
+          "tokens": 336
         },
         {
           "name": "after",
           "kind": "fn",
-          "startLine": 147,
-          "endLine": 213,
-          "tokens": 786
+          "startLine": 155,
+          "endLine": 224,
+          "tokens": 835
         }
       ]
     },
@@ -75000,39 +75014,46 @@
     },
     "pcs-backend/app/services/equip_list/persist_service.py": {
       "description": "S1-4b EQUIP_LIST persist service（bulk_sync + update + list helper）。",
-      "tokens": 1764,
-      "hash": "af02c711be22ebc1",
-      "size": 7104,
-      "mtimeMs": 1797245073897.8418,
-      "updatedAt": "2026-12-14T10:44:33.951Z",
+      "tokens": 1900,
+      "hash": "2c8cbff47a2a1451",
+      "size": 7874,
+      "mtimeMs": 1797254162104.3684,
+      "updatedAt": "2026-12-14T13:16:02.156Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "source_not_found_message",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 47,
+          "tokens": 66
+        },
+        {
           "name": "source_not_found_failed_item",
           "kind": "fn",
-          "startLine": 33,
-          "endLine": 49,
-          "tokens": 148
+          "startLine": 48,
+          "endLine": 64,
+          "tokens": 151
         },
         {
           "name": "bulk_sync_from_sources",
           "kind": "fn",
-          "startLine": 50,
-          "endLine": 90,
+          "startLine": 65,
+          "endLine": 105,
           "tokens": 379
         },
         {
           "name": "list_equipment_records",
           "kind": "fn",
-          "startLine": 91,
-          "endLine": 152,
+          "startLine": 106,
+          "endLine": 167,
           "tokens": 697
         },
         {
           "name": "update_equipment_status",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 181,
+          "startLine": 168,
+          "endLine": 196,
           "tokens": 256
         }
       ]

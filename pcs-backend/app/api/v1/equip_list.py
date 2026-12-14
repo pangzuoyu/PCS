@@ -97,7 +97,10 @@ async def _guard_source_project(
     )
     if allowed:
         return
-    raise HTTPException(status_code=404, detail=f"Source record not found: {source_record_id}")
+    raise HTTPException(
+        status_code=404,
+        detail=persist_service.source_not_found_message(source_record_id),
+    )
 
 
 def _to_response(record, *, source_sign_status: str | None = None) -> EquipListResponse:
@@ -424,12 +427,26 @@ async def sync_equipment(
         actor_roles=list(user.roles),
     )
 
-    record = await sync_service.sync_from_source(
-        source_module=body.source_module,
-        source_service=body.source_service,
-        source_record_id=body.source_record_id,
-        db=db,
-    )
+    try:
+        record = await sync_service.sync_from_source(
+            source_module=body.source_module,
+            source_service=body.source_service,
+            source_record_id=body.source_record_id,
+            db=db,
+        )
+    except LookupError:
+        # ⚠️⚠️ **源记录不存在 ⇒ ⇒ 404**（评审 Important · I-1 · 2026-12-14）
+        #
+        # ⇒ ⇒ ⇒ 此前**没人接** `LookupError` ⇒ ⇒ ⇒ 落到兜底 500 `INTERNAL_ERROR`
+        # ⇒ ⇒ ⇒ 而「跨项目」是 404 ⇒ ⇒ ⇒ **404 唯一地对应「存在但在别人项目」**
+        # ⇒ ⇒ ⇒ 单对象端点上的**存在性可枚举**
+        # ⇒ ⇒ ⇒ 且与本批刚归一的**批量层口径相反**（批量层：不存在 = 404）。
+        #
+        # ⇒ ⇒ ⇒ 这里与「跨项目」**逐字同形**（同一个构造点）⇒ ⇒ ⇒ 枚举不出。
+        raise HTTPException(
+            status_code=404,
+            detail=persist_service.source_not_found_message(body.source_record_id),
+        ) from None
     was_created = (record.equipment_id != existing.equipment_id)
     source_statuses = await _source_status_map(db, [record])
     return EquipListSyncResponse(
@@ -476,7 +493,21 @@ async def bulk_sync_equipment(
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     entries = [e.model_dump() for e in body.entries]
     allowed: list[dict] = []
-    denied: list[dict] = []
+    # ⚠️⚠️ **失败清单按请求顺序归并**（评审 Critical · C-1 · 2026-12-14）
+    #
+    # 跨项目项与「真不存在」项**逐字同形**（同一个码 + 同一句文案）
+    # ⇒ ⇒ ⇒ **顺序就是唯一剩下的信道**
+    # ⇒ ⇒ ⇒ 此前是 `failed = denied + failed`（两段分别收集再拼接）
+    # ⇒ ⇒ ⇒ **跨项目项恒排在前面** ⇒ ⇒ ⇒ 交换请求顺序、响应顺序**不变**
+    # ⇒ ⇒ ⇒ 攻击者据此判定**哪个 id 真实存在**（跨项目 = 存在）。
+    #
+    # ⇒ ⇒ ⇒ 这里按 `entries` 的**原始顺序**就地重建失败清单
+    # ⇒ ⇒ ⇒ 顺序**不携带**任何信息。
+    #
+    # ⚠️ 用 `id(entry)` 认条目（`entry` 是 dict ⇒ **不可哈希**）
+    # ⇒ ⇒ ⇒ 但同一批请求里这些 dict 是**同一批新建**的（`model_dump()`）
+    # ⇒ ⇒ ⇒ 身份唯一 ⇒ ⇒ ⇒ 映射可靠。
+    failed_by_entry: dict[int, dict] = {}
     for entry in entries:
         ok, _reason = await _source_project_allowed(
             db,
@@ -489,9 +520,11 @@ async def bulk_sync_equipment(
             allowed.append(entry)
         else:
             # ⚠️ 与「源记录不存在」**逐字同形**（同一个构造点 ⇒ 不会分叉）
-            denied.append(persist_service.source_not_found_failed_item(entry))
+            failed_by_entry[id(entry)] = persist_service.source_not_found_failed_item(entry)
     succeeded, failed = await persist_service.bulk_sync_from_sources(allowed, db)
-    failed = denied + failed
+    for item in failed:
+        failed_by_entry[id(item["entry"])] = item
+    failed = [failed_by_entry[id(e)] for e in entries if id(e) in failed_by_entry]
     source_statuses = await _source_status_map(db, succeeded)
     if any(f.get("error_code") == persist_service.SOURCE_RECORD_NOT_FOUND for f in failed):
         response.status_code = status.HTTP_404_NOT_FOUND
