@@ -6936,3 +6936,9 @@
 | 11:42 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | inline fix | ~21 |
 | 11:55 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | 4→8 lines | ~171 |
 | 11:55 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | 5→6 lines | ~204 |
+| 12:58 | Created docs/ce-decisions/2026-12-14-open-item-rulings.md | — | ~1138 |
+| 12:59 | Edited docs/ce-decisions/2026-12-13-c4-decision-sheet.md | 25→27 lines | ~1233 |
+| 12:59 | Edited docs/ce-decisions/2026-12-13-c4-decision-sheet.md | 6→11 lines | ~133 |
+| 12:59 | Edited TODOS.md | expanded (+9 lines) | ~212 |
+| 13:00 | Edited TODOS.md | expanded (+24 lines) | ~248 |
+| 13:00 | Edited TODOS.md | 27 → 28 | ~33 |

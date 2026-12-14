@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-14T03:55:18.994Z
-> Files: 1993 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-14T05:00:23.898Z
+> Files: 1994 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4527 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~39791 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~40171 tok)
 
 ## .claude/rules/
 
@@ -690,8 +690,9 @@
 
 ## docs/ce-decisions/
 
-- `2026-12-13-c4-decision-sheet.md` — C4 裁决单（2026-12-13）—— **只提问 · 不代填 · 不产代码** (~4006 tok)
+- `2026-12-13-c4-decision-sheet.md` — C4 裁决单（2026-12-13）—— **只提问 · 不代填 · 不产代码**（✅ **已裁决 · 2026-12-14**） (~5718 tok)
 - `2026-12-13-c4-fact-dossier.md` — C4 裁决单 · 事实底稿（2026-12-13） (~10764 tok)
+- `2026-12-14-open-item-rulings.md` — 裁决记录 · 清理计划收尾后的**开条目**口径裁决（2026-12-14） (~1067 tok)
 
 ## docs/contracts/
 
