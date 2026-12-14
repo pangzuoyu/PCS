@@ -180,6 +180,54 @@ class DeliverableSignStatus(str, enum.Enum):
     OBSOLETE = "OBSOLETE"
 
 
+class DeliverableType(str, enum.Enum):
+    """交付物**类型**词表 —— 本仓唯一的 `deliverable_type` 真相源。
+
+    ## 为什么要有它（TODO-291 #8 · 裁决 2026-12-14）
+
+    `deliverable_type` 的词表曾**三处各写各的**：
+
+    - `app/models/deliverable.py` 列注释 ⇒ `…/CALC_BOOK/…` ⇒ **笔误**（代码里没有这个值）
+    - `app/schemas/deliverable.py` 字段描述 ⇒ `CALCULATION_BOOK`/`DRAWING`/`CHANGE_NOTICE 等`
+      ⇒ 含 `DRAWING`（**签署矩阵的 `doc_type`**）
+    - 代码实际写入 ⇒ `CALCULATION_BOOK` / `CHANGE_NOTICE`
+
+    ⇒ ⇒ ⇒ 前端照描述理解、后端按另一套存 ⇒ ⇒ ⇒ 「拼错 ⇒ 200 + 空列表 ⇒
+    用户以为没有交付物」。
+
+    ⇒ 裁决：**以代码为准** ⇒ ⇒ ⇒ 模型注释与 schema 描述**都引用本枚举**
+    ⇒ ⇒ ⇒ 清单只有一份 ⇒ ⇒ ⇒ 守卫 `tests/test_deliverable_type_vocabulary.py` 钉住它。
+
+    ## 值域出处
+
+    - `spec/工艺专用综合计算软件——合并数据字典.md:880`（`DeliverableType` 行）
+    - `spec/工艺专用综合计算软件需求规格说明书 Web版 P0.md:242`
+      （+ `EQUIP_DATASHEET` / `PURCHASE_LIST`）
+
+    ⚠️ **字典写的是 `CALC_BOOK`，代码写的是 `CALCULATION_BOOK`** ⇒ 裁决取后者
+    ⇒ ⇒ ⇒ **须登记 SPEC 修订**。
+
+    ⚠️ **不含 `DRAWING`** —— 那是**签署矩阵的 `doc_type`**（校审层级 spec），
+    不是交付物类型；混进来会让「签哪一层」和「交付什么」两件事分不清。
+
+    ⚠️ 本枚举**只是词表**，**不构成入参校验** —— 字段仍是 `str`
+    ⇒ ⇒ ⇒ 收紧（自由串 ⇒ 枚举参数 ⇒ 非法值 422）另议（TODO-291 #7）。
+    """
+
+    PIPE_LIST = "PIPE_LIST"
+    EQUIP_LIST = "EQUIP_LIST"
+    CALCULATION_BOOK = "CALCULATION_BOOK"
+    PUMP_DATASHEET = "PUMP_DATASHEET"
+    PSV_DATASHEET = "PSV_DATASHEET"
+    HEAT_DATASHEET = "HEAT_DATASHEET"
+    VESSEL_DATASHEET = "VESSEL_DATASHEET"
+    EQUIP_DATASHEET = "EQUIP_DATASHEET"
+    PURCHASE_LIST = "PURCHASE_LIST"
+    UTIL_SUMMARY = "UTIL_SUMMARY"
+    CHANGE_NOTICE = "CHANGE_NOTICE"
+    CUSTOM_REPORT = "CUSTOM_REPORT"
+
+
 class WorkspaceType(str, enum.Enum):
     """工作区类型 3 类（FORMAL/PERSONAL/TEMPORARY）。
 

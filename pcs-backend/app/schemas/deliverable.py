@@ -16,7 +16,15 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.core.enums import DeliverableSignStatus
+from app.core.enums import DeliverableSignStatus, DeliverableType
+
+#: `deliverable_type` 的字段描述 —— **由词表派生**（不手抄清单）。
+#:
+#: ⚠️ 曾手抄过两份**互相不一致**的清单（模型注释 `CALC_BOOK` 笔误 · 本文件
+#: `CALCULATION_BOOK`/`DRAWING`）⇒ ⇒ ⇒ 派生 ⇒ ⇒ ⇒ 清单只有一份。
+DELIVERABLE_TYPE_DESCRIPTION = "交付物类型：" + "/".join(
+    t.value for t in DeliverableType
+)
 
 
 class DeliverableResponse(BaseModel):
@@ -30,7 +38,7 @@ class DeliverableResponse(BaseModel):
 
     deliverable_id: uuid.UUID
     project_id: uuid.UUID
-    deliverable_type: str = Field(description="CALCULATION_BOOK/DRAWING/CHANGE_NOTICE 等")
+    deliverable_type: str = Field(description=DELIVERABLE_TYPE_DESCRIPTION)
     scope_type: str
     scope_value: str | None = None
     doc_no: str

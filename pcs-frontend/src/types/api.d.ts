@@ -10554,7 +10554,7 @@ export interface components {
             project_id: string;
             /**
              * Deliverable Type
-             * @description CALCULATION_BOOK/DRAWING/CHANGE_NOTICE 等
+             * @description 交付物类型：PIPE_LIST/EQUIP_LIST/CALCULATION_BOOK/PUMP_DATASHEET/PSV_DATASHEET/HEAT_DATASHEET/VESSEL_DATASHEET/EQUIP_DATASHEET/PURCHASE_LIST/UTIL_SUMMARY/CHANGE_NOTICE/CUSTOM_REPORT
              */
             deliverable_type: string;
             /** Scope Type */
