@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-14T03:17:13.228Z",
+    "lastScanned": "2026-12-14T03:42:32.758Z",
     "fileCount": 1993,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "653fad921d63e9827c80234d2dd44a80c80b03939d88383a65dd714d8ce89fea",
-    "storeUpdatedAt": "2026-12-14T03:17:13.243Z",
-    "rootHash": "7f1603e45869c107"
+    "renderedHash": "8df9749f468b772b2583779e1fd03371b5e581fff45b2fd176fa91e7d6af9dbb",
+    "storeUpdatedAt": "2026-12-14T03:42:32.773Z",
+    "rootHash": "8aedcecbf384e1e1"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -74471,11 +74471,11 @@
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md": {
       "description": "QA 报告 · pcs-backend · TODOS 清理计划（批 1 + 批 2）· 2026-12-14",
-      "tokens": 2025,
-      "hash": "3c0dff8f5dcf2165",
-      "size": 11661,
-      "mtimeMs": 1797200407574.6284,
-      "updatedAt": "2026-12-13T22:20:07.628Z",
+      "tokens": 2285,
+      "hash": "5de3af55b0c7c4df",
+      "size": 13338,
+      "mtimeMs": 1797219752706.1577,
+      "updatedAt": "2026-12-14T03:42:32.758Z",
       "source": "hook"
     },
     "docs/solutions/database-issues/vocab-rename-migration-must-cover-every-column.md": {

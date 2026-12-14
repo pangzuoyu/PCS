@@ -6929,3 +6929,8 @@
 | 06:24 | Created docs/solutions/domain-data/dedup-must-happen-before-render-pointer-row-keeps-contract-id.md | — | ~911 |
 | 11:08 | Edited pcs-backend/tests/alembic/test_p10_020_report_files_dup_of.py | modified after() | ~662 |
 | 11:17 | Created docs/solutions/testing-issues/nested-transaction-in-pg-engine-test-self-deadlocks.md | — | ~758 |
+| 11:42 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | 4→4 lines | ~190 |
+| 11:42 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | inline fix | ~25 |
+| 11:42 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | expanded (+13 lines) | ~234 |
+| 11:42 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | 4→6 lines | ~159 |
+| 11:42 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md | inline fix | ~21 |
