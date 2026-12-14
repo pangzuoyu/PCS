@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import uuid
+from typing import get_args
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,9 +28,16 @@ from app.models.deliverable import (
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
+from app.schemas.deliverable_write import VersionPurpose
 from app.services import revision_sequence
 from app.services.audit_service import AuditService
 from app.services.signature_matrix_service import SignatureMatrixService
+
+#: 版本目的的**权威词表**（13 值）—— 取自 schema 的 `Literal` ⇒ **单一真相源**。
+#: ⚠️ 矩阵的 `version_purpose` 有自己的取值（`PUBLISHED` / `DRAFT` …）⇒ ⇒ ⇒
+#: 那些**不是**版本目的 ⇒ ⇒ ⇒ 拿它们当版本目的的矩阵**不能**用来签发版本。
+_VERSION_PURPOSES = frozenset(get_args(VersionPurpose))
+
 
 
 class DeliverableService:
@@ -242,6 +250,12 @@ class DeliverableService:
                 status=409,
             )
 
+        # ⚠️ **矩阵范围闸**（TODO-291 #9 · 裁决 2026-12-14 §3）——
+        # ⚠️ **位置 = 契约**：在**幂等探针之后、状态闸之后、版本目的闸之后**
+        # ⇒ ⇒ ⇒ 既有码（`DELIVERABLE_ALREADY_ISSUED` / `DELIVERABLE_NOT_REISSUABLE`
+        # / `VERSION_*`）**永远先赢** ⇒ ⇒ ⇒ **既有前端分支零影响**。
+        await cls._assert_matrix_scope(db, deliverable=deliverable)
+
         doc_no = await cls._allocate_doc_no(db, deliverable=deliverable)
 
         version = await cls.create_version_row(
@@ -370,6 +384,62 @@ class DeliverableService:
         deliverable.sign_status = DeliverableSignStatus.PENDING
         await db.flush()
         return version
+
+    @classmethod
+    async def _assert_matrix_scope(
+        cls, db: AsyncSession, *, deliverable: Deliverable
+    ) -> None:
+        """矩阵的 `doc_type` / `version_purpose` 必须**服务于这个目标**（TODO-291 #9）。
+
+        ## 为什么这道闸存在
+
+        签署矩阵有两列：`doc_type`（这张矩阵签哪类文件）与 `version_purpose`
+        （这张矩阵按哪个版本目的选步骤）。此前这两列**只被回显** ⇒ ⇒ ⇒
+        「矩阵按版本目的选步骤」在实现里**是空的** ⇒ ⇒ ⇒ 降级成描述字段 = 骗人。
+
+        ## 两道比对
+
+        | 比对 | 不匹配 ⇒ |
+        |---|---|
+        | `matrix.doc_type` vs `deliverable.deliverable_type` | 409 `DELIVERABLE_MATRIX_TYPE_MISMATCH` |
+        | `matrix.version_purpose` ∉ 版本目的词表（13 值）| 409 `DELIVERABLE_MATRIX_PURPOSE_INVALID` |
+
+        ⚠️ **为什么第二条不是「矩阵目的 == 本次请求的目的」** ——
+        既有契约（`test_second_purpose_gets_rev_two`）要求「同一交付物换版本目的 ⇒
+        rev 递增」⇒ ⇒ ⇒ 严格相等会把**合法流程拦死** ⇒ ⇒ ⇒ 改成
+        「矩阵声明的目的**必须是真目的**」（`PUBLISHED` / `DRAFT` 是矩阵词表的值，
+        **不是**版本目的 ⇒ 拿它们当版本目的的矩阵不服务于版本签发）。
+
+        ⚠️ **位置 = 契约**（`docs/solutions/workflow-patterns/
+           new-guard-must-not-steal-existing-error-code.md`）⇒ ⇒ ⇒ 本闸在
+        **幂等探针之后、状态闸之后、版本目的闸之后** ⇒ ⇒ ⇒ 既有码永远先赢。
+        """
+        matrix = await db.get(SignatureMatrix, deliverable.matrix_id)
+        if matrix is None:
+            raise PcsError(
+                code="DELIVERABLE_MATRIX_NOT_FOUND",
+                message=f"签署矩阵 {deliverable.matrix_id} 不存在",
+                status=409,
+            )
+        if matrix.doc_type != deliverable.deliverable_type:
+            raise PcsError(
+                code="DELIVERABLE_MATRIX_TYPE_MISMATCH",
+                message=(
+                    f"签署矩阵 {matrix.matrix_name} 的文件类型是 "
+                    f"{matrix.doc_type}，与交付物类型 "
+                    f"{deliverable.deliverable_type} 不一致，不能签发"
+                ),
+                status=409,
+            )
+        if matrix.version_purpose not in _VERSION_PURPOSES:
+            raise PcsError(
+                code="DELIVERABLE_MATRIX_PURPOSE_INVALID",
+                message=(
+                    f"签署矩阵 {matrix.matrix_name} 声明的版本目的 "
+                    f"{matrix.version_purpose} 不是版本目的，不能用于签发版本"
+                ),
+                status=409,
+            )
 
     @classmethod
     async def _assert_matrix_bound(

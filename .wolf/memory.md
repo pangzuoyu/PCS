@@ -7033,3 +7033,11 @@
 | 21:55 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-ruling-batch1.md | inline fix | ~25 |
 | 21:55 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-ruling-batch1.md | 6→10 lines | ~155 |
 | 22:08 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-14-ruling-batch1.md | 3→5 lines | ~103 |
+| 22:37 | Created docs/superpowers/plans/2026-12-14-ruling-implementation-batch2.md | — | ~1198 |
+| 22:37 | Created .superpowers/sdd/2026-12-14-ruling-implementation-batch2/progress.md | — | ~209 |
+| 22:38 | Created pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py | — | ~1915 |
+| 22:39 | Edited pcs-backend/app/services/deliverable/issue.py | added 1 import(s) | ~73 |
+| 22:39 | Edited pcs-backend/app/services/deliverable/issue.py | expanded (+6 lines) | ~114 |
+| 22:39 | Edited pcs-backend/app/services/deliverable/issue.py | added 1 import(s) | ~64 |
+| 22:39 | Edited pcs-backend/app/services/deliverable/issue.py | modified _assert_matrix_scope() | ~622 |
+| 22:39 | Edited pcs-backend/app/services/deliverable/issue.py | expanded (+6 lines) | ~110 |
