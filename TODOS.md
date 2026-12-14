@@ -23,7 +23,7 @@
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（27 条）⇒ ⇒ **已关闭**的 244 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（28 条）⇒ ⇒ **已关闭**的 244 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -54,6 +54,7 @@
 | `TODO-291` | 🟡 | 交付物 issue 面深审的 **7 条 MEDIUM + 2 条 LOW** 遗留 |
 | `TODO-296` | 🟢 | 前端导入向导**只显示** `committed_count` ⇒ ⇒ ⇒ `skipped_count` / `unreliable_count` **不可见** |
 | `TODO-297` | 🟡 | 存量 `report_files` 行的 `file_sha256` **永远补不上** ⇒ ⇒ ⇒ `verify` 对**存量文件**永久 `match=null` |
+| `TODO-298` | 🟢 | 裁决实施批 A 的**最终评审 7 条 MINOR** 未修（404 写法不统一 · 前端错误信封丢失 · 词表 message 质量 · 契约 404 体无 schema · mock 无 404 契约覆盖）|
 
 > ⚠️ **2026-12-14 · 六条开条目的裁决已落一半**：裁决全文 ⇒ `docs/ce-decisions/2026-12-14-open-item-rulings.md`
 > ⇒ **裁决实施批 A（后端小批）已落地**：`TODO-295`（另存 `file_sha256` 列 · 闭）·
@@ -1219,6 +1220,35 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 **证据**：`pcs-backend/app/services/report/report_service.py:524-540`（去重早退）·
 `pcs-backend/app/api/v1/report.py::_file_intact`（`file_sha256 is None` ⇒ 返回 `None`）。
+
+---
+
+## TODO-298: 裁决实施批 A 的**最终评审 7 条 MINOR** 未修（措辞 / 词表消息质量 / 契约 404 体 / mock 覆盖）🟢
+
+**来源**：裁决实施批 A 的**最终评审**（2026-12-14 · MINOR · M-1 … M-7）⇒ ⇒ ⇒
+按执行规程 **MINOR 不进修复轮**（只修 Critical / Important）⇒ ⇒ ⇒ 本条即那批
+**延后登记**（⇒ 免得落在 gitignore 的报告里 ⇒ 下一个人看不见）。
+
+**逐条**（编号沿用评审）：
+
+| # | 事实 | 位置 |
+|---|---|---|
+| M-1 | 同一批改动里 404 有**两种写法**（字面量 `404` vs `status.HTTP_404_NOT_FOUND`）⇒ 纯风格，无行为差 | `app/api/v1/stream_batch.py` · `app/api/v1/equip_list.py` |
+| M-2 | 前端形状守卫抛**裸 `Error`**（不带信封）⇒ 页面渲染成 `HTTP_500：批量提交校对失败`（机器码误导，实际可能是 404 信封）| `pcs-frontend/src/api/stream.ts` |
+| M-3 | 词表扫描器的 `raise HTTPException` 分支**不处理 f-string** ⇒ `HTTP_422` 的 message 为空串（与 `PcsError` 分支质量不一致）| `app/services/meta_service.py` |
+| M-4 | `HTTP_403` 的词表 message 取「同码最长」⇒ 显示的是 `workspaces.py` 的无关文案（纯展示）| `app/services/meta_service.py` |
+| M-5 | ~~`TODOS.md` 把扫描器描述成「枚举成员 · 抛码字面量 · 兜底白名单」~~ ⇒ **本批已随 I-3 / I-4 一并更正**（那行描述的正是刚改的扫描器）| — |
+| M-6 | mock 的 404 分支**无契约校验覆盖**（OpenAPI 的 404 无 content schema ⇒ 形状无机器校验）；另 mock 的 `total` 与真后端（去重后条数）有**既有**差异 | `pcs-frontend/src/mocks/domains/streams.ts` |
+| M-7 | OpenAPI 里两个批量端点的 **404 只登记 `description`**、无 `model`/`content` ⇒ 契约生成的客户端类型拿不到 404 体 | `app/api/v1/stream_batch.py` · `app/api/v1/equip_list.py` |
+
+**修法方向**：M-1 归一写法 · M-2 把信封的 `code`/`message` 带进抛出的错误 · M-3 / M-4 让
+「同码多站点」的消息选取有确定规则 · M-6 补一条 404 分支的形状守卫用例 ·
+M-7 给 404 登记 `content` schema（⇒ **契约要滚基线**）。
+
+**归属**：独立小批（前端 + 契约）⇒ **可与 `TODO-296`（纯前端小批）合并**。
+
+**证据**：裁决实施批 A 的 SDD 台账 `.superpowers/sdd/2026-12-14-ruling-implementation-batch1/progress.md`
+（gitignore ⇒ 本条是**仓内**唯一留痕处）。
 
 ---
 
