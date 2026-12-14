@@ -305,7 +305,7 @@ async def test_ungranted_caller_entry_is_reported_as_failed(
     ## ⚠️ 为什么批量端点要单独一档
 
     `POST /streams/batch-submit` 的跨项目条目按「**不存在**」处理
-    ⇒ ⇒ ⇒ 表达成 `failed[]` 里的一条 ⇒ ⇒ ⇒ 整体是 **207**；
+    ⇒ ⇒ ⇒ 表达成 `failed[]` 里的一条 ⇒ ⇒ ⇒ 整体是 **404**；
     `POST /equipment-list/bulk-sync` ⇒ **200** + `failed[]`。
 
     ⇒ ⇒ ⇒ 「无权 ⇒ 404」在批量端点上**恒不成立** ⇒ ⇒ ⇒ 断言必须改成
@@ -313,7 +313,7 @@ async def test_ungranted_caller_entry_is_reported_as_failed(
     ⇒ ⇒ ⇒ + 「**没有**任何一条被写成成功」。
 
     ⚠️ **码必须对得上**：`SIM_STREAM_NOT_FOUND`（与「真不存在」**同码** ⇒
-    枚举不出存在性 —— 这正是设计）· `PROJECT_ACCESS_DENIED`（bulk-sync）。
+    枚举不出存在性 —— 这正是设计）· `SOURCE_RECORD_NOT_FOUND`（bulk-sync）。
     """
     if spec.mode != "batch":
         pytest.skip("非批量端点 ⇒ 走「无权 ⇒ 404」那条")

@@ -20,7 +20,7 @@ from __future__ import annotations
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
@@ -447,9 +447,18 @@ async def sync_equipment(
     "/bulk-sync",
     response_model=EquipListBulkSyncResponse,
     status_code=status.HTTP_200_OK,
+    responses={
+        404: {
+            "description": (
+                "批次里有「源记录不存在 / 跨项目」的条目 —— 与单对象端点**同口径**"
+                "（响应体仍是批量结果：succeeded / failed 两张清单）"
+            )
+        }
+    },
 )
 async def bulk_sync_equipment(
     body: EquipListBulkSyncRequest,
+    response: Response,
     db: Annotated[AsyncSession, Depends(get_db)],
     user: Annotated[_Actor, Depends(current_actor)],
 ) -> EquipListBulkSyncResponse:
@@ -457,13 +466,19 @@ async def bulk_sync_equipment(
 
     ⚠️⚠️ **逐条项目预检**（2026-11-19 · P10-C · T3 补）：写入落在**源记录的
     项目**上 ⇒ ⇒ 无权 ⇒ ⇒ **不写**（标 `failed`）⇒ ⇒ 与单条 sync 同口径。
+
+    ⚠️⚠️ **口径归一**（人裁 2026-12-14 §5）：跨项目的条目与「源记录不存在」
+    的条目 ⇒ 失败项**逐字相同**（同一个码 + 同一句文案）⇒ ⇒ ⇒ 枚举不出
+    id 是否存在（此前跨项目那条写的是「无权同步项目 {project_id} 的设备」
+    ⇒ **直接泄漏 project_id**）。
+    ⇒ ⇒ ⇒ 且批次里有这类条目 ⇒ **整体状态码 404**（与单对象端点同一条规则）。
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     entries = [e.model_dump() for e in body.entries]
     allowed: list[dict] = []
     denied: list[dict] = []
     for entry in entries:
-        ok, reason = await _source_project_allowed(
+        ok, _reason = await _source_project_allowed(
             db,
             source_module=entry["source_module"],
             source_record_id=entry["source_record_id"],
@@ -473,16 +488,13 @@ async def bulk_sync_equipment(
         if ok:
             allowed.append(entry)
         else:
-            denied.append(
-                {
-                    "entry": entry,
-                    "error_code": "PROJECT_ACCESS_DENIED",
-                    "error_message": reason,
-                }
-            )
+            # ⚠️ 与「源记录不存在」**逐字同形**（同一个构造点 ⇒ 不会分叉）
+            denied.append(persist_service.source_not_found_failed_item(entry))
     succeeded, failed = await persist_service.bulk_sync_from_sources(allowed, db)
     failed = denied + failed
     source_statuses = await _source_status_map(db, succeeded)
+    if any(f.get("error_code") == persist_service.SOURCE_RECORD_NOT_FOUND for f in failed):
+        response.status_code = status.HTTP_404_NOT_FOUND
     return EquipListBulkSyncResponse(
         succeeded=[
             EquipListSyncResponse(

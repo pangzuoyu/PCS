@@ -420,6 +420,66 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
     );
   });
 
+  it('⚠️⚠️ 批量回 **404**（批次里有「不存在 / 跨项目」条目）⇒ 摘要**照样**出得来', async () => {
+    // ⚠️ 人裁 2026-12-14 §5：批次里有「不存在 / 跨项目」的条目 ⇒ 后端把
+    //    **整体状态码**改成 404（与单对象端点同口径）⇒ ⇒ ⇒ 响应体**仍是
+    //    批次结果** ⇒ ⇒ ⇒ 前端**必须**把它当**结果**收下 ⇒ ⇒ ⇒ 否则
+    //    axios 抛异常 ⇒ 失败清单**整份丢失** ⇒ 用户看不到「哪几条没成」。
+    server.use(
+      http.post('/api/v1/streams/batch-submit', async ({ request }) => {
+        const body = (await request.json()) as { stream_ids: string[] };
+        return HttpResponse.json(
+          {
+            batch_id: 'b-404',
+            total: body.stream_ids.length,
+            succeeded: [
+              {
+                status: 'succeeded',
+                stream_id: body.stream_ids[0],
+                from_status: 'DRAFT',
+                to_status: 'IN_APPROVAL',
+                note: null,
+              },
+            ],
+            failed: [
+              {
+                status: 'failed',
+                stream_id: body.stream_ids[1] ?? 's-2',
+                reason: 'SIM_STREAM_NOT_FOUND',
+                detail: '物流 s-2 不存在',
+              },
+            ],
+            dry_run: false,
+            warning: null,
+          },
+          { status: 404 },
+        );
+      }),
+    );
+    rows = [makeStream(), makeStream({ stream_id: 's-2', stream_name: '塔顶气' })];
+    renderPage();
+    await waitFor(() => expect(screen.getAllByTestId('stream-row').length).toBe(2));
+
+    const headerCheckbox = document.querySelector(
+      '.ant-table-selection-column .ant-checkbox-input',
+    ) as HTMLInputElement;
+    fireEvent.click(headerCheckbox);
+    await waitFor(() =>
+      expect(screen.getByTestId('stream-batch-submit')).not.toBeDisabled(),
+    );
+    fireEvent.click(screen.getByTestId('stream-batch-submit'));
+
+    await waitFor(() => expect(screen.getByTestId('stream-batch-summary')).toBeTruthy());
+    const summary = screen.getByTestId('stream-batch-summary').textContent ?? '';
+    expect(summary).toContain('成功 1');
+    expect(summary).toContain('失败 1');
+    // ⚠️ 失败项**带原因**（404 路径也不能丢清单）
+    const failures = screen.getByTestId('stream-batch-failures').textContent ?? '';
+    expect(failures).toContain('SIM_STREAM_NOT_FOUND');
+    // ⚠️ **不是**「整批失败」⇒ 页面上不该出现批量错误条
+    expect(screen.queryByTestId('stream-batch-error')).toBeNull();
+  });
+
   it('⚠️ 批量部分失败 ⇒ 关闭弹窗后仍能「只重试失败项」（TODO-116）', async () => {
     // ⚠️ 这是 TODO-116 的核心：失败清单**不随弹窗关闭而丢** ⇒ 用户能一键重试。
     const sent: string[][] = [];

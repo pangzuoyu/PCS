@@ -3123,7 +3123,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * 批量提交校对（DRAFT → IN_APPROVAL，207 Multi-Status）
+         * 批量提交校对（DRAFT → IN_APPROVAL；207 Multi-Status / 404 not-found）
          * @description 批量提交校对。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN（与单条端点同口径）。
@@ -3131,6 +3131,13 @@ export interface paths {
          *     ⚠️ **207 Multi-Status**：一条失败**不回滚**其它条 ⇒ 成功与失败**分两张清单**
          *     返回（`succeeded` / `failed`）。⚠️ 207 是 **2xx** ⇒ 客户端**不会**自动
          *     抛异常 ⇒ 必须自己看 `failed`。
+         *
+         *     ⚠️ **整体状态码 = 404**（当批次里有「不存在 / 跨项目」条目时）——
+         *     **口径归一**（人裁 2026-12-14 §5）：批量层与单对象层**同一条规则**
+         *     ⇒ 「不存在 = 无权 = 404」⇒ ⇒ ⇒ 枚举不出那个 id 是否存在。
+         *
+         *     ⚠️ **响应体不变**（仍是批次结果）⇒ 部分成功的成果**不丢**
+         *     ⇒ ⇒ ⇒ 客户端**必须从响应体**读清单（不能只看状态码）。
          */
         post: operations["batch_submit_streams_api_v1_streams_batch_submit_post"];
         delete?: never;
@@ -3310,6 +3317,12 @@ export interface paths {
          *
          *     ⚠️⚠️ **逐条项目预检**（2026-11-19 · P10-C · T3 补）：写入落在**源记录的
          *     项目**上 ⇒ ⇒ 无权 ⇒ ⇒ **不写**（标 `failed`）⇒ ⇒ 与单条 sync 同口径。
+         *
+         *     ⚠️⚠️ **口径归一**（人裁 2026-12-14 §5）：跨项目的条目与「源记录不存在」
+         *     的条目 ⇒ 失败项**逐字相同**（同一个码 + 同一句文案）⇒ ⇒ ⇒ 枚举不出
+         *     id 是否存在（此前跨项目那条写的是「无权同步项目 {project_id} 的设备」
+         *     ⇒ **直接泄漏 project_id**）。
+         *     ⇒ ⇒ ⇒ 且批次里有这类条目 ⇒ **整体状态码 404**（与单对象端点同一条规则）。
          */
         post: operations["bulk_sync_equipment_api_v1_equipment_list_bulk_sync_post"];
         delete?: never;
@@ -29661,6 +29674,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description 批次里有「不存在 / 跨项目」的条目 —— 与单对象端点**同口径**（响应体仍是批次结果：succeeded / failed 两张清单） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description 超过批次上限 —— SIM_STREAM_BATCH_LIMIT_EXCEEDED */
             422: {
                 headers: {
@@ -29914,6 +29934,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EquipListBulkSyncResponse"];
                 };
+            };
+            /** @description 批次里有「源记录不存在 / 跨项目」的条目 —— 与单对象端点**同口径**（响应体仍是批量结果：succeeded / failed 两张清单） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
             422: {

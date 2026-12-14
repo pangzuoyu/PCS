@@ -3,6 +3,8 @@
 守四件事：
 
 1. **207 Multi-Status**：一条成功 + 一条失败 ⇒ 仍然 207（不是 200 也不是 500）；
+   ⚠️ **例外**：失败项里有「不存在 / 跨项目」⇒ 整体 **404**（人裁 2026-12-14 §5
+   · 与单对象端点口径归一）⇒ 响应体不变；
 2. **ACL**：非 `DESIGNER` / `PROCESS_CONTROLLOR` / `SYSTEM_ADMIN` ⇒ 整批 403
    （与单条端点同口径）；
 3. **上限**：超过 `stream.batch_submit_limit` ⇒ 422 `SIM_STREAM_BATCH_LIMIT_EXCEEDED`；
@@ -92,10 +94,16 @@ async def _make_draft(db: AsyncSession, proj, name: str) -> Stream:
     return stream
 
 
-async def test_batch_submit_returns_207_with_both_lists(
+async def test_batch_submit_with_not_found_item_answers_404_with_both_lists(
     client, db_session, make_project, designer_headers
 ):
-    """⚠️ 一条成功 + 一条失败 ⇒ **207**，两张清单各自完整。"""
+    """⚠️ 一条成功 + 一条**不存在** ⇒ 整体 **404**（人裁 2026-12-14 §5）。
+
+    ⚠️ **为什么不是 207**：批量端点族与单对象端点**口径归一**
+    ⇒ 「不存在 / 跨项目」在**批量层**也回 **404** ⇒ ⇒ ⇒ 整体状态码
+    **不再**泄露「这一批里有一项不可见」。
+    ⚠️ **响应体不变**（两张清单各自完整）⇒ 部分成功的成果**不丢**。
+    """
     proj = make_project
     good = await _make_draft(db_session, proj, "GOOD")
     missing = uuid.uuid4()
@@ -106,7 +114,7 @@ async def test_batch_submit_returns_207_with_both_lists(
         headers=designer_headers,
     )
 
-    assert resp.status_code == 207, resp.text
+    assert resp.status_code == 404, resp.text
     body = resp.json()
     assert body["total"] == 2
     assert [s["stream_id"] for s in body["succeeded"]] == [str(good.stream_id)]

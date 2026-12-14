@@ -95,6 +95,13 @@ COMPOSITION_TOLERANCE = 0.005
 #: 幂等命中时的 `note`。
 NOTE_ALREADY_IN_APPROVAL = "already_in_approval"
 
+#: 「不存在 / 跨项目」的失败码（**唯一**真相源）。
+#:
+#: ⚠️ **跨项目与真不存在用同一个码** ⇒ ⇒ ⇒ 不可枚举（判据见 `docs/ce-decisions/
+#: 2026-12-14-open-item-rulings.md` §5）⇒ ⇒ ⇒ 端点层据此把整体状态码
+#: 归一成 **404**（与单对象端点同口径）。
+SIM_STREAM_NOT_FOUND = "SIM_STREAM_NOT_FOUND"
+
 
 async def _batch_limit(db: AsyncSession) -> int:
     """批次上限（`system_settings.stream.batch_submit_limit`，默认 100）。
@@ -280,7 +287,7 @@ async def _submit_one_inner(
         return BatchFailedItem(
             status="failed",
             stream_id=stream_id,
-            reason="SIM_STREAM_NOT_FOUND",
+            reason=SIM_STREAM_NOT_FOUND,
             detail=f"物流 {stream_id} 不存在",
         )
 
@@ -305,7 +312,7 @@ async def _submit_one_inner(
         return BatchFailedItem(
             status="failed",
             stream_id=stream_id,
-            reason="SIM_STREAM_NOT_FOUND",
+            reason=SIM_STREAM_NOT_FOUND,
             detail=f"物流 {stream_id} 不存在",
         )
 
@@ -329,7 +336,7 @@ async def _submit_one_inner(
         return BatchFailedItem(
             status="failed",
             stream_id=stream_id,
-            reason="SIM_STREAM_NOT_FOUND",
+            reason=SIM_STREAM_NOT_FOUND,
             detail=f"物流 {stream_id} 不存在",
         )
 

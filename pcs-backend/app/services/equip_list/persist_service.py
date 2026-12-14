@@ -14,6 +14,7 @@ Per R8 ruling 补 API 层；sync_service (S1-4) 是主入口，本文件是批�
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -21,6 +22,29 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.equipment import EquipmentList
 from app.services.equip_list.sync_service import sync_from_source
+
+#: 「源记录不存在」的失败码（**唯一**真相源）。
+#:
+#: ⚠️ **跨项目条目也用这个码**（人裁 2026-12-14 §5 · 口径归一）
+#: ⇒ ⇒ ⇒ 「无权」与「不存在」在批量层**逐字同形** ⇒ ⇒ ⇒ 枚举不出 id 是否存在。
+SOURCE_RECORD_NOT_FOUND = "SOURCE_RECORD_NOT_FOUND"
+
+
+def source_not_found_failed_item(entry: dict) -> dict[str, Any]:
+    """「源记录不存在」的失败项（**唯一**构造点）。
+
+    ⚠️ **跨项目与「真不存在」共用这一处** ⇒ ⇒ ⇒ 两个失败项**逐字相同**
+    ⇒ ⇒ ⇒ 枚举不出那个 id 是否存在（此前跨项目那项写的是
+    「无权同步项目 {project_id} 的设备」⇒ **直接泄漏 project_id**）。
+
+    ⚠️ 文案与单对象端点的 404（`app/api/v1/equip_list.py::_guard_source_project`）
+    **逐字相同** ⇒ ⇒ ⇒ 全站一条规则。
+    """
+    return {
+        "entry": entry,
+        "error_code": SOURCE_RECORD_NOT_FOUND,
+        "error_message": f"Source record not found: {entry['source_record_id']}",
+    }
 
 
 async def bulk_sync_from_sources(
@@ -49,6 +73,10 @@ async def bulk_sync_from_sources(
                 db=db,
             )
             succeeded.append(result)
+        except LookupError:
+            # ⚠️ **源记录不存在** ⇒ 用**唯一**的失败项构造点
+            # ⇒ ⇒ ⇒ 与跨项目那条**逐字同形**（人裁 2026-12-14 §5）。
+            failed.append(source_not_found_failed_item(entry))
         except Exception as e:  # noqa: BLE001
             failed.append(
                 {

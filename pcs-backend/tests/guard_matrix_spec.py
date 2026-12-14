@@ -174,20 +174,21 @@ class S2Spec:
     #: ⇒ ⇒ ⇒ `ReportFile` 的磁盘文件（要在存储根里落一个真文件）。
     prepare: Any = None
     #: 端点形状：`record`（默认 · 一条记录 ⇒ 守卫抛 **404**）
-    #: ⇒ ⇒ ⇒ `batch`（批量 ⇒ 守卫以**失败项**表达 ⇒ 整体 **2xx**）。
+    #: ⇒ ⇒ ⇒ `batch`（批量 ⇒ 守卫以**失败项**表达 ⇒ 整体 **404**）。
     #:
     #: ⚠️ **为什么批量端点要单独一档**（批 S2g）：`POST /streams/batch-submit`
     #: ⇒ ⇒ ⇒ 跨项目条目按「不存在」处理 ⇒ 表达成 `failed[]` 里的一条
-    #: ⇒ ⇒ ⇒ 整体是 **207**；`POST /equipment-list/bulk-sync` ⇒ **200** + `failed[]`
-    #: ⇒ ⇒ ⇒ ⇒ 「无权 ⇒ 404」这条断言在批量端点上**恒不成立**
-    #: ⇒ ⇒ ⇒ ⇒ 断言必须改成「**我们那条**落在 `failed` 里 + 码对得上」。
+    #: ⇒ ⇒ ⇒ 整体是 **404**；`POST /equipment-list/bulk-sync` ⇒ **404** + `failed[]`
+    #: ⇒ ⇒ ⇒ ⇒ 「无权 ⇒ **抛** 404」这条断言在批量端点上**恒不成立**
+    #: ⇒ ⇒ ⇒ ⇒ 断言必须改成「**我们那条**落在 `failed` 里 + 码对得上」
+    #: ⇒ ⇒ ⇒ ⇒（**整体**状态码是 404 ⇒ 见 `batch_status`）。
     mode: str = "record"
     #: **批量**模式的请求体构造器：`def (pk, aux_pks, seeded) -> dict`
     #: ⇒ ⇒ ⇒ 为什么要有：批量请求体是**列表**（`stream_ids` / `entries`）
     #: ⇒ ⇒ ⇒ ⇒ 现有的 `body_from_pk` 只能填**标量**字段。
     body_builder: Any = None
-    #: **批量**模式：整体期望状态码（`207` / `200`）。
-    batch_status: int = 200
+    #: **批量**模式：整体期望状态码（**404** —— 与单对象端点同口径）。
+    batch_status: int = 404
     #: **批量**模式：失败项里「码」字段名（`reason` / `error_code`）。
     batch_fail_code_field: str = "reason"
     #: **批量**模式：失败项里的**期望码**（守卫抛的那个）。

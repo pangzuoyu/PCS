@@ -22,11 +22,15 @@
 | 族 | 守卫的形状 | 负向断言 |
 |---|---|---|
 | `streams` / `state-points` / `lineage` / `report-builder` | 抛 **404** | 无权 ⇒ 404（码对得上）|
-| `streams/batch-submit` | **失败项**（207）| 落在 `failed` 里 + 码对得上|
-| `equipment-list/bulk-sync` | **失败项**（200）| 同上 |
+| `streams/batch-submit` | **失败项**（整体 **404**）| 落在 `failed` 里 + 码对得上|
+| `equipment-list/bulk-sync` | **失败项**（整体 **404**）| 同上 |
 
-⚠️ 批量端点的守卫**不抛 404** ⇒ ⇒ ⇒ 「无权 ⇒ 404」在它身上**恒不成立**
-⇒ ⇒ ⇒ 必须用 `mode="batch"` 那一档断言（见 `S2Spec` 的字段说明）。
+⚠️ 批量端点的守卫**不抛异常** ⇒ ⇒ ⇒ 必须用 `mode="batch"` 那一档断言
+（见 `S2Spec` 的字段说明）。
+
+⚠️ **整体状态码 = 404**（人裁 2026-12-14 §5 · 口径归一）：批量层与单对象层
+**同一条规则**（「不存在 = 无权 = 404」）⇒ ⇒ ⇒ 断言里的 `batch_status`
+是 **404**（不是 207 / 200）⇒ ⇒ ⇒ 失败项的码也**与「真不存在」同码**。
 
 ## ⚠️ 「记录必须真的存在」这条纪律在这里**照样成立**
 
@@ -401,8 +405,8 @@ def _batch_specs() -> list[S2Spec]:
 
     | 端点 | 整体状态 | 失败项形状 | 码字段 |
     |---|---|---|---|
-    | `POST /streams/batch-submit` | **207** | `{status, stream_id, reason, detail}` | `reason` |
-    | `POST /equipment-list/bulk-sync` | **200** | `{entry, error_code, …}` | `error_code` |
+    | `POST /streams/batch-submit` | **404** | `{status, stream_id, reason, detail}` | `reason` |
+    | `POST /equipment-list/bulk-sync` | **404** | `{entry, error_code, …}` | `error_code` |
 
     ⚠️ **`bulk-sync` 的失败项里 id 是**嵌套**的**（`entry.source_record_id`）
     ⇒ ⇒ ⇒ 用 `batch_fail_id_path` 指路。
@@ -434,7 +438,7 @@ def _batch_specs() -> list[S2Spec]:
             prepare=prepare_stream(status="DRAFT"),
             mode="batch",
             body_builder=_batch_submit_body,
-            batch_status=207,
+            batch_status=404,
             batch_fail_code_field="reason",
             batch_fail_code="SIM_STREAM_NOT_FOUND",
             batch_fail_id_path=("stream_id",),
@@ -461,9 +465,9 @@ def _batch_specs() -> list[S2Spec]:
             },
             mode="batch",
             body_builder=_bulk_sync_body,
-            batch_status=200,
+            batch_status=404,
             batch_fail_code_field="error_code",
-            batch_fail_code="PROJECT_ACCESS_DENIED",
+            batch_fail_code="SOURCE_RECORD_NOT_FOUND",
             batch_fail_id_path=("entry", "source_record_id"),
             positive_status=200,
         ),

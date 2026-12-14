@@ -156,17 +156,38 @@ export const streamApi = {
    * ⚠️ **207 是 2xx ⇒ axios 不抛异常** ⇒ 部分失败**不会**进 catch ⇒
    * 调用方**必须自己看** `failed` 数组（`failed.length > 0` ⇒ 有条没成）。
    * ⚠️ 与行操作那条「校对」（`submitForReview`，单条）**不是同一件事**。
+   *
+   * ⚠️⚠️ **404 也要当结果收下**（人裁 2026-12-14 §5 · 口径归一）：
+   * 后端在「批次里有**不存在 / 跨项目**的条目」时把**整体状态码**改成
+   * **404**（与单对象端点同一条规则）⇒ ⇒ ⇒ **响应体仍是批次结果**
+   * （`succeeded` / `failed` 两张清单）⇒ ⇒ ⇒ 若按 axios 默认（只收 2xx）
+   * ⇒ ⇒ ⇒ **抛异常** ⇒ ⇒ ⇒ 失败清单**整份丢失** ⇒ ⇒ ⇒ 用户看不到
+   * 「哪几条没成」⇒ ⇒ ⇒ 重试入口（P9B-4 的 hook）也就没了。
    */
   batchSubmitForReview: (
     streamIds: string[],
     dryRun = false,
   ): Promise<StreamBatchSubmitResponse> =>
     api
-      .post<StreamBatchSubmitResponse>('/streams/batch-submit', {
-        stream_ids: streamIds,
-        dry_run: dryRun,
-      })
-      .then((r) => r.data),
+      .post<StreamBatchSubmitResponse>(
+        '/streams/batch-submit',
+        {
+          stream_ids: streamIds,
+          dry_run: dryRun,
+        },
+        {
+          validateStatus: (s) => s === 207 || s === 404,
+        },
+      )
+      .then((r) => {
+        const data = r.data as StreamBatchSubmitResponse;
+        // ⚠️ 404 **也可能**是错误信封（不是批次结果）⇒ ⇒ ⇒ 形状不对就抛
+        //    （否则调用方会在 `res.failed.map` 上炸出看不懂的 TypeError）。
+        if (!Array.isArray(data?.succeeded) || !Array.isArray(data?.failed)) {
+          throw new Error('批量提交校对失败：响应不是批次结果');
+        }
+        return data;
+      }),
   /** 发起变更（CHECKED → CHANGE_PENDING，ADR-0002）。 */
   initiateChange: (streamId: string, reason?: string): Promise<unknown> =>
     api

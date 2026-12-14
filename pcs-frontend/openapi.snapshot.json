@@ -9454,8 +9454,8 @@
     },
     "/api/v1/streams/batch-submit": {
       "post": {
-        "summary": "批量提交校对（DRAFT → IN_APPROVAL，207 Multi-Status）",
-        "description": "批量提交校对。\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN（与单条端点同口径）。\n\n⚠️ **207 Multi-Status**：一条失败**不回滚**其它条 ⇒ 成功与失败**分两张清单**\n返回（`succeeded` / `failed`）。⚠️ 207 是 **2xx** ⇒ 客户端**不会**自动\n抛异常 ⇒ 必须自己看 `failed`。",
+        "summary": "批量提交校对（DRAFT → IN_APPROVAL；207 Multi-Status / 404 not-found）",
+        "description": "批量提交校对。\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN（与单条端点同口径）。\n\n⚠️ **207 Multi-Status**：一条失败**不回滚**其它条 ⇒ 成功与失败**分两张清单**\n返回（`succeeded` / `failed`）。⚠️ 207 是 **2xx** ⇒ 客户端**不会**自动\n抛异常 ⇒ 必须自己看 `failed`。\n\n⚠️ **整体状态码 = 404**（当批次里有「不存在 / 跨项目」条目时）——\n**口径归一**（人裁 2026-12-14 §5）：批量层与单对象层**同一条规则**\n⇒ 「不存在 = 无权 = 404」⇒ ⇒ ⇒ 枚举不出那个 id 是否存在。\n\n⚠️ **响应体不变**（仍是批次结果）⇒ 部分成功的成果**不丢**\n⇒ ⇒ ⇒ 客户端**必须从响应体**读清单（不能只看状态码）。",
         "operationId": "batch_submit_streams_api_v1_streams_batch_submit_post",
         "parameters": [
           {
@@ -9498,6 +9498,9 @@
           },
           "403": {
             "description": "角色无权（需 DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN）"
+          },
+          "404": {
+            "description": "批次里有「不存在 / 跨项目」的条目 —— 与单对象端点**同口径**（响应体仍是批次结果：succeeded / failed 两张清单）"
           },
           "422": {
             "description": "超过批次上限 —— SIM_STREAM_BATCH_LIMIT_EXCEEDED",
@@ -10089,7 +10092,7 @@
           "equipment-list"
         ],
         "summary": "Bulk Sync Equipment",
-        "description": "批量 sync_from_source（1-100 条目）；partial failure 容错。\n\n⚠️⚠️ **逐条项目预检**（2026-11-19 · P10-C · T3 补）：写入落在**源记录的\n项目**上 ⇒ ⇒ 无权 ⇒ ⇒ **不写**（标 `failed`）⇒ ⇒ 与单条 sync 同口径。",
+        "description": "批量 sync_from_source（1-100 条目）；partial failure 容错。\n\n⚠️⚠️ **逐条项目预检**（2026-11-19 · P10-C · T3 补）：写入落在**源记录的\n项目**上 ⇒ ⇒ 无权 ⇒ ⇒ **不写**（标 `failed`）⇒ ⇒ 与单条 sync 同口径。\n\n⚠️⚠️ **口径归一**（人裁 2026-12-14 §5）：跨项目的条目与「源记录不存在」\n的条目 ⇒ 失败项**逐字相同**（同一个码 + 同一句文案）⇒ ⇒ ⇒ 枚举不出\nid 是否存在（此前跨项目那条写的是「无权同步项目 {project_id} 的设备」\n⇒ **直接泄漏 project_id**）。\n⇒ ⇒ ⇒ 且批次里有这类条目 ⇒ **整体状态码 404**（与单对象端点同一条规则）。",
         "operationId": "bulk_sync_equipment_api_v1_equipment_list_bulk_sync_post",
         "parameters": [
           {
@@ -10129,6 +10132,9 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "批次里有「源记录不存在 / 跨项目」的条目 —— 与单对象端点**同口径**（响应体仍是批量结果：succeeded / failed 两张清单）"
           },
           "422": {
             "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",

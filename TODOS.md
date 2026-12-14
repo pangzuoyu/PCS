@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 242 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 244 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（28 条）⇒ ⇒ **已关闭**的 242 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（26 条）⇒ ⇒ **已关闭**的 244 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -52,18 +52,16 @@
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-288` | 🟡 | `spec/` 里 `source_type` 的**词表值域**与代码的 13 值长期不一致 |
 | `TODO-291` | 🟡 | 交付物 issue 面深审的 **7 条 MEDIUM + 2 条 LOW** 遗留 |
-| `TODO-295` | 🟡 | `GET /report/{id}/verify` 的 `match` **恒为 false** ⇒ ⇒ ⇒ 现场完整性校验**形同虚设** |
 | `TODO-296` | 🟢 | 前端导入向导**只显示** `committed_count` ⇒ ⇒ ⇒ `skipped_count` / `unreliable_count` **不可见** |
-| `TODO-294` | 🟡 | 批量端点族（`POST /streams/batch-submit` 等）跨项目条目回 **207** ⇒ ⇒ ⇒ 与单对象端点的 **404** 口径**未归一**（2026-12-12 在 `TODO-192` 的闭条里登记 ⇒ **当时没开独立条目** ⇒ 差点丢）|
 
-> ⚠️ **2026-12-14 · 已裁决但**未实施****：以下条目的**口径**已由人裁决 ⇒ 落地另开一批 ⇒
-> **本表仍算「开着」**（裁决 ≠ 已做）⇒ 裁决全文：
-> ① **C4 十八项** ⇒ `docs/ce-decisions/2026-12-13-c4-decision-sheet.md`「裁决记录」表
-> （涉及 `220 219 147 150 206 224 225 226 287 148 026 040 238 240 286` + 深审代录闸 + vllm/numpy + vendored Rust GUI）
-> ② **六条开条目** ⇒ `docs/ce-decisions/2026-12-14-open-item-rulings.md`
-> （`TODO-295` ①另存 `file_sha256` 列 · `291` #8 以代码为准 · #9 矩阵闸比对 · #10 域码补进 meta 词表 · `TODO-294` 改 404 · `TODO-296` 三个计数全显示）
-> ⇒ ⇒ ⇒ **裁决单本身不产生任何代码改动** ⇒ ⇒ ⇒ 实施批须走**批末 QA 闸门**（四条车道逐条列名）。
-
+> ⚠️ **2026-12-14 · 六条开条目的裁决已落一半**：裁决全文 ⇒ `docs/ce-decisions/2026-12-14-open-item-rulings.md`
+> ⇒ **裁决实施批 A（后端小批）已落地**：`TODO-295`（另存 `file_sha256` 列 · 闭）·
+> `TODO-294`（批量端点跨项目改 **404** · 闭）· `TODO-291` #8（`deliverable_type` 权威词表 · 闭）
+> · `TODO-291` #10（403/422 域码进 meta 词表 · 闭）
+> ⇒ ⇒ ⇒ **还开着**：`TODO-291` #9（矩阵闸比对 · 闸可能拦下现有用法 ⇒ 实施前**先跑存量矩阵比对**）
+> · `TODO-296`（三个计数全显示 · 纯前端小批）
+> ⇒ ⇒ ⇒ 另：**C4 十八项**（`220 219 147 150 206 224 225 226 287 148 026 040 238 240 286` 等）
+> 仍**只裁决未实施** ⇒ 全文 ⇒ `docs/ce-decisions/2026-12-13-c4-decision-sheet.md`。
 
 
 ## 🔴 P0 — 真问题（部署阻塞 / 安全）
@@ -1146,9 +1144,9 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 |---|---|---|---|
 | 6 | `app/api/v1/record_edits.py:45-49` | 端点**没声明** `responses=WORKFLOW_ERRORS` ⇒ 契约里只声明 200/422（422 = FastAPI 默认 `HTTPValidationError`）⇒ 而它实际会返 401/403/404 ⇒ 消费者按错误形状解析 ⇒ 拿不到 `code` | 加 `responses=WORKFLOW_ERRORS`（`app/api/v1/_errors.py`）· 与 `deliverables.py` 逐字同口径 |
 | 7 | `app/api/v1/deliverables.py:131-134` | `deliverable_type` 是**自由字符串** ⇒ 拼错（如 `CALC_BOOK`）⇒ **200 + 空 items** ⇒ 前端渲染成「该项目没有交付物」 | 按 `TODO-095` 的同一口径改成枚举参数（词表 = `DeliverableType`）⇒ 非法值 422 |
-| 8 | `app/models/deliverable.py:53-57` / `app/schemas/deliverable.py:33` / 代码 | `deliverable_type` 词表**三处不一致**（模型注释 `CALC_BOOK` · schema 描述 `CALCULATION_BOOK`/`DRAWING` · 代码 `CALCULATION_BOOK`/`CHANGE_NOTICE`）⇒ 前端照描述写 union ⇒ 与后端永远对不上 | 定一份**权威词表**（枚举/常量）⇒ 模型注释 · schema 描述 · 代码三处引用它 |
+| 8 | `app/models/deliverable.py:53-57` / `app/schemas/deliverable.py:33` / 代码 | `deliverable_type` 词表**三处不一致**（模型注释 `CALC_BOOK` · schema 描述 `CALCULATION_BOOK`/`DRAWING` · 代码 `CALCULATION_BOOK`/`CHANGE_NOTICE`）⇒ 前端照描述写 union ⇒ 与后端永远对不上 | 定一份**权威词表**（枚举/常量）⇒ 模型注释 · schema 描述 · 代码三处引用它 · ✅ **已修**（2026-12-14 · 裁决实施批 A · Task 1 · commit `eba7536e`）⇒ 权威词表 = `app/core/enums.py::DeliverableType`（12 值 · **代码为准** · 不含 `DRAWING`）· 模型注释与 schema 描述**改为引用/派生** · 迁移 `p10_021`（只改 DB 列注释）· 守卫 `tests/test_deliverable_type_vocabulary.py`（7 例）· SPEC 修订已登记（`docs/PCS-NOTE-SPEC-deliverable-type-vocab-2026-12-14.md`）· **行为零变化**（仍 `str` · 不加入参校验 ⇒ #7 另议） |
 | 9 | `app/services/deliverable/issue.py::_assert_matrix_bound` | 签署矩阵的 `version_purpose` / `doc_type` **从不参与判定**（只被回显）⇒ 「矩阵按版本目的选步骤」是**死词表** | ① 在闸里比对（不匹配 ⇒ 409）**或** ② 明确记录「矩阵按 (project, module) 绑定 ⇒ 目的不分链」并把两列降级为「描述」 |
-| 10 | `app/api/v1/_exception_handlers.py:75-99` / `app/api/v1/config.py:111-121` | 403/422 的信封码（`HTTP_403` / `VALIDATION_ERROR`）**不在** meta 错误码词表（253 条）里 ⇒ 前端按 `/meta/error-codes` 分流时**无分支可走** | `require_roles` 抛 `PcsError(code=域码)` + 把两个码补进 meta 词表 |
+| 10 | `app/api/v1/_exception_handlers.py:75-99` / `app/api/v1/config.py:111-121` | 403/422 的信封码（`HTTP_403` / `VALIDATION_ERROR`）**不在** meta 错误码词表（253 条）里 ⇒ 前端按 `/meta/error-codes` 分流时**无分支可走** | `require_roles` 抛 `PcsError(code=域码)` + 把两个码补进 meta 词表  · ✅ **已修**（2026-12-14 · 裁决实施批 A · Task 2 · commit `9ac43b07`）⇒ 域码 = `ROLE_FORBIDDEN`（403）· `VALIDATION_ERROR`（422）⇒ `require_roles` 改抛 `PcsError(code=域码)` ⇒ 两个码补进 meta 词表（**兼容**：旧码过渡期同时保留）⇒ 词表扫描器扩到**三种源码形状**（枚举成员 · 抛码字面量 · 兜底白名单）⇒ 守卫 `tests/services/test_meta_error_code_vocabulary.py` |
 | 11 | `app/api/v1/record_edits.py:74-83` / `app/services/deliverable/query.py::list_actions` | 两个审计查询**吃不到索引**（`audit_logs` 没有 `(resource_type, resource_id)` 索引；`list_actions` 还用 `func.lower(resource_type)`）⇒ 每次**全表扫**单调增长的审计表 | 加复合索引（迁移 + ORM 同步 ⇒ ⚠️ **两库各跑一次 `alembic check`** · CLAUDE.md 漂移盲区）· `list_actions` 去掉 `lower()` 或改成大小写不敏感的存值 |
 | 12 | `app/api/v1/deliverables.py:95-118` 及其 4 个调用点 | `_authorize` 已经把行取出来并返回，调用点却**再取一次** ⇒ 纯冗余（`db.get` 命中 identity map ⇒ 不多发 SQL）⇒ 但读代码的人会以为「鉴权用的行」与「改的行」不是同一行 | 用 `_authorize` 的返回值，别再 `get_or_404` |
 
@@ -1161,67 +1159,6 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 **归属**：独立批次（#6 / #7 / #13 是**契约与角色的纯机械改动** ⇒ 可先做；
 #8 / #9 / #10 含**口径裁决** ⇒ 要先问「哪边对」；#11 牵**迁移** ⇒ 走 PG 车道 + 两库 `alembic check`）。
-
----
-
-## TODO-295: `GET /report/{id}/verify` 的 `match` **恒为 false** ⇒ ⇒ ⇒ 现场完整性校验**形同虚设** 🟡
-
-**来源**：清理计划批 2 的**最终评审**（2026-12-14）⇒ ⇒ ⇒ 评审在复核
-「重复生成 ⇒ 指针行 ⇒ 端点跟到成品」这条链时**顺带**查出 ⇒ ⇒ ⇒ **先有**（早于本批），
-本批**只**把指针行那半修好 ⇒ ⇒ ⇒ 这一半**没动**。
-
-**事实**（`pcs-backend/app/api/v1/report.py`）：
-
-- `_file_intact()`（约 554 行）拿**磁盘文件的 sha256**（`sha256(path.read_bytes())`）
-  与 `target.content_hash` 比；
-- 而 `content_hash` 存的是 **canonical 内容摘要** ——
-  `report_service._content_hash(blocks, style, output_format, ctx)`，
-  **不是**渲染出来的字节的 sha256（**刻意**如此：内容摘要要跨渲染器稳定）；
-- ⇒ ⇒ ⇒ 两边**永不相等** ⇒ ⇒ ⇒ **`match` 对任何真文件恒为 `false`**。
-
-**后果**：端点 docstring 明写「现场扫码的人手里没有原始文件，唯一**可执行**的校验是
-文件完整性」⇒ ⇒ ⇒ 而这条校验**永远报「不一致」** ⇒ ⇒ ⇒ 现场人员看到
-`match=false` 无从判断「文件被改过」还是「这个校验坏了」⇒ ⇒ ⇒ **形同虚设**。
-
-**为什么没有测试发现**：单测里**没有**一条断言 `match=true`（真 PG 上也没有）
-⇒ ⇒ ⇒ 「绿灯」**证明不了**它能通过。
-
-**修法方向**（**需要口径裁决**，不代裁）：
-
-- ① **另存一列** `file_sha256`（渲染后文件的字节摘要）⇒ `match` 比它
-  ⇒ ⇒ 牵**迁移** ⇒ 须 PG 车道 + **两库各跑一次 `alembic check`**；
-- ② **改 `content_hash` 的语义**成字节摘要 ⇒ ⇒ ⇒ **契约变更**（哈希端点
-  `record_hash_digest` 也会跟着变）⇒ ⇒ ⇒ 与 ADR-0031 的落库约定抵触 ⇒ 须裁决；
-- ③ `verify` 端点**明示**「`match` 恒为 false（未接字节摘要）」⇒ ⇒ ⇒ 最省事，
-  但**继续形同虚设**。
-
-**归属**：独立批次（① 建议）—— 须裁决 ①/② 后再做。
-
-**证据**：`app/api/v1/report.py::_file_intact` / `app/services/report/report_service.py::_content_hash`。
-
----
-
-## TODO-294: 批量端点族（`POST /streams/batch-submit` 等）跨项目条目回 **207** ⇒ ⇒ ⇒ 与单对象端点的 **404** 口径**未归一** 🟡
-
-**来源**：`TODO-192` 闭条里登记的「范围外」项（2026-12-12）⇒ ⇒ ⇒ ⚠️ **当时只写了一句，
-没开独立条目** ⇒ ⇒ ⇒ 差点丢（2026-12-14 补开）。
-
-**事实**（2026-12-14 复核）：
-
-- 单对象端点（`GET/PATCH/DELETE /streams/{id}` · 状态点 · 属性 · 六个状态转移端点 · 血缘三端点）
-  ⇒ 跨项目 = **404**（与「不存在」**逐字同形** ⇒ 枚举不出 UUID）；
-- 批量端点（`POST /streams/batch-submit`）⇒ 跨项目条目以**失败项**
-  （`reason=SIM_STREAM_NOT_FOUND`）表达 ⇒ 整体状态码 **207**（多状态）
-  ⇒ ⇒ ⇒ **失败项本身与「真不存在」逐字同形**（枚举向量守住了），
-  但 **「这一批里有一项跨项目」这件事从整体状态码看得出来** ⇒ ⇒ ⇒ **口径未归一**。
-
-**裁决（2026-12-14 · 人裁）**：**改成 404**（与单对象端点同形）。
-裁决全文与「错则代价」⇒ `docs/ce-decisions/2026-12-14-open-item-rulings.md` §5。
-
-**归属**：独立小批（⚠️ 改的是**整体状态码** ⇒ 契约要滚基线 ⇒ 前端 `api.d.ts` 同步；
-前端现在按**失败项**读 ⇒ 不依赖 207 ⇒ 影响面小）。
-
-**证据**：`app/api/v1/streams.py`（批量提交端点）· `pcs-backend/CLAUDE.md`「物流面项目守卫」。
 
 ---
 
@@ -1254,10 +1191,12 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（242 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（244 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-295` | `GET /report/{id}/verify` 的 `match` **恒为 false** ✅ 已闭（2026-12-14 · 裁决实施批 A · Task 3 · commit `1d685dea`）⇒ ⇒ ⇒ **按人裁走 ①**（另存一列 `file_sha256` = 渲染后**文件字节**的 sha256）⇒ ⇒ ⇒ `content_hash` 语义**不动**（仍是 canonical 内容摘要 · 专管去重）⇒ ⇒ ⇒ 两个语义**各归其位** ⇒ 迁移 `p10_022`（`report_files` 加列）· 写入侧填值 · `verify` 端点改比 `file_sha256` ⇒ ⇒ ⇒ `match` 对真文件**能**为 true ⇒ ⇒ ⇒ 「文件被改过」与「校验坏了」**可区分** ⇒ ⇒ ⇒ 守卫含**三态**（无 `file_sha256` 的老行 ⇒ 不判失败） | 2026-12-14 |
+| `TODO-294` | 批量端点族（`POST /streams/batch-submit` 等）跨项目条目回 **207** ⇒ 与单对象端点的 **404** 口径**未归一** ✅ 已闭（2026-12-14 · 裁决实施批 A · Task 4 · 按人裁 2026-12-14 §5 改成 **404**）⇒ ⇒ ⇒ ① **批量层整体状态码**：批次里有「不存在 / 跨项目」条目 ⇒ **404**（响应体**仍是批次结果** · `succeeded`/`failed` 两张清单**不丢**）⇒ ⇒ ⇒ ② **失败项逐字同形**：跨项目条目与「真不存在」条目用**同一个码**（`SIM_STREAM_NOT_FOUND` / `SOURCE_RECORD_NOT_FOUND`）+ 同一句文案 ⇒ ⇒ ⇒ 枚举不出 id 是否存在（`bulk-sync` 此前跨项目那条写「无权同步项目 {project_id} 的设备」⇒ **直接泄漏 project_id** ⇒ 一并修掉）⇒ ⇒ ⇒ ③ **契约滚基线**（`openapi.json` + `openapi-baseline.json` + 前端 `api.d.ts` + 前端快照）⇒ ⇒ ⇒ ④ **前端跟着改**：`validateStatus: (s) => s === 207||s === 404` + 响应体形状守卫（否则 axios 默认只收 2xx ⇒ 失败清单**整份丢失**） | 2026-12-14 |
 | `TODO-239` | 设备状态词表 —— **前端已对齐**（N/E/D/M/F + 中文标签）· **后端词表校验（422）已补** ✅ 已闭（2026-12-13 · **批 2**）· ① **前端侧**（批 A2 已落地）：选项改 import `pcs-frontend/src/constants/equipmentStatus.json`（单一真相源）· 表格列显示**中文标签**（未知码回退显示原码）· seed 同源改掉（堵死「假绿」那条路）· 跨仓守卫 `test_equipment_status_vocabulary.py` 逐条比对 JSON 键 ↔ 后端枚举（包在但文件不在 ⇒ **失败**不是跳过）· ② **后端侧（本批 · TODO-239②）**：`GET /api/v1/equipment-list` 的 `equipment_status` 查询参数由**裸 `string`（`max_length=2`）** ⇒ 改成 **`EquipmentStatus` 枚举** ⇒ ⇒ ⇒ 非法值 ⇒ **422 + `VALIDATION_ERROR`**（此前是 **200 + 静默空列表** ⇒ 前端曾用的 A/B/C/D 会「筛出空列表且不报错」）· 契约产出**具名组件** `EquipmentStatus`（`enum: [N,E,D,M,F]`）⇒ ⇒ ⇒ 前端生成类型 = **5 个字面量的并集** ⇒ ⇒ ⇒ **非法码类型层传不出去**（形状与 bug-2113 同款）· ③ **前端顺势收口**：`EquipListParams.equipment_status` 改成**契约派生**的 `EquipmentStatusCode`（不再是裸 `string`）· 页面 state 改成 `EquipmentStatusCode|''` · 下拉选项由 JSON 键派生（`as` 断言 ⇒ **有跨仓守卫背书**）⇒ ⇒ ⇒ **中文标签仍留前端 JSON** ⇒ ⇒ ⇒ 契约**不承载**中文语义 · ④ **守卫**：`tests/api/v1/test_equip_list_status_vocab.py`（**5 例**：契约 enum / 契约 == 后端枚举 / 非法值 422 / 5 个合法值 200 / 过滤真生效）⇒ **RED 3 failed** ⇒ ⇒ ⇒ **GREEN 25 passed** · ⑤ ⚠️ **踩到的坑**：`to_value(None)` 返回 `"None"`（**不是** `None`）⇒ ⇒ ⇒ 不传过滤条件时按 `"None"` 过滤 ⇒ ⇒ ⇒ **空列表** ⇒ ⇒ ⇒ 3 条既有用例当场红 ⇒ ⇒ ⇒ 修法 = `to_value(x) if x is not None else None` · ⑥ **契约产物已重生成** + **A-08 契约闸 exit 0**（裸载荷 **71 = 基线**）⇒ ⇒ ⇒ ⚠️ **`openapi-baseline.json` 的滚动留到批末一次滚** · ⑦ **与 TODO-046 同族**（其它表的裸串词表未系统排查）⇒ ⇒ ⇒ **留登记**（本条不做） | 2026-12-13 |
 | `TODO-092` | ADMIN「角色分配」没有后端端点 ✅ 已闭（2026-12-13 · **批 2**）· ① **后端半**（批 A1 裁决落地）已在前批完成（`PUT /admin/users/{user_id}/roles` · 单值 `role` · `require_roles(SYSTEM_ADMIN)` · **禁改自己** 409 · 非法角色 422 · 写入下沉 `admin_user_service.set_user_roles` · 同事务 `roles=[role]` → `token_version += 1` → 审计 `USER_ROLE_UPDATED` · **refresh 查库取角色** ⇒ 「改角色 ⇒ 下次 refresh 拿到新角色」成立）· ② **前端半（本批）**：`src/api/admin.ts::setUserRoles`（契约派生 `components['schemas']['UserRolesOut']`）· MSW handler（**有状态**：改 `roles` + `token_version += 1` ⇒ 与后端同口径）· `UserAdminPage.tsx` 行操作里加「**改角色**」⇒ 下拉框（**单值**）+ **二次确认**（点名谁/改成什么/后果）+ **改完重新拉列表** + **禁改自己**（按钮禁用）· ③ **词表**：前端清单 `src/constants/roles.json` ⇒ 后端 `ALLOWED_ROLES` 是**唯一真相源** ⇒ 新增后端架构守卫逐条比对（`tests/architecture/test_admin_role_vocabulary.py` · 漂移即红）· ④ **SPEC** `docs/PCS-UI-SPEC.md` §7.20 改「✅ 已实现」+ 新增 **§7.20.2**（口径：单值 / 词表来源 / 二次确认 / 禁改自己 / 覆盖语义 / 错误码）· ⑤ 守卫：前端 4 例（二次确认未确认不调 PUT · 选新角色 ⇒ PUT 单值 + 重新拉列表 + 提示含「重新登录」· 取消不调 PUT · 不能改自己）+ 后端 3 例（词表一致 / 无重复 / 后端白名单非空）⇒ RED 前端 4 failed → GREEN 14 passed · ⑥ **覆盖语义不变**：「临时纠错 / 临时授权」⇒ 下次真实登录按目录角色**覆盖**（端点 docstring + `docs/manual/admin-guide.md` 已写） | 2026-12-13 |
 | `TODO-237` | 车道锁的「残留进程占锁」只做了**人工规避** ⇒ ⇒ ⇒ 没有自动仲裁 ✅ 已闭（2026-12-13 · **批 2**）· ① **只做诊断，不做自动仲裁**：计划那行写的「**自动仲裁（stale 锁超时清理）**」**不实现** —— 本条正文自己写着「⚠️ **不要**顺手改成『自动杀掉占锁进程』… 可能是**别人正在跑的**车道 ⇒ ⇒ ⇒ 必须**报错让人判**」⇒ ⇒ ⇒ **条目正文比计划的摘要权威** ⇒ ⇒ ⇒ 只落 ①（打印持锁者）+ ③（报错文案带持锁者）· ②（锁文件写持锁者 PID ⇒ ⇒ ⇒ **不再用 `flock`**）属**机制变更** ⇒ ⇒ ⇒ **不夹带**（另立批）· ② **新增 `scripts/lane_lock_holder.sh`**：`fuser` → `lsof -t` → `/proc/*/fd` **三级兜底**⇒ 打印 `PID <pid> : <cmdline>` ⇒ **找不到就如实说「看不到持锁者」**（并给出宿主上的 `fuser -v` / `lsof` 命令）⇒ ⇒ ⇒ **零副作用 · 绝不杀任何进程**· ③ **四个抢锁点**（`pytest_pg.sh` · `serve_e2e_backend.sh` · `compose_test_stack.sh` · `compose_lane_lock.sh`）的 `flock -n` **失败分支**都调它 ⇒ ⇒ ⇒ 冲突时**一眼看出是谁占着**· ④ 守卫 8 例（报出 PID+命令行 / 没人占时如实说看不到 / **不杀**任何进程 / 四个脚本**都**调且**在 `flock -n` 之后** / 脚本可执行）⇒ RED 2 failed → GREEN 8 passed | 2026-12-13 |
