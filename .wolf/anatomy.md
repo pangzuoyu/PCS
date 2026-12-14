@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-14T03:08:56.316Z
-> Files: 1992 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-14T03:17:13.228Z
+> Files: 1993 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -778,6 +778,7 @@
 - `guard-without-a-lane-never-runs.md` — 守卫**没有车道可住** ⇒ 它守护的用例永远不跑 —— 判据必须与「可达性」绑在一起 (~1291 tok)
 - `layer-guard-must-allowlist-real-cycles.md` — 分层守卫遇到**真双向依赖**时：只能 allowlist，不能禁 (~1616 tok)
 - `narrow-declaration-is-not-a-constraint.md` — 「窄的类型声明」是有意的约束，还是无意的遗漏？ (~842 tok)
+- `nested-transaction-in-pg-engine-test-self-deadlocks.md` — 1. 症状：「车道挂死」长什么样 (~710 tok)
 - `new-endpoint-must-be-born-with-strict-client.md` — 新端点**必须**一出生就用 `strict_client` —— 否则它的守卫**从未被测到** (~866 tok)
 - `optional-query-record-id-and-put-zero-write-gap.md` — 记录 id 在 **query** 里 · 「零写入」漏了 `PUT` · 同族**角色闸**不同 (~1183 tok)
 - `permissive-test-client-hides-guard-defects.md` — 「宽松的测试替身」把**被测的授权控制**藏起来了 ⇒ ⇒ ⇒ 默认 `client` 必须**真跑守卫** (~1040 tok)

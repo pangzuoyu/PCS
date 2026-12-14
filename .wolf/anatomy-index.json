@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-14T03:08:56.316Z",
-    "fileCount": 1992,
+    "lastScanned": "2026-12-14T03:17:13.228Z",
+    "fileCount": 1993,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ebe1dc1c7ee573a6675970c98725f175c473f6b33962d5abfac2baf7eaf236b9",
-    "storeUpdatedAt": "2026-12-14T03:08:56.331Z",
-    "rootHash": "1340b676778e3e1c"
+    "renderedHash": "653fad921d63e9827c80234d2dd44a80c80b03939d88383a65dd714d8ce89fea",
+    "storeUpdatedAt": "2026-12-14T03:17:13.243Z",
+    "rootHash": "7f1603e45869c107"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -74590,6 +74590,15 @@
       "size": 5762,
       "mtimeMs": 1797200650887.224,
       "updatedAt": "2026-12-13T22:24:10.952Z",
+      "source": "hook"
+    },
+    "docs/solutions/testing-issues/nested-transaction-in-pg-engine-test-self-deadlocks.md": {
+      "description": "1. 症状：「车道挂死」长什么样",
+      "tokens": 710,
+      "hash": "ed0071954d441911",
+      "size": 4809,
+      "mtimeMs": 1797218233175.4558,
+      "updatedAt": "2026-12-14T03:17:13.228Z",
       "source": "hook"
     }
   }
