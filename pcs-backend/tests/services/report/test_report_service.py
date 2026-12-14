@@ -88,6 +88,34 @@ async def test_same_content_twice_reuses_one_file(db, project_id, tmp_path):
 
 
 @pytest.mark.asyncio
+async def test_generated_row_records_the_rendered_bytes_digest(db, project_id):
+    """⚠️ `file_sha256` = **渲染后字节**的 sha256（TODO-295）。
+
+    ⚠️ 它与 `content_hash` **不是一回事** ⇒ ⇒ ⇒ 两条断言都要断：
+
+    | 列 | 是什么 | 用途 |
+    |---|---|---|
+    | `content_hash` | **canonical 内容摘要**（Blocks + style + format + ctx）| 去重键（跨渲染器稳定）|
+    | `file_sha256` | **渲染后文件字节**的 sha256 | 现场完整性校验（`verify` 的 `match`）|
+
+    ⚠️ 本批之前**只有前者** ⇒ ⇒ ⇒ `verify` 拿 canonical 摘要比文件字节
+    ⇒ ⇒ ⇒ **恒不相等** ⇒ ⇒ ⇒ `match` 恒 false ⇒ ⇒ ⇒ 校验形同虚设。
+    """
+    import hashlib
+
+    from app.services.report import paths
+
+    row = await generate(report_type="EQUIPMENT_LIST", project_id=project_id,
+                         record_ids=[], output_format="pdf",
+                         style=ReportStyle(), ctx=CTX, db=db)
+    data = paths.resolve_path(row.file_path).read_bytes()
+    assert row.file_sha256 == hashlib.sha256(data).hexdigest(), (
+        "登记的字节摘要与磁盘上的文件对不上 ⇒ verify 会报「不一致」")
+    assert row.file_sha256 != row.content_hash, (
+        "字节摘要与 canonical 摘要相同 ⇒ 测试数据不真实（两者本就不同）")
+
+
+@pytest.mark.asyncio
 async def test_different_format_creates_separate_file(db, project_id):
     """格式不同 → 内容哈希不同 → 不同文件（PDF 不能复用 XLSX 的行）。"""
     a = await generate(report_type="EQUIPMENT_LIST", project_id=project_id,

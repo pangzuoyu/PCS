@@ -307,7 +307,12 @@ async def verify(request: Request, report_file_id: uuid.UUID, db: DbDep,
     # ⚠️ 不能拿 `data_version` 和自己比 —— 那是恒真的空检查（第一版就写错了，
     # 靠「把 data_version 改成别的值」的测试才发现：改完仍然 match=true）。
     # 现场扫码的人手里没有原始文件，算不出源记录哈希，所以唯一**可执行**的
-    # 校验是文件完整性：重算磁盘文件的 sha256，与登记时的 content_hash 比。
+    # 校验是文件完整性：重算磁盘文件的 sha256，与**登记时的字节摘要**
+    # （`file_sha256`）比。
+    #
+    # ⚠️ **三态**（TODO-295）：`True` 原样 · `False` 被改过/不在 · `None`
+    # **无法校验**（存量行没有字节摘要）⇒ ⇒ ⇒ 「没法校验」与「校验失败」
+    # 是**两句话**，不能混成一句。
     #
     # 不一致返回 **200 + match=false** 而不是 404 —— 404 会让现场人员以为是
     # 「二维码无效」，而事实是「文件被改过」，那是两句不同的话。
@@ -551,10 +556,21 @@ async def _resolve_artifact(db: AsyncSession, row: ReportFile) -> ReportFile:
     return cur
 
 
-async def _file_intact(db: AsyncSession, row: ReportFile) -> bool:
+async def _file_intact(db: AsyncSession, row: ReportFile) -> bool | None:
     """磁盘文件的内容指纹是否仍与登记时一致（**跟指针走到成品**）。
 
-    文件不在 / 读不出来 → **False**（而不是 True）：「无法验证」不等于「通过」。
+    ⚠️ **三态**（TODO-295 · 此前恒为 `False` ⇒ 校验形同虚设）：
+
+    | 返回 | 含义 | 现场人员该做什么 |
+    |---|---|---|
+    | `True` | 文件**原样**（重算 sha256 == 登记时的 `file_sha256`）| 放心 |
+    | `False` | 文件**被改过** / **不在** / 读不出来 | 查是不是被人动过 |
+    | `None` | **无法校验**（存量行没登记字节摘要）| 拿不出结论 —— **不是**「不一致」|
+
+    ⚠️ **比的是 `file_sha256`**（**渲染后字节**的摘要），**不是 `content_hash`**
+    （canonical 内容摘要 ⇒ 与文件字节**永不相等** ⇒ ⇒ ⇒ 此前 `match` 恒 false）。
+
+    ⚠️ 文件不在 / 读不出来 → **False**（而不是 True）：「无法验证」不等于「通过」。
     """
     target = await _resolve_artifact(db, row)
     try:
@@ -564,7 +580,11 @@ async def _file_intact(db: AsyncSession, row: ReportFile) -> bool:
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
     except (OSError, PcsError):
         return False
-    return digest == target.content_hash
+    if target.file_sha256 is None:
+        # ⚠️ **存量行**（登记时还没有这一列）⇒ ⇒ ⇒ 没有可比对的基准
+        # ⇒ ⇒ ⇒ 说「无法校验」（None）⇒ ⇒ ⇒ **不是**说「不一致」（False）。
+        return None
+    return digest == target.file_sha256
 
 
 async def _expected_digest(db: AsyncSession, row: ReportFile) -> str:

@@ -167,6 +167,23 @@ class ReportFile(TimestampMixin, Base):
     # 刻意无 FK，见上方 docstring
     project_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    # ⚠️ **渲染后文件字节**的 sha256（TODO-295 · 迁移 `p10_022`）。
+    #
+    # ⚠️ 它与 `content_hash` **不是一回事** ⇒ ⇒ ⇒ 两个语义**不许**塌陷：
+    #
+    # | 列 | 是什么 | 用途 |
+    # |---|---|---|
+    # | `content_hash` | **canonical 内容摘要**（Blocks + style + format + ctx）| 去重键（跨渲染器稳定）|
+    # | `file_sha256` | **渲染后字节**的摘要 | 现场完整性校验（`verify` 的 `match`）|
+    #
+    # ⚠️ 本列之前**不存在** ⇒ ⇒ ⇒ `verify` 只能拿 canonical 摘要去比文件字节
+    # ⇒ ⇒ ⇒ 两边**永不相等** ⇒ ⇒ ⇒ `match` **恒 false** ⇒ ⇒ ⇒ 校验形同虚设。
+    # ⇒ ⇒ ⇒ 另存一列（**不改** `content_hash` 的语义 ⇒ 审计端点的
+    # `record_hash_digest` 不受影响）。
+    #
+    # ⚠️ **可空**：存量行（登记时还没有这一列）没有它 ⇒ ⇒ ⇒ 现场校验只能说
+    # 「**无法校验**」（`match=None`）⇒ ⇒ ⇒ **不是**「不一致」（`match=False`）。
+    file_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     file_path: Mapped[str] = mapped_column(String(500), nullable=False)
     file_format: Mapped[str] = mapped_column(String(10), nullable=False)
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
