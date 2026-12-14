@@ -300,15 +300,21 @@ async def test_ungranted_caller_gets_404(spec: S2Spec, strict_client, db_session
 async def test_ungranted_caller_entry_is_reported_as_failed(
     spec: S2Spec, strict_client, db_session
 ):
-    """⚠️ **批量端点**：无权 ⇒ **整体 2xx**，但**我们那条**落在 `failed` 里。
+    """⚠️ **批量端点**：无权 ⇒ **整体 404**（**体不变**），但**我们那条**落在 `failed` 里。
 
     ## ⚠️ 为什么批量端点要单独一档
 
     `POST /streams/batch-submit` 的跨项目条目按「**不存在**」处理
-    ⇒ ⇒ ⇒ 表达成 `failed[]` 里的一条 ⇒ ⇒ ⇒ 整体是 **404**；
-    `POST /equipment-list/bulk-sync` ⇒ **200** + `failed[]`。
+    ⇒ ⇒ ⇒ 表达成 `failed[]` 里的一条；
+    `POST /equipment-list/bulk-sync` ⇒ 同上。
 
-    ⇒ ⇒ ⇒ 「无权 ⇒ 404」在批量端点上**恒不成立** ⇒ ⇒ ⇒ 断言必须改成
+    ⚠️⚠️ **2026-12-14 修订**（TODO-294 · 裁决实施批 A）—— 两个批量端点此前回
+    **207 / 200**（整体 2xx）⇒ ⇒ ⇒ 「无权」与「不存在」之间留着枚举缝
+    ⇒ ⇒ ⇒ 改为：批次里有「不存在 / 跨项目」条目 ⇒ **整体 404**
+    （**响应体不变** ⇒ 仍是批次结果）⇒ ⇒ ⇒ 与单对象端点**同一条规则**。
+
+    ⇒ ⇒ ⇒ 「无权 ⇒ 404」在批量端点上**恒不成立**（它是「整批 404」，
+    **不是**「单条 404」）⇒ ⇒ ⇒ 断言必须改成
     ⇒ ⇒ ⇒ 「**我们那条**在 `failed` 里」+「码是**守卫**那个」
     ⇒ ⇒ ⇒ + 「**没有**任何一条被写成成功」。
 

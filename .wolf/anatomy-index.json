@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-14T13:16:15.686Z",
-    "fileCount": 2003,
+    "lastScanned": "2026-12-14T13:30:06.622Z",
+    "fileCount": 2004,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "3a536c8cc0b5c42c6ad7debb18266e79749accf605e6cd4730495f7ed93a0b13",
-    "storeUpdatedAt": "2026-12-14T13:16:15.701Z",
-    "rootHash": "8a50c004a7f4dcf0"
+    "renderedHash": "85063cc652afe1644f93d6fc1cca2d89825c86b68216bd24475081fd560dc58d",
+    "storeUpdatedAt": "2026-12-14T13:30:06.637Z",
+    "rootHash": "a085430212fdf949"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -768,11 +768,11 @@
     },
     "CLAUDE.md": {
       "description": "OpenWolf",
-      "tokens": 2944,
-      "hash": "f4c9e55e08243828",
-      "size": 18870,
-      "mtimeMs": 1797082446576.5225,
-      "updatedAt": "2026-12-12T13:34:06.625Z",
+      "tokens": 3023,
+      "hash": "09798f7cf9963cea",
+      "size": 19352,
+      "mtimeMs": 1797254871080.9138,
+      "updatedAt": "2026-12-14T13:27:51.132Z",
       "source": "hook"
     },
     "CONTEXT.md": {
@@ -1752,11 +1752,11 @@
     },
     "docs/PCS-UI-SPEC.md": {
       "description": "",
-      "tokens": 25369,
-      "hash": "f41b5813117802af",
-      "size": 171279,
-      "mtimeMs": 1797138972517.63,
-      "updatedAt": "2026-12-13T05:16:12.578Z",
+      "tokens": 25643,
+      "hash": "09e41c5e98d175b1",
+      "size": 173310,
+      "mtimeMs": 1797254834847.8901,
+      "updatedAt": "2026-12-14T13:27:14.905Z",
       "source": "hook"
     },
     "docs/superpowers/plans/2026-08-29-p0-skeleton-schema.md": {
@@ -12354,11 +12354,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 39946,
-      "hash": "d1d85ba0b6e67fb6",
-      "size": 258534,
-      "mtimeMs": 1797245408713.9722,
-      "updatedAt": "2026-12-14T10:50:08.769Z",
+      "tokens": 40422,
+      "hash": "ea3345307433e46c",
+      "size": 261524,
+      "mtimeMs": 1797255006564.7808,
+      "updatedAt": "2026-12-14T13:30:06.621Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -16675,11 +16675,11 @@
     },
     "pcs-frontend/tests/mocks/handlers.test.ts": {
       "description": "MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5)",
-      "tokens": 11879,
-      "hash": "d301f5cd34d57895",
-      "size": 50093,
-      "mtimeMs": 1797164141015.5952,
-      "updatedAt": "2026-12-13T12:15:41.064Z",
+      "tokens": 11924,
+      "hash": "b06df08b716b3948",
+      "size": 50295,
+      "mtimeMs": 1797254613719.0425,
+      "updatedAt": "2026-12-14T13:23:33.770Z",
       "source": "hook",
       "symbols": [
         {
@@ -16728,14 +16728,14 @@
           "name": "validateAgainst",
           "kind": "fn",
           "startLine": 148,
-          "endLine": 334,
-          "tokens": 2198
+          "endLine": 337,
+          "tokens": 2242
         },
         {
           "name": "schemaFor",
           "kind": "fn",
-          "startLine": 335,
-          "endLine": 1049,
+          "startLine": 338,
+          "endLine": 1052,
           "tokens": 8102
         }
       ]
@@ -40327,19 +40327,19 @@
     },
     "pcs-frontend/src/mocks/seed/meta.ts": {
       "description": "Meta seed fixture — 与 pcs-backend Task 4.5 V1.1 一致（P45-0-5）",
-      "tokens": 3162,
-      "hash": "53a1c93e04f3669e",
-      "size": 12690,
-      "mtimeMs": 1797227112174.956,
-      "updatedAt": "2026-12-14T05:45:12.225Z",
+      "tokens": 3260,
+      "hash": "9b424dbc8d9a3433",
+      "size": 13118,
+      "mtimeMs": 1797254599263.9368,
+      "updatedAt": "2026-12-14T13:23:19.313Z",
       "source": "hook",
       "symbols": [
         {
           "name": "enumToDict",
           "kind": "fn",
           "startLine": 63,
-          "endLine": 177,
-          "tokens": 2344
+          "endLine": 181,
+          "tokens": 2442
         }
       ]
     },
@@ -56589,116 +56589,116 @@
     },
     "pcs-backend/app/services/meta_service.py": {
       "description": "Meta API 服务层 — 枚举字典 + 状态机 + 权限码 + 错误码（P4.5 V1.1）。",
-      "tokens": 4965,
-      "hash": "02bfbdd1318efe83",
-      "size": 19657,
-      "mtimeMs": 1797226928760.9036,
-      "updatedAt": "2026-12-14T05:42:08.825Z",
+      "tokens": 5381,
+      "hash": "b1b8d9eec1d2d861",
+      "size": 21683,
+      "mtimeMs": 1797254564117.6497,
+      "updatedAt": "2026-12-14T13:22:44.170Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_enum_to_dict",
           "kind": "fn",
-          "startLine": 116,
-          "endLine": 142,
+          "startLine": 119,
+          "endLine": 145,
           "tokens": 245
         },
         {
           "name": "get_enums",
           "kind": "fn",
-          "startLine": 143,
-          "endLine": 172,
+          "startLine": 146,
+          "endLine": 175,
           "tokens": 529
         },
         {
           "name": "_preconditions_for",
           "kind": "fn",
-          "startLine": 173,
-          "endLine": 188,
+          "startLine": 176,
+          "endLine": 191,
           "tokens": 166
         },
         {
           "name": "_side_effects_for",
           "kind": "fn",
-          "startLine": 189,
-          "endLine": 202,
+          "startLine": 192,
+          "endLine": 205,
           "tokens": 144
         },
         {
           "name": "get_state_machine",
           "kind": "fn",
-          "startLine": 203,
-          "endLine": 231,
+          "startLine": 206,
+          "endLine": 234,
           "tokens": 297
         },
         {
           "name": "_scan_permissions",
           "kind": "fn",
-          "startLine": 232,
-          "endLine": 273,
+          "startLine": 235,
+          "endLine": 276,
           "tokens": 434
         },
         {
           "name": "get_permissions",
           "kind": "fn",
-          "startLine": 274,
-          "endLine": 293,
+          "startLine": 277,
+          "endLine": 296,
           "tokens": 229
         },
         {
           "name": "seen_keys",
           "kind": "fn",
-          "startLine": 294,
-          "endLine": 297,
+          "startLine": 297,
+          "endLine": 300,
           "tokens": 41
         },
         {
           "name": "get_permissions_csv",
           "kind": "fn",
-          "startLine": 298,
-          "endLine": 316,
+          "startLine": 301,
+          "endLine": 319,
           "tokens": 182
         },
         {
           "name": "_const_str",
           "kind": "fn",
-          "startLine": 317,
-          "endLine": 327,
+          "startLine": 320,
+          "endLine": 330,
           "tokens": 84
         },
         {
           "name": "_const_int",
           "kind": "fn",
-          "startLine": 328,
-          "endLine": 334,
-          "tokens": 58
+          "startLine": 331,
+          "endLine": 368,
+          "tokens": 368
         },
         {
           "name": "_kwarg",
           "kind": "fn",
-          "startLine": 335,
-          "endLine": 342,
+          "startLine": 369,
+          "endLine": 376,
           "tokens": 53
         },
         {
           "name": "_error_response_call",
           "kind": "fn",
-          "startLine": 343,
-          "endLine": 360,
+          "startLine": 377,
+          "endLine": 394,
           "tokens": 200
         },
         {
           "name": "_scan_error_codes",
           "kind": "fn",
-          "startLine": 361,
-          "endLine": 441,
-          "tokens": 1043
+          "startLine": 395,
+          "endLine": 480,
+          "tokens": 1136
         },
         {
           "name": "get_error_codes",
           "kind": "fn",
-          "startLine": 442,
-          "endLine": 444,
+          "startLine": 481,
+          "endLine": 483,
           "tokens": 30
         }
       ]
@@ -67688,11 +67688,11 @@
     },
     "pcs-backend/tests/api/v1/test_guard_matrix_s2.py": {
       "description": "批 S2 —— **记录级**（record-scoped）守卫矩阵。",
-      "tokens": 4530,
-      "hash": "357f41f4375c699b",
-      "size": 20575,
-      "mtimeMs": 1796906698007.0059,
-      "updatedAt": "2026-12-10T12:44:58.071Z",
+      "tokens": 4589,
+      "hash": "75e520ba1a207a7b",
+      "size": 21014,
+      "mtimeMs": 1797254895491.9148,
+      "updatedAt": "2026-12-14T13:28:15.545Z",
       "source": "hook",
       "symbols": [
         {
@@ -67783,35 +67783,35 @@
           "name": "test_ungranted_caller_entry_is_reported_as_failed",
           "kind": "fn",
           "startLine": 300,
-          "endLine": 369,
-          "tokens": 757
+          "endLine": 375,
+          "tokens": 816
         },
         {
           "name": "test_granted_caller_is_not_guard_404",
           "kind": "fn",
-          "startLine": 370,
-          "endLine": 417,
+          "startLine": 376,
+          "endLine": 423,
           "tokens": 502
         },
         {
           "name": "test_s2_covered_never_shrinks",
           "kind": "fn",
-          "startLine": 418,
-          "endLine": 442,
+          "startLine": 424,
+          "endLine": 448,
           "tokens": 248
         },
         {
           "name": "test_every_s2_covered_endpoint_really_has_a_guard",
           "kind": "fn",
-          "startLine": 443,
-          "endLine": 462,
+          "startLine": 449,
+          "endLine": 468,
           "tokens": 163
         },
         {
           "name": "test_s2_covered_does_not_overlap_s1_matrix",
           "kind": "fn",
-          "startLine": 463,
-          "endLine": 470,
+          "startLine": 469,
+          "endLine": 476,
           "tokens": 90
         }
       ]
@@ -68418,11 +68418,11 @@
     },
     "docs/solutions/testing-issues/audit-tool-blind-spot-service-layer-guard.md": {
       "description": "审计工具的**第五/六/七条盲区**：守卫在 **service 层** · 在**类方法**里 · 是**谓词** ⇒ ⇒ ⇒ 端点掉出台账",
-      "tokens": 1214,
-      "hash": "5f0949203717ca4b",
-      "size": 7712,
-      "mtimeMs": 1796814680951.6077,
-      "updatedAt": "2026-12-09T11:11:21.052Z",
+      "tokens": 1299,
+      "hash": "10b4da7c64e8a06d",
+      "size": 8364,
+      "mtimeMs": 1797254884813.9158,
+      "updatedAt": "2026-12-14T13:28:04.865Z",
       "source": "hook"
     },
     "pcs-backend/scripts/guard_candidate_verdicts.py": {
@@ -74827,11 +74827,11 @@
     },
     "pcs-backend/tests/services/test_meta_error_code_vocabulary.py": {
       "description": "meta 错误码词表**必须**含**全局 handler** 产出的信封码（TODO-291 #10）。",
-      "tokens": 914,
-      "hash": "0c0a3ec0108204f6",
-      "size": 3940,
-      "mtimeMs": 1797226883901.3174,
-      "updatedAt": "2026-12-14T05:41:23.956Z",
+      "tokens": 1224,
+      "hash": "f2299c8a46d61f01",
+      "size": 5443,
+      "mtimeMs": 1797254500336.0095,
+      "updatedAt": "2026-12-14T13:21:40.408Z",
       "source": "hook",
       "symbols": [
         {
@@ -74880,8 +74880,22 @@
           "name": "test_require_roles_keeps_the_message_verbatim",
           "kind": "fn",
           "startLine": 87,
-          "endLine": 93,
-          "tokens": 96
+          "endLine": 99,
+          "tokens": 153
+        },
+        {
+          "name": "test_source_record_not_found_is_in_the_vocabulary",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 112,
+          "tokens": 134
+        },
+        {
+          "name": "test_http_429_is_in_the_vocabulary",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 123,
+          "tokens": 118
         }
       ]
     },
@@ -75065,6 +75079,15 @@
       "size": 10594,
       "mtimeMs": 1797245166355.931,
       "updatedAt": "2026-12-14T10:46:06.412Z",
+      "source": "hook"
+    },
+    "docs/PCS-NOTE-SPEC-batch-endpoint-404-2026-12-14.md": {
+      "description": "PCS-NOTE — 批量端点族「跨项目 / 不存在」条目 **整体改 404** 的 SPEC 修订登记（2026-12-14 · 裁决实施批 A）",
+      "tokens": 698,
+      "hash": "24007dc5f2cb7346",
+      "size": 4515,
+      "mtimeMs": 1797254864238.9114,
+      "updatedAt": "2026-12-14T13:27:44.289Z",
       "source": "hook"
     }
   }

@@ -125,12 +125,18 @@ await finalize_calc_record(
 物流的 **20 个端点/路径**已补上**项目级访问守卫** ⇒ **任何没有 `UserProject`
 授权行的用户访问物流端点都被拒**（与「不存在」**逐字同形** ⇒ 枚举不出 UUID）。
 
-⚠️ **形状按端点族分两种**（2026-11-10 修订 · ce-code-review 报告的 residual risk）：
+⚠️ **形状按端点族分两种**（2026-11-10 修订 · ce-code-review 报告的 residual risk ·
+**2026-12-14 再修订** · TODO-294 · 裁决实施批 A）：
 - **单对象端点**（`GET/PATCH/DELETE /streams/{id}`、状态点、属性、六个状态转移端点、
   血缘三端点）⇒ **404**，与「不存在」**逐字同形**；
-- **批量端点**（`POST /streams/batch-submit`）⇒ **207**，跨项目条目以
-  **失败项**（`reason=SIM_STREAM_NOT_FOUND`）表达 ⇒ 与「真不存在」的失败项
-  **逐字同形**（枚举向量同样被守住，只是**整体状态码**不是 404）。
+- **批量端点**（`POST /streams/batch-submit`、`POST /equipment-list/bulk-sync`）
+  ⇒ 批次里有**「不存在 / 跨项目」**条目 ⇒ **整体 404**（**响应体不变** ⇒ 仍是
+  批次结果 `succeeded[]/failed[]`），跨项目条目以**失败项**
+  （`reason=SIM_STREAM_NOT_FOUND` / `error_code=SOURCE_RECORD_NOT_FOUND`）表达
+  ⇒ 与「真不存在」的失败项**逐字同形** ⇒ 枚举向量被守住。
+  ⚠️ **失败清单按请求顺序** ⇒ 顺序不携带信息；⚠️ **前端必须自己收 404**
+  （axios 默认只收 2xx ⇒ 抛异常 ⇒ 失败清单整份丢失）。
+  ⇒ 登记：`docs/PCS-NOTE-SPEC-batch-endpoint-404-2026-12-14.md`。
 
 ⇒ **每个环境上线前**跑一次（幂等）：
 

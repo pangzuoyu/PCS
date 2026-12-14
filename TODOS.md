@@ -23,7 +23,7 @@
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（26 条）⇒ ⇒ **已关闭**的 244 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（27 条）⇒ ⇒ **已关闭**的 244 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -53,13 +53,15 @@
 | `TODO-288` | 🟡 | `spec/` 里 `source_type` 的**词表值域**与代码的 13 值长期不一致 |
 | `TODO-291` | 🟡 | 交付物 issue 面深审的 **7 条 MEDIUM + 2 条 LOW** 遗留 |
 | `TODO-296` | 🟢 | 前端导入向导**只显示** `committed_count` ⇒ ⇒ ⇒ `skipped_count` / `unreliable_count` **不可见** |
+| `TODO-297` | 🟡 | 存量 `report_files` 行的 `file_sha256` **永远补不上** ⇒ ⇒ ⇒ `verify` 对**存量文件**永久 `match=null` |
 
 > ⚠️ **2026-12-14 · 六条开条目的裁决已落一半**：裁决全文 ⇒ `docs/ce-decisions/2026-12-14-open-item-rulings.md`
 > ⇒ **裁决实施批 A（后端小批）已落地**：`TODO-295`（另存 `file_sha256` 列 · 闭）·
 > `TODO-294`（批量端点跨项目改 **404** · 闭）· `TODO-291` #8（`deliverable_type` 权威词表 · 闭）
 > · `TODO-291` #10（403/422 域码进 meta 词表 · 闭）
 > ⇒ ⇒ ⇒ **还开着**：`TODO-291` #9（矩阵闸比对 · 闸可能拦下现有用法 ⇒ 实施前**先跑存量矩阵比对**）
-> · `TODO-296`（三个计数全显示 · 纯前端小批）
+> · `TODO-296`（三个计数全显示 · 纯前端小批）· `TODO-297`（存量 `report_files.file_sha256`
+> 回填 ⇒ 裁决 §1 要求的「已知缺口」**显式登记** · 2026-12-14 评审 I-5）
 > ⇒ ⇒ ⇒ 另：**C4 十八项**（`220 219 147 150 206 224 225 226 287 148 026 040 238 240 286` 等）
 > 仍**只裁决未实施** ⇒ 全文 ⇒ `docs/ce-decisions/2026-12-13-c4-decision-sheet.md`。
 
@@ -1146,7 +1148,7 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 | 7 | `app/api/v1/deliverables.py:131-134` | `deliverable_type` 是**自由字符串** ⇒ 拼错（如 `CALC_BOOK`）⇒ **200 + 空 items** ⇒ 前端渲染成「该项目没有交付物」 | 按 `TODO-095` 的同一口径改成枚举参数（词表 = `DeliverableType`）⇒ 非法值 422 |
 | 8 | `app/models/deliverable.py:53-57` / `app/schemas/deliverable.py:33` / 代码 | `deliverable_type` 词表**三处不一致**（模型注释 `CALC_BOOK` · schema 描述 `CALCULATION_BOOK`/`DRAWING` · 代码 `CALCULATION_BOOK`/`CHANGE_NOTICE`）⇒ 前端照描述写 union ⇒ 与后端永远对不上 | 定一份**权威词表**（枚举/常量）⇒ 模型注释 · schema 描述 · 代码三处引用它 · ✅ **已修**（2026-12-14 · 裁决实施批 A · Task 1 · commit `eba7536e`）⇒ 权威词表 = `app/core/enums.py::DeliverableType`（12 值 · **代码为准** · 不含 `DRAWING`）· 模型注释与 schema 描述**改为引用/派生** · 迁移 `p10_021`（只改 DB 列注释）· 守卫 `tests/test_deliverable_type_vocabulary.py`（7 例）· SPEC 修订已登记（`docs/PCS-NOTE-SPEC-deliverable-type-vocab-2026-12-14.md`）· **行为零变化**（仍 `str` · 不加入参校验 ⇒ #7 另议） |
 | 9 | `app/services/deliverable/issue.py::_assert_matrix_bound` | 签署矩阵的 `version_purpose` / `doc_type` **从不参与判定**（只被回显）⇒ 「矩阵按版本目的选步骤」是**死词表** | ① 在闸里比对（不匹配 ⇒ 409）**或** ② 明确记录「矩阵按 (project, module) 绑定 ⇒ 目的不分链」并把两列降级为「描述」 |
-| 10 | `app/api/v1/_exception_handlers.py:75-99` / `app/api/v1/config.py:111-121` | 403/422 的信封码（`HTTP_403` / `VALIDATION_ERROR`）**不在** meta 错误码词表（253 条）里 ⇒ 前端按 `/meta/error-codes` 分流时**无分支可走** | `require_roles` 抛 `PcsError(code=域码)` + 把两个码补进 meta 词表  · ✅ **已修**（2026-12-14 · 裁决实施批 A · Task 2 · commit `9ac43b07`）⇒ 域码 = `ROLE_FORBIDDEN`（403）· `VALIDATION_ERROR`（422）⇒ `require_roles` 改抛 `PcsError(code=域码)` ⇒ 两个码补进 meta 词表（**兼容**：旧码过渡期同时保留）⇒ 词表扫描器扩到**三种源码形状**（枚举成员 · 抛码字面量 · 兜底白名单）⇒ 守卫 `tests/services/test_meta_error_code_vocabulary.py` |
+| 10 | `app/api/v1/_exception_handlers.py:75-99` / `app/api/v1/config.py:111-121` | 403/422 的信封码（`HTTP_403` / `VALIDATION_ERROR`）**不在** meta 错误码词表（253 条）里 ⇒ 前端按 `/meta/error-codes` 分流时**无分支可走** | `require_roles` 抛 `PcsError(code=域码)` + 把两个码补进 meta 词表  · ✅ **已修**（2026-12-14 · 裁决实施批 A · Task 2 · commit `9ac43b07`）⇒ 域码 = `ROLE_FORBIDDEN`（403）· `VALIDATION_ERROR`（422）⇒ `require_roles` 改抛 `PcsError(code=域码)` ⇒ 两个码补进 meta 词表（**兼容**：旧码过渡期同时保留）⇒ 词表扫描器扩到**三种源码形状**（`raise PcsError(code=…)` · `raise HTTPException(status_code=…)` ⇒ 推 `HTTP_<N>` · `JSONResponse(content=ErrorResponse(code=…))`）⇒ **没有**枚举成员、**没有**兜底白名单 ⇒ 守卫 `tests/services/test_meta_error_code_vocabulary.py` · ⚠️ **2026-12-14 评审后补两条**（I-3 / I-4）：① 状态码的**属性形态**（`status.HTTP_429_TOO_MANY_REQUESTS`）也能扫到（用 `fastapi.status` 真值表解析）；② **显式登记的域码**（`_DECLARED_DOMAIN_CODES` ⇒ 批量层的 `SOURCE_RECORD_NOT_FOUND` 不在 `raise` 里 ⇒ 靠登记进表） |
 | 11 | `app/api/v1/record_edits.py:74-83` / `app/services/deliverable/query.py::list_actions` | 两个审计查询**吃不到索引**（`audit_logs` 没有 `(resource_type, resource_id)` 索引；`list_actions` 还用 `func.lower(resource_type)`）⇒ 每次**全表扫**单调增长的审计表 | 加复合索引（迁移 + ORM 同步 ⇒ ⚠️ **两库各跑一次 `alembic check`** · CLAUDE.md 漂移盲区）· `list_actions` 去掉 `lower()` 或改成大小写不敏感的存值 |
 | 12 | `app/api/v1/deliverables.py:95-118` 及其 4 个调用点 | `_authorize` 已经把行取出来并返回，调用点却**再取一次** ⇒ 纯冗余（`db.get` 命中 identity map ⇒ 不多发 SQL）⇒ 但读代码的人会以为「鉴权用的行」与「改的行」不是同一行 | 用 `_authorize` 的返回值，别再 `get_or_404` |
 
@@ -1186,6 +1188,37 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 **归属**：独立小批（纯前端）。
 
 **证据**：`pcs-frontend/src/pages/sim/ImportWizardPage.tsx::handleConfirm`。
+
+---
+
+## TODO-297: 存量 `report_files` 行的 `file_sha256` **永远补不上** ⇒ ⇒ ⇒ `verify` 对**存量文件**永久 `match=null` 🟡
+
+**来源**：裁决实施批 A 的**最终评审**（2026-12-14 · IMPORTANT · I-5）⇒ ⇒ ⇒
+裁决 §1 写「存量行回填：**可由重新渲染触发**（去重命中时不重渲 ⇒ 存量行可能
+永远补不上 ⇒ **显式登记为已知缺口**）」⇒ ⇒ ⇒ **但 `TODO-295` 关闭时没有登记**
+⇒ ⇒ ⇒ 本条即那笔**显式登记**。
+
+**事实**（`pcs-backend/app/services/report/report_service.py::store_rendered`）：
+
+- 去重**早退**在**渲染之前**（按 `content_hash` 命中即 `return existing`）
+  ⇒ ⇒ ⇒ 同内容**永远不会重新渲染** ⇒ ⇒ ⇒ 存量行（`file_sha256 IS NULL`）
+  **没有任何自动回填路径**；
+- `_upsert_report_file` 的 `existing` 分支与 `IntegrityError` 竞态分支
+  也**不写**该列。
+
+**后果**：这些行的 `GET /report/{id}/verify` **永久**返回 `match=null`
+（语义**正确**：不是「不一致」，是「**无法校验**」）⇒ ⇒ ⇒ 但
+「现场校验恢复可用」对**存量文件不成立** ⇒ ⇒ ⇒ 现场人员拿到 `null` 时
+仍**只能靠人工比对**。
+
+**修法方向**：**一次性回填脚本** —— 按 `file_path` 读盘算 sha256 回填
+`file_sha256`（文件已不在 ⇒ 留 `NULL`）⇒ ⇒ ⇒ **不得重写文件**
+⇒ ⇒ ⇒ 另可考虑在去重早退分支**只读**磁盘算 sha256 补列（**不重渲**）。
+
+**归属**：独立小批（后端 · 一次性脚本）。
+
+**证据**：`pcs-backend/app/services/report/report_service.py:524-540`（去重早退）·
+`pcs-backend/app/api/v1/report.py::_file_intact`（`file_sha256 is None` ⇒ 返回 `None`）。
 
 ---
 
