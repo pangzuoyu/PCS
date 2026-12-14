@@ -146,6 +146,10 @@ INSERT = (
 
 async def after():
     engine = create_async_engine(os.environ["DATABASE_URL"])
+    # ⚠️⚠️ **分段事务**（不是嵌套）—— 嵌套会在**外层事务还持锁**时去插
+    #    同一唯一值 ⇒ ⇒ ⇒ 内层等外层提交、外层等内层结束 ⇒ ⇒ ⇒ **自死锁**
+    #    ⇒ ⇒ ⇒ 表现为「PG 车道挂死」（2026-12-14 实测踩过）。
+    #    ⇒ ⇒ ⇒ 第一段**提交之后**再开第二段做「重复指针值」的反例。
     async with engine.begin() as conn:
         cols = (await conn.execute(text(
             "SELECT column_name, data_type, is_nullable FROM information_schema.columns "
@@ -155,9 +159,6 @@ async def after():
         assert cols[0][1] == "uuid" and cols[0][2] == "YES", cols
 
         # 成品那一行
-        artifact = (await conn.execute(text(
-            "SELECT report_file_id FROM report_files LIMIT 1"
-        ))).scalar_one_or_none()
         await conn.execute(text(INSERT), {"hash": "a" * 64, "path": "x.pdf"})
 
         # ⇒ ⇒ ⇒ **两个指针行**指同一成品：`content_hash` 各不相同
@@ -171,26 +172,26 @@ async def after():
                 "'pdf', 10, 'SUCCEEDED', false, now())"
             ), {"hash": "a" * 64, "phash": f"dup:{i:032d}"})
 
-        # ⚠️ **同一指针值写两行必须被 UNIQUE 拦下** —— 否则「逐行唯一」这条
-        #    设计就没人守 ⇒ ⇒ ⇒ 同内容的第 3 次重复会撞唯一约束 ⇒ 500。
-        import psycopg
-        from sqlalchemy.exc import IntegrityError
+    # ⚠️ **同一指针值写两行必须被 UNIQUE 拦下** —— 否则「逐行唯一」这条
+    #    设计就没人守 ⇒ ⇒ ⇒ 同内容的第 3 次重复会撞唯一约束 ⇒ 500。
+    import psycopg
+    from sqlalchemy.exc import IntegrityError
 
-        try:
-            async with engine.begin() as bad:
-                await bad.execute(text(
-                    "INSERT INTO report_files (report_file_id, dup_of, content_hash, "
-                    "file_path, file_format, size_bytes, status, has_assumption_page, "
-                    "heartbeat_at) VALUES (gen_random_uuid(), (SELECT report_file_id "
-                    "FROM report_files WHERE content_hash = :hash), :phash, 'x.pdf', "
-                    "'pdf', 10, 'SUCCEEDED', false, now())"
-                ), {"hash": "a" * 64, "phash": "dup:" + f"{0:032d}"})
-        except IntegrityError as exc:
-            assert isinstance(exc.orig, psycopg.errors.UniqueViolation), (
-                f"重复指针值报的**不是**唯一违例：{exc.orig!r}"
-            )
-        else:
-            raise AssertionError("重复指针值写得进去 ⇒ ⇒ ⇒ content_hash 不再唯一")
+    try:
+        async with engine.begin() as bad:
+            await bad.execute(text(
+                "INSERT INTO report_files (report_file_id, dup_of, content_hash, "
+                "file_path, file_format, size_bytes, status, has_assumption_page, "
+                "heartbeat_at) VALUES (gen_random_uuid(), (SELECT report_file_id "
+                "FROM report_files WHERE content_hash = :hash), :phash, 'x.pdf', "
+                "'pdf', 10, 'SUCCEEDED', false, now())"
+            ), {"hash": "a" * 64, "phash": "dup:" + f"{0:032d}"})
+    except IntegrityError as exc:
+        assert isinstance(exc.orig, psycopg.errors.UniqueViolation), (
+            f"重复指针值报的**不是**唯一违例：{exc.orig!r}"
+        )
+    else:
+        raise AssertionError("重复指针值写得进去 ⇒ ⇒ ⇒ content_hash 不再唯一")
     await engine.dispose()
 
 asyncio.run(after())
