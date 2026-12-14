@@ -6942,3 +6942,60 @@
 | 12:59 | Edited TODOS.md | expanded (+9 lines) | ~212 |
 | 13:00 | Edited TODOS.md | expanded (+24 lines) | ~248 |
 | 13:00 | Edited TODOS.md | 27 → 28 | ~33 |
+| 13:09 | Created docs/superpowers/plans/2026-12-14-ruling-implementation-batch1.md | — | ~1184 |
+| 13:10 | Created pcs-backend/tests/test_deliverable_type_vocabulary.py | — | ~856 |
+| 13:12 | Edited pcs-backend/app/core/enums.py | modified DeliverableType() | ~485 |
+| 13:20 | Edited pcs-backend/tests/test_deliverable_type_vocabulary.py | added 1 import(s) | ~55 |
+| 13:21 | Created pcs-backend/tests/test_deliverable_type_vocabulary.py | — | ~1481 |
+| 13:21 | Created pcs-backend/alembic/versions/p10_021_deliverable_type_comment.py | — | ~713 |
+| 13:21 | Edited pcs-backend/app/models/deliverable.py | 5→4 lines | ~42 |
+| 13:21 | Edited pcs-backend/app/schemas/deliverable.py | expanded (+8 lines) | ~90 |
+| 13:21 | Edited pcs-backend/app/schemas/deliverable.py | inline fix | ~22 |
+| 13:22 | Created docs/PCS-NOTE-SPEC-deliverable-type-vocab-2026-12-14.md | — | ~720 |
+| 13:30 | Edited pcs-backend/app/core/enums.py | 2→2 lines | ~61 |
+| 13:30 | Edited pcs-backend/app/core/enums.py | 2→2 lines | ~58 |
+| 13:30 | Edited pcs-backend/app/core/enums.py | 2→3 lines | ~44 |
+| 13:30 | Edited pcs-backend/tests/test_deliverable_type_vocabulary.py | inline fix | ~36 |
+| 13:30 | Edited pcs-backend/tests/test_deliverable_type_vocabulary.py | 2→3 lines | ~43 |
+| 13:31 | Edited pcs-backend/app/core/enums.py | 7→6 lines | ~85 |
+| 13:31 | Edited pcs-backend/tests/test_deliverable_type_vocabulary.py | 6→7 lines | ~102 |
+| 13:31 | Edited pcs-backend/tests/test_deliverable_type_vocabulary.py | 6→10 lines | ~117 |
+| 13:33 | Edited pcs-backend/alembic/versions/p10_021_deliverable_type_comment.py | 4→3 lines | ~31 |
+| 13:38 | Edited TODOS.md | inline fix | ~108 |
+| 13:41 | Created pcs-backend/tests/services/test_meta_error_code_vocabulary.py | — | ~914 |
+| 13:42 | Edited pcs-backend/app/services/meta_service.py | modified _const_str() | ~1437 |
+| 13:42 | Edited pcs-backend/app/api/v1/config.py | modified require_roles() | ~259 |
+| 13:44 | Edited pcs-backend/tests/e2e_flows/test_e2e_permission_matrix.py | inline fix | ~23 |
+| 13:44 | Edited pcs-backend/tests/e2e_flows/test_e2e_permission_matrix.py | inline fix | ~20 |
+| 13:45 | Edited pcs-frontend/src/mocks/seed/meta.ts | 2→7 lines | ~191 |
+| 13:57 | Edited pcs-backend/tests/api/v1/test_report.py | modified _mk_report_file() | ~294 |
+| 13:57 | Edited pcs-backend/tests/api/v1/test_report.py | modified test_verify_missing_file_is_not_a_pass() | ~570 |
+| 13:57 | Edited pcs-backend/tests/services/report/test_report_service.py | modified test_generated_row_records_the_rendered_bytes_digest() | ~356 |
+| 13:58 | Edited pcs-backend/app/models/report.py | expanded (+17 lines) | ~253 |
+| 13:58 | Created pcs-backend/alembic/versions/p10_022_report_files_file_sha256.py | — | ~540 |
+| 13:58 | Edited pcs-backend/app/services/report/report_service.py | expanded (+9 lines) | ~366 |
+| 13:58 | Edited pcs-backend/app/services/report/report_service.py | 17→20 lines | ~221 |
+| 13:58 | Edited pcs-backend/app/services/report/report_service.py | modified _upsert_report_file() | ~131 |
+| 13:59 | Edited pcs-backend/app/api/v1/report.py | modified _file_intact() | ~302 |
+| 13:59 | Edited pcs-backend/app/api/v1/report.py | 12→17 lines | ~186 |
+| 13:59 | Edited pcs-backend/app/schemas/report.py | modified ReportVerifyResponse() | ~163 |
+| 18:43 | Edited pcs-backend/tests/api/v1/test_stream_batch_submit.py | test_batch_submit_returns_207_with_both_lists() → test_batch_submit_with_not_found_item_answers_404_with_both_lists() | ~103 |
+| 18:43 | Edited pcs-backend/tests/api/v1/test_stream_batch_submit.py | 3→3 lines | ~28 |
+| 18:43 | Edited pcs-backend/tests/api/v1/test_stream_batch_submit.py | 1→3 lines | ~42 |
+| 18:43 | Edited pcs-backend/tests/api/v1/test_stream_project_guard.py | modified test_batch_submit_skips_cross_project_stream_as_not_found() | ~884 |
+| 18:43 | Edited pcs-backend/tests/api/v1/test_equip_list_access.py | modified _mk_checked_pump() | ~114 |
+| 18:43 | Edited pcs-backend/tests/api/v1/test_equip_list_access.py | 8→9 lines | ~108 |
+| 18:43 | Edited pcs-backend/tests/api/v1/test_equip_list_access.py | modified test_bulk_sync_cross_project_failed_item_is_verbatim_identical_to_missing() | ~595 |
+| 18:44 | Edited pcs-backend/app/api/v1/stream_batch.py | modified batch_submit_streams() | ~515 |
+| 18:44 | Edited pcs-backend/app/api/v1/stream_batch.py | modified any() | ~189 |
+| 18:44 | Edited pcs-backend/app/services/stream_batch_service.py | expanded (+7 lines) | ~83 |
+| 18:44 | Edited pcs-backend/app/services/equip_list/persist_service.py | modified source_not_found_failed_item() | ~280 |
+| 18:44 | Edited pcs-backend/app/services/equip_list/persist_service.py | 9→13 lines | ~136 |
+| 18:44 | Edited pcs-backend/app/api/v1/equip_list.py | modified bulk_sync_equipment() | ~677 |
+| 18:44 | Edited pcs-backend/app/api/v1/equip_list.py | inline fix | ~23 |
+| 18:45 | Edited pcs-frontend/src/api/stream.ts | expanded (+13 lines) | ~268 |
+| 18:46 | Edited pcs-frontend/src/mocks/domains/streams.ts | added 1 condition(s) | ~362 |
+| 18:46 | Edited pcs-frontend/src/api/stream.ts | added optional chaining | ~127 |
+| 18:46 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | added nullish coalescing | ~662 |
+| 18:49 | Edited TODOS.md | inline fix | ~41 |
+| 18:50 | Edited TODOS.md | expanded (+8 lines) | ~172 |
