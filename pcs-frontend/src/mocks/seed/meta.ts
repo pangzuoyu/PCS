@@ -162,6 +162,10 @@ export const metaSeed: {
     // 全局 handler 的信封码（后端词表**派生**出来的 ⇒ 前端也得认）
     { code: "HTTP_403", http: 403, message: "需要角色 ...", ui_behavior: "disable_with_tooltip" },
     { code: "VALIDATION_ERROR", http: 422, message: "request validation failed", ui_behavior: "inline_field_error" },
+    // 批量层的失败项码（后端 TODO-291 #10 · 评审 I-3）⇒ 不在 raise 里 ⇒ 词表靠显式登记
+    { code: "SOURCE_RECORD_NOT_FOUND", http: 404, message: "Source record not found", ui_behavior: "block_toast" },
+    // 属性形态的状态码（后端 `status.HTTP_429_TOO_MANY_REQUESTS` ⇒ 词表 HTTP_429）
+    { code: "HTTP_429", http: 429, message: "too many requests", ui_behavior: "block_toast" },
     { code: "RECORD_NOT_FOUND", http: 404, message: "记录 ... 不存在", ui_behavior: "block_toast" },
     { code: "PIPE_CLASS_NOT_FOUND", http: 404, message: "公司级等级 ... 不存在", ui_behavior: "block_toast" },
     { code: "STREAM_UNRELIABLE_BLOCKED", http: 422, message: "输入物流含不可靠流，拒绝下游计算", ui_behavior: "block_toast_with_trace" },

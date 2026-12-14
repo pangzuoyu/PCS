@@ -7007,3 +7007,20 @@
 | 21:16 | Edited pcs-backend/app/services/equip_list/persist_service.py | modified source_not_found_message() | ~298 |
 | 21:16 | Edited pcs-backend/app/api/v1/equip_list.py | 3→6 lines | ~46 |
 | 21:16 | Edited pcs-backend/app/api/v1/equip_list.py | added error handling | ~223 |
+| 21:21 | Edited pcs-backend/tests/services/test_meta_error_code_vocabulary.py | modified test_require_roles_keeps_the_message_verbatim() | ~405 |
+| 21:22 | Edited pcs-backend/app/services/meta_service.py | added 2 import(s) | ~26 |
+| 21:22 | Edited pcs-backend/app/services/meta_service.py | modified _const_int() | ~206 |
+| 21:22 | Edited pcs-backend/app/services/meta_service.py | modified _kwarg() | ~178 |
+| 21:22 | Edited pcs-backend/app/services/meta_service.py | 4→9 lines | ~158 |
+| 21:23 | Edited pcs-frontend/src/mocks/seed/meta.ts | 1→5 lines | ~132 |
+| 21:23 | Edited pcs-frontend/tests/mocks/handlers.test.ts | 1→4 lines | ~61 |
+| 21:27 | Edited docs/PCS-UI-SPEC.md | expanded (+7 lines) | ~184 |
+| 21:27 | Created docs/PCS-NOTE-SPEC-batch-endpoint-404-2026-12-14.md | — | ~745 |
+| 21:27 | Edited CLAUDE.md | expanded (+6 lines) | ~170 |
+| 21:28 | Edited docs/solutions/testing-issues/audit-tool-blind-spot-service-layer-guard.md | expanded (+7 lines) | ~198 |
+| 21:28 | Edited pcs-backend/tests/api/v1/test_guard_matrix_s2.py | expanded (+6 lines) | ~201 |
+| 21:29 | Edited TODOS.md | "tests/services/test_meta_" → "raise PcsError(code=…)" | ~119 |
+| 21:29 | Edited TODOS.md | 1→2 lines | ~57 |
+| 21:29 | Edited TODOS.md | expanded (+31 lines) | ~305 |
+| 21:29 | Edited TODOS.md | 26 → 27 | ~33 |
+| 21:30 | Edited TODOS.md | 2→3 lines | ~51 |

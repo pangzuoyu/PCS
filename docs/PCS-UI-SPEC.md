@@ -1388,10 +1388,17 @@ DRAFT → IN_APPROVAL）—— 与工具栏那条「批量提交校对」（✅�
 与行操作那条「校对」（**单条** `POST /streams/{id}/submit`）**是两件事**：
 
 - **多选**行 ⇒ 工具栏「批量提交校对」⇒ 一次请求 N 条（前端**不**循环）；
-- 响应 **207**：`{batch_id, total, succeeded[], failed[], dry_run}` ⇒
+- 响应 `{batch_id, total, succeeded[], failed[], dry_run}` ⇒
   **成功与失败分两张清单**；每一条带**判别字段 `status`**（`succeeded` /
-  `failed`）⇒ 前端与调用方都靠它分流；⚠️ 207 是 2xx ⇒ 客户端**不会**自动报错 ⇒
-  必须自己看 `failed`；
+  `failed`）⇒ 前端与调用方都靠它分流；
+- ⚠️⚠️ **整体状态码（2026-12-14 修订 · 人裁）** —— 批次里有
+  **「不存在 / 跨项目」**条目（失败项 `reason=SIM_STREAM_NOT_FOUND`）⇒
+  **整体状态码改 404**（与单对象端点**同一条规则**；**响应体不变** ⇒ 仍是
+  批次结果）⇒ ⇒ ⇒ 跨项目与「真不存在」的失败项**逐字同形** ⇒ ⇒ ⇒
+  枚举不出 id 是否存在（此前 207 让「整体是 2xx」成了漏点）。
+  ⇒ ⇒ ⇒ **前端必须自己收 404**（axios 默认只收 2xx ⇒ 会抛异常 ⇒
+  **失败清单整份丢失**）⇒ ⇒ ⇒ 调用方**从响应体**读清单，不看状态码；
+  ⇒ 详见 `docs/PCS-NOTE-SPEC-batch-endpoint-404-2026-12-14.md`；
 - **部分成功**：一条失败**不回滚**其它条（成功的那些状态真的变成 IN_APPROVAL）；
 - **幂等**：批次内按 id 去重；**已 `IN_APPROVAL`** 记**成功**
   （`note=already_in_approval`）⇒ 重复提交不报错、也不重复写审计；
@@ -2837,6 +2844,7 @@ V2.27	2026-12-12	**`record_type` 词表的「键 == 类名」归一**（TODO-055
 
 V2.28	2026-12-13	**cv 计算支持气体相态**（TODO-274 · 清理计划 §1.4 · 重新框成**缺陷修复** · 工程评审裁决 D8-A）· ① **为什么** —— 引擎早有气相公式（`cv_engine._compute_Cv_gas`）⇒ 但**契约里只有 `Q_m3h`**（液体实流量）⇒ ⇒ ⇒ **GAS / TWO_PHASE 经 API 恒 422**（不是「不支持」，是**发不出去**）；② **契约（破坏性变更 · 前后端必须同批上线）** —— `CvCalculateRequest`：`Q_m3h` 由**必填**改**可选**（⇒ **仅 LIQUID 路径必填**）· 新增 `Q_Nm3h`（**标况体积流量** ⇒ **GAS / TWO_PHASE 路径必填**）· 响应新增 `approximation_note`（**仅 TWO_PHASE 非空**）；③ **按相态的必填参数表** —— `LIQUID` = `Q_m3h`+`SG`+`dP_bar`；`GAS`/`TWO_PHASE` = `Q_Nm3h`+`M`+`Z`+`gamma`+`dP_pa`（表在 `app/services/cv/cv_phase_rules.py` ⇒ **端点层**按相态点名缺哪个）⇒ ⇒ ⇒ 缺参数 ⇒ **422 `CV_INVALID_INPUT`**（**不是** `VALIDATION_ERROR` ⇒ ⇒ ⇒ 与 cv 族既有错误码一致）⇒ ⇒ ⇒ 校验**放端点不放 Pydantic `model_validator`**（放模型里会得到 `VALIDATION_ERROR` ⇒ ⇒ ⇒ 破坏既有测试钉住的码）；④ **`TWO_PHASE` 走气相分支**（引擎分流：非 LIQUID ⇒ 气相）⇒ ⇒ ⇒ 结果是**近似值** ⇒ ⇒ ⇒ **响应必须带 `approximation_note`** ⇒ ⇒ ⇒ **前端必须显示**（antd `Alert`）—— 否则用户把近似值当精确值用（**静默降级**）；⑤ **前端** —— GAS/TWO_PHASE 发 `Q_Nm3h`、不发 `Q_m3h`；LIQUID 反之（**两个流量各走各的相态** ⇒ 不该的那个**显式置 `null`**）；TWO_PHASE 的表单走**气相字段**（此前走液相 ⇒ 必 422）；⑥ **mock 与后端同口径** —— `src/mocks/handlers.ts` 的 `isLiquid` 此前把 `TWO_PHASE` 当液相 ⇒ ⇒ ⇒ mock 下「能算」而真后端 422 ⇒ ⇒ ⇒ 本次改正 + 补同一条 422 规则；⑦ **错误文案只列不合格的参数**（此前把**全部**参数都列进「必须为正数」清单 ⇒ 用户分不清哪个坏了）；⑧ **登记的剩余失真**（不在本批）：`rho` 与 `SG` 的「二选一」口径**不成立**（后端只认 `SG`）· `VAPOR` 相态引擎支持但**契约无此值** · 两相流详细法留 **P6+**；⑨ 详见 `docs/PCS-NOTE-SPEC-cv-气体相态-2026-12-13.md`。	Claude Code
 V2.29	2026-12-13	**§7.7.3「导入向导」Excel 分支接上真链路**（TODO-243 · 清理计划 §243）· ① **为什么** —— `/sim/import` 此前是**纯骨架**（4 步 UI 占位 · **零网络调用**）⇒ ⇒ ⇒ 后端 Excel 模板第 4 个 sheet「模板信息」（`template_version`）与预览返回的 `warnings`（含 TODO-244 的**多余列点名**）在前端**完全看不见** ⇒ ⇒ ⇒ 用户不知道自己上传的是哪个版本的文件、也不知道丢了哪几列；② **三个端点**（全在契约里 · 前端**契约派生**类型 · 不手写副本）：`GET /projects/{id}/imports/excel/template`（模板下载）· `POST /projects/{id}/imports/excel/preview`（stateful 预览 ⇒ 返 `import_id`）· `POST /projects/{id}/imports/excel/commit`（stateful 提交）；③ **预览步骤显示**：**模板版本**（**未标注** ⇒ 显示「未标注」· **不猜**）· 待导入条数 · **`warnings` 全文**（含多余列点名）；④ **上传成功后直接跳到「预览」步**（中间的「字段映射」对用户无操作 ⇒ **列映射仍 ⏳ 未实现**）；⑤ **「下载模板」按钮** + **「确认导入」**（有 `import_id` 时才真提交）⇒ ⚠️ **步骤条仍是 4 步简化版** —— SPEC §7.7.3 的「校验结果 / 写入 DRAFT / 提交校对」三步**尚未拆出** ⇒ 登记为欠账（不阻塞本条）。
+V2.30	2026-12-14	**批量端点族「跨项目 / 不存在」条目 ⇒ 整体状态码改 404**（TODO-294 · 裁决实施批 A · **人裁** 2026-12-14 §5）· ① **为什么** —— 批量端点族此前按 207/200 返回（`POST /streams/batch-submit` 207 · `POST /equipment-list/bulk-sync` 200）⇒ ⇒ ⇒ 「整体是 2xx」让「无权」与「不存在」之间留着枚举缝 ⇒ ⇒ ⇒ 改为：批次里有**「不存在 / 跨项目」**条目 ⇒ **整体状态码 404**（**响应体不变** ⇒ 仍是批次结果 `succeeded[]/failed[]`）⇒ ⇒ ⇒ 与**单对象端点同一条规则**；②**失败项逐字同形** —— 跨项目与「真不存在」共用同一个码 + 同一句文案（物流 `reason=SIM_STREAM_NOT_FOUND` · 设备 `error_code=SOURCE_RECORD_NOT_FOUND`）⇒ ⇒ ⇒ 且**失败清单按请求顺序**排列 ⇒ ⇒ ⇒ 顺序不携带信息；③**前端必须自己收 404**（axios 默认只收 2xx ⇒ 抛异常 ⇒ 失败清单整份丢失）⇒ ⇒ ⇒ 调用方**从响应体**读清单；④**单对象端点同口径** —— `POST /equipment-list/{id}/sync` 的「源记录不存在」此前落兜底 500 ⇒ ⇒ ⇒ 改为 404（与「跨项目」逐字同形）。详见 `docs/PCS-NOTE-SPEC-batch-endpoint-404-2026-12-14.md`。	Claude Code
 
 ---
 

@@ -90,3 +90,33 @@ def test_require_roles_keeps_the_message_verbatim() -> None:
     with pytest.raises(PcsError) as ei:
         require_roles(actor, "SYSTEM_ADMIN", "APPROVER")
     assert ei.value.message == "需要角色 ['SYSTEM_ADMIN', 'APPROVER']"
+
+
+# ---------------------------------------------------------------------------
+# ⚠️ 评审 Important · I-3 / I-4（2026-12-14）
+# ---------------------------------------------------------------------------
+
+
+def test_source_record_not_found_is_in_the_vocabulary() -> None:
+    """⚠️ **批量层的失败项码必须在词表里**（评审 Important · I-3）。
+
+    ⇒ ⇒ ⇒ `SOURCE_RECORD_NOT_FOUND` 是**批次响应体里的失败项码**
+    ⇒ ⇒ ⇒ 它**不出现在任何 `raise` 语句里** ⇒ ⇒ ⇒ AST 扫描器看不见
+    ⇒ ⇒ ⇒ 前端按 `/meta/error-codes` 分流时**无分支可走**
+    ⇒ ⇒ ⇒ 与 Task 2 的立论（「词表是唯一真相源 ⇒ 码必须进词表」）自相矛盾。
+    """
+    codes = _codes()
+    assert "SOURCE_RECORD_NOT_FOUND" in codes, "批量层的失败项码不在词表里"
+    assert codes["SOURCE_RECORD_NOT_FOUND"]["http"] == 404
+
+
+def test_http_429_is_in_the_vocabulary() -> None:
+    """⚠️ **属性形态的状态码也必须进词表**（评审 Important · I-4）。
+
+    ⇒ ⇒ ⇒ `raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, …)`
+    ⇒ ⇒ ⇒ 扫描器此前只认**字面量整数** ⇒ ⇒ ⇒ `HTTP_429` **漏出词表**
+    ⇒ ⇒ ⇒ 而运行期全局 handler 会产出它 ⇒ ⇒ ⇒ 前端无分支可走。
+    """
+    codes = _codes()
+    assert "HTTP_429" in codes, "HTTP_429 不在词表里（属性形态没被扫到）"
+    assert codes["HTTP_429"]["http"] == 429

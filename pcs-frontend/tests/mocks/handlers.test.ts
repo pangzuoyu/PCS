@@ -231,6 +231,9 @@ describe("meta seed fixture 形状 ↔ OpenAPI", () => {
     expect(codes.has("PIPE_CLASS_BAD_TRANSITION")).toBe(true);
     expect(codes.has("CHANGE_NOTICE_BAD_STATE")).toBe(true);
     expect(codes.has("REVERSAL_BAD_STATE")).toBe(true);
+    // ⚠️ 后端词表新登记的两个码（评审 I-3 / I-4）⇒ 前端 mock 也要认
+    expect(codes.has("SOURCE_RECORD_NOT_FOUND")).toBe(true);
+    expect(codes.has("HTTP_429")).toBe(true);
   });
 
   it("permissions — 7 角色 + VALIDATE", () => {

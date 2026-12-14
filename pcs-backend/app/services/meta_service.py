@@ -22,7 +22,10 @@ from __future__ import annotations
 
 import ast
 import glob
+import importlib
 from typing import Any
+
+from fastapi import status as http_status
 
 from app.core.enums import (
     ActualDataStatus,
@@ -326,10 +329,41 @@ def _const_str(node: ast.expr | None) -> str:
 
 
 def _const_int(node: ast.expr | None) -> int | None:
-    """取字面量整数（非字面量 ⇒ `None`）。"""
+    """取字面量整数（**属性形态也算** —— `status.HTTP_429_TOO_MANY_REQUESTS`）。
+
+    ⚠️ **属性形态**（评审 Important · I-4 · 2026-12-14）：
+    `raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, …)`
+    ⇒ ⇒ ⇒ 此前只认 `ast.Constant` ⇒ ⇒ ⇒ `HTTP_429` **静默漏出词表**
+    ⇒ ⇒ ⇒ 而运行期全局 handler 会产出它 ⇒ ⇒ ⇒ 前端按词表分流**无分支可走**。
+
+    ⇒ ⇒ ⇒ 用 `fastapi.status` 的**真值表**解析（**不手抄映射表** ⇒ 不漂移）。
+    """
     if isinstance(node, ast.Constant) and isinstance(node.value, int):
         return node.value
+    if isinstance(node, ast.Attribute) and node.attr.startswith("HTTP_"):
+        value = getattr(http_status, node.attr, None)
+        if isinstance(value, int):
+            return value
     return None
+
+
+#: **显式登记**的域码（**从真相源 import** ⇒ 不手抄字面量）。
+#:
+#: ⚠️ 这些码**不出现在 `raise` 语句里** ⇒ ⇒ ⇒ AST 扫描器看不见它们
+#: ⇒ ⇒ ⇒ 批量层的失败项码（`SOURCE_RECORD_NOT_FOUND`）就落在词表之外
+#: ⇒ ⇒ ⇒ 前端按 `/meta/error-codes` 分流时**无分支可走**
+#: ⇒ ⇒ ⇒ 与「词表是唯一真相源 ⇒ 码必须进词表」自相矛盾（评审 Important · I-3）。
+#:
+#: ⚠️ 每项 = `(模块路径, 码常量名, 消息常量名, HTTP 状态)`
+#: ⇒ ⇒ ⇒ **值**从模块里取 ⇒ ⇒ ⇒ 改常量即改词表 ⇒ ⇒ ⇒ 不会漂移。
+_DECLARED_DOMAIN_CODES: tuple[tuple[str, str, str, int], ...] = (
+    (
+        "app.services.equip_list.persist_service",
+        "SOURCE_RECORD_NOT_FOUND",
+        "SOURCE_RECORD_NOT_FOUND_MESSAGE",
+        404,
+    ),
+)
 
 
 def _kwarg(call: ast.Call, name: str) -> ast.expr | None:
@@ -436,6 +470,11 @@ def _scan_error_codes() -> list[dict[str, Any]]:
                 code = _const_str(_kwarg(err_call, "code"))
                 if code:
                     _put(code, status, _const_str(_kwarg(err_call, "message")))
+    # ⚠️ **显式登记的域码**（评审 Important · I-3）—— 这些码**不在 `raise` 里**
+    # ⇒ ⇒ ⇒ AST 扫描看不见 ⇒ ⇒ ⇒ 逐个从**真相源** import 进来并入词表。
+    for module_path, code_attr, message_attr, http in _DECLARED_DOMAIN_CODES:
+        module = importlib.import_module(module_path)
+        _put(getattr(module, code_attr), http, getattr(module, message_attr))
     return sorted(codes.values(), key=lambda e: e["code"])
 
 
