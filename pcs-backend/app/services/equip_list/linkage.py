@@ -47,6 +47,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import RecordSignStatus9
 from app.models.equipment import EquipmentList
+from app.services.advisory_lock import acquire_record_lock
 from app.services.cia_engine import CIAEngine
 from app.services.equip_list.source_modules import (
     SOURCE_MODULE_SPECS,
@@ -84,6 +85,13 @@ async def sync_equipment_sources(session: AsyncSession) -> dict[str, int]:
         "created": 自动创建的设备数}``。
     """
     engine = CIAEngine(session)
+    # ⚠️ **清扫必须串行**（评审 I6）：5 分钟一档 ⇒ 一轮超时会与下一轮重叠
+    # ⇒ ⇒ ⇒ 两轮同时给同一台设备算「连续失败数」⇒ ⇒ ⇒ 写出**相同 seq** 的两行
+    # ⇒ ⇒ ⇒ 连续失败被重复计 ⇒ ⇒ ⇒ 甚至把「已提交 STALE」的过期内存对象
+    # 当成失败（假失败）⇒ ⇒ ⇒ 事务级 advisory lock 让两轮排队。
+    await acquire_record_lock(
+        session, record_table="equip_list_sweep", record_id="global"
+    )
     modules = [spec.module for spec in SOURCE_MODULE_SPECS]
     rows = (
         (
@@ -199,7 +207,11 @@ async def _auto_create_devices(session: AsyncSession) -> int:
 
     - 模块闸：`SourceModuleSpec.auto_sync`（C-16 甘醇脱水塔 / 明渠 ⇒ 不进）。
     - 总开关闸：`equip_list.auto_sync_enabled`（**只闸创建**，不闸状态联动）。
-    - 一条坏数据**不炸整轮** ⇒ 逐行 `try/except` + 记日志继续。
+    - 一条坏数据**不炸整轮** ⇒ 逐行 **savepoint**（`begin_nested`）+ 记日志继续
+      ⇒ ⇒ ⇒ 失败的 flush 只回滚**那一行**（评审 I3）⇒ ⇒ ⇒ 其余候选照常创建。
+    - `create_only=True` ⇒ 锁内复查到已有行 ⇒ **不动它**（评审 I2）。
+    - `commit=False` ⇒ 本函数只 flush ⇒ ⇒ ⇒ 由调用方统一提交（评审 I4）
+      ⇒ ⇒ ⇒ 一轮清扫 = 一个事务。
     """
     if not await _auto_sync_enabled(session):
         return 0
@@ -209,9 +221,10 @@ async def _auto_create_devices(session: AsyncSession) -> int:
         if not spec.auto_sync:
             continue
         id_col = getattr(spec.orm_cls, spec.id_col)
+        disc_cols = [getattr(spec.orm_cls, c) for c in spec.discriminator_cols]
         try:
             stmt = select(
-                id_col, spec.orm_cls.project_id, spec.orm_cls.tag_number
+                id_col, spec.orm_cls.project_id, spec.orm_cls.tag_number, *disc_cols
             ).where(spec.orm_cls.sign_status == "CHECKED")
             source_rows = (await session.execute(stmt)).all()
         except Exception:  # pragma: no cover - 读取失败不应炸整轮
@@ -219,7 +232,11 @@ async def _auto_create_devices(session: AsyncSession) -> int:
             continue
 
         # 无位号 ⇒ `sync_from_source` 建不出设备行（位号是 upsert 键）⇒ 跳过
-        candidates = [(sid, pid, tag) for sid, pid, tag in source_rows if tag]
+        candidates = [
+            (sid, pid, tag, disc_vals)
+            for sid, pid, tag, *disc_vals in source_rows
+            if tag
+        ]
         if not candidates:
             continue
         hit_ids, hit_tags = await _existing_device_keys(
@@ -229,17 +246,21 @@ async def _auto_create_devices(session: AsyncSession) -> int:
             tag_pairs={(c[1], c[2]) for c in candidates},
         )
 
-        for source_id, project_id, tag_number in candidates:
+        for source_id, project_id, tag_number, disc_vals in candidates:
             if source_id in hit_ids or (project_id, tag_number) in hit_tags:
                 continue
             try:
-                await sync_from_source(
-                    source_module=spec.module,
-                    source_service=spec.source_service,
-                    source_record_id=source_id,
-                    db=session,
-                )
-                created += 1
+                async with session.begin_nested():
+                    row = await sync_from_source(
+                        source_module=spec.module,
+                        source_service=_source_service_for(spec, disc_vals),
+                        source_record_id=source_id,
+                        db=session,
+                        create_only=True,
+                        commit=False,
+                    )
+                if row is not None:
+                    created += 1
             except Exception:  # pragma: no cover - 一条坏数据不炸整轮
                 logger.exception(
                     "自动同步：创建设备行失败 %s/%s", spec.module, source_id
@@ -247,6 +268,19 @@ async def _auto_create_devices(session: AsyncSession) -> int:
     if created:
         logger.info("自动同步：创建 %d 台设备行", created)
     return created
+
+
+def _source_service_for(spec, disc_vals: tuple) -> str:
+    """按**判别列**派生写进 ``equipment_list.source_service`` 的服务名。
+
+    ⚠️ SPEC P7 §4.3：「C-08/C-07/C-10 三个 VESSEL 子服务的设备记录共用
+    TypeCode 组 D/V/T/R，**由 `source_service` 字段区分**」
+    ⇒ ⇒ ⇒ 写模块级通用值（`vessel_service`）等于**把这个字段废掉**
+    ⇒ ⇒ ⇒ 命中判别列（sizing 6 列）⇒ 写**专用子服务名**。
+    """
+    if spec.special_source_service and any(v is not None for v in disc_vals):
+        return spec.special_source_service
+    return spec.source_service
 
 
 __all__ = [

@@ -67,7 +67,9 @@ async def sync_from_source(
     source_service: str,
     source_record_id: UUID,
     db: AsyncSession,
-) -> EquipmentList:
+    create_only: bool = False,
+    commit: bool = True,
+) -> EquipmentList | None:
     """PUMP/HEAT/PSV/CV/... CHECKED → EquipmentList 同步（创建 or 更新）。
 
     步骤：
@@ -77,11 +79,23 @@ async def sync_from_source(
     4. 查询现有 EquipmentList 同 (project_id, tag_number)：
        - 不存在 → INSERT（equipment_status="N" New）
        - 存在 → UPDATE sign_status + equipment_status="E" Existing
+       - 存在 + ``create_only=True`` ⇒ **不动**（返回 None）
     5. 继承 approval_step / approval_depth（V1.1）
     6. 复合 FK target 解析：项目级 → 公司级 fallback（I1 fix）
 
+    参数：
+        create_only: **只创建、不覆盖**（评审 I2）。清扫的「设备行缺失」预检在
+            advisory lock **之外** ⇒ ⇒ ⇒ 预检后、拿锁前若有人工/接口同步建了行
+            ⇒ ⇒ ⇒ 默认路径会走 UPDATE ⇒ ⇒ ⇒ 把人工 STALE 处置拉回 CHECKED
+            ⇒ ⇒ ⇒ `create_only=True` 时锁内复查到已有行 ⇒ **原样返回 None**。
+        commit: 是否在本函数内提交（默认 True = 保持既有调用方语义）。
+            清扫传 ``False`` ⇒ ⇒ ⇒ 本函数只 flush ⇒ ⇒ ⇒ 由调用方统一提交
+            ⇒ ⇒ ⇒ 一轮清扫 = 一个事务（评审 I4）⇒ ⇒ ⇒ 且能与
+            ``session.begin_nested()`` savepoint 配合（commit 会释放 savepoint）。
+
     Returns:
-        The EquipmentList instance (newly created or updated).
+        The EquipmentList instance (newly created or updated)；
+        ``create_only=True`` 且已有行时返回 ``None``（**没动它**）。
 
     Raises:
         LookupError: source_record_id 在指定 module 下找不到记录。
@@ -124,6 +138,10 @@ async def sync_from_source(
     type_code = derive_type_code(source_module)
 
     if existing is not None:
+        if create_only:
+            # ⚠️ **只创建、不覆盖**（评审 I2）：锁内复查到已有行 ⇒ **不动它**
+            # ⇒ ⇒ ⇒ 人工处置过的 STALE 设备不会被拉回 CHECKED。
+            return None
         existing.sign_status = source.sign_status
         existing.equipment_status = "E"  # Existing
         existing.approval_step = source.approval_step
@@ -136,7 +154,10 @@ async def sync_from_source(
             project_id, type_code, db
         )
         existing.type_code = type_code
-        await db.commit()
+        if commit:
+            await db.commit()
+        else:
+            await db.flush()
         await db.refresh(existing)
         return existing
 
@@ -164,6 +185,9 @@ async def sync_from_source(
         equipment_status="N",  # New
     )
     db.add(new_record)
-    await db.commit()
+    if commit:
+        await db.commit()
+    else:
+        await db.flush()
     await db.refresh(new_record)
     return new_record

@@ -35,6 +35,14 @@ _MODULE_DISPATCH: dict[str, tuple[type, str]] = {
     spec.module: (spec.orm_cls, spec.id_col) for spec in SOURCE_MODULE_SPECS
 }
 
+#: `IN (…)` 的分块大小（参数个数有上限 ⇒ 别一次塞爆）
+_IN_CHUNK_SIZE = 500
+
+
+def _chunks(values: list, size: int = _IN_CHUNK_SIZE) -> list[list]:
+    """把列表切成 ≤ `size` 的批。"""
+    return [values[i : i + size] for i in range(0, len(values), size)]
+
 
 async def get_source_record(
     source_module: str,
@@ -95,9 +103,13 @@ async def get_source_sign_statuses(
     result: dict[tuple[str, UUID], str] = {}
     for module, ids in grouped.items():
         orm_cls, id_col = _MODULE_DISPATCH[module]
-        stmt = select(getattr(orm_cls, id_col), orm_cls.sign_status).where(
-            getattr(orm_cls, id_col).in_(ids)
-        )
-        for record_id, sign_status in (await db.execute(stmt)).all():
-            result[(module, record_id)] = to_value(sign_status)
+        # ⚠️ **分块**（评审 I5）：`IN (…)` 的参数个数有上限（PG 65535 / SQLite 999
+        # 的老版本）⇒ ⇒ ⇒ 设备量上来后一个 `IN` 塞爆 ⇒ ⇒ ⇒ 整轮炸
+        # ⇒ ⇒ ⇒ 按 `_IN_CHUNK_SIZE` 切片 ⇒ 查询条数随设备量**线性增长**（可接受）。
+        for chunk in _chunks(sorted(ids)):
+            stmt = select(getattr(orm_cls, id_col), orm_cls.sign_status).where(
+                getattr(orm_cls, id_col).in_(chunk)
+            )
+            for record_id, sign_status in (await db.execute(stmt)).all():
+                result[(module, record_id)] = to_value(sign_status)
     return result

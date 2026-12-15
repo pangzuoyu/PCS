@@ -148,7 +148,6 @@ async def test_设备本身非CHECKED_不动(db_session, pump_and_equipment):
 async def test_来源记录缺失_设备不动(db_session, pump_and_equipment):
     """来源记录查不到（已删）⇒ 设备不动（不炸）。"""
     pump, eq = pump_and_equipment
-    pump_id = pump.pump_id
     await db_session.delete(pump)
     await db_session.flush()
 
