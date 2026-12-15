@@ -315,9 +315,32 @@ class CIAEngine:
             .scalars()
             .all()
         )
+        return await self.propagate_equipment_rows(
+            rows=matches,
+            spec=spec,
+            record_type=record_type,
+            record_id=record_id,
+        )
+
+    async def propagate_equipment_rows(
+        self,
+        *,
+        rows: Sequence[EquipmentList],
+        spec,
+        record_type: str,
+        record_id: uuid.UUID,
+    ) -> int:
+        """对**调用方已筛好的**设备行执行联动（清扫用；`TODO-238` Task 3）。
+
+        与 `propagate_to_equipment` 的区别：**不自己查设备行** ⇒ ⇒ ⇒ 清扫可以
+        一次取回全部设备行 ⇒ ⇒ ⇒ 查询数不随陈旧来源数增长。
+
+        Returns:
+            实际被状态机标成 STALE 的设备数。
+        """
         marked = 0
         audit = AuditService(self.session)
-        for eq in matches:
+        for eq in rows:
             try:
                 outcome = await self._propagate_one_equipment(
                     eq=eq,
@@ -326,7 +349,6 @@ class CIAEngine:
                     record_id=record_id,
                 )
             except Exception:
-                # 一台设备坏掉**不许炸**整轮传播（设备联动是后台清扫）。
                 logger.exception(
                     "CIA 设备传播异常 equipment_id=%s", getattr(eq, "equipment_id", None)
                 )
