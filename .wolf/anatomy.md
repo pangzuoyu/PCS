@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T00:39:19.438Z
-> Files: 2016 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T02:22:04.064Z
+> Files: 2028 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -359,6 +359,10 @@
 ## .superpowers/sdd/2026-12-14-ruling-implementation-batch2/
 
 - `progress.md` — SDD ledger — plan: docs/superpowers/plans/2026-12-14-ruling-implementation-batch2.md (~917 tok)
+
+## .superpowers/sdd/2026-12-15-ruling-implementation-batch3/
+
+- `progress.md` — SDD ledger — plan: docs/superpowers/plans/2026-12-15-ruling-implementation-batch3.md (~263 tok)
 
 ## .superpowers/sdd/PCS-PLAN-P4-CORE-ENGINE/
 
@@ -890,6 +894,7 @@
 - `2026-12-12-todos-cleanup-plan.md` — TODOS 剩余 51 条 · 清理计划（**2 批** · 2026-12-12 经 `/plan-eng-review` 修订） (~6002 tok)
 - `2026-12-14-ruling-implementation-batch1.md` — 计划 · 裁决实施批 A（2026-12-14）—— 三条小口径 + 一条闭条 (~1110 tok)
 - `2026-12-14-ruling-implementation-batch2.md` — 计划 · 裁决实施批 B（2026-12-14）—— 矩阵闸 + 三个计数 + 七条 MINOR (~1123 tok)
+- `2026-12-15-ruling-implementation-batch3.md` — 计划 · 裁决实施批 C（2026-12-15）—— `TODO-238` · ADR-0025 设备联动真跑起来 (~1553 tok)
 
 ## docs/superpowers/specs/
 
@@ -1813,7 +1818,7 @@
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~2946 tok)
 - `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12620 tok)
-- `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~5008 tok)
+- `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~6866 tok)
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1376 tok)
 - `conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务（spec V1.6 §3.4）。 (~7579 tok)
 - `conflict_types.py` — 冲突检测的**公共类型**（Conflict / ConflictLevel / ConflictReport）。 (~686 tok)
@@ -1885,8 +1890,11 @@
 
 ## pcs-backend/app/services/equip_list/
 
+- `linkage.py` — 设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。 (~2881 tok)
 - `persist_service.py` — S1-4b EQUIP_LIST persist service（bulk_sync + update + list helper）。 (~1900 tok)
-- `source_resolver.py` — S1-4 R3: SourceModule → ORM class dispatcher。 (~1020 tok)
+- `source_modules.py` — **来源模块共享真相源**（2026-12-15 · 裁决实施批 C · `TODO-238`）。 (~1250 tok)
+- `source_resolver.py` — S1-4 R3: SourceModule → ORM class dispatcher。 (~1102 tok)
+- `sync_service.py` — S1-4 EQUIP_LIST 同步服务（sync_from_source）。 (~1903 tok)
 
 ## pcs-backend/app/services/filtration/
 
@@ -1960,6 +1968,7 @@
 
 - `ad_sync_tasks.py` — AD 同步的 ARQ 任务（SPEC P9A-USR-002 的「定时任务」）。 (~282 tok)
 - `ai_audit_tasks.py` — AI 审计的**写库**任务（P10-A · Task T10）—— **幂等**。 (~2029 tok)
+- `cia_tasks.py` — ARQ CIA 定时任务（Sprint 3）。 (~484 tok)
 - `edit_guard_tasks.py` — 并发令牌自检（ADR-0048 §⑥ 的残留风险，ARQ cron）。 (~226 tok)
 - `notification_tasks.py` — 通知保留期清理（ADR-0049 §④ / SPEC P9A-NOT-004，ARQ cron）。 (~332 tok)
 - `report_builder_tasks.py` — ARQ：自定义报表定义执行任务（b7）。 (~2890 tok)
@@ -2034,6 +2043,8 @@
 - `test_audit_guard.py` — P7-7+ BLOCKER-3 guard 集成测试 — /equipment-deletion-audit 端点. (~1038 tok)
 - `test_audit_query.py` — F-P2-009 Sprint 3: Audit Query 后端测试 (Issue 5 错误路径 + Issue 7 混合 RBAC). (~3389 tok)
 - `test_batch1_guard_mutation.py` — 批 1 新守卫的**变异自证**（清理计划 §1.6 ⑨ · 2026-12-13）。 (~3671 tok)
+- `test_cia_tasks.py` — CIA ARQ 定时任务测试（Sprint 3）。 (~2184 tok)
+- `test_cia.py` — CIA 引擎 + 链式传播 + 设备联动测试（Sprint 3）。 (~5538 tok)
 - `test_deliverable_type_vocabulary.py` — CALC_BOOK**/…` | **笔误**（代码里没有这个值）| (~1498 tok)
 - `test_deliverables_api.py` — 交付物读端点测试（P1-7+ D 模块 / P8 前置）。 (~3116 tok)
 - `test_errors.py` — 全局异常信封测试：404 / 405 / 422 均走 ErrorResponse 信封（code/trace_id 字段断言）。 (~525 tok)
@@ -2370,6 +2381,7 @@
 - `test_change_notice_service.py` — P3.x SIM-38: 一键变更单 (RECORD_CHANGE) 闭环。 (~8472 tok)
 - `test_change_notice_void_note.py` — 作废附记（批 I · TODO-256 · 用户 2026-12-07 裁决 **D-1**）。 (~1220 tok)
 - `test_change_reversal_escape_hatch.py` — 「已对外生效」的**逃生口**：CHANGE_REVERSAL 反向变更单（TODO-082 的已知代价）。 (~1988 tok)
+- `test_cia_equipment_propagation.py` — CIA → 设备联动传播（ADR-0025 · 裁决实施批 C · `TODO-238` Task 2）。 (~2714 tok)
 - `test_cia_propagation_pg.py` — CIA 路由在**真 PG** 上：三类 `record_type` 的**行数 + 下游规模** + **标记范围**。 (~2771 tok)
 - `test_cia_propagation.py` — CIAEngine 反向传播测试（P2 Sprint 3 Task 4.1）。 (~2924 tok)
 - `test_close_on_approved_record_lock.py` — `close_on_approved` 的**记录行持锁读** + **绑定定序**（TODO-253）。 (~2614 tok)
@@ -2437,6 +2449,9 @@
 
 ## pcs-backend/tests/services/equip_list/
 
+- `test_auto_sync.py` — 自动同步接线（SPEC P9 §3.2.5「CHECKED 触发同步的总开关」· `TODO-238` Task 4）。 (~1978 tok)
+- `test_linkage.py` — 设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。 (~1442 tok)
+- `test_source_modules.py` — 共享真相源 `source_modules` 的守卫（2026-12-15 · 裁决实施批 C · `TODO-238`）。 (~1312 tok)
 - `test_source_sign_statuses_pg.py` — **真库专属**：`get_source_sign_statuses` 在**真 PG** 上的枚举语义。 (~1623 tok)
 - `test_sync_service_concurrent_pg.py` — **真 PG 车道专属**：并发 `sync_from_source` 同 tag ⇒ advisory lock 串行化。 (~2739 tok)
 

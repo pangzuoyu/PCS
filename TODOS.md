@@ -18,20 +18,26 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 246 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 247 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（28 条）⇒ ⇒ **已关闭**的 246 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（34 条）⇒ ⇒ **已关闭**的 247 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
 | `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（**除冷却塔外都未做**） |
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
-| `TODO-238` | 🟠 | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 |
 | `TODO-240` | 🟡 | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 |
+| `TODO-301` | 🟡 | SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** |
+| `TODO-302` | 🟡 | ADR-0025「`audit_logs` 记录**每次扫描完成**」⇒ 实现**稳态零审计行** |
+| `TODO-303` | 🟡 | ADR-0025 写的 `remarks="SCAN_FAILED"` ⇒ `audit_logs` **无 `remarks` 列** |
+| `TODO-304` | 🟡 | SPEC P7 §4.3 C-08 行的 VESSEL **TypeCode=D/V/T** ⇒ 选哪个？ |
+| `TODO-305` | 🟡 | ADR-0025「+ **告警**」⇒ 实现只落 `logger.warning` ⇒ **通知通道未接** |
+| `TODO-306` | 🟡 | `scan_stale` 仍只覆盖 `PipingResult` ⇒ 8 个来源模块**不会**被哈希扫描自动标 STALE |
+| `TODO-307` | 🟢 | 裁决实施批 C 最终评审的 **6 条 MINOR + 1 条余项** 未修 |
 | `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
 | `TODO-290` | 🟡 | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** |
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
@@ -286,39 +292,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - **证据**: `package.json` 无 reactflow/dagre/elkjs 依赖；`PipeNetTopologyPage.tsx` 仍手写 SVG。
 - **Owner**: 待认领
 
-### TODO-238: ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 🟠
-
-**证据**（2026-12-06 · 批 A 实测 · 逐条量过，不是推测）：
-
-- `app/services/cia_engine.py:241::propagate_to_equipment` 是**唯一**把来源状态
-  联动到设备行的函数 ⇒ ⇒ 但它第一行就 `if record_type != "PipingResult": return 0`
-  ⇒ ⇒ ⇒ **只处理 PIPING**；
-- ⇒ ⇒ 而 `EquipmentList.source_module` 的取值域里 **PIPING 不在
-  `_MODULE_DISPATCH`**（`app/services/equip_list/source_resolver.py:36-45`
-  只有 PUMP / VESSEL / HEAT / PSV / CV / COOL_TOWER / PSYCHRO / OPEN_CHANNEL）
-  ⇒ ⇒ ⇒ **同步路径写不出 PIPING 的设备行** ⇒ ⇒ ⇒ 两条路**互不相交**
-  ⇒ ⇒ ⇒ 传播函数在生产上**永远返回 0**；
-- cron 侧（`app/workers/cia_tasks.py::scan_stale_incremental/full`）只调
-  `engine.scan_stale()` ⇒ ⇒ 而 `scan_stale`（`cia_engine.py:125`）
-  **只扫 `PipingResult`** 且**从不调** `propagate_to_equipment`
-  ⇒ ⇒ ⇒ 定时任务**不触发**设备联动；
-- `propagate_to_equipment` 的另一个入口 `mark_stale_then_propagate`（:475）
-  只被 `app/api/v1/change_impact.py:323` 调用 ⇒ ⇒ ⇒ 即**手动**确认变更才联动；
-- `scan_attempts` 参数默认 0 且**无任何调用方传值** ⇒ ⇒ ⇒ ADR-0025:15 的
-  「CIA 扫描失败 3 次 ⇒ `actual_data_status=NEED_RECALC`」分支**永不触发**；
-- `equip_list.auto_sync_enabled`（`app/services/system_setting_service.py:38`）
-  是系统设置默认值 ⇒ ⇒ **零消费方**（全仓只有定义 + 前端 mock 一条）。
-
-**后果**：批 A 做出来的「同步中」标记**忠实反映事实**（来源已变、设备未跟上）
-⇒ ⇒ ⇒ 但由于传播链缺失，**设备行几乎永远是 CHECKED** ⇒ ⇒ ⇒ 标记要么
-**不出现**（来源没变）要么**长期为真**（来源变了但没人把设备改成 STALE）
-⇒ ⇒ ⇒ **不是「≤5 分钟窗口」**。
-
-**建议**：① 先裁决「联动范围」—— 扩展 `propagate_to_equipment` 到 8 个模块
-（把 `_MODULE_DISPATCH` 提成**共享真相源**），还是把设备行当**独立记录**
-走 CIA；② 修完再谈「5 分钟窗口」；③ `scan_attempts` 由谁来传
-（cron 得**真的**记录扫描次数）。
-
 ### TODO-240: ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 🟡
 
 **证据**：
@@ -333,6 +306,119 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 
 **建议**：等 TODO-238 修完再落地发布期闸门（发布确认里显式列出
 「本次发布接受的窗口期」）。
+
+## TODO-301: SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** 🟡
+
+**证据**（裁决实施批 C · 2026-12-15）：
+
+- SPEC P7 §4.3 状态联动行：「来源记录 STALE/CHANGE_PENDING/CHANGED/关闭 ⇒
+  **设备记录自动进入相同状态**」；弃用联动行：「来源 OBSOLETE ⇒ 设备
+  `sign_status` 跟随 + `EquipmentStatus=D`」；联动恢复行：「STALE 重算哈希不变
+  ⇒ 设备联动恢复 CHECKED」；
+- ⇒ ⇒ ⇒ 实现（`app/services/equip_list/linkage.py`）只做**一条**：
+  来源 `STALE`/`CHANGED` ⇒ 设备 `CHECKED` ⇒ 标 **`STALE`**；
+- ⇒ ⇒ ⇒ **三处偏差**：
+  ① 来源 `CHANGED` ⇒ 设备置 `STALE`（**不是** `CHANGED`）；
+  ② 来源 `OBSOLETE` ⇒ **不联动**（FSM 里 `OBSOLETE` 是**终态** ⇒ 自动置位
+  **不可逆** ⇒ 自动改签审状态等于替用户做决定）；
+  ③ **联动不自动恢复**（`STALE → CHECKED` 不走 cron）⇒ 依 ADR-0025「按**正常
+  状态机路径**自然回到」⇒ 需人工处置；
+- ⇒ ⇒ ⇒ 理由：① 与 ADR-0025 的「标 STALE」一致（**同一语义** ⇒ 避免设备行
+  出现来源没有的状态）；② 是**不可逆性**的硬约束；③ 属**产品口径**（自动恢复要
+  判「重算哈希不变」，而哈希扫描目前只覆盖 `PipingResult` ⇒ ⇒ ⇒ 见 `TODO-306`）。
+
+**要做什么**：走 SPEC 修订流程，把 §4.3 状态联动行改成实现的真实口径
+（来源 STALE/CHANGED ⇒ 设备 STALE；OBSOLETE 不联动；恢复走人工/状态机路径）。
+
+## TODO-302: ADR-0025「`audit_logs` 记录**每次扫描完成**」⇒ 实现**稳态零审计行** 🟡
+
+**证据**：
+
+- ADR-0025：「`audit_logs.action=CIA_NOTIFIED` … 记录**每次扫描完成**」；
+- ⇒ ⇒ ⇒ 实现（`app/services/cia_engine.py::_record_scan_outcome`）**只在**
+  「失败」或「有未复位失败时的成功」写行 ⇒ ⇒ ⇒ **稳态（无失败）零审计行**；
+- ⇒ ⇒ ⇒ 理由：5 分钟一档 × N 台 ⇒ 每轮每台一行 ⇒ 审计表**暴涨**
+  ⇒ ⇒ ⇒ 且「每次扫描完成」在语义上是**噪声**（没有信息量）。
+
+**要做什么**：ADR 修订措辞 ⇒ 「记录**失败**与**失败后的复位**」，别写「每次扫描完成」。
+
+## TODO-303: ADR-0025 写的 `remarks="SCAN_FAILED"` ⇒ `audit_logs` **无 `remarks` 列** 🟡
+
+**证据**：
+
+- ADR-0025 原文：`audit_logs.action=CIA_NOTIFIED` + `remarks="SCAN_FAILED"`；
+- ⇒ ⇒ ⇒ `audit_logs` 的列是 `audit_id` / `user_id` / `action` / `resource_type` /
+  `resource_id` / `ip` / `user_agent` / `request_id` / `detail_json` / `occurred_at`
+  ⇒ ⇒ ⇒ **没有 `remarks`**；
+- ⇒ ⇒ ⇒ 实现落 `detail_json.reason="SCAN_FAILED"`（另带 `seq` / `scan_attempts`）
+  ⇒ ⇒ ⇒ 语义等价。
+
+**要做什么**：ADR 措辞修订 ⇒ `remarks` ⇒ `detail_json.reason`（并说明 `seq` /
+`scan_attempts` 两个新增键）。
+
+## TODO-304: SPEC P7 §4.3 C-08 行的 VESSEL **TypeCode=D/V/T** ⇒ 选哪个？ 🟡
+
+**证据**：
+
+- SPEC P7 §4.3 C-08 行：「自动创建设备记录（**TypeCode=D/V/T**），
+  `source_service=two_phase_separator_sizing_service`」；
+- ⇒ ⇒ ⇒ 同一行里 **D / V / T** 三个码并列 ⇒ ⇒ ⇒ 没说按什么选；
+- ⇒ ⇒ ⇒ 实现（`derive_type_code`）取 **`V`**（容器的组默认码）；
+  `source_service` 已按**判别列**（sizing 6 列）派生 ⇒ 那半边已对齐
+  （见 `TODO-238` 闭环记录）。
+
+**要做什么**：产品/SPEC 裁决 ⇒ D/V/T 三选一的**判据**（按容器型式？按设计阶段？）
+⇒ ⇒ ⇒ 或改 SPEC 成单一码。
+
+## TODO-305: ADR-0025「+ **告警**」⇒ 实现只落 `logger.warning` ⇒ **通知通道未接** 🟡
+
+**证据**：
+
+- ADR-0025：「`actual_data_status` 置 `NEED_RECALC` + `audit_logs.action=CIA_NOTIFIED`
+  + `remarks="SCAN_FAILED"` + **告警**」；
+- ⇒ ⇒ ⇒ 实现落了前两项（`remarks` ⇒ `detail_json.reason`，见 `TODO-303`）
+  ⇒ ⇒ ⇒ **告警**只落了 `logger.warning`（运维在日志里能看见）
+  ⇒ ⇒ ⇒ 仓内有 `app/services/notifications/` ⇒ ⇒ ⇒ **未接**。
+
+**要做什么**：接真正的通知通道（谁收？站内信？邮件？`TODO-225` 是同族的
+「告警的静默与升级路径不存在」⇒ ⇒ ⇒ **建议一起裁**）。
+
+## TODO-306: `scan_stale` 仍只覆盖 `PipingResult` ⇒ 8 个来源模块**不会**被哈希扫描自动标 STALE 🟡
+
+**证据**：
+
+- `app/services/cia_engine.py::_load_record` 只 dispatch `PipingResult`
+  ⇒ ⇒ ⇒ `scan_stale`（哈希变化检测）**只扫管道**；
+- ⇒ ⇒ ⇒ 设备联动的现实触发源只有 **API 变更生命周期**
+  （`INITIATE_CHANGE → APPLY_CHANGE → CHANGED`）；
+- ⇒ ⇒ ⇒ 这是**先前既有**的形状（不在裁决实施批 C 的 4 条断链点内）⇒ ⇒ ⇒
+  本批**未改**；
+- ⇒ ⇒ ⇒ 影响：ADR-0025 的「≤ 5 分钟窗口」**机制**已落地（5 分钟兜底 cron 会跑
+  清扫）⇒ ⇒ ⇒ 但「来源变陈旧」这件事本身只有变更流程会触发 ⇒ ⇒ ⇒
+  窗口里的**内容**有限。
+
+**要做什么**：把哈希扫描扩到 8 个来源模块（与 `source_modules` 真相源一致），
+或明确裁决「来源陈旧只由变更流程产生」⇒ ⇒ ⇒ 写进 ADR-0025。
+
+## TODO-307: 裁决实施批 C 最终评审的 **6 条 MINOR + 1 条余项** 未修 🟢
+
+**证据**（整支评审 `78724af4..17400393` · 延后登记，条目见台账
+`.superpowers/sdd/2026-12-15-ruling-implementation-batch3/progress.md`）：
+
+- **M1** · NOOP（设备已在 STALE/CHANGE_PENDING/CHANGED/OBSOLETE）也写
+  `PROPAGATED` ⇒ 会复位未复位的失败 streak（清扫路径只选 `CHECKED` 行 ⇒ 难触发）；
+- **M2** · `REVERSAL_PENDING` 不在「设备不在当前态」集合 ⇒ 会被记成扫描失败
+  （清扫路径选不到它）；
+- **M4** · 覆盖缺口（多模块同位号、来源无 `tag_number`、中途 commit、
+  `source_service` 取值、`get_source_sign_statuses` 分块边界）；
+- **M5** · `test_full_runs_equipment_linkage` 只断言 mock 被调用（mock 调用次数型）；
+- **M7** · `_auto_sync_enabled` 对 JSONB `null` 也回落「启用」（管理员显式置 null
+  会被当成启用）；
+- **M8** · `propagate_to_equipment` 在生产上仍是死路径（`change_impact.py` 只放行
+  `PipingResult`）⇒ 契约不变（计划内）；
+- **I6 余项** · cron 仍 `unique=False`（一轮超时会与下一轮重叠 ⇒ 本批用**全局
+  advisory lock** 让两轮串行 ⇒ ⇒ ⇒ 但调度层仍可重叠 ⇒ ⇒ ⇒ 改 `unique=True`
+  影响面更大 ⇒ 延后）。
 
 ## 仍未解决（本会话结束时的状态）
 
@@ -1260,10 +1346,11 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（246 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（247 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-238` | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 ✅ 已闭（2026-12-15 · 裁决实施批 C · 4 个任务 · commits `5faa7a6e` / `034d5d8c` / `d65cc7cf` / `17400393` + 评审修复轮 `b8321404` / `37e62d8e`）⇒ ⇒ ⇒ ① **唯一真相源**：新建 `app/services/equip_list/source_modules.py`（`SourceModuleSpec` · 8 个来源模块 · `module`/`orm_cls`/`id_col`/`auto_sync`/`source_service`/`discriminator_cols`/`special_source_service`）⇒ `source_resolver._MODULE_DISPATCH` 改为**派生** ⇒ 顺带修掉 `HEAT` 的 `id_col` 写成**不存在的** `heat_id`（真列 = `heat_exchanger_id` ⇒ HEAT 设备同步此前**恒抛 AttributeError**）⇒ 守卫：每个 `id_col` 必须真在 ORM 类上 ② **传播扩到 8 个模块**（此前只认 `PipingResult` ⇒ 与 `source_module` 取值域**互不相交** ⇒ 恒返回 0）③ **失败计数落 `audit_logs`**（**零 Schema 变更** · `action=CIA_NOTIFIED` · `detail_json.reason=SCAN_FAILED` · 每行带**单调 `seq`** ⇒ 计数**与行序无关**）⇒ 连续失败 3 次 ⇒ `equipment_list.actual_data_status=NEED_RECALC` + **告警日志**（此前 `scan_attempts` **零调用方** ⇒ 该分支**永不触发**；且异常被吞 ⇒ 升级路径**不可达** ⇒ bug-2386）④ **清扫 + cron 接线**：新建 `app/services/equip_list/linkage.py::sync_equipment_sources`（来源 STALE/CHANGED ⇒ 设备 CHECKED ⇒ 标 STALE）⇒ 挂在 **5 分钟兜底 cron** `scan_stale_full` 上（1 分钟增量档不跑）⇒ ⇒ ⇒ ADR-0025 的「≤ 5 分钟窗口」**从空变有内容** ⑤ **`equip_list.auto_sync_enabled` 接线**（SPEC P9 §3.2.5「CHECKED 触发同步的总开关」· 此前**零消费方**）⇒ 来源 CHECKED + 模块 `auto_sync=True` + 设备行**缺失** ⇒ 自动创建设备行（**只创建、不覆盖** ⇒ 两种键都查 ⇒ 人工处置过的 `STALE` 设备不会被拉回）⇒ **VESSEL 子服务**按 sizing 6 判别列派生 `source_service`（SPEC P7 §4.3 C-08）⇒ 守卫 7 例（`tests/services/equip_list/test_auto_sync.py`）⑥ **缺陷补记** `.wolf/buglog.json` 4 条（bug-2383 / 2384 / 2385 / 2386）⑦ **整支最终评审**（`78724af4..17400393`）⇒ C1 + I1~I8 修（VESSEL 子服务 / `create_only` / savepoint / 单事务 / `IN` 分块 / 全局锁 / 告警日志 / 台账登记）⇒ 7 条 MINOR 延后 ⇒ `TODO-307` ⑧ 批末闸门 **四条车道逐条列名 + 仓内 9 条 + 契约门 G-08 + 前端** ⇒ 见 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch3.md` | 2026-12-15 |
 | `TODO-296` | 前端导入向导**只显示** `committed_count` ✅ 已闭（2026-12-15 · 裁决实施批 B · Task 2 · commit `1a38286`）⇒ ⇒ ⇒ 确认步**三个计数全显示**（`committed_count` / `skipped_count` / `unreliable_count`）⇒ **零值也显示**（不再「无」了事）⇒ 非零**高亮** ⇒ 纯前端、无契约变更 ⇒ 守卫 `tests/pages/sim/ImportWizardPage.counts.test.tsx` | 2026-12-15 |
 | `TODO-298` | 裁决实施批 A 的**最终评审 7 条 MINOR** 未修 ✅ 已闭（2026-12-15 · 裁决实施批 B · Task 3 · commit `31b56bb` + 评审修复轮）⇒ ⇒ ⇒ M-1 404 写法统一 · M-2 前端错误信封（`code`/`message`）带上 · M-3 词表 f-string detail · M-4 同码多站点 message **确定性**（最长 → 众数 → 字典序）· M-5（随批 A 更正）· M-6 mock 的 404 体纳入契约校验 · M-7 契约 404 体有 schema（⇒ 滚基线 + 重生成 `api.d.ts`）⇒ ⇒ ⇒ 批 B 评审**新产 4 条 MINOR** ⇒ 延后登记 ⇒ `TODO-300` | 2026-12-15 |
 | `TODO-295` | `GET /report/{id}/verify` 的 `match` **恒为 false** ✅ 已闭（2026-12-14 · 裁决实施批 A · Task 3 · commit `1d685dea`）⇒ ⇒ ⇒ **按人裁走 ①**（另存一列 `file_sha256` = 渲染后**文件字节**的 sha256）⇒ ⇒ ⇒ `content_hash` 语义**不动**（仍是 canonical 内容摘要 · 专管去重）⇒ ⇒ ⇒ 两个语义**各归其位** ⇒ 迁移 `p10_022`（`report_files` 加列）· 写入侧填值 · `verify` 端点改比 `file_sha256` ⇒ ⇒ ⇒ `match` 对真文件**能**为 true ⇒ ⇒ ⇒ 「文件被改过」与「校验坏了」**可区分** ⇒ ⇒ ⇒ 守卫含**三态**（无 `file_sha256` 的老行 ⇒ 不判失败） | 2026-12-14 |

@@ -9945,3 +9945,36 @@ M-7 契约的 404 体有 schema（⇒ 滚基线 + 重生成 `api.d.ts`）。
 
 ---
 
+### TODO-238: ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 🟠
+
+**证据**（2026-12-06 · 批 A 实测 · 逐条量过，不是推测）：
+
+- `app/services/cia_engine.py:241::propagate_to_equipment` 是**唯一**把来源状态
+  联动到设备行的函数 ⇒ ⇒ 但它第一行就 `if record_type != "PipingResult": return 0`
+  ⇒ ⇒ ⇒ **只处理 PIPING**；
+- ⇒ ⇒ 而 `EquipmentList.source_module` 的取值域里 **PIPING 不在
+  `_MODULE_DISPATCH`**（`app/services/equip_list/source_resolver.py:36-45`
+  只有 PUMP / VESSEL / HEAT / PSV / CV / COOL_TOWER / PSYCHRO / OPEN_CHANNEL）
+  ⇒ ⇒ ⇒ **同步路径写不出 PIPING 的设备行** ⇒ ⇒ ⇒ 两条路**互不相交**
+  ⇒ ⇒ ⇒ 传播函数在生产上**永远返回 0**；
+- cron 侧（`app/workers/cia_tasks.py::scan_stale_incremental/full`）只调
+  `engine.scan_stale()` ⇒ ⇒ 而 `scan_stale`（`cia_engine.py:125`）
+  **只扫 `PipingResult`** 且**从不调** `propagate_to_equipment`
+  ⇒ ⇒ ⇒ 定时任务**不触发**设备联动；
+- `propagate_to_equipment` 的另一个入口 `mark_stale_then_propagate`（:475）
+  只被 `app/api/v1/change_impact.py:323` 调用 ⇒ ⇒ ⇒ 即**手动**确认变更才联动；
+- `scan_attempts` 参数默认 0 且**无任何调用方传值** ⇒ ⇒ ⇒ ADR-0025:15 的
+  「CIA 扫描失败 3 次 ⇒ `actual_data_status=NEED_RECALC`」分支**永不触发**；
+- `equip_list.auto_sync_enabled`（`app/services/system_setting_service.py:38`）
+  是系统设置默认值 ⇒ ⇒ **零消费方**（全仓只有定义 + 前端 mock 一条）。
+
+**后果**：批 A 做出来的「同步中」标记**忠实反映事实**（来源已变、设备未跟上）
+⇒ ⇒ ⇒ 但由于传播链缺失，**设备行几乎永远是 CHECKED** ⇒ ⇒ ⇒ 标记要么
+**不出现**（来源没变）要么**长期为真**（来源变了但没人把设备改成 STALE）
+⇒ ⇒ ⇒ **不是「≤5 分钟窗口」**。
+
+**建议**：① 先裁决「联动范围」—— 扩展 `propagate_to_equipment` 到 8 个模块
+（把 `_MODULE_DISPATCH` 提成**共享真相源**），还是把设备行当**独立记录**
+走 CIA；② 修完再谈「5 分钟窗口」；③ `scan_attempts` 由谁来传
+（cron 得**真的**记录扫描次数）。
+

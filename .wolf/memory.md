@@ -7094,3 +7094,46 @@
 | 08:18 | Edited scripts/slim_todos.py | modified len() | ~216 |
 | 08:18 | Edited scripts/slim_todos.py | 4→7 lines | ~64 |
 | 08:39 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch2.md | inline fix | ~42 |
+| 08:59 | Created docs/superpowers/plans/2026-12-15-ruling-implementation-batch3.md | — | ~1657 |
+| 08:59 | Created .superpowers/sdd/2026-12-15-ruling-implementation-batch3/progress.md | — | ~281 |
+| 08:59 | Created pcs-backend/tests/services/equip_list/test_source_modules.py | — | ~1312 |
+| 09:00 | Created pcs-backend/app/services/equip_list/source_modules.py | — | ~901 |
+| 09:00 | Edited pcs-backend/app/services/equip_list/source_resolver.py | reduced (-10 lines) | ~141 |
+| 09:00 | Edited pcs-backend/app/services/equip_list/source_resolver.py | 2→3 lines | ~38 |
+| 09:05 | Created pcs-backend/tests/services/test_cia_equipment_propagation.py | — | ~2184 |
+| 09:05 | Edited pcs-backend/app/services/cia_engine.py | added 1 import(s) | ~198 |
+| 09:05 | Edited pcs-backend/app/services/cia_engine.py | added 1 import(s) | ~42 |
+| 09:05 | Edited pcs-backend/app/services/cia_engine.py | modified propagate_to_equipment() | ~1916 |
+| 09:05 | Edited pcs-backend/app/services/cia_engine.py | expanded (+20 lines) | ~159 |
+| 09:06 | Edited pcs-backend/tests/test_cia.py | modified _make_pump() | ~964 |
+| 09:09 | Created pcs-backend/tests/services/equip_list/test_linkage.py | — | ~1450 |
+| 09:09 | Edited pcs-backend/app/services/cia_engine.py | modified propagate_equipment_rows() | ~628 |
+| 09:09 | Edited pcs-backend/app/services/cia_engine.py | modified propagate_equipment_rows() | ~628 |
+| 09:09 | Edited pcs-backend/app/services/cia_engine.py | removed 27 lines | ~52 |
+| 09:09 | Created pcs-backend/app/services/equip_list/linkage.py | — | ~962 |
+| 09:10 | Edited pcs-backend/app/workers/cia_tasks.py | modified scan_stale_incremental() | ~469 |
+| 09:10 | Edited pcs-backend/tests/test_cia_tasks.py | modified test_full_logs_scan_count() | ~706 |
+| 09:12 | Edited pcs-backend/app/services/equip_list/source_modules.py | expanded (+19 lines) | ~419 |
+| 09:13 | Created pcs-backend/tests/services/equip_list/test_auto_sync.py | — | ~1978 |
+| 09:14 | Edited pcs-backend/app/services/equip_list/linkage.py | 13→18 lines | ~196 |
+| 09:14 | Edited pcs-backend/app/services/equip_list/linkage.py | added error handling | ~1582 |
+| 09:14 | Edited pcs-backend/app/workers/cia_tasks.py | 5→6 lines | ~55 |
+| 09:14 | Edited pcs-backend/tests/test_cia_tasks.py | modified test_full_logs_auto_sync_created_count() | ~221 |
+| 09:15 | Edited pcs-backend/app/services/equip_list/linkage.py | expanded (+11 lines) | ~199 |
+| 09:26 | Edited pcs-backend/app/services/equip_list/linkage.py | modified _existing_device_keys() | ~1080 |
+| 09:26 | Edited pcs-backend/app/services/equip_list/linkage.py | inline fix | ~9 |
+| 09:33 | Edited pcs-backend/tests/services/test_cia_equipment_propagation.py | modified test_() | ~293 |
+| 10:07 | Edited pcs-backend/app/services/cia_engine.py | expanded (+12 lines) | ~414 |
+| 10:19 | Edited pcs-backend/app/services/equip_list/sync_service.py | modified sync_from_source() | ~455 |
+| 10:19 | Edited pcs-backend/app/services/equip_list/sync_service.py | expanded (+7 lines) | ~260 |
+| 10:19 | Edited pcs-backend/app/services/equip_list/sync_service.py | 4→7 lines | ~44 |
+| 10:19 | Edited pcs-backend/app/services/equip_list/source_modules.py | expanded (+7 lines) | ~186 |
+| 10:19 | Edited pcs-backend/app/services/equip_list/source_modules.py | expanded (+16 lines) | ~133 |
+| 10:19 | Edited pcs-backend/app/services/equip_list/linkage.py | modified _auto_create_devices() | ~884 |
+| 10:19 | Edited pcs-backend/app/services/equip_list/linkage.py | expanded (+7 lines) | ~113 |
+| 10:19 | Edited pcs-backend/app/services/equip_list/linkage.py | added 1 import(s) | ~56 |
+| 10:20 | Edited pcs-backend/app/services/equip_list/source_resolver.py | modified items() | ~190 |
+| 10:20 | Edited pcs-backend/app/services/equip_list/source_resolver.py | modified _chunks() | ~132 |
+| 10:20 | Edited pcs-backend/app/services/cia_engine.py | expanded (+16 lines) | ~251 |
+| 10:21 | Edited pcs-backend/tests/services/test_cia_equipment_propagation.py | modified _cia_audits() | ~170 |
+| 10:22 | Edited pcs-backend/tests/services/equip_list/test_linkage.py | 4→3 lines | ~28 |
