@@ -75,7 +75,7 @@ ADR-0025 写「设备一览表发布的 **SPEC-P1 V1.3 §3.2.5** 需声明窗口
 |---|---|---|
 | `actual_data_status == NEED_RECALC`（CIA 连续扫描失败 3 次）| **硬阻断**（声明窗口也救不了）| 409 `EQUIP_LIST_PUBLISH_RECALC_REQUIRED` |
 | 来源 ∈ {STALE, CHANGE_PENDING, CHANGED} 且设备仍 `CHECKED` | **窗口阻断** | 409 `EQUIP_LIST_PUBLISH_WINDOW_OPEN` |
-| 声明的窗口 > **300 秒**（ADR-0025 的「≤ 5 分钟」）| 拒绝 | 422 `EQUIP_LIST_PUBLISH_WINDOW_TOO_LONG` |
+| 声明的窗口 > **300 秒**（**实施计划 D3 人裁口径** ⇒ ADR-0025 的「≤ 5 分钟」说的是**传播容忍度** ⇒ 措辞待修订 · `TODO-310`）| 拒绝 | 422 `EQUIP_LIST_PUBLISH_WINDOW_TOO_LONG` |
 | 声明**本身不合法**（窗口非正 / 没写理由）| 拒绝 | 422 `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID` |
 
 ⚠️ **判据与前端一致**（`pcs-frontend/src/pages/equip/EquipmentListPage.tsx` 的
