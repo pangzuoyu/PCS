@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-14T17:20:02.088Z",
-    "fileCount": 2010,
+    "lastScanned": "2026-12-15T00:18:13.544Z",
+    "fileCount": 2016,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "fa00c9e650d34445926b857646028ad71b9cbc42a53815d7bc66500295cfaeba",
-    "storeUpdatedAt": "2026-12-14T17:20:02.104Z",
-    "rootHash": "73c0152a02f75d12"
+    "renderedHash": "d6fcfccd8d79302d5276eaed5043c5f6fc91711d778113c0d5f966d9895e3538",
+    "storeUpdatedAt": "2026-12-15T00:18:13.559Z",
+    "rootHash": "880eaebe970cdad8"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12354,11 +12354,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 40842,
-      "hash": "b092878839b9cb9b",
-      "size": 264223,
-      "mtimeMs": 1797256087471.4504,
-      "updatedAt": "2026-12-14T13:48:07.535Z",
+      "tokens": 41929,
+      "hash": "a9d26bc2fb206f1d",
+      "size": 271311,
+      "mtimeMs": 1797270785355.2063,
+      "updatedAt": "2026-12-14T17:53:05.417Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -13876,71 +13876,13 @@
       ]
     },
     "pcs-frontend/src/mocks/handlers.ts": {
-      "description": "MSW handlers — 离线 mock server（P45-0-5 + QA 2026-09-16）",
-      "tokens": 22942,
-      "hash": "948ae76677b2acdf",
-      "size": 90975,
-      "mtimeMs": 1797152234022.3752,
-      "updatedAt": "2026-12-13T08:57:14.074Z",
-      "source": "hook",
-      "symbols": [
-        {
-          "name": "conflictByScenario",
-          "kind": "fn",
-          "startLine": 118,
-          "endLine": 154,
-          "tokens": 284
-        },
-        {
-          "name": "isAuthed",
-          "kind": "fn",
-          "startLine": 155,
-          "endLine": 286,
-          "tokens": 1264
-        },
-        {
-          "name": "buildReviewLog",
-          "kind": "fn",
-          "startLine": 287,
-          "endLine": 324,
-          "tokens": 415
-        },
-        {
-          "name": "buildLineageGraph",
-          "kind": "fn",
-          "startLine": 325,
-          "endLine": 379,
-          "tokens": 466
-        },
-        {
-          "name": "buildCoolTowerResult",
-          "kind": "fn",
-          "startLine": 380,
-          "endLine": 1120,
-          "tokens": 9085
-        },
-        {
-          "name": "buildNotificationList",
-          "kind": "fn",
-          "startLine": 1121,
-          "endLine": 1128,
-          "tokens": 64
-        },
-        {
-          "name": "buildTodoList",
-          "kind": "fn",
-          "startLine": 1129,
-          "endLine": 1138,
-          "tokens": 77
-        },
-        {
-          "name": "buildBatchSubmitResponse",
-          "kind": "fn",
-          "startLine": 1139,
-          "endLine": 1927,
-          "tokens": 9964
-        }
-      ]
+      "description": "MSW handlers —— 离线 mock server 的**聚合模块**（P45-0-5 + QA 2026-09-16）",
+      "tokens": 1023,
+      "hash": "bb36a5c35e8c60c6",
+      "size": 4898,
+      "mtimeMs": 1797269195966.1873,
+      "updatedAt": "2026-12-14T17:26:36.019Z",
+      "source": "hook"
     },
     "pcs-frontend/tests/pages/audit/AuditLogPage.test.tsx": {
       "description": "AuditLogPage 组件测试 (F-P2-009 Sprint 3).",
@@ -37151,11 +37093,11 @@
     },
     "pcs-backend/app/services/signature_matrix_service.py": {
       "description": "签署矩阵服务（P9A-DLV-007 · SUP-005 · ADR-0008）。",
-      "tokens": 8562,
-      "hash": "37426aec47089d09",
-      "size": 36399,
-      "mtimeMs": 1793282136687.7698,
-      "updatedAt": "2026-10-29T13:55:36.734Z",
+      "tokens": 9101,
+      "hash": "ae1d73beb062dd5a",
+      "size": 38807,
+      "mtimeMs": 1797270261133.0105,
+      "updatedAt": "2026-12-14T17:44:21.183Z",
       "source": "hook",
       "symbols": [
         {
@@ -37176,8 +37118,8 @@
           "name": "SignatureMatrixService",
           "kind": "class",
           "startLine": 100,
-          "endLine": 883,
-          "tokens": 7834
+          "endLine": 943,
+          "tokens": 8372
         }
       ]
     },
@@ -42274,19 +42216,19 @@
     },
     "pcs-frontend/src/api/stream.ts": {
       "description": "SIM 物流 API 客户端（P9B-3 · T6/T7/T8 扩展）。",
-      "tokens": 2449,
-      "hash": "b0a8629527c25d87",
-      "size": 11421,
-      "mtimeMs": 1797245173804.0945,
-      "updatedAt": "2026-12-14T10:46:13.858Z",
+      "tokens": 2656,
+      "hash": "c1faf5ff9b8fed96",
+      "size": 12304,
+      "mtimeMs": 1797269254862.2134,
+      "updatedAt": "2026-12-14T17:27:34.913Z",
       "source": "hook",
       "symbols": [
         {
           "name": "StreamListFilters",
           "kind": "section",
           "startLine": 52,
-          "endLine": 252,
-          "tokens": 1927
+          "endLine": 266,
+          "tokens": 2134
         }
       ]
     },
@@ -43825,19 +43767,19 @@
     },
     "pcs-backend/app/api/v1/stream_batch.py": {
       "description": "批量「提交校对」的端点（P9B-3b）。",
-      "tokens": 922,
-      "hash": "ff0d2a5f27b4c8fe",
-      "size": 4499,
-      "mtimeMs": 1797245056894.445,
-      "updatedAt": "2026-12-14T10:44:16.948Z",
+      "tokens": 1016,
+      "hash": "c3216c63e904dd1d",
+      "size": 4998,
+      "mtimeMs": 1797268899408.278,
+      "updatedAt": "2026-12-14T17:21:39.462Z",
       "source": "hook",
       "symbols": [
         {
           "name": "batch_submit_streams",
           "kind": "fn",
-          "startLine": 45,
-          "endLine": 95,
-          "tokens": 536
+          "startLine": 48,
+          "endLine": 100,
+          "tokens": 580
         }
       ]
     },
@@ -51638,11 +51580,11 @@
     },
     "pcs-backend/app/api/v1/equip_list.py": {
       "description": "S1-4b EQUIP_LIST API endpoints。",
-      "tokens": 5442,
-      "hash": "7096ec5e7cd6cd4e",
-      "size": 22035,
-      "mtimeMs": 1797254175633.162,
-      "updatedAt": "2026-12-14T13:16:15.686Z",
+      "tokens": 5489,
+      "hash": "3b877a423cdc6048",
+      "size": 22297,
+      "mtimeMs": 1797268902187.2095,
+      "updatedAt": "2026-12-14T17:21:42.237Z",
       "source": "hook",
       "symbols": [
         {
@@ -51698,14 +51640,14 @@
           "name": "sync_equipment",
           "kind": "fn",
           "startLine": 380,
-          "endLine": 475,
-          "tokens": 924
+          "endLine": 478,
+          "tokens": 972
         },
         {
           "name": "bulk_sync_equipment",
           "kind": "fn",
-          "startLine": 476,
-          "endLine": 546,
+          "startLine": 479,
+          "endLine": 549,
           "tokens": 775
         }
       ]
@@ -53219,60 +53161,60 @@
     },
     "scripts/slim_todos.py": {
       "description": "TODOS.md 瘦身 —— 把**已关闭**的条目搬进归档文件，正文只留**还开着**的。",
-      "tokens": 4432,
-      "hash": "807026d420e69b4a",
-      "size": 22441,
-      "mtimeMs": 1796212934251.2683,
-      "updatedAt": "2026-12-02T12:02:14.305Z",
+      "tokens": 4601,
+      "hash": "d1de79154773d3fd",
+      "size": 23411,
+      "mtimeMs": 1797293893491.6165,
+      "updatedAt": "2026-12-15T00:18:13.544Z",
       "source": "hook",
       "symbols": [
         {
           "name": "level",
           "kind": "fn",
           "startLine": 65,
-          "endLine": 73,
-          "tokens": 60
+          "endLine": 76,
+          "tokens": 86
         },
         {
           "name": "is_entry",
           "kind": "fn",
-          "startLine": 74,
-          "endLine": 80,
+          "startLine": 77,
+          "endLine": 83,
           "tokens": 54
         },
         {
           "name": "extent",
           "kind": "fn",
-          "startLine": 81,
-          "endLine": 89,
+          "startLine": 84,
+          "endLine": 92,
           "tokens": 66
         },
         {
           "name": "is_closed",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 134,
+          "startLine": 93,
+          "endLine": 137,
           "tokens": 502
         },
         {
           "name": "strip_generated_blocks",
           "kind": "fn",
-          "startLine": 135,
-          "endLine": 170,
-          "tokens": 313
+          "startLine": 138,
+          "endLine": 183,
+          "tokens": 454
         },
         {
           "name": "parse_closed_rows",
           "kind": "fn",
-          "startLine": 171,
-          "endLine": 206,
+          "startLine": 184,
+          "endLine": 219,
           "tokens": 382
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 207,
-          "endLine": 443,
+          "startLine": 220,
+          "endLine": 456,
           "tokens": 2552
         }
       ]
@@ -56589,11 +56531,11 @@
     },
     "pcs-backend/app/services/meta_service.py": {
       "description": "Meta API 服务层 — 枚举字典 + 状态机 + 权限码 + 错误码（P4.5 V1.1）。",
-      "tokens": 5381,
-      "hash": "b1b8d9eec1d2d861",
-      "size": 21683,
-      "mtimeMs": 1797254564117.6497,
-      "updatedAt": "2026-12-14T13:22:44.170Z",
+      "tokens": 6001,
+      "hash": "9f33a5921d2dc975",
+      "size": 25118,
+      "mtimeMs": 1797270245966.1404,
+      "updatedAt": "2026-12-14T17:44:06.036Z",
       "source": "hook",
       "symbols": [
         {
@@ -56667,38 +56609,52 @@
           "tokens": 84
         },
         {
-          "name": "_const_int",
+          "name": "_msg_text",
           "kind": "fn",
           "startLine": 331,
-          "endLine": 368,
-          "tokens": 368
+          "endLine": 353,
+          "tokens": 202
+        },
+        {
+          "name": "_pick_message",
+          "kind": "fn",
+          "startLine": 354,
+          "endLine": 388,
+          "tokens": 317
+        },
+        {
+          "name": "_const_int",
+          "kind": "fn",
+          "startLine": 389,
+          "endLine": 426,
+          "tokens": 369
         },
         {
           "name": "_kwarg",
           "kind": "fn",
-          "startLine": 369,
-          "endLine": 376,
+          "startLine": 427,
+          "endLine": 434,
           "tokens": 53
         },
         {
           "name": "_error_response_call",
           "kind": "fn",
-          "startLine": 377,
-          "endLine": 394,
+          "startLine": 435,
+          "endLine": 452,
           "tokens": 200
         },
         {
           "name": "_scan_error_codes",
           "kind": "fn",
-          "startLine": 395,
-          "endLine": 480,
-          "tokens": 1136
+          "startLine": 453,
+          "endLine": 551,
+          "tokens": 1232
         },
         {
           "name": "get_error_codes",
           "kind": "fn",
-          "startLine": 481,
-          "endLine": 483,
+          "startLine": 552,
+          "endLine": 554,
           "tokens": 30
         }
       ]
@@ -74422,11 +74378,11 @@
     },
     "pcs-frontend/src/mocks/fixtures.ts": {
       "description": "MSW mock 的**共享 fixture / helper**（TODO-098 拆分产物）。",
-      "tokens": 6495,
-      "hash": "09a96b30293c9cb2",
-      "size": 25838,
-      "mtimeMs": 1797163833207.456,
-      "updatedAt": "2026-12-13T12:10:33.261Z",
+      "tokens": 6738,
+      "hash": "73db16022d541ed9",
+      "size": 26985,
+      "mtimeMs": 1797269193190.2349,
+      "updatedAt": "2026-12-14T17:26:33.259Z",
       "source": "hook",
       "symbols": [
         {
@@ -74482,8 +74438,15 @@
           "name": "buildBatchSubmitResponse",
           "kind": "fn",
           "startLine": 448,
-          "endLine": 554,
-          "tokens": 1708
+          "endLine": 480,
+          "tokens": 258
+        },
+        {
+          "name": "buildBatchSubmitNotFoundResponse",
+          "kind": "fn",
+          "startLine": 481,
+          "endLine": 583,
+          "tokens": 1693
         }
       ]
     },
@@ -75074,11 +75037,11 @@
     },
     "pcs-frontend/src/mocks/domains/streams.ts": {
       "description": "MSW mock —— **物流（SIM）**（dev-only）。",
-      "tokens": 2585,
-      "hash": "9a5c4da51a1439fc",
-      "size": 10594,
-      "mtimeMs": 1797245166355.931,
-      "updatedAt": "2026-12-14T10:46:06.412Z",
+      "tokens": 2567,
+      "hash": "d19ca01fd54637ff",
+      "size": 10606,
+      "mtimeMs": 1797269209920.951,
+      "updatedAt": "2026-12-14T17:26:49.973Z",
       "source": "hook"
     },
     "docs/PCS-NOTE-SPEC-batch-endpoint-404-2026-12-14.md": {
@@ -75110,109 +75073,137 @@
     },
     ".superpowers/sdd/2026-12-14-ruling-implementation-batch2/progress.md": {
       "description": "SDD ledger — plan: docs/superpowers/plans/2026-12-14-ruling-implementation-batch2.md",
-      "tokens": 196,
-      "hash": "5b5bd66e3c03a463",
-      "size": 1094,
-      "mtimeMs": 1797259064258.071,
-      "updatedAt": "2026-12-14T14:37:44.312Z",
+      "tokens": 917,
+      "hash": "99dbe5d14a74e730",
+      "size": 5423,
+      "mtimeMs": 1797270581618.37,
+      "updatedAt": "2026-12-14T17:49:41.673Z",
       "source": "hook"
     },
     "pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py": {
       "description": "签署矩阵的 `doc_type` / `version_purpose` **不再���死词表**（`TODO-291` #9）。",
-      "tokens": 1915,
-      "hash": "9c4599b85f1a6503",
-      "size": 8064,
-      "mtimeMs": 1797259120135.35,
-      "updatedAt": "2026-12-14T14:38:40.183Z",
+      "tokens": 2756,
+      "hash": "73682fe435f02e49",
+      "size": 11692,
+      "mtimeMs": 1797292393595.8289,
+      "updatedAt": "2026-12-14T23:53:13.647Z",
       "source": "hook",
       "symbols": [
         {
           "name": "auth",
           "kind": "fn",
-          "startLine": 50,
-          "endLine": 54,
-          "tokens": 53
+          "startLine": 59,
+          "endLine": 71,
+          "tokens": 132
         },
         {
           "name": "_make_matrix",
           "kind": "fn",
-          "startLine": 55,
-          "endLine": 75,
+          "startLine": 72,
+          "endLine": 92,
           "tokens": 198
         },
         {
           "name": "_make_deliverable",
           "kind": "fn",
-          "startLine": 76,
-          "endLine": 102,
+          "startLine": 93,
+          "endLine": 119,
           "tokens": 227
         },
         {
           "name": "_issue",
           "kind": "fn",
-          "startLine": 103,
-          "endLine": 109,
+          "startLine": 120,
+          "endLine": 126,
           "tokens": 70
         },
         {
           "name": "test_matrix_doc_type_must_match_the_deliverable_type",
           "kind": "fn",
-          "startLine": 110,
-          "endLine": 122,
+          "startLine": 127,
+          "endLine": 139,
           "tokens": 137
         },
         {
-          "name": "test_matrix_version_purpose_must_be_a_real_version_purpose",
+          "name": "test_matrix_version_purpose_is_descriptive_only",
           "kind": "fn",
-          "startLine": 123,
-          "endLine": 139,
-          "tokens": 166
+          "startLine": 140,
+          "endLine": 156,
+          "tokens": 178
+        },
+        {
+          "name": "test_matrix_published_purpose_still_issues",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 168,
+          "tokens": 117
         },
         {
           "name": "test_matching_matrix_still_issues",
           "kind": "fn",
-          "startLine": 140,
-          "endLine": 152,
+          "startLine": 169,
+          "endLine": 181,
           "tokens": 112
         },
         {
           "name": "test_the_existing_idempotency_code_wins_over_the_new_gate",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 176,
+          "startLine": 182,
+          "endLine": 205,
           "tokens": 221
         },
         {
           "name": "test_the_new_codes_are_in_the_error_code_vocabulary",
           "kind": "fn",
-          "startLine": 177,
-          "endLine": 193,
-          "tokens": 170
+          "startLine": 206,
+          "endLine": 220,
+          "tokens": 134
         },
         {
           "name": "test_the_mismatch_gate_does_not_leave_a_version_row",
           "kind": "fn",
-          "startLine": 194,
-          "endLine": 214,
-          "tokens": 197
+          "startLine": 221,
+          "endLine": 248,
+          "tokens": 268
+        },
+        {
+          "name": "test_changing_doc_type_of_a_bound_matrix_is_rejected",
+          "kind": "fn",
+          "startLine": 249,
+          "endLine": 272,
+          "tokens": 239
+        },
+        {
+          "name": "test_changing_doc_type_of_an_unbound_matrix_is_allowed",
+          "kind": "fn",
+          "startLine": 273,
+          "endLine": 285,
+          "tokens": 135
+        },
+        {
+          "name": "test_changing_doc_type_to_the_same_value_is_allowed",
+          "kind": "fn",
+          "startLine": 286,
+          "endLine": 298,
+          "tokens": 152
         }
       ]
     },
     "pcs-backend/app/services/deliverable/issue.py": {
       "description": "交付物**签发面**（签发簇 · TODO-098 拆分）。",
-      "tokens": 5805,
-      "hash": "bd929563373f5941",
-      "size": 26351,
-      "mtimeMs": 1797259173465.6196,
-      "updatedAt": "2026-12-14T14:39:33.519Z",
+      "tokens": 5748,
+      "hash": "8988f32fe7153684",
+      "size": 26236,
+      "mtimeMs": 1797270215887.4,
+      "updatedAt": "2026-12-14T17:43:35.940Z",
       "source": "hook",
       "symbols": [
         {
           "name": "DeliverableService",
           "kind": "class",
           "startLine": 43,
-          "endLine": 549,
-          "tokens": 5424
+          "endLine": 544,
+          "tokens": 5366
         }
       ]
     },
@@ -75245,6 +75236,215 @@
           "startLine": 59,
           "endLine": 131,
           "tokens": 680
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_batch_endpoints_404_contract.py": {
+      "description": "两个批量端点的 **404 响应体必须在契约里有形状**（评审 MINOR · M-7）。",
+      "tokens": 501,
+      "hash": "c74ddbda85fb714a",
+      "size": 2251,
+      "mtimeMs": 1797268882944.69,
+      "updatedAt": "2026-12-14T17:21:23.001Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_spec",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 30,
+          "tokens": 41
+        },
+        {
+          "name": "_response_schema",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 51,
+          "tokens": 211
+        },
+        {
+          "name": "test_batch_endpoint_404_has_the_batch_result_shape",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 57,
+          "tokens": 85
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_meta_error_code_message_quality.py": {
+      "description": "词表的 **message 质量**（评审 MINOR · M-3 / M-4）。",
+      "tokens": 1298,
+      "hash": "d9f07ae58ff049d0",
+      "size": 5972,
+      "mtimeMs": 1797270147140.002,
+      "updatedAt": "2026-12-14T17:42:27.198Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_pick_message",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 33,
+          "tokens": 78
+        },
+        {
+          "name": "_codes",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 42,
+          "tokens": 72
+        },
+        {
+          "name": "test_http_422_message_is_not_empty",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 52,
+          "tokens": 100
+        },
+        {
+          "name": "test_f_string_detail_is_read",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 60,
+          "tokens": 91
+        },
+        {
+          "name": "_fstring_node",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 88,
+          "tokens": 219
+        },
+        {
+          "name": "test_pick_message_is_deterministic",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 94,
+          "tokens": 75
+        },
+        {
+          "name": "test_generic_codes_keep_their_representative_text",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 102,
+          "tokens": 84
+        },
+        {
+          "name": "test_the_vocabulary_message_of_a_multi_site_code_is_stable",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 115,
+          "tokens": 117
+        },
+        {
+          "name": "test_codes_without_any_message_are_the_ones_that_really_have_none",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 143,
+          "tokens": 277
+        }
+      ]
+    },
+    "pcs-frontend/tests/mocks/batch-submit-404.test.ts": {
+      "description": "mock 的 **batch-submit 404 分支**必须有机器校验（评审 MINOR · M-6）。",
+      "tokens": 1451,
+      "hash": "f54d42ba52087dbb",
+      "size": 5957,
+      "mtimeMs": 1797269151821.9604,
+      "updatedAt": "2026-12-14T17:25:51.892Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "resolveRef",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 41,
+          "tokens": 67
+        },
+        {
+          "name": "inlineRefs",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 58,
+          "tokens": 188
+        },
+        {
+          "name": "notFoundSchema",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 72,
+          "tokens": 162
+        },
+        {
+          "name": "callBatchSubmit",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 133,
+          "tokens": 722
+        }
+      ]
+    },
+    "pcs-frontend/tests/api/stream_batch_api.test.ts": {
+      "description": "`streamApi.batchSubmitForReview` 的**形状守卫**必须**带上信封**（TODO-298 · M-2）。",
+      "tokens": 672,
+      "hash": "068010b421eae42e",
+      "size": 2983,
+      "mtimeMs": 1797269240409.4465,
+      "updatedAt": "2026-12-14T17:27:20.464Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch2.md": {
+      "description": "QA 报告 · 裁决实施批 B（2026-12-15）",
+      "tokens": 729,
+      "hash": "a25a8dc5f28a72ab",
+      "size": 3980,
+      "mtimeMs": 1797270949145.4143,
+      "updatedAt": "2026-12-14T17:55:49.203Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/scripts/test_slim_todos.py": {
+      "description": "`scripts/slim_todos.py` 的守卫（2026-12-15 · 批 B 台账更新时踩到）。",
+      "tokens": 747,
+      "hash": "342f34e3901a92b4",
+      "size": 3956,
+      "mtimeMs": 1797293880751.6487,
+      "updatedAt": "2026-12-15T00:18:00.805Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_load_module",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 66,
+          "tokens": 230
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 76,
+          "tokens": 77
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 86,
+          "tokens": 82
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 94,
+          "tokens": 75
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 102,
+          "tokens": 66
         }
       ]
     }

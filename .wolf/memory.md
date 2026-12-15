@@ -7047,3 +7047,49 @@
 | 22:45 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | setCommittedCount() → setResult() | ~26 |
 | 22:45 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | expanded (+29 lines) | ~496 |
 | 01:20 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | 34→36 lines | ~499 |
+| 01:21 | Created pcs-backend/tests/api/v1/test_batch_endpoints_404_contract.py | — | ~501 |
+| 01:21 | Edited pcs-backend/app/api/v1/stream_batch.py | inline fix | ~16 |
+| 01:21 | Edited pcs-backend/app/api/v1/stream_batch.py | 10→13 lines | ~151 |
+| 01:21 | Edited pcs-backend/app/api/v1/stream_batch.py | modified any() | ~76 |
+| 01:21 | Edited pcs-backend/app/api/v1/equip_list.py | 8→11 lines | ~105 |
+| 01:22 | Edited pcs-backend/app/services/meta_service.py | modified _const_str() | ~506 |
+| 01:22 | Edited pcs-backend/app/services/meta_service.py | len() → append() | ~233 |
+| 01:22 | Edited pcs-backend/app/services/meta_service.py | removed 8 lines | ~14 |
+| 01:22 | Edited pcs-backend/app/services/meta_service.py | inline fix | ~26 |
+| 01:22 | Edited pcs-backend/app/services/meta_service.py | modified items() | ~224 |
+| 01:22 | Created pcs-backend/tests/services/test_meta_error_code_message_quality.py | — | ~844 |
+| 01:22 | Edited pcs-backend/tests/services/test_meta_error_code_message_quality.py | modified _pick_message() | ~144 |
+| 01:22 | Edited pcs-backend/tests/services/test_meta_error_code_message_quality.py | _msg_text() → getattr() | ~91 |
+| 01:23 | Edited pcs-backend/tests/services/test_meta_error_code_message_quality.py | modified test_http_422_message_is_not_empty() | ~99 |
+| 01:23 | Edited pcs-backend/tests/services/test_meta_error_code_message_quality.py | modified test_codes_without_any_message_are_the_ones_that_really_have_none() | ~277 |
+| 01:25 | Created pcs-frontend/tests/mocks/batch-submit-404.test.ts | — | ~1451 |
+| 01:26 | Edited pcs-frontend/src/mocks/fixtures.ts | modified buildBatchSubmitNotFoundResponse() | ~264 |
+| 01:26 | Edited pcs-frontend/src/mocks/handlers.ts | 2→3 lines | ~21 |
+| 01:26 | Edited pcs-frontend/src/mocks/domains/streams.ts | reduced (-7 lines) | ~88 |
+| 01:26 | Edited pcs-frontend/src/mocks/domains/streams.ts | 2→3 lines | ~21 |
+| 01:27 | Created pcs-frontend/tests/api/stream_batch_api.test.ts | — | ~672 |
+| 01:27 | Edited pcs-frontend/src/api/stream.ts | added nullish coalescing | ~246 |
+| 01:31 | Edited .superpowers/sdd/2026-12-14-ruling-implementation-batch2/progress.md | 2→5 lines | ~213 |
+| 01:42 | Edited pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py | modified test_matrix_version_purpose_is_descriptive_only() | ~294 |
+| 01:42 | Edited pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py | 5→3 lines | ~36 |
+| 01:42 | Edited pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py | modified test_the_mismatch_gate_does_not_leave_a_version_row() | ~794 |
+| 01:42 | Edited pcs-backend/tests/services/test_meta_error_code_message_quality.py | modified test_pick_message_is_deterministic() | ~273 |
+| 01:43 | Edited pcs-backend/app/services/deliverable/issue.py | 25→29 lines | ~317 |
+| 01:43 | Edited pcs-backend/app/services/deliverable/issue.py | removed 12 lines | ~16 |
+| 01:44 | Edited pcs-backend/app/services/meta_service.py | modified _pick_message() | ~316 |
+| 01:44 | Edited pcs-backend/app/services/signature_matrix_service.py | expanded (+13 lines) | ~320 |
+| 01:44 | Edited pcs-backend/app/services/signature_matrix_service.py | modified _assert_doc_type_change_allowed() | ~403 |
+| 01:44 | Edited pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py | expanded (+8 lines) | ~230 |
+| 01:49 | Edited .superpowers/sdd/2026-12-14-ruling-implementation-batch2/progress.md | modified minor() | ~385 |
+| 01:50 | Edited TODOS.md | "app/services/deliverable/" → "app/services/deliverable/" | ~236 |
+| 01:50 | Edited TODOS.md | expanded (+7 lines) | ~147 |
+| 01:52 | Edited TODOS.md | inline fix | ~17 |
+| 01:52 | Edited TODOS.md | expanded (+9 lines) | ~162 |
+| 01:52 | Edited TODOS.md | expanded (+52 lines) | ~534 |
+| 01:52 | Edited TODOS.md | 3→3 lines | ~91 |
+| 01:53 | Edited TODOS.md | 9→13 lines | ~220 |
+| 01:55 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch2.md | — | ~778 |
+| 07:53 | Edited pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py | modified auth() | ~242 |
+| 08:18 | Created pcs-backend/tests/scripts/test_slim_todos.py | — | ~747 |
+| 08:18 | Edited scripts/slim_todos.py | modified len() | ~216 |
+| 08:18 | Edited scripts/slim_todos.py | 4→7 lines | ~64 |
