@@ -76,14 +76,15 @@ ADR-0025 写「设备一览表发布的 **SPEC-P1 V1.3 §3.2.5** 需声明窗口
 | `actual_data_status == NEED_RECALC`（CIA 连续扫描失败 3 次）| **硬阻断**（声明窗口也救不了）| 409 `EQUIP_LIST_PUBLISH_RECALC_REQUIRED` |
 | 来源 ∈ {STALE, CHANGE_PENDING, CHANGED} 且设备仍 `CHECKED` | **窗口阻断** | 409 `EQUIP_LIST_PUBLISH_WINDOW_OPEN` |
 | 声明的窗口 > **300 秒**（ADR-0025 的「≤ 5 分钟」）| 拒绝 | 422 `EQUIP_LIST_PUBLISH_WINDOW_TOO_LONG` |
-| 声明缺理由 / 窗口非正 | 拒绝 | 422 `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID` |
+| 声明**本身不合法**（窗口非正 / 没写理由）| 拒绝 | 422 `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID` |
 
 ⚠️ **判据与前端一致**（`pcs-frontend/src/pages/equip/EquipmentListPage.tsx` 的
 `syncTag`）⇒ ⇒ ⇒ 前端显示「同步中」的台账，闸也会拦住 ⇒ ⇒ ⇒ 不会出现
 「界面说不能发布、闸放行」。
 
-⚠️ **语义校验统一在 service 层** ⇒ ⇒ ⇒ 同一条件**只对应一个错误码**
-（不与框架的 422 `VALIDATION_ERROR` 抢同一个条件）。
+⚠️ **语义校验统一在 service 层** ⇒ ⇒ ⇒ 同一**类语义**只对应一个错误码
+（不与框架的 422 `VALIDATION_ERROR` 抢同一个条件）⇒ ⇒ ⇒ 且**同一个错误码的
+响应形状一致**（一律带 `detail` 窗口快照）。
 
 ### 2.3 审计
 
@@ -93,13 +94,38 @@ ADR-0025 写「设备一览表发布的 **SPEC-P1 V1.3 §3.2.5** 需声明窗口
 
 ---
 
+## 2.4 评审修复轮（2026-12-15 · 整支评审 Standards + Spec 两轴）
+
+⇒ 评审结论：**CRITICAL 0 · HIGH 1 · MEDIUM 8 · LOW 若干** ⇒ ⇒ ⇒
+**HIGH + MEDIUM 在本批内修完**（每条先红后绿）⇒ LOW / 判断题登记进台账。
+
+| # | 评审条目 | 处置 |
+|---|---|---|
+| **H-1 / C3**（HIGH）| 闸读判据**不加锁** ⇒ 判闸与渲染落盘之间 CIA 联动会把设备行改掉 ⇒ 交付出去的那份**不是被判过的那份** | ✅ 判据所在的表**自己加锁**：`apply_row_lock`（`with_for_update` + `populate_existing`）+ `order_by(equipment_id)`（并发发布不互锁）⇒ 锁**持有到提交** ⇒ 发布件 ≡ 闸判的那份 |
+| **H-2 / C4**（MEDIUM）| 一次载入**全部**设备 ORM 行 + docstring「≤ 8 条查询」**不成立**（那个数字是**模块数**不是查询数）| ✅ 只取 **5 列**；docstring 改成「1 + ⌈来源对数/500⌉ 条」并写明「**行数**随设备数线性，那是一次扫描，不是 N+1」 |
+| **H-3 / A1**（MEDIUM）| 「窗口非正」与「没写理由」**共用一个错误码**；请求体**缺 `reason`** 时落到框架的 `VALIDATION_ERROR` ⇒ 同一条件两个码 | ✅ 两个成因**合并成一个业务码**（一类语义一个码）+ `reason` **缺省即空串** ⇒ 「没写理由」统一走业务码；schema docstring 同步改口径 |
+| **A3**（LOW）| 同一错误码**两种响应形状**（一个带 `detail` 一个不带）| ✅ 三个分支**一律带 `detail`** |
+| **C1**（MEDIUM）| 发布件 ctx **三项全空** ⇒ 交付出去的 XLSX **页眉页脚全空** ⇒ 不可溯源 | ✅ `ctx` 从 `projects` 行取（`project_no` / `doc_no=EQ-{project_no}`）⇒ `rev` **留空**（版本号属交付物签署那条路 · `TODO-308` ⇒ 编一个版本号是**假信息**）|
+| **C2**（MEDIUM）| `published_at` 取的是**文件创建时刻** ⇒ 同内容二次发布（同内容去重复用同一文件）⇒ 返回的是**首次**发布的时间 | ✅ `published_at` = **本次发布**时刻（UTC · ISO 8601）|
+| **H-5**（LOW）| 契约里两个 id 字段**缺 description** | ✅ 补 description（含「**最多 20 个** ⇒ 超出只给计数」）|
+| **H-6**（LOW）| `published_at` 用空串兜底 | ✅ 随 C-2 一起消掉（不再有空串）|
+| **B-1 / B-3**（判断题）| 窗口快照**三份表达**（`as_dict` / schema / 审计 detail）+ 端点函数 ≈80 行 | ✅ 加 `to_window_snapshot()`（单一序列化出口）+ 生成发布件下沉到 service（`build_publish_artifact`）|
+| **B-5**（判断题）| 端点里的**函数内 import** | ✅ 移到 service 模块顶部（`publish.py`）|
+| **C5 / C6 / A2**（LOW）| 闸的**边界口径**（来源未知 / 空台账 / 窗口年龄）| ⏸ 登记 `TODO-311`（**产品裁决** ⇒ 不由实现代裁）|
+
+⚠️ **锁的代价**（知情接受）：发布事务持有本项目设备行的行锁直到提交 ⇒
+渲染 XLSX 期间**同项目的 CIA 联动要等** ⇒ ⇒ ⇒ 发布是**低频动作** ⇒ 可接受。
+
+---
+
 ## 3. 未做（登记为 TODO）
 
 | 编号 | 事项 |
 |---|---|
 | `TODO-308` | **交付物签署发布**（P7 `:189` / P8 `:165`）未做 ⇒ 需产品定签署矩阵与审批角色 |
 | `TODO-309` | `POST /report/generate` **仍可**生成 `EQUIPMENT_LIST` ⇒ 闸只约束「发布」路径（内部生成路径仍可绕过）|
-| `TODO-310` | ADR-0025 的 SPEC 引用漂移（本文件 §1）⇒ 需 ADR 措辞修订（可与 `TODO-302/303` 一并做）|
+| `TODO-310` | ADR-0025 的 SPEC 引用漂移（本文件 §1）+「≤5 分钟」的**措辞**歧义（传播容忍度 vs 声明上限）⇒ 需 ADR 措辞修订（可与 `TODO-302/303` 一并做）|
+| `TODO-311` | 发布期闸的**边界口径**未定（设备 `sign_status` 非 CHECKED / 来源未知 / 空台账 / 窗口年龄）⇒ **产品裁决** |
 
 ---
 

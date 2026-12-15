@@ -9,6 +9,7 @@ True ⇒ ⇒ ⇒ 「越权被拒」在它上面是**空断言**。
 
 from __future__ import annotations
 
+import datetime
 import uuid
 
 import pytest
@@ -248,3 +249,123 @@ async def test_角色不足_403(strict_client, db_session, grant_project):
         headers=_tok(me, role="VIEWER"),
     )
     assert r.status_code == 403, r.text
+
+
+# ---------------------------------------------------------------------------
+# 评审修复轮（2026-12-15 · 评审 C1 / C2 / A1 / A3）
+# ---------------------------------------------------------------------------
+
+
+async def test_声明缺理由_业务码而非框架422(
+    strict_client, db_session, grant_project
+):
+    """「没写理由」⇒ **业务码** `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID`。
+
+    ⚠️ 请求体**整个不写 `reason`**（不是写空串）⇒ 以前会落到框架的
+    `VALIDATION_ERROR` ⇒ 同一个条件两个码 ⇒ 现在只有一个（A1）。
+    """
+    pid, _eqid = await _mk_project(db_session, source_status=RecordSignStatus9.CHANGED)
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+
+    r = await strict_client.post(
+        "/api/v1/equipment-list/publish",
+        json={
+            "project_id": str(pid),
+            "accept_window": {"window_seconds": 120},
+        },
+        headers=_tok(me),
+    )
+    assert r.status_code == 422, r.text
+    assert r.json()["code"] == "EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID"
+
+
+async def test_声明空理由_业务码(strict_client, db_session, grant_project):
+    """理由写成空串 ⇒ **同一个**业务码（不是两个条件两个码）。"""
+    pid, _eqid = await _mk_project(db_session, source_status=RecordSignStatus9.CHANGED)
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+
+    r = await strict_client.post(
+        "/api/v1/equipment-list/publish",
+        json={
+            "project_id": str(pid),
+            "accept_window": {"window_seconds": 120, "reason": "   "},
+        },
+        headers=_tok(me),
+    )
+    assert r.status_code == 422, r.text
+    assert r.json()["code"] == "EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID"
+
+
+async def test_窗口开着_409带detail(strict_client, db_session, grant_project):
+    """409 的 `detail` 带窗口快照（前端靠它渲染「哪几台在窗口里」）。"""
+    pid, _eqid = await _mk_project(db_session, source_status=RecordSignStatus9.STALE)
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+
+    r = await strict_client.post(
+        "/api/v1/equipment-list/publish",
+        json={"project_id": str(pid)},
+        headers=_tok(me),
+    )
+    assert r.status_code == 409, r.text
+    body = r.json()
+    assert body["code"] == "EQUIP_LIST_PUBLISH_WINDOW_OPEN"
+    detail = body.get("detail") or {}
+    assert detail.get("syncing_count") == 1
+
+
+async def test_published_at是本次发布时刻(strict_client, db_session, grant_project):
+    """`published_at` = **本次发布**的时刻（不是文件首次创建时刻 · 评审 C2）。"""
+    pid, _eqid = await _mk_project(db_session)
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+
+    r = await strict_client.post(
+        "/api/v1/equipment-list/publish",
+        json={"project_id": str(pid)},
+        headers=_tok(me),
+    )
+    assert r.status_code == 200, r.text
+    published_at = r.json()["published_at"]
+    assert published_at  # 空串 ⇒ 假时间
+    parsed = datetime.datetime.fromisoformat(published_at)
+    assert parsed.tzinfo is not None
+    delta = abs(
+        (datetime.datetime.now(datetime.UTC) - parsed).total_seconds()
+    )
+    assert delta < 120, published_at
+
+
+async def test_发布件ctx带项目号(strict_client, db_session, grant_project, monkeypatch):
+    """⚠️ **发布件必须可溯源**（评审 C1）：ctx 的 `project_no` 取自项目行。
+
+    ⇒ 此前 ctx 三项全空 ⇒ 交付出去的 XLSX **页眉页脚全空**。
+    """
+    from app.models.project import Project
+    from app.services.equip_list import publish as publish_mod
+
+    pid, _eqid = await _mk_project(db_session)
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+    project = await db_session.get(Project, pid)
+    assert project is not None
+
+    captured: dict = {}
+    original = publish_mod.report_service.generate
+
+    async def spy(**kwargs):
+        captured.update(kwargs)
+        return await original(**kwargs)
+
+    monkeypatch.setattr(publish_mod.report_service, "generate", spy)
+
+    r = await strict_client.post(
+        "/api/v1/equipment-list/publish",
+        json={"project_id": str(pid)},
+        headers=_tok(me),
+    )
+    assert r.status_code == 200, r.text
+    assert captured["ctx"]["project_no"] == project.project_no
+    assert captured["ctx"]["doc_no"]

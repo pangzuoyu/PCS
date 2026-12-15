@@ -244,3 +244,87 @@ async def test_需重算_硬阻断_声明窗口也不放行(db_session):
         )
     assert exc.value.code == "EQUIP_LIST_PUBLISH_RECALC_REQUIRED"
     assert exc.value.status == 409
+
+
+# ---------------------------------------------------------------------------
+# 评审修复轮（2026-12-15 · 评审 H-1 / H-2 / H-3 · A1 / A3）
+# ---------------------------------------------------------------------------
+
+
+async def test_声明窗口非正_拒(db_session):
+    """声明的窗口 ≤ 0 ⇒ 422 `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID`。"""
+    project_id = uuid.uuid4()
+    await _add(db_session, _make_pump(project_id))
+
+    with pytest.raises(PcsError) as exc:
+        await assert_publish_allowed(
+            db_session,
+            project_id,
+            WindowAcceptance(window_seconds=0, reason="零窗口"),
+        )
+    assert exc.value.code == "EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID"
+    assert exc.value.status == 422
+
+
+async def test_声明不合法_各分支都带detail(db_session):
+    """同一错误码 ⇒ **响应形状一致** ⇒ detail 必带（A3）。"""
+    project_id = uuid.uuid4()
+    await _add(db_session, _make_pump(project_id))
+
+    for acceptance in (
+        WindowAcceptance(window_seconds=0, reason="零窗口"),
+        WindowAcceptance(window_seconds=60, reason="   "),
+    ):
+        with pytest.raises(PcsError) as exc:
+            await assert_publish_allowed(db_session, project_id, acceptance)
+        assert exc.value.code == "EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID"
+        assert exc.value.detail is not None
+        assert "syncing_count" in exc.value.detail
+
+
+async def test_加锁读_生产语句带FOR_UPDATE与populate_existing():
+    """⚠️ **判据所在的表必须自己被锁**（评审 H-1 · 仓规「闸要读锁定后的行」）。
+
+    ⇒ 断言打在**生产 builder**上（`publish._locked_equipment_stmt`）
+    ⇒ ⇒ ⇒ 删掉锁 / 删掉 `populate_existing`，本用例照样红。
+    """
+    from sqlalchemy.dialects import postgresql
+
+    from app.services.equip_list.publish import _locked_equipment_stmt
+
+    stmt = _locked_equipment_stmt(uuid.uuid4())
+    sql = str(stmt.compile(dialect=postgresql.dialect()))
+    assert "FOR UPDATE" in sql
+    assert stmt._execution_options.get("populate_existing") is True
+
+
+async def test_来源模块为空_不算同步中(db_session):
+    """设备行没有 `source_module` ⇒ **无法证明收敛** ⇒ 当前口径**不算**同步中。
+
+    ⚠️ 这是**现状的钉子**（评审 C5）⇒ 「未知来源能不能发布」是**产品口径**
+    ⇒ 已登记 `TODO-311` ⇒ 本用例只保证现状**不漂**。
+    """
+    project_id = uuid.uuid4()
+    pump = _make_pump(project_id)
+    await _add(db_session, pump, source_module=None, source_record_id=None)
+
+    window = await assess_publish_window(db_session, project_id)
+    assert window.syncing_count == 0
+
+
+async def test_窗口快照_as_dict():
+    """`as_dict()` 是审计 detail 的**唯一来源** ⇒ 形状钉住。"""
+    from app.services.equip_list.publish import PublishWindow
+
+    ids = tuple(uuid.uuid4() for _ in range(3))
+    window = PublishWindow(
+        syncing_count=3,
+        syncing_equipment_ids=ids,
+        need_recalc_count=1,
+        need_recalc_equipment_ids=(ids[0],),
+    )
+    dumped = window.as_dict()
+    assert dumped["syncing_count"] == 3
+    assert dumped["need_recalc_count"] == 1
+    assert dumped["syncing_equipment_ids"] == [str(i) for i in ids]
+    assert dumped["need_recalc_equipment_ids"] == [str(ids[0])]
