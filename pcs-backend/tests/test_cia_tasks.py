@@ -174,12 +174,47 @@ async def test_full_logs_scan_count():
                 "app.services.cia_engine.CIAEngine.scan_stale",
                 return_value=3,
             ):
-                with patch.object(cia_tasks.logger, "info") as mock_info:
-                    await cia_tasks.scan_stale_full(ctx={})
-                    assert any(
-                        "3" in str(call_args)
-                        for call_args in mock_info.call_args_list
-                    )
+                with patch(
+                    "app.workers.cia_tasks.sync_equipment_sources",
+                    return_value={"marked": 0, "sources": 0},
+                ):
+                    with patch.object(cia_tasks.logger, "info") as mock_info:
+                        await cia_tasks.scan_stale_full(ctx={})
+                        assert any(
+                            "3" in str(call_args)
+                            for call_args in mock_info.call_args_list
+                        )
+
+
+async def test_full_runs_equipment_linkage(db_session):
+    """full 任务要跑**设备联动清扫**（ADR-0025 的 ≤5 分钟窗口本体）。
+
+    ⚠️ 此前两个 cron **只调 `scan_stale`** ⇒ ⇒ ⇒ 那个窗口是空的。
+    """
+    from app.workers.cia_tasks import scan_stale_full
+
+    with patch("app.workers.cia_tasks.get_async_session_factory") as factory:
+        factory.return_value = lambda: db_session  # type: ignore
+        with patch(
+            "app.workers.cia_tasks.sync_equipment_sources",
+            return_value={"marked": 0, "sources": 0},
+        ) as mock_linkage:
+            await scan_stale_full(ctx={})
+            assert mock_linkage.called
+
+
+async def test_incremental_does_not_run_equipment_linkage(db_session):
+    """1 分钟增量档**不**跑清扫（窗口由 5 分钟兜底档保证 ⇒ 不必每分钟扫全表）。"""
+    from app.workers.cia_tasks import scan_stale_incremental
+
+    with patch("app.workers.cia_tasks.get_async_session_factory") as factory:
+        factory.return_value = lambda: db_session  # type: ignore
+        with patch(
+            "app.workers.cia_tasks.sync_equipment_sources",
+            return_value={"marked": 0, "sources": 0},
+        ) as mock_linkage:
+            await scan_stale_incremental(ctx={})
+            assert not mock_linkage.called
 
 
 # === 共用 ===
