@@ -10288,6 +10288,42 @@
         "exception-swallowed",
         "review-critical"
       ]
+    },
+    {
+      "id": "bug-2387",
+      "timestamp": "2026-12-15T00:00:00+08:00",
+      "error_message": "发布期闸（ADR-0025 · `POST /api/v1/equipment-list/publish`）读判据**不加锁** ⇒ 判完到提交之间 CIA 联动把设备行改成 STALE ⇒ ⇒ ⇒ 交付出去的那份 XLSX **不是被判过的那份** ⇒ 而审计 detail 仍写着「窗口干净」⇒ **事后查不出来**（评审 HIGH H-1）",
+      "file": "pcs-backend/app/services/equip_list/publish.py",
+      "root_cause": "闸 = 「读判据」+「干活」，而第一版只把前半段当判据：读判据后还要 **取数 → 渲染 XLSX → 落盘 → 写审计 → commit**（无行锁 ⇒ 判据行在动作期间会变）⇒ ⇒ ⇒ 违反仓内铁律（`.wolf/cerebrum.md` B 区 · bug-2291「**闸要读锁定后的行 ⇒ 判据所在的表必须自己被锁**」）⇒ ⇒ ⇒ 单测抓不到（闸与渲染之间无并发时两条路径读到同一份数据）。",
+      "fix": "✅ **已修**（2026-12-15 · 裁决实施批 D 评审 HIGH H-1 · commit 594048cc）⇒ ⇒ ⇒ 新增 `_locked_equipment_stmt()`：只取 5 列 + `order_by(equipment_id)`（并发发布按主键序加锁不互锁）+ `apply_row_lock()`（= `with_for_update()` + `populate_existing=True` **两条子句缺一不可**）⇒ ⇒ ⇒ 锁**持有到提交** ⇒ 交付件 ≡ 闸判的那份；新增方言级用例 `test_加锁读_生产语句带FOR_UPDATE与populate_existing`（断言打在**生产 builder**上 ⇒ 删锁/删 `populate_existing` 必红）。⚠️ 代价：渲染期间同项目的 CIA 联动要等 ⇒ 发布是低频动作（已写进 PCS-NOTE）。",
+      "fix_commit": "594048cc",
+      "tags": [
+        "publish-gate",
+        "adr-0025",
+        "todo-240",
+        "row-lock",
+        "toctou",
+        "review-high",
+        "for-update",
+        "populate-existing"
+      ]
+    },
+    {
+      "id": "bug-2388",
+      "timestamp": "2026-12-15T00:00:00+08:00",
+      "error_message": "「显式声明接受窗口」的条件**分裂成两个错误码**：请求体**整个不写 `reason`** ⇒ 落框架的 `VALIDATION_ERROR`（422）⇒ 而「写了空理由」⇒ 落业务码 `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID` ⇒ ⇒ ⇒ 同一个语义条件前端按码分流时分不开；且同一业务码的**两种响应形状**（一个带 `detail` 一个不带）⇒ 前端还得猜 `detail` 存不存在（评审 MEDIUM H-3/A1 + LOW A3）",
+      "file": "pcs-backend/app/schemas/equip_list.py",
+      "root_cause": "① schema 层 `reason: str = ...`（**必填**）⇒ 「没写理由」在框架的 Pydantic 校验阶段就被拦下 ⇒ 与 service 层的语义校验**抢同一个条件**；② 「窗口非正」与「没写理由」在 service 层各给一个码 ⇒ 一个语义两个码；③ 抛错时**有的分支带 `detail`（窗口快照）有的不带** ⇒ 同一码两种响应形状。",
+      "fix": "✅ **已修**（2026-12-15 · 裁决实施批 D 评审 H-3/A1 + A3 · commit 594048cc）⇒ ⇒ ⇒ ① `reason` 改 `default=\"\"` ⇒ 缺省即空串 ⇒ **不会**落到框架 `VALIDATION_ERROR`；② 两个成因**合并成一个业务码** `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID`（一类语义一个码）+ 一条文案；③ 三个分支**一律带 `detail`**（窗口快照）⇒ 同码同形状；新增端点级用例 `test_声明缺理由_业务码而非框架422` / `test_声明空理由_业务码` / `test_声明不合法_各分支都带detail`。",
+      "fix_commit": "594048cc",
+      "tags": [
+        "error-code-uniqueness",
+        "publish-gate",
+        "adr-0025",
+        "todo-240",
+        "review-medium",
+        "validation"
+      ]
     }
   ]
 }
