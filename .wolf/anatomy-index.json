@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T00:39:19.438Z",
-    "fileCount": 2016,
+    "lastScanned": "2026-12-15T02:22:04.064Z",
+    "fileCount": 2028,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "7cdc7d6c0f07e46907d7721fec9afb5bba5afba7b59fa735690915559c0011c7",
-    "storeUpdatedAt": "2026-12-15T00:39:19.454Z",
-    "rootHash": "319109b5c62238d7"
+    "renderedHash": "65500f2709e57d0c477d86d77b820ed075e47e521c979bd2482ecc3f3971559f",
+    "storeUpdatedAt": "2026-12-15T02:22:04.079Z",
+    "rootHash": "2c4fe100867c9cd8"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -60077,33 +60077,33 @@
     },
     "pcs-backend/app/services/equip_list/source_resolver.py": {
       "description": "S1-4 R3: SourceModule → ORM class dispatcher。",
-      "tokens": 1020,
-      "hash": "5708372566d3f685",
-      "size": 4136,
-      "mtimeMs": 1796559977717.4578,
-      "updatedAt": "2026-12-06T12:26:17.765Z",
+      "tokens": 1102,
+      "hash": "9d9931b3e56dd740",
+      "size": 4683,
+      "mtimeMs": 1797301211057.5503,
+      "updatedAt": "2026-12-15T02:20:11.109Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "UnsupportedSourceModuleError",
-          "kind": "class",
-          "startLine": 31,
-          "endLine": 47,
-          "tokens": 152
+          "name": "_chunks",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 46,
+          "tokens": 49
         },
         {
           "name": "get_source_record",
           "kind": "fn",
-          "startLine": 48,
-          "endLine": 73,
+          "startLine": 47,
+          "endLine": 72,
           "tokens": 266
         },
         {
           "name": "get_source_sign_statuses",
           "kind": "fn",
-          "startLine": 74,
-          "endLine": 113,
-          "tokens": 410
+          "startLine": 73,
+          "endLine": 116,
+          "tokens": 479
         }
       ]
     },
@@ -72669,46 +72669,46 @@
     },
     "pcs-backend/app/services/cia_engine.py": {
       "description": "CIA 变更影响分析引擎（Sprint 3）。",
-      "tokens": 5008,
-      "hash": "8a785685bd729470",
-      "size": 20002,
-      "mtimeMs": 1797086324832.3013,
-      "updatedAt": "2026-12-12T14:38:44.881Z",
+      "tokens": 6866,
+      "hash": "0899a02c496999dc",
+      "size": 28032,
+      "mtimeMs": 1797301216296.5127,
+      "updatedAt": "2026-12-15T02:20:16.358Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_content_hash",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 85,
+          "startLine": 90,
+          "endLine": 108,
           "tokens": 162
         },
         {
           "name": "_mark_stale_via_fsm",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 103,
+          "startLine": 109,
+          "endLine": 126,
           "tokens": 156
         },
         {
           "name": "CIAEngine",
           "kind": "class",
-          "startLine": 104,
-          "endLine": 463,
-          "tokens": 3726
+          "startLine": 127,
+          "endLine": 652,
+          "tokens": 5415
         },
         {
           "name": "_pk",
           "kind": "fn",
-          "startLine": 464,
-          "endLine": 481,
+          "startLine": 653,
+          "endLine": 670,
           "tokens": 164
         },
         {
           "name": "mark_stale_then_propagate",
           "kind": "fn",
-          "startLine": 482,
-          "endLine": 510,
+          "startLine": 671,
+          "endLine": 699,
           "tokens": 187
         }
       ]
@@ -75445,6 +75445,804 @@
           "startLine": 95,
           "endLine": 102,
           "tokens": 66
+        }
+      ]
+    },
+    "docs/superpowers/plans/2026-12-15-ruling-implementation-batch3.md": {
+      "description": "计划 · 裁决实施批 C（2026-12-15）—— `TODO-238` · ADR-0025 设备联动真跑起来",
+      "tokens": 1553,
+      "hash": "bdaea350a0a95661",
+      "size": 9245,
+      "mtimeMs": 1797296341913.763,
+      "updatedAt": "2026-12-15T00:59:01.965Z",
+      "source": "hook"
+    },
+    ".superpowers/sdd/2026-12-15-ruling-implementation-batch3/progress.md": {
+      "description": "SDD ledger — plan: docs/superpowers/plans/2026-12-15-ruling-implementation-batch3.md",
+      "tokens": 263,
+      "hash": "ad3a152906ddab2e",
+      "size": 1494,
+      "mtimeMs": 1797296354725.6533,
+      "updatedAt": "2026-12-15T00:59:14.780Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/services/equip_list/test_source_modules.py": {
+      "description": "共享真相源 `source_modules` 的守卫（2026-12-15 · 裁决实施批 C · `TODO-238`）。",
+      "tokens": 1312,
+      "hash": "bcbc89f643d91bb2",
+      "size": 5491,
+      "mtimeMs": 1797296396155.618,
+      "updatedAt": "2026-12-15T00:59:56.207Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 58,
+          "tokens": 26
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 67,
+          "tokens": 94
+        },
+        {
+          "name": "test_HEAT_",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 76,
+          "tokens": 90
+        },
+        {
+          "name": "test_auto_sync_",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 82,
+          "tokens": 62
+        },
+        {
+          "name": "test_find_spec_by_record_type_",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 90,
+          "tokens": 94
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 96,
+          "tokens": 46
+        },
+        {
+          "name": "test_HEAT_",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 123,
+          "tokens": 234
+        },
+        {
+          "name": "test_HEAT_",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 148,
+          "tokens": 234
+        },
+        {
+          "name": "test_PUMP_",
+          "kind": "fn",
+          "startLine": 149,
+          "endLine": 154,
+          "tokens": 52
+        }
+      ]
+    },
+    "pcs-backend/app/services/equip_list/source_modules.py": {
+      "description": "**来源模块共享真相源**（2026-12-15 · 裁决实施批 C · `TODO-238`）。",
+      "tokens": 1250,
+      "hash": "c7fd9177702d9f7e",
+      "size": 5533,
+      "mtimeMs": 1797301177201.7917,
+      "updatedAt": "2026-12-15T02:19:37.259Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "UnsupportedSourceModuleError",
+          "kind": "class",
+          "startLine": 48,
+          "endLine": 52,
+          "tokens": 33
+        },
+        {
+          "name": "SourceModuleSpec",
+          "kind": "class",
+          "startLine": 53,
+          "endLine": 131,
+          "tokens": 696
+        },
+        {
+          "name": "get_source_spec",
+          "kind": "fn",
+          "startLine": 132,
+          "endLine": 146,
+          "tokens": 113
+        },
+        {
+          "name": "find_spec_by_record_type",
+          "kind": "fn",
+          "startLine": 147,
+          "endLine": 154,
+          "tokens": 76
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_cia_equipment_propagation.py": {
+      "description": "CIA → 设备联动传播（ADR-0025 · 裁决实施批 C · `TODO-238` Task 2）。",
+      "tokens": 2714,
+      "hash": "07a5a582293aefe6",
+      "size": 10895,
+      "mtimeMs": 1797301283538.0237,
+      "updatedAt": "2026-12-15T02:21:23.591Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_make_pump",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 58,
+          "tokens": 171
+        },
+        {
+          "name": "_make_equipment",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 75,
+          "tokens": 154
+        },
+        {
+          "name": "pump_and_equipment",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 87,
+          "tokens": 92
+        },
+        {
+          "name": "_cia_audits",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 110,
+          "tokens": 218
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 124,
+          "tokens": 140
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 138,
+          "tokens": 125
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 139,
+          "endLine": 146,
+          "tokens": 62
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 147,
+          "endLine": 157,
+          "tokens": 100
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 170,
+          "tokens": 122
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 171,
+          "endLine": 190,
+          "tokens": 210
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 208,
+          "tokens": 180
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 209,
+          "endLine": 237,
+          "tokens": 276
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 238,
+          "endLine": 272,
+          "tokens": 356
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 273,
+          "endLine": 294,
+          "tokens": 216
+        }
+      ]
+    },
+    "pcs-backend/tests/test_cia.py": {
+      "description": "CIA 引擎 + 链式传播 + 设备联动测试（Sprint 3）。",
+      "tokens": 5538,
+      "hash": "e1eddc42f925435d",
+      "size": 20971,
+      "mtimeMs": 1797296778189.2683,
+      "updatedAt": "2026-12-15T01:06:18.241Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_make_pipe",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 43,
+          "tokens": 232
+        },
+        {
+          "name": "_make_equipment",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 60,
+          "tokens": 139
+        },
+        {
+          "name": "_set_signed",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 66,
+          "tokens": 39
+        },
+        {
+          "name": "_flush_full",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 78,
+          "tokens": 76
+        },
+        {
+          "name": "test_scan_no_records_returns_zero",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 86,
+          "tokens": 56
+        },
+        {
+          "name": "test_scan_no_lineage_returns_zero",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 99,
+          "tokens": 115
+        },
+        {
+          "name": "test_scan_marks_stale_on_hash_mismatch",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 127,
+          "tokens": 242
+        },
+        {
+          "name": "test_scan_does_not_commit_partial_transition_on_failure",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 190,
+          "tokens": 668
+        },
+        {
+          "name": "test_scan_no_mismatch_no_mark",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 214,
+          "tokens": 220
+        },
+        {
+          "name": "test_scan_project_id_filter",
+          "kind": "fn",
+          "startLine": 215,
+          "endLine": 238,
+          "tokens": 244
+        },
+        {
+          "name": "test_scan_skips_non_tracked_states",
+          "kind": "fn",
+          "startLine": 239,
+          "endLine": 260,
+          "tokens": 182
+        },
+        {
+          "name": "test_propagate_no_lineage_returns_zero",
+          "kind": "fn",
+          "startLine": 261,
+          "endLine": 272,
+          "tokens": 92
+        },
+        {
+          "name": "test_propagate_marks_downstream_stale",
+          "kind": "fn",
+          "startLine": 273,
+          "endLine": 300,
+          "tokens": 290
+        },
+        {
+          "name": "test_propagate_dedup",
+          "kind": "fn",
+          "startLine": 301,
+          "endLine": 339,
+          "tokens": 416
+        },
+        {
+          "name": "_make_pump",
+          "kind": "fn",
+          "startLine": 340,
+          "endLine": 363,
+          "tokens": 188
+        },
+        {
+          "name": "_make_pump_equipment",
+          "kind": "fn",
+          "startLine": 364,
+          "endLine": 381,
+          "tokens": 156
+        },
+        {
+          "name": "test_propagate_to_equipment_no_match",
+          "kind": "fn",
+          "startLine": 382,
+          "endLine": 394,
+          "tokens": 111
+        },
+        {
+          "name": "test_propagate_to_equipment_marks_linked",
+          "kind": "fn",
+          "startLine": 395,
+          "endLine": 414,
+          "tokens": 186
+        },
+        {
+          "name": "test_propagate_to_equipment_other_module_not_affected",
+          "kind": "fn",
+          "startLine": 415,
+          "endLine": 430,
+          "tokens": 143
+        },
+        {
+          "name": "test_propagate_to_equipment_other_type_returns_zero",
+          "kind": "fn",
+          "startLine": 431,
+          "endLine": 442,
+          "tokens": 104
+        },
+        {
+          "name": "test_propagate_to_equipment_scan_attempts_3_marks_need_recalc",
+          "kind": "fn",
+          "startLine": 443,
+          "endLine": 486,
+          "tokens": 396
+        },
+        {
+          "name": "test_propagate_to_equipment_scan_attempts_below_3_no_need_recalc",
+          "kind": "fn",
+          "startLine": 487,
+          "endLine": 532,
+          "tokens": 405
+        },
+        {
+          "name": "test_load_record_piping",
+          "kind": "fn",
+          "startLine": 533,
+          "endLine": 545,
+          "tokens": 100
+        },
+        {
+          "name": "test_load_record_unknown_type",
+          "kind": "fn",
+          "startLine": 546,
+          "endLine": 554,
+          "tokens": 64
+        },
+        {
+          "name": "test_load_record_missing",
+          "kind": "fn",
+          "startLine": 555,
+          "endLine": 565,
+          "tokens": 75
+        },
+        {
+          "name": "test_mark_stale_then_propagate_returns_counts",
+          "kind": "fn",
+          "startLine": 566,
+          "endLine": 598,
+          "tokens": 317
+        },
+        {
+          "name": "test_scan_handles_state_machine_rejection",
+          "kind": "fn",
+          "startLine": 599,
+          "endLine": 619,
+          "tokens": 198
+        },
+        {
+          "name": "test_tracked_types_includes_piping_flash",
+          "kind": "fn",
+          "startLine": 620,
+          "endLine": 623,
+          "tokens": 46
+        }
+      ]
+    },
+    "pcs-backend/tests/services/equip_list/test_linkage.py": {
+      "description": "设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。",
+      "tokens": 1442,
+      "hash": "5c7281f53f29a80e",
+      "size": 5714,
+      "mtimeMs": 1797301324007.7246,
+      "updatedAt": "2026-12-15T02:22:04.064Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_make_pump",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 54,
+          "tokens": 170
+        },
+        {
+          "name": "_make_equipment",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 71,
+          "tokens": 154
+        },
+        {
+          "name": "pump_and_equipment",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 88,
+          "tokens": 133
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 99,
+          "tokens": 95
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 120,
+          "tokens": 163
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 133,
+          "tokens": 118
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 147,
+          "tokens": 127
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 160,
+          "tokens": 106
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 173,
+          "tokens": 109
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 174,
+          "endLine": 179,
+          "tokens": 53
+        }
+      ]
+    },
+    "pcs-backend/app/services/equip_list/linkage.py": {
+      "description": "设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。",
+      "tokens": 2881,
+      "hash": "494a78a519c1d6f8",
+      "size": 12593,
+      "mtimeMs": 1797301199718.6316,
+      "updatedAt": "2026-12-15T02:19:59.769Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "sync_equipment_sources",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 141,
+          "tokens": 676
+        },
+        {
+          "name": "_auto_sync_enabled",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 155,
+          "tokens": 137
+        },
+        {
+          "name": "_existing_device_keys",
+          "kind": "fn",
+          "startLine": 156,
+          "endLine": 198,
+          "tokens": 444
+        },
+        {
+          "name": "_chunks",
+          "kind": "fn",
+          "startLine": 199,
+          "endLine": 204,
+          "tokens": 60
+        },
+        {
+          "name": "_auto_create_devices",
+          "kind": "fn",
+          "startLine": 205,
+          "endLine": 272,
+          "tokens": 748
+        },
+        {
+          "name": "_source_service_for",
+          "kind": "fn",
+          "startLine": 273,
+          "endLine": 292,
+          "tokens": 174
+        }
+      ]
+    },
+    "pcs-backend/app/workers/cia_tasks.py": {
+      "description": "ARQ CIA 定时任务（Sprint 3）。",
+      "tokens": 484,
+      "hash": "451cd455af807285",
+      "size": 2018,
+      "mtimeMs": 1797297288997.8848,
+      "updatedAt": "2026-12-15T01:14:49.057Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/test_cia_tasks.py": {
+      "description": "CIA ARQ 定时任务测试（Sprint 3）。",
+      "tokens": 2184,
+      "hash": "6b41c2b77629d7ba",
+      "size": 8069,
+      "mtimeMs": 1797297296267.9197,
+      "updatedAt": "2026-12-15T01:14:56.318Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_make_pipe",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 47,
+          "tokens": 232
+        },
+        {
+          "name": "_flush_full",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 58,
+          "tokens": 60
+        },
+        {
+          "name": "test_incremental_runs_scan_and_commits",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 83,
+          "tokens": 252
+        },
+        {
+          "name": "test_incremental_skips_when_db_unavailable",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 95,
+          "tokens": 90
+        },
+        {
+          "name": "test_incremental_no_records_is_ok",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 130,
+          "tokens": 295
+        },
+        {
+          "name": "test_full_runs_scan_and_commits",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 139,
+          "tokens": 96
+        },
+        {
+          "name": "test_full_skips_when_db_unavailable",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 149,
+          "tokens": 71
+        },
+        {
+          "name": "test_full_logs_scan_count",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 188,
+          "tokens": 369
+        },
+        {
+          "name": "test_full_logs_auto_sync_created_count",
+          "kind": "fn",
+          "startLine": 189,
+          "endLine": 205,
+          "tokens": 205
+        },
+        {
+          "name": "test_full_runs_equipment_linkage",
+          "kind": "fn",
+          "startLine": 206,
+          "endLine": 222,
+          "tokens": 178
+        },
+        {
+          "name": "test_incremental_does_not_run_equipment_linkage",
+          "kind": "fn",
+          "startLine": 223,
+          "endLine": 238,
+          "tokens": 175
+        },
+        {
+          "name": "test_tasks_accept_ctx_argument",
+          "kind": "fn",
+          "startLine": 239,
+          "endLine": 248,
+          "tokens": 102
+        }
+      ]
+    },
+    "pcs-backend/tests/services/equip_list/test_auto_sync.py": {
+      "description": "自动同步接线（SPEC P9 §3.2.5「CHECKED 触发同步的总开关」· `TODO-238` Task 4）。",
+      "tokens": 1978,
+      "hash": "7ecce0976c1fb243",
+      "size": 7818,
+      "mtimeMs": 1797297236649.6157,
+      "updatedAt": "2026-12-15T01:13:56.701Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_make_pump",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 54,
+          "tokens": 171
+        },
+        {
+          "name": "_make_psychro",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 68,
+          "tokens": 107
+        },
+        {
+          "name": "_devices",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 78,
+          "tokens": 91
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 97,
+          "tokens": 169
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 109,
+          "tokens": 99
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 126,
+          "tokens": 140
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 153,
+          "tokens": 235
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 186,
+          "tokens": 284
+        },
+        {
+          "name": "auto_sync_off",
+          "kind": "fn",
+          "startLine": 187,
+          "endLine": 199,
+          "tokens": 94
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 200,
+          "endLine": 211,
+          "tokens": 84
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 212,
+          "endLine": 237,
+          "tokens": 244
+        }
+      ]
+    },
+    "pcs-backend/app/services/equip_list/sync_service.py": {
+      "description": "S1-4 EQUIP_LIST 同步服务（sync_from_source）。",
+      "tokens": 1903,
+      "hash": "43776b2118d200b1",
+      "size": 7651,
+      "mtimeMs": 1797301158701.9224,
+      "updatedAt": "2026-12-15T02:19:18.757Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_resolve_type_code_fk",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 63,
+          "tokens": 316
+        },
+        {
+          "name": "sync_from_source",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 194,
+          "tokens": 1333
         }
       ]
     }

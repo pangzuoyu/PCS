@@ -10270,6 +10270,24 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-15T00:00:00+08:00"
+    },
+    {
+      "id": "bug-2386",
+      "timestamp": "2026-12-15T00:00:00+08:00",
+      "error_message": "ADR-0025 的「CIA 扫描失败 3 次 ⇒ NEED_RECALC」在**生产清扫路径**上仍不可达：联动抛出的非预期异常被 `propagate_equipment_rows` 吞掉（记日志后 `continue`）⇒ 不写失败审计 ⇒ 连续失败计数恒为 0",
+      "file": "pcs-backend/app/services/cia_engine.py",
+      "root_cause": "`propagate_equipment_rows` 用 `except Exception: logger.exception(...); continue` 吞掉异常 ⇒ 既不写 `SCAN_FAILED` 审计行也不计数；而清扫路径（`linkage.sync_equipment_sources`）只选 `CHECKED` 的设备行 ⇒ 状态机 `(CHECKED, MARK_STALE) → STALE` 恒合法 ⇒ `has_listener` 恒为真（`cia_engine` 模块导入即注册 listener）⇒ ⇒ ⇒ **唯一能产生「扫描失败」的场合就是异常** ⇒ ⇒ ⇒ 于是异常被吞 ⇒ 升级分支永不触发。另：`await self._record_scan_outcome(...)` 无 try ⇒ 审计写失败会**带倒整轮清扫**（违反计划「一条坏数据不炸整轮」）。",
+      "fix": "✅ **已修**（2026-12-15 · 裁决实施批 C 批末自检 + 整支评审 Critical C1）⇒ ⇒ ⇒ 异常改记 `_OUTCOME_FAILED`（照常写失败审计 ⇒ 计数 +1 ⇒ 第 3 次 ⇒ `NEED_RECALC`）；`_record_scan_outcome` 逐行 try/except ⇒ 一条坏数据不炸整轮；新增用例 `test_联动抛非预期异常_算扫描失败_连续三次置NEED_RECALC`（RED→GREEN）。",
+      "fix_commit": "b8321404",
+      "tags": [
+        "cia",
+        "adr-0025",
+        "todo-238",
+        "need-recalc",
+        "audit",
+        "exception-swallowed",
+        "review-critical"
+      ]
     }
   ]
 }
