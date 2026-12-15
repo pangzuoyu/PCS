@@ -203,6 +203,35 @@ async def test_连续失败两次_不置NEED_RECALC(db_session, pump_and_equipme
     assert [a.detail_json["scan_attempts"] for a in audits] == [1, 2]
 
 
+async def test_联动抛非预期异常_算扫描失败_连续三次置NEED_RECALC(
+    db_session, pump_and_equipment, monkeypatch
+):
+    """联动过程抛**非预期异常** ⇒ 算「扫描失败」⇒ 连续 3 次 ⇒ NEED_RECALC。
+
+    ⚠️ 此前 `propagate_equipment_rows` 把异常**吞掉**（记日志后 `continue`）
+    ⇒ ⇒ ⇒ **不写失败审计** ⇒ ⇒ ⇒ 而清扫路径只选 `CHECKED` 的设备行
+    ⇒ ⇒ ⇒ 状态机不会拒绝 ⇒ ⇒ ⇒ **唯一能产生「扫描失败」的场合就是异常**
+    ⇒ ⇒ ⇒ 于是 ADR-0025「扫描失败 3 次 ⇒ NEED_RECALC」在生产上**永不触发**。
+    """
+    pump, eq = pump_and_equipment
+
+    async def _boom(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(CIAEngine, "_mark_stale", _boom)
+
+    engine = CIAEngine(db_session)
+    for _ in range(3):
+        await engine.propagate_to_equipment(
+            record_type="PumpResult", record_id=pump.pump_id
+        )
+
+    await db_session.refresh(eq)
+    assert eq.actual_data_status == ActualDataStatus.NEED_RECALC.value
+    audits = await _cia_audits(db_session, eq.equipment_id)
+    assert [a.detail_json["scan_attempts"] for a in audits] == [1, 2, 3]
+
+
 async def test_成功一次_连续计数复位(db_session, pump_and_equipment):
     """失败 1 次 → 成功 1 次 → 再失败 ⇒ 计数**复位**为 1（不是 2）。"""
     pump, eq = pump_and_equipment
