@@ -16,8 +16,13 @@ ADR-0025 的两条发布期条款：
 的 `syncTag`）⇒ ⇒ ⇒ 两处看的是**同一份事实**（设备自己的 `sign_status`
 + 来源记录的 `sign_status`）⇒ ⇒ ⇒ 前端显示「同步中」的台账，闸也会拦住。
 
-⚠️ **窗口期长度上限 = 300 秒**（ADR-0025 承诺的「≤ 5 分钟」）⇒ 声明更长即与
-ADR 冲突 ⇒ 422 ⇒ 改 ADR 才能改这个数。
+⚠️ **窗口期长度上限 = 300 秒** ⇒ 声明更长即拒（422）。
+
+⚠️ **这个数的出处**：实施计划 D3 的**人裁**
+（`docs/superpowers/plans/2026-12-15-ruling-implementation-batch4.md`）
+⇒ ⇒ ⇒ **不是** ADR-0025 的字面条款（ADR `:13` 的「最长 5 分钟」说的是
+**CIA 传播窗口的容忍度**，不是「声明窗口期的长度上限」）
+⇒ ⇒ ⇒ ADR 措辞待修订 ⇒ `TODO-310`。
 """
 
 from __future__ import annotations
@@ -39,7 +44,9 @@ from app.schemas.report_style import ReportStyle
 from app.services.equip_list.source_resolver import get_source_sign_statuses
 from app.services.report import report_service
 
-#: ADR-0025 的「≤ 5 分钟」⇒ 显式声明的窗口期**不得超过**它。
+#: 显式声明的窗口期**上限**（秒）⇒ 实施计划 D3 的**人裁**口径
+#: ⇒ ⚠️ **不是** ADR-0025 的字面条款（ADR 的「≤ 5 分钟」= CIA 传播窗口容忍度）
+#: ⇒ ⇒ ⇒ ADR 措辞待修订 ⇒ `TODO-310`。
 MAX_WINDOW_SECONDS = 300
 
 #: 错误信封里回给调用方的样本条数上限（不把整个台账塞进 409）。
@@ -205,8 +212,8 @@ async def assert_publish_allowed(
             raise PcsError(
                 code="EQUIP_LIST_PUBLISH_WINDOW_TOO_LONG",
                 message=(
-                    f"声明的窗口期 {acceptance.window_seconds} 秒超过 ADR-0025 "
-                    f"承诺的 ≤ {MAX_WINDOW_SECONDS} 秒（5 分钟）"
+                    f"声明的窗口期 {acceptance.window_seconds} 秒超过上限 "
+                    f"{MAX_WINDOW_SECONDS} 秒（5 分钟）"
                 ),
                 status=422,
                 detail=window.as_dict(),
