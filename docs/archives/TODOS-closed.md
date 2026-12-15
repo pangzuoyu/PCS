@@ -9871,3 +9871,77 @@ SPEC §3.2.1(8) 要求在 `pyproject.toml` 加 `[project.optional-dependencies] 
 
 ---
 
+## TODO-296: 前端导入向导**只显示** `committed_count` ⇒ ⇒ ⇒ `skipped_count` / `unreliable_count` **不可见** 🟢
+
+**来源**：清理计划批 2 的**最终评审**（2026-12-14 · MINOR）⇒ ⇒ ⇒ **本批已修**的
+是同一页的**错误文案**（`errorText`）⇒ ⇒ ⇒ 这一条**是另一个面**。
+
+**事实**（`pcs-frontend/src/pages/sim/ImportWizardPage.tsx`）：
+
+- `handleConfirm()` 只取 `res.committed_count` 存进 state；
+- 契约（`POST /imports/excel/commit`）返回 **3 个计数**：
+  `committed_count` / `unreliable_count` / `skipped_count`
+  （测试的 mock 里三个都有）；
+- ⇒ ⇒ ⇒ 确认步只显示「导入完成：成功落库 N 条」⇒ ⇒ ⇒
+  **被跳过的**与**标为不可靠的**那些行**用户看不到**。
+
+**为什么算缺陷**：导入是**批量**操作 ⇒ ⇒ ⇒ 「成功 10 条」旁边没有
+「跳过 3 条 / 不可靠 2 条」⇒ ⇒ ⇒ 用户以为全进去了 ⇒ ⇒ ⇒ 下一轮发现数据不对时
+**无从追起**（与 TODO-243 同族：信息不可见 ⇒ 用户被蒙在鼓里）。
+
+**修法方向**：确认步的 Alert 里**逐项显示**三个计数（`skipped_count` /
+`unreliable_count` 非 0 时**显式**点名，别只显示「无」）⇒ 纯前端、无契约变更。
+
+**归属**：独立小批（纯前端）。
+
+**证据**：`pcs-frontend/src/pages/sim/ImportWizardPage.tsx::handleConfirm`。
+
+✅ **已闭（2026-12-15 · 裁决实施批 B · Task 2 · commit `1a38286`）** ⇒
+确认步**三个计数全显示**（`committed_count` / `skipped_count` / `unreliable_count`）⇒
+**零值也显示**（不再「无」了事）⇒ 非零的**高亮** ⇒ 纯前端、无契约变更
+⇒ 守卫 `tests/pages/sim/ImportWizardPage.counts.test.tsx`。
+⚠️ **残留 MINOR**（批 B 评审）：恒显示**成功 Alert**（无论有没有失败）+ 跳过色用 gold
+（计划里写的是 grey）+ `color` prop 未验证 ⇒ 已登记进 `TODO-300`（批 B 评审延后清单）。
+
+---
+
+## TODO-298: 裁决实施批 A 的**最终评审 7 条 MINOR** 未修（措辞 / 词表消息质量 / 契约 404 体 / mock 覆盖）🟢
+
+**来源**：裁决实施批 A 的**最终评审**（2026-12-14 · MINOR · M-1 … M-7）⇒ ⇒ ⇒
+按执行规程 **MINOR 不进修复轮**（只修 Critical / Important）⇒ ⇒ ⇒ 本条即那批
+**延后登记**（⇒ 免得落在 gitignore 的报告里 ⇒ 下一个人看不见）。
+
+**逐条**（编号沿用评审）：
+
+| # | 事实 | 位置 |
+|---|---|---|
+| M-1 | 同一批改动里 404 有**两种写法**（字面量 `404` vs `status.HTTP_404_NOT_FOUND`）⇒ 纯风格，无行为差 | `app/api/v1/stream_batch.py` · `app/api/v1/equip_list.py` |
+| M-2 | 前端形状守卫抛**裸 `Error`**（不带信封）⇒ 页面渲染成 `HTTP_500：批量提交校对失败`（机器码误导，实际可能是 404 信封）| `pcs-frontend/src/api/stream.ts` |
+| M-3 | 词表扫描器的 `raise HTTPException` 分支**不处理 f-string** ⇒ `HTTP_422` 的 message 为空串（与 `PcsError` 分支质量不一致）| `app/services/meta_service.py` |
+| M-4 | `HTTP_403` 的词表 message 取「同码最长」⇒ 显示的是 `workspaces.py` 的无关文案（纯展示）| `app/services/meta_service.py` |
+| M-5 | ~~`TODOS.md` 把扫描器描述成「枚举成员 · 抛码字面量 · 兜底白名单」~~ ⇒ **本批已随 I-3 / I-4 一并更正**（那行描述的正是刚改的扫描器）| — |
+| M-6 | mock 的 404 分支**无契约校验覆盖**（OpenAPI 的 404 无 content schema ⇒ 形状无机器校验）；另 mock 的 `total` 与真后端（去重后条数）有**既有**差异 | `pcs-frontend/src/mocks/domains/streams.ts` |
+| M-7 | OpenAPI 里两个批量端点的 **404 只登记 `description`**、无 `model`/`content` ⇒ 契约生成的客户端类型拿不到 404 体 | `app/api/v1/stream_batch.py` · `app/api/v1/equip_list.py` |
+
+**修法方向**：M-1 归一写法 · M-2 把信封的 `code`/`message` 带进抛出的错误 · M-3 / M-4 让
+「同码多站点」的消息选取有确定规则 · M-6 补一条 404 分支的形状守卫用例 ·
+M-7 给 404 登记 `content` schema（⇒ **契约要滚基线**）。
+
+**归属**：独立小批（前端 + 契约）⇒ **可与 `TODO-296`（纯前端小批）合并**。
+
+**证据**：裁决实施批 A 的 SDD 台账 `.superpowers/sdd/2026-12-14-ruling-implementation-batch1/progress.md`
+（gitignore ⇒ 本条是**仓内**唯一留痕处）。
+
+✅ **已闭（2026-12-15 · 裁决实施批 B · Task 3 · commit `31b56bb` + 评审修复轮）** ⇒
+M-1 404 写法统一 · M-2 前端错误信封（`code`/`message`）带上 · M-3 词表 f-string detail ·
+M-4 同码多站点 message **确定性**（最长 → 众数 → 字典序）· M-5（随批 A 更正）·
+M-6 mock 的 404 体纳入契约校验（`tests/mocks/batch-submit-404.test.ts`）·
+M-7 契约的 404 体有 schema（⇒ 滚基线 + 重生成 `api.d.ts`）。
+⚠️ **批 B 自己的最终评审又产出 4 条 MINOR**（`http`/`ui_behavior` 仍依赖扫描顺序 ·
+`DELIVERABLE_MATRIX_NOT_FOUND` 不可达 · 契约 404 体与批次结果体**形状不一致** ·
+导入结果恒显示成功 Alert）⇒ ⇒ ⇒ 延后登记 ⇒ **`TODO-300`**。
+
+---
+
+---
+

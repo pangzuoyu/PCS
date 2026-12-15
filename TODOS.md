@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 244 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 246 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（28 条）⇒ ⇒ **已关闭**的 244 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（28 条）⇒ ⇒ **已关闭**的 246 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -52,17 +52,29 @@
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-288` | 🟡 | `spec/` 里 `source_type` 的**词表值域**与代码的 13 值长期不一致 |
 | `TODO-291` | 🟡 | 交付物 issue 面深审的 **7 条 MEDIUM + 2 条 LOW** 遗留 |
-| `TODO-296` | 🟢 | 前端导入向导**只显示** `committed_count` ⇒ ⇒ ⇒ `skipped_count` / `unreliable_count` **不可见** |
 | `TODO-297` | 🟡 | 存量 `report_files` 行的 `file_sha256` **永远补不上** ⇒ ⇒ ⇒ `verify` 对**存量文件**永久 `match=null` |
-| `TODO-298` | 🟢 | 裁决实施批 A 的**最终评审 7 条 MINOR** 未修（404 写法不统一 · 前端错误信封丢失 · 词表 message 质量 · 契约 404 体无 schema · mock 无 404 契约覆盖）|
+| `TODO-299` | 🟡 | 签署矩阵的**目的**与**具体版本**之间仍无约束（一张矩阵可签多种目的） |
+| `TODO-300` | 🟢 | 裁决实施批 B 的**最终评审 4 条 MINOR** 未修（延后登记） |
+
+
 
 > ⚠️ **2026-12-14 · 六条开条目的裁决已落一半**：裁决全文 ⇒ `docs/ce-decisions/2026-12-14-open-item-rulings.md`
 > ⇒ **裁决实施批 A（后端小批）已落地**：`TODO-295`（另存 `file_sha256` 列 · 闭）·
 > `TODO-294`（批量端点跨项目改 **404** · 闭）· `TODO-291` #8（`deliverable_type` 权威词表 · 闭）
 > · `TODO-291` #10（403/422 域码进 meta 词表 · 闭）
-> ⇒ ⇒ ⇒ **还开着**：`TODO-291` #9（矩阵闸比对 · 闸可能拦下现有用法 ⇒ 实施前**先跑存量矩阵比对**）
-> · `TODO-296`（三个计数全显示 · 纯前端小批）· `TODO-297`（存量 `report_files.file_sha256`
+> ⇒ ⇒ ⇒ **裁决实施批 B（前端 + 契约小批 · 2026-12-15）也已落地**：
+> `TODO-291` #9（矩阵闸比对 · **只比 `doc_type`** + 写入侧 409 闸 · 闭）
+> · `TODO-296`（三个计数全显示 · 闭）· `TODO-298`（批 A 评审 7 条 MINOR · 闭）
+> ⇒ ⇒ ⇒ 批末闸门 **4 条车道全 exit 0**（默认 **7713** · PG **63** · E2E **56** · 视觉 **4**）
+> ⇒ + 仓内闸门 9 条 + 契约门 G-08 全 0 ⇒ 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch2.md`
+> ⇒ ⇒ ⇒ ⚠️ **批末默认车道抓到一条**：批 B 新建的守卫文件用了 `client` ⇒ 口径闸红 + **棘轮反弹**（103 > 102）
+> ⇒ ⇒ ⇒ ⇒ **不抬棘轮**（抬 = 放松守卫）⇒ 改**迁到 `strict_client`**（真跑项目守卫）
+> ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **新写 `tests/api/v1/**` 一律用 `strict_client`**（`client` 把项目守卫 mock 成永远 True）
+> ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ `strict_client` **不补授权** ⇒ 必须显式 `grant_actor_project("<token 的 sub>", project_id)`
+> ⇒ ⇒ ⇒ **还开着**：`TODO-291` 其余 MEDIUM/LOW · `TODO-297`（存量 `report_files.file_sha256`
 > 回填 ⇒ 裁决 §1 要求的「已知缺口」**显式登记** · 2026-12-14 评审 I-5）
+> · `TODO-299`（矩阵目的 vs 具体版本无约束 · **待产品裁决**）
+> · `TODO-300`（批 B 评审 4 条 MINOR · 延后）
 > ⇒ ⇒ ⇒ 另：**C4 十八项**（`220 219 147 150 206 224 225 226 287 148 026 040 238 240 286` 等）
 > 仍**只裁决未实施** ⇒ 全文 ⇒ `docs/ce-decisions/2026-12-13-c4-decision-sheet.md`。
 
@@ -1148,7 +1160,7 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 | 6 | `app/api/v1/record_edits.py:45-49` | 端点**没声明** `responses=WORKFLOW_ERRORS` ⇒ 契约里只声明 200/422（422 = FastAPI 默认 `HTTPValidationError`）⇒ 而它实际会返 401/403/404 ⇒ 消费者按错误形状解析 ⇒ 拿不到 `code` | 加 `responses=WORKFLOW_ERRORS`（`app/api/v1/_errors.py`）· 与 `deliverables.py` 逐字同口径 |
 | 7 | `app/api/v1/deliverables.py:131-134` | `deliverable_type` 是**自由字符串** ⇒ 拼错（如 `CALC_BOOK`）⇒ **200 + 空 items** ⇒ 前端渲染成「该项目没有交付物」 | 按 `TODO-095` 的同一口径改成枚举参数（词表 = `DeliverableType`）⇒ 非法值 422 |
 | 8 | `app/models/deliverable.py:53-57` / `app/schemas/deliverable.py:33` / 代码 | `deliverable_type` 词表**三处不一致**（模型注释 `CALC_BOOK` · schema 描述 `CALCULATION_BOOK`/`DRAWING` · 代码 `CALCULATION_BOOK`/`CHANGE_NOTICE`）⇒ 前端照描述写 union ⇒ 与后端永远对不上 | 定一份**权威词表**（枚举/常量）⇒ 模型注释 · schema 描述 · 代码三处引用它 · ✅ **已修**（2026-12-14 · 裁决实施批 A · Task 1 · commit `eba7536e`）⇒ 权威词表 = `app/core/enums.py::DeliverableType`（12 值 · **代码为准** · 不含 `DRAWING`）· 模型注释与 schema 描述**改为引用/派生** · 迁移 `p10_021`（只改 DB 列注释）· 守卫 `tests/test_deliverable_type_vocabulary.py`（7 例）· SPEC 修订已登记（`docs/PCS-NOTE-SPEC-deliverable-type-vocab-2026-12-14.md`）· **行为零变化**（仍 `str` · 不加入参校验 ⇒ #7 另议） |
-| 9 | `app/services/deliverable/issue.py::_assert_matrix_bound` | 签署矩阵的 `version_purpose` / `doc_type` **从不参与判定**（只被回显）⇒ 「矩阵按版本目的选步骤」是**死词表** | ① 在闸里比对（不匹配 ⇒ 409）**或** ② 明确记录「矩阵按 (project, module) 绑定 ⇒ 目的不分链」并把两列降级为「描述」 |
+| 9 | `app/services/deliverable/issue.py::_assert_matrix_scope` | 签署矩阵的 `version_purpose` / `doc_type` **从不参与判定**（只被回显）⇒ 「矩阵按版本目的选步骤」是**死词表** | ① 在闸里比对（不匹配 ⇒ 409）**或** ② 明确记录「矩阵按 (project, module) 绑定 ⇒ 目的不分链」并把两列降级为「描述」 · ✅ **已修**（2026-12-15 · 裁决实施批 B · Task 1 + 评审修复轮）⇒ **① `doc_type` 参与判定**（`issue` 闸比对 `matrix.doc_type` vs `deliverable.deliverable_type` ⇒ 不匹配 ⇒ **409 `DELIVERABLE_MATRIX_TYPE_MISMATCH`** · 位置在**幂等探针之后、状态闸之后、版本目的闸之后** ⇒ 既有码永远先赢）⇒ **② `version_purpose` 降级为「描述」**（矩阵词表 `DESIGN`/`PUBLISHED`/`DRAFT` **≠** 交付物的 13 值版本目的词表 ⇒ 拿后者卡前者 = 拦下真实数据 ⇒ 该列**不判定** ⇒ 码 `DELIVERABLE_MATRIX_PURPOSE_INVALID` **已删**）⇒ **③ 写入侧闸**（`doc_type` 是自由文本 ⇒ 改它会让已绑定的交付物**永久签不出去** ⇒ `SignatureMatrixService.update_matrix` 写入时拒 ⇒ **409 `SIGNATURE_MATRIX_DOC_TYPE_IN_USE`**）⇒ 守卫 `tests/api/v1/test_deliverable_matrix_scope_gate.py`（10 例 · 用 `strict_client` ⇒ 真跑项目守卫）⇒ ⚠️ **残留**：矩阵的目的与**具体版本**之间仍无约束（一张矩阵可签多种目的）⇒ 见 `TODO-299` |
 | 10 | `app/api/v1/_exception_handlers.py:75-99` / `app/api/v1/config.py:111-121` | 403/422 的信封码（`HTTP_403` / `VALIDATION_ERROR`）**不在** meta 错误码词表（253 条）里 ⇒ 前端按 `/meta/error-codes` 分流时**无分支可走** | `require_roles` 抛 `PcsError(code=域码)` + 把两个码补进 meta 词表  · ✅ **已修**（2026-12-14 · 裁决实施批 A · Task 2 · commit `9ac43b07`）⇒ 域码 = `ROLE_FORBIDDEN`（403）· `VALIDATION_ERROR`（422）⇒ `require_roles` 改抛 `PcsError(code=域码)` ⇒ 两个码补进 meta 词表（**兼容**：旧码过渡期同时保留）⇒ 词表扫描器扩到**三种源码形状**（`raise PcsError(code=…)` · `raise HTTPException(status_code=…)` ⇒ 推 `HTTP_<N>` · `JSONResponse(content=ErrorResponse(code=…))`）⇒ **没有**枚举成员、**没有**兜底白名单 ⇒ 守卫 `tests/services/test_meta_error_code_vocabulary.py` · ⚠️ **2026-12-14 评审后补两条**（I-3 / I-4）：① 状态码的**属性形态**（`status.HTTP_429_TOO_MANY_REQUESTS`）也能扫到（用 `fastapi.status` 真值表解析）；② **显式登记的域码**（`_DECLARED_DOMAIN_CODES` ⇒ 批量层的 `SOURCE_RECORD_NOT_FOUND` 不在 `raise` 里 ⇒ 靠登记进表） |
 | 11 | `app/api/v1/record_edits.py:74-83` / `app/services/deliverable/query.py::list_actions` | 两个审计查询**吃不到索引**（`audit_logs` 没有 `(resource_type, resource_id)` 索引；`list_actions` 还用 `func.lower(resource_type)`）⇒ 每次**全表扫**单调增长的审计表 | 加复合索引（迁移 + ORM 同步 ⇒ ⚠️ **两库各跑一次 `alembic check`** · CLAUDE.md 漂移盲区）· `list_actions` 去掉 `lower()` 或改成大小写不敏感的存值 |
 | 12 | `app/api/v1/deliverables.py:95-118` 及其 4 个调用点 | `_authorize` 已经把行取出来并返回，调用点却**再取一次** ⇒ 纯冗余（`db.get` 命中 identity map ⇒ 不多发 SQL）⇒ 但读代码的人会以为「鉴权用的行」与「改的行」不是同一行 | 用 `_authorize` 的返回值，别再 `get_or_404` |
@@ -1162,33 +1174,6 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 **归属**：独立批次（#6 / #7 / #13 是**契约与角色的纯机械改动** ⇒ 可先做；
 #8 / #9 / #10 含**口径裁决** ⇒ 要先问「哪边对」；#11 牵**迁移** ⇒ 走 PG 车道 + 两库 `alembic check`）。
-
----
-
-## TODO-296: 前端导入向导**只显示** `committed_count` ⇒ ⇒ ⇒ `skipped_count` / `unreliable_count` **不可见** 🟢
-
-**来源**：清理计划批 2 的**最终评审**（2026-12-14 · MINOR）⇒ ⇒ ⇒ **本批已修**的
-是同一页的**错误文案**（`errorText`）⇒ ⇒ ⇒ 这一条**是另一个面**。
-
-**事实**（`pcs-frontend/src/pages/sim/ImportWizardPage.tsx`）：
-
-- `handleConfirm()` 只取 `res.committed_count` 存进 state；
-- 契约（`POST /imports/excel/commit`）返回 **3 个计数**：
-  `committed_count` / `unreliable_count` / `skipped_count`
-  （测试的 mock 里三个都有）；
-- ⇒ ⇒ ⇒ 确认步只显示「导入完成：成功落库 N 条」⇒ ⇒ ⇒
-  **被跳过的**与**标为不可靠的**那些行**用户看不到**。
-
-**为什么算缺陷**：导入是**批量**操作 ⇒ ⇒ ⇒ 「成功 10 条」旁边没有
-「跳过 3 条 / 不可靠 2 条」⇒ ⇒ ⇒ 用户以为全进去了 ⇒ ⇒ ⇒ 下一轮发现数据不对时
-**无从追起**（与 TODO-243 同族：信息不可见 ⇒ 用户被蒙在鼓里）。
-
-**修法方向**：确认步的 Alert 里**逐项显示**三个计数（`skipped_count` /
-`unreliable_count` 非 0 时**显式**点名，别只显示「无」）⇒ 纯前端、无契约变更。
-
-**归属**：独立小批（纯前端）。
-
-**证据**：`pcs-frontend/src/pages/sim/ImportWizardPage.tsx::handleConfirm`。
 
 ---
 
@@ -1223,9 +1208,37 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 ---
 
-## TODO-298: 裁决实施批 A 的**最终评审 7 条 MINOR** 未修（措辞 / 词表消息质量 / 契约 404 体 / mock 覆盖）🟢
+## TODO-299: 签署矩阵的**目的**与**具体版本**之间仍无约束（一张矩阵可签多种目的）🟡
 
-**来源**：裁决实施批 A 的**最终评审**（2026-12-14 · MINOR · M-1 … M-7）⇒ ⇒ ⇒
+**来源**：裁决实施批 B · `TODO-291` #9 的**实施残留**（批 B 台账 `Task 1: Ruling`）。
+
+**事实**：
+
+- 矩阵的 `version_purpose` 那一列**只描述、不判定**（批 B 评审 Important ① 的结论：
+  **矩阵的目的词表 ≠ 交付物的 13 值版本目的词表** —— 矩阵侧是
+  `DESIGN` / `PUBLISHED` / `DRAFT` / `ISSUED_FOR_CHANGE` 的自由词表）；
+- ⇒ ⇒ ⇒ 签发闸现在**只比** `matrix.doc_type` vs `deliverable.deliverable_type`；
+- ⇒ ⇒ ⇒ **同一张矩阵可以签出不同 `version_purpose` 的交付物**，且签发时不报错。
+
+**为什么记着**：ADR-0007 一类「按目的分流」的口径 ⇒ ⇒ ⇒ 若产品口径是
+「一张矩阵只服务一个版本目的」，当前实现**拦不住** ⇒ ⇒ ⇒ 但**也不能**现在拦
+（矩阵词表与版本目的词表**不是一套**，硬卡会拦下真实数据 —— 这正是评审 Important ①
+踩的坑）⇒ ⇒ ⇒ 需要**产品先定「矩阵的目的」到底指什么**。
+
+**修法方向**：先由人定义「矩阵的目的」的**权威词表**（或明确「矩阵不按目的分流」）
+⇒ ⇒ ⇒ 再决定是否加第二道比对（比对时**必须**放在幂等探针与状态闸之后 ⇒ 契约零变化）。
+
+**归属**：**待产品裁决** ⇒ ⇒ ⇒ 不排实施批。
+
+**证据**：`pcs-backend/app/services/deliverable/issue.py::_assert_matrix_scope`
+（只比 `doc_type`）· `pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py`
+（`test_matrix_version_purpose_is_descriptive_only`）。
+
+---
+
+## TODO-300: 裁决实施批 B 的**最终评审 4 条 MINOR** 未修（延后登记）🟢
+
+**来源**：裁决实施批 B 的**最终评审**（2026-12-15 · MINOR · #5 … #8）⇒ ⇒ ⇒
 按执行规程 **MINOR 不进修复轮**（只修 Critical / Important）⇒ ⇒ ⇒ 本条即那批
 **延后登记**（⇒ 免得落在 gitignore 的报告里 ⇒ 下一个人看不见）。
 
@@ -1233,31 +1246,26 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 | # | 事实 | 位置 |
 |---|---|---|
-| M-1 | 同一批改动里 404 有**两种写法**（字面量 `404` vs `status.HTTP_404_NOT_FOUND`）⇒ 纯风格，无行为差 | `app/api/v1/stream_batch.py` · `app/api/v1/equip_list.py` |
-| M-2 | 前端形状守卫抛**裸 `Error`**（不带信封）⇒ 页面渲染成 `HTTP_500：批量提交校对失败`（机器码误导，实际可能是 404 信封）| `pcs-frontend/src/api/stream.ts` |
-| M-3 | 词表扫描器的 `raise HTTPException` 分支**不处理 f-string** ⇒ `HTTP_422` 的 message 为空串（与 `PcsError` 分支质量不一致）| `app/services/meta_service.py` |
-| M-4 | `HTTP_403` 的词表 message 取「同码最长」⇒ 显示的是 `workspaces.py` 的无关文案（纯展示）| `app/services/meta_service.py` |
-| M-5 | ~~`TODOS.md` 把扫描器描述成「枚举成员 · 抛码字面量 · 兜底白名单」~~ ⇒ **本批已随 I-3 / I-4 一并更正**（那行描述的正是刚改的扫描器）| — |
-| M-6 | mock 的 404 分支**无契约校验覆盖**（OpenAPI 的 404 无 content schema ⇒ 形状无机器校验）；另 mock 的 `total` 与真后端（去重后条数）有**既有**差异 | `pcs-frontend/src/mocks/domains/streams.ts` |
-| M-7 | OpenAPI 里两个批量端点的 **404 只登记 `description`**、无 `model`/`content` ⇒ 契约生成的客户端类型拿不到 404 体 | `app/api/v1/stream_batch.py` · `app/api/v1/equip_list.py` |
+| #5 | 词表的 `http` / `ui_behavior` 仍取「**先扫到的**」⇒ 依赖 `glob` 顺序（**文案**已不受影响 —— 批 B 的 M-4 已把 message 改成确定性选取）| `app/services/meta_service.py` |
+| #6 | `DELIVERABLE_MATRIX_NOT_FOUND` **实际不可达**（矩阵列 NOT NULL + FK 约束）⇒ 且 409 语义偏硬 + 没有用例断言它 | `app/services/deliverable/issue.py` |
+| #7 | 契约的 404 体（`oneOf`）与守卫的**批次结果体**形状**不一致** ⇒ 需通用 `ErrorResponse` schema（⇒ 归 `TODO-096`）| `app/api/v1/stream_batch.py` · `app/api/v1/equip_list.py` |
+| #8 | 导入结果**恒显示成功 Alert**（无论有没有失败条目 · 裁决 §6「下一步做什么」未落地）· 跳过色用 gold 而非计划里的 grey · `color` prop 未验证 | `pcs-frontend/src/pages/sim/ImportWizardPage.tsx` |
 
-**修法方向**：M-1 归一写法 · M-2 把信封的 `code`/`message` 带进抛出的错误 · M-3 / M-4 让
-「同码多站点」的消息选取有确定规则 · M-6 补一条 404 分支的形状守卫用例 ·
-M-7 给 404 登记 `content` schema（⇒ **契约要滚基线**）。
+**归属**：独立小批（前端 + 契约 + 词表）⇒ ⇒ ⇒ 可与**下一批**前端小批合并。
 
-**归属**：独立小批（前端 + 契约）⇒ **可与 `TODO-296`（纯前端小批）合并**。
-
-**证据**：裁决实施批 A 的 SDD 台账 `.superpowers/sdd/2026-12-14-ruling-implementation-batch1/progress.md`
+**证据**：裁决实施批 B 的 SDD 台账 `.superpowers/sdd/2026-12-14-ruling-implementation-batch2/progress.md`
 （gitignore ⇒ 本条是**仓内**唯一留痕处）。
 
 ---
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（244 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（246 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-296` | 前端导入向导**只显示** `committed_count` ✅ 已闭（2026-12-15 · 裁决实施批 B · Task 2 · commit `1a38286`）⇒ ⇒ ⇒ 确认步**三个计数全显示**（`committed_count` / `skipped_count` / `unreliable_count`）⇒ **零值也显示**（不再「无」了事）⇒ 非零**高亮** ⇒ 纯前端、无契约变更 ⇒ 守卫 `tests/pages/sim/ImportWizardPage.counts.test.tsx` | 2026-12-15 |
+| `TODO-298` | 裁决实施批 A 的**最终评审 7 条 MINOR** 未修 ✅ 已闭（2026-12-15 · 裁决实施批 B · Task 3 · commit `31b56bb` + 评审修复轮）⇒ ⇒ ⇒ M-1 404 写法统一 · M-2 前端错误信封（`code`/`message`）带上 · M-3 词表 f-string detail · M-4 同码多站点 message **确定性**（最长 → 众数 → 字典序）· M-5（随批 A 更正）· M-6 mock 的 404 体纳入契约校验 · M-7 契约 404 体有 schema（⇒ 滚基线 + 重生成 `api.d.ts`）⇒ ⇒ ⇒ 批 B 评审**新产 4 条 MINOR** ⇒ 延后登记 ⇒ `TODO-300` | 2026-12-15 |
 | `TODO-295` | `GET /report/{id}/verify` 的 `match` **恒为 false** ✅ 已闭（2026-12-14 · 裁决实施批 A · Task 3 · commit `1d685dea`）⇒ ⇒ ⇒ **按人裁走 ①**（另存一列 `file_sha256` = 渲染后**文件字节**的 sha256）⇒ ⇒ ⇒ `content_hash` 语义**不动**（仍是 canonical 内容摘要 · 专管去重）⇒ ⇒ ⇒ 两个语义**各归其位** ⇒ 迁移 `p10_022`（`report_files` 加列）· 写入侧填值 · `verify` 端点改比 `file_sha256` ⇒ ⇒ ⇒ `match` 对真文件**能**为 true ⇒ ⇒ ⇒ 「文件被改过」与「校验坏了」**可区分** ⇒ ⇒ ⇒ 守卫含**三态**（无 `file_sha256` 的老行 ⇒ 不判失败） | 2026-12-14 |
 | `TODO-294` | 批量端点族（`POST /streams/batch-submit` 等）跨项目条目回 **207** ⇒ 与单对象端点的 **404** 口径**未归一** ✅ 已闭（2026-12-14 · 裁决实施批 A · Task 4 · 按人裁 2026-12-14 §5 改成 **404**）⇒ ⇒ ⇒ ① **批量层整体状态码**：批次里有「不存在 / 跨项目」条目 ⇒ **404**（响应体**仍是批次结果** · `succeeded`/`failed` 两张清单**不丢**）⇒ ⇒ ⇒ ② **失败项逐字同形**：跨项目条目与「真不存在」条目用**同一个码**（`SIM_STREAM_NOT_FOUND` / `SOURCE_RECORD_NOT_FOUND`）+ 同一句文案 ⇒ ⇒ ⇒ 枚举不出 id 是否存在（`bulk-sync` 此前跨项目那条写「无权同步项目 {project_id} 的设备」⇒ **直接泄漏 project_id** ⇒ 一并修掉）⇒ ⇒ ⇒ ③ **契约滚基线**（`openapi.json` + `openapi-baseline.json` + 前端 `api.d.ts` + 前端快照）⇒ ⇒ ⇒ ④ **前端跟着改**：`validateStatus: (s) => s === 207||s === 404` + 响应体形状守卫（否则 axios 默认只收 2xx ⇒ 失败清单**整份丢失**） | 2026-12-14 |
 | `TODO-239` | 设备状态词表 —— **前端已对齐**（N/E/D/M/F + 中文标签）· **后端词表校验（422）已补** ✅ 已闭（2026-12-13 · **批 2**）· ① **前端侧**（批 A2 已落地）：选项改 import `pcs-frontend/src/constants/equipmentStatus.json`（单一真相源）· 表格列显示**中文标签**（未知码回退显示原码）· seed 同源改掉（堵死「假绿」那条路）· 跨仓守卫 `test_equipment_status_vocabulary.py` 逐条比对 JSON 键 ↔ 后端枚举（包在但文件不在 ⇒ **失败**不是跳过）· ② **后端侧（本批 · TODO-239②）**：`GET /api/v1/equipment-list` 的 `equipment_status` 查询参数由**裸 `string`（`max_length=2`）** ⇒ 改成 **`EquipmentStatus` 枚举** ⇒ ⇒ ⇒ 非法值 ⇒ **422 + `VALIDATION_ERROR`**（此前是 **200 + 静默空列表** ⇒ 前端曾用的 A/B/C/D 会「筛出空列表且不报错」）· 契约产出**具名组件** `EquipmentStatus`（`enum: [N,E,D,M,F]`）⇒ ⇒ ⇒ 前端生成类型 = **5 个字面量的并集** ⇒ ⇒ ⇒ **非法码类型层传不出去**（形状与 bug-2113 同款）· ③ **前端顺势收口**：`EquipListParams.equipment_status` 改成**契约派生**的 `EquipmentStatusCode`（不再是裸 `string`）· 页面 state 改成 `EquipmentStatusCode|''` · 下拉选项由 JSON 键派生（`as` 断言 ⇒ **有跨仓守卫背书**）⇒ ⇒ ⇒ **中文标签仍留前端 JSON** ⇒ ⇒ ⇒ 契约**不承载**中文语义 · ④ **守卫**：`tests/api/v1/test_equip_list_status_vocab.py`（**5 例**：契约 enum / 契约 == 后端枚举 / 非法值 422 / 5 个合法值 200 / 过滤真生效）⇒ **RED 3 failed** ⇒ ⇒ ⇒ **GREEN 25 passed** · ⑤ ⚠️ **踩到的坑**：`to_value(None)` 返回 `"None"`（**不是** `None`）⇒ ⇒ ⇒ 不传过滤条件时按 `"None"` 过滤 ⇒ ⇒ ⇒ **空列表** ⇒ ⇒ ⇒ 3 条既有用例当场红 ⇒ ⇒ ⇒ 修法 = `to_value(x) if x is not None else None` · ⑥ **契约产物已重生成** + **A-08 契约闸 exit 0**（裸载荷 **71 = 基线**）⇒ ⇒ ⇒ ⚠️ **`openapi-baseline.json` 的滚动留到批末一次滚** · ⑦ **与 TODO-046 同族**（其它表的裸串词表未系统排查）⇒ ⇒ ⇒ **留登记**（本条不做） | 2026-12-13 |
