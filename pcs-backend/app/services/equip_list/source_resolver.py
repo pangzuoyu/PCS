@@ -4,7 +4,8 @@ Per D2 裁决 2A: SourceModule string（PUMP/VESSEL/HEAT/PSV/CV/COOL_TOWER/
 PSYCHRO/OPEN_CHANNEL）需 dispatch 到对应 ORM class（pump_results/...）
 以加载 source 记录供 sync_from_source 使用。
 
-扩展：SourceModule 增多时在 ``_MODULE_DISPATCH`` append 新条目即可。
+扩展：SourceModule 增多时在 **真相源** `app/services/equip_list/source_modules.py`
+的 ``SOURCE_MODULE_SPECS`` append 新条目即可（⚠️ 勿在此手抄第二张表）。
 """
 
 from __future__ import annotations
@@ -16,32 +17,22 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import to_value
-from app.models.calc import (
-    CoolingTowerResult,
-    CvResult,
-    HeatResult,
-    OpenChannelResult,
-    PsvResult,
-    PsychroResult,
-    PumpResult,
-    VesselResult,
+from app.services.equip_list.source_modules import (
+    SOURCE_MODULE_SPECS,
+    UnsupportedSourceModuleError,
 )
 
-
-class UnsupportedSourceModuleError(ValueError):
-    """source_module 不在 dispatcher 表内。"""
+__all__ = [
+    "UnsupportedSourceModuleError",
+    "get_source_record",
+    "get_source_sign_statuses",
+]
 
 
 # module → (ORM class, id-column name)
+# ⚠️ **派生**自真相源 `source_modules.SOURCE_MODULE_SPECS`（勿在此手抄第二张表）。
 _MODULE_DISPATCH: dict[str, tuple[type, str]] = {
-    "PUMP": (PumpResult, "pump_id"),
-    "VESSEL": (VesselResult, "vessel_id"),
-    "HEAT": (HeatResult, "heat_id"),
-    "PSV": (PsvResult, "psv_id"),
-    "CV": (CvResult, "cv_id"),
-    "COOL_TOWER": (CoolingTowerResult, "cooling_tower_id"),
-    "PSYCHRO": (PsychroResult, "psychro_id"),
-    "OPEN_CHANNEL": (OpenChannelResult, "open_channel_id"),
+    spec.module: (spec.orm_cls, spec.id_col) for spec in SOURCE_MODULE_SPECS
 }
 
 
