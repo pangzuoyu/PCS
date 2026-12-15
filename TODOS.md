@@ -548,6 +548,45 @@ TODO 台账自洽）⇒ ⇒ ⇒ **两库 `alembic check` 各 EXIT=0**（`pcs` �
 
 ---
 
+### 裁决实施批 D（`TODO-240`）· 批末闸门结论（2026-12-15）
+
+**五条车道全绿**（逐条列名 · 跑没跑 + 多少 passed）：
+
+| 车道 | 结果 |
+|---|---|
+| 默认（内存 SQLite）| **7791 passed** · 386 skipped · 8 deselected · 1 xfailed · 20:22 · **EXIT=0**（基线 7759 ⇒ **+32**）|
+| `pcs_test`（真库专属 @5433）| **103 passed** · 31.17s · **EXIT=0**（= 基线）|
+| **PG**（真 PG18 · `pcs_pgtest`）| **63 passed** · 86.34s · **EXIT=0**（= 基线）|
+| **E2E** | **56 passed** · 23.82s · **EXIT=0**（= 基线）|
+| 视觉 | **4 passed** · 8.80s · **EXIT=0**（= 基线）|
+
+⚠️ **PG 与 E2E 严格串行**（同一套 PG 库 ⇒ DDL 等锁）⇒ ⇒ ⇒ **没有任何一段并发**。
+⚠️ **第一轮默认车道的结果已作废**（7776 passed / EXIT=0）⇒ 原因：**跑测途中改了源文件**
+（窗口上限的出处措辞修正）⇒ ⇒ ⇒ 那一轮进程内存里是**旧代码**
+⇒ ⇒ ⇒ 按「**跑测途中改源 ⇒ 证据作废**」**重跑了一轮**（= 上表 7791）⇒ ⇒ ⇒ **上表才是权威值**。
+
+**仓内闸门全 EXIT=0**（docs-complete / CLAUDE.md 路径 + 语义 / SAST / 两镜像扫描
+`pcs-backend:local` + `pcs-backend:worker --system-only` / base-image-pin / alert-rules /
+迁移幂等 **0 violations / 161 migrations** / G-08 契约门 **含 `--check-baseline`** ·
+裸载荷 **71 = 基线**）⇒ ⇒ ⇒ **两库 `alembic check` 各 EXIT=0**
+（`pcs` 与 `pcs_test` 均在 `p10_022 (head)`，**独立进程**验的 ⇒ 直查库确认）
+⇒ ⇒ ⇒ 车道侧两个库（`pcs_pgtest` / `pcs_test` @5433）**直查库**也在 `p10_022`。
+
+**前端**：typecheck / lint / vitest（**150 files · 1308 tests passed**）全 EXIT=0；
+浏览器：login 200 + 仪表盘渲染 + `/equipment-list` / `/sim/streams` / `/bedd` 可达 ·
+控制台**无** antd/React/TS error（仅 React Router v7 future-flag warning · `TODO-220` 已知）·
+核心 mock 端点与 **meta 5 端点全 200 无 404**。
+
+⇒ ⇒ ⇒ **CRITICAL 0 / HIGH 0**（评审 HIGH 1 条已修）⇒ ⇒ ⇒ **可以开下一批**；
+⇒ ⇒ ⇒ 遗留 **6 条**（`TODO-308..313`）登记在本文件 ⇒ ⇒ ⇒ 延后。
+⇒ ⇒ ⇒ 报告：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch4.md`（gitignored）。
+
+⚠️ **下一批 = 配置面**（`TODO-206` 挂 config 资产 · 须定 `ProjectTemplate.status` 与
+`ConfigAsset.status` 的**单一真相源** · 深审代录闸落地 `customer_approval_config` ·
+`TODO-219` 开 autoescape ⇒ **连带删 `sast_exemptions.json` 那条豁免** ⇒ 否则 C2 红）。
+
+---
+
 ## TODO-289: **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） 🟡
 
 **证据**（2026-12-13 · 清理计划 §1.5 · D7-A 实测）：

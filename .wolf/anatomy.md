@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T10:34:11.863Z
-> Files: 2037 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T11:15:06.734Z
+> Files: 2038 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4527 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~43703 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~44348 tok)
 
 ## .claude/rules/
 
@@ -240,6 +240,7 @@
 - `qa-report-pcs-backend-2026-12-14-todos-cleanup-batch2.md` — QA 报告 · pcs-backend · TODOS 清理计划（批 1 + 批 2）· 2026-12-14 (~2391 tok)
 - `qa-report-pcs-backend-2026-12-15-ruling-batch2.md` — QA 报告 · 裁决实施批 B（2026-12-15） (~907 tok)
 - `qa-report-pcs-backend-2026-12-15-ruling-batch3.md` — QA 报告 · PCS 后端 · 裁决实施批 C（`TODO-238`） (~1726 tok)
+- `qa-report-pcs-backend-2026-12-15-ruling-batch4.md` — QA 报告 · PCS 后端 · 裁决实施批 D（`TODO-240` 发布端点 + 发布期闸） (~1729 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -508,7 +509,7 @@
 - `PCS-NOTE-SPEC-batch-endpoint-404-2026-12-14.md` — PCS-NOTE — 批量端点族「跨项目 / 不存在」条目 **整体改 404** 的 SPEC 修订登记（2026-12-14 · 裁决实施批 A） (~698 tok)
 - `PCS-NOTE-SPEC-cv-气体相态-2026-12-13.md` — PCS-NOTE — `cv/calculate` **支持气体相态**的 **SPEC 修订登记**（2026-12-13 · 清理计划 §1.4） (~818 tok)
 - `PCS-NOTE-SPEC-deliverable-type-vocab-2026-12-14.md` — PCS-NOTE — `deliverables.deliverable_type` 词表统一的 **SPEC 修订登记**（2026-12-14 · 裁决实施批 A） (~675 tok)
-- `PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md` — PCS-NOTE — 设备一览表**发布期闸**（ADR-0025）的 SPEC 修订登记（2026-12-15 · 裁决实施批 D） (~1378 tok)
+- `PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md` — PCS-NOTE — 设备一览表**发布期闸**（ADR-0025）的 SPEC 修订登记（2026-12-15 · 裁决实施批 D） (~1399 tok)
 - `PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md` — PCS-NOTE — `record_type` 词表「键 == 类名」归一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.3） (~1029 tok)
 - `PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md` — PCS-NOTE — `streams.source_type` 词表拼写统一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.1） (~758 tok)
 - `PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` — PCS-NOTE — SUP-004 §3.1/§3.2/§3.5 版本序列的 **PCS 口径**（批 I · 2026-12-07 · **批 J 修订 2026-12-08**） (~3025 tok)

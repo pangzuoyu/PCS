@@ -7193,3 +7193,9 @@
 | 18:34 | Edited pcs-backend/app/services/equip_list/publish.py | 4→4 lines | ~46 |
 | 18:34 | Edited pcs-backend/app/schemas/equip_list.py | 7→7 lines | ~52 |
 | 18:34 | Edited docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md | "EQUIP_LIST_PUBLISH_WINDOW" → "TODO-310" | ~38 |
+| 18:37 | Edited TODOS.md | 1→2 lines | ~35 |
+| 18:38 | Edited TODOS.md | expanded (+18 lines) | ~206 |
+| 18:38 | Edited docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md | 1→2 lines | ~44 |
+| 19:14 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch4.md | — | ~1844 |
+| 19:15 | Edited TODOS.md | expanded (+39 lines) | ~520 |
+| 19:15 | Edited TODOS.md | inline fix | ~18 |
