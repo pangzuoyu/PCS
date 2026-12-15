@@ -17045,7 +17045,7 @@ export interface components {
         PublishWindowAcceptanceRequest: {
             /**
              * Window Seconds
-             * @description 声明接受多长的传播窗口（秒）⇒ 上限 300 秒（ADR-0025 承诺的「≤ 5 分钟」）
+             * @description 声明接受多长的传播窗口（秒）⇒ 上限 300 秒（实施计划 D3 人裁口径 · ADR-0025 措辞待修订 · TODO-310）
              */
             window_seconds: number;
             /**
