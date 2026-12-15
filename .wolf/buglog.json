@@ -10184,6 +10184,40 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-14T11:40:00+08:00"
+    },
+    {
+      "id": "bug-2381",
+      "timestamp": "2026-12-15T11:00:00+08:00",
+      "error_message": "`scripts/slim_todos.py --write` 之后，TODOS.md 顶部「还开着的条目」表**下面**那段手写摘要（批次进展）**整段消失** ⇒ ⇒ ⇒ 脚本**不报错** · `check_todo_ledger.py` 照样 exit 0 ⇒ ⇒ ⇒ ⇒ 静默丢内容",
+      "file": "scripts/slim_todos.py::strip_generated_blocks",
+      "root_cause": "剥旧索引块的循环是「从 `## 📋 还开着的条目` **一路跳到下一个 `#` 开头的行**」⇒ ⇒ ⇒ ⇒ 表格之后、下一个标题之前的**手写段落**落在跳过的范围内 ⇒ ⇒ ⇒ ⇒ 被当成「旧索引」一起删掉。⚠️ 之所以一直没被发现：那段摘要是 2026-12-14（批 A）之后才加的 ⇒ ⇒ ⇒ 而批 A 之后**没再跑过** slim_todos ⇒ ⇒ ⇒ ⇒ 本次（批 B 收尾）第一次跑就踩中。",
+      "fix": "✅ **已修**（2026-12-15 · 裁决实施批 B 收尾）⇒ ⇒ ⇒ 剥的范围**只限工具生成的那几行**：空行 · 表格行（`|` 开头）· 工具自己的说明行（`_GENERATED_INDEX_NOTE_PREFIX`）⇒ ⇒ ⇒ 碰到**其它**内容即停 ⇒ ⇒ ⇒ 手写段落保留。\n\n**代价**：剥的范围依赖那行说明的**前缀** ⇒ ⇒ ⇒ 若将来改它的措辞 ⇒ ⇒ ⇒ 旧说明行会留在文件里（幂等性退化）⇒ ⇒ ⇒ 届时改那个常量。\n\n**守卫**：`pcs-backend/tests/scripts/test_slim_todos.py`（4 例 · 先红后绿）。",
+      "fix_commit": "726ee847",
+      "tags": [
+        "scripts",
+        "todos-ledger",
+        "data-loss",
+        "silent"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-15T11:00:00+08:00"
+    },
+    {
+      "id": "bug-2382",
+      "timestamp": "2026-12-15T11:00:00+08:00",
+      "error_message": "批末默认车道 2 failed：① 「以下文件用了 `client` fixture 却没写明理由」（`test_deliverable_matrix_scope_gate.py`）② 「用 `client` 的文件数 103 > 棘轮上限 102」",
+      "file": "pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py",
+      "root_cause": "批 B Task 1 新建的守卫文件用了 `client` fixture ⇒ ⇒ ⇒ 它**既**没带 `# client-ok:` 理由（口径闸）⇒ ⇒ ⇒ **又**让「用 `client` 的文件数」从 102 涨到 103（棘轮只许降）⇒ ⇒ ⇒ ⇒ 两条守卫同时红。**根因是新增文件时没读 `tests/api/v1/test_client_fixture_usage_guard.py` 的口径** ⇒ ⇒ ⇒ ⇒ 而这两条只在**默认车道**跑到 ⇒ ⇒ ⇒ ⇒ 前端测试与定向 pytest 都发现不了。",
+      "fix": "✅ **已修**（2026-12-15 · 裁决实施批 B 收尾）⇒ ⇒ ⇒ **不抬棘轮**（把 `CLIENT_FILE_BASELINE` 抬到 103 = 放松守卫）⇒ ⇒ ⇒ 改**迁到 `strict_client`**（真跑项目守卫 · 不 mock）⇒ 并让 `auth` 夹具显式 `grant_actor_project(\"test-user\", project_id)`（`strict_client` **不补**授权 ⇒ 没授权就是 404）⇒ ⇒ ⇒ 用量回到 102 ⇒ 两条守卫同时绿（RED：默认车道 2 failed → GREEN：17 passed → 默认车道复跑 7713 passed / exit 0）。",
+      "fix_commit": "6b09c9fb",
+      "tags": [
+        "tests",
+        "todo-141",
+        "fixture",
+        "ratchet"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-15T11:00:00+08:00"
     }
   ]
 }
