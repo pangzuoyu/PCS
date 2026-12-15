@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T10:34:11.863Z",
-    "fileCount": 2037,
+    "lastScanned": "2026-12-15T11:15:06.734Z",
+    "fileCount": 2038,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "cdd34c5c319472ec6663f3949c9f5b3334b2186d56fcb5c24e1dbdfe969d39f3",
-    "storeUpdatedAt": "2026-12-15T10:34:11.881Z",
-    "rootHash": "b7a3e5fc62abfe1e"
+    "renderedHash": "352b71a514bbab2ecdbb4cf9ae33aa7851502efe638caac707a148b10d68e229",
+    "storeUpdatedAt": "2026-12-15T11:15:06.748Z",
+    "rootHash": "798bb5d9e1b18380"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12354,11 +12354,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 43703,
-      "hash": "b39a183e4760527c",
-      "size": 282320,
-      "mtimeMs": 1797330793308.3745,
-      "updatedAt": "2026-12-15T10:33:13.370Z",
+      "tokens": 44348,
+      "hash": "36710e9fa214d13b",
+      "size": 286336,
+      "mtimeMs": 1797333306676.629,
+      "updatedAt": "2026-12-15T11:15:06.734Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -76621,11 +76621,11 @@
     },
     "docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md": {
       "description": "PCS-NOTE — 设备一览表**发布期闸**（ADR-0025）的 SPEC 修订登记（2026-12-15 · 裁决实施批 D）",
-      "tokens": 1378,
-      "hash": "feddd7a44a895050",
-      "size": 8986,
-      "mtimeMs": 1797330851808.605,
-      "updatedAt": "2026-12-15T10:34:11.863Z",
+      "tokens": 1399,
+      "hash": "8f8046fc4dfef59a",
+      "size": 9156,
+      "mtimeMs": 1797331098734.4521,
+      "updatedAt": "2026-12-15T10:38:18.789Z",
       "source": "hook"
     },
     ".superpowers/sdd/2026-12-15-ruling-implementation-batch4/progress.md": {
@@ -76653,6 +76653,15 @@
       "size": 6401,
       "mtimeMs": 1797330283087.1316,
       "updatedAt": "2026-12-15T10:24:43.146Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch4.md": {
+      "description": "QA 报告 · PCS 后端 · 裁决实施批 D（`TODO-240` 发布端点 + 发布期闸）",
+      "tokens": 1729,
+      "hash": "7e5b2d47bd68d211",
+      "size": 10099,
+      "mtimeMs": 1797333281231.203,
+      "updatedAt": "2026-12-15T11:14:41.286Z",
       "source": "hook"
     }
   }
