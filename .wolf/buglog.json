@@ -10218,6 +10218,58 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-15T11:00:00+08:00"
+    },
+    {
+      "id": "bug-2383",
+      "timestamp": "2026-12-15T00:00:00+08:00",
+      "error_message": "HEAT 设备同步恒抛 `AttributeError: type object 'HeatResult' has no attribute 'heat_id'`",
+      "file": "pcs-backend/app/services/equip_list/source_resolver.py",
+      "root_cause": "来源模块 dispatcher 表把 `HEAT` 的主键列写成 `heat_id` —— 但 `HeatResult` 的主键是 `heat_exchanger_id`（`heat_id` 只是 `app/api/v1/heat.py` 的**路径参数名**，不是列）⇒ ⇒ ⇒ `get_source_record(\"HEAT\", …)` 抛 AttributeError ⇒ ⇒ ⇒ **HEAT 设备同步一直是坏的**（且这条表被手抄成两份 ⇒ 漂移无闸）。",
+      "fix": "✅ **已修**（2026-12-15 · 裁决实施批 C Task 1）⇒ ⇒ ⇒ 新建**唯一真相源** `app/services/equip_list/source_modules.py`（`SourceModuleSpec(module, orm_cls, id_col, auto_sync, source_service)`）⇒ `source_resolver._MODULE_DISPATCH` 改为**派生** ⇒ ⇒ ⇒ `HEAT.id_col` 修正为 `heat_exchanger_id` ⇒ 并加守卫测试（每个 `id_col` 必须真在 ORM 类上 ⇒ 写错就红）。",
+      "fix_commit": "5faa7a6e",
+      "tags": [
+        "equip_list",
+        "source_resolver",
+        "heat",
+        "todo-238"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-15T00:00:00+08:00"
+    },
+    {
+      "id": "bug-2384",
+      "timestamp": "2026-12-15T00:00:00+08:00",
+      "error_message": "ADR-0025「设备联动最终一致性窗口 ≤ 5 分钟」是**空的**：来源记录状态变了，设备行永远不知道（`propagate_to_equipment` 恒返回 0）",
+      "file": "pcs-backend/app/services/cia_engine.py",
+      "root_cause": "`propagate_to_equipment` 只 dispatch `PipingResult` ⇒ ⇒ ⇒ 而 `equipment_list.source_module` 的取值只可能是 PUMP/VESSEL/HEAT/PSV/CV/COOL_TOWER/PSYCHRO/OPEN_CHANNEL ⇒ ⇒ ⇒ **恒无匹配** ⇒ 恒返回 0；且两个 cron（`scan_stale_incremental` / `scan_stale_full`）**只调 `scan_stale`** ⇒ ⇒ ⇒ 压根没人调传播 ⇒ ⇒ ⇒ 那个 ≤5 分钟窗口没有内容。",
+      "fix": "✅ **已修**（2026-12-15 · 裁决实施批 C Task 2/3）⇒ ⇒ ⇒ 传播改按**记录类名**反查真相源（`find_spec_by_record_type`）⇒ 覆盖 8 个来源模块 ⇒ 新增 `app/services/equip_list/linkage.py::sync_equipment_sources`（来源 STALE/CHANGED ⇒ 设备 CHECKED ⇒ 标 STALE）⇒ ⇒ ⇒ 并挂在 **5 分钟兜底 cron**（`scan_stale_full`）上 ⇒ ⇒ ⇒ 窗口 ≤ 5 分钟**有内容**了。",
+      "fix_commit": "d65cc7cf",
+      "tags": [
+        "cia",
+        "adr-0025",
+        "todo-238",
+        "equipment-linkage"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-15T00:00:00+08:00"
+    },
+    {
+      "id": "bug-2385",
+      "timestamp": "2026-12-15T00:00:00+08:00",
+      "error_message": "ADR-0025 的「CIA 扫描失败 3 次 ⇒ `equipment_list.actual_data_status=NEED_RECALC` + 告警」**永不触发**（`scan_attempts` 零调用方）",
+      "file": "pcs-backend/app/services/cia_engine.py",
+      "root_cause": "`CIAEngine.propagate_to_equipment` 有一个 `scan_attempts` 入参，但**没有任何调用方**传它 ⇒ ⇒ ⇒ 计数从未被写进任何地方 ⇒ ⇒ ⇒ 「连续失败 3 次」这个条件**永远不成立** ⇒ ⇒ ⇒ 设备数据需要重算时**没有告警**（用户只能自己发现设备数据过期）。",
+      "fix": "✅ **已修**（2026-12-15 · 裁决实施批 C Task 2）⇒ ⇒ ⇒ **零 Schema 变更**：连续失败计数持久化在 `audit_logs`（`action=CIA_NOTIFIED` · `reason=SCAN_FAILED` · 每行携带单调 `seq`）⇒ ⇒ ⇒ 计数**与行序无关**地算出来（`max(seq)` 后按 seq 比较）⇒ ⇒ ⇒ 第 3 次失败 ⇒ 置 `NEED_RECALC` + 写告警审计行；成功一次 ⇒ 复位计数（并写一行 `reason=PROPAGATED`）；稳态**零审计行**。",
+      "fix_commit": "034d5d8c",
+      "tags": [
+        "cia",
+        "adr-0025",
+        "todo-238",
+        "need-recalc",
+        "audit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-15T00:00:00+08:00"
     }
   ]
 }

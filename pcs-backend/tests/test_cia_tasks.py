@@ -176,7 +176,7 @@ async def test_full_logs_scan_count():
             ):
                 with patch(
                     "app.workers.cia_tasks.sync_equipment_sources",
-                    return_value={"marked": 0, "sources": 0},
+                    return_value={"marked": 0, "sources": 0, "created": 0},
                 ):
                     with patch.object(cia_tasks.logger, "info") as mock_info:
                         await cia_tasks.scan_stale_full(ctx={})
@@ -184,6 +184,23 @@ async def test_full_logs_scan_count():
                             "3" in str(call_args)
                             for call_args in mock_info.call_args_list
                         )
+
+
+async def test_full_logs_auto_sync_created_count(db_session):
+    """full 任务日志要报「自动同步新建」台数（`linkage["created"]`）。"""
+    from app.workers import cia_tasks
+
+    with patch("app.workers.cia_tasks.get_async_session_factory") as factory:
+        factory.return_value = lambda: db_session  # type: ignore
+        with patch(
+            "app.workers.cia_tasks.sync_equipment_sources",
+            return_value={"marked": 0, "sources": 0, "created": 2},
+        ):
+            with patch.object(cia_tasks.logger, "info") as mock_info:
+                await cia_tasks.scan_stale_full(ctx={})
+                assert any(
+                    "2" in str(call_args) for call_args in mock_info.call_args_list
+                )
 
 
 async def test_full_runs_equipment_linkage(db_session):
@@ -197,7 +214,7 @@ async def test_full_runs_equipment_linkage(db_session):
         factory.return_value = lambda: db_session  # type: ignore
         with patch(
             "app.workers.cia_tasks.sync_equipment_sources",
-            return_value={"marked": 0, "sources": 0},
+            return_value={"marked": 0, "sources": 0, "created": 0},
         ) as mock_linkage:
             await scan_stale_full(ctx={})
             assert mock_linkage.called
@@ -211,7 +228,7 @@ async def test_incremental_does_not_run_equipment_linkage(db_session):
         factory.return_value = lambda: db_session  # type: ignore
         with patch(
             "app.workers.cia_tasks.sync_equipment_sources",
-            return_value={"marked": 0, "sources": 0},
+            return_value={"marked": 0, "sources": 0, "created": 0},
         ) as mock_linkage:
             await scan_stale_incremental(ctx={})
             assert not mock_linkage.called

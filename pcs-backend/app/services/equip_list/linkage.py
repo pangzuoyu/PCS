@@ -18,6 +18,17 @@ ADR-0025 承诺「**设备联动最终一致性窗口 ≤ 5 分钟**」⇒ ⇒ �
 | `OBSOLETE` | **不动** | FSM 里 `OBSOLETE` 是**终态** ⇒ 自动置位**不可逆** ⇒ 登记 TODO |
 | `CHECKED` | **不动** | 联动**不自动恢复** ⇒ ADR-0025「按**正常状态机路径**自然回到」 |
 
+## 规则（SPEC P7 §4.3「自动同步」+ SPEC P9 §3.2.5 总开关）
+
+一轮清扫里**顺带**做「自动同步」：来源 `CHECKED` + 模块 `auto_sync=True`
++ 设备行**缺失** ⇒ 自动创建设备行。
+
+⚠️ **只创建、不覆盖** —— `sync_from_source` 的更新路径会把人工处置过的 `STALE`
+设备拉回 `CHECKED` ⇒ ⇒ ⇒ 绕过人工 STALE 处置 ⇒ ⇒ ⇒ 已有设备行一律跳过。
+
+⚠️ **总开关只闸「创建」**：SPEC P7 §4.3 把「自动同步」与「状态联动」列成**两行**
+⇒ ⇒ ⇒ `equip_list.auto_sync_enabled` 关掉时**不自动创建**，但**状态联动照跑**。
+
 ## 查询纪律
 
 - 设备行 **一条** SQL 取回（限 `source_module` ∈ 真相源的 8 个模块）。
@@ -42,8 +53,13 @@ from app.services.equip_list.source_modules import (
     get_source_spec,
 )
 from app.services.equip_list.source_resolver import get_source_sign_statuses
+from app.services.equip_list.sync_service import sync_from_source
+from app.services.system_setting_service import get_setting_value
 
 logger = logging.getLogger(__name__)
+
+#: SPEC P9 §3.2.5「是否允许自动同步设备表」的系统参数键（CHECKED 触发同步的总开关）
+AUTO_SYNC_SETTING_KEY = "equip_list.auto_sync_enabled"
 
 #: 来源落在这些状态 ⇒ 设备该被联动（来源的数据已不是当前态）
 SOURCE_STALE_STATES = frozenset(
@@ -57,8 +73,15 @@ DEVICE_LINKABLE_STATES = frozenset({RecordSignStatus9.CHECKED.value})
 async def sync_equipment_sources(session: AsyncSession) -> dict[str, int]:
     """一轮「来源 ↔ 设备」状态对齐清扫（ADR-0025 的 ≤5 分钟窗口本体）。
 
+    一轮里做**两件事**（SPEC P7 §4.3「设备同步触发规则」把两者列成**两行**）：
+
+    1. **状态联动**：来源 STALE/CHANGED ⇒ 设备 CHECKED ⇒ 标 STALE。
+    2. **自动同步**：来源 CHECKED + 模块 `auto_sync=True` + 设备行**缺失**
+       ⇒ 自动创建设备行（受 `equip_list.auto_sync_enabled` 总开关闸）。
+
     Returns:
-        ``{"marked": 被标 STALE 的设备数, "sources": 触发联动的来源数}``。
+        ``{"marked": 被标 STALE 的设备数, "sources": 触发联动的来源数,
+        "created": 自动创建的设备数}``。
     """
     engine = CIAEngine(session)
     modules = [spec.module for spec in SOURCE_MODULE_SPECS]
@@ -75,37 +98,159 @@ async def sync_equipment_sources(session: AsyncSession) -> dict[str, int]:
         .scalars()
         .all()
     )
-    if not rows:
-        return {"marked": 0, "sources": 0}
-
-    pairs = {(row.source_module, row.source_record_id) for row in rows}
-    statuses = await get_source_sign_statuses(session, pairs)
-
-    by_source: dict[tuple[str, uuid.UUID], list[EquipmentList]] = defaultdict(list)
-    for row in rows:
-        by_source[(row.source_module, row.source_record_id)].append(row)
 
     marked = 0
     sources = 0
-    for key, device_rows in by_source.items():
-        module, source_id = key
-        status = statuses.get(key)
-        if status not in SOURCE_STALE_STATES:
-            continue
-        sources += 1
-        spec = get_source_spec(module)
-        marked += await engine.propagate_equipment_rows(
-            rows=device_rows,
-            spec=spec,
-            record_type=spec.orm_cls.__name__,
-            record_id=source_id,
+    if rows:
+        pairs = {(row.source_module, row.source_record_id) for row in rows}
+        statuses = await get_source_sign_statuses(session, pairs)
+
+        by_source: dict[tuple[str, uuid.UUID], list[EquipmentList]] = defaultdict(list)
+        for row in rows:
+            by_source[(row.source_module, row.source_record_id)].append(row)
+
+        for key, device_rows in by_source.items():
+            module, source_id = key
+            status = statuses.get(key)
+            if status not in SOURCE_STALE_STATES:
+                continue
+            sources += 1
+            spec = get_source_spec(module)
+            marked += await engine.propagate_equipment_rows(
+                rows=device_rows,
+                spec=spec,
+                record_type=spec.orm_cls.__name__,
+                record_id=source_id,
+            )
+        if marked:
+            logger.info(
+                "设备联动清扫：%d 台设备被标 STALE（%d 个来源）", marked, sources
+            )
+
+    created = await _auto_create_devices(session)
+    return {"marked": marked, "sources": sources, "created": created}
+
+
+async def _auto_sync_enabled(session: AsyncSession) -> bool:
+    """读 SPEC P9 §3.2.5 的「CHECKED 触发同步总开关」。
+
+    ⚠️ 值是 JSONB ⇒ 可能是 **bool**、**字符串**（"false"/"true"）、数字
+    ⇒ ⇒ ⇒ 这里容错收窄成 bool；**键不存在 ⇒ True**（SPEC 默认「启用」）。
+    """
+    raw = await get_setting_value(session, AUTO_SYNC_SETTING_KEY, default=True)
+    if isinstance(raw, bool):
+        return raw
+    if isinstance(raw, str):
+        return raw.strip().lower() not in {"false", "0", "off", "no", ""}
+    return bool(raw)
+
+
+async def _existing_device_keys(
+    session: AsyncSession,
+    *,
+    module: str,
+    source_ids: set[uuid.UUID],
+    tag_pairs: set[tuple[uuid.UUID, str]],
+) -> tuple[set[uuid.UUID], set[tuple[uuid.UUID, str]]]:
+    """批量取「已存在的设备键」（**每模块 2 组查询** ⇒ 不许 N+1）。
+
+    ⚠️ **两种键都要查**：`sync_from_source` 的 upsert 键是 `(project_id, tag_number)`
+    ⇒ ⇒ ⇒ 只按 `(source_module, source_record_id)` 判「缺失」会漏掉「人工建过
+    同位号设备」的情形 ⇒ ⇒ ⇒ 那一次同步会把人工设备行的来源**改写掉**
+    ⇒ ⇒ ⇒ **绕过人工处置** ⇒ ⇒ ⇒ 必须两种键都查。
+
+    Returns:
+        ``(按 source_record_id 命中的 id 集合, 按 (project_id, tag_number) 命中的键集合)``。
+    """
+    hit_source_ids: set[uuid.UUID] = set()
+    for chunk in _chunks(source_ids):
+        stmt = select(EquipmentList.source_record_id).where(
+            EquipmentList.source_module == module,
+            EquipmentList.source_record_id.in_(chunk),
         )
-    if marked:
-        logger.info("设备联动清扫：%d 台设备被标 STALE（%d 个来源）", marked, sources)
-    return {"marked": marked, "sources": sources}
+        hit_source_ids.update(
+            row[0] for row in (await session.execute(stmt)).all() if row[0] is not None
+        )
+
+    hit_tag_pairs: set[tuple[uuid.UUID, str]] = set()
+    for chunk in _chunks(tag_pairs):
+        project_ids = {p for p, _ in chunk}
+        tag_numbers = {t for _, t in chunk}
+        stmt = select(EquipmentList.project_id, EquipmentList.tag_number).where(
+            EquipmentList.project_id.in_(project_ids),
+            EquipmentList.tag_number.in_(tag_numbers),
+        )
+        hit_tag_pairs.update(
+            (row[0], row[1])
+            for row in (await session.execute(stmt)).all()
+            if row[1] is not None
+        )
+    return hit_source_ids, hit_tag_pairs
+
+
+def _chunks(values: set, size: int = 500) -> list[list]:
+    """把集合切成 ≤ `size` 的批（`IN (…)` 的参数个数有上限 ⇒ 别一次塞爆）。"""
+    items = list(values)
+    return [items[i : i + size] for i in range(0, len(items), size)]
+
+
+async def _auto_create_devices(session: AsyncSession) -> int:
+    """自动同步：来源 CHECKED ⇒ 设备行缺失 ⇒ **创建**（**只创建、不覆盖**）。
+
+    - 模块闸：`SourceModuleSpec.auto_sync`（C-16 甘醇脱水塔 / 明渠 ⇒ 不进）。
+    - 总开关闸：`equip_list.auto_sync_enabled`（**只闸创建**，不闸状态联动）。
+    - 一条坏数据**不炸整轮** ⇒ 逐行 `try/except` + 记日志继续。
+    """
+    if not await _auto_sync_enabled(session):
+        return 0
+
+    created = 0
+    for spec in SOURCE_MODULE_SPECS:
+        if not spec.auto_sync:
+            continue
+        id_col = getattr(spec.orm_cls, spec.id_col)
+        try:
+            stmt = select(
+                id_col, spec.orm_cls.project_id, spec.orm_cls.tag_number
+            ).where(spec.orm_cls.sign_status == "CHECKED")
+            source_rows = (await session.execute(stmt)).all()
+        except Exception:  # pragma: no cover - 读取失败不应炸整轮
+            logger.exception("自动同步：读取来源 %s 失败", spec.module)
+            continue
+
+        # 无位号 ⇒ `sync_from_source` 建不出设备行（位号是 upsert 键）⇒ 跳过
+        candidates = [(sid, pid, tag) for sid, pid, tag in source_rows if tag]
+        if not candidates:
+            continue
+        hit_ids, hit_tags = await _existing_device_keys(
+            session,
+            module=spec.module,
+            source_ids={c[0] for c in candidates},
+            tag_pairs={(c[1], c[2]) for c in candidates},
+        )
+
+        for source_id, project_id, tag_number in candidates:
+            if source_id in hit_ids or (project_id, tag_number) in hit_tags:
+                continue
+            try:
+                await sync_from_source(
+                    source_module=spec.module,
+                    source_service=spec.source_service,
+                    source_record_id=source_id,
+                    db=session,
+                )
+                created += 1
+            except Exception:  # pragma: no cover - 一条坏数据不炸整轮
+                logger.exception(
+                    "自动同步：创建设备行失败 %s/%s", spec.module, source_id
+                )
+    if created:
+        logger.info("自动同步：创建 %d 台设备行", created)
+    return created
 
 
 __all__ = [
+    "AUTO_SYNC_SETTING_KEY",
     "DEVICE_LINKABLE_STATES",
     "SOURCE_STALE_STATES",
     "sync_equipment_sources",

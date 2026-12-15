@@ -58,26 +58,45 @@ class SourceModuleSpec:
         orm_cls: 来源记录的 ORM 类。
         id_col: 该类上**真实存在**的主键列名（源记录 id 落库用的那一列）。
         auto_sync: 该模块是否参与「CHECKED 触发自动同步进设备表」。
+        source_service: 写进 ``equipment_list.source_service`` 的服务名
+            （如 ``"pump_service"``；命名与 ``app/services/<模块>/`` 包名一致）。
     """
 
     module: str
     orm_cls: type
     id_col: str
     auto_sync: bool
+    source_service: str
 
 
 #: 全部 8 个来源模块（唯一真相源）。
 SOURCE_MODULE_SPECS: tuple[SourceModuleSpec, ...] = (
-    SourceModuleSpec("PUMP", PumpResult, "pump_id", True),
-    SourceModuleSpec("VESSEL", VesselResult, "vessel_id", True),
-    SourceModuleSpec("HEAT", HeatResult, "heat_exchanger_id", True),
-    SourceModuleSpec("PSV", PsvResult, "psv_id", True),
-    SourceModuleSpec("CV", CvResult, "cv_id", True),
-    SourceModuleSpec("COOL_TOWER", CoolingTowerResult, "cooling_tower_id", True),
+    SourceModuleSpec("PUMP", PumpResult, "pump_id", True, "pump_service"),
+    SourceModuleSpec("VESSEL", VesselResult, "vessel_id", True, "vessel_service"),
+    SourceModuleSpec(
+        "HEAT", HeatResult, "heat_exchanger_id", True, "heat_service"
+    ),
+    SourceModuleSpec("PSV", PsvResult, "psv_id", True, "psv_service"),
+    SourceModuleSpec("CV", CvResult, "cv_id", True, "cv_service"),
+    SourceModuleSpec(
+        "COOL_TOWER",
+        CoolingTowerResult,
+        "cooling_tower_id",
+        True,
+        "cool_tower_service",
+    ),
     # C-16 甘醇脱水塔：默认**不**自动进设备表。
-    SourceModuleSpec("PSYCHRO", PsychroResult, "psychro_id", False),
+    SourceModuleSpec(
+        "PSYCHRO", PsychroResult, "psychro_id", False, "psychro_service"
+    ),
     # 不在 SPEC P7 §4.1 数据流内 ⇒ 不自动同步。
-    SourceModuleSpec("OPEN_CHANNEL", OpenChannelResult, "open_channel_id", False),
+    SourceModuleSpec(
+        "OPEN_CHANNEL",
+        OpenChannelResult,
+        "open_channel_id",
+        False,
+        "open_channel_service",
+    ),
 )
 
 _BY_MODULE: dict[str, SourceModuleSpec] = {s.module: s for s in SOURCE_MODULE_SPECS}
