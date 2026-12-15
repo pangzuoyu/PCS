@@ -46,6 +46,7 @@
 | **④ 批末车道抓到** | 批 B 新建的守卫文件用了 `client` fixture ⇒ ① 口径闸红 ② **棘轮反弹**（103 > 102）⇒ ⇒ ⇒ **不抬棘轮**（抬 = 放松守卫）⇒ 改**迁到 `strict_client`**（真跑项目守卫）+ `auth` 夹具显式 `grant_actor_project("test-user", …)`（RED：默认车道 2 failed → GREEN：17）|
 | **⑤ 批末闸门** | 车道 **4 条全 exit 0**（见 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch2.md`）⇒ **闸门 9 条 + 契约门 G-08 全 0** ⇒ 前端 typecheck/lint 0 · vitest **150 文件 / 1308** · 浏览器 55 路由可达 |
 | **⑥ 台账/留痕** | `TODOS.md` **还开 28 / 已闭 246**（`check_todo_ledger.py` exit 0 · `slim_todos.py` 归档 2 条）⇒ 新登记 **`TODO-299`**（矩阵目的 vs 具体版本 · 待产品裁决）· **`TODO-300`**（批 B 评审 4 条 MINOR）⇒ 实施台账逐字复制进 **`docs/ce-decisions/2026-12-14-ruling-batch2-implementation-ledger.md`**（`.superpowers/` 是 gitignore ⇒ 删工作区即丢记录）|
+| **⑦ 收尾** | 批末默认车道**最终复跑** **7717 passed / exit 0**（含新增 `test_slim_todos.py` 4 例）⇒ 缺陷补记 **bug-2381**（`slim_todos.py` 静默吞手写段落 · `726ee847`）· **bug-2382**（批 B 守卫文件误用 `client` ⇒ `6b09c9fb`）⇒ 本批 SDD 工作区**已删**（记录在仓内台账）|
 
 ---
 
