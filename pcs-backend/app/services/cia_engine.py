@@ -349,19 +349,31 @@ class CIAEngine:
                     record_id=record_id,
                 )
             except Exception:
+                # ⚠️ **异常 = 扫描失败**（ADR-0025「CIA 扫描失败 3 次 ⇒ NEED_RECALC」）
+                # ⇒ ⇒ ⇒ 此前这里 `continue` 把异常**吞掉**（不写失败审计）
+                # ⇒ ⇒ ⇒ 而清扫路径只选 `CHECKED` 的设备行 ⇒ 状态机不会拒绝
+                # ⇒ ⇒ ⇒ **唯一能产生「失败」的场合就是异常**
+                # ⇒ ⇒ ⇒ 于是那条升级路径在生产上**永不触发**。
                 logger.exception(
                     "CIA 设备传播异常 equipment_id=%s", getattr(eq, "equipment_id", None)
                 )
-                continue
+                outcome = _OUTCOME_FAILED
             if outcome == _OUTCOME_MARKED:
                 marked += 1
-            await self._record_scan_outcome(
-                eq=eq,
-                outcome=outcome,
-                record_type=record_type,
-                record_id=record_id,
-                audit=audit,
-            )
+            try:
+                await self._record_scan_outcome(
+                    eq=eq,
+                    outcome=outcome,
+                    record_type=record_type,
+                    record_id=record_id,
+                    audit=audit,
+                )
+            except Exception:
+                # 一条坏数据**不炸整轮**（写审计失败也不能带倒整轮清扫）
+                logger.exception(
+                    "CIA 设备传播审计写入失败 equipment_id=%s",
+                    getattr(eq, "equipment_id", None),
+                )
         await self.session.flush()
         return marked
 
