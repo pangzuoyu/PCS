@@ -7137,3 +7137,4 @@
 | 10:20 | Edited pcs-backend/app/services/cia_engine.py | expanded (+16 lines) | ~251 |
 | 10:21 | Edited pcs-backend/tests/services/test_cia_equipment_propagation.py | modified _cia_audits() | ~170 |
 | 10:22 | Edited pcs-backend/tests/services/equip_list/test_linkage.py | 4→3 lines | ~28 |
+| 11:10 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch3.md | — | ~1841 |

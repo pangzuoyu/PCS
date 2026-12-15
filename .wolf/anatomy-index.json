@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T02:22:04.064Z",
-    "fileCount": 2028,
+    "lastScanned": "2026-12-15T03:10:50.925Z",
+    "fileCount": 2029,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "65500f2709e57d0c477d86d77b820ed075e47e521c979bd2482ecc3f3971559f",
-    "storeUpdatedAt": "2026-12-15T02:22:04.079Z",
-    "rootHash": "2c4fe100867c9cd8"
+    "renderedHash": "03867067277d2e061a13fd9d204d8793804d9151396a921ebf41d6e363a82b46",
+    "storeUpdatedAt": "2026-12-15T03:10:50.945Z",
+    "rootHash": "3f0d6f061c15f7fd"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -76245,6 +76245,15 @@
           "tokens": 1333
         }
       ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch3.md": {
+      "description": "QA 报告 · PCS 后端 · 裁决实施批 C（`TODO-238`）",
+      "tokens": 1726,
+      "hash": "cc690198e5a504f3",
+      "size": 9950,
+      "mtimeMs": 1797304250869.003,
+      "updatedAt": "2026-12-15T03:10:50.925Z",
+      "source": "hook"
     }
   }
 }
