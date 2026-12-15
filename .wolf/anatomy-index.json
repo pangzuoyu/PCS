@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T00:18:13.544Z",
+    "lastScanned": "2026-12-15T00:39:19.438Z",
     "fileCount": 2016,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d6fcfccd8d79302d5276eaed5043c5f6fc91711d778113c0d5f966d9895e3538",
-    "storeUpdatedAt": "2026-12-15T00:18:13.559Z",
-    "rootHash": "880eaebe970cdad8"
+    "renderedHash": "7cdc7d6c0f07e46907d7721fec9afb5bba5afba7b59fa735690915559c0011c7",
+    "storeUpdatedAt": "2026-12-15T00:39:19.454Z",
+    "rootHash": "319109b5c62238d7"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -75395,11 +75395,11 @@
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch2.md": {
       "description": "QA 报告 · 裁决实施批 B（2026-12-15）",
-      "tokens": 729,
-      "hash": "a25a8dc5f28a72ab",
-      "size": 3980,
-      "mtimeMs": 1797270949145.4143,
-      "updatedAt": "2026-12-14T17:55:49.203Z",
+      "tokens": 907,
+      "hash": "07d2f3a189402c1e",
+      "size": 5104,
+      "mtimeMs": 1797295159384.815,
+      "updatedAt": "2026-12-15T00:39:19.438Z",
       "source": "hook"
     },
     "pcs-backend/tests/scripts/test_slim_todos.py": {
