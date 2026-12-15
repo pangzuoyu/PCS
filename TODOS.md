@@ -434,6 +434,36 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - `ConflictResolver._VALID_PHASES` 等**其它表**的裸串词表（如 `config_domain` 里
   **4 张**子表用 `default="ACTIVE"` 而 `ConfigAsset` 用 `ConfigStatus`）尚未系统排查。
 
+### 裁决实施批 C（`TODO-238`）· 批末闸门结论（2026-12-15）
+
+**四条车道 + pcs_test 全绿**（逐条列名 · 跑没跑 + 多少 passed）：
+
+| 车道 | 结果 |
+|---|---|
+| 默认（内存 SQLite）| **7759 passed** · 385 skipped · 8 deselected · 1 xfailed · 0:21:17 · **EXIT=0**（基线 7459 ⇒ **+300**）|
+| `pcs_test` | **103 passed** · **EXIT=0**（= 基线）|
+| **PG**（真 PG18）| **63 passed** · 0:01:29 · **EXIT=0**（基线 57 ⇒ **+6**）|
+| **E2E** | **56 passed** · 0:25 · **EXIT=0**（基线 40 ⇒ **+16**）|
+| 视觉 | **4 passed** · **EXIT=0**（= 基线）|
+
+⚠️ **PG 与 E2E 严格串行**（同一套 PG 库 ⇒ DDL 等锁）⇒ ⇒ ⇒ **没有任何一段并发**。
+
+**仓内 12 条闸门全 EXIT=0**（docs-complete / CLAUDE.md 路径+语义 / SAST / 两镜像扫描 /
+base-image-pin / alert-rules / OpenAPI 覆盖 **42 ≤ 基线 71** / G-08 契约门 / 迁移幂等 **0 violations** /
+TODO 台账自洽）⇒ ⇒ ⇒ **两库 `alembic check` 各 EXIT=0**（`pcs` 与 `pcs_test` 均在 `p10_022 (head)`，
+**独立进程**验的 ⇒ 直查库确认）。
+
+**前端**：typecheck / lint / vitest（**150 files · 1308 tests passed**）全 EXIT=0；
+浏览器：login 200 + 仪表盘渲染 + `/equipment-list`、`/sim/streams` 可达 ·
+控制台**无** antd/React/TS error（仅 React Router v7 future-flag warning · `TODO-220` 已知）·
+核心 mock 端点**全 200 无 404**。
+
+⇒ ⇒ ⇒ **CRITICAL 0 / HIGH 0** ⇒ ⇒ ⇒ **可以开下一批**；
+⇒ ⇒ ⇒ 遗留 **7 条**（`TODO-301..307`）登记在本文件 ⇒ ⇒ ⇒ 延后。
+⇒ ⇒ ⇒ 报告：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch3.md`（gitignored）。
+
+⚠️ **下一批 = `TODO-240`**（发布端点 + 发布期闸）—— **顺序依赖**：必须排在 `TODO-238` 之后。
+
 ---
 
 ## TODO-289: **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） 🟡
