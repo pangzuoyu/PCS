@@ -7138,3 +7138,15 @@
 | 10:21 | Edited pcs-backend/tests/services/test_cia_equipment_propagation.py | modified _cia_audits() | ~170 |
 | 10:22 | Edited pcs-backend/tests/services/equip_list/test_linkage.py | 4→3 lines | ~28 |
 | 11:10 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch3.md | — | ~1841 |
+| 11:29 | Created docs/superpowers/plans/2026-12-15-ruling-implementation-batch4.md | — | ~748 |
+| 11:31 | Created pcs-backend/tests/services/equip_list/test_publish_window.py | — | ~2157 |
+| 11:31 | Created pcs-backend/app/services/equip_list/publish.py | — | ~1768 |
+| 11:37 | Created pcs-backend/tests/api/v1/test_equip_list_publish.py | — | ~2032 |
+| 11:39 | Edited pcs-backend/app/core/enums.py | expanded (+6 lines) | ~115 |
+| 11:49 | Edited pcs-backend/app/api/v1/equip_list.py | expanded (+8 lines) | ~211 |
+| 11:50 | Edited pcs-backend/app/api/v1/equip_list.py | "XLSX" → "xlsx" | ~9 |
+| 11:50 | Edited pcs-backend/tests/api/v1/test_equip_list_publish.py | expanded (+12 lines) | ~280 |
+| 11:53 | Created docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md | — | ~919 |
+| 11:58 | Edited TODOS.md | expanded (+38 lines) | ~380 |
+| 11:59 | Edited TODOS.md | 3→4 lines | ~255 |
+| 12:04 | Edited .superpowers/sdd/2026-12-15-ruling-implementation-batch4/progress.md | expanded (+12 lines) | ~250 |

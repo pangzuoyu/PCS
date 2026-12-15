@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T03:10:50.925Z",
-    "fileCount": 2029,
+    "lastScanned": "2026-12-15T04:04:21.564Z",
+    "fileCount": 2035,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "03867067277d2e061a13fd9d204d8793804d9151396a921ebf41d6e363a82b46",
-    "storeUpdatedAt": "2026-12-15T03:10:50.945Z",
-    "rootHash": "3f0d6f061c15f7fd"
+    "renderedHash": "de4691e48baf360ac76c351b0096af4bf56285a4fff5dbee7db72dc0a16f4f21",
+    "storeUpdatedAt": "2026-12-15T04:04:21.579Z",
+    "rootHash": "4fb775a64e8a436f"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12354,11 +12354,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 41929,
-      "hash": "a9d26bc2fb206f1d",
-      "size": 271311,
-      "mtimeMs": 1797270785355.2063,
-      "updatedAt": "2026-12-14T17:53:05.417Z",
+      "tokens": 43344,
+      "hash": "014d28ae0b6168e4",
+      "size": 279827,
+      "mtimeMs": 1797307149436.778,
+      "updatedAt": "2026-12-15T03:59:09.499Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -51580,75 +51580,82 @@
     },
     "pcs-backend/app/api/v1/equip_list.py": {
       "description": "S1-4b EQUIP_LIST API endpoints。",
-      "tokens": 5489,
-      "hash": "3b877a423cdc6048",
-      "size": 22297,
-      "mtimeMs": 1797268902187.2095,
-      "updatedAt": "2026-12-14T17:21:42.237Z",
+      "tokens": 6411,
+      "hash": "22d26a54a3b4e92e",
+      "size": 26004,
+      "mtimeMs": 1797306622692.0315,
+      "updatedAt": "2026-12-15T03:50:22.746Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_source_project_allowed",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 81,
+          "startLine": 55,
+          "endLine": 89,
           "tokens": 306
         },
         {
           "name": "_guard_source_project",
           "kind": "fn",
-          "startLine": 82,
-          "endLine": 105,
+          "startLine": 90,
+          "endLine": 113,
           "tokens": 174
         },
         {
           "name": "_to_response",
           "kind": "fn",
-          "startLine": 106,
-          "endLine": 141,
+          "startLine": 114,
+          "endLine": 149,
           "tokens": 436
         },
         {
           "name": "_source_status_map",
           "kind": "fn",
-          "startLine": 142,
-          "endLine": 162,
+          "startLine": 150,
+          "endLine": 170,
           "tokens": 183
         },
         {
           "name": "list_equipment",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 242,
+          "startLine": 171,
+          "endLine": 250,
           "tokens": 862
         },
         {
           "name": "get_equipment",
           "kind": "fn",
-          "startLine": 243,
-          "endLine": 285,
+          "startLine": 251,
+          "endLine": 293,
           "tokens": 435
         },
         {
           "name": "delete_equipment",
           "kind": "fn",
-          "startLine": 286,
-          "endLine": 379,
+          "startLine": 294,
+          "endLine": 387,
           "tokens": 896
         },
         {
           "name": "sync_equipment",
           "kind": "fn",
-          "startLine": 380,
-          "endLine": 478,
+          "startLine": 388,
+          "endLine": 486,
           "tokens": 972
         },
         {
           "name": "bulk_sync_equipment",
           "kind": "fn",
-          "startLine": 479,
-          "endLine": 549,
-          "tokens": 775
+          "startLine": 487,
+          "endLine": 562,
+          "tokens": 816
+        },
+        {
+          "name": "publish_equipment_list",
+          "kind": "fn",
+          "startLine": 563,
+          "endLine": 644,
+          "tokens": 808
         }
       ]
     },
@@ -70774,11 +70781,11 @@
     },
     "pcs-backend/app/core/enums.py": {
       "description": "业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。",
-      "tokens": 7140,
-      "hash": "fe4b578e24ce579e",
-      "size": 33792,
-      "mtimeMs": 1797226272754.4036,
-      "updatedAt": "2026-12-14T05:31:12.807Z",
+      "tokens": 7202,
+      "hash": "0bd69199fc73060f",
+      "size": 34170,
+      "mtimeMs": 1797305944532.6165,
+      "updatedAt": "2026-12-15T03:39:04.588Z",
       "source": "hook",
       "symbols": [
         {
@@ -70932,63 +70939,63 @@
           "name": "AuditAction",
           "kind": "class",
           "startLine": 448,
-          "endLine": 611,
-          "tokens": 1816
+          "endLine": 617,
+          "tokens": 1878
         },
         {
           "name": "ConfigStatus",
           "kind": "class",
-          "startLine": 612,
-          "endLine": 625,
+          "startLine": 618,
+          "endLine": 631,
           "tokens": 91
         },
         {
           "name": "ConfigTransition",
           "kind": "class",
-          "startLine": 626,
-          "endLine": 639,
+          "startLine": 632,
+          "endLine": 645,
           "tokens": 98
         },
         {
           "name": "PipeType",
           "kind": "class",
-          "startLine": 640,
-          "endLine": 653,
+          "startLine": 646,
+          "endLine": 659,
           "tokens": 104
         },
         {
           "name": "CheckResult",
           "kind": "class",
-          "startLine": 654,
-          "endLine": 664,
+          "startLine": 660,
+          "endLine": 670,
           "tokens": 60
         },
         {
           "name": "PumpOperation",
           "kind": "class",
-          "startLine": 665,
-          "endLine": 675,
+          "startLine": 671,
+          "endLine": 681,
           "tokens": 60
         },
         {
           "name": "DesignStage",
           "kind": "class",
-          "startLine": 676,
-          "endLine": 685,
+          "startLine": 682,
+          "endLine": 691,
           "tokens": 62
         },
         {
           "name": "FlowPattern",
           "kind": "class",
-          "startLine": 686,
-          "endLine": 700,
+          "startLine": 692,
+          "endLine": 706,
           "tokens": 95
         },
         {
           "name": "TwoPhaseCheck",
           "kind": "class",
-          "startLine": 701,
-          "endLine": 812,
+          "startLine": 707,
+          "endLine": 818,
           "tokens": 924
         }
       ]
@@ -76253,6 +76260,262 @@
       "size": 9950,
       "mtimeMs": 1797304250869.003,
       "updatedAt": "2026-12-15T03:10:50.925Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-15-ruling-implementation-batch4.md": {
+      "description": "裁决实施批 D —— `TODO-240`（设备一览表**发布端点 + 发布期闸**）",
+      "tokens": 702,
+      "hash": "f0cf40b0934f3c92",
+      "size": 4612,
+      "mtimeMs": 1797305350631.8643,
+      "updatedAt": "2026-12-15T03:29:10.680Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/services/equip_list/test_publish_window.py": {
+      "description": "发布期闸（ADR-0025 · 裁决实施批 D · `TODO-240` Task 1）。",
+      "tokens": 2157,
+      "hash": "effe8e07d41e7312",
+      "size": 8515,
+      "mtimeMs": 1797305491385.587,
+      "updatedAt": "2026-12-15T03:31:31.442Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_make_pump",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 59,
+          "tokens": 162
+        },
+        {
+          "name": "_make_equipment",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 82,
+          "tokens": 184
+        },
+        {
+          "name": "_add",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 97,
+          "tokens": 117
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 112,
+          "tokens": 111
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 123,
+          "tokens": 116
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 133,
+          "tokens": 88
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 143,
+          "tokens": 107
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 154,
+          "tokens": 123
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 155,
+          "endLine": 169,
+          "tokens": 130
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 177,
+          "tokens": 77
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 178,
+          "endLine": 188,
+          "tokens": 111
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 189,
+          "endLine": 201,
+          "tokens": 101
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 202,
+          "endLine": 216,
+          "tokens": 134
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 229,
+          "tokens": 127
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 230,
+          "endLine": 247,
+          "tokens": 161
+        }
+      ]
+    },
+    "pcs-backend/app/services/equip_list/publish.py": {
+      "description": "设备一览表的**发布期闸**（ADR-0025 · 裁决实施批 D · `TODO-240`）。",
+      "tokens": 1768,
+      "hash": "15fdf83602e7d22f",
+      "size": 7750,
+      "mtimeMs": 1797305515229.6792,
+      "updatedAt": "2026-12-15T03:31:55.279Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PublishWindow",
+          "kind": "class",
+          "startLine": 53,
+          "endLine": 76,
+          "tokens": 229
+        },
+        {
+          "name": "WindowAcceptance",
+          "kind": "class",
+          "startLine": 77,
+          "endLine": 85,
+          "tokens": 53
+        },
+        {
+          "name": "assess_publish_window",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 132,
+          "tokens": 417
+        },
+        {
+          "name": "assert_publish_allowed",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 210,
+          "tokens": 657
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_equip_list_publish.py": {
+      "description": "**发布端点**（ADR-0025 · 裁决实施批 D · `TODO-240` Task 2）。",
+      "tokens": 2153,
+      "hash": "af8f2129c8215eb5",
+      "size": 8155,
+      "mtimeMs": 1797306644901.813,
+      "updatedAt": "2026-12-15T03:50:44.952Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_tok",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 29,
+          "tokens": 67
+        },
+        {
+          "name": "_mk_project",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 105,
+          "tokens": 616
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 152,
+          "tokens": 400
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 167,
+          "tokens": 151
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 168,
+          "endLine": 187,
+          "tokens": 192
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 205,
+          "tokens": 181
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 206,
+          "endLine": 225,
+          "tokens": 190
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 226,
+          "endLine": 238,
+          "tokens": 102
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 239,
+          "endLine": 251,
+          "tokens": 125
+        }
+      ]
+    },
+    "docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md": {
+      "description": "PCS-NOTE — 设备一览表**发布期闸**（ADR-0025）的 SPEC 修订登记（2026-12-15 · 裁决实施批 D）",
+      "tokens": 862,
+      "hash": "c15e301461a2d03a",
+      "size": 5331,
+      "mtimeMs": 1797306787721.3176,
+      "updatedAt": "2026-12-15T03:53:07.780Z",
+      "source": "hook"
+    },
+    ".superpowers/sdd/2026-12-15-ruling-implementation-batch4/progress.md": {
+      "description": "SDD ledger — plan: docs/superpowers/plans/2026-12-15-ruling-implementation-batch4.md",
+      "tokens": 327,
+      "hash": "bab878109d565d1b",
+      "size": 1853,
+      "mtimeMs": 1797307461510.3347,
+      "updatedAt": "2026-12-15T04:04:21.564Z",
       "source": "hook"
     }
   }
