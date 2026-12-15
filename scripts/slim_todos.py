@@ -70,6 +70,9 @@ def level(line: str) -> int:
 #: 第二次跑 ⇒ ⇒ 把它当成一条「已关闭条目」⇒ ⇒ 搬进归档 ⇒ ⇒ 文件结构被搞乱）。
 GENERATED_SECTION_HEADS = ("✅ 已关闭（",)
 
+#: **工具自己生成的**「还开着」索引说明行的前缀（剥旧索引时要一并剥掉）。
+_GENERATED_INDEX_NOTE_PREFIX = "⚠️ **正文里只有还开着的条目**"
+
 
 def is_entry(line: str) -> bool:
     """这是不是「一条待办」（而不是分组标题）。"""
@@ -149,7 +152,17 @@ def strip_generated_blocks(lines: list[str]) -> list[str]:
         line = lines[i]
         if line.startswith("## 📋 还开着的条目"):
             i += 1
+            # ⚠️⚠️ **剥的范围只限「工具生成的那几行」**（2026-12-15 修）——
+            # 旧实现是「一路跳到下一个 `#` 开头的行」⇒ ⇒ ⇒ ⇒ **表格之后、
+            # 下一个标题之前的**手写段落（譬如「本轮进展摘要」）被**静默删掉**
+            # ⇒ ⇒ ⇒ ⇒ 脚本不报错 · 闸门照样绿 ⇒ ⇒ ⇒ 内容就这么没了。
+            # ⇒ ⇒ ⇒ 现在只剥：空行 · 表格行（`|` 开头）· 工具自己的说明行。
             while i < len(lines) and not lines[i].startswith("#"):
+                cur = lines[i]
+                if cur.strip() and not cur.startswith("|") and not cur.startswith(
+                    _GENERATED_INDEX_NOTE_PREFIX
+                ):
+                    break  # ← **手写内容**开始 ⇒ ⇒ ⇒ 保留
                 i += 1
             continue
         if line.startswith("## ✅ 已关闭（"):
