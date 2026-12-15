@@ -7150,3 +7150,46 @@
 | 11:58 | Edited TODOS.md | expanded (+38 lines) | ~380 |
 | 11:59 | Edited TODOS.md | 3→4 lines | ~255 |
 | 12:04 | Edited .superpowers/sdd/2026-12-15-ruling-implementation-batch4/progress.md | expanded (+12 lines) | ~250 |
+| 12:05 | Edited .superpowers/sdd/2026-12-15-ruling-implementation-batch4/progress.md | 3→5 lines | ~97 |
+| 12:11 | Created .gstack/alembic_check_one_db.py | — | ~184 |
+
+## Session: 2026-12-15 18:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 18:19 | Edited pcs-backend/app/services/equip_list/publish.py | added 5 import(s) | ~154 |
+| 18:19 | Edited pcs-backend/app/services/equip_list/publish.py | modified _locked_equipment_stmt() | ~640 |
+| 18:19 | Edited pcs-backend/app/services/equip_list/publish.py | modified strip() | ~293 |
+| 18:19 | Edited pcs-backend/app/services/equip_list/publish.py | 8→9 lines | ~58 |
+| 18:19 | Edited pcs-backend/app/services/equip_list/publish.py | modified build_publish_artifact() | ~270 |
+| 18:19 | Edited pcs-backend/app/api/v1/equip_list.py | reduced (-9 lines) | ~534 |
+| 18:19 | Edited pcs-backend/app/api/v1/equip_list.py | added 1 import(s) | ~28 |
+| 18:19 | Edited pcs-backend/app/api/v1/equip_list.py | 4→5 lines | ~36 |
+| 18:20 | Edited pcs-backend/app/schemas/equip_list.py | modified PublishWindowAcceptanceRequest() | ~219 |
+| 18:20 | Edited pcs-backend/app/schemas/equip_list.py | modified PublishWindowSnapshot() | ~252 |
+| 18:20 | Edited pcs-backend/app/services/equip_list/publish.py | added 1 import(s) | ~42 |
+| 18:20 | Edited pcs-backend/app/services/equip_list/publish.py | 9→10 lines | ~66 |
+| 18:20 | Edited pcs-backend/app/services/equip_list/publish.py | modified to_window_snapshot() | ~120 |
+| 18:20 | Edited pcs-backend/app/api/v1/equip_list.py | removed 6 lines | ~12 |
+| 18:20 | Edited pcs-backend/app/api/v1/equip_list.py | 5→6 lines | ~43 |
+| 18:20 | Edited pcs-backend/app/api/v1/equip_list.py | 3→2 lines | ~8 |
+| 18:20 | Edited pcs-backend/tests/services/equip_list/test_publish_window.py | modified test_() | ~992 |
+| 18:21 | Edited pcs-backend/tests/services/equip_list/test_publish_window.py | inline fix | ~13 |
+| 18:21 | Edited pcs-backend/tests/api/v1/test_equip_list_publish.py | modified test_() | ~1241 |
+| 18:21 | Edited pcs-backend/tests/api/v1/test_equip_list_publish.py | added 1 import(s) | ~18 |
+| 18:21 | Edited pcs-backend/tests/services/equip_list/test_publish_window.py | inline fix | ~9 |
+| 18:23 | Edited TODOS.md | expanded (+21 lines) | ~312 |
+| 18:23 | Edited TODOS.md | 1→2 lines | ~44 |
+| 18:23 | Edited TODOS.md | 36 → 37 | ~33 |
+| 18:23 | Edited docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md | 15→16 lines | ~193 |
+| 18:24 | Edited docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md | expanded (+25 lines) | ~576 |
+| 18:24 | Created docs/solutions/workflow-patterns/publish-gate-must-lock-its-criterion-table.md | — | ~1002 |
+| 18:33 | Edited TODOS.md | 1→2 lines | ~39 |
+| 18:33 | Edited TODOS.md | 37 → 38 | ~12 |
+| 18:33 | Edited TODOS.md | expanded (+15 lines) | ~168 |
+| 18:33 | Edited docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md | 1→2 lines | ~46 |
+| 18:33 | Edited pcs-backend/app/services/equip_list/publish.py | 3→8 lines | ~74 |
+| 18:33 | Edited pcs-backend/app/services/equip_list/publish.py | 2→4 lines | ~45 |
+| 18:34 | Edited pcs-backend/app/services/equip_list/publish.py | 4→4 lines | ~46 |
+| 18:34 | Edited pcs-backend/app/schemas/equip_list.py | 7→7 lines | ~52 |
+| 18:34 | Edited docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md | "EQUIP_LIST_PUBLISH_WINDOW" → "TODO-310" | ~38 |
