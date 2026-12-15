@@ -14,7 +14,6 @@
 from __future__ import annotations
 
 import uuid
-from typing import get_args
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,16 +27,9 @@ from app.models.deliverable import (
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
-from app.schemas.deliverable_write import VersionPurpose
 from app.services import revision_sequence
 from app.services.audit_service import AuditService
 from app.services.signature_matrix_service import SignatureMatrixService
-
-#: 版本目的的**权威词表**（13 值）—— 取自 schema 的 `Literal` ⇒ **单一真相源**。
-#: ⚠️ 矩阵的 `version_purpose` 有自己的取值（`PUBLISHED` / `DRAFT` …）⇒ ⇒ ⇒
-#: 那些**不是**版本目的 ⇒ ⇒ ⇒ 拿它们当版本目的的矩阵**不能**用来签发版本。
-_VERSION_PURPOSES = frozenset(get_args(VersionPurpose))
-
 
 
 class DeliverableService:
@@ -389,7 +381,7 @@ class DeliverableService:
     async def _assert_matrix_scope(
         cls, db: AsyncSession, *, deliverable: Deliverable
     ) -> None:
-        """矩阵的 `doc_type` / `version_purpose` 必须**服务于这个目标**（TODO-291 #9）。
+        """矩阵的 `doc_type` 必须**服务于这个目标**（TODO-291 #9）。
 
         ## 为什么这道闸存在
 
@@ -397,18 +389,22 @@ class DeliverableService:
         （这张矩阵按哪个版本目的选步骤）。此前这两列**只被回显** ⇒ ⇒ ⇒
         「矩阵按版本目的选步骤」在实现里**是空的** ⇒ ⇒ ⇒ 降级成描述字段 = 骗人。
 
-        ## 两道比对
+        ## 唯一一道比对
 
         | 比对 | 不匹配 ⇒ |
         |---|---|
         | `matrix.doc_type` vs `deliverable.deliverable_type` | 409 `DELIVERABLE_MATRIX_TYPE_MISMATCH` |
-        | `matrix.version_purpose` ∉ 版本目的词表（13 值）| 409 `DELIVERABLE_MATRIX_PURPOSE_INVALID` |
 
-        ⚠️ **为什么第二条不是「矩阵目的 == 本次请求的目的」** ——
-        既有契约（`test_second_purpose_gets_rev_two`）要求「同一交付物换版本目的 ⇒
-        rev 递增」⇒ ⇒ ⇒ 严格相等会把**合法流程拦死** ⇒ ⇒ ⇒ 改成
-        「矩阵声明的目的**必须是真目的**」（`PUBLISHED` / `DRAFT` 是矩阵词表的值，
-        **不是**版本目的 ⇒ 拿它们当版本目的的矩阵不服务于版本签发）。
+        ⚠️⚠️ **`version_purpose` 那一列只描述、**不判定**（2026-12-15 评审修复）——
+        ⚠️ **矩阵的目的词表 ≠ 交付物的版本目的词表**：
+        矩阵侧的值是 `DESIGN` / `PUBLISHED` / `DRAFT` / `ISSUED_FOR_CHANGE`
+        （E2E 种子矩阵就写 `DESIGN`）⇒ ⇒ ⇒ 拿交付物的 13 值版本目的词表去卡矩阵
+        ⇒ ⇒ ⇒ **拦下真实数据**（评审 Important ①：E2E 车道直接红）
+        ⇒ ⇒ ⇒ 也**比不了**「矩阵目的 == 本次请求的目的」（既有契约
+        `test_second_purpose_gets_rev_two` 要求同一交付物换目的 ⇒ rev 递增
+        ⇒ ⇒ ⇒ 严格相等 = 把合法流程拦死）
+        ⇒ ⇒ ⇒ 该列的语义 =「矩阵按 (project, module) 绑定 ⇒ 目的不分链」
+        ⇒ ⇒ ⇒ 若产品要求「一张矩阵只服务一个目的」⇒ **另立一条 TODO**。
 
         ⚠️ **位置 = 契约**（`docs/solutions/workflow-patterns/
            new-guard-must-not-steal-existing-error-code.md`）⇒ ⇒ ⇒ 本闸在
@@ -428,15 +424,6 @@ class DeliverableService:
                     f"签署矩阵 {matrix.matrix_name} 的文件类型是 "
                     f"{matrix.doc_type}，与交付物类型 "
                     f"{deliverable.deliverable_type} 不一致，不能签发"
-                ),
-                status=409,
-            )
-        if matrix.version_purpose not in _VERSION_PURPOSES:
-            raise PcsError(
-                code="DELIVERABLE_MATRIX_PURPOSE_INVALID",
-                message=(
-                    f"签署矩阵 {matrix.matrix_name} 声明的版本目的 "
-                    f"{matrix.version_purpose} 不是版本目的，不能用于签发版本"
                 ),
                 status=409,
             )

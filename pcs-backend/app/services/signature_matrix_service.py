@@ -415,7 +415,16 @@ class SignatureMatrixService:
         steps: list | None = None,
         status: str | None = None,
     ) -> SignatureMatrix:
-        """改矩阵模板（**不 commit**）。`steps` 给了就**整体替换**。"""
+        """改矩阵模板（**不 commit**）。`steps` 给了就**整体替换**。
+
+        ## ⚠️ `doc_type` 改动的**写入侧闸**（评审 Important ② · 2026-12-15）
+
+        签发时有一道闸比 `matrix.doc_type` 与 `deliverable.deliverable_type`
+        （`DELIVERABLE_MATRIX_TYPE_MISMATCH` · 409）⇒ ⇒ ⇒ 而 `doc_type` 是
+        **自由文本**、管理员可随手改 ⇒ ⇒ ⇒ 改完之后**所有**用这张矩阵的交付物
+        都**永久签不出去** ⇒ ⇒ ⇒ 而**唯一**的恢复办法是把矩阵改回去
+        ⇒ ⇒ ⇒ 必须在**写入时**就拦住。
+        """
         matrix = await cls.get_matrix(db, matrix_id=matrix_id)
         if matrix_name is not None:
             await cls._assert_name_free(
@@ -428,6 +437,10 @@ class SignatureMatrixService:
         if module is not None:
             matrix.module = module
         if doc_type is not None:
+            if doc_type != matrix.doc_type:
+                await cls._assert_doc_type_change_allowed(
+                    db, matrix=matrix, new_doc_type=doc_type
+                )
             matrix.doc_type = doc_type
         if version_purpose is not None:
             matrix.version_purpose = version_purpose
@@ -447,6 +460,53 @@ class SignatureMatrixService:
             ]
         await db.flush()
         return matrix
+
+    @classmethod
+    async def _assert_doc_type_change_allowed(
+        cls,
+        db: AsyncSession,
+        *,
+        matrix: SignatureMatrix,
+        new_doc_type: str,
+    ) -> None:
+        """矩阵**已被交付物用着**时 ⇒ 不许改 `doc_type`（409）。
+
+        ## 为什么
+
+        签发闸（`DeliverableService._assert_matrix_scope`）比的是
+        `matrix.doc_type` 与 `deliverable.deliverable_type`
+        ⇒ ⇒ ⇒ 改了 `doc_type` ⇒ ⇒ ⇒ 那些交付物在签发时**全部 409**
+        ⇒ ⇒ ⇒ 而**唯一**的恢复办法 = 把矩阵改回去（= 数据靠人记性兜底）
+        ⇒ ⇒ ⇒ 必须在**写入时**就拒。
+
+        ## 判据
+
+        **只查「`deliverable_type` 与新 `doc_type` 不一致」的交付物** ——
+        一致的那些（`deliverable_type == new_doc_type`）改完照样能签
+        ⇒ ⇒ ⇒ 不该被这条闸拦。
+        """
+        from app.models.deliverable import Deliverable
+
+        orphans = (
+            await db.execute(
+                select(Deliverable.deliverable_id)
+                .where(
+                    Deliverable.matrix_id == matrix.matrix_id,
+                    Deliverable.deliverable_type != new_doc_type,
+                )
+                .limit(1)
+            )
+        ).first()
+        if orphans is None:
+            return
+        raise PcsError(
+            code="SIGNATURE_MATRIX_DOC_TYPE_IN_USE",
+            message=(
+                f"签署矩阵 {matrix.matrix_name} 已被交付物使用，"
+                f"不能把文件类型改成 {new_doc_type}（会让那些交付物签不出去）"
+            ),
+            status=409,
+        )
 
     @classmethod
     async def bind_to_project(

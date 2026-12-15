@@ -80,12 +80,24 @@ def _fstring_node(template: str):
         (["a", "a", "b"], "a"),
         (["b", "a"], "a"),
         (["b", "a", "c"], "a"),
+        # ⚠️ **最长优先于众数**（评审 Important ③）：一条长的代表性文案
+        #   不该被「重复了两次的短文案」挤掉。
+        (["空文件", "空文件", "v1 和 v2 不能相同"], "v1 和 v2 不能相同"),
+        (["xx", "xx", "y"], "xx"),
     ],
 )
 def test_pick_message_is_deterministic(messages: list[str], expected: str) -> None:
-    """规则：非空优先 → 众数 → 同频取字典序最小 ⇒ ⇒ ⇒ **与顺序无关**。"""
+    """规则：非空优先 → **最长** → 最长组里的众数 → 同频取字典序最小 ⇒ ⇒ ⇒ **与顺序无关**。"""
     assert _pick_message(messages) == expected
     assert _pick_message(list(reversed(messages))) == expected
+
+
+def test_generic_codes_keep_their_representative_text() -> None:
+    """⚠️ 通用码（`HTTP_400` / `HTTP_404` / `HTTP_409`）的文案**不许**退化成
+    「某个窄场景的短句」⇒ ⇒ ⇒ 评审实测过：众数规则把 `HTTP_400` 选成了
+    「空文件」（重复两次的 3 字串）⇒ ⇒ ⇒ 通用码的文案是**最长的那条**。
+    """
+    assert _codes()["HTTP_400"]["message"] == "v1 和 v2 不能相同"
 
 
 def test_the_vocabulary_message_of_a_multi_site_code_is_stable() -> None:
