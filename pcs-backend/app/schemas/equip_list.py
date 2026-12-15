@@ -143,3 +143,62 @@ class EquipListBulkSyncResponse(BaseModel):
         default_factory=list,
         description="失败条目：{ entry, error_code, error_message }",
     )
+
+
+# --- 发布（ADR-0025 · 裁决实施批 D · TODO-240）-----------------------------
+
+
+class PublishWindowAcceptanceRequest(BaseModel):
+    """**显式声明接受窗口期**（ADR-0025 的另一半）。
+
+    ⚠️ **语义校验归 service 层**（`app/services/equip_list/publish.py`）⇒
+    ⇒ ⇒ 这里**只做类型校验** ⇒ ⇒ ⇒ 同一个错误条件**只对应一个错误码**
+    （`EQUIP_LIST_PUBLISH_WINDOW_TOO_LONG` / `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID`）
+    ⇒ ⇒ ⇒ 框架的 422（`VALIDATION_ERROR`）不会与业务码抢同一个条件。
+    """
+
+    window_seconds: int = Field(
+        ...,
+        description=(
+            "声明接受多长的传播窗口（秒）⇒ 上限 300 秒"
+            "（ADR-0025 承诺的「≤ 5 分钟」）"
+        ),
+    )
+    reason: str = Field(
+        ...,
+        description="声明理由（必填 ⇒ 「谁、为什么」可追）",
+    )
+
+
+class EquipmentListPublishRequest(BaseModel):
+    """发布设备一览表的请求体。"""
+
+    project_id: uuid.UUID = Field(..., description="要发布的项目")
+    accept_window: PublishWindowAcceptanceRequest | None = Field(
+        default=None,
+        description=(
+            "显式声明接受本次发布的窗口期；缺省 ⇒ 必须等 CIA 扫描完成"
+            "（窗口开着 ⇒ 409）"
+        ),
+    )
+
+
+class PublishWindowSnapshot(BaseModel):
+    """发布时刻的**窗口快照**。"""
+
+    syncing_count: int = Field(..., description="「同步中」的设备数")
+    need_recalc_count: int = Field(..., description="待重算的设备数（⇒ 硬阻断）")
+    syncing_equipment_ids: list[uuid.UUID] = Field(default_factory=list)
+    need_recalc_equipment_ids: list[uuid.UUID] = Field(default_factory=list)
+
+
+class EquipmentListPublishResponse(BaseModel):
+    """发布设备一览表的响应。"""
+
+    report_file_id: uuid.UUID = Field(..., description="发布件（设备一览表 XLSX）")
+    status: str = Field(..., description="发布件状态（SUCCEEDED）")
+    published_at: str = Field(..., description="发布时间（ISO 8601）")
+    window: PublishWindowSnapshot = Field(..., description="发布时刻的窗口快照")
+    accepted_window: PublishWindowAcceptanceRequest | None = Field(
+        default=None, description="本次发布是否显式声明了窗口期"
+    )

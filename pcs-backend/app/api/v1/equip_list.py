@@ -25,17 +25,25 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
-from app.core.enums import EquipmentStatus, to_value
+from app.core.enums import AuditAction, EquipmentStatus, to_value
 from app.db.session import get_db
 from app.schemas.equip_list import (
+    EquipmentListPublishRequest,
+    EquipmentListPublishResponse,
     EquipListBulkSyncRequest,
     EquipListBulkSyncResponse,
     EquipListListResponse,
     EquipListResponse,
     EquipListSyncRequest,
     EquipListSyncResponse,
+    PublishWindowSnapshot,
 )
+from app.services.audit_service import AuditService
 from app.services.equip_list import persist_service, sync_service
+from app.services.equip_list.publish import (
+    WindowAcceptance,
+    assert_publish_allowed,
+)
 from app.services.user_project_service import (
     UserProjectService,
     has_project_access,
@@ -545,4 +553,91 @@ async def bulk_sync_equipment(
             for r in succeeded
         ],
         failed=failed,
+    )
+
+
+# --- 发布（ADR-0025 · 裁决实施批 D · TODO-240）-----------------------------
+
+
+@router.post("/publish", response_model=EquipmentListPublishResponse)
+async def publish_equipment_list(
+    body: EquipmentListPublishRequest,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    user: Annotated[_Actor, Depends(current_actor)],
+) -> EquipmentListPublishResponse:
+    """**发布设备一览表**（ADR-0025 的发布期条款）。
+
+    ADR-0025：「设备一览表（EQUIP_LIST）发布时**必须等待 CIA 扫描完成**
+    或**显式声明接受窗口期**」⇒ ⇒ ⇒ 本端点就是那个闸：
+
+    1. **项目守卫**（无权 ⇒ **404**，与「项目不存在」同形 ⇒ 枚举不出）；
+    2. **闸**（`app/services/equip_list/publish.py`）：
+       - 待重算（`NEED_RECALC`）⇒ **409** 硬阻断（声明窗口也救不了）；
+       - 「同步中」（来源已变、设备未跟上）⇒ **409**，除非显式声明接受窗口；
+       - 声明的窗口 > 300 秒 ⇒ **422**（与 ADR 的「≤ 5 分钟」冲突）；
+    3. **生成发布件**（设备一览表 XLSX）+ 写审计 `EQUIP_LIST_PUBLISHED`。
+
+    ⚠️ **发布件 = 报表文件**（`report_service.generate`）：交付物签署发布需要
+    签署矩阵与审批角色（产品裁决 ⇒ 不得编造）⇒ ⇒ ⇒ 本端点先落地「发布 + 闸」。
+    """
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    await check_project_access_or_404(
+        db,
+        user_id=user.user_id,
+        project_id=body.project_id,
+        actor_roles=list(user.roles),
+    )
+
+    acceptance = None
+    if body.accept_window is not None:
+        acceptance = WindowAcceptance(
+            window_seconds=body.accept_window.window_seconds,
+            reason=body.accept_window.reason,
+        )
+    window = await assert_publish_allowed(db, body.project_id, acceptance)
+
+    from app.services.report import report_service
+    from app.schemas.report_style import ReportStyle
+
+    row = await report_service.generate(
+        report_type="EQUIPMENT_LIST",
+        project_id=body.project_id,
+        record_ids=[],
+        output_format="xlsx",
+        style=ReportStyle(),
+        ctx={"project_no": "", "doc_no": "", "rev": ""},
+        db=db,
+    )
+
+    await AuditService(db).write(
+        action=AuditAction.EQUIP_LIST_PUBLISHED,
+        resource_type="equipment_list",
+        resource_id=body.project_id,
+        user_id=user.user_id,
+        detail={
+            "report_file_id": str(row.report_file_id),
+            "window": window.as_dict(),
+            "accepted_window": (
+                None
+                if acceptance is None
+                else {
+                    "window_seconds": acceptance.window_seconds,
+                    "reason": acceptance.reason,
+                }
+            ),
+        },
+    )
+    await db.commit()
+
+    return EquipmentListPublishResponse(
+        report_file_id=row.report_file_id,
+        status=to_value(row.status),
+        published_at=row.created_at.isoformat() if row.created_at else "",
+        window=PublishWindowSnapshot(
+            syncing_count=window.syncing_count,
+            need_recalc_count=window.need_recalc_count,
+            syncing_equipment_ids=list(window.syncing_equipment_ids),
+            need_recalc_equipment_ids=list(window.need_recalc_equipment_ids),
+        ),
+        accepted_window=body.accept_window,
     )

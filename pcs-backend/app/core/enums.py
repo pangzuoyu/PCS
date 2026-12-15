@@ -608,6 +608,12 @@ class AuditAction(str, enum.Enum):
     # 改动反而淹没在里面。详见 style_service._audit。
     REPORT_STYLE_CHANGED = "REPORT_STYLE_CHANGED"
 
+    # === 设备一览表发布（ADR-0025 · 裁决实施批 D · TODO-240）===
+    # ⚠️ **不是** REPORT_GENERATED：那份是「生成了一张报表文件」，
+    # 这份是「**对外发布**了设备一览表」⇒ ⇒ ⇒ 必须能分开查：
+    # 「哪些设备一览表被发布过」只能靠这一条。
+    EQUIP_LIST_PUBLISHED = "EQUIP_LIST_PUBLISHED"
+
 
 class ConfigStatus(str, enum.Enum):
     """配置资产状态（P2 Sprint 1.2 / SUP-001 §2.1 锁定）。
