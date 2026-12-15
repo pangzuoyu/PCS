@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json as _json
+import logging
 import uuid
 from collections.abc import Iterable, Sequence
 
@@ -29,12 +30,14 @@ from app.core.enums import (
     AuditAction,
     RecordSignStatus9,
     StateTransition,
+    to_value,
 )
 from app.models.calc import PipingResult
 from app.models.config_domain import ConfigAsset, ConfigVersion
 from app.models.equipment import EquipmentList
-from app.models.system import DataLineage
+from app.models.system import AuditLog, DataLineage
 from app.services.audit_service import AuditService
+from app.services.equip_list.source_modules import find_spec_by_record_type
 from app.services.events import emit_event, has_listener, register_listener
 from app.services.lineage import LineageTracker, _compute_hash
 from app.services.state_machine import InvalidTransition, RoleForbidden, StateMachineService
@@ -62,6 +65,26 @@ SYSADMIN_ACTOR = uuid.UUID("00000000-0000-0000-0000-000000000000")
 
 # 内容哈希前缀长度（16 hex = 64 bit；冲突概率可忽略；省去 dict 大对象比对开销）
 _CONTENT_HASH_PREFIX = 16
+
+logger = logging.getLogger(__name__)
+
+#: ADR-0025：连续扫描失败达到该次数 ⇒ `actual_data_status=NEED_RECALC`
+SCAN_FAILURE_THRESHOLD = 3
+
+#: 设备行在这些状态下**已不在当前态** ⇒ 联动是空操作（不算失败）
+_DEVICE_NOT_CURRENT_STATES = frozenset(
+    {
+        RecordSignStatus9.STALE.value,
+        RecordSignStatus9.CHANGE_PENDING.value,
+        RecordSignStatus9.CHANGED.value,
+        RecordSignStatus9.OBSOLETE.value,
+    }
+)
+
+# 单台设备的扫描结果
+_OUTCOME_MARKED = "MARKED"
+_OUTCOME_NOOP = "NOOP"
+_OUTCOME_FAILED = "FAILED"
 
 
 def _content_hash(content: dict | None) -> str:
@@ -250,20 +273,32 @@ class CIAEngine:
         *,
         record_type: str,
         record_id: uuid.UUID,
-        scan_attempts: int = 0,
     ) -> int:
         """ADR-0025：来源 STALE → 关联 equipment STALE。
 
-        scan_attempts >= 3：actual_data_status=NEED_RECALC + 写 audit（CIA_NOTIFIED/SCAN_FAILED）
-        scan_attempts <  3：状态机 MARK_STALE
+        ⚠️ **按真相源路由**（2026-12-15 · `TODO-238`）：`record_type` 是**来源记录
+        的类名**（如 ``"PumpResult"``）⇒ ⇒ ⇒ 用
+        ``source_modules.find_spec_by_record_type`` 反查模块 ⇒ ⇒ ⇒ 命中的设备行是
+        ``source_module == 模块`` 且 ``source_record_id == 来源记录 id``。
 
-        MVP 简化：EquipmentList.source_module='PIPING' AND source_record_id == pipe_id。
+        ⚠️ **旧实现恒返回 0**（只认 ``PipingResult``，而设备行的 ``source_module``
+        只可能是那 8 个模块 ⇒ 全仓无任何代码写 ``source_module='PIPING'``）。
+
+        **扫描失败计数**（ADR-0025「CIA 扫描失败 3 次 ⇒ NEED_RECALC」）：
+        计数**持久化在 `audit_logs`**（``action=CIA_NOTIFIED``，
+        ``detail.reason`` ∈ ``PROPAGATED`` / ``SCAN_FAILED``）⇒ ⇒ ⇒ 零 Schema 变更。
+
+        Returns:
+            实际被状态机标成 STALE 的设备数。
         """
-        if record_type != "PipingResult":
+        spec = find_spec_by_record_type(record_type)
+        if spec is None:
             return 0
         rec = (
             await self.session.execute(
-                select(PipingResult).where(PipingResult.pipe_id == record_id)
+                select(spec.orm_cls).where(
+                    getattr(spec.orm_cls, spec.id_col) == record_id
+                )
             )
         ).scalar_one_or_none()
         if rec is None:
@@ -272,8 +307,8 @@ class CIAEngine:
             (
                 await self.session.execute(
                     select(EquipmentList).where(
-                        EquipmentList.source_module == "PIPING",
-                        EquipmentList.source_record_id == rec.pipe_id,
+                        EquipmentList.source_module == spec.module,
+                        EquipmentList.source_record_id == record_id,
                     )
                 )
             )
@@ -284,36 +319,140 @@ class CIAEngine:
         audit = AuditService(self.session)
         for eq in matches:
             try:
-                if scan_attempts >= 3:
-                    eq.actual_data_status = ActualDataStatus.NEED_RECALC.value
-                    await audit.write(
-                        action=AuditAction.CIA_NOTIFIED,
-                        resource_type="equipment_list",
-                        resource_id=eq.equipment_id,
-                        user_id=None,
-                        detail={
-                            "reason": "SCAN_FAILED",
-                            "source_record_type": record_type,
-                            "source_record_id": str(record_id),
-                            "scan_attempts": scan_attempts,
-                        },
-                    )
-                else:
-                    async with self.session.begin_nested():
-                        await self._mark_stale(
-                            eq, f"ADR-0025: source pipe {rec.line_no} STALE"
-                        )
-                    if not has_listener(CIA_MARK_STALE):
-                        # 无 listener = FSM 转移没发生（审查 #28）。此时不能计入
-                        # 「已标记 N 台」—— 那是操作者判断隔离了多少陈旧数据的唯一
-                        # 依据，错了没有任何其他提示。注意这不能一刀切：replaces_design
-                        # 等 claim-only 事件无 listener 属正常，见 CLAIM_ONLY_EVENTS。
-                        continue
-                marked += 1
+                outcome = await self._propagate_one_equipment(
+                    eq=eq,
+                    spec=spec,
+                    record_type=record_type,
+                    record_id=record_id,
+                )
             except Exception:
+                # 一台设备坏掉**不许炸**整轮传播（设备联动是后台清扫）。
+                logger.exception(
+                    "CIA 设备传播异常 equipment_id=%s", getattr(eq, "equipment_id", None)
+                )
                 continue
+            if outcome == _OUTCOME_MARKED:
+                marked += 1
+            await self._record_scan_outcome(
+                eq=eq,
+                outcome=outcome,
+                record_type=record_type,
+                record_id=record_id,
+                audit=audit,
+            )
         await self.session.flush()
         return marked
+
+    async def _propagate_one_equipment(
+        self,
+        *,
+        eq: EquipmentList,
+        spec,
+        record_type: str,
+        record_id: uuid.UUID,
+    ) -> str:
+        """对单台设备执行联动；返回 ``MARKED`` / ``NOOP`` / ``FAILED``。
+
+        - **NOOP**：设备已在 {STALE / CHANGE_PENDING / CHANGED / OBSOLETE}
+          ⇒ 它**已不在当前态** ⇒ 无需处置 ⇒ **不算失败**。
+        - **MARKED**：状态机把 CHECKED 设备标成了 STALE。
+        - **FAILED**：状态机拒绝（如设备还在 DRAFT）⇒ 扫描失败 ⇒ 计数 +1。
+        """
+        if to_value(eq.sign_status) in _DEVICE_NOT_CURRENT_STATES:
+            return _OUTCOME_NOOP
+        try:
+            async with self.session.begin_nested():
+                await self._mark_stale(
+                    eq, f"ADR-0025: source {spec.module} {record_id} STALE"
+                )
+        except (InvalidTransition, RoleForbidden):
+            # 状态机拒绝（不在合法转移集合）⇒ 扫描失败
+            return _OUTCOME_FAILED
+        if not has_listener(CIA_MARK_STALE):
+            # 无 listener = FSM 转移没发生（审查 #28）。此时不能计入
+            # 「已标记 N 台」—— 那是操作者判断隔离了多少陈旧数据的唯一
+            # 依据，错了没有任何其他提示。注意这不能一刀切：replaces_design
+            # 等 claim-only 事件无 listener 属正常，见 CLAIM_ONLY_EVENTS。
+            return _OUTCOME_FAILED
+        return _OUTCOME_MARKED
+
+    async def _record_scan_outcome(
+        self,
+        *,
+        eq: EquipmentList,
+        outcome: str,
+        record_type: str,
+        record_id: uuid.UUID,
+        audit: AuditService,
+    ) -> None:
+        """把本次扫描结果写进 ``audit_logs``（并按失败次数置 NEED_RECALC）。
+
+        ⚠️ **审计行不无限增长**：只在「失败」或「有未复位失败时的成功」写行
+        ⇒ ⇒ ⇒ 稳态（无失败）**零审计行**；一次失败episode 最多 3 行。
+        """
+        next_seq, failures = await self._scan_audit_state(eq.equipment_id)
+        detail = {
+            "source_record_type": record_type,
+            "source_record_id": str(record_id),
+            "seq": next_seq,
+        }
+        if outcome == _OUTCOME_FAILED:
+            streak = failures + 1
+            if to_value(eq.actual_data_status) != ActualDataStatus.NEED_RECALC.value:
+                await audit.write(
+                    action=AuditAction.CIA_NOTIFIED,
+                    resource_type="equipment_list",
+                    resource_id=eq.equipment_id,
+                    user_id=None,
+                    detail={**detail, "reason": "SCAN_FAILED", "scan_attempts": streak},
+                )
+            if streak >= SCAN_FAILURE_THRESHOLD:
+                eq.actual_data_status = ActualDataStatus.NEED_RECALC.value
+            return
+        if failures:
+            # 成功（或空操作）⇒ 复位连续失败计数（留痕 ⇒ 复位可审计）
+            await audit.write(
+                action=AuditAction.CIA_NOTIFIED,
+                resource_type="equipment_list",
+                resource_id=eq.equipment_id,
+                user_id=None,
+                detail={**detail, "reason": "PROPAGATED", "scan_attempts": failures},
+            )
+
+    async def _scan_audit_state(self, equipment_id: uuid.UUID) -> tuple[int, int]:
+        """读该设备的 CIA 扫描审计 ⇒ 返回 ``(next_seq, 未复位的连续失败数)``。
+
+        ⚠️ **不能靠 `occurred_at` 排序**：同一事务内 `now()` 相同（PG 事务时间戳 /
+        SQLite 秒级）⇒ ⇒ ⇒ 每行带一个**单调序号** ``seq``（每台设备独立）
+        ⇒ ⇒ ⇒ 连续失败数 = 「seq 大于最后一次成功 seq 的失败行数」
+        ⇒ ⇒ ⇒ 与行的物理顺序**无关**。
+        """
+        rows = (
+            await self.session.execute(
+                select(AuditLog.detail_json).where(
+                    AuditLog.action == AuditAction.CIA_NOTIFIED.value,
+                    AuditLog.resource_type == "equipment_list",
+                    AuditLog.resource_id == str(equipment_id),
+                )
+            )
+        ).all()
+        next_seq = 1
+        success_seqs: list[int] = []
+        failure_seqs: list[int] = []
+        for (detail,) in rows:
+            detail = detail or {}
+            seq = detail.get("seq")
+            if not isinstance(seq, int):
+                continue
+            next_seq = max(next_seq, seq + 1)
+            reason = detail.get("reason")
+            if reason == "PROPAGATED":
+                success_seqs.append(seq)
+            elif reason == "SCAN_FAILED":
+                failure_seqs.append(seq)
+        last_success = max(success_seqs, default=0)
+        failures = sum(1 for seq in failure_seqs if seq > last_success)
+        return next_seq, failures
 
     async def _load_record(self, record_type: str, record_id: uuid.UUID):
         """按 record_type 名查 record。MVP：仅 PipingResult。"""

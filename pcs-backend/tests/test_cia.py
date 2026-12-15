@@ -328,8 +328,59 @@ async def test_propagate_dedup(db_session):
 
 
 # === propagate_to_equipment（ADR-0025）===
+#
+# ⚠️ **路由按真相源**（2026-12-15 · `TODO-238`）：来源记录的**类名** → 模块
+# ⇒ ⇒ ⇒ 命中 `source_module == 模块` 的设备行。
+# ⚠️ 旧实现只认 `PipingResult` ⇒ 而设备行的 `source_module` 只可能是那 8 个模块
+# ⇒ ⇒ ⇒ 传播恒返回 0（**死路径**）。
+# ⚠️ 失败计数 / NEED_RECALC / 计数复位的用例在
+# `tests/services/test_cia_equipment_propagation.py`（ADR-0025 语义专档）。
+
+
+def _make_pump(**overrides):
+    """PumpResult 来源行（PUMP 是设备联动的一个真模块）。"""
+    from app.models.calc import PumpResult
+
+    base = dict(
+        pump_id=uuid.uuid4(),
+        project_id=uuid.uuid4(),
+        workspace_id=uuid.uuid4(),
+        tag_number="P-1001",
+        sign_status="CHECKED",
+        approval_depth=2,
+        basic_info_json={},
+        fluid_properties_json={},
+        flow_rates_json={},
+        suction_calculation_json={},
+        discharge_calculation_json={},
+        differential_pressure_json={},
+        design_pressure_json={},
+        power_consumption_json={},
+    )
+    base.update(overrides)
+    return PumpResult(**base)
+
+
+def _make_pump_equipment(pump, **overrides):
+    """source_module='PUMP' 的 EquipmentList 行。"""
+    from app.models.equipment import EquipmentList
+
+    base = dict(
+        project_id=pump.project_id,
+        workspace_id=pump.workspace_id,
+        equipment_type_project_id=pump.project_id,
+        type_code="PUMP",
+        equipment_name=f"E-{pump.tag_number}",
+        tag_number=f"E-{pump.tag_number}",
+        source_module="PUMP",
+        source_record_id=pump.pump_id,
+    )
+    base.update(overrides)
+    return EquipmentList(**base)
+
 
 async def test_propagate_to_equipment_no_match(db_session):
+    """PipingResult **不是**来源模块（设备表只挂那 8 个模块）⇒ 传播 0。"""
     from app.services.cia_engine import CIAEngine
 
     pipe = _make_pipe()
@@ -342,141 +393,49 @@ async def test_propagate_to_equipment_no_match(db_session):
 
 
 async def test_propagate_to_equipment_marks_linked(db_session):
-    """PIPING 源的 EquipmentList 被标 STALE（ADR-0025）。
-
-    EquipmentList 当前未挂 sign_status；状态机会拒绝。
-    引擎用 try/except 跳过失败项，返回 0（设备联动路径仍命中）。
-    """
+    """PUMP 来源 ⇒ 设备被状态机标 STALE（ADR-0025 的联动本体）。"""
+    from app.core.enums import RecordSignStatus9
     from app.services.cia_engine import CIAEngine
 
-    pipe = _make_pipe()
-    db_session.add(pipe)
+    pump = _make_pump()
+    db_session.add(pump)
     await db_session.flush()
-    eq = _make_equipment(pipe)
+    eq = _make_pump_equipment(pump, sign_status=RecordSignStatus9.CHECKED)
     db_session.add(eq)
     await db_session.flush()
 
     n = await CIAEngine(db_session).propagate_to_equipment(
-        record_type="PipingResult", record_id=pipe.pipe_id
+        record_type="PumpResult", record_id=pump.pump_id
     )
-    # 状态机拒绝时 n=0；引擎不抛错即视为链路 OK
-    assert n >= 0
+    assert n == 1
+    await db_session.refresh(eq)
+    assert eq.sign_status == RecordSignStatus9.STALE
 
 
-async def test_propagate_to_equipment_only_piping_source(db_session):
-    """source_module != 'PIPING' 的 equipment 不被影响。"""
+async def test_propagate_to_equipment_other_module_not_affected(db_session):
+    """source_module 与来源模块不一致的设备不被影响。"""
     from app.services.cia_engine import CIAEngine
 
-    pipe = _make_pipe()
-    db_session.add(pipe)
+    pump = _make_pump()
+    db_session.add(pump)
     await db_session.flush()
-    eq = _make_equipment(pipe, source_module="OTHER")
+    eq = _make_pump_equipment(pump, source_module="OTHER")
     db_session.add(eq)
     await db_session.flush()
     n = await CIAEngine(db_session).propagate_to_equipment(
-        record_type="PipingResult", record_id=pipe.pipe_id
+        record_type="PumpResult", record_id=pump.pump_id
     )
     assert n == 0
 
 
 async def test_propagate_to_equipment_other_type_returns_zero(db_session):
-    """非 PipingResult 类型直接返回 0。"""
+    """不在真相源内的记录类型直接返回 0。"""
     from app.services.cia_engine import CIAEngine
 
     n = await CIAEngine(db_session).propagate_to_equipment(
         record_type="FlashResult", record_id=uuid.uuid4()
     )
     assert n == 0
-
-
-# === scan_attempts >= 3 → NEED_RECALC + audit（CIA_NOTIFIED）===
-
-async def test_propagate_to_equipment_scan_attempts_3_marks_need_recalc(db_session):
-    """scan_attempts >= 3：actual_data_status=NEED_RECALC + audit_logs 写 CIA_NOTIFIED。"""
-    from app.core.enums import ActualDataStatus, AuditAction
-    from app.services.cia_engine import CIAEngine
-
-    pipe = _make_pipe()
-    db_session.add(pipe)
-    await db_session.flush()
-    eq = _make_equipment(pipe)
-    db_session.add(eq)
-    await db_session.flush()
-    eq_id = eq.equipment_id
-
-    n = await CIAEngine(db_session).propagate_to_equipment(
-        record_type="PipingResult",
-        record_id=pipe.pipe_id,
-        scan_attempts=3,
-    )
-    assert n == 1
-    await db_session.flush()
-
-    # actual_data_status=NEED_RECALC
-    await db_session.refresh(eq)
-    assert eq.actual_data_status == ActualDataStatus.NEED_RECALC.value
-
-    # audit_logs 写一条 CIA_NOTIFIED
-    from sqlalchemy import select
-
-    from app.models.system import AuditLog
-
-    logs = (
-        await db_session.execute(
-            select(AuditLog).where(
-                AuditLog.resource_type == "equipment_list",
-                AuditLog.resource_id == str(eq_id),
-                AuditLog.action == AuditAction.CIA_NOTIFIED.value,
-            )
-        )
-    ).scalars().all()
-    assert len(logs) == 1
-    assert logs[0].detail_json["reason"] == "SCAN_FAILED"
-    assert logs[0].detail_json["scan_attempts"] == 3
-
-
-async def test_propagate_to_equipment_scan_attempts_below_3_no_need_recalc(db_session):
-    """scan_attempts < 3：状态机 MARK_STALE，不写 NEED_RECALC、不写 CIA_NOTIFIED 审计。"""
-    from sqlalchemy import select
-
-    from app.core.enums import ActualDataStatus, AuditAction, RecordSignStatus9
-    from app.models.system import AuditLog
-    from app.services.cia_engine import CIAEngine
-
-    pipe = _make_pipe()
-    db_session.add(pipe)
-    await db_session.flush()
-    eq = _make_equipment(pipe)
-    db_session.add(eq)
-    await db_session.flush()
-    # 把设备设为 CHECKED，MARK_STALE 才能从 CHECKED → STALE
-    eq.sign_status = RecordSignStatus9.CHECKED
-    await db_session.flush()
-    await db_session.refresh(eq)
-
-    n = await CIAEngine(db_session).propagate_to_equipment(
-        record_type="PipingResult",
-        record_id=pipe.pipe_id,
-        scan_attempts=2,
-    )
-    assert n == 1  # 状态机成功标记
-    await db_session.flush()
-
-    # sign_status 经状态机变 STALE
-    await db_session.refresh(eq)
-    assert eq.sign_status == RecordSignStatus9.STALE
-    # actual_data_status 仍是默认 NOT_ENTERED
-    assert eq.actual_data_status == ActualDataStatus.NOT_ENTERED.value
-
-    # 无 CIA_NOTIFIED 审计
-    logs = (
-        await db_session.execute(
-            select(AuditLog).where(
-                AuditLog.action == AuditAction.CIA_NOTIFIED.value
-            )
-        )
-    ).scalars().all()
-    assert len(logs) == 0
 
 
 # === _load_record ===
