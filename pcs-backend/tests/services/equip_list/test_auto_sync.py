@@ -234,3 +234,179 @@ async def test_开关关闭_状态联动仍跑(db_session, auto_sync_off):
     assert result["marked"] == 1
     await db_session.refresh(eq)
     assert eq.sign_status == RecordSignStatus9.STALE
+
+
+# ---------------------------------------------------------------------------
+# 4 · 整支评审修复（2026-12-15 · Critical C1 / Important I1·I2·I3·I5·I6）
+# ---------------------------------------------------------------------------
+
+
+async def test_create_only_已有设备行_不覆盖不拉回(db_session):
+    """`create_only=True` ⇒ 锁内复查到已有行 ⇒ **不动它**（不拉回 CHECKED）。
+
+    ⚠️ 评审 I2：清扫的「缺失」预检在 **advisory lock 之外** ⇒ ⇒ ⇒ 预检后、
+    拿锁前若有人工/接口同步建了行（且已标 STALE）⇒ ⇒ ⇒ 不带 `create_only`
+    就会走 UPDATE 路径 ⇒ ⇒ ⇒ **把人工 STALE 处置拉回 CHECKED**。
+    """
+    from app.services.equip_list.sync_service import sync_from_source
+
+    pump = _make_pump()
+    db_session.add(pump)
+    await db_session.flush()
+    eq = EquipmentList(
+        project_id=pump.project_id,
+        workspace_id=pump.workspace_id,
+        equipment_type_project_id=pump.project_id,
+        type_code="P",
+        equipment_name="E-P-2001",
+        tag_number=pump.tag_number,
+        source_module="PUMP",
+        source_service="pump_service",
+        source_record_id=pump.pump_id,
+        sign_status=RecordSignStatus9.STALE,
+    )
+    db_session.add(eq)
+    await db_session.flush()
+
+    out = await sync_from_source(
+        source_module="PUMP",
+        source_service="pump_service",
+        source_record_id=pump.pump_id,
+        db=db_session,
+        create_only=True,
+    )
+
+    assert out is None
+    await db_session.refresh(eq)
+    assert eq.sign_status == RecordSignStatus9.STALE
+    assert eq.equipment_status is None or eq.equipment_status != "E"
+
+
+async def test_清扫遇坏数据_不炸整轮_其余照常创建(db_session, monkeypatch):
+    """一条来源写库失败（真实 DB 错误 ⇒ 事务被污染）⇒ **其余来源照常创建**。
+
+    ⚠️ 评审 I3：逐行 `except` **不回滚** ⇒ ⇒ ⇒ 失败的 flush 让 session 进入
+    「需回滚」状态 ⇒ ⇒ ⇒ 后续每个候选都抛 `PendingRollbackError`（又被同一
+    `except` 吞掉）⇒ ⇒ ⇒ 整轮**静默零创建** ⇒ ⇒ ⇒ 末尾 commit 才炸。
+    ⇒ ⇒ ⇒ 正确做法：**每行一个 savepoint**（`begin_nested`）⇒ 失败只回滚那一行。
+    """
+    from sqlalchemy.exc import IntegrityError
+
+    from app.services.equip_list import linkage
+
+    bad = _make_pump(tag_number="P-BAD")
+    good = _make_pump(tag_number="P-GOOD")
+    db_session.add_all([bad, good])
+    await db_session.flush()
+
+    real_sync = linkage.sync_from_source
+
+    async def _fake(*, source_module, source_service, source_record_id, db, **kw):
+        if source_record_id == bad.pump_id:
+            # 真实 DB 错误：主键冲突 ⇒ 事务被污染
+            db.add(
+                PumpResult(
+                    pump_id=bad.pump_id,
+                    project_id=bad.project_id,
+                    workspace_id=bad.workspace_id,
+                    tag_number="DUP",
+                    sign_status=RecordSignStatus9.CHECKED,
+                    approval_depth=1,
+                    basic_info_json={},
+                    fluid_properties_json={},
+                    flow_rates_json={},
+                    suction_calculation_json={},
+                    discharge_calculation_json={},
+                    differential_pressure_json={},
+                    design_pressure_json={},
+                    power_consumption_json={},
+                )
+            )
+            await db.flush()
+            raise IntegrityError("INSERT", {}, Exception("dup"))
+        return await real_sync(
+            source_module=source_module,
+            source_service=source_service,
+            source_record_id=source_record_id,
+            db=db,
+            **kw,
+        )
+
+    monkeypatch.setattr(linkage, "sync_from_source", _fake)
+
+    result = await linkage.sync_equipment_sources(db_session)
+
+    assert result["created"] == 1
+    devices = await _devices(db_session)
+    assert [d.tag_number for d in devices] == ["P-GOOD"]
+
+
+async def test_VESSEL_sizing子服务_source_service取专用名(db_session):
+    """C-08（sizing 6 列有值）⇒ `source_service=two_phase_separator_sizing_service`。
+
+    ⚠️ 评审 I1：SPEC P7 §4.3「C-08/C-07/C-10 三个 VESSEL 子服务的设备记录
+    共用 TypeCode 组 D/V/T/R，**由 `source_service` 字段区分**」
+    ⇒ ⇒ ⇒ 写模块级通用值（`vessel_service`）等于把这个字段废掉。
+    """
+    from app.models.calc import VesselResult
+
+    vessel = VesselResult(
+        vessel_id=uuid.uuid4(),
+        project_id=uuid.uuid4(),
+        workspace_id=uuid.uuid4(),
+        tag_number="V-3001",
+        sign_status=RecordSignStatus9.CHECKED,
+        approval_depth=2,
+        input_json={},
+        output_json={},
+        vmax_m_s=1.5,
+        csa_min_m2=2.0,
+    )
+    db_session.add(vessel)
+    await db_session.flush()
+
+    result = await sync_equipment_sources(db_session)
+
+    assert result["created"] == 1
+    devices = await _devices(db_session)
+    assert devices[0].source_service == "two_phase_separator_sizing_service"
+
+
+async def test_VESSEL_非sizing_source_service取模块默认(db_session):
+    """C-07（非 sizing）⇒ `source_service=vessel_service`（本仓真实服务名）。"""
+    from app.models.calc import VesselResult
+
+    vessel = VesselResult(
+        vessel_id=uuid.uuid4(),
+        project_id=uuid.uuid4(),
+        workspace_id=uuid.uuid4(),
+        tag_number="V-3002",
+        sign_status=RecordSignStatus9.CHECKED,
+        approval_depth=2,
+        input_json={},
+        output_json={},
+    )
+    db_session.add(vessel)
+    await db_session.flush()
+
+    result = await sync_equipment_sources(db_session)
+
+    assert result["created"] == 1
+    devices = await _devices(db_session)
+    assert devices[0].source_service == "vessel_service"
+
+
+async def test_清扫取全局锁_两轮不重叠(db_session, monkeypatch):
+    """评审 I6：清扫入口取**全局 advisory lock** ⇒ 两轮不会重叠。"""
+    from app.services.equip_list import linkage
+
+    calls: list[tuple] = []
+
+    async def _spy(session, *, record_table, record_id):
+        calls.append((record_table, record_id))
+
+    monkeypatch.setattr(linkage, "acquire_record_lock", _spy)
+
+    await linkage.sync_equipment_sources(db_session)
+
+    assert calls == [("equip_list_sweep", "global")]

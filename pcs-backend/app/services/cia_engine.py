@@ -441,7 +441,23 @@ class CIAEngine:
                     detail={**detail, "reason": "SCAN_FAILED", "scan_attempts": streak},
                 )
             if streak >= SCAN_FAILURE_THRESHOLD:
+                already = (
+                    to_value(eq.actual_data_status) == ActualDataStatus.NEED_RECALC.value
+                )
                 eq.actual_data_status = ActualDataStatus.NEED_RECALC.value
+                if not already:
+                    # ⚠️ **告警**（ADR-0025「+ 告警」）：先落 `logger.warning`
+                    # ⇒ ⇒ ⇒ 运维在日志里能立刻看到「哪台设备的数据需要重算」。
+                    # ⚠️ **真正的通知通道**（`app/services/notifications/`）
+                    # ⇒ ⇒ ⇒ **未接** ⇒ ⇒ ⇒ 登记 TODO（见 `TODOS.md`）。
+                    logger.warning(
+                        "CIA 扫描连续失败 %d 次 ⇒ 设备数据需重算："
+                        "equipment_id=%s source=%s/%s",
+                        streak,
+                        eq.equipment_id,
+                        record_type,
+                        record_id,
+                    )
             return
         if failures:
             # 成功（或空操作）⇒ 复位连续失败计数（留痕 ⇒ 复位可审计）

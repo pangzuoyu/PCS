@@ -60,6 +60,11 @@ class SourceModuleSpec:
         auto_sync: 该模块是否参与「CHECKED 触发自动同步进设备表」。
         source_service: 写进 ``equipment_list.source_service`` 的服务名
             （如 ``"pump_service"``；命名与 ``app/services/<模块>/`` 包名一致）。
+        discriminator_cols: **判别列** —— 任何一列非空 ⇒ 该行属于**专用子服务**
+            ⇒ ⇒ ⇒ 写进 ``source_service`` 的值改用 ``special_source_service``。
+            （VESSEL 的 C-08 sizing 与 C-07 共用一张表 ⇒ 靠 sizing 6 列区分。
+            见 SPEC P7 §4.3「C-08/C-07/C-10 三个 VESSEL 子服务的设备记录共用
+            TypeCode 组 D/V/T/R，由 ``source_service`` 字段区分」。）
     """
 
     module: str
@@ -67,12 +72,30 @@ class SourceModuleSpec:
     id_col: str
     auto_sync: bool
     source_service: str
+    discriminator_cols: tuple[str, ...] = ()
+    special_source_service: str | None = None
 
 
 #: 全部 8 个来源模块（唯一真相源）。
 SOURCE_MODULE_SPECS: tuple[SourceModuleSpec, ...] = (
     SourceModuleSpec("PUMP", PumpResult, "pump_id", True, "pump_service"),
-    SourceModuleSpec("VESSEL", VesselResult, "vessel_id", True, "vessel_service"),
+    SourceModuleSpec(
+        "VESSEL",
+        VesselResult,
+        "vessel_id",
+        True,
+        "vessel_service",
+        # C-08 两相分离器 sizing（P6-4 T2 填的 6 列）⇒ 走专用子服务名
+        discriminator_cols=(
+            "vmax_m_s",
+            "csa_min_m2",
+            "csa_actual_m2",
+            "nozzle_min_id_m",
+            "control_height_m",
+            "residence_time_s",
+        ),
+        special_source_service="two_phase_separator_sizing_service",
+    ),
     SourceModuleSpec(
         "HEAT", HeatResult, "heat_exchanger_id", True, "heat_service"
     ),

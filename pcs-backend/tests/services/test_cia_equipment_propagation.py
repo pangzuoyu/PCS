@@ -94,10 +94,13 @@ async def _cia_audits(db, equipment_id: uuid.UUID) -> list[AuditLog]:
                 AuditLog.resource_type == "equipment_list",
                 AuditLog.resource_id == str(equipment_id),
             )
-            .order_by(AuditLog.occurred_at)
         )
     ).scalars().all()
-    return list(rows)
+    # ⚠️ **按 `seq` 排**（不按 `occurred_at`）：同一事务内时间戳相同（PG 事务
+    # 时间戳 / SQLite 秒级）⇒ ⇒ ⇒ 按时间排等于按插入顺序 ⇒ ⇒ ⇒ 理论 flaky。
+    return sorted(
+        rows, key=lambda r: (r.detail_json or {}).get("seq", 0)
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -265,3 +268,26 @@ async def test_成功一次_连续计数复位(db_session, pump_and_equipment):
     assert any(a.detail_json["reason"] == "PROPAGATED" for a in audits)
     await db_session.refresh(eq)
     assert eq.actual_data_status == ActualDataStatus.NOT_ENTERED.value
+
+
+async def test_连续失败三次_记告警日志(db_session, pump_and_equipment, caplog):
+    """ADR-0025 的「+ **告警**」⇒ 达阈值时必须留一条 **WARNING** 日志。
+
+    ⚠️ 评审 I7：此前只落了 `actual_data_status` + 审计行 ⇒ **没有任何告警**
+    ⇒ ⇒ ⇒ 运维看不到「哪台设备的数据需要重算」。
+    """
+    import logging
+
+    pump, eq = pump_and_equipment
+    eq.sign_status = RecordSignStatus9.DRAFT
+    await db_session.flush()
+
+    engine = CIAEngine(db_session)
+    with caplog.at_level(logging.WARNING, logger="app.services.cia_engine"):
+        for _ in range(3):
+            await engine.propagate_to_equipment(
+                record_type="PumpResult", record_id=pump.pump_id
+            )
+
+    warns = [r.getMessage() for r in caplog.records if r.levelno >= logging.WARNING]
+    assert any("需重算" in m for m in warns), warns
