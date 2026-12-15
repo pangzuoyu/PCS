@@ -11533,7 +11533,7 @@ export interface components {
             status: string;
             /**
              * Published At
-             * @description 发布时间（ISO 8601）
+             * @description **本次发布**的时刻（ISO 8601 · UTC）⇒ ⚠️ 不是文件创建时刻（同内容会去重复用同一个文件 ⇒ 那是首次生成时刻）
              */
             published_at: string;
             /** @description 发布时刻的窗口快照 */
@@ -17035,9 +17035,12 @@ export interface components {
          * @description **显式声明接受窗口期**（ADR-0025 的另一半）。
          *
          *     ⚠️ **语义校验归 service 层**（`app/services/equip_list/publish.py`）⇒
-         *     ⇒ ⇒ 这里**只做类型校验** ⇒ ⇒ ⇒ 同一个错误条件**只对应一个错误码**
+         *     ⇒ ⇒ 这里**只做类型校验** ⇒ ⇒ ⇒ 同一**类语义**只对应一个错误码
          *     （`EQUIP_LIST_PUBLISH_WINDOW_TOO_LONG` / `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID`）
          *     ⇒ ⇒ ⇒ 框架的 422（`VALIDATION_ERROR`）不会与业务码抢同一个条件。
+         *     ⚠️ `reason` **缺省即空串**（不 `...`）⇒ 「没写理由」由 **service 层**
+         *     判成 `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID` ⇒ ⇒ ⇒ 不会与框架的
+         *     `VALIDATION_ERROR` 分成两个码（评审 A1 · 2026-12-15）。
          */
         PublishWindowAcceptanceRequest: {
             /**
@@ -17048,6 +17051,7 @@ export interface components {
             /**
              * Reason
              * @description 声明理由（必填 ⇒ 「谁、为什么」可追）
+             * @default
              */
             reason: string;
         };
@@ -17066,9 +17070,15 @@ export interface components {
              * @description 待重算的设备数（⇒ 硬阻断）
              */
             need_recalc_count: number;
-            /** Syncing Equipment Ids */
+            /**
+             * Syncing Equipment Ids
+             * @description 「同步中」的设备 id 样本（**最多 20 个** ⇒ 超出只给计数）
+             */
             syncing_equipment_ids?: string[];
-            /** Need Recalc Equipment Ids */
+            /**
+             * Need Recalc Equipment Ids
+             * @description 待重算的设备 id 样本（**最多 20 个** ⇒ 超出只给计数）
+             */
             need_recalc_equipment_ids?: string[];
         };
         /**

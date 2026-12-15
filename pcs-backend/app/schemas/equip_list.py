@@ -152,9 +152,12 @@ class PublishWindowAcceptanceRequest(BaseModel):
     """**显式声明接受窗口期**（ADR-0025 的另一半）。
 
     ⚠️ **语义校验归 service 层**（`app/services/equip_list/publish.py`）⇒
-    ⇒ ⇒ 这里**只做类型校验** ⇒ ⇒ ⇒ 同一个错误条件**只对应一个错误码**
+    ⇒ ⇒ 这里**只做类型校验** ⇒ ⇒ ⇒ 同一**类语义**只对应一个错误码
     （`EQUIP_LIST_PUBLISH_WINDOW_TOO_LONG` / `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID`）
     ⇒ ⇒ ⇒ 框架的 422（`VALIDATION_ERROR`）不会与业务码抢同一个条件。
+    ⚠️ `reason` **缺省即空串**（不 `...`）⇒ 「没写理由」由 **service 层**
+    判成 `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID` ⇒ ⇒ ⇒ 不会与框架的
+    `VALIDATION_ERROR` 分成两个码（评审 A1 · 2026-12-15）。
     """
 
     window_seconds: int = Field(
@@ -165,7 +168,7 @@ class PublishWindowAcceptanceRequest(BaseModel):
         ),
     )
     reason: str = Field(
-        ...,
+        default="",
         description="声明理由（必填 ⇒ 「谁、为什么」可追）",
     )
 
@@ -188,8 +191,14 @@ class PublishWindowSnapshot(BaseModel):
 
     syncing_count: int = Field(..., description="「同步中」的设备数")
     need_recalc_count: int = Field(..., description="待重算的设备数（⇒ 硬阻断）")
-    syncing_equipment_ids: list[uuid.UUID] = Field(default_factory=list)
-    need_recalc_equipment_ids: list[uuid.UUID] = Field(default_factory=list)
+    syncing_equipment_ids: list[uuid.UUID] = Field(
+        default_factory=list,
+        description="「同步中」的设备 id 样本（**最多 20 个** ⇒ 超出只给计数）",
+    )
+    need_recalc_equipment_ids: list[uuid.UUID] = Field(
+        default_factory=list,
+        description="待重算的设备 id 样本（**最多 20 个** ⇒ 超出只给计数）",
+    )
 
 
 class EquipmentListPublishResponse(BaseModel):
@@ -197,7 +206,13 @@ class EquipmentListPublishResponse(BaseModel):
 
     report_file_id: uuid.UUID = Field(..., description="发布件（设备一览表 XLSX）")
     status: str = Field(..., description="发布件状态（SUCCEEDED）")
-    published_at: str = Field(..., description="发布时间（ISO 8601）")
+    published_at: str = Field(
+        ...,
+        description=(
+            "**本次发布**的时刻（ISO 8601 · UTC）"
+            "⇒ ⚠️ 不是文件创建时刻（同内容会去重复用同一个文件 ⇒ 那是首次生成时刻）"
+        ),
+    )
     window: PublishWindowSnapshot = Field(..., description="发布时刻的窗口快照")
     accepted_window: PublishWindowAcceptanceRequest | None = Field(
         default=None, description="本次发布是否显式声明了窗口期"

@@ -17,6 +17,7 @@ Per R8 ruling 补 API 层；与 sync_service (S1-4) 协同：
 
 from __future__ import annotations
 
+import datetime as dt
 import uuid
 from typing import Annotated
 
@@ -36,13 +37,14 @@ from app.schemas.equip_list import (
     EquipListResponse,
     EquipListSyncRequest,
     EquipListSyncResponse,
-    PublishWindowSnapshot,
 )
 from app.services.audit_service import AuditService
 from app.services.equip_list import persist_service, sync_service
 from app.services.equip_list.publish import (
     WindowAcceptance,
     assert_publish_allowed,
+    build_publish_artifact,
+    to_window_snapshot,
 )
 from app.services.user_project_service import (
     UserProjectService,
@@ -595,20 +597,9 @@ async def publish_equipment_list(
             reason=body.accept_window.reason,
         )
     window = await assert_publish_allowed(db, body.project_id, acceptance)
+    row = await build_publish_artifact(db, project_id=body.project_id)
 
-    from app.services.report import report_service
-    from app.schemas.report_style import ReportStyle
-
-    row = await report_service.generate(
-        report_type="EQUIPMENT_LIST",
-        project_id=body.project_id,
-        record_ids=[],
-        output_format="xlsx",
-        style=ReportStyle(),
-        ctx={"project_no": "", "doc_no": "", "rev": ""},
-        db=db,
-    )
-
+    published_at = dt.datetime.now(dt.UTC)
     await AuditService(db).write(
         action=AuditAction.EQUIP_LIST_PUBLISHED,
         resource_type="equipment_list",
@@ -617,6 +608,8 @@ async def publish_equipment_list(
         detail={
             "report_file_id": str(row.report_file_id),
             "window": window.as_dict(),
+            "approved_by": str(user.user_id),
+            "published_at": published_at.isoformat(),
             "accepted_window": (
                 None
                 if acceptance is None
@@ -632,12 +625,7 @@ async def publish_equipment_list(
     return EquipmentListPublishResponse(
         report_file_id=row.report_file_id,
         status=to_value(row.status),
-        published_at=row.created_at.isoformat() if row.created_at else "",
-        window=PublishWindowSnapshot(
-            syncing_count=window.syncing_count,
-            need_recalc_count=window.need_recalc_count,
-            syncing_equipment_ids=list(window.syncing_equipment_ids),
-            need_recalc_equipment_ids=list(window.need_recalc_equipment_ids),
-        ),
+        published_at=published_at.isoformat(),
+        window=to_window_snapshot(window),
         accepted_window=body.accept_window,
     )
