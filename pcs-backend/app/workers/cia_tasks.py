@@ -46,7 +46,8 @@ async def scan_stale_full(ctx) -> None:
         linkage = await sync_equipment_sources(session)
         await session.commit()
         logger.info(
-            "CIA full scan: %d marked STALE; 设备联动 %d 台",
+            "CIA full scan: %d marked STALE; 设备联动 %d 台; 自动同步新建 %d 台",
             marked,
             linkage["marked"],
+            linkage.get("created", 0),
         )
