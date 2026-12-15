@@ -18,19 +18,18 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 247 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 248 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（34 条）⇒ ⇒ **已关闭**的 247 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（36 条）⇒ ⇒ **已关闭**的 248 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
 | `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（**除冷却塔外都未做**） |
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
-| `TODO-240` | 🟡 | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 |
 | `TODO-301` | 🟡 | SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** |
 | `TODO-302` | 🟡 | ADR-0025「`audit_logs` 记录**每次扫描完成**」⇒ 实现**稳态零审计行** |
 | `TODO-303` | 🟡 | ADR-0025 写的 `remarks="SCAN_FAILED"` ⇒ `audit_logs` **无 `remarks` 列** |
@@ -38,6 +37,9 @@
 | `TODO-305` | 🟡 | ADR-0025「+ **告警**」⇒ 实现只落 `logger.warning` ⇒ **通知通道未接** |
 | `TODO-306` | 🟡 | `scan_stale` 仍只覆盖 `PipingResult` ⇒ 8 个来源模块**不会**被哈希扫描自动标 STALE |
 | `TODO-307` | 🟢 | 裁决实施批 C 最终评审的 **6 条 MINOR + 1 条余项** 未修 |
+| `TODO-308` | 🟡 | 设备一览表的**交付物签署发布**未做（需产品定签署矩阵与审批角色） |
+| `TODO-309` | 🟡 | `POST /report/generate` **仍可**生成 `EQUIPMENT_LIST` ⇒ 发布期闸只约束「发布」路径 |
+| `TODO-310` | 🟢 | ADR-0025 的 **SPEC 引用漂移**（P1 V1.3 §3.2.5 在仓内不存在）⇒ 需 ADR 措辞修订 |
 | `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
 | `TODO-290` | 🟡 | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** |
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
@@ -292,21 +294,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - **证据**: `package.json` 无 reactflow/dagre/elkjs 依赖；`PipeNetTopologyPage.tsx` 仍手写 SVG。
 - **Owner**: 待认领
 
-### TODO-240: ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 🟡
-
-**证据**：
-
-- `docs/adr/0025-equipment-eventual-consistency-window.md:14`
-  「设备一览表（EQUIP_LIST）发布时必须等待 CIA 扫描完成**或显式声明接受窗口期**」；
-  `:26`「设备一览表发布的 SPEC-P1 V1.3 §3.2.5 需声明窗口期」；
-- ⇒ ⇒ ⇒ 这两条是**发布流程**要求（不是前端标记）⇒ ⇒ ⇒ 批 A（TODO-014）
-  **只做前端标记** ⇒ ⇒ ⇒ **不在本批范围**（⇒ ⇒ ⇒ 登记在此，不假装做了）；
-- ⇒ ⇒ ⇒ 且与 **TODO-238 耦合**：扫描链路本身**不触发**设备联动
-  ⇒ ⇒ ⇒ 「等待扫描完成」现在**没有意义**。
-
-**建议**：等 TODO-238 修完再落地发布期闸门（发布确认里显式列出
-「本次发布接受的窗口期」）。
-
 ## TODO-301: SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** 🟡
 
 **证据**（裁决实施批 C · 2026-12-15）：
@@ -419,6 +406,44 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - **I6 余项** · cron 仍 `unique=False`（一轮超时会与下一轮重叠 ⇒ 本批用**全局
   advisory lock** 让两轮串行 ⇒ ⇒ ⇒ 但调度层仍可重叠 ⇒ ⇒ ⇒ 改 `unique=True`
   影响面更大 ⇒ 延后）。
+
+## TODO-308: 设备一览表的**交付物签署发布**未做（需产品定签署矩阵与审批角色） 🟡
+
+**证据**（裁决实施批 D · `TODO-240` · 2026-12-15）：
+
+- SPEC **P7 `:189`**「设备一览表（EQUIP_LIST）… **经交付物机制签署发布**」·
+  SPEC **P8 `:165`**「正式交付文档生成时创建 `deliverables` 记录，**走交付物签署矩阵发布**」；
+- 本批落的是**报表形态**的发布（`POST /api/v1/equipment-list/publish` ⇒ 设备一览表
+  XLSX + 审计 `EQUIP_LIST_PUBLISHED`）⇒ ⇒ ⇒ **交付物那条路没做**；
+- ⇒ ⇒ ⇒ 交付物签署需要**签署矩阵 + 审批角色** ⇒ ⇒ ⇒ 那是**产品口径**
+  ⇒ ⇒ ⇒ **不得由实现代裁** ⇒ ⇒ ⇒ 交人。
+
+**归属**：产品裁决（与 `TODO-206` / `TODO-299` 同类 · **交人**）
+
+## TODO-309: `POST /report/generate` **仍可**生成 `EQUIPMENT_LIST` ⇒ 发布期闸只约束「发布」路径 🟡
+
+**证据**（裁决实施批 D · 2026-12-15）：
+
+- `app/services/report/report_service.py::generate` 接受 `report_type="EQUIPMENT_LIST"`
+  ⇒ ⇒ ⇒ 那条路**不经过** `app/services/equip_list/publish.py` 的闸；
+- ⇒ ⇒ ⇒ 直接调生成接口仍可拿到**未收敛**的设备一览表（闸只挂在新增的发布端点上）；
+- ⇒ ⇒ ⇒ 本批**刻意**只在**新增发布端点**上挂闸（契约零变化 · 既有端点行为不动）
+  ⇒ ⇒ ⇒ 收口方式（拦生成 / 生成后打标 / 让生成也走闸）**需产品定**。
+
+**归属**：下批（须与 `TODO-240` 的闸口径**保持一致**）
+
+## TODO-310: ADR-0025 的 **SPEC 引用漂移**（P1 V1.3 §3.2.5 在仓内不存在）⇒ 需 ADR 措辞修订 🟢
+
+**证据**（裁决实施批 D · 2026-12-15）：
+
+- ADR-0025 `:26` 写「设备一览表发布的 **SPEC-P1 V1.3 §3.2.5** 需声明窗口期」；
+- 实测：P1 当前版本 **V1.2** · P1 `:309` = 「**3.2.5 工作区管理**」·
+  「设备一览」在 P1 里 **0 命中** ⇒ ⇒ ⇒ ADR 引用的章节**不存在**；
+- 实际对应：SPEC **P8 `:157`**（设备一览表 XLSX）+ **P7 `:189`** / **P8 `:165`**
+  （交付物签署发布）；
+- 逐条核对见 `docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md` §1。
+
+**归属**：文档批（可与 `TODO-302/303` 一并做 · **改 ADR 措辞**）
 
 ## 仍未解决（本会话结束时的状态）
 
@@ -1376,10 +1401,11 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（247 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（248 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-240` | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 ✅ 已闭（2026-12-15 · 裁决实施批 D · 3 个任务 · commits `5bb74dfd` / `dea74136`）⇒ ⇒ ⇒ ① **发布期闸服务** `app/services/equip_list/publish.py`（`assess_publish_window` / `assert_publish_allowed` · 两级判据：**待重算硬阻断**（409 `EQUIP_LIST_PUBLISH_RECALC_REQUIRED`）+ **同步中窗口阻断**（409 `EQUIP_LIST_PUBLISH_WINDOW_OPEN`）· 显式声明窗口 **≤ 300 秒**（ADR-0025 的「≤ 5 分钟」）+ **必填理由** ⇒ 语义校验**全在 service 层** ⇒ 一条件一错误码）⇒ 判据与前端「同步中」**同一份事实**（来源 `sign_status` + 设备 `sign_status`）② **发布端点** `POST /api/v1/equipment-list/publish`（角色 DESIGNER/PROCESS_CONTROLLER/SYSTEM_ADMIN + 项目守卫 404 同形 + 发布件 = 设备一览表 XLSX `report_files` + 审计 `EQUIP_LIST_PUBLISHED` · **零 Schema 变更**）③ **SPEC 修订登记** `docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md`（含 ADR 的 SPEC 引用漂移逐条核对）⇒ 遗留登记 `TODO-308`（交付物签署发布 · **交人**）/ `TODO-309`（`/report/generate` 生成路径绕过）/ `TODO-310`（ADR 措辞修订） | 2026-12-15 |
 | `TODO-238` | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 ✅ 已闭（2026-12-15 · 裁决实施批 C · 4 个任务 · commits `5faa7a6e` / `034d5d8c` / `d65cc7cf` / `17400393` + 评审修复轮 `b8321404` / `37e62d8e`）⇒ ⇒ ⇒ ① **唯一真相源**：新建 `app/services/equip_list/source_modules.py`（`SourceModuleSpec` · 8 个来源模块 · `module`/`orm_cls`/`id_col`/`auto_sync`/`source_service`/`discriminator_cols`/`special_source_service`）⇒ `source_resolver._MODULE_DISPATCH` 改为**派生** ⇒ 顺带修掉 `HEAT` 的 `id_col` 写成**不存在的** `heat_id`（真列 = `heat_exchanger_id` ⇒ HEAT 设备同步此前**恒抛 AttributeError**）⇒ 守卫：每个 `id_col` 必须真在 ORM 类上 ② **传播扩到 8 个模块**（此前只认 `PipingResult` ⇒ 与 `source_module` 取值域**互不相交** ⇒ 恒返回 0）③ **失败计数落 `audit_logs`**（**零 Schema 变更** · `action=CIA_NOTIFIED` · `detail_json.reason=SCAN_FAILED` · 每行带**单调 `seq`** ⇒ 计数**与行序无关**）⇒ 连续失败 3 次 ⇒ `equipment_list.actual_data_status=NEED_RECALC` + **告警日志**（此前 `scan_attempts` **零调用方** ⇒ 该分支**永不触发**；且异常被吞 ⇒ 升级路径**不可达** ⇒ bug-2386）④ **清扫 + cron 接线**：新建 `app/services/equip_list/linkage.py::sync_equipment_sources`（来源 STALE/CHANGED ⇒ 设备 CHECKED ⇒ 标 STALE）⇒ 挂在 **5 分钟兜底 cron** `scan_stale_full` 上（1 分钟增量档不跑）⇒ ⇒ ⇒ ADR-0025 的「≤ 5 分钟窗口」**从空变有内容** ⑤ **`equip_list.auto_sync_enabled` 接线**（SPEC P9 §3.2.5「CHECKED 触发同步的总开关」· 此前**零消费方**）⇒ 来源 CHECKED + 模块 `auto_sync=True` + 设备行**缺失** ⇒ 自动创建设备行（**只创建、不覆盖** ⇒ 两种键都查 ⇒ 人工处置过的 `STALE` 设备不会被拉回）⇒ **VESSEL 子服务**按 sizing 6 判别列派生 `source_service`（SPEC P7 §4.3 C-08）⇒ 守卫 7 例（`tests/services/equip_list/test_auto_sync.py`）⑥ **缺陷补记** `.wolf/buglog.json` 4 条（bug-2383 / 2384 / 2385 / 2386）⑦ **整支最终评审**（`78724af4..17400393`）⇒ C1 + I1~I8 修（VESSEL 子服务 / `create_only` / savepoint / 单事务 / `IN` 分块 / 全局锁 / 告警日志 / 台账登记）⇒ 7 条 MINOR 延后 ⇒ `TODO-307` ⑧ 批末闸门 **四条车道逐条列名 + 仓内 9 条 + 契约门 G-08 + 前端** ⇒ 见 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch3.md` | 2026-12-15 |
 | `TODO-296` | 前端导入向导**只显示** `committed_count` ✅ 已闭（2026-12-15 · 裁决实施批 B · Task 2 · commit `1a38286`）⇒ ⇒ ⇒ 确认步**三个计数全显示**（`committed_count` / `skipped_count` / `unreliable_count`）⇒ **零值也显示**（不再「无」了事）⇒ 非零**高亮** ⇒ 纯前端、无契约变更 ⇒ 守卫 `tests/pages/sim/ImportWizardPage.counts.test.tsx` | 2026-12-15 |
 | `TODO-298` | 裁决实施批 A 的**最终评审 7 条 MINOR** 未修 ✅ 已闭（2026-12-15 · 裁决实施批 B · Task 3 · commit `31b56bb` + 评审修复轮）⇒ ⇒ ⇒ M-1 404 写法统一 · M-2 前端错误信封（`code`/`message`）带上 · M-3 词表 f-string detail · M-4 同码多站点 message **确定性**（最长 → 众数 → 字典序）· M-5（随批 A 更正）· M-6 mock 的 404 体纳入契约校验 · M-7 契约 404 体有 schema（⇒ 滚基线 + 重生成 `api.d.ts`）⇒ ⇒ ⇒ 批 B 评审**新产 4 条 MINOR** ⇒ 延后登记 ⇒ `TODO-300` | 2026-12-15 |

@@ -3331,6 +3331,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/equipment-list/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish Equipment List
+         * @description **发布设备一览表**（ADR-0025 的发布期条款）。
+         *
+         *     ADR-0025：「设备一览表（EQUIP_LIST）发布时**必须等待 CIA 扫描完成**
+         *     或**显式声明接受窗口期**」⇒ ⇒ ⇒ 本端点就是那个闸：
+         *
+         *     1. **项目守卫**（无权 ⇒ **404**，与「项目不存在」同形 ⇒ 枚举不出）；
+         *     2. **闸**（`app/services/equip_list/publish.py`）：
+         *        - 待重算（`NEED_RECALC`）⇒ **409** 硬阻断（声明窗口也救不了）；
+         *        - 「同步中」（来源已变、设备未跟上）⇒ **409**，除非显式声明接受窗口；
+         *        - 声明的窗口 > 300 秒 ⇒ **422**（与 ADR 的「≤ 5 分钟」冲突）；
+         *     3. **生成发布件**（设备一览表 XLSX）+ 写审计 `EQUIP_LIST_PUBLISHED`。
+         *
+         *     ⚠️ **发布件 = 报表文件**（`report_service.generate`）：交付物签署发布需要
+         *     签署矩阵与审批角色（产品裁决 ⇒ 不得编造）⇒ ⇒ ⇒ 本端点先落地「发布 + 闸」。
+         */
+        post: operations["publish_equipment_list_api_v1_equipment_list_publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/flash/calculate": {
         parameters: {
             query?: never;
@@ -11469,6 +11502,46 @@ export interface components {
             reason?: string | null;
         };
         /**
+         * EquipmentListPublishRequest
+         * @description 发布设备一览表的请求体。
+         */
+        EquipmentListPublishRequest: {
+            /**
+             * Project Id
+             * Format: uuid
+             * @description 要发布的项目
+             */
+            project_id: string;
+            /** @description 显式声明接受本次发布的窗口期；缺省 ⇒ 必须等 CIA 扫描完成（窗口开着 ⇒ 409） */
+            accept_window?: components["schemas"]["PublishWindowAcceptanceRequest"] | null;
+        };
+        /**
+         * EquipmentListPublishResponse
+         * @description 发布设备一览表的响应。
+         */
+        EquipmentListPublishResponse: {
+            /**
+             * Report File Id
+             * Format: uuid
+             * @description 发布件（设备一览表 XLSX）
+             */
+            report_file_id: string;
+            /**
+             * Status
+             * @description 发布件状态（SUCCEEDED）
+             */
+            status: string;
+            /**
+             * Published At
+             * @description 发布时间（ISO 8601）
+             */
+            published_at: string;
+            /** @description 发布时刻的窗口快照 */
+            window: components["schemas"]["PublishWindowSnapshot"];
+            /** @description 本次发布是否显式声明了窗口期 */
+            accepted_window?: components["schemas"]["PublishWindowAcceptanceRequest"] | null;
+        };
+        /**
          * EquipmentStatus
          * @description 设备在项目生命周期中的分类（DICT-002 定义）。
          *
@@ -16956,6 +17029,47 @@ export interface components {
             output_json?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /**
+         * PublishWindowAcceptanceRequest
+         * @description **显式声明接受窗口期**（ADR-0025 的另一半）。
+         *
+         *     ⚠️ **语义校验归 service 层**（`app/services/equip_list/publish.py`）⇒
+         *     ⇒ ⇒ 这里**只做类型校验** ⇒ ⇒ ⇒ 同一个错误条件**只对应一个错误码**
+         *     （`EQUIP_LIST_PUBLISH_WINDOW_TOO_LONG` / `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID`）
+         *     ⇒ ⇒ ⇒ 框架的 422（`VALIDATION_ERROR`）不会与业务码抢同一个条件。
+         */
+        PublishWindowAcceptanceRequest: {
+            /**
+             * Window Seconds
+             * @description 声明接受多长的传播窗口（秒）⇒ 上限 300 秒（ADR-0025 承诺的「≤ 5 分钟」）
+             */
+            window_seconds: number;
+            /**
+             * Reason
+             * @description 声明理由（必填 ⇒ 「谁、为什么」可追）
+             */
+            reason: string;
+        };
+        /**
+         * PublishWindowSnapshot
+         * @description 发布时刻的**窗口快照**。
+         */
+        PublishWindowSnapshot: {
+            /**
+             * Syncing Count
+             * @description 「同步中」的设备数
+             */
+            syncing_count: number;
+            /**
+             * Need Recalc Count
+             * @description 待重算的设备数（⇒ 硬阻断）
+             */
+            need_recalc_count: number;
+            /** Syncing Equipment Ids */
+            syncing_equipment_ids?: string[];
+            /** Need Recalc Equipment Ids */
+            need_recalc_equipment_ids?: string[];
         };
         /**
          * PumpCurveRequest
@@ -29944,6 +30058,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EquipListBulkSyncResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    publish_equipment_list_api_v1_equipment_list_publish_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipmentListPublishRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentListPublishResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

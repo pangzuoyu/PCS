@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T03:10:50.925Z
-> Files: 2029 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T04:04:21.564Z
+> Files: 2035 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4527 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~41929 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~43344 tok)
 
 ## .claude/rules/
 
@@ -365,6 +365,10 @@
 
 - `progress.md` — SDD ledger — plan: docs/superpowers/plans/2026-12-15-ruling-implementation-batch3.md (~263 tok)
 
+## .superpowers/sdd/2026-12-15-ruling-implementation-batch4/
+
+- `progress.md` — SDD ledger — plan: docs/superpowers/plans/2026-12-15-ruling-implementation-batch4.md (~327 tok)
+
 ## .superpowers/sdd/PCS-PLAN-P4-CORE-ENGINE/
 
 - `p2-bug-fix-report.md` — P2 Bug Fix Report — allowable_stress 邻接节点方向取反 (~788 tok)
@@ -503,6 +507,7 @@
 - `PCS-NOTE-SPEC-batch-endpoint-404-2026-12-14.md` — PCS-NOTE — 批量端点族「跨项目 / 不存在」条目 **整体改 404** 的 SPEC 修订登记（2026-12-14 · 裁决实施批 A） (~698 tok)
 - `PCS-NOTE-SPEC-cv-气体相态-2026-12-13.md` — PCS-NOTE — `cv/calculate` **支持气体相态**的 **SPEC 修订登记**（2026-12-13 · 清理计划 §1.4） (~818 tok)
 - `PCS-NOTE-SPEC-deliverable-type-vocab-2026-12-14.md` — PCS-NOTE — `deliverables.deliverable_type` 词表统一的 **SPEC 修订登记**（2026-12-14 · 裁决实施批 A） (~675 tok)
+- `PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md` — PCS-NOTE — 设备一览表**发布期闸**（ADR-0025）的 SPEC 修订登记（2026-12-15 · 裁决实施批 D） (~862 tok)
 - `PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md` — PCS-NOTE — `record_type` 词表「键 == 类名」归一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.3） (~1029 tok)
 - `PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md` — PCS-NOTE — `streams.source_type` 词表拼写统一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.1） (~758 tok)
 - `PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` — PCS-NOTE — SUP-004 §3.1/§3.2/§3.5 版本序列的 **PCS 口径**（批 I · 2026-12-07 · **批 J 修订 2026-12-08**） (~3025 tok)
@@ -896,6 +901,7 @@
 - `2026-12-14-ruling-implementation-batch1.md` — 计划 · 裁决实施批 A（2026-12-14）—— 三条小口径 + 一条闭条 (~1110 tok)
 - `2026-12-14-ruling-implementation-batch2.md` — 计划 · 裁决实施批 B（2026-12-14）—— 矩阵闸 + 三个计数 + 七条 MINOR (~1123 tok)
 - `2026-12-15-ruling-implementation-batch3.md` — 计划 · 裁决实施批 C（2026-12-15）—— `TODO-238` · ADR-0025 设备联动真跑起来 (~1553 tok)
+- `2026-12-15-ruling-implementation-batch4.md` — 裁决实施批 D —— `TODO-240`（设备一览表**发布端点 + 发布期闸**） (~702 tok)
 
 ## docs/superpowers/specs/
 
@@ -1678,7 +1684,7 @@
 - `cv.py` — P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。 (~1788 tok)
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5371 tok)
 - `equip_lib.py` — equip-lib 端点（Task 1.9.5 / P2-EQL-001）。 (~1654 tok)
-- `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~5489 tok)
+- `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~6411 tok)
 - `filtration.py` — P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。 (~5529 tok)
 - `flare.py` — P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing + (~5836 tok)
 - `health.py` — Health endpoint（async via check_database_async，Sprint 1）。 (~1932 tok)
@@ -1734,7 +1740,7 @@
 - `ai_sanitizer.py` — AI 请求的**递归脱敏** + 规范化哈希（P10-A · Task T6）。 (~1485 tok)
 - `config.py` — 应用全局配置（pydantic-settings + 环境变量 + .env 兜底）。 (~3496 tok)
 - `db_guard.py` — 目标库白名单守卫 —— E2E 车道 / 种子脚本（P10-B 评审 #8 · P1）。 (~1183 tok)
-- `enums.py` — 业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。 (~7140 tok)
+- `enums.py` — 业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。 (~7202 tok)
 - `errors.py` — 统一 `PcsError` + 错误信封（**`core` 叶子层 · 零向上依赖**）。 (~4162 tok)
 - `formats.py` — 导出**格式**清单 —— 零依赖（`core` 是叶子层）⇒ ⇒ ⇒ 任何层都能引。 (~231 tok)
 - `limits.py` — **实现上限**常量 —— 零依赖（`core` 是叶子层）⇒ ⇒ ⇒ 任何层都能引。 (~198 tok)
@@ -1893,6 +1899,7 @@
 
 - `linkage.py` — 设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。 (~2881 tok)
 - `persist_service.py` — S1-4b EQUIP_LIST persist service（bulk_sync + update + list helper）。 (~1900 tok)
+- `publish.py` — 设备一览表的**发布期闸**（ADR-0025 · 裁决实施批 D · `TODO-240`）。 (~1768 tok)
 - `source_modules.py` — **来源模块共享真相源**（2026-12-15 · 裁决实施批 C · `TODO-238`）。 (~1250 tok)
 - `source_resolver.py` — S1-4 R3: SourceModule → ORM class dispatcher。 (~1102 tok)
 - `sync_service.py` — S1-4 EQUIP_LIST 同步服务（sync_from_source）。 (~1903 tok)
@@ -2130,6 +2137,7 @@
 - `test_edit_conflict.py` — 编辑冲突的**接线**测试 —— P9A-4 D2（ADR-0048 §⑥ §⑦）。 (~2340 tok)
 - `test_edit_lock_api.py` — 编辑锁 API 测试 —— P9A-4 D1（ADR-0048 §①⑤ · SPEC §6.21）。 (~2367 tok)
 - `test_equip_list_access.py` — **设备台账的项目授权**（P10-C · T3 · 2026-11-19）。 (~4442 tok)
+- `test_equip_list_publish.py` — **发布端点**（ADR-0025 · 裁决实施批 D · `TODO-240` Task 2）。 (~2153 tok)
 - `test_equip_list_query_params.py` — `GET /api/v1/equipment-list` 的查询参数 —— **唯一真相是活端点**（TODO-281）。 (~840 tok)
 - `test_equip_list_status_vocab.py` — `GET /api/v1/equipment-list` 的 `equipment_status` **词表校验**（TODO-239②）。 (~1414 tok)
 - `test_equip_list.py` — S1-4b EQUIP_LIST API 测试（in-memory SQLite + httpx async client）。 (~5943 tok)
@@ -2452,6 +2460,7 @@
 
 - `test_auto_sync.py` — 自动同步接线（SPEC P9 §3.2.5「CHECKED 触发同步的总开关」· `TODO-238` Task 4）。 (~1978 tok)
 - `test_linkage.py` — 设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。 (~1442 tok)
+- `test_publish_window.py` — 发布期闸（ADR-0025 · 裁决实施批 D · `TODO-240` Task 1）。 (~2157 tok)
 - `test_source_modules.py` — 共享真相源 `source_modules` 的守卫（2026-12-15 · 裁决实施批 C · `TODO-238`）。 (~1312 tok)
 - `test_source_sign_statuses_pg.py` — **真库专属**：`get_source_sign_statuses` 在**真 PG** 上的枚举语义。 (~1623 tok)
 - `test_sync_service_concurrent_pg.py` — **真 PG 车道专属**：并发 `sync_from_source` 同 tag ⇒ advisory lock 串行化。 (~2739 tok)

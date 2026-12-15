@@ -10163,6 +10163,66 @@
         }
       }
     },
+    "/api/v1/equipment-list/publish": {
+      "post": {
+        "tags": [
+          "equipment-list"
+        ],
+        "summary": "Publish Equipment List",
+        "description": "**发布设备一览表**（ADR-0025 的发布期条款）。\n\nADR-0025：「设备一览表（EQUIP_LIST）发布时**必须等待 CIA 扫描完成**\n或**显式声明接受窗口期**」⇒ ⇒ ⇒ 本端点就是那个闸：\n\n1. **项目守卫**（无权 ⇒ **404**，与「项目不存在」同形 ⇒ 枚举不出）；\n2. **闸**（`app/services/equip_list/publish.py`）：\n   - 待重算（`NEED_RECALC`）⇒ **409** 硬阻断（声明窗口也救不了）；\n   - 「同步中」（来源已变、设备未跟上）⇒ **409**，除非显式声明接受窗口；\n   - 声明的窗口 > 300 秒 ⇒ **422**（与 ADR 的「≤ 5 分钟」冲突）；\n3. **生成发布件**（设备一览表 XLSX）+ 写审计 `EQUIP_LIST_PUBLISHED`。\n\n⚠️ **发布件 = 报表文件**（`report_service.generate`）：交付物签署发布需要\n签署矩阵与审批角色（产品裁决 ⇒ 不得编造）⇒ ⇒ ⇒ 本端点先落地「发布 + 闸」。",
+        "operationId": "publish_equipment_list_api_v1_equipment_list_publish_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentListPublishRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentListPublishResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/flash/calculate": {
       "post": {
         "tags": [
@@ -31804,6 +31864,77 @@
         "title": "EquipmentDeletionAuditResponse",
         "description": "equipment_deletion_audit 表单行响应.\n\nsource-verify (2026-10-03): EquipmentDeletionAudit 9 列\naudit_id / equipment_id / project_id / workspace_id /\nequipment_tag / deleted_by / orphan_records / occurred_at / reason."
       },
+      "EquipmentListPublishRequest": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id",
+            "description": "要发布的项目"
+          },
+          "accept_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublishWindowAcceptanceRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "显式声明接受本次发布的窗口期；缺省 ⇒ 必须等 CIA 扫描完成（窗口开着 ⇒ 409）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id"
+        ],
+        "title": "EquipmentListPublishRequest",
+        "description": "发布设备一览表的请求体。"
+      },
+      "EquipmentListPublishResponse": {
+        "properties": {
+          "report_file_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Report File Id",
+            "description": "发布件（设备一览表 XLSX）"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "发布件状态（SUCCEEDED）"
+          },
+          "published_at": {
+            "type": "string",
+            "title": "Published At",
+            "description": "发布时间（ISO 8601）"
+          },
+          "window": {
+            "$ref": "#/components/schemas/PublishWindowSnapshot",
+            "description": "发布时刻的窗口快照"
+          },
+          "accepted_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublishWindowAcceptanceRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "本次发布是否显式声明了窗口期"
+          }
+        },
+        "type": "object",
+        "required": [
+          "report_file_id",
+          "status",
+          "published_at",
+          "window"
+        ],
+        "title": "EquipmentListPublishResponse",
+        "description": "发布设备一览表的响应。"
+      },
       "EquipmentStatus": {
         "type": "string",
         "enum": [
@@ -40548,6 +40679,64 @@
         "type": "object",
         "title": "PsychroResultUpdateRequest",
         "description": "PsychroResult 更新请求（PATCH /psychro/results/{id}）。\n\n字段子集（PATCH 仅允许业务字段；不可改 sign_status / tag_number /\n溯源 / standard_profile_code / calc_type / coolprop_version 等）。"
+      },
+      "PublishWindowAcceptanceRequest": {
+        "properties": {
+          "window_seconds": {
+            "type": "integer",
+            "title": "Window Seconds",
+            "description": "声明接受多长的传播窗口（秒）⇒ 上限 300 秒（ADR-0025 承诺的「≤ 5 分钟」）"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "声明理由（必填 ⇒ 「谁、为什么」可追）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "window_seconds",
+          "reason"
+        ],
+        "title": "PublishWindowAcceptanceRequest",
+        "description": "**显式声明接受窗口期**（ADR-0025 的另一半）。\n\n⚠️ **语义校验归 service 层**（`app/services/equip_list/publish.py`）⇒\n⇒ ⇒ 这里**只做类型校验** ⇒ ⇒ ⇒ 同一个错误条件**只对应一个错误码**\n（`EQUIP_LIST_PUBLISH_WINDOW_TOO_LONG` / `EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID`）\n⇒ ⇒ ⇒ 框架的 422（`VALIDATION_ERROR`）不会与业务码抢同一个条件。"
+      },
+      "PublishWindowSnapshot": {
+        "properties": {
+          "syncing_count": {
+            "type": "integer",
+            "title": "Syncing Count",
+            "description": "「同步中」的设备数"
+          },
+          "need_recalc_count": {
+            "type": "integer",
+            "title": "Need Recalc Count",
+            "description": "待重算的设备数（⇒ 硬阻断）"
+          },
+          "syncing_equipment_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Syncing Equipment Ids"
+          },
+          "need_recalc_equipment_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Need Recalc Equipment Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "syncing_count",
+          "need_recalc_count"
+        ],
+        "title": "PublishWindowSnapshot",
+        "description": "发布时刻的**窗口快照**。"
       },
       "PumpCurveRequest": {
         "properties": {
