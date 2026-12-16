@@ -815,7 +815,7 @@ def test_glycol_dehydration_4_submodules_integration():
 
 
 async def test_glycol_dehydration_4_submodules_api_endpoint(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """T5 P6-8 POST /psychro/glycol-dehydration/calculate 端点级集成测试。
 
@@ -834,7 +834,7 @@ async def test_glycol_dehydration_4_submodules_api_endpoint(
         "reboiler_temperature_f": 400.0,
         "teg_circulation_rate_gal_lb": 3.0,  # 显式传 → TEG_CIRCULATION_RATE_UNVERIFIED 触发
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/glycol-dehydration/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},

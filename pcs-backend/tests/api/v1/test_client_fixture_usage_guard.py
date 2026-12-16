@@ -1,4 +1,5 @@
-"""**架构守卫**：`tests/api/v1/**` 里用 `client` fixture 的文件**必须写明理由**（TODO-141）。
+"""**架构守卫**：**整个 `tests/` 树**里用 `client` fixture 的文件**必须写明理由**
+（TODO-141 · TODO-320）。
 
 ## 为什么要有这条守卫
 
@@ -24,6 +25,24 @@
 ⚠️ **只靠口径闸不够**：新文件完全可以在**带理由**的情况下引入 `client`
 ⇒ ⇒ ⇒ 数量会长 ⇒ ⇒ ⇒ 所以必须有**棘轮**那条（只许降）。
 
+## ⚠️ 扫描根 = **整个 `tests/` 树**（TODO-320 · 裁决实施批 F）
+
+此前只扫 `tests/api/v1/**` ⇒ ⇒ ⇒ `tests/services/**` · `tests/test_*.py`
+⇒ ⇒ ⇒ 那些目录里的文件**照旧**用 `client` ⇒ ⇒ ⇒ 守卫**管不到**
+⇒ ⇒ ⇒ 「收敛」只做了一半（TODO-141 的收口范围只有 `tests/api/v1/**`）。
+
+⇒ ⇒ ⇒ 现在扫**全树** ⇒ ⇒ ⇒ 剩下的 3 个文件**每一个都是「`client` 本身
+是被测对象」** ⇒ ⇒ ⇒ 不是「顺手用了」：
+
+| 文件 | 为什么它**必须**留在 `client` |
+|---|---|
+| `test_client_auto_grant.py` | **规格测试**：断的**就是**「默认 client 会自动补授权」⇒ ⇒ ⇒ 迁到 `strict_client` ⇒ ⇒ ⇒ 它断的东西就没了 |
+| `test_strict_client_fixture.py` | 同上（钉「两个入口行为相反」）⇒ ⇒ ⇒ 有一条**故意**断「宽松 client」 |
+| `test_metrics_endpoint.py` | 本文件**自带** `client` fixture（不依赖 conftest 的自动补授权）⇒ ⇒ ⇒ 与项目授权无关 |
+
+⇒ ⇒ ⇒ 其余文件**全部**已迁到 `strict_client` ⇒ ⇒ ⇒ 授权**逐条显式声明**
+⇒ ⇒ ⇒ 「端点缺项目守卫 ⇒ 用例当场红」这个能力**重新可用**。
+
 ## ⚠️ 自检断言（守卫自己不许是空转的）
 
 本文件**自带**对扫描器的**自检**（`_自检_扫描器能认出违规样本`）⇒ ⇒ ⇒
@@ -44,26 +63,24 @@ from pathlib import Path
 
 import pytest
 
-#: `tests/api/v1/` 根目录（本文件在 `tests/api/v1/` ⇒ `parents[0]`）。
-API_V1_DIR = Path(__file__).resolve().parent
+#: **整个 `tests/` 树**（本文件在 `tests/api/v1/` ⇒ `parents[1]`）。
+#:
+#: ⚠️ 2026-12-16（裁决实施批 F · TODO-320）：**扫描根从 `tests/api/v1/**`
+#: 扩到全树** ⇒ ⇒ ⇒ `tests/services/**` · `tests/test_*.py` 里的文件
+#: ⇒ ⇒ ⇒ **不再有豁免区** ⇒ ⇒ ⇒ 「收敛」才是真的收敛。
+TESTS_DIR = Path(__file__).resolve().parents[1]
 
 #: ⚠️ **棘轮**：允许用 `client` 的文件数**上限** ⇒ ⇒ ⇒ **只许降不许涨**。
 #:
 #: ⚠️ 每迁一个文件到 `strict_client` ⇒ ⇒ ⇒ **把这个数减 1** ⇒ ⇒ ⇒
 #: ⇒ ⇒ 棘轮才真的「棘」。
 #:
-#: ⚠️ 2026-12-13（批 2 · TODO-141）初值 = **102** ⇒ ⇒ ⇒ 实测起点：
-#: `tests/api/v1/**` 共 150 个 .py ⇒ ⇒ ⇒ 用 `client` 的 **111** 个 ⇒ ⇒ ⇒
-#: 本批**已迁 9 个**（物流家族：`test_stream_list_filters` ·
-#: `test_stream_list_reference_count` · `test_stream_atmosphere_exposure` ·
-#: `test_stream_composition_sum` · `test_stream_source` ·
-#: `test_stream_payload_named_models` · `test_streams_properties_endpoints` ·
-#: `test_streams_update_status_restriction` ·
-#: `test_streams_delete_reference_blocking`）⇒ ⇒ ⇒ 111 − 9 = **102**。
+#: ⚠️ 2026-12-13（批 2 · TODO-141）初值 = **102**（只扫 `tests/api/v1/**`）
+#: ⇒ ⇒ ⇒ 2026-12-15（批 E · TODO-141 收口）= **3**（`tests/api/v1/**` 清空）
+#: ⇒ ⇒ ⇒ 2026-12-16（批 F · TODO-320）**扫描根扩到全树** ⇒ ⇒ ⇒ 实测起点
+#: **27** ⇒ ⇒ ⇒ 本批**迁完 24 个** ⇒ ⇒ ⇒ 27 − 24 = **3**。
 #:
-#: ⚠️ **2026-12-15（裁决实施批 E · TODO-141 收口）= 3** ⇒ ⇒ ⇒
-#: `tests/api/v1/**` 里**仍在**用 `client` 的只剩 **3 个文件** ⇒ ⇒ ⇒ 且
-#: **每一个都是「`client` 本身是被测对象」** ⇒ ⇒ ⇒ 不是「顺手用了」：
+#: ⚠️ **这 3 个每一个都是「`client` 本身是被测对象」** ⇒ ⇒ ⇒ 不是「顺手用了」：
 #:
 #: | 文件 | 为什么它**必须**留在 `client` |
 #: |---|---|
@@ -187,7 +204,7 @@ def test_每个用client的文件都写明了理由():
     ⚠️ **不许**加「豁免名单」—— 理由写在**文件里** ⇒ ⇒ ⇒ 改代码的人
     **看得见**自己动了口径 ⇒ ⇒ ⇒ 不需要名单，也不会「名单腐化」。
     """
-    violations, _users = _scan(API_V1_DIR)
+    violations, _users = _scan(TESTS_DIR)
     assert violations == [], (
         "以下文件用了 `client` fixture 却没写明理由"
         "（要么改用 `strict_client`，要么加 `# client-ok: <理由>`）：\n"
@@ -201,7 +218,7 @@ def test_用client的文件数不超棘轮上限():
     ⚠️ **为什么口径闸不够**：新文件**完全可以**带理由引入 `client`
     ⇒ ⇒ ⇒ 数量会长 ⇒ ⇒ ⇒ 所以数量本身必须是**只许降**的棘轮。
     """
-    _violations, users = _scan(API_V1_DIR)
+    _violations, users = _scan(TESTS_DIR)
     assert len(users) <= CLIENT_FILE_BASELINE, (
         f"用 `client` 的文件数 {len(users)} > 棘轮上限 {CLIENT_FILE_BASELINE}"
         " ⇒ ⇒ ⇒ 「逐步收敛」变成了「反弹」⇒ ⇒ ⇒ "
@@ -218,7 +235,7 @@ def test_棘轮上限不得大于实际用量的宽松值():
 
     ⚠️ 例外：上限与实际用量**相等**（刚好卡死）⇒ ⇒ ⇒ 允许（那是「刚好」）。
     """
-    _violations, users = _scan(API_V1_DIR)
+    _violations, users = _scan(TESTS_DIR)
     assert CLIENT_FILE_BASELINE - len(users) <= 1, (
         f"棘轮上限 {CLIENT_FILE_BASELINE} 比实际用量 {len(users)} 宽了 "
         f"{CLIENT_FILE_BASELINE - len(users)} 个文件"

@@ -27,7 +27,7 @@ pytestmark = pytest.mark.asyncio
 
 @pytest.fixture
 def auth(sample_user_token: str) -> dict[str, str]:
-    """读端点需登录 —— conftest 的 client 不带任何 header 时 current_actor 直接 401.
+    """读端点需登录 —— conftest 的 strict_client 不带任何 header 时 current_actor 直接 401.
 
     用 DESIGNER 角色（读面允许的最简角色）。
     """
@@ -87,8 +87,9 @@ async def _make_deliverable(
 
 
 class TestListDeliverables:
-    async def test_empty_project_returns_empty_list(self, client, auth, project_id):
-        resp = await client.get(
+    async def test_empty_project_returns_empty_list(self, strict_client, auth, project_id, make_granted_project):
+        await make_granted_project(project_id=project_id)
+        resp = await strict_client.get(
             "/api/v1/deliverables",
             headers=auth,
             params={"project_id": str(project_id)},
@@ -96,11 +97,12 @@ class TestListDeliverables:
         assert resp.status_code == 200, resp.text
         assert resp.json() == {"items": [], "total": 0}
 
-    async def test_lists_and_counts(self, client, auth, db_session, project_id):
+    async def test_lists_and_counts(self, strict_client, auth, db_session, project_id, make_granted_project):
+        await make_granted_project(project_id=project_id)
         await _make_deliverable(db_session, project_id, doc_no="CB-001")
         await _make_deliverable(db_session, project_id, doc_no="CB-002")
 
-        resp = await client.get(
+        resp = await strict_client.get(
             "/api/v1/deliverables",
             headers=auth,
             params={"project_id": str(project_id)},
@@ -111,9 +113,10 @@ class TestListDeliverables:
         assert len(body["items"]) == 2
 
     async def test_filters_by_deliverable_type(
-        self, client, auth, db_session, project_id
+        self, strict_client, auth, db_session, project_id, make_granted_project
     ):
         """报表生成中心按类型分组，故类型过滤必须真的生效。"""
+        await make_granted_project(project_id=project_id)
         await _make_deliverable(db_session, project_id, doc_no="CB-001")
         await _make_deliverable(
             db_session,
@@ -122,7 +125,7 @@ class TestListDeliverables:
             deliverable_type="CHANGE_NOTICE",
         )
 
-        resp = await client.get(
+        resp = await strict_client.get(
             "/api/v1/deliverables",
             headers=auth,
             params={"project_id": str(project_id), "deliverable_type": "CHANGE_NOTICE"},
@@ -131,7 +134,8 @@ class TestListDeliverables:
         assert body["total"] == 1
         assert body["items"][0]["deliverable_type"] == "CHANGE_NOTICE"
 
-    async def test_filters_by_sign_status(self, client, auth, db_session, project_id):
+    async def test_filters_by_sign_status(self, strict_client, auth, db_session, project_id, make_granted_project):
+        await make_granted_project(project_id=project_id)
         await _make_deliverable(db_session, project_id, doc_no="CB-001")
         await _make_deliverable(
             db_session,
@@ -139,7 +143,7 @@ class TestListDeliverables:
             doc_no="CB-002",
             sign_status=DeliverableSignStatus.PENDING,
         )
-        resp = await client.get(
+        resp = await strict_client.get(
             "/api/v1/deliverables",
             headers=auth,
             params={"project_id": str(project_id), "sign_status": "PENDING"},
@@ -149,12 +153,13 @@ class TestListDeliverables:
         assert body["items"][0]["doc_no"] == "CB-002"
 
     async def test_total_is_not_capped_by_limit(
-        self, client, auth, db_session, project_id
+        self, strict_client, auth, db_session, project_id, make_granted_project
     ):
         """total 必须反映真实总数，不能是 len(items) —— 前端分页要靠它。"""
+        await make_granted_project(project_id=project_id)
         for i in range(3):
             await _make_deliverable(db_session, project_id, doc_no=f"CB-{i:03d}")
-        resp = await client.get(
+        resp = await strict_client.get(
             "/api/v1/deliverables",
             headers=auth,
             params={"project_id": str(project_id), "limit": 1},
@@ -164,14 +169,15 @@ class TestListDeliverables:
         assert len(body["items"]) == 1
 
     async def test_other_project_not_leaked(
-        self, client, auth, db_session, project_id, owner_id
+        self, strict_client, auth, db_session, project_id, owner_id, make_granted_project
     ):
         """按 project_id 过滤 —— A 项目看不到 B 项目的交付物。"""
+        await make_granted_project(project_id=project_id)
         await _make_deliverable(db_session, project_id, doc_no="CB-MINE")
         other = uuid.uuid4()
         await _make_deliverable(db_session, other, doc_no="CB-OTHER")
 
-        resp = await client.get(
+        resp = await strict_client.get(
             "/api/v1/deliverables",
             headers=auth,
             params={"project_id": str(project_id)},
@@ -181,20 +187,21 @@ class TestListDeliverables:
 
 
 class TestGetDeliverable:
-    async def test_returns_detail(self, client, auth, db_session, project_id):
+    async def test_returns_detail(self, strict_client, auth, db_session, project_id, make_granted_project):
+        await make_granted_project(project_id=project_id)
         row = await _make_deliverable(db_session, project_id)
-        resp = await client.get(f"/api/v1/deliverables/{row.deliverable_id}", headers=auth)
+        resp = await strict_client.get(f"/api/v1/deliverables/{row.deliverable_id}", headers=auth)
         assert resp.status_code == 200, resp.text
         assert resp.json()["doc_no"] == "CB-001"
 
-    async def test_unknown_id_returns_404(self, client, auth):
-        resp = await client.get(f"/api/v1/deliverables/{uuid.uuid4()}", headers=auth)
+    async def test_unknown_id_returns_404(self, strict_client, auth):
+        resp = await strict_client.get(f"/api/v1/deliverables/{uuid.uuid4()}", headers=auth)
         assert resp.status_code == 404
 
 
 class TestListVersions:
     async def test_versions_order_is_stable_across_calls(
-        self, client, auth, db_session, project_id
+        self, strict_client, auth, db_session, project_id, make_granted_project
     ):
         """Rev 顺序必须**稳定**，而非断言「谁在前」。
 
@@ -204,6 +211,7 @@ class TestListVersions:
         测试锁的是「多次调用结果一致」，因为「哪个 Rev 排前面」在秒级精度下
         本就没有正确答案。
         """
+        await make_granted_project(project_id=project_id)
         d = await _make_deliverable(db_session, project_id)
         for rev in ("0", "A", "B"):
             db_session.add(
@@ -220,7 +228,7 @@ class TestListVersions:
 
         seen = []
         for _ in range(3):
-            resp = await client.get(
+            resp = await strict_client.get(
                 f"/api/v1/deliverables/{d.deliverable_id}/versions", headers=auth
             )
             assert resp.status_code == 200, resp.text
@@ -229,7 +237,7 @@ class TestListVersions:
         assert seen[0] == seen[1] == seen[2], seen
 
     async def test_list_order_is_stable_across_calls(
-        self, client, auth, db_session, project_id
+        self, strict_client, auth, db_session, project_id, make_granted_project
     ):
         """交付物列表同样要稳定顺序。
 
@@ -237,11 +245,12 @@ class TestListVersions:
         （doc_no 与 (project,type,scope_type,scope_value) 都是项目内唯一，
         所以这两列合起来已是全序；deliverable_id 只是防御性兜底。）
         """
+        await make_granted_project(project_id=project_id)
         for doc_no in ("CB-001", "CB-002", "CB-003"):
             await _make_deliverable(db_session, project_id, doc_no=doc_no)
         seen = []
         for _ in range(3):
-            resp = await client.get(
+            resp = await strict_client.get(
                 "/api/v1/deliverables",
                 headers=auth,
                 params={"project_id": str(project_id)},
@@ -250,9 +259,10 @@ class TestListVersions:
         assert seen[0] == seen[1] == seen[2], seen
 
     async def test_version_response_omits_heavy_json(
-        self, client, auth, db_session, project_id
+        self, strict_client, auth, db_session, project_id, make_granted_project
     ):
         """大 JSONB 不进列表响应 —— 那是 snapshot 端点的职责。"""
+        await make_granted_project(project_id=project_id)
         d = await _make_deliverable(db_session, project_id)
         db_session.add(
             DeliverableVersion(
@@ -266,21 +276,22 @@ class TestListVersions:
         )
         await db_session.commit()
 
-        resp = await client.get(f"/api/v1/deliverables/{d.deliverable_id}/versions", headers=auth)
+        resp = await strict_client.get(f"/api/v1/deliverables/{d.deliverable_id}/versions", headers=auth)
         item = resp.json()[0]
         assert "record_snapshot_json" not in item
         assert "signature_summary_json" not in item
         assert "pdf_file_path" not in item
 
-    async def test_unknown_deliverable_returns_404(self, client, auth):
-        resp = await client.get(f"/api/v1/deliverables/{uuid.uuid4()}/versions", headers=auth)
+    async def test_unknown_deliverable_returns_404(self, strict_client, auth):
+        resp = await strict_client.get(f"/api/v1/deliverables/{uuid.uuid4()}/versions", headers=auth)
         assert resp.status_code == 404
 
 
 class TestSnapshot:
     async def test_returns_version_with_bindings(
-        self, client, auth, db_session, project_id
+        self, strict_client, auth, db_session, project_id, make_granted_project
     ):
+        await make_granted_project(project_id=project_id)
         d = await _make_deliverable(db_session, project_id)
         v = DeliverableVersion(
             deliverable_id=d.deliverable_id,
@@ -311,7 +322,7 @@ class TestSnapshot:
         )
         await db_session.commit()
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables/{d.deliverable_id}/versions/0/snapshot",
             headers=auth,
         )
@@ -325,9 +336,10 @@ class TestSnapshot:
         assert {b["record_hash"] for b in body["bindings"]} == {"a" * 64, "b" * 64}
 
     async def test_bindings_are_deterministically_ordered(
-        self, client, auth, db_session, project_id
+        self, strict_client, auth, db_session, project_id, make_granted_project
     ):
         """绑定顺序必须稳定 —— 报表按顺序渲染，不能依赖 DB 返回顺序。"""
+        await make_granted_project(project_id=project_id)
         d = await _make_deliverable(db_session, project_id)
         v = DeliverableVersion(
             deliverable_id=d.deliverable_id,
@@ -355,7 +367,7 @@ class TestSnapshot:
 
         seen = []
         for _ in range(3):
-            resp = await client.get(
+            resp = await strict_client.get(
                 f"/api/v1/deliverables/{d.deliverable_id}/versions/0/snapshot",
                 headers=auth,
             )
@@ -363,10 +375,11 @@ class TestSnapshot:
         assert seen[0] == seen[1] == seen[2]
         assert seen[0] == [str(i) for i in sorted(ids)]
 
-    async def test_unknown_rev_returns_404(self, client, auth, db_session, project_id):
+    async def test_unknown_rev_returns_404(self, strict_client, auth, db_session, project_id, make_granted_project):
         """交付物存在但 Rev 不存在 → 404，不能静默返回空快照。"""
+        await make_granted_project(project_id=project_id)
         d = await _make_deliverable(db_session, project_id)
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables/{d.deliverable_id}/versions/ZZ/snapshot",
             headers=auth,
         )
@@ -374,9 +387,9 @@ class TestSnapshot:
 
 
 class TestContract:
-    async def test_write_endpoints_absent(self, client, auth):
+    async def test_write_endpoints_absent(self, strict_client, auth):
         """三个写端点尚未实现（P9 范围）—— 显式锁住，避免误以为已可用。"""
-        assert (await client.post("/api/v1/deliverables", headers=auth, json={})).status_code == 405
+        assert (await strict_client.post("/api/v1/deliverables", headers=auth, json={})).status_code == 405
 
     async def test_endpoints_present_in_openapi(self):
         """确认四个读端点确实进了 OpenAPI 契约（API 漂移闸依赖它）。"""

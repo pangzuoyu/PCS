@@ -60,12 +60,12 @@ async def _create_workspace(db, *, workspace_type: str = "FORMAL", name: str = "
 # ---------------------------------------------------------------------------
 
 
-async def test_archive_workspace_success(client, db, admin_token):
+async def test_archive_workspace_success(strict_client, db, admin_token):
     """PATCH /workspaces/{id}/archive: ACTIVE → ARCHIVED 200."""
     ws = await _create_workspace(db)
     await db.commit()
 
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/workspaces/{ws.workspace_id}/archive",
         headers={"Authorization": f"Bearer {admin_token}"},
     )
@@ -78,37 +78,37 @@ async def test_archive_workspace_success(client, db, admin_token):
     assert ws.status == "ARCHIVED"
 
 
-async def test_archive_workspace_requires_admin_403(client, db, designer_token):
+async def test_archive_workspace_requires_admin_403(strict_client, db, designer_token):
     """非 SYSTEM_ADMIN 角色 → 403."""
     ws = await _create_workspace(db)
     await db.commit()
 
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/workspaces/{ws.workspace_id}/archive",
         headers={"Authorization": f"Bearer {designer_token}"},
     )
     assert r.status_code == 403, r.text
 
 
-async def test_archive_workspace_not_found_404(client, db, admin_token):
+async def test_archive_workspace_not_found_404(strict_client, db, admin_token):
     """workspace_id 不存在 → 404."""
     import uuid
     fake_id = uuid.uuid4()
 
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/workspaces/{fake_id}/archive",
         headers={"Authorization": f"Bearer {admin_token}"},
     )
     assert r.status_code == 404, r.text
 
 
-async def test_archive_workspace_idempotent_200(client, db, admin_token):
+async def test_archive_workspace_idempotent_200(strict_client, db, admin_token):
     """重复归档 → 200 幂等返回 (不报 409)."""
     ws = await _create_workspace(db)
     await db.commit()
 
     # first archive
-    r1 = await client.patch(
+    r1 = await strict_client.patch(
         f"/api/v1/workspaces/{ws.workspace_id}/archive",
         headers={"Authorization": f"Bearer {admin_token}"},
     )
@@ -116,7 +116,7 @@ async def test_archive_workspace_idempotent_200(client, db, admin_token):
     assert r1.json()["status"] == "ARCHIVED"
 
     # second archive — must be idempotent (not 409)
-    r2 = await client.patch(
+    r2 = await strict_client.patch(
         f"/api/v1/workspaces/{ws.workspace_id}/archive",
         headers={"Authorization": f"Bearer {admin_token}"},
     )
@@ -124,12 +124,12 @@ async def test_archive_workspace_idempotent_200(client, db, admin_token):
     assert r2.json()["status"] == "ARCHIVED"
 
 
-async def test_archive_workspace_unauthenticated_401(client, db):
+async def test_archive_workspace_unauthenticated_401(strict_client, db):
     """无 token → 401."""
     import uuid
     fake_id = uuid.uuid4()
 
-    r = await client.patch(f"/api/v1/workspaces/{fake_id}/archive")
+    r = await strict_client.patch(f"/api/v1/workspaces/{fake_id}/archive")
     assert r.status_code in (401, 403), r.text
 
 

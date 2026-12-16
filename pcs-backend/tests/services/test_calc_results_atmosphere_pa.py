@@ -228,11 +228,14 @@ async def test_cool_tower_patch_does_not_change_atmosphere_pa(
 
 
 async def test_psychro_response_exposes_atmosphere_pa(
-    client, db_session: AsyncSession, make_project, sample_user_token
+    strict_client, db_session: AsyncSession, make_project, sample_user_token,
+    grant_actor_project,
 ) -> None:
     """⚠️ 响应**回显**该列 ⇒ 「每行自解释」在契约层可审计。"""
     project = await make_project(pressure_kpa=90.0)
-    r = await client.post(
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 必须显式给「请求方」授权
+    await grant_actor_project("test-user", project.project_id)
+    r = await strict_client.post(
         "/api/v1/psychro/results",
         json={
             "project_id": str(project.project_id),
@@ -249,11 +252,14 @@ async def test_psychro_response_exposes_atmosphere_pa(
 
 
 async def test_cool_tower_response_exposes_atmosphere_pa(
-    client, db_session: AsyncSession, make_project, sample_user_token
+    strict_client, db_session: AsyncSession, make_project, sample_user_token,
+    grant_actor_project,
 ) -> None:
     """⚠️ 冷却塔响应同样回显。"""
     project = await make_project(pressure_kpa=90.0)
-    r = await client.post(
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 必须显式给「请求方」授权
+    await grant_actor_project("test-user", project.project_id)
+    r = await strict_client.post(
         "/api/v1/cool-tower/results",
         json={
             "project_id": str(project.project_id),

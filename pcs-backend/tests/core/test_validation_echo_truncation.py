@@ -65,7 +65,7 @@ class TestTruncateDeep:
 
 @pytest.mark.asyncio
 async def test_deep_body_gives_422_not_500(
-    client: AsyncClient, sample_designer_token: str
+    strict_client: AsyncClient, sample_designer_token: str
 ) -> None:
     """⚠️ **跨端点**回归：深层 body ⇒ ⇒ ⇒ **422**（不是 500）。
 
@@ -75,7 +75,7 @@ async def test_deep_body_gives_422_not_500(
     """
     payload = "[" * 1000 + "]" * 1000
 
-    resp = await client.post(
+    resp = await strict_client.post(
         _ENDPOINT,
         content=payload,
         headers={

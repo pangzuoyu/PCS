@@ -19,8 +19,8 @@ async def test_async_engine_url_conversion():
     )
 
 
-async def test_lifespan_warms_async_engine(client):
-    """client fixture 内部走 lifespan，验证 dispose_engines_async 可调用。"""
+async def test_lifespan_warms_async_engine(strict_client):
+    """strict_client fixture 内部走 lifespan，验证 dispose_engines_async 可调用。"""
     from app.db.session import dispose_engines_async
 
     await dispose_engines_async()
@@ -67,7 +67,7 @@ def test_app_mounts_cors_middleware():
 def _cors_client() -> AsyncClient:
     """自建 app 做 CORS 测试。
 
-    不能用 conftest 的 `client` fixture —— 它挂的是自己的最小
+    不能用 conftest 的 `strict_client` fixture —— 它挂的是自己的最小
     `FastAPI(title="PCS Test")`（不走 `create_app()`），没有 CORS 中间件。
     ASGITransport 不跑 lifespan，故不会触发真实 DB probe。
     """

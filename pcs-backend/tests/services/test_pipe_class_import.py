@@ -75,8 +75,8 @@ async def test_import_short_row_reports_error(db):
     assert result["imported"] == 0 and len(result["errors"]) == 1
 
 
-async def test_template_download(client, sample_pc_token):
-    r = await client.get("/api/v1/pipe-classes/import-template",
+async def test_template_download(strict_client, sample_pc_token):
+    r = await strict_client.get("/api/v1/pipe-classes/import-template",
                          headers={"Authorization": f"Bearer {sample_pc_token}"})
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("application/vnd")

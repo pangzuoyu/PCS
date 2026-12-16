@@ -51,7 +51,7 @@ def test_unhandled_exception_500_envelope(monkeypatch) -> None:
     assert body["code"] == "INTERNAL_ERROR" and body["trace_id"]
 
 
-async def test_unit_lane_health_probe_never_touches_the_real_db(client) -> None:
+async def test_unit_lane_health_probe_never_touches_the_real_db(strict_client) -> None:
     """⚠️ **bug-2162 的回归钉子** —— 守卫不能是**空壳**。
 
     ## 背景
@@ -78,7 +78,7 @@ async def test_unit_lane_health_probe_never_touches_the_real_db(client) -> None:
     """
     import app.db.session as db_session
 
-    resp = await client.get("/api/v1/health")
+    resp = await strict_client.get("/api/v1/health")
 
     assert resp.status_code == 200, resp.text
     assert db_session._async_engine is None, (

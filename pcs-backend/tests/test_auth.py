@@ -14,7 +14,7 @@ from app.main import app
 
 
 @pytest.fixture
-def client() -> TestClient:
+def local_client() -> TestClient:
     """真实 app + in-memory DB override。
 
     `/login` 自 TODO-006 起写 audit_logs，因此依赖 `get_db`。若不覆盖，
@@ -86,8 +86,8 @@ def patched_ldap(monkeypatch):
     return fake_auth
 
 
-def test_login_success_returns_tokens(client, patched_ldap):
-    r = client.post(
+def test_login_success_returns_tokens(local_client, patched_ldap):
+    r = local_client.post(
         "/api/v1/auth/login", json={"username": "alice", "password": "x"}
     )
     assert r.status_code == 200, r.text
@@ -99,23 +99,23 @@ def test_login_success_returns_tokens(client, patched_ldap):
     assert data["refresh_token"].count(".") == 2
 
 
-def test_login_failure_invalid_credentials(client, patched_ldap):
+def test_login_failure_invalid_credentials(local_client, patched_ldap):
     """用户名/密码错误 → 401 INVALID_CREDENTIALS（非空密码）。"""
-    r = client.post(
+    r = local_client.post(
         "/api/v1/auth/login", json={"username": "alice", "password": "wrong-pw"}
     )
     assert r.status_code == 401
     assert r.json()["code"] == "INVALID_CREDENTIALS"
 
 
-def test_login_failure_missing_fields(client):
-    r = client.post("/api/v1/auth/login", json={"username": ""})
+def test_login_failure_missing_fields(local_client):
+    r = local_client.post("/api/v1/auth/login", json={"username": ""})
     assert r.status_code == 422
 
 
-def test_me_with_valid_bearer(client):
+def test_me_with_valid_bearer(local_client):
     token = create_access_token(subject="alice", role="CHECKER")
-    r = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
+    r = local_client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 200
     body = r.json()
     # P7-7+ actor 上下文一致: /auth/me 返回 user_id (优先 user_id 声明,
@@ -127,49 +127,49 @@ def test_me_with_valid_bearer(client):
     assert body["user_id"] == expected_uid
 
 
-def test_me_with_user_id_claim_in_jwt(client):
+def test_me_with_user_id_claim_in_jwt(local_client):
     """JWT 显式 user_id 声明优先级高于 fallback uuid5 派生 (P7-7+ actor 上下文)."""
     import uuid as _uuid
     fixed_uid = str(_uuid.uuid4())
     token = create_access_token(
         subject="alice", role="CHECKER", extra={"user_id": fixed_uid}
     )
-    r = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
+    r = local_client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 200
     body = r.json()
     assert body["user_id"] == fixed_uid  # JWT 声明优先
     assert body["username"] == "alice"
 
 
-def test_me_missing_bearer_401(client):
-    r = client.get("/api/v1/auth/me")
+def test_me_missing_bearer_401(local_client):
+    r = local_client.get("/api/v1/auth/me")
     assert r.status_code == 401
     assert r.json()["code"] == "MISSING_BEARER"
 
 
-def test_me_invalid_token_401(client):
-    r = client.get(
+def test_me_invalid_token_401(local_client):
+    r = local_client.get(
         "/api/v1/auth/me", headers={"Authorization": "Bearer not-a-jwt"}
     )
     assert r.status_code == 401
     assert r.json()["code"] == "INVALID_TOKEN"
 
 
-def test_me_with_refresh_token_rejected(client):
+def test_me_with_refresh_token_rejected(local_client):
     rt = create_refresh_token(subject="alice", role="DESIGNER")
-    r = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {rt}"})
+    r = local_client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {rt}"})
     assert r.status_code == 401
     assert r.json()["code"] == "WRONG_TOKEN_TYPE"
 
 
-def test_refresh_returns_new_access_token(client):
+def test_refresh_returns_new_access_token(local_client):
     rt = create_refresh_token(subject="alice", role="DESIGNER")
-    r = client.post("/api/v1/auth/refresh", json={"refresh_token": rt})
+    r = local_client.post("/api/v1/auth/refresh", json={"refresh_token": rt})
     assert r.status_code == 200
     assert r.json()["access_token"].count(".") == 2
 
 
-def test_refresh_preserves_roles(client, monkeypatch):
+def test_refresh_preserves_roles(local_client, monkeypatch):
     """防回归（P0-2 审查发现）：refresh 后原角色保留，不降权为 DESIGNER。"""
 
     def approver_auth(username: str, password: str) -> ldap_mod.LdapUser:
@@ -183,36 +183,36 @@ def test_refresh_preserves_roles(client, monkeypatch):
     monkeypatch.setattr(ldap_mod, "authenticate", approver_auth)
     monkeypatch.setattr(auth_mod, "authenticate", approver_auth)
 
-    login = client.post(
+    login = local_client.post(
         "/api/v1/auth/login",
         json={"username": "approver01", "password": "x"},
     ).json()
     assert login["role"] == "APPROVER", login
 
-    refreshed = client.post(
+    refreshed = local_client.post(
         "/api/v1/auth/refresh",
         json={"refresh_token": login["refresh_token"]},
     ).json()
-    me = client.get(
+    me = local_client.get(
         "/api/v1/auth/me",
         headers={"Authorization": f"Bearer {refreshed['access_token']}"},
     ).json()
     assert me["role"] == "APPROVER", me
 
 
-def test_refresh_with_access_token_rejected(client):
+def test_refresh_with_access_token_rejected(local_client):
     at = create_access_token(subject="alice", role="DESIGNER")
-    r = client.post("/api/v1/auth/refresh", json={"refresh_token": at})
+    r = local_client.post("/api/v1/auth/refresh", json={"refresh_token": at})
     assert r.status_code == 401
     assert r.json()["code"] == "WRONG_TOKEN_TYPE"
 
 
-def test_logout_204(client):
-    r = client.post("/api/v1/auth/logout")
+def test_logout_204(local_client):
+    r = local_client.post("/api/v1/auth/logout")
     assert r.status_code == 204
 
 
-def test_refresh_missing_role_401_invalid_refresh(client):
+def test_refresh_missing_role_401_invalid_refresh(local_client):
     """C1 防回归：refresh token 无 role claim → 401 INVALID_REFRESH（拒绝授权）。
 
     直接用 jwt.encode 伪造 role-缺失 refresh token（绕过 create_refresh_token 默认填 role）；
@@ -227,14 +227,14 @@ def test_refresh_missing_role_401_invalid_refresh(client):
         # 注意：无 "role" 字段
     }
     bad_rt = jwt.encode(payload, settings.secret_key, algorithm="HS256")
-    r = client.post("/api/v1/auth/refresh", json={"refresh_token": bad_rt})
+    r = local_client.post("/api/v1/auth/refresh", json={"refresh_token": bad_rt})
     assert r.status_code == 401
     body = r.json()
     assert body["code"] == "INVALID_REFRESH"
     assert "role" in body["message"].lower()
 
 
-def test_refresh_empty_role_401_invalid_refresh(client):
+def test_refresh_empty_role_401_invalid_refresh(local_client):
     """C1 防回归：refresh token role="" → 401 INVALID_REFRESH（拒绝授权）。"""
     settings = get_settings()
     payload = {
@@ -245,7 +245,7 @@ def test_refresh_empty_role_401_invalid_refresh(client):
         "iat": 1,
     }
     bad_rt = jwt.encode(payload, settings.secret_key, algorithm="HS256")
-    r = client.post("/api/v1/auth/refresh", json={"refresh_token": bad_rt})
+    r = local_client.post("/api/v1/auth/refresh", json={"refresh_token": bad_rt})
     assert r.status_code == 401
     assert r.json()["code"] == "INVALID_REFRESH"
 
@@ -254,7 +254,7 @@ def test_refresh_empty_role_401_invalid_refresh(client):
 
 
 @pytest.mark.parametrize("missing_field", ["exp", "iat", "sub"])
-def test_decode_token_rejects_missing_required_claim(client, missing_field):
+def test_decode_token_rejects_missing_required_claim(local_client, missing_field):
     """H-P0-1 防回归：token 缺少 exp/iat/sub 任一字段 → 401 INVALID_TOKEN。
 
     攻击场景：伪造 token 跳过 exp 永不过期；跳过 sub 无主体标识；
@@ -272,39 +272,39 @@ def test_decode_token_rejects_missing_required_claim(client, missing_field):
     bad_token = jwt.encode(payload, settings.secret_key, algorithm="HS256")
 
     # /refresh 路径：缺 exp/iat/sub → decode_token 抛 MissingRequiredClaimError
-    r = client.post("/api/v1/auth/refresh", json={"refresh_token": bad_token})
+    r = local_client.post("/api/v1/auth/refresh", json={"refresh_token": bad_token})
     assert r.status_code == 401, r.text
     assert r.json()["code"] == "INVALID_REFRESH"
 
 
-def test_decode_token_rejects_missing_required_claim_on_me(client):
+def test_decode_token_rejects_missing_required_claim_on_me(local_client):
     """H-P0-1 防回归：/me 路径同样必须含 exp/iat/sub。"""
     settings = get_settings()
     payload = {"sub": "alice", "type": "access", "role": "DESIGNER"}  # 缺 exp/iat
     bad_token = jwt.encode(payload, settings.secret_key, algorithm="HS256")
-    r = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {bad_token}"})
+    r = local_client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {bad_token}"})
     assert r.status_code == 401, r.text
     assert r.json()["code"] == "INVALID_TOKEN"
 
 
-def test_decode_token_accepts_all_required_claims(client):
+def test_decode_token_accepts_all_required_claims(local_client):
     """正常路径：exp/iat/sub 全部存在时 decode 通过。"""
     token = create_access_token(subject="alice", role="DESIGNER")
-    r = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
+    r = local_client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 200
 
 
 # --- H-P0-2: refresh token rotation（一次性使用，旧 refresh 吊销）---
 
 
-def test_refresh_rotates_to_new_refresh_token(client, patched_ldap):
+def test_refresh_rotates_to_new_refresh_token(local_client, patched_ldap):
     """H-P0-2 防回归：refresh 响应必须含新的 refresh_token（轮换）。"""
-    login = client.post(
+    login = local_client.post(
         "/api/v1/auth/login", json={"username": "alice", "password": "x"}
     ).json()
     old_rt = login["refresh_token"]
 
-    r = client.post("/api/v1/auth/refresh", json={"refresh_token": old_rt})
+    r = local_client.post("/api/v1/auth/refresh", json={"refresh_token": old_rt})
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["access_token"].count(".") == 2
@@ -314,22 +314,22 @@ def test_refresh_rotates_to_new_refresh_token(client, patched_ldap):
     assert body["refresh_token"].count(".") == 2
 
 
-def test_refresh_old_token_revoked_after_rotation(client, patched_ldap):
+def test_refresh_old_token_revoked_after_rotation(local_client, patched_ldap):
     """H-P0-2 防回归：旧 refresh 一次性使用 → 重放 → 401 INVALID_REFRESH。
 
     攻击场景：截获 refresh token 后立即重放，本应被吊销集拦截。
     """
-    login = client.post(
+    login = local_client.post(
         "/api/v1/auth/login", json={"username": "alice", "password": "x"}
     ).json()
     old_rt = login["refresh_token"]
 
     # 第一次 refresh 成功 + 吊销旧 RT
-    first = client.post("/api/v1/auth/refresh", json={"refresh_token": old_rt})
+    first = local_client.post("/api/v1/auth/refresh", json={"refresh_token": old_rt})
     assert first.status_code == 200
 
     # 重放旧 RT → 401 INVALID_REFRESH（被 JTI 吊销拦截）
-    replay = client.post("/api/v1/auth/refresh", json={"refresh_token": old_rt})
+    replay = local_client.post("/api/v1/auth/refresh", json={"refresh_token": old_rt})
     assert replay.status_code == 401
     assert replay.json()["code"] == "INVALID_REFRESH"
     assert "revoked" in replay.json()["message"].lower()
@@ -338,67 +338,67 @@ def test_refresh_old_token_revoked_after_rotation(client, patched_ldap):
 # --- H-P0-3: logout 真正吊销 refresh token ---
 
 
-def test_logout_revokes_refresh_token(client, patched_ldap):
+def test_logout_revokes_refresh_token(local_client, patched_ldap):
     """H-P0-3 防回归：logout 后 refresh 失效 → 401 INVALID_REFRESH。
 
     旧实现 logout 是 no-op 204；现在 logout 接收 refresh_token 并吊销其 JTI。
     """
-    login = client.post(
+    login = local_client.post(
         "/api/v1/auth/login", json={"username": "alice", "password": "x"}
     ).json()
     rt = login["refresh_token"]
 
     # logout 204
-    r = client.post("/api/v1/auth/logout", json={"refresh_token": rt})
+    r = local_client.post("/api/v1/auth/logout", json={"refresh_token": rt})
     assert r.status_code == 204
 
     # 被吊销的 RT 不能再 refresh
-    reuse = client.post("/api/v1/auth/refresh", json={"refresh_token": rt})
+    reuse = local_client.post("/api/v1/auth/refresh", json={"refresh_token": rt})
     assert reuse.status_code == 401
     assert reuse.json()["code"] == "INVALID_REFRESH"
     assert "revoked" in reuse.json()["message"].lower()
 
 
-def test_logout_without_body_204(client):
+def test_logout_without_body_204(local_client):
     """H-P0-3 防回归：logout 不传 refresh_token → 幂等 204。
 
     不强制要求客户端传 token，简化前端集成；不传时仅返回 204。
     """
-    r = client.post("/api/v1/auth/logout")
+    r = local_client.post("/api/v1/auth/logout")
     assert r.status_code == 204
 
 
-def test_logout_with_invalid_token_204(client):
+def test_logout_with_invalid_token_204(local_client):
     """H-P0-3 防回归：logout 传伪造/无效 token → 204（不泄露 token 状态）。
 
     防侧信道：不应通过响应区分 token 有效/无效/已吊销。
     """
-    r = client.post(
+    r = local_client.post(
         "/api/v1/auth/logout", json={"refresh_token": "not.a.jwt"}
     )
     assert r.status_code == 204
 
 
-def test_logout_with_access_token_204_no_op(client):
+def test_logout_with_access_token_204_no_op(local_client):
     """H-P0-3 防回归：logout 传 access token（非 refresh）→ 204，不吊销任何 JTI。
 
     access token 没有 jti claim，logout 不应错误吊销；refresh 仍可用。
     """
     at = create_access_token(subject="alice", role="DESIGNER")
-    r = client.post("/api/v1/auth/logout", json={"refresh_token": at})
+    r = local_client.post("/api/v1/auth/logout", json={"refresh_token": at})
     assert r.status_code == 204
     # sanity：access token 仍然能访问 /me（无服务端会话，logout 不动 access）
-    me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {at}"})
+    me = local_client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {at}"})
     assert me.status_code == 200
 
 
-def test_login_empty_password_rejected_422(client):
+def test_login_empty_password_rejected_422(local_client):
     """P0-MED-006 防回归：password="" → 422（Pydantic min_length=1）。
 
     旧实现 min_length=0 允许空密码通过校验，攻击者可枚举 username 配合空
     密码爆破。新规则：空密码直接 422，节省 LDAP 查询。
     """
-    r = client.post(
+    r = local_client.post(
         "/api/v1/auth/login",
         json={"username": "alice", "password": ""},
     )
@@ -429,9 +429,9 @@ def _expired_token(token_type: str = "access") -> str:
     return jwt.encode(payload, settings.secret_key, algorithm="HS256")
 
 
-def test_expired_access_token_returns_EXPIRED_TOKEN_not_INVALID(client):
+def test_expired_access_token_returns_EXPIRED_TOKEN_not_INVALID(local_client):
     """过期 access token → EXPIRED_TOKEN（可与伪造 token 区分开）。"""
-    r = client.get(
+    r = local_client.get(
         "/api/v1/auth/me",
         headers={"Authorization": f"Bearer {_expired_token('access')}"},
     )
@@ -439,7 +439,7 @@ def test_expired_access_token_returns_EXPIRED_TOKEN_not_INVALID(client):
     assert r.json()["code"] == "EXPIRED_TOKEN"
 
 
-def test_tampered_access_token_stays_INVALID_TOKEN(client):
+def test_tampered_access_token_stays_INVALID_TOKEN(local_client):
     """签名不符的 token → 仍是 INVALID_TOKEN（不是 EXPIRED_TOKEN）。"""
     settings = get_settings()
     forged = jwt.encode(
@@ -449,16 +449,16 @@ def test_tampered_access_token_stays_INVALID_TOKEN(client):
         algorithm="HS256",
     )
     del settings
-    r = client.get(
+    r = local_client.get(
         "/api/v1/auth/me", headers={"Authorization": f"Bearer {forged}"}
     )
     assert r.status_code == 401, r.text
     assert r.json()["code"] == "INVALID_TOKEN"
 
 
-def test_expired_refresh_token_returns_EXPIRED_REFRESH(client):
+def test_expired_refresh_token_returns_EXPIRED_REFRESH(local_client):
     """过期 refresh token → EXPIRED_REFRESH（与 access 侧码对称）。"""
-    r = client.post(
+    r = local_client.post(
         "/api/v1/auth/refresh", json={"refresh_token": _expired_token("refresh")}
     )
     assert r.status_code == 401, r.text
@@ -470,14 +470,14 @@ def test_expired_refresh_token_returns_EXPIRED_REFRESH(client):
 # ---------------------------------------------------------------------------
 
 
-def test_login_rate_limited_after_10_attempts(client, patched_ldap):
+def test_login_rate_limited_after_10_attempts(local_client, patched_ldap):
     """同 IP 连续登录超限 → 429（防暴力破解）。"""
     from app.services._sliding_window_rate_limit import clear_all_rate_limits
 
     clear_all_rate_limits()
     codes = []
     for _ in range(12):
-        r = client.post(
+        r = local_client.post(
             "/api/v1/auth/login", json={"username": "alice", "password": "x"}
         )
         codes.append(r.status_code)
@@ -505,9 +505,9 @@ def audit_spy(monkeypatch):
     return calls
 
 
-def test_login_writes_audit_on_success(client, patched_ldap, audit_spy):
+def test_login_writes_audit_on_success(local_client, patched_ldap, audit_spy):
     """登录成功 → 调审计 LOGIN_SUCCESS，带 username + ip。"""
-    r = client.post(
+    r = local_client.post(
         "/api/v1/auth/login", json={"username": "alice", "password": "x"}
     )
     assert r.status_code == 200, r.text
@@ -517,9 +517,9 @@ def test_login_writes_audit_on_success(client, patched_ldap, audit_spy):
     assert call["detail"]["username"] == "alice"
 
 
-def test_login_writes_audit_on_failure(client, patched_ldap, audit_spy):
+def test_login_writes_audit_on_failure(local_client, patched_ldap, audit_spy):
     """登录失败 → 调审计 LOGIN_FAILED（暴力破解必须留痕）。"""
-    r = client.post(
+    r = local_client.post(
         "/api/v1/auth/login", json={"username": "alice", "password": "wrong-pw"}
     )
     assert r.status_code == 401
