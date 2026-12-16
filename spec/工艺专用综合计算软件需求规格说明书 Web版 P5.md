@@ -1,7 +1,7 @@
 P5 设备计算模块（第二批）开发规格说明书
 文件标识	PCS-REQ-2026-002-SPEC-P5
-当前版本	V1.3
-发布日期	2026-08-27（V1.2 修订 2026-08-29；V1.3 修订 2026-09-03，incorporate SUP-008 V1.1 + SUP-009 V1.0 + SUP-010 V1.1：relief_results/column_sizing/two_phase_results/mixer_results/heat_results/steam_drum_results 等 6 张结果表扩展 + 39+ 字段扩展 + 双阶段设计 design_stage 字段下沉至 P5）
+当前版本	V1.4
+发布日期	2026-08-27（V1.2 修订 2026-08-29；V1.3 修订 2026-09-03，incorporate SUP-008 V1.1 + SUP-009 V1.0 + SUP-010 V1.1：relief_results/column_sizing/two_phase_results/mixer_results/heat_results/steam_drum_results 等 6 张结果表扩展 + 39+ 字段扩展 + 双阶段设计 design_stage 字段下沉至 P5；V1.4 修订 2026-12-16，配置键改名 `record_approval_config`→`record_approval`）
 编制部门	工艺部 / 信息化联合项目组
 适用对象	内部开发团队（后端/前端/测试/数据库）
 关联文档	PCS-REQ-2026-002 V2.2 §3.2.5/§3.2.6/§3.2.7、SUP-003 §3.2.28、SUP-007、SUP-008 V1.1、SUP-009 V1.0、SUP-010 V1.1、换热器规格书数据字典、空冷器规格书数据字典、SPEC-P0/P1/P2/P3/P4
@@ -89,7 +89,7 @@ HEAT需支持管壳式和空冷器两种类型。
 
 容器计算需与EQUIP_LIB复用推荐关联。
 
-记录生命周期（V1.1，SUP-007）：各模块计算结果为计算记录——9 态门禁（批准深度按 record_approval_config，默认 VESSEL 2 级、HEAT 2~3 级、PSV 3~4 级可含客户代录步骤）、record_hash、无 version 字段；引用物流须为 CHECKED；模块 UI 提供"弃用"操作（位号终身锁定）；容器/安全阀/换热器数据表作为交付物由交付物机制发布。
+记录生命周期（V1.1，SUP-007）：各模块计算结果为计算记录——9 态门禁（批准深度按 record_approval，默认 VESSEL 2 级、HEAT 2~3 级、PSV 3~4 级可含客户代录步骤）、record_hash、无 version 字段；引用物流须为 CHECKED；模块 UI 提供"弃用"操作（位号终身锁定）；容器/安全阀/换热器数据表作为交付物由交付物机制发布。
 
 2.6 假设和依赖
 依赖P4：FLASH可用（PSV两相流和物性计算）。
@@ -399,4 +399,5 @@ P5-OPEN-006	[HEAT 旧字段清洗] 详见 SUP-009 V1.0 §3.4：原 heat_results 
 | V1.1 | 2026-08-28 | incorporate SUP-007：记录生命周期约束（9 态门禁/record_hash/无 version 字段/弃用/交付物外置；PSV 批准深度可含客户代录）；文件标识改 PCS 前缀 | 联合项目组 |
 | V1.2 | 2026-08-29 | incorporate ADR-0022：HEAT 计算完成自动创建出口物流（HEAT_EXCHANGE，独立物流链） | 联合项目组 |
 | V1.3 | 2026-09-03 | incorporate SUP-008 V1.1 + SUP-009 V1.0 + SUP-010 V1.1：关联文档加 SUP-008/009/010；新增 P5-OPEN-005（relief_results + column_sizing + two_phase_results + mixer_results + heat_results 39 字段 + ache_params + 4 张蒸汽/汽包表 + design_stage 下沉）；新增 P5-OPEN-006（HEAT 旧字段清洗 + ADR-0027）；主体 §3.2 模块需求不动，仅扩展结果表与数据模型 | 联合项目组 |
+| V1.4 | 2026-12-16 | 配置键改名：`record_approval_config` → `record_approval`（TODO-283①） | 联合项目组 |
 

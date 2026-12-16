@@ -1,7 +1,7 @@
 P1 横切关注点框架开发规格说明书
 文件标识	PCS-REQ-2026-002-SPEC-P1
-当前版本	V1.2
-发布日期	2026-08-27（V1.2 修订 2026-08-29，incorporate SUP-004/005/007 + ADR-0019~0022）
+当前版本	V1.3
+发布日期	2026-08-27（V1.2 修订 2026-08-29，incorporate SUP-004/005/007 + ADR-0019~0022；V1.3 修订 2026-12-16，配置键改名 `record_approval_config`→`record_approval`）
 编制部门	工艺部 / 信息化联合项目组
 适用对象	内部开发团队（后端/前端/测试/数据库）
 关联文档	PCS-REQ-2026-002 V2.2、SUP-001~007、DICT-001/002、SPEC-P0
@@ -96,7 +96,7 @@ P1阶段构建的横切关注点框架是后续所有业务模块（P4–P7）�
 同SPEC-P0 §2.4。
 
 2.5 设计和实现上的限制
-状态机分两层且均可配置：记录层批准深度按记录类型在项目模板 record_approval_config 配置（1~4 级，可含客户代录步骤）；交付物层由签署矩阵（SUP-005）驱动。V1.0 的"四级不可定制"限制作废。
+状态机分两层且均可配置：记录层批准深度按记录类型在项目模板 record_approval 配置（1~4 级，可含客户代录步骤）；交付物层由签署矩阵（SUP-005）驱动。V1.0 的"四级不可定制"限制作废。
 
 Rev 系统自动生成：按版本序列配置自动计算，允许用户在有效序列内手动指定（SUP-004）。记录无版本号。
 
@@ -129,7 +129,7 @@ P1阶段交付以下UI组件（作为后续业务模块的通用组件）：
 变更通知面板	通知中心组件，展示 STALE 待确认清单与撤销审批待办
 3.1.2 软件接口
 接口组	端点	说明
-记录批准API	POST /api/v1/records/{module}/{record_id}/submit-approval	提交批准（DRAFT→IN_APPROVAL，按 record_approval_config 走步）
+记录批准API	POST /api/v1/records/{module}/{record_id}/submit-approval	提交批准（DRAFT→IN_APPROVAL，按 record_approval 走步）
 POST /api/v1/records/{module}/{record_id}/approval-step	当前步骤通过/退回（IN_APPROVAL 内推进，全部通过→CHECKED）
 POST /api/v1/records/{module}/{record_id}/abandon-change	放弃变更（CHANGE_PENDING→CHECKED，恢复变更前快照）
 POST /api/v1/records/{module}/{record_id}/request-reversal	发起撤销（CHANGED→REVERSAL_PENDING）
@@ -174,7 +174,7 @@ POST /api/v1/change-impact/{module}/{record_id}/confirm-recalc	确认重算（�
 关键迁移（完整规则见 SUP-007 §3）：
 
 路径	迁移	触发
-批准	DRAFT→IN_APPROVAL→CHECKED（按 record_approval_config 逐步）	设计提交/各步批准人
+批准	DRAFT→IN_APPROVAL→CHECKED（按 record_approval 逐步）	设计提交/各步批准人
 上游变更（未绑定）	CHECKED→DRAFT	系统（CIA 哈希不匹配）
 上游变更（已绑定）	CHECKED→STALE→（重算哈希不变）CHECKED /（变化）CHANGE_PENDING	系统+设计人确认
 主动变更	CHECKED→CHANGE_PENDING→CHANGED→CHECKED	设计人+批准链+凭证
@@ -511,4 +511,5 @@ P1-OPEN-004	版本快照是否需要支持数据恢复（回滚到历史版本�
 | V1.0 | 2026-08-27 | 初始版本 | 联合项目组 |
 | V1.1 | 2026-08-28 | incorporate SUP-004/005/007：状态机拆两层（记录 9 态门禁+交付物签署矩阵）；版本管理改为交付物与变更单管理（Rev/编号模板/快照绑定）；血缘哈希锚定；工作区门禁仅正式区；CIA 改哈希不匹配+STALE 路径；删除 xxx_History | 联合项目组 |
 | V1.2 | 2026-08-29 | incorporate ADR-0019~0022：血缘锚定扩展至物流状态点（state_point_id + record_hash）；新增物流转换边（DEVICE_TRANSFORMATION）；CIA 支持物流链式传播（物流→设备→物流） | 联合项目组 |
+| V1.3 | 2026-12-16 | 配置键改名：`record_approval_config` → `record_approval`（对齐代码真键 `app/schemas/project_template.py::ProjectTemplateConfig`；TODO-283①） | 联合项目组 |
 

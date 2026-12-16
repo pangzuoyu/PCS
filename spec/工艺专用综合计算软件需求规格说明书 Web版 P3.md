@@ -1,7 +1,7 @@
 P3 基础数据层开发规格说明书
 文件标识	PCS-REQ-2026-002-SPEC-P3
-当前版本	V1.6
-发布日期	2026-08-27（V1.2 修订 2026-08-29，incorporate SUP-007 + ADR-0019~0022；V1.3 修订 2026-09-03，对齐 PCS 本体论 V1.6 §2.5 / §5.3；V1.4 修订 2026-09-03，incorporate SUP-008 V1.1 + SUP-010 V1.1：SIM Excel 导入 + streams 16 字段 + viscosity_temperature_curve + 多案例支持；V1.5 修订 2026-09-08，对齐 P2 close 现状：SUP-002 V1.4 全部落地 + PCS-SPEC-P3-SIM V1.2 已合并 ADD-001/002 + TODOS.md TODO-024~033 + 代码现状 §第五部分 实施遗漏清单；**V1.6 修订 2026-09-08，三 CRITICAL 裁决落地：①StreamSignStatus 走 P1 记录层 9 态全集（P3 活跃 4 态：P3-SIM V1.3 已对齐）②case_type 双层语义明确（streams 物流级 + stream_state_points 状态点级，互不合并）③P3 启动顺序 P3.3 COMMON → P3.2 SIM → P3.1 PMS 串行，SIM 仅做 PRO/II + 手工 + Excel**）
+当前版本	V1.7
+发布日期	2026-08-27（V1.2 修订 2026-08-29，incorporate SUP-007 + ADR-0019~0022；V1.3 修订 2026-09-03，对齐 PCS 本体论 V1.6 §2.5 / §5.3；V1.4 修订 2026-09-03，incorporate SUP-008 V1.1 + SUP-010 V1.1：SIM Excel 导入 + streams 16 字段 + viscosity_temperature_curve + 多案例支持；V1.5 修订 2026-09-08，对齐 P2 close 现状：SUP-002 V1.4 全部落地 + PCS-SPEC-P3-SIM V1.2 已合并 ADD-001/002 + TODOS.md TODO-024~033 + 代码现状 §第五部分 实施遗漏清单；**V1.6 修订 2026-09-08，三 CRITICAL 裁决落地：①StreamSignStatus 走 P1 记录层 9 态全集（P3 活跃 4 态：P3-SIM V1.3 已对齐）②case_type 双层语义明确（streams 物流级 + stream_state_points 状态点级，互不合并）③P3 启动顺序 P3.3 COMMON → P3.2 SIM → P3.1 PMS 串行，SIM 仅做 PRO/II + 手工 + Excel**；V1.7 修订 2026-12-16，配置键改名 `stream_approval_config`→`stream_approval`）
 编制部门	工艺部 / 信息化联合项目组
 适用对象	内部开发团队（后端/前端/测试/数据库）
 关联文档	PCS-REQ-2026-002 V2.2 §3.2.1/§3.2.2/§3.2.10/§3.2.15、SUP-001~007、SUP-008 V1.1、SUP-010 V1.1、**PCS 本体论与语义关系研究说明（V1.6）§2.5 / §5.3、PCS-SPEC-P3-SIM V1.3（2026-09-08 校核状态机从 5 态 CONFIG 层纠正为 4 态记录层 P3 活跃子集 + P4 阶段扩展 5 态）、PCS-SPEC-P2-SUP-002 V1.4（2026-09-06 定稿，PC-1~6/SYM-1~3/FMT-1~4 全部落地）、主开发计划 V1.3、TODOS.md、SPEC-P1（记录层 9 态门禁 DRAFT/IN_APPROVAL/CHECKED/CHECK_REJECTED/STALE/CHANGE_PENDING/CHANGED/REVERSAL_PENDING/OBSOLETE）**
@@ -197,7 +197,7 @@ HTRI	.dat	专用解析器
 
 物性缺失时调用COMMON或FLASH估算并标记
 
-物流校对门禁（V1.1，SUP-007/ADR-0014）：导入/创建的物流初始为 DRAFT（StreamSignStatus：DRAFT/IN_APPROVAL/CHECKED/OBSOLETE），须提交校对（默认 1 级校对人，项目模板 stream_approval_config 可配 2 级）后方可被计算记录引用——校对项含来源一致性、组成归一化、单位、完整性、数值合理性；DRAFT/IN_APPROVAL/OBSOLETE 状态被引用时返回 403
+物流校对门禁（V1.1，SUP-007/ADR-0014）：导入/创建的物流初始为 DRAFT（StreamSignStatus：DRAFT/IN_APPROVAL/CHECKED/OBSOLETE），须提交校对（默认 1 级校对人，项目模板 stream_approval 可配 2 级）后方可被计算记录引用——校对项含来源一致性、组成归一化、单位、完整性、数值合理性；DRAFT/IN_APPROVAL/OBSOLETE 状态被引用时返回 403
 
 CHECKED 物流的后续修改不重新校对：限权（DESIGNER+项目负责人）+ 强制修改原因 + 影响预览（展示下游波及清单后确认），状态保持 CHECKED 并触发 CIA（下游记录 STALE）
 
@@ -565,3 +565,4 @@ P3-OPEN-011	[Pydantic Schema 覆盖 + 表单 CI 漂移校验 — §3.2.5 实施�
 | V1.5 | 2026-09-08 | 对齐 P2 close 现状：关联文档加 PCS-SPEC-P3-SIM V1.2（ADD-001/002 合并）+ PCS-SPEC-P2-SUP-002 V1.4（PC-1~6/SYM-1~3/FMT-1~4 全部落地）+ 主开发计划 V1.3 + TODOS.md；新增 §第五部分 实施遗漏清单（5.1 PMS 0% / 5.2 SIM ~5% / 5.3 COMMON 0% / 5.4 PIPE_CLASS 100% / 5.5 总览 / 5.6 P2 close 后续待办）；新增 P3-OPEN-008（PMS 全缺）/ P3-OPEN-009（SIM service/API 全缺）/ P3-OPEN-010（COMMON service/API 全缺）/ P3-OPEN-011（Pydantic Schema 覆盖 + 表单 CI 漂移校验现状）；标记 StreamSignStatus 4 态 vs 5 态内部矛盾待 P3 启动时统一裁决；P3 启动总工时估算约 40~45 天 | 联合项目组 |
 
 | V1.6 | 2026-09-08 | 三 CRITICAL 裁决落地：①StreamSignStatus 走 SPEC-P1 记录层 9 态全集（DRAFT/IN_APPROVAL/CHECKED/CHECK_REJECTED/STALE/CHANGE_PENDING/CHANGED/REVERSAL_PENDING/OBSOLETE），P3 活跃 4 态子集 P3-SIM V1.3 已对齐；②P3 §3.2.2 明确 streams.case_type（物流级 NORMAL/END_OF_RUN/START_OF_RUN/TURN_DOWN）与 stream_state_points.case_type（状态点级 NORMAL/MIN/MAX/ALTERNATE）双层语义，不合并；③P3 启动顺序 P3.3 COMMON → P3.2 SIM → P3.1 PMS 串行，SIM 仅做 PRO/II（spec V1.1）+ 手工 + Excel，HYSYS/Aspen/HTRI 解析器后置 P4；P3-SIM V1.2 → V1.3 | 联合项目组 |
+| V1.7 | 2026-12-16 | 配置键改名：`stream_approval_config` → `stream_approval`（TODO-283①） | 联合项目组 |

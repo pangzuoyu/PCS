@@ -1,8 +1,8 @@
 
 P2 CONFIG配置中枢开发规格说明书
 文件标识	PCS-REQ-2026-002-SPEC-P2
-当前版本	V1.4
-发布日期	2026-08-27（V1.2 修订 2026-08-29；V1.3 修订 2026-09-03，对齐本体论 V1.6 §2.3；V1.4 修订 2026-09-03，incorporate SUP-008 V1.1 + SUP-010 V1.1：CONFIG CATEGORY_3 新增折标煤系数组 + CATEGORY_4 描述扩展 DETAIL 模板与 HTRI 解析模板）
+当前版本	V1.5
+发布日期	2026-08-27（V1.2 修订 2026-08-29；V1.3 修订 2026-09-03，对齐本体论 V1.6 §2.3；V1.4 修订 2026-09-03，incorporate SUP-008 V1.1 + SUP-010 V1.1：CONFIG CATEGORY_3 新增折标煤系数组 + CATEGORY_4 描述扩展 DETAIL 模板与 HTRI 解析模板；V1.5 修订 2026-12-16，配置键改名对齐代码真键）
 编制部门	工艺部 / 信息化联合项目组
 适用对象	内部开发团队（后端/前端/测试/数据库）
 关联文档	PCS-REQ-2026-002 V2.2、SUP-001 §3.2.17、SUP-002 §3.2.19、SUP-003~007、SUP-008 V1.1、SUP-010 V1.1、SPEC-P0、SPEC-P1、SPEC-P5、SPEC-P7、SPEC-P8、**PCS 本体论与语义关系研究说明（V1.6）§2.3**
@@ -418,13 +418,13 @@ BEDD_JSON默认结构
 
 签署矩阵绑定（SUP-005：模块/文档类型/版本目的→矩阵；项目级覆写需双重审批）
 
-记录批准深度 record_approval_config（SUP-007/ADR-0012：按记录类型 1~4 级步骤，可含客户代录步骤）
+记录批准深度 record_approval（SUP-007/ADR-0012：按记录类型 1~4 级步骤，可含客户代录步骤）
 
-物流校对深度 stream_approval_config（SUP-007/ADR-0014：1~2 级）
+物流校对深度 stream_approval（SUP-007/ADR-0014：1~2 级）
 
-编号模板引用 numbering_template（SUP-007/ADR-0006：doc_no 段结构/序号scope/类型映射；内置 3~5 套标准模板）
+编号模板引用 numbering（SUP-007/ADR-0006：doc_no 段结构/序号scope/类型映射；内置 3~5 套标准模板）
 
-客户批准代录配置 customer_approval_config（SUP-007/ADR-0007：允许代录角色、附件要求）
+客户批准代录配置 customer_approval（SUP-007/ADR-0007：允许代录角色、附件要求）
 
 撤销批准角色（SUP-007/ADR-0010：CHANGED 撤销由哪一级角色批准）
 
@@ -508,4 +508,5 @@ P2-OPEN-005	[CONFIG 折标煤系数组 + DETAIL/HTRI 模板扩展] 详见 SUP-00
 | V1.2 | 2026-08-29 | incorporate ADR-0019：CONFIG（CATEGORY_3/5）新增炼油物性关联式（Riazi-Daubert 等）、物性估算参数配置、虚拟组分切割规则 | 联合项目组 |
 | V1.3 | 2026-09-03 | 对齐 PCS 本体论 V1.6 §2.3：关联文档加 V1.6；新增 §3.2.2a 公式前置条件 preconditions（变量白名单 input.*/params.*/result、禁止 context.*、常量溯源 CoefficientTables、pre/post 求值顺序、REJECT-only、复用受限 AST、跨字段约束 fallback 流程）；新增 P2-OPEN-004（preconditions 跨字段约束范围核对）；本版本不修改六类配置资产框架主体需求 | 联合项目组 |
 | V1.4 | 2026-09-03 | incorporate SUP-008 V1.1 + SUP-010 V1.1：关联文档加 SUP-008 V1.1 + SUP-010 V1.1；新增 P2-OPEN-005（CATEGORY_3 新增折标煤系数组 toe/standard_coal 配套 auxiliary_consumption 4 字段 + utility_energy_summary；CATEGORY_4 描述扩展 DETAIL 模板 + HTRI 解析模板；ADR-0029 起草）；主体 §3.2.2a/§3.2.3/§3.2.4/§3.2.5 不动，仅扩 CONFIG 数据模型 | 联合项目组 |
+| V1.5 | 2026-12-16 | 配置键改名对齐代码真键：`record_approval_config`→`record_approval`、`stream_approval_config`→`stream_approval`、`numbering_template`→`numbering`、`customer_approval_config`→`customer_approval`（TODO-283①） | 联合项目组 |
 

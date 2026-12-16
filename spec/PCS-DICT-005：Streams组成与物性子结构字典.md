@@ -1,7 +1,7 @@
 PCS-DICT-005：Streams组成与物性子结构字典
 文件标识	PCS-DICT-005
-当前版本	V1.0
-发布日期	2026-08-29
+当前版本	V1.2
+发布日期	2026-08-29（V1.2 修订 2026-12-16，配置键改名对齐代码真键）
 关联文档	PCS-DICT-ALL-003 V3.0（表2 streams、表3 stream_state_points）、ADR-0019/0020/0022
 1. 目的
 定义streams表和stream_state_points表中所有JSON字段的内部结构，包括组成、物性估算、虚拟组分、馏程、SARA、元素分析、金属含量、原料/产品规格。为SIM模块（P3）和FLASH模块（P4）的表单生成和数据校验提供权威依据。
@@ -213,31 +213,30 @@ json
 4. default_config_json（项目模板默认配置完整结构）
 json
 {
-  "record_approval_config": {
+  "record_approval": {
     "PIPE_RESULT": {"depth": 2, "steps": [{"step_order":1,"sign_role":"CHECKER","required":true},{"step_order":2,"sign_role":"APPROVER","required":true}]},
     "PUMP_RESULT": {"depth": 3, "steps": [{"step_order":1,"sign_role":"CHECKER","required":true},{"step_order":2,"sign_role":"REVIEWER","required":true},{"step_order":3,"sign_role":"APPROVER","required":true}]},
     "PSV_RESULT": {"depth": 4, "steps": [{"step_order":1,"sign_role":"CHECKER","required":true},{"step_order":2,"sign_role":"REVIEWER","required":true},{"step_order":3,"sign_role":"APPROVER","required":true},{"step_order":4,"sign_role":"CUSTOMER","required":true}]}
   },
-  "stream_approval_config": {"depth": 1, "steps": [{"step_order":1,"sign_role":"CHECKER","required":true}]},
-  "signature_matrices": [
+  "stream_approval": {"depth": 1, "steps": [{"step_order":1,"sign_role":"CHECKER","required":true}]},
+  "signature_matrix": [
     {"matrix_name": "STANDARD_CALC_3_LEVEL", "module": "*", "steps_json": []},
     {"matrix_name": "CHANGE_NOTICE_3_LEVEL", "module": "CHANGE_NOTICE", "steps_json": []}
   ],
-  "numbering_config": {
+  "numbering": {
     "template_name": "REF_STD",
     "segments": [],
     "separator": "-",
     "deliverable_mappings": {}
   },
-  "customer_approval_config": {
+  "customer_approval": {
     "proxy_mode": "INTERNAL_PROXY",
     "allowed_proxy_roles": ["PROJECT_MANAGER", "DOC_CONTROLLER", "APPROVER"],
     "require_attachment": true,
     "require_second_auth": true,
     "attachment_types_allowed": ["PDF", "JPG", "PNG", "EML"],
     "max_attachment_size_mb": 20
-  },
-  "doc_no_config": {"mode": "REF_STD"}
+  }
 }
 PCS-DICT-007：计算模块输入输出JSON字典
 文件标识	PCS-DICT-007
@@ -792,6 +791,7 @@ NONFLAMMABLE	D
 版本	日期	修改内容
 V1.0	2026-08-29	初始版本（组成/物性/馏程/SARA/虚拟组分）
 V1.1	2026-08-29	增补介质特性数据表结构（SUP-001），新增fluid_property_json/安全数据/火灾等级/毒性/危害分级/运输信息
+V1.2	2026-12-16	配置键改名对齐代码真键：`record_approval_config`→`record_approval`、`stream_approval_config`→`stream_approval`、`signature_matrices`→`signature_matrix`、`numbering_config`→`numbering`、`customer_approval_config`→`customer_approval`；去掉无代码对应的 `doc_no_config`（TODO-283①）
 增补完成。 PCS-DICT-005现覆盖物流数据的完整链路：组成→物性→安全属性→火灾等级→毒性→运输信息。介质特性数据作为项目级配置，与COMMON物性库（物质级）形成两层数据体系，通过fluid_code关联。P3阶段SIM模块的物流创建和介质选择以此为准。
 
 
