@@ -6,7 +6,7 @@
  * | # | 失败模式 | 期望 |
  * |---|---|---|
  * | FF-1 | 「提交 / 发布 / 下架」**没有前端入口** ⇒ 用户只能手工 curl | 每行按状态给出**流转**按钮 |
- * | FF-2 | 按钮**全都可点** ⇒ 用户点了才知道不行 | DRAFT→提交 · PENDING→审批 · APPROVED→发布 · PUBLISHED→下架 |
+ * | FF-2 | 按钮**全都可点** ⇒ 用户点了才知道不行 | 按**后端转移表**：DRAFT→提交/作废 · PENDING→审批 · APPROVED→发布/作废 · PUBLISHED→下架 |
  * | FF-3 | 点了**不发请求**（只有死 prop） | 打 `POST /api/v1/config/assets/{id}/{action}` |
  * | FF-4 | 成功后页面状态**不变** ⇒ 用户以为没生效 | 该行状态**就地更新**（后端返回的摘要为准） |
  * | FF-5 | 403 说「失败」⇒ 用户不知道自己没权限 | 显示**后端原文**（`需要角色 [...]`）|
@@ -106,23 +106,25 @@ describe('AssetListPage —— 配置资产的状态流转动作', () => {
     actionBody = { code: 'HTTP_403', message: '需要角色 [SYSTEM_ADMIN]' };
   });
 
-  it('FF-1/FF-2：每行只有当前状态对应的那一个流转动作可点', () => {
+  it('FF-1/FF-2：可点动作 = **后端转移表**（DRAFT/APPROVED 各有两个）', () => {
     render(<AssetListPage assets={ROWS} />);
-    const expectOnly = (assetId: string, action: string) => {
+    const expectEnabled = (assetId: string, enabled: readonly string[]) => {
       const row = rowOf(assetId);
       for (const a of ACTIONS) {
         const btn = within(row).getByTestId(`asset-action-${a}`);
-        if (a === action) {
+        if (enabled.includes(a)) {
           expect(btn, `${assetId} 的 ${a} 应当可点`).not.toBeDisabled();
         } else {
           expect(btn, `${assetId} 的 ${a} 应当禁用`).toBeDisabled();
         }
       }
     };
-    expectOnly('a-draft', 'submit');
-    expectOnly('a-pending', 'approve');
-    expectOnly('a-approved', 'publish');
-    expectOnly('a-published', 'obsolete');
+    // ⚠️ `DRAFT→作废` / `APPROVED→作废` 后端**允许**（TRANSITIONS）⇒ ⇒ ⇒
+    // 前端此前漏给 ⇒ 入口一开就会 409 ⇒ 真相源 = `constants/configStateMachine`
+    expectEnabled('a-draft', ['submit', 'obsolete']);
+    expectEnabled('a-pending', ['approve']);
+    expectEnabled('a-approved', ['publish', 'obsolete']);
+    expectEnabled('a-published', ['obsolete']);
   });
 
   it('FF-3：点「提交」⇒ 打 POST /config/assets/{id}/submit', async () => {

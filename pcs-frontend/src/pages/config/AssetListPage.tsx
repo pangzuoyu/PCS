@@ -10,17 +10,21 @@
  * - 表格列：名称 / 当前版本 / 子类 / 状态 / 操作
  *   （⚠️ **没有**「更新人 / 更新时间」两列 —— `config_assets` 表**没有**这两列）
  * - 状态：契约的 **5 态**（草稿 / 待审批 / 已批准 / 已发布 / 已作废）
- * - 操作：查看 / 编辑（仅 DRAFT 启用）/ 版本（始终启用）
- *   + **流转**四按钮（提交 / 审批 / 发布 / 下架）—— 裁决实施批 F · Task 4：
- *   每行**只有当前状态对应的那一个**可点（DRAFT→提交 · PENDING→审批 ·
- *   APPROVED→发布 · PUBLISHED→下架）⇒ 与模板治理页**同一张表**（E1）
+ * - 操作：查看 / 版本（始终启用）
+ *   ⚠️ **没有**「编辑」—— 后端**没有**配置资产的编辑端点 ⇒ ⇒ ⇒ 那个按钮是
+ *   **死 prop**（点了什么也不发生）⇒ ⇒ ⇒ 裁决实施批 G · TODO-322 已删。
+ *   + **流转**四按钮（提交 / 审批 / 发布 / 作废·下架）—— 裁决实施批 F · Task 4：
+ *   可点动作 = 后端转移表 ∩ 前端有端点的动作（DRAFT→提交 / 作废 ·
+ *   PENDING→审批 · APPROVED→发布 / 作废 · PUBLISHED→下架）
+ *   ⇒ 与模板治理页**同一张表**（E1 · 真相源 = `constants/configStateMachine`）
  * - 行点击 → 详情 Drawer（只显示**契约里真实存在**的字段：名称 / 类别 / 当前版本 / 状态）
  *
  * Props（SPEC 锁定）：
  *   assets: ConfigAsset[]
- *   onEdit?: (asset) => void
  *   onApprove?: (asset) => void
  *   onVersion?: (asset) => void
+ *   ⚠️ **没有** `onEdit` —— 后端**没有**编辑端点 ⇒ ⇒ ⇒ 留着就是死 prop
+ *   （裁决实施批 G · TODO-322）。
  */
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -47,17 +51,20 @@ import {
   CONFIG_CATEGORY_ORDER,
   CONFIG_STATUS_LABEL,
   CONFIG_STATUS_TAG_COLOR,
+  configActionLabel,
   type ConfigAsset,
-  type ConfigAssetStatus,
   type ConfigCategory,
 } from '../../types/configAsset';
+import {
+  CONFIG_UI_ACTIONS,
+  allowedActions,
+} from '../../constants/configStateMachine';
 import { DEV_BEARER } from '../../constants/env';
 import { useAuth } from '../../store/auth';
 import type { StrictColumns } from '../../types/strictColumns';
 
 interface Props {
   assets: ConfigAsset[];
-  onEdit?: (asset: ConfigAsset) => void;
   onApprove?: (asset: ConfigAsset) => void;
   onVersion?: (asset: ConfigAsset) => void;
 }
@@ -65,29 +72,17 @@ interface Props {
 type CategoryFilter = 'ALL' | ConfigCategory;
 
 /**
- * 每种状态**唯一**可点的流转动作（`null` ⇒ 一个都不可点）。
+ * 每种状态**可点**的流转动作（= 后端转移表 ∩ 前端有端点的动作）。
  *
  * ⚠️ **与模板治理页同一张表**（`ProjectTemplatePage.tsx`）—— 两处都是
  * `config_assets.status` 的状态机 ⇒ ⇒ ⇒ 表必须一样（E1：单一真相源）。
+ * ⚠️ 而那张表的**真相源**是 `src/constants/configStateMachine.ts`
+ * （**后端生成的快照** ⇒ 后端 pytest 逐条比对）⇒ ⇒ ⇒ 两页都**不再手抄**
+ * （裁决实施批 G · TODO-321 / TODO-326）。
  */
-const ACTION_FOR_STATUS: Record<ConfigAssetStatus, ConfigAssetAction | null> = {
-  DRAFT: 'submit',
-  PENDING: 'approve',
-  APPROVED: 'publish',
-  PUBLISHED: 'obsolete',
-  OBSOLETE: null,
-};
+const FLOW_ACTIONS: readonly ConfigAssetAction[] = CONFIG_UI_ACTIONS;
 
-const ACTION_LABEL: Record<ConfigAssetAction, string> = {
-  submit: '提交',
-  approve: '审批',
-  publish: '发布',
-  obsolete: '下架',
-};
-
-const FLOW_ACTIONS: readonly ConfigAssetAction[] = ['submit', 'approve', 'publish', 'obsolete'];
-
-export function AssetListPage({ assets, onEdit, onApprove, onVersion }: Props): JSX.Element {
+export function AssetListPage({ assets, onApprove, onVersion }: Props): JSX.Element {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('ALL');
   const [detailAsset, setDetailAsset] = useState<ConfigAsset | null>(null);
   const [revAssetId, setRevAssetId] = useState<string | null>(null);
@@ -193,20 +188,8 @@ export function AssetListPage({ assets, onEdit, onApprove, onVersion }: Props): 
           >
             查看
           </Button>
-          <Button
-            type="link"
-            size="small"
-            data-testid="asset-action-edit"
-            disabled={row.status !== 'DRAFT'}
-            onClick={(e) => {
-              e.stopPropagation();
-              onEdit?.(row);
-            }}
-          >
-            编辑
-          </Button>
           {FLOW_ACTIONS.map((action) => {
-            const allowed = ACTION_FOR_STATUS[row.status] === action;
+            const allowed = allowedActions(row.status).includes(action);
             return (
               <Button
                 key={action}
@@ -219,7 +202,7 @@ export function AssetListPage({ assets, onEdit, onApprove, onVersion }: Props): 
                   void runFlow(row, action);
                 }}
               >
-                {ACTION_LABEL[action]}
+                {configActionLabel(action, row.status)}
               </Button>
             );
           })}
