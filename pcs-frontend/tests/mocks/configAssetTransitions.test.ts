@@ -22,12 +22,18 @@ import { ASSET_FORMULA, ASSET_PROJ, ASSET_STD, ASSET_TMPL } from '../../src/mock
 const server = setupServer(...handlers, ...devOnlyMockHandlers);
 
 const AUTH = { Authorization: 'Bearer test-token' };
+// ⚠️ 裁决实施批 I · T3：`approve|publish|obsolete` 要 `PROCESS_CONTROLLER` 以上
+// ⇒ ⇒ ⇒ 这三个动作得用**管理员** token（dan / SYSTEM_ADMIN）；
+// ⇒ ⇒ ⇒ `submit`（允许 DESIGNER）用 alice。
+// ⚠️ 角色分档本身的用例在 `tests/mocks/adminAcl.test.ts`。
+const ADMIN_AUTH = { Authorization: 'Bearer mock-jwt-token:dan' };
 
-/** 发起一次流转（默认带 token）。 */
+/** 发起一次流转（默认带 token；`auth=false` ⇒ 不带 ⇒ 401）。 */
 function flow(assetId: string, action: string, auth = true): Promise<Response> {
+  const headers = !auth ? {} : action === 'submit' ? AUTH : ADMIN_AUTH;
   return fetch(`/api/v1/config/assets/${assetId}/${action}`, {
     method: 'POST',
-    headers: auth ? AUTH : {},
+    headers,
   });
 }
 

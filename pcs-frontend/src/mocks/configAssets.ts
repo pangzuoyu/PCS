@@ -38,7 +38,7 @@
  */
 import { http, HttpResponse } from 'msw';
 
-import { isAuthed } from './fixtures';
+import { errorEnvelope, requireMockRole } from './auth';
 import { seedAssets } from './seed/config';
 import {
   CONFIG_DOUBLE_SIGNOFF_CATEGORIES,
@@ -120,15 +120,13 @@ export function configAssetRows(): ConfigAsset[] {
 }
 
 /**
- * PCS 错误信封（后端全局 handler 渲染成这个：`ErrorResponse`）。
+ * 流转端点的**允许角色**（**照抄后端** `app/api/v1/config.py`）。
  *
- * ⚠️ `code` **必须**照抄后端「真正抛的那个」：
- * - 401 ⇒ `current_actor` 的 `PcsError(code="MISSING_BEARER")` ⇒ **`MISSING_BEARER`**
- * - 404 / 409 / 422 ⇒ `HTTPException` ⇒ `HTTP_<状态码>`
+ * ⚠️ `submit` 与 `approve|publish|obsolete` **角色集不同**
+ * ⇒ ⇒ ⇒ 后端 `submit` 是 `DESIGNER` 也许、`approve` 起**要 `PROCESS_CONTROLLER`**。
  */
-function errorEnvelope(code: string, message: string) {
-  return { code, message, detail: null, trace_id: '' };
-}
+const ASSET_EDIT_ROLES = ['DESIGNER', 'PROCESS_CONTROLLER', 'SYSTEM_ADMIN'] as const;
+const ASSET_APPROVE_ROLES = ['PROCESS_CONTROLLER', 'SYSTEM_ADMIN'] as const;
 
 /**
  * `approve` 的目标状态（照抄后端 `ConfigStateMachine.record_approval`）。
@@ -159,14 +157,12 @@ function transition(
   assetId: string,
   action: ConfigAssetAction,
 ): Response {
-  if (!isAuthed(request)) {
-    // ⚠️ 后端是 `current_actor` 抛的 `PcsError(code="MISSING_BEARER")`
-    // ⇒ ⇒ ⇒ **不是** `HTTP_401`（前端 `SESSION_OVER_CODES` 只认前者）
-    return HttpResponse.json(
-      errorEnvelope(CONFIG_ERROR_CODES.unauthorized, 'Authorization: Bearer <token>'),
-      { status: 401 },
-    );
-  }
+  // ⚠️ **角色守卫**（照后端 `require_roles`）—— 无 token ⇒ 401 `MISSING_BEARER`
+  //    ⇒ ⇒ ⇒ 角色不够 ⇒ 403 `ROLE_FORBIDDEN`（**不是** 200「照办」）
+  const allowed =
+    action === 'submit' ? ASSET_EDIT_ROLES : ASSET_APPROVE_ROLES;
+  const denied = requireMockRole(request, allowed);
+  if (denied) return denied;
   const row = rows.find((r) => r.asset_id === assetId);
   if (!row) {
     return HttpResponse.json(

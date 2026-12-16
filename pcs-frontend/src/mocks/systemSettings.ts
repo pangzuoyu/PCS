@@ -11,6 +11,7 @@
  */
 import { http, HttpResponse } from 'msw';
 
+import { requireMockRole } from './auth';
 import type { components } from '../types/api';
 
 type SystemSettingOut = components['schemas']['SystemSettingOut'];
@@ -36,9 +37,13 @@ export const seedSystemSettings: SystemSettingOut[] = DEFAULT_SEED.map((row) => 
   updated_at: SEED_UPDATED_AT,
 }));
 
-function isAuthed(request: Request): boolean {
-  return request.headers.get('Authorization') !== null;
-}
+/**
+ * 系统参数的**允许角色**（照后端 `app/api/v1/system_settings.py` 的 `_ADMIN_ROLES`
+ * ⇒ `SYSTEM_ADMIN`）。
+ *
+ * ⚠️ **角色不够 ⇒ 403**（不是 200「照办」）—— 否则 dev 里 DESIGNER 也能改全局参数。
+ */
+const ADMIN_ONLY = ['SYSTEM_ADMIN'] as const;
 
 /** 把 mock 状态复位（测试与 HMR 用）。 */
 export function resetMockSystemSettings(): void {
@@ -51,16 +56,14 @@ export function resetMockSystemSettings(): void {
 
 export const systemSettingsHandlers = [
   http.get('/api/v1/system-settings', ({ request }) => {
-    if (!isAuthed(request)) {
-      return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
-    }
+    const denied = requireMockRole(request, ADMIN_ONLY);
+    if (denied) return denied;
     return HttpResponse.json(seedSystemSettings);
   }),
 
   http.put('/api/v1/system-settings', async ({ request }) => {
-    if (!isAuthed(request)) {
-      return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
-    }
+    const denied = requireMockRole(request, ADMIN_ONLY);
+    if (denied) return denied;
     const body = (await request.json()) as SystemSettingBatchIn;
     const settings = body.settings ?? {};
     // ⚠️ **先校验全部键，再统一写** —— 照抄后端语义（原子）：

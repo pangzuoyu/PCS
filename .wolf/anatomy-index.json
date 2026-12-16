@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T12:25:35.420Z",
-    "fileCount": 2099,
+    "lastScanned": "2026-12-16T13:14:13.869Z",
+    "fileCount": 2103,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "e52006b2fc4257f9c2b1d33636a222f9a6a0639c4e3e6008a832c7ec38ad7aee",
-    "storeUpdatedAt": "2026-12-16T12:25:35.435Z",
-    "rootHash": "e2a8224f31d68be8"
+    "renderedHash": "485d1a2cc0327a999e0f025912e80f600f8487ef1f908061fab72f6709b4ad66",
+    "storeUpdatedAt": "2026-12-16T13:14:13.884Z",
+    "rootHash": "70215fbcd207a64a"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -20761,67 +20761,67 @@
     },
     "pcs-backend/app/models/system.py": {
       "description": "系统支撑 ORM 模型（审计/血缘/导入历史）。",
-      "tokens": 3763,
-      "hash": "ee916fa1d02b2d98",
-      "size": 15997,
-      "mtimeMs": 1797419098794.3162,
-      "updatedAt": "2026-12-16T11:04:58.849Z",
+      "tokens": 4046,
+      "hash": "23b0d3b7b9ccc027",
+      "size": 17387,
+      "mtimeMs": 1797424906975.6562,
+      "updatedAt": "2026-12-16T12:41:47.028Z",
       "source": "hook",
       "symbols": [
         {
           "name": "DataLineage",
           "kind": "class",
-          "startLine": 31,
-          "endLine": 96,
-          "tokens": 832
+          "startLine": 32,
+          "endLine": 114,
+          "tokens": 1109
         },
         {
           "name": "ProjectInputChecklist",
           "kind": "class",
-          "startLine": 97,
-          "endLine": 131,
+          "startLine": 115,
+          "endLine": 149,
           "tokens": 424
         },
         {
           "name": "AuditLog",
           "kind": "class",
-          "startLine": 132,
-          "endLine": 162,
+          "startLine": 150,
+          "endLine": 180,
           "tokens": 352
         },
         {
           "name": "SystemSetting",
           "kind": "class",
-          "startLine": 163,
-          "endLine": 182,
+          "startLine": 181,
+          "endLine": 200,
           "tokens": 217
         },
         {
           "name": "DocumentChunk",
           "kind": "class",
-          "startLine": 183,
-          "endLine": 204,
+          "startLine": 201,
+          "endLine": 222,
           "tokens": 230
         },
         {
           "name": "AiAuditLog",
           "kind": "class",
-          "startLine": 205,
-          "endLine": 277,
+          "startLine": 223,
+          "endLine": 295,
           "tokens": 870
         },
         {
           "name": "LicenseConfig",
           "kind": "class",
-          "startLine": 278,
-          "endLine": 301,
+          "startLine": 296,
+          "endLine": 319,
           "tokens": 269
         },
         {
           "name": "EventIdempotency",
           "kind": "class",
-          "startLine": 302,
-          "endLine": 345,
+          "startLine": 320,
+          "endLine": 363,
           "tokens": 418
         }
       ]
@@ -40749,33 +40749,33 @@
     },
     "pcs-frontend/src/mocks/signFlow.ts": {
       "description": "签署流程 + ADMIN 的 MSW handlers（P9B-2 · T10）。",
-      "tokens": 5357,
-      "hash": "d3b66abf6938d859",
-      "size": 21266,
-      "mtimeMs": 1797138925357.7524,
-      "updatedAt": "2026-12-13T05:15:25.410Z",
+      "tokens": 5427,
+      "hash": "b63158b7131659c5",
+      "size": 21619,
+      "mtimeMs": 1797426709419.1274,
+      "updatedAt": "2026-12-16T13:11:49.471Z",
       "source": "hook",
       "symbols": [
         {
           "name": "isAuthed",
           "kind": "fn",
-          "startLine": 41,
-          "endLine": 67,
-          "tokens": 228
+          "startLine": 42,
+          "endLine": 75,
+          "tokens": 281
         },
         {
           "name": "resetMockSignState",
           "kind": "fn",
-          "startLine": 68,
-          "endLine": 76,
+          "startLine": 76,
+          "endLine": 84,
           "tokens": 82
         },
         {
           "name": "currentSignSection",
           "kind": "fn",
-          "startLine": 77,
-          "endLine": 540,
-          "tokens": 4604
+          "startLine": 85,
+          "endLine": 545,
+          "tokens": 4608
         }
       ]
     },
@@ -42265,26 +42265,19 @@
     },
     "pcs-frontend/src/mocks/systemSettings.ts": {
       "description": "系统参数的 seed + MSW handlers（P9B-3 · T5）。",
-      "tokens": 1312,
-      "hash": "ab90390985133d67",
-      "size": 5197,
-      "mtimeMs": 1793640030919.81,
-      "updatedAt": "2026-11-02T17:20:30.969Z",
+      "tokens": 1051,
+      "hash": "be7ebd1607e5a5bb",
+      "size": 4503,
+      "mtimeMs": 1797426706327.063,
+      "updatedAt": "2026-12-16T13:11:46.384Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "isAuthed",
-          "kind": "fn",
-          "startLine": 66,
-          "endLine": 70,
-          "tokens": 39
-        },
-        {
           "name": "resetMockSystemSettings",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 159,
-          "tokens": 761
+          "startLine": 49,
+          "endLine": 100,
+          "tokens": 502
         }
       ]
     },
@@ -42726,11 +42719,11 @@
     },
     "pcs-frontend/tests/mocks/systemSettings.test.tsx": {
       "description": "系统参数 MSW handlers 真跑测试（P9B-3 · T5 · 评审 I-2）。",
-      "tokens": 754,
-      "hash": "b96f2fb1fb8c84bd",
-      "size": 3081,
-      "mtimeMs": 1793658735974.9788,
-      "updatedAt": "2026-11-02T22:32:16.021Z",
+      "tokens": 816,
+      "hash": "16e64253f72e3c23",
+      "size": 3388,
+      "mtimeMs": 1797426746499.8762,
+      "updatedAt": "2026-12-16T13:12:26.552Z",
       "source": "hook"
     },
     "docs/superpowers/plans/2026-11-03-p9b-3b-batch-submit.md": {
@@ -79311,74 +79304,67 @@
     },
     "pcs-frontend/src/mocks/configAssets.ts": {
       "description": "MSW mock —— 配置资产（`config_assets`）的**状态流转**四端点（裁决实施批 F）。",
-      "tokens": 2013,
-      "hash": "b8cff7782727f03b",
-      "size": 9163,
-      "mtimeMs": 1797413799106.0337,
-      "updatedAt": "2026-12-16T09:36:39.161Z",
+      "tokens": 2099,
+      "hash": "6ffbd0ab41e38b5b",
+      "size": 9599,
+      "mtimeMs": 1797426675744.4077,
+      "updatedAt": "2026-12-16T13:11:15.796Z",
       "source": "hook",
       "symbols": [
         {
           "name": "resetConfigAssetMocks",
           "kind": "fn",
-          "startLine": 108,
-          "endLine": 113,
+          "startLine": 112,
+          "endLine": 117,
           "tokens": 52
         },
         {
           "name": "configAssetRows",
           "kind": "fn",
-          "startLine": 114,
-          "endLine": 124,
-          "tokens": 93
-        },
-        {
-          "name": "errorEnvelope",
-          "kind": "fn",
-          "startLine": 125,
-          "endLine": 140,
-          "tokens": 154
+          "startLine": 118,
+          "endLine": 142,
+          "tokens": 249
         },
         {
           "name": "approveTarget",
           "kind": "fn",
-          "startLine": 141,
-          "endLine": 152,
-          "tokens": 121
+          "startLine": 143,
+          "endLine": 154,
+          "tokens": 123
         },
         {
           "name": "transition",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 197,
-          "tokens": 506
+          "startLine": 155,
+          "endLine": 200,
+          "tokens": 525
         }
       ]
     },
     "pcs-frontend/src/mocks/domains/config.ts": {
       "description": "MSW mock —— **配置域**（dev-only）。",
-      "tokens": 2423,
-      "hash": "98ab8f0d2f615094",
-      "size": 9764,
-      "mtimeMs": 1797399473655.7566,
-      "updatedAt": "2026-12-16T05:37:53.709Z",
+      "tokens": 2530,
+      "hash": "ade6e6323adcc5dc",
+      "size": 10199,
+      "mtimeMs": 1797426687416.6616,
+      "updatedAt": "2026-12-16T13:11:27.473Z",
       "source": "hook"
     },
     "pcs-frontend/tests/mocks/configAssetTransitions.test.ts": {
       "description": "MSW mock —— 配置资产**流转四端点**（裁决实施批 F · TODO-312）。",
-      "tokens": 1549,
-      "hash": "65b36d6af6cccc2b",
-      "size": 6460,
-      "mtimeMs": 1797401267221.6018,
-      "updatedAt": "2026-12-16T06:07:47.284Z",
+      "tokens": 1650,
+      "hash": "df06fb4e6553da6f",
+      "size": 6925,
+      "mtimeMs": 1797426853817.8142,
+      "updatedAt": "2026-12-16T13:14:13.869Z",
       "source": "hook",
       "symbols": [
         {
           "name": "flow",
           "kind": "fn",
-          "startLine": 27,
-          "endLine": 137,
-          "tokens": 1283
+          "startLine": 32,
+          "endLine": 143,
+          "tokens": 1298
         }
       ]
     },
@@ -79551,26 +79537,26 @@
     },
     "pcs-frontend/tests/constants/configStateMachine.test.ts": {
       "description": "治理面**跨语言契约** —— 前端快照 ↔ 后端真身（裁决实施批 G · `TODO-326`）。",
-      "tokens": 1926,
-      "hash": "3d72a2393494c934",
-      "size": 7631,
-      "mtimeMs": 1797413894875.3066,
-      "updatedAt": "2026-12-16T09:38:14.928Z",
+      "tokens": 2047,
+      "hash": "7eed0689dc83587e",
+      "size": 8265,
+      "mtimeMs": 1797426850908.7659,
+      "updatedAt": "2026-12-16T13:14:10.960Z",
       "source": "hook",
       "symbols": [
         {
           "name": "assetFlow",
           "kind": "fn",
-          "startLine": 61,
-          "endLine": 67,
-          "tokens": 53
+          "startLine": 64,
+          "endLine": 74,
+          "tokens": 119
         },
         {
           "name": "templateFlow",
           "kind": "fn",
-          "startLine": 68,
-          "endLine": 186,
-          "tokens": 1334
+          "startLine": 75,
+          "endLine": 193,
+          "tokens": 1336
         }
       ]
     },
@@ -79809,11 +79795,114 @@
     },
     "docs/superpowers/plans/2026-12-16-ruling-implementation-batch9.md": {
       "description": "裁决实施批 I · 计划（2026-12-16）",
-      "tokens": 3469,
-      "hash": "f2af00e111980936",
-      "size": 19359,
-      "mtimeMs": 1797423935367.2742,
-      "updatedAt": "2026-12-16T12:25:35.419Z",
+      "tokens": 3894,
+      "hash": "58e2608ab7026282",
+      "size": 22041,
+      "mtimeMs": 1797426101642.6177,
+      "updatedAt": "2026-12-16T13:01:41.693Z",
+      "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_026_data_lineage_source_check.py": {
+      "description": "p10_026：`data_lineage.source` 加 **CHECK 约束**（TODO-284 ② · 裁决 R1）。",
+      "tokens": 932,
+      "hash": "749024e4d4441e2e",
+      "size": 4712,
+      "mtimeMs": 1797426082811.8406,
+      "updatedAt": "2026-12-16T13:01:22.865Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 93,
+          "tokens": 106
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 99,
+          "tokens": 45
+        }
+      ]
+    },
+    "pcs-backend/tests/alembic/test_p10_026_data_lineage_source_check.py": {
+      "description": "`p10_026`（`data_lineage.source` 的 CHECK 约束）的结构与引擎级自检。",
+      "tokens": 2247,
+      "hash": "92ac5078cc5c2b2f",
+      "size": 9595,
+      "mtimeMs": 1797425040602.279,
+      "updatedAt": "2026-12-16T12:44:00.659Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_module_text",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 44,
+          "tokens": 23
+        },
+        {
+          "name": "_upgrade_src",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 54,
+          "tokens": 73
+        },
+        {
+          "name": "_allowed_tuple",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 71,
+          "tokens": 138
+        },
+        {
+          "name": "TestMigrationFileShape",
+          "kind": "class",
+          "startLine": 72,
+          "endLine": 126,
+          "tokens": 590
+        },
+        {
+          "name": "test_p10_026_constrains_data_lineage_source_on_real_postgres",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 174,
+          "tokens": 371
+        },
+        {
+          "name": "before",
+          "kind": "fn",
+          "startLine": 175,
+          "endLine": 198,
+          "tokens": 262
+        },
+        {
+          "name": "after",
+          "kind": "fn",
+          "startLine": 199,
+          "endLine": 246,
+          "tokens": 454
+        }
+      ]
+    },
+    "docs/PCS-NOTE-SPEC-record-approval-rename-2026-12-16.md": {
+      "description": "SPEC 修订：项目模板配置键改名（`record_approval_config` → `record_approval`）",
+      "tokens": 854,
+      "hash": "8a3f85a8537c45c9",
+      "size": 5165,
+      "mtimeMs": 1797426531240.8271,
+      "updatedAt": "2026-12-16T13:08:51.298Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/mocks/adminAcl.test.ts": {
+      "description": "mock 通道的**多角色 ACL** 真跑测试（裁决实施批 I · T3 · TODO-325 续）。",
+      "tokens": 1540,
+      "hash": "26ecd0f7e99dc3bb",
+      "size": 5924,
+      "mtimeMs": 1797426739136.731,
+      "updatedAt": "2026-12-16T13:12:19.192Z",
       "source": "hook"
     }
   }

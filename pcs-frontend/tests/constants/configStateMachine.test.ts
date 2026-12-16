@@ -38,7 +38,6 @@ import {
 
 const server = setupServer(...handlers, ...devOnlyMockHandlers);
 
-const AUTH = { Authorization: 'Bearer test-token' };
 // ⚠️ **治理端点是 SYSTEM_ADMIN 专属**（后端 `app/api/v1/project_templates.py`）
 // ⇒ ⇒ ⇒ mock 从 token 认 actor（`TODO-325`）⇒ ⇒ ⇒ 这里得用**管理员** token
 // ⇒ ⇒ ⇒ 否则治理面拿到的是 403 而不是状态机答案。
@@ -63,9 +62,13 @@ const TEMPLATE_BY_STATUS: Record<string, string> = {
 };
 
 function assetFlow(assetId: string, action: string): Promise<Response> {
+  // ⚠️ **用管理员 token**（dan / SYSTEM_ADMIN）—— 裁决实施批 I · T3 起
+  //    `approve|publish|obsolete` 要 `PROCESS_CONTROLLER` 以上 ⇒ ⇒ ⇒
+  //    DESIGNER 打这三个动作拿到的是 **403**（不是状态机答案）。
+  //    ⚠️ 角色分档本身的用例在 `tests/mocks/adminAcl.test.ts`。
   return fetch(`/api/v1/config/assets/${assetId}/${action}`, {
     method: 'POST',
-    headers: AUTH,
+    headers: ADMIN_AUTH,
   });
 }
 

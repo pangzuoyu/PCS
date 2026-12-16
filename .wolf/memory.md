@@ -7520,3 +7520,37 @@
 | 20:25 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch9.md | 1→2 lines | ~97 |
 | 20:25 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch9.md | "query.py::list_actions" → "proxy.py::list_actions" | ~50 |
 | 20:25 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch9.md | inline fix | ~28 |
+| 20:41 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch9.md | expanded (+14 lines) | ~387 |
+| 20:41 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch9.md | 10→9 lines | ~188 |
+| 20:41 | Edited pcs-backend/app/models/system.py | 14→15 lines | ~57 |
+| 20:41 | Edited pcs-backend/app/models/system.py | expanded (+15 lines) | ~264 |
+| 20:41 | Edited pcs-backend/app/models/system.py | 5→7 lines | ~124 |
+| 20:42 | Created pcs-backend/alembic/versions/p10_026_data_lineage_source_check.py | — | ~757 |
+| 20:43 | Created pcs-backend/tests/alembic/test_p10_026_data_lineage_source_check.py | — | ~2130 |
+| 20:43 | Edited pcs-backend/tests/alembic/test_p10_026_data_lineage_source_check.py | modified _upgrade_src() | ~210 |
+| 20:43 | Edited pcs-backend/tests/alembic/test_p10_026_data_lineage_source_check.py | modified test_() | ~127 |
+| 20:43 | Edited pcs-backend/tests/alembic/test_p10_026_data_lineage_source_check.py | 5→3 lines | ~45 |
+| 20:44 | Edited pcs-backend/tests/alembic/test_p10_026_data_lineage_source_check.py | modified test_orm() | ~157 |
+| 20:51 | Edited pcs-backend/alembic/versions/p10_026_data_lineage_source_check.py | 6→9 lines | ~122 |
+| 20:51 | Edited pcs-backend/alembic/versions/p10_026_data_lineage_source_check.py | 2→4 lines | ~69 |
+| 21:01 | Edited pcs-backend/alembic/versions/p10_026_data_lineage_source_check.py | expanded (+7 lines) | ~220 |
+| 21:01 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch9.md | 1→2 lines | ~97 |
+| 21:01 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch9.md | 1→2 lines | ~77 |
+| 21:08 | Created docs/PCS-NOTE-SPEC-record-approval-rename-2026-12-16.md | — | ~911 |
+| 21:11 | Edited pcs-frontend/src/mocks/configAssets.ts | 2→2 lines | ~29 |
+| 21:11 | Edited pcs-frontend/src/mocks/configAssets.ts | 11→9 lines | ~102 |
+| 21:11 | Edited pcs-frontend/src/mocks/configAssets.ts | 8→6 lines | ~84 |
+| 21:11 | Edited pcs-frontend/src/mocks/domains/config.ts | added 1 import(s) | ~53 |
+| 21:11 | Edited pcs-frontend/src/mocks/domains/config.ts | 2→5 lines | ~82 |
+| 21:11 | Edited pcs-frontend/src/mocks/domains/config.ts | expanded (+6 lines) | ~77 |
+| 21:11 | Edited pcs-frontend/src/mocks/systemSettings.ts | added 1 import(s) | ~43 |
+| 21:11 | Edited pcs-frontend/src/mocks/systemSettings.ts | modified isAuthed() | ~91 |
+| 21:11 | Edited pcs-frontend/src/mocks/systemSettings.ts | 12→8 lines | ~61 |
+| 21:11 | Edited pcs-frontend/src/mocks/systemSettings.ts | isAuthed() → requireMockRole() | ~101 |
+| 21:11 | Edited pcs-frontend/src/mocks/systemSettings.ts | inline fix | ~12 |
+| 21:11 | Edited pcs-frontend/src/mocks/signFlow.ts | 4→5 lines | ~82 |
+| 21:12 | Created pcs-frontend/tests/mocks/adminAcl.test.ts | — | ~1540 |
+| 21:12 | Edited pcs-frontend/tests/mocks/systemSettings.test.tsx | 8→12 lines | ~116 |
+| 21:14 | Edited pcs-frontend/tests/constants/configStateMachine.test.ts | modified assetFlow() | ~119 |
+| 21:14 | Edited pcs-frontend/tests/constants/configStateMachine.test.ts | 5→4 lines | ~67 |
+| 21:14 | Edited pcs-frontend/tests/mocks/configAssetTransitions.test.ts | modified flow() | ~183 |

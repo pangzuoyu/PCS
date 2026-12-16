@@ -103,9 +103,10 @@ function currentSignSection(): ProgressSection {
 export const signFlowHandlers = [
   // === 项目创建（P9B-2 · T-1）—— **自动绑一份 ACTIVE 的 RECORD 矩阵** ===
   http.post('/api/v1/projects', async ({ request }) => {
-    if (!isAuthed(request)) {
-      return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
-    }
+    // ⚠️ **角色守卫**（照后端 `app/api/v1/projects.py::create_project`
+    //    的 `require_roles(user, "SYSTEM_ADMIN")`）⇒ DESIGNER 建项目 ⇒ **403**。
+    const denied = requireMockRole(request, ADMIN_ONLY);
+    if (denied) return denied;
     const body = (await request.json()) as Partial<ProjectCreate>;
     // ⚠️ **8 个必填字段全都要有**（后端 `ProjectCreate`）⇒ mock 少校验一个
     //    ⇒ dev 里「漏填业主」也能建出来 ⇒ 真后端 422 ⇒ dev 与生产不一致。
