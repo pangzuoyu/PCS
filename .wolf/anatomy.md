@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T12:25:35.420Z
-> Files: 2099 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T13:14:13.869Z
+> Files: 2103 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -514,6 +514,7 @@
 - `PCS-NOTE-SPEC-cv-气体相态-2026-12-13.md` — PCS-NOTE — `cv/calculate` **支持气体相态**的 **SPEC 修订登记**（2026-12-13 · 清理计划 §1.4） (~818 tok)
 - `PCS-NOTE-SPEC-deliverable-type-vocab-2026-12-14.md` — PCS-NOTE — `deliverables.deliverable_type` 词表统一的 **SPEC 修订登记**（2026-12-14 · 裁决实施批 A） (~675 tok)
 - `PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md` — PCS-NOTE — 设备一览表**发布期闸**（ADR-0025）的 SPEC 修订登记（2026-12-15 · 裁决实施批 D） (~1399 tok)
+- `PCS-NOTE-SPEC-record-approval-rename-2026-12-16.md` — SPEC 修订：项目模板配置键改名（`record_approval_config` → `record_approval`） (~854 tok)
 - `PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md` — PCS-NOTE — `record_type` 词表「键 == 类名」归一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.3） (~1029 tok)
 - `PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md` — PCS-NOTE — `streams.source_type` 词表拼写统一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.1） (~758 tok)
 - `PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` — PCS-NOTE — SUP-004 §3.1/§3.2/§3.5 版本序列的 **PCS 口径**（批 I · 2026-12-07 · **批 J 修订 2026-12-08**） (~3025 tok)
@@ -914,7 +915,7 @@
 - `2026-12-16-ruling-implementation-batch6.md` — 裁决实施批 F（前端治理批）Implementation Plan (~3938 tok)
 - `2026-12-16-ruling-implementation-batch7.md` — 裁决实施批 G —— 未解决问题 1~5 收口（2026-12-16） (~2334 tok)
 - `2026-12-16-ruling-implementation-batch8.md` — 裁决实施批 H —— ADR 措辞 + 列注释迁移 + 脚本 + mock 角色（2026-12-16） (~1994 tok)
-- `2026-12-16-ruling-implementation-batch9.md` — 裁决实施批 I · 计划（2026-12-16） (~3469 tok)
+- `2026-12-16-ruling-implementation-batch9.md` — 裁决实施批 I · 计划（2026-12-16） (~3894 tok)
 
 ## docs/superpowers/specs/
 
@@ -1636,6 +1637,7 @@
 - `p10_023_project_template_config_asset.py` — p10_023：项目模板挂进配置治理层（`TODO-206` · 裁决实施批 E · E1/E2/E5）。 (~1723 tok)
 - `p10_024_template_attachment_required_true.py` — p10_024：`customer_approval.attachment_required` 归一为 `true`（TODO-315）。 (~941 tok)
 - `p10_025_column_comments.py` — p10_025：两处**列注释**对齐真实词表（`TODO-283` ② + `TODO-284` ①）。 (~983 tok)
+- `p10_026_data_lineage_source_check.py` — p10_026：`data_lineage.source` 加 **CHECK 约束**（TODO-284 ② · 裁决 R1）。 (~932 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1790,7 +1792,7 @@
 - `report.py` — P8 报表与输出 ORM（ADR-P8-001 全直接生成路线）。 (~3942 tok)
 - `sim_import.py` — P3.x SIM-14: sim_imports + sim_import_warnings 表（stateful preview，D-4 等价闭环）。 (~1398 tok)
 - `sim_unit_op.py` — P3.x SIM-15: sim_unit_op_results + 6 专用结果表（单元 SUMMARY 存档）。 (~2006 tok)
-- `system.py` — 系统支撑 ORM 模型（审计/血缘/导入历史）。 (~3763 tok)
+- `system.py` — 系统支撑 ORM 模型（审计/血缘/导入历史）。 (~4046 tok)
 - `util.py` — S1-5 R1: UtilResults ORM (util_results 单表) + jsonb_deprecated marker。 (~8361 tok)
 - `workflow_progress.py` — workflow_progress ORM（ADR-0047 观测层 / SPEC P9A-OBS-001）。 (~1042 tok)
 
@@ -2112,6 +2114,7 @@
 - `test_p10_017_stream_source_vocab_rename.py` — p10_017：`streams.source_type` 词表改名（`MANUAL_ENTRY`→`MANUAL` · `LAB_REPORT`→`LAB`）。 (~4742 tok)
 - `test_p10_019_stream_state_points_source_vocab.py` — `p10_019`（`stream_state_points.source_type` 回填 + 装 CHECK）的结构与引擎级自检。 (~2036 tok)
 - `test_p10_020_report_files_dup_of.py` — `p10_020`（`report_files.dup_of` 复用指针列）的结构与引擎级自检。 (~2195 tok)
+- `test_p10_026_data_lineage_source_check.py` — `p10_026`（`data_lineage.source` 的 CHECK 约束）的结构与引擎级自检。 (~2247 tok)
 - `test_p8_011_streams_vocab.py` — `streams` 词表 CHECK 的迁移（p8_011）的结构自检。 (~2876 tok)
 - `test_p9_001_users_token_version.py` — P9A 迁移基座的 schema 断言 —— 防「ORM 写了但没迁移」与「迁移写了但 ORM 没跟上」。 (~389 tok)
 - `test_p9_002_workflow_progress.py` — P9A 迁移基座的 schema 断言 —— workflow_progress（SPEC P9A-OBS-001 + ADR-0047）。 (~1500 tok)
@@ -2696,7 +2699,7 @@
 - `auth.ts` — MSW mock —— **角色判定**（`TODO-325` · 裁决实施批 H · Task 3）。 (~933 tok)
 - `browser.ts` — MSW browser worker — dev 环境挂载（P45-0-5） (~418 tok)
 - `changeNotices.ts` — 变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。 (~2150 tok)
-- `configAssets.ts` — MSW mock —— 配置资产（`config_assets`）的**状态流转**四端点（裁决实施批 F）。 (~2013 tok)
+- `configAssets.ts` — MSW mock —— 配置资产（`config_assets`）的**状态流转**四端点（裁决实施批 F）。 (~2099 tok)
 - `fixtures.ts` — MSW mock 的**共享 fixture / helper**（TODO-098 拆分产物）。 (~6738 tok)
 - `handlers.ts` — MSW handlers —— 离线 mock server 的**聚合模块**（P45-0-5 + QA 2026-09-16） (~1226 tok)
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1436 tok)
@@ -2706,14 +2709,14 @@
 - `reportBuilder.ts` — REPORT_BUILDER 的 MSW handlers + fixtures（b10–b12 / c6）。 (~3384 tok)
 - `results.ts` — 6 类结果记录的 mock **POST**（TODO-278）。 (~2179 tok)
 - `signatureMatrices.ts` — 签署矩阵的 seed + MSW handlers（TODO-079 · P9A-DLV-011 T3 的前端）。 (~1919 tok)
-- `signFlow.ts` — 签署流程 + ADMIN 的 MSW handlers（P9B-2 · T10）。 (~5357 tok)
+- `signFlow.ts` — 签署流程 + ADMIN 的 MSW handlers（P9B-2 · T10）。 (~5427 tok)
 - `store.ts` — mock 的**内存 store**（批 S2l · TODO-277）。 (~881 tok)
-- `systemSettings.ts` — 系统参数的 seed + MSW handlers（P9B-3 · T5）。 (~1312 tok)
+- `systemSettings.ts` — 系统参数的 seed + MSW handlers（P9B-3 · T5）。 (~1051 tok)
 
 ## pcs-frontend/src/mocks/domains/
 
 - `auth.ts` — MSW mock —— **认证**（dev-only）。 (~509 tok)
-- `config.ts` — MSW mock —— **配置域**（dev-only）。 (~2423 tok)
+- `config.ts` — MSW mock —— **配置域**（dev-only）。 (~2530 tok)
 - `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2567 tok)
 
 ## pcs-frontend/src/mocks/seed/
@@ -2924,7 +2927,7 @@
 
 ## pcs-frontend/tests/constants/
 
-- `configStateMachine.test.ts` — 治理面**跨语言契约** —— 前端快照 ↔ 后端真身（裁决实施批 G · `TODO-326`）。 (~1926 tok)
+- `configStateMachine.test.ts` — 治理面**跨语言契约** —— 前端快照 ↔ 后端真身（裁决实施批 G · `TODO-326`）。 (~2047 tok)
 
 ## pcs-frontend/tests/hooks/
 
@@ -2944,9 +2947,10 @@
 
 ## pcs-frontend/tests/mocks/
 
+- `adminAcl.test.ts` — mock 通道的**多角色 ACL** 真跑测试（裁决实施批 I · T3 · TODO-325 续）。 (~1540 tok)
 - `batch-submit-404.test.ts` — mock 的 **batch-submit 404 分支**必须有机器校验（评审 MINOR · M-6）。 (~1451 tok)
 - `change_notice_cancel.test.ts` — MSW 变更单 mock 的**作废报错口径**（批 F · 用户裁决「统一成 409」）。 (~998 tok)
-- `configAssetTransitions.test.ts` — MSW mock —— 配置资产**流转四端点**（裁决实施批 F · TODO-312）。 (~1549 tok)
+- `configAssetTransitions.test.ts` — MSW mock —— 配置资产**流转四端点**（裁决实施批 F · TODO-312）。 (~1650 tok)
 - `configSeedSemantics.test.ts` — mock 种子的**类别 / 子类语义**（裁决实施批 G · `TODO-323`）。 (~679 tok)
 - `contract_debt_193.test.ts` — **14 条 mock ↔ 契约欠账已还**（TODO-193 · P10-H · T3）。 (~2616 tok)
 - `contract_uuid_fields_s2l.test.ts` — 契约声明 `format: uuid` 的字段 —— **批末审计补漏**（批 S2l · TODO-276）。 (~1183 tok)
@@ -2958,7 +2962,7 @@
 - `reportBuilderStatusFilter.test.ts` — MSW 的 `/report-builder/definitions` 必须**遵守 `status` 查询参数**。 (~782 tok)
 - `resultPosts.test.ts` — 6 类结果记录的 mock POST（TODO-278）。 (~2376 tok)
 - `signFlow.test.ts` — mock 保真度（P9B-2 · 延后的 minor · Batch D）。 (~1878 tok)
-- `systemSettings.test.tsx` — 系统参数 MSW handlers 真跑测试（P9B-3 · T5 · 评审 I-2）。 (~754 tok)
+- `systemSettings.test.tsx` — 系统参数 MSW handlers 真跑测试（P9B-3 · T5 · 评审 I-2）。 (~816 tok)
 
 ## pcs-frontend/tests/pages/
 

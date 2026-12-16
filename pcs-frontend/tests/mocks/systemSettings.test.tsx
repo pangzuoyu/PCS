@@ -18,9 +18,13 @@ import {
   seedSystemSettings,
   systemSettingsHandlers,
 } from '../../src/mocks/systemSettings';
+import { mockTokenFor } from '../../src/mocks/auth';
 
 const BASE = '/api/v1';
-const BEARER = 'Bearer mock-token';
+// ⚠️ **dan**（SYSTEM_ADMIN）—— 系统参数端点**只**对 SYSTEM_ADMIN 开放
+// （裁决实施批 I · T3 接上了 `requireMockRole`）⇒ ⇒ ⇒ 原来的匿名 token
+// （⇒ 按 alice / DESIGNER 解析）会拿到 403。
+const BEARER = `Bearer ${mockTokenFor('dan')}`;
 
 const server = setupServer(...systemSettingsHandlers);
 

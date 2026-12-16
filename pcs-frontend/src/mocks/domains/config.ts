@@ -6,11 +6,18 @@
 import { http, HttpResponse } from "msw";
 
 import { seedAllowableStress, seedMaterials, seedToxicityClasses } from "../seed/common";
+import { requireMockRole } from "../auth";
 import { configAssetRows } from "../configAssets";
 import { seedPipeClasses } from "../seed/pipe-classes";
 import { seedPipeLineRows } from "../seed/pipe-line";
 import { seedChecklist, seedWorkspaces } from "../seed/workspaces";
 import { isAuthed, type ChecklistCompleteness } from "../fixtures";
+
+/**
+ * `GET /api/v1/config/assets` 的**允许角色**（照后端
+ * `app/api/v1/config.py::list_assets` 的 `require_roles`）。
+ */
+const ASSET_READ_ROLES = ["DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN"] as const;
 
 export const configHandlers = [
   // `GET /api/v1/config/assets` 的 mock（2026-10-19，TODO-040 补齐）。
@@ -18,7 +25,10 @@ export const configHandlers = [
   // （dev 有数据、真后端 404，而 404 会被监控记成故障）。
   // 现在端点已存在 —— mock 按契约形状返，顺序是「先端点、后 mock」。
   http.get("/api/v1/config/assets", ({ request }) => {
-    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    // ⚠️ **角色守卫**（照后端 `app/api/v1/config.py::list_assets`）：
+    //    `DESIGNER` / `PROCESS_CONTROLLER` / `SYSTEM_ADMIN` ⇒ 角色不够 ⇒ 403。
+    const denied = requireMockRole(request, ASSET_READ_ROLES);
+    if (denied) return denied;
     const category = new URL(request.url).searchParams.get("category");
     // ⚠️ **读的是「可变行」而不是 seed**（批 F · TODO-312 的 mock 侧）——
     //    流转端点（`src/mocks/configAssets.ts`）改的就是这份行 ⇒ ⇒ ⇒
