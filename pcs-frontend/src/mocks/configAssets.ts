@@ -15,10 +15,20 @@
  * - 状态机：`app/services/config_state_machine.py::ConfigStateMachine.TRANSITIONS`
  *   —— DRAFT → submit → PENDING → approve → APPROVED → publish → PUBLISHED；
  *   DRAFT / APPROVED / PUBLISHED 也可**直接** obsolete（后端 TRANSITIONS 原样）
- * - 错误信封：后端这些端点抛 `HTTPException` ⇒ 全局 handler 渲染成
- *   `{code: "HTTP_<状态码>", message, detail: null, trace_id: ""}`
- *   （`app/api/v1/_exception_handlers.py`）⇒ ⇒ ⇒ mock **逐字同形**
- *   ⇒ ⇒ ⇒ 前端 `extractPcsError` 拿到的 `message` 与真后端**一样**。
+ * - **双段签**（`ConfigStateMachine.DOUBLE_SIGNOFF_CATEGORIES = {CATEGORY_2}`）：
+ *   后端 `approve` 走 `record_approval`（**不查** TRANSITIONS）⇒ CATEGORY_2
+ *   的资产**要两次 approve** 才进 APPROVED ⇒ ⇒ ⇒ mock 必须照抄，否则
+ *   dev 里点一次就「已批准」而生产点完状态**不动**（2026-12-16 评审 MEDIUM）
+ * - 错误信封：后端全局 handler 渲染成
+ *   `{code, message, detail: null, trace_id: ""}`（`app/api/v1/_exception_handlers.py`）
+ *   ⇒ ⇒ ⇒ mock **逐字同形** ⇒ ⇒ ⇒ 前端 `extractPcsError` 拿到的
+ *   `message` 与真后端**一样**。
+ *   ⚠️ **错误码按「后端真正抛的那个」填**（不是按状态码硬编）：
+ *   401 来自 `current_actor` 的 `PcsError(code="MISSING_BEARER")`
+ *   ⇒ ⇒ ⇒ 401 的 code 是 **`MISSING_BEARER`**（不是 `HTTP_401`）
+ *   ⇒ ⇒ ⇒ 前端 `client.ts::SESSION_OVER_CODES` 白名单里只有 `MISSING_BEARER`
+ *   ⇒ ⇒ ⇒ 写成 `HTTP_401` ⇒ ⇒ ⇒ **会话过期在 dev 通道跳不回登录页**。
+ *   404 / 409 / 422 来自 `HTTPException` ⇒ code = `HTTP_<状态码>`。
  *
  * ⚠️ **为什么 mock 里也守状态机**：否则 mock 通道「什么都能点」⇒ ⇒ ⇒
  * 页面的按钮启用规则（每态只有一两个动作可点）在 dev 里**验不到**。
@@ -38,16 +48,26 @@ export type ConfigAssetAction = 'submit' | 'approve' | 'publish' | 'obsolete';
  * ⚠️ **obsolete 有三个来源态**（DRAFT / APPROVED / PUBLISHED）——
  * 后端 TRANSITIONS 明确允许「任意态出局」，只留 PUBLISHED 会让 mock
  * 比真后端**更严**⇒ ⇒ ⇒ dev 里「草稿直接下架」点不动而真后端能点。
+ *
+ * ⚠️ **approve 不在这张表里** ⇒ ⇒ ⇒ 它走 `record_approval`（**不查** TRANSITIONS）
+ * ⇒ ⇒ ⇒ 语义另有一支（见 `approveTarget`）。
  */
 const TARGET: Record<
   ConfigAssetAction,
   Partial<Record<ConfigAssetStatus, ConfigAssetStatus>>
 > = {
   submit: { DRAFT: 'PENDING' },
-  approve: { PENDING: 'APPROVED' },
+  approve: {},
   publish: { APPROVED: 'PUBLISHED' },
   obsolete: { DRAFT: 'OBSOLETE', APPROVED: 'OBSOLETE', PUBLISHED: 'OBSOLETE' },
 };
+
+/**
+ * 双段签的类别（照抄后端 `ConfigStateMachine.DOUBLE_SIGNOFF_CATEGORIES`）。
+ *
+ * ⚠️ 这类资产的 `approve` **要两次**才进 APPROVED（第一段签完状态**不变**）。
+ */
+const DOUBLE_SIGNOFF_CATEGORIES = new Set(['CATEGORY_2']);
 
 /**
  * mock 通道的**内存态**（转移会改它 ⇒ 「点一下状态就变了」在 dev 里也成立）。
@@ -57,9 +77,19 @@ const TARGET: Record<
  */
 let rows: ConfigAsset[] = seedAssets.map((r) => ({ ...r }));
 
+/**
+ * 各资产已登记的**审批段数**（双段签用）。
+ *
+ * ⚠️ 后端 `record_approval` 是「插一行 approval ⇒ 重新查该 version 的
+ * 所有 approval ⇒ 两段都 APPROVED 才进 APPROVED」⇒ ⇒ ⇒ mock 用**计数器**
+ * 照抄这个判定（计数只随 `resetConfigAssetMocks` 复位）。
+ */
+const approvals = new Map<string, number>();
+
 /** 复位（测试用 · 与 `src/mocks/store.ts::resetMockStores` 同一份纪律）。 */
 export function resetConfigAssetMocks(): void {
   rows = seedAssets.map((r) => ({ ...r }));
+  approvals.clear();
 }
 
 /** 当前行（**只读快照**）—— 供 `GET /api/v1/config/assets` 的 handler 读取。 */
@@ -67,9 +97,38 @@ export function configAssetRows(): ConfigAsset[] {
   return rows.map((r) => ({ ...r }));
 }
 
-/** 后端 `HTTPException` 的信封形状（全局 handler 渲染成这个）。 */
-function errorEnvelope(status: number, message: string) {
-  return { code: `HTTP_${status}`, message, detail: null, trace_id: '' };
+/**
+ * PCS 错误信封（后端全局 handler 渲染成这个：`ErrorResponse`）。
+ *
+ * ⚠️ `code` **必须**照抄后端「真正抛的那个」：
+ * - 401 ⇒ `current_actor` 的 `PcsError(code="MISSING_BEARER")` ⇒ **`MISSING_BEARER`**
+ * - 404 / 409 / 422 ⇒ `HTTPException` ⇒ `HTTP_<状态码>`
+ */
+function errorEnvelope(code: string, message: string) {
+  return { code, message, detail: null, trace_id: '' };
+}
+
+/**
+ * `approve` 的目标状态（照抄后端 `ConfigStateMachine.record_approval`）。
+ *
+ * ⚠️ **后端 approve 不查 TRANSITIONS** ⇒ ⇒ ⇒ 它是「**插一行 approval** ⇒
+ * 判定状态」，不是「按转移表走」：
+ * - **双段签**（CATEGORY_2）：两段都 APPROVED 才进 APPROVED
+ *   ⇒ ⇒ ⇒ **第一段签完状态不变**（仍 PENDING）⇒ ⇒ ⇒ 计数不到 2 就**原地不动**。
+ * - **单层**（其它类别）：一次 APPROVED 即进 APPROVED（**允许从 DRAFT 跳级**，
+ *   后端就是这么写的 ⇒ mock 不比它更严）。
+ *
+ * @returns 目标状态（`approve` **不产生 409** —— 后端 `approve` 也不按转移表拦）。
+ */
+function approveTarget(row: ConfigAsset): ConfigAssetStatus {
+  if (DOUBLE_SIGNOFF_CATEGORIES.has(row.category)) {
+    const count = (approvals.get(row.asset_id) ?? 0) + 1;
+    approvals.set(row.asset_id, count);
+    // ⇒ ⇒ ⇒ 两段都签过 ⇒ APPROVED；否则**状态不变**（等下一段签）
+    return count >= 2 ? 'APPROVED' : row.status;
+  }
+  // ⇒ ⇒ ⇒ 单层：后端 record_approval 不校验当前状态 ⇒ 一次即过
+  return 'APPROVED';
 }
 
 /** 一次状态转移（4 个动作端点共用 · 与后端状态机同形）。 */
@@ -79,16 +138,26 @@ function transition(
   action: ConfigAssetAction,
 ): Response {
   if (!isAuthed(request)) {
-    return HttpResponse.json(errorEnvelope(401, '缺少 Bearer 令牌'), { status: 401 });
+    // ⚠️ 后端是 `current_actor` 抛的 `PcsError(code="MISSING_BEARER")`
+    // ⇒ ⇒ ⇒ **不是** `HTTP_401`（前端 `SESSION_OVER_CODES` 只认前者）
+    return HttpResponse.json(
+      errorEnvelope('MISSING_BEARER', 'Authorization: Bearer <token>'),
+      { status: 401 },
+    );
   }
   const row = rows.find((r) => r.asset_id === assetId);
   if (!row) {
-    return HttpResponse.json(errorEnvelope(404, `未找到 asset ${assetId}`), { status: 404 });
-  }
-  const next = TARGET[action]?.[row.status];
-  if (!next) {
     return HttpResponse.json(
-      errorEnvelope(409, `${row.status} → ${action} 不允许`),
+      errorEnvelope('HTTP_404', `未找到 asset ${assetId}`),
+      { status: 404 },
+    );
+  }
+  const next = action === 'approve' ? approveTarget(row) : TARGET[action]?.[row.status];
+  if (!next) {
+    // ⚠️ 文案照抄后端 `InvalidTransitionError`：`{status} → {ConfigTransition.value}`
+    // ⇒ ⇒ ⇒ 动作名用**大写枚举值**（PUBLISH / APPROVE / SUBMIT / OBSOLETE）
+    return HttpResponse.json(
+      errorEnvelope('HTTP_409', `${row.status} → ${action.toUpperCase()} 不允许`),
       { status: 409 },
     );
   }

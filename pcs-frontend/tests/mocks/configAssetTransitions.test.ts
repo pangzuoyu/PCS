@@ -17,7 +17,7 @@ import { setupServer } from 'msw/node';
 
 import { handlers, devOnlyMockHandlers } from '../../src/mocks/handlers';
 import { resetConfigAssetMocks } from '../../src/mocks/configAssets';
-import { ASSET_PROJ, ASSET_STD, ASSET_TMPL } from '../../src/mocks/seed/ids';
+import { ASSET_FORMULA, ASSET_PROJ, ASSET_STD, ASSET_TMPL } from '../../src/mocks/seed/ids';
 
 const server = setupServer(...handlers, ...devOnlyMockHandlers);
 
@@ -53,7 +53,11 @@ describe('配置资产流转 mock（批 F · TODO-312）', () => {
   it('缺 Bearer ⇒ 401（会话结束 ⇒ 前端跳登录页）', async () => {
     const resp = await flow(ASSET_PROJ, 'submit', false);
     expect(resp.status).toBe(401);
-    expect((await resp.json()).code).toBe('HTTP_401');
+    // ⚠️ **不是 `HTTP_401`** —— 后端是 `current_actor` 抛的
+    // `PcsError(code="MISSING_BEARER")` ⇒ ⇒ ⇒ 前端 `SESSION_OVER_CODES`
+    // 白名单里**只有** `MISSING_BEARER` ⇒ ⇒ ⇒ 写成 HTTP_401 ⇒
+    // ⇒ ⇒ ⇒ 会话过期在 dev 通道**跳不回登录页**（2026-12-16 评审 MEDIUM）。
+    expect((await resp.json()).code).toBe('MISSING_BEARER');
   });
 
   it('资产不存在 ⇒ 404（信封与后端同形：code=HTTP_404）', async () => {
@@ -67,6 +71,18 @@ describe('配置资产流转 mock（批 F · TODO-312）', () => {
     const resp = await flow(ASSET_PROJ, 'publish');
     expect(resp.status).toBe(409);
     expect((await resp.json()).code).toBe('HTTP_409');
+  });
+
+  it('错误信封是**完整的 PCS 信封**（4 个字段都在）', async () => {
+    // ⇒ ⇒ ⇒ 后端全局 handler 恒渲染 `ErrorResponse{code,message,detail,trace_id}`
+    // ⇒ ⇒ ⇒ mock 少字段 ⇒ 形状分叉 ⇒ 前端靠状态码兜底**看不出来**
+    const body = await (await flow('00000000-0000-0000-0000-00000000ffff', 'submit')).json();
+    expect(Object.keys(body).sort()).toEqual(['code', 'detail', 'message', 'trace_id']);
+  });
+
+  it('409 文案照抄后端（动作名用**大写**枚举值）', async () => {
+    const body = await (await flow(ASSET_PROJ, 'publish')).json();
+    expect(body.message).toBe('DRAFT → PUBLISH 不允许');
   });
 
   it('合法转移 ⇒ 200 + 新状态，且 GET 列表读到**同一份**状态', async () => {
@@ -105,5 +121,16 @@ describe('配置资产流转 mock（批 F · TODO-312）', () => {
     expect((await resp.json()).status).toBe('OBSOLETE');
     // ASSET_STD 是 OBSOLETE ⇒ 再 obsolete 非法
     expect((await flow(ASSET_STD, 'obsolete')).status).toBe(409);
+  });
+
+  it('CATEGORY_2 的 approve 是**双段签**（一次审批状态不变 · 两次才 APPROVED）', async () => {
+    // ⚠️ 后端 `approve` 走 `record_approval`（**不查** TRANSITIONS）⇒ ⇒ ⇒
+    // CATEGORY_2 要**两段都签过**才进 APPROVED ⇒ ⇒ ⇒ 第一段签完状态**不变**
+    // ⇒ ⇒ ⇒ 2026-12-16 评审 MEDIUM：mock 原先一次就 APPROVED
+    // ⇒ ⇒ ⇒ dev 与生产**行为分叉**。
+    const first = await (await flow(ASSET_FORMULA, 'approve')).json();
+    expect(first.status).toBe('PUBLISHED');
+    const second = await (await flow(ASSET_FORMULA, 'approve')).json();
+    expect(second.status).toBe('APPROVED');
   });
 });
