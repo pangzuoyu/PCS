@@ -38,6 +38,7 @@
 # - `DEFAULT_PYTEST_TARGET` —— 换测试选择器（用来模拟「收集到 0 个」）
 # - `DEFAULT_LANE_SKIP_BASELINE_FILE` —— 换基线文件（用来模拟「超预算」）
 # - `DEFAULT_LANE_TIMEOUT` —— 换墙钟超时
+# - `DEFAULT_LANE_TMP_DIR` —— 换输出目录（守门测试**隔离**用 ⇒ 不污染真实车道的 `.tmp/`）
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -100,9 +101,13 @@ fi
 # ⚠️ **超时必须变成红灯**（TODO-251 同款）：挂死 ⇒ 「车道绿不绿」**不可判定**
 # ⇒ ⇒ ⇒ 默认 2400s（批 E 实测 20:24 ⇒ 2 倍余量）。
 DEFAULT_LANE_TIMEOUT="${DEFAULT_LANE_TIMEOUT:-2400}"
-mkdir -p .tmp
-RUN_LOG=".tmp/default_lane_run.log"
-SKIP_DETAIL=".tmp/default_lane_skips.txt"
+# ⚠️ `DEFAULT_LANE_TMP_DIR` —— 守门测试要**隔离**输出目录
+#    ⇒ ⇒ ⇒ 否则守门测试里「假 uv」的输出会写进**真实车道的** `.tmp/`
+#    ⇒ ⇒ ⇒ （车道中途崩了 ⇒ 日志里躺着的是假数据 ⇒ ⇒ ⇒ 证据被污染）。
+TMP_DIR="${DEFAULT_LANE_TMP_DIR:-.tmp}"
+mkdir -p "$TMP_DIR"
+RUN_LOG="$TMP_DIR/default_lane_run.log"
+SKIP_DETAIL="$TMP_DIR/default_lane_skips.txt"
 
 set +e
 out="$(timeout --signal=TERM --kill-after=30 "$DEFAULT_LANE_TIMEOUT" \
@@ -111,6 +116,12 @@ rc=$?
 set -e
 printf '%s\n' "$out" > "$RUN_LOG"
 
+# ⚠️ **skip 明细落盘** —— 「多少 passed」看不出「该跑的没跑」⇒ ⇒ ⇒ 明细可查。
+# ⚠️ **必须落在任何 `rc` 判定之前**（TODO-324）：原先它在 `rc != 0` 分支**之后**
+#    ⇒ ⇒ ⇒ 失败路径（超时 / 车道红 / skip 超预算）落的是**空文件或上一轮残留**
+#    ⇒ ⇒ ⇒ 而失败提示恰恰指向它 ⇒ ⇒ ⇒ 「提示指向一份不存在的证据」。
+grep -E '^SKIPPED' <<<"$out" > "$SKIP_DETAIL" || true
+
 if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
   echo "FAIL: 默认车道挂死（墙钟超时 ${DEFAULT_LANE_TIMEOUT}s）⇒ ⇒ ⇒ 不可判定 ⇒ ⇒ ⇒ 判红" >&2
   echo "$out"
@@ -118,9 +129,6 @@ if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
 fi
 [ "$rc" -ne 0 ] && { echo "$out"; exit 1; }
 echo "$out"
-
-# ⚠️ **skip 明细落盘** —— 「多少 passed」看不出「该跑的没跑」⇒ ⇒ ⇒ 明细可查。
-grep -E '^SKIPPED' <<<"$out" > "$SKIP_DETAIL" || true
 
 if ! echo "$out" | grep -qE '[1-9][0-9]* passed'; then
   echo "FAIL: 默认车道没有实际执行任何测试（全部 skip？）" >&2
