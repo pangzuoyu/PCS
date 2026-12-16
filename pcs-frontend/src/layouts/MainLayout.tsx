@@ -39,6 +39,11 @@ function buildMenuItems(isSystemAdmin: boolean): MenuItem[] {
     { key: '/config/formula-editor', label: '公式编辑器' },
     { key: '/config/template-file', label: '模板文件' },
     { key: '/config/coefficient-editor', label: '系数表编辑器' },
+    // ⚠️ 「项目模板」治理页（裁决实施批 F · TODO-314）—— 6 个端点
+    //    （列全量 + 建 + 4 个动作）**全限 SYSTEM_ADMIN**（裁决 E3）
+    //    ⇒ ⇒ ⇒ 普通用户**看不到入口**（而不是点进去吃 403）。
+    //    ⚠️ SPEC §5.1 导航组「配置 (CONFIG)」列的就是「项目模板」。
+    ...(isSystemAdmin ? [{ key: '/config/project-templates', label: '项目模板' }] : []),
   ]),
   group('物流', 'sim', [
     { key: '/sim/streams', label: '物流一览' },
