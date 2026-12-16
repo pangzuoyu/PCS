@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T13:14:13.869Z
-> Files: 2103 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T13:19:44.582Z
+> Files: 2105 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -2612,7 +2612,7 @@
 
 ## pcs-frontend/src/
 
-- `App.tsx` — router — renders form (~1806 tok)
+- `App.tsx` — 治理页的**允许角色**（照后端 `require_roles`）。 (~2148 tok)
 - `main.tsx` — Dev 环境挂载 MSW worker；prod 构建时本 if 块被 tree-shake 移除 (~280 tok)
 - `vite-env.d.ts` — 是否挂 MSW（评审 #23 · 2026-11-12）。 (~196 tok)
 
@@ -2650,6 +2650,7 @@
 
 - `ProjectCreateForm.tsx` — 建项目表单（P10-K · W-6c）—— **项目页与向导共用**。 (~1700 tok)
 - `RequireAuth.tsx` — 登录闸：没有 token ⇒ 跳 `/login`。 (~637 tok)
+- `RequireRole.tsx` — 角色闸：**直接敲 URL** 进治理面时的兜底（裁决实施批 I · T4）。 (~248 tok)
 
 ## pcs-frontend/src/components/common/
 
@@ -2909,6 +2910,7 @@
 ## pcs-frontend/tests/components/
 
 - `require_auth.test.tsx` — `RequireAuth` —— 登录闸 + dev 的 **mock 会话恢复**（2026-12-06）。 (~869 tok)
+- `RequireRole.test.tsx` — `RequireRole` —— 治理页的角色闸（裁决实施批 I · T4）。 (~960 tok)
 
 ## pcs-frontend/tests/components/common/
 

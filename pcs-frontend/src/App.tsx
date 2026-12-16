@@ -2,6 +2,7 @@ import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 
 import ErrorBoundary from './components/ErrorBoundary';
 import RequireAuth from './components/RequireAuth';
+import RequireRole from './components/RequireRole';
 import MainLayout from './layouts/MainLayout';
 import DashboardPage from './pages/DashboardPage';
 import LoginPage from './pages/LoginPage';
@@ -58,6 +59,13 @@ import {
   SignatureMatrixRoute,
 } from './pages/routeWrappers';
 
+/**
+ * 治理页的**允许角色**（照后端 `require_roles`）。
+ *
+ * ⚠️ **一份** ⇒ 四条路由共用 ⇒ 不会「一处改了一处没改」。
+ */
+const ADMIN_ONLY = ['SYSTEM_ADMIN'] as const;
+
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   {
@@ -78,7 +86,16 @@ const router = createBrowserRouter([
       { path: 'config/coefficient-editor', element: <CoefficientEditorRoute /> },
       // ⚠️ **路径逐字**（SPEC §5.2 路由表）：`/config/project-templates`
       //    ⇒ ⇒ ⇒ **不是** `/config/templates`（那是「模板文件」）。
-      { path: 'config/project-templates', element: <ProjectTemplateRoute /> },
+      // ⚠️ **治理页限 SYSTEM_ADMIN**（后端 `app/api/v1/project_templates.py`
+      //    全端点 SYSTEM_ADMIN）⇒ ⇒ ⇒ 直接敲 URL 时给 403 页（裁决实施批 I · T4）。
+      {
+        path: 'config/project-templates',
+        element: (
+          <RequireRole roles={ADMIN_ONLY}>
+            <ProjectTemplateRoute />
+          </RequireRole>
+        ),
+      },
 
       // 物流
       { path: 'sim/streams', element: <StreamListRoute /> },
@@ -142,11 +159,35 @@ const router = createBrowserRouter([
 
       // Audit Query（F-P2-009 Sprint 3 / Issue 7）
       { path: 'audit/logs', element: <AuditLogRoute /> },
-      { path: 'admin/users', element: <UserAdminRoute /> },
+      // ⚠️ **admin 三页限 SYSTEM_ADMIN**（后端 `admin_users.py` /
+      //    `projects.py` / `system_settings.py` 全部 `require_roles(SYSTEM_ADMIN)`）
+      //    ⇒ ⇒ ⇒ 直接敲 URL ⇒ 403 页（裁决实施批 I · T4）。
+      {
+        path: 'admin/users',
+        element: (
+          <RequireRole roles={ADMIN_ONLY}>
+            <UserAdminRoute />
+          </RequireRole>
+        ),
+      },
       // ⚠️ 「建项目」限 SYSTEM_ADMIN（前端隐藏 + 后端 `POST /projects` 鉴权）
-      { path: 'admin/projects', element: <ProjectAdminRoute /> },
+      {
+        path: 'admin/projects',
+        element: (
+          <RequireRole roles={ADMIN_ONLY}>
+            <ProjectAdminRoute />
+          </RequireRole>
+        ),
+      },
       // ⚠️ 「系统参数」限 SYSTEM_ADMIN（后端 GET/PUT 都限 SYSTEM_ADMIN）
-      { path: 'admin/system-settings', element: <SystemSettingsRoute /> },
+      {
+        path: 'admin/system-settings',
+        element: (
+          <RequireRole roles={ADMIN_ONLY}>
+            <SystemSettingsRoute />
+          </RequireRole>
+        ),
+      },
 
       // P9B-1 结果记录（SPEC §6.21：通用页 + 6 个模块描述符）
       { path: 'results/cool-tower', element: <ResultListRoute module="CoolingTowerResult" /> },

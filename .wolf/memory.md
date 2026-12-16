@@ -7554,3 +7554,10 @@
 | 21:14 | Edited pcs-frontend/tests/constants/configStateMachine.test.ts | modified assetFlow() | ~119 |
 | 21:14 | Edited pcs-frontend/tests/constants/configStateMachine.test.ts | 5→4 lines | ~67 |
 | 21:14 | Edited pcs-frontend/tests/mocks/configAssetTransitions.test.ts | modified flow() | ~183 |
+| 21:19 | Created pcs-frontend/src/components/RequireRole.tsx | — | ~248 |
+| 21:19 | Edited pcs-frontend/src/App.tsx | expanded (+9 lines) | ~129 |
+| 21:19 | Edited pcs-frontend/src/App.tsx | expanded (+24 lines) | ~247 |
+| 21:19 | Edited pcs-frontend/src/App.tsx | added 1 import(s) | ~46 |
+| 21:19 | Edited pcs-frontend/src/App.tsx | expanded (+7 lines) | ~49 |
+| 21:19 | Created pcs-frontend/tests/components/RequireRole.test.tsx | — | ~874 |
+| 21:19 | Edited pcs-frontend/tests/components/RequireRole.test.tsx | expanded (+7 lines) | ~141 |
