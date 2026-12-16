@@ -184,6 +184,7 @@ graph LR
 | `services.cia_engine` | `app.core.enums` · `app.models.calc` · `app.models.config_domain` · `app.models.equipment` · `app.models.pipe_code_template` · `app.models.system` · `app.services.audit_service` · `app.services.equip_list` · `app.services.events` · `app.services.lineage` · `app.services.state_machine` |
 | `services.coefficient_service` | `app.core.enums` · `app.models.config_domain` · `app.services.audit_service` |
 | `services.common_service` | `app.services.exceptions` |
+| `services.config_contract` | `app.services.config_state_machine` |
 | `services.config_service` | `app.core.enums` · `app.models.config_domain` · `app.services.audit_service` |
 | `services.config_state_machine` | `app.core.enums` · `app.models.config_domain` · `app.services.audit_service` |
 | `services.conflict_resolver` | `app.core.enums` · `app.services.conflict_types` · `app.services.proii_parser` · `app.services.proii_rules` · `app.services.property_completion` |

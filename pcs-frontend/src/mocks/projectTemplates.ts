@@ -13,10 +13,17 @@
 import { http, HttpResponse } from 'msw';
 
 import { isAuthed } from './fixtures';
+import {
+  CONFIG_ERROR_CODES,
+  CONFIG_TRANSITIONS,
+  CONFIG_UI_ACTIONS,
+  isActionAllowed,
+  targetOf,
+} from '../constants/configStateMachine';
 import type { components } from '../types/api';
 
 type Summary = components['schemas']['ProjectTemplateSummary'];
-type Action = 'submit' | 'approve' | 'publish' | 'obsolete';
+type Action = (typeof CONFIG_UI_ACTIONS)[number];
 
 /** 5 态各一条（治理页要**看得见全部状态** ⇒ 不能只有 PUBLISHED）。 */
 export const seedGovernanceTemplates: Summary[] = [
@@ -76,18 +83,32 @@ export const seedGovernanceTemplates: Summary[] = [
 let rows: Summary[] = seedGovernanceTemplates.map((r) => ({ ...r }));
 
 /**
- * 动作 → 目标状态（非法组合 ⇒ 409）。
+ * 动作 → 目标状态（**从后端快照派生**；非法组合 ⇒ 409）。
+ *
+ * ⚠️ 快照 = `src/constants/configStateMachine.json`（**后端生成** · 后端 pytest
+ * 逐条比对）⇒ ⇒ ⇒ 本文件**不再手抄**转移表（裁决实施批 G · TODO-326）。
  *
  * ⚠️ **obsolete 有三个来源态**（DRAFT / APPROVED / PUBLISHED）—— 后端模板转移
  * 镜像 `ConfigStateMachine.TRANSITIONS` ⇒ ⇒ ⇒ 只留 PUBLISHED 会让 mock
  * **比真后端更严**⇒ ⇒ ⇒ 「DRAFT→作废」入口一开，dev 409 而生产成功。
+ *
+ * ⚠️ **模板的 `approve` 受转移表管**（`ProjectTemplateService.transition`
+ * 先查 TRANSITIONS ⇒ 非法 ⇒ 409）⇒ ⇒ ⇒ 与配置资产 mock 的 `approve`
+ * （不查表）**语义不同** —— 这里照**模板**的来。
  */
-const TARGET: Record<Action, Partial<Record<string, string>>> = {
-  submit: { DRAFT: 'PENDING' },
-  approve: { PENDING: 'APPROVED' },
-  publish: { APPROVED: 'PUBLISHED' },
-  obsolete: { DRAFT: 'OBSOLETE', APPROVED: 'OBSOLETE', PUBLISHED: 'OBSOLETE' },
-};
+const TARGET: Record<Action, Partial<Record<string, string>>> = (() => {
+  const out = {} as Record<Action, Partial<Record<string, string>>>;
+  for (const action of CONFIG_UI_ACTIONS) {
+    const perStatus: Partial<Record<string, string>> = {};
+    for (const status of Object.keys(CONFIG_TRANSITIONS)) {
+      if (isActionAllowed(status, action)) {
+        perStatus[status] = targetOf(action) as string;
+      }
+    }
+    out[action] = perStatus;
+  }
+  return out;
+})();
 
 /**
  * PCS 错误信封（后端全局 handler 渲染成这个：`ErrorResponse`）。
@@ -113,14 +134,14 @@ function transition(
 ): Response {
   if (!isAuthed(request)) {
     return HttpResponse.json(
-      errorEnvelope('MISSING_BEARER', 'Authorization: Bearer <token>'),
+      errorEnvelope(CONFIG_ERROR_CODES.unauthorized, 'Authorization: Bearer <token>'),
       { status: 401 },
     );
   }
   const row = rows.find((r) => r.template_id === templateId);
   if (!row) {
     return HttpResponse.json(
-      errorEnvelope('TEMPLATE_NOT_FOUND', `项目模板 ${templateId} 不存在`),
+      errorEnvelope(CONFIG_ERROR_CODES.template_not_found, `项目模板 ${templateId} 不存在`),
       { status: 404 },
     );
   }
@@ -141,7 +162,7 @@ export const projectTemplateHandlers = [
   http.get('/api/v1/admin/project-templates', ({ request }) => {
     if (!isAuthed(request)) {
       return HttpResponse.json(
-        errorEnvelope('MISSING_BEARER', 'Authorization: Bearer <token>'),
+        errorEnvelope(CONFIG_ERROR_CODES.unauthorized, 'Authorization: Bearer <token>'),
         { status: 401 },
       );
     }
@@ -151,14 +172,14 @@ export const projectTemplateHandlers = [
   http.post('/api/v1/project-templates', async ({ request }) => {
     if (!isAuthed(request)) {
       return HttpResponse.json(
-        errorEnvelope('MISSING_BEARER', 'Authorization: Bearer <token>'),
+        errorEnvelope(CONFIG_ERROR_CODES.unauthorized, 'Authorization: Bearer <token>'),
         { status: 401 },
       );
     }
     const body = (await request.json()) as Partial<Summary> & { default_config?: unknown };
     if (!body?.name) {
       return HttpResponse.json(
-        errorEnvelope('VALIDATION_ERROR', '模板名必填'),
+        errorEnvelope(CONFIG_ERROR_CODES.validation_error, '模板名必填'),
         { status: 422 },
       );
     }
