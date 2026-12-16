@@ -3,17 +3,22 @@
 > Read this FIRST when starting a session. Last updated: 2026-12-16（第 **121** 轮 ·
 > **裁决实施批 E（配置面批）落地完毕** —— `TODO-206` + `TODO-219` + `TODO-141` + 代录闸
 > ⇒ 五车道全绿 ⇒ **CRITICAL 0 / HIGH 0** ⇒ 台账 **还开 43 / 已闭 251**
-> ⇒ ⚠️ **工作树未提交**（148 个文件变更）· **只在 `main`（本地）· 未 push**。
+> ⇒ ⚠️ **工作树已提交**（3 笔：`18664e30` feat · `8d11948a` docs · `3c69178f` 计划）
+> ⇒ **只在 `main`（本地）· 未 push**。
 > ⇒ 规则类知识在 `.wolf/cerebrum.md`（按主题查，别通读）。
 
 ---
 
 ## 🚀 Next quest
 
-✅ 裁决实施批 **A / B / C / D / E 五批都已落地并过批末闸门** ⇒ ⇒ ⇒ **下一段由人挑**：
+✅ 裁决实施批 **A / B / C / D / E 五批都已落地并过批末闸门** ⇒ ⇒ ⇒ **下一批 = 批 F（前端治理批）**
+⇒ ⇒ ⇒ **计划已写好**（`docs/superpowers/plans/2026-12-16-ruling-implementation-batch6.md`）
+⇒ ⇒ ⇒ ⚠️ **待人批准**（standing 规则：新计划须经批准才能执行）⇒ ⇒ ⇒ **现在不动手**：
 
-1. ⭕ **前端治理批**（批 E 的自然下游）—— **`TODO-314`** 模板治理页（列表 + 5 个动作 + 状态徽标 + 错误码分流）
-   ⇒ 连带 **`TODO-317`**（`AssetResponse` 加 `asset_subtype` ⇒ 改响应契约 ⇒ 滚 baseline）· 可与 `TODO-312` 合并
+1. ⭕ **批 F（前端治理批）** ⇦ **本批** —— **`TODO-314`** 模板治理页（列表 + 5 个动作 + 状态徽标 + 错误码分流）
+   ⇒ 连带 **`TODO-317`**（`AssetResponse` 加 `asset_subtype` ⇒ 改响应契约 ⇒ 滚 baseline）· **`TODO-312`** 并入
+   ⇒ ⚠️ **后端要补一个端点**：`GET /project-templates` **只列 PUBLISHED** ⇒ 治理页看不到 DRAFT/PENDING
+   ⇒ ⇒ ⇒ 计划推荐**新增** `GET /admin/project-templates`（不动既有端点）
 2. ⭕ **夹具收敛续** —— **`TODO-320`**：`tests/services/**` 等目录仍可用 `client`（`TODO-141` 收口范围只有 `tests/api/v1/**`）
 3. ⭕ **流程改进（低成本 · 高收益）** —— **`TODO-319`**：默认车道缺 PG 那样的 **skip fail-closed 闸**
    ⇒ 「绿灯可能是 `skip` 换来的」⇒ 车道结论必须写 **skip 数**并与上批对比
@@ -46,7 +51,8 @@
 
 ## Context
 
-- 分支 `main` · **工作树未提交**（148 文件变更）· **未 push**（`origin/main` 仍 `4aa24eaf`）⇒ **要不要提交待人裁**。
+- 分支 `main` · **工作树干净**（批 E 已提交 3 笔）· **未 push**（`origin/main` 仍 `4aa24eaf`）。
+- ⚠️ **批 F 计划待批准**（7 条待裁见计划文末）⇒ 批准后才动手。
 - ⚠️ **PG 与 E2E 互斥**（同一 `pcs_pgtest`）⇒ **严格串行**（PG 先）⇒ 入口**只有** `scripts/pytest_pg.sh` / `scripts/pytest_e2e.sh`（`pg`/`e2e` 在默认车道被**静默 skip** ⇒ 默认绿**证明不了**它们跑过）。
 - ⚠️ **车道用「独立日志 + 以 `EXIT=` 行为完成标记」** ⇒ 百分比行不是证据 ⇒ 别让两个进程写同一日志。
 - ⚠️ **别与车道并发别的 CPU 任务**（假红=墙钟型）· **跑测途中改源 ⇒ 证据作废** · `.env` 口令**不上命令行**。
