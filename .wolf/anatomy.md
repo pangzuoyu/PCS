@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T03:12:58.717Z
-> Files: 2062 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T04:27:56.575Z
+> Files: 2063 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -908,6 +908,7 @@
 - `2026-12-15-ruling-implementation-batch3.md` — 计划 · 裁决实施批 C（2026-12-15）—— `TODO-238` · ADR-0025 设备联动真跑起来 (~1553 tok)
 - `2026-12-15-ruling-implementation-batch4.md` — 裁决实施批 D —— `TODO-240`（设备一览表**发布端点 + 发布期闸**） (~702 tok)
 - `2026-12-15-ruling-implementation-batch5.md` — 裁决实施批 E —— **配置面批**（`TODO-206` + `customer_approval` 代录闸 + `TODO-219`） (~1797 tok)
+- `2026-12-16-ruling-implementation-batch6.md` — 裁决实施批 F（前端治理批）Implementation Plan (~3938 tok)
 
 ## docs/superpowers/specs/
 

@@ -7348,3 +7348,4 @@
 | 11:06 | Edited TODOS.md | 41 → 43 | ~33 |
 | 11:12 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch5.md | — | ~3335 |
 | 12:30 | 裁决实施批 E 落地并提交（两笔：feat 18664e30 + docs）| pcs-backend/app, alembic/versions/p10_023, tests/api/v1/**, TODOS.md, .wolf/* | 批末闸门五车道全绿 · CRITICAL 0 / HIGH 0 · 台账还开 43 | ~600 |
+| 12:27 | Created docs/superpowers/plans/2026-12-16-ruling-implementation-batch6.md | — | ~4200 |
