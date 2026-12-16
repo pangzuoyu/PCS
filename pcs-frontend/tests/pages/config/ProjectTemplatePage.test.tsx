@@ -7,7 +7,7 @@
  * |---|---|---|
  * | RF-1 | 页面拉到**向导**列表（只 PUBLISHED）⇒ 治理页看不到 DRAFT/PENDING | 拉 `GET /admin/project-templates` ⇒ **5 态都在** |
  * | RF-2 | 状态**不显示** ⇒ 用户看不出模板卡在哪 | 每行一个状态徽标（`data-status` = 后端状态串） |
- * | RF-3 | 动作按钮**全都可点** ⇒ 用户点了才知道不行 | 每行**只有当前状态对应的那一个**可点 |
+ * | RF-3 | 动作按钮**全都可点** ⇒ 用户点了才知道不行 | 可点动作 = **后端转移表**（DRAFT/APPROVED 各有「提交/发布 + 作废」两个） |
  * | RF-4 | 409 被吞 ⇒ 用户只看到「失败」 | 显示**分流后**的中文文案 **且重新拉列表**（状态可能已被别人改过） |
  * | RF-5 | 403 说「失败」⇒ 用户不知道自己不是管理员 | 显示「该操作需要 SYSTEM_ADMIN」 |
  */
@@ -141,35 +141,44 @@ describe('ProjectTemplatePage —— 项目模板治理页', () => {
     ]);
   });
 
-  it('RF-3：每行只有当前状态对应的那一个动作可点', async () => {
+  it('RF-3：每行可点的动作 = **后端转移表**（DRAFT / APPROVED 各有「作废」）', async () => {
     render(<ProjectTemplatePage />);
     await waitFor(() => expect(screen.getByText('草稿模板')).toBeTruthy());
 
-    const expectEnabled = (templateId: string, action: string) => {
-      const row = rowOf(templateId);
-      const btn = within(row).getByTestId(`template-action-${action}`);
-      expect(btn, `${templateId} 的 ${action} 按钮`).toBeDisabled();
-    };
-    const expectOnly = (templateId: string, action: string) => {
+    const expectOnly = (templateId: string, enabled: string[]) => {
       const row = rowOf(templateId);
       for (const a of ['submit', 'approve', 'publish', 'obsolete']) {
         const btn = within(row).getByTestId(`template-action-${a}`);
-        if (a === action) {
-          expect(btn, `${templateId} 的 ${action} 应当可点`).not.toBeDisabled();
+        if (enabled.includes(a)) {
+          expect(btn, `${templateId} 的 ${a} 应当可点`).not.toBeDisabled();
         } else {
           expect(btn, `${templateId} 的 ${a} 应当禁用`).toBeDisabled();
         }
       }
     };
 
-    expectOnly('tpl-draft', 'submit');
-    expectOnly('tpl-pending', 'approve');
-    expectOnly('tpl-approved', 'publish');
-    expectOnly('tpl-published', 'obsolete');
+    // ⚠️ DRAFT / APPROVED **各有两个**可点动作（后端 TRANSITIONS 允许「出局」）
+    expectOnly('tpl-draft', ['submit', 'obsolete']);
+    expectOnly('tpl-pending', ['approve']);
+    expectOnly('tpl-approved', ['publish', 'obsolete']);
+    expectOnly('tpl-published', ['obsolete']);
     // 已作废 ⇒ 四个动作**全禁用**
-    for (const a of ['submit', 'approve', 'publish', 'obsolete']) {
-      expectEnabled('tpl-obsolete', a);
-    }
+    expectOnly('tpl-obsolete', []);
+  });
+
+  it('RF-3b：「作废」的文案**按来源态**分（草稿/已批准 = 作废 · 已发布 = 下架）', async () => {
+    render(<ProjectTemplatePage />);
+    await waitFor(() => expect(screen.getByText('草稿模板')).toBeTruthy());
+
+    expect(within(rowOf('tpl-draft')).getByTestId('template-action-obsolete').textContent).toBe(
+      '作废',
+    );
+    expect(
+      within(rowOf('tpl-approved')).getByTestId('template-action-obsolete').textContent,
+    ).toBe('作废');
+    expect(
+      within(rowOf('tpl-published')).getByTestId('template-action-obsolete').textContent,
+    ).toBe('下架');
   });
 
   it('RF-4：409 TEMPLATE_BAD_TRANSITION ⇒ 中文文案 + 重新拉列表', async () => {

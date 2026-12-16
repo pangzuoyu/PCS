@@ -9,9 +9,10 @@
  *   （⚠️ 「更新人 / 更新时间」两列已删 —— `config_assets` 表**没有**这两列，
  *    恒为空；2026-10-19 随 `ConfigAsset` 并进契约一起去掉，bug-188/190 同族）
  * - 状态：契约的 5 态（草稿/待审批/已批准/已发布/已作废）
- * - 操作按钮：查看/编辑/审批/版本
+ * - 操作按钮：查看/审批/版本（⚠️ **没有**「编辑」—— 后端无编辑端点 ⇒ `TODO-322`）
  * - 行点击 → 详情 Drawer（只显示**契约里真实存在**的字段）
- * - 编辑按钮：仅 DRAFT 启用
+ * - 流转按钮：按**后端转移表**启用（DRAFT→提交 / 作废 · PENDING→审批 ·
+ *   APPROVED→发布 / 作废 · PUBLISHED→下架 ⇒ 真相源 `constants/configStateMachine`）
  * - 审批按钮：仅 **PENDING** 启用（此前这里写的是前端编的 `IN_APPROVAL`）
  * - 版本按钮：始终启用
  */
@@ -115,7 +116,6 @@ describe('AssetListPage — 表格列', () => {
     expect(row.textContent).toContain('v3.1');
     expect(row.textContent).toContain('草稿');
     expect(row.textContent).toContain('查看');
-    expect(row.textContent).toContain('编辑');
     expect(row.textContent).toContain('审批');
     expect(row.textContent).toContain('版本');
     // ⚠️ 反向断言：这两列曾存在但数据源字段（updated_by / updated_at）
@@ -169,7 +169,7 @@ describe('AssetListPage — 操作按钮', () => {
     vi.clearAllMocks();
   });
 
-  it('DRAFT 行：编辑启用 / 审批禁用 / 版本启用 / 查看启用', () => {
+  it('DRAFT 行：提交 / 作废启用 · 审批禁用 · 版本启用', () => {
     render(<AssetListPage assets={assets} />);
     // a-1 是 CATEGORY_2 的 DRAFT 行，需要先切到「公式」tab
     const tabs = screen.getByTestId('config-asset-tabs');
@@ -178,17 +178,18 @@ describe('AssetListPage — 操作按钮', () => {
     );
     fireEvent.click(formulaTab!);
     const draftRow = document.querySelector('[data-testid="asset-row"]')!;
-    const editBtn = draftRow.querySelector('[data-testid="asset-action-edit"]');
-    const approveBtn = draftRow.querySelector('[data-testid="asset-action-approve"]');
-    const versionBtn = draftRow.querySelector('[data-testid="asset-action-version"]');
-    expect(editBtn).toBeTruthy();
-    expect(approveBtn).toBeTruthy();
-    expect((editBtn as HTMLButtonElement).disabled).toBe(false);
-    expect((approveBtn as HTMLButtonElement).disabled).toBe(true);
-    expect(versionBtn).toBeTruthy();
+    const btn = (action: string) =>
+      draftRow.querySelector(`[data-testid="asset-action-${action}"]`) as HTMLButtonElement;
+    // ⚠️ **DRAFT 有两个可点动作**（`obsolete`）—— 后端 TRANSITIONS 允许「草稿直接出局」
+    // ⇒ ⇒ ⇒ 真相源 = `constants/configStateMachine`（裁决实施批 G · TODO-321）
+    expect(btn('submit').disabled).toBe(false);
+    expect(btn('obsolete').disabled).toBe(false);
+    expect(btn('approve').disabled).toBe(true);
+    expect(btn('publish').disabled).toBe(true);
+    expect(draftRow.querySelector('[data-testid="asset-action-version"]')).toBeTruthy();
   });
 
-  it('PENDING 行：审批启用 / 编辑禁用', () => {
+  it('PENDING 行：审批启用 · 提交禁用', () => {
     render(<AssetListPage assets={assets} />);
     const tabs = screen.getByTestId('config-asset-tabs');
     const tab = Array.from(tabs.querySelectorAll('.ant-tabs-tab')).find(
@@ -196,13 +197,14 @@ describe('AssetListPage — 操作按钮', () => {
     );
     fireEvent.click(tab!);
     const row = document.querySelector('[data-testid="asset-row"]')!;
-    const editBtn = row.querySelector('[data-testid="asset-action-edit"]') as HTMLButtonElement;
-    const approveBtn = row.querySelector('[data-testid="asset-action-approve"]') as HTMLButtonElement;
-    expect(editBtn.disabled).toBe(true);
-    expect(approveBtn.disabled).toBe(false);
+    const btn = (action: string) =>
+      row.querySelector(`[data-testid="asset-action-${action}"]`) as HTMLButtonElement;
+    expect(btn('approve').disabled).toBe(false);
+    expect(btn('submit').disabled).toBe(true);
+    expect(btn('obsolete').disabled).toBe(true);
   });
 
-  it('PUBLISHED 行：编辑/审批都禁用', () => {
+  it('PUBLISHED 行：下架启用 · 审批禁用', () => {
     render(<AssetListPage assets={assets} />);
     const tabs = screen.getByTestId('config-asset-tabs');
     const tab = Array.from(tabs.querySelectorAll('.ant-tabs-tab')).find(
@@ -210,10 +212,18 @@ describe('AssetListPage — 操作按钮', () => {
     );
     fireEvent.click(tab!);
     const row = document.querySelector('[data-testid="asset-row"]')!;
-    const editBtn = row.querySelector('[data-testid="asset-action-edit"]') as HTMLButtonElement;
-    const approveBtn = row.querySelector('[data-testid="asset-action-approve"]') as HTMLButtonElement;
-    expect(editBtn.disabled).toBe(true);
-    expect(approveBtn.disabled).toBe(true);
+    const btn = (action: string) =>
+      row.querySelector(`[data-testid="asset-action-${action}"]`) as HTMLButtonElement;
+    expect(btn('obsolete').disabled).toBe(false);
+    expect(btn('approve').disabled).toBe(true);
+    expect(btn('publish').disabled).toBe(true);
+  });
+
+  it('**没有**「编辑」按钮（后端无编辑端点 ⇒ 死按钮 · TODO-322）', () => {
+    // ⚠️ 此前有「编辑」按钮，但后端**没有**编辑端点（无 PATCH/PUT /config/assets/{id}）
+    // ⇒ ⇒ ⇒ 调用方也没传 `onEdit` ⇒ ⇒ ⇒ 点了**什么都不会发生** ⇒ ⇒ ⇒ 藏掉。
+    render(<AssetListPage assets={assets} />);
+    expect(document.querySelector('[data-testid="asset-action-edit"]')).toBeNull();
   });
 
   it('点击「版本」按钮 → onVersion 回调收到 asset', () => {
@@ -223,15 +233,6 @@ describe('AssetListPage — 操作按钮', () => {
     fireEvent.click(btn);
     expect(onVersion).toHaveBeenCalledTimes(1);
     expect(onVersion.mock.calls[0][0].asset_id).toBe('a-1');
-  });
-
-  it('点击「编辑」按钮 → onEdit 回调收到 asset', () => {
-    const onEdit = vi.fn();
-    render(<AssetListPage assets={assets} onEdit={onEdit} />);
-    const btn = document.querySelector('[data-testid="asset-action-edit"]')!;
-    fireEvent.click(btn);
-    expect(onEdit).toHaveBeenCalledTimes(1);
-    expect(onEdit.mock.calls[0][0].asset_id).toBe('a-1');
   });
 
   it('点击「审批」按钮 → onApprove 回调收到 asset', () => {

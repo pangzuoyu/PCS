@@ -12,10 +12,11 @@
  *
  * ## 三条纪律
  *
- * 1. ⚠️ **按钮启用只按状态**（后端才是闸）—— 每行**只有当前状态对应的那一个**
- *    动作可点：`DRAFT→提交 · PENDING→审批 · APPROVED→发布 · PUBLISHED→下架`。
- *    ⚠️ 后端状态机还允许 `DRAFT→作废` / `APPROVED→作废` ⇒ **本页没暴露**
- *    （见 `TODOS.md` 的登记项）—— 「少给一个入口」比「多给一个会 409 的入口」好。
+ * 1. ⚠️ **按钮启用只按状态**（后端才是闸）—— 可点动作 = 后端转移表 ∩ 前端
+ *    有端点的动作：`DRAFT→提交 / 作废 · PENDING→审批 · APPROVED→发布 / 作废 ·
+ *    PUBLISHED→下架`。
+ *    ⚠️ `DRAFT→作废` / `APPROVED→作废` **此前没暴露**（`TODO-321`）⇒ ⇒ ⇒
+ *    现按**后端快照**给出（不再手抄表 ⇒ 抄不错）。
  * 2. ⚠️ **动作成功后用响应里的摘要就地更新该行**（不整表重取）—— 后端返回的
  *    就是权威状态（E1：单一真相源 = `config_assets.status`）。
  * 3. ⚠️ **失败按错误码分流**（不是一律「失败」）：
@@ -45,8 +46,13 @@ import {
 import {
   CONFIG_STATUS_LABEL,
   CONFIG_STATUS_TAG_COLOR,
+  configActionLabel,
   type ConfigAssetStatus,
 } from '../../types/configAsset';
+import {
+  CONFIG_UI_ACTIONS,
+  allowedActions,
+} from '../../constants/configStateMachine';
 import type { StrictColumns } from '../../types/strictColumns';
 
 /** 模板状态的 5 态词表（= `config_assets.status` 那一份 · 裁决 E1）。 */
@@ -58,23 +64,17 @@ const STATUSES: readonly ConfigAssetStatus[] = [
   'OBSOLETE',
 ];
 
-/** 每种状态**唯一**可点的动作（`null` ⇒ 一个都不可点）。 */
-const ACTION_FOR_STATUS: Record<ConfigAssetStatus, TemplateAction | null> = {
-  DRAFT: 'submit',
-  PENDING: 'approve',
-  APPROVED: 'publish',
-  PUBLISHED: 'obsolete',
-  OBSOLETE: null,
-};
-
-const ACTION_LABEL: Record<TemplateAction, string> = {
-  submit: '提交',
-  approve: '审批',
-  publish: '发布',
-  obsolete: '下架',
-};
-
-const ACTIONS: readonly TemplateAction[] = ['submit', 'approve', 'publish', 'obsolete'];
+/**
+ * 每种状态**可点**的动作（= 后端转移表 ∩ 前端有端点的动作）。
+ *
+ * ⚠️ **单一真相源** = `src/constants/configStateMachine.ts`（**后端生成的快照**
+ * ⇒ 后端 pytest 逐条比对）⇒ ⇒ ⇒ 本页**不再手抄**转移表
+ * （裁决实施批 G · TODO-321 / TODO-326）。
+ *
+ * ⚠️ `DRAFT` 与 `APPROVED` **各有���个**可点动作（`obsolete` 也算数）——
+ * 后端 `ConfigStateMachine.TRANSITIONS` 明确允许「草稿/已批准直接出局」。
+ */
+const ACTIONS: readonly TemplateAction[] = CONFIG_UI_ACTIONS;
 
 /**
  * 是不是 **antd 的表单校验错误**（`validateFields()` 的 reject 值）。
@@ -256,7 +256,7 @@ export function ProjectTemplatePage(): JSX.Element {
       width: 260,
       render: (_: unknown, row: ProjectTemplateSummary) => {
         const known = statusOf(row.status);
-        const allowed = known ? ACTION_FOR_STATUS[known] : null;
+        const allowed = known ? allowedActions(known) : [];
         return (
           <Space>
             {ACTIONS.map((action) => (
@@ -265,10 +265,10 @@ export function ProjectTemplatePage(): JSX.Element {
                 type="link"
                 size="small"
                 data-testid={`template-action-${action}`}
-                disabled={allowed !== action || busyId === row.template_id}
+                disabled={!allowed.includes(action) || busyId === row.template_id}
                 onClick={() => void runAction(row, action)}
               >
-                {ACTION_LABEL[action]}
+                {configActionLabel(action, row.status)}
               </Button>
             ))}
           </Space>

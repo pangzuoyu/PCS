@@ -7,6 +7,7 @@
  * - 状态：见下方 ConfigAssetStatus（**契约的 5 态**，不是本文档曾写的 4 态）
  */
 import type { components } from './api';
+import type { ConfigFlowAction } from '../constants/configStateMachine';
 
 /**
  * 6 类资产分类 —— **取契约的 `CATEGORY_1~6`**，不是语义名。
@@ -94,6 +95,26 @@ export const CONFIG_STATUS_TAG_COLOR: Record<ConfigAssetStatus, string> = {
   PUBLISHED: 'green',
   OBSOLETE: 'default',
 };
+
+/**
+ * 流转动作的中文标签（**两页共用** ⇒ 不再各抄一份）。
+ *
+ * ⚠️ `obsolete` 的文案**随来源态不同**：
+ * - `PUBLISHED → OBSOLETE` = 「下架」（已发布的资产退出流通）
+ * - `DRAFT / APPROVED → OBSOLETE` = 「作废」（还没发布就废掉）
+ */
+export const CONFIG_ACTION_LABEL: Record<ConfigFlowAction, string> = {
+  submit: '提交',
+  approve: '审批',
+  publish: '发布',
+  obsolete: '下架',
+};
+
+/** 动作在某个来源态下的中文文案（见 `CONFIG_ACTION_LABEL` 的注释）。 */
+export function configActionLabel(action: ConfigFlowAction, status: string): string {
+  if (action === 'obsolete' && status !== 'PUBLISHED') return '作废';
+  return CONFIG_ACTION_LABEL[action];
+}
 
 /**
  * CONFIG 资产 —— **就是契约的 `AssetResponse`**，不再手写。
