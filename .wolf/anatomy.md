@@ -1,20 +1,20 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T04:27:56.575Z
-> Files: 2063 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T06:10:53.651Z
+> Files: 2083 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `.gitattributes` — Git attributes (~43 tok)
 - `.gitignore` — Git ignore rules (~296 tok)
 - `CHANGELOG.md` — PCS Project Changelog (~19012 tok)
-- `CLAUDE.md` — OpenWolf (~3023 tok)
+- `CLAUDE.md` — OpenWolf (~3095 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4527 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~45065 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~46157 tok)
 
 ## .claude/rules/
 
@@ -242,6 +242,7 @@
 - `qa-report-pcs-backend-2026-12-15-ruling-batch3.md` — QA 报告 · PCS 后端 · 裁决实施批 C（`TODO-238`） (~1726 tok)
 - `qa-report-pcs-backend-2026-12-15-ruling-batch4.md` — QA 报告 · PCS 后端 · 裁决实施批 D（`TODO-240` 发布端点 + 发布期闸） (~1729 tok)
 - `qa-report-pcs-backend-2026-12-16-ruling-batch5.md` — QA 报告 · PCS 后端 · 裁决实施批 E（**配置面批**） (~3126 tok)
+- `qa-report-pcs-backend-2026-12-16-ruling-batch6.md` — QA 报告 —— 裁决实施批 F（前端治理批）· 2026-12-16 (~1398 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -722,7 +723,7 @@
 
 ## docs/manual/
 
-- `admin-guide.md` — PCS 管理员手册 (~2470 tok)
+- `admin-guide.md` — PCS 管理员手册 (~2524 tok)
 - `faq.md` — PCS 常见问题（FAQ） (~2101 tok)
 - `user-guide.md` — PCS 用户手册 (~3568 tok)
 
@@ -1791,7 +1792,7 @@
 - `ai.py` — AI 预留接口的请求/响应 schema（P10-A · Task T9）。 (~686 tok)
 - `audit.py` — Audit Query Pydantic schemas (F-P2-009 Sprint 3 / Issue 5). (~769 tok)
 - `bedd.py` — BEDD 文档结构（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~2043 tok)
-- `config.py` — Config API request/response schemas（Pydantic v2；Task 2.8）。 (~1079 tok)
+- `config.py` — Config API request/response schemas（Pydantic v2；Task 2.8）。 (~1168 tok)
 - `cool_tower.py` — COOL_TOWER Pydantic 请求/响应模型。 (~4669 tok)
 - `cv.py` — 调节阀 Cv 计算 Pydantic schema（P6-1 Task 10 / SPEC §3.2.1 / P6-1.5 C-07）。 (~1751 tok)
 - `deliverable_progress.py` — 交付物工作流进度聚合响应（TODO-065 · P9B-2 · T0）。 (~552 tok)
@@ -2000,6 +2001,7 @@
 - `_qa_alembic_one_db.py` — QA 辅助：**一库一进程**跑 alembic check + 直查库确认 revision。 (~594 tok)
 - `_tmp_dbchk.py` (~151 tok)
 - `_tmp_dbq.py` (~124 tok)
+- `_tmp_grant_migrate.py` — 临时工具：给指定测试文件里的「带 project_id 参数的测试」补 (~586 tok)
 - `audit_guard_candidates.py` — TODO-129 后半 —— **候选 ⇄ 判定表**的对账闸（可复跑）。 (~1169 tok)
 - `audit_list_endpoints.py` — **守卫覆盖审计**的端点枚举（P10-F · F3）。 (~10480 tok)
 - `backfill_atmosphere_pa.py` — 把**存量行**的基准大气压**冻结**（批 M · TODO-264 · 幂等）。 (~977 tok)
@@ -2017,12 +2019,13 @@
 - `clean_e2e_residue.py` — 清理 **E2E 流程级测试残留**（`pcs_pgtest` 的 public schema）—— TODO-154 剩的那一半。 (~2417 tok)
 - `compose_lane_lock.sh` — 一次性写者（compose 的 `migrate` / `seed`）的**容器侧**车道锁。 (~692 tok)
 - `compose_test_stack.sh` — **真跑一遍**测试栈（migrate + seed）并**直查库**验证结果。 (~1298 tok)
+- `default_lane_skip_baseline.txt` (~100 tok)
 - `docker_apt_security_upgrade.sh` — 把 **Debian 的安全更新**吸收进镜像层（TODO-221）。 (~412 tok)
 - `ensure_lane_db.py` — 真库车道的**库自检**（幂等）—— 建库 + 对齐到 head。 (~478 tok)
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)
 - `gen_compact_orm.py` — 从 ORM metadata 生成 `docs/schema_compact_orm.md`（TODO-103 · P9B-3 · T1）。 (~1644 tok)
 - `gen_module_dependencies.py` — /*.py` ⇒ ⇒ ⇒ 返回 (层→层依赖, 模块→模块依赖)。""" (~1971 tok)
-- `guard_candidate_verdicts.py` — TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。 (~5214 tok)
+- `guard_candidate_verdicts.py` — TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。 (~5281 tok)
 - `lane_db.py` — 真库车道的**库管理**（建库 · 删库 · 跑 alembic）—— 一处真相源。 (~827 tok)
 - `lane_lock_holder.sh` — 打印**持锁者**（PID + 命令行）⇒ 锁冲突时**一眼看出是谁占着**（TODO-237）。 (~829 tok)
 - `migrate_legacy_user_ids.py` — 迁移「遗留账号」（`user_id` ≠ 派生值）⇒ ⇒ 授权与审计都转到派生 id。 (~4854 tok)
@@ -2030,6 +2033,7 @@
 - `p7_open_012_t5_r1_verification.py` — P7 Sprint 2 T5 ≤2% 验收脚本（蜡油加氢 XLS R1 重算对比）。 (~4491 tok)
 - `p7_open_016_config_conformance_audit.py` — PCS 折标系数 vs GB 30251-2024 附录A 表A.1 一致性审计. (~3146 tok)
 - `p7_s3_003_backfill_config_audit.py` — F-P0-001 R1 audit backfill (P7 Sprint 3 / Issue 6). (~1249 tok)
+- `pytest_default.sh` — **默认车道**的唯一入口（TODO-319 · 裁决实施批 F · Task 5）。 (~1219 tok)
 - `pytest_e2e.sh` — E2E 车道（隔离 schema · 真 PG）的唯一入口 —— P10-B。 (~246 tok)
 - `pytest_pcs_test.sh` — 真库专属车道（库名 `pcs_test`）的唯一入口。 (~327 tok)
 - `pytest_pg.sh` — 唯一的 PG 车道入口（TODO-099 · 委员会 2026-11-02 裁决 4）。 (~1574 tok)
@@ -2045,7 +2049,7 @@
 
 ## pcs-backend/tests/
 
-- `conftest.py` — Sprint 1 + P2 共享测试 fixtures。 (~12716 tok)
+- `conftest.py` — Sprint 1 + P2 共享测试 fixtures。 (~13179 tok)
 - `guard_matrix_common.py` — 守卫矩阵的**共用件**（S1 · request-pid 与 S2 · record-scoped 共用）。 (~5826 tok)
 - `guard_matrix_s2e_specs.py` — 批 S2e —— **最后 25 个** record-scoped 端点的种子规格。 (~6949 tok)
 - `guard_matrix_s2g_specs.py` — 批 S2g —— **TODO-273**（审计工具的跨模块 service 层盲区）修完后**新露出的**端点。 (~4355 tok)
@@ -2059,13 +2063,14 @@
 - `migration_chain.py` — 迁移链解析 —— 「head 链上最后一次动某条 CHECK 的迁移是哪一条」的机械答案。 (~1162 tok)
 - `mutation.py` — 变异测试的元断言工具（用户 2026-10-09 审查引入；2026-10-13 扩充）。 (~1499 tok)
 - `test_audit_guard.py` — P7-7+ BLOCKER-3 guard 集成测试 — /equipment-deletion-audit 端点. (~1038 tok)
-- `test_audit_query.py` — F-P2-009 Sprint 3: Audit Query 后端测试 (Issue 5 错误路径 + Issue 7 混合 RBAC). (~3389 tok)
+- `test_audit_query.py` — F-P2-009 Sprint 3: Audit Query 后端测试 (Issue 5 错误路径 + Issue 7 混合 RBAC). (~4099 tok)
 - `test_batch1_guard_mutation.py` — 批 1 新守卫的**变异自证**（清理计划 §1.6 ⑨ · 2026-12-13）。 (~3671 tok)
 - `test_cia_tasks.py` — CIA ARQ 定时任务测试（Sprint 3）。 (~2184 tok)
 - `test_cia.py` — CIA 引擎 + 链式传播 + 设备联动测试（Sprint 3）。 (~5538 tok)
 - `test_deliverable_type_vocabulary.py` — CALC_BOOK**/…` | **笔误**（代码里没有这个值）| (~1498 tok)
 - `test_deliverables_api.py` — 交付物读端点测试（P1-7+ D 模块 / P8 前置）。 (~3116 tok)
 - `test_errors.py` — 全局异常信封测试：404 / 405 / 422 均走 ErrorResponse 信封（code/trace_id 字段断言）。 (~525 tok)
+- `test_health.py` — 健康检查端点测试：database up/down 与未捕获异常均走 ErrorResponse 信封。 (~773 tok)
 - `test_jwt_production.py` — F-P3-001 Sprint 3: JWT production hardening + LDAP fail-closed 测试. (~3253 tok)
 - `test_lane_isolation.py` — **默认车道**的隔离性（P10-F · F2-T5 · 评审期间新发现）。 (~2089 tok)
 - `test_lineage_api.py` — Lineage API 端到端测试（Sprint 3）。 (~2363 tok)
@@ -2124,9 +2129,9 @@
 - `test_change_impact_confirm.py` — CIA 哈希判定分流 + manual-adjust 的端到端测试 —— P9A-4 D3（P9A-CIA-001/002）。 (~2805 tok)
 - `test_change_notice_api.py` — 变更单闭环端点测试（TODO-068 · P9A-DLV-011 T4 · ADR-0002 / ADR-0008）。 (~10097 tok)
 - `test_client_auto_grant.py` — 批 S2m · T4 —— **路线 D 的规格测试**：默认 `client` 的「自动补授权」语义。 (~1927 tok)
-- `test_client_fixture_usage_guard.py` — ` 里用 `client` fixture 的文件**必须写明理由**（TODO-141）。 (~2434 tok)
+- `test_client_fixture_usage_guard.py` — ` ⇒ ⇒ ⇒ `tests/services/**` · `tests/test_*.py` (~2818 tok)
 - `test_compute_endpoints_no_5xx.py` — 纯计算端点「缺省输入 ⇒ **不许 5xx**」棘轮（TODO-272 ③）。 (~808 tok)
-- `test_config_assets_list.py` — `GET /api/v1/config/assets` 列表端点（2026-10-19，TODO-040）。 (~1729 tok)
+- `test_config_assets_list.py` — `GET /api/v1/config/assets` 列表端点（2026-10-19，TODO-040）。 (~2281 tok)
 - `test_config_role_gates.py` — `config.py` **每一条**角色闸都要有 403 断言（TODO-173）。 (~1585 tok)
 - `test_cool_tower_api.py` — P6-2 Task 25 COOL_TOWER API 端点契约测试。 (~4113 tok)
 - `test_cool_tower_merkel_api_s2j.py` — 批 S2j —— TODO-271：`merkel_integral` 落库口径的**契约层**断言。 (~976 tok)
@@ -2378,6 +2383,7 @@
 - `test_lane_script_body.py` — `lane_script_body` 的**剥注释口径**（P10-F · 评审 #27）。 (~530 tok)
 - `test_migrate_legacy_user_ids.py` — 「遗留账号迁移」脚本的守卫（TODO-137 · P10-C · T0-4）。 (~3871 tok)
 - `test_prometheus_entrypoint.py` — Prometheus 容器入口脚本的守卫（P10-C · 评审 #9 / #13）。 (~1124 tok)
+- `test_pytest_default_gate.py` — `scripts/pytest_default.sh` 的 fail-closed 行为（TODO-319 · 裁决实施批 F · Task 5）。 (~1381 tok)
 - `test_pytest_e2e_gate.py` — `scripts/pytest_e2e.sh` 的形状守卫（P10-B · T1）。 (~875 tok)
 - `test_pytest_pg_gate.py` — scripts/pytest_pg.sh 的 fail-closed 行为（T0 · TODO-099 · 裁决 4 约束 1）。 (~2387 tok)
 - `test_report_heat_coverage.py` — c4/c5：HEAT DETAIL 覆盖率工具的测试。 (~2226 tok)
@@ -2403,10 +2409,10 @@
 - `test_advisory_lock.py` — advisory lock 的**跨进程一致性**守卫（TODO-047）。 (~1222 tok)
 - `test_ai_settings.py` — AI 开关与配置（P10-A · Task T4）。 (~893 tok)
 - `test_atmosphere_snapshot.py` — 批 M · TODO-264：**基准大气压写入时钉死**（快照列 `atmosphere_pa`）。 (~3424 tok)
-- `test_atmosphere.py` — 批 L · TODO-260：**基准大气压接项目 BEDD 气压**（用户裁决 L-D1）。 (~2465 tok)
+- `test_atmosphere.py` — 批 L · TODO-260：**基准大气压接项目 BEDD 气压**（用户裁决 L-D1）。 (~2548 tok)
 - `test_broadcaster.py` — P9A C2：Redis pub/sub 推送（ADR-0049 §⑤ 的四条约束）。 (~2647 tok)
 - `test_calc_lineage.py` — P4-0-1 calc_lineage 收口单测（fake session，无 DB）。 (~2638 tok)
-- `test_calc_results_atmosphere_pa.py` — 批 Q · TODO-269 —— 计算结果表写入时**服务端钉死**基准大气压。 (~3097 tok)
+- `test_calc_results_atmosphere_pa.py` — 批 Q · TODO-269 —— 计算结果表写入时**服务端钉死**基准大气压。 (~3186 tok)
 - `test_calc_results_atmosphere_source.py` — 批 S2j —— TODO-271：`atmosphere_source` 的**回填口径**（幂等 + 哈希兜底）。 (~1528 tok)
 - `test_change_notice_cancel_status_codes.py` — 作废变更单的**报错口径**（批 F · 用户裁决「统一成 409」）。 (~1774 tok)
 - `test_change_notice_close_real_db.py` — 变更单**关闭路径**的真库用例（TODO-080 第 2 条 · TODO-081）。 (~3056 tok)
@@ -2448,7 +2454,7 @@
 - `test_phase_vocab.py` — 批 L · TODO-263：**相态词表单一真源**（用户裁决 L-D2「额外允许中文」）。 (~2220 tok)
 - `test_pr_v_and_prx_v_rules.py` — TODO-035：PR-V01~V14 + PRX-V01~V08 共 22 条 PRO/II 校验规则。 (~4243 tok)
 - `test_pressure_unit_contract.py` — 批 K（K-1 · 用户裁决 K-D3）：压力单位契约 —— 落库 / 读入口一律 **MPaG 表压**。 (~2796 tok)
-- `test_pressure_unit_hint.py` — 批 L · TODO-261：**压力单位提示**（用户裁决 L-D3「加单位提示」）。 (~1111 tok)
+- `test_pressure_unit_hint.py` — 批 L · TODO-261：**压力单位提示**（用户裁决 L-D3「加单位提示」）。 (~1154 tok)
 - `test_proii_commit_blocked.py` — TODO-245（批 J · 用户裁决 D-5）：PRO/II 的 **commit 拒 BLOCK**。 (~1604 tok)
 - `test_proii_composition_mole.py` — PRO/II 组成 → **摩尔分率**（P10-C · T4 · TODO-156）。 (~1367 tok)
 - `test_proii_pressure_unit.py` — TODO-247（批 J）：`.inp` **压力单位**从 `DIMENSION … STDPRES=` 推导。 (~2323 tok)
@@ -2484,6 +2490,10 @@
 
 - `test_cost_est_persist_service.py` — P6-3 Task 36 COST_EST cost_est_persist_service 测试（SPEC §3.2.8）。 (~6111 tok)
 
+## pcs-backend/tests/services/cv/
+
+- `test_flashing_correction.py` — P6-4 Task 5 (C-24): cv/flashing_correction 单元测试 + 黄金 fixture + 集成测试。 (~4876 tok)
+
 ## pcs-backend/tests/services/equip_list/
 
 - `test_auto_sync.py` — 自动同步接线（SPEC P9 §3.2.5「CHECKED 触发同步的总开关」· `TODO-238` Task 4）。 (~1978 tok)
@@ -2509,6 +2519,10 @@
 ## pcs-backend/tests/services/open_channel/
 
 - `test_open_channel_persist_service.py` — P6-3 Task 32 OPEN_CHANNEL open_channel_persist_service 测试（SPEC §3.2.6）。 (~6099 tok)
+
+## pcs-backend/tests/services/pipe/
+
+- `test_pipe_chain.py` — P4-2-5 PipeChainService 单元测试 + 落库 + API 集成。 (~11425 tok)
 
 ## pcs-backend/tests/services/psychro/
 
@@ -2597,6 +2611,7 @@
 - `changeNotices.ts` — 变更单闭环 API 客户端（TODO-083 · P9A-DLV-011 T4 的前端面）。 (~714 tok)
 - `client.ts` — 401 里**表示会话结束**的错误码。 (~940 tok)
 - `common.ts` — COMMON 计算 API 客户端（P6-5 前端补课 / 3 计算页）。 (~713 tok)
+- `configAssets.ts` — 配置资产（`config_assets`）的动作客户端（裁决实施批 F · Task 4）。 (~285 tok)
 - `coolTower.ts` — COOL_TOWER 计算 API 客户端（批 R · TODO-270 · 批 S2k「存为结果」）。 (~487 tok)
 - `deliverables.ts` — 交付物读面客户端 —— P9B-2 · SPEC §6.24 / §7.19。 (~1437 tok)
 - `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~396 tok)
@@ -2608,6 +2623,7 @@
 - `notifications.ts` — 通知 API 客户端（P9A Z 收口 · SPEC §6.20 · ADR-0049 §①）。 (~634 tok)
 - `pms.ts` — PMS / BEDD API 客户端（P10-H · T2 · TODO-195）。 (~644 tok)
 - `projects.ts` — 项目 API 客户端（P9B-2 · 延后的 minor · Batch F）。 (~2349 tok)
+- `projectTemplates.ts` — 项目模板**治理**客户端（裁决实施批 F · TODO-314）。 (~476 tok)
 - `recordActions.ts` — 记录级写面客户端（9 态动作 + 批注）—— P9B-2 · SPEC §6.3 / §7.19.1。 (~1178 tok)
 - `records.ts` — 记录域 API 客户端（P9B-1 · SPEC §6.21 · ADR-0048）。 (~1079 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 前端客户端（b10–b12 + c6）。 (~2374 tok)
@@ -2668,20 +2684,23 @@
 
 - `browser.ts` — MSW browser worker — dev 环境挂载（P45-0-5） (~418 tok)
 - `changeNotices.ts` — 变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。 (~2150 tok)
+- `configAssets.ts` — MSW mock —— 配置资产（`config_assets`）的**状态流转**四端点（裁决实施批 F）。 (~1849 tok)
 - `fixtures.ts` — MSW mock 的**共享 fixture / helper**（TODO-098 拆分产物）。 (~6738 tok)
-- `handlers.ts` — MSW handlers —— 离线 mock server 的**聚合模块**（P45-0-5 + QA 2026-09-16） (~1023 tok)
+- `handlers.ts` — MSW handlers —— 离线 mock server 的**聚合模块**（P45-0-5 + QA 2026-09-16） (~1226 tok)
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1436 tok)
 - `imports.ts` — SIM 导入 MSW handlers（Excel 模板 / 预览 / 提交）· TODO-243。 (~634 tok)
 - `mode.ts` — **mock 通道**的判定（一处真相源）。 (~133 tok)
+- `projectTemplates.ts` — MSW mock —— 项目模板**治理**面（裁决实施批 F · TODO-314）。 (~1700 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 的 MSW handlers + fixtures（b10–b12 / c6）。 (~3384 tok)
 - `results.ts` — 6 类结果记录的 mock **POST**（TODO-278）。 (~2179 tok)
 - `signatureMatrices.ts` — 签署矩阵的 seed + MSW handlers（TODO-079 · P9A-DLV-011 T3 的前端）。 (~1919 tok)
 - `signFlow.ts` — 签署流程 + ADMIN 的 MSW handlers（P9B-2 · T10）。 (~5357 tok)
-- `store.ts` — mock 的**内存 store**（批 S2l · TODO-277）。 (~772 tok)
+- `store.ts` — mock 的**内存 store**（批 S2l · TODO-277）。 (~881 tok)
 - `systemSettings.ts` — 系统参数的 seed + MSW handlers（P9B-3 · T5）。 (~1312 tok)
 
 ## pcs-frontend/src/mocks/domains/
 
+- `config.ts` — MSW mock —— **配置域**（dev-only）。 (~2423 tok)
 - `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2567 tok)
 
 ## pcs-frontend/src/mocks/seed/
@@ -2728,8 +2747,9 @@
 
 ## pcs-frontend/src/pages/config/
 
-- `AssetListPage.tsx` — AssetListPage — CONFIG 资产列表 + 详情（P45-2-3 / Task 21）。 (~2451 tok)
+- `AssetListPage.tsx` — AssetListPage — CONFIG 资产列表 + 详情（P45-2-3 / Task 21）。 (~3308 tok)
 - `FormulaEditorPage.tsx` — FormulaEditorPage — 公式编辑器（P45-2-4 / Task 22）。 (~3906 tok)
+- `ProjectTemplatePage.tsx` — ProjectTemplatePage —— 项目模板**治理页**（裁决实施批 F · TODO-314）。 (~2974 tok)
 
 ## pcs-frontend/src/pages/cool_tower/
 
@@ -2838,6 +2858,7 @@
 
 ## pcs-frontend/src/types/
 
+- `configAsset.ts` — CONFIG 资产类型定义（P45-2-3 / Task 21）。 (~888 tok)
 - `cool_tower.ts` — COOL_TOWER 模块类型（P6-2 frontend / Task 27）。 (~2107 tok)
 - `pipe.ts` — PIPE 模块类型（P45-3-5 / Task 32）。 (~617 tok)
 - `stream.ts` — Stream 类型定义（P45-3-1 / Task 28）。 (~1025 tok)
@@ -2860,6 +2881,7 @@
 - `deliverables_api.test.ts` — 交付物读面客户端的**端点形状**（P9B-2 · T3）。 (~1991 tok)
 - `edit_lock_api.test.ts` — 编辑锁 / 编辑冲突的**请求契约**（P9B-1 Task F0）。 (~1274 tok)
 - `errors.test.ts` — api/errors —— 共享错误格式化器（评审 #7：errorText 统一到 api 层后需直测）。 (~291 tok)
+- `project_templates_api.test.ts` — 项目模板治理客户端的**方法与路径**（裁决实施批 F · TODO-314）。 (~979 tok)
 - `record_actions_api.test.ts` — 记录级写面客户端的**请求契约**（P9B-2 · T3 · SPEC §6.3 / §7.19.1）。 (~1631 tok)
 - `records_api.test.ts` — 记录域 API 客户端的**请求契约**（P9B-1 Task T1）。 (~1821 tok)
 - `session_over_codes.test.ts` — 401「会话结束码」白名单（P9B-4 评审 #1）。 (~1244 tok)
@@ -2907,11 +2929,13 @@
 
 - `batch-submit-404.test.ts` — mock 的 **batch-submit 404 分支**必须有机器校验（评审 MINOR · M-6）。 (~1451 tok)
 - `change_notice_cancel.test.ts` — MSW 变更单 mock 的**作废报错口径**（批 F · 用户裁决「统一成 409」）。 (~998 tok)
+- `configAssetTransitions.test.ts` — MSW mock —— 配置资产**流转四端点**（裁决实施批 F · TODO-312）。 (~1549 tok)
 - `contract_debt_193.test.ts` — **14 条 mock ↔ 契约欠账已还**（TODO-193 · P10-H · T3）。 (~2616 tok)
 - `contract_uuid_fields_s2l.test.ts` — 契约声明 `format: uuid` 的字段 —— **批末审计补漏**（批 S2l · TODO-276）。 (~1183 tok)
 - `coolTowerStore.test.ts` — mock 的**内存 store**（批 S2l · TODO-277）。 (~1098 tok)
-- `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~11924 tok)
+- `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~12092 tok)
 - `import_handlers.test.ts` — SIM 导入 MSW handlers 真跑测试（TODO-243）。 (~909 tok)
+- `projectTemplateTransitions.test.ts` — MSW mock —— 项目模板**治理**面的状态流转（裁决实施批 F · TODO-314）。 (~1038 tok)
 - `reportBuilderStatusFilter.test.ts` — MSW 的 `/report-builder/definitions` 必须**遵守 `status` 查询参数**。 (~782 tok)
 - `resultPosts.test.ts` — 6 类结果记录的 mock POST（TODO-278）。 (~2376 tok)
 - `signFlow.test.ts` — mock 保真度（P9B-2 · 延后的 minor · Batch D）。 (~1878 tok)
@@ -2949,7 +2973,9 @@
 
 ## pcs-frontend/tests/pages/config/
 
-- `AssetListPage.test.tsx` — AssetListPage 测试（P45-2-3 / Task 21）。 (~2928 tok)
+- `AssetListPage.flow.test.tsx` — 配置资产的**状态流转**动作（裁决实施批 F · Task 4）。 (~1631 tok)
+- `AssetListPage.test.tsx` — AssetListPage 测试（P45-2-3 / Task 21）。 (~3158 tok)
+- `ProjectTemplatePage.test.tsx` — 项目模板**治理页**的守卫（裁决实施批 F · TODO-314）。 (~2429 tok)
 
 ## pcs-frontend/tests/pages/cool_tower/
 
