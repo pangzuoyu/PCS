@@ -2,9 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task.
 
-**Goal:** 给「项目模板」建前端治理入口（列表 + 建 + 提交/审批/发布/下架 + 状态徽标 + 错误码分流），并补 `asset_subtype` 让资产列表能分出模板资产。
+**Goal:** ① 给「项目模板」建前端治理入口（列表 + 建 + 提交/审批/发布/下架 + 状态徽标 + 错误码分流）② 补 `asset_subtype` 让资产列表能分出模板资产 ③ **把「绿灯可能是跳过换来的」变成红灯**（默认车道 skip 闸）④ 夹具收敛续（`tests/` 全树不再自动补授权）。
 
-**Architecture:** 后端只补两处契约（① 全状态模板列表端点 ② `AssetResponse.asset_subtype`）；前端新增一个页面 + 一个 api 模块 + 一条路由 + 一个菜单项。动作按钮的禁用规则**只是体验**，后端状态机是唯一的闸。
+**Architecture:** 后端补两处契约（① 全状态模板列表端点 ② `AssetResponse.asset_subtype`）；前端新增一个页面 + 一个 api 模块 + 一条路由 + 一个菜单项；**流程侧**加一条默认车道入口脚本 + 两条守卫（skip 闸 / 夹具棘轮扩到全树）。动作按钮的禁用规则**只是体验**，后端状态机是唯一的闸。
+
+**✅ 裁决（2026-12-16 · 人裁）**：待裁 7 条**全部有结论** —— ① ~⑤ 采推荐 ⑥ `TODO-319` ⑦ `TODO-320` **并入本批** ⇒ ⇒ ⇒ **本计划可执行**。
 
 **Tech Stack:** FastAPI + SQLAlchemy async + Alembic（后端）· React + antd v5 + axios + vitest + MSW（前端）· PG 18
 
@@ -25,6 +27,9 @@
 - **前端真 token**：`useAuth.getState().accessToken`（`DEV_BEARER` 只是 fallback）。
 - **错误分流用 `extractPcsError`**（`src/api/errors.ts`）⇒ 别自己抄一份扁平版。
 - **前端测试用 MSW**（`src/mocks/`）⇒ 新页面的 api 调用**必须有 mock handler**，否则 vitest 打真网。
+- **默认车道从本批起只有一个入口**：`cd pcs-backend && bash scripts/pytest_default.sh` ⇒ ⇒ ⇒ **裸 `uv run pytest` 不再是入口**（它没有 fail-closed 闸）。
+- **skip 预算**：`pcs-backend/scripts/default_lane_skip_baseline.txt` = 默认车道的 skip 数**上限** ⇒ ⇒ ⇒ **涨了必须显式改基线文件**（改动在 diff 里看得见）⇒ ⇒ ⇒ 迁夹具**不许**改 skip 数（涨了 = 迁错了）。
+- **夹具棘轮扩到 `tests/` 全树**：基线 = 全树用 `client` 的文件数（当前 **27**）⇒ ⇒ ⇒ **只许降不许涨**（每迁一个降一个）。
 
 ---
 
@@ -32,12 +37,15 @@
 
 | # | 输入 / 条件 | 合理行为 | 归 Task |
 |---|---|---|---|
-| 1 | 非 SYSTEM_ADMIN 打开 `/config/project-templates` | **看不到菜单入口**；直接敲 URL ⇒ 后端 403（前端提示「需 SYSTEM_ADMIN」），**不是**空白页 | T3 |
-| 2 | 对 DRAFT 模板点「发布」 | 按钮**禁用**；若绕过 UI 直接打 API ⇒ **409 `TEMPLATE_BAD_TRANSITION`**（不是 500、不是静默成功） | T2/T4 |
-| 3 | 存量模板**没有资产**（`asset_id IS NULL`，`p10_023` 之前建的） | 动作 ⇒ **409 `TEMPLATE_NO_ASSET`** ⇒ 页面提示「该模板没有配置资产，无法治理」**并刷新列表** | T2 |
-| 4 | 治理页要看到 DRAFT/PENDING 的模板 | 列表**必须含全部 5 态**（不是只有 PUBLISHED）⇒ 否则运营**没法提交自己建的模板** | T1 |
-| 5 | 资产列表里混着模板资产与普通资产 | 前端**能分辨**（子类列/标签）⇒ 不再「长得一样」 | T5 |
-| 6 | 建模板时 `default_config` 必填 | 本批表单**允许留空**（7 段全 None ⇒ 合法）⇒ 运营**不必**先懂 7 段配置才能建模板 | T2 |
+| 1 | 非 SYSTEM_ADMIN 打开 `/config/project-templates` | **看不到菜单入口**；直接敲 URL ⇒ 后端 403（前端提示「需 SYSTEM_ADMIN」），**不是**空白页 | T0/T2 |
+| 2 | 对 DRAFT 模板点「发布」 | 按钮**禁用**；若绕过 UI 直接打 API ⇒ **409 `TEMPLATE_BAD_TRANSITION`**（不是 500、不是静默成功） | T1/T4 |
+| 3 | 存量模板**没有资产**（`asset_id IS NULL`，`p10_023` 之前建的） | 动作 ⇒ **409 `TEMPLATE_NO_ASSET`** ⇒ 页面提示「该模板没有配置资产，无法治理」**并刷新列表** | T1 |
+| 4 | 治理页要看到 DRAFT/PENDING 的模板 | 列表**必须含全部 5 态**（不是只有 PUBLISHED）⇒ 否则运营**没法提交自己建的模板** | T0 |
+| 5 | 资产列表里混着模板资产与普通资产 | 前端**能分辨**（子类列/标签）⇒ 不再「长得一样」 | T3 |
+| 6 | 建模板时 `default_config` 必填 | 本批表单**允许留空**（7 段全 None ⇒ 合法）⇒ 运营**不必**先懂 7 段配置才能建模板 | T1 |
+| 7 | **Redis 没起**时跑默认车道 | 判**红灯**（不是「跳过一堆 ⇒ 照样绿」）⇒ ⇒ ⇒ 依赖真 Redis 的用例**必须真跑** | T5 |
+| 8 | 默认车道的 skip 数比上批**多了** | 判**红灯** ⇒ ⇒ ⇒ 「多出来的 skip」必须被解释（基线文件显式改 + 报告写明） | T5 |
+| 9 | `tests/services/**` 里的用例走**项目维度**端点 | 无授权 ⇒ **404**（不是「client 自动补授权 ⇒ 照样过」）⇒ ⇒ ⇒ 端点缺守卫**当场红** | T6 |
 
 ---
 
@@ -323,12 +331,196 @@ git commit -m "feat(batch-f): 配置资产接上提交/审批/发布/下架（TO
 
 ---
 
-## Task 5: 契约滚动 + 批末闸门
+## Task 5: 默认车道的 **skip fail-closed 闸**（TODO-319）
+
+**Files:**
+- Create: `pcs-backend/scripts/pytest_default.sh`
+- Create: `pcs-backend/scripts/default_lane_skip_baseline.txt`
+- Create: `pcs-backend/tests/scripts/test_pytest_default_gate.py`
+- Modify: `pcs-backend/CLAUDE.md`（批末闸门清单：默认车道入口 + skip 数口径）
+
+**Interfaces:**
+- Consumes: `pcs-backend/scripts/pytest_pg.sh`（**形状模板**：三道 fail-closed 闸）
+- Produces: `bash scripts/pytest_default.sh` = 默认车道的**唯一入口**
+
+⚠️ **为什么必须有它（TODO-319 的证据）** —— 批 E 的默认车道**前 3 轮**的「绿」里
+`test_edit_lock_api.py` 的 **8 个用例**一直 `pytest.skip`（理由 = 真 Redis 没起）
+⇒ ⇒ ⇒ **那 8 条从来没真跑过** ⇒ ⇒ ⇒ Redis 一起来就集体 404 ⇒ ⇒ ⇒
+**绿灯不携带信息**。⇒ ⇒ ⇒ 默认车道补同款闸。
+
+⚠️ **默认车道与 PG 车道的 skip 口径不同** ⇒ ⇒ ⇒ **不能照抄「零 skip」**：
+默认车道**故意** skip 掉整批 `pg` 用例（`conftest.py::pytest_collection_modifyitems`
+的规则 ② ⇒ 默认车道零连真 PG）⇒ ⇒ ⇒ 所以默认车道的闸是 **「skip 预算」**
+（≤ 基线），不是「零 skip」。
+
+- [ ] **Step 1: 写失败的守卫测试**
+
+Create `pcs-backend/tests/scripts/test_pytest_default_gate.py`（照 `tests/scripts/test_pytest_pg_gate.py` 的形状）：
+- 脚本存在且**可执行**
+- **Redis 没起 ⇒ 非零退出** + 提示里含 `redis`（用 `DEFAULT_COMPOSE_PROJECT=pcs_absent_project` 模拟 ⇒ 照 PG 闸门那套）
+- **收集到 0 个测试 ⇒ 非零退出**（用环境变量覆盖测试选择器 ⇒ 收集到 0）
+- **skip 超预算 ⇒ 非零退出**（把基线**临时**压到 0 ⇒ 必红）
+- 基线文件存在且内容是**整数**
+
+- [ ] **Step 2: 跑测试确认失败**
+
+`cd pcs-backend && uv run pytest tests/scripts/test_pytest_default_gate.py -q`
+Expected: FAIL（脚本不存在）
+
+- [ ] **Step 3: 实现脚本**
+
+照 `scripts/pytest_pg.sh` 的形状，但**四道闸**：
+
+| 闸 | 判据 | 失败文案要点 |
+|---|---|---|
+| ① **外部服务前置** | `docker compose ps` 里 `redis` **running** | 「redis 没起 ⇒ 依赖真 Redis 的用例会 skip ⇒ ⇒ ⇒ 绿灯不携带信息 ⇒ ⇒ ⇒ 先起 redis」 |
+| ② **收集到 0** | 收集数 > 0 | 「收集到 0 个测试不是通过」 |
+| ③ **墙钟超时** | 默认 **2400s**（批 E 实测 20:24 ⇒ 2 倍余量） | 「挂死 ⇒ 不可判定 ⇒ 判红」 |
+| ④ **skip 预算** | `skipped` 数 ≤ `default_lane_skip_baseline.txt` | 「skip 数超预算 ⇒ 有用例从『跑过』变成『跳过』⇒ ⇒ ⇒ 解释它或改基线」 |
+
+⚠️ **不许**在这条车道里 `export PCS_TEST_LANE=1` ⇒ 那会让 `pg`/`e2e` 用例也跑 ⇒
+默认车道「零连真 PG / 真 Redis 隔离」就没了 ⇒ ⇒ ⇒ **只加闸，不改隔离**。
+
+⚠️ **deselected ≠ skipped**（那是 marker 过滤掉的）⇒ 只看**摘要行**（`tail -1`）。
+⚠️ **skip 明细落盘**：用 `-rs` 把「谁被 skip」写进 `.tmp/default_lane_skips.txt`
+⇒ ⇒ ⇒ 批末闸门可以直接引用（**「多少 passed」看不出「该跑的没跑」**）。
+
+- [ ] **Step 4: 写基线文件**
+
+`pcs-backend/scripts/default_lane_skip_baseline.txt` = `386`（批 E 权威值 · Redis 起着时）
+⇒ 文件里**只放一个整数**（脚本按 `int` 读）⇒ 注释另起一行以 `#` 开头。
+
+- [ ] **Step 5: 跑守卫测试确认通过**
+
+同 Step 2 ⇒ Expected: PASS
+
+- [ ] **Step 6: 改 `pcs-backend/CLAUDE.md` 的批末闸门清单**
+
+- 默认车道入口：`cd pcs-backend && uv run pytest` ⇒ 改成 **`cd pcs-backend && bash scripts/pytest_default.sh`（唯一入口）**
+- 车道结论**必须**写 **skip 数** + 与上批**对比**（上批 386）⇒ 「skip 变少 = 有用例从跳过变成跑过 ⇒ 那是**加覆盖**，不是退化」
+- 「外部服务没起 ⇒ skip」⇒ 判**红灯**，不是绿灯
+- ⚠️ **散文里不许写 `〔判据=…〕`**（判据形态只由 `<!-- GATE-LIST -->` 块承载 ⇒ 否则语义闸打红）
+
+- [ ] **Step 7: 跑文档闸门**
+
+`python3 scripts/check_claude_md_gate_paths.py` + `python3 scripts/check_claude_md_gate_semantics.py`
+⇒ Expected: exit 0（新增的 `scripts/pytest_default.sh` 路径必须**真实存在** ⇒ 路径闸会核）
+
+- [ ] **Step 8: 提交**
+
+```bash
+git add pcs-backend/scripts/pytest_default.sh \
+        pcs-backend/scripts/default_lane_skip_baseline.txt \
+        pcs-backend/tests/scripts/test_pytest_default_gate.py \
+        pcs-backend/CLAUDE.md
+git commit -m "feat(batch-f): 默认车道 skip fail-closed 闸（TODO-319）"
+```
+
+---
+
+## Task 6: 夹具收敛续 —— 棘轮扩到 `tests/` 全树（TODO-320）
+
+**Files:**
+- Modify: `pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py`（扫描根改全树）
+- Modify: **24 个**用 `client` 的测试文件（清单见下）
+
+**Interfaces:**
+- Consumes: `grant_actor_project` / `grant_project` 夹具 · `strict_client` fixture
+- Produces: 守卫扫**全 `tests/` 树** ⇒ `CLIENT_FILE_BASELINE = 27`（当前全树用量）⇒ **只许降**
+
+⚠️ **批 E 的教训（bug-2389 / bug-2391 / bug-2392）** —— 迁夹具**不能只改夹具名** ⇒
+⇒ ⇒ 每个走**项目维度**的请求都要**逐例**补 `UserProject` 授权 ⇒ ⇒ ⇒
+批量改名**必漏**（批 E 漏了 6 个文件）⇒ ⇒ ⇒ 本 Task **必须逐文件定向跑**。
+
+**当前用 `client` 的 24 个非 `api/v1` 文件**（AST 实测 · 2026-12-16）：
+
+```
+tests/core/test_validation_echo_truncation.py
+tests/services/common/test_heating_value_calc.py
+tests/services/cv/test_flashing_correction.py
+tests/services/pipe/test_pipe_chain.py
+tests/services/psychro/test_glycol_dehydration.py
+tests/services/psychro/test_glycol_dehydration_api.py
+tests/services/test_ai_settings.py
+tests/services/test_atmosphere.py
+tests/services/test_calc_results_atmosphere_pa.py
+tests/services/test_pipe_class_import.py
+tests/services/test_pressure_unit_hint.py
+tests/test_audit_query.py
+tests/test_auth.py
+tests/test_change_impact.py
+tests/test_checklist.py
+tests/test_deliverables_api.py
+tests/test_dual_engine.py
+tests/test_health.py
+tests/test_lineage_api.py
+tests/test_rbac_audit.py
+tests/test_records.py
+tests/test_token_issuer_endpoints.py
+tests/test_workspace.py
+tests/test_workspace_archive.py
+```
+
+- [ ] **Step 1: 守卫的扫描根改全树**
+
+`API_V1_DIR = Path(__file__).resolve().parent` ⇒ 改成 `TESTS_DIR = Path(__file__).resolve().parents[1]`
+⇒ 棘轮 `CLIENT_FILE_BASELINE = 27`（全树当前用量）⇒ **只许降不许涨**。
+
+⚠️ **「跳过自己」**那段按**文件名**排除 ⇒ 扫全树后**依然**排除本文件 ⇒ 不用改。
+⚠️ **先 grep 引用**：`API_V1_DIR` / `CLIENT_FILE_BASELINE` 可能被别的文件引用
+（`tests/test_strict_client_ratchet.py` 之类）⇒ ⇒ ⇒ **一起改**，否则那些守卫红。
+
+- [ ] **Step 2: 跑守卫确认它红了**
+
+`cd pcs-backend && uv run pytest tests/api/v1/test_client_fixture_usage_guard.py -q`
+Expected: **口径闸红**（24 个新文件用了 `client` 却没 `# client-ok:` 理由）⇒ 这正是要清的
+
+- [ ] **Step 3: 逐文件迁移（24 个）**
+
+每个文件两条路：
+- **不走项目维度端点** ⇒ 纯改夹具名 `client` → `strict_client`（零补授权）
+- **走项目维度端点** ⇒ 改夹具名 **+** 显式补授权：
+  - JWT 只带 `sub`（用户名）⇒ `grant_actor_project("<sub>", project_id)`
+  - JWT 带 `user_id` claim / 合成 id ⇒ **`grant_project(user_id, project_id)`**
+    （⚠️ 用错 ⇒ **挂错人 ⇒ 恒 404** ⇒ 这正是批 E 的坑）
+
+⚠️ **授权行要挂在「记录自己的 `project_id`」上**（不是随手一个项目）⇒
+⇒ ⇒ 需要先回查那一行的 `project_id`（照 `tests/api/v1/test_edit_lock_api.py::_seed_and_grant` 的形状）。
+
+- [ ] **Step 4: 每迁一个 ⇒ 棘轮 −1**
+
+改 `CLIENT_FILE_BASELINE`（27 → 26 → …）⇒ ⇒ ⇒ 迁一个降一个 ⇒ **数量不会反弹**。
+
+- [ ] **Step 5: 定向跑这 27 个文件**
+
+```bash
+cd pcs-backend && uv run pytest tests/api/v1/test_client_fixture_usage_guard.py \
+  tests/core/test_validation_echo_truncation.py \
+  tests/services/common/test_heating_value_calc.py \
+  ... （上面清单的其余 22 个） ...
+```
+⇒ Expected: 全绿，且 **skip 数不涨**（迁夹具**不该**改 skip 数 ⇒ 涨了 ⇒ **迁错了** ⇒ 回去查）
+
+- [ ] **Step 6: 跑全量默认车道（经 Task 5 的脚本）**
+
+`cd pcs-backend && bash scripts/pytest_default.sh`
+⇒ Expected: exit 0（**skip 数 ≤ 基线**）
+
+- [ ] **Step 7: 提交**
+
+```bash
+git add pcs-backend/tests
+git commit -m "feat(batch-f): 夹具棘轮扩到全树并迁完 24 个文件（TODO-320）"
+```
+
+---
+
+## Task 7: 契约滚动 + 批末闸门
 
 **Files:**
 - Modify: `pcs-backend/docs/openapi-baseline.json`（**批末滚一次**）
 - Modify: `pcs-backend/docs/openapi.json` + `pcs-frontend/openapi.snapshot.json` + `pcs-frontend/src/types/api.d.ts`（G-08 钩子自动重生成）
-- Modify: `TODOS.md`（关 TODO-314 / 317 / 312 · 新登记遗留）
+- Modify: `TODOS.md`（关 **TODO-312 / 314 / 317 / 319 / 320** · 新登记遗留）
 - Create: `.gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch6.md`
 
 - [ ] **Step 1: 滚 baseline**
@@ -342,14 +534,17 @@ cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py
 - [ ] **Step 2: 跑五条车道（逐条列名 + skip 数 + 与上批对比）**
 
 ```
-cd pcs-backend && uv run pytest                              # 默认车道
+cd pcs-backend && bash scripts/pytest_default.sh             # 默认车道（**唯一入口** · Task 5 新增）
 cd pcs-backend && bash scripts/pytest_pg.sh                  # PG 车道（**唯一入口**）
 cd pcs-backend && bash scripts/pytest_e2e.sh                 # E2E 车道（**唯一入口**）
 cd pcs-backend && uv run pytest -m visual                    # 视觉车道
 ```
 ⚠️ **PG 与 E2E 互斥 ⇒ 严格串行**（同一个 `pcs_pgtest`）。
 ⚠️ 每条车道**独立日志 + 以 `EXIT=` 行为完成标记** ⇒ 百分比行不是证据。
-⚠️ **skip 数必须与上批对比**（上批：默认 386 skipped）⇒ 「绿」可能是跳过换来的（`TODO-319`）。
+⚠️ **skip 数必须与上批对比**（上批：默认 **386** skipped）⇒ 「绿」可能是跳过换来的。
+⚠️ **默认车道从本批起走脚本**（Task 5）⇒ 它自己带四道 fail-closed 闸
+（Redis 前置 / 收集到 0 / 墙钟超时 / **skip 预算**）⇒ ⇒ ⇒ 绿灯**不再可能是跳过换来的**。
+⚠️ **skip 预算超了 ⇒ 先解释再改基线** ⇒ 基线文件的改动必须**在 diff 里看得见**。
 
 - [ ] **Step 3: 跑仓内闸门（12 条，逐条记退出码）**
 
@@ -384,14 +579,26 @@ git commit -m "docs(batch-f): 契约滚动 + 批末闸门结论"
 
 ---
 
-## 尚未解决的问题（待裁）
+## 裁决记录（2026-12-16 · 人裁）—— 7 条全部有结论
 
-| # | 问题 | 推荐 |
+| # | 问题 | 裁决 |
 |---|---|---|
-| 1 | **全状态列表端点的形状** —— 新端点 `GET /admin/project-templates`，还是给既有 `GET /project-templates` 加 `?status=` 参数？ | **新端点**（批 E 特意把既有端点限定为「只列 PUBLISHED · 供向导选」⇒ 混在一起会让那条 docstring 的理由失效） |
-| 2 | **建模板表单的深度** —— 本批只做 4 个字段（名称/行业/版本/单位制）+ 空 `default_config`，还是做**完整 7 段配置表单**？ | **只做 4 个字段**（7 段表单 = 一整个页面 + 互斥校验 UX ⇒ 独立批） |
-| 3 | **是否把 `TODO-312` 合并进本批**（Task 4）？ | **合并**（端点已存在 ⇒ 纯前端 ⇒ 同一个治理面） |
-| 4 | **契约变更的滚动时机** —— `AssetResponse` 加字段 + 新端点 ⇒ 要滚 baseline | **批末一次**（本批只有一处契约变更） |
-| 5 | **治理页的可见范围** —— 5 个端点全限 SYSTEM_ADMIN ⇒ 若「运营」不是 SYSTEM_ADMIN，运营**永远看不到这个页面** | 本批**只对 SYSTEM_ADMIN 开放**（照 E3 裁决）；若要放开 ⇒ **产品裁决**（改 ACL = 改契约 + 改 SPEC） |
-| 6 | **`TODO-319`（默认车道的 skip fail-closed 闸）** —— 本批**不做** | 仍开着 ⇒ 车道结论继续**逐条写 skip 数** |
-| 7 | **`TODO-320`（`tests/services/**` 仍可用 `client`）** —— 本批**不做** | 仍开着 |
+| 1 | **全状态列表端点的形状** | ✅ **新端点** `GET /admin/project-templates`（批 E 特意把既有端点限定为「只列 PUBLISHED · 供向导选」⇒ 混在一起会让那条 docstring 的理由失效）⇒ **Task 0** |
+| 2 | **建模板表单的深度** | ✅ **只做 4 个字段**（名称/行业/版本/单位制）+ 空 `default_config`（7 段表单 = 一整个页面 + 互斥校验 UX ⇒ 独立批）⇒ **Task 1** |
+| 3 | **是否把 `TODO-312` 合并进本批** | ✅ **合并**（端点已存在 ⇒ 纯前端 ⇒ 同一个治理面）⇒ **Task 4** |
+| 4 | **契约变更的滚动时机** | ✅ **批末一次**（本批只有一处契约变更）⇒ **Task 7** |
+| 5 | **治理页的可见范围** | ✅ 本批**只对 SYSTEM_ADMIN 开放**（照 E3 裁决）⇒ **Task 2**；若将来要放开 ⇒ **产品裁决**（改 ACL = 改契约 + 改 SPEC） |
+| 6 | **`TODO-319`（默认车道的 skip fail-closed 闸）** | ✅ **并入本批** ⇒ **Task 5** |
+| 7 | **`TODO-320`（`tests/` 全树仍可用 `client`）** | ✅ **并入本批** ⇒ **Task 6** |
+
+⇒ ⇒ ⇒ **7 条全裁 ⇒ 本计划可执行**（无阻塞项）。
+
+## 尚未解决的问题（**本批实施期仍需盯的**）
+
+| # | 事项 | 归属 |
+|---|---|---|
+| 1 | **`TODO-315`**（`projects.customer_approval_attachment_required` 无消费者）—— **产品裁决**（删列 vs 接线） | 不在本批 ⇒ 仍开着 |
+| 2 | **`TODO-316`**（存量 `config_assets` 垃圾行 1276 条）—— 需先出「哪些行可删」的判定报告 | 不在本批 ⇒ 仍开着 |
+| 3 | **`TODO-318`**（批 E 的 2 条 LOW 残留）—— 等 `TODO-286`（RBAC 下沉 services） | 不在本批 ⇒ 仍开着 |
+| 4 | **治理页的可见范围**：本批只对 SYSTEM_ADMIN 开放 ⇒ 若「运营」不是 SYSTEM_ADMIN ⇒ 他们**看不到**这个页面 | **产品裁决**（改 ACL = 改契约 + 改 SPEC）⇒ 登记 |
+| 5 | **skip 基线是环境相关**（`sample/` 文件、`pg` 标记）⇒ 换机器/清 `sample/` ⇒ skip 数会变 ⇒ ⇒ ⇒ 基线**按本机口径**记 ⇒ 换机器要重取 | Task 5 Step 4 |
