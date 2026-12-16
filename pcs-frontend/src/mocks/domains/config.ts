@@ -6,7 +6,7 @@
 import { http, HttpResponse } from "msw";
 
 import { seedAllowableStress, seedMaterials, seedToxicityClasses } from "../seed/common";
-import { seedAssets } from "../seed/config";
+import { configAssetRows } from "../configAssets";
 import { seedPipeClasses } from "../seed/pipe-classes";
 import { seedPipeLineRows } from "../seed/pipe-line";
 import { seedChecklist, seedWorkspaces } from "../seed/workspaces";
@@ -20,9 +20,13 @@ export const configHandlers = [
   http.get("/api/v1/config/assets", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
     const category = new URL(request.url).searchParams.get("category");
+    // ⚠️ **读的是「可变行」而不是 seed**（批 F · TODO-312 的 mock 侧）——
+    //    流转端点（`src/mocks/configAssets.ts`）改的就是这份行 ⇒ ⇒ ⇒
+    //    「提交后回到列表页看到新状态」在 mock 通道里也成立。
+    const all = configAssetRows();
     const rows = category
-      ? seedAssets.filter((a) => a.category === category)
-      : seedAssets;
+      ? all.filter((a) => a.category === category)
+      : all;
     return HttpResponse.json(rows);
   }),
 

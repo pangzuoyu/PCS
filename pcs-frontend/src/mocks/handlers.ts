@@ -39,6 +39,7 @@ import { MOCK_TOKEN } from "./seed/meta";
 import { signatureMatrixHandlers } from "./signatureMatrices";
 import { changeNoticeHandlers } from "./changeNotices";
 import { projectTemplateHandlers } from "./projectTemplates";
+import { configAssetTransitionHandlers } from "./configAssets";
 
 import { authHandlers } from "./domains/auth";
 import { streamHandlers } from "./domains/streams";
@@ -85,7 +86,16 @@ export const devOnlyMockHandlers = [
  * **全在 OpenAPI 里** ⇒ ⇒ ⇒ 参与 drift 校验（不是 dev-only）。
  * ⚠️ 放这里（而不是只加到 `contractHandlers`）是因为 **`browser.ts` 只展开
  * `handlers`** ⇒ ⇒ ⇒ 不进 `handlers` ⇒ ⇒ ⇒ dev 浏览器里必然 404（bug-2068）。 */
-export const handlers = [...contractGroupHandlers, ...projectTemplateHandlers];
+export const handlers = [
+  ...contractGroupHandlers,
+  ...projectTemplateHandlers,
+  // ⚠️ **配置资产流转四端点**（批 F · TODO-312）：`POST /api/v1/config/assets/
+  //    {asset_id}/{submit|approve|publish|obsolete}` **全在契约里** ⇒ ⇒ ⇒
+  //    放**契约组**（参与 drift 校验）⇒ ⇒ ⇒ 之前漏了它们 ⇒ dev 里点「提交」
+  //    **404**（2026-12-16 浏览器回归实测）⇒ ⇒ ⇒ 前端入口交付时**必须**同时
+  //    交付 mock handler。
+  ...configAssetTransitionHandlers,
+];
 
 /** 契约端点（参与 OpenAPI drift 校验）：meta 5 端点 + 签署矩阵 + 变更单。 */
 export const contractHandlers = [...handlers, ...signatureMatrixHandlers, ...changeNoticeHandlers];
