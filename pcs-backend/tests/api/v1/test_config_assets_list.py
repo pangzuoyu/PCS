@@ -117,6 +117,52 @@ class TestResponseShape:
             assert a["status"] in allowed, f"{a['status']} 不在 ConfigStatus 里"
 
 
+class TestAssetSubtype:
+    """`asset_subtype` 必须**出现在响应里**（TODO-317 · 裁决实施批 F）。
+
+    ## 为什么需要它
+
+    模板资产（`category=CATEGORY_1` + `asset_subtype=PROJECT_TEMPLATE`）在列表里
+    与普通配置资产**长得一模一样** ⇒ ⇒ ⇒ 前端分不出「这一行是项目模板」
+    ⇒ ⇒ ⇒ 用户只能靠名字猜 ⇒ ⇒ ⇒ 契约必须把子类带出来。
+    """
+
+    async def test_template_asset_exposes_project_template_subtype(
+        self, strict_client
+    ):
+        """建模板 ⇒ ⇒ ⇒ 它带的那条配置资产在列表里**带子类**。"""
+        token = create_access_token(subject="tpl-admin", role="SYSTEM_ADMIN")
+        headers = {"Authorization": f"Bearer {token}"}
+        r = await strict_client.post(
+            "/api/v1/project-templates",
+            headers=headers,
+            json={
+                "name": "带子类的模板",
+                "default_config": {"version_sequence": {"skip_alpha_versions": False}},
+            },
+        )
+        assert r.status_code == 201, r.text
+
+        r2 = await strict_client.get("/api/v1/config/assets", headers=headers)
+        assert r2.status_code == 200, r2.text
+        rows = [a for a in r2.json() if a["name"] == "带子类的模板"]
+        assert rows, "模板带的那条配置资产应在资产列表里"
+        assert rows[0]["asset_subtype"] == "PROJECT_TEMPLATE"
+
+    async def test_ordinary_asset_has_null_subtype(self, strict_client, sample_user_token):
+        """普通资产 ⇒ ⇒ ⇒ `asset_subtype` 为 `null`（**不是**缺失 ⇒ 键恒在）。"""
+        await _mk(strict_client, sample_user_token, "CATEGORY_3", "没有子类的资产")
+        r = await strict_client.get(
+            "/api/v1/config/assets",
+            headers={"Authorization": f"Bearer {sample_user_token}"},
+        )
+        assert r.status_code == 200, r.text
+        rows = [a for a in r.json() if a["name"] == "没有子类的资产"]
+        assert rows, "普通资产应在列表里"
+        assert "asset_subtype" in rows[0]
+        assert rows[0]["asset_subtype"] is None
+
+
 class TestWritePathCategoryIsNarrowed:
     """**写面**的 `category` 也必须收窄成 6 个合法值（bug-190 · 2026-12-02）。
 

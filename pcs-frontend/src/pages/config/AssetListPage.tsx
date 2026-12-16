@@ -87,6 +87,17 @@ export function AssetListPage({ assets, onEdit, onApprove, onVersion }: Props): 
       ),
     },
     {
+      // ⚠️ **子类**（TODO-317 · 裁决实施批 F）：模板资产（`PROJECT_TEMPLATE`）
+      // 此前与普通资产**逐字同形** ⇒ ⇒ ⇒ 用户分不出「这一行是项目模板」。
+      title: '子类',
+      dataIndex: 'asset_subtype',
+      key: 'asset_subtype',
+      width: 140,
+      render: (v: string | null | undefined) => (
+        <Tag data-testid="asset-subtype">{v ?? '—'}</Tag>
+      ),
+    },
+    {
       title: '状态',
       dataIndex: 'status',
       key: 'status',

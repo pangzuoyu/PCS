@@ -25340,6 +25340,18 @@
             ],
             "title": "Current Version",
             "description": "当前版本号"
+          },
+          "asset_subtype": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Subtype",
+            "description": "资产子类（PROJECT_TEMPLATE 等；null = 未细分）"
           }
         },
         "type": "object",
@@ -45899,6 +45911,18 @@
             ],
             "title": "Current Version",
             "description": "当前版本号"
+          },
+          "asset_subtype": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Subtype",
+            "description": "资产子类（PROJECT_TEMPLATE 等；null = 未细分）"
           },
           "similarity": {
             "anyOf": [

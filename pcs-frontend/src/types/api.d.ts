@@ -8027,6 +8027,11 @@ export interface components {
              * @description 当前版本号
              */
             current_version?: string | null;
+            /**
+             * Asset Subtype
+             * @description 资产子类（PROJECT_TEMPLATE 等；null = 未细分）
+             */
+            asset_subtype?: string | null;
         };
         /**
          * AuditLogListResponse
@@ -19904,6 +19909,11 @@ export interface components {
              * @description 当前版本号
              */
             current_version?: string | null;
+            /**
+             * Asset Subtype
+             * @description 资产子类（PROJECT_TEMPLATE 等；null = 未细分）
+             */
+            asset_subtype?: string | null;
             /**
              * Similarity
              * @description 0~1 相似度；无参照参数时为 null
