@@ -194,13 +194,18 @@ uv run python scripts/seed_user_project_access.py --username <用户名> --proje
 1. **定位批末 commit**：`git log --oneline -20 | grep '<本批前缀>' | head -1`
 2. **后端车道**（**逐条列名** ⇒ 每条都要写出「**跑没跑 + 多少 passed**」——
    ⚠️ **不许**只写「车道绿」⇒ 那样等于没跑）：
-   - `cd pcs-backend && uv run pytest`（默认车道）
+   - `cd pcs-backend && bash scripts/pytest_default.sh`（**默认车道 · 唯一入口**）
    - `cd pcs-backend && bash scripts/pytest_pg.sh`（**PG 车道 · 唯一入口**）
    - `cd pcs-backend && bash scripts/pytest_e2e.sh`（**E2E 车道 · 唯一入口**）
    - `cd pcs-backend && uv run pytest -m visual`（视觉车道）
    - ⚠️ **PG 车道与 E2E 车道互斥** ⇒ ⇒ ⇒ **不许并发跑**（同一个库 ⇒ DDL 等锁）
    - ⚠️ `pg` / `e2e` 标记的用例平时被 `pytest.skip` **静默跳过** ⇒ ⇒ ⇒
      **默认车道的绿灯证明不了它们跑过** ⇒ ⇒ ⇒ ⇒ 必须走上面两个脚本
+   - ⚠️ **默认车道的结论必须写 skip 数**（`pytest_default.sh` 末尾会打
+     `skip 数 = N（预算 M）`）⇒ ⇒ ⇒ 并与**上批**对比 ⇒ 「skip 变少 = 有用例
+     从跳过变成跑过 ⇒ 那是**加覆盖**，不是退化」⇒ ⇒ ⇒ skip 变多 ⇒ **必须解释**
+     （TODO-319：批 E 的默认车道前 3 轮「绿」里 8 个用例一直 skip ⇒ 那 8 条
+     **从来没真跑过** ⇒ ⇒ ⇒ 绿灯**不携带信息**）
 3. **闸门**（改动相关时才跑，但**每个批末都要过一遍**）：
    <!-- GATE-LIST:BEGIN -->
    - `bash scripts/check_docs_complete.sh`〔判据=退出码〕〔env=any〕
