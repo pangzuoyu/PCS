@@ -397,6 +397,12 @@ VERDICTS: dict[str, tuple[str, str]] = {
         NO_GUARD_NEEDED,
         "**全局**项目模板",
     ),
+    # ⚠️ **治理列表**（裁决实施批 F · Task 0）—— 与 `GET /project-templates`
+    #   同一族（全局模板库）⇒ ⇒ ⇒ 判定口径**完全一致**。
+    "GET /admin/project-templates": (
+        NO_GUARD_NEEDED,
+        "**全局**项目模板治理列表 · SYSTEM_ADMIN 一人全权（E3）⇒ **无项目维度**",
+    ),
     # ⚠️ **模板治理面**（裁决实施批 E · Task 2 · E2/E3）—— 同一族
     #   ⇒ ⇒ ⇒ 判定口径与 `GET /project-templates` **完全一致**。
     "POST /project-templates": (
