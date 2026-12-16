@@ -7,10 +7,13 @@
  *
  * - 6 类分组的 Tabs：**CATEGORY_1~6**（标签取自 `CONFIG_CATEGORY_LABEL`
  *   ⇒ ⚠️ **不是** SPEC §7.10.1 的展示顺序，且「标准数据库」在那 6 类里**没有**对应项）
- * - 表格列：名称 / 当前版本 / 状态 / 操作
+ * - 表格列：名称 / 当前版本 / 子类 / 状态 / 操作
  *   （⚠️ **没有**「更新人 / 更新时间」两列 —— `config_assets` 表**没有**这两列）
  * - 状态：契约的 **5 态**（草稿 / 待审批 / 已批准 / 已发布 / 已作废）
- * - 操作：查看 / 编辑（仅 DRAFT 启用）/ 审批（仅 **PENDING** 启用）/ 版本（始终启用）
+ * - 操作：查看 / 编辑（仅 DRAFT 启用）/ 版本（始终启用）
+ *   + **流转**四按钮（提交 / 审批 / 发布 / 下架）—— 裁决实施批 F · Task 4：
+ *   每行**只有当前状态对应的那一个**可点（DRAFT→提交 · PENDING→审批 ·
+ *   APPROVED→发布 · PUBLISHED→下架）⇒ 与模板治理页**同一张表**（E1）
  * - 行点击 → 详情 Drawer（只显示**契约里真实存在**的字段：名称 / 类别 / 当前版本 / 状态）
  *
  * Props（SPEC 锁定）：
@@ -19,8 +22,9 @@
  *   onApprove?: (asset) => void
  *   onVersion?: (asset) => void
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  Alert,
   Button,
   Descriptions,
   Drawer,
@@ -34,11 +38,17 @@ import {
 
 import { RevTimeline, type RevVersion } from '../../components/common/RevTimeline';
 import {
+  configAssetsApi,
+  type ConfigAssetAction,
+} from '../../api/configAssets';
+import { extractPcsError, isPermissionError } from '../../api/errors';
+import {
   CONFIG_CATEGORY_LABEL,
   CONFIG_CATEGORY_ORDER,
   CONFIG_STATUS_LABEL,
   CONFIG_STATUS_TAG_COLOR,
   type ConfigAsset,
+  type ConfigAssetStatus,
   type ConfigCategory,
 } from '../../types/configAsset';
 import { DEV_BEARER } from '../../constants/env';
@@ -54,17 +64,68 @@ interface Props {
 
 type CategoryFilter = 'ALL' | ConfigCategory;
 
+/**
+ * 每种状态**唯一**可点的流转动作（`null` ⇒ 一个都不可点）。
+ *
+ * ⚠️ **与模板治理页同一张表**（`ProjectTemplatePage.tsx`）—— 两处都是
+ * `config_assets.status` 的状态机 ⇒ ⇒ ⇒ 表必须一样（E1：单一真相源）。
+ */
+const ACTION_FOR_STATUS: Record<ConfigAssetStatus, ConfigAssetAction | null> = {
+  DRAFT: 'submit',
+  PENDING: 'approve',
+  APPROVED: 'publish',
+  PUBLISHED: 'obsolete',
+  OBSOLETE: null,
+};
+
+const ACTION_LABEL: Record<ConfigAssetAction, string> = {
+  submit: '提交',
+  approve: '审批',
+  publish: '发布',
+  obsolete: '下架',
+};
+
+const FLOW_ACTIONS: readonly ConfigAssetAction[] = ['submit', 'approve', 'publish', 'obsolete'];
+
 export function AssetListPage({ assets, onEdit, onApprove, onVersion }: Props): JSX.Element {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('ALL');
   const [detailAsset, setDetailAsset] = useState<ConfigAsset | null>(null);
   const [revAssetId, setRevAssetId] = useState<string | null>(null);
   const [revisions, setRevisions] = useState<RevVersion[]>([]);
   const [revisionsLoading, setRevisionsLoading] = useState(false);
+  // ⚠️ **行数据自己持有一份**（props 是上游 `useFetch` 的快照 ⇒ 没有 refetch）
+  // ⇒ ⇒ ⇒ 流转成功后**就地更新该行**（后端返回的摘要为准 · E1）。
+  const [rows, setRows] = useState<ConfigAsset[]>(assets);
+  const [flowError, setFlowError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setRows(assets);
+  }, [assets]);
 
   const filtered = useMemo(() => {
-    if (activeCategory === 'ALL') return assets;
-    return assets.filter((a) => a.category === activeCategory);
-  }, [assets, activeCategory]);
+    if (activeCategory === 'ALL') return rows;
+    return rows.filter((a) => a.category === activeCategory);
+  }, [rows, activeCategory]);
+
+  async function runFlow(row: ConfigAsset, action: ConfigAssetAction): Promise<void> {
+    setFlowError(null);
+    setBusyId(row.asset_id);
+    // ⚠️ `onApprove` 是**既有**的回调 prop（调用方目前**没传** ⇒ 死 prop）
+    // ⇒ ⇒ ⇒ 保留它「用户点了审批」的**通知**语义（同步调用 ⇒ 不受请求成败影响）。
+    if (action === 'approve') onApprove?.(row);
+    try {
+      const updated = await configAssetsApi.transition(row.asset_id, action);
+      setRows((prev) => prev.map((r) => (r.asset_id === updated.asset_id ? updated : r)));
+    } catch (err) {
+      const env = extractPcsError(err);
+      setFlowError(
+        isPermissionError(err) ? '该操作需要 SYSTEM_ADMIN' : (env?.message ?? '操作失败'),
+      );
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   const columns: StrictColumns<ConfigAsset> = [
     {
@@ -137,18 +198,24 @@ export function AssetListPage({ assets, onEdit, onApprove, onVersion }: Props): 
           >
             编辑
           </Button>
-          <Button
-            type="link"
-            size="small"
-            data-testid="asset-action-approve"
-            disabled={row.status !== 'PENDING'}
-            onClick={(e) => {
-              e.stopPropagation();
-              onApprove?.(row);
-            }}
-          >
-            审批
-          </Button>
+          {FLOW_ACTIONS.map((action) => {
+            const allowed = ACTION_FOR_STATUS[row.status] === action;
+            return (
+              <Button
+                key={action}
+                type="link"
+                size="small"
+                data-testid={`asset-action-${action}`}
+                disabled={!allowed || busyId === row.asset_id}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void runFlow(row, action);
+                }}
+              >
+                {ACTION_LABEL[action]}
+              </Button>
+            );
+          })}
           <Button
             type="link"
             size="small"
@@ -204,6 +271,16 @@ export function AssetListPage({ assets, onEdit, onApprove, onVersion }: Props): 
         onChange={(k) => setActiveCategory(k as CategoryFilter)}
         items={tabItems}
       />
+
+      {flowError && (
+        <Alert
+          type="error"
+          showIcon
+          message={flowError}
+          data-testid="asset-flow-error"
+          style={{ marginBottom: 16 }}
+        />
+      )}
 
       {filtered.length === 0 ? (
         <Empty description="无资产" data-testid="asset-empty" />

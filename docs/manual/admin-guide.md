@@ -195,7 +195,7 @@ curl -X PUT http://<host>/api/v1/admin/users/<user_id>/roles \
 | **公式编辑器** | <a id="route-/config/formula-editor"></a>`/config/formula-editor` | 计算公式 | ⚠️ **改公式 ⇒ 历史结果不重算** |
 | **模板文件** | <a id="route-/config/template-file"></a>`/config/template-file` | 导入/导出模板 | 导入解析 |
 | **系数编辑器** | <a id="route-/config/coefficient-editor"></a>`/config/coefficient-editor` | 系数表（按类别分）| ⚠️ **改系数 ⇒ 历史结果不重算** |
-| **资产清单** | <a id="route-/config/asset-list"></a>`/config/asset-list` | 资产清单 | 设备/记录引用 |
+| **资产清单** | <a id="route-/config/asset-list"></a>`/config/asset-list` | 资产清单 | 设备/记录引用；**流转**（提交 / 审批 / 发布 / 下架）**按状态启用** —— 每行只有当前状态对应的那一个可点 |
 | **项目模板** | <a id="route-/config/project-templates"></a>`/config/project-templates` | 项目模板**治理**（建模板 + 状态流转）| ⚠️ **仅 SYSTEM_ADMIN 可见**；向导的「选模板」只列**已发布**的模板 |
 
 ⚠️ **配置改动有「审计 + 生效范围」** ⇒ ⇒ ⇒ 配置类改动都写审计日志（见 §四）
