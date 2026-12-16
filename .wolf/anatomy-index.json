@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T03:12:58.717Z",
-    "fileCount": 2062,
+    "lastScanned": "2026-12-16T04:27:56.575Z",
+    "fileCount": 2063,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "89f2c20bdc9bf1a8e19ef9cb006dd1c1f6b555fa4216ed7b1781590453e2cdc2",
-    "storeUpdatedAt": "2026-12-16T03:12:58.732Z",
-    "rootHash": "e8ec589bca64cfe2"
+    "renderedHash": "1ade6e010081c522cef8d04625d864d1d3f9c849817a1484857bd3fed3622fc6",
+    "storeUpdatedAt": "2026-12-16T04:27:56.590Z",
+    "rootHash": "7e831aaf84022659"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -78628,6 +78628,15 @@
       "size": 18440,
       "mtimeMs": 1797390778662.8904,
       "updatedAt": "2026-12-16T03:12:58.717Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-16-ruling-implementation-batch6.md": {
+      "description": "裁决实施批 F（前端治理批）Implementation Plan",
+      "tokens": 3938,
+      "hash": "aff22f6d885b41b8",
+      "size": 21439,
+      "mtimeMs": 1797395276514.4053,
+      "updatedAt": "2026-12-16T04:27:56.575Z",
       "source": "hook"
     }
   }
