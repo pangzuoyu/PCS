@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T04:27:56.575Z",
-    "fileCount": 2063,
+    "lastScanned": "2026-12-16T06:10:53.651Z",
+    "fileCount": 2083,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "1ade6e010081c522cef8d04625d864d1d3f9c849817a1484857bd3fed3622fc6",
-    "storeUpdatedAt": "2026-12-16T04:27:56.590Z",
-    "rootHash": "7e831aaf84022659"
+    "renderedHash": "6d585d4eabddb2e3a986d42be5b8e7ab410afdc04032da2fcecbdf4a9c782324",
+    "storeUpdatedAt": "2026-12-16T06:10:53.667Z",
+    "rootHash": "99613926060b7aee"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -768,11 +768,11 @@
     },
     "CLAUDE.md": {
       "description": "OpenWolf",
-      "tokens": 3023,
-      "hash": "09798f7cf9963cea",
-      "size": 19352,
-      "mtimeMs": 1797254871080.9138,
-      "updatedAt": "2026-12-14T13:27:51.132Z",
+      "tokens": 3095,
+      "hash": "802ef4c9b33c9c41",
+      "size": 19863,
+      "mtimeMs": 1797396846028.5015,
+      "updatedAt": "2026-12-16T04:54:06.081Z",
       "source": "hook"
     },
     "CONTEXT.md": {
@@ -12354,11 +12354,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 45065,
-      "hash": "841737b245c0cec1",
-      "size": 290900,
-      "mtimeMs": 1797390362850.1208,
-      "updatedAt": "2026-12-16T03:06:02.910Z",
+      "tokens": 46157,
+      "hash": "7717a0590521b1cc",
+      "size": 298006,
+      "mtimeMs": 1797400380134.0132,
+      "updatedAt": "2026-12-16T05:53:00.191Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -13301,68 +13301,68 @@
     },
     "pcs-backend/tests/test_audit_query.py": {
       "description": "F-P2-009 Sprint 3: Audit Query 后端测试 (Issue 5 错误路径 + Issue 7 混合 RBAC).",
-      "tokens": 3389,
-      "hash": "30abc4669d40a120",
-      "size": 12133,
-      "mtimeMs": 1790959895570.6567,
-      "updatedAt": "2026-10-02T16:51:35.635Z",
+      "tokens": 4099,
+      "hash": "94aea628d9932fe5",
+      "size": 15047,
+      "mtimeMs": 1797397329280.1975,
+      "updatedAt": "2026-12-16T05:02:09.333Z",
       "source": "hook",
       "symbols": [
         {
           "name": "admin_token",
           "kind": "fn",
-          "startLine": 32,
-          "endLine": 36,
+          "startLine": 30,
+          "endLine": 34,
           "tokens": 34
         },
         {
           "name": "designer_token",
           "kind": "fn",
-          "startLine": 37,
-          "endLine": 41,
+          "startLine": 35,
+          "endLine": 39,
           "tokens": 34
         },
         {
           "name": "pc_token",
           "kind": "fn",
-          "startLine": 42,
-          "endLine": 50,
+          "startLine": 40,
+          "endLine": 48,
           "tokens": 77
         },
         {
           "name": "_insert_audit_log",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 74,
-          "tokens": 178
+          "startLine": 49,
+          "endLine": 72,
+          "tokens": 176
         },
         {
           "name": "_insert_equipment_deletion_audit",
           "kind": "fn",
-          "startLine": 75,
-          "endLine": 102,
+          "startLine": 73,
+          "endLine": 100,
           "tokens": 242
         },
         {
           "name": "TestAuditLogsEndpoint",
           "kind": "class",
-          "startLine": 103,
-          "endLine": 202,
-          "tokens": 1066
+          "startLine": 101,
+          "endLine": 248,
+          "tokens": 1658
         },
         {
           "name": "TestEquipmentDeletionAuditEndpoint",
           "kind": "class",
-          "startLine": 203,
-          "endLine": 278,
-          "tokens": 784
+          "startLine": 249,
+          "endLine": 331,
+          "tokens": 905
         },
         {
           "name": "TestConfigAuditEndpoint",
           "kind": "class",
-          "startLine": 279,
-          "endLine": 352,
-          "tokens": 737
+          "startLine": 332,
+          "endLine": 405,
+          "tokens": 753
         }
       ]
     },
@@ -13877,11 +13877,11 @@
     },
     "pcs-frontend/src/mocks/handlers.ts": {
       "description": "MSW handlers —— 离线 mock server 的**聚合模块**（P45-0-5 + QA 2026-09-16）",
-      "tokens": 1023,
-      "hash": "bb36a5c35e8c60c6",
-      "size": 4898,
-      "mtimeMs": 1797269195966.1873,
-      "updatedAt": "2026-12-14T17:26:36.019Z",
+      "tokens": 1226,
+      "hash": "80736ccdb25cf0a2",
+      "size": 5906,
+      "mtimeMs": 1797399480216.7915,
+      "updatedAt": "2026-12-16T05:38:00.273Z",
       "source": "hook"
     },
     "pcs-frontend/tests/pages/audit/AuditLogPage.test.tsx": {
@@ -15958,11 +15958,11 @@
     },
     "pcs-backend/tests/conftest.py": {
       "description": "Sprint 1 + P2 共享测试 fixtures。",
-      "tokens": 12716,
-      "hash": "fb69548debc3b0e3",
-      "size": 57767,
-      "mtimeMs": 1797166742264.751,
-      "updatedAt": "2026-12-13T12:59:02.316Z",
+      "tokens": 13179,
+      "hash": "0e8d9e2082607b72",
+      "size": 59720,
+      "mtimeMs": 1797397233824.5735,
+      "updatedAt": "2026-12-16T05:00:33.880Z",
       "source": "hook",
       "symbols": [
         {
@@ -16110,70 +16110,70 @@
           "kind": "fn",
           "startLine": 802,
           "endLine": 828,
-          "tokens": 229
+          "tokens": 227
+        },
+        {
+          "name": "make_granted_project",
+          "kind": "fn",
+          "startLine": 829,
+          "endLine": 877,
+          "tokens": 464
         },
         {
           "name": "_avoid_real_db_probe",
           "kind": "fn",
-          "startLine": 829,
-          "endLine": 869,
+          "startLine": 878,
+          "endLine": 918,
           "tokens": 451
         },
         {
           "name": "lane_is_active",
           "kind": "fn",
-          "startLine": 870,
-          "endLine": 884,
+          "startLine": 919,
+          "endLine": 933,
           "tokens": 145
         },
         {
           "name": "pytest_collection_modifyitems",
           "kind": "fn",
-          "startLine": 885,
-          "endLine": 922,
+          "startLine": 934,
+          "endLine": 971,
           "tokens": 390
         },
         {
           "name": "apply_default_lane_isolation",
           "kind": "fn",
-          "startLine": 923,
-          "endLine": 948,
+          "startLine": 972,
+          "endLine": 997,
           "tokens": 233
         },
         {
           "name": "_isolate_default_lane",
           "kind": "fn",
-          "startLine": 949,
-          "endLine": 982,
+          "startLine": 998,
+          "endLine": 1031,
           "tokens": 348
         },
         {
           "name": "_clear_rbac_rate_limits",
           "kind": "fn",
-          "startLine": 983,
-          "endLine": 997,
+          "startLine": 1032,
+          "endLine": 1046,
           "tokens": 129
         },
         {
           "name": "db",
           "kind": "fn",
-          "startLine": 998,
-          "endLine": 1003,
+          "startLine": 1047,
+          "endLine": 1052,
           "tokens": 42
         },
         {
           "name": "actor",
           "kind": "fn",
-          "startLine": 1004,
-          "endLine": 1009,
-          "tokens": 27
-        },
-        {
-          "name": "pc_actor",
-          "kind": "fn",
-          "startLine": 1010,
-          "endLine": 1322,
-          "tokens": 2810
+          "startLine": 1053,
+          "endLine": 1371,
+          "tokens": 2837
         }
       ]
     },
@@ -16617,11 +16617,11 @@
     },
     "pcs-frontend/tests/mocks/handlers.test.ts": {
       "description": "MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5)",
-      "tokens": 11924,
-      "hash": "b06df08b716b3948",
-      "size": 50295,
-      "mtimeMs": 1797254613719.0425,
-      "updatedAt": "2026-12-14T13:23:33.770Z",
+      "tokens": 12092,
+      "hash": "9bd0b6e0f1e29ff8",
+      "size": 51032,
+      "mtimeMs": 1797396145397.2024,
+      "updatedAt": "2026-12-16T04:42:25.456Z",
       "source": "hook",
       "symbols": [
         {
@@ -16670,14 +16670,14 @@
           "name": "validateAgainst",
           "kind": "fn",
           "startLine": 148,
-          "endLine": 337,
-          "tokens": 2242
+          "endLine": 354,
+          "tokens": 2411
         },
         {
           "name": "schemaFor",
           "kind": "fn",
-          "startLine": 338,
-          "endLine": 1052,
+          "startLine": 355,
+          "endLine": 1069,
           "tokens": 8102
         }
       ]
@@ -28510,36 +28510,36 @@
     },
     "pcs-frontend/src/pages/config/AssetListPage.tsx": {
       "description": "AssetListPage — CONFIG 资产列表 + 详情（P45-2-3 / Task 21）。",
-      "tokens": 2451,
-      "hash": "e5e65bcd800b79fd",
-      "size": 9558,
-      "mtimeMs": 1796172160542.7544,
-      "updatedAt": "2026-12-02T00:42:40.593Z",
+      "tokens": 3308,
+      "hash": "f9224559468e0a5d",
+      "size": 13321,
+      "mtimeMs": 1797401245828.6887,
+      "updatedAt": "2026-12-16T06:07:25.897Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 47,
-          "endLine": 63,
-          "tokens": 113
+          "startLine": 58,
+          "endLine": 89,
+          "tokens": 229
         },
         {
           "name": "AssetListPage",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 282,
-          "tokens": 1962
+          "startLine": 90,
+          "endLine": 370,
+          "tokens": 2597
         }
       ]
     },
     "pcs-backend/tests/api/v1/test_config_assets_list.py": {
       "description": "`GET /api/v1/config/assets` 列表端点（2026-10-19，TODO-040）。",
-      "tokens": 1729,
-      "hash": "fbe5c611081211f1",
-      "size": 7086,
-      "mtimeMs": 1796172310952.5847,
-      "updatedAt": "2026-12-02T00:45:11.005Z",
+      "tokens": 2281,
+      "hash": "a624320b8d0109ff",
+      "size": 9384,
+      "mtimeMs": 1797396517058.4443,
+      "updatedAt": "2026-12-16T04:48:37.110Z",
       "source": "hook",
       "symbols": [
         {
@@ -28547,28 +28547,35 @@
           "kind": "fn",
           "startLine": 34,
           "endLine": 43,
-          "tokens": 80
+          "tokens": 84
         },
         {
           "name": "TestListAssets",
           "kind": "class",
           "startLine": 44,
           "endLine": 104,
-          "tokens": 689
+          "tokens": 721
         },
         {
           "name": "TestResponseShape",
           "kind": "class",
           "startLine": 105,
           "endLine": 119,
-          "tokens": 188
+          "tokens": 194
+        },
+        {
+          "name": "TestAssetSubtype",
+          "kind": "class",
+          "startLine": 120,
+          "endLine": 165,
+          "tokens": 507
         },
         {
           "name": "TestWritePathCategoryIsNarrowed",
           "kind": "class",
-          "startLine": 120,
-          "endLine": 171,
-          "tokens": 536
+          "startLine": 166,
+          "endLine": 218,
+          "tokens": 540
         }
       ]
     },
@@ -56474,11 +56481,11 @@
     },
     "docs/manual/admin-guide.md": {
       "description": "PCS 管理员手册",
-      "tokens": 2470,
-      "hash": "f93df2a04303c3e3",
-      "size": 15607,
-      "mtimeMs": 1797001564629.8179,
-      "updatedAt": "2026-12-11T15:06:04.683Z",
+      "tokens": 2524,
+      "hash": "8165cf0ee8b08b6a",
+      "size": 15975,
+      "mtimeMs": 1797396757747.1848,
+      "updatedAt": "2026-12-16T04:52:37.795Z",
       "source": "hook"
     },
     "docs/manual/faq.md": {
@@ -58527,11 +58534,11 @@
     },
     "pcs-frontend/tests/pages/config/AssetListPage.test.tsx": {
       "description": "AssetListPage 测试（P45-2-3 / Task 21）。",
-      "tokens": 2928,
-      "hash": "22107428959f80b8",
-      "size": 12147,
-      "mtimeMs": 1796172173842.0386,
-      "updatedAt": "2026-12-02T00:42:53.891Z",
+      "tokens": 3158,
+      "hash": "b03ea9eedc9be436",
+      "size": 13116,
+      "mtimeMs": 1797396588179.987,
+      "updatedAt": "2026-12-16T04:49:48.233Z",
       "source": "hook"
     },
     "pcs-frontend/tests/types/configAsset.test.ts": {
@@ -58575,53 +58582,53 @@
     },
     "pcs-backend/app/schemas/config.py": {
       "description": "Config API request/response schemas（Pydantic v2；Task 2.8）。",
-      "tokens": 1079,
-      "hash": "414da553dc6dcac5",
-      "size": 4836,
-      "mtimeMs": 1796172774838.3823,
-      "updatedAt": "2026-12-02T00:52:54.889Z",
+      "tokens": 1168,
+      "hash": "d48a15d9e4ed5f3f",
+      "size": 5312,
+      "mtimeMs": 1797396532672.0237,
+      "updatedAt": "2026-12-16T04:48:52.727Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CreateAssetRequest",
           "kind": "class",
           "startLine": 31,
-          "endLine": 54,
-          "tokens": 265
+          "endLine": 57,
+          "tokens": 276
         },
         {
           "name": "AssetResponse",
           "kind": "class",
-          "startLine": 55,
-          "endLine": 76,
-          "tokens": 200
+          "startLine": 58,
+          "endLine": 85,
+          "tokens": 279
         },
         {
           "name": "CreateVersionRequest",
           "kind": "class",
-          "startLine": 77,
-          "endLine": 82,
+          "startLine": 86,
+          "endLine": 91,
           "tokens": 49
         },
         {
           "name": "ForkVersionRequest",
           "kind": "class",
-          "startLine": 83,
-          "endLine": 88,
+          "startLine": 92,
+          "endLine": 97,
           "tokens": 45
         },
         {
           "name": "VersionResponse",
           "kind": "class",
-          "startLine": 89,
-          "endLine": 102,
+          "startLine": 98,
+          "endLine": 111,
           "tokens": 160
         },
         {
           "name": "DiffResponse",
           "kind": "class",
-          "startLine": 103,
-          "endLine": 108,
+          "startLine": 112,
+          "endLine": 117,
           "tokens": 104
         }
       ]
@@ -65490,11 +65497,11 @@
     },
     "pcs-backend/tests/services/test_atmosphere.py": {
       "description": "批 L · TODO-260：**基准大气压接项目 BEDD 气压**（用户裁决 L-D1）。",
-      "tokens": 2465,
-      "hash": "dfd58458f9cd626c",
-      "size": 10429,
-      "mtimeMs": 1796683445892.9946,
-      "updatedAt": "2026-12-07T22:44:05.943Z",
+      "tokens": 2548,
+      "hash": "558724bdb77c5b5d",
+      "size": 10805,
+      "mtimeMs": 1797397087629.8525,
+      "updatedAt": "2026-12-16T04:58:07.681Z",
       "source": "hook",
       "symbols": [
         {
@@ -65550,28 +65557,28 @@
           "name": "test_stream_create_uses_project_bedd_as_gauge_base",
           "kind": "fn",
           "startLine": 155,
-          "endLine": 184,
-          "tokens": 255
+          "endLine": 186,
+          "tokens": 297
         },
         {
           "name": "test_stream_create_blocks_when_standard_atmosphere",
           "kind": "fn",
-          "startLine": 185,
-          "endLine": 220,
-          "tokens": 337
+          "startLine": 187,
+          "endLine": 226,
+          "tokens": 380
         },
         {
           "name": "test_batch_commit_resolves_atmosphere_once",
           "kind": "fn",
-          "startLine": 221,
-          "endLine": 266,
-          "tokens": 416
+          "startLine": 227,
+          "endLine": 272,
+          "tokens": 414
         },
         {
           "name": "_designer_headers",
           "kind": "fn",
-          "startLine": 267,
-          "endLine": 272,
+          "startLine": 273,
+          "endLine": 278,
           "tokens": 63
         }
       ]
@@ -65694,47 +65701,47 @@
     },
     "pcs-backend/tests/services/test_pressure_unit_hint.py": {
       "description": "批 L · TODO-261：**压力单位提示**（用户裁决 L-D3「加单位提示」）。",
-      "tokens": 1111,
-      "hash": "b03c8d2575fa3934",
-      "size": 4652,
-      "mtimeMs": 1796683223988.14,
-      "updatedAt": "2026-12-07T22:40:24.038Z",
+      "tokens": 1154,
+      "hash": "5cb4a12f274470cf",
+      "size": 4845,
+      "mtimeMs": 1797397122583.5325,
+      "updatedAt": "2026-12-16T04:58:42.640Z",
       "source": "hook",
       "symbols": [
         {
           "name": "test_sim_v03_message_contains_unit_hint",
           "kind": "fn",
-          "startLine": 36,
-          "endLine": 49,
+          "startLine": 35,
+          "endLine": 48,
           "tokens": 132
         },
         {
           "name": "test_sim_v03_hint_names_the_wrong_unit_too",
           "kind": "fn",
-          "startLine": 50,
-          "endLine": 57,
+          "startLine": 49,
+          "endLine": 56,
           "tokens": 94
         },
         {
           "name": "test_sim_v03_hint_does_not_break_in_range_streams",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 70,
+          "startLine": 57,
+          "endLine": 69,
           "tokens": 148
         },
         {
           "name": "make_project",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 95,
+          "startLine": 70,
+          "endLine": 94,
           "tokens": 203
         },
         {
           "name": "test_api_block_message_contains_unit_hint",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 123,
-          "tokens": 280
+          "startLine": 95,
+          "endLine": 126,
+          "tokens": 323
         }
       ]
     },
@@ -66898,11 +66905,11 @@
     },
     "pcs-backend/tests/services/test_calc_results_atmosphere_pa.py": {
       "description": "批 Q · TODO-269 —— 计算结果表写入时**服务端钉死**基准大气压。",
-      "tokens": 3097,
-      "hash": "a6423f0d65c8dfe5",
-      "size": 12270,
-      "mtimeMs": 1796868463999.023,
-      "updatedAt": "2026-12-10T02:07:44.057Z",
+      "tokens": 3186,
+      "hash": "f39f5f2c34c24ced",
+      "size": 12666,
+      "mtimeMs": 1797397116821.4219,
+      "updatedAt": "2026-12-16T04:58:36.879Z",
       "source": "hook",
       "symbols": [
         {
@@ -66986,28 +66993,28 @@
           "name": "test_psychro_response_exposes_atmosphere_pa",
           "kind": "fn",
           "startLine": 230,
-          "endLine": 250,
-          "tokens": 224
+          "endLine": 253,
+          "tokens": 269
         },
         {
           "name": "test_cool_tower_response_exposes_atmosphere_pa",
           "kind": "fn",
-          "startLine": 251,
-          "endLine": 279,
-          "tokens": 308
+          "startLine": 254,
+          "endLine": 285,
+          "tokens": 352
         },
         {
           "name": "test_backfill_fills_null_rows_and_recomputes_hash",
           "kind": "fn",
-          "startLine": 280,
-          "endLine": 304,
+          "startLine": 286,
+          "endLine": 310,
           "tokens": 250
         },
         {
           "name": "test_backfill_is_idempotent",
           "kind": "fn",
-          "startLine": 305,
-          "endLine": 318,
+          "startLine": 311,
+          "endLine": 324,
           "tokens": 148
         }
       ]
@@ -68530,11 +68537,11 @@
     },
     "pcs-backend/scripts/guard_candidate_verdicts.py": {
       "description": "TODO-129 后半 —— **审计候选的逐条判定表**（`role_only` / `none` 两态）。",
-      "tokens": 5214,
-      "hash": "95bad1e98d97da1d",
-      "size": 23380,
-      "mtimeMs": 1797385785153.2678,
-      "updatedAt": "2026-12-16T01:49:45.203Z",
+      "tokens": 5281,
+      "hash": "d3a4301ebfca0a64",
+      "size": 23736,
+      "mtimeMs": 1797396233106.1204,
+      "updatedAt": "2026-12-16T04:43:53.162Z",
       "source": "hook"
     },
     "pcs-backend/scripts/audit_guard_candidates.py": {
@@ -69405,19 +69412,19 @@
     },
     "pcs-frontend/src/mocks/store.ts": {
       "description": "mock 的**内存 store**（批 S2l · TODO-277）。",
-      "tokens": 772,
-      "hash": "1fdcd0f426e001e7",
-      "size": 3517,
-      "mtimeMs": 1797152202533.8213,
-      "updatedAt": "2026-12-13T08:56:42.585Z",
+      "tokens": 881,
+      "hash": "7af8faba8d9dea06",
+      "size": 4094,
+      "mtimeMs": 1797399486529.8252,
+      "updatedAt": "2026-12-16T05:38:06.584Z",
       "source": "hook",
       "symbols": [
         {
           "name": "resetMockStores",
           "kind": "fn",
-          "startLine": 62,
-          "endLine": 76,
-          "tokens": 161
+          "startLine": 64,
+          "endLine": 84,
+          "tokens": 236
         }
       ]
     },
@@ -73768,96 +73775,103 @@
       ]
     },
     "pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py": {
-      "description": "` 里用 `client` fixture 的文件**必须写明理由**（TODO-141）。",
-      "tokens": 2434,
-      "hash": "3d5619de2ba4590f",
-      "size": 12331,
-      "mtimeMs": 1797343734858.5781,
-      "updatedAt": "2026-12-15T14:08:54.912Z",
+      "description": "` ⇒ ⇒ ⇒ `tests/services/**` · `tests/test_*.py`",
+      "tokens": 2818,
+      "hash": "9c5b94f172f63edf",
+      "size": 14611,
+      "mtimeMs": 1797401166132.07,
+      "updatedAt": "2026-12-16T06:06:06.184Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_uses_client_fixture",
           "kind": "fn",
-          "startLine": 88,
-          "endLine": 110,
+          "startLine": 105,
+          "endLine": 127,
           "tokens": 229
         },
         {
           "name": "_marker_reason",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 120,
+          "startLine": 128,
+          "endLine": 137,
           "tokens": 88
         },
         {
           "name": "_scan",
           "kind": "fn",
-          "startLine": 121,
-          "endLine": 145,
+          "startLine": 138,
+          "endLine": 162,
           "tokens": 251
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 146,
-          "endLine": 154,
+          "startLine": 163,
+          "endLine": 171,
           "tokens": 76
         },
         {
           "name": "test_x",
           "kind": "fn",
-          "startLine": 155,
-          "endLine": 159,
+          "startLine": 172,
+          "endLine": 176,
           "tokens": 29
         },
         {
           "name": "test_x",
           "kind": "fn",
-          "startLine": 160,
-          "endLine": 164,
+          "startLine": 177,
+          "endLine": 181,
           "tokens": 29
         },
         {
           "name": "helper",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 183,
-          "tokens": 169
+          "startLine": 182,
+          "endLine": 195,
+          "tokens": 121
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 184,
-          "endLine": 197,
+          "startLine": 196,
+          "endLine": 218,
+          "tokens": 281
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 219,
+          "endLine": 232,
           "tokens": 124
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 198,
-          "endLine": 211,
-          "tokens": 129
+          "startLine": 233,
+          "endLine": 246,
+          "tokens": 128
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 212,
-          "endLine": 230,
+          "startLine": 247,
+          "endLine": 265,
           "tokens": 173
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 231,
-          "endLine": 241,
+          "startLine": 266,
+          "endLine": 276,
           "tokens": 86
         },
         {
           "name": "test_strict_client",
           "kind": "fn",
-          "startLine": 242,
-          "endLine": 258,
+          "startLine": 277,
+          "endLine": 293,
           "tokens": 192
         }
       ]
@@ -78638,6 +78652,763 @@
       "mtimeMs": 1797395276514.4053,
       "updatedAt": "2026-12-16T04:27:56.575Z",
       "source": "hook"
+    },
+    "pcs-frontend/tests/api/project_templates_api.test.ts": {
+      "description": "项目模板治理客户端的**方法与路径**（裁决实施批 F · TODO-314）。",
+      "tokens": 979,
+      "hash": "1c4a425d0d84e6e8",
+      "size": 3832,
+      "mtimeMs": 1797396009720.6646,
+      "updatedAt": "2026-12-16T04:40:09.775Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx": {
+      "description": "项目模板**治理页**的守卫（裁决实施批 F · TODO-314）。",
+      "tokens": 2429,
+      "hash": "bddfb346391c77b5",
+      "size": 9882,
+      "mtimeMs": 1797401453596.0745,
+      "updatedAt": "2026-12-16T06:10:53.651Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rowOf",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 252,
+          "tokens": 1566
+        }
+      ]
+    },
+    "pcs-frontend/src/api/projectTemplates.ts": {
+      "description": "项目模板**治理**客户端（裁决实施批 F · TODO-314）。",
+      "tokens": 476,
+      "hash": "21c86f10be18bad3",
+      "size": 2128,
+      "mtimeMs": 1797396031177.9185,
+      "updatedAt": "2026-12-16T04:40:31.232Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/types/configAsset.ts": {
+      "description": "CONFIG 资产类型定义（P45-2-3 / Task 21）。",
+      "tokens": 888,
+      "hash": "6ce99cce13b2b05f",
+      "size": 4422,
+      "mtimeMs": 1797396036653.9827,
+      "updatedAt": "2026-12-16T04:40:36.703Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/pages/config/ProjectTemplatePage.tsx": {
+      "description": "ProjectTemplatePage —— 项目模板**治理页**（裁决实施批 F · TODO-314）。",
+      "tokens": 2974,
+      "hash": "e4d6a367de15d3a5",
+      "size": 12102,
+      "mtimeMs": 1797401241338.7078,
+      "updatedAt": "2026-12-16T06:07:21.394Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "isFormValidationError",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 90,
+          "tokens": 51
+        },
+        {
+          "name": "statusOf",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 96,
+          "tokens": 49
+        },
+        {
+          "name": "CreateFormValue",
+          "kind": "section",
+          "startLine": 97,
+          "endLine": 110,
+          "tokens": 64
+        },
+        {
+          "name": "ProjectTemplatePage",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 372,
+          "tokens": 2171
+        }
+      ]
+    },
+    "pcs-frontend/src/mocks/projectTemplates.ts": {
+      "description": "MSW mock —— 项目模板**治理**面（裁决实施批 F · TODO-314）。",
+      "tokens": 1700,
+      "hash": "5fdd4c56edee3450",
+      "size": 6806,
+      "mtimeMs": 1797401223405.7866,
+      "updatedAt": "2026-12-16T06:07:03.461Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "errorEnvelope",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 103,
+          "tokens": 51
+        },
+        {
+          "name": "resetProjectTemplateMocks",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 108,
+          "tokens": 43
+        },
+        {
+          "name": "transition",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 188,
+          "tokens": 792
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/config/AssetListPage.flow.test.tsx": {
+      "description": "配置资产的**状态流转**动作（裁决实施批 F · Task 4）。",
+      "tokens": 1631,
+      "hash": "5e7de4f2f0f2bb1e",
+      "size": 6896,
+      "mtimeMs": 1797401400235.1873,
+      "updatedAt": "2026-12-16T06:10:00.288Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rowOf",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 168,
+          "tokens": 858
+        }
+      ]
+    },
+    "pcs-frontend/src/api/configAssets.ts": {
+      "description": "配置资产（`config_assets`）的动作客户端（裁决实施批 F · Task 4）。",
+      "tokens": 285,
+      "hash": "1965c22ee4934174",
+      "size": 1226,
+      "mtimeMs": 1797396703351.6348,
+      "updatedAt": "2026-12-16T04:51:43.412Z",
+      "source": "hook"
+    },
+    "pcs-backend/scripts/pytest_default.sh": {
+      "description": "**默认车道**的唯一入口（TODO-319 · 裁决实施批 F · Task 5）。",
+      "tokens": 1219,
+      "hash": "efc6e49b55c04ca1",
+      "size": 6481,
+      "mtimeMs": 1797396791601.1006,
+      "updatedAt": "2026-12-16T04:53:11.661Z",
+      "source": "hook"
+    },
+    "pcs-backend/scripts/default_lane_skip_baseline.txt": {
+      "description": "",
+      "tokens": 100,
+      "hash": "819d1cbe5c054fd0",
+      "size": 750,
+      "mtimeMs": 1797396797959.2688,
+      "updatedAt": "2026-12-16T04:53:18.013Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/scripts/test_pytest_default_gate.py": {
+      "description": "`scripts/pytest_default.sh` 的 fail-closed 行为（TODO-319 · 裁决实施批 F · Task 5）。",
+      "tokens": 1381,
+      "hash": "97d47151bac2dfaf",
+      "size": 6068,
+      "mtimeMs": 1797396819838.838,
+      "updatedAt": "2026-12-16T04:53:39.892Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_fake_bin",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 49,
+          "tokens": 161
+        },
+        {
+          "name": "_run",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 60,
+          "tokens": 80
+        },
+        {
+          "name": "test_script_exists_and_is_executable",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 65,
+          "tokens": 39
+        },
+        {
+          "name": "test_baseline_file_exists_and_holds_an_integer",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 78,
+          "tokens": 125
+        },
+        {
+          "name": "test_fails_when_redis_is_not_running",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 88,
+          "tokens": 91
+        },
+        {
+          "name": "test_fails_when_zero_tests_are_collected",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 100,
+          "tokens": 97
+        },
+        {
+          "name": "test_fails_when_skip_count_exceeds_budget",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 126,
+          "tokens": 215
+        },
+        {
+          "name": "test_fails_on_wall_clock_timeout",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 149,
+          "tokens": 176
+        },
+        {
+          "name": "test_script_does_not_enable_the_pg_lane",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 161,
+          "tokens": 115
+        }
+      ]
+    },
+    "pcs-backend/tests/services/cv/test_flashing_correction.py": {
+      "description": "P6-4 Task 5 (C-24): cv/flashing_correction 单元测试 + 黄金 fixture + 集成测试。",
+      "tokens": 4876,
+      "hash": "805a26bd7bd132d2",
+      "size": 19203,
+      "mtimeMs": 1797397100945.114,
+      "updatedAt": "2026-12-16T04:58:20.996Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "golden_masonelian_fl_cases",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 74,
+          "tokens": 78
+        },
+        {
+          "name": "golden_flash_steam_rate_cases",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 86,
+          "tokens": 133
+        },
+        {
+          "name": "test_masonelian_fl_default_model",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 99,
+          "tokens": 126
+        },
+        {
+          "name": "test_chapman_jans_model",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 111,
+          "tokens": 105
+        },
+        {
+          "name": "test_tong_model",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 128,
+          "tokens": 150
+        },
+        {
+          "name": "test_flash_steam_rate_basic",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 150,
+          "tokens": 223
+        },
+        {
+          "name": "test_valve_library_24_combinations",
+          "kind": "fn",
+          "startLine": 151,
+          "endLine": 186,
+          "tokens": 385
+        },
+        {
+          "name": "test_lookup_valve_params_unknown_422",
+          "kind": "fn",
+          "startLine": 187,
+          "endLine": 200,
+          "tokens": 157
+        },
+        {
+          "name": "test_validate_fl_ff_out_of_range_422",
+          "kind": "fn",
+          "startLine": 201,
+          "endLine": 216,
+          "tokens": 135
+        },
+        {
+          "name": "test_validate_fl_ff_not_strict_422",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 235,
+          "tokens": 183
+        },
+        {
+          "name": "test_masonelian_fl_x_zero_returns_FL",
+          "kind": "fn",
+          "startLine": 236,
+          "endLine": 257,
+          "tokens": 222
+        },
+        {
+          "name": "test_masonelian_fl_x_one_returns_422",
+          "kind": "fn",
+          "startLine": 258,
+          "endLine": 272,
+          "tokens": 154
+        },
+        {
+          "name": "test_golden_masonelian_fl_fixture",
+          "kind": "fn",
+          "startLine": 273,
+          "endLine": 293,
+          "tokens": 218
+        },
+        {
+          "name": "test_cv_engine_integration_liquid_with_p2_pa",
+          "kind": "fn",
+          "startLine": 294,
+          "endLine": 319,
+          "tokens": 263
+        },
+        {
+          "name": "test_cv_engine_integration_liquid_without_p2_pa",
+          "kind": "fn",
+          "startLine": 320,
+          "endLine": 345,
+          "tokens": 282
+        },
+        {
+          "name": "source_stream",
+          "kind": "fn",
+          "startLine": 346,
+          "endLine": 362,
+          "tokens": 134
+        },
+        {
+          "name": "_base_request_with_p2",
+          "kind": "fn",
+          "startLine": 363,
+          "endLine": 382,
+          "tokens": 145
+        },
+        {
+          "name": "test_cv_persist_persists_masonelian_model",
+          "kind": "fn",
+          "startLine": 383,
+          "endLine": 414,
+          "tokens": 353
+        },
+        {
+          "name": "test_cv_api_response_includes_3_optional_fields",
+          "kind": "fn",
+          "startLine": 415,
+          "endLine": 459,
+          "tokens": 464
+        },
+        {
+          "name": "test_calculate_flash_correction_end_to_end",
+          "kind": "fn",
+          "startLine": 460,
+          "endLine": 482,
+          "tokens": 195
+        },
+        {
+          "name": "test_calculate_flash_correction_with_vendor_override",
+          "kind": "fn",
+          "startLine": 483,
+          "endLine": 502,
+          "tokens": 201
+        }
+      ]
+    },
+    "pcs-backend/scripts/_tmp_grant_migrate.py": {
+      "description": "临时工具：给指定测试文件里的「带 project_id 参数的测试」补",
+      "tokens": 586,
+      "hash": "b3004955b2d37249",
+      "size": 2208,
+      "mtimeMs": 1797397243769.7476,
+      "updatedAt": "2026-12-16T05:00:43.818Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "migrate",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 60,
+          "tokens": 536
+        }
+      ]
+    },
+    "pcs-backend/tests/test_health.py": {
+      "description": "健康检查端点测试：database up/down 与未捕获异常均走 ErrorResponse 信封。",
+      "tokens": 773,
+      "hash": "92228ee924c57f06",
+      "size": 3341,
+      "mtimeMs": 1797397374988.94,
+      "updatedAt": "2026-12-16T05:02:55.043Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_health_returns_ok",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 25,
+          "tokens": 126
+        },
+        {
+          "name": "test_health_db_down",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 38,
+          "tokens": 114
+        },
+        {
+          "name": "test_unhandled_exception_500_envelope",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 53,
+          "tokens": 134
+        },
+        {
+          "name": "test_unit_lane_health_probe_never_touches_the_real_db",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 89,
+          "tokens": 331
+        }
+      ]
+    },
+    "pcs-backend/tests/services/pipe/test_pipe_chain.py": {
+      "description": "P4-2-5 PipeChainService 单元测试 + 落库 + API 集成。",
+      "tokens": 11425,
+      "hash": "3d6c0cfac9335950",
+      "size": 42462,
+      "mtimeMs": 1797397586583.1392,
+      "updatedAt": "2026-12-16T05:06:26.634Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_liq_seg",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 75,
+          "tokens": 121
+        },
+        {
+          "name": "_two_phase_seg",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 97,
+          "tokens": 193
+        },
+        {
+          "name": "_golden_input_3_liquid",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 119,
+          "tokens": 191
+        },
+        {
+          "name": "test_calc_chain_golden_three_liquid_segments",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 170,
+          "tokens": 594
+        },
+        {
+          "name": "test_calc_chain_transition_segment_warning_propagates_to_chain",
+          "kind": "fn",
+          "startLine": 171,
+          "endLine": 219,
+          "tokens": 472
+        },
+        {
+          "name": "test_calc_chain_laminar_segment_confidence_low_aggregates",
+          "kind": "fn",
+          "startLine": 220,
+          "endLine": 259,
+          "tokens": 336
+        },
+        {
+          "name": "test_calc_chain_two_phase_segment_flow_regime_placeholder",
+          "kind": "fn",
+          "startLine": 260,
+          "endLine": 285,
+          "tokens": 263
+        },
+        {
+          "name": "test_calc_chain_single_segment_degenerate",
+          "kind": "fn",
+          "startLine": 286,
+          "endLine": 311,
+          "tokens": 259
+        },
+        {
+          "name": "test_calc_chain_two_phase_segment_sets_need_two_phase",
+          "kind": "fn",
+          "startLine": 312,
+          "endLine": 335,
+          "tokens": 267
+        },
+        {
+          "name": "test_calc_chain_two_phase_only_segment_uses_liquid_velocity_as_inlet",
+          "kind": "fn",
+          "startLine": 336,
+          "endLine": 361,
+          "tokens": 246
+        },
+        {
+          "name": "test_calc_chain_elevation_correction_adds_rho_g_dz",
+          "kind": "fn",
+          "startLine": 362,
+          "endLine": 392,
+          "tokens": 295
+        },
+        {
+          "name": "test_calc_chain_elevation_downward_reduces_total_dp",
+          "kind": "fn",
+          "startLine": 393,
+          "endLine": 428,
+          "tokens": 344
+        },
+        {
+          "name": "test_calc_chain_fittings_k_accumulates_across_segments",
+          "kind": "fn",
+          "startLine": 429,
+          "endLine": 455,
+          "tokens": 278
+        },
+        {
+          "name": "test_calc_chain_empty_segments_raises",
+          "kind": "fn",
+          "startLine": 456,
+          "endLine": 471,
+          "tokens": 143
+        },
+        {
+          "name": "test_calc_chain_inlet_pressure_non_positive_raises",
+          "kind": "fn",
+          "startLine": 472,
+          "endLine": 486,
+          "tokens": 120
+        },
+        {
+          "name": "test_calc_chain_parallel_branches_not_one_raises",
+          "kind": "fn",
+          "startLine": 487,
+          "endLine": 502,
+          "tokens": 134
+        },
+        {
+          "name": "test_calc_chain_two_phase_segment_missing_props_raises",
+          "kind": "fn",
+          "startLine": 503,
+          "endLine": 539,
+          "tokens": 329
+        },
+        {
+          "name": "_reset_async_engine",
+          "kind": "fn",
+          "startLine": 540,
+          "endLine": 546,
+          "tokens": 50
+        },
+        {
+          "name": "_ensure_cs_std_pipe_class",
+          "kind": "fn",
+          "startLine": 547,
+          "endLine": 580,
+          "tokens": 321
+        },
+        {
+          "name": "_make_project_workspace_stream",
+          "kind": "fn",
+          "startLine": 581,
+          "endLine": 643,
+          "tokens": 596
+        },
+        {
+          "name": "test_persist_pipe_chain_result_roundtrip_pcs_test",
+          "kind": "fn",
+          "startLine": 644,
+          "endLine": 740,
+          "tokens": 1047
+        },
+        {
+          "name": "_build_full_project_workspace_stream",
+          "kind": "fn",
+          "startLine": 741,
+          "endLine": 787,
+          "tokens": 409
+        },
+        {
+          "name": "test_api_calc_chain_happy_path",
+          "kind": "fn",
+          "startLine": 788,
+          "endLine": 860,
+          "tokens": 718
+        },
+        {
+          "name": "test_api_calc_chain_stream_not_found_404",
+          "kind": "fn",
+          "startLine": 861,
+          "endLine": 897,
+          "tokens": 352
+        },
+        {
+          "name": "test_api_calc_chain_stream_draft_403",
+          "kind": "fn",
+          "startLine": 898,
+          "endLine": 975,
+          "tokens": 708
+        },
+        {
+          "name": "test_api_calc_chain_empty_segments_422",
+          "kind": "fn",
+          "startLine": 976,
+          "endLine": 1017,
+          "tokens": 401
+        },
+        {
+          "name": "test_api_calc_chain_reads_source_press_as_mpag_gauge",
+          "kind": "fn",
+          "startLine": 1018,
+          "endLine": 1113,
+          "tokens": 895
+        },
+        {
+          "name": "test_api_calc_chain_outlet_stream_press_is_mpag_gauge",
+          "kind": "fn",
+          "startLine": 1114,
+          "endLine": 1199,
+          "tokens": 800
+        }
+      ]
+    },
+    "pcs-frontend/src/mocks/configAssets.ts": {
+      "description": "MSW mock —— 配置资产（`config_assets`）的**状态流转**四端点（裁决实施批 F）。",
+      "tokens": 1849,
+      "hash": "7e76815b9b9b5a9e",
+      "size": 8511,
+      "mtimeMs": 1797401301108.4763,
+      "updatedAt": "2026-12-16T06:08:21.163Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "resetConfigAssetMocks",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 95,
+          "tokens": 52
+        },
+        {
+          "name": "configAssetRows",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 106,
+          "tokens": 93
+        },
+        {
+          "name": "errorEnvelope",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 122,
+          "tokens": 154
+        },
+        {
+          "name": "approveTarget",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 134,
+          "tokens": 121
+        },
+        {
+          "name": "transition",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 179,
+          "tokens": 506
+        }
+      ]
+    },
+    "pcs-frontend/src/mocks/domains/config.ts": {
+      "description": "MSW mock —— **配置域**（dev-only）。",
+      "tokens": 2423,
+      "hash": "98ab8f0d2f615094",
+      "size": 9764,
+      "mtimeMs": 1797399473655.7566,
+      "updatedAt": "2026-12-16T05:37:53.709Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/mocks/configAssetTransitions.test.ts": {
+      "description": "MSW mock —— 配置资产**流转四端点**（裁决实施批 F · TODO-312）。",
+      "tokens": 1549,
+      "hash": "65b36d6af6cccc2b",
+      "size": 6460,
+      "mtimeMs": 1797401267221.6018,
+      "updatedAt": "2026-12-16T06:07:47.284Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "flow",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 137,
+          "tokens": 1283
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch6.md": {
+      "description": "QA 报告 —— 裁决实施批 F（前端治理批）· 2026-12-16",
+      "tokens": 1398,
+      "hash": "37edf4cc4532db1d",
+      "size": 7757,
+      "mtimeMs": 1797400233643.8828,
+      "updatedAt": "2026-12-16T05:50:33.698Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/mocks/projectTemplateTransitions.test.ts": {
+      "description": "MSW mock —— 项目模板**治理**面的状态流转（裁决实施批 F · TODO-314）。",
+      "tokens": 1038,
+      "hash": "a82b95356c18aea1",
+      "size": 4321,
+      "mtimeMs": 1797401421522.139,
+      "updatedAt": "2026-12-16T06:10:21.576Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "flow",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 94,
+          "tokens": 702
+        }
+      ]
     }
   }
 }

@@ -10405,6 +10405,137 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-12-16T11:05:00+08:00"
+    },
+    {
+      "id": "bug-2393",
+      "timestamp": "2026-12-16T13:45:00+08:00",
+      "error_message": "POST http://localhost:5173/api/v1/config/assets/00000000-0000-0000-0000-000000000014/submit → 404（22B）+ 控制台 1 个 [error] Failed to load resource: 404（批 F 浏览器回归实测）",
+      "file": "pcs-frontend/src/mocks/configAssets.ts（新增）· pcs-frontend/src/mocks/handlers.ts",
+      "root_cause": "裁决实施批 F 交付了「配置资产提交/审批/发布/下架」的**前端入口**（`src/api/configAssets.ts` + `AssetListPage` 的四按钮）⇒ ⇒ ⇒ 但 **mock 通道只 mock 了 `GET /api/v1/config/assets`**（`src/mocks/domains/config.ts`）⇒ ⇒ ⇒ 4 个 `POST /api/v1/config/assets/{asset_id}/{submit|approve|publish|obsolete}` **零 handler** ⇒ ⇒ ⇒ MSW 无匹配 ⇒ ⇒ ⇒ dev 里点「提交」必然 404。⚠️ **根因不是「忘了写 mock」而是「前端入口交付时没同步交付 mock」** ⇒ ⇒ ⇒ 这类缺陷**只有浏览器回归能抓**（单元测试全绿：没人 mock 过这条路径）⇒ ⇒ ⇒ 批末闸门「网络无 404」是**唯一**能抓住它的闸。",
+      "fix": "新增 `src/mocks/configAssets.ts`（可变行 + 状态机照抄后端 `ConfigStateMachine.TRANSITIONS` + 错误信封照抄全局 handler 的 `{code:\"HTTP_<状态码>\", message, detail:null, trace_id:\"\"}`）⇒ `GET /api/v1/config/assets` 改读**同一份**可变行 ⇒ 注册进契约组 `handlers`（4 个端点全在 OpenAPI 里 ⇒ 参与 drift 校验）⇒ `resetMockStores()` 复位 ⇒ 新增 `tests/mocks/configAssetTransitions.test.ts`（7 例，走真 MSW + 真 HTTP）。commit 65c2af09。浏览器复验：DRAFT→PENDING→APPROVED→PUBLISHED→OBSOLETE 全链 4 个 POST 全 200，控制台 0 error，网络无 4xx/5xx。",
+      "tags": [
+        "batch-f",
+        "todo-312",
+        "msw",
+        "mock-missing",
+        "404",
+        "browser-regression",
+        "frontend"
+      ],
+      "related_bugs": [
+        "bug-2068",
+        "bug-2340"
+      ],
+      "fix_commit": "65c2af09",
+      "occurrences": 1,
+      "last_seen": "2026-12-16"
+    },
+    {
+      "id": "bug-2394",
+      "timestamp": "2026-12-16T13:50:00+08:00",
+      "error_message": "Failed: 占锁进程没拿到锁 ⇒ 测不了互斥（tests/scripts/test_pytest_pg_gate.py::test_two_lanes_are_mutually_exclusive_on_an_overridden_lock_path）",
+      "file": "pcs-backend/tests/scripts/test_pytest_pg_gate.py:242",
+      "root_cause": "**机器负载**下的时序抖动，**不是**逻辑缺陷：该用例起一个 `flock -n <lock> sleep 30` 的占锁进程，再轮询 `flock -n <lock> true` 直到探针**失败**（= 锁真被占住）；⇒ ⇒ ⇒ 探针 10 秒内一直**成功** ⇒ ⇒ ⇒ 判定「占锁进程没拿到锁」。⚠️ 本次默认车道跑测**同期**我在跑前端全量 vitest（150+ 文件 ⇒ 多 worker 吃满 CPU）⇒ ⇒ ⇒ `flock` 的 fork/exec 被拖慢 ⇒ ⇒ ⇒ 10 秒窗口没等到。⇒ **单独重跑该用例 ⇒ 0.24s 通过** ⇒ ⇒ ⇒ 证明逻辑本身没问题。",
+      "fix": "不修逻辑（重跑即绿）；**如实登记**为「一次假红」并复跑整条默认车道取权威值。⚠️ **教训**：批末闸门跑测试期间**不要再并行跑重负载任务**（前端 vitest / 镜像扫描）⇒ ⇒ ⇒ 「测试期间改了源」与「测试期间抢 CPU」都会产出**假红**，而报告若只写结论不写这个过程 ⇒ ⇒ ⇒ 就是**假证据**。",
+      "tags": [
+        "batch-f",
+        "flaky",
+        "load-induced",
+        "pg-gate",
+        "default-lane",
+        "false-red"
+      ],
+      "related_bugs": [
+        "bug-2392"
+      ],
+      "fix_commit": null,
+      "occurrences": 1,
+      "last_seen": "2026-12-16"
+    },
+    {
+      "id": "bug-2395",
+      "timestamp": "2026-12-16T14:05:00+08:00",
+      "error_message": "夹具守卫的扫描根**错了一级** ⇒ 只扫 `tests/api/**`（本批宣称「扫描根 = 整个 tests/ 树」）",
+      "file": "pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py:71",
+      "root_cause": "`TESTS_DIR = Path(__file__).resolve().parents[1]` ⇒ 本文件在 `tests/api/v1/` ⇒ `parents[0]`=本目录 · `parents[1]`=**`tests/api/`** · `parents[2]`=`tests/` ⇒ ⇒ ⇒ 写成了 `parents[1]` ⇒ ⇒ ⇒ 扫描根是 `tests/api/` 而不是全树。⚠️ **今天两边数值都是 3**（24 个文件确实迁完了）⇒ ⇒ ⇒ **数值上看不出问题** ⇒ ⇒ ⇒ 只能靠「扫描根的形状」自检才发现。⇒ ⇒ ⇒ 后果：下一个人在 `tests/services/xxx_test.py` 里用 `client` 且不写 `# client-ok:` 理由 ⇒ ⇒ ⇒ **口径闸扫不到 · 棘轮也不计数** ⇒ ⇒ ⇒ **守卫恒绿** ⇒ ⇒ ⇒ TODO-141 白做。",
+      "fix": "`parents[1]` → `parents[2]`（= `tests/` 根）⇒ ⇒ ⇒ 新增 `test_自检_扫描根是整个tests树`（钉住扫描根含 `conftest.py` + `api/` + `services/`）⇒ ⇒ ⇒ 再写错就红。实测：全树扫描 ⇒ 用 `client` 的文件 **3** 个（`test_client_auto_grant.py` · `test_metrics_endpoint.py` · `test_strict_client_fixture.py`）· 违规 0 ⇒ ⇒ ⇒ 棘轮 `CLIENT_FILE_BASELINE = 3` **不用抬**。",
+      "tags": [
+        "batch-f",
+        "todo-320",
+        "test-guard",
+        "off-by-one",
+        "review-finding-high"
+      ],
+      "related_bugs": [
+        "bug-2373",
+        "bug-2382"
+      ],
+      "fix_commit": "def24ed8",
+      "occurrences": 1,
+      "last_seen": "2026-12-16"
+    },
+    {
+      "id": "bug-2396",
+      "timestamp": "2026-12-16T14:08:00+08:00",
+      "error_message": "配置资产 mock 的 401 错误码是 `HTTP_401`（后端是 `MISSING_BEARER`）⇒ 会话过期在 dev 通道跳不回登录页",
+      "file": "pcs-frontend/src/mocks/configAssets.ts",
+      "root_cause": "mock 照抄了「HTTPException ⇒ code=HTTP_<状态码>」的规律 ⇒ ⇒ ⇒ 但这 4 个端点的 401 **不来自 HTTPException** ⇒ ⇒ ⇒ 来自 `current_actor` 抛的 `PcsError(code=\"MISSING_BEARER\", status=401)` ⇒ ⇒ ⇒ 信封 code 是 **`MISSING_BEARER`**。⚠️ 前端 `src/api/client.ts::SESSION_OVER_CODES` 白名单里**只有** `MISSING_BEARER` 等 ⇒ ⇒ ⇒ `handleSessionOver(401, 'HTTP_401')` 命中「有 code 但不在白名单」分支 ⇒ ⇒ ⇒ **不清会话、不跳 `/login`** ⇒ ⇒ ⇒ 生产（MISSING_BEARER）会跳、dev（HTTP_401）不会 ⇒ ⇒ ⇒ 行为分叉。⚠️ **同一批**的模板 mock 用的就是 `MISSING_BEARER` ⇒ ⇒ ⇒ 两组 mock 对同一个 401 给了两种码（自相矛盾）。",
+      "fix": "401 的 code 改成 **`MISSING_BEARER`**（message 逐字用后端原文 `Authorization: Bearer <token>`）⇒ ⇒ ⇒ 并把「信封四件套」（code/message/detail/trace_id）统一到 PCS 形状 ⇒ ⇒ ⇒ 测试从「钉死错码」改成「钉住 `MISSING_BEARER`」。",
+      "tags": [
+        "batch-f",
+        "todo-312",
+        "msw-mock",
+        "contract-divergence",
+        "review-finding-medium"
+      ],
+      "related_bugs": [
+        "bug-2393"
+      ],
+      "fix_commit": "58ae0849",
+      "occurrences": 1,
+      "last_seen": "2026-12-16"
+    },
+    {
+      "id": "bug-2397",
+      "timestamp": "2026-12-16T14:08:00+08:00",
+      "error_message": "配置资产 mock 的 `approve` 是**单段签**（一次就 APPROVED）而后端 CATEGORY_2 是**双段签**",
+      "file": "pcs-frontend/src/mocks/configAssets.ts",
+      "root_cause": "mock 用一张 `TARGET` 表（照抄 `ConfigStateMachine.TRANSITIONS`）覆盖了四个动作 ⇒ ⇒ ⇒ 但后端 `approve` **不查 TRANSITIONS** ⇒ ⇒ ⇒ 它走 `ConfigStateMachine.record_approval`（插一行 approval ⇒ 重新查该 version 的所有 approval ⇒ 判定状态）⇒ ⇒ ⇒ 且 `DOUBLE_SIGNOFF_CATEGORIES = {CATEGORY_2}` 的资产要**两段都 APPROVED** 才进 APPROVED ⇒ ⇒ ⇒ **第一段签完状态不变**。⇒ ⇒ ⇒ 后果：dev/mock 里点一次「审批」就变「已批准」，生产点完**状态不动**（行状态不变、按钮仍可点）⇒ ⇒ ⇒ 用户以为审批功能坏了。",
+      "fix": "mock 的 `approve` 改走独立的 `approveTarget()`（照抄 `record_approval` 语义）：双段签类别用**计数器**（两次才 APPROVED，第一段**原地不动**）⇒ ⇒ ⇒ 单层类别一次即 APPROVED（后端也不校验当前状态）⇒ ⇒ ⇒ 补测试钉住「CATEGORY_2 一次审批状态不变 · 两次才 APPROVED」。",
+      "tags": [
+        "batch-f",
+        "todo-312",
+        "msw-mock",
+        "double-signoff",
+        "contract-divergence",
+        "review-finding-medium"
+      ],
+      "related_bugs": [
+        "bug-2396"
+      ],
+      "fix_commit": "58ae0849",
+      "occurrences": 1,
+      "last_seen": "2026-12-16"
+    },
+    {
+      "id": "bug-2398",
+      "timestamp": "2026-12-16T14:09:00+08:00",
+      "error_message": "治理页「新建模板」校验失败 ⇒ 控制台 `Uncaught (in promise)`（`validateFields()` 写在 `try` 之外）",
+      "file": "pcs-frontend/src/pages/config/ProjectTemplatePage.tsx:162",
+      "root_cause": "`const values = await form.validateFields();` 写在 `try` **之外** ⇒ ⇒ ⇒ antd 校验失败时这个 promise **reject** ⇒ ⇒ ⇒ reject 逃出 `save()`（调用方是 `onOk={() => void save()}` ⇒ **不接** promise）⇒ ⇒ ⇒ 浏览器控制台出现 `Uncaught (in promise)` ⇒ ⇒ ⇒ 批末闸门「控制台无 error」直接红（2026-12-16 评审 LOW 发现）。",
+      "fix": "把 `validateFields()` **挪进** `try` ⇒ ⇒ ⇒ catch 里用 `isFormValidationError(err)`（antd 校验错误带 `errorFields`）**只吞掉**（字段上已经标红 ⇒ 不用再弹错误）⇒ ⇒ ⇒ 业务错误照旧走 `extractPcsError`。⇒ ⇒ ⇒ 浏览器复验：空名点「确定」⇒ 显示「请填模板名称」· **不发 POST** · 控制台 0 error。",
+      "tags": [
+        "batch-f",
+        "todo-314",
+        "frontend",
+        "unhandled-rejection",
+        "antd",
+        "review-finding-low"
+      ],
+      "related_bugs": [],
+      "fix_commit": "0c8f8905",
+      "occurrences": 1,
+      "last_seen": "2026-12-16"
     }
   ]
 }

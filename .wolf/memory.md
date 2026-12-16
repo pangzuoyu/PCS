@@ -7349,3 +7349,102 @@
 | 11:12 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch5.md | — | ~3335 |
 | 12:30 | 裁决实施批 E 落地并提交（两笔：feat 18664e30 + docs）| pcs-backend/app, alembic/versions/p10_023, tests/api/v1/**, TODOS.md, .wolf/* | 批末闸门五车道全绿 · CRITICAL 0 / HIGH 0 · 台账还开 43 | ~600 |
 | 12:27 | Created docs/superpowers/plans/2026-12-16-ruling-implementation-batch6.md | — | ~4200 |
+| 12:40 | Created pcs-frontend/tests/api/project_templates_api.test.ts | — | ~979 |
+| 12:40 | Created pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx | — | ~2088 |
+| 12:40 | Created pcs-frontend/src/api/projectTemplates.ts | — | ~476 |
+| 12:40 | Edited pcs-frontend/src/types/configAsset.ts | expanded (+15 lines) | ~162 |
+| 12:40 | Created pcs-frontend/src/pages/config/ProjectTemplatePage.tsx | — | ~2709 |
+| 12:40 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | reduced (-7 lines) | ~149 |
+| 12:41 | Edited pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx | added nullish coalescing | ~98 |
+| 12:41 | Created pcs-frontend/src/mocks/projectTemplates.ts | — | ~1291 |
+| 12:41 | Edited pcs-frontend/src/mocks/store.ts | modified resetMockStores() | ~60 |
+| 12:41 | Edited pcs-frontend/src/mocks/store.ts | added 1 import(s) | ~68 |
+| 12:41 | Edited pcs-frontend/src/mocks/handlers.ts | added 1 import(s) | ~64 |
+| 12:41 | Edited pcs-frontend/src/mocks/handlers.ts | 3→8 lines | ~120 |
+| 12:42 | Edited pcs-frontend/src/mocks/projectTemplates.ts | reduced (-14 lines) | ~177 |
+| 12:42 | Edited pcs-frontend/src/mocks/projectTemplates.ts | added optional chaining | ~278 |
+| 12:42 | Edited pcs-frontend/src/mocks/projectTemplates.ts | 2→2 lines | ~44 |
+| 12:42 | Edited pcs-frontend/src/mocks/projectTemplates.ts | 2→2 lines | ~29 |
+| 12:42 | Edited pcs-frontend/tests/mocks/handlers.test.ts | modified for() | ~276 |
+| 12:43 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | expanded (+6 lines) | ~92 |
+| 12:47 | Edited docs/manual/admin-guide.md | 1→2 lines | ~67 |
+| 12:48 | Edited pcs-backend/tests/api/v1/test_config_assets_list.py | modified test_template_asset_exposes_project_template_subtype() | ~518 |
+| 12:48 | Edited pcs-backend/app/schemas/config.py | expanded (+6 lines) | ~111 |
+| 12:49 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | added nullish coalescing | ~112 |
+| 12:49 | Edited pcs-frontend/tests/pages/config/AssetListPage.test.tsx | expanded (+26 lines) | ~248 |
+| 12:51 | Created pcs-frontend/tests/pages/config/AssetListPage.flow.test.tsx | — | ~1320 |
+| 12:51 | Created pcs-frontend/src/api/configAssets.ts | — | ~285 |
+| 12:51 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | expanded (+7 lines) | ~181 |
+| 12:51 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | added error handling | ~642 |
+| 12:51 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | 12→12 lines | ~95 |
+| 12:51 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | expanded (+6 lines) | ~173 |
+| 12:51 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | CSS: marginBottom | ~114 |
+| 12:52 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | modified runFlow() | ~143 |
+| 12:52 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | 7→10 lines | ~150 |
+| 12:52 | Edited docs/manual/admin-guide.md | inline fix | ~39 |
+| 12:53 | Created pcs-backend/scripts/pytest_default.sh | — | ~1219 |
+| 12:53 | Created pcs-backend/scripts/default_lane_skip_baseline.txt | — | ~107 |
+| 12:53 | Created pcs-backend/tests/scripts/test_pytest_default_gate.py | — | ~1336 |
+| 12:53 | Edited pcs-backend/tests/scripts/test_pytest_default_gate.py | read_text() → lane_script_body() | ~115 |
+| 12:53 | Edited pcs-backend/tests/scripts/test_pytest_default_gate.py | added 1 import(s) | ~56 |
+| 12:54 | Edited CLAUDE.md | 7→12 lines | ~183 |
+| 12:57 | Edited pcs-backend/tests/services/test_atmosphere.py | modified test_stream_create_uses_project_bedd_as_gauge_base() | ~38 |
+| 12:57 | Edited pcs-backend/tests/services/test_atmosphere.py | 4→6 lines | ~77 |
+| 12:58 | Edited pcs-backend/tests/services/test_atmosphere.py | 6→6 lines | ~56 |
+| 12:58 | Edited pcs-backend/tests/services/test_atmosphere.py | modified test_stream_create_blocks_when_standard_atmosphere() | ~38 |
+| 12:58 | Edited pcs-backend/tests/services/test_atmosphere.py | 4→6 lines | ~72 |
+| 12:58 | Edited pcs-backend/tests/services/test_atmosphere.py | 6→6 lines | ~56 |
+| 12:58 | Edited pcs-backend/tests/services/cv/test_flashing_correction.py | modified test_cv_api_response_includes_3_optional_fields() | ~170 |
+| 12:58 | Edited pcs-backend/tests/services/test_calc_results_atmosphere_pa.py | modified test_psychro_response_exposes_atmosphere_pa() | ~118 |
+| 12:58 | Edited pcs-backend/tests/services/test_calc_results_atmosphere_pa.py | modified test_cool_tower_response_exposes_atmosphere_pa() | ~114 |
+| 12:58 | Edited pcs-backend/tests/services/test_pressure_unit_hint.py | modified test_api_block_message_contains_unit_hint() | ~151 |
+| 13:00 | Edited pcs-backend/tests/conftest.py | modified make_granted_project() | ~503 |
+| 13:00 | Created pcs-backend/scripts/_tmp_grant_migrate.py | — | ~586 |
+| 13:02 | Edited pcs-backend/tests/test_audit_query.py | modified test_designer_own_project_200() | ~110 |
+| 13:02 | Edited pcs-backend/tests/test_audit_query.py | modified test_designer_other_project_empty() | ~214 |
+| 13:02 | Edited pcs-backend/tests/test_health.py | inline fix | ~25 |
+| 13:02 | Edited pcs-backend/tests/test_health.py | inline fix | ~15 |
+| 13:06 | Edited pcs-backend/tests/services/pipe/test_pipe_chain.py | 5→9 lines | ~102 |
+| 13:14 | Edited pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py | expanded (+17 lines) | ~925 |
+| 13:27 | Edited TODOS.md | added nullish coalescing | ~739 |
+| 13:27 | Edited TODOS.md | added optional chaining | ~354 |
+| 13:27 | Edited TODOS.md | expanded (+7 lines) | ~80 |
+| 13:33 | Edited TODOS.md | added nullish coalescing | ~246 |
+| 13:37 | Created pcs-frontend/src/mocks/configAssets.ts | — | ~1132 |
+| 13:37 | Edited pcs-frontend/src/mocks/domains/config.ts | 2→2 lines | ~40 |
+| 13:37 | Edited pcs-frontend/src/mocks/domains/config.ts | 5→9 lines | ~111 |
+| 13:37 | Edited pcs-frontend/src/mocks/handlers.ts | added 1 import(s) | ~82 |
+| 13:38 | Edited pcs-frontend/src/mocks/handlers.ts | expanded (+9 lines) | ~114 |
+| 13:38 | Edited pcs-frontend/src/mocks/store.ts | added 1 import(s) | ~34 |
+| 13:38 | Edited pcs-frontend/src/mocks/store.ts | 1→4 lines | ~46 |
+| 13:38 | Created pcs-frontend/tests/mocks/configAssetTransitions.test.ts | — | ~1169 |
+| 13:50 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch6.md | — | ~1491 |
+| 13:52 | Edited TODOS.md | 2→4 lines | ~58 |
+| 13:52 | Edited TODOS.md | expanded (+46 lines) | ~461 |
+| 13:53 | Edited TODOS.md | 42 → 44 | ~33 |
+| 14:05 | Edited pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py | inline fix | ~18 |
+| 14:05 | Edited pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py | 1 → 2 | ~14 |
+| 14:06 | Edited pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py | modified test_() | ~255 |
+| 14:06 | Edited pcs-frontend/src/mocks/configAssets.ts | expanded (+10 lines) | ~352 |
+| 14:06 | Edited pcs-frontend/src/mocks/configAssets.ts | expanded (+10 lines) | ~226 |
+| 14:06 | Edited pcs-frontend/src/mocks/configAssets.ts | modified resetConfigAssetMocks() | ~129 |
+| 14:06 | Edited pcs-frontend/src/mocks/configAssets.ts | modified resetConfigAssetMocks() | ~122 |
+| 14:06 | Edited pcs-frontend/src/mocks/configAssets.ts | added nullish coalescing | ~673 |
+| 14:07 | Edited pcs-frontend/src/mocks/projectTemplates.ts | modified errorEnvelope() | ~782 |
+| 14:07 | Edited pcs-frontend/src/pages/config/ProjectTemplatePage.tsx | added 1 condition(s) | ~327 |
+| 14:07 | Edited pcs-frontend/src/pages/config/ProjectTemplatePage.tsx | CSS: err | ~130 |
+| 14:07 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | modified catch() | ~148 |
+| 14:07 | Edited pcs-frontend/tests/mocks/configAssetTransitions.test.ts | expanded (+16 lines) | ~431 |
+| 14:07 | Edited pcs-frontend/tests/mocks/configAssetTransitions.test.ts | expanded (+11 lines) | ~264 |
+| 14:07 | Edited pcs-frontend/tests/mocks/configAssetTransitions.test.ts | inline fix | ~27 |
+| 14:08 | Edited pcs-frontend/src/mocks/configAssets.ts | modified errorEnvelope() | ~33 |
+| 14:08 | Edited pcs-frontend/src/mocks/configAssets.ts | modified approveTarget() | ~38 |
+| 14:09 | Edited pcs-frontend/tests/pages/config/AssetListPage.flow.test.tsx | CSS: code, message | ~352 |
+| 14:09 | Edited pcs-frontend/tests/pages/config/AssetListPage.flow.test.tsx | CSS: actionBody | ~150 |
+| 14:09 | Edited pcs-frontend/tests/pages/config/AssetListPage.flow.test.tsx | CSS: code, message | ~34 |
+| 14:10 | Edited pcs-frontend/tests/pages/config/AssetListPage.flow.test.tsx | 1→2 lines | ~38 |
+| 14:10 | Created pcs-frontend/tests/mocks/projectTemplateTransitions.test.ts | — | ~1038 |
+| 14:10 | Edited pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx | 4→5 lines | ~45 |
+| 14:10 | Edited pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx | 2→4 lines | ~32 |
+| 14:10 | Edited pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx | 3→4 lines | ~24 |
+| 14:10 | Edited pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx | expanded (+21 lines) | ~344 |
