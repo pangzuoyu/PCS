@@ -7516,3 +7516,7 @@
 | 19:56 | Edited TODOS.md | expanded (+11 lines) | ~219 |
 | 19:56 | Edited TODOS.md | expanded (+8 lines) | ~145 |
 | 19:57 | Edited TODOS.md | 2→7 lines | ~70 |
+| 20:24 | Created docs/superpowers/plans/2026-12-16-ruling-implementation-batch9.md | — | ~3630 |
+| 20:25 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch9.md | 1→2 lines | ~97 |
+| 20:25 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch9.md | "query.py::list_actions" → "proxy.py::list_actions" | ~50 |
+| 20:25 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch9.md | inline fix | ~28 |
