@@ -75,13 +75,30 @@ export const seedGovernanceTemplates: Summary[] = [
 /** mock 通道的**内存态**（转移会改它 ⇒ 「点一下状态就变了」在 dev 里也成立）。 */
 let rows: Summary[] = seedGovernanceTemplates.map((r) => ({ ...r }));
 
-/** 动作 → 目标状态（非法组合 ⇒ 409）。 */
+/**
+ * 动作 → 目标状态（非法组合 ⇒ 409）。
+ *
+ * ⚠️ **obsolete 有三个来源态**（DRAFT / APPROVED / PUBLISHED）—— 后端模板转移
+ * 镜像 `ConfigStateMachine.TRANSITIONS` ⇒ ⇒ ⇒ 只留 PUBLISHED 会让 mock
+ * **比真后端更严**⇒ ⇒ ⇒ 「DRAFT→作废」入口一开，dev 409 而生产成功。
+ */
 const TARGET: Record<Action, Partial<Record<string, string>>> = {
   submit: { DRAFT: 'PENDING' },
   approve: { PENDING: 'APPROVED' },
   publish: { APPROVED: 'PUBLISHED' },
-  obsolete: { PUBLISHED: 'OBSOLETE' },
+  obsolete: { DRAFT: 'OBSOLETE', APPROVED: 'OBSOLETE', PUBLISHED: 'OBSOLETE' },
 };
+
+/**
+ * PCS 错误信封（后端全局 handler 渲染成这个：`ErrorResponse`）。
+ *
+ * ⚠️ **字段不许省**（`code` / `message` / `detail` / `trace_id`）——
+ * 后端恒渲染这 4 个 ⇒ ⇒ ⇒ mock 少字段 ⇒ 信封形状**分叉** ⇒ ⇒ ⇒
+ * 前端 `extractPcsError` 靠状态码兜底**看不出来**。
+ */
+function errorEnvelope(code: string, message: string) {
+  return { code, message, detail: null, trace_id: '' };
+}
 
 /** 复位（测试用 · 与 `src/mocks/store.ts::resetMockStores` 同一份纪律）。 */
 export function resetProjectTemplateMocks(): void {
@@ -94,18 +111,24 @@ function transition(
   templateId: string,
   action: Action,
 ): Response {
-  if (!isAuthed(request)) return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
+  if (!isAuthed(request)) {
+    return HttpResponse.json(
+      errorEnvelope('MISSING_BEARER', 'Authorization: Bearer <token>'),
+      { status: 401 },
+    );
+  }
   const row = rows.find((r) => r.template_id === templateId);
   if (!row) {
     return HttpResponse.json(
-      { code: 'TEMPLATE_NOT_FOUND', message: `项目模板 ${templateId} 不存在` },
+      errorEnvelope('TEMPLATE_NOT_FOUND', `项目模板 ${templateId} 不存在`),
       { status: 404 },
     );
   }
   const next = TARGET[action]?.[row.status];
   if (!next) {
+    // ⚠️ 文案照抄后端：`{status} → {ConfigTransition.value}`（**大写**枚举值）
     return HttpResponse.json(
-      { code: 'TEMPLATE_BAD_TRANSITION', message: `${row.status} → ${action} 不允许` },
+      errorEnvelope('TEMPLATE_BAD_TRANSITION', `${row.status} → ${action.toUpperCase()} 不允许`),
       { status: 409 },
     );
   }
@@ -116,16 +139,26 @@ function transition(
 
 export const projectTemplateHandlers = [
   http.get('/api/v1/admin/project-templates', ({ request }) => {
-    if (!isAuthed(request)) return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
+    if (!isAuthed(request)) {
+      return HttpResponse.json(
+        errorEnvelope('MISSING_BEARER', 'Authorization: Bearer <token>'),
+        { status: 401 },
+      );
+    }
     return HttpResponse.json(rows);
   }),
 
   http.post('/api/v1/project-templates', async ({ request }) => {
-    if (!isAuthed(request)) return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
+    if (!isAuthed(request)) {
+      return HttpResponse.json(
+        errorEnvelope('MISSING_BEARER', 'Authorization: Bearer <token>'),
+        { status: 401 },
+      );
+    }
     const body = (await request.json()) as Partial<Summary> & { default_config?: unknown };
     if (!body?.name) {
       return HttpResponse.json(
-        { code: 'VALIDATION_ERROR', message: '模板名必填' },
+        errorEnvelope('VALIDATION_ERROR', '模板名必填'),
         { status: 422 },
       );
     }
