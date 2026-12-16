@@ -29,6 +29,7 @@ import {
   seedOpenChannelResults,
   seedPsychroResults,
 } from './seed/results';
+import { resetProjectTemplateMocks } from './projectTemplates';
 
 type CoolTower = components['schemas']['CoolTowerResultResponse'];
 type Filtration = components['schemas']['FiltrationResultResponse'];
@@ -60,6 +61,9 @@ export const costEstResultStore: CostEst[] = [...seedCostEstResults];
 
 /** 复位所有 mock store（每个测试之后调 ⇒ ⇒ ⇒ 跨用例污染归零）。 */
 export function resetMockStores(): void {
+  // ⚠️ 批 F（TODO-314）：项目模板治理 mock **有状态**（转移会改行）
+  // ⇒ ⇒ ⇒ 不复位 ⇒ 「上一个用例把 DRAFT 提交成 PENDING」会漏进下一个用例。
+  resetProjectTemplateMocks();
   coolTowerResultStore.length = 0;
   coolTowerResultStore.push(...seedCoolTowerResults);
   filtrationResultStore.length = 0;
