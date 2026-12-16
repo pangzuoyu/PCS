@@ -22,6 +22,7 @@ import { signFlowHandlers } from "../../src/mocks/signFlow";
 import { UNIT_SYSTEMS } from "../../src/api/projects";
 import { metaSeed } from "../../src/mocks/seed/meta";
 import { seedProjectTemplates } from "../../src/mocks/seed/pms";
+import { seedGovernanceTemplates } from "../../src/mocks/projectTemplates";
 import { seedPipeLineRows } from "../../src/mocks/seed/pipe-line";
 import { seedStreams } from "../../src/mocks/seed/streams";
 import { seedDeliverables } from "../../src/mocks/seed/deliverables";
@@ -257,6 +258,23 @@ describe("P10-K · 项目模板 seed 形状 ↔ OpenAPI（W-13）", () => {
     for (const t of seedProjectTemplates) {
       expect(t).not.toHaveProperty("default_config_json");
       expect(t.status).toBe("PUBLISHED");
+    }
+  });
+
+  it("GET /admin/project-templates（治理列表）— 形状合契约且**覆盖全 5 态**", () => {
+    // ⚠️ **批 F（TODO-314）**：治理列表的**全部存在意义**就是「看得见非 PUBLISHED」
+    // ⇒ ⇒ ⇒ seed 若退回 PUBLISHED-only ⇒ 治理页在 dev 里**看不出问题**
+    // ⇒ ⇒ ⇒ 用这条钉住「5 态都在」。
+    validateAgainstPath("/api/v1/admin/project-templates", seedGovernanceTemplates);
+    expect(seedGovernanceTemplates.map((t) => t.status).sort()).toEqual([
+      "APPROVED",
+      "DRAFT",
+      "OBSOLETE",
+      "PENDING",
+      "PUBLISHED",
+    ]);
+    for (const t of seedGovernanceTemplates) {
+      expect(t).not.toHaveProperty("default_config_json");
     }
   });
 });

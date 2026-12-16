@@ -1,0 +1,154 @@
+/**
+ * MSW mock —— 项目模板**治理**面（裁决实施批 F · TODO-314）。
+ *
+ * ⚠️ 这一组端点**全在 OpenAPI 契约里** ⇒ ⇒ ⇒ 放**契约组**（参与 drift 校验），
+ * 不是 dev-only：
+ * - `GET  /api/v1/admin/project-templates`（**全 5 态** · 治理页的数据源）
+ * - `POST /api/v1/project-templates`（建模板 ⇒ 后端同时建配置资产）
+ * - `POST /api/v1/project-templates/{template_id}/{submit|approve|publish|obsolete}`
+ *
+ * ⚠️ **状态转移在 mock 里也守规则**（非法转移 ⇒ 409 `TEMPLATE_BAD_TRANSITION`）——
+ * 否则 mock 通道里「什么都能点」⇒ 页面的按钮启用规则在 dev 里**验不到**。
+ */
+import { http, HttpResponse } from 'msw';
+
+import { isAuthed } from './fixtures';
+import type { components } from '../types/api';
+
+type Summary = components['schemas']['ProjectTemplateSummary'];
+type Action = 'submit' | 'approve' | 'publish' | 'obsolete';
+
+/** 5 态各一条（治理页要**看得见全部状态** ⇒ 不能只有 PUBLISHED）。 */
+export const seedGovernanceTemplates: Summary[] = [
+  {
+    template_id: '00000000-0000-0000-0000-00000000d001',
+    name: '乙烯项目模板（治理）',
+    industry: 'CHEMICAL',
+    version: '1.0.0',
+    status: 'DRAFT',
+    default_pipe_class_ids: [],
+    unit_system: 'SI',
+    checklist_item_count: 3,
+  },
+  {
+    template_id: '00000000-0000-0000-0000-00000000d002',
+    name: '炼油项目模板（治理）',
+    industry: 'REFINING',
+    version: '1.0.0',
+    status: 'PENDING',
+    default_pipe_class_ids: [],
+    unit_system: 'SI',
+    checklist_item_count: 2,
+  },
+  {
+    template_id: '00000000-0000-0000-0000-00000000d003',
+    name: '天然气项目模板（治理）',
+    industry: 'GAS',
+    version: '1.0.0',
+    status: 'APPROVED',
+    default_pipe_class_ids: [],
+    unit_system: 'US',
+    checklist_item_count: 4,
+  },
+  {
+    template_id: '00000000-0000-0000-0000-00000000d004',
+    name: '通用项目模板（治理）',
+    industry: 'CHEMICAL',
+    version: '2.0.0',
+    status: 'PUBLISHED',
+    default_pipe_class_ids: [],
+    unit_system: 'SI',
+    checklist_item_count: 5,
+  },
+  {
+    template_id: '00000000-0000-0000-0000-00000000d005',
+    name: '旧版项目模板（治理）',
+    industry: 'CHEMICAL',
+    version: '0.9.0',
+    status: 'OBSOLETE',
+    default_pipe_class_ids: [],
+    unit_system: 'SI',
+    checklist_item_count: 1,
+  },
+];
+
+/** mock 通道的**内存态**（转移会改它 ⇒ 「点一下状态就变了」在 dev 里也成立）。 */
+let rows: Summary[] = seedGovernanceTemplates.map((r) => ({ ...r }));
+
+/** 动作 → 目标状态（非法组合 ⇒ 409）。 */
+const TARGET: Record<Action, Partial<Record<string, string>>> = {
+  submit: { DRAFT: 'PENDING' },
+  approve: { PENDING: 'APPROVED' },
+  publish: { APPROVED: 'PUBLISHED' },
+  obsolete: { PUBLISHED: 'OBSOLETE' },
+};
+
+/** 复位（测试用 · 与 `src/mocks/store.ts::resetMockStores` 同一份纪律）。 */
+export function resetProjectTemplateMocks(): void {
+  rows = seedGovernanceTemplates.map((r) => ({ ...r }));
+}
+
+/** 一次状态转移（4 个动作端点共用 · 与后端状态机同形）。 */
+function transition(
+  request: Request,
+  templateId: string,
+  action: Action,
+): Response {
+  if (!isAuthed(request)) return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
+  const row = rows.find((r) => r.template_id === templateId);
+  if (!row) {
+    return HttpResponse.json(
+      { code: 'TEMPLATE_NOT_FOUND', message: `项目模板 ${templateId} 不存在` },
+      { status: 404 },
+    );
+  }
+  const next = TARGET[action]?.[row.status];
+  if (!next) {
+    return HttpResponse.json(
+      { code: 'TEMPLATE_BAD_TRANSITION', message: `${row.status} → ${action} 不允许` },
+      { status: 409 },
+    );
+  }
+  const updated: Summary = { ...row, status: next };
+  rows = rows.map((r) => (r.template_id === templateId ? updated : r));
+  return HttpResponse.json(updated);
+}
+
+export const projectTemplateHandlers = [
+  http.get('/api/v1/admin/project-templates', ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
+    return HttpResponse.json(rows);
+  }),
+
+  http.post('/api/v1/project-templates', async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
+    const body = (await request.json()) as Partial<Summary> & { default_config?: unknown };
+    if (!body?.name) {
+      return HttpResponse.json(
+        { code: 'VALIDATION_ERROR', message: '模板名必填' },
+        { status: 422 },
+      );
+    }
+    const created: Summary = {
+      template_id: '00000000-0000-0000-0000-00000000d999',
+      name: body.name,
+      industry: body.industry ?? null,
+      version: body.version ?? '1.0.0',
+      status: 'DRAFT',
+      default_pipe_class_ids: [],
+      unit_system: body.unit_system ?? null,
+      checklist_item_count: 0,
+    };
+    rows = [...rows, created];
+    return HttpResponse.json(created, { status: 201 });
+  }),
+
+  http.post('/api/v1/project-templates/:template_id/submit', ({ request, params }) =>
+    transition(request, params.template_id as string, 'submit')),
+  http.post('/api/v1/project-templates/:template_id/approve', ({ request, params }) =>
+    transition(request, params.template_id as string, 'approve')),
+  http.post('/api/v1/project-templates/:template_id/publish', ({ request, params }) =>
+    transition(request, params.template_id as string, 'publish')),
+  http.post('/api/v1/project-templates/:template_id/obsolete', ({ request, params }) =>
+    transition(request, params.template_id as string, 'obsolete')),
+];

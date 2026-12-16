@@ -37,6 +37,7 @@ import {
   CONFIG_CATEGORY_LABEL,
   CONFIG_CATEGORY_ORDER,
   CONFIG_STATUS_LABEL,
+  CONFIG_STATUS_TAG_COLOR,
   type ConfigAsset,
   type ConfigCategory,
 } from '../../types/configAsset';
@@ -50,14 +51,6 @@ interface Props {
   onApprove?: (asset: ConfigAsset) => void;
   onVersion?: (asset: ConfigAsset) => void;
 }
-
-const STATUS_TAG_COLOR: Record<ConfigAsset['status'], string> = {
-  DRAFT: 'default',
-  APPROVED: 'cyan',
-  PENDING: 'blue',
-  PUBLISHED: 'green',
-  OBSOLETE: 'default',
-};
 
 type CategoryFilter = 'ALL' | ConfigCategory;
 
@@ -99,7 +92,7 @@ export function AssetListPage({ assets, onEdit, onApprove, onVersion }: Props): 
       key: 'status',
       width: 100,
       render: (s: ConfigAsset['status']) => (
-        <Tag color={STATUS_TAG_COLOR[s]} data-testid="asset-status" data-status={s}>
+        <Tag color={CONFIG_STATUS_TAG_COLOR[s]} data-testid="asset-status" data-status={s}>
           {CONFIG_STATUS_LABEL[s]}
         </Tag>
       ),
@@ -244,7 +237,7 @@ export function AssetListPage({ assets, onEdit, onApprove, onVersion }: Props): 
             </Descriptions.Item>
             <Descriptions.Item label="当前版本">{detailAsset.current_version}</Descriptions.Item>
             <Descriptions.Item label="状态">
-              <Tag color={STATUS_TAG_COLOR[detailAsset.status]}>
+              <Tag color={CONFIG_STATUS_TAG_COLOR[detailAsset.status]}>
                 {CONFIG_STATUS_LABEL[detailAsset.status]}
               </Tag>
             </Descriptions.Item>

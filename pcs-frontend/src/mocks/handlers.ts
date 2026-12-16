@@ -38,6 +38,7 @@
 import { MOCK_TOKEN } from "./seed/meta";
 import { signatureMatrixHandlers } from "./signatureMatrices";
 import { changeNoticeHandlers } from "./changeNotices";
+import { projectTemplateHandlers } from "./projectTemplates";
 
 import { authHandlers } from "./domains/auth";
 import { streamHandlers } from "./domains/streams";
@@ -78,8 +79,13 @@ export const devOnlyMockHandlers = [
 ];
 
 /** 后端 OpenAPI 契约端点（meta 5 端点）。test 端 OpenAPI drift 校验只针对这一组，
- * devOnlyMockHandlers 通过拼接传入 setupWorker。 */
-export const handlers = contractGroupHandlers;
+ * devOnlyMockHandlers 通过拼接传入 setupWorker。
+ *
+ * ⚠️ **项目模板治理面（批 F · TODO-314）在这组里** —— 它的 6 个端点
+ * **全在 OpenAPI 里** ⇒ ⇒ ⇒ 参与 drift 校验（不是 dev-only）。
+ * ⚠️ 放这里（而不是只加到 `contractHandlers`）是因为 **`browser.ts` 只展开
+ * `handlers`** ⇒ ⇒ ⇒ 不进 `handlers` ⇒ ⇒ ⇒ dev 浏览器里必然 404（bug-2068）。 */
+export const handlers = [...contractGroupHandlers, ...projectTemplateHandlers];
 
 /** 契约端点（参与 OpenAPI drift 校验）：meta 5 端点 + 签署矩阵 + 变更单。 */
 export const contractHandlers = [...handlers, ...signatureMatrixHandlers, ...changeNoticeHandlers];

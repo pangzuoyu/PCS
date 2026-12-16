@@ -81,6 +81,21 @@ export const CONFIG_STATUS_LABEL: Record<ConfigAssetStatus, string> = {
 };
 
 /**
+ * 状态**色板**（antd `Tag` 的 `color`）—— 5 态一份，**与词表同处**。
+ *
+ * ⚠️ 此前它住在 `AssetListPage.tsx` 的**模块私有**常量里 ⇒ 项目模板治理页
+ * （裁决实施批 F）要同样的色板时**没法复用** ⇒ 只能再抄一份 ⇒ 两份会长歪。
+ * ⇒ ⇒ ⇒ 提到这里（与 `CONFIG_STATUS_LABEL` 并排 ⇒ 词表与色板同源）。
+ */
+export const CONFIG_STATUS_TAG_COLOR: Record<ConfigAssetStatus, string> = {
+  DRAFT: 'default',
+  APPROVED: 'cyan',
+  PENDING: 'blue',
+  PUBLISHED: 'green',
+  OBSOLETE: 'default',
+};
+
+/**
  * CONFIG 资产 —— **就是契约的 `AssetResponse`**，不再手写。
  *
  * ⚠️ 手写副本里的 `updated_by` / `hash` / `tags` 三个字段
