@@ -62,7 +62,7 @@ class ProjectTemplateService:
     def validate_config(raw: dict) -> ProjectTemplateConfig:
         """Pydantic v2 验证 default_config_json；失败抛 PcsError(TEMPLATE_CONFIG_INVALID)。"""
         try:
-            return ProjectTemplateConfig.model_validate(raw)
+            cfg = ProjectTemplateConfig.model_validate(raw)
         except Exception as e:
             raise PcsError(
                 f"ProjectTemplate.default_config_json 验证失败：{e}",
@@ -70,6 +70,25 @@ class ProjectTemplateService:
                 status=422,
                 details={"validation_error": str(e), "raw_keys": list(raw.keys())},
             ) from e
+        # ⚠️ **「附件可选」尚未实现**（TODO-315 · 裁决：**显式拒绝 False**）
+        # ⇒ ⇒ ⇒ `attachment_required=false` ⇒ **422 TEMPLATE_CONFIG_INVALID**
+        # ⇒ ⇒ ⇒ 而**不是**把它当合法值存下去 ⇒ ⇒ ⇒ 那个开关**不再是说谎的**。
+        # ⚠️ **为什么在 service 层而不是 pydantic validator** —— pydantic 的
+        #   `ValidationError` 会被框架翻成 `VALIDATION_ERROR` ⇒ ⇒ ⇒ **域码丢失**
+        #   ⇒ ⇒ ⇒ 前端分不出「配置非法」与「字段缺失」⇒ ⇒ ⇒ 这里手抛域码。
+        # ⚠️ **存量数据**：老模板里可能已经写了 `false` ⇒ ⇒ ⇒ 由迁移
+        #   `p10_024` 归一为 `true`（**不改 ORM 列** ⇒ ⇒ ⇒ 契约零变化）。
+        if cfg.customer_approval is not None and not cfg.customer_approval.attachment_required:
+            raise PcsError(
+                "customer_approval.attachment_required=false 尚未实现（附件可选）",
+                code="TEMPLATE_CONFIG_INVALID",
+                status=422,
+                details={
+                    "field": "customer_approval.attachment_required",
+                    "raw_keys": list(raw.keys()),
+                },
+            )
+        return cfg
 
     @classmethod
     async def load(cls, db: AsyncSession, template_id: UUID) -> ProjectTemplate:

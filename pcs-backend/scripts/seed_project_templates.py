@@ -120,7 +120,11 @@ TPL_B_CONFIG: dict = {
         "separator": "-",
         "revision_separate": True,
     },
-    "customer_approval": {"proxy_allowed": True, "attachment_required": False},
+    # ⚠️ **`attachment_required` 只能是 `True`**（TODO-315 · 裁决：**显式拒绝
+    #   False**）⇒ ⇒ ⇒ `false` 会被 `ProjectTemplateService.validate_config`
+    #   拒成 **422 TEMPLATE_CONFIG_INVALID** ⇒ ⇒ ⇒ 「附件可选」尚未实现
+    #   ⇒ ⇒ ⇒ 这里**不再**写 `false`。
+    "customer_approval": {"proxy_allowed": True, "attachment_required": True},
     "version_sequence": {
         "skip_alpha_versions": True,
         # ⚠️ 同模板 A：`allowed_purposes` **不填**（旧词表已废 · 见上）
