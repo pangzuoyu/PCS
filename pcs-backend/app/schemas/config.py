@@ -73,6 +73,12 @@ class AssetResponse(BaseModel):
         ),
     )
     current_version: str | None = Field(None, description="当前版本号")
+    # ⚠️ **子类**（TODO-317 · 裁决实施批 F）：模板资产（`CATEGORY_1` +
+    # `PROJECT_TEMPLATE`）此前在响应里与普通资产**逐字同形** ⇒ ⇒ ⇒ 前端分不出
+    # 「这一行是项目模板」⇒ ⇒ ⇒ 只能靠名字猜。键**恒在**（无子类 ⇒ `null`）。
+    asset_subtype: str | None = Field(
+        None, description="资产子类（PROJECT_TEMPLATE 等；null = 未细分）"
+    )
 
     model_config = {"from_attributes": True}
 

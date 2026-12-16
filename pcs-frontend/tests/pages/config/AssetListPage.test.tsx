@@ -136,6 +136,32 @@ describe('AssetListPage — 表格列', () => {
     }
     expect(allText).not.toContain('审批中'); // 旧的编造值不再出现
   });
+
+  // ⚠️ TODO-317（裁决实施批 F）：模板资产（`PROJECT_TEMPLATE`）此前与普通资产
+  // **逐字同形** ⇒ 用户分不出「这一行是项目模板」⇒ ⇒ ⇒ 子类必须显出来。
+  it('子类列：模板资产显 PROJECT_TEMPLATE · 普通资产显「—」', () => {
+    const withSubtype: ConfigAsset[] = [
+      {
+        asset_id: 'a-tpl',
+        name: '乙烯项目模板',
+        category: 'CATEGORY_1',
+        current_version: 'v1.0.0',
+        status: 'DRAFT',
+        asset_subtype: 'PROJECT_TEMPLATE',
+      },
+      {
+        asset_id: 'a-plain',
+        name: '普通系数表',
+        category: 'CATEGORY_3',
+        current_version: 'v1.0',
+        status: 'DRAFT',
+        asset_subtype: null,
+      },
+    ];
+    render(<AssetListPage assets={withSubtype} />);
+    const subtypes = screen.getAllByTestId('asset-subtype').map((el) => el.textContent);
+    expect(subtypes).toEqual(['PROJECT_TEMPLATE', '—']);
+  });
 });
 
 describe('AssetListPage — 操作按钮', () => {
