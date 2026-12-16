@@ -144,15 +144,12 @@ class ProjectTemplateService:
 
     @classmethod
     async def list_published(cls, db: AsyncSession) -> list[ProjectTemplateSummary]:
-        """**已发布**模板列表（`status='PUBLISHED'`）+ 批量取默认等级（**无 N+1**）。
+        """**已发布**模板列表（`status='PUBLISHED'`）—— **向导选模板**的数据源。
 
-        ⚠️ **为什么批量**：`get_default_pipe_class_ids`（`:52-61`）**每模板一次
-        查询** ⇒ ⇒ ⇒ N 个模板 = N+1 次查询 ⇒ ⇒ ⇒ ⇒ 改成**一次**查全部
-        ⇒ ⇒ ⇒ 在 Python 里按 template_id 分组 ⇒ ⇒ ⇒ 查询数恒为 2。
-
-        ⚠️ **为什么只列 PUBLISHED**：模板**没有发布端点**（本批只有 seed 写
-        PUBLISHED · 运营流程另开 · TODO-206）⇒ ⇒ ⇒ ⇒ 列 DRAFT/OBSOLETE
-        ⇒ ⇒ ⇒ 会让用户选到**没人审核过**的模板。
+        ⚠️ **为什么只列 PUBLISHED**：这个端点是**向导**的第 3 步
+        ⇒ ⇒ ⇒ 列 DRAFT/OBSOLETE ⇒ ⇒ ⇒ 会让用户选到**没人审核过**的模板
+        ⇒ ⇒ ⇒ ⇒ 这是**有意的口径** ⇒ ⇒ ⇒ 治理页要别的口径 ⇒ ⇒ ⇒
+        那是**另一个方法**（`list_all`）⇒ ⇒ ⇒ **本方法的口径不许被改**。
         """
         rows = (
             await db.execute(
@@ -161,6 +158,35 @@ class ProjectTemplateService:
                 .order_by(ProjectTemplate.name)
             )
         ).scalars().all()
+        return await cls._summaries(db, rows)
+
+    @classmethod
+    async def list_all(cls, db: AsyncSession) -> list[ProjectTemplateSummary]:
+        """**全部状态**的模板列表 —— **治理页**的数据源（裁决实施批 F · Task 0）。
+
+        ⚠️ **为什么与 `list_published` 并列而不是改它** —— 向导侧那个列表
+        **故意**只列 PUBLISHED（见上）⇒ ⇒ ⇒ 治理页要看到 DRAFT / PENDING /
+        OBSOLETE（不然运营**看不到自己建的模板**）⇒ ⇒ ⇒ **另一个方法**
+        ⇒ ⇒ ⇒ 既有消费者（向导选模板）的语义**零变化**。
+
+        ⚠️ **排序**与 `list_published` 一致（按名字）⇒ ⇒ ⇒ 两个列表的
+        顺序口径一致 ⇒ ⇒ ⇒ 前端不用为两个列表各写一套排序。
+        """
+        rows = (
+            await db.execute(select(ProjectTemplate).order_by(ProjectTemplate.name))
+        ).scalars().all()
+        return await cls._summaries(db, rows)
+
+    @classmethod
+    async def _summaries(
+        cls, db: AsyncSession, rows: list[ProjectTemplate]
+    ) -> list[ProjectTemplateSummary]:
+        """模板行 → 摘要（**批量**取默认等级 ⇒ **无 N+1**）。
+
+        ⚠️ **为什么批量**：`get_default_pipe_class_ids`（`:52-61`）**每模板一次
+        查询** ⇒ ⇒ ⇒ N 个模板 = N+1 次查询 ⇒ ⇒ ⇒ ⇒ 改成**一次**查全部
+        ⇒ ⇒ ⇒ 在 Python 里按 template_id 分组 ⇒ ⇒ ⇒ 查询数恒为 2。
+        """
         if not rows:
             return []
         ids = [r.template_id for r in rows]
