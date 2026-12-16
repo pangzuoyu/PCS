@@ -72,8 +72,8 @@ export const useAuth = create<AuthState>((set) => ({
  * ## 为什么这**不违反**「token 只存内存」
  *
  * - 存的是**用户名**（`alice`）⇒ ⇒ ⇒ **不是凭据** ⇒ ⇒ ⇒ XSS 读不到任何可用的东西；
- * - 存的是 **mock** 会话 ⇒ ⇒ ⇒ mock 的 token 是**写死的常量**
- *   （`src/mocks/seed/meta.ts::MOCK_TOKEN = "mock-jwt-token"`）⇒ ⇒ ⇒ 泄露了也没用；
+ * - 存的是 **mock** 会话 ⇒ ⇒ ⇒ mock 的 token **不是凭据**（`mock-jwt-token:<用户名>`
+ *   · 前缀写死 · 只编码用户名 ⇒ ⇒ ⇒ `TODO-325` 靠它认 actor ⇒ ⇒ ⇒ 泄露了也没用）；
  * - **生产路径完全不受影响** ⇒ ⇒ ⇒ 真实登录（LDAP）**不写**这个标记
  *   ⇒ ⇒ ⇒ 真 token 仍然只存内存。
  *

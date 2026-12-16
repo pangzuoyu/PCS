@@ -39,6 +39,10 @@ import {
 const server = setupServer(...handlers, ...devOnlyMockHandlers);
 
 const AUTH = { Authorization: 'Bearer test-token' };
+// ⚠️ **治理端点是 SYSTEM_ADMIN 专属**（后端 `app/api/v1/project_templates.py`）
+// ⇒ ⇒ ⇒ mock 从 token 认 actor（`TODO-325`）⇒ ⇒ ⇒ 这里得用**管理员** token
+// ⇒ ⇒ ⇒ 否则治理面拿到的是 403 而不是状态机答案。
+const ADMIN_AUTH = { Authorization: 'Bearer mock-jwt-token:dan' };
 
 /** 配置资产：每个状态一条（mock 种子覆盖 5 态）。 */
 const ASSET_BY_STATUS: Record<string, string> = {
@@ -68,7 +72,7 @@ function assetFlow(assetId: string, action: string): Promise<Response> {
 function templateFlow(templateId: string, action: string): Promise<Response> {
   return fetch(`/api/v1/project-templates/${templateId}/${action}`, {
     method: 'POST',
-    headers: AUTH,
+    headers: ADMIN_AUTH,
   });
 }
 

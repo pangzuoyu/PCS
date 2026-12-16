@@ -12,7 +12,7 @@
  */
 import { http, HttpResponse } from 'msw';
 
-import { isAuthed } from './fixtures';
+import { requireMockRole, errorEnvelope } from './auth';
 import {
   CONFIG_ERROR_CODES,
   CONFIG_TRANSITIONS,
@@ -117,14 +117,20 @@ const TARGET: Record<Action, Partial<Record<string, string>>> = (() => {
  * 后端恒渲染这 4 个 ⇒ ⇒ ⇒ mock 少字段 ⇒ 信封形状**分叉** ⇒ ⇒ ⇒
  * 前端 `extractPcsError` 靠状态码兜底**看不出来**。
  */
-function errorEnvelope(code: string, message: string) {
-  return { code, message, detail: null, trace_id: '' };
-}
 
 /** 复位（测试用 · 与 `src/mocks/store.ts::resetMockStores` 同一份纪律）。 */
 export function resetProjectTemplateMocks(): void {
   rows = seedGovernanceTemplates.map((r) => ({ ...r }));
 }
+
+/**
+ * 治理面端点的**允许角色**（照后端 `app/api/v1/project_templates.py`
+ * ⇒ ⇒ ⇒ **5 个端点全是 `SYSTEM_ADMIN`** ⇒ ⇒ ⇒ mock 与后端同口径）。
+ *
+ * ⚠️ **这是「mock 认角色」的核心**（`TODO-325`）⇒ ⇒ ⇒ 治的是
+ * 「替身比被测物更宽容」⇒ ⇒ ⇒ dev 里 DESIGNER 也看得见整张治理表。
+ */
+const ADMIN_ONLY = ['SYSTEM_ADMIN'] as const;
 
 /** 一次状态转移（4 个动作端点共用 · 与后端状态机同形）。 */
 function transition(
@@ -132,12 +138,8 @@ function transition(
   templateId: string,
   action: Action,
 ): Response {
-  if (!isAuthed(request)) {
-    return HttpResponse.json(
-      errorEnvelope(CONFIG_ERROR_CODES.unauthorized, 'Authorization: Bearer <token>'),
-      { status: 401 },
-    );
-  }
+  const denied = requireMockRole(request, ADMIN_ONLY);
+  if (denied) return denied;
   const row = rows.find((r) => r.template_id === templateId);
   if (!row) {
     return HttpResponse.json(
@@ -160,22 +162,14 @@ function transition(
 
 export const projectTemplateHandlers = [
   http.get('/api/v1/admin/project-templates', ({ request }) => {
-    if (!isAuthed(request)) {
-      return HttpResponse.json(
-        errorEnvelope(CONFIG_ERROR_CODES.unauthorized, 'Authorization: Bearer <token>'),
-        { status: 401 },
-      );
-    }
+    const denied = requireMockRole(request, ADMIN_ONLY);
+    if (denied) return denied;
     return HttpResponse.json(rows);
   }),
 
   http.post('/api/v1/project-templates', async ({ request }) => {
-    if (!isAuthed(request)) {
-      return HttpResponse.json(
-        errorEnvelope(CONFIG_ERROR_CODES.unauthorized, 'Authorization: Bearer <token>'),
-        { status: 401 },
-      );
-    }
+    const denied = requireMockRole(request, ADMIN_ONLY);
+    if (denied) return denied;
     const body = (await request.json()) as Partial<Summary> & { default_config?: unknown };
     if (!body?.name) {
       return HttpResponse.json(
