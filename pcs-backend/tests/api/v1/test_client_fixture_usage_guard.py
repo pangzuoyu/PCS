@@ -60,7 +60,20 @@ API_V1_DIR = Path(__file__).resolve().parent
 #: `test_stream_payload_named_models` · `test_streams_properties_endpoints` ·
 #: `test_streams_update_status_restriction` ·
 #: `test_streams_delete_reference_blocking`）⇒ ⇒ ⇒ 111 − 9 = **102**。
-CLIENT_FILE_BASELINE = 102
+#:
+#: ⚠️ **2026-12-15（裁决实施批 E · TODO-141 收口）= 3** ⇒ ⇒ ⇒
+#: `tests/api/v1/**` 里**仍在**用 `client` 的只剩 **3 个文件** ⇒ ⇒ ⇒ 且
+#: **每一个都是「`client` 本身是被测对象」** ⇒ ⇒ ⇒ 不是「顺手用了」：
+#:
+#: | 文件 | 为什么它**必须**留在 `client` |
+#: |---|---|
+#: | `test_client_auto_grant.py` | **规格测试**：断的**就是**「默认 client 会自动补授权」⇒ ⇒ ⇒ 迁到 `strict_client` ⇒ ⇒ ⇒ 它断的东西就没了 |
+#: | `test_strict_client_fixture.py` | 同上（钉「两个入口行为相反」）⇒ ⇒ ⇒ 有一条**故意**断「宽松 client」 |
+#: | `test_metrics_endpoint.py` | 本文件**自带** `client` fixture（不依赖 conftest 的自动补授权）⇒ ⇒ ⇒ 与项目授权无关 |
+#:
+#: ⇒ ⇒ ⇒ 其余文件**全部**已迁到 `strict_client` ⇒ ⇒ ⇒ 授权**逐条显式声明**
+#: ⇒ ⇒ ⇒ 「端点缺项目守卫 ⇒ 用例当场红」这个能力**重新可用**。
+CLIENT_FILE_BASELINE = 3
 
 #: 理由的**长度下限** ⇒ ⇒ ⇒ 「`# client-ok:`」这种空话不算理由。
 MIN_REASON_LEN = 12

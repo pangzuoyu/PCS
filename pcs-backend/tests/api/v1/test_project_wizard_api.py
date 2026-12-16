@@ -30,7 +30,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.enums import ProjectTemplateStatus
+from app.core.enums import ConfigStatus
 from app.core.security import create_access_token
 from app.models.config_domain import ProjectTemplate
 from app.models.deliverable import (
@@ -118,7 +118,7 @@ async def _make_template(
     db: AsyncSession,
     *,
     name: str,
-    status: str = ProjectTemplateStatus.PUBLISHED.value,
+    status: str = ConfigStatus.PUBLISHED.value,
     with_record: bool = False,
     with_matrix: bool = False,
     checklist: dict | None = None,

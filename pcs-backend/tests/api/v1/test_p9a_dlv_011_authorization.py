@@ -125,9 +125,10 @@ async def _make_matrix(db: AsyncSession) -> SignatureMatrix:
 # ---------------------------------------------------------------------------
 
 
-async def test_initiate_change_requires_project_access(db, db_engine):
+async def test_initiate_change_requires_project_access(grant_project, db, db_engine):
     """越权发起变更 ⇒ 404，**且记录状态没变**。"""
     project = await _make_project(db)
+
     rec = await _make_record(db, project=project)
     # ⚠️ **必须先提交**：in-memory SQLite 的 StaticPool 让 `db` 与 guard client
     # **共用同一条连接** ⇒ guard client 退出时的 rollback 会把 `db` 这边
@@ -145,9 +146,10 @@ async def test_initiate_change_requires_project_access(db, db_engine):
     assert rec.sign_status == RecordSignStatus9.CHECKED, "越权请求不该改状态"
 
 
-async def test_apply_change_requires_project_access(db, db_engine):
+async def test_apply_change_requires_project_access(grant_project, db, db_engine):
     """越权提交变更完成 ⇒ 404。"""
     project = await _make_project(db)
+
     rec = await _make_record(db, project=project)
     await db.commit()
     async with _guard_client(db_engine) as ac:
@@ -161,11 +163,12 @@ async def test_apply_change_requires_project_access(db, db_engine):
     assert rec.sign_status == RecordSignStatus9.CHECKED, "越权请求不该改状态"
 
 
-async def test_change_notice_requires_project_access(db, db_engine):
+async def test_change_notice_requires_project_access(grant_project, db, db_engine):
     """越权建变更单 ⇒ 404，**且没建出交付物**。"""
     from app.models.deliverable import Deliverable
 
     project = await _make_project(db)
+
     rec = await _make_record(db, project=project)
     await db.commit()
     async with _guard_client(db_engine) as ac:
@@ -192,9 +195,10 @@ async def test_change_notice_requires_project_access(db, db_engine):
 # ---------------------------------------------------------------------------
 
 
-async def test_bind_matrix_requires_project_access(db, db_engine):
+async def test_bind_matrix_requires_project_access(grant_project, db, db_engine):
     """越权给项目绑矩阵 ⇒ 404，**且没建出绑定行**。"""
     project = await _make_project(db)
+
     matrix = await _make_matrix(db)
     await db.commit()
     async with _guard_client(db_engine) as ac:
@@ -214,9 +218,10 @@ async def test_bind_matrix_requires_project_access(db, db_engine):
     assert rows == [], "越权请求不该建出绑定行"
 
 
-async def test_unbind_matrix_requires_project_access(db, db_engine):
+async def test_unbind_matrix_requires_project_access(grant_project, db, db_engine):
     """越权解绑项目矩阵 ⇒ 404，**且绑定还在**。"""
     project = await _make_project(db)
+
     matrix = await _make_matrix(db)
     db.add(
         ProjectSignatureMatrixBinding(

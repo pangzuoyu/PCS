@@ -11,12 +11,6 @@ spec §5.5：sim_imports 9 维度查询覆盖（通过 query params + 5 GET 端�
 - GET /imports/{import_id}/preview-streams（status==PREVIEW 才可读）
 - GET /imports/expired（批量列已过期）
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -107,15 +101,24 @@ def _mk(
 
 @pytest.mark.asyncio
 async def test_list_imports_paginated(
-    client, designer_headers, db, make_project
+    grant_actor_project, strict_client, designer_headers, db, make_project
 ):
     """默认 list：返回当前 project 全部 imports。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("sim27-test", proj.project_id)
+
     for _ in range(3):
         db.add(_mk(db, proj.project_id, proj.workspace_id))
     await db.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports",
         headers=designer_headers,
     )
@@ -127,16 +130,25 @@ async def test_list_imports_paginated(
 
 @pytest.mark.asyncio
 async def test_list_imports_filter_by_status(
-    client, designer_headers, db, make_project
+    grant_actor_project, strict_client, designer_headers, db, make_project
 ):
     """status=COMMITTED 仅返回已提交的。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("sim27-test", proj.project_id)
+
     db.add(_mk(db, proj.project_id, proj.workspace_id, status=SimImportStatus.PREVIEW))
     db.add(_mk(db, proj.project_id, proj.workspace_id, status=SimImportStatus.COMMITTED))
     db.add(_mk(db, proj.project_id, proj.workspace_id, status=SimImportStatus.EXPIRED))
     await db.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports",
         params={"status": "COMMITTED"},
         headers=designer_headers,
@@ -149,15 +161,24 @@ async def test_list_imports_filter_by_status(
 
 @pytest.mark.asyncio
 async def test_list_imports_filter_by_import_type(
-    client, designer_headers, db, make_project
+    grant_actor_project, strict_client, designer_headers, db, make_project
 ):
     """import_type=EXCEL 仅返回 Excel 来源。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("sim27-test", proj.project_id)
+
     db.add(_mk(db, proj.project_id, proj.workspace_id, type_=SimImportType.PROII))
     db.add(_mk(db, proj.project_id, proj.workspace_id, type_=SimImportType.EXCEL))
     await db.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports",
         params={"import_type": "EXCEL"},
         headers=designer_headers,
@@ -169,15 +190,24 @@ async def test_list_imports_filter_by_import_type(
 
 @pytest.mark.asyncio
 async def test_list_imports_filter_by_convergence(
-    client, designer_headers, db, make_project
+    grant_actor_project, strict_client, designer_headers, db, make_project
 ):
     """convergence_status 精确匹配。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("sim27-test", proj.project_id)
+
     db.add(_mk(db, proj.project_id, proj.workspace_id, convergence="CONVERGED"))
     db.add(_mk(db, proj.project_id, proj.workspace_id, convergence="NOT_CONVERGED"))
     await db.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports",
         params={"convergence_status": "CONVERGED"},
         headers=designer_headers,
@@ -188,10 +218,19 @@ async def test_list_imports_filter_by_convergence(
 
 @pytest.mark.asyncio
 async def test_list_imports_filter_combined(
-    client, designer_headers, db, make_project
+    grant_actor_project, strict_client, designer_headers, db, make_project
 ):
     """多条件组合：status + import_type + convergence。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("sim27-test", proj.project_id)
+
     # 匹配：PROII + COMMITTED + CONVERGED
     db.add(
         _mk(
@@ -216,7 +255,7 @@ async def test_list_imports_filter_combined(
     )
     await db.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports",
         params={
             "status": "COMMITTED",
@@ -231,15 +270,24 @@ async def test_list_imports_filter_combined(
 
 @pytest.mark.asyncio
 async def test_list_imports_pagination(
-    client, designer_headers, db, make_project
+    grant_actor_project, strict_client, designer_headers, db, make_project
 ):
     """分页：limit + offset。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("sim27-test", proj.project_id)
+
     for _ in range(5):
         db.add(_mk(db, proj.project_id, proj.workspace_id))
     await db.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports",
         params={"limit": 2, "offset": 0},
         headers=designer_headers,
@@ -256,16 +304,25 @@ async def test_list_imports_pagination(
 
 @pytest.mark.asyncio
 async def test_get_import_by_id(
-    client, designer_headers, db, make_project
+    grant_actor_project, strict_client, designer_headers, db, make_project
 ):
     """单条 fetch。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("sim27-test", proj.project_id)
+
     imp = _mk(db, proj.project_id, proj.workspace_id, source="test.inp")
     db.add(imp)
     await db.commit()
     await db.refresh(imp)
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/imports/{imp.import_id}",
         headers=designer_headers,
     )
@@ -276,9 +333,9 @@ async def test_get_import_by_id(
 
 
 @pytest.mark.asyncio
-async def test_get_import_by_id_not_found(client, designer_headers):
+async def test_get_import_by_id_not_found(strict_client, designer_headers):
     """不存在 → 404。"""
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/imports/{uuid.uuid4()}",
         headers=designer_headers,
     )
@@ -292,10 +349,19 @@ async def test_get_import_by_id_not_found(client, designer_headers):
 
 @pytest.mark.asyncio
 async def test_get_preview_streams_blocked_when_committed(
-    client, designer_headers, db, make_project
+    grant_actor_project, strict_client, designer_headers, db, make_project
 ):
     """preview-streams 仅 PREVIEW 状态可读；COMMITTED → 410。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("sim27-test", proj.project_id)
+
     imp = _mk(
         db,
         proj.project_id,
@@ -307,7 +373,7 @@ async def test_get_preview_streams_blocked_when_committed(
     await db.commit()
     await db.refresh(imp)
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/imports/{imp.import_id}/preview-streams",
         headers=designer_headers,
     )
@@ -316,10 +382,19 @@ async def test_get_preview_streams_blocked_when_committed(
 
 @pytest.mark.asyncio
 async def test_get_preview_streams_ok_when_preview(
-    client, designer_headers, db, make_project
+    grant_actor_project, strict_client, designer_headers, db, make_project
 ):
     """PREVIEW 状态可读。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("sim27-test", proj.project_id)
+
     imp = _mk(
         db,
         proj.project_id,
@@ -331,7 +406,7 @@ async def test_get_preview_streams_ok_when_preview(
     await db.commit()
     await db.refresh(imp)
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/imports/{imp.import_id}/preview-streams",
         headers=designer_headers,
     )
@@ -342,7 +417,7 @@ async def test_get_preview_streams_ok_when_preview(
 
 @pytest.mark.asyncio
 async def test_get_preview_streams_ok_when_preview_stored_as_a_list(
-    client, designer_headers, db, make_project
+    grant_actor_project, strict_client, designer_headers, db, make_project
 ):
     """⚠️ **PRO/II 导入把 preview 存成 `list`**（SIM/Excel 导入存 dict）
     ⇒ 端点声明 `-> dict` ⇒ 直接返回 list ⇒ FastAPI 校验失败 ⇒ **500**
@@ -352,6 +427,15 @@ async def test_get_preview_streams_ok_when_preview_stored_as_a_list(
     ⇒ ⇒ 这条把「list 形状」也钉住（P10-B 的 E2E-002 撞出来的）。
     """
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("sim27-test", proj.project_id)
+
     imp = _mk(
         db,
         proj.project_id,
@@ -363,7 +447,7 @@ async def test_get_preview_streams_ok_when_preview_stored_as_a_list(
     await db.commit()
     await db.refresh(imp)
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/imports/{imp.import_id}/preview-streams",
         headers=designer_headers,
     )
@@ -379,10 +463,19 @@ async def test_get_preview_streams_ok_when_preview_stored_as_a_list(
 
 @pytest.mark.asyncio
 async def test_list_warnings_for_import(
-    client, designer_headers, db, make_project
+    grant_actor_project, strict_client, designer_headers, db, make_project
 ):
     """列出指定 import 的所有 warnings（按 severity 排序）。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("sim27-test", proj.project_id)
+
     imp = _mk(db, proj.project_id, proj.workspace_id)
     db.add(imp)
     await db.flush()
@@ -402,7 +495,7 @@ async def test_list_warnings_for_import(
     )
     await db.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/imports/{imp.import_id}/warnings",
         headers=designer_headers,
     )
@@ -417,7 +510,7 @@ async def test_list_warnings_for_import(
 
 
 @pytest.mark.asyncio
-async def test_list_expired(client, designer_headers, db, make_project, grant_project):
+async def test_list_expired(strict_client, designer_headers, db, make_project, grant_project):
     """列 expires_at < now 的 imports（**只限我被授权的项目**）。
 
     ⚠️ **批 S2h**（TODO-129 后半）：端点现在按 `user_projects` 过滤
@@ -446,7 +539,7 @@ async def test_list_expired(client, designer_headers, db, make_project, grant_pr
     )
     await db.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         "/api/v1/imports/expired",
         headers=designer_headers,
     )
@@ -478,7 +571,7 @@ async def test_preview_streams_response_model_declares_the_streams_key():
 
 @pytest.mark.asyncio
 async def test_preview_streams_reads_both_historical_shapes(
-    client, designer_headers, db, make_project
+    grant_actor_project, strict_client, designer_headers, db, make_project
 ):
     """老数据是 `list`、归一化后是 `dict` ⇒ **两种都要能读**。
 
@@ -490,6 +583,15 @@ async def test_preview_streams_reads_both_historical_shapes(
     **两个写入点都存 list** ⇒ 注释里「SIM/Excel 导入存 dict」那句与事实相反。
     """
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("sim27-test", proj.project_id)
+
     old_row = _mk(
         db,
         proj.project_id,
@@ -509,7 +611,7 @@ async def test_preview_streams_reads_both_historical_shapes(
     await db.commit()
 
     for row, expected in ((old_row, "FEED"), (new_row, "FEED2")):
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/imports/{row.import_id}/preview-streams",
             headers=designer_headers,
         )

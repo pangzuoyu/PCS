@@ -3,12 +3,6 @@
 公司级 PipeClass 走 DRAFT/ACTIVE/OBSOLETE 三态（PipeClassUpdate.status 字面量）；
 项目级 fork 走 5 态。SUP-002 后端点保留 1.9 三态契约（公司级），项目级走 fork 端点。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import io
@@ -61,41 +55,41 @@ async def sample_project(db):
     return proj
 
 
-async def test_crud_roundtrip(client, sample_pc_token):
-    r = await client.post("/api/v1/pipe-classes", json=_BODY, headers=_auth(sample_pc_token))
+async def test_crud_roundtrip(strict_client, sample_pc_token):
+    r = await strict_client.post("/api/v1/pipe-classes", json=_BODY, headers=_auth(sample_pc_token))
     assert r.status_code == 201 and r.json()["status"] == "DRAFT"
 
-    r = await client.get("/api/v1/pipe-classes", headers=_auth(sample_pc_token))
+    r = await strict_client.get("/api/v1/pipe-classes", headers=_auth(sample_pc_token))
     assert r.status_code == 200 and [c["class_id"] for c in r.json()] == ["A1"]
 
-    r = await client.get("/api/v1/pipe-classes/A1", headers=_auth(sample_pc_token))
+    r = await strict_client.get("/api/v1/pipe-classes/A1", headers=_auth(sample_pc_token))
     assert r.status_code == 200
 
     # PUT 改字段可以，**改 status 不行** —— 状态归四个转移端点管。
-    r = await client.put("/api/v1/pipe-classes/A1",
+    r = await strict_client.put("/api/v1/pipe-classes/A1",
                          json={**_BODY, "class_name": "改名后", "status": "DRAFT"},
                          headers=_auth(sample_pc_token))
     assert r.status_code == 200 and r.json()["class_name"] == "改名后"
 
-    r = await client.put("/api/v1/pipe-classes/A1", json={**_BODY, "status": "PUBLISHED"},
+    r = await strict_client.put("/api/v1/pipe-classes/A1", json={**_BODY, "status": "PUBLISHED"},
                          headers=_auth(sample_pc_token))
     assert r.status_code == 409, "PUT 不得绕过状态机直接置 PUBLISHED"
 
-    r = await client.put("/api/v1/pipe-classes/A1", json={**_BODY, "status": "ACTIVE"},
+    r = await strict_client.put("/api/v1/pipe-classes/A1", json={**_BODY, "status": "ACTIVE"},
                          headers=_auth(sample_pc_token))
     assert r.status_code == 422, "ACTIVE 不是合法状态（词表 = ConfigStatus 5 态）"
 
-    r = await client.delete("/api/v1/pipe-classes/A1", headers=_auth(sample_pc_token))
+    r = await strict_client.delete("/api/v1/pipe-classes/A1", headers=_auth(sample_pc_token))
     assert r.status_code == 204  # 未被引用 → 可删
 
-    r = await client.get("/api/v1/pipe-classes/A1", headers=_auth(sample_pc_token))
+    r = await strict_client.get("/api/v1/pipe-classes/A1", headers=_auth(sample_pc_token))
     assert r.status_code == 404
 
 
-async def test_update_class_id_mismatch_422(client, sample_pc_token):
+async def test_update_class_id_mismatch_422(strict_client, sample_pc_token):
     """评审 Important：PUT body.class_id 与路径不一致 → 422（防 model_dump 覆写主键）。"""
-    await client.post("/api/v1/pipe-classes", json=_BODY, headers=_auth(sample_pc_token))
-    r = await client.put(
+    await strict_client.post("/api/v1/pipe-classes", json=_BODY, headers=_auth(sample_pc_token))
+    r = await strict_client.put(
         "/api/v1/pipe-classes/A1",
         json={**_BODY, "class_id": "B2", "status": "DRAFT"},
         headers=_auth(sample_pc_token),
@@ -103,7 +97,7 @@ async def test_update_class_id_mismatch_422(client, sample_pc_token):
     assert r.status_code == 422
 
 
-async def test_delete_in_use_409(client, sample_pc_token, sample_project):
+async def test_delete_in_use_409(strict_client, sample_pc_token, sample_project):
     """fork 出的项目级等级 → 删公司级应 409（PC-1 引用检查已修复 source_class_id 列）。
 
     旧 assign(class_id) 端点（POST /projects/{p}/pipe-classes）走已废止的
@@ -111,14 +105,22 @@ async def test_delete_in_use_409(client, sample_pc_token, sample_project):
     """
 
 
-async def test_assign_endpoint_removed(client, sample_pc_token, sample_project):
+async def test_assign_endpoint_removed(grant_actor_project, strict_client, sample_pc_token, sample_project):
     """bug-051 收口：1.9 兼容 POST /projects/{p}/pipe-classes 已删除（→ 405/404）。
 
     SUP-002 PC-4 后项目级入口仅 /pipe-classes/fork 与 /pipe-classes/{id}/override；
     旧 assign_to_project 写入的 .class_id/.enabled/.custom_override_json 三列
     在 PC-1 schema 重构时已删。继续走旧路径会立刻 AttributeError，故彻底删除。
     """
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-pc", sample_project.project_id)
+    r = await strict_client.post(
         f"/api/v1/projects/{sample_project.project_id}/pipe-classes",
         json={"class_id": "A1", "enabled": True},
         headers=_auth(sample_pc_token),
@@ -127,29 +129,37 @@ async def test_assign_endpoint_removed(client, sample_pc_token, sample_project):
         f"deprecated assign 端点未删除（status={r.status_code}）"
         f" — bug-051 重新出现"
     )
-    await client.post("/api/v1/pipe-classes", json=_BODY, headers=_auth(sample_pc_token))
-    r = await client.post(
+    await strict_client.post("/api/v1/pipe-classes", json=_BODY, headers=_auth(sample_pc_token))
+    r = await strict_client.post(
         f"/api/v1/projects/{sample_project.project_id}/pipe-classes/fork",
         json={"class_id": "A1"}, headers=_auth(sample_pc_token))
     assert r.status_code == 201
-    r = await client.delete("/api/v1/pipe-classes/A1", headers=_auth(sample_pc_token))
+    r = await strict_client.delete("/api/v1/pipe-classes/A1", headers=_auth(sample_pc_token))
     assert r.status_code == 409  # 已用等级不可删除
 
 
-async def test_project_list(client, sample_pc_token, sample_project):
+async def test_project_list(grant_actor_project, strict_client, sample_pc_token, sample_project):
     """空项目列表端点 → []（list_project 走 ProjectPipeClass.class_name 排序）。"""
-    r = await client.get(f"/api/v1/projects/{sample_project.project_id}/pipe-classes",
+
+
+
+
+
+
+
+    await grant_actor_project("test-pc", sample_project.project_id)
+    r = await strict_client.get(f"/api/v1/projects/{sample_project.project_id}/pipe-classes",
                          headers=_auth(sample_pc_token))
     assert r.status_code == 200 and r.json() == []
 
 
-async def test_create_requires_pc_role(client, sample_user_token):
-    r = await client.post("/api/v1/pipe-classes", json=_BODY, headers=_auth(sample_user_token))
+async def test_create_requires_pc_role(strict_client, sample_user_token):
+    r = await strict_client.post("/api/v1/pipe-classes", json=_BODY, headers=_auth(sample_user_token))
     assert r.status_code == 403
 
 
-async def test_list_denied_anonymous(client):
-    r = await client.get("/api/v1/pipe-classes")
+async def test_list_denied_anonymous(strict_client):
+    r = await strict_client.get("/api/v1/pipe-classes")
     assert r.status_code in (401, 403)
 
 
@@ -205,17 +215,25 @@ def _pc6_payload(class_id: str, class_name: str) -> dict:
 
 
 async def test_pc6_fork_endpoint_creates_snapshot(
-    client, sample_pc_token, sample_project,
+    grant_actor_project, strict_client, sample_pc_token, sample_project,
 ):
     """POST /projects/{p}/pipe-classes/fork 创建项目级快照（PC-4）。"""
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-pc", sample_project.project_id)
+    r = await strict_client.post(
         "/api/v1/pipe-classes",
         json=_pc6_payload("PC6-A1", "PC6 A1"),
         headers=_auth(sample_pc_token),
     )
     assert r.status_code == 201, r.text
 
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{sample_project.project_id}/pipe-classes/fork",
         json={"class_id": "PC6-A1"},
         headers=_auth(sample_pc_token),
@@ -227,15 +245,23 @@ async def test_pc6_fork_endpoint_creates_snapshot(
     assert body["snapshot_json"]["material_standard"] == "ASME B31.3"
 
 
-async def test_pc6_get_effective_endpoint(client, sample_pc_token, sample_project):
+async def test_pc6_get_effective_endpoint(grant_actor_project, strict_client, sample_pc_token, sample_project):
     """GET /projects/{p}/pipe-classes/{class_name}/effective 返回合并值。"""
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-pc", sample_project.project_id)
+    r = await strict_client.post(
         "/api/v1/pipe-classes",
         json=_pc6_payload("PC6-A2", "PC6 A2"),
         headers=_auth(sample_pc_token),
     )
     assert r.status_code == 201, r.text
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{sample_project.project_id}/pipe-classes/fork",
         json={"class_id": "PC6-A2"},
         headers=_auth(sample_pc_token),
@@ -243,14 +269,14 @@ async def test_pc6_get_effective_endpoint(client, sample_pc_token, sample_projec
     assert r.status_code == 201, r.text
     project_class_id = r.json()["project_class_id"]
 
-    r = await client.put(
+    r = await strict_client.put(
         f"/api/v1/projects/{sample_project.project_id}/pipe-classes/{project_class_id}/override",
         json={"override": {"corrosion_allowance": 3.2}},
         headers=_auth(sample_pc_token),
     )
     assert r.status_code == 200, r.text
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/projects/{sample_project.project_id}/pipe-classes/PC6%20A2/effective",
         headers=_auth(sample_pc_token),
     )
@@ -262,31 +288,31 @@ async def test_pc6_get_effective_endpoint(client, sample_pc_token, sample_projec
 
 
 async def test_pc6_submit_approve_publish_chain(
-    client, sample_pc_token, reviewer_token, approver_token,
+    strict_client, sample_pc_token, reviewer_token, approver_token,
 ):
     """完整 DRAFT → submit → approve → publish 链。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes",
         json=_pc6_payload("PC6-A3", "PC6 A3"),
         headers=_auth(sample_pc_token),
     )
     assert r.status_code == 201, r.text
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes/PC6-A3/submit",
         headers=_auth(sample_pc_token),
     )
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "PENDING"
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes/PC6-A3/approve",
         headers=_auth(reviewer_token),
     )
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "APPROVED"
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes/PC6-A3/publish",
         headers=_auth(approver_token),
     )
@@ -294,7 +320,7 @@ async def test_pc6_submit_approve_publish_chain(
     assert r.json()["status"] == "PUBLISHED"
 
 
-async def test_pc6_import_endpoint_preview_and_commit(client, sample_pc_token):
+async def test_pc6_import_endpoint_preview_and_commit(strict_client, sample_pc_token):
     """模板下载回归；新 import_id commit 路径未暴露时不假设端点存在。"""
     template = PipeClassImportService.build_import_template()
     template_wb = openpyxl.load_workbook(io.BytesIO(template), read_only=True)
@@ -321,7 +347,7 @@ async def test_pc6_import_endpoint_preview_and_commit(client, sample_pc_token):
     workbook = openpyxl.load_workbook(io.BytesIO(excel), read_only=True)
     assert workbook.sheetnames == ["等级列表", "Sch系列"]
 
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/pipe-classes/import-template",
         headers=_auth(sample_pc_token),
     )
@@ -331,10 +357,10 @@ async def test_pc6_import_endpoint_preview_and_commit(client, sample_pc_token):
     )
 
 
-async def test_pc6_invalid_flange_returns_validation_error(client, sample_pc_token, db):
+async def test_pc6_invalid_flange_returns_validation_error(strict_client, sample_pc_token, db):
     """创建时 PC-V08 ERROR 触发（不可识别法兰）。"""
     bad = {**_pc6_payload("PC6-BAD", "Bad"), "flange_class": "100#"}
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes",
         json=bad,
         headers=_auth(sample_pc_token),
@@ -345,32 +371,32 @@ async def test_pc6_invalid_flange_returns_validation_error(client, sample_pc_tok
 
 
 async def test_pc6_obsolete_chains(
-    client, sample_pc_token, reviewer_token, approver_token,
+    strict_client, sample_pc_token, reviewer_token, approver_token,
 ):
     """PUBLISHED → obsolete 链路。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes",
         json=_pc6_payload("PC6-OBS", "Obs"),
         headers=_auth(sample_pc_token),
     )
     assert r.status_code == 201, r.text
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes/PC6-OBS/submit",
         headers=_auth(sample_pc_token),
     )
     assert r.status_code == 200, r.text
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes/PC6-OBS/approve",
         headers=_auth(reviewer_token),
     )
     assert r.status_code == 200, r.text
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes/PC6-OBS/publish",
         headers=_auth(approver_token),
     )
     assert r.status_code == 200, r.text
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes/PC6-OBS/obsolete",
         headers=_auth(reviewer_token),
     )

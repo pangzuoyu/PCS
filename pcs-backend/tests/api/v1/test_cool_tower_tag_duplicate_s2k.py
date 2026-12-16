@@ -21,12 +21,6 @@ DB 上**已经有**唯一约束 `uq_cooling_tower_results_tag_per_project
 - service：`save_cool_tower_result` ⇒ 抛 `CoolTowerTagDuplicateError`（**不落行**）
 - `_is_tag_unique_violation`：PG 判据 / SQLite 判据 / **别的约束不算**
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -64,20 +58,21 @@ def _body(project_id: str, tag_number: str) -> dict[str, Any]:
 
 
 async def test_duplicate_tag_returns_409_not_500(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """同项目 + 同位号第二次创建 ⇒ **409**（**不是** 500）+ 错误码可读。"""
     project_id = str(uuid.uuid4())
+    await grant_actor_project("test-user", uuid.UUID(project_id))
     headers = {"Authorization": f"Bearer {sample_user_token}"}
 
-    first = await client.post(
+    first = await strict_client.post(
         "/api/v1/cool-tower/results",
         json=_body(project_id, "CT-DUP-001"),
         headers=headers,
     )
     assert first.status_code == 201, f"got {first.status_code}: {first.text}"
 
-    second = await client.post(
+    second = await strict_client.post(
         "/api/v1/cool-tower/results",
         json=_body(project_id, "CT-DUP-001"),
         headers=headers,
@@ -88,7 +83,7 @@ async def test_duplicate_tag_returns_409_not_500(
     assert "CT-DUP-001" in data["message"], data
 
     # ⚠️ **只落了一行**（409 时一行都不落 ⇒ 不能有第二行）
-    listed = await client.get(
+    listed = await strict_client.get(
         "/api/v1/cool-tower/results",
         params={"project_id": project_id},
         headers=headers,
@@ -99,19 +94,23 @@ async def test_duplicate_tag_returns_409_not_500(
 
 
 async def test_same_tag_different_project_is_allowed(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """**不同项目** + 同位号 ⇒ **201**（唯一性是「项目内」的）。"""
     headers = {"Authorization": f"Bearer {sample_user_token}"}
-    a = await client.post(
+    project_a = uuid.uuid4()
+    project_b = uuid.uuid4()
+    await grant_actor_project("test-user", project_a)
+    await grant_actor_project("test-user", project_b)
+    a = await strict_client.post(
         "/api/v1/cool-tower/results",
-        json=_body(str(uuid.uuid4()), "CT-SAME-TAG"),
+        json=_body(str(project_a), "CT-SAME-TAG"),
         headers=headers,
     )
     assert a.status_code == 201, f"got {a.status_code}: {a.text}"
-    b = await client.post(
+    b = await strict_client.post(
         "/api/v1/cool-tower/results",
-        json=_body(str(uuid.uuid4()), "CT-SAME-TAG"),
+        json=_body(str(project_b), "CT-SAME-TAG"),
         headers=headers,
     )
     assert b.status_code == 201, f"got {b.status_code}: {b.text}"

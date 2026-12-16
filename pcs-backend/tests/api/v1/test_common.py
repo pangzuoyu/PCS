@@ -3,12 +3,6 @@
 数据来源：vendor chemicals1.5.2 + 内置 ASME B31.3 / 安全 dict（spec §3.2.3 不要求持久化）。
 ACL：读（DESIGNER + PROCESS_CONTROLLER + SYSTEM_ADMIN），无写操作。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import math
@@ -25,9 +19,9 @@ def _auth(tok: str) -> dict:
 # ---------------------------------------------------------------------------
 
 
-async def test_material_search_by_name(client, sample_user_token):
+async def test_material_search_by_name(strict_client, sample_user_token):
     """按名称 'water' 搜，返回至少 1 条（CAS/MW/formula/source）。"""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/common/materials/search",
         params={"keyword": "water"},
         headers=_auth(sample_user_token),
@@ -40,9 +34,9 @@ async def test_material_search_by_name(client, sample_user_token):
     assert item["source"] == "CHEMICALS_LIBRARY"
 
 
-async def test_material_search_by_cas(client, sample_user_token):
+async def test_material_search_by_cas(strict_client, sample_user_token):
     """按 CAS '7732-18-5' 精确搜，命中 water。"""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/common/materials/search",
         params={"keyword": "7732-18-5"},
         headers=_auth(sample_user_token),
@@ -52,18 +46,18 @@ async def test_material_search_by_cas(client, sample_user_token):
     assert any(i["cas"] == "7732-18-5" for i in items), items
 
 
-async def test_material_search_no_keyword_422(client, sample_user_token):
+async def test_material_search_no_keyword_422(strict_client, sample_user_token):
     """缺 keyword 必返 422。"""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/common/materials/search",
         headers=_auth(sample_user_token),
     )
     assert r.status_code == 422
 
 
-async def test_material_get_by_cas_returns_properties(client, sample_user_token):
+async def test_material_get_by_cas_returns_properties(strict_client, sample_user_token):
     """查 water 完整物性：含 MW/Tc/Pc/Tb/Tm/formula + source=EXPERIMENTAL。"""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/common/materials/7732-18-5",
         headers=_auth(sample_user_token),
     )
@@ -76,8 +70,8 @@ async def test_material_get_by_cas_returns_properties(client, sample_user_token)
     assert body["source"] in {"EXPERIMENTAL", "IAPWS-IF97"}
 
 
-async def test_material_get_unknown_cas_404(client, sample_user_token):
-    r = await client.get(
+async def test_material_get_unknown_cas_404(strict_client, sample_user_token):
+    r = await strict_client.get(
         "/api/v1/common/materials/0000-00-0",
         headers=_auth(sample_user_token),
     )
@@ -89,9 +83,9 @@ async def test_material_get_unknown_cas_404(client, sample_user_token):
 # ---------------------------------------------------------------------------
 
 
-async def test_allowable_stress_carbon_steel_250c(client, sample_user_token):
+async def test_allowable_stress_carbon_steel_250c(strict_client, sample_user_token):
     """碳钢 A106 Gr.B 在 250°C（节点间）的许用应力：内插 200/300°C。"""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/common/allowable-stress",
         params={"material": "A106-GrB", "temp_c": 250},
         headers=_auth(sample_user_token),
@@ -105,9 +99,9 @@ async def test_allowable_stress_carbon_steel_250c(client, sample_user_token):
     assert math.isclose(body["stress_mpa"], 105.15, abs_tol=0.1)
 
 
-async def test_allowable_stress_exact_table_point(client, sample_user_token):
+async def test_allowable_stress_exact_table_point(strict_client, sample_user_token):
     """刚好命中表节点温度 → 返回该节点精确值（不插值）。"""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/common/allowable-stress",
         params={"material": "A106-GrB", "temp_c": 200},
         headers=_auth(sample_user_token),
@@ -119,9 +113,9 @@ async def test_allowable_stress_exact_table_point(client, sample_user_token):
     assert math.isclose(body["stress_mpa"], 113.8, abs_tol=0.1)
 
 
-async def test_allowable_stress_oob_temp_422(client, sample_user_token):
+async def test_allowable_stress_oob_temp_422(strict_client, sample_user_token):
     """温度超出材料表 → 422。"""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/common/allowable-stress",
         params={"material": "A106-GrB", "temp_c": 2000},
         headers=_auth(sample_user_token),
@@ -129,8 +123,8 @@ async def test_allowable_stress_oob_temp_422(client, sample_user_token):
     assert r.status_code == 422
 
 
-async def test_allowable_stress_unknown_material_404(client, sample_user_token):
-    r = await client.get(
+async def test_allowable_stress_unknown_material_404(strict_client, sample_user_token):
+    r = await strict_client.get(
         "/api/v1/common/allowable-stress",
         params={"material": "UNKNOWN-XYZ", "temp_c": 100},
         headers=_auth(sample_user_token),
@@ -143,9 +137,9 @@ async def test_allowable_stress_unknown_material_404(client, sample_user_token):
 # ---------------------------------------------------------------------------
 
 
-async def test_safety_known_medium_methane(client, sample_user_token):
+async def test_safety_known_medium_methane(strict_client, sample_user_token):
     """甲烷 CAS 74-82-8：极低毒 + 爆炸极限 5~15 vol%。"""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/common/safety",
         params={"cas": "74-82-8"},
         headers=_auth(sample_user_token),
@@ -158,8 +152,8 @@ async def test_safety_known_medium_methane(client, sample_user_token):
     assert 14 < body["uel_vol_pct"] < 16
 
 
-async def test_safety_unknown_cas_404(client, sample_user_token):
-    r = await client.get(
+async def test_safety_unknown_cas_404(strict_client, sample_user_token):
+    r = await strict_client.get(
         "/api/v1/common/safety",
         params={"cas": "0000-00-0"},
         headers=_auth(sample_user_token),
@@ -172,8 +166,8 @@ async def test_safety_unknown_cas_404(client, sample_user_token):
 # ---------------------------------------------------------------------------
 
 
-async def test_common_anonymous_denied(client):
-    r = await client.get(
+async def test_common_anonymous_denied(strict_client):
+    r = await strict_client.get(
         "/api/v1/common/materials/search",
         params={"keyword": "water"},
     )

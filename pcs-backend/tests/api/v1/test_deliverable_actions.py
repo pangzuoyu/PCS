@@ -20,12 +20,6 @@
 铺平成 `dict` 就会算成第 72 个裸字段 ⇒ 前端每次都要自己猜结构，
 那正是 P8 治理掉的那类「词表不在契约里」。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import json
@@ -126,21 +120,33 @@ async def _pending(
 
 class TestDeliverableActions:
     async def test_lists_issue_and_sign_actions(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """签发 + 签署两条动作都要出现在时间线上。
 
         `sign-step` 的审计记的是**版本 ID**（resource_type=deliverable_version），
         只按交付物 ID 查会漏掉它 —— 而签署历史恰恰是这个端点的主要用途。
         """
+
+
+
+
+
+
+
+
+        await grant_actor_project("chk", project_id)
+
+        await grant_actor_project("test-user", project_id)
+
         d, v = await _pending(db_session, project_id)
-        r = await client.post(
+        r = await strict_client.post(
             f"/api/v1/deliverables/{d.deliverable_id}/issue",
             headers=auth,
             json={"version_purpose": "ISSUED_FOR_CONSTRUCTION"},
         )
         assert r.status_code == 200, r.text
-        r = await client.post(
+        r = await strict_client.post(
             f"/api/v1/deliverables/{d.deliverable_id}/sign-step",
             headers=_checker_auth(),
             json={
@@ -151,7 +157,7 @@ class TestDeliverableActions:
         )
         assert r.status_code == 200, r.text
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables/{d.deliverable_id}/actions", headers=auth
         )
 
@@ -163,16 +169,17 @@ class TestDeliverableActions:
         assert body["total"] == len(body["items"])
 
     async def test_detail_is_json_text_not_a_bare_object(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
+        await grant_actor_project("test-user", project_id)
         d, _ = await _pending(db_session, project_id)
-        await client.post(
+        await strict_client.post(
             f"/api/v1/deliverables/{d.deliverable_id}/issue",
             headers=auth,
             json={"version_purpose": "ISSUED_FOR_CONSTRUCTION"},
         )
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables/{d.deliverable_id}/actions", headers=auth
         )
 
@@ -182,16 +189,17 @@ class TestDeliverableActions:
         assert parsed["version_purpose"] == "ISSUED_FOR_CONSTRUCTION"
 
     async def test_actions_are_ordered_oldest_first(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
+        await grant_actor_project("test-user", project_id)
         d, _ = await _pending(db_session, project_id)
         for purpose in ("ISSUED_FOR_DESIGN", "ISSUED_FOR_CONSTRUCTION"):
-            await client.post(
+            await strict_client.post(
                 f"/api/v1/deliverables/{d.deliverable_id}/issue",
                 headers=auth, json={"version_purpose": purpose},
             )
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables/{d.deliverable_id}/actions", headers=auth
         )
 
@@ -200,41 +208,48 @@ class TestDeliverableActions:
         assert items[0]["created_at"] <= items[1]["created_at"]
 
     async def test_does_not_leak_other_deliverables(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """A 的时间线不得含 B 的动作 —— 同项目内也���。"""
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         a, _ = await _pending(db_session, project_id)
         b, _ = await _pending(db_session, project_id)
-        await client.post(
+        await strict_client.post(
             f"/api/v1/deliverables/{a.deliverable_id}/issue",
             headers=auth, json={"version_purpose": "ISSUED_FOR_DESIGN"},
         )
-        await client.post(
+        await strict_client.post(
             f"/api/v1/deliverables/{b.deliverable_id}/issue",
             headers=auth, json={"version_purpose": "ISSUED_FOR_BID"},
         )
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables/{a.deliverable_id}/actions", headers=auth
         )
 
         assert resp.json()["total"] == 1
 
     async def test_new_deliverable_has_empty_timeline(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
+        await grant_actor_project("test-user", project_id)
         d, _ = await _pending(db_session, project_id)
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables/{d.deliverable_id}/actions", headers=auth
         )
 
         assert resp.status_code == 200, resp.text
         assert resp.json() == {"deliverable_id": str(d.deliverable_id), "items": [], "total": 0}
 
-    async def test_unknown_deliverable_is_404_with_code(self, client, auth):
+    async def test_unknown_deliverable_is_404_with_code(self, strict_client, auth):
         """404 必须带 code —— 只断言 404 会在端点不存在时就绿。"""
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables/{uuid.uuid4()}/actions", headers=auth
         )
 
@@ -243,10 +258,11 @@ class TestDeliverableActions:
 
 
 class TestResponseContract:
-    async def test_response_model_has_no_bare_fields(self, client, auth, db_session, project_id):
+    async def test_response_model_has_no_bare_fields(self, strict_client, grant_actor_project, auth, db_session, project_id):
+        await grant_actor_project("test-user", project_id)
         d, _ = await _pending(db_session, project_id)
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables/{d.deliverable_id}/actions", headers=auth
         )
 
@@ -266,21 +282,33 @@ class TestResponseContract:
         }
 
     async def test_reading_actions_writes_no_observation_rows(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """这个端点是**读审计**，不是观测层 —— 读它不得产生观测行。
 
         `workflow_progress` 回答「流程到哪一步了」，actions 回答「谁做了什么」。
         两者混在一起，甘特图就会把「有人查过一眼」也算成活动。
         """
+
+
+
+
+
+
+
+
+        await grant_actor_project("chk", project_id)
+
+        await grant_actor_project("test-user", project_id)
+
         from app.models.workflow_progress import WorkflowProgress
 
         d, _ = await _pending(db_session, project_id)
-        issued = await client.post(
+        issued = await strict_client.post(
             f"/api/v1/deliverables/{d.deliverable_id}/issue",
             headers=auth, json={"version_purpose": "ISSUED_FOR_DESIGN"},
         )
-        await client.post(
+        await strict_client.post(
             f"/api/v1/deliverables/{d.deliverable_id}/sign-step",
             headers=_checker_auth(),
             json={
@@ -294,7 +322,7 @@ class TestResponseContract:
         ).scalars().all()
         assert before, "先确认观测行确实存在，否则「没新增」是空断言"
 
-        await client.get(
+        await strict_client.get(
             f"/api/v1/deliverables/{d.deliverable_id}/actions", headers=auth
         )
 

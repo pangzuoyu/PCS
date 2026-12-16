@@ -15,12 +15,6 @@
 ③ ⚠️ **不构成越权面**：`_style_readable` 仍在**后面**过滤 ⇒ 公司级样式
    依旧只有 `SYSTEM_ADMIN` 看得见（见 `test_report_style_read_scope.py`）
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -65,12 +59,12 @@ async def _seed(db: AsyncSession) -> dict[str, uuid.UUID]:
 
 
 async def test_no_project_id_returns_every_visible_style(
-    client, db, admin_headers
+    strict_client, db, admin_headers
 ) -> None:
     """① 不传 `project_id` ⇒ 行为**不变**（三条都可见）。"""
     ids = await _seed(db)
 
-    r = await client.get("/api/v1/report/styles", headers=admin_headers)
+    r = await strict_client.get("/api/v1/report/styles", headers=admin_headers)
 
     assert r.status_code == 200, r.text
     body = r.json()
@@ -83,12 +77,12 @@ async def test_no_project_id_returns_every_visible_style(
 
 
 async def test_project_id_filters_to_that_project_plus_company_level(
-    client, db, admin_headers
+    strict_client, db, admin_headers
 ) -> None:
     """② 传 `project_id` ⇒ 该项目自己的 + 公司级；**别的项目的**不出现。"""
     ids = await _seed(db)
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/report/styles?project_id={ids['p1']}", headers=admin_headers
     )
 
@@ -102,7 +96,7 @@ async def test_project_id_filters_to_that_project_plus_company_level(
 
 
 async def test_company_level_style_is_not_readable_by_non_admin(
-    client, db, admin_headers
+    strict_client, db, admin_headers
 ) -> None:
     """③ **不构成越权面**：加了过滤器**不等于**放宽了读面。
 
@@ -111,7 +105,7 @@ async def test_company_level_style_is_not_readable_by_non_admin(
     ids = await _seed(db)
     viewer = {"Authorization": f"Bearer {_cat(subject='u-viewer', role='DESIGNER')}"}
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/report/styles?project_id={ids['p1']}", headers=viewer
     )
 

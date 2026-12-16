@@ -29,12 +29,6 @@
 bug-2039 的教训：旧顺序下响应**也是** 404，可**行已经改了**。
 只断言状态码的守卫测试对着旧代码照样绿（假绿）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -151,7 +145,7 @@ def _correlation_body(equipment_id: uuid.UUID) -> dict[str, Any]:
 
 
 async def test_create_without_project_access_is_404_and_creates_nothing(
-    client, sample_user_token, db_session, monkeypatch
+    strict_client, sample_user_token, db_session, monkeypatch
 ):
     """无权用户在**别人项目的设备**上建造价 ⇒ 404 且**一行都没建**。"""
     monkeypatch.setattr(
@@ -159,7 +153,7 @@ async def test_create_without_project_access_is_404_and_creates_nothing(
     )
     eq = await _make_equipment(db_session)
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cost-est/results",
         json=_create_body(eq.equipment_id),
         headers=_auth(sample_user_token),
@@ -179,7 +173,7 @@ async def test_create_without_project_access_is_404_and_creates_nothing(
     ids=["six-tenths", "cepci", "correlation"],
 )
 async def test_calculate_without_project_access_is_404_and_creates_nothing(
-    client, sample_user_token, db_session, monkeypatch, path, body_fn
+    strict_client, sample_user_token, db_session, monkeypatch, path, body_fn
 ):
     """3 个 calc 端点同理：它们同样按 `equipment_id` 落库。"""
     monkeypatch.setattr(
@@ -187,7 +181,7 @@ async def test_calculate_without_project_access_is_404_and_creates_nothing(
     )
     eq = await _make_equipment(db_session)
 
-    r = await client.post(
+    r = await strict_client.post(
         path, json=body_fn(eq.equipment_id), headers=_auth(sample_user_token)
     )
     assert r.status_code == 404, f"got {r.status_code}: {r.text}"
@@ -201,7 +195,7 @@ async def test_calculate_without_project_access_is_404_and_creates_nothing(
 
 
 async def test_patch_without_project_access_is_404_and_does_not_write(
-    client, sample_user_token, db_session, monkeypatch
+    strict_client, sample_user_token, db_session, monkeypatch
 ):
     """PATCH：404 **且** `estimated_cost` 没变。
 
@@ -214,7 +208,7 @@ async def test_patch_without_project_access_is_404_and_does_not_write(
     eq = await _make_equipment(db_session)
     row = await _make_cost_est(db_session, equipment=eq)
 
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/cost-est/results/{row.cost_est_id}",
         json={"estimated_cost": 99999.0, "expected_hash": row.record_hash},
         headers=_auth(sample_user_token),
@@ -227,7 +221,7 @@ async def test_patch_without_project_access_is_404_and_does_not_write(
 
 
 async def test_delete_without_project_access_is_404_and_keeps_the_row(
-    client, sample_user_token, db_session, monkeypatch
+    strict_client, sample_user_token, db_session, monkeypatch
 ):
     """DELETE：404 **且**行还在（cost_est 是物理删除 ⇒ 行消失即删掉了）。"""
     monkeypatch.setattr(
@@ -236,7 +230,7 @@ async def test_delete_without_project_access_is_404_and_keeps_the_row(
     eq = await _make_equipment(db_session)
     row = await _make_cost_est(db_session, equipment=eq)
 
-    r = await client.delete(
+    r = await strict_client.delete(
         f"/api/v1/cost-est/results/{row.cost_est_id}",
         headers=_auth(sample_user_token),
     )
@@ -254,25 +248,25 @@ async def test_delete_without_project_access_is_404_and_keeps_the_row(
 # ---------------------------------------------------------------------------
 
 
-async def test_list_requires_a_project_id(client, sample_user_token):
+async def test_list_requires_a_project_id(strict_client, sample_user_token):
     """不传 `project_id` ⇒ **422**（旧行为是**整表返回**）。
 
     ⚠️ 与其余 5 个结果模块一致：它们的 list 端点都是
     `project_id: Annotated[UUID, Query(...)]` **必填**。
     """
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/cost-est/results", headers=_auth(sample_user_token)
     )
     assert r.status_code == 422, f"got {r.status_code}: {r.text}"
 
 
 async def test_list_without_project_access_is_404(
-    client, sample_user_token, monkeypatch
+    strict_client, sample_user_token, monkeypatch
 ):
     monkeypatch.setattr(
         UserProjectService, "check_user_project_access", _no_project_access
     )
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/cost-est/results?project_id={uuid.uuid4()}",
         headers=_auth(sample_user_token),
     )
@@ -280,15 +274,16 @@ async def test_list_without_project_access_is_404(
 
 
 async def test_list_only_returns_rows_of_the_requested_project(
-    client, sample_user_token, db_session
+    grant_actor_project, strict_client, sample_user_token, db_session
 ):
     """授权路径：按 `project_id` 过滤 ⇒ 别的项目的行**不出现**。"""
     eq_a = await _make_equipment(db_session)
     eq_b = await _make_equipment(db_session)
     await _make_cost_est(db_session, equipment=eq_a)
     await _make_cost_est(db_session, equipment=eq_b)
+    await grant_actor_project("test-user", eq_a.project_id)
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/cost-est/results?project_id={eq_a.project_id}",
         headers=_auth(sample_user_token),
     )
@@ -301,7 +296,7 @@ async def test_list_only_returns_rows_of_the_requested_project(
 
 
 async def test_get_without_project_access_is_404(
-    client, sample_user_token, db_session, monkeypatch
+    strict_client, sample_user_token, db_session, monkeypatch
 ):
     """详情端点同样要守卫（按 `result_id` 直取，最容易越权读）。"""
     monkeypatch.setattr(
@@ -310,7 +305,7 @@ async def test_get_without_project_access_is_404(
     eq = await _make_equipment(db_session)
     row = await _make_cost_est(db_session, equipment=eq)
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/cost-est/results/{row.cost_est_id}",
         headers=_auth(sample_user_token),
     )
@@ -323,7 +318,7 @@ async def test_get_without_project_access_is_404(
 
 
 async def test_created_row_takes_its_project_from_the_equipment(
-    client, sample_user_token, db_session
+    grant_actor_project, strict_client, sample_user_token, db_session
 ):
     """新建行的 `project_id` = 该 `equipment_id` 所属项目的 project_id。
 
@@ -332,7 +327,8 @@ async def test_created_row_takes_its_project_from_the_equipment(
     这条就是它的守卫。
     """
     eq = await _make_equipment(db_session)
-    r = await client.post(
+    await grant_actor_project("test-user", eq.project_id)
+    r = await strict_client.post(
         "/api/v1/cost-est/results",
         json=_create_body(eq.equipment_id),
         headers=_auth(sample_user_token),

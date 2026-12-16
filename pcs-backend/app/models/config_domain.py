@@ -27,7 +27,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.enums import ProjectTemplateStatus
+from app.core.enums import ConfigStatus
 from app.db.base import Base
 from app.models.mixins import TimestampMixin
 
@@ -227,13 +227,11 @@ class ProjectTemplate(TimestampMixin, Base):
         ),
     )
     version: Mapped[str] = mapped_column(String(50))
-    # ⚠️ **发布状态**（P10-K · W-3b）—— 词表 = DRAFT / PUBLISHED / OBSOLETE
-    # ⇒ ⇒ ⇒ ⚠️ **不是** config 资产那套 5 态（`ConfigStatus`）
-    # ⇒ ⇒ ⇒ 本批**只有 seed 写 PUBLISHED**（没有发布端点 · TODO-206）
-    # ⇒ ⇒ ⇒ 端点**只列 PUBLISHED**。
-    status: Mapped[str] = mapped_column(
-        String(20), default=ProjectTemplateStatus.DRAFT.value
-    )
+    # ⚠️ **状态 = `ConfigAsset.status` 的镜像列**（2026-12-15 · 裁决实施批 E ·
+    # E1 单一真相源）—— 词表 = **5 态**（DRAFT/PENDING/APPROVED/PUBLISHED/
+    # OBSOLETE）⇒ ⇒ ⇒ 与 `ConfigStatus` **同一个词表**（不再有独立的 3 态）。
+    # ⇒ ⇒ ⇒ **双写必须同事务**（与 `pipe_classes.status` 同款先例）。
+    status: Mapped[str] = mapped_column(String(20), default=ConfigStatus.DRAFT.value)
     asset_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("config_assets.asset_id"), nullable=True
     )
@@ -261,10 +259,10 @@ class ProjectTemplate(TimestampMixin, Base):
         Uuid, ForeignKey("pipe_code_templates.template_id"), nullable=True,
     )
     __table_args__ = (
-        # ⚠️ 词表在**代码**里（`ProjectTemplateStatus`）⇒ ⇒ ⇒ CHECK 在**库**里
+        # ⚠️ 词表在**代码**里（`ConfigStatus` · 5 态）⇒ ⇒ ⇒ CHECK 在**库**里
         # ⇒ ⇒ ⇒ 两处都要有 ⇒ ⇒ ⇒ 只在代码里 ⇒ ⇒ ⇒ 写库的人能塞进垃圾值。
         CheckConstraint(
-            "status IN ('DRAFT', 'PUBLISHED', 'OBSOLETE')",
+            "status IN ('DRAFT', 'PENDING', 'APPROVED', 'PUBLISHED', 'OBSOLETE')",
             name="ck_project_templates_status",
         ),
         # ⚠️ 与 `projects.unit_system` 同款（词表在代码里 · CHECK 在库里）

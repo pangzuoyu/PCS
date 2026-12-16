@@ -28,12 +28,6 @@
 （表名是复数 `xxx_results`，注册表里是单数 `xxx_result`）——
 ⇒ 「双向可换」（TODO-060 原话）**实测为假**，只有「键 → 表名」单向成立。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import ast
@@ -70,6 +64,15 @@ EXPECTED_KEYS = {
 
 def _auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
+
+
+async def _seeded_project_id(db_session, record_id: str) -> uuid.UUID:
+    """种子记录**属于哪个项目**（授权行要挂在它上面）。"""
+    from app.models.calc import CostEstResult
+
+    row = await db_session.get(CostEstResult, uuid.UUID(record_id))
+    assert row is not None, "种子记录不见了"
+    return row.project_id
 
 
 @pytest_asyncio.fixture
@@ -167,14 +170,14 @@ async def test_capability_of_rejects_a_table_name():
     "operation", ["acquire", "renew", "release"], ids=["acquire", "renew", "release"]
 )
 async def test_locks_reject_a_table_name_record_type(
-    client, sample_user_token, lock_service, operation
+    strict_client, sample_user_token, lock_service, operation
 ):
     """表名 ⇒ **404**。
 
     ⚠️ 旧行为是 **200**（锁真的写进了 Redis）—— 本例在改代码前**必须**红，
     否则这条守卫是假绿。
     """
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/locks/cost_est_results/{uuid.uuid4()}/{operation}",
         headers=_auth(sample_user_token),
     )
@@ -185,11 +188,17 @@ async def test_locks_reject_a_table_name_record_type(
     "operation", ["acquire", "renew", "release"], ids=["acquire", "renew", "release"]
 )
 async def test_locks_accept_a_registry_key_record_type(
-    client, sample_user_token, lock_service, operation, db_session
+    grant_actor_project, strict_client, sample_user_token, lock_service, operation,
+    db_session,
 ):
     """注册表键 ⇒ 正常受理，且响应原样回显该键。"""
     rid = await seed_lock_record(db_session, "CostEstResult")
-    r = await client.post(
+    # ⚠️ **TODO-141 · 迁到 `strict_client` 后必须显式授权** ——
+    #   `client` 会自动补 `UserProject` 行 ⇒ ⇒ ⇒ 迁过来后不补 = 守卫真跑
+    #   ⇒ ⇒ ⇒ `/locks` 的准入守卫查不到授权 ⇒ ⇒ ⇒ 404「记录不存在」
+    #   ⇒ ⇒ ⇒ 本例测的是**词表**（不是授权）⇒ ⇒ ⇒ 授权得补上。
+    await grant_actor_project("test-user", await _seeded_project_id(db_session, rid))
+    r = await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/{operation}",
         headers=_auth(sample_user_token),
     )
@@ -197,9 +206,9 @@ async def test_locks_accept_a_registry_key_record_type(
     assert r.json()["record_type"] == "CostEstResult"
 
 
-async def test_locks_reject_a_garbage_record_type(client, sample_user_token):
+async def test_locks_reject_a_garbage_record_type(strict_client, sample_user_token):
     """未知写法 ⇒ 404（**不需要** Redis：校验发生在碰 Redis 之前）。"""
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/locks/total_garbage/{uuid.uuid4()}/acquire",
         headers=_auth(sample_user_token),
     )
@@ -207,7 +216,7 @@ async def test_locks_reject_a_garbage_record_type(client, sample_user_token):
 
 
 async def test_degraded_message_does_not_falsely_say_no_conflict_detection(
-    client, sample_user_token, monkeypatch, db_session
+    grant_actor_project, strict_client, sample_user_token, monkeypatch, db_session
 ):
     """用**注册表键**时，降级横幅**不得**误加「；本次编辑无冲突检测」。
 
@@ -218,8 +227,13 @@ async def test_degraded_message_does_not_falsely_say_no_conflict_detection(
     svc = EditLockService("redis://127.0.0.1:6399/0")  # 无人监听 ⇒ 降级
     set_edit_lock(svc)
     try:
+        from app.models.calc import CostEstResult
+
         rid = await seed_lock_record(db_session, "CostEstResult")
-        r = await client.post(
+        row = await db_session.get(CostEstResult, uuid.UUID(rid))
+        assert row is not None
+        await grant_actor_project("test-user", row.project_id)
+        r = await strict_client.post(
             f"/api/v1/locks/CostEstResult/{rid}/acquire",
             headers=_auth(sample_user_token),
         )

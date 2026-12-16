@@ -20,12 +20,6 @@ require_roles(actor, "DESIGNER", "CHECKER", "APPROVER", "REVIEWER", "SYSTEM_ADMI
 ① **合法角色都能进**（`/me` 与批量提交）—— 删掉任一角色 ⇒ ⇒ 红；
 ② **白名单只有一份**（`app.api.v1.config.ALLOWED_ROLES`）—— 端点不再手抄。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -47,19 +41,19 @@ def _headers(role: str) -> dict[str, str]:
 
 
 @pytest.mark.parametrize("role", sorted(ALLOWED_ROLES))
-async def test_every_allowed_role_can_list_own_projects(client, role: str):
+async def test_every_allowed_role_can_list_own_projects(strict_client, role: str):
     """⚠️ **白名单里的每个角色都能进**（缺一个 ⇒ ⇒ 那个角色 403 ⇒ ⇒ 红）。
 
     ⇒ ⇒ 参数化 ⇒ ⇒ 新增角色时**自动**被这条覆盖（不用改测试）。
     """
-    r = await client.get("/api/v1/user-projects/me", headers=_headers(role))
+    r = await strict_client.get("/api/v1/user-projects/me", headers=_headers(role))
     assert r.status_code == 200, f"{role} 被挡在门外：{r.status_code} {r.text}"
     assert r.json() == []
 
 
-async def test_unauthenticated_gets_401(client):
+async def test_unauthenticated_gets_401(strict_client):
     """⚠️ **没登录 ⇒ 401**（不是 403）—— 「没身份」与「身份不够」是两回事。"""
-    r = await client.get("/api/v1/user-projects/me")
+    r = await strict_client.get("/api/v1/user-projects/me")
     assert r.status_code == 401, r.text
 
 
@@ -68,9 +62,9 @@ async def test_unauthenticated_gets_401(client):
 # ---------------------------------------------------------------------------
 
 
-async def test_batch_submit_accepts_process_controller(client):
+async def test_batch_submit_accepts_process_controller(strict_client):
     """⚠️ **`PROCESS_CONTROLLER` 能进批量提交端点**（曾因拼写错误被 403）。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/streams/batch-submit",
         json={"stream_ids": [str(uuid.uuid4())], "dry_run": True},
         headers=_headers("PROCESS_CONTROLLER"),
@@ -80,9 +74,9 @@ async def test_batch_submit_accepts_process_controller(client):
     assert r.status_code == 404, r.text
 
 
-async def test_batch_submit_rejects_a_role_outside_the_whitelist(client):
+async def test_batch_submit_rejects_a_role_outside_the_whitelist(strict_client):
     """⚠️ **不在白名单里的角色 ⇒ 403**（闸门还在，不是形同虚设）。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/streams/batch-submit",
         json={"stream_ids": [str(uuid.uuid4())], "dry_run": True},
         headers=_headers("OUTSIDER"),

@@ -27,12 +27,6 @@
 - `POST /report/generate` ⇒ **503 `REPORT_QUEUE_UNAVAILABLE`**
   （队列未启动 ⇒ 设计上的 503，不是崩溃；见 `ALLOWED_5XX`）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -87,7 +81,7 @@ def test_compute_case_set_is_not_empty():
 
 
 @pytest.mark.asyncio
-async def test_compute_endpoints_never_return_5xx(client, db_session):
+async def test_compute_endpoints_never_return_5xx(strict_client, db_session):
     """全部纯计算端点 · 最小请求体 ⇒ **没有** ≥500。
 
     ⚠️ `db_session` 与 `client` **同一个** session ⇒ 种子对请求可见。
@@ -100,7 +94,7 @@ async def test_compute_endpoints_never_return_5xx(client, db_session):
         )
         await db_session.commit()
         try:
-            resp = await _send(client, case, "DESIGNER")
+            resp = await _send(strict_client, case, "DESIGNER")
         except Exception as exc:  # noqa: BLE001 —— 端点抛出来也算「5xx 等价」
             offenders.append(f"{case.method} {case.path}")
             detail.append(f"{case.method} {case.path} ⇒ EXC {type(exc).__name__}: {exc}")

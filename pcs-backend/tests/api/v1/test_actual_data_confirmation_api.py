@@ -7,12 +7,6 @@
 ACL 分工: 设计人确认 (DESIGNER+) / 校核人校核 (REVIEWER+) —— 两人不能是同一角色,
 否则「设计人自己校核自己」等于没有校核。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -71,8 +65,9 @@ async def equipment(db_session: AsyncSession, project_id):
 # ---------------------------------------------------------------------------
 
 
-async def test_confirm_ok(client, equipment, designer_headers):
-    resp = await client.post(
+async def test_confirm_ok(grant_actor_project, strict_client, equipment, designer_headers):
+    await grant_actor_project("u", equipment.project_id)
+    resp = await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/confirm",
         json={"reason": "设计人确认满足工艺要求"}, headers=designer_headers,
     )
@@ -81,13 +76,14 @@ async def test_confirm_ok(client, equipment, designer_headers):
 
 
 async def test_confirm_blocked_by_deviation(
-    client, db_session, equipment, designer_headers
+    grant_actor_project, strict_client, db_session, equipment, designer_headers
 ):
+    await grant_actor_project("u", equipment.project_id)
     eq = await db_session.get(EquipmentList, equipment.equipment_id)
     eq.actual_data_json = ACTUAL_BAD
     await db_session.commit()
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/confirm",
         json={"reason": "确认"}, headers=designer_headers,
     )
@@ -97,16 +93,16 @@ async def test_confirm_blocked_by_deviation(
     assert "不合格" in body["message"]
 
 
-async def test_confirm_rejects_viewer(client, equipment, viewer_headers):
-    resp = await client.post(
+async def test_confirm_rejects_viewer(strict_client, equipment, viewer_headers):
+    resp = await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/confirm",
         json={"reason": "x"}, headers=viewer_headers,
     )
     assert resp.status_code == 403, resp.text
 
 
-async def test_confirm_requires_auth(client, equipment):
-    resp = await client.post(
+async def test_confirm_requires_auth(strict_client, equipment):
+    resp = await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/confirm", json={}
     )
     assert resp.status_code == 401, resp.text
@@ -117,8 +113,11 @@ async def test_confirm_requires_auth(client, equipment):
 # ---------------------------------------------------------------------------
 
 
-async def test_check_pass_marks_confirmed(client, db_session, equipment, reviewer_headers):
-    resp = await client.post(
+async def test_check_pass_marks_confirmed(
+    grant_actor_project, strict_client, db_session, equipment, reviewer_headers
+):
+    await grant_actor_project("u", equipment.project_id)
+    resp = await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/check",
         json={"decision": "pass", "reason": "校核通过"},
         headers=reviewer_headers,
@@ -130,7 +129,7 @@ async def test_check_pass_marks_confirmed(client, db_session, equipment, reviewe
 
 
 async def test_check_reject_reopens_entry(
-    client, db_session, equipment, reviewer_headers
+    grant_actor_project, strict_client, db_session, equipment, reviewer_headers
 ):
     """退回重开录入通道（§3.2.4(5)）—— 但须先真的确认过。
 
@@ -138,7 +137,8 @@ async def test_check_reject_reopens_entry(
     也就是说「没确认过的设备也能被退回」，凭空开了一条绕过录入的写入路径。
     守卫加装后该路径返回 409，故改为走合法路径：先 pass 再 reject。
     """
-    passed = await client.post(
+    await grant_actor_project("u", equipment.project_id)
+    passed = await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/check",
         json={"decision": "pass", "reason": "校核通过"},
         headers=reviewer_headers,
@@ -146,7 +146,7 @@ async def test_check_reject_reopens_entry(
     assert passed.status_code == 200, passed.text
     assert passed.json()["actual_data_status"] == "CONFIRMED"
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/check",
         json={"decision": "reject", "reason": "数据存疑"},
         headers=reviewer_headers,
@@ -156,10 +156,16 @@ async def test_check_reject_reopens_entry(
 
 
 async def test_check_reject_on_never_confirmed_is_409(
-    client, db_session, equipment, reviewer_headers
+    grant_actor_project, strict_client, db_session, equipment, reviewer_headers
 ):
     """从未确认过的设备不可退回（审查 #5 的镜像缺口）."""
-    resp = await client.post(
+
+
+
+
+    await grant_actor_project("u", equipment.project_id)
+
+    resp = await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/check",
         json={"decision": "reject", "reason": "数据存疑"},
         headers=reviewer_headers,
@@ -169,17 +175,17 @@ async def test_check_reject_on_never_confirmed_is_409(
     assert equipment.actual_data_status == "PENDING_CONFIRM"
 
 
-async def test_check_rejects_designer(client, equipment, designer_headers):
+async def test_check_rejects_designer(strict_client, equipment, designer_headers):
     """设计人不能自己校核自己 —— 校核角色与设计角色必须分离."""
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/check",
         json={"decision": "pass", "reason": "自批"}, headers=designer_headers,
     )
     assert resp.status_code == 403, resp.text
 
 
-async def test_check_rejects_unknown_decision(client, equipment, reviewer_headers):
-    resp = await client.post(
+async def test_check_rejects_unknown_decision(strict_client, equipment, reviewer_headers):
+    resp = await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/check",
         json={"decision": "maybe"}, headers=reviewer_headers,
     )
@@ -191,12 +197,13 @@ async def test_check_rejects_unknown_decision(client, equipment, reviewer_header
 # ---------------------------------------------------------------------------
 
 
-async def test_put_blocked_after_confirm(client, db_session, equipment, designer_headers):
-    await client.post(
+async def test_put_blocked_after_confirm(grant_actor_project, strict_client, db_session, equipment, designer_headers):
+    await grant_actor_project("u", equipment.project_id)
+    await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/check",
         json={"decision": "pass", "reason": "通过"}, headers=_hdr("REVIEWER"),
     )
-    resp = await client.put(
+    resp = await strict_client.put(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data",
         json={"entries": [{"name": "扬程", "value": 34.0, "unit": "m"}]},
         headers=designer_headers,
@@ -205,16 +212,17 @@ async def test_put_blocked_after_confirm(client, db_session, equipment, designer
     assert resp.json()["code"] == "ACTUAL_DATA_LOCKED"
 
 
-async def test_put_allowed_after_reject(client, equipment, designer_headers, reviewer_headers):
-    await client.post(
+async def test_put_allowed_after_reject(grant_actor_project, strict_client, equipment, designer_headers, reviewer_headers):
+    await grant_actor_project("u", equipment.project_id)
+    await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/check",
         json={"decision": "pass", "reason": "通过"}, headers=reviewer_headers,
     )
-    await client.post(
+    await strict_client.post(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data/check",
         json={"decision": "reject", "reason": "退回"}, headers=reviewer_headers,
     )
-    resp = await client.put(
+    resp = await strict_client.put(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data",
         json={"entries": [{"name": "扬程", "value": 34.0, "unit": "m"}]},
         headers=designer_headers,
@@ -228,8 +236,9 @@ async def test_put_allowed_after_reject(client, equipment, designer_headers, rev
 
 
 async def test_pass_check_goes_through_emit_event(
-    client, db_session, equipment, reviewer_headers
+    grant_actor_project, strict_client, db_session, equipment, reviewer_headers
 ):
+    await grant_actor_project("u", equipment.project_id)
     from app.services.events import (
         register_listener,
         restore_listeners,
@@ -245,7 +254,7 @@ async def test_pass_check_goes_through_emit_event(
             seen.append(event)
 
         register_listener(REPLACES_DESIGN, _spy)
-        await client.post(
+        await strict_client.post(
             f"/api/v1/equipment/{equipment.equipment_id}/actual-data/check",
             json={"decision": "pass", "reason": "通过"}, headers=reviewer_headers,
         )
@@ -257,8 +266,8 @@ async def test_pass_check_goes_through_emit_event(
     assert seen[0]["before"] == DESIGN
 
 
-async def test_check_unknown_equipment_404(client, reviewer_headers):
-    resp = await client.post(
+async def test_check_unknown_equipment_404(strict_client, reviewer_headers):
+    resp = await strict_client.post(
         f"/api/v1/equipment/{uuid.uuid4()}/actual-data/check",
         json={"decision": "pass", "reason": "x"}, headers=reviewer_headers,
     )

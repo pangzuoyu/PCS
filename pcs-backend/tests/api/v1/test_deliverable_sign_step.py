@@ -12,12 +12,6 @@ sign-step 是签署矩阵 `steps_json` 的**第一个消费方**（此前该列�
   与 `SKIP` 是**相反于** `SIGN` 的动作，只接通 SIGN 会让「退回」永远 500，
   而用户看到的是「我按了退回，什么都没发生」。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -147,9 +141,9 @@ async def _issued(
     return deliverable, version
 
 
-async def _sign(client, auth, deliverable_id, version_id, **body):
+async def _sign(strict_client, auth, deliverable_id, version_id, **body):
     payload = {"version_id": str(version_id), "step_index": 1, "decision": "SIGN", **body}
-    return await client.post(
+    return await strict_client.post(
         f"/api/v1/deliverables/{deliverable_id}/sign-step", headers=auth, json=payload
     )
 
@@ -174,11 +168,12 @@ async def _progress(db: AsyncSession, version_id: uuid.UUID) -> list[WorkflowPro
 
 class TestSignStepAdvances:
     async def test_signing_first_step_advances_to_second(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
+        await grant_actor_project("test-user", project_id)
         d, v = await _issued(db_session, project_id)
 
-        resp = await _sign(client, auth, d.deliverable_id, v.version_id)
+        resp = await _sign(strict_client, auth, d.deliverable_id, v.version_id)
 
         assert resp.status_code == 200, resp.text
         body = resp.json()
@@ -188,15 +183,27 @@ class TestSignStepAdvances:
         assert body["deliverable_sign_status"] == "PENDING"
 
     async def test_signing_last_step_approves_deliverable(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_project, grant_actor_project, auth, db_session, project_id
     ):
         """最后一步签完 ⇒ 交付物 APPROVED。不落这一步，签署流程永远停在 PENDING。"""
+
+
+
+
+
+
+
+
+        await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), project_id)
+
+        await grant_actor_project("test-user", project_id)
+
         d, v = await _issued(db_session, project_id)
-        await _sign(client, auth, d.deliverable_id, v.version_id, step_index=1)
+        await _sign(strict_client, auth, d.deliverable_id, v.version_id, step_index=1)
         # 第 2 步矩阵要求 REVIEWER —— 用错角色会撞 403 而不是走到 APPROVED。
         reviewer = _token(subject="rev", role="REVIEWER")
 
-        resp = await _sign(client, reviewer, d.deliverable_id, v.version_id, step_index=2)
+        resp = await _sign(strict_client, reviewer, d.deliverable_id, v.version_id, step_index=2)
 
         assert resp.status_code == 200, resp.text
         assert resp.json()["state"] == "COMPLETED"
@@ -205,15 +212,21 @@ class TestSignStepAdvances:
         assert d.sign_status == DeliverableSignStatus.APPROVED
 
     async def test_only_the_signed_step_may_advance(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """不能跳步：第 2 步在第 1 步签完前不可签。
 
         否则矩阵的职责分离失效 —— 复核人可以在设计人还没签时就签复核。
         """
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d, v = await _issued(db_session, project_id)
 
-        resp = await _sign(client, auth, d.deliverable_id, v.version_id, step_index=2)
+        resp = await _sign(strict_client, auth, d.deliverable_id, v.version_id, step_index=2)
 
         assert resp.status_code == 409, resp.text
         assert resp.json()["code"] == "SIGN_STEP_OUT_OF_ORDER"
@@ -221,17 +234,23 @@ class TestSignStepAdvances:
 
 class TestSignStepDecision:
     async def test_return_marks_step_failed_and_reverts_to_draft(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """RETURN 与 SIGN 相反：步骤 FAILED、交付物退回 DRAFT。
 
         只接通 SIGN 的话，用户按「退回」看到的是 500 ——
         而在签署流程里，退回是唯一能纠错的路径。
         """
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d, v = await _issued(db_session, project_id)
 
         resp = await _sign(
-            client, auth, d.deliverable_id, v.version_id, decision="RETURN"
+            strict_client, auth, d.deliverable_id, v.version_id, decision="RETURN"
         )
 
         assert resp.status_code == 200, resp.text
@@ -241,59 +260,67 @@ class TestSignStepDecision:
         assert d.sign_status == DeliverableSignStatus.DRAFT
 
     async def test_skip_is_rejected_when_matrix_forbids_it(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
+        await grant_actor_project("test-user", project_id)
         d, v = await _issued(db_session, project_id)  # 默认 can_skip=False
 
         resp = await _sign(
-            client, auth, d.deliverable_id, v.version_id, decision="SKIP"
+            strict_client, auth, d.deliverable_id, v.version_id, decision="SKIP"
         )
 
         assert resp.status_code == 409, resp.text
         assert resp.json()["code"] == "SIGN_STEP_SKIP_FORBIDDEN"
 
     async def test_skip_is_allowed_when_matrix_permits_it(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
+        await grant_actor_project("test-user", project_id)
         d, v = await _issued(db_session, project_id, steps=_steps(can_skip=True))
 
         resp = await _sign(
-            client, auth, d.deliverable_id, v.version_id, decision="SKIP"
+            strict_client, auth, d.deliverable_id, v.version_id, decision="SKIP"
         )
 
         assert resp.status_code == 200, resp.text
         assert resp.json()["state"] == "SKIPPED"
 
-    async def test_unknown_decision_is_422(self, client, auth, db_session, project_id):
+    async def test_unknown_decision_is_422(self, strict_client, auth, db_session, project_id):
         d, v = await _issued(db_session, project_id)
 
         resp = await _sign(
-            client, auth, d.deliverable_id, v.version_id, decision="MAYBE"
+            strict_client, auth, d.deliverable_id, v.version_id, decision="MAYBE"
         )
 
         assert resp.status_code == 422, resp.text
 
 
 class TestSignStepGuards:
-    async def test_wrong_role_is_rejected(self, client, db_session, project_id):
+    async def test_wrong_role_is_rejected(self, strict_client, grant_actor_project, db_session, project_id):
         """矩阵第 1 步要 DESIGNER —— 复核人不能代签设计那一步。"""
+        await grant_actor_project("rev", project_id)
+
+
         d, v = await _issued(db_session, project_id)
 
         resp = await _sign(
-            client, _token(subject="rev", role="REVIEWER"), d.deliverable_id, v.version_id
+            strict_client, _token(subject="rev", role="REVIEWER"), d.deliverable_id, v.version_id
         )
 
         assert resp.status_code == 403, resp.text
         assert resp.json()["code"] == "SIGN_STEP_ROLE_MISMATCH"
 
     async def test_self_check_is_rejected_when_matrix_forbids_it(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """`can_self_check=false` 时，提交人签自己的那一步 ⇒ 403。
 
         矩阵把这条设成 false 通常意味着「这步必须由第二个人做」；
         忽略它等于让 can_self_check 变成一句没人读的配置。
         """
+        await grant_actor_project("test-user", project_id)
+
+
         d, v = await _issued(
             db_session,
             project_id,
@@ -301,44 +328,63 @@ class TestSignStepGuards:
             submitter_id=_actor_id(),
         )
 
-        resp = await _sign(client, auth, d.deliverable_id, v.version_id)
+        resp = await _sign(strict_client, auth, d.deliverable_id, v.version_id)
 
         assert resp.status_code == 403, resp.text
         assert resp.json()["code"] == "SIGN_STEP_SELF_CHECK_FORBIDDEN"
 
     async def test_self_check_is_allowed_when_matrix_permits_it(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """同一矩阵、`can_self_check=true` 时，**提交人可以签自己那一步**。
 
         提交人刻意设成与 actor 相同（`_actor_id()`）—— 否则这条用例其实测的是
         「别人签」而不是「自校」，矩阵开关的另一半就没被覆盖。
         """
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d, v = await _issued(db_session, project_id, submitter_id=_actor_id())
 
-        resp = await _sign(client, auth, d.deliverable_id, v.version_id)
+        resp = await _sign(strict_client, auth, d.deliverable_id, v.version_id)
 
         assert resp.status_code == 200, resp.text
 
     async def test_step_index_out_of_range_is_rejected(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """越界步骤 ⇒ 404 + 明确 code。
 
         ⚠️ 只断言 404 会在**端点还不存在时就绿**（FastAPI 对未注册路径也返 404）——
         那种绿会把「端点没接上」伪装成「边界处理正确」。
         """
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d, v = await _issued(db_session, project_id)
 
-        resp = await _sign(client, auth, d.deliverable_id, v.version_id, step_index=9)
+        resp = await _sign(strict_client, auth, d.deliverable_id, v.version_id, step_index=9)
 
         assert resp.status_code == 404, resp.text
         assert resp.json()["code"] == "SIGN_STEP_NOT_FOUND"
 
     async def test_signing_a_draft_deliverable_is_rejected(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """未签发（无版本行 / DRAFT）的交付物没有可推进的版本 ⇒ 409。"""
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d, v = await _issued(db_session, project_id)
         await db_session.execute(
             select(DeliverableVersion).where(DeliverableVersion.version_id == v.version_id)
@@ -346,7 +392,7 @@ class TestSignStepGuards:
         d.sign_status = DeliverableSignStatus.DRAFT
         await db_session.commit()
 
-        resp = await _sign(client, auth, d.deliverable_id, v.version_id)
+        resp = await _sign(strict_client, auth, d.deliverable_id, v.version_id)
 
         assert resp.status_code == 409, resp.text
 
@@ -379,15 +425,21 @@ class TestSignStepObservation:
         assert rows[0].step_order == 1
         assert rows[0].step_role == "DESIGNER"
 
-    async def test_progress_rows_follow_the_steps(self, client, auth, db_session, project_id):
+    async def test_progress_rows_follow_the_steps(self, strict_client, grant_actor_project, auth, db_session, project_id):
         """签到第 n 步 ⇒ 第 n 步 COMPLETED、第 n+1 步 IN_PROGRESS。
 
         甘特图就是这两行拼出来的；少写「下一步 IN_PROGRESS」的话，
         进度条永远停在第一步，看起来像卡住。
         """
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d, v = await _issued(db_session, project_id)
 
-        await _sign(client, auth, d.deliverable_id, v.version_id, step_index=1)
+        await _sign(strict_client, auth, d.deliverable_id, v.version_id, step_index=1)
 
         rows = await _progress(db_session, v.version_id)
         assert [(r.step_order, r.step_status) for r in rows] == [
@@ -395,10 +447,11 @@ class TestSignStepObservation:
             (2, WorkflowProgressState.IN_PROGRESS),
         ]
 
-    async def test_return_records_failed_step(self, client, auth, db_session, project_id):
+    async def test_return_records_failed_step(self, strict_client, grant_actor_project, auth, db_session, project_id):
+        await grant_actor_project("test-user", project_id)
         d, v = await _issued(db_session, project_id)
 
-        await _sign(client, auth, d.deliverable_id, v.version_id, decision="RETURN")
+        await _sign(strict_client, auth, d.deliverable_id, v.version_id, decision="RETURN")
 
         rows = await _progress(db_session, v.version_id)
         assert rows[0].step_status == WorkflowProgressState.FAILED
@@ -406,11 +459,12 @@ class TestSignStepObservation:
 
 class TestSignStepResponseContract:
     async def test_response_model_has_no_bare_fields(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
+        await grant_actor_project("test-user", project_id)
         d, v = await _issued(db_session, project_id)
 
-        resp = await _sign(client, auth, d.deliverable_id, v.version_id)
+        resp = await _sign(strict_client, auth, d.deliverable_id, v.version_id)
 
         assert set(resp.json()) == {
             "deliverable_id",
@@ -438,9 +492,15 @@ class TestNotificationTriggers:
         return (await db.execute(stmt)).scalars().all()
 
     async def test_sign_notifies_the_next_steps_role(
-        self, client, db_session, project_id, make_user
+        self, strict_client, grant_project, db_session, project_id, make_user
     ):
         """签完第 1 步 ⇒ 第 2 步的角色（REVIEWER）收到 SIGN_COMPLETED。"""
+
+
+
+
+        await grant_project(uuid.UUID("e7f93859-b852-5654-9b59-9a469fdcf2b5"), project_id)
+
         reviewer = await make_user("rev", ["REVIEWER"])
         await make_user("des", ["DESIGNER"])
         # ⚠️ 复核人必须有**项目授权**才能收到通知：矩阵的 sign_role 是全局
@@ -449,7 +509,7 @@ class TestNotificationTriggers:
         d, v = await _issued(db_session, project_id)
 
         resp = await _sign(
-            client, _token(subject="des", role="DESIGNER"), d.deliverable_id, v.version_id
+            strict_client, _token(subject="des", role="DESIGNER"), d.deliverable_id, v.version_id
         )
         assert resp.status_code == 200, resp.text
 
@@ -459,17 +519,23 @@ class TestNotificationTriggers:
         assert str(v.version_id) in rows[0].detail_json["deliverable_version_id"]
 
     async def test_return_notifies_the_designer_who_was_returned(
-        self, client, db_session, project_id, make_user
+        self, strict_client, grant_project, db_session, project_id, make_user
     ):
         """退回 ⇒ 通知**版本提交人**（要改内容的人），而不是全体 REVIEWER。
 
         退回的对象是「谁要返工」，所以收件人取 `version.created_by`。
         """
+
+
+
+
+        await grant_project(uuid.UUID("e7f93859-b852-5654-9b59-9a469fdcf2b5"), project_id)
+
         designer = await make_user("des", ["DESIGNER"])
         d, v = await _issued(db_session, project_id, submitter_id=designer)
 
         resp = await _sign(
-            client, _token(subject="des", role="DESIGNER"),
+            strict_client, _token(subject="des", role="DESIGNER"),
             d.deliverable_id, v.version_id, decision="RETURN",
         )
         assert resp.status_code == 200, resp.text
@@ -479,13 +545,19 @@ class TestNotificationTriggers:
         assert rows[0].kind == NotificationKind.STEP_RETURNED
 
     async def test_signer_does_not_notify_themselves(
-        self, client, db_session, project_id, make_user
+        self, strict_client, grant_project, db_session, project_id, make_user
     ):
         """自己签完自己收到通知 = 噪声，且让人误以为还有别人待办。
 
         ⚠️ 同时断言 REVIEWER **确实**收到了 —— 否则这条在「一个通知都不发」
         的实现下也会绿，而那正是它最该抓的回归。
         """
+
+
+
+
+        await grant_project(uuid.UUID("e7f93859-b852-5654-9b59-9a469fdcf2b5"), project_id)
+
         designer = await make_user("des", ["DESIGNER"])
         reviewer = await make_user("rev", ["REVIEWER"])
         await _grant_project(db_session, designer, project_id)
@@ -493,7 +565,7 @@ class TestNotificationTriggers:
         d, v = await _issued(db_session, project_id, submitter_id=designer)
 
         await _sign(
-            client, _token(subject="des", role="DESIGNER"), d.deliverable_id, v.version_id
+            strict_client, _token(subject="des", role="DESIGNER"), d.deliverable_id, v.version_id
         )
         assert await self._rows(db_session, recipient=designer) == []
         assert len(await self._rows(db_session, recipient=reviewer)) == 1
@@ -634,8 +706,10 @@ class TestSignUsesFrozenSnapshot:
     """
 
     async def test_shrinking_the_matrix_does_not_stall_in_flight_signing(
-        self, client, db_session, project_id, auth
+        self, strict_client, grant_project, grant_actor_project, db_session, project_id, auth
     ):
+        await grant_project(uuid.UUID("828aa41e-b531-5010-82db-2ed93a6042ec"), project_id)
+        await grant_actor_project("test-user", project_id)
         matrix = await _matrix(db_session, _steps())
         db_session.add(
             ProjectSignatureMatrixBinding(
@@ -660,7 +734,7 @@ class TestSignUsesFrozenSnapshot:
         await db_session.refresh(deliverable)
 
         # 走真实签发端点 ⇒ 版本带**冻结快照**
-        issued = await client.post(
+        issued = await strict_client.post(
             f"/api/v1/deliverables/{deliverable.deliverable_id}/issue",
             headers=auth,
             json={"version_purpose": "ISSUED_FOR_CONSTRUCTION"},
@@ -669,7 +743,7 @@ class TestSignUsesFrozenSnapshot:
         version_id = uuid.UUID(issued.json()["version_id"])
 
         # 第 1 步签掉
-        first = await _sign(client, auth, deliverable.deliverable_id, version_id)
+        first = await _sign(strict_client, auth, deliverable.deliverable_id, version_id)
         assert first.status_code == 200, first.text
 
         # 管理员把矩阵缩成 1 步（矩阵管理面上线后才可能发生）
@@ -679,7 +753,7 @@ class TestSignUsesFrozenSnapshot:
         # 第 2 步**仍可签**（按版本快照，不按活矩阵）—— 角色判定照旧生效
         reviewer = _token(subject="frozen-reviewer", role="REVIEWER")
         second = await _sign(
-            client, reviewer, deliverable.deliverable_id, version_id, step_index=2
+            strict_client, reviewer, deliverable.deliverable_id, version_id, step_index=2
         )
         assert second.status_code == 200, second.text
 
@@ -697,13 +771,14 @@ class TestSignStepReason:
     """
 
     async def test_return_reason_is_persisted_in_signature_summary(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
+        await grant_actor_project("test-user", project_id)
         d, v = await _issued(db_session, project_id)
         reason = "第 3 页设备清单与 P&ID 不一致"
 
         resp = await _sign(
-            client,
+            strict_client,
             auth,
             d.deliverable_id,
             v.version_id,
@@ -718,14 +793,20 @@ class TestSignStepReason:
         assert signatures[-1]["reason"] == reason
 
     async def test_return_reason_is_readable_via_snapshot_endpoint(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """理由要**能被用户看到** —— 写进去但读不出来等于没写。"""
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d, v = await _issued(db_session, project_id)
         reason = "P&ID 缺 E-101"
 
         resp = await _sign(
-            client,
+            strict_client,
             auth,
             d.deliverable_id,
             v.version_id,
@@ -734,7 +815,7 @@ class TestSignStepReason:
         )
         assert resp.status_code == 200, resp.text
 
-        snap = await client.get(
+        snap = await strict_client.get(
             f"/api/v1/deliverables/{d.deliverable_id}/versions/{v.rev}/snapshot",
             headers=auth,
         )
@@ -742,11 +823,17 @@ class TestSignStepReason:
         signatures = (snap.json()["signature_summary_json"] or {}).get("signatures", [])
         assert signatures[-1]["reason"] == reason
 
-    async def test_reason_is_optional_for_sign(self, client, auth, db_session, project_id):
+    async def test_reason_is_optional_for_sign(self, strict_client, grant_actor_project, auth, db_session, project_id):
         """签名不写理由 ⇒ 汇总里**没有** `reason` 键（不是空串占位）。"""
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d, v = await _issued(db_session, project_id)
 
-        resp = await _sign(client, auth, d.deliverable_id, v.version_id)
+        resp = await _sign(strict_client, auth, d.deliverable_id, v.version_id)
 
         assert resp.status_code == 200, resp.text
         await db_session.refresh(v)
@@ -757,10 +844,10 @@ class TestSignStepReason:
 class TestSignStepRequestStrict:
     """请求体**多传/拼错**字段 ⇒ 422（不是静默丢弃）。"""
 
-    async def test_unknown_field_is_422(self, client, auth, db_session, project_id):
+    async def test_unknown_field_is_422(self, strict_client, auth, db_session, project_id):
         d, v = await _issued(db_session, project_id)
 
-        resp = await client.post(
+        resp = await strict_client.post(
             f"/api/v1/deliverables/{d.deliverable_id}/sign-step",
             headers=auth,
             # ⚠️ `reasn` 拼错 ⇒ 若被静默丢弃 ⇒ 退回**没有理由**且无报错
@@ -774,11 +861,12 @@ class TestSignStepRequestStrict:
 
         assert resp.status_code == 422, resp.text
 
-    async def test_known_fields_are_accepted(self, client, auth, db_session, project_id):
+    async def test_known_fields_are_accepted(self, strict_client, grant_actor_project, auth, db_session, project_id):
+        await grant_actor_project("test-user", project_id)
         d, v = await _issued(db_session, project_id)
 
         resp = await _sign(
-            client, auth, d.deliverable_id, v.version_id, decision="RETURN", reason="缺 E-101"
+            strict_client, auth, d.deliverable_id, v.version_id, decision="RETURN", reason="缺 E-101"
         )
 
         assert resp.status_code == 200, resp.text
@@ -794,12 +882,12 @@ class TestCheckerCanReadDeliverables:
     """
 
     async def test_checker_can_list_project_deliverables(
-        self, client, db_session, project_id
+        self, strict_client, db_session, project_id
     ):
         await _issued(db_session, project_id)
         await _grant_project(db_session, _actor_id("chk"), project_id)
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables?project_id={project_id}",
             headers=_token(subject="chk", role="CHECKER"),
         )
@@ -808,13 +896,13 @@ class TestCheckerCanReadDeliverables:
         assert resp.json()["total"] >= 1
 
     async def test_checker_still_cannot_issue(
-        self, client, db_session, project_id
+        self, strict_client, db_session, project_id
     ):
         """⚠️ 放行的是**读** —— 签发仍限作者侧（DESIGNER / SYSTEM_ADMIN）。"""
         d, _ = await _issued(db_session, project_id)
         await _grant_project(db_session, _actor_id("chk"), project_id)
 
-        resp = await client.post(
+        resp = await strict_client.post(
             f"/api/v1/deliverables/{d.deliverable_id}/issue",
             headers=_token(subject="chk", role="CHECKER"),
             json={"version_purpose": "ISSUED_FOR_CONSTRUCTION"},
@@ -833,13 +921,13 @@ class TestDeliverableListSignStatusFilter:
     """
 
     async def test_invalid_sign_status_is_422(
-        self, client, db_session, project_id
+        self, strict_client, db_session, project_id
     ):
         """非法值 ⇒ 422（**不是** 200 空表 · **不是** 500）。"""
         await _issued(db_session, project_id)
         await _grant_project(db_session, _actor_id("chk"), project_id)
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables?project_id={project_id}&sign_status=NOT_A_STATUS",
             headers=_token(subject="chk", role="CHECKER"),
         )
@@ -847,17 +935,17 @@ class TestDeliverableListSignStatusFilter:
         assert resp.status_code == 422, resp.text
 
     async def test_valid_sign_status_is_accepted_and_filters(
-        self, client, db_session, project_id
+        self, strict_client, db_session, project_id
     ):
         """正对照：合法值 ⇒ 200 且**真的在筛**（不是「带参数但没筛」）。"""
         d, _ = await _issued(db_session, project_id)
         await _grant_project(db_session, _actor_id("chk"), project_id)
 
-        hit = await client.get(
+        hit = await strict_client.get(
             f"/api/v1/deliverables?project_id={project_id}&sign_status=PENDING",
             headers=_token(subject="chk", role="CHECKER"),
         )
-        miss = await client.get(
+        miss = await strict_client.get(
             f"/api/v1/deliverables?project_id={project_id}&sign_status=APPROVED",
             headers=_token(subject="chk", role="CHECKER"),
         )

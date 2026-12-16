@@ -4840,7 +4840,15 @@ export interface paths {
          */
         get: operations["list_project_templates_api_v1_project_templates_get"];
         put?: never;
-        post?: never;
+        /**
+         * 建项目模板（SYSTEM_ADMIN · 裁决实施批 E · TODO-206）
+         * @description 建模板 ⇒ **DRAFT** + 它的配置资产（**同事务**）。
+         *
+         *     ⚠️ **为什么建出来是 DRAFT** —— 模板**不能一步到位**成 PUBLISHED
+         *     ⇒ ⇒ ⇒ 得走 `submit → approve → publish` ⇒ ⇒ ⇒ 与其它配置资产**同款流程**
+         *     ⇒ ⇒ ⇒ 审计留痕完整（E3：一次一转移）。
+         */
+        post: operations["create_project_template_api_v1_project_templates_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4872,6 +4880,86 @@ export interface paths {
          *     **由本端点补上**。
          */
         post: operations["apply_template_api_v1_projects__project_id__apply_template_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project-templates/{template_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 模板 DRAFT → PENDING（SYSTEM_ADMIN · 裁决实施批 E）
+         * @description DRAFT → PENDING（提交评审）。
+         */
+        post: operations["submit_project_template_api_v1_project_templates__template_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project-templates/{template_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 模板 PENDING → APPROVED（SYSTEM_ADMIN · 裁决实施批 E）
+         * @description PENDING → APPROVED（CATEGORY_1 = **单层**审批 ⇒ 一次批准即过）。
+         */
+        post: operations["approve_project_template_api_v1_project_templates__template_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project-templates/{template_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 模板 APPROVED → PUBLISHED（SYSTEM_ADMIN · 裁决实施批 E）
+         * @description APPROVED → PUBLISHED（发布后**列表端点**才看得到它）。
+         */
+        post: operations["publish_project_template_api_v1_project_templates__template_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project-templates/{template_id}/obsolete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 模板 → OBSOLETE（SYSTEM_ADMIN · 裁决实施批 E）
+         * @description → OBSOLETE（允许从 DRAFT / APPROVED / PUBLISHED 直接出局）。
+         */
+        post: operations["obsolete_project_template_api_v1_project_templates__template_id__obsolete_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7806,6 +7894,43 @@ export interface components {
             unit_system_source: components["schemas"]["UnitSystemSource"];
         };
         /**
+         * ApprovalStep
+         * @description 单步审批定义（项目模板 record_approval.steps 内嵌项）。
+         *
+         *     业务：role 指定审批角色（DESIGNER/CHECKER/REVIEWER/APPROVER），
+         *     level 1-4 步；can_self_check/can_skip 控制是否允许自校/跳过（流程柔性）。
+         */
+        ApprovalStep: {
+            /**
+             * Role
+             * @description 审批角色（DESIGNER/CHECKER/REVIEWER/APPROVER）
+             */
+            role: string;
+            /**
+             * Level
+             * @description 审批层级（1-4 步审批）
+             */
+            level?: number | null;
+            /**
+             * Required
+             * @description 是否必须审批
+             * @default true
+             */
+            required: boolean;
+            /**
+             * Can Self Check
+             * @description 是否允许自校
+             * @default false
+             */
+            can_self_check: boolean;
+            /**
+             * Can Skip
+             * @description 是否允许跳过
+             * @default false
+             */
+            can_skip: boolean;
+        };
+        /**
          * ApprovalStepRequest
          * @description 推进/退回当前批准步骤。
          */
@@ -9815,6 +9940,49 @@ export interface components {
             };
         };
         /**
+         * CreateProjectTemplateRequest
+         * @description **建**项目模板的请求体（裁决实施批 E · TODO-206 · E2/E3）。
+         *
+         *     ⚠️ **为什么 `default_config` 是 `ProjectTemplateConfig` 而不是 `dict`** ——
+         *     `scripts/check_openapi_payload_coverage.py` 的裸字段棘轮**恰好顶满**（71）
+         *     ⇒ ⇒ ⇒ 任何 `dict` 字段都会**立刻爆** ⇒ ⇒ ⇒ ⇒ 这里全部用**命名模型**
+         *     ⇒ ⇒ ⇒ 前端类型能自动生成（`openapi-typescript`）。
+         *
+         *     ⚠️ **为什么 `bedd_defaults` 收「嵌套」而库里存「扁平」** ——
+         *     库里的 `bedd_defaults_json` 是**扁平**（`{"meteorology.pressure": 101.325}`）
+         *     ⇒ ⇒ ⇒ 但**裸 dict 字段会爆棘轮** ⇒ ⇒ ⇒ ⇒ 故 API 收**嵌套的 BEDD 文档**
+         *     （`BeddDocument` ⇒ 与项目侧 `bedd_json` **同形**）⇒ ⇒ ⇒ 服务层负责摊平。
+         */
+        CreateProjectTemplateRequest: {
+            /**
+             * Name
+             * @description 模板名
+             */
+            name: string;
+            /**
+             * Industry
+             * @description 行业
+             */
+            industry?: string | null;
+            /**
+             * Version
+             * @description 模板版本号
+             * @default 1.0.0
+             */
+            version: string;
+            /** @description 模板的 7 段配置 */
+            default_config: components["schemas"]["ProjectTemplateConfig"];
+            /** @description 输入清单 */
+            checklist?: components["schemas"]["ProjectTemplateChecklistConfig"] | null;
+            /**
+             * Unit System
+             * @description 默认单位制（SI / US）
+             */
+            unit_system?: string | null;
+            /** @description BEDD 默认值（只填空缺） */
+            bedd_defaults?: components["schemas"]["BeddDocument"] | null;
+        };
+        /**
          * CreateStreamRequest
          * @description 精简创建请求：project_id 从 URL 取；workspace_id 可缺省。
          */
@@ -10102,6 +10270,27 @@ export interface components {
             efficiency: number;
             /** Npshr M */
             npshr_m: number;
+        };
+        /**
+         * CustomerApprovalConfig
+         * @description 业主审批配置（项目模板内嵌段，控制业主侧签批规则）。
+         *
+         *     业务：proxy_allowed 控制业主是否允许代理签批，
+         *     attachment_required 默认 True 要求业主审批带附件（合规归档）。
+         */
+        CustomerApprovalConfig: {
+            /**
+             * Proxy Allowed
+             * @description 是否允许代理签批
+             * @default false
+             */
+            proxy_allowed: boolean;
+            /**
+             * Attachment Required
+             * @description 是否必须附件
+             * @default true
+             */
+            attachment_required: boolean;
         };
         /**
          * CustomerApprovalProxyRequest
@@ -15099,6 +15288,52 @@ export interface components {
             unread_count: number;
         };
         /**
+         * NumberingConfig
+         * @description 编号规则配置（项目模板内嵌段，定义位号生成器）。
+         *
+         *     业务：segments 按序拼接生成位号（P-、项目代码-、序号-...），
+         *     separator 片段间分隔符（默认 -），revision_separate 控制版本号是否独立。
+         */
+        NumberingConfig: {
+            /**
+             * Segments
+             * @description 编号片段列表
+             */
+            segments: components["schemas"]["NumberingSegment"][];
+            /**
+             * Separator
+             * @description 片段间分隔符
+             * @default -
+             */
+            separator: string;
+            /**
+             * Revision Separate
+             * @description 版本号是否独立分隔
+             * @default true
+             */
+            revision_separate: boolean;
+        };
+        /**
+         * NumberingSegment
+         * @description 编号片段定义（项目模板 numbering.segments 内嵌项）。
+         *
+         *     业务：6 种类型片段（PREFIX/PROJECT_CODE/SEQ/SUFFIX/YEAR/CATEGORY）按序拼接
+         *     生成项目编号；value 仅 PREFIX/SUFFIX/CATEGORY 必填（具体字面值）。
+         */
+        NumberingSegment: {
+            /**
+             * Type
+             * @description 编号片段类型
+             * @enum {string}
+             */
+            type: "PREFIX" | "PROJECT_CODE" | "SEQ" | "SUFFIX" | "YEAR" | "CATEGORY";
+            /**
+             * Value
+             * @description 片段字面值（如 PREFIX='P-'）
+             */
+            value?: string | null;
+        };
+        /**
          * ObsoleteRequest
          * @description 弃用记录（ADR-0009）。理由必填 —— 空理由的弃用事后无从追溯为什么作废。
          */
@@ -16536,6 +16771,83 @@ export interface components {
             is_active?: boolean | null;
         };
         /**
+         * ProjectTemplateChecklistConfig
+         * @description 输入清单（模板 `checklist_json`）。
+         */
+        ProjectTemplateChecklistConfig: {
+            /**
+             * Items
+             * @description 清单条目
+             */
+            items?: components["schemas"]["ProjectTemplateChecklistItem"][];
+        };
+        /**
+         * ProjectTemplateChecklistItem
+         * @description 输入清单的**一个条目**（模板 `checklist_json.items[]`）。
+         *
+         *     ⚠️ **形状与 `scripts/seed_project_templates.py` 的 `CHECKLIST_A/B` 一致**
+         *     ⇒ ⇒ ⇒ 建模板端点收**同一个形状** ⇒ ⇒ ⇒ 存量模板与新建模板**同构**。
+         *
+         *     ⚠️ **为什么名字带 `ProjectTemplate` 前缀** —— 仓里**已有一个同名领域**
+         *     （`ChecklistItemCreate` / `ChecklistItemOut` / `ChecklistItemPut`
+         *     ⇒ ⇒ ⇒ **清单模块**自己的行）⇒ ⇒ ⇒ 若本类也叫 `ChecklistItem`
+         *     ⇒ ⇒ ⇒ 生成契约里就多一个**同名 schema**
+         *     ⇒ ⇒ ⇒ 前端 `src/types/checklist.ts` 里**手写的** `ChecklistItem`
+         *     立刻与它**同名** ⇒ ⇒ ⇒ 前端「同名手写类型棘轮」当场红
+         *     ⇒ ⇒ ⇒ ⇒ 两者是**不同领域** ⇒ ⇒ ⇒ 故本类**必须**带前缀。
+         */
+        ProjectTemplateChecklistItem: {
+            /**
+             * Item Key
+             * @description 条目键（apply 时按它落库）
+             */
+            item_key: string;
+            /**
+             * Item Label
+             * @description 界面显示名
+             */
+            item_label: string;
+            /**
+             * Required
+             * @description 是否必填
+             * @default true
+             */
+            required: boolean;
+            /**
+             * Module
+             * @description 所属模块（BEDD / PMS / …）
+             */
+            module?: string | null;
+            /**
+             * Input Category
+             * @description 输入分类（REQUIRED / OPTIONAL）
+             */
+            input_category?: string | null;
+        };
+        /**
+         * ProjectTemplateConfig
+         * @description 项目模板配置根（项目级模板总入口，承载 7 段可配置子项）。
+         *
+         *     业务：7 段均为 Optional（项目模板按需配置），分别覆盖：
+         *     记录审批/物流审批/编号规则/业主审批/签署矩阵/版本序列/逆审角色。
+         */
+        ProjectTemplateConfig: {
+            /** @description 记录审批配置 */
+            record_approval?: components["schemas"]["RecordApprovalConfig"] | null;
+            /** @description 物流审批配置 */
+            stream_approval?: components["schemas"]["StreamApprovalConfig"] | null;
+            /** @description 编号规则配置 */
+            numbering?: components["schemas"]["NumberingConfig"] | null;
+            /** @description 业主审批配置 */
+            customer_approval?: components["schemas"]["CustomerApprovalConfig"] | null;
+            /** @description 签署矩阵绑定 */
+            signature_matrix?: components["schemas"]["SignatureMatrixBinding"] | null;
+            /** @description 版本序列配置 */
+            version_sequence?: components["schemas"]["VersionSequenceConfig"] | null;
+            /** @description 逆审角色配置 */
+            reversal_role?: components["schemas"]["ReversalRoleConfig"] | null;
+        };
+        /**
          * ProjectTemplateSummary
          * @description 项目模板**摘要**（P10-K · W-3 · `GET /api/v1/project-templates` 的响应）。
          *
@@ -17212,6 +17524,20 @@ export interface components {
              * @description 动作后的 sign_status
              */
             to_status: string;
+        };
+        /**
+         * RecordApprovalConfig
+         * @description 记录审批配置（项目模板内嵌段，1~4 步审批步骤列表）。
+         *
+         *     业务：项目级审批流 1~4 步；min_length=1（项目必须至少有 1 步），
+         *     max_length=4（最多 4 步，对应 SPEC §3.1 锁定）。
+         */
+        RecordApprovalConfig: {
+            /**
+             * Steps
+             * @description 审批步骤 1~4 步
+             */
+            steps: components["schemas"]["ApprovalStep"][];
         };
         /**
          * RecordBindingResponse
@@ -18267,6 +18593,20 @@ export interface components {
             reason: string;
         };
         /**
+         * ReversalRoleConfig
+         * @description 逆审角色配置（项目模板内嵌段，指定可执行 REVERSAL_PENDING 审批的角色）。
+         *
+         *     业务：reversal_approver_role 指定哪个角色（DESIGNER/APPROVER）有权批准
+         *     记录状态从 CHANGED 撤回到 DRAFT；一般限定为高权限角色（不可自逆）。
+         */
+        ReversalRoleConfig: {
+            /**
+             * Reversal Approver Role
+             * @description 可逆审批角色
+             */
+            reversal_approver_role: string;
+        };
+        /**
          * ReviewLogItem
          * @description 一条校核记录（一次校对相关状态转移）。
          */
@@ -19224,6 +19564,25 @@ export interface components {
              * @description 本步动作发生时刻
              */
             signed_at: string;
+        };
+        /**
+         * SignatureMatrixBinding
+         * @description 签署矩阵绑定（项目模板内嵌段，引用公司级签名矩阵）。
+         *
+         *     业务：matrix_name 引用签名矩阵名（如 DESIGN_MATRIX），steps 是 1~4 步
+         *     审批步骤；与 record_approval 互斥（用其一即可）。
+         */
+        SignatureMatrixBinding: {
+            /**
+             * Matrix Name
+             * @description 签署矩阵名
+             */
+            matrix_name: string;
+            /**
+             * Steps
+             * @description 签署步骤
+             */
+            steps: components["schemas"]["ApprovalStep"][];
         };
         /**
          * SignatureMatrixListResponse
@@ -20212,6 +20571,22 @@ export interface components {
             redis: components["schemas"]["ComponentStatus"];
             queue: components["schemas"]["QueueStatus"];
             ldap: components["schemas"]["ComponentStatus"];
+        };
+        /**
+         * StreamApprovalConfig
+         * @description 物流审批深度配置（项目模板内嵌段，锁定 1/2 步）。
+         *
+         *     业务：max_depth=1 表示仅 1 级审批（自校），max_depth=2 表示 2 级审批
+         *     （校核 + 审核）；默认 2 是较严的项目标准。
+         */
+        StreamApprovalConfig: {
+            /**
+             * Max Depth
+             * @description 物流审批最大深度 1 或 2 步
+             * @default 2
+             * @enum {integer}
+             */
+            max_depth: 1 | 2;
         };
         /**
          * StreamBase
@@ -23307,6 +23682,54 @@ export interface components {
              * @description 变更说明
              */
             change_note?: string | null;
+        };
+        /**
+         * VersionSequenceConfig
+         * @description 版本序列配置（项目模板内嵌段，控制 A/B/C 版本号生成）。
+         *
+         *     业务：skip_alpha_versions 控制是否跳过 A/B/C 字母版本（默认 False）；
+         *     allowed_purposes 限定允许的版本目的（**13 值 `VersionPurpose`** · 空 = 不限制）；
+         *     special_suffixes 特殊后缀（如 `["R"]` = Demolition P&IDs）。
+         *
+         *     ⚠️ **批 I 换了词表**：旧版是 `["DRAFT","PUBLISHED","CHANGE_NOTICE"]`
+         *     ⇒ ⇒ ⇒ 那三个值**不在** 13 值 `VersionPurpose` 里 ⇒ ⇒ ⇒ 迁移 `p10_012`
+         *     把存量值**置 NULL**（= 不限制）⇒ ⇒ ⇒ 否则模板一落库就把签发全拒。
+         */
+        VersionSequenceConfig: {
+            /**
+             * Skip Alpha Versions
+             * @description 是否跳过 A/B/C 字母版本
+             * @default false
+             */
+            skip_alpha_versions: boolean;
+            /**
+             * Allowed Purposes
+             * @description 允许的版本目的（13 值 VersionPurpose）· 空 = 不限制
+             */
+            allowed_purposes?: ("INTER_DISCIPLINE_CHECK" | "INTERNAL_REVIEW" | "CUSTOMER_REVIEW" | "RE_CUSTOMER_REVIEW" | "ISSUED_FOR_DESIGN" | "ISSUED_FOR_PURCHASE" | "ISSUED_FOR_CONSTRUCTION" | "ISSUED_FOR_USE" | "ISSUED_FOR_BID" | "ISSUED_FOR_CHANGE" | "AS_BUILT" | "INFORMATION_ONLY" | "VOID")[];
+            /**
+             * Special Suffixes
+             * @description 特殊后缀（如 ['R'] = Demolition P&IDs）
+             */
+            special_suffixes?: string[];
+            /**
+             * Sequence Name
+             * @description 版本序列名称（SUP-004 §3.5 · 默认 STANDARD）
+             * @default STANDARD
+             */
+            sequence_name: string;
+            /**
+             * Enable As Built
+             * @description 是否启用竣工版（AS_BUILT）
+             * @default true
+             */
+            enable_as_built: boolean;
+            /**
+             * Enable Information Only
+             * @description 是否启用信息参考版（INFORMATION_ONLY）
+             * @default true
+             */
+            enable_information_only: boolean;
         };
         /**
          * WaterBalanceRequest
@@ -32650,6 +33073,41 @@ export interface operations {
             };
         };
     };
+    create_project_template_api_v1_project_templates_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProjectTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTemplateSummary"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     apply_template_api_v1_projects__project_id__apply_template_post: {
         parameters: {
             query?: never;
@@ -32676,6 +33134,138 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    submit_project_template_api_v1_project_templates__template_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTemplateSummary"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_project_template_api_v1_project_templates__template_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTemplateSummary"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    publish_project_template_api_v1_project_templates__template_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTemplateSummary"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    obsolete_project_template_api_v1_project_templates__template_id__obsolete_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTemplateSummary"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

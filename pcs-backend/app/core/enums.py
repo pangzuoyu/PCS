@@ -292,25 +292,6 @@ class UnitSystem(str, enum.Enum):
     US = "US"
 
 
-class ProjectTemplateStatus(str, enum.Enum):
-    """项目模板的**发布状态**（P10-K · W-3b）。
-
-    ⚠️ **不是** config 资产那套 5 态（`ConfigStatus` 的
-    DRAFT/PENDING/APPROVED/PUBLISHED/OBSOLETE）⇒ ⇒ ⇒ 模板**不走**那套审核流
-    ⇒ ⇒ ⇒ 本批**只有 seed 写 `PUBLISHED`** ⇒ ⇒ ⇒ **没有发布端点**
-    ⇒ ⇒ ⇒（运营与发布流程另开 · **TODO-206**）。
-
-    ⚠️ **历史值 `ACTIVE`** —— 旧列的默认值是 `ACTIVE` ⇒ ⇒ ⇒ 而那**不是**
-    本词表里的值 ⇒ ⇒ ⇒ ⇒ 迁移 `p10_006` 把 `ACTIVE` **映射成 `DRAFT`**
-    ⇒ ⇒ ⇒（映射成 PUBLISHED 是撒谎：没人审核过它）⇒ ⇒ ⇒ 旧模板因此
-    **不进**「已发布」列表 ⇒ ⇒ ⇒ 需要时由运维改状态。
-    """
-
-    DRAFT = "DRAFT"
-    PUBLISHED = "PUBLISHED"
-    OBSOLETE = "OBSOLETE"
-
-
 class ProjectStatus(str, enum.Enum):
     """项目**两态**（P10-K · W-2c · 兑现 SPEC §12.4 V1.6 的旧承诺）。
 

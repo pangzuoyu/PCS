@@ -19,12 +19,6 @@
 - 复用 sample_pc_token (PROCESS_CONTROLLER) for ACL test
 - pws_setup fixture per test_sync_service.py 模式
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -133,7 +127,7 @@ async def pws_setup_with_pump(db_session: AsyncSession) -> AsyncIterator[dict]:
 
 
 async def test_api_list_equipment_200(
-    client, db_session, sample_user_token, pws_setup_with_pump, grant_project
+    strict_client, db_session, sample_user_token, pws_setup_with_pump, grant_project
 ):
     """GET /api/v1/equipment-list 200 + 返回创建的 EquipmentList。
 
@@ -155,7 +149,7 @@ async def test_api_list_equipment_200(
         db=db_session,
     )
 
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equipment-list",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -168,9 +162,9 @@ async def test_api_list_equipment_200(
     )
 
 
-async def test_api_get_equipment_404_when_missing(client, sample_user_token):
+async def test_api_get_equipment_404_when_missing(strict_client, sample_user_token):
     """GET /api/v1/equipment-list/{id} 404 when not found."""
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/equipment-list/{uuid.uuid4()}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -178,10 +172,12 @@ async def test_api_get_equipment_404_when_missing(client, sample_user_token):
 
 
 async def test_api_sync_equipment_200(
-    client, db_session, sample_user_token, pws_setup_with_pump
+    strict_client, db_session, sample_user_token, pws_setup_with_pump,
+    grant_actor_project,
 ):
     """POST /api/v1/equipment-list/{id}/sync 200 + 返回 was_created=True。"""
     pws = pws_setup_with_pump
+    await grant_actor_project("test-user", pws["project_id"])
     # 先 sync 创建 EquipmentList（拿到 equipment_id）
     record = await sync_from_source(
         source_module="PUMP",
@@ -191,7 +187,7 @@ async def test_api_sync_equipment_200(
     )
     equipment_id = record.equipment_id
 
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/equipment-list/{equipment_id}/sync",
         headers={"Authorization": f"Bearer {sample_user_token}"},
         json={
@@ -207,7 +203,8 @@ async def test_api_sync_equipment_200(
 
 
 async def test_api_bulk_sync_equipment_partial_failure(
-    client, db_session, sample_user_token, pws_setup_with_pump
+    strict_client, db_session, sample_user_token, pws_setup_with_pump,
+    grant_actor_project,
 ):
     """POST /api/v1/equipment-list/bulk-sync 200 + partial failure 容错。
 
@@ -215,7 +212,8 @@ async def test_api_bulk_sync_equipment_partial_failure(
     Schema 不再 422, service 层 bulk_sync_from_sources 容错 catch unknown.
     """
     pws = pws_setup_with_pump
-    r = await client.post(
+    await grant_actor_project("test-user", pws["project_id"])
+    r = await strict_client.post(
         "/api/v1/equipment-list/bulk-sync",
         headers={"Authorization": f"Bearer {sample_user_token}"},
         json={
@@ -240,7 +238,7 @@ async def test_api_bulk_sync_equipment_partial_failure(
 
 
 async def test_api_list_equipment_process_controller_allowed(
-    client, db_session, sample_pc_token, pws_setup_with_pump, grant_project
+    strict_client, db_session, sample_pc_token, pws_setup_with_pump, grant_project
 ):
     """ACL: PROCESS_CONTROLLER 角色可访问 GET list（DESIGNER/PC/SYSTEM_ADMIN 三档）。
 
@@ -256,16 +254,16 @@ async def test_api_list_equipment_process_controller_allowed(
         source_record_id=pws["pump_id"],
         db=db_session,
     )
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equipment-list",
         headers={"Authorization": f"Bearer {sample_pc_token}"},
     )
     assert r.status_code == 200
 
 
-async def test_api_list_equipment_unauthenticated_401(client):
+async def test_api_list_equipment_unauthenticated_401(strict_client):
     """GET list unauthenticated → 401。"""
-    r = await client.get("/api/v1/equipment-list")
+    r = await strict_client.get("/api/v1/equipment-list")
     assert r.status_code == 401
 
 
@@ -275,7 +273,7 @@ async def test_api_list_equipment_unauthenticated_401(client):
 
 
 async def test_api_delete_equipment_writes_audit_log_f_p2_009(
-    client, db_session
+    strict_client, db_session, grant_actor_project
 ):
     """DELETE /equipment-list/{id} → 204 + 写 equipment_deletion_audit (F-P2-009).
 
@@ -295,6 +293,9 @@ async def test_api_delete_equipment_writes_audit_log_f_p2_009(
     import uuid as _uuid
     project_id = _uuid.uuid4()
     workspace_id = _uuid.uuid4()
+
+    # ⚠️ DELETE 端点带项目守卫 ⇒ ⇒ 管理员身份也要**显式授权**才不被 404。
+    await grant_actor_project("test-admin", project_id)
 
     # 1. 用 PG 风格直接 INSERT 绕开 FK (SQLite 测试无 PG enum, 单测只验证 audit 写)
     #    EquipmentList 必须先存在, 即使 FK 不严格验证
@@ -333,7 +334,7 @@ async def test_api_delete_equipment_writes_audit_log_f_p2_009(
     pw_id = pw.id
 
     # 3. DELETE equipment (admin token)
-    r = await client.delete(
+    r = await strict_client.delete(
         f"/api/v1/equipment-list/{eq_id}",
         headers={"Authorization": f"Bearer {admin_token}"},
     )
@@ -356,7 +357,7 @@ async def test_api_delete_equipment_writes_audit_log_f_p2_009(
 
 
 async def test_api_delete_equipment_requires_admin_f_p2_009(
-    client, sample_user_token, db_session
+    strict_client, sample_user_token, db_session
 ):
     """DELETE /equipment-list/{id} non-admin → 403 (F-P2-009: 不可逆操作)."""
 
@@ -373,7 +374,7 @@ async def test_api_delete_equipment_requires_admin_f_p2_009(
     await db_session.commit()
     eq_id = eq.equipment_id
 
-    r = await client.delete(
+    r = await strict_client.delete(
         f"/api/v1/equipment-list/{eq_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -442,7 +443,7 @@ async def _equip_with_source(
 
 
 async def test_api_list_equipment_exposes_source_sign_status(
-    client, db_session, sample_user_token, pws_setup_with_pump, grant_project
+    strict_client, db_session, sample_user_token, pws_setup_with_pump, grant_project
 ):
     """列表端点给出**来源侧**签署状态（ADR-0025 的第二个事实）。
 
@@ -455,7 +456,7 @@ async def test_api_list_equipment_exposes_source_sign_status(
     await grant_project(derive_user_id("test-user"), pws["project_id"])
     await _equip_with_source(db_session, pws, source_sign_status="STALE")
 
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equipment-list",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -468,7 +469,7 @@ async def test_api_list_equipment_exposes_source_sign_status(
 
 
 async def test_api_get_equipment_exposes_source_sign_status(
-    client, db_session, sample_user_token, pws_setup_with_pump, grant_project
+    strict_client, db_session, sample_user_token, pws_setup_with_pump, grant_project
 ):
     """单条端点也给出来源侧状态（不能只有列表有）。"""
     pws = pws_setup_with_pump
@@ -477,7 +478,7 @@ async def test_api_get_equipment_exposes_source_sign_status(
     await grant_project(derive_user_id("test-user"), pws["project_id"])
     record = await _equip_with_source(db_session, pws, source_sign_status="CHANGED")
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/equipment-list/{record.equipment_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -486,7 +487,7 @@ async def test_api_get_equipment_exposes_source_sign_status(
 
 
 async def test_api_equipment_source_sign_status_null_when_source_missing(
-    client, db_session, sample_user_token, pws_setup_with_pump, grant_project
+    strict_client, db_session, sample_user_token, pws_setup_with_pump, grant_project
 ):
     """源行不存在 ⇒ `source_sign_status` 为 null（**不是**「同步中」）。"""
     pws = pws_setup_with_pump
@@ -506,7 +507,7 @@ async def test_api_equipment_source_sign_status_null_when_source_missing(
     )
     await db_session.commit()
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/equipment-list/{record.equipment_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -515,7 +516,7 @@ async def test_api_equipment_source_sign_status_null_when_source_missing(
 
 
 async def test_api_equipment_source_sign_status_null_for_unsupported_module(
-    client, db_session, sample_user_token, pws_setup_with_pump, grant_project
+    strict_client, db_session, sample_user_token, pws_setup_with_pump, grant_project
 ):
     """来源模块不在 dispatch 表内（如 PIPING）⇒ `source_sign_status` 为 null。
 
@@ -539,7 +540,7 @@ async def test_api_equipment_source_sign_status_null_for_unsupported_module(
     db_session.add(eq)
     await db_session.commit()
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/equipment-list/{eq.equipment_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -548,7 +549,7 @@ async def test_api_equipment_source_sign_status_null_for_unsupported_module(
 
 
 async def test_api_equipment_exposes_actual_data_status(
-    client, db_session, sample_user_token, pws_setup_with_pump, grant_project
+    strict_client, db_session, sample_user_token, pws_setup_with_pump, grant_project
 ):
     """`actual_data_status` 透传（ADR-0025 的 NEED_RECALC 语义）。"""
     pws = pws_setup_with_pump
@@ -562,7 +563,7 @@ async def test_api_equipment_exposes_actual_data_status(
         equipment_actual_data_status="NEED_RECALC",
     )
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/equipment-list/{record.equipment_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -571,7 +572,7 @@ async def test_api_equipment_exposes_actual_data_status(
 
 
 async def test_api_list_equipment_source_status_no_n_plus_one(
-    client,
+    strict_client,
     db_session,
     sample_user_token,
     pws_setup_with_pump,
@@ -629,7 +630,7 @@ async def test_api_list_equipment_source_status_no_n_plus_one(
     await db_session.commit()
 
     select_statements.clear()
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equipment-list",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -642,10 +643,12 @@ async def test_api_list_equipment_source_status_no_n_plus_one(
 
 
 async def test_api_sync_equipment_response_has_source_sign_status(
-    client, db_session, sample_user_token, pws_setup_with_pump
+    strict_client, db_session, sample_user_token, pws_setup_with_pump,
+    grant_actor_project,
 ):
     """sync 端点的响应体也带来源侧状态（契约一致性）。"""
     pws = pws_setup_with_pump
+    await grant_actor_project("test-user", pws["project_id"])
     record = await sync_from_source(
         source_module="PUMP",
         source_service="pump_service",
@@ -653,7 +656,7 @@ async def test_api_sync_equipment_response_has_source_sign_status(
         db=db_session,
     )
 
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/equipment-list/{record.equipment_id}/sync",
         headers={"Authorization": f"Bearer {sample_user_token}"},
         json={

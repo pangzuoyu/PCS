@@ -92,7 +92,7 @@ def _uid() -> uuid.UUID:
 
 
 async def test_another_projects_style_is_404_and_shaped_like_not_found(
-    strict_client, db_session, grant_project
+    grant_actor_project, strict_client, db_session, grant_project
 ):
     """⚠️ 项目级样式：**非成员读不到**，且「无权」与「不存在」**逐字同形**。
 
@@ -100,6 +100,7 @@ async def test_another_projects_style_is_404_and_shaped_like_not_found(
     ⇒ ⇒ ⇒ 与写面的 404 语义（`_guard.check_project_access_or_404`）一致。
     """
     mine = await _project(db_session)
+
     theirs = await _project(db_session)
     await grant_project(_uid(), mine)
     their_style = _style(project_id=theirs)

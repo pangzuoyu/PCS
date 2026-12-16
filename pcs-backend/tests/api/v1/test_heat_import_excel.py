@@ -14,12 +14,6 @@
 嗅探失败时的默认分支是「按老的走」，而老 parser 对 Excel 会抛
 「首行无法判别版本」，错误信息指向版本而不是「这是 Excel 请换个入口」。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -51,7 +45,9 @@ def _form(**over):
 
 
 @pytest.mark.asyncio
-async def test_import_accepts_an_excel_report(client, auth_designer, db_session):
+async def test_import_accepts_an_excel_report(
+    grant_actor_project, strict_client, auth_designer, db_session
+):
     """真实 Xace 报表走完整 HTTP 路径 → 201，且**新字段真的落库**。
 
     ⚠️ 「端点返回 201」不等于「字段落库了」—— 中间隔着
@@ -63,12 +59,14 @@ async def test_import_accepts_an_excel_report(client, auth_designer, db_session)
 
     from app.models.calc import HeatResult
 
-    r = await client.post(
+    project_id = uuid.uuid4()
+    await grant_actor_project("d1", project_id)
+    r = await strict_client.post(
         "/api/v1/heat/import-htri",
         headers=auth_designer,
         files={"file": ("A-101.xls", XACE.read_bytes(),
                         "application/vnd.ms-excel")},
-        data=_form(),
+        data=_form(project_id=str(project_id)),
     )
     assert r.status_code == 201, r.text
 
@@ -89,7 +87,9 @@ async def test_import_accepts_an_excel_report(client, auth_designer, db_session)
 
 
 @pytest.mark.asyncio
-async def test_excel_import_error_says_excel_not_version(client, auth_designer, tmp_path):
+async def test_excel_import_error_says_excel_not_version(
+    grant_actor_project, strict_client, auth_designer, tmp_path
+):
     """传一个不是 HTRI 报表的 xlsx → 错误信息要说「不是报表」，
     **不是**「首行无法判别版本」。
 
@@ -102,12 +102,14 @@ async def test_excel_import_error_says_excel_not_version(client, auth_designer, 
     p = tmp_path / "junk.xlsx"
     wb.save(p)
 
-    r = await client.post(
+    project_id = uuid.uuid4()
+    await grant_actor_project("d1", project_id)
+    r = await strict_client.post(
         "/api/v1/heat/import-htri",
         headers=auth_designer,
         files={"file": ("junk.xlsx", p.read_bytes(),
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
-        data=_form(),
+        data=_form(project_id=str(project_id)),
     )
     assert r.status_code == 422, r.text
     body = r.json()
@@ -117,7 +119,9 @@ async def test_excel_import_error_says_excel_not_version(client, auth_designer, 
 
 
 @pytest.mark.asyncio
-async def test_text_path_error_is_not_masked_by_a_scoping_bug(client, auth_designer):
+async def test_text_path_error_is_not_masked_by_a_scoping_bug(
+    grant_actor_project, strict_client, auth_designer
+):
     """⚠️ `.txt` 路径抛错时，错误必须**原样**到达用户。
 
     加 Excel 分支时踩过：`HtriExcelParseError` 被 import 在
@@ -126,12 +130,14 @@ async def test_text_path_error_is_not_masked_by_a_scoping_bug(client, auth_desig
     `UnboundLocalError` 把原始的 `HtriParseError` 顶掉，
     用户看到的是一个完全无关的错误，且**掩盖了真实原因**。
     """
-    r = await client.post(
+    project_id = uuid.uuid4()
+    await grant_actor_project("d1", project_id)
+    r = await strict_client.post(
         "/api/v1/heat/import-htri",
         headers=auth_designer,
         files={"file": ("corrupted.txt", b"not an HTRI report",
                         "text/plain")},
-        data=_form(),
+        data=_form(project_id=str(project_id)),
     )
     assert r.status_code == 422, r.text
     body = r.json()

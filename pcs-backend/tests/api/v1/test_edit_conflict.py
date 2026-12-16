@@ -18,12 +18,6 @@
 ⇒ 冲突对象在 `detail.conflict`（ADR-0048 §⑦ 原文写的是顶层三字段，
 已按仓库信封归一 —— ADR 已修订）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -57,11 +51,24 @@ def _create_body(**overrides: Any) -> dict[str, Any]:
     return body
 
 
-async def _create(client, token: str) -> tuple[str, str]:
-    """建一条记录 ⇒ (record_id, record_hash)。"""
-    r = await client.post(
+async def _create(
+    strict_client,
+    token: str,
+    grant,
+    *,
+    usernames: tuple[str, ...] = ("test-user",),
+) -> tuple[str, str]:
+    """建一条记录 ⇒ (record_id, record_hash)。
+
+    ⚠️ **显式授权**：记录落在本用例自己的项目上 ⇒ 参与请求的每个 actor
+    （token 的 `sub`）都要有一条 `UserProject` 授权行，否则项目守卫一律 404。
+    """
+    project_id = uuid.uuid4()
+    for username in usernames:
+        await grant(username, project_id)
+    r = await strict_client.post(
         "/api/v1/cool-tower/results",
-        json=_create_body(),
+        json=_create_body(project_id=str(project_id)),
         headers={"Authorization": f"Bearer {token}"},
     )
     assert r.status_code == 201, r.text
@@ -74,10 +81,12 @@ async def _create(client, token: str) -> tuple[str, str]:
 # ---------------------------------------------------------------------------
 
 
-async def test_patch_without_baseline_is_409(client, sample_user_token):
+async def test_patch_without_baseline_is_409(
+    strict_client, sample_user_token, grant_actor_project
+):
     """**不带基线的编辑 ⇒ 409**（服务端无法判定并发 ⇒ 不得放行）。"""
-    rid, _hash = await _create(client, sample_user_token)
-    r = await client.patch(
+    rid, _hash = await _create(strict_client, sample_user_token, grant_actor_project)
+    r = await strict_client.patch(
         f"/api/v1/cool-tower/results/{rid}",
         json={"duty_kw": 20.0},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -88,10 +97,12 @@ async def test_patch_without_baseline_is_409(client, sample_user_token):
     assert data["detail"]["conflict"]["basis"] == "no_baseline"
 
 
-async def test_patch_with_stale_hash_is_409(client, sample_user_token):
+async def test_patch_with_stale_hash_is_409(
+    strict_client, sample_user_token, grant_actor_project
+):
     """基线过期 ⇒ 409 + conflict 对象（basis=record_hash）。"""
-    rid, _hash = await _create(client, sample_user_token)
-    r = await client.patch(
+    rid, _hash = await _create(strict_client, sample_user_token, grant_actor_project)
+    r = await strict_client.patch(
         f"/api/v1/cool-tower/results/{rid}",
         json={"duty_kw": 20.0, "expected_hash": "0000000000000000"},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -105,10 +116,12 @@ async def test_patch_with_stale_hash_is_409(client, sample_user_token):
     assert conflict["current_hash"] != "0000000000000000"
 
 
-async def test_conflict_body_uses_the_repo_error_envelope(client, sample_user_token):
+async def test_conflict_body_uses_the_repo_error_envelope(
+    strict_client, sample_user_token, grant_actor_project
+):
     """409 体 = 仓库统一信封（code / message / detail / trace_id）。"""
-    rid, _hash = await _create(client, sample_user_token)
-    r = await client.patch(
+    rid, _hash = await _create(strict_client, sample_user_token, grant_actor_project)
+    r = await strict_client.patch(
         f"/api/v1/cool-tower/results/{rid}",
         json={"duty_kw": 20.0},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -120,11 +133,13 @@ async def test_conflict_body_uses_the_repo_error_envelope(client, sample_user_to
     assert "conflict" in data["detail"]
 
 
-async def test_conflict_does_not_write_an_audit(client, sample_user_token, db_session):
+async def test_conflict_does_not_write_an_audit(
+    strict_client, sample_user_token, db_session, grant_actor_project
+):
     """**409 本身不写 audit_logs**（读侧拒绝，非状态变更；ADR-0048 §⑦）。"""
-    rid, _hash = await _create(client, sample_user_token)
+    rid, _hash = await _create(strict_client, sample_user_token, grant_actor_project)
     before = len((await db_session.execute(select(AuditLog))).scalars().all())
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/cool-tower/results/{rid}",
         json={"duty_kw": 20.0, "expected_hash": "0000000000000000"},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -139,10 +154,12 @@ async def test_conflict_does_not_write_an_audit(client, sample_user_token, db_se
 # ---------------------------------------------------------------------------
 
 
-async def test_patch_with_current_hash_succeeds(client, sample_user_token):
+async def test_patch_with_current_hash_succeeds(
+    strict_client, sample_user_token, grant_actor_project
+):
     """基线正确 ⇒ 200（正常路径不被拦）。"""
-    rid, h = await _create(client, sample_user_token)
-    r = await client.patch(
+    rid, h = await _create(strict_client, sample_user_token, grant_actor_project)
+    r = await strict_client.patch(
         f"/api/v1/cool-tower/results/{rid}",
         json={"duty_kw": 20.0, "expected_hash": h},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -152,11 +169,11 @@ async def test_patch_with_current_hash_succeeds(client, sample_user_token):
 
 
 async def test_successful_edit_writes_the_edit_audit(
-    client, sample_user_token, db_session
+    strict_client, sample_user_token, db_session, grant_actor_project
 ):
     """编辑成功 ⇒ 写 RECORD_EDITED 审计，changed_fields = 字段名列表。"""
-    rid, h = await _create(client, sample_user_token)
-    r = await client.patch(
+    rid, h = await _create(strict_client, sample_user_token, grant_actor_project)
+    r = await strict_client.patch(
         f"/api/v1/cool-tower/results/{rid}",
         json={"duty_kw": 20.0, "fan_power_kw": 9.9, "expected_hash": h},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -176,19 +193,24 @@ async def test_successful_edit_writes_the_edit_audit(
 
 
 async def test_conflict_after_another_edit_reports_who_changed_it(
-    client, sample_user_token, sample_pc_token, db_session
+    strict_client, sample_user_token, sample_pc_token, db_session, grant_actor_project
 ):
     """A 改完（hash 变了）⇒ B 用旧基线提交 ⇒ 409 且报出「谁改的」。"""
-    rid, h = await _create(client, sample_user_token)
+    rid, h = await _create(
+        strict_client,
+        sample_user_token,
+        grant_actor_project,
+        usernames=("test-user", "test-pc"),
+    )
     # A 编辑（hash 随之变化）
-    r1 = await client.patch(
+    r1 = await strict_client.patch(
         f"/api/v1/cool-tower/results/{rid}",
         json={"duty_kw": 20.0, "expected_hash": h},
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
     assert r1.status_code == 200, r1.text
     # B 拿旧基线提交
-    r2 = await client.patch(
+    r2 = await strict_client.patch(
         f"/api/v1/cool-tower/results/{rid}",
         json={"duty_kw": 30.0, "expected_hash": h},
         headers={"Authorization": f"Bearer {sample_pc_token}"},
@@ -200,24 +222,28 @@ async def test_conflict_after_another_edit_reports_who_changed_it(
     assert conflict["changed_at"] is not None
 
 
-async def test_cost_est_patch_uses_the_same_contract(client, sample_user_token, db):
+async def test_cost_est_patch_uses_the_same_contract(
+    strict_client, sample_user_token, db, grant_actor_project
+):
     """cost_est_results 也走同一套契约（它是唯一「可编辑 ∧ 曾无令牌」的表）。"""
     from app.models.equipment import EquipmentList
 
     equipment_id = uuid.uuid4()
+    project_id = uuid.uuid4()
+    await grant_actor_project("test-user", project_id)
     db.add(
         EquipmentList(
             equipment_id=equipment_id,
             type_code="PUMP",
             equipment_name=f"E-{uuid.uuid4().hex[:8]}",
             tag_number=f"T-{uuid.uuid4().hex[:8]}",
-            project_id=uuid.uuid4(),
+            project_id=project_id,
             workspace_id=uuid.uuid4(),
         )
     )
     await db.commit()
 
-    create_r = await client.post(
+    create_r = await strict_client.post(
         "/api/v1/cost-est/results",
         json={
             "equipment_id": str(equipment_id),
@@ -232,7 +258,7 @@ async def test_cost_est_patch_uses_the_same_contract(client, sample_user_token, 
     h = create_r.json()["record_hash"]
     assert h, "cost_est 的响应必须暴露 record_hash（前端要拿它当基线）"
 
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/cost-est/results/{rid}",
         json={"estimated_cost": 2000.0, "expected_hash": h},
         headers={"Authorization": f"Bearer {sample_user_token}"},

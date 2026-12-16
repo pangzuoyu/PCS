@@ -23,7 +23,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.enums import ProjectTemplateStatus
+from app.core.enums import ConfigStatus
 from app.core.security import create_access_token
 from app.models.config_domain import ProjectTemplate
 from app.models.project import Project, Workspace
@@ -79,7 +79,7 @@ async def _make_template(
         industry="CHEMICAL",
         default_config_json={"stream_approval": {"max_depth": 2}},
         version="1.0.0",
-        status=ProjectTemplateStatus.PUBLISHED.value,
+        status=ConfigStatus.PUBLISHED.value,
         unit_system=unit_system,
         bedd_defaults_json=bedd_defaults,
     )

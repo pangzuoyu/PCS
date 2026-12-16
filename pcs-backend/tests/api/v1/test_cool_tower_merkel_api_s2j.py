@@ -14,12 +14,6 @@ service 层钉的是「**落库的值**」⇒ ⇒ ⇒ 但**HTTP 层**要钉的�
 3. ⚠️ **只传入参 ⇒ 201**，响应回显**服务端重算值** + 4 个入参
    + `atmosphere_source`（契约层可审计）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -51,12 +45,14 @@ def _body(**overrides: Any) -> dict[str, Any]:
 
 
 async def test_client_merkel_value_conflict_is_409(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """⚠️ 客户端传 999 ⇒ **409**（不是 422 ⇒ 客户端知道「重算一下」）。"""
-    r = await client.post(
+    project_id = uuid.uuid4()
+    await grant_actor_project("test-user", project_id)
+    r = await strict_client.post(
         "/api/v1/cool-tower/results",
-        json=_body(merkel_integral=999.0),
+        json=_body(project_id=str(project_id), merkel_integral=999.0),
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
     assert r.status_code == 409, f"got {r.status_code}: {r.text}"
@@ -66,12 +62,15 @@ async def test_client_merkel_value_conflict_is_409(
 
 
 async def test_merkel_value_without_inputs_is_422(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """⚠️ 只传值不传入参 ⇒ **422**（无法校验 ⇒ 不接受）。"""
-    r = await client.post(
+    project_id = uuid.uuid4()
+    await grant_actor_project("test-user", project_id)
+    r = await strict_client.post(
         "/api/v1/cool-tower/results",
-        json=_body(merkel_integral=0.9811, merkel_t1_c=None, merkel_t2_c=None,
+        json=_body(project_id=str(project_id), merkel_integral=0.9811,
+                   merkel_t1_c=None, merkel_t2_c=None,
                    merkel_ia_kj_kg=None, merkel_l_g_ratio=None),
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -80,12 +79,14 @@ async def test_merkel_value_without_inputs_is_422(
 
 
 async def test_inputs_only_is_201_with_server_value(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """⚠️ 只传入参 ⇒ **201**，响应回显**服务端重算值** + 入参 + 基准来源。"""
-    r = await client.post(
+    project_id = uuid.uuid4()
+    await grant_actor_project("test-user", project_id)
+    r = await strict_client.post(
         "/api/v1/cool-tower/results",
-        json=_body(),
+        json=_body(project_id=str(project_id)),
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
     assert r.status_code == 201, f"got {r.status_code}: {r.text}"

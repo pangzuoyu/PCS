@@ -11,12 +11,6 @@ S4-1 裁决: 录入入口是手工 UI 页面 —— 要求供应商填统一 Exc
     - ACL: DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
     - BLOCKER-3 P7-7+: check_project_access_or_404 (SYSTEM_ADMIN bypass)
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -90,9 +84,10 @@ _ENTRIES = [
 
 @pytest.mark.asyncio
 async def test_put_records_actual_data(
-    client, db_session, equipment, designer_headers
+    grant_actor_project, strict_client, db_session, equipment, designer_headers
 ):
-    resp = await client.put(
+    await grant_actor_project("test-user", equipment.project_id)
+    resp = await strict_client.put(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data",
         json={"entries": _ENTRIES},
         headers=designer_headers,
@@ -108,14 +103,20 @@ async def test_put_records_actual_data(
 
 @pytest.mark.asyncio
 async def test_put_replaces_previous(
-    client, db_session, equipment, designer_headers
+    grant_actor_project, strict_client, db_session, equipment, designer_headers
 ):
     """二次提交整体替换 —— 页面上的"重录"不是"追加"."""
-    await client.put(
+
+
+
+
+    await grant_actor_project("test-user", equipment.project_id)
+
+    await strict_client.put(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data",
         json={"entries": _ENTRIES}, headers=designer_headers,
     )
-    resp = await client.put(
+    resp = await strict_client.put(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data",
         json={"entries": [{"name": "换热面积", "value": 32.5, "unit": "m2"}]},
         headers=designer_headers,
@@ -126,7 +127,7 @@ async def test_put_replaces_previous(
 
 @pytest.mark.asyncio
 async def test_put_rejects_non_numeric_value(
-    client, equipment, designer_headers
+    strict_client, equipment, designer_headers
 ):
     """非数值 → 422, 且带出错项的定位信息 (UI 逐项提示, 不静默丢).
 
@@ -134,7 +135,7 @@ async def test_put_rejects_non_numeric_value(
     `value: float` 是刻意的: 前端 TS 类型由此生成, 放宽成 Any 会退化成 unknown。
     语义错误 (重复名 / 空名) 才由 service 报 ACTUAL_DATA_VALIDATION。
     """
-    resp = await client.put(
+    resp = await strict_client.put(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data",
         json={"entries": [{"name": "设计温度", "value": "一百多度", "unit": "℃"}]},
         headers=designer_headers,
@@ -147,8 +148,9 @@ async def test_put_rejects_non_numeric_value(
 
 
 @pytest.mark.asyncio
-async def test_put_rejects_duplicate_name(client, equipment, designer_headers):
-    resp = await client.put(
+async def test_put_rejects_duplicate_name(grant_actor_project, strict_client, equipment, designer_headers):
+    await grant_actor_project("test-user", equipment.project_id)
+    resp = await strict_client.put(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data",
         json={
             "entries": [
@@ -163,8 +165,8 @@ async def test_put_rejects_duplicate_name(client, equipment, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_put_rejects_empty_entries(client, equipment, designer_headers):
-    resp = await client.put(
+async def test_put_rejects_empty_entries(strict_client, equipment, designer_headers):
+    resp = await strict_client.put(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data",
         json={"entries": []}, headers=designer_headers,
     )
@@ -172,9 +174,9 @@ async def test_put_rejects_empty_entries(client, equipment, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_put_rejects_viewer(client, equipment, viewer_headers):
+async def test_put_rejects_viewer(strict_client, equipment, viewer_headers):
     """VIEWER 只读 —— 录入需写权限."""
-    resp = await client.put(
+    resp = await strict_client.put(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data",
         json={"entries": _ENTRIES}, headers=viewer_headers,
     )
@@ -182,8 +184,8 @@ async def test_put_rejects_viewer(client, equipment, viewer_headers):
 
 
 @pytest.mark.asyncio
-async def test_put_unknown_equipment_404(client, designer_headers):
-    resp = await client.put(
+async def test_put_unknown_equipment_404(strict_client, designer_headers):
+    resp = await strict_client.put(
         f"/api/v1/equipment/{uuid.uuid4()}/actual-data",
         json={"entries": _ENTRIES}, headers=designer_headers,
     )
@@ -196,8 +198,9 @@ async def test_put_unknown_equipment_404(client, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_get_returns_empty_before_entry(client, equipment, designer_headers):
-    resp = await client.get(
+async def test_get_returns_empty_before_entry(grant_actor_project, strict_client, equipment, designer_headers):
+    await grant_actor_project("test-user", equipment.project_id)
+    resp = await strict_client.get(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data",
         headers=designer_headers,
     )
@@ -208,12 +211,13 @@ async def test_get_returns_empty_before_entry(client, equipment, designer_header
 
 
 @pytest.mark.asyncio
-async def test_get_roundtrips_after_put(client, equipment, designer_headers):
-    await client.put(
+async def test_get_roundtrips_after_put(grant_actor_project, strict_client, equipment, designer_headers):
+    await grant_actor_project("test-user", equipment.project_id)
+    await strict_client.put(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data",
         json={"entries": _ENTRIES}, headers=designer_headers,
     )
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data",
         headers=designer_headers,
     )
@@ -222,8 +226,8 @@ async def test_get_roundtrips_after_put(client, equipment, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_get_requires_auth(client, equipment):
-    resp = await client.get(
+async def test_get_requires_auth(strict_client, equipment):
+    resp = await strict_client.get(
         f"/api/v1/equipment/{equipment.equipment_id}/actual-data"
     )
     assert resp.status_code == 401, resp.text

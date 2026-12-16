@@ -29,12 +29,6 @@
 3. **禁 N+1**（R-16）：一次请求的 SELECT 数 ≤ 5 ⇒ 靠**一条批量查询**
    （两段的观测行一起取回）+ 一条取版本 ⇒ 达成。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -206,9 +200,17 @@ async def _seed_progress(
 
 
 async def test_progress_sections_cover_two_workflow_types(
-    client, auth, db_session, project_id
+    grant_actor_project, strict_client, auth, db_session, project_id
 ):
     """两段都在，顺序固定；没有第三段（R-13）。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", project_id)
     deliverable, version = await _make_deliverable(db_session, project_id)
     assert version is not None
     await _seed_progress(
@@ -225,7 +227,7 @@ async def test_progress_sections_cover_two_workflow_types(
         step_role="CUSTOMER",
     )
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/deliverables/{deliverable.deliverable_id}/progress", headers=auth
     )
 
@@ -239,13 +241,21 @@ async def test_progress_sections_cover_two_workflow_types(
 
 
 async def test_sign_section_uses_version_id_as_workflow_id(
-    client, auth, db_session, project_id
+    grant_actor_project, strict_client, auth, db_session, project_id
 ):
     """SIGN 段的 `workflow_id` = **版本 id**（不是交付物 id）。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", project_id)
     deliverable, version = await _make_deliverable(db_session, project_id)
     assert version is not None
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/deliverables/{deliverable.deliverable_id}/progress", headers=auth
     )
 
@@ -256,16 +266,24 @@ async def test_sign_section_uses_version_id_as_workflow_id(
 
 
 async def test_customer_approval_proxy_section_uses_deliverable_id(
-    client, auth, db_session, project_id
+    grant_actor_project, strict_client, auth, db_session, project_id
 ):
     """CUSTOMER_APPROVAL_PROXY 段的 `workflow_id` = **交付物 id**（R-2 的钉子）。
 
     ⚠️ **不是** version_id —— 写入点是 `deliverable_service.py` 的客户批准代录
     ⇒ `record_step(workflow_type=CUSTOMER_APPROVAL_PROXY, workflow_id=deliverable_id)`。
     """
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", project_id)
     deliverable, _ = await _make_deliverable(db_session, project_id)
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/deliverables/{deliverable.deliverable_id}/progress", headers=auth
     )
 
@@ -276,7 +294,7 @@ async def test_customer_approval_proxy_section_uses_deliverable_id(
 
 
 async def test_progress_sections_exclude_rows_of_other_projects(
-    client, auth, db_session, project_id
+    grant_actor_project, strict_client, auth, db_session, project_id
 ):
     """⚠️ **行级 `project_id` 一致性校验**（批量端点与单条端点同口径）。
 
@@ -289,6 +307,14 @@ async def test_progress_sections_exclude_rows_of_other_projects(
 
     ⇒ 批量端点也要按 `project_id` 过滤观测行。
     """
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", project_id)
     deliverable, version = await _make_deliverable(db_session, project_id)
     assert version is not None
     # ⚠️ 脏数据：观测行的 project_id = **别的项目**
@@ -299,7 +325,7 @@ async def test_progress_sections_exclude_rows_of_other_projects(
         workflow_id=version.version_id,
     )
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/deliverables/{deliverable.deliverable_id}/progress", headers=auth
     )
 
@@ -315,16 +341,24 @@ async def test_progress_sections_exclude_rows_of_other_projects(
 
 
 async def test_sign_section_unavailable_when_no_version(
-    client, auth, db_session, project_id
+    grant_actor_project, strict_client, auth, db_session, project_id
 ):
     """交付物**无版本** ⇒ SIGN 段 `available=false` + `reason` 非空。
 
     ⚠️ **不得**返回空数组冒充「无步骤」—— 空数组会被读成「这条流程一个节点
     都没有」，而真相是「这类工作流对本交付物不存在」。
     """
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", project_id)
     deliverable, _ = await _make_deliverable(db_session, project_id, with_version=False)
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/deliverables/{deliverable.deliverable_id}/progress", headers=auth
     )
 
@@ -337,12 +371,20 @@ async def test_sign_section_unavailable_when_no_version(
 
 
 async def test_available_section_with_zero_steps_is_not_unavailable(
-    client, auth, db_session, project_id
+    grant_actor_project, strict_client, auth, db_session, project_id
 ):
     """`available=true` 但 `total=0` ⇒ **不是**「不可用」—— 两种空态必须可分辨。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", project_id)
     deliverable, _ = await _make_deliverable(db_session, project_id)
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/deliverables/{deliverable.deliverable_id}/progress", headers=auth
     )
 
@@ -358,12 +400,20 @@ async def test_available_section_with_zero_steps_is_not_unavailable(
 # ---------------------------------------------------------------------------
 
 
-async def test_five_state_counts_always_present(client, auth, db_session, project_id):
+async def test_five_state_counts_always_present(grant_actor_project, strict_client, auth, db_session, project_id):
     """5 态计数**恒存在**（含 0）—— 甘特图按 5 态上色，缺一态前端要么画不出
     颜色、要么自己编一个（= 第二份真相源）。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", project_id)
     deliverable, _ = await _make_deliverable(db_session, project_id)
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/deliverables/{deliverable.deliverable_id}/progress", headers=auth
     )
 
@@ -374,8 +424,16 @@ async def test_five_state_counts_always_present(client, auth, db_session, projec
             assert isinstance(section[key], int)
 
 
-async def test_counts_reflect_seeded_rows(client, auth, db_session, project_id):
+async def test_counts_reflect_seeded_rows(grant_actor_project, strict_client, auth, db_session, project_id):
     """计数真的来自观测行。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", project_id)
     deliverable, version = await _make_deliverable(db_session, project_id)
     assert version is not None
     await _seed_progress(
@@ -395,7 +453,7 @@ async def test_counts_reflect_seeded_rows(client, auth, db_session, project_id):
         state=WorkflowProgressState.IN_PROGRESS,
     )
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/deliverables/{deliverable.deliverable_id}/progress", headers=auth
     )
 
@@ -441,9 +499,9 @@ async def test_other_project_deliverable_is_404(
     assert body["code"] == "DELIVERABLE_NOT_FOUND"
 
 
-async def test_unknown_deliverable_is_404_with_code(client, auth):
+async def test_unknown_deliverable_is_404_with_code(strict_client, auth):
     """交付物不存在 ⇒ 404 且带 code（只断言 404 会在端点不存在时就绿）。"""
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/deliverables/{uuid.uuid4()}/progress", headers=auth
     )
 
@@ -457,7 +515,7 @@ async def test_unknown_deliverable_is_404_with_code(client, auth):
 
 
 async def test_request_does_not_n_plus_one(
-    client, auth, db_session, project_id, select_counter
+    grant_actor_project, strict_client, auth, db_session, project_id, select_counter
 ):
     """整次请求的**业务** SELECT 数 ≤ 5（禁 N+1）⇒ 靠**一条批量查询**取回两段的观测行。
 
@@ -470,6 +528,14 @@ async def test_request_does_not_n_plus_one(
     ⇒ ⇒ 那些是**每请求常数**（不随数据行数增长）⇒ ⇒ ⇒ **不进**业务预算
     ⇒ ⇒ ⇒ 但**单独钉住**「授权层查询不随行数增长」（见 `select_counter` 夹具）。
     """
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", project_id)
     deliverable, version = await _make_deliverable(db_session, project_id)
     assert version is not None
     await _seed_progress(
@@ -488,7 +554,7 @@ async def test_request_does_not_n_plus_one(
 
     select_counter["n"] = 0
     select_counter["auth"] = 0
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/deliverables/{deliverable.deliverable_id}/progress", headers=auth
     )
 

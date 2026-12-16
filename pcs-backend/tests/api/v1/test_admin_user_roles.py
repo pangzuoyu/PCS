@@ -17,12 +17,6 @@ claim（`app/api/v1/config.py:552,591`）⇒ 写列**本身**不会让权限立�
 不是「永久角色来源」。AD 同步在**组映射不到角色**时**保留**手工值
 （`ad_sync._apply` 的 `None` 语义）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 import uuid
 
 import pytest
@@ -77,9 +71,9 @@ def test_roles_route_exists():
 # --------------------------------------------------------------------------
 
 @pytest.mark.asyncio
-async def test_set_roles_requires_system_admin(client, db_session):
+async def test_set_roles_requires_system_admin(strict_client, db_session):
     u = await _mk_user(db_session, username="alice")
-    r = await client.put(
+    r = await strict_client.put(
         f"/api/v1/admin/users/{u.user_id}/roles",
         json={"role": "REVIEWER"},
         headers=DESIGNER,
@@ -88,10 +82,10 @@ async def test_set_roles_requires_system_admin(client, db_session):
 
 
 @pytest.mark.asyncio
-async def test_set_roles_requires_body(client, db_session):
+async def test_set_roles_requires_body(strict_client, db_session):
     """缺 body ⇒ 422（FastAPI 的请求体校验）。"""
     u = await _mk_user(db_session, username="alice")
-    r = await client.put(f"/api/v1/admin/users/{u.user_id}/roles", headers=ADMIN)
+    r = await strict_client.put(f"/api/v1/admin/users/{u.user_id}/roles", headers=ADMIN)
     assert r.status_code == 422, r.text
 
 
@@ -100,7 +94,7 @@ async def test_set_roles_requires_body(client, db_session):
 # --------------------------------------------------------------------------
 
 @pytest.mark.asyncio
-async def test_set_roles_rejects_invalid_role(client, db_session):
+async def test_set_roles_rejects_invalid_role(strict_client, db_session):
     """非法角色 ⇒ 422 且**不落库**。
 
     ⚠️ 词表 = `ALLOWED_ROLES`（`config.py:93-103`）⇒ `DATA_ADMIN`
@@ -108,7 +102,7 @@ async def test_set_roles_rejects_invalid_role(client, db_session):
     拿 403 `INVALID_ROLE` ⇒ 必须拒收。
     """
     u = await _mk_user(db_session, username="alice")
-    r = await client.put(
+    r = await strict_client.put(
         f"/api/v1/admin/users/{u.user_id}/roles",
         json={"role": "DATA_ADMIN"},
         headers=ADMIN,
@@ -127,9 +121,9 @@ async def test_set_roles_rejects_invalid_role(client, db_session):
 
 
 @pytest.mark.asyncio
-async def test_set_roles_unknown_user_404(client):
+async def test_set_roles_unknown_user_404(strict_client):
     missing = uuid.uuid5(uuid.NAMESPACE_DNS, "nobody")
-    r = await client.put(
+    r = await strict_client.put(
         f"/api/v1/admin/users/{missing}/roles",
         json={"role": "REVIEWER"},
         headers=ADMIN,
@@ -138,7 +132,7 @@ async def test_set_roles_unknown_user_404(client):
 
 
 @pytest.mark.asyncio
-async def test_cannot_change_own_role(client, db_session):
+async def test_cannot_change_own_role(strict_client, db_session):
     """禁改自己 ⇒ 409。
 
     否则 admin 能把自己降级 ⇒ 把自己关在门外 ⇒ 只能靠别人救。
@@ -157,7 +151,7 @@ async def test_cannot_change_own_role(client, db_session):
     db_session.add(root)
     await db_session.flush()
 
-    r = await client.put(
+    r = await strict_client.put(
         f"/api/v1/admin/users/{root.user_id}/roles",
         json={"role": "DESIGNER"},
         headers=ADMIN,
@@ -170,10 +164,10 @@ async def test_cannot_change_own_role(client, db_session):
 # --------------------------------------------------------------------------
 
 @pytest.mark.asyncio
-async def test_set_roles_updates_column_and_token_version(client, db_session):
+async def test_set_roles_updates_column_and_token_version(strict_client, db_session):
     """同事务：`roles=[role]` + `token_version += 1`（照 disable 的形状）。"""
     u = await _mk_user(db_session, username="alice", token_version=1)
-    r = await client.put(
+    r = await strict_client.put(
         f"/api/v1/admin/users/{u.user_id}/roles",
         json={"role": "REVIEWER"},
         headers=ADMIN,
@@ -189,12 +183,12 @@ async def test_set_roles_updates_column_and_token_version(client, db_session):
 
 
 @pytest.mark.asyncio
-async def test_set_roles_writes_audit(client, db_session):
+async def test_set_roles_writes_audit(strict_client, db_session):
     """写 `USER_ROLE_UPDATED` 审计（谁改的 · 从什么改成什么）。"""
     from app.models.system import AuditLog
 
     u = await _mk_user(db_session, username="alice")
-    await client.put(
+    await strict_client.put(
         f"/api/v1/admin/users/{u.user_id}/roles",
         json={"role": "REVIEWER"},
         headers=ADMIN,
@@ -217,19 +211,19 @@ async def test_set_roles_writes_audit(client, db_session):
 
 
 @pytest.mark.asyncio
-async def test_set_roles_invalidates_existing_refresh(client, db_session):
+async def test_set_roles_invalidates_existing_refresh(strict_client, db_session):
     """`tv += 1` ⇒ 存量 refresh 全部 401（跨进程有效）。"""
     from app.core.security import create_refresh_token
 
     u = await _mk_user(db_session, username="alice", token_version=1)
     stale = create_refresh_token(subject="alice", role="DESIGNER", extra={"tv": 1})
-    r = await client.put(
+    r = await strict_client.put(
         f"/api/v1/admin/users/{u.user_id}/roles",
         json={"role": "REVIEWER"},
         headers=ADMIN,
     )
     assert r.status_code == 200, r.text
-    r = await client.post("/api/v1/auth/refresh", json={"refresh_token": stale})
+    r = await strict_client.post("/api/v1/auth/refresh", json={"refresh_token": stale})
     assert r.status_code == 401, r.text
 
 
@@ -238,7 +232,7 @@ async def test_set_roles_invalidates_existing_refresh(client, db_session):
 # --------------------------------------------------------------------------
 
 @pytest.mark.asyncio
-async def test_refresh_after_role_change_issues_new_role(client, db_session):
+async def test_refresh_after_role_change_issues_new_role(strict_client, db_session):
     """改角色后 refresh 出来的 access 带**新**角色。
 
     这条是本批的核心断言（`TODO-092` 的立身之本）：
@@ -248,7 +242,7 @@ async def test_refresh_after_role_change_issues_new_role(client, db_session):
     from app.core.security import create_refresh_token
 
     u = await _mk_user(db_session, username="alice", roles=["DESIGNER"], token_version=1)
-    r = await client.put(
+    r = await strict_client.put(
         f"/api/v1/admin/users/{u.user_id}/roles",
         json={"role": "REVIEWER"},
         headers=ADMIN,
@@ -256,7 +250,7 @@ async def test_refresh_after_role_change_issues_new_role(client, db_session):
     assert r.status_code == 200, r.text
 
     fresh = create_refresh_token(subject="alice", role="DESIGNER", extra={"tv": 2})
-    r = await client.post("/api/v1/auth/refresh", json={"refresh_token": fresh})
+    r = await strict_client.post("/api/v1/auth/refresh", json={"refresh_token": fresh})
     assert r.status_code == 200, r.text
 
     from app.core.security import decode_token
@@ -266,7 +260,7 @@ async def test_refresh_after_role_change_issues_new_role(client, db_session):
 
 
 @pytest.mark.asyncio
-async def test_refresh_without_users_row_keeps_claim(client):
+async def test_refresh_without_users_row_keeps_claim(strict_client):
     """**无 `users` 行** ⇒ 沿用 refresh 里的 claim。
 
     mock 登录不落 `users` 表（ADR-0046 §③b）⇒ 若这里去查库拿不到角色就
@@ -275,7 +269,7 @@ async def test_refresh_without_users_row_keeps_claim(client):
     from app.core.security import create_refresh_token
 
     fresh = create_refresh_token(subject="ghost", role="DESIGNER", extra={"tv": 0})
-    r = await client.post("/api/v1/auth/refresh", json={"refresh_token": fresh})
+    r = await strict_client.post("/api/v1/auth/refresh", json={"refresh_token": fresh})
     assert r.status_code == 200, r.text
 
     from app.core.security import decode_token
@@ -285,13 +279,13 @@ async def test_refresh_without_users_row_keeps_claim(client):
 
 
 @pytest.mark.asyncio
-async def test_refresh_with_empty_roles_keeps_claim(client, db_session):
+async def test_refresh_with_empty_roles_keeps_claim(strict_client, db_session):
     """`roles` 为空 ⇒ 沿用 claim（别把用户锁在外面）。"""
     from app.core.security import create_refresh_token
 
     u = await _mk_user(db_session, username="alice", roles=[], token_version=1)
     fresh = create_refresh_token(subject="alice", role="DESIGNER", extra={"tv": 1})
-    r = await client.post("/api/v1/auth/refresh", json={"refresh_token": fresh})
+    r = await strict_client.post("/api/v1/auth/refresh", json={"refresh_token": fresh})
     assert r.status_code == 200, r.text
 
     from app.core.security import decode_token

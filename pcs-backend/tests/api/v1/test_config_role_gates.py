@@ -18,12 +18,6 @@ TODO-173（P10-F · F3-T3a 审计）：`app/api/v1/config.py` 里有 **11 个**�
    ⇒ ⇒ 与本文件的清单**逐条比对** ⇒ ⇒ **新增一个带闸门的端点却忘了写断言**
    ⇒ ⇒ 本文件立刻红。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import ast
@@ -75,7 +69,7 @@ def _headers(role: str) -> dict[str, str]:
     _CASES,
     ids=[f"{m} {p}" for m, p, _a, _b in _CASES],
 )
-async def test_role_gate_rejects_a_forbidden_role(client, method, path, allowed, body):
+async def test_role_gate_rejects_a_forbidden_role(strict_client, method, path, allowed, body):
     """⚠️ **角色不够 ⇒ ⇒ 403**（每个带闸门的端点各一条）。"""
     forbidden = sorted(set(ALLOWED_ROLES) - set(allowed))
     assert forbidden, f"{path} 的允许角色已覆盖全白名单 ⇒ ⇒ 这条闸门形同虚设"
@@ -87,7 +81,7 @@ async def test_role_gate_rejects_a_forbidden_role(client, method, path, allowed,
     if path.endswith("/diff"):
         kwargs["params"] = {"v1": str(uuid.uuid4()), "v2": str(uuid.uuid4())}
 
-    r = await getattr(client, method.lower())(concrete, **kwargs)
+    r = await getattr(strict_client, method.lower())(concrete, **kwargs)
     assert r.status_code == 403, (
         f"{method} {path} 对角色 {forbidden[0]} 返回了 {r.status_code}"
         f"（应 403）⇒ ⇒ 角色闸没生效"

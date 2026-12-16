@@ -14,12 +14,6 @@
 单向包含的断言会漏掉「端点有、注册表无」这一半 —— 而那正是选不出来的
 那种分叉。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -40,21 +34,21 @@ def auth_pc():
 
 
 @pytest.mark.asyncio
-async def test_datasources_returns_every_registered_source(client, auth_pc):
-    r = await client.get("/api/v1/report-builder/datasources", headers=auth_pc)
+async def test_datasources_returns_every_registered_source(strict_client, auth_pc):
+    r = await strict_client.get("/api/v1/report-builder/datasources", headers=auth_pc)
     assert r.status_code == 200, r.text
     got = {d["key"] for d in r.json()["datasources"]}
     assert got == set(DATASOURCES), "端点漏了数据源"
 
 
 @pytest.mark.asyncio
-async def test_datasource_field_tree_matches_registry_exactly(client, auth_pc):
+async def test_datasource_field_tree_matches_registry_exactly(strict_client, auth_pc):
     """字段树与注册表**逐字相等**（双向）。
 
     单向包含的断言漏掉一半分叉：端点返回一个注册表里没有的字段时，
     「注册表 ⊆ 响应」照样绿 —— 而那个字段在执行时查不出来。
     """
-    r = await client.get("/api/v1/report-builder/datasources", headers=auth_pc)
+    r = await strict_client.get("/api/v1/report-builder/datasources", headers=auth_pc)
     assert r.status_code == 200, r.text
     by_key = {d["key"]: d for d in r.json()["datasources"]}
 
@@ -71,23 +65,23 @@ async def test_datasource_field_tree_matches_registry_exactly(client, auth_pc):
 
 
 @pytest.mark.asyncio
-async def test_datasources_require_auth(client):
+async def test_datasources_require_auth(strict_client):
     """字段树不是公开文档 —— 未登录 401。
 
     它泄露的是**内部表结构与列名**，等价于一份 schema 泄露。
     """
-    r = await client.get("/api/v1/report-builder/datasources")
+    r = await strict_client.get("/api/v1/report-builder/datasources")
     assert r.status_code == 401, r.text
 
 
 @pytest.mark.asyncio
-async def test_join_whitelist_is_published_with_exactly_the_registry_pairs(client, auth_pc):
+async def test_join_whitelist_is_published_with_exactly_the_registry_pairs(strict_client, auth_pc):
     """JOIN 白名单随字段树一起下发。
 
     前端必须**只能**从白名单里选关联 —— 后端 `join_key_for` 对不在白名单的
     组合直接 400。前端若自己猜，猜错就是「选得了、跑不了」。
     """
-    r = await client.get("/api/v1/report-builder/datasources", headers=auth_pc)
+    r = await strict_client.get("/api/v1/report-builder/datasources", headers=auth_pc)
     assert r.status_code == 200, r.text
     got = {(j["a"], j["a_field"], j["b"], j["b_field"]) for j in r.json()["joins"]}
     want = {(j.a, j.a_field, j.b, j.b_field) for j in JOINS}
@@ -95,22 +89,22 @@ async def test_join_whitelist_is_published_with_exactly_the_registry_pairs(clien
 
 
 @pytest.mark.asyncio
-async def test_jsonb_fields_are_marked_so_the_ui_can_warn(client, auth_pc):
+async def test_jsonb_fields_are_marked_so_the_ui_can_warn(strict_client, auth_pc):
     """JSONB 子键必须带标记 —— 前端要据此提示「取的是 JSON 里的键」。
 
     没有标记时 `output_json.sizing.liquid_volume_m3` 与真实列
     `total_toe` 在 UI 上长得一样，用户无从判断后者可以直接索引。
     """
-    r = await client.get("/api/v1/report-builder/datasources", headers=auth_pc)
+    r = await strict_client.get("/api/v1/report-builder/datasources", headers=auth_pc)
     fields = {f["name"]: f for d in r.json()["datasources"] for f in d["fields"]}
     assert fields["flow_rates_json.flow_m3_s"]["is_jsonb_key"] is True
     assert fields["tag_number"]["is_jsonb_key"] is False
 
 
 @pytest.mark.asyncio
-async def test_response_has_no_bare_object_fields(client, auth_pc):
+async def test_response_has_no_bare_object_fields(strict_client, auth_pc):
     """零裸 object（P9A-DLV-010）：裸 object 会让前端类型退化成 any。"""
-    r = await client.get("/api/v1/report-builder/datasources", headers=auth_pc)
+    r = await strict_client.get("/api/v1/report-builder/datasources", headers=auth_pc)
     spec = r.json()
     assert isinstance(spec["datasources"], list)
     node = spec["datasources"][0]
@@ -150,8 +144,8 @@ def _definition_body(**over):
 
 
 @pytest.mark.asyncio
-async def test_create_definition_starts_as_draft_owned_by_creator(client):
-    r = await client.post("/api/v1/report-builder/definitions",
+async def test_create_definition_starts_as_draft_owned_by_creator(strict_client):
+    r = await strict_client.post("/api/v1/report-builder/definitions",
                           headers=_auth("author-1"), json=_definition_body())
     assert r.status_code == 201, r.text
     d = r.json()
@@ -161,42 +155,42 @@ async def test_create_definition_starts_as_draft_owned_by_creator(client):
 
 
 @pytest.mark.asyncio
-async def test_draft_is_invisible_to_others_but_visible_to_creator(client):
+async def test_draft_is_invisible_to_others_but_visible_to_creator(strict_client):
     """SPEC §3.2.2(6)：DRAFT **仅创建人可见和使用**。"""
-    created = (await client.post("/api/v1/report-builder/definitions",
+    created = (await strict_client.post("/api/v1/report-builder/definitions",
                                  headers=_auth("author-1"),
                                  json=_definition_body())).json()
     def_id = created["def_id"]
 
     # 别人的列表里没有它
-    others = await client.get("/api/v1/report-builder/definitions",
+    others = await strict_client.get("/api/v1/report-builder/definitions",
                               headers=_auth("author-2"))
     assert others.status_code == 200
     assert def_id not in {d["def_id"] for d in others.json()["items"]}, \
         "DRAFT 出现在别人的列表里 —— SPEC 明确只有创建人可见"
 
     # 别人直接按 ID 取也拿不到（404 而非 403，不泄漏存在性）
-    direct = await client.get(f"/api/v1/report-builder/definitions/{def_id}",
+    direct = await strict_client.get(f"/api/v1/report-builder/definitions/{def_id}",
                               headers=_auth("author-2"))
     assert direct.status_code == 404, f"实得 {direct.status_code}"
 
     # 创建人自己看得到
-    mine = await client.get(f"/api/v1/report-builder/definitions/{def_id}",
+    mine = await strict_client.get(f"/api/v1/report-builder/definitions/{def_id}",
                             headers=_auth("author-1"))
     assert mine.status_code == 200, mine.text
 
 
 @pytest.mark.asyncio
-async def test_definition_endpoints_require_auth(client):
-    assert (await client.get("/api/v1/report-builder/definitions")).status_code == 401
-    assert (await client.post("/api/v1/report-builder/definitions",
+async def test_definition_endpoints_require_auth(strict_client):
+    assert (await strict_client.get("/api/v1/report-builder/definitions")).status_code == 401
+    assert (await strict_client.post("/api/v1/report-builder/definitions",
                               json=_definition_body())).status_code == 401
 
 
 @pytest.mark.asyncio
-async def test_definition_rejects_datasource_not_in_registry(client):
+async def test_definition_rejects_datasource_not_in_registry(strict_client):
     """数据源必须在注册表里 —— 写进来时拒，别等到执行时报「字段不存在」。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/report-builder/definitions",
         headers=_auth("author-1"),
         json=_definition_body(definition_json={
@@ -208,10 +202,10 @@ async def test_definition_rejects_datasource_not_in_registry(client):
 
 
 @pytest.mark.asyncio
-async def test_definition_rejects_field_not_in_that_datasource(client):
+async def test_definition_rejects_field_not_in_that_datasource(strict_client):
     """字段必须属于它声明的那个数据源 —— 跨源字段名在注册表里都合法，
     拼错源时查询会**静默返回空列**而不是报错（SQL 选出 NULL）。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/report-builder/definitions",
         headers=_auth("author-1"),
         json=_definition_body(definition_json={
@@ -223,14 +217,14 @@ async def test_definition_rejects_field_not_in_that_datasource(client):
 
 
 @pytest.mark.asyncio
-async def test_definition_rejects_unsupported_output_format(client):
+async def test_definition_rejects_unsupported_output_format(strict_client):
     """未知格式必须 400 —— 静默接受会在执行时才炸，而那时用户已填完整个表单。
 
     ⚠️ 这里的样本格式随 b8 变过一次：原本用 `csv`（当时确实不支持），
     CSV 落地后改成 `rtf`。留着旧样本的话，格式**从不支持变成支持**时
     这条测试会红，而红的原因（CSV 现在合法了）跟它想验的东西毫无关系。
     """
-    r = await client.post("/api/v1/report-builder/definitions",
+    r = await strict_client.post("/api/v1/report-builder/definitions",
                           headers=_auth("author-1"),
                           json=_definition_body(output_format="rtf"))
     assert r.status_code == 400, f"实得 {r.status_code}"
@@ -238,12 +232,12 @@ async def test_definition_rejects_unsupported_output_format(client):
 
 
 @pytest.mark.asyncio
-async def test_update_draft_keeps_draft_and_version(client):
+async def test_update_draft_keeps_draft_and_version(strict_client):
     """改草稿仍是草稿、版本不动 —— 它还没进过审批线。"""
-    created = (await client.post("/api/v1/report-builder/definitions",
+    created = (await strict_client.post("/api/v1/report-builder/definitions",
                                  headers=_auth("author-1"),
                                  json=_definition_body())).json()
-    r = await client.put(f"/api/v1/report-builder/definitions/{created['def_id']}",
+    r = await strict_client.put(f"/api/v1/report-builder/definitions/{created['def_id']}",
                          headers=_auth("author-1"),
                          json=_definition_body(name="设备一览（改）"))
     assert r.status_code == 200, r.text
@@ -253,23 +247,23 @@ async def test_update_draft_keeps_draft_and_version(client):
 
 
 @pytest.mark.asyncio
-async def test_update_by_non_creator_gets_404(client):
-    created = (await client.post("/api/v1/report-builder/definitions",
+async def test_update_by_non_creator_gets_404(strict_client):
+    created = (await strict_client.post("/api/v1/report-builder/definitions",
                                  headers=_auth("author-1"),
                                  json=_definition_body())).json()
-    r = await client.put(f"/api/v1/report-builder/definitions/{created['def_id']}",
+    r = await strict_client.put(f"/api/v1/report-builder/definitions/{created['def_id']}",
                          headers=_auth("author-2"), json=_definition_body())
     assert r.status_code == 404, f"实得 {r.status_code}：别人的草稿不该能改"
 
 
 @pytest.mark.asyncio
-async def test_duplicate_name_in_same_project_rejected(client):
+async def test_duplicate_name_in_same_project_rejected(strict_client):
     """同项目同名 —— DB 有唯一约束，但先在应用层给可读的错误。"""
-    first = await client.post("/api/v1/report-builder/definitions",
+    first = await strict_client.post("/api/v1/report-builder/definitions",
                               headers=_auth("author-1"),
                               json=_definition_body(project_id=None))
     assert first.status_code == 201, first.text
-    dup = await client.post("/api/v1/report-builder/definitions",
+    dup = await strict_client.post("/api/v1/report-builder/definitions",
                             headers=_auth("author-1"), json=_definition_body(project_id=None))
     assert dup.status_code == 409, f"实得 {dup.status_code}：{dup.text}"
 
@@ -280,60 +274,60 @@ PUBLISH = "/api/v1/report-builder/definitions/{d}/publish"
 OBSOLETE = "/api/v1/report-builder/definitions/{d}/obsolete"
 
 
-async def _make(client, subject="author-1", **over):
-    r = await client.post("/api/v1/report-builder/definitions",
+async def _make(strict_client, subject="author-1", **over):
+    r = await strict_client.post("/api/v1/report-builder/definitions",
                           headers=_auth(subject), json=_definition_body(**over))
     assert r.status_code == 201, r.text
     return r.json()
 
 
 @pytest.mark.asyncio
-async def test_publish_requires_reviewer_role(client):
+async def test_publish_requires_reviewer_role(strict_client):
     """SPEC §3.2.2(6)「发布审批 需审核角色审批通过」。
 
     创建人**自己不能**发布 —— 否则审批这一步形同虚设。
     """
-    d = await _make(client, "author-1")
-    r = await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("author-1"))
+    d = await _make(strict_client, "author-1")
+    r = await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("author-1"))
     assert r.status_code == 403, f"实得 {r.status_code}：创建人不该能自己发布"
 
-    ok = await client.post(PUBLISH.format(d=d["def_id"]),
+    ok = await strict_client.post(PUBLISH.format(d=d["def_id"]),
                            headers=_auth("reviewer-1", "REVIEWER"))
     assert ok.status_code == 200, ok.text
     assert ok.json()["status"] == "PUBLISHED"
 
 
 @pytest.mark.asyncio
-async def test_published_all_users_is_visible_to_others(client):
-    d = await _make(client, "author-1", shared_with="ALL_USERS")
-    await client.post(PUBLISH.format(d=d["def_id"]),
+async def test_published_all_users_is_visible_to_others(strict_client):
+    d = await _make(strict_client, "author-1", shared_with="ALL_USERS")
+    await strict_client.post(PUBLISH.format(d=d["def_id"]),
                       headers=_auth("reviewer-1", "REVIEWER"))
-    lst = await client.get("/api/v1/report-builder/definitions",
+    lst = await strict_client.get("/api/v1/report-builder/definitions",
                            headers=_auth("someone-else"))
     assert d["def_id"] in {x["def_id"] for x in lst.json()["items"]}
 
 
 @pytest.mark.asyncio
-async def test_published_creator_only_stays_hidden(client):
-    d = await _make(client, "author-1", shared_with="CREATOR_ONLY")
-    await client.post(PUBLISH.format(d=d["def_id"]),
+async def test_published_creator_only_stays_hidden(strict_client):
+    d = await _make(strict_client, "author-1", shared_with="CREATOR_ONLY")
+    await strict_client.post(PUBLISH.format(d=d["def_id"]),
                       headers=_auth("reviewer-1", "REVIEWER"))
-    direct = await client.get(f"/api/v1/report-builder/definitions/{d['def_id']}",
+    direct = await strict_client.get(f"/api/v1/report-builder/definitions/{d['def_id']}",
                               headers=_auth("someone-else"))
     assert direct.status_code == 404, "CREATOR_ONLY 发布后仍只对创建人可见"
 
 
 @pytest.mark.asyncio
-async def test_editing_published_definition_bumps_version_and_reverts_to_draft(client):
+async def test_editing_published_definition_bumps_version_and_reverts_to_draft(strict_client):
     """SPEC §3.2.2(6)「已发布定义修改时自动创建新版本」。
 
     关键在 **状态退回 DRAFT**：只 +1 版本而保持 PUBLISHED，等于任何人改一下
     就生效，审批被绕过 —— 这正是审批制要防的事。
     """
-    d = await _make(client, "author-1", shared_with="ALL_USERS")
-    await client.post(PUBLISH.format(d=d["def_id"]),
+    d = await _make(strict_client, "author-1", shared_with="ALL_USERS")
+    await strict_client.post(PUBLISH.format(d=d["def_id"]),
                       headers=_auth("reviewer-1", "REVIEWER"))
-    upd = await client.put(f"/api/v1/report-builder/definitions/{d['def_id']}",
+    upd = await strict_client.put(f"/api/v1/report-builder/definitions/{d['def_id']}",
                            headers=_auth("author-1"),
                            json=_definition_body(name="改了", shared_with="ALL_USERS"))
     assert upd.status_code == 200, upd.text
@@ -341,67 +335,67 @@ async def test_editing_published_definition_bumps_version_and_reverts_to_draft(c
     assert upd.json()["status"] == "DRAFT", "新版本必须重新过审批"
 
     # 退回草稿后，他人重新看不见
-    direct = await client.get(f"/api/v1/report-builder/definitions/{d['def_id']}",
+    direct = await strict_client.get(f"/api/v1/report-builder/definitions/{d['def_id']}",
                               headers=_auth("someone-else"))
     assert direct.status_code == 404
 
 
 @pytest.mark.asyncio
-async def test_republish_after_edit_needs_approval_again(client):
-    d = await _make(client, "author-1", shared_with="ALL_USERS")
-    await client.post(PUBLISH.format(d=d["def_id"]),
+async def test_republish_after_edit_needs_approval_again(strict_client):
+    d = await _make(strict_client, "author-1", shared_with="ALL_USERS")
+    await strict_client.post(PUBLISH.format(d=d["def_id"]),
                       headers=_auth("reviewer-1", "REVIEWER"))
-    await client.put(f"/api/v1/report-builder/definitions/{d['def_id']}",
+    await strict_client.put(f"/api/v1/report-builder/definitions/{d['def_id']}",
                      headers=_auth("author-1"), json=_definition_body(shared_with="ALL_USERS"))
-    blocked = await client.post(PUBLISH.format(d=d["def_id"]),
+    blocked = await strict_client.post(PUBLISH.format(d=d["def_id"]),
                                 headers=_auth("author-1"))
     assert blocked.status_code == 403, "改了之后创建人不能自批"
-    ok = await client.post(PUBLISH.format(d=d["def_id"]),
+    ok = await strict_client.post(PUBLISH.format(d=d["def_id"]),
                            headers=_auth("reviewer-1", "REVIEWER"))
     assert ok.json()["status"] == "PUBLISHED"
     assert ok.json()["version"] == "0.1.1"
 
 
 @pytest.mark.asyncio
-async def test_publishing_twice_is_conflict(client):
-    d = await _make(client, "author-1")
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
-    again = await client.post(PUBLISH.format(d=d["def_id"]),
+async def test_publishing_twice_is_conflict(strict_client):
+    d = await _make(strict_client, "author-1")
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    again = await strict_client.post(PUBLISH.format(d=d["def_id"]),
                               headers=_auth("rev", "REVIEWER"))
     assert again.status_code == 409, f"实得 {again.status_code}"
 
 
 @pytest.mark.asyncio
-async def test_obsolete_requires_reviewer_and_leaves_default_list(client):
-    d = await _make(client, "author-1", shared_with="ALL_USERS")
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
-    denied = await client.post(OBSOLETE.format(d=d["def_id"]), headers=_auth("author-1"))
+async def test_obsolete_requires_reviewer_and_leaves_default_list(strict_client):
+    d = await _make(strict_client, "author-1", shared_with="ALL_USERS")
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    denied = await strict_client.post(OBSOLETE.format(d=d["def_id"]), headers=_auth("author-1"))
     assert denied.status_code == 403
-    ok = await client.post(OBSOLETE.format(d=d["def_id"]),
+    ok = await strict_client.post(OBSOLETE.format(d=d["def_id"]),
                            headers=_auth("rev", "REVIEWER"))
     assert ok.status_code == 200, ok.text
     assert ok.json()["status"] == "OBSOLETE"
-    lst = await client.get("/api/v1/report-builder/definitions",
+    lst = await strict_client.get("/api/v1/report-builder/definitions",
                            headers=_auth("author-1"))
     assert d["def_id"] not in {x["def_id"] for x in lst.json()["items"]}, \
         "已作废不该再出现在默认列表"
 
 
 @pytest.mark.asyncio
-async def test_obsoleted_definition_cannot_be_executed_or_republished(client):
-    d = await _make(client, "author-1")
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
-    await client.post(OBSOLETE.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
-    again = await client.post(PUBLISH.format(d=d["def_id"]),
+async def test_obsoleted_definition_cannot_be_executed_or_republished(strict_client):
+    d = await _make(strict_client, "author-1")
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    await strict_client.post(OBSOLETE.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    again = await strict_client.post(PUBLISH.format(d=d["def_id"]),
                               headers=_auth("rev", "REVIEWER"))
     assert again.status_code == 409, f"实得 {again.status_code}：已作废不能复活"
 
 
 @pytest.mark.asyncio
-async def test_reviewer_cannot_edit_someone_elses_draft(client):
+async def test_reviewer_cannot_edit_someone_elses_draft(strict_client):
     """审核角色有发布权，但没有替别人改内容的权 —— 审批与编辑要分开。"""
-    d = await _make(client, "author-1")
-    r = await client.put(f"/api/v1/report-builder/definitions/{d['def_id']}",
+    d = await _make(strict_client, "author-1")
+    r = await strict_client.put(f"/api/v1/report-builder/definitions/{d['def_id']}",
                          headers=_auth("rev", "REVIEWER"), json=_definition_body())
     assert r.status_code == 404, f"实得 {r.status_code}"
 
@@ -410,7 +404,7 @@ async def test_reviewer_cannot_edit_someone_elses_draft(client):
 
 
 @pytest.mark.asyncio
-async def test_selected_fields_alias_order_visible_round_trip(client):
+async def test_selected_fields_alias_order_visible_round_trip(strict_client):
     """SPEC §3.2.2(3)：别名、拖拽排序、显示/隐藏都持久化到定义里。
 
     「往返一致」的重点在 `visible=False` 与**非零 order**：这两项最容易被
@@ -425,42 +419,42 @@ async def test_selected_fields_alias_order_visible_round_trip(client):
         {"source": "EQUIP_LIST", "field": "vendor_model",
          "alias": "", "order": 2, "visible": True},
     ]
-    d = await _make(client, "author-1", definition_json={
+    d = await _make(strict_client, "author-1", definition_json={
         "DataSources": [{"source": "EQUIP_LIST"}],
         "SelectedFields": fields,
     })
-    got = (await client.get(f"/api/v1/report-builder/definitions/{d['def_id']}",
+    got = (await strict_client.get(f"/api/v1/report-builder/definitions/{d['def_id']}",
                             headers=_auth("author-1"))).json()
     assert got["definition_json"]["SelectedFields"] == fields, \
         "字段选择器设置没能原样往返"
 
     # 改一次别的再读，设置仍要还在（不能只活到第一次读取）
-    await client.put(f"/api/v1/report-builder/definitions/{d['def_id']}",
+    await strict_client.put(f"/api/v1/report-builder/definitions/{d['def_id']}",
                      headers=_auth("author-1"),
                      json=_definition_body(name="改名了", definition_json={
                          "DataSources": [{"source": "EQUIP_LIST"}],
                          "SelectedFields": fields,
                      }))
-    again = (await client.get(f"/api/v1/report-builder/definitions/{d['def_id']}",
+    again = (await strict_client.get(f"/api/v1/report-builder/definitions/{d['def_id']}",
                               headers=_auth("author-1"))).json()
     assert again["definition_json"]["SelectedFields"] == fields
 
 
 @pytest.mark.asyncio
-async def test_max_rows_survives_round_trip(client):
+async def test_max_rows_survives_round_trip(strict_client):
     """MaxRows 是执行引擎唯一的规模闸 —— 丢了就等于没有上限。"""
-    d = await _make(client, "author-1", max_rows=250)
-    got = (await client.get(f"/api/v1/report-builder/definitions/{d['def_id']}",
+    d = await _make(strict_client, "author-1", max_rows=250)
+    got = (await strict_client.get(f"/api/v1/report-builder/definitions/{d['def_id']}",
                             headers=_auth("author-1"))).json()
     assert got["max_rows"] == 250
     assert got["definition_json"]["MaxRows"] == 250, "定义体内的 MaxRows 也要落库"
 
 
 @pytest.mark.asyncio
-async def test_jsonb_field_can_be_selected_in_definition(client):
+async def test_jsonb_field_can_be_selected_in_definition(strict_client):
     """JSONB 子键（如 `flow_rates_json.flow_m3_s`）必须能被选中 ——
     注册表里它带 `is_jsonb_key=True`，正是为了在定义里可引用。"""
-    d = await _make(client, "author-1", definition_json={
+    d = await _make(strict_client, "author-1", definition_json={
         "DataSources": [{"source": "PUMP_RESULTS"}],
         "SelectedFields": [
             {"source": "PUMP_RESULTS", "field": "flow_rates_json.flow_m3_s",
@@ -549,20 +543,26 @@ def fake_queue(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_execute_returns_202_not_a_synchronous_report(client, fake_queue):
+async def test_execute_returns_202_not_a_synchronous_report(
+        grant_actor_project, db_session, strict_client, fake_queue):
     """b7 决策（2026-10-08 审查）：执行走 ARQ 异步。
 
     10k 行 PDF ≈ 10 CPU-秒，同步跑会阻塞整个 event loop。端点必须
     **立刻**返回 202 + task_id，而不是把文件算完再返回。
     """
-    d = await _make(client, "author-1")
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    d = await _make(strict_client, "author-1")
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
     # ⚠️ **P10-J-T1**：公司级模板执行时**必须**指定项目 ⇒ ⇒ ⇒ 否则端点
     # ⇒ ⇒ 早失败 400（这条测的是「202 而不同步出文件」⇒ ⇒ ⇒ 与 scope 无关
     # ⇒ ⇒ ⇒ ⇒ 带一个项目走 happy path）。守卫在 `client` 下是 mock ⇒ ⇒
     # ⇒ ⇒ ⇒ 不需要真项目行。
-    r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("user-1"),
-                          json={"project_id": str(uuid.uuid4())})
+    # ⚠️ **strict_client**（真实守卫）下 ⇒ ⇒ ⇒ 执行者对**指定的项目**必须有
+    # ⇒ ⇒ ⇒ 授权 ⇒ ⇒ ⇒ 否则端点 404（与「不存在」同形）⇒ ⇒ ⇒ 显式授权。
+    proj = await _make_project(db_session)
+    pid = str(proj.project_id)
+    await grant_actor_project("user-1", proj.project_id)
+    r = await strict_client.post(EXEC.format(d=d["def_id"]), headers=_auth("user-1"),
+                          json={"project_id": pid})
     assert r.status_code == 202, f"实得 {r.status_code}：{r.text}"
     assert fake_queue, "端点压根没入队却回了 202"
 
@@ -582,7 +582,8 @@ async def test_execute_returns_202_not_a_synchronous_report(client, fake_queue):
 
 
 @pytest.mark.asyncio
-async def test_execute_reports_503_when_queue_is_down(client, monkeypatch):
+async def test_execute_reports_503_when_queue_is_down(
+        grant_actor_project, db_session, strict_client, monkeypatch):
     """入队失败是**第三种状态**，不是 202 也不是「生成失败」500。
 
     回 202 + 空 task_id 时，前端会拿着一个永远查不到结果的 ID 一直转圈；
@@ -596,37 +597,41 @@ async def test_execute_reports_503_when_queue_is_down(client, monkeypatch):
 
     monkeypatch.setattr(arq_queue, "_enqueue", _boom)
 
-    d = await _make(client, "author-1")
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    d = await _make(strict_client, "author-1")
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
     # ⚠️ **P10-J-T1**：同上 —— 公司级模板要带项目才能走到「入队」这一步
-    r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("user-1"),
-                          json={"project_id": str(uuid.uuid4())})
+    # ⚠️ **strict_client**（真实守卫）⇒ ⇒ ⇒ 执行者要有该项目授权 ⇒ ⇒ ⇒ 否则 404
+    proj = await _make_project(db_session)
+    pid = str(proj.project_id)
+    await grant_actor_project("user-1", proj.project_id)
+    r = await strict_client.post(EXEC.format(d=d["def_id"]), headers=_auth("user-1"),
+                          json={"project_id": pid})
     assert r.status_code == 503, f"实得 {r.status_code}：{r.text}"
     assert r.json()["code"] == "REPORT_QUEUE_UNAVAILABLE"
 
 
 @pytest.mark.asyncio
-async def test_execute_requires_auth(client):
-    r = await client.post(
+async def test_execute_requires_auth(strict_client):
+    r = await strict_client.post(
         EXEC.format(d="00000000-0000-0000-0000-000000000000"))
     assert r.status_code == 401
 
 
 @pytest.mark.asyncio
-async def test_execute_of_draft_is_rejected(client):
+async def test_execute_of_draft_is_rejected(strict_client):
     """SPEC §3.2.2(5)「所有用户可执行**已发布**报表」。
 
     草稿只有创建人看得见，但「看得见」不等于「可执行」—— 执行面板列的是
     已发布定义。草稿要执行必须先发布，否则审批形同虚设。
     """
-    d = await _make(client, "author-1")
-    r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
+    d = await _make(strict_client, "author-1")
+    r = await strict_client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
     assert r.status_code == 409, f"实得 {r.status_code}：{r.text}"
 
 
 @pytest.mark.asyncio
 async def test_polling_right_after_202_returns_queued_not_404(
-        client, fake_queue, db_session):
+        grant_project, strict_client, fake_queue, db_session):
     """202 之后**立刻**轮询必须是 200 QUEUED，不是 404。
 
     ⚠️ 这是实测出来的：执行日志行原先由**任务体**写，而任务体要等 worker
@@ -642,15 +647,33 @@ async def test_polling_right_after_202_returns_queued_not_404(
     容忍之后，404 就同时意味着「不存在」与「刚开始」，又分不清了。
     """
     proj = await _make_project(db_session)
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
-                    definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
 
-    r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=str(proj.project_id),
+                    definition_json=DEF_JSON_EQUIP)
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+
+    r = await strict_client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
     assert r.status_code == 202, r.text
     task_id = r.json()["task_id"]
 
-    poll = await client.get(f"/api/v1/report-builder/executions/{task_id}",
+    poll = await strict_client.get(f"/api/v1/report-builder/executions/{task_id}",
                             headers=_auth("author-1"))
     assert poll.status_code == 200, (
         f"202 之后立刻轮询得到 {poll.status_code} —— "
@@ -666,7 +689,7 @@ async def test_polling_right_after_202_returns_queued_not_404(
 
 @pytest.mark.asyncio
 async def test_system_admin_can_poll_another_users_execution(
-        client, fake_queue, db_session):
+        grant_project, strict_client, fake_queue, db_session):
     """**SYSTEM_ADMIN 轮询别人定义的执行进度 ⇒ 不是 404**（TODO-279）。
 
     ## 断什么
@@ -684,15 +707,33 @@ async def test_system_admin_can_poll_another_users_execution(
     不建授权行）⇒ ⇒ ⇒ 唯一能看见它的路径就是 **SYSTEM_ADMIN 的 bypass**。
     """
     proj = await _make_project(db_session)
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
-                    definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
 
-    r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=str(proj.project_id),
+                    definition_json=DEF_JSON_EQUIP)
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+
+    r = await strict_client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
     assert r.status_code == 202, r.text
     task_id = r.json()["task_id"]
 
-    poll = await client.get(f"/api/v1/report-builder/executions/{task_id}",
+    poll = await strict_client.get(f"/api/v1/report-builder/executions/{task_id}",
                             headers=_auth("admin", "SYSTEM_ADMIN"))
     assert poll.status_code == 200, (
         f"SYSTEM_ADMIN 轮询别人定义的执行进度得到 {poll.status_code} —— "
@@ -705,7 +746,7 @@ async def test_system_admin_can_poll_another_users_execution(
 
 
 @pytest.mark.asyncio
-async def test_execute_writes_execution_log_with_snapshot(client, db_session):
+async def test_execute_writes_execution_log_with_snapshot(grant_project, strict_client, db_session):
     """b9：每次执行写 `report_execution_logs`，含**条件快照 + 行数**。
 
     快照不是可选的：执行时允许临时改条件（is_temporary_adjust=True），
@@ -718,9 +759,27 @@ async def test_execute_writes_execution_log_with_snapshot(client, db_session):
     from tests.fixtures.report.seed import make_report_seed
 
     proj = await _make_project(db_session)
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=str(proj.project_id),
                     definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
 
     row = await _load_def(db_session, d["def_id"])
     await make_report_seed(db_session, proj.project_id, "EQUIPMENT_LIST")
@@ -737,7 +796,7 @@ async def test_execute_writes_execution_log_with_snapshot(client, db_session):
 
 
 @pytest.mark.asyncio
-async def test_temporary_filter_adjustment_does_not_touch_the_definition(client, db_session):
+async def test_temporary_filter_adjustment_does_not_touch_the_definition(grant_project, strict_client, db_session):
     """b7 验收：临时调整不改定义本身。
 
     「不改定义」不能靠「没调 update」—— 若实现在查完回写一次条件，
@@ -751,9 +810,27 @@ async def test_temporary_filter_adjustment_does_not_touch_the_definition(client,
     from tests.fixtures.report.seed import make_report_seed
 
     proj = await _make_project(db_session)
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=str(proj.project_id),
                     definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
 
     row = await _load_def(db_session, d["def_id"])
     await make_report_seed(db_session, proj.project_id, "EQUIPMENT_LIST")
@@ -774,15 +851,33 @@ async def test_temporary_filter_adjustment_does_not_touch_the_definition(client,
 
 
 @pytest.mark.asyncio
-async def test_execution_respects_max_rows_and_says_so(client, db_session):
+async def test_execution_respects_max_rows_and_says_so(grant_project, strict_client, db_session):
     """MaxRows 是硬闸 —— 静默截断会让人拿到少了几千行却毫无察觉的报表。"""
     from app.services.report.builder_service import execute_definition
     from tests.fixtures.report.seed import make_bulk_seed
 
     proj = await _make_project(db_session)
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=str(proj.project_id),
                     max_rows=50, definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
 
     row = await _load_def(db_session, d["def_id"])
     await make_bulk_seed(db_session, proj.project_id, "EQUIPMENT_LIST", 200)
@@ -792,13 +887,31 @@ async def test_execution_respects_max_rows_and_says_so(client, db_session):
 
 
 @pytest.mark.asyncio
-async def test_hidden_fields_are_not_rendered_but_are_still_stored(client, db_session):
+async def test_hidden_fields_are_not_rendered_but_are_still_stored(grant_project, strict_client, db_session):
     """`visible=False` 的字段不进输出表 —— 否则「显示/隐藏」开关没生效。"""
     from app.services.report.builder_service import execute_definition
     from tests.fixtures.report.seed import make_report_seed
 
     proj = await _make_project(db_session)
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=str(proj.project_id),
                     definition_json={
         "DataSources": [{"source": "EQUIP_LIST"}],
         "SelectedFields": [
@@ -808,7 +921,7 @@ async def test_hidden_fields_are_not_rendered_but_are_still_stored(client, db_se
              "alias": "隐藏列", "order": 1, "visible": False},
         ],
     })
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
 
     row = await _load_def(db_session, d["def_id"])
     await make_report_seed(db_session, proj.project_id, "EQUIPMENT_LIST")
@@ -817,19 +930,37 @@ async def test_hidden_fields_are_not_rendered_but_are_still_stored(client, db_se
 
 
 @pytest.mark.asyncio
-async def test_alias_overrides_registry_label(client, db_session):
+async def test_alias_overrides_registry_label(grant_project, strict_client, db_session):
     """别名优先于注册表的默认 label（SPEC §3.2.2(3) 别名设置）。"""
     from app.services.report.builder_service import execute_definition
     from tests.fixtures.report.seed import make_report_seed
 
     proj = await _make_project(db_session)
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=str(proj.project_id),
                     definition_json={
         "DataSources": [{"source": "EQUIP_LIST"}],
         "SelectedFields": [{"source": "EQUIP_LIST", "field": "tag_number",
                             "alias": "我的位号", "order": 0, "visible": True}],
     })
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
 
     row = await _load_def(db_session, d["def_id"])
     await make_report_seed(db_session, proj.project_id, "EQUIPMENT_LIST")
@@ -838,7 +969,7 @@ async def test_alias_overrides_registry_label(client, db_session):
 
 
 @pytest.mark.asyncio
-async def test_company_level_definition_cannot_execute_without_a_project(client, db_session):
+async def test_company_level_definition_cannot_execute_without_a_project(strict_client, db_session):
     """⚠️ 安全边界：`project_id` 为空的公司级模板**不能**无作用域执行。
 
     放行的后果不是「数据多一点」，而是**全库所有项目的数据**被导进一份
@@ -848,9 +979,9 @@ async def test_company_level_definition_cannot_execute_without_a_project(client,
     from app.services.exceptions import PcsError
     from app.services.report.builder_service import execute_definition
 
-    d = await _make(client, "author-1", project_id=None,
+    d = await _make(strict_client, "author-1", project_id=None,
                     definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
     row = await _load_def(db_session, d["def_id"])
 
     with pytest.raises(PcsError) as exc:
@@ -859,7 +990,7 @@ async def test_company_level_definition_cannot_execute_without_a_project(client,
 
 
 @pytest.mark.asyncio
-async def test_execution_never_crosses_project_boundary(client, db_session):
+async def test_execution_never_crosses_project_boundary(grant_project, strict_client, db_session):
     """A 项目的定义执行时**绝不**返回 B 项目的行。
 
     项目过滤与用户过滤合并成 AND 组，且项目条件不是「用户条件之一」——
@@ -869,11 +1000,29 @@ async def test_execution_never_crosses_project_boundary(client, db_session):
     from tests.fixtures.report.seed import make_report_seed
 
     proj_a = await _make_project(db_session, "项目甲")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj_a.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj_a.project_id)
+
     proj_b = await _make_project(db_session, "项目乙")
 
-    d = await _make(client, "author-1", project_id=str(proj_a.project_id),
+    d = await _make(strict_client, "author-1", project_id=str(proj_a.project_id),
                     definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
 
     await make_report_seed(db_session, proj_a.project_id, "EQUIPMENT_LIST")
     await make_report_seed(db_session, proj_b.project_id, "EQUIPMENT_LIST")
@@ -1029,35 +1178,35 @@ async def test_demo_mode_adds_demo_watermark_on_top_of_non_issued():
 
 
 @pytest.mark.asyncio
-async def test_demo_mode_caps_definition_count(client, demo_mode):
+async def test_demo_mode_caps_definition_count(strict_client, demo_mode):
     """SPEC §3.2.2(8)：演示版报表定义数量限 3 个。
 
     第 4 个必须被拒，且**已建的 3 个还在** —— 拒绝发生在写入之前。
     """
     made = []
     for i in range(3):
-        r = await client.post("/api/v1/report-builder/definitions",
+        r = await strict_client.post("/api/v1/report-builder/definitions",
                               headers=_auth(f"demo-{i}"),
                               json=_definition_body(name=f"演示定义{i}"))
         assert r.status_code == 201, f"第 {i + 1} 个定义被拒：{r.text}"
         made.append(r.json())
 
-    over = await client.post("/api/v1/report-builder/definitions",
+    over = await strict_client.post("/api/v1/report-builder/definitions",
                              headers=_auth("demo-4"),
                              json=_definition_body(name="第 4 个"))
     assert over.status_code == 403, f"实得 {over.status_code}：演示版不限数量"
     assert over.json()["code"] == "REPORT_DEMO_LIMIT"
 
-    lst = await client.get("/api/v1/report-builder/definitions",
+    lst = await strict_client.get("/api/v1/report-builder/definitions",
                            headers=_auth("demo-0"))
     assert len(lst.json()["items"]) == 1, "计数是按用户算的？"
 
 
 @pytest.mark.asyncio
-async def test_demo_limit_does_not_apply_outside_demo_mode(client):
+async def test_demo_limit_does_not_apply_outside_demo_mode(strict_client):
     """非演示版不该受 3 个的限制 —— 否则正式部署根本没法用。"""
     for i in range(4):
-        r = await client.post("/api/v1/report-builder/definitions",
+        r = await strict_client.post("/api/v1/report-builder/definitions",
                               headers=_auth("normal-user"),
                               json=_definition_body(name=f"正式定义{i}"))
         assert r.status_code == 201, f"第 {i + 1} 个被拒：{r.text}"
@@ -1179,7 +1328,8 @@ async def test_signed_deliverable_path_has_no_non_issued_watermark(db, project_i
 
 
 @pytest.mark.asyncio
-async def test_csv_is_offered_by_the_execute_endpoint(client, fake_queue):
+async def test_csv_is_offered_by_the_execute_endpoint(
+        grant_actor_project, db_session, strict_client, fake_queue):
     """CSV 落地后，API 的输出格式白名单必须**跟着变**。
 
     第一版白名单写死 `{pdf,xlsx,docx}`，CSV 落地后没人改它 ——
@@ -1192,12 +1342,16 @@ async def test_csv_is_offered_by_the_execute_endpoint(client, fake_queue):
         "API 白名单与 watermark.EXPORT_FORMATS 不一致 —— 某个格式选得到却跑不了"
     assert "csv" in EXPORT_FORMATS, "SPEC b8 要求 Excel/CSV/PDF 三种都可导出"
 
-    d = await _make(client, "author-1")
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    d = await _make(strict_client, "author-1")
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
     # ⚠️ **P10-J-T1**：同上 —— 公司级模板要带项目才能走到「校验输出格式」这一步
-    r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("user-1"),
+    # ⚠️ **strict_client**（真实守卫）⇒ ⇒ ⇒ 执行者要有该项目授权 ⇒ ⇒ ⇒ 否则 404
+    proj = await _make_project(db_session)
+    pid = str(proj.project_id)
+    await grant_actor_project("user-1", proj.project_id)
+    r = await strict_client.post(EXEC.format(d=d["def_id"]), headers=_auth("user-1"),
                           json={"output_format": "csv",
-                                "project_id": str(uuid.uuid4())})
+                                "project_id": pid})
     assert r.status_code == 202, f"CSV 仍被拒：{r.text} {r.json()}"
 
 
@@ -1225,7 +1379,7 @@ HEAT_BASIC_9 = {
 
 
 @pytest.mark.asyncio
-async def test_basic_definition_with_detail_field_is_rejected(client):
+async def test_basic_definition_with_detail_field_is_rejected(strict_client):
     """BASIC 报表里放 DETAIL 字段 → 400。
 
     ADR 的分级标准是「BASIC 不含几何/热阻明细」，多一列就等于分级失效，
@@ -1236,7 +1390,7 @@ async def test_basic_definition_with_detail_field_is_rejected(client):
         {"source": "HEAT_RESULTS", "field": "lmtd",
          "alias": "对数平均温差", "order": 99, "visible": True},
     ]
-    r = await client.post("/api/v1/report-builder/definitions",
+    r = await strict_client.post("/api/v1/report-builder/definitions",
                           headers=_auth("heat-author"),
                           json=_definition_body(name="越级的 BASIC 报表",
                                                definition_json=body))
@@ -1245,14 +1399,14 @@ async def test_basic_definition_with_detail_field_is_rejected(client):
 
 
 @pytest.mark.asyncio
-async def test_the_same_fields_are_fine_at_detail_level(client):
+async def test_the_same_fields_are_fine_at_detail_level(strict_client):
     """同样的字段在 DETAIL 下合法 —— 分级闸不能是「DETAIL 字段一律拒」。"""
     body = {**HEAT_BASIC_9, "detailLevel": "DETAIL"}
     body["SelectedFields"] = HEAT_BASIC_9["SelectedFields"] + [
         {"source": "HEAT_RESULTS", "field": "lmtd",
          "alias": "对数平均温差", "order": 99, "visible": True},
     ]
-    r = await client.post("/api/v1/report-builder/definitions",
+    r = await strict_client.post("/api/v1/report-builder/definitions",
                           headers=_auth("heat-author"),
                           json=_definition_body(name="完整换热器报表",
                                                definition_json=body))
@@ -1261,7 +1415,7 @@ async def test_the_same_fields_are_fine_at_detail_level(client):
 
 
 @pytest.mark.asyncio
-async def test_hidden_detail_field_is_still_rejected_at_basic(client):
+async def test_hidden_detail_field_is_still_rejected_at_basic(strict_client):
     """`visible=False` 的 DETAIL 字段**也要拒**。
 
     放过去等于把问题推到更远的地方：定义存得进去，将来有人把 visible
@@ -1273,7 +1427,7 @@ async def test_hidden_detail_field_is_still_rejected_at_basic(client):
         {"source": "HEAT_RESULTS", "field": "baffle_spacing",
          "alias": "", "order": 99, "visible": False},
     ]
-    r = await client.post("/api/v1/report-builder/definitions",
+    r = await strict_client.post("/api/v1/report-builder/definitions",
                           headers=_auth("heat-author"),
                           json=_definition_body(name="藏了个越级字段",
                                                definition_json=body))
@@ -1281,19 +1435,19 @@ async def test_hidden_detail_field_is_still_rejected_at_basic(client):
 
 
 @pytest.mark.asyncio
-async def test_detail_level_does_not_affect_other_sources(client):
+async def test_detail_level_does_not_affect_other_sources(strict_client):
     """非 HEAT 源在 BASIC 下照常可选 —— 给所有源套分级会让 BASIC 报表
     连设备字段都选不了。"""
-    r = await client.post("/api/v1/report-builder/definitions",
+    r = await strict_client.post("/api/v1/report-builder/definitions",
                           headers=_auth("heat-author"),
                           json=_definition_body(name="普通设备报表"))
     assert r.status_code == 201, r.text
 
 
 @pytest.mark.asyncio
-async def test_datasource_tree_exposes_level_and_exchanger_type(client, auth_pc):
+async def test_datasource_tree_exposes_level_and_exchanger_type(strict_client, auth_pc):
     """字段树必须带上分级与换热器类型，否则前端没法按 ADR 分组。"""
-    r = await client.get("/api/v1/report-builder/datasources", headers=auth_pc)
+    r = await strict_client.get("/api/v1/report-builder/datasources", headers=auth_pc)
     assert r.status_code == 200, r.text
     heat = next(d for d in r.json()["datasources"] if d["key"] == "HEAT_RESULTS")
     by_name = {f["name"]: f for f in heat["fields"]}
@@ -1318,14 +1472,14 @@ async def test_detail_style_is_used_when_rendering_a_detail_definition(db_sessio
 
 
 @pytest.mark.asyncio
-async def test_definition_field_in_the_wrong_place_is_rejected_not_defaulted(client):
+async def test_definition_field_in_the_wrong_place_is_rejected_not_defaulted(strict_client):
     """`detailLevel` 写在**顶层**（而非 definition_json 里）必须 422。
 
     Pydantic 默认 `extra="ignore"`：字段写错位置会被静默丢弃，定义拿到
     默认 BASIC —— 而 BASIC 比 DETAIL 少 40 列，报表照跑、只是内容少一大截，
     没有任何一层会说话。**默认值会吞掉字段放错这个错误。**
     """
-    r = await client.post("/api/v1/report-builder/definitions",
+    r = await strict_client.post("/api/v1/report-builder/definitions",
                           headers=_auth("heat-author"),
                           json=_definition_body(name="位置写错了",
                                                detailLevel="DETAIL"))
@@ -1386,7 +1540,7 @@ async def test_task_closes_the_session_it_opened(db_session, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_worker_updates_the_queued_log_row_instead_of_adding_a_second(
-        client, fake_queue, db_session):
+        grant_project, strict_client, fake_queue, db_session):
     """入队建的行与任务体跑出来的行**必须是同一行**。
 
     两处各写一条的话，每次执行留两条日志：一条 row_count=0 的空壳，
@@ -1404,18 +1558,55 @@ async def test_worker_updates_the_queued_log_row_instead_of_adding_a_second(
     from tests.fixtures.report.seed import make_report_seed
 
     proj = await _make_project(db_session)
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
+    await grant_project(uuid.UUID("bc818cae-2bbe-449f-a16a-a02383142af9"), proj.project_id)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("806b0a7a-502f-45c8-b8de-d8517682f6d5"), proj.project_id)
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    # ⚠️ **任务体里的执行者也要有授权**（strict_client / 真实守卫）：
+    # ⇒ ⇒ service 层那道 scope 授权判定是 fail-closed 的 ⇒ ⇒ 无权 ⇒ ⇒ 404。
+    # ⇒ ⇒ 任务体跑完会 **close 掉 db_session** ⇒ ⇒ `proj` 随后 detached ⇒ ⇒
+    # ⇒ ⇒ 所以 project_id 必须**提前**取成字符串。
+    pid = str(proj.project_id)
+    worker_user_id = uuid.uuid4()
+    await grant_project(worker_user_id, proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=pid,
                     definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
     await make_report_seed(db_session, proj.project_id, "EQUIPMENT_LIST")
 
-    r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
+    r = await strict_client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
     task_id = r.json()["task_id"]
 
     await tasks.execute_definition_task(
         {"session_factory": lambda: db_session, "job_id": task_id, "job_try": 1},
-        def_id=d["def_id"], project_id=str(proj.project_id),
-        user_id=str(uuid.uuid4()), output_format="csv")
+        def_id=d["def_id"], project_id=pid,
+        user_id=str(worker_user_id), output_format="csv")
     await db_session.commit()
 
     n = await db_session.scalar(
@@ -1431,7 +1622,7 @@ async def test_worker_updates_the_queued_log_row_instead_of_adding_a_second(
 
 @pytest.mark.asyncio
 async def test_successful_builder_execution_marks_the_log_row_FINISHED(
-        client, fake_queue, db_session):
+        grant_project, strict_client, fake_queue, db_session):
     """成功执行必须把行标成 **FINISHED**，不能停在 RUNNING。
 
     ⚠️ 这不是「状态显示得好看」的问题，是**回收器会吃掉它**：
@@ -1456,18 +1647,55 @@ async def test_successful_builder_execution_marks_the_log_row_FINISHED(
     from tests.fixtures.report.seed import make_report_seed
 
     proj = await _make_project(db_session)
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
+    await grant_project(uuid.UUID("ae04644c-6ecf-4af8-8298-c27887c2de03"), proj.project_id)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("d7452a3b-afae-4e5e-b420-e5985a2fa9b1"), proj.project_id)
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    # ⚠️ **任务体里的执行者也要有授权**（strict_client / 真实守卫）：
+    # ⇒ ⇒ service 层那道 scope 授权判定是 fail-closed 的 ⇒ ⇒ 无权 ⇒ ⇒ 404。
+    # ⇒ ⇒ 任务体跑完会 **close 掉 db_session** ⇒ ⇒ `proj` 随后 detached ⇒ ⇒
+    # ⇒ ⇒ 所以 project_id 必须**提前**取成字符串。
+    pid = str(proj.project_id)
+    worker_user_id = uuid.uuid4()
+    await grant_project(worker_user_id, proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=pid,
                     definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
     await make_report_seed(db_session, proj.project_id, "EQUIPMENT_LIST")
 
-    r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
+    r = await strict_client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
     task_id = r.json()["task_id"]
 
     await tasks.execute_definition_task(
         {"session_factory": lambda: db_session, "job_id": task_id, "job_try": 1},
-        def_id=d["def_id"], project_id=str(proj.project_id),
-        user_id=str(uuid.uuid4()), output_format="csv")
+        def_id=d["def_id"], project_id=pid,
+        user_id=str(worker_user_id), output_format="csv")
     await db_session.commit()
 
     row = (await db_session.execute(
@@ -1484,7 +1712,7 @@ async def test_successful_builder_execution_marks_the_log_row_FINISHED(
 
 @pytest.mark.asyncio
 async def test_builder_failure_writes_one_audit_row_per_attempt(
-        client, fake_queue, db_session, monkeypatch):
+        grant_project, strict_client, fake_queue, db_session, monkeypatch):
     """**每次**失败都写一条 REPORT_FAILED 审计，带 attempt_no（用户 2026-10-09 裁决）。
 
     为什么是必然而不是偏好：ARQ 的 `keep_result` 默认 3600 秒，Redis 里的
@@ -1502,9 +1730,31 @@ async def test_builder_failure_writes_one_audit_row_per_attempt(
     from app.workers import report_builder_tasks as tasks
 
     proj = await _make_project(db_session, "失败审计用项目")
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    # ⚠️ 任务体跑完会 close 掉 db_session ⇒ ⇒ ⇒ `proj` 随后 detached ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ 所以 project_id 提前取成字符串。
+    pid = str(proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=pid,
                     definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]),
+    await strict_client.post(PUBLISH.format(d=d["def_id"]),
                       headers=_auth("rev", "REVIEWER"))
 
     async def boom(*a, **k):
@@ -1517,7 +1767,7 @@ async def test_builder_failure_writes_one_audit_row_per_attempt(
             await tasks.execute_definition_task(
                 {"session_factory": lambda: db_session,
                  "job_id": f"job-audit-{attempt}", "job_try": attempt},
-                def_id=d["def_id"], project_id=str(proj.project_id),
+                def_id=d["def_id"], project_id=pid,
                 user_id=str(uuid.uuid4()), output_format="pdf")
     await db_session.commit()
 
@@ -1531,7 +1781,7 @@ async def test_builder_failure_writes_one_audit_row_per_attempt(
 
 @pytest.mark.asyncio
 async def test_builder_intermediate_failure_does_not_end_the_execution(
-        client, fake_queue, db_session, monkeypatch):
+        grant_project, strict_client, fake_queue, db_session, monkeypatch):
     """中间那次失败**不能**把执行标成 FAILED —— ARQ 还会重试。
 
     标了就是**假的终态**：前端显示「失败」，而任务随后重试成功、
@@ -1549,11 +1799,33 @@ async def test_builder_intermediate_failure_does_not_end_the_execution(
     from app.workers.worker import MAX_TRIES
 
     proj = await _make_project(db_session, "中间失败用项目")
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    # ⚠️ 任务体跑完会 close 掉 db_session ⇒ ⇒ ⇒ `proj` 随后 detached ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ 所以 project_id 提前取成字符串。
+    pid = str(proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=pid,
                     definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]),
+    await strict_client.post(PUBLISH.format(d=d["def_id"]),
                       headers=_auth("rev", "REVIEWER"))
-    r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
+    r = await strict_client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
     task_id = r.json()["task_id"]
 
     async def boom(*a, **k):
@@ -1565,7 +1837,7 @@ async def test_builder_intermediate_failure_does_not_end_the_execution(
         await tasks.execute_definition_task(
             {"session_factory": lambda: db_session,
              "job_id": task_id, "job_try": 1},
-            def_id=d["def_id"], project_id=str(proj.project_id),
+            def_id=d["def_id"], project_id=pid,
             user_id=str(uuid.uuid4()), output_format="pdf")
     await db_session.commit()
 
@@ -1586,7 +1858,7 @@ async def test_builder_intermediate_failure_does_not_end_the_execution(
         await tasks.execute_definition_task(
             {"session_factory": lambda: db_session,
              "job_id": task_id, "job_try": MAX_TRIES},
-            def_id=d["def_id"], project_id=str(proj.project_id),
+            def_id=d["def_id"], project_id=pid,
             user_id=str(uuid.uuid4()), output_format="pdf")
     await db_session.commit()
     # ⚠️ **重新查**而不是 `refresh(row)`：失败路径的 `rollback()` 已把那个
@@ -1600,7 +1872,7 @@ async def test_builder_intermediate_failure_does_not_end_the_execution(
 
 
 @pytest.mark.asyncio
-async def test_builder_failure_asks_arq_to_retry(client, fake_queue, db_session,
+async def test_builder_failure_asks_arq_to_retry(grant_project, strict_client, fake_queue, db_session,
                                                  monkeypatch):
     """与固定 10 类那条同义：失败且**还有次数**时必须抛 `Retry`。
 
@@ -1619,9 +1891,31 @@ async def test_builder_failure_asks_arq_to_retry(client, fake_queue, db_session,
     from app.workers.worker import MAX_TRIES
 
     proj = await _make_project(db_session, "重试信号用项目")
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    # ⚠️ 任务体跑完会 close 掉 db_session ⇒ ⇒ ⇒ `proj` 随后 detached ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ 所以 project_id 提前取成字符串。
+    pid = str(proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=pid,
                     definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]),
+    await strict_client.post(PUBLISH.format(d=d["def_id"]),
                       headers=_auth("rev", "REVIEWER"))
 
     async def boom(*a, **k):
@@ -1629,21 +1923,21 @@ async def test_builder_failure_asks_arq_to_retry(client, fake_queue, db_session,
 
     monkeypatch.setattr(builder_service, "execute_definition", boom)
 
-    r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
+    r = await strict_client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
     task_id = r.json()["task_id"]
     ctx = {"session_factory": lambda: db_session, "job_id": task_id}
 
     with pytest.raises(Retry):
         await tasks.execute_definition_task(
             {**ctx, "job_try": 1}, def_id=d["def_id"],
-            project_id=str(proj.project_id), user_id=str(uuid.uuid4()), output_format="pdf")
+            project_id=pid, user_id=str(uuid.uuid4()), output_format="pdf")
 
     # 最后一次必须抛原始异常：否则 ARQ 会再排一次，
     # 于是「重试已经用完」这件事永远传不出去。
     with pytest.raises(RuntimeError):
         await tasks.execute_definition_task(
             {**ctx, "job_try": MAX_TRIES}, def_id=d["def_id"],
-            project_id=str(proj.project_id), user_id=str(uuid.uuid4()), output_format="pdf")
+            project_id=pid, user_id=str(uuid.uuid4()), output_format="pdf")
 
 
 # --- #5：对外承诺的 max_rows 上限必须等于引擎真能跑的上限 ----------------------
@@ -1697,7 +1991,7 @@ def test_definition_body_rejects_max_rows_above_the_engine_limit(body_key):
 
 @pytest.mark.asyncio
 async def test_the_log_row_is_committed_before_the_job_is_enqueued(
-        client, fake_queue, db_session):
+        grant_project, strict_client, fake_queue, db_session):
     """日志行必须**先落库**，再入队。
 
     原顺序是「入队 → 建行 → commit」。三个窗口全是真故障：
@@ -1726,9 +2020,27 @@ async def test_the_log_row_is_committed_before_the_job_is_enqueued(
     from tests.fixtures.report.seed import make_report_seed
 
     proj = await _make_project(db_session)
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=str(proj.project_id),
                     definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
     await make_report_seed(db_session, proj.project_id, "EQUIPMENT_LIST")
 
     real_enqueue = arq_queue.enqueue_definition_execution
@@ -1743,7 +2055,7 @@ async def test_the_log_row_is_committed_before_the_job_is_enqueued(
 
     with mock.patch.object(arq_queue, "enqueue_definition_execution",
                            side_effect=probe):
-        r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
+        r = await strict_client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
 
     assert r.status_code == 202, r.text
     assert seen.get("count") == 1, (
@@ -1755,7 +2067,7 @@ async def test_the_log_row_is_committed_before_the_job_is_enqueued(
 
 @pytest.mark.asyncio
 async def test_the_task_id_in_the_row_is_the_one_the_worker_gets(
-        client, fake_queue, db_session):
+        grant_project, strict_client, fake_queue, db_session):
     """库里那一行的 `task_id` 必须**就是** ARQ job 的 id。
 
     端点若让 `enqueue_job` 自己生成 id，而库里写的是另一个，两者就对不上 ——
@@ -1768,11 +2080,29 @@ async def test_the_task_id_in_the_row_is_the_one_the_worker_gets(
     from app.models.report import ReportExecutionLog
 
     proj = await _make_project(db_session)
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
-                    definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
 
-    r = await client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=str(proj.project_id),
+                    definition_json=DEF_JSON_EQUIP)
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+
+    r = await strict_client.post(EXEC.format(d=d["def_id"]), headers=_auth("author-1"))
     accepted = r.json()["task_id"]
 
     row = (await db_session.execute(
@@ -1802,20 +2132,20 @@ async def test_the_task_id_in_the_row_is_the_one_the_worker_gets(
 
 
 @pytest.mark.asyncio
-async def test_status_query_parameter_actually_filters(client):
+async def test_status_query_parameter_actually_filters(strict_client):
     """前端发了 status，后端此前当没看见。现在必须真过滤。"""
-    await client.post("/api/v1/report-builder/definitions",
+    await strict_client.post("/api/v1/report-builder/definitions",
                       headers=_auth("author-1"), json=_definition_body(name="草稿件"))
-    created = (await client.post("/api/v1/report-builder/definitions",
+    created = (await strict_client.post("/api/v1/report-builder/definitions",
                                  headers=_auth("author-1"),
                                  json=_definition_body(name="发布件"))).json()
     # ⚠️ publish 要 APPROVER —— `require_roles` 在**查行之前**就拒了 DESIGNER，
     # 拿 author-1 去 publish 会静默 403，定义留在 DRAFT，测试照样「通过」。
-    pub = await client.post(f"/api/v1/report-builder/definitions/{created['def_id']}/publish",
+    pub = await strict_client.post(f"/api/v1/report-builder/definitions/{created['def_id']}/publish",
                             headers=_auth("approver-1", "APPROVER"))
     assert pub.status_code == 200, f"publish 失败：{pub.status_code} {pub.text}"
 
-    r = await client.get("/api/v1/report-builder/definitions?status=DRAFT",
+    r = await strict_client.get("/api/v1/report-builder/definitions?status=DRAFT",
                          headers=_auth("author-1"))
     assert r.status_code == 200, r.text
     statuses = {d["status"] for d in r.json()["items"]}
@@ -1826,7 +2156,7 @@ async def test_status_query_parameter_actually_filters(client):
 
 
 @pytest.mark.asyncio
-async def test_status_filter_cannot_resurrect_obsoleted_definitions(client, db):
+async def test_status_filter_cannot_resurrect_obsoleted_definitions(strict_client, db):
     """`status=OBSOLETE` **不得**让已作废的定义重新出现在默认列表里。
 
     OBSOLETE 默认不列出是**可见性裁决**（还能按 ID 取到，供审计追溯），
@@ -1834,7 +2164,7 @@ async def test_status_filter_cannot_resurrect_obsoleted_definitions(client, db):
     枚举全库已作废的定义 —— 而它们本来的设计是退出日常视野的。
     ⇒ status 只在 `visible_clause` 之上收窄，不能放宽。
     """
-    created = (await client.post("/api/v1/report-builder/definitions",
+    created = (await strict_client.post("/api/v1/report-builder/definitions",
                                  headers=_auth("author-1"),
                                  json=_definition_body(name="待作废"))).json()
     # 直接置 OBSOLETE：这里要测的是 list 的过滤语义，走完整作废流程会
@@ -1851,7 +2181,7 @@ async def test_status_filter_cannot_resurrect_obsoleted_definitions(client, db):
     row.status = "OBSOLETE"
     await db.commit()
 
-    r = await client.get("/api/v1/report-builder/definitions?status=OBSOLETE",
+    r = await strict_client.get("/api/v1/report-builder/definitions?status=OBSOLETE",
                          headers=_auth("author-1"))
     assert r.status_code == 200, r.text
     assert created["def_id"] not in {d["def_id"] for d in r.json()["items"]}, \
@@ -1859,31 +2189,31 @@ async def test_status_filter_cannot_resurrect_obsoleted_definitions(client, db):
 
 
 @pytest.mark.asyncio
-async def test_unknown_status_is_rejected_rather_than_silently_ignored(client):
+async def test_unknown_status_is_rejected_rather_than_silently_ignored(strict_client):
     """未知状态词 400，而不是「当没这个参数」返回全量。
 
     静默忽略是 #27 的病根：参数拼错、状态词写错、契约改名，
     三种错都表现为「筛选不生效」，用户无从判断是哪一种。
     """
-    r = await client.get("/api/v1/report-builder/definitions?status=NOT_A_STATUS",
+    r = await strict_client.get("/api/v1/report-builder/definitions?status=NOT_A_STATUS",
                          headers=_auth("author-1"))
     assert r.status_code == 400, f"未知 status 应 400，实得 {r.status_code}：{r.text}"
     assert r.json()["code"]
 
 
 @pytest.mark.asyncio
-async def test_no_status_parameter_returns_everything(client):
+async def test_no_status_parameter_returns_everything(strict_client):
     """不带参数 = 不过滤。这是绝大多数调用的形态，别把它改坏。"""
-    await client.post("/api/v1/report-builder/definitions",
+    await strict_client.post("/api/v1/report-builder/definitions",
                       headers=_auth("author-1"), json=_definition_body(name="a"))
-    created = (await client.post("/api/v1/report-builder/definitions",
+    created = (await strict_client.post("/api/v1/report-builder/definitions",
                                  headers=_auth("author-1"),
                                  json=_definition_body(name="b"))).json()
-    pub = await client.post(f"/api/v1/report-builder/definitions/{created['def_id']}/publish",
+    pub = await strict_client.post(f"/api/v1/report-builder/definitions/{created['def_id']}/publish",
                             headers=_auth("approver-1", "APPROVER"))
     assert pub.status_code == 200, f"publish 失败：{pub.status_code} {pub.text}"
     assert pub.json()["status"] == "PUBLISHED"
-    r = await client.get("/api/v1/report-builder/definitions", headers=_auth("author-1"))
+    r = await strict_client.get("/api/v1/report-builder/definitions", headers=_auth("author-1"))
     assert {d["status"] for d in r.json()["items"]} == {"DRAFT", "PUBLISHED"}
 
 
@@ -1902,7 +2232,7 @@ async def test_no_status_parameter_returns_everything(client):
 
 @pytest.mark.asyncio
 async def test_create_definition_rejects_a_project_the_creator_cannot_access(
-    strict_client, db_session
+    grant_project, strict_client, db_session
 ):
     """⚠️ 填**别人项目**的 `project_id` 建定义 ⇒ ⇒ **404**（不泄露项目存在性）。
 
@@ -1910,6 +2240,7 @@ async def test_create_definition_rejects_a_project_the_creator_cannot_access(
     ⇒ ⇒ 后面执行时就能取谁的数据（见下面那条）。
     """
     target = await _make_project(db_session, "别人的项目")
+
 
     r = await strict_client.post(
         "/api/v1/report-builder/definitions",
@@ -1991,7 +2322,7 @@ async def test_execute_definition_rejects_executor_without_scope_access(
 
 @pytest.mark.asyncio
 async def test_execute_definition_service_also_rejects_an_unauthorized_scope(
-    strict_client, db_session
+    grant_project, strict_client, db_session
 ):
     """⚠️ **service 层也要验**（纵深防御）—— 端点挡住了不代表 service 挡住了。
 
@@ -2006,6 +2337,8 @@ async def test_execute_definition_service_also_rejects_an_unauthorized_scope(
     from app.services.user_project_service import UserProjectService
 
     proj = await _make_project(db_session, "服务层项目")
+    await grant_project(uuid.UUID("34b4271a-4082-4e51-a0fc-4a9e394d3442"), proj.project_id)
+
     created = await strict_client.post(
         "/api/v1/report-builder/definitions",
         headers=_auth("admin", "SYSTEM_ADMIN"),
@@ -2245,7 +2578,7 @@ async def test_company_level_definition_stays_visible_to_everyone(
     )
 
 
-async def test_execution_without_a_known_executor_is_refused(client, db_session):
+async def test_execution_without_a_known_executor_is_refused(grant_project, strict_client, db_session):
     """⚠️⚠️ **fail-closed**（2026-11-18 · ce-code-review · TODO-192 #7）。
 
     ⇒ ⇒ 此前 `execute_definition` 里是
@@ -2260,9 +2593,27 @@ async def test_execution_without_a_known_executor_is_refused(client, db_session)
     from tests.fixtures.report.seed import make_report_seed
 
     proj = await _make_project(db_session)
-    d = await _make(client, "author-1", project_id=str(proj.project_id),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("32904399-670c-5067-a2f8-88dd4fe5b309"), proj.project_id)
+
+    await grant_project(uuid.UUID("81fe2dff-d639-598b-b917-600c5c70e01d"), proj.project_id)
+
+    d = await _make(strict_client, "author-1", project_id=str(proj.project_id),
                     definition_json=DEF_JSON_EQUIP)
-    await client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
+    await strict_client.post(PUBLISH.format(d=d["def_id"]), headers=_auth("rev", "REVIEWER"))
     row = await _load_def(db_session, d["def_id"])
     await make_report_seed(db_session, proj.project_id, "EQUIPMENT_LIST")
 
@@ -2333,7 +2684,7 @@ async def test_company_level_execute_carries_chosen_project_into_queue_and_snaps
 
 @pytest.mark.asyncio
 async def test_company_level_execute_with_unauthorized_project_returns_404(
-    strict_client, db_session, fake_queue
+    grant_project, strict_client, db_session, fake_queue
 ):
     """公司级模板 + 选了一个**无权访问**的项目 ⇒ ⇒ **404**（不是 403 · 不是 202）。
 
@@ -2343,6 +2694,7 @@ async def test_company_level_execute_with_unauthorized_project_returns_404(
     任务，用户看到「202 → 失败」。
     """
     proj = await _make_project(db_session, "执行者无权访问的项目")
+
     d = await _make(strict_client, "author-1", project_id=None,
                     definition_json=DEF_JSON_EQUIP)
     await strict_client.post(PUBLISH.format(d=d["def_id"]),

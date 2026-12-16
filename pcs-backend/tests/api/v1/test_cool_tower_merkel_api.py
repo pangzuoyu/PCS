@@ -32,12 +32,6 @@
 ⚠️ **正向对照**：只测「无权 ⇒ 404」⇒ ⇒ **一个永远拒绝的守卫也能过**
 ⇒ ⇒ ⇒ 必须配一条「授权 ⇒ 200」。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -166,12 +160,12 @@ async def test_merkel_422_on_invalid_temperature_order(
     assert r.status_code == 422, f"got {r.status_code}: {r.text}"
 
 
-async def test_merkel_unauthenticated(client, db: AsyncSession, make_project) -> None:
+async def test_merkel_unauthenticated(strict_client, db: AsyncSession, make_project) -> None:
     """⚠️ 缺 auth ⇒ 401/403（鉴权在守卫**之前** ⇒ 与守卫无关 ⇒ 用默认 `client` 亦可）。"""
     project = await make_project(pressure_kpa=101.325)
     body = {**_BASE_BODY, "project_id": str(project.project_id)}
 
-    r = await client.post("/api/v1/cool-tower/merkel", json=body)
+    r = await strict_client.post("/api/v1/cool-tower/merkel", json=body)
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
 
 
@@ -181,7 +175,7 @@ async def test_merkel_unauthenticated(client, db: AsyncSession, make_project) ->
 
 
 async def test_merkel_unauthorized_project_is_404(
-    strict_client, db: AsyncSession, make_project, actor_user_id, actor_headers
+    grant_project, strict_client, db: AsyncSession, make_project, actor_user_id, actor_headers
 ) -> None:
     """⚠️ **无权访问的项目 ⇒ 404**（与「不存在」**逐字同形**）。
 
@@ -189,6 +183,7 @@ async def test_merkel_unauthorized_project_is_404(
     （默认 `client` 把守卫 mock 成永远 True ⇒ ⇒ 这里**恒绿**）。
     """
     project = await make_project(pressure_kpa=90.0)
+
     body = {**_BASE_BODY, "project_id": str(project.project_id)}
 
     r = await strict_client.post("/api/v1/cool-tower/merkel", json=body, headers=actor_headers)

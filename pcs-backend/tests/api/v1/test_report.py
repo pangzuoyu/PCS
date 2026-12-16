@@ -14,12 +14,6 @@
    不得含裸 `object`/`array`，否则前端 `openapi-typescript` 生成的类型
    是 `any`，P9B 的「类型来自 ./api」纪律就断了。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import datetime as dt
@@ -66,9 +60,15 @@ def valid_sig(report_file) -> str:
 # --- generate ---------------------------------------------------------------
 
 
-async def test_generate_returns_202_and_task_id(client, auth_pc, project_id, fake_arq):
+async def test_generate_returns_202_and_task_id(grant_actor_project, strict_client, auth_pc, project_id, fake_arq):
     """SPEC：生成走异步，202 + task_id（b7 决策：同步 10s 查询会阻塞 event loop）。"""
-    r = await client.post(
+
+
+
+
+    await grant_actor_project("test-pc", project_id)
+
+    r = await strict_client.post(
         "/api/v1/report/generate",
         json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
               "record_ids": [], "output_format": "pdf"},
@@ -77,9 +77,9 @@ async def test_generate_returns_202_and_task_id(client, auth_pc, project_id, fak
     assert r.json()["task_id"]
 
 
-async def test_generate_rejects_unknown_format(client, auth_pc, project_id, fake_arq):
+async def test_generate_rejects_unknown_format(strict_client, auth_pc, project_id, fake_arq):
     """未知格式必须在**入队前**就拒 —— 让 worker 去渲染再失败是浪费一个槽位。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/report/generate",
         json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
               "record_ids": [], "output_format": "exe"},
@@ -90,7 +90,7 @@ async def test_generate_rejects_unknown_format(client, auth_pc, project_id, fake
 
 @pytest.mark.parametrize("fmt", ["pdf", "xlsx", "docx", "csv"])
 async def test_generate_accepts_every_renderer_supported_format(
-    client, auth_pc, project_id, fake_arq, fmt,
+    strict_client, auth_pc, project_id, fake_arq, fmt, grant_actor_project,
 ):
     """#19：直连 generate 与走定义的 execute 接受**同一个集合**。
 
@@ -98,7 +98,9 @@ async def test_generate_accepts_every_renderer_supported_format(
     同一个产品、同一个格式，两条路一个成一个不成，且两边都不报错。
     参数化而不是循环：四种格式在报告里各占一行，漏一种一眼看得见。
     """
-    r = await client.post(
+    await grant_actor_project("test-pc", project_id)
+
+    r = await strict_client.post(
         "/api/v1/report/generate",
         json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
               "record_ids": [], "output_format": fmt},
@@ -122,28 +124,36 @@ async def test_generate_accepts_every_renderer_supported_format(
 # --- status / download ------------------------------------------------------
 
 
-async def test_status_endpoint_reports_state(client, auth_pc, report_file):
-    r = await client.get(f"/api/v1/report/{report_file.report_file_id}/status",
+async def test_status_endpoint_reports_state(grant_actor_project, strict_client, auth_pc, report_file):
+    await grant_actor_project("test-pc", report_file.project_id)
+    r = await strict_client.get(f"/api/v1/report/{report_file.report_file_id}/status",
                          headers=auth_pc)
     assert r.status_code == 200
     assert r.json()["status"] == report_file.status
 
 
-async def test_download_streams_the_file(client, auth_pc, report_file, report_file_bytes):
-    r = await client.get(f"/api/v1/report/{report_file.report_file_id}/download",
+async def test_download_streams_the_file(grant_actor_project, strict_client, auth_pc, report_file, report_file_bytes):
+    await grant_actor_project("test-pc", report_file.project_id)
+    r = await strict_client.get(f"/api/v1/report/{report_file.report_file_id}/download",
                          headers=auth_pc)
     assert r.status_code == 200
     assert r.content == report_file_bytes
 
 
-async def test_download_writes_audit(client, db, auth_pc, report_file, report_file_bytes):
+async def test_download_writes_audit(grant_actor_project, strict_client, db, auth_pc, report_file, report_file_bytes):
     """下载写 REPORT_DOWNLOADED —— 「谁在什么时候导出过这份计算书」是审计要求。"""
+
+
+
+
+    await grant_actor_project("test-pc", report_file.project_id)
+
     from sqlalchemy import select
 
     from app.core.enums import AuditAction
     from app.models.system import AuditLog
 
-    await client.get(f"/api/v1/report/{report_file.report_file_id}/download",
+    await strict_client.get(f"/api/v1/report/{report_file.report_file_id}/download",
                      headers=auth_pc)
     rows = (await db.execute(
         select(AuditLog).where(AuditLog.action == AuditAction.REPORT_DOWNLOADED.value)
@@ -154,43 +164,43 @@ async def test_download_writes_audit(client, db, auth_pc, report_file, report_fi
 # --- verify（免登录 + 签名）-------------------------------------------------
 
 
-async def test_verify_endpoint_returns_verdict_only(client, report_file, valid_sig):
+async def test_verify_endpoint_returns_verdict_only(strict_client, report_file, valid_sig):
     """**只返校验结论与有限元信息，不返原始哈希值**（用户 2026-10-08 裁决）。"""
-    r = await client.get(f"/api/v1/report/verify/{report_file.report_file_id}{valid_sig}")
+    r = await strict_client.get(f"/api/v1/report/verify/{report_file.report_file_id}{valid_sig}")
     assert r.status_code == 200, r.text
     body = r.json()
     assert set(body) == {"match", "doc_no", "rev", "generated_at"}
     assert "record_hash" not in body and "digest" not in body
 
 
-async def test_verify_endpoint_is_unauthenticated(client, report_file, valid_sig):
+async def test_verify_endpoint_is_unauthenticated(strict_client, report_file, valid_sig):
     """扫码验证必须**免登录**（现场人员用手机扫），否则二维码功能等于不存在。
 
     ⚠️ **免登录 ≠ 免签名**。免的是 Bearer token，签名参数仍必须带 ——
     无签名请求由下一条断言 403。这是两件事，不矛盾。
     """
-    r = await client.get(f"/api/v1/report/verify/{report_file.report_file_id}{valid_sig}")
+    r = await strict_client.get(f"/api/v1/report/verify/{report_file.report_file_id}{valid_sig}")
     assert r.status_code == 200, r.text
 
 
-async def test_verify_endpoint_rejects_unsigned_or_expired_sig(client, report_file):
+async def test_verify_endpoint_rejects_unsigned_or_expired_sig(strict_client, report_file):
     """**UUID 不是防线，签名才是** —— 二维码印在 PDF 上，拿到 PDF 就能提取 ID。"""
-    r = await client.get(f"/api/v1/report/verify/{report_file.report_file_id}")
+    r = await strict_client.get(f"/api/v1/report/verify/{report_file.report_file_id}")
     assert r.status_code == 403, "无签名必须拒绝"
 
-    r2 = await client.get(
+    r2 = await strict_client.get(
         f"/api/v1/report/verify/{report_file.report_file_id}?sig=deadbeef&exp=1")
     assert r2.status_code == 403, "过期/伪造签名必须拒绝"
 
 
-async def test_verify_signature_is_bound_to_report_id(client, report_file, other_report_file):
+async def test_verify_signature_is_bound_to_report_id(strict_client, report_file, other_report_file):
     """签名必须**绑定 report_id** —— 否则拿 A 的合法签名能查 B。"""
     sig = _sig(other_report_file.report_file_id)
-    r = await client.get(f"/api/v1/report/verify/{report_file.report_file_id}{sig}")
+    r = await strict_client.get(f"/api/v1/report/verify/{report_file.report_file_id}{sig}")
     assert r.status_code == 403
 
 
-async def test_verify_reports_tampered_file_as_match_false(client, report_file):
+async def test_verify_reports_tampered_file_as_match_false(strict_client, report_file):
     """文件被动过要返回 200 + `match=false`，**不是 404** ——
     404 会让现场人员以为是「这张二维码无效」，而事实是「文件被改过」。
 
@@ -203,7 +213,7 @@ async def test_verify_reports_tampered_file_as_match_false(client, report_file):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(b"%PDF-TAMPERED")      # 与 content_hash 对不上
     try:
-        r = await client.get(
+        r = await strict_client.get(
             f"/api/v1/report/verify/{report_file.report_file_id}"
             f"{_sig(report_file.report_file_id)}")
         assert r.status_code == 200, r.text
@@ -212,15 +222,15 @@ async def test_verify_reports_tampered_file_as_match_false(client, report_file):
         p.unlink(missing_ok=True)
 
 
-async def test_verify_missing_file_is_not_a_pass(client, report_file):
+async def test_verify_missing_file_is_not_a_pass(strict_client, report_file):
     """「无法验证」不等于「通过」—— 文件不在时 `match` 必须是 false。"""
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/report/verify/{report_file.report_file_id}"
         f"{_sig(report_file.report_file_id)}")
     assert r.json()["match"] is False
 
 
-async def test_verify_reports_untampered_file_as_match_true(client, report_file):
+async def test_verify_reports_untampered_file_as_match_true(strict_client, report_file):
     """⚠️ **本批之前没有任何一条用例断言过 `match=true`**（TODO-295）。
 
     ⇒ ⇒ ⇒ 「校验通过」这条路径**从没被走过** ⇒ ⇒ ⇒ 坏掉也没人知道
@@ -235,7 +245,7 @@ async def test_verify_reports_untampered_file_as_match_true(client, report_file)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(b"%PDF-test")
     try:
-        r = await client.get(
+        r = await strict_client.get(
             f"/api/v1/report/verify/{report_file.report_file_id}"
             f"{_sig(report_file.report_file_id)}")
         assert r.status_code == 200, r.text
@@ -244,7 +254,7 @@ async def test_verify_reports_untampered_file_as_match_true(client, report_file)
         p.unlink(missing_ok=True)
 
 
-async def test_verify_legacy_row_without_digest_is_none_not_false(client, legacy_report_file):
+async def test_verify_legacy_row_without_digest_is_none_not_false(strict_client, legacy_report_file):
     """⚠️ **存量行**（`file_sha256` 为 NULL）⇒ ⇒ ⇒ `match` 必须是 **None**。
 
     ⚠️ **不是 false** —— 「没法校验」与「校验失败」是**两句话**：
@@ -261,7 +271,7 @@ async def test_verify_legacy_row_without_digest_is_none_not_false(client, legacy
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(b"%PDF-test")
     try:
-        r = await client.get(
+        r = await strict_client.get(
             f"/api/v1/report/verify/{legacy_report_file.report_file_id}"
             f"{_sig(legacy_report_file.report_file_id)}")
         assert r.status_code == 200, r.text
@@ -273,9 +283,15 @@ async def test_verify_legacy_row_without_digest_is_none_not_false(client, legacy
 # --- hash（审计角色，另一个认证端点）----------------------------------------
 
 
-async def test_authenticated_hash_endpoint_returns_full_hash(client, auth_pc, report_file):
+async def test_authenticated_hash_endpoint_returns_full_hash(grant_actor_project, strict_client, auth_pc, report_file):
     """审计角色要完整哈希走**另一个认证端点** —— 两个消费者，两个端点。"""
-    r = await client.get(f"/api/v1/report/{report_file.report_file_id}/hash",
+
+
+
+
+    await grant_actor_project("test-pc", report_file.project_id)
+
+    r = await strict_client.get(f"/api/v1/report/{report_file.report_file_id}/hash",
                          headers=auth_pc)
     assert r.status_code == 200
     # ⚠️ **读 `content_hash`（不是 `data_version`）** —— A1 裁决（2026-11-17）：
@@ -292,7 +308,7 @@ async def test_authenticated_hash_endpoint_returns_full_hash(client, auth_pc, re
     assert all(c in "0123456789abcdef" for c in digest), digest
 
 
-async def test_pointer_row_resolves_to_the_artifact(client, auth_pc, db, project_id):
+async def test_pointer_row_resolves_to_the_artifact(grant_actor_project, strict_client, auth_pc, db, project_id):
     """**复用指针行**（`dup_of` 指向成品）的哈希端点必须**跟到成品**。
 
     ⇒ 「同内容重复生成」时，第二个请求的行**不是成品**，而是**指向成品的指针**
@@ -306,6 +322,12 @@ async def test_pointer_row_resolves_to_the_artifact(client, auth_pc, db, project
     ⇒ 第二个请求就又不认这个项目了 ⇒ ⇒ ⇒ 同一条用例里连发两个请求 ⇒ 第二个 404
     ⇒ ⇒ ⇒ 与被测行为无关。
     """
+
+
+
+
+    await grant_actor_project("test-pc", project_id)
+
     import uuid as _uuid
 
     from app.models.report import ReportFile
@@ -320,16 +342,16 @@ async def test_pointer_row_resolves_to_the_artifact(client, auth_pc, db, project
     db.add(pointer)
     await db.flush()
 
-    r = await client.get(f"/api/v1/report/{pointer.report_file_id}/hash",
+    r = await strict_client.get(f"/api/v1/report/{pointer.report_file_id}/hash",
                          headers=auth_pc)
     assert r.status_code == 200, r.text
     assert r.json()["record_hash_digest"] == artifact.content_hash, (
         "指针行的哈希端点必须跟到成品那一行 ⇒ 而不是把 'dup:...' 吐给审计")
 
 
-async def test_hash_endpoint_requires_auth(client, report_file):
+async def test_hash_endpoint_requires_auth(strict_client, report_file):
     """哈希端点必须**要凭据** —— 它给的是完整哈希，比 verify 的结论敏感得多。"""
-    r = await client.get(f"/api/v1/report/{report_file.report_file_id}/hash")
+    r = await strict_client.get(f"/api/v1/report/{report_file.report_file_id}/hash")
     assert r.status_code in (401, 403), f"无凭据应被拒，实得 {r.status_code}"
 
 
@@ -424,13 +446,14 @@ def fake_arq(monkeypatch):
     return captured
 
 
-def test_enqueue_carries_task_and_arguments(fake_arq, client, auth_pc, project_id):
+async def test_enqueue_carries_task_and_arguments(grant_actor_project, fake_arq, strict_client, auth_pc, project_id):
     """入队内容必须正确 —— 只断言 202 的话，参数传错也照样绿。"""
-    import asyncio
+
+    await grant_actor_project("test-pc", project_id)
 
     from app.workers.report_tasks import generate_report_task
 
-    asyncio.get_event_loop().run_until_complete(_post(client, auth_pc, project_id))
+    await _post(strict_client, auth_pc, project_id)
     # ⚠️ 断言**名字字符串**，不是函数对象（2026-10-13 修）。
     # `arq.connections.serialize_job` 把入队函数的「名字」存进 Redis，
     # worker 侧是 `self.functions[function_name]` —— 键全是 `str`。
@@ -443,8 +466,8 @@ def test_enqueue_carries_task_and_arguments(fake_arq, client, auth_pc, project_i
     assert fake_arq["closed"] is True, "pool 必须关闭，否则连接泄漏"
 
 
-async def _post(client, auth_pc, project_id, fmt="pdf"):
-    return await client.post(
+async def _post(strict_client, auth_pc, project_id, fmt="pdf"):
+    return await strict_client.post(
         "/api/v1/report/generate",
         json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
               "record_ids": [], "output_format": fmt}, headers=auth_pc)
@@ -506,7 +529,7 @@ def report_file_bytes(report_file):
 
 @pytest.mark.asyncio
 async def test_generate_returns_report_file_id_so_status_can_be_polled(
-        client, auth_pc, project_id, fake_arq, db_session):
+        grant_actor_project, strict_client, auth_pc, project_id, fake_arq, db_session):
     """202 必须同时给出 `report_file_id`，否则固定 10 类报表**无法轮询**。
 
     ⚠️ SPEC P8 §a7 要求「任务提交 → 轮询状态 → 完成/失败」，验收也是这一句。
@@ -522,13 +545,19 @@ async def test_generate_returns_report_file_id_so_status_can_be_polled(
     由 worker 建的话，202 与「行存在」之间有窗口，轮询会撞上 404
     （report-builder 那条路已经踩过，见 bug-167）。
     """
+
+
+
+
+    await grant_actor_project("test-pc", project_id)
+
     import uuid
 
     from sqlalchemy import select
 
     from app.models.report import ReportFile
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/report/generate",
         json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
               "record_ids": [], "output_format": "pdf"},
@@ -553,13 +582,19 @@ async def test_generate_returns_report_file_id_so_status_can_be_polled(
 
 @pytest.mark.asyncio
 async def test_generate_enqueues_with_the_same_id_as_the_row(
-        client, auth_pc, project_id, fake_arq):
+        grant_actor_project, strict_client, auth_pc, project_id, fake_arq):
     """入队的 `_job_id` 必须**就是**那一行的 task_id。
 
     否则行与 job 对不上，重试时 worker 会另建一行 —— 一次失败的重试链在
     库里留一串孤儿 PENDING 行，而每一行都会被回收器当僵死任务处理一遍。
     """
-    r = await client.post(
+
+
+
+
+    await grant_actor_project("test-pc", project_id)
+
+    r = await strict_client.post(
         "/api/v1/report/generate",
         json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
               "record_ids": [], "output_format": "pdf"},
@@ -572,7 +607,7 @@ async def test_generate_enqueues_with_the_same_id_as_the_row(
 
 @pytest.mark.asyncio
 async def test_enqueue_failure_marks_the_pending_row_failed(
-        client, auth_pc, project_id, monkeypatch, db_session):
+        grant_actor_project, strict_client, auth_pc, project_id, monkeypatch, db_session):
     """入队失败时那一行**必须**立刻标 FAILED，不能留在 PENDING。
 
     ⚠️ 端点现在在入队**之前**就建了 PENDING 行（TODO-063）。于是入队失败
@@ -585,6 +620,12 @@ async def test_enqueue_failure_marks_the_pending_row_failed(
     先得让**库**知道。
     """
 
+
+
+
+    await grant_actor_project("test-pc", project_id)
+
+
     import arq
     from sqlalchemy import select
 
@@ -595,7 +636,7 @@ async def test_enqueue_failure_marks_the_pending_row_failed(
 
     monkeypatch.setattr(arq, "create_pool", _boom)
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/report/generate",
         json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
               "record_ids": [], "output_format": "pdf"},
@@ -629,66 +670,72 @@ async def test_enqueue_failure_marks_the_pending_row_failed(
 
 
 @pytest.mark.asyncio
-async def test_verify_errors_carry_semantic_codes(client):
+async def test_verify_errors_carry_semantic_codes(strict_client):
     """verify 端点的三类失败各自有可区分的 code。"""
     import datetime as _dt
 
     rid = "00000000-0000-0000-0000-000000000000"
 
     # exp=0 → 过期分支
-    r1 = await client.get(f"/api/v1/report/verify/{rid}?sig=deadbeef&exp=0")
+    r1 = await strict_client.get(f"/api/v1/report/verify/{rid}?sig=deadbeef&exp=0")
     assert r1.status_code == 403
     assert r1.json()["code"] == "REPORT_VERIFY_SIG_EXPIRED", r1.json()
 
     # 合法 exp + 瞎签名 → 无效分支
     exp = int(_dt.datetime.now(_dt.UTC).timestamp()) + 600
-    r2 = await client.get(f"/api/v1/report/verify/{rid}?sig=deadbeef&exp={exp}")
+    r2 = await strict_client.get(f"/api/v1/report/verify/{rid}?sig=deadbeef&exp={exp}")
     assert r2.status_code == 403
     assert r2.json()["code"] == "REPORT_VERIFY_SIG_INVALID", r2.json()
     assert r2.json()["message"] == "签名无效"
 
 
 @pytest.mark.asyncio
-async def test_download_not_found_carries_semantic_code(client, auth_viewer):
+async def test_download_not_found_carries_semantic_code(strict_client, auth_viewer):
     rid = "00000000-0000-0000-0000-000000000000"
-    r = await client.get(f"/api/v1/report/{rid}/download", headers=auth_viewer)
+    r = await strict_client.get(f"/api/v1/report/{rid}/download", headers=auth_viewer)
     assert r.status_code == 404
     assert r.json()["code"] == "REPORT_FILE_NOT_FOUND", r.json()
 
 
 @pytest.mark.asyncio
-async def test_style_not_found_carries_semantic_code(client, auth_viewer):
+async def test_style_not_found_carries_semantic_code(strict_client, auth_viewer):
     rid = "00000000-0000-0000-0000-000000000000"
-    r = await client.get(f"/api/v1/report/styles/{rid}", headers=auth_viewer)
+    r = await strict_client.get(f"/api/v1/report/styles/{rid}", headers=auth_viewer)
     assert r.status_code == 404
     assert r.json()["code"] == "REPORT_STYLE_NOT_FOUND", r.json()
 
 
 @pytest.mark.asyncio
-async def test_style_conflict_carries_semantic_code(client):
+async def test_style_conflict_carries_semantic_code(strict_client):
     """同作用域二连建：409 的 code 是语义码（并发竞态由同一 code 兜底）。"""
     from app.core.security import create_access_token as _cat
 
     h = {"Authorization": f"Bearer {_cat(subject='u17', role='SYSTEM_ADMIN')}"}
     payload = {"report_type": "ENVELOPE_PROBE", "project_id": None, "style": {}}
-    assert (await client.post("/api/v1/report/styles", headers=h, json=payload)
+    assert (await strict_client.post("/api/v1/report/styles", headers=h, json=payload)
             ).status_code == 201
-    r = await client.post("/api/v1/report/styles", headers=h, json=payload)
+    r = await strict_client.post("/api/v1/report/styles", headers=h, json=payload)
     assert r.status_code == 409
     assert r.json()["code"] == "REPORT_STYLE_CONFLICT", r.json()
 
 
-async def test_hash_endpoint_returns_empty_for_a_pending_row(client, auth_pc, report_file, db):
+async def test_hash_endpoint_returns_empty_for_a_pending_row(grant_actor_project, strict_client, auth_pc, report_file, db):
     """**PENDING 行没有文件** ⇒ 没有摘要可给 ⇒ 返回 **空串**（不是占位串）。
 
     ⚠️ PENDING 行的 `content_hash` 是 `"pending:<task_id>"`（占位）
     ⇒ 若端点原样返回 ⇒ 审计拿到的「哈希」是 `pending:xxx`
     ⇒ ⇒ **不是哈希**（也不是空）⇒ ⇒ 必须归一成空串。
     """
+
+
+
+
+    await grant_actor_project("test-pc", report_file.project_id)
+
     report_file.content_hash = "pending:some-task-id"
     await db.flush()
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/report/{report_file.report_file_id}/hash", headers=auth_pc
     )
     assert r.status_code == 200, r.text

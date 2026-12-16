@@ -21,12 +21,6 @@ ADR-0046 §5 与 `user_status_service` 的 docstring 都说「账号状态判定
 ⇒ 但「停用立即生效」这条承诺在代码上**不成立** ⇒ 承诺要么兑现，要么明写例外。
 ⇒ 本批选**兑现**。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -69,7 +63,7 @@ async def _make_disabled_user(db_session, username: str) -> uuid.UUID:
 
 @pytest.mark.parametrize("path", DISABLED_USER_ENDPOINTS)
 async def test_disabled_user_is_rejected_by_current_user_endpoints(
-    client, db_session, path
+    strict_client, db_session, path
 ):
     """⚠️ **停用用户拿在手 token 访问 `current_user` 背后的端点 ⇒ 401**。"""
     username = f"disabled-{path.strip('/').replace('/', '-')}"
@@ -78,7 +72,7 @@ async def test_disabled_user_is_rejected_by_current_user_endpoints(
     token = create_access_token(
         subject=username, role="DESIGNER", extra={"user_id": str(user_id)}
     )
-    resp = await client.get(path, headers={"Authorization": f"Bearer {token}"})
+    resp = await strict_client.get(path, headers={"Authorization": f"Bearer {token}"})
 
     assert resp.status_code == 401, (
         f"{path} 对**停用**用户返回 {resp.status_code}（应 401）⇒ {resp.text}"
@@ -86,7 +80,7 @@ async def test_disabled_user_is_rejected_by_current_user_endpoints(
     assert resp.json()["code"] == "USER_DISABLED", resp.text
 
 
-async def test_disabled_user_without_users_row_is_still_allowed(client, db_session):
+async def test_disabled_user_without_users_row_is_still_allowed(strict_client, db_session):
     """⚠️ **对照组**：`users` 表**无行** ⇒ 放行（mock 登录不落库 · ADR-0046 §③b）。
 
     ⇒ 判成拒 ⇒ dev / E2E 的 mock 登录全线挂掉 ⇒ 这条边界不能动。
@@ -96,13 +90,13 @@ async def test_disabled_user_without_users_row_is_still_allowed(client, db_sessi
         subject=username, role="DESIGNER",
         extra={"user_id": str(uuid.uuid5(uuid.NAMESPACE_DNS, username))},
     )
-    resp = await client.get(
+    resp = await strict_client.get(
         "/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"}
     )
     assert resp.status_code == 200, resp.text
 
 
-async def test_active_user_still_passes_current_user(client, db_session):
+async def test_active_user_still_passes_current_user(strict_client, db_session):
     """⚠️ **对照组**：正常用户**不受影响**（不许把门关死）。"""
     username = "active-user"
     user_id = uuid.uuid5(uuid.NAMESPACE_DNS, username)
@@ -121,7 +115,7 @@ async def test_active_user_still_passes_current_user(client, db_session):
     token = create_access_token(
         subject=username, role="DESIGNER", extra={"user_id": str(user_id)}
     )
-    resp = await client.get(
+    resp = await strict_client.get(
         "/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"}
     )
     assert resp.status_code == 200, resp.text

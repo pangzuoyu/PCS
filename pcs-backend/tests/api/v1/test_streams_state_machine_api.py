@@ -6,12 +6,6 @@
 - Invalid transition：DRAFT 直接 /approve → 422 SIM_STREAM_INVALID_TRANSITION
 - 状态机字段：response 含 sign_status / change_pending_since / change_resolved_at
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -49,9 +43,15 @@ async def make_project(db: AsyncSession):
 
 
 @pytest_asyncio.fixture
-async def make_stream(db: AsyncSession, make_project):
+async def make_stream(db: AsyncSession, make_project, grant_actor_project):
     async def _make(stream_name: str = "API-1") -> Stream:
         proj = await make_project()
+        # ⚠️ **TODO-141 · 迁到 `strict_client` 后必须显式授权** ——
+        #   `client` 会自动补 `UserProject` 行 ⇒ ⇒ ⇒ 迁过来后不补 = 守卫真跑
+        #   ⇒ ⇒ ⇒ **所有带项目维度的请求 404**（`PROJECT_NOT_FOUND`）。
+        #   ⇒ ⇒ ⇒ 本文件用到 **3 个 actor**（`designer` / `pc` / `d`）⇒ 三个都授权。
+        for actor in ("designer", "pc", "d"):
+            await grant_actor_project(actor, proj.project_id)
         stream = Stream(
             project_id=proj.project_id,
             workspace_id=proj.workspace_id,
@@ -83,10 +83,10 @@ def pc_headers() -> dict[str, str]:
 
 
 @pytest.mark.asyncio
-async def test_api_submit_draft_to_in_approval(client, make_stream, designer_headers):
+async def test_api_submit_draft_to_in_approval(strict_client, make_stream, designer_headers):
     """POST /streams/{id}/submit → 200，sign_status=IN_APPROVAL。"""
     stream = await make_stream("SUB")
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/submit",
         headers=designer_headers,
     )
@@ -97,15 +97,15 @@ async def test_api_submit_draft_to_in_approval(client, make_stream, designer_hea
 
 
 @pytest.mark.asyncio
-async def test_api_approve_in_approval_to_checked(client, make_stream, pc_headers):
+async def test_api_approve_in_approval_to_checked(strict_client, make_stream, pc_headers):
     """POST /streams/{id}/approve → 200，sign_status=CHECKED。"""
     stream = await make_stream("APR")
     # 先 submit
-    await client.post(
+    await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/submit",
         headers={"Authorization": f"Bearer {create_access_token(subject='d', role='DESIGNER')}"},
     )
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/approve",
         headers=pc_headers,
     )
@@ -114,14 +114,14 @@ async def test_api_approve_in_approval_to_checked(client, make_stream, pc_header
 
 
 @pytest.mark.asyncio
-async def test_api_reject_with_reason(client, make_stream, pc_headers):
+async def test_api_reject_with_reason(strict_client, make_stream, pc_headers):
     """POST /streams/{id}/reject body={reason} → 200，sign_status=CHECK_REJECTED。"""
     stream = await make_stream("REJ")
-    await client.post(
+    await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/submit",
         headers={"Authorization": f"Bearer {create_access_token(subject='d', role='DESIGNER')}"},
     )
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/reject",
         json={"reason": "数据冲突需修正"},
         headers=pc_headers,
@@ -131,17 +131,17 @@ async def test_api_reject_with_reason(client, make_stream, pc_headers):
 
 
 @pytest.mark.asyncio
-async def test_api_initiate_change(client, make_stream, pc_headers, designer_headers):
+async def test_api_initiate_change(strict_client, make_stream, pc_headers, designer_headers):
     """POST /streams/{id}/initiate-change → 200 sign_status=CHANGE_PENDING。
 
     同时验证 response 含 change_pending_since 非空（状态机字段透出）。
     """
     stream = await make_stream("IC")
     # 走到 CHECKED
-    await client.post(f"/api/v1/streams/{stream.stream_id}/submit", headers=designer_headers)
-    await client.post(f"/api/v1/streams/{stream.stream_id}/approve", headers=pc_headers)
+    await strict_client.post(f"/api/v1/streams/{stream.stream_id}/submit", headers=designer_headers)
+    await strict_client.post(f"/api/v1/streams/{stream.stream_id}/approve", headers=pc_headers)
     # 主动变更
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/initiate-change",
         json={"reason": "客户变更压力"},
         headers=designer_headers,
@@ -153,7 +153,7 @@ async def test_api_initiate_change(client, make_stream, pc_headers, designer_hea
 
 
 @pytest.mark.asyncio
-async def test_api_pass_change(client, make_stream, pc_headers, designer_headers):
+async def test_api_pass_change(strict_client, make_stream, pc_headers, designer_headers):
     """POST /streams/{id}/pass-change → 200，sign_status=CHANGED。
 
     ⚠️ TODO-075：`change_resolved_at` / `change_resolved_by` 记的是「**谁关闭了
@@ -161,14 +161,14 @@ async def test_api_pass_change(client, make_stream, pc_headers, designer_headers
     **不写**它们 ⇒ 此刻必须是 **None**。
     """
     stream = await make_stream("PC")
-    await client.post(f"/api/v1/streams/{stream.stream_id}/submit", headers=designer_headers)
-    await client.post(f"/api/v1/streams/{stream.stream_id}/approve", headers=pc_headers)
-    await client.post(
+    await strict_client.post(f"/api/v1/streams/{stream.stream_id}/submit", headers=designer_headers)
+    await strict_client.post(f"/api/v1/streams/{stream.stream_id}/approve", headers=pc_headers)
+    await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/initiate-change",
         json={"reason": "x"},
         headers=designer_headers,
     )
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/pass-change",
         json={"reason": "已校核"},
         headers=pc_headers,
@@ -181,12 +181,12 @@ async def test_api_pass_change(client, make_stream, pc_headers, designer_headers
 
 
 @pytest.mark.asyncio
-async def test_api_mark_stale(client, make_stream, pc_headers, designer_headers):
+async def test_api_mark_stale(strict_client, make_stream, pc_headers, designer_headers):
     """POST /streams/{id}/mark-stale → 200，sign_status=STALE。"""
     stream = await make_stream("MS")
-    await client.post(f"/api/v1/streams/{stream.stream_id}/submit", headers=designer_headers)
-    await client.post(f"/api/v1/streams/{stream.stream_id}/approve", headers=pc_headers)
-    resp = await client.post(
+    await strict_client.post(f"/api/v1/streams/{stream.stream_id}/submit", headers=designer_headers)
+    await strict_client.post(f"/api/v1/streams/{stream.stream_id}/approve", headers=pc_headers)
+    resp = await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/mark-stale",
         json={"reason": "上游 PFD 变更"},
         headers=designer_headers,
@@ -198,7 +198,7 @@ async def test_api_mark_stale(client, make_stream, pc_headers, designer_headers)
 
 
 @pytest.mark.asyncio
-async def test_api_designer_cannot_approve(client, make_stream, designer_headers):
+async def test_api_designer_cannot_approve(strict_client, make_stream, designer_headers):
     """DESIGNER 触发 /approve → 403（API 层 ACL 拦截在 service 之前）。
 
     注：/approve 端点的 require_roles 只允许 PROCESS_CONTROLLER / SYSTEM_ADMIN；
@@ -206,18 +206,18 @@ async def test_api_designer_cannot_approve(client, make_stream, designer_headers
     SIM_STREAM_ROLE_FORBIDDEN（后者由 service 测试覆盖）。
     """
     stream = await make_stream("DF")
-    await client.post(f"/api/v1/streams/{stream.stream_id}/submit", headers=designer_headers)
-    resp = await client.post(
+    await strict_client.post(f"/api/v1/streams/{stream.stream_id}/submit", headers=designer_headers)
+    resp = await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/approve", headers=designer_headers
     )
     assert resp.status_code == 403
 
 
 @pytest.mark.asyncio
-async def test_api_approve_draft_direct_returns_422(client, make_stream, pc_headers):
+async def test_api_approve_draft_direct_returns_422(strict_client, make_stream, pc_headers):
     """DRAFT 状态下直接 /approve → 422 SIM_STREAM_INVALID_TRANSITION。"""
     stream = await make_stream("INV")
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/approve", headers=pc_headers
     )
     assert resp.status_code == 422
@@ -226,9 +226,9 @@ async def test_api_approve_draft_direct_returns_422(client, make_stream, pc_head
 
 
 @pytest.mark.asyncio
-async def test_api_transition_without_auth_returns_401(client, make_stream):
+async def test_api_transition_without_auth_returns_401(strict_client, make_stream):
     """未带 Authorization → 401（mock-auth 模式下可能不同，先跳过）。"""
     stream = await make_stream("AUTH")
-    resp = await client.post(f"/api/v1/streams/{stream.stream_id}/submit")
+    resp = await strict_client.post(f"/api/v1/streams/{stream.stream_id}/submit")
     # 注：mock-auth 模式下可能允许匿名；本测试仅验证不会 500
     assert resp.status_code in (401, 403, 200)

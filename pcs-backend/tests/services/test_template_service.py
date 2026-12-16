@@ -79,6 +79,41 @@ async def test_render_substitutes_placeholders(db, tmp_path, sample_template):
     assert "P&ID Report" in rendered
 
 
+async def test_render_escapes_html_templates_but_not_jinja_sources(
+    db, tmp_path, sample_template
+):
+    """⚠️ **TODO-219** · autoescape **按模板文件扩展名**判（裁决 E8）。
+
+    ⇒ `.html`（**产出就是 HTML**）⇒ 上下文里的 `&` **必须转义**；
+    ⇒ `.j2`（**Jinja 源文件**）⇒ 不转义（存量断言 `P&ID Report` 仍过）。
+    """
+    file_bytes = b"<html>{{title}}</html>"
+    file_name = sample_template.name
+    expected_sha = hashlib.sha256(file_bytes).hexdigest()
+    file_path = tmp_path / f"{expected_sha}.{file_name}"
+    file_path.write_bytes(file_bytes)
+    sample_template.file_path = str(file_path)
+    await db.flush()
+
+    svc = TemplateService(db, storage_root=tmp_path)
+    rendered = await svc.render(sample_template.template_id, {"title": "P&ID Report"})
+    assert "P&ID Report" in rendered, "`.j2` 源文件不该被转义（存量契约）"
+
+    # ⇒ ⇒ ⇒ **同名但 `.html`** ⇒ 走 loader ⇒ autoescape 生效。
+    html_bytes = b"<html>{{title}}</html>"
+    html_name = "report.html"
+    html_sha = hashlib.sha256(html_bytes).hexdigest()
+    html_path = tmp_path / f"{html_sha}.{html_name}"
+    html_path.write_bytes(html_bytes)
+    sample_template.file_path = str(html_path)
+    await db.flush()
+
+    svc = TemplateService(db, storage_root=tmp_path)
+    rendered_html = await svc.render(sample_template.template_id, {"title": "P&ID Report"})
+    assert "P&amp;ID Report" in rendered_html, "`.html` 模板必须转义上下文值"
+    assert "P&ID Report" not in rendered_html
+
+
 async def test_render_unknown_placeholder_raises(db, tmp_path, sample_template):
     file_bytes = b"<html>{{title}}</html>"
     file_name = sample_template.name

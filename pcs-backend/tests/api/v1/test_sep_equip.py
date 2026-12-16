@@ -5,12 +5,6 @@
 - record_hash 16 hex + lineage（DataLineage.source_ref_id = stream_id）
 - 三步守卫（DRAFT → 403 / 不存在 → 404 / 不合法 device_type → 422）
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import re
@@ -149,10 +143,13 @@ def _calc_body(stream_id: uuid.UUID, device: str, **kw: Any) -> dict:
     ],
 )
 async def test_calculate_sep_equip_happy_path(
-    client, checked_stream, designer_headers, device, expected_keys
+    grant_actor_project, strict_client, checked_stream, designer_headers, device, expected_keys
 ):
     """5 类型各返 201 + record_hash + lineage + outlet DRAFT。"""
-    r = await client.post(
+    # ⚠️ **strict_client**（真实项目守卫）⇒ ⇒ ⇒ 执行者对流所属项目必须有授权
+    # ⇒ ⇒ ⇒ 否则端点 404（与「不存在」同形）⇒ ⇒ ⇒ 显式授权。
+    await grant_actor_project("test-designer", checked_stream.project_id)
+    r = await strict_client.post(
         "/api/v1/sep-equip/calculate",
         json=_calc_body(checked_stream.stream_id, device),
         headers=designer_headers,
@@ -174,10 +171,18 @@ async def test_calculate_sep_equip_happy_path(
 
 @pytest.mark.asyncio
 async def test_calculate_sep_equip_result_in_db(
-    client, db: AsyncSession, checked_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, checked_stream, designer_headers
 ):
     """SepEquipResult ORM：input_json + output_json 双轨（device_type + params/result）。"""
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", checked_stream.project_id)
+    r = await strict_client.post(
         "/api/v1/sep-equip/calculate",
         json=_calc_body(checked_stream.stream_id, "CYCLONE"),
         headers=designer_headers,
@@ -199,10 +204,18 @@ async def test_calculate_sep_equip_result_in_db(
 
 @pytest.mark.asyncio
 async def test_calculate_sep_equip_lineage_in_db(
-    client, db: AsyncSession, checked_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, checked_stream, designer_headers
 ):
     """DataLineage.record_type=SepEquipResult + source_ref_id=stream_id。"""
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", checked_stream.project_id)
+    r = await strict_client.post(
         "/api/v1/sep-equip/calculate",
         json=_calc_body(checked_stream.stream_id, "MIST_ELIMINATOR"),
         headers=designer_headers,
@@ -229,10 +242,21 @@ async def test_calculate_sep_equip_lineage_in_db(
 
 @pytest.mark.asyncio
 async def test_calculate_sep_equip_draft_stream_403(
-    client, db: AsyncSession, make_project, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, make_project, designer_headers
 ):
     """DRAFT 状态源流 → 403 STREAM_NOT_CHECKED。"""
     proj = await make_project()
+    # ⚠️ **strict_client**（真实项目守卫）⇒ ⇒ ⇒ 无授权 ⇒ ⇒ ⇒ 404 ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ 而这条断的是**状态语义**（DRAFT 不许算）⇒ ⇒ ⇒ 所以**要**授权
+    # ⇒ ⇒ ⇒ ⇒ 否则拿到的是 404 而不是 403。
+    await grant_actor_project("test-designer", proj.project_id)
+
+
+
+
+
+
+
     sp, _ = await StreamService.create(
         db,
         StreamCreate(
@@ -248,7 +272,7 @@ async def test_calculate_sep_equip_draft_stream_403(
         ),
         actor=uuid.uuid4(),
     )
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/sep-equip/calculate",
         json=_calc_body(sp.stream_id, "CYCLONE"),
         headers=designer_headers,
@@ -258,9 +282,9 @@ async def test_calculate_sep_equip_draft_stream_403(
 
 
 @pytest.mark.asyncio
-async def test_calculate_sep_equip_stream_not_found_404(client, designer_headers):
+async def test_calculate_sep_equip_stream_not_found_404(strict_client, designer_headers):
     """源流 UUID 不存在 → 404 SIM_STREAM_NOT_FOUND。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/sep-equip/calculate",
         json=_calc_body(uuid.uuid4(), "CYCLONE"),
         headers=designer_headers,
@@ -271,12 +295,20 @@ async def test_calculate_sep_equip_stream_not_found_404(client, designer_headers
 
 @pytest.mark.asyncio
 async def test_calculate_sep_equip_invalid_device_422(
-    client, checked_stream, designer_headers
+    grant_actor_project, strict_client, checked_stream, designer_headers
 ):
     """device_type 不在 5 类 → 422 SEP_EQUIP_INPUT_ERROR。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", checked_stream.project_id)
     body = _calc_body(checked_stream.stream_id, "CYCLONE")
     body["device_type"] = "INVALID"
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/sep-equip/calculate",
         json=body,
         headers=designer_headers,

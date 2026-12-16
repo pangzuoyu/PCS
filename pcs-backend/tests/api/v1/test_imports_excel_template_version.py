@@ -8,12 +8,6 @@
 2. 无版本 ⇒ **200** + warnings 里点名。
 3. 有版本 ⇒ **200**。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -79,9 +73,9 @@ def _build_xlsx(path: Path, *, version: str | None = None) -> None:
     wb.save(path)
 
 
-async def _post(client, project_id: uuid.UUID, headers, path: Path):
+async def _post(strict_client, project_id: uuid.UUID, headers, path: Path):
     with path.open("rb") as f:
-        return await client.post(
+        return await strict_client.post(
             f"/api/v1/projects/{project_id}/imports/excel/preview",
             files={
                 "file_xlsx": (
@@ -96,12 +90,21 @@ async def _post(client, project_id: uuid.UUID, headers, path: Path):
 
 @pytest.mark.asyncio
 async def test_excel_preview_version_mismatch_422(
-    client, make_project, designer_headers, tmp_path
+    grant_actor_project, strict_client, make_project, designer_headers, tmp_path
 ):
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     p = tmp_path / "bad.xlsx"
     _build_xlsx(p, version="999")
-    r = await _post(client, proj.project_id, designer_headers, p)
+    r = await _post(strict_client, proj.project_id, designer_headers, p)
     assert r.status_code == 422, r.text
     body = r.json()
     assert body["code"] == "SIM_TEMPLATE_VERSION_MISMATCH"
@@ -109,12 +112,21 @@ async def test_excel_preview_version_mismatch_422(
 
 @pytest.mark.asyncio
 async def test_excel_preview_matching_version_200(
-    client, make_project, designer_headers, tmp_path
+    grant_actor_project, strict_client, make_project, designer_headers, tmp_path
 ):
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     p = tmp_path / "good.xlsx"
     _build_xlsx(p, version=STREAM_TEMPLATE_VERSION)
-    r = await _post(client, proj.project_id, designer_headers, p)
+    r = await _post(strict_client, proj.project_id, designer_headers, p)
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["preview"]["template_version"] == STREAM_TEMPLATE_VERSION
@@ -123,12 +135,21 @@ async def test_excel_preview_matching_version_200(
 
 @pytest.mark.asyncio
 async def test_excel_preview_no_version_200_with_warning(
-    client, make_project, designer_headers, tmp_path
+    grant_actor_project, strict_client, make_project, designer_headers, tmp_path
 ):
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     p = tmp_path / "nov.xlsx"
     _build_xlsx(p)
-    r = await _post(client, proj.project_id, designer_headers, p)
+    r = await _post(strict_client, proj.project_id, designer_headers, p)
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["preview"]["template_version"] is None

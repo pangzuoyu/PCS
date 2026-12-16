@@ -11,12 +11,6 @@ ADR-0047 §① 明写「不写『打开页面』『查看』等读行为」—�
 所以本端点**不写** `workflow_progress`。ADR-0047 §后果 那句「3 个写入点若超出
 这个数，说明有第四类工作流被漏登记」在这里正是要防的事。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -37,9 +31,9 @@ def auth(sample_user_token: str) -> dict[str, str]:
 
 
 async def _make_record(
-    client, auth, db_session: AsyncSession, project_id, workspace, *, line_no="P-4001"
+    strict_client, auth, db_session: AsyncSession, project_id, workspace, *, line_no="P-4001"
 ) -> PipingResult:
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/records/piping",
         headers=auth,
         params={"workspace_id": str(workspace.workspace_id)},
@@ -57,19 +51,20 @@ def _url(rec, suffix: str = "") -> str:
     return f"/api/v1/records/PipingResult/{rec.pipe_id}/comments{suffix}"
 
 
-async def _post(client, auth, rec, body: str = "这里的数据要再核对一遍"):
-    return await client.post(_url(rec), headers=auth, json={"body": body})
+async def _post(strict_client, auth, rec, body: str = "这里的数据要再核对一遍"):
+    return await strict_client.post(_url(rec), headers=auth, json={"body": body})
 
 
 class TestWriteComment:
     async def test_comment_is_stored_with_author(
-        self, client, auth, db_session, project_id, workspace
+        self, strict_client, grant_actor_project, auth, db_session, project_id, workspace
     ):
+        await grant_actor_project("test-user", project_id)
         from app.models.record_comment import RecordComment
 
-        rec = await _make_record(client, auth, db_session, project_id, workspace)
+        rec = await _make_record(strict_client, auth, db_session, project_id, workspace)
 
-        resp = await _post(client, auth, rec)
+        resp = await _post(strict_client, auth, rec)
 
         assert resp.status_code == 200, resp.text
         rows = (await db_session.execute(select(RecordComment))).scalars().all()
@@ -79,40 +74,53 @@ class TestWriteComment:
         assert rows[0].record_id == rec.pipe_id
         assert rows[0].author_id is not None
 
-    async def test_reject_empty_body(self, client, auth, db_session, project_id, workspace):
+    async def test_reject_empty_body(self, strict_client, grant_actor_project, auth, db_session, project_id, workspace):
         """空批注 ⇒ 422。
 
         空行会进列表并占位，而列表是要给别人看的意见 ——
         一屏空行等于这一屏没内容，却让人以为「有人回过」。
         """
-        rec = await _make_record(client, auth, db_session, project_id, workspace)
 
-        resp = await _post(client, auth, rec, body="")
+
+
+
+        await grant_actor_project("test-user", project_id)
+
+        rec = await _make_record(strict_client, auth, db_session, project_id, workspace)
+
+        resp = await _post(strict_client, auth, rec, body="")
 
         assert resp.status_code == 422, resp.text
 
     async def test_reject_whitespace_only_body(
-        self, client, auth, db_session, project_id, workspace
+        self, strict_client, grant_actor_project, auth, db_session, project_id, workspace
     ):
         """纯空白也要拒 —— `min_length=1` 不管 `"   "`。"""
-        rec = await _make_record(client, auth, db_session, project_id, workspace)
 
-        resp = await _post(client, auth, rec, body="   \n\t ")
+
+
+
+        await grant_actor_project("test-user", project_id)
+
+        rec = await _make_record(strict_client, auth, db_session, project_id, workspace)
+
+        resp = await _post(strict_client, auth, rec, body="   \n\t ")
 
         assert resp.status_code == 422, resp.text
 
     async def test_oversized_body_is_rejected(
-        self, client, auth, db_session, project_id, workspace
+        self, strict_client, grant_actor_project, auth, db_session, project_id, workspace
     ):
-        rec = await _make_record(client, auth, db_session, project_id, workspace)
+        await grant_actor_project("test-user", project_id)
+        rec = await _make_record(strict_client, auth, db_session, project_id, workspace)
 
-        resp = await _post(client, auth, rec, body="x" * 5001)
+        resp = await _post(strict_client, auth, rec, body="x" * 5001)
 
         assert resp.status_code == 422, resp.text
 
-    async def test_comment_on_unknown_record_is_404_with_code(self, client, auth):
+    async def test_comment_on_unknown_record_is_404_with_code(self, strict_client, auth):
         """404 必须带 code —— 只断言 404 会在端点不存在时就绿。"""
-        resp = await client.post(
+        resp = await strict_client.post(
             f"/api/v1/records/PipingResult/{uuid.uuid4()}/comments",
             headers=auth, json={"body": "x"},
         )
@@ -123,14 +131,15 @@ class TestWriteComment:
 
 class TestListComments:
     async def test_comments_are_paginated(
-        self, client, auth, db_session, project_id, workspace
+        self, strict_client, grant_actor_project, auth, db_session, project_id, workspace
     ):
-        rec = await _make_record(client, auth, db_session, project_id, workspace)
+        await grant_actor_project("test-user", project_id)
+        rec = await _make_record(strict_client, auth, db_session, project_id, workspace)
         for i in range(5):
-            assert (await _post(client, auth, rec, body=f"第 {i} 条")).status_code == 200
+            assert (await _post(strict_client, auth, rec, body=f"第 {i} 条")).status_code == 200
 
-        page1 = await client.get(_url(rec), headers=auth, params={"limit": 2})
-        page2 = await client.get(
+        page1 = await strict_client.get(_url(rec), headers=auth, params={"limit": 2})
+        page2 = await strict_client.get(
             _url(rec), headers=auth, params={"limit": 2, "offset": 2}
         )
 
@@ -140,34 +149,46 @@ class TestListComments:
         assert len(page2.json()["items"]) == 2
 
     async def test_comments_are_scoped_to_the_record(
-        self, client, auth, db_session, project_id, workspace
+        self, strict_client, grant_actor_project, auth, db_session, project_id, workspace
     ):
         """A 记录的批注不得出现在 B 记录的列表里。
 
         批注是**针对某条记录**的意见；串了会让人对着错误的记录做修改。
         """
-        a = await _make_record(client, auth, db_session, project_id, workspace, line_no="P-4001")
-        b = await _make_record(client, auth, db_session, project_id, workspace, line_no="P-4002")
-        await _post(client, auth, a, body="A 的批注")
 
-        resp = await client.get(_url(b), headers=auth)
+
+
+
+        await grant_actor_project("test-user", project_id)
+
+        a = await _make_record(strict_client, auth, db_session, project_id, workspace, line_no="P-4001")
+        b = await _make_record(strict_client, auth, db_session, project_id, workspace, line_no="P-4002")
+        await _post(strict_client, auth, a, body="A 的批注")
+
+        resp = await strict_client.get(_url(b), headers=auth)
 
         assert resp.json()["items"] == []
 
     async def test_comments_are_ordered_oldest_first(
-        self, client, auth, db_session, project_id, workspace
+        self, strict_client, grant_actor_project, auth, db_session, project_id, workspace
     ):
         """顺序稳定 —— `created_at` 是秒级粒度，必须有 tiebreaker。
 
         同批写入的批注在 SQLite 上时间戳必然相同；只按 created_at 排序时
         并列行的返回顺序不确定 ⇒ 翻页会漏批注或重复。
         """
-        rec = await _make_record(client, auth, db_session, project_id, workspace)
-        for i in range(4):
-            await _post(client, auth, rec, body=f"第 {i} 条")
 
-        first = await client.get(_url(rec), headers=auth, params={"limit": 2})
-        second = await client.get(
+
+
+
+        await grant_actor_project("test-user", project_id)
+
+        rec = await _make_record(strict_client, auth, db_session, project_id, workspace)
+        for i in range(4):
+            await _post(strict_client, auth, rec, body=f"第 {i} 条")
+
+        first = await strict_client.get(_url(rec), headers=auth, params={"limit": 2})
+        second = await strict_client.get(
             _url(rec), headers=auth, params={"limit": 2, "offset": 2}
         )
 
@@ -176,15 +197,16 @@ class TestListComments:
         assert not set(ids_first) & set(ids_second), "两页出现重复批注"
         assert ids_first + ids_second == [
             c["comment_id"]
-            for c in (await client.get(_url(rec), headers=auth)).json()["items"]
+            for c in (await strict_client.get(_url(rec), headers=auth)).json()["items"]
         ]
 
     async def test_empty_record_returns_empty_list(
-        self, client, auth, db_session, project_id, workspace
+        self, strict_client, grant_actor_project, auth, db_session, project_id, workspace
     ):
-        rec = await _make_record(client, auth, db_session, project_id, workspace)
+        await grant_actor_project("test-user", project_id)
+        rec = await _make_record(strict_client, auth, db_session, project_id, workspace)
 
-        resp = await client.get(_url(rec), headers=auth)
+        resp = await strict_client.get(_url(rec), headers=auth)
 
         assert resp.status_code == 200, resp.text
         assert resp.json() == {"items": [], "total": 0}
@@ -192,17 +214,23 @@ class TestListComments:
 
 class TestCommentsAreNotObservation:
     async def test_comment_does_not_write_workflow_progress(
-        self, client, auth, db_session, project_id, workspace
+        self, strict_client, grant_actor_project, auth, db_session, project_id, workspace
     ):
         """批注**不写** workflow_progress（ADR-0047 §①）。
 
         观测层记的是流程进度；把「有人留言」也算成工作流活动，
         会让甘特图上的活动看起来比实际多 —— 而观测层一旦不可信就没人再信它。
         """
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         from app.models.workflow_progress import WorkflowProgress
 
-        rec = await _make_record(client, auth, db_session, project_id, workspace)
-        await _post(client, auth, rec)
+        rec = await _make_record(strict_client, auth, db_session, project_id, workspace)
+        await _post(strict_client, auth, rec)
 
         rows = (await db_session.execute(select(WorkflowProgress))).scalars().all()
         assert rows == []
@@ -231,11 +259,12 @@ class TestSchemaContract:
 
 class TestResponseContract:
     async def test_comment_response_has_no_bare_fields(
-        self, client, auth, db_session, project_id, workspace
+        self, strict_client, grant_actor_project, auth, db_session, project_id, workspace
     ):
-        rec = await _make_record(client, auth, db_session, project_id, workspace)
+        await grant_actor_project("test-user", project_id)
+        rec = await _make_record(strict_client, auth, db_session, project_id, workspace)
 
-        resp = await _post(client, auth, rec)
+        resp = await _post(strict_client, auth, rec)
 
         assert set(resp.json()) == {
             "comment_id", "record_type", "record_id", "body", "author_id", "created_at",

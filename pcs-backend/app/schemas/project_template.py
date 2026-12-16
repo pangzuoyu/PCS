@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.schemas.bedd import BeddDocument
 from app.schemas.deliverable_write import VersionPurpose
 
 
@@ -238,3 +239,56 @@ class ApplyTemplateRequest(BaseModel):
             "模板的默认单位制**生效**（模板没带默认单位制 ⇒ ⇒ ⇒ 什么都不做）"
         ),
     )
+
+
+class ProjectTemplateChecklistItem(BaseModel):
+    """输入清单的**一个条目**（模板 `checklist_json.items[]`）。
+
+    ⚠️ **形状与 `scripts/seed_project_templates.py` 的 `CHECKLIST_A/B` 一致**
+    ⇒ ⇒ ⇒ 建模板端点收**同一个形状** ⇒ ⇒ ⇒ 存量模板与新建模板**同构**。
+
+    ⚠️ **为什么名字带 `ProjectTemplate` 前缀** —— 仓里**已有一个同名领域**
+    （`ChecklistItemCreate` / `ChecklistItemOut` / `ChecklistItemPut`
+    ⇒ ⇒ ⇒ **清单模块**自己的行）⇒ ⇒ ⇒ 若本类也叫 `ChecklistItem`
+    ⇒ ⇒ ⇒ 生成契约里就多一个**同名 schema**
+    ⇒ ⇒ ⇒ 前端 `src/types/checklist.ts` 里**手写的** `ChecklistItem`
+    立刻与它**同名** ⇒ ⇒ ⇒ 前端「同名手写类型棘轮」当场红
+    ⇒ ⇒ ⇒ ⇒ 两者是**不同领域** ⇒ ⇒ ⇒ 故本类**必须**带前缀。
+    """
+
+    item_key: str = Field(..., min_length=1, description="条目键（apply 时按它落库）")
+    item_label: str = Field(..., min_length=1, description="界面显示名")
+    required: bool = Field(True, description="是否必填")
+    module: str | None = Field(None, description="所属模块（BEDD / PMS / …）")
+    input_category: str | None = Field(None, description="输入分类（REQUIRED / OPTIONAL）")
+
+
+class ProjectTemplateChecklistConfig(BaseModel):
+    """输入清单（模板 `checklist_json`）。"""
+
+    items: list[ProjectTemplateChecklistItem] = Field(
+        default_factory=list, description="清单条目"
+    )
+
+
+class CreateProjectTemplateRequest(BaseModel):
+    """**建**项目模板的请求体（裁决实施批 E · TODO-206 · E2/E3）。
+
+    ⚠️ **为什么 `default_config` 是 `ProjectTemplateConfig` 而不是 `dict`** ——
+    `scripts/check_openapi_payload_coverage.py` 的裸字段棘轮**恰好顶满**（71）
+    ⇒ ⇒ ⇒ 任何 `dict` 字段都会**立刻爆** ⇒ ⇒ ⇒ ⇒ 这里全部用**命名模型**
+    ⇒ ⇒ ⇒ 前端类型能自动生成（`openapi-typescript`）。
+
+    ⚠️ **为什么 `bedd_defaults` 收「嵌套」而库里存「扁平」** ——
+    库里的 `bedd_defaults_json` 是**扁平**（`{"meteorology.pressure": 101.325}`）
+    ⇒ ⇒ ⇒ 但**裸 dict 字段会爆棘轮** ⇒ ⇒ ⇒ ⇒ 故 API 收**嵌套的 BEDD 文档**
+    （`BeddDocument` ⇒ 与项目侧 `bedd_json` **同形**）⇒ ⇒ ⇒ 服务层负责摊平。
+    """
+
+    name: str = Field(..., min_length=1, max_length=200, description="模板名")
+    industry: str | None = Field(None, max_length=50, description="行业")
+    version: str = Field("1.0.0", max_length=50, description="模板版本号")
+    default_config: ProjectTemplateConfig = Field(..., description="模板的 7 段配置")
+    checklist: ProjectTemplateChecklistConfig | None = Field(None, description="输入清单")
+    unit_system: str | None = Field(None, description="默认单位制（SI / US）")
+    bedd_defaults: BeddDocument | None = Field(None, description="BEDD 默认值（只填空缺）")

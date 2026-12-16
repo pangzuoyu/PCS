@@ -14,12 +14,6 @@ Pasquill-Gifford 修正）+ §7.4.2.3（Thermal Radiation 点源）+ BEDD 限值
 - **接力测试关键**：验证 endpoint 内先 stack_height 再 radiation_check，
   radiation.q_at_receptor 用真实 h_stack（非占位 0.0）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -32,7 +26,7 @@ import pytest
 # ============================================================================
 
 
-async def test_stack_design_endpoint_200(client, sample_user_token) -> None:
+async def test_stack_design_endpoint_200(grant_actor_project, strict_client, sample_user_token) -> None:
     """POST /api/v1/flare/stack-design 合法 body → 200 + StackDesignResponse。
 
     关键接力断言：
@@ -60,7 +54,11 @@ async def test_stack_design_endpoint_200(client, sample_user_token) -> None:
         "tilt_angle_deg": 0.0,
         "bedd_limit_kw_m2": 4.73,
     }
-    r = await client.post(
+
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/flare/stack-design",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -107,7 +105,7 @@ async def test_stack_design_endpoint_200(client, sample_user_token) -> None:
 
 
 async def test_stack_design_endpoint_422_invalid_stability(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """POST body stability_class="X" → 422（service 层 StackHeightInputError）。
 
@@ -122,7 +120,11 @@ async def test_stack_design_endpoint_422_invalid_stability(
         "receptor_distance_m": 100.0,
         "bedd_limit_kw_m2": 4.73,
     }
-    r = await client.post(
+
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/flare/stack-design",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -137,7 +139,7 @@ async def test_stack_design_endpoint_422_invalid_stability(
 
 
 async def test_stack_design_endpoint_422_total_heat_le_zero(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST body total_heat_release_mw=-1 → 422（Pydantic gt=0 校验拦截）。"""
     body: dict[str, Any] = {
@@ -146,7 +148,7 @@ async def test_stack_design_endpoint_422_total_heat_le_zero(
         "q_radiated_mw": 2.0,
         "receptor_distance_m": 100.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flare/stack-design",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -161,7 +163,7 @@ async def test_stack_design_endpoint_422_total_heat_le_zero(
 
 
 async def test_stack_design_endpoint_422_receptor_distance_le_zero(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST body receptor_distance_m=-1 → 422（Pydantic gt=0 校验拦截）。"""
     body: dict[str, Any] = {
@@ -170,7 +172,7 @@ async def test_stack_design_endpoint_422_receptor_distance_le_zero(
         "q_radiated_mw": 2.0,
         "receptor_distance_m": -1.0,  # 非法：gt=0
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flare/stack-design",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -189,7 +191,7 @@ async def test_stack_design_endpoint_422_receptor_distance_le_zero(
 # ============================================================================
 
 
-async def test_stack_design_endpoint_unauthenticated(client) -> None:
+async def test_stack_design_endpoint_unauthenticated(strict_client) -> None:
     """缺 auth header → 401/403。"""
     body: dict[str, Any] = {
         "project_id": str(uuid.uuid4()),
@@ -197,5 +199,5 @@ async def test_stack_design_endpoint_unauthenticated(client) -> None:
         "q_radiated_mw": 2.0,
         "receptor_distance_m": 100.0,
     }
-    r = await client.post("/api/v1/flare/stack-design", json=body)
+    r = await strict_client.post("/api/v1/flare/stack-design", json=body)
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"

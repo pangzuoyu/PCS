@@ -17,12 +17,6 @@
 2. **`context` 的驼峰别名** —— SPEC §4.1.1 的 `context` 用
    `projectId` / `recordId` ⇒ 同样的静默失效（同型缺陷）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import pytest
@@ -49,9 +43,9 @@ def designer_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-async def test_ai_intent_returns_501(client, designer_headers) -> None:
+async def test_ai_intent_returns_501(strict_client, designer_headers) -> None:
     """501 + 信封 {code:'AI_NOT_IMPLEMENTED', message:..., request_id:...}."""
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/ai/intent",
         json={"text": "帮我把泵P-101的流量设为50 m3/h"},
         headers=designer_headers,
@@ -73,17 +67,17 @@ async def test_ai_intent_returns_501(client, designer_headers) -> None:
         ("/api/v1/ai/document/extract", {"document_ref": "STD-API520-2014"}),
     ],
 )
-async def test_ai_routes_return_501(client, designer_headers, path, payload) -> None:
+async def test_ai_routes_return_501(strict_client, designer_headers, path, payload) -> None:
     """SPEC §3.1.2 的**全部** AI 端点都是 501（不只是 intent/search）。"""
-    resp = await client.post(path, json=payload, headers=designer_headers)
+    resp = await strict_client.post(path, json=payload, headers=designer_headers)
 
     assert resp.status_code == 501, resp.text
     assert resp.json()["code"] == "AI_NOT_IMPLEMENTED"
 
 
-async def test_ai_routes_require_auth(client) -> None:
+async def test_ai_routes_require_auth(strict_client) -> None:
     """无 bearer ⇒ 401（**不是** 501）—— 认证在 501 之前。"""
-    resp = await client.post("/api/v1/ai/intent", json={"text": "x"})
+    resp = await strict_client.post("/api/v1/ai/intent", json={"text": "x"})
 
     assert resp.status_code == 401, resp.text
 
@@ -103,11 +97,11 @@ async def test_ai_routes_have_x_status_reserved_in_openapi() -> None:
         assert "deprecated" not in operation, operation
 
 
-async def test_ai_knowledge_search_accepts_topK_alias(client, designer_headers) -> None:
+async def test_ai_knowledge_search_accepts_topK_alias(strict_client, designer_headers) -> None:
     """⚠️ **契约里的字段名是 `topK`**（SPEC §4.1.2）⇒ 传 topK 能被收到
     —— 否则前端传的值静默失效（且不报错）。
     """
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/ai/knowledge/search",
         json={"query": "q", "topK": 7},
         headers=designer_headers,
@@ -217,7 +211,7 @@ async def test_ai_contract_declares_no_unreachable_200_and_declares_the_401() ->
 
 
 async def test_ai_egress_guard_rejects_a_public_endpoint(
-    client, designer_headers, db_session, monkeypatch
+    strict_client, designer_headers, db_session, monkeypatch
 ) -> None:
     """⚠️ **评审 #19** —— 运行时把 `ai_enabled` 翻开 + endpoint 指到**公网** ⇒ **503**。
 
@@ -241,7 +235,7 @@ async def test_ai_egress_guard_rejects_a_public_endpoint(
             row.setting_value_json = value
     await db_session.commit()
 
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/ai/intent", json={"text": "x"}, headers=designer_headers
     )
 
@@ -250,7 +244,7 @@ async def test_ai_egress_guard_rejects_a_public_endpoint(
 
 
 async def test_ai_egress_guard_passes_an_internal_endpoint(
-    client, designer_headers, db_session, monkeypatch
+    strict_client, designer_headers, db_session, monkeypatch
 ) -> None:
     """⚠️ **评审 #19 的另一半** —— 守卫**只拦公网**，不误伤内网。
 
@@ -276,7 +270,7 @@ async def test_ai_egress_guard_passes_an_internal_endpoint(
             row.setting_value_json = value
     await db_session.commit()
 
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/ai/intent", json={"text": "x"}, headers=designer_headers
     )
 

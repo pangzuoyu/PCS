@@ -20,12 +20,6 @@ CHECKED --initiate-change--> CHANGE_PENDING --apply-change--> CHANGED
   记录保持 CHANGED；可再签发并签完 |
 | RF-5 | 个人草稿区也能建变更单 | FORMAL 工作区门禁（UI-SPEC §5.3） |
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -105,9 +99,9 @@ async def _make_record(db, *, project: Project, sign_status: str) -> ReliefResul
     return rec
 
 
-async def _initiate(client, rec) -> None:
+async def _initiate(strict_client, rec) -> None:
     """发起变更（CHECKED → CHANGE_PENDING）。"""
-    init = await client.post(
+    init = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/initiate-change",
         json={"reason": "要改管径"},
         headers=_token(role="DESIGNER"),
@@ -115,16 +109,16 @@ async def _initiate(client, rec) -> None:
     assert init.status_code == 200, init.text
 
 
-async def _to_changed(client, db, rec, *, new_hash: str = "h-edited") -> None:
+async def _to_changed(strict_client, db, rec, *, new_hash: str = "h-edited") -> None:
     """把记录推到 CHANGED（走真实端点）。
 
     ⚠️ **必须真的改数据**：`apply-change` 要求记录**改过**（TODO-077 ⇒
     哈希没变 ⇒ 409 `CHANGE_NO_MODIFICATION`）⇒ 这里改哈希模拟一次保存。
     """
-    await _initiate(client, rec)
+    await _initiate(strict_client, rec)
     rec.record_hash = new_hash
     await db.flush()
-    apply = await client.post(
+    apply = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/apply-change",
         json={"reason": "改完了"},
         headers=_token(role="DESIGNER"),
@@ -132,8 +126,8 @@ async def _to_changed(client, db, rec, *, new_hash: str = "h-edited") -> None:
     assert apply.status_code == 200, apply.text
 
 
-async def _create_notice(client, rec) -> dict:
-    resp = await client.post(
+async def _create_notice(strict_client, rec) -> dict:
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/change-notice",
         json={"change_type": "DATA_CORRECTION", "reason": "管径修正"},
         headers=_token(role="DESIGNER"),
@@ -142,9 +136,9 @@ async def _create_notice(client, rec) -> dict:
     return resp.json()
 
 
-async def _sign(client, deliverable_id, version_id, *, step: int, role: str,
+async def _sign(strict_client, deliverable_id, version_id, *, step: int, role: str,
                 decision: str = "SIGN"):
-    return await client.post(
+    return await strict_client.post(
         f"/api/v1/deliverables/{deliverable_id}/sign-step",
         json={
             "version_id": str(version_id),
@@ -160,12 +154,21 @@ async def _sign(client, deliverable_id, version_id, *, step: int, role: str,
 # ---------------------------------------------------------------------------
 
 
-async def test_initiate_change_moves_to_change_pending(client, db):
+async def test_initiate_change_moves_to_change_pending(grant_project, strict_client, db):
     """CHECKED → CHANGE_PENDING（并自动写 BEFORE_CHANGE 快照）。"""
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHECKED")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/initiate-change",
         json={"reason": "要改管径"},
         headers=_token(role="DESIGNER"),
@@ -176,16 +179,25 @@ async def test_initiate_change_moves_to_change_pending(client, db):
     assert resp.json()["to_status"] == "CHANGE_PENDING"
 
 
-async def test_apply_change_moves_to_changed(client, db):
+async def test_apply_change_moves_to_changed(grant_project, strict_client, db):
     """CHANGE_PENDING → CHANGED（等待变更单关闭）。"""
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHECKED")
-    await _initiate(client, rec)
+    await _initiate(strict_client, rec)
     # ⚠️ 必须真的改数据（TODO-077：没改过不许提交变更完成）
     rec.record_hash = "h-edited"
     await db.flush()
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/apply-change",
         json={"reason": "改完了"},
         headers=_token(role="DESIGNER"),
@@ -194,12 +206,21 @@ async def test_apply_change_moves_to_changed(client, db):
     assert resp.json()["to_status"] == "CHANGED"
 
 
-async def test_apply_change_rejects_wrong_state(client, db):
+async def test_apply_change_rejects_wrong_state(grant_project, strict_client, db):
     """状态不对 ⇒ 409（`RECORD_INVALID_TRANSITION`）。"""
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHECKED")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/apply-change",
         json={"reason": "还没发起变更"},
         headers=_token(role="DESIGNER"),
@@ -212,12 +233,21 @@ async def test_apply_change_rejects_wrong_state(client, db):
 # ---------------------------------------------------------------------------
 
 
-async def test_create_change_notice_from_changed_record(client, db):
+async def test_create_change_notice_from_changed_record(grant_project, strict_client, db):
     """建单 ⇒ 交付物 + 版本 + 记录绑定 + 观测 PENDING。"""
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
 
-    body = await _create_notice(client, rec)
+    body = await _create_notice(strict_client, rec)
 
     assert body["sign_status"] == "PENDING"
     # ⚠️ 编号走**编号模板**（TODO-073）⇒ 可读编号 `{项目号}-CHANGE_NOTICE-{序号}`
@@ -267,12 +297,21 @@ async def test_create_change_notice_from_changed_record(client, db):
     assert str(obs[0].workflow_id) == body["deliverable_id"]
 
 
-async def test_create_change_notice_rejects_non_changed_record(client, db):
+async def test_create_change_notice_rejects_non_changed_record(grant_project, strict_client, db):
     """记录不是 CHANGED ⇒ 422（服务层的既有契约）。"""
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHECKED")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/change-notice",
         json={"change_type": "DATA_CORRECTION", "reason": "x"},
         headers=_token(role="DESIGNER"),
@@ -281,14 +320,17 @@ async def test_create_change_notice_rejects_non_changed_record(client, db):
     assert resp.json()["code"] == "CHANGE_NOTICE_BAD_STATE"
 
 
-async def test_matrix_role_is_enforced(client, db):
+async def test_matrix_role_is_enforced(grant_project, strict_client, db):
     """⚠️ RF-2：矩阵**真的生效** —— 第 1 步要 CHECKER，REVIEWER 来签 ⇒ 403。"""
     proj = await _make_project(db)
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
-    body = await _create_notice(client, rec)
+    body = await _create_notice(strict_client, rec)
 
     resp = await _sign(
-        client,
+        strict_client,
         body["deliverable_id"],
         body["version_id"],
         step=1,
@@ -298,7 +340,7 @@ async def test_matrix_role_is_enforced(client, db):
     assert resp.json()["code"] == "SIGN_STEP_ROLE_MISMATCH"
 
 
-async def test_change_resolved_by_is_written_only_when_the_notice_is_approved(client, db):
+async def test_change_resolved_by_is_written_only_when_the_notice_is_approved(grant_project, strict_client, db):
     """⚠️ TODO-075：`change_resolved_by` 记的是「**谁关闭了这次变更**」。
 
     失败模式：9 态状态机的 `APPLY_CHANGE`（校核完成）也写这两个字段 ⇒
@@ -308,8 +350,17 @@ async def test_change_resolved_by_is_written_only_when_the_notice_is_approved(cl
     ⇒ APPLY_CHANGE 后必须是**空**；签完最后一步（= 关记录）才写。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHECKED")
-    await _to_changed(client, db, rec)
+    await _to_changed(strict_client, db, rec)
 
     await db.refresh(rec)
     assert rec.change_resolved_by is None, (
@@ -317,10 +368,10 @@ async def test_change_resolved_by_is_written_only_when_the_notice_is_approved(cl
     )
     assert rec.change_resolved_at is None
 
-    body = await _create_notice(client, rec)
+    body = await _create_notice(strict_client, rec)
     for step, role in ((1, "CHECKER"), (2, "REVIEWER"), (3, "APPROVER")):
         resp = await _sign(
-            client, body["deliverable_id"], body["version_id"], step=step, role=role
+            strict_client, body["deliverable_id"], body["version_id"], step=step, role=role
         )
         assert resp.status_code == 200, resp.text
 
@@ -329,15 +380,24 @@ async def test_change_resolved_by_is_written_only_when_the_notice_is_approved(cl
     assert rec.change_resolved_at is not None
 
 
-async def test_full_closure_closes_the_record(client, db):
+async def test_full_closure_closes_the_record(grant_project, strict_client, db):
     """⚠️ RF-3：3 级签完 ⇒ 记录自动 CHECKED + change_resolved_by + 观测 COMPLETED。"""
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
-    body = await _create_notice(client, rec)
+    body = await _create_notice(strict_client, rec)
 
     for step, role in ((1, "CHECKER"), (2, "REVIEWER"), (3, "APPROVER")):
         resp = await _sign(
-            client, body["deliverable_id"], body["version_id"], step=step, role=role
+            strict_client, body["deliverable_id"], body["version_id"], step=step, role=role
         )
         assert resp.status_code == 200, resp.text
 
@@ -357,7 +417,7 @@ async def test_full_closure_closes_the_record(client, db):
     assert obs.completed_at is not None
 
 
-async def test_return_keeps_record_changed_and_allows_reissue(client, db):
+async def test_return_keeps_record_changed_and_allows_reissue(grant_project, strict_client, db):
     """⚠️ RF-4：驳回 ⇒ 变更单回 DRAFT、**记录保持 CHANGED**；可再签发并签完。
 
     ADR-0008：「被驳回则回 DRAFT，绑定记录保持 CHANGED」。
@@ -365,11 +425,20 @@ async def test_return_keeps_record_changed_and_allows_reissue(client, db):
     issue 409 ⇒ 永远签不了）—— 所以这里必须能再签发。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
-    body = await _create_notice(client, rec)
+    body = await _create_notice(strict_client, rec)
 
     rejected = await _sign(
-        client,
+        strict_client,
         body["deliverable_id"],
         body["version_id"],
         step=1,
@@ -391,7 +460,7 @@ async def test_return_keeps_record_changed_and_allows_reissue(client, db):
     assert rec.sign_status == RecordSignStatus9.CHANGED.value, "驳回不改记录"
 
     # 再签发一个新版本 ⇒ 能重新走完 3 级
-    issued = await client.post(
+    issued = await strict_client.post(
         f"/api/v1/deliverables/{body['deliverable_id']}/issue",
         json={"version_purpose": "ISSUED_FOR_CHANGE"},
         headers=_token(role="DESIGNER"),
@@ -401,7 +470,7 @@ async def test_return_keeps_record_changed_and_allows_reissue(client, db):
 
     for step, role in ((1, "CHECKER"), (2, "REVIEWER"), (3, "APPROVER")):
         resp = await _sign(
-            client, body["deliverable_id"], new_version, step=step, role=role
+            strict_client, body["deliverable_id"], new_version, step=step, role=role
         )
         assert resp.status_code == 200, resp.text
 
@@ -414,12 +483,15 @@ async def test_return_keeps_record_changed_and_allows_reissue(client, db):
 # ---------------------------------------------------------------------------
 
 
-async def test_change_notice_requires_formal_workspace(client, db):
+async def test_change_notice_requires_formal_workspace(grant_project, strict_client, db):
     """⚠️ RF-5：个人草稿区 ⇒ 403（UI-SPEC §5.3）。"""
     proj = await _make_project(db, workspace_type="PERSONAL")
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/change-notice",
         json={"change_type": "DATA_CORRECTION", "reason": "x"},
         headers=_token(role="DESIGNER"),
@@ -433,12 +505,21 @@ async def test_change_notice_requires_formal_workspace(client, db):
 # ---------------------------------------------------------------------------
 
 
-async def test_change_notice_response_has_no_bare_fields(client, db):
+async def test_change_notice_response_has_no_bare_fields(grant_project, strict_client, db):
     """零裸字段（P9A-DLV-010）。"""
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
 
-    body = await _create_notice(client, rec)
+    body = await _create_notice(strict_client, rec)
 
     assert set(body) == {
         "deliverable_id",
@@ -460,7 +541,7 @@ async def test_change_notice_response_has_no_bare_fields(client, db):
     }
 
 
-async def test_close_refuses_to_resurrect_a_moved_record(client, db):
+async def test_close_refuses_to_resurrect_a_moved_record(grant_project, strict_client, db):
     """⚠️ 记录在变更单签完前**被别处改过**（不再是 CHANGED）⇒ **不许**被关成 CHECKED。
 
     「关记录」是把状态写成 CHECKED ⇒ 若记录此刻已是 OBSOLETE（被弃用），
@@ -468,8 +549,17 @@ async def test_close_refuses_to_resurrect_a_moved_record(client, db):
     ⇒ 关之前先看它是不是还在 CHANGED；不是 ⇒ 响亮失败（409）。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
-    body = await _create_notice(client, rec)
+    body = await _create_notice(strict_client, rec)
 
     # 记录在变更单签完前被改成了别的状态
     rec.sign_status = RecordSignStatus9.OBSOLETE.value
@@ -477,7 +567,7 @@ async def test_close_refuses_to_resurrect_a_moved_record(client, db):
 
     for step, role in ((1, "CHECKER"), (2, "REVIEWER"), (3, "APPROVER")):
         resp = await _sign(
-            client, body["deliverable_id"], body["version_id"], step=step, role=role
+            strict_client, body["deliverable_id"], body["version_id"], step=step, role=role
         )
     assert resp.status_code == 409, resp.text
     assert resp.json()["code"] == "CHANGE_NOTICE_RECORD_BAD_STATE"
@@ -486,7 +576,7 @@ async def test_close_refuses_to_resurrect_a_moved_record(client, db):
     assert rec.sign_status == RecordSignStatus9.OBSOLETE.value, "不许复活记录"
 
 
-async def test_second_reissue_returns_409_not_500(client, db):
+async def test_second_reissue_returns_409_not_500(grant_project, strict_client, db):
     """⚠️ **再签发一次必须是 409，不是 500**。
 
     R-5 放宽了 `issue` 的幂等判据（退回后可再签发）⇒ 同一 (交付物, 版本目的)
@@ -495,12 +585,21 @@ async def test_second_reissue_returns_409_not_500(client, db):
     ⇒ 「驳回 → 再签发」这条流程只能走一次，第二次就死。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
-    body = await _create_notice(client, rec)
+    body = await _create_notice(strict_client, rec)
 
     # 第一次退回 ⇒ 交付物回 DRAFT
     rejected = await _sign(
-        client,
+        strict_client,
         body["deliverable_id"],
         body["version_id"],
         step=1,
@@ -510,7 +609,7 @@ async def test_second_reissue_returns_409_not_500(client, db):
     assert rejected.status_code == 200, rejected.text
 
     # 第一次再签发 ⇒ 版本 2
-    first = await client.post(
+    first = await strict_client.post(
         f"/api/v1/deliverables/{body['deliverable_id']}/issue",
         json={"version_purpose": "ISSUED_FOR_CHANGE"},
         headers=_token(role="DESIGNER"),
@@ -518,7 +617,7 @@ async def test_second_reissue_returns_409_not_500(client, db):
     assert first.status_code == 200, first.text
 
     # 第二次再签发（此时同 purpose 已有 2 行版本）⇒ 必须 409
-    second = await client.post(
+    second = await strict_client.post(
         f"/api/v1/deliverables/{body['deliverable_id']}/issue",
         json={"version_purpose": "ISSUED_FOR_CHANGE"},
         headers=_token(role="DESIGNER"),
@@ -532,7 +631,7 @@ async def test_second_reissue_returns_409_not_500(client, db):
 # ---------------------------------------------------------------------------
 
 
-async def test_sign_without_record_binding_fails_loudly(client, db):
+async def test_sign_without_record_binding_fails_loudly(grant_project, strict_client, db):
     """⚠️ 变更单**没有**记录绑定 ⇒ 签到最后一步 ⇒ 409
     `CHANGE_NOTICE_RECORD_LINK_MISSING`（**不**静默跳过）。
 
@@ -540,8 +639,17 @@ async def test_sign_without_record_binding_fails_loudly(client, db):
     必须响亮失败。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
-    body = await _create_notice(client, rec)
+    body = await _create_notice(strict_client, rec)
 
     # 拆掉绑定（模拟「关联写丢了」）
     await db.execute(
@@ -553,22 +661,31 @@ async def test_sign_without_record_binding_fails_loudly(client, db):
 
     for step, role in ((1, "CHECKER"), (2, "REVIEWER")):
         resp = await _sign(
-            client, body["deliverable_id"], body["version_id"], step=step, role=role
+            strict_client, body["deliverable_id"], body["version_id"], step=step, role=role
         )
         assert resp.status_code == 200, resp.text
 
     last = await _sign(
-        client, body["deliverable_id"], body["version_id"], step=3, role="APPROVER"
+        strict_client, body["deliverable_id"], body["version_id"], step=3, role="APPROVER"
     )
     assert last.status_code == 409, last.text
     assert last.json()["code"] == "CHANGE_NOTICE_RECORD_LINK_MISSING"
 
 
-async def test_sign_with_unknown_record_type_fails_loudly(client, db):
+async def test_sign_with_unknown_record_type_fails_loudly(grant_project, strict_client, db):
     """⚠️ 绑定的记录类型**不在注册表**里 ⇒ 409 `CHANGE_NOTICE_RECORD_TYPE_UNKNOWN`。"""
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
-    body = await _create_notice(client, rec)
+    body = await _create_notice(strict_client, rec)
 
     await db.execute(
         update(DeliverableRecordBinding)
@@ -582,18 +699,18 @@ async def test_sign_with_unknown_record_type_fails_loudly(client, db):
 
     for step, role in ((1, "CHECKER"), (2, "REVIEWER")):
         resp = await _sign(
-            client, body["deliverable_id"], body["version_id"], step=step, role=role
+            strict_client, body["deliverable_id"], body["version_id"], step=step, role=role
         )
         assert resp.status_code == 200, resp.text
 
     last = await _sign(
-        client, body["deliverable_id"], body["version_id"], step=3, role="APPROVER"
+        strict_client, body["deliverable_id"], body["version_id"], step=3, role="APPROVER"
     )
     assert last.status_code == 409, last.text
     assert last.json()["code"] == "CHANGE_NOTICE_RECORD_TYPE_UNKNOWN"
 
 
-async def test_rejected_notice_can_be_reworked_via_reversal(client, db):
+async def test_rejected_notice_can_be_reworked_via_reversal(grant_project, strict_client, db):
     """⚠️ 驳回后的**重改路径**可走通（ADR-0002 §修订记录 2026-10-26 的裁决）。
 
     裁决：**驳回的是「单据」，不是「校核结论」** ⇒
@@ -604,15 +721,24 @@ async def test_rejected_notice_can_be_reworked_via_reversal(client, db):
     ⇒ 这条测试把「重改**能走通**」钉住（否则裁决只是文档里的一句话）。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHECKED")
     # 走真实链路：发起 → 提交 → 建单（这样才有 BEFORE_CHANGE 快照可恢复）
     # ⚠️ `_to_changed` 内部**已经**含 initiate ⇒ 这里不要再单独调
-    await _to_changed(client, db, rec)
-    body = await _create_notice(client, rec)
+    await _to_changed(strict_client, db, rec)
+    body = await _create_notice(strict_client, rec)
 
     # 第 1 步驳回 ⇒ 单据回 DRAFT，记录**不动**
     reject = await _sign(
-        client,
+        strict_client,
         body["deliverable_id"],
         body["version_id"],
         step=1,
@@ -624,14 +750,14 @@ async def test_rejected_notice_can_be_reworked_via_reversal(client, db):
     assert rec.sign_status == RecordSignStatus9.CHANGED.value, "驳回只动单据，不动记录"
 
     # 撤销 ⇒ 批准（恢复快照）⇒ 回 CHECKED
-    rev = await client.post(
+    rev = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/request-reversal",
         json={"reason": "数据要改"},
         headers=_token(role="DESIGNER"),
     )
     assert rev.status_code == 200, rev.text
 
-    dec = await client.post(
+    dec = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/reversal-decision",
         json={"decision": "APPROVE", "reason": "同意撤销"},
         headers=_token(role="APPROVER"),
@@ -641,7 +767,7 @@ async def test_rejected_notice_can_be_reworked_via_reversal(client, db):
     assert rec.sign_status == RecordSignStatus9.CHECKED.value, "批准撤销 ⇒ 恢复快照回 CHECKED"
 
     # 重来：又能发起变更了
-    again = await client.post(
+    again = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/initiate-change",
         json={"reason": "重做"},
         headers=_token(role="DESIGNER"),
@@ -650,7 +776,7 @@ async def test_rejected_notice_can_be_reworked_via_reversal(client, db):
     assert again.json()["to_status"] == "CHANGE_PENDING"
 
 
-async def test_rework_refreshes_the_open_notice_binding_hashes(client, db):
+async def test_rework_refreshes_the_open_notice_binding_hashes(grant_project, strict_client, db):
     """⚠️ TODO-086：返工（撤销 → 重来）后，**未关闭**变更单的绑定哈希必须刷新。
 
     失败模式：变更单建单时记下 `record_hash = h1`；返工时记录在 CHANGE_PENDING
@@ -662,13 +788,22 @@ async def test_rework_refreshes_the_open_notice_binding_hashes(client, db):
     **本次** BEFORE_CHANGE 快照的哈希（= 本次变更前的哈希）。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHECKED")
-    await _to_changed(client, db, rec)
-    body = await _create_notice(client, rec)
+    await _to_changed(strict_client, db, rec)
+    body = await _create_notice(strict_client, rec)
 
     # 驳回 ⇒ 单据回 DRAFT、记录保持 CHANGED
     reject = await _sign(
-        client,
+        strict_client,
         body["deliverable_id"],
         body["version_id"],
         step=1,
@@ -678,13 +813,13 @@ async def test_rework_refreshes_the_open_notice_binding_hashes(client, db):
     assert reject.status_code == 200, reject.text
 
     # 撤销 → 批准 ⇒ 记录回 CHECKED（快照被消费）
-    rev = await client.post(
+    rev = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/request-reversal",
         json={"reason": "数据要改"},
         headers=_token(role="DESIGNER"),
     )
     assert rev.status_code == 200, rev.text
-    dec = await client.post(
+    dec = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/reversal-decision",
         json={"decision": "APPROVE", "reason": "同意撤销"},
         headers=_token(role="APPROVER"),
@@ -692,7 +827,7 @@ async def test_rework_refreshes_the_open_notice_binding_hashes(client, db):
     assert dec.status_code == 200, dec.text
 
     # 重来：发起变更（写新的 BEFORE_CHANGE 快照）→ 改数据 → 提交变更完成
-    again = await client.post(
+    again = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/initiate-change",
         json={"reason": "重做"},
         headers=_token(role="DESIGNER"),
@@ -703,7 +838,7 @@ async def test_rework_refreshes_the_open_notice_binding_hashes(client, db):
     rec.record_hash = "h2-after-rework"
     await db.flush()
 
-    applied = await client.post(
+    applied = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/apply-change",
         json={"reason": "重做完成"},
         headers=_token(role="DESIGNER"),
@@ -726,25 +861,34 @@ async def test_rework_refreshes_the_open_notice_binding_hashes(client, db):
     )
 
 
-async def test_closed_notice_binding_is_not_rewritten(client, db):
+async def test_closed_notice_binding_is_not_rewritten(grant_project, strict_client, db):
     """⚠️ 已 APPROVED（已关过记录）的变更单，绑定**不许**被刷新。
 
     它描述的是**那一轮**的哈希 ⇒ 改它 = 篡改历史。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
-    body = await _create_notice(client, rec)
+    body = await _create_notice(strict_client, rec)
 
     for step, role in ((1, "CHECKER"), (2, "REVIEWER"), (3, "APPROVER")):
         resp = await _sign(
-            client, body["deliverable_id"], body["version_id"], step=step, role=role
+            strict_client, body["deliverable_id"], body["version_id"], step=step, role=role
         )
         assert resp.status_code == 200, resp.text
 
     # 记录已回 CHECKED ⇒ 再走一轮变更
     rec.record_hash = "h3"
     await db.flush()
-    applied = await client.post(
+    applied = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/initiate-change",
         json={"reason": "再来一轮"},
         headers=_token(role="DESIGNER"),
@@ -761,7 +905,7 @@ async def test_closed_notice_binding_is_not_rewritten(client, db):
     assert binding.record_hash == "h1", "已关闭的变更单绑定**不许**被改写"
 
 
-async def test_reversal_actually_restores_the_record_data(client, db):
+async def test_reversal_actually_restores_the_record_data(grant_project, strict_client, db):
     """TODO-087：撤销批准**把记录恢复成变更前的数据**。
 
     修好之前的失败模式：`RecordChangeSnapshot.data_snapshot_json` **恒为
@@ -772,27 +916,36 @@ async def test_reversal_actually_restores_the_record_data(client, db):
     ⇒ 现在快照**装着**记录的业务数据，撤销 ⇒ 数据**与哈希**都回到变更前。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHECKED")
-    await _initiate(client, rec)
+    await _initiate(strict_client, rec)
 
     # 改数据（CHANGE_PENDING 期间可改 ⇒ 哈希变了）
     rec.record_hash = "h-edited"
     await db.flush()
 
-    applied = await client.post(
+    applied = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/apply-change",
         json={"reason": "改完了"},
         headers=_token(role="DESIGNER"),
     )
     assert applied.status_code == 200, applied.text
 
-    rev = await client.post(
+    rev = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/request-reversal",
         json={"reason": "改错了"},
         headers=_token(role="DESIGNER"),
     )
     assert rev.status_code == 200, rev.text
-    dec = await client.post(
+    dec = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/reversal-decision",
         json={"decision": "APPROVE", "reason": "同意撤销"},
         headers=_token(role="APPROVER"),
@@ -803,7 +956,7 @@ async def test_reversal_actually_restores_the_record_data(client, db):
     assert rec.record_hash == "h1", "撤销批准后应恢复成变更前的哈希"
 
 
-async def test_initiate_change_snapshot_carries_the_record_data(client, db):
+async def test_initiate_change_snapshot_carries_the_record_data(grant_project, strict_client, db):
     """TODO-087：发起变更时建的快照**装着**记录的业务数据。
 
     失败模式：快照只写哈希、`data_snapshot_json` 恒为 `{}` ⇒ 之后
@@ -812,8 +965,17 @@ async def test_initiate_change_snapshot_carries_the_record_data(client, db):
     from app.models.deliverable import RecordChangeSnapshot
 
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHECKED")
-    await _initiate(client, rec)
+    await _initiate(strict_client, rec)
 
     snap = (
         await db.execute(
@@ -833,23 +995,32 @@ async def test_initiate_change_snapshot_carries_the_record_data(client, db):
     assert "project_id" not in data
 
 
-async def test_abandon_change_restores_the_record_data(client, db):
+async def test_abandon_change_restores_the_record_data(grant_project, strict_client, db):
     """TODO-087：放弃变更 ⇒ 记录的数据**与哈希**回到变更前。
 
     「放弃」= 「这次变更没发生」⇒ 数据必须回到发起变更那一刻的样子。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHECKED")
     rec.reactor_volume = 1.5
     await db.flush()
-    await _initiate(client, rec)
+    await _initiate(strict_client, rec)
 
     # CHANGE_PENDING 期间改数据
     rec.record_hash = "h-edited"
     rec.reactor_volume = 9.9
     await db.flush()
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/abandon-change",
         json={"reason": "上游撤销了变更"},
         headers=_token(role="DESIGNER"),
@@ -862,12 +1033,21 @@ async def test_abandon_change_restores_the_record_data(client, db):
     assert rec.sign_status == RecordSignStatus9.CHECKED.value
 
 
-async def test_read_open_change_notice_reports_none_when_there_is_none(client, db):
+async def test_read_open_change_notice_reports_none_when_there_is_none(grant_project, strict_client, db):
     """⚠️ 没有开着的变更单 ⇒ `has_open_notice=false`（**不用 404 表达「没有」**）。"""
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/change-notice",
         headers=_token(role="DESIGNER"),
     )
@@ -879,13 +1059,22 @@ async def test_read_open_change_notice_reports_none_when_there_is_none(client, d
     assert body["record_type"] == MODULE
 
 
-async def test_read_open_change_notice_reports_the_open_one(client, db):
+async def test_read_open_change_notice_reports_the_open_one(grant_project, strict_client, db):
     """有开着的变更单 ⇒ 报出它的编号 / 交付物 / 版本。"""
     proj = await _make_project(db)
-    rec = await _make_record(db, project=proj, sign_status="CHANGED")
-    created = await _create_notice(client, rec)
 
-    resp = await client.get(
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
+    rec = await _make_record(db, project=proj, sign_status="CHANGED")
+    created = await _create_notice(strict_client, rec)
+
+    resp = await strict_client.get(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/change-notice",
         headers=_token(role="DESIGNER"),
     )
@@ -898,20 +1087,29 @@ async def test_read_open_change_notice_reports_the_open_one(client, db):
     assert body["sign_status"] == "PENDING"
 
 
-async def test_read_open_change_notice_is_empty_after_the_notice_is_cancelled(client, db):
+async def test_read_open_change_notice_is_empty_after_the_notice_is_cancelled(grant_project, strict_client, db):
     """作废后 ⇒ 又变成「没有开着的变更单」（可以另起一张）。"""
     proj = await _make_project(db)
-    rec = await _make_record(db, project=proj, sign_status="CHANGED")
-    await _create_notice(client, rec)
 
-    cancel = await client.post(
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
+    rec = await _make_record(db, project=proj, sign_status="CHANGED")
+    await _create_notice(strict_client, rec)
+
+    cancel = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/change-notice/cancel",
         json={"reason": "建错了"},
         headers=_token(role="DESIGNER"),
     )
     assert cancel.status_code == 200, cancel.text
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/change-notice",
         headers=_token(role="DESIGNER"),
     )
@@ -919,7 +1117,7 @@ async def test_read_open_change_notice_is_empty_after_the_notice_is_cancelled(cl
     assert resp.json()["has_open_notice"] is False
 
 
-async def test_change_notice_response_reports_the_real_sign_status(client, db, monkeypatch):
+async def test_change_notice_response_reports_the_real_sign_status(grant_project, strict_client, db, monkeypatch):
     """⚠️ TODO-084 第 1 条：响应的 `sign_status` 必须是**行里的真值**。
 
     失败模式：端点**硬编码** `sign_status=PENDING` ⇒ 若交付物行其实还是
@@ -943,9 +1141,18 @@ async def test_change_notice_response_reports_the_real_sign_status(client, db, m
     )
 
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/change-notice",
         json={"change_type": "DATA_CORRECTION", "reason": "x"},
         headers=_token(role="DESIGNER"),
@@ -963,7 +1170,7 @@ async def test_change_notice_response_reports_the_real_sign_status(client, db, m
     assert deliverable.sign_status == DeliverableSignStatus.DRAFT
 
 
-async def test_apply_change_requires_an_actual_modification(client, db):
+async def test_apply_change_requires_an_actual_modification(grant_project, strict_client, db):
     """⚠️ TODO-077：`apply-change`（提交变更完成）要求记录**真的改过**。
 
     失败模式：发起变更 → **什么都不改** → 提交变更完成 → 变更单签完 ⇒
@@ -974,11 +1181,20 @@ async def test_apply_change_requires_an_actual_modification(client, db):
     `CHANGE_NO_MODIFICATION`。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHECKED")
-    await _initiate(client, rec)
+    await _initiate(strict_client, rec)
     # ⚠️ **不改数据** ⇒ 哈希仍是快照里那个
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/apply-change",
         json={"reason": "什么都没改"},
         headers=_token(role="DESIGNER"),
@@ -990,16 +1206,25 @@ async def test_apply_change_requires_an_actual_modification(client, db):
     assert rec.sign_status == RecordSignStatus9.CHANGE_PENDING.value, "被拒后状态不许变"
 
 
-async def test_apply_change_allows_a_modified_record(client, db):
+async def test_apply_change_allows_a_modified_record(grant_project, strict_client, db):
     """反向对照：改过（哈希变了）⇒ 提交变更完成 ⇒ 200。"""
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHECKED")
-    await _initiate(client, rec)
+    await _initiate(strict_client, rec)
 
     rec.record_hash = "h-edited"
     await db.flush()
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/apply-change",
         json={"reason": "改完了"},
         headers=_token(role="DESIGNER"),
@@ -1013,16 +1238,25 @@ async def test_apply_change_allows_a_modified_record(client, db):
 # ---------------------------------------------------------------------------
 
 
-async def test_change_notice_can_bind_multiple_records(client, db):
+async def test_change_notice_can_bind_multiple_records(grant_project, strict_client, db):
     """⚠️ TODO-078：一张变更单可绑**多条**记录 ⇒ 签完**批量**关。
 
     工程实践：一次管径修正 ⇒ 十几条记录受影响 ⇒ 一张单关十几条。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec1 = await _make_record(db, project=proj, sign_status="CHANGED")
     rec2 = await _make_record(db, project=proj, sign_status="CHANGED")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec1.relief_id}/change-notice",
         json={
             "change_type": "DATA_CORRECTION",
@@ -1050,7 +1284,7 @@ async def test_change_notice_can_bind_multiple_records(client, db):
     # 签完 3 级 ⇒ **两条**都回 CHECKED
     for step, role in ((1, "CHECKER"), (2, "REVIEWER"), (3, "APPROVER")):
         r = await _sign(
-            client, body["deliverable_id"], body["version_id"], step=step, role=role
+            strict_client, body["deliverable_id"], body["version_id"], step=step, role=role
         )
         assert r.status_code == 200, r.text
 
@@ -1061,13 +1295,22 @@ async def test_change_notice_can_bind_multiple_records(client, db):
     assert rec1.change_resolved_by and rec2.change_resolved_by
 
 
-async def test_change_notice_record_set_must_contain_the_path_record(client, db):
+async def test_change_notice_record_set_must_contain_the_path_record(grant_project, strict_client, db):
     """⚠️ 请求体的 `record_ids` **必须包含**路径里那条 ⇒ 否则 422。"""
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec1 = await _make_record(db, project=proj, sign_status="CHANGED")
     rec2 = await _make_record(db, project=proj, sign_status="CHANGED")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec1.relief_id}/change-notice",
         json={
             "change_type": "DATA_CORRECTION",
@@ -1080,17 +1323,26 @@ async def test_change_notice_record_set_must_contain_the_path_record(client, db)
     assert resp.json()["code"] == "CHANGE_NOTICE_RECORD_SET_INVALID"
 
 
-async def test_a_record_cannot_be_in_two_open_change_notices(client, db):
+async def test_a_record_cannot_be_in_two_open_change_notices(grant_project, strict_client, db):
     """⚠️ 「一条记录同时只在**一张未关闭**的变更单里」⇒ 409。
 
     判重按 **binding**（不是 scope）—— 多记录变更单的 scope 只标识主记录 ⇒
     次要记录在 scope 里查不到 ⇒ 必须按 binding 查。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec1 = await _make_record(db, project=proj, sign_status="CHANGED")
     rec2 = await _make_record(db, project=proj, sign_status="CHANGED")
 
-    first = await client.post(
+    first = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec1.relief_id}/change-notice",
         json={
             "change_type": "DATA_CORRECTION",
@@ -1102,7 +1354,7 @@ async def test_a_record_cannot_be_in_two_open_change_notices(client, db):
     assert first.status_code == 200, first.text
 
     # 第二张单：主记录是 rec2（次要记录 rec1 已在第一张单里）
-    second = await client.post(
+    second = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec2.relief_id}/change-notice",
         json={
             "change_type": "DATA_CORRECTION",
@@ -1120,16 +1372,25 @@ async def test_a_record_cannot_be_in_two_open_change_notices(client, db):
 # ---------------------------------------------------------------------------
 
 
-async def test_cancelled_notice_does_not_block_a_new_one(client, db):
+async def test_cancelled_notice_does_not_block_a_new_one(grant_project, strict_client, db):
     """⚠️ 变更单**作废**后 ⇒ 该记录**可以另起一张**（作废的单不挡新单）。
 
     没有取消路径时，「已取消的单不挡新单」这条规则永远无从验证。
     """
     proj = await _make_project(db)
+
+
+
+
+
+
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
 
-    first = await _create_notice(client, rec)
-    cancel = await client.post(
+    first = await _create_notice(strict_client, rec)
+    cancel = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/change-notice/cancel",
         json={"reason": "这张单建错了"},
         headers=_token(role="DESIGNER"),
@@ -1142,7 +1403,7 @@ async def test_cancelled_notice_does_not_block_a_new_one(client, db):
     assert rec.sign_status == RecordSignStatus9.CHANGED.value
 
     # 另起一张 ⇒ 不该被已作废的单挡住
-    second = await client.post(
+    second = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/change-notice",
         json={"change_type": "DATA_CORRECTION", "reason": "重新建单"},
         headers=_token(role="DESIGNER"),
@@ -1151,12 +1412,15 @@ async def test_cancelled_notice_does_not_block_a_new_one(client, db):
     assert second.json()["deliverable_id"] != first["deliverable_id"]
 
 
-async def test_cancelling_without_an_open_notice_returns_404(client, db):
+async def test_cancelling_without_an_open_notice_returns_404(grant_project, strict_client, db):
     """没有开着的变更单 ⇒ 404（别静默成功）。"""
     proj = await _make_project(db)
+
+    await grant_project(uuid.UUID("fabf6104-f7a3-50c1-94d7-d14b7981485b"), proj.project_id)
+
     rec = await _make_record(db, project=proj, sign_status="CHANGED")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/change-notice/cancel",
         json={"reason": "没有单可作废"},
         headers=_token(role="DESIGNER"),

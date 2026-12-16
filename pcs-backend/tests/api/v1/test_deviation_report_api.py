@@ -7,12 +7,6 @@
 本测试直接 UPDATE `design_parameters_json` 来验证端点行为 —— 生产路径由
 `pump_design_data.PUMP_DESIGN` 回填写入该列。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -60,8 +54,9 @@ async def equipment(db_session: AsyncSession, user_id, project_id):
     return eq
 
 
-async def test_report_returns_rows(client, equipment, designer_headers):
-    resp = await client.get(
+async def test_report_returns_rows(grant_actor_project, strict_client, equipment, designer_headers):
+    await grant_actor_project("u", equipment.project_id)
+    resp = await strict_client.get(
         f"/api/v1/equipment/{equipment.equipment_id}/deviation-report",
         headers=designer_headers,
     )
@@ -76,9 +71,15 @@ async def test_report_returns_rows(client, equipment, designer_headers):
     assert row["spec_ref"]
 
 
-async def test_report_exposes_confirmation_gate(client, equipment, designer_headers):
+async def test_report_exposes_confirmation_gate(grant_actor_project, strict_client, equipment, designer_headers):
     """确认门禁必须随报告一起返回 —— 前端据此禁用「已确认」按钮."""
-    resp = await client.get(
+
+
+
+
+    await grant_actor_project("u", equipment.project_id)
+
+    resp = await strict_client.get(
         f"/api/v1/equipment/{equipment.equipment_id}/deviation-report",
         headers=designer_headers,
     )
@@ -88,13 +89,14 @@ async def test_report_exposes_confirmation_gate(client, equipment, designer_head
 
 
 async def test_report_blocks_confirmation_on_unqualified(
-    client, db_session, equipment, designer_headers
+    grant_actor_project, strict_client, db_session, equipment, designer_headers
 ):
+    await grant_actor_project("u", equipment.project_id)
     eq = await db_session.get(EquipmentList, equipment.equipment_id)
     eq.actual_data_json = ACTUAL_BAD
     await db_session.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/equipment/{equipment.equipment_id}/deviation-report",
         headers=designer_headers,
     )
@@ -104,13 +106,14 @@ async def test_report_blocks_confirmation_on_unqualified(
 
 
 async def test_report_when_design_missing_is_unverdictable(
-    client, db_session, equipment, designer_headers
+    grant_actor_project, strict_client, db_session, equipment, designer_headers
 ):
+    await grant_actor_project("u", equipment.project_id)
     eq = await db_session.get(EquipmentList, equipment.equipment_id)
     eq.design_parameters_json = None
     await db_session.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/equipment/{equipment.equipment_id}/deviation-report",
         headers=designer_headers,
     )
@@ -120,8 +123,9 @@ async def test_report_when_design_missing_is_unverdictable(
     assert "缺设计值" in body["rows"][0]["note"]
 
 
-async def test_export_excel_returns_xlsx(client, equipment, designer_headers):
-    resp = await client.get(
+async def test_export_excel_returns_xlsx(grant_actor_project, strict_client, equipment, designer_headers):
+    await grant_actor_project("u", equipment.project_id)
+    resp = await strict_client.get(
         f"/api/v1/equipment/{equipment.equipment_id}/deviation-report/export",
         params={"format": "excel"}, headers=designer_headers,
     )
@@ -131,10 +135,16 @@ async def test_export_excel_returns_xlsx(client, equipment, designer_headers):
 
 
 async def test_export_excel_filename_is_ascii_safe(
-    client, equipment, designer_headers
+    grant_actor_project, strict_client, equipment, designer_headers
 ):
     """中文设备名不得直接进 Content-Disposition（RFC 5987 需编码）."""
-    resp = await client.get(
+
+
+
+
+    await grant_actor_project("u", equipment.project_id)
+
+    resp = await strict_client.get(
         f"/api/v1/equipment/{equipment.equipment_id}/deviation-report/export",
         params={"format": "excel"}, headers=designer_headers,
     )
@@ -142,29 +152,30 @@ async def test_export_excel_filename_is_ascii_safe(
     assert resp.headers["content-disposition"]
 
 
-async def test_export_rejects_unknown_format(client, equipment, designer_headers):
-    resp = await client.get(
+async def test_export_rejects_unknown_format(strict_client, equipment, designer_headers):
+    resp = await strict_client.get(
         f"/api/v1/equipment/{equipment.equipment_id}/deviation-report/export",
         params={"format": "csv"}, headers=designer_headers,
     )
     assert resp.status_code == 422, resp.text
 
 
-async def test_report_allows_viewer(client, equipment, viewer_headers):
-    resp = await client.get(
+async def test_report_allows_viewer(grant_actor_project, strict_client, equipment, viewer_headers):
+    await grant_actor_project("v", equipment.project_id)
+    resp = await strict_client.get(
         f"/api/v1/equipment/{equipment.equipment_id}/deviation-report",
         headers=viewer_headers,
     )
     assert resp.status_code == 200, resp.text
 
 
-async def test_report_requires_auth(client, equipment):
-    resp = await client.get(f"/api/v1/equipment/{equipment.equipment_id}/deviation-report")
+async def test_report_requires_auth(strict_client, equipment):
+    resp = await strict_client.get(f"/api/v1/equipment/{equipment.equipment_id}/deviation-report")
     assert resp.status_code == 401, resp.text
 
 
-async def test_report_unknown_equipment_404(client, designer_headers):
-    resp = await client.get(
+async def test_report_unknown_equipment_404(strict_client, designer_headers):
+    resp = await strict_client.get(
         f"/api/v1/equipment/{uuid.uuid4()}/deviation-report", headers=designer_headers
     )
     assert resp.status_code == 404, resp.text

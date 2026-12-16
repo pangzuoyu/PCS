@@ -283,6 +283,7 @@ async def test_records_list_of_another_projects_workspace_is_404(
     owner = uuid.uuid4()
     ws = await _mk_ws(db_session, owner_id=owner)
     project = await _mk_project_on(db_session, ws, "victim")
+
     await grant_project(owner, project)   # owner 有授权 ⇒ ⇒ 能建记录
     await _mk_pipe(strict_client, db_session, ws=ws, project_id=project,
                    user_id=owner)
@@ -351,6 +352,7 @@ async def test_records_detail_and_snapshots_of_another_project_are_404(
     owner = uuid.uuid4()
     ws = await _mk_ws(db_session, owner_id=owner)
     project = await _mk_project_on(db_session, ws, "victim2")
+
     await grant_project(owner, project)
     pipe_id = await _mk_pipe(strict_client, db_session, ws=ws,
                              project_id=project, user_id=owner)

@@ -15,12 +15,6 @@
 
 用户 2026-10-13 裁决：「修的是契约，不是 UI。」
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -41,31 +35,31 @@ POLL = "/api/v1/report-builder/executions"
 
 
 @pytest.mark.asyncio
-async def test_unknown_task_id_is_404_not_500(client):
-    r = await client.get(f"{POLL}/{uuid.uuid4()}", headers=_auth())
+async def test_unknown_task_id_is_404_not_500(strict_client):
+    r = await strict_client.get(f"{POLL}/{uuid.uuid4()}", headers=_auth())
     assert r.status_code == 404, r.text
 
 
 @pytest.mark.asyncio
-async def test_unknown_task_id_does_not_leak_other_executions(client):
+async def test_unknown_task_id_does_not_leak_other_executions(strict_client):
     """查一个不存在的 task_id 必须 404，且不返回任何执行信息。
 
     轮询端点若在「查不到」时回一个带默认值的响应
     （`{status: "PENDING", report_file_id: null}`），前端就分不清
     「这个任务不存在」与「这个任务还在跑」—— 而前者应当立刻停止轮询。
     """
-    r = await client.get(f"{POLL}/no-such-task", headers=_auth())
+    r = await strict_client.get(f"{POLL}/no-such-task", headers=_auth())
     assert r.status_code == 404, r.text
     assert "report_file_id" not in r.text
 
 
 @pytest.mark.asyncio
-async def test_polling_requires_auth(client):
-    assert (await client.get(f"{POLL}/abc")).status_code == 401
+async def test_polling_requires_auth(strict_client):
+    assert (await strict_client.get(f"{POLL}/abc")).status_code == 401
 
 
 @pytest.mark.asyncio
-async def test_execution_log_row_carries_the_two_link_columns(client, db_session):
+async def test_execution_log_row_carries_the_two_link_columns(strict_client, db_session):
     """⚠️ **映射必须真的落在执行日志行上**，不只是端点能编出来。
 
     端点自己拼一个 `task_id` → 文件的映射（比如查 audit_logs 的
@@ -80,7 +74,7 @@ async def test_execution_log_row_carries_the_two_link_columns(client, db_session
 
 
 @pytest.mark.asyncio
-async def test_task_id_is_indexed(client):
+async def test_task_id_is_indexed(strict_client):
     """轮询是每 2 秒一次、并发多个用户 —— 没有索引就是全表扫。"""
 
     from app.models.report import ReportExecutionLog
@@ -92,7 +86,7 @@ async def test_task_id_is_indexed(client):
 # --- 端到端：映射真的会闭合吗 ---------------------------------------------------
 
 
-async def _published_def(client) -> str:
+async def _published_def(strict_client) -> str:
     """建一条**已发布**定义并返回其 id。
 
     走 API 而不是直接插 ORM 行：端点自己 commit，且发布流程（DRAFT →
@@ -112,18 +106,18 @@ async def _published_def(client) -> str:
                                 "alias": "位号", "order": 0, "visible": True}],
         },
     }
-    r = await client.post("/api/v1/report-builder/definitions", headers=h, json=body)
+    r = await strict_client.post("/api/v1/report-builder/definitions", headers=h, json=body)
     assert r.status_code == 201, r.text
     d = r.json()["def_id"]
     # ⚠️ **发布者要是另一个人**（TODO-172 裁决 ①：创建人自己不能发布）
-    p = await client.post(f"/api/v1/report-builder/definitions/{d}/publish",
+    p = await strict_client.post(f"/api/v1/report-builder/definitions/{d}/publish",
                           headers=_auth("REVIEWER", subject="reviewer-u"))
     assert p.status_code == 200, p.text
     return d
 
 
 @pytest.mark.asyncio
-async def test_worker_backfills_report_file_id_so_the_bridge_closes(client,
+async def test_worker_backfills_report_file_id_so_the_bridge_closes(strict_client,
                                                                     db_session):
     """⚠️ **根断言**：任务体跑完后，`task_id` 必须能查出 `report_file_id`。
 
@@ -139,7 +133,7 @@ async def test_worker_backfills_report_file_id_so_the_bridge_closes(client,
     from app.models.report import ReportExecutionLog
     from app.workers.report_builder_tasks import _link_report_file
 
-    def_id = await _published_def(client)
+    def_id = await _published_def(strict_client)
     task_id = "task-abc"
     db_session.add(ReportExecutionLog(
         def_id=_uuid.UUID(def_id), def_version="0.1.0",
@@ -153,14 +147,14 @@ async def test_worker_backfills_report_file_id_so_the_bridge_closes(client,
     await _link_report_file(db_session, task_id=task_id, report_file_id=file_id)
     await db_session.commit()
 
-    r = await client.get(f"{POLL}/{task_id}", headers=_auth())
+    r = await strict_client.get(f"{POLL}/{task_id}", headers=_auth())
     assert r.status_code == 200, r.text
     assert r.json()["report_file_id"] == str(file_id), \
         "回填没生效 —— 轮询会永远停在 RUNNING"
 
 
 @pytest.mark.asyncio
-async def test_still_running_before_the_file_exists(client, db_session):
+async def test_still_running_before_the_file_exists(strict_client, db_session):
     """文件还没生成时 `report_file_id` 为 null、status=RUNNING。
 
     ⚠️ 必须是 **null 而不是空串/占位 id** —— 前端拿到一个不存在的 id
@@ -171,7 +165,7 @@ async def test_still_running_before_the_file_exists(client, db_session):
 
     from app.models.report import ReportExecutionLog
 
-    def_id = await _published_def(client)
+    def_id = await _published_def(strict_client)
     task_id = "task-running"
     db_session.add(ReportExecutionLog(
         def_id=_uuid.UUID(def_id), def_version="0.1.0",
@@ -179,7 +173,7 @@ async def test_still_running_before_the_file_exists(client, db_session):
         is_temporary_adjust=False, task_id=task_id))
     await db_session.commit()
 
-    r = await client.get(f"{POLL}/{task_id}", headers=_auth())
+    r = await strict_client.get(f"{POLL}/{task_id}", headers=_auth())
     assert r.status_code == 200, r.text
     body = r.json()
     # ⚠️ **不断言某一个具体值**。此前端点是**合成**状态的
@@ -195,7 +189,7 @@ async def test_still_running_before_the_file_exists(client, db_session):
 
 @pytest.mark.asyncio
 async def test_reclaimed_execution_is_reported_as_failed_not_still_running(
-        client, db_session):
+        strict_client, db_session):
     """⚠️ **被回收器标 FAILED 的行，轮询端点必须报 FAILED**（TODO-064）。
 
     回收器存在的前提是「worker 全挂时行不会永远挂在排队态」。而若端点
@@ -211,7 +205,7 @@ async def test_reclaimed_execution_is_reported_as_failed_not_still_running(
 
     from app.models.report import ReportExecutionLog
 
-    def_id = await _published_def(client)
+    def_id = await _published_def(strict_client)
     task_id = "task-reclaimed"
     db_session.add(ReportExecutionLog(
         def_id=_uuid.UUID(def_id), def_version="0.1.0",
@@ -219,7 +213,7 @@ async def test_reclaimed_execution_is_reported_as_failed_not_still_running(
         is_temporary_adjust=False, task_id=task_id, status="FAILED"))
     await db_session.commit()
 
-    r = await client.get(f"{POLL}/{task_id}", headers=_auth())
+    r = await strict_client.get(f"{POLL}/{task_id}", headers=_auth())
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "FAILED", (
         f"实得 {r.json()['status']} —— 回收器的动作对调用方不可见，"

@@ -21,12 +21,6 @@ ACL（写作计划 §PC-3）：
 - /publish                  : APPROVER / SYSTEM_ADMIN
 - /obsolete                 : PROCESS_CONTROLLER / REVIEWER / APPROVER / SYSTEM_ADMIN
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 from sqlalchemy import select
@@ -61,9 +55,9 @@ def _approver_token() -> str:
     return create_access_token(subject="test-approver", role="APPROVER")
 
 
-async def _create_via_api(client, sample_pc_token) -> dict:
+async def _create_via_api(strict_client, sample_pc_token) -> dict:
     """POST → 201；返回 response JSON。"""
-    r = await client.post("/api/v1/pipe-classes", json=_BODY, headers=_bearer(sample_pc_token))
+    r = await strict_client.post("/api/v1/pipe-classes", json=_BODY, headers=_bearer(sample_pc_token))
     assert r.status_code == 201, r.text
     return r.json()
 
@@ -73,9 +67,9 @@ async def _create_via_api(client, sample_pc_token) -> dict:
 # ---------------------------------------------------------------------------
 
 
-async def test_create_creates_config_asset(client, sample_pc_token, db):
+async def test_create_creates_config_asset(strict_client, sample_pc_token, db):
     """POST /pipe-classes 同步创建 ConfigAsset(CATEGORY_5/asset_subtype=PIPE_CLASS)。"""
-    body = await _create_via_api(client, sample_pc_token)
+    body = await _create_via_api(strict_client, sample_pc_token)
     assert body["class_id"] == "A1"
     assert body["status"] == "DRAFT"
 
@@ -105,9 +99,9 @@ async def test_create_creates_config_asset(client, sample_pc_token, db):
 # ---------------------------------------------------------------------------
 
 
-async def test_submit_draft_to_pending(client, sample_pc_token, db):
-    await _create_via_api(client, sample_pc_token)
-    r = await client.post(
+async def test_submit_draft_to_pending(strict_client, sample_pc_token, db):
+    await _create_via_api(strict_client, sample_pc_token)
+    r = await strict_client.post(
         "/api/v1/pipe-classes/A1/submit", headers=_bearer(sample_pc_token)
     )
     assert r.status_code == 200, r.text
@@ -125,14 +119,14 @@ async def test_submit_draft_to_pending(client, sample_pc_token, db):
 # ---------------------------------------------------------------------------
 
 
-async def test_approve_pending_to_approved(client, sample_pc_token, db):
-    await _create_via_api(client, sample_pc_token)
-    r = await client.post(
+async def test_approve_pending_to_approved(strict_client, sample_pc_token, db):
+    await _create_via_api(strict_client, sample_pc_token)
+    r = await strict_client.post(
         "/api/v1/pipe-classes/A1/submit", headers=_bearer(sample_pc_token)
     )
     assert r.status_code == 200
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes/A1/approve", headers=_bearer(_reviewer_token())
     )
     assert r.status_code == 200, r.text
@@ -147,13 +141,13 @@ async def test_approve_pending_to_approved(client, sample_pc_token, db):
 # ---------------------------------------------------------------------------
 
 
-async def test_publish_updates_mirror_status(client, sample_pc_token, db):
-    await _create_via_api(client, sample_pc_token)
-    r = await client.post("/api/v1/pipe-classes/A1/submit", headers=_bearer(sample_pc_token))
+async def test_publish_updates_mirror_status(strict_client, sample_pc_token, db):
+    await _create_via_api(strict_client, sample_pc_token)
+    r = await strict_client.post("/api/v1/pipe-classes/A1/submit", headers=_bearer(sample_pc_token))
     assert r.status_code == 200
-    r = await client.post("/api/v1/pipe-classes/A1/approve", headers=_bearer(_reviewer_token()))
+    r = await strict_client.post("/api/v1/pipe-classes/A1/approve", headers=_bearer(_reviewer_token()))
     assert r.status_code == 200
-    r = await client.post("/api/v1/pipe-classes/A1/publish", headers=_bearer(_approver_token()))
+    r = await strict_client.post("/api/v1/pipe-classes/A1/publish", headers=_bearer(_approver_token()))
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "PUBLISHED"
 
@@ -168,12 +162,12 @@ async def test_publish_updates_mirror_status(client, sample_pc_token, db):
 # ---------------------------------------------------------------------------
 
 
-async def test_invalid_transition_rejected(client, sample_pc_token):
-    await _create_via_api(client, sample_pc_token)
-    r = await client.post("/api/v1/pipe-classes/A1/submit", headers=_bearer(sample_pc_token))
+async def test_invalid_transition_rejected(strict_client, sample_pc_token):
+    await _create_via_api(strict_client, sample_pc_token)
+    r = await strict_client.post("/api/v1/pipe-classes/A1/submit", headers=_bearer(sample_pc_token))
     assert r.status_code == 200
     # PENDING 不允许 publish（仅 APPROVED→PUBLISHED）
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes/A1/publish", headers=_bearer(_approver_token())
     )
     assert r.status_code == 409
@@ -184,13 +178,13 @@ async def test_invalid_transition_rejected(client, sample_pc_token):
 # ---------------------------------------------------------------------------
 
 
-async def test_obsolete_from_published(client, sample_pc_token, db):
-    await _create_via_api(client, sample_pc_token)
-    await client.post("/api/v1/pipe-classes/A1/submit", headers=_bearer(sample_pc_token))
-    await client.post("/api/v1/pipe-classes/A1/approve", headers=_bearer(_reviewer_token()))
-    await client.post("/api/v1/pipe-classes/A1/publish", headers=_bearer(_approver_token()))
+async def test_obsolete_from_published(strict_client, sample_pc_token, db):
+    await _create_via_api(strict_client, sample_pc_token)
+    await strict_client.post("/api/v1/pipe-classes/A1/submit", headers=_bearer(sample_pc_token))
+    await strict_client.post("/api/v1/pipe-classes/A1/approve", headers=_bearer(_reviewer_token()))
+    await strict_client.post("/api/v1/pipe-classes/A1/publish", headers=_bearer(_approver_token()))
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-classes/A1/obsolete", headers=_bearer(_reviewer_token())
     )
     assert r.status_code == 200, r.text

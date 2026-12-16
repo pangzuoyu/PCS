@@ -18,12 +18,6 @@
   （包装层 ImportError 已被 chedl_wrapper 顶层 PcsError(503) 守住；
   若 dev 环境 CoolProp 不可用，跳过 calc happy 例）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -64,7 +58,7 @@ def _create_request_body(**overrides: Any) -> dict[str, Any]:
 
 
 async def test_humidity_ratio_endpoint_200(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST /psychro/humidity-ratio 合法 body → 200 + HumidityRatioResponse。
 
@@ -76,7 +70,7 @@ async def test_humidity_ratio_endpoint_200(
         "rh": 0.5,
         "p_pa": 101325.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/humidity-ratio",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -88,7 +82,7 @@ async def test_humidity_ratio_endpoint_200(
 
 
 async def test_humidity_ratio_endpoint_422_invalid_rh(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST RH=1.5 (out of range) → 422（chedl_wrapper ValueError）。"""
     body: dict[str, Any] = {
@@ -96,7 +90,7 @@ async def test_humidity_ratio_endpoint_422_invalid_rh(
         "rh": 1.5,  # 超出 [0, 1]
         "p_pa": 101325.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/humidity-ratio",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -104,14 +98,14 @@ async def test_humidity_ratio_endpoint_422_invalid_rh(
     assert r.status_code == 422, f"got {r.status_code}: {r.text}"
 
 
-async def test_humidity_ratio_endpoint_unauthenticated(client) -> None:
+async def test_humidity_ratio_endpoint_unauthenticated(strict_client) -> None:
     """POST 缺 auth → 401/403。"""
     body: dict[str, Any] = {
         "t_c": 25.0,
         "rh": 0.5,
         "p_pa": 101325.0,
     }
-    r = await client.post("/api/v1/psychro/humidity-ratio", json=body)
+    r = await strict_client.post("/api/v1/psychro/humidity-ratio", json=body)
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
 
 
@@ -120,7 +114,7 @@ async def test_humidity_ratio_endpoint_unauthenticated(client) -> None:
 # ============================================================================
 
 
-async def test_dew_point_endpoint_200(client, sample_user_token) -> None:
+async def test_dew_point_endpoint_200(strict_client, sample_user_token) -> None:
     """POST /psychro/dew-point 合法 body → 200 + DewPointResponse。
 
     T=25°C, RH=0.5, P=101325 → D ≈ 13.87°C（CoolProp 6.6.0 自洽生成）。
@@ -130,7 +124,7 @@ async def test_dew_point_endpoint_200(client, sample_user_token) -> None:
         "rh": 0.5,
         "p_pa": 101325.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/dew-point",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -142,7 +136,7 @@ async def test_dew_point_endpoint_200(client, sample_user_token) -> None:
 
 
 async def test_dew_point_endpoint_422_invalid_p(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST p_pa=-100 (非正) → 422。"""
     body: dict[str, Any] = {
@@ -150,7 +144,7 @@ async def test_dew_point_endpoint_422_invalid_p(
         "rh": 0.5,
         "p_pa": -100.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/dew-point",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -163,7 +157,7 @@ async def test_dew_point_endpoint_422_invalid_p(
 # ============================================================================
 
 
-async def test_wet_bulb_endpoint_200(client, sample_user_token) -> None:
+async def test_wet_bulb_endpoint_200(strict_client, sample_user_token) -> None:
     """POST /psychro/wet-bulb 合法 body → 200 + WetBulbResponse。
 
     T=25°C, RH=0.5, P=101325 → B ≈ 17.88°C（CoolProp 6.6.0）。
@@ -173,7 +167,7 @@ async def test_wet_bulb_endpoint_200(client, sample_user_token) -> None:
         "rh": 0.5,
         "p_pa": 101325.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/wet-bulb",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -185,7 +179,7 @@ async def test_wet_bulb_endpoint_200(client, sample_user_token) -> None:
 
 
 async def test_wet_bulb_endpoint_422_invalid_rh(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST rh=-0.1 (out of range) → 422。"""
     body: dict[str, Any] = {
@@ -193,7 +187,7 @@ async def test_wet_bulb_endpoint_422_invalid_rh(
         "rh": -0.1,
         "p_pa": 101325.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/wet-bulb",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -206,7 +200,7 @@ async def test_wet_bulb_endpoint_422_invalid_rh(
 # ============================================================================
 
 
-async def test_enthalpy_endpoint_200(client, sample_user_token) -> None:
+async def test_enthalpy_endpoint_200(strict_client, sample_user_token) -> None:
     """POST /psychro/enthalpy 合法 body → 200 + EnthalpyResponse。
 
     T=25°C, RH=0.5, P=101325 → H ≈ 50.423 kJ/kg dry air（CoolProp 6.6.0）。
@@ -216,7 +210,7 @@ async def test_enthalpy_endpoint_200(client, sample_user_token) -> None:
         "rh": 0.5,
         "p_pa": 101325.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/enthalpy",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -228,7 +222,7 @@ async def test_enthalpy_endpoint_200(client, sample_user_token) -> None:
 
 
 async def test_enthalpy_endpoint_422_invalid_p(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST p_pa=0 (≤0) → 422。"""
     body: dict[str, Any] = {
@@ -236,7 +230,7 @@ async def test_enthalpy_endpoint_422_invalid_p(
         "rh": 0.5,
         "p_pa": 0.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/enthalpy",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -250,7 +244,7 @@ async def test_enthalpy_endpoint_422_invalid_p(
 
 
 async def test_specific_volume_endpoint_200(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST /psychro/specific-volume 合法 body → 200 + SpecificVolumeResponse。
 
@@ -261,7 +255,7 @@ async def test_specific_volume_endpoint_200(
         "rh": 0.5,
         "p_pa": 101325.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/specific-volume",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -273,7 +267,7 @@ async def test_specific_volume_endpoint_200(
 
 
 async def test_specific_volume_endpoint_422_invalid_t(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST t_c=-300 (低于绝对零度) → 422（schema gt=-273.15 校验）。"""
     body: dict[str, Any] = {
@@ -281,7 +275,7 @@ async def test_specific_volume_endpoint_422_invalid_t(
         "rh": 0.5,
         "p_pa": 101325.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/specific-volume",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -294,7 +288,7 @@ async def test_specific_volume_endpoint_422_invalid_t(
 # ============================================================================
 
 
-async def test_cooling_coil_endpoint_200(client, sample_user_token) -> None:
+async def test_cooling_coil_endpoint_200(strict_client, sample_user_token) -> None:
     """POST /psychro/cooling-coil 合法 body → 200 + CoolingCoilResponse。
 
     T1=27°C, RH1=0.5 → T2=13°C, RH2=0.95, P=101325, q=10 m³/s：
@@ -308,7 +302,7 @@ async def test_cooling_coil_endpoint_200(client, sample_user_token) -> None:
         "p_pa": 101325.0,
         "q_air_m3_s": 10.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/cooling-coil",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -322,7 +316,7 @@ async def test_cooling_coil_endpoint_200(client, sample_user_token) -> None:
 
 
 async def test_cooling_coil_endpoint_422_negative_flow(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST q_air_m3_s=-1 (≤0) → 422。"""
     body: dict[str, Any] = {
@@ -333,7 +327,7 @@ async def test_cooling_coil_endpoint_422_negative_flow(
         "p_pa": 101325.0,
         "q_air_m3_s": -1.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/cooling-coil",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -347,12 +341,15 @@ async def test_cooling_coil_endpoint_422_negative_flow(
 
 
 async def test_create_psychro_result_endpoint_201(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """POST /psychro/results 合法 body → 201 + PsychroResultResponse
     （record_hash 已设 + coolprop_version 自动填）。"""
     body = _create_request_body()
-    r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/psychro/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -384,11 +381,11 @@ async def test_create_psychro_result_endpoint_201(
 
 
 async def test_create_psychro_result_endpoint_422_empty_tag(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST tag_number='' → 422（service 层 PsychroPersistInputError）。"""
     body = _create_request_body(tag_number="")
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -397,16 +394,16 @@ async def test_create_psychro_result_endpoint_422_empty_tag(
 
 
 async def test_create_psychro_result_endpoint_unauthenticated(
-    client,
+    strict_client,
 ) -> None:
     """POST /psychro/results 缺 auth → 401/403。"""
     body = _create_request_body()
-    r = await client.post("/api/v1/psychro/results", json=body)
+    r = await strict_client.post("/api/v1/psychro/results", json=body)
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
 
 
 async def test_list_psychro_results_endpoint_200(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """GET /psychro/results?project_id=X → 200 + PsychroResultListResponse。
 
@@ -414,18 +411,19 @@ async def test_list_psychro_results_endpoint_200(
     filter）。
     """
     project_id = uuid.uuid4()
+    await grant_actor_project("test-user", project_id)
     for i in range(2):
         body = _create_request_body(
             project_id=str(project_id), tag_number=f"PSY-LIST-{i}"
         )
-        create_r = await client.post(
+        create_r = await strict_client.post(
             "/api/v1/psychro/results",
             json=body,
             headers={"Authorization": f"Bearer {sample_user_token}"},
         )
         assert create_r.status_code == 201, create_r.text
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/psychro/results?project_id={project_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -440,11 +438,14 @@ async def test_list_psychro_results_endpoint_200(
 
 
 async def test_get_psychro_result_endpoint_200(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """GET /psychro/results/{id} 已存在 → 200 + PsychroResultResponse。"""
     body = _create_request_body(tag_number="PSY-GET-001")
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/psychro/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -452,7 +453,7 @@ async def test_get_psychro_result_endpoint_200(
     assert create_r.status_code == 201, create_r.text
     rid = create_r.json()["id"]
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/psychro/results/{rid}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -463,10 +464,10 @@ async def test_get_psychro_result_endpoint_200(
 
 
 async def test_get_psychro_result_endpoint_404(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """GET /psychro/results/{不存在 UUID} → 404。"""
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/psychro/results/{uuid.uuid4()}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -474,11 +475,14 @@ async def test_get_psychro_result_endpoint_404(
 
 
 async def test_update_psychro_result_endpoint_200(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """PATCH /psychro/results/{id} DRAFT 状态 → 200 + 字段更新。"""
     body = _create_request_body(tag_number="PSY-PATCH-001", enthalpy_kj_kg=20.0)
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/psychro/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -493,7 +497,7 @@ async def test_update_psychro_result_endpoint_200(
         "enthalpy_kj_kg": 35.5,
         "expected_hash": create_r.json()["record_hash"],
     }
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/psychro/results/{rid}",
         json=patch_body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -505,7 +509,7 @@ async def test_update_psychro_result_endpoint_200(
 
 
 async def test_delete_psychro_result_endpoint_204(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """DELETE /psychro/results/{id} → 204；后续 GET list 应被 OBSOLETE
     filter 过滤。"""
@@ -513,7 +517,10 @@ async def test_delete_psychro_result_endpoint_204(
     body = _create_request_body(
         project_id=str(project_id), tag_number="PSY-DEL-001"
     )
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/psychro/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -521,14 +528,14 @@ async def test_delete_psychro_result_endpoint_204(
     assert create_r.status_code == 201, create_r.text
     rid = create_r.json()["id"]
 
-    r = await client.delete(
+    r = await strict_client.delete(
         f"/api/v1/psychro/results/{rid}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
     assert r.status_code == 204, f"got {r.status_code}: {r.text}"
 
     # list 应不命中（OBSOLETE 被默认 filter 过滤）
-    list_r = await client.get(
+    list_r = await strict_client.get(
         f"/api/v1/psychro/results?project_id={project_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -543,7 +550,7 @@ async def test_delete_psychro_result_endpoint_204(
 
 
 async def test_saturation_water_content_endpoint_200(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST /psychro/saturation-water-content/calculate → 200 +
     SaturationWaterContentResponse（25°C × 101.325 kPa 标准大气压）。
@@ -556,7 +563,7 @@ async def test_saturation_water_content_endpoint_200(
         "pressure_kpa": 101.325,
         "units": "METRIC",
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/saturation-water-content/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -582,7 +589,7 @@ async def test_saturation_water_content_endpoint_200(
 
 
 async def test_saturation_water_content_endpoint_out_of_range(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST /psychro/saturation-water-content/calculate × 越界 T → 200 + NaN。
 
@@ -592,7 +599,7 @@ async def test_saturation_water_content_endpoint_out_of_range(
         "temperature_c": 105.0,
         "pressure_kpa": 101.325,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/saturation-water-content/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -608,7 +615,7 @@ async def test_saturation_water_content_endpoint_out_of_range(
 
 
 async def test_saturation_water_content_endpoint_with_acidic_gas(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST /psychro/saturation-water-content/calculate × 酸性气校正。
 
@@ -620,7 +627,7 @@ async def test_saturation_water_content_endpoint_with_acidic_gas(
         "pressure_kpa": 101.325,
         "acidic_gas_composition": {"CO2": 0.30, "H2S": 0.20},
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/saturation-water-content/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -632,7 +639,7 @@ async def test_saturation_water_content_endpoint_with_acidic_gas(
 
 
 async def test_saturation_water_content_endpoint_422_invalid(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST /psychro/saturation-water-content/calculate × 422（schema 校验）。
 
@@ -642,7 +649,7 @@ async def test_saturation_water_content_endpoint_422_invalid(
         "temperature_c": -300.0,  # 低于绝对零度
         "pressure_kpa": 101.325,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/saturation-water-content/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -651,7 +658,7 @@ async def test_saturation_water_content_endpoint_422_invalid(
 
 
 async def test_create_psychro_result_with_saturation_w_calc(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """POST /psychro/results × SATURATION_W_CALC calc_type + 4 新业务列。
 
@@ -669,6 +676,9 @@ async def test_create_psychro_result_with_saturation_w_calc(
         saturation_w_lb_per_mmscf=1627.51,
         saturation_T_c=25.0,
     )
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
     # 移除 _create_request_body 已塞的既有 7 列（验证 SATURATION_W_CALC 不混用）
     for k in (
         "humidity_ratio_kg_kg",
@@ -682,7 +692,7 @@ async def test_create_psychro_result_with_saturation_w_calc(
         body.pop(k, None)
     body["input_json"] = {"temperature_c": 25.0, "pressure_kpa": 101.325}
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/psychro/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},

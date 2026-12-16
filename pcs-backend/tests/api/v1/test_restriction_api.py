@@ -16,12 +16,6 @@ DB 测试 fixture 最简 pattern（参考 .wolf/cerebrum.md Do-Not-Repeat）：
 - 源流直接 ORM 构造（最简必填字段；restriction_persist 仅校验 project_id 一致）
 - POST API 创建（service 层补必填）→ DB UPDATE 状态字段
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import json as _json
@@ -103,10 +97,18 @@ def _orifice_body(
 
 @pytest.mark.asyncio
 async def test_restriction_calculate_post_success(
-    client, source_stream, project_id, workspace_id, sample_user_token
+    grant_actor_project, strict_client, source_stream, project_id, workspace_id, sample_user_token
 ):
     """POST /restriction/calculate happy path：201 + orifice_id + outlet + hash."""
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", source_stream.project_id)
+    r = await strict_client.post(
         "/api/v1/restriction/calculate",
         json=_orifice_body(project_id, workspace_id, source_stream.stream_id),
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -137,7 +139,7 @@ async def test_restriction_calculate_post_success(
 
 
 @pytest.mark.asyncio
-async def test_restriction_calculate_openapi_contract(client):
+async def test_restriction_calculate_openapi_contract(strict_client):
     """OpenAPI /openapi.json 含 /restriction/calculate 路径 + RestrictionCalculateRequest 关键字段。
 
     契约：
@@ -145,7 +147,7 @@ async def test_restriction_calculate_openapi_contract(client):
     - Request body schema 含关键必填字段（5 context + 2 device/phase + 6 工况 + 1 source）
     - Response 201 schema 含 restriction_result_id / outlet_stream_id / record_hash
     """
-    r = await client.get("/openapi.json")
+    r = await strict_client.get("/openapi.json")
     assert r.status_code == 200, r.text
     spec = r.json()
 
@@ -194,13 +196,13 @@ async def test_restriction_calculate_openapi_contract(client):
 
 @pytest.mark.asyncio
 async def test_restriction_calculate_invalid_input_missing_source_stream(
-    client, project_id, workspace_id, sample_user_token
+    strict_client, project_id, workspace_id, sample_user_token
 ):
     """缺 source_stream_id → 422 Pydantic ValidationError（extra='forbid' + 必填拦截）。"""
     body = _orifice_body(project_id, workspace_id, source_stream_id=uuid.uuid4())
     del body["source_stream_id"]
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/restriction/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -223,13 +225,13 @@ async def test_restriction_calculate_invalid_input_missing_source_stream(
 
 @pytest.mark.asyncio
 async def test_restriction_calculate_invalid_input_unknown_field(
-    client, source_stream, project_id, workspace_id, sample_user_token
+    strict_client, source_stream, project_id, workspace_id, sample_user_token
 ):
     """未知字段 → 422（extra='forbid' 严格模式；不静默吞字段）。"""
     body = _orifice_body(project_id, workspace_id, source_stream.stream_id)
     body["unknown_field_xyz"] = "should be rejected"
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/restriction/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -252,7 +254,7 @@ async def test_restriction_calculate_invalid_input_unknown_field(
 
 @pytest.mark.asyncio
 async def test_restriction_calculate_isoentropic_outlet_change_type(
-    client, db, source_stream, project_id, workspace_id, sample_user_token
+    grant_actor_project, strict_client, db, source_stream, project_id, workspace_id, sample_user_token
 ):
     """response + DB outlet properties change_type=ISOENTHALPIC。
 
@@ -260,7 +262,15 @@ async def test_restriction_calculate_isoentropic_outlet_change_type(
     控制阀是摩擦压降设备（CV FRICTION_PRESSURE_DROP）。本测试验证 RESTRICTION
     走 ISOENTHALPIC 路径，确保 P6-1 ADR-0022 区分正确落地。
     """
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", source_stream.project_id)
+    r = await strict_client.post(
         "/api/v1/restriction/calculate",
         json=_orifice_body(project_id, workspace_id, source_stream.stream_id),
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -298,7 +308,7 @@ async def test_restriction_calculate_isoentropic_outlet_change_type(
 
 @pytest.mark.asyncio
 async def test_restriction_calculate_flash_path_hem(
-    client, source_stream, project_id, workspace_id, sample_user_token
+    grant_actor_project, strict_client, source_stream, project_id, workspace_id, sample_user_token
 ):
     """P6-2 S-01 闪蒸路径：response.flashing=True + P_sat_pa 合理 + model_used=HEM。
 
@@ -310,6 +320,14 @@ async def test_restriction_calculate_flash_path_hem(
     4. response.model_used = "HEM"（API STD 520 Annex C 切换）
     5. response 含新增字段（openapi 契约）
     """
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", source_stream.project_id)
     body = _orifice_body(project_id, workspace_id, source_stream.stream_id)
     body.update({
         "P1_pa": 2_000_000.0,
@@ -320,7 +338,7 @@ async def test_restriction_calculate_flash_path_hem(
         "rho_v_kg_m3": 7.8,
     })
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/restriction/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -340,12 +358,20 @@ async def test_restriction_calculate_flash_path_hem(
 
 @pytest.mark.asyncio
 async def test_restriction_calculate_non_flash_default_iso_5167(
-    client, source_stream, project_id, workspace_id, sample_user_token
+    grant_actor_project, strict_client, source_stream, project_id, workspace_id, sample_user_token
 ):
     """P6-2 S-01 非闪蒸路径：response.model_used=ISO_5167（缺省 fluid/T 即水 25°C）。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", source_stream.project_id)
     body = _orifice_body(project_id, workspace_id, source_stream.stream_id)
     # 缺省 fluid=WATER, upstream_T_K=298.15；P_outlet=190 kPa >> P_sat(水 25°C)=3.17 kPa
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/restriction/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -379,14 +405,14 @@ def _drain_size_body(**overrides: Any) -> dict[str, Any]:
 
 
 @pytest.mark.asyncio
-async def test_drain_orifice_size_post_success(client, sample_user_token):
+async def test_drain_orifice_size_post_success(strict_client, sample_user_token):
     """POST /restriction/drain-orifice/size 黄金 fixture → 200 + d ≈ 12.762 mm。
 
     ACL：DESIGNER 默认（sample_user_token 默认 DESIGNER 角色）。
     XLS PR-023 E42 报 d=15.204 mm vs PCS 收敛 d=12.762 mm（19% gap；fixture._doc_xls_vs_pcs_gap
     文档化 Ruling 7 family mismatch + XLS safety margin convention）。本测试断言 PCS 收敛值。
     """
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/restriction/drain-orifice/size",
         json=_drain_size_body(),
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -406,13 +432,13 @@ async def test_drain_orifice_size_post_success(client, sample_user_token):
 
 
 @pytest.mark.asyncio
-async def test_drain_orifice_size_post_no_auth_rejected(client):
+async def test_drain_orifice_size_post_no_auth_rejected(strict_client):
     """缺 auth → 401/403（current_actor 拦截；ACL DESIGNER / PROCESS_CONTROLLER）。
 
     current_actor 依赖先校验 bearer token（缺 → 401 MISSING_BEARER）；
     即使有 token，require_roles 仍可能抛 403。两条路径都属 ACL 拒绝。
     """
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/restriction/drain-orifice/size",
         json=_drain_size_body(),
     )
@@ -420,14 +446,14 @@ async def test_drain_orifice_size_post_no_auth_rejected(client):
 
 
 @pytest.mark.asyncio
-async def test_drain_orifice_size_post_non_choked_422(client, sample_user_token):
+async def test_drain_orifice_size_post_non_choked_422(strict_client, sample_user_token):
     """非阻塞流（P2/P1 > r_c）→ 422 DRAIN_ORIFICE_INPUT_ERROR（sizing 仅适用临界流）。
 
     service 层 DrainOrificeInputError 由 install_exception_handlers 兜底转 422 envelope。
     """
     # P2 = 0.95 * P1 → p_ratio=0.95 > r_c(1.18)≈0.568 → 非阻塞
     body = _drain_size_body(outlet_pressure_kpa=0.95 * 6300.0)
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/restriction/drain-orifice/size",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -440,7 +466,7 @@ async def test_drain_orifice_size_post_non_choked_422(client, sample_user_token)
 
 @pytest.mark.asyncio
 async def test_drain_orifice_size_post_cd_out_of_range_422(
-    client, sample_user_token
+    strict_client, sample_user_token
 ):
     """Cd 越界（Cd > 1.0）→ 422 Pydantic ValidationError（OPEN-P6-6A-7 Ruling 12 invariant）。
 
@@ -452,7 +478,7 @@ async def test_drain_orifice_size_post_cd_out_of_range_422(
     """
     body = _drain_size_body(discharge_coefficient=1.5)  # 超出 Pydantic le=1.0
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/restriction/drain-orifice/size",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -478,7 +504,7 @@ async def test_drain_orifice_size_post_cd_out_of_range_422(
 
 
 @pytest.mark.asyncio
-async def test_drain_orifice_size_openapi_contract(client):
+async def test_drain_orifice_size_openapi_contract(strict_client):
     """OpenAPI /openapi.json 含 /restriction/drain-orifice/size + DrainOrificeSize{Req,Resp}schema。
 
     契约：
@@ -486,7 +512,7 @@ async def test_drain_orifice_size_openapi_contract(client):
     - Request schema 含关键必填字段（8 工况 + 3 收敛控制）
     - Response schema 含关键计算字段（orifice_diameter_m, beta_ratio, converged, iterations）
     """
-    r = await client.get("/openapi.json")
+    r = await strict_client.get("/openapi.json")
     assert r.status_code == 200, r.text
     spec = r.json()
 

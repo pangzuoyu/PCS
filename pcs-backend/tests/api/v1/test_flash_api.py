@@ -12,12 +12,6 @@
 
 record_hash 契约（ADR-0031）：16 hex，6 位有效数字规范化（lineage 共享）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import re
@@ -125,10 +119,18 @@ def _calc_pt_body(stream_id: uuid.UUID, **kw) -> dict[str, Any]:
 
 @pytest.mark.asyncio
 async def test_calculate_pt_flash_happy_path(
-    client, seeded_stream, designer_headers
+    grant_actor_project, strict_client, seeded_stream, designer_headers
 ):
     """PT_FLASH 计算：返回 calc_id + record_hash 16 hex + lineage 记录 + outlet DRAFT 流。"""
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
@@ -152,10 +154,18 @@ async def test_calculate_pt_flash_happy_path(
 
 @pytest.mark.asyncio
 async def test_calculate_pt_flash_lineage_in_db(
-    client, db: AsyncSession, seeded_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
 ):
     """lineage 记录真实落库（DataLineage.source_ref_id = stream_id）。"""
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
@@ -186,14 +196,22 @@ async def test_calculate_pt_flash_lineage_in_db(
 
 @pytest.mark.asyncio
 async def test_calculate_saturation_no_outlet_stream(
-    client, seeded_stream, designer_headers
+    grant_actor_project, strict_client, seeded_stream, designer_headers
 ):
     """SATURATION 是纯组分计算，无 outlet 流（无源流组成）；返 T_sat + h_fg。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
     body = _calc_pt_body(seeded_stream.stream_id, calc_type="SATURATION")
     body["fluid"] = "PROPANE"
     body["T_K"] = 300.0  # 给 T → 求 P_sat
     body.pop("P_Pa")  # SATURATION 与 P_Pa 互斥
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json=body,
         headers=designer_headers,
@@ -216,10 +234,18 @@ async def test_calculate_saturation_no_outlet_stream(
 
 @pytest.mark.asyncio
 async def test_calculate_bubble_T_matches_step2(
-    client, seeded_stream, designer_headers
+    grant_actor_project, strict_client, seeded_stream, designer_headers
 ):
     """bubble 端点：mode=P 给 P=1MPa → T_bubble ≈ step2 golden（≤ 1e-2 K）。"""
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+    r = await strict_client.post(
         "/api/v1/flash/bubble",
         json={
             "stream_id": str(seeded_stream.stream_id),
@@ -244,10 +270,18 @@ async def test_calculate_bubble_T_matches_step2(
 
 @pytest.mark.asyncio
 async def test_calculate_dew_T_matches_step2(
-    client, seeded_stream, designer_headers
+    grant_actor_project, strict_client, seeded_stream, designer_headers
 ):
     """dew 端点：mode=P 给 P=1MPa → T_dew ≈ step2 golden（≤ 1e-2 K）。"""
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+    r = await strict_client.post(
         "/api/v1/flash/dew",
         json={
             "stream_id": str(seeded_stream.stream_id),
@@ -270,9 +304,16 @@ async def test_calculate_dew_T_matches_step2(
 
 @pytest.mark.asyncio
 async def test_calculate_using_draft_outlet_stream_403(
-    client, db: AsyncSession, seeded_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
 ):
     """outlet stream 创建时是 DRAFT；用它做下游 calc 输入 → 403 STREAM_NOT_CHECKED。"""
+
+    # ⚠️ `strict_client` 不补项目授权 ⇒ 计算端点带项目守卫 ⇒ 必须显式授权
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+
+
+
+
     # 1. 先创建一个 outlet stream（DRAFT）
     outlet = await create_outlet_stream(
         db,
@@ -286,7 +327,7 @@ async def test_calculate_using_draft_outlet_stream_403(
     assert outlet.sign_status == StreamSignStatus.DRAFT
 
     # 2. 用 DRAFT outlet 做下游 PT_FLASH 计算 → 403 STREAM_NOT_CHECKED
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(outlet.stream_id),
         headers=designer_headers,
@@ -302,10 +343,18 @@ async def test_calculate_using_draft_outlet_stream_403(
 
 @pytest.mark.asyncio
 async def test_calculate_unreliable_stream_422(
-    client, db: AsyncSession, make_project, monkeypatch, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, make_project, monkeypatch, designer_headers
 ):
     """is_unreliable=True 流触发 UnreliableStreamGuard → 422 STREAM_UNRELIABLE_BLOCKED。"""
     proj = await make_project()
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     sp, _ = await StreamService.create(
         db,
         StreamCreate(
@@ -328,7 +377,7 @@ async def test_calculate_unreliable_stream_422(
     await db.commit()
     await db.refresh(sp)
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(sp.stream_id),
         headers=designer_headers,
@@ -343,9 +392,9 @@ async def test_calculate_unreliable_stream_422(
 
 
 @pytest.mark.asyncio
-async def test_calculate_stream_not_found_404(client, designer_headers):
+async def test_calculate_stream_not_found_404(strict_client, designer_headers):
     """stream_id 不在库 → 404 SIM_STREAM_NOT_FOUND。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(uuid.uuid4()),
         headers=designer_headers,
@@ -362,9 +411,17 @@ async def test_calculate_stream_not_found_404(client, designer_headers):
 
 @pytest.mark.asyncio
 async def test_calculate_writes_vapor_fraction_to_stream(
-    client, db: AsyncSession, seeded_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
 ):
     """PT_FLASH 后源流 stream_properties_json 写入 vapor_fraction（estimated=true）。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
     # 1. 初始确认无 vapor_fraction
     await db.refresh(seeded_stream)
     assert not seeded_stream.stream_properties_json or (
@@ -372,7 +429,7 @@ async def test_calculate_writes_vapor_fraction_to_stream(
     )
 
     # 2. 跑 PT_FLASH（335K, 1MPa → vfrac ≈ 0.32）
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
@@ -393,9 +450,17 @@ async def test_calculate_writes_vapor_fraction_to_stream(
 
 @pytest.mark.asyncio
 async def test_calculate_existing_vapor_fraction_logs_conflict(
-    client, db: AsyncSession, seeded_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
 ):
     """已有 user-set vapor_fraction 时不静默覆盖：写 conflict_resolutions_json。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
     # 1. 预先设置 user vapor_fraction = 0.5
     seeded_stream.stream_properties_json = {
         "vapor_fraction": 0.5,
@@ -406,7 +471,7 @@ async def test_calculate_existing_vapor_fraction_logs_conflict(
     await db.refresh(seeded_stream)
 
     # 2. 跑 PT_FLASH
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
@@ -493,11 +558,19 @@ async def test_outlet_stream_helper_project_mismatch_raises(
 
 @pytest.mark.asyncio
 async def test_writeback_pt_flash_writes_enthalpy(
-    client, db: AsyncSession, seeded_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
 ):
     """PT_FLASH 反向写入：vapor_fraction（2-phase 时）+ enthalpy（J/mol）+ 标记。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
     # 跑 PT_FLASH（335K, 1MPa → 2-phase）
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
@@ -524,14 +597,22 @@ async def test_writeback_pt_flash_writes_enthalpy(
 
 @pytest.mark.asyncio
 async def test_writeback_ph_flash_writes_enthalpy(
-    client, db: AsyncSession, seeded_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
 ):
     """PH_FLASH 反向写入：enthalpy（来自 H_target，FLASH_CALCULATED 标记）。
 
     准备：先用 PT_FLASH 找出 2-phase 区间内的 H 值，再 PH_FLASH 跑回去。
     """
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
     # 1. 先 PT_FLASH 拿一个有效 vfrac + H（在 2-phase 区）
-    r_pt = await client.post(
+    r_pt = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
@@ -546,7 +627,7 @@ async def test_writeback_ph_flash_writes_enthalpy(
     h_target = float(spj_before["enthalpy"])
 
     # 3. PH_FLASH（用刚算出的 H 作为 target）
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json={
             "calc_type": "PH_FLASH",
@@ -570,11 +651,19 @@ async def test_writeback_ph_flash_writes_enthalpy(
 
 @pytest.mark.asyncio
 async def test_writeback_ps_flash_writes_entropy(
-    client, db: AsyncSession, seeded_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
 ):
     """PS_FLASH 反向写入：entropy（J/mol/K，FLASH_CALCULATED 标记）。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
     # 1. 先 PT_FLASH 拿 entropy 基准（2-phase 区）
-    r_pt = await client.post(
+    r_pt = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,
@@ -586,7 +675,7 @@ async def test_writeback_ps_flash_writes_entropy(
     s_target = float(seeded_stream.stream_properties_json["entropy"])
 
     # 3. PS_FLASH（用算出的 S 作为 target）
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json={
             "calc_type": "PS_FLASH",
@@ -610,13 +699,21 @@ async def test_writeback_ps_flash_writes_entropy(
 
 @pytest.mark.asyncio
 async def test_writeback_user_value_wins_with_conflict(
-    client, db: AsyncSession, seeded_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
 ):
     """用户已设 enthalpy → calc 值入 conflict_resolutions_json；effective 不变（user-wins）。
 
     不静默覆盖：流 stream_properties_json.enthalpy = user 值；冲突记录入
     conflict_resolutions_json.enthalpy = {user_value, calc_value, source, resolver=user-wins}。
     """
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
     # 1. 预设 user_enthalpy = 1000（模拟用户手工设置）
     seeded_stream.stream_properties_json = {
         "enthalpy": 1000.0,
@@ -627,7 +724,7 @@ async def test_writeback_user_value_wins_with_conflict(
     await db.refresh(seeded_stream)
 
     # 2. 跑 PH_FLASH（H_target=35000 在物理范围 [3e4, 4.2e4] 内）
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json={
             "calc_type": "PH_FLASH",
@@ -657,7 +754,7 @@ async def test_writeback_user_value_wins_with_conflict(
 
 @pytest.mark.asyncio
 async def test_writeback_single_phase_no_vapor_fraction(
-    client, db: AsyncSession, seeded_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
 ):
     """单相不污染：vfrac=0 或 v=1 的 PT_FLASH 不写 vapor_fraction 到 stream_properties_json。
 
@@ -665,8 +762,16 @@ async def test_writeback_single_phase_no_vapor_fraction(
     - v=0（液相）：T=250K, P=10MPa（远低于 bubble 温度，高于 dew 压力）
     - v=1（汽相）：T=600K, P=10kPa（远高于 dew 温度，低于 bubble 压力）
     """
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
     # v=1 路径：高温低压
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(seeded_stream.stream_id, T_K=600.0, P_Pa=1.0e4),
         headers=designer_headers,
@@ -710,7 +815,7 @@ async def test_writeback_single_phase_no_vapor_fraction(
     await db.commit()
     await db.refresh(sp2)
 
-    r2 = await client.post(
+    r2 = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(sp2.stream_id, T_K=250.0, P_Pa=1.0e7),
         headers=designer_headers,
@@ -729,11 +834,19 @@ async def test_writeback_single_phase_no_vapor_fraction(
 
 @pytest.mark.asyncio
 async def test_writeback_estimated_marker_present(
-    client, db: AsyncSession, seeded_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
 ):
     """所有 calc 写入字段（vfrac/H/S）的 _source=FLASH_CALCULATED + estimated=true 必须存在。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
     # 跑 PT_FLASH（vfrac + enthalpy）
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(seeded_stream.stream_id),
         headers=designer_headers,

@@ -13,12 +13,6 @@ UNIQUE 约束 (app/models/util.py):
     utility_heat_exchange   (project_id, equipment_tag)
     utility_fuel_gas        (project_id, equipment_tag, operating_phase)
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -65,19 +59,20 @@ async def project(db_session: AsyncSession):
 
 @pytest.mark.asyncio
 async def test_power_items_duplicate_returns_409(
-    client, db_session, project, designer_headers
+    strict_client, db_session, project, designer_headers, grant_actor_project
 ):
     pid, ws = project
+    await grant_actor_project("test-user", pid)
     payload = {
         "project_id": str(pid), "workspace_id": str(ws),
         "equipment_tag": "P-DUP", "motor_power_kw": 100.0,
         "operating_hours_per_year": 8000.0, "load_factor": 1.0,
     }
-    r1 = await client.post(
+    r1 = await strict_client.post(
         "/api/v1/util/power-items", json=payload, headers=designer_headers
     )
     assert r1.status_code == 201, r1.text
-    r2 = await client.post(
+    r2 = await strict_client.post(
         "/api/v1/util/power-items", json=payload, headers=designer_headers
     )
     assert r2.status_code == 409, r2.text
@@ -90,9 +85,10 @@ async def test_power_items_duplicate_returns_409(
 
 @pytest.mark.asyncio
 async def test_heat_exchange_duplicate_returns_409(
-    client, db_session, project, designer_headers
+    strict_client, db_session, project, designer_headers, grant_actor_project
 ):
     pid, ws = project
+    await grant_actor_project("test-user", pid)
     payload = {
         "project_id": str(pid), "workspace_id": str(ws),
         "equipment_tag": "HX-DUP", "temperature_class": "MP",
@@ -101,11 +97,11 @@ async def test_heat_exchange_duplicate_returns_409(
         "return_condensate_pct": 80.0, "steam_consumption_t_h": 5.0,
         "operating_hours_per_year": 8000.0,
     }
-    r1 = await client.post(
+    r1 = await strict_client.post(
         "/api/v1/util/heat-exchange-items", json=payload, headers=designer_headers
     )
     assert r1.status_code == 201, r1.text
-    r2 = await client.post(
+    r2 = await strict_client.post(
         "/api/v1/util/heat-exchange-items", json=payload, headers=designer_headers
     )
     assert r2.status_code == 409, r2.text
@@ -119,20 +115,21 @@ async def test_heat_exchange_duplicate_returns_409(
 
 @pytest.mark.asyncio
 async def test_fuel_gas_duplicate_same_phase_returns_409(
-    client, db_session, project, designer_headers
+    strict_client, db_session, project, designer_headers, grant_actor_project
 ):
     pid, ws = project
+    await grant_actor_project("test-user", pid)
     payload = {
         "project_id": str(pid), "workspace_id": str(ws),
         "equipment_tag": "F-DUP", "calorific_value_kcal_nm3": 8500.0,
         "consumption_nm3_h": 100.0, "operating_phase": "STEADY",
         "operating_hours_per_year": 8000.0,
     }
-    r1 = await client.post(
+    r1 = await strict_client.post(
         "/api/v1/util/fuel-gas-items", json=payload, headers=designer_headers
     )
     assert r1.status_code == 201, r1.text
-    r2 = await client.post(
+    r2 = await strict_client.post(
         "/api/v1/util/fuel-gas-items", json=payload, headers=designer_headers
     )
     assert r2.status_code == 409, r2.text
@@ -140,17 +137,18 @@ async def test_fuel_gas_duplicate_same_phase_returns_409(
 
 @pytest.mark.asyncio
 async def test_fuel_gas_different_phase_ok(
-    client, db_session, project, designer_headers
+    strict_client, db_session, project, designer_headers, grant_actor_project
 ):
     """UNIQUE 键含 operating_phase → 同 tag 不同工况应都成功."""
     pid, ws = project
+    await grant_actor_project("test-user", pid)
     base = {
         "project_id": str(pid), "workspace_id": str(ws),
         "equipment_tag": "F-MULTI", "calorific_value_kcal_nm3": 8500.0,
         "consumption_nm3_h": 100.0, "operating_hours_per_year": 8000.0,
     }
     for phase in ("STEADY", "MAX"):
-        r = await client.post(
+        r = await strict_client.post(
             "/api/v1/util/fuel-gas-items",
             json={**base, "operating_phase": phase},
             headers=designer_headers,

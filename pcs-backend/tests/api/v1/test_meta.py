@@ -3,12 +3,6 @@
 V1：4 端点 × 1 happy + 1 anonymous denied = 8 例。
 V1.1：扩展 enum/state-machine 字段/errors 全集/permissions 全集/CSV。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 
@@ -20,8 +14,8 @@ def _auth(tok: str) -> dict:
 
 
 # V1 — 9 态全集
-async def test_get_enums_returns_required_groups(client, sample_user_token):
-    r = await client.get("/api/v1/meta/enums", headers=_auth(sample_user_token))
+async def test_get_enums_returns_required_groups(strict_client, sample_user_token):
+    r = await strict_client.get("/api/v1/meta/enums", headers=_auth(sample_user_token))
     assert r.status_code == 200, r.text
     data = r.json()
     required = {
@@ -52,8 +46,8 @@ async def test_get_enums_returns_required_groups(client, sample_user_token):
         assert data[key], f"{key} is empty"
 
 
-async def test_record_sign_status_9_with_meta(client, sample_user_token):
-    r = await client.get("/api/v1/meta/enums", headers=_auth(sample_user_token))
+async def test_record_sign_status_9_with_meta(strict_client, sample_user_token):
+    r = await strict_client.get("/api/v1/meta/enums", headers=_auth(sample_user_token))
     data = r.json()
     values = [item["value"] for item in data["RecordSignStatus"]]
     assert values == [
@@ -66,8 +60,8 @@ async def test_record_sign_status_9_with_meta(client, sample_user_token):
     assert draft["order"] == 1
 
 
-async def test_get_state_machine_with_full_fields(client, sample_user_token):
-    r = await client.get("/api/v1/meta/state-machine", headers=_auth(sample_user_token))
+async def test_get_state_machine_with_full_fields(strict_client, sample_user_token):
+    r = await strict_client.get("/api/v1/meta/state-machine", headers=_auth(sample_user_token))
     assert r.status_code == 200, r.text
     data = r.json()
     assert "transitions" in data and "allowed" in data
@@ -87,9 +81,9 @@ async def test_get_state_machine_with_full_fields(client, sample_user_token):
         assert isinstance(t["side_effects"], list)
 
 
-async def test_state_machine_uses_real_state_transition_names(client, sample_user_token):
+async def test_state_machine_uses_real_state_transition_names(strict_client, sample_user_token):
     """事件命名必须用真实 StateTransition enum 值（不是简化版）。"""
-    r = await client.get("/api/v1/meta/state-machine", headers=_auth(sample_user_token))
+    r = await strict_client.get("/api/v1/meta/state-machine", headers=_auth(sample_user_token))
     actions = {t["action"] for t in r.json()["transitions"]}
     # Sprint 2 真实事件
     for expected in (
@@ -100,8 +94,8 @@ async def test_state_machine_uses_real_state_transition_names(client, sample_use
         assert expected in actions, f"缺事件 {expected}"
 
 
-async def test_get_error_codes_full_set(client, sample_user_token):
-    r = await client.get("/api/v1/meta/error-codes", headers=_auth(sample_user_token))
+async def test_get_error_codes_full_set(strict_client, sample_user_token):
+    r = await strict_client.get("/api/v1/meta/error-codes", headers=_auth(sample_user_token))
     assert r.status_code == 200, r.text
     data = r.json()
     codes = {e["code"] for e in data}
@@ -120,8 +114,8 @@ async def test_get_error_codes_full_set(client, sample_user_token):
         assert {"code", "http", "message", "ui_behavior"} <= e.keys()
 
 
-async def test_get_permissions_7_roles_full(client, sample_user_token):
-    r = await client.get("/api/v1/meta/permissions", headers=_auth(sample_user_token))
+async def test_get_permissions_7_roles_full(strict_client, sample_user_token):
+    r = await strict_client.get("/api/v1/meta/permissions", headers=_auth(sample_user_token))
     assert r.status_code == 200, r.text
     data = r.json()
     roles = {p["role"] for p in data}
@@ -139,8 +133,8 @@ async def test_get_permissions_7_roles_full(client, sample_user_token):
         assert {"role", "resource", "action", "permission_code", "frontend_behavior"} <= p.keys()
 
 
-async def test_get_permissions_csv(client, sample_user_token):
-    r = await client.get("/api/v1/meta/permissions.csv", headers=_auth(sample_user_token))
+async def test_get_permissions_csv(strict_client, sample_user_token):
+    r = await strict_client.get("/api/v1/meta/permissions.csv", headers=_auth(sample_user_token))
     assert r.status_code == 200, r.text
     assert r.headers["content-type"].startswith("text/csv")
     body = r.text
@@ -154,36 +148,36 @@ async def test_get_permissions_csv(client, sample_user_token):
 # ---------- anonymous denied ----------
 
 
-async def test_enums_anonymous_denied(client):
-    r = await client.get("/api/v1/meta/enums")
+async def test_enums_anonymous_denied(strict_client):
+    r = await strict_client.get("/api/v1/meta/enums")
     assert r.status_code == 401
 
 
-async def test_permissions_anonymous_denied(client):
-    r = await client.get("/api/v1/meta/permissions")
+async def test_permissions_anonymous_denied(strict_client):
+    r = await strict_client.get("/api/v1/meta/permissions")
     assert r.status_code == 401
 
 
-async def test_error_codes_anonymous_denied(client):
-    r = await client.get("/api/v1/meta/error-codes")
+async def test_error_codes_anonymous_denied(strict_client):
+    r = await strict_client.get("/api/v1/meta/error-codes")
     assert r.status_code == 401
 
 
-async def test_state_machine_anonymous_denied(client):
-    r = await client.get("/api/v1/meta/state-machine")
+async def test_state_machine_anonymous_denied(strict_client):
+    r = await strict_client.get("/api/v1/meta/state-machine")
     assert r.status_code == 401
 
 
-async def test_permissions_csv_anonymous_denied(client):
-    r = await client.get("/api/v1/meta/permissions.csv")
+async def test_permissions_csv_anonymous_denied(strict_client):
+    r = await strict_client.get("/api/v1/meta/permissions.csv")
     assert r.status_code == 401
 
 
 # ---------- ui-schema（P45-2-0 / Task 18.5）----------
 
 
-async def test_ui_schema_stream(client, sample_user_token):
-    r = await client.get("/api/v1/meta/ui-schema/stream", headers=_auth(sample_user_token))
+async def test_ui_schema_stream(strict_client, sample_user_token):
+    r = await strict_client.get("/api/v1/meta/ui-schema/stream", headers=_auth(sample_user_token))
     assert r.status_code == 200, r.text
     data = r.json()
     assert data["schema_version"] == "1.0.0"
@@ -211,8 +205,8 @@ async def test_ui_schema_stream(client, sample_user_token):
     assert orders == sorted(orders), f"order 未升序：{orders}"
 
 
-async def test_ui_schema_workspace(client, sample_user_token):
-    r = await client.get("/api/v1/meta/ui-schema/workspace", headers=_auth(sample_user_token))
+async def test_ui_schema_workspace(strict_client, sample_user_token):
+    r = await strict_client.get("/api/v1/meta/ui-schema/workspace", headers=_auth(sample_user_token))
     assert r.status_code == 200, r.text
     data = r.json()
     fields = {f["path"]: f for f in data["fields"]}
@@ -224,8 +218,8 @@ async def test_ui_schema_workspace(client, sample_user_token):
     assert fields["retention_days"]["unit"] == "天"
 
 
-async def test_ui_schema_record(client, sample_user_token):
-    r = await client.get("/api/v1/meta/ui-schema/record", headers=_auth(sample_user_token))
+async def test_ui_schema_record(strict_client, sample_user_token):
+    r = await strict_client.get("/api/v1/meta/ui-schema/record", headers=_auth(sample_user_token))
     assert r.status_code == 200, r.text
     data = r.json()
     fields = {f["path"]: f for f in data["fields"]}
@@ -238,8 +232,8 @@ async def test_ui_schema_record(client, sample_user_token):
     assert fields["transition"]["enum_group"] == "ConfigTransition"
 
 
-async def test_ui_schema_pipe_class(client, sample_user_token):
-    r = await client.get("/api/v1/meta/ui-schema/pipe_class", headers=_auth(sample_user_token))
+async def test_ui_schema_pipe_class(strict_client, sample_user_token):
+    r = await strict_client.get("/api/v1/meta/ui-schema/pipe_class", headers=_auth(sample_user_token))
     assert r.status_code == 200, r.text
     data = r.json()
     fields = {f["path"]: f for f in data["fields"]}
@@ -253,8 +247,8 @@ async def test_ui_schema_pipe_class(client, sample_user_token):
     assert fields["design_temperature"]["unit"] == "°C"
 
 
-async def test_ui_schema_equipment(client, sample_user_token):
-    r = await client.get("/api/v1/meta/ui-schema/equipment", headers=_auth(sample_user_token))
+async def test_ui_schema_equipment(strict_client, sample_user_token):
+    r = await strict_client.get("/api/v1/meta/ui-schema/equipment", headers=_auth(sample_user_token))
     assert r.status_code == 200, r.text
     data = r.json()
     fields = {f["path"]: f for f in data["fields"]}
@@ -267,17 +261,17 @@ async def test_ui_schema_equipment(client, sample_user_token):
     assert fields["commissioning_date"]["required"] is True
 
 
-async def test_ui_schema_unknown_resource_404(client, sample_user_token):
-    r = await client.get("/api/v1/meta/ui-schema/nonexistent", headers=_auth(sample_user_token))
+async def test_ui_schema_unknown_resource_404(strict_client, sample_user_token):
+    r = await strict_client.get("/api/v1/meta/ui-schema/nonexistent", headers=_auth(sample_user_token))
     assert r.status_code == 404, r.text
     assert r.json()["code"] == "UNKNOWN_UI_SCHEMA_RESOURCE"
 
 
-async def test_ui_schema_anonymous_denied(client):
-    r = await client.get("/api/v1/meta/ui-schema/stream")
+async def test_ui_schema_anonymous_denied(strict_client):
+    r = await strict_client.get("/api/v1/meta/ui-schema/stream")
     assert r.status_code == 401
 
-async def test_get_enums_includes_unit_system_vocabulary(client, sample_user_token):
+async def test_get_enums_includes_unit_system_vocabulary(strict_client, sample_user_token):
     """`UnitSystem` 组必须在词表里 ⇒ ⇒ ⇒ 前端不许再手写单位制（TODO-213）。
 
     ⚠️ **为什么这是回归闸**：前端 `UnitSystemSwitch` 一旦改成从
@@ -285,7 +279,7 @@ async def test_get_enums_includes_unit_system_vocabulary(client, sample_user_tok
     fallback ⇒ ⇒ ⇒ ⇒ **页面看着正常** ⇒ ⇒ ⇒ ⇒ ⇒ 而「后端新增第三套单位制
     时前端不会跟着变」这个缺口**又回来了** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 所以这里钉死。
     """
-    r = await client.get("/api/v1/meta/enums", headers=_auth(sample_user_token))
+    r = await strict_client.get("/api/v1/meta/enums", headers=_auth(sample_user_token))
     assert r.status_code == 200, r.text
     data = r.json()
     assert "UnitSystem" in data, "单位制词表缺失 ⇒ ⇒ ⇒ 前端只能手写（TODO-213 回归）"

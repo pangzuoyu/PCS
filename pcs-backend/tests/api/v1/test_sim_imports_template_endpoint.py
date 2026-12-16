@@ -10,12 +10,6 @@
   3. 别名表（Group / Alias / Standard）
 - ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN / VIEWER（只读模板）
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -86,10 +80,19 @@ def _parse_template(content: bytes) -> dict[str, list[list]]:
 
 @pytest.mark.asyncio
 async def test_get_excel_template_200_designer(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     proj = await make_project()
-    r = await client.get(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports/excel/template",
         headers=designer_headers,
     )
@@ -103,11 +106,20 @@ async def test_get_excel_template_200_designer(
 
 @pytest.mark.asyncio
 async def test_get_excel_template_viewer_can_read(
-    client, make_project, viewer_headers
+    grant_actor_project, strict_client, make_project, viewer_headers
 ):
     """模板只读，VIEWER 也应能下。"""
     proj = await make_project()
-    r = await client.get(
+
+
+
+
+
+
+
+    await grant_actor_project("test-viewer", proj.project_id)
+
+    r = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports/excel/template",
         headers=viewer_headers,
     )
@@ -115,17 +127,17 @@ async def test_get_excel_template_viewer_can_read(
 
 
 @pytest.mark.asyncio
-async def test_get_excel_template_missing_bearer_401(client, make_project):
+async def test_get_excel_template_missing_bearer_401(strict_client, make_project):
     proj = await make_project()
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports/excel/template",
     )
     assert r.status_code == 401
 
 
 @pytest.mark.asyncio
-async def test_get_excel_template_unknown_project_404(client, designer_headers):
-    r = await client.get(
+async def test_get_excel_template_unknown_project_404(strict_client, designer_headers):
+    r = await strict_client.get(
         f"/api/v1/projects/{uuid.uuid4()}/imports/excel/template",
         headers=designer_headers,
     )
@@ -139,10 +151,19 @@ async def test_get_excel_template_unknown_project_404(client, designer_headers):
 
 @pytest.mark.asyncio
 async def test_get_excel_template_has_three_sheets(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     proj = await make_project()
-    r = await client.get(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports/excel/template",
         headers=designer_headers,
     )
@@ -155,7 +176,7 @@ async def test_get_excel_template_has_three_sheets(
 
 @pytest.mark.asyncio
 async def test_get_excel_template_sheet1_headers(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     """物流列表 sheet 至少包含 7 列名（按 **spec §2.2**）。
 
@@ -166,7 +187,16 @@ async def test_get_excel_template_sheet1_headers(
     ⇒ ⇒ ⇒ **兼容性不靠这个断言**（另有专门用例）。
     """
     proj = await make_project()
-    r = await client.get(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports/excel/template",
         headers=designer_headers,
     )
@@ -180,11 +210,20 @@ async def test_get_excel_template_sheet1_headers(
 
 @pytest.mark.asyncio
 async def test_get_excel_template_alias_sheet_has_at_least_17(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     """别名表至少 17 条（PRO/II 已知 LIBID→CAS）。"""
     proj = await make_project()
-    r = await client.get(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports/excel/template",
         headers=designer_headers,
     )
@@ -199,10 +238,19 @@ async def test_get_excel_template_alias_sheet_has_at_least_17(
 
 @pytest.mark.asyncio
 async def test_get_excel_template_alias_includes_h2o_and_ch4(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     proj = await make_project()
-    r = await client.get(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/imports/excel/template",
         headers=designer_headers,
     )

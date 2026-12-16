@@ -321,6 +321,7 @@ async def test_creator_only_draft_is_404_when_project_access_is_missing(
     creator = uuid.uuid4()
     reviewer = uuid.uuid4()
     project = await _mk_project(db_session)
+
     await grant_project(creator, project.project_id)
     d = await _mk_def(strict_client, subject="creator-1", user_id=creator,
                       project_id=project.project_id, shared_with="CREATOR_ONLY")

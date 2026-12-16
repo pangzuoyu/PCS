@@ -11,12 +11,6 @@
    ⇒ ⇒ ⇒ Redis 抖动 ⇒ ⇒ ⇒ 探针超时 ⇒ ⇒ ⇒ **服务重启循环**（ADR-0049 §⑥）
 6. 队列深度用 **ZCARD**（ARQ 的队列是 zset ⇒ ⇒ ⇒ `LLEN` 恒 0 ⇒ ⇒ 会误报空）
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import asyncio
@@ -37,26 +31,26 @@ def _auth_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-async def test_status_requires_authentication(client) -> None:
+async def test_status_requires_authentication(strict_client) -> None:
     """⚠️ **没登录 ⇒ ⇒ 401** ⇒ ⇒ ⇒ 运维内部信息不外泄。
 
     ⇒ ⇒ ⇒ 恒 200 说的是「**组件**挂了仍 200」⇒ ⇒ ⇒ 不是「匿名也 200」。
     """
-    resp = await client.get("/api/v1/status")
+    resp = await strict_client.get("/api/v1/status")
     assert resp.status_code == 401, resp.text
 
 
-async def test_status_is_always_200(client) -> None:
+async def test_status_is_always_200(strict_client) -> None:
     """⚠️ **恒 200** ⇒ ⇒ 页面永远打得开 ⇒ ⇒ ⇒ 红了的是组件字段，不是 HTTP 码。"""
-    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    resp = await strict_client.get("/api/v1/status", headers=_auth_headers())
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert body["status"] in ("ok", "degraded", "down", "unknown")
 
 
-async def test_status_contains_all_components(client) -> None:
+async def test_status_contains_all_components(strict_client) -> None:
     """⚠️ 五个组件都要在 ⇒ ⇒ 前端能逐项渲染。"""
-    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    resp = await strict_client.get("/api/v1/status", headers=_auth_headers())
     assert resp.status_code == 200, resp.text
     body = resp.json()
     for key in ("database", "redis", "queue", "ldap"):
@@ -65,21 +59,21 @@ async def test_status_contains_all_components(client) -> None:
     assert "checked_at" in body
 
 
-async def test_status_does_not_leak_secrets(client) -> None:
+async def test_status_does_not_leak_secrets(strict_client) -> None:
     """⚠️ **不含敏感值** ⇒ ⇒ 状态页是「给人看的」⇒ ⇒ ⇒ 不能带凭据。
 
     ⇒ ⇒ ⇒ LDAP 的 bind 密码 / DB 口令 / Redis URL **都不许**出现。
     """
-    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    resp = await strict_client.get("/api/v1/status", headers=_auth_headers())
     assert resp.status_code == 200, resp.text
     body = resp.text
     for secret_marker in ("bind_password", "postgres://", "redis://", "password"):
         assert secret_marker not in body, f"响应里出现了敏感片段：{secret_marker}"
 
 
-async def test_status_queue_component_has_the_expected_shape(client) -> None:
+async def test_status_queue_component_has_the_expected_shape(strict_client) -> None:
     """⚠️ 队列组件的字段集要**固定** ⇒ ⇒ 前端按字段渲染 ⇒ ⇒ 不能变。"""
-    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    resp = await strict_client.get("/api/v1/status", headers=_auth_headers())
     assert resp.status_code == 200, resp.text
     queue = resp.json()["queue"]
     assert set(queue) == {"status", "depth", "worker_last_heartbeat", "worker_alive"}
@@ -110,7 +104,7 @@ def test_ldap_url_credentials_are_redacted() -> None:
     assert _redact_url("ldap://localhost:389") == "ldap://localhost:389"
 
 
-async def test_health_endpoint_does_not_grow_the_status_dependencies(client) -> None:
+async def test_health_endpoint_does_not_grow_the_status_dependencies(strict_client) -> None:
     """⚠️ **`/health` 不能被状态页「污染」** ⇒ ⇒ 它仍是 liveness probe。
 
     ⇒ ⇒ ⇒ `/health` 的响应**不含**队列深度 / worker 心跳 / LDAP
@@ -118,7 +112,7 @@ async def test_health_endpoint_does_not_grow_the_status_dependencies(client) -> 
     """
     # ⚠️ 真实路径是 `/api/v1/health`（health router 无 prefix ⇒ ⇒ 挂在
     # ⇒ ⇒ `api_router`（prefix `/api/v1`）下）
-    resp = await client.get("/api/v1/health")
+    resp = await strict_client.get("/api/v1/health")
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert set(body) == {"status", "database", "realtime", "realtime_reason"}
@@ -132,7 +126,7 @@ async def test_health_endpoint_does_not_grow_the_status_dependencies(client) -> 
 # ---------------------------------------------------------------------------
 
 
-async def test_status_stays_200_when_the_database_is_down(client) -> None:
+async def test_status_stays_200_when_the_database_is_down(strict_client) -> None:
     """⚠️ **DB 挂 ⇒ ⇒ 状态页仍 200** ⇒ ⇒ ⇒ `database.status == "down"`。
 
     ⇒ ⇒ 这是评审 #2 的核心断言：**最可能挂的组件（DB）恰恰不能让
@@ -146,7 +140,7 @@ async def test_status_stays_200_when_the_database_is_down(client) -> None:
     original = session_module.check_database_async
     session_module.check_database_async = _boom  # type: ignore[assignment]
     try:
-        resp = await client.get("/api/v1/status", headers=_auth_headers())
+        resp = await strict_client.get("/api/v1/status", headers=_auth_headers())
     finally:
         session_module.check_database_async = original  # type: ignore[assignment]
 
@@ -155,7 +149,7 @@ async def test_status_stays_200_when_the_database_is_down(client) -> None:
 
 
 async def test_status_does_not_query_the_database_for_authentication(
-    client, monkeypatch
+    strict_client, monkeypatch
 ) -> None:
     """⚠️ **鉴权不查库**（评审 #2）⇒ ⇒ ⇒ DB 挂时端点仍 200。
 
@@ -169,11 +163,11 @@ async def test_status_does_not_query_the_database_for_authentication(
 
     monkeypatch.setattr(auth_module, "is_account_disabled", _never_called)
 
-    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    resp = await strict_client.get("/api/v1/status", headers=_auth_headers())
     assert resp.status_code == 200, resp.text
 
 
-async def test_status_reports_a_hanging_database_as_down(client, monkeypatch) -> None:
+async def test_status_reports_a_hanging_database_as_down(strict_client, monkeypatch) -> None:
     """⚠️ **DB 黑洞 ⇒ ⇒ 超时 ⇒ ⇒ 报 down**（评审 #17）。
 
     ⇒ ⇒ ⇒ libpq 的 `connect_timeout` 默认**无限等** ⇒ ⇒ ⇒
@@ -188,7 +182,7 @@ async def test_status_reports_a_hanging_database_as_down(client, monkeypatch) ->
     monkeypatch.setattr(session_module, "check_database_async", _hang)
     monkeypatch.setattr(status_module, "_DB_PROBE_TIMEOUT", 0.05)
 
-    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    resp = await strict_client.get("/api/v1/status", headers=_auth_headers())
     assert resp.status_code == 200, resp.text
     database = resp.json()["database"]
     assert database["status"] == "down"
@@ -221,7 +215,7 @@ def _patch_redis(monkeypatch, fake: _FakeRedis) -> None:
 
 
 async def test_status_marks_the_queue_down_when_the_worker_heartbeat_is_stale(
-    client, monkeypatch
+    strict_client, monkeypatch
 ) -> None:
     """⚠️ **心跳过期 ⇒ ⇒ 判 worker 不存活**（评审 #15）。
 
@@ -236,7 +230,7 @@ async def test_status_marks_the_queue_down_when_the_worker_heartbeat_is_stale(
         _FakeRedis(depth=3, heartbeat=stale.strftime("%b-%d %H:%M:%S")),
     )
 
-    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    resp = await strict_client.get("/api/v1/status", headers=_auth_headers())
     assert resp.status_code == 200, resp.text
     queue = resp.json()["queue"]
     assert queue["worker_alive"] is False
@@ -245,7 +239,7 @@ async def test_status_marks_the_queue_down_when_the_worker_heartbeat_is_stale(
 
 
 async def test_status_marks_the_queue_ok_for_a_fresh_heartbeat(
-    client, monkeypatch
+    strict_client, monkeypatch
 ) -> None:
     """⚠️ **心跳新鲜 ⇒ ⇒ worker 存活** ⇒ ⇒ ⇒ 队列组件 ok。"""
     from datetime import datetime
@@ -256,7 +250,7 @@ async def test_status_marks_the_queue_ok_for_a_fresh_heartbeat(
         _FakeRedis(depth=0, heartbeat=fresh.strftime("%b-%d %H:%M:%S") + " j_complete=3"),
     )
 
-    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    resp = await strict_client.get("/api/v1/status", headers=_auth_headers())
     assert resp.status_code == 200, resp.text
     queue = resp.json()["queue"]
     assert queue["worker_alive"] is True
@@ -266,7 +260,7 @@ async def test_status_marks_the_queue_ok_for_a_fresh_heartbeat(
 
 
 async def test_status_treats_an_unparseable_heartbeat_as_unknown(
-    client, monkeypatch
+    strict_client, monkeypatch
 ) -> None:
     """⚠️ **键在但时间戳解不出来 ⇒ ⇒ `worker_alive=None`**（**不是** True）。
 
@@ -274,7 +268,7 @@ async def test_status_treats_an_unparseable_heartbeat_as_unknown(
     """
     _patch_redis(monkeypatch, _FakeRedis(depth=0, heartbeat="not-a-timestamp"))
 
-    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    resp = await strict_client.get("/api/v1/status", headers=_auth_headers())
     assert resp.status_code == 200, resp.text
     queue = resp.json()["queue"]
     assert queue["worker_alive"] is None
@@ -282,7 +276,7 @@ async def test_status_treats_an_unparseable_heartbeat_as_unknown(
 
 
 async def test_status_reports_ldap_as_unknown_when_it_is_not_probed(
-    client, monkeypatch
+    strict_client, monkeypatch
 ) -> None:
     """⚠️ **「已配置」≠「可达」**（评审 #16）⇒ ⇒ ⇒ LDAP 报 **unknown**。
 
@@ -293,7 +287,7 @@ async def test_status_reports_ldap_as_unknown_when_it_is_not_probed(
     settings = get_settings()
     monkeypatch.setattr(settings, "ldap_url", "ldap://ldap.internal:389", raising=False)
 
-    resp = await client.get("/api/v1/status", headers=_auth_headers())
+    resp = await strict_client.get("/api/v1/status", headers=_auth_headers())
     assert resp.status_code == 200, resp.text
     ldap = resp.json()["ldap"]
     assert ldap["status"] == "unknown"

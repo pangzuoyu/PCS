@@ -397,6 +397,28 @@ VERDICTS: dict[str, tuple[str, str]] = {
         NO_GUARD_NEEDED,
         "**全局**项目模板",
     ),
+    # ⚠️ **模板治理面**（裁决实施批 E · Task 2 · E2/E3）—— 同一族
+    #   ⇒ ⇒ ⇒ 判定口径与 `GET /project-templates` **完全一致**。
+    "POST /project-templates": (
+        NO_GUARD_NEEDED,
+        "**全局**项目模板 · SYSTEM_ADMIN 一人全权（E3）⇒ **无项目维度**",
+    ),
+    "POST /project-templates/{template_id}/submit": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局模板治理（E3）",
+    ),
+    "POST /project-templates/{template_id}/approve": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局模板治理（E3）",
+    ),
+    "POST /project-templates/{template_id}/publish": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局模板治理（E3）",
+    ),
+    "POST /project-templates/{template_id}/obsolete": (
+        NO_GUARD_NEEDED,
+        "同上 · 全局模板治理（E3）",
+    ),
     "POST /projects": (
         NO_GUARD_NEEDED,
         "**创建者作用域**（创建即自动授权创建者 · ADR-0046）",

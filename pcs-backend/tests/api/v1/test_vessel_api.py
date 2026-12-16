@@ -10,12 +10,6 @@
 
 record_hash 契约（ADR-0031）：16 hex，6 位有效数字规范化（与 flash 共享 lineage）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import re
@@ -146,10 +140,10 @@ def _calc_body(stream_id: uuid.UUID, **kw: Any) -> dict[str, Any]:
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_happy_path(
-    client, checked_stream, designer_headers
+    strict_client, checked_stream, designer_headers
 ):
     """vessel 计算 happy path：sizing + hydraulics 联动 → 201 + 完整响应结构。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=_calc_body(checked_stream.stream_id),
         headers=designer_headers,
@@ -179,10 +173,10 @@ async def test_calculate_vessel_happy_path(
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_vessel_result_in_db(
-    client, db: AsyncSession, checked_stream, designer_headers
+    strict_client, db: AsyncSession, checked_stream, designer_headers
 ):
     """VesselResult ORM 落库：input_json + output_json 双轨 + record_hash 16 hex。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=_calc_body(checked_stream.stream_id),
         headers=designer_headers,
@@ -208,10 +202,10 @@ async def test_calculate_vessel_vessel_result_in_db(
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_lineage_in_db(
-    client, db: AsyncSession, checked_stream, designer_headers
+    strict_client, db: AsyncSession, checked_stream, designer_headers
 ):
     """finalize_calc_record：DataLineage.record_type=VesselResult + source_ref_id=stream_id。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=_calc_body(checked_stream.stream_id),
         headers=designer_headers,
@@ -240,7 +234,7 @@ async def test_calculate_vessel_lineage_in_db(
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_draft_stream_403(
-    client, db: AsyncSession, make_project, designer_headers
+    strict_client, db: AsyncSession, make_project, designer_headers
 ):
     """DRAFT 状态源流 → 403 STREAM_NOT_CHECKED（三步守卫）。"""
     proj = await make_project()
@@ -263,7 +257,7 @@ async def test_calculate_vessel_draft_stream_403(
     )
     # 默认 DRAFT，不动
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=_calc_body(sp.stream_id),
         headers=designer_headers,
@@ -273,9 +267,9 @@ async def test_calculate_vessel_draft_stream_403(
 
 
 @pytest.mark.asyncio
-async def test_calculate_vessel_stream_not_found_404(client, designer_headers):
+async def test_calculate_vessel_stream_not_found_404(strict_client, designer_headers):
     """源流 UUID 不存在 → 404 SIM_STREAM_NOT_FOUND。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=_calc_body(uuid.uuid4()),
         headers=designer_headers,
@@ -291,7 +285,7 @@ async def test_calculate_vessel_stream_not_found_404(client, designer_headers):
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_invalid_input_422(
-    client, checked_stream, designer_headers
+    strict_client, checked_stream, designer_headers
 ):
     """ρ_L < ρ_V 物理不合理（service 层校验）→ 422 VESSEL_INPUT_ERROR。
 
@@ -302,7 +296,7 @@ async def test_calculate_vessel_invalid_input_422(
     body = _calc_body(checked_stream.stream_id)
     body["sizing"]["rho_L_kg_m3"] = 1.0
     body["sizing"]["rho_V_kg_m3"] = 10.0  # ρ_L < ρ_V 物理不合理
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=body,
         headers=designer_headers,
@@ -318,14 +312,14 @@ async def test_calculate_vessel_invalid_input_422(
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_horizontal_orientation_warning(
-    client, checked_stream, designer_headers
+    strict_client, checked_stream, designer_headers
 ):
     """horizontal orientation 触发 UserWarning（仍返 201，结果仍落地）。"""
     body = _calc_body(checked_stream.stream_id)
     body["hydraulics"]["orientation"] = "horizontal"
 
     # httpx 默认会把 warnings 收敛，但 TestClient 不直接抛；断言响应结构
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=body,
         headers=designer_headers,

@@ -14,12 +14,6 @@
 用户以为写进去了 ⇒ ⇒ ⇒ 版本说明**凭空消失** ⇒ ⇒ ⇒ 且**没有任何报错**。
 ⇒ ⇒ ⇒ 所以请求侧与响应侧都钉「只有 `version_description`」。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -120,9 +114,9 @@ async def _make_deliverable(
     return row
 
 
-async def _issue(client, auth, deliverable_id, **body):
+async def _issue(strict_client, auth, deliverable_id, **body):
     payload = {"version_purpose": "ISSUED_FOR_CONSTRUCTION", **body}
-    return await client.post(
+    return await strict_client.post(
         f"/api/v1/deliverables/{deliverable_id}/issue", headers=auth, json=payload
     )
 
@@ -178,42 +172,50 @@ async def _set_sequence_flags(
 
 class TestEnableFlagsHaveGates:
     async def test_as_built_disabled_is_rejected(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
+        await grant_actor_project("test-user", project_id)
         await _set_sequence_flags(db_session, project_id, enable_as_built=False)
         d = await _make_deliverable(db_session, project_id)
 
         resp = await _issue(
-            client, auth, d.deliverable_id, version_purpose="AS_BUILT"
+            strict_client, auth, d.deliverable_id, version_purpose="AS_BUILT"
         )
 
         assert resp.status_code == 409, resp.text
         assert resp.json()["code"] == "VERSION_AS_BUILT_DISABLED"
 
     async def test_information_only_disabled_is_rejected(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
+        await grant_actor_project("test-user", project_id)
         await _set_sequence_flags(
             db_session, project_id, enable_information_only=False
         )
         d = await _make_deliverable(db_session, project_id)
 
         resp = await _issue(
-            client, auth, d.deliverable_id, version_purpose="INFORMATION_ONLY"
+            strict_client, auth, d.deliverable_id, version_purpose="INFORMATION_ONLY"
         )
 
         assert resp.status_code == 409, resp.text
         assert resp.json()["code"] == "VERSION_INFORMATION_ONLY_DISABLED"
 
     async def test_null_flags_mean_enabled(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """⚠️ **三态 → 二态**：DB 列可空 ⇒ `None` = 默认**启用**
         ⇒ ⇒ ⇒ 存量行（迁移后为 NULL）行为**与迁移前一致**。"""
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
         resp = await _issue(
-            client, auth, d.deliverable_id, version_purpose="AS_BUILT"
+            strict_client, auth, d.deliverable_id, version_purpose="AS_BUILT"
         )
 
         assert resp.status_code == 200, resp.text
@@ -226,11 +228,12 @@ class TestEnableFlagsHaveGates:
 
 class TestVersionSequenceEndpoint:
     async def test_returns_default_sequence_name(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
+        await grant_actor_project("test-user", project_id)
         await _ensure_project(db_session, project_id)
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/projects/{project_id}/version-sequence", headers=auth
         )
 
@@ -241,8 +244,9 @@ class TestVersionSequenceEndpoint:
         assert body["enable_information_only"] is True
 
     async def test_reflects_the_stored_configuration(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
+        await grant_actor_project("test-user", project_id)
         await _set_sequence_flags(
             db_session,
             project_id,
@@ -251,7 +255,7 @@ class TestVersionSequenceEndpoint:
             sequence_name="CUSTOM",
         )
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/projects/{project_id}/version-sequence", headers=auth
         )
 
@@ -268,38 +272,56 @@ class TestVersionSequenceEndpoint:
 
 
 class TestManualRev:
-    async def test_manual_rev_is_used(self, client, auth, db_session, project_id):
+    async def test_manual_rev_is_used(self, strict_client, grant_actor_project, auth, db_session, project_id):
         """⚠️ **手动指定** ⇒ 落库的就是用户给的那个（不是自动序列的下一个）。"""
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
-        resp = await _issue(client, auth, d.deliverable_id, rev="5")
+        resp = await _issue(strict_client, auth, d.deliverable_id, rev="5")
 
         assert resp.status_code == 200, resp.text
         assert resp.json()["rev"] == "5"
 
     async def test_invalid_manual_rev_is_rejected(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """⚠️ 语法非法 ⇒ ⇒ ⇒ 409 `VERSION_CODE_INVALID`。"""
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
-        resp = await _issue(client, auth, d.deliverable_id, rev="rev-7")
+        resp = await _issue(strict_client, auth, d.deliverable_id, rev="rev-7")
 
         assert resp.status_code == 409, resp.text
         assert resp.json()["code"] == "VERSION_CODE_INVALID"
 
     async def test_manual_rev_out_of_sequence_is_rejected(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """⚠️ 语法合法但**不在序列内**（重复）⇒ ⇒ ⇒ 409 `VERSION_CODE_NOT_IN_SEQUENCE`。"""
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
-        first = await _issue(client, auth, d.deliverable_id)
+        first = await _issue(strict_client, auth, d.deliverable_id)
         assert first.status_code == 200, first.text
 
         # ⚠️ **必须换版本目的** ⇒ 同目的再签一次会撞幂等探针
         #    （`DELIVERABLE_ALREADY_ISSUED`）⇒ ⇒ ⇒ 那样测的就不是版本代码校验了
         resp = await _issue(
-            client,
+            strict_client,
             auth,
             d.deliverable_id,
             version_purpose="ISSUED_FOR_USE",
@@ -310,12 +332,18 @@ class TestManualRev:
         assert resp.json()["code"] == "VERSION_CODE_NOT_IN_SEQUENCE"
 
     async def test_omitted_rev_keeps_the_automatic_sequence(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """⚠️ 不给 `rev` ⇒ ⇒ ⇒ 走**自动序列**（老行为不变）。"""
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
-        resp = await _issue(client, auth, d.deliverable_id)
+        resp = await _issue(strict_client, auth, d.deliverable_id)
 
         assert resp.status_code == 200, resp.text
         assert resp.json()["rev"] == "1"
@@ -328,13 +356,19 @@ class TestManualRev:
 
 class TestVersionDescriptionRename:
     async def test_version_description_is_stored(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """⚠️ 请求里的 `version_description` ⇒ ⇒ ⇒ 落到**版本行**。"""
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
         resp = await _issue(
-            client, auth, d.deliverable_id, version_description="第一版说明"
+            strict_client, auth, d.deliverable_id, version_description="第一版说明"
         )
 
         assert resp.status_code == 200, resp.text
@@ -348,16 +382,22 @@ class TestVersionDescriptionRename:
         assert version.version_description == "第一版说明"
 
     async def test_old_field_name_is_not_accepted(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """⚠️ **旧名不许再被接受**（D-6）⇒ ⇒ ⇒ 发 `description` 不许落库。
 
         ⇒ ⇒ ⇒ 若哪天把 `description` 加回来当别名 ⇒ ⇒ ⇒ 本用例红。
         """
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
         resp = await _issue(
-            client, auth, d.deliverable_id, description="旧字段名"
+            strict_client, auth, d.deliverable_id, description="旧字段名"
         )
 
         assert resp.status_code == 200, resp.text
@@ -371,13 +411,19 @@ class TestVersionDescriptionRename:
         assert version.version_description != "旧字段名"
 
     async def test_versions_endpoint_exposes_version_description(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """⚠️ 响应侧也是 `version_description`（不是 `description`）。"""
-        d = await _make_deliverable(db_session, project_id)
-        await _issue(client, auth, d.deliverable_id, version_description="说明文本")
 
-        resp = await client.get(
+
+
+
+        await grant_actor_project("test-user", project_id)
+
+        d = await _make_deliverable(db_session, project_id)
+        await _issue(strict_client, auth, d.deliverable_id, version_description="说明文本")
+
+        resp = await strict_client.get(
             f"/api/v1/deliverables/{d.deliverable_id}/versions", headers=auth
         )
 

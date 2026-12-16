@@ -15,12 +15,6 @@
 - 不依赖真实 cooling_tower_results 表（SQLite 全表建；CoolingTowerResult
   已通过 Base.metadata 全表创建）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -36,7 +30,7 @@ from tests.merkel_inputs import MERKEL_INPUTS, MERKEL_KAV_L
 
 
 async def test_heat_load_aggregator_endpoint_200(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """POST /cool-tower/heat-load-aggregator 合法 body → 200 +
     HeatLoadAggregatorResponse（formula_ref 一致 + per_exchanger_category
@@ -44,7 +38,11 @@ async def test_heat_load_aggregator_endpoint_200(
     body: dict[str, Any] = {
         "project_id": str(uuid.uuid4()),
     }
-    r = await client.post(
+
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/cool-tower/heat-load-aggregator",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -59,14 +57,18 @@ async def test_heat_load_aggregator_endpoint_200(
 
 
 async def test_heat_load_aggregator_endpoint_422(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """POST filter 含 'AIR_COOL' → 422（service 层 HeatAggregatorInputError）。"""
     body: dict[str, Any] = {
         "project_id": str(uuid.uuid4()),
         "exchanger_categories_filter": ["AIR_COOL"],
     }
-    r = await client.post(
+
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/cool-tower/heat-load-aggregator",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -74,10 +76,10 @@ async def test_heat_load_aggregator_endpoint_422(
     assert r.status_code == 422, f"got {r.status_code}: {r.text}"
 
 
-async def test_heat_load_aggregator_endpoint_unauthenticated(client) -> None:
+async def test_heat_load_aggregator_endpoint_unauthenticated(strict_client) -> None:
     """POST 缺 auth → 401/403。"""
     body: dict[str, Any] = {"project_id": str(uuid.uuid4())}
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cool-tower/heat-load-aggregator", json=body
     )
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
@@ -88,7 +90,7 @@ async def test_heat_load_aggregator_endpoint_unauthenticated(client) -> None:
 # ============================================================================
 
 
-async def test_fan_power_endpoint_200(client, sample_user_token) -> None:
+async def test_fan_power_endpoint_200(strict_client, sample_user_token) -> None:
     """POST /cool-tower/fan-power 合法 body → 200 + FanPowerResponse
     （手算校核）。"""
     body: dict[str, Any] = {
@@ -97,7 +99,7 @@ async def test_fan_power_endpoint_200(client, sample_user_token) -> None:
         "fan_efficiency": 0.7,
         "motor_efficiency": 0.9,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cool-tower/fan-power",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -109,7 +111,7 @@ async def test_fan_power_endpoint_200(client, sample_user_token) -> None:
     assert data["formula_ref"] == "API_521_§3.2.4.6"
 
 
-async def test_fan_power_endpoint_422(client, sample_user_token) -> None:
+async def test_fan_power_endpoint_422(strict_client, sample_user_token) -> None:
     """POST fan_efficiency=1.5 (out of range) → 422。"""
     body: dict[str, Any] = {
         "q_air_m3_s": 10.0,
@@ -117,7 +119,7 @@ async def test_fan_power_endpoint_422(client, sample_user_token) -> None:
         "fan_efficiency": 1.5,  # 超出 (0, 1)
         "motor_efficiency": 0.9,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cool-tower/fan-power",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -130,7 +132,7 @@ async def test_fan_power_endpoint_422(client, sample_user_token) -> None:
 # ============================================================================
 
 
-async def test_water_balance_endpoint_200(client, sample_user_token) -> None:
+async def test_water_balance_endpoint_200(strict_client, sample_user_token) -> None:
     """POST /cool-tower/water-balance 合法 body → 200 +
     WaterBalanceResponse（手算校核）。
 
@@ -148,7 +150,7 @@ async def test_water_balance_endpoint_200(client, sample_user_token) -> None:
         "h_vap_kj_kg": 2400.0,
         "c_water_kj_kg_k": 4.187,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cool-tower/water-balance",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -164,13 +166,13 @@ async def test_water_balance_endpoint_200(client, sample_user_token) -> None:
     assert data["formula_ref"] == "API_CTI_ATC-105_§3.2.4.4"
 
 
-async def test_water_balance_endpoint_422(client, sample_user_token) -> None:
+async def test_water_balance_endpoint_422(strict_client, sample_user_token) -> None:
     """POST q_w_m3_s=0 (≤0) → 422。"""
     body: dict[str, Any] = {
         "q_w_m3_s": 0.0,
         "delta_t_c": 10.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cool-tower/water-balance",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -209,12 +211,15 @@ def _create_request_body(**overrides: Any) -> dict[str, Any]:
 
 
 async def test_create_cool_tower_result_endpoint_201(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """POST /cool-tower/results 合法 body → 201 + CoolTowerResultResponse
     （record_hash 已设）。"""
     body = _create_request_body()
-    r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/cool-tower/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -239,12 +244,12 @@ async def test_create_cool_tower_result_endpoint_201(
 
 
 async def test_create_cool_tower_result_endpoint_422_empty_tag(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST tag_number='' → 422（service 层
     CoolTowerPersistInputError）。"""
     body = _create_request_body(tag_number="")
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cool-tower/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -253,16 +258,16 @@ async def test_create_cool_tower_result_endpoint_422_empty_tag(
 
 
 async def test_create_cool_tower_result_endpoint_unauthenticated(
-    client,
+    strict_client,
 ) -> None:
     """POST /cool-tower/results 缺 auth → 401/403。"""
     body = _create_request_body()
-    r = await client.post("/api/v1/cool-tower/results", json=body)
+    r = await strict_client.post("/api/v1/cool-tower/results", json=body)
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
 
 
 async def test_list_cool_tower_results_endpoint_200(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """GET /cool-tower/results?project_id=X → 200 + CoolTowerResultListResponse。
 
@@ -270,18 +275,19 @@ async def test_list_cool_tower_results_endpoint_200(
     filter）。
     """
     project_id = uuid.uuid4()
+    await grant_actor_project("test-user", project_id)
     for i in range(2):
         body = _create_request_body(
             project_id=str(project_id), tag_number=f"CT-LIST-{i}"
         )
-        create_r = await client.post(
+        create_r = await strict_client.post(
             "/api/v1/cool-tower/results",
             json=body,
             headers={"Authorization": f"Bearer {sample_user_token}"},
         )
         assert create_r.status_code == 201, create_r.text
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/cool-tower/results?project_id={project_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -296,11 +302,14 @@ async def test_list_cool_tower_results_endpoint_200(
 
 
 async def test_get_cool_tower_result_endpoint_200(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """GET /cool-tower/results/{id} 已存在 → 200 + CoolTowerResultResponse。"""
     body = _create_request_body(tag_number="CT-GET-001")
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/cool-tower/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -308,7 +317,7 @@ async def test_get_cool_tower_result_endpoint_200(
     assert create_r.status_code == 201, create_r.text
     rid = create_r.json()["id"]
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/cool-tower/results/{rid}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -319,10 +328,10 @@ async def test_get_cool_tower_result_endpoint_200(
 
 
 async def test_get_cool_tower_result_endpoint_404(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """GET /cool-tower/results/{不存在 UUID} → 404。"""
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/cool-tower/results/{uuid.uuid4()}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -330,11 +339,14 @@ async def test_get_cool_tower_result_endpoint_404(
 
 
 async def test_update_cool_tower_result_endpoint_200(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """PATCH /cool-tower/results/{id} DRAFT 状态 → 200 + 字段更新。"""
     body = _create_request_body(tag_number="CT-PATCH-001", duty_kw=20.0)
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/cool-tower/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -349,7 +361,7 @@ async def test_update_cool_tower_result_endpoint_200(
         "fan_power_kw": 4.5,
         "expected_hash": create_r.json()["record_hash"],
     }
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/cool-tower/results/{rid}",
         json=patch_body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -361,7 +373,7 @@ async def test_update_cool_tower_result_endpoint_200(
 
 
 async def test_delete_cool_tower_result_endpoint_204(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """DELETE /cool-tower/results/{id} → 204；后续 GET list 应被 OBSOLETE
     filter 过滤。"""
@@ -369,7 +381,10 @@ async def test_delete_cool_tower_result_endpoint_204(
     body = _create_request_body(
         project_id=str(project_id), tag_number="CT-DEL-001"
     )
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/cool-tower/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -377,14 +392,14 @@ async def test_delete_cool_tower_result_endpoint_204(
     assert create_r.status_code == 201, create_r.text
     rid = create_r.json()["id"]
 
-    r = await client.delete(
+    r = await strict_client.delete(
         f"/api/v1/cool-tower/results/{rid}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
     assert r.status_code == 204, f"got {r.status_code}: {r.text}"
 
     # list 应不命中（OBSOLETE 被默认 filter 过滤）
-    list_r = await client.get(
+    list_r = await strict_client.get(
         f"/api/v1/cool-tower/results?project_id={project_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )

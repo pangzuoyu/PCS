@@ -37,11 +37,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
-from app.core.enums import AuditAction
+from app.core.commit_or_rollback import commit_or_rollback
+from app.core.enums import AuditAction, ConfigTransition
 from app.db.session import get_db
-from app.schemas.project_template import ApplyTemplateRequest, ProjectTemplateSummary
+from app.schemas.project_template import (
+    ApplyTemplateRequest,
+    CreateProjectTemplateRequest,
+    ProjectTemplateSummary,
+)
 from app.services.audit_service import AuditService
-from app.services.project_template_service import ProjectTemplateService
+from app.services.project_template_service import (
+    ProjectTemplateGovernance,
+    ProjectTemplateService,
+    _flatten_bedd_defaults,
+)
 
 router = APIRouter(tags=["project-templates"])
 
@@ -119,3 +128,121 @@ async def apply_template(
     )
     await db.commit()
     return result
+
+
+# ======================================================================
+# 模板治理（裁决实施批 E · TODO-206 · E3「SYSTEM_ADMIN 一人全权」）
+# ======================================================================
+
+
+@router.post(
+    "/project-templates",
+    response_model=ProjectTemplateSummary,
+    status_code=http_status.HTTP_201_CREATED,
+    summary="建项目模板（SYSTEM_ADMIN · 裁决实施批 E · TODO-206）",
+)
+async def create_project_template(
+    payload: CreateProjectTemplateRequest,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    user: Annotated[_Actor, Depends(current_actor)],
+) -> ProjectTemplateSummary:
+    """建模板 ⇒ **DRAFT** + 它的配置资产（**同事务**）。
+
+    ⚠️ **为什么建出来是 DRAFT** —— 模板**不能一步到位**成 PUBLISHED
+    ⇒ ⇒ ⇒ 得走 `submit → approve → publish` ⇒ ⇒ ⇒ 与其它配置资产**同款流程**
+    ⇒ ⇒ ⇒ 审计留痕完整（E3：一次一转移）。
+    """
+    require_roles(user, "SYSTEM_ADMIN")
+    bedd_defaults = (
+        _flatten_bedd_defaults(payload.bedd_defaults)
+        if payload.bedd_defaults is not None
+        else None
+    )
+    async with commit_or_rollback(db):
+        tpl = await ProjectTemplateGovernance.create_with_config_asset(
+            db,
+            name=payload.name,
+            industry=payload.industry,
+            version=payload.version,
+            default_config_json=payload.default_config.model_dump(mode="json"),
+            checklist_json=(
+                payload.checklist.model_dump(mode="json")
+                if payload.checklist is not None
+                else None
+            ),
+            unit_system=payload.unit_system,
+            bedd_defaults_json=bedd_defaults,
+            actor=user.user_id,
+        )
+    return await ProjectTemplateGovernance.to_summary(db, tpl)
+
+
+async def _transition(
+    db: AsyncSession,
+    user: _Actor,
+    template_id: uuid.UUID,
+    action: ConfigTransition,
+) -> ProjectTemplateSummary:
+    """四个转移端点的**共用实现**（E3：一次一转移）。"""
+    require_roles(user, "SYSTEM_ADMIN")
+    async with commit_or_rollback(db):
+        tpl = await ProjectTemplateGovernance.transition(
+            db, template_id=template_id, action=action, actor=user
+        )
+    return await ProjectTemplateGovernance.to_summary(db, tpl)
+
+
+@router.post(
+    "/project-templates/{template_id}/submit",
+    response_model=ProjectTemplateSummary,
+    summary="模板 DRAFT → PENDING（SYSTEM_ADMIN · 裁决实施批 E）",
+)
+async def submit_project_template(
+    template_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    user: Annotated[_Actor, Depends(current_actor)],
+) -> ProjectTemplateSummary:
+    """DRAFT → PENDING（提交评审）。"""
+    return await _transition(db, user, template_id, ConfigTransition.SUBMIT)
+
+
+@router.post(
+    "/project-templates/{template_id}/approve",
+    response_model=ProjectTemplateSummary,
+    summary="模板 PENDING → APPROVED（SYSTEM_ADMIN · 裁决实施批 E）",
+)
+async def approve_project_template(
+    template_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    user: Annotated[_Actor, Depends(current_actor)],
+) -> ProjectTemplateSummary:
+    """PENDING → APPROVED（CATEGORY_1 = **单层**审批 ⇒ 一次批准即过）。"""
+    return await _transition(db, user, template_id, ConfigTransition.APPROVE)
+
+
+@router.post(
+    "/project-templates/{template_id}/publish",
+    response_model=ProjectTemplateSummary,
+    summary="模板 APPROVED → PUBLISHED（SYSTEM_ADMIN · 裁决实施批 E）",
+)
+async def publish_project_template(
+    template_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    user: Annotated[_Actor, Depends(current_actor)],
+) -> ProjectTemplateSummary:
+    """APPROVED → PUBLISHED（发布后**列表端点**才看得到它）。"""
+    return await _transition(db, user, template_id, ConfigTransition.PUBLISH)
+
+
+@router.post(
+    "/project-templates/{template_id}/obsolete",
+    response_model=ProjectTemplateSummary,
+    summary="模板 → OBSOLETE（SYSTEM_ADMIN · 裁决实施批 E）",
+)
+async def obsolete_project_template(
+    template_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    user: Annotated[_Actor, Depends(current_actor)],
+) -> ProjectTemplateSummary:
+    """→ OBSOLETE（允许从 DRAFT / APPROVED / PUBLISHED 直接出局）。"""
+    return await _transition(db, user, template_id, ConfigTransition.OBSOLETE)

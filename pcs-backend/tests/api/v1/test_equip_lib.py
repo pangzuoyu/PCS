@@ -1,9 +1,3 @@
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 import uuid
 
 """equip-lib 沉淀 + 检索测试（Task 1.9.5 / P2-EQL-001，CATEGORY_6 复用审批链）。"""
@@ -41,8 +35,8 @@ _SETTLE_NO_SOURCE = {
 }
 
 
-async def test_settle_creates_category6_draft(client, sample_pc_token):
-    r = await client.post(
+async def test_settle_creates_category6_draft(strict_client, sample_pc_token):
+    r = await strict_client.post(
         "/api/v1/equip-lib/settle", json=_SETTLE_NO_SOURCE,
         headers=await _h(sample_pc_token),
     )
@@ -51,15 +45,15 @@ async def test_settle_creates_category6_draft(client, sample_pc_token):
     assert body["category"] == "CATEGORY_6" and body["status"] == "DRAFT"
 
 
-async def test_settle_validation_missing_material(client, sample_pc_token):
+async def test_settle_validation_missing_material(strict_client, sample_pc_token):
     bad = {k: v for k, v in _SETTLE.items() if k != "material"}
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/equip-lib/settle", json=bad, headers=await _h(sample_pc_token)
     )
     assert r.status_code == 422  # 材质必填（P7 §3.2.3(4) 标准化要求）
 
 
-async def test_search_returns_only_published(client, sample_pc_token, db, make_asset):
+async def test_search_returns_only_published(strict_client, sample_pc_token, db, make_asset):
     # 一条 PUBLISHED + 一条 DRAFT
     from app.core.enums import ConfigStatus
     pub = await make_asset(
@@ -68,7 +62,7 @@ async def test_search_returns_only_published(client, sample_pc_token, db, make_a
     draft = await make_asset(
         status=ConfigStatus.DRAFT.value, category="CATEGORY_6", name="循环水泵 Y"
     )
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equip-lib/search", params={"keyword": "循环水泵"},
         headers=await _h(sample_pc_token),
     )
@@ -77,38 +71,38 @@ async def test_search_returns_only_published(client, sample_pc_token, db, make_a
     assert str(pub.asset_id) in ids and str(draft.asset_id) not in ids
 
 
-async def test_settle_truncates_name_to_column_limit(client, sample_pc_token):
+async def test_settle_truncates_name_to_column_limit(strict_client, sample_pc_token):
     """name = equipment_name(≤200) + " []" + tag(≤50) 可达 253 > ConfigAsset.name(200) → 截断。"""
     payload = {
         **_SETTLE_NO_SOURCE, "equipment_name": "泵" * 200, "original_tag": "T" * 50,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/equip-lib/settle", json=payload, headers=await _h(sample_pc_token)
     )
     assert r.status_code == 201
     assert len(r.json()["name"]) <= 200
 
 
-async def test_search_limit_lower_bound(client, sample_pc_token):
-    r = await client.get(
+async def test_search_limit_lower_bound(strict_client, sample_pc_token):
+    r = await strict_client.get(
         "/api/v1/equip-lib/search", params={"limit": -1}, headers=await _h(sample_pc_token)
     )
     assert r.status_code == 422  # limit ge=1
 
 
-async def test_full_settle_lifecycle_publishes(client, sample_pc_token, db):
+async def test_full_settle_lifecycle_publishes(strict_client, sample_pc_token, db):
     """沉淀申请 → CONFIG 审批链 submit/approve/publish → 入库生效。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/equip-lib/settle", json=_SETTLE_NO_SOURCE,
         headers=await _h(sample_pc_token),
     )
     asset_id = r.json()["asset_id"]
     h = await _h(sample_pc_token)
-    await client.post(f"/api/v1/config/assets/{asset_id}/submit", headers=h)
-    await client.post(f"/api/v1/config/assets/{asset_id}/approve", headers=h)
-    r = await client.post(f"/api/v1/config/assets/{asset_id}/publish", headers=h)
+    await strict_client.post(f"/api/v1/config/assets/{asset_id}/submit", headers=h)
+    await strict_client.post(f"/api/v1/config/assets/{asset_id}/approve", headers=h)
+    r = await strict_client.post(f"/api/v1/config/assets/{asset_id}/publish", headers=h)
     assert r.status_code == 200 and r.json()["status"] == "PUBLISHED"
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equip-lib/search", params={"keyword": "原料进料泵"}, headers=h,
     )
     assert [a["asset_id"] for a in r.json()] == [asset_id]  # 沉淀记录与源项目解耦（仅存快照）
@@ -123,14 +117,17 @@ async def test_full_settle_lifecycle_publishes(client, sample_pc_token, db):
 # ---------------------------------------------------------------------------
 
 
-async def _make_source_equipment(db, type_code: str) -> str:
-    """造一条 equipment_list，返回其 equipment_id 字符串。"""
-    import uuid
+async def _make_source_equipment(db, type_code: str) -> tuple[str, uuid.UUID]:
+    """造一条 equipment_list，返回 `(equipment_id 字符串, project_id)`。
 
+    ⚠️ 返回 `project_id` 是因为「沉淀」端点守「**源设备的项目归属**」
+    ⇒ ⇒ ⇒ 调用方必须能对它授权 ⇒ ⇒ ⇒ 种子得把项目 id 交出来。
+    """
     from app.models.equipment import EquipmentList
 
+    project_id = uuid.uuid4()
     eq = EquipmentList(
-        project_id=uuid.uuid4(),
+        project_id=project_id,
         workspace_id=uuid.uuid4(),
         tag_number=f"P-{uuid.uuid4().hex[:6]}",
         equipment_name="源泵",
@@ -139,16 +136,17 @@ async def _make_source_equipment(db, type_code: str) -> str:
     db.add(eq)
     await db.commit()
     await db.refresh(eq)
-    return str(eq.equipment_id)
+    return str(eq.equipment_id), project_id
 
 
 async def test_settle_collects_type_code_from_source_equipment(
-    client, sample_pc_token, db
+    grant_actor_project, strict_client, sample_pc_token, db
 ):
     """有源设备时，type_code 取自 equipment_list（源是权威）。"""
-    eq_id = await _make_source_equipment(db, "PUMP-CENTRIFUGAL-01")
+    eq_id, project_id = await _make_source_equipment(db, "PUMP-CENTRIFUGAL-01")
+    await grant_actor_project("test-pc", project_id)
     body = {**_SETTLE, "source_equipment_id": eq_id}
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/equip-lib/settle", json=body, headers=await _h(sample_pc_token)
     )
     assert r.status_code == 201, r.text
@@ -168,7 +166,7 @@ async def test_settle_collects_type_code_from_source_equipment(
 
 
 async def test_settle_uses_payload_type_code_when_no_source(
-    client, sample_pc_token, db
+    strict_client, sample_pc_token, db
 ):
     """无源设备时用入参 type_code（允许脱离项目直接沉淀标准件）。"""
     body = {
@@ -176,7 +174,7 @@ async def test_settle_uses_payload_type_code_when_no_source(
         if k not in ("source_equipment_id", "source_project_id")
     }
     body["type_code"] = "PUMP-INLINE-02"
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/equip-lib/settle", json=body, headers=await _h(sample_pc_token)
     )
     assert r.status_code == 201, r.text
@@ -193,12 +191,13 @@ async def test_settle_uses_payload_type_code_when_no_source(
 
 
 async def test_settle_source_type_code_wins_over_payload(
-    client, sample_pc_token, db
+    grant_actor_project, strict_client, sample_pc_token, db
 ):
     """源设备与入参都给了 type_code → 源的赢（避免两边打架后型号错配）。"""
-    eq_id = await _make_source_equipment(db, "PUMP-FROM-SOURCE")
+    eq_id, project_id = await _make_source_equipment(db, "PUMP-FROM-SOURCE")
+    await grant_actor_project("test-pc", project_id)
     body = {**_SETTLE, "source_equipment_id": eq_id, "type_code": "PUMP-FROM-CLIENT"}
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/equip-lib/settle", json=body, headers=await _h(sample_pc_token)
     )
     assert r.status_code == 201, r.text
@@ -266,14 +265,14 @@ async def _mk_lib_entry(
 
 
 async def test_search_returns_similarity_and_tier(
-    client, sample_pc_token, db
+    strict_client, sample_pc_token, db
 ):
     """传参照参数 → 每条结果带 similarity + 档位。"""
     await _mk_lib_entry(
         db, name="离心泵 A", equipment_type="PUMP", type_code="PUMP-C-01",
         material="SS316", weight_kg=850.0, key_dimensions={"head_m": 120},
     )
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equip-lib/search",
         params={"equipment_type": "PUMP", "ref_type_code": "PUMP-C-01",
                 "ref_material": "SS316", "ref_weight_kg": 850},
@@ -286,14 +285,14 @@ async def test_search_returns_similarity_and_tier(
 
 
 async def test_search_similarity_null_without_reference(
-    client, sample_pc_token, db
+    strict_client, sample_pc_token, db
 ):
     """没传参照参数 → similarity 为 null（无参照可比，不是 0 分）。"""
     await _mk_lib_entry(
         db, name="离心泵 A", equipment_type="PUMP", type_code="PUMP-C-01",
         material="SS316", weight_kg=850.0, key_dimensions={"head_m": 120},
     )
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equip-lib/search", params={"equipment_type": "PUMP"},
         headers=await _h(sample_pc_token),
     )
@@ -302,7 +301,7 @@ async def test_search_similarity_null_without_reference(
 
 
 async def test_search_sorts_most_similar_first(
-    client, sample_pc_token, db
+    strict_client, sample_pc_token, db
 ):
     """相似度高的排前面 —— 归并后操作员先看到最像的那条。"""
     await _mk_lib_entry(
@@ -313,7 +312,7 @@ async def test_search_sorts_most_similar_first(
         db, name="型号不同", equipment_type="PUMP", type_code="PUMP-S-99",
         material="SS304", weight_kg=9000.0, key_dimensions={"diameter_mm": 50},
     )
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equip-lib/search",
         params={"equipment_type": "PUMP", "ref_type_code": "PUMP-C-01",
                 "ref_material": "SS316", "ref_weight_kg": 850},

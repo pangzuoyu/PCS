@@ -13,12 +13,6 @@
 - composition 和偏差过大 → 422 SIM_STATEPOINT_BLOCKED（SIM-SV03 BLOCK）
 - 401 missing bearer / 403 role forbidden
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -108,8 +102,9 @@ def _state_point_body(**kw) -> dict[str, Any]:
 
 
 @pytest.mark.asyncio
-async def test_post_state_point_201(client, seeded_stream, designer_headers):
-    r = await client.post(
+async def test_post_state_point_201(grant_actor_project, strict_client, seeded_stream, designer_headers):
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+    r = await strict_client.post(
         f"/api/v1/streams/{seeded_stream.stream_id}/state-points",
         json=_state_point_body(),
         headers=designer_headers,
@@ -123,8 +118,8 @@ async def test_post_state_point_201(client, seeded_stream, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_post_state_point_parent_not_found_404(client, designer_headers):
-    r = await client.post(
+async def test_post_state_point_parent_not_found_404(strict_client, designer_headers):
+    r = await strict_client.post(
         f"/api/v1/streams/{uuid.uuid4()}/state-points",
         json=_state_point_body(),
         headers=designer_headers,
@@ -134,8 +129,8 @@ async def test_post_state_point_parent_not_found_404(client, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_post_state_point_missing_bearer_401(client, seeded_stream):
-    r = await client.post(
+async def test_post_state_point_missing_bearer_401(strict_client, seeded_stream):
+    r = await strict_client.post(
         f"/api/v1/streams/{seeded_stream.stream_id}/state-points",
         json=_state_point_body(),
     )
@@ -144,9 +139,9 @@ async def test_post_state_point_missing_bearer_401(client, seeded_stream):
 
 @pytest.mark.asyncio
 async def test_post_state_point_role_forbidden_403(
-    client, seeded_stream, no_role_headers
+    strict_client, seeded_stream, no_role_headers
 ):
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/streams/{seeded_stream.stream_id}/state-points",
         json=_state_point_body(),
         headers=no_role_headers,
@@ -156,13 +151,19 @@ async def test_post_state_point_role_forbidden_403(
 
 @pytest.mark.asyncio
 async def test_post_state_point_block_composition_sum(
-    client, seeded_stream, designer_headers
+    grant_actor_project, strict_client, seeded_stream, designer_headers
 ):
     """SIM-SV03 BLOCK：组成和偏差 > 1%（sum=0.5，dev=50%）→ 422 SIM_STATEPOINT_BLOCKED。
 
     spec 工艺实践参考阈值：PRO/II/Aspen reject 1%、工艺包 < 0.5%、安全泄放 < 0.5% 可信。
     """
-    r = await client.post(
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+
+    r = await strict_client.post(
         f"/api/v1/streams/{seeded_stream.stream_id}/state-points",
         json=_state_point_body(composition_json={"WATER": 0.5}),
         headers=designer_headers,
@@ -173,10 +174,16 @@ async def test_post_state_point_block_composition_sum(
 
 @pytest.mark.asyncio
 async def test_post_state_point_warn_composition_sum_within_tolerance(
-    client, seeded_stream, designer_headers
+    grant_actor_project, strict_client, seeded_stream, designer_headers
 ):
     """SIM-SV03 WARN：组成和偏差在 (0.1%, 1%] 区间 → 201 落库。"""
-    r = await client.post(
+
+
+
+
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+
+    r = await strict_client.post(
         f"/api/v1/streams/{seeded_stream.stream_id}/state-points",
         json=_state_point_body(composition_json={"WATER": 0.995}),
         headers=designer_headers,
@@ -192,15 +199,16 @@ async def test_post_state_point_warn_composition_sum_within_tolerance(
 
 @pytest.mark.asyncio
 async def test_list_state_points_sorted_by_case_type(
-    client, seeded_stream, designer_headers
+    grant_actor_project, strict_client, seeded_stream, designer_headers
 ):
+    await grant_actor_project("test-designer", seeded_stream.project_id)
     for label, ct in [("最大工况", "MAX"), ("设计工况", "NORMAL"), ("最小工况", "MIN")]:
-        await client.post(
+        await strict_client.post(
             f"/api/v1/streams/{seeded_stream.stream_id}/state-points",
             json=_state_point_body(state_label=label, case_type=ct),
             headers=designer_headers,
         )
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/streams/{seeded_stream.stream_id}/state-points",
         headers=designer_headers,
     )
@@ -209,8 +217,9 @@ async def test_list_state_points_sorted_by_case_type(
 
 
 @pytest.mark.asyncio
-async def test_list_state_points_empty(client, seeded_stream, designer_headers):
-    r = await client.get(
+async def test_list_state_points_empty(grant_actor_project, strict_client, seeded_stream, designer_headers):
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+    r = await strict_client.get(
         f"/api/v1/streams/{seeded_stream.stream_id}/state-points",
         headers=designer_headers,
     )
@@ -219,8 +228,8 @@ async def test_list_state_points_empty(client, seeded_stream, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_list_state_points_stream_not_found_404(client, designer_headers):
-    r = await client.get(
+async def test_list_state_points_stream_not_found_404(strict_client, designer_headers):
+    r = await strict_client.get(
         f"/api/v1/streams/{uuid.uuid4()}/state-points",
         headers=designer_headers,
     )
@@ -233,14 +242,15 @@ async def test_list_state_points_stream_not_found_404(client, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_get_one_state_point_200(client, seeded_stream, designer_headers):
-    r1 = await client.post(
+async def test_get_one_state_point_200(grant_actor_project, strict_client, seeded_stream, designer_headers):
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+    r1 = await strict_client.post(
         f"/api/v1/streams/{seeded_stream.stream_id}/state-points",
         json=_state_point_body(),
         headers=designer_headers,
     )
     sp_id = r1.json()["state_point_id"]
-    r2 = await client.get(
+    r2 = await strict_client.get(
         f"/api/v1/state-points/{sp_id}", headers=designer_headers
     )
     assert r2.status_code == 200
@@ -248,8 +258,8 @@ async def test_get_one_state_point_200(client, seeded_stream, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_get_one_state_point_not_found_404(client, designer_headers):
-    r = await client.get(
+async def test_get_one_state_point_not_found_404(strict_client, designer_headers):
+    r = await strict_client.get(
         f"/api/v1/state-points/{uuid.uuid4()}", headers=designer_headers
     )
     assert r.status_code == 404
@@ -262,14 +272,15 @@ async def test_get_one_state_point_not_found_404(client, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_patch_state_point_200(client, seeded_stream, designer_headers):
-    r1 = await client.post(
+async def test_patch_state_point_200(grant_actor_project, strict_client, seeded_stream, designer_headers):
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+    r1 = await strict_client.post(
         f"/api/v1/streams/{seeded_stream.stream_id}/state-points",
         json=_state_point_body(),
         headers=designer_headers,
     )
     sp_id = r1.json()["state_point_id"]
-    r2 = await client.patch(
+    r2 = await strict_client.patch(
         f"/api/v1/state-points/{sp_id}",
         json={"state_label": "调整后", "temp": 100.0},
         headers=designer_headers,
@@ -280,8 +291,8 @@ async def test_patch_state_point_200(client, seeded_stream, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_patch_state_point_not_found_404(client, designer_headers):
-    r = await client.patch(
+async def test_patch_state_point_not_found_404(strict_client, designer_headers):
+    r = await strict_client.patch(
         f"/api/v1/state-points/{uuid.uuid4()}",
         json={"state_label": "X"},
         headers=designer_headers,
@@ -295,26 +306,27 @@ async def test_patch_state_point_not_found_404(client, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_delete_state_point_204(client, seeded_stream, designer_headers):
-    r1 = await client.post(
+async def test_delete_state_point_204(grant_actor_project, strict_client, seeded_stream, designer_headers):
+    await grant_actor_project("test-designer", seeded_stream.project_id)
+    r1 = await strict_client.post(
         f"/api/v1/streams/{seeded_stream.stream_id}/state-points",
         json=_state_point_body(),
         headers=designer_headers,
     )
     sp_id = r1.json()["state_point_id"]
-    r2 = await client.delete(
+    r2 = await strict_client.delete(
         f"/api/v1/state-points/{sp_id}", headers=designer_headers
     )
     assert r2.status_code == 204
-    r3 = await client.get(
+    r3 = await strict_client.get(
         f"/api/v1/state-points/{sp_id}", headers=designer_headers
     )
     assert r3.status_code == 404
 
 
 @pytest.mark.asyncio
-async def test_delete_state_point_not_found_404(client, designer_headers):
-    r = await client.delete(
+async def test_delete_state_point_not_found_404(strict_client, designer_headers):
+    r = await strict_client.delete(
         f"/api/v1/state-points/{uuid.uuid4()}", headers=designer_headers
     )
     assert r.status_code == 404

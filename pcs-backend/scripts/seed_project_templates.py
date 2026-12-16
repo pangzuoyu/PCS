@@ -59,10 +59,13 @@ from sqlalchemy import select  # noqa: E402
 from app.db.session import get_async_session_factory  # noqa: E402
 from app.models.config_domain import PipeClass, ProjectTemplate  # noqa: E402
 from app.models.deliverable import SignatureMatrix  # noqa: E402
-from app.core.enums import ProjectTemplateStatus  # noqa: E402
+from app.core.enums import ConfigStatus  # noqa: E402
 from app.models.pipe_code_template import PipeCodeTemplate  # noqa: E402
 from app.models.project import Workspace  # noqa: E402
 from app.models.project_template_pipe_class import ProjectTemplatePipeClass  # noqa: E402
+from app.services.project_template_service import (  # noqa: E402
+    ProjectTemplateGovernance,
+)
 
 #: 种出来的**模板名**（幂等的锚点）
 TPL_A_NAME = "乙烯项目模板（签署矩阵型）"
@@ -92,7 +95,13 @@ TPL_A_CONFIG: dict = {
     },
     "version_sequence": {
         "skip_alpha_versions": False,
-        "allowed_purposes": ["DRAFT", "PUBLISHED"],
+        # ⚠️ **`allowed_purposes` 不填**（= 空列表 = 不限制）——
+        # 批 I 换了词表（**13 值 `VersionPurpose`**）⇒ ⇒ ⇒ 旧值
+        # `["DRAFT","PUBLISHED"]` **不在**词表里 ⇒ ⇒ ⇒ 迁移 `p10_012`
+        # 把存量值**置 NULL**（= 不限制）⇒ ⇒ ⇒ 这里与之一致。
+        # ⚠️ 此前 seed **直接写 JSONB**（库里无 CHECK）⇒ ⇒ ⇒ 脏值静默落库
+        # ⇒ ⇒ ⇒ 本批起 seed 走治理层（**带校验**）⇒ ⇒ ⇒ 脏值会**当场炸**
+        # ⇒ ⇒ ⇒ 故这里必须把旧词表清掉。
     },
     "reversal_role": {"reversal_approver_role": "APPROVER"},
 }
@@ -114,7 +123,7 @@ TPL_B_CONFIG: dict = {
     "customer_approval": {"proxy_allowed": True, "attachment_required": False},
     "version_sequence": {
         "skip_alpha_versions": True,
-        "allowed_purposes": ["DRAFT", "PUBLISHED", "CHANGE_NOTICE"],
+        # ⚠️ 同模板 A：`allowed_purposes` **不填**（旧词表已废 · 见上）
     },
     "reversal_role": {"reversal_approver_role": "APPROVER"},
 }
@@ -269,26 +278,40 @@ async def _seed(db, *, dry_run: bool) -> None:
             await db.execute(select(ProjectTemplate).where(ProjectTemplate.name == name))
         ).scalar_one_or_none()
         if tpl is None:
-            tpl = ProjectTemplate(
+            # ⚠️ **走治理层的建模板路径**（H3）—— 直接 `ProjectTemplate(...)`
+            # ⇒ ⇒ ⇒ **不建配置资产** ⇒ ⇒ ⇒ `asset_id IS NULL`
+            # ⇒ ⇒ ⇒ 治理端点一律 409 `TEMPLATE_NO_ASSET`
+            # ⇒ ⇒ ⇒ 模板**永远不可运营** ⇒ ⇒ ⇒ 故这里用同一条路径。
+            tpl = await ProjectTemplateGovernance.create_with_config_asset(
+                db,
                 name=name,
-                industry="CHEMICAL",
                 default_config_json=cfg,
                 version="1.0.0",
-                status=ProjectTemplateStatus.PUBLISHED.value,
+                industry="CHEMICAL",
                 checklist_json=checklist,
-                pipe_code_template_id=pipe_id,
                 unit_system=unit_system,
                 bedd_defaults_json=bedd_defaults,
+                actor=None,
+                # ⚠️ seed 造的是**系统模板** ⇒ ⇒ ⇒ 直接 PUBLISHED
+                initial_status=ConfigStatus.PUBLISHED.value,
             )
-            db.add(tpl)
-            print(f"+ 项目模板 {name}")
+            tpl.pipe_code_template_id = pipe_id
+            print(f"+ 项目模板 {name}（含配置资产 ⇒ 状态 PUBLISHED）")
         else:
             tpl.default_config_json = cfg
             tpl.checklist_json = checklist
             tpl.pipe_code_template_id = pipe_id
-            tpl.status = ProjectTemplateStatus.PUBLISHED.value
             tpl.unit_system = unit_system
             tpl.bedd_defaults_json = bedd_defaults
+            # ⚠️ **补建 / 同步配置资产**（H3）—— 存量模板可能没有资产
+            # ⇒ ⇒ ⇒ 且**状态必须三处同步**（E1 单一真相源）。
+            await ProjectTemplateGovernance.ensure_config_asset(
+                db,
+                tpl=tpl,
+                default_config_json=cfg,
+                version="1.0.0",
+                status=ConfigStatus.PUBLISHED.value,
+            )
             print(f"= 项目模板 {name}（已存在 ⇒ 已更新配置）")
         await db.flush()
 

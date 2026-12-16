@@ -16,7 +16,13 @@ import json
 from pathlib import Path
 from uuid import UUID
 
-from jinja2 import Environment, StrictUndefined, TemplateError
+from jinja2 import (
+    Environment,
+    FileSystemLoader,
+    StrictUndefined,
+    TemplateError,
+    select_autoescape,
+)
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -29,6 +35,11 @@ from app.services.exceptions import PcsError
 
 class TemplateRenderError(Exception):
     """模板渲染失败或查不到 template_id 时抛出。"""
+
+
+#: ⚠️ **产出即 HTML/XML 的扩展名**（TODO-219 · 裁决 E8）⇒ ⇒ ⇒ 这几种**必须转义**。
+#: `.j2`（Jinja 源文件）/ `.txt` **不转义**（存量断言 `P&ID Report` 仍过）。
+AUTOESCAPE_EXTENSIONS: tuple[str, ...] = ("html", "htm", "xml")
 
 
 class TemplateService:
@@ -45,7 +56,21 @@ class TemplateService:
         self.storage_root = Path(storage_root)
         self.audit = AuditService(session)
         self.storage_root.mkdir(parents=True, exist_ok=True)
-        self.jinja = Environment(undefined=StrictUndefined)
+        # ⚠️ **autoescape 按「模板文件扩展名」判**（TODO-219 · 裁决 E8）——
+        #   产出**可能是 HTML** ⇒ ⇒ ⇒ `.html` / `.htm` / `.xml` **转义**
+        #   ⇒ ⇒ ⇒ 而 `.j2`（Jinja 源文件）/ `.txt` **不转义**
+        #   ⇒ ⇒ ⇒（存量断言 `P&ID Report` 仍过 ⇒ ⇒ ⇒ 契约零变化）。
+        # ⚠️ **必须给 `Environment` 配 `loader`** —— `select_autoescape` 是
+        #   **按模板名**求值的可调用对象 ⇒ ⇒ ⇒ `from_string`（名 = None）
+        #   ⇒ ⇒ ⇒ 只会走 `default_for_string` ⇒ ⇒ ⇒ **扩展名永远不生效**。
+        self.jinja = Environment(
+            loader=FileSystemLoader([str(self.storage_root)]),
+            undefined=StrictUndefined,
+            autoescape=select_autoescape(
+                enabled_extensions=AUTOESCAPE_EXTENSIONS,
+                default_for_string=False,
+            ),
+        )
 
     async def upload(
         self,
@@ -92,8 +117,9 @@ class TemplateService:
 
         步骤：
         1. 取 TemplateFile 行（不存在 → TemplateRenderError 404）
-        2. 读模板文件（file_path → utf-8 文本）
-        3. self.jinja.from_string 构造临时 Template；render(**context) 替换变量
+        2. **按文件名取模板**（`get_template`）⇒ ⇒ ⇒ autoescape 得以按
+           **扩展名**生效（`.html` 转义 · `.j2` 不转义）
+        3. 文件不在 `storage_root` 下（存量/外部种子）⇒ 退回 `from_string`
         4. Jinja2 TemplateError → 包成 TemplateRenderError 抛给上游
 
         安全：模板文件路径由 TemplateFile.file_path 决定，调用方应保证
@@ -102,9 +128,27 @@ class TemplateService:
         tpl = await self.session.get(TemplateFile, template_id)
         if tpl is None:
             raise TemplateRenderError(f"未找到 template_id={template_id}")
-        body = Path(tpl.file_path).read_text(encoding="utf-8")
+        path = Path(tpl.file_path)
         try:
-            return self.jinja.from_string(body).render(**context)
+            # ⚠️ **走 loader** ⇒ 模板名 = 文件名 ⇒ `select_autoescape` 才判得准。
+            template = self.jinja.get_template(path.name)
+        except TemplateError:
+            # ⚠️ 文件不在 `storage_root` 下 ⇒ loader 找不到 ⇒ 退回直读。
+            #   ⇒ `from_string` 的模板名是 None ⇒ autoescape 取
+            #   `default_for_string=False` ⇒ **不转义**（与 `.j2` 同口径）。
+            # ⚠️ **但 `.html` / `.htm` / `.xml` 仍必须转义**（M2）——
+            #   `from_string` 判不出扩展名 ⇒ ⇒ ⇒ 显式 overlay 一个
+            #   `autoescape=True` 的环境 ⇒ ⇒ ⇒ **产出即 HTML 时不漏转义**。
+            body = path.read_text(encoding="utf-8")
+            env = self.jinja
+            if path.suffix.lower().lstrip(".") in AUTOESCAPE_EXTENSIONS:
+                env = self.jinja.overlay(autoescape=True)
+            try:
+                return env.from_string(body).render(**context)
+            except TemplateError as e:
+                raise TemplateRenderError(str(e)) from e
+        try:
+            return template.render(**context)
         except TemplateError as e:
             raise TemplateRenderError(str(e)) from e
 

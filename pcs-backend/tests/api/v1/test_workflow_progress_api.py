@@ -14,12 +14,6 @@
 3. **项目隔离。** `workflow_id` 是多态的，无法 join 回项目；授权只能靠
    `workflow_progress.project_id`。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import contextlib
@@ -145,9 +139,16 @@ async def _seed(
 
 class TestReadWorkflowProgress:
     async def test_returns_rows_ordered_by_step_order(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """顺序即甘特图的横轴 —— 乱序会让进度条来回跳。"""
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         version = await _version(db_session, project_id)
         await _seed(
             db_session,
@@ -160,23 +161,30 @@ class TestReadWorkflowProgress:
             },
         )
 
-        resp = await client.get(_url(WorkflowType.SIGN, version.version_id), headers=auth)
+        resp = await strict_client.get(_url(WorkflowType.SIGN, version.version_id), headers=auth)
 
         assert resp.status_code == 200, resp.text
         items = resp.json()["items"]
         assert [i["step_order"] for i in items] == [1, 2, 3]
 
     async def test_returns_all_five_states(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """5 态计数恒定存在（零也出现）—— 甘特图按 5 态上色。
 
         缺一态前端要么画不出颜色、要么自己编一个；后者就是第二次真相源。
         """
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         version = await _version(db_session, project_id)
         await _seed(db_session, project_id=project_id, version_id=version.version_id)
 
-        resp = await client.get(_url(WorkflowType.SIGN, version.version_id), headers=auth)
+        resp = await strict_client.get(_url(WorkflowType.SIGN, version.version_id), headers=auth)
 
         body = resp.json()
         assert body["pending"] == 0
@@ -186,40 +194,47 @@ class TestReadWorkflowProgress:
         assert body["failed"] == 0
 
     async def test_unknown_workflow_returns_404(
-        self, client, auth
+        self, strict_client, auth
     ):
         """未知工作流 ⇒ 404，**不是空数组**。
 
         空数组会被前端画成「这条流程一个节点都没有」，
         而真相是「你查错了 ID」—— 两者在甘特图上长得一模一样。
         """
-        resp = await client.get(_url(WorkflowType.SIGN, uuid.uuid4()), headers=auth)
+        resp = await strict_client.get(_url(WorkflowType.SIGN, uuid.uuid4()), headers=auth)
 
         assert resp.status_code == 404, resp.text
         assert resp.json()["code"] == "WORKFLOW_NOT_FOUND"
 
     async def test_known_workflow_without_progress_returns_empty_items(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """工作流存在但还没产生观测行 ⇒ 200 + 空 items（与 404 区分开）。
 
         这条区分是上面那条 404 的意义所在：两者必须可分辨。
         """
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         version = await _version(db_session, project_id)
 
-        resp = await client.get(_url(WorkflowType.SIGN, version.version_id), headers=auth)
+        resp = await strict_client.get(_url(WorkflowType.SIGN, version.version_id), headers=auth)
 
         assert resp.status_code == 200, resp.text
         assert resp.json()["items"] == []
         assert resp.json()["total"] == 0
 
-    async def test_unknown_workflow_type_is_422_with_code(self, client, auth):
+    async def test_unknown_workflow_type_is_422_with_code(self, strict_client, auth):
         """URL 段不是合法 workflow_type ⇒ 422 + code（不是 404）。
 
         「类型不认识」是请求形状错，「工作流不存在」是资源不存在 ——
         混成一个码，前端没法据此决定「改代码」还是「改数据」。
         """
-        resp = await client.get(_url("NOT_A_TYPE", uuid.uuid4()), headers=auth)
+        resp = await strict_client.get(_url("NOT_A_TYPE", uuid.uuid4()), headers=auth)
 
         assert resp.status_code == 422, resp.text
         assert resp.json()["code"] == "WORKFLOW_TYPE_UNKNOWN"
@@ -279,13 +294,20 @@ class TestReadWorkflowProgress:
 
 class TestResponseContract:
     async def test_response_model_declares_every_field(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """零裸字段（P9A-DLV-010）：5 态计数是**显式字段**，不是 `dict[str, int]`。"""
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         version = await _version(db_session, project_id)
         await _seed(db_session, project_id=project_id, version_id=version.version_id)
 
-        resp = await client.get(_url(WorkflowType.SIGN, version.version_id), headers=auth)
+        resp = await strict_client.get(_url(WorkflowType.SIGN, version.version_id), headers=auth)
 
         assert set(resp.json()) == {
             "workflow_type", "workflow_id", "project_id", "total",

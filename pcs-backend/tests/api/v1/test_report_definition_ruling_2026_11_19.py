@@ -338,7 +338,7 @@ async def test_non_creator_cannot_obsolete_other_users_draft(
 
 
 async def test_create_workspace_with_unauthorized_project_is_404(
-    strict_client, db_session
+    grant_project, strict_client, db_session
 ):
     """⚠️ **`POST /workspaces` 指向无授权的项目 ⇒ ⇒ 404**。
 
@@ -346,7 +346,9 @@ async def test_create_workspace_with_unauthorized_project_is_404(
     ⇒ ⇒ 指向一个我**看不见**的项目 ⇒ ⇒ 展示字段被污染。
     """
     me = uuid.uuid4()
-    project = await _mk_project(db_session, name="别人的项目")   # **不**授权
+    project = await _mk_project(db_session, name="别人的项目")
+
+   # **不**授权
 
     r = await strict_client.post(
         f"/api/v1/workspaces?owner_id={me}",

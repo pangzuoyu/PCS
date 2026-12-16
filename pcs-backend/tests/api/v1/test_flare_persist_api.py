@@ -12,12 +12,6 @@
 - 不依赖真实 flare_system_results 表（SQLite 全表建；FlareSystemResult
   已通过 Base.metadata 全表创建）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -30,7 +24,7 @@ import pytest
 # ============================================================================
 
 
-async def test_flare_tip_endpoint_200(client, sample_user_token) -> None:
+async def test_flare_tip_endpoint_200(grant_actor_project, strict_client, sample_user_token) -> None:
     """POST /flare/tip 合法 body → 200 + FlareTipResponse（手算校核）。"""
     body: dict[str, Any] = {
         "project_id": str(uuid.uuid4()),
@@ -42,7 +36,11 @@ async def test_flare_tip_endpoint_200(client, sample_user_token) -> None:
         "specific_heat_ratio": 1.4,
         "target_mach": 0.2,
     }
-    r = await client.post(
+
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/flare/tip",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -59,7 +57,7 @@ async def test_flare_tip_endpoint_200(client, sample_user_token) -> None:
     assert data["formula_ref"] == "API_521_§5.15.6"
 
 
-async def test_flare_tip_endpoint_422(client, sample_user_token) -> None:
+async def test_flare_tip_endpoint_422(strict_client, sample_user_token) -> None:
     """POST /flare/tip P<=0 → 422 + FlareTipInputError envelope。"""
     body: dict[str, Any] = {
         "project_id": str(uuid.uuid4()),
@@ -70,7 +68,7 @@ async def test_flare_tip_endpoint_422(client, sample_user_token) -> None:
         "specific_heat_ratio": 1.4,
         "target_mach": 0.2,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flare/tip",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -78,7 +76,7 @@ async def test_flare_tip_endpoint_422(client, sample_user_token) -> None:
     assert r.status_code == 422, f"got {r.status_code}: {r.text}"
 
 
-async def test_flare_tip_endpoint_unauthenticated(client) -> None:
+async def test_flare_tip_endpoint_unauthenticated(strict_client) -> None:
     """POST /flare/tip 缺 auth header → 401/403。"""
     body: dict[str, Any] = {
         "project_id": str(uuid.uuid4()),
@@ -88,7 +86,7 @@ async def test_flare_tip_endpoint_unauthenticated(client) -> None:
         "tip_pressure_pa": 101325.0,
         "specific_heat_ratio": 1.4,
     }
-    r = await client.post("/api/v1/flare/tip", json=body)
+    r = await strict_client.post("/api/v1/flare/tip", json=body)
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
 
 
@@ -121,10 +119,13 @@ def _create_request_body(**overrides: Any) -> dict[str, Any]:
     return body
 
 
-async def test_create_flare_result_endpoint_201(client, sample_user_token) -> None:
+async def test_create_flare_result_endpoint_201(grant_actor_project, strict_client, sample_user_token) -> None:
     """POST /flare/results 合法 body → 201 + FlareResultResponse（record_hash 已设）。"""
     body = _create_request_body()
-    r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/flare/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -151,11 +152,11 @@ async def test_create_flare_result_endpoint_201(client, sample_user_token) -> No
 
 
 async def test_create_flare_result_endpoint_422_empty_tag(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST tag_number='' → 422（service 层 FlarePersistInputError）。"""
     body = _create_request_body(tag_number="")
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flare/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -164,11 +165,14 @@ async def test_create_flare_result_endpoint_422_empty_tag(
 
 
 async def test_create_flare_result_endpoint_422_invalid_status(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """POST sign_status='NOT_A_STATUS' → 422（enum 解析失败）。"""
     body = _create_request_body(sign_status="NOT_A_STATUS")
-    r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/flare/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -176,10 +180,10 @@ async def test_create_flare_result_endpoint_422_invalid_status(
     assert r.status_code == 422, f"got {r.status_code}: {r.text}"
 
 
-async def test_create_flare_result_endpoint_unauthenticated(client) -> None:
+async def test_create_flare_result_endpoint_unauthenticated(strict_client) -> None:
     """POST /flare/results 缺 auth → 401/403。"""
     body = _create_request_body()
-    r = await client.post("/api/v1/flare/results", json=body)
+    r = await strict_client.post("/api/v1/flare/results", json=body)
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
 
 
@@ -188,20 +192,23 @@ async def test_create_flare_result_endpoint_unauthenticated(client) -> None:
 # ============================================================================
 
 
-async def test_list_flare_results_endpoint_200(client, sample_user_token) -> None:
+async def test_list_flare_results_endpoint_200(
+    grant_actor_project, strict_client, sample_user_token
+) -> None:
     """GET /flare/results?project_id=X → 200 + FlareResultListResponse。
 
     端到端：先 POST 创建 2 行 → GET list 验证命中 2 行（默认 DRAFT/CHECKED
     filter）。
     """
     project_id = uuid.uuid4()
+    await grant_actor_project("test-user", project_id)
     # 创建 2 行（相同 project_id / 不同 tag_number）
     for i in range(2):
         body = _create_request_body(
             project_id=str(project_id),
             tag_number=f"FL-LIST-{i}",
         )
-        create_r = await client.post(
+        create_r = await strict_client.post(
             "/api/v1/flare/results",
             json=body,
             headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -209,7 +216,7 @@ async def test_list_flare_results_endpoint_200(client, sample_user_token) -> Non
         assert create_r.status_code == 201, create_r.text
 
     # GET list
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/flare/results?project_id={project_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -224,9 +231,9 @@ async def test_list_flare_results_endpoint_200(client, sample_user_token) -> Non
     assert {"FL-LIST-0", "FL-LIST-1"}.issubset(tag_numbers)
 
 
-async def test_list_flare_results_endpoint_401(client) -> None:
+async def test_list_flare_results_endpoint_401(strict_client) -> None:
     """GET /flare/results 缺 auth → 401/403。"""
-    r = await client.get(f"/api/v1/flare/results?project_id={uuid.uuid4()}")
+    r = await strict_client.get(f"/api/v1/flare/results?project_id={uuid.uuid4()}")
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
 
 
@@ -235,10 +242,13 @@ async def test_list_flare_results_endpoint_401(client) -> None:
 # ============================================================================
 
 
-async def test_get_flare_result_endpoint_200(client, sample_user_token) -> None:
+async def test_get_flare_result_endpoint_200(grant_actor_project, strict_client, sample_user_token) -> None:
     """GET /flare/results/{id} 已存在 → 200 + FlareResultResponse。"""
     body = _create_request_body(tag_number="FL-GET-001")
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/flare/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -246,7 +256,7 @@ async def test_get_flare_result_endpoint_200(client, sample_user_token) -> None:
     assert create_r.status_code == 201, create_r.text
     rid = create_r.json()["id"]
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/flare/results/{rid}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -256,9 +266,9 @@ async def test_get_flare_result_endpoint_200(client, sample_user_token) -> None:
     assert data["tag_number"] == "FL-GET-001"
 
 
-async def test_get_flare_result_endpoint_404(client, sample_user_token) -> None:
+async def test_get_flare_result_endpoint_404(strict_client, sample_user_token) -> None:
     """GET /flare/results/{不存在 UUID} → 404。"""
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/flare/results/{uuid.uuid4()}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -270,14 +280,17 @@ async def test_get_flare_result_endpoint_404(client, sample_user_token) -> None:
 # ============================================================================
 
 
-async def test_update_flare_result_endpoint_200(client, sample_user_token) -> None:
+async def test_update_flare_result_endpoint_200(grant_actor_project, strict_client, sample_user_token) -> None:
     """PATCH /flare/results/{id} DRAFT 状态 → 200 + FlareResultResponse（字段更新）。"""
     # 创建（DRAFT 默认）
     body = _create_request_body(
         tag_number="FL-PATCH-001",
         stack_height_m=20.0,
     )
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/flare/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -293,7 +306,7 @@ async def test_update_flare_result_endpoint_200(client, sample_user_token) -> No
         "radiation_at_grade_kw_m2": 3.8,
         "expected_hash": create_r.json()["record_hash"],
     }
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/flare/results/{rid}",
         json=patch_body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -304,9 +317,9 @@ async def test_update_flare_result_endpoint_200(client, sample_user_token) -> No
     assert data["radiation_at_grade_kw_m2"] == pytest.approx(3.8)
 
 
-async def test_update_flare_result_endpoint_404(client, sample_user_token) -> None:
+async def test_update_flare_result_endpoint_404(strict_client, sample_user_token) -> None:
     """PATCH /flare/results/{不存在 UUID} → 404。"""
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/flare/results/{uuid.uuid4()}",
         json={"stack_height_m": 35.0},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -319,7 +332,7 @@ async def test_update_flare_result_endpoint_404(client, sample_user_token) -> No
 # ============================================================================
 
 
-async def test_delete_flare_result_endpoint_204(client, sample_user_token) -> None:
+async def test_delete_flare_result_endpoint_204(grant_actor_project, strict_client, sample_user_token) -> None:
     """DELETE /flare/results/{id} → 204；后续 GET list 应被 OBSOLETE filter 过滤。"""
     # 创建
     project_id = uuid.uuid4()
@@ -327,7 +340,10 @@ async def test_delete_flare_result_endpoint_204(client, sample_user_token) -> No
         project_id=str(project_id),
         tag_number="FL-DEL-001",
     )
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/flare/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -336,14 +352,14 @@ async def test_delete_flare_result_endpoint_204(client, sample_user_token) -> No
     rid = create_r.json()["id"]
 
     # DELETE
-    r = await client.delete(
+    r = await strict_client.delete(
         f"/api/v1/flare/results/{rid}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
     assert r.status_code == 204, f"got {r.status_code}: {r.text}"
 
     # list 应不命中（OBSOLETE 被默认 filter 过滤）
-    list_r = await client.get(
+    list_r = await strict_client.get(
         f"/api/v1/flare/results?project_id={project_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -352,9 +368,9 @@ async def test_delete_flare_result_endpoint_204(client, sample_user_token) -> No
     assert rid not in ids, "软删后默认 list filter 应排除 OBSOLETE"
 
 
-async def test_delete_flare_result_endpoint_404(client, sample_user_token) -> None:
+async def test_delete_flare_result_endpoint_404(strict_client, sample_user_token) -> None:
     """DELETE /flare/results/{不存在 UUID} → 404。"""
-    r = await client.delete(
+    r = await strict_client.delete(
         f"/api/v1/flare/results/{uuid.uuid4()}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
