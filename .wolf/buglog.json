@@ -9622,7 +9622,10 @@
         "exit-code",
         "pipeline-masking",
         "false-green"
-      ]
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-12-16",
+      "recurrence": "2026-12-16 · 批 G **再次**踩中：批 G 新增 `app/services/config_contract.py` ⇒ 依赖图再次过期 ⇒ 默认车道第 1 轮 `test_gate_exits_zero` 红（文档闸 exit 1）⇒ 重生成后第 2 轮 7836 passed ⇒ **同一根因、第二次** ⇒ ⇒ ⇒ **「新增/删除后端模块 ⇒ 重生成依赖图」至今仍只靠人记** ⇒ ⇒ ⇒ 长期解法（挂进 pre-commit）**仍未做**。"
     },
     {
       "id": "bug-2350",
