@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T06:10:53.651Z",
-    "fileCount": 2083,
+    "lastScanned": "2026-12-16T10:42:07.217Z",
+    "fileCount": 2092,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "6d585d4eabddb2e3a986d42be5b8e7ab410afdc04032da2fcecbdf4a9c782324",
-    "storeUpdatedAt": "2026-12-16T06:10:53.667Z",
-    "rootHash": "99613926060b7aee"
+    "renderedHash": "47f5ec763daa59e4435f9bf57952b018fbe7c1d37e42df3fcb1fba54dc8361dc",
+    "storeUpdatedAt": "2026-12-16T10:42:07.231Z",
+    "rootHash": "e8e1e294ae6896b8"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12354,11 +12354,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 46157,
-      "hash": "7717a0590521b1cc",
-      "size": 298006,
-      "mtimeMs": 1797400380134.0132,
-      "updatedAt": "2026-12-16T05:53:00.191Z",
+      "tokens": 47375,
+      "hash": "cb41d6299f25cda0",
+      "size": 305004,
+      "mtimeMs": 1797417727159.95,
+      "updatedAt": "2026-12-16T10:42:07.216Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -28510,26 +28510,26 @@
     },
     "pcs-frontend/src/pages/config/AssetListPage.tsx": {
       "description": "AssetListPage — CONFIG 资产列表 + 详情（P45-2-3 / Task 21）。",
-      "tokens": 3308,
-      "hash": "f9224559468e0a5d",
-      "size": 13321,
-      "mtimeMs": 1797401245828.6887,
-      "updatedAt": "2026-12-16T06:07:25.897Z",
+      "tokens": 3236,
+      "hash": "de729d6309d15a96",
+      "size": 13327,
+      "mtimeMs": 1797413977505.3303,
+      "updatedAt": "2026-12-16T09:39:37.566Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 58,
-          "endLine": 89,
-          "tokens": 229
+          "startLine": 66,
+          "endLine": 84,
+          "tokens": 159
         },
         {
           "name": "AssetListPage",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 370,
-          "tokens": 2597
+          "startLine": 85,
+          "endLine": 353,
+          "tokens": 2511
         }
       ]
     },
@@ -55511,25 +55511,25 @@
     },
     "pcs-backend/scripts/seed_project_templates.py": {
       "description": "种**项目模板** + 一个**未占用的 FORMAL 工作区**（幂等）—— P10-K · W-0。",
-      "tokens": 3547,
-      "hash": "6c2b913f1edfc2b4",
-      "size": 14928,
-      "mtimeMs": 1797346245440.7986,
-      "updatedAt": "2026-12-15T14:50:45.491Z",
+      "tokens": 3614,
+      "hash": "070239c5e949ef2c",
+      "size": 15248,
+      "mtimeMs": 1797414263803.4792,
+      "updatedAt": "2026-12-16T09:44:23.859Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_seed",
           "kind": "fn",
-          "startLine": 211,
-          "endLine": 367,
+          "startLine": 215,
+          "endLine": 371,
           "tokens": 1601
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 368,
-          "endLine": 383,
+          "startLine": 372,
+          "endLine": 387,
           "tokens": 122
         }
       ]
@@ -63002,12 +63002,12 @@
       ]
     },
     "pcs-backend/app/services/project_template_service.py": {
-      "description": "import: validate_config, load, get_default_pipe_class_ids, get_pipe_code_template_id + 3 more",
-      "tokens": 10268,
-      "hash": "f756f85f7260b916",
-      "size": 41629,
-      "mtimeMs": 1797346094946.8738,
-      "updatedAt": "2026-12-15T14:48:15.001Z",
+      "description": "import: validate_config, load, get_default_pipe_class_ids, get_pipe_code_template_id + 4 more",
+      "tokens": 10811,
+      "hash": "dddcf2b3aeacab03",
+      "size": 44270,
+      "mtimeMs": 1797414255611.3958,
+      "updatedAt": "2026-12-16T09:44:15.673Z",
       "source": "hook",
       "symbols": [
         {
@@ -63021,21 +63021,21 @@
           "name": "ProjectTemplateService",
           "kind": "class",
           "startLine": 53,
-          "endLine": 667,
-          "tokens": 6766
+          "endLine": 712,
+          "tokens": 7309
         },
         {
           "name": "_flatten_bedd_defaults",
           "kind": "fn",
-          "startLine": 668,
-          "endLine": 696,
+          "startLine": 713,
+          "endLine": 741,
           "tokens": 285
         },
         {
           "name": "ProjectTemplateGovernance",
           "kind": "class",
-          "startLine": 697,
-          "endLine": 975,
+          "startLine": 742,
+          "endLine": 1020,
           "tokens": 2767
         }
       ]
@@ -78664,19 +78664,19 @@
     },
     "pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx": {
       "description": "项目模板**治理页**的守卫（裁决实施批 F · TODO-314）。",
-      "tokens": 2429,
-      "hash": "bddfb346391c77b5",
-      "size": 9882,
-      "mtimeMs": 1797401453596.0745,
-      "updatedAt": "2026-12-16T06:10:53.651Z",
+      "tokens": 2534,
+      "hash": "c2bccc46e2b07299",
+      "size": 10377,
+      "mtimeMs": 1797414141387.1968,
+      "updatedAt": "2026-12-16T09:42:21.443Z",
       "source": "hook",
       "symbols": [
         {
           "name": "rowOf",
           "kind": "fn",
           "startLine": 107,
-          "endLine": 252,
-          "tokens": 1566
+          "endLine": 261,
+          "tokens": 1663
         }
       ]
     },
@@ -78789,11 +78789,11 @@
     },
     "pcs-frontend/src/api/configAssets.ts": {
       "description": "配置资产（`config_assets`）的动作客户端（裁决实施批 F · Task 4）。",
-      "tokens": 285,
-      "hash": "1965c22ee4934174",
-      "size": 1226,
-      "mtimeMs": 1797396703351.6348,
-      "updatedAt": "2026-12-16T04:51:43.412Z",
+      "tokens": 310,
+      "hash": "a8e4b15f635daab2",
+      "size": 1327,
+      "mtimeMs": 1797413825791.3987,
+      "updatedAt": "2026-12-16T09:37:05.847Z",
       "source": "hook"
     },
     "pcs-backend/scripts/pytest_default.sh": {
@@ -79312,46 +79312,46 @@
     },
     "pcs-frontend/src/mocks/configAssets.ts": {
       "description": "MSW mock —— 配置资产（`config_assets`）的**状态流转**四端点（裁决实施批 F）。",
-      "tokens": 1849,
-      "hash": "7e76815b9b9b5a9e",
-      "size": 8511,
-      "mtimeMs": 1797401301108.4763,
-      "updatedAt": "2026-12-16T06:08:21.163Z",
+      "tokens": 2013,
+      "hash": "b8cff7782727f03b",
+      "size": 9163,
+      "mtimeMs": 1797413799106.0337,
+      "updatedAt": "2026-12-16T09:36:39.161Z",
       "source": "hook",
       "symbols": [
         {
           "name": "resetConfigAssetMocks",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 95,
+          "startLine": 108,
+          "endLine": 113,
           "tokens": 52
         },
         {
           "name": "configAssetRows",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 106,
+          "startLine": 114,
+          "endLine": 124,
           "tokens": 93
         },
         {
           "name": "errorEnvelope",
           "kind": "fn",
-          "startLine": 107,
-          "endLine": 122,
+          "startLine": 125,
+          "endLine": 140,
           "tokens": 154
         },
         {
           "name": "approveTarget",
           "kind": "fn",
-          "startLine": 123,
-          "endLine": 134,
+          "startLine": 141,
+          "endLine": 152,
           "tokens": 121
         },
         {
           "name": "transition",
           "kind": "fn",
-          "startLine": 135,
-          "endLine": 179,
+          "startLine": 153,
+          "endLine": 197,
           "tokens": 506
         }
       ]
@@ -79409,6 +79409,274 @@
           "tokens": 702
         }
       ]
+    },
+    "docs/superpowers/plans/2026-12-16-ruling-implementation-batch7.md": {
+      "description": "裁决实施批 G —— 未解决问题 1~5 收口（2026-12-16）",
+      "tokens": 2334,
+      "hash": "de24bfacd66d0b4b",
+      "size": 12676,
+      "mtimeMs": 1797415018396.2444,
+      "updatedAt": "2026-12-16T09:56:58.544Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/services/config_contract.py": {
+      "description": "配置 / 模板治理面 —— **跨语言契约快照**（裁决实施批 G · `TODO-326`）。",
+      "tokens": 1390,
+      "hash": "6dfa680f70848f5c",
+      "size": 6436,
+      "mtimeMs": 1797414030175.952,
+      "updatedAt": "2026-12-16T09:40:30.239Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_config_asset_category_pairs",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 97,
+          "tokens": 440
+        },
+        {
+          "name": "config_category_semantics",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 109,
+          "tokens": 98
+        },
+        {
+          "name": "config_state_machine_contract",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 140,
+          "tokens": 359
+        }
+      ]
+    },
+    "pcs-backend/tests/architecture/test_frontend_config_contract.py": {
+      "description": "前端治理面契约快照 ↔ 后端真身（裁决实施批 G · `TODO-326`）。",
+      "tokens": 920,
+      "hash": "75b4916656bf2f3e",
+      "size": 4474,
+      "mtimeMs": 1797413773144.6704,
+      "updatedAt": "2026-12-16T09:36:13.201Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_snapshot_path",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 55,
+          "tokens": 88
+        },
+        {
+          "name": "_snapshot",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 59,
+          "tokens": 27
+        },
+        {
+          "name": "test_frontend_snapshot_matches_backend",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 74,
+          "tokens": 157
+        },
+        {
+          "name": "test_snapshot_error_codes_exist_in_backend_vocabulary",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 86,
+          "tokens": 110
+        },
+        {
+          "name": "test_snapshot_contains_the_transitions_the_handwritten_table_missed",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 105,
+          "tokens": 164
+        },
+        {
+          "name": "test_snapshot_double_signoff_covers_category_2",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 109,
+          "tokens": 50
+        }
+      ]
+    },
+    "pcs-frontend/src/constants/configStateMachine.ts": {
+      "description": "治理面（**配置资产** + **项目模板**）的状态机 / 错误码 —— **唯一真相源**。",
+      "tokens": 904,
+      "hash": "f59df987a7a8fc0d",
+      "size": 4214,
+      "mtimeMs": 1797414040941.0762,
+      "updatedAt": "2026-12-16T09:40:40.997Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ConfigStateMachineSnapshot",
+          "kind": "section",
+          "startLine": 19,
+          "endLine": 67,
+          "tokens": 434
+        },
+        {
+          "name": "isCategorySubtypeValid",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 78,
+          "tokens": 98
+        },
+        {
+          "name": "allowedActions",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 84,
+          "tokens": 65
+        },
+        {
+          "name": "isActionAllowed",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 94,
+          "tokens": 92
+        },
+        {
+          "name": "targetOf",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 98,
+          "tokens": 34
+        }
+      ]
+    },
+    "pcs-frontend/tests/constants/configStateMachine.test.ts": {
+      "description": "治理面**跨语言契约** —— 前端快照 ↔ 后端真身（裁决实施批 G · `TODO-326`）。",
+      "tokens": 1926,
+      "hash": "3d72a2393494c934",
+      "size": 7631,
+      "mtimeMs": 1797413894875.3066,
+      "updatedAt": "2026-12-16T09:38:14.928Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "assetFlow",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 67,
+          "tokens": 53
+        },
+        {
+          "name": "templateFlow",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 186,
+          "tokens": 1334
+        }
+      ]
+    },
+    "pcs-frontend/tests/mocks/configSeedSemantics.test.ts": {
+      "description": "mock 种子的**类别 / 子类语义**（裁决实施批 G · `TODO-323`）。",
+      "tokens": 679,
+      "hash": "de329686a505a252",
+      "size": 2958,
+      "mtimeMs": 1797414047917.1562,
+      "updatedAt": "2026-12-16T09:40:47.970Z",
+      "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_024_template_attachment_required_true.py": {
+      "description": "p10_024：`customer_approval.attachment_required` 归一为 `true`（TODO-315）。",
+      "tokens": 941,
+      "hash": "9626a9746ef05bca",
+      "size": 4391,
+      "mtimeMs": 1797414282604.6692,
+      "updatedAt": "2026-12-16T09:44:42.658Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 92,
+          "tokens": 394
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 101,
+          "tokens": 72
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_project_template_attachment_required.py": {
+      "description": "`customer_approval.attachment_required=false` ⇒ **422 TEMPLATE_CONFIG_INVALID**。",
+      "tokens": 1042,
+      "hash": "05119c91591701a8",
+      "size": 4508,
+      "mtimeMs": 1797414316619.0088,
+      "updatedAt": "2026-12-16T09:45:16.672Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_config",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 42,
+          "tokens": 80
+        },
+        {
+          "name": "test_attachment_required_false_is_rejected",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 55,
+          "tokens": 122
+        },
+        {
+          "name": "test_rejection_message_names_the_field",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 64,
+          "tokens": 89
+        },
+        {
+          "name": "test_attachment_required_true_passes",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 71,
+          "tokens": 77
+        },
+        {
+          "name": "test_absent_attachment_required_passes",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 78,
+          "tokens": 79
+        },
+        {
+          "name": "test_config_without_customer_approval_passes",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 84,
+          "tokens": 67
+        },
+        {
+          "name": "test_validate_config_is_the_single_choke_point",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 103,
+          "tokens": 222
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch7.md": {
+      "description": "QA 报告 —— 裁决实施批 G（未解决问题 1~5 收口批）· 2026-12-16",
+      "tokens": 2163,
+      "hash": "204e0f6dcf4916d2",
+      "size": 12353,
+      "mtimeMs": 1797417701644.5454,
+      "updatedAt": "2026-12-16T10:41:41.698Z",
+      "source": "hook"
     }
   }
 }

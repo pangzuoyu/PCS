@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T06:10:53.651Z
-> Files: 2083 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T10:42:07.217Z
+> Files: 2092 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4527 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~46157 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~47375 tok)
 
 ## .claude/rules/
 
@@ -243,6 +243,7 @@
 - `qa-report-pcs-backend-2026-12-15-ruling-batch4.md` — QA 报告 · PCS 后端 · 裁决实施批 D（`TODO-240` 发布端点 + 发布期闸） (~1729 tok)
 - `qa-report-pcs-backend-2026-12-16-ruling-batch5.md` — QA 报告 · PCS 后端 · 裁决实施批 E（**配置面批**） (~3126 tok)
 - `qa-report-pcs-backend-2026-12-16-ruling-batch6.md` — QA 报告 —— 裁决实施批 F（前端治理批）· 2026-12-16 (~1398 tok)
+- `qa-report-pcs-backend-2026-12-16-ruling-batch7.md` — QA 报告 —— 裁决实施批 G（未解决问题 1~5 收口批）· 2026-12-16 (~2163 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -910,6 +911,7 @@
 - `2026-12-15-ruling-implementation-batch4.md` — 裁决实施批 D —— `TODO-240`（设备一览表**发布端点 + 发布期闸**） (~702 tok)
 - `2026-12-15-ruling-implementation-batch5.md` — 裁决实施批 E —— **配置面批**（`TODO-206` + `customer_approval` 代录闸 + `TODO-219`） (~1797 tok)
 - `2026-12-16-ruling-implementation-batch6.md` — 裁决实施批 F（前端治理批）Implementation Plan (~3938 tok)
+- `2026-12-16-ruling-implementation-batch7.md` — 裁决实施批 G —— 未解决问题 1~5 收口（2026-12-16） (~2334 tok)
 
 ## docs/superpowers/specs/
 
@@ -1629,6 +1631,7 @@
 - `p10_021_deliverable_type_comment.py` — p10_021：`deliverables.deliverable_type` 的**列注释**改成「指向唯一词表」（TODO-291 #8）。 (~709 tok)
 - `p10_022_report_files_file_sha256.py` — p10_022：`report_files` 加 `file_sha256` 列（渲染后字节的摘要 · TODO-295）。 (~540 tok)
 - `p10_023_project_template_config_asset.py` — p10_023：项目模板挂进配置治理层（`TODO-206` · 裁决实施批 E · E1/E2/E5）。 (~1723 tok)
+- `p10_024_template_attachment_required_true.py` — p10_024：`customer_approval.attachment_required` 归一为 `true`（TODO-315）。 (~941 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1836,6 +1839,7 @@
 - `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12620 tok)
 - `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~6866 tok)
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1376 tok)
+- `config_contract.py` — 配置 / 模板治理面 —— **跨语言契约快照**（裁决实施批 G · `TODO-326`）。 (~1390 tok)
 - `conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务（spec V1.6 §3.4）。 (~7579 tok)
 - `conflict_types.py` — 冲突检测的**公共类型**（Conflict / ConflictLevel / ConflictReport）。 (~686 tok)
 - `deliverable_service.py` — 交付物读服务（P1-7+ D 模块 / P8 前置）。 (~2630 tok)
@@ -1860,7 +1864,7 @@
 - `proii_composition.py` — PRO/II 组成 → **摩尔分率**（P10-C · T4 · TODO-156）。 (~958 tok)
 - `proii_parser.py` — P3.2 SIM-2：PRO/II .inp + .out 双文件解析器（spec V1.6 §3.2 + §3.3.2）。 (~34287 tok)
 - `proii_rules.py` — TODO-035：PRO/II 导入校验规则（spec §4.3 PR-V01~V14 + §4.4 PRX-V01~V08 · 共 22 条）。 (~8681 tok)
-- `project_template_service.py` — import: validate_config, load, get_default_pipe_class_ids, get_pipe_code_template_id + 3 more (~10268 tok)
+- `project_template_service.py` — import: validate_config, load, get_default_pipe_class_ids, get_pipe_code_template_id + 4 more (~10811 tok)
 - `property_auto_complete.py` — P3.2 SIM-21：物性自动补全（spec V1.6 §5.6 + §5.3）。 (~3108 tok)
 - `record_capabilities.py` — 记录能力谓词（TODO-058 裁决，2026-10-20）。 (~922 tok)
 - `record_snapshot_codec.py` — 记录快照的**数据编解码**（TODO-087）。 (~1917 tok)
@@ -2042,7 +2046,7 @@
 - `run_real_backend_e2e.sh` — 真后端 Playwright 车道 —— **一条脚本**跑完五步（TODO-235）。 (~813 tok)
 - `seed_e2e_data.py` — E2E 种子数据（P10-A · Task T2）—— **幂等**。 (~2797 tok)
 - `seed_e2e_flows.py` — 流程级 E2E 种子 —— P10-B（`scripts/seed_e2e_flows.py`）。 (~9673 tok)
-- `seed_project_templates.py` — 种**项目模板** + 一个**未占用的 FORMAL 工作区**（幂等）—— P10-K · W-0。 (~3547 tok)
+- `seed_project_templates.py` — 种**项目模板** + 一个**未占用的 FORMAL 工作区**（幂等）—— P10-K · W-0。 (~3614 tok)
 - `seed_user_project_access.py` — 给「指定用户名 × 指定项目」授权（幂等）—— P9B-4 紧急批次 T0。 (~1468 tok)
 - `serve_e2e_backend.sh` — 真后端通道的**后端**起服脚本 —— P10-B 评审 #23。 (~634 tok)
 - `verify_component_cas.py` — **联网**核对 `component_cas.py` 的 CAS 号（TODO-196 · bug-2197）。 (~2784 tok)
@@ -2268,6 +2272,7 @@
 - `test_deliverable_sign_status_writes.py` — `deliverables.sign_status` 的**写点**架构棘轮（TODO-248 · TODO-249）。 (~2742 tok)
 - `test_edit_conflict_contract.py` — 编辑冲突的 409 契约必须**在 OpenAPI 里**（P9A-5 追加）。 (~962 tok)
 - `test_equipment_status_vocabulary.py` — 前端设备状态词表 ↔ 后端 `EquipmentStatus` 枚举（TODO-239）。 (~612 tok)
+- `test_frontend_config_contract.py` — 前端治理面契约快照 ↔ 后端真身（裁决实施批 G · `TODO-326`）。 (~920 tok)
 - `test_frontend_state_machine_seed.py` — 前端 MSW 的状态机 seed ↔ 后端真身（P9B-2 · T10 · R-19）。 (~648 tok)
 - `test_imports.py` — /*.py，返回 {file_relpath: {imported_top_modules}}。 (~3150 tok)
 - `test_lock_no_third_party_index.py` — `uv.lock` 里**不许有第三方索引/镜像 URL**（P10-F · F4-T2 收尾）。 (~699 tok)
@@ -2458,6 +2463,7 @@
 - `test_proii_commit_blocked.py` — TODO-245（批 J · 用户裁决 D-5）：PRO/II 的 **commit 拒 BLOCK**。 (~1604 tok)
 - `test_proii_composition_mole.py` — PRO/II 组成 → **摩尔分率**（P10-C · T4 · TODO-156）。 (~1367 tok)
 - `test_proii_pressure_unit.py` — TODO-247（批 J）：`.inp` **压力单位**从 `DIMENSION … STDPRES=` 推导。 (~2323 tok)
+- `test_project_template_attachment_required.py` — `customer_approval.attachment_required=false` ⇒ **422 TEMPLATE_CONFIG_INVALID**。 (~1042 tok)
 - `test_record_capabilities.py` — `record_capabilities` 测试（TODO-058 裁决的落地契约）。 (~1308 tok)
 - `test_record_hash_invariant.py` — record_hash 不变式（P9A-4 D0 · ADR-0048 §⑥）。 (~3104 tok)
 - `test_record_publication_gate.py` — 「记录已对外生效」的两道门（TODO-082）。 (~2044 tok)
@@ -2611,7 +2617,7 @@
 - `changeNotices.ts` — 变更单闭环 API 客户端（TODO-083 · P9A-DLV-011 T4 的前端面）。 (~714 tok)
 - `client.ts` — 401 里**表示会话结束**的错误码。 (~940 tok)
 - `common.ts` — COMMON 计算 API 客户端（P6-5 前端补课 / 3 计算页）。 (~713 tok)
-- `configAssets.ts` — 配置资产（`config_assets`）的动作客户端（裁决实施批 F · Task 4）。 (~285 tok)
+- `configAssets.ts` — 配置资产（`config_assets`）的动作客户端（裁决实施批 F · Task 4）。 (~310 tok)
 - `coolTower.ts` — COOL_TOWER 计算 API 客户端（批 R · TODO-270 · 批 S2k「存为结果」）。 (~487 tok)
 - `deliverables.ts` — 交付物读面客户端 —— P9B-2 · SPEC §6.24 / §7.19。 (~1437 tok)
 - `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~396 tok)
@@ -2662,6 +2668,7 @@
 
 ## pcs-frontend/src/constants/
 
+- `configStateMachine.ts` — 治理面（**配置资产** + **项目模板**）的状态机 / 错误码 —— **唯一真相源**。 (~904 tok)
 - `env.ts` — 前端常量统一来源（P5 frontend 收口 checklist 收口项 #1）。 (~294 tok)
 - `equipmentStatus.json` (~20 tok)
 
@@ -2684,7 +2691,7 @@
 
 - `browser.ts` — MSW browser worker — dev 环境挂载（P45-0-5） (~418 tok)
 - `changeNotices.ts` — 变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。 (~2150 tok)
-- `configAssets.ts` — MSW mock —— 配置资产（`config_assets`）的**状态流转**四端点（裁决实施批 F）。 (~1849 tok)
+- `configAssets.ts` — MSW mock —— 配置资产（`config_assets`）的**状态流转**四端点（裁决实施批 F）。 (~2013 tok)
 - `fixtures.ts` — MSW mock 的**共享 fixture / helper**（TODO-098 拆分产物）。 (~6738 tok)
 - `handlers.ts` — MSW handlers —— 离线 mock server 的**聚合模块**（P45-0-5 + QA 2026-09-16） (~1226 tok)
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1436 tok)
@@ -2747,7 +2754,7 @@
 
 ## pcs-frontend/src/pages/config/
 
-- `AssetListPage.tsx` — AssetListPage — CONFIG 资产列表 + 详情（P45-2-3 / Task 21）。 (~3308 tok)
+- `AssetListPage.tsx` — AssetListPage — CONFIG 资产列表 + 详情（P45-2-3 / Task 21）。 (~3236 tok)
 - `FormulaEditorPage.tsx` — FormulaEditorPage — 公式编辑器（P45-2-4 / Task 22）。 (~3906 tok)
 - `ProjectTemplatePage.tsx` — ProjectTemplatePage —— 项目模板**治理页**（裁决实施批 F · TODO-314）。 (~2974 tok)
 
@@ -2909,6 +2916,10 @@
 - `WorkflowProgressPanel.test.tsx` — WorkflowProgressPanel 的守卫（P9B-1 Task T5 · SPEC §6.24）。 (~2850 tok)
 - `workspaceSelector.test.tsx` — **工作区选择器**测试（批 A3 · T1-b · TODO-167 · SPEC §3.2 TopBar）。 (~1787 tok)
 
+## pcs-frontend/tests/constants/
+
+- `configStateMachine.test.ts` — 治理面**跨语言契约** —— 前端快照 ↔ 后端真身（裁决实施批 G · `TODO-326`）。 (~1926 tok)
+
 ## pcs-frontend/tests/hooks/
 
 - `useEditBaseline.test.ts` — 三档基线判定的守卫（P9B-1 Task T2）。 (~1294 tok)
@@ -2930,6 +2941,7 @@
 - `batch-submit-404.test.ts` — mock 的 **batch-submit 404 分支**必须有机器校验（评审 MINOR · M-6）。 (~1451 tok)
 - `change_notice_cancel.test.ts` — MSW 变更单 mock 的**作废报错口径**（批 F · 用户裁决「统一成 409」）。 (~998 tok)
 - `configAssetTransitions.test.ts` — MSW mock —— 配置资产**流转四端点**（裁决实施批 F · TODO-312）。 (~1549 tok)
+- `configSeedSemantics.test.ts` — mock 种子的**类别 / 子类语义**（裁决实施批 G · `TODO-323`）。 (~679 tok)
 - `contract_debt_193.test.ts` — **14 条 mock ↔ 契约欠账已还**（TODO-193 · P10-H · T3）。 (~2616 tok)
 - `contract_uuid_fields_s2l.test.ts` — 契约声明 `format: uuid` 的字段 —— **批末审计补漏**（批 S2l · TODO-276）。 (~1183 tok)
 - `coolTowerStore.test.ts` — mock 的**内存 store**（批 S2l · TODO-277）。 (~1098 tok)
@@ -2975,7 +2987,7 @@
 
 - `AssetListPage.flow.test.tsx` — 配置资产的**状态流转**动作（裁决实施批 F · Task 4）。 (~1631 tok)
 - `AssetListPage.test.tsx` — AssetListPage 测试（P45-2-3 / Task 21）。 (~3158 tok)
-- `ProjectTemplatePage.test.tsx` — 项目模板**治理页**的守卫（裁决实施批 F · TODO-314）。 (~2429 tok)
+- `ProjectTemplatePage.test.tsx` — 项目模板**治理页**的守卫（裁决实施批 F · TODO-314）。 (~2534 tok)
 
 ## pcs-frontend/tests/pages/cool_tower/
 
