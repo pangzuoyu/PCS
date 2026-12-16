@@ -20,7 +20,13 @@ import { resetProjectTemplateMocks } from '../../src/mocks/projectTemplates';
 
 const server = setupServer(...handlers, ...devOnlyMockHandlers);
 
-const AUTH = { Authorization: 'Bearer test-token' };
+/**
+ * ⚠️ **token 里带用户名**（`TODO-325`）：mock 从 token 认 actor ⇒ ⇒ ⇒
+ * `mock-jwt-token:dan` ⇒ SYSTEM_ADMIN（后端治理端点也只对 SYSTEM_ADMIN 开）。
+ */
+const AUTH = { Authorization: 'Bearer mock-jwt-token:dan' };
+/** DESIGNER（alice）⇒ 角色不够 ⇒ 403。 */
+const DESIGNER_AUTH = { Authorization: 'Bearer mock-jwt-token:alice' };
 
 /** 治理 mock 里的 5 个 template_id（顺序 = `seedGovernanceTemplates` 的顺序）。 */
 const DRAFT = '00000000-0000-0000-0000-00000000d001';
@@ -45,6 +51,26 @@ describe('项目模板治理 mock（批 F · TODO-314）', () => {
     const resp = await flow(DRAFT, 'submit', false);
     expect(resp.status).toBe(401);
     expect((await resp.json()).code).toBe('MISSING_BEARER');
+  });
+
+  it('⚠️ **角色不够 ⇒ 403**（`ROLE_FORBIDDEN`）—— mock 与后端 `require_roles` 同口径', async () => {
+    // ⚠️ `TODO-325`：治理端点在后端是 **SYSTEM_ADMIN 专属**
+    // ⇒ ⇒ ⇒ mock 若只认「有没有 Bearer」⇒ ⇒ ⇒ DESIGNER 在 dev 里也看得见整张治理表
+    // ⇒ ⇒ ⇒ 「替身比被测物更宽容」⇒ ⇒ ⇒ dev 与生产表现不一致。
+    for (const path of [
+      '/api/v1/admin/project-templates',
+      `/api/v1/project-templates/${DRAFT}/submit`,
+    ]) {
+      const resp = await fetch(path, {
+        method: path.includes('admin') ? 'GET' : 'POST',
+        headers: DESIGNER_AUTH,
+      });
+      expect(resp.status, `${path} 对 DESIGNER 应 403`).toBe(403);
+      const body = await resp.json();
+      expect(body.code).toBe('ROLE_FORBIDDEN');
+      // ⇒ ⇒ ⇒ 信封仍是四件套（后端全局 handler 的形状）
+      expect(Object.keys(body).sort()).toEqual(['code', 'detail', 'message', 'trace_id']);
+    }
   });
 
   it('错误信封是**完整的 PCS 信封**（code/message/detail/trace_id 四件套）', async () => {

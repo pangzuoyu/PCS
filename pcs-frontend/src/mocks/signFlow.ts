@@ -12,6 +12,7 @@ import { http, HttpResponse } from 'msw';
 
 import type { components } from '../types/api';
 
+import { requireMockRole } from './auth';
 import { bindRecordMatrix } from './signatureMatrices';
 import { USER_ALICE, VERSION_2, newMockUuid } from './seed/ids';
 import { createdProjects } from './seed/projects';
@@ -41,6 +42,13 @@ type ProjectOut = components['schemas']['ProjectOut'];
 function isAuthed(request: Request): boolean {
   return request.headers.get('Authorization') !== null;
 }
+
+/**
+ * ADMIN 端点的**允许角色**（照后端 `app/api/v1/admin_users.py` ⇒ `SYSTEM_ADMIN`）。
+ *
+ * ⚠️ **`TODO-325`** —— 治「mock 比后端更宽容」⇒ ⇒ ⇒ dev 与生产同口径。
+ */
+const ADMIN_ONLY = ['SYSTEM_ADMIN'] as const;
 
 /** 运行期新建对象的 id 计数（契约里这些字段都是 `format: uuid`）。 */
 let projectCounter = 1;
@@ -456,17 +464,15 @@ export const signFlowHandlers = [
 
   // === ADMIN：用户列表 ===
   http.get('/api/v1/admin/users', ({ request }) => {
-    if (!isAuthed(request)) {
-      return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
-    }
+    const denied = requireMockRole(request, ADMIN_ONLY);
+    if (denied) return denied;
     return HttpResponse.json(seedAdminUsers);
   }),
 
   // === ADMIN：停用（回显新的 token_version）===
   http.put('/api/v1/admin/users/:user_id/disable', ({ request, params }) => {
-    if (!isAuthed(request)) {
-      return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
-    }
+    const denied = requireMockRole(request, ADMIN_ONLY);
+    if (denied) return denied;
     const userId = String(params['user_id']);
     const user = seedAdminUsers.find((u) => u.user_id === userId);
     if (!user) {
@@ -488,9 +494,8 @@ export const signFlowHandlers = [
 
   // === ADMIN：改角色（TODO-092 · 回显新的 roles 与 token_version）===
   http.put('/api/v1/admin/users/:user_id/roles', async ({ request, params }) => {
-    if (!isAuthed(request)) {
-      return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
-    }
+    const denied = requireMockRole(request, ADMIN_ONLY);
+    if (denied) return denied;
     const userId = String(params['user_id']);
     const user = seedAdminUsers.find((u) => u.user_id === userId);
     if (!user) {
@@ -522,9 +527,8 @@ export const signFlowHandlers = [
 
   // === ADMIN：AD 同步 ===
   http.post('/api/v1/admin/users/sync', ({ request }) => {
-    if (!isAuthed(request)) {
-      return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
-    }
+    const denied = requireMockRole(request, ADMIN_ONLY);
+    if (denied) return denied;
     const body: AdSyncResultOut = {
       ok: true,
       created: 1,
