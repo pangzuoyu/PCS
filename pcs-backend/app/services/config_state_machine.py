@@ -98,7 +98,7 @@ class ConfigStateMachine:
                 f"{asset.status} → {action.value} 不允许"
             )
         old_status = asset.status
-        asset.status = _NEXT_STATUS[action]
+        asset.status = NEXT_STATUS[action]
         await self.session.flush()
 
         detail: dict[str, Any] = {
@@ -208,10 +208,15 @@ class ConfigStateMachine:
 
 
 # transition → next status（如果需要"中间不变"的 OBSOLETE / 拒绝等也唯一确定）
-_NEXT_STATUS: dict[ConfigTransition, str] = {
+#: ⚠️ **公开**（裁决实施批 G · TODO-326）—— 跨语言契约快照从这里取
+#: ⇒ ⇒ ⇒ 前端不再手抄「动作 → 目标状态」⇒ ⇒ ⇒ 抄错即漂移。
+NEXT_STATUS: dict[ConfigTransition, str] = {
     ConfigTransition.SUBMIT: ConfigStatus.PENDING.value,
     ConfigTransition.APPROVE: ConfigStatus.APPROVED.value,
     ConfigTransition.REJECT: ConfigStatus.DRAFT.value,
     ConfigTransition.PUBLISH: ConfigStatus.PUBLISHED.value,
     ConfigTransition.OBSOLETE: ConfigStatus.OBSOLETE.value,
 }
+
+#: 动作**值**（字符串）→ 目标状态（**跨语言快照用** ⇒ 免得调用方各自 `.value`）
+NEXT_STATUS_BY_VALUE: dict[str, str] = {a.value: s for a, s in NEXT_STATUS.items()}

@@ -11,6 +11,7 @@
  * SYSTEM_ADMIN），而「改状态」与既有治理端点同族（`/project-templates/…`）。
  */
 import { api } from './client';
+import type { ConfigFlowAction } from '../constants/configStateMachine';
 import type { components } from '../types/api';
 
 /** 模板摘要（命名响应模型 · 零裸字段）。 */
@@ -19,8 +20,8 @@ export type ProjectTemplateSummary = components['schemas']['ProjectTemplateSumma
 /** 建模板的请求体（`default_config` **必填** ⇒ 前端始终显式传）。 */
 export type CreateProjectTemplateRequest = components['schemas']['CreateProjectTemplateRequest'];
 
-/** 4 个治理动作（= 后端 `ConfigTransition` 的这 4 个值）。 */
-export type TemplateAction = 'submit' | 'approve' | 'publish' | 'obsolete';
+/** 4 个治理动作（= 后端 `ConfigTransition` 的这 4 个值 · **单一真相源**在 `constants/configStateMachine`）。 */
+export type TemplateAction = ConfigFlowAction;
 
 export const projectTemplatesApi = {
   /** 治理列表（**全 5 态**）—— `GET /admin/project-templates`。 */

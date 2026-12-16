@@ -1,0 +1,50 @@
+{
+  "transitions": {
+    "APPROVED": [
+      "OBSOLETE",
+      "PUBLISH"
+    ],
+    "DRAFT": [
+      "OBSOLETE",
+      "SUBMIT"
+    ],
+    "OBSOLETE": [],
+    "PENDING": [
+      "APPROVE",
+      "REJECT"
+    ],
+    "PUBLISHED": [
+      "OBSOLETE"
+    ]
+  },
+  "targets": {
+    "APPROVE": "APPROVED",
+    "OBSOLETE": "OBSOLETE",
+    "PUBLISH": "PUBLISHED",
+    "REJECT": "DRAFT",
+    "SUBMIT": "PENDING"
+  },
+  "double_signoff_categories": [
+    "CATEGORY_2"
+  ],
+  "error_codes": {
+    "bad_transition": "HTTP_409",
+    "forbidden": "ROLE_FORBIDDEN",
+    "not_found": "HTTP_404",
+    "template_bad_transition": "TEMPLATE_BAD_TRANSITION",
+    "template_no_asset": "TEMPLATE_NO_ASSET",
+    "template_not_found": "TEMPLATE_NOT_FOUND",
+    "unauthorized": "MISSING_BEARER",
+    "validation_error": "VALIDATION_ERROR"
+  },
+  "category_subtypes": {
+    "CATEGORY_1": [
+      "PROJECT_TEMPLATE"
+    ],
+    "CATEGORY_5": [
+      "PIPE_CLASS",
+      "PIPE_CODE_TEMPLATE",
+      "STREAM_SYMBOL"
+    ]
+  }
+}

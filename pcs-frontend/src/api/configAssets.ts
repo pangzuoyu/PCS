@@ -14,12 +14,13 @@
  * PUBLISHED，任意态可 obsolete）。
  */
 import { api } from './client';
+import type { ConfigFlowAction } from '../constants/configStateMachine';
 import type { components } from '../types/api';
 
 export type ConfigAssetResponse = components['schemas']['AssetResponse'];
 
-/** 四个流转动作（= 状态机的转移名）。 */
-export type ConfigAssetAction = 'submit' | 'approve' | 'publish' | 'obsolete';
+/** 四个流转动作（= 状态机的转移名 · **单一真相源**在 `constants/configStateMachine`）。 */
+export type ConfigAssetAction = ConfigFlowAction;
 
 export const configAssetsApi = {
   transition: (
