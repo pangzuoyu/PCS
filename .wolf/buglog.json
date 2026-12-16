@@ -10580,6 +10580,64 @@
       "fix_commit": "1deff4e6",
       "occurrences": 2,
       "last_seen": "2026-12-16"
+    },
+    {
+      "id": "bug-2401",
+      "timestamp": "2026-12-16T23:30:00+08:00",
+      "error_message": "scripts/pytest_default.sh 退出码 1 —— 「skip 数 = 387 > 预算 386」（默认车道被判红）",
+      "file": "pcs-backend/scripts/default_lane_skip_baseline.txt",
+      "root_cause": "本批新增了一个 **PG 专属**用例（tests/alembic/test_p10_026_data_lineage_source_check.py · TODO-284② 的迁移守门）⇒ ⇒ ⇒ 默认车道**按设计**跳过它 ⇒ ⇒ ⇒ skip 数 +1 ⇒ ⇒ ⇒ 预算棘轮（≤ 386 · 只许减）判红。⚠️ **这不是退化**：skip 变多可能是「新增专属标记的用例」，也可能是「有用例从跑过变成跳过」⇒ ⇒ ⇒ **默认车道的绿灯不携带「该跑的没跑」信息** ⇒ ⇒ ⇒ 必须靠 **PG 车道的 fail-closed 计数**（63 ⇒ 64 passed）反证「它在 PG 车道真跑」。",
+      "fix": "把预算抬到 387 并在文件内写明 +1 的来源（新增 PG 专属用例 · TODO-284②）⇒ ⇒ ⇒ 重跑默认车道 ⇒ ⇒ ⇒ EXIT=0；证据链：PG 车道 63 ⇒ 64 passed（fail-closed：收集到 0 / 零 skip 都判红）⇒ ⇒ ⇒ 该用例真跑过。",
+      "tags": [
+        "batch-i",
+        "test-harness",
+        "default-lane",
+        "skip-budget",
+        "pg-exclusive",
+        "todo-319"
+      ],
+      "related_bugs": [],
+      "fix_commit": "cf32b95a",
+      "occurrences": 1,
+      "last_seen": "2026-12-16"
+    },
+    {
+      "id": "bug-2402",
+      "timestamp": "2026-12-16T23:30:00+08:00",
+      "error_message": "后台等待器永不结束 —— `while pgrep -f \"pytest -q -rs\" >/dev/null; do sleep 15; done` 一直不返回",
+      "file": "/tmp（后台 shell）",
+      "root_cause": "`pgrep -f <模式>` 会**匹配自己的命令行**（该模式字符串就出现在等待器自己的 argv 里）⇒ ⇒ ⇒ 进程永远「还在」⇒ ⇒ ⇒ 等待器**永远等不到**车道结束。⚠️ **同族**：别用 `pgrep -f` 判「我这个后台任务还在不在」⇒ ⇒ ⇒ 同款自匹配。",
+      "fix": "TaskStop 掉旧等待器 ⇒ ⇒ ⇒ 换用**不含自身命令行**的模式（`pgrep -f \"timeout --signal=TERM --kill-after=30 2400 uv run pytest\"`）⇒ ⇒ ⇒ 或者干脆**读车道日志尾部**（/tmp/lane_*.log）判断收尾行。",
+      "tags": [
+        "batch-i",
+        "tooling",
+        "pgrep",
+        "self-match",
+        "background-waiter"
+      ],
+      "related_bugs": [],
+      "fix_commit": "cf32b95a",
+      "occurrences": 1,
+      "last_seen": "2026-12-16"
+    },
+    {
+      "id": "bug-2403",
+      "timestamp": "2026-12-16T23:30:00+08:00",
+      "error_message": "守卫用例断言「DB 不可能写入非法 source」在单测里失败 —— SQLite 没拦住",
+      "file": "pcs-backend/tests/alembic/test_p10_026_data_lineage_source_check.py",
+      "root_cause": "误以为「内存 SQLite 不强制 CHECK 约束」⇒ ⇒ ⇒ 断言写成「插非法值应当被 DB 拒绝」⇒ ⇒ ⇒ 但单测的表是 `SA_Base.metadata.create_all` 从 **ORM metadata** 建的 ⇒ ⇒ ⇒ ORM 上的 `CheckConstraint` **同样**在 SQLite 里生效 ⇒ ⇒ ⇒ 插入**确实**被拒 ⇒ ⇒ ⇒ 断言方向没错、只是**用例写法**要改成「断言异常类型」而不是「断言 DB 不可能」。",
+      "fix": "改成断言插入非法 `source` 时**抛 IntegrityError**（而不是构造一个 DB 不可能发生的场景）⇒ ⇒ ⇒ 同时补 PG 车道用例（`pg` 标记）在真 PG 上验约束名与定义 ⇒ ⇒ ⇒ 双库 `alembic check` exit 0 + 直查库确认 `data_lineage_source_chk` 存在。",
+      "tags": [
+        "batch-i",
+        "sqlite",
+        "check-constraint",
+        "orm-metadata",
+        "todo-284"
+      ],
+      "related_bugs": [],
+      "fix_commit": "cf32b95a",
+      "occurrences": 1,
+      "last_seen": "2026-12-16"
     }
   ]
 }
