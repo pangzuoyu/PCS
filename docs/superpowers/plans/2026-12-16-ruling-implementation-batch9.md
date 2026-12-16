@@ -6,6 +6,21 @@
 
 **前批**：批 H 已落地并过闸门（默认车道 **7837 passed / 386 skipped / EXIT=0**，已在提交树复跑确认）。
 
+## 裁决（2026-12-16 · 人授权由实现代裁 · 可推翻）
+
+| # | 裁决 | 依据 / 代价 |
+|---|---|---|
+| R1 | `data_lineage.source` 的 CHECK = **严词表 `CALC/CIA/USER/AI`** | 排除零写入的 `UPLINK/IMPORT/REPLAY`。加约束的价值就在**挡错** ⇒ 宽松 CHECK 只解决一半。扩展成本写进迁移 docstring（改约束 = DDL + 两库 `alembic check`） |
+| R2 | `TODO-283①` = **开一次正式 SPEC 修订**（改 `spec/` 原件 + 逐文件版本 bump + 版本历史行）+ 留一份 NOTE 索引 | 旧名散在 **10 个 spec 文件 / 17 处**；只出 NOTE ⇒ 旧名继续误导后来人。改名范围 = `record_approval_config` → `record_approval`；**同句兄弟旧名一并对齐真实 7 键**（`stream_approval_config`→`stream_approval` · `numbering_template`/`numbering_config`→`numbering` · `customer_approval_config`→`customer_approval` · `signature_matrices`→`signature_matrix`）；**无真实对应的 `doc_no_config` / `equipment_type_codes_config` 从清单里去掉**（依据 = `app/schemas/project_template.py::ProjectTemplateConfig` 的真键 7 个） |
+| R3 | `_auto_sync_enabled` 的「显式 null」= **关闭** | 管理员的显式动作优先于默认值 ⇒ 保守（不会在管理员想停时继续动数据） |
+| R4 | 批 I **一批做完**（不拆后端/前端两批） | 前端部分（mock ACL + 守卫 + 导入页）风险低且与后端**零契约耦合** ⇒ 单独开批的收益 < 多跑一轮 5 车道的成本；若后端翻红，前端可拆成补批 |
+| R5 | `TODO-305` 通知通道 = 本批**只出候选 ADR**（状态「候选 · 待裁」） | 通道选型 + 收件人定义都是**产品裁决** ⇒ 不代裁 |
+| R6 | `TODO-316` = 本批**只出判定报告，不删** | 删业务数据须人裁 ⇒ 判定报告（含 8 张子表引用计数）先把「哪些能删」变成可核对的事实 |
+| R7 | **不加** `PROCESS_CONTROLLER` mock 身份 | 加它要同时改前后端 `MOCK_USERS` ⇒ 动 dev 登录页的身份表 ⇒ 收益只是多测一档 ⇒ 不值；只测两端（alice 403 / dan 200） |
+| R8 | `TODO-291` #11b 去掉 `lower()` | 交付物相关写入方**恰 3 处** · 值逐字全小写 ⇒ 不丢行（§0） |
+| R9 | `data_lineage.source` 的词表**仍不收** `TEST` / `IMPORT` ⇒ ⇒ ⇒ **改测试 fixture**（4 处改用词表内的 `CALC`） | PG 车道实测踩到：fixture 造数写 `source="TEST"`（3 处）/ `"IMPORT"`（1 处）⇒ ⇒ ⇒ `CheckViolation` ⇒ ⇒ ⇒ 加约束会**炸掉引擎级车道**。R1 的价值在**挡错** ⇒ ⇒ ⇒ 词表不因 fixture 而放宽；改 fixture ⇒ ⇒ ⇒ **列注释不用改**（`CALC` 本就是真写入值） |
+
+
 ---
 
 ## 0. 前置实测事实（本计划的事实基线 · 已取证）
@@ -13,6 +28,7 @@
 | 事实 | 值 |
 |---|---|
 | `data_lineage.source` 现存取值 | `pcs` **0 行**；`pcs_test` **107 行全 `CALC`** ⇒ 加 CHECK 不会失败 |
+| `data_lineage.source` 的**测试造数**取值 | `test_cia_propagation_pg.py` 写 `TEST`（3 处）· `test_data_lineage_reverse_query.py` 写 `IMPORT`（1 处）⇒ ⇒ ⇒ **PG 车道实测炸**（`CheckViolation`）⇒ ⇒ ⇒ 4 处改 `CALC`（裁决 R9） |
 | `audit_logs` 索引 | 只有 `pk` / `action` / `occurred_at` / `detail_json` gin ⇒ **无** `(resource_type, resource_id)` |
 | `audit_logs.resource_type` 的交付物相关写入方 | **恰 3 处**：`issue.py:265` / `sign.py:291` / `proxy.py:171` ⇒ 值逐字是 `deliverable` / `deliverable_version`（**全小写**）⇒ ⇒ ⇒ 去掉 `lower()` **不丢行**。dev 库现存取值 = `AUTHZ` / `report_style` / `report_definition`（无交付物行） |
 | `deliverables` | 两库 **0 行**；`deliverable_type` 列是 **varchar**（非 PG enum）⇒ 词表只有一个真相源 `app/core/enums.py::DeliverableType` |
@@ -222,13 +238,12 @@
 
 ---
 
-## 4. 尚未解决的问题（需人裁 / 需实测）
+## 4. 尚未解决的问题（本批**不**解决 ⇒ 留待后续批次 / 人裁）
 
-1. **`data_lineage.source` 的最终词表**：本批按 `CALC/CIA/USER/AI` 加 CHECK（排除 `UPLINK/IMPORT/REPLAY`）。⚠️ 加上 CHECK 就**焊死**了词表 ⇒ 将来要加值必须改约束 ⇒ 「未来会不会加 `UPLINK/IMPORT/REPLAY`」仍**无人裁** ⇒ 要不要改成**宽松 CHECK（只挡空串）**？
-2. **`TODO-283①` 的 spec 原件**：禁改 `spec/` ⇒ 只出 NOTE ⇒ **原名仍在 10+ 文件里** ⇒ 是否开一次**正式 SPEC 修订**（改原件 + 版本号 + 修订表）？
-3. **`_auto_sync_enabled` 的「显式 null」语义**：本批按**关闭**处理（管理员显式动作优先）⇒ 是否应为「回落默认（启用）」？
-4. **`TODO-305` 的通知通道**：站内信 / 邮件 / 看板 ⇒ 收件人是谁（设备负责人？项目角色？运维？）？本批只出候选，不代裁。
-5. **`TODO-316` 的 1276 行垃圾资产**：判定报告本批出 ⇒ **是否删除**、删哪些（零引用的先删？）⇒ 等人裁。
-6. **`PROCESS_CONTROLLER` 没有 mock 用户**：T3 的分档只测两端（alice 403 / dan 200）⇒ 要不要加一个 `PROCESS_CONTROLLER` mock 身份（前后端 `MOCK_USERS` 同改）？
-7. ~~**`TODO-291` #11b 去掉 `lower()`**~~ ⇒ **已实测解决**：交付物相关写入方**恰 3 处** · 值逐字全小写 ⇒ 去掉 `lower()` 不丢行（§0）。
-8. **本批体量**：11 个 TODO + 2 条迁移 + 前端 2 面 ⇒ 是否先拆成「后端批 I」+「前端批 I」两批（降低单批回归面）？
+1. **`TODO-305` 的通知通道选型**：站内信（`app/services/notifications/` 已有）/ 邮件 / 日志+看板 ⇒ 以及**收件人**是谁（设备负责人？项目角色？运维？）⇒ 本批只出候选 ADR（`0055`）⇒ 选型待裁。
+2. **`TODO-316` 的 1276 行垃圾资产是否删除**：本批只出判定报告（候选判据 + 8 张子表引用计数）⇒ **删除动作待人裁**（先删零引用的？还是全删？）。
+3. **`data_lineage.source` 的词表扩展**：R1 已把词表**焊死**为 `CALC/CIA/USER/AI` ⇒ 将来若要加 `UPLINK/IMPORT/REPLAY` ⇒ 须改约束（DDL + 两库 `alembic check`）⇒ 登记在迁移 docstring。
+4. **`TODO-291` #11b 的历史行兼容**：现交付物审计行全小写 ⇒ 去掉 `lower()` 安全；但若将来有**外部**写入方写大写 ⇒ 需一并规范化 ⇒ 登记待观察。
+5. **`TODO-312`（设备一览表发布动作前端无入口）** 与 **`TODO-286`（RBAC 下沉 services）** ⇒ 仍是**待产品裁 / 待真需求**，本批只登记。
+6. **本批未做项的归属复核**：`TODO-300` #7 归 `TODO-096`（通用 `ErrorResponse` schema）⇒ `TODO-096` 本批**未动** ⇒ 仍开着。
+

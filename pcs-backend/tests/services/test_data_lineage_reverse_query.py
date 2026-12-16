@@ -44,7 +44,7 @@ async def test_find_references_single(db_session):
     entry = DataLineage(
         record_type="PIPING_RESULT",
         record_id=uuid.uuid4(),
-        source="IMPORT",
+        source="CALC",  # ⚠️ 词表内的真值（`data_lineage_source_chk` 严词表）
         source_ref_type="PIPE_CLASS",
         source_ref_id=target_id,
     )
@@ -60,7 +60,7 @@ async def test_find_references_single(db_session):
     assert len(result["references"]) == 1
     ref = result["references"][0]
     assert ref["lineage_id"] == entry.lineage_id
-    assert ref["source"] == "IMPORT"
+    assert ref["source"] == "CALC"
     assert ref["source_ref_type"] == "PIPE_CLASS"
     assert ref["source_ref_id"] == target_id
 

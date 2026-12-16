@@ -9,6 +9,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     DateTime,
     Float,
     ForeignKey,
@@ -38,6 +39,21 @@ class DataLineage(Base):
     #: ⇒ ⇒ ⇒ 而这张表**只增不删** ⇒ ⇒ ⇒ ⇒ 补**复合**索引（迁移 `p10_008`）。
     __table_args__ = (
         Index("ix_data_lineage_source_ref", "source_ref_type", "source_ref_id"),
+        # ✅ **CHECK 约束已加**（2026-12-16 · 裁决实施批 I · `TODO-284` ② · 裁决 R1）
+        # ⇒ ⇒ ⇒ 词表 = **`CALC` / `CIA` / `USER` / `AI`**
+        # ⇒ ⇒ ⇒ 前两个是**真写入方**（`app/services/calc_lineage.py` /
+        # ⇒ ⇒ ⇒ `app/services/cia_engine.py`）⇒ ⇒ ⇒ 后两个是**装饰器路径**的
+        # ⇒ ⇒ ⇒ 默认值（`@lineage` / `lineage_ctx` · 当前不可达 ⇒ 留着不焊死）
+        # ⇒ ⇒ ⇒ **排除** `UPLINK` / `IMPORT` / `REPLAY`（全仓**零写入方**）
+        # ⚠️ **约束名必须与 DB 侧同名** ⇒ ⇒ ⇒ alembic 1.19 的
+        # ⚠️ ⚠️ **check-constraint 插件按名字比对** ⇒ ⇒ ⇒ 不同名 ⇒ `alembic check`
+        # ⚠️ ⚠️ ⚠️ 直接报漂移（迁移 `p10_026` 用**同一个名字**建）。
+        # ⚠️ **扩展词表 = 改约束**（`DROP CONSTRAINT` + `ADD CONSTRAINT`）
+        # ⚠️ ⇒ ⇒ ⇒ 两库各跑一次 `alembic check`（**独立进程**）。
+        CheckConstraint(
+            "source IN ('CALC','CIA','USER','AI')",
+            name="data_lineage_source_chk",
+        ),
     )
     lineage_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, primary_key=True, default=uuid.uuid4
@@ -57,8 +73,10 @@ class DataLineage(Base):
     # ⚠️ `app/` 里零外部调用 ⇒ 当前**不可达**）⇒ ⇒ ⇒ 保留在注释里但标明状态。
     # ⚠️ **改注释 = 改 schema** ⇒ ⇒ ⇒ 已由迁移 `p10_025` 把 DB 侧一并改过来
     # ⚠️ ⇒ ⇒ ⇒ （⚠️ `alembic check` **不比列注释** ⇒ ⇒ ⇒ 只能**直查库**验）。
-    # ⭕ **加约束**（Enum / CHECK）仍**待人裁**（`TODO-284` ② · 词表未裁
-    # ⭕ ⇒ ⇒ ⇒ 「将来会不会加 UPLINK / IMPORT / REPLAY」没人定）。
+    # ✅ **CHECK 约束已加**（2026-12-16 · 裁决实施批 I · `TODO-284` ② · 裁决 R1）
+    # ⇒ ⇒ ⇒ 词表 `CALC` / `CIA` / `USER` / `AI`（`__table_args__` 里的
+    # ⇒ ⇒ ⇒ `data_lineage_source_chk`）⇒ ⇒ ⇒ 拼错的 `source` **静默入库**的老问题
+    # ⇒ ⇒ ⇒ 已堵死（迁移 `p10_026` 建同名约束 ⇒ 两库各跑一次 `alembic check`）。
     source: Mapped[str] = mapped_column(
         String(30),
         comment=(
