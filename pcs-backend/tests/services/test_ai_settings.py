@@ -72,14 +72,14 @@ async def test_ai_settings_are_seeded_into_the_table(
 
 
 async def test_ai_settings_keys_are_visible_in_the_admin_page(
-    client, seeded: AsyncSession, admin_headers: dict[str, str]
+    strict_client, seeded: AsyncSession, admin_headers: dict[str, str]
 ) -> None:
     """参数页列出**全部**键 ⇒ AI 键自动可见（前端无需改）。
 
     ⚠️ 这是「前端不用改」的**依据** —— 若哪天参数页改成只显示白名单键，
     这条测试会红 ⇒ 前端要同步改。
     """
-    resp = await client.get("/api/v1/system-settings", headers=admin_headers)
+    resp = await strict_client.get("/api/v1/system-settings", headers=admin_headers)
 
     assert resp.status_code == 200, resp.text
     body = resp.json()

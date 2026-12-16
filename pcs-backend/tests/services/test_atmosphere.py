@@ -153,7 +153,7 @@ _DISCRIMINATING_PRESS_MPAG = 99.9
 
 @pytest.mark.asyncio
 async def test_stream_create_uses_project_bedd_as_gauge_base(
-    db, _project_factory, client
+    db, _project_factory, strict_client, grant_actor_project
 ) -> None:
     """⚠️ **核心行为**：项目 BEDD 气压 = 90 kPa ⇒ ⇒ ⇒ 99.9 MPaG **不越界**。
 
@@ -161,6 +161,8 @@ async def test_stream_create_uses_project_bedd_as_gauge_base(
     ⇒ ⇒ ⇒ 证明「基准来自项目 BEDD」这条链**真的通了**。
     """
     proj = await _project_factory(bedd_pressure_kpa=PROJECT_ATMOSPHERE_KPA)
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 必须显式给「请求方」授权
+    await grant_actor_project("test-designer", proj.project_id)
     payload = {
         "payload": {
             "stream_name": "S-ATM-1",
@@ -173,7 +175,7 @@ async def test_stream_create_uses_project_bedd_as_gauge_base(
             "phase": "LIQUID",
         }
     }
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json=payload,
         headers=_designer_headers(),
@@ -182,12 +184,16 @@ async def test_stream_create_uses_project_bedd_as_gauge_base(
 
 
 @pytest.mark.asyncio
-async def test_stream_create_blocks_when_standard_atmosphere(db, _project_factory, client) -> None:
+async def test_stream_create_blocks_when_standard_atmosphere(
+    db, _project_factory, strict_client, grant_actor_project
+) -> None:
     """⚠️ 对照组：项目**没有** BEDD 气压（⇒ 标准大气压）⇒ ⇒ ⇒ 同一个值**越界**。
 
     ⇒ ⇒ ⇒ 两个测试合起来证明「差别来自基准」，而不是别的什么。
     """
     proj = await _project_factory(bedd_pressure_kpa=None)
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 必须显式给「请求方」授权
+    await grant_actor_project("test-designer", proj.project_id)
     payload = {
         "payload": {
             "stream_name": "S-ATM-2",
@@ -200,7 +206,7 @@ async def test_stream_create_blocks_when_standard_atmosphere(db, _project_factor
             "phase": "LIQUID",
         }
     }
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json=payload,
         headers=_designer_headers(),

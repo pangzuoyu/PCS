@@ -13,7 +13,7 @@
 8. outlet_stream 复用 P4-1-3 helper：source_type=PIPE_CALCULATED →
    upstream_equipment_type="PIPE" + sign_status=DRAFT
 9. 守卫：DRAFT → 403 / 不存在 → 404 / 不可靠 → 422
-10. API 端点：POST /api/v1/pipe/calc-chain 端到端（client fixture）
+10. API 端点：POST /api/v1/pipe/calc-chain 端到端（strict_client fixture）
 
 Golden 溯源：
 - 串联：Σ dp_friction_i（Darcy-Weisbach + Colebrook 复用 sizing_service._colebrook_f）
@@ -734,7 +734,7 @@ async def test_persist_pipe_chain_result_roundtrip_pcs_test():
 
 
 # ---------------------------------------------------------------------------
-# 8) API 端到端（client fixture + in-memory SQLite）
+# 8) API 端到端（strict_client fixture + in-memory SQLite）
 # ---------------------------------------------------------------------------
 
 
@@ -785,7 +785,7 @@ async def _build_full_project_workspace_stream(
 
 
 @pytest.mark.asyncio
-async def test_api_calc_chain_happy_path(client, db_session, sample_designer_token):
+async def test_api_calc_chain_happy_path(strict_client, db_session, sample_designer_token, grant_actor_project):
     """POST /api/v1/pipe/calc-chain：3 段全液相 → 200/201 + outlet 流。"""
     project_id = uuid.uuid4()
     workspace_id = uuid.uuid4()
@@ -832,7 +832,9 @@ async def test_api_calc_chain_happy_path(client, db_session, sample_designer_tok
             },
         ],
     }
-    r = await client.post(
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 授权挂在「记录自己的 project_id」上
+    await grant_actor_project("test-designer", project_id)
+    r = await strict_client.post(
         "/api/v1/pipe/calc-chain",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -857,11 +859,15 @@ async def test_api_calc_chain_happy_path(client, db_session, sample_designer_tok
 
 @pytest.mark.asyncio
 async def test_api_calc_chain_stream_not_found_404(
-    client, sample_designer_token
+    strict_client, sample_designer_token, make_granted_project
 ):
     """源流不存在 → 404 SIM_STREAM_NOT_FOUND。"""
+    # ⚠️ 项目行 + 授权行都得显式造 ⇒ ⇒ ⇒ 否则守卫先 404 `PROJECT_NOT_FOUND`
+    #    ⇒ ⇒ ⇒ 断的就不是「源流不存在」这条契约了
+    project_id = uuid.uuid4()
+    await make_granted_project("test-designer", project_id=project_id)
     body = {
-        "project_id": str(uuid.uuid4()),
+        "project_id": str(project_id),
         "workspace_id": str(uuid.uuid4()),
         "source_stream_id": str(uuid.uuid4()),  # 不存在
         "tag_number": "pipe-404",
@@ -879,7 +885,7 @@ async def test_api_calc_chain_stream_not_found_404(
             }
         ],
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe/calc-chain",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -890,7 +896,7 @@ async def test_api_calc_chain_stream_not_found_404(
 
 @pytest.mark.asyncio
 async def test_api_calc_chain_stream_draft_403(
-    client, db_session, sample_designer_token
+    strict_client, db_session, sample_designer_token, grant_actor_project
 ):
     """源流 sign_status=DRAFT → 403 STREAM_NOT_CHECKED。"""
     from app.core.enums import StreamSignStatus
@@ -955,7 +961,9 @@ async def test_api_calc_chain_stream_draft_403(
             }
         ],
     }
-    r = await client.post(
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 授权挂在「记录自己的 project_id」上
+    await grant_actor_project("test-designer", project_id)
+    r = await strict_client.post(
         "/api/v1/pipe/calc-chain",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -966,7 +974,7 @@ async def test_api_calc_chain_stream_draft_403(
 
 @pytest.mark.asyncio
 async def test_api_calc_chain_empty_segments_422(
-    client, db_session, sample_designer_token
+    strict_client, db_session, sample_designer_token, grant_actor_project
 ):
     """空 segments → 422 PIPE_CHAIN_INPUT_ERROR。"""
     project_id = uuid.uuid4()
@@ -985,7 +993,9 @@ async def test_api_calc_chain_empty_segments_422(
         "parallel_branches": 1,
         "segments": [],
     }
-    r = await client.post(
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 授权挂在「记录自己的 project_id」上
+    await grant_actor_project("test-designer", project_id)
+    r = await strict_client.post(
         "/api/v1/pipe/calc-chain",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -1006,7 +1016,7 @@ async def test_api_calc_chain_empty_segments_422(
 
 @pytest.mark.asyncio
 async def test_api_calc_chain_reads_source_press_as_mpag_gauge(
-    client, db_session, sample_designer_token
+    strict_client, db_session, sample_designer_token, grant_actor_project
 ):
     """⚠️ **核心**：不传 `inlet_pressure_pa` ⇒ ⇒ ⇒ 入口压力取自源流 `press`
     ⇒ ⇒ ⇒ 而 `press` 是 **表压 MPaG** ⇒ ⇒ ⇒ 必须先转成**绝对压力 Pa**。
@@ -1078,7 +1088,9 @@ async def test_api_calc_chain_reads_source_press_as_mpag_gauge(
             }
         ],
     }
-    r = await client.post(
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 授权挂在「记录自己的 project_id」上
+    await grant_actor_project("test-designer", project_id)
+    r = await strict_client.post(
         "/api/v1/pipe/calc-chain",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -1100,7 +1112,7 @@ async def test_api_calc_chain_reads_source_press_as_mpag_gauge(
 
 @pytest.mark.asyncio
 async def test_api_calc_chain_outlet_stream_press_is_mpag_gauge(
-    client, db_session, sample_designer_token
+    strict_client, db_session, sample_designer_token, grant_actor_project
 ):
     """⚠️ **出口流的 `press` 也是 MPaG 表压**（此前直接写了 Pa ⇒ 差 10⁶ 倍）。"""
     from app.core.enums import StreamSignStatus
@@ -1166,7 +1178,9 @@ async def test_api_calc_chain_outlet_stream_press_is_mpag_gauge(
             }
         ],
     }
-    r = await client.post(
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 授权挂在「记录自己的 project_id」上
+    await grant_actor_project("test-designer", project_id)
+    r = await strict_client.post(
         "/api/v1/pipe/calc-chain",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},

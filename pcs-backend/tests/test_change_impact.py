@@ -70,7 +70,7 @@ async def _flush_full(session, *objs):
 
 # === confirm-recalc ===
 
-async def test_confirm_recalc_no_lineage(client, db_session, user_id):
+async def test_confirm_recalc_no_lineage(strict_client, db_session, user_id, grant_project):
     """无血缘时：scan=0 + propagation=0 + lineage=null。
 
     ⚠️ **2026-12-09 · 批 S1**：本用例原先传**随机 uuid** ⇒ ⇒ ⇒ 端点改口径
@@ -78,9 +78,11 @@ async def test_confirm_recalc_no_lineage(client, db_session, user_id):
     ⇒ ⇒ ⇒ 「无血缘」这个**意图**不变（只是记录得真的存在）。
     """
     pipe = _make_pipe()
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 授权挂在「记录自己的 project_id」上
+    await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
     await db_session.commit()
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/confirm-recalc",
         headers=_auth_headers(user_id),
     )
@@ -93,9 +95,9 @@ async def test_confirm_recalc_no_lineage(client, db_session, user_id):
     assert body["latest_lineage"] is None
 
 
-async def test_confirm_recalc_unsupported_type(client, user_id):
+async def test_confirm_recalc_unsupported_type(strict_client, user_id):
     """非 PipingResult 类型：返回 note。"""
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/change-impact/FlashResult/{uuid.uuid4()}/confirm-recalc",
         headers=_auth_headers(user_id),
     )
@@ -106,9 +108,11 @@ async def test_confirm_recalc_unsupported_type(client, user_id):
     assert "not in CIA scope" in body["note"]
 
 
-async def test_confirm_recalc_with_lineage_no_mismatch(client, db_session, user_id, project_id):
+async def test_confirm_recalc_with_lineage_no_mismatch(strict_client, db_session, user_id, project_id, grant_project):
     """有血缘且 hash 一致：scan=0."""
     pipe = _make_pipe()
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 授权挂在「记录自己的 project_id」上
+    await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
     await db_session.commit()
 
@@ -122,7 +126,7 @@ async def test_confirm_recalc_with_lineage_no_mismatch(client, db_session, user_
     )
     await db_session.commit()
 
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/confirm-recalc",
         headers=_auth_headers(user_id),
     )
@@ -134,12 +138,14 @@ async def test_confirm_recalc_with_lineage_no_mismatch(client, db_session, user_
     assert body["latest_lineage"]["source"] == "SEED"
 
 
-async def test_confirm_recalc_hash_mismatch_marks_stale(client, db_session, user_id):
+async def test_confirm_recalc_hash_mismatch_marks_stale(strict_client, db_session, user_id, grant_project):
     """hash 写错时：scan 检测出 mismatch 并标 STALE."""
     from app.core.enums import RecordSignStatus9
     from app.services.lineage import LineageTracker
 
     pipe = _make_pipe()
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 授权挂在「记录自己的 project_id」上
+    await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
     pipe.sign_status = RecordSignStatus9.CHECKED
     await db_session.flush()
@@ -152,7 +158,7 @@ async def test_confirm_recalc_hash_mismatch_marks_stale(client, db_session, user
     pipe.record_hash = "different"
     await db_session.commit()
 
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/confirm-recalc",
         headers=_auth_headers(user_id),
     )
@@ -161,15 +167,17 @@ async def test_confirm_recalc_hash_mismatch_marks_stale(client, db_session, user
     assert body["marked_stale"] == 1
 
 
-async def test_confirm_recalc_response_envelope(client, db_session, user_id):
+async def test_confirm_recalc_response_envelope(strict_client, db_session, user_id, grant_project):
     """返回字段完整性.
 
     ⚠️ **2026-12-09 · 批 S1**：同上 ⇒ ⇒ ⇒ 现在造一条**真记录**再发。
     """
     pipe = _make_pipe()
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 授权挂在「记录自己的 project_id」上
+    await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
     await db_session.commit()
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/confirm-recalc",
         headers=_auth_headers(user_id),
     )

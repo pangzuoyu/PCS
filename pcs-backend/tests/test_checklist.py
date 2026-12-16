@@ -25,8 +25,8 @@ def _auth_headers(user_id) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-async def test_bulk_seed_returns_5_state_items(client, project_id, user_id):
-    r = await client.post(
+async def test_bulk_seed_returns_5_state_items(strict_client, project_id, user_id):
+    r = await strict_client.post(
         f"/api/v1/checklist/projects/{project_id}/seed",
         json={
             "items": [
@@ -54,8 +54,8 @@ async def test_bulk_seed_returns_5_state_items(client, project_id, user_id):
         assert it["input_category"] in ("REQUIRED", "CONDITIONAL", "OPTIONAL")
 
 
-async def test_invalid_status_rejected(client, project_id, user_id):
-    seed = await client.post(
+async def test_invalid_status_rejected(strict_client, project_id, user_id):
+    seed = await strict_client.post(
         f"/api/v1/checklist/projects/{project_id}/seed",
         json={
             "items": [
@@ -69,7 +69,7 @@ async def test_invalid_status_rejected(client, project_id, user_id):
         headers=_auth_headers(user_id),
     )
     item_id = seed.json()[0]["checklist_id"]
-    r = await client.put(
+    r = await strict_client.put(
         f"/api/v1/checklist/items/{item_id}",
         json={"status": "WHATEVER"},
         headers=_auth_headers(user_id),
@@ -77,8 +77,8 @@ async def test_invalid_status_rejected(client, project_id, user_id):
     assert r.status_code == 422
 
 
-async def test_update_to_verified_sets_verifier(client, project_id, user_id):
-    seed = await client.post(
+async def test_update_to_verified_sets_verifier(strict_client, project_id, user_id):
+    seed = await strict_client.post(
         f"/api/v1/checklist/projects/{project_id}/seed",
         json={
             "items": [
@@ -92,7 +92,7 @@ async def test_update_to_verified_sets_verifier(client, project_id, user_id):
         headers=_auth_headers(user_id),
     )
     item_id = seed.json()[0]["checklist_id"]
-    r = await client.put(
+    r = await strict_client.put(
         f"/api/v1/checklist/items/{item_id}",
         json={"status": "VERIFIED", "source_type": "USER_INPUT"},
         headers=_auth_headers(user_id),
@@ -104,8 +104,8 @@ async def test_update_to_verified_sets_verifier(client, project_id, user_id):
     assert body["verified_at"] is not None
 
 
-async def test_update_to_assumed_records_reason(client, project_id, user_id):
-    seed = await client.post(
+async def test_update_to_assumed_records_reason(strict_client, project_id, user_id):
+    seed = await strict_client.post(
         f"/api/v1/checklist/projects/{project_id}/seed",
         json={
             "items": [
@@ -119,7 +119,7 @@ async def test_update_to_assumed_records_reason(client, project_id, user_id):
         headers=_auth_headers(user_id),
     )
     item_id = seed.json()[0]["checklist_id"]
-    r = await client.put(
+    r = await strict_client.put(
         f"/api/v1/checklist/items/{item_id}",
         json={
             "status": "ASSUMED",
@@ -135,8 +135,8 @@ async def test_update_to_assumed_records_reason(client, project_id, user_id):
     assert body["input_value_json"] == {"default": 1.0}
 
 
-async def test_completeness_pct_required_only(client, project_id, user_id):
-    await client.post(
+async def test_completeness_pct_required_only(strict_client, project_id, user_id):
+    await strict_client.post(
         f"/api/v1/checklist/projects/{project_id}/seed",
         json={
             "items": [
@@ -147,7 +147,7 @@ async def test_completeness_pct_required_only(client, project_id, user_id):
         },
         headers=_auth_headers(user_id),
     )
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/checklist/projects/{project_id}/completeness",
         headers=_auth_headers(user_id),
     )
@@ -158,8 +158,8 @@ async def test_completeness_pct_required_only(client, project_id, user_id):
     assert body["completeness_pct"] == 0.0
 
 
-async def test_list_project_returns_all_items(client, project_id, user_id):
-    await client.post(
+async def test_list_project_returns_all_items(strict_client, project_id, user_id):
+    await strict_client.post(
         f"/api/v1/checklist/projects/{project_id}/seed",
         json={
             "items": [
@@ -169,7 +169,7 @@ async def test_list_project_returns_all_items(client, project_id, user_id):
         },
         headers=_auth_headers(user_id),
     )
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/checklist/projects/{project_id}",
         headers=_auth_headers(user_id),
     )

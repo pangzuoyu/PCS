@@ -72,7 +72,7 @@ async def _flush_full(session, *objs):
 
 # === upstream ===
 
-async def test_upstream_empty_when_no_lineage(client, db_session, user_id):
+async def test_upstream_empty_when_no_lineage(strict_client, db_session, user_id, grant_project):
     """记录**存在**但没有血缘行 ⇒ 200 + []（这才是「无血缘」的语义）。
 
     ⚠️ 原来这条测试用的是**随机 uuid**（记录不存在）⇒ 它断言的其实是
@@ -81,8 +81,10 @@ async def test_upstream_empty_when_no_lineage(client, db_session, user_id):
     ⇒ 现在拆成两条：记录存在但无血缘 ⇒ 200 + []；记录不存在 ⇒ 404。
     """
     pipe = _make_pipe()
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 显式授权给「记录自己的 project_id」
+    await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/lineage/PipingResult/{pipe.pipe_id}/upstream"
 , headers=_auth_headers(user_id)
     )
@@ -90,13 +92,13 @@ async def test_upstream_empty_when_no_lineage(client, db_session, user_id):
     assert r.json() == []
 
 
-async def test_upstream_of_missing_record_is_404(client, user_id):
+async def test_upstream_of_missing_record_is_404(strict_client, user_id):
     """记录**不存在** ⇒ **404**（与「无权」逐字同形）⇒ 枚举不出 UUID 真伪。
 
     见 `tests/api/v1/test_lineage_guard.py::test_lineage_cross_project_looks_identical_to_missing`
     （那边是跨项目 vs 不存在的对照；这边钉住「不存在」这一侧自己的形状）。
     """
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/lineage/PipingResult/{uuid.uuid4()}/upstream"
 , headers=_auth_headers(user_id)
     )
@@ -104,11 +106,13 @@ async def test_upstream_of_missing_record_is_404(client, user_id):
     assert r.json()["message"] == "no lineage for record"
 
 
-async def test_upstream_traverses_parent_chain(client, db_session, user_id):
+async def test_upstream_traverses_parent_chain(strict_client, db_session, user_id, grant_project):
     """返回 parent_lineage_id 链上的所有祖先。"""
     from app.services.lineage import LineageTracker
 
     pipe = _make_pipe()
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 显式授权给「记录自己的 project_id」
+    await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
     tracker = LineageTracker(db_session)
     n1 = await tracker.track(record=pipe, source="A")
@@ -118,7 +122,7 @@ async def test_upstream_traverses_parent_chain(client, db_session, user_id):
     n2.parent_lineage_id = n1.lineage_id
     await db_session.commit()
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/lineage/PipingResult/{pipe.pipe_id}/upstream"
 , headers=_auth_headers(user_id)
     )
@@ -129,11 +133,13 @@ async def test_upstream_traverses_parent_chain(client, db_session, user_id):
     assert chain[1]["lineage_id"] == str(n1.lineage_id)
 
 
-async def test_upstream_respects_max_depth(client, db_session, user_id):
+async def test_upstream_respects_max_depth(strict_client, db_session, user_id, grant_project):
     """max_depth 限制遍历深度。"""
     from app.services.lineage import LineageTracker
 
     pipe = _make_pipe()
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 显式授权给「记录自己的 project_id」
+    await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
     tracker = LineageTracker(db_session)
     n1 = await tracker.track(record=pipe, source="A")
@@ -143,7 +149,7 @@ async def test_upstream_respects_max_depth(client, db_session, user_id):
     n2.parent_lineage_id = n1.lineage_id
     await db_session.commit()
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/lineage/PipingResult/{pipe.pipe_id}/upstream?max_depth=1"
 , headers=_auth_headers(user_id)
     )
@@ -154,19 +160,21 @@ async def test_upstream_respects_max_depth(client, db_session, user_id):
 
 # === downstream ===
 
-async def test_downstream_404_when_no_lineage(client, user_id):
-    r = await client.get(
+async def test_downstream_404_when_no_lineage(strict_client, user_id):
+    r = await strict_client.get(
         f"/api/v1/lineage/PipingResult/{uuid.uuid4()}/downstream"
 , headers=_auth_headers(user_id)
     )
     assert r.status_code == 404
 
 
-async def test_downstream_returns_bfs(client, db_session, user_id):
+async def test_downstream_returns_bfs(strict_client, db_session, user_id, grant_project):
     """downstream 基于 latest lineage（最新一条）向下找子节点。"""
     from app.services.lineage import LineageTracker
 
     pipe = _make_pipe()
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 显式授权给「记录自己的 project_id」
+    await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
     tracker = LineageTracker(db_session)
     # root → A → B；A 是 B 的 parent，grandchild 链路
@@ -177,7 +185,7 @@ async def test_downstream_returns_bfs(client, db_session, user_id):
     b.parent_lineage_id = a.lineage_id
     await db_session.commit()
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/lineage/PipingResult/{pipe.pipe_id}/downstream"
 , headers=_auth_headers(user_id)
     )
@@ -187,11 +195,13 @@ async def test_downstream_returns_bfs(client, db_session, user_id):
     assert children == []
 
 
-async def test_downstream_returns_children_of_latest(client, db_session, user_id):
+async def test_downstream_returns_children_of_latest(strict_client, db_session, user_id, grant_project):
     """以 latest lineage 为 parent_lineage_id 的节点被返回。"""
     from app.services.lineage import LineageTracker
 
     pipe = _make_pipe()
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 显式授权给「记录自己的 project_id」
+    await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
     tracker = LineageTracker(db_session)
     parent = await tracker.track(record=pipe, source="P")
@@ -206,7 +216,7 @@ async def test_downstream_returns_children_of_latest(client, db_session, user_id
     await db_session.commit()
 
     # latest 是 gc；gc 没有 children → 返回空
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/lineage/PipingResult/{pipe.pipe_id}/downstream"
 , headers=_auth_headers(user_id)
     )
@@ -216,19 +226,21 @@ async def test_downstream_returns_children_of_latest(client, db_session, user_id
 
 # === graph ===
 
-async def test_graph_404_when_no_lineage(client, user_id):
-    r = await client.get(
+async def test_graph_404_when_no_lineage(strict_client, user_id):
+    r = await strict_client.get(
         f"/api/v1/lineage/PipingResult/{uuid.uuid4()}/graph"
 , headers=_auth_headers(user_id)
     )
     assert r.status_code == 404
 
 
-async def test_graph_returns_root_up_down(client, db_session, user_id):
+async def test_graph_returns_root_up_down(strict_client, db_session, user_id, grant_project):
     """graph 端点返回 root（latest lineage）+ upstream + downstream。"""
     from app.services.lineage import LineageTracker
 
     pipe = _make_pipe()
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 显式授权给「记录自己的 project_id」
+    await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
     tracker = LineageTracker(db_session)
     p = await tracker.track(record=pipe, source="USER")
@@ -236,7 +248,7 @@ async def test_graph_returns_root_up_down(client, db_session, user_id):
     p2.parent_lineage_id = p.lineage_id  # p2 是 p 的 child
     await db_session.commit()
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/lineage/PipingResult/{pipe.pipe_id}/graph"
 , headers=_auth_headers(user_id)
     )
@@ -254,14 +266,16 @@ async def test_graph_returns_root_up_down(client, db_session, user_id):
     assert body["downstream"] == []
 
 
-async def test_lineage_endpoint_serialization_envelope(client, db_session, user_id):
+async def test_lineage_endpoint_serialization_envelope(strict_client, db_session, user_id, grant_project):
     """序列化字段完整性。
 
     ⚠️ 用**存在的**记录（原来用随机 uuid ⇒ 撞上「记录不存在 ⇒ 404」的新契约）。
     """
     pipe = _make_pipe()
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 显式授权给「记录自己的 project_id」
+    await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/lineage/PipingResult/{pipe.pipe_id}/upstream"
 , headers=_auth_headers(user_id)
     )

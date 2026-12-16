@@ -825,6 +825,55 @@ async def grant_actor_project(grant_project):
     return _grant
 
 
+@pytest_asyncio.fixture
+async def make_granted_project(db_session: AsyncSession, grant_actor_project):
+    """造一个**已授权**的真实项目行（`strict_client` 迁移用 · TODO-320）。
+
+    ⚠️ **为什么不能只造授权行**：`client` fixture 补授权时**连带补**
+    `projects` / `users` 父行 ⇒ ⇒ ⇒ 迁到 `strict_client`（不补）后
+    ⇒ ⇒ ⇒ `check_project_access_or_404` 先查**项目行** ⇒ ⇒ ⇒ 没有行
+    ⇒ ⇒ ⇒ 404 `PROJECT_NOT_FOUND`（哪怕授权行在）⇒ ⇒ ⇒ 「授权了 ≠ 项目存在」。
+
+    ⚠️ **授权挂在哪个项目上** ⇒ 必须是**这一行自己的 `project_id`**
+    ⇒ ⇒ ⇒ 授权行挂在别的项目上 = 守卫仍然 404（那正是守卫要的行为）。
+
+    用法：
+    ```python
+    proj = await make_granted_project()                      # 用户名默认 test-user
+    proj = await make_granted_project("test-designer")       # 指定 JWT 的 sub
+    await make_granted_project(project_id=some_uuid)         # 给既有 uuid 补行
+    ```
+    """
+
+    async def _make(
+        username: str = "test-user",
+        *,
+        project_id: uuid.UUID | None = None,
+    ):
+        from app.models.project import Project, Workspace
+
+        ws = Workspace(workspace_type="FORMAL", name=f"ws-{uuid.uuid4().hex[:8]}")
+        db_session.add(ws)
+        await db_session.flush()
+        proj = Project(
+            project_id=project_id or uuid.uuid4(),
+            project_no=f"P-{uuid.uuid4().hex[:8]}",
+            project_name="测试项目",
+            owner_company="测试业主",
+            location="测试地点",
+            project_type="CHEMICAL",
+            design_phase="FEED",
+            unit_system="SI",
+            workspace_id=ws.workspace_id,
+        )
+        db_session.add(proj)
+        await db_session.commit()
+        await grant_actor_project(username, proj.project_id)
+        return proj
+
+    return _make
+
+
 @pytest.fixture(autouse=True)
 def _avoid_real_db_probe(monkeypatch):
     """patch 同步 health check 为 True，避免 lifespan 触发真实连接。

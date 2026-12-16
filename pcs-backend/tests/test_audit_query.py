@@ -101,21 +101,21 @@ async def _insert_equipment_deletion_audit(
 class TestAuditLogsEndpoint:
     """/audit-logs: SYSTEM_ADMIN only + 9-dim filter."""
 
-    async def test_unauthenticated_401(self, client):
-        r = await client.get("/api/v1/audit-logs")
+    async def test_unauthenticated_401(self, strict_client):
+        r = await strict_client.get("/api/v1/audit-logs")
         assert r.status_code in (401, 403), r.text
 
-    async def test_designer_forbidden_403(self, client, designer_token):
+    async def test_designer_forbidden_403(self, strict_client, designer_token):
         """DESIGNER 访问 /audit-logs → 403 (Issue 7 RBAC 收窄)."""
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/audit-logs",
             headers={"Authorization": f"Bearer {designer_token}"},
         )
         assert r.status_code == 403, r.text
 
-    async def test_admin_list_empty(self, client, admin_token):
+    async def test_admin_list_empty(self, strict_client, admin_token):
         """SYSTEM_ADMIN 访问 → 200 + 空列表."""
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/audit-logs",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -125,7 +125,7 @@ class TestAuditLogsEndpoint:
         assert body["items"] == []
 
     async def test_admin_filter_resource_type_config_energy(
-        self, client, db, admin_token
+        self, strict_client, db, admin_token
     ):
         """filter resource_type=config_energy_conversion_factors (F-P0-001 R1)."""
         await _insert_audit_log(
@@ -138,7 +138,7 @@ class TestAuditLogsEndpoint:
         )
         await db.commit()
 
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/audit-logs",
             params={"resource_type": "config_energy_conversion_factors"},
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -149,14 +149,14 @@ class TestAuditLogsEndpoint:
         assert body["items"][0]["action"] == "CONFIG_R1_BACKFILL"
         assert body["items"][0]["resource_type"] == "config_energy_conversion_factors"
 
-    async def test_admin_filter_user_id(self, client, db, admin_token):
+    async def test_admin_filter_user_id(self, strict_client, db, admin_token):
         """filter user_id=X → 只返回该 user 的 audit."""
         target_user = uuid.uuid4()
         await _insert_audit_log(db, user_id=target_user, action="TARGET_ACTION")
         await _insert_audit_log(db, user_id=uuid.uuid4(), action="OTHER_ACTION")
         await db.commit()
 
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/audit-logs",
             params={"user_id": str(target_user)},
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -166,22 +166,22 @@ class TestAuditLogsEndpoint:
         assert body["total"] == 1
         assert body["items"][0]["action"] == "TARGET_ACTION"
 
-    async def test_limit_out_of_range_422(self, client, admin_token):
+    async def test_limit_out_of_range_422(self, strict_client, admin_token):
         """limit=0 → 422 (FastAPI ge=1 校验)."""
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/audit-logs",
             params={"limit": 0},
             headers={"Authorization": f"Bearer {admin_token}"},
         )
         assert r.status_code == 422, r.text
 
-    async def test_pagination_limit_offset(self, client, db, admin_token):
+    async def test_pagination_limit_offset(self, strict_client, db, admin_token):
         """limit=10 offset=5 分页."""
         for i in range(15):
             await _insert_audit_log(db, resource_id=f"r-{i:03d}")
         await db.commit()
 
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/audit-logs",
             params={"limit": 10, "offset": 5},
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -193,7 +193,7 @@ class TestAuditLogsEndpoint:
         assert len(body["items"]) == 10
 
     async def test_pagination_tiebreaker_identical_timestamps(
-        self, client, db, admin_token
+        self, strict_client, db, admin_token
     ):
         """⚠️ P9B-2 评审 #8：同一 `occurred_at` 的行 ⇒ OFFSET 分页必须**稳定**。
 
@@ -209,21 +209,21 @@ class TestAuditLogsEndpoint:
         await db.commit()
 
         page1 = (
-            await client.get(
+            await strict_client.get(
                 "/api/v1/audit-logs",
                 params={"limit": 2, "offset": 0},
                 headers={"Authorization": f"Bearer {admin_token}"},
             )
         ).json()
         page2 = (
-            await client.get(
+            await strict_client.get(
                 "/api/v1/audit-logs",
                 params={"limit": 2, "offset": 2},
                 headers={"Authorization": f"Bearer {admin_token}"},
             )
         ).json()
         page3 = (
-            await client.get(
+            await strict_client.get(
                 "/api/v1/audit-logs",
                 params={"limit": 2, "offset": 4},
                 headers={"Authorization": f"Bearer {admin_token}"},
@@ -249,23 +249,27 @@ class TestAuditLogsEndpoint:
 class TestEquipmentDeletionAuditEndpoint:
     """/equipment-deletion-audit: DESIGNER+ + project_id filter (F-P0-004 IDOR)."""
 
-    async def test_designer_requires_project_id_403(self, client, designer_token):
+    async def test_designer_requires_project_id_403(self, strict_client, designer_token):
         """非 admin 不传 project_id → 403."""
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/equipment-deletion-audit",
             headers={"Authorization": f"Bearer {designer_token}"},
         )
         assert r.status_code == 403, r.text
 
-    async def test_designer_own_project_200(self, client, db, designer_token):
+    async def test_designer_own_project_200(
+        self, strict_client, db, designer_token, make_granted_project
+    ):
         """DESIGNER + 自己 project_id → 200."""
         project_id = uuid.uuid4()
+        # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 项目行 + 授权行都得显式造
+        await make_granted_project("designer-user", project_id=project_id)
         await _insert_equipment_deletion_audit(
             db, project_id=project_id, equipment_tag="E-OWN-001",
         )
         await db.commit()
 
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/equipment-deletion-audit",
             params={"project_id": str(project_id)},
             headers={"Authorization": f"Bearer {designer_token}"},
@@ -275,7 +279,7 @@ class TestEquipmentDeletionAuditEndpoint:
         assert body["total"] == 1
 
     async def test_designer_other_project_empty(
-        self, client, db, designer_token
+        self, strict_client, db, designer_token, make_granted_project
     ):
         """DESIGNER 传 project_id=X, 但 audit 在 Y → 空 items (IDOR 防护).
 
@@ -289,7 +293,10 @@ class TestEquipmentDeletionAuditEndpoint:
         await db.commit()
 
         target_project = uuid.uuid4()
-        r = await client.get(
+        # ⚠️ 授权**只**给 `target_project`（`other_project` 不给）⇒ ⇒ ⇒
+        #    「无权」与「有别的数据」两件事都被守住
+        await make_granted_project("designer-user", project_id=target_project)
+        r = await strict_client.get(
             "/api/v1/equipment-deletion-audit",
             params={"project_id": str(target_project)},
             headers={"Authorization": f"Bearer {designer_token}"},
@@ -300,7 +307,7 @@ class TestEquipmentDeletionAuditEndpoint:
         assert body["items"] == []
 
     async def test_admin_no_project_filter_sees_all(
-        self, client, db, admin_token
+        self, strict_client, db, admin_token
     ):
         """SYSTEM_ADMIN 不传 project_id → 看全部."""
         p1, p2 = uuid.uuid4(), uuid.uuid4()
@@ -308,7 +315,7 @@ class TestEquipmentDeletionAuditEndpoint:
         await _insert_equipment_deletion_audit(db, project_id=p2)
         await db.commit()
 
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/equipment-deletion-audit",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -325,12 +332,12 @@ class TestEquipmentDeletionAuditEndpoint:
 class TestConfigAuditEndpoint:
     """/config-audit: DESIGNER+ (公司级全局, 无 project 隔离, Issue 7)."""
 
-    async def test_unauthenticated_401(self, client):
-        r = await client.get("/api/v1/config-audit")
+    async def test_unauthenticated_401(self, strict_client):
+        r = await strict_client.get("/api/v1/config-audit")
         assert r.status_code in (401, 403), r.text
 
     async def test_designer_no_filter_returns_config_audit(
-        self, client, db, designer_token
+        self, strict_client, db, designer_token
     ):
         """DESIGNER 不传 asset_id → 全公司 config_energy_conversion_factors audit."""
         await _insert_audit_log(
@@ -343,7 +350,7 @@ class TestConfigAuditEndpoint:
         )
         await db.commit()
 
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/config-audit",
             headers={"Authorization": f"Bearer {designer_token}"},
         )
@@ -353,7 +360,7 @@ class TestConfigAuditEndpoint:
         assert body["items"][0]["resource_type"] == "config_energy_conversion_factors"
 
     async def test_designer_filter_asset_id(
-        self, client, db, designer_token
+        self, strict_client, db, designer_token
     ):
         """DESIGNER 传 asset_id=42 → 只返回 resource_id=42 的 audit."""
         await _insert_audit_log(
@@ -368,7 +375,7 @@ class TestConfigAuditEndpoint:
         )
         await db.commit()
 
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/config-audit",
             params={"asset_id": 42},
             headers={"Authorization": f"Bearer {designer_token}"},
@@ -379,7 +386,7 @@ class TestConfigAuditEndpoint:
         assert body["items"][0]["resource_id"] == "42"
 
     async def test_asset_id_nonexistent_returns_empty(
-        self, client, db, designer_token
+        self, strict_client, db, designer_token
     ):
         """asset_id 不存在 → 空 items (不是 404, list 端点)."""
         await _insert_audit_log(
@@ -388,7 +395,7 @@ class TestConfigAuditEndpoint:
         )
         await db.commit()
 
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/config-audit",
             params={"asset_id": 12345},
             headers={"Authorization": f"Bearer {designer_token}"},

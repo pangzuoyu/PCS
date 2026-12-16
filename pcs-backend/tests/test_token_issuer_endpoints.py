@@ -17,7 +17,7 @@ async def _mk_user(db_session, *, username, token_version=1, status="ACTIVE"):
              token_version=token_version)
     db_session.add(u)
     await db_session.commit()
-    # ⚠️ 必须 commit，不能只 flush：`client` fixture 的 session 与 `db_session`
+    # ⚠️ 必须 commit，不能只 flush：`strict_client` fixture 的 session 与 `db_session`
     # 共用同一个 SQLite :memory: 连接，跨请求时未提交的行会随上一个请求结束
     # 一起回滚 —— 症状是「第一个请求通过、第二个请求说用户不存在」，
     # 与被测代码无关，纯属 fixture 制造的假故障。
@@ -66,41 +66,41 @@ async def test_mock_login_endpoint_does_not_create_user_row(db_engine, db_sessio
 
 
 @pytest.mark.asyncio
-async def test_refresh_rejects_stale_tv(client, db_session):
+async def test_refresh_rejects_stale_tv(strict_client, db_session):
     """用户被停用（tv 1 -> 2）后，存量 refresh 必须 401。"""
     await _mk_user(db_session, username="gina", token_version=2)
-    r = await client.post("/api/v1/auth/refresh",
+    r = await strict_client.post("/api/v1/auth/refresh",
                           json={"refresh_token": _refresh_token("gina", 1)})
     assert r.status_code == 401, r.text
 
 
 @pytest.mark.asyncio
-async def test_refresh_accepts_matching_tv(client, db_session):
+async def test_refresh_accepts_matching_tv(strict_client, db_session):
     await _mk_user(db_session, username="hank", token_version=2)
-    r = await client.post("/api/v1/auth/refresh",
+    r = await strict_client.post("/api/v1/auth/refresh",
                           json={"refresh_token": _refresh_token("hank", 2)})
     assert r.status_code == 200, r.text
 
 
 @pytest.mark.asyncio
-async def test_refresh_allows_mock_tv_when_no_user_row(client):
+async def test_refresh_allows_mock_tv_when_no_user_row(strict_client):
     """mock 的 tv=0 且无 users 行 ⇒ 放行。这是 mock 路径的定义，不是漏洞。"""
-    r = await client.post("/api/v1/auth/refresh",
+    r = await strict_client.post("/api/v1/auth/refresh",
                           json={"refresh_token": _refresh_token("ivy", 0)})
     assert r.status_code == 200, r.text
 
 
 @pytest.mark.asyncio
-async def test_refresh_rejects_mock_tv_once_real_row_exists(client, db_session):
+async def test_refresh_rejects_mock_tv_once_real_row_exists(strict_client, db_session):
     """同名真实用户一旦建行，旧的 mock 令牌立刻全部作废（§③b 的自动收敛）。"""
     await _mk_user(db_session, username="jack", token_version=1)
-    r = await client.post("/api/v1/auth/refresh",
+    r = await strict_client.post("/api/v1/auth/refresh",
                           json={"refresh_token": _refresh_token("jack", 0)})
     assert r.status_code == 401, r.text
 
 
 @pytest.mark.asyncio
-async def test_refresh_twice_in_a_row_succeeds(client, db_session):
+async def test_refresh_twice_in_a_row_succeeds(strict_client, db_session):
     """⚠️ 回归：refresh 必须能**连续**做两次。
 
     第一次 refresh 换出的新 refresh 若丢了 `tv` claim，第二次就会拿
@@ -112,15 +112,15 @@ async def test_refresh_twice_in_a_row_succeeds(client, db_session):
     await _mk_user(db_session, username="kate", token_version=1)
     first = _refresh_token("kate", 1)
 
-    r1 = await client.post("/api/v1/auth/refresh", json={"refresh_token": first})
+    r1 = await strict_client.post("/api/v1/auth/refresh", json={"refresh_token": first})
     assert r1.status_code == 200, r1.text
     second = r1.json()["refresh_token"]
     assert decode_token(second)["tv"] == 1, "换出的 refresh 必须带 tv claim"
 
-    r2 = await client.post("/api/v1/auth/refresh", json={"refresh_token": second})
+    r2 = await strict_client.post("/api/v1/auth/refresh", json={"refresh_token": second})
     assert r2.status_code == 200, r2.text
 
-    r3 = await client.post("/api/v1/auth/refresh",
+    r3 = await strict_client.post("/api/v1/auth/refresh",
                            json={"refresh_token": r2.json()["refresh_token"]})
     assert r3.status_code == 200, r3.text
 

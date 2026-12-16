@@ -92,7 +92,9 @@ async def make_project(db: AsyncSession):
 
 
 @pytest.mark.asyncio
-async def test_api_block_message_contains_unit_hint(client, make_project) -> None:
+async def test_api_block_message_contains_unit_hint(
+    strict_client, make_project, grant_actor_project
+) -> None:
     """⚠️ **端到端**：越界建流 ⇒ ⇒ ⇒ 422 的 `message` 里含 `MPaG`。
 
     ⇒ ⇒ ⇒ 用户在界面上**当场**看到单位提示（不用先去翻文档）。
@@ -100,7 +102,9 @@ async def test_api_block_message_contains_unit_hint(client, make_project) -> Non
     token = create_access_token(subject="test-designer", role="DESIGNER")
     headers = {"Authorization": f"Bearer {token}"}
     proj = await make_project()
-    r = await client.post(
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 必须显式给「请求方」授权
+    await grant_actor_project("test-designer", proj.project_id)
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={
             "payload": {

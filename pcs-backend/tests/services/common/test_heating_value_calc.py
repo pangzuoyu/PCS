@@ -320,7 +320,7 @@ async def test_integration_compound_heating_values_seed_and_index(db):
         pass
 
 
-async def test_api_acl_viewer_forbidden_403(client):
+async def test_api_acl_viewer_forbidden_403(strict_client):
     """ACL：VIEWER 角色被 403 拒绝（/common/heating-value/calculate）。
 
     设计：POST 端点要求 DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN；
@@ -333,7 +333,7 @@ async def test_api_acl_viewer_forbidden_403(client):
         "compositions": [{"cas": "74-82-8", "mol_frac": 1.0}],
         "excess_air_pct": 0.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/common/heating-value/calculate",
         json=payload,
         headers={"Authorization": f"Bearer {viewer_token}"},
@@ -343,13 +343,13 @@ async def test_api_acl_viewer_forbidden_403(client):
     )
 
 
-async def test_api_designer_smoke_ok(client, sample_user_token):
+async def test_api_designer_smoke_ok(strict_client, sample_user_token):
     """DESIGNER 角色 → 200 OK；body 含主要字段（端点烟雾测试）。"""
     payload = {
         "compositions": [{"cas": "74-82-8", "mol_frac": 1.0}],
         "excess_air_pct": 0.0,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/common/heating-value/calculate",
         json=payload,
         headers={"Authorization": f"Bearer {sample_user_token}"},

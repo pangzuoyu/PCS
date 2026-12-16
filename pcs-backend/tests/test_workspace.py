@@ -27,8 +27,8 @@ def _auth(owner_id: uuid.UUID, role: str = "DESIGNER") -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-async def test_create_personal_workspace_default_retention(client, owner_id):
-    r = await client.post(
+async def test_create_personal_workspace_default_retention(strict_client, owner_id):
+    r = await strict_client.post(
         "/api/v1/workspaces",
         params={"owner_id": str(owner_id)},
         json={
@@ -46,8 +46,8 @@ async def test_create_personal_workspace_default_retention(client, owner_id):
     assert body["owner_id"] == str(owner_id)
 
 
-async def test_create_formal_workspace_null_retention(client, owner_id):
-    r = await client.post(
+async def test_create_formal_workspace_null_retention(strict_client, owner_id):
+    r = await strict_client.post(
         "/api/v1/workspaces",
         params={"owner_id": str(owner_id)},
         json={"workspace_type": "FORMAL", "name": "project-X"},
@@ -57,8 +57,8 @@ async def test_create_formal_workspace_null_retention(client, owner_id):
     assert r.json()["retention_days"] is None
 
 
-async def test_invalid_workspace_type_rejected(client, owner_id):
-    r = await client.post(
+async def test_invalid_workspace_type_rejected(strict_client, owner_id):
+    r = await strict_client.post(
         "/api/v1/workspaces",
         params={"owner_id": str(owner_id)},
         json={"workspace_type": "BOGUS", "name": "x"},
@@ -67,27 +67,27 @@ async def test_invalid_workspace_type_rejected(client, owner_id):
     assert r.status_code == 422
 
 
-async def test_get_workspace_touches_last_active(client, owner_id):
-    create = await client.post(
+async def test_get_workspace_touches_last_active(strict_client, owner_id):
+    create = await strict_client.post(
         "/api/v1/workspaces",
         params={"owner_id": str(owner_id)},
         json={"workspace_type": "PERSONAL", "name": "ws"},
         headers=_auth(owner_id),
     )
     ws_id = create.json()["workspace_id"]
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/workspaces/{ws_id}", headers=_auth(owner_id))
     assert r.status_code == 200
     assert r.json()["last_active_at"] is not None
 
 
-async def test_get_nonexistent_returns_404(client, owner_id):
-    r = await client.get(
+async def test_get_nonexistent_returns_404(strict_client, owner_id):
+    r = await strict_client.get(
         f"/api/v1/workspaces/{uuid.uuid4()}", headers=_auth(owner_id))
     assert r.status_code == 404
 
 
-async def test_anonymous_cannot_list_workspaces(client):
+async def test_anonymous_cannot_list_workspaces(strict_client):
     """⚠️ **匿名不得列工作区**（TODO-186）⇒ ⇒ 否则可枚举全部 `workspace_id`。"""
-    r = await client.get("/api/v1/workspaces")
+    r = await strict_client.get("/api/v1/workspaces")
     assert r.status_code == 401, r.text

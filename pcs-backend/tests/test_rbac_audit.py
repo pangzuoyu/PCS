@@ -52,10 +52,10 @@ def designer_token() -> str:
 
 
 async def test_403_require_roles_denial_writes_audit(
-    client, audit_recorder, designer_token
+    strict_client, audit_recorder, designer_token
 ):
     """DESIGNER 访问 /audit-logs (SYSTEM_ADMIN only) → 403 + RBAC_DENIED audit."""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/audit-logs",
         headers={"Authorization": f"Bearer {designer_token}"},
     )
@@ -69,9 +69,9 @@ async def test_403_require_roles_denial_writes_audit(
     assert entry["user_id"] is not None
 
 
-async def test_401_missing_bearer_writes_audit(client, audit_recorder):
+async def test_401_missing_bearer_writes_audit(strict_client, audit_recorder):
     """无 token → 401 MISSING_BEARER + RBAC_DENIED audit (user_id=None)."""
-    r = await client.get("/api/v1/audit-logs")
+    r = await strict_client.get("/api/v1/audit-logs")
     assert r.status_code == 401
     assert len(audit_recorder) == 1
     entry = audit_recorder[0]
@@ -81,25 +81,25 @@ async def test_401_missing_bearer_writes_audit(client, audit_recorder):
     assert entry["user_id"] is None
 
 
-async def test_404_guard_not_audited(client, audit_recorder, designer_token):
+async def test_404_guard_not_audited(strict_client, audit_recorder, designer_token):
     """guard 404 (不泄漏存在性) 不在 401/403 范围 → 不写 audit."""
     import uuid as _uuid
 
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/equipment-deletion-audit",
         params={"project_id": str(_uuid.uuid4())},
         headers={"Authorization": f"Bearer {designer_token}"},
     )
-    # conftest client mock 了 check_user_project_access → 200/正常路径,
+    # conftest strict_client mock 了 check_user_project_access → 200/正常路径,
     # 不会 404; 此测试验证 200 响应不写 audit 即可 (404 分支由 unit 覆盖)
     assert r.status_code in (200, 404)
     if r.status_code == 200:
         assert audit_recorder == []
 
 
-async def test_200_ok_not_audited(client, audit_recorder, designer_token):
+async def test_200_ok_not_audited(strict_client, audit_recorder, designer_token):
     """正常 200 响应不写 RBAC audit."""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/config-audit",
         headers={"Authorization": f"Bearer {designer_token}"},
     )
@@ -107,9 +107,9 @@ async def test_200_ok_not_audited(client, audit_recorder, designer_token):
     assert audit_recorder == []
 
 
-async def test_422_validation_not_audited(client, audit_recorder, designer_token):
+async def test_422_validation_not_audited(strict_client, audit_recorder, designer_token):
     """422 (limit=0) 不是 RBAC 事件 → 不写 audit + 不计数."""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/audit-logs",
         params={"limit": 0},
         headers={"Authorization": f"Bearer {designer_token}"},
@@ -123,13 +123,13 @@ async def test_422_validation_not_audited(client, audit_recorder, designer_token
 # ---------------------------------------------------------------------------
 
 
-async def test_6th_denied_request_returns_429(client, audit_recorder):
+async def test_6th_denied_request_returns_429(strict_client, audit_recorder):
     """同 IP 连续 6 次 401 → 前 5 次 401, 第 6 次 429 RBAC_RATE_LIMITED."""
     for i in range(5):
-        r = await client.get("/api/v1/audit-logs")
+        r = await strict_client.get("/api/v1/audit-logs")
         assert r.status_code == 401, f"request {i + 1}: expected 401, got {r.status_code}"
 
-    r6 = await client.get("/api/v1/audit-logs")
+    r6 = await strict_client.get("/api/v1/audit-logs")
     assert r6.status_code == 429, r6.text
     assert r6.json()["code"] == "RBAC_RATE_LIMITED"
     # 6 次尝试全部写 audit (含被限流的那次)
@@ -137,7 +137,7 @@ async def test_6th_denied_request_returns_429(client, audit_recorder):
     assert audit_recorder[-1]["detail"]["rate_limited"] is True
 
 
-async def test_rate_limit_recovers_after_window(client, audit_recorder, monkeypatch):
+async def test_rate_limit_recovers_after_window(strict_client, audit_recorder, monkeypatch):
     """窗口过期后恢复 (滑动窗口 evict)."""
     from app.services import _sliding_window_rate_limit as rl
 
@@ -150,7 +150,7 @@ async def test_rate_limit_recovers_after_window(client, audit_recorder, monkeypa
         for _ in range(5):
             dq.append(time.monotonic() - 61)  # 61s 前, 已过期
 
-    r = await client.get("/api/v1/audit-logs")
+    r = await strict_client.get("/api/v1/audit-logs")
     # 过期 entry evict → 本次仍 401 (不 429)
     assert r.status_code == 401
 

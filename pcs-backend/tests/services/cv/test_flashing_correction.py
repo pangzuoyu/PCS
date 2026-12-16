@@ -413,12 +413,17 @@ async def test_cv_persist_persists_masonelian_model(
 
 @pytest.mark.asyncio
 async def test_cv_api_response_includes_3_optional_fields(
-    client, sample_user_token, source_stream, project_id, workspace_id
+    strict_client, sample_user_token, source_stream, project_id, workspace_id,
+    grant_actor_project,
 ):
     """POST /cv/calculate 响应含 3 Optional 字段（commit 4 验收）。
 
     V1.2 D3 + V1.0 兼容：3 字段全部 Optional 默认 None；LIQUID + P2_pa 路径填充。
     """
+    # ⚠️ `strict_client` **不补授权** ⇒ ⇒ ⇒ 必须显式给「请求方」授权
+    #    （`sample_user_token` 的 `sub` = `test-user` ⇒ ⇒ ⇒ 派生 id 由
+    #    `grant_actor_project` 内部按**生产那一套** `derive_user_id` 算）
+    await grant_actor_project("test-user", project_id)
     req = _base_request_with_p2(project_id, workspace_id)
     # Pydantic CvCalculateRequest 转换（UUID 转字符串）
     req_api = {
@@ -426,7 +431,7 @@ async def test_cv_api_response_includes_3_optional_fields(
         "source_stream_id": str(source_stream.stream_id),
     }
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cv/calculate",
         json=req_api,
         headers={"Authorization": f"Bearer {sample_user_token}"},
