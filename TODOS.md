@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 260 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 265 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（40 条）⇒ ⇒ **已关闭**的 260 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（35 条）⇒ ⇒ **已关闭**的 265 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -31,15 +31,12 @@
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
 | `TODO-301` | 🟡 | SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** |
-| `TODO-302` | 🟡 | ADR-0025「`audit_logs` 记录**每次扫描完成**」⇒ 实现**稳态零审计行** |
-| `TODO-303` | 🟡 | ADR-0025 写的 `remarks="SCAN_FAILED"` ⇒ `audit_logs` **无 `remarks` 列** |
 | `TODO-304` | 🟡 | SPEC P7 §4.3 C-08 行的 VESSEL **TypeCode=D/V/T** ⇒ 选哪个？ |
 | `TODO-305` | 🟡 | ADR-0025「+ **告警**」⇒ 实现只落 `logger.warning` ⇒ **通知通道未接** |
 | `TODO-306` | 🟡 | `scan_stale` 仍只覆盖 `PipingResult` ⇒ 8 个来源模块**不会**被哈希扫描自动标 STALE |
 | `TODO-307` | 🟢 | 裁决实施批 C 最终评审的 **6 条 MINOR + 1 条余项** 未修 |
 | `TODO-308` | 🟡 | 设备一览表的**交付物签署发布**未做（需产品定签署矩阵与审批角色） |
 | `TODO-309` | 🟡 | `POST /report/generate` **仍可**生成 `EQUIPMENT_LIST` ⇒ 发布期闸只约束「发布」路径 |
-| `TODO-310` | 🟢 | ADR-0025 的 **SPEC 引用漂移**（P1 V1.3 §3.2.5 在仓内不存在）⇒ 需 ADR 措辞修订 |
 | `TODO-311` | 🟡 | 发布期闸的**边界口径**未定（设备非 CHECKED / 来源未知 / 空台账 / 窗口年龄） |
 | `TODO-312` | 🟡 | 设备一览表的**发布动作在前端无入口**（只有契约生成的类型） |
 | `TODO-313` | 🟢 | 发布期闸的判据读仍**全量加载**本项目设备行 ⇒ 可下推 SQL 聚合 |
@@ -65,8 +62,6 @@
 | `TODO-300` | 🟢 | 裁决实施批 B 的**最终评审 4 条 MINOR** 未修（延后登记） |
 | `TODO-316` | 🟢 | 存量 `config_assets` **垃圾行**（`pcs` 1276 条） |
 | `TODO-318` | 🟢 | 裁决实施批 E 评审的 **2 条 LOW 残留** |
-| `TODO-324` | 🟢 | 默认车道**失败路径**不落 skip 明细 ⇒ 失败提示指向**空文件** |
-| `TODO-325` | 🟢 | 治理页路由**无前端角色守卫** ⇒ dev 的 mock 对非 SYSTEM_ADMIN 也返数据 |
 
 
 
@@ -321,32 +316,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 **要做什么**：走 SPEC 修订流程，把 §4.3 状态联动行改成实现的真实口径
 （来源 STALE/CHANGED ⇒ 设备 STALE；OBSOLETE 不联动；恢复走人工/状态机路径）。
 
-## TODO-302: ADR-0025「`audit_logs` 记录**每次扫描完成**」⇒ 实现**稳态零审计行** 🟡
-
-**证据**：
-
-- ADR-0025：「`audit_logs.action=CIA_NOTIFIED` … 记录**每次扫描完成**」；
-- ⇒ ⇒ ⇒ 实现（`app/services/cia_engine.py::_record_scan_outcome`）**只在**
-  「失败」或「有未复位失败时的成功」写行 ⇒ ⇒ ⇒ **稳态（无失败）零审计行**；
-- ⇒ ⇒ ⇒ 理由：5 分钟一档 × N 台 ⇒ 每轮每台一行 ⇒ 审计表**暴涨**
-  ⇒ ⇒ ⇒ 且「每次扫描完成」在语义上是**噪声**（没有信息量）。
-
-**要做什么**：ADR 修订措辞 ⇒ 「记录**失败**与**失败后的复位**」，别写「每次扫描完成」。
-
-## TODO-303: ADR-0025 写的 `remarks="SCAN_FAILED"` ⇒ `audit_logs` **无 `remarks` 列** 🟡
-
-**证据**：
-
-- ADR-0025 原文：`audit_logs.action=CIA_NOTIFIED` + `remarks="SCAN_FAILED"`；
-- ⇒ ⇒ ⇒ `audit_logs` 的列是 `audit_id` / `user_id` / `action` / `resource_type` /
-  `resource_id` / `ip` / `user_agent` / `request_id` / `detail_json` / `occurred_at`
-  ⇒ ⇒ ⇒ **没有 `remarks`**；
-- ⇒ ⇒ ⇒ 实现落 `detail_json.reason="SCAN_FAILED"`（另带 `seq` / `scan_attempts`）
-  ⇒ ⇒ ⇒ 语义等价。
-
-**要做什么**：ADR 措辞修订 ⇒ `remarks` ⇒ `detail_json.reason`（并说明 `seq` /
-`scan_attempts` 两个新增键）。
-
 ## TODO-304: SPEC P7 §4.3 C-08 行的 VESSEL **TypeCode=D/V/T** ⇒ 选哪个？ 🟡
 
 **证据**：
@@ -435,24 +404,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
   ⇒ ⇒ ⇒ 收口方式（拦生成 / 生成后打标 / 让生成也走闸）**需产品定**。
 
 **归属**：下批（须与 `TODO-240` 的闸口径**保持一致**）
-
-## TODO-310: ADR-0025 的 **SPEC 引用漂移**（P1 V1.3 §3.2.5 在仓内不存在）⇒ 需 ADR 措辞修订 🟢
-
-**证据**（裁决实施批 D · 2026-12-15）：
-
-- ADR-0025 `:26` 写「设备一览表发布的 **SPEC-P1 V1.3 §3.2.5** 需声明窗口期」；
-- 实测：P1 当前版本 **V1.2** · P1 `:309` = 「**3.2.5 工作区管理**」·
-  「设备一览」在 P1 里 **0 命中** ⇒ ⇒ ⇒ ADR 引用的章节**不存在**；
-- 实际对应：SPEC **P8 `:157`**（设备一览表 XLSX）+ **P7 `:189`** / **P8 `:165`**
-  （交付物签署发布）；
-- 逐条核对见 `docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md` §1；
-- ⚠️ **另有一处措辞漂移**（评审 H-4 · 2026-12-15）：ADR `:13` 的「**最长 5 分钟
-  （cron 兜底周期）**」说的是 **CIA 传播窗口的容忍度**
-  ⇒ ⇒ ⇒ 而实施计划 D3 把同一个「≤5 分钟」当成了「**声明窗口期的长度上限**」
-  ⇒ ⇒ ⇒ 实现里 `MAX_WINDOW_SECONDS = 300` 的**依据在 ADR 里没有字面出处**
-  ⇒ ⇒ ⇒ 改 ADR 时要**一并写明**「声明窗口期上限 300 秒」这条口径。
-
-**归属**：文档批（可与 `TODO-302/303` 一并做 · **改 ADR 措辞**）
 
 ## TODO-311: 发布期闸的**边界口径**未定（设备非 CHECKED / 来源未知 / 空台账 / 窗口年龄） 🟡
 
@@ -634,7 +585,12 @@ H3 seed 建资产 · H4 迁移派生主键）⇒ ⇒ ⇒ **可以开下一批**�
 
 ---
 
-### 裁决实施批 F（`TODO-314` + `TODO-317` + `TODO-312` + `TODO-319` + `TODO-320`）· 批末闸门结论（2026-12-16）
+### 裁决实施批 F（`TODO-314` + `TODO-317` + `TODO-319` + `TODO-320`）· 批末闸门结论（2026-12-16）
+
+⚠️ **口径订正**（2026-12-16 · 裁决实施批 H）：本标题原先列了 `TODO-312`
+⇒ ⇒ ⇒ 但批 F 落地的是**配置资产**（`config_assets`）的治理面 ⇒ ⇒ ⇒
+**`TODO-312`（设备一览表的发布动作在前端无入口）本批未做** ⇒ ⇒ ⇒ **仍开着**
+⇒ ⇒ ⇒ 见该条正文的「口径订正」段。
 
 **五条车道全绿**（逐条列名 · 跑没跑 + 多少 passed）：
 
@@ -726,6 +682,55 @@ OpenAPI 裸字段 **71 = 基线** / TODO 台账自洽（**还开着 40**））
 ⇒ ⇒ ⇒ 理由：**手抄表就是 `TODO-326` 说的那类「两边都绿」的漂移源** ⇒ ⇒ ⇒ 本批顺手把它消灭。
 ⚠️ **镜像口径**：`pcs-backend:local` 构建于 **2026-12-12** ⇒ ⇒ ⇒ **早于批 F 与批 G**
 ⇒ ⇒ ⇒ 应用层扫描**没覆盖**本批代码（本批的应用层依赖**零变化** ⇒ 风险 0）⇒ ⇒ ⇒ 归 `TODO-287`。
+
+### 裁决实施批 H（`TODO-302` + `TODO-303` + `TODO-310` + `TODO-283②` + `TODO-284①` + `TODO-324` + `TODO-325`）· 批末闸门结论（2026-12-16）
+
+**五条车道全绿**（逐条列名 · 跑没跑 + 多少 passed + skip 数）：
+
+| 车道 | 结果 | 与上批（批 G）对比 |
+|---|---|---|
+| 默认（内存 SQLite）| **7837 passed** · **386 skipped**（= 预算）· 8 deselected · 1 xfailed · 20:04 · **EXIT=0** | 批 G 7836 ⇒ **+1**（本批新增 1 条守门测试）· **skip 386 = 386（未涨）** |
+| **PG**（真 PG18 · `pcs_pgtest`）| **63 passed** · **EXIT=0** | = 基线 |
+| **E2E** | **56 passed** · **EXIT=0** | = 基线 |
+| `pcs_test`（真库专属）| **103 passed** · **EXIT=0** | = 基线 |
+| 视觉 | **4 passed** · **EXIT=0** | = 基线 |
+
+⚠️ **PG 与 E2E 严格串行**（同一套 PG 库 ⇒ DDL 等锁）⇒ ⇒ ⇒ **没有任何一段并发**；
+且**跑测期间没有并行跑前端 vitest / 镜像扫描 / 浏览器回归**（避免 CPU 争抢造成的假红 · `bug-2394`）。
+
+**仓内 12 条闸门全 EXIT=0**（docs-complete / CLAUDE.md 路径 + 语义 / SAST（**高危 0 · 豁免 0**）/
+两镜像扫描 `pcs-backend:local` + `pcs-backend:worker --system-only` / base-image-pin / alert-rules /
+迁移幂等 **0 violations / 164 migrations**（批 G 163 ⇒ **+1** = `p10_025`）/
+G-08 契约门 **含 `--check-baseline`**（**baseline 与当前一致 ⇒ 零契约变更**）/
+OpenAPI 裸字段 **71 = 基线** / TODO 台账自洽）
+⇒ ⇒ ⇒ **两库 `alembic check` 各 EXIT=0**（`pcs` 与 `pcs_test` 均 `p10_025 (head)`，
+**独立进程**验的 ⇒ ⇒ ⇒ **直查库**确认 `alembic_version = p10_025` + **直查两处列注释真值**）
+⇒ ⇒ ⇒ ⚠️ **`alembic check` 不比列注释**（comments 插件关着）⇒ ⇒ ⇒ 本批的列注释
+**只能靠直查库验**（`col_description`）⇒ ⇒ ⇒ 已验（两库两处全对）。
+
+**前端**：typecheck / lint clean · vitest **158 files / 1359 tests**（上批 157/1355 ⇒ **+1 file / +4 tests**）；
+浏览器（`dan` = SYSTEM_ADMIN）：**8 条路由全 200**（`/` · `/sim/streams` · `/admin/users` ·
+`/equipment-list` · `/config/asset-list` · `/config/project-templates` · `/admin/projects` ·
+`/admin/system-settings`）⇒ ⇒ ⇒ 治理页 5 态**全可见** · 治理动作 `POST …/obsolete` **200**
+⇒ ⇒ ⇒ **DESIGNER（alice）打治理端点 = 403 `ROLE_FORBIDDEN`** · 无 Bearer = **401 `MISSING_BEARER`**
+⇒ ⇒ ⇒ 治理页 / 用户管理页对 alice 显示**「需要角色 SYSTEM_ADMIN（当前 DESIGNER）」**
+⇒ ⇒ ⇒ 控制台**无** antd/React/TS error · 网络**无 404 / 无 5xx**。
+
+⇒ ⇒ ⇒ **CRITICAL 0 / HIGH 0** ⇒ ⇒ ⇒ **可以开下一批**；
+⇒ ⇒ ⇒ 本批**闭 5 条**（`TODO-302` · `TODO-303` · `TODO-310` · `TODO-324` · `TODO-325`）
+⇒ ⇒ ⇒ **部分闭 2 条**（`TODO-283` ② · `TODO-284` ① ⇒ ⇒ ⇒ 两者的**另一半仍开着**）
+⇒ ⇒ ⇒ 报告：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch8.md`（gitignored）。
+
+⚠️ **本批的一条实施取舍**（已写进计划文档）：
+`TODO-284` ① 的列注释 = **保留 `USER` / `AI`**（装饰器路径默认值 · 当前无写入方）
++ **删掉三个零写入值**（`UPLINK` / `IMPORT` / `REPLAY`）⇒ ⇒ ⇒ **不加 `CHECK` 约束**
+⇒ ⇒ ⇒ 理由 = 词表**待人裁** ⇒ ⇒ ⇒ 加约束就把词表**焊死** ⇒ ⇒ ⇒ 违背「待人裁」。
+
+⚠️ **本批新学到的三条**（已进 `.wolf/cerebrum.md`）：
+① **失败路径的证据落盘必须在 `rc` 判定之前**（`TODO-324` 的教训）；
+② **mock 要认角色** ⇒ ⇒ ⇒ 治「替身比被测物更宽容」⇒ ⇒ ⇒ **token 编码 actor**
+（`mock-jwt-token:<用户名>`）⇒ ⇒ ⇒ 未知 token 落到最低权限 ⇒ ⇒ ⇒ 不提权；
+③ **`alembic check` 不比列注释** ⇒ ⇒ ⇒ 改列注释**必须直查库**验。
 
 ## TODO-289: **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） 🟡
 
@@ -828,6 +833,14 @@ OpenAPI 裸字段 **71 = 基线** / TODO 台账自洽（**还开着 40**））
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **必须走「两库各跑一次 `alembic check`（独立进程）+ 直查库确认 revision」**
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **别在文档批里顺手改**（默认车道会红）。
 
+✅ **② 已闭**（2026-12-16 · 裁决实施批 H · commit `9d894e44`）
+⇒ ⇒ ⇒ ORM `comment=` 改成**真实 7 键**（`record_approval` / `stream_approval` / `numbering` /
+`customer_approval` / `signature_matrix` / `version_sequence` / `reversal_role`）
+⇒ ⇒ ⇒ 迁移 `p10_025`（`COMMENT ON COLUMN` · dollar-quoted · 天然幂等）
+⇒ ⇒ ⇒ 两库 `alembic check` 各 **exit 0**（**独立进程**）⇒ ⇒ ⇒ **直查库**确认注释真值
+⇒ ⇒ ⇒ ⚠️ **`alembic check` 不比列注释**（comments 插件关着）⇒ ⇒ ⇒ 只能**直查库**验。
+⚠️ **① 仍开着**（spec / ADR-0012 / 两份数据字典的**纯文档改名** ⇒ 并进下一次 SPEC 修订批）。
+
 ## TODO-284: `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） 🟡
 
 **证据**（2026-12-11 · 批 A1 实测 · 裁决 10 条时顺带查出来的漂移）：
@@ -889,6 +902,15 @@ source: Mapped[str] = mapped_column(
 判成漂移 ⇒ ⇒ ⇒ 要迁移 + **两库各跑一次 `alembic check`（独立进程）** + 直查库确认 revision）
 ⇒ ⇒ ⇒ ⇒ ⇒ **词表裁不裁**（按现状 `CALC` / `CIA` vs 含历史值 `USER` / `AI`）
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **待人裁** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本批只登记**。
+
+✅ **① 已闭**（2026-12-16 · 裁决实施批 H · commit `9d894e44`）
+⇒ ⇒ ⇒ ORM `comment=` 改成**实际在写的值**：`CALC`（计算血缘）/ `CIA`（CIA 引擎）
+⇒ ⇒ ⇒ 另带 `USER` / `AI`（**装饰器路径默认值** · 当前**无写入方**）⇒ ⇒ ⇒
+**删掉三个零写入值**（`UPLINK` / `IMPORT` / `REPLAY`）⇒ ⇒ ⇒ 迁移 `p10_025`
+⇒ ⇒ ⇒ 两库 `alembic check` 各 **exit 0**（**独立进程**）⇒ ⇒ ⇒ **直查库**确认注释真值。
+⚠️ **② 仍开着**（加 `Enum` / `CHECK` 约束）⇒ ⇒ ⇒ **词表要人裁**
+（「未来会不会加 `UPLINK` / `IMPORT` / `REPLAY`」仍无人裁）⇒ ⇒ ⇒ **不由实现代裁**
+⇒ ⇒ ⇒ 本批**刻意不加约束**（加了就把词表**焊死** ⇒ ⇒ ⇒ 违背「待人裁」）。
 
 ## TODO-286: RBAC 审计 / 限流现居 **api 层** ⇒ 将来 worker 侧要用 ⇒ 只能下沉 `services` 🟢
 
@@ -1540,58 +1562,20 @@ H1 状态机本地闸 · H2 BEDD 摊平 · H3 seed 建资产 · H4 迁移派生�
 > 的**代码评审**（2026-12-16 · `ce-code-review`）⇒ ⇒ ⇒ 评审产出 **1 条 HIGH + 4 条 MEDIUM
 > + 3 条 LOW** ⇒ ⇒ ⇒ **HIGH 与 MEDIUM 已在本批修完** ⇒ ⇒ ⇒ **剩这 1 条 MEDIUM 延后**。
 
-## TODO-324: 默认车道**失败路径**不落 skip 明细 ⇒ 失败提示指向**空文件** 🟢
-
-**证据**（2026-12-16 · 裁决实施批 F · 批末闸门实测）：
-
-- `pcs-backend/scripts/pytest_default.sh` 的执行顺序是
-  「跑 pytest ⇒ **先判 `rc != 0` 就退出** ⇒ 才把 `SKIPPED` 明细写进
-  `.tmp/default_lane_skips.txt`」⇒ ⇒ ⇒ **只有车道全绿时才有明细**；
-- ⚠️ **skip 预算超了**那条失败分支里，脚本打印
-  「⇒ ⇒ ⇒ skip 明细：`.tmp/default_lane_skips.txt`」⇒ ⇒ ⇒ **那个文件是空的**
-  （或是**上一轮**的残留）⇒ ⇒ ⇒ **提示指向了一份不存在的证据**；
-- ⚠️ 好在 `pytest -rs` 的 `SKIPPED` 行**在失败时也会被 echo 出来**（脚本在
-  `rc != 0` 分支 `echo "$out"`）⇒ ⇒ ⇒ 信息**没丢**，只是**没落盘**；
-- ⇒ ⇒ ⇒ **修法**（一行）：把 `grep -E '^SKIPPED' <<<"$out" > "$SKIP_DETAIL"`
-  **挪到 `rc` 判定之前** ⇒ ⇒ ⇒ 失败路径也落盘 ⇒ 提示不再指向空文件。
-
-**为何本批不修**：改了脚本 ⇒ ⇒ ⇒ **默认车道的证据作废**（要重跑 21 分钟）
-⇒ ⇒ ⇒ 而这条是**失败路径**的**LOW** 瑕疵 ⇒ ⇒ ⇒ 按批末闸门口径
-（**MEDIUM/LOW 登记延后**）⇒ ⇒ ⇒ 留到下一次动这个脚本时顺手修。
-
-**归属**：后端脚本（一行挪位 + 守门测试补一例「失败也落盘」）。
-
----
-
-## TODO-325: 治理页路由**无前端角色守卫** ⇒ dev 的 mock 对非 SYSTEM_ADMIN 也返数据 🟢
-
-**证据**（2026-12-16 · 裁决实施批 F · 浏览器回归时实测）：
-
-- 裁决 #5 = 「本批**只对 SYSTEM_ADMIN 开放**」⇒ ⇒ ⇒ 实现是**菜单隐藏**
-  （实测：mock 用户 alice / DESIGNER 的侧边栏**没有**「模板治理」项）
-  ⇒ ⇒ ⇒ **但路由 `/config/project-templates` 没有前端守卫**
-  ⇒ ⇒ ⇒ 手敲 URL 仍能进页面；
-- ✅ **生产没有数据泄露**：`GET /api/v1/admin/project-templates` 后端
-  `require_roles(user, "SYSTEM_ADMIN")` ⇒ ⇒ ⇒ 非管理员得 **403**（不是空列表）；
-- ⚠️ **但 dev 的 mock 不认角色**（`isAuthed` 只看有没有 Bearer）⇒ ⇒ ⇒
-  在 dev 里 **DESIGNER 也能看到整张治理表** ⇒ ⇒ ⇒ **「替身比被测物更宽容」**
-  ⇒ ⇒ ⇒ dev 与生产**表现不一致**（生产是 403 错误页，dev 是完整表格）；
-- ⚠️ **这不是批 F 引入的新形态** ⇒ ⇒ ⇒ 仓内既有约定就是
-  「**前端隐藏菜单 + 后端鉴权**」（`/admin/users` · `/admin/system-settings`
-  · `/audit/logs` **都**没有路由级守卫）⇒ ⇒ ⇒ 本批**沿用**了该约定。
-
-**归属**：前端（要么给治理路由加角色守卫 · 要么让 mock 认角色）⇒ ⇒ ⇒ 低优先级
-⇒ ⇒ ⇒ **改动要么动路由（影响既有约定）· 要么动 mock（影响全部 admin 端点）**
-⇒ ⇒ ⇒ 都**不是一行**⇒ ⇒ ⇒ 与下一次「admin 面」改动合并做。
 
 ---
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（260 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（265 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-325` | 治理页路由**无前端角色守卫** ⇒ dev 的 mock 对非 SYSTEM_ADMIN 也返数据 ✅ 已闭（2026-12-16 · 裁决实施批 H · commit `c0cb00d2` · **人裁「mock 认角色 · 治本」**）⇒ ⇒ ⇒ ① 新增 `src/mocks/auth.ts`（`mock-login` token = `mock-jwt-token:<用户名>` · 从 token 认 actor）⇒ ⇒ ⇒ ② 治理 5 端点 + `/admin/users` 4 端点照后端 `require_roles("SYSTEM_ADMIN")` 判 **401 `MISSING_BEARER`** / **403 `ROLE_FORBIDDEN`** ⇒ ⇒ ⇒ ③ `/auth/me` 不再硬编码 alice ⇒ ⇒ ⇒ **零契约变更**（只改 dev mock 通道）⇒ ⇒ ⇒ ④ 守门测试 `tests/mocks/mockRoleGuard.test.ts`（3 例）⇒ ⇒ ⇒ 前端 vitest **+1 file / +4 tests** | 2026-12-16 |
+| `TODO-324` | 默认车道**失败路径**不落 skip 明细 ⇒ 失败提示指向**空文件** ✅ 已闭（2026-12-16 · 裁决实施批 H · commit `1deff4e6`）⇒ ⇒ ⇒ ① `scripts/pytest_default.sh` 的 skip 明细落盘**挪到任何 `rc` 判定之前** ⇒ ⇒ ⇒ ② 路径可覆盖（`DEFAULT_LANE_TMP_DIR`）⇒ ⇒ ⇒ ③ 守门测试 `test_skip_detail_is_persisted_on_failure`（假 `uv` 造「收集成功 + 运行失败 + SKIPPED 行」）⇒ ⇒ ⇒ 默认车道 **+1**（7836 ⇒ 7837） | 2026-12-16 |
+| `TODO-310` | ADR-0025 的 **SPEC 引用漂移**（P1 V1.3 §3.2.5 在仓内不存在）⇒ 需 ADR 措辞修订 ✅ 已闭（2026-12-16 · 裁决实施批 H · commit `967e2303`）⇒ ⇒ ⇒ 处置 = **ADR-0025 追加「修订记录」**（ADR-0002：ADR 记历史 ⇒ 不重写正文）⇒ ⇒ ⇒ 引用改指 **P8 `:157`** / **P7 `:189`** / **P8 `:165`** ⇒ ⇒ ⇒ 补「声明窗口期上限 **300 秒**」字面口径 ⇒ ⇒ ⇒ **零代码变更** ⇒ ⇒ ⇒ ⚠️ `spec/` 原件未动（SPEC 修订另出 `docs/PCS-NOTE-SPEC-*.md`） | 2026-12-16 |
+| `TODO-303` | ADR-0025 写的 `remarks="SCAN_FAILED"` ⇒ `audit_logs` **无 `remarks` 列** ✅ 已闭（2026-12-16 · 裁决实施批 H · commit `967e2303`）⇒ ⇒ ⇒ ADR-0025 追加「修订记录」⇒ 新措辞 = `detail_json.reason="SCAN_FAILED"`（另带 `seq` / `scan_attempts`）⇒ ⇒ ⇒ **零代码变更**（`audit_logs` 表不动 ⇒ 无迁移） | 2026-12-16 |
+| `TODO-302` | ADR-0025「`audit_logs` 记录**每次扫描完成**」⇒ 实现**稳态零审计行** ✅ 已闭（2026-12-16 · 裁决实施批 H · commit `967e2303`）⇒ ⇒ ⇒ ADR-0025 追加「修订记录」⇒ 新措辞 = 「只记**失败**与**失败后的复位**」⇒ ⇒ ⇒ 并引实现处 `app/services/cia_engine.py::_record_scan_outcome` ⇒ ⇒ ⇒ **零代码变更** | 2026-12-16 |
 | `TODO-326` | mock 与后端状态机 / 错误码**没有跨语言对表测试** ✅ 已闭（2026-12-16 · 裁决实施批 G · commit `f32d2f06`）⇒ ⇒ ⇒ ① 新增后端 `app/services/config_contract.py` ⇒ 导出**唯一真相快照**（转移表 / 动作目标 / 双段签类别 / 错误码槽位 / 类别→子类（**AST 派生** · 扫 `ConfigAsset(...)` 构造的字面量））⇒ ⇒ ⇒ ② 快照落成 `pcs-frontend/src/constants/configStateMachine.json`（**后端生成**）+ `.ts`（前端唯一出口）⇒ ⇒ ⇒ ③ 后端守卫 `tests/architecture/test_frontend_config_contract.py`（两层 skipif：**包不在 ⇒ 跳过；包在但文件不在 ⇒ 失败**）⇒ ⇒ ⇒ ④ 前端两个 mock **改消费快照** ⇒ 不再手抄 ⇒ ⇒ ⇒ ⑤ 前端对表测试 `tests/constants/configStateMachine.test.ts`（逐态钉死 + mock 行为对表 + 错误码 ⊆ 快照）⇒ ⇒ ⇒ **抄错即红** | 2026-12-16 |
 | `TODO-323` | MSW mock 的**配置资产**没有 `asset_subtype` ⇒ dev 新列恒显「—」 ✅ 已闭（2026-12-16 · 裁决实施批 G · commit `a11b006e`）⇒ ⇒ ⇒ ① `category` 与 `asset_subtype` **一起**对齐真实语义：「乙烯装置项目模板」⇒ `CATEGORY_1` + `PROJECT_TEMPLATE`；「ASME B31.3 标准数据库」在 `CATEGORY_1..6` 里**没有**对应项 ⇒ 改名「ASME B31.3 管道等级库」⇒ `CATEGORY_5` + `PIPE_CLASS`（**不给它造语义**）⇒ ⇒ ⇒ ② 补一条 `CATEGORY_5` + `PIPE_CODE_TEMPLATE` + `APPROVED` ⇒ 5 态在 mock 通道**验得到** ⇒ ⇒ ⇒ ③ 判据**不是手抄表** ⇒ 是**后端 AST 派生**的 `CONFIG_CATEGORY_SUBTYPES` ⇒ ⇒ ⇒ **零契约变更**（仅 dev 种子数据） | 2026-12-16 |
 | `TODO-322` | `AssetListPage` 的「编辑」按钮是**死 prop**（`onEdit` 调用方没传） ✅ 已闭（2026-12-16 · 裁决实施批 G · commit `a11b006e`）⇒ ⇒ ⇒ 删按钮 + 删 `onEdit` prop（**后端没有编辑端点** ⇒ 点了什么也不发生）⇒ ⇒ ⇒ 全仓无调用方传 `onEdit` ⇒ ⇒ ⇒ **调用方零改动** | 2026-12-16 |

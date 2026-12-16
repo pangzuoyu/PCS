@@ -10325,3 +10325,126 @@ M-7 契约的 404 体有 schema（⇒ 滚基线 + 重生成 `api.d.ts`）。
 
 ---
 
+## TODO-302: ADR-0025「`audit_logs` 记录**每次扫描完成**」⇒ 实现**稳态零审计行** 🟡
+
+**证据**：
+
+- ADR-0025：「`audit_logs.action=CIA_NOTIFIED` … 记录**每次扫描完成**」；
+- ⇒ ⇒ ⇒ 实现（`app/services/cia_engine.py::_record_scan_outcome`）**只在**
+  「失败」或「有未复位失败时的成功」写行 ⇒ ⇒ ⇒ **稳态（无失败）零审计行**；
+- ⇒ ⇒ ⇒ 理由：5 分钟一档 × N 台 ⇒ 每轮每台一行 ⇒ 审计表**暴涨**
+  ⇒ ⇒ ⇒ 且「每次扫描完成」在语义上是**噪声**（没有信息量）。
+
+**要做什么**：ADR 修订措辞 ⇒ 「记录**失败**与**失败后的复位**」，别写「每次扫描完成」。
+
+↪️ **已关闭**（2026-12-16 · 裁决实施批 H · commit `967e2303`）
+⇒ ⇒ ⇒ 处置 = **ADR-0025 追加「修订记录」小节**（ADR-0002：ADR 记历史 ⇒ **不重写正文**）
+⇒ ⇒ ⇒ 新措辞 = 「只记**失败**与**失败后的复位**」⇒ ⇒ ⇒ 并引实现处
+`app/services/cia_engine.py::_record_scan_outcome`（`reason=SCAN_FAILED` / `PROPAGATED` /
+稳态零审计行）⇒ ⇒ ⇒ **零代码变更**。
+
+## TODO-303: ADR-0025 写的 `remarks="SCAN_FAILED"` ⇒ `audit_logs` **无 `remarks` 列** 🟡
+
+**证据**：
+
+- ADR-0025 原文：`audit_logs.action=CIA_NOTIFIED` + `remarks="SCAN_FAILED"`；
+- ⇒ ⇒ ⇒ `audit_logs` 的列是 `audit_id` / `user_id` / `action` / `resource_type` /
+  `resource_id` / `ip` / `user_agent` / `request_id` / `detail_json` / `occurred_at`
+  ⇒ ⇒ ⇒ **没有 `remarks`**；
+- ⇒ ⇒ ⇒ 实现落 `detail_json.reason="SCAN_FAILED"`（另带 `seq` / `scan_attempts`）
+  ⇒ ⇒ ⇒ 语义等价。
+
+**要做什么**：ADR 措辞修订 ⇒ `remarks` ⇒ `detail_json.reason`（并说明 `seq` /
+`scan_attempts` 两个新增键）。
+
+↪️ **已关闭**（2026-12-16 · 裁决实施批 H · commit `967e2303`）
+⇒ ⇒ ⇒ 处置 = **ADR-0025 追加「修订记录」小节** ⇒ ⇒ ⇒ 新措辞 =
+`detail_json.reason="SCAN_FAILED"`（另带 `seq` / `scan_attempts`）⇒ ⇒ ⇒
+**零代码变更**（`audit_logs` 表**不动** ⇒ ⇒ ⇒ 无迁移）。
+
+## TODO-310: ADR-0025 的 **SPEC 引用漂移**（P1 V1.3 §3.2.5 在仓内不存在）⇒ 需 ADR 措辞修订 🟢
+
+**证据**（裁决实施批 D · 2026-12-15）：
+
+- ADR-0025 `:26` 写「设备一览表发布的 **SPEC-P1 V1.3 §3.2.5** 需声明窗口期」；
+- 实测：P1 当前版本 **V1.2** · P1 `:309` = 「**3.2.5 工作区管理**」·
+  「设备一览」在 P1 里 **0 命中** ⇒ ⇒ ⇒ ADR 引用的章节**不存在**；
+- 实际对应：SPEC **P8 `:157`**（设备一览表 XLSX）+ **P7 `:189`** / **P8 `:165`**
+  （交付物签署发布）；
+- 逐条核对见 `docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md` §1；
+- ⚠️ **另有一处措辞漂移**（评审 H-4 · 2026-12-15）：ADR `:13` 的「**最长 5 分钟
+  （cron 兜底周期）**」说的是 **CIA 传播窗口的容忍度**
+  ⇒ ⇒ ⇒ 而实施计划 D3 把同一个「≤5 分钟」当成了「**声明窗口期的长度上限**」
+  ⇒ ⇒ ⇒ 实现里 `MAX_WINDOW_SECONDS = 300` 的**依据在 ADR 里没有字面出处**
+  ⇒ ⇒ ⇒ 改 ADR 时要**一并写明**「声明窗口期上限 300 秒」这条口径。
+
+**归属**：文档批（可与 `TODO-302/303` 一并做 · **改 ADR 措辞**）
+
+↪️ **已关闭**（2026-12-16 · 裁决实施批 H · commit `967e2303`）
+⇒ ⇒ ⇒ 处置 = **ADR-0025 追加「修订记录」小节** ⇒ ⇒ ⇒ ① SPEC 引用改指
+**P8 `:157`** / **P7 `:189`** / **P8 `:165`** ⇒ ⇒ ⇒ ② 补「声明窗口期上限 **300 秒**」
+字面口径 ⇒ ⇒ ⇒ **零代码变更** ⇒ ⇒ ⇒ ⚠️ **`spec/` 原件未动**（照规矩：
+SPEC 修订另出 `docs/PCS-NOTE-SPEC-*.md` ⇒ ⇒ ⇒ 本次只改 ADR 措辞）。
+
+## TODO-324: 默认车道**失败路径**不落 skip 明细 ⇒ 失败提示指向**空文件** 🟢
+
+**证据**（2026-12-16 · 裁决实施批 F · 批末闸门实测）：
+
+- `pcs-backend/scripts/pytest_default.sh` 的执行顺序是
+  「跑 pytest ⇒ **先判 `rc != 0` 就退出** ⇒ 才把 `SKIPPED` 明细写进
+  `.tmp/default_lane_skips.txt`」⇒ ⇒ ⇒ **只有车道全绿时才有明细**；
+- ⚠️ **skip 预算超了**那条失败分支里，脚本打印
+  「⇒ ⇒ ⇒ skip 明细：`.tmp/default_lane_skips.txt`」⇒ ⇒ ⇒ **那个文件是空的**
+  （或是**上一轮**的残留）⇒ ⇒ ⇒ **提示指向了一份不存在的证据**；
+- ⚠️ 好在 `pytest -rs` 的 `SKIPPED` 行**在失败时也会被 echo 出来**（脚本在
+  `rc != 0` 分支 `echo "$out"`）⇒ ⇒ ⇒ 信息**没丢**，只是**没落盘**；
+- ⇒ ⇒ ⇒ **修法**（一行）：把 `grep -E '^SKIPPED' <<<"$out" > "$SKIP_DETAIL"`
+  **挪到 `rc` 判定之前** ⇒ ⇒ ⇒ 失败路径也落盘 ⇒ 提示不再指向空文件。
+
+**为何本批不修**：改了脚本 ⇒ ⇒ ⇒ **默认车道的证据作废**（要重跑 21 分钟）
+⇒ ⇒ ⇒ 而这条是**失败路径**的**LOW** 瑕疵 ⇒ ⇒ ⇒ 按批末闸门口径
+（**MEDIUM/LOW 登记延后**）⇒ ⇒ ⇒ 留到下一次动这个脚本时顺手修。
+
+**归属**：后端脚本（一行挪位 + 守门测试补一例「失败也落盘」）。
+
+↪️ **已关闭**（2026-12-16 · 裁决实施批 H · commit `1deff4e6`）
+⇒ ⇒ ⇒ ① `scripts/pytest_default.sh` 的 skip 明细落盘**挪到任何 `rc` 判定之前**
+⇒ ⇒ ⇒ ② 明细路径可覆盖（`DEFAULT_LANE_TMP_DIR` · 守门测试用 `tmp_path`）
+⇒ ⇒ ⇒ ③ 守门测试 `tests/scripts/test_pytest_default_gate.py::
+test_skip_detail_is_persisted_on_failure`（假 `uv` ⇒ 造「收集成功 + 运行失败 + SKIPPED 行」）
+⇒ ⇒ ⇒ 默认车道 **+1** 用例（7836 ⇒ **7837**）。
+
+---
+
+## TODO-325: 治理页路由**无前端角色守卫** ⇒ dev 的 mock 对非 SYSTEM_ADMIN 也返数据 🟢
+
+**证据**（2026-12-16 · 裁决实施批 F · 浏览器回归时实测）：
+
+- 裁决 #5 = 「本批**只对 SYSTEM_ADMIN 开放**」⇒ ⇒ ⇒ 实现是**菜单隐藏**
+  （实测：mock 用户 alice / DESIGNER 的侧边栏**没有**「模板治理」项）
+  ⇒ ⇒ ⇒ **但路由 `/config/project-templates` 没有前端守卫**
+  ⇒ ⇒ ⇒ 手敲 URL 仍能进页面；
+- ✅ **生产没有数据泄露**：`GET /api/v1/admin/project-templates` 后端
+  `require_roles(user, "SYSTEM_ADMIN")` ⇒ ⇒ ⇒ 非管理员得 **403**（不是空列表）；
+- ⚠️ **但 dev 的 mock 不认角色**（`isAuthed` 只看有没有 Bearer）⇒ ⇒ ⇒
+  在 dev 里 **DESIGNER 也能看到整张治理表** ⇒ ⇒ ⇒ **「替身比被测物更宽容」**
+  ⇒ ⇒ ⇒ dev 与生产**表现不一致**（生产是 403 错误页，dev 是完整表格）；
+- ⚠️ **这不是批 F 引入的新形态** ⇒ ⇒ ⇒ 仓内既有约定就是
+  「**前端隐藏菜单 + 后端鉴权**」（`/admin/users` · `/admin/system-settings`
+  · `/audit/logs` **都**没有路由级守卫）⇒ ⇒ ⇒ 本批**沿用**了该约定。
+
+**归属**：前端（要么给治理路由加角色守卫 · 要么让 mock 认角色）⇒ ⇒ ⇒ 低优先级
+⇒ ⇒ ⇒ **改动要么动路由（影响既有约定）· 要么动 mock（影响全部 admin 端点）**
+⇒ ⇒ ⇒ 都**不是一行**⇒ ⇒ ⇒ 与下一次「admin 面」改动合并做。
+
+↪️ **已关闭**（2026-12-16 · 裁决实施批 H · commit `c0cb00d2` · **人裁「mock 认角色 · 治本」**）
+⇒ ⇒ ⇒ ① 新增 `src/mocks/auth.ts`：`mock-login` 签发的 token = **`mock-jwt-token:<用户名>`**
+⇒ ⇒ ⇒ ② mock 从 token **认 actor** ⇒ ⇒ ⇒ 治理 5 端点 + `/admin/users` 4 端点
+照后端 `require_roles(user,"SYSTEM_ADMIN")` 判 **401 `MISSING_BEARER`** /
+**403 `ROLE_FORBIDDEN`** ⇒ ⇒ ⇒ ③ `/auth/me` 不再硬编码 alice ⇒ ⇒ ⇒
+**零契约变更**（只改 dev mock 通道）⇒ ⇒ ⇒ ④ 守门测试
+`tests/mocks/mockRoleGuard.test.ts`（3 例）+ `projectTemplateTransitions.test.ts` 增 403 例
+⇒ ⇒ ⇒ 前端 vitest **+1 file / +4 tests**（157/1355 ⇒ **158/1359**）
+⇒ ⇒ ⇒ 浏览器实测：alice 打治理端点 = **403 `ROLE_FORBIDDEN`** · dan = **200** ·
+治理动作 `POST …/obsolete` 仍 **200** ⇒ ⇒ ⇒ **「替身不再比被测物宽容」**。
+
