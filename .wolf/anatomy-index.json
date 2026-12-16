@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T13:14:13.869Z",
-    "fileCount": 2103,
+    "lastScanned": "2026-12-16T13:19:44.582Z",
+    "fileCount": 2105,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "485d1a2cc0327a999e0f025912e80f600f8487ef1f908061fab72f6709b4ad66",
-    "storeUpdatedAt": "2026-12-16T13:14:13.884Z",
-    "rootHash": "70215fbcd207a64a"
+    "renderedHash": "af822ef613744a05e66e02b22c3a019ba8965ca509174e16b4ab6d15e61a5229",
+    "storeUpdatedAt": "2026-12-16T13:19:44.598Z",
+    "rootHash": "c7e6cd2007ba2abb"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -13818,19 +13818,19 @@
       ]
     },
     "pcs-frontend/src/App.tsx": {
-      "description": "router — renders form",
-      "tokens": 1806,
-      "hash": "a8094cd6fb0bc67a",
-      "size": 6868,
-      "mtimeMs": 1796743190404.327,
-      "updatedAt": "2026-12-08T15:19:50.458Z",
+      "description": "治理页的**允许角色**（照后端 `require_roles`）。",
+      "tokens": 2148,
+      "hash": "b2ad55daaf830e08",
+      "size": 8314,
+      "mtimeMs": 1797427162820.9604,
+      "updatedAt": "2026-12-16T13:19:22.877Z",
       "source": "hook",
       "symbols": [
         {
           "name": "App",
           "kind": "fn",
-          "startLine": 167,
-          "endLine": 173,
+          "startLine": 212,
+          "endLine": 218,
           "tokens": 38
         }
       ]
@@ -79904,6 +79904,33 @@
       "mtimeMs": 1797426739136.731,
       "updatedAt": "2026-12-16T13:12:19.192Z",
       "source": "hook"
+    },
+    "pcs-frontend/src/components/RequireRole.tsx": {
+      "description": "角色闸：**直接敲 URL** 进治理面时的兜底（裁决实施批 I · T4）。",
+      "tokens": 248,
+      "hash": "4d79b5a2d74cb69d",
+      "size": 1253,
+      "mtimeMs": 1797427152769.851,
+      "updatedAt": "2026-12-16T13:19:12.818Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/components/RequireRole.test.tsx": {
+      "description": "`RequireRole` —— 治理页的角色闸（裁决实施批 I · T4）。",
+      "tokens": 960,
+      "hash": "4c3f12801a6232f9",
+      "size": 3914,
+      "mtimeMs": 1797427184524.1917,
+      "updatedAt": "2026-12-16T13:19:44.582Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "renderGate",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 109,
+          "tokens": 641
+        }
+      ]
     }
   }
 }
