@@ -147,6 +147,38 @@ def test_fails_on_wall_clock_timeout(tmp_path):
     assert "挂死" in (r.stdout + r.stderr) or "超时" in (r.stdout + r.stderr)
 
 
+def test_skip_detail_is_persisted_on_failure(tmp_path):
+    """⚠️ **失败路径也必须落 skip 明细**（TODO-324）。
+
+    ⇒ ⇒ ⇒ 原先 `grep -E '^SKIPPED' … > "$SKIP_DETAIL"` 落在 `rc != 0` 分支**之后**
+    ⇒ ⇒ ⇒ 车道红 / 超时 / skip 超预算 ⇒ 落的是**空文件（或上一轮残留）**
+    ⇒ ⇒ ⇒ 而失败提示**恰恰指向它** ⇒ ⇒ ⇒ 「提示指向一份不存在的证据」。
+
+    ⇒ 用**假 uv**（正式跑时输出一条 `SKIPPED` 行 + 退出码 1）⇒ ⇒ ⇒ 走 `rc != 0` 分支
+    ⇒ ⇒ ⇒ 断言明细文件**非空**且含 `SKIPPED` 行。
+    """
+    uv_body = (
+        "#!/bin/sh\n"
+        'case "$*" in\n'
+        "  *--collect-only*) echo '3 tests collected in 0.01s' ;;\n"
+        "  *) echo 'SKIPPED [1] reason: 真 Redis 没起' ;\n"
+        "     echo '1 failed, 1 skipped in 0.02s' ; exit 1 ;;\n"
+        "esac\n"
+    )
+    tmp_dir = tmp_path / "lane_tmp"
+    r = _run(
+        {
+            "PATH": _fake_bin(tmp_path, uv_body=uv_body),
+            "DEFAULT_LANE_TMP_DIR": str(tmp_dir),
+        }
+    )
+    assert r.returncode != 0, "假 uv 跑失败却退出 0 ⇒ 测的不是失败路径"
+    detail = tmp_dir / "default_lane_skips.txt"
+    assert detail.exists(), f"失败路径没落 skip 明细文件：{detail}"
+    text = detail.read_text(encoding="utf-8")
+    assert "SKIPPED" in text, f"失败路径落的是空明细：{text!r}"
+
+
 def test_script_does_not_enable_the_pg_lane():
     """⚠️ 默认车道**不许** `export PCS_TEST_LANE=1`。
 
