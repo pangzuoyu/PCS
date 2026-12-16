@@ -88,7 +88,7 @@ graph LR
 | `api.v1.pipe_line_list` | `app.api.v1` · `app.db.session` · `app.models.calc` · `app.schemas.pipe_line_list` |
 | `api.v1.pipe_net` | `app.api.v1` · `app.db.session` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pipe_net` |
 | `api.v1.pms` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.schemas.pms` · `app.services.exceptions` · `app.services.pms_service` |
-| `api.v1.project_templates` | `app.api.v1` · `app.core.enums` · `app.db.session` · `app.schemas.project_template` · `app.services.audit_service` · `app.services.project_template_service` |
+| `api.v1.project_templates` | `app.api.v1` · `app.core.commit_or_rollback` · `app.core.enums` · `app.db.session` · `app.schemas.project_template` · `app.services.audit_service` · `app.services.project_template_service` |
 | `api.v1.projects` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.models.util` · `app.schemas.project` · `app.services.deliverable_service` · `app.services.exceptions` · `app.services.signature_matrix_service` · `app.services.user_project_service` · `app.services.util` |
 | `api.v1.psv` | `app.api.v1` · `app.db.session` · `app.models.system` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.psv` |
 | `api.v1.psv_standard_profiles` | `app.api.v1` · `app.db.session` · `app.models.psv_standards` · `app.services.exceptions` |
@@ -160,7 +160,7 @@ graph LR
 | `schemas.open_channel` | `app.schemas.edit_conflict` |
 | `schemas.pipe_class` | `app.core.enums` |
 | `schemas.project` | `app.core.enums` |
-| `schemas.project_template` | `app.schemas.deliverable_write` |
+| `schemas.project_template` | `app.schemas.bedd` · `app.schemas.deliverable_write` |
 | `schemas.property` | `app.core.property_fields` |
 | `schemas.psychro` | `app.schemas.edit_conflict` |
 | `schemas.records` | `app.core.enums` |
@@ -208,7 +208,7 @@ graph LR
 | `services.data_lineage_query` | `app.models.system` |
 | `services.deliverable.issue` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.services.audit_service` · `app.services.signature_matrix_service` |
 | `services.deliverable.numbering` | `app.core.errors` · `app.models.config_domain` · `app.models.deliverable` · `app.models.project` · `app.services.deliverable_service` · `app.services.numbering_service` |
-| `services.deliverable.proxy` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.models.system` · `app.schemas.deliverable` · `app.schemas.notification` · `app.services.audit_service` · `app.services.deliverable_service` · `app.services.notifications` · `app.services.secondary_auth` · `app.services.workflow_progress_writer` |
+| `services.deliverable.proxy` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.models.project` · `app.models.system` · `app.schemas.deliverable` · `app.schemas.notification` · `app.services.audit_service` · `app.services.deliverable_service` · `app.services.notifications` · `app.services.secondary_auth` · `app.services.workflow_progress_writer` |
 | `services.deliverable.query` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.models.workflow_progress` · `app.schemas.deliverable_progress` · `app.schemas.workflow_progress` |
 | `services.deliverable.sign` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.models.workflow_progress` · `app.schemas.notification` · `app.services.audit_service` · `app.services.change_notice_service` · `app.services.deliverable_service` · `app.services.notifications` · `app.services.signature_matrix_service` · `app.services.workflow_progress_writer` |
 | `services.deliverable_service` | `app.core.enums` · `app.core.errors` · `app.db.locking` · `app.models.deliverable` · `app.models.project` · `app.services.deliverable` · `app.services.report` |
@@ -303,7 +303,7 @@ graph LR
 | `services.proii_rules` | `app.services.conflict_types` · `app.services.proii_parser` |
 | `services.proii_tbp_lightend_parser` | `app.services.proii_assay_d86_parser` |
 | `services.proii_tray_compositions_parser` | `app.services.proii_tray_compositions_poc` |
-| `services.project_template_service` | `app.core.enums` · `app.models.config_domain` · `app.models.deliverable` · `app.models.pipe_code_template` · `app.models.project` · `app.models.project_template_pipe_class` · `app.models.system` · `app.schemas.bedd` · `app.schemas.project_template` · `app.services.exceptions` · `app.services.signature_matrix_service` |
+| `services.project_template_service` | `app.core.enums` · `app.models.config_domain` · `app.models.deliverable` · `app.models.pipe_code_template` · `app.models.project` · `app.models.project_template_pipe_class` · `app.models.system` · `app.schemas.bedd` · `app.schemas.project_template` · `app.services.audit_service` · `app.services.config_state_machine` · `app.services.exceptions` · `app.services.signature_matrix_service` |
 | `services.property_auto_complete` | `app.core.property_fields` · `app.services.common_service` · `app.services.exceptions` |
 | `services.property_completion` | `app.services.common_service` · `app.services.exceptions` |
 | `services.psv` | `app.services.psv` |

@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 248 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 251 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（39 条）⇒ ⇒ **已关闭**的 248 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（43 条）⇒ ⇒ **已关闭**的 251 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -40,20 +40,17 @@
 | `TODO-308` | 🟡 | 设备一览表的**交付物签署发布**未做（需产品定签署矩阵与审批角色） |
 | `TODO-309` | 🟡 | `POST /report/generate` **仍可**生成 `EQUIPMENT_LIST` ⇒ 发布期闸只约束「发布」路径 |
 | `TODO-310` | 🟢 | ADR-0025 的 **SPEC 引用漂移**（P1 V1.3 §3.2.5 在仓内不存在）⇒ 需 ADR 措辞修订 |
-| `TODO-311` | 🟡 | 发布期闸的**边界口径**未定（设备非 CHECKED / 来源未知 / 空台账 / 窗口年龄）⇒ **产品裁决** |
-| `TODO-312` | 🟡 | 设备一览表的**发布动作在前端无入口**（只有契约生成的类型）⇒ 端点只能手工调 |
-| `TODO-313` | 🟢 | 发布期闸的判据读仍**全量加载**本项目设备行（内存随设备数线性）⇒ 可下推 SQL 聚合 |
+| `TODO-311` | 🟡 | 发布期闸的**边界口径**未定（设备非 CHECKED / 来源未知 / 空台账 / 窗口年龄） |
+| `TODO-312` | 🟡 | 设备一览表的**发布动作在前端无入口**（只有契约生成的类型） |
+| `TODO-313` | 🟢 | 发布期闸的判据读仍**全量加载**本项目设备行 ⇒ 可下推 SQL 聚合 |
 | `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
 | `TODO-290` | 🟡 | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** |
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
 | `TODO-284` | 🟡 | `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） |
 | `TODO-286` | 🟢 | RBAC 审计 / 限流现居 **api 层** ⇒ 将来 worker 侧要用 ⇒ 只能下沉 `services` |
-| `TODO-141` | 🟡 | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） |
 | `TODO-147` | 🟡 | pgvector 扩展与 `document_chunks.embedding_vector` 的维度（待裁决） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
 | `TODO-150` | 🟡 | AI 端点的权限模型待定（现在任何已认证用户都能调，但一律 501） |
-| `TODO-206` | 🟠 | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） |
-| `TODO-219` | 🟠 | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 |
 | `TODO-220` | 🟡 | 前端 `react-router` v6 → v7 的**破坏性升级**（**4 条 advisory · 含 1 条 high**）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** |
 | `TODO-287` | 🟠 | 镜像系统层残余（⚠️ **口径已订正 · 2026-12-14**）+ **定期重建节奏未定** ⇒ ⇒ ⇒ |
 | `TODO-292` | 🟡 | 镜像里 **vendored Rust GUI 的 `Cargo.lock`**（9 条漏洞）⇒ OSV 口径看不见 |
@@ -66,6 +63,13 @@
 | `TODO-297` | 🟡 | 存量 `report_files` 行的 `file_sha256` **永远补不上** ⇒ ⇒ ⇒ `verify` 对**存量文件**永久 `match=null` |
 | `TODO-299` | 🟡 | 签署矩阵的**目的**与**具体版本**之间仍无约束（一张矩阵可签多种目的） |
 | `TODO-300` | 🟢 | 裁决实施批 B 的**最终评审 4 条 MINOR** 未修（延后登记） |
+| `TODO-314` | 🟡 | 模板治理面（建 / 提交 / 审批 / 发布 / 下架）**无前端入口** |
+| `TODO-315` | 🟡 | `projects.customer_approval_attachment_required` **无消费者** |
+| `TODO-316` | 🟢 | 存量 `config_assets` **垃圾行**（`pcs` 1276 条） |
+| `TODO-317` | 🟢 | `AssetResponse` **无 `asset_subtype`** |
+| `TODO-318` | 🟢 | 裁决实施批 E 评审的 **2 条 LOW 残留** |
+| `TODO-319` | 🟠 | 批末闸门的「绿」可能是「**跳过换来的**」⇒ ⇒ ⇒ 外部服务（Redis 等）没起 ⇒ ⇒ ⇒ 用例 `pytest.skip` ⇒ ⇒ ⇒ **绿灯不携带信息** |
+| `TODO-320` | 🟢 | `tests/services/**` 等目录**仍可用** `client` ⇒ ⇒ ⇒ `TODO-141` 的收口范围只有 `tests/api/v1/**` |
 
 
 
@@ -581,6 +585,45 @@ TODO 台账自洽）⇒ ⇒ ⇒ **两库 `alembic check` 各 EXIT=0**（`pcs` �
 ⇒ ⇒ ⇒ 遗留 **6 条**（`TODO-308..313`）登记在本文件 ⇒ ⇒ ⇒ 延后。
 ⇒ ⇒ ⇒ 报告：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch4.md`（gitignored）。
 
+---
+
+### 裁决实施批 E（`TODO-206` + `TODO-219` + `TODO-141`）· 批末闸门结论（2026-12-16）
+
+**五条车道全绿**（逐条列名 · 跑没跑 + 多少 passed）：
+
+| 车道 | 结果 |
+|---|---|
+| 默认（内存 SQLite）| **7813 passed** · 386 skipped · 8 deselected · 1 xfailed · 20:24 · **EXIT=0**（基线 7791 ⇒ **+22**，且这 +22 是**Redis 起来后真跑**的那批）|
+| `pcs_test`（真库专属）| **103 passed** · 31.03s · **EXIT=0**（= 基线）|
+| **PG**（真 PG18 · `pcs_pgtest`）| **63 passed** · 87.53s · **EXIT=0**（= 基线）|
+| **E2E** | **56 passed** · 24.79s · **EXIT=0**（= 基线）|
+| 视觉 | **4 passed** · 8.89s · **EXIT=0**（= 基线）|
+
+⚠️ **PG 与 E2E 严格串行**（同一套 PG 库 ⇒ DDL 等锁）⇒ ⇒ ⇒ **没有任何一段并发**。
+⚠️ **默认车道跑了 4 轮**，前 3 轮**全部作废**（每一轮都在跑测期间改了源 ⇒ 证据作废）：
+第 1 轮 **36 failed**（`TODO-141` 夹具迁移漏补授权 + SAST 自测与 E9 冲突 + 判定表没跟上新端点）·
+第 2 轮 **3 failed**（又一个漏补授权的文件）· 第 3 轮 **8 failed**（**Redis 起来后才暴露**的漏补授权）·
+⇒ ⇒ ⇒ 第 4 轮 = 上表 **7813** ⇒ ⇒ ⇒ **上表才是权威值**。
+
+**仓内 12 条闸门全 EXIT=0**（docs-complete / CLAUDE.md 路径 + 语义 / SAST（**高危 0 · 豁免台账 0** ⇒ E9 生效）/
+两镜像扫描 `pcs-backend:local` + `pcs-backend:worker --system-only` / base-image-pin / alert-rules /
+迁移幂等 **0 violations / 162 migrations** / G-08 契约门 **含 `--check-baseline`** /
+OpenAPI 裸字段 **71 = 基线**（新增 5 个端点**零**裸字段）/ TODO 台账自洽）
+⇒ ⇒ ⇒ **两库 `alembic check` 各 EXIT=0**（`pcs` 与 `pcs_test` 均在 `p10_023 (head)`，
+**独立进程**验的 ⇒ **直查库**确认：模板 2 行 → 资产 2 → 版本 2 · `asset_id IS NULL` = 0 · CHECK 5 值）。
+
+**前端**：typecheck / lint / vitest（**150 files · 1308 tests passed**）全 EXIT=0；
+浏览器：**50/50** 条路由全 **200** · 控制台**无** antd/React/TS error（仅 React Router v7 future-flag
+warning · `TODO-220` 已知）· 网络**无 404 / 无 5xx** · meta 5 端点在浏览器内逐个 fetch 全 **200**。
+
+⇒ ⇒ ⇒ **CRITICAL 0 / HIGH 0**（评审 HIGH 4 条已在本批修完：H1 状态机本地闸 · H2 BEDD 摊平 ·
+H3 seed 建资产 · H4 迁移派生主键）⇒ ⇒ ⇒ **可以开下一批**；
+⇒ ⇒ ⇒ 遗留 **8 条**（`TODO-314..318` + `TODO-319` + `TODO-320`）登记在本文件 ⇒ ⇒ ⇒ 延后。
+⇒ ⇒ ⇒ 报告：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch5.md`（gitignored）。
+
+⚠️ **本批带出两条**流程级教训 ⇒ ⇒ ⇒ 登记 `TODO-319`（绿灯可能是**跳过换来的**）
+与 `TODO-320`（`TODO-141` 的收口范围只有 `tests/api/v1/**`）。
+
 ⚠️ **下一批 = 配置面**（`TODO-206` 挂 config 资产 · 须定 `ProjectTemplate.status` 与
 `ConfigAsset.status` 的**单一真相源** · 深审代录闸落地 `customer_approval_config` ·
 `TODO-219` 开 autoescape ⇒ **连带删 `sast_exemptions.json` 那条豁免** ⇒ 否则 C2 红）。
@@ -771,70 +814,6 @@ source: Mapped[str] = mapped_column(
 **风险**：⭕ **低** —— 现状**自洽**（api 层自用 ⇒ 不违反任何层规则）；
 只有「worker 侧也要写」这个**假设需求**落地时才会有动作。
 
-## TODO-141: 全量测试迁移到 `strict_client`（守卫测试的唯一入口） 🟡
-
-**现状**（2026-11-11 · P9B-4 紧急批次的遗留）：默认的 `client` fixture 把项目
-守卫 **mock 成永远 True** ⇒ 「端点缺项目守卫」这类缺陷在它上面**一个都测不出来**
-⇒ 守卫测试**必须**用 `strict_client`（不 mock 守卫 + 需先 `grant_project`）。
-
-⚠️ **风险**：新写的用例若图省事用 `client` ⇒ 守卫缺陷**静默通过**。
-
-⚠️ **2026-12-11 复核 —— 前提已被批 S2m 推翻**（**口径保留 · 任务缩小**）：
-
-- **「默认 `client` 把守卫 mock 成永远 True」已不成立** —— 批 S2m 路线 D 改了
-  `tests/conftest.py`：默认 `client`（`:273`）**真跑守卫**
-  ⇒ ⇒ ⇒ 无权时**自动补一条 `UserProject` 授权行**
-  （`role=DESIGNER` · `granted_by=None` · **不 commit** · 已有行**含 revoked** 一律不动）
-  ⇒ ⇒ ⇒ ⇒ **「守卫缺陷在默认 client 上静默通过」这个前提没了**。
-- ⇒ ⇒ ⇒ **但口径不变**：**断言「无权 ⇒ 404」的用例必须用 `strict_client`（`:723`）
-  或显式 opt-out（`no_auto_grant` fixture · `:684`）**
-  ⇒ ⇒ ⇒ 否则默认 client 会**替你补授权** ⇒ ⇒ ⇒ 断言**测的是自动补的行**，不是守卫。
-  （这条路已被 **`TODO-128`** 闭掉 · 批 S2m · 路线 D + 前向棘轮。）
-- ⇒ ⇒ ⇒ ⇒ **本条剩下的动作**：「把**带项目维度的**用例迁到 `strict_client`」
-  与「加一条**架构守卫**（新写的 `tests/api/v1/**` 里出现 `client` 须显式写明理由）」
-  —— 前者是**搬迁**，后者是**自动化** ⇒ ⇒ ⇒ **两者都还没做**。
-
-**建议改法**（下一批）：
-- 逐步把**带项目维度的**用例迁到 `strict_client`；
-- 或加一条**架构守卫**：新写的 `tests/api/v1/**` 文件里若出现 `client` fixture ⇒
-  需显式写明理由（白名单 + 理由）。
-
-⇒ 归属：独立技术债（不进本批）。
-
-**本批登记（2026-12-13 · 批 2 · TODO-141 的一半已落）**：
-
-⚠️ **本条**仍开着**（不能诚实关闭**）——「全量迁移」在本批**没做完**：
-
-| 半边 | 状态 |
-|---|---|
-| **架构守卫**（自动化） | ✅ **已落** —— `pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py` |
-| **搬迁**（把带项目维度的用例迁到 `strict_client`） | 🟡 **部分**（本批迁了 **9** 个文件 ⇒ 剩 **102** 个 = 棘轮基线） |
-
-- **架构守卫**的口径（**不用「白名单」· 用**文件内**理由**）：
-  每个 `tests/api/v1/**` 里用 `client` fixture 的文件**必须**带一行
-  `# client-ok: <理由>`（理由长度有下限 ⇒ 空话不算）⇒ ⇒ ⇒ **改代码的人
-  看得见**自己动了口径 ⇒ ⇒ ⇒ 不需要名单，也不会「名单腐化」。
-- **棘轮**：`CLIENT_FILE_BASELINE = 102`（= 本批迁完后的**实际**用量）
-  ⇒ ⇒ ⇒ **只许降不许涨** ⇒ ⇒ ⇒ 新文件带理由引入 `client` 也会红
-  ⇒ ⇒ ⇒ 「逐步收敛」不会「反弹」。
-- **守卫自带自检**（`_自检_扫描器能认出违规样本`）⇒ ⇒ ⇒ 改坏扫描器 ⇒ 自检红
-  ⇒ ⇒ ⇒ 免得「守卫悄悄扫不到任何东西 ⇒ 恒绿」。
-- **判据用 AST**（不是正则）⇒ ⇒ ⇒ 注释 / docstring 里提到 `client` **不算**
-  ⇒ ⇒ ⇒ 守卫**没法被「加行注释绕过」**。
-- **本批已迁的 9 个文件**（物流家族 · 项目维度最重的那一族）：
-  `test_stream_list_filters` · `test_stream_list_reference_count` ·
-  `test_stream_atmosphere_exposure` · `test_stream_composition_sum` ·
-  `test_stream_source` · `test_stream_payload_named_models` ·
-  `test_streams_properties_endpoints` · `test_streams_update_status_restriction` ·
-  `test_streams_delete_reference_blocking`
-  ⇒ ⇒ ⇒ 迁移形态：`client` → `strict_client` + 新 fixture `grant_actor_project`
-  （**按用户名**授权 ⇒ 复用生产的 `derive_user_id` 单点派生）
-  ⇒ ⇒ ⇒ 这些端点的**项目守卫是真的**（迁移前被自动补授权**掩盖**着）。
-- ⚠️ **搬迁为什么不能「一把梭」**：每个文件的**主体 × 项目**对应关系是
-  **逐个测试**的知识（多主体文件里还有「A 看不见 B」这种断言 ⇒ 乱授权会
-  **把断言改掉**）⇒ ⇒ ⇒ ⇒ 本批只迁**形状一致**的（单主体 · 单项目）文件
-  ⇒ ⇒ ⇒ 剩下的**逐个文件**处理。
-
 ## TODO-147: pgvector 扩展与 `document_chunks.embedding_vector` 的维度（待裁决） 🟡
 
 **现状**（2026-11-12 · P10-A · SPEC 偏离登记 **D3 / D6**）：
@@ -1014,83 +993,6 @@ ARQ / 索引 / 文档 frontmatter …）⇒ ⇒ 不逐条开 TODO。
 
 > **来源**：`/plan-eng-review` 审 P10-J-T1（`docs/superpowers/plans/2026-11-24-p10-j-t1-company-template-execute.md`）
 > 与 P10-K（`docs/superpowers/plans/2026-11-24-p10-k-spec75-project-wizard.md`）⇒ ⇒ 人裁「**4 条全登记**」。
-
-## TODO-206: `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） 🟠
-
-**来源**：2026-11-24 · plan-eng-review · P10-K 评审
-
-**现状**（实测）：
-
-| 事实 | 位置 |
-|---|---|
-| `ProjectTemplate` 挂 `config_assets`（**资产治理层**，有 DRAFT/PENDING/APPROVED/PUBLISHED/OBSOLETE 状态机）| `pcs-backend/app/models/config_domain.py:194-224`（`asset_id` FK）|
-| `ProjectTemplate.status` 默认 `"ACTIVE"` ⇒ **与治理状态机重复** | 同上 |
-| `config_assets.asset_subtype` **没有** `PROJECT_TEMPLATE` 取值 | `config_domain.py:67-69` |
-| **全仓没有任何 seed 往 `project_templates` 插行** | 实测 |
-| 零 API 端点 · 零**生产**调用方（3 个测试文件在调）| 实测 |
-
-⚠️ **2026-12-11 复核 —— 上表三处已过期**（**「仍未定」那部分不变**）：
-
-- **`status` 默认值已不是 `"ACTIVE"`** ⇒ ⇒ ⇒ 现在是
-  `ProjectTemplateStatus.DRAFT.value`（`config_domain.py:236`）
-  ⇒ ⇒ ⇒ 且带 **CHECK** `ck_project_templates_status`（`config_domain.py:267` ·
-  迁移 `alembic/versions/p10_006_project_wizard_fields.py:113`）
-  ⇒ ⇒ ⇒ ⇒ 「与治理状态机重复」这条**在 DRAFT/PUBLISHED/OBSOLETE 这套 3 值词表下**
-  **不成立** ⇒ ⇒ ⇒ 重复问题**只剩 `asset_id` 挂不挂 `config_assets` 那一半**。
-- **「全仓没有任何 seed 插行」不成立** ⇒ ⇒ ⇒
-  `pcs-backend/scripts/seed_project_templates.py` **就是那个写者**
-  （`:272` 建行 · `:277` 与 `:289` 写 `PUBLISHED`）
-  ⇒ ⇒ ⇒ 与下面「本批只有 seed 写 `PUBLISHED`」**一致** ⇒ ⇒ ⇒ 原表那行**自相矛盾**。
-- **「零 API 端点」不成立** ⇒ ⇒ ⇒ 现在有 **2 个**：
-  `app/api/v1/project_templates.py:49`（`GET /project-templates` · **只列 `PUBLISHED`**）
-  与 `:68`（`POST /project-templates`）
-  ⇒ ⇒ ⇒ ⇒ 仍是「**没有发布端点**」（发布仍只由 seed 做）⇒ ⇒ ⇒ **核心缺口不变**。
-
-**✅ 已由 P10-K 定下的部分**（2026-11-25）：
-- `ProjectTemplate.status` 词表化 = **`DRAFT` / `PUBLISHED` / `OBSOLETE`**（**3 值，不是 config 资产那套 5 态**）
-- **本批模板不挂 `config_assets`**（`asset_id` 留空）⇒ ⇒ 「与治理状态机重复」这条**本批不解决**
-- 端点 `GET /project-templates` **只列 `PUBLISHED`**；**本批只有 seed 写 `PUBLISHED`** ⇒ ⇒ **没有发布端点**
-- ⚠️ 两库 `project_templates` 都是 **0 行** ⇒ ⇒ ⇒ 「已发布」**没有可参照的现状** ⇒ ⇒ ⇒ 本批 seed 是唯一的写者
-
-**仍未定**：**谁能建模板 / 怎么发布 / 怎么下架 / 模板要不要走 `config_assets` 的审批** ⇒ ⇒ ⇒ 本条**保持开着**
-
-**建议改法**：定一条模板运营流程（建模板的角色 · 发布是否走 `config_assets` 状态机 · `asset_subtype` 要不要加 `PROJECT_TEMPLATE` · 下架语义）⇒ ⇒ ⇒ 并**收敛 `ProjectTemplate.status` 与治理状态机的重复**（只留一个真相源）
-
-**归属**：P10-K 后续批
-
----
-
----
-
-## TODO-219: `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 🟠
-
-**来源**：2026-12-01 · P10-F · F4-T1（SAST 闸门扫出来的**唯一一条**高危）
-
-**现状**：`app/services/template_service.py:48` 建 `Environment(undefined=StrictUndefined)`
-⇒ ⇒ ⇒ bandit 判 `B701`（**HIGH**）⇒ ⇒ ⇒ 上下文值不转义 ⇒ ⇒ ⇒ 模板注入 = XSS。
-
-⚠️ **为什么现在不修**（**可达性**判据 · D14 同款口径）：
-
-- `grep -rn "TemplateService\|\.render(" pcs-backend/app/` ⇒ ⇒ ⇒ **只命中定义处**
-  ⇒ ⇒ ⇒ `app/` 下**零调用方**（全仓只有 `tests/services/test_template_service.py` 调它）
-  ⇒ ⇒ ⇒ **没有任何 HTTP 端点能触发它** ⇒ ⇒ ⇒ 高危**当前不可达**。
-- 打开 `autoescape=True` 是**产品语义变更** ⇒ ⇒ ⇒ 模板产出到底是
-  「**纯文本**（报告正文）」还是「**HTML**」至今**没有定义**
-  ⇒ ⇒ ⇒ 开了会把 `P&ID` 变成 `P&amp;ID` ⇒ ⇒ ⇒ 连现有断言都过不了
-  ⇒ ⇒ ⇒ ⇒ 那是**产品口径**，不是扫描项 ⇒ ⇒ ⇒ F4 不顺手改产品代码 ⇒ ⇒ ⇒ 登记。
-
-**豁免落点**：`scripts/sast_exemptions.json`（唯一真相源）⇒ ⇒ ⇒ 条目挂着**本条**。
-
-**要做的**（触发条件 ⇒ ⇒ 一旦 `render` 被接上端点**立刻**做）：
-
-1. 先裁「模板产出是文本还是 HTML」⇒ ⇒ ⇒ 文本 ⇒ ⇒ ⇒ 显式 `autoescape=False` **并写清理由**
-   （bandit 仍会报 ⇒ ⇒ ⇒ 那时改用 `# nosec B701` + 注释说明）
-   ⇒ ⇒ ⇒ HTML ⇒ ⇒ ⇒ `autoescape=select_autoescape(...)`。
-2. 做完 ⇒ ⇒ ⇒ **删掉豁免**（`scripts/check_sast.py` 的 C2 会逼你删 —— 豁免不许囤积）。
-
-**归属**：下一个把「模板渲染」接上端点的批（**触发即做**，不是「有空再做」）
-
----
 
 ## TODO-220: 前端 `react-router` v6 → v7 的**破坏性升级**（**4 条 advisory · 含 1 条 high**）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** 🟡
 
@@ -1495,12 +1397,140 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 ---
 
+# 2026-12-15 · 裁决实施批 E（配置面批）新登记（4 条）
+
+> **来源**：裁决实施批 E（`docs/superpowers/plans/2026-12-15-ruling-implementation-batch5.md`）
+> 的**留痕收口** ⇒ ⇒ ⇒ **4 条都是「本批明确不做」的**（越出本批范围 ⇒ ⇒ ⇒ 登记而非夹带）。
+> **SPEC 修订登记** ⇒ `docs/PCS-NOTE-SPEC-template-governance-proxy-gate-2026-12-15.md`。
+
+## TODO-314: 模板治理面（建 / 提交 / 审批 / 发布 / 下架）**无前端入口** 🟡
+
+**证据**（2026-12-15 · 批 E 落地）：批 E 新增 5 个端点
+（`POST /project-templates` + `/{id}/{submit|approve|publish|obsolete}`）
+⇒ ⇒ ⇒ **全部只有 API** ⇒ ⇒ ⇒ 前端**没有任何入口**（`pcs-frontend/src/pages/` 下
+无模板治理页）⇒ ⇒ ⇒ 运营人员**只能手工调 API**。
+
+⚠️ **为什么不在本批做** —— 前端治理台 = **一整个页面**（列表 + 5 个动作 + 状态徽标
++ 错误码分流）⇒ ⇒ ⇒ 属于**前端批** ⇒ ⇒ ⇒ 本批只登记。
+
+**归属**：前端批（可与 `TODO-312`「设备一览表发布动作无前端入口」合并做）。
+
+## TODO-315: `projects.customer_approval_attachment_required` **无消费者** 🟡
+
+**证据**（2026-12-15 · 批 E）：批 E 的代录闸（裁决 E6）**只接 `proxy_allowed`** ⇒ ⇒ ⇒
+`customer_approval_attachment_required` 这一列**至今无任何读取点**。
+
+⚠️ **为什么不接**（裁决 E6 的理由）—— 代录端点的**凭证附件是请求体必填字段**
+⇒ ⇒ ⇒ 那个开关在代录路径上**恒真** ⇒ ⇒ ⇒ 接它 = 改请求模型（把它变成可选）
+⇒ ⇒ ⇒ **越出本批范围**（且会让「附件必填」这条既有不变量变松）。
+
+⚠️ **两条出路**（**待裁**）：① 删列（它没有语义价值）⇒ ② 接线（附件变可选 ⇒ 需产品定
+「不许附凭证时怎么办」）。
+
+**归属**：产品裁决（同 `TODO-206` / `TODO-299` 一类）。
+
+## TODO-316: 存量 `config_assets` **垃圾行**（`pcs` 1276 条）🟢
+
+**证据**（2026-12-15 · 批 E 实测）：`pcs` 库 `config_assets` 有 **1276** 行
+⇒ ⇒ ⇒ 多为 `asset-<uuid>` 形态（**无业务语义**的历史行）⇒ ⇒ ⇒ 批次 E 的迁移
+`p10_023` **不动它们**（只给 `project_templates` 建的行补资产）。
+
+⚠️ **为什么不在本批清** —— 清理 = **删业务数据** ⇒ ⇒ ⇒ 须先确认这些行**真的没人引用**
+⇒ ⇒ ⇒ 不在批 E 范围 ⇒ ⇒ ⇒ 登记。
+
+**归属**：独立数据清理批（需先出「哪些行可删」的判定报告）。
+
+## TODO-317: `AssetResponse` **无 `asset_subtype`** 🟢
+
+**证据**（2026-12-15 · 批 E）：`config_assets.asset_subtype` 列**存在**（批 E 新增了取值
+`PROJECT_TEMPLATE`）⇒ ⇒ ⇒ 但 `AssetResponse` schema **没有这个字段** ⇒ ⇒ ⇒
+前端拿到资产列表**分不出资产子类** ⇒ ⇒ ⇒ 模板资产与其它资产**长得一样**。
+
+⚠️ **为什么不在本批补** —— 加字段 = **改响应契约**（`openapi-baseline.json` 要滚）
+⇒ ⇒ ⇒ 属**前端可见的契约变更** ⇒ ⇒ ⇒ 应当与 `TODO-314`（模板治理前端入口）
+**一起做**（前端要按子类分视图 ⇒ 就需要这个字段）。
+
+**归属**：前端批（与 `TODO-314` 合并）。
+
+---
+
+## TODO-318: 裁决实施批 E 评审的 **2 条 LOW 残留** 🟢
+
+**证据**（2026-12-15 · 批 E 终审）：批 E 的评审产出 **4 条 HIGH**（已在本批修完：
+H1 状态机本地闸 · H2 BEDD 摊平 · H3 seed 建资产 · H4 迁移派生主键）
++ 若干 MEDIUM/LOW ⇒ ⇒ ⇒ **MEDIUM 两条已在批内修掉**
+（M1 回滚前归一化越界状态 + 只删被引用的资产 · M2 `from_string` 兜底路径显式
+`autoescape=True` overlay）⇒ ⇒ ⇒ **剩下这 2 条 LOW**：
+
+| # | 问题 | 为什么先不动 |
+|---|---|---|
+| **L1** | `ProjectTemplateGovernance.transition(..., actor: Any)` —— `actor` 的类型是 `Any` | 真类型在 `app/api/v1/config.py::_Actor` ⇒ ⇒ ⇒ **services 引 api = 层图倒挂** ⇒ ⇒ ⇒ 要么把 `_Actor` 下沉到 `services`，要么定义 `Protocol` ⇒ ⇒ ⇒ **都不是一行** ⇒ ⇒ ⇒ 等 `TODO-286`（RBAC 下沉 services）一起做 |
+| **L2** | 治理端点（`create` / 4 个转移）的**类型注解**风格不统一（`Annotated[...]` 与裸形参混用） | 纯风格 ⇒ ⇒ ⇒ **零行为影响** ⇒ ⇒ ⇒ 等下一次动这个文件时顺手统一 |
+
+⚠️ **另记一条「已消解」的**（，免得后人当成 bug 来查）—— 评审提过
+「`to_summary()` 在事务**外**被调用 ⇒ 提交后读 ORM 属性」：
+实测 `app/db/session.py:152` 的 `expire_on_commit=False` ⇒ ⇒ ⇒ 提交后属性**不失效**
+⇒ ⇒ ⇒ `to_summary()` 在 `commit_or_rollback` 块**之后**调用是**安全**的
+⇒ ⇒ ⇒ 不是缺陷 ⇒ ⇒ ⇒ **不登记**。
+
+⇒ 归属：技术债（低优先）· L1 与 `TODO-286` 合并做。
+
+---
+
+## TODO-319: 批末闸门的「绿」可能是「**跳过换来的**」🟠
+
+**证据**（2026-12-16 · 裁决实施批 E）：默认车道**前 3 轮**的「绿」里，
+`tests/api/v1/test_edit_lock_api.py` 的 **8 个用例**一直是 **`pytest.skip`**
+⇒ ⇒ ⇒ 理由是它们的 `lock_service` 夹具要 ping **真 Redis**，而当时 Redis **没起**
+⇒ ⇒ ⇒ 也就是说：**那 8 条从来没真跑过** ⇒ ⇒ ⇒ 绿灯**不携带信息**。
+⇒ ⇒ ⇒ Redis 一起来（`docker compose up`），它们第一次真跑 ⇒ ⇒ ⇒ 集体 404
+（`TODO-141` 夹具迁移漏补授权）⇒ ⇒ ⇒ 暴露「绿得可疑」。
+
+⚠️ **为什么这是流程级问题** —— `CLAUDE.md` 的批末闸门要求「**车道逐条列名 +
+每条写「跑没跑 + 多少 passed」**」⇒ ⇒ ⇒ 但**「多少 passed」这一项在有 skip 时
+仍然看不出「该跑的没跑」** ⇒ ⇒ ⇒ 缺口在于：**没人核对 skip 数**。
+
+⇒ ⇒ ⇒ **三条修法**（**待采纳**）：
+① 批末闸门的车道结论里**必须写 skip 数**，且与上批**对比**（skip 变少 = 有用例
+从「跳过」变成「跑过」⇒ 那是**加覆盖**，不是退化）；
+② **外部服务先起再跑车道**（Redis / PG / LDAP）⇒ ⇒ ⇒ 「服务没起 ⇒ skip」
+应当在批末被当作**红灯**而不是绿灯；
+③ 车道脚本（`scripts/pytest_pg.sh`）**已经** fail-closed 掉了「全 skip」与
+「部分 skip」（P10-B 评审 #16）⇒ ⇒ ⇒ **默认车道缺同款闸** ⇒ ⇒ ⇒ 可比照补。
+
+⚠️ **同时暴露的第二条纪律** —— `client` → `strict_client` 的夹具迁移
+**不能只改夹具名** ⇒ ⇒ ⇒ 每个带项目维度的请求都要**逐例**补 `UserProject` 授权
+⇒ ⇒ ⇒ 批量改名**必漏**（批 E 漏了 **6** 个文件 ⇒ `bug-2389` / `bug-2391` / `bug-2392`）。
+
+**归属**：流程改进（改 `CLAUDE.md` 的批末闸门清单 + 默认车道的 skip 闸）。
+
+---
+
+## TODO-320: `tests/services/**` 等目录**仍可用** `client` 🟢
+
+**证据**（2026-12-16 · 裁决实施批 E 收口 `TODO-141` 时实测）：`TODO-141` 的
+收口范围是 **`tests/api/v1/**`** ⇒ ⇒ ⇒ 那些文件用 `client` 的数量 **102 → 3**
+（3 个都带 `# client-ok:` 理由）⇒ ⇒ ⇒ **棘轮锁住那一族**
+⇒ ⇒ ⇒ 但 **`tests/services/**` 等目录**没动 ⇒ ⇒ ⇒ 那些文件**仍拿到
+「自动补授权」的 `client`** ⇒ ⇒ ⇒ **它们测不出「端点缺项目守卫」**。
+
+⚠️ **为什么不本批一起做** —— `tests/services/**` 大多是**服务层**用例
+（不经 HTTP ⇒ ⇒ ⇒ 多数**本来就不需要**项目授权）⇒ ⇒ ⇒ 逐个文件判「要不要迁」
+需要**逐例**核对 ⇒ ⇒ ⇒ 是一批独立的工时 ⇒ ⇒ ⇒ 不塞进批 E。
+
+**归属**：技术债（与 `TODO-141` 同族 · 可与 `TODO-141` 的后续批一起做）。
+
+---
+
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（248 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（251 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-141` | 全量测试迁移到 `strict_client`（守卫测试的唯一入口） ✅ 已闭（2026-12-16 · 裁决实施批 E · Task 0）⇒ ⇒ ⇒ ① **搬迁做完了** —— `tests/api/v1/**` 里用 `client` 的文件 **102 → 3**（剩余 3 个**都带 `# client-ok:` 理由**：`test_client_auto_grant.py`（**`client` 自己的规格测试**）· `test_metrics_endpoint.py` · `test_strict_client_fixture.py`）⇒ ② **棘轮** `CLIENT_FILE_BASELINE = 3`（**只许降不许涨**）⇒ ③ **每个迁走的用例都显式声明自己的项目授权**（`grant_actor_project` 按用户名派生 · ⚠️ JWT 带 `user_id` claim 的用例必须用 `grant_project(user_id, project_id)` 否则挂错人恒 404）⇒ ⇒ ⇒ 不再依赖 `client` 的**自动补授权** ⇒ ④ ⚠️ **`client` fixture 本身没删**（非项目维度用例仍用）⇒ ⚠️ **口径订正**：标题「全量测试」**名不副实** —— 收口范围是 **`tests/api/v1/**`**（`tests/services/**` 未动）⇒ 本条按「`tests/api/v1/**` 已收口 + 棘轮锁死」关闭 | 2026-12-16 |
+| `TODO-206` | `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） ✅ 已闭（2026-12-15 · 裁决实施批 E · **人裁 E1/E2/E3**）⇒ ⇒ ⇒ ① **单一真相源 = `config_assets.status`**（5 态）⇒ `project_templates.status` 降为**镜像列**（同事务双写 · 与 `pipe_classes.status` 同款先例）⇒ ⇒ ⇒ 迁移 `p10_023`（放宽 CHECK + 给存量模板各建 1 资产 + 1 `config_versions` v1 + 回填 `asset_id`）⇒ ⇒ ⇒ ② **模板资产 = `CATEGORY_1` / `asset_subtype='PROJECT_TEMPLATE'`**（该列无 CHECK ⇒ 加取值不需迁移）⇒ ⇒ ⇒ ③ **运营角色 = SYSTEM_ADMIN 一人全权 · 一次一转移**（合并转移会**断审计链** ⇒ 拆成 4 个端点）⇒ ⇒ ⇒ 新增 `POST /project-templates` + `/{id}/{submit|approve|publish|obsolete}`（响应模型 `ProjectTemplateSummary`）⇒ ⇒ ⇒ ④ **SPEC 修订登记** ⇒ `docs/PCS-NOTE-SPEC-template-governance-proxy-gate-2026-12-15.md`（**不改 `spec/` 原件**）⇒ ⇒ ⇒ ⑤ 留痕 ⇒ `TODO-314`（无前端入口）· `TODO-317`（`AssetResponse` 无 `asset_subtype`） | 2026-12-15 |
+| `TODO-219` | `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 ✅ 已闭（2026-12-15 · 裁决实施批 E · **人裁 E8/E9**）⇒ ⇒ ⇒ ① **按「模板文件扩展名」判**⇒ `select_autoescape(enabled_extensions=('html','htm','xml'), default_for_string=False)`⇒ `.html/.htm/.xml` **开** · `.j2/.txt` **关**（Jinja **源文件** ⇒ 存量断言 `P&ID Report` **仍过**）⇒ ⇒ ⇒ ② **B701 豁免已删**（`scripts/sast_exemptions.json` ⇒ **0 条**）⇒ ⇒ ⇒ SAST 闸绿⇒ ⇒ ⇒ ③ ⚠️ **仍然不可达**（`app/` 下零调用方 · 本批**不给它接端点**）⇒ ⇒ ⇒ **豁免删除 ≠ 风险消除** ⇒ ⇒ ⇒ 将来接端点时按上表的扩展名口径走 | 2026-12-15 |
 | `TODO-240` | ADR-0025 的**发布期**要求（等 CIA 扫描完成 / 声明接受窗口期）未实现 ✅ 已闭（2026-12-15 · 裁决实施批 D · 3 个任务 · commits `5bb74dfd` / `dea74136`）⇒ ⇒ ⇒ ① **发布期闸服务** `app/services/equip_list/publish.py`（`assess_publish_window` / `assert_publish_allowed` · 两级判据：**待重算硬阻断**（409 `EQUIP_LIST_PUBLISH_RECALC_REQUIRED`）+ **同步中窗口阻断**（409 `EQUIP_LIST_PUBLISH_WINDOW_OPEN`）· 显式声明窗口 **≤ 300 秒**（ADR-0025 的「≤ 5 分钟」）+ **必填理由** ⇒ 语义校验**全在 service 层** ⇒ 一条件一错误码）⇒ 判据与前端「同步中」**同一份事实**（来源 `sign_status` + 设备 `sign_status`）② **发布端点** `POST /api/v1/equipment-list/publish`（角色 DESIGNER/PROCESS_CONTROLLER/SYSTEM_ADMIN + 项目守卫 404 同形 + 发布件 = 设备一览表 XLSX `report_files` + 审计 `EQUIP_LIST_PUBLISHED` · **零 Schema 变更**）③ **SPEC 修订登记** `docs/PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md`（含 ADR 的 SPEC 引用漂移逐条核对）⇒ 遗留登记 `TODO-308`（交付物签署发布 · **交人**）/ `TODO-309`（`/report/generate` 生成路径绕过）/ `TODO-310`（ADR 措辞修订） | 2026-12-15 |
 | `TODO-238` | ADR-0025 的**传播机制不存在** ⇒ ⇒ ⇒ 「同步中」标记可能长期为真 ✅ 已闭（2026-12-15 · 裁决实施批 C · 4 个任务 · commits `5faa7a6e` / `034d5d8c` / `d65cc7cf` / `17400393` + 评审修复轮 `b8321404` / `37e62d8e`）⇒ ⇒ ⇒ ① **唯一真相源**：新建 `app/services/equip_list/source_modules.py`（`SourceModuleSpec` · 8 个来源模块 · `module`/`orm_cls`/`id_col`/`auto_sync`/`source_service`/`discriminator_cols`/`special_source_service`）⇒ `source_resolver._MODULE_DISPATCH` 改为**派生** ⇒ 顺带修掉 `HEAT` 的 `id_col` 写成**不存在的** `heat_id`（真列 = `heat_exchanger_id` ⇒ HEAT 设备同步此前**恒抛 AttributeError**）⇒ 守卫：每个 `id_col` 必须真在 ORM 类上 ② **传播扩到 8 个模块**（此前只认 `PipingResult` ⇒ 与 `source_module` 取值域**互不相交** ⇒ 恒返回 0）③ **失败计数落 `audit_logs`**（**零 Schema 变更** · `action=CIA_NOTIFIED` · `detail_json.reason=SCAN_FAILED` · 每行带**单调 `seq`** ⇒ 计数**与行序无关**）⇒ 连续失败 3 次 ⇒ `equipment_list.actual_data_status=NEED_RECALC` + **告警日志**（此前 `scan_attempts` **零调用方** ⇒ 该分支**永不触发**；且异常被吞 ⇒ 升级路径**不可达** ⇒ bug-2386）④ **清扫 + cron 接线**：新建 `app/services/equip_list/linkage.py::sync_equipment_sources`（来源 STALE/CHANGED ⇒ 设备 CHECKED ⇒ 标 STALE）⇒ 挂在 **5 分钟兜底 cron** `scan_stale_full` 上（1 分钟增量档不跑）⇒ ⇒ ⇒ ADR-0025 的「≤ 5 分钟窗口」**从空变有内容** ⑤ **`equip_list.auto_sync_enabled` 接线**（SPEC P9 §3.2.5「CHECKED 触发同步的总开关」· 此前**零消费方**）⇒ 来源 CHECKED + 模块 `auto_sync=True` + 设备行**缺失** ⇒ 自动创建设备行（**只创建、不覆盖** ⇒ 两种键都查 ⇒ 人工处置过的 `STALE` 设备不会被拉回）⇒ **VESSEL 子服务**按 sizing 6 判别列派生 `source_service`（SPEC P7 §4.3 C-08）⇒ 守卫 7 例（`tests/services/equip_list/test_auto_sync.py`）⑥ **缺陷补记** `.wolf/buglog.json` 4 条（bug-2383 / 2384 / 2385 / 2386）⑦ **整支最终评审**（`78724af4..17400393`）⇒ C1 + I1~I8 修（VESSEL 子服务 / `create_only` / savepoint / 单事务 / `IN` 分块 / 全局锁 / 告警日志 / 台账登记）⇒ 7 条 MINOR 延后 ⇒ `TODO-307` ⑧ 批末闸门 **四条车道逐条列名 + 仓内 9 条 + 契约门 G-08 + 前端** ⇒ 见 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch3.md` | 2026-12-15 |
 | `TODO-296` | 前端导入向导**只显示** `committed_count` ✅ 已闭（2026-12-15 · 裁决实施批 B · Task 2 · commit `1a38286`）⇒ ⇒ ⇒ 确认步**三个计数全显示**（`committed_count` / `skipped_count` / `unreliable_count`）⇒ **零值也显示**（不再「无」了事）⇒ 非零**高亮** ⇒ 纯前端、无契约变更 ⇒ 守卫 `tests/pages/sim/ImportWizardPage.counts.test.tsx` | 2026-12-15 |

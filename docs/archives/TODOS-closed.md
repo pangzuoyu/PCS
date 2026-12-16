@@ -9993,3 +9993,164 @@ M-7 契约的 404 体有 schema（⇒ 滚基线 + 重生成 `api.d.ts`）。
 **建议**：等 TODO-238 修完再落地发布期闸门（发布确认里显式列出
 「本次发布接受的窗口期」）。
 
+## TODO-206: `project_templates` 的**运营与发布流程**未定（谁建、怎么发布、怎么下架） 🟠
+
+**来源**：2026-11-24 · plan-eng-review · P10-K 评审
+
+**现状**（实测）：
+
+| 事实 | 位置 |
+|---|---|
+| `ProjectTemplate` 挂 `config_assets`（**资产治理层**，有 DRAFT/PENDING/APPROVED/PUBLISHED/OBSOLETE 状态机）| `pcs-backend/app/models/config_domain.py:194-224`（`asset_id` FK）|
+| `ProjectTemplate.status` 默认 `"ACTIVE"` ⇒ **与治理状态机重复** | 同上 |
+| `config_assets.asset_subtype` **没有** `PROJECT_TEMPLATE` 取值 | `config_domain.py:67-69` |
+| **全仓没有任何 seed 往 `project_templates` 插行** | 实测 |
+| 零 API 端点 · 零**生产**调用方（3 个测试文件在调）| 实测 |
+
+⚠️ **2026-12-11 复核 —— 上表三处已过期**（**「仍未定」那部分不变**）：
+
+- **`status` 默认值已不是 `"ACTIVE"`** ⇒ ⇒ ⇒ 现在是
+  `ProjectTemplateStatus.DRAFT.value`（`config_domain.py:236`）
+  ⇒ ⇒ ⇒ 且带 **CHECK** `ck_project_templates_status`（`config_domain.py:267` ·
+  迁移 `alembic/versions/p10_006_project_wizard_fields.py:113`）
+  ⇒ ⇒ ⇒ ⇒ 「与治理状态机重复」这条**在 DRAFT/PUBLISHED/OBSOLETE 这套 3 值词表下**
+  **不成立** ⇒ ⇒ ⇒ 重复问题**只剩 `asset_id` 挂不挂 `config_assets` 那一半**。
+- **「全仓没有任何 seed 插行」不成立** ⇒ ⇒ ⇒
+  `pcs-backend/scripts/seed_project_templates.py` **就是那个写者**
+  （`:272` 建行 · `:277` 与 `:289` 写 `PUBLISHED`）
+  ⇒ ⇒ ⇒ 与下面「本批只有 seed 写 `PUBLISHED`」**一致** ⇒ ⇒ ⇒ 原表那行**自相矛盾**。
+- **「零 API 端点」不成立** ⇒ ⇒ ⇒ 现在有 **2 个**：
+  `app/api/v1/project_templates.py:49`（`GET /project-templates` · **只列 `PUBLISHED`**）
+  与 `:68`（`POST /project-templates`）
+  ⇒ ⇒ ⇒ ⇒ 仍是「**没有发布端点**」（发布仍只由 seed 做）⇒ ⇒ ⇒ **核心缺口不变**。
+
+**✅ 已由 P10-K 定下的部分**（2026-11-25）：
+- `ProjectTemplate.status` 词表化 = **`DRAFT` / `PUBLISHED` / `OBSOLETE`**（**3 值，不是 config 资产那套 5 态**）
+- **本批模板不挂 `config_assets`**（`asset_id` 留空）⇒ ⇒ 「与治理状态机重复」这条**本批不解决**
+- 端点 `GET /project-templates` **只列 `PUBLISHED`**；**本批只有 seed 写 `PUBLISHED`** ⇒ ⇒ **没有发布端点**
+- ⚠️ 两库 `project_templates` 都是 **0 行** ⇒ ⇒ ⇒ 「已发布」**没有可参照的现状** ⇒ ⇒ ⇒ 本批 seed 是唯一的写者
+
+**仍未定**：**谁能建模板 / 怎么发布 / 怎么下架 / 模板要不要走 `config_assets` 的审批** ⇒ ⇒ ⇒ 本条**保持开着**
+
+**建议改法**：定一条模板运营流程（建模板的角色 · 发布是否走 `config_assets` 状态机 · `asset_subtype` 要不要加 `PROJECT_TEMPLATE` · 下架语义）⇒ ⇒ ⇒ 并**收敛 `ProjectTemplate.status` 与治理状态机的重复**（只留一个真相源）
+
+**归属**：P10-K 后续批
+
+---
+
+---
+
+## TODO-219: `TemplateService.render` 的 Jinja2 **autoescape=False**（bandit B701 高危）⇒ ⇒ 当前**不可达** ⇒ ⇒ 豁免登记 · 一旦接上端点必须先定策略 🟠
+
+**来源**：2026-12-01 · P10-F · F4-T1（SAST 闸门扫出来的**唯一一条**高危）
+
+**现状**：`app/services/template_service.py:48` 建 `Environment(undefined=StrictUndefined)`
+⇒ ⇒ ⇒ bandit 判 `B701`（**HIGH**）⇒ ⇒ ⇒ 上下文值不转义 ⇒ ⇒ ⇒ 模板注入 = XSS。
+
+⚠️ **为什么现在不修**（**可达性**判据 · D14 同款口径）：
+
+- `grep -rn "TemplateService\|\.render(" pcs-backend/app/` ⇒ ⇒ ⇒ **只命中定义处**
+  ⇒ ⇒ ⇒ `app/` 下**零调用方**（全仓只有 `tests/services/test_template_service.py` 调它）
+  ⇒ ⇒ ⇒ **没有任何 HTTP 端点能触发它** ⇒ ⇒ ⇒ 高危**当前不可达**。
+- 打开 `autoescape=True` 是**产品语义变更** ⇒ ⇒ ⇒ 模板产出到底是
+  「**纯文本**（报告正文）」还是「**HTML**」至今**没有定义**
+  ⇒ ⇒ ⇒ 开了会把 `P&ID` 变成 `P&amp;ID` ⇒ ⇒ ⇒ 连现有断言都过不了
+  ⇒ ⇒ ⇒ ⇒ 那是**产品口径**，不是扫描项 ⇒ ⇒ ⇒ F4 不顺手改产品代码 ⇒ ⇒ ⇒ 登记。
+
+**豁免落点**：`scripts/sast_exemptions.json`（唯一真相源）⇒ ⇒ ⇒ 条目挂着**本条**。
+
+**要做的**（触发条件 ⇒ ⇒ 一旦 `render` 被接上端点**立刻**做）：
+
+1. 先裁「模板产出是文本还是 HTML」⇒ ⇒ ⇒ 文本 ⇒ ⇒ ⇒ 显式 `autoescape=False` **并写清理由**
+   （bandit 仍会报 ⇒ ⇒ ⇒ 那时改用 `# nosec B701` + 注释说明）
+   ⇒ ⇒ ⇒ HTML ⇒ ⇒ ⇒ `autoescape=select_autoescape(...)`。
+2. 做完 ⇒ ⇒ ⇒ **删掉豁免**（`scripts/check_sast.py` 的 C2 会逼你删 —— 豁免不许囤积）。
+
+**归属**：下一个把「模板渲染」接上端点的批（**触发即做**，不是「有空再做」）
+
+---
+
+## TODO-141: 全量测试迁移到 `strict_client`（守卫测试的唯一入口） 🟡
+
+**现状**（2026-11-11 · P9B-4 紧急批次的遗留）：默认的 `client` fixture 把项目
+守卫 **mock 成永远 True** ⇒ 「端点缺项目守卫」这类缺陷在它上面**一个都测不出来**
+⇒ 守卫测试**必须**用 `strict_client`（不 mock 守卫 + 需先 `grant_project`）。
+
+⚠️ **风险**：新写的用例若图省事用 `client` ⇒ 守卫缺陷**静默通过**。
+
+⚠️ **2026-12-11 复核 —— 前提已被批 S2m 推翻**（**口径保留 · 任务缩小**）：
+
+- **「默认 `client` 把守卫 mock 成永远 True」已不成立** —— 批 S2m 路线 D 改了
+  `tests/conftest.py`：默认 `client`（`:273`）**真跑守卫**
+  ⇒ ⇒ ⇒ 无权时**自动补一条 `UserProject` 授权行**
+  （`role=DESIGNER` · `granted_by=None` · **不 commit** · 已有行**含 revoked** 一律不动）
+  ⇒ ⇒ ⇒ ⇒ **「守卫缺陷在默认 client 上静默通过」这个前提没了**。
+- ⇒ ⇒ ⇒ **但口径不变**：**断言「无权 ⇒ 404」的用例必须用 `strict_client`（`:723`）
+  或显式 opt-out（`no_auto_grant` fixture · `:684`）**
+  ⇒ ⇒ ⇒ 否则默认 client 会**替你补授权** ⇒ ⇒ ⇒ 断言**测的是自动补的行**，不是守卫。
+  （这条路已被 **`TODO-128`** 闭掉 · 批 S2m · 路线 D + 前向棘轮。）
+- ⇒ ⇒ ⇒ ⇒ **本条剩下的动作**：「把**带项目维度的**用例迁到 `strict_client`」
+  与「加一条**架构守卫**（新写的 `tests/api/v1/**` 里出现 `client` 须显式写明理由）」
+  —— 前者是**搬迁**，后者是**自动化** ⇒ ⇒ ⇒ **两者都还没做**。
+
+**建议改法**（下一批）：
+- 逐步把**带项目维度的**用例迁到 `strict_client`；
+- 或加一条**架构守卫**：新写的 `tests/api/v1/**` 文件里若出现 `client` fixture ⇒
+  需显式写明理由（白名单 + 理由）。
+
+⇒ 归属：独立技术债（不进本批）。
+
+**本批登记（2026-12-13 · 批 2 · TODO-141 的一半已落）**：
+
+⚠️ **本条**仍开着**（不能诚实关闭**）——「全量迁移」在本批**没做完**：
+
+| 半边 | 状态 |
+|---|---|
+| **架构守卫**（自动化） | ✅ **已落** —— `pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py` |
+| **搬迁**（把带项目维度的用例迁到 `strict_client`） | 🟡 **部分**（本批迁了 **9** 个文件 ⇒ 剩 **102** 个 = 棘轮基线） |
+
+- **架构守卫**的口径（**不用「白名单」· 用**文件内**理由**）：
+  每个 `tests/api/v1/**` 里用 `client` fixture 的文件**必须**带一行
+  `# client-ok: <理由>`（理由长度有下限 ⇒ 空话不算）⇒ ⇒ ⇒ **改代码的人
+  看得见**自己动了口径 ⇒ ⇒ ⇒ 不需要名单，也不会「名单腐化」。
+- **棘轮**：`CLIENT_FILE_BASELINE = 102`（= 本批迁完后的**实际**用量）
+  ⇒ ⇒ ⇒ **只许降不许涨** ⇒ ⇒ ⇒ 新文件带理由引入 `client` 也会红
+  ⇒ ⇒ ⇒ 「逐步收敛」不会「反弹」。
+- **守卫自带自检**（`_自检_扫描器能认出违规样本`）⇒ ⇒ ⇒ 改坏扫描器 ⇒ 自检红
+  ⇒ ⇒ ⇒ 免得「守卫悄悄扫不到任何东西 ⇒ 恒绿」。
+- **判据用 AST**（不是正则）⇒ ⇒ ⇒ 注释 / docstring 里提到 `client` **不算**
+  ⇒ ⇒ ⇒ 守卫**没法被「加行注释绕过」**。
+- **本批已迁的 9 个文件**（物流家族 · 项目维度最重的那一族）：
+  `test_stream_list_filters` · `test_stream_list_reference_count` ·
+  `test_stream_atmosphere_exposure` · `test_stream_composition_sum` ·
+  `test_stream_source` · `test_stream_payload_named_models` ·
+  `test_streams_properties_endpoints` · `test_streams_update_status_restriction` ·
+  `test_streams_delete_reference_blocking`
+  ⇒ ⇒ ⇒ 迁移形态：`client` → `strict_client` + 新 fixture `grant_actor_project`
+  （**按用户名**授权 ⇒ 复用生产的 `derive_user_id` 单点派生）
+  ⇒ ⇒ ⇒ 这些端点的**项目守卫是真的**（迁移前被自动补授权**掩盖**着）。
+- ⚠️ **搬迁为什么不能「一把梭」**：每个文件的**主体 × 项目**对应关系是
+  **逐个测试**的知识（多主体文件里还有「A 看不见 B」这种断言 ⇒ 乱授权会
+  **把断言改掉**）⇒ ⇒ ⇒ ⇒ 本批只迁**形状一致**的（单主体 · 单项目）文件
+  ⇒ ⇒ ⇒ 剩下的**逐个文件**处理。
+
+**本批关闭（2026-12-16 · 裁决实施批 E · Task 0）**：
+
+- **搬迁做完了** —— `tests/api/v1/**` 里用 `client` 的文件 **102 → 3**：
+  - 剩余 3 个**都带 `# client-ok:` 理由** ⇒ ⇒ ⇒ **不是漏网**：
+    `test_client_auto_grant.py`（**本文件就是 `client` 的规格测试**）·
+    `test_metrics_endpoint.py` · `test_strict_client_fixture.py`。
+  - **棘轮** `CLIENT_FILE_BASELINE = 3`（**只许降不许涨** ⇒ 反弹会红）。
+- **每个迁走的用例都显式声明自己的项目授权** ⇒ ⇒ ⇒ 不再依赖 `client` 的
+  **自动补授权** ⇒ ⇒ ⇒ 断言测的是**授权矩阵**，不是自动补出来的行。
+  - 用**按用户名**授权的：`grant_actor_project`（复用生产 `derive_user_id` 派生）
+  - ⚠️ **JWT 里带 `user_id` claim**（不是派生 uuid）的用例 ⇒ 必须用
+    **`grant_project(user_id, project_id)`** ⇒ ⇒ ⇒ 否则授权行挂错人 ⇒ 用例恒 404。
+- ⚠️ **`client` fixture 本身没删** —— 非项目维度的用例仍用它 ⇒ ⇒ ⇒
+  本条收口的范围是「`tests/api/v1/**` 里**断言项目权限**的用例」，
+  不是「仓里零 `client`」。
+- ⚠️ **口径订正**：本条标题写的「**全量测试**迁移」**名不副实** ——
+  收口范围是 **`tests/api/v1/**`**（`tests/services/**` 等**未动**）。
+  ⇒ ⇒ ⇒ 本条按「`tests/api/v1/**` 已收口 + 棘轮锁死」关闭；
+  其余目录若将来要收，另立条目。
+

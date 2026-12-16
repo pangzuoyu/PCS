@@ -7199,3 +7199,152 @@
 | 19:14 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch4.md | — | ~1844 |
 | 19:15 | Edited TODOS.md | expanded (+39 lines) | ~520 |
 | 19:15 | Edited TODOS.md | inline fix | ~18 |
+
+## Session: 2026-12-15 20:46
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 20:55 | Created docs/superpowers/plans/2026-12-15-ruling-implementation-batch5.md | — | ~1715 |
+| 21:00 | Edited docs/superpowers/plans/2026-12-15-ruling-implementation-batch5.md | expanded (+15 lines) | ~213 |
+| 21:44 | Edited pcs-backend/app/core/enums.py | removed 20 lines | ~11 |
+| 21:48 | Edited pcs-backend/app/services/template_service.py | expanded (+6 lines) | ~36 |
+| 21:48 | Edited pcs-backend/app/services/template_service.py | expanded (+14 lines) | ~224 |
+| 21:48 | Edited pcs-backend/app/services/template_service.py | expanded (+13 lines) | ~378 |
+| 21:48 | Edited pcs-backend/tests/services/test_template_service.py | modified test_render_escapes_html_templates_but_not_jinja_sources() | ~419 |
+| 22:04 | Edited pcs-backend/app/services/deliverable/proxy.py | added 1 import(s) | ~39 |
+| 22:04 | Edited pcs-backend/app/services/deliverable/proxy.py | 5→6 lines | ~90 |
+| 22:05 | Edited pcs-backend/app/services/deliverable/proxy.py | expanded (+15 lines) | ~227 |
+| 22:08 | Edited pcs-backend/tests/api/v1/test_client_fixture_usage_guard.py | expanded (+13 lines) | ~324 |
+| 22:10 | Edited pcs-backend/tests/api/v1/test_report.py | modified test_enqueue_carries_task_and_arguments() | ~95 |
+| 22:23 | Created pcs-backend/tests/api/v1/test_project_template_governance_api.py | — | ~1780 |
+| 22:23 | Created pcs-backend/tests/api/v1/test_customer_approval_proxy_gate.py | — | ~1654 |
+| 22:24 | Created docs/PCS-NOTE-SPEC-template-governance-proxy-gate-2026-12-15.md | — | ~1640 |
+| 22:30 | Edited TODOS.md | 248 → 250 | ~16 |
+| 22:31 | Edited TODOS.md | inline fix | ~12 |
+| 22:31 | Edited TODOS.md | 2→4 lines | ~93 |
+| 22:31 | Edited TODOS.md | expanded (+57 lines) | ~513 |
+| 22:35 | Edited docs/PCS-NOTE-SPEC-template-governance-proxy-gate-2026-12-15.md | expanded (+7 lines) | ~187 |
+| 22:47 | Edited pcs-backend/app/services/project_template_service.py | expanded (+9 lines) | ~161 |
+| 22:47 | Edited pcs-backend/app/services/project_template_service.py | modified _flatten_bedd_defaults() | ~285 |
+| 22:47 | Edited pcs-backend/app/schemas/project_template.py | inline fix | ~15 |
+| 22:47 | Edited pcs-backend/app/services/project_template_service.py | modified create_with_config_asset() | ~660 |
+| 22:47 | Edited pcs-backend/app/services/project_template_service.py | modified ensure_config_asset() | ~735 |
+| 22:47 | Edited pcs-backend/scripts/seed_project_templates.py | expanded (+14 lines) | ~479 |
+| 22:47 | Edited pcs-backend/scripts/seed_project_templates.py | 3→6 lines | ~91 |
+| 22:48 | Edited pcs-backend/alembic/versions/p10_023_project_template_config_asset.py | modified md5() | ~620 |
+| 22:48 | Edited pcs-backend/alembic/versions/p10_023_project_template_config_asset.py | 6→5 lines | ~37 |
+| 22:48 | Edited pcs-backend/alembic/versions/p10_023_project_template_config_asset.py | modified md5() | ~113 |
+| 22:48 | Edited pcs-backend/app/services/project_template_service.py | expanded (+15 lines) | ~193 |
+| 22:49 | Edited pcs-backend/tests/api/v1/test_project_template_governance_api.py | modified test_rejects_invalid_config() | ~925 |
+| 22:49 | Edited pcs-backend/tests/api/v1/test_project_template_governance_api.py | modified test_illegal_transition_is_409() | ~553 |
+| 22:50 | Created pcs-backend/tests/seeds/test_project_templates_seed.py | — | ~896 |
+| 22:50 | Edited pcs-backend/scripts/seed_project_templates.py | expanded (+6 lines) | ~157 |
+| 22:50 | Edited pcs-backend/scripts/seed_project_templates.py | 4→4 lines | ~36 |
+| 22:51 | Edited pcs-backend/tests/seeds/test_project_templates_seed.py | expanded (+6 lines) | ~132 |
+| 22:51 | Edited pcs-backend/tests/api/v1/test_flash_api.py | 6→6 lines | ~58 |
+| 22:51 | Edited pcs-backend/tests/api/v1/test_imports_api.py | 6→7 lines | ~62 |
+| 22:51 | Edited pcs-backend/tests/api/v1/test_record_approval_chain.py | 8→13 lines | ~179 |
+| 22:51 | Edited pcs-backend/tests/api/v1/test_record_approval_chain.py | 9→12 lines | ~121 |
+| 22:51 | Edited pcs-backend/tests/api/v1/test_record_approval_chain.py | modified test_request_body_rejects_client_supplied_chain() | ~45 |
+| 22:51 | Edited pcs-backend/tests/api/v1/test_record_approval_chain.py | 4→7 lines | ~100 |
+| 22:51 | Edited pcs-backend/tests/api/v1/test_record_approval_chain.py | 6→11 lines | ~157 |
+| 22:51 | Edited pcs-backend/tests/api/v1/test_record_approval_chain.py | 8→12 lines | ~141 |
+| 22:51 | Edited pcs-backend/tests/api/v1/test_record_approval_chain.py | expanded (+6 lines) | ~121 |
+| 22:51 | Edited pcs-backend/tests/api/v1/test_records_actions_statemachine.py | 2→5 lines | ~69 |
+| 22:51 | Edited pcs-backend/tests/api/v1/test_records_actions_statemachine.py | 7→12 lines | ~146 |
+| 22:51 | Edited pcs-backend/tests/api/v1/test_records_actions_wired.py | 13→16 lines | ~171 |
+| 22:52 | Edited docs/PCS-NOTE-SPEC-template-governance-proxy-gate-2026-12-15.md | 1→2 lines | ~26 |
+| 22:52 | Edited docs/PCS-NOTE-SPEC-template-governance-proxy-gate-2026-12-15.md | modified md5() | ~286 |
+| 22:53 | Edited pcs-backend/tests/api/v1/test_equip_list.py | modified test_api_sync_equipment_200() | ~101 |
+| 22:53 | Edited pcs-backend/tests/api/v1/test_equip_list.py | modified test_api_bulk_sync_equipment_partial_failure() | ~143 |
+| 22:53 | Edited pcs-backend/tests/api/v1/test_equip_list.py | modified test_api_delete_equipment_writes_audit_log_f_p2_009() | ~34 |
+| 22:53 | Edited pcs-backend/tests/api/v1/test_equip_list.py | 3→6 lines | ~50 |
+| 22:53 | Edited pcs-backend/tests/api/v1/test_equip_list.py | modified test_api_sync_equipment_response_has_source_sign_status() | ~95 |
+| 22:53 | Edited pcs-backend/tests/api/v1/test_pump.py | modified test_api_calc_pump_chain_happy_path() | ~104 |
+| 22:53 | Edited pcs-backend/tests/api/v1/test_pump.py | modified test_api_calc_pump_chain_draft_source_403() | ~122 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_pump.py | modified test_api_calc_pump_chain_invalid_input_422() | ~106 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_pump.py | modified test_api_calc_pump_chain_negative_margin_422() | ~106 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_report.py | modified test_generate_accepts_every_renderer_supported_format() | ~118 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_subtable_duplicate_conflict.py | modified test_power_items_duplicate_returns_409() | ~62 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_subtable_duplicate_conflict.py | modified test_heat_exchange_duplicate_returns_409() | ~63 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_subtable_duplicate_conflict.py | modified test_fuel_gas_duplicate_same_phase_returns_409() | ~64 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_subtable_duplicate_conflict.py | modified test_fuel_gas_different_phase_ok() | ~75 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_util_sprint2.py | modified test_api_create_power_item_201_with_derived_annual() | ~104 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_util_sprint2.py | modified test_api_list_power_items_filter_by_project() | ~86 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_util_sprint2.py | modified test_api_aggregate_energy_summary_201_with_zero_consumption() | ~101 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_workspace_type_guard.py | modified test_submit_approval_requires_formal_workspace() | ~72 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_util_sprint2.py | modified test_api_list_energy_summary_filter_by_year() | ~88 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_workspace_type_guard.py | modified test_approval_step_requires_formal_workspace() | ~72 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_workspace_type_guard.py | modified test_deliverable_issue_requires_formal_workspace() | ~75 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_workspace_type_guard.py | modified test_sign_step_requires_formal_workspace() | ~70 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_actual_data_confirmation_api.py | modified test_check_pass_marks_confirmed() | ~63 |
+| 22:54 | Edited pcs-backend/tests/api/v1/test_actual_data_confirmation_api.py | modified test_check_reject_reopens_entry() | ~117 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_cool_tower_api.py | modified test_list_cool_tower_results_endpoint_200() | ~112 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_cool_tower_merkel_api_s2j.py | modified test_client_merkel_value_conflict_is_409() | ~524 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_cool_tower_tag_duplicate_s2k.py | modified test_duplicate_tag_returns_409_not_500() | ~108 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_cool_tower_tag_duplicate_s2k.py | modified test_same_tag_different_project_is_allowed() | ~240 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_cost_est_project_isolation.py | modified test_list_only_returns_rows_of_the_requested_project() | ~136 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_cost_est_project_isolation.py | modified test_created_row_takes_its_project_from_the_equipment() | ~129 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_edit_lock_api.py | modified _auth() | ~199 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_edit_lock_api.py | seed_lock_record() → _seed_and_grant() | ~90 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_edit_lock_api.py | seed_lock_record() → _seed_and_grant() | ~142 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_record_type_vocabulary.py | modified test_degraded_message_does_not_falsely_say_no_conflict_detection() | ~224 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_equip_lib.py | modified _make_source_equipment() | ~339 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_equip_lib.py | modified test_settle_source_type_code_wins_over_payload() | ~111 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_filtration_api.py | modified test_list_filtration_results_endpoint_200() | ~83 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_flare_persist_api.py | modified test_list_flare_results_endpoint_200() | ~114 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_open_channel_api.py | modified test_list_open_channel_results_endpoint_200() | ~84 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_psychro_api.py | modified test_list_psychro_results_endpoint_200() | ~110 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_heat_import_excel.py | modified _form() | ~299 |
+| 22:55 | Edited pcs-backend/tests/api/v1/test_heat_import_excel.py | modified test_excel_import_error_says_excel_not_version() | ~221 |
+| 22:56 | Edited pcs-backend/tests/api/v1/test_heat_import_excel.py | modified test_text_path_error_is_not_masked_by_a_scoping_bug() | ~215 |
+| 22:57 | Edited pcs-backend/tests/api/v1/test_deliverable_issue.py | modified test_writes_created_by_from_current_user() | ~179 |
+| 22:57 | Edited pcs-backend/tests/api/v1/test_equip_lib.py | 12→10 lines | ~91 |
+| 22:57 | Edited pcs-backend/tests/api/v1/test_deliverable_sign_step.py | modified test_wrong_role_is_rejected() | ~61 |
+| 22:57 | Edited pcs-backend/tests/api/v1/test_deliverable_sign_step.py | modified test_self_check_is_rejected_when_matrix_forbids_it() | ~104 |
+| 09:15 | Edited pcs-backend/tests/api/v1/test_deliverable_customer_approval_proxy.py | 5→7 lines | ~78 |
+| 09:15 | Edited pcs-backend/tests/api/v1/test_deliverable_sign_step.py | 3→5 lines | ~60 |
+| 09:15 | Edited pcs-backend/tests/api/v1/test_state_points_api.py | modified test_delete_state_point_204() | ~62 |
+| 09:15 | Edited pcs-backend/tests/api/v1/test_stream_batch_submit.py | 3→5 lines | ~49 |
+| 09:15 | Edited pcs-backend/tests/api/v1/test_streams_api.py | 16→12 lines | ~112 |
+| 09:17 | Edited pcs-backend/app/services/template_service.py | modified TemplateRenderError() | ~76 |
+| 09:17 | Edited pcs-backend/app/services/template_service.py | 4→4 lines | ~45 |
+| 09:17 | Edited pcs-backend/app/services/template_service.py | expanded (+6 lines) | ~224 |
+| 09:17 | Edited pcs-backend/alembic/versions/p10_023_project_template_config_asset.py | modified downgrade() | ~291 |
+| 09:17 | Edited pcs-backend/alembic/versions/p10_023_project_template_config_asset.py | expanded (+6 lines) | ~182 |
+| 09:17 | Edited pcs-backend/alembic/versions/p10_023_project_template_config_asset.py | 2→4 lines | ~63 |
+| 09:19 | Edited pcs-backend/tests/api/v1/test_report_builder.py | modified test_execute_returns_202_not_a_synchronous_report() | ~278 |
+| 09:19 | Edited pcs-backend/tests/api/v1/test_report_builder.py | modified test_execute_reports_503_when_queue_is_down() | ~302 |
+| 09:19 | Edited pcs-backend/tests/api/v1/test_report_builder.py | modified test_csv_is_offered_by_the_execute_endpoint() | ~326 |
+| 09:20 | Edited pcs-backend/tests/api/v1/test_report_builder.py | expanded (+8 lines) | ~314 |
+| 09:20 | Edited pcs-backend/tests/api/v1/test_report_builder.py | modified boom() | ~341 |
+| 09:20 | Edited pcs-backend/tests/api/v1/test_report_builder.py | 10→6 lines | ~71 |
+| 09:20 | Edited pcs-backend/tests/api/v1/test_report_builder.py | 3→3 lines | ~42 |
+| 09:20 | Edited pcs-backend/tests/api/v1/test_report_builder.py | modified boom() | ~296 |
+| 09:20 | Edited pcs-backend/tests/api/v1/test_report_builder.py | modified raises() | ~94 |
+| 09:20 | Edited pcs-backend/tests/api/v1/test_report_builder.py | modified boom() | ~364 |
+| 09:20 | Edited pcs-backend/tests/api/v1/test_sep_equip.py | modified test_calculate_sep_equip_happy_path() | ~118 |
+| 09:20 | Edited pcs-backend/tests/api/v1/test_sep_equip.py | 2→6 lines | ~83 |
+| 09:26 | Edited TODOS.md | 1→2 lines | ~40 |
+| 09:26 | Edited TODOS.md | expanded (+17 lines) | ~211 |
+| 09:26 | Edited TODOS.md | expanded (+6 lines) | ~188 |
+| 09:29 | Edited TODOS.md | 3→2 lines | ~43 |
+| 09:30 | Edited TODOS.md | expanded (+20 lines) | ~284 |
+| 09:30 | Edited TODOS.md | 3→4 lines | ~198 |
+| 09:47 | Edited pcs-backend/tests/api/v1/test_streams_state_machine_api.py | modified make_stream() | ~165 |
+| 09:48 | Edited pcs-backend/tests/api/v1/test_gas_media_and_low_temp_heat_api.py | modified project() | ~305 |
+| 09:49 | Edited pcs-backend/scripts/guard_candidate_verdicts.py | expanded (+22 lines) | ~220 |
+| 09:50 | Edited pcs-backend/tests/scripts/test_audit_guard_candidates.py | expanded (+6 lines) | ~130 |
+| 09:50 | Edited pcs-backend/tests/scripts/test_audit_guard_candidates.py | 13→18 lines | ~206 |
+| 09:51 | Edited pcs-backend/tests/scripts/test_check_sast.py | modified test_exemptions_file_parses() | ~124 |
+| 09:51 | Edited pcs-backend/tests/scripts/test_check_sast.py | test_script_fails_when_exemption_removed() → test_script_fails_when_stale_exemption_injected() | ~361 |
+| 10:05 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch5.md | — | ~2846 |
+| 10:14 | Edited pcs-backend/tests/api/v1/test_record_type_vocabulary.py | modified test_locks_accept_a_registry_key_record_type() | ~196 |
+| 10:14 | Edited pcs-backend/tests/api/v1/test_record_type_vocabulary.py | modified _auth() | ~108 |
+| 10:36 | Edited pcs-backend/tests/api/v1/test_edit_lock_api.py | modified _seed_and_grant() | ~290 |
+| 11:05 | Edited TODOS.md | 2→4 lines | ~70 |
+| 11:05 | Edited TODOS.md | expanded (+39 lines) | ~544 |
+| 11:05 | Edited TODOS.md | expanded (+45 lines) | ~434 |
+| 11:06 | Edited TODOS.md | 41 → 43 | ~33 |
+| 11:12 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch5.md | — | ~3335 |
+| 12:30 | 裁决实施批 E 落地并提交（两笔：feat 18664e30 + docs）| pcs-backend/app, alembic/versions/p10_023, tests/api/v1/**, TODOS.md, .wolf/* | 批末闸门五车道全绿 · CRITICAL 0 / HIGH 0 · 台账还开 43 | ~600 |
