@@ -112,7 +112,7 @@ async def test_scan_marks_stale_on_hash_mismatch(db_session):
     tracker = LineageTracker(db_session)
     await tracker.track(
         record=pipe,
-        source="SEED",
+        source="CALC",
         change_summary="baseline",
         change_diff={"hash": "stale_hash_xxx"},
     )
@@ -147,7 +147,7 @@ async def test_scan_does_not_commit_partial_transition_on_failure(db_session, mo
     _set_signed(pipe, RecordSignStatus9.CHECKED)
     await db_session.flush()
     await LineageTracker(db_session).track(
-        record=pipe, source="SEED", change_summary="baseline",
+        record=pipe, source="CALC", change_summary="baseline",
         change_diff={"hash": "stale_hash_xxx"},
     )
     pipe.record_hash = "different"
@@ -204,7 +204,7 @@ async def test_scan_no_mismatch_no_mark(db_session):
     current = _compute_hash(pipe)
     await LineageTracker(db_session).track(
         record=pipe,
-        source="SEED",
+        source="CALC",
         change_diff={"hash": current},
     )
     n = await CIAEngine(db_session).scan_stale()
@@ -227,7 +227,7 @@ async def test_scan_project_id_filter(db_session):
 
     tracker = LineageTracker(db_session)
     for p, hh in ((p1, "x"), (p2, "y")):
-        await tracker.track(record=p, source="S", change_diff={"hash": hh})
+        await tracker.track(record=p, source="CALC", change_diff={"hash": hh})
     for p in (p1, p2):
         p.record_hash = "diff"
     await db_session.flush()
@@ -248,7 +248,7 @@ async def test_scan_skips_non_tracked_states(db_session):
     await db_session.flush()
 
     await LineageTracker(db_session).track(
-        record=pipe, source="S", change_diff={"hash": "x"}
+        record=pipe, source="CALC", change_diff={"hash": "x"}
     )
     pipe.record_hash = "y"
     await db_session.flush()
@@ -279,12 +279,12 @@ async def test_propagate_marks_downstream_stale(db_session):
     pipe = _make_pipe()
     await _flush_full(db_session, pipe)
     tracker = LineageTracker(db_session)
-    parent = await tracker.track(record=pipe, source="PARENT")
+    parent = await tracker.track(record=pipe, source="USER")
     # 下游 record：通过 parent_lineage_id 关联（同一 record，但独立 lineage）
     child_rec = _make_pipe(line_no="P-CHILD")
     await _flush_full(db_session, child_rec)
     child_lineage = await tracker.track(
-        record=child_rec, source="CHILD"
+        record=child_rec, source="AI"
     )
     child_lineage.parent_lineage_id = parent.lineage_id
     await db_session.flush()
@@ -308,12 +308,12 @@ async def test_propagate_dedup(db_session):
     await _flush_full(db_session, pipe)
     tracker = LineageTracker(db_session)
     # 两条 parent_lineage_id 都指向同一 child lineage
-    parent1 = await tracker.track(record=pipe, source="P1")
-    parent2 = await tracker.track(record=pipe, source="P2")
+    parent1 = await tracker.track(record=pipe, source="USER")
+    parent2 = await tracker.track(record=pipe, source="CIA")
     child_rec = _make_pipe(line_no="P-CDUP")
     await _flush_full(db_session, child_rec)
-    c1 = await tracker.track(record=child_rec, source="C1")
-    c2 = await tracker.track(record=child_rec, source="C2")
+    c1 = await tracker.track(record=child_rec, source="AI")
+    c2 = await tracker.track(record=child_rec, source="CALC")
     c1.parent_lineage_id = parent1.lineage_id
     c2.parent_lineage_id = parent2.lineage_id
     await db_session.flush()
@@ -481,10 +481,10 @@ async def test_mark_stale_then_propagate_returns_counts(db_session):
 
     pipe = _make_pipe()
     await _flush_full(db_session, pipe)
-    parent = await LineageTracker(db_session).track(record=pipe, source="P")
+    parent = await LineageTracker(db_session).track(record=pipe, source="USER")
     child = _make_pipe(line_no="P-CP")
     await _flush_full(db_session, child)
-    cl = await LineageTracker(db_session).track(record=child, source="C")
+    cl = await LineageTracker(db_session).track(record=child, source="AI")
     cl.parent_lineage_id = parent.lineage_id
     await db_session.flush()
     _set_signed(child, RecordSignStatus9.CHECKED)
@@ -519,7 +519,7 @@ async def test_scan_handles_state_machine_rejection(db_session):
     pipe.record_hash = "stale_hash"
     await db_session.flush()
     await LineageTracker(db_session).track(
-        record=pipe, source="S", change_diff={"hash": "baseline"}
+        record=pipe, source="CALC", change_diff={"hash": "baseline"}
     )
     n = await CIAEngine(db_session).scan_stale()
     assert n == 0  # 被状态机拒绝

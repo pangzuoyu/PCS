@@ -161,6 +161,15 @@ class AuditLog(Base):
             postgresql_using="gin",
             postgresql_ops={"detail_json": "jsonb_path_ops"},
         ),
+        # ⚠️ **(resource_type, resource_id) 复合索引**（TODO-291 #11a · 迁移 `p10_027`）
+        #    —— 审计查询恒按「资源类型 + 资源 id」过滤（`resource_type == 'deliverable'`
+        #    AND `resource_id == …`）⇒ ⇒ ⇒ 单列索引**用不上** ⇒ ⇒ ⇒ 复合索引。
+        #    ⚠️ 名字必须与迁移侧**逐字相同**（alembic 按名字比对 ⇒ 不同名 ⇒ 报漂移）。
+        Index(
+            "ix_audit_logs_resource_type_resource_id",
+            "resource_type",
+            "resource_id",
+        ),
     )
     audit_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, primary_key=True, default=uuid.uuid4

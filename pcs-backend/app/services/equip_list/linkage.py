@@ -55,7 +55,7 @@ from app.services.equip_list.source_modules import (
 )
 from app.services.equip_list.source_resolver import get_source_sign_statuses
 from app.services.equip_list.sync_service import sync_from_source
-from app.services.system_setting_service import get_setting_value
+from app.services.system_setting_service import get_setting_entry
 
 logger = logging.getLogger(__name__)
 
@@ -143,9 +143,26 @@ async def _auto_sync_enabled(session: AsyncSession) -> bool:
     """读 SPEC P9 §3.2.5 的「CHECKED 触发同步总开关」。
 
     ⚠️ 值是 JSONB ⇒ 可能是 **bool**、**字符串**（"false"/"true"）、数字
-    ⇒ ⇒ ⇒ 这里容错收窄成 bool；**键不存在 ⇒ True**（SPEC 默认「启用」）。
+    ⇒ ⇒ ⇒ 这里容错收窄成 bool。
+
+    ## ⚠️ **「键不存在」与「显式 null」是两件事**（TODO-307 M7 · 裁决 R3）
+
+    | 情形 | 语义 | 结果 |
+    |---|---|---|
+    | 键**不存在** | 没人配过 ⇒ SPEC 默认「启用」 | **True** |
+    | 键**存在**、值为 **null** | 管理员**显式**关掉了 | **False** |
+
+    ⇒ ⇒ ⇒ 此前用 `get_setting_value(default=True)` ⇒ ⇒ ⇒ 两者都返 `True`
+    ⇒ ⇒ ⇒ 管理员在管理页把这个键**显式置空**（= 关）⇒ ⇒ ⇒ 后端**照样自动
+    同步** ⇒ ⇒ ⇒ 管理员以为关了 ⇒ ⇒ ⇒ 数据还在被改。
+    ⇒ ⇒ ⇒ 管理员的**显式动作**优先于默认值（裁决 R3）⇒ ⇒ ⇒ 读法用
+    `get_setting_entry`（**新增** · 不改 `get_setting_value` 的既有语义）。
     """
-    raw = await get_setting_value(session, AUTO_SYNC_SETTING_KEY, default=True)
+    exists, raw = await get_setting_entry(session, AUTO_SYNC_SETTING_KEY)
+    if not exists:
+        return True  # 键不存在 ⇒ SPEC 默认「启用」
+    if raw is None:
+        return False  # 显式 null ⇒ 管理员显式关闭
     if isinstance(raw, bool):
         return raw
     if isinstance(raw, str):

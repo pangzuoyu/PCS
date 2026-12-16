@@ -50,7 +50,7 @@ def _lineage(
     source_ref_id: uuid.UUID,
     record_type: str,
     record_id: uuid.UUID,
-    source: str = "TEST",
+    source: str = "CALC",
 ) -> DataLineage:
     return DataLineage(
         source_ref_type=source_ref_type,

@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 265 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 268 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（35 条）⇒ ⇒ **已关闭**的 265 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（32 条）⇒ ⇒ **已关闭**的 268 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -43,7 +43,6 @@
 | `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
 | `TODO-290` | 🟡 | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** |
 | `TODO-283` | 🟡 | spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` |
-| `TODO-284` | 🟡 | `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） |
 | `TODO-286` | 🟢 | RBAC 审计 / 限流现居 **api 层** ⇒ 将来 worker 侧要用 ⇒ 只能下沉 `services` |
 | `TODO-147` | 🟡 | pgvector 扩展与 `document_chunks.embedding_vector` 的维度（待裁决） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
@@ -56,8 +55,6 @@
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-288` | 🟡 | `spec/` 里 `source_type` 的**词表值域**与代码的 13 值长期不一致 |
-| `TODO-291` | 🟡 | 交付物 issue 面深审的 **7 条 MEDIUM + 2 条 LOW** 遗留 |
-| `TODO-297` | 🟡 | 存量 `report_files` 行的 `file_sha256` **永远补不上** ⇒ ⇒ ⇒ `verify` 对**存量文件**永久 `match=null` |
 | `TODO-299` | 🟡 | 签署矩阵的**目的**与**具体版本**之间仍无约束（一张矩阵可签多种目的） |
 | `TODO-300` | 🟢 | 裁决实施批 B 的**最终评审 4 条 MINOR** 未修（延后登记） |
 | `TODO-316` | 🟢 | 存量 `config_assets` **垃圾行**（`pcs` 1276 条） |
@@ -84,6 +81,20 @@
 > · `TODO-300`（批 B 评审 4 条 MINOR · 延后）
 > ⇒ ⇒ ⇒ 另：**C4 十八项**（`220 219 147 150 206 224 225 226 287 148 026 040 238 240 286` 等）
 > 仍**只裁决未实施** ⇒ 全文 ⇒ `docs/ce-decisions/2026-12-13-c4-decision-sheet.md`。
+
+> ⚠️ **2026-12-16 · 裁决实施批 I（半闭 TODO + 前端 admin 面 + 评审残留）已落地**：
+> ⇒ **闭**：`TODO-291`（7 MEDIUM + 2 LOW 全闭 · T5）· `TODO-284`（② 加 CHECK 约束 · T1 · 裁决 R1）·
+> `TODO-297`（回填脚本落地 · T8）
+> ⇒ **部分闭**：`TODO-307`（M1/M2/M4/M5/M7 闭 · M8/I6 未做）· `TODO-300`（#5/#6/#8 闭 · #7 归 `TODO-096`）·
+> `TODO-316`（判定报告已出 · 1276 候选 · **0 可删** · 删除待人裁）· `TODO-305`（ADR `0055` 候选 · 待裁）·
+> `TODO-283`（① NOTE + ADR 修订记录已落 · `spec/` 原件改名留待 SPEC 修订批）· `TODO-318`（两条未做）
+> ⇒ **不做**（登记理由）：`TODO-286`（YAGNI）· `TODO-312`（交互口径待产品裁）
+> ⇒ ⇒ ⇒ 批末闸门 **5 条车道全 exit 0**（默认 **7888 / 387 skip（= 预算）** · PG **64** · E2E **56** ·
+> `pcs_test` **103** · 视觉 **4**）⇒ + 仓内闸门 9 条 + 契约门 G-08 全 0
+> ⇒ ⇒ ⇒ 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch9.md`
+> ⇒ ⇒ ⇒ ⚠️ **默认车道 skip 预算 386 ⇒ 387**：+1 = 新增的 **PG 专属**用例
+> （`tests/alembic/test_p10_026_data_lineage_source_check.py`）⇒ 默认车道**按设计**跳过
+> ⇒ ⇒ ⇒ **不是**退化（PG 车道 63 ⇒ **64 passed** · fail-closed 禁 skip ⇒ 证据在 PG 车道那侧）。
 
 
 ## 🔴 P0 — 真问题（部署阻塞 / 安全）
@@ -343,6 +354,13 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 **要做什么**：接真正的通知通道（谁收？站内信？邮件？`TODO-225` 是同族的
 「告警的静默与升级路径不存在」⇒ ⇒ ⇒ **建议一起裁**）。
 
+⚠️ **本批只出候选**（2026-12-16 · 裁决实施批 I · 裁决 R5）⇒ ⇒ ⇒
+ADR `docs/adr/0055-notification-channel-options.md`（Status **候选 · 待裁**）⇒ ⇒ ⇒
+候选三通道（**站内信** / 邮件 / 看板或 IM）+ 影响面（收件人定义 · 去重与幂等 ·
+**推送须在 commit 之后** · `NotificationKind` 词表须回 ADR-0049 补记 · 失败降级）
+⇒ ⇒ ⇒ ⚠️ 通道选型 + 收件人定义 = **产品裁决** ⇒ ⇒ ⇒ **不代裁**
+⇒ ⇒ ⇒ 本条**仍开着**（ADR-0025 的告警**仍是日志级**）。
+
 ## TODO-306: `scan_stale` 仍只覆盖 `PipingResult` ⇒ 8 个来源模块**不会**被哈希扫描自动标 STALE 🟡
 
 **证据**：
@@ -379,6 +397,16 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - **I6 余项** · cron 仍 `unique=False`（一轮超时会与下一轮重叠 ⇒ 本批用**全局
   advisory lock** 让两轮串行 ⇒ ⇒ ⇒ 但调度层仍可重叠 ⇒ ⇒ ⇒ 改 `unique=True`
   影响面更大 ⇒ 延后）。
+
+✅ **本批闭了 M1 / M2 / M4 / M5 / M7**（2026-12-16 · 裁决实施批 I · T7）⇒ ⇒ ⇒
+M1 · NOOP 写 `reason="NOOP"`（**不再**复位未复位的失败 streak · 只有 MARKED 写 `PROPAGATED`）·
+M2 · `REVERSAL_PENDING` 归入「设备不在当前态」⇒ 算 NOOP（**不算扫描失败**）·
+M4 · 新增 `tests/services/test_equip_linkage_coverage.py`（14 例 · 多模块同位号 / 空位号 /
+中途 commit / `source_service` 取值 / 分块边界）·
+M5 · `scan_stale_full` 改**返回值** `{"marked": …, "linkage": …}`（调用次数型断言消失）·
+M7 · 新增 `get_setting_entry` ⇒ 区分「键不存在」（默认启用）与「**显式 null**」（关闭）
+⇒ ⇒ ⇒ ⚠️ **M8 / I6 仍未做**（M8 = 契约不变 · 计划内 · I6 = 改 `unique=True` 影响面更大）
+⇒ ⇒ ⇒ 本条**部分闭** ⇒ ⇒ ⇒ 仍开着。
 
 ## TODO-308: 设备一览表的**交付物签署发布**未做（需产品定签署矩阵与审批角色） 🟡
 
@@ -442,6 +470,9 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 **本条（设备一览表的发布动作在前端无入口）仍然没做** ⇒ ⇒ ⇒ **仍开着** ⇒
 交互口径（409 的 `detail` 怎么渲染 · 窗口声明的秒数 / 理由怎么收）
 **仍待产品裁** ⇒ ⇒ ⇒ 不由实现代裁。
+
+⚠️ **本批仍不做**（2026-12-16 · 裁决实施批 I）⇒ ⇒ ⇒ 理由同上（交互口径**待产品裁**
+⇒ ⇒ ⇒ **不代裁**）⇒ ⇒ ⇒ 本条**仍开着**。
 
 ## TODO-313: 发布期闸的判据读仍**全量加载**本项目设备行 ⇒ 可下推 SQL 聚合 🟢
 
@@ -839,78 +870,11 @@ OpenAPI 裸字段 **71 = 基线** / TODO 台账自洽）
 ⇒ ⇒ ⇒ 迁移 `p10_025`（`COMMENT ON COLUMN` · dollar-quoted · 天然幂等）
 ⇒ ⇒ ⇒ 两库 `alembic check` 各 **exit 0**（**独立进程**）⇒ ⇒ ⇒ **直查库**确认注释真值
 ⇒ ⇒ ⇒ ⚠️ **`alembic check` 不比列注释**（comments 插件关着）⇒ ⇒ ⇒ 只能**直查库**验。
-⚠️ **① 仍开着**（spec / ADR-0012 / 两份数据字典的**纯文档改名** ⇒ 并进下一次 SPEC 修订批）。
-
-## TODO-284: `data_lineage.source` 的**列注释词表失真**（且该列无 Enum 无 CHECK） 🟡
-
-**证据**（2026-12-11 · 批 A1 实测 · 裁决 10 条时顺带查出来的漂移）：
-
-`pcs-backend/app/models/system.py:50-53` 的 `DataLineage.source` 列：
-
-```python
-source: Mapped[str] = mapped_column(
-    String(30),
-    comment="USER/AI/UPLINK/IMPORT/REPLAY",
-)
-```
-
-⚠️ **注释里列的 5 个值，与实际写入的值对不上**：
-
-| 值 | 注释里有？ | 实际谁在写？ |
-|---|---|---|
-| `USER` | ✅ | `app/services/lineage.py:268`（`src_list or ["USER"]` · **装饰器默认**）⇒ ⚠️ 但 `@lineage` 装饰器在 `app/` **零使用** ⇒ ⇒ ⇒ **实际不可达** |
-| `AI` | ✅ | `app/services/lineage.py:271`（`lineage_ctx(sources=(...))` 传入）⇒ ⚠️ `lineage_ctx` 在 `app/` **零外部调用** ⇒ ⇒ ⇒ **实际不可达** |
-| `CALC` | ❌ | `app/services/calc_lineage.py:275`（**计算血缘的主路径**） |
-| `CIA` | ❌ | `app/services/cia_engine.py:190`（CIA 引擎） |
-| `UPLINK` | ✅ | **零写入方**（全仓无） |
-| `IMPORT` | ✅ | **零写入方**（全仓无） |
-| `REPLAY` | ✅ | **零写入方**（全仓无） |
-
-⇒ ⇒ ⇒ **注释里 5 个值有 3 个没人写**（`UPLINK` / `IMPORT` / `REPLAY`）
-⇒ ⇒ ⇒ **实际在写的 `CALC` / `CIA` 两个值不在注释里**
-⇒ ⇒ ⇒ ⚠️ **2026-12-12（批 A2）复核 —— 再追一层「可达性」**：注释里的 `USER` / `AI`
-虽然**有写入方** ⇒ ⇒ ⇒ 但那两个写入方**都在装饰器路径上** ⇒ ⇒ ⇒ 而 `@lineage` 装饰器
-与 `lineage_ctx` 在 `app/` **都是零使用** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **真正在写库的只有 `CALC` / `CIA`**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **偏离比原判更彻底**：不是「3 个没人写」
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 而是「**5 个值只有 2 个真在写** · 且那 2 个恰好都不在注释里」
-⇒ ⇒ ⇒ 而 `CALC` 恰恰是**最常见**的那条路径（每次计算落库都写它）
-⇒ ⇒ ⇒ ⇒ 看注释的人会以为「计算产生的血缘没有 source」。
-
-⚠️ **该列既无 `Enum` 也无 `CHECK`**（`String(30)` 裸串）
-⇒ ⇒ ⇒ ⇒ 任何拼错的 `source` 都会**静默入库** ⇒ ⇒ ⇒ 出错时**查不出来**
-⇒ ⇒ ⇒ 与 TODO-046「其它表的裸串词表尚未系统排查」是**同一个病**。
-
-⚠️ **为什么本批不直接改**：`comment=` 属于 **SQL 列注释**
-⇒ ⇒ ⇒ 改它 = **改 schema** ⇒ ⇒ ⇒ 要写 alembic 迁移
-⇒ ⇒ ⇒ ⇒ 与 `TODO-283` 的第 ② 半是**同一类代价** ⇒ ⇒ ⇒ **留迁移批**最省事。
-
-**待办**（① ② 两半）：
-
-① **词表对齐** —— 注释改成**实际在写的值**
-⇒ ⇒ ⇒ ⇒ ⚠️ **2026-12-12 复核后**：真正在写的是 **`CALC` / `CIA`**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （`USER` / `AI` 是**装饰器路径**的默认值 · 当前不可达）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **要么**按现状（`CALC` / `CIA`）改注释，
-**要么**先裁词表再改
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ 「未来会不会加 `UPLINK` / `IMPORT` / `REPLAY`」
-仍没人裁 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **这个裁决要人做**（本批不裁）;
-② **加约束**（`Enum` 或 `CHECK`）⇒ ⇒ ⇒ ⇒ 与 ① 同批（同一次迁移里做）。
-
-**归属**：留迁移批（与 `TODO-283` ② / `TODO-206` 同批最省事）。
-
-**本批登记（2026-12-12 · 批 A2）**：**留迁移批**（与 `TODO-283` ② 同批最省事）
-⇒ ⇒ ⇒ ⇒ ⚠️ **不在本批改 ORM**（改 `comment=` 会被 alembic 的 `compare/comments.py`
-判成漂移 ⇒ ⇒ ⇒ 要迁移 + **两库各跑一次 `alembic check`（独立进程）** + 直查库确认 revision）
-⇒ ⇒ ⇒ ⇒ ⇒ **词表裁不裁**（按现状 `CALC` / `CIA` vs 含历史值 `USER` / `AI`）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **待人裁** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本批只登记**。
-
-✅ **① 已闭**（2026-12-16 · 裁决实施批 H · commit `9d894e44`）
-⇒ ⇒ ⇒ ORM `comment=` 改成**实际在写的值**：`CALC`（计算血缘）/ `CIA`（CIA 引擎）
-⇒ ⇒ ⇒ 另带 `USER` / `AI`（**装饰器路径默认值** · 当前**无写入方**）⇒ ⇒ ⇒
-**删掉三个零写入值**（`UPLINK` / `IMPORT` / `REPLAY`）⇒ ⇒ ⇒ 迁移 `p10_025`
-⇒ ⇒ ⇒ 两库 `alembic check` 各 **exit 0**（**独立进程**）⇒ ⇒ ⇒ **直查库**确认注释真值。
-⚠️ **② 仍开着**（加 `Enum` / `CHECK` 约束）⇒ ⇒ ⇒ **词表要人裁**
-（「未来会不会加 `UPLINK` / `IMPORT` / `REPLAY`」仍无人裁）⇒ ⇒ ⇒ **不由实现代裁**
-⇒ ⇒ ⇒ 本批**刻意不加约束**（加了就把词表**焊死** ⇒ ⇒ ⇒ 违背「待人裁」）。
+⚠️ **① 半闭**（2026-12-16 · 裁决实施批 I · T2）⇒ ⇒ ⇒ NOTE `docs/PCS-NOTE-SPEC-record-approval-rename-2026-12-16.md`
+（旧名 → 新名**映射表** + 受影响文件与行号清单 + 生效口径「**代码键 `record_approval` 为准**」）+
+ADR-0012 **追加**「修订记录」段（ADR-0002 口径 ⇒ ⇒ ⇒ 不改正文）⇒ ⇒ ⇒
+⚠️ **禁改 `spec/` 原件** ⇒ ⇒ ⇒ `spec/` 里的旧名**仍在** ⇒ ⇒ ⇒ **① 仍开着**
+（并进下一次 SPEC 修订批）。
 
 ## TODO-286: RBAC 审计 / 限流现居 **api 层** ⇒ 将来 worker 侧要用 ⇒ 只能下沉 `services` 🟢
 
@@ -932,6 +896,11 @@ source: Mapped[str] = mapped_column(
 
 **风险**：⭕ **低** —— 现状**自洽**（api 层自用 ⇒ 不违反任何层规则）；
 只有「worker 侧也要写」这个**假设需求**落地时才会有动作。
+
+⚠️ **本批不做**（2026-12-16 · 裁决实施批 I）⇒ ⇒ ⇒ 理由：**YAGNI** ⇒ ⇒ ⇒
+现在只有 `api` 层消费者 ⇒ ⇒ ⇒ 下沉 = 搬到**还没有消费者**的层 ⇒ ⇒ ⇒
+等真有 worker 侧 RBAC 审计需求时再做（`api → services` 合法 ⇒ 零层图改动）
+⇒ ⇒ ⇒ 本条**仍开着**。
 
 ## TODO-147: pgvector 扩展与 `document_chunks.embedding_vector` 的维度（待裁决） 🟡
 
@@ -1405,67 +1374,6 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ---
 
-## TODO-291: 交付物 issue 面深审的 **7 条 MEDIUM + 2 条 LOW** 遗留 🟡
-
-**来源**：`docs/ce-code-review/2026-12-13-todo100-deep-review/report.md`
-（清理计划 §100 的深审）⇒ ⇒ ⇒ `TODO-100` / `TODO-282` 闭合时**同批修掉**
-HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW 落在本条**。
-
-**MEDIUM（7 条）**
-
-| # | 位置 | 事实 | 修法方向 |
-|---|---|---|---|
-| 6 | `app/api/v1/record_edits.py:45-49` | 端点**没声明** `responses=WORKFLOW_ERRORS` ⇒ 契约里只声明 200/422（422 = FastAPI 默认 `HTTPValidationError`）⇒ 而它实际会返 401/403/404 ⇒ 消费者按错误形状解析 ⇒ 拿不到 `code` | 加 `responses=WORKFLOW_ERRORS`（`app/api/v1/_errors.py`）· 与 `deliverables.py` 逐字同口径 |
-| 7 | `app/api/v1/deliverables.py:131-134` | `deliverable_type` 是**自由字符串** ⇒ 拼错（如 `CALC_BOOK`）⇒ **200 + 空 items** ⇒ 前端渲染成「该项目没有交付物」 | 按 `TODO-095` 的同一口径改成枚举参数（词表 = `DeliverableType`）⇒ 非法值 422 |
-| 8 | `app/models/deliverable.py:53-57` / `app/schemas/deliverable.py:33` / 代码 | `deliverable_type` 词表**三处不一致**（模型注释 `CALC_BOOK` · schema 描述 `CALCULATION_BOOK`/`DRAWING` · 代码 `CALCULATION_BOOK`/`CHANGE_NOTICE`）⇒ 前端照描述写 union ⇒ 与后端永远对不上 | 定一份**权威词表**（枚举/常量）⇒ 模型注释 · schema 描述 · 代码三处引用它 · ✅ **已修**（2026-12-14 · 裁决实施批 A · Task 1 · commit `eba7536e`）⇒ 权威词表 = `app/core/enums.py::DeliverableType`（12 值 · **代码为准** · 不含 `DRAWING`）· 模型注释与 schema 描述**改为引用/派生** · 迁移 `p10_021`（只改 DB 列注释）· 守卫 `tests/test_deliverable_type_vocabulary.py`（7 例）· SPEC 修订已登记（`docs/PCS-NOTE-SPEC-deliverable-type-vocab-2026-12-14.md`）· **行为零变化**（仍 `str` · 不加入参校验 ⇒ #7 另议） |
-| 9 | `app/services/deliverable/issue.py::_assert_matrix_scope` | 签署矩阵的 `version_purpose` / `doc_type` **从不参与判定**（只被回显）⇒ 「矩阵按版本目的选步骤」是**死词表** | ① 在闸里比对（不匹配 ⇒ 409）**或** ② 明确记录「矩阵按 (project, module) 绑定 ⇒ 目的不分链」并把两列降级为「描述」 · ✅ **已修**（2026-12-15 · 裁决实施批 B · Task 1 + 评审修复轮）⇒ **① `doc_type` 参与判定**（`issue` 闸比对 `matrix.doc_type` vs `deliverable.deliverable_type` ⇒ 不匹配 ⇒ **409 `DELIVERABLE_MATRIX_TYPE_MISMATCH`** · 位置在**幂等探针之后、状态闸之后、版本目的闸之后** ⇒ 既有码永远先赢）⇒ **② `version_purpose` 降级为「描述」**（矩阵词表 `DESIGN`/`PUBLISHED`/`DRAFT` **≠** 交付物的 13 值版本目的词表 ⇒ 拿后者卡前者 = 拦下真实数据 ⇒ 该列**不判定** ⇒ 码 `DELIVERABLE_MATRIX_PURPOSE_INVALID` **已删**）⇒ **③ 写入侧闸**（`doc_type` 是自由文本 ⇒ 改它会让已绑定的交付物**永久签不出去** ⇒ `SignatureMatrixService.update_matrix` 写入时拒 ⇒ **409 `SIGNATURE_MATRIX_DOC_TYPE_IN_USE`**）⇒ 守卫 `tests/api/v1/test_deliverable_matrix_scope_gate.py`（10 例 · 用 `strict_client` ⇒ 真跑项目守卫）⇒ ⚠️ **残留**：矩阵的目的与**具体版本**之间仍无约束（一张矩阵可签多种目的）⇒ 见 `TODO-299` |
-| 10 | `app/api/v1/_exception_handlers.py:75-99` / `app/api/v1/config.py:111-121` | 403/422 的信封码（`HTTP_403` / `VALIDATION_ERROR`）**不在** meta 错误码词表（253 条）里 ⇒ 前端按 `/meta/error-codes` 分流时**无分支可走** | `require_roles` 抛 `PcsError(code=域码)` + 把两个码补进 meta 词表  · ✅ **已修**（2026-12-14 · 裁决实施批 A · Task 2 · commit `9ac43b07`）⇒ 域码 = `ROLE_FORBIDDEN`（403）· `VALIDATION_ERROR`（422）⇒ `require_roles` 改抛 `PcsError(code=域码)` ⇒ 两个码补进 meta 词表（**兼容**：旧码过渡期同时保留）⇒ 词表扫描器扩到**三种源码形状**（`raise PcsError(code=…)` · `raise HTTPException(status_code=…)` ⇒ 推 `HTTP_<N>` · `JSONResponse(content=ErrorResponse(code=…))`）⇒ **没有**枚举成员、**没有**兜底白名单 ⇒ 守卫 `tests/services/test_meta_error_code_vocabulary.py` · ⚠️ **2026-12-14 评审后补两条**（I-3 / I-4）：① 状态码的**属性形态**（`status.HTTP_429_TOO_MANY_REQUESTS`）也能扫到（用 `fastapi.status` 真值表解析）；② **显式登记的域码**（`_DECLARED_DOMAIN_CODES` ⇒ 批量层的 `SOURCE_RECORD_NOT_FOUND` 不在 `raise` 里 ⇒ 靠登记进表） |
-| 11 | `app/api/v1/record_edits.py:74-83` / `app/services/deliverable/query.py::list_actions` | 两个审计查询**吃不到索引**（`audit_logs` 没有 `(resource_type, resource_id)` 索引；`list_actions` 还用 `func.lower(resource_type)`）⇒ 每次**全表扫**单调增长的审计表 | 加复合索引（迁移 + ORM 同步 ⇒ ⚠️ **两库各跑一次 `alembic check`** · CLAUDE.md 漂移盲区）· `list_actions` 去掉 `lower()` 或改成大小写不敏感的存值 |
-| 12 | `app/api/v1/deliverables.py:95-118` 及其 4 个调用点 | `_authorize` 已经把行取出来并返回，调用点却**再取一次** ⇒ 纯冗余（`db.get` 命中 identity map ⇒ 不多发 SQL）⇒ 但读代码的人会以为「鉴权用的行」与「改的行」不是同一行 | 用 `_authorize` 的返回值，别再 `get_or_404` |
-
-**LOW（2 条）**
-
-| # | 位置 | 事实 |
-|---|---|---|
-| 13 | `app/api/v1/record_edits.py:42::_READ_ROLES` | **不含 CHECKER** ⇒ 9 态机里的「校核人」打不开编辑历史 ⇒ 403 ⇒ 与 `deliverables.py` 当初补 CHECKER 的裁决不一致 ⇒ 补上（编辑历史仍受项目守卫约束） |
-| 14 | `app/api/v1/deliverables.py:295, 342, 395` | 三处写端点在 `_authorize` 之后**重复取行** ⇒ 与 #12 同源 ⇒ 一并复用返回值 |
-
-**归属**：独立批次（#6 / #7 / #13 是**契约与角色的纯机械改动** ⇒ 可先做；
-#8 / #9 / #10 含**口径裁决** ⇒ 要先问「哪边对」；#11 牵**迁移** ⇒ 走 PG 车道 + 两库 `alembic check`）。
-
----
-
-## TODO-297: 存量 `report_files` 行的 `file_sha256` **永远补不上** ⇒ ⇒ ⇒ `verify` 对**存量文件**永久 `match=null` 🟡
-
-**来源**：裁决实施批 A 的**最终评审**（2026-12-14 · IMPORTANT · I-5）⇒ ⇒ ⇒
-裁决 §1 写「存量行回填：**可由重新渲染触发**（去重命中时不重渲 ⇒ 存量行可能
-永远补不上 ⇒ **显式登记为已知缺口**）」⇒ ⇒ ⇒ **但 `TODO-295` 关闭时没有登记**
-⇒ ⇒ ⇒ 本条即那笔**显式登记**。
-
-**事实**（`pcs-backend/app/services/report/report_service.py::store_rendered`）：
-
-- 去重**早退**在**渲染之前**（按 `content_hash` 命中即 `return existing`）
-  ⇒ ⇒ ⇒ 同内容**永远不会重新渲染** ⇒ ⇒ ⇒ 存量行（`file_sha256 IS NULL`）
-  **没有任何自动回填路径**；
-- `_upsert_report_file` 的 `existing` 分支与 `IntegrityError` 竞态分支
-  也**不写**该列。
-
-**后果**：这些行的 `GET /report/{id}/verify` **永久**返回 `match=null`
-（语义**正确**：不是「不一致」，是「**无法校验**」）⇒ ⇒ ⇒ 但
-「现场校验恢复可用」对**存量文件不成立** ⇒ ⇒ ⇒ 现场人员拿到 `null` 时
-仍**只能靠人工比对**。
-
-**修法方向**：**一次性回填脚本** —— 按 `file_path` 读盘算 sha256 回填
-`file_sha256`（文件已不在 ⇒ 留 `NULL`）⇒ ⇒ ⇒ **不得重写文件**
-⇒ ⇒ ⇒ 另可考虑在去重早退分支**只读**磁盘算 sha256 补列（**不重渲**）。
-
-**归属**：独立小批（后端 · 一次性脚本）。
-
-**证据**：`pcs-backend/app/services/report/report_service.py:524-540`（去重早退）·
-`pcs-backend/app/api/v1/report.py::_file_intact`（`file_sha256 is None` ⇒ 返回 `None`）。
-
----
-
 ## TODO-299: 签署矩阵的**目的**与**具体版本**之间仍无约束（一张矩阵可签多种目的）🟡
 
 **来源**：裁决实施批 B · `TODO-291` #9 的**实施残留**（批 B 台账 `Task 1: Ruling`）。
@@ -1511,6 +1419,16 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 **归属**：独立小批（前端 + 契约 + 词表）⇒ ⇒ ⇒ 可与**下一批**前端小批合并。
 
+✅ **本批闭了 #5 / #6 / #8**（2026-12-16 · 裁决实施批 I · T6）⇒ ⇒ ⇒
+#5 词表的 `http` / `ui_behavior` 改**确定性选取**（众数优先 · 同频取最小 ⇒ **与扫描顺序无关**
+· `ui_behavior` 由选中的 status 派生）·
+#6 `DELIVERABLE_MATRIX_NOT_FOUND` 分支**保留**（防御性 · 矩阵列 NOT NULL + FK ⇒ 实际不可达）+
+补**一条用例**断言它（monkeypatch `db.get` 返 None ⇒ 断言 `PcsError.code`）·
+#8 导入结果 Alert 不再**恒** `success`（三项全 0 失败 ⇒ `error` · 有成功但有不可靠 / 跳过 ⇒ `warning`
+· 全成功 ⇒ `success`）+ 跳过 Tag 去掉 `gold`（antd v5 **无 `grey` 预设** ⇒ 用**无色默认**）
+⇒ ⇒ ⇒ ⚠️ **#7 仍未做**（404 体 `oneOf` 与守卫的批次结果体形状不一致 ⇒ ⇒ ⇒
+归 `TODO-096` 通用 `ErrorResponse` schema）⇒ ⇒ ⇒ 本条**部分闭** ⇒ ⇒ ⇒ 仍开着。
+
 **证据**：裁决实施批 B 的 SDD 台账 `.superpowers/sdd/2026-12-14-ruling-implementation-batch2/progress.md`
 （gitignore ⇒ 本条是**仓内**唯一留痕处）。
 
@@ -1533,6 +1451,14 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 **归属**：独立数据清理批（需先出「哪些行可删」的判定报告）。
 
+✅ **判定报告已出**（2026-12-16 · 裁决实施批 I · T8 · 裁决 R6）⇒ ⇒ ⇒
+脚本 `pcs-backend/scripts/report_config_asset_garbage.py`（**只报告不删** ·
+候选判据 = `name like 'asset-%'` AND `created_by IS NULL` AND `category='CATEGORY_1'`
+AND `status='DRAFT'` · 逐行统计 **8 张子表**的引用数）
+⇒ ⇒ ⇒ dev 库实测：**候选 1276 行** ⇒ ⇒ ⇒ **可删（零引用）0 行**
+⇒ ⇒ ⇒ 全部被 `template_files` 引用（各有 1 条）⇒ ⇒ ⇒
+⚠️ **删除动作待人裁**（删业务数据不可逆 ⇒ 不由脚本代劳）⇒ ⇒ ⇒ 本条**部分闭** ⇒ ⇒ ⇒ 仍开着。
+
 ## TODO-318: 裁决实施批 E 评审的 **2 条 LOW 残留** 🟢
 
 **证据**（2026-12-15 · 批 E 终审）：批 E 的评审产出 **4 条 HIGH**（已在本批修完：
@@ -1554,6 +1480,11 @@ H1 状态机本地闸 · H2 BEDD 摊平 · H3 seed 建资产 · H4 迁移派生�
 
 ⇒ 归属：技术债（低优先）· L1 与 `TODO-286` 合并做。
 
+⚠️ **本批不做**（2026-12-16 · 裁决实施批 I）⇒ ⇒ ⇒ 理由：**L1**（`actor: Any`）要下沉
+`_Actor` ⇒ ⇒ ⇒ = `TODO-286`（RBAC 下沉 services）⇒ ⇒ ⇒ 等那条一起做；
+**L2**（`Annotated` 风格统一）纯风格 ⇒ ⇒ ⇒ 零行为影响 ⇒ ⇒ ⇒ 等下次动这个文件时顺手统一
+⇒ ⇒ ⇒ 本条**仍开着**（两条都未动）。
+
 ---
 
 # 2026-12-16 · 裁决实施批 F（前端治理批）新登记（1 条）
@@ -1562,12 +1493,11 @@ H1 状态机本地闸 · H2 BEDD 摊平 · H3 seed 建资产 · H4 迁移派生�
 > 的**代码评审**（2026-12-16 · `ce-code-review`）⇒ ⇒ ⇒ 评审产出 **1 条 HIGH + 4 条 MEDIUM
 > + 3 条 LOW** ⇒ ⇒ ⇒ **HIGH 与 MEDIUM 已在本批修完** ⇒ ⇒ ⇒ **剩这 1 条 MEDIUM 延后**。
 
-
 ---
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（265 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（268 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1839,3 +1769,6 @@ H1 状态机本地闸 · H2 BEDD 摊平 · H3 seed 建资产 · H4 迁移派生�
 | `TODO-259` | `.wolf/cerebrum.md` **体积 ≈51k token**（目标 ≤24k）⇒ ⇒ ⇒ 欠清退 ≈27k token ✅ 已闭（2026-12-14 · 清理计划 §259 · **本批最后一步 · 单独提交**）⇒ ⇒ ⇒ ① **清退方式 = 位置迁移，不改正文**（依据本文件**自己**的清退规则 ①「同一主题里最旧的一条要么被取代、要么移进归档」）⇒ ⇒ ⇒ **同一主题内最旧的 115 条逐字移入 `.wolf/cerebrum.archive.md`**（新增 `## 归档 · 2026-12-14` 段）⇒ ⇒ ⇒ 热路径留 **61 条**（A 8 · B 12 · C 16 · D 8 · E 7 · F 7 · 主题0 3）⇒ ⇒ ⇒ ② **体积**：**127 298 字符 / ≈51 178 token** ⇒ ⇒ ⇒ **55 616 字符 / ≈21 864 token**（CJK/1.45 + 其余/3.6）⇒ ⇒ ⇒ **≤24 000 达标** ⇒ ⇒ ⇒ ③ **0 条内容丢失**（176 条标题**逐条核对** ⇒ 全部命中主文件或归档）⇒ ⇒ ⇒ ④ **索引表改成「留 N（归档 M）」** + 每主题加「归档的**仍在生效** ⇒ 命中关键词却搜不到 ⇒ 去归档文件 grep」的提示 ⇒ ⇒ ⇒ ⑤ ⚠️ **归档 ≠ 作废** —— 已移走的条目**可能仍在生效**（如 `populate_existing` C-1 铁律仍在主文件 `:420`）⇒ ⇒ ⇒ ⑥ **清退规则 ④**（新增）：**别用行号引用本文件**（清退会移位）⇒ ⇒ ⇒ 闭条目里残留的行号引用（如 `TODO-119` 的 `:478` / `:1016`）**已失效** ⇒ ⇒ ⇒ 一律按「已移位」处理 ⇒ ⇒ ⇒ ⑦ 归档文件 **57 493 → 108 010 字符**（**只增不减** ⇒ 旧条目仍可 grep） | 2026-12-14 |
 | `TODO-192` | ce-code-review（P10-F 整批）的修复项 —— 10/11 已修 ⇒ 只剩 #9 ✅ 已闭（2026-12-12 · 清理计划 §1.2 · commit `7a091079`）⇒ ⇒ ⇒ ① **#9「无权」三层三种错误码**已归一：API 守卫**默认分支**改抛 `PcsError(code="PROJECT_NOT_FOUND", message="Project not found: {project_id}")`（文案**逐字不动** ⇒ 只换码）· **服务层** `require_project_access_or_404` 同码 + **英文** message（中文文案 ⇒ 文本层可区分 ⇒ 枚举向量仍在）· **端点自抛族** 5 处（`cost_est` ×3 · `report` ×1 · `workflow_progress` ×1）逐个归一 ⇒ ⇒ ⇒ ② 顺带修 `not_found_message` 传 **dict** ⇒ 信封 `message` 变 Python repr ⇒ 守卫入口收窄为 `str` ⇒ **当场 `TypeError`** ⇒ ⇒ ⇒ ③ 守卫 7 例（`test_guard_code_unification.py`）+ `test_404_message_alignment.py` 的 **AST 棘轮**（禁 dict 形态）+ 守卫矩阵正向断言（默认分支码 == `PROJECT_NOT_FOUND`）⇒ ⇒ ⇒ ④ ⚠️ **实测清点 150 处调用点**（default 112 / message-only 29 / both 9）⇒ 与计划写的「200 / 38 / 9 / 162」不符 ⇒ 以实测为准 ⇒ ⇒ ⇒ ⑤ ⚠️ **范围外**（明确登记 ⇒ 不许丢）：**批量端点族 207**（`PROJECT_ACCESS_DENIED`）**未归一** ⇒ ⇒ ⇒ 登记为 **`TODO-294`** | 2026-12-12 |
 | `TODO-235` | 真后端 Playwright 车道没有「起库→迁移→灌种子→起后端→跑车道」的单入口 ✅ 已闭（2026-12-13 · 清理计划 §235 · commit `ef3d3285`）⇒ ⇒ ⇒ ① 新增 `pcs-backend/scripts/run_real_backend_e2e.sh`：**五步串成一条** —— ① `compose_test_stack`（起库 + 迁移 + 灌**两套**种子 + 直查库）② `serve_e2e_backend`（后台起 + 等 `/api/v1/health` 就绪）③ `npm run e2e:real` ④ 收尾**只 kill 自己起的那个 PID**（车道锁随之释放）⇒ ⇒ ⇒ ② 守卫 7 例（五步齐 / 顺序固定 / **就绪判据在跑车道之前** / 收尾**不误杀别人的车道** / **不与** `pytest_e2e.sh` **自锁**）⇒ ⇒ ⇒ ③ ⚠️ 沿用本条目正文自己写的结论：「**必须分两段**」不变（后端占车道锁 ⇒ E2E 车道要同一把锁 ⇒ 放一起必自锁）⇒ ⇒ ⇒ 那条锁由**收尾只杀自己的 PID** 解开 | 2026-12-13 |
+| `TODO-284` | `data_lineage.source` 的**列注释词表失真** + 该列无 Enum 无 CHECK ✅ 已闭（2026-12-16 · 裁决实施批 I）⇒ ⇒ ⇒ ① 列注释改**实际在写的值**（批 H · commit `9d894e44`）② 加 **CHECK 约束**（本批 T1 · 裁决 R1 = `CALC`/`CIA`/`USER`/`AI` · 迁移 `p10_026` · ORM `CheckConstraint` **同名** ⇒ `alembic check` 才认）⇒ ⇒ ⇒ 两库 `alembic check` 各 exit 0（**独立进程**）+ **直查库**确认约束名与定义 + 守门 `pg` 用例 ⇒ ⇒ ⇒ ⚠️ 词表**已焊死** ⇒ 将来加值先 DROP 再 ADD | 2026-12-16 |
+| `TODO-291` | 交付物 issue 面深审的 **7 条 MEDIUM + 2 条 LOW** 遗留 ✅ 已闭（2026-12-16 · 裁决实施批 I · T5 + 前批 A/B）⇒ ⇒ ⇒ #6 `record_edits` 加 `responses=WORKFLOW_ERRORS` · #7 `deliverable_type` 改枚举 ⇒ 非法值 422（⚠️ 枚举校验在**幂等探针之前** ⇒ 合法值的重复请求**仍**返 `DELIVERABLE_ALREADY_ISSUED` · 有测试钉住）· #8 权威词表 · #9 矩阵闸比 `doc_type` · #10 域码进 meta 词表 · #11a 索引 `p10_027`（两库 `alembic check` exit 0 · 直查库确认）· #11b 去掉 `func.lower()` 改**精确匹配**（写入方恰 3 处 · 值逐字全小写 ⇒ 不丢行）· #12/#14 复用 `_authorize` 返回值 · #13 `_READ_ROLES` 加 **CHECKER** | 2026-12-16 |
+| `TODO-297` | 存量 `report_files` 行的 `file_sha256` **永远补不上** ⇒ `verify` 对**存量文件**永久 `match=null` ✅ 已闭（2026-12-16 · 裁决实施批 I · T8）⇒ ⇒ ⇒ 一次性回填脚本 `pcs-backend/scripts/backfill_report_file_sha256.py`（**默认 dry-run** · `--apply` 才写库 · **绝不重写文件** · 文件不在 ⇒ 留 `NULL` · 路径逃逸 ⇒ 当 missing · 幂等）⇒ ⇒ ⇒ 守门 `tests/scripts/test_backfill_report_file_sha256.py`（7 例）⇒ ⇒ ⇒ ⚠️ dev 库 `report_files` **0 行** ⇒ 本批无行可补 ⇒ ⇒ ⇒ ⚠️ 备选路径（去重早退只读磁盘补列）**未做** ⇒ 记为可选后续 | 2026-12-16 |

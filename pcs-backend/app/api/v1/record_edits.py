@@ -29,6 +29,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import WORKFLOW_ERRORS
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.api.v1.records_actions import load_record
 from app.core.enums import AuditAction
@@ -39,13 +40,25 @@ from app.schemas.record_edits import RecordEditItem, RecordEditsResponse
 router = APIRouter(tags=["records"])
 
 #: 与批注同口径：能读记录的人就能看它的编辑历史。
-_READ_ROLES = ("DESIGNER", "PROCESS_CONTROLLER", "REVIEWER", "APPROVER", "SYSTEM_ADMIN")
+#:
+#: ⚠️ **CHECKER 补进读角色**（TODO-291 #13）—— 与 `deliverables.py::_READ_ROLES`
+#:    当初的裁决**一致**（校核人是 9 态机里唯一的「校核人」角色，
+#:    校核又是签署矩阵的常见一步 ⇒ 「能签却不能看编辑历史」是同一个洞）。
+_READ_ROLES = (
+    "DESIGNER",
+    "PROCESS_CONTROLLER",
+    "REVIEWER",
+    "APPROVER",
+    "CHECKER",
+    "SYSTEM_ADMIN",
+)
 
 
 @router.get(
     "/records/{module}/{record_id}/edits",
     response_model=RecordEditsResponse,
     summary="列记录的编辑审计（按项目守卫）",
+    responses=WORKFLOW_ERRORS,
 )
 async def list_record_edits(
     module: str,

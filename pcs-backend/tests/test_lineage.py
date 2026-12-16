@@ -158,9 +158,9 @@ async def test_upstream_traverses_parent_chain(db_session):
     rec = _make_pipe(line_no="P-4")
     await _flush(db_session, rec)
     tracker = LineageTracker(db_session)
-    n1 = await tracker.track(record=rec, source="A")
-    n2 = await tracker.track(record=rec, source="B")
-    n3 = await tracker.track(record=rec, source="C")
+    n1 = await tracker.track(record=rec, source="CALC")
+    n2 = await tracker.track(record=rec, source="USER")
+    n3 = await tracker.track(record=rec, source="AI")
     n3.parent_lineage_id = n2.lineage_id
     n2.parent_lineage_id = n1.lineage_id
     await db_session.flush()
@@ -209,9 +209,9 @@ async def test_upstream_respects_max_depth(db_session):
     rec = _make_pipe(line_no="P-12")
     await _flush(db_session, rec)
     tracker = LineageTracker(db_session)
-    n1 = await tracker.track(record=rec, source="A")
-    n2 = await tracker.track(record=rec, source="B")
-    n3 = await tracker.track(record=rec, source="C")
+    n1 = await tracker.track(record=rec, source="CALC")
+    n2 = await tracker.track(record=rec, source="USER")
+    n3 = await tracker.track(record=rec, source="AI")
     n3.parent_lineage_id = n2.lineage_id
     n2.parent_lineage_id = n1.lineage_id
     await db_session.flush()
@@ -315,14 +315,14 @@ async def test_ctx_appends_sources(db_session):
         record.line_no = "P-8-ctx"
         return record
 
-    with lineage_ctx(sources=("AI", "IMPORT")):
+    with lineage_ctx(sources=("AI", "CALC")):
         await do(db_session, rec, uuid.uuid4())
     tracker = LineageTracker(db_session)
     latest = await tracker.latest(
         record_type="PipingResult", record_id=pid
     )
     assert latest is not None
-    assert latest.source in {"USER", "AI", "IMPORT"}
+    assert latest.source in {"USER", "AI", "CALC"}
 
 
 async def test_ctx_sets_parent_lineage_id(db_session):
@@ -336,7 +336,7 @@ async def test_ctx_sets_parent_lineage_id(db_session):
         record.line_no = "P-9-parent"
         return record
 
-    parent = await LineageTracker(db_session).track(record=rec, source="SEED")
+    parent = await LineageTracker(db_session).track(record=rec, source="CALC")
     with lineage_ctx(parent_lineage_id=parent.lineage_id):
         await do(db_session, rec, uuid.uuid4())
     child = await LineageTracker(db_session).latest(
@@ -376,7 +376,7 @@ async def test_ctx_exit_resets_state(db_session):
     """ctx 退出后状态被重置。"""
     from app.services.lineage import _active_ctx, lineage_ctx
 
-    with lineage_ctx(sources=("X",)):
+    with lineage_ctx(sources=("AI",)):
         assert _active_ctx.get() is not None
     assert _active_ctx.get() is None
 
@@ -385,15 +385,15 @@ async def test_ctx_nested_replaces_then_restores(db_session):
     """嵌套 ctx 时内层 REPLACE（set 语义），外层退出后状态恢复。"""
     from app.services.lineage import _active_ctx, lineage_ctx
 
-    with lineage_ctx(sources=("A",)):
-        with lineage_ctx(sources=("B",)):
+    with lineage_ctx(sources=("CALC",)):
+        with lineage_ctx(sources=("USER",)):
             inner = _active_ctx.get()
             assert inner is not None
-            assert set(inner["sources"]) == {"B"}
+            assert set(inner["sources"]) == {"USER"}
         # 内层退出：回到外层
         outer = _active_ctx.get()
         assert outer is not None
-        assert set(outer["sources"]) == {"A"}
+        assert set(outer["sources"]) == {"CALC"}
     # 全部退出：None
     assert _active_ctx.get() is None
 
@@ -409,11 +409,11 @@ async def test_track_with_source_ref(db_session):
     ref_id = uuid.uuid4()
     entry = await tracker.track(
         record=rec,
-        source="UPLINK",
+        source="CALC",
         source_ref_type="Snapshot",
         source_ref_id=ref_id,
     )
-    assert entry.source == "UPLINK"
+    assert entry.source == "CALC"
     assert entry.source_ref_type == "Snapshot"
     assert entry.source_ref_id == ref_id
 
@@ -443,7 +443,9 @@ async def test_p4_flash_full_path(db_session):
     assert flare.sign_status == RecordSignStatus9.DRAFT
 
     # 2) FLASH 计算模块：使用 @lineage 装饰器自动落血缘
-    @lineage(sources=("FLASH",), summary="FLASH relief calculation")
+    # ⚠️ `source` 走**严词表**（`data_lineage_source_chk` = CALC/CIA/USER/AI）
+    # ⇒ ⇒ ⇒ 这里用 `CALC`（计算路径的真写入值）⇒ ⇒ ⇒ 模块名 **FLASH** 不是词表值。
+    @lineage(sources=("CALC",), summary="FLASH relief calculation")
     async def run_flash_calc(session, record, actor_user_id):
         record.output_json = {
             "tip_temp": 850.0,
@@ -457,12 +459,12 @@ async def test_p4_flash_full_path(db_session):
     await db_session.flush()
     assert flare.output_json["tip_temp"] == 850.0
 
-    # 3) 验证 @lineage 已自动写一条 source="FLASH" 血缘
+    # 3) 验证 @lineage 已自动写一条 source="CALC" 血缘（词表内的计算路径值）
     latest = await LineageTracker(db_session).latest(
         record_type="FlareSystemResult", record_id=flare.flare_id
     )
     assert latest is not None
-    assert latest.source == "FLASH"
+    assert latest.source == "CALC"
     assert latest.change_summary == "FLASH relief calculation"
     assert latest.actor_user_id == user_id
 
@@ -620,7 +622,7 @@ async def test_p4_pump_full_path(db_session):
         record_type="PumpResult",
         record_pk=pump.pump_id,
         table_name="pump_results",
-        source="PUMP",
+        source="CALC",
         summary="PUMP hydraulic calculation",
         mutate=_mutate,
     )
@@ -642,7 +644,7 @@ async def test_p4_pipe_full_path(db_session):
         record_type="PipingResult",
         record_pk=pipe.pipe_id,
         table_name="piping_results",
-        source="PIPE",
+        source="CALC",
         summary="PIPE line sizing calculation",
         mutate=_mutate,
     )
@@ -673,7 +675,7 @@ async def test_p4_pipe_net_full_path(db_session):
         record_type="PipeNetworkResult",
         record_pk=net.network_id,
         table_name="pipe_network_results",
-        source="PIPE_NET",
+        source="CALC",
         summary="PIPE_NET topology calculation",
         mutate=_mutate,
     )

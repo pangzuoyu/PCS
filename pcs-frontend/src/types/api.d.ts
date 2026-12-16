@@ -10907,6 +10907,42 @@ export interface components {
             bindings: components["schemas"]["RecordBindingResponse"][];
         };
         /**
+         * DeliverableType
+         * @description 交付物**类型**词表 —— 本仓唯一的 `deliverable_type` 真相源。
+         *
+         *     ## 为什么要有它（TODO-291 #8 · 裁决 2026-12-14）
+         *
+         *     `deliverable_type` 的词表曾**三处各写各的**：
+         *
+         *     - `app/models/deliverable.py` 列注释 ⇒ `…/CALC_BOOK/…` ⇒ **笔误**（代码里没有这个值）
+         *     - `app/schemas/deliverable.py` 字段描述 ⇒ `CALCULATION_BOOK`/`DRAWING`/`CHANGE_NOTICE 等`
+         *       ⇒ 含 `DRAWING`（**签署矩阵的 `doc_type`**）
+         *     - 代码实际写入 ⇒ `CALCULATION_BOOK` / `CHANGE_NOTICE`
+         *
+         *     ⇒ ⇒ ⇒ 前端照描述理解、后端按另一套存 ⇒ ⇒ ⇒ 「拼错 ⇒ 200 + 空列表 ⇒
+         *     用户以为没有交付物」。
+         *
+         *     ⇒ 裁决：**以代码为准** ⇒ ⇒ ⇒ 模型注释与 schema 描述**都引用本枚举**
+         *     ⇒ ⇒ ⇒ 清单只有一份 ⇒ ⇒ ⇒ 守卫 `tests/test_deliverable_type_vocabulary.py` 钉住它。
+         *
+         *     ## 值域出处
+         *
+         *     - `spec/工艺专用综合计算软件——合并数据字典.md:880`（`DeliverableType` 行）
+         *     - `spec/工艺专用综合计算软件需求规格说明书 Web版 P0.md:242`
+         *       （+ `EQUIP_DATASHEET` / `PURCHASE_LIST`）
+         *
+         *     ⚠️ **字典写的是 `CALC_BOOK`，代码写的是 `CALCULATION_BOOK`** ⇒ 裁决取后者
+         *     ⇒ ⇒ ⇒ **须登记 SPEC 修订**。
+         *
+         *     ⚠️ **不含 `DRAWING`** —— 那是**签署矩阵的 `doc_type`**（校审层级 spec），
+         *     不是交付物类型；混进来会让「签哪一层」和「交付什么」两件事分不清。
+         *
+         *     ⚠️ 本枚举**只是词表**，**不构成入参校验** —— 字段仍是 `str`
+         *     ⇒ ⇒ ⇒ 收紧（自由串 ⇒ 枚举参数 ⇒ 非法值 422）另议（TODO-291 #7）。
+         * @enum {string}
+         */
+        DeliverableType: "PIPE_LIST" | "EQUIP_LIST" | "CALCULATION_BOOK" | "PUMP_DATASHEET" | "PSV_DATASHEET" | "HEAT_DATASHEET" | "VESSEL_DATASHEET" | "EQUIP_DATASHEET" | "PURCHASE_LIST" | "UTIL_SUMMARY" | "CHANGE_NOTICE" | "CUSTOM_REPORT";
+        /**
          * DeliverableVersionResponse
          * @description 单个 Rev 的历史条目（spec §3.2 的 versions 端点）。
          *
@@ -27160,7 +27196,52 @@ export interface operations {
                     "application/json": components["schemas"]["RecordEditsResponse"];
                 };
             };
-            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -33741,8 +33822,8 @@ export interface operations {
             query: {
                 /** @description 项目 UUID */
                 project_id: string;
-                /** @description 按类型过滤，如 CHANGE_NOTICE；不传则含全部 */
-                deliverable_type?: string | null;
+                /** @description 按类型过滤（如 CHANGE_NOTICE）；**枚举**⇒ 非法值 422（TODO-291 #7） */
+                deliverable_type?: components["schemas"]["DeliverableType"] | null;
                 /** @description 按签署状态过滤 */
                 sign_status?: components["schemas"]["DeliverableSignStatus"] | null;
                 limit?: number;

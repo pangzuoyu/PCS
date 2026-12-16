@@ -27,7 +27,7 @@ from app.api.v1._guard import (
     require_formal_project_workspace,
 )
 from app.api.v1.config import _Actor, current_actor, require_roles
-from app.core.enums import DeliverableSignStatus, StateTransition
+from app.core.enums import DeliverableSignStatus, DeliverableType, StateTransition
 from app.db.session import get_db
 from app.models.deliverable import Deliverable
 from app.schemas.deliverable import (
@@ -128,8 +128,9 @@ async def list_deliverables(
     db: Annotated[AsyncSession, Depends(get_db)],
     actor: Annotated[_Actor, Depends(current_actor)],
     project_id: uuid.UUID = Query(..., description="项目 UUID"),
-    deliverable_type: str | None = Query(
-        None, description="按类型过滤，如 CHANGE_NOTICE；不传则含全部"
+    deliverable_type: DeliverableType | None = Query(
+        None,
+        description="按类型过滤（如 CHANGE_NOTICE）；**枚举**⇒ 非法值 422（TODO-291 #7）",
     ),
     # ⚠️ **枚举参数**（TODO-095）—— 原来收 `str` ⇒ ⇒ ⇒ 非法值会**穿过 API 层**
     # ⇒ ⇒ ⇒ 落到 service 里裸比 PG 原生枚举列 ⇒ ⇒ ⇒ 行为在「静默空表」与
@@ -186,10 +187,9 @@ async def get_deliverable(
 ) -> DeliverableResponse:
     """取单个交付物。"""
     require_roles(actor, *_READ_ROLES)
-    await _authorize(db, actor, deliverable_id)
-    deliverable = await DeliverableService.get_or_404(
-        db, deliverable_id=deliverable_id
-    )
+    # ⚠️ **复用 `_authorize` 的返回值**（TODO-291 #12）—— 它内部已经查过同一行
+    #    ⇒ ⇒ ⇒ 不必再查一次（少一次查询 + 避免「鉴权用的行」与「用的行」不是同一行）。
+    deliverable = await _authorize(db, actor, deliverable_id)
     current_versions = await DeliverableService.current_version_ids(
         db, deliverables=[deliverable]
     )
@@ -289,10 +289,10 @@ async def issue_deliverable(
     的步骤序号对不上，用户看到「已签发」却没有任何一版进入签署。
     """
     require_roles(actor, *_ISSUE_ROLES)
-    await _authorize(db, actor, deliverable_id)
+    # ⚠️ **复用 `_authorize` 的返回值**（TODO-291 #12/#14）—— 同一行，不必再查。
+    deliverable_row = await _authorize(db, actor, deliverable_id)
     # ⚠️ **工作区门禁**（UI-SPEC §5.3「创建交付物」）：个人草稿区里的交付物
     #    没有工程效力，却会占用签署流程 ⇒ 403（TODO-076）。
-    deliverable_row = await DeliverableService.get_or_404(db, deliverable_id=deliverable_id)
     await require_formal_project_workspace(db, project_id=deliverable_row.project_id)
     version = await DeliverableService.issue(
         db,
@@ -336,10 +336,10 @@ async def sign_step(
     路径完全不过 API 层，写在这一层会让它们在观测层里系统性隐形且不报错。
     """
     require_roles(actor, *_SIGN_ROLES)
-    await _authorize(db, actor, deliverable_id)
+    # ⚠️ **复用 `_authorize` 的返回值**（TODO-291 #12/#14）—— 同一行，不必再查。
+    deliverable_row = await _authorize(db, actor, deliverable_id)
     # ⚠️ **工作区门禁**（UI-SPEC §5.3「签署」）：个人草稿区里不许签
     #    （TODO-076）。
-    deliverable_row = await DeliverableService.get_or_404(db, deliverable_id=deliverable_id)
     await require_formal_project_workspace(db, project_id=deliverable_row.project_id)
     outcome = await DeliverableService.sign_step(
         db,
@@ -389,10 +389,10 @@ async def proxy_customer_approval(
     客户端自证物证，而物证是客户批准唯一的存在性证明。
     """
     require_roles(actor, *_ISSUE_ROLES)
-    await _authorize(db, actor, deliverable_id)
+    # ⚠️ **复用 `_authorize` 的返回值**（TODO-291 #12/#14）—— 同一行，不必再查。
+    deliverable_row = await _authorize(db, actor, deliverable_id)
     # ⚠️ **工作区门禁**（UI-SPEC §5.3「签署」）：代录客户批准也是签署的一步
     #    ⇒ 个人草稿区里不许做（TODO-076）。
-    deliverable_row = await DeliverableService.get_or_404(db, deliverable_id=deliverable_id)
     await require_formal_project_workspace(db, project_id=deliverable_row.project_id)
     outcome = await DeliverableService.record_customer_approval_proxy(
         db,

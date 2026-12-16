@@ -122,7 +122,7 @@ async def test_confirm_recalc_with_lineage_no_mismatch(strict_client, db_session
     current = _compute_hash(pipe)
     tracker = LineageTracker(db_session)
     await tracker.track(
-        record=pipe, source="SEED", change_diff={"hash": current}
+        record=pipe, source="CALC", change_diff={"hash": current}
     )
     await db_session.commit()
 
@@ -135,7 +135,7 @@ async def test_confirm_recalc_with_lineage_no_mismatch(strict_client, db_session
     assert body["marked_stale"] == 0
     assert body["propagated"] == 0
     assert body["latest_lineage"] is not None
-    assert body["latest_lineage"]["source"] == "SEED"
+    assert body["latest_lineage"]["source"] == "CALC"
 
 
 async def test_confirm_recalc_hash_mismatch_marks_stale(strict_client, db_session, user_id, grant_project):
@@ -153,7 +153,7 @@ async def test_confirm_recalc_hash_mismatch_marks_stale(strict_client, db_sessio
 
     tracker = LineageTracker(db_session)
     await tracker.track(
-        record=pipe, source="SEED", change_diff={"hash": "stale_xxx"}
+        record=pipe, source="CALC", change_diff={"hash": "stale_xxx"}
     )
     pipe.record_hash = "different"
     await db_session.commit()
