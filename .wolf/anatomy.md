@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T11:57:11.709Z
-> Files: 2098 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T12:25:35.420Z
+> Files: 2099 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -914,6 +914,7 @@
 - `2026-12-16-ruling-implementation-batch6.md` — 裁决实施批 F（前端治理批）Implementation Plan (~3938 tok)
 - `2026-12-16-ruling-implementation-batch7.md` — 裁决实施批 G —— 未解决问题 1~5 收口（2026-12-16） (~2334 tok)
 - `2026-12-16-ruling-implementation-batch8.md` — 裁决实施批 H —— ADR 措辞 + 列注释迁移 + 脚本 + mock 角色（2026-12-16） (~1994 tok)
+- `2026-12-16-ruling-implementation-batch9.md` — 裁决实施批 I · 计划（2026-12-16） (~3469 tok)
 
 ## docs/superpowers/specs/
 
