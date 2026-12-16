@@ -206,24 +206,22 @@ class ProjectTemplate(TimestampMixin, Base):
     )
     name: Mapped[str] = mapped_column(String(200))
     industry: Mapped[str | None] = mapped_column(String(50))
-    # ⚠️ **SQL 注释里的 7 个名字全是旧名**（`record_approval_config` /
-    # ⚠️ `stream_approval_config` / `signature_matrices` / `numbering_config` /
-    # ⚠️ `customer_approval_config` / `doc_no_config` / `equipment_type_codes_config`）
-    # ⚠️ ⇒ ⇒ ⇒ **真实**的 7 段（`schemas/project_template.py::ProjectTemplateConfig`）是
-    # ⚠️ ⇒ ⇒ ⇒ `record_approval` / `stream_approval` / `numbering` /
-    # ⚠️ ⇒ ⇒ ⇒ `customer_approval` / `signature_matrix` / `version_sequence` /
-    # ⚠️ ⇒ ⇒ ⇒ `reversal_role` ⇒ ⇒ ⇒ **对不上**（⇒ ⇒ ⇒ 正好证明这些旧名**没在用**）。
-    # ⚠️ **改注释 = 改 schema** ⇒ ⇒ ⇒ 要写迁移 ⇒ ⇒ ⇒ **不划算**
-    # ⚠️ ⇒ ⇒ ⇒ ⇒ 所以这里**只注明漂移**（TODO-283）⇒ ⇒ ⇒ 改 schema 留给迁移批。
+    # ✅ **注释已对齐真实键名**（2026-12-16 · 裁决实施批 H · `TODO-283` ②）
+    # ⇒ ⇒ ⇒ 旧的 7 个名字（`record_approval_config` / `stream_approval_config` /
+    # ⇒ ⇒ ⇒ `signature_matrices` / `numbering_config` / `customer_approval_config` /
+    # ⇒ ⇒ ⇒ `doc_no_config` / `equipment_type_codes_config`）**全是旧名** ⇒ ⇒ ⇒ 代码里
+    # ⇒ ⇒ ⇒ **一个都不存在**（`schemas/project_template.py::ProjectTemplateConfig` 的
+    # ⇒ ⇒ ⇒ 7 段真键见下）⇒ ⇒ ⇒ 照旧名写代码的人**会找不到字段**。
+    # ⚠️ **改注释 = 改 schema** ⇒ ⇒ ⇒ 已由迁移 `p10_025` 把 DB 侧一并改过来
+    # ⇒ ⇒ ⇒ （⚠️ `alembic check` **不比列注释** ⇒ ⇒ ⇒ 只能**直查库**验）。
     # ⚠️ 另：`record_approval` 这个字段**已有消费方**（`project_template_service.py:268`
     # ⚠️ `_apply_record_approval` ⇒ `:471` 读 `cfg.record_approval.steps` 派生 RECORD 矩阵）
     # ⚠️ ⇒ ⇒ ⇒ 与 R-17 裁决（批准链定义源 = 项目绑定的签署矩阵）**一致** ⇒ ⇒ ⇒ **删不得**。
     default_config_json: Mapped[dict] = mapped_column(
         JSONB,
         comment=(
-            "含 record_approval_config / stream_approval_config / signature_matrices / "
-            "numbering_config / customer_approval_config / doc_no_config / "
-            "equipment_type_codes_config"
+            "含 7 段：record_approval / stream_approval / numbering / "
+            "customer_approval / signature_matrix / version_sequence / reversal_role"
         ),
     )
     version: Mapped[str] = mapped_column(String(50))
