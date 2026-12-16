@@ -42,8 +42,10 @@ def _body(name: str = "治理用例模板") -> dict:
     return {"name": name, "industry": "CHEMICAL", "default_config": _MINIMAL_CONFIG}
 
 
-async def _create(strict_client, headers: dict) -> dict:
-    r = await strict_client.post("/api/v1/project-templates", headers=headers, json=_body())
+async def _create(strict_client, headers: dict, name: str = "治理用例模板") -> dict:
+    r = await strict_client.post(
+        "/api/v1/project-templates", headers=headers, json=_body(name=name)
+    )
     assert r.status_code == 201, r.text
     return r.json()
 
@@ -278,3 +280,77 @@ class TestTransitions:
             headers=_headers("DESIGNER"),
         )
         assert r.status_code == 403, r.text
+
+
+class TestAdminList:
+    """治理页的**数据源**：全 5 态的模板列表（裁决实施批 F · Task 0）。
+
+    ⚠️ **为什么不能复用 `GET /project-templates`** —— 那个端点**只列
+    PUBLISHED**（它是**向导**的「选模板」列表 ⇒ 选到没人审核过的模板是事故）
+    ⇒ ⇒ ⇒ 治理页要看到 DRAFT / PENDING / OBSOLETE ⇒ ⇒ ⇒ 必须是**另一个端点**
+    ⇒ ⇒ ⇒ 且既有端点的 docstring 理由**保持有效**（不被本端点污染）。
+    """
+
+    async def _make(
+        self, strict_client, headers: dict, name: str, path: list[str]
+    ) -> str:
+        """建模板 ⇒ 沿状态机走到目标状态 ⇒ 返回 `template_id`。
+
+        ⚠️ **状态机路径**（`ConfigStateMachine.TRANSITIONS`）：
+        `DRAFT --submit--> PENDING --approve--> APPROVED --publish--> PUBLISHED`
+        ⇒ ⇒ ⇒ `OBSOLETE` 可从 DRAFT **直接** obsolete（不必走全程）。
+        """
+        payload = await _create(strict_client, headers, name=name)
+        tid = payload["template_id"]
+        for action in path:
+            r = await strict_client.post(
+                f"/api/v1/project-templates/{tid}/{action}", headers=headers
+            )
+            assert r.status_code == 200, f"{action} ⇒ {r.status_code}: {r.text}"
+        return tid
+
+    async def test_admin_list_returns_all_five_statuses(self, strict_client):
+        """⚠️ **5 态全在** ⇒ ⇒ ⇒ 运营才看得到自己建的 DRAFT 模板。"""
+        headers = _headers()
+        await self._make(strict_client, headers, "态-DRAFT", [])
+        await self._make(strict_client, headers, "态-PENDING", ["submit"])
+        await self._make(strict_client, headers, "态-APPROVED", ["submit", "approve"])
+        await self._make(
+            strict_client, headers, "态-PUBLISHED", ["submit", "approve", "publish"]
+        )
+        await self._make(strict_client, headers, "态-OBSOLETE", ["obsolete"])
+
+        r = await strict_client.get(
+            "/api/v1/admin/project-templates", headers=headers
+        )
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert {row["status"] for row in body} == {
+            "DRAFT",
+            "PENDING",
+            "APPROVED",
+            "PUBLISHED",
+            "OBSOLETE",
+        }, f"5 态不齐：{body}"
+        assert len(body) >= 5
+
+    async def test_admin_list_requires_system_admin(self, strict_client):
+        """⚠️ **角色不够 ⇒ 403**（闸门真的在）。"""
+        r = await strict_client.get(
+            "/api/v1/admin/project-templates", headers=_headers("DESIGNER")
+        )
+        assert r.status_code == 403, r.text
+
+    async def test_admin_list_does_not_break_the_published_only_list(self, strict_client):
+        """⚠️ **既有端点的口径不变** —— 它**仍只列 PUBLISHED**。
+
+        ⚠️ 新端点**不是**把既有端点的语义改掉 ⇒ ⇒ ⇒ 既有消费者
+        （向导选模板）**零变化** ⇒ ⇒ ⇒ 契约**零变化**。
+        """
+        headers = _headers()
+        await self._make(strict_client, headers, "向导可见", ["submit", "approve", "publish"])
+        await self._make(strict_client, headers, "向导不可见", [])
+
+        r = await strict_client.get("/api/v1/project-templates", headers=headers)
+        assert r.status_code == 200, r.text
+        assert {row["name"] for row in r.json()} == {"向导可见"}
