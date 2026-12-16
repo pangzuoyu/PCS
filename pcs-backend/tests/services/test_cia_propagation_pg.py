@@ -132,7 +132,7 @@ async def main():
             DataLineage(
                 record_type="ConfigVersion",
                 record_id=ver.version_id,
-                source="TEST",
+                source="CALC",  # ⚠️ 词表内的真值（`data_lineage_source_chk` 严词表）⇒ ⇒ ⇒ 造数不能用 `TEST`（会被 CHECK 拦下）
                 source_ref_type="ConfigAsset",
                 source_ref_id=asset.asset_id,
             )
@@ -142,7 +142,7 @@ async def main():
             DataLineage(
                 record_type="EquipmentList",
                 record_id=eq.equipment_id,
-                source="TEST",
+                source="CALC",  # ⚠️ 词表内的真值（`data_lineage_source_chk` 严词表）⇒ ⇒ ⇒ 造数不能用 `TEST`（会被 CHECK 拦下）
                 source_ref_type="ConfigVersion",
                 source_ref_id=ver.version_id,
             )
@@ -152,7 +152,7 @@ async def main():
             DataLineage(
                 record_type="ConfigAsset",
                 record_id=asset2.asset_id,
-                source="TEST",
+                source="CALC",  # ⚠️ 词表内的真值（`data_lineage_source_chk` 严词表）⇒ ⇒ ⇒ 造数不能用 `TEST`（会被 CHECK 拦下）
                 source_ref_type="ConfigVersion",
                 source_ref_id=ver.version_id,
             )
