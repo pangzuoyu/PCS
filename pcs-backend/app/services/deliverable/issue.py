@@ -412,6 +412,12 @@ class DeliverableService:
         """
         matrix = await db.get(SignatureMatrix, deliverable.matrix_id)
         if matrix is None:
+            # ⚠️ **防御性分支**（TODO-300 #6）—— `deliverables.matrix_id` 是
+            #    **NOT NULL + FK** ⇒ ⇒ ⇒ 矩阵行**不可能**缺失 ⇒ ⇒ ⇒ 实际不可达。
+            #    ⇒ ⇒ ⇒ **保留**（数据被外部改坏时要有话说，而不是 AttributeError）
+            #    ⇒ ⇒ ⇒ 但**必须有测试钉住它的错误码** ⇒ ⇒ ⇒ 否则它就是
+            #    「没人验证过的分支」⇒ ⇒ ⇒ 改错了也没人知道。
+            #    ⇒ ⇒ ⇒ 用例见 `tests/services/test_deliverable_matrix_guard.py`。
             raise PcsError(
                 code="DELIVERABLE_MATRIX_NOT_FOUND",
                 message=f"签署矩阵 {deliverable.matrix_id} 不存在",

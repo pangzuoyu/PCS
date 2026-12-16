@@ -275,9 +275,14 @@ class DeliverableService:
             )
         ).scalars().all()
 
+        # ⚠️ **精确匹配**（TODO-291 #11b）—— 此前是 `func.lower(resource_type) == …`
+        #    ⇒ ⇒ ⇒ 索引（`ix_audit_logs_resource_type_resource_id`）**用不上**
+        #    ⇒ ⇒ ⇒ 而且 `lower()` 把「大小写不同的同名词」也算进来。
+        #    ⇒ ⇒ ⇒ 写入方**恰 3 处**（`issue.py` · `sign.py` · 本文件）·
+        #    ⇒ ⇒ ⇒ 值**逐字全小写** ⇒ ⇒ ⇒ 改成精确匹配**不丢行**。
         conditions = [
             and_(
-                func.lower(AuditLog.resource_type) == "deliverable",
+                AuditLog.resource_type == "deliverable",
                 AuditLog.resource_id == str(deliverable_id),
             )
         ]
@@ -287,7 +292,7 @@ class DeliverableService:
             # 才敢确认它无害。
             conditions.append(
                 and_(
-                    func.lower(AuditLog.resource_type) == "deliverable_version",
+                    AuditLog.resource_type == "deliverable_version",
                     AuditLog.resource_id.in_([str(v) for v in version_ids]),
                 )
             )

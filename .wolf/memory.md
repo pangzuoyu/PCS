@@ -7561,3 +7561,68 @@
 | 21:19 | Edited pcs-frontend/src/App.tsx | expanded (+7 lines) | ~49 |
 | 21:19 | Created pcs-frontend/tests/components/RequireRole.test.tsx | — | ~874 |
 | 21:19 | Edited pcs-frontend/tests/components/RequireRole.test.tsx | expanded (+7 lines) | ~141 |
+| 21:27 | Edited pcs-backend/app/api/v1/deliverables.py | inline fix | ~24 |
+| 21:27 | Edited pcs-backend/app/api/v1/deliverables.py | 3→4 lines | ~43 |
+| 21:27 | Edited pcs-backend/app/api/v1/deliverables.py | 8→7 lines | ~94 |
+| 21:28 | Edited pcs-backend/app/api/v1/deliverables.py | 6→6 lines | ~100 |
+| 21:28 | Edited pcs-backend/app/api/v1/deliverables.py | 6→6 lines | ~92 |
+| 21:29 | Edited pcs-backend/app/api/v1/deliverables.py | 6→6 lines | ~97 |
+| 21:29 | Edited pcs-backend/app/services/deliverable/proxy.py | 16→21 lines | ~250 |
+| 21:29 | Edited pcs-backend/app/models/system.py | expanded (+9 lines) | ~184 |
+| 21:30 | Created pcs-backend/alembic/versions/p10_027_audit_logs_resource_index.py | — | ~454 |
+| 21:30 | Edited pcs-backend/app/api/v1/record_edits.py | expanded (+13 lines) | ~247 |
+| 21:32 | Created pcs-backend/tests/api/v1/test_record_edits_responses.py | — | ~716 |
+| 21:33 | Created pcs-backend/tests/services/test_audit_resource_index.py | — | ~888 |
+| 21:35 | Created pcs-backend/tests/api/v1/test_deliverable_type_enum.py | — | ~1482 |
+| 21:35 | Edited pcs-backend/tests/api/v1/test_deliverable_type_enum.py | modified test_openapi_declares_deliverable_type_enum() | ~284 |
+| 21:46 | Created pcs-backend/scripts/_alembic_on_db.py | — | ~406 |
+| 21:47 | Edited pcs-backend/scripts/_alembic_on_db.py | added error handling | ~144 |
+| 22:05 | Edited pcs-backend/tests/test_lineage.py | 2→4 lines | ~69 |
+| 22:06 | Edited pcs-backend/app/services/meta_service.py | modified _pick_status() | ~210 |
+| 22:06 | Edited pcs-backend/app/services/meta_service.py | modified _put() | ~274 |
+| 22:06 | Edited pcs-backend/app/services/meta_service.py | modified items() | ~169 |
+| 22:06 | Edited pcs-backend/app/services/meta_service.py | modified _scan_error_codes() | ~36 |
+| 22:07 | Edited pcs-backend/app/services/meta_service.py | 2→5 lines | ~42 |
+| 22:07 | Edited pcs-backend/app/services/meta_service.py | inline fix | ~25 |
+| 22:07 | Created pcs-backend/tests/services/test_meta_error_code_order_independence.py | — | ~607 |
+| 22:07 | Edited pcs-backend/app/services/deliverable/issue.py | expanded (+6 lines) | ~187 |
+| 22:07 | Created pcs-backend/tests/services/test_deliverable_matrix_guard.py | — | ~573 |
+| 22:08 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | CSS: result | ~228 |
+| 22:08 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | 4→6 lines | ~76 |
+| 22:08 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | 7→11 lines | ~157 |
+| 22:08 | Edited pcs-frontend/src/pages/sim/ImportWizardPage.tsx | 1→6 lines | ~81 |
+| 22:08 | Created pcs-frontend/tests/pages/sim/ImportWizardPage.alert.test.tsx | — | ~1333 |
+| 22:08 | Edited pcs-backend/app/services/cia_engine.py | expanded (+6 lines) | ~149 |
+| 22:08 | Edited pcs-backend/app/services/cia_engine.py | expanded (+9 lines) | ~272 |
+| 22:09 | Edited pcs-backend/app/services/system_setting_service.py | modified get_setting_entry() | ~271 |
+| 22:09 | Edited pcs-backend/app/services/equip_list/linkage.py | modified _auto_sync_enabled() | ~294 |
+| 22:09 | Edited pcs-backend/app/services/equip_list/linkage.py | inline fix | ~19 |
+| 22:09 | Edited pcs-backend/app/workers/cia_tasks.py | modified scan_stale_full() | ~350 |
+| 22:11 | Created pcs-backend/tests/services/test_equip_linkage_coverage.py | — | ~3885 |
+| 22:11 | Edited pcs-backend/tests/services/test_equip_linkage_coverage.py | modified test_() | ~210 |
+| 22:11 | Edited pcs-backend/tests/services/test_equip_linkage_coverage.py | inline fix | ~25 |
+| 22:11 | Edited pcs-backend/tests/services/test_equip_linkage_coverage.py | inline fix | ~11 |
+| 22:11 | Edited pcs-backend/tests/services/test_equip_linkage_coverage.py | inline fix | ~13 |
+| 22:13 | Created pcs-backend/scripts/backfill_report_file_sha256.py | — | ~1369 |
+| 22:13 | Created pcs-backend/scripts/report_config_asset_garbage.py | — | ~1482 |
+| 22:13 | Created pcs-backend/tests/scripts/test_backfill_report_file_sha256.py | — | ~1285 |
+| 22:38 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | 2→2 lines | ~15 |
+| 22:38 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | expanded (+6 lines) | ~92 |
+| 22:42 | Created pcs-backend/scripts/_verify_batch_i_dbs.py | — | ~485 |
+| 22:44 | Created docs/adr/0055-notification-channel-options.md | — | ~834 |
+| 22:45 | Edited docs/adr/README.md | inline fix | ~68 |
+| 22:45 | Edited docs/adr/README.md | 1→2 lines | ~88 |
+| 22:45 | Edited docs/adr/README.md | inline fix | ~18 |
+| 23:07 | Edited TODOS.md | 1→5 lines | ~82 |
+| 23:07 | Edited TODOS.md | expanded (+9 lines) | ~201 |
+| 23:07 | Edited TODOS.md | 2→7 lines | ~70 |
+| 23:07 | Edited TODOS.md | expanded (+7 lines) | ~108 |
+| 23:08 | Edited TODOS.md | expanded (+10 lines) | ~153 |
+| 23:08 | Edited TODOS.md | 1→4 lines | ~31 |
+| 23:08 | Edited TODOS.md | expanded (+15 lines) | ~247 |
+| 23:08 | Edited TODOS.md | expanded (+8 lines) | ~163 |
+| 23:08 | Edited TODOS.md | expanded (+10 lines) | ~166 |
+| 23:08 | Edited TODOS.md | expanded (+8 lines) | ~115 |
+| 23:08 | Edited TODOS.md | 1→6 lines | ~66 |
+| 23:09 | Edited TODOS.md | expanded (+14 lines) | ~292 |
+| 23:19 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch9.md | — | ~2399 |

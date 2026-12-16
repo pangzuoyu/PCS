@@ -115,9 +115,9 @@ async def test_upstream_traverses_parent_chain(strict_client, db_session, user_i
     await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
     tracker = LineageTracker(db_session)
-    n1 = await tracker.track(record=pipe, source="A")
-    n2 = await tracker.track(record=pipe, source="B")
-    n3 = await tracker.track(record=pipe, source="C")
+    n1 = await tracker.track(record=pipe, source="CALC")
+    n2 = await tracker.track(record=pipe, source="USER")
+    n3 = await tracker.track(record=pipe, source="AI")
     n3.parent_lineage_id = n2.lineage_id
     n2.parent_lineage_id = n1.lineage_id
     await db_session.commit()
@@ -142,9 +142,9 @@ async def test_upstream_respects_max_depth(strict_client, db_session, user_id, g
     await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
     tracker = LineageTracker(db_session)
-    n1 = await tracker.track(record=pipe, source="A")
-    n2 = await tracker.track(record=pipe, source="B")
-    n3 = await tracker.track(record=pipe, source="C")
+    n1 = await tracker.track(record=pipe, source="CALC")
+    n2 = await tracker.track(record=pipe, source="USER")
+    n3 = await tracker.track(record=pipe, source="AI")
     n3.parent_lineage_id = n2.lineage_id
     n2.parent_lineage_id = n1.lineage_id
     await db_session.commit()
@@ -178,9 +178,9 @@ async def test_downstream_returns_bfs(strict_client, db_session, user_id, grant_
     await _flush_full(db_session, pipe)
     tracker = LineageTracker(db_session)
     # root → A → B；A 是 B 的 parent，grandchild 链路
-    root = await tracker.track(record=pipe, source="ROOT")
-    a = await tracker.track(record=pipe, source="A")
-    b = await tracker.track(record=pipe, source="B")
+    root = await tracker.track(record=pipe, source="CALC")
+    a = await tracker.track(record=pipe, source="CALC")
+    b = await tracker.track(record=pipe, source="USER")
     a.parent_lineage_id = root.lineage_id
     b.parent_lineage_id = a.lineage_id
     await db_session.commit()
@@ -204,14 +204,14 @@ async def test_downstream_returns_children_of_latest(strict_client, db_session, 
     await grant_project(user_id, pipe.project_id)
     await _flush_full(db_session, pipe)
     tracker = LineageTracker(db_session)
-    parent = await tracker.track(record=pipe, source="P")
+    parent = await tracker.track(record=pipe, source="USER")
     # 在 parent 之后建两个 child
-    c1 = await tracker.track(record=pipe, source="C1")
-    c2 = await tracker.track(record=pipe, source="C2")
+    c1 = await tracker.track(record=pipe, source="AI")
+    c2 = await tracker.track(record=pipe, source="CIA")
     c1.parent_lineage_id = parent.lineage_id
     c2.parent_lineage_id = parent.lineage_id
     # 再建一条更晚的 grandchild，让 latest 变成 grandchild（无子）
-    gc = await tracker.track(record=pipe, source="GC")
+    gc = await tracker.track(record=pipe, source="CALC")
     gc.parent_lineage_id = c1.lineage_id
     await db_session.commit()
 
@@ -244,7 +244,7 @@ async def test_graph_returns_root_up_down(strict_client, db_session, user_id, gr
     await _flush_full(db_session, pipe)
     tracker = LineageTracker(db_session)
     p = await tracker.track(record=pipe, source="USER")
-    p2 = await tracker.track(record=pipe, source="P2")
+    p2 = await tracker.track(record=pipe, source="USER")
     p2.parent_lineage_id = p.lineage_id  # p2 是 p 的 child
     await db_session.commit()
 

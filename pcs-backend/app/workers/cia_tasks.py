@@ -29,16 +29,27 @@ async def scan_stale_incremental(ctx) -> None:
         logger.info("CIA incremental scan: %d marked STALE", marked)
 
 
-async def scan_stale_full(ctx) -> None:
+async def scan_stale_full(ctx) -> dict[str, object] | None:
     """5 分钟全量扫描：扫所有 CHECKED/CHANGED records **+ 设备联动清扫**。
 
     ⚠️ **设备联动清扫挂在这一档**（2026-12-15 · `TODO-238`）⇒ ⇒ ⇒ ADR-0025 承诺的
     「≤ 5 分钟最终一致性窗口」**有内容**；1 分钟增量档**不**跑清扫（窗口由兜底
     周期保证 ⇒ ⇒ ⇒ 不必每分钟都扫全表）。
+
+    ## ⚠️ **返回结果**（TODO-307 M5）
+
+    此前**只 log** 返回值 ⇒ ⇒ ⇒ 测试只能断言「某函数被调用过」
+    （`mock.called`）⇒ ⇒ ⇒ **调用次数型断言**既脆弱又测不出**结果**
+    ⇒ ⇒ ⇒ 现在返回 `{"marked": …, "linkage": …}` ⇒ ⇒ ⇒ 测试可以断言
+    **实际标了多少台**（⇒ 覆盖率与业务语义都能测）。
+
+    ⚠️ **DB 不可用 ⇒ 返回 `None`**（**不是** `{"marked": 0}`）⇒ ⇒ ⇒ 「没跑」
+    与「跑了但零结果」必须**分得开** ⇒ ⇒ ⇒ 否则调用方会把「跳过了」当成
+    「扫完了 · 零命中」。
     """
     if not await check_database_async():
         logger.warning("CIA full scan skipped: DB unavailable")
-        return
+        return None
     factory = get_async_session_factory()
     async with factory() as session:
         engine = CIAEngine(session)
@@ -51,3 +62,4 @@ async def scan_stale_full(ctx) -> None:
             linkage["marked"],
             linkage.get("created", 0),
         )
+        return {"marked": marked, "linkage": linkage}

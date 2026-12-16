@@ -72,11 +72,17 @@ logger = logging.getLogger(__name__)
 SCAN_FAILURE_THRESHOLD = 3
 
 #: 设备行在这些状态下**已不在当前态** ⇒ 联动是空操作（不算失败）
+#:
+#: ⚠️ **`REVERSAL_PENDING` 也在内**（TODO-307 M2）—— 「待回退」= 设备**已经
+#: 不在当前态**（正等着回退）⇒ ⇒ ⇒ 联动对它**是空操作** ⇒ ⇒ ⇒ 此前它不在
+#: 集合里 ⇒ ⇒ ⇒ 状态机拒绝 `MARK_STALE` ⇒ ⇒ ⇒ 被算成「**扫描失败**」
+#: ⇒ ⇒ ⇒ 连续 3 次就把设备误标成 `NEED_RECALC`（假警报）。
 _DEVICE_NOT_CURRENT_STATES = frozenset(
     {
         RecordSignStatus9.STALE.value,
         RecordSignStatus9.CHANGE_PENDING.value,
         RecordSignStatus9.CHANGED.value,
+        RecordSignStatus9.REVERSAL_PENDING.value,
         RecordSignStatus9.OBSOLETE.value,
     }
 )
@@ -460,13 +466,22 @@ class CIAEngine:
                     )
             return
         if failures:
-            # 成功（或空操作）⇒ 复位连续失败计数（留痕 ⇒ 复位可审计）
+            # ⚠️ **只有 MARKED 才算「成功」**（TODO-307 M1）——
+            #    NOOP（设备**已不在当前态**）**没做任何标记** ⇒ ⇒ ⇒ 此前它也写
+            #    `reason="PROPAGATED"` ⇒ ⇒ ⇒ `_scan_audit_state` 把它当**成功**
+            #    ⇒ ⇒ ⇒ **复位了没复位的失败 streak** ⇒ ⇒ ⇒ 「连续失败 2 次
+            #    → 设备变成 STALE → 空操作一次 → 计数归零」⇒ ⇒ ⇒ ADR-0025 的
+            #    「失败 3 次 ⇒ NEED_RECALC」被**空操作**绕过 ⇒ ⇒ ⇒ 永不触发。
+            # ⇒ ⇒ ⇒ NOOP 写**自己的** reason（`"NOOP"`）⇒ ⇒ ⇒ `_scan_audit_state`
+            #    只认 `PROPAGATED` 为成功 ⇒ ⇒ ⇒ streak **不复位** ⇒ ⇒ ⇒
+            #    NOOP 仍然**留痕**（审计可见）但**不**冒充成功。
+            reason = "PROPAGATED" if outcome == _OUTCOME_MARKED else "NOOP"
             await audit.write(
                 action=AuditAction.CIA_NOTIFIED,
                 resource_type="equipment_list",
                 resource_id=eq.equipment_id,
                 user_id=None,
-                detail={**detail, "reason": "PROPAGATED", "scan_attempts": failures},
+                detail={**detail, "reason": reason, "scan_attempts": failures},
             )
 
     async def _scan_audit_state(self, equipment_id: uuid.UUID) -> tuple[int, int]:

@@ -70,7 +70,7 @@ async def test_incremental_runs_scan_and_commits(db_session):
 
     tracker = LineageTracker(db_session)
     await tracker.track(
-        record=pipe, source="SEED", change_diff={"hash": "stale_hash"}
+        record=pipe, source="CALC", change_diff={"hash": "stale_hash"}
     )
     pipe.record_hash = "different"
     await db_session.commit()

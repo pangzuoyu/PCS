@@ -137,6 +137,37 @@ async def get_setting_value(
     return default if value is None else value
 
 
+async def get_setting_entry(db: AsyncSession, key: str) -> tuple[bool, Any]:
+    """读一个系统参数 ⇒ 返回 **`(行是否存在, 值)`**。
+
+    ## 为什么需要它（`get_setting_value` 不够用）
+
+    `get_setting_value` 把「**键不存在**」与「**显式存了 JSON null**」**合并**
+    成同一个返回值（都是 `None`）⇒ ⇒ ⇒ 调用方分不清：
+
+    | 情形 | 语义 | 期望 |
+    |---|---|---|
+    | 键**不存在** | 没人配过 ⇒ 走默认 | 默认（启用）|
+    | 键**存在**且值为 **null** | 管理员**显式**关掉 | 关闭 |
+
+    ⇒ ⇒ ⇒ 两条路径必须**分开读**（裁决 R3）⇒ ⇒ ⇒ 本函数是**新增**读法，
+    **不改** `get_setting_value` 的既有语义（其它调用方靠它拿默认值）。
+
+    ⚠️ 行存在但值是 JSON `null` ⇒ SQL 侧取回 Python `None` ⇒ ⇒ ⇒ 靠
+    **「有没有这一行」**区分 ⇒ ⇒ ⇒ 不能靠值本身。
+    """
+    row = (
+        await db.execute(
+            select(SystemSetting.setting_key, SystemSetting.setting_value_json).where(
+                SystemSetting.setting_key == key
+            )
+        )
+    ).one_or_none()
+    if row is None:
+        return False, None
+    return True, row[1]
+
+
 async def update_batch(
     db: AsyncSession,
     values: dict[str, Any],

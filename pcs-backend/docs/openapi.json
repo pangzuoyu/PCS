@@ -3664,8 +3664,58 @@
               }
             }
           },
+          "400": {
+            "description": "请求语义错误（如附件缺失 / 编号模板非法）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证（令牌缺失或无效）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形**",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
-            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "description": "校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等）",
             "content": {
               "application/json": {
                 "schema": {
@@ -16179,16 +16229,16 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "$ref": "#/components/schemas/DeliverableType"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "按类型过滤，如 CHANGE_NOTICE；不传则含全部",
+              "description": "按类型过滤（如 CHANGE_NOTICE）；**枚举**⇒ 非法值 422（TODO-291 #7）",
               "title": "Deliverable Type"
             },
-            "description": "按类型过滤，如 CHANGE_NOTICE；不传则含全部"
+            "description": "按类型过滤（如 CHANGE_NOTICE）；**枚举**⇒ 非法值 422（TODO-291 #7）"
           },
           {
             "name": "sign_status",
@@ -30916,6 +30966,25 @@
         ],
         "title": "DeliverableSnapshotResponse",
         "description": "某 Rev 的完整快照：Rev 元信息 + 记录绑定明细 + 签署汇总。\n\nP8 REPORT 的二维码溯源依赖 `record_hash` 链；`signature_summary_json` 原样\n透传（其结构由签署矩阵定义，本层不解释，避免两层耦合）。"
+      },
+      "DeliverableType": {
+        "type": "string",
+        "enum": [
+          "PIPE_LIST",
+          "EQUIP_LIST",
+          "CALCULATION_BOOK",
+          "PUMP_DATASHEET",
+          "PSV_DATASHEET",
+          "HEAT_DATASHEET",
+          "VESSEL_DATASHEET",
+          "EQUIP_DATASHEET",
+          "PURCHASE_LIST",
+          "UTIL_SUMMARY",
+          "CHANGE_NOTICE",
+          "CUSTOM_REPORT"
+        ],
+        "title": "DeliverableType",
+        "description": "交付物**类型**词表 —— 本仓唯一的 `deliverable_type` 真相源。\n\n## 为什么要有它（TODO-291 #8 · 裁决 2026-12-14）\n\n`deliverable_type` 的词表曾**三处各写各的**：\n\n- `app/models/deliverable.py` 列注释 ⇒ `…/CALC_BOOK/…` ⇒ **笔误**（代码里没有这个值）\n- `app/schemas/deliverable.py` 字段描述 ⇒ `CALCULATION_BOOK`/`DRAWING`/`CHANGE_NOTICE 等`\n  ⇒ 含 `DRAWING`（**签署矩阵的 `doc_type`**）\n- 代码实际写入 ⇒ `CALCULATION_BOOK` / `CHANGE_NOTICE`\n\n⇒ ⇒ ⇒ 前端照描述理解、后端按另一套存 ⇒ ⇒ ⇒ 「拼错 ⇒ 200 + 空列表 ⇒\n用户以为没有交付物」。\n\n⇒ 裁决：**以代码为准** ⇒ ⇒ ⇒ 模型注释与 schema 描述**都引用本枚举**\n⇒ ⇒ ⇒ 清单只有一份 ⇒ ⇒ ⇒ 守卫 `tests/test_deliverable_type_vocabulary.py` 钉住它。\n\n## 值域出处\n\n- `spec/工艺专用综合计算软件——合并数据字典.md:880`（`DeliverableType` 行）\n- `spec/工艺专用综合计算软件需求规格说明书 Web版 P0.md:242`\n  （+ `EQUIP_DATASHEET` / `PURCHASE_LIST`）\n\n⚠️ **字典写的是 `CALC_BOOK`，代码写的是 `CALCULATION_BOOK`** ⇒ 裁决取后者\n⇒ ⇒ ⇒ **须登记 SPEC 修订**。\n\n⚠️ **不含 `DRAWING`** —— 那是**签署矩阵的 `doc_type`**（校审层级 spec），\n不是交付物类型；混进来会让「签哪一层」和「交付什么」两件事分不清。\n\n⚠️ 本枚举**只是词表**，**不构成入参校验** —— 字段仍是 `str`\n⇒ ⇒ ⇒ 收紧（自由串 ⇒ 枚举参数 ⇒ 非法值 422）另议（TODO-291 #7）。"
       },
       "DeliverableVersionResponse": {
         "properties": {

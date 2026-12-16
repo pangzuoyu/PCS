@@ -47,6 +47,27 @@ const STEP_ITEMS = [
 ];
 
 /**
+ * 导入结果的 **Alert 类型**（TODO-300 #8）。
+ *
+ * ⚠️ 此前**恒** `success` ⇒ ⇒ ⇒ 「一条都没落库」也弹**绿色**「导入完成」
+ * ⇒ ⇒ ⇒ 用户以为成功 ⇒ ⇒ ⇒ 静默丢数据。
+ *
+ * | 情形 | 类型 |
+ * |---|---|
+ * | 三项计数**全 0** | `error`（啥也没落库）|
+ * | 落库 **0** 条（但有不可靠/跳过）| `error`（一条都没成）|
+ * | 有落库 **且**有不可靠/跳过 | `warning` |
+ * | 全部落库 | `success` |
+ */
+function resultAlertType(result: StreamImportResult): 'success' | 'warning' | 'error' {
+  const { committed_count, unreliable_count, skipped_count } = result;
+  if (committed_count <= 0) return 'error';
+  if (unreliable_count > 0 || skipped_count > 0) return 'warning';
+  return 'success';
+}
+
+
+/**
  * 预览内容（**契约里是裸 dict** ⇒ 这里只取**要显示的**那几个字段）。
  *
  * ⚠️ `preview` 在契约里是 `{[key: string]: unknown}` ⇒ ⇒ ⇒ 读字段**必须**
@@ -243,9 +264,16 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
               <Empty description="确认后导入，失败行将进入冲突队列（ConflictResolver 占位）" />
             ) : (
               <Alert
-                type="success"
+                type={resultAlertType(result)}
+                data-testid="import-result-alert"
+                data-alert-type={resultAlertType(result)}
                 showIcon
-                message={`导入完成：成功落库 ${result.committed_count} 条`}
+                message={
+                  /* ⚠️ **文案跟着类型走** —— 「导入完成」配**红色**是自相矛盾 */
+                  resultAlertType(result) === 'error'
+                    ? `导入未完成：成功落库 ${result.committed_count} 条`
+                    : `导入完成：成功落库 ${result.committed_count} 条`
+                }
                 /* ⚠️ antd v5 的 `Alert` **不渲染 children** ⇒ ⇒ ⇒ 用 `description` */
                 description={
                   /* ⚠️ **三个计数全显示**（TODO-296 · 裁决 2026-12-14 §6）——
@@ -269,7 +297,11 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
                       不可靠 {result.unreliable_count}
                     </Tag>
                     <Tag
-                      color={result.skipped_count > 0 ? 'gold' : undefined}
+                      /* ⚠️ **不设色**（TODO-300 #8）—— antd v5 **无 `grey` 预设** ⇒
+                      * 「灰」只能是**无色默认**；而 `gold`（金色）语义留给
+                      * 「不可靠」那一档（orange）⇒ ⇒ ⇒ 跳过档**不带颜色**，
+                      * 非零与否看 `data-nonzero` + 数字本身。 */
+                      color={undefined}
                       data-testid="import-result-skipped"
                       data-nonzero={result.skipped_count > 0 ? 'true' : 'false'}
                     >

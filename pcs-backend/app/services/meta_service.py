@@ -386,6 +386,30 @@ def _pick_message(messages: list[str]) -> str:
     return min(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0]
 
 
+def _pick_status(statuses: list[int]) -> int:
+    """同码多处的 HTTP 状态码**确定性**选择（众数优先 · 同频取最小）。
+
+    ## 为什么
+
+    此前 `http` 取的是「**先扫到的**那个」⇒ ⇒ ⇒ **依赖 `glob` 的文件系统
+    顺序** ⇒ ⇒ ⇒ 换台机器 / 目录顺序变了 ⇒ ⇒ ⇒ **同一份代码导出两份词表**
+    ⇒ ⇒ ⇒ 前端按 `http` 分流（401 跳登录 / 403 禁用 / 422 行内报错）⇒ ⇒ ⇒
+    分流口径会**静默漂移**。
+
+    ⇒ ⇒ ⇒ 与 `message` 的 `_pick_message` 同款处理：**众数优先**（多数 raise
+    点的状态码 = 常态）· **同频取最小**（⇒ 与扫描顺序无关）。
+
+    ⚠️ `ui_behavior` 由**选中的状态码**派生 ⇒ ⇒ ⇒ 两者永远自洽。
+    """
+    if not statuses:
+        return 400
+    counts: dict[int, int] = {}
+    for s in statuses:
+        counts[s] = counts.get(s, 0) + 1
+    # 众数最多 ⇒ 同频取最小 ⇒ 与扫描顺序无关
+    return min(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+
+
 def _const_int(node: ast.expr | None) -> int | None:
     """取字面量整数（**属性形态也算** —— `status.HTTP_429_TOO_MANY_REQUESTS`）。
 
@@ -450,7 +474,7 @@ def _error_response_call(node: ast.expr) -> ast.Call | None:
     return None
 
 
-def _scan_error_codes() -> list[dict[str, Any]]:
+def _scan_error_codes(files: list[str] | None = None) -> list[dict[str, Any]]:
     """AST 扫 app/ 全仓的**错误码**（三类来源 · 全部**派生**）。
 
     | 来源 | 产出 | 为什么 |
@@ -464,13 +488,18 @@ def _scan_error_codes() -> list[dict[str, Any]]:
     **无分支可走** ⇒ ⇒ ⇒ 403 与 500 在前端长得一样（TODO-291 #10）。
 
     ⇒ 全部**从源码派生**（不手工名单）⇒ ⇒ ⇒ 改了 handler ⇒ 词表自动跟着走。
+
+    ⚠️ `files` 参数（**仅测试用**）⇒ ⇒ ⇒ 让「扫描顺序无关」这件事**可测**
+    ⇒ ⇒ ⇒ 否则只能靠「换台机器看看词表变没变」来验。
     """
     codes: dict[str, dict[str, Any]] = {}
     #: 同码的**候选文案**（评审 MINOR · M-4 ⇒ 选哪条必须是**确定性**的）
     candidates: dict[str, list[str]] = {}
+    #: 同码的**候选状态码**（TODO-300 #5 ⇒ 取哪个也必须是**确定性**的）
+    statuses: dict[str, list[int]] = {}
 
     def _put(code: str, status: int, msg: str, *, authoritative: bool = False) -> None:
-        """登记一个码（同码多处 ⇒ **候选**文案，最后统一**确定性**地选一条）。
+        """登记一个码（同码多处 ⇒ **候选**文案/状态码，最后统一**确定性**地选）。
 
         ⚠️ `authoritative=True`（**显式登记的域码**）⇒ 那条文案是**权威的**
         ⇒ ⇒ ⇒ 直接覆盖其它候选（不参与众数竞争）。
@@ -483,13 +512,14 @@ def _scan_error_codes() -> list[dict[str, Any]]:
                 "ui_behavior": _UI_BEHAVIORS.get(status, "block_toast"),
             }
             candidates[code] = []
+        statuses.setdefault(code, []).append(status)
         if authoritative:
             codes[code]["message"] = msg
             candidates[code] = [msg]
             return
         candidates[code].append(msg)
 
-    for fn in glob.glob("app/**/*.py", recursive=True):
+    for fn in files if files is not None else glob.glob("app/**/*.py", recursive=True):
         if "test_" in fn or "/migrations/" in fn:
             continue
         with open(fn) as f:
@@ -544,8 +574,14 @@ def _scan_error_codes() -> list[dict[str, Any]]:
         )
     # ⚠️ **同码多处的文案** ⇒ **确定性**地选一条（评审 MINOR · M-4）
     # ⇒ ⇒ ⇒ 规则见 `_pick_message`（众数优先 · 同频取字典序最小 ⇒ 与扫描顺序无关）。
+    # ⚠️ **同码多处的状态码** ⇒ 同样**确定性**地选（TODO-300 #5）
+    # ⇒ ⇒ ⇒ 规则见 `_pick_status`（众数优先 · 同频取最小 ⇒ 与扫描顺序无关）。
+    # ⇒ ⇒ ⇒ `ui_behavior` 由**选中的状态码**派生 ⇒ ⇒ ⇒ 两者永远自洽。
     for code, entry in codes.items():
         entry["message"] = _pick_message(candidates.get(code, []))
+        status = _pick_status(statuses.get(code, []))
+        entry["http"] = status
+        entry["ui_behavior"] = _UI_BEHAVIORS.get(status, "block_toast")
     return sorted(codes.values(), key=lambda e: e["code"])
 
 

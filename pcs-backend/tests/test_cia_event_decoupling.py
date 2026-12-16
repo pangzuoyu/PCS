@@ -65,12 +65,12 @@ async def _seed_parent_child(db_session):
     db_session.add(pipe)
     await db_session.flush()
     tracker = LineageTracker(db_session)
-    parent = await tracker.track(record=pipe, source="PARENT")
+    parent = await tracker.track(record=pipe, source="USER")
 
     child = _make_pipe(line_no="P-CHILD")
     db_session.add(child)
     await db_session.flush()
-    child_lineage = await tracker.track(record=child, source="CHILD")
+    child_lineage = await tracker.track(record=child, source="AI")
     child_lineage.parent_lineage_id = parent.lineage_id
     _set_signed(child, RecordSignStatus9.CHECKED)
     await db_session.flush()
@@ -208,7 +208,7 @@ async def test_scan_stale_does_not_count_when_no_listener(db_session):
     pipe.record_hash = "h2"
     await db_session.flush()
     await LineageTracker(db_session).track(
-        record=pipe, source="SEED", change_summary="baseline",
+        record=pipe, source="CALC", change_summary="baseline",
         change_diff={"hash": "stale_hash_xxx"},
     )
     await db_session.flush()
