@@ -10324,6 +10324,87 @@
         "review-medium",
         "validation"
       ]
+    },
+    {
+      "id": "bug-2389",
+      "timestamp": "2026-12-16T10:05:00+08:00",
+      "error_message": "裁决实施批 E · Task 0 迁移不完整 ⇒ 默认车道 **36 failed**：① 4 个文件（`test_pipe_net.py` 7 例 · `test_record_edits_endpoint.py` 9 例 · `test_streams_state_machine_api.py` 7 例 · `test_gas_media_and_low_temp_heat_api.py` 7 例）**迁到 `strict_client` 却没补 `UserProject` 授权** ⇒ ⇒ ⇒ 守卫真跑 ⇒ ⇒ ⇒ 全部 `404 PROJECT_NOT_FOUND`；② `tests/scripts/test_check_sast.py` 2 例 + `tests/scripts/test_audit_guard_candidates.py` 4 例",
+      "file": "pcs-backend/tests/api/v1/test_pipe_net.py",
+      "root_cause": "**只改夹具名 ≠ 迁移完成** —— `client` 会**自动补 `UserProject` 行**，`strict_client` 不会 ⇒ ⇒ ⇒ 迁过去的每个用例都必须**显式声明自己的项目授权**（`grant_actor_project` / `grant_project`）⇒ ⇒ ⇒ 漏一个就是整组 404。⚠️ 派生坑：**JWT 带 `user_id` claim** 的用例必须用 `grant_project(user_id, project_id)`，按用户名授权的用 `grant_actor_project`。",
+      "fix": "✅ **已修**（2026-12-16 · 裁决实施批 E · 批末车道）⇒ ⇒ ⇒ ① 4 个文件补授权：`test_streams_state_machine_api.py` 在 `make_stream` fixture 里给 **3 个 actor**（`designer` / `pc` / `d`）授权；`test_gas_media_and_low_temp_heat_api.py` 在 `project` fixture 里只授权 **`test-user`**（⚠️ **不授权 `viewer_headers` 的 `v`** —— 那条要断言 **403**（角色闸）⇒ 授权了反而可能被项目角色闸改成 404）；`test_record_edits_endpoint.py` 在 `_make_record` 里**按记录自己的 `project_id`** 授权（⚠️ `test_other_project_record_is_404` **故意不授权** ⇒ 那是「越权 ⇒ 404」那条）；`test_pipe_net.py` 每个用例按自己那个随机 `project_id` 授权；② `tests/scripts/test_check_sast.py`：删豁免后**台账合法地是空的** ⇒ 「台账非空」判据作废（改成「能解析 + 每条写齐三要素」），**变异自证**从「清空台账 ⇒ C1 变红」换成「**塞一条陈旧豁免** ⇒ C2 变红」（`B701` 已修 ⇒ 真仓无 HIGH ⇒ 清空台账本来就该绿 ⇒ 旧变异是**空断言**）；③ `tests/scripts/test_audit_guard_candidates.py` + `scripts/guard_candidate_verdicts.py`：批 E 新增 5 个**全局模板**端点 ⇒ ⇒ ⇒ 判定表补 5 条 `NO_GUARD_NEEDED` ⇒ ⇒ ⇒ 候选棘轮 **106 → 111**（**留痕**：是新端点 · 不是守卫被删）+ 判定表下限 **116 → 121**。",
+      "fix_commit": "",
+      "tags": [
+        "todo-141",
+        "strict-client",
+        "project-guard",
+        "sast",
+        "guard-candidates",
+        "batch-e"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-16T10:05:00+08:00"
+    },
+    {
+      "id": "bug-2390",
+      "timestamp": "2026-12-16T10:05:00+08:00",
+      "error_message": "批 E 新增 5 个端点后**没同步守卫候选判定表** ⇒ 对账闸红：「新露出的候选没判定：['POST /project-templates', 'POST /project-templates/{template_id}/approve', ...]」⇒ 候选 106 → 111 ⇒ 棘轮也红",
+      "file": "pcs-backend/scripts/guard_candidate_verdicts.py",
+      "root_cause": "**加端点 = 加候选** —— 工具把「有角色闸但无项目归属守卫」的端点判成候选 ⇒ ⇒ ⇒ 新端点上线**必须**同步判定表 ⇒ ⇒ ⇒ 否则「没人知道它需不需要守卫」。",
+      "fix": "✅ **已修**（2026-12-16 · 裁决实施批 E）⇒ ⇒ ⇒ 判定表补 5 条 `NO_GUARD_NEEDED`（理由：全局模板 · SYSTEM_ADMIN 一人全权（E3）⇒ 无项目维度 · 同 `GET /project-templates`）⇒ ⇒ ⇒ 棘轮与下限各涨 5 条并在注释里**留痕**（是新端点 · 不是工具退步）⇒ ⇒ ⇒ `audit_guard_candidates.py` 退出码回到 0。",
+      "fix_commit": "",
+      "tags": [
+        "guard-candidates",
+        "batch-e",
+        "ratchet"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-16T10:05:00+08:00"
+    },
+    {
+      "id": "bug-2391",
+      "timestamp": "2026-12-16T10:40:00+08:00",
+      "error_message": "AssertionError: got 404: {\"code\":\"HTTP_404\",\"message\":\"CostEstResult not found: <uuid>\"}（/api/v1/locks/CostEstResult/{id}/{acquire|renew|release}）",
+      "file": "pcs-backend/tests/api/v1/test_record_type_vocabulary.py",
+      "root_cause": "裁决实施批 E · Task 0（TODO-141）夹具迁移**漏了一个文件**：`test_record_type_vocabulary.py` 的 `test_locks_accept_a_registry_key_record_type` 迁到了 `strict_client`（去掉 `client` 的自动补授权）⇒ ⇒ ⇒ 但**没补 `UserProject` 授权行** ⇒ ⇒ ⇒ `/locks` 的准入守卫 `check_record_access_or_404` 真跑 ⇒ ⇒ ⇒ 查不到授权 ⇒ ⇒ ⇒ 404「记录不存在」（与「无权」逐字同形）⇒ ⇒ ⇒ 本例测的是**词表**（注册表键 vs 表名）不是授权 ⇒ ⇒ ⇒ 授权本应补上。同批第 1 轮默认车道（36 failed）里它**没红** ⇒ ⇒ ⇒ 说明「批量改夹具名」的迁移方式**漏掉了逐例的授权核对**（同名形状的第 5 个文件）。",
+      "fix": "给 `test_locks_accept_a_registry_key_record_type` 加 `grant_actor_project` 夹具 + `_seeded_project_id()` 辅助函数（从种子行读 `project_id`）⇒ ⇒ ⇒ 按「记录属于哪个项目就授权哪个项目」补 `UserProject` 行 ⇒ ⇒ ⇒ 19 passed。⚠️ 教训：`client` → `strict_client` 的迁移**不能只改夹具名** ⇒ ⇒ ⇒ 每个带项目维度的请求都要逐例补授权 ⇒ ⇒ ⇒ 批量改名会漏（第 4 批漏 4 个文件、第 3 批又漏 1 个）。",
+      "tags": [
+        "todo-141",
+        "strict_client",
+        "migration",
+        "test-fixture",
+        "locks",
+        "batch-e"
+      ],
+      "related_bugs": [
+        "bug-2389",
+        "bug-2390"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-16T10:40:00+08:00"
+    },
+    {
+      "id": "bug-2392",
+      "timestamp": "2026-12-16T11:05:00+08:00",
+      "error_message": "AssertionError: got 404: {\"code\":\"HTTP_404\",\"message\":\"CostEstResult not found: <uuid>\"}（test_edit_lock_api.py 8 个用例）",
+      "file": "pcs-backend/tests/api/v1/test_edit_lock_api.py",
+      "root_cause": "裁决实施批 E · Task 0（TODO-141）夹具迁移**第 6 个漏网文件**：文件里**已经有** `_seed_and_grant` 辅助函数（早前迁移加的），但那 8 个用例仍直接调 `seed_lock_record` ⇒ ⇒ ⇒ 没补 `UserProject` 授权 ⇒ ⇒ ⇒ `/locks` 准入守卫真跑 ⇒ ⇒ ⇒ 404「记录不存在」。⚠️ **更要紧的是「为什么第 1/2 轮默认车道没报出来」**：这 8 个用例依赖 `lock_service` 夹具 ⇒ ⇒ ⇒ **Redis 没起时 `pytest.skip`** ⇒ ⇒ ⇒ 之前的「绿灯」里这 8 条是**跳过换来的**，不是真跑过 ⇒ ⇒ ⇒ 2026-12-16 10:2x 期间 Redis 被 `docker compose up` 拉起 ⇒ ⇒ ⇒ 它们第一次真跑 ⇒ ⇒ ⇒ 集体 404 ⇒ ⇒ ⇒ 暴露「绿得可疑」。",
+      "fix": "8 个用例改用 `_seed_and_grant`（并把辅助函数的模型改成按 `record_type` 从 `RECORD_TYPE_REGISTRY` 取 ⇒ 原来写死 `CostEstResult` ⇒ `PsychroResult` 取不到）⇒ 12 passed。⚠️ **教训（比 bug 本身重要）**：①「`client` → `strict_client` 的迁移」不能只改夹具名，要逐例补授权；②**依赖外部服务的用例在服务没起时被 skip ⇒ 「车道绿」不代表它们跑过** ⇒ ⇒ ⇒ 判据必须写「跑没跑 + 多少 passed」并**核对 skip 数** ⇒ ⇒ ⇒ skip 数异常变化（395 → 386 → 本轮）本身就是信号。",
+      "tags": [
+        "todo-141",
+        "strict_client",
+        "migration",
+        "locks",
+        "redis",
+        "skip-masked",
+        "batch-e",
+        "false-green"
+      ],
+      "related_bugs": [
+        "bug-2389",
+        "bug-2391"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-12-16T11:05:00+08:00"
     }
   ]
 }
