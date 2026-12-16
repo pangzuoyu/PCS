@@ -63,12 +63,12 @@ from pathlib import Path
 
 import pytest
 
-#: **整个 `tests/` 树**（本文件在 `tests/api/v1/` ⇒ `parents[1]`）。
+#: **整个 `tests/` 树**（本文件在 `tests/api/v1/` ⇒ ⇒ ⇒ `parents[2]`）。
 #:
 #: ⚠️ 2026-12-16（裁决实施批 F · TODO-320）：**扫描根从 `tests/api/v1/**`
 #: 扩到全树** ⇒ ⇒ ⇒ `tests/services/**` · `tests/test_*.py` 里的文件
 #: ⇒ ⇒ ⇒ **不再有豁免区** ⇒ ⇒ ⇒ 「收敛」才是真的收敛。
-TESTS_DIR = Path(__file__).resolve().parents[1]
+TESTS_DIR = Path(__file__).resolve().parents[2]
 
 #: ⚠️ **棘轮**：允许用 `client` 的文件数**上限** ⇒ ⇒ ⇒ **只许降不许涨**。
 #:
@@ -191,6 +191,24 @@ def helper():
     )
     # ⇒ 理由太短 ⇒ 不算合格理由
     assert _marker_reason("# client-ok: 太短\n") is None
+
+
+def test_自检_扫描根是整个tests树():
+    """⚠️ **扫描根错一级 ⇒ 守卫恒绿**（2026-12-16 批 F 评审 HIGH 发现）。
+
+    本文件在 `tests/api/v1/` ⇒ ⇒ ⇒ `parents[0]`=本目录 · `parents[1]`=`tests/api/`
+    · `parents[2]`=**`tests/`** ⇒ ⇒ ⇒ 扫描根**必须**是 `parents[2]`
+    ⇒ ⇒ ⇒ 写成 `parents[1]` ⇒ ⇒ ⇒ 只扫 `tests/api/**`
+    ⇒ ⇒ ⇒ 下一个人在 `tests/services/xxx_test.py` 里用 `client` 且不写理由
+    ⇒ ⇒ ⇒ **口径闸扫不到 · 棘轮也不计数** ⇒ ⇒ ⇒ **守卫恒绿**（= TODO-141 白做）。
+
+    ⇒ ⇒ ⇒ 这里钉住**扫描根的形状** ⇒ ⇒ ⇒ 再写错就红。
+    """
+    assert TESTS_DIR.name == "tests", f"扫描根错了：{TESTS_DIR}"
+    # ⇒ ⇒ ⇒ `tests/` 的标志物：`conftest.py` 在**根**、`api/` 与 `services/` 都在**根**下
+    assert (TESTS_DIR / "conftest.py").exists(), f"扫描根不是 tests/ 根：{TESTS_DIR}"
+    assert (TESTS_DIR / "api" / "v1").is_dir(), f"扫描根不是 tests/ 根：{TESTS_DIR}"
+    assert (TESTS_DIR / "services").is_dir(), f"扫描根不是 tests/ 根：{TESTS_DIR}"
 
 
 # ---------------------------------------------------------------------------
