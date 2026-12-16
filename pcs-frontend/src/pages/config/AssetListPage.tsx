@@ -119,8 +119,15 @@ export function AssetListPage({ assets, onEdit, onApprove, onVersion }: Props): 
       setRows((prev) => prev.map((r) => (r.asset_id === updated.asset_id ? updated : r)));
     } catch (err) {
       const env = extractPcsError(err);
+      // ⚠️ **别把角色写死成 SYSTEM_ADMIN**（2026-12-16 评审 LOW 发现）：
+      // 四个动作的 ACL **各不相同**（submit 允许 DESIGNER；
+      // approve / publish / obsolete 只允许 PROCESS_CONTROLLER / SYSTEM_ADMIN）
+      // ⇒ ⇒ ⇒ 写死会把「DESIGNER 做 submit 被拒」也说成「需要 SYSTEM_ADMIN」
+      // ⇒ ⇒ ⇒ 优先用**后端原文**（`需要角色 [...]`）⇒ 拿不到才兜底。
       setFlowError(
-        isPermissionError(err) ? '该操作需要 SYSTEM_ADMIN' : (env?.message ?? '操作失败'),
+        isPermissionError(err)
+          ? (env?.message ?? '权限不足：该操作需要更高角色')
+          : (env?.message ?? '操作失败'),
       );
     } finally {
       setBusyId(null);

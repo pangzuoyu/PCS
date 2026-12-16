@@ -9,7 +9,8 @@
  * | FF-2 | 按钮**全都可点** ⇒ 用户点了才知道不行 | DRAFT→提交 · PENDING→审批 · APPROVED→发布 · PUBLISHED→下架 |
  * | FF-3 | 点了**不发请求**（只有死 prop） | 打 `POST /api/v1/config/assets/{id}/{action}` |
  * | FF-4 | 成功后页面状态**不变** ⇒ 用户以为没生效 | 该行状态**就地更新**（后端返回的摘要为准） |
- * | FF-5 | 403 说「失败」⇒ 用户不知道自己没权限 | 「该操作需要 SYSTEM_ADMIN」 |
+ * | FF-5 | 403 说「失败」⇒ 用户不知道自己没权限 | 显示**后端原文**（`需要角色 [...]`）|
+ * | FF-6 | 403 兜底文案**写死** SYSTEM_ADMIN ⇒ 与实际 ACL 不符 | 兜底文案**不写死**角色 |
  *
  * ⚠️ **单独一个文件**（不塞进 `AssetListPage.test.tsx`）—— 那一整份**不用**
  * MSW（纯 props 渲染）⇒ ⇒ ⇒ 把它接上 MSW 会让**全部**既有用例都被
@@ -68,6 +69,11 @@ const ACTIONS = ['submit', 'approve', 'publish', 'obsolete'] as const;
 let calls: { assetId: string; action: string }[] = [];
 /** 动作端点的返回（由用例改）。 */
 let actionStatus = 200;
+/** 动作端点失败时的**响应体**（由用例改 ⇒ 测「后端没给 message」）。 */
+let actionBody: Record<string, string> = {
+  code: 'HTTP_403',
+  message: '需要角色 [SYSTEM_ADMIN]',
+};
 
 const server = setupServer(
   http.post('/api/v1/config/assets/:assetId/:action', ({ params }) => {
@@ -75,10 +81,7 @@ const server = setupServer(
     const action = String(params.action);
     calls.push({ assetId, action });
     if (actionStatus !== 200) {
-      return HttpResponse.json(
-        { code: 'HTTP_403', message: '需要角色 [SYSTEM_ADMIN]' },
-        { status: actionStatus },
-      );
+      return HttpResponse.json(actionBody, { status: actionStatus });
     }
     const row = ROWS.find((r) => r.asset_id === assetId);
     return HttpResponse.json({
@@ -100,6 +103,7 @@ describe('AssetListPage —— 配置资产的状态流转动作', () => {
   beforeEach(() => {
     calls = [];
     actionStatus = 200;
+    actionBody = { code: 'HTTP_403', message: '需要角色 [SYSTEM_ADMIN]' };
   });
 
   it('FF-1/FF-2：每行只有当前状态对应的那一个流转动作可点', () => {
@@ -136,11 +140,28 @@ describe('AssetListPage —— 配置资产的状态流转动作', () => {
     );
   });
 
-  it('FF-5：403 ⇒ 「该操作需要 SYSTEM_ADMIN」', async () => {
+  it('FF-5：403 ⇒ 显示**后端原文**（不写死 SYSTEM_ADMIN）', async () => {
+    // ⚠️ 2026-12-16 评审 LOW 发现：原实现把角色**写死**成 SYSTEM_ADMIN
+    // ⇒ ⇒ ⇒ 四个动作的 ACL 各不相同（submit 允许 DESIGNER）
+    // ⇒ ⇒ ⇒ 「DESIGNER 被拒」也被说成「需要 SYSTEM_ADMIN」⇒ ⇒ ⇒ **说谎**。
+    // ⇒ ⇒ ⇒ 现在显示**后端原文**（`需要角色 [...]`）。
     actionStatus = 403;
     render(<AssetListPage assets={ROWS} />);
     fireEvent.click(within(rowOf('a-draft')).getByTestId('asset-action-submit'));
     await waitFor(() => expect(screen.getByTestId('asset-flow-error')).toBeTruthy());
-    expect(screen.getByText('该操作需要 SYSTEM_ADMIN')).toBeTruthy();
+    expect(screen.getByText('需要角色 [SYSTEM_ADMIN]')).toBeTruthy();
+  });
+
+  it('FF-6：403 **没有 message** ⇒ 兜底文案（不是空的，也不是写死的角色）', async () => {
+    // ⇒ ⇒ ⇒ 后端**没给** message 时也要有话说 ⇒ ⇒ ⇒ 且**不写死** SYSTEM_ADMIN
+    // ⇒ ⇒ ⇒（submit 的 ACL 里**有** DESIGNER ⇒ 写死就是错的）
+    actionStatus = 403;
+    actionBody = {};
+    render(<AssetListPage assets={ROWS} />);
+    fireEvent.click(within(rowOf('a-draft')).getByTestId('asset-action-submit'));
+    await waitFor(() => expect(screen.getByTestId('asset-flow-error')).toBeTruthy());
+    expect(screen.getByText('权限不足：该操作需要更高角色')).toBeTruthy();
+    expect(screen.queryByText('该操作需要 SYSTEM_ADMIN')).toBeNull();
+    actionBody = { code: 'HTTP_403', message: '需要角色 [SYSTEM_ADMIN]' };
   });
 });

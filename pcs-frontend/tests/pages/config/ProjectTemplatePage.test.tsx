@@ -77,6 +77,8 @@ const ROWS: Summary[] = [
 
 /** 列表被拉了几次（初始 1 次 + 失败后的重拉）。 */
 let listCalls = 0;
+/** 「新建模板」端点被打了几次（校验失败时**不该**被打）。 */
+let createCalls = 0;
 /** 动作端点的返回（由用例改）。 */
 let actionStatus = 200;
 let actionBody: Record<string, unknown> = {
@@ -97,6 +99,7 @@ const server = setupServer(
     return HttpResponse.json(actionBody, { status: actionStatus });
   }),
   http.post('/api/v1/project-templates', () => {
+    createCalls += 1;
     return HttpResponse.json({ ...ROWS[0], name: '新建模板' }, { status: 201 });
   }),
 );
@@ -112,6 +115,7 @@ describe('ProjectTemplatePage —— 项目模板治理页', () => {
   afterAll(() => server.close());
   beforeEach(() => {
     listCalls = 0;
+    createCalls = 0;
     actionStatus = 200;
     actionBody = { code: 'TEMPLATE_BAD_TRANSITION', message: 'DRAFT → publish 不允许' };
     useAuth.getState().setSession({
@@ -222,5 +226,26 @@ describe('ProjectTemplatePage —— 项目模板治理页', () => {
     render(<ProjectTemplatePage />);
     await waitFor(() => expect(screen.getByText('草稿模板')).toBeTruthy());
     expect(screen.getByTestId('template-create-btn')).toBeTruthy();
+  });
+
+  it('RF-6：新建模板**校验失败** ⇒ 不发请求、**不**冒未处理的 Promise rejection', async () => {
+    // ⚠️ 2026-12-16 评审 LOW 发现：`form.validateFields()` 写在 `try` **之外**
+    // ⇒ ⇒ ⇒ 校验失败时 reject **逃出** `save()`（`onOk={() => void save()}` 不接）
+    // ⇒ ⇒ ⇒ 浏览器控制台出现 `Uncaught (in promise)` ⇒ ⇒ ⇒ 批末闸门红。
+    // ⇒ ⇒ ⇒ 本用例同时钉住两件事：① 不发请求 ② **没有**未处理 rejection
+    //    （vitest 会把未处理 rejection 直接算成**用例失败** ⇒ ⇒ ⇒ 自动兜住）。
+    render(<ProjectTemplatePage />);
+    await waitFor(() => expect(screen.getByText('草稿模板')).toBeTruthy());
+
+    fireEvent.click(screen.getByTestId('template-create-btn'));
+    await waitFor(() => expect(screen.getByText('新建项目模板')).toBeTruthy());
+
+    // ⚠️ **不填模板名** ⇒ antd 校验必失败 ⇒ 不该发出创建请求
+    const okBtn = document.querySelector('.ant-modal-footer .ant-btn-primary');
+    expect(okBtn, '弹窗的「确定」按钮').toBeTruthy();
+    fireEvent.click(okBtn as Element);
+
+    await waitFor(() => expect(screen.getByText('请填模板名称')).toBeTruthy());
+    expect(createCalls, '校验失败 ⇒ 不该发请求').toBe(0);
   });
 });

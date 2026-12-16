@@ -76,6 +76,17 @@ const ACTION_LABEL: Record<TemplateAction, string> = {
 
 const ACTIONS: readonly TemplateAction[] = ['submit', 'approve', 'publish', 'obsolete'];
 
+/**
+ * 是不是 **antd 的表单校验错误**（`validateFields()` 的 reject 值）。
+ *
+ * ⚠️ antd 的校验错误**带 `errorFields`** ⇒ ⇒ ⇒ 字段上**已经标红**了
+ * ⇒ ⇒ ⇒ 不必再弹一条「操作失败」⇒ ⇒ ⇒ 只吞掉。
+ * ⚠️ **业务错误不带 `errorFields`** ⇒ ⇒ ⇒ 它们照旧走 `extractPcsError`。
+ */
+function isFormValidationError(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && 'errorFields' in err;
+}
+
 /** 后端状态串 → 词表里的状态（**未知状态返回 `null`**，不猜）。 */
 function statusOf(status: string): ConfigAssetStatus | null {
   return (STATUSES as readonly string[]).includes(status)
@@ -159,10 +170,14 @@ export function ProjectTemplatePage(): JSX.Element {
   }
 
   async function save(): Promise<void> {
-    const values = await form.validateFields();
     setSaving(true);
     setError(null);
     try {
+      // ⚠️ `validateFields()` 校验失败会 **reject** ⇒ ⇒ ⇒ **必须**待在 try 里
+      // ⇒ ⇒ ⇒ 否则 reject 逃出 `save()`（`onOk={() => void save()}` 不接）
+      // ⇒ ⇒ ⇒ 浏览器控制台出现 `Uncaught (in promise)` ⇒ ⇒ ⇒ 批末闸门
+      // ⇒ ⇒ ⇒ 「控制台无 error」直接红（2026-12-16 评审 LOW 发现）。
+      const values = await form.validateFields();
       await projectTemplatesApi.create({
         name: values.name,
         industry: values.industry ? values.industry : null,
@@ -175,6 +190,9 @@ export function ProjectTemplatePage(): JSX.Element {
       form.resetFields();
       await reload();
     } catch (err) {
+      // ⚠️ antd 的**表单校验**错误**已经在字段上标红**了 ⇒ ⇒ ⇒ 这里只吞掉
+      // ⇒ ⇒ ⇒ （`errorFields` 是 antd 校验错误的形状 ⇒ 不是业务失败）
+      if (isFormValidationError(err)) return;
       const env = extractPcsError(err);
       // ⚠️ 校验失败（422）时**不关弹窗** ⇒ 用户能改完再提交。
       setError(env?.message ?? '创建失败');
