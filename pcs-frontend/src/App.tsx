@@ -32,6 +32,7 @@ import {
   PipeNetRoute,
   PipeRoute,
   PmsRoute,
+  ProjectTemplateRoute,
   PropertySearchRoute,
   PsvRoute,
   PsvStandardProfileRoute,
@@ -75,6 +76,9 @@ const router = createBrowserRouter([
       { path: 'config/formula-editor', element: <FormulaEditorRoute /> },
       { path: 'config/template-file', element: <TemplateFileRoute /> },
       { path: 'config/coefficient-editor', element: <CoefficientEditorRoute /> },
+      // ⚠️ **路径逐字**（SPEC §5.2 路由表）：`/config/project-templates`
+      //    ⇒ ⇒ ⇒ **不是** `/config/templates`（那是「模板文件」）。
+      { path: 'config/project-templates', element: <ProjectTemplateRoute /> },
 
       // 物流
       { path: 'sim/streams', element: <StreamListRoute /> },

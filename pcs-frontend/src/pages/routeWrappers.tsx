@@ -57,6 +57,7 @@ import { ApprovalPanelPage } from './config/ApprovalPanelPage';
 import { AssetListPage } from './config/AssetListPage';
 import { CoefficientTableEditorPage } from './config/CoefficientTableEditorPage';
 import { FormulaEditor, FormulaEditorPage } from './config/FormulaEditorPage';
+import { ProjectTemplatePage } from './config/ProjectTemplatePage';
 import { TemplateFilePage } from './config/TemplateFilePage';
 import { FlashComputePage } from './flash/FlashComputePage';
 import { EquipmentListPage } from './equip/EquipmentListPage';
@@ -216,6 +217,17 @@ export function AssetListRoute(): JSX.Element {
   // 所以这里不带参数（少一次往返，且过滤逻辑只有一处）。
   const { data: assets } = useFetch<ConfigAsset[]>('/api/v1/config/assets', []);
   return <AssetListPage assets={assets} />;
+}
+/**
+ * 项目模板**治理页**（裁决实施批 F · TODO-314）。
+ *
+ * ⚠️ **页面自己取数**（不走 `useFetch`）—— 治理页要「动作失败 ⇒ **重新拉列表**」
+ * （状态可能已被别人改过）⇒ ⇒ ⇒ 而 `useFetch` **没有 refetch 能力**
+ * ⇒ ⇒ ⇒ 数据归页面自己（`projectTemplatesApi.listAll()`）⇒ ⇒ ⇒ 列表与动作
+ * 在**同一个状态源**里 ⇒ ⇒ ⇒ 重拉不会与页面状态打架。
+ */
+export function ProjectTemplateRoute(): JSX.Element {
+  return <ProjectTemplatePage />;
 }
 export function CoefficientEditorRoute(): JSX.Element {
   return <CoefficientTableEditorPage rows={[]} />;

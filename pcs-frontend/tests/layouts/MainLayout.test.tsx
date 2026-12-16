@@ -220,6 +220,8 @@ describe('MainLayout —— 「管理」菜单组（P9B-2 · T7）', () => {
     expect(screen.getByText('建项目')).toBeTruthy();
     expect(screen.getByText('审计日志')).toBeTruthy();
     expect(screen.getByText('管理')).toBeTruthy();
+    // ⚠️ 批 F（TODO-314）：项目模板治理页**全端点限 SYSTEM_ADMIN** ⇒ 同口径隐藏
+    expect(screen.getByText('项目模板')).toBeTruthy();
   });
 
   it('⚠️ 非 SYSTEM_ADMIN ⇒ 「用户管理」**不出现**（入口隐藏，不是进去吃 403）', async () => {
@@ -236,6 +238,8 @@ describe('MainLayout —— 「管理」菜单组（P9B-2 · T7）', () => {
     expect(screen.queryByText('建项目')).toBeNull();
     // ⚠️ 审计日志**对所有角色可见**（tab 内部再按角色禁用）
     expect(screen.getByText('审计日志')).toBeTruthy();
+    // ⚠️ 「项目模板」治理页同口径 ⇒ 非 SYSTEM_ADMIN **看不到入口**
+    expect(screen.queryByText('项目模板')).toBeNull();
   });
 });
 
