@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T10:42:07.217Z
-> Files: 2092 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T11:57:11.709Z
+> Files: 2098 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4527 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~47375 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~48106 tok)
 
 ## .claude/rules/
 
@@ -244,6 +244,7 @@
 - `qa-report-pcs-backend-2026-12-16-ruling-batch5.md` — QA 报告 · PCS 后端 · 裁决实施批 E（**配置面批**） (~3126 tok)
 - `qa-report-pcs-backend-2026-12-16-ruling-batch6.md` — QA 报告 —— 裁决实施批 F（前端治理批）· 2026-12-16 (~1398 tok)
 - `qa-report-pcs-backend-2026-12-16-ruling-batch7.md` — QA 报告 —— 裁决实施批 G（未解决问题 1~5 收口批）· 2026-12-16 (~2163 tok)
+- `qa-report-pcs-backend-2026-12-16-ruling-batch8.md` — QA 报告 —— 裁决实施批 H（ADR 措辞 + 列注释迁移 + 脚本 + mock 角色）· 2026-12-16 (~382 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -579,7 +580,7 @@
 - `0021-state-point-equipment-links.md` — （已被替代）状态点之间通过设备关联，设备计算自动产生下游状态点 (~106 tok)
 - `0022-independent-stream-chains.md` — 物流与设备的连接模型：独立物流链——一条物流=一个管段，设备是物流间的转换函数 (~244 tok)
 - `0024-snapshot-only-before-data-modification.md` — 快照仅在"数据即将被修改"瞬间创建，移除 STALE 自动存盘 (~394 tok)
-- `0025-equipment-eventual-consistency-window.md` — 设备联动最终一致性窗口 ≤ 5 分钟（CIA 异步传播） (~353 tok)
+- `0025-equipment-eventual-consistency-window.md` — 设备联动最终一致性窗口 ≤ 5 分钟（CIA 异步传播） (~933 tok)
 - `0027-heat-results-dual-track.md` — P5-4 实施状态：duty 双轨字段已就位（决策 5 跟踪项闭环） (~1794 tok)
 - `0028-psv-multi-standard-engine.md` — PSV 多标准引擎：项目级显式配置 + 双路径隔离 + 公式溯源 (~2827 tok)
 - `0029-toe-conversion-and-detail-htri-templates.md` — ADR-0029：折标煤系数组与 DETAIL/HTRI 模板入库 (~361 tok)
@@ -912,6 +913,7 @@
 - `2026-12-15-ruling-implementation-batch5.md` — 裁决实施批 E —— **配置面批**（`TODO-206` + `customer_approval` 代录闸 + `TODO-219`） (~1797 tok)
 - `2026-12-16-ruling-implementation-batch6.md` — 裁决实施批 F（前端治理批）Implementation Plan (~3938 tok)
 - `2026-12-16-ruling-implementation-batch7.md` — 裁决实施批 G —— 未解决问题 1~5 收口（2026-12-16） (~2334 tok)
+- `2026-12-16-ruling-implementation-batch8.md` — 裁决实施批 H —— ADR 措辞 + 列注释迁移 + 脚本 + mock 角色（2026-12-16） (~1994 tok)
 
 ## docs/superpowers/specs/
 
@@ -1632,6 +1634,7 @@
 - `p10_022_report_files_file_sha256.py` — p10_022：`report_files` 加 `file_sha256` 列（渲染后字节的摘要 · TODO-295）。 (~540 tok)
 - `p10_023_project_template_config_asset.py` — p10_023：项目模板挂进配置治理层（`TODO-206` · 裁决实施批 E · E1/E2/E5）。 (~1723 tok)
 - `p10_024_template_attachment_required_true.py` — p10_024：`customer_approval.attachment_required` 归一为 `true`（TODO-315）。 (~941 tok)
+- `p10_025_column_comments.py` — p10_025：两处**列注释**对齐真实词表（`TODO-283` ② + `TODO-284` ①）。 (~983 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1772,7 +1775,7 @@
 
 - `__init__.py` — 全部 ORM 模型。alembic/env.py 依赖本包导入即注册全部表。 (~334 tok)
 - `calc.py` — 计算结果 ORM 模型（P5-3 计算引擎持久化）。 (~17674 tok)
-- `config_domain.py` — 配置域 ORM 模型（公司/工程级共享配置）。 (~5308 tok)
+- `config_domain.py` — 配置域 ORM 模型（公司/工程级共享配置）。 (~5272 tok)
 - `config.py` — 成本指数 / 元数据型 CONFIG 表（与 config_domain 的业务配置域区分）。 (~11754 tok)
 - `deliverable.py` — 交付物 ORM 模型（P5-3 报告/文档输出）。 (~3801 tok)
 - `enums.py` — 业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。 (~6202 tok)
@@ -1786,7 +1789,7 @@
 - `report.py` — P8 报表与输出 ORM（ADR-P8-001 全直接生成路线）。 (~3942 tok)
 - `sim_import.py` — P3.x SIM-14: sim_imports + sim_import_warnings 表（stateful preview，D-4 等价闭环）。 (~1398 tok)
 - `sim_unit_op.py` — P3.x SIM-15: sim_unit_op_results + 6 专用结果表（单元 SUMMARY 存档）。 (~2006 tok)
-- `system.py` — 系统支撑 ORM 模型（审计/血缘/导入历史）。 (~3458 tok)
+- `system.py` — 系统支撑 ORM 模型（审计/血缘/导入历史）。 (~3763 tok)
 - `util.py` — S1-5 R1: UtilResults ORM (util_results 单表) + jsonb_deprecated marker。 (~8361 tok)
 - `workflow_progress.py` — workflow_progress ORM（ADR-0047 观测层 / SPEC P9A-OBS-001）。 (~1042 tok)
 
@@ -2037,7 +2040,7 @@
 - `p7_open_012_t5_r1_verification.py` — P7 Sprint 2 T5 ≤2% 验收脚本（蜡油加氢 XLS R1 重算对比）。 (~4491 tok)
 - `p7_open_016_config_conformance_audit.py` — PCS 折标系数 vs GB 30251-2024 附录A 表A.1 一致性审计. (~3146 tok)
 - `p7_s3_003_backfill_config_audit.py` — F-P0-001 R1 audit backfill (P7 Sprint 3 / Issue 6). (~1249 tok)
-- `pytest_default.sh` — **默认车道**的唯一入口（TODO-319 · 裁决实施批 F · Task 5）。 (~1219 tok)
+- `pytest_default.sh` — **默认车道**的唯一入口（TODO-319 · 裁决实施批 F · Task 5）。 (~1331 tok)
 - `pytest_e2e.sh` — E2E 车道（隔离 schema · 真 PG）的唯一入口 —— P10-B。 (~246 tok)
 - `pytest_pcs_test.sh` — 真库专属车道（库名 `pcs_test`）的唯一入口。 (~327 tok)
 - `pytest_pg.sh` — 唯一的 PG 车道入口（TODO-099 · 委员会 2026-11-02 裁决 4）。 (~1574 tok)
@@ -2388,7 +2391,7 @@
 - `test_lane_script_body.py` — `lane_script_body` 的**剥注释口径**（P10-F · 评审 #27）。 (~530 tok)
 - `test_migrate_legacy_user_ids.py` — 「遗留账号迁移」脚本的守卫（TODO-137 · P10-C · T0-4）。 (~3871 tok)
 - `test_prometheus_entrypoint.py` — Prometheus 容器入口脚本的守卫（P10-C · 评审 #9 / #13）。 (~1124 tok)
-- `test_pytest_default_gate.py` — `scripts/pytest_default.sh` 的 fail-closed 行为（TODO-319 · 裁决实施批 F · Task 5）。 (~1381 tok)
+- `test_pytest_default_gate.py` — `scripts/pytest_default.sh` 的 fail-closed 行为（TODO-319 · 裁决实施批 F · Task 5）。 (~1698 tok)
 - `test_pytest_e2e_gate.py` — `scripts/pytest_e2e.sh` 的形状守卫（P10-B · T1）。 (~875 tok)
 - `test_pytest_pg_gate.py` — scripts/pytest_pg.sh 的 fail-closed 行为（T0 · TODO-099 · 裁决 4 约束 1）。 (~2387 tok)
 - `test_report_heat_coverage.py` — c4/c5：HEAT DETAIL 覆盖率工具的测试。 (~2226 tok)
@@ -2689,6 +2692,7 @@
 
 ## pcs-frontend/src/mocks/
 
+- `auth.ts` — MSW mock —— **角色判定**（`TODO-325` · 裁决实施批 H · Task 3）。 (~933 tok)
 - `browser.ts` — MSW browser worker — dev 环境挂载（P45-0-5） (~418 tok)
 - `changeNotices.ts` — 变更单闭环的 MSW handlers（TODO-083 · P9A-DLV-011 T4 的前端）。 (~2150 tok)
 - `configAssets.ts` — MSW mock —— 配置资产（`config_assets`）的**状态流转**四端点（裁决实施批 F）。 (~2013 tok)
@@ -2697,7 +2701,7 @@
 - `heat.ts` — P5-4 HEAT MSW handlers + fixtures — 单一来源（防 P5c MEDIUM 双份维护漂移）。 (~1436 tok)
 - `imports.ts` — SIM 导入 MSW handlers（Excel 模板 / 预览 / 提交）· TODO-243。 (~634 tok)
 - `mode.ts` — **mock 通道**的判定（一处真相源）。 (~133 tok)
-- `projectTemplates.ts` — MSW mock —— 项目模板**治理**面（裁决实施批 F · TODO-314）。 (~1700 tok)
+- `projectTemplates.ts` — MSW mock —— 项目模板**治理**面（裁决实施批 F · TODO-314）。 (~1870 tok)
 - `reportBuilder.ts` — REPORT_BUILDER 的 MSW handlers + fixtures（b10–b12 / c6）。 (~3384 tok)
 - `results.ts` — 6 类结果记录的 mock **POST**（TODO-278）。 (~2179 tok)
 - `signatureMatrices.ts` — 签署矩阵的 seed + MSW handlers（TODO-079 · P9A-DLV-011 T3 的前端）。 (~1919 tok)
@@ -2707,6 +2711,7 @@
 
 ## pcs-frontend/src/mocks/domains/
 
+- `auth.ts` — MSW mock —— **认证**（dev-only）。 (~509 tok)
 - `config.ts` — MSW mock —— **配置域**（dev-only）。 (~2423 tok)
 - `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2567 tok)
 
@@ -2859,7 +2864,7 @@
 
 ## pcs-frontend/src/store/
 
-- `auth.ts` — Zustand auth store 形状（双 token + 用户身份 + setSession 写入 + clear 清理）。 (~933 tok)
+- `auth.ts` — Zustand auth store 形状（双 token + 用户身份 + setSession 写入 + clear 清理）。 (~935 tok)
 - `degradation.ts` — 降级横幅的全局状态（P9B-1 · SPEC §6.21 P9A-LCK-004）。 (~182 tok)
 - `projectScope.ts` — 项目作用域 store（P10-H · T1 · TODO-194）。 (~3241 tok)
 
@@ -2947,7 +2952,8 @@
 - `coolTowerStore.test.ts` — mock 的**内存 store**（批 S2l · TODO-277）。 (~1098 tok)
 - `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~12092 tok)
 - `import_handlers.test.ts` — SIM 导入 MSW handlers 真跑测试（TODO-243）。 (~909 tok)
-- `projectTemplateTransitions.test.ts` — MSW mock —— 项目模板**治理**面的状态流转（裁决实施批 F · TODO-314）。 (~1038 tok)
+- `mockRoleGuard.test.ts` — MSW mock —— **角色判定**（`TODO-325` · 裁决实施批 H · Task 3）。 (~777 tok)
+- `projectTemplateTransitions.test.ts` — MSW mock —— 项目模板**治理**面的状态流转（裁决实施批 F · TODO-314）。 (~1341 tok)
 - `reportBuilderStatusFilter.test.ts` — MSW 的 `/report-builder/definitions` 必须**遵守 `status` 查询参数**。 (~782 tok)
 - `resultPosts.test.ts` — 6 类结果记录的 mock POST（TODO-278）。 (~2376 tok)
 - `signFlow.test.ts` — mock 保真度（P9B-2 · 延后的 minor · Batch D）。 (~1878 tok)

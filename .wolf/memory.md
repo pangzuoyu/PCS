@@ -7485,3 +7485,34 @@
 | 18:41 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch7.md | expanded (+14 lines) | ~369 |
 | 18:41 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch7.md | expanded (+22 lines) | ~330 |
 | 18:42 | Edited TODOS.md | expanded (+47 lines) | ~739 |
+| 19:04 | Created docs/superpowers/plans/2026-12-16-ruling-implementation-batch8.md | — | ~2127 |
+| 19:04 | Edited docs/adr/0025-equipment-eventual-consistency-window.md | expanded (+65 lines) | ~638 |
+| 19:04 | Edited pcs-backend/app/models/config_domain.py | 20→18 lines | ~296 |
+| 19:04 | Edited pcs-backend/app/models/system.py | expanded (+15 lines) | ~252 |
+| 19:05 | Created pcs-backend/alembic/versions/p10_025_column_comments.py | — | ~983 |
+| 19:09 | Edited pcs-backend/scripts/pytest_default.sh | 14→17 lines | ~136 |
+| 19:09 | Edited pcs-backend/scripts/pytest_default.sh | 4→8 lines | ~91 |
+| 19:09 | Edited pcs-backend/scripts/pytest_default.sh | 2→3 lines | ~43 |
+| 19:09 | Edited pcs-backend/tests/scripts/test_pytest_default_gate.py | modified test_skip_detail_is_persisted_on_failure() | ~336 |
+| 19:11 | Edited pcs-backend/tests/scripts/test_pytest_default_gate.py | 9→8 lines | ~80 |
+| 19:12 | Edited pcs-backend/tests/scripts/test_pytest_default_gate.py | 2→2 lines | ~35 |
+| 19:14 | Created pcs-frontend/src/mocks/auth.ts | — | ~931 |
+| 19:14 | Edited pcs-frontend/src/mocks/domains/auth.ts | modified if() | ~480 |
+| 19:14 | Edited pcs-frontend/src/mocks/projectTemplates.ts | 11→11 lines | ~80 |
+| 19:14 | Edited pcs-frontend/src/mocks/auth.ts | modified errorEnvelope() | ~35 |
+| 19:14 | Edited pcs-frontend/src/mocks/projectTemplates.ts | inline fix | ~16 |
+| 19:14 | Edited pcs-frontend/src/mocks/projectTemplates.ts | 12→9 lines | ~79 |
+| 19:14 | Edited pcs-frontend/src/mocks/projectTemplates.ts | modified transition() | ~137 |
+| 19:14 | Edited pcs-frontend/src/mocks/projectTemplates.ts | reduced (-8 lines) | ~100 |
+| 19:15 | Edited pcs-frontend/tests/mocks/projectTemplateTransitions.test.ts | expanded (+6 lines) | ~87 |
+| 19:15 | Edited pcs-frontend/tests/mocks/projectTemplateTransitions.test.ts | modified for() | ~253 |
+| 19:15 | Created pcs-frontend/tests/mocks/mockRoleGuard.test.ts | — | ~777 |
+| 19:20 | Edited pcs-frontend/src/store/auth.ts | 3→3 lines | ~56 |
+| 19:21 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch8.md | — | ~408 |
+| 19:56 | Edited TODOS.md | expanded (+6 lines) | ~92 |
+| 19:56 | Edited TODOS.md | 3→8 lines | ~81 |
+| 19:56 | Edited TODOS.md | expanded (+6 lines) | ~91 |
+| 19:56 | Edited TODOS.md | expanded (+7 lines) | ~105 |
+| 19:56 | Edited TODOS.md | expanded (+11 lines) | ~219 |
+| 19:56 | Edited TODOS.md | expanded (+8 lines) | ~145 |
+| 19:57 | Edited TODOS.md | 2→7 lines | ~70 |

@@ -10539,6 +10539,47 @@
       "fix_commit": "0c8f8905",
       "occurrences": 1,
       "last_seen": "2026-12-16"
+    },
+    {
+      "id": "bug-2399",
+      "timestamp": "2026-12-16T19:40:00+08:00",
+      "error_message": "直查列注释时 `col_description(:t::regclass, :i)` ⇒ `psycopg.errors.SyntaxError: syntax error at or near \":\"`",
+      "file": "pcs-backend/alembic/versions/p10_025_column_comments.py（验收查询）",
+      "root_cause": "SQLAlchemy 的 `:t` 是**绑定参数占位符** ⇒ ⇒ ⇒ 后面的 `::regclass`（PG 的 cast 语法）紧跟在参数后面 ⇒ ⇒ ⇒ psycopg 把 `::` 当成**参数的 PostgreSQL 转型语法** ⇒ ⇒ ⇒ 拼出 `':t'::regclass` 的变体 ⇒ ⇒ ⇒ PG 报语法错。⚠️ 第二次仍踩：改写成 `col_description(:t::regclass, a.attnum)` 也一样 —— **参数后面不能再跟 `::`**。",
+      "fix": "改成**纯绑定参数 + JOIN**：从 `pg_class` ⋈ `pg_attribute` 取 `c.oid` / `a.attnum`，再调 `col_description(c.oid, a.attnum)` ⇒ ⇒ ⇒ 整个查询**没有一个 `::`** ⇒ ⇒ ⇒ 两库直查均取到新注释。",
+      "tags": [
+        "batch-h",
+        "alembic",
+        "psycopg",
+        "sql",
+        "column-comment",
+        "tooling"
+      ],
+      "related_bugs": [],
+      "fix_commit": "9d894e44",
+      "occurrences": 2,
+      "last_seen": "2026-12-16"
+    },
+    {
+      "id": "bug-2400",
+      "timestamp": "2026-12-16T20:10:00+08:00",
+      "error_message": "守门测试失败且报「收集到 0 个测试」（假 `uv` 脚本被 dash 判为语法错：`Syntax error: word unexpected (expecting \")\")`）",
+      "file": "pcs-backend/tests/scripts/test_pytest_default_gate.py",
+      "root_cause": "假 `uv` shell 脚本里把 `exit 1 ;;` 写在 `case` 分支**已经用 `;;` 闭合之后** ⇒ ⇒ ⇒ dash 解析到多余的 `;;` ⇒ ⇒ ⇒ 脚本报语法错 ⇒ ⇒ ⇒ **一个用例都没收集到** ⇒ ⇒ ⇒ 守门测试看起来「跑过了」其实是「没跑」。⚠️ **形状危险**：`pytest` 对「收集到 0 个测试」默认**不报错** ⇒ ⇒ ⇒ 绿灯**不携带信息**。",
+      "fix": "把两个命令 + 终结符放进**同一个分支**：`\"  *) echo 'SKIPPED ...' ; echo '1 failed, 1 skipped in 0.02s' ; exit 1 ;;\\n\"` ⇒ ⇒ ⇒ 假 `uv` 能被 dash 正常解析 ⇒ ⇒ ⇒ 守门测试真的跑起来了 ⇒ ⇒ ⇒ 且新增断言「失败路径也落 skip 明细」。",
+      "tags": [
+        "batch-h",
+        "test-harness",
+        "pytest",
+        "shell",
+        "fake-binary",
+        "zero-collected",
+        "todo-324"
+      ],
+      "related_bugs": [],
+      "fix_commit": "1deff4e6",
+      "occurrences": 2,
+      "last_seen": "2026-12-16"
     }
   ]
 }

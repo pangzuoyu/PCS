@@ -2346,3 +2346,32 @@ PG 车道要证「`sign_step` 真的锁读了 `deliverables` 行」⇒ 最初的
 ⇒ ⇒ ⇒ 配套：`pg_stat_activity.query` 有 **1024 字节截断** ⇒ ⇒ ⇒
 长 SELECT 里看不到 `FOR UPDATE` ⇒ ⇒ ⇒ **别拿它当判据** ⇒ ⇒ ⇒
 改读 `pg_locks` 的**表名 + 锁模式**。
+
+---
+
+## 归档自 cerebrum.md · 2026-12-16 · 裁决实施批 H（腾体积 · 条款 ①）
+
+> 原文逐字保留 ⇒ ⇒ ⇒ **归档 ≠ 作废** ⇒ ⇒ ⇒ 命中关键词却搜不到 ⇒ ⇒ ⇒ 来这里 grep。
+
+## 补充：三条容易忘的实测结论（2026-10-31 ~ 2026-11-01）
+
+- **同进程改 `os.environ['DATABASE_URL']` 跑第二个库 = 没跑**（2026-11-01 实测打脸）：
+  `alembic/env.py` 用的 `settings` 是 **pydantic 缓存实例** ⇒ 进程内第二次改环境变量
+  **不生效** ⇒ 第二遍连的仍是第一个库。而 `upgrade` 是幂等的 ⇒ 两遍都打印同一个
+  `(head)` ⇒ **输出无法区分** ⇒ 据此写的「三库已验」是**假证据**（`pcs_test` 实际
+  停在旧 revision，是评审员直查库才发现的）。
+  ⇒ 验多库**一律每库一个独立进程**，且**必须直查库的 `alembic_version` + 目标列存在性**，
+  不能只信命令输出。`CLAUDE.md`「进程内派生 URL」的配方只适用于**单库**。
+
+- **`information_schema` 不受 `search_path` 约束**（2026-11-01 降级环测试实测）：
+  隔离 schema 测试里查 `information_schema.columns` / `tables` **必须**加
+  `table_schema = current_schema()` ⇒ 否则 public 库的同名表列会**跨 schema 相加**
+  ⇒ 断言值随 public 的迁移状态漂移（测试写时 public 恰在旧版本 ⇒ 绿，public 升级后必红）。
+  普通表查询（`SELECT ... FROM signature_matrices`）**受** `search_path` 约束
+  ⇒ 两类查询**别混用同一直觉**。
+
+- **多 agent 并发评审会打爆 5h API 配额（429/1308）**：`ce-code-review` 这类 11-agent
+  并发批在本账户上撑不过几分钟，且**重试越猛配额窗口结束越晚**（reset 时间被推后）。
+  ⇒ **恢复姿势 = 小批串行重派（1~2 个在飞）**；首轮失败的部分进度会丢，但**产物以磁盘为准**；
+  报告归档按 `docs/ce-code-review/<run-id>/` 惯例（`full.diff` 不入库）。
+  （2026-10-29 P9B-2 整批评审实测，见 `docs/ce-code-review/20261028-074842-e15c26e8/README.md`）
