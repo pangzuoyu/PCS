@@ -8,12 +8,6 @@
 ⚠️ `confirm` 与**既有的** `confirm-recalc` 是**两个端点**（语义不同，见模块
 docstring）—— 本文件有一例专门钉住这件事。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -67,6 +61,16 @@ def _make_pipe(**overrides) -> PipingResult:
     return PipingResult(**base)
 
 
+async def _grant_pipe_project(grant, user_id: uuid.UUID, pipe: PipingResult) -> None:
+    """给本用例的 actor 授权它操作的记录所属项目。
+
+    ⚠️ 本文件的 token 带 `user_id` claim ⇒ actor 的 `user_id` 就是夹具给的
+    那个 uuid（**不是** `uuid5(sub)` 派生值）⇒ ⇒ ⇒ 必须按 uuid 授权
+    （`grant_project`），用 `grant_actor_project` 会授权给另一个人。
+    """
+    await grant(user_id, pipe.project_id, username="test-change-impact-confirm")
+
+
 async def _stale_pipe_with_lineage(db_session, *, baseline_hash: str) -> PipingResult:
     """造一条 STALE 记录 + 一条血缘（基线 = baseline_hash）。"""
     from app.services.lineage import LineageTracker, _compute_hash
@@ -96,7 +100,7 @@ async def _stale_pipe_with_lineage(db_session, *, baseline_hash: str) -> PipingR
 
 
 async def test_confirm_and_confirm_recalc_are_separate_endpoints(
-    client, db_session, user_id
+    strict_client, db_session, user_id, grant_project
 ):
     """⚠️ `confirm` 是**新端点**，`confirm-recalc` 是 P1 已有的**传播触发器**。
 
@@ -109,11 +113,12 @@ async def test_confirm_and_confirm_recalc_are_separate_endpoints(
     db_session.add(pipe)
     await db_session.commit()
     await db_session.refresh(pipe)
-    r1 = await client.post(
+    await _grant_pipe_project(grant_project, user_id, pipe)
+    r1 = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/confirm-recalc",
         headers=_auth_headers(user_id),
     )
-    r2 = await client.post(
+    r2 = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{uuid.uuid4()}/confirm",
         headers=_auth_headers(user_id),
     )
@@ -130,11 +135,12 @@ async def test_confirm_and_confirm_recalc_are_separate_endpoints(
 
 
 async def test_unchanged_result_returns_no_change_without_credentials(
-    client, db_session, user_id
+    strict_client, db_session, user_id, grant_project
 ):
     """结果不变 ⇒ `STALE_RESOLVED_NO_CHANGE`，**免凭证**（不必重新签署）。"""
     pipe = await _stale_pipe_with_lineage(db_session, baseline_hash="a1b2c3d4e5f60718")
-    r = await client.post(
+    await _grant_pipe_project(grant_project, user_id, pipe)
+    r = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/confirm",
         headers=_auth_headers(user_id, role="CHECKER"),
     )
@@ -157,15 +163,16 @@ async def test_unchanged_result_returns_no_change_without_credentials(
 
 
 async def test_changed_result_requires_change_pending_credentials(
-    client, db_session, user_id
+    strict_client, db_session, user_id, grant_project
 ):
     """结果变化 ⇒ 进 CHANGE_PENDING ⇒ **要求重新签署**。"""
     pipe = await _stale_pipe_with_lineage(db_session, baseline_hash="a1b2c3d4e5f60718")
+    await _grant_pipe_project(grant_project, user_id, pipe)
     # 记录被改过（hash 变了）⇒ 与基线不符
     pipe.record_hash = "ffffffffffffffff"
     await db_session.commit()
 
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/confirm",
         headers=_auth_headers(user_id, role="CHECKER"),
     )
@@ -178,7 +185,7 @@ async def test_changed_result_requires_change_pending_credentials(
 
 
 async def test_confirm_reuses_cia_engine_hash_comparison(
-    client, db_session, user_id
+    strict_client, db_session, user_id, grant_project
 ):
     """判定依据与 CIA 引擎同源（血缘里的基线 hash），**不另造概念**。
 
@@ -196,8 +203,9 @@ async def test_confirm_reuses_cia_engine_hash_comparison(
         record=pipe, source="CIA", change_summary="no baseline"
     )
     await db_session.commit()
+    await _grant_pipe_project(grant_project, user_id, pipe)
 
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/confirm",
         headers=_auth_headers(user_id, role="CHECKER"),
     )
@@ -207,13 +215,16 @@ async def test_confirm_reuses_cia_engine_hash_comparison(
     assert data["decision"] == "CHANGED"
 
 
-async def test_confirm_on_a_non_stale_record_is_409(client, db_session, user_id):
+async def test_confirm_on_a_non_stale_record_is_409(
+    strict_client, db_session, user_id, grant_project
+):
     """不在 STALE 态 ⇒ 409（不是「静默通过」）。"""
     pipe = _make_pipe(sign_status="CHECKED", record_hash="a1b2c3d4e5f60718")
     db_session.add(pipe)
     await db_session.commit()
     await db_session.refresh(pipe)
-    r = await client.post(
+    await _grant_pipe_project(grant_project, user_id, pipe)
+    r = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/confirm",
         headers=_auth_headers(user_id, role="CHECKER"),
     )
@@ -226,20 +237,21 @@ async def test_confirm_on_a_non_stale_record_is_409(client, db_session, user_id)
 
 
 async def test_manual_adjust_requires_permission_and_writes_audit(
-    client, db_session, user_id
+    strict_client, db_session, user_id, grant_project
 ):
     """人工判定 ⇒ **限权**（无权的角色被拒）+ **写审计**（含 reason）。"""
     pipe = await _stale_pipe_with_lineage(db_session, baseline_hash="a1b2c3d4e5f60718")
+    await _grant_pipe_project(grant_project, user_id, pipe)
 
     # DESIGNER 无权做 RESOLVE_STALE_NO_CHANGE（限权由状态机把关）
-    r_denied = await client.post(
+    r_denied = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/manual-adjust",
         json={"decision": "NO_CHANGE", "reason": "人工核对：结果未变"},
         headers=_auth_headers(user_id, role="DESIGNER"),
     )
     assert r_denied.status_code == 403, f"got {r_denied.status_code}: {r_denied.text}"
 
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/manual-adjust",
         json={"decision": "NO_CHANGE", "reason": "人工核对：结果未变"},
         headers=_auth_headers(user_id, role="CHECKER"),
@@ -262,10 +274,10 @@ async def test_manual_adjust_requires_permission_and_writes_audit(
     assert "人工核对" in str(rows[-1].detail_json)
 
 
-async def test_manual_adjust_requires_a_reason(client, db_session, user_id):
+async def test_manual_adjust_requires_a_reason(strict_client, db_session, user_id):
     """人工判定**必须给依据**（reason 必填）⇒ 空 reason ⇒ 422。"""
     pipe = await _stale_pipe_with_lineage(db_session, baseline_hash="a1b2c3d4e5f60718")
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe.pipe_id}/manual-adjust",
         json={"decision": "NO_CHANGE", "reason": ""},
         headers=_auth_headers(user_id, role="CHECKER"),
@@ -274,11 +286,12 @@ async def test_manual_adjust_requires_a_reason(client, db_session, user_id):
 
 
 async def test_stale_resolution_path_is_recorded_on_both_paths(
-    client, db_session, user_id
+    strict_client, db_session, user_id, grant_project
 ):
     """两条路径都要落 `stale_resolution_path`（mixins.py 有这一列）。"""
     pipe1 = await _stale_pipe_with_lineage(db_session, baseline_hash="a1b2c3d4e5f60718")
-    r1 = await client.post(
+    await _grant_pipe_project(grant_project, user_id, pipe1)
+    r1 = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe1.pipe_id}/confirm",
         headers=_auth_headers(user_id, role="CHECKER"),
     )
@@ -287,7 +300,8 @@ async def test_stale_resolution_path_is_recorded_on_both_paths(
     assert pipe1.stale_resolution_path == "cia_confirm_no_change"
 
     pipe2 = await _stale_pipe_with_lineage(db_session, baseline_hash="a1b2c3d4e5f60718")
-    r2 = await client.post(
+    await _grant_pipe_project(grant_project, user_id, pipe2)
+    r2 = await strict_client.post(
         f"/api/v1/change-impact/PipingResult/{pipe2.pipe_id}/manual-adjust",
         json={"decision": "CHANGED", "reason": "人工核对：结果已变"},
         headers=_auth_headers(user_id, role="CHECKER"),

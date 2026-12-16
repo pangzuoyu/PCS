@@ -11,12 +11,6 @@
 - 不依赖 source_aggregator; 走 ORM INSERT 直接触发 service
 - ACL 沿用 util.py require_roles (DESIGNER/PROCESS_CONTROLLER/SYSTEM_ADMIN)
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -86,11 +80,12 @@ async def pws_with_config_factors(db_session: AsyncSession):
 
 
 async def test_api_create_power_item_201_with_derived_annual(
-    client, sample_user_token, pws_with_config_factors
+    strict_client, sample_user_token, pws_with_config_factors, grant_actor_project
 ):
     """POST /power-items 201 + annual_consumption_kwh 派生 (motor × hours × load)."""
     pws = pws_with_config_factors
-    r = await client.post(
+    await grant_actor_project("test-user", pws["project_id"])
+    r = await strict_client.post(
         "/api/v1/util/power-items",
         headers={"Authorization": f"Bearer {sample_user_token}"},
         json={
@@ -111,13 +106,14 @@ async def test_api_create_power_item_201_with_derived_annual(
 
 
 async def test_api_list_power_items_filter_by_project(
-    client, sample_user_token, pws_with_config_factors
+    strict_client, sample_user_token, pws_with_config_factors, grant_actor_project
 ):
     """GET /power-items 200 + 按 project_id 过滤."""
     pws = pws_with_config_factors
+    await grant_actor_project("test-user", pws["project_id"])
     # POST 2 条
     for tag in ["P-A", "P-B"]:
-        r = await client.post(
+        r = await strict_client.post(
             "/api/v1/util/power-items",
             headers={"Authorization": f"Bearer {sample_user_token}"},
             json={
@@ -131,7 +127,7 @@ async def test_api_list_power_items_filter_by_project(
         )
         assert r.status_code == 201
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/util/power-items?project_id={pws['project_id']}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -147,11 +143,12 @@ async def test_api_list_power_items_filter_by_project(
 
 
 async def test_api_aggregate_energy_summary_201_with_zero_consumption(
-    client, sample_user_token, pws_with_config_factors
+    strict_client, sample_user_token, pws_with_config_factors, grant_actor_project
 ):
     """POST /energy-summary/aggregate 201 + 零消耗聚合 (totals = 0)."""
     pws = pws_with_config_factors
-    r = await client.post(
+    await grant_actor_project("test-user", pws["project_id"])
+    r = await strict_client.post(
         "/api/v1/util/energy-summary/aggregate",
         headers={"Authorization": f"Bearer {sample_user_token}"},
         json={
@@ -172,13 +169,14 @@ async def test_api_aggregate_energy_summary_201_with_zero_consumption(
 
 
 async def test_api_list_energy_summary_filter_by_year(
-    client, sample_user_token, pws_with_config_factors
+    strict_client, sample_user_token, pws_with_config_factors, grant_actor_project
 ):
     """GET /energy-summary 200 + business_year 过滤."""
     pws = pws_with_config_factors
+    await grant_actor_project("test-user", pws["project_id"])
     # 聚合 2 个年度
     for year in [2026, 2027]:
-        r = await client.post(
+        r = await strict_client.post(
             "/api/v1/util/energy-summary/aggregate",
             headers={"Authorization": f"Bearer {sample_user_token}"},
             json={
@@ -190,7 +188,7 @@ async def test_api_list_energy_summary_filter_by_year(
         assert r.status_code == 201
 
     # 不带 year → 全部
-    r_all = await client.get(
+    r_all = await strict_client.get(
         f"/api/v1/util/energy-summary?project_id={pws['project_id']}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -198,7 +196,7 @@ async def test_api_list_energy_summary_filter_by_year(
     assert len(r_all.json()) == 2
 
     # 带 year=2026 → 仅 1 条
-    r_2026 = await client.get(
+    r_2026 = await strict_client.get(
         f"/api/v1/util/energy-summary?project_id={pws['project_id']}&business_year=2026",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )

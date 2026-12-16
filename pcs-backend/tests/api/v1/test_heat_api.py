@@ -10,12 +10,6 @@
 
 record_hash 契约（ADR-0031）：16 hex。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import re
@@ -132,13 +126,21 @@ def _import_form(
 
 @pytest.mark.asyncio
 async def test_import_htri_happy_path_without_outlet(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     """无 source_stream_id：HTRI 文件导入 → HeatResult 落库，无 outlet。"""
     proj = await make_project()
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     filename, content = _htri_file_bytes()
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/heat/import-htri",
         data=_import_form(proj.project_id, proj.workspace_id),
         files={"file": (filename, content, "text/plain")},
@@ -165,12 +167,20 @@ async def test_import_htri_happy_path_without_outlet(
 
 @pytest.mark.asyncio
 async def test_import_htri_creates_heat_outlet_via_db(
-    client, db: AsyncSession, source_stream, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, source_stream, designer_headers
 ):
     """提供 source_stream_id → outlet 创建（用 db fixture 直接查 source project）。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", source_stream.project_id)
     # 复用 source_stream 所属 project
     filename, content = _htri_file_bytes()
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/heat/import-htri",
         data=_import_form(
             source_stream.project_id,
@@ -193,13 +203,21 @@ async def test_import_htri_creates_heat_outlet_via_db(
 
 @pytest.mark.asyncio
 async def test_import_htri_persists_heat_result(
-    client, db: AsyncSession, make_project, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, make_project, designer_headers
 ):
     """HeatResult ORM 落库：47 字段平铺 + record_hash + formula_version。"""
     proj = await make_project()
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     filename, content = _htri_file_bytes()
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/heat/import-htri",
         data=_import_form(proj.project_id, proj.workspace_id),
         files={"file": (filename, content, "text/plain")},
@@ -227,12 +245,20 @@ async def test_import_htri_persists_heat_result(
 
 @pytest.mark.asyncio
 async def test_get_heat_returns_full_record(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     """GET /heat/{heat_id}：HeatResultResponse 完整字段。"""
     proj = await make_project()
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     filename, content = _htri_file_bytes()
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/heat/import-htri",
         data=_import_form(proj.project_id, proj.workspace_id),
         files={"file": (filename, content, "text/plain")},
@@ -241,7 +267,7 @@ async def test_get_heat_returns_full_record(
     assert r.status_code == 201
     heat_id = uuid.UUID(r.json()["calc_id"])
 
-    r2 = await client.get(f"/api/v1/heat/{heat_id}", headers=designer_headers)
+    r2 = await strict_client.get(f"/api/v1/heat/{heat_id}", headers=designer_headers)
     assert r2.status_code == 200, r2.text
     body = r2.json()
     assert body["calc_id"] == str(heat_id)
@@ -256,9 +282,9 @@ async def test_get_heat_returns_full_record(
 
 
 @pytest.mark.asyncio
-async def test_get_heat_not_found_404(client, designer_headers):
+async def test_get_heat_not_found_404(strict_client, designer_headers):
     """heat_id 不存在 → 404（install_exception_handlers envelope）。"""
-    r = await client.get(f"/api/v1/heat/{uuid.uuid4()}", headers=designer_headers)
+    r = await strict_client.get(f"/api/v1/heat/{uuid.uuid4()}", headers=designer_headers)
     assert r.status_code == 404, r.text
     assert r.json()["code"] == "HEAT_NOT_FOUND"
 
@@ -270,14 +296,22 @@ async def test_get_heat_not_found_404(client, designer_headers):
 
 @pytest.mark.asyncio
 async def test_estimate_heat_weight_writes_output_json(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     """重量估算 → output_json.total_weight_kg / weight_segments 写入。"""
     proj = await make_project()
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     filename, content = _htri_file_bytes()
 
     # 1. import
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/heat/import-htri",
         data=_import_form(proj.project_id, proj.workspace_id),
         files={"file": (filename, content, "text/plain")},
@@ -310,7 +344,7 @@ async def test_estimate_heat_weight_writes_output_json(
         "baffle_diameter_m": 0.8,
         "baffle_thickness_m": 0.005,
     }
-    r2 = await client.post(
+    r2 = await strict_client.post(
         f"/api/v1/heat/{heat_id}/weight-estimate",
         json=body,
         headers=designer_headers,
@@ -345,9 +379,9 @@ async def test_estimate_heat_weight_writes_output_json(
 
 
 @pytest.mark.asyncio
-async def test_estimate_heat_weight_not_found_404(client, designer_headers):
+async def test_estimate_heat_weight_not_found_404(strict_client, designer_headers):
     """heat_id 不存在 → 404 PcsError envelope。"""
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/heat/{uuid.uuid4()}/weight-estimate",
         json={
             "tema_type": "BEM",
@@ -368,12 +402,20 @@ async def test_estimate_heat_weight_not_found_404(client, designer_headers):
 
 @pytest.mark.asyncio
 async def test_import_htri_invalid_file_422(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     """HTRI 文件损坏 → 422 HEAT_INPUT_ERROR。"""
     proj = await make_project()
 
-    r = await client.post(
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+
+    r = await strict_client.post(
         "/api/v1/heat/import-htri",
         data=_import_form(proj.project_id, proj.workspace_id),
         files={"file": ("corrupted.txt", b"random garbage not HTRI format", "text/plain")},

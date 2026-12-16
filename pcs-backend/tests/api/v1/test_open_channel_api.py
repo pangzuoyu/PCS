@@ -13,12 +13,6 @@
 - ACL 负向：sample_user_token 是 DESIGNER；本测试不验证 VIEWER 拒绝
   （conftest 仅暴露 DESIGNER + PC token；ACL 行为已由 cool_tower/flare 覆盖）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -49,10 +43,13 @@ def _manning_body(**overrides: Any) -> dict[str, Any]:
     return body
 
 
-async def test_manning_endpoint_201(client, sample_user_token) -> None:
+async def test_manning_endpoint_201(grant_actor_project, strict_client, sample_user_token) -> None:
     """POST /manning/calculate 合法 body → 201 + ManningCalcResponse（record_hash 已设）。"""
     body = _manning_body()
-    r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/open-channel/manning/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -75,10 +72,13 @@ async def test_manning_endpoint_201(client, sample_user_token) -> None:
     assert data["hydraulic_radius"] == pytest.approx(0.5)
 
 
-async def test_manning_endpoint_422_invalid_input(client, sample_user_token) -> None:
+async def test_manning_endpoint_422_invalid_input(grant_actor_project, strict_client, sample_user_token) -> None:
     """POST /manning/calculate slope=0 → 422（ManningInputError）。"""
     body = _manning_body(slope=0.0)
-    r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/open-channel/manning/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -109,10 +109,13 @@ def _section_body(**overrides: Any) -> dict[str, Any]:
     return body
 
 
-async def test_section_endpoint_201(client, sample_user_token) -> None:
+async def test_section_endpoint_201(grant_actor_project, strict_client, sample_user_token) -> None:
     """POST /section/calculate 合法 body → 201 + record_hash。"""
     body = _section_body()
-    r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/open-channel/section/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -146,10 +149,13 @@ def _critical_body(**overrides: Any) -> dict[str, Any]:
     return body
 
 
-async def test_critical_endpoint_201(client, sample_user_token) -> None:
+async def test_critical_endpoint_201(grant_actor_project, strict_client, sample_user_token) -> None:
     """POST /critical/calculate → 201 + critical_depth / froude_number 派生。"""
     body = _critical_body()
-    r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/open-channel/critical/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -183,10 +189,13 @@ def _jump_body(**overrides: Any) -> dict[str, Any]:
     return body
 
 
-async def test_jump_endpoint_201(client, sample_user_token) -> None:
+async def test_jump_endpoint_201(grant_actor_project, strict_client, sample_user_token) -> None:
     """POST /jump/calculate → 201 + jump_type / conjugate_depth / energy_loss。"""
     body = _jump_body()
-    r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/open-channel/jump/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -223,11 +232,14 @@ def _create_request_body(**overrides: Any) -> dict[str, Any]:
 
 
 async def test_create_open_channel_result_endpoint_201(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """POST /open-channel/results 合法 body → 201 + OpenChannelResultResponse。"""
     body = _create_request_body()
-    r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/open-channel/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -241,10 +253,10 @@ async def test_create_open_channel_result_endpoint_201(
     assert data["record_hash"] and len(data["record_hash"]) == 16
 
 
-async def test_create_open_channel_result_endpoint_401(client) -> None:
+async def test_create_open_channel_result_endpoint_401(strict_client) -> None:
     """POST /open-channel/results 缺 auth → 401/403。"""
     body = _create_request_body()
-    r = await client.post("/api/v1/open-channel/results", json=body)
+    r = await strict_client.post("/api/v1/open-channel/results", json=body)
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
 
 
@@ -254,22 +266,23 @@ async def test_create_open_channel_result_endpoint_401(client) -> None:
 
 
 async def test_list_open_channel_results_endpoint_200(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """GET /open-channel/results?project_id=X → 200 + 列表。"""
     project_id = uuid.uuid4()
+    await grant_actor_project("test-user", project_id)
     for i in range(2):
         body = _create_request_body(
             project_id=str(project_id), tag_number=f"OC-LIST-{i}"
         )
-        create_r = await client.post(
+        create_r = await strict_client.post(
             "/api/v1/open-channel/results",
             json=body,
             headers={"Authorization": f"Bearer {sample_user_token}"},
         )
         assert create_r.status_code == 201, create_r.text
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/open-channel/results?project_id={project_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -281,9 +294,9 @@ async def test_list_open_channel_results_endpoint_200(
     assert {"OC-LIST-0", "OC-LIST-1"}.issubset(tag_numbers)
 
 
-async def test_list_open_channel_results_endpoint_401(client) -> None:
+async def test_list_open_channel_results_endpoint_401(strict_client) -> None:
     """GET /open-channel/results 缺 auth → 401/403。"""
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/open-channel/results?project_id={uuid.uuid4()}"
     )
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
@@ -295,11 +308,14 @@ async def test_list_open_channel_results_endpoint_401(client) -> None:
 
 
 async def test_get_open_channel_result_endpoint_200(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """GET /open-channel/results/{id} 已存在 → 200 + OpenChannelResultResponse。"""
     body = _create_request_body(tag_number="OC-GET-001")
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/open-channel/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -307,7 +323,7 @@ async def test_get_open_channel_result_endpoint_200(
     assert create_r.status_code == 201, create_r.text
     rid = create_r.json()["result_id"]
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/open-channel/results/{rid}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -318,10 +334,10 @@ async def test_get_open_channel_result_endpoint_200(
 
 
 async def test_get_open_channel_result_endpoint_404(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """GET /open-channel/results/{不存在 UUID} → 404。"""
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/open-channel/results/{uuid.uuid4()}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -334,14 +350,17 @@ async def test_get_open_channel_result_endpoint_404(
 
 
 async def test_update_open_channel_result_endpoint_200(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """PATCH /open-channel/results/{id} DRAFT 状态 → 200 + 字段更新。"""
     body = _create_request_body(
         tag_number="OC-PATCH-001",
         depth=1.0,
     )
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/open-channel/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -352,7 +371,7 @@ async def test_update_open_channel_result_endpoint_200(
     # P9A-4 D2：并发基线（ADR-0048 §⑥）—— **不带基线 ⇒ 409**
     # （服务端无法判定并发 ⇒ 不得放行）
     patch_body = {"depth": 2.5, "velocity": 2.0, "expected_hash": create_r.json()["record_hash"]}
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/open-channel/results/{rid}",
         json=patch_body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -364,11 +383,14 @@ async def test_update_open_channel_result_endpoint_200(
 
 
 async def test_update_open_channel_result_endpoint_422_invalid_field(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """PATCH 含非法字段 → 422 (OPEN_CHANNEL_INVALID_FIELDS)。"""
     body = _create_request_body(tag_number="OC-PATCH-INV")
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/open-channel/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -377,7 +399,7 @@ async def test_update_open_channel_result_endpoint_422_invalid_field(
     rid = create_r.json()["result_id"]
 
     patch_body = {"unknown_field": 1.0}
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/open-channel/results/{rid}",
         json=patch_body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -391,11 +413,14 @@ async def test_update_open_channel_result_endpoint_422_invalid_field(
 
 
 async def test_soft_delete_open_channel_result_endpoint_200(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """DELETE /open-channel/results/{id} → 200 + tag_number 加 __OBSOLETE_ 后缀。"""
     body = _create_request_body(tag_number="OC-DEL-001")
-    create_r = await client.post(
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    create_r = await strict_client.post(
         "/api/v1/open-channel/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -403,7 +428,7 @@ async def test_soft_delete_open_channel_result_endpoint_200(
     assert create_r.status_code == 201, create_r.text
     rid = create_r.json()["result_id"]
 
-    r = await client.delete(
+    r = await strict_client.delete(
         f"/api/v1/open-channel/results/{rid}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -415,10 +440,10 @@ async def test_soft_delete_open_channel_result_endpoint_200(
 
 
 async def test_soft_delete_open_channel_result_endpoint_404(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """DELETE /open-channel/results/{不存在 UUID} → 404。"""
-    r = await client.delete(
+    r = await strict_client.delete(
         f"/api/v1/open-channel/results/{uuid.uuid4()}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )

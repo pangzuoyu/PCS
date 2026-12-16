@@ -10,12 +10,6 @@
 3. **WS 推送「连上了就算推送通了」** 是假绿。⇒
    `test_ws_delivers_notification_published_by_another_worker` 端到端走真 Redis。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import asyncio
@@ -129,13 +123,13 @@ async def _seed(db, recipient: uuid.UUID, *, count: int, age: timedelta = timede
     return rows
 
 
-async def test_messages_during_disconnect_are_recoverable_via_api(client, db, user_id):
+async def test_messages_during_disconnect_are_recoverable_via_api(strict_client, db, user_id):
     """约束 1：pub/sub 不持久化 ⇒ 断线期间的消息由 `notifications` 表兜底。
 
     这里**没有任何 WebSocket 连接** —— 正是断线场景本身。
     """
     await _seed(db, user_id, count=3)
-    resp = await client.get(
+    resp = await strict_client.get(
         "/api/v1/notifications",
         headers={"Authorization": f"Bearer {_token(user_id)}"},
     )
@@ -143,7 +137,7 @@ async def test_messages_during_disconnect_are_recoverable_via_api(client, db, us
     assert len(resp.json()["items"]) == 3
 
 
-async def test_after_excludes_older_notifications(client, db, user_id):
+async def test_after_excludes_older_notifications(strict_client, db, user_id):
     """`after=<last_seen>` 是断线重连的翻页游标 —— 旧消息不该重复推给用户。"""
     now = datetime.now(UTC)
     for _i, (title, age) in enumerate([("旧", timedelta(hours=2)), ("新", timedelta(0))]):
@@ -165,7 +159,7 @@ async def test_after_excludes_older_notifications(client, db, user_id):
     # ⚠️ `+` 在 query string 里是空格，必须编码成 %2B —— 否则 Pydantic 收到
     # `2026-10-20T01:03:54.557965 00:00` 并返 422。这是真实调用方会踩的坑。
     after_param = quote((now - timedelta(hours=1)).isoformat())
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/notifications?after={after_param}",
         headers={"Authorization": f"Bearer {_token(user_id)}"},
     )
@@ -174,12 +168,12 @@ async def test_after_excludes_older_notifications(client, db, user_id):
     assert titles == ["新"], f"after 游标没起作用，返回了 {titles}"
 
 
-async def test_get_notifications_returns_only_my_own(client, db, user_id):
+async def test_get_notifications_returns_only_my_own(strict_client, db, user_id):
     """通知列表按 `recipient_id` 鉴权。返回别人的通知是**泄露**，不是「多几条」。"""
     other = uuid.uuid4()
     await _seed(db, user_id, count=1)
     await _seed(db, other, count=2)
-    resp = await client.get(
+    resp = await strict_client.get(
         "/api/v1/notifications",
         headers={"Authorization": f"Bearer {_token(user_id)}"},
     )
@@ -187,9 +181,9 @@ async def test_get_notifications_returns_only_my_own(client, db, user_id):
     assert len(resp.json()["items"]) == 1
 
 
-async def test_get_notifications_respects_limit(client, db, user_id):
+async def test_get_notifications_respects_limit(strict_client, db, user_id):
     await _seed(db, user_id, count=5)
-    resp = await client.get(
+    resp = await strict_client.get(
         "/api/v1/notifications?limit=2",
         headers={"Authorization": f"Bearer {_token(user_id)}"},
     )
@@ -197,25 +191,25 @@ async def test_get_notifications_respects_limit(client, db, user_id):
     assert len(resp.json()["items"]) == 2
 
 
-async def test_get_notifications_rejects_oversized_limit(client, user_id):
+async def test_get_notifications_rejects_oversized_limit(strict_client, user_id):
     """`limit=10000` 会把整个表拉出来 —— 上界是契约不是建议。"""
-    resp = await client.get(
+    resp = await strict_client.get(
         "/api/v1/notifications?limit=10000",
         headers={"Authorization": f"Bearer {_token(user_id)}"},
     )
     assert resp.status_code == 422, resp.text
 
 
-async def test_get_notifications_requires_auth(client):
-    resp = await client.get("/api/v1/notifications")
+async def test_get_notifications_requires_auth(strict_client):
+    resp = await strict_client.get("/api/v1/notifications")
     assert resp.status_code == 401
     assert resp.json()["code"] == "MISSING_BEARER"
 
 
-async def test_mark_read_sets_read_at(client, db, user_id):
+async def test_mark_read_sets_read_at(strict_client, db, user_id):
     await _seed(db, user_id, count=1)
     row = (await db.execute(select(Notification))).scalars().one()
-    resp = await client.put(
+    resp = await strict_client.put(
         f"/api/v1/notifications/{row.notification_id}/read",
         headers={"Authorization": f"Bearer {_token(user_id)}"},
     )
@@ -223,7 +217,7 @@ async def test_mark_read_sets_read_at(client, db, user_id):
     assert resp.json()["read_at"] is not None
 
 
-async def test_mark_read_of_other_users_notification_is_404(client, db, user_id):
+async def test_mark_read_of_other_users_notification_is_404(strict_client, db, user_id):
     """按 `recipient_id` 判归属；别人的通知返 **404**（不泄漏存在性）。
 
     ⚠️ 断言 **error code** 而不是状态码 —— FastAPI 对未注册路径也返 404，
@@ -232,7 +226,7 @@ async def test_mark_read_of_other_users_notification_is_404(client, db, user_id)
     other = uuid.uuid4()
     await _seed(db, other, count=1)
     row = (await db.execute(select(Notification))).scalars().one()
-    resp = await client.put(
+    resp = await strict_client.put(
         f"/api/v1/notifications/{row.notification_id}/read",
         headers={"Authorization": f"Bearer {_token(user_id)}"},
     )
@@ -240,9 +234,9 @@ async def test_mark_read_of_other_users_notification_is_404(client, db, user_id)
     assert resp.json()["code"] == "NOTIFICATION_NOT_FOUND", resp.text
 
 
-async def test_mark_read_of_nonexistent_id_is_404_with_same_code(client, user_id):
+async def test_mark_read_of_nonexistent_id_is_404_with_same_code(strict_client, user_id):
     """与「别人的通知」**同一个 code** —— 两者不可区分，否则就是存在性预言机。"""
-    resp = await client.put(
+    resp = await strict_client.put(
         f"/api/v1/notifications/{uuid.uuid4()}/read",
         headers={"Authorization": f"Bearer {_token(user_id)}"},
     )
@@ -250,21 +244,21 @@ async def test_mark_read_of_nonexistent_id_is_404_with_same_code(client, user_id
     assert resp.json()["code"] == "NOTIFICATION_NOT_FOUND", resp.text
 
 
-async def test_mark_read_is_idempotent(client, db, user_id):
+async def test_mark_read_is_idempotent(strict_client, db, user_id):
     """重复标已读不改 `read_at` —— 前端连点两次不该改变已读时刻。"""
     await _seed(db, user_id, count=1)
     row = (await db.execute(select(Notification))).scalars().one()
     h = {"Authorization": f"Bearer {_token(user_id)}"}
-    first = await client.put(f"/api/v1/notifications/{row.notification_id}/read", headers=h)
-    second = await client.put(f"/api/v1/notifications/{row.notification_id}/read", headers=h)
+    first = await strict_client.put(f"/api/v1/notifications/{row.notification_id}/read", headers=h)
+    second = await strict_client.put(f"/api/v1/notifications/{row.notification_id}/read", headers=h)
     assert first.status_code == second.status_code == 200
     assert first.json()["read_at"] == second.json()["read_at"]
 
 
-async def test_mark_read_requires_auth(client, db, user_id):
+async def test_mark_read_requires_auth(strict_client, db, user_id):
     await _seed(db, user_id, count=1)
     row = (await db.execute(select(Notification))).scalars().one()
-    resp = await client.put(f"/api/v1/notifications/{row.notification_id}/read")
+    resp = await strict_client.put(f"/api/v1/notifications/{row.notification_id}/read")
     assert resp.status_code == 401
 
 
@@ -666,7 +660,7 @@ def test_health_still_has_the_pre_existing_fields(monkeypatch):
     assert {"status", "database", "realtime", "realtime_reason"} <= set(body)
 
 
-async def test_old_detail_json_does_not_break_the_whole_list(client, db, user_id):
+async def test_old_detail_json_does_not_break_the_whole_list(strict_client, db, user_id):
     """⚠️ F-5：`NotificationDetail` 是 `extra="forbid"` 的。
 
     将来若有人给该 schema **删/改名**一个字段，已落库的旧通知行里那个键
@@ -690,7 +684,7 @@ async def test_old_detail_json_does_not_break_the_whole_list(client, db, user_id
     )
     await db.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         "/api/v1/notifications",
         headers={"Authorization": f"Bearer {_token(user_id)}"},
     )

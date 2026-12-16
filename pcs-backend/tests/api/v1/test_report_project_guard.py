@@ -80,10 +80,11 @@ async def _mk_report_file(db: AsyncSession, project_id: uuid.UUID) -> ReportFile
 
 
 async def test_report_status_is_404_without_project_access(
-    strict_client, db: AsyncSession
+    grant_project, strict_client, db: AsyncSession
 ):
     """⚠️ **无权用户拿状态 ⇒ ⇒ 404**（守卫删了 ⇒ ⇒ 这里红）。"""
     proj = await _mk_project(db)
+
     row = await _mk_report_file(db, proj.project_id)
 
     r = await strict_client.get(
@@ -94,10 +95,11 @@ async def test_report_status_is_404_without_project_access(
 
 
 async def test_report_download_is_404_without_project_access(
-    strict_client, db: AsyncSession
+    grant_project, strict_client, db: AsyncSession
 ):
     """⚠️ **无权用户下载 ⇒ ⇒ 404**（原来那条 `in (200, 404)` 是恒真的）。"""
     proj = await _mk_project(db)
+
     row = await _mk_report_file(db, proj.project_id)
 
     r = await strict_client.get(
@@ -108,10 +110,11 @@ async def test_report_download_is_404_without_project_access(
 
 
 async def test_report_hash_is_404_without_project_access(
-    strict_client, db: AsyncSession
+    grant_project, strict_client, db: AsyncSession
 ):
     """⚠️ **无权用户取哈希 ⇒ ⇒ 404**。"""
     proj = await _mk_project(db)
+
     row = await _mk_report_file(db, proj.project_id)
 
     r = await strict_client.get(
@@ -122,10 +125,11 @@ async def test_report_hash_is_404_without_project_access(
 
 
 async def test_generate_into_an_unauthorized_project_is_404(
-    strict_client, db: AsyncSession
+    grant_project, strict_client, db: AsyncSession
 ):
     """⚠️ **不能入队到别人的项目** ⇒ ⇒ 404（守卫删了 ⇒ ⇒ 这里红）。"""
     proj = await _mk_project(db)
+
 
     r = await strict_client.post(
         "/api/v1/report/generate",

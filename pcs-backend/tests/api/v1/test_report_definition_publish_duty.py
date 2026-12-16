@@ -122,6 +122,7 @@ async def test_reviewer_without_project_grant_cannot_publish(
     creator = uuid.uuid4()
     reviewer = uuid.uuid4()
     project = await _mk_project(db_session)
+
     await grant_project(creator, project.project_id)
     d = await _mk_def(strict_client, subject="author-1", user_id=creator,
                       project_id=project.project_id)
@@ -211,6 +212,7 @@ async def test_update_cannot_repoint_a_definition_to_an_ungranted_project(
     """
     creator = uuid.uuid4()
     my_project = await _mk_project(db_session, "我的项目")
+
     await grant_project(creator, my_project.project_id)
     d = await _mk_def(strict_client, subject="creator-2", user_id=creator,
                       project_id=my_project.project_id)

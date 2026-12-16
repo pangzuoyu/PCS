@@ -11,12 +11,6 @@
 - header_sizing 是纯计算不写 DB；但 endpoint 仍注入 db session（与全局 pattern 一致）。
 - 不 mock 主断言（走真 router + 真 service）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -27,7 +21,7 @@ from typing import Any
 # ============================================================================
 
 
-async def test_header_sizing_endpoint_200(client, sample_user_token) -> None:
+async def test_header_sizing_endpoint_200(grant_actor_project, strict_client, sample_user_token) -> None:
     """POST /api/v1/flare/header-sizing 合法 body → 200 + HeaderSizingResponse。
 
     ACL：sample_user_token 默认 DESIGNER。
@@ -42,7 +36,11 @@ async def test_header_sizing_endpoint_200(client, sample_user_token) -> None:
         "specific_heat_ratio": 1.4,
         "target_mach": 0.5,
     }
-    r = await client.post(
+
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/flare/header-sizing",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -65,7 +63,7 @@ async def test_header_sizing_endpoint_200(client, sample_user_token) -> None:
 # ============================================================================
 
 
-async def test_header_sizing_endpoint_422_negative_input(client, sample_user_token) -> None:
+async def test_header_sizing_endpoint_422_negative_input(strict_client, sample_user_token) -> None:
     """POST body W=-1 → 422（Pydantic gt=0 校验拦截）。"""
     body: dict[str, Any] = {
         "project_id": str(uuid.uuid4()),
@@ -75,7 +73,7 @@ async def test_header_sizing_endpoint_422_negative_input(client, sample_user_tok
         "mw_kg_kmol": 28.97,
         "specific_heat_ratio": 1.4,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flare/header-sizing",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -85,7 +83,7 @@ async def test_header_sizing_endpoint_422_negative_input(client, sample_user_tok
 
 
 async def test_header_sizing_endpoint_422_target_mach_out_of_range(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST body target_mach=1.5 → 422（service 层 HeaderSizingInputError）。"""
     body: dict[str, Any] = {
@@ -97,7 +95,7 @@ async def test_header_sizing_endpoint_422_target_mach_out_of_range(
         "specific_heat_ratio": 1.4,
         "target_mach": 1.5,  # 非法：超出 [0.05, 1.0]
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flare/header-sizing",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -113,7 +111,7 @@ async def test_header_sizing_endpoint_422_target_mach_out_of_range(
 # ============================================================================
 
 
-async def test_header_sizing_endpoint_unauthenticated(client) -> None:
+async def test_header_sizing_endpoint_unauthenticated(strict_client) -> None:
     """缺 auth header → 401/403。"""
     body: dict[str, Any] = {
         "project_id": str(uuid.uuid4()),
@@ -123,5 +121,5 @@ async def test_header_sizing_endpoint_unauthenticated(client) -> None:
         "mw_kg_kmol": 28.97,
         "specific_heat_ratio": 1.4,
     }
-    r = await client.post("/api/v1/flare/header-sizing", json=body)
+    r = await strict_client.post("/api/v1/flare/header-sizing", json=body)
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"

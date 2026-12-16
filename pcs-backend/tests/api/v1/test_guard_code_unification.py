@@ -163,7 +163,7 @@ async def _mk_project(db_session, name: str) -> uuid.UUID:
 
 
 async def test_端到端_无权默认分支端点返回PROJECT_NOT_FOUND(
-    strict_client, db_session,
+    grant_project, strict_client, db_session,
 ):
     """⚠️ **端到端**：`GET /projects/{id}/pms` 无权 ⇒ ⇒ 信封码 = `PROJECT_NOT_FOUND`。
 
@@ -171,6 +171,7 @@ async def test_端到端_无权默认分支端点返回PROJECT_NOT_FOUND(
     ⇒ ⇒ ⇒ 前端按 code 分流 ⇒ ⇒ ⇒ 存在性可枚举。
     """
     project_id = await _mk_project(db_session, "守卫码统一 e2e")
+
     await db_session.commit()
 
     outsider = uuid.uuid4()

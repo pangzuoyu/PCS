@@ -12,12 +12,6 @@ DB 测试 fixture 最简 pattern（参考 .wolf/cerebrum.md Do-Not-Repeat）：
 - 源流直接 ORM 构造（最简必填字段；cv_persist 仅校验 project_id 一致）
 - POST API 创建（service 层补必填）→ DB UPDATE 状态字段
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import re
@@ -108,10 +102,10 @@ def _liquid_body(
 
 @pytest.mark.asyncio
 async def test_cv_calculate_post_success(
-    client, source_stream, project_id, user_id, workspace_id
+    strict_client, source_stream, project_id, user_id, workspace_id
 ):
     """POST /cv/calculate happy path：201 + cv_result_id + outlet_stream_id + record_hash。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cv/calculate",
         json=_liquid_body(project_id, workspace_id, source_stream.stream_id),
         headers=_auth_headers(user_id),
@@ -143,7 +137,7 @@ async def test_cv_calculate_post_success(
 
 
 @pytest.mark.asyncio
-async def test_cv_calculate_openapi_contract(client):
+async def test_cv_calculate_openapi_contract(strict_client):
     """OpenAPI /openapi.json 含 /cv/calculate 路径 + CvCalculateRequest 关键字段。
 
     契约：
@@ -151,7 +145,7 @@ async def test_cv_calculate_openapi_contract(client):
     - Request body schema 含 21 字段（5 context + 1 phase + 10 工况 + 5 修正 + 1 source）
     - Response 201 schema 含 cv_result_id / outlet_stream_id / record_hash
     """
-    r = await client.get("/openapi.json")
+    r = await strict_client.get("/openapi.json")
     assert r.status_code == 200, r.text
     spec = r.json()
 
@@ -195,13 +189,13 @@ async def test_cv_calculate_openapi_contract(client):
 
 @pytest.mark.asyncio
 async def test_cv_calculate_invalid_input_missing_source_stream(
-    client, project_id, user_id, workspace_id
+    strict_client, project_id, user_id, workspace_id
 ):
     """缺 source_stream_id → 422 Pydantic ValidationError（extra='forbid' + 必填拦截）。"""
     body = _liquid_body(project_id, workspace_id, source_stream_id=uuid.uuid4())
     del body["source_stream_id"]
 
-    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 422, r.text
     payload = r.json()
     # Pydantic ValidationError 标准 envelope：detail[*].type 包含 "missing"
@@ -220,13 +214,13 @@ async def test_cv_calculate_invalid_input_missing_source_stream(
 
 @pytest.mark.asyncio
 async def test_cv_calculate_invalid_input_unknown_field(
-    client, source_stream, project_id, user_id, workspace_id
+    strict_client, source_stream, project_id, user_id, workspace_id
 ):
     """未知字段 → 422（extra='forbid' 严格模式；不静默吞字段）。"""
     body = _liquid_body(project_id, workspace_id, source_stream.stream_id)
     body["unknown_field_xyz"] = "should be rejected"
 
-    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 422, r.text
     payload = r.json()
     # extra='forbid' → Pydantic 抛 "extra_forbidden" 类型错误
@@ -245,7 +239,7 @@ async def test_cv_calculate_invalid_input_unknown_field(
 
 @pytest.mark.asyncio
 async def test_cv_calculate_standard_profile_code_default(
-    client, source_stream, project_id, user_id, workspace_id
+    strict_client, source_stream, project_id, user_id, workspace_id
 ):
     """缺省 standard_profile_code → 默认 IEC_60534（C-07 评审委员会 2026-09-24 裁决）。
 
@@ -255,7 +249,7 @@ async def test_cv_calculate_standard_profile_code_default(
     body = _liquid_body(project_id, workspace_id, source_stream.stream_id)
     assert "standard_profile_code" not in body  # 确认未传
 
-    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 201, r.text
     assert r.json()["standard_profile_code"] == "IEC_60534"
 
@@ -274,7 +268,7 @@ async def test_cv_calculate_standard_profile_code_default(
     ],
 )
 async def test_cv_calculate_missing_required_input_is_422(
-    client, source_stream, project_id, user_id, workspace_id, missing, expect_in_message
+    strict_client, source_stream, project_id, user_id, workspace_id, missing, expect_in_message
 ):
     """⚠️ **缺省 LIQUID 必填输入 ⇒ 422**（**不是 500**）—— TODO-272。
 
@@ -297,7 +291,7 @@ async def test_cv_calculate_missing_required_input_is_422(
     body = _liquid_body(project_id, workspace_id, source_stream.stream_id)
     del body[missing]
 
-    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 422, r.text
     payload = r.json()
     assert payload["code"] == "CV_INVALID_INPUT", payload
@@ -311,7 +305,7 @@ async def test_cv_calculate_missing_required_input_is_422(
 
 @pytest.mark.asyncio
 async def test_cv_calculate_explicit_null_required_input_is_422(
-    client, source_stream, project_id, user_id, workspace_id
+    strict_client, source_stream, project_id, user_id, workspace_id
 ):
     """⚠️ **显式 `null`** 的必填输入 ⇒ 同样 **422**（TODO-272 的第二只鞋）。
 
@@ -322,14 +316,14 @@ async def test_cv_calculate_explicit_null_required_input_is_422(
     body = _liquid_body(project_id, workspace_id, source_stream.stream_id)
     body["SG"] = None
 
-    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 422, r.text
     assert r.json()["code"] == "CV_INVALID_INPUT", r.json()
 
 
 @pytest.mark.asyncio
 async def test_cv_calculate_explicit_null_optionals_do_not_crash(
-    client, source_stream, project_id, user_id, workspace_id
+    strict_client, source_stream, project_id, user_id, workspace_id
 ):
     """⚠️ **显式 `null`** 的**可选**输入 ⇒ 回落引擎默认值（**不是 500**）。
 
@@ -343,7 +337,7 @@ async def test_cv_calculate_explicit_null_optionals_do_not_crash(
     for field in ("FL", "FF", "Pv", "Pc"):
         body[field] = None
 
-    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 201, r.text
     payload = r.json()
     assert payload["Cv_calculated"] > 0, payload

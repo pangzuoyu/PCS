@@ -25,12 +25,6 @@
 1. 五个门禁端点在 PERSONAL 工作区 ⇒ **403 `WORKSPACE_TYPE_NOT_ALLOWED`**；
 2. 两条放行分支**各有**一条测试（钉住「放行」是有意的，不是漏网）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -137,12 +131,15 @@ async def _make_deliverable(db, project: Project) -> Deliverable:
 # ---------------------------------------------------------------------------
 
 
-async def test_submit_approval_requires_formal_workspace(client, db):
+async def test_submit_approval_requires_formal_workspace(grant_actor_project, strict_client, db):
     """「提交批准」在个人草稿区 ⇒ 403。"""
     proj = await _make_project(db, workspace_type="PERSONAL")
+
+    await grant_actor_project("ws-user", proj.project_id)
+
     rec = await _make_record(db, proj, sign_status="DRAFT")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/submit-approval",
         json={},
         headers=_token(role="DESIGNER"),
@@ -151,13 +148,16 @@ async def test_submit_approval_requires_formal_workspace(client, db):
     assert resp.json()["code"] == "WORKSPACE_TYPE_NOT_ALLOWED"
 
 
-async def test_approval_step_requires_formal_workspace(client, db):
+async def test_approval_step_requires_formal_workspace(grant_actor_project, strict_client, db):
     """「批准下一步」在个人草稿区 ⇒ 403。"""
     proj = await _make_project(db, workspace_type="TEMPORARY")
+
+    await grant_actor_project("ws-user", proj.project_id)
+
     rec = await _make_record(db, proj, sign_status="IN_APPROVAL")
     rec.approval_role = "CHECKER"
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/records/{MODULE}/{rec.relief_id}/approval-step",
         json={"decision": "PASS"},
         headers=_token(role="CHECKER"),
@@ -166,12 +166,15 @@ async def test_approval_step_requires_formal_workspace(client, db):
     assert resp.json()["code"] == "WORKSPACE_TYPE_NOT_ALLOWED"
 
 
-async def test_deliverable_issue_requires_formal_workspace(client, db):
+async def test_deliverable_issue_requires_formal_workspace(grant_actor_project, strict_client, db):
     """「创建交付物[版本]（送审）」在个人草稿区 ⇒ 403。"""
     proj = await _make_project(db, workspace_type="PERSONAL")
+
+    await grant_actor_project("ws-user", proj.project_id)
+
     deliverable = await _make_deliverable(db, proj)
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/deliverables/{deliverable.deliverable_id}/issue",
         json={"version_purpose": "ISSUED_FOR_CONSTRUCTION"},
         headers=_token(role="DESIGNER"),
@@ -180,12 +183,15 @@ async def test_deliverable_issue_requires_formal_workspace(client, db):
     assert resp.json()["code"] == "WORKSPACE_TYPE_NOT_ALLOWED"
 
 
-async def test_sign_step_requires_formal_workspace(client, db):
+async def test_sign_step_requires_formal_workspace(grant_actor_project, strict_client, db):
     """「签署」在个人草稿区 ⇒ 403。"""
     proj = await _make_project(db, workspace_type="PERSONAL")
+
+    await grant_actor_project("ws-user", proj.project_id)
+
     deliverable = await _make_deliverable(db, proj)
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/deliverables/{deliverable.deliverable_id}/sign-step",
         json={"version_id": str(uuid.uuid4()), "step_index": 1, "decision": "SIGN"},
         headers=_token(role="APPROVER"),

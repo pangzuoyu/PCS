@@ -13,12 +13,6 @@ TODO-199：这 4 条端点的响应在契约里**是裸 object** ⇒ ⇒ 前端�
 `response_model_exclude_unset=True` ⇒ ⇒ **只保留端点真的产出的键**
 ⇒ ⇒ 本文件也钉住「**不多不少**」（物性袋里没填的字段**不许**冒出来）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -93,10 +87,19 @@ async def _make_stream(db: AsyncSession, project: Project) -> Stream:
 
 
 async def test_state_point_list_has_the_named_fields(
-    client, db: AsyncSession, make_project, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, make_project, designer_headers
 ):
     """⚠️ **状态点响应要有具名字段**（此前契约是裸 object ⇒ ⇒ 前端零类型）。"""
     project = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", project.project_id)
+
     stream = await _make_stream(db, project)
     sp = StreamStatePoint(
         stream_id=stream.stream_id,
@@ -113,7 +116,7 @@ async def test_state_point_list_has_the_named_fields(
     db.add(sp)
     await db.commit()
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/streams/{stream.stream_id}/state-points", headers=designer_headers
     )
     assert r.status_code == 200, r.text
@@ -144,7 +147,7 @@ async def test_state_point_list_has_the_named_fields(
 
 
 async def test_properties_response_keeps_exactly_the_produced_keys(
-    client, db: AsyncSession, make_project, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, make_project, designer_headers
 ):
     """⚠️ **载荷不许多出 null 字段**（`exclude_unset` 的意义）。
 
@@ -152,9 +155,18 @@ async def test_properties_response_keeps_exactly_the_produced_keys(
     ⇒ ⇒ 响应里会冒出一堆 `null` ⇒ ⇒ 那**改变了现有载荷**。
     """
     project = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", project.project_id)
+
     stream = await _make_stream(db, project)
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/streams/{stream.stream_id}/properties", headers=designer_headers
     )
     assert r.status_code == 200, r.text
@@ -176,13 +188,22 @@ async def test_properties_response_keeps_exactly_the_produced_keys(
 
 
 async def test_properties_estimate_response_is_results_shaped(
-    client, db: AsyncSession, make_project, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, make_project, designer_headers
 ):
     """⚠️ **估算响应是 `{results: [...]}`**（此前 mock 返 `{estimated: 1}` ⇒ 与真后端不同形）。"""
     project = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", project.project_id)
+
     stream = await _make_stream(db, project)
 
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/properties/estimate",
         json={"cas_list": []},
         headers=designer_headers,
@@ -199,13 +220,22 @@ async def test_properties_estimate_response_is_results_shaped(
 
 
 async def test_submit_response_has_the_named_fields(
-    client, db: AsyncSession, make_project, designer_headers
+    grant_actor_project, strict_client, db: AsyncSession, make_project, designer_headers
 ):
     """⚠️ **送审响应要有具名字段**（此前是裸 object）。"""
     project = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", project.project_id)
+
     stream = await _make_stream(db, project)
 
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/streams/{stream.stream_id}/submit", headers=designer_headers
     )
     assert r.status_code == 200, r.text

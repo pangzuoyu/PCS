@@ -37,12 +37,18 @@ from scripts.guard_candidate_verdicts import (
     VERDICTS,
 )
 
-#: **判定表**条数的棘轮下限（批 A1 实测 = 116 · 批 S2h 是 115）。
+#: **判定表**条数的棘轮下限（**裁决实施批 E 实测 = 121** · 批 A1 是 116）。
 #:
 #: ⚠️ **只许涨不许跌** —— 跌 ⇒ ⇒ ⇒ 有人把一条判定**删掉**了
 #: ⇒ ⇒ ⇒ （哪怕那条端点已修完 ⇒ ⇒ ⇒ 那也该改成 `RESOLVED` **留痕**）
 #: ⇒ ⇒ ⇒ ⇒ **不许静默**。
-VERDICT_BASELINE = 116
+#:
+#: ⚠️ **批 E 的 +5 是「新端点」而不是「判定被删」** —— 模板治理面
+#: （`POST /project-templates` + `/{id}/{submit|approve|publish|obsolete}`）
+#: ⇒ ⇒ ⇒ 全是**全局**模板端点（SYSTEM_ADMIN 一人全权 · E3）⇒ ⇒ ⇒ 判成
+#: `NO_GUARD_NEEDED` ⇒ ⇒ ⇒ **有角色闸、无项目归属守卫** ⇒ ⇒ ⇒ 于是是候选
+#: ⇒ ⇒ ⇒ 判定表 116 → **121**。
+VERDICT_BASELINE = 121
 
 #: **真缺口**条数的棘轮上限（**批 S2i 实测 = 0** · 批 S2h 是 3 ⇒ 全是 `locks`
 #: ⇒ ⇒ ⇒ 批 S2i 修完 ⇒ ⇒ ⇒ **归零** ⇒ ⇒ ⇒ 将来涨 1 条就是**新缺口**）。
@@ -51,7 +57,7 @@ VERDICT_BASELINE = 116
 #: ⇒ ⇒ ⇒ ⇒ 必须登记（台账 + 判定表）。
 REAL_GAP_MAX = 0
 
-#: **候选**条数的棘轮上限（**批 A1 实测 = 106** · 批 S2m 是 105
+#: **候选**条数的棘轮上限（**裁决实施批 E 实测 = 111** · 批 A1 是 106
 #: ⇒ ⇒ ⇒ 批 S2m 修好「类方法里的守卫」盲区 + 收紧 `report/styles` 读面
 #: ⇒ ⇒ ⇒ `styles` 族 **4** 条从候选里出去 ⇒ ⇒ ⇒ **-4**）。
 #:
@@ -63,7 +69,12 @@ REAL_GAP_MAX = 0
 #: `NO_GUARD_NEEDED` · 见 `scripts/guard_candidate_verdicts.py`）
 #: ⇒ ⇒ ⇒ 它**有**角色闸、只是**没有项目归属守卫** ⇒ ⇒ ⇒ 于是它是候选
 #: ⇒ ⇒ ⇒ 候选 105 → **106** ⇒ ⇒ ⇒ **留痕**（不是工具退步）。
-CANDIDATE_MAX = 106
+#:
+#: ⚠️ **批 E 的 +5 同样是「新端点」** —— 模板治理面 5 个端点
+#: （`POST /project-templates` + 4 个转移端点）⇒ ⇒ ⇒ **全局**模板
+#: ⇒ ⇒ ⇒ 判成 `NO_GUARD_NEEDED`（同 `GET /project-templates`）
+#: ⇒ ⇒ ⇒ 候选 106 → **111** ⇒ ⇒ ⇒ **留痕**（不是工具退步）。
+CANDIDATE_MAX = 111
 
 
 def test_candidates_and_verdicts_are_in_sync() -> None:

@@ -16,12 +16,6 @@
 - FK 校验：先建一个 EquipmentList 行（in-memory SQLite，metadata.create_all
   会创建完整列集 — 无 pcs_test 库的 P4-0-1 审计列漂移）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -87,13 +81,14 @@ def _six_tenths_body(equipment_id: uuid.UUID, **overrides: Any) -> dict[str, Any
 
 
 async def test_six_tenths_rule_endpoint_201(
-    client, sample_user_token, db
+    strict_client, sample_user_token, db, grant_actor_project
 ) -> None:
     """POST /six-tenths-rule/calculate 合法 body → 201 + result_id。"""
     equipment_id = uuid.uuid4()
-    await _ensure_equipment(db, equipment_id)
+    eq = await _ensure_equipment(db, equipment_id)
+    await grant_actor_project("test-user", eq.project_id)
     body = _six_tenths_body(equipment_id)
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cost-est/six-tenths-rule/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -113,11 +108,11 @@ async def test_six_tenths_rule_endpoint_201(
 
 
 async def test_six_tenths_rule_endpoint_404_equipment(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST /six-tenths-rule/calculate equipment_id 不存在 → 422。"""
     body = _six_tenths_body(uuid.uuid4())
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cost-est/six-tenths-rule/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -146,13 +141,14 @@ def _cepci_body(equipment_id: uuid.UUID, **overrides: Any) -> dict[str, Any]:
 
 
 async def test_cepci_adjustment_endpoint_201(
-    client, sample_user_token, db
+    strict_client, sample_user_token, db, grant_actor_project
 ) -> None:
     """POST /cepci-adjustment/calculate 合法 body → 201 + result_id。"""
     equipment_id = uuid.uuid4()
-    await _ensure_equipment(db, equipment_id)
+    eq = await _ensure_equipment(db, equipment_id)
+    await grant_actor_project("test-user", eq.project_id)
     body = _cepci_body(equipment_id)
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cost-est/cepci-adjustment/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -188,13 +184,14 @@ def _cost_correlation_body(
 
 
 async def test_cost_correlation_endpoint_201(
-    client, sample_user_token, db
+    strict_client, sample_user_token, db, grant_actor_project
 ) -> None:
     """POST /cost-correlation/calculate 合法 body → 201 + result_id。"""
     equipment_id = uuid.uuid4()
-    await _ensure_equipment(db, equipment_id)
+    eq = await _ensure_equipment(db, equipment_id)
+    await grant_actor_project("test-user", eq.project_id)
     body = _cost_correlation_body(equipment_id)
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cost-est/cost-correlation/calculate",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -226,13 +223,14 @@ def _create_request_body(
 
 
 async def test_create_cost_est_result_endpoint_201(
-    client, sample_user_token, db
+    strict_client, sample_user_token, db, grant_actor_project
 ) -> None:
     """POST /cost-est/results 合法 body → 201 + CostEstResultResponse。"""
     equipment_id = uuid.uuid4()
-    await _ensure_equipment(db, equipment_id)
+    eq = await _ensure_equipment(db, equipment_id)
+    await grant_actor_project("test-user", eq.project_id)
     body = _create_request_body(equipment_id)
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/cost-est/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -246,10 +244,10 @@ async def test_create_cost_est_result_endpoint_201(
     assert data["cost_index_year"] == 2019
 
 
-async def test_create_cost_est_result_endpoint_401(client, db) -> None:
+async def test_create_cost_est_result_endpoint_401(strict_client, db) -> None:
     """POST /cost-est/results 缺 auth → 401/403。"""
     body = _create_request_body(uuid.uuid4())
-    r = await client.post("/api/v1/cost-est/results", json=body)
+    r = await strict_client.post("/api/v1/cost-est/results", json=body)
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
 
 
@@ -259,12 +257,13 @@ async def test_create_cost_est_result_endpoint_401(client, db) -> None:
 
 
 async def test_list_cost_est_results_endpoint_200(
-    client, sample_user_token, db
+    strict_client, sample_user_token, db, grant_actor_project
 ) -> None:
     """GET /cost-est/results?equipment_id=X → 200 + 列表。"""
     equipment_id = uuid.uuid4()
     # ⚠️ 两个设备必须**同项目**（P9A-5 Task B：list 必传 project_id 且按项目过滤）
     project_id = uuid.uuid4()
+    await grant_actor_project("test-user", project_id)
     await _ensure_equipment(db, equipment_id, project_id=project_id)
     equipment_ids = [equipment_id, uuid.uuid4()]
     for eq in equipment_ids:
@@ -272,14 +271,14 @@ async def test_list_cost_est_results_endpoint_200(
             await _ensure_equipment(db, eq, project_id=project_id)
     for eq in equipment_ids:
         body = _create_request_body(eq, estimated_cost=1000.0 + equipment_ids.index(eq))
-        create_r = await client.post(
+        create_r = await strict_client.post(
             "/api/v1/cost-est/results",
             json=body,
             headers={"Authorization": f"Bearer {sample_user_token}"},
         )
         assert create_r.status_code == 201, create_r.text
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/cost-est/results?project_id={project_id}&equipment_id={equipment_id}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -290,9 +289,9 @@ async def test_list_cost_est_results_endpoint_200(
     assert any(item["equipment_id"] == str(equipment_id) for item in data["items"])
 
 
-async def test_list_cost_est_results_endpoint_401(client) -> None:
+async def test_list_cost_est_results_endpoint_401(strict_client) -> None:
     """GET /cost-est/results 缺 auth → 401/403。"""
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/cost-est/results?equipment_id={uuid.uuid4()}"
     )
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"
@@ -304,13 +303,14 @@ async def test_list_cost_est_results_endpoint_401(client) -> None:
 
 
 async def test_get_cost_est_result_endpoint_200(
-    client, sample_user_token, db
+    strict_client, sample_user_token, db, grant_actor_project
 ) -> None:
     """GET /cost-est/results/{id} 已存在 → 200 + CostEstResultResponse。"""
     equipment_id = uuid.uuid4()
-    await _ensure_equipment(db, equipment_id)
+    eq = await _ensure_equipment(db, equipment_id)
+    await grant_actor_project("test-user", eq.project_id)
     body = _create_request_body(equipment_id)
-    create_r = await client.post(
+    create_r = await strict_client.post(
         "/api/v1/cost-est/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -318,7 +318,7 @@ async def test_get_cost_est_result_endpoint_200(
     assert create_r.status_code == 201, create_r.text
     rid = create_r.json()["result_id"]
 
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/cost-est/results/{rid}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -329,10 +329,10 @@ async def test_get_cost_est_result_endpoint_200(
 
 
 async def test_get_cost_est_result_endpoint_404(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """GET /cost-est/results/{不存在 UUID} → 404。"""
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/cost-est/results/{uuid.uuid4()}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -345,13 +345,14 @@ async def test_get_cost_est_result_endpoint_404(
 
 
 async def test_update_cost_est_result_endpoint_200(
-    client, sample_user_token, db
+    strict_client, sample_user_token, db, grant_actor_project
 ) -> None:
     """PATCH /cost-est/results/{id} → 200 + 字段更新。"""
     equipment_id = uuid.uuid4()
-    await _ensure_equipment(db, equipment_id)
+    eq = await _ensure_equipment(db, equipment_id)
+    await grant_actor_project("test-user", eq.project_id)
     body = _create_request_body(equipment_id, estimated_cost=1000.0)
-    create_r = await client.post(
+    create_r = await strict_client.post(
         "/api/v1/cost-est/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -366,7 +367,7 @@ async def test_update_cost_est_result_endpoint_200(
         "currency": "EUR",
         "expected_hash": create_r.json()["record_hash"],
     }
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/cost-est/results/{rid}",
         json=patch_body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -378,13 +379,14 @@ async def test_update_cost_est_result_endpoint_200(
 
 
 async def test_update_cost_est_result_endpoint_422_invalid_field(
-    client, sample_user_token, db
+    strict_client, sample_user_token, db, grant_actor_project
 ) -> None:
     """PATCH 含非法字段 → 422 (COST_EST_INVALID_FIELDS)。"""
     equipment_id = uuid.uuid4()
-    await _ensure_equipment(db, equipment_id)
+    eq = await _ensure_equipment(db, equipment_id)
+    await grant_actor_project("test-user", eq.project_id)
     body = _create_request_body(equipment_id)
-    create_r = await client.post(
+    create_r = await strict_client.post(
         "/api/v1/cost-est/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -393,7 +395,7 @@ async def test_update_cost_est_result_endpoint_422_invalid_field(
     rid = create_r.json()["result_id"]
 
     patch_body = {"unknown_field": 1.0}
-    r = await client.patch(
+    r = await strict_client.patch(
         f"/api/v1/cost-est/results/{rid}",
         json=patch_body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -407,13 +409,14 @@ async def test_update_cost_est_result_endpoint_422_invalid_field(
 
 
 async def test_soft_delete_cost_est_result_endpoint_200(
-    client, sample_user_token, db
+    strict_client, sample_user_token, db, grant_actor_project
 ) -> None:
     """DELETE /cost-est/results/{id} → 200 + result_id（物理删除）。"""
     equipment_id = uuid.uuid4()
-    await _ensure_equipment(db, equipment_id)
+    eq = await _ensure_equipment(db, equipment_id)
+    await grant_actor_project("test-user", eq.project_id)
     body = _create_request_body(equipment_id)
-    create_r = await client.post(
+    create_r = await strict_client.post(
         "/api/v1/cost-est/results",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -421,7 +424,7 @@ async def test_soft_delete_cost_est_result_endpoint_200(
     assert create_r.status_code == 201, create_r.text
     rid = create_r.json()["result_id"]
 
-    r = await client.delete(
+    r = await strict_client.delete(
         f"/api/v1/cost-est/results/{rid}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -434,10 +437,10 @@ async def test_soft_delete_cost_est_result_endpoint_200(
 
 
 async def test_soft_delete_cost_est_result_endpoint_404(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """DELETE /cost-est/results/{不存在 UUID} → 404。"""
-    r = await client.delete(
+    r = await strict_client.delete(
         f"/api/v1/cost-est/results/{uuid.uuid4()}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )

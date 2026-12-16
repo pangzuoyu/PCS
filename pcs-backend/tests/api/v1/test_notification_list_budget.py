@@ -27,12 +27,6 @@ partial index `ix_notifications_recipient_unread`；列表走
 ⇒ 这里造 **2800 行**（目标收件人 800 + 20 个他人各 100），
 量级接近「一个 30 天保留期里活跃用户的收件箱」。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -119,7 +113,7 @@ async def _seed(db, recipient: uuid.UUID, *, now: datetime) -> int:
 
 
 async def test_notification_list_and_unread_count_within_budget(
-    client, db, user_id, capsys
+    strict_client, db, user_id, capsys
 ):
     """列表 + 未读计数在**预期数据量**下 ≤ 500ms，且计数正确。
 
@@ -131,7 +125,7 @@ async def test_notification_list_and_unread_count_within_budget(
     await _seed(db, user_id, now=now)
 
     t0 = perf_counter()
-    resp = await client.get(
+    resp = await strict_client.get(
         "/api/v1/notifications",
         headers={"Authorization": f"Bearer {_token(user_id)}"},
     )
@@ -153,7 +147,7 @@ async def test_notification_list_and_unread_count_within_budget(
 
 
 async def test_notification_list_after_pagination_within_budget(
-    client, db, user_id, capsys
+    strict_client, db, user_id, capsys
 ):
     """断线重连的补齐路径（`?after=<last_seen>`）同样要在预算内。
 
@@ -173,7 +167,7 @@ async def test_notification_list_after_pagination_within_budget(
     after = quote(cutoff.isoformat(), safe="")
 
     t0 = perf_counter()
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/notifications?after={after}",
         headers={"Authorization": f"Bearer {_token(user_id)}"},
     )

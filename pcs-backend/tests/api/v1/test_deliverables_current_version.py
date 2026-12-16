@@ -18,12 +18,6 @@ P9B-1 的交付物进度页要按「签署工作流」拉进度，而签署工�
    ⚠️ 判据是「**没有版本行**」，不是「current_rev 为 null」——
    `current_rev` 是**非空 str**（ORM `Mapped[str]` + schema 必填），永不为 null。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -184,13 +178,19 @@ class TestCurrentVersionId:
 
 class TestCurrentVersionIdOverHttp:
     async def test_list_endpoint_carries_current_version_id(
-        self, client, auth, db_session: AsyncSession, project_id: uuid.UUID
+        self, strict_client, grant_actor_project, auth, db_session: AsyncSession, project_id: uuid.UUID
     ):
         """列表端点必须带上 current_version_id —— 进度页只拉列表，不逐条查详情。"""
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id, current_rev="A")
         v = await _make_version(db_session, d.deliverable_id, "A")
 
-        resp = await client.get(
+        resp = await strict_client.get(
             "/api/v1/deliverables",
             headers=auth,
             params={"project_id": str(project_id)},
@@ -200,31 +200,38 @@ class TestCurrentVersionIdOverHttp:
         assert item["current_version_id"] == str(v.version_id)
 
     async def test_detail_endpoint_carries_current_version_id(
-        self, client, auth, db_session: AsyncSession, project_id: uuid.UUID
+        self, strict_client, grant_actor_project, auth, db_session: AsyncSession, project_id: uuid.UUID
     ):
+        await grant_actor_project("test-user", project_id)
         d = await _make_deliverable(db_session, project_id, current_rev="A")
         v = await _make_version(db_session, d.deliverable_id, "A")
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables/{d.deliverable_id}", headers=auth
         )
         assert resp.status_code == 200, resp.text
         assert resp.json()["current_version_id"] == str(v.version_id)
 
     async def test_detail_endpoint_current_version_id_is_null_without_version(
-        self, client, auth, db_session: AsyncSession, project_id: uuid.UUID
+        self, strict_client, grant_actor_project, auth, db_session: AsyncSession, project_id: uuid.UUID
     ):
         """没有版本行 ⇒ 字段为 null（**不是**省略、不是报错）。"""
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
-        resp = await client.get(
+        resp = await strict_client.get(
             f"/api/v1/deliverables/{d.deliverable_id}", headers=auth
         )
         assert resp.status_code == 200, resp.text
         assert resp.json()["current_version_id"] is None
 
     async def test_list_endpoint_is_not_n_plus_one(
-        self, client, auth, db_engine, db_session: AsyncSession, project_id: uuid.UUID
+        self, strict_client, grant_actor_project, auth, db_engine, db_session: AsyncSession, project_id: uuid.UUID
     ):
         """100 个交付物 ⇒ **业务**查询数 ≤ 3（交付物 + 版本 + 计数）。
 
@@ -243,6 +250,12 @@ class TestCurrentVersionIdOverHttp:
         业务预算 ⇒ ⇒ ⇒ 但**必须**单独钉住「授权层查询不随行数增长」
         ⇒ ⇒ ⇒ 否则「授权层 N+1」这个洞又没人拦。
         """
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         matrix = await _make_matrix(db_session)
         for i in range(100):
             d = await _make_deliverable(
@@ -261,7 +274,7 @@ class TestCurrentVersionIdOverHttp:
 
         event.listen(db_engine.sync_engine, "before_cursor_execute", _record)
         try:
-            resp = await client.get(
+            resp = await strict_client.get(
                 "/api/v1/deliverables",
                 headers=auth,
                 params={"project_id": str(project_id), "limit": 100},

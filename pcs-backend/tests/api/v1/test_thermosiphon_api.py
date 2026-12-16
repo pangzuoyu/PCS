@@ -9,12 +9,6 @@
 
 端点是纯计算（不落库）——安装高度是安装尺寸核算，不产生物流变化。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 from typing import Any
@@ -60,9 +54,9 @@ def _body(**overrides: Any) -> dict[str, Any]:
 
 
 @pytest.mark.asyncio
-async def test_thermosiphon_calculate_happy_path(client, designer_headers):
+async def test_thermosiphon_calculate_happy_path(strict_client, designer_headers):
     """happy path：200 + Hx/Hxo/推动力比/校核 + formula_ref 4 段。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/thermosiphon/calculate", json=_body(), headers=designer_headers
     )
     assert r.status_code == 200, r.text
@@ -79,18 +73,18 @@ async def test_thermosiphon_calculate_happy_path(client, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_thermosiphon_calculate_acl_denies_viewer(client, viewer_headers):
+async def test_thermosiphon_calculate_acl_denies_viewer(strict_client, viewer_headers):
     """ACL：VIEWER 无 DESIGNER 角色 → 403。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/thermosiphon/calculate", json=_body(), headers=viewer_headers
     )
     assert r.status_code == 403, r.text
 
 
 @pytest.mark.asyncio
-async def test_thermosiphon_calculate_rejects_unknown_field(client, designer_headers):
+async def test_thermosiphon_calculate_rejects_unknown_field(strict_client, designer_headers):
     """extra='forbid'：未知字段 → 422。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/thermosiphon/calculate",
         json=_body(not_a_real_field=1.0),
         headers=designer_headers,
@@ -99,9 +93,9 @@ async def test_thermosiphon_calculate_rejects_unknown_field(client, designer_hea
 
 
 @pytest.mark.asyncio
-async def test_thermosiphon_calculate_no_solution_422(client, designer_headers):
+async def test_thermosiphon_calculate_no_solution_422(strict_client, designer_headers):
     """ΣP12 >= 驱动梯度 → 422 THERMOSIPHON_INPUT_ERROR envelope。"""
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/thermosiphon/calculate",
         json=_body(inlet_pressure_drop_coeff=0.5),
         headers=designer_headers,

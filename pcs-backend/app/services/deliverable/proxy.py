@@ -26,6 +26,7 @@ from app.models.deliverable import (
     Deliverable,
     DeliverableVersion,
 )
+from app.models.project import Project
 from app.models.system import AuditLog
 from app.schemas.notification import NotificationPayload
 from app.services.audit_service import AuditService
@@ -83,7 +84,8 @@ class DeliverableService:
 
         Raises:
             PcsError 404 `DELIVERABLE_NOT_FOUND` / 404 `PROXY_VERSION_NOT_FOUND` /
-                403 `PROXY_RECORDER_IS_DESIGNER` / 401 `SECONDARY_AUTH_FAILED` /
+                403 `PROXY_NOT_ALLOWED` / 403 `PROXY_RECORDER_IS_DESIGNER` /
+                401 `SECONDARY_AUTH_FAILED` /
                 400 `PROXY_ATTACHMENT_MISSING` / 400 `PROXY_ATTACHMENT_TOO_LARGE`
         """
         # ⚠️ `_read_credential` / `_utcnow` / `CustomerApprovalProxyOutcome` 住在
@@ -103,6 +105,21 @@ class DeliverableService:
                 message=f"交付物 {deliverable_id} 下没有版本 {version_id}",
                 status=404,
             )
+
+        # ⚠️ **代录闸（裁决 E6/E7）** —— 闸在**服务层** ⇒ ⇒ ⇒ **端点零改动**
+        #   ⇒ ⇒ ⇒ **契约零变化**（错误码走既有 `WORKFLOW_ERRORS` 映射）。
+        # ⚠️ **只读 `proxy_allowed`**（裁决 E6）⇒ ⇒ ⇒ `attachment_required`
+        #   **不接线**（登记待清 · TODO-2xx）。
+        # ⚠️ **NULL ⇒ 放行**（fail-open）—— 未配置 = 沿用既有行为 ⇒ ⇒ ⇒ 存量
+        #   项目（该列全 NULL）**行为不变** ⇒ ⇒ ⇒ 契约零变化。
+        if deliverable.project_id is not None:
+            project = await db.get(Project, deliverable.project_id)
+            if project is not None and project.customer_approval_proxy_allowed is False:
+                raise PcsError(
+                    code="PROXY_NOT_ALLOWED",
+                    message="该项目已关闭客户批准代录",
+                    status=403,
+                )
 
         if version.created_by is not None and version.created_by == actor_user_id:
             raise PcsError(

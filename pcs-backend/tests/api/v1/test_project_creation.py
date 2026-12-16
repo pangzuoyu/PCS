@@ -20,12 +20,6 @@ PCS 长期**没有 Project create API**（`app/api/v1/projects.py` 只有
 3. **默认绑**只在项目**还没绑** RECORD 矩阵时发生 ⇒ 人工改过的绑定**不被覆盖**
    （「谁该签」的决定权不在系统手里）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -162,29 +156,29 @@ async def _bound_matrix_id(db: AsyncSession, project_id: uuid.UUID) -> uuid.UUID
     ],
 )
 async def test_create_project_missing_required_field_is_422(
-    client, db_session, admin_headers, missing
+    strict_client, db_session, admin_headers, missing
 ):
     """缺任一必填字段 ⇒ 422（不是 500）。"""
     workspace_id = await _make_workspace(db_session)
     payload = _payload(workspace_id)
     payload.pop(missing)
-    resp = await client.post("/api/v1/projects", json=payload, headers=admin_headers)
+    resp = await strict_client.post("/api/v1/projects", json=payload, headers=admin_headers)
     assert resp.status_code == 422, resp.text
 
 
-async def test_create_project_requires_system_admin(client, db_session, designer_headers):
+async def test_create_project_requires_system_admin(strict_client, db_session, designer_headers):
     """创建项目是管理动作 ⇒ 非 SYSTEM_ADMIN ⇒ 403。"""
     workspace_id = await _make_workspace(db_session)
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/projects", json=_payload(workspace_id), headers=designer_headers
     )
     assert resp.status_code == 403
 
 
-async def test_create_project_unknown_workspace_is_404(client, db_session, admin_headers):
+async def test_create_project_unknown_workspace_is_404(strict_client, db_session, admin_headers):
     """`workspace_id` 指向不存在的工作区 ⇒ 404（不建孤儿项目）。"""
     payload = _payload(uuid.uuid4())
-    resp = await client.post("/api/v1/projects", json=payload, headers=admin_headers)
+    resp = await strict_client.post("/api/v1/projects", json=payload, headers=admin_headers)
     assert resp.status_code == 404
     # ⚠️ 端点**不存在**时也是 404 ⇒ 光断言状态码是**空断言** ⇒ 断错误码，
     #    并且断「**没有**建出孤儿项目」。
@@ -202,11 +196,11 @@ async def test_create_project_unknown_workspace_is_404(client, db_session, admin
 # ---------------------------------------------------------------------------
 
 
-async def test_create_project_persists_row(client, db_session, admin_headers):
+async def test_create_project_persists_row(strict_client, db_session, admin_headers):
     """创建成功 ⇒ 201 + project_id + project_no 落库；再查一次得到同一行。"""
     workspace_id = await _make_workspace(db_session)
     payload = _payload(workspace_id)
-    resp = await client.post("/api/v1/projects", json=payload, headers=admin_headers)
+    resp = await strict_client.post("/api/v1/projects", json=payload, headers=admin_headers)
     assert resp.status_code == 201, resp.text
     body = resp.json()
     project_id = body["project_id"]
@@ -222,12 +216,12 @@ async def test_create_project_persists_row(client, db_session, admin_headers):
     assert row.workspace_id == workspace_id
 
     # 再查一次 ⇒ 同一行
-    resp2 = await client.get(f"/api/v1/projects/{project_id}", headers=admin_headers)
+    resp2 = await strict_client.get(f"/api/v1/projects/{project_id}", headers=admin_headers)
     assert resp2.status_code == 200
     assert resp2.json()["project_no"] == payload["project_no"]
 
 
-async def test_project_out_exposes_workspace_id(client, db_session, admin_headers):
+async def test_project_out_exposes_workspace_id(strict_client, db_session, admin_headers):
     """`ProjectOut.workspace_id` = 项目自带的正式工作区（批 A3 · T1-a）。
 
     ⚠️ **为什么必须有它**：前端要按项目取「工作区作用域」，而
@@ -236,24 +230,24 @@ async def test_project_out_exposes_workspace_id(client, db_session, admin_header
     ⇒ ⇒ ⇒ 这个字段是**非 admin 用户拿到项目工作区的唯一入口**。
     """
     workspace_id = await _make_workspace(db_session)
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/projects", json=_payload(workspace_id), headers=admin_headers
     )
     assert resp.status_code == 201, resp.text
     project_id = resp.json()["project_id"]
     assert resp.json()["workspace_id"] == str(workspace_id)
 
-    resp2 = await client.get(f"/api/v1/projects/{project_id}", headers=admin_headers)
+    resp2 = await strict_client.get(f"/api/v1/projects/{project_id}", headers=admin_headers)
     assert resp2.status_code == 200
     assert resp2.json()["workspace_id"] == str(workspace_id)
 
 
 async def test_create_project_defaults_status_and_product_category(
-    client, db_session, admin_headers
+    strict_client, db_session, admin_headers
 ):
     """`status` / `product_category` 有模型默认 ⇒ 不必由客户端重复指定。"""
     workspace_id = await _make_workspace(db_session)
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/projects", json=_payload(workspace_id), headers=admin_headers
     )
     assert resp.status_code == 201, resp.text
@@ -273,10 +267,10 @@ async def test_create_project_defaults_status_and_product_category(
 # ---------------------------------------------------------------------------
 
 
-async def test_create_project_binds_default_record_matrix(client, db_session, admin_headers):
+async def test_create_project_binds_default_record_matrix(strict_client, db_session, admin_headers):
     """创建时自动绑一份 RECORD 矩阵 ⇒ 矩阵 ACTIVE + 3 步 CHECKER→REVIEWER→APPROVER。"""
     workspace_id = await _make_workspace(db_session)
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/projects", json=_payload(workspace_id), headers=admin_headers
     )
     assert resp.status_code == 201, resp.text
@@ -401,17 +395,17 @@ async def test_ensure_default_record_matrix_does_not_override_existing_binding(d
 
 
 async def test_list_project_bindings_returns_normalized_steps(
-    client, db_session, admin_headers
+    strict_client, db_session, admin_headers
 ):
     """读绑定 ⇒ 归一化的步骤（前端要的是「第 1 步该谁签」）。"""
     workspace_id = await _make_workspace(db_session)
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/projects", json=_payload(workspace_id), headers=admin_headers
     )
     assert resp.status_code == 201, resp.text
     project_id = resp.json()["project_id"]
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{project_id}/signature-matrices", headers=admin_headers
     )
     assert resp.status_code == 200, resp.text
@@ -435,7 +429,7 @@ async def test_list_project_bindings_returns_normalized_steps(
     }
 
 
-async def test_list_project_bindings_empty_when_no_binding(client, db_session, admin_headers):
+async def test_list_project_bindings_empty_when_no_binding(strict_client, db_session, admin_headers):
     """项目没绑矩阵 ⇒ 空列表（前端**不禁用**，不猜 ⇒ 后端 422 兜底）。"""
     workspace_id = await _make_workspace(db_session)
     project_id = uuid.uuid4()
@@ -454,7 +448,7 @@ async def test_list_project_bindings_empty_when_no_binding(client, db_session, a
     )
     await db_session.commit()
 
-    resp = await client.get(
+    resp = await strict_client.get(
         f"/api/v1/projects/{project_id}/signature-matrices", headers=admin_headers
     )
     assert resp.status_code == 200, resp.text
@@ -462,10 +456,11 @@ async def test_list_project_bindings_empty_when_no_binding(client, db_session, a
 
 
 async def test_list_project_bindings_404_for_other_project(
-    db_engine, db_session, designer_headers
+    grant_actor_project, db_engine, db_session, designer_headers
 ):
     """别人项目 ⇒ 404（不泄漏存在性）。"""
     workspace_id = await _make_workspace(db_session)
+
     project_id = uuid.uuid4()
     db_session.add(
         Project(
@@ -496,7 +491,7 @@ async def test_list_project_bindings_404_for_other_project(
 
 
 async def test_create_project_in_personal_workspace_is_rejected(
-    client, admin_headers, db_session
+    strict_client, admin_headers, db_session
 ):
     """PERSONAL 工作区里建项目 ⇒ 4xx（响亮），不是 201 + 「能送审」的假承诺。
 
@@ -506,7 +501,7 @@ async def test_create_project_in_personal_workspace_is_rejected(
     """
     ws_id = await _make_workspace(db_session, workspace_type="PERSONAL")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/projects", headers=admin_headers, json=_payload(ws_id)
     )
 
@@ -515,7 +510,7 @@ async def test_create_project_in_personal_workspace_is_rejected(
 
 
 async def test_create_project_duplicate_no_is_409_not_500(
-    client, admin_headers, db_session
+    strict_client, admin_headers, db_session
 ):
     """project_no 全局唯一 ⇒ 重复 POST ⇒ 409（可操作），不是裸 500。
 
@@ -530,12 +525,12 @@ async def test_create_project_duplicate_no_is_409_not_500(
     workspace_id = await _make_workspace(db_session)
     payload = _payload(workspace_id)
 
-    r1 = await client.post("/api/v1/projects", headers=admin_headers, json=payload)
+    r1 = await strict_client.post("/api/v1/projects", headers=admin_headers, json=payload)
     assert r1.status_code == 201, r1.text
 
     other_ws = await _make_workspace(db_session)
     payload["workspace_id"] = str(other_ws)
-    r2 = await client.post("/api/v1/projects", headers=admin_headers, json=payload)
+    r2 = await strict_client.post("/api/v1/projects", headers=admin_headers, json=payload)
 
     assert r2.status_code == 409, r2.text
     assert r2.json()["code"] == "PROJECT_NO_CONFLICT"

@@ -8,8 +8,13 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.enums import ProjectTemplateStatus
-from app.models.config_domain import PipeClass, ProjectTemplate
+from app.core.enums import AuditAction, ConfigStatus, ConfigTransition
+from app.models.config_domain import (
+    ConfigAsset,
+    ConfigVersion,
+    PipeClass,
+    ProjectTemplate,
+)
 from app.models.deliverable import (
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
@@ -22,6 +27,11 @@ from app.schemas.project_template import (
     ProjectTemplateConfig,
     ProjectTemplateSummary,
     UnitSystemSource,
+)
+from app.services.audit_service import AuditService
+from app.services.config_state_machine import (
+    ConfigStateMachine,
+    InvalidTransitionError,
 )
 from app.services.exceptions import PcsError
 from app.services.signature_matrix_service import SignatureMatrixService
@@ -147,7 +157,7 @@ class ProjectTemplateService:
         rows = (
             await db.execute(
                 select(ProjectTemplate)
-                .where(ProjectTemplate.status == ProjectTemplateStatus.PUBLISHED.value)
+                .where(ProjectTemplate.status == ConfigStatus.PUBLISHED.value)
                 .order_by(ProjectTemplate.name)
             )
         ).scalars().all()
@@ -224,7 +234,7 @@ class ProjectTemplateService:
         决定权**不在系统手里** ⇒ ⇒ ⇒ 模板**也不夺**。
         """
         tpl = await cls.load(db, template_id)
-        if tpl.status != ProjectTemplateStatus.PUBLISHED.value:
+        if tpl.status != ConfigStatus.PUBLISHED.value:
             raise PcsError(
                 f"模板 {template_id} 的状态是 {tpl.status} ⇒ ⇒ ⇒ 只有 PUBLISHED 的模板能应用。",
                 code="TEMPLATE_NOT_PUBLISHED",
@@ -648,3 +658,317 @@ class ProjectTemplateService:
             added += 1
         await db.flush()
         return f"seeded:{added}"
+
+
+# ======================================================================
+# TODO-206 · 裁决实施批 E：模板挂进配置治理层（E1/E2/E3）
+# ======================================================================
+
+
+def _flatten_bedd_defaults(document: Any) -> dict[str, Any]:
+    """BEDD 文档（**嵌套**）⇒ 模板输入的**扁平**形状。
+
+    ⚠️ 库里的 `project_templates.bedd_defaults_json` 是**扁平**的
+    （`{"meteorology.pressure": 101.325}`）⇒ ⇒ ⇒ 而 API 收的是**嵌套**的
+    `BeddDocument` ⇒ ⇒ ⇒ 这里摊平 ⇒ ⇒ ⇒ **只带非 None 的字段**
+    （None = 「没填」⇒ ⇒ ⇒ 不该变成一条默认值）。
+
+    ⚠️ **入参可能是 pydantic 模型**（`BeddDocument`）**不是 dict**
+    ⇒ ⇒ ⇒ 直接 `isinstance(document, dict)` 会**恒假** ⇒ ⇒ ⇒ 摊平结果恒为 `{}`
+    ⇒ ⇒ ⇒ **BEDD 默认值整段丢失**（H2）⇒ ⇒ ⇒ 故先 `model_dump`。
+    """
+    out: dict[str, Any] = {}
+    if document is None:
+        return out
+    if hasattr(document, "model_dump"):
+        document = document.model_dump(mode="json")
+    if not isinstance(document, dict):
+        return out
+    for group_key, group in document.items():
+        if not isinstance(group, dict):
+            continue
+        for field_key, value in group.items():
+            if value is None:
+                continue
+            out[f"{group_key}.{field_key}"] = value
+    return out
+
+
+class ProjectTemplateGovernance:
+    """模板的**治理面**（建 + 状态转移）—— 裁决实施批 E · E1/E3。
+
+    ## 单一真相源（E1）
+
+    模板的**状态**由 `config_assets.status` 说了算 ⇒ ⇒ ⇒
+    `project_templates.status` 只是**镜像列** ⇒ ⇒ ⇒ **双写必须同事务**
+    （与 `pipe_classes.status` 同款先例）⇒ ⇒ ⇒ 本类的方法**只 flush 不 commit**
+    ⇒ ⇒ ⇒ 事务边界由端点层的 `commit_or_rollback` 负责。
+
+    ## 角色（E3）
+
+    运营 = **SYSTEM_ADMIN 一人全权** ⇒ ⇒ ⇒ 每次调用**只做一次转移**
+    ⇒ ⇒ ⇒ 审计留痕完整（合并转移 ⇒ 审计断链）。
+    """
+
+    @staticmethod
+    async def create_with_config_asset(
+        db: AsyncSession,
+        *,
+        name: str,
+        default_config_json: dict,
+        version: str = "1.0.0",
+        industry: str | None = None,
+        checklist_json: dict | None = None,
+        unit_system: str | None = None,
+        bedd_defaults_json: dict | None = None,
+        actor: UUID | None = None,
+        initial_status: str = ConfigStatus.DRAFT.value,
+    ) -> ProjectTemplate:
+        """建模板 + 它的配置资产 + 版本 v1（**同事务**）。
+
+        ⚠️ **为什么模板自己也存一份 `default_config_json`** ——
+        真相源是 `config_versions.content_json`（版本快照）⇒ ⇒ ⇒
+        模板行上的那份是**冗余的读副本**（避免列表/apply 时多一次 JOIN）
+        ⇒ ⇒ ⇒ 两处**同事务**写入 ⇒ ⇒ ⇒ 内容必然一致。
+
+        ⚠️ **`initial_status`** —— 正常建 ⇒ **DRAFT**（走治理流程）
+        ⇒ ⇒ ⇒ 但 **seed** 造的**两条系统模板**是**直接 PUBLISHED** 的
+        ⇒ ⇒ ⇒ 给了这个口子 ⇒ ⇒ ⇒ **资产 / 版本 / 模板镜像列三处同状态**
+        ⇒ ⇒ ⇒ **单一真相源（E1）不破**。
+        """
+        ProjectTemplateService.validate_config(default_config_json)
+        # ⚠️ **同名模板 ⇒ 409**（H4 · L1）—— 模板名是运营侧的**识别符**
+        # ⇒ ⇒ ⇒ 重名 ⇒ ⇒ ⇒ 建出来两个「同名不同 id」的模板
+        # ⇒ ⇒ ⇒ 列表里分不清、apply 时不知道选哪个
+        # ⇒ ⇒ ⇒ 故建之前查重（**唯一真相源 = `project_templates.name`**）。
+        dup = (
+            await db.execute(
+                select(ProjectTemplate).where(ProjectTemplate.name == name)
+            )
+        ).scalar_one_or_none()
+        if dup is not None:
+            raise PcsError(
+                f"项目模板名 {name} 已存在（template_id={dup.template_id}）",
+                code="TEMPLATE_NAME_DUPLICATE",
+                status=409,
+            )
+        asset = ConfigAsset(
+            category="CATEGORY_1",
+            asset_subtype="PROJECT_TEMPLATE",
+            name=name,
+            current_version=version,
+            status=initial_status,
+            content_json=default_config_json,
+        )
+        db.add(asset)
+        await db.flush()
+        db.add(
+            ConfigVersion(
+                asset_id=asset.asset_id,
+                version_code=version,
+                content_json=default_config_json,
+                status=initial_status,
+            )
+        )
+        await db.flush()
+        tpl = ProjectTemplate(
+            name=name,
+            industry=industry,
+            default_config_json=default_config_json,
+            version=version,
+            status=initial_status,
+            asset_id=asset.asset_id,
+            checklist_json=checklist_json,
+            unit_system=unit_system,
+            bedd_defaults_json=bedd_defaults_json,
+            created_by=actor,
+        )
+        db.add(tpl)
+        await db.flush()
+        await AuditService(db).write(
+            action=AuditAction.CONFIG_ASSET_CREATED,
+            resource_type="CONFIG",
+            resource_id=str(asset.asset_id),
+            user_id=actor,
+            detail={"template_id": str(tpl.template_id), "name": name},
+        )
+        return tpl
+
+    @staticmethod
+    async def ensure_config_asset(
+        db: AsyncSession,
+        *,
+        tpl: ProjectTemplate,
+        default_config_json: dict,
+        version: str,
+        status: str = ConfigStatus.DRAFT.value,
+        actor: UUID | None = None,
+    ) -> ConfigAsset:
+        """给**存量模板**补建 / 同步它的配置资产（幂等）。
+
+        ⚠️ **谁需要它** —— `scripts/seed_project_templates.py`：
+        存量模板（`p10_023` 之前建的）可能 `asset_id IS NULL`
+        ⇒ ⇒ ⇒ 没有资产 ⇒ ⇒ ⇒ 治理端点一律 409 `TEMPLATE_NO_ASSET`
+        ⇒ ⇒ ⇒ **seed 必须把资产补上**（H3）⇒ ⇒ ⇒ 否则模板**永远不可运营**。
+
+        ⚠️ **为什么**「补建」与「同步」在**同一个方法**里 ——
+        E1 要求**单一真相源** ⇒ ⇒ ⇒ 资产 / 版本 / 模板镜像列
+        **三处必须同状态** ⇒ ⇒ ⇒ 分成两个方法 ⇒ ⇒ ⇒ 调用方可能只调一个
+        ⇒ ⇒ ⇒ **状态分叉** ⇒ ⇒ ⇒ 故合在一起。
+        """
+        asset = None
+        if tpl.asset_id is not None:
+            asset = await db.get(ConfigAsset, tpl.asset_id)
+        if asset is None:
+            asset = ConfigAsset(
+                category="CATEGORY_1",
+                asset_subtype="PROJECT_TEMPLATE",
+                name=tpl.name,
+                current_version=version,
+                status=status,
+                content_json=default_config_json,
+            )
+            db.add(asset)
+            await db.flush()
+            db.add(
+                ConfigVersion(
+                    asset_id=asset.asset_id,
+                    version_code=version,
+                    content_json=default_config_json,
+                    status=status,
+                )
+            )
+            await db.flush()
+            tpl.asset_id = asset.asset_id
+        else:
+            asset.current_version = version
+            asset.content_json = default_config_json
+            asset.status = status
+            ver = (
+                await db.execute(
+                    select(ConfigVersion).where(
+                        ConfigVersion.asset_id == asset.asset_id,
+                        ConfigVersion.version_code == version,
+                    )
+                )
+            ).scalar_one_or_none()
+            if ver is None:
+                db.add(
+                    ConfigVersion(
+                        asset_id=asset.asset_id,
+                        version_code=version,
+                        content_json=default_config_json,
+                        status=status,
+                    )
+                )
+            else:
+                ver.content_json = default_config_json
+                ver.status = status
+        # ⚠️ **同事务镜像**（E1）
+        tpl.status = status
+        await db.flush()
+        return asset
+
+    @staticmethod
+    async def transition(
+        db: AsyncSession,
+        *,
+        template_id: UUID,
+        action: ConfigTransition,
+        actor: Any,
+    ) -> ProjectTemplate:
+        """模板的**一次**状态转移（镜像 `ConfigAsset.status`）。
+
+        ⚠️ **非法转移 ⇒ 409 `TEMPLATE_BAD_TRANSITION`**（不是 500）
+        ⇒ ⇒ ⇒ 模板**没有资产** ⇒ 409 `TEMPLATE_NO_ASSET`
+        （存量模板在 `p10_023` 之前没有资产 ⇒ ⇒ ⇒ 迁移后才有）。
+        """
+        tpl = await db.get(ProjectTemplate, template_id)
+        if tpl is None:
+            raise PcsError(
+                f"项目模板 {template_id} 不存在",
+                code="TEMPLATE_NOT_FOUND",
+                status=404,
+            )
+        if tpl.asset_id is None:
+            raise PcsError(
+                f"项目模板 {template_id} 没有配置资产（迁移前建的模板？）",
+                code="TEMPLATE_NO_ASSET",
+                status=409,
+            )
+        asset = await db.get(ConfigAsset, tpl.asset_id)
+        if asset is None:
+            raise PcsError(
+                f"项目模板 {template_id} 的配置资产 {tpl.asset_id} 不存在",
+                code="TEMPLATE_NO_ASSET",
+                status=409,
+            )
+        version = (
+            await db.execute(
+                select(ConfigVersion).where(
+                    ConfigVersion.asset_id == asset.asset_id,
+                    ConfigVersion.version_code == asset.current_version,
+                )
+            )
+        ).scalar_one_or_none()
+        if version is None:
+            raise PcsError(
+                f"配置资产 {asset.asset_id} 没有版本 {asset.current_version}",
+                code="TEMPLATE_NO_ASSET",
+                status=409,
+            )
+        sm = ConfigStateMachine(db)
+        try:
+            # ⚠️ **本地闸**（H1）—— `record_approval` **自己不看当前状态**
+            # ⇒ ⇒ ⇒ DRAFT 直接 approve 会**跳级**变成 APPROVED
+            # ⇒ ⇒ ⇒ 这里**先按状态机查一次**（不读状态机、不改状态机）
+            # ⇒ ⇒ ⇒ 非法转移 ⇒ 409 `TEMPLATE_BAD_TRANSITION`。
+            allowed = ConfigStateMachine.TRANSITIONS.get(asset.status, set())
+            if action not in allowed:
+                raise InvalidTransitionError(
+                    f"{asset.status} → {action.value} 不允许"
+                )
+            if action is ConfigTransition.APPROVE:
+                # ⚠️ CATEGORY_1 = **单层**审批 ⇒ ⇒ ⇒ 一次批准即 APPROVED
+                #   （`record_approval` 走双段签只对 CATEGORY_2 生效）。
+                await sm.record_approval(
+                    asset,
+                    version,
+                    approver_id=actor.user_id,
+                    role=getattr(actor, "role", None) or "SYSTEM_ADMIN",
+                    decision="APPROVED",
+                    actor=actor,
+                )
+            else:
+                await sm.transition(asset, version, action=action, actor=actor)
+        except InvalidTransitionError as exc:
+            raise PcsError(
+                f"{asset.status} → {action.value} 不允许",
+                code="TEMPLATE_BAD_TRANSITION",
+                status=409,
+            ) from exc
+        # ⚠️ **同事务镜像**（E1）—— 模板行的状态列跟着资产走。
+        tpl.status = asset.status
+        await db.flush()
+        return tpl
+
+    @staticmethod
+    async def to_summary(db: AsyncSession, tpl: ProjectTemplate) -> ProjectTemplateSummary:
+        """模板 → **命名响应模型**（`ProjectTemplateSummary`）。
+
+        ⚠️ **为什么不直接 `model_validate(tpl)`** —— 摘要里有两个**要算**的字段
+        （默认管道等级 / 清单条目数）⇒ ⇒ ⇒ 得查库 ⇒ ⇒ ⇒ 手写装配。
+        """
+        class_ids = await ProjectTemplateService.get_default_pipe_class_ids(
+            db, tpl.template_id
+        )
+        return ProjectTemplateSummary(
+            template_id=tpl.template_id,
+            name=tpl.name,
+            industry=tpl.industry,
+            version=tpl.version,
+            status=tpl.status,
+            default_pipe_class_ids=class_ids,
+            checklist_item_count=_checklist_item_count(tpl.checklist_json),
+            unit_system=tpl.unit_system,
+        )

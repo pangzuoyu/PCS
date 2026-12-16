@@ -176,6 +176,7 @@ async def test_reject_without_project_grant_is_404_word_for_word(
     ⇒ ⇒ ⇒ 否则能靠错误码区分「这条草稿存在」⇒ ⇒ ⇒ 枚举得出（TODO-187b）。
     """
     proj = await _mk_project(db_session)
+
     creator = uuid.uuid4()
     # ⇒ ⇒ ⇒ **创建人要有该项目授权**才能把定义挂上去（`create()` 的判定）
     await grant_project(creator, proj.project_id)

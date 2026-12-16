@@ -5,12 +5,6 @@
 把 `mock_auth` 的「非生产才挂载」形态照抄过来 —— 那个是「生产不该有」，
 这个是「生产必须有」，照抄则生产上永远无法停用任何人。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 import uuid
 
 import pytest
@@ -57,32 +51,32 @@ def test_admin_routes_mounted_unconditionally():
 
 
 @pytest.mark.asyncio
-async def test_list_users_requires_system_admin(client):
-    r = await client.get("/api/v1/admin/users", headers=DESIGNER)
+async def test_list_users_requires_system_admin(strict_client):
+    r = await strict_client.get("/api/v1/admin/users", headers=DESIGNER)
     assert r.status_code == 403, r.text
 
 
 @pytest.mark.asyncio
-async def test_disable_requires_system_admin(client, db_session):
+async def test_disable_requires_system_admin(strict_client, db_session):
     u = await _mk_user(db_session, username="bob")
-    r = await client.put(f"/api/v1/admin/users/{u.user_id}/disable", headers=DESIGNER)
+    r = await strict_client.put(f"/api/v1/admin/users/{u.user_id}/disable", headers=DESIGNER)
     assert r.status_code == 403, r.text
 
 
 @pytest.mark.asyncio
-async def test_list_users_returns_rows(client, db_session):
+async def test_list_users_returns_rows(strict_client, db_session):
     await _mk_user(db_session, username="carol")
-    r = await client.get("/api/v1/admin/users", headers=ADMIN)
+    r = await strict_client.get("/api/v1/admin/users", headers=ADMIN)
     assert r.status_code == 200, r.text
     names = [u["username"] for u in r.json()]
     assert "carol" in names
 
 
 @pytest.mark.asyncio
-async def test_disable_increments_token_version(client, db_session):
+async def test_disable_increments_token_version(strict_client, db_session):
     """同事务 tv += 1 —— 这是「在手令牌立即失效」的全部机制（ADR-0046 §⑤）。"""
     u = await _mk_user(db_session, username="dan", token_version=1)
-    r = await client.put(f"/api/v1/admin/users/{u.user_id}/disable", headers=ADMIN)
+    r = await strict_client.put(f"/api/v1/admin/users/{u.user_id}/disable", headers=ADMIN)
     assert r.status_code == 200, r.text
     assert r.json()["token_version"] == 2
     await db_session.refresh(u)
@@ -91,10 +85,10 @@ async def test_disable_increments_token_version(client, db_session):
 
 
 @pytest.mark.asyncio
-async def test_disable_writes_audit(client, db_session):
+async def test_disable_writes_audit(strict_client, db_session):
     from app.models.system import AuditLog
     u = await _mk_user(db_session, username="erin")
-    await client.put(f"/api/v1/admin/users/{u.user_id}/disable", headers=ADMIN)
+    await strict_client.put(f"/api/v1/admin/users/{u.user_id}/disable", headers=ADMIN)
     rows = (await db_session.execute(
         AuditLog.__table__.select().with_only_columns(AuditLog.__table__.c.action)
         .where(AuditLog.__table__.c.action == "USER_DISABLED"))).scalars().all()
@@ -102,45 +96,45 @@ async def test_disable_writes_audit(client, db_session):
 
 
 @pytest.mark.asyncio
-async def test_disable_unknown_user_returns_404(client):
-    r = await client.put(f"/api/v1/admin/users/{uuid.uuid4()}/disable", headers=ADMIN)
+async def test_disable_unknown_user_returns_404(strict_client):
+    r = await strict_client.put(f"/api/v1/admin/users/{uuid.uuid4()}/disable", headers=ADMIN)
     assert r.status_code == 404, r.text
 
 
 @pytest.mark.asyncio
-async def test_disabled_user_refresh_returns_401(client, db_session):
+async def test_disabled_user_refresh_returns_401(strict_client, db_session):
     """P9A-USR-004 的验收标准：停用后该用户存量 refresh 立即 401。"""
     from app.core.security import create_refresh_token
     u = await _mk_user(db_session, username="frank", token_version=1)
     stale = create_refresh_token(subject="frank", role="DESIGNER", extra={"tv": 1})
 
-    r = await client.put(f"/api/v1/admin/users/{u.user_id}/disable", headers=ADMIN)
+    r = await strict_client.put(f"/api/v1/admin/users/{u.user_id}/disable", headers=ADMIN)
     assert r.status_code == 200, r.text
 
-    r = await client.post("/api/v1/auth/refresh", json={"refresh_token": stale})
+    r = await strict_client.post("/api/v1/auth/refresh", json={"refresh_token": stale})
     assert r.status_code == 401, r.text
 
 
 # --- SPEC P9A-USR-002：手动触发 AD 同步 ---
 
 @pytest.mark.asyncio
-async def test_sync_endpoint_requires_system_admin(client):
-    r = await client.post("/api/v1/admin/users/sync", headers=DESIGNER)
+async def test_sync_endpoint_requires_system_admin(strict_client):
+    r = await strict_client.post("/api/v1/admin/users/sync", headers=DESIGNER)
     assert r.status_code == 403, r.text
 
 
 @pytest.mark.asyncio
-async def test_sync_endpoint_503_when_service_account_absent(client, monkeypatch):
+async def test_sync_endpoint_503_when_service_account_absent(strict_client, monkeypatch):
     """未配置必须**明确 503**，不能返回 200 空结果 —— 那会让运维以为同步过了。"""
     import app.core.config as cfg
     monkeypatch.setattr(cfg.get_settings(), "ldap_bind_dn", "", raising=False)
-    r = await client.post("/api/v1/admin/users/sync", headers=ADMIN)
+    r = await strict_client.post("/api/v1/admin/users/sync", headers=ADMIN)
     assert r.status_code == 503, r.text
     assert r.json()["code"] == "LDAP_SYNC_NOT_CONFIGURED"
 
 
 @pytest.mark.asyncio
-async def test_sync_endpoint_returns_counts(client, db_session, monkeypatch):
+async def test_sync_endpoint_returns_counts(strict_client, db_session, monkeypatch):
     import app.core.config as cfg
     from app.services import ad_sync
     from tests.services.test_ad_sync import _AdUser
@@ -150,14 +144,14 @@ async def test_sync_endpoint_returns_counts(client, db_session, monkeypatch):
     monkeypatch.setattr(ad_sync, "enumerate_users", lambda: iter([
         _AdUser("alice", "Alice", "a@c", "P", ("DESIGNER_GROUP",)),
     ]))
-    r = await client.post("/api/v1/admin/users/sync", headers=ADMIN)
+    r = await strict_client.post("/api/v1/admin/users/sync", headers=ADMIN)
     assert r.status_code == 200, r.text
     assert r.json()["created"] == 1
     assert r.json()["unmapped"] == 0
 
 
 @pytest.mark.asyncio
-async def test_p9a_usr_004_acceptance_chain(client, db_session, monkeypatch):
+async def test_p9a_usr_004_acceptance_chain(strict_client, db_session, monkeypatch):
     """SPEC P9A-USR-004 的完整验收链（计划 A3 Step 4 要求的「演示脚本」变成测试）：
 
         POST /auth/login 建行 → GET /admin/users 可见 → disable
@@ -178,29 +172,29 @@ async def test_p9a_usr_004_acceptance_chain(client, db_session, monkeypatch):
     monkeypatch.setattr(ldap_mod, "authenticate", auth_mod.authenticate)
 
     # 1) 真实登录 —— 惰性建行 + 签发带 tv 的 refresh
-    r = await client.post("/api/v1/auth/login",
+    r = await strict_client.post("/api/v1/auth/login",
                           json={"username": "grace", "password": "pw"})
     assert r.status_code == 200, r.text
     login_refresh = r.json()["refresh_token"]
 
     # 2) ADMIN 列表里看得到
-    r = await client.get("/api/v1/admin/users", headers=ADMIN)
+    r = await strict_client.get("/api/v1/admin/users", headers=ADMIN)
     assert r.status_code == 200, r.text
     assert "grace" in [u["username"] for u in r.json()]
 
     # 3) 停用
     row = next(u for u in r.json() if u["username"] == "grace")
     assert row["status"] == "ACTIVE" and row["token_version"] == 1
-    r = await client.put(f"/api/v1/admin/users/{row['user_id']}/disable", headers=ADMIN)
+    r = await strict_client.put(f"/api/v1/admin/users/{row['user_id']}/disable", headers=ADMIN)
     assert r.status_code == 200, r.text
     assert r.json()["token_version"] == 2
 
     # 4) 登录时拿到的那个 refresh 立即失效
-    r = await client.post("/api/v1/auth/refresh",
+    r = await strict_client.post("/api/v1/auth/refresh",
                           json={"refresh_token": login_refresh})
     assert r.status_code == 401, r.text
 
     # 5) 该用户也不能再登录
-    r = await client.post("/api/v1/auth/login",
+    r = await strict_client.post("/api/v1/auth/login",
                           json={"username": "grace", "password": "pw"})
     assert r.status_code == 401, r.text

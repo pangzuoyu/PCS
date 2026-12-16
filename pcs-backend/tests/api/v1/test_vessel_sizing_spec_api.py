@@ -8,12 +8,6 @@
 - 输入非法（SG 反推不一致）→ 422 TWO_PHASE_SEPARATOR_SIZING_INPUT_ERROR
 - 落库：VesselResult.input_json["sizing_spec"] 双轨 + outlet c08_* 摘要
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -158,7 +152,7 @@ def _valid_sizing_spec() -> dict[str, Any]:
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_with_sizing_spec_happy_path(
-    client, checked_stream, designer_headers
+    strict_client, checked_stream, designer_headers
 ):
     """P6-4 T2 C-08 V1.2 happy path：
 
@@ -168,7 +162,7 @@ async def test_calculate_vessel_with_sizing_spec_happy_path(
     body = _v1_sizing_body(checked_stream.stream_id)
     body["sizing_spec"] = _valid_sizing_spec()
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=body,
         headers=designer_headers,
@@ -194,7 +188,7 @@ async def test_calculate_vessel_with_sizing_spec_happy_path(
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_sizing_spec_in_db_six_columns(
-    client, db: AsyncSession, checked_stream, designer_headers
+    strict_client, db: AsyncSession, checked_stream, designer_headers
 ):
     """VesselResult 6 列 sizing 必须填充（vmax / csa_min / csa_actual / nozzle /
     control_height / residence_time）。
@@ -205,7 +199,7 @@ async def test_calculate_vessel_sizing_spec_in_db_six_columns(
     body = _v1_sizing_body(checked_stream.stream_id)
     body["sizing_spec"] = _valid_sizing_spec()
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=body,
         headers=designer_headers,
@@ -235,13 +229,13 @@ async def test_calculate_vessel_sizing_spec_in_db_six_columns(
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_sizing_spec_none_keeps_v1_compat(
-    client, db: AsyncSession, checked_stream, designer_headers
+    strict_client, db: AsyncSession, checked_stream, designer_headers
 ):
     """sizing_spec=None 时不触发 C-08 V1.2 计算；6 列全 NULL（V1.0 兼容）。"""
     body = _v1_sizing_body(checked_stream.stream_id)
     # 不放 sizing_spec 字段
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=body,
         headers=designer_headers,
@@ -271,7 +265,7 @@ async def test_calculate_vessel_sizing_spec_none_keeps_v1_compat(
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_sizing_spec_formula_ref_integration(
-    client, checked_stream, designer_headers
+    strict_client, checked_stream, designer_headers
 ):
     """result.sizing_spec.formula_ref 必须含 T3 几何 + REF-CA-PR-010 sizing
     两部分（合并而非覆盖）。
@@ -279,7 +273,7 @@ async def test_calculate_vessel_sizing_spec_formula_ref_integration(
     body = _v1_sizing_body(checked_stream.stream_id)
     body["sizing_spec"] = _valid_sizing_spec()
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=body,
         headers=designer_headers,
@@ -311,7 +305,7 @@ async def test_calculate_vessel_sizing_spec_formula_ref_integration(
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_sizing_spec_outlet_c08_summary(
-    client, db: AsyncSession, checked_stream, designer_headers
+    strict_client, db: AsyncSession, checked_stream, designer_headers
 ):
     """sizing_spec 触发时 outlet 流必须含 c08_* 6 字段摘要。"""
     from app.models.project import Stream as StreamModel
@@ -319,7 +313,7 @@ async def test_calculate_vessel_sizing_spec_outlet_c08_summary(
     body = _v1_sizing_body(checked_stream.stream_id)
     body["sizing_spec"] = _valid_sizing_spec()
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=body,
         headers=designer_headers,
@@ -349,7 +343,7 @@ async def test_calculate_vessel_sizing_spec_outlet_c08_summary(
 
 @pytest.mark.asyncio
 async def test_calculate_vessel_sizing_spec_sg_mismatch_422(
-    client, checked_stream, designer_headers
+    strict_client, checked_stream, designer_headers
 ):
     """SG 与 density 反推不一致（>1%）应抛 422 TWO_PHASE_SEPARATOR_SIZING_INPUT_ERROR。
 
@@ -361,7 +355,7 @@ async def test_calculate_vessel_sizing_spec_sg_mismatch_422(
     spec["gas_sg"] = 5.0
     body["sizing_spec"] = spec
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/vessel/calculate",
         json=body,
         headers=designer_headers,

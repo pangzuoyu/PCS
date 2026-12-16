@@ -193,7 +193,7 @@ async def stream_in_b(make_stream, two_projects):
 
 
 async def test_get_stream_in_another_project_is_404(
-    strict_client, stream_in_b, designer_headers
+    grant_actor_project, strict_client, stream_in_b, designer_headers
 ):
     r = await strict_client.get(
         f"/api/v1/streams/{stream_in_b.stream_id}", headers=designer_headers
@@ -202,7 +202,7 @@ async def test_get_stream_in_another_project_is_404(
 
 
 async def test_patch_stream_in_another_project_is_404(
-    strict_client, stream_in_b, designer_headers
+    grant_actor_project, strict_client, stream_in_b, designer_headers
 ):
     r = await strict_client.patch(
         f"/api/v1/streams/{stream_in_b.stream_id}",
@@ -213,7 +213,7 @@ async def test_patch_stream_in_another_project_is_404(
 
 
 async def test_delete_stream_in_another_project_is_404(
-    strict_client, stream_in_b, designer_headers
+    grant_actor_project, strict_client, stream_in_b, designer_headers
 ):
     r = await strict_client.delete(
         f"/api/v1/streams/{stream_in_b.stream_id}", headers=designer_headers
@@ -222,7 +222,7 @@ async def test_delete_stream_in_another_project_is_404(
 
 
 async def test_create_state_point_in_another_project_is_404(
-    strict_client, stream_in_b, designer_headers
+    grant_actor_project, strict_client, stream_in_b, designer_headers
 ):
     r = await strict_client.post(
         f"/api/v1/streams/{stream_in_b.stream_id}/state-points",
@@ -241,7 +241,7 @@ async def test_create_state_point_in_another_project_is_404(
 
 
 async def test_list_state_points_of_another_project_is_404(
-    strict_client, stream_in_b, designer_headers
+    grant_actor_project, strict_client, stream_in_b, designer_headers
 ):
     r = await strict_client.get(
         f"/api/v1/streams/{stream_in_b.stream_id}/state-points", headers=designer_headers
@@ -250,9 +250,10 @@ async def test_list_state_points_of_another_project_is_404(
 
 
 async def test_get_state_point_of_another_project_is_404(
-    strict_client, stream_in_b, make_state_point, designer_headers
+    grant_actor_project, strict_client, stream_in_b, make_state_point, designer_headers
 ):
     """状态点**没有** `project_id` ⇒ 守卫**经其 `stream_id` 解析**物流。"""
+
     sp = await make_state_point(stream_in_b)
     r = await strict_client.get(
         f"/api/v1/state-points/{sp.state_point_id}", headers=designer_headers
@@ -261,7 +262,7 @@ async def test_get_state_point_of_another_project_is_404(
 
 
 async def test_patch_state_point_of_another_project_is_404(
-    strict_client, stream_in_b, make_state_point, designer_headers
+    grant_actor_project, strict_client, stream_in_b, make_state_point, designer_headers
 ):
     sp = await make_state_point(stream_in_b)
     r = await strict_client.patch(
@@ -273,7 +274,7 @@ async def test_patch_state_point_of_another_project_is_404(
 
 
 async def test_delete_state_point_of_another_project_is_404(
-    strict_client, stream_in_b, make_state_point, designer_headers
+    grant_actor_project, strict_client, stream_in_b, make_state_point, designer_headers
 ):
     sp = await make_state_point(stream_in_b)
     r = await strict_client.delete(
@@ -283,7 +284,7 @@ async def test_delete_state_point_of_another_project_is_404(
 
 
 async def test_get_properties_of_another_project_is_404(
-    strict_client, stream_in_b, designer_headers
+    grant_actor_project, strict_client, stream_in_b, designer_headers
 ):
     r = await strict_client.get(
         f"/api/v1/streams/{stream_in_b.stream_id}/properties", headers=designer_headers
@@ -292,7 +293,7 @@ async def test_get_properties_of_another_project_is_404(
 
 
 async def test_estimate_properties_of_another_project_is_404(
-    strict_client, stream_in_b, designer_headers
+    grant_actor_project, strict_client, stream_in_b, designer_headers
 ):
     r = await strict_client.post(
         f"/api/v1/streams/{stream_in_b.stream_id}/properties/estimate",

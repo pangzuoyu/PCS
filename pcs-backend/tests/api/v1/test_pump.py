@@ -12,12 +12,6 @@
 - 复用 conftest.py 的 client / db_session / sample_designer_token
 - 复用 test_pipe_net.py 的 _make_full_pws 模式
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -149,14 +143,15 @@ def _happy_body(
 
 @pytest.mark.asyncio
 async def test_api_calc_pump_chain_happy_path(
-    client, db_session, sample_designer_token
+    strict_client, db_session, sample_designer_token, grant_actor_project
 ):
     project_id = uuid.uuid4()
     workspace_id = uuid.uuid4()
     source_stream_id = uuid.uuid4()
     await _make_full_pws(db_session, project_id, workspace_id, source_stream_id)
+    await grant_actor_project("test-designer", project_id)
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pump/calc-chain",
         json=_happy_body(project_id, workspace_id, source_stream_id),
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -178,7 +173,7 @@ async def test_api_calc_pump_chain_happy_path(
 
 @pytest.mark.asyncio
 async def test_api_calc_pump_chain_draft_source_403(
-    client, db_session, sample_designer_token
+    strict_client, db_session, sample_designer_token, grant_actor_project
 ):
     project_id = uuid.uuid4()
     workspace_id = uuid.uuid4()
@@ -187,8 +182,9 @@ async def test_api_calc_pump_chain_draft_source_403(
         db_session, project_id, workspace_id, source_stream_id,
         sign_status=StreamSignStatus.DRAFT,
     )
+    await grant_actor_project("test-designer", project_id)
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pump/calc-chain",
         json=_happy_body(project_id, workspace_id, source_stream_id),
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -204,15 +200,16 @@ async def test_api_calc_pump_chain_draft_source_403(
 
 @pytest.mark.asyncio
 async def test_api_calc_pump_chain_invalid_input_422(
-    client, db_session, sample_designer_token
+    strict_client, db_session, sample_designer_token, grant_actor_project
 ):
     project_id = uuid.uuid4()
     workspace_id = uuid.uuid4()
     source_stream_id = uuid.uuid4()
     await _make_full_pws(db_session, project_id, workspace_id, source_stream_id)
+    await grant_actor_project("test-designer", project_id)
 
     # vapor > system：NPSHaInputError / PumpChainInputError
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pump/calc-chain",
         json=_happy_body(
             project_id, workspace_id, source_stream_id,
@@ -232,17 +229,18 @@ async def test_api_calc_pump_chain_invalid_input_422(
 
 @pytest.mark.asyncio
 async def test_api_calc_pump_chain_negative_margin_422(
-    client, db_session, sample_designer_token
+    strict_client, db_session, sample_designer_token, grant_actor_project
 ):
     project_id = uuid.uuid4()
     workspace_id = uuid.uuid4()
     source_stream_id = uuid.uuid4()
     await _make_full_pws(db_session, project_id, workspace_id, source_stream_id)
+    await grant_actor_project("test-designer", project_id)
 
     # 系统压力极低 → NPSHa 不足 → margin < 0 → service 仍计算，
     # 422 由 negative margin 触发（calc_pump_chain 算 result 包含 FAIL，
     # 但本 batch 选型输入合法；这里期望响应包含 margin_m < 0 + check=FAIL）
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pump/calc-chain",
         json=_happy_body(
             project_id, workspace_id, source_stream_id,

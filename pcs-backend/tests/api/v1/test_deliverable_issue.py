@@ -11,12 +11,6 @@ sign-step 流程（B2）。没有它，`sign_status` 永远停在 DRAFT，签署
 
 覆盖用内存 SQLite（conftest 从 ORM metadata 建表），不覆盖迁移（CLAUDE.md 漂移盲区）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -167,19 +161,26 @@ async def _make_deliverable(
     return row
 
 
-async def _issue(client, auth, deliverable_id, **body):
+async def _issue(strict_client, auth, deliverable_id, **body):
     payload = {"version_purpose": "ISSUED_FOR_CONSTRUCTION", **body}
-    return await client.post(
+    return await strict_client.post(
         f"/api/v1/deliverables/{deliverable_id}/issue", headers=auth, json=payload
     )
 
 
 class TestIssueCreatesVersion:
-    async def test_creates_first_version_with_rev_one(self, client, auth, db_session, project_id):
+    async def test_creates_first_version_with_rev_one(self, strict_client, grant_actor_project, auth, db_session, project_id):
         """首个版本 rev 从 1 起（0 是草稿位，不是版本号）。"""
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
-        resp = await _issue(client, auth, d.deliverable_id)
+        resp = await _issue(strict_client, auth, d.deliverable_id)
 
         assert resp.status_code == 200, resp.text
         body = resp.json()
@@ -197,18 +198,25 @@ class TestIssueCreatesVersion:
         ).scalar_one()
         assert version.rev == "1"
 
-    async def test_advances_deliverable_to_pending(self, client, auth, db_session, project_id):
+    async def test_advances_deliverable_to_pending(self, strict_client, grant_actor_project, auth, db_session, project_id):
         """签发 = 提交送审 ⇒ sign_status DRAFT → PENDING，current_rev 跟着走。"""
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
-        await _issue(client, auth, d.deliverable_id)
+        await _issue(strict_client, auth, d.deliverable_id)
 
         await db_session.refresh(d)
         assert d.sign_status == DeliverableSignStatus.PENDING
         assert d.current_rev == "1"
         assert d.version_purpose == "ISSUED_FOR_CONSTRUCTION"
 
-    async def test_second_purpose_gets_rev_two(self, client, auth, db_session, project_id):
+    async def test_second_purpose_gets_rev_two(self, strict_client, grant_actor_project, auth, db_session, project_id):
         """不同版本目的是不同版本 ⇒ rev 递增，不是覆盖。
 
         ⚠️ **第二个目的必须也是正式类**（本例 `ISSUED_FOR_USE`）⇒ ⇒ ⇒
@@ -216,11 +224,18 @@ class TestIssueCreatesVersion:
         ⚠️ **开发类目的递增形状不同**（`1` → `1A`）⇒ ⇒ ⇒ 另有用例钉
         （`test_development_purpose_after_formal_gets_alpha_suffix_rev`）。
         """
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
-        first = await _issue(client, auth, d.deliverable_id)
+        first = await _issue(strict_client, auth, d.deliverable_id)
         second = await _issue(
-            client, auth, d.deliverable_id, version_purpose="ISSUED_FOR_USE"
+            strict_client, auth, d.deliverable_id, version_purpose="ISSUED_FOR_USE"
         )
 
         assert first.json()["rev"] == "1"
@@ -235,18 +250,25 @@ class TestIssueCreatesVersion:
         assert {v.rev for v in versions} == {"1", "2"}
 
     async def test_development_purpose_after_formal_gets_alpha_suffix_rev(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """⚠️ **正式版之后的开发类版本 = `1A`**（SUP-004 §3.2 · 批 I）。
 
         ⚠️ **不是** `2` ⇒ ⇒ ⇒ 开发类目的递增**不进数字段**（数字段只归
         正式类 / 竣工版）⇒ ⇒ ⇒ 这是「目的 → rev 类」的映射，不是数字 +1。
         """
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
-        await _issue(client, auth, d.deliverable_id)
+        await _issue(strict_client, auth, d.deliverable_id)
         second = await _issue(
-            client, auth, d.deliverable_id, version_purpose="INTERNAL_REVIEW"
+            strict_client, auth, d.deliverable_id, version_purpose="INTERNAL_REVIEW"
         )
 
         assert second.json()["rev"] == "1A"
@@ -260,12 +282,19 @@ class TestIssueCreatesVersion:
         assert {v.rev for v in versions} == {"1", "1A"}
 
     async def test_signature_summary_carries_matrix_steps(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """签署汇总要带上矩阵步骤 —— 否则 B2 的 sign-step 无从知道有几个步骤。"""
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
-        await _issue(client, auth, d.deliverable_id)
+        await _issue(strict_client, auth, d.deliverable_id)
 
         version = (
             await db_session.execute(
@@ -279,7 +308,7 @@ class TestIssueCreatesVersion:
 
 
 class TestIssueValidation:
-    async def test_rejects_invalid_version_purpose(self, client, auth, db_session, project_id):
+    async def test_rejects_invalid_version_purpose(self, strict_client, auth, db_session, project_id):
         """13 值词表外的值必须 422。
 
         不能「先收下再说」—— 非法版本目的会进到签署矩阵里，
@@ -288,30 +317,44 @@ class TestIssueValidation:
         d = await _make_deliverable(db_session, project_id)
 
         resp = await _issue(
-            client, auth, d.deliverable_id, version_purpose="NOT_A_REAL_PURPOSE"
+            strict_client, auth, d.deliverable_id, version_purpose="NOT_A_REAL_PURPOSE"
         )
 
         assert resp.status_code == 422, resp.text
 
-    async def test_rejects_unbound_matrix(self, client, auth, db_session, project_id):
+    async def test_rejects_unbound_matrix(self, strict_client, grant_actor_project, auth, db_session, project_id):
         """项目没绑矩阵 ⇒ 409，不是 500，也不是默默拿矩阵_id 硬签。"""
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id, bind=False)
 
-        resp = await _issue(client, auth, d.deliverable_id)
+        resp = await _issue(strict_client, auth, d.deliverable_id)
 
         assert resp.status_code == 409, resp.text
         assert resp.json()["code"] == "DELIVERABLE_MATRIX_UNBOUND"
 
-    async def test_is_idempotent_on_second_call(self, client, auth, db_session, project_id):
+    async def test_is_idempotent_on_second_call(self, strict_client, grant_actor_project, auth, db_session, project_id):
         """重复签发同一版本目的 ⇒ 409，不静默产生第 2 个版本。
 
         静默产生第 2 个版本的后果：签署矩阵的步骤序号对不上，
         用户看到「已签发」却没有任何一版进入签署。
         """
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
-        assert (await _issue(client, auth, d.deliverable_id)).status_code == 200
-        second = await _issue(client, auth, d.deliverable_id)
+        assert (await _issue(strict_client, auth, d.deliverable_id)).status_code == 200
+        second = await _issue(strict_client, auth, d.deliverable_id)
 
         assert second.status_code == 409, second.text
         assert second.json()["code"] == "DELIVERABLE_ALREADY_ISSUED"
@@ -324,45 +367,59 @@ class TestIssueValidation:
         ).scalars().all()
         assert len(count) == 1
 
-    async def test_unknown_deliverable_is_404(self, client, auth):
+    async def test_unknown_deliverable_is_404(self, strict_client, auth):
         """404 且 code 是 DELIVERABLE_NOT_FOUND。
 
         ⚠️ 只断言 404 会**在端点还不存在时就绿**（FastAPI 对未注册路径也返 404）
         —— 那是个假绿，会把「端点没接上」伪装成「错误处理正确」。故断言 code。
         """
-        resp = await _issue(client, auth, uuid.uuid4())
+        resp = await _issue(strict_client, auth, uuid.uuid4())
         assert resp.status_code == 404, resp.text
         assert resp.json()["code"] == "DELIVERABLE_NOT_FOUND"
 
-    async def test_reviewer_cannot_issue(self, client, reviewer_auth, db_session, project_id):
+    async def test_reviewer_cannot_issue(self, strict_client, reviewer_auth, db_session, project_id):
         """审方不能签发 —— 签发是作者的活，否则自己审自己批。"""
         d = await _make_deliverable(db_session, project_id)
 
-        resp = await _issue(client, reviewer_auth, d.deliverable_id)
+        resp = await _issue(strict_client, reviewer_auth, d.deliverable_id)
 
         assert resp.status_code == 403, resp.text
 
 
 class TestIssueDocNo:
-    async def test_keeps_manual_doc_no(self, client, auth, db_session, project_id):
+    async def test_keeps_manual_doc_no(self, strict_client, grant_actor_project, auth, db_session, project_id):
         """`doc_no_mode=MANUAL` 且未绑模板 ⇒ 原样保留创建时的 doc_no。
 
         覆盖既有编号不是 issue 的职责；issue 覆盖它会让用户手工编的号凭空消失。
         """
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id, doc_no="CB-2026-001")
 
-        resp = await _issue(client, auth, d.deliverable_id)
+        resp = await _issue(strict_client, auth, d.deliverable_id)
 
         assert resp.json()["doc_no"] == "CB-2026-001"
 
     async def test_renders_doc_no_from_template_segments(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """绑了模板 ⇒ 按 `segments_json` 逐段渲染。
 
         格式取自 P2 计划设计 §3.5：`["project_no","-","doc_type","-","seq"]`
         （`segments_json` = 分段定义，字面量段原样拼接）。
         """
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         from app.models.project import Project
 
         project = Project(
@@ -390,7 +447,7 @@ class TestIssueDocNo:
             doc_no_mode="REF_STD",
         )
 
-        resp = await _issue(client, auth, d.deliverable_id)
+        resp = await _issue(strict_client, auth, d.deliverable_id)
 
         doc_no = resp.json()["doc_no"]
         assert doc_no.endswith("-CALCULATION_BOOK-1"), doc_no
@@ -401,8 +458,15 @@ class TestIssueDocNo:
         assert doc_no.startswith(f"{project.project_no}-"), doc_no
         assert doc_no != "CB-DRAFT", "模板编号必须覆盖草稿占位号"
 
-    async def test_sequence_increments_per_issue(self, client, auth, db_session, project_id):
+    async def test_sequence_increments_per_issue(self, strict_client, grant_actor_project, auth, db_session, project_id):
         """同一模板 + 同一 scope 的两次签发 ⇒ 序号 1、2，不撞号。"""
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         template = await _make_template(db_session, ["seq"])
         # doc_no 必须逐条不同：UNIQUE(project_id, doc_no)，占位号撞了会先在草稿阶段
         # IntegrityError —— 还没走到取号逻辑就先炸，看不出是取号还是约束。
@@ -415,37 +479,51 @@ class TestIssueDocNo:
             doc_no_mode="REF_STD", doc_no="DRAFT-2",
         )
 
-        first = (await _issue(client, auth, d1.deliverable_id)).json()["doc_no"]
-        second = (await _issue(client, auth, d2.deliverable_id)).json()["doc_no"]
+        first = (await _issue(strict_client, auth, d1.deliverable_id)).json()["doc_no"]
+        second = (await _issue(strict_client, auth, d2.deliverable_id)).json()["doc_no"]
 
         assert (first, second) == ("1", "2"), (first, second)
 
     async def test_unknown_token_is_rejected_not_literal(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """模板里出现未登记的段名 ⇒ 报错，不能当字面量原样输出。
 
         静默输出的后果：`["projct_no","-","seq"]`（拼错）会渲染成
         `projct_no-1` —— 看着像编号，用起来撞号且没人知道为什么。
         """
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         template = await _make_template(db_session, ["projct_no", "-", "seq"])
         d = await _make_deliverable(
             db_session, project_id, numbering_template_id=template.template_id,
             doc_no_mode="REF_STD",
         )
 
-        resp = await _issue(client, auth, d.deliverable_id)
+        resp = await _issue(strict_client, auth, d.deliverable_id)
 
         assert resp.status_code == 400, resp.text
         assert resp.json()["code"] == "NUMBERING_TEMPLATE_UNKNOWN_TOKEN"
 
 
 class TestIssueResponseContract:
-    async def test_response_model_has_no_bare_fields(self, client, auth, db_session, project_id):
+    async def test_response_model_has_no_bare_fields(self, strict_client, grant_actor_project, auth, db_session, project_id):
         """P9A-DLV-010 零裸字段：响应模型显式声明，且不泄出内部列。"""
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
-        resp = await _issue(client, auth, d.deliverable_id)
+        resp = await _issue(strict_client, auth, d.deliverable_id)
 
         assert set(resp.json()) == {
             "deliverable_id",
@@ -458,7 +536,7 @@ class TestIssueResponseContract:
         }
 
     async def test_writes_created_by_from_current_user(
-        self, client, db_session, project_id
+        self, strict_client, grant_project, db_session, project_id
     ):
         """零裸字段的另一半：`created_by` 取当前登录人，不是固定值也不是空。"""
         from app.core.security import create_access_token
@@ -467,10 +545,14 @@ class TestIssueResponseContract:
         token = create_access_token(
             subject="issuer", role="DESIGNER", extra={"user_id": str(actor_id)}
         )
+        # ⚠️ 授权给**token 里那个 user_id**（= `actor_id`）⇒ 否则端点先撞
+        # 项目守卫 ⇒ 404（交付物不存在）⇒ 测不到 `created_by` 这一层。
+        await grant_project(actor_id, project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
         resp = await _issue(
-            client, {"Authorization": f"Bearer {token}"}, d.deliverable_id
+            strict_client, {"Authorization": f"Bearer {token}"}, d.deliverable_id
         )
 
         assert resp.status_code == 200, resp.text
@@ -484,16 +566,23 @@ class TestIssueResponseContract:
         assert version.created_by == actor_id
 
     async def test_sign_status_is_pending_after_issue(
-        self, client, auth, db_session, project_id
+        self, strict_client, grant_actor_project, auth, db_session, project_id
     ):
         """⚠️ **签发响应里的 `sign_status` 取值必须被钉住**（TODO-100 深审 HIGH-3）。
 
         改前把端点里的 `sign_status=` 写死成 `"APPROVED"`（真值是 `PENDING`）
         ⇒ **本文件全绿** ⇒ 前端把「签署中」显示成「已批准」。
         """
+
+
+
+
+
+        await grant_actor_project("test-user", project_id)
+
         d = await _make_deliverable(db_session, project_id)
 
-        resp = await _issue(client, auth, d.deliverable_id)
+        resp = await _issue(strict_client, auth, d.deliverable_id)
 
         assert resp.status_code == 200, resp.text
         assert resp.json()["sign_status"] == "PENDING"
@@ -546,9 +635,10 @@ class TestIssueProjectGuard:
     """
 
     async def test_issue_without_project_access_is_404(
-        self, strict_client, db_session, project_id
+        self, strict_client, grant_actor_project, db_session, project_id
     ):
         """无权用户签发 ⇒ ⇒ **404**（不是 403 —— 不泄漏存在性）。"""
+
         from app.core.security import create_access_token
 
         d = await _make_deliverable(db_session, project_id)
@@ -564,9 +654,10 @@ class TestIssueProjectGuard:
         assert resp.json()["code"] == "DELIVERABLE_NOT_FOUND"
 
     async def test_404_is_word_for_word_same_as_missing(
-        self, strict_client, db_session, project_id
+        self, strict_client, grant_actor_project, db_session, project_id
     ):
         """无权与「不存在」的 `(code, message)` **逐字相同**（TODO-187b）。"""
+
         from app.core.security import create_access_token
 
         d = await _make_deliverable(db_session, project_id)
@@ -617,7 +708,7 @@ class TestIssueProjectGuard:
 
 
 async def test_snapshot_sign_status_is_bare_value(
-    client, auth, db_session, project_id
+    grant_actor_project, strict_client, auth, db_session, project_id
 ):
     """PE-1（P9B-2 评审）：snapshot 的 `sign_status` 必须是**裸词表值**。
 
@@ -625,12 +716,19 @@ async def test_snapshot_sign_status_is_bare_value(
     `"DeliverableSignStatus.APPROVED"` 这种类名前缀 ⇒ 违反本批滚进
     openapi-baseline 的契约词表（同文件 :289 一直是 `.value`）。
     """
+
+
+
+
+
+    await grant_actor_project("test-user", project_id)
+
     deliverable = await _make_deliverable(db_session, project_id)
-    resp = await _issue(client, auth, deliverable.deliverable_id)
+    resp = await _issue(strict_client, auth, deliverable.deliverable_id)
     assert resp.status_code == 200, resp.text
     rev = resp.json()["rev"]
 
-    snap = await client.get(
+    snap = await strict_client.get(
         f"/api/v1/deliverables/{deliverable.deliverable_id}"
         f"/versions/{rev}/snapshot",
         headers=auth,

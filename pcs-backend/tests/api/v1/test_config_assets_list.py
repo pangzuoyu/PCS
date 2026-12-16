@@ -18,12 +18,6 @@ SPEC 只写了 `?category=` 一个查询参数 —— 所以**只实现 category
 分页、排序、按 status 过滤都不做（没被要求就不发明，见 CLAUDE.md
 「Simplicity First」）。要加先改 SPEC。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 from app.core.enums import ConfigStatus
@@ -37,8 +31,8 @@ _ASSETS = [
 ]
 
 
-async def _mk(client, token, category, name):
-    r = await client.post(
+async def _mk(strict_client, token, category, name):
+    r = await strict_client.post(
         "/api/v1/config/assets",
         json={"category": category, "name": name},
         headers={"Authorization": f"Bearer {token}"},
@@ -48,10 +42,10 @@ async def _mk(client, token, category, name):
 
 
 class TestListAssets:
-    async def test_list_all_without_category(self, client, sample_user_token):
+    async def test_list_all_without_category(self, strict_client, sample_user_token):
         for c, n in _ASSETS:
-            await _mk(client, sample_user_token, c, n)
-        r = await client.get(
+            await _mk(strict_client, sample_user_token, c, n)
+        r = await strict_client.get(
             "/api/v1/config/assets",
             headers={"Authorization": f"Bearer {sample_user_token}"},
         )
@@ -59,10 +53,10 @@ class TestListAssets:
         names = {a["name"] for a in r.json()}
         assert {n for _, n in _ASSETS} <= names
 
-    async def test_filter_by_category(self, client, sample_user_token):
+    async def test_filter_by_category(self, strict_client, sample_user_token):
         for c, n in _ASSETS:
-            await _mk(client, sample_user_token, c, n)
-        r = await client.get(
+            await _mk(strict_client, sample_user_token, c, n)
+        r = await strict_client.get(
             "/api/v1/config/assets",
             params={"category": "CATEGORY_3"},
             headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -72,20 +66,20 @@ class TestListAssets:
         assert body, "过滤后应有结果"
         assert {a["category"] for a in body} == {"CATEGORY_3"}
 
-    async def test_empty_db_returns_empty_list(self, client, sample_user_token):
+    async def test_empty_db_returns_empty_list(self, strict_client, sample_user_token):
         """前端 `filtered.length === 0` 走 Empty 分支；404 会让整页进错误态。"""
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/config/assets",
             headers={"Authorization": f"Bearer {sample_user_token}"},
         )
         assert r.status_code == 200
         assert r.json() == []
 
-    async def test_invalid_category_returns_400(self, client, sample_user_token):
+    async def test_invalid_category_returns_400(self, strict_client, sample_user_token):
         """⚠️ 未知过滤值必须 400 —— 静默返回全部等于过滤没生效且看不出来。"""
         for c, n in _ASSETS:
-            await _mk(client, sample_user_token, c, n)
-        r = await client.get(
+            await _mk(strict_client, sample_user_token, c, n)
+        r = await strict_client.get(
             "/api/v1/config/assets",
             params={"category": "FORMULA"},
             headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -93,15 +87,15 @@ class TestListAssets:
         assert r.status_code == 400
         assert r.json()["code"] == "CONFIG_ASSET_INVALID_CATEGORY"
 
-    async def test_unauthorized_401(self, client):
-        r = await client.get("/api/v1/config/assets")
+    async def test_unauthorized_401(self, strict_client):
+        r = await strict_client.get("/api/v1/config/assets")
         assert r.status_code in (401, 403)
 
-    async def test_forbidden_role_403(self, client, sample_user_token):
+    async def test_forbidden_role_403(self, strict_client, sample_user_token):
         for c, n in _ASSETS:
-            await _mk(client, sample_user_token, c, n)
+            await _mk(strict_client, sample_user_token, c, n)
         token = create_access_token(subject="test-viewer", role="VIEWER")
-        r = await client.get(
+        r = await strict_client.get(
             "/api/v1/config/assets",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -109,11 +103,11 @@ class TestListAssets:
 
 
 class TestResponseShape:
-    async def test_shape_matches_contract(self, client, sample_user_token):
+    async def test_shape_matches_contract(self, strict_client, sample_user_token):
         """`status` 必须是 `ConfigStatus` 5 态（bug-188）—— 裸 str 会让
         客户端又去猜，而前端已经猜错过一次。"""
-        await _mk(client, sample_user_token, "CATEGORY_3", "系数表 A")
-        r = await client.get(
+        await _mk(strict_client, sample_user_token, "CATEGORY_3", "系数表 A")
+        r = await strict_client.get(
             "/api/v1/config/assets",
             headers={"Authorization": f"Bearer {sample_user_token}"},
         )
@@ -137,9 +131,9 @@ class TestWritePathCategoryIsNarrowed:
     """
 
     async def test_frontend_invented_category_is_422_not_500(
-        self, client, sample_user_token
+        self, strict_client, sample_user_token
     ):
-        r = await client.post(
+        r = await strict_client.post(
             "/api/v1/config/assets",
             json={"category": "FORMULA", "name": "前端编的类别"},
             headers={"Authorization": f"Bearer {sample_user_token}"},

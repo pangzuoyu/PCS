@@ -27,12 +27,6 @@
 不再是「查得到 → 报 StyleConflict」，而是 `IntegrityError`。若不转成
 可读的业务错误，用户看到的就是 500 而不是「该作用域已有 ACTIVE 样式」。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import pytest
@@ -79,7 +73,7 @@ def test_the_index_predicate_is_status_equals_active():
 
 
 @pytest.mark.asyncio
-async def test_a_race_is_stopped_by_the_index_not_by_the_check(client, monkeypatch):
+async def test_a_race_is_stopped_by_the_index_not_by_the_check(strict_client, monkeypatch):
     """竞态下第二次写入必须**失败**，而不是并存两条 ACTIVE。
 
     ## 怎么造出竞态
@@ -111,11 +105,11 @@ async def test_a_race_is_stopped_by_the_index_not_by_the_check(client, monkeypat
     headers = {"Authorization": f"Bearer {create_access_token(subject='u', role='SYSTEM_ADMIN')}"}
     payload = {"report_type": "RACE_A", "project_id": str(_uuid.uuid4()), "style": {}}
 
-    first = await client.post("/api/v1/report/styles", headers=headers, json=payload)
+    first = await strict_client.post("/api/v1/report/styles", headers=headers, json=payload)
     assert first.status_code == 201, first.text
 
     # 服务层查不到（竞态）⇒ 只剩数据库唯一索引能拦
-    second = await client.post("/api/v1/report/styles", headers=headers, json=payload)
+    second = await strict_client.post("/api/v1/report/styles", headers=headers, json=payload)
     assert second.status_code == 409, (
         f"实得 {second.status_code} —— 竞态下第二条 ACTIVE 居然建成了，"
         f"说明「每个作用域至多一个 ACTIVE」只由应用层的无锁查询保证。"

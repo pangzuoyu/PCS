@@ -23,12 +23,6 @@
 - 复用 sample_pc_token (PROCESS_CONTROLLER) for ACL test
 - 手动 create UtilResults（不调 aggregate_and_save — source_aggregator 需 PUMP/HEAT 等结果 fixture）
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -45,11 +39,18 @@ from app.services.util.persist_service import save_util_results
 
 
 @pytest_asyncio.fixture
-async def pws_setup(db_session: AsyncSession) -> AsyncIterator[dict]:
-    """最小 PWS + ToeConversionFactor seed + UtilResults 实例（含 13 类消耗量）。"""
+async def pws_setup(
+    db_session: AsyncSession, grant_actor_project
+) -> AsyncIterator[dict]:
+    """最小 PWS + ToeConversionFactor seed + UtilResults 实例（含 13 类消耗量）。
+
+    ⚠️ **显式授权**：`strict_client` 不再自动补 `UserProject` ⇒ 用例请求方
+    （`sample_user_token` 的 `sub` = `test-user`）必须先拿到本项目授权。
+    """
     project_id = uuid.uuid4()
     workspace_id = uuid.uuid4()
 
+    await grant_actor_project("test-user", project_id)
     await ToeConversionService.seed_defaults(db_session)
 
     ws = Workspace(
@@ -106,13 +107,17 @@ async def pws_setup(db_session: AsyncSession) -> AsyncIterator[dict]:
 # ---------------------------------------------------------------------------
 
 
-async def test_api_create_util_results_201(client, sample_user_token):
+async def test_api_create_util_results_201(
+    strict_client, sample_user_token, grant_actor_project
+):
     """POST /api/v1/util/results 201 + UtilResultsResponse。"""
-    r = await client.post(
+    project_id = uuid.uuid4()
+    await grant_actor_project("test-user", project_id)
+    r = await strict_client.post(
         "/api/v1/util/results",
         headers={"Authorization": f"Bearer {sample_user_token}"},
         json={
-            "project_id": str(uuid.uuid4()),
+            "project_id": str(project_id),
             "workspace_id": str(uuid.uuid4()),
             "consumption_json": {"ELECTRICITY": 100.0},
         },
@@ -124,7 +129,7 @@ async def test_api_create_util_results_201(client, sample_user_token):
 
 
 async def test_api_aggregate_util_results_201(
-    client, db_session, sample_user_token, pws_setup
+    strict_client, db_session, sample_user_token, pws_setup
 ):
     """POST /api/v1/util/aggregate 201 + aggregation writes new UtilResults。
 
@@ -132,7 +137,7 @@ async def test_api_aggregate_util_results_201(
     本测试不预先建这些，aggregator 返回空 dict → UtilResults 全 0 写入。
     """
     pws = pws_setup
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/util/aggregate",
         headers={"Authorization": f"Bearer {sample_user_token}"},
         json={
@@ -149,11 +154,11 @@ async def test_api_aggregate_util_results_201(
 
 
 async def test_api_get_util_summary_200(
-    client, sample_user_token, pws_setup
+    strict_client, sample_user_token, pws_setup
 ):
     """GET /api/v1/util/summary 200 + toe_total > 0 + 13 类 by_category 完整。"""
     pws = pws_setup
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/util/summary?util_result_id={pws['util_result_id']}&year=2026",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -167,7 +172,7 @@ async def test_api_get_util_summary_200(
 
 
 async def test_api_get_util_energy_consumption_200(
-    client, sample_user_token, pws_setup
+    strict_client, sample_user_token, pws_setup
 ):
     """GET /api/v1/util/energy-consumption 200 + 6 energy categories filtered。
 
@@ -175,7 +180,7 @@ async def test_api_get_util_energy_consumption_200(
     (CONDENSATE 按 STEAM 折标).
     """
     pws = pws_setup
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/util/energy-consumption?util_result_id={pws['util_result_id']}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -189,11 +194,11 @@ async def test_api_get_util_energy_consumption_200(
 
 
 async def test_api_get_util_water_balance_200(
-    client, sample_user_token, pws_setup
+    strict_client, sample_user_token, pws_setup
 ):
     """GET /api/v1/util/water-balance 200 + 3 water categories。"""
     pws = pws_setup
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/util/water-balance?util_result_id={pws['util_result_id']}",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -207,20 +212,21 @@ async def test_api_get_util_water_balance_200(
 
 
 async def test_api_get_util_summary_process_controller_allowed(
-    client, sample_pc_token, pws_setup
+    strict_client, sample_pc_token, pws_setup, grant_actor_project
 ):
     """ACL: PROCESS_CONTROLLER 角色可访问 GET summary。"""
     pws = pws_setup
-    r = await client.get(
+    await grant_actor_project("test-pc", pws["project_id"])
+    r = await strict_client.get(
         f"/api/v1/util/summary?util_result_id={pws['util_result_id']}",
         headers={"Authorization": f"Bearer {sample_pc_token}"},
     )
     assert r.status_code == 200
 
 
-async def test_api_list_util_results_unauthenticated_401(client):
+async def test_api_list_util_results_unauthenticated_401(strict_client):
     """GET /util/results unauthenticated → 401。"""
-    r = await client.get("/api/v1/util/results")
+    r = await strict_client.get("/api/v1/util/results")
     assert r.status_code == 401
 
 
@@ -230,7 +236,7 @@ async def test_api_list_util_results_unauthenticated_401(client):
 
 
 async def test_api_aggregate_energy_summary_source_xls_201(
-    client, db_session, sample_user_token, pws_setup
+    strict_client, db_session, sample_user_token, pws_setup
 ):
     """POST /energy-summary/aggregate source='XLS_REFERENCE' → 201 (F-P2-007).
 
@@ -239,7 +245,7 @@ async def test_api_aggregate_energy_summary_source_xls_201(
     """
     pws = pws_setup
     # Seed 最小电耗源数据 (T1) — 让 aggregate 不全 0 (用 API 端点创建 T1 record)
-    r_pwr = await client.post(
+    r_pwr = await strict_client.post(
         "/api/v1/util/power-items",
         headers={"Authorization": f"Bearer {sample_user_token}"},
         json={
@@ -252,7 +258,7 @@ async def test_api_aggregate_energy_summary_source_xls_201(
         },
     )
     assert r_pwr.status_code == 201, r_pwr.text
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/util/energy-summary/aggregate",
         headers={"Authorization": f"Bearer {sample_user_token}"},
         json={
@@ -268,14 +274,14 @@ async def test_api_aggregate_energy_summary_source_xls_201(
 
 
 async def test_api_aggregate_energy_summary_invalid_source_422(
-    client, sample_user_token, pws_setup
+    strict_client, sample_user_token, pws_setup
 ):
     """POST /energy-summary/aggregate source='INVALID' → 422 (F-P2-001 Literal).
 
     验证 Literal 校验生效：CALCULATION / XLS_REFERENCE 之外的值被 Pydantic 拒绝。
     """
     pws = pws_setup
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/util/energy-summary/aggregate",
         headers={"Authorization": f"Bearer {sample_user_token}"},
         json={
@@ -290,14 +296,14 @@ async def test_api_aggregate_energy_summary_invalid_source_422(
 
 
 async def test_api_create_util_fuel_gas_invalid_fuel_type_422(
-    client, sample_user_token, pws_setup
+    strict_client, sample_user_token, pws_setup
 ):
     """POST /fuel-gas fuel_type='NUCLEAR' → 422 (F-P2-001 Literal).
 
     Literal['NATURAL_GAS', 'REFINERY_GAS', 'LPG', 'LNG', 'OTHERS'] 之外的值被拒。
     """
     pws = pws_setup
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/util/fuel-gas-items",
         headers={"Authorization": f"Bearer {sample_user_token}"},
         json={
@@ -316,7 +322,7 @@ async def test_api_create_util_fuel_gas_invalid_fuel_type_422(
 
 
 async def test_api_aggregate_energy_summary_rate_limit_429(
-    client, db_session, sample_user_token, pws_setup
+    strict_client, db_session, sample_user_token, pws_setup
 ):
     """POST /energy-summary/aggregate 第 6 次 → 429 (F-P2-006 rate limit 5/min/user).
 
@@ -334,7 +340,7 @@ async def test_api_aggregate_energy_summary_rate_limit_429(
     }
     # 前 5 次 OK (R1 26 CONFIG 行无 → tolerance_status=NA, 容差不校验)
     for i in range(5):
-        r = await client.post(
+        r = await strict_client.post(
             "/api/v1/util/energy-summary/aggregate",
             headers={"Authorization": f"Bearer {sample_user_token}"},
             json=payload,
@@ -342,7 +348,7 @@ async def test_api_aggregate_energy_summary_rate_limit_429(
         assert r.status_code == 201, f"call #{i+1}: {r.status_code} {r.text}"
 
     # 第 6 次 → 429
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/util/energy-summary/aggregate",
         headers={"Authorization": f"Bearer {sample_user_token}"},
         json=payload,

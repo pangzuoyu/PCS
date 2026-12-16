@@ -17,12 +17,6 @@ stateful（D-4 闭环）：
 - 410 SIM_IMPORT_EXPIRED（import_id 超过 24h 过期）
 - 422 SIM_IMPORT_PARSE_ERROR（parser 抛 ValueError）
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -105,11 +99,20 @@ def _build_xlsx(
 
 
 @pytest.mark.asyncio
-async def test_preview_proii_200(client, make_project, designer_headers):
+async def test_preview_proii_200(grant_actor_project, strict_client, make_project, designer_headers):
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     inp, out = _proii_pair("sample1_34comp")
     with inp.open("rb") as f_inp, out.open("rb") as f_out:
-        r = await client.post(
+        r = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/proii/preview",
             files={"file_inp": ("sample1.inp", f_inp, "text/plain"),
                    "file_out": ("sample1.out", f_out, "text/plain")},
@@ -125,11 +128,20 @@ async def test_preview_proii_200(client, make_project, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_preview_proii_unreliable_marked(client, make_project, designer_headers):
+async def test_preview_proii_unreliable_marked(grant_actor_project, strict_client, make_project, designer_headers):
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     inp, out = _proii_pair("sample2_unconverged")
     with inp.open("rb") as f_inp, out.open("rb") as f_out:
-        r = await client.post(
+        r = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/proii/preview",
             files={"file_inp": ("sample2.inp", f_inp, "text/plain"),
                    "file_out": ("sample2.out", f_out, "text/plain")},
@@ -143,11 +155,11 @@ async def test_preview_proii_unreliable_marked(client, make_project, designer_he
 
 
 @pytest.mark.asyncio
-async def test_preview_proii_401_no_bearer(client, make_project):
+async def test_preview_proii_401_no_bearer(strict_client, make_project):
     proj = await make_project()
     inp, out = _proii_pair("sample1_34comp")
     with inp.open("rb") as f_inp, out.open("rb") as f_out:
-        r = await client.post(
+        r = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/proii/preview",
             files={"file_inp": ("a.inp", f_inp, "text/plain"),
                    "file_out": ("a.out", f_out, "text/plain")},
@@ -156,11 +168,11 @@ async def test_preview_proii_401_no_bearer(client, make_project):
 
 
 @pytest.mark.asyncio
-async def test_preview_proii_403_role_forbidden(client, make_project, no_role_headers):
+async def test_preview_proii_403_role_forbidden(strict_client, make_project, no_role_headers):
     proj = await make_project()
     inp, out = _proii_pair("sample1_34comp")
     with inp.open("rb") as f_inp, out.open("rb") as f_out:
-        r = await client.post(
+        r = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/proii/preview",
             files={"file_inp": ("a.inp", f_inp, "text/plain"),
                    "file_out": ("a.out", f_out, "text/plain")},
@@ -170,10 +182,10 @@ async def test_preview_proii_403_role_forbidden(client, make_project, no_role_he
 
 
 @pytest.mark.asyncio
-async def test_preview_proii_404_project_not_found(client, designer_headers):
+async def test_preview_proii_404_project_not_found(strict_client, designer_headers):
     inp, out = _proii_pair("sample1_34comp")
     with inp.open("rb") as f_inp, out.open("rb") as f_out:
-        r = await client.post(
+        r = await strict_client.post(
             f"/api/v1/projects/{uuid.uuid4()}/imports/proii/preview",
             files={"file_inp": ("a.inp", f_inp, "text/plain"),
                    "file_out": ("a.out", f_out, "text/plain")},
@@ -183,15 +195,24 @@ async def test_preview_proii_404_project_not_found(client, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_preview_proii_invalid_banner_422(client, make_project, designer_headers, tmp_path):
+async def test_preview_proii_invalid_banner_422(grant_actor_project, strict_client, make_project, designer_headers, tmp_path):
     """.out 缺 banner → parser 抛 ValueError → 422 SIM_IMPORT_PARSE_ERROR。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     inp = tmp_path / "bad.inp"
     inp.write_text("STREAM DATA\n")
     out = tmp_path / "bad.out"
     out.write_text("NO BANNER HERE\n")
     with inp.open("rb") as f_inp, out.open("rb") as f_out:
-        r = await client.post(
+        r = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/proii/preview",
             files={"file_inp": ("bad.inp", f_inp, "text/plain"),
                    "file_out": ("bad.out", f_out, "text/plain")},
@@ -207,11 +228,20 @@ async def test_preview_proii_invalid_banner_422(client, make_project, designer_h
 
 
 @pytest.mark.asyncio
-async def test_commit_proii_201(client, make_project, designer_headers):
+async def test_commit_proii_201(grant_actor_project, strict_client, make_project, designer_headers):
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     inp, out = _proii_pair("sample1_34comp")
     with inp.open("rb") as f_inp, out.open("rb") as f_out:
-        r1 = await client.post(
+        r1 = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/proii/preview",
             files={"file_inp": ("a.inp", f_inp, "text/plain"),
                    "file_out": ("a.out", f_out, "text/plain")},
@@ -221,7 +251,7 @@ async def test_commit_proii_201(client, make_project, designer_headers):
     body1 = r1.json()
     import_id = body1["import_id"]
     preview_streams = body1["preview"]["preview_streams"]
-    r2 = await client.post(
+    r2 = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/imports/proii/commit",
         json={"import_id": import_id},
         headers=designer_headers,
@@ -234,12 +264,21 @@ async def test_commit_proii_201(client, make_project, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_commit_proii_duplicate_skipped(client, make_project, designer_headers):
+async def test_commit_proii_duplicate_skipped(grant_actor_project, strict_client, make_project, designer_headers):
     """commit 两次 → 第二次 409 SIM_IMPORT_INVALID_STATE（state 已 = COMMITTED）。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     inp, out = _proii_pair("sample1_34comp")
     with inp.open("rb") as f_inp, out.open("rb") as f_out:
-        r1 = await client.post(
+        r1 = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/proii/preview",
             files={"file_inp": ("a.inp", f_inp, "text/plain"),
                    "file_out": ("a.out", f_out, "text/plain")},
@@ -247,14 +286,14 @@ async def test_commit_proii_duplicate_skipped(client, make_project, designer_hea
         )
     import_id = r1.json()["import_id"]
     # 第一次 commit 成功
-    r1c = await client.post(
+    r1c = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/imports/proii/commit",
         json={"import_id": import_id},
         headers=designer_headers,
     )
     assert r1c.status_code == 200
     # 第二次 commit → 409 SIM_IMPORT_INVALID_STATE（state 已 COMMITTED）
-    r2 = await client.post(
+    r2 = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/imports/proii/commit",
         json={"import_id": import_id},
         headers=designer_headers,
@@ -269,8 +308,17 @@ async def test_commit_proii_duplicate_skipped(client, make_project, designer_hea
 
 
 @pytest.mark.asyncio
-async def test_preview_excel_200(client, make_project, designer_headers, tmp_path):
+async def test_preview_excel_200(grant_actor_project, strict_client, make_project, designer_headers, tmp_path):
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     sheet1 = [
         ["Stream Name", "Temp (°C)", "Pressure (kPa)", "Phase",
          "Total Mass Flow (kg/h)", "Total Molar Flow (kmol/h)", "Description"],
@@ -283,7 +331,7 @@ async def test_preview_excel_200(client, make_project, designer_headers, tmp_pat
     p = tmp_path / "sample.xlsx"
     _build_xlsx(p, sheet1=sheet1, sheet2=sheet2)
     with p.open("rb") as f:
-        r = await client.post(
+        r = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/excel/preview",
             files={"file_xlsx": ("sample.xlsx", f,
                                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
@@ -297,8 +345,17 @@ async def test_preview_excel_200(client, make_project, designer_headers, tmp_pat
 
 
 @pytest.mark.asyncio
-async def test_commit_excel_201(client, make_project, designer_headers, tmp_path):
+async def test_commit_excel_201(grant_actor_project, strict_client, make_project, designer_headers, tmp_path):
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     sheet1 = [
         ["Stream Name", "Temp (°C)", "Pressure (kPa)", "Phase",
          "Total Mass Flow (kg/h)", "Total Molar Flow (kmol/h)", "Description"],
@@ -311,14 +368,14 @@ async def test_commit_excel_201(client, make_project, designer_headers, tmp_path
     p = tmp_path / "sample.xlsx"
     _build_xlsx(p, sheet1=sheet1, sheet2=sheet2)
     with p.open("rb") as f:
-        r1 = await client.post(
+        r1 = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/excel/preview",
             files={"file_xlsx": ("sample.xlsx", f,
                                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
             headers=designer_headers,
         )
     import_id = r1.json()["import_id"]
-    r2 = await client.post(
+    r2 = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/imports/excel/commit",
         json={"import_id": import_id},
         headers=designer_headers,
@@ -329,7 +386,7 @@ async def test_commit_excel_201(client, make_project, designer_headers, tmp_path
 
 @pytest.mark.asyncio
 async def test_commit_excel_422_when_preview_report_has_block(
-    client, make_project, designer_headers, tmp_path
+    grant_actor_project, strict_client, make_project, designer_headers, tmp_path
 ):
     """⚠️ **批 K（K-3 · K-D2）**：preview 报告里有 BLOCK ⇒ ⇒ ⇒ commit 拒（422）。
 
@@ -339,6 +396,15 @@ async def test_commit_excel_422_when_preview_report_has_block(
     "message": ""}` ⇒ ⇒ ⇒ **闸门拦住了，但没告诉用户为什么**。
     """
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     sheet1 = [
         ["Stream Name", "Temp (°C)", "Pressure (kPa)", "Phase",
          "Total Mass Flow (kg/h)", "Total Molar Flow (kmol/h)", "Description"],
@@ -352,7 +418,7 @@ async def test_commit_excel_422_when_preview_report_has_block(
     p = tmp_path / "blocked.xlsx"
     _build_xlsx(p, sheet1=sheet1, sheet2=sheet2)
     with p.open("rb") as f:
-        r1 = await client.post(
+        r1 = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/excel/preview",
             files={"file_xlsx": ("blocked.xlsx", f,
                                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
@@ -361,7 +427,7 @@ async def test_commit_excel_422_when_preview_report_has_block(
     assert r1.status_code == 200, r1.text
     import_id = r1.json()["import_id"]
 
-    r2 = await client.post(
+    r2 = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/imports/excel/commit",
         json={"import_id": import_id},
         headers=designer_headers,
@@ -375,9 +441,18 @@ async def test_commit_excel_422_when_preview_report_has_block(
 
 
 @pytest.mark.asyncio
-async def test_preview_excel_422_missing_sheet(client, make_project, designer_headers, tmp_path):
+async def test_preview_excel_422_missing_sheet(grant_actor_project, strict_client, make_project, designer_headers, tmp_path):
     """Excel 缺 Sheet 2 → 422 SIM_IMPORT_PARSE_ERROR。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     wb = Workbook()
     ws1 = wb.active
     ws1.title = "物流列表"
@@ -387,7 +462,7 @@ async def test_preview_excel_422_missing_sheet(client, make_project, designer_he
     p = tmp_path / "incomplete.xlsx"
     wb.save(p)
     with p.open("rb") as f:
-        r = await client.post(
+        r = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/excel/preview",
             files={"file_xlsx": ("x.xlsx", f,
                                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
@@ -398,7 +473,7 @@ async def test_preview_excel_422_missing_sheet(client, make_project, designer_he
 
 
 @pytest.mark.asyncio
-async def test_preview_excel_401_no_bearer(client, make_project, tmp_path):
+async def test_preview_excel_401_no_bearer(strict_client, make_project, tmp_path):
     proj = await make_project()
     sheet1 = [
         ["Stream Name", "Temp (°C)", "Pressure (kPa)", "Phase",
@@ -412,7 +487,7 @@ async def test_preview_excel_401_no_bearer(client, make_project, tmp_path):
     p = tmp_path / "sample.xlsx"
     _build_xlsx(p, sheet1=sheet1, sheet2=sheet2)
     with p.open("rb") as f:
-        r = await client.post(
+        r = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/excel/preview",
             files={"file_xlsx": ("x.xlsx", f, "application/vnd.ms-excel")},
         )
@@ -425,10 +500,19 @@ async def test_preview_excel_401_no_bearer(client, make_project, tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_commit_proii_404_import_not_found(client, make_project, designer_headers):
+async def test_commit_proii_404_import_not_found(grant_actor_project, strict_client, make_project, designer_headers):
     """commit 传不存在的 import_id → 404 SIM_IMPORT_NOT_FOUND。"""
     proj = await make_project()
-    r = await client.post(
+
+    # ⚠️ `strict_client` 不补项目授权 ⇒ commit 端点带项目守卫 ⇒ 必须显式授权
+    await grant_actor_project("test-designer", proj.project_id)
+
+
+
+
+
+
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/imports/proii/commit",
         json={"import_id": str(uuid.uuid4())},
         headers=designer_headers,
@@ -439,15 +523,24 @@ async def test_commit_proii_404_import_not_found(client, make_project, designer_
 
 @pytest.mark.asyncio
 async def test_stateful_preview_persists_to_sim_imports(
-    client, make_project, designer_headers, db
+    grant_actor_project, strict_client, make_project, designer_headers, db
 ):
     """stateful preview 必须把解析结果写入 sim_imports（status=PREVIEW，D-4 闭环核心）。"""
     from app.models.sim_import import SimImport, SimImportStatus
 
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     inp, out = _proii_pair("sample1_34comp")
     with inp.open("rb") as f_inp, out.open("rb") as f_out:
-        r = await client.post(
+        r = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/proii/preview",
             files={"file_inp": ("sample1.inp", f_inp, "text/plain"),
                    "file_out": ("sample1.out", f_out, "text/plain")},
@@ -471,22 +564,31 @@ async def test_stateful_preview_persists_to_sim_imports(
 
 @pytest.mark.asyncio
 async def test_stateful_commit_marks_status_committed(
-    client, make_project, designer_headers, db
+    grant_actor_project, strict_client, make_project, designer_headers, db
 ):
     """commit 后 sim_imports.status 必须更新为 COMMITTED + committed_at + committed_by。"""
     from app.models.sim_import import SimImport, SimImportStatus
 
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     inp, out = _proii_pair("sample1_34comp")
     with inp.open("rb") as f_inp, out.open("rb") as f_out:
-        r1 = await client.post(
+        r1 = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/proii/preview",
             files={"file_inp": ("sample1.inp", f_inp, "text/plain"),
                    "file_out": ("sample1.out", f_out, "text/plain")},
             headers=designer_headers,
         )
     import_id = uuid.UUID(r1.json()["import_id"])
-    r2 = await client.post(
+    r2 = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/imports/proii/commit",
         json={"import_id": str(import_id)},
         headers=designer_headers,
@@ -505,7 +607,7 @@ async def test_stateful_commit_marks_status_committed(
 
 @pytest.mark.asyncio
 async def test_p4_4_commit_writes_sim_tower_results(
-    client, make_project, designer_headers, db
+    grant_actor_project, strict_client, make_project, designer_headers, db
 ):
     """P4 #4 parser 入库链路：commit 阶段把 COLUMN SUMMARY 写入 sim_tower_results。
 
@@ -516,9 +618,18 @@ async def test_p4_4_commit_writes_sim_tower_results(
     from app.models.sim_tower import SimTowerResult
 
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     inp, out = _proii_pair("sample1_34comp")
     with inp.open("rb") as f_inp, out.open("rb") as f_out:
-        r1 = await client.post(
+        r1 = await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/imports/proii/preview",
             files={"file_inp": ("sample1.inp", f_inp, "text/plain"),
                    "file_out": ("sample1.out", f_out, "text/plain")},
@@ -527,7 +638,7 @@ async def test_p4_4_commit_writes_sim_tower_results(
     import_id = uuid.UUID(r1.json()["import_id"])
     # preview 阶段 preview_towers 至少 1 条
     assert len(r1.json()["preview"].get("preview_towers", [])) >= 1, r1.text
-    r2 = await client.post(
+    r2 = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/imports/proii/commit",
         json={"import_id": str(import_id)},
         headers=designer_headers,

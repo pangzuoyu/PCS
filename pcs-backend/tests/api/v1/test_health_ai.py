@@ -17,12 +17,6 @@
 2. **非法 CIDR 不许让健康端点崩** —— `parse_cidrs` 会抛 `RuntimeError`
    ⇒ 必须降级为 `cidrs_configured=False` + `reason="invalid_cidrs"`。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import pytest
@@ -46,9 +40,9 @@ def _set_cidrs(monkeypatch, value: str) -> None:
     monkeypatch.setattr(get_settings(), "internal_cidrs", value)
 
 
-async def test_health_ai_reports_not_configured_by_default(client, seeded) -> None:
+async def test_health_ai_reports_not_configured_by_default(strict_client, seeded) -> None:
     """默认 ⇒ status='not_configured'，且 **始终 200**（不因 AI 未配置而报错）。"""
-    resp = await client.get("/api/v1/health/ai")
+    resp = await strict_client.get("/api/v1/health/ai")
 
     assert resp.status_code == 200, resp.text
     body = resp.json()
@@ -59,14 +53,14 @@ async def test_health_ai_reports_not_configured_by_default(client, seeded) -> No
 
 
 async def test_health_ai_reports_ok_for_private_ip_endpoint(
-    client, seeded, monkeypatch
+    strict_client, seeded, monkeypatch
 ) -> None:
     """IP 字面量 endpoint 在内网 ⇒ `ok`。"""
     _set_cidrs(monkeypatch, "10.0.0.0/8")
     await _set_setting(seeded, "ai_endpoint", "10.1.2.3")
     await _set_setting(seeded, "ai_enabled", True)
 
-    resp = await client.get("/api/v1/health/ai")
+    resp = await strict_client.get("/api/v1/health/ai")
 
     assert resp.status_code == 200, resp.text
     body = resp.json()
@@ -75,13 +69,13 @@ async def test_health_ai_reports_ok_for_private_ip_endpoint(
     assert body["cidrs_configured"] is True
 
 
-async def test_health_ai_reports_endpoint_not_in_cidrs(client, seeded, monkeypatch) -> None:
+async def test_health_ai_reports_endpoint_not_in_cidrs(strict_client, seeded, monkeypatch) -> None:
     """endpoint 是 **IP 字面量**且不在 CIDR 内 ⇒ 'degraded'（**不是** 500）。"""
     _set_cidrs(monkeypatch, "10.0.0.0/8")
     await _set_setting(seeded, "ai_endpoint", "8.8.8.8")
     await _set_setting(seeded, "ai_enabled", True)
 
-    resp = await client.get("/api/v1/health/ai")
+    resp = await strict_client.get("/api/v1/health/ai")
 
     assert resp.status_code == 200, resp.text
     body = resp.json()
@@ -90,7 +84,7 @@ async def test_health_ai_reports_endpoint_not_in_cidrs(client, seeded, monkeypat
 
 
 async def test_health_ai_does_not_resolve_dns_for_a_domain_endpoint(
-    client, seeded, monkeypatch
+    strict_client, seeded, monkeypatch
 ) -> None:
     """⚠️ **域名 endpoint 不做 DNS 解析** ⇒ 恒 degraded +
     reason='endpoint_is_domain_not_verified'。
@@ -108,7 +102,7 @@ async def test_health_ai_does_not_resolve_dns_for_a_domain_endpoint(
     await _set_setting(seeded, "ai_endpoint", "ai.internal.example")
     await _set_setting(seeded, "ai_enabled", True)
 
-    resp = await client.get("/api/v1/health/ai")
+    resp = await strict_client.get("/api/v1/health/ai")
 
     assert resp.status_code == 200, resp.text
     body = resp.json()
@@ -116,7 +110,7 @@ async def test_health_ai_does_not_resolve_dns_for_a_domain_endpoint(
     assert body["reason"] == "endpoint_is_domain_not_verified"
 
 
-async def test_health_ai_does_not_crash_on_invalid_cidrs(client, seeded, monkeypatch) -> None:
+async def test_health_ai_does_not_crash_on_invalid_cidrs(strict_client, seeded, monkeypatch) -> None:
     """⚠️ **非法 CIDR 不许让健康端点崩** ⇒ 恒 200 +
     cidrs_configured=False + reason='invalid_cidrs'。
     """
@@ -124,7 +118,7 @@ async def test_health_ai_does_not_crash_on_invalid_cidrs(client, seeded, monkeyp
     await _set_setting(seeded, "ai_endpoint", "10.1.2.3")
     await _set_setting(seeded, "ai_enabled", True)
 
-    resp = await client.get("/api/v1/health/ai")
+    resp = await strict_client.get("/api/v1/health/ai")
 
     assert resp.status_code == 200, resp.text
     body = resp.json()
@@ -150,7 +144,7 @@ async def _set_setting(db: AsyncSession, key: str, value: object) -> None:
 
 
 async def test_health_ai_degrades_instead_of_500_on_a_malformed_endpoint(
-    client, seeded, monkeypatch
+    strict_client, seeded, monkeypatch
 ) -> None:
     """⚠️ **评审 #15** —— 畸形 endpoint ⇒ **200 + degraded**，不是 500。
 
@@ -162,7 +156,7 @@ async def test_health_ai_degrades_instead_of_500_on_a_malformed_endpoint(
     _set_cidrs(monkeypatch, "10.0.0.0/8")
     await _set_setting(seeded, "ai_endpoint", "http://[::1")
 
-    resp = await client.get("/api/v1/health/ai")
+    resp = await strict_client.get("/api/v1/health/ai")
 
     assert resp.status_code == 200, resp.text
     body = resp.json()

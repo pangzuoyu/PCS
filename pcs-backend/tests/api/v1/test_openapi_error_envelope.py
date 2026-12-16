@@ -20,12 +20,6 @@ FastAPI 自动给「有参数或有请求体」的端点加一条 422 ⇒ 引用
    ⇒ ⇒ ⇒ ⇒ ⇒ 全部元数据由框架自己负责 ⇒ ⇒ ⇒ ⇒ 升级不会漂）；
 3. **运行时 ↔ 契约**：真打一个 422 ⇒ 响应体的字段**就是**契约里那个信封的字段。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -161,7 +155,7 @@ def test_published_spec_is_the_framework_spec_plus_only_the_422_rewrite() -> Non
 # ---------------------------------------------------------------------------
 
 
-async def test_runtime_422_body_is_the_contract_envelope(client) -> None:
+async def test_runtime_422_body_is_the_contract_envelope(strict_client) -> None:
     """⚠️ **运行时**返回的 422 字段 ⇒ **就是**契约里声明的那个信封的字段。
 
     ⚠️ **不自建 client**（`tests/test_strict_client_ratchet.py` 冻结了「自建 ASGI
@@ -174,7 +168,7 @@ async def test_runtime_422_body_is_the_contract_envelope(client) -> None:
     """
     # ⚠️ `LoginRequest` 必填字段缺失 ⇒ 空体 ⇒ **422**
     #    （登录端点**不需要认证** ⇒ ⇒ ⇒ 不会被 401 抢在前面）
-    resp = await client.post("/api/v1/auth/login", json={})
+    resp = await strict_client.post("/api/v1/auth/login", json={})
 
     assert resp.status_code == 422, resp.text
     body = resp.json()

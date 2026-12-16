@@ -57,7 +57,7 @@ def _auth(subject: str, role: str = "DESIGNER", *, user_id: uuid.UUID | None = N
 # ---------------------------------------------------------------------------
 
 
-async def test_project_guard_default_message_is_unchanged(db_session):
+async def test_project_guard_default_message_is_unchanged(grant_project, db_session):
     """⚠️ **守卫的默认文案不得因加可选参数而改变**（人裁约束 2）。
 
     ⇒ ⇒ 124 处 project 级调用依赖它 ⇒ ⇒ 这是**最大的回归风险点**
@@ -71,6 +71,8 @@ async def test_project_guard_default_message_is_unchanged(db_session):
     from app.services.exceptions import PcsError
 
     project_id = uuid.uuid4()
+    await grant_project(uuid.UUID("6bb37a37-4aab-420f-a32d-f4b25bd2c8ad"), project_id)
+
     with pytest.raises(PcsError) as exc:
         await check_project_access_or_404(
             db_session, user_id=uuid.uuid4(), project_id=project_id,

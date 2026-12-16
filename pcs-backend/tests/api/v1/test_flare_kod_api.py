@@ -12,12 +12,6 @@
 - kod_sizing 是纯计算不写 DB；但 endpoint 仍注入 db session（与全局 pattern 一致）。
 - 不 mock 主断言（走真 router + 真 service）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -30,7 +24,7 @@ import pytest
 # ============================================================================
 
 
-async def test_kod_sizing_endpoint_200(client, sample_user_token) -> None:
+async def test_kod_sizing_endpoint_200(grant_actor_project, strict_client, sample_user_token) -> None:
     """POST /api/v1/flare/kod-sizing 合法 body → 200 + KodSizingResponse。
 
     ACL：sample_user_token 默认 DESIGNER。
@@ -51,7 +45,11 @@ async def test_kod_sizing_endpoint_200(client, sample_user_token) -> None:
         "safety_factor": 1.5,
         "surge_pressure_pa": 0.0,
     }
-    r = await client.post(
+
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/flare/kod-sizing",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -83,7 +81,7 @@ async def test_kod_sizing_endpoint_200(client, sample_user_token) -> None:
 
 
 async def test_kod_sizing_endpoint_422_liquid_lt_vapor(
-    client, sample_user_token
+    grant_actor_project, strict_client, sample_user_token
 ) -> None:
     """POST body ρ_L < ρ_V → 422（service 层 KodSizingInputError）。
 
@@ -102,7 +100,11 @@ async def test_kod_sizing_endpoint_422_liquid_lt_vapor(
         "seal_pot_pressure_pa": 0.0,
         "safety_factor": 1.5,
     }
-    r = await client.post(
+
+
+    await grant_actor_project("test-user", uuid.UUID(body["project_id"]))
+
+    r = await strict_client.post(
         "/api/v1/flare/kod-sizing",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -114,7 +116,7 @@ async def test_kod_sizing_endpoint_422_liquid_lt_vapor(
 
 
 async def test_kod_sizing_endpoint_422_k_sb_out_of_range(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """POST body k_sb_m_s=2.5 → 422（schema le=2.0 拦截）。"""
     body: dict[str, Any] = {
@@ -127,7 +129,7 @@ async def test_kod_sizing_endpoint_422_k_sb_out_of_range(
         "seal_pot_pressure_pa": 0.0,
         "safety_factor": 1.5,
     }
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/flare/kod-sizing",
         json=body,
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -143,7 +145,7 @@ async def test_kod_sizing_endpoint_422_k_sb_out_of_range(
 # ============================================================================
 
 
-async def test_kod_sizing_endpoint_unauthenticated(client) -> None:
+async def test_kod_sizing_endpoint_unauthenticated(strict_client) -> None:
     """缺 auth header → 401/403。"""
     body: dict[str, Any] = {
         "project_id": str(uuid.uuid4()),
@@ -155,5 +157,5 @@ async def test_kod_sizing_endpoint_unauthenticated(client) -> None:
         "seal_pot_pressure_pa": 0.0,
         "safety_factor": 1.5,
     }
-    r = await client.post("/api/v1/flare/kod-sizing", json=body)
+    r = await strict_client.post("/api/v1/flare/kod-sizing", json=body)
     assert r.status_code in (401, 403), f"got {r.status_code}: {r.text}"

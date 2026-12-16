@@ -9,12 +9,6 @@ PCS **没有 Project create API** (`user_projects.py` 只做访问授权/查询,
     GET   /projects/{project_id}                        读项目 + 生效的电折标口径
     PATCH /projects/{project_id}/product-category       设产品类别 (SYSTEM_ADMIN)
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -76,10 +70,10 @@ def designer_headers() -> dict:
 
 @pytest.mark.asyncio
 async def test_get_project_exposes_product_category(
-    client, db_session, admin_headers
+    strict_client, db_session, admin_headers
 ):
     project_id, _ws = await _make_project(db_session, product_category="REFINING")
-    resp = await client.get(f"/api/v1/projects/{project_id}", headers=admin_headers)
+    resp = await strict_client.get(f"/api/v1/projects/{project_id}", headers=admin_headers)
     assert resp.status_code == 200
     body = resp.json()
     assert body["product_category"] == "REFINING"
@@ -89,10 +83,10 @@ async def test_get_project_exposes_product_category(
 
 @pytest.mark.asyncio
 async def test_get_project_other_uses_equivalent(
-    client, db_session, admin_headers
+    strict_client, db_session, admin_headers
 ):
     project_id, _ws = await _make_project(db_session, product_category="OTHER")
-    resp = await client.get(f"/api/v1/projects/{project_id}", headers=admin_headers)
+    resp = await strict_client.get(f"/api/v1/projects/{project_id}", headers=admin_headers)
     assert resp.status_code == 200
     assert resp.json()["electricity_value_type"] == "EQUIVALENT"
 
@@ -104,10 +98,10 @@ async def test_get_project_other_uses_equivalent(
 
 @pytest.mark.asyncio
 async def test_patch_product_category_requires_admin(
-    client, db_session, designer_headers
+    strict_client, db_session, designer_headers
 ):
     project_id, _ws = await _make_project(db_session)
-    resp = await client.patch(
+    resp = await strict_client.patch(
         f"/api/v1/projects/{project_id}/product-category",
         json={"product_category": "REFINING"},
         headers=designer_headers,
@@ -117,10 +111,10 @@ async def test_patch_product_category_requires_admin(
 
 @pytest.mark.asyncio
 async def test_patch_product_category_sets_refining(
-    client, db_session, admin_headers
+    strict_client, db_session, admin_headers
 ):
     project_id, _ws = await _make_project(db_session, product_category="OTHER")
-    resp = await client.patch(
+    resp = await strict_client.patch(
         f"/api/v1/projects/{project_id}/product-category",
         json={"product_category": "REFINING"},
         headers=admin_headers,
@@ -139,10 +133,10 @@ async def test_patch_product_category_sets_refining(
 
 @pytest.mark.asyncio
 async def test_patch_product_category_rejects_invalid_value(
-    client, db_session, admin_headers
+    strict_client, db_session, admin_headers
 ):
     project_id, _ws = await _make_project(db_session)
-    resp = await client.patch(
+    resp = await strict_client.patch(
         f"/api/v1/projects/{project_id}/product-category",
         json={"product_category": "REFININGGG"},
         headers=admin_headers,
@@ -152,7 +146,7 @@ async def test_patch_product_category_rejects_invalid_value(
 
 @pytest.mark.asyncio
 async def test_patch_product_category_blocked_when_summaries_exist(
-    client, db_session, admin_headers
+    strict_client, db_session, admin_headers
 ):
     """已有综合能耗汇总时改产品类别 ⇒ 422.
 
@@ -176,7 +170,7 @@ async def test_patch_product_category_blocked_when_summaries_exist(
         )
     )
     await db_session.commit()
-    resp = await client.patch(
+    resp = await strict_client.patch(
         f"/api/v1/projects/{project_id}/product-category",
         json={"product_category": "REFINING"},
         headers=admin_headers,
@@ -190,9 +184,9 @@ async def test_patch_product_category_blocked_when_summaries_exist(
 
 @pytest.mark.asyncio
 async def test_patch_product_category_not_found(
-    client, db_session, admin_headers
+    strict_client, db_session, admin_headers
 ):
-    resp = await client.patch(
+    resp = await strict_client.patch(
         f"/api/v1/projects/{uuid.uuid4()}/product-category",
         json={"product_category": "REFINING"},
         headers=admin_headers,

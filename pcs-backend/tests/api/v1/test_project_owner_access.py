@@ -21,12 +21,6 @@
 `admin_headers` / `_make_workspace` / `_payload` 在那边是**模块内**的本地
 fixture ⇒ 这里自建同款（不跨测试模块 import）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -110,10 +104,10 @@ def _payload(workspace_id: uuid.UUID, **over: object) -> dict:
     return payload
 
 
-async def _create_project(client, db_session, admin_headers) -> uuid.UUID:
+async def _create_project(strict_client, db_session, admin_headers) -> uuid.UUID:
     """建一个项目 ⇒ 返回 project_id。"""
     workspace_id = await _make_workspace(db_session)
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/projects", json=_payload(workspace_id), headers=admin_headers
     )
     assert resp.status_code == 201, resp.text
@@ -136,10 +130,10 @@ async def _grants(db_session, project_id: uuid.UUID) -> list[UserProject]:
 
 
 async def test_creating_a_project_grants_the_creator_access(
-    client, db_session, admin_headers, creator_user_id
+    strict_client, db_session, admin_headers, creator_user_id
 ):
     """建项目 ⇒ 创建者对该项目有 **1 行** `UserProject`（`PROJECT_LEAD`）。"""
-    project_id = await _create_project(client, db_session, admin_headers)
+    project_id = await _create_project(strict_client, db_session, admin_headers)
 
     rows = await _grants(db_session, project_id)
     assert len(rows) == 1, f"应有 1 行授权，实际 {len(rows)} 行"
@@ -151,7 +145,7 @@ async def test_creating_a_project_grants_the_creator_access(
 
 
 async def test_creating_a_project_creates_the_creator_user_row(
-    client, db_session, admin_headers, creator_user_id
+    strict_client, db_session, admin_headers, creator_user_id
 ):
     """⚠️ **FK 前置**：创建者必须先在 `users` 表有行。
 
@@ -159,7 +153,7 @@ async def test_creating_a_project_creates_the_creator_user_row(
     SQLite 单测默认**不强制** ⇒ 缺这一行时本地绿、生产炸 ⇒ 这里直接断言
     `users` 行存在，而不是依赖 SQLite 的 FK 行为。
     """
-    project_id = await _create_project(client, db_session, admin_headers)
+    project_id = await _create_project(strict_client, db_session, admin_headers)
 
     user = await db_session.get(User, creator_user_id)
     assert user is not None, "创建者没有 users 行 ⇒ 授权行的 FK 在 PG 上会炸"
@@ -173,10 +167,10 @@ async def test_creating_a_project_creates_the_creator_user_row(
 
 
 async def test_granting_the_creator_again_keeps_one_row(
-    client, db_session, admin_headers, creator_user_id
+    strict_client, db_session, admin_headers, creator_user_id
 ):
     """幂等：重复授权不报错、也不产生第二行（`grant_project_access` 是 upsert）。"""
-    project_id = await _create_project(client, db_session, admin_headers)
+    project_id = await _create_project(strict_client, db_session, admin_headers)
 
     await UserProjectService.grant_project_access(
         db_session,
@@ -193,10 +187,10 @@ async def test_granting_the_creator_again_keeps_one_row(
 
 
 async def test_creating_a_project_does_not_grant_other_users(
-    client, db_session, admin_headers
+    strict_client, db_session, admin_headers
 ):
     """建项目只授权**创建者** ⇒ 别的用户不会顺带拿到访问权。"""
-    project_id = await _create_project(client, db_session, admin_headers)
+    project_id = await _create_project(strict_client, db_session, admin_headers)
 
     others = await db_session.scalar(
         select(func.count())
@@ -213,7 +207,7 @@ async def test_creating_a_project_does_not_grant_other_users(
 
 
 async def test_seed_grants_by_username_and_creates_the_user_row(
-    client, db_session, admin_headers, creator_user_id
+    strict_client, db_session, admin_headers, creator_user_id
 ):
     """seed 脚本：按 username 授权 ⇒ **顺带**建 `users` 行（mock 用户没有行）。
 
@@ -223,7 +217,7 @@ async def test_seed_grants_by_username_and_creates_the_user_row(
     """
     from scripts.seed_user_project_access import seed_user_project_access
 
-    project_id = await _create_project(client, db_session, admin_headers)
+    project_id = await _create_project(strict_client, db_session, admin_headers)
 
     grant, user_created = await seed_user_project_access(
         db_session,
@@ -243,11 +237,11 @@ async def test_seed_grants_by_username_and_creates_the_user_row(
     assert user.roles == []
 
 
-async def test_seed_is_idempotent(client, db_session, admin_headers):
+async def test_seed_is_idempotent(strict_client, db_session, admin_headers):
     """seed 跑两遍 ⇒ 仍然只有 1 行授权，且第二次**不**再建 users 行。"""
     from scripts.seed_user_project_access import seed_user_project_access
 
-    project_id = await _create_project(client, db_session, admin_headers)
+    project_id = await _create_project(strict_client, db_session, admin_headers)
 
     await seed_user_project_access(
         db_session, username="mock-designer", project_id=project_id
@@ -269,7 +263,7 @@ async def test_seed_is_idempotent(client, db_session, admin_headers):
 
 
 async def test_creating_a_project_grants_the_workspace_owner_access(
-    client, db_session, admin_headers
+    strict_client, db_session, admin_headers
 ):
     """⚠️ **工作区 owner 自动获得授权**（人裁决 2026-11-18 · TODO-175）。
 
@@ -284,7 +278,7 @@ async def test_creating_a_project_grants_the_workspace_owner_access(
     # ⚠️ **owner 必须有 `users` 行**（生产形状：owner 登录过 ⇒ ⇒ 行存在）
     owner_id = await _mk_user(db_session, "ws-owner")
     workspace_id = await _make_workspace(db_session, owner_id=owner_id)
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/projects", json=_payload(workspace_id), headers=admin_headers
     )
     assert resp.status_code == 201, resp.text
@@ -300,7 +294,7 @@ async def test_creating_a_project_grants_the_workspace_owner_access(
 
 
 async def test_creating_a_project_never_mints_a_users_row_for_the_owner(
-    client, db_session, admin_headers
+    strict_client, db_session, admin_headers
 ):
     """⚠️⚠️ **不造「假用户名」的 `users` 行**（2026-11-18 · ce-code-review · TODO-192 #3 · P1）。
 
@@ -324,7 +318,7 @@ async def test_creating_a_project_never_mints_a_users_row_for_the_owner(
     owner_id = uuid.uuid4()
     workspace_id = await _make_workspace(db_session, owner_id=owner_id)
 
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/projects", json=_payload(workspace_id), headers=admin_headers
     )
     assert resp.status_code == 201, resp.text

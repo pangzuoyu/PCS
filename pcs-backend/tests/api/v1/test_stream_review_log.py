@@ -391,10 +391,11 @@ async def test_review_log_ignores_other_streams_records(
 
 
 async def test_review_log_of_another_project_stream_is_404(
-    strict_client, make_project, make_stream, designer_headers, db_session
+    grant_actor_project, strict_client, make_project, make_stream, designer_headers, db_session
 ):
     """跨项目 ⇒ 404（与「不存在」同形 —— `SIM_STREAM_NOT_FOUND`）。"""
     project = await make_project()
+
     stream = await make_stream(project)
     await _audit(db_session, stream_id=stream.stream_id, transition="SUBMIT_FOR_CHECK")
 

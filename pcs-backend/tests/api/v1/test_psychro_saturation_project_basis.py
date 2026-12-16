@@ -19,12 +19,6 @@ L-D1「基准大气压接项目 BEDD」**口径不一致**。
 
 ⚠️ **第 6 条**：契约棘轮 —— `pressure_kpa` **不得必填**（老调用方不传它）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -84,8 +78,8 @@ async def make_project(db: AsyncSession):
     return _make
 
 
-async def _post(client, headers, body: dict[str, object]):
-    return await client.post(_ENDPOINT, json=body, headers=headers)
+async def _post(strict_client, headers, body: dict[str, object]):
+    return await strict_client.post(_ENDPOINT, json=body, headers=headers)
 
 
 # ---------------------------------------------------------------------------
@@ -94,11 +88,11 @@ async def _post(client, headers, body: dict[str, object]):
 
 
 async def test_default_basis_is_standard_atmosphere(
-    client, sample_user_token
+    strict_client, sample_user_token
 ) -> None:
     """⚠️ **老调用方不传 `pressure_kpa`** ⇒ 结果与今天**逐字相同**。"""
     r = await _post(
-        client,
+        strict_client,
         {"Authorization": f"Bearer {sample_user_token}"},
         {"temperature_c": 25.0},
     )
@@ -113,9 +107,9 @@ async def test_default_basis_is_standard_atmosphere(
 # ---------------------------------------------------------------------------
 
 
-async def test_explicit_pressure_is_request_source(client, sample_user_token) -> None:
+async def test_explicit_pressure_is_request_source(strict_client, sample_user_token) -> None:
     r = await _post(
-        client,
+        strict_client,
         {"Authorization": f"Bearer {sample_user_token}"},
         {"temperature_c": 25.0, "pressure_kpa": 90.0},
     )
@@ -131,16 +125,25 @@ async def test_explicit_pressure_is_request_source(client, sample_user_token) ->
 
 
 async def test_project_bedd_atmosphere_is_used(
-    client, db: AsyncSession, make_project, sample_user_token
+    grant_actor_project, strict_client, db: AsyncSession, make_project, sample_user_token
 ) -> None:
     """⚠️ **基准取项目 BEDD 气压** ⇒ 且**结果 ≠ 标准基准结果**。"""
     project = await make_project(pressure_kpa=90.0)
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", project.project_id)
+
     headers = {"Authorization": f"Bearer {sample_user_token}"}
 
     r_low = await _post(
-        client, headers, {"temperature_c": 25.0, "project_id": str(project.project_id)}
+        strict_client, headers, {"temperature_c": 25.0, "project_id": str(project.project_id)}
     )
-    r_std = await _post(client, headers, {"temperature_c": 25.0})
+    r_std = await _post(strict_client, headers, {"temperature_c": 25.0})
     assert r_low.status_code == 200, r_low.text
     assert r_std.status_code == 200, r_std.text
 
@@ -154,12 +157,21 @@ async def test_project_bedd_atmosphere_is_used(
 
 
 async def test_project_without_bedd_pressure_falls_back_to_standard(
-    client, db: AsyncSession, make_project, sample_user_token
+    grant_actor_project, strict_client, db: AsyncSession, make_project, sample_user_token
 ) -> None:
     """项目**没有** BEDD 气压 ⇒ 回落标准大气压（来源 = STANDARD，不是 PROJECT_BEDD）。"""
     project = await make_project(pressure_kpa=None)
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", project.project_id)
+
     r = await _post(
-        client,
+        strict_client,
         {"Authorization": f"Bearer {sample_user_token}"},
         {"temperature_c": 25.0, "project_id": str(project.project_id)},
     )
@@ -169,12 +181,21 @@ async def test_project_without_bedd_pressure_falls_back_to_standard(
 
 
 async def test_explicit_pressure_wins_over_project_bedd(
-    client, db: AsyncSession, make_project, sample_user_token
+    grant_actor_project, strict_client, db: AsyncSession, make_project, sample_user_token
 ) -> None:
     """⚠️ **显式气压压过项目 BEDD**（用户手填的数**不被静默覆盖**）。"""
     project = await make_project(pressure_kpa=90.0)
+
+
+
+
+
+
+
+    await grant_actor_project("test-user", project.project_id)
+
     r = await _post(
-        client,
+        strict_client,
         {"Authorization": f"Bearer {sample_user_token}"},
         {
             "temperature_c": 25.0,
@@ -193,10 +214,11 @@ async def test_explicit_pressure_wins_over_project_bedd(
 
 
 async def test_unauthorized_project_is_404(
-    strict_client, db: AsyncSession, make_project, designer_headers
+    grant_project, strict_client, db: AsyncSession, make_project, designer_headers
 ) -> None:
     """⚠️ **无权访问的项目 ⇒ 404**（与「不存在」逐字同形）。"""
     project = await make_project(pressure_kpa=90.0)
+
     r = await _post(
         strict_client,
         designer_headers,

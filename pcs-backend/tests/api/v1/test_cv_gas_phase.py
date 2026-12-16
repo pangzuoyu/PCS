@@ -20,12 +20,6 @@
    默认口径①：GAS 放开 + TWO_PHASE 另案并标注近似）；
 4. **契约形状**：`Q_Nm3h` 在契约里 + `Q_m3h` 不再是「必填」。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -99,7 +93,7 @@ def _gas_body(
 
 @pytest.mark.asyncio
 async def test_气体相态请求算出Cv而不是恒422(
-    client, source_stream, project_id, user_id, workspace_id
+    strict_client, source_stream, project_id, user_id, workspace_id
 ):
     """⚠️ **恒 422 是缺口**（TODO-274）—— 引擎早就实现了气相分支。
 
@@ -107,7 +101,7 @@ async def test_气体相态请求算出Cv而不是恒422(
     """
     body = _gas_body(project_id, workspace_id, source_stream.stream_id)
 
-    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 201, r.text
     payload = r.json()
     assert payload["fluid_phase"] == "GAS", payload
@@ -116,13 +110,13 @@ async def test_气体相态请求算出Cv而不是恒422(
 
 @pytest.mark.asyncio
 async def test_气体相态不需要体积流量Q_m3h(
-    client, source_stream, project_id, user_id, workspace_id
+    strict_client, source_stream, project_id, user_id, workspace_id
 ):
     """⚠️ `Q_m3h` 由**必填**改「**LIQUID 路径必填**」⇒ ⇒ ⇒ 气体请求**不许**被它卡住。"""
     body = _gas_body(project_id, workspace_id, source_stream.stream_id)
     assert "Q_m3h" not in body
 
-    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 201, r.text
 
 
@@ -133,7 +127,7 @@ async def test_气体相态不需要体积流量Q_m3h(
 
 @pytest.mark.asyncio
 async def test_缺气体必填参数时只点名不合格的那些(
-    client, source_stream, project_id, user_id, workspace_id
+    strict_client, source_stream, project_id, user_id, workspace_id
 ):
     """⚠️ **错误文案只列不合格的参数**（清理计划 §1.4 · `274`）。
 
@@ -144,7 +138,7 @@ async def test_缺气体必填参数时只点名不合格的那些(
     del body["Q_Nm3h"]
     del body["M"]
 
-    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 422, r.text
     payload = r.json()
     assert payload["code"] == "CV_INVALID_INPUT", payload
@@ -158,7 +152,7 @@ async def test_缺气体必填参数时只点名不合格的那些(
 
 @pytest.mark.asyncio
 async def test_缺液体必填参数时只点名不合格的那些(
-    client, source_stream, project_id, user_id, workspace_id
+    strict_client, source_stream, project_id, user_id, workspace_id
 ):
     """LIQUID 路径同理：`Q_m3h` 现在**可空** ⇒ 缺它要**点名**，而不是 500。"""
     body = _gas_body(project_id, workspace_id, source_stream.stream_id)
@@ -169,7 +163,7 @@ async def test_缺液体必填参数时只点名不合格的那些(
     del body["Q_Nm3h"]
     del body["Q_m3h"]
 
-    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 422, r.text
     payload = r.json()
     assert payload["code"] == "CV_INVALID_INPUT", payload
@@ -183,7 +177,7 @@ async def test_缺液体必填参数时只点名不合格的那些(
 
 @pytest.mark.asyncio
 async def test_两相流走气相近似分支并在响应里标注(
-    client, source_stream, project_id, user_id, workspace_id
+    strict_client, source_stream, project_id, user_id, workspace_id
 ):
     """⚠️ **人裁点默认口径①**（计划「尚未解决」10）：`GAS` 放开 +
     `TWO_PHASE` **另案** ⇒ 跑得通，但**必须标注是近似值**。
@@ -193,7 +187,7 @@ async def test_两相流走气相近似分支并在响应里标注(
     body = _gas_body(project_id, workspace_id, source_stream.stream_id)
     body["fluid_phase"] = "TWO_PHASE"
 
-    r = await client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
+    r = await strict_client.post("/api/v1/cv/calculate", json=body, headers=_auth_headers(user_id))
     assert r.status_code == 201, r.text
     payload = r.json()
     assert payload["fluid_phase"] == "TWO_PHASE", payload
@@ -208,10 +202,10 @@ async def test_两相流走气相近似分支并在响应里标注(
 
 
 @pytest.mark.asyncio
-async def test_契约里有Q_Nm3h且Q_m3h不再是必填(client):
+async def test_契约里有Q_Nm3h且Q_m3h不再是必填(strict_client):
     """⚠️ **契约补 `Q_Nm3h`** + **`Q_m3h` 不再必填**（`Q_m3h` 改成
     「LIQUID 路径必填」⇒ ⇒ ⇒ 不能留在契约的 `required` 里）。"""
-    r = await client.get("/openapi.json")
+    r = await strict_client.get("/openapi.json")
     assert r.status_code == 200, r.text
     schemas = r.json()["components"]["schemas"]
     req = schemas["CvCalculateRequest"]

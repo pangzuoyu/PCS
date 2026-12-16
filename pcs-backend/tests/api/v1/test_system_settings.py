@@ -17,12 +17,6 @@
 `system_settings` 表**早就存在**（`app/models/system.py`），但此前**零 API**
 ⇒ 本文件是它的**第一个**对外形状 ⇒ 「表存在」不等于「有端点」。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -87,14 +81,14 @@ async def _read_value(db: AsyncSession, key: str):
 # ---------------------------------------------------------------------------
 
 
-async def test_get_settings_requires_system_admin(client, seeded, designer_headers):
+async def test_get_settings_requires_system_admin(strict_client, seeded, designer_headers):
     """非 SYSTEM_ADMIN ⇒ 403（系统参数是全局开关）。"""
-    resp = await client.get("/api/v1/system-settings", headers=designer_headers)
+    resp = await strict_client.get("/api/v1/system-settings", headers=designer_headers)
 
     assert resp.status_code == 403, resp.text
 
 
-async def test_put_settings_requires_system_admin(client, seeded, designer_headers):
+async def test_put_settings_requires_system_admin(strict_client, seeded, designer_headers):
     """⚠️ **写路径**也限 SYSTEM_ADMIN —— 否则任何设计员都能改全局参数。
 
     ⚠️ 「会话超时」「编辑锁 TTL」「是否允许设计兼任校核」「物流批量提交上限」
@@ -102,7 +96,7 @@ async def test_put_settings_requires_system_admin(client, seeded, designer_heade
        （评审 I-1：此前**只有 GET** 有 ACL 断言 ⇒ 写路径的 `require_roles`
        被删掉也不会有任何测试变红）。
     """
-    resp = await client.put(
+    resp = await strict_client.put(
         "/api/v1/system-settings",
         json={"settings": {"session.timeout_minutes": 999}},
         headers=designer_headers,
@@ -113,9 +107,9 @@ async def test_put_settings_requires_system_admin(client, seeded, designer_heade
     assert await _read_value(seeded, "session.timeout_minutes") == 30
 
 
-async def test_get_settings_returns_all_seeded_keys(client, seeded, admin_headers):
+async def test_get_settings_returns_all_seeded_keys(strict_client, seeded, admin_headers):
     """SYSTEM_ADMIN ⇒ 200 + 全部默认键都在列表里。"""
-    resp = await client.get("/api/v1/system-settings", headers=admin_headers)
+    resp = await strict_client.get("/api/v1/system-settings", headers=admin_headers)
 
     assert resp.status_code == 200, resp.text
     body = resp.json()
@@ -131,9 +125,9 @@ async def test_get_settings_returns_all_seeded_keys(client, seeded, admin_header
 # ---------------------------------------------------------------------------
 
 
-async def test_put_updates_all_keys_and_writes_one_audit(client, seeded, admin_headers):
+async def test_put_updates_all_keys_and_writes_one_audit(strict_client, seeded, admin_headers):
     """两个键一次 PUT ⇒ 两个都变 + **一条** SYSTEM_SETTINGS_UPDATED 审计。"""
-    resp = await client.put(
+    resp = await strict_client.put(
         "/api/v1/system-settings",
         json={
             "settings": {
@@ -171,7 +165,7 @@ async def test_put_updates_all_keys_and_writes_one_audit(client, seeded, admin_h
 # ---------------------------------------------------------------------------
 
 
-async def test_put_with_unknown_key_changes_nothing(client, seeded, admin_headers):
+async def test_put_with_unknown_key_changes_nothing(strict_client, seeded, admin_headers):
     """⚠️ 批次里有一个**不存在的键** ⇒ 404 ⇒ **另一个合法键的值没变**。
 
     这正是「一次 PUT + 事务内全改或全不改」的意义：半改状态会让管理员
@@ -179,7 +173,7 @@ async def test_put_with_unknown_key_changes_nothing(client, seeded, admin_header
     """
     before = await _read_value(seeded, "session.timeout_minutes")
 
-    resp = await client.put(
+    resp = await strict_client.put(
         "/api/v1/system-settings",
         json={
             "settings": {

@@ -8,12 +8,6 @@
 - 单查/更新/删除 不存在 → 404 SIM_STREAM_NOT_FOUND
 - WARN/INFO 冲突 → 201 + StreamResponse（落库成功）
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -95,9 +89,18 @@ def _stream_payload(**kw) -> dict[str, Any]:
 
 
 @pytest.mark.asyncio
-async def test_post_create_stream_201(client, make_project, designer_headers):
+async def test_post_create_stream_201(grant_actor_project, strict_client, make_project, designer_headers):
     proj = await make_project()
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _stream_payload()},
         headers=designer_headers,
@@ -111,7 +114,7 @@ async def test_post_create_stream_201(client, make_project, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_post_create_stream_without_case_type_201(client, make_project, designer_headers):
+async def test_post_create_stream_without_case_type_201(grant_actor_project, strict_client, make_project, designer_headers):
     """⚠️ **请求侧 `case_type` 可省略**（评审 #26 · 读写对称）。
 
     ⇒ DB 列 `streams.case_type` **可空** ⇒ 响应侧也已改成可空（bug-2167）
@@ -119,9 +122,18 @@ async def test_post_create_stream_without_case_type_201(client, make_project, de
     ⇒ ⇒ 「读到的 null」而 422 ⇒ ⇒ 请求侧必须**同样允许省略**。
     """
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     payload = _stream_payload()
     payload.pop("case_type")
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": payload},
         headers=designer_headers,
@@ -133,10 +145,19 @@ async def test_post_create_stream_without_case_type_201(client, make_project, de
 
 
 @pytest.mark.asyncio
-async def test_post_create_stream_block_422(client, make_project, designer_headers):
+async def test_post_create_stream_block_422(grant_actor_project, strict_client, make_project, designer_headers):
     """触发 BLOCK 冲突（高温极端值）→ 422 SIM_STREAM_BLOCKED。"""
     proj = await make_project()
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _stream_payload(temp=99999.0, press=999999.0)},  # 越界（SIM-V03）
         headers=designer_headers,
@@ -148,17 +169,26 @@ async def test_post_create_stream_block_422(client, make_project, designer_heade
 
 @pytest.mark.asyncio
 async def test_post_create_stream_duplicate_name_422(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     payload = _stream_payload()
-    r1 = await client.post(
+    r1 = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": payload},
         headers=designer_headers,
     )
     assert r1.status_code == 201
-    r2 = await client.post(
+    r2 = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": payload},
         headers=designer_headers,
@@ -168,8 +198,8 @@ async def test_post_create_stream_duplicate_name_422(
 
 
 @pytest.mark.asyncio
-async def test_post_create_stream_unknown_project_404(client, designer_headers):
-    r = await client.post(
+async def test_post_create_stream_unknown_project_404(strict_client, designer_headers):
+    r = await strict_client.post(
         f"/api/v1/projects/{uuid.uuid4()}/streams",
         json={"payload": _stream_payload()},
         headers=designer_headers,
@@ -178,9 +208,9 @@ async def test_post_create_stream_unknown_project_404(client, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_post_create_stream_missing_bearer_401(client, make_project):
+async def test_post_create_stream_missing_bearer_401(strict_client, make_project):
     proj = await make_project()
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _stream_payload()},
     )
@@ -189,10 +219,10 @@ async def test_post_create_stream_missing_bearer_401(client, make_project):
 
 @pytest.mark.asyncio
 async def test_post_create_stream_role_forbidden_403(
-    client, make_project, no_role_headers
+    strict_client, make_project, no_role_headers
 ):
     proj = await make_project()
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _stream_payload()},
         headers=no_role_headers,
@@ -206,15 +236,24 @@ async def test_post_create_stream_role_forbidden_403(
 
 
 @pytest.mark.asyncio
-async def test_get_list_streams(client, make_project, designer_headers):
+async def test_get_list_streams(grant_actor_project, strict_client, make_project, designer_headers):
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     for n in ("A-1", "B-2", "C-3"):
-        await client.post(
+        await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/streams",
             json={"payload": _stream_payload(stream_name=n)},
             headers=designer_headers,
         )
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams",
         headers=designer_headers,
     )
@@ -225,16 +264,25 @@ async def test_get_list_streams(client, make_project, designer_headers):
 
 @pytest.mark.asyncio
 async def test_get_list_streams_case_type_filter(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     for ct in ("NORMAL", "END_OF_RUN", "NORMAL"):
-        await client.post(
+        await strict_client.post(
             f"/api/v1/projects/{proj.project_id}/streams",
             json={"payload": _stream_payload(case_type=ct)},
             headers=designer_headers,
         )
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams?case_type=NORMAL",
         headers=designer_headers,
     )
@@ -248,22 +296,31 @@ async def test_get_list_streams_case_type_filter(
 
 
 @pytest.mark.asyncio
-async def test_get_one_stream_200(client, make_project, designer_headers):
+async def test_get_one_stream_200(grant_actor_project, strict_client, make_project, designer_headers):
     proj = await make_project()
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _stream_payload()},
         headers=designer_headers,
     )
     sid = r.json()["stream_id"]
-    r2 = await client.get(f"/api/v1/streams/{sid}", headers=designer_headers)
+    r2 = await strict_client.get(f"/api/v1/streams/{sid}", headers=designer_headers)
     assert r2.status_code == 200
     assert r2.json()["stream_id"] == sid
 
 
 @pytest.mark.asyncio
-async def test_get_one_stream_not_found_404(client, designer_headers):
-    r = await client.get(f"/api/v1/streams/{uuid.uuid4()}", headers=designer_headers)
+async def test_get_one_stream_not_found_404(strict_client, designer_headers):
+    r = await strict_client.get(f"/api/v1/streams/{uuid.uuid4()}", headers=designer_headers)
     assert r.status_code == 404
     assert r.json()["code"] == "SIM_STREAM_NOT_FOUND"
 
@@ -274,15 +331,24 @@ async def test_get_one_stream_not_found_404(client, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_patch_stream_200(client, make_project, designer_headers):
+async def test_patch_stream_200(grant_actor_project, strict_client, make_project, designer_headers):
     proj = await make_project()
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _stream_payload(temp=80.0)},
         headers=designer_headers,
     )
     sid = r.json()["stream_id"]
-    r2 = await client.patch(
+    r2 = await strict_client.patch(
         f"/api/v1/streams/{sid}",
         json={"payload": {"temp": 95.0, "description": "调整后"}},
         headers=designer_headers,
@@ -292,8 +358,8 @@ async def test_patch_stream_200(client, make_project, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_patch_stream_not_found_404(client, designer_headers):
-    r = await client.patch(
+async def test_patch_stream_not_found_404(strict_client, designer_headers):
+    r = await strict_client.patch(
         f"/api/v1/streams/{uuid.uuid4()}",
         json={"payload": {"temp": 95.0}},
         headers=designer_headers,
@@ -302,15 +368,24 @@ async def test_patch_stream_not_found_404(client, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_patch_stream_block_422(client, make_project, designer_headers):
+async def test_patch_stream_block_422(grant_actor_project, strict_client, make_project, designer_headers):
     proj = await make_project()
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _stream_payload()},
         headers=designer_headers,
     )
     sid = r.json()["stream_id"]
-    r2 = await client.patch(
+    r2 = await strict_client.patch(
         f"/api/v1/streams/{sid}",
         json={"payload": {"temp": 99999.0, "press": 999999.0}},  # 越界（SIM-V03）
         headers=designer_headers,
@@ -325,23 +400,27 @@ async def test_patch_stream_block_422(client, make_project, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_delete_stream_204(client, make_project, designer_headers):
+async def test_delete_stream_204(grant_actor_project, strict_client, make_project, designer_headers):
     proj = await make_project()
-    r = await client.post(
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams",
         json={"payload": _stream_payload()},
         headers=designer_headers,
     )
     sid = r.json()["stream_id"]
-    r2 = await client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
+    r2 = await strict_client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
     assert r2.status_code == 204
-    r3 = await client.get(f"/api/v1/streams/{sid}", headers=designer_headers)
+    r3 = await strict_client.get(f"/api/v1/streams/{sid}", headers=designer_headers)
     assert r3.status_code == 404
 
 
 @pytest.mark.asyncio
-async def test_delete_stream_not_found_404(client, designer_headers):
-    r = await client.delete(
+async def test_delete_stream_not_found_404(strict_client, designer_headers):
+    r = await strict_client.delete(
         f"/api/v1/streams/{uuid.uuid4()}", headers=designer_headers
     )
     assert r.status_code == 404
@@ -354,11 +433,20 @@ async def test_delete_stream_not_found_404(client, designer_headers):
 
 @pytest.mark.asyncio
 async def test_validate_stream_clean_200(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     """干净数据 → 200 + valid=True + blocks=[]，且 DB 无新 stream。"""
     proj = await make_project()
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams/validate",
         json={"payload": _stream_payload()},
         headers=designer_headers,
@@ -370,7 +458,7 @@ async def test_validate_stream_clean_200(
     assert body["warnings"] == []
     assert body["stats"]["BLOCK"] == 0
     # 校验不入库：list 应为空
-    lst = await client.get(
+    lst = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams",
         headers=designer_headers,
     )
@@ -380,14 +468,23 @@ async def test_validate_stream_clean_200(
 
 @pytest.mark.asyncio
 async def test_validate_stream_block_200_with_conflicts(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     """BLOCK 冲突 → 200（不入库）+ valid=False + blocks 非空。
 
     注意：与 create 不同，validate 不抛 422——返回完整 ConflictReport。
     """
     proj = await make_project()
-    r = await client.post(
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams/validate",
         json={"payload": _stream_payload(temp=99999.0, press=999999.0)},  # 越界（SIM-V03）
         headers=designer_headers,
@@ -398,7 +495,7 @@ async def test_validate_stream_block_200_with_conflicts(
     assert len(body["blocks"]) >= 1
     assert body["stats"]["BLOCK"] >= 1
     # 仍然不入库
-    lst = await client.get(
+    lst = await strict_client.get(
         f"/api/v1/projects/{proj.project_id}/streams",
         headers=designer_headers,
     )
@@ -407,14 +504,23 @@ async def test_validate_stream_block_200_with_conflicts(
 
 @pytest.mark.asyncio
 async def test_validate_stream_warn_200_valid_true(
-    client, make_project, designer_headers
+    grant_actor_project, strict_client, make_project, designer_headers
 ):
     """WARN 冲突（如 composition_json 之和偏离）→ valid=True + warnings 非空。"""
     proj = await make_project()
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", proj.project_id)
+
     # 给一个 composition_json 但加和偏离（0.5+0.5=1.0 故意）——这里只测形态
     payload = _stream_payload()
     payload["composition_json"] = {"71-43-2": 0.5, "74-82-8": 0.5}
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams/validate",
         json={"payload": payload},
         headers=designer_headers,
@@ -427,9 +533,9 @@ async def test_validate_stream_warn_200_valid_true(
 
 
 @pytest.mark.asyncio
-async def test_validate_stream_unknown_project_404(client, designer_headers):
+async def test_validate_stream_unknown_project_404(strict_client, designer_headers):
     """project 不存在 → 404（与 create 行为一致）。"""
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{uuid.uuid4()}/streams/validate",
         json={"payload": _stream_payload()},
         headers=designer_headers,
@@ -438,9 +544,9 @@ async def test_validate_stream_unknown_project_404(client, designer_headers):
 
 
 @pytest.mark.asyncio
-async def test_validate_stream_missing_bearer_401(client, make_project):
+async def test_validate_stream_missing_bearer_401(strict_client, make_project):
     proj = await make_project()
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams/validate",
         json={"payload": _stream_payload()},
     )
@@ -449,10 +555,10 @@ async def test_validate_stream_missing_bearer_401(client, make_project):
 
 @pytest.mark.asyncio
 async def test_validate_stream_role_forbidden_403(
-    client, make_project, no_role_headers
+    strict_client, make_project, no_role_headers
 ):
     proj = await make_project()
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams/validate",
         json={"payload": _stream_payload()},
         headers=no_role_headers,
@@ -461,10 +567,10 @@ async def test_validate_stream_role_forbidden_403(
 
 
 @pytest.mark.asyncio
-async def test_validate_stream_bad_payload_422(client, make_project, designer_headers):
+async def test_validate_stream_bad_payload_422(strict_client, make_project, designer_headers):
     """payload 不合法（缺 stream_name）→ 422。"""
     proj = await make_project()
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/projects/{proj.project_id}/streams/validate",
         json={"payload": {"temp": 80.0}},
         headers=designer_headers,

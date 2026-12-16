@@ -137,8 +137,14 @@ def test_normalize_path_keeps_absolute_outside_repo():
 
 
 def test_exemptions_file_parses():
+    """台账**能解析** ⇒ ⇒ ⇒ 且每条都写齐三要素。
+
+    ⚠️ **2026-12-16 · 裁决实施批 E · `TODO-219` 关闭** —— 台账**现在合法地
+    是空的**（唯一那条 `B701@template_service.py` 的豁免**随着修复被删了**
+    ⇒ ⇒ ⇒ 豁免不许囤积（E9）⇒ ⇒ ⇒ 「台账非空」**不再是**判据
+    ⇒ ⇒ ⇒ 判据改成「**能解析 + 每条都写齐**」⇒ ⇒ ⇒ 空台账 = 合规。
+    """
     exemptions = mod.load_exemptions(EXEMPTIONS)
-    assert exemptions, "豁免台账不该是空的"
     for e in exemptions:
         assert e.reason
         assert e.todo
@@ -170,14 +176,32 @@ def test_script_passes_on_real_repo():
     assert proc.returncode == 0, f"stdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
 
 
-def test_script_fails_when_exemption_removed():
-    """⚠️ **变异自证** ⇒ ⇒ ⇒ 把豁免挪走 ⇒ ⇒ ⇒ 闸门必须**变红**。
+def test_script_fails_when_stale_exemption_injected():
+    """⚠️ **变异自证** ⇒ ⇒ ⇒ 塞一条**指向已不存在发现**的豁免 ⇒ ⇒ ⇒ 闸门必须**变红**。
 
     ⇒ ⇒ ⇒ 否则「闸门一直绿」可能只是「它什么都没查」。
+
+    ⚠️ **2026-12-16 · 批 E · `TODO-219` 关闭** —— 原来的变异是
+    「**清空**豁免台账」⇒ ⇒ ⇒ 那只证明「C1（高危未豁免）会红」
+    ⇒ ⇒ ⇒ 而 `B701` **已修** ⇒ ⇒ ⇒ 真仓里**没有 HIGH 发现**⇒ ⇒ ⇒
+    清空台账 ⇒ ⇒ ⇒ 闸门**本来就该绿** ⇒ ⇒ ⇒ 那个变异**变成空断言**。
+    ⇒ ⇒ ⇒ 换成「**塞一条陈旧豁免**」⇒ ⇒ ⇒ 命中 **C2**（豁免指向的发现
+    已经不在了 ⇒ 豁免台账不许囤积）⇒ ⇒ ⇒ 变异依然能证明闸门会红。
     """
+    stale = {
+        "exemptions": [
+            {
+                "test_id": "B701",
+                "path": "pcs-backend/app/services/template_service.py",
+                "reason": "变异自证用的陈旧豁免",
+                "todo": "TODO-000-NOT-A-REAL-ONE",
+                "reachability": "app/ 下零调用方",
+            }
+        ]
+    }
     backup = EXEMPTIONS.read_text(encoding="utf-8")
     try:
-        EXEMPTIONS.write_text(json.dumps({"exemptions": []}), encoding="utf-8")
+        EXEMPTIONS.write_text(json.dumps(stale), encoding="utf-8")
         proc = subprocess.run(
             [sys.executable, str(SCRIPT)],
             cwd=str(REPO_ROOT),
@@ -186,7 +210,7 @@ def test_script_fails_when_exemption_removed():
             check=False,
         )
         assert proc.returncode == 1, f"stdout:\n{proc.stdout}"
-        assert "C1" in proc.stdout
+        assert "C2" in proc.stdout
     finally:
         EXEMPTIONS.write_text(backup, encoding="utf-8")
 

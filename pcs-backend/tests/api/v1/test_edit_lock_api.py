@@ -12,12 +12,6 @@
 （真 Redis）。这里测的是：端点存在、状态码对、**409 带持锁人信息**、
 降级横幅、审计留痕。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import pytest
@@ -80,14 +74,48 @@ def _auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+async def _seed_and_grant(
+    db_session,
+    grant_actor_project,
+    record_type: str = "CostEstResult",
+    *actors: str,
+) -> str:
+    """种一条锁记录 ⇒ 并把请求方授权到**该记录所属的项目**。
+
+    ⚠️ 锁端点的准入守卫查的是**记录自己的 `project_id`**
+    ⇒ ⇒ ⇒ 而 `seed_lock_record` 只回记录 id ⇒ ⇒ ⇒ 这里回查该行的
+    `project_id` 再授权 ⇒ ⇒ ⇒ 否则端点一律 404（「记录不存在」同形）。
+
+    ⚠️ **2026-12-16 · 裁决实施批 E · `TODO-141`** —— 本文件迁到
+    `strict_client` 后**漏补授权** ⇒ ⇒ ⇒ 这 8 个用例一直靠「Redis 没起 ⇒
+    `pytest.skip`」**藏着** ⇒ ⇒ ⇒ Redis 一起来就集体 404 ⇒ ⇒ ⇒
+    「绿灯是跳过换来的」这个洞第二次出现（见 `bug-2391`）。
+    ⇒ ⇒ ⇒ **模型按 `record_type` 取**（不是写死 `CostEstResult`）
+    ⇒ ⇒ ⇒ 否则 `PsychroResult` 的行取不到。
+    """
+    import uuid as _uuid
+
+    from app.services.calc_lineage import RECORD_TYPE_REGISTRY
+
+    rid = await seed_lock_record(db_session, record_type)
+    model = RECORD_TYPE_REGISTRY[record_type]
+    row = await db_session.get(model, _uuid.UUID(rid))
+    assert row is not None
+    for actor in actors or ("test-user",):
+        await grant_actor_project(actor, row.project_id)
+    return rid
+
+
 # ---------------------------------------------------------------------------
 # acquire
 # ---------------------------------------------------------------------------
 
 
-async def test_acquire_grants_the_lock(client, sample_user_token, lock_service, db_session):
-    rid = await seed_lock_record(db_session, "CostEstResult")
-    r = await client.post(
+async def test_acquire_grants_the_lock(
+    grant_actor_project, strict_client, sample_user_token, lock_service, db_session
+):
+    rid = await _seed_and_grant(db_session, grant_actor_project)
+    r = await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/acquire",
         headers=_auth(sample_user_token),
     )
@@ -101,17 +129,20 @@ async def test_acquire_grants_the_lock(client, sample_user_token, lock_service, 
 
 
 async def test_acquire_by_another_user_returns_409_with_holder_info(
-    client, sample_user_token, sample_pc_token, lock_service, db_session
+    grant_actor_project, strict_client, sample_user_token, sample_pc_token,
+    lock_service, db_session
 ):
     """他人持锁 ⇒ **409 + 持锁人信息**（不是裸 409）。"""
-    rid = await seed_lock_record(db_session, "PsychroResult")
-    r1 = await client.post(
+    rid = await _seed_and_grant(
+        db_session, grant_actor_project, "PsychroResult", "test-user", "test-pc"
+    )
+    r1 = await strict_client.post(
         f"/api/v1/locks/PsychroResult/{rid}/acquire",
         headers=_auth(sample_user_token),
     )
     assert r1.status_code == 200
 
-    r2 = await client.post(
+    r2 = await strict_client.post(
         f"/api/v1/locks/PsychroResult/{rid}/acquire",
         headers=_auth(sample_pc_token),
     )
@@ -123,11 +154,11 @@ async def test_acquire_by_another_user_returns_409_with_holder_info(
 
 
 async def test_holder_info_carries_the_username(
-    client, sample_user_token, lock_service, db_session
+    grant_actor_project, strict_client, sample_user_token, lock_service, db_session
 ):
     """持锁人信息带**显示名** ⇒ 前端不必再查一次用户（锁判定不查库）。"""
-    rid = await seed_lock_record(db_session, "CostEstResult")
-    r = await client.post(
+    rid = await _seed_and_grant(db_session, grant_actor_project)
+    r = await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/acquire",
         headers=_auth(sample_user_token),
     )
@@ -135,18 +166,18 @@ async def test_holder_info_carries_the_username(
     assert r.json()["holder"]["username"] == "test-user"
 
 
-async def test_acquire_requires_authentication(client, lock_service, db_session):
+async def test_acquire_requires_authentication(strict_client, lock_service, db_session):
     rid = await seed_lock_record(db_session, "CostEstResult")
-    r = await client.post(f"/api/v1/locks/CostEstResult/{rid}/acquire")
+    r = await strict_client.post(f"/api/v1/locks/CostEstResult/{rid}/acquire")
     assert r.status_code in (401, 403), f"got {r.status_code}"
 
 
 async def test_acquire_writes_an_audit_row(
-    client, sample_user_token, lock_service, db_session
+    grant_actor_project, strict_client, sample_user_token, lock_service, db_session
 ):
     """ADR-0048 §①：锁的 acquire 写 audit_logs（DB 保留审计留痕）。"""
-    rid = await seed_lock_record(db_session, "CostEstResult")
-    await client.post(
+    rid = await _seed_and_grant(db_session, grant_actor_project)
+    await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/acquire",
         headers=_auth(sample_user_token),
     )
@@ -166,14 +197,14 @@ async def test_acquire_writes_an_audit_row(
 
 
 async def test_renew_by_the_holder_succeeds(
-    client, sample_user_token, lock_service, db_session
+    grant_actor_project, strict_client, sample_user_token, lock_service, db_session
 ):
-    rid = await seed_lock_record(db_session, "CostEstResult")
-    await client.post(
+    rid = await _seed_and_grant(db_session, grant_actor_project)
+    await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/acquire",
         headers=_auth(sample_user_token),
     )
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/renew",
         headers=_auth(sample_user_token),
     )
@@ -182,15 +213,18 @@ async def test_renew_by_the_holder_succeeds(
 
 
 async def test_renew_by_another_user_returns_409(
-    client, sample_user_token, sample_pc_token, lock_service, db_session
+    grant_actor_project, strict_client, sample_user_token, sample_pc_token,
+    lock_service, db_session
 ):
     """他人的心跳不得延长我的锁 ⇒ 409。"""
-    rid = await seed_lock_record(db_session, "CostEstResult")
-    await client.post(
+    rid = await _seed_and_grant(
+        db_session, grant_actor_project, "CostEstResult", "test-user", "test-pc"
+    )
+    await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/acquire",
         headers=_auth(sample_user_token),
     )
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/renew",
         headers=_auth(sample_pc_token),
     )
@@ -198,35 +232,40 @@ async def test_renew_by_another_user_returns_409(
 
 
 async def test_release_by_another_user_returns_409(
-    client, sample_user_token, sample_pc_token, lock_service, db_session
+    grant_actor_project, strict_client, sample_user_token, sample_pc_token,
+    lock_service, db_session
 ):
     """非持有者 release ⇒ 409（且**不得**动别人的锁）。"""
-    rid = await seed_lock_record(db_session, "CostEstResult")
-    await client.post(
+    rid = await _seed_and_grant(
+        db_session, grant_actor_project, "CostEstResult", "test-user", "test-pc"
+    )
+    await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/acquire",
         headers=_auth(sample_user_token),
     )
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/release",
         headers=_auth(sample_pc_token),
     )
     assert r.status_code == 409, f"got {r.status_code}: {r.text}"
 
     # 我的锁还在
-    r2 = await client.post(
+    r2 = await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/renew",
         headers=_auth(sample_user_token),
     )
     assert r2.status_code == 200 and r2.json()["success"] is True
 
 
-async def test_release_by_the_holder_succeeds(client, sample_user_token, lock_service, db_session):
-    rid = await seed_lock_record(db_session, "CostEstResult")
-    await client.post(
+async def test_release_by_the_holder_succeeds(
+    grant_actor_project, strict_client, sample_user_token, lock_service, db_session
+):
+    rid = await _seed_and_grant(db_session, grant_actor_project)
+    await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/acquire",
         headers=_auth(sample_user_token),
     )
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/release",
         headers=_auth(sample_user_token),
     )
@@ -240,11 +279,11 @@ async def test_release_by_the_holder_succeeds(client, sample_user_token, lock_se
 
 
 async def test_redis_down_degrades_with_a_banner_not_503(
-    client, sample_user_token, dead_lock_service, db_session
+    grant_actor_project, strict_client, sample_user_token, dead_lock_service, db_session
 ):
     """Redis 不可用 ⇒ **降级放行**（200 + degraded + 横幅），**不是 503**。"""
-    rid = await seed_lock_record(db_session, "CostEstResult")
-    r = await client.post(
+    rid = await _seed_and_grant(db_session, grant_actor_project)
+    r = await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/acquire",
         headers=_auth(sample_user_token),
     )
@@ -258,7 +297,7 @@ async def test_redis_down_degrades_with_a_banner_not_503(
 
 
 async def test_degraded_acquire_still_works_when_the_audit_fails(
-    client, sample_user_token, dead_lock_service, monkeypatch, db_session
+    grant_actor_project, strict_client, sample_user_token, dead_lock_service, monkeypatch, db_session
 ):
     """审计写失败**不得**让锁请求失败（锁已经拿到了）。"""
     from app.services.audit_service import AuditService
@@ -267,8 +306,8 @@ async def test_degraded_acquire_still_works_when_the_audit_fails(
         raise RuntimeError("DB 挂了")
 
     monkeypatch.setattr(AuditService, "write", _boom)
-    rid = await seed_lock_record(db_session, "CostEstResult")
-    r = await client.post(
+    rid = await _seed_and_grant(db_session, grant_actor_project)
+    r = await strict_client.post(
         f"/api/v1/locks/CostEstResult/{rid}/acquire",
         headers=_auth(sample_user_token),
     )
@@ -276,6 +315,6 @@ async def test_degraded_acquire_still_works_when_the_audit_fails(
     assert r.json()["success"] is True
 
 
-async def test_lock_service_singleton_is_shared(client):
+async def test_lock_service_singleton_is_shared(strict_client):
     """进程级单例（Redis 连接是进程级资源）。"""
     assert get_edit_lock() is get_edit_lock()

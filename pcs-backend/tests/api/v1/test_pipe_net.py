@@ -18,12 +18,6 @@
 - 拓扑不合法用例：缺 SINK 节点 → validate_topology 422
 - 不收敛用例：极小 max_iterations + 极紧 tolerance
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -178,16 +172,20 @@ def _two_loop_body(
 
 @pytest.mark.asyncio
 async def test_api_solve_pipe_net_happy_path(
-    client, db_session, sample_designer_token
-):
+    strict_client, db_session, sample_designer_token
+, grant_actor_project):
     """POST /api/v1/pipe-net/solve：4 节点 5 边等 R 网络 → 201 + outlet 流。"""
     project_id = uuid.uuid4()
+    # ⚠️ **TODO-141 · 迁到 `strict_client` 后必须显式授权** ——
+    #   `client` 会自动补 `UserProject` 行 ⇒ ⇒ ⇒ 迁过来后不补 = 守卫真跑
+    #   ⇒ ⇒ ⇒ **所有带项目维度的请求 404**（`PROJECT_NOT_FOUND`）。
+    await grant_actor_project("test-designer", project_id)
     workspace_id = uuid.uuid4()
     source_stream_id = uuid.uuid4()
     await _make_full_pws(db_session, project_id, workspace_id, source_stream_id)
 
     body = _two_loop_body(project_id, workspace_id, source_stream_id)
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-net/solve",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -216,10 +214,14 @@ async def test_api_solve_pipe_net_happy_path(
 
 @pytest.mark.asyncio
 async def test_api_solve_pipe_net_draft_source_403(
-    client, db_session, sample_designer_token
-):
+    strict_client, db_session, sample_designer_token
+, grant_actor_project):
     """源流 sign_status=DRAFT → 403 STREAM_NOT_CHECKED。"""
     project_id = uuid.uuid4()
+    # ⚠️ **TODO-141 · 迁到 `strict_client` 后必须显式授权** ——
+    #   `client` 会自动补 `UserProject` 行 ⇒ ⇒ ⇒ 迁过来后不补 = 守卫真跑
+    #   ⇒ ⇒ ⇒ **所有带项目维度的请求 404**（`PROJECT_NOT_FOUND`）。
+    await grant_actor_project("test-designer", project_id)
     workspace_id = uuid.uuid4()
     source_stream_id = uuid.uuid4()
     await _make_full_pws(
@@ -228,7 +230,7 @@ async def test_api_solve_pipe_net_draft_source_403(
     )
 
     body = _two_loop_body(project_id, workspace_id, source_stream_id)
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-net/solve",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -243,10 +245,17 @@ async def test_api_solve_pipe_net_draft_source_403(
 
 
 @pytest.mark.asyncio
-async def test_api_solve_pipe_net_not_found_404(client, sample_designer_token):
+async def test_api_solve_pipe_net_not_found_404(
+    strict_client, sample_designer_token, grant_actor_project
+):
     """源流不存在 → 404 SIM_STREAM_NOT_FOUND。"""
-    body = _two_loop_body(uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
-    r = await client.post(
+    project_id = uuid.uuid4()
+    # ⚠️ **TODO-141 · 迁到 `strict_client` 后必须显式授权** ——
+    #   `client` 会自动补 `UserProject` 行 ⇒ ⇒ ⇒ 迁过来后不补 = 守卫真跑
+    #   ⇒ ⇒ ⇒ **所有带项目维度的请求 404**（`PROJECT_NOT_FOUND`）。
+    await grant_actor_project("test-designer", project_id)
+    body = _two_loop_body(project_id, uuid.uuid4(), uuid.uuid4())
+    r = await strict_client.post(
         "/api/v1/pipe-net/solve",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -262,10 +271,18 @@ async def test_api_solve_pipe_net_not_found_404(client, sample_designer_token):
 
 @pytest.mark.asyncio
 async def test_api_solve_pipe_net_unreliable_422(
-    client, db_session, sample_designer_token, monkeypatch
+    strict_client,
+    db_session,
+    sample_designer_token,
+    monkeypatch,
+    grant_actor_project,
 ):
     """不可靠流守卫（UnreliableStreamGuard.check）→ 422。"""
     project_id = uuid.uuid4()
+    # ⚠️ **TODO-141 · 迁到 `strict_client` 后必须显式授权** ——
+    #   `client` 会自动补 `UserProject` 行 ⇒ ⇒ ⇒ 迁过来后不补 = 守卫真跑
+    #   ⇒ ⇒ ⇒ **所有带项目维度的请求 404**（`PROJECT_NOT_FOUND`）。
+    await grant_actor_project("test-designer", project_id)
     workspace_id = uuid.uuid4()
     source_stream_id = uuid.uuid4()
     await _make_full_pws(db_session, project_id, workspace_id, source_stream_id)
@@ -286,7 +303,7 @@ async def test_api_solve_pipe_net_unreliable_422(
     )
 
     body = _two_loop_body(project_id, workspace_id, source_stream_id)
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-net/solve",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -302,10 +319,14 @@ async def test_api_solve_pipe_net_unreliable_422(
 
 @pytest.mark.asyncio
 async def test_api_solve_pipe_net_topology_invalid_422(
-    client, db_session, sample_designer_token
-):
+    strict_client, db_session, sample_designer_token
+, grant_actor_project):
     """拓扑不合法（缺 SINK 节点）→ 422 TOPOLOGY_INPUT_ERROR。"""
     project_id = uuid.uuid4()
+    # ⚠️ **TODO-141 · 迁到 `strict_client` 后必须显式授权** ——
+    #   `client` 会自动补 `UserProject` 行 ⇒ ⇒ ⇒ 迁过来后不补 = 守卫真跑
+    #   ⇒ ⇒ ⇒ **所有带项目维度的请求 404**（`PROJECT_NOT_FOUND`）。
+    await grant_actor_project("test-designer", project_id)
     workspace_id = uuid.uuid4()
     source_stream_id = uuid.uuid4()
     await _make_full_pws(db_session, project_id, workspace_id, source_stream_id)
@@ -314,7 +335,7 @@ async def test_api_solve_pipe_net_topology_invalid_422(
     # 删 SINK 节点 N4 → validate_topology 422（缺 SOURCE/SINK）
     body["nodes"] = [n for n in body["nodes"] if n["node_type"] != "SINK"]
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-net/solve",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -330,10 +351,14 @@ async def test_api_solve_pipe_net_topology_invalid_422(
 
 @pytest.mark.asyncio
 async def test_api_solve_pipe_net_not_converged_422(
-    client, db_session, sample_designer_token
-):
+    strict_client, db_session, sample_designer_token
+, grant_actor_project):
     """不收敛（max_iterations=1 + tolerance=1e-12）→ 422 NETWORK_CONVERGENCE_ERROR。"""
     project_id = uuid.uuid4()
+    # ⚠️ **TODO-141 · 迁到 `strict_client` 后必须显式授权** ——
+    #   `client` 会自动补 `UserProject` 行 ⇒ ⇒ ⇒ 迁过来后不补 = 守卫真跑
+    #   ⇒ ⇒ ⇒ **所有带项目维度的请求 404**（`PROJECT_NOT_FOUND`）。
+    await grant_actor_project("test-designer", project_id)
     workspace_id = uuid.uuid4()
     source_stream_id = uuid.uuid4()
     await _make_full_pws(db_session, project_id, workspace_id, source_stream_id)
@@ -346,7 +371,7 @@ async def test_api_solve_pipe_net_not_converged_422(
             "initial_flow_strategy": "EVEN_DEMAND_PROPORTIONAL",
         },
     )
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-net/solve",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},
@@ -362,10 +387,14 @@ async def test_api_solve_pipe_net_not_converged_422(
 
 @pytest.mark.asyncio
 async def test_api_solve_pipe_net_empty_nodes_422(
-    client, db_session, sample_designer_token
-):
+    strict_client, db_session, sample_designer_token
+, grant_actor_project):
     """空 nodes → 422 TOPOLOGY_INPUT_ERROR（validate_topology 缺 SOURCE/SINK）。"""
     project_id = uuid.uuid4()
+    # ⚠️ **TODO-141 · 迁到 `strict_client` 后必须显式授权** ——
+    #   `client` 会自动补 `UserProject` 行 ⇒ ⇒ ⇒ 迁过来后不补 = 守卫真跑
+    #   ⇒ ⇒ ⇒ **所有带项目维度的请求 404**（`PROJECT_NOT_FOUND`）。
+    await grant_actor_project("test-designer", project_id)
     workspace_id = uuid.uuid4()
     source_stream_id = uuid.uuid4()
     await _make_full_pws(db_session, project_id, workspace_id, source_stream_id)
@@ -374,7 +403,7 @@ async def test_api_solve_pipe_net_empty_nodes_422(
     body["nodes"] = []
     body["edges"] = []
 
-    r = await client.post(
+    r = await strict_client.post(
         "/api/v1/pipe-net/solve",
         json=body,
         headers={"Authorization": f"Bearer {sample_designer_token}"},

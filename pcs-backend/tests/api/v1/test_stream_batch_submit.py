@@ -11,12 +11,6 @@
 4. **审计 N+1**：真正转移的每条 1 条 `RECORD_TRANSITION` + 批次 1 条
    `STREAM_BATCH_SUBMITTED`（幂等命中**不**写 `RECORD_TRANSITION`）。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -95,7 +89,7 @@ async def _make_draft(db: AsyncSession, proj, name: str) -> Stream:
 
 
 async def test_batch_submit_with_not_found_item_answers_404_with_both_lists(
-    client, db_session, make_project, designer_headers
+    grant_actor_project, strict_client, db_session, make_project, designer_headers
 ):
     """⚠️ 一条成功 + 一条**不存在** ⇒ 整体 **404**（人裁 2026-12-14 §5）。
 
@@ -104,11 +98,20 @@ async def test_batch_submit_with_not_found_item_answers_404_with_both_lists(
     **不再**泄露「这一批里有一项不可见」。
     ⚠️ **响应体不变**（两张清单各自完整）⇒ 部分成功的成果**不丢**。
     """
+
+
+
+
+
+
+
     proj = make_project
     good = await _make_draft(db_session, proj, "GOOD")
     missing = uuid.uuid4()
 
-    resp = await client.post(
+    await grant_actor_project("test-designer", proj.project_id)
+
+    resp = await strict_client.post(
         BATCH_URL,
         json={"stream_ids": [str(good.stream_id), str(missing)]},
         headers=designer_headers,
@@ -129,13 +132,13 @@ async def test_batch_submit_with_not_found_item_answers_404_with_both_lists(
 
 
 async def test_batch_submit_requires_allowed_role(
-    client, db_session, make_project, viewer_headers
+    strict_client, db_session, make_project, viewer_headers
 ):
     """越权 ⇒ **整批 403**（与单条端点同口径）。"""
     proj = make_project
     stream = await _make_draft(db_session, proj, "S-1")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         BATCH_URL,
         json={"stream_ids": [str(stream.stream_id)]},
         headers=viewer_headers,
@@ -146,16 +149,16 @@ async def test_batch_submit_requires_allowed_role(
     assert stream.sign_status.value == "DRAFT", "被拒的批次却改了状态"
 
 
-async def test_batch_submit_rejects_empty_list(client, designer_headers):
+async def test_batch_submit_rejects_empty_list(strict_client, designer_headers):
     """空列表 ⇒ 422（请求体校验）。"""
-    resp = await client.post(
+    resp = await strict_client.post(
         BATCH_URL, json={"stream_ids": []}, headers=designer_headers
     )
     assert resp.status_code == 422, resp.text
 
 
 async def test_batch_submit_rejects_more_ids_than_the_hard_cap(
-    client, designer_headers
+    strict_client, designer_headers
 ):
     """⚠️ **硬上限**：`stream_ids` 超过 `MAX_STREAM_IDS_PER_BATCH` ⇒ 422。
 
@@ -174,7 +177,7 @@ async def test_batch_submit_rejects_more_ids_than_the_hard_cap(
 
     too_many = [str(uuid.uuid4()) for _ in range(MAX_STREAM_IDS_PER_BATCH + 1)]
 
-    resp = await client.post(
+    resp = await strict_client.post(
         BATCH_URL, json={"stream_ids": too_many}, headers=designer_headers
     )
 
@@ -184,7 +187,7 @@ async def test_batch_submit_rejects_more_ids_than_the_hard_cap(
 
 
 async def test_batch_submit_enforces_configured_limit(
-    client, db_session, make_project, designer_headers
+    strict_client, db_session, make_project, designer_headers
 ):
     """D4：把上限改成 1 ⇒ 提交 2 条 ⇒ 422 `SIM_STREAM_BATCH_LIMIT_EXCEEDED`。"""
     from app.services.system_setting_service import seed_defaults, update_batch
@@ -200,7 +203,7 @@ async def test_batch_submit_enforces_configured_limit(
     )
     await db_session.commit()
 
-    resp = await client.post(
+    resp = await strict_client.post(
         BATCH_URL,
         json={"stream_ids": [str(s1.stream_id), str(s2.stream_id)]},
         headers=designer_headers,
@@ -215,14 +218,22 @@ async def test_batch_submit_enforces_configured_limit(
 
 
 async def test_batch_submit_writes_n_plus_one_audits(
-    client, db_session, make_project, designer_headers
+    grant_actor_project, strict_client, db_session, make_project, designer_headers
 ):
     """D3：审计 **N+1** 条（N 条 `RECORD_TRANSITION` + 1 条批次）。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", make_project.project_id)
     proj = make_project
     s1 = await _make_draft(db_session, proj, "S-1")
     s2 = await _make_draft(db_session, proj, "S-2")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         BATCH_URL,
         json={"stream_ids": [str(s1.stream_id), str(s2.stream_id)]},
         headers=designer_headers,
@@ -268,7 +279,7 @@ async def test_batch_submit_writes_n_plus_one_audits(
 
 
 async def test_batch_audit_resource_id_equals_response_batch_id(
-    client, db_session, make_project, designer_headers
+    grant_actor_project, strict_client, db_session, make_project, designer_headers
 ):
     """⚠️ **追溯链的完整性**：审计的 `resource_id` 必须**等于**响应的 `batch_id`。
 
@@ -277,10 +288,18 @@ async def test_batch_audit_resource_id_equals_response_batch_id(
     ⇒ 两者若不等（一个用 `uuid4()` 一个用别的），**用户拿着响应里的 batch_id
     也查不到** ⇒ 「怎么查」写在 docstring 里也是空话。
     """
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", make_project.project_id)
     proj = make_project
     s1 = await _make_draft(db_session, proj, "S-1")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         BATCH_URL,
         json={"stream_ids": [str(s1.stream_id)]},
         headers=designer_headers,
@@ -306,15 +325,23 @@ async def test_batch_audit_resource_id_equals_response_batch_id(
 
 
 async def test_idempotent_hit_writes_no_second_transition_audit(
-    client, db_session, make_project, designer_headers
+    grant_actor_project, strict_client, db_session, make_project, designer_headers
 ):
     """⚠️ Review Focus #2：已 `IN_APPROVAL` ⇒ 记成功但**不写** `RECORD_TRANSITION`。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", make_project.project_id)
     proj = make_project
     s1 = await _make_draft(db_session, proj, "S-1")
     s1.sign_status = StreamSignStatus.IN_APPROVAL
     await db_session.commit()
 
-    resp = await client.post(
+    resp = await strict_client.post(
         BATCH_URL,
         json={"stream_ids": [str(s1.stream_id)]},
         headers=designer_headers,
@@ -337,13 +364,21 @@ async def test_idempotent_hit_writes_no_second_transition_audit(
 
 
 async def test_dry_run_writes_no_audit_at_all(
-    client, db_session, make_project, designer_headers
+    grant_actor_project, strict_client, db_session, make_project, designer_headers
 ):
     """⚠️ Review Focus #3：预演 ⇒ **审计表零新增**（连批次那条也没有）。"""
+
+
+
+
+
+
+
+    await grant_actor_project("test-designer", make_project.project_id)
     proj = make_project
     s1 = await _make_draft(db_session, proj, "S-1")
 
-    resp = await client.post(
+    resp = await strict_client.post(
         BATCH_URL,
         json={"stream_ids": [str(s1.stream_id)], "dry_run": True},
         headers=designer_headers,

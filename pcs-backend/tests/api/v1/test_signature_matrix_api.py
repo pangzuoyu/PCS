@@ -13,12 +13,6 @@
   （唯一约束兜底） |
 | RF-5 | 响应含裸字段 ⇒ 前端只能拿 `object`（P9A-DLV-010） | 零裸字段（字段集合被钉死） |
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 from __future__ import annotations
 
 import uuid
@@ -78,9 +72,9 @@ def _payload(**over):
 # ---------------------------------------------------------------------------
 
 
-async def test_admin_can_create_matrix(client, db):
+async def test_admin_can_create_matrix(strict_client, db):
     """SYSTEM_ADMIN ⇒ 建矩阵成功。"""
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="SYSTEM_ADMIN"),
@@ -93,9 +87,9 @@ async def test_admin_can_create_matrix(client, db):
     assert len(rows) == 1
 
 
-async def test_designer_cannot_create_matrix(client):
+async def test_designer_cannot_create_matrix(strict_client):
     """⚠️ RF-1：模板是**全局表** ⇒ 普通用户改它 ⇒ 别的项目跟着变 ⇒ 403。"""
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="DESIGNER"),
@@ -103,7 +97,7 @@ async def test_designer_cannot_create_matrix(client):
     assert resp.status_code == 403, resp.text
 
 
-async def test_create_with_bad_steps_rejected_and_not_stored(client, db):
+async def test_create_with_bad_steps_rejected_and_not_stored(strict_client, db):
     """⚠️ RF-2：坏步骤 ⇒ 422，且**一行都不入库**（不部分入库）。
 
     `step_order` 是**请求形状** ⇒ Pydantic 先挡（422 `VALIDATION_ERROR`）；
@@ -111,7 +105,7 @@ async def test_create_with_bad_steps_rejected_and_not_stored(client, db):
     `validate_steps` 挡（422 `SIGNATURE_MATRIX_INVALID`，见
     `tests/services/test_signature_matrix_service.py`）。
     """
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(steps=[{"step_order": 1, "sign_role": "CHECKER"},
                             {"step_order": "x", "sign_role": "REVIEWER"}]),
@@ -122,7 +116,7 @@ async def test_create_with_bad_steps_rejected_and_not_stored(client, db):
     assert rows == [], "校验没过 ⇒ 一行都不许落库"
 
 
-async def test_create_matrix_with_a_duplicate_name_is_rejected(client, db):
+async def test_create_matrix_with_a_duplicate_name_is_rejected(strict_client, db):
     """⚠️ TODO-074：**同名**矩阵（同一状态）不许存在两份。
 
     失败模式：`_get_or_create_builtin_matrix` 按 `(matrix_name, status='ACTIVE')`
@@ -131,14 +125,14 @@ async def test_create_matrix_with_a_duplicate_name_is_rejected(client, db):
 
     ⇒ 应用层先查（同名的**同状态**行 ⇒ 409）+ DB 唯一约束兜底并发。
     """
-    first = await client.post(
+    first = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="SYSTEM_ADMIN"),
     )
     assert first.status_code == 200, first.text
 
-    second = await client.post(
+    second = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="SYSTEM_ADMIN"),
@@ -148,22 +142,22 @@ async def test_create_matrix_with_a_duplicate_name_is_rejected(client, db):
     assert len(rows) == 1, "同名矩阵不许存在两份"
 
 
-async def test_update_matrix_renaming_to_an_existing_name_is_rejected(client, db):
+async def test_update_matrix_renaming_to_an_existing_name_is_rejected(strict_client, db):
     """⚠️ TODO-074：改名成**别人已用**的名字 ⇒ 409（不是 500）。"""
-    first = await client.post(
+    first = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(matrix_name="矩阵甲"),
         headers=_token(role="SYSTEM_ADMIN"),
     )
     assert first.status_code == 200, first.text
-    second = await client.post(
+    second = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(matrix_name="矩阵乙"),
         headers=_token(role="SYSTEM_ADMIN"),
     )
     assert second.status_code == 200, second.text
 
-    resp = await client.put(
+    resp = await strict_client.put(
         f"/api/v1/signature-matrices/{second.json()['matrix_id']}",
         json={"matrix_name": "矩阵甲"},
         headers=_token(role="SYSTEM_ADMIN"),
@@ -179,20 +173,20 @@ async def test_update_matrix_renaming_to_an_existing_name_is_rejected(client, db
     assert row.matrix_name == "矩阵乙", "被拒的改名不许生效"
 
 
-async def test_same_name_with_a_different_status_is_allowed(client, db):
+async def test_same_name_with_a_different_status_is_allowed(strict_client, db):
     """⚠️ 约束是 **(matrix_name, status)** ⇒ 不同**状态**同名**允许**。
 
     为什么不是「名字全局唯一」：内置矩阵是按 `(name, status='ACTIVE')` 找的 ⇒
     一份**已作废**的同名模板不该**永久堵住**重建（否则作废后再也建不出同名
     的 ACTIVE 模板 ⇒ 运维只能改名字 ⇒ 编号/绑定里的旧名字全是死链）。
     """
-    active = await client.post(
+    active = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(matrix_name="同名矩阵", status="ACTIVE"),
         headers=_token(role="SYSTEM_ADMIN"),
     )
     assert active.status_code == 200, active.text
-    obsolete = await client.post(
+    obsolete = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(matrix_name="同名矩阵", status="OBSOLETE"),
         headers=_token(role="SYSTEM_ADMIN"),
@@ -202,9 +196,9 @@ async def test_same_name_with_a_different_status_is_allowed(client, db):
     assert len(rows) == 2
 
 
-async def test_duplicate_step_order_rejected(client):
+async def test_duplicate_step_order_rejected(strict_client):
     """两个同序号的步骤 ⇒「谁该签这一步」两个答案 ⇒ 422。"""
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(steps=[{"step_order": 1, "sign_role": "CHECKER"},
                             {"step_order": 1, "sign_role": "REVIEWER"}]),
@@ -213,28 +207,28 @@ async def test_duplicate_step_order_rejected(client):
     assert resp.status_code == 422, resp.text
 
 
-async def test_list_and_get_matrix(client, db):
+async def test_list_and_get_matrix(strict_client, db):
     """读面：列表 + 详情（不存在 ⇒ 404）。"""
-    created = await client.post(
+    created = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="SYSTEM_ADMIN"),
     )
     matrix_id = created.json()["matrix_id"]
 
-    listing = await client.get(
+    listing = await strict_client.get(
         "/api/v1/signature-matrices", headers=_token(role="DESIGNER")
     )
     assert listing.status_code == 200
     assert listing.json()["total"] == 1
 
-    detail = await client.get(
+    detail = await strict_client.get(
         f"/api/v1/signature-matrices/{matrix_id}", headers=_token(role="DESIGNER")
     )
     assert detail.status_code == 200
     assert detail.json()["matrix_id"] == matrix_id
 
-    missing = await client.get(
+    missing = await strict_client.get(
         f"/api/v1/signature-matrices/{uuid.uuid4()}",
         headers=_token(role="DESIGNER"),
     )
@@ -246,7 +240,7 @@ async def test_list_and_get_matrix(client, db):
 # ---------------------------------------------------------------------------
 
 
-async def test_bind_requires_designer_side_role(client, db, project_id):
+async def test_bind_requires_designer_side_role(strict_client, db, project_id):
     """⚠️ RF-3（角色那一半）：REVIEWER 不能给项目绑矩阵 ⇒ 403。
 
     ⚠️ **项目授权那一半在本 fixture 下测不了**：`client` fixture 把
@@ -254,14 +248,14 @@ async def test_bind_requires_designer_side_role(client, db, project_id):
     （见 `tests/conftest.py` 的 client fixture 注释：「mock ⇒ True。
     测试不验证 ACL 行为」）⇒ 无权访问 ⇒ 404 由 `_guard` 自己的测试覆盖。
     """
-    created = await client.post(
+    created = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="SYSTEM_ADMIN"),
     )
     matrix_id = created.json()["matrix_id"]
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/projects/{project_id}/signature-matrices",
         json={"module": "RECORD", "matrix_id": matrix_id},
         headers=_token(role="REVIEWER"),
@@ -269,22 +263,22 @@ async def test_bind_requires_designer_side_role(client, db, project_id):
     assert resp.status_code == 403, resp.text
 
 
-async def test_bind_and_rebind_keep_one_row(client, db, project_id):
+async def test_bind_and_rebind_keep_one_row(strict_client, db, project_id):
     """⚠️ RF-4：换绑 = **改同一行**（不是再建一行）。"""
     me = _actor_id()
     await _grant(db, me, project_id, role="PROJECT_LEAD")
-    m1 = await client.post(
+    m1 = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="SYSTEM_ADMIN"),
     )
-    m2 = await client.post(
+    m2 = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(matrix_name="另一个矩阵"),
         headers=_token(role="SYSTEM_ADMIN"),
     )
 
-    first = await client.post(
+    first = await strict_client.post(
         f"/api/v1/projects/{project_id}/signature-matrices",
         json={"module": "RECORD", "matrix_id": m1.json()["matrix_id"]},
         headers=_token(role="DESIGNER"),
@@ -292,7 +286,7 @@ async def test_bind_and_rebind_keep_one_row(client, db, project_id):
     assert first.status_code == 200, first.text
     assert first.json()["matrix_name"] == "项目专用矩阵"
 
-    second = await client.post(
+    second = await strict_client.post(
         f"/api/v1/projects/{project_id}/signature-matrices",
         json={"module": "RECORD", "matrix_id": m2.json()["matrix_id"]},
         headers=_token(role="DESIGNER"),
@@ -311,29 +305,29 @@ async def test_bind_and_rebind_keep_one_row(client, db, project_id):
     assert str(rows[0].matrix_id) == m2.json()["matrix_id"]
 
 
-async def test_unbind(client, db, project_id):
+async def test_unbind(strict_client, db, project_id):
     """解绑；本来就没绑 ⇒ `unbound=false`（**不是** 404）。"""
     me = _actor_id()
     await _grant(db, me, project_id, role="PROJECT_LEAD")
-    created = await client.post(
+    created = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="SYSTEM_ADMIN"),
     )
-    await client.post(
+    await strict_client.post(
         f"/api/v1/projects/{project_id}/signature-matrices",
         json={"module": "RECORD", "matrix_id": created.json()["matrix_id"]},
         headers=_token(role="DESIGNER"),
     )
 
-    resp = await client.delete(
+    resp = await strict_client.delete(
         f"/api/v1/projects/{project_id}/signature-matrices/RECORD",
         headers=_token(role="DESIGNER"),
     )
     assert resp.status_code == 200, resp.text
     assert resp.json()["unbound"] is True
 
-    again = await client.delete(
+    again = await strict_client.delete(
         f"/api/v1/projects/{project_id}/signature-matrices/RECORD",
         headers=_token(role="DESIGNER"),
     )
@@ -346,9 +340,9 @@ async def test_unbind(client, db, project_id):
 # ---------------------------------------------------------------------------
 
 
-async def test_response_has_no_bare_fields(client):
+async def test_response_has_no_bare_fields(strict_client):
     """⚠️ RF-5：P9A-DLV-010 零裸字段 —— 字段集合被钉死。"""
-    resp = await client.post(
+    resp = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="SYSTEM_ADMIN"),
@@ -378,7 +372,7 @@ async def test_response_has_no_bare_fields(client):
 # ---------------------------------------------------------------------------
 
 
-async def test_update_matrix_returns_200_after_changing_a_field(client, db):
+async def test_update_matrix_returns_200_after_changing_a_field(strict_client, db):
     """⚠️ 真正改动字段后 PUT 必须 **200**。
 
     ⚠️ 这条曾经**必 500**：`updated_at` 是 `onupdate=func.now()`（**服务端**表达式）
@@ -386,14 +380,14 @@ async def test_update_matrix_returns_200_after_changing_a_field(client, db):
     触发懒加载 ⇒ `MissingGreenlet` ⇒ 全局兜底 ⇒ 500 INTERNAL_ERROR。
     ⇒ 「没改字段的 PUT」反而是绿的（不发 UPDATE）—— **改了必挂、没改假绿**。
     """
-    created = await client.post(
+    created = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="SYSTEM_ADMIN"),
     )
     matrix_id = created.json()["matrix_id"]
 
-    resp = await client.put(
+    resp = await strict_client.put(
         f"/api/v1/signature-matrices/{matrix_id}",
         json={"matrix_name": "改名后的矩阵"},
         headers=_token(role="SYSTEM_ADMIN"),
@@ -403,14 +397,14 @@ async def test_update_matrix_returns_200_after_changing_a_field(client, db):
     assert resp.json()["matrix_name"] == "改名后的矩阵"
 
 
-async def test_update_matrix_forbidden_for_non_admin(client):
+async def test_update_matrix_forbidden_for_non_admin(strict_client):
     """改模板 = SYSTEM_ADMIN（模板是全局表）。"""
-    created = await client.post(
+    created = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="SYSTEM_ADMIN"),
     )
-    resp = await client.put(
+    resp = await strict_client.put(
         f"/api/v1/signature-matrices/{created.json()['matrix_id']}",
         json={"matrix_name": "改名后的矩阵"},
         headers=_token(role="DESIGNER"),
@@ -421,7 +415,7 @@ async def test_update_matrix_forbidden_for_non_admin(client):
 @pytest.mark.parametrize(
     "project_role", ["VIEWER", "CHECKER", "REVIEWER", "DESIGNER", "APPROVER"]
 )
-async def test_bind_refuses_non_lead_project_roles(client, db, project_id, project_role):
+async def test_bind_refuses_non_lead_project_roles(strict_client, db, project_id, project_role):
     """⚠️ RF-3（授权那一半）：项目内**不是项目负责人**的角色不能绑矩阵 ⇒ 403。
 
     用户 2026-10-26 裁决：「**只有项目负责人能绑**」⇒
@@ -432,14 +426,14 @@ async def test_bind_refuses_non_lead_project_roles(client, db, project_id, proje
     """
     me = _actor_id()
     await _grant(db, me, project_id, role=project_role)
-    created = await client.post(
+    created = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="SYSTEM_ADMIN"),
     )
     matrix_id = created.json()["matrix_id"]
 
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/projects/{project_id}/signature-matrices",
         json={"module": "RECORD", "matrix_id": matrix_id},
         headers=_token(role="DESIGNER"),
@@ -448,11 +442,11 @@ async def test_bind_refuses_non_lead_project_roles(client, db, project_id, proje
     assert resp.json()["code"] == "PROJECT_ROLE_FORBIDDEN"
 
 
-async def test_unbind_refuses_a_non_lead_project_member(client, db, project_id):
+async def test_unbind_refuses_a_non_lead_project_member(strict_client, db, project_id):
     """解绑同样是「项目负责人」的动作 ⇒ 非负责人不许。"""
     me = _actor_id()
     await _grant(db, me, project_id, role="DESIGNER")
-    resp = await client.delete(
+    resp = await strict_client.delete(
         f"/api/v1/projects/{project_id}/signature-matrices/RECORD",
         headers=_token(role="DESIGNER"),
     )
@@ -460,16 +454,16 @@ async def test_unbind_refuses_a_non_lead_project_member(client, db, project_id):
     assert resp.json()["code"] == "PROJECT_ROLE_FORBIDDEN"
 
 
-async def test_project_lead_can_bind(client, db, project_id):
+async def test_project_lead_can_bind(strict_client, db, project_id):
     """项目负责人（`role_in_project=PROJECT_LEAD`）⇒ 能绑。"""
     me = _actor_id()
     await _grant(db, me, project_id, role="PROJECT_LEAD")
-    created = await client.post(
+    created = await strict_client.post(
         "/api/v1/signature-matrices",
         json=_payload(),
         headers=_token(role="SYSTEM_ADMIN"),
     )
-    resp = await client.post(
+    resp = await strict_client.post(
         f"/api/v1/projects/{project_id}/signature-matrices",
         json={"module": "RECORD", "matrix_id": created.json()["matrix_id"]},
         headers=_token(role="DESIGNER"),

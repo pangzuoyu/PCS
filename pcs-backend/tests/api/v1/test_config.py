@@ -15,12 +15,6 @@
    P2 Sprint 1.2 锁定 5 态骨架 `DRAFT、APPROVED 可经 OBSOLETE 直接出局`，
    DRAFT→OBSOLETE 是合法转移；PENDING→OBSOLETE 才返回 409。
 """
-# client-ok: **TODO-141 存量基线** —— 本文件用 `client` ⇒ ⇒ ⇒ 守卫「无权时」
-#   会被**自动补一条授权** ⇒ ⇒ ⇒ ⇒ **本文件测不出「端点缺项目守卫」**
-#   ⇒ ⇒ ⇒ 守卫语义另由 `strict_client` 专用用例覆盖
-#   （`tests/api/v1/test_strict_client_fixture.py` + 守卫台账
-#   `AUDITED_PROJECT_SCOPED_ENDPOINTS`）⇒ ⇒ ⇒
-#   **迁到 `strict_client` 时删掉本行**（棘轮随之收紧 · 数量只许降）。
 
 from __future__ import annotations
 
@@ -34,8 +28,8 @@ from app.models.config_domain import ConfigVersion
 # ---------------------------------------------------------------------------
 
 
-async def test_create_asset_returns_draft(client, sample_user_token):
-    r = await client.post(
+async def test_create_asset_returns_draft(strict_client, sample_user_token):
+    r = await strict_client.post(
         "/api/v1/config/assets",
         json={"category": "CATEGORY_2", "name": "摩擦系数公式"},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -44,8 +38,8 @@ async def test_create_asset_returns_draft(client, sample_user_token):
     assert r.json()["status"] == "DRAFT"
 
 
-async def test_create_asset_missing_name_returns_422(client, sample_user_token):
-    r = await client.post(
+async def test_create_asset_missing_name_returns_422(strict_client, sample_user_token):
+    r = await strict_client.post(
         "/api/v1/config/assets",
         json={"category": "CATEGORY_2"},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -59,9 +53,9 @@ async def test_create_asset_missing_name_returns_422(client, sample_user_token):
 
 
 async def test_create_version_for_draft_asset(
-    client, sample_user_token, sample_draft_asset
+    strict_client, sample_user_token, sample_draft_asset
 ):
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_draft_asset.asset_id}/versions",
         json={"content_json": {"expression": "a + b"}},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -71,9 +65,9 @@ async def test_create_version_for_draft_asset(
 
 
 async def test_create_version_on_published_asset_returns_409(
-    client, sample_user_token, sample_published_asset
+    strict_client, sample_user_token, sample_published_asset
 ):
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_published_asset.asset_id}/versions",
         json={"content_json": {}},
         headers={"Authorization": f"Bearer {sample_user_token}"},
@@ -87,8 +81,8 @@ async def test_create_version_on_published_asset_returns_409(
 # ---------------------------------------------------------------------------
 
 
-async def test_submit_draft_to_pending(client, sample_user_token, sample_draft_asset):
-    r = await client.post(
+async def test_submit_draft_to_pending(strict_client, sample_user_token, sample_draft_asset):
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_draft_asset.asset_id}/submit",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -97,9 +91,9 @@ async def test_submit_draft_to_pending(client, sample_user_token, sample_draft_a
 
 
 async def test_submit_pending_asset_returns_409(
-    client, sample_user_token, sample_pending_asset
+    strict_client, sample_user_token, sample_pending_asset
 ):
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_pending_asset.asset_id}/submit",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -112,9 +106,9 @@ async def test_submit_pending_asset_returns_409(
 
 
 async def test_approve_pending_single_signoff(
-    client, sample_pc_token, sample_pending_asset_c3
+    strict_client, sample_pc_token, sample_pending_asset_c3
 ):
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_pending_asset_c3.asset_id}/approve",
         headers={"Authorization": f"Bearer {sample_pc_token}"},
     )
@@ -123,9 +117,9 @@ async def test_approve_pending_single_signoff(
 
 
 async def test_approve_requires_process_controller(
-    client, sample_designer_token, sample_pending_asset_c3
+    strict_client, sample_designer_token, sample_pending_asset_c3
 ):
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_pending_asset_c3.asset_id}/approve",
         headers={"Authorization": f"Bearer {sample_designer_token}"},
     )
@@ -138,9 +132,9 @@ async def test_approve_requires_process_controller(
 
 
 async def test_publish_approved_with_passing_formula(
-    client, sample_pc_token, sample_approved_formula_asset
+    strict_client, sample_pc_token, sample_approved_formula_asset
 ):
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_approved_formula_asset.asset_id}/publish",
         headers={"Authorization": f"Bearer {sample_pc_token}"},
     )
@@ -149,9 +143,9 @@ async def test_publish_approved_with_passing_formula(
 
 
 async def test_publish_fails_when_unit_tests_incomplete(
-    client, sample_pc_token, sample_approved_formula_with_failing_test
+    strict_client, sample_pc_token, sample_approved_formula_with_failing_test
 ):
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_approved_formula_with_failing_test.asset_id}/publish",
         headers={"Authorization": f"Bearer {sample_pc_token}"},
     )
@@ -160,10 +154,10 @@ async def test_publish_fails_when_unit_tests_incomplete(
 
 
 async def test_publish_approved_with_preconditions(
-    client, sample_pc_token, sample_approved_formula_with_preconditions
+    strict_client, sample_pc_token, sample_approved_formula_with_preconditions
 ):
     """TODO-031：preconditions 通过 + unit_tests 通过 → PUBLISH 200。"""
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_approved_formula_with_preconditions.asset_id}/publish",
         headers={"Authorization": f"Bearer {sample_pc_token}"},
     )
@@ -172,10 +166,10 @@ async def test_publish_approved_with_preconditions(
 
 
 async def test_publish_fails_on_precondition_violation(
-    client, sample_pc_token, sample_approved_formula_failing_precondition
+    strict_client, sample_pc_token, sample_approved_formula_failing_precondition
 ):
     """TODO-031：unit_tests 通过但 precondition 违规 → 422 信封。"""
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_approved_formula_failing_precondition.asset_id}/publish",
         headers={"Authorization": f"Bearer {sample_pc_token}"},
     )
@@ -188,8 +182,8 @@ async def test_publish_fails_on_precondition_violation(
 # ---------------------------------------------------------------------------
 
 
-async def test_obsolete_published(client, sample_pc_token, sample_published_asset):
-    r = await client.post(
+async def test_obsolete_published(strict_client, sample_pc_token, sample_published_asset):
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_published_asset.asset_id}/obsolete",
         headers={"Authorization": f"Bearer {sample_pc_token}"},
     )
@@ -198,7 +192,7 @@ async def test_obsolete_published(client, sample_pc_token, sample_published_asse
 
 
 async def test_obsolete_pending_returns_409(
-    client, sample_pc_token, sample_pending_asset
+    strict_client, sample_pc_token, sample_pending_asset
 ):
     """PENDING→OBSOLETE 非法（仅 DRAFT/APPROVED/PUBLISHED 可经 OBSOLETE 转移）。
 
@@ -206,7 +200,7 @@ async def test_obsolete_pending_returns_409(
     P2 Sprint 1.2 锁定 DRAFT 可经 OBSOLETE 直接出局，本测试改用 PENDING
     样本以保持「non-allowed transition → 409」的语义覆盖。
     """
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_pending_asset.asset_id}/obsolete",
         headers={"Authorization": f"Bearer {sample_pc_token}"},
     )
@@ -219,9 +213,9 @@ async def test_obsolete_pending_returns_409(
 
 
 async def test_fork_published_creates_draft(
-    client, sample_pc_token, sample_published_asset
+    strict_client, sample_pc_token, sample_published_asset
 ):
-    r = await client.post(
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_published_asset.asset_id}/fork",
         json={"change_note": "修订摩擦因子"},
         headers={"Authorization": f"Bearer {sample_pc_token}"},
@@ -231,8 +225,8 @@ async def test_fork_published_creates_draft(
     assert r.json()["parent_version_id"] is not None
 
 
-async def test_fork_draft_returns_409(client, sample_pc_token, sample_draft_asset):
-    r = await client.post(
+async def test_fork_draft_returns_409(strict_client, sample_pc_token, sample_draft_asset):
+    r = await strict_client.post(
         f"/api/v1/config/assets/{sample_draft_asset.asset_id}/fork",
         json={},
         headers={"Authorization": f"Bearer {sample_pc_token}"},
@@ -246,7 +240,7 @@ async def test_fork_draft_returns_409(client, sample_pc_token, sample_draft_asse
 
 
 async def test_diff_two_versions_returns_delta(
-    client, sample_pc_token, sample_two_version_asset, db
+    strict_client, sample_pc_token, sample_two_version_asset, db
 ):
     asset = sample_two_version_asset
     versions = (
@@ -258,7 +252,7 @@ async def test_diff_two_versions_returns_delta(
     ).scalars().all()
     assert len(versions) >= 2
     vid1, vid2 = str(versions[0].version_id), str(versions[1].version_id)
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/config/assets/{asset.asset_id}/diff",
         params={"v1": vid1, "v2": vid2},
         headers={"Authorization": f"Bearer {sample_pc_token}"},
@@ -269,7 +263,7 @@ async def test_diff_two_versions_returns_delta(
 
 
 async def test_diff_same_version_returns_400(
-    client, sample_pc_token, sample_two_version_asset, db
+    strict_client, sample_pc_token, sample_two_version_asset, db
 ):
     asset = sample_two_version_asset
     version = (
@@ -278,7 +272,7 @@ async def test_diff_same_version_returns_400(
         )
     ).scalars().first()
     vid = str(version.version_id)
-    r = await client.get(
+    r = await strict_client.get(
         f"/api/v1/config/assets/{asset.asset_id}/diff",
         params={"v1": vid, "v2": vid},
         headers={"Authorization": f"Bearer {sample_pc_token}"},
@@ -291,9 +285,9 @@ async def test_diff_same_version_returns_400(
 # ---------------------------------------------------------------------------
 
 
-async def test_status_report_returns_200_for_designer(client, sample_user_token):
+async def test_status_report_returns_200_for_designer(strict_client, sample_user_token):
     """GET /config/assets/status-report — DESIGNER 角色可访问；空 DB 返回 []。"""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/config/assets/status-report",
         headers={"Authorization": f"Bearer {sample_user_token}"},
     )
@@ -301,19 +295,19 @@ async def test_status_report_returns_200_for_designer(client, sample_user_token)
     assert r.json() == []
 
 
-async def test_status_report_forbidden_for_non_allowed_role(client):
+async def test_status_report_forbidden_for_non_allowed_role(strict_client):
     """非 DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN 角色 → 403。"""
     token = create_access_token(subject="test-viewer", role="VIEWER")
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/config/assets/status-report",
         headers={"Authorization": f"Bearer {token}"},
     )
     assert r.status_code == 403
 
 
-async def test_status_report_empty_db_returns_empty_list(client, sample_pc_token):
+async def test_status_report_empty_db_returns_empty_list(strict_client, sample_pc_token):
     """PROCESS_CONTROLLER 角色访问；空 DB 返回 []。"""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/config/assets/status-report",
         headers={"Authorization": f"Bearer {sample_pc_token}"},
     )
@@ -327,10 +321,10 @@ async def test_status_report_empty_db_returns_empty_list(client, sample_pc_token
 
 
 async def test_status_report_export_returns_xlsx_streaming(
-    client, sample_pc_token
+    strict_client, sample_pc_token
 ):
     """status-report/export → 200 + xlsx media_type + content-disposition attachment。"""
-    r = await client.get(
+    r = await strict_client.get(
         "/api/v1/config/assets/status-report/export",
         headers={"Authorization": f"Bearer {sample_pc_token}"},
     )

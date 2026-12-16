@@ -465,7 +465,7 @@ async def test_synthetic_root_is_not_a_real_db_row(
 
 
 async def test_cross_project_stream_graph_is_404(
-    strict_client,
+    grant_actor_project, strict_client,
     make_project,
     make_stream,
     make_source_ref_lineage,
@@ -475,6 +475,7 @@ async def test_cross_project_stream_graph_is_404(
 ):
     """跨项目 ⇒ **404**（哪怕这条物流**确实有**下游血缘行）。"""
     project_a = await make_project()
+
     project_b = await make_project()
     await grant_project(designer_user_id, project_a.project_id, username="lineage-src")
     stream = await make_stream(project_b)
@@ -487,7 +488,7 @@ async def test_cross_project_stream_graph_is_404(
 
 
 async def test_missing_and_cross_project_are_identical(
-    strict_client,
+    grant_actor_project, strict_client,
     make_project,
     make_stream,
     grant_project,
@@ -496,6 +497,7 @@ async def test_missing_and_cross_project_are_identical(
 ):
     """无权 ≡ 不存在 ⇒ **逐字同形** ⇒ 枚举不出某个 UUID 是否存在。"""
     project_a = await make_project()
+
     project_b = await make_project()
     await grant_project(designer_user_id, project_a.project_id, username="lineage-src")
     stream = await make_stream(project_b)
