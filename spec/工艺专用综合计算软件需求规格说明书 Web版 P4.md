@@ -1,7 +1,7 @@
 P4 核心计算引擎（第一批）开发规格说明书
 文件标识	PCS-REQ-2026-002-SPEC-P4
-当前版本	V1.5
-发布日期	2026-08-27（V1.2 修订 2026-08-29，incorporate SUP-007 + ADR-0020/0022；V1.3 修订 2026-09-03，对齐 PCS 本体论 V1.6 §5；V1.4 修订 2026-09-03，incorporate SUP-008 V1.1：PIPE/PUMP 输出字段扩展 + two_phase_results 表 + flow_pattern 枚举 + 设计阶段双模板 design_stage；**V1.5 修订 2026-09-08，三 CRITICAL 裁决落地：①StreamSignStatus 走 SPEC-P1 记录层 9 态全集，P4 阶段激活 STALE/CHANGE_PENDING/CHANGED/REVERSAL_PENDING/CHECK_REJECTED 5 态扩展；②case_type 双层语义明确（streams 物流级 vs stream_state_points 状态点级）；③P3 启动顺序 P3.3 COMMON → P3.2 SIM → P3.1 PMS 串行**）
+当前版本	V1.6
+发布日期	2026-08-27（V1.2 修订 2026-08-29，incorporate SUP-007 + ADR-0020/0022；V1.3 修订 2026-09-03，对齐 PCS 本体论 V1.6 §5；V1.4 修订 2026-09-03，incorporate SUP-008 V1.1：PIPE/PUMP 输出字段扩展 + two_phase_results 表 + flow_pattern 枚举 + 设计阶段双模板 design_stage；**V1.5 修订 2026-09-08，三 CRITICAL 裁决落地：①StreamSignStatus 走 SPEC-P1 记录层 9 态全集，P4 阶段激活 STALE/CHANGE_PENDING/CHANGED/REVERSAL_PENDING/CHECK_REJECTED 5 态扩展；②case_type 双层语义明确（streams 物流级 vs stream_state_points 状态点级）；③P3 启动顺序 P3.3 COMMON → P3.2 SIM → P3.1 PMS 串行**；V1.6 修订 2026-12-16，配置键改名 `record_approval_config`→`record_approval`）
 编制部门	工艺部 / 信息化联合项目组
 适用对象	内部开发团队（后端/前端/测试/数据库）
 关联文档	PCS-REQ-2026-002 V2.2 §3.2.3/§3.2.4、SUP-003 §3.2.20/§3.2.23、SUP-007、SUP-008 V1.1、管道一览表数据字典、离心泵计算数据字典、SPEC-P0/P1/P2/**P3 V1.6**、DF-001、**PCS 本体论与语义关系研究说明（V1.6）§5、PCS-SPEC-P3-SIM V1.3、P3 §3.2.2 双层 case_type 语义、TODOS.md**
@@ -99,7 +99,7 @@ PUMP	扬程/NPSH/功率/选型	伯努利方程 + 粘度修正
 
 输入完备性：计算前检查输入项状态，缺失或假设数据需强制标识。
 
-记录生命周期（V1.1，SUP-007）：各模块计算结果为计算记录——9 态门禁（批准深度按 record_approval_config，默认 PIPE/PUMP 2~3 级）、record_hash（数值规范化舍入 6 位有效数字后计算）、无 version 字段；计算完成自动写 record_hash 并随计算追加血缘；引用物流须为 CHECKED 状态（DRAFT 物流 403）；模块 UI 提供"弃用"操作（未绑定免凭证，位号终身锁定）；管道一览表/泵数据表作为交付物由 P1 交付物机制发布，不在模块内自行签署。
+记录生命周期（V1.1，SUP-007）：各模块计算结果为计算记录——9 态门禁（批准深度按 record_approval，默认 PIPE/PUMP 2~3 级）、record_hash（数值规范化舍入 6 位有效数字后计算）、无 version 字段；计算完成自动写 record_hash 并随计算追加血缘；引用物流须为 CHECKED 状态（DRAFT 物流 403）；模块 UI 提供"弃用"操作（未绑定免凭证，位号终身锁定）；管道一览表/泵数据表作为交付物由 P1 交付物机制发布，不在模块内自行签署。
 
 2.6 假设和依赖
 依赖P3：SIM物流数据、PIPE_CLASS管道等级、COMMON物性数据可用。
@@ -453,4 +453,5 @@ P4-OPEN-012	[P3 启动前置依赖清单] 详见 P3.md V1.6 §第五部分 + 本
 | V1.3 | 2026-09-03 | 对齐 PCS 本体论 V1.6：关联文档加 V1.6 §5（P4 Task 0 正式范围）+ DF-001；新增 P4-OPEN-005/006/007（Task 0-Design 范围确认、Task 0-Code 范围确认、认知负荷软建议）；本版本不修改 §3.2/§4 等已交付计算模块需求，仅补充前置 Task 0 启动门与 CI 硬性项 | 联合项目组 |
 | V1.4 | 2026-09-03 | incorporate SUP-008 V1.1：关联文档加 SUP-008；新增 P4-OPEN-008（piping_results 12 字段 + pump_results 4 字段 + two_phase_results 新表 + flow_pattern 枚举 ANNULAR/MIST/BUBBLE/SLUG/STRATIFIED/WAVE）；新增 P4-OPEN-009（design_stage 双模板字段 PUMP/VESSEL/PSV）；主体 §3.2 算法规格不动，仅扩结果表输出字段与新表 | 联合项目组 |
 | V1.5 | 2026-09-08 | 三 CRITICAL 裁决落地：①StreamSignStatus P4 扩展 5 态（CHECK_REJECTED/STALE/CHANGE_PENDING/CHANGED/REVERSAL_PENDING，ALTER TYPE streamsignstatus）P3-SIM V1.3 已对齐；②case_type 双层语义（streams 物流级 vs stream_state_points 状态点级）；③P3 启动顺序 P3.3 COMMON → P3.2 SIM → P3.1 PMS 串行；新增 P4-OPEN-010（StreamSignStatus P4 5 态扩展）/ P4-OPEN-011（计算记录 STALE 自动传播 + CIA perf budget）/ P4-OPEN-012（P3 启动前置依赖清单 40~45 天） | 联合项目组 |
+| V1.6 | 2026-12-16 | 配置键改名：`record_approval_config` → `record_approval`（TODO-283①） | 联合项目组 |
 

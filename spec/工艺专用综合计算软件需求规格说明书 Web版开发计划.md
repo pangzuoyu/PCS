@@ -1,6 +1,6 @@
 工艺专用综合计算软件——Claude Code分步开发计划
-文档版本：V1.3（V1.2 incorporate SUP-007 两层签署与变更管理，2026-08-28；V1.3 align SUP-002 V1.4 管道等级库/物流符号/管道代码 + P3-SIM V1.1 五样例与炼油扩展单元，2026-09-06）
-编制日期：2026-08-27（V1.3 增量更新 2026-09-06）
+文档版本：V1.4（V1.2 incorporate SUP-007 两层签署与变更管理，2026-08-28；V1.3 align SUP-002 V1.4 管道等级库/物流符号/管道代码 + P3-SIM V1.1 五样例与炼油扩展单元，2026-09-06；V1.4 配置键改名 `record_approval_config`→`record_approval`，2026-12-16）
+编制日期：2026-08-27（V1.3 增量更新 2026-09-06；V1.4 增量更新 2026-12-16）
 开发工具：Claude Code（Anthropic）
 人类职责：架构决策、公式验证、代码审查、验收
 
@@ -125,7 +125,7 @@ Claude Code生成：
 
 记录层状态枚举：DRAFT, IN_APPROVAL, CHECKED, CHECK_REJECTED, STALE, CHANGE_PENDING, CHANGED, REVERSAL_PENDING, OBSOLETE（9 态）+ StreamSignStatus（4 态）
 
-批准深度引擎（record_approval_config 逐步推进，approval_step/depth/role）
+批准深度引擎（record_approval 逐步推进，approval_step/depth/role）
 
 状态迁移函数（含 STALE 哈希判定、变更闭环、分级撤销、弃用）
 
