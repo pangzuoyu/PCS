@@ -47,9 +47,24 @@ class DataLineage(Base):
     parent_lineage_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("data_lineage.lineage_id")
     )
+    # ✅ **注释已对齐实际写入值**（2026-12-16 · 裁决实施批 H · `TODO-284` ①）
+    # ⇒ ⇒ ⇒ 旧注释的 5 个值里 **3 个零写入方**（`UPLINK` / `IMPORT` / `REPLAY`）
+    # ⇒ ⇒ ⇒ 而**真正在写**的 `CALC`（`app/services/calc_lineage.py`）/ `CIA`
+    # ⇒ ⇒ ⇒ （`app/services/cia_engine.py`）**一个都不在**旧注释里
+    # ⇒ ⇒ ⇒ ⇒ ⇒ `CALC` 恰恰是最常见那条路径 ⇒ ⇒ ⇒ ⇒ 看旧注释的人会以为
+    # ⇒ ⇒ ⇒ ⇒ ⇒ 「计算产生的血缘没有 source」。
+    # ⚠️ `USER` / `AI` 是**装饰器路径**的默认值（`@lineage` / `lineage_ctx` 在
+    # ⚠️ `app/` 里零外部调用 ⇒ 当前**不可达**）⇒ ⇒ ⇒ 保留在注释里但标明状态。
+    # ⚠️ **改注释 = 改 schema** ⇒ ⇒ ⇒ 已由迁移 `p10_025` 把 DB 侧一并改过来
+    # ⚠️ ⇒ ⇒ ⇒ （⚠️ `alembic check` **不比列注释** ⇒ ⇒ ⇒ 只能**直查库**验）。
+    # ⭕ **加约束**（Enum / CHECK）仍**待人裁**（`TODO-284` ② · 词表未裁
+    # ⭕ ⇒ ⇒ ⇒ 「将来会不会加 UPLINK / IMPORT / REPLAY」没人定）。
     source: Mapped[str] = mapped_column(
         String(30),
-        comment="USER/AI/UPLINK/IMPORT/REPLAY",
+        comment=(
+            "血缘来源；实际写入值 CALC（计算血缘）/ CIA（CIA 引擎）；"
+            "USER/AI 为装饰器路径默认值（当前无写入方）"
+        ),
     )
     source_ref_type: Mapped[str | None] = mapped_column(String(30))
     source_ref_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
