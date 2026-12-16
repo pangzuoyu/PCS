@@ -74,7 +74,12 @@ REAL_GAP_MAX = 0
 #: （`POST /project-templates` + 4 个转移端点）⇒ ⇒ ⇒ **全局**模板
 #: ⇒ ⇒ ⇒ 判成 `NO_GUARD_NEEDED`（同 `GET /project-templates`）
 #: ⇒ ⇒ ⇒ 候选 106 → **111** ⇒ ⇒ ⇒ **留痕**（不是工具退步）。
-CANDIDATE_MAX = 111
+#:
+#: ⚠️ **批 F 的 +1 还是「新端点」** —— 治理列表
+#: `GET /admin/project-templates`（裁决实施批 F · Task 0）⇒ ⇒ ⇒ **全局**模板
+#: ⇒ ⇒ ⇒ 判成 `NO_GUARD_NEEDED`（同 `GET /project-templates`）
+#: ⇒ ⇒ ⇒ 候选 111 → **112** ⇒ ⇒ ⇒ **留痕**（不是工具退步）。
+CANDIDATE_MAX = 112
 
 
 def test_candidates_and_verdicts_are_in_sync() -> None:
