@@ -15025,6 +15025,60 @@
         }
       }
     },
+    "/api/v1/admin/project-templates": {
+      "get": {
+        "tags": [
+          "project-templates"
+        ],
+        "summary": "列**全部状态**的项目模板（治理页 · SYSTEM_ADMIN · 裁决实施批 F）",
+        "description": "**全 5 态**的模板列表 —— **治理页**的数据源（裁决实施批 F · Task 0）。\n\n⚠️ **为什么不复用 `GET /project-templates`** —— 那个端点是**向导**的\n「选模板」列表 ⇒ ⇒ ⇒ **只列 PUBLISHED 是有意的**（选到没人审核过的\n模板是事故）⇒ ⇒ ⇒ 治理页要看到 DRAFT / PENDING / OBSOLETE\n⇒ ⇒ ⇒ **另一个端点** ⇒ ⇒ ⇒ 向导侧语义**零变化**（契约零变化）。\n\n⚠️ **ACL**：与 5 个治理端点**一致**（E3：SYSTEM_ADMIN 一人全权）\n⇒ ⇒ ⇒ 普通用户看到 403（不是空列表 ⇒ 不泄露「有没有模板」）。\n\n⚠️ **零裸字段**：响应模型是 `ProjectTemplateSummary`（命名模型）\n⇒ ⇒ ⇒ 裸载荷棘轮（71）**不涨**。",
+        "operationId": "list_all_project_templates_api_v1_admin_project_templates_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectTemplateSummary"
+                  },
+                  "title": "Response List All Project Templates Api V1 Admin Project Templates Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/apply-template": {
       "post": {
         "tags": [

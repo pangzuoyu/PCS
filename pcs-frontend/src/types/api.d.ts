@@ -4855,6 +4855,37 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/project-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 列**全部状态**的项目模板（治理页 · SYSTEM_ADMIN · 裁决实施批 F）
+         * @description **全 5 态**的模板列表 —— **治理页**的数据源（裁决实施批 F · Task 0）。
+         *
+         *     ⚠️ **为什么不复用 `GET /project-templates`** —— 那个端点是**向导**的
+         *     「选模板」列表 ⇒ ⇒ ⇒ **只列 PUBLISHED 是有意的**（选到没人审核过的
+         *     模板是事故）⇒ ⇒ ⇒ 治理页要看到 DRAFT / PENDING / OBSOLETE
+         *     ⇒ ⇒ ⇒ **另一个端点** ⇒ ⇒ ⇒ 向导侧语义**零变化**（契约零变化）。
+         *
+         *     ⚠️ **ACL**：与 5 个治理端点**一致**（E3：SYSTEM_ADMIN 一人全权）
+         *     ⇒ ⇒ ⇒ 普通用户看到 403（不是空列表 ⇒ 不泄露「有没有模板」）。
+         *
+         *     ⚠️ **零裸字段**：响应模型是 `ProjectTemplateSummary`（命名模型）
+         *     ⇒ ⇒ ⇒ 裸载荷棘轮（71）**不涨**。
+         */
+        get: operations["list_all_project_templates_api_v1_admin_project_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/apply-template": {
         parameters: {
             query?: never;
@@ -33095,6 +33126,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectTemplateSummary"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_all_project_templates_api_v1_admin_project_templates_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTemplateSummary"][];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
