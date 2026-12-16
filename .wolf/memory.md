@@ -7448,3 +7448,40 @@
 | 14:10 | Edited pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx | 2→4 lines | ~32 |
 | 14:10 | Edited pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx | 3→4 lines | ~24 |
 | 14:10 | Edited pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx | expanded (+21 lines) | ~344 |
+| 17:35 | Created docs/superpowers/plans/2026-12-16-ruling-implementation-batch7.md | — | ~2231 |
+| 17:36 | Created pcs-backend/app/services/config_contract.py | — | ~800 |
+| 17:36 | Created pcs-backend/tests/architecture/test_frontend_config_contract.py | — | ~920 |
+| 17:36 | Created pcs-frontend/src/constants/configStateMachine.ts | — | ~717 |
+| 17:36 | Edited pcs-frontend/src/mocks/configAssets.ts | added 2 condition(s) | ~479 |
+| 17:37 | Edited pcs-frontend/src/api/configAssets.ts | added 1 import(s) | ~100 |
+| 17:38 | Created pcs-frontend/tests/constants/configStateMachine.test.ts | — | ~1926 |
+| 17:39 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | 2→4 lines | ~53 |
+| 17:39 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | 6→7 lines | ~57 |
+| 17:39 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | 4→3 lines | ~22 |
+| 17:39 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | 6→5 lines | ~38 |
+| 17:39 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | inline fix | ~25 |
+| 17:39 | Edited pcs-frontend/src/pages/config/AssetListPage.tsx | removed 13 lines | ~12 |
+| 17:40 | Edited pcs-backend/app/services/config_contract.py | added 2 import(s) | ~56 |
+| 17:40 | Edited pcs-backend/app/services/config_contract.py | modified _config_asset_category_pairs() | ~552 |
+| 17:40 | Edited pcs-backend/app/services/config_contract.py | 2→3 lines | ~45 |
+| 17:40 | Edited pcs-backend/app/services/config_contract.py | 2→3 lines | ~40 |
+| 17:40 | Edited pcs-frontend/src/constants/configStateMachine.ts | 6→7 lines | ~69 |
+| 17:40 | Edited pcs-frontend/src/constants/configStateMachine.ts | added 1 condition(s) | ~209 |
+| 17:40 | Created pcs-frontend/tests/mocks/configSeedSemantics.test.ts | — | ~679 |
+| 17:42 | Edited pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx | CSS: enabled | ~433 |
+| 17:44 | Edited pcs-backend/app/services/project_template_service.py | modified validate_config() | ~431 |
+| 17:44 | Edited pcs-backend/scripts/seed_project_templates.py | 1→5 lines | ~90 |
+| 17:44 | Created pcs-backend/alembic/versions/p10_024_template_attachment_required_true.py | — | ~941 |
+| 17:44 | Created pcs-backend/tests/services/test_project_template_attachment_required.py | — | ~1062 |
+| 17:45 | Edited pcs-backend/tests/services/test_project_template_attachment_required.py | modified test_validate_config_is_the_single_choke_point() | ~199 |
+| 17:45 | Edited pcs-backend/tests/services/test_project_template_attachment_required.py | 7→7 lines | ~115 |
+| 17:56 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch7.md | expanded (+8 lines) | ~388 |
+| 17:56 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch7.md | expanded (+7 lines) | ~259 |
+| 17:56 | Edited docs/superpowers/plans/2026-12-16-ruling-implementation-batch7.md | modified allowedActions() | ~345 |
+| 17:58 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch7.md | — | ~820 |
+| 18:41 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch7.md | expanded (+14 lines) | ~306 |
+| 18:41 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch7.md | expanded (+19 lines) | ~502 |
+| 18:41 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch7.md | inline fix | ~5 |
+| 18:41 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch7.md | expanded (+14 lines) | ~369 |
+| 18:41 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch7.md | expanded (+22 lines) | ~330 |
+| 18:42 | Edited TODOS.md | expanded (+47 lines) | ~739 |
