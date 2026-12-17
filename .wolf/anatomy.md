@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T11:42:54.676Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T11:56:15.371Z
 > Files: 2133 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
@@ -922,7 +922,7 @@
 - `2026-12-16-ruling-implementation-batch7.md` — 裁决实施批 G —— 未解决问题 1~5 收口（2026-12-16） (~2334 tok)
 - `2026-12-16-ruling-implementation-batch8.md` — 裁决实施批 H —— ADR 措辞 + 列注释迁移 + 脚本 + mock 角色（2026-12-16） (~1994 tok)
 - `2026-12-16-ruling-implementation-batch9.md` — 裁决实施批 I · 计划（2026-12-16） (~3894 tok)
-- `2026-12-17-cleanup-batch1-implementation.md` — 「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17） (~6565 tok)
+- `2026-12-17-cleanup-batch1-implementation.md` — 「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17） (~6874 tok)
 - `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3884 tok)
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
 
@@ -1712,7 +1712,7 @@
 - `cv.py` — P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。 (~1788 tok)
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5386 tok)
 - `equip_lib.py` — equip-lib 端点（Task 1.9.5 / P2-EQL-001）。 (~1654 tok)
-- `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~6295 tok)
+- `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~6362 tok)
 - `filtration.py` — P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。 (~5529 tok)
 - `flare.py` — P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing + (~5836 tok)
 - `health.py` — Health endpoint（async via check_database_async，Sprint 1）。 (~1932 tok)
@@ -1743,7 +1743,7 @@
 - `signature_matrices.py` — 签署矩阵管理端点（TODO-070 · P9A-DLV-011 T3）。 (~3071 tok)
 - `sim_imports_query.py` — P3.x SIM-27：sim_imports 9 类查询端点（spec §5.5）。 (~4812 tok)
 - `status.py` — `GET /status` —— **系统状态页**的数据源（P10-C · T1b · SPEC §7.22）。 (~3202 tok)
-- `stream_batch.py` — 批量「提交校对」的端点（P9B-3b）。 (~1016 tok)
+- `stream_batch.py` — 批量「提交校对」的端点（P9B-3b）。 (~1082 tok)
 - `stream_symbols.py` — 物流符号表端点（SYM-3 / SUP-002 §8）。 (~4194 tok)
 - `streams.py` — P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。 (~9598 tok)
 - `supplier.py` — 供应商实际数据录入 API (P7 Sprint 4 S4-1 / ADR-0025). (~2527 tok)
@@ -2151,7 +2151,7 @@
 - `test_admin_users.py` — ADMIN 用户端点（SPEC P9A-ADM-001/002，ADR-0046 §⑤）。 (~1181 tok)
 - `test_ai_audit_middleware.py` — AI 审计中间件（P10-A · Task T11 · Review Focus #1 #2）。 (~3786 tok)
 - `test_ai_routes.py` — AI 路由骨架（P10-A · Task T9）。 (~2285 tok)
-- `test_batch_endpoints_404_contract.py` — 两个批量端点的 **404 响应体必须在契约里有形状**（评审 MINOR · M-7）。 (~501 tok)
+- `test_batch_endpoints_404_contract.py` — 两个批量端点的 **404 响应体必须在契约里有形状**（评审 MINOR · M-7）。 (~757 tok)
 - `test_calc_outlet_lookup.py` — 同一源流**算两次** ⇒ 计算端点必须仍然成功（2026-12-13 · 清理计划 §1.7 收口时发现）。 (~1674 tok)
 - `test_change_impact_confirm.py` — CIA 哈希判定分流 + manual-adjust 的端到端测试 —— P9A-4 D3（P9A-CIA-001/002）。 (~2805 tok)
 - `test_change_notice_api.py` — 变更单闭环端点测试（TODO-068 · P9A-DLV-011 T4 · ADR-0002 / ADR-0008）。 (~10097 tok)

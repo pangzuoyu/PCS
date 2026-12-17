@@ -9554,7 +9554,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StreamBatchSubmitResponse"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/StreamBatchSubmitResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ],
+                  "title": "Response 404 Batch Submit Streams Api V1 Streams Batch Submit Post"
                 }
               }
             }
@@ -10195,7 +10203,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EquipListBulkSyncResponse"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/EquipListBulkSyncResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ],
+                  "title": "Response 404 Bulk Sync Equipment Api V1 Equipment List Bulk Sync Post"
                 }
               }
             }

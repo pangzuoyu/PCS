@@ -30349,7 +30349,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StreamBatchSubmitResponse"];
+                    "application/json": components["schemas"]["StreamBatchSubmitResponse"] | components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description 超过批次上限 —— SIM_STREAM_BATCH_LIMIT_EXCEEDED */
@@ -30612,7 +30612,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EquipListBulkSyncResponse"];
+                    "application/json": components["schemas"]["EquipListBulkSyncResponse"] | components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
