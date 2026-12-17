@@ -294,3 +294,23 @@ class HealthResponse(BaseModel):
     归属本版结束后的产品评审，**不占 P9A 验收**。
   - 写这一条是为了防止反过来的两种误判：把「离线可达」当成 P9A 验收项而做无用功，
     或在 P9A 验收时用「离线可达」否掉一个本来合格的交付。
+
+---
+
+## 修订记录
+
+### 2026-12-17 · `NotificationKind` 增加第 5 个成员（`EQUIPMENT_NEED_RECALC`）
+
+- **触发**：ADR-0055 的裁决（通道 = 站内信）⇒ ⇒ ⇒ ADR-0025 的「+ 告警」
+  从 `logger.warning` 升格为**站内信** ⇒ ⇒ ⇒ 需要第 5 个 kind。
+- **新增成员**：`EQUIPMENT_NEED_RECALC = "EQUIPMENT_NEED_RECALC"`
+  ⇒ ⇒ ⇒ 落库值即成员值（`StrEnum` ⇒ `str()` 不带类名 ⇒ **沿用本 ADR §① 的
+  「kind 是 `String(40)`」口径 ⇒ ⇒ ⇒ 不需要迁移**）。
+- **为什么不是把它塞进既有 4 个值**：那 4 个值对应**签署/审批流**（`SIGN` /
+  `CHANGE_NOTICE` / `CUSTOMER_APPROVAL_PROXY` 三类工作流）⇒ ⇒ ⇒ 设备重算告警
+  **不属于任何一类** ⇒ ⇒ ⇒ 塞进去会让「kind = 哪类工作流」这条语义**失真**。
+- **纪律**（本 ADR §① 的原话）：新增触发源**先回本 ADR 补记** ⇒ ⇒ ⇒
+  **已补记**（本节）⇒ ⇒ ⇒ 而不是在 `enums.py` 里「顺手加一个」。
+- **落点**：`app/core/enums.py::NotificationKind` ·
+  `pcs-frontend/src/api/notifications.ts`（kind 文案 / 颜色映射 ⇒ **前端也要同步**
+  ⇒ ⇒ ⇒ 否则新 kind 在铃铛里**显示空白**）。
