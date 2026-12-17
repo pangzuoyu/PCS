@@ -945,6 +945,54 @@ ADR-0012 **追加**「修订记录」段（ADR-0002 口径 ⇒ ⇒ ⇒ 不改正
 ⚠️ **裁决（2026-12-11 · 用户）**：**维持现状**（不建扩展、不改列类型）
 ⇒ ⇒ ⇒ 本条**保持开启** ⇒ ⇒ ⇒ 只做事实订正。
 
+### ✅ **机制已闭**（2026-12-17 · 裁决 A8「只落机制 · 维度后定」· 批 1 Task 6）
+
+⇒ ⇒ ⇒ **维度仍然开着**（归 `P10-OPEN-002` ⇒ ⇒ ⇒ 真要用 embedding 时再裁）
+⇒ ⇒ ⇒ **本条 = 部分闭**：**机制闭 · 维度留待**。
+
+**落地清单**：
+
+- **迁移 `p10_028`**（父 `p10_027`）⇒ `document_chunks.embedding_vector` 由
+  **JSONB ⇒ `vector`** ⇒ ⚠️ **不加 typmod** ⇒ ⇒ ⇒ **维度不在 DDL 里** ⇒ ⇒ ⇒
+  「维度后定」成立 ✓（将来加 typmod = `ALTER … TYPE vector(N)`）
+  ⇒ ⇒ ⇒ ⚠️ **不静默丢数据**：走「临时列三步走」（`real[]` 中转 ⇒ PG 的**赋值 cast**
+  `double precision[] → vector`）⇒ ⇒ ⇒ JSONB 里的老值也保得住
+  ⇒ ⇒ ⇒ ⚠️ **类型名动态带 schema**（`pg_extension.extnamespace`）⇒ ⇒ ⇒
+  PG 车道的**隔离 schema**（`search_path` 里没有 `public`）也能跑 ✓
+  ⇒ ⇒ ⇒ ⚠️ **迁移自己试一次建扩展**（`CREATE EXTENSION IF NOT EXISTS vector`）
+  ⇒ ⇒ ⇒ **PG 扩展是 per-database 的** ⇒ ⇒ ⇒ scratch 库也要有 ⇒ ⇒ ⇒
+  宿主机两库（`pcs` 非 superuser · **已装** ⇒ 那条是空操作 ✓）·
+  车道实例（`pcs` 是 superuser ⇒ 建得了 ✓）
+- **ORM**：`app/models/system.py` 的列 ⇒ `mapped_column(Vector, ...)`
+  ⇒ ⇒ ⇒ `Vector` = **自实现** `UserDefinedType`（`app/models/vector_type.py`）
+  ⇒ ⇒ ⇒ **不引入 `pgvector` 包** ⇒ ⇒ ⇒ 不动 `uv.lock` ✓
+  ⇒ ⇒ ⇒ ⚠️ **绑定形状**：psycopg3 把 `str` 发成 `text`（oid 25）⇒ ⇒ ⇒ 而 pgvector
+  **没有** `text → vector` 的 cast ⇒ ⇒ ⇒ `bind_processor` **返回 `list[float]`**
+  ⇒ ⇒ ⇒ psycopg 适配成 `float8[]` ⇒ ⇒ ⇒ 由 PG 的赋值 cast 收下 ✓
+  ⇒ ⇒ ⇒ 代价：`WHERE embedding_vector = $1` **不可用**（赋值 cast 不在表达式上下文）
+  ⇒ ⇒ ⇒ ⇒ **本批不落检索**（机制只到「能存能取」）⇒ ⇒ ⇒ 检索绑定方式**留待将来**
+- **镜像**：compose 两处（`postgres` / `postgres-pgtest`）+ CI 一处 ⇒ 全部
+  `pgvector/pgvector:pg18@sha256:63e9cea0…`（**同 digest**）⇒ ⇒ ⇒
+  ⚠️ compose 侧**首次初始化**自动建扩展（`docker/pgvector-init.sql`）
+  ⇒ ⇒ ⇒ **已有卷**要手工补建（命令在部署前置里）
+  ⇒ ⇒ ⇒ CI 加一步「建扩展」（CI 的 `pcs` 是 superuser ✓）
+- **文档**：`docs/deploy-prerequisites.md`「附 · pgvector 扩展」·
+  `docs/RUNBOOK.md` §3.3（**事实反转**：本仓现在**有** pgvector 依赖了）·
+  `docs/adr/signatures/dba-pgvector-install-request.md` + `-confirmation.md`（执行确认档）
+
+**证据**（2026-12-17 实测）：
+
+| 检查 | 结果 |
+|---|---|
+| `alembic check`（`pcs` / `pcs_test` · **各独立进程**） | ✅ exit **0**（两库）|
+| 直查 `alembic_version` / `udt_name`（两库） | ✅ `p10_028` / `vector`（临时列残留 0）|
+| `downgrade p10_027` → `upgrade head` 环（`pcs`） | ✅ 通过 |
+| PG 车道 / E2E 车道 / pcs_test 车道 | ✅ **64 / 56 / 104 passed**（串行）|
+| `check_schema_parity.py` · `check_docs_complete.sh` · `check_base_image_pin.py` | ✅ exit **0** |
+
+⚠️ **两个实例的扩展版本不同**（宿主机 apt **0.8.1** / 车道镜像 **1.0.0**）
+⇒ ⇒ ⇒ 本仓**用不到版本特性**（列不加 typmod）⇒ ⇒ ⇒ **不阻塞**，登记在案。
+
 ---
 
 ## TODO-148: 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） 🟢

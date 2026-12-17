@@ -1,6 +1,8 @@
 services:
   postgres:
-    image: postgres:18-alpine
+    # ⚠️ **pgvector 镜像**（TODO-147）⇒ ⇒ ⇒ 必须带 `vector` 扩展
+    # ⇒ ⇒ ⇒ digest 钉死（`check_base_image_pin.py` 的口径）⇒ ⇒ ⇒ 换版本须改 digest。
+    image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
     environment:
       # 这三个改成插值，worker 的 DATABASE_URL 才能复用同一组变量 ——
       # 否则密码会在文件里出现两处，改一处漏一处，表现为「连不上库」。
@@ -9,7 +11,13 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pcs_dev}
       POSTGRES_DB: ${POSTGRES_DB:-pcs}
     ports: ["5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # ⚠️ **pgvector 扩展**（TODO-147）⇒ ⇒ ⇒ 首次初始化时建 `vector` 类型
+      # ⇒ ⇒ ⇒ 迁移 `p10_028` 才不会报 `type "vector" does not exist`。
+      # ⚠️ **只对「空数据目录」生效**（PG 官方镜像的 initdb 语义）⇒ ⇒ ⇒
+      #    已有卷的实例要手工补建（见 `docker/pgvector-init.sql` 的注释）。
+      - ./docker/pgvector-init.sql:/docker-entrypoint-initdb.d/10-pgvector.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pcs"]
       interval: 5s
@@ -24,7 +32,11 @@ services:
     #    **不会**隐式启动不在启用 profile 内的服务 ⇒ 只有 postgres-pgtest 时，
     #    `--profile test` 起不出 seed（报「service is not enabled」）。
     profiles: ["pg", "test"]
-    image: postgres:18-alpine
+    # ⚠️ **pgvector 镜像**（TODO-147）⇒ ⇒ ⇒ PG / E2E 车道要在这台实例上跑
+    # ⇒ ⇒ ⇒ 迁移 `p10_028` 要 `vector` 类型 ⇒ ⇒ ⇒ **不带扩展的镜像 ⇒ 车道必红**。
+    # ⚠️ **卷别动**：`pgtestdata` 挂在 `/var/lib/postgresql`（PG18 的 PGDATA 是
+    #    `/var/lib/postgresql/18/docker`）⇒ ⇒ ⇒ 换镜像**不换挂载点**。
+    image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-pcs}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pcs_dev}
@@ -35,7 +47,13 @@ services:
     #    且启动时**拒绝**发现 `/var/lib/postgresql/data` 里有数据 ⇒ 挂在
     #    data 上会直接 Exited(1)（实测 2026-11-02）。
     #    见 https://github.com/docker-library/postgres/pull/1259
-    volumes: [pgtestdata:/var/lib/postgresql]
+    volumes:
+      - pgtestdata:/var/lib/postgresql
+      # ⚠️ **pgvector 扩展**（TODO-147）⇒ ⇒ ⇒ 首次初始化时建 `vector` 类型
+      # ⇒ ⇒ ⇒ 迁移 `p10_028` 才不会报 `type "vector" does not exist`。
+      # ⚠️ **只对「空数据目录」生效**（PG 官方镜像的 initdb 语义）⇒ ⇒ ⇒
+      #    已有卷的实例要手工补建（见 `docker/pgvector-init.sql` 的注释）。
+      - ./docker/pgvector-init.sql:/docker-entrypoint-initdb.d/10-pgvector.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pcs -d pcs_pgtest"]
       interval: 5s

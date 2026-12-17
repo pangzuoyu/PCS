@@ -14,11 +14,18 @@
 `document_chunks.embedding_vector` 现为 `JSONB`（`app/models/system.py:225`），按裁决 A8 改为
 pgvector 的 `vector` 类型 —— **不加 typmod**（维度后定 ⇒ 不锁维度）。
 
-**迁移 `p10_028` 不会建扩展**：`CREATE EXTENSION` 需要 superuser，而业务用户 `pcs` 的
-`rolsuper = false`（2026-12-17 实测）⇒ ⇒ ⇒ 扩展必须由 DBA **先**建好，否则：
+**⚠️ 迁移 `p10_028` 会「自己试一次」建扩展**：`CREATE EXTENSION IF NOT EXISTS vector`
+⇒ ⇒ ⇒ **PG 的扩展是 per-database 的** ⇒ ⇒ ⇒ 「一个库装一次」**不覆盖**别的库
+（scratch 库 / 将来新建的库）⇒ ⇒ ⇒ 所以迁移必须能自己建
+⇒ ⇒ ⇒ **但那需要 superuser** ⇒ ⇒ ⇒ 业务用户 `pcs` 的 `rolsuper = false`
+（2026-12-17 实测）⇒ ⇒ ⇒ **DBA 先建好 = 最省事**，否则：
 
-- `alembic upgrade head` 在 `ALTER COLUMN … TYPE vector` 处**明确报错**（这是期望的失败，不是静默跳过）；
+- `alembic upgrade head` 在建扩展处**明确报错**（迁移把它翻译成指回本文的错误，不是静默跳过）；
 - `uv run alembic check` 退出码 **255**（有漂移）⇒ 两库 `alembic check` 全红。
+
+⇒ ⇒ ⇒ ⚠️ **已装时**，`CREATE EXTENSION IF NOT EXISTS` 对**非 superuser 也成功**
+（PG 先判「已存在」再判权限 · 2026-12-17 实测）⇒ ⇒ ⇒
+⇒ ⇒ ⇒ 已按本文建好的两个库，迁移跑起来**不受影响** ✓
 
 **已实测的事实**（2026-12-17）：
 
@@ -27,10 +34,10 @@ pgvector 的 `vector` 类型 —— **不加 typmod**（维度后定 ⇒ 不锁�
 | 宿主机集群 | apt 集群 `18/main`（`/usr/lib/postgresql/18/bin/postgres -D /var/lib/postgresql/18/main`）· 监听 **5432** |
 | 开发库 | `pcs`（`.env` 的 `DATABASE_URL` ⇒ `localhost:5432/pcs`）⇒ **走宿主机集群** |
 | 第二库 | `pcs_test`（同集群 · 5432）|
-| PG/E2E 车道实例 | compose `postgres-pgtest`（`postgres:18-alpine` · **5433**）⇒ **不走宿主机** ⇒ **由镜像变更解决**（见 §五）|
+| PG/E2E 车道实例 | compose `postgres-pgtest`（`pgvector/pgvector:pg18` · **5433**）⇒ **不走宿主机** ⇒ **由镜像变更解决**（见 §五）|
 | `pcs` 权限 | `rolsuper = false` ⇒ 建不了扩展 |
-| `vector` 可用性 | `SELECT … FROM pg_available_extensions WHERE name='vector'` ⇒ **0 行**（**包都没装**）|
-| `document_chunks` 行数 | **0 行** ⇒ JSONB⇒vector **无数据风险** |
+| `vector` 可用性 | ⚠️ **本文执行后 = 已装**（宿主机两库 `0.8.1` · 车道实例 `1.0.0`）⇒ ⇒ ⇒ 详见 `dba-pgvector-install-confirmation.md` |
+| `document_chunks` 行数 | **0 行** ⇒ JSONB⇒vector **无数据风险**（但迁移仍走「临时列」保数据路径 ⇒ 见迁移 docstring） |
 
 ⚠️ 宿主机与 compose 的 `postgres` 服务**争 5432** ⇒ 实际生效的是**宿主机集群**
 ⇒ compose 里 `postgres` 服务的镜像变更只对「宿主机不在线」的新克隆有效 ⇒ **本请求针对宿主机**。

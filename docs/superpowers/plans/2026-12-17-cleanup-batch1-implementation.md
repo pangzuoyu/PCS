@@ -389,10 +389,15 @@
 
 **Files:**
 - Create: `pcs-backend/alembic/versions/p10_028_document_chunks_embedding_vector.py`
+- Create: `pcs-backend/app/models/vector_type.py`（`Vector` 类型）
+- Create: `docker/pgvector-init.sql`（compose 首次初始化建扩展）
+- Create: `docs/adr/signatures/dba-pgvector-install-confirmation.md`（执行确认档）
 - Modify: `pcs-backend/app/models/system.py:225`（`embedding_vector` 列类型）
 - Modify: `docker-compose.yml`（`postgres` L3 · `postgres-pgtest` L27 ⇒ 换带 vector 的镜像）
-- Modify: `.github/workflows/check-api-drift.yml:31`（CI 的 `postgres:18` ⇒ 同一镜像同 digest）
-- Modify: `docs/deploy-prerequisites.md`（新增「pgvector 扩展」前置项）
+- Modify: `.github/workflows/check-api-drift.yml:31`（CI 的 `postgres:18` ⇒ 同一镜像同 digest + 加一步建扩展）
+- Modify: `docs/deploy-prerequisites.md`（新增「附 · pgvector 扩展」前置项）
+- Modify: `docs/RUNBOOK.md` §3.3（pgvector 一节 ⇒ 事实反转）
+- Modify: `pcs-backend/docs/schema_compact_orm.md`（生成物）
 
 **Interfaces:**
 - Consumes: 裁决「只落机制、维度后定」⇒ `vector` 列**不加 typmod**（维度不限）· Task 0.2 的 digest。
@@ -407,43 +412,70 @@
         def get_col_spec(self, **kw): return "VECTOR"
     ```
 
-- [ ] **Step 6.1 · 前置核对（不写码）**
-  已实测：`pcs` **不是** superuser（`rolsuper = false`）⇒ **建不了扩展**；
-  `document_chunks` **0 行**（`count(*) = 0`）⇒ JSONB⇒vector **无数据风险**。
-  ⇒ 迁移**不建扩展**（`CREATE EXTENSION` 要 superuser）⇒ 由 **DBA 在部署前置里建**。
-- [ ] **Step 6.2 · 写失败测试（迁移 + ORM 同步）**
-  - 迁移幂等：跑两次 `alembic upgrade head` ⇒ 第二次 **no-op**（`check_migration_idempotency.py` 覆盖）。
-  - ORM 同步：`uv run alembic check` ⇒ exit **0**（**这是关键守卫**：迁移与 ORM 不一致 ⇒ 漂移 ⇒ 红）。
-  - 列类型：`information_schema.columns.udt_name` = `vector`（**直查库**，不在 SQLite 上验）。
-- [ ] **Step 6.3 · 写迁移 `p10_028`**
-  ```sql
-  ALTER TABLE document_chunks
-      ALTER COLUMN embedding_vector TYPE vector USING NULL::vector;
-  ```
-  ⚠️ **不加 typmod**（`vector` 而非 `vector(1536)`）⇒ **维度后定**这条裁决不许被违反。
-  ⚠️ `USING NULL::vector`：实测表 **0 行** ⇒ 无 JSONB→vector 强转问题（pgvector 不提供 jsonb→vector 的 cast）。
-- [ ] **Step 6.4 · 改 ORM**
-  `app/models/system.py:225` ⇒ `embedding_vector: Mapped[list | None] = mapped_column(Vector, comment="pgvector 向量（维度不锁）")`
-  ⇒ **手动核对 ORM 列同步**（本仓的老坑：`config_energy_conversion_factors` 4 列从未迁移 ⇒ bug-137）。
-  ⇒ 重生成 `docs/schema_compact_orm.md`。
-- [ ] **Step 6.5 · 换 compose / CI 镜像**
-  `docker-compose.yml` 两处 + `.github/workflows/check-api-drift.yml` 一处 ⇒ 同一镜像**同一 digest**。
-- [ ] **Step 6.6 · 两库 `alembic check`（独立进程 + 直查库）**
-  ⚠️ **一库一进程**（alembic 的 `settings` 是 pydantic 缓存 ⇒ 同进程改 `DATABASE_URL` **不生效**）
-  ⇒ `pcs` 与 `pcs_test` **各起一个进程** ⇒ **直查** `alembic_version`（不靠命令输出分辨）。
-  ⚠️ **扩展必须先由 DBA 建好**（Task 0.1）⇒ 没建 ⇒ `ALTER TYPE` 会**明确报错**（这是期望的失败，不是静默跳过）。
-- [ ] **Step 6.7 · 三条 PG 车道复跑（换 DB 镜像 ⇒ 必跑）**
-  `bash scripts/pytest_pg.sh` ⇒ `bash scripts/pytest_e2e.sh` ⇒ `bash scripts/pytest_pcs_test.sh`（**串行**）。
-- [ ] **Step 6.8 · Commit**
+### ⚠️ 三处**计划口径订正**（实测打脸 ⇒ 已按实测实施）
+
+1. **迁移要「自己试一次」建扩展**，不能纯靠 DBA（Step 6.1 的口径错了）
+   ⇒ ⇒ ⇒ **PG 扩展是 per-database 的** ⇒ ⇒ ⇒ 「一个库装一次」**不覆盖**
+   `test_alembic_roundtrip.py` 每次现建的 **scratch 库** ⇒ ⇒ ⇒ 实测 pcs_test 车道红
+   ⇒ ⇒ ⇒ 改 `CREATE EXTENSION IF NOT EXISTS vector`（幂等）
+   ⇒ ⇒ ⇒ ⚠️ **已装时非 superuser 也能跑这条**（PG 先判「已存在」再判权限 · 实测）✓
+   ⇒ ⇒ ⇒ ⇒ 宿主机两库（`pcs` 非 superuser · 已装）⇒ ⇒ ⇒ **不受影响** ✓
+   ⇒ ⇒ ⇒ 未装 + 非 superuser ⇒ ⇒ ⇒ 迁移把它翻译成**指回 DBA 清单的人话错误**（不静默跳过）✓
+2. **`USING NULL::vector` ⇒ 改「临时列三步走」**（Step 6.3 的口径错了）
+   ⇒ ⇒ ⇒ `NULL::vector` = **静默丢数据** ⇒ ⇒ ⇒ 迁移要**在别人库上跑** ⇒ ⇒ ⇒ 不许靠
+   「我们这边恰好 0 行」
+   ⇒ ⇒ ⇒ 三步：`ADD COLUMN … real[]` ⇒ `UPDATE … ARRAY(SELECT jsonb_array_elements_text(...)::real)`
+   ⇒ ⇒ ⇒ ⇒ `ALTER … TYPE <schema>.vector USING <tmp>` ⇒ ⇒ ⇒ ⇒ `DROP COLUMN <tmp>`
+   ⇒ ⇒ ⇒ ⚠️ 子查询**不能**写在 `ALTER … USING` 里 ⇒ ⇒ ⇒ 必须借临时列
+3. **类型名必须带 schema**（Step 6.3 的口径漏了）
+   ⇒ ⇒ ⇒ PG 车道迁移跑在**隔离 schema**（`search_path` 里**没有 `public`**）
+   ⇒ ⇒ ⇒ 不带 schema 的 `vector` **解析不到** ⇒ ⇒ ⇒ 实测 PG 车道 **19 条红**
+   ⇒ ⇒ ⇒ 改：动态查 `pg_extension.extnamespace` ⇒ DDL 写 `<schema>.vector` ✓
+
+### ⚠️ **psycopg3 的绑定形状**（实测 · 写 ORM 时才发现）
+
+`psycopg.types.string.StrDumper.oid == 25`（`text`）⇒ ⇒ ⇒ 传 `str` ⇒ ⇒ ⇒ PG 收的是
+`text` ⇒ ⇒ ⇒ 而 pgvector **没有** `text → vector` 的 cast（实测 `pg_cast`）⇒ ⇒ ⇒
+`column … is of type vector but expression is of type text`
+⇒ ⇒ ⇒ 但有 `double precision[] → vector` 的**赋值** cast ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ `bind_processor` **返回 `list[float]`**（psycopg 适配成 `float8[]` ⇒ PG 赋值 cast 收下）✓
+⇒ ⇒ ⇒ 代价：赋值 cast 只在**赋值上下文**成立 ⇒ ⇒ ⇒ `WHERE embedding_vector = $1` 不可用
+⇒ ⇒ ⇒ ⇒ **本批不落检索**（机制只到「能存能取」）⇒ ⇒ ⇒ 检索侧绑定方式**留待将来**。
+
+- [x] **Step 6.1 · 前置核对（不写码）**
+  已实测：`pcs` **不是** superuser（`rolsuper = false`）⇒ 建不了**新**扩展；
+  `document_chunks` **0 行**；**扩展已装**（宿主机两库 `0.8.1` / 车道实例 `1.0.0`）。
+  ⇒ ⇒ ⇒ 计划原口径「迁移不建扩展」**已订正**（见上面「口径订正 1」）。
+- [x] **Step 6.2 · 写失败测试（迁移 + ORM 同步）**
+  - 迁移幂等：`alembic upgrade head` 跑两次 ⇒ 第二次 **no-op**（实测 `downgrade → upgrade` 环也通过）。
+  - ORM 同步：`uv run alembic check` ⇒ exit **0**（**关键守卫**）。
+  - 列类型：`information_schema.columns.udt_name` = `vector`（**直查库**）。
+  ⇒ ⇒ ⇒ 载体 = 三条车道 + `check_schema_parity.py`（**没另写新用例**：判定全在真库上）。
+- [x] **Step 6.3 · 写迁移 `p10_028`** ⇒ ✅ **按上面三处订正实施**（临时列 + 带 schema + 自建扩展）
+- [x] **Step 6.4 · 改 ORM** ⇒ ✅ `mapped_column(Vector, comment="pgvector 向量（维度不锁）")`
+  ⇒ ✅ `docs/schema_compact_orm.md` 已重生成（`embedding_vector|Vector`）
+- [x] **Step 6.5 · 换 compose / CI 镜像** ⇒ ✅ 两处 compose + 一处 CI ⇒ 同一 digest
+  ⇒ ✅ **额外**：`docker/pgvector-init.sql` 挂进两个 compose 服务（首次初始化建扩展）
+  ⇒ ✅ **额外**：CI 加一步「建扩展」（CI 的 `pcs` 是 superuser ✓）
+- [x] **Step 6.6 · 两库 `alembic check`（独立进程 + 直查库）** ⇒ ✅
+  `pcs` exit **0** · `pcs_test`（**独立进程**）exit **0** · 两库直查 `alembic_version = p10_028`
+  · 两库直查 `udt_name = vector` · 临时列残留 **0**
+- [x] **Step 6.7 · 三条 PG 车道复跑（换 DB 镜像 ⇒ 必跑）** ⇒ ✅ **串行**
+  PG **64 passed** · E2E **56 passed** · pcs_test **104 passed**
+- [x] **Step 6.8 · Commit**
   ```bash
   git add pcs-backend/alembic pcs-backend/app docker-compose.yml .github/workflows docs
   git commit -m "feat(batch1): pgvector 机制落地（扩展 + 列改 vector 不锁维度）（TODO-147）"
   ```
 
-**风险**
-- ⚠️ **本机没有 pgvector 扩展** ⇒ Task 6.6 会红 ⇒ **必须先做 Task 0.1**（sudo 装包 + DBA 建扩展）。
-- ⚠️ 换 DB 镜像 ⇒ 现有卷的 PGDATA 兼容性要验（compose 里 PG18 挂 `/var/lib/postgresql`）⇒
-  E2E / PG 车道跑不起来就是信号 ⇒ **不许**用「删卷重建」掩盖（那是数据丢失）。
+**风险（实测结论）**
+- ✅ **换镜像没丢卷**：`pgtestdata` 保留 ⇒ ⇒ ⇒ 两个车道库（`pcs_pgtest` / `pcs_test`）**都在**
+  ⇒ ⇒ ⇒ ⇒ **没删过任何卷** ✓（compose 里 `postgres` 服务的数据卷 `pgdata` **也没动**）
+- ⚠️ **两个实例的扩展版本不同**（宿主机 `0.8.1` / 车道 `1.0.0`）⇒ ⇒ ⇒ 本仓用不到版本特性
+  ⇒ ⇒ ⇒ （列不加 typmod）⇒ ⇒ ⇒ **不阻塞**，登记在案
+- ⚠️ **compose 的 `postgres` 服务**（5432）本来就 `Exited(1)`（bug-2128 的老问题：
+  卷挂在 `/var/lib/postgresql/data`，而 PG18 要 `/var/lib/postgresql`）⇒ ⇒ ⇒
+  **本批不修**（修它要动卷挂载 ⇒ ⇒ ⇒ 会让既有 `pgdata` 卷里的数据不可见 ⇒ ⇒ ⇒ 属**另一条待裁**）
 
 ---
 

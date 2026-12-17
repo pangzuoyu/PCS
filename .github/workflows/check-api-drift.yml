@@ -28,7 +28,9 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        image: postgres:18
+        # ⚠️ **pgvector 镜像**（TODO-147）⇒ ⇒ ⇒ 迁移 `p10_028` 要 `vector` 类型
+        # ⇒ ⇒ ⇒ digest 钉死 ⇒ ⇒ ⇒ 换版本须改 digest。
+        image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
         env:
           POSTGRES_USER: pcs
           POSTGRES_PASSWORD: pcs_dev
@@ -53,6 +55,24 @@ jobs:
       - name: Install backend deps
         working-directory: pcs-backend
         run: uv sync
+
+      - name: Create pgvector extension (TODO-147)
+        working-directory: pcs-backend
+        env:
+          DATABASE_URL: postgresql+psycopg://pcs:pcs_dev@localhost:5432/pcs
+        # ⚠️ **迁移 `p10_028` 不建扩展**（`CREATE EXTENSION` 要 superuser ⇒
+        #    应用账号建不了）⇒ ⇒ ⇒ CI 里**显式建一次**。
+        # ⚠️ CI 的 `POSTGRES_USER=pcs` 在官方镜像里是 **superuser** ⇒ ⇒ ⇒ 建得了 ✓。
+        # ⚠️ 用 python + 应用自己的驱动（不依赖 runner 上有没有 `psql`）。
+        run: |
+          uv run python -c "
+          import os
+          import sqlalchemy as sa
+          engine = sa.create_engine(os.environ['DATABASE_URL'])
+          with engine.begin() as conn:
+              conn.execute(sa.text('CREATE EXTENSION IF NOT EXISTS vector'))
+          print('vector extension ready')
+          "
 
       - name: Run alembic upgrade head (pcs)
         working-directory: pcs-backend

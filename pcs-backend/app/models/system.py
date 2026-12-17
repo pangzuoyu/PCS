@@ -27,6 +27,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 from app.models.mixins import TimestampMixin
+from app.models.vector_type import Vector
 
 
 class DataLineage(Base):
@@ -222,7 +223,13 @@ class DocumentChunk(Base):
         ForeignKey("projects.project_id"), index=True
     )
     chunk_text: Mapped[str] = mapped_column(Text)
-    embedding_vector: Mapped[list | None] = mapped_column(JSONB, comment="pgvector 落库后转 vector")
+    #: ⚠️ **pgvector 机制**（TODO-147）⇒ ⇒ ⇒ 列类型是 `vector`（**不带 typmod**
+    #: ⇒ ⇒ ⇒ **维度不在 DDL 里** ⇒ ⇒ ⇒ 「维度后定」的裁决成立 ✓）
+    #: ⇒ ⇒ ⇒ ⚠️ **扩展由 DBA 先建**（`CREATE EXTENSION vector` 需 superuser）
+    #: ⇒ ⇒ ⇒ 前置清单见 `docs/deploy-prerequisites.md`。
+    embedding_vector: Mapped[list[float] | None] = mapped_column(
+        Vector, comment="pgvector 向量（维度不锁）"
+    )
     token_count: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
