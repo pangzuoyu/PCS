@@ -224,9 +224,18 @@ Expected: FAIL（工厂仍写旧值 / 迁移文件不存在）
 `downgrade()`：反向映射（⚠️ 反向映射不唯一时 ⇒ 只对**可逆**的条做 ⇒ 其余 `raise` ⇒ 宁可失败也不猜）。
 **幂等**：跑第二遍 ⇒ 每条 `UPDATE` 影响 0 行（因为旧值已不存在）⇒ 守卫断言这一点。
 
-- [ ] **Step 4: 改两个工厂值**（**只影响新建** ⇒ 老行靠迁移）
+- [ ] **Step 4: 改工厂值（**共 4 处** ⇒ 只影响新建 ⇒ 老行靠迁移）**
 
-⚠️ `_get_or_create` 是「存在就不动」⇒ ⇒ ⇒ **只改工厂函数不修老行** ⇒ ⇒ ⇒ 老行**只能靠迁移**（Step 3）。
+⚠️ `_get_or_create` 是「存在就不动」⇒ ⇒ ⇒ **只改工厂函数不修老行** ⇒ ⇒ ⇒ 老行**只能靠迁移**（Step 3）⇒ ⇒ ⇒ **两边都要改**。
+
+| # | 位置 | 现在写的 | 改成 | 备注 |
+|---|---|---|---|---|
+| ① | `app/services/signature_matrix_service.py:874` | `PUBLISHED` | `ISSUED_FOR_USE` | 内置记录级矩阵 |
+| ② | `app/services/project_template_service.py:534` | `DRAFT` | `INFORMATION_ONLY` | 模板派生矩阵 |
+| ③ | `pcs-backend/scripts/seed_e2e_flows.py:709` | `DESIGN` | `ISSUED_FOR_DESIGN` | ⚠️ **E2E 种子矩阵**（`E2E_FLOWS_RECORD_3_LEVEL`）⇒ ⇒ ⇒ **不改 ⇒ E2E 车道红**（E2E 首次签发用的就是 `ISSUED_FOR_DESIGN` ⇒ 归一后两边对得上 ⇒ 才不 409）|
+| ④ | `pcs-backend/scripts/seed_e2e_flows.py:759` | `DESIGN` | `ISSUED_FOR_DESIGN` | ⚠️ 这里是**交付物**侧的 `version_purpose` ⇒ `DESIGN` **不在 13 值词表里**（非法值）⇒ ⇒ ⇒ 顺手归一（`create_version_row` 之后会覆盖它 ⇒ 改它只为**不落非法值**）|
+
+⚠️ **别只改 ①②**：③④ 是**脚本**里的字面量 ⇒ ⇒ ⇒ `grep -rn 'version_purpose="' app/ scripts/` 能一次看全（**手抄第二张表 = 漏改 = 假绿**）。
 
 - [ ] **Step 5: 跑测试 ⇒ PASS**
 
@@ -263,7 +272,7 @@ command.check(cfg)      # ⇒ 退出码 0（255 = 真漂移）
 - [ ] **Step 9: Commit**
 
 ```bash
-git add pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py pcs-backend/app/services/signature_matrix_service.py pcs-backend/app/services/project_template_service.py pcs-backend/tests/services/test_matrix_version_purpose_vocab.py
+git add pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py pcs-backend/app/services/signature_matrix_service.py pcs-backend/app/services/project_template_service.py pcs-backend/scripts/seed_e2e_flows.py pcs-backend/tests/services/test_matrix_version_purpose_vocab.py
 git commit -m "feat(batch2): 签署矩阵 version_purpose 归一到 13 值词表（迁移 p10_029）"
 ```
 
