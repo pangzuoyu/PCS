@@ -65,9 +65,12 @@ describe('BeddPage — 分组 Tab', () => {
   it('渲染 **9 个分组**的 Tab（气象 / 水文地质 / …）', async () => {
     render(<BeddPage />);
     await waitFor(() => expect(screen.getByTestId('bedd-tabs')).toBeTruthy());
-    expect(screen.getByText('气象')).toBeTruthy();
-    expect(screen.getByText('水文地质')).toBeTruthy();
-    expect(screen.getByText('界面条件')).toBeTruthy();
+    // ⚠️ **findByText**（不是同步 `getByText`）⇒ ⇒ ⇒ `bedd-tabs` 容器挂上时
+    //    **Tab 标签**可能还没渲染完 ⇒ ⇒ ⇒ 同步断言在**满载**（整套 vitest 并跑）下会假红
+    //    ⇒ ⇒ ⇒ 2026-12-17 批末闸门实测：满载跑红 1 条 · 单跑绿 · 复跑全绿
+    expect(await screen.findByText('气象')).toBeTruthy();
+    expect(await screen.findByText('水文地质')).toBeTruthy();
+    expect(await screen.findByText('界面条件')).toBeTruthy();
   });
 
   it('表单控件由 uiSchema 驱动（路径前缀 = 分组 ⇒ 控件名去前缀）', async () => {
