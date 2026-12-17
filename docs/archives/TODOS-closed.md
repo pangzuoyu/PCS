@@ -10612,3 +10612,69 @@ HIGH-2 / HIGH-3 与 MEDIUM #4 / #5 ⇒ ⇒ ⇒ **其余 7 条 MEDIUM + 2 条 LOW
 
 ---
 
+## TODO-305: ADR-0025「+ **告警**」⇒ 实现只落 `logger.warning` ⇒ **通知通道未接** 🟡
+
+**证据**：
+
+- ADR-0025：「`actual_data_status` 置 `NEED_RECALC` + `audit_logs.action=CIA_NOTIFIED`
+  + `remarks="SCAN_FAILED"` + **告警**」；
+- ⇒ ⇒ ⇒ 实现落了前两项（`remarks` ⇒ `detail_json.reason`，见 `TODO-303`）
+  ⇒ ⇒ ⇒ **告警**只落了 `logger.warning`（运维在日志里能看见）
+  ⇒ ⇒ ⇒ 仓内有 `app/services/notifications/` ⇒ ⇒ ⇒ **未接**。
+
+**要做什么**：接真正的通知通道（谁收？站内信？邮件？`TODO-225` 是同族的
+「告警的静默与升级路径不存在」⇒ ⇒ ⇒ **建议一起裁**）。
+
+⚠️ **本批只出候选**（2026-12-16 · 裁决实施批 I · 裁决 R5）⇒ ⇒ ⇒
+ADR `docs/adr/0055-notification-channel-options.md`（Status **候选 · 待裁**）⇒ ⇒ ⇒
+候选三通道（**站内信** / 邮件 / 看板或 IM）+ 影响面（收件人定义 · 去重与幂等 ·
+**推送须在 commit 之后** · `NotificationKind` 词表须回 ADR-0049 补记 · 失败降级）
+⇒ ⇒ ⇒ ⚠️ 通道选型 + 收件人定义 = **产品裁决** ⇒ ⇒ ⇒ **不代裁**
+⇒ ⇒ ⇒ 本条**仍开着**（ADR-0025 的告警**仍是日志级**）。
+
+✅ **已闭**（2026-12-17 · 裁决实施批 J · commit `44fee060`）⇒ ⇒ ⇒
+**用户裁决：通道 = 站内信**（复用 `InAppChannel`）⇒ ⇒ ⇒ 收件人/粒度/频次/kind
+由批 J 代裁（项目内全局角色 `DESIGNER` · 每台设备一条 · **仅首次**进入
+`NEED_RECALC` 时提醒 · kind `EQUIPMENT_NEED_RECALC`）⇒ ⇒ ⇒
+落地：`app/services/cia_engine.py::_record_scan_outcome` 调 `notify_role`
+⇒ ⇒ ⇒ 载荷进收集箱 ⇒ **worker 在 `commit()` 之后**才 `publish`
+⇒ ⇒ ⇒ 通知写失败 ⇒ catch + 日志 ⇒ **不炸扫描轮**（savepoint 保护状态与审计行）
+⇒ ⇒ ⇒ 没人收件 ⇒ 不抛、不写行 ⇒ ⇒ ⇒
+ADR `0055` 转 **accepted** + ADR-0049 补记第 5 个 kind ⇒ ⇒ ⇒
+前端 `notifications.ts` 补标签/配色 ⇒ ⇒ ⇒
+测试：后端 `tests/services/test_cia_alert_notification.py`（8 条）·
+前端 `tests/api/notifications.test.ts`（4 条）⇒ ⇒ ⇒ **零迁移、零契约变更**。
+
+## TODO-316: 存量 `config_assets` **垃圾行**（`pcs` 1276 条）🟢
+
+**证据**（2026-12-15 · 批 E 实测）：`pcs` 库 `config_assets` 有 **1276** 行
+⇒ ⇒ ⇒ 多为 `asset-<uuid>` 形态（**无业务语义**的历史行）⇒ ⇒ ⇒ 批次 E 的迁移
+`p10_023` **不动它们**（只给 `project_templates` 建的行补资产）。
+
+⚠️ **为什么不在本批清** —— 清理 = **删业务数据** ⇒ ⇒ ⇒ 须先确认这些行**真的没人引用**
+⇒ ⇒ ⇒ 不在批 E 范围 ⇒ ⇒ ⇒ 登记。
+
+**归属**：独立数据清理批（需先出「哪些行可删」的判定报告）。
+
+✅ **判定报告已出**（2026-12-16 · 裁决实施批 I · T8 · 裁决 R6）⇒ ⇒ ⇒
+脚本 `pcs-backend/scripts/report_config_asset_garbage.py`（**只报告不删** ·
+候选判据 = `name like 'asset-%'` AND `created_by IS NULL` AND `category='CATEGORY_1'`
+AND `status='DRAFT'` · 逐行统计 **8 张子表**的引用数）
+⇒ ⇒ ⇒ dev 库实测：**候选 1276 行** ⇒ ⇒ ⇒ **可删（零引用）0 行**
+⇒ ⇒ ⇒ 全部被 `template_files` 引用（各有 1 条）⇒ ⇒ ⇒
+⚠️ **删除动作待人裁**（删业务数据不可逆 ⇒ 不由脚本代劳）⇒ ⇒ ⇒ 本条**部分闭** ⇒ ⇒ ⇒ 仍开着。
+
+✅ **已闭**（2026-12-17 · 裁决实施批 J · commit `95347bbf`）⇒ ⇒ ⇒
+**原口径是假象**：每行候选只被**同批残留行**引用（`template_files` 行 ·
+`file_path` 全在 `/tmp/seq_test/` · `name` ∈ {`tpl1.xlsx`,`tpl2.xlsx`}）
+⇒ ⇒ ⇒ **垃圾单元是「一对」**（asset + 它那条模板文件行）⇒ ⇒ ⇒ 引用者**自己
+也是残留** ⇒ ⇒ ⇒ 不构成真引用 ⇒ ⇒ ⇒ 原报的「可删 0 行」不成立 ⇒ ⇒ ⇒
+**口径修正**：真引用 = 引用总数 − **残留签名**命中数（签名 = 物理文件在临时目录
+⇒ 该子行本身也是测试遗留）⇒ ⇒ ⇒ 无签名的表（其余 7 张）一律算真引用（偏保守）
+⇒ ⇒ ⇒ 修正后：**可删 1276 行**（`pcs`）/ 34 行（`pcs_test`）⇒ ⇒ ⇒
+⚠️ **用户裁决：全留，只修判定口径** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本批不删任何数据**
+⇒ ⇒ ⇒ 删除动作**取消** ⇒ ⇒ ⇒ 本条闭 ⇒ ⇒ ⇒ 残留行保留（唯一已知遗留：
+`template_version_seq` 的全局 `max` 仍被这些行**顶住** ⇒ 新建模板起始序号偏大）
+⇒ ⇒ ⇒ 守卫：`tests/scripts/test_report_config_asset_garbage.py`（4 条：成对删判据 ·
+真引用判据 · 保守口径 · 候选判据**没被放宽**）⇒ ⇒ ⇒ 脚本**只读**（永不 DELETE）。
+

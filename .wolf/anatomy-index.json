@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T15:19:23.723Z",
-    "fileCount": 2121,
+    "lastScanned": "2026-12-17T02:54:56.479Z",
+    "fileCount": 2128,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "62c2fd8f7061df5202ac75a1c8ed10b4dd13a573dd5aa6c05f7ca360f088acc3",
-    "storeUpdatedAt": "2026-12-16T15:19:23.739Z",
-    "rootHash": "2dc59812c7704930"
+    "renderedHash": "b4d74f433db4ebe13acb599b121f065b56701f5bab3525fa5ca5fd15a4d63526",
+    "storeUpdatedAt": "2026-12-17T02:54:56.495Z",
+    "rootHash": "e939779266c275de"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -1084,11 +1084,11 @@
     },
     "docs/adr/README.md": {
       "description": "Project documentation",
-      "tokens": 1025,
-      "hash": "30356e7636ee4cf1",
-      "size": 7127,
-      "mtimeMs": 1797432308143.4258,
-      "updatedAt": "2026-12-16T14:45:08.201Z",
+      "tokens": 1064,
+      "hash": "ccbe1208d54c78f1",
+      "size": 7303,
+      "mtimeMs": 1797471898214.2295,
+      "updatedAt": "2026-12-17T01:44:58.269Z",
       "source": "hook"
     },
     "docs/adr/signatures/0028-acceptance-resolution.md": {
@@ -12353,11 +12353,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 49505,
-      "hash": "1c8d0a98ba37aea4",
-      "size": 317839,
-      "mtimeMs": 1797433756254.767,
-      "updatedAt": "2026-12-16T15:09:16.317Z",
+      "tokens": 47122,
+      "hash": "2e98ffa25ec748b3",
+      "size": 303021,
+      "mtimeMs": 1797475478126.5195,
+      "updatedAt": "2026-12-17T02:44:38.185Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -31242,11 +31242,11 @@
     },
     "pcs-backend/tests/alembic/test_p9_005_notifications.py": {
       "description": "P9A C0 迁移基座的 schema 断言 —— notifications（ADR-0049 §①/§③）。",
-      "tokens": 1611,
-      "hash": "498107eaae67fa0a",
-      "size": 7317,
-      "mtimeMs": 1792458250400.7434,
-      "updatedAt": "2026-10-20T01:04:10.456Z",
+      "tokens": 2183,
+      "hash": "2d2de751818a75b7",
+      "size": 10078,
+      "mtimeMs": 1797473815458.4314,
+      "updatedAt": "2026-12-17T02:16:55.512Z",
       "source": "hook",
       "symbols": [
         {
@@ -31337,43 +31337,57 @@
           "name": "test_detail_json_is_jsonb",
           "kind": "fn",
           "startLine": 127,
-          "endLine": 143,
-          "tokens": 148
+          "endLine": 146,
+          "tokens": 199
         },
         {
-          "name": "test_kind_has_the_4_wired_triggers",
+          "name": "test_kind_has_the_5_wired_triggers",
           "kind": "fn",
-          "startLine": 144,
-          "endLine": 149,
-          "tokens": 55
+          "startLine": 147,
+          "endLine": 154,
+          "tokens": 75
         },
         {
           "name": "test_kind_enum_has_no_extra_members",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 161,
-          "tokens": 88
+          "startLine": 155,
+          "endLine": 167,
+          "tokens": 108
         },
         {
           "name": "test_kind_enum_values_equal_names",
           "kind": "fn",
-          "startLine": 162,
-          "endLine": 167,
+          "startLine": 168,
+          "endLine": 173,
           "tokens": 53
         },
         {
           "name": "test_kind_column_is_string_not_pg_enum",
           "kind": "fn",
-          "startLine": 168,
-          "endLine": 174,
+          "startLine": 174,
+          "endLine": 180,
           "tokens": 73
         },
         {
           "name": "test_title_and_body_are_not_null",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 179,
-          "tokens": 54
+          "startLine": 181,
+          "endLine": 186,
+          "tokens": 55
+        },
+        {
+          "name": "test_notifications_created_index_exists",
+          "kind": "fn",
+          "startLine": 187,
+          "endLine": 215,
+          "tokens": 289
+        },
+        {
+          "name": "test_cleanup_query_has_its_own_index_shape",
+          "kind": "fn",
+          "startLine": 216,
+          "endLine": 236,
+          "tokens": 196
         }
       ]
     },
@@ -32038,11 +32052,11 @@
     },
     "pcs-backend/app/schemas/notification.py": {
       "description": "通知读 / 标已读 API 的响应 schema（SPEC P9A-NOT-001/005）。",
-      "tokens": 1074,
-      "hash": "a70f4714d64bc26e",
-      "size": 4800,
-      "mtimeMs": 1797039231622.4045,
-      "updatedAt": "2026-12-12T01:33:51.670Z",
+      "tokens": 1072,
+      "hash": "c88c61ae145dc7c8",
+      "size": 4790,
+      "mtimeMs": 1797472203078.3013,
+      "updatedAt": "2026-12-17T01:50:03.133Z",
       "source": "hook",
       "symbols": [
         {
@@ -36184,18 +36198,18 @@
     },
     "pcs-frontend/src/api/notifications.ts": {
       "description": "通知 API 客户端（P9A Z 收口 · SPEC §6.20 · ADR-0049 §①）。",
-      "tokens": 634,
-      "hash": "f3eb231b533d6a06",
-      "size": 2855,
-      "mtimeMs": 1792514458836.7065,
-      "updatedAt": "2026-10-20T16:40:58.884Z",
+      "tokens": 662,
+      "hash": "73f3b8cbd9ff6eb4",
+      "size": 2966,
+      "mtimeMs": 1797472225436.4102,
+      "updatedAt": "2026-12-17T01:50:25.500Z",
       "source": "hook",
       "symbols": [
         {
           "name": "isUnread",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 70,
+          "startLine": 70,
+          "endLine": 73,
           "tokens": 36
         }
       ]
@@ -70934,11 +70948,11 @@
     },
     "pcs-backend/app/core/enums.py": {
       "description": "业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。",
-      "tokens": 7038,
-      "hash": "2f201d5a09f684b9",
-      "size": 33289,
-      "mtimeMs": 1797342294839.0535,
-      "updatedAt": "2026-12-15T13:44:54.891Z",
+      "tokens": 7098,
+      "hash": "48c35b6c8ec831ce",
+      "size": 33603,
+      "mtimeMs": 1797472114249.0317,
+      "updatedAt": "2026-12-17T01:48:34.333Z",
       "source": "hook",
       "symbols": [
         {
@@ -71148,8 +71162,8 @@
           "name": "ReliefScenario",
           "kind": "class",
           "startLine": 699,
-          "endLine": 799,
-          "tokens": 864
+          "endLine": 804,
+          "tokens": 924
         }
       ]
     },
@@ -72829,46 +72843,46 @@
     },
     "pcs-backend/app/services/cia_engine.py": {
       "description": "CIA 变更影响分析引擎（Sprint 3）。",
-      "tokens": 7106,
-      "hash": "3eef6af8e04cae8d",
-      "size": 29303,
-      "mtimeMs": 1797430128143.5117,
-      "updatedAt": "2026-12-16T14:08:48.195Z",
+      "tokens": 7888,
+      "hash": "a7c1d62e15ce3be2",
+      "size": 32674,
+      "mtimeMs": 1797472149932.9348,
+      "updatedAt": "2026-12-17T01:49:09.986Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_content_hash",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 114,
+          "startLine": 99,
+          "endLine": 117,
           "tokens": 162
         },
         {
           "name": "_mark_stale_via_fsm",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 132,
+          "startLine": 118,
+          "endLine": 135,
           "tokens": 156
         },
         {
           "name": "CIAEngine",
           "kind": "class",
-          "startLine": 133,
-          "endLine": 667,
-          "tokens": 5581
+          "startLine": 136,
+          "endLine": 743,
+          "tokens": 6319
         },
         {
           "name": "_pk",
           "kind": "fn",
-          "startLine": 668,
-          "endLine": 685,
+          "startLine": 744,
+          "endLine": 761,
           "tokens": 164
         },
         {
           "name": "mark_stale_then_propagate",
           "kind": "fn",
-          "startLine": 686,
-          "endLine": 714,
+          "startLine": 762,
+          "endLine": 790,
           "tokens": 187
         }
       ]
@@ -76152,79 +76166,79 @@
     },
     "pcs-backend/app/services/equip_list/linkage.py": {
       "description": "设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。",
-      "tokens": 3038,
-      "hash": "fe3923b393db092b",
-      "size": 13480,
-      "mtimeMs": 1797430150156.4673,
-      "updatedAt": "2026-12-16T14:09:10.210Z",
+      "tokens": 3105,
+      "hash": "a727c4cacbbd5ef9",
+      "size": 13794,
+      "mtimeMs": 1797472175786.6094,
+      "updatedAt": "2026-12-17T01:49:35.843Z",
       "source": "hook",
       "symbols": [
         {
           "name": "sync_equipment_sources",
           "kind": "fn",
-          "startLine": 74,
-          "endLine": 141,
-          "tokens": 676
+          "startLine": 75,
+          "endLine": 148,
+          "tokens": 727
         },
         {
           "name": "_auto_sync_enabled",
           "kind": "fn",
-          "startLine": 142,
-          "endLine": 172,
+          "startLine": 149,
+          "endLine": 179,
           "tokens": 295
         },
         {
           "name": "_existing_device_keys",
           "kind": "fn",
-          "startLine": 173,
-          "endLine": 215,
+          "startLine": 180,
+          "endLine": 222,
           "tokens": 444
         },
         {
           "name": "_chunks",
           "kind": "fn",
-          "startLine": 216,
-          "endLine": 221,
+          "startLine": 223,
+          "endLine": 228,
           "tokens": 60
         },
         {
           "name": "_auto_create_devices",
           "kind": "fn",
-          "startLine": 222,
-          "endLine": 289,
+          "startLine": 229,
+          "endLine": 296,
           "tokens": 748
         },
         {
           "name": "_source_service_for",
           "kind": "fn",
-          "startLine": 290,
-          "endLine": 309,
+          "startLine": 297,
+          "endLine": 316,
           "tokens": 174
         }
       ]
     },
     "pcs-backend/app/workers/cia_tasks.py": {
       "description": "ARQ CIA 定时任务（Sprint 3）。",
-      "tokens": 604,
-      "hash": "88187c6e95066d06",
-      "size": 2744,
-      "mtimeMs": 1797430154566.4587,
-      "updatedAt": "2026-12-16T14:09:14.619Z",
+      "tokens": 736,
+      "hash": "4ca4b9d9b1b9fe95",
+      "size": 3300,
+      "mtimeMs": 1797472188034.8337,
+      "updatedAt": "2026-12-17T01:49:48.089Z",
       "source": "hook",
       "symbols": [
         {
           "name": "scan_stale_incremental",
           "kind": "fn",
-          "startLine": 19,
-          "endLine": 31,
-          "tokens": 132
+          "startLine": 21,
+          "endLine": 36,
+          "tokens": 172
         },
         {
           "name": "scan_stale_full",
           "kind": "fn",
-          "startLine": 32,
-          "endLine": 65,
-          "tokens": 350
+          "startLine": 37,
+          "endLine": 74,
+          "tokens": 411
         }
       ]
     },
@@ -80626,47 +80640,61 @@
       ]
     },
     "pcs-backend/scripts/report_config_asset_garbage.py": {
-      "description": "配置资产**疑似垃圾**判定报告（`TODO-316` · 裁决实施批 I · T8）。",
-      "tokens": 1482,
-      "hash": "110e607bdd9a5811",
-      "size": 6115,
-      "mtimeMs": 1797430392836.0952,
-      "updatedAt": "2026-12-16T14:13:12.891Z",
+      "description": "配置资产**疑似垃圾**判定报告（`TODO-316` · 裁决实施批 I · T8 · 口径修于批 J）。",
+      "tokens": 2541,
+      "hash": "d4af5cb3b86419a8",
+      "size": 10984,
+      "mtimeMs": 1797471779501.5933,
+      "updatedAt": "2026-12-17T01:42:59.564Z",
       "source": "hook",
       "symbols": [
         {
           "name": "candidates_stmt",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 98,
+          "startLine": 128,
+          "endLine": 137,
           "tokens": 76
         },
         {
-          "name": "count_references",
+          "name": "_chunks",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 112,
-          "tokens": 126
+          "startLine": 138,
+          "endLine": 142,
+          "tokens": 36
+        },
+        {
+          "name": "_count_by_asset",
+          "kind": "fn",
+          "startLine": 143,
+          "endLine": 161,
+          "tokens": 175
+        },
+        {
+          "name": "_count_residual_by_asset",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 181,
+          "tokens": 198
         },
         {
           "name": "build_report",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 138,
-          "tokens": 231
+          "startLine": 182,
+          "endLine": 242,
+          "tokens": 542
         },
         {
           "name": "_run",
           "kind": "fn",
-          "startLine": 139,
-          "endLine": 162,
-          "tokens": 248
+          "startLine": 243,
+          "endLine": 278,
+          "tokens": 358
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 184,
+          "startLine": 279,
+          "endLine": 300,
           "tokens": 172
         }
       ]
@@ -80748,12 +80776,12 @@
       "source": "hook"
     },
     "docs/adr/0055-notification-channel-options.md": {
-      "description": "ADR-0055：ADR-0025「**+ 告警**」的**通知通道**候选（**候选 · 待裁**）",
-      "tokens": 782,
-      "hash": "e936e4cbc0902272",
-      "size": 5116,
-      "mtimeMs": 1797432256932.189,
-      "updatedAt": "2026-12-16T14:44:16.986Z",
+      "description": "ADR-0055：ADR-0025「**+ 告警**」的**通知通道**（**accepted** · 通道 = 站内信）",
+      "tokens": 1210,
+      "hash": "ca68ee74b4c7c502",
+      "size": 8140,
+      "mtimeMs": 1797471862766.928,
+      "updatedAt": "2026-12-17T01:44:22.819Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch9.md": {
@@ -80763,6 +80791,192 @@
       "size": 12525,
       "mtimeMs": 1797434363668.5315,
       "updatedAt": "2026-12-16T15:19:23.723Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-17-ruling-implementation-batch10.md": {
+      "description": "裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径",
+      "tokens": 1233,
+      "hash": "8bfeda4468330dce",
+      "size": 7594,
+      "mtimeMs": 1797473633907.152,
+      "updatedAt": "2026-12-17T02:13:53.960Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/scripts/test_report_config_asset_garbage.py": {
+      "description": "`scripts/report_config_asset_garbage.py` 的单测（`TODO-316` · 裁决实施批 J）。",
+      "tokens": 1009,
+      "hash": "b87edd6f9c2fc04d",
+      "size": 4110,
+      "mtimeMs": 1797471785885.4644,
+      "updatedAt": "2026-12-17T01:43:05.944Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_candidate_asset",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 32,
+          "tokens": 72
+        },
+        {
+          "name": "_template_file",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 46,
+          "tokens": 99
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 67,
+          "tokens": 201
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 85,
+          "tokens": 160
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 109,
+          "tokens": 182
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 126,
+          "tokens": 150
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_cia_alert_notification.py": {
+      "description": "CIA 告警接**站内信**（ADR-0055 · `TODO-305` · 裁决实施批 J · T3）。",
+      "tokens": 2272,
+      "hash": "804b7a25601d7657",
+      "size": 9061,
+      "mtimeMs": 1797472371675.323,
+      "updatedAt": "2026-12-17T01:52:51.733Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_make_equipment",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 49,
+          "tokens": 95
+        },
+        {
+          "name": "_fail_once",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 60,
+          "tokens": 93
+        },
+        {
+          "name": "_notifications",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 67,
+          "tokens": 57
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 91,
+          "tokens": 220
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 111,
+          "tokens": 160
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 135,
+          "tokens": 185
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 136,
+          "endLine": 153,
+          "tokens": 142
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 183,
+          "tokens": 247
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 184,
+          "endLine": 210,
+          "tokens": 208
+        },
+        {
+          "name": "test_commit_",
+          "kind": "fn",
+          "startLine": 211,
+          "endLine": 239,
+          "tokens": 265
+        },
+        {
+          "name": "test_commit_",
+          "kind": "fn",
+          "startLine": 240,
+          "endLine": 272,
+          "tokens": 316
+        }
+      ]
+    },
+    "pcs-frontend/tests/api/notifications.test.ts": {
+      "description": "通知 `kind` 的**呈现映射**（ADR-0055 · `TODO-305` · 裁决实施批 J · T3）。",
+      "tokens": 393,
+      "hash": "c975c6bef8acc60e",
+      "size": 1797,
+      "mtimeMs": 1797472401484.3992,
+      "updatedAt": "2026-12-17T01:53:21.537Z",
+      "source": "hook"
+    },
+    "docs/ce-decisions/2026-12-17-open-item-rulings-request.md": {
+      "description": "裁决请求单 · 台账剩余 30 条的**口径裁决**（2026-12-17）",
+      "tokens": 1744,
+      "hash": "9d50ce2d3b5b7e74",
+      "size": 12672,
+      "mtimeMs": 1797475475262.6228,
+      "updatedAt": "2026-12-17T02:44:35.316Z",
+      "source": "hook"
+    },
+    "docs/ce-decisions/2026-12-17-open-item-rulings.md": {
+      "description": "裁决记录 · 台账剩余开条目的**口径裁决**（2026-12-17）",
+      "tokens": 2014,
+      "hash": "842e24381a60b2b2",
+      "size": 14523,
+      "mtimeMs": 1797475471587.7559,
+      "updatedAt": "2026-12-17T02:44:31.641Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-17-ruling-batch10.md": {
+      "description": "QA 报告 · PCS 后端 · 裁决实施批 J（2026-12-17）",
+      "tokens": 1633,
+      "hash": "530f3b00b6f2ed9a",
+      "size": 9428,
+      "mtimeMs": 1797476096425.0383,
+      "updatedAt": "2026-12-17T02:54:56.479Z",
       "source": "hook"
     }
   }

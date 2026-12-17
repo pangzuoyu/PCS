@@ -10638,6 +10638,83 @@
       "fix_commit": "cf32b95a",
       "occurrences": 1,
       "last_seen": "2026-12-16"
+    },
+    {
+      "id": "bug-2404",
+      "timestamp": "2026-12-17T11:00:00+08:00",
+      "error_message": "配置资产垃圾判定报告给出「零可删」—— 1276 行候选全部被判「被引用，不可删」",
+      "file": "pcs-backend/scripts/report_config_asset_garbage.py",
+      "root_cause": "判定把**同批残留行**的引用算成「真引用」⇒ ⇒ ⇒ 每条 asset 行都被它自己那条 `template_files` 残留行「引用」⇒ ⇒ ⇒ 全部判「不可删」⇒ ⇒ ⇒ 报告结论（「零可删」）是**假象**。真实关系是**成对**的：asset 行 + 它那条残留子行 ⇒ ⇒ ⇒ 引用者本身也是残留 ⇒ ⇒ ⇒ 引用不构成保护（真引用 = 引用总数 − 残留签名命中数 ⇒ pcs 可删 1276 / pcs_test 可删 34）。",
+      "fix": "改判定口径：算「真引用」时**扣掉残留签名命中数**；垃圾单元按「一对」（asset + 其残留子行）识别 ⇒ ⇒ ⇒ 补 4 条守卫测试（自引用对不算真引用 / 成对识别 / 无签名表一律当真引用 / 真引用成立时判不可删）⇒ ⇒ ⇒ 报告脚本零删除动作（只报告）。",
+      "tags": [
+        "batch-j",
+        "todo-316",
+        "judgment",
+        "false-conclusion",
+        "report-script"
+      ],
+      "related_bugs": [],
+      "fix_commit": "95347bbf",
+      "occurrences": 1,
+      "last_seen": "2026-12-17"
+    },
+    {
+      "id": "bug-2405",
+      "timestamp": "2026-12-17T11:00:00+08:00",
+      "error_message": "Failed: DID NOT RAISE RuntimeError —— 用例「commit 失败 ⇒ 不推送」没触发异常",
+      "file": "pcs-backend/tests/services/test_cia_alert_notification.py",
+      "root_cause": "假的 session 替身写 `async def __aenter__(self): return db_session` ⇒ ⇒ ⇒ 被测代码拿到的是**真 session** ⇒ ⇒ ⇒ `commit()` **成功** ⇒ ⇒ ⇒ 「commit 失败」那条路径**根本没被走到** ⇒ ⇒ ⇒ 用例看着存在、实际零覆盖（假绿）。",
+      "fix": "改成 `async def __aenter__(self): return self` ⇒ ⇒ ⇒ 异常照抛 ⇒ ⇒ ⇒ `pytest.raises(RuntimeError)` 通过 ⇒ ⇒ ⇒ 8 条新用例全绿。判据：替身上下文管理器必须返回**替身自己**；凡断言「某操作没发生」的用例，先确认替身**真让那个操作失败**。",
+      "tags": [
+        "batch-j",
+        "test-double",
+        "fake-session",
+        "false-green",
+        "todo-305"
+      ],
+      "related_bugs": [],
+      "fix_commit": "44fee060",
+      "occurrences": 1,
+      "last_seen": "2026-12-17"
+    },
+    {
+      "id": "bug-2406",
+      "timestamp": "2026-12-17T11:00:00+08:00",
+      "error_message": "pytest 只输出「3 warnings in 0.07s」—— 跑了 0 个用例",
+      "file": "pcs-backend（pytest 命令行）",
+      "root_cause": "pytest 命令里列了一个**不存在的路径**（`tests/services/test_cia_event_decoupling.py`，真实路径是 `tests/test_cia_event_decoupling.py`）⇒ ⇒ ⇒ pytest **usage error**（收集到 0）⇒ ⇒ ⇒ 退出码非 0 但输出里**没有 FAILED 也没有 passed** ⇒ ⇒ ⇒ 容易误读成「没有用例可跑」。",
+      "fix": "改正路径 ⇒ ⇒ ⇒ 82 passed。判据：**「0 用例」先当 usage error 看**（查路径拼写），不要当成「这块没测试」。",
+      "tags": [
+        "batch-j",
+        "tooling",
+        "pytest",
+        "usage-error",
+        "wrong-path"
+      ],
+      "related_bugs": [],
+      "fix_commit": "44fee060",
+      "occurrences": 1,
+      "last_seen": "2026-12-17"
+    },
+    {
+      "id": "bug-2407",
+      "timestamp": "2026-12-17T12:30:00+08:00",
+      "error_message": "批末默认车道红 2 条 —— ① `test_kind_enum_has_no_extra_members`：kind 多出计划外的成员 'EQUIPMENT_NEED_RECALC' ② `test_gate_exits_zero`：文档闸 exit 1（模块依赖图过期）",
+      "file": "pcs-backend/tests/alembic/test_p9_005_notifications.py · docs/architecture/module-dependencies.md",
+      "root_cause": "两条都是**批 J 落地后本该同步、没同步**的下游：① 枚举守卫测试把 `NotificationKind` 的接线集合**钉死成 4 值**（守卫本意 = 「新增触发源要先回 ADR-0049 记一笔」）⇒ ⇒ ⇒ 本批已回 ADR-0049 补记 ⇒ ⇒ ⇒ 守卫该**随之更新**（不是守卫错）；② 批 J 新增了 `cia_engine → app.schemas.notification / app.services.notifications`、`workers → …` 的 import ⇒ ⇒ ⇒ `docs/architecture/module-dependencies.md` 是**生成物** ⇒ ⇒ ⇒ 不重生成 ⇒ 文档闸（`check_docs_complete.sh`）红。",
+      "fix": "① 守卫测试改 5 值（`EQUIPMENT_NEED_RECALC` 带 ADR-0049 补记出处注释）⇒ ⇒ ⇒ 22 passed；② 跑 `cd pcs-backend && uv run python scripts/gen_module_dependencies.py` 重生成依赖图（359 模块，4 行变化）⇒ ⇒ ⇒ `bash scripts/check_docs_complete.sh` exit 0。判据：**动了 import ⇒ 依赖图是生成物 ⇒ 必须重生成**（同 cerebrum 的「改 import ⇒ 依赖图过期 ⇒ 文档闸红」）。",
+      "tags": [
+        "batch-j",
+        "default-lane",
+        "guard-test",
+        "generated-artifact",
+        "module-dependencies",
+        "todo-305"
+      ],
+      "related_bugs": [],
+      "fix_commit": null,
+      "occurrences": 1,
+      "last_seen": "2026-12-17"
     }
   ]
 }

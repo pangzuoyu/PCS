@@ -7626,3 +7626,47 @@
 | 23:08 | Edited TODOS.md | 1→6 lines | ~66 |
 | 23:09 | Edited TODOS.md | expanded (+14 lines) | ~292 |
 | 23:19 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-16-ruling-batch9.md | — | ~2399 |
+| 09:41 | Created docs/superpowers/plans/2026-12-17-ruling-implementation-batch10.md | — | ~1292 |
+| 09:42 | Created pcs-backend/scripts/report_config_asset_garbage.py | — | ~2541 |
+| 09:43 | Created pcs-backend/tests/scripts/test_report_config_asset_garbage.py | — | ~1009 |
+| 09:44 | Edited docs/adr/0055-notification-channel-options.md | expanded (+6 lines) | ~129 |
+| 09:44 | Edited docs/adr/0055-notification-channel-options.md | 3→3 lines | ~43 |
+| 09:44 | Edited docs/adr/0055-notification-channel-options.md | expanded (+33 lines) | ~403 |
+| 09:44 | Edited docs/adr/README.md | inline fix | ~55 |
+| 09:44 | Edited docs/adr/README.md | 1→2 lines | ~71 |
+| 09:44 | Edited docs/adr/README.md | inline fix | ~19 |
+| 09:48 | Edited pcs-backend/app/core/enums.py | 3→6 lines | ~57 |
+| 09:48 | Edited pcs-backend/app/core/enums.py | 2→4 lines | ~56 |
+| 09:48 | Edited pcs-backend/app/services/cia_engine.py | added 2 import(s) | ~243 |
+| 09:48 | Edited pcs-backend/app/services/cia_engine.py | modified __init__() | ~249 |
+| 09:49 | Edited pcs-backend/app/services/cia_engine.py | expanded (+7 lines) | ~252 |
+| 09:49 | Edited pcs-backend/app/services/cia_engine.py | added error handling | ~521 |
+| 09:49 | Edited pcs-backend/app/services/equip_list/linkage.py | modified sync_equipment_sources() | ~192 |
+| 09:49 | Edited pcs-backend/app/services/equip_list/linkage.py | added 1 import(s) | ~47 |
+| 09:49 | Edited pcs-backend/app/workers/cia_tasks.py | modified scan_stale_incremental() | ~268 |
+| 09:49 | Edited pcs-backend/app/workers/cia_tasks.py | 6→10 lines | ~123 |
+| 09:50 | Edited pcs-backend/app/schemas/notification.py | "NotificationKind 四值之一" → "NotificationKind 五值之一" | ~16 |
+| 09:50 | Edited pcs-frontend/src/api/notifications.ts | 20→23 lines | ~192 |
+| 09:51 | Created pcs-backend/tests/services/test_cia_alert_notification.py | — | ~2280 |
+| 09:51 | Edited pcs-backend/tests/services/test_cia_alert_notification.py | modified __aenter__() | ~63 |
+| 09:52 | Edited pcs-backend/tests/services/test_cia_alert_notification.py | inline fix | ~18 |
+| 09:53 | Created pcs-frontend/tests/api/notifications.test.ts | — | ~393 |
+| 10:07 | Edited TODOS.md | 2→1 lines | ~23 |
+| 10:07 | Edited TODOS.md | 2→1 lines | ~13 |
+| 10:07 | Edited TODOS.md | expanded (+13 lines) | ~257 |
+| 10:07 | Edited TODOS.md | expanded (+14 lines) | ~229 |
+| 10:07 | Edited TODOS.md | 2→4 lines | ~319 |
+| 10:13 | Edited docs/superpowers/plans/2026-12-17-ruling-implementation-batch10.md | inline fix | ~44 |
+| 10:13 | Edited docs/superpowers/plans/2026-12-17-ruling-implementation-batch10.md | inline fix | ~47 |
+| 10:16 | Edited pcs-backend/tests/alembic/test_p9_005_notifications.py | test_kind_has_the_4_wired_triggers() → test_kind_has_the_5_wired_triggers() | ~308 |
+| 10:33 | Created docs/ce-decisions/2026-12-17-open-item-rulings-request.md | — | ~1801 |
+| 10:35 | Created docs/ce-decisions/2026-12-17-open-item-rulings.md | — | ~1129 |
+| 10:37 | Created docs/ce-decisions/2026-12-17-open-item-rulings.md | — | ~2111 |
+| 10:38 | Edited TODOS.md | expanded (+16 lines) | ~355 |
+| 10:44 | Edited docs/ce-decisions/2026-12-17-open-item-rulings.md | 13→13 lines | ~235 |
+| 10:44 | Edited docs/ce-decisions/2026-12-17-open-item-rulings-request.md | 2→7 lines | ~71 |
+| 10:44 | Edited TODOS.md | 3→5 lines | ~74 |
+| 10:46 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-ruling-batch10.md | — | ~1122 |
+| 10:47 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-ruling-batch10.md | 2→2 lines | ~43 |
+| 10:54 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-ruling-batch10.md | 2→2 lines | ~55 |
+| 10:54 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-ruling-batch10.md | expanded (+57 lines) | ~657 |

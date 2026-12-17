@@ -37917,7 +37917,7 @@
           "kind": {
             "type": "string",
             "title": "Kind",
-            "description": "NotificationKind 四值之一"
+            "description": "NotificationKind 五值之一"
           },
           "title": {
             "type": "string",
