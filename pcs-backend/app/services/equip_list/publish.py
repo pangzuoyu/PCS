@@ -30,10 +30,11 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass, field
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, exists, func, literal, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.expression import Exists
 
-from app.core.enums import ActualDataStatus, RecordSignStatus9, to_value
+from app.core.enums import ActualDataStatus, RecordSignStatus9
 from app.core.errors import PcsError
 from app.db.locking import apply_row_lock
 from app.models.equipment import EquipmentList
@@ -41,7 +42,7 @@ from app.models.project import Project
 from app.models.report import ReportFile
 from app.schemas.equip_list import PublishWindowSnapshot
 from app.schemas.report_style import ReportStyle
-from app.services.equip_list.source_resolver import get_source_sign_statuses
+from app.services.equip_list.source_modules import SOURCE_MODULE_SPECS
 from app.services.report import report_service
 
 #: 显式声明的窗口期**上限**（秒）⇒ 实施计划 D3 的**人裁**口径
@@ -96,31 +97,135 @@ class WindowAcceptance:
     reason: str
 
 
-def _locked_equipment_stmt(project_id: uuid.UUID) -> Select[tuple]:
-    """本项目设备行的**加锁读**语句（判据所在的表必须自己被锁）。
+def _locked_equipment_rows_stmt(project_id: uuid.UUID) -> Select[tuple]:
+    """本项目设备行的**加锁读**语句（**子查询用** · `TODO-313`）。
 
     ⚠️ **为什么要锁**（评审 H-1 · 2026-12-15）：闸读完判据之后还要**取数 + 渲染
     + 落盘**，那段时间里 CIA 联动会把设备行改成 STALE ⇒ ⇒ ⇒ 交付出去的那份
     一览表**不再是被判过的那份** ⇒ 审计里却写着「窗口干净」。
     ⇒ ⇒ ⇒ 锁住判据所在的行 ⇒ 联动只能等我们提交 ⇒ 发布件 ≡ 闸判的那份。
 
-    ⚠️ **只取 5 列**（不是整行 ORM 对象）⇒ 内存占用与设备数线性但常数很小。
+    ⚠️ **只取主键一列**（不是整行、也不是那 5 列判据列）⇒ ⇒ ⇒
+    这条语句只当**子查询**用 ⇒ ⇒ ⇒ **取回的行不进 Python**。
 
     ⚠️ **`order_by(equipment_id)`** ⇒ 并发发布时**按主键序**加锁
     ⇒ ⇒ ⇒ 两个发布请求不会互相等死。
     """
-    stmt = (
-        select(
-            EquipmentList.equipment_id,
-            EquipmentList.source_module,
-            EquipmentList.source_record_id,
-            EquipmentList.sign_status,
-            EquipmentList.actual_data_status,
-        )
+    return apply_row_lock(
+        select(EquipmentList.equipment_id)
         .where(EquipmentList.project_id == project_id)
         .order_by(EquipmentList.equipment_id)
     )
-    return apply_row_lock(stmt)
+
+
+def _lock_project_equipment_stmt(project_id: uuid.UUID) -> Select[tuple]:
+    """锁住本项目**全部**设备行 —— 但**不把行取回 Python**（`TODO-313`）。
+
+    ⚠️ **为什么要 `count(*) FROM (… FOR UPDATE)` 而不是「取回行再锁」**：
+    旧实现把**全部**设备行（5 列）搬进 Python ⇒ ⇒ ⇒ **内存随设备数线性**
+    ⇒ ⇒ ⇒ 改成「**在子查询里加锁、外层只取计数**」⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ **锁的粒度不变**（仍是本项目全部行 · 按主键序），
+    ⇒ ⇒ ⇒ 而 **Python 侧只拿到一个数字** ⇒ ⇒ ⇒ 内存与设备数脱钩 ✓。
+
+    ⚠️ **为什么子查询里能写 `FOR UPDATE`**：`apply_row_lock` 把
+    `with_for_update()` 打在**子查询的 select** 上 ⇒ SQLAlchemy 渲染成
+    `SELECT … FROM equipment_list WHERE … ORDER BY … FOR UPDATE`（嵌在子查询里）
+    ⇒ ⇒ ⇒ PG 允许（`FOR UPDATE` 与聚合**不在同一查询层**）⇒ ⇒ ⇒ 锁**真的生效**
+    （并发证据见 `tests/services/equip_list/test_publish_window_aggregate_pg.py`）。
+    """
+    locked = _locked_equipment_rows_stmt(project_id).subquery()
+    return select(func.count()).select_from(locked)
+
+
+def _need_recalc_stmt(project_id: uuid.UUID) -> Select[tuple]:
+    """待重算设备：**全量计数** + **限量**样本 id（`TODO-313`）。
+
+    ⚠️ **计数不许被 `LIMIT` 截断** —— `count(*) OVER ()` 是**窗口函数**
+    ⇒ ⇒ ⇒ 在 `LIMIT` **之前**求值 ⇒ ⇒ ⇒ 拿到的是**全量计数**
+    ⇒ ⇒ ⇒ 而样本 id 只取前 `SAMPLE_LIMIT` 条 ⇒ ⇒ ⇒ 内存与设备数脱钩 ✓。
+    """
+    return (
+        select(
+            EquipmentList.equipment_id,
+            func.count().over().label("total"),
+        )
+        .where(
+            EquipmentList.project_id == project_id,
+            EquipmentList.actual_data_status == ActualDataStatus.NEED_RECALC,
+        )
+        .order_by(EquipmentList.equipment_id)
+        .limit(SAMPLE_LIMIT)
+    )
+
+
+def _syncing_source_exists() -> Exists:
+    """「来源已变」的**存在性**子查询 —— **在 SQL 里判**（`TODO-313`）。
+
+    ⚠️ **为什么不再把来源对搬进 Python**：旧实现先取回**全部**设备行 ⇒
+    ⇒ ⇒ 再在 Python 里拼「(来源模块, 来源记录 id)」对 ⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ **那一坨对的数量上限 = 设备数**（一台设备一个来源时**脱钩不了**）
+    ⇒ ⇒ ⇒ 改成**在 SQL 里**判「这个设备的来源记录是不是已变」⇒
+    ⇒ ⇒ ⇒ Python 侧**一个来源对都不留** ⇒ ⇒ ⇒ 真正脱钩 ✓。
+
+    ⚠️ **模块表从真相源派生**（`SOURCE_MODULE_SPECS`）⇒ ⇒ ⇒ 不手抄第二张表
+    ⇒ ⇒ ⇒ 新增来源模块 ⇒ 这里**自动**多一个分支。
+
+    ⚠️ **每个分支都要带 `source_module` 判定** —— 否则「模块 + id」不同
+    却**碰巧 id 相同**的设备会串味（旧的 Python 版按 `(模块, id)` 配对 ⇒ 同口径）。
+    """
+    branches = []
+    for spec in SOURCE_MODULE_SPECS:
+        orm_cls = spec.orm_cls
+        id_col = getattr(orm_cls, spec.id_col)
+        branches.append(
+            select(literal(1))
+            .select_from(orm_cls)
+            .where(
+                EquipmentList.source_module == spec.module,
+                id_col == EquipmentList.source_record_id,
+                orm_cls.sign_status.in_(SYNCING_SOURCE_STATES),
+            )
+            .correlate(EquipmentList)
+        )
+    return exists(union_all(*branches))
+
+
+def _syncing_stmt(project_id: uuid.UUID) -> Select[tuple]:
+    """「同步中」设备：**全量计数** + **限量**样本 id（`TODO-313`）。
+
+    ⚠️ **判据三条件**（与旧实现**逐条等价**）：
+    ① 设备自身 `sign_status == CHECKED`（否则不是「同步中」中间态）；
+    ② 设备**不是**待重算（待重算**优先**归入待重算那一轴）；
+    ③ 来源记录处于「已变」三态。
+    """
+    return (
+        select(
+            EquipmentList.equipment_id,
+            func.count().over().label("total"),
+        )
+        .where(
+            EquipmentList.project_id == project_id,
+            EquipmentList.sign_status == RecordSignStatus9.CHECKED,
+            EquipmentList.actual_data_status != ActualDataStatus.NEED_RECALC,
+            _syncing_source_exists(),
+        )
+        .order_by(EquipmentList.equipment_id)
+        .limit(SAMPLE_LIMIT)
+    )
+
+
+async def _count_and_sample(
+    db: AsyncSession, stmt: Select[tuple]
+) -> tuple[int, tuple[uuid.UUID, ...]]:
+    """跑一条「全量计数 + 限量样本」的语句 ⇒ `(计数, 样本 id 们)`。
+
+    ⚠️ **计数从窗口函数取**（`count(*) OVER ()`）⇒ ⇒ ⇒ 样本被 `LIMIT` 截断
+    ⇒ ⇒ ⇒ **计数仍是全量** ⇒ ⇒ ⇒ 「漏判 = 假绿」不可能发生。
+    """
+    rows = (await db.execute(stmt)).all()
+    if not rows:
+        return 0, ()
+    return int(rows[0][1]), tuple(row[0] for row in rows)
 
 
 async def assess_publish_window(
@@ -128,39 +233,33 @@ async def assess_publish_window(
 ) -> PublishWindow:
     """算这个项目此刻的**发布窗口**。
 
-    ⚠️ **查询条数**：本项目设备行 **1 条**（加锁读）· 来源状态按
-    `source_module` 分组 ⇒ **1 + ⌈来源对数 / 500⌉** 条（复用
-    `get_source_sign_statuses` · 内部分块）⇒ ⇒ ⇒ **不许 N+1**。
-    ⚠️ **行数**（不是查询条数）随设备数线性 —— 那是一次扫描，不是 N+1。
+    ⚠️ **判据全部在 SQL 侧算**（`TODO-313`）⇒ ⇒ ⇒
+    **3 条查询** · **取回的行数 ≤ 1 + 2 × `SAMPLE_LIMIT`**（与设备数**无关**）：
+
+    | # | 语句 | 取回 |
+    |---|---|---|
+    | 1 | 锁本项目全部设备行（子查询 `FOR UPDATE` + 外层 `count(*)`） | 1 行 |
+    | 2 | 待重算：`count(*) OVER ()` + 样本 | ≤ `SAMPLE_LIMIT` 行 |
+    | 3 | 同步中：`count(*) OVER ()` + 样本（来源状态**在 SQL 里判**） | ≤ `SAMPLE_LIMIT` 行 |
+
+    ⚠️ **锁语义不变**：第 1 条把本项目**全部**设备行锁住（按主键序）⇒
+    ⇒ ⇒ 第 2/3 条读到的就是**锁住的那份**（别的会话改不动）⇒
+    ⇒ ⇒ 「闸判的那份 ≡ 交付出去的那份」仍然成立 ✓。
     """
-    rows = (await db.execute(_locked_equipment_stmt(project_id))).all()
-    if not rows:
-        return PublishWindow()
+    await db.execute(_lock_project_equipment_stmt(project_id))
 
-    pairs = {
-        (r.source_module, r.source_record_id)
-        for r in rows
-        if r.source_module and r.source_record_id is not None
-    }
-    statuses = await get_source_sign_statuses(db, pairs) if pairs else {}
-
-    syncing: list[uuid.UUID] = []
-    need_recalc: list[uuid.UUID] = []
-    for row in rows:
-        if to_value(row.actual_data_status) == ActualDataStatus.NEED_RECALC.value:
-            need_recalc.append(row.equipment_id)
-            continue
-        if to_value(row.sign_status) != RecordSignStatus9.CHECKED.value:
-            continue
-        key = (row.source_module, row.source_record_id)
-        if statuses.get(key) in SYNCING_SOURCE_STATES:
-            syncing.append(row.equipment_id)
+    need_recalc_count, need_recalc_ids = await _count_and_sample(
+        db, _need_recalc_stmt(project_id)
+    )
+    syncing_count, syncing_ids = await _count_and_sample(
+        db, _syncing_stmt(project_id)
+    )
 
     return PublishWindow(
-        syncing_count=len(syncing),
-        syncing_equipment_ids=tuple(syncing[:SAMPLE_LIMIT]),
-        need_recalc_count=len(need_recalc),
-        need_recalc_equipment_ids=tuple(need_recalc[:SAMPLE_LIMIT]),
+        syncing_count=syncing_count,
+        syncing_equipment_ids=syncing_ids,
+        need_recalc_count=need_recalc_count,
+        need_recalc_equipment_ids=need_recalc_ids,
     )
 
 
