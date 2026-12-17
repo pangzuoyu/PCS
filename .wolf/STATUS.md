@@ -36,11 +36,14 @@
 - ⚠️ `TODO-287` 的**定期重建节奏值**待人给。
 - ⚠️ **`TODO-307` 拆两半**：M8 移批 2 ⇒ 与 `TODO-306`（哈希扫描扩 8 模块）**必须同批** ⇒ 否则
   **行为窗口**（8 模块已标 STALE · 设备联动仍按旧口径）⇒ ⇒ ⇒ 批 1 只闭 I6。
-- ⚠️ **Task 0 前置进度**：① pgvector 扩展 —— **请求单已备好**（`docs/adr/signatures/dba-pgvector-install-request.md`）
-  ⇒ **待人跑** `sudo apt-get install -y postgresql-18-pgvector` + DBA `CREATE EXTENSION vector;`（两库）
+- ⚠️ **Task 0 前置 ✅ 全部就绪**（2026-12-17 16:5x · 三件全解）：
+  ① pgvector 扩展 —— **已装**：apt `postgresql-18-pgvector` **0.8.1-2ubuntu0.1** + 两库
+  `CREATE EXTENSION vector;` ⇒ 实测两库 `vector 0.8.1` 且距离算子可用（口令临时文件已删）
+  ⇒ ⚠️ 留档：本机 PG **18.7** · `extension_control_path` **本机没有** ⇒ **无免 root 路径**
   ② **trixie digest ✅ 已解析** ⇒ `sha256:aaa014c13a1440b307ca45e18a8e70258f3045b48ca5f54ad29b90bd83446eb2`
   （经 Docker Hub `astral/uv` 解析 ⇒ **与 ghcr 逐字同源** ⇒ 不用改 repo 名）
-  ③ 定期重建节奏值 —— **待人给**（`TODO-287` 半闭）。
+  ③ 定期重建节奏值 —— ✅ **已定**：「**生产定，开发阶段不需要指定**」⇒ `TODO-287` 本批**全闭**
+  ⇒ ⇒ ⇒ 台账还开 30 → **17**（`TODO-307` 留 M8 一半在批 2）。
 - ⚠️ **docker build 外部基础镜像 ⇒ 权限分类器拦** ⇒ Task 7 需**用户显式授权**。
 
 ⇒ **批次流程**：计划 → 评审 → 实现 → **批末闸门**（车道**逐条列名 + skip 数** + 16 闸门逐条退出码

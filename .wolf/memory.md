@@ -7683,3 +7683,8 @@
 | 16:18 | Created docs/adr/signatures/dba-pgvector-install-request.md | — | ~1282 |
 | 16:22 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 7→10 lines | ~233 |
 | 16:22 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 3→6 lines | ~85 |
+| 18:47 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 3→4 lines | ~54 |
+| 18:47 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 1→2 lines | ~36 |
+| 18:47 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | 1→2 lines | ~28 |
+| 18:51 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 7→8 lines | ~160 |
+| 18:51 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 2→3 lines | ~55 |
