@@ -226,49 +226,61 @@
 - Modify: `pcs-backend/app/services/equip_list/publish.py`（`_locked_equipment_stmt` L99-123 ·
   `assess_publish_window` L126-164）
 - Test: `pcs-backend/tests/services/equip_list/test_publish_window.py`（既有 ⇒ 追加用例）
-- Test: `pcs-backend/tests/services/equip_list/test_publish_window_aggregate.py`（新建 · 真实 PG 并发车道）
+- Test: `pcs-backend/tests/services/equip_list/test_publish_window_aggregate_pg.py`（新建 · **pcs_test 真库车道**）
 
 **Interfaces:**
-- Consumes: `app.services.equip_list.source_resolver.get_source_sign_statuses(db, pairs)`（既有）
-  · `app.db.locking.apply_row_lock`（既有）· `SAMPLE_LIMIT = 20`（既有 · `publish.py` 模块级常量）。
+- Consumes: `app.db.locking.apply_row_lock`（既有）· `SAMPLE_LIMIT = 20`（既有 · `publish.py` 模块级常量）
+  · `app.services.equip_list.source_modules.SOURCE_MODULE_SPECS`（既有 · **来源模块真相源**）。
 - Produces: `assess_publish_window(db, project_id) -> PublishWindow`（**签名与返回形状不变**）
   ⇒ 内部改成 **3 条查询**：
-  1. **聚合**（加锁读，SQL 侧算）：`need_recalc_count` + `need_recalc` 样本 id（≤ `SAMPLE_LIMIT`）
-     + `checked_count` + **distinct 来源对** `(source_module, source_record_id)`（`sign_status = CHECKED`）；
-  2. `get_source_sign_statuses(db, pairs)`（**对数**有界 ⇒ 不是设备数）；
-  3. **聚合**（同谓词 + 同步中来源对 IN）：`syncing_count` + `syncing` 样本 id（≤ `SAMPLE_LIMIT`）。
+  1. **锁**（加锁读，子查询 `FOR UPDATE` + 外层 `count(*)`）⇒ 只回 1 行；
+  2. **待重算聚合**：`count(*) OVER ()` 全量计数 + ≤ `SAMPLE_LIMIT` 样本 id；
+  3. **同步中聚合**：同谓词 + **来源状态在 SQL 里判**（`EXISTS(UNION ALL …)`）+ 同上计数/样本。
 
-- [ ] **Step 3.1 · 写等价性失败测试**
+> ⚠️ **偏离计划（Design A → Design B · 2026-12-17）**
+> 计划原写的「Python 侧拼 distinct 来源对 ⇒ `get_source_sign_statuses(pairs)` ⇒ 回来用 `IN` 过滤」
+> **做不到内存脱钩**：一台设备一个来源时，**来源对数 ≈ 设备数** ⇒ ⇒ ⇒ 那坨 `IN` 列表仍是 O(设备数)。
+> ⇒ ⇒ ⇒ 改成**来源判定整体下推到 SQL**（`EXISTS(UNION ALL <各来源模块分支>)` ⇒ 分支表由
+> `SOURCE_MODULE_SPECS` 派生 ⇒ 不手抄第二张表）⇒ ⇒ ⇒ Python 侧**一个来源对都不留** ✓
+> ⇒ ⇒ ⇒ 且 `get_source_sign_statuses` **已删除**（不再有「对数」这个中间量）。
+
+- [x] **Step 3.1 · 写等价性失败测试** —— ✅ 已写（`test_判据四类混算_等价于逐条判定`）
   在 `tests/services/equip_list/test_publish_window.py` 追加一例：造 N 台设备（覆盖
   `NEED_RECALC` / `CHECKED` + 来源 `STALE` / `CHECKED` + 来源 `CHECKED` / `sign_status != CHECKED` 四类）
   ⇒ 断言 **`assess_publish_window` 的输出 == 逐条判定的期望值**（计数与样本）。
-  Run: `uv run pytest tests/services/equip_list/test_publish_window.py -q` ⇒ Expected: **FAIL**（聚合版还没写）。
-- [ ] **Step 3.2 · 写「不许截断」失败测试**
-  新建 `tests/services/equip_list/test_publish_window_aggregate.py`（**PG 车道**）：
-  造 **> `SAMPLE_LIMIT`**（≥ 25）台 `NEED_RECALC` 设备 ⇒ 断言
+  Run: `uv run pytest tests/services/equip_list/test_publish_window.py -q` ⇒ ✅ **23 passed**。
+- [x] **Step 3.2 · 写「不许截断」失败测试** —— ✅ 已写（`test_计数不许被样本上限截断`）
+  造 **> `SAMPLE_LIMIT`**（25）台 `NEED_RECALC` 设备 ⇒ 断言
   `need_recalc_count == 25`（**全量计数**）而 `len(need_recalc_equipment_ids) == 20`（**只有样本被截**）。
-  ⇒ 这条测试**在旧实现下也绿** ⇒ 它的作用是**钉住**「计数不许被 `LIMIT` 截断」这个口径。
-- [ ] **Step 3.3 · 改 `assess_publish_window`**
-  按 Interfaces 的 3 条查询改写 ⇒ **`PublishWindow` 的字段与返回形状一字不改**
-  ⇒ `_locked_equipment_stmt` 改成聚合语句（保留 `apply_row_lock` ⇒ **加锁语义不许丢**）。
-  ⚠️ **不许用 `LIMIT` 截断判据** ⇒ 只有**样本 id** 走 `SAMPLE_LIMIT`。
-  Run: `uv run pytest tests/services/equip_list/ -q` ⇒ Expected: **PASS**。
-- [ ] **Step 3.4 · 锁语义并发测试（PG 车道）**
-  在 `test_publish_window_aggregate.py` 追加一例：会话 A 调 `assess_publish_window`（持锁）⇒
-  会话 B 改同一台设备的 `sign_status` ⇒ 断言 **B 被阻塞**（超时/等待）⇒ ⇒ ⇒ **加锁还在**。
-  Run: `bash scripts/pytest_pg.sh` ⇒ Expected: **PASS**（新增用例计入 PG 车道 passed 数）。
-  ⚠️ 若「聚合 + `FOR UPDATE`」在 PG 上非法（`FOR UPDATE is not allowed with aggregate functions`）⇒
-  改成 **CTE 物化**（`WITH locked AS MATERIALIZED (SELECT … FOR UPDATE) SELECT count(*) … FROM locked`）
-  ⇒ **判据不许因此退化**（不许去掉锁来换聚合）。
-- [ ] **Step 3.5 · Commit**
+  ⇒ 这条测试**在旧实现下也绿** ⇒ 它的作用是**钉住**「计数不许被 `LIMIT` 截断」这个口径 ✓。
+- [x] **Step 3.3 · 改 `assess_publish_window`** —— ✅ 已改（commit `d210a064`）
+  **`PublishWindow` 的字段与返回形状一字不改**；锁改成「子查询 `FOR UPDATE` + 外层 `count(*)`」
+  （保留 `apply_row_lock` ⇒ **加锁语义没丢** ✓）。
+  ⚠️ 计数用 `count(*) OVER ()`（窗口函数在 `LIMIT` **之前**求值 ⇒ 全量计数不被截断）。
+  ⇒ **Python 侧取回行数 ≤ 1 + 2 × `SAMPLE_LIMIT`**（与设备数**无关**）⇒
+  由 `test_内存与设备数脱钩_取回行数有界` 钉住（30 台设备 ⇒ ≤ 41 行；旧实现 60 行 ⇒ 变异实测转红 ✓）。
+  Run: `uv run pytest tests/services/equip_list/ tests/architecture/ -q` ⇒ ✅ **260 passed / 5 skipped**。
+- [x] **Step 3.4 · 锁语义并发测试（真库车道）** —— ✅ 已写（`test_闸的行锁挡住第二个连接`）
+  ⚠️ **车道偏离**：落在 **`pcs_test` 真库车道**（`tests/lane_guards.pcs_test_only`）
+  ⇒ ⇒ ⇒ 文件名 `test_publish_window_aggregate_pg.py` ⇒ ⇒ ⇒ 入口 `bash scripts/pytest_pcs_test.sh`
+  （**不是** `scripts/pytest_pg.sh` —— 后者连的是 `pcs_pgtest` 库 ⇒ `pcs_test` 守卫永远 skip）。
+  会话 A 调 `assess_publish_window`（持锁不提交）⇒ 会话 B 改同一台设备的 `sign_status`
+  ⇒ 断言 **B 被挡住**（0.5s 后任务未完成）⇒ A 一放锁 ⇒ **B 立刻完成** ✓。
+  Run: `bash scripts/pytest_pcs_test.sh` ⇒ ✅ **104 passed · 0 skip**（含本条）。
+  ⚠️ **「聚合 + `FOR UPDATE`」在 PG 上合法**（`FOR UPDATE` 与外层聚合**不在同一查询层**）⇒
+  **不需要**退化成 CTE 物化 ⇒ ⇒ ⇒ **锁没被为了聚合而退化** ✓。
+  ✅ **变异实测**（判别器证明）：把 `apply_row_lock` 去掉 ⇒ 本条**转红**
+  （`AssertionError: 第二个连接没有被挡住 ⇒ 闸的行锁没了`）⇒ ⇒ ⇒ 不是摆设。
+- [x] **Step 3.5 · Commit**
   ```bash
   git add pcs-backend/app pcs-backend/tests
   git commit -m "perf(batch1): 发布闸判据下推 SQL 聚合（TODO-313）"
   ```
+  ⇒ ✅ commit **`d210a064`**（含 `publish.py` · `test_publish_window.py` · 新 PG 并发文件）。
 
 **风险**
-- ⚠️ **漏判 = 假绿**（未收敛设备被交付）⇒ 计数必须全量。
-- ⚠️ 聚合 + `FOR UPDATE` 的 PG 语义 ⇒ Step 3.4 是**必须**的并发证据，不是可选。
+- ⚠️ **漏判 = 假绿**（未收敛设备被交付）⇒ 计数必须全量 ⇒ 已由 `count(*) OVER ()` + 用例钉住 ✓。
+- ⚠️ 聚合 + `FOR UPDATE` 的 PG 语义 ⇒ Step 3.4 已给出**并发证据**（真库 + 变异实测）✓。
 
 ---
 
