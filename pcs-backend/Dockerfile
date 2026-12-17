@@ -80,7 +80,7 @@
 # ⚠️ 源码 baked in ⇒ ⇒ **改代码要重新构建** ⇒ ⇒ 日常开发仍用
 # `docker-compose.yml` 里的**源码挂载**（本镜像也可只当「带 flock 的
 # uv 环境」用 ⇒ ⇒ 挂载覆盖 `/app` 即可）。
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58
+FROM ghcr.io/astral-sh/uv:python3.12-trixie-slim@sha256:aaa014c13a1440b307ca45e18a8e70258f3045b48ca5f54ad29b90bd83446eb2
 
 # ⚠️ **基础镜像钉 digest**（TODO-221）⇒ ⇒ ⇒ 今天构建与明天构建**拿到的同一个**基础镜像
 # ⇒ ⇒ ⇒ ⚠️ **但钉 digest 修不了漏洞** ⇒ ⇒ ⇒ 它只是**冻结**（冻结住旧 Debian 包）
@@ -128,6 +128,8 @@ ENV ENV=production \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app \
+    PIP_INDEX_URL=${UV_INDEX_URL} \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PATH="/opt/venv/bin:${PATH}"
 
 # ⚠️ **Debian 的安全更新**（TODO-221）⇒ ⇒ ⇒ 系统层 28 条 HIGH/CRITICAL 的**真正修法**
@@ -165,6 +167,17 @@ RUN set -eux; \
       apt-get install -y --no-install-recommends util-linux ca-certificates; \
     fi; \
     command -v flock
+
+# ⚠️ **升级 `pip` 自身**（TODO-293）⇒ ⇒ ⇒ 基础镜像里烤的是 **pip 25.0.1**
+# ⇒ ⇒ ⇒ 那个版本**自身**带 CVE（扫描闸的 `python-pkg` 段会报出来）
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **钉 digest 修不了它**（跟 Debian 那批一样：钉住 = 冻结旧的）
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+#
+# ⚠️ **源跟着 `UV_INDEX_URL` 走**（上面 ENV 里的 `PIP_INDEX_URL`）⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ 本机构建覆盖 `UV_INDEX_URL` ⇒ ⇒ ⇒ 这一步也跟着走镜像源（不写死第三方源）。
+RUN pip install --no-cache-dir -U pip \
+    && pip --version
 
 WORKDIR /app
 

@@ -26,12 +26,14 @@
 #         -t pcs-backend:worker -f Dockerfile.worker pcs-backend
 #
 # ⚠️ compose 的 `worker` 服务**已配好 build** ⇒ ⇒ ⇒ `docker compose up` 会自动构建。
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58
+FROM ghcr.io/astral-sh/uv:python3.12-trixie-slim@sha256:aaa014c13a1440b307ca45e18a8e70258f3045b48ca5f54ad29b90bd83446eb2
 
 #: apt 主仓源（**默认官方** ⇒ 第三方镜像只作 build-arg 覆盖 ⇒ 评审 #26）
 ARG DEBIAN_MIRROR=https://deb.debian.org/debian
 #: ⚠️ **安全仓与主仓不是同一个路径** ⇒ ⇒ ⇒ 阿里云是 `…/debian-security`（另开一个源）
 ARG DEBIAN_SECURITY_MIRROR=https://deb.debian.org/debian-security
+#: pypi 源（**默认官方** ⇒ 第三方镜像只作 build-arg 覆盖 ⇒ 与 `Dockerfile` 同款）
+ARG PIP_INDEX_URL=https://pypi.org/simple/
 
 # ⚠️ **fail-closed** ⇒ ⇒ ⇒ apt 连续失败 ⇒ ⇒ ⇒ **构建失败** ⇒ ⇒ ⇒
 # ⇒ ⇒ ⇒ 绝不允许「apt 拉不动 ⇒ 悄悄出一份带旧安全包的镜像」（那正是假绿）
@@ -39,3 +41,9 @@ COPY scripts/docker_apt_security_upgrade.sh /tmp/docker_apt_security_upgrade.sh
 RUN set -eux; \
     sh /tmp/docker_apt_security_upgrade.sh; \
     rm -f /tmp/docker_apt_security_upgrade.sh
+
+# ⚠️ **升级 `pip` 自身**（TODO-293）⇒ ⇒ ⇒ 基础镜像里烤的是 **pip 25.0.1**
+# ⇒ ⇒ ⇒ 那个版本**自身**带 CVE ⇒ ⇒ ⇒ ⇒ 钉 digest 修不了它（钉住 = 冻结旧的）
+# ⇒ ⇒ ⇒ ⇒ worker 镜像**不烤应用层** ⇒ ⇒ ⇒ 但基础镜像里的 pip **照样在** ⇒ ⇒ ⇒ 一样要升
+RUN pip install --no-cache-dir -U pip --index-url ${PIP_INDEX_URL} \
+    && pip --version

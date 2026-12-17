@@ -64,3 +64,11 @@ var/
 # ⑤ **测试与文档**（镜像只跑 migrate / seed ⇒ ⇒ 用不到）
 tests/
 docs/
+
+# ⑥ **vendored 的 Rust GUI 源码**（TODO-292）⇒ ⇒ ⇒ 镜像扫描闸的 `rust-binary` 段
+#    报出 9 条 Cargo 依赖 CVE ⇒ ⇒ ⇒ 根因 = **把 Rust 源码烤进了镜像**
+#    ⇒ ⇒ ⇒ 本仓**根本不用**它（只 import Python 侧的 CoolProp）
+# ⇒ ⇒ ⇒ ⚠️ **不许排除 `vendor/CoolProp` 整体** ⇒ ⇒ ⇒ Python 侧要 import
+#    ⇒ ⇒ ⇒ 排除 ⇒ ⇒ ⇒ 容器起不来（`ModuleNotFoundError: CoolProp`）
+# ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 只排掉**这个 Rust 子目录**（含 `Cargo.lock`）⇒ ⇒ ⇒ 安全。
+vendor/CoolProp/wrappers/GUI/src-tauri/
