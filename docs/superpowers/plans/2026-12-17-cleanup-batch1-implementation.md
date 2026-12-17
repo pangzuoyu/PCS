@@ -176,8 +176,11 @@
 - Produces: 契约里两个批量端点的 **404** 响应 schema = `anyOf[BatchResponse, ErrorResponse]`
   ⇒ 运行时两种 404 体（**批次结果信封** / **统一错误信封**）**都能在契约里查到**。
 
-- [ ] **Step 2.1 · 写失败测试**
-  新建 `tests/api/v1/test_batch_404_contract.py`：
+- [x] **Step 2.1 · 写失败测试**
+  ⚠️ **计划偏差（实测）**：**不新建** `tests/api/v1/test_batch_404_contract.py`
+  ⇒ ⇒ ⇒ 既有守卫 `tests/api/v1/test_batch_endpoints_404_contract.py` 断言的是
+  **直接 `$ref`** ⇒ ⇒ ⇒ 改成都集后它**必然红** ⇒ ⇒ ⇒ **必须改它** ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ 合并进那个文件（**不重复造守卫**）⇒ 新断言 `test_batch_endpoint_404_declares_both_shapes`。
   ```python
   def test_stream_batch_404_declares_both_shapes():
       schema = app.openapi()
@@ -186,20 +189,32 @@
       assert "StreamBatchSubmitResponse" in {r.split("/")[-1] for r in refs}
       assert "ErrorResponse" in {r.split("/")[-1] for r in refs}
   ```
-  （`equip-list/bulk-sync` 同形一例。）
-  Run: `uv run pytest tests/api/v1/test_batch_404_contract.py -q` ⇒ Expected: **FAIL**（今天只有 BatchResponse）。
-- [ ] **Step 2.2 · 改两处 `responses`**
+  （`equip-list/bulk-sync` 同形一例 · 参数化共用。）
+  Run: `uv run pytest tests/api/v1/test_batch_endpoints_404_contract.py -q` ⇒ 实测 **RED**：
+  `AssertionError: 404 schema 不是 anyOf：{'$ref': '#/components/schemas/EquipListBulkSyncResponse'}`。
+- [x] **Step 2.2 · 改两处 `responses`**
   `stream_batch.py`：`404` 的 `"model"` ⇒ `StreamBatchSubmitResponse | ErrorResponse`；
   `equip_list.py`：`404` 的 `"model"` ⇒ `EquipListBulkSyncResponse | ErrorResponse`；
   ⇒ import `from app.core.errors import ErrorResponse`。
   ⚠️ FastAPI 对联合类型出 **`anyOf`**（评审原话是 "oneOf" ⇒ **语义等价** ⇒ 两种形状都可查）。
-  Run: `uv run pytest tests/api/v1/test_batch_404_contract.py -q` ⇒ Expected: **PASS**。
-- [ ] **Step 2.3 · 契约基线留待 Task 8 统一滚**（本 Task 只改源码）
-- [ ] **Step 2.4 · Commit**
+  Run: `uv run pytest tests/api/v1/test_batch_endpoints_404_contract.py -q` ⇒ 实测 **PASS**（2 passed）。
+  ⚠️ `equip_list.py` 的 ruff `I001`（import 排序 · `EquipmentListPublishRequest`）是**既有**问题
+  ⇒ ⇒ ⇒ **HEAD 上就有** ⇒ ⇒ ⇒ **不属本 Task** ⇒ ⇒ ⇒ 不动（Task 9 登记）。
+- [x] **Step 2.3 · 契约基线 · ⚠️ **提前滚**（计划偏差）**
+  原计划「留待 Task 8 统一滚」⇒ ⇒ ⇒ **实测改成提前滚**（本次 commit 就让 G-08 绿）：
+  跑 `bash pcs-backend/scripts/gate_08_openapi_contract.sh --check-baseline` 会**顺带重生成**
+  `pcs-backend/docs/openapi.json` + `pcs-frontend/openapi.snapshot.json` + `pcs-frontend/src/types/api.d.ts`
+  ⇒ ⇒ ⇒ 基线滚动 = `cp pcs-backend/docs/openapi.json pcs-backend/docs/openapi-baseline.json`
+  ⇒ ⇒ ⇒ G-08 `--check-baseline` **exit 0**（漂移只有**预期的两处** `anyOf`）。
+  ⇒ ⇒ ⇒ 前端类型已同步：`StreamBatchSubmitResponse | ErrorResponse`（union 出来是 TS 联合类型）。
+- [x] **Step 2.4 · Commit**
   ```bash
-  git add pcs-backend/app pcs-backend/tests
+  git add pcs-backend/app pcs-backend/tests pcs-backend/docs pcs-frontend/openapi.snapshot.json pcs-frontend/src/types/api.d.ts
   git commit -m "fix(batch1): 批量端点 404 体补 ErrorResponse 分支（TODO-300 #7）"
   ```
+  ⚠️ 前端三闸**已顺手跑**（契约变更 ⇒ 必须重跑）：typecheck 0 · lint 0 · vitest
+  **162 文件 / 1383 passed**（首跑 `ProjectTemplatePage RF-6` **偶发红** ⇒ 单独重跑 + 全量重跑**均绿**
+  ⇒ ⇒ ⇒ **计时 flake**，非本变更所致 ⇒ Task 9 登记）。
 
 **风险** ⚠️ 这是**真契约变更** ⇒ G-08 基线必漂 ⇒ Task 8 滚基线 + 前端三闸重跑 ⇒ 漏了就红。
 

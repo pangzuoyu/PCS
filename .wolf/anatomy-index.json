@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-17T11:42:54.676Z",
+    "lastScanned": "2026-12-17T11:56:15.371Z",
     "fileCount": 2133,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "aaad10eba8e5a43373960139d3a109a9b1fb68437ba042e6e18797caa4536203",
-    "storeUpdatedAt": "2026-12-17T11:42:54.691Z",
-    "rootHash": "f177e5d97be023f6"
+    "renderedHash": "a0231b79d16aaa3e447f612520430764da9cbc7e9a703ed9b2baed5d1116298c",
+    "storeUpdatedAt": "2026-12-17T11:56:15.387Z",
+    "rootHash": "5b0ba7e39b23f286"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -43857,18 +43857,18 @@
     },
     "pcs-backend/app/api/v1/stream_batch.py": {
       "description": "批量「提交校对」的端点（P9B-3b）。",
-      "tokens": 1016,
-      "hash": "c3216c63e904dd1d",
-      "size": 4998,
-      "mtimeMs": 1797268899408.278,
-      "updatedAt": "2026-12-14T17:21:39.462Z",
+      "tokens": 1082,
+      "hash": "40a007f894108b5c",
+      "size": 5388,
+      "mtimeMs": 1797507969080.711,
+      "updatedAt": "2026-12-17T11:46:09.139Z",
       "source": "hook",
       "symbols": [
         {
           "name": "batch_submit_streams",
           "kind": "fn",
-          "startLine": 48,
-          "endLine": 100,
+          "startLine": 52,
+          "endLine": 104,
           "tokens": 580
         }
       ]
@@ -51670,81 +51670,81 @@
     },
     "pcs-backend/app/api/v1/equip_list.py": {
       "description": "S1-4b EQUIP_LIST API endpoints。",
-      "tokens": 6295,
-      "hash": "740b2f038785b9a3",
-      "size": 25598,
-      "mtimeMs": 1797330027539.9622,
-      "updatedAt": "2026-12-15T10:20:27.594Z",
+      "tokens": 6362,
+      "hash": "d3a95e6138ccce5b",
+      "size": 25988,
+      "mtimeMs": 1797507976338.866,
+      "updatedAt": "2026-12-17T11:46:16.393Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_source_project_allowed",
           "kind": "fn",
-          "startLine": 57,
-          "endLine": 91,
+          "startLine": 58,
+          "endLine": 92,
           "tokens": 306
         },
         {
           "name": "_guard_source_project",
           "kind": "fn",
-          "startLine": 92,
-          "endLine": 115,
+          "startLine": 93,
+          "endLine": 116,
           "tokens": 174
         },
         {
           "name": "_to_response",
           "kind": "fn",
-          "startLine": 116,
-          "endLine": 151,
+          "startLine": 117,
+          "endLine": 152,
           "tokens": 436
         },
         {
           "name": "_source_status_map",
           "kind": "fn",
-          "startLine": 152,
-          "endLine": 172,
+          "startLine": 153,
+          "endLine": 173,
           "tokens": 183
         },
         {
           "name": "list_equipment",
           "kind": "fn",
-          "startLine": 173,
-          "endLine": 252,
+          "startLine": 174,
+          "endLine": 253,
           "tokens": 862
         },
         {
           "name": "get_equipment",
           "kind": "fn",
-          "startLine": 253,
-          "endLine": 295,
+          "startLine": 254,
+          "endLine": 296,
           "tokens": 435
         },
         {
           "name": "delete_equipment",
           "kind": "fn",
-          "startLine": 296,
-          "endLine": 389,
+          "startLine": 297,
+          "endLine": 390,
           "tokens": 896
         },
         {
           "name": "sync_equipment",
           "kind": "fn",
-          "startLine": 390,
-          "endLine": 488,
-          "tokens": 972
+          "startLine": 391,
+          "endLine": 492,
+          "tokens": 1027
         },
         {
           "name": "bulk_sync_equipment",
           "kind": "fn",
-          "startLine": 489,
-          "endLine": 564,
+          "startLine": 493,
+          "endLine": 568,
           "tokens": 816
         },
         {
           "name": "publish_equipment_list",
           "kind": "fn",
-          "startLine": 565,
-          "endLine": 632,
+          "startLine": 569,
+          "endLine": 636,
           "tokens": 679
         }
       ]
@@ -75471,33 +75471,40 @@
     },
     "pcs-backend/tests/api/v1/test_batch_endpoints_404_contract.py": {
       "description": "两个批量端点的 **404 响应体必须在契约里有形状**（评审 MINOR · M-7）。",
-      "tokens": 501,
-      "hash": "c74ddbda85fb714a",
-      "size": 2251,
-      "mtimeMs": 1797268882944.69,
-      "updatedAt": "2026-12-14T17:21:23.001Z",
+      "tokens": 757,
+      "hash": "fd6a1f288e6a416a",
+      "size": 3511,
+      "mtimeMs": 1797508093808.287,
+      "updatedAt": "2026-12-17T11:48:13.865Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_spec",
           "kind": "fn",
-          "startLine": 24,
-          "endLine": 30,
+          "startLine": 38,
+          "endLine": 44,
           "tokens": 41
         },
         {
           "name": "_response_schema",
           "kind": "fn",
-          "startLine": 31,
-          "endLine": 51,
-          "tokens": 211
+          "startLine": 45,
+          "endLine": 58,
+          "tokens": 149
         },
         {
-          "name": "test_batch_endpoint_404_has_the_batch_result_shape",
+          "name": "_anyof_names",
           "kind": "fn",
-          "startLine": 52,
-          "endLine": 57,
-          "tokens": 85
+          "startLine": 59,
+          "endLine": 77,
+          "tokens": 176
+        },
+        {
+          "name": "test_batch_endpoint_404_declares_both_shapes",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 84,
+          "tokens": 104
         }
       ]
     },
@@ -81032,11 +81039,11 @@
     },
     "docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md": {
       "description": "「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17）",
-      "tokens": 6565,
-      "hash": "d2258c28f9ac1193",
-      "size": 35121,
-      "mtimeMs": 1797504705196.5955,
-      "updatedAt": "2026-12-17T10:51:45.251Z",
+      "tokens": 6874,
+      "hash": "91e0260364000897",
+      "size": 36856,
+      "mtimeMs": 1797508575314.9949,
+      "updatedAt": "2026-12-17T11:56:15.371Z",
       "source": "hook"
     },
     "docs/adr/signatures/dba-pgvector-install-request.md": {

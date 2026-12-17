@@ -7693,3 +7693,12 @@
 | 19:42 | Edited pcs-backend/app/api/v1/config.py | reduced (-8 lines) | ~131 |
 | 19:42 | Edited pcs-backend/app/api/v1/project_templates.py | modified _transition() | ~117 |
 | 19:42 | Edited pcs-backend/tests/services/test_actors.py | 3→5 lines | ~57 |
+| 19:45 | Edited pcs-backend/tests/api/v1/test_batch_endpoints_404_contract.py | expanded (+14 lines) | ~171 |
+| 19:45 | Edited pcs-backend/tests/api/v1/test_batch_endpoints_404_contract.py | modified test_batch_endpoint_404_has_the_batch_result_shape() | ~427 |
+| 19:45 | Edited pcs-backend/tests/api/v1/test_batch_endpoints_404_contract.py | removed 16 lines | ~16 |
+| 19:46 | Edited pcs-backend/app/api/v1/stream_batch.py | added 1 import(s) | ~41 |
+| 19:46 | Edited pcs-backend/app/api/v1/stream_batch.py | 10→13 lines | ~153 |
+| 19:46 | Edited pcs-backend/app/api/v1/equip_list.py | added 1 import(s) | ~31 |
+| 19:46 | Edited pcs-backend/app/api/v1/equip_list.py | 10→13 lines | ~154 |
+| 19:48 | Edited pcs-backend/tests/api/v1/test_batch_endpoints_404_contract.py | 5→5 lines | ~53 |
+| 19:56 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | modified test_stream_batch_404_declares_both_shapes() | ~666 |

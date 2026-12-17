@@ -27,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.enums import AuditAction, EquipmentStatus, to_value
+from app.core.errors import ErrorResponse
 from app.db.session import get_db
 from app.schemas.equip_list import (
     EquipmentListPublishRequest,
@@ -482,7 +483,10 @@ async def sync_equipment(
             ),
             # ⚠️ **404 的体就是批量结果**（不是错误信封）⇒ ⇒ ⇒ 登记 model
             # ⇒ ⇒ ⇒ 契约生成器拿得到 404 体 ⇒ ⇒ ⇒ mock 与真后端**形状可校验**。
-            "model": EquipListBulkSyncResponse,
+            # ⚠️ **但 404 有**两种**运行体**（`TODO-300` #7）：批量结果（跨项目条目）
+            #    与**统一错误信封**（请求体非法 ⇒ 框架级 404）⇒ ⇒ ⇒ 声明成**并集**
+            #    ⇒ ⇒ ⇒ 契约里两种形状都能查到（前端生成器给两种都出类型）。
+            "model": EquipListBulkSyncResponse | ErrorResponse,
         }
     },
 )
