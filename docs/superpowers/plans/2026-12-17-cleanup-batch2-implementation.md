@@ -1,0 +1,964 @@
+# 「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17）
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** 把 A 组 **8 条**已裁口径落成代码与契约 ——
+`TODO-311`（四类边界硬阻断）· `TODO-309`（`/report/generate` 拦 `EQUIPMENT_LIST`）·
+`TODO-308`（设备一览表走**交付物签署矩阵**发布）· `TODO-299`（矩阵版本目的统一 13 值 + 第二道比对）·
+`TODO-301`（SPEC P7 §4.3 状态联动三处偏差 ⇒ **按 SPEC 改实现**）· `TODO-306`（哈希扫描扩到 8 个来源模块）·
+`TODO-150`（AI 端点权限 = 项目角色 + 补 403 契约）· `TODO-307`（**仅 M8** · `propagate_to_equipment` 放行非 `PipingResult`）。
+
+**Architecture:** 一条**自下而上**的链 ⇒ 每一步都给上一步「可判定的输入」：
+① **词表与矩阵**（`TODO-299`）⇒ 矩阵侧 `version_purpose` 与交付物**同一套 13 值** ⇒ 加第二道比对（409）；
+② **闸与路**（`TODO-311` + `TODO-309` + `TODO-308`）⇒ 发布**只有一条路**（签署矩阵），
+   路有**四道硬阻断**；③ **联动与恢复**（`TODO-306` → `TODO-301` → `TODO-307` M8）⇒
+   来源状态**同状态**落到设备 ⇒ 哈希扫描先覆盖 8 模块 ⇒ 「重算哈希不变 ⇒ 自动恢复」才判得出来
+   ⇒ ⇒ ⇒ `propagate_to_equipment` 最后才放行非 `PipingResult`（否则出现**行为窗口**）；
+④ **AI 权限**（`TODO-150`）⇒ 独立线（不动前三条）⇒ 项目角色 + 403 进契约。
+**唯一硬阻塞 = 人工**：存量签署矩阵的 `version_purpose` 归一映射**逐条人核**（Task 0）。
+
+**Tech Stack:** FastAPI · SQLAlchemy 2.0 async · Alembic · PG18 · Vite/React/antd · vitest+MSW。
+
+**Spec:** 总纲 = `docs/superpowers/plans/2026-12-17-full-cleanup-plan.md`（「批 2」段）
+· 裁决记录 = `docs/ce-decisions/2026-12-17-open-item-rulings.md`（A1 / A2 / A3-① / A5 + 实施参数 **P1 / P3 / P4**）
+· 台账 = `TODOS.md`（**唯一真相源** · 还开 **20** 条）
+
+## Global Constraints
+
+- **不改 `spec/` 原件** ⇒ SPEC 修订一律出 `docs/PCS-NOTE-SPEC-*.md`。
+- **ADR-0002** ⇒ 只追加「修订记录」，不重写 ADR 正文。
+- **契约真变**（本批：409 第二道比对 / 403 分支 / 发布端点接矩阵）⇒ G-08 闸 exit 1 ⇒ 滚 `pcs-backend/docs/openapi-baseline.json`
+  ⇒ ⇒ ⇒ **连带重生成** `pcs-frontend/openapi.snapshot.json` 与 `src/types/api.d.ts`
+  ⇒ ⇒ ⇒ **前端三闸必须重跑**（Task 12）。
+- **第二道比对的位置**（`TODO-299`）⇒ 必须放在**幂等探针与状态闸之后** ⇒ ⇒ ⇒ **契约零变化**
+  ⇒ ⇒ ⇒ 重复请求的错误码**仍**是 `DELIVERABLE_ALREADY_ISSUED`。
+- **迁移改了 schema 而 ORM 未跟** ⇒ 单测照绿、真库会炸 ⇒ 改 `alembic/versions/*` **必须**手动核对 ORM 列同步。
+- **两库各跑一次 `alembic check`**（`pcs` / `pcs_test`）⇒ **独立进程** ⇒ 直查 `alembic_version`。
+- **新增/改模块 ⇒ 重生成** `docs/architecture/module-dependencies.md`
+  （`cd pcs-backend && uv run python scripts/gen_module_dependencies.py`）。
+- **改 ORM 列 ⇒ 重生成** `docs/schema_compact_orm.md`。
+- **口令只走 `DATABASE_URL` 环境变量**；**绝不** `Config.set_main_option('sqlalchemy.url', …)`。
+- **PG 车道与 E2E 车道绝不并发**（同一 `pcs_pgtest` ⇒ DDL 等锁）。
+- **每批末闸门**：五条车道**逐条列名 + 跑没跑 + 多少 passed + skip 数**（skip 只许减不许涨）
+  ⇒ 16 条仓内闸门**逐条退出码** ⇒ 两库 `alembic check` ⇒ 前端三闸 ⇒ 浏览器回归。
+- **不 push**；**不用** `git checkout <commit> --detach`。
+- **`.gstack/` 报告不入库** ⇒ 关键结论同步进 `TODOS.md`（Task 13）。
+- ⚠️ **严闸会拦下现有用法** ⇒ ⇒ ⇒ **不许偷偷放宽闸** ⇒ ⇒ ⇒ 存量里「本来就不该发的」**显式登记**给人核。
+
+## Review Focus
+
+本批最容易咬人的五类输入（逐条钉到拥有它的那个 Task）：
+
+1. **存量矩阵是旧自由词表**（`DESIGN` / `PUBLISHED` / `DRAFT`）⇒ 加第二道比对会把它们**全部拦死**
+   ⇒ Task 0/1/2 ⇒ 期望：**先出清单逐条人核** ⇒ 迁移**写清归一映射** ⇒ 未核完**不上迁移**。
+2. **比对位置放错**（放在幂等探针**之前**）⇒ 重复请求的错误码从 `DELIVERABLE_ALREADY_ISSUED` 变成 409
+   ⇒ Task 3 ⇒ 期望：**旧行为逐字未变**（有一条守卫专门断这个）。
+3. **`OBSOLETE` 自动置位不可逆**（设备行签审状态被系统改掉 ⇒ 用户撤不回来）⇒ Task 8
+   ⇒ 期望：**人工恢复路径**存在（独立端点 + 审计行）⇒ 没有它 ⇒ 本批**不能收口**。
+4. **`STALE` 自动恢复判不出来**（哈希扫描只扫 `PipingResult` ⇒ 「重算哈希不变」永远不成立）
+   ⇒ Task 7/9 ⇒ 期望：8 个来源模块**各一例**守卫 ⇒ 退回只扫 `PipingResult` ⇒ 7 例红。
+5. **AI 端点只加 403 不落角色集合** ⇒ 前端按码分流的分支缺一个 403 ⇒ 错误提示退回兜底
+   ⇒ Task 11 ⇒ 期望：角色集合**进 `/meta/error-codes` + 契约**（可查）。
+
+---
+
+## 落地图（8 条 → 13 个 Task）
+
+| 条目 | Task | 一句话 |
+|---|---|---|
+| **人工前置** | 0 + 1 | 存量口径比对 ⇒ **清单落仓内** + **逐条人核** |
+| `TODO-299` | 2 + 3 | 词表归一（迁移）⇒ 第二道比对（409）|
+| `TODO-311` | 4 | 四类边界硬阻断（409 ×4）|
+| `TODO-309` | 5 | `/report/generate` 拦 `EQUIPMENT_LIST` |
+| `TODO-308` | 6 | 发布端点接签署矩阵（两步签）|
+| `TODO-306` | 7 | 哈希扫描扩 8 模块 |
+| `TODO-301` | 8 + 9 | 状态联动改口径 + 人工恢复 ⇒ 自动恢复 |
+| `TODO-307` M8 | 10 | `propagate_to_equipment` 放行 8 模块 |
+| `TODO-150` | 11 | AI 项目角色闸 + 403 契约 |
+| 收口 | 12 + 13 | 生成物 + 前端三闸 ⇒ 批末闸门 + 台账留痕 |
+
+⚠️ **依赖**：Task 2 → 3（词表先归一，比对才有意义）· Task 7 → 9（扫描先扩 8 模块，自动恢复才判得出）
+· Task 4 → 6（闸先修好，发布端点才敢接签署）· Task 8 → 9（联动口径先定，恢复才有落点）· Task 10 **最后**（否则出现行为窗口）。
+
+---
+
+### Task 0: 人工前置 —— 存量矩阵归一映射**逐条人核**（**唯一硬阻塞**）
+
+**Files:**
+- 产出（人写）：`docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md`（**归一映射表** + 每条的**核字**）
+- 只读：两库 `signature_matrices` 表（**只读查询**，不写）
+
+**Interfaces:**
+- 消费：裁决 **P3** 的语义映射（4 条）+ 存量矩阵的**实际** `version_purpose` 取值
+- 产出：Task 1 的比对清单 + Task 2 的迁移映射表（**逐条 → 逐条 13 值**，含「不改」的结论）
+
+- [ ] **Step 1: 取存量矩阵的真实取值分布**（两个库各查一次 ⇒ **只读**）
+
+```bash
+# pcs（开发库）—— 口令只走 DATABASE_URL 环境变量，不落命令行
+uv run python - <<'PY'
+import os
+from dotenv import dotenv_values
+from sqlalchemy import create_engine, text
+url = dotenv_values(".env")["DATABASE_URL"]
+with create_engine(url).connect() as c:
+    for row in c.execute(text(
+        "select version_purpose, count(*) from signature_matrices group by 1 order by 2 desc")):
+        print(row)
+PY
+```
+
+期望：打印出每种取值的行数。**`pcs_test` 库另起一个进程**跑同一段（⚠️ **一库一进程** ⇒ 不在同一个解释器里改 `os.environ`）。
+
+- [ ] **Step 2: 把 P3 的 4 条映射 + 存量实际取值合成「待核表」**
+
+P3 已给：`DESIGN → ISSUED_FOR_DESIGN` · `PUBLISHED → ISSUED_FOR_USE` · `DRAFT → INFORMATION_ONLY` · `ISSUED_FOR_CHANGE`（本就是 13 值 ⇒ 不改）。
+⚠️ **存量若出现 P3 之外的取值**（如 `REVIEW` / `APPROVED`）⇒ **不许猜** ⇒ 进「待核表」的「待裁」栏 ⇒ 等人给。
+
+- [ ] **Step 3: 交人逐条核**（每条一行：旧值 → 新值 · 理由 · **核字**）
+
+核字 = 谁在什么时候确认的（人名 / 日期）。**没有核字的行不许进迁移**。
+
+- [ ] **Step 4: 落 `docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md`**
+
+内容 = ① 旧词表 → 13 值的**完整映射表**（含「不改」行）· ② 每条的人核字 · ③ **未核清单**（若有 ⇒ Task 2 不得上线）。
+
+**判据**：映射表**逐条有核字** ⇒ 且覆盖 Step 1 查出的**全部**非 13 值取值。
+
+**风险**：⚠️ 若核出 P3 之外的旧值 ⇒ 映射表变大 ⇒ 迁移与 Task 3 的比对结果同步变 ⇒ **但不许为了少改而并条**。
+
+---
+
+### Task 1: 存量口径比对清单落仓内（可复跑脚本）
+
+**Files:**
+- Create: `pcs-backend/scripts/audit_equip_list_publish_readiness.py`（**只读**盘点脚本 · 产出 JSON + Markdown）
+- Create: `pcs-backend/docs/audit/equip-list-publish-readiness.md`（**清单落仓内** ⇒ 不是只落 gitignore 报告）
+- Test: `pcs-backend/tests/scripts/test_audit_equip_list_publish_readiness.py`
+
+**Interfaces:**
+- 消费：Task 0 的映射表 + 真相源 `app/services/equip_list/source_modules.py::SOURCE_MODULE_SPECS`（8 模块）
+- 产出：四类**会被拦**的存量清单 ⇒ 交人核（**Task 0 的配套**）⇒ Task 4 的四道闸据此建守卫
+
+- [ ] **Step 1: 写失败的测试**（脚本的四个盘点口径各一例）
+
+用例（`tests/scripts/test_audit_equip_list_publish_readiness.py`）：
+`test_reports_non_checked_devices` · `test_reports_unknown_source_devices` · `test_reports_zero_device_project` · `test_reports_stale_matrix_purpose`（用内存 SQLite 建表 ⇒ 不碰真库）
+
+- [ ] **Step 2: 跑测试 ⇒ FAIL**（脚本不存在）
+
+Run: `cd pcs-backend && uv run pytest tests/scripts/test_audit_equip_list_publish_readiness.py -v`
+Expected: FAIL with "No module named 'scripts.audit_equip_list_publish_readiness'"
+
+- [ ] **Step 3: 实现盘点脚本**（只读 ⇒ 只 `SELECT`）
+
+四个盘点口径（**逐字照 Task 4 的闸** ⇒ 口径漂了 ⇒ 清单就假）：
+
+| 口径 | 判据（SQL 侧）|
+|---|---|
+| 设备非 CHECKED | `equipment_list.sign_status <> 'CHECKED'`（按项目分组 + 计数 + ≤20 个 id 样本）|
+| 来源未知 | `source_module IS NULL` **或** `source_module NOT IN (8 模块)` |
+| 零设备行 | 项目在 `equipment_list` 里**没有任何行** |
+| 矩阵旧词表 | `signature_matrices.version_purpose NOT IN (13 值)` |
+
+输出：JSON（机器可读）+ Markdown（人读）。**两个库各跑一次** ⇒ 输出里带库名。
+
+- [ ] **Step 4: 跑测试 ⇒ PASS**
+
+Run: `cd pcs-backend && uv run pytest tests/scripts/test_audit_equip_list_publish_readiness.py -v`
+Expected: PASS
+
+- [ ] **Step 5: 对两个库各跑一次 ⇒ 清单落仓内**
+
+```bash
+cd pcs-backend && uv run python scripts/audit_equip_list_publish_readiness.py --database pcs --out docs/audit/equip-list-publish-readiness.md
+# pcs_test 另起进程（口令走 DATABASE_URL 环境变量）
+```
+
+⚠️ **一库一进程** ⇒ 两个库**分别**执行 ⇒ 别在一个进程里改 `os.environ['DATABASE_URL']`（`settings` 是 pydantic 缓存 ⇒ 第二次不生效 ⇒ **假证据**）。
+
+- [ ] **Step 6: 清单里「本来就不该发的」显式登记**（不许偷偷放宽闸）
+
+每条 = 项目 id · 口径 · 计数 · **处置**（人核后的结论：修数据 / 登记为已知阻塞 / 该项目不发布）。
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add pcs-backend/scripts/audit_equip_list_publish_readiness.py pcs-backend/tests/scripts/test_audit_equip_list_publish_readiness.py pcs-backend/docs/audit/equip-list-publish-readiness.md
+git commit -m "feat(batch2): 存量发布就绪度盘点脚本 + 清单落仓内"
+```
+
+**判据**：`pcs-backend/docs/audit/equip-list-publish-readiness.md` **存在且**含四类口径的计数 ⇒ 两库数据都在。
+
+**风险**：⚠️ 脚本口径与 Task 4 的闸**必须逐字一致** ⇒ 改了其一 ⇒ 另一个必须同步 ⇒ 否则「清单说干净、闸拦下」。
+
+---
+
+### Task 2: 词表归一（迁移 `p10_029` + 工厂改值 + 守卫）
+
+**Files:**
+- Create: `pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py`
+- Modify: `pcs-backend/app/services/signature_matrix_service.py:874`（内置 RECORD 矩阵 `PUBLISHED` → `ISSUED_FOR_USE`）
+- Modify: `pcs-backend/app/services/project_template_service.py:534`（模板派生矩阵 `DRAFT` → `INFORMATION_ONLY`）
+- Test: `pcs-backend/tests/services/test_matrix_version_purpose_vocab.py`
+
+**Interfaces:**
+- 消费：Task 0 的**归一映射表**（逐条有核字）
+- 产出：`signature_matrices.version_purpose` **恒 ∈ 13 值**（13 值真相源 = `app/services/revision_sequence.py`：`ALPHA_PURPOSES` 4 + `FORMAL_PURPOSES` 6 + `AS_BUILT` + `INFORMATION_ONLY` + `VOID`）
+
+- [ ] **Step 1: 写失败的测试**（三条）
+
+`test_builtin_record_matrix_purpose_is_vocab_value`（工厂建出的矩阵 purpose ∈ 13 值）·
+`test_template_derived_matrix_purpose_is_vocab_value` ·
+`test_migration_normalizes_legacy_purposes`（迁移幂等：跑两遍 ⇒ 第二遍 0 行变更）
+
+- [ ] **Step 2: 跑测试 ⇒ FAIL**
+
+Run: `cd pcs-backend && uv run pytest tests/services/test_matrix_version_purpose_vocab.py -v`
+Expected: FAIL（工厂仍写旧值 / 迁移文件不存在）
+
+- [ ] **Step 3: 写迁移 `p10_029`**（**数据迁移** · 非 schema ⇒ ORM 无需改 ⇒ **零漂移面**）
+
+`revision = "p10_029"` · `down_revision = "p10_028"`（当前 head）。
+`upgrade()`：按 Task 0 的映射表逐条 `UPDATE signature_matrices SET version_purpose = :new WHERE version_purpose = :old`。
+`downgrade()`：反向映射（⚠️ 反向映射不唯一时 ⇒ 只对**可逆**的条做 ⇒ 其余 `raise` ⇒ 宁可失败也不猜）。
+**幂等**：跑第二遍 ⇒ 每条 `UPDATE` 影响 0 行（因为旧值已不存在）⇒ 守卫断言这一点。
+
+- [ ] **Step 4: 改两个工厂值**（**只影响新建** ⇒ 老行靠迁移）
+
+⚠️ `_get_or_create` 是「存在就不动」⇒ ⇒ ⇒ **只改工厂函数不修老行** ⇒ ⇒ ⇒ 老行**只能靠迁移**（Step 3）。
+
+- [ ] **Step 5: 跑测试 ⇒ PASS**
+
+Run: `cd pcs-backend && uv run pytest tests/services/test_matrix_version_purpose_vocab.py -v`
+Expected: PASS
+
+- [ ] **Step 6: 两库各跑一次迁移 + `alembic check`（独立进程）+ 直查库**
+
+```python
+# 单库单进程（pcs 或 pcs_test，各自一次）—— 口令只走环境变量
+import os, re
+from dotenv import dotenv_values
+from alembic import command
+from alembic.config import Config
+url = dotenv_values('.env')['DATABASE_URL']
+os.environ['DATABASE_URL'] = re.sub(r'/pcs(\?|$)', r'/pcs_test\1', url)  # 只在验 pcs_test 时改
+cfg = Config('alembic.ini')
+command.upgrade(cfg, 'head')
+command.current(cfg)     # ⇒ 必须打出 p10_029
+command.check(cfg)      # ⇒ 退出码 0（255 = 真漂移）
+```
+
+⚠️ **绝不用** `Config.set_main_option('sqlalchemy.url', …)`（`alembic/env.py:18` 会覆盖掉 ⇒ 命令照旧跑在开发库上 ⇒ **假证据**）。
+⚠️ **两个库各起独立进程** ⇒ 不靠命令输出分辨（幂等 ⇒ 两遍都打 `(head)`）⇒ **直查 `alembic_version`**。
+
+- [ ] **Step 7: 直查两库的矩阵取值**（确认归一真的落了）
+
+`SELECT version_purpose, count(*) FROM signature_matrices GROUP BY 1` ⇒ **无旧值**（未核的除外 ⇒ 见 Step 8）。
+
+- [ ] **Step 8: 未核项处理**（⚠️ 不许留旧值混进比对）
+
+若 Task 0 有「未核」行 ⇒ **本批不上迁移**（回 Step 3 等人核）⇒ ⇒ ⇒ 或把那些行**显式排除**在 Task 3 的比对之外（**登记在案**，不许静默）。
+
+- [ ] **Step 9: Commit**
+
+```bash
+git add pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py pcs-backend/app/services/signature_matrix_service.py pcs-backend/app/services/project_template_service.py pcs-backend/tests/services/test_matrix_version_purpose_vocab.py
+git commit -m "feat(batch2): 签署矩阵 version_purpose 归一到 13 值词表（迁移 p10_029）"
+```
+
+**判据**：两库 `alembic_version` = `p10_029` · 两库 `alembic check` 各 exit 0（**独立进程**）· 迁移幂等（第二遍 0 行）· 矩阵取值只剩 13 值。
+
+**风险**：⚠️ **未核完就上迁移 ⇒ 老行被静默改义** ⇒ ⇒ ⇒ Step 8 是硬闸。
+
+---
+
+### Task 3: `TODO-299` 第二道比对（矩阵目的 vs 本次请求目的 ⇒ 409）
+
+**Files:**
+- Modify: `pcs-backend/app/services/deliverable/issue.py:249`（`_assert_matrix_scope` 加第二道比对）
+- Modify: `pcs-backend/app/services/deliverable/issue.py:437`（`_assert_matrix_scope` 签名加 `version_purpose`）
+- Test: `pcs-backend/tests/services/test_deliverable_matrix_purpose_guard.py`
+
+**Interfaces:**
+- 消费：Task 2 的 13 值词表（`app/services/revision_sequence.py`）
+- 产出：新错误码 **`DELIVERABLE_MATRIX_PURPOSE_MISMATCH`**（409）⇒ 自动进 `/meta/error-codes`（`meta_service._scan_error_codes` 是**从源码派生**的 ⇒ 代码里 raise ⇒ 词表自动跟着走）
+
+- [ ] **Step 1: 写失败的测试**（四条）
+
+| 用例 | 期望 |
+|---|---|
+| `test_purpose_mismatch_returns_409` | 矩阵 purpose `ISSUED_FOR_USE` + 请求 purpose `INTERNAL_REVIEW` ⇒ **409** `DELIVERABLE_MATRIX_PURPOSE_MISMATCH` |
+| `test_purpose_match_passes` | 两者相同 ⇒ 正常签发 |
+| `test_idempotent_probe_still_wins` | **重复请求** ⇒ 错误码**仍是** `DELIVERABLE_ALREADY_ISSUED`（不是 409）⇒ **旧行为逐字未变** |
+| `test_state_gate_still_wins` | 状态不可再签发 ⇒ **仍是** `DELIVERABLE_NOT_REISSUABLE`（不是 409）|
+
+- [ ] **Step 2: 跑测试 ⇒ FAIL**
+
+Run: `cd pcs-backend && uv run pytest tests/services/test_deliverable_matrix_purpose_guard.py -v`
+Expected: FAIL（不匹配当前**不**报错 ⇒ 第 1 条 FAIL）
+
+- [ ] **Step 3: 实现第二道比对**（**位置 = 契约**）
+
+⚠️ **比对对象 = 请求的 `version_purpose`**（**不是** `deliverable.version_purpose`）——
+`deliverable.version_purpose` 在 `create_version_row`（L370）才写 ⇒ 首次签发时它还是**上一次**的值 ⇒ 拿它比 ⇒ **首签发全被拦死**。
+⚠️ **位置**：`_assert_matrix_scope` **已在**幂等探针与状态闸**之后**（L249）⇒ ⇒ ⇒ 只需**在它内部加一道** ⇒ ⇒ ⇒ **既有码永远先赢** ⇒ ⇒ ⇒ **契约零变化**。
+
+```python
+# issue.py::_assert_matrix_scope（签名加 version_purpose: str）
+if matrix.version_purpose != version_purpose:
+    raise PcsError(
+        code="DELIVERABLE_MATRIX_PURPOSE_MISMATCH",
+        message=(f"签署矩阵 {matrix.matrix_name} 服务于版本目的 "
+                 f"{matrix.version_purpose}，与本次请求的 {version_purpose} 不一致"),
+        status=409,
+    )
+```
+
+- [ ] **Step 4: 跑测试 ⇒ PASS**
+
+Run: `cd pcs-backend && uv run pytest tests/services/test_deliverable_matrix_purpose_guard.py -v`
+Expected: PASS（4 条）
+
+- [ ] **Step 5: 跑既有交付物用例 ⇒ 确认没踩坏旧流程**
+
+Run: `cd pcs-backend && uv run pytest tests/services/test_deliverable_sign_status_lock.py tests/services/test_deliverable_reissue_state_gate.py tests/services/test_signature_matrix_service.py tests/e2e_flows/test_e2e_deliverable_rev.py -v`
+Expected: PASS
+⚠️ **若红 ⇒ 就是本 Task 的预期后果**（见「风险」）⇒ ⇒ ⇒ **按「口径变更」处理**（改用例口径 / 改绑定），**不许放宽比对**。
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add pcs-backend/app/services/deliverable/issue.py pcs-backend/tests/services/test_deliverable_matrix_purpose_guard.py
+git commit -m "feat(batch2): 签署矩阵加第二道版本目的比对（409 DELIVERABLE_MATRIX_PURPOSE_MISMATCH）"
+```
+
+**判据**：4 条新用例 PASS · 重复请求仍 `DELIVERABLE_ALREADY_ISSUED` · 状态闸仍 `DELIVERABLE_NOT_REISSUABLE` · `/meta/error-codes` 能查到新码。
+
+**风险**：⚠️ **「一模块一目的」**——`(project_id, module)` 绑定唯一 ⇒ 一个项目的 RECORD 模块只服务**一个**版本目的 ⇒
+「同一交付物换目的再签」会被 409 ⇒ **既有 E2E 场景（`ISSUED_FOR_DESIGN` → `CUSTOMER_REVIEW`）要改口径**（第二个目的另起交付物 / 该项目改绑矩阵）⇒
+⚠️ 这是裁决的**已知代价**，**不许**用「放宽比对」来让旧用例过 ⇒ ⇒ ⇒ 处置写进 Task 13 的台账。
+
+---
+
+### Task 4: `TODO-311` 四类边界硬阻断（409 ×4）
+
+**Files:**
+- Modify: `pcs-backend/app/services/equip_list/publish.py:66`（`PublishWindow` 加 4 组字段）
+- Modify: `pcs-backend/app/services/equip_list/publish.py:231`（`assess_publish_window` 加 4 条 SQL 口径）
+- Modify: `pcs-backend/app/services/equip_list/publish.py:266`（`assert_publish_allowed` 加 4 道阻断）
+- Modify: `pcs-backend/app/schemas/equip_list.py:189`（`PublishWindowSnapshot` 加同名字段 ⇒ 契约变）
+- Test: `pcs-backend/tests/services/equip_list/test_publish_window_hard_blocks.py`
+
+**Interfaces:**
+- 消费：Task 1 的**四类口径**（逐字一致 ⇒ 清单不假）
+- 产出：新错误码（**全部 409**）：`EQUIP_LIST_PUBLISH_NO_EQUIPMENT`（③ 零设备）·
+  `EQUIP_LIST_PUBLISH_DEVICE_NOT_CHECKED`（① 非 CHECKED）· `EQUIP_LIST_PUBLISH_SOURCE_UNKNOWN`（② 来源未知）·
+  `EQUIP_LIST_PUBLISH_WINDOW_EXPIRED`（④ 窗口实际年龄超限）
+  ⚠️ 四个码**各带 `detail` 快照**（计数 + ≤20 个 id 样本 ⇒ 与既有 `window.as_dict()` 同形）
+
+- [ ] **Step 1: 写失败的测试**（四条 + 两条自证）
+
+| 用例 | 期望 |
+|---|---|
+| `test_zero_device_project_is_blocked` | 项目零设备行 ⇒ 409 `EQUIP_LIST_PUBLISH_NO_EQUIPMENT` |
+| `test_non_checked_device_is_blocked` | 设备 `sign_status=STALE` ⇒ 409 `EQUIP_LIST_PUBLISH_DEVICE_NOT_CHECKED`（`detail` 带计数 + id 样本）|
+| `test_unknown_source_is_blocked` | `source_module` 为空 / 不在 8 模块 ⇒ 409 `EQUIP_LIST_PUBLISH_SOURCE_UNKNOWN` |
+| `test_window_actual_age_over_limit_is_blocked` | 来源已变 **> `MAX_WINDOW_SECONDS`** ⇒ 409 `EQUIP_LIST_PUBLISH_WINDOW_EXPIRED`（**即使带声明也拦**）|
+| `test_declaration_cannot_bypass_age` | 同上 + `accept_window` 合法 ⇒ **仍** `EQUIP_LIST_PUBLISH_WINDOW_EXPIRED` |
+| `test_healthy_project_passes` | 全 CHECKED + 来源已知 + 窗口未超龄 + 零阻塞 ⇒ 放行 |
+
+- [ ] **Step 2: 跑测试 ⇒ FAIL**
+
+Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_publish_window_hard_blocks.py -v`
+Expected: FAIL（4 条新阻断不存在）
+
+- [ ] **Step 3: 加 4 组窗口字段**（`PublishWindow` + `PublishWindowSnapshot`）
+
+`total_equipment_count: int` · `not_checked_count: int` + `not_checked_equipment_ids: tuple/list[UUID]` ·
+`unknown_source_count: int` + `unknown_source_equipment_ids` · `window_age_seconds: int` + `oldest_change_at: str | None`
+
+- [ ] **Step 4: 加 4 条 SQL 口径**（判据在 SQL 侧 ⇒ 与 `TODO-313` 的口径同风格）
+
+- 零设备：`SELECT count(*) FROM equipment_list WHERE project_id = :pid` ⇒ 0 ⇒ 阻断。
+- 非 CHECKED：`sign_status <> 'CHECKED'` ⇒ 计数 + ≤20 样本（**不排除** `NEED_RECALC` 那一轴 ⇒ 两个码各有各的语义 ⇒ 同一条设备可能命中两个码 ⇒ **待重算那条先报**）。
+- 来源未知：`source_module IS NULL OR source_module NOT IN (:8 模块)` ⇒ 模块清单**从 `SOURCE_MODULE_SPECS` 派生**（不手抄第二张表）。
+- 窗口实际年龄：`min(source.change_pending_since)` over 「同步中」来源 ⇒ `age = now - oldest` ⇒ > `MAX_WINDOW_SECONDS` ⇒ 阻断。
+  ⚠️ **年龄的时间戳来源 = `change_pending_since`**（`RecordMixin` 列 ⇒ `MARK_STALE` / `INITIATE_CHANGE` 时写 ⇒ STALE 与 CHANGE_PENDING 都有）⇒ ⇒ ⇒ **不新造列**。
+
+- [ ] **Step 5: 加 4 道阻断 + 判定顺序**
+
+顺序（**有意为之**）：**③ 零设备 → ② 待重算（既有）→ ① 非 CHECKED → ② 来源未知 → ④ 窗口超龄 → 声明不合法（既有 422）→ 窗口开着无声明（既有 409）**。
+⚠️ **④ 排在「声明合法」之前** ⇒ ⇒ ⇒ 声明**只**能覆盖「尚未收敛」，**不能**覆盖「已经超龄」。
+
+- [ ] **Step 6: 跑测试 ⇒ PASS**
+
+Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_publish_window_hard_blocks.py tests/services/equip_list/test_publish_window_aggregate_pg.py -v`
+Expected: PASS
+⚠️ 后者是**真库专属**用例 ⇒ 默认车道会 skip ⇒ 真库验证走 `bash scripts/pytest_pcs_test.sh`。
+
+- [ ] **Step 7: 变异自证**（去掉任一阻断 ⇒ 对应例红 ⇒ 逐个试）
+
+Run: 注释掉 4 道阻断之一 ⇒ 跑对应用例 ⇒ **必须红** ⇒ 恢复。四个都试一遍 ⇒ 记录进 QA 报告。
+
+- [ ] **Step 8: Commit**
+
+```bash
+git add pcs-backend/app/services/equip_list/publish.py pcs-backend/app/schemas/equip_list.py pcs-backend/tests/services/equip_list/test_publish_window_hard_blocks.py
+git commit -m "feat(batch2): 发布闸加四类边界硬阻断（409 x4）"
+```
+
+**判据**：4 条新用例 PASS · 4 次变异自证各红一次 · 契约字段已加（Task 12 滚基线）。
+
+**风险**：⚠️ **来源未知**会拦下**手工录入**设备（`source_module` 为空）⇒ ⇒ ⇒ 这是裁决的**已知代价**（严闸）⇒ ⇒ ⇒ Task 1 的清单负责把它们**显式登记** ⇒ **不许**为了放行而给「手工设备」开后门。
+
+---
+
+### Task 5: `TODO-309` `/report/generate` 拦 `EQUIPMENT_LIST`
+
+**Files:**
+- Modify: `pcs-backend/app/api/v1/report.py:146`（`generate_report` 入口加拦截）
+- Modify: `pcs-backend/app/services/report/report_service.py:440`（`generate` 内部也拒 ⇒ **双保险**）
+- Test: `pcs-backend/tests/api/v1/test_report_equipment_list_blocked.py`
+
+**Interfaces:**
+- 消费：无（独立 Task）
+- 产出：新错误码 **`REPORT_EQUIPMENT_LIST_BLOCKED`**（409）⇒ 设备一览表**只有发布端点一条路**
+
+- [ ] **Step 1: 写失败的测试**（两条）
+
+`test_report_generate_rejects_equipment_list`（`report_type="EQUIPMENT_LIST"` ⇒ **409** `REPORT_EQUIPMENT_LIST_BLOCKED`，且**没有**建 PENDING 行）·
+`test_report_generate_still_allows_other_types`（其它 report_type ⇒ 202 照旧）
+
+- [ ] **Step 2: 跑测试 ⇒ FAIL**
+
+Run: `cd pcs-backend && uv run pytest tests/api/v1/test_report_equipment_list_blocked.py -v`
+Expected: FAIL（当前会入队）
+
+- [ ] **Step 3: 实现拦截**（**放在建 PENDING 行之前** ⇒ 不占队列槽位）
+
+`app/api/v1/report.py::generate_report`：`if body.report_type == "EQUIPMENT_LIST": raise PcsError(code="REPORT_EQUIPMENT_LIST_BLOCKED", status=409)`。
+`app/services/report/report_service.py::generate`：**同样拒**（worker 直调路径也拦 ⇒ 防绕过）。
+
+- [ ] **Step 4: 跑测试 ⇒ PASS**
+
+Run: `cd pcs-backend && uv run pytest tests/api/v1/test_report_equipment_list_blocked.py -v`
+Expected: PASS
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add pcs-backend/app/api/v1/report.py pcs-backend/app/services/report/report_service.py pcs-backend/tests/api/v1/test_report_equipment_list_blocked.py
+git commit -m "feat(batch2): /report/generate 拦 EQUIPMENT_LIST（409）"
+```
+
+**判据**：409 + **零** PENDING 行 + 其它 report_type 不受影响。
+
+**风险**：⚠️ 有前端/脚本在用 `report_type="EQUIPMENT_LIST"` ⇒ ⇒ ⇒ **前端搜索一遍**（`pcs-frontend/src` grep `EQUIPMENT_LIST`）⇒ 有 ⇒ 登记到 Task 13。
+
+---
+
+### Task 6: `TODO-308` 发布端点接签署矩阵（两步签）
+
+**Files:**
+- Modify: `pcs-backend/app/core/enums.py:183`（`DeliverableType` 加 `EQUIP_LIST` ⇒ 契约变）
+- Modify: `pcs-backend/app/services/signature_matrix_service.py`（新增「按项目 + 模块解析矩阵」helper）
+- Modify: `pcs-backend/app/api/v1/equip_list.py:568`（`publish_equipment_list` 改两段式）
+- Create: `pcs-backend/app/services/deliverable/artifact_publishers.py`（按 `deliverable_type` 分派的产出钩子）
+- Modify: `pcs-backend/app/services/deliverable/sign.py`（最后一步签完 ⇒ 调产出钩子）
+- Modify: `pcs-backend/app/schemas/equip_list.py:204`（`EquipmentListPublishResponse` 加 `deliverable_id` / `sign_state` ⇒ 契约变）
+- Test: `pcs-backend/tests/services/equip_list/test_publish_via_signature_matrix.py`
+
+**Interfaces:**
+- 消费：Task 4 的四道闸（发布前必过）· 裁决 **P1**：`module=EQUIP` · `doc_type=EQUIP_LIST` · `version_purpose=ISSUED_FOR_USE` · 两步签 `DESIGNER` 编制 → `APPROVER` 批准（`sign_role` = **全局**角色名）
+- 产出：新错误码 `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND`（409 · 项目没绑 EQUIP 矩阵）· `EQUIP_LIST_PUBLISH_MATRIX_MISMATCH`（409 · 绑了但 `doc_type`/`version_purpose` 不符 P1）
+
+- [ ] **Step 1: 写失败的测试**（五条）
+
+| 用例 | 期望 |
+|---|---|
+| `test_publish_without_equip_matrix_binding_is_409` | 项目**没绑** `module='EQUIP'` 的矩阵 ⇒ 409 `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND` |
+| `test_publish_with_wrong_purpose_matrix_is_409` | 绑的矩阵 `version_purpose != ISSUED_FOR_USE` ⇒ 409 `EQUIP_LIST_PUBLISH_MATRIX_MISMATCH` |
+| `test_publish_creates_pending_deliverable` | 闸通过 + 矩阵合规 ⇒ 返回 `deliverable_id` + `sign_state='PENDING'`（**不产发布件**）|
+| `test_publish_requires_two_sign_steps` | 矩阵 steps = 2 步（DESIGNER → APPROVER）⇒ 只 DESIGNER 签完**不得**产发布件 |
+| `test_publish_artifact_after_final_approval` | APPROVER 签完 ⇒ 产发布件 + 审计 `EQUIP_LIST_PUBLISHED` |
+
+- [ ] **Step 2: 跑测试 ⇒ FAIL**
+
+Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_publish_via_signature_matrix.py -v`
+Expected: FAIL（矩阵未解析 / 仍直接产发布件）
+
+- [ ] **Step 3: 解析项目 × 模块的矩阵**
+
+`SignatureMatrixService.resolve_for_project(db, *, project_id, module) -> SignatureMatrix | None`（查 `project_signature_matrix_bindings`（`(project_id, module)` 唯一）⇒ 取 `matrix_id` ⇒ 取矩阵）。
+**缺绑定 ⇒ 409 `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND`**（明确报错，**不静默放行** ⇒ 裁决的硬要求）。
+**绑了但 `doc_type != 'EQUIP_LIST'` 或 `version_purpose != 'ISSUED_FOR_USE'` ⇒ 409 `EQUIP_LIST_PUBLISH_MATRIX_MISMATCH`**。
+
+- [ ] **Step 4: 发布端点改两段式**
+
+段 A（`POST /equipment-list/publish`）：四道闸（Task 4）通过 ⇒ 解析矩阵 ⇒ 创建/复用 `Deliverable`（`deliverable_type='EQUIP_LIST'` · `matrix_id` = 上一步的矩阵 · `version_purpose='ISSUED_FOR_USE'`）⇒ `DeliverableService.issue(version_purpose='ISSUED_FOR_USE')` ⇒ 返回 `deliverable_id` + `sign_state` + `window` 快照（**不产发布件**）。
+段 B：**签署链的最后一步**（`sign.py`）⇒ 按 `deliverable.deliverable_type` 查 `artifact_publishers.PUBLISHERS` ⇒ `EQUIP_LIST` ⇒ `build_publish_artifact` + 审计 `EQUIP_LIST_PUBLISHED`。
+
+- [ ] **Step 5: 实现产出钩子**（`app/services/deliverable/artifact_publishers.py`）
+
+```python
+PUBLISHERS: dict[str, Callable[..., Awaitable[None]]] = {
+    "EQUIP_LIST": equip_list_publish_artifact,   # 产出发布件 + 写审计
+}
+```
+⚠️ **只挂 `EQUIP_LIST`** ⇒ 其余交付物**零行为变化**（既有签发流程不受影响）。
+
+- [ ] **Step 6: 跑测试 ⇒ PASS**
+
+Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_publish_via_signature_matrix.py -v`
+Expected: PASS（5 条）
+
+- [ ] **Step 7: 跑既有交付物签署用例 ⇒ 确认没踩坏**
+
+Run: `cd pcs-backend && uv run pytest tests/services/test_deliverable_sign_status_lock.py tests/services/test_deliverable_sign_step_lock.py tests/e2e_flows/test_e2e_deliverable_rev.py -v`
+Expected: PASS
+
+- [ ] **Step 8: Commit**
+
+```bash
+git add pcs-backend/app/core/enums.py pcs-backend/app/services/signature_matrix_service.py pcs-backend/app/api/v1/equip_list.py pcs-backend/app/services/deliverable/artifact_publishers.py pcs-backend/app/services/deliverable/sign.py pcs-backend/app/schemas/equip_list.py pcs-backend/tests/services/equip_list/test_publish_via_signature_matrix.py
+git commit -m "feat(batch2): 设备一览表发布改走交付物签署矩阵（两步签）"
+```
+
+**判据**：5 条新用例 PASS · 无矩阵绑定 ⇒ 明确 409（**不是**静默放行）· 产出只发生在**最后一步签完**之后。
+
+**风险**：⚠️ **「无矩阵绑定」⇒ 发布端点对所有项目失败**（裁决明写）⇒ ⇒ ⇒ **所有项目都得绑 EQUIP 矩阵** ⇒ ⇒ ⇒ **本批必须给项目建默认 EQUIP 矩阵绑定**（否则 dev 环境发布全红）⇒ ⇒ ⇒ 归属：Step 3 的 `resolve_for_project` 找不到时**回落到内置 EQUIP 矩阵**（`SignatureMatrixService` 建内置矩阵 + 绑定）⇒ **不许**回落到「直接放行」。
+
+---
+
+### Task 7: `TODO-306` 哈希扫描扩到 8 个来源模块
+
+**Files:**
+- Modify: `pcs-backend/app/services/cia_engine.py:181`（`scan_stale` 遍历 `SOURCE_MODULE_SPECS`）
+- Modify: `pcs-backend/app/services/cia_engine.py:189`（`_scan_one_class` 的类型注解放开到 `Any`）
+- Test: `pcs-backend/tests/services/test_cia_scan_stale_all_modules.py`
+
+**Interfaces:**
+- 消费：真相源 `app/services/equip_list/source_modules.py::SOURCE_MODULE_SPECS`（8 模块 · **不手抄第二张表**）
+- 产出：`scan_stale` 覆盖 8 模块 ⇒ 「重算哈希不变」才判得出来（Task 9 的前提）
+
+- [ ] **Step 1: 写失败的测试**（**8 个模块各一例** ⇒ 参数化）
+
+`test_scan_stale_marks_each_source_module`（参数化 8 个 `spec.module`）·
+`test_scan_stale_isolates_per_record_savepoint`（一条失败不炸整轮）
+
+- [ ] **Step 2: 跑测试 ⇒ FAIL**（7 个模块红）
+
+Run: `cd pcs-backend && uv run pytest tests/services/test_cia_scan_stale_all_modules.py -v`
+Expected: FAIL ×7（PipingResult 那条绿 ⇒ ⇒ ⇒ **「退回只扫 PipingResult ⇒ 7 例红」= 变异自证**）
+
+- [ ] **Step 3: 实现**
+
+`scan_stale` ⇒ `for spec in SOURCE_MODULE_SPECS: stale_count += await self._scan_one_class(spec.orm_cls, project_id=project_id)`。
+⚠️ `_compute_hash`（`app/services/lineage.py`）**已是通用的**（按 `record.__table__.columns` 算）⇒ ⇒ ⇒ **不用改**。
+⚠️ `_scan_one_class` 的 `cls: type[PipingResult]` 注解 ⇒ 改成 `type[Any]`（**只改注解，不改逻辑**）。
+
+- [ ] **Step 4: 跑测试 ⇒ PASS**
+
+Run: `cd pcs-backend && uv run pytest tests/services/test_cia_scan_stale_all_modules.py -v`
+Expected: PASS（8 条）
+
+- [ ] **Step 5: 变异自证**（退回只扫 `PipingResult` ⇒ 7 例红）
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add pcs-backend/app/services/cia_engine.py pcs-backend/tests/services/test_cia_scan_stale_all_modules.py
+git commit -m "feat(batch2): CIA 哈希扫描扩到 8 个来源模块（TODO-306）"
+```
+
+**判据**：8 条用例 PASS · 变异后 7 条红 · `CIA_TRACKED_TYPES` 常量同步（**只描述** ⇒ 也要改，否则它继续骗人）。
+
+**风险**：⚠️ 8 模块的来源行**未必都有 lineage** ⇒ `latest is None` ⇒ `continue` ⇒ ⇒ ⇒ **「没有血缘的来源永远判不出 STALE」**（既有语义）⇒ ⇒ ⇒ 登记为已知缺口，**不**在本批造血缘。
+
+---
+
+### Task 8: `TODO-301` ①② 状态联动改口径 + **人工恢复路径**
+
+**Files:**
+- Modify: `pcs-backend/app/core/enums.py:397`（`StateTransition` 加 `MARK_CHANGED` · `RESTORE_FROM_OBSOLETE` ⇒ **plain str enum** ⇒ **零迁移**）
+- Modify: `pcs-backend/app/services/state_machine.py:47`（`ALLOWED_TRANSITIONS` 加两条）+ `:96`（`TRANSITION_ROLES`）+ `:121`（`TRANSITION_AUDIT_ACTION`）
+- Modify: `pcs-backend/app/core/enums.py:429`（`AuditAction` 加 `EQUIP_LIST_RESTORED` ⇒ `audit_logs.action` 是 `String(50)` ⇒ **零迁移**）
+- Modify: `pcs-backend/app/services/equip_list/linkage.py:67`（来源状态 ⇒ 设备**同状态**映射）
+- Create: `pcs-backend/app/api/v1/equip_list_restore.py`（**人工恢复**端点）或 Modify `app/api/v1/equip_list.py`
+- Test: `pcs-backend/tests/services/equip_list/test_source_state_linkage_same_state.py` + `tests/api/v1/test_equip_list_restore.py`
+
+**Interfaces:**
+- 消费：Task 7 的 8 模块扫描（联动才有意义）
+- 产出：来源状态 ⇒ 设备**同状态**（`STALE`/`CHANGE_PENDING`/`CHANGED`/`OBSOLETE`）+ `OBSOLETE` ⇒ `equipment_status='D'` + **人工恢复**（`OBSOLETE → CHECKED`）
+
+- [ ] **Step 1: 写失败的测试**（六条）
+
+| 用例 | 期望 |
+|---|---|
+| `test_source_stale_maps_device_stale` | 来源 STALE ⇒ 设备 STALE |
+| `test_source_change_pending_maps_device_change_pending` | 来源 CHANGE_PENDING ⇒ 设备 CHANGE_PENDING |
+| `test_source_changed_maps_device_changed` | 来源 CHANGED ⇒ 设备 **CHANGED**（**不是** STALE ⇒ 当前口径的偏差）|
+| `test_source_obsolete_maps_device_obsolete_and_equipment_status_d` | 来源 OBSOLETE ⇒ 设备 OBSOLETE + `equipment_status='D'` |
+| `test_restore_endpoint_reverts_obsolete_device` | `POST /equipment-list/{id}/restore` ⇒ 设备 OBSOLETE→CHECKED + **审计行** `EQUIP_LIST_RESTORED` |
+| `test_restore_rejects_non_obsolete_device` | 设备不是 OBSOLETE ⇒ 409 `EQUIP_LIST_RESTORE_NOT_OBSOLETE` |
+
+- [ ] **Step 2: 跑测试 ⇒ FAIL**
+
+Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_source_state_linkage_same_state.py tests/api/v1/test_equip_list_restore.py -v`
+Expected: FAIL
+
+- [ ] **Step 3: 加两条 FSM 转移**（`ALLOWED_TRANSITIONS` / `TRANSITION_ROLES` / `TRANSITION_AUDIT_ACTION`）
+
+| 从 | 事件 | 到 | 角色 | 审计 |
+|---|---|---|---|---|
+| `CHECKED` | `MARK_CHANGED` | `CHANGED` | `DESIGNER` / `SYSTEM_ADMIN` | `RECORD_TRANSITION` |
+| `OBSOLETE` | `RESTORE_FROM_OBSOLETE` | `CHECKED` | `DESIGNER` / `CHECKER` / `SYSTEM_ADMIN` | `EQUIP_LIST_RESTORED` |
+
+⚠️ `CHECKED → CHANGED` **必须直连**（不经 CHANGE_PENDING）⇒ ⇒ ⇒ 现有转移集合里**没有**这条 ⇒ ⇒ ⇒ 必须新增。
+⚠️ `OBSOLETE → CHECKED` **没有** ⇒ ⇒ ⇒ 必须新增（人工恢复）。
+⚠️ `StateTransition` 是 **plain str enum**（`app/core/enums.py`）⇒ ⇒ ⇒ **不进任何 PG 原生枚举** ⇒ ⇒ ⇒ **零 migration** ⇒ ⇒ ⇒ `AuditAction` 落 `String(50)` ⇒ 零 migration ⇒ ⇒ ⇒ **本 Task 无迁移**。
+
+- [ ] **Step 4: 改联动映射**（`linkage.py`）
+
+来源状态 ⇒ 设备状态 **同状态**（`STALE`→`STALE` · `CHANGE_PENDING`→`CHANGE_PENDING` · `CHANGED`→`CHANGED`）·
+`OBSOLETE` ⇒ 设备 `OBSOLETE` + `equipment_status='D'`。
+⚠️ 设备行的 `sign_status` 是 `RecordSignStatus9`（PG 原生枚举）⇒ ⇒ ⇒ **9 个值已含 `CHANGED` / `OBSOLETE`** ⇒ ⇒ ⇒ **无需改列**（只改**用哪个值**）。
+
+- [ ] **Step 5: 实现人工恢复端点**
+
+`POST /equipment-list/{equipment_id}/restore` ⇒ 角色 `DESIGNER` / `CHECKER` / `SYSTEM_ADMIN` ⇒
+设备 `OBSOLETE` ⇒ `CHECKED`（`RESTORE_FROM_OBSOLETE`）⇒ 审计 `EQUIP_LIST_RESTORED`（**含恢复前后的状态**）⇒
+非 OBSOLETE ⇒ 409 `EQUIP_LIST_RESTORE_NOT_OBSOLETE`。
+⚠️ **审计行必须含 `equipment_status` 的恢复**（`D` ⇒ 回到原值？⇒ 需人工给 ⇒ **默认恢复成 `D` 的上一态由 `actual_data_status` 决定** ⇒ 不确定时**留 `D` 并登记** ⇒ 不猜）。
+
+- [ ] **Step 6: 跑测试 ⇒ PASS**
+
+Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_source_state_linkage_same_state.py tests/api/v1/test_equip_list_restore.py tests/services/test_state_machine*.py -v`
+Expected: PASS
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add pcs-backend/app/core/enums.py pcs-backend/app/services/state_machine.py pcs-backend/app/services/equip_list/linkage.py pcs-backend/app/api/v1/equip_list.py pcs-backend/tests/services/equip_list/test_source_state_linkage_same_state.py pcs-backend/tests/api/v1/test_equip_list_restore.py
+git commit -m "feat(batch2): 来源状态同状态落到设备 + OBSOLETE 人工恢复路径（TODO-301 ①②）"
+```
+
+**判据**：6 条用例 PASS · 两条新 FSM 转移可查 · 人工恢复有审计行 · **本 Task 无迁移**（`alembic check` 仍 0）。
+
+**风险**：⚠️ **`EquipmentStatus='D'`（拆除/删除）** 与既有「已作废设备不可再编辑」的约束可能打架 ⇒ ⇒ ⇒ Step 1 前**先查 FSM**（`app/services/state_machine.py` + `EquipmentStatus` 用法）⇒ 冲突 ⇒ 登记，**不许**偷偷放宽。
+
+---
+
+### Task 9: `TODO-301` ③ 「重算哈希不变 ⇒ 自动恢复 `CHECKED`」
+
+**Files:**
+- Modify: `pcs-backend/app/services/cia_engine.py:189`（`_scan_one_class`：哈希**相同**且记录 `STALE` ⇒ 走 `RESOLVE_STALE_NO_CHANGE` ⇒ 回 `CHECKED`）
+- Modify: `pcs-backend/app/services/equip_list/linkage.py`（来源回 `CHECKED` ⇒ 设备 `STALE` → `CHECKED`）
+- Test: `pcs-backend/tests/services/equip_list/test_auto_recover_stale_when_hash_unchanged.py`
+
+**Interfaces:**
+- 消费：Task 7（8 模块扫描）· Task 8（同状态联动 + 恢复转移）
+- 产出：来源 `STALE` + **重算哈希不变** ⇒ 自动回 `CHECKED` ⇒ 设备随之回 `CHECKED`（**不经人工**）
+
+- [ ] **Step 1: 写失败的测试**（三条）
+
+`test_stale_with_unchanged_hash_auto_recovers`（来源 STALE + lineage 里的 baseline hash **等于**当前 hash ⇒ 扫描后回 CHECKED）·
+`test_stale_with_changed_hash_stays_stale`（hash **变了** ⇒ 仍 STALE）·
+`test_device_follows_source_recovery`（来源回 CHECKED ⇒ 设备由 STALE 回 CHECKED）
+
+- [ ] **Step 2: 跑测试 ⇒ FAIL**
+
+Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_auto_recover_stale_when_hash_unchanged.py -v`
+Expected: FAIL
+
+- [ ] **Step 3: 实现自动恢复**（**只在「哈希不变」时**）
+
+`_scan_one_class` 现在对 `baseline == current_hash` 是 `continue`（**只扫不改**）⇒ ⇒ ⇒ 改成：**该记录 `sign_status == STALE`** ⇒ ⇒ ⇒ 走 `RESOLVE_STALE_NO_CHANGE` ⇒ `CHECKED`（转移**已存在** ⇒ 不用加新事件）。
+⚠️ **判据必须是「哈希不变」** ⇒ ⇒ ⇒ 不得用「扫不到 lineage」当恢复理由（`latest is None` ⇒ `continue`，**不动**）。
+
+- [ ] **Step 4: 联动恢复**（设备）
+
+来源状态回 `CHECKED` ⇒ 设备（`STALE`）⇒ `CHECKED`（`RESOLVE_STALE_NO_CHANGE`）⇒ ⇒ ⇒ 与 Task 8 的映射同一张表 ⇒ ⇒ ⇒ **只加一行映射**。
+
+- [ ] **Step 5: 跑测试 ⇒ PASS**
+
+Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_auto_recover_stale_when_hash_unchanged.py tests/services/test_cia_scan_stale_all_modules.py -v`
+Expected: PASS
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add pcs-backend/app/services/cia_engine.py pcs-backend/app/services/equip_list/linkage.py pcs-backend/tests/services/equip_list/test_auto_recover_stale_when_hash_unchanged.py
+git commit -m "feat(batch2): 重算哈希不变 ⇒ 来源与设备自动恢复 CHECKED（TODO-301 ③）"
+```
+
+**判据**：3 条用例 PASS · 「哈希变了仍 STALE」这条**不许**被顺手改绿。
+
+**风险**：⚠️ 设备 `STALE → CHECKED` 会**跳过人工复核**（这正是裁决要的「自动」）⇒ ⇒ ⇒ 但**只在哈希不变**时 ⇒ ⇒ ⇒ 守卫用例钉死这个前提。
+
+---
+
+### Task 10: `TODO-307`（**仅 M8**）`propagate_to_equipment` 放行 8 个来源模块
+
+**Files:**
+- Modify: `pcs-backend/app/api/v1/change_impact.py:296`（`confirm_recalc` 放开 `record_type` 白名单）
+- Modify: `pcs-backend/app/api/v1/change_impact.py:142`（`_load_record` 按真相源解析 8 模块）
+- Test: `pcs-backend/tests/api/v1/test_change_impact_all_modules.py`
+
+**Interfaces:**
+- 消费：Task 7（8 模块）+ Task 8（同状态联动）
+- 产出：M8 闭 —— `propagate_to_equipment` **不再是死路径**（8 个模块都能走通）
+
+- [ ] **Step 1: 写失败的测试**（**8 个模块各一例**）
+
+`test_confirm_recalc_propagates_for_each_source_module`（参数化 8 个模块的类名）·
+`test_confirm_recalc_for_unknown_record_type_is_noop`（不在 8 模块 ⇒ 仍返回 `note="not in CIA scope"` 的 noop，**不** 404）
+
+- [ ] **Step 2: 跑测试 ⇒ FAIL**
+
+Run: `cd pcs-backend && uv run pytest tests/api/v1/test_change_impact_all_modules.py -v`
+Expected: FAIL（7 个模块红 ⇒ 当前只放行 `PipingResult`）
+
+- [ ] **Step 3: 放开白名单**
+
+`confirm_recalc`：`if record_type not in {"PipingResult"}` ⇒ 改成「按 `SOURCE_MODULE_SPECS` 的 **类名集合** + `PipingResult`」判断 ⇒
+`_load_record` 的 `RECORD_TYPE_REGISTRY` ⇒ 补 8 个来源类名 ⇒（**真相源派生**，不手抄）。
+⚠️ **`propagate_to_equipment` 已经按 `find_spec_by_record_type` 路由**（`cia_engine.py:320`）⇒ ⇒ ⇒ **它不是问题** ⇒ ⇒ ⇒ 问题在**调用方只放行 `PipingResult`** ⇒ ⇒ ⇒ 本 Task 只改**白名单 + 路由表**。
+⚠️ **`PipingResult` 不在 8 模块里** ⇒ ⇒ ⇒ 旧白名单的那条记录**恒返回 0**（死路径的根因）⇒ ⇒ ⇒ 放开后 `PipingResult` 走「找不到 spec ⇒ 返回 0」⇒ ⇒ ⇒ **行为不变** ⇒ ⇒ ⇒ 不许借机改它。
+
+- [ ] **Step 4: 跑测试 ⇒ PASS**
+
+Run: `cd pcs-backend && uv run pytest tests/api/v1/test_change_impact_all_modules.py -v`
+Expected: PASS
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add pcs-backend/app/api/v1/change_impact.py pcs-backend/tests/api/v1/test_change_impact_all_modules.py
+git commit -m "feat(batch2): propagate_to_equipment 放行 8 个来源模块（TODO-307 M8）"
+```
+
+**判据**：8 条用例 PASS · `PipingResult` 的旧行为**逐字未变**。
+
+**风险**：⚠️ 这是**最后一个** Task 才放行 ⇒ ⇒ ⇒ 中途（Task 7/8 已落、Task 10 未落）会有一小段「8 模块已标 STALE · 设备联动按旧口径」的**行为窗口** ⇒ ⇒ ⇒ **本批内闭环** ⇒ ⇒ ⇒ **不许**把 Task 10 推到下一批。
+
+---
+
+### Task 11: `TODO-150` AI 端点 = **项目角色** + 契约 403 分支
+
+**Files:**
+- Modify: `pcs-backend/app/api/v1/ai/routes.py:73`（新增 `_ai_project_role_guard` 依赖）
+- Modify: `pcs-backend/app/api/v1/ai/routes.py:51`（`_AI_501` ⇒ 加 **403** 分支）
+- Modify: `pcs-backend/app/schemas/ai.py:50`（`AiKnowledgeSearchRequest` 加 `context: AiContext | None`）
+- Test: `pcs-backend/tests/api/v1/test_ai_project_role_guard.py`
+
+**Interfaces:**
+- 消费：裁决 **P4**（项目 6 角色里 **`DESIGNER` + `PROJECT_LEAD`** 可调 AI · 其余 **403**）
+- 产出：403 错误码 **`PROJECT_ROLE_FORBIDDEN`**（**复用既有域码** —— `app/api/v1/_guard.py::require_project_role` 已在用它 ⇒ ⇒ ⇒ **不新造近义码**）⇒
+  角色集合进**文案** ⇒ ⇒ ⇒ 自动进 `/meta/error-codes` 的 `message` ⇒ ⇒ ⇒ 前端可查。
+
+- [ ] **Step 1: 写失败的测试**（**五个端点各一例** + 两条边界）
+
+`test_ai_endpoints_allow_designer` / `test_ai_endpoints_allow_project_lead`（参数化 5 个端点 ⇒ 通过 ⇒ **仍是 501**（未实现）⇒ 但**不是** 403）·
+`test_ai_endpoints_forbid_checker_approver_reviewer_viewer`（参数化 4 角色 × 5 端点 ⇒ **403** `PROJECT_ROLE_FORBIDDEN`）·
+`test_ai_without_project_context_is_403`（无 `context.project_id` ⇒ 403）·
+`test_ai_role_set_is_in_meta_error_codes`（`/meta/error-codes` 里 `PROJECT_ROLE_FORBIDDEN` 的 message **含** `DESIGNER` 与 `PROJECT_LEAD`）
+
+- [ ] **Step 2: 跑测试 ⇒ FAIL**
+
+Run: `cd pcs-backend && uv run pytest tests/api/v1/test_ai_project_role_guard.py -v`
+Expected: FAIL（当前任何已认证用户都能进）
+
+- [ ] **Step 3: 实现项目角色闸**
+
+`app/api/v1/ai/routes.py` 新增依赖 `_ai_project_role_guard`：
+① 取 `request.context.project_id` ⇒ **缺 ⇒ 403**（无项目 ⇒ 无项目角色 ⇒ 不可调）⇒
+② `check_project_access_or_404`（无权 ⇒ **404**，与「不存在」同形）⇒
+③ `require_project_role(db, user_id=..., project_id=..., allowed_roles=("DESIGNER", "PROJECT_LEAD"))` ⇒ 不在 ⇒ **403** `PROJECT_ROLE_FORBIDDEN`。
+⚠️ **闸必须跑在 501 之前** ⇒ ⇒ ⇒ 才有「403 优先于 501」的**可观测**语义。
+⚠️ `SYSTEM_ADMIN` 全局 bypass（`require_project_role` 自带）⇒ ⇒ ⇒ **保留**（与既有守卫一致）。
+
+- [ ] **Step 4: 给 `AiKnowledgeSearchRequest` 加 `context`**
+
+⚠️ 该端点**原本没有** `context` ⇒ ⇒ ⇒ 无法按项目判角色 ⇒ ⇒ ⇒ **加字段**（契约变 ⇒ Task 12 滚基线）。
+
+- [ ] **Step 5: 契约补 403 分支**
+
+`_AI_501`（`responses=` 字典）⇒ 加 `403: {"model": ErrorResponse, "description": "项目角色不足（DESIGNER / PROJECT_LEAD）"}` ⇒
+⇒ ⇒ ⇒ 五个端点**各**带 ⇒ ⇒ ⇒ 前端按码分流的分支**有 403 可走**。
+
+- [ ] **Step 6: 跑测试 ⇒ PASS**
+
+Run: `cd pcs-backend && uv run pytest tests/api/v1/test_ai_project_role_guard.py -v`
+Expected: PASS
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add pcs-backend/app/api/v1/ai/routes.py pcs-backend/app/schemas/ai.py pcs-backend/tests/api/v1/test_ai_project_role_guard.py
+git commit -m "feat(batch2): AI 端点按项目角色分权 + 契约补 403 分支（TODO-150）"
+```
+
+**判据**：5 端点 × 6 角色矩阵全绿 · 无项目上下文 ⇒ 403 · `/meta/error-codes` 里角色集合**可查**。
+
+**风险**：⚠️ 裁决写的码名是 `ROLE_FORBIDDEN`，本仓既有域码是 `PROJECT_ROLE_FORBIDDEN` ⇒ ⇒ ⇒ **复用既有码**（避免一个语义两个码）⇒ ⇒ ⇒ **偏离登记**进 Task 13。
+
+---
+
+### Task 12: 生成物重生成 + 基线滚动 + 前端三闸
+
+**Files:**
+- Modify: `pcs-backend/docs/openapi.json`（**当前 spec** · 由 `export_openapi.py` 重生成）
+- Modify: `pcs-backend/docs/openapi-baseline.json`（**滚基线** = 上一行的副本）
+- Regenerate: `pcs-frontend/openapi.snapshot.json` · `pcs-frontend/src/types/api.d.ts` · `pcs-backend/docs/architecture/module-dependencies.md` · `pcs-backend/docs/schema_compact_orm.md`
+
+**Interfaces:**
+- 消费：Task 3~11 的**契约变更**（409 域码进 `/meta/error-codes` · 发布响应体变 · `DeliverableType.EQUIP_LIST` · AI 403 分支 · `AiKnowledgeSearchRequest.context`）
+- 产出：基线与生成物一致 ⇒ 前端三闸 clean
+
+- [ ] **Step 1: 重生成模块依赖图 + ORM 摘要**
+
+```bash
+cd pcs-backend && uv run python scripts/gen_module_dependencies.py
+```
+
+⚠️ 本批**不改 ORM 列** ⇒ ⇒ ⇒ `schema_compact_orm.md` **应无 diff** ⇒ ⇒ ⇒ 有 diff ⇒ **停**（说明有人改了列没登记）。
+
+- [ ] **Step 2: 滚 openapi 基线**（⚠️ **基线 = 当前 spec 的副本** ⇒ 滚法 = `cp`）
+
+```bash
+cd pcs-backend && uv run python scripts/export_openapi.py     # 重生成 docs/openapi.json
+bash pcs-frontend/scripts/gen-api-types.sh                     # 重生成前端 snapshot + api.d.ts
+cp pcs-backend/docs/openapi.json pcs-backend/docs/openapi-baseline.json
+bash pcs-backend/scripts/gate_08_openapi_contract.sh --check-baseline   # 期望 exit 0
+```
+⚠️ `gate_08_openapi_contract.sh` **没有** `--update-baseline` ⇒ ⇒ ⇒ 滚基线的动作就是上面的 `cp`（与批 1 同款）。
+⚠️ 重生成后 `git diff` 若**空** ⇒ ⇒ ⇒ 无契约漂移 ⇒ ⇒ ⇒ **不滚基线**（省一次无谓的 diff）。
+
+- [ ] **Step 3: 前端 snapshot 与后端 spec 不得漂移**
+
+```bash
+bash pcs-frontend/scripts/check-api-drift.sh   # 期望 exit 0
+```
+
+- [ ] **Step 4: 前端三闸**
+
+```bash
+cd pcs-frontend && npm run typecheck    # 期望 clean
+cd pcs-frontend && npm run lint         # 期望 clean（自带 --max-warnings 0 与 . 范围）
+cd pcs-frontend && npm run test > .tmp/fe-test.log 2>&1; echo "exit=$?"   # ⚠️ 判退出码不许接管道
+```
+⚠️ **判退出码必须绕过管道**（`| tail` ⇒ `$?` 是 `tail` 的 ⇒ **假绿**）。
+⚠️ `npm run test` ≥ 上批 baseline（批 1：162 文件 / 1383 用例）。
+
+- [ ] **Step 5: 契约体检闸**
+
+```bash
+cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py   # 裸字段 ≤ 71
+```
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add pcs-backend/docs/openapi.json pcs-backend/docs/openapi-baseline.json pcs-frontend/openapi.snapshot.json pcs-frontend/src/types/api.d.ts pcs-backend/docs/architecture/module-dependencies.md
+git commit -m "chore(batch2): 滚 openapi 基线 + 重生成前端类型与生成物"
+```
+
+**判据**：三闸 clean · 裸字段 ≤ 71 · 基线 `--check-baseline` exit 0。
+
+**风险**：⚠️ 前端**本批无 UI 改动**（发布向导在批 3 = `TODO-312`）⇒ ⇒ ⇒ 前端只需**类型**跟上 ⇒ ⇒ ⇒ 但契约变 ⇒ ⇒ ⇒ **三闸必重跑**。
+
+---
+
+### Task 13: 批末闸门 + 台账留痕
+
+**Files:**
+- Modify: `TODOS.md`（8 条的结论 + 关键结论块）
+- Modify: `docs/archives/TODOS-closed.md`（闭掉的条目搬进归档）
+- Create（本地，不入库）: `.gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch2.md`
+
+**Interfaces:**
+- 消费：本批全部 Task 的产出
+- 产出：QA 报告（本地）+ 台账留痕（**入库**）
+
+- [ ] **Step 1: 五条车道（**逐条列名 + 跑没跑 + 多少 passed + skip 数**）**
+
+```bash
+cd pcs-backend && bash scripts/pytest_default.sh      # 默认车道（skip ≤ 388）
+cd pcs-backend && bash scripts/pytest_pg.sh          # PG 车道（pcs_pgtest @5433）
+cd pcs-backend && bash scripts/pytest_e2e.sh         # E2E 车道
+cd pcs-backend && bash scripts/pytest_pcs_test.sh    # 真库车道
+cd pcs-backend && uv run pytest -m visual            # 视觉车道
+```
+⚠️ **PG 与 E2E 绝不并发** ⇒ ⇒ ⇒ **串行**。
+⚠️ 默认车道的结论**必须写 skip 数** ⇒ ⇒ ⇒ 与上批（388）比 ⇒ ⇒ ⇒ skip **只许减不许涨**（涨了必须解释）。
+⚠️ `pg` / `e2e` 标记的用例平时被**静默跳过** ⇒ ⇒ ⇒ 默认车道的绿灯**证明不了**它们跑过 ⇒ ⇒ ⇒ 必须走上面两个脚本。
+
+- [ ] **Step 2: 11 条仓内闸门（**逐条退出码**；+ 5 条车道 = 16）**
+
+```bash
+bash scripts/check_docs_complete.sh
+python3 scripts/check_claude_md_gate_paths.py
+python3 scripts/check_claude_md_gate_semantics.py
+python3 scripts/check_sast.py
+python3 scripts/scan_image_vulns.py --image pcs-backend:local
+python3 scripts/scan_image_vulns.py --image pcs-backend:worker --system-only
+python3 scripts/check_base_image_pin.py
+bash pcs-backend/scripts/check_alert_rules.sh
+cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py
+python3 pcs-backend/scripts/check_migration_idempotency.py
+bash pcs-backend/scripts/gate_08_openapi_contract.sh --check-baseline
+```
+⚠️ `check_migration_idempotency.py` 在 **`pcs-backend/scripts/`** ⇒ ⇒ ⇒ **路径要带 `pcs-backend/` 前缀**（仓根裸跑会报 No such file）。
+
+- [ ] **Step 3: 两库 `alembic check`（**独立进程** + **直查库**）**
+
+按 Task 2 Step 6 的配方 ⇒ `pcs` 一次 · `pcs_test` 一次 ⇒ 各 exit 0 ⇒ 各直查 `alembic_version` = `p10_029`。
+⚠️ **退出码是 255**（不是 1）⇒ ⇒ ⇒ 判据**只由〔判据=退出码〕承载** ⇒ ⇒ ⇒ 别按 `== 1` 写。
+
+- [ ] **Step 4: 浏览器回归**
+
+`npm run dev`（5173）⇒ 登录 200 + 仪表盘渲染 + 各路由可达 + 控制台无 antd/React/TS error + 核心 mock 端点无 404。
+⚠️ 本批**改了发布响应体** ⇒ ⇒ ⇒ `/equipment-list` 页**若**调发布端点 ⇒ 契约变 ⇒ ⇒ ⇒ 断言按新形状。
+
+- [ ] **Step 5: 台账留痕（**入库**）**
+
+`TODOS.md`：8 条各写结论（闭 / 部分闭 + 理由）⇒ `docs/archives/TODOS-closed.md` 搬进去 ⇒
+⇒ ⇒ ⇒ **`scripts/check_todo_ledger.py` exit 0**（还开数 = 20 − 本批闭掉的）⇒ ⇒ ⇒ **不许**手改计数。
+
+- [ ] **Step 6: 偏离登记（**必须写**）**
+
+本批**已知偏离**（写进 `TODOS.md` 与 QA 报告）：
+① `ROLE_FORBIDDEN` ⇒ 复用 `PROJECT_ROLE_FORBIDDEN`（Task 11）·
+② 第二道比对的「一模块一目的」后果（Task 3 风险）·
+③ 来源未知 ⇒ 拦下手工设备（Task 4 风险）·
+④ `EquipmentStatus='D'` 的恢复值待人工（Task 8）·
+⑤ 未核完的矩阵旧值（Task 2 Step 8）。
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add TODOS.md docs/archives/TODOS-closed.md
+git commit -m "chore(batch2): 台账留痕 + 批末闸门结论（8 条 A 组落地）"
+```
+
+**判据**：五条车道逐条有结论（含 skip 数）· 16 闸门逐条 exit 0 · 两库 `alembic check` 各 0（独立进程 + 直查）· 前端三闸 clean · 浏览器回归全绿 · 台账闸 exit 0。
+
+**风险**：⚠️ `.gstack/` 已 gitignore ⇒ ⇒ ⇒ 报告**只落本地** ⇒ ⇒ ⇒ **关键结论必须同步进 `TODOS.md`**（Step 5）。
+
+---
+
+## 尚未解决的问题
+
+1. **存量矩阵归一映射仍待人核**（Task 0）⇒ **本批唯一硬阻塞** ⇒ 未核完 ⇒ Task 2 不得上线迁移 ⇒ Task 3 的比对会把未核的行**全部拦死**。
+2. **「一模块一目的」的绑定唯一性**（Task 3 风险）—— `(project_id, module)` 绑定唯一 ⇒ 一个模块只服务一个版本目的 ⇒ 「同一交付物换目的再签」被 409 ⇒ 是否要给绑定加 `purpose` 维度 ⇒ **待裁**。
+3. **`ROLE_FORBIDDEN` vs `PROJECT_ROLE_FORBIDDEN`**（Task 11）—— 裁决写的是前者，本仓既有域码是后者 ⇒ 本批**复用既有码** ⇒ 若人要求字面照裁决 ⇒ 需另开一条（改码 = 前端分流分支要跟着改）。
+4. **`OBSOLETE` 人工恢复时 `equipment_status='D'` 恢复成什么**（Task 8）—— 设备状态可回 `CHECKED`，但「拆除/删除」标志**回哪个值**没有真相源 ⇒ 本批**留 `D` 并登记** ⇒ 待人给口径。
+5. **来源未知 ⇒ 拦下手工录入设备**（Task 4）—— `source_module` 为空的设备**无法发布** ⇒ 是否给「人工设备」单列口径 ⇒ **待裁**（本批按裁决严闸，**没开后门**）。
+6. **没有血缘的来源永远判不出 STALE**（Task 7 风险）—— `latest is None ⇒ continue` ⇒ 「重算哈希不变」的自动恢复对它们**不生效** ⇒ 需要给 8 模块补血缘写入点 ⇒ **下一批**。
+7. **`EquipmentStatus='D'` 与「已作废设备不可再编辑」的既有约束**是否打架（Task 8 风险）⇒ 本批只做 FSM 侧 ⇒ 若真库有约束 ⇒ 待查。
+8. **`/report/generate` 的 `EQUIPMENT_LIST` 现有调用方**（Task 5 风险）⇒ 前端/脚本若有 ⇒ 需登记 ⇒ 本批只改后端。
+9. **`TODO-312`（前端发布向导）在批 3** ⇒ 本批发布端点**没有前端入口** ⇒ 严闸落地后**前端暂时发不出去**（只能 curl）⇒ 批 3 补。
+10. **`TODO-147`（pgvector 维度）与 `TODO-307`（M8 之外的余项）** ⇒ 仍开着 ⇒ 不在本批。
+11. **批 1 的默认车道曾红 1 条**（`test_observed_p99_under_500ms[SIGN]` ⇒ p99 3637ms > 500ms）⇒ 单跑绿 ⇒ **负载型 flake** ⇒ 本批的车道结论**必须写 skip 数 + 是否复跑** ⇒ 别把它当「稳定的绿」。
