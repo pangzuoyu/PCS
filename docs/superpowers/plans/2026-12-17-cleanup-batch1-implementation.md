@@ -1,0 +1,512 @@
+# 「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17）
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** 把 11 条台账还开着的条目在本批做完（`TODO-307` 只做 I6 ⇒ M8 移批 2）⇒
+`TODO-307`(I6) · `TODO-300`(#7) · `TODO-318`(L1+L2) · `TODO-313` · `TODO-286` ·
+`TODO-293` · `TODO-287`(换 trixie) · `TODO-292` · `TODO-147` · `TODO-288` · `TODO-283`(①) · `TODO-304`。
+
+**Architecture:** 三条互不干扰的线并行铺开 ——
+① **类型/模块下沉**（`TODO-286` + `TODO-318`）：`_Actor` 与 RBAC 审计模块从 `api` 落到 `services`，
+`services` 不再 import `api` ⇒ `api → services` 合法 ⇒ 层图零改动；
+② **契约/性能**（`TODO-300` #7 + `TODO-313`）：404 体补 `ErrorResponse` 分支；发布闸判据下推 SQL 聚合
+⇒ 内存与设备数脱钩（**不许用 `LIMIT` 截断判据**）；
+③ **镜像/迁移/文档**（`TODO-293`/`287`/`292`/`147`/`288`/`283`/`304`）：镜像层三件 + 一条迁移 + 三份 SPEC NOTE。
+**唯一需要 sudo 的前置** = pgvector 扩展安装（Task 0）。
+
+**Tech Stack:** FastAPI · SQLAlchemy 2.0 async · Alembic · PG18（+ pgvector 扩展）· Vite/React/antd · vitest+MSW · Docker 29.4.3。
+
+**Spec:** 总纲 = `docs/superpowers/plans/2026-12-17-full-cleanup-plan.md`（「批 1」段）
+· 裁决记录 = `docs/ce-decisions/2026-12-17-open-item-rulings.md`
+· 台账 = `TODOS.md`（**唯一真相源** · 还开 30 条）
+
+## Global Constraints
+
+- **不改 `spec/` 原件** ⇒ 三份 SPEC 修订一律出 `docs/PCS-NOTE-SPEC-*.md`。
+- **ADR-0002** ⇒ 只追加「修订记录」，不重写 ADR 正文。
+- **契约真变**（本批：`TODO-300` #7）⇒ G-08 闸 exit 1 ⇒ 滚 `pcs-backend/docs/openapi-baseline.json`
+  ⇒ ⇒ ⇒ **连带重生成** `pcs-frontend/openapi.snapshot.json` 与 `pcs-frontend/src/types/api.d.ts`
+  ⇒ ⇒ ⇒ **前端三闸必须重跑**（Task 8）。
+- **迁移改了 schema 而 ORM 未跟** ⇒ 单测照绿、真库会炸 ⇒ Task 6 改 `alembic/versions/*` **必须**手动核对 ORM 列同步。
+- **两库各跑一次 `alembic check`**（`pcs` / `pcs_test`）⇒ **独立进程** ⇒ 直查 `alembic_version`。
+- **新增/改模块 ⇒ 重生成** `docs/architecture/module-dependencies.md`
+  （`cd pcs-backend && uv run python scripts/gen_module_dependencies.py`）。
+- **改 ORM 列 ⇒ 重生成** `docs/schema_compact_orm.md`。
+- **口令只走 `DATABASE_URL` 环境变量**；**绝不** `Config.set_main_option('sqlalchemy.url', …)`。
+- **PG 车道与 E2E 车道绝不并发**（同一 `pcs_pgtest` ⇒ DDL 等锁）。
+- **不 push**；**不用** `git checkout <commit> --detach`。
+- **`.gstack/` 报告不入库** ⇒ 关键结论必须同步进 `TODOS.md`（Task 9）。
+- ⚠️ **`unique=True` 的语义**：ARQ 在同名 job 仍在跑时**跳过该次触发**（不是排队、不是并发）
+  ⇒ 扫尾任务变慢时**那一档被跳过** ⇒ 不是丢数据。
+
+## Review Focus
+
+本批最容易咬人的五类输入（逐条钉到拥有它的那个 Task）：
+
+1. **层图倒挂**（`services` import `api`）⇒ Task 1 ⇒ 期望：`tests/architecture/test_imports.py` 全绿，
+   `services` 侧零 `app.api.*` import。
+2. **发布闸判据被 `LIMIT` 截断**（漏判 ⇒ 假绿 ⇒ 未收敛设备被交付）⇒ Task 3 ⇒ 期望：
+   聚合**计数**全量（不许截断），只有**样本 id** 受 `SAMPLE_LIMIT=20` 限制。
+3. **404 的两种运行体**（批次结果信封 vs 统一错误信封）⇒ Task 2 ⇒ 期望：契约里**两种都能查**。
+4. **镜像层「扫过了」≠「干净了」**（`--system-only` 只证明扫过）⇒ Task 7 ⇒ 期望：worker 镜像的
+   应用层清单为空是**事实**，不是「漏扫」。
+5. **扩展/迁移跑在不是当前连的库**（pgvector 扩展只在某些库装了）⇒ Task 6 ⇒ 期望：迁移**不建扩展**
+   （非 superuser 建不了）⇒ 缺扩展时**明确报错**，不静默跳过。
+
+---
+
+## Task 0 · 前置（**人工 · 3 件 · 无代码**）
+
+**为什么先做**：Task 6（pgvector）与 Task 7（换 trixie）都卡在这里；本机**无外网直连**
+（`registry-1.docker.io` 超时；ghcr blob 拉取 TLS 抖动）⇒ 只能靠镜像源 + 重试。
+
+- [ ] **Step 0.1 · DBA 安装请求（pgvector 扩展）**
+  照先例 `docs/adr/signatures/dba-btree-gist-install-request.md` 写
+  `docs/adr/signatures/dba-pgvector-install-request.md`（内容：宿主机 apt 集群 `18-main` 需要
+  `postgresql-18-pgvector`（候选 `0.8.1-2ubuntu0.1`，**当前未安装**）⇒ 应用用户 `pcs` **不是 superuser**
+  ⇒ 自建不了扩展）⇒ 请用户签署执行：
+  `sudo apt-get install -y postgresql-18-pgvector`
+  验证：`SELECT * FROM pg_available_extensions WHERE name = 'vector';`（有行 = 可用）。
+- [ ] **Step 0.2 · 解析两个镜像 digest（需网）**
+  - 基础镜像（换 trixie）：`docker pull ghcr.io/astral-sh/uv:python3.12-trixie-slim`
+    ⇒ `docker image inspect ghcr.io/astral-sh/uv:python3.12-trixie-slim --format '{{index .RepoDigests 0}}'`
+    ⇒ ⚠️ 本机拉 ghcr blob 会 TLS 超时 ⇒ **换镜像源重试**（`docker.m.daocloud.io` 只代理 Docker Hub，
+    不代理 ghcr ⇒ 需可用的 ghcr 代理）⇒ **拿不到就停下交人**（Task 7 的 digest 不能编）。
+  - DB 镜像（带 vector）：**已解析** ⇒ `pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d`
+    （经 `docker.m.daocloud.io/pgvector/pgvector:pg18` 拉取验证过 digest）。
+- [ ] **Step 0.3 · 「定期重建基础镜像」的节奏（交人）**
+  裁决只说「定节奏」⇒ **节奏值要人给** ⇒ 未给则 `TODO-287` 本批**只半闭**（换 trixie 闭 · 节奏仍开）
+  ⇒ 在 `TODOS.md` 显式登记「本条仍开着的原因 = 节奏未定（交人）」。
+
+---
+
+## Task 1 · `TODO-286` + `TODO-318`：actor 类型下沉 + RBAC 审计模块下沉 + 治理端点注解统一
+
+**Files:**
+- Create: `pcs-backend/app/services/actors.py`
+- Create: `pcs-backend/app/services/rbac_audit.py`（**从** `pcs-backend/app/api/v1/_rbac_audit.py` **平移**）
+- Delete: `pcs-backend/app/api/v1/_rbac_audit.py`
+- Modify: `pcs-backend/app/api/v1/config.py`（删 `_Actor` dataclass（L506-517 附近）⇒ 改成别名 import）
+- Modify: `pcs-backend/app/api/v1/_exception_handlers.py:35`（import 路径）
+- Modify: `pcs-backend/app/core/errors.py:16`（注释里的模块路径）
+- Modify: `pcs-backend/app/services/project_template_service.py`（`actor: Any` 两处 ⇒ `actor: Actor`）
+- Modify: `pcs-backend/app/api/v1/project_templates.py`（`_transition` 的 `user: _Actor` ⇒ `Annotated[...]`）
+- Test: `pcs-backend/tests/services/test_actors.py`（新建）
+- Test: `pcs-backend/tests/test_rbac_audit.py:16`（import 路径）
+
+**Interfaces:**
+- Consumes: 无（本批第一个 Task）。
+- Produces:
+  - `app.services.actors.Actor` — **frozen** dataclass：`user_id: UUID` · `username: str` · `role: str`
+    · property `roles -> list[str]`（返回 `[self.role]`）。
+  - `app.api.v1.config._Actor` = **别名**（`from app.services.actors import Actor as _Actor`）
+    ⇒ ⇒ ⇒ **55 个 `app/api/v1/*` 模块零改动**（只 import `_Actor` 用它做类型注解）。
+  - `app.services.rbac_audit` 导出**同名 4 个函数 + 2 个常量**：
+    `audit_target_is_lane()` · `write_rbac_audit_row(...)` · `best_effort_user_id(request)`
+    · `record_rbac_denial(request, *, status, code)` · `RBAC_DENIED_LIMIT` · `RBAC_DENIED_WINDOW_S`
+    ⇒ **函数体逐字保留**（搬家不是重写）。
+
+- [ ] **Step 1.1 · 写失败测试**
+  新建 `pcs-backend/tests/services/test_actors.py`：
+  ```python
+  def test_actor_roles_is_single_role_list():
+      a = Actor(user_id=uuid.uuid4(), username="alice", role="DESIGNER")
+      assert a.roles == ["DESIGNER"]
+
+  def test_config_actor_is_the_services_actor():
+      from app.api.v1.config import _Actor
+      from app.services.actors import Actor
+      assert _Actor is Actor
+  ```
+  Run: `uv run pytest tests/services/test_actors.py -q`
+  Expected: **FAIL**（`ModuleNotFoundError: app.services.actors`）。
+- [ ] **Step 1.2 · 建 `app/services/actors.py`**
+  内容 = `Actor` frozen dataclass（字段与 property 如上）⇒ 只依赖 `uuid` ⇒ **零 app 内 import**。
+  Run: `uv run pytest tests/services/test_actors.py -q` ⇒ Expected: **PASS**（第 2 例仍红，见 Step 1.3）。
+- [ ] **Step 1.3 · `config.py` 改别名**
+  删掉 `@dataclass class _Actor`（连同其 `@dataclass` import 若变成未用）⇒ 加
+  `from app.services.actors import Actor as _Actor` ⇒ `current_actor` 的返回注解保持 `_Actor`（= `Actor`）。
+  Run: `uv run pytest tests/services/test_actors.py tests/api -q` ⇒ Expected: **PASS**。
+- [ ] **Step 1.4 · 平移 RBAC 审计模块到 `services`**
+  `git mv app/api/v1/_rbac_audit.py app/services/rbac_audit.py` ⇒ **函数体与常量逐字不动**
+  ⇒ 改 `app/api/v1/_exception_handlers.py:35` ⇒ `from app.services.rbac_audit import record_rbac_denial`
+  ⇒ 改 `app/core/errors.py:16` 的注释路径 ⇒ 改 `tests/test_rbac_audit.py:16` ⇒
+  `import app.services.rbac_audit as rbac_audit_mod`。
+  Run: `uv run pytest tests/test_rbac_audit.py tests/test_errors.py -q` ⇒ Expected: **PASS**。
+- [ ] **Step 1.5 · 治理端点注解统一（L2）+ service 真类型（L1）**
+  `app/api/v1/project_templates.py` 的 `_transition`（约 L206-208）⇒ `user: Annotated[_Actor, Depends(current_actor)]`
+  ⇒ 与同文件其它端点**同款**（`Annotated` + `Depends`）。
+  `app/services/project_template_service.py` 的两处 `actor: Any`（约 L250 / L558）⇒ `actor: Actor`
+  （import 自 `app.services.actors`）⇒ ⚠️ 只改**注解**、不改运行时行为。
+  Run: `uv run pytest tests/services/test_project_template_service.py tests/api/v1 -q -k "template"`
+  ⇒ Expected: **PASS**（找不到对应文件时用 `uv run pytest tests -q -k template`）。
+- [ ] **Step 1.6 · 层图与生成物**
+  Run: `uv run pytest tests/architecture/test_imports.py -q` ⇒ Expected: **PASS**（`services` 零 `app.api` import）。
+  Run: `uv run python scripts/gen_module_dependencies.py` ⇒ 重生成 `docs/architecture/module-dependencies.md`。
+  Run: `bash ../scripts/check_docs_complete.sh` ⇒ Expected: exit **0**。
+- [ ] **Step 1.7 · Commit**
+  ```bash
+  git add pcs-backend/app pcs-backend/tests docs/architecture/module-dependencies.md
+  git commit -m "refactor(batch1): actor 类型与 RBAC 审计下沉 services（TODO-286 + TODO-318）"
+  ```
+
+**风险**
+- ⚠️ 55 个 api 模块 import `_Actor` ⇒ **必须用别名**（不许逐个改 import）⇒ 否则 diff 爆炸。
+- ⚠️ `services/rbac_audit.py` import `fastapi.Request` ⇒ 第三方库，**层守卫只查 app 内包** ⇒ 合规。
+
+---
+
+## Task 2 · `TODO-300` #7：404 体补 `ErrorResponse` 分支（**契约变更**）
+
+**Files:**
+- Modify: `pcs-backend/app/api/v1/stream_batch.py:34-46`（`responses` 的 404）
+- Modify: `pcs-backend/app/api/v1/equip_list.py:477-486`（`responses` 的 404）
+- Test: `pcs-backend/tests/api/v1/test_batch_404_contract.py`（新建）
+
+**Interfaces:**
+- Consumes: `app.core.errors.ErrorResponse`（`{code, message, detail, trace_id}` · 已存在于 `app/core/errors.py:175`）。
+- Produces: 契约里两个批量端点的 **404** 响应 schema = `anyOf[BatchResponse, ErrorResponse]`
+  ⇒ 运行时两种 404 体（**批次结果信封** / **统一错误信封**）**都能在契约里查到**。
+
+- [ ] **Step 2.1 · 写失败测试**
+  新建 `tests/api/v1/test_batch_404_contract.py`：
+  ```python
+  def test_stream_batch_404_declares_both_shapes():
+      schema = app.openapi()
+      s = schema["paths"]["/api/v1/streams/batch-submit"]["post"]["responses"]["404"]
+      refs = {r["$ref"] for r in s["content"]["application/json"]["schema"]["anyOf"]}
+      assert "StreamBatchSubmitResponse" in {r.split("/")[-1] for r in refs}
+      assert "ErrorResponse" in {r.split("/")[-1] for r in refs}
+  ```
+  （`equip-list/bulk-sync` 同形一例。）
+  Run: `uv run pytest tests/api/v1/test_batch_404_contract.py -q` ⇒ Expected: **FAIL**（今天只有 BatchResponse）。
+- [ ] **Step 2.2 · 改两处 `responses`**
+  `stream_batch.py`：`404` 的 `"model"` ⇒ `StreamBatchSubmitResponse | ErrorResponse`；
+  `equip_list.py`：`404` 的 `"model"` ⇒ `EquipListBulkSyncResponse | ErrorResponse`；
+  ⇒ import `from app.core.errors import ErrorResponse`。
+  ⚠️ FastAPI 对联合类型出 **`anyOf`**（评审原话是 "oneOf" ⇒ **语义等价** ⇒ 两种形状都可查）。
+  Run: `uv run pytest tests/api/v1/test_batch_404_contract.py -q` ⇒ Expected: **PASS**。
+- [ ] **Step 2.3 · 契约基线留待 Task 8 统一滚**（本 Task 只改源码）
+- [ ] **Step 2.4 · Commit**
+  ```bash
+  git add pcs-backend/app pcs-backend/tests
+  git commit -m "fix(batch1): 批量端点 404 体补 ErrorResponse 分支（TODO-300 #7）"
+  ```
+
+**风险** ⚠️ 这是**真契约变更** ⇒ G-08 基线必漂 ⇒ Task 8 滚基线 + 前端三闸重跑 ⇒ 漏了就红。
+
+---
+
+## Task 3 · `TODO-313`：发布闸判据下推 SQL 聚合（内存与设备数脱钩）
+
+**Files:**
+- Modify: `pcs-backend/app/services/equip_list/publish.py`（`_locked_equipment_stmt` L99-123 ·
+  `assess_publish_window` L126-164）
+- Test: `pcs-backend/tests/services/equip_list/test_publish_window.py`（既有 ⇒ 追加用例）
+- Test: `pcs-backend/tests/services/equip_list/test_publish_window_aggregate.py`（新建 · 真实 PG 并发车道）
+
+**Interfaces:**
+- Consumes: `app.services.equip_list.source_resolver.get_source_sign_statuses(db, pairs)`（既有）
+  · `app.db.locking.apply_row_lock`（既有）· `SAMPLE_LIMIT = 20`（既有 · `publish.py` 模块级常量）。
+- Produces: `assess_publish_window(db, project_id) -> PublishWindow`（**签名与返回形状不变**）
+  ⇒ 内部改成 **3 条查询**：
+  1. **聚合**（加锁读，SQL 侧算）：`need_recalc_count` + `need_recalc` 样本 id（≤ `SAMPLE_LIMIT`）
+     + `checked_count` + **distinct 来源对** `(source_module, source_record_id)`（`sign_status = CHECKED`）；
+  2. `get_source_sign_statuses(db, pairs)`（**对数**有界 ⇒ 不是设备数）；
+  3. **聚合**（同谓词 + 同步中来源对 IN）：`syncing_count` + `syncing` 样本 id（≤ `SAMPLE_LIMIT`）。
+
+- [ ] **Step 3.1 · 写等价性失败测试**
+  在 `tests/services/equip_list/test_publish_window.py` 追加一例：造 N 台设备（覆盖
+  `NEED_RECALC` / `CHECKED` + 来源 `STALE` / `CHECKED` + 来源 `CHECKED` / `sign_status != CHECKED` 四类）
+  ⇒ 断言 **`assess_publish_window` 的输出 == 逐条判定的期望值**（计数与样本）。
+  Run: `uv run pytest tests/services/equip_list/test_publish_window.py -q` ⇒ Expected: **FAIL**（聚合版还没写）。
+- [ ] **Step 3.2 · 写「不许截断」失败测试**
+  新建 `tests/services/equip_list/test_publish_window_aggregate.py`（**PG 车道**）：
+  造 **> `SAMPLE_LIMIT`**（≥ 25）台 `NEED_RECALC` 设备 ⇒ 断言
+  `need_recalc_count == 25`（**全量计数**）而 `len(need_recalc_equipment_ids) == 20`（**只有样本被截**）。
+  ⇒ 这条测试**在旧实现下也绿** ⇒ 它的作用是**钉住**「计数不许被 `LIMIT` 截断」这个口径。
+- [ ] **Step 3.3 · 改 `assess_publish_window`**
+  按 Interfaces 的 3 条查询改写 ⇒ **`PublishWindow` 的字段与返回形状一字不改**
+  ⇒ `_locked_equipment_stmt` 改成聚合语句（保留 `apply_row_lock` ⇒ **加锁语义不许丢**）。
+  ⚠️ **不许用 `LIMIT` 截断判据** ⇒ 只有**样本 id** 走 `SAMPLE_LIMIT`。
+  Run: `uv run pytest tests/services/equip_list/ -q` ⇒ Expected: **PASS**。
+- [ ] **Step 3.4 · 锁语义并发测试（PG 车道）**
+  在 `test_publish_window_aggregate.py` 追加一例：会话 A 调 `assess_publish_window`（持锁）⇒
+  会话 B 改同一台设备的 `sign_status` ⇒ 断言 **B 被阻塞**（超时/等待）⇒ ⇒ ⇒ **加锁还在**。
+  Run: `bash scripts/pytest_pg.sh` ⇒ Expected: **PASS**（新增用例计入 PG 车道 passed 数）。
+  ⚠️ 若「聚合 + `FOR UPDATE`」在 PG 上非法（`FOR UPDATE is not allowed with aggregate functions`）⇒
+  改成 **CTE 物化**（`WITH locked AS MATERIALIZED (SELECT … FOR UPDATE) SELECT count(*) … FROM locked`）
+  ⇒ **判据不许因此退化**（不许去掉锁来换聚合）。
+- [ ] **Step 3.5 · Commit**
+  ```bash
+  git add pcs-backend/app pcs-backend/tests
+  git commit -m "perf(batch1): 发布闸判据下推 SQL 聚合（TODO-313）"
+  ```
+
+**风险**
+- ⚠️ **漏判 = 假绿**（未收敛设备被交付）⇒ 计数必须全量。
+- ⚠️ 聚合 + `FOR UPDATE` 的 PG 语义 ⇒ Step 3.4 是**必须**的并发证据，不是可选。
+
+---
+
+## Task 4 · `TODO-307` I6：3 个 cron 改 `unique=True`
+
+**Files:**
+- Modify: `pcs-backend/app/workers/worker.py`（`scan-stale-full` L183-188 · `scan-stale-incremental` L189-194 ·
+  `reclaim-stale-report-tasks` L197-203）
+- Test: `pcs-backend/tests/workers/test_worker_registers_all_enqueued_tasks.py`（既有 ⇒ 追加守卫）
+
+**Interfaces:**
+- Consumes: ARQ `CronJob(unique=…)`（既有 · `arq>=0.25`）。
+- Produces: 三个 cron 的 `unique=True` ⇒ **同名 job 仍在跑时该次触发被跳过**。
+
+- [ ] **Step 4.1 · 写失败测试**
+  追加一例：遍历 `Worker.cron_jobs` ⇒ 断言 **每个** cron 的 `unique is True`
+  （今天 3 个是 `False` ⇒ 红）。
+  Run: `uv run pytest tests/workers/test_worker_registers_all_enqueued_tasks.py -q` ⇒ Expected: **FAIL**。
+- [ ] **Step 4.2 · 改三处 `unique=False → True`**
+  ⚠️ `sync-ad-users` / `cleanup-old-notifications` / `scan-empty-record-hash` **本来就是 `True`** ⇒ 不动。
+  Run: `uv run pytest tests/workers/ -q` ⇒ Expected: **PASS**。
+- [ ] **Step 4.3 · Commit**
+  ```bash
+  git add pcs-backend/app pcs-backend/tests
+  git commit -m "fix(batch1): 三个 cron 改 unique=True 防重叠（TODO-307 I6）"
+  ```
+
+**风险** ⚠️ `scan-stale-full` 若一轮跑超 5 分钟 ⇒ **那一档被跳过** ⇒ ADR-0025 的「≤5 分钟窗口」会滑
+⇒ 在 `worker.py` 的注释里**写明这个语义**（跳过 ≠ 丢数据 ⇒ 下一档兜底）。
+
+---
+
+## Task 5 · `TODO-288` + `TODO-283`① + `TODO-304`：三份 SPEC 修订 NOTE（**零行为变化**）
+
+**Files:**
+- Create: `docs/PCS-NOTE-SPEC-source-type-vocab-2026-12-17.md`（`TODO-288`）
+- Create: `docs/PCS-NOTE-SPEC-record-approval-rename-2026-12-17.md`（`TODO-283`①）
+- Create: `docs/PCS-NOTE-SPEC-vessel-typecode-2026-12-17.md`（`TODO-304`）
+- Modify: `docs/PCS-NOTE-SPEC-*` 之外的**不动**（`spec/` 原件 **一个字都不改**）
+
+**Interfaces:**
+- Consumes: 代码真值 —— `app.core.enums.StreamSourceType`（**13 值** · `source_type` 值域）
+  · `record_approval`（**代码键**）· VESSEL `derive_type_code` 取 **`V`**。
+- Produces: 三份 NOTE，每份含「**SPEC 原件说** / **代码真值** / **差异原因** / **生效范围**」四段
+  ⇒ ⇒ ⇒ **代码 diff = 0**（本 Task 只加文档）。
+
+- [ ] **Step 5.1 · 写三份 NOTE**
+  - `TODO-288`：SPEC 三处列的 `COMMON_DB` / `CALCULATED` / `ASSUMED` / `EXTERNAL_INPUT`
+    ⇒ 代码里**不存在** ⇒ 真值 = `StreamSourceType` 的 13 值 ⇒ NOTE 写明「以代码为准」
+    ⇒ ⚠️ 已有一份 `docs/PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md`（**拼写**统一）⇒
+    本 NOTE 只补「**值域**」，并在旧 NOTE 末尾加一行指向（**不改旧 NOTE 正文**）。
+  - `TODO-283`①：`record_approval_config` → `record_approval`（spec 10+ 文件 · ADR-0012 · 两份数据字典）
+    ⇒ ⚠️ ②（SQL 列注释）**已于批 H 闭** ⇒ 本次只做文档侧。
+  - `TODO-304`：VESSEL TypeCode **固定 `V`**（SPEC 原件并列 `D/V/T` ⇒ 判据未给 ⇒ 裁决取 `V`）
+    ⇒ NOTE 写明「**零行为变化**（实现本来就是 `V`）」。
+- [ ] **Step 5.2 · 两份数据字典升版**
+  `PCS-DICT-005` / `PCS-DICT-009` 的版本号 + 一行「本次对齐 SPEC NOTE」。
+- [ ] **Step 5.3 · 闸门**
+  Run: `bash ../scripts/check_docs_complete.sh` ⇒ exit **0**；
+  `git diff --stat` ⇒ **零 `.py` 改动**（本 Task 只加 `.md`）。
+- [ ] **Step 5.4 · Commit**
+  ```bash
+  git add docs
+  git commit -m "docs(batch1): 三份 SPEC 修订 NOTE（TODO-288 / TODO-283① / TODO-304）"
+  ```
+
+---
+
+## Task 6 · `TODO-147`：pgvector 机制（**只落机制 · 维度后定**）
+
+**Files:**
+- Create: `pcs-backend/alembic/versions/p10_028_document_chunks_embedding_vector.py`
+- Modify: `pcs-backend/app/models/system.py:225`（`embedding_vector` 列类型）
+- Modify: `docker-compose.yml`（`postgres` L3 · `postgres-pgtest` L27 ⇒ 换带 vector 的镜像）
+- Modify: `.github/workflows/check-api-drift.yml:31`（CI 的 `postgres:18` ⇒ 同一镜像同 digest）
+- Modify: `docs/deploy-prerequisites.md`（新增「pgvector 扩展」前置项）
+
+**Interfaces:**
+- Consumes: 裁决「只落机制、维度后定」⇒ `vector` 列**不加 typmod**（维度不限）· Task 0.2 的 digest。
+- Produces:
+  - `document_chunks.embedding_vector` 类型 = `vector`（**不限维度**）
+  - 迁移 `p10_028`（父 revision = `p10_027`）
+  - compose/CI 的 PG 镜像 = `pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d`
+  - ORM 侧列类型 = **`UserDefinedType` 自实现 `Vector`**（**不引入 `pgvector` 包** ⇒ 不动 `uv.lock`）
+    —— 放 `pcs-backend/app/models/vector_type.py`：
+    ```python
+    class Vector(UserDefinedType):
+        def get_col_spec(self, **kw): return "VECTOR"
+    ```
+
+- [ ] **Step 6.1 · 前置核对（不写码）**
+  已实测：`pcs` **不是** superuser（`rolsuper = false`）⇒ **建不了扩展**；
+  `document_chunks` **0 行**（`count(*) = 0`）⇒ JSONB⇒vector **无数据风险**。
+  ⇒ 迁移**不建扩展**（`CREATE EXTENSION` 要 superuser）⇒ 由 **DBA 在部署前置里建**。
+- [ ] **Step 6.2 · 写失败测试（迁移 + ORM 同步）**
+  - 迁移幂等：跑两次 `alembic upgrade head` ⇒ 第二次 **no-op**（`check_migration_idempotency.py` 覆盖）。
+  - ORM 同步：`uv run alembic check` ⇒ exit **0**（**这是关键守卫**：迁移与 ORM 不一致 ⇒ 漂移 ⇒ 红）。
+  - 列类型：`information_schema.columns.udt_name` = `vector`（**直查库**，不在 SQLite 上验）。
+- [ ] **Step 6.3 · 写迁移 `p10_028`**
+  ```sql
+  ALTER TABLE document_chunks
+      ALTER COLUMN embedding_vector TYPE vector USING NULL::vector;
+  ```
+  ⚠️ **不加 typmod**（`vector` 而非 `vector(1536)`）⇒ **维度后定**这条裁决不许被违反。
+  ⚠️ `USING NULL::vector`：实测表 **0 行** ⇒ 无 JSONB→vector 强转问题（pgvector 不提供 jsonb→vector 的 cast）。
+- [ ] **Step 6.4 · 改 ORM**
+  `app/models/system.py:225` ⇒ `embedding_vector: Mapped[list | None] = mapped_column(Vector, comment="pgvector 向量（维度不锁）")`
+  ⇒ **手动核对 ORM 列同步**（本仓的老坑：`config_energy_conversion_factors` 4 列从未迁移 ⇒ bug-137）。
+  ⇒ 重生成 `docs/schema_compact_orm.md`。
+- [ ] **Step 6.5 · 换 compose / CI 镜像**
+  `docker-compose.yml` 两处 + `.github/workflows/check-api-drift.yml` 一处 ⇒ 同一镜像**同一 digest**。
+- [ ] **Step 6.6 · 两库 `alembic check`（独立进程 + 直查库）**
+  ⚠️ **一库一进程**（alembic 的 `settings` 是 pydantic 缓存 ⇒ 同进程改 `DATABASE_URL` **不生效**）
+  ⇒ `pcs` 与 `pcs_test` **各起一个进程** ⇒ **直查** `alembic_version`（不靠命令输出分辨）。
+  ⚠️ **扩展必须先由 DBA 建好**（Task 0.1）⇒ 没建 ⇒ `ALTER TYPE` 会**明确报错**（这是期望的失败，不是静默跳过）。
+- [ ] **Step 6.7 · 三条 PG 车道复跑（换 DB 镜像 ⇒ 必跑）**
+  `bash scripts/pytest_pg.sh` ⇒ `bash scripts/pytest_e2e.sh` ⇒ `bash scripts/pytest_pcs_test.sh`（**串行**）。
+- [ ] **Step 6.8 · Commit**
+  ```bash
+  git add pcs-backend/alembic pcs-backend/app docker-compose.yml .github/workflows docs
+  git commit -m "feat(batch1): pgvector 机制落地（扩展 + 列改 vector 不锁维度）（TODO-147）"
+  ```
+
+**风险**
+- ⚠️ **本机没有 pgvector 扩展** ⇒ Task 6.6 会红 ⇒ **必须先做 Task 0.1**（sudo 装包 + DBA 建扩展）。
+- ⚠️ 换 DB 镜像 ⇒ 现有卷的 PGDATA 兼容性要验（compose 里 PG18 挂 `/var/lib/postgresql`）⇒
+  E2E / PG 车道跑不起来就是信号 ⇒ **不许**用「删卷重建」掩盖（那是数据丢失）。
+
+---
+
+## Task 7 · `TODO-293` + `TODO-292` + `TODO-287`：镜像层三件
+
+**Files:**
+- Modify: `pcs-backend/Dockerfile`（`FROM` L83 · 构建层 `pip` · `COPY . /app` L177）
+- Modify: `pcs-backend/Dockerfile.worker`（`FROM` L29）
+- Modify: `pcs-backend/.dockerignore`（排除 vendored Rust GUI 目录）
+- Modify: `docker-compose.yml`（若直接引用基础镜像 ⇒ 同 digest）
+
+**Interfaces:**
+- Consumes: Task 0.2 的 trixie digest · `scripts/check_base_image_pin.py`（R1~R4 四条判据）。
+- Produces: 两个镜像 `FROM` **钉同一个 trixie digest** ⇒ `check_base_image_pin.py` exit 0。
+
+- [ ] **Step 7.1 · 写失败测试（闸门先行）**
+  Run: `python3 ../scripts/check_base_image_pin.py` ⇒ 今天**过**（都钉 bookworm）⇒
+  ⇒ 闸门不能证「换成 trixie 且钉住」⇒ ⇒ ⇒ **加一条仓内守卫**：
+  在 `pcs-backend/tests/scripts/` 追加一例，断言**两个 Dockerfile 的 `FROM` 标签含 `trixie`** 且
+  **digest 相同** ⇒ 今天红。
+- [ ] **Step 7.2 · 换基础镜像（两处同 digest）**
+  `FROM ghcr.io/astral-sh/uv:python3.12-trixie-slim@sha256:<Task 0.2 的 digest>`
+  ⚠️ **拿不到 digest 就停下交人**（不许编、不许用浮动 tag）。
+- [ ] **Step 7.3 · `TODO-293`：`pip` 自身 CVE**
+  构建层 `pip install -U pip`（⇒ `pip` ≥ 26.x）⇒ 重建 ⇒ `scan_image_vulns.py --image pcs-backend:local`
+  的 `python-pkg` **pip 自身 0 条**。
+- [ ] **Step 7.4 · `TODO-292`：排除 vendored Rust GUI**
+  `.dockerignore` 加 `vendor/CoolProp/wrappers/GUI/src-tauri/`（**相对构建上下文**）
+  ⇒ ⚠️ 真实路径是 **`pcs-backend/vendor/CoolProp/wrappers/GUI/src-tauri/`**
+  （台账正文写的 `app/vendor/…` **不存在** ⇒ 以真实路径为准）
+  ⇒ ⚠️ **不许**排除 `vendor/CoolProp` 整体（Python 侧要 import CoolProp ⇒ 排除 ⇒ 容器起不来）。
+  ⇒ 重建 ⇒ trivy 复扫 ⇒ **Rust 9 条清零**。
+- [ ] **Step 7.5 · 扫描两个镜像**
+  `python3 ../scripts/scan_image_vulns.py --image pcs-backend:local` ⇒ exit 0；
+  `python3 ../scripts/scan_image_vulns.py --image pcs-backend:worker --system-only` ⇒ exit 0
+  ⇒ ⚠️ `--system-only` **只证明扫过了**（worker 镜像**不烤应用层** ⇒ 应用层清单为空是**事实**）。
+- [ ] **Step 7.6 · 全量回归（换发行版 ⇒ 必跑）**
+  五条车道 + 16 条闸门（见 Task 9 的清单）⇒ 换发行版 ⇒ **必跑**。
+- [ ] **Step 7.7 · Commit**
+  ```bash
+  git add pcs-backend/Dockerfile pcs-backend/Dockerfile.worker pcs-backend/.dockerignore pcs-backend/tests docker-compose.yml
+  git commit -m "chore(batch1): 基础镜像换 trixie + pip 升级 + 排除 Rust GUI（TODO-287/292/293）"
+  ```
+
+**风险**
+- ⚠️ **trixie 与 bookworm 的 Python/依赖差异** ⇒ 全量回归是**硬要求**，不是形式。
+- ⚠️ **trixie 的 `libtasn1`/`libgcrypt20`/`gzip` 修复**才是 `TODO-287` 系统层残余消失的原因 ⇒
+  换完必须**复扫并把残余数写进台账**（不许只写「换了」）。
+
+---
+
+## Task 8 · 生成物重生成 + 契约基线滚动 + 前端三闸
+
+**Files:**
+- Regenerate: `docs/architecture/module-dependencies.md` · `docs/schema_compact_orm.md`
+  · `pcs-backend/docs/openapi-baseline.json` · `pcs-frontend/openapi.snapshot.json`
+  · `pcs-frontend/src/types/api.d.ts`
+
+- [ ] **Step 8.1 · 重生成后端生成物**
+  `cd pcs-backend && uv run python scripts/gen_module_dependencies.py` ⇒
+  `uv run python scripts/export_openapi.py` ⇒ 与 `docs/openapi-baseline.json` 比对 ⇒ 漂了就滚基线
+  （G-08 的既有做法：先红后绿 ⇒ **滚基线** ⇒ 复跑绿）。
+- [ ] **Step 8.2 · 重生成前端类型**
+  `cd pcs-frontend && npm run gen:api`（若仓内脚本名不同 ⇒ 用仓内既有命令）
+  ⇒ `openapi.snapshot.json` + `src/types/api.d.ts` 更新。
+- [ ] **Step 8.3 · 前端三闸**
+  `npm run typecheck` ⇒ clean；`npm run lint` ⇒ clean；`npm run test` ⇒ **≥ 上批 baseline**（162 文件 / 1383 用例）。
+- [ ] **Step 4.4 · 仓内闸门复核**
+  `python3 ../scripts/check_openapi_payload_coverage.py`（在 `pcs-backend` venv 里跑）
+  ⇒ **裸字段不得超基线 71**。
+- [ ] **Step 8.5 · Commit**
+  ```bash
+  git add docs pcs-backend/docs pcs-frontend/openapi.snapshot.json pcs-frontend/src/types/api.d.ts
+  git commit -m "chore(batch1): 生成物重生成 + 契约基线滚动 + 前端类型同步"
+  ```
+
+---
+
+## Task 9 · 批末闸门 + 台账留痕（**收口**）
+
+**Files:**
+- Create: `.gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch1.md`（**gitignored** ⇒ 只落本地）
+- Modify: `TODOS.md`（台账状态 + 关键结论）· `docs/archives/TODOS-closed.md`（闭项归档）
+- Modify: `.wolf/buglog.json`（本批新 bug ⇒ `fix_commit` 必填）
+
+- [ ] **Step 9.1 · 五条车道（逐条列名 + 跑没跑 + passed 数 + skip 数）**
+  | # | 车道 | 入口 | 上批基线 |
+  |---|---|---|---|
+  | 1 | 默认 | `cd pcs-backend && bash scripts/pytest_default.sh` | **7901 passed / 387 skipped**（skip **= 预算 387**）|
+  | 2 | PG | `bash scripts/pytest_pg.sh` | **64 passed** |
+  | 3 | E2E | `bash scripts/pytest_e2e.sh` | **56 passed** |
+  | 4 | 真库 | `bash scripts/pytest_pcs_test.sh` | **103 passed** |
+  | 5 | 视觉 | `uv run pytest -m visual` | **4 passed / 8293 deselected** |
+  ⚠️ **PG 与 E2E 绝不并发** ⇒ 串行。
+  ⚠️ **默认车道必须写 skip 数** ⇒ 比 387 多 ⇒ 要写明来源（**不许**静默增长）。
+- [ ] **Step 9.2 · 16 条仓内闸门（逐条退出码）**
+  `check_docs_complete.sh` · `check_claude_md_gate_paths.py` · `check_claude_md_gate_semantics.py`
+  · `check_sast.py` · `scan_image_vulns.py --image pcs-backend:local`
+  · `scan_image_vulns.py --image pcs-backend:worker --system-only` · `check_base_image_pin.py`
+  · `pcs-backend/scripts/check_alert_rules.sh` · `check_openapi_payload_coverage.py`
+  · `pcs-backend/scripts/check_migration_idempotency.py`（⚠️ **路径要带 `pcs-backend/` 前缀**）
+  · `gate_08_openapi_contract.sh --check-baseline` ⇒ **每条写出退出码**。
+- [ ] **Step 9.3 · 两库 `alembic check`（独立进程 + 直查库）**
+  `pcs` 与 `pcs_test` **各一进程** ⇒ 退出码（**255 = 有漂移**，不是 1）⇒ **直查** `alembic_version`（= `p10_028`）
+  ⇒ 直查 `document_chunks.embedding_vector` 的 `udt_name` = `vector`。
+- [ ] **Step 9.4 · 浏览器回归**
+  vite 5173 起 ⇒ 登 `dan`（`sessionStorage['pcs.mockSession']='dan'`）⇒ 仪表盘（路由 `/`）+ 各 Page 可达
+  ⇒ 控制台无 antd/React/TS error ⇒ 网络无 404/5xx ⇒ 核心 mock 端点全 200。
+- [ ] **Step 9.5 · 台账留痕**
+  `TODOS.md`：`TODO-307` **部分闭**（I6 闭 · M8 移批 2 · 注明原因）· `TODO-287` **部分闭**（换 trixie 闭 ·
+  节奏未定仍开）· `TODO-300` 闭 · `TODO-318` 闭 · `TODO-313` 闭 · `TODO-286` 闭 · `TODO-293` 闭 ·
+  `TODO-292` 闭 · `TODO-147` 闭 · `TODO-288` 闭 · `TODO-283` 闭（① 闭 ⇒ 整条闭）· `TODO-304` 闭
+  ⇒ **还开 30 → 18**（`TODO-307` 与 `TODO-287` 各留一半 ⇒ 2 条仍开着 ⇒ **18**）⇒
+  `python3 scripts/check_todo_ledger.py` ⇒ exit 0。
+- [ ] **Step 9.6 · Commit（收口）**
+  ```bash
+  git add TODOS.md docs/archives/TODOS-closed.md .wolf/buglog.json
+  git commit -m "chore(batch1): 批末闸门 + 台账留痕"
+  ```
+
+---
+
+## 尚未解决的问题
+
+1. **`TODO-287` 的「定期重建基础镜像」节奏值待人给**（裁决只说「定节奏」）⇒ 本批**只半闭**（换 trixie 闭）。
+2. **`TODO-307` 的 M8（`change_impact.py` 只放行 `PipingResult`）移批 2** ⇒ 因为它与 `TODO-306`
+   （哈希扫描扩到 8 模块）**必须同批** ⇒ 否则会出现「8 个模块开始被标 STALE、但设备联动还按旧口径
+   （来源 CHANGED ⇒ 设备 STALE）」的**行为窗口** ⇒ ⇒ ⇒ 批 1 只闭 I6。
+3. **pgvector 扩展需要 sudo + DBA 建扩展**（`pcs` 非 superuser）⇒ Task 0.1 **必须人做** ⇒
+   Task 6.6 在扩展装好前**必然红**（这是期望的失败，不是缺陷）。
+4. **trixie 基础镜像的 digest 需网络**（本机 ghcr blob 拉取 TLS 超时）⇒ 拿不到就**停下交人**
+   ⇒ 不许编 digest、不许退回浮动 tag。
+5. **Task 3 的「聚合 + `FOR UPDATE`」在 PG 上是否合法未验** ⇒ Step 3.4 是**必须**的并发证据
+   ⇒ 若不合法 ⇒ 用 CTE 物化 ⇒ **判据不许退化**（不许去掉锁换聚合）。
+6. **`TODO-300` #7 的评审原话是 "oneOf"** ⇒ FastAPI 对联合类型出 `anyOf` ⇒ 语义等价
+   ⇒ 若前端生成器对 `anyOf` 处理不同 ⇒ 需在前端类型层单独处理（**另议**）。
+7. **`.gstack/` 报告不入库** ⇒ 本计划 + `TODOS.md` 是**唯一可分发**的验收依据。
