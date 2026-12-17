@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-17T02:54:56.479Z",
-    "fileCount": 2128,
+    "lastScanned": "2026-12-17T03:03:38.397Z",
+    "fileCount": 2129,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "b4d74f433db4ebe13acb599b121f065b56701f5bab3525fa5ca5fd15a4d63526",
-    "storeUpdatedAt": "2026-12-17T02:54:56.495Z",
-    "rootHash": "e939779266c275de"
+    "renderedHash": "f94d3a8ebd79b3fb631bcc3da07a3eaf4ad1e15e8a22ad13e17aabaee1ec742f",
+    "storeUpdatedAt": "2026-12-17T03:03:38.412Z",
+    "rootHash": "cef9718063ee162e"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12353,11 +12353,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 47122,
-      "hash": "2e98ffa25ec748b3",
-      "size": 303021,
-      "mtimeMs": 1797475478126.5195,
-      "updatedAt": "2026-12-17T02:44:38.185Z",
+      "tokens": 47304,
+      "hash": "39f6276fbba7e63a",
+      "size": 304239,
+      "mtimeMs": 1797476618338.559,
+      "updatedAt": "2026-12-17T03:03:38.397Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -80977,6 +80977,15 @@
       "size": 9428,
       "mtimeMs": 1797476096425.0383,
       "updatedAt": "2026-12-17T02:54:56.479Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-17-full-cleanup-plan.md": {
+      "description": "PCS 台账「完全清理」总计划（2026-12-17 · 少批版）",
+      "tokens": 3674,
+      "hash": "2448a9d083ddd101",
+      "size": 23557,
+      "mtimeMs": 1797476592425.47,
+      "updatedAt": "2026-12-17T03:03:12.477Z",
       "source": "hook"
     }
   }
