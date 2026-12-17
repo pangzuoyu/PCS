@@ -28,6 +28,7 @@ from app.schemas.project_template import (
     ProjectTemplateSummary,
     UnitSystemSource,
 )
+from app.services.actors import Actor
 from app.services.audit_service import AuditService
 from app.services.config_state_machine import (
     ConfigStateMachine,
@@ -247,7 +248,7 @@ class ProjectTemplateService:
         *,
         project_id: UUID,
         template_id: UUID,
-        actor: Any,
+        actor: Actor,
         unit_system_source: str = UnitSystemSource.FORM.value,
     ) -> dict[str, Any]:
         """把模板应用到项目（**同一事务** · **幂等** · P10-K · W-3d）。
@@ -555,7 +556,7 @@ class ProjectTemplateService:
         project_id: UUID,
         template_id: UUID,
         config_name: str,
-        actor: Any,
+        actor: Actor,
     ) -> str:
         """把公司级管号模板 fork 到项目（**幂等** · 同名字段已存在 ⇒ 跳过）。
 
@@ -920,7 +921,7 @@ class ProjectTemplateGovernance:
         *,
         template_id: UUID,
         action: ConfigTransition,
-        actor: Any,
+        actor: Actor,
     ) -> ProjectTemplate:
         """模板的**一次**状态转移（镜像 `ConfigAsset.status`）。
 

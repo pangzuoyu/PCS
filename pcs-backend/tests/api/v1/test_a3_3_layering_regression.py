@@ -106,7 +106,7 @@ def test_ai_audit_middleware_has_no_module_level_services_import() -> None:
 
 async def test_rbac_denial_still_writes_audit_row(strict_client, monkeypatch) -> None:
     """403 ⇒ **审计行照写**（搬家不是重写）。"""
-    import app.api.v1._rbac_audit as rbac_audit_mod
+    import app.services.rbac_audit as rbac_audit_mod
     from app.core.security import create_access_token
 
     calls: list[dict] = []
@@ -133,7 +133,7 @@ async def test_lane_isolation_early_return_still_blocks_writes(monkeypatch) -> N
     ⚠️ 判据被 monkeypatch 成「不是车道」⇒ ⇒ ⇒ 走早退分支
     ⇒ ⇒ ⇒ 断言**底层写入没被触发**（不是断言「函数没被调用」）。
     """
-    import app.api.v1._rbac_audit as rbac_audit_mod
+    import app.services.rbac_audit as rbac_audit_mod
 
     written: list[dict] = []
 

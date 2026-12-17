@@ -51,9 +51,8 @@ graph LR
 | `api.deps` | `app.core.enums` · `app.db.session` · `app.models.project` · `app.services.exceptions` |
 | `api.v1` | `app.api.v1` |
 | `api.v1._errors` | `app.core.errors` |
-| `api.v1._exception_handlers` | `app.api.v1` · `app.core.ai_errors` · `app.core.errors` |
+| `api.v1._exception_handlers` | `app.core.ai_errors` · `app.core.errors` · `app.services.rbac_audit` |
 | `api.v1._guard` | `app.core.enums` · `app.models.project` · `app.services.exceptions` · `app.services.user_project_service` |
-| `api.v1._rbac_audit` | `app.core.db_guard` · `app.core.security` · `app.db.session` · `app.services._sliding_window_rate_limit` · `app.services.audit_service` |
 | `api.v1.admin_users` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.services.ad_sync` · `app.services.admin_user_service` |
 | `api.v1.ai` | `app.api.v1` |
 | `api.v1.ai.routes` | `app.api.v1` · `app.core.ai_cidr` · `app.core.ai_errors` · `app.core.config` · `app.core.errors` · `app.db.session` · `app.schemas.ai` · `app.services.system_setting_service` |
@@ -63,7 +62,7 @@ graph LR
 | `api.v1.change_impact` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.services.calc_lineage` · `app.services.cia_engine` · `app.services.lineage` · `app.services.state_machine` |
 | `api.v1.checklist` | `app.api.v1` · `app.db.session` · `app.models.system` · `app.schemas.checklist` · `app.services.checklist_service` |
 | `api.v1.common` | `app.api.v1` · `app.db.session` · `app.schemas.common` · `app.services.common_service` |
-| `api.v1.config` | `app.api.v1` · `app.core.acl` · `app.core.commit_or_rollback` · `app.core.config` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.config_domain` · `app.schemas.config` · `app.services.cia_engine` · `app.services.config_service` · `app.services.config_state_machine` · `app.services.export_service` · `app.services.formula_engine` · `app.services.formula_service` · `app.services.report_service` · `app.services.toe_conversion_service` · `app.services.user_status_service` |
+| `api.v1.config` | `app.api.v1` · `app.core.acl` · `app.core.commit_or_rollback` · `app.core.config` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.config_domain` · `app.schemas.config` · `app.services.actors` · `app.services.cia_engine` · `app.services.config_service` · `app.services.config_state_machine` · `app.services.export_service` · `app.services.formula_engine` · `app.services.formula_service` · `app.services.report_service` · `app.services.toe_conversion_service` · `app.services.user_status_service` |
 | `api.v1.cool_tower` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.cool_tower` · `app.schemas.edit_conflict` · `app.services.atmosphere` · `app.services.cool_tower` · `app.services.edit_guard` · `app.services.exceptions` |
 | `api.v1.cost_est` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.models.equipment` · `app.schemas.cost_est` · `app.schemas.edit_conflict` · `app.services.cost_est` · `app.services.edit_guard` |
 | `api.v1.cv` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.schemas.cv` · `app.services.cv` |
@@ -305,7 +304,7 @@ graph LR
 | `services.proii_rules` | `app.services.conflict_types` · `app.services.proii_parser` |
 | `services.proii_tbp_lightend_parser` | `app.services.proii_assay_d86_parser` |
 | `services.proii_tray_compositions_parser` | `app.services.proii_tray_compositions_poc` |
-| `services.project_template_service` | `app.core.enums` · `app.models.config_domain` · `app.models.deliverable` · `app.models.pipe_code_template` · `app.models.project` · `app.models.project_template_pipe_class` · `app.models.system` · `app.schemas.bedd` · `app.schemas.project_template` · `app.services.audit_service` · `app.services.config_state_machine` · `app.services.exceptions` · `app.services.signature_matrix_service` |
+| `services.project_template_service` | `app.core.enums` · `app.models.config_domain` · `app.models.deliverable` · `app.models.pipe_code_template` · `app.models.project` · `app.models.project_template_pipe_class` · `app.models.system` · `app.schemas.bedd` · `app.schemas.project_template` · `app.services.actors` · `app.services.audit_service` · `app.services.config_state_machine` · `app.services.exceptions` · `app.services.signature_matrix_service` |
 | `services.property_auto_complete` | `app.core.property_fields` · `app.services.common_service` · `app.services.exceptions` |
 | `services.property_completion` | `app.services.common_service` · `app.services.exceptions` |
 | `services.psv` | `app.services.psv` |
@@ -337,6 +336,7 @@ graph LR
 | `services.pump.pump_chain_persist` | `app.core.enums` · `app.models.calc` · `app.models.project` · `app.services.calc_lineage` · `app.services.outlet_stream` · `app.services.pump` |
 | `services.pump.pump_chain_service` | `app.services.exceptions` · `app.services.pipe` · `app.services.pump` |
 | `services.pump.pump_service` | `app.services.exceptions` · `app.services.pipe` |
+| `services.rbac_audit` | `app.core.db_guard` · `app.core.security` · `app.db.session` · `app.services._sliding_window_rate_limit` · `app.services.audit_service` |
 | `services.record_cancellation_service` | `app.core.enums` · `app.services.audit_service` · `app.services.deliverable_service` · `app.services.exceptions` |
 | `services.record_capabilities` | `app.models.mixins` · `app.services.calc_lineage` |
 | `services.record_snapshot_codec` | `app.models.mixins` |

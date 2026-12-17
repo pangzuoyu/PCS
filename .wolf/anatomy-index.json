@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-17T10:51:45.251Z",
-    "fileCount": 2131,
+    "lastScanned": "2026-12-17T11:42:54.676Z",
+    "fileCount": 2133,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "efb298316c2217c0923c7071c89bcf85ed580f72a547525acfe73b23b846cb54",
-    "storeUpdatedAt": "2026-12-17T10:51:45.267Z",
-    "rootHash": "19772d147ce3d7f6"
+    "renderedHash": "aaad10eba8e5a43373960139d3a109a9b1fb68437ba042e6e18797caa4536203",
+    "storeUpdatedAt": "2026-12-17T11:42:54.691Z",
+    "rootHash": "f177e5d97be023f6"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12562,11 +12562,11 @@
     },
     "pcs-backend/app/api/v1/config.py": {
       "description": "Config API — 7 端点（Task 2.8 / P2 Sprint 1.7）。",
-      "tokens": 6328,
-      "hash": "ee576423cc41f75c",
-      "size": 25463,
-      "mtimeMs": 1797226936182.997,
-      "updatedAt": "2026-12-14T05:42:16.236Z",
+      "tokens": 6330,
+      "hash": "c2c753448874aa2d",
+      "size": 25554,
+      "mtimeMs": 1797507725163.0227,
+      "updatedAt": "2026-12-17T11:42:05.228Z",
       "source": "hook",
       "symbols": [
         {
@@ -12671,21 +12671,14 @@
           "name": "get_toe_conversion",
           "kind": "fn",
           "startLine": 484,
-          "endLine": 505,
-          "tokens": 212
-        },
-        {
-          "name": "_Actor",
-          "kind": "class",
-          "startLine": 506,
-          "endLine": 518,
-          "tokens": 69
+          "endLine": 510,
+          "tokens": 284
         },
         {
           "name": "current_actor",
           "kind": "fn",
-          "startLine": 519,
-          "endLine": 607,
+          "startLine": 511,
+          "endLine": 599,
           "tokens": 981
         }
       ]
@@ -55499,26 +55492,75 @@
     },
     "pcs-backend/app/api/v1/project_templates.py": {
       "description": "项目模板 API（P10-K · W-3 / W-3d · SPEC §7.5 项目向导第 3 步）。",
-      "tokens": 1066,
-      "hash": "74e1f7ffaaa89947",
-      "size": 4854,
-      "mtimeMs": 1795568140974.9717,
-      "updatedAt": "2026-11-25T00:55:41.028Z",
+      "tokens": 2664,
+      "hash": "f89c33ab42cadbad",
+      "size": 11525,
+      "mtimeMs": 1797507765083.0264,
+      "updatedAt": "2026-12-17T11:42:45.138Z",
       "source": "hook",
       "symbols": [
         {
           "name": "list_project_templates",
           "kind": "fn",
-          "startLine": 53,
-          "endLine": 72,
-          "tokens": 185
+          "startLine": 63,
+          "endLine": 81,
+          "tokens": 178
+        },
+        {
+          "name": "list_all_project_templates",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 108,
+          "tokens": 257
         },
         {
           "name": "apply_template",
           "kind": "fn",
-          "startLine": 73,
-          "endLine": 118,
-          "tokens": 416
+          "startLine": 109,
+          "endLine": 169,
+          "tokens": 574
+        },
+        {
+          "name": "create_project_template",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 205,
+          "tokens": 366
+        },
+        {
+          "name": "_transition",
+          "kind": "fn",
+          "startLine": 206,
+          "endLine": 230,
+          "tokens": 244
+        },
+        {
+          "name": "submit_project_template",
+          "kind": "fn",
+          "startLine": 231,
+          "endLine": 244,
+          "tokens": 136
+        },
+        {
+          "name": "approve_project_template",
+          "kind": "fn",
+          "startLine": 245,
+          "endLine": 258,
+          "tokens": 145
+        },
+        {
+          "name": "publish_project_template",
+          "kind": "fn",
+          "startLine": 259,
+          "endLine": 272,
+          "tokens": 139
+        },
+        {
+          "name": "obsolete_project_template",
+          "kind": "fn",
+          "startLine": 273,
+          "endLine": 280,
+          "tokens": 97
         }
       ]
     },
@@ -81004,6 +81046,82 @@
       "size": 6474,
       "mtimeMs": 1797495519942.3342,
       "updatedAt": "2026-12-17T08:18:39.997Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/services/test_actors.py": {
+      "description": "`Actor` 下沉到 `app/services/actors.py`（TODO-286 + TODO-318 L1/L2）。",
+      "tokens": 1129,
+      "hash": "aec06e5a1c4a74c7",
+      "size": 4479,
+      "mtimeMs": 1797507774621.2612,
+      "updatedAt": "2026-12-17T11:42:54.676Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_actor_roles_is_single_role_list",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 37,
+          "tokens": 59
+        },
+        {
+          "name": "test_actor_carries_user_id_username_role",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 46,
+          "tokens": 86
+        },
+        {
+          "name": "test_config_actor_is_the_services_actor",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 66,
+          "tokens": 176
+        },
+        {
+          "name": "test_template_service_actor_param_is_not_any",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 82,
+          "tokens": 163
+        },
+        {
+          "name": "test_transition_helper_uses_annotated_dependency_style",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 98,
+          "tokens": 170
+        },
+        {
+          "name": "test_rbac_audit_lives_in_services",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 109,
+          "tokens": 100
+        },
+        {
+          "name": "test_exception_handler_uses_the_services_module",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 119,
+          "tokens": 79
+        },
+        {
+          "name": "test_no_api_level_rbac_audit_module_remains",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 124,
+          "tokens": 61
+        }
+      ]
+    },
+    "pcs-backend/app/services/actors.py": {
+      "description": "`Actor` —— **最小 actor 包装**（从 `app/api/v1/config.py` 下沉 · TODO-286 + TODO-318 L1）。",
+      "tokens": 339,
+      "hash": "042935ccc2ed53d0",
+      "size": 1603,
+      "mtimeMs": 1797507721740.9353,
+      "updatedAt": "2026-12-17T11:42:01.792Z",
       "source": "hook"
     }
   }

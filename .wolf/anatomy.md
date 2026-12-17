@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T10:51:45.251Z
-> Files: 2131 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T11:42:54.676Z
+> Files: 2133 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1706,7 +1706,7 @@
 - `bedd.py` — BEDD 文档 API（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~863 tok)
 - `change_impact.py` — Change Impact API（Sprint 3 + P9A-4 D3）。 (~4090 tok)
 - `checklist.py` — Checklist API（Sprint 1）。 (~1678 tok)
-- `config.py` — Config API — 7 端点（Task 2.8 / P2 Sprint 1.7）。 (~6328 tok)
+- `config.py` — Config API — 7 端点（Task 2.8 / P2 Sprint 1.7）。 (~6330 tok)
 - `cool_tower.py` — P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power + (~5600 tok)
 - `cost_est.py` — P6-3 COST_EST API（SPEC §3.2.8 + Task 36）。 (~5955 tok)
 - `cv.py` — P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。 (~1788 tok)
@@ -1729,7 +1729,7 @@
 - `pipe_net.py` — P4-3-3 管网 Hardy-Cross 计算 + 落库 + outlet_stream API。 (~3646 tok)
 - `pipe.py` — P4-2-5 PIPE 计算链 API。 (~2410 tok)
 - `pms.py` — PMS 管道材料规格 API（P10-H · T2 · TODO-195）。 (~1389 tok)
-- `project_templates.py` — 项目模板 API（P10-K · W-3 / W-3d · SPEC §7.5 项目向导第 3 步）。 (~1066 tok)
+- `project_templates.py` — 项目模板 API（P10-K · W-3 / W-3d · SPEC §7.5 项目向导第 3 步）。 (~2664 tok)
 - `projects.py` — 项目 API —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~5192 tok)
 - `psychro.py` — P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。 (~8037 tok)
 - `pump.py` — P4-4-4 PUMP 链 API。 (~2574 tok)
@@ -1844,6 +1844,7 @@
 
 ## pcs-backend/app/services/
 
+- `actors.py` — `Actor` —— **最小 actor 包装**（从 `app/api/v1/config.py` 下沉 · TODO-286 + TODO-318 L1）。 (~339 tok)
 - `ad_sync.py` — AD 同步（SPEC P9A-USR-001/002/003，ADR-0046 §⑤）。 (~1791 tok)
 - `admin_user_service.py` — ADMIN 用户管理的**写入层**（SPEC P9A-ADM-002，ADR-0046 §⑤）。 (~681 tok)
 - `advisory_lock.py` — Postgres advisory lock（事务级）防止并发状态转移。 (~1000 tok)
@@ -2435,6 +2436,7 @@
 
 ## pcs-backend/tests/services/
 
+- `test_actors.py` — `Actor` 下沉到 `app/services/actors.py`（TODO-286 + TODO-318 L1/L2）。 (~1129 tok)
 - `test_ad_sync.py` — AD 同步（SPEC P9A-USR-001/002/003，2026-10-19 用户裁决：加服务账号配置）。 (~2406 tok)
 - `test_advisory_lock_pg.py` — advisory lock 在**真 PG** 上的行为（PG 车道 · TODO-047）。 (~726 tok)
 - `test_advisory_lock.py` — advisory lock 的**跨进程一致性**守卫（TODO-047）。 (~1222 tok)

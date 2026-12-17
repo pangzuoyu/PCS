@@ -205,11 +205,16 @@ async def create_project_template(
 
 async def _transition(
     db: AsyncSession,
-    user: _Actor,
+    user: Annotated[_Actor, Depends(current_actor)],
     template_id: uuid.UUID,
     action: ConfigTransition,
 ) -> ProjectTemplateSummary:
-    """四个转移端点的**共用实现**（E3：一次一转移）。"""
+    """四个转移端点的**共用实现**（E3：一次一转移）。
+
+    ⚠️ **`user` 用 `Annotated[_Actor, Depends(current_actor)]`**（TODO-318 L2）
+    ⇒ ⇒ ⇒ 与同文件其余端点**同款注解风格**（不再裸形参）⇒ ⇒ ⇒ **零行为影响**
+    （它**不是**路由 ⇒ `Depends` 不由 FastAPI 解析 ⇒ 调用方照旧注入）。
+    """
     require_roles(user, "SYSTEM_ADMIN")
     async with commit_or_rollback(db):
         tpl = await ProjectTemplateGovernance.transition(

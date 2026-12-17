@@ -40,7 +40,6 @@ from __future__ import annotations
 
 import uuid as _uuid
 from collections.abc import Iterable
-from dataclasses import dataclass
 from typing import Annotated, Any, get_args
 from uuid import UUID
 
@@ -66,6 +65,7 @@ from app.schemas.config import (
     ForkVersionRequest,
     VersionResponse,
 )
+from app.services.actors import Actor
 from app.services.cia_engine import CIAEngine
 from app.services.config_service import ConfigService
 from app.services.config_state_machine import (
@@ -501,19 +501,11 @@ async def get_toe_conversion(
 # Actor wrapper（carry-forward #3 的简化方案）
 # ---------------------------------------------------------------------------
 
-
-@dataclass
-class _Actor:
-    """最小 actor 包装 — 同时满足 ConfigStateMachine (.user_id) 与
-    ACL 检查 (.roles) 的 duck-typing 契约。"""
-
-    user_id: UUID
-    username: str
-    role: str
-
-    @property
-    def roles(self) -> list[str]:
-        return [self.role]
+# ⚠️ **`_Actor` 是**别名**，不是第二份类**（TODO-286 + TODO-318 L1）——
+# 真类型住在 **`app/services/actors.py`** ⇒ ⇒ ⇒ `services` 层标真类型时
+# **不必** `services → api`（层图倒挂）⇒ ⇒ ⇒ `api → services` 合法。
+# ⇒ ⇒ ⇒ **59 个** `from app.api.v1.config import _Actor` 的模块**零改动**。
+_Actor = Actor
 
 
 async def current_actor(
