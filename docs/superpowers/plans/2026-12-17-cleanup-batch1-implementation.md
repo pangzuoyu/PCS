@@ -60,13 +60,14 @@
 **为什么先做**：Task 6（pgvector）与 Task 7（换 trixie）都卡在这里；本机**无外网直连**
 （`registry-1.docker.io` 超时；ghcr blob 拉取 TLS 抖动）⇒ 只能靠镜像源 + 重试。
 
-- [ ] **Step 0.1 · DBA 安装请求（pgvector 扩展）**
-  照先例 `docs/adr/signatures/dba-btree-gist-install-request.md` 写
-  `docs/adr/signatures/dba-pgvector-install-request.md`（内容：宿主机 apt 集群 `18-main` 需要
-  `postgresql-18-pgvector`（候选 `0.8.1-2ubuntu0.1`，**当前未安装**）⇒ 应用用户 `pcs` **不是 superuser**
-  ⇒ 自建不了扩展）⇒ 请用户签署执行：
-  `sudo apt-get install -y postgresql-18-pgvector`
-  验证：`SELECT * FROM pg_available_extensions WHERE name = 'vector';`（有行 = 可用）。
+- [x] **Step 0.1 · DBA 安装请求（pgvector 扩展）—— ✅ 已装（2026-12-17 16:5x）**
+  请求单：`docs/adr/signatures/dba-pgvector-install-request.md`（照 `dba-btree-gist-install-request.md` 先例）
+  ⇒ 执行：`sudo apt-get install -y postgresql-18-pgvector`（**0.8.1-2ubuntu0.1**）+ 两库
+  `CREATE EXTENSION vector;`（`pcs` / `pcs_test`，宿主机 apt 集群 `18/main` · 5432）
+  ⇒ **实测验证**：两库 `pg_extension` 均有 `vector 0.8.1`；`'[1,2,3]'::vector <-> '[1,2,4]'::vector` 可算
+  ⇒ ⇒ ⇒ **Task 6.6 的「缺扩展就红」不再是阻塞**。
+  ⚠️ **口径留档**：本机 PG 是 **18.7**（不是 18.6）· `extension_control_path` 这个 GUC **本机没有**
+  ⇒ ⇒ ⇒ 扩展**只能**走 apt 包 + superuser 建，**没有免 root 的替代路径**。
 - [x] **Step 0.2 · 解析两个镜像 digest（✅ 已解析 · 2026-12-17）**
   - 基础镜像（换 trixie）：**`ghcr.io/astral-sh/uv:python3.12-trixie-slim@sha256:aaa014c13a1440b307ca45e18a8e70258f3045b48ca5f54ad29b90bd83446eb2`**
     ⚠️ **本机 ghcr blob 拉取 TLS 超时** ⇒ 走 `docker.m.daocloud.io/astral/uv:python3.12-trixie-slim`（Docker Hub 代理）拿到 digest。
@@ -77,9 +78,10 @@
     ⇒ ⇒ ⇒ **不需要改 daemon 的 registry-mirror**。
   - DB 镜像（带 vector）：**已解析** ⇒ `pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d`
     （经 `docker.m.daocloud.io/pgvector/pgvector:pg18` 拉取验证过 digest）。
-- [ ] **Step 0.3 · 「定期重建基础镜像」的节奏（交人）**
-  裁决只说「定节奏」⇒ **节奏值要人给** ⇒ 未给则 `TODO-287` 本批**只半闭**（换 trixie 闭 · 节奏仍开）
-  ⇒ 在 `TODOS.md` 显式登记「本条仍开着的原因 = 节奏未定（交人）」。
+- [x] **Step 0.3 · 「定期重建基础镜像」的节奏（✅ 已定 · 2026-12-17）**
+  **用户口径**：「定期重建基础镜像」节奏值 **需要生产定，开发阶段不需要指定**
+  ⇒ ⇒ ⇒ `TODO-287` 本批**全闭**（不是半闭）：换 trixie 闭 + 节奏口径已登记
+  ⇒ ⇒ ⇒ 登记进 `TODOS.md`：「节奏 = 生产定；开发阶段不指定（按需重建）」。
 - [ ] **Step 0.4 · 构建授权（权限分类器）**
   ⚠️ 实测：**对外部基础镜像执行 `docker build` 会被权限分类器拦**（「executes an external image」）
   ⇒ Task 7 必然需要**用户显式授权** ⇒ 开工前把这一条摆到台面上（否则 Task 7 卡住）。
@@ -503,12 +505,14 @@
 
 ## 尚未解决的问题
 
-1. **`TODO-287` 的「定期重建基础镜像」节奏值待人给**（裁决只说「定节奏」）⇒ 本批**只半闭**（换 trixie 闭）。
+1. ~~**`TODO-287` 的「定期重建基础镜像」节奏值待人给**~~ ⇒ ✅ **已定**（2026-12-17）：
+   「**需要生产定，开发阶段不需要指定**」⇒ ⇒ ⇒ `TODO-287` 本批**全闭** ⇒ 台账还开 30 → **17**。
 2. **`TODO-307` 的 M8（`change_impact.py` 只放行 `PipingResult`）移批 2** ⇒ 因为它与 `TODO-306`
    （哈希扫描扩到 8 模块）**必须同批** ⇒ 否则会出现「8 个模块开始被标 STALE、但设备联动还按旧口径
    （来源 CHANGED ⇒ 设备 STALE）」的**行为窗口** ⇒ ⇒ ⇒ 批 1 只闭 I6。
-3. **pgvector 扩展需要 sudo + DBA 建扩展**（`pcs` 非 superuser）⇒ Task 0.1 **必须人做** ⇒
-   Task 6.6 在扩展装好前**必然红**（这是期望的失败，不是缺陷）。
+3. ~~**pgvector 扩展需要 sudo + DBA 建扩展**~~ ⇒ ✅ **已装**（2026-12-17 · 两库 `vector 0.8.1`）
+   ⇒ ⇒ ⇒ ⚠️ 留档口径：本机 PG **18.7** · `extension_control_path` **本机没有** ⇒ 扩展**只能**走
+   apt 包 + superuser ⇒ **没有免 root 的替代路径**。
 4. **trixie 基础镜像的 digest 需网络**（本机 ghcr blob 拉取 TLS 超时）⇒ 拿不到就**停下交人**
    ⇒ 不许编 digest、不许退回浮动 tag。
 5. **Task 3 的「聚合 + `FOR UPDATE`」在 PG 上是否合法未验** ⇒ Step 3.4 是**必须**的并发证据
