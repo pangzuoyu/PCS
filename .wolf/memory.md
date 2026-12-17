@@ -7670,3 +7670,8 @@
 | 10:47 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-ruling-batch10.md | 2→2 lines | ~43 |
 | 10:54 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-ruling-batch10.md | 2→2 lines | ~55 |
 | 10:54 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-ruling-batch10.md | expanded (+57 lines) | ~657 |
+| 11:00 | Created docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | — | ~3871 |
+| 11:00 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | 2→2 lines | ~36 |
+| 11:03 | Created docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | — | ~3919 |
+| 11:03 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | inline fix | ~26 |
+| 11:03 | Edited TODOS.md | expanded (+12 lines) | ~207 |
