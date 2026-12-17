@@ -139,11 +139,16 @@ def test_detail_json_is_jsonb():
         ("STEP_RETURNED", "STEP_RETURNED"),
         ("PROXY_RECORDED", "PROXY_RECORDED"),
         ("CHANGE_NOTICE_APPROVED", "CHANGE_NOTICE_APPROVED"),
+        # ⚠️ 第 5 个成员 = ADR-0049 **补记**（2026-12-17 · ADR-0055）
+        # ⇒ ⇒ ⇒ 「新增触发源先回 ADR-0049 记一笔」这条规矩**照做了**才加进来。
+        ("EQUIPMENT_NEED_RECALC", "EQUIPMENT_NEED_RECALC"),
     ],
 )
-def test_kind_has_the_4_wired_triggers(name, value):
+def test_kind_has_the_5_wired_triggers(name, value):
     """用户 2026-10-20 裁决的最小接线集合：签署成功 / 步骤被退回 /
-    代录完成 / 变更单审批。逐个点名 —— 「有枚举」不等于「有这四个」。"""
+    代录完成 / 变更单审批 ⇒ ⇒ ⇒ **加** ADR-0055（2026-12-17）裁定的
+    「CIA 扫描连续失败 ⇒ 设备数据需重算」。
+    逐个点名 —— 「有枚举」不等于「有这五个」。"""
     assert name in NotificationKind.__members__
 
 
@@ -153,6 +158,7 @@ def test_kind_enum_has_no_extra_members():
         "STEP_RETURNED",
         "PROXY_RECORDED",
         "CHANGE_NOTICE_APPROVED",
+        "EQUIPMENT_NEED_RECALC",  # ADR-0049 补记（2026-12-17 · ADR-0055）
     }, (
         "kind 多出计划外的成员。⚠️ 这不是「加一个也无妨」—— "
         "接线集合是用户裁决的边界，新增触发源要先回 ADR-0049 记一笔"
