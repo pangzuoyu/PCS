@@ -1,9 +1,10 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-17（第 **126** 轮 ·
-> **裁决实施批 J 落地完毕** —— `TODO-305`（ADR-0025 告警接**站内信** · ADR-0055 accepted）**全闭**
-> · `TODO-316`（配置资产垃圾判定口径修正 · **全留、删除动作取消**）**全闭**
-> ⇒ ⇒ ⇒ **五车道全绿 + 16 条仓内闸门全 0** ⇒ ⇒ ⇒ **CRITICAL 0 / HIGH 0**
+> Read this FIRST when starting a session. Last updated: 2026-12-17（第 **127** 轮 ·
+> **「完全清理」总计划已排** ⇒ 台账还开 **30 条**逐条落到 **4 批 + 交人清单**（用户追加要求：
+> **分批尽量少**）⇒ 计划落 `docs/superpowers/plans/2026-12-17-full-cleanup-plan.md`（提交 `80046062`）
+> ⇒ ⇒ ⇒ **零悬空**（用台账自身解析器 `check_todo_ledger.py::parse_ledger` 对过 ⇒ 漏 = 0）
+> ⇒ 上一轮 **裁决实施批 J** 全闭（`TODO-305` + `TODO-316`）· 五车道全绿 + 16 闸门全 0
 > ⇒ 台账 **还开 30 / 已闭 270** ⇒ ⇒ ⇒ **只在 `main`（本地）· 未 push**。
 > ⇒ 规则类知识在 `.wolf/cerebrum.md`（按主题查，别通读）。
 
@@ -11,31 +12,47 @@
 
 ## 🚀 Next quest
 
-⭕ **排出「完全清理计划」**（用户 2026-12-17 指令）⇒ 把台账**还开 30 条**逐条落到
-**可执行的实施批次**（含裁决已定的 A 组 8 条 + C 组 4 条 + D 组 15 条 + B 组 4 条交人）
-⇒ **计划文件**落 `docs/superpowers/plans/2026-12-17-full-cleanup-plan.md`
-⇒ **验收**：① 30 条**逐条有归属批次**（无「悬空」）
-② 每批次钉**判据**（跑什么 + 退出码 + 对比基线）
-③ 标出**仍需人给内容**的（B 组 4 条 + A6 表单 + P3 存量矩阵映射核对）
-④ 计划文件过 `scripts/check_docs_complete.sh` + 台账闸 exit 0。
+⭕ **执行「完全清理」批 1**（基础设施 + 技术债 + 文档口径 · **12 条**）⇒
+计划文件 `docs/superpowers/plans/2026-12-17-full-cleanup-plan.md` 的「批 1」段
+⇒ **开工前另写一份批 1 实施计划**（`docs/superpowers/plans/YYYY-MM-DD-<批次>.md` · Task/Step 粒度）。
 
-**已知缺口（写进计划）**：
-- **A1**（设备一览表发布链）= **严闸 + 走签署矩阵** ⇒ 发布端点要对**无矩阵绑定**的项**明确报错**（不静默放行）
-  ⇒ 且实施前**先跑存量口径比对**（把「存量里本来就不该发的」显式登记）
-- **A2**（矩阵版本目的词表）⇒ 加第二道比对（409）⇒ **必须放在幂等探针与状态闸之后** ⇒ 契约零变化
-  ⇒ **存量矩阵词表归一**需迁移（映射表 P3 **待人核**）
-- **A3-①**（状态联动按 SPEC 改实现）⇒ **必须同时做 `TODO-306`**（哈希扫描覆盖全部来源模块）否则「自动恢复」永不触发
-  ⇒ `OBSOLETE` 自动置位**不可逆** ⇒ 须补**人工恢复路径**
-- **A5**（AI 权限 = 项目角色 `DESIGNER` + `PROJECT_LEAD`）⇒ 契约**补 403 分支** + 角色集合进 `/meta/error-codes`
-- **A7**（react-router v7 ≥ 7.18.3）⇒ **破坏性升级** ⇒ 必须连带浏览器回归
-- **A8**（pgvector）⇒ 只落机制、**维度后定** ⇒ 换带 vector 的镜像 + 列 JSONB⇒vector
-- **A6**（LDAP）⇒ 只加**通道开关**；**前端口令表单另议**（本轮**已知缺口**）
+**批 1 条目**：`TODO-307`（M8 + I6）· `TODO-300`（#7 通用 `ErrorResponse`）· `TODO-318`（L1+L2）
+· `TODO-313`（发布闸判据下推 SQL 聚合）· `TODO-286`（`_Actor` 下沉 `services`）· `TODO-293`（镜像 `pip` CVE）
+· `TODO-287`（系统层残余 + 重建节奏）· `TODO-292`（vendored Rust GUI `Cargo.lock` 9 条
+⇒ 真实路径 **`pcs-backend/vendor/CoolProp/wrappers/GUI/src-tauri/`** · ⚠️ 台账正文写的 `app/vendor/…` **不存在**）
+· `TODO-147`（pgvector 机制 · **维度后定** ⇒ 列**不锁 typmod**）· `TODO-288`（`source_type` 值域 · **以代码为准**）
+· `TODO-283`①（`record_approval_config` → `record_approval` 文档改名）· `TODO-304`（VESSEL TypeCode **固定 `V`**）。
+
+**批 1 判据**：五车道逐条列名 + skip 数（≤ 387）· 16 闸门逐条 exit 0 · 两库 `alembic check` 各 0
+（独立进程 + 直查库）· 前端三闸 clean（动了契约 ⇒ 必重跑）· 浏览器回归全绿 ·
+镜像证据（pip 自身 0 条 + Rust 9 条清零 + `check_base_image_pin.py` 0）。
+
+**已知缺口 / 风险**：
+- ⚠️ `TODO-313` 改 SQL 聚合 ⇒ **不许用 `LIMIT` 截断**（漏判 = 假绿）⇒ 守卫要「聚合 ≡ 全量判定」一例。
+- ⚠️ `TODO-300` #7 是**契约变更** ⇒ 裸字段不得超基线 **71**。
+- ⚠️ `TODO-147` 换 **DB 镜像**（带 vector）+ `TODO-287/292` 换**应用基础镜像**（trixie）
+  ⇒ **一次重建、一次重解 digest**（不并发）⇒ 换发行版 ⇒ **必跑**全量回归。
+- ⚠️ `TODO-287` 的**定期重建节奏值**待人给。
 
 ⇒ **批次流程**：计划 → 评审 → 实现 → **批末闸门**（车道**逐条列名 + skip 数** + 16 闸门逐条退出码
 + 两库 `alembic check` **独立进程** + 前端三闸 + 浏览器回归）⇒ 报告落 `.gstack/qa-reports/`（**gitignored**）
 ⇒ **关键结论同步进 `TODOS.md`**（报告不随仓库分发）。
 
+**后续队列**：批 2（A 组裁决落地 · 7 条 · ⚠️ **唯一硬阻塞 = 存量矩阵归一逐条人核**）→
+批 3（前端入口 + 依赖升级 · 3 条）→ 批 4（载荷债 + 数据展开 + 图形层 · 4 条）
+⇒ B 组 4 条**交人**（不动代码 ⇒ 不阻塞任何批）。
+
 ---
+
+## ✅ Done（第 127 轮 · **「完全清理」总计划** · 2026-12-17 · **已提交 `80046062`**）
+
+| 段 | 落地 |
+|---|---|
+| **总计划** | `docs/superpowers/plans/2026-12-17-full-cleanup-plan.md` ⇒ **30 条 → 4 批 + 交人清单**（12/7/3/4 + 4）⇒ 序 **1→2→3→4 串行**（真实文件/契约冲突）⇒ 每批钉判据 + 风险 + 未解问题 |
+| **覆盖自证** | 用 `check_todo_ledger.py::parse_ledger` 取还开 30 条 ⇒ 与计划比对 ⇒ **漏 = 0**（`TODO-002`/`041` 已闭 = 有意提及）|
+| **台账同步** | `TODOS.md` 加 2026-12-17 总计划块（批次归属 + 顺序 + 唯一硬阻塞 + 基线滚 4 轮）|
+| **闸门** | `check_docs_complete.sh` 0 · `check_todo_ledger.py` 0（还开 30 / 已闭 270）· `check_claude_md_gate_paths.py` 0 · `check_claude_md_gate_semantics.py` 0 |
+| **前情** | 第 126 轮 **裁决实施批 J** 全闭（`TODO-305` 站内信 · `TODO-316` 判定口径）· 批 I/H/G/F/E/D/C/A/B 见 git log |
 
 ## ✅ Done（第 126 轮 · **裁决实施批 J** · 2026-12-17 · **已提交**）
 
