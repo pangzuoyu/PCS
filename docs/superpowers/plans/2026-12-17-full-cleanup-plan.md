@@ -55,8 +55,8 @@
 
 | 批 | 名 | 条目（12 / 7 / 3 / 4） | 需迁移 | 动契约 | 前置 |
 |---|---|---|---|---|---|
-| **1** | 基础设施 + 技术债 + 文档口径 | `TODO-307` `TODO-300` `TODO-318` `TODO-313` `TODO-286` `TODO-293` `TODO-287` `TODO-292` `TODO-147` `TODO-288` `TODO-283` `TODO-304` | ✅（1 条 · vector 列）| ✅（通用 `ErrorResponse`）| 无 |
-| **2** | A 组裁决落地（后端 + 契约）| `TODO-311` `TODO-309` `TODO-308` `TODO-299` `TODO-301` `TODO-306` `TODO-150` | ✅（词表归一）| ✅（409 / 403 / 联动端点）| 批 1（`TODO-313` 同一片代码）· **人核 P3 映射** |
+| **1** | 基础设施 + 技术债 + 文档口径 | `TODO-307`（**仅 I6**）`TODO-300` `TODO-318` `TODO-313` `TODO-286` `TODO-293` `TODO-287` `TODO-292` `TODO-147` `TODO-288` `TODO-283` `TODO-304` | ✅（1 条 · vector 列）| ✅（通用 `ErrorResponse`）| 无 |
+| **2** | A 组裁决落地（后端 + 契约）| `TODO-311` `TODO-309` `TODO-308` `TODO-299` `TODO-301` `TODO-306` `TODO-150` `TODO-307`（**仅 M8**）| ✅（词表归一）| ✅（409 / 403 / 联动端点）| 批 1（`TODO-313` 同一片代码）· **人核 P3 映射** |
 | **3** | 前端入口 + 依赖升级 | `TODO-312` `TODO-290` `TODO-220` | ❌ | ✅（前端 API 层）| 批 2 的契约 |
 | **4** | 载荷债 + 数据展开 + 图形层 | `TODO-039` `TODO-289` `TODO-026` `TODO-040` | ✅（`data_sheet_json`）| ✅（载荷类型化）| 批 2 / 批 3（基线已滚）|
 | **交人** | B 组 | `TODO-224` `TODO-225` `TODO-226` `TODO-148` | ❌ | ❌ | 人给内容（**不阻塞任何批**）|
@@ -68,7 +68,7 @@
 
 ## 批 1 · 基础设施 + 技术债 + 文档口径（**下一批** · 无产品裁决）
 
-**条目**：`TODO-307`（M8 + I6 余项）· `TODO-300`（#7 通用 `ErrorResponse` + 404 体形状）
+**条目**：`TODO-307`（**仅 I6** · M8 移批 2 ⇒ 理由见下）· `TODO-300`（#7 通用 `ErrorResponse` + 404 体形状）
 · `TODO-318`（L1 `actor` 类型 + L2 注解风格）· `TODO-313`（发布闸判据下推 SQL 聚合）
 · `TODO-286`（RBAC 审计/限流下沉 `services`）· `TODO-293`（镜像 `pip` 自身 6 条 CVE）
 · `TODO-287`（系统层残余 + 定期重建节奏）· `TODO-292`（vendored Rust GUI 的 `Cargo.lock` 9 条）
@@ -90,33 +90,37 @@
 **Steps**（每步 = 一个可验收动作；顺序即依赖）
 1. `TODO-286`：`_Actor` 下沉 `app/services/actors.py` ⇒ `api` 与 `services` 共用（`api → services` 合法）。
 2. `TODO-318`：L1 换真类型 + L2 统一注解风格（依赖 1）。
-3. `TODO-307` M8：`propagate_to_equipment` 放行 `PipingResult` 之外的来源模块（契约不变）。
-4. `TODO-307` I6：cron `unique=False → True`（⚠️ 先查现有 cron 是否依赖重叠轮次）。
-5. `TODO-313`：发布闸判据改聚合查询 ⇒ 守卫补「聚合与全量判定等价」一例（变异自证）。
-6. `TODO-300` #7：通用 `ErrorResponse` schema ⇒ 改 `stream_batch` / `equip_list` 的 404 声明 ⇒ 滚 G-08 基线。
-7. `TODO-288` / `TODO-283`① / `TODO-304`：三份 SPEC 修订走 `docs/PCS-NOTE-SPEC-*.md`（**不改 `spec/` 原件**）
+3. `TODO-307` I6：cron `unique=False → True`（⚠️ 先查现有 cron 是否依赖重叠轮次）。
+4. `TODO-313`：发布闸判据改聚合查询 ⇒ 守卫补「聚合与全量判定等价」一例（变异自证）。
+5. `TODO-300` #7：通用 `ErrorResponse` schema ⇒ 改 `stream_batch` / `equip_list` 的 404 声明 ⇒ 滚 G-08 基线。
+6. `TODO-288` / `TODO-283`① / `TODO-304`：三份 SPEC 修订走 `docs/PCS-NOTE-SPEC-*.md`（**不改 `spec/` 原件**）
    + 两份数据字典升版（`PCS-DICT-005` / `PCS-DICT-009`）⇒ **零行为变化**（代码 diff = 0）。
    - `TODO-304` = VESSEL TypeCode **固定 `V`**；`TODO-288` = 值域改成代码那 **13 值**（`StreamSourceType`）。
-8. `TODO-147`：compose / CI 换**带 vector 的 postgres 镜像** + 迁移（`CREATE EXTENSION IF NOT EXISTS vector`
-   + 列改 `vector` **不加 typmod**）⇒ 两库各跑 `alembic check` + 直查列类型 = `USER-DEFINED`。
-9. `TODO-293` + `TODO-292` + `TODO-287`：两个 Dockerfile `FROM` 换 **trixie 同 digest**
+7. `TODO-147`：compose / CI 换**带 vector 的 postgres 镜像** + 迁移（列改 `vector` **不加 typmod**）
+   ⇒ ⚠️ **迁移不建扩展**（`pcs` 非 superuser ⇒ 建不了）⇒ 扩展由 DBA 走 `docs/adr/signatures/` 装
+   ⇒ 两库各跑 `alembic check`（**独立进程**）+ 直查列类型 = `vector`。
+8. `TODO-293` + `TODO-292` + `TODO-287`：两个 Dockerfile `FROM` 换 **trixie 同 digest**
    + 构建层 `pip install -U pip` + 构建时**排除** `pcs-backend/vendor/CoolProp/wrappers/GUI/src-tauri/`
    ⇒ **一次重建** ⇒ 两镜像复扫。
-10. 重生成生成物：`module-dependencies.md` · `docs/schema_compact_orm.md` · openapi 基线 + 前端 snapshot + `api.d.ts`。
+9. 重生成生成物：`module-dependencies.md` · `docs/schema_compact_orm.md` · openapi 基线 + 前端 snapshot + `api.d.ts`。
+
+> ⚠️ **`TODO-307` M8 移批 2 的理由**：`TODO-306`（哈希扫描扩到 8 模块）与 M8（`propagate_to_equipment`
+> 放行非 `PipingResult`）**必须同批** ⇒ 否则出现**行为窗口**：8 个模块开始被标 STALE、而设备联动仍按
+> 旧口径（来源 CHANGED ⇒ 设备 STALE）⇒ ⇒ ⇒ 批 1 **只闭 I6**，M8 在批 2 与 `TODO-301` 一道落地。
 
 **判据**（批末）
 - 五车道逐条列名 + skip 数（≤ 387）· 16 闸门逐条 exit 0 · 两库 `alembic check` 各 0（独立进程 + 直查库）。
-- 前端三闸 clean（步骤 6 动了契约 ⇒ 三闸**必须**重跑）。
+- 前端三闸 clean（步骤 5 动了契约 ⇒ 三闸**必须**重跑）。
 - 浏览器回归：登录 200 + 仪表盘渲染 + 各路由可达 + 控制台无 antd/React/TS error + 无 404/5xx。
 - 镜像证据：`scan_image_vulns.py --image pcs-backend:local` 的 `python-pkg` **pip 自身 0 条** + Rust 9 条清零；
   `--image pcs-backend:worker --system-only` exit 0（⚠️ 只证明**扫过了**）；`check_base_image_pin.py` exit 0。
 - 批 2 的前置：`TODO-313` 聚合已落地（批 2 改同一片代码 ⇒ 顺序不冲突）。
 
 **风险**
-- 步骤 4（`unique=True`）会让同一 cron 的重叠轮次变成「跳过」⇒ 需确认无业务依赖重叠。
-- 步骤 6 是契约变更 ⇒ 裸字段计数会动 ⇒ `check_openapi_payload_coverage.py` 裸字段不得超基线 **71**。
-- 步骤 8 换 DB 镜像 ⇒ **PG / E2E / pcs_test 三条车道复跑**（同一批内串行）。
-- 步骤 9 换发行版 ⇒ **必跑**全量回归。
+- 步骤 3（`unique=True`）会让同一 cron 的重叠轮次变成「跳过」⇒ 需确认无业务依赖重叠。
+- 步骤 5 是契约变更 ⇒ 裸字段计数会动 ⇒ `check_openapi_payload_coverage.py` 裸字段不得超基线 **71**。
+- 步骤 7 换 DB 镜像 ⇒ **PG / E2E / pcs_test 三条车道复跑**（同一批内串行）。
+- 步骤 8 换发行版 ⇒ **必跑**全量回归。
 
 ---
 
@@ -285,7 +289,12 @@
 4. **批 4 的 `TODO-026` SPEC 修订登记**（12 类 `data_sheet_json` 的子结构清单）需与 SPEC 对齐 ⇒ 未动手前无法预写。
 5. **批 4 的 `TODO-040` 视觉大改排期窗口未定** ⇒ 需排进日历（与「下一批 = 批 1」不冲突）。
 6. **`TODO-002`（`token_version`）随 P9-ADM-001 交付** ⇒ 本计划**不含**它（不在还开着的 30 条内）。
-7. **批 1 步骤 4（cron `unique=True`）影响面未核** ⇒ 需先查现有 cron 是否依赖重叠轮次。
-8. **批 1 同时换应用基础镜像与 DB 镜像** ⇒ 一次重建一次重解 digest（**不并发**，见步骤 9）。
+7. **批 1 步骤 3（cron `unique=True`）影响面未核** ⇒ 需先查现有 cron 是否依赖重叠轮次。
+8. **批 1 同时换应用基础镜像与 DB 镜像** ⇒ 一次重建一次重解 digest（**不并发**，见步骤 8）。
 9. **契约基线要滚 4 轮**（批 1 / 2 / 3 / 4 各一次）⇒ 每轮前端三闸重跑 ⇒ 4 批总耗时高于少批的直觉成本，**已知并接受**。
 10. **`.gstack/` 报告不入库** ⇒ 本总计划里的判据是**唯一可分发**的验收依据 ⇒ 各批关键结论必须同步进 `TODOS.md`。
+11. **批 1 的 pgvector 扩展需 sudo + DBA 建扩展**（`pcs` **非 superuser** ⇒ 建不了）⇒
+    ⇒ 走 `docs/adr/signatures/dba-pgvector-install-request.md`（照 `dba-btree-gist-install-request.md` 先例）
+    ⇒ **扩展没装 ⇒ 批 1 步骤 7 的 `alembic check` 必然红**（这是期望的失败，不是缺陷）。
+12. **批 1 的 trixie 基础镜像 digest 未解析**（本机 ghcr blob 拉取 TLS 超时 ⇒ 拉不到）
+    ⇒ ⇒ ⇒ **拿不到就停下交人**（不许编 digest、不许退回浮动 tag）。

@@ -7675,3 +7675,8 @@
 | 11:03 | Created docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | — | ~3919 |
 | 11:03 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | inline fix | ~26 |
 | 11:03 | Edited TODOS.md | expanded (+12 lines) | ~207 |
+| 11:18 | Created docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | — | ~6779 |
+| 11:19 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | 2→2 lines | ~111 |
+| 11:19 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | inline fix | ~24 |
+| 11:19 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | 13→17 lines | ~332 |
+| 11:19 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | 1→6 lines | ~115 |

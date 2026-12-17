@@ -13,10 +13,11 @@
 ## 🚀 Next quest
 
 ⭕ **执行「完全清理」批 1**（基础设施 + 技术债 + 文档口径 · **12 条**）⇒
-计划文件 `docs/superpowers/plans/2026-12-17-full-cleanup-plan.md` 的「批 1」段
-⇒ **开工前另写一份批 1 实施计划**（`docs/superpowers/plans/YYYY-MM-DD-<批次>.md` · Task/Step 粒度）。
+实施计划 ✅ 已落 ⇒ **`docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md`**
+（**Task 0~9 · Step 粒度**）⇒ 总纲 = `docs/superpowers/plans/2026-12-17-full-cleanup-plan.md`「批 1」段
+⇒ **Task 0 是人工前置（3 件）· 未做完 Task 6 必红**。
 
-**批 1 条目**：`TODO-307`（M8 + I6）· `TODO-300`（#7 通用 `ErrorResponse`）· `TODO-318`（L1+L2）
+**批 1 条目**：`TODO-307`（**仅 I6** · M8 移批 2）· `TODO-300`（#7 通用 `ErrorResponse`）· `TODO-318`（L1+L2）
 · `TODO-313`（发布闸判据下推 SQL 聚合）· `TODO-286`（`_Actor` 下沉 `services`）· `TODO-293`（镜像 `pip` CVE）
 · `TODO-287`（系统层残余 + 重建节奏）· `TODO-292`（vendored Rust GUI `Cargo.lock` 9 条
 ⇒ 真实路径 **`pcs-backend/vendor/CoolProp/wrappers/GUI/src-tauri/`** · ⚠️ 台账正文写的 `app/vendor/…` **不存在**）
@@ -33,6 +34,11 @@
 - ⚠️ `TODO-147` 换 **DB 镜像**（带 vector）+ `TODO-287/292` 换**应用基础镜像**（trixie）
   ⇒ **一次重建、一次重解 digest**（不并发）⇒ 换发行版 ⇒ **必跑**全量回归。
 - ⚠️ `TODO-287` 的**定期重建节奏值**待人给。
+- ⚠️ **`TODO-307` 拆两半**：M8 移批 2 ⇒ 与 `TODO-306`（哈希扫描扩 8 模块）**必须同批** ⇒ 否则
+  **行为窗口**（8 模块已标 STALE · 设备联动仍按旧口径）⇒ ⇒ ⇒ 批 1 只闭 I6。
+- ⚠️ **Task 0 三件人工前置**：① pgvector 扩展（`pcs` **非 superuser** ⇒ 需 sudo + DBA 走
+  `docs/adr/signatures/`）② **trixie digest 未解析**（ghcr 拉取 TLS 超时 ⇒ 拿不到就**停下交人**）
+  ③ 定期重建节奏值。
 
 ⇒ **批次流程**：计划 → 评审 → 实现 → **批末闸门**（车道**逐条列名 + skip 数** + 16 闸门逐条退出码
 + 两库 `alembic check` **独立进程** + 前端三闸 + 浏览器回归）⇒ 报告落 `.gstack/qa-reports/`（**gitignored**）

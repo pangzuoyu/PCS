@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-17T03:03:38.397Z",
-    "fileCount": 2129,
+    "lastScanned": "2026-12-17T03:19:58.534Z",
+    "fileCount": 2130,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "f94d3a8ebd79b3fb631bcc3da07a3eaf4ad1e15e8a22ad13e17aabaee1ec742f",
-    "storeUpdatedAt": "2026-12-17T03:03:38.412Z",
-    "rootHash": "cef9718063ee162e"
+    "renderedHash": "f896d37bbbb1df9704699c7db29e0d42b1dd2611e7671f4cffd299551f6a517d",
+    "storeUpdatedAt": "2026-12-17T03:19:58.549Z",
+    "rootHash": "33939e3dfcb7e0d6"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -80981,11 +80981,20 @@
     },
     "docs/superpowers/plans/2026-12-17-full-cleanup-plan.md": {
       "description": "PCS 台账「完全清理」总计划（2026-12-17 · 少批版）",
-      "tokens": 3674,
-      "hash": "2448a9d083ddd101",
-      "size": 23557,
-      "mtimeMs": 1797476592425.47,
-      "updatedAt": "2026-12-17T03:03:12.477Z",
+      "tokens": 3822,
+      "hash": "263defa773c8ff2f",
+      "size": 24545,
+      "mtimeMs": 1797477598471.1274,
+      "updatedAt": "2026-12-17T03:19:58.534Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md": {
+      "description": "「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17）",
+      "tokens": 6355,
+      "hash": "269582108af17456",
+      "size": 33842,
+      "mtimeMs": 1797477495718.3335,
+      "updatedAt": "2026-12-17T03:18:15.773Z",
       "source": "hook"
     }
   }
