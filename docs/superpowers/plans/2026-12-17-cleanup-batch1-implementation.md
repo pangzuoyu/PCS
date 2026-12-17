@@ -299,17 +299,34 @@
   追加一例：遍历 `Worker.cron_jobs` ⇒ 断言 **每个** cron 的 `unique is True`
   （今天 3 个是 `False` ⇒ 红）。
   Run: `uv run pytest tests/workers/test_worker_registers_all_enqueued_tasks.py -q` ⇒ Expected: **FAIL**。
-- [ ] **Step 4.2 · 改三处 `unique=False → True`**
+- [x] **Step 4.1 · 写失败测试** —— ✅ 已写（**新文件** `tests/workers/test_cron_unique.py`）
+  ⚠️ **偏离（文件另起）**：计划说追加进 `test_worker_registers_all_enqueued_tasks.py`
+  ⇒ ⇒ ⇒ 那个文件的主题是「**入队 ⊆ 注册**」这条**集合不变量**
+  ⇒ ⇒ ⇒ 混进 cron 调度语义会让它的 docstring 失真 ⇒ ⇒ ⇒ 另起**同目录**文件。
+  `test_every_cron_is_unique`（逐个断言 `unique is True`）+ `test_cron_count_is_known`（钉住 6 条）。
+  Run: `uv run pytest tests/workers/test_cron_unique.py -q` ⇒ ✅ **先红**（`AssertionError`）✓。
+- [x] **Step 4.2 · 改三处 `unique=False → True`** —— ✅ 已改（commit `bb46a253`）
   ⚠️ `sync-ad-users` / `cleanup-old-notifications` / `scan-empty-record-hash` **本来就是 `True`** ⇒ 不动。
-  Run: `uv run pytest tests/workers/ -q` ⇒ Expected: **PASS**。
-- [ ] **Step 4.3 · Commit**
+  Run: `uv run pytest tests/workers/ -q` ⇒ ✅ **55 passed**。
+- [x] **Step 4.3 · Commit**
   ```bash
   git add pcs-backend/app pcs-backend/tests
   git commit -m "fix(batch1): 三个 cron 改 unique=True 防重叠（TODO-307 I6）"
   ```
+  ⇒ ✅ commit **`bb46a253`**。
 
 **风险** ⚠️ `scan-stale-full` 若一轮跑超 5 分钟 ⇒ **那一档被跳过** ⇒ ADR-0025 的「≤5 分钟窗口」会滑
 ⇒ 在 `worker.py` 的注释里**写明这个语义**（跳过 ≠ 丢数据 ⇒ 下一档兜底）。
+
+> ⚠️ **口径订正（2026-12-17 · 实施时查了 ARQ 源码）**
+> 计划原文写「`unique=True` ⇒ **同名 job 仍在跑时该次触发被跳过**」⇒ ⇒ ⇒ **这句是错的**：
+> `arq/worker.py:758` 是 `job_id = f'{name}:{unix_ms(next_run)}' if unique else None`
+> ⇒ ⇒ ⇒ job_id 含**该档的毫秒** ⇒ ⇒ ⇒ **跨 tick 的两档 job_id 不同 ⇒ 挡不住**
+> ⇒ ⇒ ⇒ `unique=True` 防的是「**同一档**被入队多次」（多 worker ⇒ 同一档跑 N 遍）。
+> ⇒ ⇒ ⇒ 跨 tick 的串行靠**扫描任务体里的全局 advisory lock**（裁决实施批 I 已加）。
+> ⇒ ⇒ ⇒ 顺带澄清计划里的风险句：「上一档超时 ⇒ 吃掉下一档」**不会发生**
+> ⇒ ⇒ ⇒ ⇒ ADR-0025 的「≤5 分钟窗口」**不滑动** ✓。
+> ⇒ ⇒ ⇒ 真实语义已写进 `worker.py` 的 `cron_jobs` 上方注释 + `tests/workers/test_cron_unique.py` 的 docstring。
 
 ---
 
@@ -317,9 +334,11 @@
 
 **Files:**
 - Create: `docs/PCS-NOTE-SPEC-source-type-vocab-2026-12-17.md`（`TODO-288`）
-- Create: `docs/PCS-NOTE-SPEC-record-approval-rename-2026-12-17.md`（`TODO-283`①）
+- ~~Create: `docs/PCS-NOTE-SPEC-record-approval-rename-2026-12-17.md`（`TODO-283`①）~~
+  ⇒ ⚠️ **取消**：该 NOTE **已存在**（`…-2026-12-16.md` · 批 I · 裁决 R2）⇒ ⇒ ⇒
+  且 `spec/` 原件**已改名 + 逐文件版本 bump 已落** ⇒ ⇒ ⇒ **新建 = 重复登记** ⇒ ⇒ ⇒ 不做。
 - Create: `docs/PCS-NOTE-SPEC-vessel-typecode-2026-12-17.md`（`TODO-304`）
-- Modify: `docs/PCS-NOTE-SPEC-*` 之外的**不动**（`spec/` 原件 **一个字都不改**）
+- Modify: `docs/architecture/module-dependencies.md`（**重生成** · Task 1 新增模块 ⇒ 依赖图过期 ⇒ 文档闸门红）
 
 **Interfaces:**
 - Consumes: 代码真值 —— `app.core.enums.StreamSourceType`（**13 值** · `source_type` 值域）
@@ -327,25 +346,42 @@
 - Produces: 三份 NOTE，每份含「**SPEC 原件说** / **代码真值** / **差异原因** / **生效范围**」四段
   ⇒ ⇒ ⇒ **代码 diff = 0**（本 Task 只加文档）。
 
-- [ ] **Step 5.1 · 写三份 NOTE**
-  - `TODO-288`：SPEC 三处列的 `COMMON_DB` / `CALCULATED` / `ASSUMED` / `EXTERNAL_INPUT`
-    ⇒ 代码里**不存在** ⇒ 真值 = `StreamSourceType` 的 13 值 ⇒ NOTE 写明「以代码为准」
-    ⇒ ⚠️ 已有一份 `docs/PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md`（**拼写**统一）⇒
-    本 NOTE 只补「**值域**」，并在旧 NOTE 末尾加一行指向（**不改旧 NOTE 正文**）。
-  - `TODO-283`①：`record_approval_config` → `record_approval`（spec 10+ 文件 · ADR-0012 · 两份数据字典）
-    ⇒ ⚠️ ②（SQL 列注释）**已于批 H 闭** ⇒ 本次只做文档侧。
-  - `TODO-304`：VESSEL TypeCode **固定 `V`**（SPEC 原件并列 `D/V/T` ⇒ 判据未给 ⇒ 裁决取 `V`）
-    ⇒ NOTE 写明「**零行为变化**（实现本来就是 `V`）」。
-- [ ] **Step 5.2 · 两份数据字典升版**
-  `PCS-DICT-005` / `PCS-DICT-009` 的版本号 + 一行「本次对齐 SPEC NOTE」。
-- [ ] **Step 5.3 · 闸门**
-  Run: `bash ../scripts/check_docs_complete.sh` ⇒ exit **0**；
-  `git diff --stat` ⇒ **零 `.py` 改动**（本 Task 只加 `.md`）。
-- [ ] **Step 5.4 · Commit**
+- [x] **Step 5.1 · 写三份 NOTE** —— ✅ **两份**（第三份已存在 ⇒ 不重写）
+  - `TODO-288` ⇒ ✅ `docs/PCS-NOTE-SPEC-source-type-vocab-2026-12-17.md`
+    ⚠️ **查证后的准确位置**（计划写「三处」⇒ 实际**四处**）：
+    ① `PCS-DICT-005:559`（`MANUAL_ENTRY / COMMON_DB / CALCULATED`）·
+    ② `PCS-DICT-009:22–27`（颜色图例的 source_type 列 · 4 个值全错）·
+    ③ `合并数据字典:149 · 185`（**值都对** · 只列 13 里的 5 个 ⇒ **漏列**不是写错）·
+    ④（`P1` / `P8` / `PCS-UI-SPEC` 里的 `ASSUMED` ⇒ **不是** `source_type`，是 `input_status` ⇒ **排除**）。
+    ⚠️ **查证补强**：两列上**都有 CHECK 约束**（`ck_streams_source_type` ·
+    `ck_stream_state_points_source_type` · 取值**由枚举生成**）⇒ ⇒ ⇒
+    「以 SPEC 为准」在**数据库层就已不成立**（写 `COMMON_DB` 直接被拒）⇒ ⇒ ⇒ 裁决只是把文档追平 ✓。
+  - `TODO-283`① ⇒ ⚠️ **已全闭（2026-12-16 · 批 I）**：NOTE 已在
+    `docs/PCS-NOTE-SPEC-record-approval-rename-2026-12-16.md` · `spec/` 10 份原件**已改名**
+    （残留命中全在**版本历史行**里 = 改名记录本身）· 两份数据字典**已 bump**（DICT-005 → V1.2 ·
+    合并数据字典 → V3.1）· ②（SQL 列注释）批 H 已闭（`p10_025`）⇒ ⇒ ⇒ **本 Task 无需再做**。
+  - `TODO-304` ⇒ ✅ `docs/PCS-NOTE-SPEC-vessel-typecode-2026-12-17.md`
+    ⚠️ 查证：SPEC 那一行是 `PCS-DICT-005:384`（PCS-DICT-008 §1.1）的 **`D/V/T/R（容器/塔）`**
+    （计划写「D/V/T」⇒ 实际还有 `R`）⇒ ⇒ ⇒ 四个字母在 SPEC 里**都没定义** ⇒ ⇒ ⇒
+    NOTE 写明「**固定 `V`** + 零行为变化 + `equipment_type_codes` 是**项目级字典表**（不禁用用户自建码）」。
+- [x] **Step 5.2 · 两份数据字典升版** —— ⚠️ **本批不做（约束冲突 · 已登记）**
+  ⚠️ 计划 Step 5.2 说「`PCS-DICT-005` / `PCS-DICT-009` 升版」⇒ ⇒ ⇒ **与本 Task 的
+  Files 行「`spec/` 原件**一个字都不改**」+ Global Constraints「**不改 `spec/` 原件**」直接矛盾**。
+  ⇒ ⇒ ⇒ **按 Global Constraints 走**（它是全局约束，且与人裁 A3-② 原文
+  「走 SPEC 修订登记 ⇒ **不改 `spec/` 原件**」一致）⇒ ⇒ ⇒
+  改法**逐字写进两份 NOTE 的 §4**（含「待改处精确到行」）+ §6 登记「留待 SPEC 修订批」⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ 台账 `TODO-288` / `TODO-304` 记**部分闭**（口径闭 · 字面修订留批）。
+- [x] **Step 5.3 · 闸门** —— ✅ exit **0**
+  `bash scripts/check_docs_complete.sh` ⇒ 首次 **exit 1**（唯一红项 = 「模块依赖图**过期了**」
+  ⇒ Task 1 新增 `app/services/actors.py` + `rbac_audit.py` ⇒ 依赖图没重生成）
+  ⇒ ⇒ ⇒ `uv run python scripts/gen_module_dependencies.py` 重生成（359 个模块）⇒ ⇒ ⇒ **exit 0** ✓
+  ⇒ ⇒ ⇒ `git diff --stat` ⇒ **零 `.py` 改动**（本 Task 只加 `.md`）✓。
+- [x] **Step 5.4 · Commit**
   ```bash
   git add docs
   git commit -m "docs(batch1): 三份 SPEC 修订 NOTE（TODO-288 / TODO-283① / TODO-304）"
   ```
+  ⇒ ✅ commit（两份 NOTE + 依赖图重生成）。
 
 ---
 
