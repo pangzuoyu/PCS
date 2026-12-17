@@ -296,5 +296,6 @@
 11. **批 1 的 pgvector 扩展需 sudo + DBA 建扩展**（`pcs` **非 superuser** ⇒ 建不了）⇒
     ⇒ 走 `docs/adr/signatures/dba-pgvector-install-request.md`（照 `dba-btree-gist-install-request.md` 先例）
     ⇒ **扩展没装 ⇒ 批 1 步骤 7 的 `alembic check` 必然红**（这是期望的失败，不是缺陷）。
-12. **批 1 的 trixie 基础镜像 digest 未解析**（本机 ghcr blob 拉取 TLS 超时 ⇒ 拉不到）
-    ⇒ ⇒ ⇒ **拿不到就停下交人**（不许编 digest、不许退回浮动 tag）。
+12. ~~**批 1 的 trixie 基础镜像 digest 未解析**~~ ⇒ ✅ **已解析**（2026-12-17）：
+    `ghcr.io/astral-sh/uv:python3.12-trixie-slim@sha256:aaa014c13a1440b307ca45e18a8e70258f3045b48ca5f54ad29b90bd83446eb2`
+    ⇒ 经 `docker.m.daocloud.io/astral/uv` 拿到 ⇒ **对 ghcr 同样有效**（Docker Hub 的 bookworm digest 与现钉 ghcr digest 逐字相同）。

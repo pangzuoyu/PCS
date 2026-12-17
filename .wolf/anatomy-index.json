@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-17T08:18:39.997Z",
+    "lastScanned": "2026-12-17T08:22:45.973Z",
     "fileCount": 2131,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "8f5991172f1b2b65882351645140c03ed190f27703d20736721343069b9231aa",
-    "storeUpdatedAt": "2026-12-17T08:18:40.012Z",
-    "rootHash": "19091e1ffeb4ad14"
+    "renderedHash": "5af4b1b8bab3be7075a4c0ef235cbe615ac1d2716ee8826d09369cbff00dace5",
+    "storeUpdatedAt": "2026-12-17T08:22:45.989Z",
+    "rootHash": "f732d4af4256f0c4"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -80990,11 +80990,11 @@
     },
     "docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md": {
       "description": "「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17）",
-      "tokens": 6355,
-      "hash": "269582108af17456",
-      "size": 33842,
-      "mtimeMs": 1797477495718.3335,
-      "updatedAt": "2026-12-17T03:18:15.773Z",
+      "tokens": 6473,
+      "hash": "1606d8da187aa3bf",
+      "size": 34556,
+      "mtimeMs": 1797495765918.4023,
+      "updatedAt": "2026-12-17T08:22:45.973Z",
       "source": "hook"
     },
     "docs/adr/signatures/dba-pgvector-install-request.md": {

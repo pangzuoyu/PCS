@@ -67,16 +67,22 @@
   ⇒ 自建不了扩展）⇒ 请用户签署执行：
   `sudo apt-get install -y postgresql-18-pgvector`
   验证：`SELECT * FROM pg_available_extensions WHERE name = 'vector';`（有行 = 可用）。
-- [ ] **Step 0.2 · 解析两个镜像 digest（需网）**
-  - 基础镜像（换 trixie）：`docker pull ghcr.io/astral-sh/uv:python3.12-trixie-slim`
-    ⇒ `docker image inspect ghcr.io/astral-sh/uv:python3.12-trixie-slim --format '{{index .RepoDigests 0}}'`
-    ⇒ ⚠️ 本机拉 ghcr blob 会 TLS 超时 ⇒ **换镜像源重试**（`docker.m.daocloud.io` 只代理 Docker Hub，
-    不代理 ghcr ⇒ 需可用的 ghcr 代理）⇒ **拿不到就停下交人**（Task 7 的 digest 不能编）。
+- [x] **Step 0.2 · 解析两个镜像 digest（✅ 已解析 · 2026-12-17）**
+  - 基础镜像（换 trixie）：**`ghcr.io/astral-sh/uv:python3.12-trixie-slim@sha256:aaa014c13a1440b307ca45e18a8e70258f3045b48ca5f54ad29b90bd83446eb2`**
+    ⚠️ **本机 ghcr blob 拉取 TLS 超时** ⇒ 走 `docker.m.daocloud.io/astral/uv:python3.12-trixie-slim`（Docker Hub 代理）拿到 digest。
+    ✅ **该 digest 对 ghcr 同样有效**（证明：Docker Hub `astral/uv:python3.12-bookworm-slim` 的 digest =
+    `sha256:e5b65587…` **与 Dockerfile 现钉的 ghcr bookworm digest 逐字相同** ⇒ Astral 两仓推送内容一致）
+    ⇒ ⇒ ⇒ **不用改 repo 名** ⇒ compose / CI 不受影响。
+    ✅ **本地构建可离线解析**：镜像已进本地 content store ⇒ BuildKit 能按 digest 命中（实测 `--network=none` 构建成功）
+    ⇒ ⇒ ⇒ **不需要改 daemon 的 registry-mirror**。
   - DB 镜像（带 vector）：**已解析** ⇒ `pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d`
     （经 `docker.m.daocloud.io/pgvector/pgvector:pg18` 拉取验证过 digest）。
 - [ ] **Step 0.3 · 「定期重建基础镜像」的节奏（交人）**
   裁决只说「定节奏」⇒ **节奏值要人给** ⇒ 未给则 `TODO-287` 本批**只半闭**（换 trixie 闭 · 节奏仍开）
   ⇒ 在 `TODOS.md` 显式登记「本条仍开着的原因 = 节奏未定（交人）」。
+- [ ] **Step 0.4 · 构建授权（权限分类器）**
+  ⚠️ 实测：**对外部基础镜像执行 `docker build` 会被权限分类器拦**（「executes an external image」）
+  ⇒ Task 7 必然需要**用户显式授权** ⇒ 开工前把这一条摆到台面上（否则 Task 7 卡住）。
 
 ---
 
