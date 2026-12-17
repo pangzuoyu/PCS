@@ -143,7 +143,7 @@ graph LR
 | `models.sim_tower` | `app.db.base` |
 | `models.sim_unit_op` | `app.db.base` |
 | `models.stream_symbol` | `app.db.base` · `app.models.mixins` |
-| `models.system` | `app.db.base` · `app.models.mixins` |
+| `models.system` | `app.db.base` · `app.models.mixins` · `app.models.vector_type` |
 | `models.util` | `app.db.base` · `app.models.mixins` |
 | `models.workflow_progress` | `app.core.enums` · `app.db.base` · `app.models.mixins` |
 | `schemas.config` | `app.core.enums` |

@@ -110,6 +110,9 @@ os.environ['DATABASE_URL'] = re.sub(r'/pcs(\?|$)', r'/pcs_test\1', url)
 `alembic/env.py` 会用 `settings.database_url` **覆盖**你设的值
 ⇒ ⇒ ⇒ 所有命令照旧跑在**开发库**上（⇒ ⇒ exit 0 却根本没在目标库上跑）。
 
+⚠️ **前置**：`p10_028`（`embedding_vector` ⇒ `vector`）要库里有 `vector` 类型
+⇒ ⇒ ⇒ 判定 + 处置见 **「附 · pgvector 扩展」**（本节末尾）⇒ ⇒ ⇒ **先看它**。
+
 ---
 
 ## ④ 无遗留账号行（发布闸）
@@ -204,6 +207,42 @@ uv run python scripts/backfill_calc_results_atmosphere_source.py              # 
 
 ⚠️ 脚本**只处理 `atmosphere_source IS NULL` 的行**；`record_hash` 重算本身幂等
 ⇒ ⇒ ⇒ **重复跑无害**。
+
+---
+
+## 附 · pgvector 扩展（TODO-147 · **跑 `p10_028` 之前**）
+
+**为什么**：`document_chunks.embedding_vector` 的列类型是 **`vector`**（迁移 `p10_028`）
+⇒ ⇒ ⇒ 库里必须有 `vector` 类型 ⇒ ⇒ ⇒ 而 **PG 的扩展是 per-database 的**
+⇒ ⇒ ⇒ 「在一个库里装一次」**不覆盖**别的库（scratch 库 / 将来新建的库）
+⇒ ⇒ ⇒ 所以迁移 `p10_028` **自己**会 `CREATE EXTENSION IF NOT EXISTS vector`
+⇒ ⇒ ⇒ **但那需要 superuser** ⇒ ⇒ ⇒ 应用账号不是 superuser 时
+⇒ ⇒ ⇒ 迁移会**报人话错误**（不会静默跳过）⇒ ⇒ ⇒ **先确认扩展在**。
+
+**判定（每个库各查一次）**：
+
+```bash
+psql -U pcs -h localhost -d pcs      -c "SELECT extversion FROM pg_extension WHERE extname='vector';"
+psql -U pcs -h localhost -d pcs_test -c "SELECT extversion FROM pg_extension WHERE extname='vector';"
+```
+
+| 结果 | 判定 | 处置 |
+|---|---|---|
+| **有版本号** | 扩展已在 ⇒ ⇒ ⇒ 迁移里的 `CREATE EXTENSION IF NOT EXISTS` 是**空操作** | **无需动作** ✓ |
+| **0 行** | 扩展没装 ⇒ ⇒ ⇒ 迁移会失败（`must be superuser` / `type "vector" does not exist`） | DBA 先建：`CREATE EXTENSION IF NOT EXISTS vector;`（**需 superuser**）⇒ ⇒ ⇒ 清单见 `docs/adr/signatures/dba-pgvector-install-request.md` |
+
+⚠️ **两处版本号可能不同**（2026-12-17 实测）：宿主机 apt 集群 = **0.8.1** ·
+compose 的 `pgvector/pgvector:pg18` 镜像 = **1.0.0** ⇒ ⇒ ⇒ **本仓用不到版本特性**
+（列**不加 typmod** ⇒ ⇒ ⇒ 两版的 `vector` 行为一致）⇒ ⇒ ⇒ 差异登记在案，**不阻塞**。
+
+⚠️ **compose 侧**：`postgres` / `postgres-pgtest` 两个服务已换成 pgvector 镜像
+⇒ ⇒ ⇒ 首次初始化时自动建扩展（`docker/pgvector-init.sql`）
+⇒ ⇒ ⇒ ⚠️ **只对「空数据目录」生效** ⇒ ⇒ ⇒ **已有卷**的实例要手工补建：
+
+```bash
+docker compose exec postgres-pgtest psql -U pcs -d pcs_pgtest -c "CREATE EXTENSION IF NOT EXISTS vector;"
+docker compose exec postgres-pgtest psql -U pcs -d pcs_test   -c "CREATE EXTENSION IF NOT EXISTS vector;"
+```
 
 ---
 

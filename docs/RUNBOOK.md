@@ -296,23 +296,29 @@ curl -s -X PUT -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/j
 
 ### 3.3 pgvector 迁移失败
 
-⚠️⚠️ **本仓当前**没有** pgvector 依赖** ⇒ ⇒ ⇒
-`document_chunks.embedding_vector` 列的 DB 类型是 **`JSONB`**，不是 `Vector`
-⇒ ⇒ ⇒ ⇒ **本仓的迁移不会因为 pgvector 失败** ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ 若你看到 pgvector 相关报错 ⇒ ⇒ ⇒ ⇒ **那是别的来源**（见下）。
+⚠️ **本仓现在有 pgvector 依赖了**（2026-12-17 · `TODO-147` · 迁移 `p10_028`）：
+`document_chunks.embedding_vector` 列的 DB 类型是 **`vector`**（**不带 typmod**
+⇒ ⇒ ⇒ 维度不锁 ⇒ ⇒ ⇒ 「维度后定」的裁决成立）⇒ ⇒ ⇒
+⇒ ⇒ ⇒ `p10_028` 会**自己** `CREATE EXTENSION IF NOT EXISTS vector`
+⇒ ⇒ ⇒ **但那需要 superuser** ⇒ ⇒ ⇒ 应用账号不是 superuser ⇒ ⇒ ⇒ 迁移**报人话错误**
+⇒ ⇒ ⇒ ⇒ **不是静默跳过** ✓
 
 **先分清是哪种**：
 
 | 现象 | 判定 | 处置 |
 |---|---|---|
-| `CREATE EXTENSION ... vector` 失败 | 你（或某个新迁移）**手工加了** pgvector 扩展 | pgvector 扩展**必须**先于表迁移装上 ⇒ ⇒ ⇒ ⇒ 装扩展后重跑迁移 |
-| `type "vector" does not exist` | 同上，扩展没装 | 先 `CREATE EXTENSION IF NOT EXISTS vector;`（需要超级用户）⇒ ⇒ ⇒ ⇒ 再 `alembic upgrade head` |
+| `must be superuser to create extension "vector"` | 库里**没有** `vector` 扩展，且应用账号不是 superuser | DBA 先 `CREATE EXTENSION IF NOT EXISTS vector;` ⇒ ⇒ ⇒ ⇒ 清单见 `docs/adr/signatures/dba-pgvector-install-request.md` ⇒ ⇒ ⇒ ⇒ 判定命令见 `docs/deploy-prerequisites.md`「附 · pgvector 扩展」 |
+| `type "vector" does not exist` | 同上（扩展没装） | 同上 ⇒ ⇒ ⇒ ⇒ 再 `alembic upgrade head` |
 | `btree_gist` 相关失败 | ⚠️ **本仓真实依赖的扩展** | 见下 |
 
 ⚠️ **`btree_gist` 是本仓真实需要的扩展**（`alembic/versions/p5_0_5_psv_multi_standard.py`
 里 `CREATE EXTENSION IF NOT EXISTS btree_gist`）⇒ ⇒ ⇒
 它装不上 ⇒ ⇒ ⇒ 那条迁移**必挂** ⇒ ⇒ ⇒ ⇒ 需要 DBA 先装
 ⇒ ⇒ ⇒ ⇒（历史：2026-09-16 为它**有意**装过一个 16 集群，见 `docs/adr/signatures/`）。
+
+⚠️ **PG 扩展是 per-database 的** ⇒ ⇒ ⇒ 「在一个库里装过」**不覆盖**别的库
+⇒ ⇒ ⇒ scratch 库（`test_alembic_roundtrip.py` 每次现建）也要能建
+⇒ ⇒ ⇒ ⇒ 那正是 `p10_028` **自己建扩展**的原因（车道的实例里 `pcs` 是 superuser ✓）。
 
 **通用处置（扩展类失败）**：
 
