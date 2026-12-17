@@ -1,8 +1,14 @@
-# ADR-0055：ADR-0025「**+ 告警**」的**通知通道**候选（**候选 · 待裁**）
+# ADR-0055：ADR-0025「**+ 告警**」的**通知通道**（**accepted** · 通道 = 站内信）
 
-- Status: **proposed**（候选 · **待裁** · 2026-12-16 · 裁决实施批 I · `TODO-305`）
-- Date: 2026-12-16
-- Deciders: **未裁**（本文**不代裁** ⇒ 通道选型 + 收件人定义 + 去重口径 = **产品裁决**）
+> ⚠️ **2026-12-17 更新**：本文 2026-12-16 初版是「**候选 · 待裁**」⇒ ⇒ ⇒
+> **候选分析（§背景 / §现状 / §候选通道 / §影响面）原样保留**（那是决策依据）
+> ⇒ ⇒ ⇒ **裁决追加在文末「裁决（2026-12-17）」**（ADR-0002：记历史，不重写正文）。
+
+- Status: **accepted**（通道 = **站内信**（现有通道）· 2026-12-17 · 裁决实施批 J · `TODO-305`）
+- Date: 2026-12-16（候选）· **2026-12-17（裁决）**
+- Deciders: **用户**（2026-12-17：先答「**看板**」⇒ ⇒ ⇒ 随后在三个**可落地形态**
+  （Grafana 看板 / 应用内告警看板 / 站内信）中裁定为「**站内信（现有通道）**」）
+  · 收件人 / 粒度 / 频次 / kind 由**裁决实施批 J** 代裁（用户授权）
 - Consulted: `pcs-backend/app/services/cia_engine.py`（`_record_scan_outcome` 的 WARNING 日志）·
   `pcs-backend/app/services/notifications/`（`channel.py` / `in_app.py` / `notify.py`）·
   `pcs-backend/app/services/notification_recipients.py`（`resolve_role_recipients`）·
@@ -79,7 +85,40 @@ ADR-0025 承诺「CIA 扫描**连续失败 3 次** ⇒ 设备 `actual_data_statu
 
 ---
 
-## 结论
+## 结论（2026-12-16 初版 · 已被下节取代）
 
 ⇒ ⇒ ⇒ **本文不裁** ⇒ ⇒ ⇒ 裁完之前，ADR-0025 的「告警」**仍是日志级**
 ⇒ ⇒ ⇒ `TODO-305` **保持开着**（本 ADR 只是把候选与代价摆出来）。
+
+---
+
+## 裁决（2026-12-17 · 裁决实施批 J）
+
+**通道 = 候选 A「站内信」（复用 `InAppChannel`）** ⇒ ⇒ ⇒ **不新增通道实现、
+不新增表、不改 openapi 契约**（`notifications.kind` 是 `String(40)`）。
+
+| # | 未决问题 | 裁决 | 依据 |
+|---|---|---|---|
+| 1 | 通道 | **A 站内信**（`InAppChannel`） | 用户裁定；通道已存在 ⇒ 成本最低 ⇒ 复用既有 `notify_role` 语义 |
+| 2 | 收件人 | **项目内全局角色 `DESIGNER`** | `resolve_role_recipients(role, project_id=…)` 只认**全局角色** + 项目授权 ⇒ 设备行的项目维度**有**（`equipment_list` 继承 `RecordMixin.project_id`）⇒ 收件人 = 该项目里能改设备数据的角色 |
+| 3 | 粒度 | **每台设备一条** | 触发点本身在设备粒度（`_record_scan_outcome(eq=…)`）⇒ 合并成一条要另造汇总口径 |
+| 4 | 频次 | **只在「状态首次进入 `NEED_RECALC`」那一次** | 代码里已有 `already` 判定（未跨过阈值 ⇒ 不发）⇒ ⇒ ⇒ 天然去重 ⇒ ⇒ ⇒ **不刷屏** |
+| 5 | kind | 新增 **`EQUIPMENT_NEED_RECALC`** | ⇒ ⇒ ⇒ **已回 ADR-0049 补记**（该词表是**裁决过的边界** ⇒ 「顺手再加一个」会让通知流退化成杂烩） |
+
+### 落地口径（实现时必须遵守）
+
+1. **推送必须在 commit 之后** ⇒ ⇒ ⇒ `notify_role` 只 **flush** ⇒ ⇒ ⇒
+   worker 侧 `await session.commit()` 之后才 `publish(...)` ⇒ ⇒ ⇒ 否则
+   commit 失败 ⇒ **phantom notification**（看得见、点不着）。
+2. **通知写失败不得炸掉扫描轮** ⇒ ⇒ ⇒ catch + `logger` ⇒ ⇒ ⇒ 设备状态与
+   审计行照常落库。
+3. **通知行与审计行同一次提交** ⇒ ⇒ ⇒ 一个事务 ⇒ ⇒ ⇒ 不会出现
+   「状态变了但没人被告知」的窗口。
+4. **`logger.warning` 保留** ⇒ ⇒ ⇒ 日志仍是排障线索（看板/站内信都不是日志的替代）。
+
+### 未随之解决（**仍待人裁** · 已登记进 `TODOS.md`）
+
+- **只通知 `DESIGNER`** ⇒ 若该项目的 `SYSTEM_ADMIN` 才在管设备 ⇒ 他收不到。
+- **只在首次提醒** ⇒ 设备长期不重算 ⇒ 只提醒一次 ⇒ 是否需要周期重提醒**待裁**。
+- **API 触发的扫描路径**（`change_impact`）**不走** `_record_scan_outcome`
+  ⇒ ⇒ ⇒ 那条路径**不产生**该通知 ⇒ 是否补**待裁**。
