@@ -178,17 +178,30 @@ class WorkerSettings:
     # （`arq.cron._get_next_dt` 第一句就是 `if v is None: continue`）。
     # 秒位传 `None` ⇒ 匹配的那一分钟里**每秒**都命中：`minute={0,5,...}`
     # 的 5 分钟一次扫描变成每分钟 59 次。三个 cron 的秒位一律写 `0`。
+    #
+    # ⚠️ **`unique=True` 的真实语义**（`arq/worker.py:758`）——
+    #   `job_id = f'{name}:{unix_ms(next_run)}' if unique else None`
+    # ⇒ ⇒ ⇒ **同一档**（同一毫秒）在整个 Redis 队列里**只入队一次**
+    # （`arq/connections.py:159`：job key 已存在 ⇒ `enqueue_job` 返回 `None`）
+    # ⇒ ⇒ ⇒ **多 worker 部署时同一档只跑一遍** ✓（`TODO-307` I6）。
+    # ⚠️ **它防不了「上一档没跑完、下一档又开跑」** —— 那是**跨 tick**，
+    #   两档的 `job_id` 含**不同**的 `next_run` 毫秒 ⇒ ⇒ ⇒ key 不同 ⇒ 挡不住。
+    # ⇒ ⇒ ⇒ 跨 tick 的串行靠**扫描任务体里的全局 advisory lock**
+    #   （裁决实施批 I 已加）⇒ ⇒ ⇒ 一轮没跑完 ⇒ 下一轮拿不到锁就**跳过** ⇒ 不重叠。
+    # ⚠️ 因此**不会**因为「上一档超时」而吃掉下一档 ⇒ ⇒ ⇒
+    #   ADR-0025 的「≤5 分钟窗口」**不会**因本条改动而滑动 ✓。
+    # ⚠️ 守卫在 `tests/workers/test_cron_unique.py`（新增 cron 必须也是 `True`）。
     cron_jobs = [
         # Sprint 3.9：每 5 分钟全量；每 1 分钟增量
         CronJob(name="scan-stale-full", coroutine=scan_stale_full,
                 month=None, day=None, weekday=None, hour=None, second=0,
-                microsecond=0, run_at_startup=False, unique=False,
+                microsecond=0, run_at_startup=False, unique=True,
                 job_id=None, timeout_s=None, keep_result_s=3600,
                 keep_result_forever=False, max_tries=1,
                 minute={0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55}),
         CronJob(name="scan-stale-incremental", coroutine=scan_stale_incremental,
                 month=None, day=None, weekday=None, hour=None,
-                microsecond=0, run_at_startup=False, unique=False,
+                microsecond=0, run_at_startup=False, unique=True,
                 job_id=None, timeout_s=None, keep_result_s=3600,
                 keep_result_forever=False, max_tries=1,
                 second=0, minute={1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 51, 56}),
@@ -197,7 +210,7 @@ class WorkerSettings:
         CronJob(name="reclaim-stale-report-tasks",
                 coroutine=reclaim_stale_report_tasks,
                 month=None, day=None, weekday=None, hour=None, second=0,
-                microsecond=0, run_at_startup=False, unique=False,
+                microsecond=0, run_at_startup=False, unique=True,
                 job_id=None, timeout_s=None, keep_result_s=3600,
                 keep_result_forever=False, max_tries=1,
                 minute={3, 33}),
