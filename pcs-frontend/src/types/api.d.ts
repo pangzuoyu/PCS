@@ -15323,7 +15323,7 @@ export interface components {
             notification_id: string;
             /**
              * Kind
-             * @description NotificationKind 四值之一
+             * @description NotificationKind 五值之一
              */
             kind: string;
             /** Title */

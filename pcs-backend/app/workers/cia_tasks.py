@@ -10,8 +10,10 @@ from __future__ import annotations
 import logging
 
 from app.db.session import check_database_async, get_async_session_factory
+from app.schemas.notification import NotificationPayload
 from app.services.cia_engine import CIAEngine
 from app.services.equip_list.linkage import sync_equipment_sources
+from app.services.notifications.notify import publish
 
 logger = logging.getLogger(__name__)
 
@@ -23,9 +25,12 @@ async def scan_stale_incremental(ctx) -> None:
         return
     factory = get_async_session_factory()
     async with factory() as session:
-        engine = CIAEngine(session)
+        # 通知载荷收集箱（ADR-0055）⇒ 提交**之后**才推送。
+        pending: list[NotificationPayload] = []
+        engine = CIAEngine(session, pending=pending)
         marked = await engine.scan_stale()
         await session.commit()
+        await publish(pending)
         logger.info("CIA incremental scan: %d marked STALE", marked)
 
 
@@ -52,10 +57,14 @@ async def scan_stale_full(ctx) -> dict[str, object] | None:
         return None
     factory = get_async_session_factory()
     async with factory() as session:
-        engine = CIAEngine(session)
+        # 通知载荷收集箱（ADR-0055）⇒ 提交**之后**才推送
+        # ⇒ ⇒ ⇒ commit 失败 ⇒ 不推（否则 phantom notification）。
+        pending: list[NotificationPayload] = []
+        engine = CIAEngine(session, pending=pending)
         marked = await engine.scan_stale()
-        linkage = await sync_equipment_sources(session)
+        linkage = await sync_equipment_sources(session, pending=pending)
         await session.commit()
+        await publish(pending)
         logger.info(
             "CIA full scan: %d marked STALE; 设备联动 %d 台; 自动同步新建 %d 台",
             marked,

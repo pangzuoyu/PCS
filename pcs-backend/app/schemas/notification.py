@@ -111,7 +111,7 @@ class NotificationItemResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     notification_id: uuid.UUID
-    kind: str = Field(description="NotificationKind 四值之一")
+    kind: str = Field(description="NotificationKind 五值之一")
     title: str
     body: str
     detail: NotificationDetail | None = None

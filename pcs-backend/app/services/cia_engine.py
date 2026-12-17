@@ -28,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.enums import (
     ActualDataStatus,
     AuditAction,
+    NotificationKind,
     RecordSignStatus9,
     StateTransition,
     to_value,
@@ -36,10 +37,12 @@ from app.models.calc import PipingResult
 from app.models.config_domain import ConfigAsset, ConfigVersion
 from app.models.equipment import EquipmentList
 from app.models.system import AuditLog, DataLineage
+from app.schemas.notification import NotificationDetail, NotificationPayload
 from app.services.audit_service import AuditService
 from app.services.equip_list.source_modules import find_spec_by_record_type
 from app.services.events import emit_event, has_listener, register_listener
 from app.services.lineage import LineageTracker, _compute_hash
+from app.services.notifications.notify import notify_role
 from app.services.state_machine import InvalidTransition, RoleForbidden, StateMachineService
 
 # MVP 阶段纳入 CIA 扫描的 record 类型
@@ -140,12 +143,29 @@ class CIAEngine:
 
     MAX_DEPTH = 8
 
-    def __init__(self, session: AsyncSession):
-        """构造 CIAEngine（注入 session + LineageTracker；状态机经事件触发）。"""
+    def __init__(
+        self,
+        session: AsyncSession,
+        pending: list[NotificationPayload] | None = None,
+    ):
+        """构造 CIAEngine（注入 session + LineageTracker；状态机经事件触发）。
+
+        `pending` = **待推送的通知载荷**（可选）⇒ ⇒ ⇒ 注入同一个列表的多个
+        引擎（worker 里的扫描引擎 + 联动引擎）会汇总到**同一个**收集箱
+        ⇒ ⇒ ⇒ worker 在 `commit()` **之后**一次性 `publish`。
+        """
         self.session = session
         self.tracker = LineageTracker(session)
+        self._pending_notifications: list[NotificationPayload] = (
+            pending if pending is not None else []
+        )
         # 注: 不再持有 StateMachineService —— STALE 转移经 emit_event 触发,
         # 由模块级 `_mark_stale_via_fsm` listener 执行 (D4 4A)。
+
+    @property
+    def pending_notifications(self) -> list[NotificationPayload]:
+        """待推送的通知载荷（**提交之后**才 `publish` —— 见 ADR-0049 §①）。"""
+        return self._pending_notifications
 
     async def _mark_stale(self, record, reason: str) -> bool:
         """经事件触发 STALE 转移（D4 4A）; 返回 True=已处理 False=幂等跳过."""
@@ -454,8 +474,6 @@ class CIAEngine:
                 if not already:
                     # ⚠️ **告警**（ADR-0025「+ 告警」）：先落 `logger.warning`
                     # ⇒ ⇒ ⇒ 运维在日志里能立刻看到「哪台设备的数据需要重算」。
-                    # ⚠️ **真正的通知通道**（`app/services/notifications/`）
-                    # ⇒ ⇒ ⇒ **未接** ⇒ ⇒ ⇒ 登记 TODO（见 `TODOS.md`）。
                     logger.warning(
                         "CIA 扫描连续失败 %d 次 ⇒ 设备数据需重算："
                         "equipment_id=%s source=%s/%s",
@@ -463,6 +481,15 @@ class CIAEngine:
                         eq.equipment_id,
                         record_type,
                         record_id,
+                    )
+                    # ⚠️ **站内信告警**（ADR-0055 · 通道 = 站内信）⇒ ⇒ ⇒
+                    # 收件人 = 该项目里持全局角色 `DESIGNER` 的人。
+                    # ⇒ ⇒ ⇒ 只写行不推送 ⇒ 载荷进收集箱 ⇒ worker 提交后推。
+                    await self._notify_need_recalc(
+                        eq=eq,
+                        streak=streak,
+                        record_type=record_type,
+                        record_id=record_id,
                     )
             return
         if failures:
@@ -483,6 +510,55 @@ class CIAEngine:
                 user_id=None,
                 detail={**detail, "reason": reason, "scan_attempts": failures},
             )
+
+    async def _notify_need_recalc(
+        self,
+        *,
+        eq: EquipmentList,
+        streak: int,
+        record_type: str,
+        record_id: uuid.UUID,
+    ) -> None:
+        """**站内信**告警（ADR-0055 · 通道 = 站内信 · 收件人 = 项目内 `DESIGNER`）。
+
+        ## 三条硬约束（ADR-0055「落地口径」）
+
+        1. **失败不得炸掉扫描轮** ⇒ ⇒ ⇒ try/except + 日志 ⇒ ⇒ ⇒ 设备状态与
+           审计行照常落库。
+        2. **只写行不推送** ⇒ ⇒ ⇒ 载荷进 `pending_notifications`
+           ⇒ ⇒ ⇒ 由 worker 在 `commit()` **之后** `publish`
+           ⇒ ⇒ ⇒ 否则 commit 失败 ⇒ **phantom notification**。
+        3. **没人收件 ⇒ 不抛** ⇒ ⇒ ⇒ `notify_role` 返回空列表是**一种状态**
+           （不是错误）⇒ ⇒ ⇒ 静默跳过。
+        """
+        try:
+            # ⚠️ **savepoint**：通知写失败（DB 抖动）只回滚通知行
+            # ⇒ ⇒ ⇒ 设备状态与审计行不受影响。
+            async with self.session.begin_nested():
+                payloads = await notify_role(
+                    self.session,
+                    role="DESIGNER",
+                    kind=NotificationKind.EQUIPMENT_NEED_RECALC,
+                    title="设备数据需重算",
+                    body=(
+                        f"设备「{eq.equipment_name or eq.equipment_id}」连续 {streak} 次"
+                        f"扫描失败，数据已标记为需重算。"
+                    ),
+                    detail=NotificationDetail(
+                        project_id=eq.project_id,
+                        reason=(
+                            f"CIA 扫描连续失败 {streak} 次（来源 {record_type}/{record_id}）"
+                        ),
+                    ),
+                    project_id=eq.project_id,
+                )
+        except Exception:
+            logger.exception(
+                "CIA 告警通知写入失败 equipment_id=%s",
+                getattr(eq, "equipment_id", None),
+            )
+            return
+        self._pending_notifications.extend(payloads)
 
     async def _scan_audit_state(self, equipment_id: uuid.UUID) -> tuple[int, int]:
         """读该设备的 CIA 扫描审计 ⇒ 返回 ``(next_seq, 未复位的连续失败数)``。
