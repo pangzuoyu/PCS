@@ -279,6 +279,10 @@ git commit -m "feat(batch2): 签署矩阵 version_purpose 归一到 13 值词表
 - Modify: `pcs-backend/app/services/deliverable/issue.py:249`（`_assert_matrix_scope` 加第二道比对）
 - Modify: `pcs-backend/app/services/deliverable/issue.py:437`（`_assert_matrix_scope` 签名加 `version_purpose`）
 - Test: `pcs-backend/tests/services/test_deliverable_matrix_purpose_guard.py`
+- Modify: `pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py:140`（**改写** `test_matrix_version_purpose_is_descriptive_only` ⇒ 它断言的正是「`version_purpose` **只描述不判定**」⇒ ⇒ ⇒ **本 Task 改的就是这条契约** ⇒ ⇒ ⇒ 连带用例名一起改）
+- Modify: `pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py:157`（**改写** `test_matrix_published_purpose_still_issues`）
+- Modify: `pcs-backend/tests/api/v1/test_deliverable_issue.py:219` / `:252`（**改口径**，见 Step 5 的必红清单）
+- Modify: `pcs-backend/tests/e2e_flows/test_e2e_deliverable_rev.py:104`（**改口径**，见 Step 5 的必红清单）
 
 **Interfaces:**
 - 消费：Task 2 的 13 值词表（`app/services/revision_sequence.py`）
@@ -322,9 +326,21 @@ Expected: PASS（4 条）
 
 - [ ] **Step 5: 跑既有交付物用例 ⇒ 确认没踩坏旧流程**
 
-Run: `cd pcs-backend && uv run pytest tests/services/test_deliverable_sign_status_lock.py tests/services/test_deliverable_reissue_state_gate.py tests/services/test_signature_matrix_service.py tests/e2e_flows/test_e2e_deliverable_rev.py -v`
+Run: `cd pcs-backend && uv run pytest tests/api/v1/test_deliverable_matrix_scope_gate.py tests/api/v1/test_deliverable_issue.py tests/services/test_deliverable_sign_status_lock.py tests/services/test_deliverable_reissue_state_gate.py tests/services/test_signature_matrix_service.py tests/e2e_flows/test_e2e_deliverable_rev.py -v`
 Expected: PASS
-⚠️ **若红 ⇒ 就是本 Task 的预期后果**（见「风险」）⇒ ⇒ ⇒ **按「口径变更」处理**（改用例口径 / 改绑定），**不许放宽比对**。
+
+⚠️ **红 ⇒ 就是本 Task 的预期后果**（见「风险」）⇒ ⇒ ⇒ **按「口径变更」处理**（改用例口径 / 改绑定），**不许放宽比对**。
+
+⚠️ **四处「已知必红」清单**（本 Task 的契约变更**直接命中** ⇒ ⇒ ⇒ **改用例，不改闸**）：
+
+| # | 位置 | 现状 | 新闸下 | 处方 |
+|---|---|---|---|---|
+| ① | `test_deliverable_matrix_scope_gate.py:140` `test_matrix_version_purpose_is_descriptive_only` | 矩阵 purpose `DESIGN` + 请求 `ISSUED_FOR_CONSTRUCTION` ⇒ **期望 200** | **409 `DELIVERABLE_MATRIX_PURPOSE_MISMATCH`** | **改写**成「不匹配 ⇒ 409」⇒ **用例名一并改**（`_is_descriptive_only` 已不成立）⇒ ⚠️ 它的 docstring 是「矩阵有自己的一套词表 ⇒ 只描述不判定」的**评审结论** ⇒ ⇒ ⇒ 改写时**必须**在 docstring 里记明「**裁决已改口径**」，不许静默改断言 |
+| ② | `test_deliverable_matrix_scope_gate.py:157` `test_matrix_published_purpose_still_issues` | 矩阵 purpose `PUBLISHED` ⇒ **期望 200** | **409** | 同 ① 改写 |
+| ③ | `test_deliverable_issue.py:219` `test_second_purpose_gets_rev_two` + `:252` `test_development_purpose_after_formal_gets_alpha_suffix_rev` | 矩阵 purpose = `ISSUED_FOR_CONSTRUCTION`（`test_deliverable_issue.py:56`）⇒ 第二次签发换 `ISSUED_FOR_USE` / `INTERNAL_REVIEW` ⇒ **期望 rev 递增** | **409** | **改口径**：第二个目的**另起一个交付物**（矩阵绑定按 `(project_id, module)` 唯一 ⇒ 换不了绑）⇒ ⇒ ⇒ **不许**把比对放宽成「不相等也放行」 |
+| ④ | `tests/e2e_flows/test_e2e_deliverable_rev.py:104` | 同一交付物换 `CUSTOMER_REVIEW` ⇒ **期望 rev 递增** | **409** | 同 ③：另起交付物（E2E 种子矩阵 `E2E_FLOWS_RECORD_3_LEVEL` 的 purpose 归一后 = `ISSUED_FOR_DESIGN` ⇒ 首个签发**不受影响**）|
+
+⚠️ ①②③④ 都要在 **Commit 信息或 Task 13 的台账**里记「**口径变更**」（不是回归）⇒ ⇒ ⇒ 供后续回溯。
 
 - [ ] **Step 6: Commit**
 
@@ -547,6 +563,13 @@ git commit -m "feat(batch2): 设备一览表发布改走交付物签署矩阵（
 `test_scan_stale_marks_each_source_module`（参数化 8 个 `spec.module`）·
 `test_scan_stale_isolates_per_record_savepoint`（一条失败不炸整轮）
 
+⚠️ **每条用例必须自备「基线」**（否则它会在**错的地方**红，误导实现）：
+`_scan_one_class` 的比对是「当前 hash vs **血缘里的** baseline hash」（`cia_engine.py:214-222`）⇒ ⇒ ⇒
+`latest is None` ⇒ **直接 `continue`** ⇒ ⇒ ⇒ 用例里**必须**造出两样东西：
+① 一行 `sign_status == CHECKED` 的来源记录（8 个 ORM 类**都有** `sign_status` / `project_id` ⇒ 不缺列）；
+② 一行 `data_lineage`（`record_type` = 该 ORM 类名 · `record_id` = 该行主键 · `change_diff_json = {"hash": "<与当前不同的 64 hex>"}`）。
+⇒ ⇒ ⇒ **只造①不造② ⇒ 用例永远绿**（走 `latest is None` 分支）⇒ ⇒ ⇒ **假绿**。
+
 - [ ] **Step 2: 跑测试 ⇒ FAIL**（7 个模块红）
 
 Run: `cd pcs-backend && uv run pytest tests/services/test_cia_scan_stale_all_modules.py -v`
@@ -574,7 +597,28 @@ git commit -m "feat(batch2): CIA 哈希扫描扩到 8 个来源模块（TODO-306
 
 **判据**：8 条用例 PASS · 变异后 7 条红 · `CIA_TRACKED_TYPES` 常量同步（**只描述** ⇒ 也要改，否则它继续骗人）。
 
-**风险**：⚠️ 8 模块的来源行**未必都有 lineage** ⇒ `latest is None` ⇒ `continue` ⇒ ⇒ ⇒ **「没有血缘的来源永远判不出 STALE」**（既有语义）⇒ ⇒ ⇒ 登记为已知缺口，**不**在本批造血缘。
+**风险（⚠️ 本 Task 的覆盖面比看上去小 · 逐模块实测过）**：
+
+「扩到 8 个类」**不等于**「8 个模块都能判出 STALE」⇒ ⇒ ⇒ 基线来自 **`data_lineage` 血缘行** ⇒ ⇒ ⇒ **没有血缘行的模块永远走 `latest is None ⇒ continue`**：
+
+| 模块 | `finalize_calc_record` 的 `source_stream_ids` | 血缘行 | 扫描能判 STALE？ |
+|---|---|---|---|
+| `PUMP` | `[inp.source_stream_id]`（`pump/pump_chain_persist.py:199`）| ✅ | ✅ |
+| `VESSEL` | `[source_stream_id]`（`vessel/vessel_persist.py:183`）| ✅ | ✅ |
+| `PSV` | `[source_stream_id]`（`psv/psv_persist.py:447`）| ✅ | ✅ |
+| `HEAT` | 一支有 id（`heat/heat_persist.py:128`）· 一支 `[]`（`:213`）| ⚠️ 分支 | ⚠️ 半数 |
+| `CV` | **不调 `finalize_calc_record`**（`cv/cv_persist.py` 只写 `record_hash`）| ❌ | ❌ |
+| `COOL_TOWER` | `[]`（`cool_tower/cool_tower_persist_service.py:422`）| ❌ | ❌ |
+| `PSYCHRO` | `[]`（`psychro/psychro_persist_service.py:197`）· **且注释明写「类计算，无源流」**| ❌ | ❌（**无源流是设计如此**，不是缺口）|
+| `OPEN_CHANNEL` | 五处全 `[]`（`open_channel_persist_service.py:161/222/290/365/561`）| ❌ | ❌ |
+
+⚠️ **实测补充**：这 4 个模块**没有别的血缘写点**（`lineage_ctx` / `tracker.track` 在其目录里**零命中**）⇒ ⇒ ⇒ **零血缘行** ⇒ ⇒ ⇒ **判不出 STALE**。
+⇒ ⇒ ⇒ **所以 `TODO-306` 只能「部分闭」**（PUMP / VESSEL / PSV 真正闭 · HEAT 半数 · 其余 4 个**仍开着**）⇒ ⇒ ⇒
+**不许**在台账里把它记成「整闭」⇒ ⇒ ⇒ 缺口登记进 Task 13 的台账 + 本计划的「尚未解决的问题」。
+
+⚠️ **另一处要写进 Task 13 的口径**：`PSYCHRO`（类计算 · 无源流）与 `OPEN_CHANNEL` / `COOL_TOWER`（无源流 id）**补血缘行**这条路**走不通**（没有源流 id）⇒ ⇒ ⇒ 要让它们也能判 STALE，得换**另一种基线机制**（例如记录「上次扫描时的 hash」快照列）⇒ ⇒ ⇒ **那是新设计 ⇒ 不在本批** ⇒ ⇒ ⇒ 登记为待裁。
+
+⚠️ **第三个坑**：`_compute_hash`（`app/services/lineage.py:37-57`）遍历**全列**（除 PK）且**不排除 `record_hash` 自身** ⇒ ⇒ ⇒ `apply_record_hash` 重算后全列哈希同步变化 ⇒ ⇒ ⇒ 扩到 8 模块时要确认这**不是**「假失配」⇒ ⇒ ⇒ Step 1 的基线 hash 造得**贴近真实**（含 `record_hash` 列参与计算）⇒ ⇒ ⇒ 否则用例会钉住一个现实中不成立的形状。
 
 ---
 
@@ -696,6 +740,7 @@ git commit -m "feat(batch2): 重算哈希不变 ⇒ 来源与设备自动恢复 
 **判据**：3 条用例 PASS · 「哈希变了仍 STALE」这条**不许**被顺手改绿。
 
 **风险**：⚠️ 设备 `STALE → CHECKED` 会**跳过人工复核**（这正是裁决要的「自动」）⇒ ⇒ ⇒ 但**只在哈希不变**时 ⇒ ⇒ ⇒ 守卫用例钉死这个前提。
+⚠️ **覆盖面同 Task 7**：判据「哈希不变」= 当前 hash vs **血缘里的** baseline ⇒ ⇒ ⇒ **没有血缘行的模块**（`CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL` ⇒ 见 Task 7 的逐模块表）⇒ ⇒ ⇒ **自动恢复对它们永不触发** ⇒ ⇒ ⇒ `TODO-301`③ 同样**只能部分闭** ⇒ ⇒ ⇒ 台账照实写，**不许**记成整闭。
 
 ---
 
@@ -752,6 +797,7 @@ git commit -m "feat(batch2): propagate_to_equipment 放行 8 个来源模块（T
 - Modify: `pcs-backend/app/api/v1/ai/routes.py:51`（`_AI_501` ⇒ 加 **403** 分支）
 - Modify: `pcs-backend/app/schemas/ai.py:50`（`AiKnowledgeSearchRequest` 加 `context: AiContext | None`）
 - Test: `pcs-backend/tests/api/v1/test_ai_project_role_guard.py`
+- Modify: `pcs-backend/tests/api/v1/test_ai_routes.py`（**四处既有函数会被新闸拦成 403** ⇒ 见下方「已知必红」清单 ⇒ **改夹具，不改断言语义**）
 
 **Interfaces:**
 - 消费：裁决 **P4**（项目 6 角色里 **`DESIGNER` + `PROJECT_LEAD`** 可调 AI · 其余 **403**）
@@ -777,7 +823,30 @@ Expected: FAIL（当前任何已认证用户都能进）
 ② `check_project_access_or_404`（无权 ⇒ **404**，与「不存在」同形）⇒
 ③ `require_project_role(db, user_id=..., project_id=..., allowed_roles=("DESIGNER", "PROJECT_LEAD"))` ⇒ 不在 ⇒ **403** `PROJECT_ROLE_FORBIDDEN`。
 ⚠️ **闸必须跑在 501 之前** ⇒ ⇒ ⇒ 才有「403 优先于 501」的**可观测**语义。
+⚠️ **② 与 ③ 都必须有**：`require_project_role` 在「**没有授权行**」时是**放行**的（`app/api/v1/_guard.py:267-269`）⇒ ⇒ ⇒ 只上 ③ ⇒ ⇒ ⇒ **跨项目用户直接穿过**（参照 `app/api/v1/signature_matrices.py:295-306` 的既有写法）。
 ⚠️ `SYSTEM_ADMIN` 全局 bypass（`require_project_role` 自带）⇒ ⇒ ⇒ **保留**（与既有守卫一致）。
+⚠️ **`project_id` 是 `str` 不是 `UUID`**（`app/schemas/ai.py:36`）⇒ ⇒ ⇒ 解析失败（不是合法 UUID）⇒ ⇒ ⇒ **422 `VALIDATION_ERROR`**（**不是** 403：403 的语义是「你没这个项目的角色」；解析失败 = **请求体坏了**）⇒ ⇒ ⇒ 解析**成功**才进 ② ③。
+⚠️ **四个请求体已有 `context`**（`AiIntentRequest` / `AiEquipmentRecommendRequest` / `AiExplainRequest` / `AiDocumentExtractRequest`）⇒ ⇒ ⇒ **只有 `AiKnowledgeSearchRequest` 缺** ⇒ ⇒ ⇒ 别把五个都改。
+
+- [ ] **Step 3.5: 既有 4 处 AI 用例改夹具（**不改断言语义**）**
+
+⚠️ 新闸把「无项目上下文的已认证请求」从 **501** 变成 **403** ⇒ ⇒ ⇒ `tests/api/v1/test_ai_routes.py` 的**四处函数**会红：
+
+| # | 用例 | 现状断言 | 新闸下 | 处方 |
+|---|---|---|---|---|
+| ① | `test_ai_intent_returns_501`（:46）| 501 + 信封三字段 | **403** | 加项目上下文 ⇒ 仍断言 501 |
+| ② | `test_ai_routes_return_501`（:70 · 参数化 4 个路径）| 501 | **403** | 同 ① |
+| ③ | `test_ai_knowledge_search_accepts_topK_alias`（:100）| 501（只为证「**不是** 422」）| **403** | 同 ①（仍能证「不是 422」）|
+| ④ | `test_ai_egress_guard_rejects_a_public_endpoint`（:213）| **503** `AI_ENDPOINT_NOT_INTERNAL` | **503**（闸序决定）| ⚠️ **闸序要显式定**：**依赖顺序 = `current_actor`(401) → `_ai_egress_guard`(503) → `_ai_project_role_guard`(403) → 501** ⇒ ⇒ ⇒ 先判「这台机器有没有出网条件」（503）⇒ ⇒ ⇒ **再**判「你能不能用」（403）⇒ ⇒ ⇒ ④ **不用改** ✓ ⇒ ⇒ ⇒ ①②③ 因角色闸 ⇒ 403 ⇒ **给它们补项目上下文** |
+
+**夹具配方（照抄既有范式）**：
+```python
+await grant_actor_project("test-designer", project_id)   # 项目内角色 = DESIGNER（默认）
+payload = {"text": "...", "context": {"projectId": str(project_id)}}
+headers = {"Authorization": f"Bearer {create_access_token(subject='test-designer', role='DESIGNER')}"}
+```
+⚠️ token 的 `sub` 必须是 `"test-designer"`（= `grant_actor_project` 用的用户名 ⇒ ⇒ ⇒ 派生 user_id 一致 ⇒ ⇒ ⇒ `check_project_access_or_404` 才认）。
+⚠️ `strict_client` **不自动补授权** ⇒ ⇒ ⇒ **必须**显式 `grant_actor_project`（用 `client` fixture 会自动补 ⇒ ⇒ ⇒ 那样测不到守卫 ⇒ ⇒ ⇒ **用 `strict_client`**）。
 
 - [ ] **Step 4: 给 `AiKnowledgeSearchRequest` 加 `context`**
 
@@ -790,13 +859,13 @@ Expected: FAIL（当前任何已认证用户都能进）
 
 - [ ] **Step 6: 跑测试 ⇒ PASS**
 
-Run: `cd pcs-backend && uv run pytest tests/api/v1/test_ai_project_role_guard.py -v`
-Expected: PASS
+Run: `cd pcs-backend && uv run pytest tests/api/v1/test_ai_project_role_guard.py tests/api/v1/test_ai_routes.py -v`
+Expected: PASS（新文件 + 改过夹具的既有文件）
 
 - [ ] **Step 7: Commit**
 
 ```bash
-git add pcs-backend/app/api/v1/ai/routes.py pcs-backend/app/schemas/ai.py pcs-backend/tests/api/v1/test_ai_project_role_guard.py
+git add pcs-backend/app/api/v1/ai/routes.py pcs-backend/app/schemas/ai.py pcs-backend/tests/api/v1/test_ai_project_role_guard.py pcs-backend/tests/api/v1/test_ai_routes.py
 git commit -m "feat(batch2): AI 端点按项目角色分权 + 契约补 403 分支（TODO-150）"
 ```
 
@@ -952,13 +1021,14 @@ git commit -m "chore(batch2): 台账留痕 + 批末闸门结论（8 条 A 组落
 ## 尚未解决的问题
 
 1. **存量矩阵归一映射仍待人核**（Task 0）⇒ **本批唯一硬阻塞** ⇒ 未核完 ⇒ Task 2 不得上线迁移 ⇒ Task 3 的比对会把未核的行**全部拦死**。
-2. **「一模块一目的」的绑定唯一性**（Task 3 风险）—— `(project_id, module)` 绑定唯一 ⇒ 一个模块只服务一个版本目的 ⇒ 「同一交付物换目的再签」被 409 ⇒ 是否要给绑定加 `purpose` 维度 ⇒ **待裁**。
+2. **「一模块一目的」的绑定唯一性**（Task 3 风险）—— `(project_id, module)` 绑定唯一 ⇒ 一个模块只服务一个版本目的 ⇒ 「同一交付物换目的再签」被 409 ⇒ 是否要给绑定加 `purpose` 维度 ⇒ **待裁**。⚠️ **实测命中 4 处**（Task 3 的「已知必红」清单）：`test_deliverable_matrix_scope_gate.py:140/:157` + `test_deliverable_issue.py:219/:252` + `test_e2e_deliverable_rev.py:104` ⇒ ⇒ ⇒ 本批**改口径**（另起交付物）⇒ ⇒ ⇒ **不改闸**。
 3. **`ROLE_FORBIDDEN` vs `PROJECT_ROLE_FORBIDDEN`**（Task 11）—— 裁决写的是前者，本仓既有域码是后者 ⇒ 本批**复用既有码** ⇒ 若人要求字面照裁决 ⇒ 需另开一条（改码 = 前端分流分支要跟着改）。
 4. **`OBSOLETE` 人工恢复时 `equipment_status='D'` 恢复成什么**（Task 8）—— 设备状态可回 `CHECKED`，但「拆除/删除」标志**回哪个值**没有真相源 ⇒ 本批**留 `D` 并登记** ⇒ 待人给口径。
 5. **来源未知 ⇒ 拦下手工录入设备**（Task 4）—— `source_module` 为空的设备**无法发布** ⇒ 是否给「人工设备」单列口径 ⇒ **待裁**（本批按裁决严闸，**没开后门**）。
-6. **没有血缘的来源永远判不出 STALE**（Task 7 风险）—— `latest is None ⇒ continue` ⇒ 「重算哈希不变」的自动恢复对它们**不生效** ⇒ 需要给 8 模块补血缘写入点 ⇒ **下一批**。
+6. **没有血缘的来源永远判不出 STALE**（Task 7 风险 · **逐模块实测过**）—— 基线来自 `data_lineage` 血缘行 ⇒ `latest is None ⇒ continue` ⇒ ⇒ ⇒ **8 个模块里只有 `PUMP` / `VESSEL` / `PSV` 真有血缘**（`HEAT` 一支有一支没有 · `CV` 根本不调 `finalize_calc_record` · `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL` 全 `[]`）⇒ ⇒ ⇒ ⇒ **`TODO-306` 与 `TODO-301`③ 都只能「部分闭」** ⇒ ⇒ ⇒ ⇒ 剩下 4 个模块要判 STALE ⇒ ⇒ ⇒ 得换**基线机制**（血缘行走不通：它们**没有源流 id** · `PSYCHRO` 注释明写「类计算，无源流」）⇒ ⇒ ⇒ ⇒ **新设计 ⇒ 待裁**。
 7. **`EquipmentStatus='D'` 与「已作废设备不可再编辑」的既有约束**是否打架（Task 8 风险）⇒ 本批只做 FSM 侧 ⇒ 若真库有约束 ⇒ 待查。
 8. **`/report/generate` 的 `EQUIPMENT_LIST` 现有调用方**（Task 5 风险）⇒ 前端/脚本若有 ⇒ 需登记 ⇒ 本批只改后端。
 9. **`TODO-312`（前端发布向导）在批 3** ⇒ 本批发布端点**没有前端入口** ⇒ 严闸落地后**前端暂时发不出去**（只能 curl）⇒ 批 3 补。
 10. **`TODO-147`（pgvector 维度）与 `TODO-307`（M8 之外的余项）** ⇒ 仍开着 ⇒ 不在本批。
 11. **批 1 的默认车道曾红 1 条**（`test_observed_p99_under_500ms[SIGN]` ⇒ p99 3637ms > 500ms）⇒ 单跑绿 ⇒ **负载型 flake** ⇒ 本批的车道结论**必须写 skip 数 + 是否复跑** ⇒ 别把它当「稳定的绿」。
+12. **AI 端点的可观测契约变了**（Task 11）—— 「已认证 + **无项目上下文**」从 **501** 变成 **403** ⇒ ⇒ ⇒ 这是**对外可见的**行为变更（虽然**前端零调用方** · 只有生成的类型里有这 5 条路径 ⇒ ⇒ ⇒ 实际影响面 = 外部脚本 / 联调方）⇒ ⇒ ⇒ **需在台账登记**，并确认「**先 503（出口）后 403（角色）**」这个闸序是人要的。
