@@ -7680,3 +7680,4 @@
 | 11:19 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | inline fix | ~24 |
 | 11:19 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | 13→17 lines | ~332 |
 | 11:19 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | 1→6 lines | ~115 |
+| 16:18 | Created docs/adr/signatures/dba-pgvector-install-request.md | — | ~1282 |

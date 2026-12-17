@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T03:19:58.534Z
-> Files: 2130 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T08:18:39.997Z
+> Files: 2131 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -614,6 +614,7 @@
 - `0030-v1.2-coolprop-extension.md` — ADR-0030 V1.2 修订说明：CoolProp 纳入锁定（D3 反向决议） (~1346 tok)
 - `dba-btree-gist-install-confirmation.md` — DBA 执行确认：btree_gist 扩展预装（两库） (~563 tok)
 - `dba-btree-gist-install-request.md` — DBA 执行请求：预装 btree_gist 扩展（两库） (~794 tok)
+- `dba-pgvector-install-request.md` — DBA 执行请求：安装 pgvector 扩展（宿主机 apt 集群 18-main · 两库） (~1202 tok)
 - `dmc-component-cas-signoff.md` — DMC 装置 10 条组分 CAS 号 —— 工艺签字确认表 (~869 tok)
 - `psv-gas-area-independent-verification.md` — PSV 气体泄放面积独立工程复算（C6 关闭报告） (~2360 tok)
 

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-17T03:19:58.534Z",
-    "fileCount": 2130,
+    "lastScanned": "2026-12-17T08:18:39.997Z",
+    "fileCount": 2131,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "f896d37bbbb1df9704699c7db29e0d42b1dd2611e7671f4cffd299551f6a517d",
-    "storeUpdatedAt": "2026-12-17T03:19:58.549Z",
-    "rootHash": "33939e3dfcb7e0d6"
+    "renderedHash": "8f5991172f1b2b65882351645140c03ed190f27703d20736721343069b9231aa",
+    "storeUpdatedAt": "2026-12-17T08:18:40.012Z",
+    "rootHash": "19091e1ffeb4ad14"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -80995,6 +80995,15 @@
       "size": 33842,
       "mtimeMs": 1797477495718.3335,
       "updatedAt": "2026-12-17T03:18:15.773Z",
+      "source": "hook"
+    },
+    "docs/adr/signatures/dba-pgvector-install-request.md": {
+      "description": "DBA 执行请求：安装 pgvector 扩展（宿主机 apt 集群 18-main · 两库）",
+      "tokens": 1202,
+      "hash": "046b1e95805cf89d",
+      "size": 6474,
+      "mtimeMs": 1797495519942.3342,
+      "updatedAt": "2026-12-17T08:18:39.997Z",
       "source": "hook"
     }
   }
