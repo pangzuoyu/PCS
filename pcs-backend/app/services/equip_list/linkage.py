@@ -47,6 +47,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import RecordSignStatus9
 from app.models.equipment import EquipmentList
+from app.schemas.notification import NotificationPayload
 from app.services.advisory_lock import acquire_record_lock
 from app.services.cia_engine import CIAEngine
 from app.services.equip_list.source_modules import (
@@ -71,7 +72,10 @@ SOURCE_STALE_STATES = frozenset(
 DEVICE_LINKABLE_STATES = frozenset({RecordSignStatus9.CHECKED.value})
 
 
-async def sync_equipment_sources(session: AsyncSession) -> dict[str, int]:
+async def sync_equipment_sources(
+    session: AsyncSession,
+    pending: list[NotificationPayload] | None = None,
+) -> dict[str, int]:
     """一轮「来源 ↔ 设备」状态对齐清扫（ADR-0025 的 ≤5 分钟窗口本体）。
 
     一轮里做**两件事**（SPEC P7 §4.3「设备同步触发规则」把两者列成**两行**）：
@@ -80,11 +84,14 @@ async def sync_equipment_sources(session: AsyncSession) -> dict[str, int]:
     2. **自动同步**：来源 CHECKED + 模块 `auto_sync=True` + 设备行**缺失**
        ⇒ 自动创建设备行（受 `equip_list.auto_sync_enabled` 总开关闸）。
 
+    `pending` = **待推送的通知载荷**收集箱（ADR-0055）⇒ ⇒ ⇒ 传入则与调用方
+    共用同一个列表 ⇒ ⇒ ⇒ worker 提交后一次性 `publish`。
+
     Returns:
         ``{"marked": 被标 STALE 的设备数, "sources": 触发联动的来源数,
         "created": 自动创建的设备数}``。
     """
-    engine = CIAEngine(session)
+    engine = CIAEngine(session, pending=pending)
     # ⚠️ **清扫必须串行**（评审 I6）：5 分钟一档 ⇒ 一轮超时会与下一轮重叠
     # ⇒ ⇒ ⇒ 两轮同时给同一台设备算「连续失败数」⇒ ⇒ ⇒ 写出**相同 seq** 的两行
     # ⇒ ⇒ ⇒ 连续失败被重复计 ⇒ ⇒ ⇒ 甚至把「已提交 STALE」的过期内存对象

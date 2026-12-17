@@ -42,8 +42,9 @@ export const notificationsApi = {
 /**
  * `kind` 的**呈现**映射（标签 + 配色）。
  *
- * ⚠️ **这四值是后端的 `NotificationKind` 全集**（`SIGN_COMPLETED` /
- * `STEP_RETURNED` / `PROXY_RECORDED` / `CHANGE_NOTICE_APPROVED`），
+ * ⚠️ **这五值是后端的 `NotificationKind` 全集**（`SIGN_COMPLETED` /
+ * `STEP_RETURNED` / `PROXY_RECORDED` / `CHANGE_NOTICE_APPROVED` /
+ * `EQUIPMENT_NEED_RECALC`），
  * 前端**不得**另造分类词表（SPEC §6.20）。呈现层可自由，**词表不行**。
  */
 export const NOTIFICATION_KIND_LABEL: Record<string, string> = {
@@ -51,6 +52,7 @@ export const NOTIFICATION_KIND_LABEL: Record<string, string> = {
   STEP_RETURNED: '退回',
   PROXY_RECORDED: '代录已录',
   CHANGE_NOTICE_APPROVED: '变更已批准',
+  EQUIPMENT_NEED_RECALC: '设备数据需重算',
 };
 
 export const NOTIFICATION_KIND_COLOR: Record<string, string> = {
@@ -58,6 +60,7 @@ export const NOTIFICATION_KIND_COLOR: Record<string, string> = {
   STEP_RETURNED: 'orange',
   PROXY_RECORDED: 'blue',
   CHANGE_NOTICE_APPROVED: 'cyan',
+  EQUIPMENT_NEED_RECALC: 'red',
 };
 
 /** 「变更」分组的唯一判据（SPEC §6.20 的分组来源表）。 */

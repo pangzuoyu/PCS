@@ -750,9 +750,12 @@ class WorkflowType(str, enum.Enum):
 class NotificationKind(enum.StrEnum):
     """通知种类 —— 本仓**唯一**的 kind 清单。
 
-    四个成员对应用户 2026-10-20 裁决的最小接线集合。
+    前四个成员对应用户 2026-10-20 裁决的最小接线集合。
     新增触发源前先回 ADR-0049 补记：这张表是裁决过的边界，
     「顺手再加一个」会让通知流退化成无人设计的杂烩。
+
+    第 5 个成员 `EQUIPMENT_NEED_RECALC` 由 **ADR-0055** 补记（2026-12-17）——
+    ADR-0025 的「+ 告警」从日志级升格为站内信。
 
     ⚠️ **为什么是 `StrEnum` 而不是本模块其它枚举用的 `(str, enum.Enum)`** ——
     `NotificationPayload.from_detail` 里写的是 `kind=str(kind)`
@@ -768,6 +771,8 @@ class NotificationKind(enum.StrEnum):
     STEP_RETURNED = "STEP_RETURNED"
     PROXY_RECORDED = "PROXY_RECORDED"
     CHANGE_NOTICE_APPROVED = "CHANGE_NOTICE_APPROVED"
+    #: ADR-0055（2026-12-17）：CIA 扫描连续失败 ⇒ 设备数据需重算（站内信告警）
+    EQUIPMENT_NEED_RECALC = "EQUIPMENT_NEED_RECALC"
 
 
 
