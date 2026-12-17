@@ -13,7 +13,7 @@ import uuid
 
 import pytest
 
-import app.api.v1._rbac_audit as rbac_audit_mod
+import app.services.rbac_audit as rbac_audit_mod
 from app.core.security import create_access_token
 
 pytestmark = pytest.mark.asyncio

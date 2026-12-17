@@ -4,7 +4,7 @@
 
 异常处理器要做两件**带 I/O** 的事：
 
-- **RBAC 拒绝 ⇒ 写审计行**（`app/api/v1/_rbac_audit.py` ⇒ 写 `audit_logs`）
+- **RBAC 拒绝 ⇒ 写审计行**（`app/services/rbac_audit.py` ⇒ 写 `audit_logs`）
 - **RBAC 拒绝 ⇒ per-IP 限流**（`app/services/_sliding_window_rate_limit.py`）
 
 ⇒ ⇒ ⇒ 它**不是纯数据** ⇒ ⇒ ⇒ 按分层口径**不属于 `core`**（零依赖叶子层）
@@ -32,7 +32,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api.v1._rbac_audit import record_rbac_denial
+from app.services.rbac_audit import record_rbac_denial
 from app.core.ai_errors import AINotImplementedError
 from app.core.errors import ErrorResponse, PcsError, _truncate_deep
 

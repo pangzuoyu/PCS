@@ -55,7 +55,7 @@ worker 是**入口**（ARQ 定时/异步任务）⇒ ⇒ ⇒ 它引 `services` /
 **已知遗留**（`core/errors.py` 里复用 `PcsError` + 建会话回滚 ⇒ 破循环懒导入）
 ⇒ ⇒ ⇒ 那时只能靠 allowlist 撑着 ⇒ ⇒ ⇒ **例外清单 = 「分层不受管」的形状**。
 
-⇒ ⇒ ⇒ 批 A3-3 把它们**搬走**（RBAC 审计 / 限流 → `app/api/v1/_rbac_audit.py`；
+⇒ ⇒ ⇒ 批 A3-3 把它们**搬走**（RBAC 审计 / 限流 → `app/services/rbac_audit.py`；
 AI 审计入队 → **构造注入**）⇒ ⇒ ⇒ `core` **零向上依赖**
 ⇒ ⇒ ⇒ 现在这条规则**是真禁**，不是「例外清单撑着」。
 

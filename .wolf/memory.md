@@ -7688,3 +7688,8 @@
 | 18:47 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | 1→2 lines | ~28 |
 | 18:51 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 7→8 lines | ~160 |
 | 18:51 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 2→3 lines | ~55 |
+| 19:41 | Created pcs-backend/tests/services/test_actors.py | — | ~1121 |
+| 19:42 | Created pcs-backend/app/services/actors.py | — | ~339 |
+| 19:42 | Edited pcs-backend/app/api/v1/config.py | reduced (-8 lines) | ~131 |
+| 19:42 | Edited pcs-backend/app/api/v1/project_templates.py | modified _transition() | ~117 |
+| 19:42 | Edited pcs-backend/tests/services/test_actors.py | 3→5 lines | ~57 |

@@ -13,7 +13,7 @@
 守卫的 **allowlist** 撑着 ⇒ ⇒ ⇒ 搬到 **`app/api/v1/_exception_handlers.py`**
 ⇒ ⇒ ⇒ `core` **零向上依赖** ⇒ ⇒ ⇒ allowlist **整个删除**。
 
-⇒ ⇒ ⇒ RBAC 审计 / 限流另住 **`app/api/v1/_rbac_audit.py`**。
+⇒ ⇒ ⇒ RBAC 审计 / 限流另住 **`app/services/rbac_audit.py`**。
 
 ⚠️ **全仓只有一个 `PcsError`**（TODO-089）：`app/services/exceptions.py` 里的
    名字是**本类的别名** ⇒ 这里**不需要**（也不能）再 import service 变体
