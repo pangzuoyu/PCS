@@ -30,6 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.enums import (
     ActualDataStatus,
     AuditAction,
+    EquipmentStatus,
     NotificationKind,
     RecordSignStatus9,
     StateTransition,
@@ -48,7 +49,12 @@ from app.services.equip_list.source_modules import (
 from app.services.events import emit_event, has_listener, register_listener
 from app.services.lineage import LineageTracker, _compute_hash
 from app.services.notifications.notify import notify_role
-from app.services.state_machine import InvalidTransition, RoleForbidden, StateMachineService
+from app.services.state_machine import (
+    LINK_TRANSITIONS,
+    InvalidTransition,
+    RoleForbidden,
+    StateMachineService,
+)
 
 # CIA 扫描覆盖的 record 类型（批 2 Task 7 · `TODO-306`）
 #
@@ -134,6 +140,14 @@ def _content_hash(content: dict | None) -> str:
 # 便于未来业务模块复用同一事件而无需知道状态机的存在。
 CIA_MARK_STALE = "cia_mark_stale"
 
+#: 「**状态联动** ⇒ 同状态」事件（批 2 Task 8 · `TODO-301` ①② · 裁决 A3-①）。
+#:
+#: ⚠️ **为什么单独一个事件**而不复用 `cia_mark_stale`：那条的语义是「标 STALE」
+#: ⇒ ⇒ ⇒ 联动现在要落的目标**不止 STALE**（`CHANGE_PENDING` / `CHANGED` /
+#: `OBSOLETE`）⇒ ⇒ ⇒ 事件里带**具体的转移**（`event["transition"]`）
+#: ⇒ ⇒ ⇒ 状态机仍是**唯一权威**（转移在 listener 内执行）。
+CIA_LINK_STATE = "cia_link_state"
+
 
 async def _mark_stale_via_fsm(event: dict) -> None:
     """cia_mark_stale 的唯一处理者 —— 状态机转移在此执行 (单一权威不变)."""
@@ -150,7 +164,28 @@ async def _mark_stale_via_fsm(event: dict) -> None:
     )
 
 
+async def _link_state_via_fsm(event: dict) -> None:
+    """cia_link_state 的唯一处理者 —— 状态机转移在此执行 (单一权威不变).
+
+    ⚠️ 转移**由调用方指定**（`event["transition"]`）⇒ ⇒ ⇒ 因为「联动 ⇒ 同状态」
+    的目标态有多个 ⇒ ⇒ ⇒ 而转移合法性（`ALLOWED_TRANSITIONS`）+ 角色白名单
+    + 审计行**全部**由状态机判 ⇒ ⇒ ⇒ 联动**绕不过**状态机。
+    """
+    session = event.pop("_session", None)
+    if session is None:
+        raise RuntimeError("cia_link_state 事件缺少 _session")
+    fsm = StateMachineService(session)
+    await fsm.transition(
+        record=event["record"],
+        transition=event["transition"],
+        actor_user_id=SYSADMIN_ACTOR,
+        actor_role="SYSTEM_ADMIN",
+        reason=event["reason"],
+    )
+
+
 register_listener(CIA_MARK_STALE, _mark_stale_via_fsm)
+register_listener(CIA_LINK_STATE, _link_state_via_fsm)
 
 
 class CIAEngine:
@@ -194,6 +229,27 @@ class CIAEngine:
             CIA_MARK_STALE,
             event_id=uuid.uuid4(),
             record=record,
+            reason=reason,
+            _session=self.session,
+        )
+
+    async def _apply_link_transition(
+        self,
+        record,
+        transition: StateTransition,
+        reason: str,
+    ) -> bool:
+        """经事件触发「联动 ⇒ 同状态」转移（批 2 Task 8）；返回 True=已处理.
+
+        ⚠️ 与 `_mark_stale` 同构 ⇒ ⇒ ⇒ 转移**仍然只由状态机执行**
+        （listener 内）⇒ ⇒ ⇒ 合法性 / 角色 / 审计**全部**由状态机判。
+        """
+        return await emit_event(
+            self.session,
+            CIA_LINK_STATE,
+            event_id=uuid.uuid4(),
+            record=record,
+            transition=transition,
             reason=reason,
             _session=self.session,
         )
@@ -380,14 +436,19 @@ class CIAEngine:
         spec,
         record_type: str,
         record_id: uuid.UUID,
+        target_state: str | None = None,
     ) -> int:
         """对**调用方已筛好的**设备行执行联动（清扫用；`TODO-238` Task 3）。
 
         与 `propagate_to_equipment` 的区别：**不自己查设备行** ⇒ ⇒ ⇒ 清扫可以
         一次取回全部设备行 ⇒ ⇒ ⇒ 查询数不随陈旧来源数增长。
 
+        `target_state` = **联动目标态**（批 2 Task 8 · `TODO-301` ①② · 裁决 A3-①
+        「来源状态 ⇒ 设备进入**相同状态**」）⇒ ⇒ ⇒ 缺省 `None` = **旧口径**
+        （把设备标 `STALE`，ADR-0025 的原始语义）⇒ ⇒ ⇒ 既有调用点零变化。
+
         Returns:
-            实际被状态机标成 STALE 的设备数。
+            实际被状态机改到目标态的设备数。
         """
         marked = 0
         audit = AuditService(self.session)
@@ -398,6 +459,7 @@ class CIAEngine:
                     spec=spec,
                     record_type=record_type,
                     record_id=record_id,
+                    target_state=target_state,
                 )
             except Exception:
                 # ⚠️ **异常 = 扫描失败**（ADR-0025「CIA 扫描失败 3 次 ⇒ NEED_RECALC」）
@@ -435,25 +497,74 @@ class CIAEngine:
         spec,
         record_type: str,
         record_id: uuid.UUID,
+        target_state: str | None = None,
     ) -> str:
         """对单台设备执行联动；返回 ``MARKED`` / ``NOOP`` / ``FAILED``。
 
-        - **NOOP**：设备已在 {STALE / CHANGE_PENDING / CHANGED / OBSOLETE}
-          ⇒ 它**已不在当前态** ⇒ 无需处置 ⇒ **不算失败**。
-        - **MARKED**：状态机把 CHECKED 设备标成了 STALE。
+        ## 两种口径（`target_state` 决定）
+
+        | | `target_state=None`（旧 · ADR-0025） | `target_state=<态>`（新 · 同状态联动）|
+        |---|---|---|
+        | 目标 | 一律标 `STALE` | 落到**指定**的那一态 |
+        | NOOP | 设备已在 {STALE/CHANGE_PENDING/CHANGED/REVERSAL_PENDING/OBSOLETE} | 设备**已经是**目标态 · 或**没有直连转移** |
+        | FAILED | 状态机拒绝（如设备还在 DRAFT） | 状态机拒绝 |
+
+        - **NOOP**：无需处置 ⇒ **不算失败**（失败计数**不复位**）。
+        - **MARKED**：状态机把设备改到了目标态。
         - **FAILED**：状态机拒绝（如设备还在 DRAFT）⇒ 扫描失败 ⇒ 计数 +1。
+
+        ⚠️ **「没有直连转移」算 NOOP 而不是 FAILED**（批 2 Task 8）⇒ ⇒ ⇒
+        理由：`FAILED` 会累加「连续扫描失败」⇒ ⇒ ⇒ 三次就把设备误标成
+        `NEED_RECALC`（**假警报** · TODO-307 M2 的同族教训）⇒ ⇒ ⇒ 而「动不了」
+        是**结构事实**（没有那条边）⇒ ⇒ ⇒ 不是「扫描失败」。
         """
-        if to_value(eq.sign_status) in _DEVICE_NOT_CURRENT_STATES:
-            return _OUTCOME_NOOP
+        current = to_value(eq.sign_status)
+        if target_state is None:
+            # ⚠️ **旧口径**（ADR-0025）：设备不在当前态 ⇒ 空操作
+            if current in _DEVICE_NOT_CURRENT_STATES:
+                return _OUTCOME_NOOP
+            transition = StateTransition.MARK_STALE
+            event_type = CIA_MARK_STALE
+            reason = f"ADR-0025: source {spec.module} {record_id} STALE"
+        else:
+            # ⚠️ **同状态联动**（TODO-301 ①② · 裁决 A3-①）
+            if current == target_state:
+                return _OUTCOME_NOOP
+            try:
+                pair = (RecordSignStatus9(current), RecordSignStatus9(target_state))
+            except ValueError:
+                # 设备行的 `sign_status` 存了**词表外**的值 ⇒ ⇒ ⇒ 无从判断
+                # ⇒ ⇒ ⇒ 当「没有直连转移」处理（不动 + 警告）
+                pair = None
+            transition = LINK_TRANSITIONS.get(pair) if pair else None
+            if transition is None:
+                logger.warning(
+                    "设备联动：无直连转移 %s → %s（设备 %s 保持不动）",
+                    current,
+                    target_state,
+                    getattr(eq, "equipment_id", None),
+                )
+                return _OUTCOME_NOOP
+            event_type = CIA_LINK_STATE
+            reason = (
+                f"ADR-0025 状态联动: source {spec.module} {record_id} "
+                f"→ {target_state}"
+            )
         try:
             async with self.session.begin_nested():
-                await self._mark_stale(
-                    eq, f"ADR-0025: source {spec.module} {record_id} STALE"
-                )
+                if event_type == CIA_MARK_STALE:
+                    await self._mark_stale(eq, reason)
+                else:
+                    await self._apply_link_transition(eq, transition, reason)
+                    # ⚠️ **来源作废 ⇒ 设备也要表达「拆除」**（裁决 A3-①）
+                    # ⇒ ⇒ ⇒ `equipment_status='D'`（Delete/拆除）
+                    # ⇒ ⇒ ⇒ 与 `sign_status` **同时**变（两者表达不同维度）
+                    if target_state == RecordSignStatus9.OBSOLETE.value:
+                        eq.equipment_status = EquipmentStatus.D.value
         except (InvalidTransition, RoleForbidden):
             # 状态机拒绝（不在合法转移集合）⇒ 扫描失败
             return _OUTCOME_FAILED
-        if not has_listener(CIA_MARK_STALE):
+        if not has_listener(event_type):
             # 无 listener = FSM 转移没发生（审查 #28）。此时不能计入
             # 「已标记 N 台」—— 那是操作者判断隔离了多少陈旧数据的唯一
             # 依据，错了没有任何其他提示。注意这不能一刀切：replaces_design
