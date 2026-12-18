@@ -13,17 +13,23 @@
 ⇒ ⇒ ⇒ 而 2026-12-18 人裁后 `version_purpose` 从「只描述」变成「**判定**」
 ⇒ ⇒ ⇒ **旧值必须归一** ⇒ ⇒ ⇒ 否则那道闸会把旧行**全部拦死**。
 
-## 归一映射（**只含已核字的两条**）
+## 归一映射（**只含已核字的三条**）
 
 | # | 旧值 | → 新值 | 核字 |
 |---|---|---|---|
+| **M1** | `DESIGN` | `ISSUED_FOR_DESIGN` | ✅ `owner` / 2026-12-18（`ISSUED_FOR_DESIGN` 是正式段 ⇒ rev 走数字 +1）|
 | **M2** | `PUBLISHED` | `ISSUED_FOR_USE` | ✅ `owner` / 2026-12-18（取值 A · 正式段 6 值实现等价）|
 | **M3** | `DRAFT` | `INFORMATION_ONLY` | ✅ `owner` / 2026-12-18（「draft 本身就不需要签署」）|
 
-⚠️ **M1（`DESIGN → ISSUED_FOR_DESIGN`）** / **M4 / M5（确认不改）** **未核**
-⇒ ⇒ ⇒ **本迁移不映射 `DESIGN`** ⇒ ⇒ ⇒ 但**不许静默放过** ⇒ ⇒ ⇒
-`upgrade()` 末尾**查一遍**：三列里若还有**不在 13 值词表内**的取值 ⇒ ⇒ ⇒
-**直接 raise**（把待核行顶到脸上）⇒ ⇒ ⇒ 「宁可失败也不猜」。
+⚠️ **M4（`ISSUED_FOR_CHANGE` 不改）/ M5（其余 9 个 13 值不改）** **已核字**
+（`owner` / 2026-12-18）⇒ ⇒ ⇒ 它们**本来就落在 13 值词表内** ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ **不进映射表**（映射表只装「旧值 → 新值」）⇒ ⇒ ⇒
+⇒ ⇒ ⇒ 「确认不改」= **零条映射**（不是「漏了」）。
+
+⚠️ 但**不许静默放过** ⇒ ⇒ ⇒ `upgrade()` 末尾**查一遍**：三列里若还有
+**不在 13 值词表内**的取值 ⇒ ⇒ ⇒ **直接 raise**（把待核行顶到脸上）
+⇒ ⇒ ⇒ 「宁可失败也不猜」⇒ ⇒ ⇒ **M1 已核之后，这条检查命中的就是
+「真正未知的旧值」**（如 `REVIEW` / `APPROVED` / `LEGACY_*`）。
 
 ## 为什么**只**改数据（**零漂移面**）
 
@@ -73,8 +79,11 @@ VERSION_PURPOSE_VALUES: tuple[str, ...] = (
     "VOID",
 )
 
-#: **已核字**的映射（旧 → 新）⇒ ⇒ ⇒ **只含 M2 / M3**（M1 未核 ⇒ 不映射）。
+#: **已核字**的映射（旧 → 新）⇒ ⇒ ⇒ **M1 / M2 / M3 三条**
+#: （⚠️ **M4 / M5 = 「确认不改」** ⇒ ⇒ ⇒ 旧值本就在 13 值词表内 ⇒ ⇒ ⇒
+#:   ⇒ **零条映射** —— 不许把「不改」写成 `("X", "X")` 的恒等映射）。
 NORMALIZE_MAP: tuple[tuple[str, str], ...] = (
+    ("DESIGN", "ISSUED_FOR_DESIGN"),  # M1 ✅ owner / 2026-12-18
     ("PUBLISHED", "ISSUED_FOR_USE"),  # M2 ✅ owner / 2026-12-18
     ("DRAFT", "INFORMATION_ONLY"),  # M3 ✅ owner / 2026-12-18
 )
@@ -100,7 +109,7 @@ def upgrade() -> None:
             )
 
     # ⚠️ **不许静默**：还有不在 13 值词表里的取值 ⇒ 说明存在**未核的旧值**
-    #    （当前唯一已知 = `DESIGN` · M1）⇒ ⇒ ⇒ **响亮失败**（不猜映射）。
+    #    （M1 / M2 / M3 已核 ⇒ 命中即**真正未知**的旧值）⇒ ⇒ ⇒ **响亮失败**（不猜映射）。
     leftovers: list[str] = []
     for table, column in _TARGET_COLUMNS:
         rows = conn.execute(
@@ -115,7 +124,7 @@ def upgrade() -> None:
             "version_purpose 归一后仍有不在 13 值词表内的取值："
             + ", ".join(sorted(leftovers))
             + " —— 这些是**未核**的旧值（见 docs/PCS-NOTE-SPEC-"
-            "signature-matrix-purpose-vocab-2026-12-17.md §4 M1）⇒ "
+            "signature-matrix-purpose-vocab-2026-12-17.md §4 的待核表）⇒ "
             "**先人核 + 补映射**，不许猜。"
         )
 

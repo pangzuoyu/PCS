@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T13:57:42.612Z",
-    "fileCount": 2181,
+    "lastScanned": "2026-12-18T16:32:17.456Z",
+    "fileCount": 2182,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "88c7d828926dd3cb20d613a8e190000d47d57da8b6afd4dd9f50d43ab8ff9afb",
-    "storeUpdatedAt": "2026-12-18T13:57:42.627Z",
-    "rootHash": "4c22424b40b7e9a7"
+    "renderedHash": "076e7ce0b36d0f4ade02f46dd0d57573f5e5670aaec147a52d98130dc8586532",
+    "storeUpdatedAt": "2026-12-18T16:32:17.478Z",
+    "rootHash": "fd39cab30c44ed8c"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -79179,11 +79179,11 @@
     },
     "pcs-backend/scripts/default_lane_skip_baseline.txt": {
       "description": "",
-      "tokens": 651,
-      "hash": "2f988c26b615ce48",
-      "size": 4398,
-      "mtimeMs": 1797597597422.3433,
-      "updatedAt": "2026-12-18T12:39:57.477Z",
+      "tokens": 794,
+      "hash": "55c6ed67a1b37c9b",
+      "size": 5321,
+      "mtimeMs": 1797611537396.4424,
+      "updatedAt": "2026-12-18T16:32:17.456Z",
       "source": "hook"
     },
     "pcs-backend/tests/scripts/test_pytest_default_gate.py": {
@@ -81757,20 +81757,20 @@
     },
     "docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md": {
       "description": "「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17）",
-      "tokens": 21355,
-      "hash": "c77e5f499b9f7980",
-      "size": 127629,
-      "mtimeMs": 1797602262551.6306,
-      "updatedAt": "2026-12-18T13:57:42.612Z",
+      "tokens": 22135,
+      "hash": "62477346a26795c9",
+      "size": 132762,
+      "mtimeMs": 1797603611743.9785,
+      "updatedAt": "2026-12-18T14:20:11.802Z",
       "source": "hook"
     },
     "docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md": {
       "description": "SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表",
-      "tokens": 4994,
-      "hash": "fc4d991231f0b779",
-      "size": 31069,
-      "mtimeMs": 1797570234866.4658,
-      "updatedAt": "2026-12-18T05:03:54.917Z",
+      "tokens": 5493,
+      "hash": "68390d655e84b92c",
+      "size": 34353,
+      "mtimeMs": 1797603568562.02,
+      "updatedAt": "2026-12-18T14:19:28.619Z",
       "source": "hook"
     },
     "pcs-backend/alembic/versions/p10_030_project_issuance_matrix_bindings.py": {
@@ -82040,113 +82040,113 @@
     },
     "pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py": {
       "description": "P10 · 批 2 Task 2：`version_purpose` **归一到 13 值版本目的词表**（**数据迁移**）。",
-      "tokens": 1137,
-      "hash": "60437d8450ad1113",
-      "size": 5433,
-      "mtimeMs": 1797569708063.053,
-      "updatedAt": "2026-12-18T04:55:08.120Z",
+      "tokens": 1265,
+      "hash": "9310424e228edd0a",
+      "size": 6179,
+      "mtimeMs": 1797603221817.2966,
+      "updatedAt": "2026-12-18T14:13:41.872Z",
       "source": "hook",
       "symbols": [
         {
           "name": "upgrade",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 122,
-          "tokens": 326
+          "startLine": 99,
+          "endLine": 131,
+          "tokens": 330
         },
         {
           "name": "downgrade",
           "kind": "fn",
-          "startLine": 123,
-          "endLine": 130,
+          "startLine": 132,
+          "endLine": 139,
           "tokens": 63
         }
       ]
     },
     "pcs-backend/tests/services/test_matrix_version_purpose_vocab.py": {
       "description": "`version_purpose` **词表守卫**（批 2 · Task 2 · 人裁 2026-12-18 §①③）。",
-      "tokens": 2410,
-      "hash": "d47b4ef7b0f65c30",
-      "size": 10624,
-      "mtimeMs": 1797570029843.837,
-      "updatedAt": "2026-12-18T05:00:29.899Z",
+      "tokens": 2812,
+      "hash": "57b13c742cf8516f",
+      "size": 12815,
+      "mtimeMs": 1797603243309.283,
+      "updatedAt": "2026-12-18T14:14:03.367Z",
       "source": "hook",
       "symbols": [
         {
           "name": "test_builtin_record_matrix_purpose_is_vocab_value",
           "kind": "fn",
-          "startLine": 53,
-          "endLine": 76,
+          "startLine": 58,
+          "endLine": 81,
           "tokens": 245
         },
         {
           "name": "test_template_derived_matrix_purpose_is_vocab_value",
           "kind": "fn",
-          "startLine": 77,
-          "endLine": 116,
+          "startLine": 82,
+          "endLine": 121,
           "tokens": 372
         },
         {
           "name": "_load_migration_module",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 126,
+          "startLine": 122,
+          "endLine": 131,
           "tokens": 104
         },
         {
           "name": "_FakeOp",
           "kind": "class",
-          "startLine": 127,
-          "endLine": 136,
+          "startLine": 132,
+          "endLine": 141,
           "tokens": 64
         },
         {
           "name": "_legacy_db",
           "kind": "fn",
-          "startLine": 137,
-          "endLine": 156,
+          "startLine": 142,
+          "endLine": 161,
           "tokens": 189
         },
         {
           "name": "_snapshot",
           "kind": "fn",
-          "startLine": 157,
-          "endLine": 168,
+          "startLine": 162,
+          "endLine": 173,
           "tokens": 110
         },
         {
           "name": "_run_upgrade",
           "kind": "fn",
-          "startLine": 169,
-          "endLine": 174,
+          "startLine": 174,
+          "endLine": 179,
           "tokens": 33
         },
         {
           "name": "test_migration_normalizes_legacy_purposes",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 209,
-          "tokens": 295
+          "startLine": 180,
+          "endLine": 218,
+          "tokens": 377
         },
         {
           "name": "test_migration_fails_loudly_on_unverified_legacy_purpose",
           "kind": "fn",
-          "startLine": 210,
-          "endLine": 223,
-          "tokens": 123
+          "startLine": 219,
+          "endLine": 237,
+          "tokens": 196
         },
         {
-          "name": "test_migration_does_not_map_unverified_design_value",
+          "name": "test_migration_maps_signed_off_legacy_values",
           "kind": "fn",
-          "startLine": 224,
-          "endLine": 245,
-          "tokens": 260
+          "startLine": 238,
+          "endLine": 270,
+          "tokens": 421
         },
         {
           "name": "test_migration_downgrade_is_a_documented_noop",
           "kind": "fn",
-          "startLine": 246,
-          "endLine": 256,
+          "startLine": 271,
+          "endLine": 281,
           "tokens": 126
         }
       ]
@@ -83444,6 +83444,94 @@
       "mtimeMs": 1797602261620.6277,
       "updatedAt": "2026-12-18T13:57:41.675Z",
       "source": "hook"
+    },
+    "pcs-backend/tests/scripts/test_p10_029_normalize_pg.py": {
+      "description": "PG 车道的**真库**证据：`p10_029` 在**真 PG** 上归一存量旧值。",
+      "tokens": 2692,
+      "hash": "5476225060d50caa",
+      "size": 11566,
+      "mtimeMs": 1797603336968.2178,
+      "updatedAt": "2026-12-18T14:15:37.023Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_lane_url",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 82,
+          "tokens": 51
+        },
+        {
+          "name": "_sync_url",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 89,
+          "tokens": 58
+        },
+        {
+          "name": "_load_migration_module",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 99,
+          "tokens": 102
+        },
+        {
+          "name": "_FakeOp",
+          "kind": "class",
+          "startLine": 100,
+          "endLine": 109,
+          "tokens": 64
+        },
+        {
+          "name": "_upgrade_to_head",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 124,
+          "tokens": 120
+        },
+        {
+          "name": "_insert_legacy_matrix",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 153,
+          "tokens": 260
+        },
+        {
+          "name": "_snapshot",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 164,
+          "tokens": 114
+        },
+        {
+          "name": "_changed_rows",
+          "kind": "fn",
+          "startLine": 165,
+          "endLine": 178,
+          "tokens": 152
+        },
+        {
+          "name": "_legacy_values",
+          "kind": "fn",
+          "startLine": 179,
+          "endLine": 195,
+          "tokens": 148
+        },
+        {
+          "name": "test_migration_normalizes_legacy_design_row_on_real_postgres",
+          "kind": "fn",
+          "startLine": 196,
+          "endLine": 260,
+          "tokens": 638
+        },
+        {
+          "name": "test_migration_still_fails_loudly_on_unknown_legacy_value_on_real_postgres",
+          "kind": "fn",
+          "startLine": 261,
+          "endLine": 298,
+          "tokens": 394
+        }
+      ]
     }
   }
 }
