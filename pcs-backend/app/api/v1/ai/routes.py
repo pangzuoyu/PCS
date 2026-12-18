@@ -19,11 +19,14 @@ SPEC §3.2.1(1)：P10 阶段只**预留**接口，不实现具体模型逻辑。
 """
 from __future__ import annotations
 
-from typing import Annotated
+import json
+import uuid
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._guard import check_project_access_or_404, require_project_role
 from app.api.v1.config import _Actor, current_actor
 from app.core.ai_errors import AINotImplementedError
 from app.core.errors import ErrorResponse, PcsError
@@ -67,7 +70,21 @@ _AI_501 = {
         "model": ErrorResponse,
         "description": "AI 已启用但出口不合法（endpoint 缺失 / 不在内网 CIDR）",
     },
+    # ⚠️ **403 也要在契约里**（批 2 Task 11 · `TODO-150`）—— 项目角色闸会真的
+    # 抛它（缺项目上下文 / 项目内角色不在 DESIGNER·PROJECT_LEAD 里）
+    # ⇒ ⇒ ⇒ 这是**会发生**的响应 ⇒ ⇒ ⇒ 契约必须如实描述。
+    403: {
+        "model": ErrorResponse,
+        "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+    },
 }
+
+#: AI 可用的**项目内**角色（批 2 Task 11 · `TODO-150` · 裁决 P4）。
+#:
+#: ⚠️ `role_in_project` 的词表是**平行职责不是等级**（DESIGNER / PROJECT_LEAD /
+#:    CHECKER / REVIEWER / APPROVER / VIEWER）⇒ ⇒ ⇒ 这里列**允许的角色**
+#: ⇒ ⇒ ⇒ **不**声称「≥ DESIGNER」。
+_AI_PROJECT_ROLES: tuple[str, ...] = ("DESIGNER", "PROJECT_LEAD")
 
 
 async def _ai_egress_guard(
@@ -121,6 +138,111 @@ async def _ai_egress_guard(
         ) from exc
 
 
+# ---------------------------------------------------------------------------
+# 项目角色闸（批 2 Task 11 · `TODO-150`）
+# ---------------------------------------------------------------------------
+
+
+def _ai_body(raw: bytes) -> dict[str, Any] | None:
+    """原始 body → dict。**不可解析** ⇒ `None`（⇒ 交给框架报 422）。"""
+    if not raw:
+        return None
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        return None
+    return body if isinstance(body, dict) else None
+
+
+def _ai_project_id(context: dict[str, Any]) -> uuid.UUID:
+    """`context` 里的项目 id → UUID。**解析失败 ⇒ 422**（不是 403）。"""
+    raw = context.get("projectId") or context.get("project_id")
+    try:
+        return uuid.UUID(str(raw))
+    except (TypeError, ValueError) as exc:
+        # ⚠️ 403 的语义是「你没这个项目的角色」；解析失败 = **请求体坏了**
+        # ⇒ ⇒ ⇒ 走 422（与框架的 `VALIDATION_ERROR` 同一口径）。
+        raise PcsError(
+            "request validation failed",
+            code="VALIDATION_ERROR",
+            status=422,
+        ) from exc
+
+
+async def _ai_project_role_guard(
+    request: Request,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> None:
+    """AI 的**项目角色**闸（批 2 Task 11 · `TODO-150`）。
+
+    ## 依赖顺序（**可观测语义**）
+
+    `current_actor`(401) → `_ai_egress_guard`(503) → **本闸**(403) → 501
+    ⇒ ⇒ ⇒ 既有码永远先赢 ⇒ ⇒ ⇒ 契约零变化（既有 401 / 503 用例不用改）。
+
+    ## 三步（缺一不可）
+
+    ① `context.project_id` 缺 ⇒ **403**（无项目 ⇒ 无项目角色 ⇒ 不可调）
+    ② `check_project_access_or_404` ⇒ 无权 ⇒ **404**（与「不存在」逐字同形）
+    ③ `require_project_role(allowed_roles=("DESIGNER", "PROJECT_LEAD"))` ⇒ 不在 ⇒ **403**
+
+    ⚠️ **② 与 ③ 都必须有** —— `require_project_role` 在「**没有授权行**」时
+    是**放行**的 ⇒ ⇒ ⇒ 只上 ③ ⇒ ⇒ ⇒ 跨项目用户直接穿过。
+
+    ⚠️ **`project_id` 解析失败 ⇒ 422**（不是 403）：403 的语义是「你没这个
+    项目的角色」；解析失败 = **请求体坏了** ⇒ ⇒ ⇒ 让 422 说话。
+
+    ## ⚠️ **为什么自己读原始 body**（而不是拿端点校验过的模型）
+
+    五个端点的请求体**各不相同** ⇒ ⇒ ⇒ 依赖里没法声明「跟端点同一个模型」
+    ⇒ ⇒ ⇒ 而 FastAPI 的**多体参数**会把端点的 OpenAPI body 变成**合成
+    模型** ⇒ ⇒ ⇒ 契约漂移 ⇒ ⇒ ⇒ 故此处读**原始 body**（自己认两个别名）。
+
+    ⚠️ **代价**：本闸**先于**请求体的框架校验 ⇒ ⇒ ⇒ 「body 坏 **且** 没有
+    项目上下文」的请求按 **403** 判（而不是框架的 422）⇒ ⇒ ⇒ 已在批 2 计划
+    文档登记为偏离。
+    """
+    body = _ai_body(await request.body())
+    if body is None:
+        # ⚠️ body 不可解析 ⇒ **不抢** ⇒ 交给框架的请求体校验报 422。
+        return
+    context = body.get("context")
+    if not isinstance(context, dict):
+        raise PcsError(
+            "AI 调用必须带项目上下文（context.projectId）",
+            code="PROJECT_ROLE_FORBIDDEN",
+            status=403,
+        )
+    project_id = _ai_project_id(context)
+    await check_project_access_or_404(
+        db,
+        user_id=user.user_id,
+        project_id=project_id,
+        actor_roles=user.roles,
+    )
+    try:
+        await require_project_role(
+            db,
+            user_id=user.user_id,
+            project_id=project_id,
+            allowed_roles=_AI_PROJECT_ROLES,
+            actor_roles=user.roles,
+        )
+    except PcsError as exc:
+        if getattr(exc, "code", None) != "PROJECT_ROLE_FORBIDDEN":
+            raise
+        # ⚠️ **文案里逐字写出角色名** —— 错误码词表（`/meta/error-codes`）是
+        # ⇒ ⇒ ⇒ **AST 派生**的 ⇒ ⇒ ⇒ raise 处必须给**字面量** ⇒ ⇒ ⇒ 引用
+        # ⇒ ⇒ ⇒ 常量 ⇒ 词表里就是空文案 ⇒ ⇒ ⇒ 前端查不到「AI 允许谁调」
+        # ⇒ ⇒ ⇒ ⇒ 故此处逐字写（与 `_AI_PROJECT_ROLES` 同处一个模块）。
+        raise PcsError(
+            "AI 调用需要项目内角色 DESIGNER 或 PROJECT_LEAD（项目内角色不足）",
+            code="PROJECT_ROLE_FORBIDDEN",
+            status=403,
+        ) from exc
+
+
 @router.post(
     "/intent",
     status_code=501,
@@ -132,6 +254,7 @@ async def ai_intent(
     request: AiIntentRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     _guard: Annotated[None, Depends(_ai_egress_guard)],
+    _role_guard: Annotated[None, Depends(_ai_project_role_guard)],
 ) -> None:
     """意图识别与指令分发（预留）⇒ **501**."""
     raise AINotImplementedError()
@@ -148,6 +271,7 @@ async def ai_knowledge_search(
     request: AiKnowledgeSearchRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     _guard: Annotated[None, Depends(_ai_egress_guard)],
+    _role_guard: Annotated[None, Depends(_ai_project_role_guard)],
 ) -> None:
     """知识库检索（RAG 语义检索，预留）⇒ **501**."""
     raise AINotImplementedError()
@@ -164,6 +288,7 @@ async def ai_equipment_recommend(
     request: AiEquipmentRecommendRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     _guard: Annotated[None, Depends(_ai_egress_guard)],
+    _role_guard: Annotated[None, Depends(_ai_project_role_guard)],
 ) -> None:
     """相似设备推荐（预留）⇒ **501**."""
     raise AINotImplementedError()
@@ -180,6 +305,7 @@ async def ai_explain(
     request: AiExplainRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     _guard: Annotated[None, Depends(_ai_egress_guard)],
+    _role_guard: Annotated[None, Depends(_ai_project_role_guard)],
 ) -> None:
     """自然语言解释（预留）⇒ **501**."""
     raise AINotImplementedError()
@@ -196,6 +322,7 @@ async def ai_document_extract(
     request: AiDocumentExtractRequest,
     user: Annotated[_Actor, Depends(current_actor)],
     _guard: Annotated[None, Depends(_ai_egress_guard)],
+    _role_guard: Annotated[None, Depends(_ai_project_role_guard)],
 ) -> None:
     """文档解析（PDF/图片字段提取，预留）⇒ **501**."""
     raise AINotImplementedError()

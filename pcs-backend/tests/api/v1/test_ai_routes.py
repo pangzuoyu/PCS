@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import pytest
+import pytest_asyncio
 from fastapi import FastAPI
 
 from app.core.security import create_access_token
@@ -43,11 +44,31 @@ def designer_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-async def test_ai_intent_returns_501(strict_client, designer_headers) -> None:
+@pytest_asyncio.fixture
+async def ai_project_id(make_granted_project) -> str:
+    """给 `designer_headers` 那个 actor 造一个项目（项目内角色 = `DESIGNER`）。
+
+    ⚠️ **批 2 Task 11**（`TODO-150`）加了**项目角色闸** ⇒ ⇒ ⇒ 「已认证 +
+    **无项目上下文**」从 **501** 变成 **403** ⇒ ⇒ ⇒ 既有「仍应 501」的用例
+    必须带项目上下文 ⇒ ⇒ ⇒ **断言语义不变**（仍断言 501 / 503）。
+
+    ⚠️ `strict_client` **不自动补授权** ⇒ ⇒ ⇒ 必须显式造授权行
+    （`make_granted_project` 造项目行 + 授权行 ⇒ 否则守卫一律 404）。
+    """
+    proj = await make_granted_project("test-designer")
+    return str(proj.project_id)
+
+
+async def test_ai_intent_returns_501(
+    strict_client, designer_headers, ai_project_id
+) -> None:
     """501 + 信封 {code:'AI_NOT_IMPLEMENTED', message:..., request_id:...}."""
     resp = await strict_client.post(
         "/api/v1/ai/intent",
-        json={"text": "帮我把泵P-101的流量设为50 m3/h"},
+        json={
+            "text": "帮我把泵P-101的流量设为50 m3/h",
+            "context": {"projectId": ai_project_id},
+        },
         headers=designer_headers,
     )
 
@@ -67,9 +88,15 @@ async def test_ai_intent_returns_501(strict_client, designer_headers) -> None:
         ("/api/v1/ai/document/extract", {"document_ref": "STD-API520-2014"}),
     ],
 )
-async def test_ai_routes_return_501(strict_client, designer_headers, path, payload) -> None:
+async def test_ai_routes_return_501(
+    strict_client, designer_headers, ai_project_id, path, payload
+) -> None:
     """SPEC §3.1.2 的**全部** AI 端点都是 501（不只是 intent/search）。"""
-    resp = await strict_client.post(path, json=payload, headers=designer_headers)
+    resp = await strict_client.post(
+        path,
+        json={**payload, "context": {"projectId": ai_project_id}},
+        headers=designer_headers,
+    )
 
     assert resp.status_code == 501, resp.text
     assert resp.json()["code"] == "AI_NOT_IMPLEMENTED"
@@ -97,13 +124,15 @@ async def test_ai_routes_have_x_status_reserved_in_openapi() -> None:
         assert "deprecated" not in operation, operation
 
 
-async def test_ai_knowledge_search_accepts_topK_alias(strict_client, designer_headers) -> None:
+async def test_ai_knowledge_search_accepts_topK_alias(
+    strict_client, designer_headers, ai_project_id
+) -> None:
     """⚠️ **契约里的字段名是 `topK`**（SPEC §4.1.2）⇒ 传 topK 能被收到
     —— 否则前端传的值静默失效（且不报错）。
     """
     resp = await strict_client.post(
         "/api/v1/ai/knowledge/search",
-        json={"query": "q", "topK": 7},
+        json={"query": "q", "topK": 7, "context": {"projectId": ai_project_id}},
         headers=designer_headers,
     )
 
@@ -239,12 +268,14 @@ async def test_ai_egress_guard_rejects_a_public_endpoint(
         "/api/v1/ai/intent", json={"text": "x"}, headers=designer_headers
     )
 
+    # ⚠️ **这里故意不带项目上下文** —— 出口闸(503)必须**先于**项目角色闸(403)
+    # ⇒ ⇒ ⇒ 若闸序倒过来 ⇒ 这里会变 403 ⇒ ⇒ ⇒ 本断言就是**闸序**的钉子。
     assert resp.status_code == 503, resp.text
     assert resp.json()["code"] == "AI_ENDPOINT_NOT_INTERNAL"
 
 
 async def test_ai_egress_guard_passes_an_internal_endpoint(
-    strict_client, designer_headers, db_session, monkeypatch
+    strict_client, designer_headers, ai_project_id, db_session, monkeypatch
 ) -> None:
     """⚠️ **评审 #19 的另一半** —— 守卫**只拦公网**，不误伤内网。
 
@@ -255,6 +286,9 @@ async def test_ai_egress_guard_passes_an_internal_endpoint(
 
     ⇒ AI 开着 + endpoint 在内网 ⇒ 请求**照常走到路由** ⇒ 仍然是 **501**
     （本批不实现 AI ⇒ 501 才是「正确结果」）。
+
+    ⚠️ **批 2 Task 11 补的**：本用例原先**不带项目上下文** ⇒ ⇒ ⇒ 角色闸
+    （403）会先于 501 拦下 ⇒ ⇒ ⇒ 补上上下文（**断言语义不变**）。
     """
     from app.core.config import get_settings
     from app.models.system import SystemSetting
@@ -271,7 +305,9 @@ async def test_ai_egress_guard_passes_an_internal_endpoint(
     await db_session.commit()
 
     resp = await strict_client.post(
-        "/api/v1/ai/intent", json={"text": "x"}, headers=designer_headers
+        "/api/v1/ai/intent",
+        json={"text": "x", "context": {"projectId": ai_project_id}},
+        headers=designer_headers,
     )
 
     assert resp.status_code == 501, resp.text

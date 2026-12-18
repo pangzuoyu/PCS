@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T05:08:16.670Z
-> Files: 2161 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T12:01:07.085Z
+> Files: 2180 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4865 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~48690 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~51423 tok)
 
 ## .claude/rules/
 
@@ -495,7 +495,7 @@
 
 - `ARCHITECTURE.md` — PCS 架构文档 (~2644 tok)
 - `ce-code-review-p5-p6-summary.md` — ce-code-review P5+P6 全范围 Summary (~1831 tok)
-- `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~4755 tok)
+- `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~4963 tok)
 - `go-no-go-template.md` — Go/No-Go 会议纪要模板（P10-F · F5-T5） (~798 tok)
 - `P45-BATCH3-TYPE-MIGRATION.md` — P45 BATCH3 前端类型手动迁移登记 (~248 tok)
 - `P6-9-PICKUP-4.md` — P6-9-PICKUP-4 — ce-code-review P5+P6 残留 debt 闭环 (~2054 tok)
@@ -932,7 +932,7 @@
 - `2026-12-16-ruling-implementation-batch8.md` — 裁决实施批 H —— ADR 措辞 + 列注释迁移 + 脚本 + mock 角色（2026-12-16） (~1994 tok)
 - `2026-12-16-ruling-implementation-batch9.md` — 裁决实施批 I · 计划（2026-12-16） (~3894 tok)
 - `2026-12-17-cleanup-batch1-implementation.md` — 「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17） (~9570 tok)
-- `2026-12-17-cleanup-batch2-implementation.md` — 「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17） (~15413 tok)
+- `2026-12-17-cleanup-batch2-implementation.md` — 「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17） (~19943 tok)
 - `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3884 tok)
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
 
@@ -1725,7 +1725,7 @@
 - `audit.py` — Audit Query API (F-P2-009 Sprint 3 / Issue 7 混合 RBAC). (~2535 tok)
 - `auth.py` — POST /api/v1/auth/login + GET /me + POST /refresh + POST /logout。 (~4376 tok)
 - `bedd.py` — BEDD 文档 API（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~863 tok)
-- `change_impact.py` — Change Impact API（Sprint 3 + P9A-4 D3）。 (~4090 tok)
+- `change_impact.py` — Change Impact API（Sprint 3 + P9A-4 D3）。 (~4349 tok)
 - `checklist.py` — Checklist API（Sprint 1）。 (~1678 tok)
 - `config.py` — Config API — 7 端点（Task 2.8 / P2 Sprint 1.7）。 (~6330 tok)
 - `cool_tower.py` — P6-2 COOL_TOWER API：Task 25 heat-load-aggregator + fan-power + (~5600 tok)
@@ -1733,7 +1733,7 @@
 - `cv.py` — P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。 (~1788 tok)
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5386 tok)
 - `equip_lib.py` — equip-lib 端点（Task 1.9.5 / P2-EQL-001）。 (~1654 tok)
-- `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~6362 tok)
+- `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~7753 tok)
 - `filtration.py` — P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。 (~5529 tok)
 - `flare.py` — P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing + (~5836 tok)
 - `health.py` — Health endpoint（async via check_database_async，Sprint 1）。 (~1932 tok)
@@ -1751,14 +1751,14 @@
 - `pipe.py` — P4-2-5 PIPE 计算链 API。 (~2410 tok)
 - `pms.py` — PMS 管道材料规格 API（P10-H · T2 · TODO-195）。 (~1389 tok)
 - `project_templates.py` — 项目模板 API（P10-K · W-3 / W-3d · SPEC §7.5 项目向导第 3 步）。 (~2664 tok)
-- `projects.py` — 项目 API —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~5192 tok)
+- `projects.py` — 项目 API —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~5358 tok)
 - `psychro.py` — P6-2 PSYCHRO API：Task 26 6 calc endpoints + psychro_persist CRUD endpoints。 (~8037 tok)
 - `pump.py` — P4-4-4 PUMP 链 API。 (~2574 tok)
 - `record_edits.py` — 记录编辑审计读端点（TODO-066 · P9B-2 · T1）。 (~1053 tok)
 - `records_actions.py` — records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。 (~11377 tok)
 - `records.py` — Records API（Sprint 2）。 (~3916 tok)
 - `report_builder.py` — `/api/v1/report-builder` 路由（Phase 2，REPORT_BUILDER）。 (~7058 tok)
-- `report.py` — `/api/v1/report` 路由。 (~6618 tok)
+- `report.py` — `/api/v1/report` 路由。 (~6722 tok)
 - `restriction.py` — P6-1 Task 14 + P6-2 S-01 限制装置计算 API + (~2328 tok)
 - `sep_equip.py` — P5-2-4 SEP_EQUIP API：POST /calculate 端点契约。 (~1773 tok)
 - `signature_matrices.py` — 签署矩阵管理端点（TODO-070 · P9A-DLV-011 T3）。 (~4527 tok)
@@ -1777,7 +1777,7 @@
 ## pcs-backend/app/api/v1/ai/
 
 - `__init__.py` — AI 预留路由组（P10-A · Task T9）。 (~84 tok)
-- `routes.py` — AI 预留路由（P10-A · Task T9）—— **一律 501**。 (~1619 tok)
+- `routes.py` — AI 预留路由（P10-A · Task T9）—— **一律 501**。 (~2776 tok)
 
 ## pcs-backend/app/core/
 
@@ -1789,7 +1789,7 @@
 - `ai_sanitizer.py` — AI 请求的**递归脱敏** + 规范化哈希（P10-A · Task T6）。 (~1485 tok)
 - `config.py` — 应用全局配置（pydantic-settings + 环境变量 + .env 兜底）。 (~3496 tok)
 - `db_guard.py` — 目标库白名单守卫 —— E2E 车道 / 种子脚本（P10-B 评审 #8 · P1）。 (~1183 tok)
-- `enums.py` — 业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。 (~7501 tok)
+- `enums.py` — 业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。 (~7842 tok)
 - `errors.py` — 统一 `PcsError` + 错误信封（**`core` 叶子层 · 零向上依赖**）。 (~4162 tok)
 - `formats.py` — 导出**格式**清单 —— 零依赖（`core` 是叶子层）⇒ ⇒ ⇒ 任何层都能引。 (~231 tok)
 - `limits.py` — **实现上限**常量 —— 零依赖（`core` 是叶子层）⇒ ⇒ ⇒ 任何层都能引。 (~198 tok)
@@ -1830,7 +1830,7 @@
 
 ## pcs-backend/app/schemas/
 
-- `ai.py` — AI 预留接口的请求/响应 schema（P10-A · Task T9）。 (~686 tok)
+- `ai.py` — AI 预留接口的请求/响应 schema（P10-A · Task T9）。 (~928 tok)
 - `audit.py` — Audit Query Pydantic schemas (F-P2-009 Sprint 3 / Issue 5). (~769 tok)
 - `bedd.py` — BEDD 文档结构（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~2043 tok)
 - `config.py` — Config API request/response schemas（Pydantic v2；Task 2.8）。 (~1168 tok)
@@ -1840,7 +1840,7 @@
 - `deliverable_write.py` — 交付物写面 schema（P9A B1 `issue` 端点）。 (~1573 tok)
 - `deliverable.py` — 交付物 API schema（P1-7+ D 模块 / P8 前置）。 (~1611 tok)
 - `edit_conflict.py` — 编辑冲突的请求/响应契约（ADR-0048 §⑥ §⑦ · SPEC §6.21 P9A-LCK-005）。 (~775 tok)
-- `equip_list.py` — S1-4b EQUIP_LIST API schemas。 (~1884 tok)
+- `equip_list.py` — S1-4b EQUIP_LIST API schemas。 (~2494 tok)
 - `lineage.py` — 血缘图的契约（**具名 schema**）—— P9B-4 T0-D（TODO-136 · TODO-111 的一半）。 (~831 tok)
 - `lock.py` — 编辑锁 API 的响应 schema（ADR-0048 §①⑤ · SPEC §6.21）。 (~404 tok)
 - `notification.py` — 通知读 / 标已读 API 的响应 schema（SPEC P9A-NOT-001/005）。 (~1072 tok)
@@ -1874,9 +1874,9 @@
 - `atmosphere.py` — 项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。 (~4345 tok)
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
-- `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~2946 tok)
+- `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~3056 tok)
 - `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12830 tok)
-- `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~7888 tok)
+- `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~10289 tok)
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1376 tok)
 - `config_contract.py` — 配置 / 模板治理面 —— **跨语言契约快照**（裁决实施批 G · `TODO-326`）。 (~1390 tok)
 - `conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务（spec V1.6 §3.4）。 (~7579 tok)
@@ -1894,7 +1894,7 @@
 - `meta_service.py` — Meta API 服务层 — 枚举字典 + 状态机 + 权限码 + 错误码（P4.5 V1.1）。 (~6369 tok)
 - `notification_query_service.py` — 通知读 / 标已读（ADR-0049 §① + §⑤ 约束 1）。 (~938 tok)
 - `notification_recipients.py` — 角色 → 收件人解析（通知接线 C1b 与待办实时计算 C4 的**共用** helper）。 (~808 tok)
-- `numbering_service.py` — NumberingService — 文档编号原子自增 + UNIQUE 约束防并发（Task 2.7）。 (~2162 tok)
+- `numbering_service.py` — NumberingService — 文档编号原子自增 + UNIQUE 约束防并发（Task 2.7）。 (~2473 tok)
 - `outlet_stream.py` — P4-1-3 出口物流创建 helper（ADR-0022 集成点）。 (~1869 tok)
 - `phase_vocab.py` — 相态词表（**单一真源** · 批 L · TODO-263 · 裁决 L-D2「额外允许中文」）。 (~710 tok)
 - `pipe_class_service.py` — PipeClassService — 管道等级 CRUD + 项目分配（Task 1.9.1 / P2-STD-001）。 (~8622 tok)
@@ -1910,8 +1910,8 @@
 - `reversal_approval_service.py` — ReversalApprovalService — 反向签署 (REVERSAL_APPROVAL) 闭环（ADR-0010 + ADR-0002）。 (~3082 tok)
 - `revision_sequence.py` — 版本序列计算（**纯函数** · 零 `app.*` import）。 (~3722 tok)
 - `secondary_auth.py` — 二次认证（MFA 决议路径 B：AD 密码二次输入）。 (~882 tok)
-- `signature_matrix_service.py` — 签署矩阵服务（P9A-DLV-007 · SUP-005 · ADR-0008）。 (~15142 tok)
-- `state_machine.py` — 状态机（Sprint 2 核心）。 (~5842 tok)
+- `signature_matrix_service.py` — 签署矩阵服务（P9A-DLV-007 · SUP-005 · ADR-0008）。 (~15523 tok)
+- `state_machine.py` — 状态机（Sprint 2 核心）。 (~6926 tok)
 - `stream_batch_service.py` — 批量「提交校对」（P9B-3b · 委员会裁决 5 的 D1~D6）。 (~5771 tok)
 - `stream_review_log_service.py` — 读物流的「校核记录」（TODO-112 · P9B-4 紧急批次 T6）。 (~966 tok)
 - `stream_service.py` — P3.2 SIM-4 + SIM-8 + SIM-13：StreamService 物流 / 状态点 CRUD + 状态机（spec V1.6 §3.2.3）。 (~9404 tok)
@@ -1946,15 +1946,18 @@
 
 ## pcs-backend/app/services/deliverable/
 
+- `artifact_publishers.py` — 交付物的**产出钩子**（批 2 Task 6 · `TODO-308` · 裁决 2026-12-17 A1③）。 (~790 tok)
 - `issue.py` — 交付物**签发面**（签发簇 · TODO-098 拆分）。 (~7205 tok)
 - `proxy.py` — 交付物**代录面 + 动作时间线**（TODO-098 拆分）。 (~3325 tok)
-- `sign.py` — 交付物**签署面**（签署簇 · TODO-098 拆分）。 (~5624 tok)
+- `sign.py` — 交付物**签署面**（签署簇 · TODO-098 拆分）。 (~6048 tok)
 
 ## pcs-backend/app/services/equip_list/
 
-- `linkage.py` — 设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。 (~3105 tok)
+- `issuance.py` — 设备一览表的**签发链接线**（批 2 Task 6 · `TODO-308` · 裁决 2026-12-17 A1③）。 (~1720 tok)
+- `linkage.py` — 设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。 (~3579 tok)
 - `persist_service.py` — S1-4b EQUIP_LIST persist service（bulk_sync + update + list helper）。 (~1900 tok)
-- `publish.py` — 设备一览表的**发布期闸**（ADR-0025 · 裁决实施批 D · `TODO-240`）。 (~3503 tok)
+- `publish_readiness.py` — **发布就绪度口径**（唯一真相源）—— 批 2 Task 1（盘点脚本）与 Task 4（发布闸）**共用**。 (~2247 tok)
+- `publish.py` — 设备一览表的**发布期闸**（ADR-0025 · 裁决实施批 D · `TODO-240` · 批 2 `TODO-311`）。 (~5363 tok)
 - `source_modules.py` — **来源模块共享真相源**（2026-12-15 · 裁决实施批 C · `TODO-238`）。 (~1250 tok)
 - `source_resolver.py` — S1-4 R3: SourceModule → ORM class dispatcher。 (~1102 tok)
 - `sync_service.py` — S1-4 EQUIP_LIST 同步服务（sync_from_source）。 (~1903 tok)
@@ -2012,7 +2015,7 @@
 - `renderer_docx.py` — DOCX 渲染器 —— python-docx 直接构建。 (~1533 tok)
 - `renderer_pdf.py` — PDF 渲染器 —— ReportLab Platypus 直接生成。 (~3712 tok)
 - `renderer_xlsx.py` — XLSX 渲染器 —— XlsxWriter 流式写入。 (~1142 tok)
-- `report_service.py` — 报表生成编排 —— 取数 → 渲染 → 落盘 → 记 `ReportFile` → 审计。 (~7972 tok)
+- `report_service.py` — 报表生成编排 —— 取数 → 渲染 → 落盘 → 记 `ReportFile` → 审计。 (~8468 tok)
 - `style_service.py` — c6：样式写入 —— 版本化 + 回滚 + 两档权限（用户 2026-10-13 裁决）。 (~2574 tok)
 - `style.py` — 报表样式的**行为**部分 —— ADR-P8-001：样式驱动生成，替代 .dotx/.xltx 模板。 (~1130 tok)
 - `watermark.py` — 导出水印与格式分发（P8b b8）。 (~1326 tok)
@@ -2035,8 +2038,12 @@
 - `edit_guard_tasks.py` — 并发令牌自检（ADR-0048 §⑥ 的残留风险，ARQ cron）。 (~226 tok)
 - `notification_tasks.py` — 通知保留期清理（ADR-0049 §④ / SPEC P9A-NOT-004，ARQ cron）。 (~332 tok)
 - `report_builder_tasks.py` — ARQ：自定义报表定义执行任务（b7）。 (~2890 tok)
-- `report_tasks.py` — ARQ 报表异步生成任务。 (~4240 tok)
+- `report_tasks.py` — ARQ 报表异步生成任务。 (~4341 tok)
 - `worker.py` — ARQ WorkerSettings（Sprint 1 + Sprint 3）。 (~3112 tok)
+
+## pcs-backend/docs/audit/
+
+- `equip-list-publish-readiness-verdicts.md` — 发布就绪度盘点 · **处置登记**（批 2 · Task 1 · `TODO-311` 前置） (~556 tok)
 
 ## pcs-backend/scripts/
 
@@ -2048,6 +2055,7 @@
 - `_tmp_dbq.py` (~124 tok)
 - `_tmp_grant_migrate.py` — 临时工具：给指定测试文件里的「带 project_id 参数的测试」补 (~586 tok)
 - `_verify_batch_i_dbs.py` — 直查库验证（裁决实施批 I 批末闸门用 · **一库一进程**）。 (~485 tok)
+- `audit_equip_list_publish_readiness.py` — **设备一览表发布就绪度盘点**（只读 · 可复跑）—— 批 2 Task 1（`TODO-311` 前置）。 (~3709 tok)
 - `audit_guard_candidates.py` — TODO-129 后半 —— **候选 ⇄ 判定表**的对账闸（可复跑）。 (~1169 tok)
 - `audit_list_endpoints.py` — **守卫覆盖审计**的端点枚举（P10-F · F3）。 (~10480 tok)
 - `backfill_atmosphere_pa.py` — 把**存量行**的基准大气压**冻结**（批 M · TODO-264 · 幂等）。 (~977 tok)
@@ -2090,6 +2098,7 @@
 - `run_real_backend_e2e.sh` — 真后端 Playwright 车道 —— **一条脚本**跑完五步（TODO-235）。 (~813 tok)
 - `seed_e2e_data.py` — E2E 种子数据（P10-A · Task T2）—— **幂等**。 (~2797 tok)
 - `seed_e2e_flows.py` — 流程级 E2E 种子 —— P10-B（`scripts/seed_e2e_flows.py`）。 (~11091 tok)
+- `seed_equip_list_issuance_matrix.py` — 给项目补「设备一览表 · 签发」矩阵绑定（幂等）—— 批 2 Task 6 · `TODO-308`。 (~1548 tok)
 - `seed_project_templates.py` — 种**项目模板** + 一个**未占用的 FORMAL 工作区**（幂等）—— P10-K · W-0。 (~3614 tok)
 - `seed_user_project_access.py` — 给「指定用户名 × 指定项目」授权（幂等）—— P9B-4 紧急批次 T0。 (~1468 tok)
 - `serve_e2e_backend.sh` — 真后端通道的**后端**起服脚本 —— P10-B 评审 #23。 (~634 tok)
@@ -2097,13 +2106,14 @@
 
 ## pcs-backend/tests/
 
-- `conftest.py` — Sprint 1 + P2 共享测试 fixtures。 (~13179 tok)
-- `guard_matrix_common.py` — 守卫矩阵的**共用件**（S1 · request-pid 与 S2 · record-scoped 共用）。 (~5826 tok)
+- `conftest.py` — Sprint 1 + P2 共享测试 fixtures。 (~13231 tok)
+- `guard_matrix_common.py` — 守卫矩阵的**共用件**（S1 · request-pid 与 S2 · record-scoped 共用）。 (~5908 tok)
 - `guard_matrix_s2e_specs.py` — 批 S2e —— **最后 25 个** record-scoped 端点的种子规格。 (~6949 tok)
 - `guard_matrix_s2g_specs.py` — 批 S2g —— **TODO-273**（审计工具的跨模块 service 层盲区）修完后**新露出的**端点。 (~4355 tok)
 - `guard_matrix_s2h_specs.py` — 批 S2h —— **TODO-129 后半**：工具补盲后**新露出的** record-scoped 端点。 (~1369 tok)
 - `guard_matrix_s2i_specs.py` — 批 S2i —— **TODO-275**：`locks` ×3 的 record-scoped 规格。 (~750 tok)
 - `guard_matrix_s2m_specs.py` — 批 S2m —— **`report/styles` 族**（3 条）的 record-scoped 规格。 (~724 tok)
+- `guard_matrix_s2n_specs.py` — 批 S2n —— **`POST /equipment-list/{equipment_id}/restore`**（1 条）的 record-scoped 规格。 (~523 tok)
 - `guard_matrix_spec.py` — 守卫矩阵的**框架件**（`S2Spec` + 种子构造 + URL/请求体构造）。 (~4725 tok)
 - `lane_guards.py` — **车道守卫** —— 一处真相源。 (~755 tok)
 - `lock_seed.py` — `/locks` 端点的**记录种子**（批 S2i · TODO-275）。 (~804 tok)
@@ -2113,6 +2123,7 @@
 - `test_audit_guard.py` — P7-7+ BLOCKER-3 guard 集成测试 — /equipment-deletion-audit 端点. (~1038 tok)
 - `test_audit_query.py` — F-P2-009 Sprint 3: Audit Query 后端测试 (Issue 5 错误路径 + Issue 7 混合 RBAC). (~4099 tok)
 - `test_batch1_guard_mutation.py` — 批 1 新守卫的**变异自证**（清理计划 §1.6 ⑨ · 2026-12-13）。 (~3671 tok)
+- `test_cia_event_decoupling.py` — CIAEngine 3 处直调 state_machine 改走事件触发 (P7 Sprint 4 S4-0 Step 5). (~2906 tok)
 - `test_cia_tasks.py` — CIA ARQ 定时任务测试（Sprint 3）。 (~2184 tok)
 - `test_cia.py` — CIA 引擎 + 链式传播 + 设备联动测试（Sprint 3）。 (~5538 tok)
 - `test_deliverable_type_vocabulary.py` — CALC_BOOK**/…` | **笔误**（代码里没有这个值）| (~1498 tok)
@@ -2173,9 +2184,11 @@
 - `test_admin_user_roles.py` — ADMIN「角色分配」端点（TODO-092 · 批 A1）。 (~2709 tok)
 - `test_admin_users.py` — ADMIN 用户端点（SPEC P9A-ADM-001/002，ADR-0046 §⑤）。 (~1181 tok)
 - `test_ai_audit_middleware.py` — AI 审计中间件（P10-A · Task T11 · Review Focus #1 #2）。 (~3786 tok)
-- `test_ai_routes.py` — AI 路由骨架（P10-A · Task T9）。 (~2285 tok)
+- `test_ai_project_role_guard.py` — AI 端点的**项目角色闸**（批 2 Task 11 · `TODO-150`）。 (~2244 tok)
+- `test_ai_routes.py` — AI 路由骨架（P10-A · Task T9）。 (~2950 tok)
 - `test_batch_endpoints_404_contract.py` — 两个批量端点的 **404 响应体必须在契约里有形状**（评审 MINOR · M-7）。 (~757 tok)
 - `test_calc_outlet_lookup.py` — 同一源流**算两次** ⇒ 计算端点必须仍然成功（2026-12-13 · 清理计划 §1.7 收口时发现）。 (~1674 tok)
+- `test_change_impact_all_modules.py` — `confirm-recalc` 放行 8 个来源模块（批 2 Task 10 · `TODO-307` **仅 M8**）。 (~1466 tok)
 - `test_change_impact_confirm.py` — CIA 哈希判定分流 + manual-adjust 的端到端测试 —— P9A-4 D3（P9A-CIA-001/002）。 (~2805 tok)
 - `test_change_notice_api.py` — 变更单闭环端点测试（TODO-068 · P9A-DLV-011 T4 · ADR-0002 / ADR-0008）。 (~10097 tok)
 - `test_client_auto_grant.py` — 批 S2m · T4 —— **路线 D 的规格测试**：默认 `client` 的「自动补授权」语义。 (~1927 tok)
@@ -2207,8 +2220,9 @@
 - `test_edit_lock_api.py` — 编辑锁 API 测试 —— P9A-4 D1（ADR-0048 §①⑤ · SPEC §6.21）。 (~2885 tok)
 - `test_equip_lib.py` — test_settle_creates_category6_draft, test_settle_validation_missing_material, test_search_returns_on (~3212 tok)
 - `test_equip_list_access.py` — **设备台账的项目授权**（P10-C · T3 · 2026-11-19）。 (~4442 tok)
-- `test_equip_list_publish.py` — **发布端点**（ADR-0025 · 裁决实施批 D · `TODO-240` Task 2）。 (~3274 tok)
+- `test_equip_list_publish.py` — **发布端点**（ADR-0025 · 裁决实施批 D · `TODO-240` Task 2）。 (~3502 tok)
 - `test_equip_list_query_params.py` — `GET /api/v1/equipment-list` 的查询参数 —— **唯一真相是活端点**（TODO-281）。 (~840 tok)
+- `test_equip_list_restore.py` — **人工恢复**已作废设备（批 2 Task 8 · `TODO-301` ② · 裁决 A3-①）。 (~1461 tok)
 - `test_equip_list_status_vocab.py` — `GET /api/v1/equipment-list` 的 `equipment_status` **词表校验**（TODO-239②）。 (~1414 tok)
 - `test_equip_list.py` — S1-4b EQUIP_LIST API 测试（in-memory SQLite + httpx async client）。 (~6403 tok)
 - `test_error_envelope_convergence.py` — 错误信封收敛（批 L · TODO-262）的棘轮。 (~2416 tok)
@@ -2241,7 +2255,7 @@
 - `test_pms_bedd_api.py` — PMS / BEDD 端点（P10-H · T2 · TODO-195）。 (~3304 tok)
 - `test_probe_stale_read.py` — 临时探针：验证 T3 引入的 identity map 陈旧读（C-1）。**不提交**。 (~604 tok)
 - `test_project_constraints_pg.py` — 项目**词表 CHECK 约束**在真 PG 上的行为（P10-K · W-2 / W-2c / W-3b）。 (~2143 tok)
-- `test_project_creation.py` — 项目创建 API（`POST /projects`）+ 默认绑 RECORD 矩阵 —— P9B-2 · T-1。 (~5529 tok)
+- `test_project_creation.py` — 项目创建 API（`POST /projects`）+ 默认绑 RECORD 矩阵 —— P9B-2 · T-1。 (~6090 tok)
 - `test_project_owner_access.py` — 「建项目 ⇒ 自动授权创建者」—— P9B-4 紧急批次 T0。 (~2165 tok)
 - `test_project_product_category.py` — 项目产品类别 API (product_category, GB 30251-2024 §6.1.5 电折标口径判据). (~2174 tok)
 - `test_project_scope_forward_ratchet.py` — 批 S2m · T2 —— **前向棘轮**：「新端点漏项目守卫 ⇒ 立刻红」。 (~3174 tok)
@@ -2264,6 +2278,7 @@
 - `test_report_definition_review_queue.py` — 「待我审核」队列 —— **只读视图**（2026-11-23 · P10-I · T1 · TODO-197）。 (~3594 tok)
 - `test_report_definition_ruling_2026_11_19.py` — **2026-11-19 人裁决落地** —— 报表定义的可见性 / 作废 / 工作区守卫。 (~3939 tok)
 - `test_report_definition_scope_uniqueness_pg.py` — 公司级报表定义的**同名唯一性**（PG 车道 · P10-J-T1 · T1-6）。 (~2371 tok)
+- `test_report_equipment_list_blocked.py` — `POST /report/generate` 拦 `EQUIPMENT_LIST`（`TODO-309` · 批 2 Task 5）。 (~1539 tok)
 - `test_report_project_guard.py` — `report.py` 的**项目守卫**必须真的拦住无权用户（TODO-181）。 (~1327 tok)
 - `test_report_style_read_scope.py` — 报表样式的**读**面作用域 —— **已收紧**（批 S2m · 用户裁决 2026-12-10）。 (~2575 tok)
 - `test_report_styles_project_filter.py` — `GET /report/styles` 的 `project_id` **不再是死参数**（TODO-184）。 (~948 tok)
@@ -2329,6 +2344,7 @@
 - `test_no_hand_rolled_for_update.py` — 行锁的**架构棘轮**：只有共用核心能写 `with_for_update()`（TODO-119）。 (~1922 tok)
 - `test_no_runtime_tests_path.py` — 架构守卫：**运行时代码不许去读 `tests/` 树**（TODO-212 / TODO-216）。 (~1906 tok)
 - `test_no_unguarded_real_db.py` — 棘轮：默认车道**不许**碰真库。 (~2450 tok)
+- `test_p5_0_2_heat_extend.py` — P5-0-2 Task 2: heat_results 双轨字段扩展 + REGISTRY 10 类 contract 测试。 (~2784 tok)
 - `test_record_hash_invariant.py` — record_hash 不变式的**集合关系**契约（P9A-4 D0 · ADR-0048 §⑥）。 (~1536 tok)
 - `test_sim_spec_template_columns.py` — SIM 导入 spec 的**附录 A 列名** ↔ **§2.2 模板格式**（TODO-241）。 (~1239 tok)
 - `test_ws_receive_must_be_bounded.py` — ws 接收的**架构棘轮**：`receive_json()` 只许出现在有界 helper 里（TODO-251）。 (~982 tok)
@@ -2409,6 +2425,7 @@
 ## pcs-backend/tests/scripts/
 
 - `lane_script_body.py` — 脚本「可执行部分」的**一处真相源**（P10-F · 评审 #27）。 (~419 tok)
+- `test_audit_equip_list_publish_readiness.py` — **发布就绪度盘点脚本**的四个盘点口径（批 2 · Task 1）。 (~2035 tok)
 - `test_audit_guard_candidates.py` — TODO-129 后半 —— **候选 ⇄ 判定表**的对账闸的**棘轮测试**。 (~1853 tok)
 - `test_audit_list_endpoints.py` — 守卫覆盖审计的端点枚举脚本（P10-F · F3）的守卫。 (~9797 tok)
 - `test_backfill_report_file_sha256.py` — `scripts/backfill_report_file_sha256.py` 的单测（`TODO-297` · 裁决实施批 I · T8）。 (~1285 tok)
@@ -2471,7 +2488,7 @@
 - `test_atmosphere.py` — 批 L · TODO-260：**基准大气压接项目 BEDD 气压**（用户裁决 L-D1）。 (~2548 tok)
 - `test_audit_resource_index.py` — `audit_logs` 的 **(resource_type, resource_id) 复合索引**（TODO-291 #11a/#11b）。 (~888 tok)
 - `test_broadcaster.py` — P9A C2：Redis pub/sub 推送（ADR-0049 §⑤ 的四条约束）。 (~2647 tok)
-- `test_calc_lineage.py` — P4-0-1 calc_lineage 收口单测（fake session，无 DB）。 (~2638 tok)
+- `test_calc_lineage.py` — P4-0-1 calc_lineage 收口单测（fake session，无 DB）。 (~2704 tok)
 - `test_calc_results_atmosphere_pa.py` — 批 Q · TODO-269 —— 计算结果表写入时**服务端钉死**基准大气压。 (~3186 tok)
 - `test_calc_results_atmosphere_source.py` — 批 S2j —— TODO-271：`atmosphere_source` 的**回填口径**（幂等 + 哈希兜底）。 (~1528 tok)
 - `test_change_notice_cancel_status_codes.py` — 作废变更单的**报错口径**（批 F · 用户裁决「统一成 409」）。 (~1774 tok)
@@ -2487,6 +2504,7 @@
 - `test_cia_equipment_propagation.py` — CIA → 设备联动传播（ADR-0025 · 裁决实施批 C · `TODO-238` Task 2）。 (~2714 tok)
 - `test_cia_propagation_pg.py` — CIA 路由在**真 PG** 上：三类 `record_type` 的**行数 + 下游规模** + **标记范围**。 (~2771 tok)
 - `test_cia_propagation.py` — CIAEngine 反向传播测试（P2 Sprint 3 Task 4.1）。 (~2924 tok)
+- `test_cia_scan_stale_all_modules.py` — CIA 哈希扫描扩到**全部 8 个来源模块**（批 2 Task 7 · `TODO-306`）。 (~2317 tok)
 - `test_close_on_approved_record_lock.py` — `close_on_approved` 的**记录行持锁读** + **绑定定序**（TODO-253）。 (~2614 tok)
 - `test_component_cas.py` — `CAS_BY_COMPONENT` 的**离线棘轮** —— 每个 CAS 号都必须站得住。 (~1105 tok)
 - `test_conflict_contract_debts.py` — TODO-246（批 J）：冲突契约三处债的收口。 (~2220 tok)
@@ -2563,12 +2581,16 @@
 
 ## pcs-backend/tests/services/equip_list/
 
+- `test_auto_recover_stale_when_hash_unchanged.py` — 「重算哈希不变 ⇒ 自动恢复 `CHECKED`」（批 2 Task 9 · `TODO-301` ③ · 裁决 A3-①）。 (~2210 tok)
 - `test_auto_sync.py` — 自动同步接线（SPEC P9 §3.2.5「CHECKED 触发同步的总开关」· `TODO-238` Task 4）。 (~1978 tok)
-- `test_linkage.py` — 设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。 (~1442 tok)
+- `test_linkage.py` — 设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。 (~1604 tok)
+- `test_publish_via_signature_matrix.py` — 设备一览表**走交付物签署矩阵发布**（批 2 Task 6 · `TODO-308` · 裁决 2026-12-17 A1③）。 (~3618 tok)
 - `test_publish_window_aggregate_pg.py` — **真库专属**：发布期闸的**行锁**在**真 PG** 上还生效（`TODO-313`）。 (~2035 tok)
-- `test_publish_window.py` — 发布期闸（ADR-0025 · 裁决实施批 D · `TODO-240` Task 1）。 (~3198 tok)
+- `test_publish_window_hard_blocks.py` — 发布期**四类边界硬阻断**（批 2 Task 4 · `TODO-311` · 裁决 A1 ① · 严闸）。 (~2935 tok)
+- `test_publish_window.py` — 发布期闸（ADR-0025 · 裁决实施批 D · `TODO-240` Task 1）。 (~4670 tok)
 - `test_source_modules.py` — 共享真相源 `source_modules` 的守卫（2026-12-15 · 裁决实施批 C · `TODO-238`）。 (~1312 tok)
 - `test_source_sign_statuses_pg.py` — **真库专属**：`get_source_sign_statuses` 在**真 PG** 上的枚举语义。 (~1623 tok)
+- `test_source_state_linkage_same_state.py` — **来源状态 ⇒ 设备同状态**联动（批 2 Task 8 · `TODO-301` ①② · 裁决 A3-①）。 (~1594 tok)
 - `test_sync_service_concurrent_pg.py` — **真 PG 车道专属**：并发 `sync_from_source` 同 tag ⇒ advisory lock 串行化。 (~2739 tok)
 
 ## pcs-backend/tests/services/filtration/
@@ -2628,7 +2650,7 @@
 
 - `test_cron_unique.py` — cron 的 `unique=True` 守卫（`TODO-307` I6）。 (~534 tok)
 - `test_notification_cleanup.py` — P9A C3：通知 30 天保留清理（ADR-0049 §④ / SPEC P9A-NOT-004）。 (~893 tok)
-- `test_report_tasks.py` — ARQ 报表异步任务 —— 状态持久化 + 重试审计 + 僵死回收。 (~9774 tok)
+- `test_report_tasks.py` — ARQ 报表异步任务 —— 状态持久化 + 重试审计 + 僵死回收。 (~10293 tok)
 - `test_worker_registers_all_enqueued_tasks.py` — 每个入队的函数都必须在 ARQ worker 注册 —— 2026-10-13 实测发现。 (~6392 tok)
 
 ## pcs-frontend/
