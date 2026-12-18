@@ -1,6 +1,7 @@
 # SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表
 
-> **状态**：🟡 **待人核**（**本批唯一硬阻塞** · 核完才允许上线迁移）
+> **状态**：🟡 **待人核（4 / 5 条）**（**本批唯一硬阻塞** · 核完才允许上线迁移）
+> ⇒ ⇒ ⇒ **M3 已核**（`owner` / 2026-12-18）· 余 **M1 / M2 / M4 / M5** 待核
 > **日期**：2026-12-17（实测数据 2026-12-18）
 > **依据**：`docs/ce-decisions/2026-12-17-open-item-rulings.md`（裁决 **A2** + 实施参数 **P3** · 人裁于 2026-12-17）
 > **计划**：`docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md`（Task 0）
@@ -68,28 +69,117 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
 |---|---|---|---|---|---|
 | **M1** | `DESIGN` | `ISSUED_FOR_DESIGN` | P3 | 矩阵（`scripts/seed_e2e_flows.py:709` 建 `E2E_FLOWS_RECORD_3_LEVEL`）+ 交付物侧（`:759`）+ 测试 2 处 | ⬜ 待核 |
 | **M2** | `PUBLISHED` | `ISSUED_FOR_USE` | P3 | 矩阵（`app/services/signature_matrix_service.py:874` 建 `DEFAULT_RECORD_3_LEVEL`）+ 测试 6 处 | ⬜ 待核 |
-| **M3** | `DRAFT` | `INFORMATION_ONLY` | P3 | 矩阵（`app/services/project_template_service.py:534` 建 `TPL_SIGNATURE_MATRIX` + `scripts/seed_project_templates.py:227`）+ 测试 2 处 | ⬜ 待核 |
+| **M3** | `DRAFT` | `INFORMATION_ONLY` | P3 + **人裁** | 矩阵（`app/services/project_template_service.py:534` 建 `TPL_SIGNATURE_MATRIX` + `scripts/seed_project_templates.py:227`）+ 测试 2 处 | ✅ **`owner` / 2026-12-18** —— 「**M3 归到 INFORMATION_ONLY 是对的 · draft 本身就不需要签署**」|
 | **M4** | `ISSUED_FOR_CHANGE` | `ISSUED_FOR_CHANGE`（**不改**）| P3 | 已是 13 值 | ⬜ 待核（确认「不改」）|
 | **M5** | 其余 9 个 13 值 | **不改** | 已是 13 值 | — | ⬜ 待核（确认「不改」）|
 
-### ⚠️ M3 的语义风险（**必须单独裁决**）
+### ✅ M3 的语义风险（**已由人裁决 · 2026-12-18**）
 
 `DRAFT → INFORMATION_ONLY` ⇒ ⇒ ⇒ 该矩阵绑定的项目**只能签 `INFORMATION_ONLY` 的交付物**
 ⇒ ⇒ ⇒ 而 `INFORMATION_ONLY` 的 rev 是 **`N-INFO`**（`revision_sequence.py:229`）
 ⇒ ⇒ ⇒ ⇒ **与今天的正式数字 rev 形状不同** ⇒ ⇒ ⇒ ⇒ 且**签不出** `ISSUED_FOR_CONSTRUCTION` 等正式版。
 
-⇒ ⇒ ⇒ **人核时要回答**：**`TPL_SIGNATURE_MATRIX`（模板派生的记录级签署矩阵）到底该绑哪个版本目的？**
-⇒ ⇒ ⇒ ⚠️ 它 `module=RECORD` / `doc_type=RECORD`（**计算书**）⇒ ⇒ ⇒ 而 P1 给的
-`ISSUED_FOR_USE` 是给**新**的 `module=EQUIP` / `doc_type=EQUIP_LIST` 矩阵的 ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ **旧矩阵的用途与新矩阵的用途不是一回事** ⇒ ⇒ ⇒ ⇒ **不许直接照抄 P3**。
+⇒ ⇒ ⇒ **人裁**（`owner` / 2026-12-18）：「**M3 归到 INFORMATION_ONLY 是对的 · draft 本身就不需要签署**」
+⇒ ⇒ ⇒ ⇒ 即：**草稿态不需要正式签署** ⇒ ⇒ ⇒ ⇒ 该矩阵**不承载正式版签发** ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ 归到 `INFORMATION_ONLY`（**参考版** · rev 走 `N-INFO`）与该语义**自洽**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **M3 风险解除** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **映射值定案**。
 
-### ⚠️ M2 的语义风险
+⚠️ **留档的连带后果（不阻塞 · 供未来知情）**：
+绑定 `TPL_SIGNATURE_MATRIX` 的项目 ⇒ **签不出正式版**（`ISSUED_FOR_*`）⇒ ⇒ ⇒
+⇒ ⇒ ⇒ 只能产出 `N-INFO` 参考版 ⇒ ⇒ ⇒ 若将来需要「模板派生矩阵签正式计算书」
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **须另建矩阵**（新矩阵可给 `ISSUED_FOR_*` 目的）⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⚠️ **且 `UniqueConstraint(project_id, module)` ⇒ 一模块一矩阵**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **同项目同模块换矩阵 ⇒ 需先解绑**（已登记为批 2 未解问题 #2）。
 
-`PUBLISHED → ISSUED_FOR_USE` ⇒ ⇒ ⇒ 该矩阵绑定的项目**只能签 `ISSUED_FOR_USE`**
-⇒ ⇒ ⇒ ⇒ **签不出** ALPHA 段的（`INTERNAL_REVIEW` 等）⇒ ⇒ ⇒ ⇒ 也签不出 `AS_BUILT`。
-⇒ ⇒ ⇒ 人核时要回答：**记录级计算书的「已发布」矩阵，要不要覆盖多个版本目的？**
-⇒ ⇒ ⇒ ⇒ ⚠️ 若要 ⇒ ⇒ ⇒ ⇒ 需要**多矩阵 + 一模块多目的**（与现行
-`UniqueConstraint(project_id, module)` 冲突 ⇒ ⇒ ⇒ ⇒ **待裁** ⇒ ⇒ ⇒ ⇒ 已登记为批 2 未解问题 #2）。
+### ⚠️ M2 的详细分析（**待人裁** · 2026-12-18 实测补正）
+
+**M2 = `PUBLISHED → ISSUED_FOR_USE`**（SPEC：「**使用发布**」· `spec/版本与版次管理增补规格说明书.md:173`）
+落在**全局内置矩阵 `DEFAULT_RECORD_3_LEVEL`** 上（`app/services/signature_matrix_service.py:870-877`）。
+
+#### ① 这张矩阵是谁
+
+| 项 | 值 | 出处 |
+|---|---|---|
+| `matrix_name` | `DEFAULT_RECORD_3_LEVEL` | `signature_matrix_service.py:124` |
+| `module` / `doc_type` | `RECORD` / `RECORD` | 同上 `:870-877` |
+| 步骤 | 3 级：CHECKER → REVIEWER → APPROVER | `DEFAULT_RECORD_STEPS`（`:130`）|
+| 作用域 | **全局内置单例**（`(matrix_name, status)` 唯一）| `_get_or_create_default_record_matrix` |
+| 绑定 | **每个新建项目自动绑上** | `POST /projects` → `api/v1/projects.py:212` → `ensure_default_record_matrix` → `_ensure_binding(module='RECORD')` |
+| 唯一性 | `UniqueConstraint(project_id, module)` ⇒ **一项目一 RECORD 矩阵** | `p9_008` |
+
+#### ② 它今天的真正职责：**记录送审的批准链**（不是交付物签发）
+
+`module=RECORD` + 绑在项目上 ⇒ ⇒ ⇒ 记录送审从它推导「该谁批」
+⇒ ⇒ ⇒ 而它的 `version_purpose` 这一列**今天不被任何闸读**
+（`_assert_matrix_scope` 只比 `doc_type` · `issue.py:429`）。
+
+#### ③ 归一 + Task 3 之后 ⇒ 它变成「**判定值**」
+
+`matrix.version_purpose != 请求的 version_purpose` ⇒ ⇒ ⇒ **409 `DELIVERABLE_MATRIX_PURPOSE_MISMATCH`**。
+
+#### ④ **但它的实际影响面比想象的小得多**（三条实测事实）
+
+**事实 A —— 它今天签不出任何东西**：
+`DeliverableType` 枚举（`app/core/enums.py:183`）里**没有 `RECORD`**
+（有 `CALCULATION_BOOK` / `CHANGE_NOTICE` / `EQUIP_LIST` / …）⇒ ⇒ ⇒
+⇒ ⇒ ⇒ 第一道闸 `matrix.doc_type != deliverable.deliverable_type`（`issue.py:429`）
+⇒ ⇒ ⇒ **早就 409 了** ⇒ ⇒ ⇒ ⇒ **这个 purpose 取什么，对签发路径零行为差异**。
+
+**事实 B —— 生产代码里唯一创建 `Deliverable` 行的入口是变更单**：
+`app/services/change_notice_service.py:332` ⇒ ⇒ ⇒ 其
+`deliverable_type='CHANGE_NOTICE'` · `matrix_id` = **变更单矩阵** · `version_purpose='ISSUED_FOR_CHANGE'`
+⇒ ⇒ ⇒ 而变更单矩阵的 purpose **本来就是 `ISSUED_FOR_CHANGE`**（`signature_matrix_service.py:678`）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **M4（不改）才是生产路径上真正起作用的那一条**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 新闸在生产路径上**已经匹配 ⇒ 零影响**。
+
+**事实 C —— 其余交付物只有脚本种子/测试夹具会建**：
+`scripts/seed_e2e_flows.py:735` 用的是**另一个矩阵** `E2E_FLOWS_RECORD_3_LEVEL`
+（`doc_type='CALCULATION_BOOK'`）⇒ ⇒ ⇒ 走 **M1** 那条 ⇒ ⇒ ⇒ **与 M2 无关**。
+
+⇒ ⇒ ⇒ **M2 的取值今天几乎不产生行为差异** ⇒ ⇒ ⇒ **但它是「未来绑定能签什么」的契约**。
+
+#### ⑤ 真正的代价（**一旦有人拿它签发**）
+
+`ISSUED_FOR_USE` 会把绑它的项目**钉死**成只能签「使用发布」：
+
+| 类别 | 值 | 后果 |
+|---|---|---|
+| **开发段** | `INTER_DISCIPLINE_CHECK` / `INTERNAL_REVIEW` / `CUSTOMER_REVIEW` / `RE_CUSTOMER_REVIEW` | ❌ 签不出 ⇒ 内部评审/客户审查版本走不了 |
+| **正式段其余 5 值** | `ISSUED_FOR_DESIGN` / `_PURCHASE` / `_CONSTRUCTION` / `_BID` / `_CHANGE` | ❌ 签不出 |
+| **竣工版** | `AS_BUILT` | ❌ 签不出 |
+| **信息参考** | `INFORMATION_ONLY` | ❌ 签不出 |
+
+⇒ ⇒ ⇒ 叠加两条既有事实：
+
+1. **项目级闸被架空** —— `projects.version_sequence_allowed_purposes`
+   （`issue.py:197` 的 `VERSION_PURPOSE_NOT_ALLOWED`）**已经是允许清单**（空 = 不限制）
+   ⇒ ⇒ ⇒ 矩阵闸更严 ⇒ ⇒ ⇒ **项目想放开也开不了**（矩阵是全局单例 + 一项目一矩阵）。
+2. **既有契约被拦死** —— `test_second_purpose_gets_rev_two`
+   （`tests/api/v1/test_deliverable_issue.py:219`）要求「同一交付物换目的再签 ⇒ rev 递增」
+   ⇒ ⇒ ⇒ 严格相等闸 = 把它拦死 ⇒ ⇒ ⇒ Task 3 已知必红 **③** 就是它
+   （处方：**换目的另起交付物** ⇒ 不许把比对放宽）。
+
+#### ⑥ M2 要人回答的 **3 问**
+
+| # | 问题 | 现状线索 |
+|---|---|---|
+| **Q1** | `DEFAULT_RECORD_3_LEVEL` 到底服务哪个版本目的？ | 它是**记录级**（计算书/记录）批准链 ⇒ 计算书通常是**设计阶段产物** ⇒ 严格讲 `ISSUED_FOR_DESIGN`（设计发布）比 `ISSUED_FOR_USE`（使用发布）更贴 ⇒ 但 P3 选的是 `ISSUED_FOR_USE` |
+| **Q2** | 接受「**一模块一目的**」吗？ | 一旦归一 ⇒ 该矩阵**只服务一个版本目的** ⇒ 其余 12 值全部签不出（对这个全局默认矩阵 = 对所有新项目）⇒ 与项目级 `allowed_purposes` 重叠 |
+| **Q3** | 要不要顺手把 `doc_type='RECORD'` 也对齐？ | ⚠️ **`RECORD` 不是 `DeliverableType` 的值** ⇒ 该矩阵签不出东西（事实 A）⇒ ⚠️ **但这超出本批范围**（`doc_type` 归一是 Task 4 的 `EQUIP_LIST` 矩阵那条）⇒ ⇒ ⇒ **本批只归一 purpose · `doc_type` 留待登记** |
+
+#### ⑦ 建议（**待人裁**）
+
+**接受 P3 原值 `PUBLISHED → ISSUED_FOR_USE`** —— 理由：
+
+1. **今天零行为影响**（事实 A + B）⇒ ⇒ ⇒ 选错的代价**现在**趋近于 0；
+2. **语义上最中性** —— SPEC 里 4 个正式段（设计/采购/施工/使用发布）的
+   **签署要求完全相同**（Originator + Checker + Approver + Customer）
+   ⇒ ⇒ ⇒ `ISSUED_FOR_USE` 不会像 ALPHA 段那样**改签署层级** ⇒ ⇒ ⇒ 对一个**全局默认**矩阵最安全；
+3. **全局默认矩阵 = 产品级兜底** ⇒ 兜底档不该绑死某个设计阶段。
+
+⚠️ **留档**：若将来 RECORD 模块要签「设计发布」的正式计算书
+⇒ ⇒ ⇒ 需**另建矩阵**（新矩阵给 `ISSUED_FOR_DESIGN`）
+⇒ ⇒ ⇒ 且须**先解绑**（`(project_id, module)` 唯一 ⇒ 一模块一矩阵）⇒ ⇒ ⇒ **已登记为批 2 未解问题 #2**。
 
 ## 5 · 旧值出现的**全部**位置（**代码工厂 + 测试** · 2026-12-18 全仓扫）
 
@@ -100,9 +190,9 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
 
 | # | 位置 | 侧 | 现值 | 建议新值 |
 |---|---|---|---|---|
-| ① | `app/services/project_template_service.py:534` | **矩阵** | `DRAFT` | `INFORMATION_ONLY`（**待 M3 裁决**）|
-| ② | `app/services/signature_matrix_service.py:874` | **矩阵** | `PUBLISHED` | `ISSUED_FOR_USE`（**待 M2 裁决**）|
-| ③ | `scripts/seed_project_templates.py:227` | **矩阵** | `DRAFT` | 同 ① ⚠️ **计划原先漏了此处** |
+| ① | `app/services/project_template_service.py:534` | **矩阵** | `DRAFT` | `INFORMATION_ONLY`（✅ **已裁 2026-12-18**）|
+| ② | `app/services/signature_matrix_service.py:874` | **矩阵** | `PUBLISHED` | `ISSUED_FOR_USE`（**待 M2 裁决** · 见 §4「M2 的详细分析」）|
+| ③ | `scripts/seed_project_templates.py:227` | **矩阵** | `DRAFT` | 同 ① ✅ **已裁 2026-12-18** ⚠️ **计划原先漏了此处** |
 | ④ | `scripts/seed_e2e_flows.py:709` | **矩阵**（`E2E_FLOWS_RECORD_3_LEVEL`）| `DESIGN` | `ISSUED_FOR_DESIGN` |
 | ⑤ | `scripts/seed_e2e_flows.py:759` | **交付物**（`deliverables`）| `DESIGN` | `ISSUED_FOR_DESIGN` |
 
@@ -141,8 +231,8 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
 | 条目 | 要回答的问题 |
 |---|---|
 | **M1** `DESIGN → ISSUED_FOR_DESIGN` | `E2E_FLOWS_RECORD_3_LEVEL` 是 E2E 专用矩阵 ⇒ 归一后**仍签得出**正式版吗？（`ISSUED_FOR_DESIGN` 是正式段 ⇒ rev 走数字 +1 ⇒ ✅）|
-| **M2** `PUBLISHED → ISSUED_FOR_USE` | 记录级计算书矩阵**是否只允许**签 `ISSUED_FOR_USE`？⇒ 若是 ⇒ **ALPHA 段签不了** ⇒ 人要不要接受？|
-| **M3** `DRAFT → INFORMATION_ONLY` | 模板派生矩阵归到 `INFORMATION_ONLY` ⇒ rev 变 `N-INFO` ⇒ **正式计算书签不出来** ⇒ 人要不要接受？⇒ 若不接受 ⇒ **换值**（`INFORMATION_ONLY` 不是唯一选择）|
+| **M2** `PUBLISHED → ISSUED_FOR_USE` | **3 问**（详见 §4「M2 的详细分析」）：Q1 到底服务哪个版本目的？Q2 接受「一模块一目的」吗？Q3 `doc_type='RECORD'` 要不要一起对齐（**本批不答 · 越界**）？|
+| ~~**M3** `DRAFT → INFORMATION_ONLY`~~ | ✅ **已核**（`owner` / 2026-12-18）—— 「draft 本身就不需要签署」⇒ 归 `INFORMATION_ONLY` 自洽 ⇒ **正式计算书签不出来这条代价人已接受**|
 | **M4 / M5** 不改 | 确认「已是 13 值 ⇒ 不改」⇒ 13 个值逐个过一眼即可 |
 
 ⚠️ **核字格式**：`人名 / 日期`（例：`owner / 2026-12-18`）⇒ ⇒ ⇒ 写在第 4 节的「核字」列
@@ -153,12 +243,13 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
 | # | 未核条目 | 阻塞谁 |
 |---|---|---|
 | 1 | **M1** `DESIGN → ISSUED_FOR_DESIGN` | Task 2 迁移 · Task 3 闸 |
-| 2 | **M2** `PUBLISHED → ISSUED_FOR_USE` | 同上 |
-| 3 | **M3** `DRAFT → INFORMATION_ONLY` | 同上（**风险最高** ⇒ 见 §4 的 M3 语义风险）|
-| 4 | **M4** `ISSUED_FOR_CHANGE` 不改 | 同上 |
-| 5 | **M5** 其余 9 值不改 | 同上 |
+| 2 | **M2** `PUBLISHED → ISSUED_FOR_USE` | 同上（**详见 §4「M2 的详细分析」**）|
+| 3 | **M4** `ISSUED_FOR_CHANGE` 不改 | 同上 |
+| 4 | **M5** 其余 9 值不改 | 同上 |
 
-⇒ ⇒ ⇒ **5 条全未核** ⇒ ⇒ ⇒ ⇒ **Task 2（迁移 `p10_029`）不得上线** ⇒ ⇒ ⇒ ⇒
+✅ **已核**：**M3** `DRAFT → INFORMATION_ONLY`（`owner` / 2026-12-18）
+
+⇒ ⇒ ⇒ **4 条待核** ⇒ ⇒ ⇒ ⇒ **Task 2（迁移 `p10_029`）不得上线** ⇒ ⇒ ⇒ ⇒
 ⇒ ⇒ ⇒ ⇒ **Task 3 的比对闸会把未核的行全部拦死** ⇒ ⇒ ⇒ ⇒ ⇒ **先核，再动迁移**。
 
 ---
@@ -170,3 +261,5 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
 | 1 | Task 2 Step 4 = **2 处**工厂（`signature_matrix_service.py:874` · `project_template_service.py:534`）| **4 处**矩阵侧 + 1 处交付物侧 | ⇒ **本表 §5.1 为准** ⇒ 计划要补 `scripts/seed_project_templates.py:227`（计划漏了）|
 | 2 | Task 3 已知必红 = **4 处**用例 | 矩阵侧测试 **10 处**含旧值（**7 处计划未列**）| ⇒ ⇒ ⇒ **必红清单以「跑测试看实际红的」为准** ⇒ ⇒ ⇒ **不许提前假定只有 4 处** ⇒ ⇒ ⇒ **也不许为了少改而放宽比对** |
 | 3 | 迁移范围只写「矩阵」| 交付物侧 `seed_e2e_flows.py:759` 也是旧值 | ⇒ Task 3 的**比对**会撞它 ⇒ ⇒ ⇒ 一起归一（登记在 §5.3）|
+| 4 | 计划**未评估 M2 的实际影响面** | 实测：`DEFAULT_RECORD_3_LEVEL` 的 `doc_type='RECORD'` **不是 `DeliverableType` 的值**（枚举里没有 `RECORD`）⇒ ⇒ ⇒ 第一道闸 `matrix.doc_type != deliverable.deliverable_type`（`issue.py:429`）**早就 409** ⇒ ⇒ ⇒ 该矩阵**今天签不出任何东西** | ⇒ **M2 取值的行为影响 ≈ 0** ⇒ ⇒ ⇒ 计划 Task 3 的风险评估可下调 ⇒ ⚠️ **但契约后果不变**（未来绑定 ⇒ 只服务一个目的）|
+| 5 | 计划**未指出生产路径已自洽** | 生产代码里唯一创建 `Deliverable` 行的入口 = `change_notice_service.py:332` ⇒ ⇒ ⇒ 其矩阵 purpose **本来就是 `ISSUED_FOR_CHANGE`** ⇒ ⇒ ⇒ 与交付物自身的 purpose **已经相等** | ⇒ ⇒ ⇒ **新闸在生产路径上零影响** ⇒ ⇒ ⇒ ⇒ **M4（不改）才是生产路径上真正起作用的那一条** ⇒ ⇒ ⇒ 登记进 Task 13 台账 |
