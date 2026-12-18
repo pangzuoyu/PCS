@@ -14,11 +14,14 @@ ADR-0025 承诺「设备联动最终一致性窗口 ≤ 5 分钟」⇒ ⇒ ⇒ �
 | `CHANGE_PENDING` | 设备 ⇒ `CHANGE_PENDING` |
 | `CHANGED` | 设备 ⇒ `CHANGED` |
 | `OBSOLETE` | 设备 ⇒ `OBSOLETE` + `equipment_status='D'` |
-| `CHECKED` | 不动（联动**不自动恢复**） |
+| `CHECKED` | 不动（清扫**不做**恢复 ⇒ 恢复的判据是「**重算哈希不变**」）|
 
 ⚠️ **本文件守旧口径的**「设备本身非当前态 ⇒ 不碰」**那条**；
 ⚠️ 四条**同状态映射**的逐条断言在
-`tests/services/equip_list/test_source_state_linkage_same_state.py`。
+`tests/services/equip_list/test_source_state_linkage_same_state.py`；
+⚠️ **自动恢复**（批 2 Task 9 · `TODO-301` ③）在
+`tests/services/equip_list/test_auto_recover_stale_when_hash_unchanged.py`
+⇒ ⇒ ⇒ 它由 **CIA 哈希扫描**触发（判据 = 哈希不变）⇒ ⇒ ⇒ **不是**清扫。
 """
 
 from __future__ import annotations

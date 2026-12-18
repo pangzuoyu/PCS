@@ -158,18 +158,29 @@ async def test_cia_source_has_no_direct_fsm_transition_calls():
 
     # 本守卫的规则与 supplier 侧那份**不同**，别照抄：
     # - supplier 域永不接触 FSM，故禁 import 也禁调用；
-    # - CIA 域**拥有** `cia_mark_stale` 的唯一 listener，模块级 import state_machine
-    #   是合法的（listener 需要 StateMachineService / StateTransition）。
-    #   真正的红线只有一条：FSM 转移**只能**发生在 `_mark_stale_via_fsm` 里。
+    # - CIA 域**拥有** `cia_mark_stale` / `cia_link_state` 两个 listener，
+    #   模块级 import state_machine 是合法的（listener 需要 StateMachineService /
+    #   StateTransition）。
+    #   真正的红线只有一条：FSM 转移**只能**发生在**这些 listener 内部**。
+    #
+    # ⚠️ 批 2 Task 8 补了第二个 listener（`_link_state_via_fsm` · 联动 ⇒ 同状态）
+    # ⇒ ⇒ ⇒ 豁免名单**只**列 `_mark_stale_via_fsm` 时本守卫开始报假红
+    # ⇒ ⇒ ⇒ 豁免名单必须**跟着 listener 一起长**（否则它会一直红 ⇒ ⇒ ⇒
+    # ⇒ ⇒ ⇒ 守卫被当成噪音 ⇒ ⇒ ⇒ 真回归也看不见了）。
+    listener_names = ("_mark_stale_via_fsm", "_link_state_via_fsm")
     exempt_lines: set[int] = set()
+    found_names: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and (
-            node.name == "_mark_stale_via_fsm"
+            node.name in listener_names
         ):
-            exempt_lines = {n.lineno for n in ast.walk(node) if hasattr(n, "lineno")}
-    assert exempt_lines, (
-        "未找到 _mark_stale_via_fsm —— listener 改名/删除会让本守卫静默失效, "
-        "请同步更新豁免名单"
+            found_names.add(node.name)
+            exempt_lines = exempt_lines | {
+                n.lineno for n in ast.walk(node) if hasattr(n, "lineno")
+            }
+    assert found_names == set(listener_names), (
+        f"未找到 listener {sorted(set(listener_names) - found_names)} —— "
+        "listener 改名/删除会让本守卫静默失效, 请同步更新豁免名单"
     )
 
     offenders: list[str] = []
