@@ -1205,32 +1205,32 @@ git commit -m "feat(batch2): 来源状态同状态落到设备 + OBSOLETE 人工
 - 消费：Task 7（8 模块扫描）· Task 8（同状态联动 + 恢复转移）
 - 产出：来源 `STALE` + **重算哈希不变** ⇒ 自动回 `CHECKED` ⇒ 设备随之回 `CHECKED`（**不经人工**）
 
-- [ ] **Step 1: 写失败的测试**（三条）
+- [x] **Step 1: 写失败的测试**（三条）
 
 `test_stale_with_unchanged_hash_auto_recovers`（来源 STALE + lineage 里的 baseline hash **等于**当前 hash ⇒ 扫描后回 CHECKED）·
 `test_stale_with_changed_hash_stays_stale`（hash **变了** ⇒ 仍 STALE）·
 `test_device_follows_source_recovery`（来源回 CHECKED ⇒ 设备由 STALE 回 CHECKED）
 
-- [ ] **Step 2: 跑测试 ⇒ FAIL**
+- [x] **Step 2: 跑测试 ⇒ FAIL**
 
 Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_auto_recover_stale_when_hash_unchanged.py -v`
 Expected: FAIL
 
-- [ ] **Step 3: 实现自动恢复**（**只在「哈希不变」时**）
+- [x] **Step 3: 实现自动恢复**（**只在「哈希不变」时**）
 
 `_scan_one_class` 现在对 `baseline == current_hash` 是 `continue`（**只扫不改**）⇒ ⇒ ⇒ 改成：**该记录 `sign_status == STALE`** ⇒ ⇒ ⇒ 走 `RESOLVE_STALE_NO_CHANGE` ⇒ `CHECKED`（转移**已存在** ⇒ 不用加新事件）。
 ⚠️ **判据必须是「哈希不变」** ⇒ ⇒ ⇒ 不得用「扫不到 lineage」当恢复理由（`latest is None` ⇒ `continue`，**不动**）。
 
-- [ ] **Step 4: 联动恢复**（设备）
+- [x] **Step 4: 联动恢复**（设备）
 
 来源状态回 `CHECKED` ⇒ 设备（`STALE`）⇒ `CHECKED`（`RESOLVE_STALE_NO_CHANGE`）⇒ ⇒ ⇒ 与 Task 8 的映射同一张表 ⇒ ⇒ ⇒ **只加一行映射**。
 
-- [ ] **Step 5: 跑测试 ⇒ PASS**
+- [x] **Step 5: 跑测试 ⇒ PASS**
 
 Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_auto_recover_stale_when_hash_unchanged.py tests/services/test_cia_scan_stale_all_modules.py -v`
 Expected: PASS
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add pcs-backend/app/services/cia_engine.py pcs-backend/app/services/equip_list/linkage.py pcs-backend/tests/services/equip_list/test_auto_recover_stale_when_hash_unchanged.py
@@ -1241,6 +1241,30 @@ git commit -m "feat(batch2): 重算哈希不变 ⇒ 来源与设备自动恢复 
 
 **风险**：⚠️ 设备 `STALE → CHECKED` 会**跳过人工复核**（这正是裁决要的「自动」）⇒ ⇒ ⇒ 但**只在哈希不变**时 ⇒ ⇒ ⇒ 守卫用例钉死这个前提。
 ⚠️ **覆盖面同 Task 7**：判据「哈希不变」= 当前 hash vs **血缘里的** baseline ⇒ ⇒ ⇒ **没有血缘行的模块**（`CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL` ⇒ 见 Task 7 的逐模块表）⇒ ⇒ ⇒ **自动恢复对它们永不触发** ⇒ ⇒ ⇒ `TODO-301`③ 同样**只能部分闭** ⇒ ⇒ ⇒ 台账照实写，**不许**记成整闭。
+
+**落地偏离（2026-12-18 · 实测后改口径 · 三处）**：
+
+① **设备恢复由 CIA 扫描驱动，不是清扫** ⇒ ⇒ ⇒ `linkage.py` 的
+`SOURCE_TO_DEVICE_STATE` **不动**（清扫只看来源状态 ⇒ 判据不足）⇒ ⇒ ⇒
+恢复路径 = `cia_engine._scan_one_class` 的 `STALE` 分支 ⇒ ⇒ ⇒ 来源恢复后
+**同一轮**把设备（`STALE`）拉回 `CHECKED`（`propagate_to_equipment` 新增
+`target_state` 参数 ⇒ 既有调用点零变化）⇒ ⇒ ⇒ 映射表 `LINK_TRANSITIONS`
+**只加一行** `(STALE, CHECKED) → RESOLVE_STALE_NO_CHANGE`。
+⚠️ 理由：来源**人工**恢复时**不许**把设备拉回来（否则绕过人工 `STALE` 处置
+⇒ 见 `test_source_state_linkage_same_state.py::test_source_checked_does_not_move_device`）。
+
+② **恢复后必须刷新基线** ⇒ ⇒ ⇒ `_compute_hash` **含** `sign_status` 列 ⇒ ⇒ ⇒
+不刷新的话**下一轮扫描**会把它又标回 `STALE` ⇒ ⇒ ⇒ 抖动 ⇒ ⇒ ⇒
+`_auto_recover` 里 `refresh` 后重写一行带 `hash` 的血缘 ⇒ ⇒ ⇒
+守卫用例 `test_recovered_record_does_not_flap_back_to_stale`。
+
+③ **用例从 3 条加到 5 条** ⇒ ⇒ ⇒ 计划原文的 3 条 + 「没血缘 ⇒ 不动」
+（`latest is None` 不许当恢复理由）+ 「恢复后不许抖动」。
+
+⇒ ⇒ ⇒ 台账：`TODO-301`③ **已落地 · 部分** + 新登记 `TODO-342`（原地重算路径
+不存在 ⇒ 恢复几乎不可达）· `TODO-343`（判据口径 = 计划口径 ⇒ 重算改了内容
+也会恢复 ⇒ 待人核）· `TODO-344`（CIA 血缘行无 `hash` 键 ⇒ 遮蔽 CALC 基线 ⇒
+既有缺陷）· `TODO-345`（来源人工恢复 ⇒ 设备不跟着 ⇒ 可能长期停 `STALE`）。
 
 ---
 

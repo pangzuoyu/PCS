@@ -260,6 +260,10 @@ class CIAEngine:
         ⚠️ **覆盖范围（批 2 Task 7 · `TODO-306`）** = `PipingResult` ∪
         8 个设备来源模块（`_CIA_SCAN_CLASSES`）⇒ ⇒ ⇒ 设备来源行的
         「算完数据又变了」**现在会被自动标 STALE**（此前只扫管网结果 ⇒ 设备侧全漏）。
+
+        ⚠️ **返回值的口径**（批 2 Task 9 补）= **新被标 `STALE`** 的行数 ⇒ ⇒ ⇒
+        「自动恢复 `CHECKED`」的行**不计入** ⇒ ⇒ ⇒ 调用方拿到的「标了多少条
+        陈旧」不失真（恢复的那条**不是**陈旧）⇒ ⇒ ⇒ 恢复的条数走日志。
         """
         stale_count = 0
         for cls in _CIA_SCAN_CLASSES:
@@ -273,13 +277,33 @@ class CIAEngine:
         *,
         project_id: uuid.UUID | None,
     ) -> int:
-        """扫描一个 record 表：current hash vs latest lineage hash。"""
+        """扫描一个 record 表：current hash vs latest lineage hash。
+
+        ## 两条分支（批 2 Task 9 · `TODO-301` ③ · 裁决 A3-①）
+
+        | 记录当前态 | 判据 | 动作 |
+        |---|---|---|
+        | `CHECKED` / `CHANGED` | 哈希**变了** | 标 `STALE`（旧口径）|
+        | `STALE` | 哈希**没变**（= 重算后与基线一致）| **自动恢复** `CHECKED` |
+
+        ⚠️ **判据只能是「哈希不变」** ⇒ ⇒ ⇒ `latest is None`（扫不到血缘）
+        或血缘行里没有 `hash` 键 ⇒ ⇒ ⇒ **一律不动** ⇒ ⇒ ⇒ 绝不拿「没基线」
+        当恢复理由（否则刚被标 `STALE` 的记录会被立刻拉回来 ⇒ ⇒ ⇒ 抖动）。
+
+        Returns:
+            **新被标 `STALE`** 的记录数（自动恢复的**不计入** —— 它不是
+            「陈旧」，计入会让调用方的「标了多少条陈旧」失真）。
+        """
         rows: Sequence[Any] = (
             (
                 await self.session.execute(
                     select(cls).where(
                         cls.sign_status.in_(
-                            [RecordSignStatus9.CHECKED, RecordSignStatus9.CHANGED]
+                            [
+                                RecordSignStatus9.CHECKED,
+                                RecordSignStatus9.CHANGED,
+                                RecordSignStatus9.STALE,
+                            ]
                         )
                     )
                 )
@@ -288,6 +312,7 @@ class CIAEngine:
             .all()
         )
         marked = 0
+        recovered = 0
         for r in rows:
             if project_id is not None and getattr(r, "project_id", None) != project_id:
                 continue
@@ -300,7 +325,19 @@ class CIAEngine:
                 continue
             latest_diff = latest.change_diff_json or {}
             baseline = latest_diff.get("hash") if isinstance(latest_diff, dict) else None
-            if baseline is None or baseline == current_hash:
+            if baseline is None:
+                # ⚠️ **没有可用基线 ⇒ 不动**（既不标 STALE，也不恢复）
+                continue
+            if to_value(r.sign_status) == RecordSignStatus9.STALE.value:
+                # ⚠️ **自动恢复**（批 2 Task 9 · 裁决 A3-①）：哈希**没变**
+                # ⇒ ⇒ ⇒ 重算之后与基线一致 ⇒ ⇒ ⇒ 回 `CHECKED`（不走人工）。
+                if baseline != current_hash:
+                    # 哈希**变了** ⇒ ⇒ ⇒ 仍 `STALE`（等人工处置）
+                    continue
+                if await self._auto_recover(r, cls):
+                    recovered += 1
+                continue
+            if baseline == current_hash:
                 continue
             # 哈希不匹配：尝试 MARK_STALE
             try:
@@ -330,7 +367,57 @@ class CIAEngine:
                 actor_user_id=SYSADMIN_ACTOR,
             )
             marked += 1
+        if recovered:
+            logger.info(
+                "CIA 哈希扫描：%d 条 STALE 记录因「重算哈希不变」自动恢复 CHECKED",
+                recovered,
+            )
         return marked
+
+    async def _auto_recover(self, record, cls: type[Any]) -> bool:
+        """「重算哈希不变」⇒ `STALE` 记录自动回 `CHECKED`（批 2 Task 9）。
+
+        ⇒ ⇒ ⇒ 设备（`STALE`）**跟着**回 `CHECKED`（裁决 A3-①「联动恢复」）
+        ⇒ ⇒ ⇒ 设备侧的判据**同样**是「哈希不变」⇒ ⇒ ⇒ **不是**「来源状态
+        = `CHECKED`」⇒ ⇒ ⇒ 来源**人工**恢复时**不会**把设备拉回来
+        ⇒ ⇒ ⇒ 绕过人工 `STALE` 处置。
+
+        ⚠️ **为什么必须刷新基线**：`_compute_hash` **含** `sign_status` 列
+        ⇒ ⇒ ⇒ 转移把 `STALE` 改成 `CHECKED` 后当前哈希随之改变 ⇒ ⇒ ⇒
+        不刷新基线的话**下一轮扫描**会拿「`STALE` 态的基线」比「`CHECKED`
+        态的当前值」⇒ ⇒ ⇒ 又把它标回 `STALE` ⇒ ⇒ ⇒ 抖动（恢复等于没做）。
+
+        Returns:
+            True = 已恢复（并已联动设备）。
+        """
+        try:
+            async with self.session.begin_nested():
+                await self._apply_link_transition(
+                    record,
+                    StateTransition.RESOLVE_STALE_NO_CHANGE,
+                    f"CIA: hash unchanged → auto recover ({cls.__name__})",
+                )
+        except (InvalidTransition, RoleForbidden):
+            return False
+        if not has_listener(CIA_LINK_STATE):
+            return False
+        # ⚠️ 取回 **DB 真值**再算基线（`updated_at` 这类 `onupdate` 列在内存里
+        # ⇒ ⇒ ⇒ 可能还是旧值 ⇒ ⇒ ⇒ 算出来的基线与库里对不上 ⇒ ⇒ ⇒ 抖动）。
+        await self.session.refresh(record)
+        await self.tracker.track(
+            record=record,
+            source="CIA",
+            change_summary="hash unchanged → auto recover",
+            change_diff={"hash": _compute_hash(record)},
+            actor_user_id=SYSADMIN_ACTOR,
+        )
+        # ⇒ ⇒ ⇒ 设备跟着恢复（同一张映射表 · `LINK_TRANSITIONS` 加了一行）
+        await self.propagate_to_equipment(
+            record_type=cls.__name__,
+            record_id=_pk(record),
+            target_state=RecordSignStatus9.CHECKED.value,
+        )
+        return True
 
     async def propagate(self, *, record_type: str, record_id: uuid.UUID) -> int:
         """链式传播：record → 下游 lineage → 标 STALE。
@@ -380,6 +467,7 @@ class CIAEngine:
         *,
         record_type: str,
         record_id: uuid.UUID,
+        target_state: str | None = None,
     ) -> int:
         """ADR-0025：来源 STALE → 关联 equipment STALE。
 
@@ -391,12 +479,16 @@ class CIAEngine:
         ⚠️ **旧实现恒返回 0**（只认 ``PipingResult``，而设备行的 ``source_module``
         只可能是那 8 个模块 ⇒ 全仓无任何代码写 ``source_module='PIPING'``）。
 
+        `target_state` = **联动目标态**（批 2 Task 9 用它做「**自动恢复**」：
+        来源「重算哈希不变」⇒ 回 `CHECKED` ⇒ 设备（`STALE`）跟着回 `CHECKED`）
+        ⇒ ⇒ ⇒ 缺省 `None` = **旧口径**（标 `STALE`）⇒ ⇒ ⇒ 既有调用点零变化。
+
         **扫描失败计数**（ADR-0025「CIA 扫描失败 3 次 ⇒ NEED_RECALC」）：
         计数**持久化在 `audit_logs`**（``action=CIA_NOTIFIED``，
         ``detail.reason`` ∈ ``PROPAGATED`` / ``SCAN_FAILED``）⇒ ⇒ ⇒ 零 Schema 变更。
 
         Returns:
-            实际被状态机标成 STALE 的设备数。
+            实际被状态机改到目标态的设备数。
         """
         spec = find_spec_by_record_type(record_type)
         if spec is None:
@@ -427,6 +519,7 @@ class CIAEngine:
             spec=spec,
             record_type=record_type,
             record_id=record_id,
+            target_state=target_state,
         )
 
     async def propagate_equipment_rows(

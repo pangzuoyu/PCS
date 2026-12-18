@@ -146,6 +146,11 @@ LINK_TRANSITIONS: dict[
     # 设备已 `STALE` 而来源进了变更 ⇒ 跟随（人工确认过的那条路径）
     (RecordSignStatus9.STALE, RecordSignStatus9.CHANGE_PENDING):
         StateTransition.RESOLVE_STALE_CHANGED,
+    # 批 2 Task 9 · `TODO-301` ③（裁决 A3-①「自动恢复」）：来源「**重算哈希
+    # 不变**」⇒ 自动回 `CHECKED` ⇒ 设备（`STALE`）跟着回 `CHECKED`
+    # ⇒ ⇒ ⇒ **不**走人工复核 ⇒ ⇒ ⇒ 只在**哈希不变**时才会走这条边。
+    (RecordSignStatus9.STALE, RecordSignStatus9.CHECKED):
+        StateTransition.RESOLVE_STALE_NO_CHANGE,
 }
 
 
