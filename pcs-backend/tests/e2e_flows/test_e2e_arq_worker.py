@@ -189,17 +189,24 @@ async def _wait_for_report_status(client, file_id: str, headers: dict) -> str:
 
 @pytest.mark.e2e
 async def test_ai_audit_row_is_written_by_a_real_redis_worker(
-    e2e_client, arq_worker, redis_reachable, role_headers
+    e2e_client, arq_worker, redis_reachable, role_headers, e2e_seed
 ):
     """真 bind → 真入队 → 真 Redis → **真 worker 消费** ⇒ 审计行落库。
 
     ⚠️ **这行的唯一写入者是 worker 任务**（`app/workers/ai_audit_tasks.py`
     ⇒ 全仓只有它写 `ai_audit_log`）⇒ ⇒ ⇒ **这行存在 = worker 真的消费了
     那个 job** ⇒ ⇒ ⇒ 「队列断了」会当场红（而不是「照样绿」）。
+
+    ⚠️ **批 2 Task 11（`TODO-150`）**：AI 端点按**项目内角色**分权 ⇒
+    ⇒ ⇒ 必须带 `context.projectId` ⇒ ⇒ ⇒ 否则 403（不是 501）⇒ ⇒ ⇒ 本用例
+    ⇒ ⇒ ⇒ 传种子的 `project_id`（`e2e-designer` 的项目内角色 = `DESIGNER`）。
     """
     resp = await e2e_client.post(
         "/api/v1/ai/intent",
-        json={"text": "TODO-155 的真实队列审计", "context": None},
+        json={
+            "text": "TODO-155 的真实队列审计",
+            "context": {"projectId": str(e2e_seed["project_id"])},
+        },
         headers=role_headers("DESIGNER"),
     )
     assert resp.status_code == 501, (

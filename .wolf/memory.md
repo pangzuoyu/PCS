@@ -8120,3 +8120,69 @@
 | 20:00 | Edited pcs-backend/tests/guard_matrix_common.py | expanded (+6 lines) | ~232 |
 | 20:01 | Edited pcs-backend/tests/services/test_calc_lineage.py | 3→6 lines | ~75 |
 | 20:01 | Edited pcs-backend/tests/services/test_calc_lineage.py | 3→5 lines | ~46 |
+| 20:09 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+20 lines) | ~357 |
+| 20:17 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | — | ~1394 |
+| 20:19 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | expanded (+62 lines) | ~1219 |
+| 20:20 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | 1→2 lines | ~103 |
+| 20:21 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | expanded (+9 lines) | ~226 |
+| 20:22 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | 3→5 lines | ~95 |
+| 20:22 | Edited TODOS.md | expanded (+23 lines) | ~415 |
+| 20:22 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | 1→2 lines | ~184 |
+| 20:22 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | expanded (+11 lines) | ~263 |
+| 20:25 | Edited TODOS.md | expanded (+14 lines) | ~356 |
+| 20:25 | Edited TODOS.md | 8→4 lines | ~33 |
+| 20:25 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | 1→2 lines | ~43 |
+| 20:26 | Edited TODOS.md | 2→2 lines | ~42 |
+| 20:34 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | modified designer_headers() | ~285 |
+| 20:35 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | modified test_ai_request_body_still_reaches_pydantic() | ~118 |
+| 20:35 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | modified test_client_request_id_is_stored_not_generated() | ~118 |
+| 20:35 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | modified test_audit_is_enqueued_not_written_inline() | ~110 |
+| 20:35 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | modified test_small_body_is_hashed() | ~89 |
+| 20:35 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | modified test_audit_records_the_endpoint_and_duration() | ~90 |
+| 20:35 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | modified test_audit_records_the_authenticated_user() | ~94 |
+| 20:35 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | modified test_audit_hash_is_computed_off_the_event_loop() | ~42 |
+| 20:35 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | modified test_audit_row_request_id_matches_the_response() | ~110 |
+| 20:35 | Edited pcs-backend/tests/api/v1/test_ai_audit_middleware.py | 7→9 lines | ~69 |
+| 20:35 | Edited pcs-backend/tests/test_state_machine.py | test_state_transition_enum_has_13_entries() → test_state_transition_enum_has_15_entries() | ~192 |
+| 20:35 | Edited pcs-backend/tests/test_state_machine.py | test_allowed_transitions_complete_13_events() → test_allowed_transitions_complete_15_events() | ~32 |
+| 20:35 | Edited pcs-backend/app/core/enums.py | 5→10 lines | ~113 |
+| 20:39 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | 2→2 lines | ~15 |
+| 20:39 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | expanded (+31 lines) | ~426 |
+| 20:40 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | expanded (+14 lines) | ~388 |
+| 20:40 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | 1→3 lines | ~330 |
+| 20:41 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 1→4 lines | ~87 |
+| 20:41 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 1→4 lines | ~88 |
+| 21:03 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | expanded (+39 lines) | ~731 |
+| 21:10 | Edited pcs-backend/tests/e2e_flows/test_e2e_ai_audit.py | modified test_e2e_017_ai_endpoint_returns_501_and_the_audit_row_is_persisted() | ~38 |
+| 21:10 | Edited pcs-backend/tests/e2e_flows/test_e2e_ai_audit.py | expanded (+6 lines) | ~125 |
+| 21:11 | Edited pcs-backend/tests/e2e_flows/test_e2e_arq_worker.py | modified test_ai_audit_row_is_written_by_a_real_redis_worker() | ~225 |
+| 21:15 | Edited pcs-backend/tests/test_schema.py | 3→6 lines | ~92 |
+| 21:18 | Edited TODOS.md | expanded (+9 lines) | ~264 |
+| 21:18 | Edited TODOS.md | expanded (+47 lines) | ~528 |
+| 21:18 | Edited TODOS.md | 1→2 lines | ~45 |
+| 21:18 | Edited TODOS.md | 36 → 37 | ~33 |
+| 21:18 | Edited TODOS.md | 1→6 lines | ~111 |
+| 21:18 | Edited TODOS.md | expanded (+11 lines) | ~193 |
+| 21:19 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | 4→4 lines | ~195 |
+| 21:19 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | expanded (+16 lines) | ~676 |
+| 21:21 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | 3→5 lines | ~283 |
+| 21:21 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | 8→13 lines | ~195 |
+| 21:21 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | 1→5 lines | ~72 |
+| 21:21 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | 3→5 lines | ~61 |
+| 21:29 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | ".gstack/qa-reports/qa-rep" → ".gstack/qa-reports/qa-rep" | ~43 |
+| 21:29 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~16 |
+| 21:29 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~14 |
+| 21:29 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~15 |
+| 21:29 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~7 |
+| 21:29 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~8 |
+| 21:29 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~9 |
+| 21:29 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~7 |
+| 21:29 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+50 lines) | ~701 |
+| 21:29 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | expanded (+7 lines) | ~164 |
+| 21:33 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | 1→6 lines | ~112 |
+| 21:33 | Edited TODOS.md | inline fix | ~20 |
+| 21:33 | Edited TODOS.md | 22 → 23 | ~18 |
+| 21:33 | Edited TODOS.md | inline fix | ~18 |
+| 21:33 | Edited TODOS.md | 2→5 lines | ~97 |
+| 21:57 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | inline fix | ~78 |
+| 21:57 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~53 |
