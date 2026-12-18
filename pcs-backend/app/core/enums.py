@@ -459,6 +459,19 @@ class StateTransition(str, enum.Enum):
     RESOLVE_STALE_NO_CHANGE = "RESOLVE_STALE_NO_CHANGE"
     RESOLVE_STALE_CHANGED = "RESOLVE_STALE_CHANGED"
     OBSOLETE = "OBSOLETE"
+    # 批 2 Task 8 · TODO-301 ①②（裁决 A3-①）：**系统联动**把记录置「已变更」
+    #
+    # ⚠️ **不重用 `APPLY_CHANGE`**：它的业务前置是「记录**必须真的改过**」
+    #    （TODO-077 · `NoModification`）⇒ ⇒ ⇒ 而联动场景里「改过」的是
+    #    **来源**（被联动的记录本身没被改）⇒ ⇒ ⇒ 会被前置拒掉 ⇒ ⇒ ⇒
+    #    独立的 `MARK_CHANGED` = 「**系统**联动置的已变更」（与人工变更路径分开）。
+    MARK_CHANGED = "MARK_CHANGED"
+    # 批 2 Task 8 · TODO-301 ②：人工恢复（`OBSOLETE` ⇒ `CHECKED`）
+    #
+    # ⚠️ `OBSOLETE` 在 9 态机里是**终态**（无出边）⇒ ⇒ ⇒ 裁决 A3-① 要求
+    # 「来源作废 ⇒ 联动置位」**必须**配一条**人工恢复**路径 ⇒ ⇒ ⇒ 否则
+    # 「设备行签审状态被系统改掉 ⇒ 用户撤不回来」。
+    RESTORE_FROM_OBSOLETE = "RESTORE_FROM_OBSOLETE"
 
 
 class UserStatus(str, enum.Enum):
@@ -648,6 +661,11 @@ class AuditAction(str, enum.Enum):
     # ⇒ ⇒ ⇒ 两者**必须能分开查**（「谁申请发布的」vs「哪份真的发出去了」）。
     # ⚠️ `audit_logs.action` 是 String(50) ⇒ ⇒ ⇒ **零 migration 成本**。
     EQUIP_LIST_PUBLISH_REQUESTED = "EQUIP_LIST_PUBLISH_REQUESTED"
+
+    # ⚠️ **人工恢复**（批 2 Task 8 · `TODO-301` ② · 裁决 2026-12-17 A3-①）
+    # —— 来源 `OBSOLETE` ⇒ 联动把设备置 `OBSOLETE`（终态）⇒ ⇒ ⇒ 必须留一条
+    # 「谁把它撤回来的」⇒ ⇒ ⇒ `audit_logs.action` 是 String(50) ⇒ 零 migration。
+    EQUIP_LIST_RESTORED = "EQUIP_LIST_RESTORED"
 
 
 class ConfigStatus(str, enum.Enum):

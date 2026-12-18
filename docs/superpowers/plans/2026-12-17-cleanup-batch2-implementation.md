@@ -1109,7 +1109,7 @@ git commit -m "feat(batch2): CIA 哈希扫描扩到 8 个来源模块（TODO-306
 - 消费：Task 7 的 8 模块扫描（联动才有意义）
 - 产出：来源状态 ⇒ 设备**同状态**（`STALE`/`CHANGE_PENDING`/`CHANGED`/`OBSOLETE`）+ `OBSOLETE` ⇒ `equipment_status='D'` + **人工恢复**（`OBSOLETE → CHECKED`）
 
-- [ ] **Step 1: 写失败的测试**（六条）
+- [x] **Step 1: 写失败的测试**（六条）
 
 | 用例 | 期望 |
 |---|---|
@@ -1120,12 +1120,12 @@ git commit -m "feat(batch2): CIA 哈希扫描扩到 8 个来源模块（TODO-306
 | `test_restore_endpoint_reverts_obsolete_device` | `POST /equipment-list/{id}/restore` ⇒ 设备 OBSOLETE→CHECKED + **审计行** `EQUIP_LIST_RESTORED` |
 | `test_restore_rejects_non_obsolete_device` | 设备不是 OBSOLETE ⇒ 409 `EQUIP_LIST_RESTORE_NOT_OBSOLETE` |
 
-- [ ] **Step 2: 跑测试 ⇒ FAIL**
+- [x] **Step 2: 跑测试 ⇒ FAIL**
 
 Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_source_state_linkage_same_state.py tests/api/v1/test_equip_list_restore.py -v`
 Expected: FAIL
 
-- [ ] **Step 3: 加两条 FSM 转移**（`ALLOWED_TRANSITIONS` / `TRANSITION_ROLES` / `TRANSITION_AUDIT_ACTION`）
+- [x] **Step 3: 加两条 FSM 转移**（`ALLOWED_TRANSITIONS` / `TRANSITION_ROLES` / `TRANSITION_AUDIT_ACTION`）
 
 | 从 | 事件 | 到 | 角色 | 审计 |
 |---|---|---|---|---|
@@ -1136,25 +1136,25 @@ Expected: FAIL
 ⚠️ `OBSOLETE → CHECKED` **没有** ⇒ ⇒ ⇒ 必须新增（人工恢复）。
 ⚠️ `StateTransition` 是 **plain str enum**（`app/core/enums.py`）⇒ ⇒ ⇒ **不进任何 PG 原生枚举** ⇒ ⇒ ⇒ **零 migration** ⇒ ⇒ ⇒ `AuditAction` 落 `String(50)` ⇒ 零 migration ⇒ ⇒ ⇒ **本 Task 无迁移**。
 
-- [ ] **Step 4: 改联动映射**（`linkage.py`）
+- [x] **Step 4: 改联动映射**（`linkage.py`）
 
 来源状态 ⇒ 设备状态 **同状态**（`STALE`→`STALE` · `CHANGE_PENDING`→`CHANGE_PENDING` · `CHANGED`→`CHANGED`）·
 `OBSOLETE` ⇒ 设备 `OBSOLETE` + `equipment_status='D'`。
 ⚠️ 设备行的 `sign_status` 是 `RecordSignStatus9`（PG 原生枚举）⇒ ⇒ ⇒ **9 个值已含 `CHANGED` / `OBSOLETE`** ⇒ ⇒ ⇒ **无需改列**（只改**用哪个值**）。
 
-- [ ] **Step 5: 实现人工恢复端点**
+- [x] **Step 5: 实现人工恢复端点**
 
 `POST /equipment-list/{equipment_id}/restore` ⇒ 角色 `DESIGNER` / `CHECKER` / `SYSTEM_ADMIN` ⇒
 设备 `OBSOLETE` ⇒ `CHECKED`（`RESTORE_FROM_OBSOLETE`）⇒ 审计 `EQUIP_LIST_RESTORED`（**含恢复前后的状态**）⇒
 非 OBSOLETE ⇒ 409 `EQUIP_LIST_RESTORE_NOT_OBSOLETE`。
 ⚠️ **审计行必须含 `equipment_status` 的恢复**（`D` ⇒ 回到原值？⇒ 需人工给 ⇒ **默认恢复成 `D` 的上一态由 `actual_data_status` 决定** ⇒ 不确定时**留 `D` 并登记** ⇒ 不猜）。
 
-- [ ] **Step 6: 跑测试 ⇒ PASS**
+- [x] **Step 6: 跑测试 ⇒ PASS**
 
 Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_source_state_linkage_same_state.py tests/api/v1/test_equip_list_restore.py tests/services/test_state_machine*.py -v`
 Expected: PASS
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add pcs-backend/app/core/enums.py pcs-backend/app/services/state_machine.py pcs-backend/app/services/equip_list/linkage.py pcs-backend/app/api/v1/equip_list.py pcs-backend/tests/services/equip_list/test_source_state_linkage_same_state.py pcs-backend/tests/api/v1/test_equip_list_restore.py
@@ -1164,6 +1164,33 @@ git commit -m "feat(batch2): 来源状态同状态落到设备 + OBSOLETE 人工
 **判据**：6 条用例 PASS · 两条新 FSM 转移可查 · 人工恢复有审计行 · **本 Task 无迁移**（`alembic check` 仍 0）。
 
 **风险**：⚠️ **`EquipmentStatus='D'`（拆除/删除）** 与既有「已作废设备不可再编辑」的约束可能打架 ⇒ ⇒ ⇒ Step 1 前**先查 FSM**（`app/services/state_machine.py` + `EquipmentStatus` 用法）⇒ 冲突 ⇒ 登记，**不许**偷偷放宽。
+
+**落地留痕**（2026-12-18）：
+
+- ✅ **7 个 Step 全过** ⇒ 判据达成：**8 条用例 PASS**（6 条计划用例 + 2 条补的：
+  「来源 `CHECKED` ⇒ 设备不动」+「跨项目 ⇒ 404」）· 两条新 FSM 转移可查 ·
+  人工恢复有审计行 · **本 Task 无迁移**（`alembic check` 仍 0 · `StateTransition` 是
+  plain str enum · `AuditAction` 落 `String(50)`）；
+- ✅ **RED 实证**：实现前 5 failed / 3 passed（`CHANGE_PENDING` 那条 `assert 0 == 1`
+  ⇒ 正是「设备没被联动」的错）⇒ ⇒ ⇒ 变异自证另做：把恢复端点的项目守卫
+  `if False` 掉 ⇒ 「跨项目 ⇒ 404」用例**变红** ⇒ ⇒ ⇒ 守卫**真在守**；
+- ⚠️ **计划外的三条**（**已显式登记** ⇒ 不偷偷加）：
+  ① `ALLOWED_TRANSITIONS` 多了 `(CHANGE_PENDING, MARK_CHANGED) → CHANGED`
+  ⇒ ⇒ ⇒ 否则设备卡在 `CHANGE_PENDING`（清扫只做一跳）⇒ ⇒ ⇒ `TODO-341`；
+  ② `DEVICE_LINKABLE_STATES` 从 `{CHECKED}` 扩到 `{CHECKED, CHANGE_PENDING}`
+  ⇒ ⇒ ⇒ 否则 ① 的边**永远走不到** ⇒ ⇒ ⇒ 连带 ①；
+  ③ `LINK_TRANSITIONS` 是**显式表**（不是从 `ALLOWED_TRANSITIONS` 反查）
+  ⇒ ⇒ ⇒ 反查有歧义（`CHANGE_PENDING → CHANGED` 两条边）；
+- ⚠️ **`EquipmentStatus='D'` 的风险核过了**：全仓**没有**「已作废设备不可再编辑」
+  这条约束 ⇒ ⇒ ⇒ 无冲突可登记；但**恢复后 `equipment_status` 该是什么**属
+  **产品口径** ⇒ ⇒ ⇒ 本批**留 `D` 并登记**（`TODO-339` · 审计行记下当时的值）；
+- ⚠️ **「没有直连转移」⇒ NOOP（不算扫描失败）** ⇒ ⇒ ⇒ 否则三次就把设备误标
+  `NEED_RECALC`（假警报）⇒ ⇒ ⇒ 组合矩阵登记在 `TODO-340`；
+- ⚠️ **旧口径**（`target_state=None` ⇒ 一律标 `STALE`）**保留** ⇒ ⇒ ⇒
+  `propagate_to_equipment` 的既有调用点**零变化** ⇒ ⇒ ⇒ `TODO-307` M1/M2
+  两条守卫（`DRAFT ⇒ FAILED` / `REVERSAL_PENDING ⇒ NOOP`）**仍然绿**；
+- ✅ 台账：`TODO-301` ①② 已闭 / ③ 仍开着（Task 9）· 新增 `TODO-339/340/341`
+  ⇒ ⇒ ⇒ `scripts/check_todo_ledger.py` exit 0（还开 31 条 / 已闭 284 条）。
 
 ---
 

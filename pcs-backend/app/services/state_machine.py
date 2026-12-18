@@ -68,6 +68,21 @@ ALLOWED_TRANSITIONS: dict[
         RecordSignStatus9.CHANGED,
     (RecordSignStatus9.CHECKED, StateTransition.MARK_STALE):
         RecordSignStatus9.STALE,
+    # 批 2 Task 8 · TODO-301 ①②（裁决 A3-①）：**系统联动**置「已变更」
+    #
+    # ⚠️ **直连**（CHECKED → CHANGED，**不经** CHANGE_PENDING）⇒ ⇒ ⇒ 裁决
+    # 明写「来源 `CHANGED` ⇒ 设备置 `CHANGED`」⇒ ⇒ ⇒ 若只能走
+    # INITIATE_CHANGE → APPLY_CHANGE ⇒ ⇒ ⇒ 设备会先落 `CHANGE_PENDING`
+    # ⇒ ⇒ ⇒ 而 `APPLY_CHANGE` 的业务前置是「记录**必须真的改过**」
+    # （TODO-077）⇒ ⇒ ⇒ 联动场景里**必然被拒**（设备数据本身没被改）
+    # ⇒ ⇒ ⇒ 所以要有**独立的** `MARK_CHANGED`。
+    (RecordSignStatus9.CHECKED, StateTransition.MARK_CHANGED):
+        RecordSignStatus9.CHANGED,
+    # ⚠️ 同一路径的**续段**：设备已在 `CHANGE_PENDING`（来源先走过
+    # `CHANGE_PENDING`）而来源已 `CHANGED` ⇒ ⇒ ⇒ 也要落到 `CHANGED`
+    # ⇒ ⇒ ⇒ 否则设备**永远卡在** `CHANGE_PENDING`（清扫只做**一跳**）。
+    (RecordSignStatus9.CHANGE_PENDING, StateTransition.MARK_CHANGED):
+        RecordSignStatus9.CHANGED,
     (RecordSignStatus9.CHANGE_PENDING, StateTransition.APPLY_CHANGE):
         RecordSignStatus9.CHANGED,
     (RecordSignStatus9.CHANGE_PENDING, StateTransition.ABANDON_CHANGE):
@@ -89,6 +104,48 @@ ALLOWED_TRANSITIONS: dict[
     (RecordSignStatus9.CHANGED, StateTransition.OBSOLETE): RecordSignStatus9.OBSOLETE,
     (RecordSignStatus9.REVERSAL_PENDING, StateTransition.OBSOLETE):
         RecordSignStatus9.OBSOLETE,
+    # 批 2 Task 8 · TODO-301 ②（裁决 A3-①）：**人工恢复**已作废的记录
+    #
+    # ⚠️ `OBSOLETE` 此前是**没有出边**的终态 ⇒ ⇒ ⇒ 裁决 A3-① 要求「来源作废
+    # ⇒ 联动置位」**必须**配一条人工恢复路径 ⇒ ⇒ ⇒ 否则用户撤不回来。
+    (RecordSignStatus9.OBSOLETE, StateTransition.RESTORE_FROM_OBSOLETE):
+        RecordSignStatus9.CHECKED,
+}
+
+
+#: 「**状态联动** ⇒ 同状态」用的转移表（批 2 Task 8 · `TODO-301` ①②）。
+#:
+#: 键 = (记录当前态, 联动目标态) ⇒ 值 = 走哪条 FSM 转移。
+#:
+#: ## ⚠️ 为什么**不**从 `ALLOWED_TRANSITIONS` 里反查
+#:
+#: 反查会有**歧义**（`CHANGE_PENDING → CHANGED` 既有 `APPLY_CHANGE` 也有
+#: `MARK_CHANGED`）⇒ ⇒ ⇒ 显式表 = **联动口径的真相源**（哪一跳是联动的语义）。
+#:
+#: ## ⚠️ 为什么**不用** `APPLY_CHANGE`
+#:
+#: `APPLY_CHANGE` 的业务前置是「记录**必须真的改过**」（TODO-077 ⇒
+#: `NoModification`）⇒ ⇒ ⇒ 而联动场景里「改过」的是**来源**（被联动的
+#: 记录本身一个字节都没被改）⇒ ⇒ ⇒ 走 `APPLY_CHANGE` 必被前置拒
+#: ⇒ ⇒ ⇒ 联动专用 `MARK_CHANGED`（**系统**置位 ≠ **人工**关变更）。
+LINK_TRANSITIONS: dict[
+    tuple[RecordSignStatus9, RecordSignStatus9], StateTransition
+] = {
+    (RecordSignStatus9.CHECKED, RecordSignStatus9.STALE):
+        StateTransition.MARK_STALE,
+    (RecordSignStatus9.CHECKED, RecordSignStatus9.CHANGE_PENDING):
+        StateTransition.INITIATE_CHANGE,
+    (RecordSignStatus9.CHECKED, RecordSignStatus9.CHANGED):
+        StateTransition.MARK_CHANGED,
+    (RecordSignStatus9.CHECKED, RecordSignStatus9.OBSOLETE):
+        StateTransition.OBSOLETE,
+    (RecordSignStatus9.CHANGE_PENDING, RecordSignStatus9.CHANGED):
+        StateTransition.MARK_CHANGED,
+    (RecordSignStatus9.CHANGE_PENDING, RecordSignStatus9.OBSOLETE):
+        StateTransition.OBSOLETE,
+    # 设备已 `STALE` 而来源进了变更 ⇒ 跟随（人工确认过的那条路径）
+    (RecordSignStatus9.STALE, RecordSignStatus9.CHANGE_PENDING):
+        StateTransition.RESOLVE_STALE_CHANGED,
 }
 
 
@@ -114,6 +171,12 @@ TRANSITION_ROLES: dict[StateTransition, set[str]] = {
     StateTransition.RESOLVE_STALE_NO_CHANGE: {"CHECKER", "SYSTEM_ADMIN"},
     StateTransition.RESOLVE_STALE_CHANGED: {"CHECKER", "DESIGNER", "SYSTEM_ADMIN"},
     StateTransition.OBSOLETE: {"DESIGNER", "CHECKER", "APPROVER", "SYSTEM_ADMIN"},
+    # 批 2 Task 8 · TODO-301 ①②：`MARK_CHANGED` = **系统联动**置位 ⇒ ⇒ ⇒
+    # 角色集与「人工发起变更」的 `INITIATE_CHANGE` 一致（DESIGNER / SYSTEM_ADMIN）
+    # ⇒ ⇒ ⇒ 联动时以 `SYSTEM_ADMIN` 身份发（系统动作）。
+    StateTransition.MARK_CHANGED: {"DESIGNER", "SYSTEM_ADMIN"},
+    # 批 2 Task 8 · TODO-301 ②：人工恢复 ⇒ ⇒ ⇒ 校核人也能撤（他签的）
+    StateTransition.RESTORE_FROM_OBSOLETE: {"DESIGNER", "CHECKER", "SYSTEM_ADMIN"},
 }
 
 
@@ -132,6 +195,12 @@ TRANSITION_AUDIT_ACTION: dict[StateTransition, AuditAction] = {
     StateTransition.RESOLVE_STALE_NO_CHANGE: AuditAction.STALE_RESOLVED_NO_CHANGE,
     StateTransition.RESOLVE_STALE_CHANGED: AuditAction.STALE_RESOLVED_CHANGED,
     StateTransition.OBSOLETE: AuditAction.RECORD_OBSOLETED,
+    # 批 2 Task 8 · TODO-301 ①②：系统联动置「已变更」⇒ ⇒ ⇒ 与普通状态迁移
+    # 同一条审计动作（`MARK_STALE` 也是这么做的）⇒ ⇒ ⇒ 可查性一致。
+    StateTransition.MARK_CHANGED: AuditAction.RECORD_TRANSITION,
+    # 批 2 Task 8 · TODO-301 ②：人工恢复 ⇒ ⇒ ⇒ **独立**动作（能单独查
+    # 「谁把作废的设备撤回来了」）⇒ ⇒ ⇒ 别混进 `RECORD_TRANSITION`。
+    StateTransition.RESTORE_FROM_OBSOLETE: AuditAction.EQUIP_LIST_RESTORED,
 }
 
 
@@ -363,6 +432,7 @@ class StateMachineService:
         actor_user_id: uuid.UUID,
         actor_role: str,
         reason: str | None = None,
+        audit_extra: dict | None = None,
     ) -> RecordMixin:
         """9 态机状态流转（DRAFT/PENDING/CHECKED/... → 下一态 + Audit + Snapshot）。
 
@@ -384,6 +454,10 @@ class StateMachineService:
            + _restore_snapshot_if_needed（REQUEST_REVERSAL/APPROVE_REVERSAL 等回滚节点）
         5. 写 Audit（TRANSITION_AUDIT_ACTION[transition]）含 from→to + transition +
            reason + role + snapshot_id + snapshot_action（CREATED/RESTORED/None）
+
+        `audit_extra` = **调用方额外要进审计行的字段**（批 2 Task 8 · `TODO-301` ②
+        ⇒ ⇒ ⇒ 人工恢复端点要把 `equipment_status` 记进去）⇒ ⇒ ⇒ 缺省 None
+        ⇒ ⇒ ⇒ **既有调用点零影响**。
 
         与 ConfigStateMachine.transition 区别：本方法走 9 态 sign_status 状态机
         （Draft → Pending → Checked → Approved → Formal → ...）；
@@ -479,6 +553,10 @@ class StateMachineService:
                 "hash_changed": (old_hash != new_hash),
                 "changed_fields": changed_fields_value,
             }
+        if audit_extra:
+            # ⚠️ **调用方补的字段**（批 2 Task 8）⇒ ⇒ ⇒ 与 `extra` 合并
+            # ⇒ ⇒ ⇒ 既有 `extra`（STALE 解除的三字段）**不被覆盖**
+            extra = {**(extra or {}), **audit_extra}
         await self._write_audit(
             action=TRANSITION_AUDIT_ACTION[transition],
             resource_type=_record_table_name(record),

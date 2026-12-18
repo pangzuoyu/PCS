@@ -6,14 +6,19 @@ ADR-0025 承诺「设备联动最终一致性窗口 ≤ 5 分钟」⇒ ⇒ ⇒ �
 「来源 ↔ 设备」状态对齐清扫 ⇒ ⇒ ⇒ 而此前 cron **只调 `scan_stale`**
 ⇒ ⇒ ⇒ 那个窗口是**空的**。
 
-## 规则（SPEC P7 §4.3「状态联动」）
+## 规则（SPEC P7 §4.3「状态联动」· 批 2 Task 8 改口径 · 裁决 A3-①）
 
 | 来源状态 | 设备动作 |
 |---|---|
-| `STALE` / `CHANGED` | 设备 `CHECKED` ⇒ 标 `STALE` |
-| `CHANGE_PENDING` | 不动（设备数据仍与来源一致 ⇒ 前端「同步中」标记正确） |
-| `OBSOLETE` | 不动（FSM 里 `OBSOLETE` 是终态 ⇒ 自动置位不可逆） |
+| `STALE` | 设备 `CHECKED` ⇒ `STALE` |
+| `CHANGE_PENDING` | 设备 ⇒ `CHANGE_PENDING` |
+| `CHANGED` | 设备 ⇒ `CHANGED` |
+| `OBSOLETE` | 设备 ⇒ `OBSOLETE` + `equipment_status='D'` |
 | `CHECKED` | 不动（联动**不自动恢复**） |
+
+⚠️ **本文件守旧口径的**「设备本身非当前态 ⇒ 不碰」**那条**；
+⚠️ 四条**同状态映射**的逐条断言在
+`tests/services/equip_list/test_source_state_linkage_same_state.py`。
 """
 
 from __future__ import annotations
@@ -97,8 +102,12 @@ async def test_来源STALE_设备被联动为STALE(db_session, pump_and_equipmen
     assert eq.sign_status == RecordSignStatus9.STALE
 
 
-async def test_来源CHANGED_设备被联动为STALE(db_session, pump_and_equipment):
-    """来源 CHANGED（数据已变）⇒ 同样要联动。"""
+async def test_来源CHANGED_设备被联动为CHANGED(db_session, pump_and_equipment):
+    """来源 CHANGED（数据已变）⇒ 设备 ⇒ **`CHANGED`**（批 2 Task 8 改口径）。
+
+    ⚠️ **旧口径是「标 `STALE`」** ⇒ ⇒ ⇒ 「已变更」与「已陈旧」在设备侧
+    **分不开** ⇒ ⇒ ⇒ 改按 SPEC P7 §4.3「设备进入**相同状态**」。
+    """
     pump, eq = pump_and_equipment
     pump.sign_status = RecordSignStatus9.CHANGED
     await db_session.flush()
@@ -107,19 +116,22 @@ async def test_来源CHANGED_设备被联动为STALE(db_session, pump_and_equipm
 
     assert result["marked"] == 1
     await db_session.refresh(eq)
-    assert eq.sign_status == RecordSignStatus9.STALE
+    assert eq.sign_status == RecordSignStatus9.CHANGED
 
 
 @pytest.mark.parametrize(
     "source_status",
     [
         RecordSignStatus9.CHECKED,
-        RecordSignStatus9.CHANGE_PENDING,
-        RecordSignStatus9.OBSOLETE,
     ],
 )
 async def test_来源非陈旧_设备不动(db_session, pump_and_equipment, source_status):
-    """来源 CHECKED / CHANGE_PENDING / OBSOLETE ⇒ 设备**不动**。"""
+    """来源 `CHECKED` ⇒ 设备**不动**（联动**不自动恢复**）。
+
+    ⚠️ 旧口径这里还 parametrized 了 `CHANGE_PENDING` / `OBSOLETE`
+    ⇒ ⇒ ⇒ 批 2 Task 8（裁决 A3-①）改口径后它们**要动** ⇒ ⇒ ⇒ 挪到
+    `test_source_state_linkage_same_state.py` 逐条钉住。
+    """
     pump, eq = pump_and_equipment
     pump.sign_status = source_status
     await db_session.flush()

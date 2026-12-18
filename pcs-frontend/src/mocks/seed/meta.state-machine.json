@@ -142,6 +142,32 @@
       ]
     },
     {
+      "from": "CHECKED",
+      "action": "MARK_CHANGED",
+      "to": "CHANGED",
+      "allowed_roles": [
+        "DESIGNER",
+        "SYSTEM_ADMIN"
+      ],
+      "preconditions": [],
+      "side_effects": [
+        "AUDIT RECORD_TRANSITION"
+      ]
+    },
+    {
+      "from": "CHANGE_PENDING",
+      "action": "MARK_CHANGED",
+      "to": "CHANGED",
+      "allowed_roles": [
+        "DESIGNER",
+        "SYSTEM_ADMIN"
+      ],
+      "preconditions": [],
+      "side_effects": [
+        "AUDIT RECORD_TRANSITION"
+      ]
+    },
+    {
       "from": "CHANGE_PENDING",
       "action": "APPLY_CHANGE",
       "to": "CHANGED",
@@ -339,6 +365,20 @@
         "WRITE audit_log + 阻断下游引用",
         "AUDIT RECORD_OBSOLETED"
       ]
+    },
+    {
+      "from": "OBSOLETE",
+      "action": "RESTORE_FROM_OBSOLETE",
+      "to": "CHECKED",
+      "allowed_roles": [
+        "CHECKER",
+        "DESIGNER",
+        "SYSTEM_ADMIN"
+      ],
+      "preconditions": [],
+      "side_effects": [
+        "AUDIT EQUIP_LIST_RESTORED"
+      ]
     }
   ],
   "allowed": {
@@ -353,6 +393,7 @@
     ],
     "CHECKED": [
       "INITIATE_CHANGE",
+      "MARK_CHANGED",
       "MARK_STALE",
       "OBSOLETE"
     ],
@@ -368,6 +409,7 @@
     "CHANGE_PENDING": [
       "ABANDON_CHANGE",
       "APPLY_CHANGE",
+      "MARK_CHANGED",
       "OBSOLETE"
     ],
     "CHANGED": [
@@ -379,6 +421,8 @@
       "OBSOLETE",
       "REJECT_REVERSAL"
     ],
-    "OBSOLETE": []
+    "OBSOLETE": [
+      "RESTORE_FROM_OBSOLETE"
+    ]
   }
 }

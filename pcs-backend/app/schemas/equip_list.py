@@ -145,6 +145,23 @@ class EquipListBulkSyncResponse(BaseModel):
     )
 
 
+# --- 人工恢复（批 2 Task 8 · TODO-301 ② · 裁决 A3-①）-----------------------
+
+
+class EquipListRestoreResponse(BaseModel):
+    """**人工恢复**已作废设备的响应（`OBSOLETE` ⇒ `CHECKED`）。
+
+    ⚠️ 为什么需要它：来源 `OBSOLETE` ⇒ **联动**把设备置 `OBSOLETE`
+    ⇒ ⇒ ⇒ 而 `OBSOLETE` 在 9 态机里是**终态** ⇒ ⇒ ⇒ 自动置位**不可逆**
+    ⇒ ⇒ ⇒ 裁决明写「必须补人工恢复路径」⇒ ⇒ ⇒ 恢复**必须留痕**
+    ⇒ ⇒ ⇒ 响应里带「从哪态恢复到哪态」。
+    """
+
+    item: EquipListResponse = Field(..., description="恢复后的设备行")
+    restored_from: RecordSignStatus9 = Field(..., description="恢复前的签审状态")
+    restored_to: RecordSignStatus9 = Field(..., description="恢复后的签审状态")
+
+
 # --- 发布（ADR-0025 · 裁决实施批 D · TODO-240）-----------------------------
 
 

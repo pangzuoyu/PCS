@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
-from app.core.enums import AuditAction, EquipmentStatus, to_value
+from app.core.enums import AuditAction, EquipmentStatus, RecordSignStatus9, to_value
 from app.core.errors import ErrorResponse
 from app.db.session import get_db
 from app.schemas.equip_list import (
@@ -36,6 +36,7 @@ from app.schemas.equip_list import (
     EquipListBulkSyncResponse,
     EquipListListResponse,
     EquipListResponse,
+    EquipListRestoreResponse,
     EquipListSyncRequest,
     EquipListSyncResponse,
 )
@@ -477,10 +478,123 @@ async def sync_equipment(
 
 
 @router.post(
+    "/{equipment_id}/restore",
+    response_model=EquipListRestoreResponse,
+    summary="人工恢复已作废的设备（OBSOLETE ⇒ CHECKED）",
+)
+async def restore_equipment(
+    equipment_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    user: Annotated[_Actor, Depends(current_actor)],
+) -> EquipListRestoreResponse:
+    """**人工恢复**被联动置为 `OBSOLETE` 的设备（批 2 Task 8 · `TODO-301` ②）。
+
+    ## 为什么需要这个端点
+
+    裁决 A3-①：来源 `OBSOLETE` ⇒ **联动**把设备置 `OBSOLETE`
+    ⇒ ⇒ ⇒ 而 `OBSOLETE` 在 9 态机里是**终态**（无出边）⇒ ⇒ ⇒ 自动置位
+    **不可逆**⇒ ⇒ ⇒ 裁决明写「**必须补人工恢复路径**」。
+
+    ## 口径
+
+    - 角色：`DESIGNER` / `CHECKER` / `SYSTEM_ADMIN`（校核人也能撤 —— 他签的）。
+    - 设备**不是** `OBSOLETE` ⇒ 409 `EQUIP_LIST_RESTORE_NOT_OBSOLETE`。
+    - 跨项目 / 不存在 ⇒ **404**（与「不存在」**逐字同形**⇒ 枚举不出）。
+    - 恢复**留审计行** `EQUIP_LIST_RESTORED`（谁恢复的 / 从哪态到哪态 /
+      当时的 `equipment_status`）。
+
+    ⚠️ **`equipment_status` 本批**留 `D`**（不猜）⇒ ⇒ ⇒ 审计行记下当时的值
+    ⇒ ⇒ ⇒ 事后可对账 ⇒ ⇒ ⇒ 「恢复后设备该是什么生命周期态」**待人工给口径**
+    ⇒ ⇒ ⇒ 登记在 `TODOS.md`。
+    """
+    from fastapi import HTTPException
+    from sqlalchemy import select
+
+    from app.api.v1._guard import check_record_access_or_404
+    from app.core.errors import PcsError
+    from app.models.equipment import EquipmentList
+    from app.services.state_machine import (
+        InvalidTransition,
+        RoleForbidden,
+        StateMachineService,
+        StateTransition,
+    )
+
+    require_roles(user, "DESIGNER", "CHECKER", "SYSTEM_ADMIN")
+
+    record = (
+        await db.execute(
+            select(EquipmentList).where(EquipmentList.equipment_id == equipment_id)
+        )
+    ).scalar_one_or_none()
+    if record is None:
+        raise HTTPException(
+            status_code=404, detail=f"EquipmentList not found: {equipment_id}"
+        )
+    # ⚠️ **跨项目 ⇒ 404**（与「不存在」逐字同形 ⇒ 不泄漏存在性）
+    await check_record_access_or_404(
+        db,
+        user_id=user.user_id,
+        record=record,
+        actor_roles=user.roles,
+        not_found_message=f"EquipmentList not found: {equipment_id}",
+    )
+
+    restored_from = to_value(record.sign_status)
+    if restored_from != RecordSignStatus9.OBSOLETE.value:
+        raise PcsError(
+            code="EQUIP_LIST_RESTORE_NOT_OBSOLETE",
+            message=(
+                f"设备当前状态是 {restored_from}（不是 OBSOLETE）⇒ 不能恢复"
+            ),
+            status=409,
+        )
+
+    # ⚠️ `equipment_status` 的恢复值**待人工给口径**（本批留 `D` 并登记）
+    # ⇒ ⇒ ⇒ 审计行**必须**记下当时的值（否则事后无从对账）
+    equipment_status_before = record.equipment_status
+
+    try:
+        await StateMachineService(db).transition(
+            record=record,
+            transition=StateTransition.RESTORE_FROM_OBSOLETE,
+            actor_user_id=user.user_id,
+            actor_role=user.role,
+            reason="人工恢复已作废设备（TODO-301 ② · 裁决 A3-①）",
+            audit_extra={"equipment_status": equipment_status_before},
+        )
+    except RoleForbidden as e:
+        raise PcsError(
+            code="RECORD_ROLE_FORBIDDEN",
+            message=f"角色 {user.role} 不能执行 {StateTransition.RESTORE_FROM_OBSOLETE.value}",
+            status=403,
+        ) from e
+    except InvalidTransition as e:
+        raise PcsError(
+            code="RECORD_INVALID_TRANSITION",
+            message=f"{e.from_status} 不能执行 {e.transition}",
+            status=409,
+        ) from e
+
+    await db.commit()
+    await db.refresh(record)
+    source_statuses = await _source_status_map(db, [record])
+    return EquipListRestoreResponse(
+        item=_to_response(
+            record,
+            source_sign_status=source_statuses.get(
+                (record.source_module, record.source_record_id)
+            ),
+        ),
+        restored_from=RecordSignStatus9.OBSOLETE,
+        restored_to=RecordSignStatus9.CHECKED,
+    )
+
+
+@router.post(
     "/bulk-sync",
     response_model=EquipListBulkSyncResponse,
-    status_code=status.HTTP_200_OK,
-    responses={
+    status_code=status.HTTP_200_OK,    responses={
         404: {
             "description": (
                 "批次里有「源记录不存在 / 跨项目」的条目 —— 与单对象端点**同口径**"

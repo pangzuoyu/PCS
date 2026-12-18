@@ -9,14 +9,21 @@ ADR-0025 承诺「**设备联动最终一致性窗口 ≤ 5 分钟**」⇒ ⇒ �
 ⇒ 本模块提供 `sync_equipment_sources(session)` ⇒ 由 **5 分钟兜底 cron**
 （`scan_stale_full`）调用 ⇒ ⇒ ⇒ 窗口 ≤ 5 分钟。
 
-## 规则（SPEC P7 §4.3「状态联动」）
+## 规则（SPEC P7 §4.3「状态联动」· 批 2 Task 8 改口径 · 裁决 A3-①）
+
+**来源状态 ⇒ 设备进入**相同状态**：
 
 | 来源状态 | 设备动作 | 理由 |
 |---|---|---|
-| `STALE` / `CHANGED` | 设备 `CHECKED` ⇒ 标 `STALE` | 来源数据已不是当前态 ⇒ 设备数据同样不是 |
-| `CHANGE_PENDING` | **不动** | 设备数据仍与来源一致 ⇒ 前端「同步中」标记**正确显示** |
-| `OBSOLETE` | **不动** | FSM 里 `OBSOLETE` 是**终态** ⇒ 自动置位**不可逆** ⇒ 登记 TODO |
-| `CHECKED` | **不动** | 联动**不自动恢复** ⇒ ADR-0025「按**正常状态机路径**自然回到」 |
+| `STALE` | 设备 ⇒ `STALE` | 来源数据已不是当前态 ⇒ 设备数据同样不是 |
+| `CHANGE_PENDING` | 设备 ⇒ `CHANGE_PENDING` | 「同步中」在设备侧**也要看得见**（旧口径「不动」⇒ 永远显示不出来）|
+| `CHANGED` | 设备 ⇒ `CHANGED` | 「已变更」与「已陈旧」在设备侧**分不开** ⇒ 旧口径的偏差 |
+| `OBSOLETE` | 设备 ⇒ `OBSOLETE` + `equipment_status='D'` | 来源作废了、设备还活着 ⇒ 台账继续对外呈现一台**已作废**的设备 |
+| `CHECKED` | **不动** | 联动**不自动恢复** ⇒ 自动恢复的判据是「**重算哈希不变**」（另批）|
+
+⚠️ `OBSOLETE` 在 9 态机里是**终态** ⇒ ⇒ ⇒ 自动置位**不可逆**
+⇒ ⇒ ⇒ 裁决明写「**必须补人工恢复路径**」⇒ ⇒ ⇒ 端点
+`POST /equipment-list/{id}/restore`（`RESTORE_FROM_OBSOLETE` ⇒ `CHECKED`）。
 
 ## 规则（SPEC P7 §4.3「自动同步」+ SPEC P9 §3.2.5 总开关）
 
@@ -63,13 +70,32 @@ logger = logging.getLogger(__name__)
 #: SPEC P9 §3.2.5「是否允许自动同步设备表」的系统参数键（CHECKED 触发同步的总开关）
 AUTO_SYNC_SETTING_KEY = "equip_list.auto_sync_enabled"
 
-#: 来源落在这些状态 ⇒ 设备该被联动（来源的数据已不是当前态）
-SOURCE_STALE_STATES = frozenset(
-    {RecordSignStatus9.STALE.value, RecordSignStatus9.CHANGED.value}
-)
+#: 来源状态 ⇒ **设备进入相同状态**（批 2 Task 8 · `TODO-301` ①② · 裁决 A3-①）
+#:
+#: ⚠️ **旧口径**是「来源 `STALE` / `CHANGED` ⇒ 设备一律标 `STALE`」
+#: ⇒ ⇒ ⇒ 「已变更」与「已陈旧」在设备侧**分不开**⇒ ⇒ ⇒ 改按 SPEC P7 §4.3
+#: 「状态联动 ⇒ 设备进入**相同状态**」逐条对应。
+SOURCE_TO_DEVICE_STATE: dict[str, str] = {
+    RecordSignStatus9.STALE.value: RecordSignStatus9.STALE.value,
+    RecordSignStatus9.CHANGE_PENDING.value: RecordSignStatus9.CHANGE_PENDING.value,
+    RecordSignStatus9.CHANGED.value: RecordSignStatus9.CHANGED.value,
+    RecordSignStatus9.OBSOLETE.value: RecordSignStatus9.OBSOLETE.value,
+}
 
-#: 清扫只看这些状态的设备行（SPEC P7 §4.3 的动作列：「设备 CHECKED ⇒ MARK_STALE」）
-DEVICE_LINKABLE_STATES = frozenset({RecordSignStatus9.CHECKED.value})
+#: 清扫只看这些状态的设备行。
+#:
+#: | 设备态 | 为什么在集合里 |
+#: |---|---|
+#: | `CHECKED` | 主路径：设备是当前态 ⇒ 来源变了要跟随 |
+#: | `CHANGE_PENDING` | **续段**：来源走过 `CHANGE_PENDING` ⇒ 设备跟着进了 ⇒ ⇒ ⇒ 来源再进 `CHANGED` ⇒ ⇒ ⇒ 设备**不能卡在** `CHANGE_PENDING`（清扫只做**一跳**）⇒ ⇒ ⇒ 必须能被扫到 |
+#:
+#: ⚠️ **`STALE` 不在集合里** ⇒ ⇒ ⇒ 设备被标 `STALE` 后 ⇒ 来源再变
+#: ⇒ ⇒ ⇒ 设备**不动**（人工处置 `RESOLVE_STALE_*` 的地盘）⇒ ⇒ ⇒ 「来源
+#: `CHANGED` 而设备 `STALE`」这类组合**没有直连转移** ⇒ ⇒ ⇒ 登记为
+#: **缺口**（本批不做 · 见 `TODOS.md`）。
+DEVICE_LINKABLE_STATES = frozenset(
+    {RecordSignStatus9.CHECKED.value, RecordSignStatus9.CHANGE_PENDING.value}
+)
 
 
 async def sync_equipment_sources(
@@ -80,7 +106,7 @@ async def sync_equipment_sources(
 
     一轮里做**两件事**（SPEC P7 §4.3「设备同步触发规则」把两者列成**两行**）：
 
-    1. **状态联动**：来源 STALE/CHANGED ⇒ 设备 CHECKED ⇒ 标 STALE。
+    1. **状态联动**：来源状态 ⇒ 设备进入**相同状态**（见文件头规则表）。
     2. **自动同步**：来源 CHECKED + 模块 `auto_sync=True` + 设备行**缺失**
        ⇒ 自动创建设备行（受 `equip_list.auto_sync_enabled` 总开关闸）。
 
@@ -88,7 +114,7 @@ async def sync_equipment_sources(
     共用同一个列表 ⇒ ⇒ ⇒ worker 提交后一次性 `publish`。
 
     Returns:
-        ``{"marked": 被标 STALE 的设备数, "sources": 触发联动的来源数,
+        ``{"marked": 被联动到来源同状态的设备数, "sources": 触发联动的来源数,
         "created": 自动创建的设备数}``。
     """
     engine = CIAEngine(session, pending=pending)
@@ -127,7 +153,9 @@ async def sync_equipment_sources(
         for key, device_rows in by_source.items():
             module, source_id = key
             status = statuses.get(key)
-            if status not in SOURCE_STALE_STATES:
+            target = SOURCE_TO_DEVICE_STATE.get(status)
+            if target is None:
+                # 来源 `CHECKED`（或词表外）⇒ 无联动目标 ⇒ 不动
                 continue
             sources += 1
             spec = get_source_spec(module)
@@ -136,10 +164,11 @@ async def sync_equipment_sources(
                 spec=spec,
                 record_type=spec.orm_cls.__name__,
                 record_id=source_id,
+                target_state=target,
             )
         if marked:
             logger.info(
-                "设备联动清扫：%d 台设备被标 STALE（%d 个来源）", marked, sources
+                "设备联动清扫：%d 台设备被联动到来源同状态（%d 个来源）", marked, sources
             )
 
     created = await _auto_create_devices(session)
@@ -310,6 +339,6 @@ def _source_service_for(spec, disc_vals: tuple) -> str:
 __all__ = [
     "AUTO_SYNC_SETTING_KEY",
     "DEVICE_LINKABLE_STATES",
-    "SOURCE_STALE_STATES",
+    "SOURCE_TO_DEVICE_STATE",
     "sync_equipment_sources",
 ]
