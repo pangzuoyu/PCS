@@ -70,7 +70,7 @@ async def test_generate_returns_202_and_task_id(grant_actor_project, strict_clie
 
     r = await strict_client.post(
         "/api/v1/report/generate",
-        json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
+        json={"report_type": "PUMP_DATA_TABLE", "project_id": str(project_id),
               "record_ids": [], "output_format": "pdf"},
         headers=auth_pc)
     assert r.status_code == 202, r.text
@@ -81,7 +81,7 @@ async def test_generate_rejects_unknown_format(strict_client, auth_pc, project_i
     """未知格式必须在**入队前**就拒 —— 让 worker 去渲染再失败是浪费一个槽位。"""
     r = await strict_client.post(
         "/api/v1/report/generate",
-        json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
+        json={"report_type": "PUMP_DATA_TABLE", "project_id": str(project_id),
               "record_ids": [], "output_format": "exe"},
         headers=auth_pc)
     assert r.status_code == 400
@@ -102,7 +102,7 @@ async def test_generate_accepts_every_renderer_supported_format(
 
     r = await strict_client.post(
         "/api/v1/report/generate",
-        json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
+        json={"report_type": "PUMP_DATA_TABLE", "project_id": str(project_id),
               "record_ids": [], "output_format": fmt},
         headers=auth_pc)
     assert r.status_code == 202, f"{fmt} 被 generate 拒了：{r.text}"
@@ -469,7 +469,7 @@ async def test_enqueue_carries_task_and_arguments(grant_actor_project, fake_arq,
 async def _post(strict_client, auth_pc, project_id, fmt="pdf"):
     return await strict_client.post(
         "/api/v1/report/generate",
-        json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
+        json={"report_type": "PUMP_DATA_TABLE", "project_id": str(project_id),
               "record_ids": [], "output_format": fmt}, headers=auth_pc)
 
 
@@ -559,7 +559,7 @@ async def test_generate_returns_report_file_id_so_status_can_be_polled(
 
     r = await strict_client.post(
         "/api/v1/report/generate",
-        json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
+        json={"report_type": "PUMP_DATA_TABLE", "project_id": str(project_id),
               "record_ids": [], "output_format": "pdf"},
         headers=auth_pc)
     assert r.status_code == 202, r.text
@@ -596,7 +596,7 @@ async def test_generate_enqueues_with_the_same_id_as_the_row(
 
     r = await strict_client.post(
         "/api/v1/report/generate",
-        json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
+        json={"report_type": "PUMP_DATA_TABLE", "project_id": str(project_id),
               "record_ids": [], "output_format": "pdf"},
         headers=auth_pc)
     assert r.status_code == 202, r.text
@@ -638,7 +638,7 @@ async def test_enqueue_failure_marks_the_pending_row_failed(
 
     r = await strict_client.post(
         "/api/v1/report/generate",
-        json={"report_type": "EQUIPMENT_LIST", "project_id": str(project_id),
+        json={"report_type": "PUMP_DATA_TABLE", "project_id": str(project_id),
               "record_ids": [], "output_format": "pdf"},
         headers=auth_pc)
     assert r.status_code == 503, f"实得 {r.status_code}：{r.text}"

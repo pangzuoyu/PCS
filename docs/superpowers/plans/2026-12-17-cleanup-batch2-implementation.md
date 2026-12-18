@@ -749,34 +749,45 @@ git commit -m "feat(batch2): 发布闸加四类边界硬阻断（409 x4）"
 
 **Files:**
 - Modify: `pcs-backend/app/api/v1/report.py:146`（`generate_report` 入口加拦截）
-- Modify: `pcs-backend/app/services/report/report_service.py:440`（`generate` 内部也拒 ⇒ **双保险**）
+- Modify: `pcs-backend/app/services/report/report_service.py:79`（新增共享口径函数 `assert_report_type_generatable` ⇒ **双保险**）
+- Modify: `pcs-backend/app/workers/report_tasks.py:190`（worker 兜底 ⇒ 旧 job 也拦）
+- Modify: `pcs-backend/app/services/equip_list/publish.py:477`（发布路径**不带**豁免开关 ⇒ 见落地实况 §3）
 - Test: `pcs-backend/tests/api/v1/test_report_equipment_list_blocked.py`
+- Test: `pcs-backend/tests/workers/test_report_tasks.py`（兜底那条 + 既有 29 条换 report_type）
 
 **Interfaces:**
 - 消费：无（独立 Task）
 - 产出：新错误码 **`REPORT_EQUIPMENT_LIST_BLOCKED`**（409）⇒ 设备一览表**只有发布端点一条路**
+- 产出：`report_service.assert_report_type_generatable(report_type: str) -> None`（**两个公开入口共用** ⇒ 同一个码）
 
-- [ ] **Step 1: 写失败的测试**（两条）
+- [x] **Step 1: 写失败的测试**（四条 API + 一条 worker）
 
-`test_report_generate_rejects_equipment_list`（`report_type="EQUIPMENT_LIST"` ⇒ **409** `REPORT_EQUIPMENT_LIST_BLOCKED`，且**没有**建 PENDING 行）·
-`test_report_generate_still_allows_other_types`（其它 report_type ⇒ 202 照旧）
+API（`tests/api/v1/test_report_equipment_list_blocked.py`）：
+① `test_设备一览表_生成端点拒_409`（409 + 码 `REPORT_EQUIPMENT_LIST_BLOCKED`）·
+② `test_设备一览表_生成端点拒_零PENDING行`（**零** PENDING 行）·
+③ `test_其它报表类型_照旧202`（其它 report_type ⇒ 202 照旧 + 入队参数对）·
+④ `test_设备一览表_无权用户仍404`（**闸位**回归钉子 ⇒ 无权仍 404）
 
-- [ ] **Step 2: 跑测试 ⇒ FAIL**
+worker（`tests/workers/test_report_tasks.py`）：
+⑤ `test_设备一览表_任务体兜底拦`（行标 FAILED · **不产出文件**）
+
+- [x] **Step 2: 跑测试 ⇒ FAIL**
 
 Run: `cd pcs-backend && uv run pytest tests/api/v1/test_report_equipment_list_blocked.py -v`
 Expected: FAIL（当前会入队）
 
-- [ ] **Step 3: 实现拦截**（**放在建 PENDING 行之前** ⇒ 不占队列槽位）
+- [x] **Step 3: 实现拦截**（**放在建 PENDING 行之前** ⇒ 不占队列槽位）
 
-`app/api/v1/report.py::generate_report`：`if body.report_type == "EQUIPMENT_LIST": raise PcsError(code="REPORT_EQUIPMENT_LIST_BLOCKED", status=409)`。
-`app/services/report/report_service.py::generate`：**同样拒**（worker 直调路径也拦 ⇒ 防绕过）。
+`app/services/report/report_service.py`：新增 `assert_report_type_generatable(report_type)`（抛 `PcsError(code="REPORT_EQUIPMENT_LIST_BLOCKED", status=409)`）。
+`app/api/v1/report.py::generate_report`：调它（**排在项目访问守卫之后** · **建 PENDING 行之前**）。
+`app/workers/report_tasks.py::generate_report_task`：也调它（**兜底**）。
 
-- [ ] **Step 4: 跑测试 ⇒ PASS**
+- [x] **Step 4: 跑测试 ⇒ PASS**
 
-Run: `cd pcs-backend && uv run pytest tests/api/v1/test_report_equipment_list_blocked.py -v`
+Run: `cd pcs-backend && uv run pytest tests/api/v1/test_report_equipment_list_blocked.py tests/workers/test_report_tasks.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pcs-backend/app/api/v1/report.py pcs-backend/app/services/report/report_service.py pcs-backend/tests/api/v1/test_report_equipment_list_blocked.py
@@ -786,6 +797,68 @@ git commit -m "feat(batch2): /report/generate 拦 EQUIPMENT_LIST（409）"
 **判据**：409 + **零** PENDING 行 + 其它 report_type 不受影响。
 
 **风险**：⚠️ 有前端/脚本在用 `report_type="EQUIPMENT_LIST"` ⇒ ⇒ ⇒ **前端搜索一遍**（`pcs-frontend/src` grep `EQUIPMENT_LIST`）⇒ 有 ⇒ 登记到 Task 13。
+
+#### 落地实况（2026-12-18）
+
+**1. 闸位（三处，顺序有讲究）**
+
+| 位置 | 作用 | 排在 |
+|---|---|---|
+| `app/api/v1/report.py::generate_report` | 第一道（入队前 ⇒ 不占队列槽位）| 项目访问守卫**之后** · 建 PENDING 行**之前** |
+| `app/workers/report_tasks.py::generate_report_task` | 兜底（防「闸落地前入队的旧 job」被新 worker 跑出来）| `report_service.generate` 调用**之前** |
+| `app/services/report/report_service.py::assert_report_type_generatable` | **唯一口径**（两个入口共用 ⇒ 同一个码 ⇒ 不会漂）| — |
+
+⚠️ **闸位为什么排在项目访问守卫之后** ⇒ ⇒ ⇒ 无权用户仍拿 **404**（**既有码不变**
+⇒ ⇒ ⇒ 契约零变化）⇒ ⇒ ⇒ 排前面的话无权用户的码会从 404 变成 409 ⇒ ⇒ ⇒
+`tests/api/v1/test_report_project_guard.py::test_generate_into_an_unauthorized_project_is_404`
+会红 ⇒ ⇒ ⇒ ④ 那条用例就是这条的**回归钉子**。
+
+**2. ⚠️ 偏离计划：「`generate` 内部也拒」改成了「两个公开入口共用一个口径函数」**
+
+计划原写「`report_service.py::generate`：**同样拒**（worker 直调路径也拦 ⇒ 防绕过）」。
+**照字面做会打死两条真路径**：
+① **合法发布路径** `app/services/equip_list/publish.py::build_publish_artifact`
+   —— 它**就调** `report_service.generate(report_type="EQUIPMENT_LIST")` ⇒ ⇒ ⇒
+   在引擎里一刀切 ⇒ ⇒ ⇒ **发布端点自己也发不出去** ⇒ ⇒ ⇒ 与裁决 ③ 直接冲突；
+② `tests/services/report/` + `tests/benchmarks/` 里 **~15 处**服务层调用
+   （报告引擎的公共出口被报告定义 / 样式 / golden 文件 / 基准测试共用）。
+
+⇒ ⇒ ⇒ 改成**共享口径函数 + 两个公开入口**（端点 + worker）⇒ ⇒ ⇒
+计划要的效果（worker 直调路径也拦 ⇒ 防绕过）**一样拿到**，
+而发布路径与服务层调用**零影响** ⇒ ⇒ ⇒ 引擎的 docstring 里写明了
+「**为什么不拦在引擎里**」⇒ ⇒ ⇒ 免得下一个读代码的人「顺手挪回去」。
+
+**3. 发布路径不带豁免开关**
+
+`build_publish_artifact` **不传**任何 `allow_equipment_list` 开关 ⇒ ⇒ ⇒
+因为闸**不在引擎里** ⇒ ⇒ ⇒ 这条路**根本走不到**那两个入口 ⇒ ⇒ ⇒ 不需要豁免。
+
+**4. 既有测试的连带改动（`tests/workers/test_report_tasks.py` 29 条 + `tests/api/v1/test_report.py` 7 处）**
+
+`report_type="EQUIPMENT_LIST"` 一律换成 **`PUMP_DATA_TABLE`** ⇒ ⇒ ⇒
+因为任务体 / 端点现在**受理**不了设备一览表 ⇒ ⇒ ⇒ 这些用例测的是
+**任务体机制**（状态持久化 / 重试审计 / 僵死回收）与**端点契约**，
+不是设备一览表 ⇒ ⇒ ⇒ 换一个**不受理**的类型即可 ⇒ ⇒ ⇒ 实测 29 + 7 条全绿。
+
+**5. 变异自证（2 处，逐个红）**
+
+| 变异 | 结果 |
+|---|---|
+| 删掉 `report.py` 的守卫调用 | `test_设备一览表_生成端点拒_409` · `…_零PENDING行` **红**（另两条绿 —— 它们本就不依赖这道闸）|
+| 删掉 `report_tasks.py` 的守卫调用 | `test_设备一览表_任务体兜底拦` **红** |
+
+**6. 契约零变化** ⇒ 无需重生成 `openapi.json` / `api.d.ts`（错误码目录是
+**全仓 AST 自动派生**的 ⇒ 源码出现即可 ⇒ `/meta/error-codes` 自动带上）。
+
+**7. 前端 / 脚本侧零调用方** ⇒ `pcs-frontend/src` 与 `pcs-backend/scripts`
+grep `EQUIPMENT_LIST` ⇒ **零命中** ⇒ ⇒ ⇒ 计划「风险」那条**不成立**。
+
+**8. 遗留一个登记项**（见「尚未解决的问题」）：**报告定义执行路径**
+（`report-builder` 的 execute ⇒ `report_service.store_rendered`）也能产出
+设备一览表形态的**自定义报表**（带「非发布件」水印 · 标题 `CUSTOM_*`）
+⇒ ⇒ ⇒ 它**不是**发布件 ⇒ ⇒ ⇒ 本批**不拦** ⇒ ⇒ ⇒ 但「设备一览表只有发布端点一条路」
+这句话对它**不严格成立** ⇒ ⇒ ⇒ 登记待裁。
+
 
 ---
 
@@ -1347,10 +1420,11 @@ git commit -m "chore(batch2): 台账留痕 + 批末闸门结论（8 条 A 组落
 5. **来源未知 ⇒ 拦下手工录入设备**（Task 4）—— `source_module` 为空的设备**无法发布** ⇒ 是否给「人工设备」单列口径 ⇒ **待裁**（本批按裁决严闸，**没开后门**）。
 6. **没有血缘的来源永远判不出 STALE**（Task 7 风险 · **逐模块实测过**）—— 基线来自 `data_lineage` 血缘行 ⇒ `latest is None ⇒ continue` ⇒ ⇒ ⇒ **8 个模块里只有 `PUMP` / `VESSEL` / `PSV` 真有血缘**（`HEAT` 一支有一支没有 · `CV` 根本不调 `finalize_calc_record` · `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL` 全 `[]`）⇒ ⇒ ⇒ ⇒ **`TODO-306` 与 `TODO-301`③ 都只能「部分闭」** ⇒ ⇒ ⇒ ⇒ 剩下 4 个模块要判 STALE ⇒ ⇒ ⇒ 得换**基线机制**（血缘行走不通：它们**没有源流 id** · `PSYCHRO` 注释明写「类计算，无源流」）⇒ ⇒ ⇒ ⇒ **新设计 ⇒ 待裁**。
 7. **`EquipmentStatus='D'` 与「已作废设备不可再编辑」的既有约束**是否打架（Task 8 风险）⇒ 本批只做 FSM 侧 ⇒ 若真库有约束 ⇒ 待查。
-8. **`/report/generate` 的 `EQUIPMENT_LIST` 现有调用方**（Task 5 风险）⇒ 前端/脚本若有 ⇒ 需登记 ⇒ 本批只改后端。
+8. ~~**`/report/generate` 的 `EQUIPMENT_LIST` 现有调用方**（Task 5 风险）~~ ⇒ ⇒ ⇒ **2026-12-18 实测**：`pcs-frontend/src` + `pcs-backend/scripts` grep `EQUIPMENT_LIST` ⇒ **零命中** ⇒ ⇒ ⇒ 风险**不成立** ⇒ ⇒ ⇒ 只改后端即可。
 9. **`TODO-312`（前端发布向导）在批 3** ⇒ 本批发布端点**没有前端入口** ⇒ 严闸落地后**前端暂时发不出去**（只能 curl）⇒ 批 3 补。
 10. **`TODO-147`（pgvector 维度）与 `TODO-307`（M8 之外的余项）** ⇒ 仍开着 ⇒ 不在本批。
 11. **批 1 的默认车道曾红 1 条**（`test_observed_p99_under_500ms[SIGN]` ⇒ p99 3637ms > 500ms）⇒ 单跑绿 ⇒ **负载型 flake** ⇒ 本批的车道结论**必须写 skip 数 + 是否复跑** ⇒ 别把它当「稳定的绿」。
 12. **AI 端点的可观测契约变了**（Task 11）—— 「已认证 + **无项目上下文**」从 **501** 变成 **403** ⇒ ⇒ ⇒ 这是**对外可见的**行为变更（虽然**前端零调用方** · 只有生成的类型里有这 5 条路径 ⇒ ⇒ ⇒ 实际影响面 = 外部脚本 / 联调方）⇒ ⇒ ⇒ **需在台账登记**，并确认「**先 503（出口）后 403（角色）**」这个闸序是人要的。
 13. **计划漏了一处工厂，已补**（Task 0 实测 · 2026-12-18）—— `scripts/seed_project_templates.py:227` 的 `version_purpose="DRAFT"`（**矩阵侧**）⇒ ⇒ ⇒ 计划原先只列 2 处 ⇒ ⇒ ⇒ ⇒ 现为 **5 处**（NOTE §5.1）⇒ ⇒ ⇒ ⇒ **教训**：手抄「工厂清单」⇒ ⇒ ⇒ **必扫全仓**（`grep -rn 'version_purpose="' app/ scripts/`）⇒ ⇒ ⇒ ⇒ **漏改 = 假绿**。
-14. **报告侧的 `DESIGN` 不在归一范围**（Task 0 实测）—— `tests/services/report/test_qr_signature.py:64/:85/:103/:120` 的 `version_purpose="DESIGN"` 是 `build_qr_payload` 的**自由文本**（报告二维码载荷）⇒ ⇒ ⇒ **不是版本目的** ⇒ ⇒ ⇒ **不许顺手改**（越界）⇒ ⇒ ⇒ 已在 NOTE §5.4 登记。
+14. **报告侧的 `DESIGN` 不在归一范围**（Task 0 实测）—— `tests/services/report/test_qr_signature.py:64/:85/:103/:120` 的 `version_purpose="DESIGN"` 是 `build_qr_payload` 的**自由文本**（报告二维码载荷）⇒ ⇒ ⇒ **不是版本目的**⇒ ⇒ ⇒ **不许顺手改**（越界）⇒ ⇒ ⇒ 已在 NOTE §5.4 登记。
+15. **「设备一览表只有发布端点一条路」对**报告定义执行路径**不严格成立**（Task 5 实测）—— `report-builder` 的 execute ⇒ `report_service.store_rendered`（**不是** `generate`）⇒ ⇒ ⇒ 它能产出设备一览表形态的**自定义报表**（标题 `CUSTOM_*` · 带「非发布件」水印）⇒ ⇒ ⇒ 本批**不拦**它（它**不是发布件**）⇒ ⇒ ⇒ 但那句话对它**不成立** ⇒ ⇒ ⇒ **是否要拦 ⇒ 待裁**（拦 ⇒ 自定义报表里就不能引用设备表做数据源；不拦 ⇒ 「一条路」的说法要改成「**普通报表生成**只有发布端点一条路」）。

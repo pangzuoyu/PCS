@@ -192,6 +192,12 @@ async def generate_report_task(
             # 之后 monkeypatch 本模块属性/同名 import 改不到它，测试成假绿
             # （bug-150 同族）。
             from app.services.report import report_service
+            # ⚠️ **设备一览表只有发布端点一条路**（`TODO-309` · 批 2 Task 5）
+            # ⇒ ⇒ ⇒ 这里是**兜底**：闸也在端点（`POST /report/generate`）上，
+            # ⇒ ⇒ ⇒ 但**闸落地前**入队的 job 仍会被新 worker 跑出来
+            # ⇒ ⇒ ⇒ 兜底拦住 ⇒ ⇒ ⇒ 落到下面的失败处理（标 FAILED + 写审计）
+            # ⇒ ⇒ ⇒ ⇒ 而不是**默默生成一份非发布件的设备一览表**。
+            report_service.assert_report_type_generatable(report_type)
             out = await report_service.generate(
                 report_type=report_type, project_id=pid,
                 record_ids=[uuid.UUID(r) for r in record_ids],

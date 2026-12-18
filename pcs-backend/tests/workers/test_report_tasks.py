@@ -71,13 +71,21 @@ async def _make_row(db, project_id, *, status, heartbeat_at, seed="seed"):
 
 # --- 成功路径 ---------------------------------------------------------------
 
+# ⚠️ **本文件的 `report_type` 一律用 `PUMP_DATA_TABLE`**（原 `EQUIPMENT_LIST`）
+# ⇒ ⇒ ⇒ 原因：`TODO-309`（批 2 Task 5）给「普通报表生成」加了一道闸 ⇒ ⇒ ⇒
+# **设备一览表不受理普通报表生成请求**（它只有发布端点一条路）⇒ ⇒ ⇒
+# ⇒ ⇒ ⇒ 任务体是「普通报表生成」的**兜底闸位** ⇒ ⇒ ⇒ 拿设备一览表跑任务体
+# ⇒ ⇒ ⇒ 会被**当场拦下** ⇒ ⇒ ⇒ 这些用例测的是**任务体机制**（状态持久化 /
+# 重试审计 / 僵死回收），不是设备一览表 ⇒ ⇒ ⇒ 换一个**不受理**的类型即可。
+# ⇒ ⇒ ⇒ **别改回去** —— 改回去会让这 29 条用例集体变红（不是「顺手改回来」）。
+
 
 @pytest.mark.asyncio
 async def test_task_persists_status_and_returns_file_id(db, project_id):
     """返回 report_file_id（uuid 字符串）—— ARQ 的返回值要能回传给调用方。"""
     out = await generate_report_task(
         _job_ctx(db),
-        report_type="EQUIPMENT_LIST", project_id=str(project_id),
+        report_type="PUMP_DATA_TABLE", project_id=str(project_id),
         record_ids=[], output_format="pdf", style_json={}, ctx_vars=CTX_VARS)
     assert isinstance(out, str) and len(out) == 36
 
@@ -101,7 +109,7 @@ async def test_task_creates_pending_row_before_rendering(db, project_id):
     generate_report_task.__globals__["_mark_pending"] = spy
     try:
         await generate_report_task(
-            _job_ctx(db), report_type="EQUIPMENT_LIST",
+            _job_ctx(db), report_type="PUMP_DATA_TABLE",
             project_id=str(project_id), record_ids=[], output_format="pdf",
             style_json={}, ctx_vars=CTX_VARS)
     finally:
@@ -120,7 +128,7 @@ async def test_task_marks_row_succeeded_with_real_path(db, project_id):
     from app.models.report import ReportFile
 
     out = await generate_report_task(
-        _job_ctx(db), report_type="EQUIPMENT_LIST", project_id=str(project_id),
+        _job_ctx(db), report_type="PUMP_DATA_TABLE", project_id=str(project_id),
         record_ids=[], output_format="pdf", style_json={}, ctx_vars=CTX_VARS)
 
     row = (await db.execute(select(ReportFile))).scalar_one()
@@ -141,11 +149,11 @@ async def test_same_content_reuses_existing_file_across_async_boundary(db, proje
     正确处置：删掉自己的 PENDING 行、返回已有行（与同步路径同语义）。
     """
     a = await generate_report_task(
-        _job_ctx(db, job_id="job-a"), report_type="EQUIPMENT_LIST",
+        _job_ctx(db, job_id="job-a"), report_type="PUMP_DATA_TABLE",
         project_id=str(project_id), record_ids=[], output_format="pdf",
         style_json={}, ctx_vars=CTX_VARS)
     b = await generate_report_task(
-        _job_ctx(db, job_id="job-b"), report_type="EQUIPMENT_LIST",
+        _job_ctx(db, job_id="job-b"), report_type="PUMP_DATA_TABLE",
         project_id=str(project_id), record_ids=[], output_format="pdf",
         style_json={}, ctx_vars=CTX_VARS)
     assert a == b, "同内容两次异步生成应复用同一个 report_file_id"
@@ -181,7 +189,7 @@ async def test_task_keeps_the_row_id_the_endpoint_handed_out(db, project_id):
     generate_report_task.__globals__["_mark_pending"] = spy
     try:
         out = await generate_report_task(
-            _job_ctx(db), report_type="EQUIPMENT_LIST", project_id=str(project_id),
+            _job_ctx(db), report_type="PUMP_DATA_TABLE", project_id=str(project_id),
             record_ids=[], output_format="pdf", style_json={}, ctx_vars=CTX_VARS)
     finally:
         generate_report_task.__globals__["_mark_pending"] = orig
@@ -228,11 +236,11 @@ async def test_duplicate_generation_keeps_the_second_rows_id_resolvable(db, proj
     generate_report_task.__globals__["_mark_pending"] = spy
     try:
         first = await generate_report_task(
-            _job_ctx(db, job_id="job-a"), report_type="EQUIPMENT_LIST",
+            _job_ctx(db, job_id="job-a"), report_type="PUMP_DATA_TABLE",
             project_id=str(project_id), record_ids=[], output_format="pdf",
             style_json={}, ctx_vars=CTX_VARS)
         second = await generate_report_task(
-            _job_ctx(db, job_id="job-b"), report_type="EQUIPMENT_LIST",
+            _job_ctx(db, job_id="job-b"), report_type="PUMP_DATA_TABLE",
             project_id=str(project_id), record_ids=[], output_format="pdf",
             style_json={}, ctx_vars=CTX_VARS)
     finally:
@@ -283,7 +291,7 @@ async def test_duplicate_generation_does_not_overwrite_the_delivered_file(
     monkeypatch.setattr(report_service, "_render_sync", spy)
 
     first = await generate_report_task(
-        _job_ctx(db, job_id="job-a"), report_type="EQUIPMENT_LIST",
+        _job_ctx(db, job_id="job-a"), report_type="PUMP_DATA_TABLE",
         project_id=str(project_id), record_ids=[], output_format="pdf",
         style_json={}, ctx_vars=CTX_VARS)
 
@@ -295,7 +303,7 @@ async def test_duplicate_generation_does_not_overwrite_the_delivered_file(
     before = path.read_bytes()
 
     await generate_report_task(
-        _job_ctx(db, job_id="job-b"), report_type="EQUIPMENT_LIST",
+        _job_ctx(db, job_id="job-b"), report_type="PUMP_DATA_TABLE",
         project_id=str(project_id), record_ids=[], output_format="pdf",
         style_json={}, ctx_vars=CTX_VARS)
 
@@ -332,7 +340,7 @@ async def test_failure_sets_failed_status_and_writes_audit(db, project_id, monke
     # 而终态只在最后一次存在。
     with pytest.raises(RuntimeError):
         await generate_report_task(
-            _job_ctx(db, job_try=MAX_TRIES), report_type="EQUIPMENT_LIST",
+            _job_ctx(db, job_try=MAX_TRIES), report_type="PUMP_DATA_TABLE",
             project_id=str(project_id), record_ids=[],
             output_format="pdf", style_json={}, ctx_vars=CTX_VARS)
     await db.commit()
@@ -364,7 +372,7 @@ async def test_each_failed_attempt_writes_one_audit_row(db, project_id, monkeypa
     for attempt in (1, 2):
         with pytest.raises(RuntimeError):
             await generate_report_task(
-                _job_ctx(db, job_try=attempt), report_type="EQUIPMENT_LIST",
+                _job_ctx(db, job_try=attempt), report_type="PUMP_DATA_TABLE",
                 project_id=str(project_id), record_ids=[], output_format="pdf",
                 style_json={}, ctx_vars=CTX_VARS)
 
@@ -395,7 +403,7 @@ async def test_failure_marks_row_failed_with_error_message(db, project_id, monke
     # 而终态只在最后一次存在。
     with pytest.raises(RuntimeError):
         await generate_report_task(
-            _job_ctx(db, job_try=MAX_TRIES), report_type="EQUIPMENT_LIST",
+            _job_ctx(db, job_try=MAX_TRIES), report_type="PUMP_DATA_TABLE",
             project_id=str(project_id), record_ids=[],
             output_format="pdf", style_json={}, ctx_vars=CTX_VARS)
 
@@ -433,7 +441,7 @@ async def test_retry_and_final_failure_are_distinguishable_exceptions(
 
     def _call(try_no):
         return generate_report_task(
-            _job_ctx(db, job_try=try_no), report_type="EQUIPMENT_LIST",
+            _job_ctx(db, job_try=try_no), report_type="PUMP_DATA_TABLE",
             project_id=str(project_id), record_ids=[],
             output_format="pdf", style_json={}, ctx_vars=CTX_VARS)
 
@@ -470,7 +478,7 @@ async def test_retry_after_failure_reuses_same_row(db, project_id, monkeypatch):
     monkeypatch.setattr(report_service, "generate", flaky)
     with pytest.raises(RuntimeError):
         await generate_report_task(
-            _job_ctx(db, job_try=1), report_type="EQUIPMENT_LIST",
+            _job_ctx(db, job_try=1), report_type="PUMP_DATA_TABLE",
             project_id=str(project_id), record_ids=[], output_format="pdf",
             style_json={}, ctx_vars=CTX_VARS)
     # flaky 第二次返回 None → _finalize 会因 out=None 抛 AttributeError，
@@ -481,7 +489,7 @@ async def test_retry_after_failure_reuses_same_row(db, project_id, monkeypatch):
     from arq import Retry
     with pytest.raises((AttributeError, TypeError, Retry)):
         await generate_report_task(
-            _job_ctx(db, job_try=2), report_type="EQUIPMENT_LIST",
+            _job_ctx(db, job_try=2), report_type="PUMP_DATA_TABLE",
             project_id=str(project_id), record_ids=[], output_format="pdf",
             style_json={}, ctx_vars=CTX_VARS)
 
@@ -672,7 +680,7 @@ async def test_failure_state_is_committed_not_just_left_in_the_session(
     # 而终态只在最后一次存在。
     with pytest.raises(RuntimeError):
         await generate_report_task(
-            _job_ctx(db, job_try=MAX_TRIES), report_type="EQUIPMENT_LIST",
+            _job_ctx(db, job_try=MAX_TRIES), report_type="PUMP_DATA_TABLE",
             project_id=str(project_id), record_ids=[],
             output_format="pdf", style_json={}, ctx_vars=CTX_VARS)
 
@@ -702,7 +710,7 @@ async def test_success_state_is_committed(db, db_engine, project_id):
     from app.models.report import ReportFile
 
     out = await generate_report_task(
-        _job_ctx(db), report_type="EQUIPMENT_LIST", project_id=str(project_id),
+        _job_ctx(db), report_type="PUMP_DATA_TABLE", project_id=str(project_id),
         record_ids=[], output_format="pdf", style_json={}, ctx_vars=CTX_VARS)
 
     async with async_sessionmaker(db_engine, expire_on_commit=False)() as other:
@@ -847,7 +855,7 @@ async def test_status_is_not_failed_until_the_last_attempt(db, project_id, monke
     from app.services.report import report_service
     from tests.fixtures.report.seed import make_report_seed
 
-    await make_report_seed(db, project_id, "EQUIPMENT_LIST")
+    await make_report_seed(db, project_id, "PUMP_DATA_TABLE")
 
     real_generate = report_service.generate
     calls = {"n": 0}
@@ -862,7 +870,7 @@ async def test_status_is_not_failed_until_the_last_attempt(db, project_id, monke
 
     with pytest.raises(RuntimeError):
         await generate_report_task(
-            _job_ctx(db, job_try=1), report_type="EQUIPMENT_LIST",
+            _job_ctx(db, job_try=1), report_type="PUMP_DATA_TABLE",
             project_id=str(project_id), record_ids=[], output_format="pdf",
             style_json={}, ctx_vars=CTX_VARS)
     await db.commit()
@@ -872,7 +880,7 @@ async def test_status_is_not_failed_until_the_last_attempt(db, project_id, monke
         f"（max_tries={MAX_TRIES}），用户此刻看到的是假的终态")
 
     file_id = await generate_report_task(
-        _job_ctx(db, job_try=2), report_type="EQUIPMENT_LIST",
+        _job_ctx(db, job_try=2), report_type="PUMP_DATA_TABLE",
         project_id=str(project_id), record_ids=[], output_format="pdf",
         style_json={}, ctx_vars=CTX_VARS)
     await db.commit()
@@ -905,7 +913,7 @@ async def test_last_attempt_marks_the_row_failed(db, project_id, monkeypatch):
 
     with pytest.raises(RuntimeError):
         await generate_report_task(
-            _job_ctx(db, job_try=MAX_TRIES), report_type="EQUIPMENT_LIST",
+            _job_ctx(db, job_try=MAX_TRIES), report_type="PUMP_DATA_TABLE",
             project_id=str(project_id), record_ids=[], output_format="pdf",
             style_json={}, ctx_vars=CTX_VARS)
     await db.commit()
@@ -947,12 +955,50 @@ async def test_failure_asks_arq_to_retry_instead_of_just_dying(db, project_id, m
 
     with pytest.raises(Retry):
         await generate_report_task(
-            _job_ctx(db, job_try=1), report_type="EQUIPMENT_LIST",
+            _job_ctx(db, job_try=1), report_type="PUMP_DATA_TABLE",
             project_id=str(project_id), record_ids=[], output_format="pdf",
             style_json={}, ctx_vars=CTX_VARS)
 
     with pytest.raises(RuntimeError):
         await generate_report_task(
+            _job_ctx(db, job_try=MAX_TRIES), report_type="PUMP_DATA_TABLE",
+            project_id=str(project_id), record_ids=[], output_format="pdf",
+            style_json={}, ctx_vars=CTX_VARS)
+
+
+# --- TODO-309 · 批 2 Task 5：设备一览表的**兜底闸位** -----------------------
+
+
+@pytest.mark.asyncio
+async def test_设备一览表_任务体兜底拦(db, project_id):
+    """⚠️ **兜底**：闸在端点上（`POST /report/generate`）是第一道 ⇒ ⇒ ⇒
+    但**闸落地前入队的旧 job** 仍会被新 worker 跑出来 ⇒ ⇒ ⇒ worker 这道也要拦。
+
+    ⇒ ⇒ ⇒ 拦下的后果 = 行标 **FAILED**（不是静默生成一份非发布件的一览表）
+    ⇒ ⇒ ⇒ 且**不产出文件**。
+
+    ⚠️ 用 `job_try=MAX_TRIES` ⇒ ⇒ ⇒ 最后一次抛**原始异常**（`PcsError`）
+    ⇒ ⇒ ⇒ 中间几次抛 `Retry`（ARQ 0.28 只认 `Retry` / `CancelledError` / `RetryJob`）。
+    """
+    from sqlalchemy import select
+
+    from app.models.report import ReportFile
+    from app.services.exceptions import PcsError
+    from app.workers.worker import MAX_TRIES
+
+    with pytest.raises(PcsError) as ei:
+        await generate_report_task(
             _job_ctx(db, job_try=MAX_TRIES), report_type="EQUIPMENT_LIST",
             project_id=str(project_id), record_ids=[], output_format="pdf",
             style_json={}, ctx_vars=CTX_VARS)
+    assert ei.value.code == "REPORT_EQUIPMENT_LIST_BLOCKED", ei.value.code
+
+    await db.commit()
+    rows = (await db.execute(select(ReportFile))).scalars().all()
+    assert rows, "失败要有痕迹 —— PENDING 行应该在（不是静默消失）"
+    assert all(x.status == "FAILED" for x in rows), (
+        f"拦下了却停在 {[x.status for x in rows]} —— "
+        "要么是终态判错，要么是文件已经产出")
+    assert all(x.file_path.startswith(PENDING_HASH_PREFIX) for x in rows), (
+        f"设备一览表**不该产出文件** —— 拦下的语义是「不生成」"
+        f"（实得 {[x.file_path for x in rows]}）")

@@ -482,6 +482,12 @@ async def build_publish_artifact(
         style=ReportStyle(),
         ctx=ctx,
         db=db,
+        # ⚠️ `report_service.generate` **不带** `EQUIPMENT_LIST` 豁免开关
+        # ⇒ ⇒ ⇒ 因为那道闸（`TODO-309`）**不在引擎里** ⇒ ⇒ ⇒ 而在
+        # 「普通报表生成」的**两个公开入口**（`POST /report/generate` 与
+        # `app/workers/report_tasks.py::generate_report_task`）⇒ ⇒ ⇒
+        # ⇒ ⇒ ⇒ **这条路根本走不到那两个入口** ⇒ ⇒ ⇒ 不需要豁免。
+        # ⇒ ⇒ ⇒ 引擎层若也拦 ⇒ ⇒ ⇒ 会把**本函数**（合法发布路径）一起打死。
     )
 
 
