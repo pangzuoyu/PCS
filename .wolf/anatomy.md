@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T18:05:30.819Z
-> Files: 2192 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T18:58:44.688Z
+> Files: 2193 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4865 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~53260 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~54986 tok)
 
 ## .claude/rules/
 
@@ -287,6 +287,7 @@
 - `qa-report-pcs-frontend-2026-12-05-todo-045.md` — QA 报告 —— PCS 前端 · TODO-045 闭合批 (~820 tok)
 - `qa-report-pcs-frontend-2026-12-10-batch-s2k.md` — QA 报告 · pcs-frontend（+ 后端 D5 补丁）· 批 S2k（2026-12-10） (~1578 tok)
 - `qa-report-pcs-frontend-2026-12-10-batch-s2l.md` — QA 报告 · pcs-frontend · 批 S2l（2026-12-10） (~2329 tok)
+- `qa-report-pcs-frontend-2026-12-19-batch3.md` — QA 报告 —— 「完全清理」批 3（前端入口 + 依赖升级 · 3 条） (~2639 tok)
 - `qa-report-pcs-frontend-per-batch-2026-09-16.md` — PCS Frontend Per-Batch QA Report (~1293 tok)
 
 ## .superpowers/sdd/

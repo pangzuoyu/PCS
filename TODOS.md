@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 288 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 291 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（36 条）⇒ ⇒ **已关闭**的 288 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（37 条）⇒ ⇒ **已关闭**的 291 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -39,17 +39,14 @@
 | `TODO-340` | 🟡 | 联动「**没有直连转移**」⇒ 设备保持不动 ⇒ 组合态表达不出来 |
 | `TODO-341` | 🟡 | `CHANGE_PENDING → CHANGED` 这条 FSM 边是**计划外新增** ⇒ 偏离登记 |
 | `TODO-306` | 🟡 | 哈希扫描**已扩到 8 个来源模块**（批 2 Task 7）⇒ 但 **4 个模块无血缘基线** ⇒ 仍判不出 STALE |
-| `TODO-312` | 🟡 | 设备一览表的**发布动作在前端无入口**（只有契约生成的类型） |
 | `TODO-334` | 🟡 | 「设备一览表**已批准** ⇒ 再发布 ⇒ 建一张**新**交付物（新编号）」⇒ 用户看到**两张单** |
 | `TODO-335` | 🟡 | 段 B（产出时刻）**不复核窗口年龄 / 窗口开着** ⇒ 签名期间设备台账变了怎么办 |
 | `TODO-336` | 🟡 | 4 个来源模块（`CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL`）**没有血缘基线** ⇒ 哈希扫描永远判不出 STALE |
 | `TODO-337` | 🟢 | CIA 扫描扩到 9 张表后仍是「全表 select + 逐行 `tracker.latest()`」⇒ **N+1 查询**（增量 cron 每 1 分钟跑一遍） |
 | `TODO-338` | 🟡 | `confirm-recalc` 端点调的是**全局** `scan_stale()`（**无** `project_id`）⇒ 跨项目连带标 STALE |
 | `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
-| `TODO-290` | 🟡 | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** |
 | `TODO-147` | 🟡 | pgvector **扩展与列类型已闭**（2026-12-17）· `document_chunks.embedding_vector` 的**维度仍待裁决**（`P10-OPEN-002`） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
-| `TODO-220` | 🟡 | 前端 `react-router` v6 → v7 的**破坏性升级**（**4 条 advisory · 含 1 条 high**）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** |
 | `TODO-224` | 🔴 | **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** |
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
@@ -62,7 +59,11 @@
 | `TODO-346` | 🟡 | 共享错误码词表里 `PROJECT_ROLE_FORBIDDEN` 的文案被 AI 的角色集**覆盖** ⇒ 矩阵绑定类拒绝也显示 AI 文案 |
 | `TODO-347` | 🟡 | 前端 `ProjectTemplatePage` RF-6 是**负载型 flake**（全量并行下 `waitFor` 超时） |
 | `TODO-348` | 🟡 | AI 端点的**可观测契约变了**（已认证 + 无项目上下文：501 → 403）⇒ 需确认闸序 |
-| `TODO-350` | 🟡 | 前端设备台账的「来源」筛选下拉**列错了**（6 项 vs 后端 8 个模块 · 多 `MANUAL` · 少 `COOL_TOWER/PSYCHRO/OPEN_CHANNEL`）|
+| `TODO-350` | 🟡 | 前端设备台账的「来源」筛选下拉**列错了**（6 项 vs 后端 8 个模块） |
+| `TODO-351` | 🟡 | `npm audit` 仍剩 **21 条** advisory（vite / vitest / eslint / ws / cross-spawn / tinypool） |
+| `TODO-352` | 🟡 | 未知路由 ⇒ **React Router 的默认错误页**（开发者文案 + `console.error`） |
+| `TODO-353` | 🟡 | 前端「**同步中**」判据是后端判据的**客户端复刻** ⇒ ⇒ 两份真相 |
+| `TODO-354` | 🟡 | 真实 LDAP 登录的**前端表单**仍未做（`TODO-290` 的另一半） |
 
 
 
@@ -621,31 +622,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 **要做什么**：见 `TODO-336`（补基线机制）；本条**保留开着**直到 8 个模块
 都能判出 STALE。
 
-## TODO-312: 设备一览表的**发布动作在前端无入口**（只有契约生成的类型） 🟡
-
-**证据**（裁决实施批 D 批末自检 · 2026-12-15）：
-
-- 后端新增 `POST /api/v1/equipment-list/publish`（裁决实施批 D · 已落地并过批末闸门）；
-- 实测 `pcs-frontend/src/` 全量 grep `equipment-list/publish` ⇒ ⇒ ⇒ **只命中**
-  `src/types/api.d.ts`（契约生成的类型）⇒ ⇒ ⇒ `src/api/equipList.ts` **没有**该端点的
-  封装 · `src/pages/equip/EquipmentListPage.tsx` **没有**发布按钮
-  ⇒ ⇒ ⇒ **端点目前只能手工 curl 用**；
-- 闸的 409 会带 `detail`（窗口快照：同步中台数 + 设备 id 样本）
-  ⇒ ⇒ ⇒ 前端要渲染「哪几台在窗口里」+ 声明窗口的交互（秒数 / 理由）
-  ⇒ ⇒ ⇒ **交互口径需产品定**：按钮放哪 · 谁能看到 · 声明要不要单独留痕。
-
-**归属**：前端批（可与 `TODO-308` 的签署矩阵一起定 ⇒ **不由实现代裁**）
-
-⚠️ **口径订正**（2026-12-16 · 裁决实施批 F）：批 F 的计划把本条标成
-「并入本批」⇒ ⇒ ⇒ 但本批实际落地的是**配置资产**（`config_assets`）的
-提交 / 审批 / 发布 / 下架接线（属 `TODO-314` 同族）⇒ ⇒ ⇒
-**本条（设备一览表的发布动作在前端无入口）仍然没做** ⇒ ⇒ ⇒ **仍开着** ⇒
-交互口径（409 的 `detail` 怎么渲染 · 窗口声明的秒数 / 理由怎么收）
-**仍待产品裁** ⇒ ⇒ ⇒ 不由实现代裁。
-
-⚠️ **本批仍不做**（2026-12-16 · 裁决实施批 I）⇒ ⇒ ⇒ 理由同上（交互口径**待产品裁**
-⇒ ⇒ ⇒ **不代裁**）⇒ ⇒ ⇒ 本条**仍开着**。
-
 ## TODO-334: 「设备一览表**已批准** ⇒ 再发布 ⇒ 建一张**新**交付物（新编号）」⇒ 用户看到**两张单** 🟡
 
 **证据**（完全清理批 2 · Task 6 实测 · 2026-12-18）：
@@ -1049,25 +1025,6 @@ OpenAPI 裸字段 **71 = 基线** / TODO 台账自洽）
 - **关联**：`TODO-064`（已闭 · 判据与棘轮）· `pcs-frontend/scripts/audit-handwritten-types.mjs`
   （`--ratchet` 退出码 1）· `pcs-frontend/tests/types/handwritten_types_verdict.test.ts`
 
-## TODO-290: 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** 🟡
-
-**来源**：2026-12-13 · 清理计划 §236 收尾时**从 `TODO-236` 正文里拆出**
-（`TODO-236` 闭的是**端到端覆盖**缺口；这条是**功能**缺口 ⇒ ⇒ ⇒ 混在一起闭掉
-= 把没做的功能混进「已闭」⇒ ⇒ ⇒ 本仓最恨的假绿形状）。
-
-**证据**（2026-12-13 · 实测）：
-
-- 前端 `LoginPage` 的表单**只有 mock 登录**（选角色 + 登录）⇒ ⇒ ⇒
-  **没有**用户名/口令输入框 ⇒ ⇒ ⇒ 用户**无法**用 LDAP 账号登录；
-- ⇒ ⇒ ⇒ 后端 `POST /api/v1/auth/login`（真 LDAP bind）**有** E2E 覆盖了
-  （`tests/e2e_flows/test_e2e_ldap_login.py`）⇒ ⇒ ⇒ 缺的是**前端入口**；
-- ⇒ ⇒ ⇒ 真后端通道 `scripts/serve_e2e_backend.sh` 仍**硬编码**
-  `PCS_ENABLE_MOCK_LOGIN=true` ⇒ ⇒ ⇒ 前端**只能**走 mock 通道。
-
-**归属**：独立批（前端登录页加 LDAP 表单 + 真后端通道按环境开 mock 开关）。
-⚠️ **本条不做**「后端关掉 mock 登录」—— 那要**同时**有人能登进去
-⇒ ⇒ ⇒ 否则前端**谁都登不进**。
-
 ## TODO-147: pgvector **扩展与列类型已闭**（2026-12-17）· `document_chunks.embedding_vector` 的**维度仍待裁决**（`P10-OPEN-002`） 🟡
 
 **现状**（2026-11-12 · P10-A · SPEC 偏离登记 **D3 / D6**）：
@@ -1264,59 +1221,6 @@ ARQ / 索引 / 文档 frontmatter …）⇒ ⇒ 不逐条开 TODO。
 
 > **来源**：`/plan-eng-review` 审 P10-J-T1（`docs/superpowers/plans/2026-11-24-p10-j-t1-company-template-execute.md`）
 > 与 P10-K（`docs/superpowers/plans/2026-11-24-p10-k-spec75-project-wizard.md`）⇒ ⇒ 人裁「**4 条全登记**」。
-
-## TODO-220: 前端 `react-router` v6 → v7 的**破坏性升级**（**4 条 advisory · 含 1 条 high**）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** 🟡
-
-**来源**：2026-12-01 · P10-F · F4-T2（`npm audit --production`）
-
-**现状**：⚠️ **2026-12-11 复核 —— 已从 2 条涨到 4 条**（`npm audit --json` 实测 ·
-`react-router` 包级 severity = **high** · `react-router-dom` = moderate ·
-实测装的版本 = **`6.30.6`** · 受影响区间 `6.0.0 - 7.18.2`）：
-
-| advisory | 严重度 | 内容 | 修复版本 |
-|---|---|---|---|
-| `GHSA-wrjc-x8rr-h8h6` | moderate | `<Link>` / `useNavigate` 的**反斜杠**绕过 ⇒ open redirect | ≥ 7.18.0 |
-| `GHSA-337j-9hxr-rhxg` | moderate | `deserializeErrors()` 的**任意构造器注入**（**SSR hydration** 路径）| ≥ 7.18.0 |
-| `GHSA-7m2v-44vx-v55w` | moderate | `redirect()` 路径里的 **tab 字符**绕过 ⇒ open redirect（**CVE-2026-53669 / CVE-2026-40181 的绕过**）| ≥ 7.18.3 |
-| **`GHSA-x8j4-g9rr-8j87`** | **high** | **`matchPath` / `matchRoutes` 尾斜杠处理的**多项式时间 ReDoS**** | ≥ 7.18.3 |
-
-- 修复版本要求 **`react-router-dom` ≥ 7.18.3**（⚠️ 原文写「都要求 7.18.7」——
-  那是当时两条 advisory 的口径；现在**最高门槛是 7.18.3**）⇒ ⇒ ⇒ `npm audit fix --force`
-  ⇒ ⇒ ⇒ **跨大版本**（v6 → v7）⇒ ⇒ ⇒ **破坏性变更**。
-- ⚠️ **可达性**（**2026-12-11 逐条重判** —— 原文只判了前两条，且写「两条都不可达」）：
-  - **#1（反斜杠 open redirect）**：需要「把用户可控字符串喂给 `to=`」
-    ⇒ ⇒ ⇒ 本仓的导航目标**全是代码里的常量路由** ⇒ ⇒ ⇒ **当前不可达**。
-  - **#2（SSR hydration 构造器注入）**：本仓前端是**纯 SPA**（`vite` + `createRoot`）
-    ⇒ ⇒ ⇒ **不可达**。
-  - **#3（tab 字符 open redirect）**：限定 `redirect()` 路径 ⇒ ⇒ ⇒
-    实测**全仓 `redirect()` 零调用** ⇒ ⇒ ⇒ **当前不可达**。
-  - **#4（ReDoS · high）**：⚠️ **可达性判断与前三条不同** ——
-    `src/App.tsx:60` 用 **`createBrowserRouter`** ⇒ ⇒ ⇒ 路由匹配跑在
-    **`matchRoutes` / `matchPath`** 上 ⇒ ⇒ ⇒ 而**浏览器地址栏里的路径是用户可控的**
-    ⇒ ⇒ ⇒ ⇒ ⇒ **「构造一个长串尾斜杠的 URL ⇒ 多项式时间匹配」在纯 SPA 里也成立**
-    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **原「两条都不可达」的豁免理由对这一条不成立**
-    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **不是「不可达」，是「未评估影响面 + 未定是否值得大版本升级」**。
-
-**为什么不自己拍**：v6 → v7 会动**路由实现**（`createBrowserRouter` 的 data API、
-`errorElement` 语义变化…）⇒ ⇒ ⇒ 那是一次**独立的重构批**，不是扫描批的顺手活
-⇒ ⇒ ⇒ F4 的纪律是「**产出证据与清单，不偷偷加功能**」⇒ ⇒ ⇒ 登记。
-
-**要做的**（人裁）：
-
-- 选项①：**升 v7**（独立批 ⇒ ⇒ ⇒ 跑全量 vitest + 浏览器回归 + 逐条路由核对）
-- 选项②：**豁免**（写进 `docs/production-readiness-F4-evidence.md` 的处置表
-  ⇒ ⇒ ⇒ ⚠️ **理由必须按 4 条逐条写实**（不能再说「两条都不可达」）
-  ⇒ ⇒ ⇒ 前三条写「**当前不可达**」+ 各自的触发条件
-  ⇒ ⇒ ⇒ **第 4 条（ReDoS · high）写「可达但未量化」** ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ 触发条件 = 前端接 SSR / 接用户可控跳转 / **URL 路径可被外部构造**）
-  ⇒ ⇒ ⇒ ⚠️ **建议口径**（2026-12-11 复核）：**重写豁免理由、不升级 v7**
-  ⇒ ⇒ ⇒ ⇒ 理由 = 升 v7 是破坏性大版本，收益不足以现在动
-  ⇒ ⇒ ⇒ ⇒ 但**豁免表里那条 high 不能一笔带过** ⇒ ⇒ ⇒ ⇒ 要么量化影响面
-  ⇒ ⇒ ⇒ ⇒（路径长度上限 / 单请求最坏耗时），要么在**网关 / 反代**上做 URL 长度限制。
-
-**归属**：下一批的产品口径裁决（与 TODO-206 同类 · **交人**）
-
----
 
 ## TODO-224: **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** 🔴
 
@@ -1740,12 +1644,126 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 ---
 
 
+## TODO-351: `npm audit` 仍剩 **21 条** advisory（vite / vitest / eslint / ws / cross-spawn / tinypool）🟡
+
+**现象**（2026-12-19 · 批 3 Task 2 实测 · `npm audit --json`）：
+
+批 3 只清了 **react-router 簇**（4 条 ⇒ 含 **high** `GHSA-x8j4-g9rr-8j87`）
+⇒ ⇒ ⇒ 总 advisory **23 ⇒ 21**（moderate 15 / high 1 / critical 5）
+⇒ ⇒ ⇒ 剩下的 21 条**全在构建/测试链**上：
+
+| 链 | 说明 |
+|---|---|
+| `vite`（5.4）| critical 5 在此链 ⇒ 需**跨大版本**（动构建链）|
+| `vitest`（2.1.9）| 同上 ⇒ 牵连 `environment` / `setupFiles` 语义 |
+| `eslint`（9/10）| 同上 |
+| `ws` / `cross-spawn` / `tinypool` | 上述三条链的**传递依赖** |
+
+⇒ ⇒ ⇒ ⚠️ 计划里写的「其余 19 条」是**估的** ⇒ ⇒ ⇒ **实测 21**（以 `npm audit --json` 为准）。
+
+**为什么本批不做**：三条链都要**跨大版本** ⇒ ⇒ ⇒ 与「发布向导 + router v7」无关
+⇒ ⇒ ⇒ **不在批 3 范围**。
+
+**⚠️ 残余风险**：`critical 5` 在 **vite**（构建链）⇒ ⇒ ⇒ **不进生产镜像**
+（前端是静态产物）⇒ ⇒ ⇒ 但**开发机**上跑着 ⇒ ⇒ ⇒ 登记为技术债。
+
+**连带修法建议**（单开一批）：vite → vitest → eslint **按序升**
+⇒ ⇒ ⇒ 每次升完跑 `npm run typecheck` / `npm run lint` / `npm run test`
+⇒ ⇒ ⇒ 判据 = advisory 数**只许减不许涨**（棘轮口径）。
+
+**证据**：`pcs-frontend/package.json`（`vite 5.4` / `vitest 2.1.9` / `eslint`）
+· 批 3 Task 2 的 `npm audit --json` 实测输出（见 QA 报告）。
+
+## TODO-352: 未知路由 ⇒ **React Router 的默认错误页**（开发者文案 + `console.error`）🟡
+
+**现象**（2026-12-19 · 批 3 浏览器回归实测 · `browse goto /no-such-route-xyz`）：
+
+页面渲染的是 **React Router 自带的默认错误页**：
+
+> `Unexpected Application Error!` / `404 Not Found` / `💿 Hey developer 👋 … You can provide a way better UX … by providing your own ErrorBoundary or errorElement prop on your route.`
+
+⇒ ⇒ ⇒ **中文应用里蹦出英文开发者文案**（面向终端用户）
+⇒ ⇒ ⇒ 且控制台打出 `Error handled by React Router default ErrorBoundary: ErrorResponseImpl`（**2 条**）
+
+**根因**：`src/App.tsx` **没有** catch-all 路由（`path: '*'`）⇒ ⇒ ⇒ 也**没有** `errorElement`
+⇒ ⇒ ⇒ 路由级 404 落到**路由器默认错误页**
+⇒ ⇒ ⇒ ⚠️ 顶层那个 `<ErrorBoundary>`（`src/components/ErrorBoundary.tsx` · antd `Result`「页面渲染异常」）
+**抓不到它** —— 它抓的是 **React 渲染期 throw**，而路由 404 是**路由器内部**处理的。
+
+**是不是批 3 引入的**：**不是** ⇒ `git show HEAD~2:pcs-frontend/src/App.tsx` 里
+**同样没有** catch-all / `errorElement` ⇒ ⇒ ⇒ **既有缺口**（router v6 时也一样）
+⇒ ⇒ ⇒ 批 3 的 router v7 升级**没有引入**（但把它**暴露**在回归清单里了）。
+
+**修法建议**：在 `src/App.tsx` 的 children 里加一条
+`{ path: '*', element: <NotFoundPage /> }` ⇒ ⇒ ⇒ 页面用 antd `Result status="404"`
+⇒ ⇒ ⇒ **零契约变更**（纯前端页）。
+
+**证据**：批 3 浏览器回归（2026-12-19 · `browse` 快照）
+· `pcs-frontend/src/App.tsx`（无 catch-all）· `pcs-frontend/src/components/ErrorBoundary.tsx`。
+
+## TODO-353: 前端「**同步中**」判据是后端判据的**客户端复刻** ⇒ ⇒ 两份真相 🟡
+
+**现象**（2026-12-19 · 批 3 Task 4 实施时登记 · 见 NOTE §2.2 / §6）：
+
+发布向导页的「发布前预览」里有 **4 类计数**，其中 **3 类**客户端**逐字复刻**了后端判据：
+
+| 类别 | 客户端判据 | 后端 |
+|---|---|---|
+| 同步中 | `sign_status=='CHECKED'` ∧ `actual_data_status!=='NEED_RECALC'` ∧ `source_sign_status ∈ {STALE, CHANGE_PENDING, CHANGED}` | `publish.py::_syncing_stmt` |
+| 待重算 | `actual_data_status=='NEED_RECALC'` | `publish.py::_need_recalc_stmt` |
+| 未签审 | `sign_status!=='CHECKED'`（**不**排除 `NEED_RECALC` ⇒ 一行可落两类）| `publish_readiness.py::non_checked_predicate()` |
+
+⚠️ **第 4 类「来源未知」客户端算不出来**（前端没有后端那 8 个来源模块的真值 ⇒ 登记 `TODO-350`）
+⇒ ⇒ ⇒ 那一栏显示「**—（服务端判定）**」⇒ ⇒ ⇒ 真相 = 服务端 409 的窗口快照。
+
+**风险**：后端**改**判据 ⇒ ⇒ ⇒ 前端**不会**跟着改
+⇒ ⇒ ⇒ 而跨仓守卫（`pcs-backend/tests/architecture/test_equip_publish_roles.py`）**只盯角色表**
+⇒ ⇒ ⇒ **不盯判据** ⇒ ⇒ ⇒ 两份判据会静默漂移。
+
+**为什么本批不做**：判据**后端化**（服务端直接给计数）要改**契约**
+⇒ ⇒ ⇒ 那是**独立一批**（契约变更 ⇒ 基线滚动 ⇒ 前端三闸）。
+⇒ ⇒ ⇒ 本批的缓解 = 页面**明写「预览仅供参考」**（NOTE §4② / 手册 §3.10.3）
+⇒ ⇒ ⇒ 且 **409 的窗口快照是真相源**。
+
+**连带修法建议**：① 后端给一个**计数端点**（或让预览端点直接给 4 类计数）
+⇒ ⇒ ⇒ ② 前端**删掉复刻判据** ⇒ ⇒ ⇒ ③ 守卫从「盯角色表」扩到「盯判据来源」。
+
+**证据**：`docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md` §2.2 / §6（末条）。
+
+## TODO-354: 真实 LDAP 登录的**前端表单**仍未做（`TODO-290` 的另一半）🟡
+
+**现象**（2026-12-19 · 批 3 Task 1 收口时登记）：
+
+裁决 A6（`docs/ce-decisions/2026-12-17-open-item-rulings.md` §A6）把 `TODO-290`
+**收窄成「只加通道开关」** ⇒ ⇒ ⇒ 批 3 落了**通道开关**（`PCS_ENABLE_MOCK_LOGIN` 可覆盖）
+⇒ ⇒ ⇒ **表单那一半明写「另议」**（裁决原文：「用户名/口令表单**另议**」）。
+
+⇒ ⇒ ⇒ 前端 `src/pages/LoginPage.tsx` **仍然只有 mock 登录表单**
+（选 mock 账号 + 密码框 disabled）⇒ ⇒ ⇒
+**真后端通道下前端填不了 LDAP 口令** ⇒ ⇒ ⇒ 那条路**走不通**。
+
+**为什么本批不做**：裁决**刻意**只解通道那一半 ⇒ ⇒ ⇒ 「真上线前」再定交互
+⇒ ⇒ ⇒ **不代裁**（登录交互 = 产品口径）。
+
+**连带修法建议**：真后端通道下渲染**用户名 / 口令**表单 ⇒ ⇒ ⇒
+打 **`POST /api/v1/auth/login`**（真 LDAP bind · 后端端点**已有** · E2E 也**已覆盖**
+`tests/e2e_flows/test_e2e_ldap_login.py`）⇒ ⇒ ⇒ 前端**零契约变更**。
+
+**证据**：`docs/ce-decisions/2026-12-17-open-item-rulings.md` §A6 及其后的「已知缺口」段
+· `pcs-frontend/src/pages/LoginPage.tsx`（只有 mock 表单）
+· `docs/RUNBOOK.md` §1.1「真后端通道 · mock 登录开关」的「已知缺口」注。
+
+---
+
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（286 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（291 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-312` | 设备一览表的**发布动作在前端无入口**（只有契约生成的类型） ✅ 已闭（2026-12-19 · 完全清理批 3 · Task 3 + 4 · commits `9249bc12` + `9158be81`）⇒ ⇒ ⇒ **人裁 B3-1 / B3-2** 把「交互口径」定死（发布入口角色 = **全局角色 ∪ 项目内角色** · 声明留痕 = **审计行**）⇒ ⇒ ⇒ 前端新增 **发布向导页** `/equipment-list/publish`（`src/pages/equip/EquipListPublishPage.tsx` · 417 行）+ `src/api/equipList.ts::publish()` + MSW mock（409 `EQUIP_LIST_PUBLISH_WINDOW_OPEN` 带窗口快照）+ **按角色隐藏**的菜单入口 + 设备台账页按钮 ⇒ ⇒ ⇒ 角色词表落 **JSON**（`src/constants/equipPublishRoles.json`）+ **跨仓 AST 守卫**（`pcs-backend/tests/architecture/test_equip_publish_roles.py` ⇒ 两边漂移即红）⇒ ⇒ ⇒ 409 的 `detail`（窗口快照）渲染 **4 类计数 + ≤20 个 id 样本** ⇒ ⇒ ⇒ 文档：NOTE `docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md` + 手册 §3.10.3（`route-/equipment-list/publish` 锚点）⇒ ⇒ ⇒ **零 schema 变更 · 零契约变更**（发布端点早已在契约里）⇒ ⚠️ **残余**：前端「来源」筛选下拉 6 项 vs 后端 8 个来源模块 ⇒ 登记 `TODO-350`；「同步中」判据是**客户端复刻** ⇒ 登记 `TODO-353` | 2026-12-19 |
+| `TODO-290` | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** ✅ 已闭（2026-12-19 · 完全清理批 3 · Task 1 · commit `2f167584`）⇒ ⇒ ⇒ **裁决 A6 把本条收窄成「只加通道开关」**（表单另议）⇒ ⇒ ⇒ `scripts/serve_e2e_backend.sh` 的 `PCS_ENABLE_MOCK_LOGIN` 由**硬编码** `true` 改成 **`${PCS_ENABLE_MOCK_LOGIN:-true}`** ⇒ ⇒ ⇒ 默认仍开（车道既有行为不变）⇒ ⇒ ⇒ **外部能关**（否则 LDAP 那条路**连关都关不掉** ⇒ ⇒ ⇒ 无法演练）⇒ ⇒ ⇒ 守卫 `pcs-backend/tests/scripts/test_serve_e2e_backend_mock_login_switch.py`（**2 条** · 断**可执行部分** ⇒ 注释里写「可覆盖」不算数）⇒ ⇒ ⇒ RUNBOOK §1.1 补「真后端通道 · mock 登录开关」⇒ ⚠️ **口径订正**：mock 关 ⇒ **403 `MOCK_DISABLED`**（**不是 404**）⇒ 已有用例覆盖（`tests/test_mock_auth.py::test_mock_login_double_gate`）⇒ ⇒ ⇒ **零契约变更** ⇒ ⚠️ **残余（裁决 A6 明写「表单待裁」）**：前端 `LoginPage` **仍只有 mock 表单** ⇒ ⇒ ⇒ 真通道下前端**填不了口令** ⇒ 登记 `TODO-354` | 2026-12-19 |
+| `TODO-220` | 前端 `react-router` v6 → v7 的**破坏性升级**（**4 条 advisory · 含 1 条 high**）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** ✅ 已闭（2026-12-19 · 完全清理批 3 · Task 2 · commit `9249bc12`）⇒ ⇒ ⇒ **裁决 A7 = 排期做 v7**（目标 `react-router-dom ≥ 7.18.3`）⇒ ⇒ ⇒ `package.json` `^6.26.0` ⇒ **`^7.18.3`**（实解 **7.18.8**）⇒ ⇒ ⇒ **react-router 簇 4 条 advisory 全部消失**（含 **high** `GHSA-x8j4-g9rr-8j87` = `matchPath`/`matchRoutes` 尾斜杠**多项式时间 ReDoS** ⇒ ⇒ ⇒ 地址栏路径用户可控 ⇒ ⇒ ⇒ 真可达）⇒ ⇒ ⇒ `npm audit` 总数 **23 ⇒ 21** ⇒ ⇒ ⇒ **零代码改动**（`createBrowserRouter` / `RouterProvider` 在 v7 里同名同义 ⇒ ⇒ ⇒ `App.tsx` **未动**）⇒ ⇒ ⇒ **零契约变更 · 零迁移** ⇒ ⇒ ⇒ typecheck 0 / lint 0 / vitest **163 文件 1387 用例**（= 基线 · 零回归）⇒ ⇒ ⇒ 浏览器回归五处逐条验：`RequireAuth`（未登录 ⇒ 跳 `/login`）· 路由守卫（alice 敲 admin 路由 ⇒ **403 页**）· 断线兜底（后端不可达 ⇒ 错误提示不崩）· 404 路由（未知路径 ⇒ **路由器默认 404 页** ⇒ ⇒ ⇒ **无自定义 404 页** ⇒ 登记 `TODO-352`）· 登录后跳转（mock 登录 ⇒ 落 `/`）⇒ ⇒ ⇒ ⚠️ **残余**：其余 **21 条** advisory（vite / vitest / eslint / ws / cross-spawn / tinypool）**不在本批** ⇒ 登记 `TODO-351` | 2026-12-19 |
 | `TODO-330` | 词表归一映射 **M1 / M4 / M5 未核字** ⇒ `DESIGN` 一行都不能进库 ✅ 已闭（2026-12-18 · 人核落地 · `pangzy` / 2026-12-18）⇒ ⇒ ⇒ **M1 / M4 / M5 三条全部核字** ⇒ ⇒ ⇒ 未核清单**清零** ⇒ ⇒ ⇒ **M1（`DESIGN → ISSUED_FOR_DESIGN`）已进 `NORMALIZE_MAP`**（`p10_029`）⇒ ⇒ ⇒ 存量 `DESIGN` 行**归一而不炸**（原先 `raise RuntimeError`）⇒ ⇒ ⇒ **M4 / M5 = 「确认不改」** ⇒ ⇒ ⇒ 那些值**本就在 13 值词表内** ⇒ ⇒ ⇒ **零条映射** ⇒ ⇒ ⇒ **不许**写成 `（X → X）` 恒等映射（守卫里「旧值 ∉ 13 值词表」这条不变量把它挡掉）⇒ ⇒ ⇒ 守卫改写：`test_migration_does_not_map_unverified_design_value` ⇒ **`test_migration_maps_signed_off_legacy_values`**（M1 / M2 / M3 三条都在）⇒ ⇒ ⇒ `test_migration_fails_loudly_on_unverified_legacy_purpose` 的例子**从 `DESIGN` 换成真正未知的 `LEGACY_OLD_PURPOSE`**（`DESIGN` 已核 ⇒ 用它当「未核」的例子 ⇒ **语义反了 ⇒ 会骗人**）⇒ ⇒ ⇒ **「宁可失败也不猜」这条承诺仍在** ⇒ ⇒ ⇒ 真库证据（新增 · PG 车道 · **2 条**）：`pcs-backend/tests/scripts/test_p10_029_normalize_pg.py` ⇒ ⇒ ⇒ ⚠️ 「`DESIGN` 一行都不能进库」这条限制**随 M1 核字解除** | 2026-12-18 |
 | `TODO-349` | PG 测试栈的**存量旧值**（旧种子写的 `DESIGN`）会卡住 fail-loud 的 `p10_029` ⇒ 需**可脚本化**的清理路径 ✅ 已闭（2026-12-18 · M1 核字 ⇒ **根因在源头解决**）⇒ ⇒ ⇒ 存量 `DESIGN` 行现在由**迁移自己归一** ⇒ ⇒ ⇒ **不再卡住** `p10_029` ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不需要**「可脚本化清理路径」⇒ ⇒ ⇒ 也不需要「每次车道前重建测试栈」⇒ ⇒ ⇒ 真库证据：`pcs-backend/tests/scripts/test_p10_029_normalize_pg.py`（**2 条** · PG 车道）：① 真 PG 上插一行 `DESIGN` ⇒ 跑迁移 ⇒ 归一为 `ISSUED_FOR_DESIGN` ⇒ 快照比对证明**只改这一行**；② **真正未知**的旧值（`LEGACY_OLD_PURPOSE`）⇒ 迁移**仍 `raise RuntimeError`** ⇒ ⇒ ⇒ **「宁可失败也不猜」没被放宽** ⇒ ⇒ ⇒ ⚠️ **残留（不另开条目）**：**真正未知**的旧值仍会挡迁移 ⇒ 那时仍需**人工**清理 ⇒ ⇒ ⇒ 但**已知**的旧值只有 `DESIGN` 一个 ⇒ 它已核 ⇒ ⇒ ⇒ **本条前提已不存在** ⇒ ⇒ ⇒ `bug-2413` 里记的 3 条手工 `DELETE` ⇒ ⇒ ⇒ **不再需要** | 2026-12-18 |
 | `TODO-150` | AI 端点的权限模型待定（现在任何已认证用户都能调，但一律 501） ✅ 已闭（2026-12-18 · 完全清理批 2 · Task 11 · commit `12e3605b`）⇒ ⇒ ⇒ 裁决 P4 落地：AI 端点 = **项目内角色**闸（放行 `DESIGNER` / `PROJECT_LEAD` ⇒ 其余 4 角色 **403**）⇒ ⇒ ⇒ 新依赖 `_ai_project_role_guard`（读**原始 body** 取 `context.projectId` ⇒ ⇒ ⇒ 避免 body 参数依赖合成 `BodyModel` ⇒ **OpenAPI 无漂移**）⇒ ⇒ ⇒ **两道闸都要**（`check_project_access_or_404` ⇒ 跨项目 **404** · `require_project_role` ⇒ **403** —— 只挂后者时**无授权行**的用户会被放行 ⇒ ⇒ ⇒ 跨项目洞）⇒ ⇒ ⇒ 依赖序 `current_actor`(401) → **出口闸(503)** → **角色闸(403)** → 501 ⇒ ⇒ ⇒ **既有码先赢**（契约零变化）⇒ ⇒ ⇒ `projectId` 解析失败 ⇒ **422 `VALIDATION_ERROR`**（不是 403）⇒ ⇒ ⇒ `AiKnowledgeSearchRequest` 补 `context`（**只有它缺** · 其余四个已有）⇒ ⇒ ⇒ 契约补 **403 分支**（`_AI_501`）⇒ ⇒ ⇒ 用例 `tests/api/v1/test_ai_project_role_guard.py`（**5 端点 × 6 角色**矩阵 + 4 条边界 + 词表可查）⇒ ⇒ ⇒ ⚠️ 落地偏离：403 码**复用 `PROJECT_ROLE_FORBIDDEN`**（裁决原写 `ROLE_FORBIDDEN`）⇒ ⇒ ⇒ 共享词表文案被覆盖 ⇒ 登记 `TODO-346`；⚠️ 「已认证 + 无项目上下文」从 501 变 403 ⇒ 登记 `TODO-348` | 2026-12-18 |
