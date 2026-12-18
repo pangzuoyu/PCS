@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 284 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 285 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（35 条）⇒ ⇒ **已关闭**的 284 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（34 条）⇒ ⇒ **已关闭**的 285 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -39,7 +39,6 @@
 | `TODO-340` | 🟡 | 联动「**没有直连转移**」⇒ 设备保持不动 ⇒ 组合态表达不出来 |
 | `TODO-341` | 🟡 | `CHANGE_PENDING → CHANGED` 这条 FSM 边是**计划外新增** ⇒ 偏离登记 |
 | `TODO-306` | 🟡 | 哈希扫描**已扩到 8 个来源模块**（批 2 Task 7）⇒ 但 **4 个模块无血缘基线** ⇒ 仍判不出 STALE |
-| `TODO-307` | 🟢 | 裁决实施批 C 最终评审的 **6 条 MINOR + 1 条余项** —— **M1/M2/M4/M5/M7 + I6 已闭** ⇒ ⇒ ⇒ 只剩 **M8**（已排批 2） |
 | `TODO-312` | 🟡 | 设备一览表的**发布动作在前端无入口**（只有契约生成的类型） |
 | `TODO-334` | 🟡 | 「设备一览表**已批准** ⇒ 再发布 ⇒ 建一张**新**交付物（新编号）」⇒ 用户看到**两张单** |
 | `TODO-335` | 🟡 | 段 B（产出时刻）**不复核窗口年龄 / 窗口开着** ⇒ 签名期间设备台账变了怎么办 |
@@ -565,49 +564,6 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 
 **要做什么**：见 `TODO-336`（补基线机制）；本条**保留开着**直到 8 个模块
 都能判出 STALE。
-
-## TODO-307: 裁决实施批 C 最终评审的 **6 条 MINOR + 1 条余项** —— **M1/M2/M4/M5/M7 + I6 已闭** ⇒ ⇒ ⇒ 只剩 **M8**（已排批 2） 🟢
-
-**证据**（整支评审 `78724af4..17400393` · 延后登记，条目见台账
-`.superpowers/sdd/2026-12-15-ruling-implementation-batch3/progress.md`）：
-
-- **M1** · NOOP（设备已在 STALE/CHANGE_PENDING/CHANGED/OBSOLETE）也写
-  `PROPAGATED` ⇒ 会复位未复位的失败 streak（清扫路径只选 `CHECKED` 行 ⇒ 难触发）；
-- **M2** · `REVERSAL_PENDING` 不在「设备不在当前态」集合 ⇒ 会被记成扫描失败
-  （清扫路径选不到它）；
-- **M4** · 覆盖缺口（多模块同位号、来源无 `tag_number`、中途 commit、
-  `source_service` 取值、`get_source_sign_statuses` 分块边界）；
-- **M5** · `test_full_runs_equipment_linkage` 只断言 mock 被调用（mock 调用次数型）；
-- **M7** · `_auto_sync_enabled` 对 JSONB `null` 也回落「启用」（管理员显式置 null
-  会被当成启用）；
-- **M8** · `propagate_to_equipment` 在生产上仍是死路径（`change_impact.py` 只放行
-  `PipingResult`）⇒ 契约不变（计划内）；
-- **I6 余项** · cron 仍 `unique=False`（一轮超时会与下一轮重叠 ⇒ 本批用**全局
-  advisory lock** 让两轮串行 ⇒ ⇒ ⇒ 但调度层仍可重叠 ⇒ ⇒ ⇒ 改 `unique=True`
-  影响面更大 ⇒ 延后）。
-
-✅ **本批闭了 M1 / M2 / M4 / M5 / M7**（2026-12-16 · 裁决实施批 I · T7）⇒ ⇒ ⇒
-M1 · NOOP 写 `reason="NOOP"`（**不再**复位未复位的失败 streak · 只有 MARKED 写 `PROPAGATED`）·
-M2 · `REVERSAL_PENDING` 归入「设备不在当前态」⇒ 算 NOOP（**不算扫描失败**）·
-M4 · 新增 `tests/services/test_equip_linkage_coverage.py`（14 例 · 多模块同位号 / 空位号 /
-中途 commit / `source_service` 取值 / 分块边界）·
-M5 · `scan_stale_full` 改**返回值** `{"marked": …, "linkage": …}`（调用次数型断言消失）·
-M7 · 新增 `get_setting_entry` ⇒ 区分「键不存在」（默认启用）与「**显式 null**」（关闭）
-⇒ ⇒ ⇒ ⚠️ **M8 / I6 仍未做**（M8 = 契约不变 · 计划内 · I6 = 改 `unique=True` 影响面更大）
-⇒ ⇒ ⇒ 本条**部分闭** ⇒ ⇒ ⇒ 仍开着。
-
-✅ **I6 已闭**（2026-12-17 · 完全清理批 1 · commit `bb46a253`）⇒ ⇒ ⇒ 三个 cron
-（`scan-stale-full` / `scan-stale-incremental` / `reclaim-stale-report-tasks`）
-的调度项改 **`unique=True`**
-⇒ ⇒ ⇒ 同一档位**不会**因上一轮超时而再起一轮（**重叠**才是 I6 的根因
-⇒ ⇒ ⇒ 全局 advisory lock 只让两轮**串行**、不让它们**重叠**）⇒ ⇒ ⇒
-用例 `tests/workers/test_cron_unique.py`（+61 行）⇒ ⇒ ⇒ **零契约变更**。
-
-⚠️ **M8 仍开着 · 已排进批 2**（2026-12-17 · 完全清理计划）⇒ ⇒ ⇒ 理由：
-M8（`change_impact.py` 只放行 `PipingResult`）**必须与 `TODO-306`**
-（哈希扫描扩到 8 个来源模块）**同批**⇒ ⇒ ⇒ 否则会出现「8 个模块开始被标 STALE、
-但设备联动还按旧口径（来源 CHANGED ⇒ 设备 STALE）」的**行为窗口**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本批只闭 I6** ⇒ ⇒ ⇒ 本条**部分闭** ⇒ ⇒ ⇒ 仍开着。
 
 ## TODO-312: 设备一览表的**发布动作在前端无入口**（只有契约生成的类型） 🟡
 
@@ -1664,10 +1620,11 @@ NOTE §9.1
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（284 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（285 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-307` | 裁决实施批 C 最终评审的 **6 条 MINOR + 1 条余项** ✅ 已闭（2026-12-18 · 完全清理批 2 · Task 10 · commit 见提交信息）⇒ ⇒ ⇒ **M1 / M2 / M4 / M5 / M7**（裁决实施批 I · T7）· **I6**（批 1 · `bb46a253`）· **M8**（本批）⇒ ⇒ ⇒ **M8 落地**：`confirm-recalc` 白名单放开到「**8 个来源模块** ∪ `PipingResult`」（真相源派生 · 不手抄第二张表）⇒ ⇒ ⇒ 取记录改按 `record_type` 解析模型（复用 `_load_record` ⇒ 404 文案逐字同形 ⇒ 存在性不泄露）⇒ ⇒ ⇒ `PipingResult` 的查询**逐字未变** ⇒ ⇒ ⇒ 补 `RECORD_TYPE_REGISTRY` 的 **`PsvResult`**（8 个来源模块里唯一此前没登记的 ⇒ 缺它 ⇒ `_load_record` 找不到模型 ⇒ PSV 的 STALE 记录进不去）⇒ ⇒ ⇒ 注册表 22 → 23 类 ⇒ ⇒ ⇒ 用例 `tests/api/v1/test_change_impact_all_modules.py`（**9 条**）⇒ ⇒ ⇒ **零迁移** ⇒ ⇒ ⇒ ⚠️ `scan_stale()` 仍是**全局**（跨项目连带标 STALE）⇒ ⇒ ⇒ 已登记 `TODO-338` · **待人核**（不代裁） | 2026-12-18 |
 | `TODO-308` | 设备一览表的**交付物签署发布**未做（需产品定签署矩阵与审批角色） ✅ 已闭（2026-12-18 · 完全清理批 2 · Task 6 · commits `ec41b232` + `9d365d53`）⇒ ⇒ ⇒ 裁决 2026-12-17 **A1③** 落地：**两段式**（段 A 请求 ⇒ 四道闸 + 解析矩阵 + 交付物 `PENDING` ⇒ **不产发布件**；段 B 签署链最后一步 ⇒ **产出发布件** + 审计 `EQUIP_LIST_PUBLISHED` ⇒ 与 `sign_status=APPROVED` **同一事务**）⇒ ⇒ ⇒ 矩阵口径（实施参数 P1）= `doc_type=EQUIP_LIST` · `version_purpose=ISSUED_FOR_USE` · 两步签 `DESIGNER` → `APPROVER` ⇒ ⇒ ⇒ **没绑 ⇒ 409 `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND`**（裁决明写「明确报错，不静默放行」）⇒ ⇒ ⇒ 绑定来源：**新项目**在 `POST /projects` **同批**建（`app/api/v1/projects.py::create_project`）· **存量项目**走 `pcs-backend/scripts/seed_equip_list_issuance_matrix.py`（幂等 · 不覆盖人工配置 · 部署条目 `docs/deploy-prerequisites.md` §⑧）⇒ ⇒ ⇒ 用例 **6 + 11 条** ⇒ ⇒ ⇒ **契约变更**（响应改「交付物 + 签署状态」· 前端**零调用方**）⇒ ⇒ ⇒ **零迁移** | 2026-12-18 |
 | `TODO-309` | `POST /report/generate` **仍可**生成 `EQUIPMENT_LIST` ⇒ 发布期闸只约束「发布」路径 ✅ 已闭（2026-12-18 · 完全清理批 2 · Task 5 · commit `4dd73f5d`）⇒ ⇒ ⇒ 裁决口径 = **拦生成**（`assert_report_type_generatable` ⇒ 409）⇒ ⇒ ⇒ 闸挂在 **API 端点 + worker** 两处入口 ⇒ ⇒ ⇒ ⚠️ `report_service.generate` **本身没被拦**（那是 `build_publish_artifact` 的内层）⇒ ⇒ ⇒ 产出发布件那条路**不受影响**（段 B）⇒ ⇒ ⇒ 用例 `tests/api/v1/test_report_equipment_list_blocked.py` + `tests/workers/test_report_tasks.py` ⇒ ⇒ ⇒ **零迁移** | 2026-12-18 |
 | `TODO-311` | 发布期闸的**边界口径**未定（设备非 CHECKED / 来源未知 / 空台账 / 窗口年龄） ✅ 已闭（2026-12-18 · 完全清理批 2 · Task 4 · commit `a569d8e3`）⇒ ⇒ ⇒ 四种情形**全部硬阻断**（409 ×4）⇒ ⇒ ⇒ `EQUIP_LIST_PUBLISH_DEVICE_NOT_CHECKED` · `EQUIP_LIST_PUBLISH_SOURCE_UNKNOWN` · `EQUIP_LIST_PUBLISH_NO_EQUIPMENT` · `EQUIP_LIST_PUBLISH_WINDOW_EXPIRED` ⇒ ⇒ ⇒ 判据集中在 `assert_publish_content_allowed`（**段 A / 段 B 共用** ⇒ ⇒ ⇒ 「清单说干净、闸拦下」结构上不可能）⇒ ⇒ ⇒ ⚠️ 段 B 只核**内容闸**（不核窗口年龄 —— 段 B 离段 A 已过去 ⇒ 窗口年龄必然超限 ⇒ 再核就永远发不出去）⇒ ⇒ ⇒ 该自裁**显式登记**为 `TODO-335`（待裁 · **未代裁**）⇒ ⇒ ⇒ 另「新批准 ⇒ 再发布 ⇒ 新交付物」⇒ `TODO-334`（待裁）⇒ ⇒ ⇒ **零迁移** | 2026-12-18 |

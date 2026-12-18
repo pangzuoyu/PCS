@@ -162,9 +162,12 @@ def test_record_type_registry_count_is_10():
     +ThermosiphonCirculationResult → 21 类。
     **P10-H · T2 修订**（TODO-195 PMS 管道材料规格 · 继承 RecordMixin ⇒ 走 9 态工作流）：
     +PmsItem → 22 类。
+    **批 2 Task 10 修订**（`TODO-307` 仅 M8）：+PsvResult → 23 类
+    （8 个来源模块里**唯一**此前没登记的 ⇒ 缺它 ⇒ `change-impact` 的
+    `_load_record` 按类名找不到模型 ⇒ PSV 的 STALE 记录进不去）。
     """
-    assert len(RECORD_TYPE_REGISTRY) == 22, (
-        f"REGISTRY 应 22 类（P10-H · T2 +PmsItem），"
+    assert len(RECORD_TYPE_REGISTRY) == 23, (
+        f"REGISTRY 应 23 类（批 2 Task 10 +PsvResult），"
         f"实际 {len(RECORD_TYPE_REGISTRY)}: {list(RECORD_TYPE_REGISTRY.keys())}"
     )
 

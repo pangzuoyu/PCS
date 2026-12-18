@@ -50,10 +50,25 @@ from app.services.cia_engine import (
     CIAEngine,
     mark_stale_then_propagate,
 )
+from app.services.equip_list.source_modules import SOURCE_MODULE_SPECS
 from app.services.lineage import LineageTracker, _compute_hash, _record_pk
 from app.services.state_machine import StateMachineService, StateTransition
 
 router = APIRouter(prefix="/change-impact", tags=["change-impact"])
+
+#: `confirm-recalc` 放行的 record 类型（批 2 Task 10 · `TODO-307` **仅 M8**）
+#:
+#: ⚠️ **真相源派生**（`SOURCE_MODULE_SPECS` ⇒ ⇒ ⇒ 不手抄第二张表 ⇒ ⇒ ⇒
+#: 新增来源模块 ⇒ 这里自动跟着长）。
+#: ⚠️ **`PipingResult`（管网）不在那 8 个里** ⇒ ⇒ ⇒ 显式并入 ⇒ ⇒ ⇒
+#: **管网结果的旧行为逐字不变**。
+#: ⚠️ **不许**变成「`RECORD_TYPE_REGISTRY` 里的一切」⇒ ⇒ ⇒ 那是**血缘**注册表
+#: （`CostEstResult` 等**不是**设备来源模块）⇒ ⇒ ⇒ 放行它们会让
+#: `propagate_to_equipment` 走「找不到 spec ⇒ 返回 0」⇒ ⇒ ⇒ **看似成功、
+#: 实则没联动** ⇒ ⇒ ⇒ 用例钉住（`test_confirm_recalc_for_unknown_record_type_is_noop`）。
+CIA_PROPAGATE_RECORD_TYPES: frozenset[str] = frozenset(
+    {"PipingResult", *(spec.orm_cls.__name__ for spec in SOURCE_MODULE_SPECS)}
+)
 
 
 # ============================================================================
@@ -290,10 +305,16 @@ async def confirm_recalc(
     `confirm` 端点，P9A-CIA-001）。两者语义不同，不可合并。
 
     BLOCKER-3 P7-7+ IDOR 防护: actor 必须有 record.project_id 访问权
-    (先 fetch PipingResult 拿 project_id, 再 check_record_access_or_404).
+    (先取记录拿 project_id, 再 check_record_access_or_404).
+
+    ⚠️ **批 2 Task 10 · `TODO-307` 仅 M8**：白名单从「只有 `PipingResult`」
+    放开到「**8 个来源模块** ∪ `PipingResult`」⇒ ⇒ ⇒ 取记录也改成**按
+    `record_type` 解析模型**（`_load_record`）⇒ ⇒ ⇒ `PipingResult` 的查询
+    **逐字未变**（PK 列 = `pipe_id` ⇒ 同一个 WHERE）。
     """
     # 仅支持已纳入 CIA 的 record 类型
-    if record_type not in {"PipingResult"}:
+    # ⚠️ 白名单 = **真相源派生**（`SOURCE_MODULE_SPECS` ⇒ 不手抄第二张表）
+    if record_type not in CIA_PROPAGATE_RECORD_TYPES:
         return ConfirmRecalcResponse(
             record_type=record_type,
             record_id=str(record_id),
@@ -303,21 +324,18 @@ async def confirm_recalc(
             latest_lineage=None,
             note=f"record_type {record_type} not in CIA scope",
         )
-    # BLOCKER-3 P7-7+: 拉 PipingResult 拿 project_id, 验证 actor 访问权
+    # BLOCKER-3 P7-7+: 拉记录拿 project_id, 验证 actor 访问权
     # ⚠️ **2026-12-09 · 批 S1 · TODO-128**：此前是 `if pre_record is not None:`
     # ⇒ ⇒ ⇒ **记录不存在时守卫整个不跑** ⇒ ⇒ ⇒ 端点照样 200 ⇒ ⇒ ⇒
     # ⇒ ⇒ ⇒ 而它随后跑的是**全局** CIA 扫描（`engine.scan_stale()`）
     # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **越权用户能触发别人项目的 STALE 标记** ⇒ ⇒ ⇒
     # ⇒ ⇒ ⇒ 现在「记录不存在」⇒ ⇒ ⇒ **404**（与 `confirm` / `manual-adjust`
     # ⇒ ⇒ ⇒ 同一口径：`_load_record` 找不到就是 404）。
-    from sqlalchemy import select as _sa_select
-
-    from app.models.calc import PipingResult
-    pre_record = (await session.execute(
-        _sa_select(PipingResult).where(PipingResult.pipe_id == record_id)
-    )).scalar_one_or_none()
-    if pre_record is None:
-        raise HTTPException(status_code=404, detail=f"{record_type} not found")
+    # ⚠️ **批 2 Task 10**：原先这里硬编码 `PipingResult` ⇒ ⇒ ⇒ 8 个来源模块
+    # ⇒ ⇒ ⇒ 拿不到记录 ⇒ ⇒ ⇒ 只能走 noop ⇒ ⇒ ⇒ 现在按 `record_type` 解析
+    # ⇒ ⇒ ⇒ 模型 + PK 列（`_load_record` ⇒ 与 `confirm` / `manual-adjust`
+    # ⇒ ⇒ ⇒ **同一句 404 文案** ⇒ ⇒ ⇒ 存在性不泄露）。
+    pre_record = await _load_record(session, record_type, record_id)
     await check_record_access_or_404(
         session, user_id=user.user_id, record=pre_record,
         actor_roles=user.roles,

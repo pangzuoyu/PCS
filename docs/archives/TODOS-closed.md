@@ -11058,3 +11058,61 @@ CVE-2026-1703），修复版本都要求 **pip ≥ 26.x** ⇒ ⇒ ⇒ 而镜像�
 ⇒ ⇒ ⇒ 另「已批准 ⇒ 再发布 ⇒ 建一张**新**交付物（新编号）」⇒ 登记
 `TODO-334`（待裁 · **未代裁**）⇒ ⇒ ⇒ **零迁移**。
 
+## TODO-307: 裁决实施批 C 最终评审的 **6 条 MINOR + 1 条余项** —— **M1/M2/M4/M5/M7 + I6 已闭** ⇒ ⇒ ⇒ 只剩 **M8**（已排批 2） 🟢
+
+**证据**（整支评审 `78724af4..17400393` · 延后登记，条目见台账
+`.superpowers/sdd/2026-12-15-ruling-implementation-batch3/progress.md`）：
+
+- **M1** · NOOP（设备已在 STALE/CHANGE_PENDING/CHANGED/OBSOLETE）也写
+  `PROPAGATED` ⇒ 会复位未复位的失败 streak（清扫路径只选 `CHECKED` 行 ⇒ 难触发）；
+- **M2** · `REVERSAL_PENDING` 不在「设备不在当前态」集合 ⇒ 会被记成扫描失败
+  （清扫路径选不到它）；
+- **M4** · 覆盖缺口（多模块同位号、来源无 `tag_number`、中途 commit、
+  `source_service` 取值、`get_source_sign_statuses` 分块边界）；
+- **M5** · `test_full_runs_equipment_linkage` 只断言 mock 被调用（mock 调用次数型）；
+- **M7** · `_auto_sync_enabled` 对 JSONB `null` 也回落「启用」（管理员显式置 null
+  会被当成启用）；
+- **M8** · `propagate_to_equipment` 在生产上仍是死路径（`change_impact.py` 只放行
+  `PipingResult`）⇒ 契约不变（计划内）；
+- **I6 余项** · cron 仍 `unique=False`（一轮超时会与下一轮重叠 ⇒ 本批用**全局
+  advisory lock** 让两轮串行 ⇒ ⇒ ⇒ 但调度层仍可重叠 ⇒ ⇒ ⇒ 改 `unique=True`
+  影响面更大 ⇒ 延后）。
+
+✅ **本批闭了 M1 / M2 / M4 / M5 / M7**（2026-12-16 · 裁决实施批 I · T7）⇒ ⇒ ⇒
+M1 · NOOP 写 `reason="NOOP"`（**不再**复位未复位的失败 streak · 只有 MARKED 写 `PROPAGATED`）·
+M2 · `REVERSAL_PENDING` 归入「设备不在当前态」⇒ 算 NOOP（**不算扫描失败**）·
+M4 · 新增 `tests/services/test_equip_linkage_coverage.py`（14 例 · 多模块同位号 / 空位号 /
+中途 commit / `source_service` 取值 / 分块边界）·
+M5 · `scan_stale_full` 改**返回值** `{"marked": …, "linkage": …}`（调用次数型断言消失）·
+M7 · 新增 `get_setting_entry` ⇒ 区分「键不存在」（默认启用）与「**显式 null**」（关闭）
+⇒ ⇒ ⇒ ⚠️ **M8 / I6 仍未做**（M8 = 契约不变 · 计划内 · I6 = 改 `unique=True` 影响面更大）
+⇒ ⇒ ⇒ 本条**部分闭** ⇒ ⇒ ⇒ 仍开着。
+
+✅ **I6 已闭**（2026-12-17 · 完全清理批 1 · commit `bb46a253`）⇒ ⇒ ⇒ 三个 cron
+（`scan-stale-full` / `scan-stale-incremental` / `reclaim-stale-report-tasks`）
+的调度项改 **`unique=True`**
+⇒ ⇒ ⇒ 同一档位**不会**因上一轮超时而再起一轮（**重叠**才是 I6 的根因
+⇒ ⇒ ⇒ 全局 advisory lock 只让两轮**串行**、不让它们**重叠**）⇒ ⇒ ⇒
+用例 `tests/workers/test_cron_unique.py`（+61 行）⇒ ⇒ ⇒ **零契约变更**。
+
+⚠️ **M8 仍开着 · 已排进批 2**（2026-12-17 · 完全清理计划）⇒ ⇒ ⇒ 理由：
+M8（`change_impact.py` 只放行 `PipingResult`）**必须与 `TODO-306`**
+（哈希扫描扩到 8 个来源模块）**同批**⇒ ⇒ ⇒ 否则会出现「8 个模块开始被标 STALE、
+但设备联动还按旧口径（来源 CHANGED ⇒ 设备 STALE）」的**行为窗口**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本批只闭 I6** ⇒ ⇒ ⇒ 本条**部分闭** ⇒ ⇒ ⇒ 仍开着。
+
+↪️ **已关闭**（2026-12-18 · 完全清理批 2 · Task 10 · commit 见提交信息）
+⇒ ⇒ ⇒ **M8 已闭**：`change_impact.py` 的 `confirm-recalc` 白名单从「只有
+`PipingResult`」放开到「**8 个来源模块** ∪ `PipingResult`」
+⇒ ⇒ ⇒ 白名单 = **真相源派生**（`SOURCE_MODULE_SPECS` ⇒ 不手抄第二张表）
+⇒ ⇒ ⇒ 取记录改成按 `record_type` 解析模型（复用 `_load_record` ⇒ 与
+`confirm` / `manual-adjust` **同一句 404 文案** ⇒ 存在性不泄露）
+⇒ ⇒ ⇒ `PipingResult` 的查询**逐字未变**（PK 列 = `pipe_id`）
+⇒ ⇒ ⇒ 补 `RECORD_TYPE_REGISTRY` 的 **`PsvResult`**（8 个来源模块里**唯一**
+此前没登记的 ⇒ 缺它 ⇒ `_load_record` 按类名找不到模型 ⇒ PSV 的 STALE 记录
+在 `confirm` / `manual-adjust` 上**根本进不去**）⇒ ⇒ ⇒ 注册表 22 → 23 类
+⇒ ⇒ ⇒ 用例 `tests/api/v1/test_change_impact_all_modules.py`（**9 条**：
+8 个模块参数化各一例 + 「不在 8 个里的类型仍是 noop」）⇒ ⇒ ⇒ **零迁移**
+⇒ ⇒ ⇒ ⚠️ **不在本 Task 顺手改**：`confirm_recalc` 调的 `scan_stale()` 仍是
+**全局**（无 `project_id`）⇒ 跨项目连带标 STALE ⇒ ⇒ ⇒ 已登记 `TODO-338`
+⇒ ⇒ ⇒ **待人核**（不在裁决范围 ⇒ **不代裁**）。
