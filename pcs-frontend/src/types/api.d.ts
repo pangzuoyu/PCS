@@ -3302,6 +3302,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/equipment-list/{equipment_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 人工恢复已作废的设备（OBSOLETE ⇒ CHECKED）
+         * @description **人工恢复**被联动置为 `OBSOLETE` 的设备（批 2 Task 8 · `TODO-301` ②）。
+         *
+         *     ## 为什么需要这个端点
+         *
+         *     裁决 A3-①：来源 `OBSOLETE` ⇒ **联动**把设备置 `OBSOLETE`
+         *     ⇒ ⇒ ⇒ 而 `OBSOLETE` 在 9 态机里是**终态**（无出边）⇒ ⇒ ⇒ 自动置位
+         *     **不可逆**⇒ ⇒ ⇒ 裁决明写「**必须补人工恢复路径**」。
+         *
+         *     ## 口径
+         *
+         *     - 角色：`DESIGNER` / `CHECKER` / `SYSTEM_ADMIN`（校核人也能撤 —— 他签的）。
+         *     - 设备**不是** `OBSOLETE` ⇒ 409 `EQUIP_LIST_RESTORE_NOT_OBSOLETE`。
+         *     - 跨项目 / 不存在 ⇒ **404**（与「不存在」**逐字同形**⇒ 枚举不出）。
+         *     - 恢复**留审计行** `EQUIP_LIST_RESTORED`（谁恢复的 / 从哪态到哪态 /
+         *       当时的 `equipment_status`）。
+         *
+         *     ⚠️ **`equipment_status` 本批**留 `D`**（不猜）⇒ ⇒ ⇒ 审计行记下当时的值
+         *     ⇒ ⇒ ⇒ 事后可对账 ⇒ ⇒ ⇒ 「恢复后设备该是什么生命周期态」**待人工给口径**
+         *     ⇒ ⇒ ⇒ 登记在 `TODOS.md`。
+         */
+        post: operations["restore_equipment_api_v1_equipment_list__equipment_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/equipment-list/bulk-sync": {
         parameters: {
             query?: never;
@@ -11698,6 +11736,23 @@ export interface components {
             created_at?: string | null;
             /** Updated At */
             updated_at?: string | null;
+        };
+        /**
+         * EquipListRestoreResponse
+         * @description **人工恢复**已作废设备的响应（`OBSOLETE` ⇒ `CHECKED`）。
+         *
+         *     ⚠️ 为什么需要它：来源 `OBSOLETE` ⇒ **联动**把设备置 `OBSOLETE`
+         *     ⇒ ⇒ ⇒ 而 `OBSOLETE` 在 9 态机里是**终态** ⇒ ⇒ ⇒ 自动置位**不可逆**
+         *     ⇒ ⇒ ⇒ 裁决明写「必须补人工恢复路径」⇒ ⇒ ⇒ 恢复**必须留痕**
+         *     ⇒ ⇒ ⇒ 响应里带「从哪态恢复到哪态」。
+         */
+        EquipListRestoreResponse: {
+            /** @description 恢复后的设备行 */
+            item: components["schemas"]["EquipListResponse"];
+            /** @description 恢复前的签审状态 */
+            restored_from: components["schemas"]["RecordSignStatus9"];
+            /** @description 恢复后的签审状态 */
+            restored_to: components["schemas"]["RecordSignStatus9"];
         };
         /**
          * EquipListSyncRequest
@@ -20794,7 +20849,7 @@ export interface components {
          *     CONFIRM_CHANGE_PENDING 已合并到 RESOLVE_STALE_CHANGED（同一 STALE→CHANGE_PENDING 路径）。
          * @enum {string}
          */
-        "StateTransition-Input": "SUBMIT_FOR_CHECK" | "PASS_CHECK" | "REJECT_CHECK" | "REQUEST_REVERSAL" | "APPROVE_REVERSAL" | "REJECT_REVERSAL" | "INITIATE_CHANGE" | "APPLY_CHANGE" | "ABANDON_CHANGE" | "MARK_STALE" | "RESOLVE_STALE_NO_CHANGE" | "RESOLVE_STALE_CHANGED" | "OBSOLETE";
+        "StateTransition-Input": "SUBMIT_FOR_CHECK" | "PASS_CHECK" | "REJECT_CHECK" | "REQUEST_REVERSAL" | "APPROVE_REVERSAL" | "REJECT_REVERSAL" | "INITIATE_CHANGE" | "APPLY_CHANGE" | "ABANDON_CHANGE" | "MARK_STALE" | "RESOLVE_STALE_NO_CHANGE" | "RESOLVE_STALE_CHANGED" | "OBSOLETE" | "MARK_CHANGED" | "RESTORE_FROM_OBSOLETE";
         /**
          * StateTransition
          * @description 单条状态机迁移项（meta/state-machine 端点）。
@@ -30779,6 +30834,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EquipListSyncResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    restore_equipment_api_v1_equipment_list__equipment_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                equipment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipListRestoreResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

@@ -10151,6 +10151,66 @@
         }
       }
     },
+    "/api/v1/equipment-list/{equipment_id}/restore": {
+      "post": {
+        "tags": [
+          "equipment-list"
+        ],
+        "summary": "人工恢复已作废的设备（OBSOLETE ⇒ CHECKED）",
+        "description": "**人工恢复**被联动置为 `OBSOLETE` 的设备（批 2 Task 8 · `TODO-301` ②）。\n\n## 为什么需要这个端点\n\n裁决 A3-①：来源 `OBSOLETE` ⇒ **联动**把设备置 `OBSOLETE`\n⇒ ⇒ ⇒ 而 `OBSOLETE` 在 9 态机里是**终态**（无出边）⇒ ⇒ ⇒ 自动置位\n**不可逆**⇒ ⇒ ⇒ 裁决明写「**必须补人工恢复路径**」。\n\n## 口径\n\n- 角色：`DESIGNER` / `CHECKER` / `SYSTEM_ADMIN`（校核人也能撤 —— 他签的）。\n- 设备**不是** `OBSOLETE` ⇒ 409 `EQUIP_LIST_RESTORE_NOT_OBSOLETE`。\n- 跨项目 / 不存在 ⇒ **404**（与「不存在」**逐字同形**⇒ 枚举不出）。\n- 恢复**留审计行** `EQUIP_LIST_RESTORED`（谁恢复的 / 从哪态到哪态 /\n  当时的 `equipment_status`）。\n\n⚠️ **`equipment_status` 本批**留 `D`**（不猜）⇒ ⇒ ⇒ 审计行记下当时的值\n⇒ ⇒ ⇒ 事后可对账 ⇒ ⇒ ⇒ 「恢复后设备该是什么生命周期态」**待人工给口径**\n⇒ ⇒ ⇒ 登记在 `TODOS.md`。",
+        "operationId": "restore_equipment_api_v1_equipment_list__equipment_id__restore_post",
+        "parameters": [
+          {
+            "name": "equipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Equipment Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipListRestoreResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/equipment-list/bulk-sync": {
       "post": {
         "tags": [
@@ -32655,6 +32715,30 @@
         "title": "EquipListResponse",
         "description": "EquipmentList 单条记录 API 响应。\n\n字段命名 1:1 映射 EquipmentList ORM；含 V1.4 source_service。\n不含 calc_lineage / approval_detail 等深度字段（按需单独 GET）。"
       },
+      "EquipListRestoreResponse": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/EquipListResponse",
+            "description": "恢复后的设备行"
+          },
+          "restored_from": {
+            "$ref": "#/components/schemas/RecordSignStatus9",
+            "description": "恢复前的签审状态"
+          },
+          "restored_to": {
+            "$ref": "#/components/schemas/RecordSignStatus9",
+            "description": "恢复后的签审状态"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "restored_from",
+          "restored_to"
+        ],
+        "title": "EquipListRestoreResponse",
+        "description": "**人工恢复**已作废设备的响应（`OBSOLETE` ⇒ `CHECKED`）。\n\n⚠️ 为什么需要它：来源 `OBSOLETE` ⇒ **联动**把设备置 `OBSOLETE`\n⇒ ⇒ ⇒ 而 `OBSOLETE` 在 9 态机里是**终态** ⇒ ⇒ ⇒ 自动置位**不可逆**\n⇒ ⇒ ⇒ 裁决明写「必须补人工恢复路径」⇒ ⇒ ⇒ 恢复**必须留痕**\n⇒ ⇒ ⇒ 响应里带「从哪态恢复到哪态」。"
+      },
       "EquipListSyncRequest": {
         "properties": {
           "source_module": {
@@ -47471,7 +47555,9 @@
           "MARK_STALE",
           "RESOLVE_STALE_NO_CHANGE",
           "RESOLVE_STALE_CHANGED",
-          "OBSOLETE"
+          "OBSOLETE",
+          "MARK_CHANGED",
+          "RESTORE_FROM_OBSOLETE"
         ],
         "title": "StateTransition",
         "description": "Sprint 2 状态机 13 项事件（ADR-0002 + ADR-0024 锁定）。\n\nCONFIRM_CHANGE_PENDING 已合并到 RESOLVE_STALE_CHANGED（同一 STALE→CHANGE_PENDING 路径）。"
