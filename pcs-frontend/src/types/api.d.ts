@@ -20855,9 +20855,14 @@ export interface components {
         StatePointCaseType: "NORMAL" | "MIN" | "MAX" | "ALTERNATE";
         /**
          * StateTransition
-         * @description Sprint 2 状态机 13 项事件（ADR-0002 + ADR-0024 锁定）。
+         * @description Sprint 2 状态机 15 项事件（ADR-0002 + ADR-0024 锁定）。
          *
          *     CONFIRM_CHANGE_PENDING 已合并到 RESOLVE_STALE_CHANGED（同一 STALE→CHANGE_PENDING 路径）。
+         *
+         *     ⚠️ **15 ≠ 13**：批 2 Task 8（`TODO-301` ①② · 裁决 A3-①）加了 2 个事件
+         *     （`MARK_CHANGED` · `RESTORE_FROM_OBSOLETE`）⇒ ⇒ ⇒ **计划外新增**
+         *     ⇒ ⇒ ⇒ 已登记 `TODO-341`（偏离登记 · 待裁）⇒ ⇒ ⇒ 守卫用例
+         *     `tests/test_state_machine.py::test_state_transition_enum_has_15_entries` 钉住计数。
          * @enum {string}
          */
         "StateTransition-Input": "SUBMIT_FOR_CHECK" | "PASS_CHECK" | "REJECT_CHECK" | "REQUEST_REVERSAL" | "APPROVE_REVERSAL" | "REJECT_REVERSAL" | "INITIATE_CHANGE" | "APPLY_CHANGE" | "ABANDON_CHANGE" | "MARK_STALE" | "RESOLVE_STALE_NO_CHANGE" | "RESOLVE_STALE_CHANGED" | "OBSOLETE" | "MARK_CHANGED" | "RESTORE_FROM_OBSOLETE";
@@ -31002,6 +31007,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EquipmentListPublishResponse"];
+                };
+            };
+            /** @description 角色不足：全局角色不在 {DESIGNER, PROCESS_CONTROLLER, SYSTEM_ADMIN} **且** 项目内角色不在 {DESIGNER, PROJECT_LEAD}（`code=PROJECT_ROLE_FORBIDDEN`） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

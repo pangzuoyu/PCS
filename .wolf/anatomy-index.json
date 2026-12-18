@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T16:32:17.456Z",
-    "fileCount": 2182,
+    "lastScanned": "2026-12-18T17:28:45.552Z",
+    "fileCount": 2186,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "076e7ce0b36d0f4ade02f46dd0d57573f5e5670aaec147a52d98130dc8586532",
-    "storeUpdatedAt": "2026-12-18T16:32:17.478Z",
-    "rootHash": "fd39cab30c44ed8c"
+    "renderedHash": "51f05603960a8fe80c30ad6d349d25ed0790139f9eabd9ec75dad2a38f00c1f8",
+    "storeUpdatedAt": "2026-12-18T17:28:45.568Z",
+    "rootHash": "cedb3b24e4eea335"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -49109,11 +49109,11 @@
     },
     "pcs-backend/scripts/serve_e2e_backend.sh": {
       "description": "真后端通道的**后端**起服脚本 —— P10-B 评审 #23。",
-      "tokens": 634,
-      "hash": "fc5415e466d036fe",
-      "size": 3701,
-      "mtimeMs": 1794959520270.9727,
-      "updatedAt": "2026-11-17T23:52:00.320Z",
+      "tokens": 730,
+      "hash": "be899ea3c02dbb1f",
+      "size": 4373,
+      "mtimeMs": 1797614490280.6206,
+      "updatedAt": "2026-12-18T17:21:30.494Z",
       "source": "hook"
     },
     "pcs-frontend/e2e/channel-config.ts": {
@@ -51779,12 +51779,21 @@
     },
     "pcs-frontend/src/api/equipList.ts": {
       "description": "设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。",
-      "tokens": 396,
-      "hash": "9a20ff8ed72955df",
-      "size": 1751,
-      "mtimeMs": 1795043996426.3894,
-      "updatedAt": "2026-11-18T23:19:56.471Z",
-      "source": "hook"
+      "tokens": 882,
+      "hash": "2e099013a6d31347",
+      "size": 4183,
+      "mtimeMs": 1797614871733.564,
+      "updatedAt": "2026-12-18T17:27:51.787Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "EquipListParams",
+          "kind": "section",
+          "startLine": 33,
+          "endLine": 87,
+          "tokens": 567
+        }
+      ]
     },
     "pcs-frontend/src/pages/equip/EquipmentListPage.tsx": {
       "description": "EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。",
@@ -51838,11 +51847,11 @@
     },
     "pcs-backend/app/api/v1/equip_list.py": {
       "description": "S1-4b EQUIP_LIST API endpoints。",
-      "tokens": 7753,
-      "hash": "def5d82ddcdd5bac",
-      "size": 31900,
-      "mtimeMs": 1797592071708.8022,
-      "updatedAt": "2026-12-18T11:07:51.761Z",
+      "tokens": 8276,
+      "hash": "483b2ab40749a68b",
+      "size": 34475,
+      "mtimeMs": 1797614824490.4202,
+      "updatedAt": "2026-12-18T17:27:04.548Z",
       "source": "hook",
       "symbols": [
         {
@@ -51912,15 +51921,15 @@
           "name": "bulk_sync_equipment",
           "kind": "fn",
           "startLine": 612,
-          "endLine": 687,
-          "tokens": 816
+          "endLine": 710,
+          "tokens": 1037
         },
         {
           "name": "publish_equipment_list",
           "kind": "fn",
-          "startLine": 688,
-          "endLine": 780,
-          "tokens": 951
+          "startLine": 711,
+          "endLine": 826,
+          "tokens": 1243
         }
       ]
     },
@@ -56693,11 +56702,11 @@
     },
     "docs/RUNBOOK.md": {
       "description": "PCS Runbook（运维手册）",
-      "tokens": 4363,
-      "hash": "61b68a77bda1dc69",
-      "size": 26982,
-      "mtimeMs": 1797511279390.55,
-      "updatedAt": "2026-12-17T12:41:19.446Z",
+      "tokens": 4506,
+      "hash": "62fb12b062a7e992",
+      "size": 27891,
+      "mtimeMs": 1797614533066.6729,
+      "updatedAt": "2026-12-18T17:22:13.124Z",
       "source": "hook"
     },
     "docs/manual/user-guide.md": {
@@ -77017,11 +77026,11 @@
     },
     "pcs-backend/tests/api/v1/test_equip_list_publish.py": {
       "description": "**发布端点**（ADR-0025 · 裁决实施批 D · `TODO-240` Task 2）。",
-      "tokens": 3502,
-      "hash": "6db48e2441d10776",
-      "size": 13781,
-      "mtimeMs": 1797573796212.9578,
-      "updatedAt": "2026-12-18T06:03:16.271Z",
+      "tokens": 4043,
+      "hash": "be2769a3e2d2180a",
+      "size": 16080,
+      "mtimeMs": 1797614668733.477,
+      "updatedAt": "2026-12-18T17:24:28.969Z",
       "source": "hook",
       "symbols": [
         {
@@ -77092,34 +77101,55 @@
           "kind": "fn",
           "startLine": 264,
           "endLine": 282,
-          "tokens": 182
+          "tokens": 178
         },
         {
           "name": "test_",
           "kind": "fn",
           "startLine": 283,
-          "endLine": 306,
+          "endLine": 302,
+          "tokens": 192
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 303,
+          "endLine": 317,
+          "tokens": 143
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 318,
+          "endLine": 340,
+          "tokens": 211
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 341,
+          "endLine": 364,
           "tokens": 208
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 307,
-          "endLine": 324,
+          "startLine": 365,
+          "endLine": 382,
           "tokens": 174
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 325,
-          "endLine": 342,
+          "startLine": 383,
+          "endLine": 400,
           "tokens": 176
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 343,
-          "endLine": 399,
+          "startLine": 401,
+          "endLine": 457,
           "tokens": 507
         }
       ]
@@ -83532,6 +83562,42 @@
           "tokens": 394
         }
       ]
+    },
+    "docs/superpowers/plans/2026-12-19-cleanup-batch3-implementation.md": {
+      "description": "完全清理 · 批 3 实施计划（前端入口 + 依赖升级）",
+      "tokens": 4879,
+      "hash": "d7cd9e05f61364b8",
+      "size": 25630,
+      "mtimeMs": 1797614402261.2278,
+      "updatedAt": "2026-12-18T17:20:02.316Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/scripts/test_serve_e2e_backend_mock_login_switch.py": {
+      "description": "真后端通道的 **mock 登录开关必须可由环境变量覆盖**（`TODO-290` 的「通道开关」那一半）。",
+      "tokens": 464,
+      "hash": "a96df8266df3a4c1",
+      "size": 2497,
+      "mtimeMs": 1797614473362.546,
+      "updatedAt": "2026-12-18T17:21:13.578Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/mocks/domains/contract.ts": {
+      "description": "MSW mock —— **OpenAPI 契约端点组**（`handlers`）。",
+      "tokens": 4348,
+      "hash": "9896baff7b1dc9a9",
+      "size": 17958,
+      "mtimeMs": 1797614893928.2908,
+      "updatedAt": "2026-12-18T17:28:13.980Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/api/equipList.publish.test.ts": {
+      "description": "`equipListApi.publish` 的**端点形状**（完全清理批 3 · `TODO-312`）。",
+      "tokens": 1101,
+      "hash": "8b8b1f887e942cf1",
+      "size": 4390,
+      "mtimeMs": 1797614925497.551,
+      "updatedAt": "2026-12-18T17:28:45.552Z",
+      "source": "hook"
     }
   }
 }

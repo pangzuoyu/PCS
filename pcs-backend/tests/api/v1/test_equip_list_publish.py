@@ -262,10 +262,15 @@ async def test_无项目授权_404(strict_client, db_session):
 
 
 async def test_角色不足_403(strict_client, db_session, grant_project):
-    """角色不含 DESIGNER/PROCESS_CONTROLLER/SYSTEM_ADMIN ⇒ 403。"""
+    """全局角色不含 DESIGNER/PROCESS_CONTROLLER/SYSTEM_ADMIN **且**
+    项目内角色也不在 {DESIGNER, PROJECT_LEAD} ⇒ 403。
+
+    ⚠️ **项目内角色必须显式给成 REVIEWER**（`grant_project` 的默认是
+    `DESIGNER`）⇒ ⇒ ⇒ 否则这个人**有权**（B3-1）⇒ ⇒ ⇒ 断言会翻面。
+    """
     pid, _eqid = await _mk_project(db_session)
     me = uuid.uuid4()
-    await grant_project(me, pid)
+    await grant_project(me, pid, role_in_project="REVIEWER")
 
     r = await strict_client.post(
         "/api/v1/equipment-list/publish",
@@ -273,6 +278,59 @@ async def test_角色不足_403(strict_client, db_session, grant_project):
         headers=_tok(me, role="VIEWER"),
     )
     assert r.status_code == 403, r.text
+
+
+async def test_项目内PROJECT_LEAD可发布_200(strict_client, db_session, grant_project):
+    """B3-1：**纯项目内 `PROJECT_LEAD`**（全局只有 VIEWER）⇒ 200。
+
+    ⚠️ **触发事实**：全局角色表里**没有** `PROJECT_LEAD`（它只在项目侧）
+    ⇒ ⇒ ⇒ 只看全局闸的话，纯项目负责人**必然 403** ⇒ ⇒ ⇒ 与 P2 冲突。
+    """
+    pid, _eqid = await _mk_project(db_session)
+    me = uuid.uuid4()
+    await grant_project(me, pid, role_in_project="PROJECT_LEAD")
+    await _bind_matrix(db_session, pid)
+
+    r = await strict_client.post(
+        "/api/v1/equipment-list/publish",
+        json={"project_id": str(pid)},
+        headers=_tok(me, role="VIEWER"),
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["sign_state"] == "PENDING"
+
+
+async def test_项目内DESIGNER可发布_200(strict_client, db_session, grant_project):
+    """B3-1：全局 VIEWER + 项目内 `DESIGNER` ⇒ 200。"""
+    pid, _eqid = await _mk_project(db_session)
+    me = uuid.uuid4()
+    await grant_project(me, pid, role_in_project="DESIGNER")
+    await _bind_matrix(db_session, pid)
+
+    r = await strict_client.post(
+        "/api/v1/equipment-list/publish",
+        json={"project_id": str(pid)},
+        headers=_tok(me, role="VIEWER"),
+    )
+    assert r.status_code == 200, r.text
+
+
+async def test_无授权行仍404(strict_client, db_session):
+    """全局角色不足 **且** 项目内**没有授权行** ⇒ 404（不是 403）。
+
+    ⚠️ **枚举面**：与「项目不存在」**逐字同形**（`PROJECT_NOT_FOUND`）
+    ⇒ ⇒ ⇒ 枚举不出 UUID ⇒ ⇒ ⇒ 这条是 B3-1 的**副作用**，必须钉住。
+    """
+    pid, _eqid = await _mk_project(db_session)
+    me = uuid.uuid4()
+
+    r = await strict_client.post(
+        "/api/v1/equipment-list/publish",
+        json={"project_id": str(pid)},
+        headers=_tok(me, role="VIEWER"),
+    )
+    assert r.status_code == 404, r.text
+    assert r.json()["code"] == "PROJECT_NOT_FOUND"
 
 
 # ---------------------------------------------------------------------------

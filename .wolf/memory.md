@@ -8207,3 +8207,15 @@
 | 22:20 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+10 lines) | ~247 |
 | 00:32 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | 2→2 lines | ~15 |
 | 00:32 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | expanded (+11 lines) | ~185 |
+| 01:20 | Created docs/superpowers/plans/2026-12-19-cleanup-batch3-implementation.md | — | ~5204 |
+| 01:21 | Created pcs-backend/tests/scripts/test_serve_e2e_backend_mock_login_switch.py | — | ~464 |
+| 01:21 | Edited pcs-backend/scripts/serve_e2e_backend.sh | 3→5 lines | ~74 |
+| 01:22 | Edited docs/RUNBOOK.md | expanded (+17 lines) | ~158 |
+| 01:24 | Edited pcs-backend/tests/api/v1/test_equip_list_publish.py | modified test_() | ~666 |
+| 01:25 | Edited pcs-backend/app/api/v1/equip_list.py | 2→2 lines | ~42 |
+| 01:25 | Edited pcs-backend/app/api/v1/equip_list.py | added error handling | ~324 |
+| 01:25 | Edited pcs-backend/app/api/v1/equip_list.py | expanded (+7 lines) | ~121 |
+| 01:27 | Edited pcs-backend/app/api/v1/equip_list.py | expanded (+16 lines) | ~161 |
+| 01:27 | Edited pcs-frontend/src/api/equipList.ts | expanded (+35 lines) | ~576 |
+| 01:28 | Edited pcs-frontend/src/mocks/domains/contract.ts | added nullish coalescing | ~781 |
+| 01:28 | Created pcs-frontend/tests/api/equipList.publish.test.ts | — | ~1101 |

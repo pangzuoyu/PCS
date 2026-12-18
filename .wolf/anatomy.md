@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T16:32:17.456Z
-> Files: 2182 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T17:28:45.552Z
+> Files: 2186 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -566,7 +566,7 @@
 - `production-readiness-F6-closeout.md` — P10-F · F6 收口（生产就绪 · **收口批**）· 2026-12-01 (~1150 tok)
 - `release-checklist.md` — 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4） (~2061 tok)
 - `revision-sequence-gap-analysis.md` — 版本序列三方对照 —— EPP-0038-COR-EN ↔ SUP-004 ↔ PCS 实现 (~2794 tok)
-- `RUNBOOK.md` — PCS Runbook（运维手册） (~4363 tok)
+- `RUNBOOK.md` — PCS Runbook（运维手册） (~4506 tok)
 - `sprint3-plan-2026-10-02.md` — Sprint 3 计划: Production 前置 + Audit 可观测性 (~5668 tok)
 - `sprint4-plan-2026-10-05.md` — Sprint 4 计划：供应商数据闭环 + 事件骨架 + 真实算例验收 (2026-10-05) (~2408 tok)
 - `tasks.md` — tasks.md — PCS 工艺计算 + 代码债务分类跟踪 (~4357 tok)
@@ -936,6 +936,7 @@
 - `2026-12-17-cleanup-batch2-implementation.md` — 「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17） (~22135 tok)
 - `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3884 tok)
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
+- `2026-12-19-cleanup-batch3-implementation.md` — 完全清理 · 批 3 实施计划（前端入口 + 依赖升级） (~4879 tok)
 
 ## docs/superpowers/specs/
 
@@ -1734,7 +1735,7 @@
 - `cv.py` — P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。 (~1788 tok)
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5386 tok)
 - `equip_lib.py` — equip-lib 端点（Task 1.9.5 / P2-EQL-001）。 (~1654 tok)
-- `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~7753 tok)
+- `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~8276 tok)
 - `filtration.py` — P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。 (~5529 tok)
 - `flare.py` — P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing + (~5836 tok)
 - `health.py` — Health endpoint（async via check_database_async，Sprint 1）。 (~1932 tok)
@@ -2102,7 +2103,7 @@
 - `seed_equip_list_issuance_matrix.py` — 给项目补「设备一览表 · 签发」矩阵绑定（幂等）—— 批 2 Task 6 · `TODO-308`。 (~1548 tok)
 - `seed_project_templates.py` — 种**项目模板** + 一个**未占用的 FORMAL 工作区**（幂等）—— P10-K · W-0。 (~3614 tok)
 - `seed_user_project_access.py` — 给「指定用户名 × 指定项目」授权（幂等）—— P9B-4 紧急批次 T0。 (~1468 tok)
-- `serve_e2e_backend.sh` — 真后端通道的**后端**起服脚本 —— P10-B 评审 #23。 (~634 tok)
+- `serve_e2e_backend.sh` — 真后端通道的**后端**起服脚本 —— P10-B 评审 #23。 (~730 tok)
 - `verify_component_cas.py` — **联网**核对 `component_cas.py` 的 CAS 号（TODO-196 · bug-2197）。 (~2784 tok)
 
 ## pcs-backend/tests/
@@ -2221,7 +2222,7 @@
 - `test_edit_lock_api.py` — 编辑锁 API 测试 —— P9A-4 D1（ADR-0048 §①⑤ · SPEC §6.21）。 (~2885 tok)
 - `test_equip_lib.py` — test_settle_creates_category6_draft, test_settle_validation_missing_material, test_search_returns_on (~3212 tok)
 - `test_equip_list_access.py` — **设备台账的项目授权**（P10-C · T3 · 2026-11-19）。 (~4442 tok)
-- `test_equip_list_publish.py` — **发布端点**（ADR-0025 · 裁决实施批 D · `TODO-240` Task 2）。 (~3502 tok)
+- `test_equip_list_publish.py` — **发布端点**（ADR-0025 · 裁决实施批 D · `TODO-240` Task 2）。 (~4043 tok)
 - `test_equip_list_query_params.py` — `GET /api/v1/equipment-list` 的查询参数 —— **唯一真相是活端点**（TODO-281）。 (~840 tok)
 - `test_equip_list_restore.py` — **人工恢复**已作废设备（批 2 Task 8 · `TODO-301` ② · 裁决 A3-①）。 (~1461 tok)
 - `test_equip_list_status_vocab.py` — `GET /api/v1/equipment-list` 的 `equipment_status` **词表校验**（TODO-239②）。 (~1414 tok)
@@ -2472,6 +2473,7 @@
 - `test_seed_e2e_flows_reset.py` — `seed_e2e_flows.py --reset` 的守卫（TODO-227）。 (~1746 tok)
 - `test_seed_e2e_flows.py` — 流程级种子（P10-B · T2）的守卫。 (~5278 tok)
 - `test_serve_e2e_backend_lock.py` — 真后端通道的**后端**也要进车道锁（P10-F · 整支评审 I3）。 (~930 tok)
+- `test_serve_e2e_backend_mock_login_switch.py` — 真后端通道的 **mock 登录开关必须可由环境变量覆盖**（`TODO-290` 的「通道开关」那一半）。 (~464 tok)
 - `test_slim_todos.py` — `scripts/slim_todos.py` 的守卫（2026-12-15 · 批 B 台账更新时踩到）。 (~747 tok)
 
 ## pcs-backend/tests/seeds/
@@ -2707,7 +2709,7 @@
 - `configAssets.ts` — 配置资产（`config_assets`）的动作客户端（裁决实施批 F · Task 4）。 (~310 tok)
 - `coolTower.ts` — COOL_TOWER 计算 API 客户端（批 R · TODO-270 · 批 S2k「存为结果」）。 (~487 tok)
 - `deliverables.ts` — 交付物读面客户端 —— P9B-2 · SPEC §6.24 / §7.19。 (~1437 tok)
-- `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~396 tok)
+- `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~882 tok)
 - `errors.ts` — 统一错误信封的解析（P9B-1 · SPEC §6.21 P9A-LCK-006）。 (~1318 tok)
 - `health.ts` — 健康检查客户端（P9B-1 · SPEC §6.23 / P9A-NOT-006）。 (~189 tok)
 - `imports.ts` — SIM 导入 API 客户端（Excel 模板下载 / 预览 / 提交）· TODO-243。 (~592 tok)
@@ -2798,6 +2800,7 @@
 
 - `auth.ts` — MSW mock —— **认证**（dev-only）。 (~509 tok)
 - `config.ts` — MSW mock —— **配置域**（dev-only）。 (~2530 tok)
+- `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~4348 tok)
 - `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2567 tok)
 
 ## pcs-frontend/src/mocks/seed/
@@ -2977,6 +2980,7 @@
 - `coolTower.test.ts` — COOL_TOWER API 客户端测试（批 R · TODO-270 · 批 S2k「存为结果」）。 (~1284 tok)
 - `deliverables_api.test.ts` — 交付物读面客户端的**端点形状**（P9B-2 · T3）。 (~1991 tok)
 - `edit_lock_api.test.ts` — 编辑锁 / 编辑冲突的**请求契约**（P9B-1 Task F0）。 (~1274 tok)
+- `equipList.publish.test.ts` — `equipListApi.publish` 的**端点形状**（完全清理批 3 · `TODO-312`）。 (~1101 tok)
 - `errors.test.ts` — api/errors —— 共享错误格式化器（评审 #7：errorText 统一到 api 层后需直测）。 (~291 tok)
 - `notifications.test.ts` — 通知 `kind` 的**呈现映射**（ADR-0055 · `TODO-305` · 裁决实施批 J · T3）。 (~393 tok)
 - `project_templates_api.test.ts` — 项目模板治理客户端的**方法与路径**（裁决实施批 F · TODO-314）。 (~979 tok)

@@ -90,6 +90,73 @@ export const contractGroupHandlers = [
     });
   }),
 
+  // === 设备台账的**发布**（完全清理批 3 · `TODO-312`）===
+  // ⚠️ 放**契约组**：`/equipment-list/publish` **本来就在契约里**
+  // ⇒ ⇒ ⇒ 形状必须照抄 `EquipmentListPublishResponse`（7 个必填字段）
+  // ⇒ ⇒ ⇒ **紧跟在上面的 GET 之后**（组内相对顺序 = 语义）。
+  //
+  // ⚠️ **规则是「声明了窗口 ⇒ 放行；没声明 ⇒ 409」**（可演示两条路）
+  // ⇒ ⇒ ⇒ 409 的 `detail` = **窗口快照**（`PublishWindowSnapshot` 形状）
+  // ⇒ ⇒ ⇒ 前端靠它渲染「哪几台在窗口里」（4 类计数 + ≤20 个 id 样本）。
+  // ⚠️ **刻意不复刻 `NEED_RECALC` 硬阻断**：种子设备里恒有 1 台待重算
+  // ⇒ ⇒ ⇒ 复刻的话 mock **永远 409** ⇒ ⇒ ⇒ 成功路径在 dev 里演不出来。
+  http.post("/api/v1/equipment-list/publish", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json()) as {
+      project_id?: string;
+      accept_window?: { window_seconds?: number; reason?: string } | null;
+    };
+    const items = seedEquipmentList.filter(
+      (e) => !body.project_id || e.project_id === body.project_id,
+    );
+    const syncing = items.filter(
+      (e) =>
+        e.sign_status === "CHECKED" &&
+        (e.source_sign_status === "STALE" ||
+          e.source_sign_status === "CHANGE_PENDING" ||
+          e.source_sign_status === "CHANGED"),
+    );
+    const needRecalc = items.filter((e) => e.actual_data_status === "NEED_RECALC");
+    const notChecked = items.filter((e) => e.sign_status !== "CHECKED");
+    const unknownSource = items.filter((e) => !e.source_module);
+    const window = {
+      syncing_count: syncing.length,
+      need_recalc_count: needRecalc.length,
+      syncing_equipment_ids: syncing.map((e) => e.equipment_id),
+      need_recalc_equipment_ids: needRecalc.map((e) => e.equipment_id),
+      total_equipment_count: items.length,
+      not_checked_count: notChecked.length,
+      not_checked_equipment_ids: notChecked.map((e) => e.equipment_id),
+      unknown_source_count: unknownSource.length,
+      unknown_source_equipment_ids: unknownSource.map((e) => e.equipment_id),
+      window_age_seconds: 42,
+      oldest_change_at: "2026-12-19T01:00:00Z",
+    };
+    const accepted = body.accept_window ?? null;
+    if (!accepted) {
+      return HttpResponse.json(
+        {
+          code: "EQUIP_LIST_PUBLISH_WINDOW_OPEN",
+          message: "来源已变、设备未跟上 ⇒ 窗口开着（可显式声明接受窗口）",
+          detail: window,
+        },
+        { status: 409 },
+      );
+    }
+    return HttpResponse.json({
+      deliverable_id: "44444444-4444-4444-8444-444444444444",
+      deliverable_version_id: "55555555-5555-4555-8555-555555555555",
+      doc_no: "P-DEMO-EQUIP_LIST-001",
+      rev: "1",
+      sign_state: "PENDING",
+      window,
+      accepted_window: {
+        window_seconds: accepted.window_seconds ?? 0,
+        reason: accepted.reason ?? "",
+      },
+    });
+  }),
+
   // === 项目作用域（P10-H · T1 · TODO-194 · 项目选择器的数据源）===
   // ⚠️ 放**契约组**：这两个端点**本来就在契约里**
   // ⇒ ⇒ 形状必须照抄 `UserProjectResponse` / `ProjectOut`
