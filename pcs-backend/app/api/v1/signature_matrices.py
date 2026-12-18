@@ -49,6 +49,10 @@ from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
 from app.models.deliverable import SignatureMatrix
 from app.schemas.signature_matrix import (
+    IssuanceMatrixBindingOut,
+    IssuanceMatrixBindingRequest,
+    IssuanceMatrixBindingResponse,
+    IssuanceMatrixUnbindResponse,
     MatrixBindingRequest,
     MatrixBindingResponse,
     MatrixStepResponse,
@@ -346,3 +350,150 @@ async def unbind_project_matrix(
     )
     await db.commit()
     return MatrixUnbindResponse(project_id=project_id, module=module, unbound=unbound)
+
+
+# ----------------------------------------------------------------------
+# 签发链（批 2 · Task 2b）：项目 × 交付物类型 × 目的
+# ----------------------------------------------------------------------
+#
+# ⚠️ 与上面那组**批准链**端点**刻意分开**：
+#   · 批准链（记录送审）：`/projects/{id}/signature-matrices` + 键 = 模块
+#   · 签发链（交付物签发）：`/projects/{id}/issuance-matrix-bindings` + 键 = (类型, 目的)
+# ⇒ ⇒ ⇒ 两条链**互不影响** ⇒ ⇒ ⇒ 批准链那张表**一个字都没动**。
+
+
+@router.get(
+    "/projects/{project_id}/issuance-matrix-bindings",
+    response_model=list[IssuanceMatrixBindingOut],
+    summary="列项目绑定的**签发链**矩阵（按 类型 × 目的）",
+    responses=WORKFLOW_ERRORS,
+)
+async def list_issuance_matrix_bindings(
+    project_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    actor: Annotated[_Actor, Depends(current_actor)],
+) -> list[IssuanceMatrixBindingOut]:
+    """列本项目在 (交付物类型 × 目的) 上绑的矩阵（含归一化的步骤）。
+
+    ⚠️ 项目没绑 ⇒ **空列表**（不是 404）⇒ 前端不猜。
+    """
+    require_roles(actor, *_READ_ROLES)
+    await check_project_access_or_404(
+        db, user_id=actor.user_id, project_id=project_id, actor_roles=actor.roles
+    )
+    bindings = await SignatureMatrixService.list_issuance_bindings(
+        db, project_id=project_id
+    )
+    return [
+        IssuanceMatrixBindingOut(
+            doc_type=b.doc_type,
+            version_purpose=b.version_purpose,
+            matrix_id=b.matrix_id,
+            matrix_name=b.matrix_name,
+            status=b.status,
+            steps=[
+                MatrixStepResponse(
+                    step_order=s.step_order,
+                    sign_role=s.sign_role,
+                    required=s.required,
+                    can_self_check=s.can_self_check,
+                    can_skip=s.can_skip,
+                )
+                for s in b.steps
+            ],
+        )
+        for b in bindings
+    ]
+
+
+@router.post(
+    "/projects/{project_id}/issuance-matrix-bindings",
+    response_model=IssuanceMatrixBindingResponse,
+    summary="把矩阵绑到「项目 × 类型 × 目的」（签发链 · 项目负责人侧）",
+    responses=WORKFLOW_ERRORS,
+)
+async def bind_issuance_matrix(
+    project_id: uuid.UUID,
+    body: IssuanceMatrixBindingRequest,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    actor: Annotated[_Actor, Depends(current_actor)],
+) -> IssuanceMatrixBindingResponse:
+    """绑定矩阵到「项目 × 交付物类型 × 目的」（换绑 = 改同一行）。
+
+    ⚠️ 同一项目同一 (类型, 目的) **只可能有一行**绑定 ⇒ 「谁该签这一步」
+    不会有两个答案。
+
+    ⚠️ 服务层四道闸（都 422）：目的 ∈ 矩阵侧 11 值 · 矩阵 ACTIVE ·
+    矩阵 `doc_type` 匹配 · 矩阵 `version_purpose` **逐字相等**。
+    """
+    require_roles(actor, *_BIND_ROLES)
+    await check_project_access_or_404(
+        db, user_id=actor.user_id, project_id=project_id, actor_roles=actor.roles
+    )
+    await require_project_role(
+        db,
+        user_id=actor.user_id,
+        project_id=project_id,
+        allowed_roles=_BIND_PROJECT_ROLES,
+        actor_roles=actor.roles,
+    )
+    binding = await SignatureMatrixService.bind_issuance_matrix(
+        db,
+        project_id=project_id,
+        doc_type=body.doc_type,
+        version_purpose=body.version_purpose,
+        matrix_id=body.matrix_id,
+    )
+    await db.commit()
+    matrix = await SignatureMatrixService.get_matrix(db, matrix_id=binding.matrix_id)
+    return IssuanceMatrixBindingResponse(
+        project_id=binding.project_id,
+        doc_type=binding.doc_type,
+        version_purpose=binding.version_purpose,
+        matrix_id=binding.matrix_id,
+        matrix_name=matrix.matrix_name,
+    )
+
+
+@router.delete(
+    "/projects/{project_id}/issuance-matrix-bindings/{doc_type}/{version_purpose}",
+    response_model=IssuanceMatrixUnbindResponse,
+    summary="解绑项目的**签发链**矩阵（项目负责人侧）",
+    responses=WORKFLOW_ERRORS,
+)
+async def unbind_issuance_matrix(
+    project_id: uuid.UUID,
+    doc_type: str,
+    version_purpose: str,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    actor: Annotated[_Actor, Depends(current_actor)],
+) -> IssuanceMatrixUnbindResponse:
+    """解绑（本来就没绑 ⇒ `unbound=false`，**不是** 404）。
+
+    ⚠️ 解绑后**下次签发**会惰性重建（内置默认模板 + 绑定行）⇒ ⇒ ⇒
+    「谁该签这一步」不会因为解绑而**没有答案**。
+    """
+    require_roles(actor, *_BIND_ROLES)
+    await check_project_access_or_404(
+        db, user_id=actor.user_id, project_id=project_id, actor_roles=actor.roles
+    )
+    await require_project_role(
+        db,
+        user_id=actor.user_id,
+        project_id=project_id,
+        allowed_roles=_BIND_PROJECT_ROLES,
+        actor_roles=actor.roles,
+    )
+    unbound = await SignatureMatrixService.unbind_issuance_matrix(
+        db,
+        project_id=project_id,
+        doc_type=doc_type,
+        version_purpose=version_purpose,
+    )
+    await db.commit()
+    return IssuanceMatrixUnbindResponse(
+        project_id=project_id,
+        doc_type=doc_type,
+        version_purpose=version_purpose,
+        unbound=unbound,
+    )

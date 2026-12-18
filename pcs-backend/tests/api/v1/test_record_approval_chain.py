@@ -87,7 +87,7 @@ async def _bind_record_matrix(
         matrix_name=f"矩阵-{uuid.uuid4().hex[:8]}",
         module=module,
         doc_type="RECORD",
-        version_purpose="PUBLISHED",
+        version_purpose="ISSUED_FOR_USE",
         steps=steps
         or [
             {"step_order": 1, "sign_role": "CHECKER"},
@@ -159,7 +159,7 @@ async def test_other_module_matrix_is_not_used(
         matrix_name=f"矩阵-{uuid.uuid4().hex[:8]}",
         module="STREAM",
         doc_type="STREAM",
-        version_purpose="PUBLISHED",
+        version_purpose="ISSUED_FOR_USE",
         steps=[{"step_order": 1, "sign_role": "CHECKER"}],
         status="ACTIVE",
     )
@@ -671,7 +671,7 @@ async def test_inactive_bound_matrix_is_409_not_422(
         matrix_name=f"矩阵-{uuid.uuid4().hex[:8]}",
         module="RECORD",
         doc_type="RECORD",
-        version_purpose="PUBLISHED",
+        version_purpose="ISSUED_FOR_USE",
         steps=[{"step_order": 1, "sign_role": "CHECKER"}],
         status="PENDING",
     )
@@ -712,7 +712,7 @@ async def test_empty_steps_matrix_is_loud_not_500(
         matrix_name=f"空链-{uuid.uuid4().hex[:6]}",
         module="RECORD",
         doc_type="RECORD",
-        version_purpose="PUBLISHED",
+        version_purpose="ISSUED_FOR_USE",
         steps_json=[],
         status="ACTIVE",
     )

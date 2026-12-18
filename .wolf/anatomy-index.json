@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T00:50:32.024Z",
-    "fileCount": 2154,
+    "lastScanned": "2026-12-18T05:00:29.899Z",
+    "fileCount": 2161,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "eac8a377c5be6bbd669a37bae561686e5c61c34bceda2471281ce2b1ae159b36",
-    "storeUpdatedAt": "2026-12-18T00:50:32.040Z",
-    "rootHash": "fc4fdacc705f42af"
+    "renderedHash": "1d6b5c54c736df0a193ff1ddc0906b6142219597ffca6b8ca536cc788199bfd1",
+    "storeUpdatedAt": "2026-12-18T05:00:29.915Z",
+    "rootHash": "48cf1d15c4ea8d4b"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12353,11 +12353,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 46905,
-      "hash": "2a86bae73ba4fa2e",
-      "size": 301100,
-      "mtimeMs": 1797555031960.5488,
-      "updatedAt": "2026-12-18T00:50:32.024Z",
+      "tokens": 47663,
+      "hash": "058600bfcd413b2a",
+      "size": 305858,
+      "mtimeMs": 1797558174624.503,
+      "updatedAt": "2026-12-18T01:42:54.685Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -22049,11 +22049,11 @@
     },
     "pcs-backend/app/services/change_notice_service.py": {
       "description": "ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。",
-      "tokens": 12620,
-      "hash": "c9e73e9b1c7c6ec9",
-      "size": 55131,
-      "mtimeMs": 1797086382985.277,
-      "updatedAt": "2026-12-12T14:39:43.036Z",
+      "tokens": 12830,
+      "hash": "0e83e44e76f2cdec",
+      "size": 56280,
+      "mtimeMs": 1797568168347.7122,
+      "updatedAt": "2026-12-18T04:29:28.402Z",
       "source": "hook",
       "symbols": [
         {
@@ -22074,8 +22074,8 @@
           "name": "ChangeNoticeService",
           "kind": "class",
           "startLine": 80,
-          "endLine": 1185,
-          "tokens": 11979
+          "endLine": 1202,
+          "tokens": 12190
         }
       ]
     },
@@ -32560,40 +32560,40 @@
     },
     "pcs-backend/app/services/todo_service.py": {
       "description": "待办**实时计算**（ADR-0049 §② / SPEC P9A-NOT-002）。",
-      "tokens": 1768,
-      "hash": "137cdc37a06dfb27",
-      "size": 7765,
-      "mtimeMs": 1792972640752.9636,
-      "updatedAt": "2026-10-25T23:57:20.810Z",
+      "tokens": 2476,
+      "hash": "96747edf8d0f0ba0",
+      "size": 10850,
+      "mtimeMs": 1797568080753.7148,
+      "updatedAt": "2026-12-18T04:28:00.811Z",
       "source": "hook",
       "symbols": [
         {
           "name": "TodoItem",
           "kind": "class",
-          "startLine": 52,
-          "endLine": 62,
+          "startLine": 60,
+          "endLine": 70,
           "tokens": 53
         },
         {
           "name": "current_step",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 72,
+          "startLine": 71,
+          "endLine": 80,
           "tokens": 80
         },
         {
           "name": "_my_project_ids",
           "kind": "fn",
-          "startLine": 73,
-          "endLine": 86,
+          "startLine": 81,
+          "endLine": 94,
           "tokens": 134
         },
         {
           "name": "compute_todos",
           "kind": "fn",
-          "startLine": 87,
-          "endLine": 203,
-          "tokens": 1098
+          "startLine": 95,
+          "endLine": 266,
+          "tokens": 1778
         }
       ]
     },
@@ -37183,33 +37183,40 @@
     },
     "pcs-backend/app/services/signature_matrix_service.py": {
       "description": "签署矩阵服务（P9A-DLV-007 · SUP-005 · ADR-0008）。",
-      "tokens": 9101,
-      "hash": "ae1d73beb062dd5a",
-      "size": 38807,
-      "mtimeMs": 1797270261133.0105,
-      "updatedAt": "2026-12-14T17:44:21.183Z",
+      "tokens": 15142,
+      "hash": "d355c77efc473a50",
+      "size": 64830,
+      "mtimeMs": 1797568614307.5417,
+      "updatedAt": "2026-12-18T04:36:54.366Z",
       "source": "hook",
       "symbols": [
         {
           "name": "MatrixStep",
           "kind": "class",
-          "startLine": 69,
-          "endLine": 85,
+          "startLine": 71,
+          "endLine": 87,
           "tokens": 115
         },
         {
           "name": "ProjectMatrixBinding",
           "kind": "class",
-          "startLine": 86,
-          "endLine": 99,
-          "tokens": 82
+          "startLine": 88,
+          "endLine": 102,
+          "tokens": 89
+        },
+        {
+          "name": "IssuanceMatrixBinding",
+          "kind": "class",
+          "startLine": 103,
+          "endLine": 122,
+          "tokens": 145
         },
         {
           "name": "SignatureMatrixService",
           "kind": "class",
-          "startLine": 100,
-          "endLine": 943,
-          "tokens": 8372
+          "startLine": 123,
+          "endLine": 1519,
+          "tokens": 14238
         }
       ]
     },
@@ -37625,11 +37632,11 @@
     },
     "pcs-backend/app/models/deliverable.py": {
       "description": "交付物 ORM 模型（P5-3 报告/文档输出）。",
-      "tokens": 3801,
-      "hash": "64e908163c63e5fb",
-      "size": 15913,
-      "mtimeMs": 1797225687012.1575,
-      "updatedAt": "2026-12-14T05:21:27.064Z",
+      "tokens": 4426,
+      "hash": "8df2ae74ee113122",
+      "size": 18939,
+      "mtimeMs": 1797567460535.735,
+      "updatedAt": "2026-12-18T04:17:40.589Z",
       "source": "hook",
       "symbols": [
         {
@@ -37668,24 +37675,31 @@
           "tokens": 298
         },
         {
-          "name": "CustomerApprovalAttachment",
+          "name": "ProjectIssuanceMatrixBinding",
           "kind": "class",
           "startLine": 269,
-          "endLine": 293,
+          "endLine": 331,
+          "tokens": 625
+        },
+        {
+          "name": "CustomerApprovalAttachment",
+          "kind": "class",
+          "startLine": 332,
+          "endLine": 356,
           "tokens": 289
         },
         {
           "name": "ChangeNoticeDetail",
           "kind": "class",
-          "startLine": 294,
-          "endLine": 313,
+          "startLine": 357,
+          "endLine": 376,
           "tokens": 221
         },
         {
           "name": "RecordChangeSnapshot",
           "kind": "class",
-          "startLine": 314,
-          "endLine": 343,
+          "startLine": 377,
+          "endLine": 406,
           "tokens": 355
         }
       ]
@@ -37754,11 +37768,11 @@
     },
     "pcs-backend/app/schemas/signature_matrix.py": {
       "description": "签署矩阵管理面的 schema（TODO-070 · P9A-DLV-011 T3）。",
-      "tokens": 1122,
-      "hash": "7fc3ed3050fa2487",
-      "size": 4923,
-      "mtimeMs": 1793069594493.4043,
-      "updatedAt": "2026-10-27T02:53:14.542Z",
+      "tokens": 1556,
+      "hash": "d49e894d70dc1150",
+      "size": 6920,
+      "mtimeMs": 1797568349918.752,
+      "updatedAt": "2026-12-18T04:32:29.975Z",
       "source": "hook",
       "symbols": [
         {
@@ -37828,75 +37842,124 @@
           "name": "ProjectMatrixBindingOut",
           "kind": "class",
           "startLine": 128,
-          "endLine": 146,
-          "tokens": 172
+          "endLine": 152,
+          "tokens": 225
+        },
+        {
+          "name": "IssuanceMatrixBindingRequest",
+          "kind": "class",
+          "startLine": 153,
+          "endLine": 172,
+          "tokens": 145
+        },
+        {
+          "name": "IssuanceMatrixBindingResponse",
+          "kind": "class",
+          "startLine": 173,
+          "endLine": 182,
+          "tokens": 66
+        },
+        {
+          "name": "IssuanceMatrixUnbindResponse",
+          "kind": "class",
+          "startLine": 183,
+          "endLine": 191,
+          "tokens": 60
+        },
+        {
+          "name": "IssuanceMatrixBindingOut",
+          "kind": "class",
+          "startLine": 192,
+          "endLine": 205,
+          "tokens": 111
         }
       ]
     },
     "pcs-backend/app/api/v1/signature_matrices.py": {
       "description": "签署矩阵管理端点（TODO-070 · P9A-DLV-011 T3）。",
-      "tokens": 3071,
-      "hash": "4c3f4b06c6ff97d1",
-      "size": 13202,
-      "mtimeMs": 1793069613136.4292,
-      "updatedAt": "2026-10-27T02:53:33.189Z",
+      "tokens": 4527,
+      "hash": "3d02d75af1d758e5",
+      "size": 19014,
+      "mtimeMs": 1797568380893.3955,
+      "updatedAt": "2026-12-18T04:33:00.958Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_to_response",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 123,
-          "tokens": 277
+          "startLine": 100,
+          "endLine": 129,
+          "tokens": 286
         },
         {
           "name": "list_signature_matrices",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 146,
-          "tokens": 240
+          "startLine": 130,
+          "endLine": 153,
+          "tokens": 249
         },
         {
           "name": "create_signature_matrix",
           "kind": "fn",
-          "startLine": 147,
-          "endLine": 175,
-          "tokens": 236
+          "startLine": 154,
+          "endLine": 183,
+          "tokens": 245
         },
         {
           "name": "get_signature_matrix",
           "kind": "fn",
-          "startLine": 176,
-          "endLine": 191,
-          "tokens": 153
+          "startLine": 184,
+          "endLine": 200,
+          "tokens": 162
         },
         {
           "name": "update_signature_matrix",
           "kind": "fn",
-          "startLine": 192,
-          "endLine": 225,
-          "tokens": 337
+          "startLine": 201,
+          "endLine": 235,
+          "tokens": 346
         },
         {
           "name": "list_project_matrix_bindings",
           "kind": "fn",
-          "startLine": 226,
-          "endLine": 275,
-          "tokens": 450
+          "startLine": 236,
+          "endLine": 286,
+          "tokens": 459
         },
         {
           "name": "bind_project_matrix",
           "kind": "fn",
-          "startLine": 276,
-          "endLine": 317,
-          "tokens": 393
+          "startLine": 287,
+          "endLine": 329,
+          "tokens": 402
         },
         {
           "name": "unbind_project_matrix",
           "kind": "fn",
-          "startLine": 318,
-          "endLine": 341,
-          "tokens": 240
+          "startLine": 330,
+          "endLine": 370,
+          "tokens": 409
+        },
+        {
+          "name": "list_issuance_matrix_bindings",
+          "kind": "fn",
+          "startLine": 371,
+          "endLine": 414,
+          "tokens": 398
+        },
+        {
+          "name": "bind_issuance_matrix",
+          "kind": "fn",
+          "startLine": 415,
+          "endLine": 463,
+          "tokens": 461
+        },
+        {
+          "name": "unbind_issuance_matrix",
+          "kind": "fn",
+          "startLine": 464,
+          "endLine": 500,
+          "tokens": 316
         }
       ]
     },
@@ -38331,19 +38394,19 @@
     },
     "pcs-frontend/src/api/signatureMatrices.ts": {
       "description": "签署矩阵管理 API 客户端（TODO-070 · P9A-DLV-011 T3 的前端面）。",
-      "tokens": 980,
-      "hash": "9b747987fb719732",
-      "size": 4194,
-      "mtimeMs": 1793075489261.8308,
-      "updatedAt": "2026-10-27T04:31:29.327Z",
+      "tokens": 1648,
+      "hash": "72eb2b96c1507978",
+      "size": 7158,
+      "mtimeMs": 1797569325016.4912,
+      "updatedAt": "2026-12-18T04:48:45.076Z",
       "source": "hook",
       "symbols": [
         {
           "name": "MatrixListParams",
           "kind": "section",
-          "startLine": 47,
-          "endLine": 98,
-          "tokens": 508
+          "startLine": 75,
+          "endLine": 165,
+          "tokens": 880
         }
       ]
     },
@@ -38358,33 +38421,47 @@
     },
     "pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx": {
       "description": "SignatureMatrixPage —— 签署矩阵管理面（TODO-079 · P9A-DLV-011 T3 的前端）。",
-      "tokens": 3742,
-      "hash": "cdf7500a975046a3",
-      "size": 14359,
-      "mtimeMs": 1793012504892.1287,
-      "updatedAt": "2026-10-26T11:01:44.937Z",
+      "tokens": 5899,
+      "hash": "02d43852d43b7502",
+      "size": 23303,
+      "mtimeMs": 1797569512402.0688,
+      "updatedAt": "2026-12-18T04:51:52.461Z",
       "source": "hook",
       "symbols": [
         {
           "name": "StepFormValue",
           "kind": "section",
-          "startLine": 60,
-          "endLine": 67,
+          "startLine": 62,
+          "endLine": 69,
           "tokens": 40
         },
         {
           "name": "MatrixFormValue",
           "kind": "section",
-          "startLine": 68,
-          "endLine": 87,
-          "tokens": 139
+          "startLine": 70,
+          "endLine": 79,
+          "tokens": 76
+        },
+        {
+          "name": "IssuanceBindFormValue",
+          "kind": "section",
+          "startLine": 80,
+          "endLine": 102,
+          "tokens": 152
+        },
+        {
+          "name": "isFormValidationError",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 106,
+          "tokens": 38
         },
         {
           "name": "SignatureMatrixPage",
           "kind": "fn",
-          "startLine": 88,
-          "endLine": 442,
-          "tokens": 3170
+          "startLine": 107,
+          "endLine": 657,
+          "tokens": 5179
         }
       ]
     },
@@ -38429,19 +38506,26 @@
     },
     "pcs-frontend/src/mocks/signatureMatrices.ts": {
       "description": "签署矩阵的 seed + MSW handlers（TODO-079 · P9A-DLV-011 T3 的前端）。",
-      "tokens": 1919,
-      "hash": "c174ead2d22d20b5",
-      "size": 7300,
-      "mtimeMs": 1793012604840.0295,
-      "updatedAt": "2026-10-26T11:03:24.889Z",
+      "tokens": 3318,
+      "hash": "c395d9bc35764892",
+      "size": 12786,
+      "mtimeMs": 1797569371101.1543,
+      "updatedAt": "2026-12-18T04:49:31.166Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "bindRecordMatrix",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 82,
+          "tokens": 44
+        },
+        {
           "name": "isAuthed",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 181,
-          "tokens": 1325
+          "startLine": 83,
+          "endLine": 317,
+          "tokens": 2564
         }
       ]
     },
@@ -47769,186 +47853,200 @@
     },
     "pcs-backend/scripts/seed_e2e_flows.py": {
       "description": "流程级 E2E 种子 —— P10-B（`scripts/seed_e2e_flows.py`）。",
-      "tokens": 9673,
-      "hash": "6930d5cc4759dd33",
-      "size": 42569,
-      "mtimeMs": 1794963385255.238,
-      "updatedAt": "2026-11-18T00:56:25.309Z",
+      "tokens": 11091,
+      "hash": "9b6529deb1576cfa",
+      "size": 49968,
+      "mtimeMs": 1797568798525.5652,
+      "updatedAt": "2026-12-18T04:39:58.579Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_uid",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 114,
-          "tokens": 495
+          "startLine": 82,
+          "endLine": 129,
+          "tokens": 570
         },
         {
           "name": "_stream_id",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 258,
+          "startLine": 130,
+          "endLine": 273,
           "tokens": 1297
         },
         {
           "name": "_get_or_create",
           "kind": "fn",
-          "startLine": 259,
-          "endLine": 293,
+          "startLine": 274,
+          "endLine": 308,
           "tokens": 345
         },
         {
           "name": "_delete_own_rows",
           "kind": "fn",
-          "startLine": 294,
-          "endLine": 346,
-          "tokens": 595
+          "startLine": 309,
+          "endLine": 364,
+          "tokens": 585
         },
         {
           "name": "_correct_workspace",
           "kind": "fn",
-          "startLine": 347,
-          "endLine": 363,
+          "startLine": 365,
+          "endLine": 381,
           "tokens": 143
         },
         {
           "name": "_ensure_workspace",
           "kind": "fn",
-          "startLine": 364,
-          "endLine": 390,
+          "startLine": 382,
+          "endLine": 408,
           "tokens": 268
         },
         {
           "name": "_ensure_personal_workspace",
           "kind": "fn",
-          "startLine": 391,
-          "endLine": 423,
+          "startLine": 409,
+          "endLine": 441,
           "tokens": 333
         },
         {
           "name": "_ensure_project",
           "kind": "fn",
-          "startLine": 424,
-          "endLine": 442,
+          "startLine": 442,
+          "endLine": 460,
           "tokens": 176
         },
         {
           "name": "_ensure_users",
           "kind": "fn",
-          "startLine": 443,
-          "endLine": 473,
+          "startLine": 461,
+          "endLine": 491,
           "tokens": 270
         },
         {
           "name": "_ensure_grants",
           "kind": "fn",
-          "startLine": 474,
-          "endLine": 500,
+          "startLine": 492,
+          "endLine": 518,
           "tokens": 251
         },
         {
           "name": "_ensure_streams",
           "kind": "fn",
-          "startLine": 501,
-          "endLine": 571,
-          "tokens": 687
+          "startLine": 519,
+          "endLine": 589,
+          "tokens": 686
         },
         {
           "name": "_ensure_pipe_class",
           "kind": "fn",
-          "startLine": 572,
-          "endLine": 634,
+          "startLine": 590,
+          "endLine": 652,
           "tokens": 674
         },
         {
           "name": "_ensure_equipment_type_code",
           "kind": "fn",
-          "startLine": 635,
-          "endLine": 659,
+          "startLine": 653,
+          "endLine": 677,
           "tokens": 214
         },
         {
           "name": "_ensure_equipment",
           "kind": "fn",
-          "startLine": 660,
-          "endLine": 685,
+          "startLine": 678,
+          "endLine": 703,
           "tokens": 258
         },
         {
           "name": "_ensure_matrix",
           "kind": "fn",
-          "startLine": 686,
-          "endLine": 702,
-          "tokens": 156
+          "startLine": 704,
+          "endLine": 730,
+          "tokens": 271
+        },
+        {
+          "name": "_ensure_issuance_matrix",
+          "kind": "fn",
+          "startLine": 731,
+          "endLine": 758,
+          "tokens": 270
+        },
+        {
+          "name": "_ensure_issuance_binding",
+          "kind": "fn",
+          "startLine": 759,
+          "endLine": 782,
+          "tokens": 236
         },
         {
           "name": "_ensure_matrix_binding",
           "kind": "fn",
-          "startLine": 703,
-          "endLine": 724,
+          "startLine": 783,
+          "endLine": 804,
           "tokens": 193
         },
         {
           "name": "_ensure_deliverable",
           "kind": "fn",
-          "startLine": 725,
-          "endLine": 752,
-          "tokens": 256
+          "startLine": 805,
+          "endLine": 836,
+          "tokens": 313
         },
         {
           "name": "_ensure_record",
           "kind": "fn",
-          "startLine": 753,
-          "endLine": 772,
-          "tokens": 169
+          "startLine": 837,
+          "endLine": 883,
+          "tokens": 445
         },
         {
           "name": "_ensure_report_definition",
           "kind": "fn",
-          "startLine": 773,
-          "endLine": 807,
-          "tokens": 351
+          "startLine": 884,
+          "endLine": 939,
+          "tokens": 570
         },
         {
           "name": "seed_flows",
           "kind": "fn",
-          "startLine": 808,
-          "endLine": 879,
-          "tokens": 743
+          "startLine": 940,
+          "endLine": 1015,
+          "tokens": 807
         },
         {
           "name": "_seed_production_defaults",
           "kind": "fn",
-          "startLine": 880,
-          "endLine": 918,
+          "startLine": 1016,
+          "endLine": 1054,
           "tokens": 390
         },
         {
           "name": "_default_coefficient_tables",
           "kind": "fn",
-          "startLine": 919,
-          "endLine": 932,
+          "startLine": 1055,
+          "endLine": 1068,
           "tokens": 104
         },
         {
           "name": "_default_system_settings",
           "kind": "fn",
-          "startLine": 933,
-          "endLine": 939,
+          "startLine": 1069,
+          "endLine": 1075,
           "tokens": 58
         },
         {
           "name": "_count_rows",
           "kind": "fn",
-          "startLine": 940,
-          "endLine": 952,
+          "startLine": 1076,
+          "endLine": 1088,
           "tokens": 152
         },
         {
           "name": "_main",
           "kind": "fn",
-          "startLine": 953,
-          "endLine": 1018,
+          "startLine": 1089,
+          "endLine": 1154,
           "tokens": 544
         }
       ]
@@ -70990,11 +71088,11 @@
     },
     "pcs-backend/app/core/enums.py": {
       "description": "业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。",
-      "tokens": 7098,
-      "hash": "48c35b6c8ec831ce",
-      "size": 33603,
-      "mtimeMs": 1797472114249.0317,
-      "updatedAt": "2026-12-17T01:48:34.333Z",
+      "tokens": 7501,
+      "hash": "b9ca1565b4354f3a",
+      "size": 35625,
+      "mtimeMs": 1797567755229.1887,
+      "updatedAt": "2026-12-18T04:22:35.292Z",
       "source": "hook",
       "symbols": [
         {
@@ -71036,175 +71134,175 @@
           "name": "StreamSource",
           "kind": "class",
           "startLine": 149,
-          "endLine": 169,
-          "tokens": 213
+          "endLine": 215,
+          "tokens": 616
         },
         {
           "name": "DeliverableSignStatus",
           "kind": "class",
-          "startLine": 170,
-          "endLine": 182,
+          "startLine": 216,
+          "endLine": 228,
           "tokens": 91
         },
         {
           "name": "DeliverableType",
           "kind": "class",
-          "startLine": 183,
-          "endLine": 230,
+          "startLine": 229,
+          "endLine": 276,
           "tokens": 437
         },
         {
           "name": "WorkspaceType",
           "kind": "class",
-          "startLine": 231,
-          "endLine": 242,
+          "startLine": 277,
+          "endLine": 288,
           "tokens": 84
         },
         {
           "name": "WorkspaceStatus",
           "kind": "class",
-          "startLine": 243,
-          "endLine": 256,
+          "startLine": 289,
+          "endLine": 302,
           "tokens": 119
         },
         {
           "name": "ProductCategory",
           "kind": "class",
-          "startLine": 257,
-          "endLine": 275,
+          "startLine": 303,
+          "endLine": 321,
           "tokens": 161
         },
         {
           "name": "UnitSystem",
           "kind": "class",
-          "startLine": 276,
-          "endLine": 294,
+          "startLine": 322,
+          "endLine": 340,
           "tokens": 164
         },
         {
           "name": "ProjectStatus",
           "kind": "class",
-          "startLine": 295,
-          "endLine": 311,
+          "startLine": 341,
+          "endLine": 357,
           "tokens": 153
         },
         {
           "name": "GasMedium",
           "kind": "class",
-          "startLine": 312,
-          "endLine": 341,
+          "startLine": 358,
+          "endLine": 387,
           "tokens": 365
         },
         {
           "name": "SnapshotStatus",
           "kind": "class",
-          "startLine": 342,
-          "endLine": 349,
+          "startLine": 388,
+          "endLine": 395,
           "tokens": 53
         },
         {
           "name": "EquipmentStatus",
           "kind": "class",
-          "startLine": 350,
-          "endLine": 372,
+          "startLine": 396,
+          "endLine": 418,
           "tokens": 138
         },
         {
           "name": "CalcStatus",
           "kind": "class",
-          "startLine": 373,
-          "endLine": 384,
+          "startLine": 419,
+          "endLine": 430,
           "tokens": 76
         },
         {
           "name": "ActualDataStatus",
           "kind": "class",
-          "startLine": 385,
-          "endLine": 396,
+          "startLine": 431,
+          "endLine": 442,
           "tokens": 83
         },
         {
           "name": "StateTransition",
           "kind": "class",
-          "startLine": 397,
-          "endLine": 417,
+          "startLine": 443,
+          "endLine": 463,
           "tokens": 210
         },
         {
           "name": "UserStatus",
           "kind": "class",
-          "startLine": 418,
-          "endLine": 428,
+          "startLine": 464,
+          "endLine": 474,
           "tokens": 64
         },
         {
           "name": "AuditAction",
           "kind": "class",
-          "startLine": 429,
-          "endLine": 598,
+          "startLine": 475,
+          "endLine": 644,
           "tokens": 1878
         },
         {
           "name": "ConfigStatus",
           "kind": "class",
-          "startLine": 599,
-          "endLine": 612,
+          "startLine": 645,
+          "endLine": 658,
           "tokens": 91
         },
         {
           "name": "ConfigTransition",
           "kind": "class",
-          "startLine": 613,
-          "endLine": 626,
+          "startLine": 659,
+          "endLine": 672,
           "tokens": 98
         },
         {
           "name": "PipeType",
           "kind": "class",
-          "startLine": 627,
-          "endLine": 640,
+          "startLine": 673,
+          "endLine": 686,
           "tokens": 104
         },
         {
           "name": "CheckResult",
           "kind": "class",
-          "startLine": 641,
-          "endLine": 651,
+          "startLine": 687,
+          "endLine": 697,
           "tokens": 60
         },
         {
           "name": "PumpOperation",
           "kind": "class",
-          "startLine": 652,
-          "endLine": 662,
+          "startLine": 698,
+          "endLine": 708,
           "tokens": 60
         },
         {
           "name": "DesignStage",
           "kind": "class",
-          "startLine": 663,
-          "endLine": 672,
+          "startLine": 709,
+          "endLine": 718,
           "tokens": 62
         },
         {
           "name": "FlowPattern",
           "kind": "class",
-          "startLine": 673,
-          "endLine": 687,
+          "startLine": 719,
+          "endLine": 733,
           "tokens": 95
         },
         {
           "name": "TwoPhaseCheck",
           "kind": "class",
-          "startLine": 688,
-          "endLine": 698,
+          "startLine": 734,
+          "endLine": 744,
           "tokens": 61
         },
         {
           "name": "ReliefScenario",
           "kind": "class",
-          "startLine": 699,
-          "endLine": 804,
+          "startLine": 745,
+          "endLine": 850,
           "tokens": 924
         }
       ]
@@ -75312,128 +75410,135 @@
     },
     "pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py": {
       "description": "签署矩阵的 `doc_type` / `version_purpose` **不再���死词表**（`TODO-291` #9）。",
-      "tokens": 2756,
-      "hash": "73682fe435f02e49",
-      "size": 11692,
-      "mtimeMs": 1797292393595.8289,
-      "updatedAt": "2026-12-14T23:53:13.647Z",
+      "tokens": 3360,
+      "hash": "29f0105418be4092",
+      "size": 14311,
+      "mtimeMs": 1797568664347.0588,
+      "updatedAt": "2026-12-18T04:37:44.406Z",
       "source": "hook",
       "symbols": [
         {
           "name": "auth",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 71,
+          "startLine": 67,
+          "endLine": 79,
           "tokens": 132
         },
         {
           "name": "_make_matrix",
           "kind": "fn",
-          "startLine": 72,
-          "endLine": 92,
+          "startLine": 80,
+          "endLine": 100,
           "tokens": 198
         },
         {
           "name": "_make_deliverable",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 119,
+          "startLine": 101,
+          "endLine": 127,
           "tokens": 227
         },
         {
           "name": "_issue",
           "kind": "fn",
-          "startLine": 120,
-          "endLine": 126,
-          "tokens": 70
+          "startLine": 128,
+          "endLine": 134,
+          "tokens": 74
         },
         {
           "name": "test_matrix_doc_type_must_match_the_deliverable_type",
           "kind": "fn",
-          "startLine": 127,
-          "endLine": 139,
-          "tokens": 137
+          "startLine": 135,
+          "endLine": 147,
+          "tokens": 141
         },
         {
-          "name": "test_matrix_version_purpose_is_descriptive_only",
+          "name": "test_matrix_with_another_purpose_does_not_sign_this_version",
           "kind": "fn",
-          "startLine": 140,
-          "endLine": 156,
-          "tokens": 178
+          "startLine": 148,
+          "endLine": 178,
+          "tokens": 322
         },
         {
-          "name": "test_matrix_published_purpose_still_issues",
+          "name": "test_legacy_matrix_purpose_is_rejected_on_write",
           "kind": "fn",
-          "startLine": 157,
-          "endLine": 168,
-          "tokens": 117
+          "startLine": 179,
+          "endLine": 200,
+          "tokens": 232
+        },
+        {
+          "name": "test_internal_review_purpose_is_not_a_signing_purpose",
+          "kind": "fn",
+          "startLine": 201,
+          "endLine": 220,
+          "tokens": 235
         },
         {
           "name": "test_matching_matrix_still_issues",
           "kind": "fn",
-          "startLine": 169,
-          "endLine": 181,
-          "tokens": 112
+          "startLine": 221,
+          "endLine": 233,
+          "tokens": 116
         },
         {
           "name": "test_the_existing_idempotency_code_wins_over_the_new_gate",
           "kind": "fn",
-          "startLine": 182,
-          "endLine": 205,
-          "tokens": 221
+          "startLine": 234,
+          "endLine": 257,
+          "tokens": 227
         },
         {
           "name": "test_the_new_codes_are_in_the_error_code_vocabulary",
           "kind": "fn",
-          "startLine": 206,
-          "endLine": 220,
+          "startLine": 258,
+          "endLine": 272,
           "tokens": 134
         },
         {
           "name": "test_the_mismatch_gate_does_not_leave_a_version_row",
           "kind": "fn",
-          "startLine": 221,
-          "endLine": 248,
-          "tokens": 268
+          "startLine": 273,
+          "endLine": 300,
+          "tokens": 272
         },
         {
           "name": "test_changing_doc_type_of_a_bound_matrix_is_rejected",
           "kind": "fn",
-          "startLine": 249,
-          "endLine": 272,
+          "startLine": 301,
+          "endLine": 324,
           "tokens": 239
         },
         {
           "name": "test_changing_doc_type_of_an_unbound_matrix_is_allowed",
           "kind": "fn",
-          "startLine": 273,
-          "endLine": 285,
+          "startLine": 325,
+          "endLine": 337,
           "tokens": 135
         },
         {
           "name": "test_changing_doc_type_to_the_same_value_is_allowed",
           "kind": "fn",
-          "startLine": 286,
-          "endLine": 298,
+          "startLine": 338,
+          "endLine": 350,
           "tokens": 152
         }
       ]
     },
     "pcs-backend/app/services/deliverable/issue.py": {
       "description": "交付物**签发面**（签发簇 · TODO-098 拆分）。",
-      "tokens": 5764,
-      "hash": "a1a2f6eabdc5056e",
-      "size": 26366,
-      "mtimeMs": 1797430060830.6611,
-      "updatedAt": "2026-12-16T14:07:40.881Z",
+      "tokens": 7205,
+      "hash": "0773aae31d12a572",
+      "size": 33147,
+      "mtimeMs": 1797569164454.7322,
+      "updatedAt": "2026-12-18T04:46:04.509Z",
       "source": "hook",
       "symbols": [
         {
           "name": "DeliverableService",
           "kind": "class",
-          "startLine": 35,
-          "endLine": 542,
-          "tokens": 5473
+          "startLine": 40,
+          "endLine": 673,
+          "tokens": 6890
         }
       ]
     },
@@ -81512,21 +81617,399 @@
     },
     "docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md": {
       "description": "「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17）",
-      "tokens": 13596,
-      "hash": "3a98fe7d17581c33",
-      "size": 76624,
-      "mtimeMs": 1797555022955.7566,
-      "updatedAt": "2026-12-18T00:50:23.009Z",
+      "tokens": 13746,
+      "hash": "8aaca0f45ce8412a",
+      "size": 77645,
+      "mtimeMs": 1797558186416.74,
+      "updatedAt": "2026-12-18T01:43:06.472Z",
       "source": "hook"
     },
     "docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md": {
       "description": "SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表",
-      "tokens": 2117,
-      "hash": "cc9e778190b267f5",
-      "size": 12090,
-      "mtimeMs": 1797554957197.3188,
-      "updatedAt": "2026-12-18T00:49:17.252Z",
+      "tokens": 4012,
+      "hash": "813a23861d9574ce",
+      "size": 24439,
+      "mtimeMs": 1797558118098.408,
+      "updatedAt": "2026-12-18T01:41:58.153Z",
       "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_030_project_issuance_matrix_bindings.py": {
+      "description": "P10 · 批 2：新增 `project_issuance_matrix_bindings`（**签发链**矩阵绑定）。",
+      "tokens": 1323,
+      "hash": "aa61f7376b1e8cf0",
+      "size": 6326,
+      "mtimeMs": 1797569710958.1575,
+      "updatedAt": "2026-12-18T04:55:11.014Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 128,
+          "tokens": 606
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 147,
+          "tokens": 146
+        }
+      ]
+    },
+    "pcs-backend/app/services/deliverable/sign.py": {
+      "description": "交付物**签署面**（签署簇 · TODO-098 拆分）。",
+      "tokens": 5624,
+      "hash": "e986d61da33f450d",
+      "size": 24707,
+      "mtimeMs": 1797567974619.725,
+      "updatedAt": "2026-12-18T04:26:14.671Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "DeliverableService",
+          "kind": "class",
+          "startLine": 42,
+          "endLine": 516,
+          "tokens": 5233
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_issuance_matrix_resolution.py": {
+      "description": "**签发链**矩阵解析（批 2 · Task 2b · 人裁 2026-12-18 §②③④）。",
+      "tokens": 4279,
+      "hash": "5dbd8e4cc6c7204c",
+      "size": 16673,
+      "mtimeMs": 1797568862963.1887,
+      "updatedAt": "2026-12-18T04:41:03.017Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_matrix",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 74,
+          "tokens": 240
+        },
+        {
+          "name": "test_bind_creates_one_row_per_project_doc_type_purpose",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 100,
+          "tokens": 227
+        },
+        {
+          "name": "test_rebinding_updates_the_same_row",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 138,
+          "tokens": 320
+        },
+        {
+          "name": "test_bind_rejects_a_purpose_that_is_not_a_signing_purpose",
+          "kind": "fn",
+          "startLine": 139,
+          "endLine": 157,
+          "tokens": 178
+        },
+        {
+          "name": "test_bind_rejects_a_non_active_matrix",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 176,
+          "tokens": 174
+        },
+        {
+          "name": "test_bind_rejects_a_doc_type_mismatch",
+          "kind": "fn",
+          "startLine": 177,
+          "endLine": 195,
+          "tokens": 174
+        },
+        {
+          "name": "test_bind_rejects_a_purpose_mismatch",
+          "kind": "fn",
+          "startLine": 196,
+          "endLine": 222,
+          "tokens": 240
+        },
+        {
+          "name": "test_resolve_returns_the_bound_matrix",
+          "kind": "fn",
+          "startLine": 223,
+          "endLine": 246,
+          "tokens": 199
+        },
+        {
+          "name": "test_resolve_does_not_leak_another_projects_matrix",
+          "kind": "fn",
+          "startLine": 247,
+          "endLine": 271,
+          "tokens": 211
+        },
+        {
+          "name": "test_resolve_rejects_a_bound_but_not_active_matrix",
+          "kind": "fn",
+          "startLine": 272,
+          "endLine": 305,
+          "tokens": 306
+        },
+        {
+          "name": "test_ensure_creates_the_builtin_matrix_and_the_binding_row",
+          "kind": "fn",
+          "startLine": 306,
+          "endLine": 335,
+          "tokens": 289
+        },
+        {
+          "name": "test_ensure_is_idempotent",
+          "kind": "fn",
+          "startLine": 336,
+          "endLine": 363,
+          "tokens": 259
+        },
+        {
+          "name": "test_ensure_does_not_override_a_manual_binding",
+          "kind": "fn",
+          "startLine": 364,
+          "endLine": 390,
+          "tokens": 222
+        },
+        {
+          "name": "test_ensure_reuses_the_existing_change_notice_matrix",
+          "kind": "fn",
+          "startLine": 391,
+          "endLine": 417,
+          "tokens": 230
+        },
+        {
+          "name": "test_ensure_rejects_a_purpose_without_a_default_template",
+          "kind": "fn",
+          "startLine": 418,
+          "endLine": 441,
+          "tokens": 210
+        },
+        {
+          "name": "test_unbind_reports_whether_a_row_was_removed",
+          "kind": "fn",
+          "startLine": 442,
+          "endLine": 476,
+          "tokens": 291
+        },
+        {
+          "name": "test_the_new_error_codes_are_in_the_error_code_vocabulary",
+          "kind": "fn",
+          "startLine": 477,
+          "endLine": 488,
+          "tokens": 156
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_issuance_matrix_bindings_api.py": {
+      "description": "**签发链**矩阵绑定的端点面（批 2 · Task 2b）。",
+      "tokens": 2873,
+      "hash": "e60db74da6659bdd",
+      "size": 11268,
+      "mtimeMs": 1797569192484.717,
+      "updatedAt": "2026-12-18T04:46:32.541Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "auth",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 54,
+          "tokens": 115
+        },
+        {
+          "name": "_matrix",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 77,
+          "tokens": 169
+        },
+        {
+          "name": "_deliverable",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 99,
+          "tokens": 175
+        },
+        {
+          "name": "_issue",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 112,
+          "tokens": 118
+        },
+        {
+          "name": "test_bind_list_and_unbind",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 163,
+          "tokens": 478
+        },
+        {
+          "name": "test_bind_rejects_a_purpose_mismatch",
+          "kind": "fn",
+          "startLine": 164,
+          "endLine": 187,
+          "tokens": 208
+        },
+        {
+          "name": "test_bind_on_another_project_is_404",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 215,
+          "tokens": 238
+        },
+        {
+          "name": "test_one_deliverable_two_purposes_two_signing_chains",
+          "kind": "fn",
+          "startLine": 216,
+          "endLine": 281,
+          "tokens": 644
+        },
+        {
+          "name": "test_issuing_with_a_purpose_that_has_no_matrix_falls_back_to_the_builtin",
+          "kind": "fn",
+          "startLine": 282,
+          "endLine": 322,
+          "tokens": 422
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/deliverables/signature_matrix_issuance_page.test.tsx": {
+      "description": "**签发链**矩阵绑定的前端守卫（批 2 · Task 2b · 人裁 2026-12-18 §②③④）。",
+      "tokens": 1776,
+      "hash": "021b0ea7193edb5c",
+      "size": 7055,
+      "mtimeMs": 1797569519418.316,
+      "updatedAt": "2026-12-18T04:51:59.476Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "section",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 183,
+          "tokens": 786
+        }
+      ]
+    },
+    "pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py": {
+      "description": "P10 · 批 2 Task 2：`version_purpose` **归一到 13 值版本目的词表**（**数据迁移**）。",
+      "tokens": 1137,
+      "hash": "60437d8450ad1113",
+      "size": 5433,
+      "mtimeMs": 1797569708063.053,
+      "updatedAt": "2026-12-18T04:55:08.120Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 122,
+          "tokens": 326
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 130,
+          "tokens": 63
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_matrix_version_purpose_vocab.py": {
+      "description": "`version_purpose` **词表守卫**（批 2 · Task 2 · 人裁 2026-12-18 §①③）。",
+      "tokens": 2410,
+      "hash": "d47b4ef7b0f65c30",
+      "size": 10624,
+      "mtimeMs": 1797570029843.837,
+      "updatedAt": "2026-12-18T05:00:29.899Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_builtin_record_matrix_purpose_is_vocab_value",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 76,
+          "tokens": 245
+        },
+        {
+          "name": "test_template_derived_matrix_purpose_is_vocab_value",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 116,
+          "tokens": 372
+        },
+        {
+          "name": "_load_migration_module",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 126,
+          "tokens": 104
+        },
+        {
+          "name": "_FakeOp",
+          "kind": "class",
+          "startLine": 127,
+          "endLine": 136,
+          "tokens": 64
+        },
+        {
+          "name": "_legacy_db",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 156,
+          "tokens": 189
+        },
+        {
+          "name": "_snapshot",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 168,
+          "tokens": 110
+        },
+        {
+          "name": "_run_upgrade",
+          "kind": "fn",
+          "startLine": 169,
+          "endLine": 174,
+          "tokens": 33
+        },
+        {
+          "name": "test_migration_normalizes_legacy_purposes",
+          "kind": "fn",
+          "startLine": 175,
+          "endLine": 209,
+          "tokens": 295
+        },
+        {
+          "name": "test_migration_fails_loudly_on_unverified_legacy_purpose",
+          "kind": "fn",
+          "startLine": 210,
+          "endLine": 223,
+          "tokens": 123
+        },
+        {
+          "name": "test_migration_does_not_map_unverified_design_value",
+          "kind": "fn",
+          "startLine": 224,
+          "endLine": 245,
+          "tokens": 260
+        },
+        {
+          "name": "test_migration_downgrade_is_a_documented_noop",
+          "kind": "fn",
+          "startLine": 246,
+          "endLine": 256,
+          "tokens": 126
+        }
+      ]
     }
   }
 }

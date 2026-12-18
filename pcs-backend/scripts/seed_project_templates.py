@@ -224,7 +224,7 @@ async def _seed(db, *, dry_run: bool) -> None:
             matrix_name=MATRIX_NAME,
             module="RECORD",
             doc_type="RECORD",
-            version_purpose="DRAFT",
+            version_purpose="INFORMATION_ONLY",
             steps_json=[
                 {
                     "step_order": 1,

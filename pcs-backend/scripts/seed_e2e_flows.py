@@ -52,6 +52,7 @@ from app.models.calc import PipingResult
 from app.models.config_domain import PipeClass
 from app.models.deliverable import (
     Deliverable,
+    ProjectIssuanceMatrixBinding,
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
@@ -100,6 +101,10 @@ FLOW_PERSONAL_WORKSPACE_ID = _uid("pcs-e2e-flows-personal-workspace")
 FLOW_PROJECT_ID = _uid("pcs-e2e-flows-project")
 #: 记录级签署矩阵（3 级：CHECKER → REVIEWER → APPROVER）。
 FLOW_MATRIX_ID = _uid("pcs-e2e-flows-matrix")
+#: **签发链**矩阵（计算书 · IFD 档）—— 与 `FLOW_MATRIX_ID`（批准链）**两张**。
+#: ⚠️ 人裁 2026-12-18 §②：矩阵粒度 = 交付物类型 × 目的 ⇒ ⇒ ⇒ 批准链与签发链
+#: **分表**（`project_signature_matrix_bindings` / `project_issuance_matrix_bindings`）。
+FLOW_ISSUANCE_MATRIX_ID = _uid("pcs-e2e-flows-issuance-matrix")
 #: 起点交付物（DRAFT · 计算书）。
 FLOW_DELIVERABLE_ID = _uid("pcs-e2e-flows-deliverable")
 #: 起点记录（DRAFT · `PipingResult`）。
@@ -697,7 +702,15 @@ async def _ensure_equipment(
 
 
 async def _ensure_matrix(db: AsyncSession) -> SignatureMatrix:
-    """建/取记录级签署矩阵（3 级）。"""
+    """建/取**批准链**矩阵（记录送审 · 3 级）。
+
+    ⚠️ **批准链 ≠ 签发链**（人裁 2026-12-18 §②）：矩阵粒度 = 交付物类型 × 目的
+    ⇒ ⇒ ⇒ 同一个计算书**签发**（IFD/IFC）用的是**另一张**矩阵
+    ⇒ ⇒ ⇒ 种子必须**两张**（这张 + `_ensure_issuance_matrix`）。
+
+    ⚠️ 这张的 `doc_type` = `RECORD`（模块就是 RECORD）⇒ ⇒ ⇒ 它**不参与签发**
+    ⇒ ⇒ ⇒ 交付物 `matrix_id` 指向的是**签发链**那张（见 `_ensure_deliverable`）。
+    """
     return await _get_or_create(
         db,
         select(SignatureMatrix).where(SignatureMatrix.matrix_id == FLOW_MATRIX_ID),
@@ -705,10 +718,64 @@ async def _ensure_matrix(db: AsyncSession) -> SignatureMatrix:
             matrix_id=FLOW_MATRIX_ID,
             matrix_name="E2E_FLOWS_RECORD_3_LEVEL",
             module="RECORD",
-            doc_type="CALCULATION_BOOK",
-            version_purpose="DESIGN",
+            doc_type="RECORD",
+            # ⚠️ 记录级批准矩阵的目的 = `ISSUED_FOR_USE`（M2 已核：记录级
+            #    矩阵归「使用发布」档）⇒ ⇒ ⇒ 目的 ∈ 矩阵侧 11 值。
+            version_purpose="ISSUED_FOR_USE",
             steps_json=list(FLOW_MATRIX_STEPS),
             status="ACTIVE",
+        ),
+    )
+
+
+async def _ensure_issuance_matrix(db: AsyncSession) -> SignatureMatrix:
+    """建/取**签发链**矩阵（计算书 · IFD 档 · 3 级）。
+
+    ⚠️ **粒度 = 交付物类型 × 目的**（人裁 2026-12-18 §②）⇒ ⇒ ⇒
+    `doc_type='CALCULATION_BOOK'` + `version_purpose='ISSUED_FOR_DESIGN'`
+    ⇒ ⇒ ⇒ E2E 场景签发的就是 `ISSUED_FOR_DESIGN` ⇒ ⇒ ⇒ **目的必须逐字等于它**
+    （否则签发时 409 `DELIVERABLE_MATRIX_PURPOSE_MISMATCH`）。
+
+    ⚠️ **步骤与批准链那张相同**（3 级 CHECKER/REVIEWER/APPROVER）⇒ ⇒ ⇒
+    场景的签署断言零变化。
+    """
+    return await _get_or_create(
+        db,
+        select(SignatureMatrix).where(
+            SignatureMatrix.matrix_id == FLOW_ISSUANCE_MATRIX_ID
+        ),
+        lambda: SignatureMatrix(
+            matrix_id=FLOW_ISSUANCE_MATRIX_ID,
+            matrix_name="E2E_FLOWS_CALC_BOOK_IFD_3_LEVEL",
+            module="*",
+            doc_type="CALCULATION_BOOK",
+            version_purpose="ISSUED_FOR_DESIGN",
+            steps_json=list(FLOW_MATRIX_STEPS),
+            status="ACTIVE",
+        ),
+    )
+
+
+async def _ensure_issuance_binding(
+    db: AsyncSession, project: Project, matrix: SignatureMatrix
+) -> None:
+    """把**签发链**矩阵绑到「项目 × 交付物类型 × 目的」（新表）。
+
+    ⚠️ **没有这一行 ⇒ 签发落到内置默认模板**（SPEC §2.4 · IFD = 4 级 + 客户）
+    ⇒ ⇒ ⇒ 场景的「3 步签完」断言会飘 ⇒ ⇒ ⇒ 必须显式绑。
+    """
+    await _get_or_create(
+        db,
+        select(ProjectIssuanceMatrixBinding).where(
+            ProjectIssuanceMatrixBinding.project_id == project.project_id,
+            ProjectIssuanceMatrixBinding.doc_type == "CALCULATION_BOOK",
+            ProjectIssuanceMatrixBinding.version_purpose == "ISSUED_FOR_DESIGN",
+        ),
+        lambda: ProjectIssuanceMatrixBinding(
+            project_id=project.project_id,
+            doc_type="CALCULATION_BOOK",
+            version_purpose="ISSUED_FOR_DESIGN",
+            matrix_id=matrix.matrix_id,
         ),
     )
 
@@ -756,8 +823,12 @@ async def _ensure_deliverable(
             doc_no_mode="MANUAL",
             title="E2E 流程级种子计算书",
             current_rev="1",
-            version_purpose="DESIGN",
+            # ⚠️ 交付物侧的目的 = **签发**用的那一档（M1 · 待人核）⇒ ⇒ ⇒
+            #    与签发链矩阵的目的**逐字相同**。
+            version_purpose="ISSUED_FOR_DESIGN",
             sign_status="DRAFT",
+            # ⚠️ 交付物自带矩阵 = **签发链**那张（人裁 §②）⇒ ⇒ ⇒
+            #    批准链那张（module=RECORD）**不参与签发**。
             matrix_id=matrix.matrix_id,
         ),
     )
@@ -904,7 +975,11 @@ async def seed_flows(db: AsyncSession, *, reset: bool = False) -> dict[str, int]
     await _ensure_equipment(db, project, workspace)
     matrix = await _ensure_matrix(db)
     await _ensure_matrix_binding(db, project, matrix)
-    await _ensure_deliverable(db, project, matrix)
+    # ⚠️ **签发链**矩阵 + 绑定（人裁 2026-12-18 §②）⇒ ⇒ ⇒ 批准链那张
+    #    **不参与签发** ⇒ ⇒ ⇒ 交付物自带矩阵指向签发链那张。
+    issuance_matrix = await _ensure_issuance_matrix(db)
+    await _ensure_issuance_binding(db, project, issuance_matrix)
+    await _ensure_deliverable(db, project, issuance_matrix)
     await _ensure_record(db, project, workspace)
     await _ensure_report_definition(db, project)
 

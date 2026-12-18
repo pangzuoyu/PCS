@@ -167,6 +167,52 @@ class StreamSource(str, enum.Enum):
     LAB = "LAB"  # 化验报告（预留）
 
 
+# ---------------------------------------------------------------------------
+# 版本目的词表（VersionPurpose 13 值 · 合并数据字典逐字）
+# ---------------------------------------------------------------------------
+
+#: **版本侧**版本目的 13 值（合并数据字典逐字）—— 交付物**版本**用哪些目的。
+#:
+#: ⚠️ 这是**版本侧**词表 —— 代码 / 合并数据字典 / SPEC **一个字都不动**。
+#: 矩阵侧另有一套（见 `MATRIX_VERSION_PURPOSES`）。
+VERSION_PURPOSE_VALUES: tuple[str, ...] = (
+    "INTER_DISCIPLINE_CHECK",
+    "INTERNAL_REVIEW",
+    "CUSTOMER_REVIEW",
+    "RE_CUSTOMER_REVIEW",
+    "ISSUED_FOR_DESIGN",
+    "ISSUED_FOR_PURCHASE",
+    "ISSUED_FOR_CONSTRUCTION",
+    "ISSUED_FOR_USE",
+    "ISSUED_FOR_BID",
+    "ISSUED_FOR_CHANGE",
+    "AS_BUILT",
+    "INFORMATION_ONLY",
+    "VOID",
+)
+
+#: **内部审查 2 值**（不属于签署）—— 人裁 2026-12-18 §③。
+#:
+#: `INTER_DISCIPLINE_CHECK`（专业内部会审）/ `INTERNAL_REVIEW`（内部审查）
+#: ⇒ ⇒ ⇒ 这两种版本**不进入签署流程** ⇒ ⇒ ⇒ 矩阵侧**不许**有这两个目的的矩阵
+#: ⇒ ⇒ ⇒ 签发这两种目的时**不做 (类型 × 目的) 矩阵匹配**（沿用交付物默认矩阵，
+#: ⇒ ⇒ ⇒ 历史行为零变化 —— 见 `deliverable/issue.py::_resolve_issue_matrix`）。
+INTERNAL_REVIEW_VERSION_PURPOSES: frozenset[str] = frozenset(
+    {"INTER_DISCIPLINE_CHECK", "INTERNAL_REVIEW"}
+)
+
+#: **矩阵侧**版本目的允许集（11 值）= 13 值 − 内部审查 2 值。
+#:
+#: 人裁 2026-12-18 §③：矩阵侧与版本侧**同一份定义**，只是**矩阵不许**为
+#: 「内部审查」这两个目的选步骤 ⇒ ⇒ ⇒ 11 值。
+#:
+#: ⚠️ **这是服务层守卫的取值域**（建 / 改矩阵时拒非法值）⇒ ⇒ ⇒
+#: **零 schema 变更**（没有删任何值、没有加列）。
+MATRIX_VERSION_PURPOSES: frozenset[str] = (
+    frozenset(VERSION_PURPOSE_VALUES) - INTERNAL_REVIEW_VERSION_PURPOSES
+)
+
+
 class DeliverableSignStatus(str, enum.Enum):
     """交付物签审状态 4 态（DRAFT/PENDING/APPROVED/OBSOLETE）。
 

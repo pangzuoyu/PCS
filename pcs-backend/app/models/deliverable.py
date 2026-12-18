@@ -266,6 +266,69 @@ class ProjectSignatureMatrixBinding(TimestampMixin, Base):
     )
 
 
+class ProjectIssuanceMatrixBinding(TimestampMixin, Base):
+    """项目**签发**矩阵绑定（`project_issuance_matrix_bindings` 表 · 迁移 `p10_030`）。
+
+    ## 为什么另起一张表（人裁 2026-12-18）
+
+    **矩阵粒度 = 交付物类型 × 目的**（人裁 ②）：同一个计算书，先发
+    `ISSUED_FOR_DESIGN` 用 IFD 的矩阵，再发 `ISSUED_FOR_CONSTRUCTION`
+    用 IFC 的矩阵 ⇒ ⇒ ⇒ **同一项目同一交付物类型会有多张矩阵**
+    ⇒ ⇒ ⇒ 旧表 `project_signature_matrix_bindings` 的
+    `UNIQUE(project_id, module)` **放不下**（一个模块只能一张）。
+
+    ⇒ 所以**批准链**与**签发链**分成两张绑定表：
+
+    | 链 | 表 | 键 | 解析口 |
+    |---|---|---|---|
+    | 批准链（记录送审）| `project_signature_matrix_bindings`（**不动**）| (project_id, module) | `resolve_project_matrix` |
+    | 签发链（交付物签发）| `project_issuance_matrix_bindings`（本表）| (project_id, doc_type, version_purpose) | `resolve_issuance_matrix` |
+
+    ⚠️ **批准链那张表一个字都没动** ⇒ ⇒ ⇒ 记录送审 / 待办 / 批准人推导
+    **零风险** ⇒ ⇒ ⇒ 这正是拆两张表的理由（不是「顺手重构」）。
+
+    ## 三列各是什么
+
+    - `doc_type` = **交付物类型**（= `deliverables.deliverable_type` ·
+      `DeliverableType` 词表 · 如 `CALCULATION_BOOK`）
+    - `version_purpose` = **版本目的**（= 本次签发请求的 `version_purpose`）
+    - `matrix_id` = 该 (类型, 目的) 用的签署矩阵
+
+    ⇒ 签发时按 (project_id, doc_type, version_purpose) 解析出**唯一**矩阵
+    ⇒ ⇒ ⇒ 它的 `version_purpose` **必然**等于请求目的 ⇒ ⇒ ⇒
+    **逐值相等**（裁决 A2）成立 ⇒ 不等只可能来自**矩阵本身被改过**。
+
+    ⚠️ **本表只认「项目自己绑的行」** ⇒ ⇒ ⇒ **不做全局兜底**
+    ⇒ ⇒ ⇒ 否则别的项目的矩阵（E2E 种子矩阵是全局行！）会被本项目捡走
+    ⇒ ⇒ ⇒ **跨项目串签** ⇒ ⇒ ⇒ 内置模板走
+    `ensure_*_matrix` 那套「全局模板 + 每项目建一行绑定」的模式。
+    """
+
+    __tablename__ = "project_issuance_matrix_bindings"
+    __table_args__ = (
+        UniqueConstraint(
+            "project_id",
+            "doc_type",
+            "version_purpose",
+            name="uq_project_issuance_matrix_bindings_project_doc_type_purpose",
+        ),
+    )
+
+    binding_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, default=uuid.uuid4
+    )
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("projects.project_id"), index=True
+    )
+    #: 交付物类型（`DeliverableType` 词表）。
+    doc_type: Mapped[str] = mapped_column(String(30))
+    #: 版本目的（13 值版本目的词表）。
+    version_purpose: Mapped[str] = mapped_column(String(40))
+    matrix_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("signature_matrices.matrix_id"), index=True
+    )
+
+
 class CustomerApprovalAttachment(Base):
     """业主审批附件（customer_approval_attachments 表）。
 

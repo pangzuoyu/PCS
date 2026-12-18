@@ -41,7 +41,9 @@ import { extractPcsError } from '../../api/errors';
 import {
   MATRIX_MODULES,
   MATRIX_STATUSES,
+  MATRIX_VERSION_PURPOSES,
   signatureMatricesApi,
+  type IssuanceMatrixBinding,
   type MatrixStepInput,
   type SignatureMatrix,
 } from '../../api/signatureMatrices';
@@ -74,6 +76,13 @@ interface MatrixFormValue {
   steps: StepFormValue[];
 }
 
+/** **签发链**绑定表单（批 2 · Task 2b）：项目 × (交付物类型 × 目的)。 */
+interface IssuanceBindFormValue {
+  doc_type: string;
+  version_purpose: string;
+  matrix_id: string;
+}
+
 const EMPTY_FORM: MatrixFormValue = {
   matrix_name: '',
   module: '*',
@@ -85,8 +94,19 @@ const EMPTY_FORM: MatrixFormValue = {
   ],
 };
 
+/**
+ * 是不是 **antd 的表单校验错误**（`validateFields()` 的 reject 值）。
+ *
+ * ⚠️ antd 的校验错误**带 `errorFields`** ⇒ ⇒ ⇒ 字段上**已经标红**了
+ * ⇒ ⇒ ⇒ 不必再弹一条「操作失败」⇒ ⇒ ⇒ 只吞掉。
+ */
+function isFormValidationError(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && 'errorFields' in err;
+}
+
 export function SignatureMatrixPage(): JSX.Element {
   const [items, setItems] = useState<SignatureMatrix[]>([]);
+  const [issuanceBindings, setIssuanceBindings] = useState<IssuanceMatrixBinding[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<SignatureMatrix | null>(null);
@@ -94,6 +114,7 @@ export function SignatureMatrixPage(): JSX.Element {
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm<MatrixFormValue>();
   const [bindForm] = Form.useForm<{ module: string; matrix_id: string }>();
+  const [issuanceForm] = Form.useForm<IssuanceBindFormValue>();
 
   // ⚠️ **项目作用域**（批 A3 · T1-c）⇒ 绑定/解绑要真 project id（不是占位）
   const { projectId } = useProjectScope();
@@ -112,9 +133,28 @@ export function SignatureMatrixPage(): JSX.Element {
     }
   }, []);
 
+  const reloadIssuance = useCallback(async () => {
+    // ⚠️ **没有项目作用域 ⇒ 不发请求**（发占位 id ⇒ 生产上必 404）
+    if (!projectId) {
+      setIssuanceBindings([]);
+      return;
+    }
+    try {
+      const res = await signatureMatricesApi.listIssuanceBindings(projectId);
+      setIssuanceBindings(res ?? []);
+    } catch (err) {
+      const env = extractPcsError(err);
+      setError(env?.message ?? '签发矩阵绑定加载失败');
+    }
+  }, [projectId]);
+
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  useEffect(() => {
+    void reloadIssuance();
+  }, [reloadIssuance]);
 
   function openCreate(): void {
     setEditing(null);
@@ -201,6 +241,52 @@ export function SignatureMatrixPage(): JSX.Element {
       setError(env?.message ?? '解绑失败');
     }
   }
+
+  async function bindIssuance(): Promise<void> {
+    setError(null);
+    if (!projectId) {
+      setError('没有可用的项目作用域，无法绑定');
+      return;
+    }
+    try {
+      // ⚠️ `validateFields()` **在 try 之内** —— 否则 antd 校验失败会变成
+      //    **未捕获的 Promise rejection**（控制台 `Uncaught (in promise)`）
+      //    （bug-2398 同形）。
+      const values = await issuanceForm.validateFields();
+      await signatureMatricesApi.bindIssuance(projectId, values);
+      await reloadIssuance();
+    } catch (err) {
+      if (isFormValidationError(err)) return;
+      const env = extractPcsError(err);
+      setError(env?.message ?? '签发矩阵绑定失败');
+    }
+  }
+
+  async function unbindIssuance(docType: string, versionPurpose: string): Promise<void> {
+    setError(null);
+    if (!projectId) {
+      setError('没有可用的项目作用域，无法解绑');
+      return;
+    }
+    try {
+      await signatureMatricesApi.unbindIssuance(projectId, docType, versionPurpose);
+      await reloadIssuance();
+    } catch (err) {
+      const env = extractPcsError(err);
+      setError(env?.message ?? '解绑失败');
+    }
+  }
+
+  // ⚠️ **矩阵选项按 (类型 × 目的) 过滤** —— 后端绑定时有四道闸
+  //    （目的 ∈ 11 值 · ACTIVE · `doc_type` 一致 · **目的逐字相等**）
+  //    ⇒ ⇒ ⇒ 前端只列**能绑上**的矩阵 ⇒ ⇒ ⇒ 少一次无意义的 422。
+  const watchedDocType = Form.useWatch('doc_type', issuanceForm);
+  const watchedPurpose = Form.useWatch('version_purpose', issuanceForm);
+  const issuanceMatrixOptions = items
+    .filter((m) => m.status === 'ACTIVE')
+    .filter((m) => watchedDocType === undefined || m.doc_type === '*' || m.doc_type === watchedDocType)
+    .filter((m) => watchedPurpose === undefined || m.version_purpose === watchedPurpose)
+    .map((m) => ({ value: m.matrix_id, label: `${m.matrix_name}（${m.doc_type} · ${m.version_purpose}）` }));
 
   const columns: ColumnsType<SignatureMatrix> = [
     { title: '名称', dataIndex: 'matrix_name', key: 'matrix_name' },
@@ -317,9 +403,17 @@ export function SignatureMatrixPage(): JSX.Element {
             <Form.Item
               name="version_purpose"
               label="版本目的"
-              rules={[{ required: true, message: '请填版本目的' }]}
+              rules={[{ required: true, message: '请选版本目的' }]}
             >
-              <Input placeholder="例：ISSUED_FOR_CONSTRUCTION" style={{ width: 240 }} />
+              {/* ⚠️ **下拉**而不是自由文本 —— 矩阵侧允许集 = **11 值**
+                  （内部审查 2 值不属于签署）⇒ ⇒ ⇒ 后端写入侧 422
+                  `SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED` ⇒ ⇒ ⇒ 前端只给
+                  能写的选项（人裁 2026-12-18 §③）。 */}
+              <Select
+                style={{ width: 240 }}
+                placeholder="选择版本目的"
+                options={MATRIX_VERSION_PURPOSES.map((p) => ({ value: p, label: p }))}
+              />
             </Form.Item>
             <Form.Item name="status" label="状态">
               <Select
@@ -446,6 +540,114 @@ export function SignatureMatrixPage(): JSX.Element {
             </Button>
           </Form.Item>
         </Form>
+      </div>
+
+      {/* ----------------------------------------------------------------
+          ⚠️ **签发链**绑定（批 2 · Task 2b · 人裁 §②）
+
+          上面那块是**批准链**（项目 × **模块** · 记录送审）⇒ ⇒ ⇒ 这一块是
+          **签发链**（项目 × (**交付物类型** × **目的**) · 交付物签发）
+          ⇒ ⇒ ⇒ **两件事** ⇒ ⇒ ⇒ 分开展示，不混在一张表里。
+          ---------------------------------------------------------------- */}
+      <div style={{ marginTop: 24 }} data-testid="issuance-matrix-section">
+        <h3>签发链绑定（交付物类型 × 目的）</h3>
+        <p style={{ color: 'rgba(0,0,0,0.45)' }}>
+          签发链决定「本项目这个类型的交付物，在**这个版本目的**下谁该签」
+          ⇒ ⇒ ⇒ 同一个计算书先发 IFD 用 IFD 的矩阵、再发 IFC 用 IFC 的矩阵
+          ⇒ ⇒ ⇒ 矩阵的 `doc_type` 与 `version_purpose` 必须与下面两栏**逐字相等**
+          （后端 422 `SIGNATURE_MATRIX_DOC_TYPE_MISMATCH` /
+          `SIGNATURE_MATRIX_PURPOSE_MISMATCH`）。没绑时签发走**内置默认模板**
+          （SPEC §2.4）。
+        </p>
+        <Form
+          form={issuanceForm}
+          layout="inline"
+          initialValues={{ doc_type: 'CALCULATION_BOOK', version_purpose: 'ISSUED_FOR_DESIGN' }}
+          style={{ marginTop: 8 }}
+        >
+          <Form.Item
+            name="doc_type"
+            label="交付物类型"
+            rules={[{ required: true, message: '请填交付物类型' }]}
+          >
+            <Input style={{ width: 200 }} placeholder="例：CALCULATION_BOOK" />
+          </Form.Item>
+          <Form.Item
+            name="version_purpose"
+            label="版本目的"
+            rules={[{ required: true, message: '请选版本目的' }]}
+          >
+            <Select
+              style={{ width: 240 }}
+              options={MATRIX_VERSION_PURPOSES.map((p) => ({ value: p, label: p }))}
+            />
+          </Form.Item>
+          <Form.Item
+            name="matrix_id"
+            label="矩阵"
+            rules={[{ required: true, message: '请选矩阵' }]}
+          >
+            <Select
+              style={{ width: 340 }}
+              placeholder="选择要绑定的矩阵（按类型 × 目的过滤）"
+              options={issuanceMatrixOptions}
+            />
+          </Form.Item>
+          <Form.Item>
+            <Button type="primary" onClick={() => void bindIssuance()}>
+              绑定
+            </Button>
+          </Form.Item>
+        </Form>
+
+        <Table<IssuanceMatrixBinding>
+          rowKey={(row) => `${row.doc_type}:${row.version_purpose}`}
+          data-testid="issuance-matrix-bindings"
+          style={{ marginTop: 12 }}
+          size="small"
+          pagination={false}
+          dataSource={issuanceBindings}
+          columns={[
+            { title: '交付物类型', dataIndex: 'doc_type', key: 'doc_type' },
+            { title: '版本目的', dataIndex: 'version_purpose', key: 'version_purpose' },
+            { title: '矩阵', dataIndex: 'matrix_name', key: 'matrix_name' },
+            {
+              title: '状态',
+              dataIndex: 'status',
+              key: 'status',
+              render: (v: string) => (
+                <Tag color={v === 'ACTIVE' ? 'green' : 'default'}>{v}</Tag>
+              ),
+            },
+            {
+              title: '签署步骤',
+              key: 'steps',
+              render: (_: unknown, row: IssuanceMatrixBinding) =>
+                row.steps.length === 0
+                  ? '—'
+                  : row.steps
+                      .slice()
+                      .sort((a, b) => a.step_order - b.step_order)
+                      .map((s) => `${s.step_order}.${s.sign_role}`)
+                      .join(' → '),
+            },
+            {
+              title: '操作',
+              key: '__actions',
+              render: (_: unknown, row: IssuanceMatrixBinding) => (
+                <Popconfirm
+                  title="解绑该（类型 × 目的）的签发矩阵？"
+                  description="解绑后本项目该组合回落内置默认模板。"
+                  onConfirm={() => void unbindIssuance(row.doc_type, row.version_purpose)}
+                >
+                  <Button size="small" danger>
+                    解绑
+                  </Button>
+                </Popconfirm>
+              ),
+            },
+          ]}
+        />
       </div>
     </div>
   );

@@ -137,7 +137,19 @@ class DeliverableService:
                 status=409,
             )
 
-        matrix = await db.get(SignatureMatrix, deliverable.matrix_id)
+        # ⚠️ **矩阵来源**（批 2 · Task 2b · 人裁 2026-12-18 §②）：
+        #    ① 版本**快照**（`_steps_for_version` 优先用它 ⇒ 冻结在签发那一刻）
+        #    ② 没有快照的**老版本** ⇒ 按 (项目 × 交付物类型 × 目的) 解析
+        #       ⇒ 项目自己的签发绑定优先 ⇒ 别的项目的矩阵**捡不走**
+        #    ③ 还没有 ⇒ 交付物自带矩阵（历史行为）
+        own_matrix = await db.get(SignatureMatrix, deliverable.matrix_id)
+        matrix = await SignatureMatrixService.resolve_matrix_for_version(
+            db,
+            project_id=deliverable.project_id,
+            doc_type=deliverable.deliverable_type,
+            version_purpose=version.version_purpose,
+            fallback=own_matrix,
+        )
         steps = await cls._steps_for_version(
             db, deliverable=deliverable, version=version, matrix=matrix
         )

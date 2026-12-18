@@ -7822,3 +7822,102 @@
 | 08:50 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 2→7 lines | ~241 |
 | 08:50 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 1→3 lines | ~189 |
 | 08:50 | Edited TODOS.md | expanded (+7 lines) | ~179 |
+| 09:26 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 7→7 lines | ~206 |
+| 09:27 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | expanded (+7 lines) | ~229 |
+| 09:29 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 3→3 lines | ~94 |
+| 09:29 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 8→9 lines | ~106 |
+| 09:29 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | "PUBLISHED → ISSSUED_FOR_U" → "PUBLISHED → ISSUED_FOR_US" | ~19 |
+| 09:29 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | expanded (+82 lines) | ~1044 |
+| 09:29 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 2→2 lines | ~76 |
+| 09:29 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 1→2 lines | ~33 |
+| 09:29 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 1→3 lines | ~175 |
+| 09:29 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+6 lines) | ~213 |
+| 09:39 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | inline fix | ~74 |
+| 09:39 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | inline fix | ~11 |
+| 09:39 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 9→9 lines | ~156 |
+| 09:39 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | inline fix | ~36 |
+| 09:39 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | inline fix | ~63 |
+| 09:39 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 9→9 lines | ~105 |
+| 09:39 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 2→2 lines | ~33 |
+| 09:40 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | expanded (+15 lines) | ~406 |
+| 09:40 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | inline fix | ~93 |
+| 09:40 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 9→9 lines | ~119 |
+| 09:40 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | inline fix | ~65 |
+| 09:41 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | inline fix | ~90 |
+| 09:41 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 28→31 lines | ~460 |
+| 09:41 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | expanded (+17 lines) | ~357 |
+| 09:41 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 1→5 lines | ~68 |
+| 09:41 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | inline fix | ~103 |
+| 09:41 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | inline fix | ~86 |
+| 09:41 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 9→9 lines | ~108 |
+| 09:42 | Edited TODOS.md | 1→3 lines | ~75 |
+| 09:42 | Edited TODOS.md | expanded (+60 lines) | ~807 |
+| 09:42 | Edited TODOS.md | 20 → 22 | ~33 |
+| 09:43 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 11→14 lines | ~245 |
+| 12:17 | Edited pcs-backend/app/models/deliverable.py | modified ProjectIssuanceMatrixBinding() | ~717 |
+| 12:18 | Created pcs-backend/alembic/versions/p10_030_project_issuance_matrix_bindings.py | — | ~1186 |
+| 12:22 | Edited pcs-backend/app/core/enums.py | modified DeliverableSignStatus() | ~431 |
+| 12:23 | Edited pcs-backend/app/services/signature_matrix_service.py | added 1 import(s) | ~64 |
+| 12:23 | Edited pcs-backend/app/services/signature_matrix_service.py | expanded (+21 lines) | ~160 |
+| 12:23 | Edited pcs-backend/app/services/signature_matrix_service.py | expanded (+70 lines) | ~983 |
+| 12:23 | Edited pcs-backend/app/services/signature_matrix_service.py | added error handling | ~3985 |
+| 12:23 | Edited pcs-backend/app/services/signature_matrix_service.py | 5→6 lines | ~34 |
+| 12:23 | Edited pcs-backend/app/services/deliverable/issue.py | _assert_matrix_scope() → _resolve_issue_matrix() | ~236 |
+| 12:24 | Edited pcs-backend/app/services/deliverable/issue.py | modified _resolve_issue_matrix() | ~1636 |
+| 12:24 | Edited pcs-backend/app/services/deliverable/issue.py | 2→6 lines | ~43 |
+| 12:24 | Edited pcs-backend/app/services/deliverable/issue.py | modified create_version_row() | ~104 |
+| 12:24 | Edited pcs-backend/app/services/deliverable/issue.py | 2→6 lines | ~96 |
+| 12:24 | Edited pcs-backend/app/services/deliverable/issue.py | 4→5 lines | ~83 |
+| 12:24 | Edited pcs-backend/app/services/deliverable/issue.py | 4→7 lines | ~98 |
+| 12:26 | Edited pcs-backend/app/services/signature_matrix_service.py | modified resolve_matrix_for_version() | ~404 |
+| 12:26 | Edited pcs-backend/app/services/deliverable/sign.py | expanded (+12 lines) | ~175 |
+| 12:27 | Edited pcs-backend/app/services/todo_service.py | 1→6 lines | ~39 |
+| 12:27 | Edited pcs-backend/app/services/todo_service.py | expanded (+16 lines) | ~269 |
+| 12:28 | Edited pcs-backend/app/services/todo_service.py | expanded (+28 lines) | ~752 |
+| 12:29 | Edited pcs-backend/app/services/signature_matrix_service.py | added 1 condition(s) | ~530 |
+| 12:29 | Edited pcs-backend/app/services/change_notice_service.py | expanded (+14 lines) | ~220 |
+| 12:29 | Edited pcs-backend/app/services/change_notice_service.py | 7→10 lines | ~122 |
+| 12:32 | Edited pcs-backend/app/schemas/signature_matrix.py | modified ProjectMatrixBindingOut() | ~605 |
+| 12:32 | Edited pcs-backend/app/api/v1/signature_matrices.py | 11→15 lines | ~124 |
+| 12:33 | Edited pcs-backend/app/api/v1/signature_matrices.py | modified list_issuance_matrix_bindings() | ~1408 |
+| 12:33 | Edited pcs-backend/app/services/signature_matrix_service.py | modified create_matrix() | ~167 |
+| 12:33 | Edited pcs-backend/app/services/signature_matrix_service.py | 2→5 lines | ~76 |
+| 12:33 | Edited pcs-backend/app/services/signature_matrix_service.py | modified _assert_matrix_purpose_allowed() | ~297 |
+| 12:36 | Edited pcs-backend/app/services/signature_matrix_service.py | "PUBLISHED" → "ISSUED_FOR_USE" | ~13 |
+| 12:37 | Edited pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py | expanded (+8 lines) | ~268 |
+| 12:37 | Edited pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py | modified test_matrix_with_another_purpose_does_not_sign_this_version() | ~788 |
+| 12:39 | Edited pcs-backend/scripts/seed_e2e_flows.py | modified _ensure_matrix() | ~777 |
+| 12:39 | Edited pcs-backend/scripts/seed_e2e_flows.py | 5→6 lines | ~42 |
+| 12:39 | Edited pcs-backend/scripts/seed_e2e_flows.py | 1→5 lines | ~88 |
+| 12:39 | Edited pcs-backend/scripts/seed_e2e_flows.py | 7→11 lines | ~111 |
+| 12:39 | Edited pcs-backend/scripts/seed_e2e_flows.py | 3→7 lines | ~105 |
+| 12:40 | Created pcs-backend/tests/services/test_issuance_matrix_resolution.py | — | ~4261 |
+| 12:41 | Edited pcs-backend/tests/services/test_issuance_matrix_resolution.py | 3→7 lines | ~66 |
+| 12:41 | Created pcs-backend/tests/api/v1/test_issuance_matrix_bindings_api.py | — | ~2694 |
+| 12:46 | Edited pcs-backend/app/services/deliverable/issue.py | 7→8 lines | ~57 |
+| 12:46 | Edited pcs-backend/app/services/deliverable/issue.py | modified _assert_matrix_bound() | ~518 |
+| 12:46 | Edited pcs-backend/tests/api/v1/test_issuance_matrix_bindings_api.py | modified auth() | ~121 |
+| 12:46 | Edited pcs-backend/tests/api/v1/test_issuance_matrix_bindings_api.py | modified test_issuing_with_a_purpose_that_has_no_matrix_falls_back_to_the_builtin() | ~422 |
+| 12:47 | Edited pcs-backend/alembic/versions/p10_030_project_issuance_matrix_bindings.py | expanded (+12 lines) | ~152 |
+| 12:47 | Edited pcs-backend/alembic/versions/p10_030_project_issuance_matrix_bindings.py | modified downgrade() | ~58 |
+| 12:48 | Edited pcs-frontend/src/api/signatureMatrices.ts | expanded (+28 lines) | ~463 |
+| 12:48 | Edited pcs-frontend/src/api/signatureMatrices.ts | expanded (+39 lines) | ~442 |
+| 12:48 | Edited pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx | 11→13 lines | ~113 |
+| 12:48 | Edited pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx | CSS: matrix_id | ~184 |
+| 12:48 | Edited pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx | added 1 condition(s) | ~480 |
+| 12:48 | Edited pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx | added 2 condition(s) | ~536 |
+| 12:49 | Edited pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx | added 1 condition(s) | ~180 |
+| 12:49 | Edited pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx | CSS: err | ~160 |
+| 12:49 | Edited pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx | CSS: value, label | ~175 |
+| 12:49 | Edited pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx | expanded (+107 lines) | ~1169 |
+| 12:49 | Edited pcs-frontend/src/mocks/signatureMatrices.ts | expanded (+8 lines) | ~93 |
+| 12:49 | Edited pcs-frontend/src/mocks/signatureMatrices.ts | added 9 condition(s) | ~1129 |
+| 12:51 | Created pcs-frontend/tests/pages/deliverables/signature_matrix_issuance_page.test.tsx | — | ~1668 |
+| 12:51 | Edited pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx | 3→3 lines | ~32 |
+| 12:51 | Edited pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx | 4→5 lines | ~55 |
+| 12:51 | Created pcs-frontend/tests/pages/deliverables/signature_matrix_issuance_page.test.tsx | — | ~1776 |
+| 12:55 | Created pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py | — | ~1137 |
+| 12:55 | Edited pcs-backend/alembic/versions/p10_030_project_issuance_matrix_bindings.py | 12→16 lines | ~113 |
+| 13:00 | Created pcs-backend/tests/services/test_matrix_version_purpose_vocab.py | — | ~2449 |
+| 13:00 | Edited pcs-backend/tests/services/test_matrix_version_purpose_vocab.py | modified downgrade() | ~36 |
+| 13:00 | Edited pcs-backend/tests/services/test_matrix_version_purpose_vocab.py | 4→3 lines | ~14 |

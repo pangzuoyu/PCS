@@ -531,7 +531,7 @@ class ProjectTemplateService:
                 matrix_name=matrix_name,
                 module=SignatureMatrixService.RECORD_MODULE,
                 doc_type=SignatureMatrixService.RECORD_MODULE,
-                version_purpose="DRAFT",
+                version_purpose="INFORMATION_ONLY",
                 steps_json=steps_json,
                 status="ACTIVE",
             )
