@@ -1,4 +1,4 @@
-"""设备一览表的**发布期闸**（ADR-0025 · 裁决实施批 D · `TODO-240`）。
+"""设备一览表的**发布期闸**（ADR-0025 · 裁决实施批 D · `TODO-240` · 批 2 `TODO-311`）。
 
 ADR-0025 的两条发布期条款：
 
@@ -23,6 +23,21 @@ ADR-0025 的两条发布期条款：
 ⇒ ⇒ ⇒ **不是** ADR-0025 的字面条款（ADR `:13` 的「最长 5 分钟」说的是
 **CIA 传播窗口的容忍度**，不是「声明窗口期的长度上限」）
 ⇒ ⇒ ⇒ ADR 措辞待修订 ⇒ `TODO-310`。
+
+## 批 2 · `TODO-311`：四类**边界硬阻断**（裁决 A1 ① · 严闸）
+
+裁决原文：「设备 `sign_status` 非 `CHECKED` ⇒ **硬阻断**；来源未知 ⇒ **硬阻断**；
+项目**零设备行** ⇒ **硬阻断**；窗口**实际年龄**超限 ⇒ **硬阻断**（不再只看
+『声明 ≤60 秒』这个声明值）」。
+
+⇒ ⇒ ⇒ **四个码全是 409** ⇒ ⇒ ⇒ 且**声明救不了**（严闸 ⇒ 交付出去的一览表是
+**对外的正式文件** ⇒ ⇒ ⇒ 「含未审核设备」不能靠标注兜底）。
+
+⚠️ **判据与盘点清单同源**（`publish_readiness.py`）⇒ ⇒ ⇒
+「清单说干净、闸拦下」结构上不可能发生。
+
+⚠️ **窗口年龄排在「声明合法」之前** ⇒ ⇒ ⇒ 声明**只**能覆盖「尚未收敛」，
+**不能**覆盖「已经超龄」。
 """
 
 from __future__ import annotations
@@ -42,6 +57,15 @@ from app.models.project import Project
 from app.models.report import ReportFile
 from app.schemas.equip_list import PublishWindowSnapshot
 from app.schemas.report_style import ReportStyle
+from app.services.equip_list.publish_readiness import (
+    SAMPLE_LIMIT,
+    SYNCING_SOURCE_STATES,
+    as_utc,
+    non_checked_stmt,
+    unknown_source_stmt,
+    window_age_seconds,
+    window_age_stmt,
+)
 from app.services.equip_list.source_modules import SOURCE_MODULE_SPECS
 from app.services.report import report_service
 
@@ -49,18 +73,6 @@ from app.services.report import report_service
 #: ⇒ ⚠️ **不是** ADR-0025 的字面条款（ADR 的「≤ 5 分钟」= CIA 传播窗口容忍度）
 #: ⇒ ⇒ ⇒ ADR 措辞待修订 ⇒ `TODO-310`。
 MAX_WINDOW_SECONDS = 300
-
-#: 错误信封里回给调用方的样本条数上限（不把整个台账塞进 409）。
-SAMPLE_LIMIT = 20
-
-#: 来源侧的「已变」三态 ⇒ 与前端「同步中」判据**逐字一致**。
-SYNCING_SOURCE_STATES = frozenset(
-    {
-        RecordSignStatus9.STALE.value,
-        RecordSignStatus9.CHANGE_PENDING.value,
-        RecordSignStatus9.CHANGED.value,
-    }
-)
 
 
 @dataclass(frozen=True)
@@ -75,6 +87,22 @@ class PublishWindow:
     need_recalc_count: int = 0
     #: 待重算的设备 id 样本（≤ `SAMPLE_LIMIT`）。
     need_recalc_equipment_ids: tuple[uuid.UUID, ...] = field(default=())
+    # --- 批 2 Task 4（`TODO-311`）· 四类边界硬阻断的**事实** ---------------
+    #: 本项目设备行总数（**零设备 ⇒ 阻断** ⇒ 不产出空表）。
+    total_equipment_count: int = 0
+    #: 设备 `sign_status` ≠ `CHECKED` 的数（⇒ **硬阻断**）。
+    not_checked_count: int = 0
+    #: 非 CHECKED 的设备 id 样本（≤ `SAMPLE_LIMIT`）。
+    not_checked_equipment_ids: tuple[uuid.UUID, ...] = field(default=())
+    #: 来源未知（模块为空 / 不在 8 模块内）的设备数（⇒ **硬阻断**）。
+    unknown_source_count: int = 0
+    #: 来源未知的设备 id 样本（≤ `SAMPLE_LIMIT`）。
+    unknown_source_equipment_ids: tuple[uuid.UUID, ...] = field(default=())
+    #: 窗口**实际年龄**（秒）⇒ **超 `MAX_WINDOW_SECONDS` ⇒ 硬阻断**。
+    #: ⚠️ `None` = 「没有未收敛的来源」⇒ ⇒ ⇒ **不是** 0（0 会与「刚变」混淆）。
+    window_age_seconds: int | None = None
+    #: 最老那个未收敛来源的 `change_pending_since`（ISO 8601 · UTC）。
+    oldest_change_at: str | None = None
 
     def as_dict(self) -> dict:
         return {
@@ -84,6 +112,17 @@ class PublishWindow:
             "need_recalc_equipment_ids": [
                 str(i) for i in self.need_recalc_equipment_ids
             ],
+            "total_equipment_count": self.total_equipment_count,
+            "not_checked_count": self.not_checked_count,
+            "not_checked_equipment_ids": [
+                str(i) for i in self.not_checked_equipment_ids
+            ],
+            "unknown_source_count": self.unknown_source_count,
+            "unknown_source_equipment_ids": [
+                str(i) for i in self.unknown_source_equipment_ids
+            ],
+            "window_age_seconds": self.window_age_seconds,
+            "oldest_change_at": self.oldest_change_at,
         }
 
 
@@ -234,19 +273,25 @@ async def assess_publish_window(
     """算这个项目此刻的**发布窗口**。
 
     ⚠️ **判据全部在 SQL 侧算**（`TODO-313`）⇒ ⇒ ⇒
-    **3 条查询** · **取回的行数 ≤ 1 + 2 × `SAMPLE_LIMIT`**（与设备数**无关**）：
+    **6 条查询** · **取回的行数 ≤ 2 + 4 × `SAMPLE_LIMIT`**（与设备数**无关**）：
 
     | # | 语句 | 取回 |
     |---|---|---|
-    | 1 | 锁本项目全部设备行（子查询 `FOR UPDATE` + 外层 `count(*)`） | 1 行 |
+    | 1 | 锁本项目全部设备行（子查询 `FOR UPDATE` + 外层 `count(*)`）| 1 行（**兼作设备总数**）|
     | 2 | 待重算：`count(*) OVER ()` + 样本 | ≤ `SAMPLE_LIMIT` 行 |
     | 3 | 同步中：`count(*) OVER ()` + 样本（来源状态**在 SQL 里判**） | ≤ `SAMPLE_LIMIT` 行 |
+    | 4 | 非 CHECKED：`count(*) OVER ()` + 样本（`TODO-311` 判据 ①）| ≤ `SAMPLE_LIMIT` 行 |
+    | 5 | 来源未知：`count(*) OVER ()` + 样本（`TODO-311` 判据 ②）| ≤ `SAMPLE_LIMIT` 行 |
+    | 6 | 窗口实际年龄：`min(change_pending_since)`（`TODO-311` 判据 ④）| 1 行 |
 
     ⚠️ **锁语义不变**：第 1 条把本项目**全部**设备行锁住（按主键序）⇒
-    ⇒ ⇒ 第 2/3 条读到的就是**锁住的那份**（别的会话改不动）⇒
+    ⇒ ⇒ 第 2~6 条读到的就是**锁住的那份**（别的会话改不动）⇒
     ⇒ ⇒ 「闸判的那份 ≡ 交付出去的那份」仍然成立 ✓。
+
+    ⚠️ **设备总数不额外查** —— 第 1 条那条 `count(*)` 本来就在数本项目的设备行
+    ⇒ ⇒ ⇒ **零设备**判据直接用它 ⇒ ⇒ ⇒ 少一条查询。
     """
-    await db.execute(_lock_project_equipment_stmt(project_id))
+    total = (await db.execute(_lock_project_equipment_stmt(project_id))).scalar_one()
 
     need_recalc_count, need_recalc_ids = await _count_and_sample(
         db, _need_recalc_stmt(project_id)
@@ -254,12 +299,28 @@ async def assess_publish_window(
     syncing_count, syncing_ids = await _count_and_sample(
         db, _syncing_stmt(project_id)
     )
+    not_checked_count, not_checked_ids = await _count_and_sample(
+        db, non_checked_stmt(project_id)
+    )
+    unknown_source_count, unknown_source_ids = await _count_and_sample(
+        db, unknown_source_stmt(project_id)
+    )
+    oldest = (await db.execute(window_age_stmt(project_id))).scalar_one()
 
     return PublishWindow(
         syncing_count=syncing_count,
         syncing_equipment_ids=syncing_ids,
         need_recalc_count=need_recalc_count,
         need_recalc_equipment_ids=need_recalc_ids,
+        total_equipment_count=int(total),
+        not_checked_count=not_checked_count,
+        not_checked_equipment_ids=not_checked_ids,
+        unknown_source_count=unknown_source_count,
+        unknown_source_equipment_ids=unknown_source_ids,
+        window_age_seconds=window_age_seconds(oldest),
+        oldest_change_at=(
+            as_utc(oldest).isoformat() if oldest is not None else None
+        ),
     )
 
 
@@ -270,16 +331,35 @@ async def assert_publish_allowed(
 ) -> PublishWindow:
     """发布前的闸。**放行** ⇒ 返回窗口快照；**拒绝** ⇒ 抛 `PcsError`。
 
-    判定顺序（有意为之）：
+    判定顺序（**有意为之**）：
 
-    1. **待重算 ⇒ 硬阻断**（409）—— 数据本身待重算 ⇒ 不是窗口问题
+    1. **零设备 ⇒ 硬阻断**（409）—— 不产出空表（`TODO-311` 判据 ③）。
+    2. **待重算 ⇒ 硬阻断**（409）—— 数据本身待重算 ⇒ 不是窗口问题
        ⇒ ⇒ ⇒ 声明窗口也救不了。
-    2. **声明本身不合法 ⇒ 422**（窗口超上限 / 没写理由）—— 请求不合法。
-    3. **窗口开着且没有声明 ⇒ 409**。
+    3. **设备非 CHECKED ⇒ 硬阻断**（409）—— 交付出去的是**对外的正式文件**
+       ⇒ ⇒ ⇒ 「含未签审设备」不能靠标注兜底（`TODO-311` 判据 ①）。
+    4. **来源未知 ⇒ 硬阻断**（409）—— 无法证明收敛（`TODO-311` 判据 ②）。
+    5. **窗口实际年龄超限 ⇒ 硬阻断**（409）—— 声明**只**能覆盖「尚未收敛」，
+       **不能**覆盖「已经超龄」（`TODO-311` 判据 ④）。
+    6. **声明本身不合法 ⇒ 422**（窗口超上限 / 没写理由）—— 请求不合法。
+    7. **窗口开着且没有声明 ⇒ 409**。
 
-    ⚠️ 第 1 条排在第 2 条前面 ⇒ ⇒ ⇒ 两者同时成立时报**更硬**的那条。
+    ⚠️ 第 5 条排在第 6 条前面 ⇒ ⇒ ⇒ **声明救不了「已经超龄」**（严闸）。
+    ⚠️ 第 1~5 条**全部**在声明校验之前 ⇒ ⇒ ⇒ 严闸的 409 永远先赢
+    ⇒ ⇒ ⇒ 「声明合法但数据不合规」时，调用方拿到的是**数据那侧**的 409。
     """
     window = await assess_publish_window(db, project_id)
+
+    if window.total_equipment_count == 0:
+        raise PcsError(
+            code="EQUIP_LIST_PUBLISH_NO_EQUIPMENT",
+            message=(
+                f"项目 {project_id} 没有任何设备行 ⇒ 设备一览表会是空表"
+                "⇒ 不许发布（宁可没有，也不产出一份空的对外文件）"
+            ),
+            status=409,
+            detail=window.as_dict(),
+        )
 
     if window.need_recalc_count:
         raise PcsError(
@@ -287,6 +367,46 @@ async def assert_publish_allowed(
             message=(
                 f"项目 {project_id} 有 {window.need_recalc_count} 台设备待重算"
                 "（CIA 连续扫描失败 3 次）⇒ 数据本身尚未收敛 ⇒ 不许发布"
+            ),
+            status=409,
+            detail=window.as_dict(),
+        )
+
+    if window.not_checked_count:
+        raise PcsError(
+            code="EQUIP_LIST_PUBLISH_DEVICE_NOT_CHECKED",
+            message=(
+                f"项目 {project_id} 有 {window.not_checked_count} 台设备的"
+                "签审状态不是 CHECKED ⇒ 交付出去的一览表会含未签审设备"
+                "⇒ 不许发布（严闸：收件人不会去看标注）"
+            ),
+            status=409,
+            detail=window.as_dict(),
+        )
+
+    if window.unknown_source_count:
+        raise PcsError(
+            code="EQUIP_LIST_PUBLISH_SOURCE_UNKNOWN",
+            message=(
+                f"项目 {project_id} 有 {window.unknown_source_count} 台设备的"
+                "来源模块为空或不在 8 个来源模块内 ⇒ 无法证明数据已收敛"
+                "⇒ 不许发布"
+            ),
+            status=409,
+            detail=window.as_dict(),
+        )
+
+    if (
+        window.window_age_seconds is not None
+        and window.window_age_seconds > MAX_WINDOW_SECONDS
+    ):
+        raise PcsError(
+            code="EQUIP_LIST_PUBLISH_WINDOW_EXPIRED",
+            message=(
+                f"项目 {project_id} 最老的未收敛来源已持续 "
+                f"{window.window_age_seconds} 秒，超过上限 {MAX_WINDOW_SECONDS} 秒"
+                "⇒ 窗口已经超龄 ⇒ 不许发布（显式声明只能覆盖『尚未收敛』，"
+                "不能覆盖『已经超龄』）"
             ),
             status=409,
             detail=window.as_dict(),
@@ -372,6 +492,13 @@ def to_window_snapshot(window: PublishWindow) -> PublishWindowSnapshot:
         need_recalc_count=window.need_recalc_count,
         syncing_equipment_ids=list(window.syncing_equipment_ids),
         need_recalc_equipment_ids=list(window.need_recalc_equipment_ids),
+        total_equipment_count=window.total_equipment_count,
+        not_checked_count=window.not_checked_count,
+        not_checked_equipment_ids=list(window.not_checked_equipment_ids),
+        unknown_source_count=window.unknown_source_count,
+        unknown_source_equipment_ids=list(window.unknown_source_equipment_ids),
+        window_age_seconds=window.window_age_seconds,
+        oldest_change_at=window.oldest_change_at,
     )
 
 

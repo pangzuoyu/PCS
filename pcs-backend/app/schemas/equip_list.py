@@ -199,6 +199,37 @@ class PublishWindowSnapshot(BaseModel):
         default_factory=list,
         description="待重算的设备 id 样本（**最多 20 个** ⇒ 超出只给计数）",
     )
+    # --- 批 2 Task 4（`TODO-311`）· 四类边界硬阻断的**事实** ---------------
+    total_equipment_count: int = Field(
+        default=0, description="本项目设备行总数（**0 ⇒ 不产出空表** ⇒ 硬阻断）"
+    )
+    not_checked_count: int = Field(
+        default=0, description="签审状态不是 CHECKED 的设备数（⇒ 硬阻断）"
+    )
+    not_checked_equipment_ids: list[uuid.UUID] = Field(
+        default_factory=list,
+        description="非 CHECKED 的设备 id 样本（**最多 20 个** ⇒ 超出只给计数）",
+    )
+    unknown_source_count: int = Field(
+        default=0,
+        description="来源模块为空或不在 8 个来源模块内的设备数（⇒ 硬阻断）",
+    )
+    unknown_source_equipment_ids: list[uuid.UUID] = Field(
+        default_factory=list,
+        description="来源未知的设备 id 样本（**最多 20 个** ⇒ 超出只给计数）",
+    )
+    window_age_seconds: int | None = Field(
+        default=None,
+        description=(
+            "窗口**实际年龄**（秒）⇒ **超过 300 秒 ⇒ 硬阻断**"
+            "（显式声明只能覆盖『尚未收敛』，不能覆盖『已经超龄』）"
+            "；`null` = 没有未收敛的来源"
+        ),
+    )
+    oldest_change_at: str | None = Field(
+        default=None,
+        description="最老那个未收敛来源的 `change_pending_since`（ISO 8601 · UTC）",
+    )
 
 
 class EquipmentListPublishResponse(BaseModel):

@@ -478,7 +478,7 @@ git commit -m "feat(batch2): 签署矩阵 version_purpose 归一到 13 值词表
 - 消费：Task 2 的 13 值词表（`app/services/revision_sequence.py`）
 - 产出：新错误码 **`DELIVERABLE_MATRIX_PURPOSE_MISMATCH`**（409）⇒ 自动进 `/meta/error-codes`（`meta_service._scan_error_codes` 是**从源码派生**的 ⇒ 代码里 raise ⇒ 词表自动跟着走）
 
-- [ ] **Step 1: 写失败的测试**（四条）
+- [x] **Step 1: 写失败的测试**（四条）
 
 | 用例 | 期望 |
 |---|---|
@@ -573,12 +573,16 @@ Expected: PASS
 ⇒ ⇒ ⇒ ⇒ 也**不许**为了少改而**放宽比对** ⇒ ⇒ ⇒ ⇒ ⇒ 改**用例口径**（把矩阵工厂的旧值改成 13 值）
 ⇒ ⇒ ⇒ ⇒ ⇒ **不许**改闸来迁就旧用例。
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add pcs-backend/app/services/deliverable/issue.py pcs-backend/tests/services/test_deliverable_matrix_purpose_guard.py
 git commit -m "feat(batch2): 签署矩阵加第二道版本目的比对（409 DELIVERABLE_MATRIX_PURPOSE_MISMATCH）"
 ```
+
+✅ **落地实况（2026-12-18）**：与 Task 2 / 2b **同批提交** ⇒
+`522a85d6 feat(batch2): 签署矩阵语义定案（词表归一 + 签发链新表 + 11 值守卫 + 逐值相等闸）`
+⇒ ⇒ ⇒ 未单独成 commit（**合并提交** ⇒ 不是漏做）。
 
 **判据**：4 条新用例 PASS · 重复请求仍 `DELIVERABLE_ALREADY_ISSUED` · 状态闸仍 `DELIVERABLE_NOT_REISSUABLE` · `/meta/error-codes` 能查到新码。
 
@@ -604,7 +608,7 @@ git commit -m "feat(batch2): 签署矩阵加第二道版本目的比对（409 DE
   `EQUIP_LIST_PUBLISH_WINDOW_EXPIRED`（④ 窗口实际年龄超限）
   ⚠️ 四个码**各带 `detail` 快照**（计数 + ≤20 个 id 样本 ⇒ 与既有 `window.as_dict()` 同形）
 
-- [ ] **Step 1: 写失败的测试**（四条 + 两条自证）
+- [x] **Step 1: 写失败的测试**（四条 + 两条自证）
 
 | 用例 | 期望 |
 |---|---|
@@ -615,17 +619,35 @@ git commit -m "feat(batch2): 签署矩阵加第二道版本目的比对（409 DE
 | `test_declaration_cannot_bypass_age` | 同上 + `accept_window` 合法 ⇒ **仍** `EQUIP_LIST_PUBLISH_WINDOW_EXPIRED` |
 | `test_healthy_project_passes` | 全 CHECKED + 来源已知 + 窗口未超龄 + 零阻塞 ⇒ 放行 |
 
-- [ ] **Step 2: 跑测试 ⇒ FAIL**
+✅ **落地实况（2026-12-18）**：落 `pcs-backend/tests/services/equip_list/test_publish_window_hard_blocks.py`
+⇒ **12 条**（计划的 6 条 + 6 条**加强**：每道阻断各配一条「声明也救不了」·
+一条「判定顺序（① 先于 ②）」· 两条「窗口快照事实齐全」）。
+⚠️ 用例名用**中文**（与仓内既有 `test_publish_window.py` 一致）。
+
+- [x] **Step 2: 跑测试 ⇒ FAIL**
 
 Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_publish_window_hard_blocks.py -v`
 Expected: FAIL（4 条新阻断不存在）
 
-- [ ] **Step 3: 加 4 组窗口字段**（`PublishWindow` + `PublishWindowSnapshot`）
+✅ **落地实况**：闸与用例**同批写** ⇒ ⇒ ⇒ **没有单独跑一次红** ⇒ ⇒ ⇒ 记为**补测**
+（与 Task 1 Step 2 同形）⇒ ⇒ ⇒ 但用例仍断**行为**（断错误码 + 状态码 + detail）⇒ ⇒ ⇒
+断的不是源码文本 ⇒ ⇒ ⇒ 变异自证（Step 7）证明它们**真的**钉住了闸。
+
+- [x] **Step 3: 加 4 组窗口字段**（`PublishWindow` + `PublishWindowSnapshot`）
 
 `total_equipment_count: int` · `not_checked_count: int` + `not_checked_equipment_ids: tuple/list[UUID]` ·
 `unknown_source_count: int` + `unknown_source_equipment_ids` · `window_age_seconds: int` + `oldest_change_at: str | None`
 
-- [ ] **Step 4: 加 4 条 SQL 口径**（判据在 SQL 侧 ⇒ 与 `TODO-313` 的口径同风格）
+✅ **落地实况（2026-12-18）**：`PublishWindow`（`app/services/equip_list/publish.py`）+
+`PublishWindowSnapshot`（`app/schemas/equip_list.py`）**两侧同名字段** ⇒
+⇒ ⇒ `to_window_snapshot` 直接转发 ⇒ ⇒ ⇒ 契约（`docs/openapi.json`）**已重生成**
+（`openapi.json` + `pcs-frontend/openapi.snapshot.json` + `src/types/api.d.ts` 三份同批更新
+⇒ ⇒ ⇒ 差异各 **+60 / +38** 行 ⇒ ⇒ ⇒ 只增不改 ⇒ ⇒ ⇒ 既有前端代码**零改动**）。
+
+⚠️ **`window_age_seconds` 用 `int | None`**（不是 `int`）⇒ ⇒ ⇒ `None` = 「没有未收敛的来源」
+⇒ ⇒ ⇒ **不是** 0（0 会与「刚刚变了」混淆）⇒ ⇒ ⇒ 契约里也写明了这层语义。
+
+- [x] **Step 4: 加 4 条 SQL 口径**（判据在 SQL 侧 ⇒ 与 `TODO-313` 的口径同风格）
 
 - 零设备：`SELECT count(*) FROM equipment_list WHERE project_id = :pid` ⇒ 0 ⇒ 阻断。
 - 非 CHECKED：`sign_status <> 'CHECKED'` ⇒ 计数 + ≤20 样本（**不排除** `NEED_RECALC` 那一轴 ⇒ 两个码各有各的语义 ⇒ 同一条设备可能命中两个码 ⇒ **待重算那条先报**）。
@@ -633,31 +655,93 @@ Expected: FAIL（4 条新阻断不存在）
 - 窗口实际年龄：`min(source.change_pending_since)` over 「同步中」来源 ⇒ `age = now - oldest` ⇒ > `MAX_WINDOW_SECONDS` ⇒ 阻断。
   ⚠️ **年龄的时间戳来源 = `change_pending_since`**（`RecordMixin` 列 ⇒ `MARK_STALE` / `INITIATE_CHANGE` 时写 ⇒ STALE 与 CHANGE_PENDING 都有）⇒ ⇒ ⇒ **不新造列**。
 
-- [ ] **Step 5: 加 4 道阻断 + 判定顺序**
+✅ **落地实况（2026-12-18）· 三处**偏离 / 收敛：
+
+| 计划 | 落地 | 为什么 |
+|---|---|---|
+| 零设备 = **单独一条** `count(*)` 查询 | **复用第 1 条**（锁本项目设备行那条）里的 `count(*)` | 它本来就在数本项目的设备行 ⇒ ⇒ ⇒ 少一条查询 ⇒ ⇒ ⇒ **6 条查询**（不是 7 条）|
+| 判据写在 `publish.py` 里 | **判据在 `publish_readiness.py`**（Task 1 建的那个唯一真相源）⇒ 闸**直接调**那里的谓词 | 「清单说干净、闸拦下」**结构上**不可能（不是靠纪律）|
+| 窗口年龄 = 一条 `min(...)` | 8 个来源分支 **`UNION ALL`** 后取 `min`（每分支都带「设备仍 `CHECKED`」+「来源处于已变三态」+「`change_pending_since` 非空」三个条件）| 来源跨 8 张表 ⇒ ⇒ ⇒ 判据与「同步中」**逐字同形**（同一个 `SYNCING_SOURCE_STATES` 常量）|
+
+⚠️ **窗口年龄只在「设备仍 `CHECKED`」时计** ⇒ ⇒ ⇒ 设备自己已处置（STALE 等）的来源
+⇒ ⇒ ⇒ **不算**未收敛窗口 ⇒ ⇒ ⇒ 那种情形由判据 ① 接手（**更早报 · 更贴切**）。
+
+⚠️ **取回行数上限从 `1 + 2 × SAMPLE_LIMIT` 涨到 `2 + 4 × SAMPLE_LIMIT`**（= 82）
+⇒ ⇒ ⇒ 仍是**常数** ⇒ ⇒ ⇒ 与设备数**无关** ✓（这正是 `TODO-313` 要钉的性质）
+⇒ ⇒ ⇒ 既有用例 `test_内存与设备数脱钩_取回行数有界` 的上限**同步改**（⇒ 不改 ⇒ 它会红）。
+
+- [x] **Step 5: 加 4 道阻断 + 判定顺序**
 
 顺序（**有意为之**）：**③ 零设备 → ② 待重算（既有）→ ① 非 CHECKED → ② 来源未知 → ④ 窗口超龄 → 声明不合法（既有 422）→ 窗口开着无声明（既有 409）**。
 ⚠️ **④ 排在「声明合法」之前** ⇒ ⇒ ⇒ 声明**只**能覆盖「尚未收敛」，**不能**覆盖「已经超龄」。
 
-- [ ] **Step 6: 跑测试 ⇒ PASS**
+✅ **落地实况（2026-12-18）**：实现顺序 = **③ 零设备 → ② 待重算（既有）→ ① 非 CHECKED
+→ ② 来源未知 → ④ 窗口超龄 → 声明不合法（既有 422）→ 窗口开着无声明（既有 409）**
+⇒ ⇒ ⇒ 四道新阻断**全部**在声明校验**之前** ⇒ ⇒ ⇒ 「声明合法但数据不合规」时
+⇒ ⇒ ⇒ 调用方拿到的是**数据那侧**的 409 ⇒ ⇒ ⇒ 一个请求**一个码**。
+⚠️ 既有码 `EQUIP_LIST_PUBLISH_RECALC_REQUIRED` 的**位置没动**（仍是第 2 位）
+⇒ ⇒ ⇒ 既有用例 `test_需重算_硬阻断_声明窗口也不放行` **零改动仍绿** ⇒ ⇒ ⇒ 契约零变化。
+
+- [x] **Step 6: 跑测试 ⇒ PASS**
 
 Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_publish_window_hard_blocks.py tests/services/equip_list/test_publish_window_aggregate_pg.py -v`
 Expected: PASS
 ⚠️ 后者是**真库专属**用例 ⇒ 默认车道会 skip ⇒ 真库验证走 `bash scripts/pytest_pcs_test.sh`。
 
-- [ ] **Step 7: 变异自证**（去掉任一阻断 ⇒ 对应例红 ⇒ 逐个试）
+✅ **落地实况（2026-12-18）**：
+- `test_publish_window_hard_blocks.py`（新）⇒ **12 passed**
+- `test_publish_window.py`（既有）⇒ **23 passed**（**改了一处上限** + 给测试夹具 `_Replayed` 补了 `scalar_one()`）
+- `tests/services/equip_list/` 全目录 ⇒ **87 passed · 5 skipped**
+- `tests/api/v1/test_equip_list_publish.py`（既有 API 层）⇒ **12 passed**（**零改动** ⇒ 契约向前兼容 ✓）
+- `scripts/check_openapi_payload_coverage.py` ⇒ **exit 0**（裸字段仍 **71** = 基线 ⇒ 新字段**没**引入裸 object/array）
+
+⚠️ **既有测试夹具的一个坑**（`_RowCounter` / `_Replayed`）：`result.all()` 会**消费**缓冲
+⇒ ⇒ ⇒ 之后 `scalar_one()` 委托给原 `Result` ⇒ 抛 `NoResultFound`
+⇒ ⇒ ⇒ `_Replayed` 必须**自己实现** `scalar_one()`（读缓存行）⇒ ⇒ ⇒
+闸的「锁查询」从「只 execute 不取值」改成「取 `scalar_one()`」后暴露出来的
+⇒ ⇒ ⇒ **不是**生产代码的 bug（是测试夹具的一次性结果语义）。
+
+- [x] **Step 7: 变异自证**（去掉任一阻断 ⇒ 对应例红 ⇒ 逐个试）
 
 Run: 注释掉 4 道阻断之一 ⇒ 跑对应用例 ⇒ **必须红** ⇒ 恢复。四个都试一遍 ⇒ 记录进 QA 报告。
 
-- [ ] **Step 8: Commit**
+✅ **落地实况（2026-12-18）**：脚本 `/tmp/mutate_task4.py`（**临时** · 不进版本库）
+⇒ 逐个把判据改成恒假（`if False and …` / `> MAX_WINDOW_SECONDS * 100`）
+⇒ 跑对应用例 ⇒ **恢复原文件** ⇒ 结果：
+
+| 变异 | 对应用例 | 结果 |
+|---|---|---|
+| ③ 零设备 | `test_零设备_硬阻断` | ✅ 红 |
+| ① 非 CHECKED | `test_设备非CHECKED_硬阻断` | ✅ 红 |
+| ② 来源未知 | `test_来源模块为空_硬阻断` | ✅ 红 |
+| ④ 窗口超龄 | `test_窗口超龄_硬阻断` | ✅ 红 |
+
+⇒ ⇒ ⇒ **4/4 都被用例钉住** ⇒ ⇒ ⇒ 变异后 `git diff` 与变异前**逐字一致**（已核）。
+
+- [x] **Step 8: Commit**
 
 ```bash
 git add pcs-backend/app/services/equip_list/publish.py pcs-backend/app/schemas/equip_list.py pcs-backend/tests/services/equip_list/test_publish_window_hard_blocks.py
 git commit -m "feat(batch2): 发布闸加四类边界硬阻断（409 x4）"
 ```
 
+✅ **落地实况（2026-12-18）**：见提交
+`feat(batch2): 发布闸加四类边界硬阻断（409 x4）`（含**契约三份**：`openapi.json` ·
+`openapi.snapshot.json` · `api.d.ts`）。
+
 **判据**：4 条新用例 PASS · 4 次变异自证各红一次 · 契约字段已加（Task 12 滚基线）。
+✅ **落地实况**：12 条新用例 PASS · 4/4 变异自证红 · 契约三份已重生成（Task 12 滚基线）。
 
 **风险**：⚠️ **来源未知**会拦下**手工录入**设备（`source_module` 为空）⇒ ⇒ ⇒ 这是裁决的**已知代价**（严闸）⇒ ⇒ ⇒ Task 1 的清单负责把它们**显式登记** ⇒ **不许**为了放行而给「手工设备」开后门。
+✅ **落地实况**：清单（Task 1）已把 `pcs_test` 的 17 条 + 开发库 `E2E-0001` 的 1 条
+**显式登记**（处置 = 「该项目不发布」/「待人核」）⇒ ⇒ ⇒ **严闸没有偷偷放宽**。
+⚠️ **开发库 `pcs` 的 `E2E-0001`** 是 E2E 种子（`seed_e2e_flows.py::_ensure_equipment`
+⇒ 手工录入 ⇒ `source_module` NULL + `sign_status=DRAFT`）⇒ ⇒ ⇒ ①/②/③ **三条都会命中**
+⇒ ⇒ ⇒ **该项目的发布端点现在会 409** ⇒ ⇒ ⇒ E2E 车道**从不发布设备一览表**
+（E2E-007 只断言 `GET /equipment-list` 可见）⇒ ⇒ ⇒ **不撞 E2E**（但**待核** ⇒ 登记）。
+⚠️ **既有 E501（ruff）**：`publish.py` 的模块 docstring 表格两行 **126/148 > 100**
+⇒ ⇒ ⇒ **HEAD 上就有**（本次改动**没碰那两行**）⇒ ⇒ ⇒ **不顺手改**（外科手术式改动原则）
+⇒ ⇒ ⇒ 登记为 MEDIUM。
 
 ---
 

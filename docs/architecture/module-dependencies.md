@@ -219,6 +219,7 @@ graph LR
 | `services.equip_list.linkage` | `app.core.enums` · `app.models.equipment` · `app.schemas.notification` · `app.services.advisory_lock` · `app.services.cia_engine` · `app.services.equip_list` · `app.services.system_setting_service` |
 | `services.equip_list.persist_service` | `app.models.equipment` · `app.services.equip_list` |
 | `services.equip_list.publish` | `app.core.enums` · `app.core.errors` · `app.db.locking` · `app.models.equipment` · `app.models.project` · `app.models.report` · `app.schemas.equip_list` · `app.schemas.report_style` · `app.services.equip_list` · `app.services.report` |
+| `services.equip_list.publish_readiness` | `app.core.enums` · `app.models.deliverable` · `app.models.equipment` · `app.models.project` · `app.services.equip_list` |
 | `services.equip_list.pump_design_data` | `app.models.equipment` |
 | `services.equip_list.source_modules` | `app.models.calc` |
 | `services.equip_list.source_resolver` | `app.core.enums` · `app.services.equip_list` |
