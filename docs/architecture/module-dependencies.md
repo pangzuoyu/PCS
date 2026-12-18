@@ -368,7 +368,7 @@ graph LR
 | `services.sep_equip.mist_eliminator_service` | `app.services.exceptions` |
 | `services.sep_equip.sep_equip_persist` | `app.models.calc` · `app.models.project` · `app.services.calc_entry` · `app.services.calc_lineage` · `app.services.exceptions` · `app.services.outlet_stream` · `app.services.sep_equip` |
 | `services.sep_equip.three_phase_separator_service` | `app.services.exceptions` · `app.services.vessel` |
-| `services.signature_matrix_service` | `app.models.deliverable` · `app.services.exceptions` |
+| `services.signature_matrix_service` | `app.core.enums` · `app.models.deliverable` · `app.services.exceptions` |
 | `services.state_machine` | `app.core.enums` · `app.core.metrics` · `app.models.deliverable` · `app.models.mixins` · `app.services.audit_service` · `app.services.record_snapshot_codec` |
 | `services.stream_batch_service` | `app.core.enums` · `app.core.errors` · `app.models.project` · `app.schemas.stream_batch` · `app.services.audit_service` · `app.services.stream_service` · `app.services.system_setting_service` · `app.services.user_project_service` |
 | `services.stream_review_log_service` | `app.core.enums` · `app.models.system` · `app.schemas.stream_review_log` |

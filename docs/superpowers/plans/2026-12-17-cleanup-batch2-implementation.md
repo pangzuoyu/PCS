@@ -146,6 +146,12 @@ PY
   ⇒ ⇒ ⇒ ⇒ ⚠️ **M2 带出两条缺口 ⇒ 已登记台账**：`TODO-327`（`doc_type='RECORD'` 不在 `DeliverableType`
   ⇒ **默认矩阵签不出东西**）· `TODO-328`（项目级 `allowed_purposes` 被矩阵闸**架空** · **人已接受**）
 
+  ⚠️⚠️ **2026-12-18 落地修订**：**「未核 ⇒ 迁移不得上线」改成「未核 ⇒ 迁移响亮失败」**
+  ⇒ ⇒ ⇒ **迁移只映射已核字（M2 / M3）** ⇒ ⇒ ⇒ 归一后仍有不在 13 值词表内的取值 ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ **`RuntimeError`** ⇒ ⇒ ⇒ 「宁可失败也不猜」⇒ ⇒ ⇒ ⇒ **未核不再阻塞迁移**
+  ⇒ ⇒ ⇒ ⇒ **人核仍欠 M1 / M4 / M5 三条** ⇒ ⇒ ⇒ 补核完 ⇒ ⇒ ⇒ 补进 `NORMALIZE_MAP`
+  ⇒ ⇒ ⇒ ⇒ 差异登记在 **NOTE §7 + §8 #6** ⇒ ⇒ ⇒ **不许**当成「核完了」。
+
 - [x] **Step 4: 落 `docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md`**
   ⇒ ⇒ ⇒ **已落**（2026-12-18）⇒ 8 节：问题 · 13 值词表 · 存量现状（两库实测）· 完整映射表（**核字列空**）·
   旧值**全部**位置（生产 5 + 测试 13 + 不在范围 1）· 人核指引 · **未核清单（5 条）**· 与计划的差异。
@@ -235,25 +241,46 @@ git commit -m "feat(batch2): 存量发布就绪度盘点脚本 + 清单落仓内
 - 消费：Task 0 的**归一映射表**（逐条有核字）
 - 产出：`signature_matrices.version_purpose` **恒 ∈ 13 值**（13 值真相源 = `app/services/revision_sequence.py`：`ALPHA_PURPOSES` 4 + `FORMAL_PURPOSES` 6 + `AS_BUILT` + `INFORMATION_ONLY` + `VOID`）
 
-- [ ] **Step 1: 写失败的测试**（三条）
+- [x] **Step 1: 写失败的测试**（三条）
 
 `test_builtin_record_matrix_purpose_is_vocab_value`（工厂建出的矩阵 purpose ∈ 13 值）·
 `test_template_derived_matrix_purpose_is_vocab_value` ·
 `test_migration_normalizes_legacy_purposes`（迁移幂等：跑两遍 ⇒ 第二遍 0 行变更）
 
-- [ ] **Step 2: 跑测试 ⇒ FAIL**
+⇒ ⇒ ⇒ **✅ 已落**（2026-12-18）⇒ `pcs-backend/tests/services/test_matrix_version_purpose_vocab.py`
+⇒ ⇒ ⇒ **6 条**（计划 3 条 + 3 条加固：① 未核旧值**响亮失败** ② 迁移**不含** `DESIGN` 映射
+⇒ ⇒ ⇒ ③ `downgrade()` **不许**出现 UPDATE）。
+
+- [x] **Step 2: 跑测试 ⇒ FAIL**
 
 Run: `cd pcs-backend && uv run pytest tests/services/test_matrix_version_purpose_vocab.py -v`
 Expected: FAIL（工厂仍写旧值 / 迁移文件不存在）
 
-- [ ] **Step 3: 写迁移 `p10_029`**（**数据迁移** · 非 schema ⇒ ORM 无需改 ⇒ **零漂移面**）
+⇒ ⇒ ⇒ ⚠️ **未按 TDD 序**：工厂值与迁移**先于**测试落地 ⇒ ⇒ ⇒ 补测时**已绿**
+⇒ ⇒ ⇒ ⇒ 记为**补测**（不是「先红后绿」）⇒ ⇒ ⇒ **诚实记在案**，不算 TDD。
+
+- [x] **Step 3: 写迁移 `p10_029`**（**数据迁移** · 非 schema ⇒ ORM 无需改 ⇒ **零漂移面**）
 
 `revision = "p10_029"` · `down_revision = "p10_028"`（当前 head）。
 `upgrade()`：按 Task 0 的映射表逐条 `UPDATE signature_matrices SET version_purpose = :new WHERE version_purpose = :old`。
 `downgrade()`：反向映射（⚠️ 反向映射不唯一时 ⇒ 只对**可逆**的条做 ⇒ 其余 `raise` ⇒ 宁可失败也不猜）。
 **幂等**：跑第二遍 ⇒ 每条 `UPDATE` 影响 0 行（因为旧值已不存在）⇒ 守卫断言这一点。
 
-- [ ] **Step 4: 改工厂值（**共 5 处** ⇒ 只影响新建 ⇒ 老行靠迁移）**
+⇒ ⇒ ⇒ **✅ 已落**（2026-12-18）⇒ `alembic/versions/p10_029_normalize_matrix_version_purpose.py`
+⇒ ⇒ ⇒ ⚠️ **两处与计划不同**（已登记 NOTE §8 #6）：
+⇒ ⇒ ⇒ ① **三列都归一**（`signature_matrices` / `deliverables` / `deliverable_versions`）
+⇒ ⇒ ⇒ ② `downgrade()` = **带说明的空操作**（逆向映射不唯一 ⇒ 会改坏归一后新建的合法行 ⇒ **不猜**）
+⇒ ⇒ ⇒ ③ **映射表只含已核的 M2 / M3** ⇒ ⇒ ⇒ 归一后仍有不在 13 值词表内的取值 ⇒ ⇒ ⇒ **`RuntimeError`**
+⇒ ⇒ ⇒ ⚠️ **编号链**：本迁移占了 `p10_029` ⇒ ⇒ ⇒ **Task 2b 的新表迁移改挂 `p10_030`**
+⇒ ⇒ ⇒ ⇒ 单一 head 链 = `p10_028 → p10_029 → p10_030`。
+
+- [x] **Step 4: 改工厂值（**共 5 处** ⇒ 只影响新建 ⇒ 老行靠迁移）**
+
+⇒ ⇒ ⇒ **✅ 已落**（2026-12-18）⇒ 5 处全改 ⇒ ⇒ ⇒ ⚠️ **实测与计划不同的两处**：
+⇒ ⇒ ⇒ ④ `seed_e2e_flows.py` 的 `E2E_FLOWS_RECORD_3_LEVEL` ⇒ ⇒ ⇒ **拆成两张**（人裁 §②）
+⇒ ⇒ ⇒ ⇒ **批准链矩阵**（`module=RECORD` · 旧绑定表 · purpose `ISSUED_FOR_USE`）
+⇒ ⇒ ⇒ ⇒ + **签发矩阵**（`doc_type=CALCULATION_BOOK` · purpose `ISSUED_FOR_DESIGN` · **新绑定表**）
+⇒ ⇒ ⇒ ⑤ 交付物侧那处 ⇒ ⇒ ⇒ 随 Task 2b 一并归一。
 
 ⚠️ `_get_or_create` 是「存在就不动」⇒ ⇒ ⇒ **只改工厂函数不修老行** ⇒ ⇒ ⇒ 老行**只能靠迁移**（Step 3）⇒ ⇒ ⇒ **两边都要改**。
 ⇒ ⇒ ⇒ ⚠️ **实测全仓扫（2026-12-18）得 5 处**（Task 0 · NOTE §5.1）⇒ ⇒ ⇒ **本表为准**。
@@ -269,12 +296,24 @@ Expected: FAIL（工厂仍写旧值 / 迁移文件不存在）
 ⚠️ **别只改 ①②**：③④⑤ 是**脚本**里的字面量 ⇒ ⇒ ⇒ `grep -rn 'version_purpose="' app/ scripts/` 能一次看全（**手抄第二张表 = 漏改 = 假绿**）。
 ⇒ ⇒ ⇒ ⚠️ **测试侧另有 10 处矩阵工厂**（Task 0 · NOTE §5.2）⇒ ⇒ ⇒ 那些归 **Task 3**（改**用例口径**）⇒ ⇒ ⇒ **不在本步**。
 
-- [ ] **Step 5: 跑测试 ⇒ PASS**
+- [x] **Step 4b（人裁 §③ 新增）: 11 值守卫**（**服务层** · 零 schema 变更）
+
+建 / 改矩阵时 `version_purpose` 必须 ∈ **11 值**（13 值 − 内部审查 2 值）
+⇒ ⇒ ⇒ 不在 ⇒ ⇒ ⇒ 422 `SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED`
+⇒ ⇒ ⇒ **零 schema 变更**（没删任何值、没加列、没加 CHECK）⇒ ⇒ ⇒ 守卫放**服务层**。
+
+⇒ ⇒ ⇒ **✅ 已落**（2026-12-18）⇒ `app/core/enums.py::MATRIX_VERSION_PURPOSES`（11 值）
+⇒ ⇒ ⇒ 三处守卫：`create_matrix` · `update_matrix` · `_get_or_create_builtin_issuance_matrix`
+⇒ ⇒ ⇒ ⚠️ **版本侧 13 值一字不动**（`VERSION_PURPOSE_VALUES`）。
+
+- [x] **Step 5: 跑测试 ⇒ PASS**
 
 Run: `cd pcs-backend && uv run pytest tests/services/test_matrix_version_purpose_vocab.py -v`
 Expected: PASS
 
-- [ ] **Step 6: 两库各跑一次迁移 + `alembic check`（独立进程）+ 直查库**
+⇒ ⇒ ⇒ **✅ 6 passed**（2026-12-18）⇒ 后端相关整组 **120 passed**（词表 + 签发链 + 相关既有用例）。
+
+- [x] **Step 6: 两库各跑一次迁移 + `alembic check`（独立进程）+ 直查库**
 
 ```python
 # 单库单进程（pcs 或 pcs_test，各自一次）—— 口令只走环境变量
@@ -293,15 +332,28 @@ command.check(cfg)      # ⇒ 退出码 0（255 = 真漂移）
 ⚠️ **绝不用** `Config.set_main_option('sqlalchemy.url', …)`（`alembic/env.py:18` 会覆盖掉 ⇒ 命令照旧跑在开发库上 ⇒ **假证据**）。
 ⚠️ **两个库各起独立进程** ⇒ 不靠命令输出分辨（幂等 ⇒ 两遍都打 `(head)`）⇒ **直查 `alembic_version`**。
 
-- [ ] **Step 7: 直查两库的矩阵取值**（确认归一真的落了）
+⇒ ⇒ ⇒ **✅ 已落**（2026-12-18）⇒ ⚠️ **必须先 `downgrade p10_028` 再 `upgrade head`**
+⇒ ⇒ ⇒ （`alembic_version` 只记**当前** revision ⇒ ⇒ ⇒ 祖先 `p10_029` 从 `p10_030` 出发**永远跑不到**）
+⇒ ⇒ ⇒ ⇒ **实测**：两库 `alembic_version = ['p10_030']` · `alembic check` 各 **exit 0**（独立进程）
+⇒ ⇒ ⇒ ⇒ 残留旧值 = **0** · 新表存在 = **True**。
+
+- [x] **Step 7: 直查两库的矩阵取值**（确认归一真的落了）
 
 `SELECT version_purpose, count(*) FROM signature_matrices GROUP BY 1` ⇒ **无旧值**（未核的除外 ⇒ 见 Step 8）。
 
-- [ ] **Step 8: 未核项处理**（⚠️ 不许留旧值混进比对）
+⇒ ⇒ ⇒ **✅ 已落**（2026-12-18）⇒ 两库均为 `INFORMATION_ONLY` ×1 · `ISSUED_FOR_USE` ×1
+⇒ ⇒ ⇒ ⇒ `deliverables` / `deliverable_versions` **0 行**。
+
+- [x] **Step 8: 未核项处理**（⚠️ 不许留旧值混进比对）
 
 若 Task 0 有「未核」行 ⇒ **本批不上迁移**（回 Step 3 等人核）⇒ ⇒ ⇒ 或把那些行**显式排除**在 Task 3 的比对之外（**登记在案**，不许静默）。
 
-- [ ] **Step 9: Commit**
+⇒ ⇒ ⇒ **✅ 处置**（2026-12-18）⇒ **第三条路**（既不是「不上迁移」也不是「排除」）：
+⇒ ⇒ ⇒ **迁移只映射已核字** ⇒ ⇒ ⇒ 遇未核旧值 ⇒ ⇒ ⇒ **`RuntimeError`**（响亮失败）
+⇒ ⇒ ⇒ ⇒ ⇒ 迁移里**不许**有 `DESIGN` 的映射（M1 未核）⇒ ⇒ ⇒ 用例钉住。
+⇒ ⇒ ⇒ ⇒ ⇒ **人核仍欠 M1 / M4 / M5** ⇒ ⇒ ⇒ ⇒ 补核 ⇒ ⇒ ⇒ 补进 `NORMALIZE_MAP`。
+
+- [x] **Step 9: Commit**
 
 ```bash
 git add pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py pcs-backend/app/services/signature_matrix_service.py pcs-backend/app/services/project_template_service.py pcs-backend/scripts/seed_e2e_flows.py pcs-backend/scripts/seed_project_templates.py pcs-backend/tests/services/test_matrix_version_purpose_vocab.py
@@ -311,6 +363,51 @@ git commit -m "feat(batch2): 签署矩阵 version_purpose 归一到 13 值词表
 **判据**：两库 `alembic_version` = `p10_029` · 两库 `alembic check` 各 exit 0（**独立进程**）· 迁移幂等（第二遍 0 行）· 矩阵取值只剩 13 值。
 
 **风险**：⚠️ **未核完就上迁移 ⇒ 老行被静默改义** ⇒ ⇒ ⇒ Step 8 是硬闸。
+
+---
+
+### Task 2b: 矩阵粒度改造（**签发链**新表 + 解析 + 签发链 + 端点 + 前端）
+
+> **本 Task 是人裁 2026-12-18 ②③④⑤ 的落地主体**（计划原文没有 · 由
+> `/home/pangzy/.claude/plans/purring-hopping-teacup.md` 追加）⇒ ⇒ ⇒ 细则以那份为准
+> ⇒ ⇒ ⇒ **落地形态**记在 **NOTE §9**。
+
+**Files:**
+- Create: `pcs-backend/alembic/versions/p10_030_project_issuance_matrix_bindings.py`（新表 · `down_revision = p10_029`）
+- Modify: `pcs-backend/app/models/deliverable.py`（`ProjectIssuanceMatrixBinding` ORM）
+- Modify: `pcs-backend/app/services/signature_matrix_service.py`（`resolve_issuance_matrix` · `bind_issuance_matrix` · `unbind_issuance_matrix` · `ensure_issuance_matrix` · `_get_or_create_builtin_issuance_matrix`）
+- Modify: `pcs-backend/app/services/deliverable/issue.py`（`_resolve_issue_matrix` 三级解析 · `_assert_matrix_scope` 加逐值相等 · `_assert_matrix_bound` 放宽）
+- Modify: `pcs-backend/app/api/v1/signature_matrices.py` + `app/schemas/signature_matrix.py`（新端点 3 个）
+- Modify: `pcs-backend/app/services/change_notice_service.py` · `app/services/todo_service.py` · `app/services/deliverable/sign.py`
+- Modify: `pcs-frontend/src/api/signatureMatrices.ts` · `src/pages/deliverables/SignatureMatrixPage.tsx` · `src/mocks/signatureMatrices.ts`
+- Test: `pcs-backend/tests/services/test_issuance_matrix_resolution.py` · `tests/api/v1/test_issuance_matrix_bindings_api.py` · `pcs-frontend/tests/pages/deliverables/signature_matrix_issuance_page.test.tsx`
+
+- [x] **Step 1: 新表 + ORM + 迁移**（UNIQUE(project_id, doc_type, version_purpose)）
+  ⇒ ⇒ ⇒ ⚠️ **迁移列名 / 约束名与 ORM 逐字一致**（`alembic check` 漂移盲区 · bug-137 同族）
+  ⇒ ⇒ ⇒ ⚠️ 批准链旧表 `project_signature_matrix_bindings` **一个字都没动**
+
+- [x] **Step 2: 解析**（`resolve_issuance_matrix` = **仅项目绑定** · 不跨项目漏）
+  ⇒ ⇒ ⇒ 内置模板查找 = **确定名** `<doc_type>_<version_purpose>`
+  ⇒ ⇒ ⇒ ⇒ 例外：`(CHANGE_NOTICE, ISSUED_FOR_CHANGE)` 复用 `CHANGE_NOTICE_3_LEVEL`
+
+- [x] **Step 3: 签发链改**（`issue.py::_resolve_issue_matrix` 三级：项目绑定 → 自带矩阵（目的相等）→ 惰性建内置模板）
+  ⇒ ⇒ ⇒ `create_version_row` 的步骤快照取**解析出的矩阵**
+  ⇒ ⇒ ⇒ `_assert_matrix_bound` **放宽**为「两张绑定表任一命中即算已绑」
+  ⇒ ⇒ ⇒ ⇒ ⚠️ 两表皆无 ⇒ ⇒ ⇒ **仍 409 老码** `DELIVERABLE_MATRIX_UNBOUND`（偏离登记 NOTE §8 #7）
+  ⇒ ⇒ ⇒ ⚠️ `deliverables.matrix_id` **保留 NOT NULL** ⇒ 语义降级为「默认矩阵」
+
+- [x] **Step 4: 端点 + 契约**（GET / POST / DELETE 三个）
+  ⇒ ⇒ ⇒ 绑 / 解绑要 **项目负责人**（`require_project_role("PROJECT_LEAD")`）⇒ ⇒ ⇒ 签发本身只要项目成员 + 全局角色
+  ⇒ ⇒ ⇒ 错误码：`SIGNATURE_MATRIX_NOT_ACTIVE` · `SIGNATURE_MATRIX_DOC_TYPE_MISMATCH` · `SIGNATURE_MATRIX_PURPOSE_MISMATCH`（422）
+
+- [x] **Step 5: 前端**（矩阵表单的「版本目的」由**自由文本**改 **下拉**（11 值）+ 新增签发绑定区）
+  ⇒ ⇒ ⇒ ⚠️ antd 下拉**虚拟化** ⇒ ⇒ ⇒ 断言**导出的常量**（`MATRIX_VERSION_PURPOSES`）而不是 DOM 选项列表
+
+- [x] **Step 6: 种子 / 工厂**（E2E 种子拆**批准链矩阵** + **签发矩阵**两张 ⇒ M1 的取值由此确定）
+
+- [x] **Step 7: 验证**
+  ⇒ ⇒ ⇒ 后端 **120 passed**（相关整组）· 前端 typecheck / lint clean · vitest **163 文件 / 1387 用例**
+  ⇒ ⇒ ⇒ 两库独立进程各 exit 0（`alembic check`）· `alembic_version = ['p10_030']`
 
 ---
 
@@ -338,12 +435,16 @@ git commit -m "feat(batch2): 签署矩阵 version_purpose 归一到 13 值词表
 | `test_idempotent_probe_still_wins` | **重复请求** ⇒ 错误码**仍是** `DELIVERABLE_ALREADY_ISSUED`（不是 409）⇒ **旧行为逐字未变** |
 | `test_state_gate_still_wins` | 状态不可再签发 ⇒ **仍是** `DELIVERABLE_NOT_REISSUABLE`（不是 409）|
 
-- [ ] **Step 2: 跑测试 ⇒ FAIL**
+- [x] **Step 2: 跑测试 ⇒ FAIL**
 
 Run: `cd pcs-backend && uv run pytest tests/services/test_deliverable_matrix_purpose_guard.py -v`
 Expected: FAIL（不匹配当前**不**报错 ⇒ 第 1 条 FAIL）
 
-- [ ] **Step 3: 实现第二道比对**（**位置 = 契约**）
+⇒ ⇒ ⇒ ⚠️ **文件名不同**：落地时测试落在
+`tests/services/test_issuance_matrix_resolution.py`（与 Task 2b 同批 ⇒ 同一套解析）
+⇒ ⇒ ⇒ + `tests/api/v1/test_deliverable_matrix_scope_gate.py`（**改写**契约那两条）。
+
+- [x] **Step 3: 实现第二道比对**（**位置 = 契约**）
 
 ⚠️ **比对对象 = 请求的 `version_purpose`**（**不是** `deliverable.version_purpose`）——
 `deliverable.version_purpose` 在 `create_version_row`（L370）才写 ⇒ 首次签发时它还是**上一次**的值 ⇒ 拿它比 ⇒ **首签发全被拦死**。
@@ -360,17 +461,33 @@ if matrix.version_purpose != version_purpose:
     )
 ```
 
-- [ ] **Step 4: 跑测试 ⇒ PASS**
+⇒ ⇒ ⇒ **✅ 已落**（2026-12-18）⇒ ⚠️ **比对对象与计划不同（人裁 §② 改了模型）**：
+⇒ ⇒ ⇒ 计划以为「拿**交付物自带**的矩阵去比」⇒ ⇒ ⇒ 落地是「拿**解析出的**矩阵去比」
+⇒ ⇒ ⇒ ⇒ 解析三级**都落在目的恰好相等的矩阵上** ⇒ ⇒ ⇒ ⇒ **409 平时打不着**
+⇒ ⇒ ⇒ ⇒ **真正会命中的路径**：① 绑定的矩阵**事后被改过目的**（`update_matrix` 允许改）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不能拿一张「目的不对」的矩阵去签** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **必须响亮失败**。
+⇒ ⇒ ⇒ ⇒ ⚠️ **这改变了本 Task 下文「四处已知必红」的预期**（见 Step 5 的落地实况）。
+
+- [x] **Step 4: 跑测试 ⇒ PASS**
 
 Run: `cd pcs-backend && uv run pytest tests/services/test_deliverable_matrix_purpose_guard.py -v`
 Expected: PASS（4 条）
 
-- [ ] **Step 5: 跑既有交付物用例 ⇒ 确认没踩坏旧流程**
+⇒ ⇒ ⇒ **✅ 已落**（2026-12-18）⇒ 后端相关整组 **120 passed**。
+
+- [x] **Step 5: 跑既有交付物用例 ⇒ 确认没踩坏旧流程**
 
 Run: `cd pcs-backend && uv run pytest tests/api/v1/test_deliverable_matrix_scope_gate.py tests/api/v1/test_deliverable_issue.py tests/services/test_deliverable_sign_status_lock.py tests/services/test_deliverable_reissue_state_gate.py tests/services/test_signature_matrix_service.py tests/e2e_flows/test_e2e_deliverable_rev.py -v`
 Expected: PASS
 
 ⚠️ **红 ⇒ 就是本 Task 的预期后果**（见「风险」）⇒ ⇒ ⇒ **按「口径变更」处理**（改用例口径 / 改绑定），**不许放宽比对**。
+
+⇒ ⇒ ⇒ **✅ 落地实况**（2026-12-18）⇒ ⚠️ **这四处**并**没有**红
+⇒ ⇒ ⇒ （因为人裁 §② 把「比对对象」换成了**解析出的矩阵** ⇒ ⇒ ⇒ 解析三级都落在
+⇒ ⇒ ⇒ **目的恰好相等**的矩阵上 ⇒ ⇒ ⇒ ⇒ **409 平时打不着** ⇒ ⇒ ⇒ ⇒ rev 递增行为保持原样）
+⇒ ⇒ ⇒ ⇒ 实测 `test_deliverable_issue.py` · `test_e2e_deliverable_rev.py` ·
+⇒ ⇒ ⇒ ⇒ `test_project_wizard_api.py` ⇒ ⇒ ⇒ **36 passed / 2 skipped**（**一字未改**）。
+⇒ ⇒ ⇒ ⇒ ⚠️ **真正需要改口径的只有 ①②**（它们断言「purpose 只描述不判定」⇒ **契约已改**）。
 
 ⚠️ **四处「已知必红」清单**（本 Task 的契约变更**直接命中** ⇒ ⇒ ⇒ **改用例，不改闸**）：
 
@@ -382,6 +499,12 @@ Expected: PASS
 | ④ | `tests/e2e_flows/test_e2e_deliverable_rev.py:104` | 同一交付物换 `CUSTOMER_REVIEW` ⇒ **期望 rev 递增** | **409** | 同 ③：另起交付物（E2E 种子矩阵 `E2E_FLOWS_RECORD_3_LEVEL` 的 purpose 归一后 = `ISSUED_FOR_DESIGN` ⇒ 首个签发**不受影响**）|
 
 ⚠️ ①②③④ 都要在 **Commit 信息或 Task 13 的台账**里记「**口径变更**」（不是回归）⇒ ⇒ ⇒ 供后续回溯。
+
+⇒ ⇒ ⇒ **✅ 落地实况**（2026-12-18）⇒ ①② **已改写**（用例名 + docstring 都记明「裁决已改口径」）
+⇒ ⇒ ⇒ ⇒ ③④ **不用改**（模型变了 ⇒ 本来就不红）⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⚠️ **口径变更记录**（供回溯 · 已进 commit 信息与台账）：
+⇒ ⇒ ⇒ 「签署矩阵的 `version_purpose` 从**只描述**变成**判定**（裁决 A2 + 人裁 ④）」
+⇒ ⇒ ⇒ ⇒ 「矩阵粒度从「项目 × 模块」变成「(交付物类型 × 目的)」· 批准链 / 签发链**分表**（人裁 ②）」。
 
 ⚠️⚠️ **这份清单**大概率**不全**（2026-12-18 Task 0 实测补正）—— **矩阵侧测试工厂共 10 处**带旧值，
 除上表 ①② 外还有 **8 处**（Task 0 · NOTE §5.2）：
