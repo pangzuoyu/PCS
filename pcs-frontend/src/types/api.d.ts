@@ -3342,7 +3342,7 @@ export interface paths {
         put?: never;
         /**
          * Publish Equipment List
-         * @description **发布设备一览表**（ADR-0025 的发布期条款）。
+         * @description **发布设备一览表**（ADR-0025 的发布期条款 · 裁决 2026-12-17 A1③）。
          *
          *     ADR-0025：「设备一览表（EQUIP_LIST）发布时**必须等待 CIA 扫描完成**
          *     或**显式声明接受窗口期**」⇒ ⇒ ⇒ 本端点就是那个闸：
@@ -3352,10 +3352,14 @@ export interface paths {
          *        - 待重算（`NEED_RECALC`）⇒ **409** 硬阻断（声明窗口也救不了）；
          *        - 「同步中」（来源已变、设备未跟上）⇒ **409**，除非显式声明接受窗口；
          *        - 声明的窗口 > 300 秒 ⇒ **422**（与 ADR 的「≤ 5 分钟」冲突）；
-         *     3. **生成发布件**（设备一览表 XLSX）+ 写审计 `EQUIP_LIST_PUBLISHED`。
+         *     3. **签发矩阵**（批 2 Task 6 · `TODO-308`）：项目没绑 ⇒ **409**；
+         *        绑了但维度不符 ⇒ **409**（**不静默放行**）；
+         *     4. **取 / 建交付物 + 签发版本** ⇒ 返回 `deliverable_id` + `sign_state`。
          *
-         *     ⚠️ **发布件 = 报表文件**（`report_service.generate`）：交付物签署发布需要
-         *     签署矩阵与审批角色（产品裁决 ⇒ 不得编造）⇒ ⇒ ⇒ 本端点先落地「发布 + 闸」。
+         *     ⚠️ **本端点不再产出发布件**（两段式）⇒ ⇒ ⇒ 发布件在**签署链最后一步**
+         *     产出（`app/services/deliverable/artifact_publishers.py`）⇒ ⇒ ⇒
+         *     理由见裁决 A1③：「设备一览表**走交付物签署矩阵发布**（不是『报表形态
+         *     直接发』）」⇒ ⇒ ⇒ 交付出去的是**签过字的对外文件**。
          */
         post: operations["publish_equipment_list_api_v1_equipment_list_publish_post"];
         delete?: never;
@@ -11833,26 +11837,43 @@ export interface components {
         };
         /**
          * EquipmentListPublishResponse
-         * @description 发布设备一览表的响应。
+         * @description 发布设备一览表的响应（**两段式** · 裁决 2026-12-17 A1③）。
+         *
+         *     ⚠️ **契约变更**（批 2 Task 6）：本端点**不再产出发布件**⇒ ⇒ ⇒
+         *     `report_file_id` / `status` / `published_at` **不再是必填**⇒ ⇒ ⇒
+         *     改成「交付物 + 签署状态」⇒ ⇒ ⇒ **发布件**在**签署链最后一步**产出
+         *     （`app/services/deliverable/artifact_publishers.py`）⇒ ⇒ ⇒
+         *     交付出去的是**签过字的对外文件**。
          */
         EquipmentListPublishResponse: {
             /**
-             * Report File Id
+             * Deliverable Id
              * Format: uuid
-             * @description 发布件（设备一览表 XLSX）
+             * @description 设备一览表交付物 id（走交付物签署矩阵发布）
              */
-            report_file_id: string;
+            deliverable_id: string;
             /**
-             * Status
-             * @description 发布件状态（SUCCEEDED）
+             * Deliverable Version Id
+             * Format: uuid
+             * @description 本次签发的交付物版本 id（签署链推进的载体）
              */
-            status: string;
+            deliverable_version_id: string;
             /**
-             * Published At
-             * @description **本次发布**的时刻（ISO 8601 · UTC）⇒ ⚠️ 不是文件创建时刻（同内容会去重复用同一个文件 ⇒ 那是首次生成时刻）
+             * Doc No
+             * @description 交付物编号（{项目号}-EQUIP_LIST-{序号}）
              */
-            published_at: string;
-            /** @description 发布时刻的窗口快照 */
+            doc_no: string;
+            /**
+             * Rev
+             * @description 交付物版本号（数字 rev）
+             */
+            rev: string;
+            /**
+             * Sign State
+             * @description 签署状态（PENDING = 签署中 ⇒ 发布件**还没产出**）⇒ ⚠️ 旧字段 `report_file_id` / `status` / `published_at` 已移除
+             */
+            sign_state: string;
+            /** @description 发布请求时刻的窗口快照 */
             window: components["schemas"]["PublishWindowSnapshot"];
             /** @description 本次发布是否显式声明了窗口期 */
             accepted_window?: components["schemas"]["PublishWindowAcceptanceRequest"] | null;
