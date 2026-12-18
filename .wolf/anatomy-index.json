@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-17T11:56:15.371Z",
-    "fileCount": 2133,
+    "lastScanned": "2026-12-18T00:45:01.232Z",
+    "fileCount": 2153,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "a0231b79d16aaa3e447f612520430764da9cbc7e9a703ed9b2baed5d1116298c",
-    "storeUpdatedAt": "2026-12-17T11:56:15.387Z",
-    "rootHash": "5b0ba7e39b23f286"
+    "renderedHash": "200919b423dc620c7b0905183224399eb8787e94004cc16afe28d614ce19a414",
+    "storeUpdatedAt": "2026-12-18T00:45:01.249Z",
+    "rootHash": "8bb9c4d51e9d742a"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -787,11 +787,11 @@
     },
     "docker-compose.yml": {
       "description": "Docker Compose services",
-      "tokens": 4527,
-      "hash": "6b88b26d518bc413",
-      "size": 22468,
-      "mtimeMs": 1797160400340.7192,
-      "updatedAt": "2026-12-13T11:13:20.391Z",
+      "tokens": 4865,
+      "hash": "c3e6f7596439d4ed",
+      "size": 24137,
+      "mtimeMs": 1797510241322.1973,
+      "updatedAt": "2026-12-17T12:24:01.388Z",
       "source": "hook"
     },
     "docs/adr/0001-two-layer-signing-model.md": {
@@ -12353,11 +12353,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 47304,
-      "hash": "39f6276fbba7e63a",
-      "size": 304239,
-      "mtimeMs": 1797476618338.559,
-      "updatedAt": "2026-12-17T03:03:38.397Z",
+      "tokens": 46780,
+      "hash": "2e0f06ec3122a44b",
+      "size": 300224,
+      "mtimeMs": 1797517189148.1697,
+      "updatedAt": "2026-12-17T14:19:49.211Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -12431,11 +12431,11 @@
     },
     ".github/workflows/check-api-drift.yml": {
       "description": "F-P3-002 集成: check-api-drift.sh + check_migration_idempotency.sh CI",
-      "tokens": 1560,
-      "hash": "793da7e28b6790e6",
-      "size": 6777,
-      "mtimeMs": 1796024738088.9102,
-      "updatedAt": "2026-11-30T07:45:38.140Z",
+      "tokens": 1832,
+      "hash": "2a4295b32e3d3775",
+      "size": 7919,
+      "mtimeMs": 1797510252897.0334,
+      "updatedAt": "2026-12-17T12:24:12.953Z",
       "source": "hook"
     },
     "docs/sprint3-plan-2026-10-02.md": {
@@ -20754,67 +20754,67 @@
     },
     "pcs-backend/app/models/system.py": {
       "description": "系统支撑 ORM 模型（审计/血缘/导入历史）。",
-      "tokens": 4165,
-      "hash": "05557a7673ec3881",
-      "size": 17963,
-      "mtimeMs": 1797427799289.927,
-      "updatedAt": "2026-12-16T13:29:59.347Z",
+      "tokens": 4251,
+      "hash": "f287e948544d4869",
+      "size": 18395,
+      "mtimeMs": 1797510121408.0298,
+      "updatedAt": "2026-12-17T12:22:01.464Z",
       "source": "hook",
       "symbols": [
         {
           "name": "DataLineage",
           "kind": "class",
-          "startLine": 32,
-          "endLine": 114,
+          "startLine": 33,
+          "endLine": 115,
           "tokens": 1109
         },
         {
           "name": "ProjectInputChecklist",
           "kind": "class",
-          "startLine": 115,
-          "endLine": 149,
+          "startLine": 116,
+          "endLine": 150,
           "tokens": 424
         },
         {
           "name": "AuditLog",
           "kind": "class",
-          "startLine": 150,
-          "endLine": 189,
+          "startLine": 151,
+          "endLine": 190,
           "tokens": 471
         },
         {
           "name": "SystemSetting",
           "kind": "class",
-          "startLine": 190,
-          "endLine": 209,
+          "startLine": 191,
+          "endLine": 210,
           "tokens": 217
         },
         {
           "name": "DocumentChunk",
           "kind": "class",
-          "startLine": 210,
-          "endLine": 231,
-          "tokens": 230
+          "startLine": 211,
+          "endLine": 238,
+          "tokens": 304
         },
         {
           "name": "AiAuditLog",
           "kind": "class",
-          "startLine": 232,
-          "endLine": 304,
+          "startLine": 239,
+          "endLine": 311,
           "tokens": 870
         },
         {
           "name": "LicenseConfig",
           "kind": "class",
-          "startLine": 305,
-          "endLine": 328,
+          "startLine": 312,
+          "endLine": 335,
           "tokens": 269
         },
         {
           "name": "EventIdempotency",
           "kind": "class",
-          "startLine": 329,
-          "endLine": 372,
+          "startLine": 336,
+          "endLine": 379,
           "tokens": 418
         }
       ]
@@ -32514,11 +32514,11 @@
     },
     "pcs-backend/app/workers/worker.py": {
       "description": "ARQ WorkerSettings（Sprint 1 + Sprint 3）。",
-      "tokens": 2918,
-      "hash": "376ff0d08d8c2bdd",
-      "size": 14356,
-      "mtimeMs": 1796008874071.4639,
-      "updatedAt": "2026-11-30T03:21:14.117Z",
+      "tokens": 3112,
+      "hash": "51bd86e1a6795b9c",
+      "size": 15463,
+      "mtimeMs": 1797509570778.5513,
+      "updatedAt": "2026-12-17T12:12:50.834Z",
       "source": "hook",
       "symbols": [
         {
@@ -32553,8 +32553,8 @@
           "name": "WorkerSettings",
           "kind": "class",
           "startLine": 113,
-          "endLine": 253,
-          "tokens": 1920
+          "endLine": 266,
+          "tokens": 2114
         }
       ]
     },
@@ -52664,11 +52664,11 @@
     },
     "pcs-frontend/tests/pages/bedd/BeddPage.test.tsx": {
       "description": "`BeddPage` 测试（P10-H · T2 · TODO-195 · SPEC §7.5）。",
-      "tokens": 998,
-      "hash": "940fd7868bc4a2f8",
-      "size": 3878,
-      "mtimeMs": 1795391715505.114,
-      "updatedAt": "2026-11-22T23:55:15.551Z",
+      "tokens": 1260,
+      "hash": "9fceb7f994b4b494",
+      "size": 5092,
+      "mtimeMs": 1797514720759.634,
+      "updatedAt": "2026-12-17T13:38:40.812Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-23-p10h.md": {
@@ -54188,11 +54188,11 @@
     },
     "pcs-backend/Dockerfile": {
       "description": "Docker container definition",
-      "tokens": 2892,
-      "hash": "6f391f70bd613fb7",
-      "size": 17407,
-      "mtimeMs": 1797077052686.992,
-      "updatedAt": "2026-12-12T12:04:12.739Z",
+      "tokens": 3042,
+      "hash": "6b988a3e8df0a373",
+      "size": 18335,
+      "mtimeMs": 1797512308046.56,
+      "updatedAt": "2026-12-17T12:58:28.101Z",
       "source": "hook"
     },
     "pcs-backend/scripts/compose_lane_lock.sh": {
@@ -54287,11 +54287,11 @@
     },
     "docs/deploy-prerequisites.md": {
       "description": "部署前置清单（每个环境各跑一次 · P10-C · T0-5）",
-      "tokens": 4337,
-      "hash": "2400f72438affde9",
-      "size": 29417,
-      "mtimeMs": 1797001274438.0728,
-      "updatedAt": "2026-12-11T15:01:14.491Z",
+      "tokens": 4755,
+      "hash": "b99913a843cdb651",
+      "size": 31810,
+      "mtimeMs": 1797511272411.3235,
+      "updatedAt": "2026-12-17T12:41:12.471Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-11-24-p10c-t0.md": {
@@ -56102,11 +56102,11 @@
     },
     "pcs-backend/.dockerignore": {
       "description": "⚠️ **这个文件是「镜像不装凭据」的闸**（P10-C · 评审 #3 · P0/P1）",
-      "tokens": 385,
-      "hash": "1de5a6f79c5dd399",
-      "size": 2073,
-      "mtimeMs": 1796008454203.087,
-      "updatedAt": "2026-11-30T03:14:14.256Z",
+      "tokens": 782,
+      "hash": "293bbad04e0a0ea1",
+      "size": 4559,
+      "mtimeMs": 1797512323628.643,
+      "updatedAt": "2026-12-17T12:58:43.677Z",
       "source": "hook"
     },
     "deploy/prometheus/entrypoint.sh": {
@@ -56518,11 +56518,11 @@
     },
     "docs/RUNBOOK.md": {
       "description": "PCS Runbook（运维手册）",
-      "tokens": 4260,
-      "hash": "df44ffc558bbfe2f",
-      "size": 26412,
-      "mtimeMs": 1796121283250.5625,
-      "updatedAt": "2026-12-01T10:34:43.303Z",
+      "tokens": 4363,
+      "hash": "61b68a77bda1dc69",
+      "size": 26982,
+      "mtimeMs": 1797511279390.55,
+      "updatedAt": "2026-12-17T12:41:19.446Z",
       "source": "hook"
     },
     "docs/manual/user-guide.md": {
@@ -72080,20 +72080,20 @@
     },
     "pcs-backend/scripts/docker_apt_security_upgrade.sh": {
       "description": "把 **Debian 的安全更新**吸收进镜像层（TODO-221）。",
-      "tokens": 412,
-      "hash": "99aa4f619e1dd6bd",
-      "size": 2157,
-      "mtimeMs": 1797076973346.6536,
-      "updatedAt": "2026-12-12T12:02:53.400Z",
+      "tokens": 572,
+      "hash": "4e40e89bf5343bd2",
+      "size": 3098,
+      "mtimeMs": 1797512857466.6372,
+      "updatedAt": "2026-12-17T13:07:37.526Z",
       "source": "hook"
     },
     "pcs-backend/Dockerfile.worker": {
       "description": "PCS **worker 镜像**（ARQ worker · 异步报表 + 3 个 cron）—— TODO-221",
-      "tokens": 492,
-      "hash": "d63fbdf065f90ab9",
-      "size": 2756,
-      "mtimeMs": 1797077082483.066,
-      "updatedAt": "2026-12-12T12:04:42.535Z",
+      "tokens": 593,
+      "hash": "d7b8fc4a841bce14",
+      "size": 3330,
+      "mtimeMs": 1797512311901.5808,
+      "updatedAt": "2026-12-17T12:58:31.955Z",
       "source": "hook"
     },
     "pcs-backend/tests/scripts/test_check_base_image_pin.py": {
@@ -76519,211 +76519,253 @@
     },
     "pcs-backend/tests/services/equip_list/test_publish_window.py": {
       "description": "发布期闸（ADR-0025 · 裁决实施批 D · `TODO-240` Task 1）。",
-      "tokens": 2989,
-      "hash": "4b18aacd72549236",
-      "size": 11876,
-      "mtimeMs": 1797330104823.7544,
-      "updatedAt": "2026-12-15T10:21:44.877Z",
+      "tokens": 3198,
+      "hash": "e813af667064ca70",
+      "size": 12895,
+      "mtimeMs": 1797508881197.952,
+      "updatedAt": "2026-12-17T12:01:21.252Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_make_pump",
           "kind": "fn",
           "startLine": 41,
-          "endLine": 59,
-          "tokens": 162
+          "endLine": 64,
+          "tokens": 176
         },
         {
           "name": "_make_equipment",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 82,
+          "startLine": 65,
+          "endLine": 87,
           "tokens": 184
         },
         {
           "name": "_add",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 97,
+          "startLine": 88,
+          "endLine": 102,
           "tokens": 117
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 98,
-          "endLine": 112,
+          "startLine": 103,
+          "endLine": 117,
           "tokens": 111
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 123,
+          "startLine": 118,
+          "endLine": 128,
           "tokens": 116
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 133,
+          "startLine": 129,
+          "endLine": 138,
           "tokens": 88
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 134,
-          "endLine": 143,
+          "startLine": 139,
+          "endLine": 148,
           "tokens": 107
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 144,
-          "endLine": 154,
+          "startLine": 149,
+          "endLine": 159,
           "tokens": 123
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 155,
-          "endLine": 169,
+          "startLine": 160,
+          "endLine": 174,
           "tokens": 130
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 170,
-          "endLine": 177,
+          "startLine": 175,
+          "endLine": 182,
           "tokens": 77
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 178,
-          "endLine": 188,
+          "startLine": 183,
+          "endLine": 193,
           "tokens": 111
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 189,
-          "endLine": 201,
+          "startLine": 194,
+          "endLine": 206,
           "tokens": 101
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 202,
-          "endLine": 216,
+          "startLine": 207,
+          "endLine": 221,
           "tokens": 134
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 217,
-          "endLine": 229,
+          "startLine": 222,
+          "endLine": 234,
           "tokens": 127
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 230,
-          "endLine": 253,
+          "startLine": 235,
+          "endLine": 258,
           "tokens": 221
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 254,
-          "endLine": 268,
+          "startLine": 259,
+          "endLine": 273,
           "tokens": 140
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 269,
-          "endLine": 284,
+          "startLine": 274,
+          "endLine": 289,
           "tokens": 176
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 285,
-          "endLine": 300,
-          "tokens": 157
+          "startLine": 290,
+          "endLine": 309,
+          "tokens": 200
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 301,
-          "endLine": 314,
+          "startLine": 310,
+          "endLine": 328,
+          "tokens": 151
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 329,
+          "endLine": 342,
           "tokens": 126
         },
         {
           "name": "test_",
           "kind": "fn",
-          "startLine": 315,
-          "endLine": 331,
+          "startLine": 343,
+          "endLine": 359,
           "tokens": 174
         }
       ]
     },
     "pcs-backend/app/services/equip_list/publish.py": {
       "description": "设备一览表的**发布期闸**（ADR-0025 · 裁决实施批 D · `TODO-240`）。",
-      "tokens": 2574,
-      "hash": "e4b67211ebdb53e7",
-      "size": 11739,
-      "mtimeMs": 1797330840630.9102,
-      "updatedAt": "2026-12-15T10:34:00.683Z",
+      "tokens": 3503,
+      "hash": "5db71eb17dc43dc6",
+      "size": 16511,
+      "mtimeMs": 1797508856715.5647,
+      "updatedAt": "2026-12-17T12:00:56.770Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PublishWindow",
           "kind": "class",
-          "startLine": 66,
-          "endLine": 89,
+          "startLine": 67,
+          "endLine": 90,
           "tokens": 229
         },
         {
           "name": "WindowAcceptance",
           "kind": "class",
-          "startLine": 90,
-          "endLine": 98,
+          "startLine": 91,
+          "endLine": 99,
           "tokens": 53
         },
         {
-          "name": "_locked_equipment_stmt",
+          "name": "_locked_equipment_rows_stmt",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 125,
-          "tokens": 236
+          "startLine": 100,
+          "endLine": 120,
+          "tokens": 190
+        },
+        {
+          "name": "_lock_project_equipment_stmt",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 139,
+          "tokens": 234
+        },
+        {
+          "name": "_need_recalc_stmt",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 160,
+          "tokens": 186
+        },
+        {
+          "name": "_syncing_source_exists",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 192,
+          "tokens": 305
+        },
+        {
+          "name": "_syncing_stmt",
+          "kind": "fn",
+          "startLine": 193,
+          "endLine": 216,
+          "tokens": 209
+        },
+        {
+          "name": "_count_and_sample",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 230,
+          "tokens": 117
         },
         {
           "name": "assess_publish_window",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 166,
-          "tokens": 404
+          "startLine": 231,
+          "endLine": 265,
+          "tokens": 311
         },
         {
           "name": "assert_publish_allowed",
           "kind": "fn",
-          "startLine": 167,
-          "endLine": 236,
+          "startLine": 266,
+          "endLine": 335,
           "tokens": 638
         },
         {
           "name": "build_publish_artifact",
           "kind": "fn",
-          "startLine": 237,
-          "endLine": 268,
+          "startLine": 336,
+          "endLine": 367,
           "tokens": 265
         },
         {
           "name": "to_window_snapshot",
           "kind": "fn",
-          "startLine": 269,
-          "endLine": 289,
+          "startLine": 368,
+          "endLine": 388,
           "tokens": 182
         }
       ]
@@ -78892,11 +78934,11 @@
     },
     "pcs-backend/scripts/default_lane_skip_baseline.txt": {
       "description": "",
-      "tokens": 174,
-      "hash": "e80ef27afb4c3981",
-      "size": 1219,
-      "mtimeMs": 1797431927302.3857,
-      "updatedAt": "2026-12-16T14:38:47.357Z",
+      "tokens": 280,
+      "hash": "676447438bb6dcb9",
+      "size": 1924,
+      "mtimeMs": 1797512759207.362,
+      "updatedAt": "2026-12-17T13:05:59.263Z",
       "source": "hook"
     },
     "pcs-backend/tests/scripts/test_pytest_default_gate.py": {
@@ -81039,20 +81081,20 @@
     },
     "docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md": {
       "description": "「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17）",
-      "tokens": 6874,
-      "hash": "91e0260364000897",
-      "size": 36856,
-      "mtimeMs": 1797508575314.9949,
-      "updatedAt": "2026-12-17T11:56:15.371Z",
+      "tokens": 9552,
+      "hash": "38486505027e108d",
+      "size": 53881,
+      "mtimeMs": 1797554701175.3586,
+      "updatedAt": "2026-12-18T00:45:01.232Z",
       "source": "hook"
     },
     "docs/adr/signatures/dba-pgvector-install-request.md": {
       "description": "DBA 执行请求：安装 pgvector 扩展（宿主机 apt 集群 18-main · 两库）",
-      "tokens": 1202,
-      "hash": "046b1e95805cf89d",
-      "size": 6474,
-      "mtimeMs": 1797495519942.3342,
-      "updatedAt": "2026-12-17T08:18:39.997Z",
+      "tokens": 1282,
+      "hash": "7bb152aaf831d79b",
+      "size": 7117,
+      "mtimeMs": 1797511286688.7837,
+      "updatedAt": "2026-12-17T12:41:26.742Z",
       "source": "hook"
     },
     "pcs-backend/tests/services/test_actors.py": {
@@ -81129,6 +81171,352 @@
       "size": 1603,
       "mtimeMs": 1797507721740.9353,
       "updatedAt": "2026-12-17T11:42:01.792Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/services/equip_list/test_publish_window_aggregate_pg.py": {
+      "description": "**真库专属**：发布期闸的**行锁**在**真 PG** 上还生效（`TODO-313`）。",
+      "tokens": 2035,
+      "hash": "8e26d5ea6552013b",
+      "size": 8582,
+      "mtimeMs": 1797509225937.4685,
+      "updatedAt": "2026-12-17T12:07:05.991Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_reset_async_engine",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 60,
+          "tokens": 62
+        },
+        {
+          "name": "pg_publish_setup",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 179,
+          "tokens": 1088
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 180,
+          "endLine": 224,
+          "tokens": 454
+        }
+      ]
+    },
+    "pcs-backend/.tmp/pg_one.sh": {
+      "description": "临时：只跑一个真库用例（口令只在本文件里 ⇒ 不进命令行）",
+      "tokens": 122,
+      "hash": "d34d8c26a03729d6",
+      "size": 509,
+      "mtimeMs": 1797509094849.0884,
+      "updatedAt": "2026-12-17T12:04:54.902Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/workers/test_cron_unique.py": {
+      "description": "cron 的 `unique=True` 守卫（`TODO-307` I6）。",
+      "tokens": 534,
+      "hash": "3aa1efdb5244da51",
+      "size": 2871,
+      "mtimeMs": 1797509559833.951,
+      "updatedAt": "2026-12-17T12:12:39.887Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_every_cron_is_unique",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 53,
+          "tokens": 109
+        },
+        {
+          "name": "test_cron_count_is_known",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 62,
+          "tokens": 88
+        }
+      ]
+    },
+    "docs/PCS-NOTE-SPEC-source-type-vocab-2026-12-17.md": {
+      "description": "PCS-NOTE — `streams.source_type` 的**值域**以代码为准（13 值）（2026-12-17 · 裁决 A4）",
+      "tokens": 1011,
+      "hash": "593cc6ee2b1ddfa8",
+      "size": 6372,
+      "mtimeMs": 1797509716018.8574,
+      "updatedAt": "2026-12-17T12:15:16.073Z",
+      "source": "hook"
+    },
+    "docs/PCS-NOTE-SPEC-vessel-typecode-2026-12-17.md": {
+      "description": "PCS-NOTE — VESSEL 的 `type_code` **固定为 `V`**（2026-12-17 · 裁决 A3-②）",
+      "tokens": 680,
+      "hash": "6a5e0dc6e234ee0b",
+      "size": 4388,
+      "mtimeMs": 1797509723565.6416,
+      "updatedAt": "2026-12-17T12:15:23.617Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/probe_pgvector.py": {
+      "description": "",
+      "tokens": 275,
+      "hash": "84aefa893c100a0a",
+      "size": 962,
+      "mtimeMs": 1797509815530.1995,
+      "updatedAt": "2026-12-17T12:16:55.582Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/models/vector_type.py": {
+      "description": "pgvector 的 `vector` 列类型（**自实现** · `TODO-147`）。",
+      "tokens": 965,
+      "hash": "d7f92e2973e8ee9f",
+      "size": 4737,
+      "mtimeMs": 1797510116500.1106,
+      "updatedAt": "2026-12-17T12:21:56.557Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Vector",
+          "kind": "class",
+          "startLine": 53,
+          "endLine": 101,
+          "tokens": 465
+        }
+      ]
+    },
+    "pcs-backend/.tmp/probe_vec_bind.py": {
+      "description": "Declares or",
+      "tokens": 283,
+      "hash": "87335f9419950319",
+      "size": 988,
+      "mtimeMs": 1797510099589.3923,
+      "updatedAt": "2026-12-17T12:21:39.645Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/probe_vec_casts.py": {
+      "description": "",
+      "tokens": 334,
+      "hash": "c1b75b9d739b5faf",
+      "size": 1166,
+      "mtimeMs": 1797510163905.3508,
+      "updatedAt": "2026-12-17T12:22:43.956Z",
+      "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_028_document_chunks_embedding_vector.py": {
+      "description": "p10_028：`document_chunks.embedding_vector` 由 **JSONB ⇒ `vector`**（TODO-147）。",
+      "tokens": 1818,
+      "hash": "c649078987101778",
+      "size": 8391,
+      "mtimeMs": 1797510964858.6875,
+      "updatedAt": "2026-12-17T12:36:04.928Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_column_udt",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 107,
+          "tokens": 177
+        },
+        {
+          "name": "_vector_schema",
+          "kind": "fn",
+          "startLine": 108,
+          "endLine": 122,
+          "tokens": 130
+        },
+        {
+          "name": "_ensure_vector_extension",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 145,
+          "tokens": 222
+        },
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 183,
+          "tokens": 329
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 184,
+          "endLine": 197,
+          "tokens": 127
+        }
+      ]
+    },
+    "docker/pgvector-init.sql": {
+      "description": "pgvector 扩展初始化（TODO-147）",
+      "tokens": 221,
+      "hash": "154b6e9244c81f18",
+      "size": 1182,
+      "mtimeMs": 1797510232040.3303,
+      "updatedAt": "2026-12-17T12:23:52.093Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/probe_pgtest.py": {
+      "description": "",
+      "tokens": 296,
+      "hash": "f36971a030fb7060",
+      "size": 1036,
+      "mtimeMs": 1797510257492.969,
+      "updatedAt": "2026-12-17T12:24:17.542Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/verify_vec.py": {
+      "description": "直查库：alembic_version + 列类型 + 列注释 + 行数（**一库一进程** ⇒ 传库名参数）。",
+      "tokens": 404,
+      "hash": "4a8785fd9cb8b767",
+      "size": 1463,
+      "mtimeMs": 1797510275501.7192,
+      "updatedAt": "2026-12-17T12:24:35.551Z",
+      "source": "hook"
+    },
+    "pcs-backend/.tmp/alembic_pcs_test.py": {
+      "description": "对 **pcs_test**（宿主机集群 5432）跑 alembic upgrade + check（**独立进程** ⇒ 不复用 pcs 的进程）。",
+      "tokens": 218,
+      "hash": "89114e00fc964103",
+      "size": 892,
+      "mtimeMs": 1797510285563.5818,
+      "updatedAt": "2026-12-17T12:24:45.612Z",
+      "source": "hook"
+    },
+    "docs/adr/signatures/dba-pgvector-install-confirmation.md": {
+      "description": "DBA 执行确认：pgvector 扩展已装（宿主机 apt 集群 18-main · 两库 + 车道实例）",
+      "tokens": 658,
+      "hash": "898f0601101bb38e",
+      "size": 3804,
+      "mtimeMs": 1797511294810.04,
+      "updatedAt": "2026-12-17T12:41:34.869Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/scripts/test_base_image_trixie.py": {
+      "description": "基础镜像必须钉在 **trixie** 发行版（TODO-287 / TODO-293）。",
+      "tokens": 917,
+      "hash": "84c061db92a4701d",
+      "size": 4062,
+      "mtimeMs": 1797512212961.0088,
+      "updatedAt": "2026-12-17T12:56:53.014Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_dockerfiles",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 50,
+          "tokens": 56
+        },
+        {
+          "name": "_from_refs",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 55,
+          "tokens": 42
+        },
+        {
+          "name": "_split",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 69,
+          "tokens": 130
+        },
+        {
+          "name": "test_every_dockerfile_is_found",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 75,
+          "tokens": 63
+        },
+        {
+          "name": "test_from_tags_contain_trixie",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 86,
+          "tokens": 117
+        },
+        {
+          "name": "test_all_dockerfiles_pin_identical_digest",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 100,
+          "tokens": 173
+        }
+      ]
+    },
+    "pcs-backend/tests/scripts/test_docker_apt_security_upgrade.py": {
+      "description": "`scripts/docker_apt_security_upgrade.sh` 的守卫（TODO-287 · 换 trixie 后不许写死代号）。",
+      "tokens": 585,
+      "hash": "2e13720de19ca53e",
+      "size": 2848,
+      "mtimeMs": 1797512864358.6555,
+      "updatedAt": "2026-12-17T13:07:44.410Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_text",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 36,
+          "tokens": 20
+        },
+        {
+          "name": "test_script_exists",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 40,
+          "tokens": 24
+        },
+        {
+          "name": "test_codename_is_not_hardcoded",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 51,
+          "tokens": 99
+        },
+        {
+          "name": "test_codename_comes_from_os_release",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 58,
+          "tokens": 80
+        },
+        {
+          "name": "test_missing_codename_fails_closed",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 65,
+          "tokens": 78
+        }
+      ]
+    },
+    "pcs-backend/.tmp/alembic_batch1.py": {
+      "description": "批 1 收口用：**一库一进程**跑 alembic upgrade + check + 直查库取证。",
+      "tokens": 677,
+      "hash": "2769e366b8b76c10",
+      "size": 2461,
+      "mtimeMs": 1797514526687.6174,
+      "updatedAt": "2026-12-17T13:35:26.743Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch1.md": {
+      "description": "QA 报告 · PCS 后端「完全清理」批 1（2026-12-17）",
+      "tokens": 1976,
+      "hash": "b4d3d5f4175c307e",
+      "size": 11583,
+      "mtimeMs": 1797554684035.8977,
+      "updatedAt": "2026-12-18T00:44:44.107Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md": {
+      "description": "「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17）",
+      "tokens": 12641,
+      "hash": "af32d96aec756e4c",
+      "size": 70635,
+      "mtimeMs": 1797516893947.9841,
+      "updatedAt": "2026-12-17T14:14:54.003Z",
       "source": "hook"
     }
   }

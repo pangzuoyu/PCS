@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T11:56:15.371Z
-> Files: 2133 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T00:45:01.232Z
+> Files: 2153 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -11,10 +11,10 @@
 - `CLAUDE.md` — OpenWolf (~3095 tok)
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
-- `docker-compose.yml` — Docker Compose services (~4527 tok)
+- `docker-compose.yml` — Docker Compose services (~4865 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~47304 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~46780 tok)
 
 ## .claude/rules/
 
@@ -156,7 +156,7 @@
 
 ## .github/workflows/
 
-- `check-api-drift.yml` — F-P3-002 集成: check-api-drift.sh + check_migration_idempotency.sh CI (~1560 tok)
+- `check-api-drift.yml` — F-P3-002 集成: check-api-drift.sh + check_migration_idempotency.sh CI (~1832 tok)
 
 ## .gstack/
 
@@ -246,6 +246,7 @@
 - `qa-report-pcs-backend-2026-12-16-ruling-batch7.md` — QA 报告 —— 裁决实施批 G（未解决问题 1~5 收口批）· 2026-12-16 (~2163 tok)
 - `qa-report-pcs-backend-2026-12-16-ruling-batch8.md` — QA 报告 —— 裁决实施批 H（ADR 措辞 + 列注释迁移 + 脚本 + mock 角色）· 2026-12-16 (~382 tok)
 - `qa-report-pcs-backend-2026-12-16-ruling-batch9.md` — QA 报告 · 裁决实施批 I（2026-12-16） (~2249 tok)
+- `qa-report-pcs-backend-2026-12-17-cleanup-batch1.md` — QA 报告 · PCS 后端「完全清理」批 1（2026-12-17） (~1976 tok)
 - `qa-report-pcs-backend-2026-12-17-ruling-batch10.md` — QA 报告 · PCS 后端 · 裁决实施批 J（2026-12-17） (~1633 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
@@ -486,11 +487,15 @@
 - `rules.test.yml` — 告警规则的**可执行断言**（P10-F · F5-T1 · 2026-12-01） (~1613 tok)
 - `rules.yml` — 告警规则（P10-C · T1d（监控栈）· 计划 `docs/superpowers/plans/2026-11-23-p10-c-deploy-observability.md`）。 (~933 tok)
 
+## docker/
+
+- `pgvector-init.sql` — pgvector 扩展初始化（TODO-147） (~221 tok)
+
 ## docs/
 
 - `ARCHITECTURE.md` — PCS 架构文档 (~2644 tok)
 - `ce-code-review-p5-p6-summary.md` — ce-code-review P5+P6 全范围 Summary (~1831 tok)
-- `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~4337 tok)
+- `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~4755 tok)
 - `go-no-go-template.md` — Go/No-Go 会议纪要模板（P10-F · F5-T5） (~798 tok)
 - `P45-BATCH3-TYPE-MIGRATION.md` — P45 BATCH3 前端类型手动迁移登记 (~248 tok)
 - `P6-9-PICKUP-4.md` — P6-9-PICKUP-4 — ce-code-review P5+P6 残留 debt 闭环 (~2054 tok)
@@ -518,9 +523,11 @@
 - `PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md` — PCS-NOTE — 设备一览表**发布期闸**（ADR-0025）的 SPEC 修订登记（2026-12-15 · 裁决实施批 D） (~1399 tok)
 - `PCS-NOTE-SPEC-record-approval-rename-2026-12-16.md` — SPEC 修订：项目模板配置键改名（`record_approval_config` → `record_approval`） (~854 tok)
 - `PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md` — PCS-NOTE — `record_type` 词表「键 == 类名」归一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.3） (~1029 tok)
+- `PCS-NOTE-SPEC-source-type-vocab-2026-12-17.md` — PCS-NOTE — `streams.source_type` 的**值域**以代码为准（13 值）（2026-12-17 · 裁决 A4） (~1011 tok)
 - `PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md` — PCS-NOTE — `streams.source_type` 词表拼写统一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.1） (~758 tok)
 - `PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` — PCS-NOTE — SUP-004 §3.1/§3.2/§3.5 版本序列的 **PCS 口径**（批 I · 2026-12-07 · **批 J 修订 2026-12-08**） (~3025 tok)
 - `PCS-NOTE-SPEC-template-governance-proxy-gate-2026-12-15.md` — PCS-NOTE — 模板治理面（运营角色 / 状态词表）与**客户批准代录闸**的 SPEC 修订登记（2026-12-15 · 裁决实施批 E） (~1902 tok)
+- `PCS-NOTE-SPEC-vessel-typecode-2026-12-17.md` — PCS-NOTE — VESSEL 的 `type_code` **固定为 `V`**（2026-12-17 · 裁决 A3-②） (~680 tok)
 - `PCS-NOTE-T5-MJ-基准口径裁决-2026-10-05.md` — T5 综合能耗验收 — 电折标口径按 GB 30251-2024 修正，基准重建 (2026-10-05) (~3938 tok)
 - `PCS-NOTE-TODO-069-变更单唯一性与重发-2026-12-08.md` — NOTE —— TODO-069「一条记录同时只有一张变更单」与「交付物**重发一版**」的冲突 (~584 tok)
 - `PCS-NOTE-UI-SPEC-7.16-设备库检索延后-2026-10-07.md` — UI-SPEC §7.16 设备库检索 —— 本版本不实现，推迟到下一版本（2026-10-07） (~591 tok)
@@ -557,7 +564,7 @@
 - `production-readiness-F6-closeout.md` — P10-F · F6 收口（生产就绪 · **收口批**）· 2026-12-01 (~1150 tok)
 - `release-checklist.md` — 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4） (~2061 tok)
 - `revision-sequence-gap-analysis.md` — 版本序列三方对照 —— REF-STD-0038 ↔ SUP-004 ↔ PCS 实现 (~2794 tok)
-- `RUNBOOK.md` — PCS Runbook（运维手册） (~4260 tok)
+- `RUNBOOK.md` — PCS Runbook（运维手册） (~4363 tok)
 - `sprint3-plan-2026-10-02.md` — Sprint 3 计划: Production 前置 + Audit 可观测性 (~5668 tok)
 - `sprint4-plan-2026-10-05.md` — Sprint 4 计划：供应商数据闭环 + 事件骨架 + 真实算例验收 (2026-10-05) (~2408 tok)
 - `tasks.md` — tasks.md — PCS 工艺计算 + 代码债务分类跟踪 (~4357 tok)
@@ -614,7 +621,8 @@
 - `0030-v1.2-coolprop-extension.md` — ADR-0030 V1.2 修订说明：CoolProp 纳入锁定（D3 反向决议） (~1346 tok)
 - `dba-btree-gist-install-confirmation.md` — DBA 执行确认：btree_gist 扩展预装（两库） (~563 tok)
 - `dba-btree-gist-install-request.md` — DBA 执行请求：预装 btree_gist 扩展（两库） (~794 tok)
-- `dba-pgvector-install-request.md` — DBA 执行请求：安装 pgvector 扩展（宿主机 apt 集群 18-main · 两库） (~1202 tok)
+- `dba-pgvector-install-confirmation.md` — DBA 执行确认：pgvector 扩展已装（宿主机 apt 集群 18-main · 两库 + 车道实例） (~658 tok)
+- `dba-pgvector-install-request.md` — DBA 执行请求：安装 pgvector 扩展（宿主机 apt 集群 18-main · 两库） (~1282 tok)
 - `dmc-component-cas-signoff.md` — DMC 装置 10 条组分 CAS 号 —— 工艺签字确认表 (~869 tok)
 - `psv-gas-area-independent-verification.md` — PSV 气体泄放面积独立工程复算（C6 关闭报告） (~2360 tok)
 
@@ -922,7 +930,8 @@
 - `2026-12-16-ruling-implementation-batch7.md` — 裁决实施批 G —— 未解决问题 1~5 收口（2026-12-16） (~2334 tok)
 - `2026-12-16-ruling-implementation-batch8.md` — 裁决实施批 H —— ADR 措辞 + 列注释迁移 + 脚本 + mock 角色（2026-12-16） (~1994 tok)
 - `2026-12-16-ruling-implementation-batch9.md` — 裁决实施批 I · 计划（2026-12-16） (~3894 tok)
-- `2026-12-17-cleanup-batch1-implementation.md` — 「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17） (~6874 tok)
+- `2026-12-17-cleanup-batch1-implementation.md` — 「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17） (~9552 tok)
+- `2026-12-17-cleanup-batch2-implementation.md` — 「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17） (~12641 tok)
 - `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3884 tok)
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
 
@@ -1582,10 +1591,10 @@
 
 ## pcs-backend/
 
-- `.dockerignore` — ⚠️ **这个文件是「镜像不装凭据」的闸**（P10-C · 评审 #3 · P0/P1） (~385 tok)
+- `.dockerignore` — ⚠️ **这个文件是「镜像不装凭据」的闸**（P10-C · 评审 #3 · P0/P1） (~782 tok)
 - `.tmp_probe_write.txt` (~2 tok)
-- `Dockerfile` — Docker container definition (~2892 tok)
-- `Dockerfile.worker` — PCS **worker 镜像**（ARQ worker · 异步报表 + 3 个 cron）—— TODO-221 (~492 tok)
+- `Dockerfile` — Docker container definition (~3042 tok)
+- `Dockerfile.worker` — PCS **worker 镜像**（ARQ worker · 异步报表 + 3 个 cron）—— TODO-221 (~593 tok)
 - `pyproject.toml` — ", "**/migrations/**"] (~1519 tok)
 
 ## pcs-backend/.tmp/
@@ -1595,11 +1604,14 @@
 - `add_bugs_batch_e.py` — 把批 E（TODO-248 + TODO-249）的 2 条 bug 追加进 .wolf/buglog.json。 (~1187 tok)
 - `add_bugs_batch_f.py` — 把批 F（TODO-250）的 1 条 bug 追加进 .wolf/buglog.json。 (~742 tok)
 - `add_bugs_batch_g.py` — 把批 G（TODO-254）的 bug 追加进 .wolf/buglog.json。 (~1220 tok)
+- `alembic_batch1.py` — 批 1 收口用：**一库一进程**跑 alembic upgrade + check + 直查库取证。 (~677 tok)
 - `alembic_one_db.py` — 在**一个进程**里把 alembic 跑到**一个库**上，并直查库取证。 (~551 tok)
+- `alembic_pcs_test.py` — 对 **pcs_test**（宿主机集群 5432）跑 alembic upgrade + check（**独立进程** ⇒ 不复用 pcs 的进程）。 (~218 tok)
 - `check_lane_migration.py` — 一库一进程 · 迁移核对（临时工具，不入 git）。 (~680 tok)
 - `guard_unguarded.py` — **一次性机械改写**：给 5 个文件里**裸调真 factory** 的用例加 (~1074 tok)
 - `ledger_batch_g.py` — 批 G（TODO-254）的台账改写：闭 254 · 登记 255/256/257。 (~2761 tok)
 - `pcs_test_probe.py` — 只读探针：`pcs_test` 库的 alembic revision（口令不落命令行、不落盘）。 (~114 tok)
+- `pg_one.sh` — 临时：只跑一个真库用例（口令只在本文件里 ⇒ 不进命令行） (~122 tok)
 - `probe_default_lane_db.py` — **只读探针**：默认车道里，`get_async_session_factory()` 到底连哪个库？ (~199 tok)
 - `probe_default_lane_leak.py` — **只读探针**：默认车道里，哪些测试文件**真的**连了开发库 `pcs`？ (~399 tok)
 - `probe_dev_db_residue.py` — **只读探针**：默认车道跑完之后，开发库 `pcs` 里留下了什么？ (~363 tok)
@@ -1609,11 +1621,16 @@
 - `probe_locks.py` — 探针：waiter 被 D 行锁挡住时，它的 pg_locks 长什么样（固定版 vs 变异版）。 (~1328 tok)
 - `probe_pcs_test_guards.py` — **只读探针**：把「永远不跑的守卫」在 `pcs_test` 上真跑一次。 (~220 tok)
 - `probe_per_test_factory.py` — **只读探针**：**逐个测试函数**判定它是否会裸调真 factory（= 默认车道连开发库）。 (~514 tok)
+- `probe_pgtest.py` (~296 tok)
+- `probe_pgvector.py` (~275 tok)
 - `probe_realtest_failures.py` — **只读**：把 8 个失败的 `_ONLY_PCS_TEST` 用例的失败原因打出来。 (~374 tok)
 - `probe_realtest_lane.py` — **只读为主**的探针：把 `_ONLY_PCS_TEST` 的 22 个文件**指向 `pcs_test`** 跑一遍。 (~524 tok)
 - `probe_roundtrip_scratch.py` — **只读性探针**：在**一次性 scratch 库**上验「roundtrip 的 CS-STD FK 违规」是不是**数据依赖**的。 (~619 tok)
 - `probe_test_gating.py` — **只读探针**：逐个测试文件数「装饰的 vs 没装饰的」+ 「有没有裸用真 factory」。 (~528 tok)
+- `probe_vec_bind.py` — Declares or (~283 tok)
+- `probe_vec_casts.py` (~334 tok)
 - `rewrite_guards.py` — **一次性机械改写**：把 22 个文件里各抄一份的 `_ONLY_PCS_TEST` 收敛到 (~816 tok)
+- `verify_vec.py` — 直查库：alembic_version + 列类型 + 列注释 + 行数（**一库一进程** ⇒ 传库名参数）。 (~404 tok)
 
 ## pcs-backend/alembic/
 
@@ -1648,6 +1665,7 @@
 - `p10_025_column_comments.py` — p10_025：两处**列注释**对齐真实词表（`TODO-283` ② + `TODO-284` ①）。 (~983 tok)
 - `p10_026_data_lineage_source_check.py` — p10_026：`data_lineage.source` 加 **CHECK 约束**（TODO-284 ② · 裁决 R1）。 (~932 tok)
 - `p10_027_audit_logs_resource_index.py` — p10_027：`audit_logs` 加 **(resource_type, resource_id) 复合索引**（TODO-291 #11a）。 (~454 tok)
+- `p10_028_document_chunks_embedding_vector.py` — p10_028：`document_chunks.embedding_vector` 由 **JSONB ⇒ `vector`**（TODO-147）。 (~1818 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1802,8 +1820,9 @@
 - `report.py` — P8 报表与输出 ORM（ADR-P8-001 全直接生成路线）。 (~3942 tok)
 - `sim_import.py` — P3.x SIM-14: sim_imports + sim_import_warnings 表（stateful preview，D-4 等价闭环）。 (~1398 tok)
 - `sim_unit_op.py` — P3.x SIM-15: sim_unit_op_results + 6 专用结果表（单元 SUMMARY 存档）。 (~2006 tok)
-- `system.py` — 系统支撑 ORM 模型（审计/血缘/导入历史）。 (~4165 tok)
+- `system.py` — 系统支撑 ORM 模型（审计/血缘/导入历史）。 (~4251 tok)
 - `util.py` — S1-5 R1: UtilResults ORM (util_results 单表) + jsonb_deprecated marker。 (~8361 tok)
+- `vector_type.py` — pgvector 的 `vector` 列类型（**自实现** · `TODO-147`）。 (~965 tok)
 - `workflow_progress.py` — workflow_progress ORM（ADR-0047 观测层 / SPEC P9A-OBS-001）。 (~1042 tok)
 
 ## pcs-backend/app/schemas/
@@ -1931,7 +1950,7 @@
 
 - `linkage.py` — 设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。 (~3105 tok)
 - `persist_service.py` — S1-4b EQUIP_LIST persist service（bulk_sync + update + list helper）。 (~1900 tok)
-- `publish.py` — 设备一览表的**发布期闸**（ADR-0025 · 裁决实施批 D · `TODO-240`）。 (~2574 tok)
+- `publish.py` — 设备一览表的**发布期闸**（ADR-0025 · 裁决实施批 D · `TODO-240`）。 (~3503 tok)
 - `source_modules.py` — **来源模块共享真相源**（2026-12-15 · 裁决实施批 C · `TODO-238`）。 (~1250 tok)
 - `source_resolver.py` — S1-4 R3: SourceModule → ORM class dispatcher。 (~1102 tok)
 - `sync_service.py` — S1-4 EQUIP_LIST 同步服务（sync_from_source）。 (~1903 tok)
@@ -2013,7 +2032,7 @@
 - `notification_tasks.py` — 通知保留期清理（ADR-0049 §④ / SPEC P9A-NOT-004，ARQ cron）。 (~332 tok)
 - `report_builder_tasks.py` — ARQ：自定义报表定义执行任务（b7）。 (~2890 tok)
 - `report_tasks.py` — ARQ 报表异步生成任务。 (~4240 tok)
-- `worker.py` — ARQ WorkerSettings（Sprint 1 + Sprint 3）。 (~2918 tok)
+- `worker.py` — ARQ WorkerSettings（Sprint 1 + Sprint 3）。 (~3112 tok)
 
 ## pcs-backend/scripts/
 
@@ -2043,8 +2062,8 @@
 - `clean_e2e_residue.py` — 清理 **E2E 流程级测试残留**（`pcs_pgtest` 的 public schema）—— TODO-154 剩的那一半。 (~2417 tok)
 - `compose_lane_lock.sh` — 一次性写者（compose 的 `migrate` / `seed`）的**容器侧**车道锁。 (~692 tok)
 - `compose_test_stack.sh` — **真跑一遍**测试栈（migrate + seed）并**直查库**验证结果。 (~1298 tok)
-- `default_lane_skip_baseline.txt` (~174 tok)
-- `docker_apt_security_upgrade.sh` — 把 **Debian 的安全更新**吸收进镜像层（TODO-221）。 (~412 tok)
+- `default_lane_skip_baseline.txt` (~280 tok)
+- `docker_apt_security_upgrade.sh` — 把 **Debian 的安全更新**吸收进镜像层（TODO-221）。 (~572 tok)
 - `ensure_lane_db.py` — 真库车道的**库自检**（幂等）—— 建库 + 对齐到 head。 (~478 tok)
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)
 - `gen_compact_orm.py` — 从 ORM metadata 生成 `docs/schema_compact_orm.md`（TODO-103 · P9B-3 · T1）。 (~1644 tok)
@@ -2389,6 +2408,7 @@
 - `test_audit_list_endpoints.py` — 守卫覆盖审计的端点枚举脚本（P10-F · F3）的守卫。 (~9797 tok)
 - `test_backfill_report_file_sha256.py` — `scripts/backfill_report_file_sha256.py` 的单测（`TODO-297` · 裁决实施批 I · T8）。 (~1285 tok)
 - `test_backup_restore_drill.py` — 备份演练脚本的守卫（P10-C · T1 · 评审 #18 / #21 / #27）。 (~2297 tok)
+- `test_base_image_trixie.py` — 基础镜像必须钉在 **trixie** 发行版（TODO-287 / TODO-293）。 (~917 tok)
 - `test_check_alert_rules.py` — 告警规则断言的守卫（P10-F · F5-T1）。 (~693 tok)
 - `test_check_base_image_pin.py` — `scripts/check_base_image_pin.py` 的守卫（TODO-221）。 (~2686 tok)
 - `test_check_claude_md_gate_paths.py` — `scripts/check_claude_md_gate_paths.py` 的守卫（TODO-285）。 (~1499 tok)
@@ -2407,6 +2427,7 @@
 - `test_compose_lane_lock.py` — compose **容器侧**车道锁的守卫（P10-C · T0-3 · TODO-163）。 (~1968 tok)
 - `test_compose_test_profile.py` — `docker-compose.yml` 的 **test profile** 守卫（P10-A · Task T1）。 (~2723 tok)
 - `test_compose_test_stack_pg.py` — **执行级**的测试栈守卫（评审 #22 · 2026-11-12）。 (~1330 tok)
+- `test_docker_apt_security_upgrade.py` — `scripts/docker_apt_security_upgrade.sh` 的守卫（TODO-287 · 换 trixie 后不许写死代号）。 (~585 tok)
 - `test_gate_08_openapi_contract.py` — `gate_08_openapi_contract.sh` 的**接线**守卫（TODO-209）。 (~577 tok)
 - `test_gate_alembic_check.py` — `scripts/gate_alembic_check.py` 的测试 —— 它唯一的产出是「一个退出码」。 (~469 tok)
 - `test_gen_compact_orm.py` — `scripts/gen_compact_orm.py` 的行为（TODO-103 · P9B-3 · T1）。 (~901 tok)
@@ -2537,7 +2558,8 @@
 
 - `test_auto_sync.py` — 自动同步接线（SPEC P9 §3.2.5「CHECKED 触发同步的总开关」· `TODO-238` Task 4）。 (~1978 tok)
 - `test_linkage.py` — 设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。 (~1442 tok)
-- `test_publish_window.py` — 发布期闸（ADR-0025 · 裁决实施批 D · `TODO-240` Task 1）。 (~2989 tok)
+- `test_publish_window_aggregate_pg.py` — **真库专属**：发布期闸的**行锁**在**真 PG** 上还生效（`TODO-313`）。 (~2035 tok)
+- `test_publish_window.py` — 发布期闸（ADR-0025 · 裁决实施批 D · `TODO-240` Task 1）。 (~3198 tok)
 - `test_source_modules.py` — 共享真相源 `source_modules` 的守卫（2026-12-15 · 裁决实施批 C · `TODO-238`）。 (~1312 tok)
 - `test_source_sign_statuses_pg.py` — **真库专属**：`get_source_sign_statuses` 在**真 PG** 上的枚举语义。 (~1623 tok)
 - `test_sync_service_concurrent_pg.py` — **真 PG 车道专属**：并发 `sync_from_source` 同 tag ⇒ advisory lock 串行化。 (~2739 tok)
@@ -2597,6 +2619,7 @@
 
 ## pcs-backend/tests/workers/
 
+- `test_cron_unique.py` — cron 的 `unique=True` 守卫（`TODO-307` I6）。 (~534 tok)
 - `test_notification_cleanup.py` — P9A C3：通知 30 天保留清理（ADR-0049 §④ / SPEC P9A-NOT-004）。 (~893 tok)
 - `test_report_tasks.py` — ARQ 报表异步任务 —— 状态持久化 + 重试审计 + 僵死回收。 (~9774 tok)
 - `test_worker_registers_all_enqueued_tasks.py` — 每个入队的函数都必须在 ARQ worker 注册 —— 2026-10-13 实测发现。 (~6392 tok)
@@ -3014,7 +3037,7 @@
 
 ## pcs-frontend/tests/pages/bedd/
 
-- `BeddPage.test.tsx` — `BeddPage` 测试（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~998 tok)
+- `BeddPage.test.tsx` — `BeddPage` 测试（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~1260 tok)
 - `UnitSystemSwitch.test.tsx` — `UnitSystemSwitch` 的**词表来源**测试（TODO-213 · P10-K 验收唯一未达成项）。 (~870 tok)
 
 ## pcs-frontend/tests/pages/common/

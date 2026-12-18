@@ -36,27 +36,6 @@
       "last_seen": "2026-08-31T12:52:34.861Z"
     },
     {
-      "id": "bug-039",
-      "timestamp": "2026-09-16T16:45:00Z",
-      "error_message": "alembic.ProgrammingError: column tag_number of relation column_sizing already exists",
-      "file": "pcs-backend/alembic/versions/p5_0_4a_pk_rename_and_tag_number.py",
-      "root_cause": "Q2 路径 A 实施误判：DICT V3.3 字典约定要求 column_sizing 位号统一为 tag_number，但 P5-0-1a migration 同时创建了 column_tag（业务 NOT NULL+UNIQUE）+ tag_number（RecordMixin mixin nullable）。我假设是 RENAME COLUMN，但实际 tag_number 已存在。正确路径：drop UNIQUE → drop column column_tag → alter tag_number NOT NULL → create UNIQUE(project_id, tag_number)。",
-      "fix": "改 alembic migration DDL：op.drop_constraint(uq_column_sizing_tag) + op.drop_column(column_tag) + op.alter_column(tag_number, nullable=False) + op.create_unique_constraint(project_id, tag_number)。同步修改 test_p5_0_4a_pk_rename.py 的 alembic 迁移契约断言。",
-      "tags": [
-        "ddl-design",
-        "p5-0-4a",
-        "alembic",
-        "column_sizing"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-09-16T16:45:00Z",
-      "related_bugs": [
-        "bug-002"
-      ],
-      "id_reassigned_from": "bug-002",
-      "id_reassigned_reason": "2026-10-07 去重：历史登记时两个无关 bug 共用同一 id。原条目 fix_commit 为空（无反查链可断），按「早的保留原号」原则补空洞号。"
-    },
-    {
       "id": "bug-003",
       "timestamp": "2026-08-31T13:30:00.000Z",
       "error_message": "psycopg.errors.DuplicateTable: relation \"uq_flash_results_project_id\" already exists; then equipment_list FK InvalidForeignKey",
@@ -526,24 +505,6 @@
       "last_seen": "2026-09-01T08:18:10.245Z"
     },
     {
-      "id": "bug-072",
-      "timestamp": "2026-09-01T13:01:09Z",
-      "error_message": "alembic upgrade head failed with NameError: name Enum is not defined",
-      "root_cause": "added native enum columns in equipment.py without importing Enum from sqlalchemy",
-      "fix": "added Enum to sqlalchemy import list in app/models/equipment.py",
-      "tags": [
-        "alembic",
-        "enum",
-        "sprint3",
-        "import"
-      ],
-      "related_bugs": [
-        "bug-031"
-      ],
-      "id_reassigned_from": "bug-031",
-      "id_reassigned_reason": "2026-10-07 去重：历史登记时两个无关 bug 共用同一 id。原条目 fix_commit 为空（无反查链可断），按「早的保留原号」原则补空洞号。"
-    },
-    {
       "id": "bug-032",
       "timestamp": "2026-09-01T08:24:38.515Z",
       "error_message": "Wrong reference: refresh should be flush",
@@ -654,6 +615,27 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-09-01T12:17:25.256Z"
+    },
+    {
+      "id": "bug-039",
+      "timestamp": "2026-09-16T16:45:00Z",
+      "error_message": "alembic.ProgrammingError: column tag_number of relation column_sizing already exists",
+      "file": "pcs-backend/alembic/versions/p5_0_4a_pk_rename_and_tag_number.py",
+      "root_cause": "Q2 路径 A 实施误判：DICT V3.3 字典约定要求 column_sizing 位号统一为 tag_number，但 P5-0-1a migration 同时创建了 column_tag（业务 NOT NULL+UNIQUE）+ tag_number（RecordMixin mixin nullable）。我假设是 RENAME COLUMN，但实际 tag_number 已存在。正确路径：drop UNIQUE → drop column column_tag → alter tag_number NOT NULL → create UNIQUE(project_id, tag_number)。",
+      "fix": "改 alembic migration DDL：op.drop_constraint(uq_column_sizing_tag) + op.drop_column(column_tag) + op.alter_column(tag_number, nullable=False) + op.create_unique_constraint(project_id, tag_number)。同步修改 test_p5_0_4a_pk_rename.py 的 alembic 迁移契约断言。",
+      "tags": [
+        "ddl-design",
+        "p5-0-4a",
+        "alembic",
+        "column_sizing"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-09-16T16:45:00Z",
+      "related_bugs": [
+        "bug-002"
+      ],
+      "id_reassigned_from": "bug-002",
+      "id_reassigned_reason": "2026-10-07 去重：历史登记时两个无关 bug 共用同一 id。原条目 fix_commit 为空（无反查链可断），按「早的保留原号」原则补空洞号。"
     },
     {
       "id": "bug-040",
@@ -1154,6 +1136,24 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-09-13"
+    },
+    {
+      "id": "bug-072",
+      "timestamp": "2026-09-01T13:01:09Z",
+      "error_message": "alembic upgrade head failed with NameError: name Enum is not defined",
+      "root_cause": "added native enum columns in equipment.py without importing Enum from sqlalchemy",
+      "fix": "added Enum to sqlalchemy import list in app/models/equipment.py",
+      "tags": [
+        "alembic",
+        "enum",
+        "sprint3",
+        "import"
+      ],
+      "related_bugs": [
+        "bug-031"
+      ],
+      "id_reassigned_from": "bug-031",
+      "id_reassigned_reason": "2026-10-07 去重：历史登记时两个无关 bug 共用同一 id。原条目 fix_commit 为空（无反查链可断），按「早的保留原号」原则补空洞号。"
     },
     {
       "id": "bug-077",
@@ -1966,83 +1966,6 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-01"
-    },
-    {
-      "id": "QA-2026-09-16-001",
-      "timestamp": "2026-09-16T03:32:00Z",
-      "error_message": "POST /api/v1/auth/mock-login → 404 Not Found; dev login flow fully broken",
-      "file": "pcs-frontend/src/mocks/handlers.ts",
-      "root_cause": "P4.5 批 1 引入 MSW handlers 时只覆盖了 OpenAPI 5 个 meta 端点；mock-login 不在 OpenAPI 中且未单独注册；OpenAPI drift 校验仅检查 handlers 数组。",
-      "fix": "拆分为 handlers (OpenAPI-validated, 5 端点) + devOnlyMockHandlers (dev-only, mock-login)；browser.ts 同时挂载。Commit d924b10。",
-      "tags": [
-        "msw",
-        "handlers",
-        "login",
-        "openapi-drift",
-        "qa-critical"
-      ],
-      "occurrences": 1,
-      "first_seen": "2026-09-16T03:32:00Z",
-      "last_seen": "2026-09-16T03:32:00Z",
-      "related_bugs": [],
-      "introduced_at_batch": "P4.5 批 1",
-      "caught_at_batch": "P4.5 批 3 末"
-    },
-    {
-      "id": "QA-2026-09-16-002",
-      "timestamp": "2026-09-16T03:32:00Z",
-      "error_message": "登录后 / 仅渲染空白 Dashboard；21 个 P4.5 批 2/3 页面无路由",
-      "file": "pcs-frontend/src/App.tsx + layouts/MainLayout.tsx + new pages/routeWrappers.tsx",
-      "root_cause": "批 2 落地 16 个 Page 组件但 App.tsx 只挂 /login + / 两条原始路由；批 3 落地 5 个 Page 同样未挂。MainLayout 菜单仅有 1 项。",
-      "fix": "新建 routeWrappers.tsx (21 包装器 + 空 fixtures)；App.tsx 按 6 领域分组挂 21 路由；MainLayout 改 group 菜单 + findSelectedKeys + defaultOpenKeys。Commit 18da2ca。",
-      "tags": [
-        "routing",
-        "frontend",
-        "page-mount",
-        "qa-critical"
-      ],
-      "occurrences": 1,
-      "first_seen": "2026-09-16T03:32:00Z",
-      "last_seen": "2026-09-16T03:32:00Z",
-      "related_bugs": [],
-      "introduced_at_batch": "P4.5 批 2",
-      "caught_at_batch": "P4.5 批 3 末"
-    },
-    {
-      "id": "QA-2026-09-16-003",
-      "timestamp": "2026-09-16T03:32:00Z",
-      "error_message": "[antd: message] Static function can not consume context like dynamic theme",
-      "file": "pcs-frontend/src/pages/LoginPage.tsx + main.tsx",
-      "root_cause": "LoginPage.tsx:2 静态 import 'message' from 'antd'；main.tsx 缺 <AntdApp> 包裹，ConfigProvider 动态主题无法传给静态 message。",
-      "fix": "LoginPage 改 App.useApp() 拿 message；main.tsx 在 ConfigProvider 内层包 <AntdApp>。Commit a827d03。",
-      "tags": [
-        "antd",
-        "message",
-        "app-context",
-        "qa-critical"
-      ],
-      "occurrences": 1,
-      "first_seen": "2026-09-16T03:32:00Z",
-      "last_seen": "2026-09-16T03:32:00Z",
-      "related_bugs": [],
-      "introduced_at_batch": "P4.5 批 1（继承自 P0 LoginPage）",
-      "caught_at_batch": "P4.5 批 3 末"
-    },
-    {
-      "id": "QA-2026-09-16-004",
-      "timestamp": "2026-09-16T04:19:08.111835Z",
-      "error_message": "TypeError: Cannot read properties of undefined (reading toLowerCase) at StateBadge.toKebab",
-      "file": "pcs-frontend/src/components/common/StateBadge.tsx",
-      "root_cause": "seedChecklist 用 COMPLETED/PENDING/BLOCKED，但 InputChecklistPanel.STATUS_TO_BADGE 只映射 5 态 (NOT_STARTED/IN_PROGRESS/VERIFIED/ASSUMED/NOT_APPLICABLE)，导致 STATUS_TO_BADGE[record.status] 返回 undefined。StateBadge 未对 undefined 做防御。",
-      "fix": "seedChecklist 改用 ChecklistStatus 5 态；StateBadge toKebab 加 null/undefined 防御，STATUS_META 未命中时回退 DRAFT",
-      "tags": [
-        "frontend",
-        "msw",
-        "seed",
-        "defensive-coding"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-09-16T04:19:08.111849Z"
     },
     {
       "id": "bug-116",
@@ -3503,6 +3426,83 @@
       "occurrences": 1,
       "last_seen": "2026-10-20",
       "severity": "MEDIUM"
+    },
+    {
+      "id": "QA-2026-09-16-001",
+      "timestamp": "2026-09-16T03:32:00Z",
+      "error_message": "POST /api/v1/auth/mock-login → 404 Not Found; dev login flow fully broken",
+      "file": "pcs-frontend/src/mocks/handlers.ts",
+      "root_cause": "P4.5 批 1 引入 MSW handlers 时只覆盖了 OpenAPI 5 个 meta 端点；mock-login 不在 OpenAPI 中且未单独注册；OpenAPI drift 校验仅检查 handlers 数组。",
+      "fix": "拆分为 handlers (OpenAPI-validated, 5 端点) + devOnlyMockHandlers (dev-only, mock-login)；browser.ts 同时挂载。Commit d924b10。",
+      "tags": [
+        "msw",
+        "handlers",
+        "login",
+        "openapi-drift",
+        "qa-critical"
+      ],
+      "occurrences": 1,
+      "first_seen": "2026-09-16T03:32:00Z",
+      "last_seen": "2026-09-16T03:32:00Z",
+      "related_bugs": [],
+      "introduced_at_batch": "P4.5 批 1",
+      "caught_at_batch": "P4.5 批 3 末"
+    },
+    {
+      "id": "QA-2026-09-16-002",
+      "timestamp": "2026-09-16T03:32:00Z",
+      "error_message": "登录后 / 仅渲染空白 Dashboard；21 个 P4.5 批 2/3 页面无路由",
+      "file": "pcs-frontend/src/App.tsx + layouts/MainLayout.tsx + new pages/routeWrappers.tsx",
+      "root_cause": "批 2 落地 16 个 Page 组件但 App.tsx 只挂 /login + / 两条原始路由；批 3 落地 5 个 Page 同样未挂。MainLayout 菜单仅有 1 项。",
+      "fix": "新建 routeWrappers.tsx (21 包装器 + 空 fixtures)；App.tsx 按 6 领域分组挂 21 路由；MainLayout 改 group 菜单 + findSelectedKeys + defaultOpenKeys。Commit 18da2ca。",
+      "tags": [
+        "routing",
+        "frontend",
+        "page-mount",
+        "qa-critical"
+      ],
+      "occurrences": 1,
+      "first_seen": "2026-09-16T03:32:00Z",
+      "last_seen": "2026-09-16T03:32:00Z",
+      "related_bugs": [],
+      "introduced_at_batch": "P4.5 批 2",
+      "caught_at_batch": "P4.5 批 3 末"
+    },
+    {
+      "id": "QA-2026-09-16-003",
+      "timestamp": "2026-09-16T03:32:00Z",
+      "error_message": "[antd: message] Static function can not consume context like dynamic theme",
+      "file": "pcs-frontend/src/pages/LoginPage.tsx + main.tsx",
+      "root_cause": "LoginPage.tsx:2 静态 import 'message' from 'antd'；main.tsx 缺 <AntdApp> 包裹，ConfigProvider 动态主题无法传给静态 message。",
+      "fix": "LoginPage 改 App.useApp() 拿 message；main.tsx 在 ConfigProvider 内层包 <AntdApp>。Commit a827d03。",
+      "tags": [
+        "antd",
+        "message",
+        "app-context",
+        "qa-critical"
+      ],
+      "occurrences": 1,
+      "first_seen": "2026-09-16T03:32:00Z",
+      "last_seen": "2026-09-16T03:32:00Z",
+      "related_bugs": [],
+      "introduced_at_batch": "P4.5 批 1（继承自 P0 LoginPage）",
+      "caught_at_batch": "P4.5 批 3 末"
+    },
+    {
+      "id": "QA-2026-09-16-004",
+      "timestamp": "2026-09-16T04:19:08.111835Z",
+      "error_message": "TypeError: Cannot read properties of undefined (reading toLowerCase) at StateBadge.toKebab",
+      "file": "pcs-frontend/src/components/common/StateBadge.tsx",
+      "root_cause": "seedChecklist 用 COMPLETED/PENDING/BLOCKED，但 InputChecklistPanel.STATUS_TO_BADGE 只映射 5 态 (NOT_STARTED/IN_PROGRESS/VERIFIED/ASSUMED/NOT_APPLICABLE)，导致 STATUS_TO_BADGE[record.status] 返回 undefined。StateBadge 未对 undefined 做防御。",
+      "fix": "seedChecklist 改用 ChecklistStatus 5 态；StateBadge toKebab 加 null/undefined 防御，STATUS_META 未命中时回退 DRAFT",
+      "tags": [
+        "frontend",
+        "msw",
+        "seed",
+        "defensive-coding"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-09-16T04:19:08.111849Z"
     },
     {
       "id": "bug-2027",
@@ -10713,6 +10713,108 @@
       ],
       "related_bugs": [],
       "fix_commit": "3754b140",
+      "occurrences": 1,
+      "last_seen": "2026-12-17"
+    },
+    {
+      "id": "bug-2408",
+      "timestamp": "2026-12-17T21:05:00+08:00",
+      "error_message": "换基础镜像到 trixie 后，`scripts/docker_apt_security_upgrade.sh` 仍把发行版代号**写死** `bookworm` ⇒ ⇒ ⇒ 镜像里装的是 **bookworm 的包** ⇒ ⇒ ⇒ glibc 版本错配 ⇒ ⇒ ⇒ **构建不报错** ⇒ ⇒ ⇒ 出来的是一台**坏镜像** ⇒ ⇒ ⇒ **假绿**",
+      "file": "pcs-backend/scripts/docker_apt_security_upgrade.sh",
+      "root_cause": "脚本用 `printf 'deb %s bookworm main …'` 硬编码代号 ⇒ ⇒ ⇒ 它**只对 bookworm 成立** ⇒ ⇒ ⇒ 而 `check_base_image_pin.py` 只看 `FROM` 行（钉没钉 / 一致不一致）⇒ ⇒ ⇒ **看不见** apt 源里写死的代号 ⇒ ⇒ ⇒ 「换了发行版」时它照样 exit 0 ⇒ ⇒ ⇒ ⇒ ⇒ **假绿**。",
+      "fix": "① 代号改成从 `/etc/os-release` 的 `VERSION_CODENAME` 取（取不到 ⇒ ⇒ ⇒ **fail-closed 退出 1**，不猜）；② 删掉 `/etc/apt/sources.list.d/debian.sources`（Debian 13 的 deb822 源会与新写的 sources.list 打架）；③ 加仓内守卫 `pcs-backend/tests/scripts/test_docker_apt_security_upgrade.py`（A1 不许写死代号 / A2 必须读 os-release / A3 缺代号要 fail-closed）。判据：**换发行版 ⇒ 凡是「按发行版选包」的地方都要跟着变，且要有独立守卫**（基础镜像闸断不了这件事）。",
+      "tags": [
+        "batch1",
+        "docker",
+        "todo-287",
+        "false-green",
+        "base-image",
+        "fail-closed"
+      ],
+      "related_bugs": [],
+      "fix_commit": "97dabd9e",
+      "occurrences": 1,
+      "last_seen": "2026-12-17"
+    },
+    {
+      "id": "bug-2409",
+      "timestamp": "2026-12-17T20:10:00+08:00",
+      "error_message": "`uv sync --frozen` 在构建里**一直不结束**（连 `files.pythonhosted.org` 下载反复重置）⇒ ⇒ ⇒ `UV_INDEX_URL` 换成镜像站**也没用** ⇒ ⇒ ⇒ 前两次构建 15+ 分钟卡死",
+      "file": "pcs-backend/uv.lock · pcs-backend/Dockerfile",
+      "root_cause": "`uv.lock` 里每条 wheel 都是 `https://files.pythonhosted.org/packages/<hash-path>/<file>` 的**绝对 URL** ⇒ ⇒ ⇒ `UV_INDEX_URL` 只影响**解析**（`uv lock`）⇒ ⇒ ⇒ `uv sync --frozen` **直接按 lock 里的 URL 下载** ⇒ ⇒ ⇒ 本机到 `files.pythonhosted.org` 的连接被重置 ⇒ ⇒ ⇒ 表现为「构建卡在下载」，看起来像「网络慢」⇒ ⇒ ⇒ ⇒ ⇒ **换 `UV_INDEX_URL` 是无效动作**。",
+      "fix": "**构建时**（不改仓内文件）把 lock 里的 URL 前缀**临时**改写成镜像站前缀（阿里云 pypi 镜像的路径布局 `…/web/packages/<hash-path>/<file>` **逐字相同** ⇒ 字节相同 ⇒ **sha256 校验照样成立** ⇒ `--frozen` 不破）⇒ ⇒ ⇒ 构建完在镜像层里**改回** ⇒ ⇒ ⇒ 镜像内的 `uv.lock` 与仓内**逐字相同** ⇒ ⇒ ⇒ 镜像 ≡ 规范构建。⚠️ 改写写在**临时 Dockerfile**（`/tmp/Dockerfile.localnet`）⇒ ⇒ ⇒ **不进仓**（那会变成「镜像源写死」）。判据：**`--frozen` 的下载源由 lock 决定 ⇒ 换源只能改 lock 的 URL ⇒ 改完必须还原**。",
+      "tags": [
+        "batch1",
+        "docker",
+        "uv",
+        "uv.lock",
+        "network",
+        "workaround"
+      ],
+      "related_bugs": [],
+      "fix_commit": "97dabd9e",
+      "occurrences": 2,
+      "last_seen": "2026-12-17"
+    },
+    {
+      "id": "bug-2410",
+      "timestamp": "2026-12-17T21:20:00+08:00",
+      "error_message": "trivy **拉不到漏洞库**（GitHub releases 不可达 ⇒ `curl` 退出码 **000**）⇒ ⇒ ⇒ `TODO-292` 的 **Rust 9 条**没法复扫 ⇒ ⇒ ⇒ 只能用「根因侧」证据代替",
+      "file": "scripts/scan_image_vulns.py",
+      "root_cause": "trivy 的 DB 要从 GitHub releases 下载 ⇒ ⇒ ⇒ 本机到 GitHub 的链路不通 ⇒ ⇒ ⇒ DB 拉不到 ⇒ ⇒ ⇒ **不是**「扫过了发现 0 条」⇒ ⇒ ⇒ 而是「**根本没扫**」⇒ ⇒ ⇒ 两者**不可混同**。",
+      "fix": "**未修**（环境问题 · 不是代码缺陷）。⇒ ⇒ ⇒ 改用**根因侧证据**：① `.dockerignore` ⑥ 明确排除 `vendor/CoolProp/wrappers/GUI/src-tauri/`；② 新镜像内 `find / -name Cargo.lock` = **0**（9 条 Rust 发现的**来源文件已不在镜像里**）；③ 仓内该目录**确有** `src-tauri/` ⇒ ⇒ ⇒ 排除**真的生效**且**真的必要**。⚠️ 另核实：整个 `vendor/CoolProp` **没有**被排除 ⇒ `import CoolProp` 在镜像里正常（6.6.0）⇒ ⇒ ⇒ 排除粒度正确。",
+      "tags": [
+        "batch1",
+        "trivy",
+        "todo-292",
+        "network",
+        "not-fixed",
+        "evidence"
+      ],
+      "related_bugs": [],
+      "fix_commit": "",
+      "occurrences": 1,
+      "last_seen": "2026-12-17"
+    },
+    {
+      "id": "bug-2411",
+      "timestamp": "2026-12-17T21:38:00+08:00",
+      "error_message": "前端整套 vitest **满载跑红 1 条** —— `tests/pages/bedd/BeddPage.test.tsx` › 「渲染 **9 个分组**的 Tab」⇒ ⇒ ⇒ `Unable to find an element with the text: 气象`",
+      "file": "pcs-frontend/tests/pages/bedd/BeddPage.test.tsx",
+      "root_cause": "用例先 `await waitFor(() => expect(getByTestId('bedd-tabs')).toBeTruthy())`（**容器**挂上了）⇒ ⇒ ⇒ 紧接着用**同步** `getByText('气象')` 断言**内容** ⇒ ⇒ ⇒ Tab **标签**可能**还没渲染** ⇒ ⇒ ⇒ 满载（整套 vitest 并跑 + 后端 pytest 同时跑）下**假红**。⚠️ **同族更狠的一条**：把 `npm run test` 接进 `… | tail -N` ⇒ ⇒ ⇒ `$?` 是 **`tail`** 的退出码 ⇒ ⇒ ⇒ 管道**吃掉**vitest 的失败 ⇒ ⇒ ⇒ **假绿**（本次差点据此写「前端绿」）。",
+      "fix": "① 等**内容**改用 `await screen.findByText('气象')`（`findBy*` 自带等待）⇒ ⇒ ⇒ 三处断言同改；② 判退出码**绕过管道**（`npm run test > log 2>&1; echo $?`）。判据：**单跑绿 + 复跑全绿 ⇒ 才算 flake**（只看一轮红不能定性）⇒ ⇒ ⇒ 断言要等**内容**而不是等**容器**。",
+      "tags": [
+        "batch1",
+        "frontend",
+        "vitest",
+        "flaky",
+        "false-green",
+        "pipeline-exit-code"
+      ],
+      "related_bugs": [],
+      "fix_commit": "dded7524",
+      "occurrences": 1,
+      "last_seen": "2026-12-17"
+    },
+    {
+      "id": "bug-2412",
+      "timestamp": "2026-12-17T21:05:00+08:00",
+      "error_message": "批 1 的**默认车道**首轮红 1 条 —— `test_observed_p99_under_500ms[SIGN]` ⇒ ⇒ ⇒ **p99 3637ms > 阈值 500ms** ⇒ ⇒ ⇒ 单跑绿 ⇒ ⇒ ⇒ 复跑（本轮 7924 passed / 388 skipped）**未复现**",
+      "file": "pcs-backend/tests/…（p99 观测用例 · SIGN 参数化分支）",
+      "root_cause": "该用例断言的是**运行时 p99 延迟** ⇒ ⇒ ⇒ 它对**机器负载**敏感 ⇒ ⇒ ⇒ 当时**并发**跑着另一条 pytest / 整套前端 vitest ⇒ ⇒ ⇒ CPU 与事件循环被抢 ⇒ ⇒ ⇒ p99 被放大到 3637ms ⇒ ⇒ ⇒ **不是代码缺陷**。⚠️ **判据**：**单跑绿 + 复跑全绿 ⇒ 才算 flake** ⇒ ⇒ ⇒ 只看一轮红**不能定性** ⇒ ⇒ ⇒ 反过来，**并发跑车道**本身就是违反批末闸门串行约束 ⇒ ⇒ ⇒ 是**流程错误**而不是测试错误。",
+      "fix": "**未修**（非代码缺陷）⇒ ⇒ ⇒ 处置 = ① **车道严格串行**（默认 → PG → E2E → pcs_test → 视觉 → 前端 vitest ⇒ 绝不并发）⇒ ② 判定为 flake 时**必须复跑**并把「首轮红 / 复跑绿」写进 QA 报告 ⇒ ③ 阈值本身**不许**因为一轮红就放宽（那会把真性能回归也放过去）。⇒ ⇒ ⇒ **教训**：`skip 数 / 退出码 / 判定口径` 都只在**串行**前提下可信。",
+      "tags": [
+        "batch1",
+        "pytest",
+        "flaky",
+        "load-induced",
+        "lane-serialization",
+        "not-fixed"
+      ],
+      "related_bugs": [
+        "bug-2411"
+      ],
+      "fix_commit": "",
       "occurrences": 1,
       "last_seen": "2026-12-17"
     }
