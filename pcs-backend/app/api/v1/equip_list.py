@@ -24,10 +24,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1._guard import check_project_access_or_404
+from app.api.v1._guard import check_project_access_or_404, require_project_role
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.enums import AuditAction, EquipmentStatus, RecordSignStatus9, to_value
-from app.core.errors import ErrorResponse
+from app.core.errors import ErrorResponse, PcsError
 from app.db.session import get_db
 from app.schemas.equip_list import (
     EquipmentListPublishRequest,
@@ -683,8 +683,31 @@ async def bulk_sync_equipment(
 
 # --- 发布（ADR-0025 · 裁决实施批 D · TODO-240）-----------------------------
 
+#: ⚠️ **发布允许的项目内角色**（B3-1）—— 与前端 `EquipListPublishPage` 的
+#: `PROJECT_PUBLISH_ROLES` **逐字镜像** ⇒ ⇒ ⇒ 改一边必须改另一边。
+#:
+#: ⇒ 触发事实：全局角色表里**没有** `PROJECT_LEAD`（它只在项目侧）
+#: ⇒ ⇒ ⇒ 只看全局闸 ⇒ 纯项目负责人**必然 403** ⇒ ⇒ ⇒ 与 P2 字面冲突。
+_PUBLISH_PROJECT_ROLES: tuple[str, ...] = ("DESIGNER", "PROJECT_LEAD")
 
-@router.post("/publish", response_model=EquipmentListPublishResponse)
+
+@router.post(
+    "/publish",
+    response_model=EquipmentListPublishResponse,
+    responses={
+        # ⚠️ **403 必须进契约**（B3-1）—— 闸是「全局角色 **或** 项目内角色」
+        # ⇒ ⇒ ⇒ 不满足**两侧**时**真的会** 403（`code=PROJECT_ROLE_FORBIDDEN`）
+        # ⇒ ⇒ ⇒ 这是**会发生**的响应 ⇒ ⇒ ⇒ 契约必须如实描述。
+        403: {
+            "model": ErrorResponse,
+            "description": (
+                "角色不足：全局角色不在 {DESIGNER, PROCESS_CONTROLLER, SYSTEM_ADMIN}"
+                " **且** 项目内角色不在 {DESIGNER, PROJECT_LEAD}"
+                "（`code=PROJECT_ROLE_FORBIDDEN`）"
+            ),
+        },
+    },
+)
 async def publish_equipment_list(
     body: EquipmentListPublishRequest,
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -709,7 +732,30 @@ async def publish_equipment_list(
     理由见裁决 A1③：「设备一览表**走交付物签署矩阵发布**（不是『报表形态
     直接发』）」⇒ ⇒ ⇒ 交付出去的是**签过字的对外文件**。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    # ⚠️ **闸 =「全局角色 或 项目内角色」**（B3-1 · 裁决 2026-12-19）。
+    # ⇒ ⇒ ⇒ **触发事实**：全局角色表（7 值）里**没有** `PROJECT_LEAD`
+    # ⇒ ⇒ ⇒ 它只在**项目侧**（`user_projects.role_in_project` · 6 值）
+    # ⇒ ⇒ ⇒ 只看全局闸 ⇒ 纯项目内 `PROJECT_LEAD` 的人**必然 403**
+    # ⇒ ⇒ ⇒ ⇒ 与 P2（「项目内 `PROJECT_LEAD` / `DESIGNER`」）**字面冲突**。
+    # ⚠️ **全局分支必须保持字面量调用** ⇒ `/meta/permissions`
+    # （`meta_service.py::_scan_permissions` · **AST 扫描**）靠它出矩阵行
+    # ⇒ ⇒ ⇒ 包进 try/except **不破坏扫描**（`ast.walk` 找得到嵌套的 Call）
+    # ⇒ ⇒ ⇒ 但改成变量 / 拆成两处 ⇒ **矩阵少行** ⇒ ⇒ ⇒ 不许改形状。
+    try:
+        require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    except PcsError as exc:
+        # ⚠️ 只接 `ROLE_FORBIDDEN` ⇒ 别的 `PcsError` 原样上抛（不吞）。
+        if getattr(exc, "code", None) != "ROLE_FORBIDDEN":
+            raise
+        # ⚠️ **项目内角色**：无授权行时**静默通过** ⇒ ⇒ ⇒ 后续
+        # `check_project_access_or_404` 报 **404** ⇒ ⇒ ⇒ 枚举面不变。
+        await require_project_role(
+            db,
+            user_id=user.user_id,
+            project_id=body.project_id,
+            allowed_roles=_PUBLISH_PROJECT_ROLES,
+            actor_roles=list(user.roles),
+        )
     await check_project_access_or_404(
         db,
         user_id=user.user_id,

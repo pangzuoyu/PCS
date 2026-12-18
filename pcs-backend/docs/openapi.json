@@ -10386,6 +10386,16 @@
               }
             }
           },
+          "403": {
+            "description": "角色不足：全局角色不在 {DESIGNER, PROCESS_CONTROLLER, SYSTEM_ADMIN} **且** 项目内角色不在 {DESIGNER, PROJECT_LEAD}（`code=PROJECT_ROLE_FORBIDDEN`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
             "content": {
@@ -47621,7 +47631,7 @@
           "RESTORE_FROM_OBSOLETE"
         ],
         "title": "StateTransition",
-        "description": "Sprint 2 状态机 13 项事件（ADR-0002 + ADR-0024 锁定）。\n\nCONFIRM_CHANGE_PENDING 已合并到 RESOLVE_STALE_CHANGED（同一 STALE→CHANGE_PENDING 路径）。"
+        "description": "Sprint 2 状态机 15 项事件（ADR-0002 + ADR-0024 锁定）。\n\nCONFIRM_CHANGE_PENDING 已合并到 RESOLVE_STALE_CHANGED（同一 STALE→CHANGE_PENDING 路径）。\n\n⚠️ **15 ≠ 13**：批 2 Task 8（`TODO-301` ①② · 裁决 A3-①）加了 2 个事件\n（`MARK_CHANGED` · `RESTORE_FROM_OBSOLETE`）⇒ ⇒ ⇒ **计划外新增**\n⇒ ⇒ ⇒ 已登记 `TODO-341`（偏离登记 · 待裁）⇒ ⇒ ⇒ 守卫用例\n`tests/test_state_machine.py::test_state_transition_enum_has_15_entries` 钉住计数。"
       },
       "StateTransition-Output": {
         "properties": {

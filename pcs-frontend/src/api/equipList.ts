@@ -40,6 +40,29 @@ export interface EquipListParams {
   offset?: number;
 }
 
+/**
+ * 发布请求（契约 `EquipmentListPublishRequest`）。
+ *
+ * ⚠️ **从契约派生**（不手写副本）⇒ ⇒ ⇒ 契约改了这里自动跟着改
+ * ⇒ ⇒ ⇒ 也 ⇒ ⇒ ⇒ 「手写类型基线」闸（`scripts/audit-handwritten-types.mjs`）
+ * 不会因为这里多出一份副本而红。
+ */
+export type EquipmentListPublishRequest = components['schemas']['EquipmentListPublishRequest'];
+
+/** 发布响应（契约 `EquipmentListPublishResponse`）。 */
+export type EquipmentListPublishResponse = components['schemas']['EquipmentListPublishResponse'];
+
+/**
+ * 发布窗口快照（契约 `PublishWindowSnapshot`）。
+ *
+ * ⚠️ **409 的 `detail` 就是它**（`EQUIP_LIST_PUBLISH_*` 九个码都带）
+ * ⇒ ⇒ ⇒ 前端靠它渲染「哪几台在窗口里」（4 类计数 + ≤20 个 id 样本）。
+ */
+export type PublishWindowSnapshot = components['schemas']['PublishWindowSnapshot'];
+
+/** 显式声明的窗口（契约 `PublishWindowAcceptanceRequest`）。 */
+export type PublishWindowAcceptanceRequest = components['schemas']['PublishWindowAcceptanceRequest'];
+
 export const equipListApi = {
   /** GET /api/v1/equipment-list（分页 + 6 维过滤）。 */
   list: (params: EquipListParams = {}): Promise<EquipListListResponse> =>
@@ -48,4 +71,16 @@ export const equipListApi = {
   /** GET /api/v1/equipment-list/{equipment_id}（单条）。 */
   get: (equipmentId: string): Promise<EquipListItem> =>
     api.get<EquipListItem>(`/equipment-list/${equipmentId}`).then((r) => r.data),
+
+  /**
+   * POST /api/v1/equipment-list/publish（发布设备一览表）。
+   *
+   * ⚠️ **两段式**（裁决 2026-12-17 A1③）：本端点**只发起签署链**
+   * ⇒ ⇒ ⇒ 响应里 `sign_state=PENDING` ⇒ ⇒ ⇒ **发布件还没产出**
+   * ⇒ ⇒ ⇒ （产出在签署链最后一步 · 后端侧）。
+   * ⚠️ 失败时后端抛 **409**（窗口开着 / 待重算 …）⇒ ⇒ ⇒ `detail` 带窗口快照
+   * ⇒ ⇒ ⇒ ⇒ axios 默认只收 2xx ⇒ ⇒ ⇒ **前端必须自己接 409**（`catch` 里读）。
+   */
+  publish: (body: EquipmentListPublishRequest): Promise<EquipmentListPublishResponse> =>
+    api.post<EquipmentListPublishResponse>('/equipment-list/publish', body).then((r) => r.data),
 };
