@@ -7,14 +7,19 @@
 | ① | 工厂建出的矩阵 purpose 写**旧值**（`PUBLISHED` / `DRAFT`）⇒ ⇒ ⇒ 逐值相等闸把**新建**的矩阵也拦死 | 工厂写的 purpose ∈ **11 值矩阵侧允许集**（⊂ 13 值版本词表）|
 | ② | 模板派生矩阵同上 | 同上 |
 | ③ | 迁移**不幂等** ⇒ 第二次跑把**已归一**的行改回去 | 跑两遍 ⇒ 第二遍 **0 行变更**（逐行快照同形）|
-| ④ | 迁移**静默放过**未核旧值（`DESIGN`）⇒ ⇒ ⇒ 老行带着非法 purpose 进比对闸 ⇒ ⇒ ⇒ **静默拦死** | `upgrade()` **响亮失败**（`RuntimeError`）|
+| ④ | 迁移**静默放过**未核旧值（**不在映射表内**的任意值 · 如 `LEGACY_OLD_PURPOSE`）⇒ ⇒ ⇒ 老行带着非法 purpose 进比对闸 ⇒ ⇒ ⇒ **静默拦死** | `upgrade()` **响亮失败**（`RuntimeError`）|
+| ⑤ | **M1 已核字** ⇒ `DESIGN` 的映射被漏掉 ⇒ ⇒ ⇒ 存量 `DESIGN` 行**归一不干净** ⇒ ⇒ ⇒ 卡在 fail-loud 检查上 | `DESIGN` → **`ISSUED_FOR_DESIGN`** |
 
 ⚠️ **①/② 断的是「工厂真的写进去的值」**（跑工厂 ⇒ 读库），**不是** grep 源码
 ⇒ ⇒ ⇒ 源码里改了字面量但**另一条路径**又写回旧值 ⇒ 这组测试会红。
 
-⚠️ **④ 是「不许猜」的守卫** —— `p10_029` 只映射**已核字**的 M2 / M3
-⇒ ⇒ ⇒ 遇到**未核**的旧值（`DESIGN` · M1）⇒ ⇒ ⇒ **宁可炸也不猜**
-⇒ ⇒ ⇒ 迁移里没有 `DESIGN` 的映射 ⇒ ⇒ ⇒ 这条用例把它钉住。
+⚠️ **④ 是「不许猜」的守卫** —— `p10_029` 只映射**已核字**的 M1 / M2 / M3
+⇒ ⇒ ⇒ 遇到**未核**的旧值 ⇒ ⇒ ⇒ **宁可炸也不猜**
+⇒ ⇒ ⇒ 迁移里没有那些旧值的映射 ⇒ ⇒ ⇒ 这条用例把它钉住。
+
+⚠️ **⑤ 钉的是「核字 ⇒ 落地」这条链** —— 人核了 M1（`pangzy` / 2026-12-18）
+⇒ ⇒ ⇒ 映射表**必须**含 `DESIGN → ISSUED_FOR_DESIGN`
+⇒ ⇒ ⇒ 否则存量 `DESIGN` 行**永远归一不干净**（⇒ fail-loud 检查照样炸）。
 """
 
 from __future__ import annotations
@@ -180,7 +185,7 @@ def test_migration_normalizes_legacy_purposes():
     """
     conn = _legacy_db(
         {
-            "signature_matrices": ["PUBLISHED", "DRAFT", None],
+            "signature_matrices": ["PUBLISHED", "DRAFT", "DESIGN", None],
             "deliverables": ["DRAFT"],
             "deliverable_versions": ["PUBLISHED"],
         }
@@ -196,6 +201,10 @@ def test_migration_normalizes_legacy_purposes():
         }
         assert "PUBLISHED" not in values, "旧值 PUBLISHED 没被归一"
         assert "DRAFT" not in values, "旧值 DRAFT 没被归一"
+        # ⚠️ M1（`DESIGN → ISSUED_FOR_DESIGN`）**已核字**（pangzy / 2026-12-18）
+        #    ⇒ ⇒ ⇒ 存量 `DESIGN` 行**必须**被归一（否则归一不干净 ⇒ 卡在 fail-loud 检查上）
+        assert "DESIGN" not in values, "旧值 DESIGN 没被归一"
+        assert "ISSUED_FOR_DESIGN" in values, "DESIGN 没归一成 ISSUED_FOR_DESIGN"
         # ⚠️ **NULL 必须留着**（NULL ≠ 旧值 ⇒ 不许被 UPDATE 顺手带走）
         assert None in values, "NULL 被误改了"
 
@@ -208,12 +217,17 @@ def test_migration_normalizes_legacy_purposes():
 
 
 def test_migration_fails_loudly_on_unverified_legacy_purpose():
-    """⚠️ **未核**的旧值（`DESIGN` · M1 未核）⇒ ⇒ ⇒ 迁移**响亮失败**（不猜映射）。
+    """⚠️ **未核**的旧值（**不在映射表内**的任意值）⇒ ⇒ ⇒ 迁移**响亮失败**（不猜映射）。
 
     ⇒ ⇒ ⇒ 这条钉住 `p10_029` 的核心承诺：**宁可失败也不猜**
-    ⇒ ⇒ ⇒ 迁移里**不许**有 `DESIGN` 的映射（M1 未核 ⇒ 未核不许进迁移）。
+    ⇒ ⇒ ⇒ 映射表**只装已核字的旧值**（M1 / M2 / M3）⇒ ⇒ ⇒
+    ⇒ ⇒ ⇒ 别的旧值（这里用 `LEGACY_OLD_PURPOSE` 冒充）⇒ ⇒ ⇒ **当场炸**。
+
+    ⚠️ **为什么不再用 `DESIGN` 当例子** —— M1 已核字（`pangzy` / 2026-12-18）
+    ⇒ ⇒ ⇒ `DESIGN` **已被映射**（见 `test_migration_maps_signed_off_legacy_values`）
+    ⇒ ⇒ ⇒ 用它当「未核」的例子 ⇒ ⇒ ⇒ **语义反了** ⇒ ⇒ ⇒ **会骗人**。
     """
-    conn = _legacy_db({"signature_matrices": ["DESIGN"]})
+    conn = _legacy_db({"signature_matrices": ["LEGACY_OLD_PURPOSE"]})
     try:
         with pytest.raises(RuntimeError, match="version_purpose"):
             _run_upgrade(conn)
@@ -221,24 +235,35 @@ def test_migration_fails_loudly_on_unverified_legacy_purpose():
         conn.close()
 
 
-def test_migration_does_not_map_unverified_design_value():
-    """⚠️ 静态：**映射表里不许有 `DESIGN`**（M1 未核 ⇒ 未核不许进迁移）。
+def test_migration_maps_signed_off_legacy_values():
+    """⚠️ 静态：映射表 = **已核字**的旧值 ⇒ ⇒ ⇒ M1 / M2 / M3 三条都在。
 
-    ⇒ ⇒ ⇒ 哪怕有人「顺手」把 M1 也映射了 ⇒ ⇒ ⇒ 这条会红
-    ⇒ ⇒ ⇒ 强制走「人核 + 补映射」的流程（NOTE §4 M1）。
+    ⇒ ⇒ ⇒ M1（`DESIGN → ISSUED_FOR_DESIGN`）**已核字**（`pangzy` / 2026-12-18）
+    ⇒ ⇒ ⇒ 必须在 ⇒ ⇒ ⇒ 否则存量 `DESIGN` 行**归一不干净**
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （⇒ 照样卡在 fail-loud 检查上 ⇒ ⇒ ⇒ **迁移上不去**）。
+
+    ⚠️ **M4 / M5 = 「确认不改」** ⇒ ⇒ ⇒ 那些值**本就在 13 值词表内**
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **零条映射** ⇒ ⇒ ⇒ **不许**写成 `("X", "X")` 的恒等映射
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （下面「旧值 ∉ 13 值词表」这条不变量会把它挡掉）。
     """
     module = _load_migration_module()
     mapping = dict(module.NORMALIZE_MAP)
-    assert "DESIGN" not in mapping, (
-        "M1（DESIGN → ISSUED_FOR_DESIGN）**未核** ⇒ ⇒ ⇒ 不许进迁移 ⇒ "
-        "先人核（docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md §4）"
+    assert mapping.get("DESIGN") == "ISSUED_FOR_DESIGN", (
+        "M1（DESIGN → ISSUED_FOR_DESIGN）**已核字**（pangzy / 2026-12-18）⇒ ⇒ ⇒ "
+        "必须在映射表里 ⇒ ⇒ ⇒ 否则存量 DESIGN 行归一不干净 "
+        "（docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md §4 M1）"
     )
     # ⚠️ **已核的 M2 / M3 必须在**（少一条 ⇒ 存量归一不干净）
     assert mapping.get("PUBLISHED") == "ISSUED_FOR_USE"
     assert mapping.get("DRAFT") == "INFORMATION_ONLY"
-    # ⚠️ 映射的目标值必须**都在 13 值词表内**（映射本身不许造新值）
     for old, new in mapping.items():
+        # ⚠️ 映射的目标值必须**都在 13 值词表内**（映射本身不许造新值）
         assert new in VERSION_PURPOSE_VALUES, f"{old} → {new} 不在 13 值词表内"
+        # ⚠️ **旧值必须 ∉ 13 值词表** ⇒ ⇒ ⇒ 「确认不改」（M4 / M5）不许进映射表
+        #    （恒等映射 `("X", "X")` ⇒ 不改语义 ⇒ 只会在表里占位 ⇒ 不许）
+        assert old not in VERSION_PURPOSE_VALUES, (
+            f"{old} 已在 13 值词表内 ⇒ ⇒ ⇒ 不需要映射 ⇒ ⇒ ⇒ 不许进映射表"
+        )
     # ⚠️ 13 值真相源 = `app/core/enums.py` ⇒ 迁移里**不许**另抄一份
     assert set(module.VERSION_PURPOSE_VALUES) == set(VERSION_PURPOSE_VALUES)
 

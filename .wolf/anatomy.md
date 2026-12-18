@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T13:57:42.612Z
-> Files: 2181 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T16:32:17.456Z
+> Files: 2182 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -524,7 +524,7 @@
 - `PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md` — PCS-NOTE — 设备一览表**发布期闸**（ADR-0025）的 SPEC 修订登记（2026-12-15 · 裁决实施批 D） (~1399 tok)
 - `PCS-NOTE-SPEC-record-approval-rename-2026-12-16.md` — SPEC 修订：项目模板配置键改名（`record_approval_config` → `record_approval`） (~854 tok)
 - `PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md` — PCS-NOTE — `record_type` 词表「键 == 类名」归一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.3） (~1029 tok)
-- `PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md` — SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表 (~4994 tok)
+- `PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md` — SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表 (~5493 tok)
 - `PCS-NOTE-SPEC-source-type-vocab-2026-12-17.md` — PCS-NOTE — `streams.source_type` 的**值域**以代码为准（13 值）（2026-12-17 · 裁决 A4） (~1011 tok)
 - `PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md` — PCS-NOTE — `streams.source_type` 词表拼写统一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.1） (~758 tok)
 - `PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` — PCS-NOTE — SUP-004 §3.1/§3.2/§3.5 版本序列的 **PCS 口径**（批 I · 2026-12-07 · **批 J 修订 2026-12-08**） (~3025 tok)
@@ -933,7 +933,7 @@
 - `2026-12-16-ruling-implementation-batch8.md` — 裁决实施批 H —— ADR 措辞 + 列注释迁移 + 脚本 + mock 角色（2026-12-16） (~1994 tok)
 - `2026-12-16-ruling-implementation-batch9.md` — 裁决实施批 I · 计划（2026-12-16） (~3894 tok)
 - `2026-12-17-cleanup-batch1-implementation.md` — 「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17） (~9570 tok)
-- `2026-12-17-cleanup-batch2-implementation.md` — 「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17） (~21355 tok)
+- `2026-12-17-cleanup-batch2-implementation.md` — 「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17） (~22135 tok)
 - `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3884 tok)
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
 
@@ -1668,7 +1668,7 @@
 - `p10_026_data_lineage_source_check.py` — p10_026：`data_lineage.source` 加 **CHECK 约束**（TODO-284 ② · 裁决 R1）。 (~932 tok)
 - `p10_027_audit_logs_resource_index.py` — p10_027：`audit_logs` 加 **(resource_type, resource_id) 复合索引**（TODO-291 #11a）。 (~454 tok)
 - `p10_028_document_chunks_embedding_vector.py` — p10_028：`document_chunks.embedding_vector` 由 **JSONB ⇒ `vector`**（TODO-147）。 (~1818 tok)
-- `p10_029_normalize_matrix_version_purpose.py` — P10 · 批 2 Task 2：`version_purpose` **归一到 13 值版本目的词表**（**数据迁移**）。 (~1137 tok)
+- `p10_029_normalize_matrix_version_purpose.py` — P10 · 批 2 Task 2：`version_purpose` **归一到 13 值版本目的词表**（**数据迁移**）。 (~1265 tok)
 - `p10_030_project_issuance_matrix_bindings.py` — P10 · 批 2：新增 `project_issuance_matrix_bindings`（**签发链**矩阵绑定）。 (~1323 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
@@ -2075,7 +2075,7 @@
 - `clean_e2e_residue.py` — 清理 **E2E 流程级测试残留**（`pcs_pgtest` 的 public schema）—— TODO-154 剩的那一半。 (~2417 tok)
 - `compose_lane_lock.sh` — 一次性写者（compose 的 `migrate` / `seed`）的**容器侧**车道锁。 (~692 tok)
 - `compose_test_stack.sh` — **真跑一遍**测试栈（migrate + seed）并**直查库**验证结果。 (~1298 tok)
-- `default_lane_skip_baseline.txt` (~651 tok)
+- `default_lane_skip_baseline.txt` (~794 tok)
 - `docker_apt_security_upgrade.sh` — 把 **Debian 的安全更新**吸收进镜像层（TODO-221）。 (~572 tok)
 - `ensure_lane_db.py` — 真库车道的**库自检**（幂等）—— 建库 + 对齐到 head。 (~478 tok)
 - `gate_alembic_check.py` — alembic 漂移闸门（ORM ↔ 迁移漂移）—— P9-Prep PP-5。 (~638 tok)
@@ -2457,6 +2457,7 @@
 - `test_lane_lock_holder.py` — 车道锁**冲突时报出持锁者**（TODO-237）。 (~1297 tok)
 - `test_lane_script_body.py` — `lane_script_body` 的**剥注释口径**（P10-F · 评审 #27）。 (~530 tok)
 - `test_migrate_legacy_user_ids.py` — 「遗留账号迁移」脚本的守卫（TODO-137 · P10-C · T0-4）。 (~3871 tok)
+- `test_p10_029_normalize_pg.py` — PG 车道的**真库**证据：`p10_029` 在**真 PG** 上归一存量旧值。 (~2692 tok)
 - `test_prometheus_entrypoint.py` — Prometheus 容器入口脚本的守卫（P10-C · 评审 #9 / #13）。 (~1124 tok)
 - `test_pytest_default_gate.py` — `scripts/pytest_default.sh` 的 fail-closed 行为（TODO-319 · 裁决实施批 F · Task 5）。 (~1698 tok)
 - `test_pytest_e2e_gate.py` — `scripts/pytest_e2e.sh` 的形状守卫（P10-B · T1）。 (~875 tok)
@@ -2528,7 +2529,7 @@
 - `test_excel_phase_normalization.py` — 批 K（K-3 的连带缺陷）：Excel `Phase` 列的**相态归一**。 (~1536 tok)
 - `test_excel_template_version.py` — TODO-034：Excel 模板版本管理（parser + 模板 + service 三层）。 (~2886 tok)
 - `test_issuance_matrix_resolution.py` — **签发链**矩阵解析（批 2 · Task 2b · 人裁 2026-12-18 §②③④）。 (~4279 tok)
-- `test_matrix_version_purpose_vocab.py` — `version_purpose` **词表守卫**（批 2 · Task 2 · 人裁 2026-12-18 §①③）。 (~2410 tok)
+- `test_matrix_version_purpose_vocab.py` — `version_purpose` **词表守卫**（批 2 · Task 2 · 人裁 2026-12-18 §①③）。 (~2812 tok)
 - `test_meta_error_code_message_quality.py` — 词表的 **message 质量**（评审 MINOR · M-3 / M-4）。 (~1298 tok)
 - `test_meta_error_code_order_independence.py` — /*.py", recursive=True)) (~607 tok)
 - `test_meta_error_code_vocabulary.py` — meta 错误码词表**必须**含**全局 handler** 产出的信封码（TODO-291 #10）。 (~1224 tok)

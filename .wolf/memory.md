@@ -8186,3 +8186,24 @@
 | 21:33 | Edited TODOS.md | 2→5 lines | ~97 |
 | 21:57 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md | inline fix | ~78 |
 | 21:57 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~53 |
+| 22:13 | Edited pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py | expanded (+6 lines) | ~206 |
+| 22:13 | Edited pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py | 5→8 lines | ~112 |
+| 22:13 | Edited pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py | 19→19 lines | ~223 |
+| 22:13 | Edited pcs-backend/tests/services/test_matrix_version_purpose_vocab.py | 14→19 lines | ~255 |
+| 22:14 | Edited pcs-backend/tests/services/test_matrix_version_purpose_vocab.py | test_migration_does_not_map_unverified_design_value() → test_migration_maps_signed_off_legacy_values() | ~993 |
+| 22:15 | Created pcs-backend/tests/scripts/test_p10_029_normalize_pg.py | — | ~2338 |
+| 22:15 | Created pcs-backend/tests/scripts/test_p10_029_normalize_pg.py | — | ~2692 |
+| 22:18 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 4→4 lines | ~73 |
+| 22:18 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | inline fix | ~91 |
+| 22:18 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 2→2 lines | ~82 |
+| 22:19 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | inline fix | ~60 |
+| 22:19 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | inline fix | ~38 |
+| 22:19 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | expanded (+20 lines) | ~590 |
+| 22:19 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | modified feat() | ~175 |
+| 22:19 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+14 lines) | ~407 |
+| 22:19 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 6→6 lines | ~214 |
+| 22:19 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+7 lines) | ~187 |
+| 22:20 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+7 lines) | ~126 |
+| 22:20 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+10 lines) | ~247 |
+| 00:32 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | 2→2 lines | ~15 |
+| 00:32 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | expanded (+11 lines) | ~185 |

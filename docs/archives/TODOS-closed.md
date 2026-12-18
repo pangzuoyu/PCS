@@ -11147,3 +11147,117 @@ SPEC §3.2.1(1) 只写了 `Depends(current_user)`，**没说什么角色能调**
 
 ---
 
+---
+
+## TODO-330: 词表归一映射 **M1 / M4 / M5 未核字** ⇒ `DESIGN` 一行都不能进库 🟡
+
+**来源**：批 2 · Task 0 人核（映射表 §4）⇒ ⇒ ⇒ M2 / M3 已核（`pangzy` / 2026-12-18），
+余 **M1 / M4 / M5** 三条**未核**。
+
+**事实**：
+
+- 迁移 `p10_029` **只映射已核字**（`PUBLISHED → ISSUED_FOR_USE` · `DRAFT → INFORMATION_ONLY`）
+  ⇒ ⇒ ⇒ 归一后若还有不在 13 值词表内的取值 ⇒ ⇒ ⇒ **`RuntimeError`**（响亮失败，不猜映射）；
+- ⇒ ⇒ ⇒ **M1（`DESIGN → ISSUED_FOR_DESIGN`）未核 ⇒ ⇒ ⇒ `DESIGN` 一行都不能进库**
+  （进了 ⇒ 迁移炸 ⇒ 这是**设计意图**，不是故障）；
+- 两库实测**存量没有** `DESIGN`（`signature_matrices` 仅 2 行 ⇒ `DRAFT` ×1 · `PUBLISHED` ×1）
+  ⇒ ⇒ ⇒ 迁移上线时**不受影响**。
+- ⚠️ **2026-12-18 补一条实证（批 2 批末闸门）**：`DESIGN` **真实存在**于
+  **PG 测试栈** `pcs_pgtest`（**旧版种子** `014397a8` 的产物 · 批 2 的种子已改成
+  `ISSUED_FOR_DESIGN` / `ISSUED_FOR_USE`）⇒ ⇒ ⇒ 那个栈卡在 `p10_028` ⇒
+  ⇒ ⇒ `p10_029` **当场 raise** ⇒ ⇒ ⇒ `p10_030` 永远上不去 ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ ⇒ **M1 不是纯理论风险** ⇒ ⇒ ⇒ ⇒ **处置路径见 `TODO-349`**
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **但「补映射」仍只能由人核** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 本次**没有**往 `NORMALIZE_MAP` 里加 `DESIGN`
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **（不许代裁产品口径）**。
+
+**归属**：**待人核**（人名 + 日期）⇒ ⇒ ⇒ 核完 ⇒ ⇒ ⇒ **补进 `NORMALIZE_MAP`** ⇒ ⇒ ⇒
+**不许**由实现方替人核。
+
+**证据**：`pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py`
+（`NORMALIZE_MAP`）· NOTE §4 / §7 · `tests/services/test_matrix_version_purpose_vocab.py`
+（`test_migration_does_not_map_unverified_design_value` 钉住「不许偷偷映射」）·
+`.gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md` §5.0（HIGH-4）
+↪️ **已关闭**（2026-12-18 · 人核落地 · `pangzy` / 2026-12-18）
+⇒ ⇒ ⇒ **M1 / M4 / M5 三条全部核字** ⇒ ⇒ ⇒ 未核清单**清零**。
+⇒ ⇒ ⇒ **M1（`DESIGN → ISSUED_FOR_DESIGN`）已进 `NORMALIZE_MAP`**
+（`pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py`）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 存量 `DESIGN` 行**归一而不炸**（原先 `raise RuntimeError`）。
+⇒ ⇒ ⇒ **M4 / M5 = 「确认不改」** ⇒ ⇒ ⇒ 那些值**本就在 13 值词表内**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **零条映射** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不许**写成 `（X → X）` 恒等映射
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （守卫里「旧值 ∉ 13 值词表」这条不变量把它挡掉）。
+⇒ ⇒ ⇒ 守卫改写（`tests/services/test_matrix_version_purpose_vocab.py`）：
+`test_migration_does_not_map_unverified_design_value`
+⇒ ⇒ ⇒ ⇒ ⇒ **`test_migration_maps_signed_off_legacy_values`**（M1 / M2 / M3 三条都在）
+⇒ ⇒ ⇒ `test_migration_fails_loudly_on_unverified_legacy_purpose`
+⇒ ⇒ ⇒ ⇒ ⇒ 例子**从 `DESIGN` 换成真正未知的 `LEGACY_OLD_PURPOSE`**
+⇒ ⇒ ⇒ ⇒ ⇒ （`DESIGN` 已核 ⇒ 用它当「未核」的例子 ⇒ **语义反了 ⇒ 会骗人**）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **「宁可失败也不猜」这条承诺仍在**。
+⇒ ⇒ ⇒ 真库证据（新增）：`pcs-backend/tests/scripts/test_p10_029_normalize_pg.py`
+（**2 条** · PG 车道 · 真 PG 上插一行 `DESIGN` ⇒ 跑迁移 ⇒ 归一 ⇒ **只改这一行**）
+⇒ ⇒ ⇒ ⚠️ 「`DESIGN` 一行都不能进库」这条限制**随 M1 核字解除**。
+
+---
+
+## TODO-349: PG 测试栈的**存量旧值**会卡住 fail-loud 的 `p10_029` ⇒ 需要一条**可脚本化**的清理路径 🟡
+
+**来源**：批 2 批末闸门 · **PG 车道首跑红 2 条**（⇒ 见
+`.gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md` §5.0 · HIGH-4 / HIGH-5）。
+
+**事实**：
+
+- `pcs_pgtest`（PG 车道的**专属**测试库）**停在 `p10_028`** ⇒ ⇒ ⇒ 里面留着
+  **旧版种子**（`014397a8` · P10-B）写的行 ⇒ ⇒ ⇒ 其中 `signature_matrices` /
+  `deliverables` 的 `version_purpose = 'DESIGN'` ⇒ ⇒ ⇒
+- ⇒ ⇒ ⇒ `p10_029` 归一后**残留旧值检查**命中 ⇒ ⇒ ⇒ **`raise RuntimeError`**
+  ⇒ ⇒ ⇒ ⇒ **这是设计意图**（M1 未核 ⇒ 不猜映射）⇒ ⇒ ⇒ ⇒ **不是故障**；
+- ⇒ ⇒ ⇒ 迁移卡住 ⇒ ⇒ ⇒ `p10_030`（新表 `project_issuance_matrix_bindings`）**永远上不去**
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「清库作用域要满足真 PG 外键」那条用例也一起红（表不存在）。
+
+**本次处置（手工 · 已跑通）** ⇒ 删掉**旧种子**留下的 3 行（**只删过时行 · 不碰产品口径**）：
+
+```sql
+DELETE FROM project_signature_matrix_bindings WHERE matrix_id = '<旧 FLOW_MATRIX_ID>';
+DELETE FROM deliverables                    WHERE deliverable_id = '<旧 FLOW_DELIVERABLE_ID>';
+DELETE FROM signature_matrices              WHERE matrix_id = '<旧 FLOW_MATRIX_ID>';
+```
+
+⇒ ⇒ ⇒ 然后**车道自己的** `alembic upgrade head` + `seed` 把它们按**当前**种子重建
+（⇒ ⇒ ⇒ `ISSUED_FOR_USE` / `ISSUED_FOR_DESIGN`）⇒ ⇒ ⇒ PG 车道复跑 **64 passed / exit 0**。
+
+⚠️ **为什么不能靠 `seed_e2e_flows.py --reset`**：清库走 **ORM metadata** ⇒ ⇒ ⇒
+它要查**新表** `project_issuance_matrix_bindings` ⇒ ⇒ ⇒ 那张表恰恰**还没建**
+⇒ ⇒ ⇒ ⇒ **迁移卡住 ⇒ reset 也卡住** ⇒ ⇒ ⇒ ⇒ **死锁** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **必须先手工清（或重建测试栈）** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+
+⚠️ **为什么不能靠往 `NORMALIZE_MAP` 加 `DESIGN → …`**：`M1` **未核字**
+⇒ ⇒ ⇒ **不许代裁产品口径** ⇒ ⇒ ⇒ ⇒ ⇒ 见 `TODO-330`。
+
+**待办**：把上面这套「清测试栈存量旧值」**脚本化**（例如
+`scripts/clean_legacy_version_purpose.py` · 只清**不在 13 值词表内**的行）
+⇒ ⇒ ⇒ ⇒ **或者**把 PG 测试栈改成**每次车道前重建**（代价：慢）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **两条路都还没选** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+
+**归属**：**待裁**（脚本化 vs 重建）· **不影响产品口径**。
+
+**证据**：`pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py`
+（`upgrade()` 末尾的残留检查）· `pcs-backend/scripts/pytest_pg.sh` ·
+`.gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md` §5.0
+
+---
+↪️ **已关闭**（2026-12-18 · M1 核字 ⇒ **根因在源头解决**）
+⇒ ⇒ ⇒ 存量 `DESIGN` 行现在由**迁移自己归一**（`DESIGN → ISSUED_FOR_DESIGN`）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不再卡住** `p10_029` ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不需要**「可脚本化清理路径」
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （也不需要「每次车道前重建测试栈」）
+⇒ ⇒ ⇒ 真库证据：`pcs-backend/tests/scripts/test_p10_029_normalize_pg.py`
+（**2 条** · PG 车道）：① 真 PG 上插一行 `DESIGN` ⇒ 跑迁移 ⇒ 归一为
+`ISSUED_FOR_DESIGN` ⇒ 快照比对证明**只改这一行**；
+② **真正未知**的旧值（`LEGACY_OLD_PURPOSE`）⇒ 迁移**仍 `raise RuntimeError`**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「宁可失败也不猜」**没被放宽**。
+⇒ ⇒ ⇒ ⚠️ **残留（不另开条目）**：**真正未知**的旧值（词表外 + 未核）仍会挡住
+迁移 ⇒ ⇒ ⇒ 那时的处置仍是**人工**清理 ⇒ ⇒ ⇒ 但**已知**的旧值只有 `DESIGN` 一个
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 它已核 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本条的前提已不存在**。
+⇒ ⇒ ⇒ `bug-2413` 里记的 3 条手工 `DELETE`（旧种子残留）⇒ ⇒ ⇒ **不再需要**。
+
+---

@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 286 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 288 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（37 条）⇒ ⇒ **已关闭**的 286 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（35 条）⇒ ⇒ **已关闭**的 288 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -56,14 +56,12 @@
 | `TODO-327` | 🟡 | 全局默认签署矩阵的 `doc_type='RECORD'` **不在 `DeliverableType` 词表里** ⇒ **签不出任何交付物** |
 | `TODO-328` | 🟡 | 项目级 `version_sequence_allowed_purposes` 会被**矩阵的版本目的闸架空** |
 | `TODO-329` | 🟡 | `deliverables.matrix_id` 语义**降级**为「默认矩阵」（仍 NOT NULL）⇒ 将来 nullable / 删除 ⇒ **待裁** |
-| `TODO-330` | 🟡 | 词表归一映射 **M1 / M4 / M5 未核字** ⇒ `DESIGN` 一行都不能进库 |
 | `TODO-331` | 🟡 | 签发闸「矩阵已绑」被**放宽**为「两张绑定表任一命中即算已绑」⇒ **偏离登记** |
 | `TODO-332` | 🟡 | 批准链矩阵的 `version_purpose` 在新模型下**无业务含义**（不参与判定）⇒ 但 11 值守卫**仍查它** |
 | `TODO-333` | 🟡 | 前端签署矩阵页的语义变了（按 **类型 × 目的** 展示 + 新增签发绑定区）⇒ 既有用户的**心智模型**要重学 |
 | `TODO-346` | 🟡 | 共享错误码词表里 `PROJECT_ROLE_FORBIDDEN` 的文案被 AI 的角色集**覆盖** ⇒ 矩阵绑定类拒绝也显示 AI 文案 |
 | `TODO-347` | 🟡 | 前端 `ProjectTemplatePage` RF-6 是**负载型 flake**（全量并行下 `waitFor` 超时） |
 | `TODO-348` | 🟡 | AI 端点的**可观测契约变了**（已认证 + 无项目上下文：501 → 403）⇒ 需确认闸序 |
-| `TODO-349` | 🟡 | PG 测试栈的**存量旧值**（旧种子写的 `DESIGN`）会卡住 fail-loud 的 `p10_029` ⇒ 需**可脚本化**的清理路径 |
 
 
 
@@ -208,6 +206,8 @@
 > ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **M3（`DRAFT → INFORMATION_ONLY`）**
 > ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 已核字（`pangzy` / 2026-12-18）
 > ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
+
+> ✅ **2026-12-18 · 人核落地（M1 / M4 / M5 全部核字 · `pangzy`）** ⇒ 台账 **还开 37 → 35** · **已闭 286 → 288**（`TODO-330` · `TODO-349` 两条闭）⇒ ⇒ ⇒ **M1（`DESIGN → ISSUED_FOR_DESIGN`）已进 `NORMALIZE_MAP`**⇒ ⇒ ⇒ 存量 `DESIGN` 行**归一而不炸**（原先 fail-loud 挡路）⇒ ⇒ ⇒ **M4 / M5 = 「确认不改」 ⇒ 零条映射**⇒ ⇒ ⇒ 守卫改写 + 真库证据（PG 车道 **2 条**）⇒ ⇒ ⇒ 「宁可失败也不猜」**没被放宽**（真正未知的旧值仍当场炸）
 
 
 ## 🔴 P0 — 真问题（部署阻塞 / 安全）
@@ -1561,35 +1561,6 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 **证据**：`app/services/deliverable/issue.py::_resolve_issue_matrix` ·
 `app/models/deliverable.py`（`Deliverable.matrix_id`）· NOTE `docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md` §9.1
 
-## TODO-330: 词表归一映射 **M1 / M4 / M5 未核字** ⇒ `DESIGN` 一行都不能进库 🟡
-
-**来源**：批 2 · Task 0 人核（映射表 §4）⇒ ⇒ ⇒ M2 / M3 已核（`pangzy` / 2026-12-18），
-余 **M1 / M4 / M5** 三条**未核**。
-
-**事实**：
-
-- 迁移 `p10_029` **只映射已核字**（`PUBLISHED → ISSUED_FOR_USE` · `DRAFT → INFORMATION_ONLY`）
-  ⇒ ⇒ ⇒ 归一后若还有不在 13 值词表内的取值 ⇒ ⇒ ⇒ **`RuntimeError`**（响亮失败，不猜映射）；
-- ⇒ ⇒ ⇒ **M1（`DESIGN → ISSUED_FOR_DESIGN`）未核 ⇒ ⇒ ⇒ `DESIGN` 一行都不能进库**
-  （进了 ⇒ 迁移炸 ⇒ 这是**设计意图**，不是故障）；
-- 两库实测**存量没有** `DESIGN`（`signature_matrices` 仅 2 行 ⇒ `DRAFT` ×1 · `PUBLISHED` ×1）
-  ⇒ ⇒ ⇒ 迁移上线时**不受影响**。
-- ⚠️ **2026-12-18 补一条实证（批 2 批末闸门）**：`DESIGN` **真实存在**于
-  **PG 测试栈** `pcs_pgtest`（**旧版种子** `014397a8` 的产物 · 批 2 的种子已改成
-  `ISSUED_FOR_DESIGN` / `ISSUED_FOR_USE`）⇒ ⇒ ⇒ 那个栈卡在 `p10_028` ⇒
-  ⇒ ⇒ `p10_029` **当场 raise** ⇒ ⇒ ⇒ `p10_030` 永远上不去 ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ ⇒ **M1 不是纯理论风险** ⇒ ⇒ ⇒ ⇒ **处置路径见 `TODO-349`**
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **但「补映射」仍只能由人核** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 本次**没有**往 `NORMALIZE_MAP` 里加 `DESIGN`
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **（不许代裁产品口径）**。
-
-**归属**：**待人核**（人名 + 日期）⇒ ⇒ ⇒ 核完 ⇒ ⇒ ⇒ **补进 `NORMALIZE_MAP`** ⇒ ⇒ ⇒
-**不许**由实现方替人核。
-
-**证据**：`pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py`
-（`NORMALIZE_MAP`）· NOTE §4 / §7 · `tests/services/test_matrix_version_purpose_vocab.py`
-（`test_migration_does_not_map_unverified_design_value` 钉住「不许偷偷映射」）·
-`.gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md` §5.0（HIGH-4）
 
 ## TODO-331: 签发闸「矩阵已绑」被**放宽**为「两张绑定表任一命中即算已绑」⇒ **偏离登记** 🟡
 
@@ -1721,52 +1692,6 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 
 ---
 
-## TODO-349: PG 测试栈的**存量旧值**会卡住 fail-loud 的 `p10_029` ⇒ 需要一条**可脚本化**的清理路径 🟡
-
-**来源**：批 2 批末闸门 · **PG 车道首跑红 2 条**（⇒ 见
-`.gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md` §5.0 · HIGH-4 / HIGH-5）。
-
-**事实**：
-
-- `pcs_pgtest`（PG 车道的**专属**测试库）**停在 `p10_028`** ⇒ ⇒ ⇒ 里面留着
-  **旧版种子**（`014397a8` · P10-B）写的行 ⇒ ⇒ ⇒ 其中 `signature_matrices` /
-  `deliverables` 的 `version_purpose = 'DESIGN'` ⇒ ⇒ ⇒
-- ⇒ ⇒ ⇒ `p10_029` 归一后**残留旧值检查**命中 ⇒ ⇒ ⇒ **`raise RuntimeError`**
-  ⇒ ⇒ ⇒ ⇒ **这是设计意图**（M1 未核 ⇒ 不猜映射）⇒ ⇒ ⇒ ⇒ **不是故障**；
-- ⇒ ⇒ ⇒ 迁移卡住 ⇒ ⇒ ⇒ `p10_030`（新表 `project_issuance_matrix_bindings`）**永远上不去**
-  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「清库作用域要满足真 PG 外键」那条用例也一起红（表不存在）。
-
-**本次处置（手工 · 已跑通）** ⇒ 删掉**旧种子**留下的 3 行（**只删过时行 · 不碰产品口径**）：
-
-```sql
-DELETE FROM project_signature_matrix_bindings WHERE matrix_id = '<旧 FLOW_MATRIX_ID>';
-DELETE FROM deliverables                    WHERE deliverable_id = '<旧 FLOW_DELIVERABLE_ID>';
-DELETE FROM signature_matrices              WHERE matrix_id = '<旧 FLOW_MATRIX_ID>';
-```
-
-⇒ ⇒ ⇒ 然后**车道自己的** `alembic upgrade head` + `seed` 把它们按**当前**种子重建
-（⇒ ⇒ ⇒ `ISSUED_FOR_USE` / `ISSUED_FOR_DESIGN`）⇒ ⇒ ⇒ PG 车道复跑 **64 passed / exit 0**。
-
-⚠️ **为什么不能靠 `seed_e2e_flows.py --reset`**：清库走 **ORM metadata** ⇒ ⇒ ⇒
-它要查**新表** `project_issuance_matrix_bindings` ⇒ ⇒ ⇒ 那张表恰恰**还没建**
-⇒ ⇒ ⇒ ⇒ **迁移卡住 ⇒ reset 也卡住** ⇒ ⇒ ⇒ ⇒ **死锁** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **必须先手工清（或重建测试栈）** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-
-⚠️ **为什么不能靠往 `NORMALIZE_MAP` 加 `DESIGN → …`**：`M1` **未核字**
-⇒ ⇒ ⇒ **不许代裁产品口径** ⇒ ⇒ ⇒ ⇒ ⇒ 见 `TODO-330`。
-
-**待办**：把上面这套「清测试栈存量旧值」**脚本化**（例如
-`scripts/clean_legacy_version_purpose.py` · 只清**不在 13 值词表内**的行）
-⇒ ⇒ ⇒ ⇒ **或者**把 PG 测试栈改成**每次车道前重建**（代价：慢）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **两条路都还没选** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-
-**归属**：**待裁**（脚本化 vs 重建）· **不影响产品口径**。
-
-**证据**：`pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py`
-（`upgrade()` 末尾的残留检查）· `pcs-backend/scripts/pytest_pg.sh` ·
-`.gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md` §5.0
-
----
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
@@ -1774,6 +1699,8 @@ DELETE FROM signature_matrices              WHERE matrix_id = '<旧 FLOW_MATRIX_
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-330` | 词表归一映射 **M1 / M4 / M5 未核字** ⇒ `DESIGN` 一行都不能进库 ✅ 已闭（2026-12-18 · 人核落地 · `pangzy` / 2026-12-18）⇒ ⇒ ⇒ **M1 / M4 / M5 三条全部核字** ⇒ ⇒ ⇒ 未核清单**清零** ⇒ ⇒ ⇒ **M1（`DESIGN → ISSUED_FOR_DESIGN`）已进 `NORMALIZE_MAP`**（`p10_029`）⇒ ⇒ ⇒ 存量 `DESIGN` 行**归一而不炸**（原先 `raise RuntimeError`）⇒ ⇒ ⇒ **M4 / M5 = 「确认不改」** ⇒ ⇒ ⇒ 那些值**本就在 13 值词表内** ⇒ ⇒ ⇒ **零条映射** ⇒ ⇒ ⇒ **不许**写成 `（X → X）` 恒等映射（守卫里「旧值 ∉ 13 值词表」这条不变量把它挡掉）⇒ ⇒ ⇒ 守卫改写：`test_migration_does_not_map_unverified_design_value` ⇒ **`test_migration_maps_signed_off_legacy_values`**（M1 / M2 / M3 三条都在）⇒ ⇒ ⇒ `test_migration_fails_loudly_on_unverified_legacy_purpose` 的例子**从 `DESIGN` 换成真正未知的 `LEGACY_OLD_PURPOSE`**（`DESIGN` 已核 ⇒ 用它当「未核」的例子 ⇒ **语义反了 ⇒ 会骗人**）⇒ ⇒ ⇒ **「宁可失败也不猜」这条承诺仍在** ⇒ ⇒ ⇒ 真库证据（新增 · PG 车道 · **2 条**）：`pcs-backend/tests/scripts/test_p10_029_normalize_pg.py` ⇒ ⇒ ⇒ ⚠️ 「`DESIGN` 一行都不能进库」这条限制**随 M1 核字解除** | 2026-12-18 |
+| `TODO-349` | PG 测试栈的**存量旧值**（旧种子写的 `DESIGN`）会卡住 fail-loud 的 `p10_029` ⇒ 需**可脚本化**的清理路径 ✅ 已闭（2026-12-18 · M1 核字 ⇒ **根因在源头解决**）⇒ ⇒ ⇒ 存量 `DESIGN` 行现在由**迁移自己归一** ⇒ ⇒ ⇒ **不再卡住** `p10_029` ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不需要**「可脚本化清理路径」⇒ ⇒ ⇒ 也不需要「每次车道前重建测试栈」⇒ ⇒ ⇒ 真库证据：`pcs-backend/tests/scripts/test_p10_029_normalize_pg.py`（**2 条** · PG 车道）：① 真 PG 上插一行 `DESIGN` ⇒ 跑迁移 ⇒ 归一为 `ISSUED_FOR_DESIGN` ⇒ 快照比对证明**只改这一行**；② **真正未知**的旧值（`LEGACY_OLD_PURPOSE`）⇒ 迁移**仍 `raise RuntimeError`** ⇒ ⇒ ⇒ **「宁可失败也不猜」没被放宽** ⇒ ⇒ ⇒ ⚠️ **残留（不另开条目）**：**真正未知**的旧值仍会挡迁移 ⇒ 那时仍需**人工**清理 ⇒ ⇒ ⇒ 但**已知**的旧值只有 `DESIGN` 一个 ⇒ 它已核 ⇒ ⇒ ⇒ **本条前提已不存在** ⇒ ⇒ ⇒ `bug-2413` 里记的 3 条手工 `DELETE` ⇒ ⇒ ⇒ **不再需要** | 2026-12-18 |
 | `TODO-150` | AI 端点的权限模型待定（现在任何已认证用户都能调，但一律 501） ✅ 已闭（2026-12-18 · 完全清理批 2 · Task 11 · commit `12e3605b`）⇒ ⇒ ⇒ 裁决 P4 落地：AI 端点 = **项目内角色**闸（放行 `DESIGNER` / `PROJECT_LEAD` ⇒ 其余 4 角色 **403**）⇒ ⇒ ⇒ 新依赖 `_ai_project_role_guard`（读**原始 body** 取 `context.projectId` ⇒ ⇒ ⇒ 避免 body 参数依赖合成 `BodyModel` ⇒ **OpenAPI 无漂移**）⇒ ⇒ ⇒ **两道闸都要**（`check_project_access_or_404` ⇒ 跨项目 **404** · `require_project_role` ⇒ **403** —— 只挂后者时**无授权行**的用户会被放行 ⇒ ⇒ ⇒ 跨项目洞）⇒ ⇒ ⇒ 依赖序 `current_actor`(401) → **出口闸(503)** → **角色闸(403)** → 501 ⇒ ⇒ ⇒ **既有码先赢**（契约零变化）⇒ ⇒ ⇒ `projectId` 解析失败 ⇒ **422 `VALIDATION_ERROR`**（不是 403）⇒ ⇒ ⇒ `AiKnowledgeSearchRequest` 补 `context`（**只有它缺** · 其余四个已有）⇒ ⇒ ⇒ 契约补 **403 分支**（`_AI_501`）⇒ ⇒ ⇒ 用例 `tests/api/v1/test_ai_project_role_guard.py`（**5 端点 × 6 角色**矩阵 + 4 条边界 + 词表可查）⇒ ⇒ ⇒ ⚠️ 落地偏离：403 码**复用 `PROJECT_ROLE_FORBIDDEN`**（裁决原写 `ROLE_FORBIDDEN`）⇒ ⇒ ⇒ 共享词表文案被覆盖 ⇒ 登记 `TODO-346`；⚠️ 「已认证 + 无项目上下文」从 501 变 403 ⇒ 登记 `TODO-348` | 2026-12-18 |
 | `TODO-307` | 裁决实施批 C 最终评审的 **6 条 MINOR + 1 条余项** ✅ 已闭（2026-12-18 · 完全清理批 2 · Task 10 · commit 见提交信息）⇒ ⇒ ⇒ **M1 / M2 / M4 / M5 / M7**（裁决实施批 I · T7）· **I6**（批 1 · `bb46a253`）· **M8**（本批）⇒ ⇒ ⇒ **M8 落地**：`confirm-recalc` 白名单放开到「**8 个来源模块** ∪ `PipingResult`」（真相源派生 · 不手抄第二张表）⇒ ⇒ ⇒ 取记录改按 `record_type` 解析模型（复用 `_load_record` ⇒ 404 文案逐字同形 ⇒ 存在性不泄露）⇒ ⇒ ⇒ `PipingResult` 的查询**逐字未变** ⇒ ⇒ ⇒ 补 `RECORD_TYPE_REGISTRY` 的 **`PsvResult`**（8 个来源模块里唯一此前没登记的 ⇒ 缺它 ⇒ `_load_record` 找不到模型 ⇒ PSV 的 STALE 记录进不去）⇒ ⇒ ⇒ 注册表 22 → 23 类 ⇒ ⇒ ⇒ 用例 `tests/api/v1/test_change_impact_all_modules.py`（**9 条**）⇒ ⇒ ⇒ **零迁移** ⇒ ⇒ ⇒ ⚠️ `scan_stale()` 仍是**全局**（跨项目连带标 STALE）⇒ ⇒ ⇒ 已登记 `TODO-338` · **待人核**（不代裁） | 2026-12-18 |
 | `TODO-308` | 设备一览表的**交付物签署发布**未做（需产品定签署矩阵与审批角色） ✅ 已闭（2026-12-18 · 完全清理批 2 · Task 6 · commits `ec41b232` + `9d365d53`）⇒ ⇒ ⇒ 裁决 2026-12-17 **A1③** 落地：**两段式**（段 A 请求 ⇒ 四道闸 + 解析矩阵 + 交付物 `PENDING` ⇒ **不产发布件**；段 B 签署链最后一步 ⇒ **产出发布件** + 审计 `EQUIP_LIST_PUBLISHED` ⇒ 与 `sign_status=APPROVED` **同一事务**）⇒ ⇒ ⇒ 矩阵口径（实施参数 P1）= `doc_type=EQUIP_LIST` · `version_purpose=ISSUED_FOR_USE` · 两步签 `DESIGNER` → `APPROVER` ⇒ ⇒ ⇒ **没绑 ⇒ 409 `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND`**（裁决明写「明确报错，不静默放行」）⇒ ⇒ ⇒ 绑定来源：**新项目**在 `POST /projects` **同批**建（`app/api/v1/projects.py::create_project`）· **存量项目**走 `pcs-backend/scripts/seed_equip_list_issuance_matrix.py`（幂等 · 不覆盖人工配置 · 部署条目 `docs/deploy-prerequisites.md` §⑧）⇒ ⇒ ⇒ 用例 **6 + 11 条** ⇒ ⇒ ⇒ **契约变更**（响应改「交付物 + 签署状态」· 前端**零调用方**）⇒ ⇒ ⇒ **零迁移** | 2026-12-18 |
