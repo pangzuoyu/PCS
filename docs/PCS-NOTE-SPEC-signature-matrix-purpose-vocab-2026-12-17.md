@@ -1,7 +1,7 @@
 # SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表
 
-> **状态**：🟡 **待人核（4 / 5 条）**（**本批唯一硬阻塞** · 核完才允许上线迁移）
-> ⇒ ⇒ ⇒ **M3 已核**（`pangzy` / 2026-12-18）· 余 **M1 / M2 / M4 / M5** 待核
+> **状态**：🟡 **待人核（3 / 5 条）**（**本批唯一硬阻塞** · 核完才允许上线迁移）
+> ⇒ ⇒ ⇒ **M3 / M2 已核**（`pangzy` / 2026-12-18）· 余 **M1 / M4 / M5** 待核
 > **日期**：2026-12-17（实测数据 2026-12-18）
 > **依据**：`docs/ce-decisions/2026-12-17-open-item-rulings.md`（裁决 **A2** + 实施参数 **P3** · 人裁于 2026-12-17）
 > **计划**：`docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md`（Task 0）
@@ -68,7 +68,7 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
 | # | 旧值 | → 新值 | 依据 | 影响面 | **核字** |
 |---|---|---|---|---|---|
 | **M1** | `DESIGN` | `ISSUED_FOR_DESIGN` | P3 | 矩阵（`scripts/seed_e2e_flows.py:709` 建 `E2E_FLOWS_RECORD_3_LEVEL`）+ 交付物侧（`:759`）+ 测试 2 处 | ⬜ 待核 |
-| **M2** | `PUBLISHED` | `ISSUED_FOR_USE` | P3 | 矩阵（`app/services/signature_matrix_service.py:874` 建 `DEFAULT_RECORD_3_LEVEL`）+ 测试 6 处 | ⬜ 待核 |
+| **M2** | `PUBLISHED` | `ISSUED_FOR_USE` | P3 + **人裁** | 矩阵（`app/services/signature_matrix_service.py:874` 建 `DEFAULT_RECORD_3_LEVEL`）+ 测试 6 处 | ✅ **`pangzy`** / 2026-12-18 —— Q1「**它是记录级（计算书/记录）批准链**」· Q2「**接受**一模块一目的」· Q3「`doc_type` **不需要**对齐」· 取值「**A · 接受收窄**」+「**`ISSUED_FOR_USE` 和 issue for design 类似**」（⇒ 正式段 6 值**实现等价** ⇒ 收窄的代价**只是标签**）⇒ ⇒ ⇒ **P3 原值 `ISSUED_FOR_USE`**（见 §4 ⑦⑧）|
 | **M3** | `DRAFT` | `INFORMATION_ONLY` | P3 + **人裁** | 矩阵（`app/services/project_template_service.py:534` 建 `TPL_SIGNATURE_MATRIX` + `scripts/seed_project_templates.py:227`）+ 测试 2 处 | ✅ **`pangzy` / 2026-12-18** —— 「**M3 归到 INFORMATION_ONLY 是对的 · draft 本身就不需要签署**」|
 | **M4** | `ISSUED_FOR_CHANGE` | `ISSUED_FOR_CHANGE`（**不改**）| P3 | 已是 13 值 | ⬜ 待核（确认「不改」）|
 | **M5** | 其余 9 个 13 值 | **不改** | 已是 13 值 | — | ⬜ 待核（确认「不改」）|
@@ -91,7 +91,7 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
 ⇒ ⇒ ⇒ ⚠️ **且 `UniqueConstraint(project_id, module)` ⇒ 一模块一矩阵**
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **同项目同模块换矩阵 ⇒ 需先解绑**（已登记为批 2 未解问题 #2）。
 
-### ⚠️ M2 的详细分析（**待人裁** · 2026-12-18 实测补正）
+### ✅ M2 的详细分析（**已由人裁决 · 2026-12-18**）
 
 **M2 = `PUBLISHED → ISSUED_FOR_USE`**（SPEC：「**使用发布**」· `spec/版本与版次管理增补规格说明书.md:173`）
 落在**全局内置矩阵 `DEFAULT_RECORD_3_LEVEL`** 上（`app/services/signature_matrix_service.py:870-877`）。
@@ -159,27 +159,66 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
    ⇒ ⇒ ⇒ 严格相等闸 = 把它拦死 ⇒ ⇒ ⇒ Task 3 已知必红 **③** 就是它
    （处方：**换目的另起交付物** ⇒ 不许把比对放宽）。
 
-#### ⑥ M2 要人回答的 **3 问**
+#### ⑥ M2 要人回答的 **3 问**（**✅ 已答 · 2026-12-18**）
 
-| # | 问题 | 现状线索 |
+| # | 问题 | 人答 |
 |---|---|---|
-| **Q1** | `DEFAULT_RECORD_3_LEVEL` 到底服务哪个版本目的？ | 它是**记录级**（计算书/记录）批准链 ⇒ 计算书通常是**设计阶段产物** ⇒ 严格讲 `ISSUED_FOR_DESIGN`（设计发布）比 `ISSUED_FOR_USE`（使用发布）更贴 ⇒ 但 P3 选的是 `ISSUED_FOR_USE` |
-| **Q2** | 接受「**一模块一目的**」吗？ | 一旦归一 ⇒ 该矩阵**只服务一个版本目的** ⇒ 其余 12 值全部签不出（对这个全局默认矩阵 = 对所有新项目）⇒ 与项目级 `allowed_purposes` 重叠 |
-| **Q3** | 要不要顺手把 `doc_type='RECORD'` 也对齐？ | ⚠️ **`RECORD` 不是 `DeliverableType` 的值** ⇒ 该矩阵签不出东西（事实 A）⇒ ⚠️ **但这超出本批范围**（`doc_type` 归一是 Task 4 的 `EQUIP_LIST` 矩阵那条）⇒ ⇒ ⇒ **本批只归一 purpose · `doc_type` 留待登记** |
+| **Q1** | `DEFAULT_RECORD_3_LEVEL` 到底服务哪个版本目的？ | ✅ 「**它是记录级（计算书/记录）批准链**」⇒ ⇒ ⇒ ⇒ **它是全局兜底的记录级链** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不绑死某个设计阶段** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **取 P3 原值 `ISSUED_FOR_USE`**（SPEC「使用发布」· 正式段 · 签署要求与其它 3 个正式段相同 ⇒ 不改签署层级）|
+| **Q2** | 接受「**一模块一目的**」吗？ | ✅ **接受** ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **连带代价人已确认**：其余 12 值签不出 · 项目级 `allowed_purposes` 被架空 |
+| **Q3** | 要不要顺手把 `doc_type='RECORD'` 也对齐？ | ✅ **不需要** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **本批只归一 purpose** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **「`RECORD` 不在 `DeliverableType` 里」这件事另立条目**（不在批 2 范围）|
 
-#### ⑦ 建议（**待人裁**）
+#### ⑦ 结论（**✅ 人裁 · 取值 A · 2026-12-18**）
 
-**接受 P3 原值 `PUBLISHED → ISSUED_FOR_USE`** —— 理由：
+**人驳回**（`pangzy` / 2026-12-18）：「**`ISSUED_FOR_USE` 是正式版的一个值**」
+⇒ ⇒ ⇒ ⇒ ⚠️ **本文件原 ⑦ 的第 3 点论证作废**（原文：「全局默认矩阵 = 产品级兜底 ⇒
+兜底档不该绑死某个设计阶段」⇒ ⇒ ⇒ **而 `ISSUED_FOR_USE` = SPEC「**使用发布**」
+⇒ ⇒ ⇒ 恰恰绑死「使用」阶段 ⇒ ⇒ ⇒ 论证与结论打架**）⇒ ⇒ ⇒ **不许拿它当理由**。
 
-1. **今天零行为影响**（事实 A + B）⇒ ⇒ ⇒ 选错的代价**现在**趋近于 0；
-2. **语义上最中性** —— SPEC 里 4 个正式段（设计/采购/施工/使用发布）的
-   **签署要求完全相同**（Originator + Checker + Approver + Customer）
-   ⇒ ⇒ ⇒ `ISSUED_FOR_USE` 不会像 ALPHA 段那样**改签署层级** ⇒ ⇒ ⇒ 对一个**全局默认**矩阵最安全；
-3. **全局默认矩阵 = 产品级兜底** ⇒ 兜底档不该绑死某个设计阶段。
+⇒ ⇒ ⇒ **剩下的真问题不是「该选哪个值」** ⇒ ⇒ ⇒ **是「词表缺一档」**：
 
-⚠️ **留档**：若将来 RECORD 模块要签「设计发布」的正式计算书
-⇒ ⇒ ⇒ 需**另建矩阵**（新矩阵给 `ISSUED_FOR_DESIGN`）
-⇒ ⇒ ⇒ 且须**先解绑**（`(project_id, module)` 唯一 ⇒ 一模块一矩阵）⇒ ⇒ ⇒ **已登记为批 2 未解问题 #2**。
+| # | 事实 | 出处 |
+|---|---|---|
+| ① | `PUBLISHED` 的语义 = **泛指的「正式发布」**（不是某个阶段）| 词表语义 |
+| ② | 13 值里**没有**「泛指正式发布」这一档 ⇒ 正式段 6 个值**全是阶段特定**（设计/采购/施工/使用/投标/变更）| `revision_sequence.py:90-97` · SPEC `:165-178` |
+| ③ | ⇒ ⇒ ⇒ **任何**从 `PUBLISHED` 出发的映射都必然是一次**收窄** ⇒ ⇒ ⇒ **没有能保住「泛指正式」的选项** | 推论 |
+| ④ | `signature_matrices.version_purpose` 是 **NOT NULL**（`app/models/deliverable.py:227` · `String(40)` 无 `nullable=True`）⇒ ⇒ ⇒ 「置空 / 无目的」**不是免费选项**（要改列 + 迁移）| 实测 |
+| ⑤ | 该列**今天只被回显**（`app/api/v1/signature_matrices.py:102`）⇒ ⇒ ⇒ 不被任何闸读 ⇒ ⇒ ⇒ **今天怎么填都不改行为** | 实测 |
+
+⇒ ⇒ ⇒ **三条路**（**人裁：走 A**）：
+
+| 路 | 做法 | 代价 | 批次影响 |
+|---|---|---|---|
+| **A** ✅ | **接受收窄** ⇒ `PUBLISHED → ISSUED_FOR_USE`（P3 原值）| 默认记录级链**只能**签「使用发布」 | ✅ **批 2 内零改动** |
+| **B** | **扩词表** ⇒ 加第 14 个值（如 `FORMAL_RELEASE` / 沿用 `PUBLISHED`）| 动 `revision_sequence.py`（ALPHA/FORMAL 集合 + `next_rev` 分支）· `deliverable_write.py` 的 `VersionPurpose` Literal · `app/schemas/signature_matrix.py` · SPEC 修订 | ⚠️ **超出批 2** ⇒ ⇒ ⇒ **需新裁决**（A 组已裁 ⇒ 要回裁）|
+| **C** | **让该列可空** / 给「批准链型矩阵」一个不绑版本目的的语义 | 改列 + 迁移 + schema | ⚠️ **超出批 2** ⇒ ⇒ ⇒ **需新裁决** |
+
+⇒ ⇒ ⇒ **裁决（2026-12-18）= 走 A** ⇒ ⇒ ⇒ **M2 定案 `PUBLISHED → ISSUED_FOR_USE`**（P3 原值）
+⇒ ⇒ ⇒ ⇒ ⚠️ **B 的缺口另立 TODO**（「13 值词表缺『泛指正式发布』一档」+「`doc_type='RECORD'` 不在 `DeliverableType` 里 ⇒ 默认矩阵签不出东西」⇒ 两条一起登记）
+
+#### ⑧ 人判第二条（**2026-12-18**）：「`ISSUED_FOR_USE` 其实和 issue for design 类似」⇒ ⇒ ⇒ **实测成立** ⇒ ⇒ ⇒ **「收窄」的反对意见消失** ⇒ ⇒ ⇒ ⇒ ⇒ **B / C 的动机随之消失**
+
+**实测：正式段 6 个值在 PCS 里**行为完全等价**（逐条对过源码）**
+
+| 维度 | `ISSUED_FOR_USE` | `ISSUED_FOR_DESIGN` | 有差异？ |
+|---|---|---|---|
+| **rev 形状**（`next_rev` · `revision_sequence.py:249-263`）| 数字 +1 | 数字 +1 | ❌ 无（都落 `else` 的正式分支）|
+| **签署要求**（SPEC `:165-178`）| Originator+Checker+Approver+Customer | 同 | ❌ 无 |
+| **手动 rev 校验**（`validate_manual_rev` · `:340-352`）| 纯数字段 | 纯数字段 | ❌ 无（都落 `else` 分支）|
+| **`issue.py` 的专属闸** | 无 | 无 | ❌ 无（只有 VOID / ALPHA / `INFORMATION_ONLY` / `AS_BUILT` 有专属分支）|
+| **唯一有差别的地方** | **幂等探针按 purpose 区分**（`issue.py:123`）⇒ 同交付物可签 2 个正式目的 ⇒ rev 递增 | 同 | ⚠️ **仅此一处** |
+
+⇒ ⇒ ⇒ ⇒ **⇒ 「选哪个正式值」纯属**标签** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不是词表缺一档**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **⇒ B / C 的动机消失**（原「词表缺『泛指正式发布』一档」的判断**降级**为「正式段 6 值实现上等价 ⇒ 选值靠约定不靠机制」）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **⇒ A 定案不再动摇**。
+
+⚠️ **连带（须记进台账）**：加了严格矩阵闸后 ⇒ ⇒ ⇒ 矩阵只给**一个** purpose
+⇒ ⇒ ⇒ ⇒ ⇒ `deliverable_versions` 里同一交付物的 `version_purpose` **再也不可能有两个不同值**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **幂等探针的「purpose」维度就此退化**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ （退回后再签**同**目的 ⇒ 仍走「只问有没有**未退回**的版本」⇒ 仍能 rev+1 ⇒ 不受影响）
+
+⚠️ **留档（触发条件）**：一旦有人把 `doc_type` 改成合法的 `DeliverableType`
+（或新增 `RECORD` 交付物类型）⇒ ⇒ ⇒ 「只能签使用发布」就从**纸面**变成**真限制**
+⇒ ⇒ ⇒ 那时**重新裁**（但 ⚠️ 按 ⑧ ⇒ 正式段 6 值等价 ⇒ **代价仍然只是标签** ⇒ ⇒ ⇒ 未必需要回裁）。
 
 ## 5 · 旧值出现的**全部**位置（**代码工厂 + 测试** · 2026-12-18 全仓扫）
 
@@ -191,7 +230,7 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
 | # | 位置 | 侧 | 现值 | 建议新值 |
 |---|---|---|---|---|
 | ① | `app/services/project_template_service.py:534` | **矩阵** | `DRAFT` | `INFORMATION_ONLY`（✅ **已裁 2026-12-18**）|
-| ② | `app/services/signature_matrix_service.py:874` | **矩阵** | `PUBLISHED` | `ISSUED_FOR_USE`（**待 M2 裁决** · 见 §4「M2 的详细分析」）|
+| ② | `app/services/signature_matrix_service.py:874` | **矩阵** | `PUBLISHED` | `ISSUED_FOR_USE`（✅ **已裁 2026-12-18** · 见 §4「M2 的详细分析」）|
 | ③ | `scripts/seed_project_templates.py:227` | **矩阵** | `DRAFT` | 同 ① ✅ **已裁 2026-12-18** ⚠️ **计划原先漏了此处** |
 | ④ | `scripts/seed_e2e_flows.py:709` | **矩阵**（`E2E_FLOWS_RECORD_3_LEVEL`）| `DESIGN` | `ISSUED_FOR_DESIGN` |
 | ⑤ | `scripts/seed_e2e_flows.py:759` | **交付物**（`deliverables`）| `DESIGN` | `ISSUED_FOR_DESIGN` |
@@ -231,7 +270,7 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
 | 条目 | 要回答的问题 |
 |---|---|
 | **M1** `DESIGN → ISSUED_FOR_DESIGN` | `E2E_FLOWS_RECORD_3_LEVEL` 是 E2E 专用矩阵 ⇒ 归一后**仍签得出**正式版吗？（`ISSUED_FOR_DESIGN` 是正式段 ⇒ rev 走数字 +1 ⇒ ✅）|
-| **M2** `PUBLISHED → ISSUED_FOR_USE` | **3 问**（详见 §4「M2 的详细分析」）：Q1 到底服务哪个版本目的？Q2 接受「一模块一目的」吗？Q3 `doc_type='RECORD'` 要不要一起对齐（**本批不答 · 越界**）？|
+| ~~**M2** `PUBLISHED → ISSUED_FOR_USE`~~ | ✅ **已核**（`pangzy` / 2026-12-18）—— Q1「它是记录级（计算书/记录）批准链」· Q2「**接受**一模块一目的」· Q3「`doc_type` **不需要**对齐」· 取值「**A · 接受收窄**」⇒ ⚠️ 追问「`ISSUED_FOR_USE` 是正式版的一个值」⇒ ⇒ ⇒ **人判第二条**：「`ISSUED_FOR_USE` 其实和 issue for design 类似」（⇒ **实测成立** ⇒ 正式段 6 值实现等价 ⇒ 收窄的代价只是标签）⇒ ⇒ ⇒ **定案 `ISSUED_FOR_USE`** |
 | ~~**M3** `DRAFT → INFORMATION_ONLY`~~ | ✅ **已核**（`pangzy` / 2026-12-18）—— 「draft 本身就不需要签署」⇒ 归 `INFORMATION_ONLY` 自洽 ⇒ **正式计算书签不出来这条代价人已接受**|
 | **M4 / M5** 不改 | 确认「已是 13 值 ⇒ 不改」⇒ 13 个值逐个过一眼即可 |
 
@@ -243,13 +282,13 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
 | # | 未核条目 | 阻塞谁 |
 |---|---|---|
 | 1 | **M1** `DESIGN → ISSUED_FOR_DESIGN` | Task 2 迁移 · Task 3 闸 |
-| 2 | **M2** `PUBLISHED → ISSUED_FOR_USE` | 同上（**详见 §4「M2 的详细分析」**）|
-| 3 | **M4** `ISSUED_FOR_CHANGE` 不改 | 同上 |
-| 4 | **M5** 其余 9 值不改 | 同上 |
+| 2 | **M4** `ISSUED_FOR_CHANGE` 不改 | 同上 |
+| 3 | **M5** 其余 9 值不改 | 同上 |
 
 ✅ **已核**：**M3** `DRAFT → INFORMATION_ONLY`（`pangzy` / 2026-12-18）
+· **M2** `PUBLISHED → ISSUED_FOR_USE`（`pangzy` / 2026-12-18 · 取值 A · 正式段 6 值等价）
 
-⇒ ⇒ ⇒ **4 条待核** ⇒ ⇒ ⇒ ⇒ **Task 2（迁移 `p10_029`）不得上线** ⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ **3 条待核** ⇒ ⇒ ⇒ ⇒ **Task 2（迁移 `p10_029`）不得上线** ⇒ ⇒ ⇒ ⇒
 ⇒ ⇒ ⇒ ⇒ **Task 3 的比对闸会把未核的行全部拦死** ⇒ ⇒ ⇒ ⇒ ⇒ **先核，再动迁移**。
 
 ---

@@ -23,7 +23,7 @@
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（20 条）⇒ ⇒ **已关闭**的 280 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（22 条）⇒ ⇒ **已关闭**的 280 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -47,6 +47,8 @@
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
 | `TODO-299` | 🟡 | 签署矩阵的**目的**与**具体版本**之间仍无约束（一张矩阵可签多种目的） |
+| `TODO-327` | 🟡 | 全局默认签署矩阵的 `doc_type='RECORD'` **不在 `DeliverableType` 词表里** ⇒ **签不出任何交付物**（第一道闸就 409）|
+| `TODO-328` | 🟡 | 项目级 `version_sequence_allowed_purposes` 会被**矩阵的版本目的闸架空**（矩阵闸更严 + 一项目一矩阵 ⇒ 项目级配置对同一交付物类型失效）|
 
 
 
@@ -1275,6 +1277,66 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 **证据**：`pcs-backend/app/services/deliverable/issue.py::_assert_matrix_scope`
 （只比 `doc_type`）· `pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py`
 （`test_matrix_version_purpose_is_descriptive_only`）。
+
+---
+
+# 2026-12-18 · 完全清理批 2 · Task 0 人核带出（2 条）
+
+> **来源**：`docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md`
+> 的**逐条人核**（M1~M5）⇒ ⇒ ⇒ **两条都是「本批明确不做」的**（越出批 2 范围 ⇒ ⇒ ⇒ 登记而非夹带）。
+> ⚠️ 人裁时**明确否掉了**其中一条的修法（M2 · Q3「`doc_type` **不需要**对齐」）⇒ ⇒ ⇒
+> ⇒ ⇒ ⇒ **登记的是「缺口 + 为什么本批不做」** ⇒ ⇒ ⇒ **不是「已同意修」**。
+
+## TODO-327: 全局默认签署矩阵的 `doc_type='RECORD'` **不在 `DeliverableType` 词表里** ⇒ **签不出任何交付物** 🟡
+
+**来源**：批 2 · Task 0 人核 M2（`DEFAULT_RECORD_3_LEVEL` 的 `version_purpose` 取值）时的实测。
+
+**事实**：
+
+- 全局内置矩阵 `DEFAULT_RECORD_3_LEVEL` 的 `doc_type='RECORD'`（`app/services/signature_matrix_service.py:873`）；
+- `DeliverableType` 枚举（`app/core/enums.py:183-216`）里**没有 `RECORD`**
+  （有 `CALCULATION_BOOK` / `CHANGE_NOTICE` / `EQUIP_LIST` / `PUMP_DATASHEET` … **12 个值，无 `RECORD`**）；
+- ⇒ ⇒ ⇒ 签发闸第一道 `_assert_matrix_scope`（`issue.py:429`）比 `matrix.doc_type` vs
+  `deliverable.deliverable_type` ⇒ ⇒ ⇒ **任何走这张矩阵的签发都会 409 `DELIVERABLE_MATRIX_TYPE_MISMATCH`**
+  ⇒ ⇒ ⇒ ⇒ **这张矩阵今天签不出任何东西** ⇒ ⇒ ⇒ ⇒ **它的 `version_purpose` 取值对签发路径零行为差异**；
+- **附带观察**（人判第二条触发）：**正式段 6 个版本目的在实现上完全等价** ——
+  `ISSUED_FOR_DESIGN` / `_PURCHASE` / `_CONSTRUCTION` / `_USE` / `_BID` / `_CHANGE`
+  ⇒ rev 形状同（`next_rev` 落同一条正式分支 · `revision_sequence.py:249-263`）·
+  签署要求同（SPEC `:165-178`）· 手动 rev 校验同（`validate_manual_rev` 同一条 `else` 分支）·
+  `issue.py` 无专属闸 ⇒ ⇒ ⇒ **唯一差别 = 幂等探针按 purpose 区分**（`issue.py:123`）
+  ⇒ ⇒ ⇒ ⇒ **「选哪个正式值」纯属标签**。
+
+**人裁（2026-12-18）**：M2 · Q3「`doc_type` **不需要**对齐」
+⇒ ⇒ ⇒ ⇒ **本批只归一 `version_purpose` · `doc_type` 不动** ⇒ ⇒ ⇒ ⇒ **本条登记为缺口**。
+
+**归属**：**待产品裁决**（改 `doc_type` 语义 = 改矩阵「签哪类文件」的契约 ⇒ 影响面超出批 2）。
+
+**证据**：`app/services/signature_matrix_service.py:870-877` · `app/core/enums.py:183-216`
+· `app/services/deliverable/issue.py:429` · `app/services/revision_sequence.py:249-263` / `:340-352`
+
+## TODO-328: 项目级 `version_sequence_allowed_purposes` 会被**矩阵的版本目的闸架空** 🟡
+
+**来源**：批 2 · Task 0 人核 M2 · Q2「**接受**一模块一目的」的**连带代价**。
+
+**事实**：
+
+- 项目级闸已经存在：`projects.version_sequence_allowed_purposes`
+  ⇒ 签发时 `issue.py:197` 判「本项目允许的版本目的」（**空 = 不限制** ⇒ 错误码 `VERSION_PURPOSE_NOT_ALLOWED`）；
+- 批 2 Task 3 要加的**第二道比对**（矩阵目的 vs 请求目的 ⇒ 409 `DELIVERABLE_MATRIX_PURPOSE_MISMATCH`）
+  ⇒ ⇒ ⇒ **比项目级闸更严**（矩阵只给**一个** purpose）；
+- ⇒ ⇒ ⇒ 项目想放开某个目的 ⇒ **改项目配置也没用**（矩阵是**全局单例** + `UniqueConstraint(project_id, module)`
+  ⇒ **一项目一矩阵** ⇒ 换矩阵须先解绑）；
+- ⇒ ⇒ ⇒ 且加了矩阵闸后 ⇒ ⇒ ⇒ 同一交付物的 `deliverable_versions.version_purpose`
+  ⇒ ⇒ ⇒ **再也不可能有两个不同值** ⇒ ⇒ ⇒ ⇒ **幂等探针的「purpose」维度就此退化**。
+
+**人裁（2026-12-18）**：M2 · Q2「**接受**一模块一目的」⇒ ⇒ ⇒ ⇒ **连带代价人已确认**
+⇒ ⇒ ⇒ ⇒ **本条不是「待人裁」** ⇒ ⇒ ⇒ ⇒ 是「**已接受的代价**」⇒ ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ ⇒ **但要留痕**：将来若有人抱怨「项目级配置不生效」⇒ ⇒ ⇒ ⇒ **指向本条**。
+
+**归属**：**已接受**（2026-12-18 · 人裁）⇒ ⇒ ⇒ 登记以便回溯 ⇒ ⇒ ⇒ **不排实施批**。
+
+**证据**：`app/services/deliverable/issue.py:197`（项目级闸）· `app/models/project.py:109`
+· `app/services/deliverable/issue.py:429`（矩阵闸 · 批 2 Task 3 新增第二道比对）· `app/services/deliverable/issue.py:123`
 
 ---
 
