@@ -7811,3 +7811,6 @@
 | 08:44 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | expanded (+6 lines) | ~136 |
 | 08:44 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 10→13 lines | ~239 |
 | 08:45 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 3→4 lines | ~81 |
+| 08:45 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | modified chore() | ~62 |
+| 08:45 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | "801a44ba" → "chore(batch1): 批末闸门 + 台账留" | ~28 |
+| 08:47 | **批 1 收口**：五条车道逐条绿（默认 7924/388=预算 · PG 64 · E2E 56 · 真库 104 · 视觉 4）+ 前端 vitest 162/1383 · 11 闸门 exit 0 · 两库 alembic check 独立进程 0 · 浏览器 13 路由全绿 · 台账 20 开/280 闭 · `bug-2412`（p99 负载型 flake）入 log | TODOS.md · docs/archives/TODOS-closed.md · .wolf/buglog.json · .wolf/cerebrum.md · docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md · .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch1.md | ✅ 收口（commit 8cf98409）· 下一批 = 批 2 | ~30k |
