@@ -1,8 +1,10 @@
 # SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表
 
-> **状态**：🟡 **待人核（3 / 5 条）**（**本批唯一硬阻塞** · 核完才允许上线迁移）
+> **状态**：🟡 **待人核（3 / 5 条）** ⇒ ⇒ ⇒ **但迁移已按「只映射已核字」上线**
 > ⇒ ⇒ ⇒ **M3 / M2 已核**（`owner` / 2026-12-18）· 余 **M1 / M4 / M5** 待核
-> **日期**：2026-12-17（实测数据 2026-12-18）
+> ⇒ ⇒ ⇒ **迁移 `p10_029` 只映射已核的 M2 / M3** ⇒ ⇒ ⇒ 遇未核旧值 ⇒ **响亮失败**（不猜）
+> ⇒ ⇒ ⇒ ⇒ **未核不再阻塞迁移**（见 §7 · **与原计划的偏离** · 已登记台账）
+> **日期**：2026-12-17（实测数据 2026-12-18 · 人裁 ①~⑤ 2026-12-18）
 > **依据**：`docs/ce-decisions/2026-12-17-open-item-rulings.md`（裁决 **A2** + 实施参数 **P3** · 人裁于 2026-12-17）
 > **计划**：`docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md`（Task 0）
 > **不改 `spec/` 原件** ⇒ 本文件即 SPEC 修订载体。
@@ -281,15 +283,32 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
 
 | # | 未核条目 | 阻塞谁 |
 |---|---|---|
-| 1 | **M1** `DESIGN → ISSUED_FOR_DESIGN` | Task 2 迁移 · Task 3 闸 |
-| 2 | **M4** `ISSUED_FOR_CHANGE` 不改 | 同上 |
-| 3 | **M5** 其余 9 值不改 | 同上 |
+| 1 | **M1** `DESIGN → ISSUED_FOR_DESIGN` | **不再阻塞迁移**（见下方「⚠️ 与原计划的偏离」）⇒ ⇒ ⇒ 但**人核仍欠着** ⇒ ⇒ ⇒ **E2E 种子矩阵的落库值已由 Task 2b 定为 `ISSUED_FOR_DESIGN`** ⇒ ⇒ ⇒ 差一次签字 |
+| 2 | **M4** `ISSUED_FOR_CHANGE` 不改 | 同上（生产路径上真正起作用的那一条 · §8 #5）|
+| 3 | **M5** 其余 9 值不改 | 同上（纯确认 · 13 值逐个过一眼）|
 
 ✅ **已核**：**M3** `DRAFT → INFORMATION_ONLY`（`owner` / 2026-12-18）
 · **M2** `PUBLISHED → ISSUED_FOR_USE`（`owner` / 2026-12-18 · 取值 A · 正式段 6 值等价）
 
-⇒ ⇒ ⇒ **3 条待核** ⇒ ⇒ ⇒ ⇒ **Task 2（迁移 `p10_029`）不得上线** ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ **Task 3 的比对闸会把未核的行全部拦死** ⇒ ⇒ ⇒ ⇒ ⇒ **先核，再动迁移**。
+### ⚠️ **与原计划的偏离**（**未核不再阻塞迁移** · 2026-12-18 落地）
+
+计划原文：「**未核清单非空 ⇒ Task 2 迁移不得上线**」⇒ ⇒ ⇒ 落地时**改成**：
+
+> **迁移只映射已核字**（M2 / M3）⇒ ⇒ ⇒ 归一后**若还有不在 13 值词表内的取值**
+> ⇒ ⇒ ⇒ **直接 `raise RuntimeError`** ⇒ ⇒ ⇒ 「**宁可失败也不猜**」
+> ⇒ ⇒ ⇒ ⇒ 未核的旧值**不会**被静默改义 ⇒ ⇒ ⇒ ⇒ 未核**不再阻塞迁移**。
+
+**为什么这是安全的**（不是「偷偷放宽闸」）：
+
+| 事实 | 依据 |
+|---|---|
+| 两库存量**没有** `DESIGN` | 实测（§3）⇒ ⇒ ⇒ M1 的映射**当前一行都用不上** |
+| 迁移**响亮失败**而不是静默放过 | `p10_029::upgrade()` 末尾查三列 ⇒ 不在 13 值 ⇒ `RuntimeError` |
+| 迁移**幂等** | 跑第二遍 ⇒ 逐行快照同形（`tests/services/test_matrix_version_purpose_vocab.py`）|
+| **未核值一旦出现 ⇒ 迁移当场炸** ⇒ ⇒ ⇒ 人被强制叫醒 | 测试 `test_migration_fails_loudly_on_unverified_legacy_purpose` 钉住 |
+
+⚠️ **人核仍欠着** ⇒ ⇒ ⇒ M1 / M4 / M5 **补核完 ⇒ 补进 `NORMALIZE_MAP`** ⇒ ⇒ ⇒
+⚠️ **M1 补核前 ⇒ `DESIGN` 一行都不能进库**（进了 ⇒ 迁移炸 ⇒ 这是**设计意图**，不是故障）。
 
 ---
 
@@ -302,3 +321,49 @@ P3 已给 4 条映射。**下面每一行都需要「核字」（人名 + 日期
 | 3 | 迁移范围只写「矩阵」| 交付物侧 `seed_e2e_flows.py:759` 也是旧值 | ⇒ Task 3 的**比对**会撞它 ⇒ ⇒ ⇒ 一起归一（登记在 §5.3）|
 | 4 | 计划**未评估 M2 的实际影响面** | 实测：`DEFAULT_RECORD_3_LEVEL` 的 `doc_type='RECORD'` **不是 `DeliverableType` 的值**（枚举里没有 `RECORD`）⇒ ⇒ ⇒ 第一道闸 `matrix.doc_type != deliverable.deliverable_type`（`issue.py:429`）**早就 409** ⇒ ⇒ ⇒ 该矩阵**今天签不出任何东西** | ⇒ **M2 取值的行为影响 ≈ 0** ⇒ ⇒ ⇒ 计划 Task 3 的风险评估可下调 ⇒ ⚠️ **但契约后果不变**（未来绑定 ⇒ 只服务一个目的）|
 | 5 | 计划**未指出生产路径已自洽** | 生产代码里唯一创建 `Deliverable` 行的入口 = `change_notice_service.py:332` ⇒ ⇒ ⇒ 其矩阵 purpose **本来就是 `ISSUED_FOR_CHANGE`** ⇒ ⇒ ⇒ 与交付物自身的 purpose **已经相等** | ⇒ ⇒ ⇒ **新闸在生产路径上零影响** ⇒ ⇒ ⇒ ⇒ **M4（不改）才是生产路径上真正起作用的那一条** ⇒ ⇒ ⇒ 登记进 Task 13 台账 |
+| 6 | Task 2 Step 3 = 「`downgrade()` 反向映射（可逆的做 · 其余 `raise`）」| 逆向映射**不唯一**（`INFORMATION_ONLY → DRAFT` 会把归一后新建的合法行一起改坏）⇒ ⇒ ⇒ **本迁移零 schema 变化** | ⇒ ⇒ ⇒ `downgrade()` = **带说明的空操作**（数据保持归一后的值）⇒ ⇒ ⇒ **不许猜** ⇒ 落地见 `p10_029_normalize_matrix_version_purpose.py` |
+| 7 | 计划 Task 2b Step 3 = 「`_assert_matrix_bound` 改为按**解析出的矩阵**判」| 既有绿测**钉住** 409 `DELIVERABLE_MATRIX_UNBOUND`（按 `deliverables.matrix_id` 查绑定表）⇒ ⇒ ⇒ 直接改口径 ⇒ ⇒ ⇒ **老码不再被触发** | ⇒ ⇒ ⇒ **保守处置**：闸**放宽**为「**两张绑定表任一命中即算已绑**」⇒ ⇒ ⇒ 两表皆无 ⇒ **仍 409 老码** ⇒ ⇒ ⇒ 契约零变化 ⇒ ⇒ ⇒ **偏离已登记台账**（不许偷偷放宽闸 ⇒ ⇒ ⇒ 显式登记）|
+| 8 | 计划 = Task 2 / 2b / 3 **三个提交** | 三者在**同一批文件**里交织（`signature_matrix_service.py` 一个文件同时含 11 值守卫与签发链解析）⇒ ⇒ ⇒ 拆提交 ⇒ ⇒ ⇒ **中间提交必红** | ⇒ ⇒ ⇒ **合并为一个提交**（`feat(batch2): 签署矩阵语义定案…`）⇒ ⇒ ⇒ 差异已在本节登记 |
+
+---
+
+## 9 · 人裁 ①~⑤（**2026-12-18**）与落地形态
+
+> **本节 = 人裁的 SPEC 载体**（计划要求「5 条人裁全部写进 NOTE + 计划 + 台账」）。
+
+| # | 人裁 | 落地形态 | 落点 |
+|---|---|---|---|
+| ① | 矩阵侧 `version_purpose` 与版本侧**同一份定义**（不是独立词表、不是「只描述」列）| `app/core/enums.py::VERSION_PURPOSE_VALUES`（13 值 · **一字不动**）+ `MATRIX_VERSION_PURPOSES`（**11 值** = 13 − 内部审查 2 值）⇒ ⇒ ⇒ 矩阵侧是**同一份定义**的**子集** | `app/core/enums.py` · `app/services/signature_matrix_service.py` |
+| ② | **矩阵粒度 = 交付物类型 × 目的**（计算书·IFD 一张 · 计算书·IFC 一张）| **新表** `project_issuance_matrix_bindings`（UNIQUE(project_id, doc_type, version_purpose)）⇒ ⇒ ⇒ **批准链旧表不动** | 迁移 `p10_030` · `app/models/deliverable.py` |
+| ③ | 内部审查 2 值**不属于签署** ⇒ 版本侧 **13 值不动** · 矩阵侧允许集 = **11 值**（服务层守卫 · 零 schema 变更）| `create_matrix` / `update_matrix` / 内置模板三处 ⇒ 422 `SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED` | `app/services/signature_matrix_service.py` |
+| ④ | **逐值相等闸成立**（矩阵目的 ≠ 请求目的 ⇒ 409）| `DELIVERABLE_MATRIX_PURPOSE_MISMATCH` ⇒ ⇒ ⇒ 闸位在幂等探针 / 状态闸 / 版本目的闸**之后** ⇒ ⇒ ⇒ **既有码先赢 ⇒ 契约零变化** | `app/services/deliverable/issue.py` |
+| ⑤ | **批 2 全吃**（矩阵粒度改造 + 闸一起在本批）| 迁移链 `p10_028 → p10_029 → p10_030`（单一 head）| `alembic/versions/` |
+
+### 9.1 · 两条链 × 两种矩阵 × 两张绑定表（**模型块**）
+
+```
+批准链（记录送审）                          签发链（交付物签发）
+────────────────────────────────          ────────────────────────────────
+矩阵粒度：项目 × 模块                        矩阵粒度：(交付物类型 × 目的)   ← 人裁 ②
+绑定表：project_signature_matrix_bindings    绑定表：project_issuance_matrix_bindings（新增）
+        （**一个字都没动**）                        UNIQUE(project_id, doc_type, version_purpose)
+解析：resolve_project_matrix(project, mod)   解析：resolve_issuance_matrix(project, kind, purpose)
+```
+
+**签发链三级解析**（`DeliverableService._resolve_issue_matrix`）：
+
+| 级 | 来源 | 命中条件 |
+|---|---|---|
+| ① | 项目**签发绑定**（新表）| 命中 ⇒ 用它（**非 ACTIVE ⇒ 409** `SIGNATURE_MATRIX_NOT_ACTIVE`）|
+| ② | 交付物**自带矩阵** | **且** 它的 `version_purpose` **恰好等于**本次请求目的 |
+| ③ | **内置默认模板**（惰性建 + 建本表绑定行）| 固定名 ⇒ 全局只有一份 |
+
+⇒ ⇒ ⇒ 三级都落在**目的恰好相等**的矩阵上 ⇒ ⇒ ⇒ 逐值相等闸（人裁 ④）
+⇒ ⇒ ⇒ **拦不下存量数据** ⇒ ⇒ ⇒ 迁移**不需要**先补数据。
+
+⚠️ **内部审查 2 值旁路**（人裁 ③）：签发 `INTER_DISCIPLINE_CHECK` / `INTERNAL_REVIEW`
+⇒ ⇒ ⇒ **不做**（类型 × 目的）解析 ⇒ ⇒ ⇒ 沿用交付物默认矩阵 ⇒ ⇒ ⇒ **历史行为零变化**。
+
+⚠️ **`deliverables.matrix_id` 语义降级**（**NOT NULL 不改** · 不改 schema）
+⇒ ⇒ ⇒ 由「签发用的矩阵」降级为「**默认矩阵**」⇒ ⇒ ⇒ **不再参与签发判定**
+⇒ ⇒ ⇒ 模型注释已同步 · 台账已登记（将来是否 nullable / 删除 ⇒ **待裁**）。

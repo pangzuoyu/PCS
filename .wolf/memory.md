@@ -7921,3 +7921,21 @@
 | 13:00 | Created pcs-backend/tests/services/test_matrix_version_purpose_vocab.py | — | ~2449 |
 | 13:00 | Edited pcs-backend/tests/services/test_matrix_version_purpose_vocab.py | modified downgrade() | ~36 |
 | 13:00 | Edited pcs-backend/tests/services/test_matrix_version_purpose_vocab.py | 4→3 lines | ~14 |
+| 13:03 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 9→11 lines | ~155 |
+| 13:03 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | expanded (+17 lines) | ~329 |
+| 13:03 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | modified feat() | ~871 |
+| 13:04 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+6 lines) | ~127 |
+| 13:04 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+7 lines) | ~186 |
+| 13:04 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+8 lines) | ~228 |
+| 13:04 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+6 lines) | ~103 |
+| 13:05 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+15 lines) | ~497 |
+| 13:05 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+10 lines) | ~130 |
+| 13:05 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+45 lines) | ~760 |
+| 13:06 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+13 lines) | ~431 |
+| 13:06 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+7 lines) | ~138 |
+| 13:06 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+6 lines) | ~94 |
+| 13:07 | Edited TODOS.md | 4→8 lines | ~175 |
+| 13:07 | Edited TODOS.md | 2→2 lines | ~33 |
+| 13:07 | Edited TODOS.md | expanded (+105 lines) | ~1055 |
+| 13:07 | Edited TODOS.md | 3→4 lines | ~210 |
+| 13:08 | Edited TODOS.md | 2→2 lines | ~39 |

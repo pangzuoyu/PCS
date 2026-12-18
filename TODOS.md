@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 280 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 281 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（22 条）⇒ ⇒ **已关闭**的 280 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（26 条）⇒ ⇒ **已关闭**的 281 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -46,9 +46,13 @@
 | `TODO-224` | 🔴 | **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** |
 | `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
 | `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
-| `TODO-299` | 🟡 | 签署矩阵的**目的**与**具体版本**之间仍无约束（一张矩阵可签多种目的） |
 | `TODO-327` | 🟡 | 全局默认签署矩阵的 `doc_type='RECORD'` **不在 `DeliverableType` 词表里** ⇒ **签不出任何交付物**（第一道闸就 409）|
 | `TODO-328` | 🟡 | 项目级 `version_sequence_allowed_purposes` 会被**矩阵的版本目的闸架空**（矩阵闸更严 + 一项目一矩阵 ⇒ 项目级配置对同一交付物类型失效）|
+| `TODO-329` | 🟡 | `deliverables.matrix_id` 语义**降级**为「默认矩阵」（仍 NOT NULL）⇒ 将来 nullable / 删除 ⇒ **待裁** |
+| `TODO-330` | 🟡 | 词表归一映射 **M1 / M4 / M5 未核字** ⇒ `DESIGN` 一行都不能进库（进库 ⇒ 迁移响亮失败）|
+| `TODO-331` | 🟡 | 签发闸「矩阵已绑」被**放宽**为「两张绑定表任一命中即算已绑」⇒ **偏离登记**（两表皆无 ⇒ 仍 409）|
+| `TODO-332` | 🟡 | 批准链矩阵的 `version_purpose` 在新模型下**无业务含义**（不参与判定）⇒ 但 11 值守卫**仍查它** ⇒ 值从哪来 |
+| `TODO-333` | 🟡 | 前端签署矩阵页的语义变了（按 **类型 × 目的** 展示 + 新增签发绑定区）⇒ 既有用户的**心智模型**要重学 |
 
 
 
@@ -1252,32 +1256,6 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 
 
-## TODO-299: 签署矩阵的**目的**与**具体版本**之间仍无约束（一张矩阵可签多种目的）🟡
-
-**来源**：裁决实施批 B · `TODO-291` #9 的**实施残留**（批 B 台账 `Task 1: Ruling`）。
-
-**事实**：
-
-- 矩阵的 `version_purpose` 那一列**只描述、不判定**（批 B 评审 Important ① 的结论：
-  **矩阵的目的词表 ≠ 交付物的 13 值版本目的词表** —— 矩阵侧是
-  `DESIGN` / `PUBLISHED` / `DRAFT` / `ISSUED_FOR_CHANGE` 的自由词表）；
-- ⇒ ⇒ ⇒ 签发闸现在**只比** `matrix.doc_type` vs `deliverable.deliverable_type`；
-- ⇒ ⇒ ⇒ **同一张矩阵可以签出不同 `version_purpose` 的交付物**，且签发时不报错。
-
-**为什么记着**：ADR-0007 一类「按目的分流」的口径 ⇒ ⇒ ⇒ 若产品口径是
-「一张矩阵只服务一个版本目的」，当前实现**拦不住** ⇒ ⇒ ⇒ 但**也不能**现在拦
-（矩阵词表与版本目的词表**不是一套**，硬卡会拦下真实数据 —— 这正是评审 Important ①
-踩的坑）⇒ ⇒ ⇒ 需要**产品先定「矩阵的目的」到底指什么**。
-
-**修法方向**：先由人定义「矩阵的目的」的**权威词表**（或明确「矩阵不按目的分流」）
-⇒ ⇒ ⇒ 再决定是否加第二道比对（比对时**必须**放在幂等探针与状态闸之后 ⇒ 契约零变化）。
-
-**归属**：**待产品裁决** ⇒ ⇒ ⇒ 不排实施批。
-
-**证据**：`pcs-backend/app/services/deliverable/issue.py::_assert_matrix_scope`
-（只比 `doc_type`）· `pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py`
-（`test_matrix_version_purpose_is_descriptive_only`）。
-
 ---
 
 # 2026-12-18 · 完全清理批 2 · Task 0 人核带出（2 条）
@@ -1354,12 +1332,118 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 
 ---
 
+# 2026-12-18 · 完全清理批 2 · Task 2 / 2b / 3 落地带出（5 条）
+
+> **来源**：人裁 2026-12-18 §①~⑤（矩阵语义定案）落地 ⇒ ⇒ ⇒ 五条都是**本批落地带出的缺口 / 偏离**
+> ⇒ ⇒ ⇒ **登记**（不是「已同意修」⇒ ⇒ ⇒ 归属一律写清）。
+> ⚠️ **M1 / M4 / M5 三条人核未完** ⇒ ⇒ ⇒ **迁移只映射已核字** ⇒ ⇒ ⇒ 遇未核旧值 ⇒ **响亮失败**。
+
+## TODO-329: `deliverables.matrix_id` 语义**降级**为「默认矩阵」（仍 NOT NULL）⇒ 将来 nullable / 删除 ⇒ **待裁** 🟡
+
+**来源**：人裁 2026-12-18 §②（矩阵粒度 = 交付物类型 × 目的）落地 ⇒ ⇒ ⇒ 签发链不再按
+`deliverables.matrix_id` 解析矩阵。
+
+**事实**：
+
+- `deliverables.matrix_id` 是 **NOT NULL**（`app/models/deliverable.py` · bug-145：它是哑雷，
+  所以**不许**在本批改成可空 ⇒ 改 schema 会牵动 `create_version_row` 的历史行为）；
+- 新模型下签发走 `_resolve_issue_matrix` 三级解析（项目签发绑定 → 交付物自带矩阵（目的相等）
+  → 惰性建内置模板）⇒ ⇒ ⇒ **`matrix_id` 不再参与签发判定**；
+- ⇒ ⇒ ⇒ 它现在的实际语义 = 「**这个交付物默认用哪张矩阵**」（创建时的默认值）。
+
+**归属**：**待产品裁决**（改 schema = 改契约 ⇒ 超出批 2）⇒ ⇒ ⇒ **不排实施批**。
+
+**证据**：`app/services/deliverable/issue.py::_resolve_issue_matrix` ·
+`app/models/deliverable.py`（`Deliverable.matrix_id`）· NOTE `docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md` §9.1
+
+## TODO-330: 词表归一映射 **M1 / M4 / M5 未核字** ⇒ `DESIGN` 一行都不能进库 🟡
+
+**来源**：批 2 · Task 0 人核（映射表 §4）⇒ ⇒ ⇒ M2 / M3 已核（`owner` / 2026-12-18），
+余 **M1 / M4 / M5** 三条**未核**。
+
+**事实**：
+
+- 迁移 `p10_029` **只映射已核字**（`PUBLISHED → ISSUED_FOR_USE` · `DRAFT → INFORMATION_ONLY`）
+  ⇒ ⇒ ⇒ 归一后若还有不在 13 值词表内的取值 ⇒ ⇒ ⇒ **`RuntimeError`**（响亮失败，不猜映射）；
+- ⇒ ⇒ ⇒ **M1（`DESIGN → ISSUED_FOR_DESIGN`）未核 ⇒ ⇒ ⇒ `DESIGN` 一行都不能进库**
+  （进了 ⇒ 迁移炸 ⇒ 这是**设计意图**，不是故障）；
+- 两库实测**存量没有** `DESIGN`（`signature_matrices` 仅 2 行 ⇒ `DRAFT` ×1 · `PUBLISHED` ×1）
+  ⇒ ⇒ ⇒ 迁移上线时**不受影响**。
+
+**归属**：**待人核**（人名 + 日期）⇒ ⇒ ⇒ 核完 ⇒ ⇒ ⇒ **补进 `NORMALIZE_MAP`** ⇒ ⇒ ⇒
+**不许**由实现方替人核。
+
+**证据**：`pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py`
+（`NORMALIZE_MAP`）· NOTE §4 / §7 · `tests/services/test_matrix_version_purpose_vocab.py`
+（`test_migration_does_not_map_unverified_design_value` 钉住「不许偷偷映射」）
+
+## TODO-331: 签发闸「矩阵已绑」被**放宽**为「两张绑定表任一命中即算已绑」⇒ **偏离登记** 🟡
+
+**来源**：批 2 · Task 2b（人裁 §② · 批准链 / 签发链**分表**）⇒ ⇒ ⇒ 签发链的矩阵来源换表。
+
+**事实**：
+
+- 计划原文：`_assert_matrix_bound` 改为「按**解析出的矩阵**判」；
+- 实测：既有绿测**钉住** 409 `DELIVERABLE_MATRIX_UNBOUND`（按 `deliverables.matrix_id`
+  查 `project_signature_matrix_bindings`）⇒ ⇒ ⇒ 直接改口径 ⇒ ⇒ ⇒ **老码不再被触发**
+  ⇒ ⇒ ⇒ 契约会变；
+- ⇒ ⇒ ⇒ **保守处置**：闸**放宽**为「`project_signature_matrix_bindings`（批准链）**
+  或** `project_issuance_matrix_bindings`（签发链）**任一命中即算已绑」
+  ⇒ ⇒ ⇒ **两表皆无 ⇒ 仍 409 老码** ⇒ ⇒ ⇒ 契约零变化。
+
+**归属**：**已实施 · 显式登记**（规矩：「不许偷偷放宽闸」⇒ ⇒ ⇒ 放宽必须留痕 + 交人复核）
+⇒ ⇒ ⇒ **人若不认可这个口径 ⇒ 改回按解析出的矩阵判**（⇒ ⇒ ⇒ 老码要另立或改口径）。
+
+**证据**：`pcs-backend/app/services/deliverable/issue.py::_assert_matrix_bound` ·
+NOTE §8 #7 · `tests/api/v1/test_issuance_matrix_bindings_api.py`
+
+## TODO-332: 批准链矩阵的 `version_purpose` 在新模型下**无业务含义**（不参与判定）⇒ 但 11 值守卫**仍查它** 🟡
+
+**来源**：人裁 2026-12-18 §②（两条链分表）+ §③（11 值守卫）⇒ ⇒ ⇒ 两条规则的交点。
+
+**事实**：
+
+- 批准链矩阵（`module=RECORD` / `doc_type=RECORD`）**不参与签发判定**（签发走签发链解析）
+  ⇒ ⇒ ⇒ 它的 `version_purpose` **不决定任何事**；
+- ⇒ ⇒ ⇒ 但 11 值守卫（`create_matrix` / `update_matrix`）**照样查它**
+  ⇒ ⇒ ⇒ ⇒ **那么它的值该从哪来？**（今天两个工厂分别写 `ISSUED_FOR_USE` / `INFORMATION_ONLY`
+  ⇒ ⇒ ⇒ ⇒ **纯属占位**）
+- ⇒ ⇒ ⇒ 人若填了个 11 值里的别的值 ⇒ ⇒ ⇒ **系统不报错**（因为它不参与判定）
+  ⇒ ⇒ ⇒ ⇒ **静默的假数据**。
+
+**归属**：**待产品裁决**（要不要让批准链矩阵**免检**？或**允许自由文本**？或**废弃这一列**？）
+⇒ ⇒ ⇒ **本批维持现状**（守卫统一查 ⇒ 口径简单）⇒ ⇒ ⇒ **缺口登记**。
+
+**证据**：`app/core/enums.py::MATRIX_VERSION_PURPOSES` ·
+`app/services/signature_matrix_service.py::create_matrix` / `update_matrix` ·
+NOTE §9.1
+
+## TODO-333: 前端签署矩阵页的语义变了（按 **类型 × 目的** 展示 + 新增签发绑定区）⇒ 既有用户的**心智模型**要重学 🟡
+
+**来源**：人裁 2026-12-18 §② 落地（前端 `SignatureMatrixPage.tsx`）。
+
+**事实**：
+
+- 矩阵表单的「版本目的」由**自由文本**改**下拉**（11 值）⇒ ⇒ ⇒ 既有用户不能再随手填
+  `PUBLISHED` / `DRAFT`（后端 422）；
+- 页面新增「**签发链绑定**」区（按 交付物类型 × 目的 绑定矩阵 + 解绑）
+  ⇒ ⇒ ⇒ 与既有的「批准链绑定」（项目 × 模块）**是两个概念**、两套端点、两张表；
+- ⇒ ⇒ ⇒ **用户很容易把两者搞混**（页面同屏 ⇒ ⇒ ⇒ **同屏两个「绑定」**）。
+
+**归属**：**MEDIUM · 产品/体验项** ⇒ ⇒ ⇒ 本批**不做**交互重构 ⇒ ⇒ ⇒ 登记。
+
+**证据**：`pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx`（`data-testid="issuance-matrix-section"`）·
+`pcs-frontend/src/api/signatureMatrices.ts` · NOTE §9
+
+---
+
 ## ✅ 已关闭（**正文已搬进归档**）
 
 ⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（280 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-299` | 签署矩阵的**目的**与**具体版本**之间仍无约束（一张矩阵可签多种目的）✅ 已闭（2026-12-18 · 完全清理批 2 · Task 2 / 2b / 3 · commit 见提交信息）⇒ ⇒ ⇒ **人裁 2026-12-18 §①~⑤** 把「矩阵的目的」定死：① 矩阵侧 `version_purpose` 与版本侧**同一份定义**（13 值）· 矩阵侧允许集 **11 值**（13 − 内部审查 2 值 · 服务层守卫 · 零 schema 变更）· ② **矩阵粒度 = 交付物类型 × 目的** ⇒ ⇒ ⇒ **批准链 / 签发链分表**（新表 `project_issuance_matrix_bindings` · 迁移 `p10_030` · UNIQUE(project_id, doc_type, version_purpose)）· ③ **逐值相等闸** ⇒ 409 `DELIVERABLE_MATRIX_PURPOSE_MISMATCH`（闸位在幂等探针 / 状态闸 / 版本目的闸**之后** ⇒ ⇒ ⇒ 既有码先赢 ⇒ ⇒ ⇒ **契约零变化**）⇒ ⇒ ⇒ 词表归一迁移 `p10_029`（纯数据 · 零漂移面 · 只映射**已核字** M2/M3 ⇒ ⇒ ⇒ 未核旧值 ⇒ **响亮失败**）⇒ ⇒ ⇒ 两库独立进程各 `alembic check` **exit 0**（`alembic_version = p10_030` · 直查库）⇒ ⇒ ⇒ 前端矩阵页按「类型 × 目的」+ 新增签发绑定区 ⇒ ⇒ ⇒ **零 schema 变更 · 零契约变更**（新增 3 端点 + 新错误码） | 2026-12-18 |
 | `TODO-300` | 裁决实施批 B 的**最终评审 4 条 MINOR** 未修 ✅ 已闭（2026-12-17 · 完全清理批 1）⇒ ⇒ ⇒ #5（词表 `http`/`ui_behavior` 改**确定性选取**）· #6（`DELIVERABLE_MATRIX_NOT_FOUND` 保留 + 补一条断言用例）· #8（导入结果 Alert 不再恒 `success` + 跳过 Tag 去掉 `gold`）**已于 2026-12-16（裁决实施批 I · commit `cf32b95a`）闭** ⇒ ⇒ ⇒ **#7 本批闭**（commit `986a6c9b`）⇒ ⇒ ⇒ 批量端点的 404 体（`app/api/v1/stream_batch.py` + `app/api/v1/equip_list.py`）补 `ErrorResponse` 分支 ⇒ ⇒ ⇒ 契约的 `oneOf` 落成 **`anyOf`**（FastAPI 对联合类型出 `anyOf` ⇒ ⇒ ⇒ 语义等价）⇒ ⇒ ⇒ 契约产物**三处同步**（`docs/openapi.json` · `docs/openapi-baseline.json` · 前端 `openapi.snapshot.json` + `src/types/api.d.ts`）⇒ ⇒ ⇒ **裸字段数不变**（71）⇒ ⇒ ⇒ 用例 `tests/api/v1/test_batch_endpoints_404_contract.py` 补断言 ⇒ ⇒ ⇒ **零迁移** | 2026-12-17 |
 | `TODO-318` | 裁决实施批 E 评审的 **2 条 LOW 残留**（L1 `actor: Any` + L2 注解风格不统一）✅ 已闭（2026-12-17 · 完全清理批 1 · commit `2d41f4ff`）⇒ ⇒ ⇒ **L1**：`_Actor` 从 `app/api/v1/config.py` 下沉到 **`app/services/actors.py`**（`app/services/project_template_service.py` 两处 `actor: Any` ⇒ `actor: Actor`）⇒ ⇒ ⇒ **`config.py` 保留 `_Actor = Actor` 别名** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **59 个** `from app.api.v1.config import _Actor` 的模块**零改动** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 真正的**层图倒挂消失**（`services` 不再 import `api`）⇒ ⇒ ⇒ **L2**：治理端点（create + 4 个转移）的注解统一为 `Annotated[...]`（`_transition` 共用实现 · **它不是路由** ⇒ ⇒ ⇒ `Depends` 不由 FastAPI 解析 ⇒ ⇒ ⇒ 调用方照旧注入）⇒ ⇒ ⇒ **零契约变更** ⇒ ⇒ ⇒ 用例 `tests/services/test_actors.py`（+123 行）⇒ ⇒ ⇒ **零迁移** | 2026-12-17 |
 | `TODO-313` | 发布期闸的判据读仍**全量加载**本项目设备行 ⇒ 可下推 SQL 聚合 ✅ 已闭（2026-12-17 · 完全清理批 1 · commit `d210a064` + 计划留痕 `f2545cb8`）⇒ ⇒ ⇒ `NEED_RECALC` 计数与「同步中」计数**下推到 SQL 侧聚合**（`app/services/equip_list/publish.py`）⇒ ⇒ ⇒ 只**限量**取样本 id（`SAMPLE_LIMIT = 20`）⇒ ⇒ ⇒ **内存与设备数脱钩** ⇒ ⇒ ⇒ ⚠️ **没有**用 `LIMIT` 截断闸的判定（漏行 ⇒ 漏判 ⇒ 假绿）⇒ ⇒ ⇒ 聚合**计数**是全量的、只有**样本 id** 受限 ⇒ ⇒ ⇒ ⚠️ **设计 B 偏离**：因 PG 的**行锁**（`FOR UPDATE`）与聚合不能同一条语句 ⇒ ⇒ ⇒ 用 CTE **物化**后再锁 ⇒ ⇒ ⇒ **判据不许退化**（没去掉锁换聚合）⇒ ⇒ ⇒ 用例 `tests/services/equip_list/test_publish_window.py`（+177 行）+ **真库专属** `test_publish_window_aggregate_pg.py`（+223 行 · pcs_test 车道 **104 passed**）⇒ ⇒ ⇒ **零迁移** | 2026-12-17 |

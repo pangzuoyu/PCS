@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T05:00:29.899Z",
+    "lastScanned": "2026-12-18T05:08:16.670Z",
     "fileCount": 2161,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "1d6b5c54c736df0a193ff1ddc0906b6142219597ffca6b8ca536cc788199bfd1",
-    "storeUpdatedAt": "2026-12-18T05:00:29.915Z",
-    "rootHash": "48cf1d15c4ea8d4b"
+    "renderedHash": "06585783345cf01f18d356bbdd2cf381cf755b2dbeb1de870322952494e144c9",
+    "storeUpdatedAt": "2026-12-18T05:08:16.684Z",
+    "rootHash": "6d6148123475b8d5"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12353,11 +12353,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 47663,
-      "hash": "058600bfcd413b2a",
-      "size": 305858,
-      "mtimeMs": 1797558174624.503,
-      "updatedAt": "2026-12-18T01:42:54.685Z",
+      "tokens": 48690,
+      "hash": "c312d8e8e09ecafc",
+      "size": 312623,
+      "mtimeMs": 1797570496612.2869,
+      "updatedAt": "2026-12-18T05:08:16.670Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -81617,20 +81617,20 @@
     },
     "docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md": {
       "description": "「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17）",
-      "tokens": 13746,
-      "hash": "8aaca0f45ce8412a",
-      "size": 77645,
-      "mtimeMs": 1797558186416.74,
-      "updatedAt": "2026-12-18T01:43:06.472Z",
+      "tokens": 15413,
+      "hash": "7200e738b5ade7d0",
+      "size": 87984,
+      "mtimeMs": 1797570378756.856,
+      "updatedAt": "2026-12-18T05:06:18.816Z",
       "source": "hook"
     },
     "docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md": {
       "description": "SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表",
-      "tokens": 4012,
-      "hash": "813a23861d9574ce",
-      "size": 24439,
-      "mtimeMs": 1797558118098.408,
-      "updatedAt": "2026-12-18T01:41:58.153Z",
+      "tokens": 4994,
+      "hash": "fc4d991231f0b779",
+      "size": 31069,
+      "mtimeMs": 1797570234866.4658,
+      "updatedAt": "2026-12-18T05:03:54.917Z",
       "source": "hook"
     },
     "pcs-backend/alembic/versions/p10_030_project_issuance_matrix_bindings.py": {

@@ -10947,3 +10947,31 @@ CVE-2026-1703），修复版本都要求 **pip ≥ 26.x** ⇒ ⇒ ⇒ 而镜像�
 
 ---
 
+---
+
+## TODO-299: 签署矩阵的**目的**与**具体版本**之间仍无约束（一张矩阵可签多种目的）🟡
+
+**来源**：裁决实施批 B · `TODO-291` #9 的**实施残留**（批 B 台账 `Task 1: Ruling`）。
+
+**事实**：
+
+- 矩阵的 `version_purpose` 那一列**只描述、不判定**（批 B 评审 Important ① 的结论：
+  **矩阵的目的词表 ≠ 交付物的 13 值版本目的词表** —— 矩阵侧是
+  `DESIGN` / `PUBLISHED` / `DRAFT` / `ISSUED_FOR_CHANGE` 的自由词表）；
+- ⇒ ⇒ ⇒ 签发闸现在**只比** `matrix.doc_type` vs `deliverable.deliverable_type`；
+- ⇒ ⇒ ⇒ **同一张矩阵可以签出不同 `version_purpose` 的交付物**，且签发时不报错。
+
+**为什么记着**：ADR-0007 一类「按目的分流」的口径 ⇒ ⇒ ⇒ 若产品口径是
+「一张矩阵只服务一个版本目的」，当前实现**拦不住** ⇒ ⇒ ⇒ 但**也不能**现在拦
+（矩阵词表与版本目的词表**不是一套**，硬卡会拦下真实数据 —— 这正是评审 Important ①
+踩的坑）⇒ ⇒ ⇒ 需要**产品先定「矩阵的目的」到底指什么**。
+
+**修法方向**：先由人定义「矩阵的目的」的**权威词表**（或明确「矩阵不按目的分流」）
+⇒ ⇒ ⇒ 再决定是否加第二道比对（比对时**必须**放在幂等探针与状态闸之后 ⇒ 契约零变化）。
+
+**归属**：**待产品裁决** ⇒ ⇒ ⇒ 不排实施批。
+
+**证据**：`pcs-backend/app/services/deliverable/issue.py::_assert_matrix_scope`
+（只比 `doc_type`）· `pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py`
+（`test_matrix_version_purpose_is_descriptive_only`）。
+
