@@ -52,6 +52,23 @@ cd pcs-frontend
 npm run dev        # 5173
 ```
 
+#### 真后端通道（E2E 车道的后端）· mock 登录开关
+
+```bash
+cd pcs-backend
+bash scripts/serve_e2e_backend.sh                        # 默认：mock 登录**开**
+PCS_ENABLE_MOCK_LOGIN=false bash scripts/serve_e2e_backend.sh   # 关掉 mock 登录
+```
+
+⚠️ **默认是开**（`${PCS_ENABLE_MOCK_LOGIN:-true}`）⇒ ⇒ ⇒ 车道既有行为不变
+⇒ ⇒ ⇒ 但**外部能关**（`TODO-290` · 裁决 A6 的「通道开关」那一半）
+⇒ ⇒ ⇒ 关掉后 mock 登录端点返回 **403 `MOCK_DISABLED`**（**不是 404**）
+⇒ ⇒ ⇒ ⇒ 那条路只走 **LDAP**（用户名 / 口令）。
+
+⚠️⚠️ **已知缺口**：前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ **真通道下前端
+仍填不了 LDAP 口令** ⇒ ⇒ ⇒ 「关掉 mock」只能从**接口层**用（curl / Swagger）
+⇒ ⇒ ⇒ LDAP **表单**另议（裁决 A6 明写「表单待裁」）。
+
 #### 依赖服务（compose）
 
 ```bash
