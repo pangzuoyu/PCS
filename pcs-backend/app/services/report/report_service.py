@@ -76,6 +76,39 @@ _BATCH_SIZE = 10000   # IN 列表分批，避免语句膨胀
 # --- 取数 -------------------------------------------------------------------
 
 
+def assert_report_type_generatable(report_type: str) -> None:
+    """**普通报表生成路径**允许哪些 report_type（`TODO-309` · 批 2 Task 5）。
+
+    裁决原文：「`POST /report/generate` 遇 `report_type="EQUIPMENT_LIST"` ⇒ **拦**
+    ⇒ ⇒ ⇒ 设备一览表**只有发布端点一条路**」。
+
+    ⇒ ⇒ ⇒ 设备一览表**不受理**普通报表生成请求 ⇒ ⇒ ⇒ 走
+    `POST /api/v1/equipment-list/publish`（那条路**先过四道发布闸**）。
+
+    ⚠️ **在哪些入口调用**（**两个公开入口**，不是引擎内部）：
+    ① `app/api/v1/report.py::generate_report`（**入队前** ⇒ 不占队列槽位）
+       ⇒ ⇒ ⇒ 且**排在项目访问守卫之后** ⇒ ⇒ ⇒ 无权用户仍拿 404
+       （既有码不变 ⇒ 契约零变化）
+    ② `app/workers/report_tasks.py::generate_report_task`（**兜底**：防
+    「守卫上线前入队的旧 job」被新 worker 跑出来）
+    ⇒ ⇒ ⇒ **不在** `generate()` 里拦 ⇒ ⇒ ⇒ 理由见 `generate` 的 docstring
+    （引擎是报表子系统的共享出口 ⇒ 在那里一刀切会打断报告定义 / 样式 /
+    golden 文件 / 基准测试 ⇒ ⇒ ⇒ 而那些产出的是**自定义报表**
+    （带「非发布件」水印 · 标题 `CUSTOM_*`）⇒ ⇒ ⇒ **不是发布件**）。
+
+    ⚠️ **同一个码**：两处都抛 `REPORT_EQUIPMENT_LIST_BLOCKED`（409）
+    ⇒ ⇒ ⇒ 调用方看到的错误一致 ⇒ ⇒ ⇒ `/meta/error-codes` 里只有一条。
+    """
+    if report_type == "EQUIPMENT_LIST":
+        raise PcsError(
+            message=(
+                "设备一览表**不受理**普通报表生成请求"
+                "（它有专门的发布期闸：未签审设备 / 未知来源 / 零设备 / 窗口超龄都拦）"
+                "⇒ 请走 `POST /api/v1/equipment-list/publish`"
+            ),
+            code="REPORT_EQUIPMENT_LIST_BLOCKED", status=409)
+
+
 async def collect(*, report_type: str, project_id: uuid.UUID,
                   record_ids: list[uuid.UUID], db: AsyncSession) -> tuple[
                       list[Block], list[str], list[str]]:
@@ -443,6 +476,18 @@ async def generate(*, report_type: str, project_id: uuid.UUID,
                    db: AsyncSession,
                    report_file_id: uuid.UUID | None = None) -> ReportFile:
     """生成一份报表并登记 `ReportFile`。返回已 upsert 的那一行。
+
+    ⚠️ **设备一览表只有发布端点一条路**（`TODO-309` · 批 2 Task 5）
+    ⇒ ⇒ ⇒ 那条口径**不在本函数里** ⇒ ⇒ ⇒ 而在**两个公开入口**
+    （`POST /report/generate` 与它入队后的 worker）
+    ⇒ ⇒ ⇒ 见 `assert_report_type_generatable`。
+    ⚠️ **为什么不在这里拦**：`generate` 是**报表引擎的共享出口**
+    ⇒ ⇒ ⇒ 报告定义（自定义报表）/ 样式 / golden 文件 / 基准测试
+    ⇒ ⇒ ⇒ 都用它产出 `EQUIPMENT_LIST` ⇒ ⇒ ⇒ 在这里一刀切会打断
+    ⇒ ⇒ ⇒ **报表子系统**（≈15 处既有用例）⇒ ⇒ ⇒ 而那些路径产出的
+    ⇒ ⇒ ⇒ 是**自定义报表**（带「非发布件」水印 · 标题 `CUSTOM_*`）
+    ⇒ ⇒ ⇒ **不是发布件** ⇒ ⇒ ⇒ 不在「只有发布端点一条路」的范围内
+    ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **在引擎里拦 = 拦错了地方**。
 
     ⚠️ **`report_file_id` = 「这张文件用哪个 id 登记」**（默认自选）。
 

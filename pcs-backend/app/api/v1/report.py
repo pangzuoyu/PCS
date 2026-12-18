@@ -151,10 +151,20 @@ async def generate_report(body: ReportGenerateRequest, db: DbDep, actor: ActorDe
         raise PcsError(
             message=f"不支持的输出格式：{body.output_format!r}",
             code="REPORT_FORMAT_UNSUPPORTED", status=400)
+    from app.services.report import report_service
+
     if body.project_id is not None:
         await check_project_access_or_404(db, user_id=actor.user_id,
                                            project_id=body.project_id,
                                            actor_roles=actor.roles)
+
+    # ⚠️ **设备一览表只有发布端点一条路**（`TODO-309` · 批 2 Task 5）⇒ ⇒ ⇒
+    # 这里**拦**（**在建 PENDING 行之前** ⇒ 不占队列槽位、不留半截行）。
+    # ⚠️ **排在项目访问守卫之后** ⇒ ⇒ ⇒ 无权用户仍拿 404（**既有码不变**
+    # ⇒ ⇒ ⇒ 契约零变化）⇒ ⇒ ⇒ 别把它提到守卫前面。
+    # ⚠️ 口径在 `report_service.assert_report_type_generatable`（与 worker 共用
+    # **同一个码**）⇒ ⇒ ⇒ 两处不会漂。
+    report_service.assert_report_type_generatable(body.report_type)
 
     from arq import create_pool
     from arq.connections import RedisSettings
@@ -176,7 +186,6 @@ async def generate_report(body: ReportGenerateRequest, db: DbDep, actor: ActorDe
     # 所以「自选 id」与「用同一个 id 入队」两件事能对上。
     task_id = uuid.uuid4().hex
 
-    from app.services.report import report_service
     row = await report_service.ensure_pending_row(
         db, project_id=body.project_id, task_id=task_id,
         output_format=body.output_format)
