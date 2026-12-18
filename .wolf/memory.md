@@ -7939,3 +7939,184 @@
 | 13:07 | Edited TODOS.md | expanded (+105 lines) | ~1055 |
 | 13:07 | Edited TODOS.md | 3→4 lines | ~210 |
 | 13:08 | Edited TODOS.md | 2→2 lines | ~39 |
+| 13:12 | Created pcs-backend/app/services/equip_list/publish_readiness.py | — | ~2071 |
+| 13:12 | Edited pcs-backend/app/services/equip_list/publish_readiness.py | modified _syncing_source_ts_union() | ~518 |
+| 13:12 | Edited pcs-backend/app/services/equip_list/publish_readiness.py | 2→3 lines | ~24 |
+| 13:12 | Created pcs-backend/scripts/audit_equip_list_publish_readiness.py | — | ~3673 |
+| 13:13 | Created pcs-backend/tests/scripts/test_audit_equip_list_publish_readiness.py | — | ~2028 |
+| 13:13 | Edited pcs-backend/tests/scripts/test_audit_equip_list_publish_readiness.py | 9→10 lines | ~113 |
+| 13:14 | Edited pcs-backend/scripts/audit_equip_list_publish_readiness.py | modified _md_table() | ~119 |
+| 13:15 | Created pcs-backend/docs/audit/equip-list-publish-readiness-verdicts.md | — | ~593 |
+| 13:15 | Edited pcs-backend/app/services/equip_list/publish_readiness.py | 8→10 lines | ~113 |
+| 13:16 | Edited pcs-backend/app/services/equip_list/publish.py | expanded (+15 lines) | ~360 |
+| 13:16 | Edited pcs-backend/app/services/equip_list/publish.py | frozenset() → import() | ~138 |
+| 13:16 | Edited pcs-backend/app/services/equip_list/publish.py | modified as_dict() | ~610 |
+| 13:17 | Edited pcs-backend/app/services/equip_list/publish.py | added 1 condition(s) | ~1823 |
+| 13:17 | Edited pcs-backend/app/services/equip_list/publish.py | modified to_window_snapshot() | ~238 |
+| 13:17 | Edited pcs-backend/app/schemas/equip_list.py | modified PublishWindowSnapshot() | ~449 |
+| 13:18 | Created pcs-backend/tests/services/equip_list/test_publish_window_hard_blocks.py | — | ~2863 |
+| 13:18 | Edited pcs-backend/tests/services/equip_list/test_publish_window.py | modified all() | ~194 |
+| 13:18 | Edited pcs-backend/tests/services/equip_list/test_publish_window.py | modified test_() | ~267 |
+| 13:19 | Edited pcs-backend/tests/services/equip_list/test_publish_window_hard_blocks.py | modified test_() | ~298 |
+| 13:25 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~8 |
+| 13:25 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | modified feat() | ~106 |
+| 13:32 | Edited pcs-backend/app/api/v1/report.py | expanded (+11 lines) | ~204 |
+| 13:32 | Edited pcs-backend/app/services/report/report_service.py | modified generate() | ~243 |
+| 13:32 | Edited pcs-backend/app/services/report/report_service.py | expanded (+8 lines) | ~149 |
+| 13:32 | Edited pcs-backend/app/services/equip_list/publish.py | 9→14 lines | ~132 |
+| 13:33 | Edited pcs-backend/app/services/report/report_service.py | modified generate() | ~255 |
+| 13:34 | Edited pcs-backend/app/services/report/report_service.py | reduced (-8 lines) | ~49 |
+| 13:34 | Edited pcs-backend/app/services/report/report_service.py | modified assert_report_type_generatable() | ~378 |
+| 13:34 | Edited pcs-backend/app/api/v1/report.py | 16→11 lines | ~165 |
+| 13:35 | Edited pcs-backend/app/api/v1/report.py | 7→8 lines | ~105 |
+| 13:35 | Edited pcs-backend/app/api/v1/report.py | 4→3 lines | ~24 |
+| 13:36 | Edited pcs-backend/app/services/equip_list/publish.py | 14→15 lines | ~164 |
+| 13:36 | Edited pcs-backend/app/workers/report_tasks.py | expanded (+6 lines) | ~132 |
+| 13:37 | Edited pcs-backend/app/api/v1/report.py | 11→14 lines | ~189 |
+| 13:37 | Edited pcs-backend/app/services/report/report_service.py | 5→7 lines | ~97 |
+| 13:39 | Created pcs-backend/tests/api/v1/test_report_equipment_list_blocked.py | — | ~1186 |
+| 13:39 | Edited pcs-backend/tests/api/v1/test_report_equipment_list_blocked.py | modified test_() | ~275 |
+| 13:39 | Edited pcs-backend/tests/api/v1/test_report_equipment_list_blocked.py | added 1 import(s) | ~27 |
+| 13:40 | Edited pcs-backend/tests/workers/test_report_tasks.py | modified test_task_persists_status_and_returns_file_id() | ~151 |
+| 13:40 | Edited pcs-backend/tests/workers/test_report_tasks.py | 2→3 lines | ~48 |
+| 13:43 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | modified feat() | ~1250 |
+| 13:43 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 2→2 lines | ~52 |
+| 13:43 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 2→3 lines | ~147 |
+| 13:45 | Edited pcs-backend/tests/api/v1/test_report_equipment_list_blocked.py | modified test_() | ~455 |
+| 13:54 | Edited pcs-backend/app/services/signature_matrix_service.py | expanded (+6 lines) | ~178 |
+| 13:54 | Edited pcs-backend/app/services/signature_matrix_service.py | expanded (+20 lines) | ~252 |
+| 13:54 | Edited pcs-backend/app/services/signature_matrix_service.py | 2→4 lines | ~55 |
+| 13:54 | Edited pcs-backend/app/services/signature_matrix_service.py | 4→7 lines | ~100 |
+| 13:54 | Edited pcs-backend/app/services/numbering_service.py | expanded (+9 lines) | ~139 |
+| 13:54 | Edited pcs-backend/app/services/numbering_service.py | modified get_or_create_equip_list_template() | ~553 |
+| 13:55 | Edited pcs-backend/app/services/equip_list/publish.py | modified assert_publish_content_allowed() | ~829 |
+| 13:55 | Edited pcs-backend/app/services/equip_list/publish.py | reduced (-42 lines) | ~103 |
+| 13:55 | Created pcs-backend/app/services/equip_list/issuance.py | — | ~1720 |
+| 13:55 | Created pcs-backend/app/services/deliverable/artifact_publishers.py | — | ~790 |
+| 13:55 | Edited pcs-backend/app/services/deliverable/sign.py | expanded (+12 lines) | ~174 |
+| 13:55 | Edited pcs-backend/app/services/deliverable/sign.py | modified _publish_artifact_for_deliverable() | ~285 |
+| 13:56 | Edited pcs-backend/app/api/v1/equip_list.py | modified publish_equipment_list() | ~951 |
+| 13:56 | Edited pcs-backend/app/api/v1/equip_list.py | 8→13 lines | ~130 |
+| 13:56 | Edited pcs-backend/app/schemas/equip_list.py | modified EquipmentListPublishResponse() | ~308 |
+| 13:56 | Edited pcs-backend/app/core/enums.py | expanded (+8 lines) | ~124 |
+| 13:58 | Edited pcs-backend/tests/conftest.py | 5→9 lines | ~77 |
+| 13:58 | Edited pcs-backend/tests/conftest.py | 2→3 lines | ~22 |
+| 14:02 | Created pcs-backend/tests/services/equip_list/test_publish_via_signature_matrix.py | — | ~3618 |
+| 14:03 | Created pcs-backend/tests/api/v1/test_equip_list_publish.py | — | ~3493 |
+| 14:03 | Edited pcs-backend/tests/api/v1/test_equip_list_publish.py | added 1 import(s) | ~31 |
+| 14:06 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 11→11 lines | ~179 |
+| 14:06 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~8 |
+| 14:06 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~7 |
+| 14:06 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~20 |
+| 14:06 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 6→6 lines | ~52 |
+| 14:07 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | modified feat() | ~792 |
+| 14:07 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 1→4 lines | ~315 |
+| 14:08 | Edited pcs-backend/app/api/v1/projects.py | expanded (+14 lines) | ~198 |
+| 14:08 | Created pcs-backend/scripts/seed_equip_list_issuance_matrix.py | — | ~1557 |
+| 14:09 | Edited pcs-backend/scripts/seed_equip_list_issuance_matrix.py | 4→1 lines | ~22 |
+| 14:10 | Edited docs/deploy-prerequisites.md | expanded (+28 lines) | ~236 |
+| 14:10 | Edited pcs-backend/tests/api/v1/test_project_creation.py | modified test_create_project_binds_equip_list_issuance_matrix() | ~508 |
+| 14:10 | Edited pcs-backend/tests/api/v1/test_project_creation.py | 4→5 lines | ~37 |
+| 14:11 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 1→4 lines | ~205 |
+| 14:11 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+15 lines) | ~273 |
+| 14:13 | Edited TODOS.md | expanded (+19 lines) | ~298 |
+| 14:13 | Edited TODOS.md | expanded (+9 lines) | ~149 |
+| 14:13 | Edited TODOS.md | expanded (+14 lines) | ~192 |
+| 14:13 | Edited TODOS.md | expanded (+36 lines) | ~328 |
+| 14:13 | Edited TODOS.md | removed 4 lines | ~15 |
+| 14:13 | Edited TODOS.md | 1→3 lines | ~62 |
+| 14:14 | Edited TODOS.md | 2→5 lines | ~499 |
+| 14:18 | Created pcs-backend/tests/services/test_cia_scan_stale_all_modules.py | — | ~2444 |
+| 14:19 | Created pcs-backend/tests/services/test_cia_scan_stale_all_modules.py | — | ~2331 |
+| 14:19 | Edited pcs-backend/tests/services/test_cia_scan_stale_all_modules.py | modified _pk_of() | ~38 |
+| 14:20 | Edited pcs-backend/app/services/cia_engine.py | expanded (+15 lines) | ~181 |
+| 14:20 | Edited pcs-backend/app/services/cia_engine.py | 1→4 lines | ~32 |
+| 14:20 | Edited pcs-backend/app/services/cia_engine.py | modified scan_stale() | ~209 |
+| 14:20 | Edited pcs-backend/app/services/cia_engine.py | added 1 import(s) | ~20 |
+| 14:20 | Edited pcs-backend/app/services/cia_engine.py | 1→2 lines | ~32 |
+| 14:21 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | modified feat() | ~764 |
+| 14:22 | Edited TODOS.md | expanded (+16 lines) | ~305 |
+| 14:22 | Edited TODOS.md | expanded (+37 lines) | ~422 |
+| 14:22 | Edited TODOS.md | inline fix | ~23 |
+| 14:22 | Edited TODOS.md | 1→3 lines | ~70 |
+| 14:22 | Edited TODOS.md | 25 → 27 | ~33 |
+| 14:24 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+10 lines) | ~171 |
+| 14:24 | Edited TODOS.md | expanded (+21 lines) | ~267 |
+| 14:24 | Edited TODOS.md | 1→2 lines | ~50 |
+| 14:25 | Edited pcs-backend/app/services/cia_engine.py | 17→17 lines | ~189 |
+| 19:03 | Created pcs-backend/tests/services/equip_list/test_source_state_linkage_same_state.py | — | ~1594 |
+| 19:03 | Created pcs-backend/tests/api/v1/test_equip_list_restore.py | — | ~1461 |
+| 19:03 | Edited pcs-backend/app/core/enums.py | expanded (+13 lines) | ~209 |
+| 19:03 | Edited pcs-backend/app/core/enums.py | 2→1 lines | ~15 |
+| 19:03 | Edited pcs-backend/app/core/enums.py | 1→2 lines | ~29 |
+| 19:04 | Edited pcs-backend/app/core/enums.py | 1→6 lines | ~88 |
+| 19:04 | Edited pcs-backend/app/services/state_machine.py | expanded (+15 lines) | ~240 |
+| 19:04 | Edited pcs-backend/app/services/state_machine.py | expanded (+42 lines) | ~496 |
+| 19:04 | Edited pcs-backend/app/services/state_machine.py | expanded (+6 lines) | ~156 |
+| 19:04 | Edited pcs-backend/app/services/state_machine.py | expanded (+6 lines) | ~140 |
+| 19:04 | Edited pcs-backend/app/services/state_machine.py | 4→5 lines | ~45 |
+| 19:04 | Edited pcs-backend/app/services/state_machine.py | 4→8 lines | ~110 |
+| 19:04 | Edited pcs-backend/app/services/state_machine.py | 3→7 lines | ~84 |
+| 19:04 | Edited pcs-backend/app/services/cia_engine.py | modified _mark_stale_via_fsm() | ~456 |
+| 19:04 | Edited pcs-backend/app/services/cia_engine.py | modified propagate_equipment_rows() | ~286 |
+| 19:04 | Edited pcs-backend/app/services/cia_engine.py | modified _propagate_one_equipment() | ~917 |
+| 19:05 | Edited pcs-backend/app/services/cia_engine.py | 8→9 lines | ~49 |
+| 19:05 | Edited pcs-backend/app/services/cia_engine.py | 1→6 lines | ~38 |
+| 19:05 | Edited pcs-backend/app/services/cia_engine.py | modified _mark_stale() | ~261 |
+| 19:05 | Edited pcs-backend/app/services/cia_engine.py | added error handling | ~142 |
+| 19:06 | Edited pcs-backend/app/services/equip_list/linkage.py | expanded (+19 lines) | ~310 |
+| 19:06 | Edited pcs-backend/app/services/equip_list/linkage.py | modified items() | ~212 |
+| 19:06 | Edited pcs-backend/app/services/equip_list/linkage.py | expanded (+7 lines) | ~179 |
+| 19:06 | Edited pcs-backend/app/services/equip_list/linkage.py | 13→13 lines | ~122 |
+| 19:06 | Edited pcs-backend/app/services/equip_list/linkage.py | 6→6 lines | ~38 |
+| 19:07 | Edited pcs-backend/app/schemas/equip_list.py | modified EquipListBulkSyncResponse() | ~246 |
+| 19:07 | Edited pcs-backend/app/api/v1/equip_list.py | 5→3 lines | ~22 |
+| 19:07 | Edited pcs-backend/app/api/v1/equip_list.py | added error handling | ~1085 |
+| 19:07 | Edited pcs-backend/app/api/v1/equip_list.py | 13→14 lines | ~132 |
+| 19:07 | Edited pcs-backend/app/api/v1/equip_list.py | 8→9 lines | ~90 |
+| 19:07 | Edited pcs-backend/app/api/v1/equip_list.py | 9→8 lines | ~73 |
+| 19:08 | Edited pcs-backend/tests/services/equip_list/test_linkage.py | 9→14 lines | ~119 |
+| 19:08 | Edited pcs-backend/tests/services/equip_list/test_linkage.py | STALE() → CHANGED() | ~342 |
+| 19:09 | Edited TODOS.md | expanded (+16 lines) | ~290 |
+| 19:10 | Edited TODOS.md | expanded (+64 lines) | ~639 |
+| 19:10 | Edited TODOS.md | 28 → 31 | ~33 |
+| 19:10 | Edited TODOS.md | 1→4 lines | ~77 |
+| 19:25 | Created pcs-backend/tests/services/equip_list/test_auto_recover_stale_when_hash_unchanged.py | — | ~1936 |
+| 19:25 | Edited pcs-backend/app/services/state_machine.py | 4→9 lines | ~121 |
+| 19:25 | Edited pcs-backend/app/services/cia_engine.py | modified _scan_one_class() | ~1586 |
+| 19:25 | Edited pcs-backend/app/services/cia_engine.py | modified propagate_to_equipment() | ~580 |
+| 19:26 | Edited pcs-backend/tests/services/equip_list/test_auto_recover_stale_when_hash_unchanged.py | modified test_device_follows_source_recovery() | ~563 |
+| 19:28 | Edited pcs-backend/tests/test_cia_event_decoupling.py | modified walk() | ~331 |
+| 19:28 | Edited pcs-backend/app/services/equip_list/linkage.py | expanded (+12 lines) | ~284 |
+| 19:28 | Edited pcs-backend/tests/services/equip_list/test_linkage.py | 12→15 lines | ~156 |
+| 19:29 | Edited TODOS.md | expanded (+67 lines) | ~859 |
+| 19:29 | Edited TODOS.md | 1→5 lines | ~113 |
+| 19:29 | Edited TODOS.md | 31 → 35 | ~33 |
+| 19:30 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+24 lines) | ~359 |
+| 19:32 | Edited pcs-backend/app/services/cia_engine.py | modified scan_stale() | ~130 |
+| 19:36 | Created pcs-backend/tests/api/v1/test_change_impact_all_modules.py | — | ~1548 |
+| 19:36 | Edited pcs-backend/tests/api/v1/test_change_impact_all_modules.py | 4→3 lines | ~46 |
+| 19:36 | Edited pcs-backend/tests/api/v1/test_change_impact_all_modules.py | 2→2 lines | ~30 |
+| 19:36 | Edited pcs-backend/app/api/v1/change_impact.py | expanded (+14 lines) | ~238 |
+| 19:36 | Edited pcs-backend/app/api/v1/change_impact.py | added 1 import(s) | ~62 |
+| 19:36 | Edited pcs-backend/app/api/v1/change_impact.py | 29→32 lines | ~427 |
+| 19:36 | Edited pcs-backend/app/services/calc_lineage.py | 2→3 lines | ~14 |
+| 19:36 | Edited pcs-backend/app/services/calc_lineage.py | expanded (+7 lines) | ~113 |
+| 19:37 | Edited pcs-backend/tests/architecture/test_p5_0_2_heat_extend.py | 7→10 lines | ~127 |
+| 19:41 | Edited pcs-backend/tests/api/v1/test_change_impact_all_modules.py | 6→6 lines | ~58 |
+| 19:51 | Edited pcs-backend/app/api/v1/ai/routes.py | added 3 import(s) | ~93 |
+| 19:51 | Edited pcs-backend/app/api/v1/ai/routes.py | expanded (+14 lines) | ~189 |
+| 19:52 | Edited pcs-backend/app/api/v1/ai/routes.py | added error handling | ~1013 |
+| 19:52 | Edited pcs-backend/app/schemas/ai.py | modified AiKnowledgeSearchRequest() | ~138 |
+| 19:55 | Created pcs-backend/tests/api/v1/test_ai_project_role_guard.py | — | ~2245 |
+| 19:55 | Edited pcs-backend/tests/api/v1/test_ai_routes.py | modified designer_headers() | ~444 |
+| 19:55 | Edited pcs-backend/tests/api/v1/test_ai_routes.py | modified test_ai_routes_return_501() | ~125 |
+| 19:55 | Edited pcs-backend/tests/api/v1/test_ai_routes.py | modified test_ai_knowledge_search_accepts_topK_alias() | ~116 |
+| 19:55 | Edited pcs-backend/tests/api/v1/test_ai_routes.py | modified test_ai_egress_guard_passes_an_internal_endpoint() | ~391 |
+| 19:55 | Edited pcs-backend/tests/api/v1/test_ai_routes.py | 6→8 lines | ~95 |
+| 19:56 | Edited pcs-backend/tests/api/v1/test_ai_project_role_guard.py | inline fix | ~24 |
+| 20:00 | Created pcs-backend/tests/guard_matrix_s2n_specs.py | — | ~523 |
+| 20:00 | Edited pcs-backend/tests/guard_matrix_common.py | added 1 import(s) | ~88 |
+| 20:00 | Edited pcs-backend/tests/guard_matrix_common.py | expanded (+6 lines) | ~232 |
+| 20:01 | Edited pcs-backend/tests/services/test_calc_lineage.py | 3→6 lines | ~75 |
+| 20:01 | Edited pcs-backend/tests/services/test_calc_lineage.py | 3→5 lines | ~46 |

@@ -48,12 +48,18 @@ class AiIntentRequest(BaseModel):
 
 
 class AiKnowledgeSearchRequest(BaseModel):
-    """知识库检索请求（SPEC §4.1.2）。"""
+    """知识库检索请求（SPEC §4.1.2）。
+
+    ⚠️ **批 2 Task 11 · `TODO-150`**：补 `context` —— 本端点原先**没有**
+    项目上下文 ⇒ ⇒ ⇒ 项目角色闸（`DESIGNER` / `PROJECT_LEAD`）**判不了**
+    ⇒ ⇒ ⇒ 其余四个端点都有 `context` ⇒ ⇒ ⇒ 只有它缺 ⇒ ⇒ ⇒ 只补它一个。
+    """
 
     model_config = ConfigDict(populate_by_name=True)
 
     query: str = Field(..., description="检索串")
     top_k: int = Field(5, alias="topK", description="返回条数")
+    context: AiContext | None = Field(None, description="调用上下文")
 
 
 class AiEquipmentRecommendRequest(BaseModel):
