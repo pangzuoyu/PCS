@@ -1,93 +1,75 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-17（第 **127** 轮 ·
-> **「完全清理」总计划已排** ⇒ 台账还开 **30 条**逐条落到 **4 批 + 交人清单**（用户追加要求：
-> **分批尽量少**）⇒ 计划落 `docs/superpowers/plans/2026-12-17-full-cleanup-plan.md`（提交 `80046062`）
-> ⇒ ⇒ ⇒ **零悬空**（用台账自身解析器 `check_todo_ledger.py::parse_ledger` 对过 ⇒ 漏 = 0）
-> ⇒ 上一轮 **裁决实施批 J** 全闭（`TODO-305` + `TODO-316`）· 五车道全绿 + 16 闸门全 0
-> ⇒ 台账 **还开 30 / 已闭 270** ⇒ ⇒ ⇒ **只在 `main`（本地）· 未 push**。
+> Read this FIRST when starting a session. Last updated: 2026-12-18（第 **128** 轮 ·
+> **「完全清理」批 1 已收口**（commit `8cf98409`）⇒ 台账 **还开 20 / 已闭 280**
+> ⇒ 批末闸门**逐条全绿**：默认 **7924 passed / 388 skipped（= 预算）** · PG **64** · E2E **56** ·
+> `pcs_test` **104** · 视觉 **4** · 前端 vitest **162 文件 / 1383 用例** · **11 条仓内闸门全 exit 0** ·
+> **两库 `alembic check` 独立进程各 0**（直查 `p10_028` · `vector 0.8.1`）· 浏览器 **13 路由全绿**
+> （alice⇒403 · 无 404/5xx）⇒ ⇒ ⇒ **只在 `main`（本地）· 未 push**。
+> ⇒ **批 2 实施计划已落**（13 个 Task · commits `3ba1d45c` / `c00ca3a4` / `6310d406`）。
 > ⇒ 规则类知识在 `.wolf/cerebrum.md`（按主题查，别通读）。
 
 ---
 
 ## 🚀 Next quest
 
-⭕ **执行「完全清理」批 1**（基础设施 + 技术债 + 文档口径 · **12 条**）⇒
-实施计划 ✅ 已落 ⇒ **`docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md`**
-（**Task 0~9 · Step 粒度**）⇒ 总纲 = `docs/superpowers/plans/2026-12-17-full-cleanup-plan.md`「批 1」段
-⇒ **Task 0 是人工前置（3 件）· 未做完 Task 6 必红**。
+⭕ **执行「完全清理」批 2**（A 组裁决落地 · 后端+契约 · **8 条**）⇒
+实施计划 ✅ 已落 ⇒ **`docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md`**
+（**Task 0~12 · Step 粒度**）⇒ 总纲 = `docs/superpowers/plans/2026-12-17-full-cleanup-plan.md`「批 2」段
+⇒ 裁决 = `docs/ce-decisions/2026-12-17-open-item-rulings.md`（A1/A2/A3-①/A5 + 实施参数 P1/P3/P4）。
 
-**批 1 条目**：`TODO-307`（**仅 I6** · M8 移批 2）· `TODO-300`（#7 通用 `ErrorResponse`）· `TODO-318`（L1+L2）
-· `TODO-313`（发布闸判据下推 SQL 聚合）· `TODO-286`（`_Actor` 下沉 `services`）· `TODO-293`（镜像 `pip` CVE）
-· `TODO-287`（系统层残余 + 重建节奏）· `TODO-292`（vendored Rust GUI `Cargo.lock` 9 条
-⇒ 真实路径 **`pcs-backend/vendor/CoolProp/wrappers/GUI/src-tauri/`** · ⚠️ 台账正文写的 `app/vendor/…` **不存在**）
-· `TODO-147`（pgvector 机制 · **维度后定** ⇒ 列**不锁 typmod**）· `TODO-288`（`source_type` 值域 · **以代码为准**）
-· `TODO-283`①（`record_approval_config` → `record_approval` 文档改名）· `TODO-304`（VESSEL TypeCode **固定 `V`**）。
+**批 2 条目**：`TODO-311` · `TODO-309` · `TODO-308` · `TODO-299` · `TODO-301`（①②③）
+· `TODO-306`（哈希扫描扩 8 模块）· `TODO-150`（AI 端点 = 项目角色）· `TODO-307`（**仅 M8**）。
 
-**批 1 判据**：五车道逐条列名 + skip 数（≤ 387）· 16 闸门逐条 exit 0 · 两库 `alembic check` 各 0
-（独立进程 + 直查库）· 前端三闸 clean（动了契约 ⇒ 必重跑）· 浏览器回归全绿 ·
-镜像证据（pip 自身 0 条 + Rust 9 条清零 + `check_base_image_pin.py` 0）。
+**批 2 判据**：五车道逐条列名 + skip 数（≤ **388**）· 11 条仓内闸门逐条 exit 0 · 两库 `alembic check`
+各 0（**独立进程 + 直查库**）· 前端三闸 clean（**契约动了 ⇒ 必重跑**）· 浏览器回归全绿 ·
+台账 **20 → 12**（⚠️ **实际口径以落地为准** ⇒ 不按计划数字硬凑）。
 
-**已知缺口 / 风险**：
-- ⚠️ `TODO-313` 改 SQL 聚合 ⇒ **不许用 `LIMIT` 截断**（漏判 = 假绿）⇒ 守卫要「聚合 ≡ 全量判定」一例。
-- ⚠️ `TODO-300` #7 是**契约变更** ⇒ 裸字段不得超基线 **71**。
-- ⚠️ `TODO-147` 换 **DB 镜像**（带 vector）+ `TODO-287/292` 换**应用基础镜像**（trixie）
-  ⇒ **一次重建、一次重解 digest**（不并发）⇒ 换发行版 ⇒ **必跑**全量回归。
-- ⚠️ `TODO-287` 的**定期重建节奏值**待人给。
-- ⚠️ **`TODO-307` 拆两半**：M8 移批 2 ⇒ 与 `TODO-306`（哈希扫描扩 8 模块）**必须同批** ⇒ 否则
-  **行为窗口**（8 模块已标 STALE · 设备联动仍按旧口径）⇒ ⇒ ⇒ 批 1 只闭 I6。
-- ⚠️ **Task 0 前置 ✅ 全部就绪**（2026-12-17 16:5x · 三件全解）：
-  ① pgvector 扩展 —— **已装**：apt `postgresql-18-pgvector` **0.8.1-2ubuntu0.1** + 两库
-  `CREATE EXTENSION vector;` ⇒ 实测两库 `vector 0.8.1` 且距离算子可用（口令临时文件已删）
-  ⇒ ⚠️ 留档：本机 PG **18.7** · `extension_control_path` **本机没有** ⇒ **无免 root 路径**
-  ② **trixie digest ✅ 已解析** ⇒ `sha256:aaa014c13a1440b307ca45e18a8e70258f3045b48ca5f54ad29b90bd83446eb2`
-  （经 Docker Hub `astral/uv` 解析 ⇒ **与 ghcr 逐字同源** ⇒ 不用改 repo 名）
-  ③ 定期重建节奏值 —— ✅ **已定**：「**生产定，开发阶段不需要指定**」⇒ `TODO-287` 本批**全闭**
-  ⇒ ⇒ ⇒ 台账还开 30 → **17**（`TODO-307` 留 M8 一半在批 2）。
-- ⚠️ **docker build 外部基础镜像 ⇒ 权限分类器拦** ⇒ Task 7 需**用户显式授权**。
+**⚠️ 唯一硬阻塞 = Task 0 人工前置**：**存量矩阵归一映射逐条人核**（P3 语义映射已给 · 存量逐条待核）
+⇒ ⇒ ⇒ **未核完 ⇒ Task 2 不得上线迁移** ⇒ ⇒ ⇒ Task 3 的比对会把未核的行**全部拦死**。
 
-⇒ **批次流程**：计划 → 评审 → 实现 → **批末闸门**（车道**逐条列名 + skip 数** + 16 闸门逐条退出码
-+ 两库 `alembic check` **独立进程** + 前端三闸 + 浏览器回归）⇒ 报告落 `.gstack/qa-reports/`（**gitignored**）
-⇒ **关键结论同步进 `TODOS.md`**（报告不随仓库分发）。
+**已知缺口 / 风险（计划「尚未解决的问题」12 条 · 摘要）**：
+- ⚠️ **血缘覆盖只有 3/8 模块**（`PUMP` / `VESSEL` / `PSV` 真有血缘 · `HEAT` 一支有一支没有 ·
+  `CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL` **无血缘行**）⇒ ⇒ ⇒ **没有血缘的来源永远判不出 STALE**
+  ⇒ ⇒ ⇒ ⇒ **`TODO-306` 与 `TODO-301`③ 只能「部分闭」** ⇒ ⇒ ⇒ ⇒ 剩下 4 模块要判 STALE
+  ⇒ ⇒ ⇒ ⇒ 得换**基线机制**（它们**没有源流 id**）⇒ ⇒ ⇒ ⇒ **新设计 ⇒ 待裁**。
+- ⚠️ **Task 3 已知必红 4 处**（**改用例口径，不许放宽比对**）：`test_deliverable_matrix_scope_gate.py:140/:157`
+  + `test_deliverable_issue.py:219/:252` + `test_e2e_deliverable_rev.py:104`。
+- ⚠️ **Task 2 归一 4 处工厂值**：`signature_matrix_service.py:874`（`PUBLISHED`）·
+  `project_template_service.py:534`（`DRAFT`）· `seed_e2e_flows.py:709`（`DESIGN` · **E2E 车道会红**）·
+  `seed_e2e_flows.py:759`（`DESIGN` · 不在 13 值词表内）⇒ ⇒ ⇒ 一条 `grep -rn 'version_purpose="' app/ scripts/` 看全。
+- ⚠️ **Task 11 的 AI 闸序固定**：`current_actor`(401) → `_ai_egress_guard`(503) → `_ai_project_role_guard`(403) → 501
+  ⇒ ⇒ ⇒ 「已认证 + 无项目上下文」**从 501 变 403** = **对外可见的契约变更**（前端零调用方 ⇒ 影响外部脚本）。
+- ⚠️ **Task 4** 来源未知 ⇒ 拦下手工录入设备（`source_module` 为空 ⇒ 无法发布）⇒ 本批按裁决严闸，**没开后门**。
+- ⚠️ **Task 7 夹具**：必须**造 `data_lineage` 行 + 差异的 `change_diff_json["hash"]`** ⇒ 否则走
+  `latest is None` 分支 ⇒ **假绿**。
 
-**后续队列**：批 2（A 组裁决落地 · 7 条 · ⚠️ **唯一硬阻塞 = 存量矩阵归一逐条人核**）→
-批 3（前端入口 + 依赖升级 · 3 条）→ 批 4（载荷债 + 数据展开 + 图形层 · 4 条）
+**后续队列**：批 3（前端入口 + 依赖升级 · 3 条）→ 批 4（载荷债 + 数据展开 + 图形层 · 4 条）
 ⇒ B 组 4 条**交人**（不动代码 ⇒ 不阻塞任何批）。
 
 ---
 
-## ✅ Done（第 127 轮 · **「完全清理」总计划** · 2026-12-17 · **已提交 `80046062`**）
+## ✅ Done（第 128 轮 · **「完全清理」批 1 收口** · 2026-12-17~18 · **已提交 `8cf98409`**）
 
 | 段 | 落地 |
 |---|---|
-| **总计划** | `docs/superpowers/plans/2026-12-17-full-cleanup-plan.md` ⇒ **30 条 → 4 批 + 交人清单**（12/7/3/4 + 4）⇒ 序 **1→2→3→4 串行**（真实文件/契约冲突）⇒ 每批钉判据 + 风险 + 未解问题 |
-| **覆盖自证** | 用 `check_todo_ledger.py::parse_ledger` 取还开 30 条 ⇒ 与计划比对 ⇒ **漏 = 0**（`TODO-002`/`041` 已闭 = 有意提及）|
-| **台账同步** | `TODOS.md` 加 2026-12-17 总计划块（批次归属 + 顺序 + 唯一硬阻塞 + 基线滚 4 轮）|
-| **闸门** | `check_docs_complete.sh` 0 · `check_todo_ledger.py` 0（还开 30 / 已闭 270）· `check_claude_md_gate_paths.py` 0 · `check_claude_md_gate_semantics.py` 0 |
-| **前情** | 第 126 轮 **裁决实施批 J** 全闭（`TODO-305` 站内信 · `TODO-316` 判定口径）· 批 I/H/G/F/E/D/C/A/B 见 git log |
-
-## ✅ Done（第 126 轮 · **裁决实施批 J** · 2026-12-17 · **已提交**）
-
-| 段 | 落地 |
-|---|---|
-| **T1**（`TODO-316`）| `scripts/report_config_asset_garbage.py` 判定口径修正：**自引用对不算真引用** ⇒ 垃圾单元 =「**一对**」⇒ 4 条守卫测试 |
-| **T2**（`TODO-305` · ADR 落纸）| ADR `0055` 转 **accepted**（裁决**追加文末** · 正文保留）+ ADR-0049 **补记**第 5 个 `NotificationKind`（`EQUIPMENT_NEED_RECALC`）+ `docs/adr/README.md` |
-| **T3**（`TODO-305` · 接线）| 后端 CIA 引擎告警 ⇒ **站内信**（复用 `InAppChannel`）· worker **commit 之后**才 `publish`（收集箱）· 通知写失败 ⇒ savepoint + catch（**不炸扫描轮**）· 前端 kind 标签/配色 · 后端 8 条 + 前端 4 条测试 ⇒ **零迁移、零契约变更**（`notifications.kind` = `String(40)`）|
-| **裁决落纸** | `docs/ce-decisions/2026-12-17-open-item-rulings-request.md`（请求单）+ `…-open-item-rulings.md`（**裁决记录**：A 组 8 条 + C 组 4 条 + D 组 + **实施参数 P1~P4**）|
-| **批末闸门** | 车道 **5 条全 EXIT=0**：默认 **7901**（skip **387 = 预算** ⇒ 未增 ⇒ 非退化）· PG **64** · E2E **56** · `pcs_test` **103** · 视觉 **4** ⇒ 闸门 **16 条全 0** ⇒ **两库 `alembic check` 各 0**（独立进程 · 直查库 `p10_027 (head)`）⇒ 前端 typecheck **0** / lint **0** / vitest **162 文件 / 1383** ⇒ 浏览器回归**全绿**（8 常规路由 + 4 admin 路由 · alice⇒403 逐字「需要角色 SYSTEM_ADMIN（当前 DESIGNER）」· 无 404/5xx · 控制台仅 React Router v7 warning）|
-| **台账/留痕** | `TODOS.md` **还开 30 / 已闭 270**（`check_todo_ledger.py` exit 0）⇒ 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-17-ruling-batch10.md`（**gitignored**）⇒ `module-dependencies.md` 重生成（359 模块 · **生成物**）⇒ G-08 基线滚一次（kind description 四值→五值）⇒ 前端三闸重跑 |
-| **前情** | 批 I（`TODO-284②`/`291`/`297` 全闭）· 批 H · 批 G · 批 F · 批 E · 批 D · 批 C · 批 A/B 见 git log |
+| **批 1 实施** | 12 条落地：**10 条整闭**（`TODO-287` 按用户裁决「节奏 = 生产定」整闭 · `300` · `318` · `313` · `286` · `293` · `292` · `288` · `283` · `304`）+ **2 条部分闭**（`TODO-147` 只闭**机制** · 维度待裁 `P10-OPEN-002` ⇒ 条目仍开；`TODO-307` 只闭 **I6** · **M8 移批 2**）⇒ ⇒ ⇒ 台账 **还开 30 → 20 · 已闭 270 → 280** ⇒ ⚠️ **不按计划口径硬凑数字**（计划写 18）|
+| **Task 7 镜像批** | 基础镜像换 **trixie**（两 Dockerfile **同 digest** `sha256:aaa014c1…`）· `pip` 自身升级 ⇒ **0 条** · `.dockerignore` 排除 vendored Rust GUI ⇒ Rust 9 条清零 · ⚠️ **计划外必要改动**：`docker_apt_security_upgrade.sh` 的 apt 源**写死 `bookworm`** ⇒ 改从 `/etc/os-release` 的 `VERSION_CODENAME` 取（取不到 ⇒ fail-closed）⇒ 不改 ⇒ **构建不报错 ⇒ 假绿** · 新增 2 个守卫（`test_base_image_trixie.py` T1~T3 / `test_docker_apt_security_upgrade.py` A1~A3）|
+| **Task 1/6** | `_Actor` 下沉 `app/services/actors.py`（**59 个** import `_Actor` 的模块**零改动**）· RBAC 审计模块平移 `app/api/v1/_rbac_audit.py` → `app/services/rbac_audit.py` ⇒ 层图倒挂消失 · `TODO-300` #7 通用 `ErrorResponse`（FastAPI 出 `anyOf` ⇒ 前端生成器**无差异**）|
+| **批末闸门** | **五条车道逐条 exit 0**：默认 **7924 passed / 388 skipped**（= 预算 · 上批 7901/387 ⇒ **+23 passed · skip +1 = 新增真库专属用例 ⇒ 加覆盖**）· PG **64** · E2E **56** · `pcs_test` **104**（上批 103 ⇒ **+1**）· 视觉 **4** ⇒ **11 条仓内闸门全 exit 0**（裸字段 **71 = 基线** · 迁移 **167** 条 0 violations）⇒ **两库 `alembic check` 各 0**（独立进程 · 直查 `p10_028` · `vector 0.8.1`）⇒ 前端 typecheck **0** / lint **0** / vitest **162 文件 / 1383** ⇒ 浏览器回归**全绿**（**9 常规 + 4 admin** 路由 · alice⇒403 逐字「需要角色 SYSTEM_ADMIN（当前 DESIGNER）」· **无 404/5xx** · 控制台仅 React Router v7 warning）|
+| **台账 / 留痕** | `TODOS.md` 加「批 1 已收口」块（口径 + 3 条已知残余 + 下一批指针）· `docs/archives/TODOS-closed.md` 归档 · `check_todo_ledger.py` **exit 0**（20 开 / 280 闭 / 归档正文 255）· 报告 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch1.md`（**gitignored**）|
+| **新 buglog** | `bug-2408`（apt 源写死代号 ⇒ 假绿）· `bug-2409`（`uv.lock` 钉绝对 wheel URL ⇒ 换源只能改 lock 的 URL 前缀）· `bug-2410`（trivy DB 拉不到 ⇒ 只有根因侧证据）· `bug-2411`（满载下同步 `getByText` 假红 ⇒ 等**内容**不是等**容器**；判退出码**绕管道**）· `bug-2412`（p99 观测用例**负载型 flake** ⇒ 一轮红**不能定性** ⇒ 车道**严格串行**）|
+| **批 2 计划** | `docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md`（**1043 行 · 13 个 Task**）⇒ commits `3ba1d45c` / `c00ca3a4` / `6310d406`（补 E2E 种子矩阵 purpose 归一）⇒ 含「尚未解决的问题」**12 条**|
+| **前情** | 第 127 轮「完全清理」**总计划已排**（`80046062` · 30 条 → 4 批 + 交人清单 · 零悬空）· 第 126 轮**裁决实施批 J** 全闭（`TODO-305` / `316`）· 更早批 I~A 见 git log |
 
 ---
 
 ## Context
 
-- 分支 `main` · **未 push**（本地提交 `95347bbf` / `cd10e00d` / `44fee060` + 收口提交）。
-- ⚠️ **枚举守卫 `NotificationKind` = 5 值** ⇒ 新增触发源**必须先回 ADR-0049 记一笔**（守卫会红）。
-- ⚠️ **通知推送必须在 `session.commit()` 之后** ⇒ ⇒ ⇒ 否则是 phantom notification ⇒ ⇒ ⇒ `publish()` 只在 commit 后调。
-- ⚠️ **改了 import ⇒ `docs/architecture/module-dependencies.md` 是生成物 ⇒ 必须重生成**（`uv run python scripts/gen_module_dependencies.py`）⇒ 否则文档闸红（`bug-2349` / `bug-2407`）。
-- ⚠️ **PG 与 E2E 互斥**（同一 `pcs_pgtest`）⇒ **严格串行**；入口**只有** `scripts/pytest_pg.sh` / `scripts/pytest_e2e.sh`（默认车道绿**证明不了**它们跑过）。
-- ⚠️ **默认车道 skip 预算只许减不许涨**（`scripts/default_lane_skip_baseline.txt` = 387）⇒ 涨了要写明来源。
+- 分支 `main` · **未 push**（本地 `8cf98409` / `6310d406` / `c00ca3a4` / `3ba1d45c` / `dded7524` / `97dabd9e` …）。
+- ⚠️ **默认车道 skip 预算 = 388**（`scripts/default_lane_skip_baseline.txt`）⇒ **只许减不许涨** ⇒ 涨了要写明来源。
+- ⚠️ **PG 与 E2E 互斥**（同一 `pcs_pgtest`）⇒ **严格串行**；入口**只有** `scripts/pytest_pg.sh` / `pytest_e2e.sh` / `pytest_pcs_test.sh`（默认车道绿**证明不了**它们跑过）。
 - ⚠️ **一库一个进程**（alembic `settings` 是 pydantic 缓存）⇒ 退出码 **255** 不是 1 · 「无输出」≠「一致」⇒ **直查库** · 永不用 `Config.set_main_option('sqlalchemy.url', …)` · `.env` 口令**不上命令行**。
-- ⚠️ **别与车道并发别的 CPU 任务** · **跑测途中改源 ⇒ 证据作废** · **别用 `git checkout <commit> --detach`** · **不 push** · **不改 `spec/` 原件**（另出 `docs/PCS-NOTE-SPEC-*.md`）。
+- ⚠️ **别与车道并发别的 CPU 任务**（`bug-2412`）· **跑测途中改源 ⇒ 证据作废** · **判退出码不接管道**（`| tail` ⇒ `$?` 是 `tail` 的）· **别用 `git checkout <commit> --detach`** · **不 push** · **不改 `spec/` 原件**（另出 `docs/PCS-NOTE-SPEC-*.md`）。
+- ⚠️ **改了 import ⇒ `docs/architecture/module-dependencies.md` 是生成物 ⇒ 必须重生成**（`uv run python scripts/gen_module_dependencies.py`）⇒ 否则文档闸红（`bug-2349` / `bug-2407`）。
 - ⚠️ **浏览器回归要登 `dan`**（SYSTEM_ADMIN）⇒ 捷径 `sessionStorage['pcs.mockSession']='dan'` ⇒ 仪表盘路由是 `/`（**不是** `/dashboard`）。
