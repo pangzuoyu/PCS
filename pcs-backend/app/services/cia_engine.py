@@ -6,7 +6,8 @@
 - 链式传播：上游 STALE → 下游 STALE
 - 设备联动（ADR-0025）：来源 record STALE → 关联 equipment STALE
 
-实现约束：MVP 阶段只扫描 PipingResult 表；FLASH 通过血统矩阵判定，不在 CIA 扫描范围。
+实现约束：扫描范围 = `PipingResult` ∪ 8 个设备来源模块（批 2 Task 7 · `TODO-306`
+把设备来源模块纳入 ⇒ 此前只扫管网结果）；FLASH 通过血统矩阵判定，不在 CIA 扫描范围。
 
 FMT-OPEN-02 扩展：propagate_from_source 新增 pipe_code_template 分支：
 上游 pipe_code_template 发布后，扫描下游 fork 出的 PUBLISHED ProjectPipeCodeConfig
@@ -21,6 +22,7 @@ import json as _json
 import logging
 import uuid
 from collections.abc import Iterable, Sequence
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -39,14 +41,32 @@ from app.models.equipment import EquipmentList
 from app.models.system import AuditLog, DataLineage
 from app.schemas.notification import NotificationDetail, NotificationPayload
 from app.services.audit_service import AuditService
-from app.services.equip_list.source_modules import find_spec_by_record_type
+from app.services.equip_list.source_modules import (
+    SOURCE_MODULE_SPECS,
+    find_spec_by_record_type,
+)
 from app.services.events import emit_event, has_listener, register_listener
 from app.services.lineage import LineageTracker, _compute_hash
 from app.services.notifications.notify import notify_role
 from app.services.state_machine import InvalidTransition, RoleForbidden, StateMachineService
 
-# MVP 阶段纳入 CIA 扫描的 record 类型
-CIA_TRACKED_TYPES: tuple[str, ...] = ("PipingResult",)
+# CIA 扫描覆盖的 record 类型（批 2 Task 7 · `TODO-306`）
+#
+# ⚠️ **`PipingResult` 不在 `SOURCE_MODULE_SPECS` 内** —— 它是**管网**计算结果，
+#    不是**设备来源模块**（8 个）⇒ ⇒ ⇒ 集合 = `PipingResult` ∪ 8 个来源模块
+#    ⇒ ⇒ ⇒ 扩到 8 模块是「**加**」，不是「**换**」⇒ ⇒ ⇒ 管网结果照旧被扫。
+# ⚠️ **真相源是 `SOURCE_MODULE_SPECS`**（`app/services/equip_list/source_modules.py`）
+#    ⇒ ⇒ ⇒ **不手抄第二张表** ⇒ ⇒ ⇒ 新增来源模块 ⇒ 这里自动跟着长。
+#: `scan_stale` 实际遍历的 ORM 类（顺序稳定 ⇒ 报错可复现）
+_CIA_SCAN_CLASSES: tuple[type, ...] = (
+    PipingResult,
+    *(spec.orm_cls for spec in SOURCE_MODULE_SPECS),
+)
+
+#: 扫描覆盖的 record 类型**名**（**描述性常量** —— 从上面那个类表派生 ⇒ 只有一份真相）
+CIA_TRACKED_TYPES: tuple[str, ...] = tuple(
+    cls.__name__ for cls in _CIA_SCAN_CLASSES
+)
 
 # data_lineage.record_type → ORM 模型 映射表（反向传播路由）
 # 未登记的 record_type 静默跳过，避免某模块删表后遗留 lineage 行导致传播中断
@@ -179,21 +199,26 @@ class CIAEngine:
         )
 
     async def scan_stale(self, *, project_id: uuid.UUID | None = None) -> int:
-        """扫描 + 标记 STALE；返回影响行数。"""
+        """扫描 + 标记 STALE；返回影响行数。
+
+        ⚠️ **覆盖范围（批 2 Task 7 · `TODO-306`）** = `PipingResult` ∪
+        8 个设备来源模块（`_CIA_SCAN_CLASSES`）⇒ ⇒ ⇒ 设备来源行的
+        「算完数据又变了」**现在会被自动标 STALE**（此前只扫管网结果 ⇒ 设备侧全漏）。
+        """
         stale_count = 0
-        for cls in (PipingResult,):
+        for cls in _CIA_SCAN_CLASSES:
             stale_count += await self._scan_one_class(cls, project_id=project_id)
         await self.session.flush()
         return stale_count
 
     async def _scan_one_class(
         self,
-        cls: type[PipingResult],
+        cls: type[Any],
         *,
         project_id: uuid.UUID | None,
     ) -> int:
         """扫描一个 record 表：current hash vs latest lineage hash。"""
-        rows: Sequence[PipingResult] = (
+        rows: Sequence[Any] = (
             (
                 await self.session.execute(
                     select(cls).where(

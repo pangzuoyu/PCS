@@ -1003,10 +1003,11 @@ git commit -m "feat(batch2): 设备一览表发布改走交付物签署矩阵（
 - 消费：真相源 `app/services/equip_list/source_modules.py::SOURCE_MODULE_SPECS`（8 模块 · **不手抄第二张表**）
 - 产出：`scan_stale` 覆盖 8 模块 ⇒ 「重算哈希不变」才判得出来（Task 9 的前提）
 
-- [ ] **Step 1: 写失败的测试**（**8 个模块各一例** ⇒ 参数化）
+- [x] **Step 1: 写失败的测试**（**8 个模块各一例** ⇒ 参数化）
 
 `test_scan_stale_marks_each_source_module`（参数化 8 个 `spec.module`）·
-`test_scan_stale_isolates_per_record_savepoint`（一条失败不炸整轮）
+`test_scan_stale_isolates_per_record_savepoint`（一条失败不炸整轮）·
+`test_scan_stale_still_scans_piping_result`（⚠️ **覆盖面不许缩小** · **计划外补**）
 
 ⚠️ **每条用例必须自备「基线」**（否则它会在**错的地方**红，误导实现）：
 `_scan_one_class` 的比对是「当前 hash vs **血缘里的** baseline hash」（`cia_engine.py:214-222`）⇒ ⇒ ⇒
@@ -1015,25 +1016,28 @@ git commit -m "feat(batch2): 设备一览表发布改走交付物签署矩阵（
 ② 一行 `data_lineage`（`record_type` = 该 ORM 类名 · `record_id` = 该行主键 · `change_diff_json = {"hash": "<与当前不同的 64 hex>"}`）。
 ⇒ ⇒ ⇒ **只造①不造② ⇒ 用例永远绿**（走 `latest is None` 分支）⇒ ⇒ ⇒ **假绿**。
 
-- [ ] **Step 2: 跑测试 ⇒ FAIL**（7 个模块红）
+- [x] **Step 2: 跑测试 ⇒ FAIL**（8 个模块红）
 
 Run: `cd pcs-backend && uv run pytest tests/services/test_cia_scan_stale_all_modules.py -v`
-Expected: FAIL ×7（PipingResult 那条绿 ⇒ ⇒ ⇒ **「退回只扫 PipingResult ⇒ 7 例红」= 变异自证**）
+Expected: FAIL ×8（+ savepoint 那条红）⇒ 实测 **9 failed / 1 passed**（红因 = `marked=0` ⇒ **不是**别的错）
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 `scan_stale` ⇒ `for spec in SOURCE_MODULE_SPECS: stale_count += await self._scan_one_class(spec.orm_cls, project_id=project_id)`。
 ⚠️ `_compute_hash`（`app/services/lineage.py`）**已是通用的**（按 `record.__table__.columns` 算）⇒ ⇒ ⇒ **不用改**。
 ⚠️ `_scan_one_class` 的 `cls: type[PipingResult]` 注解 ⇒ 改成 `type[Any]`（**只改注解，不改逻辑**）。
 
-- [ ] **Step 4: 跑测试 ⇒ PASS**
+- [x] **Step 4: 跑测试 ⇒ PASS**
 
 Run: `cd pcs-backend && uv run pytest tests/services/test_cia_scan_stale_all_modules.py -v`
-Expected: PASS（8 条）
+Expected: PASS（8 条）⇒ 实测 **10 passed**
 
-- [ ] **Step 5: 变异自证**（退回只扫 `PipingResult` ⇒ 7 例红）
+- [x] **Step 5: 变异自证**（退回只扫 `PipingResult` ⇒ 8 例红）
 
-- [ ] **Step 6: Commit**
+⇒ 实测：把 `_CIA_SCAN_CLASSES` 退回 `(PipingResult,)` ⇒ **9 failed / 1 passed**
+⇒ ⇒ ⇒ 绿的那条是「PipingResult 仍被扫」⇒ ⇒ ⇒ **覆盖面守住了**
+
+- [x] **Step 6: Commit**
 
 ```bash
 git add pcs-backend/app/services/cia_engine.py pcs-backend/tests/services/test_cia_scan_stale_all_modules.py
@@ -1041,6 +1045,30 @@ git commit -m "feat(batch2): CIA 哈希扫描扩到 8 个来源模块（TODO-306
 ```
 
 **判据**：8 条用例 PASS · 变异后 7 条红 · `CIA_TRACKED_TYPES` 常量同步（**只描述** ⇒ 也要改，否则它继续骗人）。
+
+#### Task 7 落地记录（2026-12-18）
+
+⚠️ **与计划的一处偏差（有意）**：计划 Step 3 写的是「`scan_stale` ⇒ 只遍历
+`SOURCE_MODULE_SPECS`」⇒ ⇒ ⇒ **照抄会把 `PipingResult` 扫没了**
+⇒ ⇒ ⇒ `PipingResult` 是**管网**计算结果 · **不在** `SOURCE_MODULE_SPECS` 里
+⇒ ⇒ ⇒ 落地改成 **`PipingResult` ∪ 8 个来源模块**（`_CIA_SCAN_CLASSES`）
+⇒ ⇒ ⇒ 扩到 8 模块是「**加**」不是「**换**」⇒ ⇒ ⇒ 并补第三条用例
+`test_scan_stale_still_scans_piping_result` 把这一点**钉住**（回归护栏）。
+
+⚠️ **`CIA_TRACKED_TYPES` 同步扩到 9 项**（`PipingResult` + 8 个类名）⇒
+它是**描述性常量**（`tests/test_cia.py:533` 只断言 `"PipingResult" in …`）
+⇒ ⇒ ⇒ 扩它不改变任何行为 ⇒ ⇒ ⇒ 但**不改它就会继续骗人**（它自称「CIA 扫描覆盖的类型」）。
+
+⚠️ **新增一处实施注意**：用例里**只用 `flush()`、不 `commit()`** ⇒
+`commit()` 会 expire 实例 ⇒ ⇒ ⇒ 随后 `setattr` 触发同步刷新 ⇒ ⇒ ⇒ async 下
+`MissingGreenlet` ⇒ ⇒ ⇒ **用例工厂必须避开 `commit()`**。
+
+⚠️ **性能残留（登记进 Task 13 台账）**：`scan_stale_incremental` **每 1 分钟**跑
+一遍 ⇒ ⇒ ⇒ 现在扫 **9 张表**（此前 1 张）⇒ ⇒ ⇒ `_scan_one_class` 是
+「全表 select + **逐行** `tracker.latest()`」⇒ ⇒ ⇒ **N+1 查询** ⇒ ⇒ ⇒
+表多 × 8 ⇒ ⇒ ⇒ **批量取 baseline** 的优化**不在本批**（改动会牵动比对语义）⇒
+⇒ ⇒ 登记为 MEDIUM 延后项。
+
 
 **风险（⚠️ 本 Task 的覆盖面比看上去小 · 逐模块实测过）**：
 
@@ -1216,6 +1244,16 @@ Expected: FAIL（7 个模块红 ⇒ 当前只放行 `PipingResult`）
 `_load_record` 的 `RECORD_TYPE_REGISTRY` ⇒ 补 8 个来源类名 ⇒（**真相源派生**，不手抄）。
 ⚠️ **`propagate_to_equipment` 已经按 `find_spec_by_record_type` 路由**（`cia_engine.py:320`）⇒ ⇒ ⇒ **它不是问题** ⇒ ⇒ ⇒ 问题在**调用方只放行 `PipingResult`** ⇒ ⇒ ⇒ 本 Task 只改**白名单 + 路由表**。
 ⚠️ **`PipingResult` 不在 8 模块里** ⇒ ⇒ ⇒ 旧白名单的那条记录**恒返回 0**（死路径的根因）⇒ ⇒ ⇒ 放开后 `PipingResult` 走「找不到 spec ⇒ 返回 0」⇒ ⇒ ⇒ **行为不变** ⇒ ⇒ ⇒ 不许借机改它。
+
+⚠️ **待核（本 Task 要动的就是这个端点 ⇒ 顺手核一下）**：
+`confirm_recalc`（`change_impact.py:333`）调的是 **`engine.scan_stale()`（**无** `project_id`）**
+⇒ ⇒ ⇒ **全局扫描** ⇒ ⇒ ⇒ 「一个有权访问记录 X 的用户」会**连带**把**别的项目**的
+陈旧记录标 STALE（9 张表全扫）⇒ ⇒ ⇒ 这是**既有**行为（此前扫 1 张表）
+⇒ ⇒ ⇒ Task 7 把它**放大到 9 张表** ⇒ ⇒ ⇒ **不是本 Task 引入的**
+⇒ ⇒ ⇒ 但**本 Task 正好改这个端点** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **顺带核**：
+要不要把扫描**收窄到该记录的 `project_id`**（`scan_stale(project_id=…)` **参数本来就存在**）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **影响既有行为** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **显式登记**（`TODO-338`）⇒ ⇒ ⇒ **待人核**
+⇒ ⇒ ⇒ **不许**在本 Task 顺手改（不在裁决范围 ⇒ 不代裁）。
 
 - [ ] **Step 4: 跑测试 ⇒ PASS**
 
@@ -1475,7 +1513,7 @@ git commit -m "chore(batch2): 台账留痕 + 批末闸门结论（8 条 A 组落
 3. **`ROLE_FORBIDDEN` vs `PROJECT_ROLE_FORBIDDEN`**（Task 11）—— 裁决写的是前者，本仓既有域码是后者 ⇒ 本批**复用既有码** ⇒ 若人要求字面照裁决 ⇒ 需另开一条（改码 = 前端分流分支要跟着改）。
 4. **`OBSOLETE` 人工恢复时 `equipment_status='D'` 恢复成什么**（Task 8）—— 设备状态可回 `CHECKED`，但「拆除/删除」标志**回哪个值**没有真相源 ⇒ 本批**留 `D` 并登记** ⇒ 待人给口径。
 5. **来源未知 ⇒ 拦下手工录入设备**（Task 4）—— `source_module` 为空的设备**无法发布** ⇒ 是否给「人工设备」单列口径 ⇒ **待裁**（本批按裁决严闸，**没开后门**）。
-6. **没有血缘的来源永远判不出 STALE**（Task 7 风险 · **逐模块实测过**）—— 基线来自 `data_lineage` 血缘行 ⇒ `latest is None ⇒ continue` ⇒ ⇒ ⇒ **8 个模块里只有 `PUMP` / `VESSEL` / `PSV` 真有血缘**（`HEAT` 一支有一支没有 · `CV` 根本不调 `finalize_calc_record` · `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL` 全 `[]`）⇒ ⇒ ⇒ ⇒ **`TODO-306` 与 `TODO-301`③ 都只能「部分闭」** ⇒ ⇒ ⇒ ⇒ 剩下 4 个模块要判 STALE ⇒ ⇒ ⇒ 得换**基线机制**（血缘行走不通：它们**没有源流 id** · `PSYCHRO` 注释明写「类计算，无源流」）⇒ ⇒ ⇒ ⇒ **新设计 ⇒ 待裁**。
+6. **没有血缘的来源永远判不出 STALE**（Task 7 风险 · **逐模块实测过**）—— 基线来自 `data_lineage` 血缘行 ⇒ `latest is None ⇒ continue` ⇒ ⇒ ⇒ **8 个模块里只有 `PUMP` / `VESSEL` / `PSV` 真有血缘**（`HEAT` 一支有一支没有 · `CV` 根本不调 `finalize_calc_record` · `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL` 全 `[]`）⇒ ⇒ ⇒ ⇒ **`TODO-306` 与 `TODO-301`③ 都只能「部分闭」** ⇒ ⇒ ⇒ ⇒ 剩下 4 个模块要判 STALE ⇒ ⇒ ⇒ 得换**基线机制**（血缘行走不通：它们**没有源流 id** · `PSYCHRO` 注释明写「类计算，无源流」）⇒ ⇒ ⇒ ⇒ **新设计 ⇒ 待裁**（⇒ ⇒ ⇒ **已登记 `TODO-336`**）。
 7. **`EquipmentStatus='D'` 与「已作废设备不可再编辑」的既有约束**是否打架（Task 8 风险）⇒ 本批只做 FSM 侧 ⇒ 若真库有约束 ⇒ 待查。
 8. ~~**`/report/generate` 的 `EQUIPMENT_LIST` 现有调用方**（Task 5 风险）~~ ⇒ ⇒ ⇒ **2026-12-18 实测**：`pcs-frontend/src` + `pcs-backend/scripts` grep `EQUIPMENT_LIST` ⇒ **零命中** ⇒ ⇒ ⇒ 风险**不成立** ⇒ ⇒ ⇒ 只改后端即可。
 9. **`TODO-312`（前端发布向导）在批 3** ⇒ 本批发布端点**没有前端入口** ⇒ 严闸落地后**前端暂时发不出去**（只能 curl）⇒ 批 3 补。
@@ -1488,6 +1526,7 @@ git commit -m "chore(batch2): 台账留痕 + 批末闸门结论（8 条 A 组落
 16. ~~**每个项目都得有 `(EQUIP_LIST, ISSUED_FOR_USE)` 签发绑定**~~ —— ✅ **已补**（2026-12-18 · Task 6 收尾）—— 裁决明写「无矩阵绑定 ⇒ 明确报错」⇒ ⇒ ⇒ **没绑 ⇒ 发布 409** ⇒ ⇒ ⇒ ⇒ **存量项目全部发不出去** ⇒ ⇒ ⇒ ⇒ **两条路都补上了**：
     - **新项目** ⇒ `app/api/v1/projects.py::create_project` **同批**建绑定（与 `ensure_default_record_matrix` 同一个事务）⇒ ⇒ ⇒ 用例 `tests/api/v1/test_project_creation.py::test_create_project_binds_equip_list_issuance_matrix`（断言绑定落在**新表** `project_issuance_matrix_bindings` · 维度 `(EQUIP_LIST, ISSUED_FOR_USE)` · 两步签 `DESIGNER → APPROVER`）。
     - **存量项目** ⇒ 新脚本 `pcs-backend/scripts/seed_equip_list_issuance_matrix.py`（`--project` / `--all` / `--dry-run` · **幂等且不覆盖人工配置** · 口令只走 `DATABASE_URL`）⇒ ⇒ ⇒ 部署条目 = `docs/deploy-prerequisites.md` §⑧。
+17. **`confirm-recalc` 的扫描是**全局**的**（Task 7 落地时核出 · 2026-12-18）—— `app/api/v1/change_impact.py:333` 调 `engine.scan_stale()` **不传 `project_id`** ⇒ ⇒ ⇒ 一个有权访问**记录 X** 的用户会**连带**把**别的项目**的陈旧记录标 STALE ⇒ ⇒ ⇒ **既有**行为（此前扫 1 张表）⇒ ⇒ ⇒ Task 7 把它**放大到 9 张表** ⇒ ⇒ ⇒ **不是本批引入的** ⇒ ⇒ ⇒ `scan_stale(project_id=…)` **参数本来就存在** ⇒ ⇒ ⇒ 收窄是一行改动 ⇒ ⇒ ⇒ **但会改既有行为 ⇒ 待人裁** ⇒ ⇒ ⇒ **已登记 `TODO-338`** ⇒ ⇒ ⇒ 批 2 **不代裁**。
     ⇒ ⇒ ⇒ dev 环境**实测**：seed 跑过 ⇒ `E2E-0001` 绑定从「将新建」变「已有」（幂等复跑无害）。
-17. **「已批准 ⇒ 再发布 ⇒ 建一张**新**交付物**（新编号）」（Task 6 实测）** —— 既有闸 `DELIVERABLE_NOT_REISSUABLE`（终态不再签发）⇒ ⇒ ⇒ 设备台账变了要再发 ⇒ 只能**新建一张单** ⇒ ⇒ ⇒ 语义正确（新的对外文件）⇒ ⇒ ⇒ **但用户会看到两张单** ⇒ ⇒ ⇒ **是否要「同单出新 rev」⇒ 待裁**（要 ⇒ 得改既有闸 ⇒ ⇒ ⇒ 那是**契约变更** ⇒ ⇒ ⇒ 另立 TODO）。
-18. **段 B（产出时刻）的闸位是自裁**（Task 6 实测）—— 段 B **只核内容闸**（不核窗口年龄 / 窗口开着）⇒ ⇒ ⇒ 理由：段 B 离段 A 已经过去（人要签名）⇒ ⇒ ⇒ 窗口年龄**必然超限** ⇒ ⇒ ⇒ 再核窗口就**永远发不出去** ⇒ ⇒ ⇒ ⚠️ **但「段 A 声明接受窗口」这件事在段 B 不再被复核** ⇒ ⇒ ⇒ 若项目在签名期间**又**新增了未签审设备 ⇒ ⇒ ⇒ 段 B 的**内容闸**会拦（严）⇒ ⇒ ⇒ 但「窗口超龄」不再拦 ⇒ ⇒ ⇒ ⇒ **是否要在段 B 核「自段 A 起设备台账有没有变」⇒ 待裁**。
+18. **「已批准 ⇒ 再发布 ⇒ 建一张**新**交付物**（新编号）」（Task 6 实测）** —— 既有闸 `DELIVERABLE_NOT_REISSUABLE`（终态不再签发）⇒ ⇒ ⇒ 设备台账变了要再发 ⇒ 只能**新建一张单** ⇒ ⇒ ⇒ 语义正确（新的对外文件）⇒ ⇒ ⇒ **但用户会看到两张单** ⇒ ⇒ ⇒ **是否要「同单出新 rev」⇒ 待裁**（要 ⇒ 得改既有闸 ⇒ ⇒ ⇒ 那是**契约变更** ⇒ ⇒ ⇒ 另立 TODO）。
+19. **段 B（产出时刻）的闸位是自裁**（Task 6 实测）—— 段 B **只核内容闸**（不核窗口年龄 / 窗口开着）⇒ ⇒ ⇒ 理由：段 B 离段 A 已经过去（人要签名）⇒ ⇒ ⇒ 窗口年龄**必然超限** ⇒ ⇒ ⇒ 再核窗口就**永远发不出去** ⇒ ⇒ ⇒ ⚠️ **但「段 A 声明接受窗口」这件事在段 B 不再被复核** ⇒ ⇒ ⇒ 若项目在签名期间**又**新增了未签审设备 ⇒ ⇒ ⇒ 段 B 的**内容闸**会拦（严）⇒ ⇒ ⇒ 但「窗口超龄」不再拦 ⇒ ⇒ ⇒ ⇒ **是否要在段 B 核「自段 A 起设备台账有没有变」⇒ 待裁**。

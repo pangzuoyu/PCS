@@ -23,7 +23,7 @@
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（25 条）⇒ ⇒ **已关闭**的 284 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（28 条）⇒ ⇒ **已关闭**的 284 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -31,11 +31,14 @@
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
 | `TODO-301` | 🟡 | SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** |
-| `TODO-306` | 🟡 | `scan_stale` 仍只覆盖 `PipingResult` ⇒ 8 个来源模块**不会**被哈希扫描自动标 STALE |
+| `TODO-306` | 🟡 | 哈希扫描**已扩到 8 个来源模块**（批 2 Task 7）⇒ 但 **4 个模块无血缘基线** ⇒ 仍判不出 STALE |
 | `TODO-307` | 🟢 | 裁决实施批 C 最终评审的 **6 条 MINOR + 1 条余项** —— **M1/M2/M4/M5/M7 + I6 已闭** ⇒ ⇒ ⇒ 只剩 **M8**（已排批 2） |
 | `TODO-312` | 🟡 | 设备一览表的**发布动作在前端无入口**（只有契约生成的类型） |
 | `TODO-334` | 🟡 | 「设备一览表**已批准** ⇒ 再发布 ⇒ 建一张**新**交付物（新编号）」⇒ 用户看到**两张单** |
 | `TODO-335` | 🟡 | 段 B（产出时刻）**不复核窗口年龄 / 窗口开着** ⇒ 签名期间设备台账变了怎么办 |
+| `TODO-336` | 🟡 | 4 个来源模块（`CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL`）**没有血缘基线** ⇒ 哈希扫描永远判不出 STALE |
+| `TODO-337` | 🟢 | CIA 扫描扩到 9 张表后仍是「全表 select + 逐行 `tracker.latest()`」⇒ **N+1 查询** |
+| `TODO-338` | 🟡 | `confirm-recalc` 端点调的是**全局** `scan_stale()`（**无** `project_id`）⇒ 跨项目连带标 STALE |
 | `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
 | `TODO-290` | 🟡 | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** |
 | `TODO-147` | 🟡 | pgvector **扩展与列类型已闭**（2026-12-17）· `document_chunks.embedding_vector` 的**维度仍待裁决**（`P10-OPEN-002`） |
@@ -376,22 +379,38 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 **要做什么**：走 SPEC 修订流程，把 §4.3 状态联动行改成实现的真实口径
 （来源 STALE/CHANGED ⇒ 设备 STALE；OBSOLETE 不联动；恢复走人工/状态机路径）。
 
-## TODO-306: `scan_stale` 仍只覆盖 `PipingResult` ⇒ 8 个来源模块**不会**被哈希扫描自动标 STALE 🟡
+## TODO-306: 哈希扫描**已扩到 8 个来源模块**（批 2 Task 7）⇒ 但 **4 个模块无血缘基线** ⇒ 仍判不出 STALE 🟡
 
-**证据**：
+**证据**（原条目 · 2026-10-06 核销）：
 
 - `app/services/cia_engine.py::_load_record` 只 dispatch `PipingResult`
   ⇒ ⇒ ⇒ `scan_stale`（哈希变化检测）**只扫管道**；
 - ⇒ ⇒ ⇒ 设备联动的现实触发源只有 **API 变更生命周期**
-  （`INITIATE_CHANGE → APPLY_CHANGE → CHANGED`）；
-- ⇒ ⇒ ⇒ 这是**先前既有**的形状（不在裁决实施批 C 的 4 条断链点内）⇒ ⇒ ⇒
-  本批**未改**；
-- ⇒ ⇒ ⇒ 影响：ADR-0025 的「≤ 5 分钟窗口」**机制**已落地（5 分钟兜底 cron 会跑
-  清扫）⇒ ⇒ ⇒ 但「来源变陈旧」这件事本身只有变更流程会触发 ⇒ ⇒ ⇒
-  窗口里的**内容**有限。
+  （`INITIATE_CHANGE → APPLY_CHANGE → CHANGED`）。
 
-**要做什么**：把哈希扫描扩到 8 个来源模块（与 `source_modules` 真相源一致），
-或明确裁决「来源陈旧只由变更流程产生」⇒ ⇒ ⇒ 写进 ADR-0025。
+**进展（完全清理批 2 · Task 7 · 2026-12-18）**：
+
+- `scan_stale` **已扩到 `PipingResult` ∪ 8 个来源模块**
+  （`app/services/cia_engine.py::_CIA_SCAN_CLASSES` · 真相源 =
+  `SOURCE_MODULE_SPECS`）⇒ ⇒ ⇒ 8 个模块**各有一例**守卫
+  （`tests/services/test_cia_scan_stale_all_modules.py`）⇒ ⇒ ⇒
+  变异自证：退回只扫 `PipingResult` ⇒ **9 例红**；
+- ⚠️ **但只能「部分闭」** —— 基线来自 **`data_lineage` 血缘行** ⇒ ⇒ ⇒
+  **没有血缘行的模块永远走 `latest is None ⇒ continue`**：
+
+| 模块 | 血缘行 | 扫描能判 STALE？ |
+|---|---|---|
+| `PUMP` / `VESSEL` / `PSV` | ✅ | ✅ |
+| `HEAT` | ⚠️ 一支有（`heat_persist.py:128`）· 一支 `[]`（`:213`） | ⚠️ 半数 |
+| `CV` | ❌（`cv_persist.py` 不调 `finalize_calc_record`） | ❌ |
+| `COOL_TOWER` | ❌（`source_stream_ids=[]`） | ❌ |
+| `PSYCHRO` | ❌（**无源流是设计如此**） | ❌ |
+| `OPEN_CHANNEL` | ❌（五处全 `[]`） | ❌ |
+
+⇒ ⇒ ⇒ **缺口另立 `TODO-336`**（另一种基线机制 ⇒ **新设计 ⇒ 待裁**）。
+
+**要做什么**：见 `TODO-336`（补基线机制）；本条**保留开着**直到 8 个模块
+都能判出 STALE。
 
 ## TODO-307: 裁决实施批 C 最终评审的 **6 条 MINOR + 1 条余项** —— **M1/M2/M4/M5/M7 + I6 已闭** ⇒ ⇒ ⇒ 只剩 **M8**（已排批 2） 🟢
 
@@ -496,6 +515,64 @@ M8（`change_impact.py` 只放行 `PipingResult`）**必须与 `TODO-306`**
   ⇒ ⇒ ⇒ **是否要在段 B 核「自段 A 起设备台账有没有变」** ⇒ 待裁。
 
 **归属**：产品裁决（**不得由实现代裁**）
+
+## TODO-336: 4 个来源模块（`CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL`）**没有血缘基线** ⇒ 哈希扫描永远判不出 STALE 🟡
+
+**证据**（完全清理批 2 · Task 7 实测 · 2026-12-18）：
+
+- `scan_stale` 已扩到 8 个来源模块（批 2 Task 7）⇒ ⇒ ⇒ 但基线取自
+  **`data_lineage` 血缘行**（`cia_engine.py::_scan_one_class` 的
+  `latest is None ⇒ continue`）⇒ ⇒ ⇒ **没写过血缘的模块永远判不出来**；
+- ⇒ ⇒ ⇒ 逐模块核过 `finalize_calc_record` 的 `source_stream_ids`：
+  `CV`（`cv/cv_persist.py` 只写 `record_hash` · **不调** `finalize_calc_record`）·
+  `COOL_TOWER`（`cool_tower_persist_service.py:422` 传 `[]`）·
+  `PSYCHRO`（`psychro_persist_service.py:197` 传 `[]` · **且注释明写
+  「类计算，无源流」**）· `OPEN_CHANNEL`（五处全 `[]`）⇒ ⇒ ⇒ **零血缘行**；
+- ⇒ ⇒ ⇒ `PSYCHRO` / `COOL_TOWER` / `OPEN_CHANNEL` **补血缘这条路走不通**
+  （没有源流 id 可挂）⇒ ⇒ ⇒ 要让它们也能判 STALE，得换**另一种基线机制**
+  （例如「上次扫描时的 hash」快照列）⇒ ⇒ ⇒ **那是新设计 ⇒ 不在批 2**。
+
+**⚠️ 未代裁**：基线机制换成什么形态（快照列？自建血缘？改成「算完即比对」？）
+⇒ ⇒ ⇒ 影响**迁移 + 存储 + 比对语义** ⇒ ⇒ ⇒ **待人裁**。
+
+**归属**：产品 / 架构裁决（**不得由实现代裁**）
+
+## TODO-337: CIA 扫描扩到 9 张表后仍是「全表 select + 逐行 `tracker.latest()`」⇒ **N+1 查询**（增量 cron 每 1 分钟跑一遍） 🟢
+
+**证据**（完全清理批 2 · Task 7 实测 · 2026-12-18）：
+
+- `app/services/cia_engine.py::_scan_one_class` 的形状 = 「**全表** `select(cls)`
+  where `sign_status in (CHECKED, CHANGED)`」+「**逐行** `tracker.latest()`」⇒ ⇒ ⇒
+  **N+1**；
+- ⇒ ⇒ ⇒ 批 2 Task 7 把扫描集从 **1 张表**扩到 **9 张表** ⇒ ⇒ ⇒
+  `scan_stale_incremental`（`app/workers/cia_tasks.py:21`）**每 1 分钟**跑一遍
+  ⇒ ⇒ ⇒ 查询次数 **×9**；
+- ⇒ ⇒ ⇒ **未在本批改**：批量取 baseline 会牵动比对语义（哪条血缘算「最新」
+  的口径）⇒ ⇒ ⇒ 不该顺手改。
+
+**要做什么**：把「逐行 `latest()`」改成「**按 (record_type, record_id) 批量取最新血缘**」
+⇒ ⇒ ⇒ 与 `TODO-306` / `TODO-336` 的基线机制一并设计。
+
+## TODO-338: `confirm-recalc` 端点调的是**全局** `scan_stale()`（**无** `project_id`）⇒ 跨项目连带标 STALE 🟡
+
+**证据**（完全清理批 2 · Task 7 落地时核出 · 2026-12-18）：
+
+- `app/api/v1/change_impact.py:333` ⇒ `marked = await engine.scan_stale()` ⇒ ⇒ ⇒
+  **没有传 `project_id`** ⇒ ⇒ ⇒ `CIAEngine.scan_stale` 的 `project_id` 参数
+  （`cia_engine.py:201`）**存在但这里不用** ⇒ ⇒ ⇒ 扫描**跨项目**；
+- ⇒ ⇒ ⇒ 端点先对**记录 X** 做访问权守卫（`check_record_access_or_404`）⇒ ⇒ ⇒
+  但守卫只管 X ⇒ ⇒ ⇒ 扫描本身会把**别的项目**的陈旧记录一并标 STALE；
+- ⇒ ⇒ ⇒ **既有**行为（此前扫 1 张表 `PipingResult`）⇒ ⇒ ⇒ 批 2 Task 7 把扫描集
+  从 1 张扩到 **9 张** ⇒ ⇒ ⇒ **放大了 9 倍**（**不是 Task 7 引入的**）;
+- ⚠️ `TODO-128` 曾修过这个端点的**另一个**越权面（「记录不存在 ⇒ 端点 404」
+  ⇒ 守卫不再被条件包住）⇒ ⇒ ⇒ **全局扫描这一面**当时**没动**。
+
+**⚠️ 未代裁**：要不要把扫描**收窄到该记录的 `project_id`**
+（`scan_stale(project_id=…)` **参数本来就有** ⇒ ⇒ ⇒ 是一行改动）
+⇒ ⇒ ⇒ 但那会**改既有行为** ⇒ ⇒ ⇒ 属**契约面** ⇒ ⇒ ⇒ **待人裁**
+⇒ ⇒ ⇒ 批 2 **不代裁**（计划 Task 10 里已**显式登记**为待核项）。
+
+**归属**：产品 / 架构裁决（**不得由实现代裁**）
 
 ## 仍未解决（本会话结束时的状态）
 

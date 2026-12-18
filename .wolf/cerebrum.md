@@ -47,11 +47,11 @@
 |---|---|---|
 | **A 契约 · 权限 · 守卫** | 留 **9**（归档 22）| 同形 / 枚举 / 守卫 / fail-closed / actor 层 / 覆盖 / 角色 / 归属 / 注册表 / 早于 / 鉴权 / 不可逆 / **唯一判据** / **自救通道** / **按状态分档** / **别照抄框架参数表** / **except 漏 PcsError ⇒ 4xx 变 500** / **DB 有唯一约束 ≠ API 层已兑现** / **条件守卫 = fail-open** / **HTTPException(detail=dict) ⇒ 看到 dict 的 repr** / **域码 · pydantic 翻码** |
 | **B 数据 · 迁移 · 事务** | 留 **13**（归档 19）| savepoint / get-or-create / 加锁 / FOR UPDATE / populate_existing / **必须成对出现** / **共用核心 + 静态棘轮** / **机制与条件分离** / **判据所在的表必须自己被锁** / **交付内容来自哪张表** / **锁序** / 回滚 / expire / 迁移 / FK / 唯一约束 / 布尔 / 硬上限 / project_id / **identity map** / **定序** / **前置闸** / **列注释** / **迁移真跑一次** / **死配置接消费者先清旧值** |
-| **C 测试 · 守门 · 假绿** | 留 **23**（归档 33）| 假绿 / **skip 数** / 变异 / 观测 / 正向对照 / strict_client / SQLite / 注释骗人 / docstring / 守卫 / 断言 / 到达 / inode / **棘轮自己有洞** / **变异要跑对文件** / **错位** / **两份真相** / **只拦不放** / **收集得到≠跑过** / **零写入** / **并发交错** / **全局 max+1** / **生成物↔解析器要有往返用例** / **交叉规则要读被校验那侧** / **跑测途中改源** / **被挡住了≠因为正确的原因** / **pg_locks** / **无界接收 ⇒ 挂死** / **rtk 过滤 ps** / **数据驱动矩阵** / **记录级端点的 404 断言恒真** / **逐字同形** / **SYSTEM_ADMIN bypass** / **棘轮上限≠实测值** / **import 环** / **守卫 404 的业务码** / **静态守卫发现要顺着 import 图** / **按名字识别 = 假阴性头号来源** / **输入源要现场而非产物** / **替身不得比被测对象更宽松** / **谓词也是守卫** / **常量摆设** / **批量端点守卫不抛 404** / **新建型端点断行数** / **守卫可能在工作区上** / **闸门与车道并发 ⇒ 假红** / **墙钟预算 ⇒ 假红** / **失败路径的证据落盘** / **沙箱杀后台进程** / **别用 ps 判死活** / **可选 query 里的记录 id 要钉 PK** / **零写入别按 HTTP 方法枚举** / **红在上一层 ≠ 这一层有牙** / **主记录造不出来** / **存在 ≠ 绑在作用域上** / **角色闸旁路 ⇒ 显式豁免** / **显式 null 与不传同形** / **default 只对键不存在生效** / **棘轮整体失效 ⇒ 集合非空自检** / **候选 ≠ 真缺口 ⇒ 判定独立成表** / **过滤型列表不是 404 守卫** / **FOR UPDATE 被编译掉** / **方言级断言** / **新增 PG 专属 ⇒ skip 预算判红** / **SQLite 也强制 CheckConstraint** / **假 session 的 `__aenter__` 要 `return self`** / **候选 ≠ 真引用 ⇒ 垃圾单元是「一对」** |
+| **C 测试 · 守门 · 假绿** | 留 **24**（归档 33）| 假绿 / **skip 数** / 变异 / 观测 / 正向对照 / strict_client / SQLite / 注释骗人 / docstring / 守卫 / 断言 / 到达 / inode / **棘轮自己有洞** / **变异要跑对文件** / **错位** / **两份真相** / **只拦不放** / **收集得到≠跑过** / **零写入** / **并发交错** / **全局 max+1** / **生成物↔解析器要有往返用例** / **交叉规则要读被校验那侧** / **跑测途中改源** / **被挡住了≠因为正确的原因** / **pg_locks** / **无界接收 ⇒ 挂死** / **rtk 过滤 ps** / **数据驱动矩阵** / **记录级端点的 404 断言恒真** / **逐字同形** / **SYSTEM_ADMIN bypass** / **棘轮上限≠实测值** / **import 环** / **守卫 404 的业务码** / **静态守卫发现要顺着 import 图** / **按名字识别 = 假阴性头号来源** / **输入源要现场而非产物** / **替身不得比被测对象更宽松** / **谓词也是守卫** / **常量摆设** / **批量端点守卫不抛 404** / **新建型端点断行数** / **守卫可能在工作区上** / **闸门与车道并发 ⇒ 假红** / **墙钟预算 ⇒ 假红** / **失败路径的证据落盘** / **沙箱杀后台进程** / **别用 ps 判死活** / **可选 query 里的记录 id 要钉 PK** / **零写入别按 HTTP 方法枚举** / **红在上一层 ≠ 这一层有牙** / **主记录造不出来** / **存在 ≠ 绑在作用域上** / **角色闸旁路 ⇒ 显式豁免** / **显式 null 与不传同形** / **default 只对键不存在生效** / **棘轮整体失效 ⇒ 集合非空自检** / **候选 ≠ 真缺口 ⇒ 判定独立成表** / **过滤型列表不是 404 守卫** / **FOR UPDATE 被编译掉** / **方言级断言** / **新增 PG 专属 ⇒ skip 预算判红** / **SQLite 也强制 CheckConstraint** / **假 session 的 `__aenter__` 要 `return self`** / **候选 ≠ 真引用 ⇒ 垃圾单元是「一对」** |
 | **D 前端 · 契约派生 · 可空性** | 留 **11**（归档 12）| 词表 / 契约派生 / mock / 可空性 / rowKey / 选中集 / 权威 / 类型检查 / 手写类型 / or 兜底 / **DeepKeys 被数组污染** / **闸只管闸下的** / **只存内存** / **掉登录** / **不是凭据** / **markdown 字面量** / **跨语言快照** / **AST 派生** / **手抄期望表** / **mock 认角色** / **token 编码 actor** |
 | **E 工具 · 命令 · 浏览器** | 留 **10**（归档 12）| 退出码 / 管道 / CI 步骤 / 基线 / page.goto / @eN / 空转 / 门禁 / **抓不到 ≠ 没发生** / URL 过滤 / 掉登录 / **uv lock 镜像** / pypi / **缩进不是结构** / 数组收尾 / **显示宽度** / E501 / **表格不能折行** / **SyntaxWarning** / **清单要复扫** / **改 import ⇒ 依赖图过期 ⇒ 文档闸红** / **pgrep -f 自匹配** / **ghcr digest 在 Docker Hub 上解析** / **docker build 外部镜像 ⇒ 权限分类器拦** |
 | **F 流程 · 断言 · 协作** | 留 **8**（归档 13）| 断言前先实测 / grep 既存 / 口径 / **同一个错误码** / 评审结论 / 落点 / 逃生口 / 反向变更 / 真实可判定 / **生成器口径同源** / **孤儿正文（闭条前压平子标题）** / **相对锚点会静默失效** / **唯一约束的谓词要按业务不变量裁** / **「不该拦的没拦」要有鉴别力** / **一码一文案** / **同码同形状** / **真缺口撞上已裁定的架构 ⇒ 只登记不动手** / **ADR 修订记录** / **不重写 ADR 正文** |
-| **G 领域 · 技术速查** | 11 (+1 指针) | Alias / chemicals / IAPWS / PropertyAutoCompleter / JSONB / mixin 必填 / API 520 / GB/T 12241 / Two-Point Omega / SIM 范围 / **通知（ADR-0049 / ADR-0055）** |
+| **G 领域 · 技术速查** | 12 (+1 指针) | Alias / chemicals / IAPWS / PropertyAutoCompleter / JSONB / mixin 必填 / API 520 / GB/T 12241 / Two-Point Omega / SIM 范围 / **通知（ADR-0049 / ADR-0055）** / **CIA 哈希基线** |
 
 ⚠️ **每条都带日期与出处**（bug 号 / 评审号 / 裁决号）⇒ 判它是否仍适用时
 **先看出处**（`docs/solutions/`、`TODOS.md`、git log）。
@@ -852,6 +852,19 @@ class _FailingSession:
 ⇒ ⇒ ⇒ 结论形状（「可删 N 行 / 零可删」）在自引用对上**必然失真**
 ⇒ ⇒ ⇒ 报告里凡出现「零可删」⇒ ⇒ ⇒ 先反查「是否有引用者自引用」再采信。
 
+#### **async 用例里 `commit()` 会 expire 实例 ⇒ ⇒ ⇒ 后续 `setattr` 触发同步刷新 ⇒ ⇒ ⇒ `MissingGreenlet`**（2026-12-18 · 批 2 Task 7 · `TODO-306`）
+
+单测 session 里造数据时习惯 `await db_session.commit()`「清一下」⇒ ⇒ ⇒ 但
+`commit()` 会把**所有**实例属性 expire ⇒ ⇒ ⇒ 之后再 `setattr(row, …)` 会触发
+**同步**刷新（async 下 ⇒ ⇒ ⇒ `MissingGreenlet`）。
+
+⇒ ⇒ ⇒ 判据：**用例工厂只用 `flush()`、不 `commit()`** ⇒ ⇒ ⇒ 需要「已落库」的
+可见性时，`flush()` 已经够（同 session 的后续查询看得见）⇒ ⇒ ⇒ 真要 `commit()`
+就把**要改的属性先设好**再 commit（commit 后不再 `setattr`）。
+
+⇒ ⇒ ⇒ 同族：`identity map`（B 组）—— `commit()` 之后的 `setattr` 命中的是
+**已过期**的实例，不是数据库里的行。
+
 ### D 前端 · 契约派生 · 可空性
 
 > 本主题留 **11** 条 · 归档 **12** 条 ⇒ 归档的**仍在生效** ⇒ 命中关键词却搜不到 ⇒ 去 `.wolf/cerebrum.archive.md` grep。
@@ -1364,6 +1377,24 @@ ADR 记录**历史** ⇒ ⇒ ⇒ 决策正文一旦写就**不改** ⇒ ⇒ ⇒ 
   - `FlashResult`（继承 `TaggedRecordMixin`）: `tag_number` NOT NULL（string unique per project）+ `project_id` + `workspace_id`
   - `TaggedRecordMixin` 强制 `tag_number` NOT NULL；`RecordMixin` 提供 `project_id`/`workspace_id` (declared_attr)
 - DB 测试 fixture 最简 pattern：POST API 创建（service 层补必填）→ DB UPDATE 状态字段；避免 ORM kwarg 拼装遗漏必填字段。
+
+### CIA 哈希基线与扫描覆盖面（2026-12-18 · 批 2 Task 7 · `TODO-306`）
+
+- **扫描集** = `PipingResult` ∪ 8 个设备来源模块（真相源 =
+  `app/services/equip_list/source_modules.py::SOURCE_MODULE_SPECS`）
+  ⇒ ⚠️ **`PipingResult` 不在 8 个里**（它是**管网**计算结果）⇒ ⇒ ⇒ 扩到 8 模块是
+  「**加**」不是「**换**」⇒ ⇒ ⇒ 别照抄「只遍历 `SOURCE_MODULE_SPECS`」。
+- **基线从哪来**：`data_lineage` 血缘行的 `change_diff_json["hash"]`
+  ⇒ ⇒ ⇒ **`latest is None ⇒ continue`** ⇒ ⇒ ⇒ **没写过血缘的模块永远判不出 STALE**
+  ⇒ ⇒ ⇒ 逐模块核过 `finalize_calc_record` 的 `source_stream_ids`：
+  `PUMP`/`VESSEL`/`PSV` ✅ · `HEAT` 一半 · `CV`/`COOL_TOWER`/`PSYCHRO`/`OPEN_CHANNEL` ❌
+  （后三个**无源流 id** ⇒ 补血缘这条路走不通 ⇒ 需**另一种基线机制** ⇒ 新设计）。
+- **`_compute_hash`（`app/services/lineage.py`）含 `record_hash` 列**
+  ⇒ ⇒ ⇒ 造基线必须照 `finalize_calc_record` 的**顺序**：**先**落
+  `record.record_hash = compute_record_hash(record)`、**再**算 `_compute_hash`
+  ⇒ ⇒ ⇒ 否则基线与真实形状不符（用例钉住一个现实中不成立的口径）。
+- **`compute_record_hash` 排除 `record_hash` + 生命周期列**，`_compute_hash` **不排除**
+  ⇒ ⇒ ⇒ 两者**不是**同一个值 ⇒ ⇒ ⇒ 别混用。
 
 ### contextvars.reset(token) 模块级陷阱（bug-098, 2026-09-18）
 
