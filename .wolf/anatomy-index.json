@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T18:05:30.819Z",
-    "fileCount": 2192,
+    "lastScanned": "2026-12-18T18:58:44.688Z",
+    "fileCount": 2193,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "a51b5fb16a8f525109543cfe42cf4c06c87360904d1392060340ea60f82b8b2c",
-    "storeUpdatedAt": "2026-12-18T18:05:30.834Z",
-    "rootHash": "16dc96372c1e28af"
+    "renderedHash": "2aa75b4e14c8308e15e73bc1d92cd0fd7e05545c33120e3cc4355076e48b090f",
+    "storeUpdatedAt": "2026-12-18T18:58:44.704Z",
+    "rootHash": "2ba114584885877e"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12353,11 +12353,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 53260,
-      "hash": "a33a5f38189264c7",
-      "size": 343255,
-      "mtimeMs": 1797617130758.0386,
-      "updatedAt": "2026-12-18T18:05:30.819Z",
+      "tokens": 54986,
+      "hash": "172d2a5774ef7084",
+      "size": 354056,
+      "mtimeMs": 1797620003655.694,
+      "updatedAt": "2026-12-18T18:53:23.719Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -83785,6 +83785,15 @@
       "size": 9591,
       "mtimeMs": 1797617022980.6458,
       "updatedAt": "2026-12-18T18:03:43.032Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch3.md": {
+      "description": "QA 报告 —— 「完全清理」批 3（前端入口 + 依赖升级 · 3 条）",
+      "tokens": 2639,
+      "hash": "edb94471e270512d",
+      "size": 16048,
+      "mtimeMs": 1797620324632.3342,
+      "updatedAt": "2026-12-18T18:58:44.688Z",
       "source": "hook"
     }
   }

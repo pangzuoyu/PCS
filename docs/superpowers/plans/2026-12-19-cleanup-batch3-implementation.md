@@ -58,7 +58,7 @@
 - Consumes: —
 - Produces: 基线三数（typecheck / lint / vitest）与 `npm audit` 基数，供后续判据比对
 
-- [ ] **Step 1: 前端三闸基线**
+- [x] **Step 1: 前端三闸基线**
 
 Run（`pcs-frontend/`）：
 ```bash
@@ -68,13 +68,13 @@ npm run test
 ```
 Expected: typecheck 0 · lint 0 · vitest **≥ 163 文件 / 1387 用例**（上批 baseline）。逐条记下实际数字。
 
-- [ ] **Step 2: `npm audit` 基数**
+- [x] **Step 2: `npm audit` 基数**
 
 Run: `npm audit --json` ⇒ 解析 advisories 数组。
 Expected: 总数 **23**（moderate 16 / high 2 / critical 5），其中 **react-router 簇 4 条**（含 high `GHSA-x8j4-g9rr-8j87`）⇒ 这是本批目标；其余 19 条登记 MEDIUM 到 `TODOS.md`。
 ⚠️ `fixAvailable` 有时是 bool ⇒ 解析时先 `isinstance(fa, dict)`。
 
-- [ ] **Step 3: 后端工作树干净 + 分支**
+- [x] **Step 3: 后端工作树干净 + 分支**
 
 Run: `git status --short` ⇒ 期望为空。**不开新分支**（沿用 `main` 本地开发，不 push）。
 
@@ -91,7 +91,7 @@ Run: `git status --short` ⇒ 期望为空。**不开新分支**（沿用 `main`
 - Consumes: 现有 `tests/scripts/test_serve_e2e_backend_lock.py` 的 `lane_script_body` 读取器
 - Produces: `PCS_ENABLE_MOCK_LOGIN` 环境变量可覆盖（默认 `true`）
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 新建 `pcs-backend/tests/scripts/test_serve_e2e_backend_mock_login_switch.py`，用 `lane_script_body` 读脚本正文，断言：
 1. 正文**不含**字面量 `export PCS_ENABLE_MOCK_LOGIN=true`（不带 `${` 包裹的那种）
@@ -101,7 +101,7 @@ Run: `git status --short` ⇒ 期望为空。**不开新分支**（沿用 `main`
 Run: `uv run pytest tests/scripts/test_serve_e2e_backend_mock_login_switch.py -v`
 Expected: FAIL（当前是硬编码 `=true`）
 
-- [ ] **Step 2: 改脚本**
+- [x] **Step 2: 改脚本**
 
 `pcs-backend/scripts/serve_e2e_backend.sh:71`：
 ```bash
@@ -110,16 +110,16 @@ export PCS_ENABLE_MOCK_LOGIN="${PCS_ENABLE_MOCK_LOGIN:-true}"
 Run: `uv run pytest tests/scripts/test_serve_e2e_backend_mock_login_switch.py -v`
 Expected: PASS
 
-- [ ] **Step 3: README / RUNBOOK 一行**
+- [x] **Step 3: README / RUNBOOK 一行**
 
 在 E2E 运行说明处写：`PCS_ENABLE_MOCK_LOGIN=false bash scripts/serve_e2e_backend.sh` ⇒ 关闭 mock 登录通道。
 
-- [ ] **Step 4: ⚠️ 口径订正登记**
+- [x] **Step 4: ⚠️ 口径订正登记**
 
 计划里写的「开关关 ⇒ mock 端点 404」**与代码不符** —— 实际是 **403 `MOCK_DISABLED`**（`app/api/v1/mock_auth.py` 的双闸：非生产 **且** 显式 `PCS_ENABLE_MOCK_LOGIN=true`），且**已有**用例覆盖（`tests/test_mock_auth.py::test_mock_login_double_gate`）⇒ **不新增后端用例**，把订正写进 `TODOS.md` 的 `TODO-290` 落地记录。
 ⚠️ LDAP 登录**表单不在本批**（`TODO-290` 只做通道开关）⇒ 登记为该条目的残余。
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pcs-backend/scripts/serve_e2e_backend.sh pcs-backend/tests/scripts/test_serve_e2e_backend_mock_login_switch.py
@@ -139,29 +139,29 @@ git commit -m "feat(batch3): mock 登录通道开关可由环境变量覆盖（T
 - Consumes: Task 0 的基线三数
 - Produces: `react-router-dom` 7.18.x（解析到 7.18.8）
 
-- [ ] **Step 1: 升级依赖**
+- [x] **Step 1: 升级依赖**
 
 Run（`pcs-frontend/`）: `npm install react-router-dom@^7.18.3`
 Expected: 安装 7.18.8；`package.json` 写 `^7.18.3`
 
-- [ ] **Step 2: typecheck 记破损点**
+- [x] **Step 2: typecheck 记破损点**
 
 Run: `npm run typecheck`
 Expected: 可能报错（v7 类型收紧）。逐条修：**只修真实破损**，不趁机重构。
 ⚠️ v7 默认把 v6 的 future flag 全开（`v7_startTransition` / `v7_relativeSplatPath` / `v7_fetcherPersist` / `v7_normalizeFormMethod` / `v7_partialHydration` / `v7_skipActionErrorRevalidation`）。
 ⚠️ `App.tsx` **无 splat 路由** ⇒ `v7_relativeSplatPath` 无影响。
 
-- [ ] **Step 3: lint + vitest**
+- [x] **Step 3: lint + vitest**
 
 Run: `npm run lint` ⇒ 0；`npm run test` ⇒ **≥ 163 文件 / 1387 用例**（不许低于基线；若因 router v7 行为变化导致既有断言失效 ⇒ **改断言到新语义并在 commit message 写明**，不许删用例）。
 
-- [ ] **Step 4: `npm audit` 复核**
+- [x] **Step 4: `npm audit` 复核**
 
 Run: `npm audit --json`
 Expected: react-router 簇 4 条**消失**；总 advisory 数下降 4（其余 19 条仍在 ⇒ 与 Task 0 登记一致）。
 ⚠️ **绝不** `npm audit fix --force`（会连带升级 vite/vitest/eslint 大版本 ⇒ 超出本批）。
 
-- [ ] **Step 5: 浏览器回归五处（router v7 专项）**
+- [x] **Step 5: 浏览器回归五处（router v7 专项）**
 
 起 vite（`npm run dev`，端口 5173）⇒ 用 `~/.claude/skills/gstack/browse/dist/browse`（Linux 下 `CI=1`）实点：
 1. `RequireAuth` —— 未登录访问受保护页 ⇒ 跳登录页
@@ -171,7 +171,7 @@ Expected: react-router 簇 4 条**消失**；总 advisory 数下降 4（其余 1
 5. 登录后跳转 —— mock 登录成功 ⇒ 落到仪表盘（`/`，**不是** `/dashboard`）
 ⚠️ 浏览器回归**留到批末一次跑**（B3-3）⇒ 本步只做「dev server 起得来 + 首页可渲染」的冒烟。
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add pcs-frontend/package.json pcs-frontend/package-lock.json
@@ -194,7 +194,7 @@ git commit -m "feat(batch3): react-router-dom 升 v7.18.8（TODO-220）"
 - Consumes: `require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")`（`app/api/v1/config.py:111`，失败抛 `PcsError(code="ROLE_FORBIDDEN", status=403)`）· `require_project_role(db, *, user_id, project_id, allowed_roles, actor_roles)`（`app/api/v1/_guard.py:222`，失败抛 `PROJECT_ROLE_FORBIDDEN` 403；**无授权行时静默通过**）
 - Produces: `equipListApi.publish(body: EquipmentListPublishRequest): Promise<EquipmentListPublishResponse>`
 
-- [ ] **Step 1: 改写现有 403 用例（B3-1 的直接后果）**
+- [x] **Step 1: 改写现有 403 用例（B3-1 的直接后果）**
 
 `pcs-backend/tests/api/v1/test_equip_list_publish.py::test_角色不足_403`：
 当前用 `_tok(me, role="VIEWER")` + `grant_project(me, pid)`（默认 `role_in_project="DESIGNER"`）⇒ 在新闸下**变成有权** ⇒ 改写为
@@ -204,7 +204,7 @@ grant_project(me, pid, role_in_project="REVIEWER")
 Run: `uv run pytest tests/api/v1/test_equip_list_publish.py -v`
 Expected: FAIL（当前后端只看全局角色 ⇒ REVIEWER 的项目角色也 403 ⇒ **可能仍 PASS**）⇒ ⇒ ⇒ **先跑，再按实际结果决定**：若 PASS ⇒ 说明 Step 3 未做前测试没抓住语义 ⇒ 需在 Step 3 落地后复跑确认它仍 PASS 且**新增的**正向用例从 FAIL 转 PASS。
 
-- [ ] **Step 2: 新增正向 / 反向用例**
+- [x] **Step 2: 新增正向 / 反向用例**
 
 同文件新增：
 - `test_项目内PROJECT_LEAD可发布_200`：全局 `VIEWER` + 项目 `role_in_project="PROJECT_LEAD"` ⇒ 200
@@ -213,7 +213,7 @@ Expected: FAIL（当前后端只看全局角色 ⇒ REVIEWER 的项目角色也 
 - `test_项目内REVIEWER仍403`：全局 `VIEWER` + 项目 `REVIEWER` ⇒ 403
 ⇒ 200 路径需要 `_bind_matrix(db_session, pid)` 绑定矩阵 + `_mk_project(...)` 造数据（helper 已存在）。
 
-- [ ] **Step 3: 改后端闸**
+- [x] **Step 3: 改后端闸**
 
 `pcs-backend/app/api/v1/equip_list.py::publish_equipment_list`：
 ```python
@@ -234,12 +234,12 @@ except PcsError as exc:
 ⚠️ **字面量必须保留**：`require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")` 必须是**字面量调用** ⇒ `/meta/permissions`（`meta_service.py:9198 _scan_permissions` · AST 扫描）才不丢行。
 ⚠️ `require_project_role` 在**无授权行时静默通过** ⇒ 无权用户靠后续 `check_project_access_or_404` 落 404。
 
-- [ ] **Step 4: 后端测试全绿 + 权限矩阵不变**
+- [x] **Step 4: 后端测试全绿 + 权限矩阵不变**
 
 Run: `uv run pytest tests/api/v1/test_equip_list_publish.py -v` ⇒ 全 PASS
 Run: `uv run pytest tests/api/v1/test_meta_permissions.py -v`（若存在）⇒ 权限矩阵行数不变。
 
-- [ ] **Step 5: 前端 API 封装 + 类型**
+- [x] **Step 5: 前端 API 封装 + 类型**
 
 `pcs-frontend/src/api/equipList.ts` 追加：
 ```ts
@@ -268,25 +268,25 @@ export const equipListApi = {
 ```
 ⚠️ 类型与 `pcs-frontend/src/types/api.d.ts` 里已有的 `EquipmentListPublishRequest` / `EquipmentListPublishResponse` / `PublishWindowSnapshot` / `PublishWindowAcceptanceRequest` **同名** ⇒ 两处不能各写一份 ⇒ **以 `src/types/api.d.ts` 为准**，`src/api/equipList.ts` **从那里 import**（不许复制第二份定义）。
 
-- [ ] **Step 6: 契约变更（403 分支）⇒ 滚基线 + 重生成**
+- [x] **Step 6: 契约变更（403 分支）⇒ 滚基线 + 重生成**
 
 给 `@router.post("/publish", ...)` 补 `responses={403: …}`（描述 `ROLE_FORBIDDEN` / `PROJECT_ROLE_FORBIDDEN`）⇒ 契约变了 ⇒
 1. 滚 `pcs-backend/docs/openapi-baseline.json`
 2. 重生成 `pcs-frontend/openapi.snapshot.json` 与 `src/types/api.d.ts`
 3. 跑 `cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py` ⇒ exit 0（裸字段 ≤ 基线）
 
-- [ ] **Step 7: MSW mock**
+- [x] **Step 7: MSW mock**
 
 `pcs-frontend/src/mocks/domains/contract.ts`：在 `GET /equipment-list` handler **之后**加 `POST /api/v1/equipment-list/publish`
 ⇒ ① 200 分支：返回完整 `EquipmentListPublishResponse`（所有必填字段齐）
 ⇒ ② 409 分支：返回带 `detail` = `window.as_dict()` 形状的 `EQUIP_LIST_PUBLISH_WINDOW_OPEN`（触发 409 渲染路径）
 ⚠️ **组内相对顺序是语义**（health → status → equipment-list → user-projects/me → projects/:id → …）⇒ 新 handler 必须紧跟 GET 之后。
 
-- [ ] **Step 8: 前端单测**
+- [x] **Step 8: 前端单测**
 
 新建 `pcs-frontend/tests/api/equipList.publish.test.ts`：断言 `publish()` 打到 `/api/v1/equipment-list/publish` + body 原样 + 成功解析响应。
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add pcs-backend/app/api/v1/equip_list.py pcs-backend/tests/api/v1/test_equip_list_publish.py \
@@ -400,11 +400,11 @@ export function canPublish(globalRole: string | null | undefined,
 ⑦ 成功 ⇒ `doc_no` + `PENDING` ⑧ 409 ⇒ 4 类计数 + id 样本 + 后端 message 原文 ⑨ 无权时**不渲染提交按钮**。
 ⇒ 另有 `tests/layouts/MainLayout.test.tsx` +2 例（菜单项按角色显隐）· 后端守卫 `tests/architecture/test_equip_publish_roles.py` 4 例。
 
-- [ ] **Step 8: 前端三闸**
+- [x] **Step 8: 前端三闸**
 
 Run: `npm run typecheck` ⇒ 0 · `npm run lint` ⇒ 0 · `npm run test` ⇒ ≥ baseline。
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add pcs-frontend/src/pages/equip/EquipListPublishPage.tsx pcs-frontend/src/App.tsx \
@@ -429,7 +429,7 @@ git commit -m "feat(batch3): 设备表发布向导页（TODO-312 · B3-2 审计�
 - Consumes: Task 0~4 的全部产出
 - Produces: 批末证据链（车道 / 闸门 / 浏览器 / 台账）
 
-- [ ] **Step 1: 五条车道（逐条列名 + 跑没跑 + passed + skip）**
+- [x] **Step 1: 五条车道（逐条列名 + 跑没跑 + passed + skip）**
 
 严格串行（PG 与 E2E 绝不并发）：
 ```bash
@@ -442,32 +442,32 @@ cd pcs-backend && uv run pytest -m visual
 ⚠️ 默认车道结论**必须写 skip 数**并与上批（394）对比 ⇒ skip 变多必须解释。
 ⚠️ 跑长车道用 `setsid nohup … & disown` + `Monitor`（harness 后台 Bash 会被回收）。
 
-- [ ] **Step 2: 11 条仓内闸门（逐条 exit 0）**
+- [x] **Step 2: 11 条仓内闸门（逐条 exit 0）**
 
 `check_docs_complete.sh` · `check_claude_md_gate_paths.py` · `check_claude_md_gate_semantics.py` · `check_sast.py` · `scan_image_vulns.py`（两镜像；`pcs-backend:worker` 加 `--system-only`）· `check_base_image_pin.py` · `check_alert_rules.sh` · `check_openapi_payload_coverage.py` · `check_migration_idempotency.py`（路径带 `pcs-backend/` 前缀）。
 
-- [ ] **Step 3: 两库 `alembic check`（独立进程 + 直查库）**
+- [x] **Step 3: 两库 `alembic check`（独立进程 + 直查库）**
 
 先 `uv run alembic current` 对比 `uv run alembic heads` ⇒ 再各库跑一次 `uv run alembic check` ⇒ **exit 255 = 真漂移**（不是 1）⇒ 换库**必须换进程** ⇒ 直查 `alembic_version` 确认 revision 真的变了。
 
-- [ ] **Step 4: 前端三闸 + `npm audit` 复核**
+- [x] **Step 4: 前端三闸 + `npm audit` 复核**
 
 typecheck 0 · lint 0 · vitest ≥ baseline · `npm audit` 里 react-router 簇消失。
 
-- [ ] **Step 5: 浏览器回归（含 router v7 五处 + 发布向导）**
+- [x] **Step 5: 浏览器回归（含 router v7 五处 + 发布向导）**
 
 `CI=1 ~/.claude/skills/gstack/browse/dist/browse` ⇒ 15+ 路由全绿 · 控制台无 antd/React/TS error · 核心 mock 端点无 404 · 发布向导 409 路径可见 · 无权角色看不到入口。
 
-- [ ] **Step 6: 台账留痕**
+- [x] **Step 6: 台账留痕**
 
 闭 `TODO-312` / `TODO-290` / `TODO-220` ⇒ 正文搬 `docs/archives/TODOS-closed.md` ⇒ 台账里写明「口径订正：mock 关 ⇒ 403 `MOCK_DISABLED`（非 404）」+「LDAP 表单未做（`TODO-290` 残余）」+「19 条 advisory 债（vite/vitest/eslint 大版本升级）⇒ 新条目」。
 Run: `python scripts/check_todo_ledger.py` ⇒ exit 0。
 
-- [ ] **Step 7: QA 报告**
+- [x] **Step 7: QA 报告**
 
 `.gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch3.md` ⇒ 含车道逐条数字 / 闸门逐条 exit code / 浏览器结果 / 遗留风险。
 
-- [ ] **Step 8: Commit（不 push）**
+- [x] **Step 8: Commit（不 push）**
 
 ```bash
 git add -A && git commit -m "chore(batch3): 批末闸门结论 + 台账闭 3 条（TODO-312/290/220）"
