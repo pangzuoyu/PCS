@@ -166,6 +166,16 @@
               }
             }
           },
+          "403": {
+            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
             "content": {
@@ -239,6 +249,16 @@
           },
           "503": {
             "description": "AI 已启用但出口不合法（endpoint 缺失 / 不在内网 CIDR）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -328,6 +348,16 @@
               }
             }
           },
+          "403": {
+            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
             "content": {
@@ -409,6 +439,16 @@
               }
             }
           },
+          "403": {
+            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
             "content": {
@@ -482,6 +522,16 @@
           },
           "503": {
             "description": "AI 已启用但出口不合法（endpoint 缺失 / 不在内网 CIDR）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4771,7 +4821,7 @@
           "change-impact"
         ],
         "summary": "Confirm Recalc",
-        "description": "强制触发 CIA 扫描 + 传播 + 设备联动。\n\n⚠️ **这是 P1 已交付的传播触发器**，**没有**哈希判定分流（那是\n`confirm` 端点，P9A-CIA-001）。两者语义不同，不可合并。\n\nBLOCKER-3 P7-7+ IDOR 防护: actor 必须有 record.project_id 访问权\n(先 fetch PipingResult 拿 project_id, 再 check_record_access_or_404).",
+        "description": "强制触发 CIA 扫描 + 传播 + 设备联动。\n\n⚠️ **这是 P1 已交付的传播触发器**，**没有**哈希判定分流（那是\n`confirm` 端点，P9A-CIA-001）。两者语义不同，不可合并。\n\nBLOCKER-3 P7-7+ IDOR 防护: actor 必须有 record.project_id 访问权\n(先取记录拿 project_id, 再 check_record_access_or_404).\n\n⚠️ **批 2 Task 10 · `TODO-307` 仅 M8**：白名单从「只有 `PipingResult`」\n放开到「**8 个来源模块** ∪ `PipingResult`」⇒ ⇒ ⇒ 取记录也改成**按\n`record_type` 解析模型**（`_load_record`）⇒ ⇒ ⇒ `PipingResult` 的查询\n**逐字未变**（PK 列 = `pipe_id` ⇒ 同一个 WHERE）。",
         "operationId": "confirm_recalc_api_v1_change_impact__record_type___record_id__confirm_recalc_post",
         "parameters": [
           {
@@ -25527,6 +25577,17 @@
             "title": "Topk",
             "description": "返回条数",
             "default": 5
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "调用上下文"
           }
         },
         "type": "object",
@@ -25534,7 +25595,7 @@
           "query"
         ],
         "title": "AiKnowledgeSearchRequest",
-        "description": "知识库检索请求（SPEC §4.1.2）。"
+        "description": "知识库检索请求（SPEC §4.1.2）。\n\n⚠️ **批 2 Task 11 · `TODO-150`**：补 `context` —— 本端点原先**没有**\n项目上下文 ⇒ ⇒ ⇒ 项目角色闸（`DESIGNER` / `PROJECT_LEAD`）**判不了**\n⇒ ⇒ ⇒ 其余四个端点都有 `context` ⇒ ⇒ ⇒ 只有它缺 ⇒ ⇒ ⇒ 只补它一个。"
       },
       "AiNotImplementedResponse": {
         "properties": {

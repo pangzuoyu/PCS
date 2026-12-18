@@ -1603,7 +1603,12 @@ export interface paths {
          *     `confirm` 端点，P9A-CIA-001）。两者语义不同，不可合并。
          *
          *     BLOCKER-3 P7-7+ IDOR 防护: actor 必须有 record.project_id 访问权
-         *     (先 fetch PipingResult 拿 project_id, 再 check_record_access_or_404).
+         *     (先取记录拿 project_id, 再 check_record_access_or_404).
+         *
+         *     ⚠️ **批 2 Task 10 · `TODO-307` 仅 M8**：白名单从「只有 `PipingResult`」
+         *     放开到「**8 个来源模块** ∪ `PipingResult`」⇒ ⇒ ⇒ 取记录也改成**按
+         *     `record_type` 解析模型**（`_load_record`）⇒ ⇒ ⇒ `PipingResult` 的查询
+         *     **逐字未变**（PK 列 = `pipe_id` ⇒ 同一个 WHERE）。
          */
         post: operations["confirm_recalc_api_v1_change_impact__record_type___record_id__confirm_recalc_post"];
         delete?: never;
@@ -7896,6 +7901,10 @@ export interface components {
         /**
          * AiKnowledgeSearchRequest
          * @description 知识库检索请求（SPEC §4.1.2）。
+         *
+         *     ⚠️ **批 2 Task 11 · `TODO-150`**：补 `context` —— 本端点原先**没有**
+         *     项目上下文 ⇒ ⇒ ⇒ 项目角色闸（`DESIGNER` / `PROJECT_LEAD`）**判不了**
+         *     ⇒ ⇒ ⇒ 其余四个端点都有 `context` ⇒ ⇒ ⇒ 只有它缺 ⇒ ⇒ ⇒ 只补它一个。
          */
         AiKnowledgeSearchRequest: {
             /**
@@ -7909,6 +7918,8 @@ export interface components {
              * @default 5
              */
             topK: number;
+            /** @description 调用上下文 */
+            context?: components["schemas"]["AiContext"] | null;
         };
         /**
          * AiNotImplementedResponse
@@ -25353,6 +25364,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description 项目角色不足（DESIGNER / PROJECT_LEAD） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
             422: {
                 headers: {
@@ -25399,6 +25419,15 @@ export interface operations {
         responses: {
             /** @description 未认证（认证先于 501） */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 项目角色不足（DESIGNER / PROJECT_LEAD） */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -25459,6 +25488,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description 项目角色不足（DESIGNER / PROJECT_LEAD） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
             422: {
                 headers: {
@@ -25512,6 +25550,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description 项目角色不足（DESIGNER / PROJECT_LEAD） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
             422: {
                 headers: {
@@ -25558,6 +25605,15 @@ export interface operations {
         responses: {
             /** @description 未认证（认证先于 501） */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 项目角色不足（DESIGNER / PROJECT_LEAD） */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
