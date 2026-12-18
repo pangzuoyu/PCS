@@ -5534,6 +5534,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/issuance-matrix-bindings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 列项目绑定的**签发链**矩阵（按 类型 × 目的）
+         * @description 列本项目在 (交付物类型 × 目的) 上绑的矩阵（含归一化的步骤）。
+         *
+         *     ⚠️ 项目没绑 ⇒ **空列表**（不是 404）⇒ 前端不猜。
+         */
+        get: operations["list_issuance_matrix_bindings_api_v1_projects__project_id__issuance_matrix_bindings_get"];
+        put?: never;
+        /**
+         * 把矩阵绑到「项目 × 类型 × 目的」（签发链 · 项目负责人侧）
+         * @description 绑定矩阵到「项目 × 交付物类型 × 目的」（换绑 = 改同一行）。
+         *
+         *     ⚠️ 同一项目同一 (类型, 目的) **只可能有一行**绑定 ⇒ 「谁该签这一步」
+         *     不会有两个答案。
+         *
+         *     ⚠️ 服务层四道闸（都 422）：目的 ∈ 矩阵侧 11 值 · 矩阵 ACTIVE ·
+         *     矩阵 `doc_type` 匹配 · 矩阵 `version_purpose` **逐字相等**。
+         */
+        post: operations["bind_issuance_matrix_api_v1_projects__project_id__issuance_matrix_bindings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/issuance-matrix-bindings/{doc_type}/{version_purpose}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * 解绑项目的**签发链**矩阵（项目负责人侧）
+         * @description 解绑（本来就没绑 ⇒ `unbound=false`，**不是** 404）。
+         *
+         *     ⚠️ 解绑后**下次签发**会惰性重建（内置默认模板 + 绑定行）⇒ ⇒ ⇒
+         *     「谁该签这一步」不会因为解绑而**没有答案**。
+         */
+        delete: operations["unbind_issuance_matrix_api_v1_projects__project_id__issuance_matrix_bindings__doc_type___version_purpose__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/equipment/{equipment_id}/actual-data": {
         parameters: {
             query?: never;
@@ -13996,6 +14051,102 @@ export interface components {
              * @description 出口流名称（HEAT_EXCHANGE 后缀）
              */
             outlet_stream_name?: string | null;
+        };
+        /**
+         * IssuanceMatrixBindingOut
+         * @description 项目绑定的**签发链**矩阵（带归一化的步骤）。
+         *
+         *     ⚠️ 形状与 `ProjectMatrixBindingOut` **刻意不同构**：签发链的键是
+         *     **(交付物类型, 目的)** ⇒ ⇒ ⇒ 前端两个页面各看各的 ⇒ ⇒ ⇒ 不混。
+         */
+        IssuanceMatrixBindingOut: {
+            /** Doc Type */
+            doc_type: string;
+            /** Version Purpose */
+            version_purpose: string;
+            /**
+             * Matrix Id
+             * Format: uuid
+             */
+            matrix_id: string;
+            /** Matrix Name */
+            matrix_name: string;
+            /**
+             * Status
+             * @description 矩阵状态（DRAFT/PENDING/ACTIVE/OBSOLETE）
+             */
+            status: string;
+            /** Steps */
+            steps: components["schemas"]["MatrixStepResponse"][];
+        };
+        /**
+         * IssuanceMatrixBindingRequest
+         * @description 把矩阵绑到「项目 × 交付物类型 × 目的」（**签发链**）。
+         *
+         *     ⚠️ 与 `MatrixBindingRequest`（**批准链** · 项目 × 模块）**是两件事**：
+         *     批准链那张表**一个字都没动**（记录送审 / 待办 / 批准人推导零风险）。
+         */
+        IssuanceMatrixBindingRequest: {
+            /**
+             * Doc Type
+             * @description 交付物类型（矩阵粒度的一半；如 CALCULATION_BOOK）
+             */
+            doc_type: string;
+            /**
+             * Version Purpose
+             * @description 版本目的（矩阵粒度的另一半；如 ISSUED_FOR_DESIGN）
+             */
+            version_purpose: string;
+            /**
+             * Matrix Id
+             * Format: uuid
+             */
+            matrix_id: string;
+        };
+        /**
+         * IssuanceMatrixBindingResponse
+         * @description 绑定结果（**签发链**）。
+         */
+        IssuanceMatrixBindingResponse: {
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Version Purpose */
+            version_purpose: string;
+            /**
+             * Matrix Id
+             * Format: uuid
+             */
+            matrix_id: string;
+            /**
+             * Matrix Name
+             * @description 绑的矩阵名（回显，便于前端确认）
+             */
+            matrix_name: string;
+        };
+        /**
+         * IssuanceMatrixUnbindResponse
+         * @description 解绑结果（**签发链**）。
+         */
+        IssuanceMatrixUnbindResponse: {
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Version Purpose */
+            version_purpose: string;
+            /**
+             * Unbound
+             * @description 是否真删了一行（本来就没绑 ⇒ False）
+             */
+            unbound: boolean;
         };
         /**
          * JumpCalcRequest
@@ -35122,6 +35273,246 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MatrixUnbindResponse"];
+                };
+            };
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_issuance_matrix_bindings_api_v1_projects__project_id__issuance_matrix_bindings_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuanceMatrixBindingOut"][];
+                };
+            };
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    bind_issuance_matrix_api_v1_projects__project_id__issuance_matrix_bindings_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssuanceMatrixBindingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuanceMatrixBindingResponse"];
+                };
+            };
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    unbind_issuance_matrix_api_v1_projects__project_id__issuance_matrix_bindings__doc_type___version_purpose__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                doc_type: string;
+                version_purpose: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuanceMatrixUnbindResponse"];
                 };
             };
             /** @description 请求语义错误（如附件缺失 / 编号模板非法） */

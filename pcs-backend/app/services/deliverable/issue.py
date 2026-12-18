@@ -18,12 +18,17 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.enums import AuditAction, DeliverableSignStatus
+from app.core.enums import (
+    AuditAction,
+    DeliverableSignStatus,
+    INTERNAL_REVIEW_VERSION_PURPOSES,
+)
 from app.core.errors import PcsError
 from app.models.deliverable import (
     Deliverable,
     DeliverableRecordBinding,
     DeliverableVersion,
+    ProjectIssuanceMatrixBinding,
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
@@ -242,11 +247,14 @@ class DeliverableService:
                 status=409,
             )
 
-        # ⚠️ **矩阵范围闸**（TODO-291 #9 · 裁决 2026-12-14 §3）——
+        # ⚠️ **矩阵范围闸 + 签发矩阵解析**（TODO-291 #9 · 裁决 2026-12-14 §3 ·
+        # 人裁 2026-12-18 §②④ · 批 2 Task 2b/3）——
         # ⚠️ **位置 = 契约**：在**幂等探针之后、状态闸之后、版本目的闸之后**
         # ⇒ ⇒ ⇒ 既有码（`DELIVERABLE_ALREADY_ISSUED` / `DELIVERABLE_NOT_REISSUABLE`
         # / `VERSION_*`）**永远先赢** ⇒ ⇒ ⇒ **既有前端分支零影响**。
-        await cls._assert_matrix_scope(db, deliverable=deliverable)
+        issue_matrix = await cls._resolve_issue_matrix(
+            db, deliverable=deliverable, version_purpose=version_purpose
+        )
 
         doc_no = await cls._allocate_doc_no(db, deliverable=deliverable)
 
@@ -257,6 +265,7 @@ class DeliverableService:
             actor_user_id=actor_user_id,
             version_description=version_description,
             requested_rev=rev,
+            matrix=issue_matrix,
         )
         deliverable.doc_no = doc_no
 
@@ -286,6 +295,7 @@ class DeliverableService:
         actor_user_id: uuid.UUID | None,
         version_description: str = "",
         requested_rev: str | None = None,
+        matrix: SignatureMatrix | None = None,
     ) -> DeliverableVersion:
         """建版本行 + 把交付物推进到签署中（PENDING）。**不 commit。**
 
@@ -317,7 +327,12 @@ class DeliverableService:
         + 「持 D 锁的三个函数」+ 「`create_version_row` 的调用方只有两个」
         ⇒ ⇒ ⇒ 将来多一个写点 / 多一个调用方 ⇒ ⇒ ⇒ **测试红**。
         """
-        matrix = await db.get(SignatureMatrix, deliverable.matrix_id)
+        # ⚠️ **矩阵来源**：签发链按 (交付物类型 × 目的) 解析出的那张
+        #    （`issue` 传进来 ⇒ `_resolve_issue_matrix`）⇒ ⇒ ⇒ 快照冻结的是
+        #    **这个阶段该用的**矩阵 ⇒ ⇒ ⇒ 同一交付物先 IFD 后 IFC ⇒ 两版的
+        #    签署链**天然不同**（人裁 2026-12-18 §②）。
+        #    缺省（变更单路径没传）⇒ 退回交付物自带矩阵（历史行为）。
+        matrix = matrix or await db.get(SignatureMatrix, deliverable.matrix_id)
         # ⚠️ 快照里写**归一化后**的步骤（排序 / 过滤 / 缺省补齐），不是原始
         # `steps_json` —— 否则快照显示的顺序与实际签署顺序不一致（顺序乱的矩阵
         # ⇒ 快照 A/B/C、签署按 C/A/B 推进），而 `steps_json` 的原始值还对外可见
@@ -359,7 +374,10 @@ class DeliverableService:
             # 记录绑定在 B4 的 submit-approval / 快照固化里补；签发时只有矩阵步骤。
             record_snapshot_json={"record_count": 0},
             signature_summary_json={
-                "matrix_id": str(deliverable.matrix_id),
+                # ⚠️ **记的是「这次签发实际用的那张矩阵」**（签发链按
+                #    (类型 × 目的) 解析出来的）⇒ ⇒ ⇒ 「哪一版谁签的」可追
+                #    ⇒ ⇒ ⇒ 且与快照里的步骤**同源**（不会两处指不同的矩阵）。
+                "matrix_id": str(matrix.matrix_id if matrix is not None else deliverable.matrix_id),
                 "steps": steps,
             },
             created_by=actor_user_id,
@@ -378,10 +396,92 @@ class DeliverableService:
         return version
 
     @classmethod
+    async def _resolve_issue_matrix(
+        cls, db: AsyncSession, *, deliverable: Deliverable, version_purpose: str
+    ) -> SignatureMatrix:
+        """解析「这次签发用哪张矩阵」⇒ 并做**两道比对闸**。
+
+        ## 签发链的矩阵粒度 = **交付物类型 × 目的**（人裁 2026-12-18 §②）
+
+        ⇒ ⇒ ⇒ 同一个计算书，**先发 IFD 用 IFD 的矩阵，再发 IFC 用 IFC 的矩阵**
+        ⇒ ⇒ ⇒ 因为「交付物是同一个类型，但阶段不同、内容不同，用同一个矩阵不合适」。
+
+        ## 解析顺序（三级 · 每一级都**唯一**）
+
+        | 级 | 来源 | 为什么是这个顺序 |
+        |---|---|---|
+        | ① | 项目**签发绑定**（`project_issuance_matrix_bindings`）| 人工配置 ⇒ **优先**（决定权在人手里）|
+        | ② | 交付物**自带矩阵**，且它的 `version_purpose` **恰好等于**本次目的 | 保住既有行为：矩阵本来就是给这个交付物挑的 ⇒ 步骤不变 |
+        | ③ | **内置默认模板**（SPEC §2.4「版本目的 → 默认签署矩阵」）⇒ 惰性建 + 建项目绑定行 | 新项目 / 新阶段**开箱可用**（与 `ensure_change_notice_matrix` 同形）|
+
+        ⚠️ **② 不是"放宽"**：② 的矩阵仍然要过 `doc_type` 闸（不匹配 ⇒
+        409 `DELIVERABLE_MATRIX_TYPE_MISMATCH` ⇒ 既有契约不变）
+        ⇒ ⇒ ⇒ ② 只是**不给"目的不同"的矩阵开口子**。
+
+        ## 内部审查 2 值**不走这套解析**（人裁 2026-12-18 §③）
+
+        `INTER_DISCIPLINE_CHECK` / `INTERNAL_REVIEW` = 内部审查，**不属于签署**
+        ⇒ ⇒ ⇒ 矩阵侧**不许**有这两个目的 ⇒ ⇒ ⇒ 这两种目的**沿用交付物默认矩阵**
+        （历史行为，零变化）。
+
+        ## 两道比对闸（都在**幂等探针 / 状态闸 / 版本目的闸之后**）
+
+        | 比对 | 不匹配 ⇒ |
+        |---|---|
+        | `matrix.doc_type` vs `deliverable.deliverable_type` | 409 `DELIVERABLE_MATRIX_TYPE_MISMATCH` |
+        | `matrix.version_purpose` vs 本次请求的目的 | 409 `DELIVERABLE_MATRIX_PURPOSE_MISMATCH` |
+
+        ⚠️ 第二道闸**真的会命中**：① 的绑定行指向的矩阵**事后被改过目的**
+        （`update_matrix` 允许改 `version_purpose`）⇒ ⇒ ⇒ 绑定与矩阵不再一致
+        ⇒ ⇒ ⇒ 签发时必须**响亮失败**（不能拿一张"目的不对"的矩阵去签）。
+
+        Returns:
+            这次签发要用的矩阵（**快照会冻住它的步骤**）。
+        """
+        if version_purpose in INTERNAL_REVIEW_VERSION_PURPOSES:
+            # ⚠️ 内部审查类目 ⇒ 不参与签署 ⇒ **不做 (类型 × 目的) 匹配**
+            #    ⇒ 沿用交付物自带矩阵（历史行为零变化）。
+            return await cls._assert_matrix_scope(db, deliverable=deliverable)
+
+        # ① 项目签发绑定（人工配置优先）
+        matrix = await SignatureMatrixService.resolve_issuance_matrix(
+            db,
+            project_id=deliverable.project_id,
+            doc_type=deliverable.deliverable_type,
+            version_purpose=version_purpose,
+        )
+        if matrix is None:
+            # ② 交付物自带矩阵 —— **仅当**它的目的**恰好等于**本次目的
+            own = await db.get(SignatureMatrix, deliverable.matrix_id)
+            if own is not None and own.version_purpose == version_purpose:
+                cls._assert_matrix_doc_type(own, deliverable=deliverable)
+                return own
+        if matrix is None:
+            # ③ 内置默认模板（SPEC §2.4）⇒ 惰性建 + 建项目绑定行
+            matrix = await SignatureMatrixService.ensure_issuance_matrix(
+                db,
+                project_id=deliverable.project_id,
+                doc_type=deliverable.deliverable_type,
+                version_purpose=version_purpose,
+            )
+        cls._assert_matrix_doc_type(matrix, deliverable=deliverable)
+        if matrix.version_purpose != version_purpose:
+            raise PcsError(
+                code="DELIVERABLE_MATRIX_PURPOSE_MISMATCH",
+                message=(
+                    f"签署矩阵 {matrix.matrix_name} 的版本目的是 "
+                    f"{matrix.version_purpose}，与本次签发目的 "
+                    f"{version_purpose} 不一致，不能签发"
+                ),
+                status=409,
+            )
+        return matrix
+
+    @classmethod
     async def _assert_matrix_scope(
         cls, db: AsyncSession, *, deliverable: Deliverable
-    ) -> None:
-        """矩阵的 `doc_type` 必须**服务于这个目标**（TODO-291 #9）。
+    ) -> SignatureMatrix:
+        """交付物**自带矩阵**的 `doc_type` 必须**服务于这个交付物**（TODO-291 #9）。
 
         ## 为什么这道闸存在
 
@@ -395,20 +495,17 @@ class DeliverableService:
         |---|---|
         | `matrix.doc_type` vs `deliverable.deliverable_type` | 409 `DELIVERABLE_MATRIX_TYPE_MISMATCH` |
 
-        ⚠️⚠️ **`version_purpose` 那一列只描述、**不判定**（2026-12-15 评审修复）——
-        ⚠️ **矩阵的目的词表 ≠ 交付物的版本目的词表**：
-        矩阵侧的值是 `DESIGN` / `PUBLISHED` / `DRAFT` / `ISSUED_FOR_CHANGE`
-        （E2E 种子矩阵就写 `DESIGN`）⇒ ⇒ ⇒ 拿交付物的 13 值版本目的词表去卡矩阵
-        ⇒ ⇒ ⇒ **拦下真实数据**（评审 Important ①：E2E 车道直接红）
-        ⇒ ⇒ ⇒ 也**比不了**「矩阵目的 == 本次请求的目的」（既有契约
-        `test_second_purpose_gets_rev_two` 要求同一交付物换目的 ⇒ rev 递增
-        ⇒ ⇒ ⇒ 严格相等 = 把合法流程拦死）
-        ⇒ ⇒ ⇒ 该列的语义 =「矩阵按 (project, module) 绑定 ⇒ 目的不分链」
-        ⇒ ⇒ ⇒ 若产品要求「一张矩阵只服务一个目的」⇒ **另立一条 TODO**。
-
         ⚠️ **位置 = 契约**（`docs/solutions/workflow-patterns/
            new-guard-must-not-steal-existing-error-code.md`）⇒ ⇒ ⇒ 本闸在
         **幂等探针之后、状态闸之后、版本目的闸之后** ⇒ ⇒ ⇒ 既有码永远先赢。
+
+        Returns:
+            交付物自带的那张矩阵（**已过 `doc_type` 闸**）。
+
+        ⚠️ **2026-12-18 人裁之后**：`version_purpose` 那一列**恢复判定**
+        （逐值相等 ⇒ 409 `DELIVERABLE_MATRIX_PURPOSE_MISMATCH`）⇒ ⇒ ⇒
+        但那道闸比的是**解析出的矩阵**（`_resolve_issue_matrix`）⇒ ⇒ ⇒
+        **本方法只管自带矩阵的 `doc_type`**（历史行为，逐字不变）。
         """
         matrix = await db.get(SignatureMatrix, deliverable.matrix_id)
         if matrix is None:
@@ -423,6 +520,18 @@ class DeliverableService:
                 message=f"签署矩阵 {deliverable.matrix_id} 不存在",
                 status=409,
             )
+        cls._assert_matrix_doc_type(matrix, deliverable=deliverable)
+        return matrix
+
+    @classmethod
+    def _assert_matrix_doc_type(
+        cls, matrix: SignatureMatrix, *, deliverable: Deliverable
+    ) -> None:
+        """矩阵的 `doc_type` 必须 == 交付物类型（否则 409）。
+
+        ⚠️ **逐字等于**（不认 `*` 通配）⇒ ⇒ ⇒ 与既有契约一致
+        （`DELIVERABLE_MATRIX_TYPE_MISMATCH` 的判定口径一个字都没变）。
+        """
         if matrix.doc_type != deliverable.deliverable_type:
             raise PcsError(
                 code="DELIVERABLE_MATRIX_TYPE_MISMATCH",
@@ -442,8 +551,19 @@ class DeliverableService:
 
         NOT NULL 的 `matrix_id` 只保证「有矩阵」，不保证「是这个项目选的矩阵」。
         缺这一步，一个手工塞进 matrix_id 的行就能按别的项目的签署矩阵走流程。
+
+        ## ⚠️ 两张绑定表**任一**命中即算「已绑」（人裁 2026-12-18 §②）
+
+        | 表 | 链 | 粒度 |
+        |---|---|---|
+        | `project_signature_matrix_bindings` | 批准链（记录送审）| 项目 × 模块 |
+        | `project_issuance_matrix_bindings` | **签发链**（交付物签发）| 项目 × (类型 × 目的) |
+
+        ⇒ ⇒ ⇒ 签发链的绑定**只认本项目的矩阵** ⇒ ⇒ ⇒ 跨项目签署仍被守住
+        ⇒ ⇒ ⇒ 而**既有**契约（`DELIVERABLE_MATRIX_UNBOUND`）**逐字不变**
+        （两张表都**没有**这一行才 409）。
         """
-        binding = (
+        approval_binding = (
             await db.execute(
                 select(ProjectSignatureMatrixBinding.binding_id).where(
                     ProjectSignatureMatrixBinding.project_id
@@ -452,7 +572,18 @@ class DeliverableService:
                 )
             )
         ).scalar_one_or_none()
-        if binding is None:
+        if approval_binding is not None:
+            return
+        issuance_binding = (
+            await db.execute(
+                select(ProjectIssuanceMatrixBinding.binding_id).where(
+                    ProjectIssuanceMatrixBinding.project_id
+                    == deliverable.project_id,
+                    ProjectIssuanceMatrixBinding.matrix_id == deliverable.matrix_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if issuance_binding is None:
             raise PcsError(
                 code="DELIVERABLE_MATRIX_UNBOUND",
                 message=(

@@ -143,3 +143,62 @@ class ProjectMatrixBindingOut(BaseModel):
     matrix_name: str
     status: str = Field(description="矩阵状态（DRAFT/PENDING/ACTIVE/OBSOLETE）")
     steps: list[MatrixStepResponse]
+
+
+# ----------------------------------------------------------------------
+# 签发链（批 2 · Task 2b）：项目 × 交付物类型 × 目的
+# ----------------------------------------------------------------------
+
+
+class IssuanceMatrixBindingRequest(BaseModel):
+    """把矩阵绑到「项目 × 交付物类型 × 目的」（**签发链**）。
+
+    ⚠️ 与 `MatrixBindingRequest`（**批准链** · 项目 × 模块）**是两件事**：
+    批准链那张表**一个字都没动**（记录送审 / 待办 / 批准人推导零风险）。
+    """
+
+    doc_type: str = Field(
+        min_length=1,
+        max_length=30,
+        description="交付物类型（矩阵粒度的一半；如 CALCULATION_BOOK）",
+    )
+    version_purpose: str = Field(
+        min_length=1,
+        max_length=40,
+        description="版本目的（矩阵粒度的另一半；如 ISSUED_FOR_DESIGN）",
+    )
+    matrix_id: uuid.UUID
+
+
+class IssuanceMatrixBindingResponse(BaseModel):
+    """绑定结果（**签发链**）。"""
+
+    project_id: uuid.UUID
+    doc_type: str
+    version_purpose: str
+    matrix_id: uuid.UUID
+    matrix_name: str = Field(description="绑的矩阵名（回显，便于前端确认）")
+
+
+class IssuanceMatrixUnbindResponse(BaseModel):
+    """解绑结果（**签发链**）。"""
+
+    project_id: uuid.UUID
+    doc_type: str
+    version_purpose: str
+    unbound: bool = Field(description="是否真删了一行（本来就没绑 ⇒ False）")
+
+
+class IssuanceMatrixBindingOut(BaseModel):
+    """项目绑定的**签发链**矩阵（带归一化的步骤）。
+
+    ⚠️ 形状与 `ProjectMatrixBindingOut` **刻意不同构**：签发链的键是
+    **(交付物类型, 目的)** ⇒ ⇒ ⇒ 前端两个页面各看各的 ⇒ ⇒ ⇒ 不混。
+    """
+
+    doc_type: str
+    version_purpose: str
+    matrix_id: uuid.UUID
+    matrix_name: str
+    status: str = Field(description="矩阵状态（DRAFT/PENDING/ACTIVE/OBSOLETE）")
+    steps: list[MatrixStepResponse]

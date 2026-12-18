@@ -76,7 +76,7 @@ async def _bind_record_matrix(
         matrix_name=f"矩阵-{uuid.uuid4().hex[:8]}",
         module="*",
         doc_type="RECORD",
-        version_purpose="PUBLISHED",
+        version_purpose="ISSUED_FOR_USE",
         steps=steps,
         status="ACTIVE",
     )

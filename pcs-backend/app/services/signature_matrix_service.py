@@ -56,7 +56,9 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import MATRIX_VERSION_PURPOSES
 from app.models.deliverable import (
+    ProjectIssuanceMatrixBinding,
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
@@ -97,6 +99,27 @@ class ProjectMatrixBinding:
     steps: tuple[MatrixStep, ...]
 
 
+@dataclass(frozen=True)
+class IssuanceMatrixBinding:
+    """项目**签发链**矩阵绑定（**带归一化的步骤**）—— 批 2 · Task 2b。
+
+    ⚠️ 与 `ProjectMatrixBinding`（**批准链**）**分开** ⇒ ⇒ ⇒ 两条链
+    各有自己的绑定表与解析口（人裁 2026-12-18 §②）：
+
+    - 批准链（记录送审）：粒度 = 项目 × **模块** ⇒ `project_signature_matrix_bindings`
+    - 签发链（交付物签发）：粒度 = **交付物类型 × 目的** ⇒ `project_issuance_matrix_bindings`
+
+    ⇒ ⇒ ⇒ 两张表**互不干扰** ⇒ ⇒ ⇒ 批准链零风险。
+    """
+
+    doc_type: str
+    version_purpose: str
+    matrix_id: uuid.UUID
+    matrix_name: str
+    status: str
+    steps: tuple[MatrixStep, ...]
+
+
 class SignatureMatrixService:
     """签署矩阵的**取得**与**解析**（P9A-DLV-007）。"""
 
@@ -112,6 +135,76 @@ class SignatureMatrixService:
         {"step_order": 2, "sign_role": "REVIEWER", "required": True},
         {"step_order": 3, "sign_role": "APPROVER", "required": True},
     )
+
+    # ------------------------------------------------------------------
+    # 签发链矩阵（批 2 · Task 2b · 人裁 2026-12-18 §②）
+    # ------------------------------------------------------------------
+
+    #: **SPEC §2.3 的矩阵模板目录**（`spec/校审层级可配置化增补规格说明书.md`
+    #: §2.3「典型签署矩阵模板」逐字）—— 内置模板的**步骤**从这儿来。
+    #:
+    #: ⚠️ **只收进签发侧会用的 5 个**：`SIMPLE_CALC_2_LEVEL` 与
+    #: `DRAWING_6_LEVEL` 不在任何「版本目的 → 默认矩阵」映射里（§2.4）
+    #: ⇒ ⇒ ⇒ 用户可自建同名模板 ⇒ ⇒ ⇒ 目录里不收（SPEC 原文不删）。
+    BUILTIN_MATRIX_TEMPLATES: dict[str, tuple[dict[str, object], ...]] = {
+        # 模板 2：标准计算书（3 级）
+        "STANDARD_CALC_3_LEVEL": (
+            {"step_order": 1, "sign_role": "CHECKER", "required": True},
+            {"step_order": 2, "sign_role": "REVIEWER", "required": True},
+            {"step_order": 3, "sign_role": "APPROVER", "required": True},
+        ),
+        # 模板 3：正式发布文件（4 级 + 客户）
+        "FORMAL_DOC_4_LEVEL_PLUS_CUSTOMER": (
+            {"step_order": 1, "sign_role": "CHECKER", "required": True},
+            {"step_order": 2, "sign_role": "REVIEWER", "required": True},
+            {"step_order": 3, "sign_role": "APPROVER", "required": True},
+            {
+                "step_order": 4,
+                "sign_role": "CUSTOMER",
+                "required": False,
+                "can_skip": True,
+            },
+        ),
+        # 模板 5：开发阶段简化（2 级，不要求客户）
+        "DEVELOPMENT_2_LEVEL": (
+            {"step_order": 1, "sign_role": "CHECKER", "required": True},
+            {"step_order": 2, "sign_role": "REVIEWER", "required": True},
+        ),
+        # 模板 6：作废标记（1 级）
+        "VOID_1_LEVEL": (
+            {"step_order": 1, "sign_role": "APPROVER", "required": True},
+        ),
+        # 变更单默认 3 级（校核/审核/审定 —— ADR-0008 / SUP-005 §2.4）
+        "CHANGE_NOTICE_3_LEVEL": (
+            {"step_order": 1, "sign_role": "CHECKER", "required": True},
+            {"step_order": 2, "sign_role": "REVIEWER", "required": True},
+            {"step_order": 3, "sign_role": "APPROVER", "required": True},
+        ),
+    }
+
+    #: **SPEC §2.4「版本目的 → 默认签署矩阵」映射**（逐字）。
+    #:
+    #: ⚠️ **两处 SPEC 补登记**（`docs/PCS-NOTE-SPEC-*`）：
+    #: ① `RE_CUSTOMER_REVIEW` / `ISSUED_FOR_BID` **不在 §2.4 表里**（13 值词表
+    #:    有、§2.4 映射表没有）⇒ ⇒ ⇒ 取**同类**目的的默认模板
+    #:    （`RE_CUSTOMER_REVIEW` ≈ `CUSTOMER_REVIEW` ⇒ `STANDARD_CALC_3_LEVEL`；
+    #:    `ISSUED_FOR_BID` ≈ 其余 `ISSUED_FOR_*` ⇒ `FORMAL_DOC_4_LEVEL_PLUS_CUSTOMER`）；
+    #: ② `INTER_DISCIPLINE_CHECK` / `INTERNAL_REVIEW` 两行**不在这里** ——
+    #:    人裁 2026-12-18 §③：这两个目的**不属于签署** ⇒ ⇒ ⇒ 矩阵侧不许有
+    #:    ⇒ ⇒ ⇒ 签发这两种目的时**不做 (类型 × 目的) 匹配**（走交付物默认矩阵）。
+    DEFAULT_MATRIX_BY_PURPOSE: dict[str, str] = {
+        "CUSTOMER_REVIEW": "STANDARD_CALC_3_LEVEL",
+        "RE_CUSTOMER_REVIEW": "STANDARD_CALC_3_LEVEL",
+        "ISSUED_FOR_DESIGN": "FORMAL_DOC_4_LEVEL_PLUS_CUSTOMER",
+        "ISSUED_FOR_PURCHASE": "FORMAL_DOC_4_LEVEL_PLUS_CUSTOMER",
+        "ISSUED_FOR_CONSTRUCTION": "FORMAL_DOC_4_LEVEL_PLUS_CUSTOMER",
+        "ISSUED_FOR_USE": "FORMAL_DOC_4_LEVEL_PLUS_CUSTOMER",
+        "ISSUED_FOR_BID": "FORMAL_DOC_4_LEVEL_PLUS_CUSTOMER",
+        "ISSUED_FOR_CHANGE": "CHANGE_NOTICE_3_LEVEL",
+        "AS_BUILT": "FORMAL_DOC_4_LEVEL_PLUS_CUSTOMER",
+        "INFORMATION_ONLY": "STANDARD_CALC_3_LEVEL",
+        "VOID": "VOID_1_LEVEL",
+    }
 
     # ------------------------------------------------------------------
     # 记录级矩阵（P9B-2 · T-1）
@@ -320,6 +413,34 @@ class SignatureMatrixService:
         )
 
     @classmethod
+    @classmethod
+    def _assert_matrix_purpose_allowed(cls, version_purpose: str) -> None:
+        """矩阵的 `version_purpose` 必须 ∈ **矩阵侧允许集 11 值**。
+
+        ## 为什么是 11 值而不是 13 值
+
+        人裁 2026-12-18 §③：**内部审查 2 值不属于签署** ——
+        `INTER_DISCIPLINE_CHECK` / `INTERNAL_REVIEW` 是「自己先看一眼」的
+        内部动作，**不产生签署步骤** ⇒ ⇒ ⇒ 矩阵上写这两个值 ⇒ 那张矩阵
+        「没有可签的步骤」⇒ ⇒ ⇒ 绑上去 = 交付物**一步都签不了**。
+
+        ⇒ 版本侧 **13 值不动**（代码 / 合并数据字典 / SPEC 全不动）⇒ ⇒ ⇒
+        矩阵侧**允许集** = 13 − 2 = 11 ⇒ ⇒ ⇒ **零 schema 变更**
+        （词表在 `app/core/enums.py`：`MATRIX_VERSION_PURPOSES`）。
+
+        ⚠️ **422 而不是 400/409**：请求本身合法（是个字符串），但**取值**
+        不在这张矩阵能承担的语义范围内 ⇒ ⇒ ⇒ 与「步骤不合法」同类
+        （`SIGNATURE_MATRIX_INVALID` 也是 422）。
+        """
+        if version_purpose not in MATRIX_VERSION_PURPOSES:
+            raise PcsError(
+                f"版本目的 {version_purpose!r} 不属于签署"
+                f"（矩阵侧只允许正式发布段与特殊段，内部审查类目不参与签署）",
+                code="SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED",
+                status=422,
+            )
+
+    @classmethod
     async def create_matrix(
         cls,
         db: AsyncSession,
@@ -331,7 +452,13 @@ class SignatureMatrixService:
         steps: list,
         status: str = "DRAFT",
     ) -> SignatureMatrix:
-        """建一个矩阵模板（**不 commit** —— 事务边界归调用方）。"""
+        """建一个矩阵模板（**不 commit** —— 事务边界归调用方）。
+
+        ⚠️ **矩阵侧允许集 = 11 值**（人裁 2026-12-18 §③）：内部审查 2 值
+        （`INTER_DISCIPLINE_CHECK` / `INTERNAL_REVIEW`）**不属于签署**
+        ⇒ ⇒ ⇒ 矩阵上不许写它们 ⇒ ⇒ ⇒ 422（不静默接受）。
+        """
+        cls._assert_matrix_purpose_allowed(version_purpose)
         validated = cls.validate_steps(steps)
         await cls._assert_name_free(db, matrix_name=matrix_name, status=status)
         matrix = SignatureMatrix(
@@ -443,6 +570,9 @@ class SignatureMatrixService:
                 )
             matrix.doc_type = doc_type
         if version_purpose is not None:
+            # ⚠️ **矩阵侧允许集 = 11 值**（人裁 2026-12-18 §③）⇒ 改目的
+            #    也在**写入侧**拦 ⇒ 不给「改出一个不属于签署的矩阵」留口子。
+            cls._assert_matrix_purpose_allowed(version_purpose)
             matrix.version_purpose = version_purpose
         if status is not None:
             matrix.status = status
@@ -871,7 +1001,7 @@ class SignatureMatrixService:
             matrix_name=cls.DEFAULT_RECORD_MATRIX_NAME,
             module=cls.RECORD_MODULE,
             doc_type=cls.RECORD_MODULE,
-            version_purpose="PUBLISHED",
+            version_purpose="ISSUED_FOR_USE",
             steps_json=[dict(s) for s in cls.DEFAULT_RECORD_STEPS],
             status="ACTIVE",
         )
@@ -895,6 +1025,451 @@ class SignatureMatrixService:
                 raise
             return winner
         return matrix
+
+    # ------------------------------------------------------------------
+    # 签发链（交付物签发）—— 批 2 · Task 2b
+    # ------------------------------------------------------------------
+
+    @classmethod
+    async def bind_issuance_matrix(
+        cls,
+        db: AsyncSession,
+        *,
+        project_id: uuid.UUID,
+        doc_type: str,
+        version_purpose: str,
+        matrix_id: uuid.UUID,
+    ) -> ProjectIssuanceMatrixBinding:
+        """把矩阵绑到「项目 × 交付物类型 × 目的」（**幂等**；换绑 = 改 matrix_id）。
+
+        ⚠️ 与 `bind_to_project`（**批准链** · 项目 × 模块）**是两件事**：
+        批准链那张表**一个字都没动**（记录送审 / 待办 / 批准人推导零风险）。
+
+        ## 四道校验（都**响亮失败**，不静默）
+
+        1. 目的必须在**矩阵侧允许集 11 值**内（人裁 2026-12-18 §③）
+           —— 内部审查 2 值**不属于签署** ⇒ ⇒ ⇒ 矩阵侧不许有。
+        2. 矩阵必须 **ACTIVE** —— DRAFT/PENDING/OBSOLETE 的模板不许接管生产签署。
+        3. 矩阵的 `doc_type` 必须与绑定的 `doc_type` 一致（或 `*` = 全部）
+           —— 否则一张为设备表建的矩阵被绑成计算书的签发矩阵 ⇒ 用**错误的角色集**
+           去签正式版。
+        4. 矩阵的 `version_purpose` 必须与绑定的 `version_purpose` **逐字相等**
+           —— 签发链的粒度就是 (类型 × 目的) ⇒ 不等 ⇒ 这张矩阵**不是**这张
+           交付物在这个阶段的矩阵 ⇒ 绑上去只会让签发时拿到**错的签署内容**。
+
+        ## 并发
+
+        撞 `(project_id, doc_type, version_purpose)` 唯一约束 ⇒ **SAVEPOINT**
+        回滚这一行 + 重读赢家（不覆盖赢家的 matrix_id ⇒ 无 lost update）。
+        """
+        if version_purpose not in MATRIX_VERSION_PURPOSES:
+            raise PcsError(
+                f"版本目的 {version_purpose} 不属于签署"
+                f"（矩阵侧只允许正式发布段与特殊段，内部审查类目不参与签署）",
+                code="SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED",
+                status=422,
+            )
+        matrix = await cls.get_matrix(db, matrix_id=matrix_id)
+        if matrix.status != "ACTIVE":
+            raise PcsError(
+                f"签署矩阵 {matrix.matrix_name!r} 当前 {matrix.status}，"
+                f"只有 ACTIVE 的矩阵可以绑定到项目",
+                code="SIGNATURE_MATRIX_NOT_ACTIVE",
+                status=422,
+            )
+        if matrix.doc_type not in ("*", doc_type):
+            raise PcsError(
+                f"签署矩阵 {matrix.matrix_name!r} 的文件类型是 {matrix.doc_type!r}，"
+                f"不能绑成 {doc_type!r}",
+                code="SIGNATURE_MATRIX_DOC_TYPE_MISMATCH",
+                status=422,
+            )
+        if matrix.version_purpose != version_purpose:
+            raise PcsError(
+                f"签署矩阵 {matrix.matrix_name!r} 的版本目的是 "
+                f"{matrix.version_purpose!r}，不能绑成 {version_purpose!r}"
+                f"（签发链的矩阵粒度 = 交付物类型 × 目的）",
+                code="SIGNATURE_MATRIX_PURPOSE_MISMATCH",
+                status=422,
+            )
+        binding = (
+            await db.execute(
+                select(ProjectIssuanceMatrixBinding).where(
+                    ProjectIssuanceMatrixBinding.project_id == project_id,
+                    ProjectIssuanceMatrixBinding.doc_type == doc_type,
+                    ProjectIssuanceMatrixBinding.version_purpose == version_purpose,
+                )
+            )
+        ).scalar_one_or_none()
+        if binding is not None:
+            binding.matrix_id = matrix.matrix_id
+            await db.flush()
+            return binding
+        binding = ProjectIssuanceMatrixBinding(
+            project_id=project_id,
+            doc_type=doc_type,
+            version_purpose=version_purpose,
+            matrix_id=matrix.matrix_id,
+        )
+        try:
+            # ⚠️ `db.add` 必须在 savepoint **之内**（`begin_nested()` 会先 flush
+            # pending ⇒ savepoint 之外的 INSERT 不受保护 ⇒ 撞约束会中止整个事务）。
+            async with db.begin_nested():
+                db.add(binding)
+                await db.flush()
+        except IntegrityError:
+            existing = (
+                await db.execute(
+                    select(ProjectIssuanceMatrixBinding).where(
+                        ProjectIssuanceMatrixBinding.project_id == project_id,
+                        ProjectIssuanceMatrixBinding.doc_type == doc_type,
+                        ProjectIssuanceMatrixBinding.version_purpose == version_purpose,
+                    )
+                )
+            ).scalar_one_or_none()
+            if existing is None:
+                raise
+            return existing
+        return binding
+
+    @classmethod
+    async def unbind_issuance_matrix(
+        cls,
+        db: AsyncSession,
+        *,
+        project_id: uuid.UUID,
+        doc_type: str,
+        version_purpose: str,
+    ) -> bool:
+        """解绑签发矩阵（返回是否真删了一行）。"""
+        binding = (
+            await db.execute(
+                select(ProjectIssuanceMatrixBinding).where(
+                    ProjectIssuanceMatrixBinding.project_id == project_id,
+                    ProjectIssuanceMatrixBinding.doc_type == doc_type,
+                    ProjectIssuanceMatrixBinding.version_purpose == version_purpose,
+                )
+            )
+        ).scalar_one_or_none()
+        if binding is None:
+            return False
+        await db.delete(binding)
+        await db.flush()
+        return True
+
+    @classmethod
+    async def resolve_issuance_matrix(
+        cls,
+        db: AsyncSession,
+        *,
+        project_id: uuid.UUID,
+        doc_type: str,
+        version_purpose: str,
+    ) -> SignatureMatrix | None:
+        """取项目在 (交付物类型 × 目的) 上绑的**生效**签发矩阵。
+
+        ⚠️ **只认项目自己的绑定**（`project_issuance_matrix_bindings`）
+        ⇒ ⇒ ⇒ **不做全局兜底** ⇒ ⇒ ⇒ 别的项目的矩阵**永远不会被本项目捡走**
+        （跨项目签署泄漏）。
+        ⇒ ⇒ ⇒ 内置默认模板由 `ensure_issuance_matrix` **惰性建 + 建项目绑定行**
+        走同一条路（与 `ensure_change_notice_matrix` 同形）。
+
+        Returns:
+            生效的矩阵；**没绑** ⇒ `None`。
+        """
+        binding = (
+            await db.execute(
+                select(ProjectIssuanceMatrixBinding).where(
+                    ProjectIssuanceMatrixBinding.project_id == project_id,
+                    ProjectIssuanceMatrixBinding.doc_type == doc_type,
+                    ProjectIssuanceMatrixBinding.version_purpose == version_purpose,
+                )
+            )
+        ).scalar_one_or_none()
+        if binding is None:
+            return None
+        matrix = await db.get(SignatureMatrix, binding.matrix_id)
+        if matrix is None:
+            # 悬空绑定（矩阵行不在）⇒ 当作「没绑」⇒ 调用方走惰性建默认模板
+            return None
+        if matrix.status != "ACTIVE":
+            raise PcsError(
+                f"项目 {project_id} 的签发矩阵 {matrix.matrix_name!r} "
+                f"当前 {matrix.status}，不是 ACTIVE",
+                code="SIGNATURE_MATRIX_NOT_ACTIVE",
+                status=409,
+            )
+        return matrix
+
+    @classmethod
+    async def ensure_issuance_matrix(
+        cls,
+        db: AsyncSession,
+        *,
+        project_id: uuid.UUID,
+        doc_type: str,
+        version_purpose: str,
+        seed_matrix: SignatureMatrix | None = None,
+    ) -> SignatureMatrix:
+        """取 (类型 × 目的) 的签发矩阵，没有就**建出来**（内置默认模板）。
+
+        ## 顺序（与 `ensure_change_notice_matrix` 同形）
+
+        1. 项目**已绑定**的签发矩阵 ⇒ **原样返回**（人工改过的绑定**不被夺走**）；
+        2. 否则按 **SPEC §2.4「版本目的 → 默认签署矩阵」**取模板；
+           模板矩阵不存在 ⇒ **建出来**（全局共享，固定名 ⇒ 幂等）；
+        3. 给项目建**签发绑定行**（若还没有）⇒ ⇒ ⇒ 下次直接命中第 1 步。
+
+        ⚠️ **不覆盖**：项目自建的矩阵（步骤更贴合项目实际）**不被内置模板夺走**
+        ⇒ ⇒ ⇒ 「谁该签这一步」的决定权在人手里。
+
+        ## `seed_matrix`（**首建绑定时**的种子矩阵）
+
+        调用方手上**已经有一张该用的矩阵**（例：变更单路径上项目已绑的
+        变更单矩阵）⇒ ⇒ ⇒ 用它当种子建绑定 ⇒ ⇒ ⇒ **签名步骤不变**
+        ⇒ ⇒ ⇒ 不必先落成内置模板再换过去。
+
+        ⚠️ **种子必须逐字匹配那对维度**（`doc_type` + `version_purpose`）
+        ⇒ ⇒ ⇒ 否则**不采用**（走内置模板）⇒ ⇒ ⇒ 逐值相等闸（人裁 ④）
+        在签发时仍成立 ⇒ ⇒ ⇒ 不会签出「矩阵目的 ≠ 请求目的」的版本。
+
+        ⚠️ **不 commit**（事务边界归调用方）。
+        """
+        matrix = await cls.resolve_issuance_matrix(
+            db,
+            project_id=project_id,
+            doc_type=doc_type,
+            version_purpose=version_purpose,
+        )
+        if matrix is not None:
+            return matrix
+        if (
+            seed_matrix is not None
+            and seed_matrix.doc_type == doc_type
+            and seed_matrix.version_purpose == version_purpose
+        ):
+            matrix = seed_matrix
+        else:
+            matrix = await cls._get_or_create_builtin_issuance_matrix(
+                db, doc_type=doc_type, version_purpose=version_purpose
+            )
+        await cls._ensure_issuance_binding(
+            db,
+            project_id=project_id,
+            doc_type=doc_type,
+            version_purpose=version_purpose,
+            matrix_id=matrix.matrix_id,
+        )
+        return matrix
+
+    @classmethod
+    async def _get_or_create_builtin_issuance_matrix(
+        cls, db: AsyncSession, *, doc_type: str, version_purpose: str
+    ) -> SignatureMatrix:
+        """内置默认签发矩阵（**按固定名查找** ⇒ 不会有第二个答案）。
+
+        ⚠️ **为什么按固定名而不是按 (doc_type, purpose) 查**：
+        按 (doc_type, purpose) 查会命中**别的项目**建的矩阵（E2E 种子矩阵就是
+        全局行）⇒ ⇒ ⇒ 跨项目签署泄漏 ⇒ ⇒ ⇒ 而且**同 (类型, 目的) 有两张全局
+        矩阵时**「谁该签这一步」有两个答案 ⇒ ⇒ ⇒ 固定名 ⇒ 全局只有一份。
+
+        ⚠️ **命名**：`<交付物类型>_<版本目的>`（例：`CALCULATION_BOOK_ISSUED_FOR_DESIGN`）
+        ⇒ ⇒ ⇒ 与「模板名 + 交付物类型 + 目的」相比更短，且**唯一键就是那对维度**。
+        ⚠️ **变更单是例外**：`(CHANGE_NOTICE, ISSUED_FOR_CHANGE)` 复用**既有**行
+        `CHANGE_NOTICE_3_LEVEL`（它已经是那张矩阵 ⇒ 不建第二份 ⇒ 免得
+        「同一个 (类型, 目的) 两张矩阵」）。
+        """
+        name = cls._builtin_matrix_name(doc_type, version_purpose)
+        matrix = (
+            await db.execute(
+                select(SignatureMatrix).where(
+                    SignatureMatrix.matrix_name == name,
+                    SignatureMatrix.status == "ACTIVE",
+                )
+            )
+        ).scalars().first()
+        if matrix is not None:
+            return matrix
+        template = cls.DEFAULT_MATRIX_BY_PURPOSE.get(version_purpose)
+        if template is None:
+            # ⚠️ **防御性分支**：目的不在 SPEC §2.4 映射表里 ⇒ 没有默认模板
+            #    ⇒ ⇒ ⇒ 响亮失败（不猜步骤 —— 猜出来的签署链是骗人的）。
+            raise PcsError(
+                f"版本目的 {version_purpose} 没有默认签署矩阵"
+                f"（SPEC §2.4 映射表里没有它）",
+                code="SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED",
+                status=422,
+            )
+        steps = cls.BUILTIN_MATRIX_TEMPLATES[template]
+        matrix = SignatureMatrix(
+            matrix_name=name,
+            module="*",
+            doc_type=doc_type,
+            version_purpose=version_purpose,
+            steps_json=[dict(s) for s in steps],
+            status="ACTIVE",
+        )
+        try:
+            # ⚠️ `db.add` 必须在 savepoint **之内**（并发建同名矩阵 ⇒ 撞
+            # `(matrix_name, status)` 唯一约束 ⇒ 未捕获 ⇒ 500 且整个事务回滚）。
+            async with db.begin_nested():
+                db.add(matrix)
+                await db.flush()
+        except IntegrityError:
+            winner = (
+                await db.execute(
+                    select(SignatureMatrix).where(
+                        SignatureMatrix.matrix_name == name,
+                        SignatureMatrix.status == "ACTIVE",
+                    )
+                )
+            ).scalars().first()
+            if winner is None:
+                raise
+            return winner
+        return matrix
+
+    @classmethod
+    def _builtin_matrix_name(cls, doc_type: str, version_purpose: str) -> str:
+        """内置默认签发矩阵的**固定名**（唯一键 = 那对维度）。"""
+        if (
+            doc_type == cls.CHANGE_NOTICE_MODULE
+            and version_purpose == "ISSUED_FOR_CHANGE"
+        ):
+            # ⚠️ 变更单复用**既有**内置行（`CHANGE_NOTICE_3_LEVEL`）⇒ 不建第二份。
+            return cls.DEFAULT_CHANGE_NOTICE_MATRIX_NAME
+        return f"{doc_type}_{version_purpose}"
+
+    @classmethod
+    async def _ensure_issuance_binding(
+        cls,
+        db: AsyncSession,
+        *,
+        project_id: uuid.UUID,
+        doc_type: str,
+        version_purpose: str,
+        matrix_id: uuid.UUID,
+    ) -> ProjectIssuanceMatrixBinding:
+        """签发绑定行（**幂等** + 并发安全）。
+
+        ⚠️ **并发**：应用层「先查后建」挡不住两个事务同时建 ⇒ 靠
+        `(project_id, doc_type, version_purpose)` 唯一约束兜底 ⇒ 撞约束 ⇒
+        **重读**那一行（不覆盖赢家的 matrix_id ⇒ 无 lost update）。
+        """
+        binding = (
+            await db.execute(
+                select(ProjectIssuanceMatrixBinding).where(
+                    ProjectIssuanceMatrixBinding.project_id == project_id,
+                    ProjectIssuanceMatrixBinding.doc_type == doc_type,
+                    ProjectIssuanceMatrixBinding.version_purpose == version_purpose,
+                )
+            )
+        ).scalar_one_or_none()
+        if binding is not None:
+            binding.matrix_id = matrix_id
+            await db.flush()
+            return binding
+        binding = ProjectIssuanceMatrixBinding(
+            project_id=project_id,
+            doc_type=doc_type,
+            version_purpose=version_purpose,
+            matrix_id=matrix_id,
+        )
+        try:
+            async with db.begin_nested():
+                db.add(binding)
+                await db.flush()
+        except IntegrityError:
+            existing = (
+                await db.execute(
+                    select(ProjectIssuanceMatrixBinding).where(
+                        ProjectIssuanceMatrixBinding.project_id == project_id,
+                        ProjectIssuanceMatrixBinding.doc_type == doc_type,
+                        ProjectIssuanceMatrixBinding.version_purpose == version_purpose,
+                    )
+                )
+            ).scalar_one_or_none()
+            if existing is None:
+                raise
+            return existing
+        return binding
+
+    @classmethod
+    async def resolve_matrix_for_version(
+        cls,
+        db: AsyncSession,
+        *,
+        project_id: uuid.UUID,
+        doc_type: str,
+        version_purpose: str,
+        fallback: SignatureMatrix | None = None,
+    ) -> SignatureMatrix | None:
+        """**只读**地解析「这个版本该按哪张矩阵签」（签署 / 待办路径用）。
+
+        ## 顺序
+
+        1. 项目**签发绑定**（`(project, 类型, 目的)`）—— 人工配置优先；
+        2. 交付物**自带矩阵**（`fallback`）—— 历史行为（老版本没有快照时用）。
+
+        ⚠️ **只读**（**不建任何行**）⇒ ⇒ ⇒ 签署 / 待办**不产生副作用**
+        ⇒ ⇒ ⇒ 默认模板只在**签发**时惰性建（`ensure_issuance_matrix`）。
+
+        ⚠️ **为什么不抛 `SIGNATURE_MATRIX_NOT_ACTIVE`**：签发时绑着、签到一半
+        管理员把矩阵改成 OBSOLETE ⇒ 版本**已经冻结了快照**（签署按快照走）
+        ⇒ ⇒ ⇒ 这条路径只服务**老版本**（没快照）⇒ ⇒ ⇒ 宁可回落也不拦住签署。
+        """
+        binding = (
+            await db.execute(
+                select(ProjectIssuanceMatrixBinding).where(
+                    ProjectIssuanceMatrixBinding.project_id == project_id,
+                    ProjectIssuanceMatrixBinding.doc_type == doc_type,
+                    ProjectIssuanceMatrixBinding.version_purpose == version_purpose,
+                )
+            )
+        ).scalar_one_or_none()
+        if binding is not None:
+            matrix = await db.get(SignatureMatrix, binding.matrix_id)
+            if matrix is not None and matrix.status == "ACTIVE":
+                return matrix
+        return fallback
+
+    @classmethod
+    async def list_issuance_bindings(
+        cls, db: AsyncSession, *, project_id: uuid.UUID
+    ) -> list[IssuanceMatrixBinding]:
+        """列项目的**签发链**矩阵绑定（**带归一化的步骤**）。
+
+        ⚠️ 与 `list_project_bindings`（**批准链**）**分开** ⇒ ⇒ ⇒ 前端两个
+        页面各看各的 ⇒ ⇒ ⇒ 不混。
+        """
+        rows = (
+            await db.execute(
+                select(ProjectIssuanceMatrixBinding, SignatureMatrix)
+                .join(
+                    SignatureMatrix,
+                    SignatureMatrix.matrix_id
+                    == ProjectIssuanceMatrixBinding.matrix_id,
+                )
+                .where(ProjectIssuanceMatrixBinding.project_id == project_id)
+                .order_by(
+                    ProjectIssuanceMatrixBinding.doc_type,
+                    ProjectIssuanceMatrixBinding.version_purpose,
+                )
+            )
+        ).all()
+        out: list[IssuanceMatrixBinding] = []
+        for binding, matrix in rows:
+            out.append(
+                IssuanceMatrixBinding(
+                    doc_type=binding.doc_type,
+                    version_purpose=binding.version_purpose,
+                    matrix_id=matrix.matrix_id,
+                    matrix_name=matrix.matrix_name,
+                    status=matrix.status,
+                    steps=tuple(cls.parse_steps(matrix)),
+                )
+            )
+        return out
 
     @classmethod
     async def list_project_bindings(
@@ -936,6 +1511,7 @@ class SignatureMatrixService:
 
 
 __all__ = [
+    "IssuanceMatrixBinding",
     "MatrixStep",
     "ProjectMatrixBinding",
     "SignatureMatrixService",

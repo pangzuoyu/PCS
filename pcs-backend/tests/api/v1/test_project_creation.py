@@ -372,7 +372,7 @@ async def test_ensure_default_record_matrix_does_not_override_existing_binding(d
         matrix_name="MANUAL-RECORD-MATRIX",
         module="RECORD",
         doc_type="RECORD",
-        version_purpose="PUBLISHED",
+        version_purpose="ISSUED_FOR_USE",
         steps=[{"step_order": 1, "sign_role": "CHECKER"}],
         status="ACTIVE",
     )

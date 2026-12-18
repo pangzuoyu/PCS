@@ -42,7 +42,12 @@ from app.core.enums import (
     WorkflowProgressState,
     WorkflowType,
 )
-from app.models.deliverable import Deliverable, DeliverableVersion, SignatureMatrix
+from app.models.deliverable import (
+    Deliverable,
+    DeliverableVersion,
+    ProjectIssuanceMatrixBinding,
+    SignatureMatrix,
+)
 from app.models.project import UserProject
 from app.models.workflow_progress import WorkflowProgress
 from app.services.exceptions import PcsError
@@ -123,12 +128,28 @@ async def compute_todos(
         return []
 
     by_id = {d.deliverable_id: d for d in deliverables}
+    # ⚠ **签发链矩阵绑定**（批 2 · 人裁 ②）：矩阵粒度 = 交付物类型 × 目的
+    #    ⇒ 同一个计算书先发 IFD 再发 IFC ⇒ **两版各用自己的矩阵**
+    #    ⇒ ⇒ ⇒ 待办路径必须跟签署路径同源（否则「谁该签这一步」两个答案）。
+    issuance_bindings = {
+        (b.project_id, b.doc_type, b.version_purpose): b
+        for b in (
+            await db.execute(
+                select(ProjectIssuanceMatrixBinding).where(
+                    ProjectIssuanceMatrixBinding.project_id.in_(project_ids)
+                )
+            )
+        ).scalars().all()
+    }
     matrices = {
         m.matrix_id: m
         for m in (
             await db.execute(
                 select(SignatureMatrix).where(
-                    SignatureMatrix.matrix_id.in_({d.matrix_id for d in deliverables})
+                    SignatureMatrix.matrix_id.in_(
+                        {d.matrix_id for d in deliverables}
+                        | {b.matrix_id for b in issuance_bindings.values()}
+                    )
                 )
             )
         ).scalars().all()
@@ -162,35 +183,63 @@ async def compute_todos(
     out: list[TodoItem] = []
     for version in versions:
         deliverable = by_id[version.deliverable_id]
-        matrix = matrices.get(deliverable.matrix_id)
-        if matrix is None:
-            continue
-        # ⚠️ **唯一的 `steps_json` 解析口**（与签署路径同源）。
-        # 待办路径曾经自己另写了一份解析 ⇒ 坏数据在两处处理不同：
-        #   · `step_order` 是字符串 ⇒ `sorted()` 抛 TypeError ⇒ 整个端点 500；
-        #   · 缺 `step_order` 的项被保留并排到第 0 步 ⇒ 待办说「第 0 步该签」。
-        # ⇒ 「谁该签这一步」在两个入口下给出两个答案。
-        try:
+        # ⚠️ **版本快照优先**（与签署路径 `sign.py::_steps_for_version` 同源）：
+        #    签发时冻结的步骤就是这个版本承诺的签署规则 ⇒ 矩阵后来改了
+        #    也不该改「在飞版本该谁签」。
+        snapshot = (version.signature_summary_json or {}).get("steps")
+        if isinstance(snapshot, list) and snapshot:
             steps = [
-                {"step_order": s.step_order, "sign_role": s.sign_role}
-                for s in SignatureMatrixService.parse_steps(matrix)
+                {"step_order": s.get("step_order"), "sign_role": s.get("sign_role")}
+                for s in snapshot
+                if isinstance(s, dict)
             ]
-        except PcsError as exc:
-            # 矩阵**全部非法** ⇒ 这个交付物没有可签的步骤 ⇒ 不产生待办。
-            # ⚠️ **不抛**：待办是聚合视图 —— 一个交付物的矩阵坏了，
-            # 不该让**别人**的待办也看不到（更不该让整个端点 500）。
-            # ⚠️ **但必须留一条 error 日志**（TODO-084 第 3 条）：静默跳过 ⇒
-            # 「这个交付物没人能签」这件事**完全不可见** ⇒ 矩阵配错了没人
-            # 发现 ⇒ 交付物永远停在 PENDING，而待办列表里**什么都没有**。
-            logger.error(
-                "签署矩阵全部非法 ⇒ 该交付物不产生待办：deliverable_id=%s "
-                "matrix_id=%s code=%s message=%s",
-                deliverable.deliverable_id,
-                deliverable.matrix_id,
-                getattr(exc, "code", ""),
-                str(exc),
+        else:
+            # ⚠️ **没有快照**（老版本）⇒ 按 (项目 × 类型 × 目的) 解析
+            #    ⇒ 项目**签发绑定**优先 ⇒ 没有才回落交付物自带矩阵。
+            #    ⚠️ 绑定的那张矩阵若已不是 ACTIVE ⇒ 回落自带矩阵（与
+            #    `SignatureMatrixService.resolve_matrix_for_version` 同口径）。
+            binding = issuance_bindings.get(
+                (
+                    deliverable.project_id,
+                    deliverable.deliverable_type,
+                    version.version_purpose,
+                )
             )
-            continue
+            matrix = None
+            if binding is not None:
+                candidate = matrices.get(binding.matrix_id)
+                if candidate is not None and candidate.status == "ACTIVE":
+                    matrix = candidate
+            if matrix is None:
+                matrix = matrices.get(deliverable.matrix_id)
+            if matrix is None:
+                continue
+            # ⚠️ **唯一的 `steps_json` 解析口**（与签署路径同源）。
+            # 待办路径曾经自己另写了一份解析 ⇒ 坏数据在两处处理不同：
+            #   · `step_order` 是字符串 ⇒ `sorted()` 抛 TypeError ⇒ 整个端点 500；
+            #   · 缺 `step_order` 的项被保留并排到第 0 步 ⇒ 待办说「第 0 步该签」。
+            # ⇒ 「谁该签这一步」在两个入口下给出两个答案。
+            try:
+                steps = [
+                    {"step_order": s.step_order, "sign_role": s.sign_role}
+                    for s in SignatureMatrixService.parse_steps(matrix)
+                ]
+            except PcsError as exc:
+                # 矩阵**全部非法** ⇒ 这个交付物没有可签的步骤 ⇒ 不产生待办。
+                # ⚠️ **不抛**：待办是聚合视图 —— 一个交付物的矩阵坏了，
+                # 不该让**别人**的待办也看不到（更不该让整个端点 500）。
+                # ⚠️ **但必须留一条 error 日志**（TODO-084 第 3 条）：静默跳过 ⇒
+                # 「这个交付物没人能签」这件事**完全不可见** ⇒ 矩阵配错了没人
+                # 发现 ⇒ 交付物永远停在 PENDING，而待办列表里**什么都没有**。
+                logger.error(
+                    "签署矩阵全部非法 ⇒ 该交付物不产生待办：deliverable_id=%s "
+                    "matrix_id=%s code=%s message=%s",
+                    deliverable.deliverable_id,
+                    deliverable.matrix_id,
+                    getattr(exc, "code", ""),
+                    str(exc),
+                )
+                continue
         if not steps:
             continue
         step = current_step(steps, done_by_version.get(version.version_id, set()))

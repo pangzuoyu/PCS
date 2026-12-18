@@ -515,7 +515,7 @@ async def test_get_or_create_default_matrix_recovers_from_concurrent_insert(
                 matrix_name=SignatureMatrixService.DEFAULT_RECORD_MATRIX_NAME,
                 module=SignatureMatrixService.RECORD_MODULE,
                 doc_type=SignatureMatrixService.RECORD_MODULE,
-                version_purpose="PUBLISHED",
+                version_purpose="ISSUED_FOR_USE",
                 steps_json=[dict(s) for s in SignatureMatrixService.DEFAULT_RECORD_STEPS],
                 status="ACTIVE",
             )

@@ -16,13 +16,21 @@ ADR-0007 一类「按目的分流」的口径**没有落点** ⇒ ⇒ ⇒ 降级
 |---|---|---|
 | `matrix.doc_type` vs `deliverable.deliverable_type` | 409 | `DELIVERABLE_MATRIX_TYPE_MISMATCH` |
 
-⚠️⚠️ **`version_purpose` 那一列只描述、不判定**（2026-12-15 评审修复）——
-⚠️ **矩阵的目的词表 ≠ 交付物的版本目的词表**：矩阵侧是 `DESIGN` / `PUBLISHED` /
-`DRAFT` / `ISSUED_FOR_CHANGE`（E2E 种子矩阵就写 `DESIGN`）⇒ ⇒ ⇒ 拿交付物的
-13 值版本目的词表去卡矩阵 ⇒ ⇒ ⇒ **拦下真实数据**（评审 Important ①）
-⇒ ⇒ ⇒ 也**比不了**「矩阵目的 == 本次请求的目的」（既有契约
-`test_second_purpose_gets_rev_two` 要求同一交付物换目的 ⇒ rev 递增
-⇒ ⇒ ⇒ 严格相等 = 把合法流程拦死）。
+⚠️⚠️ **`version_purpose` 那一列从「只描述」变成「判定」**（人裁
+2026-12-18 §①③④）—— **矩阵侧与版本侧是同一份定义**（13 值），矩阵侧
+**允许集 = 11 值**（内部审查 2 值不属于签署）⇒ ⇒ ⇒ **逐值相等闸成立**：
+签发时解析出的矩阵，其 `version_purpose` 必须与**本次请求的目的**逐字相等
+⇒ ⇒ ⇒ 不等 ⇒ 409 `DELIVERABLE_MATRIX_PURPOSE_MISMATCH`。
+
+⇒ ⚠️ **本文档的旧前提已作废**（2026-12-15 评审修复时是「矩阵侧自由词表
+· 只描述不判定」，因为当时矩阵侧写的是 `DESIGN` / `PUBLISHED` / `DRAFT`
+这些**不在版本侧 13 值里**的旧值）⇒ ⇒ ⇒ 现在那批旧值由迁移 `p10_029`
+归一（`DESIGN → ISSUED_FOR_DESIGN` · `PUBLISHED → ISSUED_FOR_USE` ·
+`DRAFT → INFORMATION_ONLY`）⇒ ⇒ ⇒ 归一后**就能比了**。
+
+⇒ ⇒ ⇒ **写入侧同时加闸**（服务层）：矩阵的 `version_purpose` 必须 ∈
+矩阵侧 11 值 ⇒ 否则 422 `SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED`
+⇒ ⇒ ⇒ 旧值**再也写不进去** ⇒ ⇒ ⇒ 闸不会「拦下真实数据」。
 
 ## 位置 = 契约
 
@@ -137,33 +145,77 @@ async def test_matrix_doc_type_must_match_the_deliverable_type(
     assert resp.json()["code"] == "DELIVERABLE_MATRIX_TYPE_MISMATCH"
 
 
-async def test_matrix_version_purpose_is_descriptive_only(
+async def test_matrix_with_another_purpose_does_not_sign_this_version(
     strict_client, auth, db_session, project_id
 ):
-    """⚠️ 矩阵的 `version_purpose` 是**矩阵自己的词表**（`DESIGN` / `PUBLISHED` / `DRAFT`）
-    ⇒ ⇒ ⇒ **不是**交付物的版本目的词表（13 值 `VersionPurpose`）
-    ⇒ ⇒ ⇒ 拿版本目的词表去卡矩阵 ⇒ **会拦下真实数据**
-    （E2E 种子矩阵 `E2E_FLOWS_RECORD_3_LEVEL` 就写 `DESIGN`）
-    ⇒ ⇒ ⇒ 该列**只描述、不判定** ⇒ ⇒ ⇒ 闸只比 `doc_type`。
+    """⚠️ 矩阵的 `version_purpose` **现在参与判定**（人裁 2026-12-18 §①③④）。
+
+    矩阵目的 `DESIGN` ≠ 本次请求目的 `ISSUED_FOR_CONSTRUCTION`
+    ⇒ ⇒ ⇒ **这张矩阵不是**这个阶段该用的矩阵 ⇒ ⇒ ⇒ 签发**不用它**
+    ⇒ ⇒ ⇒ 解析器落到**内置默认模板**（SPEC §2.4）⇒ ⇒ ⇒ 仍能签发，
+    但**签的是另一张矩阵** ⇒ ⇒ ⇒ 「哪一版谁签的」可追（快照记 matrix_id）。
     """
+    from app.models.deliverable import DeliverableVersion
+
     matrix = await _make_matrix(db_session, version_purpose="DESIGN")
     d = await _make_deliverable(db_session, project_id, matrix=matrix)
 
     resp = await _issue(strict_client, auth, d.deliverable_id)
 
     assert resp.status_code == 200, resp.text
+    version = (
+        await db_session.execute(
+            select(DeliverableVersion).where(
+                DeliverableVersion.deliverable_id == d.deliverable_id
+            )
+        )
+    ).scalars().one()
+    snapshot = version.signature_summary_json or {}
+    # ⇒ ⇒ ⇒ 快照记的**不是**那张目的不符的矩阵 ⇒ ⇒ ⇒ 逐值相等闸成立。
+    assert snapshot.get("matrix_id") != str(matrix.matrix_id)
+    assert snapshot.get("steps"), "签发必须有可签的步骤"
 
 
-async def test_matrix_published_purpose_still_issues(
-    strict_client, auth, db_session, project_id
-):
-    """`PUBLISHED` / `DRAFT` 是**矩阵词表**的值 ⇒ ⇒ ⇒ 同样**不拦**。"""
-    matrix = await _make_matrix(db_session, version_purpose="PUBLISHED")
-    d = await _make_deliverable(db_session, project_id, matrix=matrix)
+async def test_legacy_matrix_purpose_is_rejected_on_write(db_session):
+    """⚠️ **写入侧闸**（人裁 §③）：旧值（`DESIGN` / `PUBLISHED` / `DRAFT`）
+    **不在矩阵侧 11 值里** ⇒ ⇒ ⇒ 建 / 改矩阵时 422
+    ⇒ ⇒ ⇒ 旧值**再也写不进去** ⇒ ⇒ ⇒ 「严格相等」不会拦下真实数据。
+    """
+    from app.services.exceptions import PcsError
+    from app.services.signature_matrix_service import SignatureMatrixService
 
-    resp = await _issue(strict_client, auth, d.deliverable_id)
+    with pytest.raises(PcsError) as ei:
+        await SignatureMatrixService.create_matrix(
+            db_session,
+            matrix_name=f"矩阵-{uuid.uuid4().hex[:8]}",
+            module="RECORD",
+            doc_type="CALCULATION_BOOK",
+            version_purpose="PUBLISHED",
+            steps=[{"step_order": 1, "sign_role": "DESIGNER"}],
+        )
 
-    assert resp.status_code == 200, resp.text
+    assert ei.value.code == "SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED"
+    assert ei.value.status == 422
+
+
+async def test_internal_review_purpose_is_not_a_signing_purpose(db_session):
+    """内部审查 2 值**不属于签署** ⇒ ⇒ ⇒ 矩阵侧**不许**有（11 值守卫）。"""
+    from app.services.exceptions import PcsError
+    from app.services.signature_matrix_service import SignatureMatrixService
+
+    for purpose in ("INTER_DISCIPLINE_CHECK", "INTERNAL_REVIEW"):
+        with pytest.raises(PcsError) as ei:
+            await SignatureMatrixService.create_matrix(
+                db_session,
+                matrix_name=f"矩阵-{uuid.uuid4().hex[:8]}",
+                module="RECORD",
+                doc_type="CALCULATION_BOOK",
+                version_purpose=purpose,
+                steps=[{"step_order": 1, "sign_role": "DESIGNER"}],
+            )
+
+        assert ei.value.code == "SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED"
+        assert ei.value.status == 422
 
 
 async def test_matching_matrix_still_issues(

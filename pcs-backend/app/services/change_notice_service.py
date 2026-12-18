@@ -303,6 +303,20 @@ class ChangeNoticeService:
         matrix = await SignatureMatrixService.ensure_change_notice_matrix(
             db, project_id=project_id
         )
+        # ⚠️ **签发链矩阵**（批 2 · 人裁 ②）：矩阵粒度 = 交付物类型 × 目的
+        #    ⇒ 变更单的签发矩阵 = (CHANGE_NOTICE × ISSUED_FOR_CHANGE)
+        #    ⇒ ⇒ ⇒ 版本快照冻结**这张**（不是交付物自带的那张）⇒ ⇒ ⇒
+        #    「哪一版谁签的」可追，且与签发链一致。
+        #    ⚠️ **种子 = 项目已绑的变更单矩阵** ⇒ 默认情形下**签名步骤不变**
+        #    （那张自定义矩阵的 (类型, 目的) 不匹配时 ⇒ 走内置 3 级模板 ⇒
+        #    **逐值相等闸**（人裁 ④）仍成立 ⇒ 不签出「目的不符」的版本）。
+        issuance_matrix = await SignatureMatrixService.ensure_issuance_matrix(
+            db,
+            project_id=project_id,
+            doc_type="CHANGE_NOTICE",
+            version_purpose="ISSUED_FOR_CHANGE",
+            seed_matrix=matrix,
+        )
         # ⚠️ 矩阵**没有可用步骤** ⇒ 422（明说）。
         # 否则变更单建出来了、观测行也写了 PENDING，但它**一步都签不了**
         # ⇒ 变更单永远停在「进行中」，而甘特图上却会一路走到 COMPLETED ——
@@ -367,6 +381,9 @@ class ChangeNoticeService:
             version_purpose="ISSUED_FOR_CHANGE",
             actor_user_id=getattr(actor, "user_id", None),
             version_description=f"变更单版本（{change_type.value}）",
+            # ⚠️ 传**签发链解析出的矩阵** ⇒ 版本快照冻结的是「这一版该按
+            #    哪张矩阵签」⇒ ⇒ ⇒ 与签署 / 待办路径同源。
+            matrix=issuance_matrix,
         )
 
         # 8. **绑定记录**（ADR-0008：`deliverable_record_bindings` 承载新旧哈希
