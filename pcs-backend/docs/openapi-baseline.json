@@ -166,6 +166,16 @@
               }
             }
           },
+          "403": {
+            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
             "content": {
@@ -239,6 +249,16 @@
           },
           "503": {
             "description": "AI 已启用但出口不合法（endpoint 缺失 / 不在内网 CIDR）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -328,6 +348,16 @@
               }
             }
           },
+          "403": {
+            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
             "content": {
@@ -409,6 +439,16 @@
               }
             }
           },
+          "403": {
+            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
             "content": {
@@ -482,6 +522,16 @@
           },
           "503": {
             "description": "AI 已启用但出口不合法（endpoint 缺失 / 不在内网 CIDR）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -4771,7 +4821,7 @@
           "change-impact"
         ],
         "summary": "Confirm Recalc",
-        "description": "强制触发 CIA 扫描 + 传播 + 设备联动。\n\n⚠️ **这是 P1 已交付的传播触发器**，**没有**哈希判定分流（那是\n`confirm` 端点，P9A-CIA-001）。两者语义不同，不可合并。\n\nBLOCKER-3 P7-7+ IDOR 防护: actor 必须有 record.project_id 访问权\n(先 fetch PipingResult 拿 project_id, 再 check_record_access_or_404).",
+        "description": "强制触发 CIA 扫描 + 传播 + 设备联动。\n\n⚠️ **这是 P1 已交付的传播触发器**，**没有**哈希判定分流（那是\n`confirm` 端点，P9A-CIA-001）。两者语义不同，不可合并。\n\nBLOCKER-3 P7-7+ IDOR 防护: actor 必须有 record.project_id 访问权\n(先取记录拿 project_id, 再 check_record_access_or_404).\n\n⚠️ **批 2 Task 10 · `TODO-307` 仅 M8**：白名单从「只有 `PipingResult`」\n放开到「**8 个来源模块** ∪ `PipingResult`」⇒ ⇒ ⇒ 取记录也改成**按\n`record_type` 解析模型**（`_load_record`）⇒ ⇒ ⇒ `PipingResult` 的查询\n**逐字未变**（PK 列 = `pipe_id` ⇒ 同一个 WHERE）。",
         "operationId": "confirm_recalc_api_v1_change_impact__record_type___record_id__confirm_recalc_post",
         "parameters": [
           {
@@ -10151,6 +10201,66 @@
         }
       }
     },
+    "/api/v1/equipment-list/{equipment_id}/restore": {
+      "post": {
+        "tags": [
+          "equipment-list"
+        ],
+        "summary": "人工恢复已作废的设备（OBSOLETE ⇒ CHECKED）",
+        "description": "**人工恢复**被联动置为 `OBSOLETE` 的设备（批 2 Task 8 · `TODO-301` ②）。\n\n## 为什么需要这个端点\n\n裁决 A3-①：来源 `OBSOLETE` ⇒ **联动**把设备置 `OBSOLETE`\n⇒ ⇒ ⇒ 而 `OBSOLETE` 在 9 态机里是**终态**（无出边）⇒ ⇒ ⇒ 自动置位\n**不可逆**⇒ ⇒ ⇒ 裁决明写「**必须补人工恢复路径**」。\n\n## 口径\n\n- 角色：`DESIGNER` / `CHECKER` / `SYSTEM_ADMIN`（校核人也能撤 —— 他签的）。\n- 设备**不是** `OBSOLETE` ⇒ 409 `EQUIP_LIST_RESTORE_NOT_OBSOLETE`。\n- 跨项目 / 不存在 ⇒ **404**（与「不存在」**逐字同形**⇒ 枚举不出）。\n- 恢复**留审计行** `EQUIP_LIST_RESTORED`（谁恢复的 / 从哪态到哪态 /\n  当时的 `equipment_status`）。\n\n⚠️ **`equipment_status` 本批**留 `D`**（不猜）⇒ ⇒ ⇒ 审计行记下当时的值\n⇒ ⇒ ⇒ 事后可对账 ⇒ ⇒ ⇒ 「恢复后设备该是什么生命周期态」**待人工给口径**\n⇒ ⇒ ⇒ 登记在 `TODOS.md`。",
+        "operationId": "restore_equipment_api_v1_equipment_list__equipment_id__restore_post",
+        "parameters": [
+          {
+            "name": "equipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Equipment Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipListRestoreResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/equipment-list/bulk-sync": {
       "post": {
         "tags": [
@@ -10235,7 +10345,7 @@
           "equipment-list"
         ],
         "summary": "Publish Equipment List",
-        "description": "**发布设备一览表**（ADR-0025 的发布期条款）。\n\nADR-0025：「设备一览表（EQUIP_LIST）发布时**必须等待 CIA 扫描完成**\n或**显式声明接受窗口期**」⇒ ⇒ ⇒ 本端点就是那个闸：\n\n1. **项目守卫**（无权 ⇒ **404**，与「项目不存在」同形 ⇒ 枚举不出）；\n2. **闸**（`app/services/equip_list/publish.py`）：\n   - 待重算（`NEED_RECALC`）⇒ **409** 硬阻断（声明窗口也救不了）；\n   - 「同步中」（来源已变、设备未跟上）⇒ **409**，除非显式声明接受窗口；\n   - 声明的窗口 > 300 秒 ⇒ **422**（与 ADR 的「≤ 5 分钟」冲突）；\n3. **生成发布件**（设备一览表 XLSX）+ 写审计 `EQUIP_LIST_PUBLISHED`。\n\n⚠️ **发布件 = 报表文件**（`report_service.generate`）：交付物签署发布需要\n签署矩阵与审批角色（产品裁决 ⇒ 不得编造）⇒ ⇒ ⇒ 本端点先落地「发布 + 闸」。",
+        "description": "**发布设备一览表**（ADR-0025 的发布期条款 · 裁决 2026-12-17 A1③）。\n\nADR-0025：「设备一览表（EQUIP_LIST）发布时**必须等待 CIA 扫描完成**\n或**显式声明接受窗口期**」⇒ ⇒ ⇒ 本端点就是那个闸：\n\n1. **项目守卫**（无权 ⇒ **404**，与「项目不存在」同形 ⇒ 枚举不出）；\n2. **闸**（`app/services/equip_list/publish.py`）：\n   - 待重算（`NEED_RECALC`）⇒ **409** 硬阻断（声明窗口也救不了）；\n   - 「同步中」（来源已变、设备未跟上）⇒ **409**，除非显式声明接受窗口；\n   - 声明的窗口 > 300 秒 ⇒ **422**（与 ADR 的「≤ 5 分钟」冲突）；\n3. **签发矩阵**（批 2 Task 6 · `TODO-308`）：项目没绑 ⇒ **409**；\n   绑了但维度不符 ⇒ **409**（**不静默放行**）；\n4. **取 / 建交付物 + 签发版本** ⇒ 返回 `deliverable_id` + `sign_state`。\n\n⚠️ **本端点不再产出发布件**（两段式）⇒ ⇒ ⇒ 发布件在**签署链最后一步**\n产出（`app/services/deliverable/artifact_publishers.py`）⇒ ⇒ ⇒\n理由见裁决 A1③：「设备一览表**走交付物签署矩阵发布**（不是『报表形态\n直接发』）」⇒ ⇒ ⇒ 交付出去的是**签过字的对外文件**。",
         "operationId": "publish_equipment_list_api_v1_equipment_list_publish_post",
         "parameters": [
           {
@@ -18280,6 +18390,366 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/issuance-matrix-bindings": {
+      "get": {
+        "tags": [
+          "signature-matrices"
+        ],
+        "summary": "列项目绑定的**签发链**矩阵（按 类型 × 目的）",
+        "description": "列本项目在 (交付物类型 × 目的) 上绑的矩阵（含归一化的步骤）。\n\n⚠️ 项目没绑 ⇒ **空列表**（不是 404）⇒ 前端不猜。",
+        "operationId": "list_issuance_matrix_bindings_api_v1_projects__project_id__issuance_matrix_bindings_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IssuanceMatrixBindingOut"
+                  },
+                  "title": "Response List Issuance Matrix Bindings Api V1 Projects  Project Id  Issuance Matrix Bindings Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求语义错误（如附件缺失 / 编号模板非法）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证（令牌缺失或无效）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形**",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "signature-matrices"
+        ],
+        "summary": "把矩阵绑到「项目 × 类型 × 目的」（签发链 · 项目负责人侧）",
+        "description": "绑定矩阵到「项目 × 交付物类型 × 目的」（换绑 = 改同一行）。\n\n⚠️ 同一项目同一 (类型, 目的) **只可能有一行**绑定 ⇒ 「谁该签这一步」\n不会有两个答案。\n\n⚠️ 服务层四道闸（都 422）：目的 ∈ 矩阵侧 11 值 · 矩阵 ACTIVE ·\n矩阵 `doc_type` 匹配 · 矩阵 `version_purpose` **逐字相等**。",
+        "operationId": "bind_issuance_matrix_api_v1_projects__project_id__issuance_matrix_bindings_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssuanceMatrixBindingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuanceMatrixBindingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求语义错误（如附件缺失 / 编号模板非法）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证（令牌缺失或无效）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形**",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/issuance-matrix-bindings/{doc_type}/{version_purpose}": {
+      "delete": {
+        "tags": [
+          "signature-matrices"
+        ],
+        "summary": "解绑项目的**签发链**矩阵（项目负责人侧）",
+        "description": "解绑（本来就没绑 ⇒ `unbound=false`，**不是** 404）。\n\n⚠️ 解绑后**下次签发**会惰性重建（内置默认模板 + 绑定行）⇒ ⇒ ⇒\n「谁该签这一步」不会因为解绑而**没有答案**。",
+        "operationId": "unbind_issuance_matrix_api_v1_projects__project_id__issuance_matrix_bindings__doc_type___version_purpose__delete",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "doc_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Type"
+            }
+          },
+          {
+            "name": "version_purpose",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version Purpose"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuanceMatrixUnbindResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求语义错误（如附件缺失 / 编号模板非法）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证（令牌缺失或无效）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形**",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/equipment/{equipment_id}/actual-data": {
       "get": {
         "tags": [
@@ -25107,6 +25577,17 @@
             "title": "Topk",
             "description": "返回条数",
             "default": 5
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "调用上下文"
           }
         },
         "type": "object",
@@ -25114,7 +25595,7 @@
           "query"
         ],
         "title": "AiKnowledgeSearchRequest",
-        "description": "知识库检索请求（SPEC §4.1.2）。"
+        "description": "知识库检索请求（SPEC §4.1.2）。\n\n⚠️ **批 2 Task 11 · `TODO-150`**：补 `context` —— 本端点原先**没有**\n项目上下文 ⇒ ⇒ ⇒ 项目角色闸（`DESIGNER` / `PROJECT_LEAD`）**判不了**\n⇒ ⇒ ⇒ 其余四个端点都有 `context` ⇒ ⇒ ⇒ 只有它缺 ⇒ ⇒ ⇒ 只补它一个。"
       },
       "AiNotImplementedResponse": {
         "properties": {
@@ -32295,6 +32776,30 @@
         "title": "EquipListResponse",
         "description": "EquipmentList 单条记录 API 响应。\n\n字段命名 1:1 映射 EquipmentList ORM；含 V1.4 source_service。\n不含 calc_lineage / approval_detail 等深度字段（按需单独 GET）。"
       },
+      "EquipListRestoreResponse": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/EquipListResponse",
+            "description": "恢复后的设备行"
+          },
+          "restored_from": {
+            "$ref": "#/components/schemas/RecordSignStatus9",
+            "description": "恢复前的签审状态"
+          },
+          "restored_to": {
+            "$ref": "#/components/schemas/RecordSignStatus9",
+            "description": "恢复后的签审状态"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "restored_from",
+          "restored_to"
+        ],
+        "title": "EquipListRestoreResponse",
+        "description": "**人工恢复**已作废设备的响应（`OBSOLETE` ⇒ `CHECKED`）。\n\n⚠️ 为什么需要它：来源 `OBSOLETE` ⇒ **联动**把设备置 `OBSOLETE`\n⇒ ⇒ ⇒ 而 `OBSOLETE` 在 9 态机里是**终态** ⇒ ⇒ ⇒ 自动置位**不可逆**\n⇒ ⇒ ⇒ 裁决明写「必须补人工恢复路径」⇒ ⇒ ⇒ 恢复**必须留痕**\n⇒ ⇒ ⇒ 响应里带「从哪态恢复到哪态」。"
+      },
       "EquipListSyncRequest": {
         "properties": {
           "source_module": {
@@ -32485,25 +32990,36 @@
       },
       "EquipmentListPublishResponse": {
         "properties": {
-          "report_file_id": {
+          "deliverable_id": {
             "type": "string",
             "format": "uuid",
-            "title": "Report File Id",
-            "description": "发布件（设备一览表 XLSX）"
+            "title": "Deliverable Id",
+            "description": "设备一览表交付物 id（走交付物签署矩阵发布）"
           },
-          "status": {
+          "deliverable_version_id": {
             "type": "string",
-            "title": "Status",
-            "description": "发布件状态（SUCCEEDED）"
+            "format": "uuid",
+            "title": "Deliverable Version Id",
+            "description": "本次签发的交付物版本 id（签署链推进的载体）"
           },
-          "published_at": {
+          "doc_no": {
             "type": "string",
-            "title": "Published At",
-            "description": "**本次发布**的时刻（ISO 8601 · UTC）⇒ ⚠️ 不是文件创建时刻（同内容会去重复用同一个文件 ⇒ 那是首次生成时刻）"
+            "title": "Doc No",
+            "description": "交付物编号（{项目号}-EQUIP_LIST-{序号}）"
+          },
+          "rev": {
+            "type": "string",
+            "title": "Rev",
+            "description": "交付物版本号（数字 rev）"
+          },
+          "sign_state": {
+            "type": "string",
+            "title": "Sign State",
+            "description": "签署状态（PENDING = 签署中 ⇒ 发布件**还没产出**）⇒ ⚠️ 旧字段 `report_file_id` / `status` / `published_at` 已移除"
           },
           "window": {
             "$ref": "#/components/schemas/PublishWindowSnapshot",
-            "description": "发布时刻的窗口快照"
+            "description": "发布请求时刻的窗口快照"
           },
           "accepted_window": {
             "anyOf": [
@@ -32519,13 +33035,15 @@
         },
         "type": "object",
         "required": [
-          "report_file_id",
-          "status",
-          "published_at",
+          "deliverable_id",
+          "deliverable_version_id",
+          "doc_no",
+          "rev",
+          "sign_state",
           "window"
         ],
         "title": "EquipmentListPublishResponse",
-        "description": "发布设备一览表的响应。"
+        "description": "发布设备一览表的响应（**两段式** · 裁决 2026-12-17 A1③）。\n\n⚠️ **契约变更**（批 2 Task 6）：本端点**不再产出发布件**⇒ ⇒ ⇒\n`report_file_id` / `status` / `published_at` **不再是必填**⇒ ⇒ ⇒\n改成「交付物 + 签署状态」⇒ ⇒ ⇒ **发布件**在**签署链最后一步**产出\n（`app/services/deliverable/artifact_publishers.py`）⇒ ⇒ ⇒\n交付出去的是**签过字的对外文件**。"
       },
       "EquipmentStatus": {
         "type": "string",
@@ -35872,6 +36390,149 @@
         ],
         "title": "ImportHtriResponse",
         "description": "POST /heat/import-htri 响应。"
+      },
+      "IssuanceMatrixBindingOut": {
+        "properties": {
+          "doc_type": {
+            "type": "string",
+            "title": "Doc Type"
+          },
+          "version_purpose": {
+            "type": "string",
+            "title": "Version Purpose"
+          },
+          "matrix_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Matrix Id"
+          },
+          "matrix_name": {
+            "type": "string",
+            "title": "Matrix Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "矩阵状态（DRAFT/PENDING/ACTIVE/OBSOLETE）"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/MatrixStepResponse"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_type",
+          "version_purpose",
+          "matrix_id",
+          "matrix_name",
+          "status",
+          "steps"
+        ],
+        "title": "IssuanceMatrixBindingOut",
+        "description": "项目绑定的**签发链**矩阵（带归一化的步骤）。\n\n⚠️ 形状与 `ProjectMatrixBindingOut` **刻意不同构**：签发链的键是\n**(交付物类型, 目的)** ⇒ ⇒ ⇒ 前端两个页面各看各的 ⇒ ⇒ ⇒ 不混。"
+      },
+      "IssuanceMatrixBindingRequest": {
+        "properties": {
+          "doc_type": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Doc Type",
+            "description": "交付物类型（矩阵粒度的一半；如 CALCULATION_BOOK）"
+          },
+          "version_purpose": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Version Purpose",
+            "description": "版本目的（矩阵粒度的另一半；如 ISSUED_FOR_DESIGN）"
+          },
+          "matrix_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Matrix Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_type",
+          "version_purpose",
+          "matrix_id"
+        ],
+        "title": "IssuanceMatrixBindingRequest",
+        "description": "把矩阵绑到「项目 × 交付物类型 × 目的」（**签发链**）。\n\n⚠️ 与 `MatrixBindingRequest`（**批准链** · 项目 × 模块）**是两件事**：\n批准链那张表**一个字都没动**（记录送审 / 待办 / 批准人推导零风险）。"
+      },
+      "IssuanceMatrixBindingResponse": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "doc_type": {
+            "type": "string",
+            "title": "Doc Type"
+          },
+          "version_purpose": {
+            "type": "string",
+            "title": "Version Purpose"
+          },
+          "matrix_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Matrix Id"
+          },
+          "matrix_name": {
+            "type": "string",
+            "title": "Matrix Name",
+            "description": "绑的矩阵名（回显，便于前端确认）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id",
+          "doc_type",
+          "version_purpose",
+          "matrix_id",
+          "matrix_name"
+        ],
+        "title": "IssuanceMatrixBindingResponse",
+        "description": "绑定结果（**签发链**）。"
+      },
+      "IssuanceMatrixUnbindResponse": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "doc_type": {
+            "type": "string",
+            "title": "Doc Type"
+          },
+          "version_purpose": {
+            "type": "string",
+            "title": "Version Purpose"
+          },
+          "unbound": {
+            "type": "boolean",
+            "title": "Unbound",
+            "description": "是否真删了一行（本来就没绑 ⇒ False）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id",
+          "doc_type",
+          "version_purpose",
+          "unbound"
+        ],
+        "title": "IssuanceMatrixUnbindResponse",
+        "description": "解绑结果（**签发链**）。"
       },
       "JumpCalcRequest": {
         "properties": {
@@ -41542,6 +42203,66 @@
             "type": "array",
             "title": "Need Recalc Equipment Ids",
             "description": "待重算的设备 id 样本（**最多 20 个** ⇒ 超出只给计数）"
+          },
+          "total_equipment_count": {
+            "type": "integer",
+            "title": "Total Equipment Count",
+            "description": "本项目设备行总数（**0 ⇒ 不产出空表** ⇒ 硬阻断）",
+            "default": 0
+          },
+          "not_checked_count": {
+            "type": "integer",
+            "title": "Not Checked Count",
+            "description": "签审状态不是 CHECKED 的设备数（⇒ 硬阻断）",
+            "default": 0
+          },
+          "not_checked_equipment_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Not Checked Equipment Ids",
+            "description": "非 CHECKED 的设备 id 样本（**最多 20 个** ⇒ 超出只给计数）"
+          },
+          "unknown_source_count": {
+            "type": "integer",
+            "title": "Unknown Source Count",
+            "description": "来源模块为空或不在 8 个来源模块内的设备数（⇒ 硬阻断）",
+            "default": 0
+          },
+          "unknown_source_equipment_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Unknown Source Equipment Ids",
+            "description": "来源未知的设备 id 样本（**最多 20 个** ⇒ 超出只给计数）"
+          },
+          "window_age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Age Seconds",
+            "description": "窗口**实际年龄**（秒）⇒ **超过 300 秒 ⇒ 硬阻断**（显式声明只能覆盖『尚未收敛』，不能覆盖『已经超龄』）；`null` = 没有未收敛的来源"
+          },
+          "oldest_change_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Change At",
+            "description": "最老那个未收敛来源的 `change_pending_since`（ISO 8601 · UTC）"
           }
         },
         "type": "object",
@@ -46895,7 +47616,9 @@
           "MARK_STALE",
           "RESOLVE_STALE_NO_CHANGE",
           "RESOLVE_STALE_CHANGED",
-          "OBSOLETE"
+          "OBSOLETE",
+          "MARK_CHANGED",
+          "RESTORE_FROM_OBSOLETE"
         ],
         "title": "StateTransition",
         "description": "Sprint 2 状态机 13 项事件（ADR-0002 + ADR-0024 锁定）。\n\nCONFIRM_CHANGE_PENDING 已合并到 RESOLVE_STALE_CHANGED（同一 STALE→CHANGE_PENDING 路径）。"
