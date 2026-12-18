@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T00:45:29.629Z",
-    "fileCount": 2153,
+    "lastScanned": "2026-12-18T00:50:32.024Z",
+    "fileCount": 2154,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "0523fc3ed587cc98fd54a88e7ccb0579c1aaa55cc8aec493a5ba103ed52fb745",
-    "storeUpdatedAt": "2026-12-18T00:45:29.649Z",
-    "rootHash": "5eabcade475458d4"
+    "renderedHash": "eac8a377c5be6bbd669a37bae561686e5c61c34bceda2471281ce2b1ae159b36",
+    "storeUpdatedAt": "2026-12-18T00:50:32.040Z",
+    "rootHash": "fc4fdacc705f42af"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12353,11 +12353,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 46780,
-      "hash": "2e0f06ec3122a44b",
-      "size": 300224,
-      "mtimeMs": 1797517189148.1697,
-      "updatedAt": "2026-12-17T14:19:49.211Z",
+      "tokens": 46905,
+      "hash": "2a86bae73ba4fa2e",
+      "size": 301100,
+      "mtimeMs": 1797555031960.5488,
+      "updatedAt": "2026-12-18T00:50:32.024Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -81512,11 +81512,20 @@
     },
     "docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md": {
       "description": "「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17）",
-      "tokens": 12641,
-      "hash": "af32d96aec756e4c",
-      "size": 70635,
-      "mtimeMs": 1797516893947.9841,
-      "updatedAt": "2026-12-17T14:14:54.003Z",
+      "tokens": 13596,
+      "hash": "3a98fe7d17581c33",
+      "size": 76624,
+      "mtimeMs": 1797555022955.7566,
+      "updatedAt": "2026-12-18T00:50:23.009Z",
+      "source": "hook"
+    },
+    "docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md": {
+      "description": "SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表",
+      "tokens": 2117,
+      "hash": "cc9e778190b267f5",
+      "size": 12090,
+      "mtimeMs": 1797554957197.3188,
+      "updatedAt": "2026-12-18T00:49:17.252Z",
       "source": "hook"
     }
   }

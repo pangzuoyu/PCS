@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T00:45:29.629Z
-> Files: 2153 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T00:50:32.024Z
+> Files: 2154 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4865 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~46780 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~46905 tok)
 
 ## .claude/rules/
 
@@ -523,6 +523,7 @@
 - `PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md` — PCS-NOTE — 设备一览表**发布期闸**（ADR-0025）的 SPEC 修订登记（2026-12-15 · 裁决实施批 D） (~1399 tok)
 - `PCS-NOTE-SPEC-record-approval-rename-2026-12-16.md` — SPEC 修订：项目模板配置键改名（`record_approval_config` → `record_approval`） (~854 tok)
 - `PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md` — PCS-NOTE — `record_type` 词表「键 == 类名」归一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.3） (~1029 tok)
+- `PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md` — SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表 (~2117 tok)
 - `PCS-NOTE-SPEC-source-type-vocab-2026-12-17.md` — PCS-NOTE — `streams.source_type` 的**值域**以代码为准（13 值）（2026-12-17 · 裁决 A4） (~1011 tok)
 - `PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md` — PCS-NOTE — `streams.source_type` 词表拼写统一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.1） (~758 tok)
 - `PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` — PCS-NOTE — SUP-004 §3.1/§3.2/§3.5 版本序列的 **PCS 口径**（批 I · 2026-12-07 · **批 J 修订 2026-12-08**） (~3025 tok)
@@ -931,7 +932,7 @@
 - `2026-12-16-ruling-implementation-batch8.md` — 裁决实施批 H —— ADR 措辞 + 列注释迁移 + 脚本 + mock 角色（2026-12-16） (~1994 tok)
 - `2026-12-16-ruling-implementation-batch9.md` — 裁决实施批 I · 计划（2026-12-16） (~3894 tok)
 - `2026-12-17-cleanup-batch1-implementation.md` — 「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17） (~9570 tok)
-- `2026-12-17-cleanup-batch2-implementation.md` — 「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17） (~12641 tok)
+- `2026-12-17-cleanup-batch2-implementation.md` — 「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17） (~13596 tok)
 - `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3884 tok)
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
 

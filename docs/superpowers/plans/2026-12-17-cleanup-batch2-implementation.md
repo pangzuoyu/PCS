@@ -92,7 +92,17 @@
 - 消费：裁决 **P3** 的语义映射（4 条）+ 存量矩阵的**实际** `version_purpose` 取值
 - 产出：Task 1 的比对清单 + Task 2 的迁移映射表（**逐条 → 逐条 13 值**，含「不改」的结论）
 
-- [ ] **Step 1: 取存量矩阵的真实取值分布**（两个库各查一次 ⇒ **只读**）
+- [x] **Step 1: 取存量矩阵的真实取值分布**（两个库各查一次 ⇒ **只读**）
+  ⇒ ⇒ ⇒ **实测（2026-12-18）**：两库**完全相同** ⇒ `signature_matrices` **2 行**
+  （`DRAFT` ×1 = `TPL_SIGNATURE_MATRIX` · `PUBLISHED` ×1 = `DEFAULT_RECORD_3_LEVEL` ·
+  两行均 `module=RECORD` / `doc_type=RECORD` / `status=ACTIVE`）⇒
+  `deliverables` **0 行** · `deliverable_versions` **0 行** ·
+  **`project_signature_matrix_bindings` 0 行** ⇒ ⇒ ⇒ **存量爆炸半径 = 0**
+  （签发闸 `issue.py:438 _assert_matrix_bound` 要求绑定行 ⇒ ⇒ ⇒ 今天这两个矩阵**谁都签不了**）。
+  ⇒ ⇒ ⇒ ⚠️ **但映射仍须核**：矩阵目的从「描述」变「判定」（裁决 A2）⇒ ⇒ ⇒
+  **归一后的取值决定未来绑定能签什么** ⇒ ⇒ ⇒ 映射选错 ⇒ ⇒ ⇒ 未来签发被 **409** 拦死。
+  ⇒ ⇒ ⇒ ⚠️ 三张表都带 `version_purpose`（`signature_matrices` / `deliverables` / `deliverable_versions`）
+  ⇒ ⇒ ⇒ **三张表都是 `String(40)` · 无 CHECK 约束**（实测 `pg_constraint` 里 0 条含 purpose 的 CHECK）。
 
 ```bash
 # pcs（开发库）—— 口令只走 DATABASE_URL 环境变量，不落命令行
@@ -109,21 +119,31 @@ PY
 ```
 
 期望：打印出每种取值的行数。**`pcs_test` 库另起一个进程**跑同一段（⚠️ **一库一进程** ⇒ 不在同一个解释器里改 `os.environ`）。
+⚠️ **实测踩坑**：① `signature_matrices` 的 PK 列名是 **`matrix_id`**（**不是** `id`）；
+② `project_signature_matrix_bindings` **没有** `version_purpose` 列 ⇒ 目的**只在矩阵上**
+⇒ 「一模块一目的」= 绑定唯一 `(project_id, module)` + 被绑矩阵的 purpose。
 
-- [ ] **Step 2: 把 P3 的 4 条映射 + 存量实际取值合成「待核表」**
+- [x] **Step 2: 把 P3 的 4 条映射 + 存量实际取值合成「待核表」**
+  ⇒ ⇒ ⇒ **已落** ⇒ `docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md` §4（**5 行映射表** · 核字列**全空**）。
+  P3 已给：`DESIGN → ISSUED_FOR_DESIGN` · `PUBLISHED → ISSUED_FOR_USE` · `DRAFT → INFORMATION_ONLY` · `ISSUED_FOR_CHANGE`（本就是 13 值 ⇒ 不改）。
+  ⚠️ **存量若出现 P3 之外的取值**（如 `REVIEW` / `APPROVED`）⇒ **不许猜** ⇒ 进「待核表」的「待裁」栏 ⇒ 等人给。
+  ⇒ ⇒ ⇒ **实测：存量未出现 P3 之外的取值** ⇒ 映射表 = P3 的 4 条 + 「其余 9 值不改」= **5 行**。
+  ⇒ ⇒ ⇒ ⚠️ **全仓扫**（`app/` + `scripts/` + `tests/` 找 `version_purpose = "DRAFT|PUBLISHED|DESIGN"`）
+  ⇒ ⇒ ⇒ 得 **5 处生产/脚本 + 10 处测试**（矩阵侧）⇒ ⇒ ⇒ ⇒ **计划原先只列 2 处 ⇒ ⇒ ⇒ 已补**（见 NOTE §5.1 / §5.2）。
 
-P3 已给：`DESIGN → ISSUED_FOR_DESIGN` · `PUBLISHED → ISSUED_FOR_USE` · `DRAFT → INFORMATION_ONLY` · `ISSUED_FOR_CHANGE`（本就是 13 值 ⇒ 不改）。
-⚠️ **存量若出现 P3 之外的取值**（如 `REVIEW` / `APPROVED`）⇒ **不许猜** ⇒ 进「待核表」的「待裁」栏 ⇒ 等人给。
+- [ ] **Step 3: 交人逐条核**（每条一行：旧值 → 新值 · 理由 · **核字**）⇒ 🟡 **等人** ⏸️
+  核字 = 谁在什么时候确认的（人名 / 日期）。**没有核字的行不许进迁移**。
+  ⇒ ⇒ ⇒ **待核清单 = 5 条全未核**（M1~M5）⇒ ⇒ ⇒ ⇒ **Task 2 不得上线迁移**。
+  ⇒ ⇒ ⇒ ⚠️ **M3 风险最高**：`DRAFT → INFORMATION_ONLY` ⇒ rev 变 `N-INFO`
+  ⇒ ⇒ ⇒ ⇒ 模板派生的**记录级计算书**矩阵就**签不出正式数字 rev** ⇒ ⇒ ⇒ ⇒ **不许直接照抄 P3**（NOTE §4「M3 的语义风险」）。
 
-- [ ] **Step 3: 交人逐条核**（每条一行：旧值 → 新值 · 理由 · **核字**）
-
-核字 = 谁在什么时候确认的（人名 / 日期）。**没有核字的行不许进迁移**。
-
-- [ ] **Step 4: 落 `docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md`**
-
-内容 = ① 旧词表 → 13 值的**完整映射表**（含「不改」行）· ② 每条的人核字 · ③ **未核清单**（若有 ⇒ Task 2 不得上线）。
+- [x] **Step 4: 落 `docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md`**
+  ⇒ ⇒ ⇒ **已落**（2026-12-18）⇒ 8 节：问题 · 13 值词表 · 存量现状（两库实测）· 完整映射表（**核字列空**）·
+  旧值**全部**位置（生产 5 + 测试 13 + 不在范围 1）· 人核指引 · **未核清单（5 条）**· 与计划的差异。
+  内容 = ① 旧词表 → 13 值的**完整映射表**（含「不改」行）· ② 每条的人核字 · ③ **未核清单**（若有 ⇒ Task 2 不得上线）。
 
 **判据**：映射表**逐条有核字** ⇒ 且覆盖 Step 1 查出的**全部**非 13 值取值。
+⇒ ⇒ ⇒ **当前：核字列全空 ⇒ 判据未过 ⇒ Task 0 未收口 ⇒ Task 2 不得上线**。
 
 **风险**：⚠️ 若核出 P3 之外的旧值 ⇒ 映射表变大 ⇒ 迁移与 Task 3 的比对结果同步变 ⇒ **但不许为了少改而并条**。
 
@@ -224,18 +244,21 @@ Expected: FAIL（工厂仍写旧值 / 迁移文件不存在）
 `downgrade()`：反向映射（⚠️ 反向映射不唯一时 ⇒ 只对**可逆**的条做 ⇒ 其余 `raise` ⇒ 宁可失败也不猜）。
 **幂等**：跑第二遍 ⇒ 每条 `UPDATE` 影响 0 行（因为旧值已不存在）⇒ 守卫断言这一点。
 
-- [ ] **Step 4: 改工厂值（**共 4 处** ⇒ 只影响新建 ⇒ 老行靠迁移）**
+- [ ] **Step 4: 改工厂值（**共 5 处** ⇒ 只影响新建 ⇒ 老行靠迁移）**
 
 ⚠️ `_get_or_create` 是「存在就不动」⇒ ⇒ ⇒ **只改工厂函数不修老行** ⇒ ⇒ ⇒ 老行**只能靠迁移**（Step 3）⇒ ⇒ ⇒ **两边都要改**。
+⇒ ⇒ ⇒ ⚠️ **实测全仓扫（2026-12-18）得 5 处**（Task 0 · NOTE §5.1）⇒ ⇒ ⇒ **本表为准**。
 
 | # | 位置 | 现在写的 | 改成 | 备注 |
 |---|---|---|---|---|
-| ① | `app/services/signature_matrix_service.py:874` | `PUBLISHED` | `ISSUED_FOR_USE` | 内置记录级矩阵 |
-| ② | `app/services/project_template_service.py:534` | `DRAFT` | `INFORMATION_ONLY` | 模板派生矩阵 |
-| ③ | `pcs-backend/scripts/seed_e2e_flows.py:709` | `DESIGN` | `ISSUED_FOR_DESIGN` | ⚠️ **E2E 种子矩阵**（`E2E_FLOWS_RECORD_3_LEVEL`）⇒ ⇒ ⇒ **不改 ⇒ E2E 车道红**（E2E 首次签发用的就是 `ISSUED_FOR_DESIGN` ⇒ 归一后两边对得上 ⇒ 才不 409）|
-| ④ | `pcs-backend/scripts/seed_e2e_flows.py:759` | `DESIGN` | `ISSUED_FOR_DESIGN` | ⚠️ 这里是**交付物**侧的 `version_purpose` ⇒ `DESIGN` **不在 13 值词表里**（非法值）⇒ ⇒ ⇒ 顺手归一（`create_version_row` 之后会覆盖它 ⇒ 改它只为**不落非法值**）|
+| ① | `app/services/signature_matrix_service.py:874` | `PUBLISHED` | `ISSUED_FOR_USE` | 内置记录级矩阵（`DEFAULT_RECORD_3_LEVEL`）|
+| ② | `app/services/project_template_service.py:534` | `DRAFT` | `INFORMATION_ONLY` | 模板派生矩阵（`TPL_SIGNATURE_MATRIX`）⚠️ **M3 待核**（NOTE §4 语义风险）|
+| ③ | `pcs-backend/scripts/seed_project_templates.py:227` | `DRAFT` | `INFORMATION_ONLY` | ⚠️ **计划原先漏了此处**（Task 0 实测补出）⇒ 与 ② 同值 |
+| ④ | `pcs-backend/scripts/seed_e2e_flows.py:709` | `DESIGN` | `ISSUED_FOR_DESIGN` | ⚠️ **E2E 种子矩阵**（`E2E_FLOWS_RECORD_3_LEVEL`）⇒ ⇒ ⇒ **不改 ⇒ E2E 车道红**（E2E 首次签发用的就是 `ISSUED_FOR_DESIGN` ⇒ 归一后两边对得上 ⇒ 才不 409）|
+| ⑤ | `pcs-backend/scripts/seed_e2e_flows.py:759` | `DESIGN` | `ISSUED_FOR_DESIGN` | ⚠️ 这里是**交付物**侧的 `version_purpose` ⇒ `DESIGN` **不在 13 值词表里**（非法值）⇒ ⇒ ⇒ 顺手归一（`create_version_row` 之后会覆盖它 ⇒ 改它只为**不落非法值**）|
 
-⚠️ **别只改 ①②**：③④ 是**脚本**里的字面量 ⇒ ⇒ ⇒ `grep -rn 'version_purpose="' app/ scripts/` 能一次看全（**手抄第二张表 = 漏改 = 假绿**）。
+⚠️ **别只改 ①②**：③④⑤ 是**脚本**里的字面量 ⇒ ⇒ ⇒ `grep -rn 'version_purpose="' app/ scripts/` 能一次看全（**手抄第二张表 = 漏改 = 假绿**）。
+⇒ ⇒ ⇒ ⚠️ **测试侧另有 10 处矩阵工厂**（Task 0 · NOTE §5.2）⇒ ⇒ ⇒ 那些归 **Task 3**（改**用例口径**）⇒ ⇒ ⇒ **不在本步**。
 
 - [ ] **Step 5: 跑测试 ⇒ PASS**
 
@@ -272,7 +295,7 @@ command.check(cfg)      # ⇒ 退出码 0（255 = 真漂移）
 - [ ] **Step 9: Commit**
 
 ```bash
-git add pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py pcs-backend/app/services/signature_matrix_service.py pcs-backend/app/services/project_template_service.py pcs-backend/scripts/seed_e2e_flows.py pcs-backend/tests/services/test_matrix_version_purpose_vocab.py
+git add pcs-backend/alembic/versions/p10_029_normalize_matrix_version_purpose.py pcs-backend/app/services/signature_matrix_service.py pcs-backend/app/services/project_template_service.py pcs-backend/scripts/seed_e2e_flows.py pcs-backend/scripts/seed_project_templates.py pcs-backend/tests/services/test_matrix_version_purpose_vocab.py
 git commit -m "feat(batch2): 签署矩阵 version_purpose 归一到 13 值词表（迁移 p10_029）"
 ```
 
@@ -350,6 +373,21 @@ Expected: PASS
 | ④ | `tests/e2e_flows/test_e2e_deliverable_rev.py:104` | 同一交付物换 `CUSTOMER_REVIEW` ⇒ **期望 rev 递增** | **409** | 同 ③：另起交付物（E2E 种子矩阵 `E2E_FLOWS_RECORD_3_LEVEL` 的 purpose 归一后 = `ISSUED_FOR_DESIGN` ⇒ 首个签发**不受影响**）|
 
 ⚠️ ①②③④ 都要在 **Commit 信息或 Task 13 的台账**里记「**口径变更**」（不是回归）⇒ ⇒ ⇒ 供后续回溯。
+
+⚠️⚠️ **这份清单**大概率**不全**（2026-12-18 Task 0 实测补正）—— **矩阵侧测试工厂共 10 处**带旧值，
+除上表 ①② 外还有 **8 处**（Task 0 · NOTE §5.2）：
+
+| 位置 | 现值 | 备注 |
+|---|---|---|
+| `tests/services/test_signature_matrix_service.py:518` | `PUBLISHED` | 竞态用例的「对手先插」矩阵 |
+| `tests/api/v1/test_project_creation.py:375` | `PUBLISHED` | 手工矩阵 |
+| `tests/api/v1/test_project_wizard_api.py:306` | `DRAFT` | 手工矩阵 |
+| `tests/api/v1/test_record_approval_chain.py:90` / `:162` / `:674` / `:715` | `PUBLISHED` | 签署链矩阵（4 处）|
+| `tests/api/v1/test_records_actions_statemachine.py:79` | `PUBLISHED` | 状态机矩阵 |
+
+⇒ ⇒ ⇒ **判据 = 以「跑测试看实际红的」为准** ⇒ ⇒ ⇒ **不许提前假定只有 4 处**
+⇒ ⇒ ⇒ ⇒ 也**不许**为了少改而**放宽比对** ⇒ ⇒ ⇒ ⇒ ⇒ 改**用例口径**（把矩阵工厂的旧值改成 13 值）
+⇒ ⇒ ⇒ ⇒ ⇒ **不许**改闸来迁就旧用例。
 
 - [ ] **Step 6: Commit**
 
@@ -1030,7 +1068,12 @@ git commit -m "chore(batch2): 台账留痕 + 批末闸门结论（8 条 A 组落
 ## 尚未解决的问题
 
 1. **存量矩阵归一映射仍待人核**（Task 0）⇒ **本批唯一硬阻塞** ⇒ 未核完 ⇒ Task 2 不得上线迁移 ⇒ Task 3 的比对会把未核的行**全部拦死**。
-2. **「一模块一目的」的绑定唯一性**（Task 3 风险）—— `(project_id, module)` 绑定唯一 ⇒ 一个模块只服务一个版本目的 ⇒ 「同一交付物换目的再签」被 409 ⇒ 是否要给绑定加 `purpose` 维度 ⇒ **待裁**。⚠️ **实测命中 4 处**（Task 3 的「已知必红」清单）：`test_deliverable_matrix_scope_gate.py:140/:157` + `test_deliverable_issue.py:219/:252` + `test_e2e_deliverable_rev.py:104` ⇒ ⇒ ⇒ 本批**改口径**（另起交付物）⇒ ⇒ ⇒ **不改闸**。
+   ⇒ ⇒ ⇒ **2026-12-18 实测**：两库存量只有 **2 行矩阵**（`DRAFT` ×1 + `PUBLISHED` ×1）·
+   **绑定数 = 0** ⇒ ⇒ ⇒ **存量爆炸半径 = 0**（今天这两个矩阵谁都签不了）
+   ⇒ ⇒ ⇒ **待核表已落** ⇒ `docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md` §4（**5 行** · 核字列全空）
+   ⇒ ⇒ ⇒ ⚠️ **M3（`DRAFT → INFORMATION_ONLY`）风险最高** ⇒ rev 变 `N-INFO`
+   ⇒ ⇒ ⇒ ⇒ 模板派生的**记录级计算书**矩阵就**签不出正式数字 rev** ⇒ ⇒ ⇒ ⇒ **不许直接照抄 P3**。
+2. **「一模块一目的」的绑定唯一性**（Task 3 风险）—— `(project_id, module)` 绑定唯一 ⇒ 一个模块只服务一个版本目的 ⇒ 「同一交付物换目的再签」被 409 ⇒ 是否要给绑定加 `purpose` 维度 ⇒ **待裁**。⚠️ **实测命中 4 处**（Task 3 的「已知必红」清单）：`test_deliverable_matrix_scope_gate.py:140/:157` + `test_deliverable_issue.py:219/:252` + `test_e2e_deliverable_rev.py:104` ⇒ ⇒ ⇒ 本批**改口径**（另起交付物）⇒ ⇒ ⇒ **不改闸**。⇒ ⇒ ⇒ ⚠️ **2026-12-18 补正**：矩阵侧测试工厂共 **10 处**带旧值（除上述 4 处外还有 **8 处**）⇒ ⇒ ⇒ ⇒ **以「跑测试看实际红的」为准** ⇒ ⇒ ⇒ ⇒ **不许**放宽比对来迁就旧用例。
 3. **`ROLE_FORBIDDEN` vs `PROJECT_ROLE_FORBIDDEN`**（Task 11）—— 裁决写的是前者，本仓既有域码是后者 ⇒ 本批**复用既有码** ⇒ 若人要求字面照裁决 ⇒ 需另开一条（改码 = 前端分流分支要跟着改）。
 4. **`OBSOLETE` 人工恢复时 `equipment_status='D'` 恢复成什么**（Task 8）—— 设备状态可回 `CHECKED`，但「拆除/删除」标志**回哪个值**没有真相源 ⇒ 本批**留 `D` 并登记** ⇒ 待人给口径。
 5. **来源未知 ⇒ 拦下手工录入设备**（Task 4）—— `source_module` 为空的设备**无法发布** ⇒ 是否给「人工设备」单列口径 ⇒ **待裁**（本批按裁决严闸，**没开后门**）。
@@ -1041,3 +1084,5 @@ git commit -m "chore(batch2): 台账留痕 + 批末闸门结论（8 条 A 组落
 10. **`TODO-147`（pgvector 维度）与 `TODO-307`（M8 之外的余项）** ⇒ 仍开着 ⇒ 不在本批。
 11. **批 1 的默认车道曾红 1 条**（`test_observed_p99_under_500ms[SIGN]` ⇒ p99 3637ms > 500ms）⇒ 单跑绿 ⇒ **负载型 flake** ⇒ 本批的车道结论**必须写 skip 数 + 是否复跑** ⇒ 别把它当「稳定的绿」。
 12. **AI 端点的可观测契约变了**（Task 11）—— 「已认证 + **无项目上下文**」从 **501** 变成 **403** ⇒ ⇒ ⇒ 这是**对外可见的**行为变更（虽然**前端零调用方** · 只有生成的类型里有这 5 条路径 ⇒ ⇒ ⇒ 实际影响面 = 外部脚本 / 联调方）⇒ ⇒ ⇒ **需在台账登记**，并确认「**先 503（出口）后 403（角色）**」这个闸序是人要的。
+13. **计划漏了一处工厂，已补**（Task 0 实测 · 2026-12-18）—— `scripts/seed_project_templates.py:227` 的 `version_purpose="DRAFT"`（**矩阵侧**）⇒ ⇒ ⇒ 计划原先只列 2 处 ⇒ ⇒ ⇒ ⇒ 现为 **5 处**（NOTE §5.1）⇒ ⇒ ⇒ ⇒ **教训**：手抄「工厂清单」⇒ ⇒ ⇒ **必扫全仓**（`grep -rn 'version_purpose="' app/ scripts/`）⇒ ⇒ ⇒ ⇒ **漏改 = 假绿**。
+14. **报告侧的 `DESIGN` 不在归一范围**（Task 0 实测）—— `tests/services/report/test_qr_signature.py:64/:85/:103/:120` 的 `version_purpose="DESIGN"` 是 `build_qr_payload` 的**自由文本**（报告二维码载荷）⇒ ⇒ ⇒ **不是版本目的** ⇒ ⇒ ⇒ **不许顺手改**（越界）⇒ ⇒ ⇒ 已在 NOTE §5.4 登记。
