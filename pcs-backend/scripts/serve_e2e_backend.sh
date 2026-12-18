@@ -68,7 +68,9 @@ export DATABASE_URL="postgresql+psycopg://${PG_USER}:${PG_PASS}@localhost:${PG_P
 
 # ⚠️ mock 登录**默认关**（`app/api/v1/mock_auth.py` 的双闸：非生产 **且**
 # 显式 `PCS_ENABLE_MOCK_LOGIN=true`）⇒ 真后端通道必须显式开。
-export PCS_ENABLE_MOCK_LOGIN=true
+# ⚠️ **可覆盖**（`TODO-290` 的「通道开关」那一半）⇒ 默认仍开（保住车道既有行为）
+# ⇒ ⇒ 但外部能关 ⇒ ⇒ 否则 LDAP 那条路**连关都关不掉**⇒ ⇒ ⇒ **无法演练**。
+export PCS_ENABLE_MOCK_LOGIN="${PCS_ENABLE_MOCK_LOGIN:-true}"
 
 echo "真后端通道的后端：${DATABASE_URL%%@*}/…@localhost:${PG_PORT}/${PG_DB_NAME} · 端口 ${BACKEND_PORT}" >&2
 echo "（口令不在输出里；库名与端口在上）" >&2
