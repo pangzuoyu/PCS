@@ -877,7 +877,7 @@ grep `EQUIPMENT_LIST` ⇒ **零命中** ⇒ ⇒ ⇒ 计划「风险」那条**�
 - 消费：Task 4 的四道闸（发布前必过）· 裁决 **P1**：`module=EQUIP` · `doc_type=EQUIP_LIST` · `version_purpose=ISSUED_FOR_USE` · 两步签 `DESIGNER` 编制 → `APPROVER` 批准（`sign_role` = **全局**角色名）
 - 产出：新错误码 `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND`（409 · 项目没绑 EQUIP 矩阵）· `EQUIP_LIST_PUBLISH_MATRIX_MISMATCH`（409 · 绑了但 `doc_type`/`version_purpose` 不符 P1）
 
-- [ ] **Step 1: 写失败的测试**（五条）
+- [x] **Step 1: 写失败的测试**（五条）
 
 | 用例 | 期望 |
 |---|---|
@@ -887,23 +887,23 @@ grep `EQUIPMENT_LIST` ⇒ **零命中** ⇒ ⇒ ⇒ 计划「风险」那条**�
 | `test_publish_requires_two_sign_steps` | 矩阵 steps = 2 步（DESIGNER → APPROVER）⇒ 只 DESIGNER 签完**不得**产发布件 |
 | `test_publish_artifact_after_final_approval` | APPROVER 签完 ⇒ 产发布件 + 审计 `EQUIP_LIST_PUBLISHED` |
 
-- [ ] **Step 2: 跑测试 ⇒ FAIL**
+- [x] **Step 2: 跑测试 ⇒ FAIL**
 
 Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_publish_via_signature_matrix.py -v`
 Expected: FAIL（矩阵未解析 / 仍直接产发布件）
 
-- [ ] **Step 3: 解析项目 × 模块的矩阵**
+- [x] **Step 3: 解析项目 × 模块的矩阵**
 
 `SignatureMatrixService.resolve_for_project(db, *, project_id, module) -> SignatureMatrix | None`（查 `project_signature_matrix_bindings`（`(project_id, module)` 唯一）⇒ 取 `matrix_id` ⇒ 取矩阵）。
 **缺绑定 ⇒ 409 `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND`**（明确报错，**不静默放行** ⇒ 裁决的硬要求）。
 **绑了但 `doc_type != 'EQUIP_LIST'` 或 `version_purpose != 'ISSUED_FOR_USE'` ⇒ 409 `EQUIP_LIST_PUBLISH_MATRIX_MISMATCH`**。
 
-- [ ] **Step 4: 发布端点改两段式**
+- [x] **Step 4: 发布端点改两段式**
 
 段 A（`POST /equipment-list/publish`）：四道闸（Task 4）通过 ⇒ 解析矩阵 ⇒ 创建/复用 `Deliverable`（`deliverable_type='EQUIP_LIST'` · `matrix_id` = 上一步的矩阵 · `version_purpose='ISSUED_FOR_USE'`）⇒ `DeliverableService.issue(version_purpose='ISSUED_FOR_USE')` ⇒ 返回 `deliverable_id` + `sign_state` + `window` 快照（**不产发布件**）。
 段 B：**签署链的最后一步**（`sign.py`）⇒ 按 `deliverable.deliverable_type` 查 `artifact_publishers.PUBLISHERS` ⇒ `EQUIP_LIST` ⇒ `build_publish_artifact` + 审计 `EQUIP_LIST_PUBLISHED`。
 
-- [ ] **Step 5: 实现产出钩子**（`app/services/deliverable/artifact_publishers.py`）
+- [x] **Step 5: 实现产出钩子**（`app/services/deliverable/artifact_publishers.py`）
 
 ```python
 PUBLISHERS: dict[str, Callable[..., Awaitable[None]]] = {
@@ -912,17 +912,17 @@ PUBLISHERS: dict[str, Callable[..., Awaitable[None]]] = {
 ```
 ⚠️ **只挂 `EQUIP_LIST`** ⇒ 其余交付物**零行为变化**（既有签发流程不受影响）。
 
-- [ ] **Step 6: 跑测试 ⇒ PASS**
+- [x] **Step 6: 跑测试 ⇒ PASS**
 
 Run: `cd pcs-backend && uv run pytest tests/services/equip_list/test_publish_via_signature_matrix.py -v`
 Expected: PASS（5 条）
 
-- [ ] **Step 7: 跑既有交付物签署用例 ⇒ 确认没踩坏**
+- [x] **Step 7: 跑既有交付物签署用例 ⇒ 确认没踩坏**
 
 Run: `cd pcs-backend && uv run pytest tests/services/test_deliverable_sign_status_lock.py tests/services/test_deliverable_sign_step_lock.py tests/e2e_flows/test_e2e_deliverable_rev.py -v`
 Expected: PASS
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add pcs-backend/app/core/enums.py pcs-backend/app/services/signature_matrix_service.py pcs-backend/app/api/v1/equip_list.py pcs-backend/app/services/deliverable/artifact_publishers.py pcs-backend/app/services/deliverable/sign.py pcs-backend/app/schemas/equip_list.py pcs-backend/tests/services/equip_list/test_publish_via_signature_matrix.py
@@ -932,6 +932,63 @@ git commit -m "feat(batch2): 设备一览表发布改走交付物签署矩阵（
 **判据**：5 条新用例 PASS · 无矩阵绑定 ⇒ 明确 409（**不是**静默放行）· 产出只发生在**最后一步签完**之后。
 
 **风险**：⚠️ **「无矩阵绑定」⇒ 发布端点对所有项目失败**（裁决明写）⇒ ⇒ ⇒ **所有项目都得绑 EQUIP 矩阵** ⇒ ⇒ ⇒ **本批必须给项目建默认 EQUIP 矩阵绑定**（否则 dev 环境发布全红）⇒ ⇒ ⇒ 归属：Step 3 的 `resolve_for_project` 找不到时**回落到内置 EQUIP 矩阵**（`SignatureMatrixService` 建内置矩阵 + 绑定）⇒ **不许**回落到「直接放行」。
+
+#### Task 6 · 落地实况（2026-12-18 · commits `ec41b232` + `9d365d53`）
+
+**判据达成**：新用例 **6 条**（计划 5 条 + 1 条「第 2 步角色必须匹配」）全 PASS ·
+既有签署用例 `202 passed / 2 skipped`（Step 7 那三条 + `tests/architecture/`）·
+定向回归 `208 passed / 5 skipped`。
+
+**⚠️ 与计划的偏差（3 条 · 逐条登记）**
+
+| # | 计划写的 | 实际落地 | 为什么 |
+|---|---|---|---|
+| ① | Step 3 `resolve_for_project(project_id, module)`（查**批准链**绑定表 `project_signature_matrix_bindings`）| `resolve_issuance_matrix(project_id, doc_type, version_purpose)`（查**签发链**绑定表 `project_issuance_matrix_bindings`）| **Task 2b 的人裁 ②**已把签发链矩阵粒度定成「类型 × 目的」⇒ ⇒ ⇒ 批准链那张表（粒度 = 项目 × 模块）**装不下**「同一类型换阶段换矩阵」⇒ ⇒ ⇒ Step 3 的形状**已被 Task 2b 取代** ⇒ ⇒ ⇒ 计划里 `module='EQUIP'` 的写法**作废**（矩阵侧根本没有 `module` 维度）|
+| ② | 风险框：「找不到时**回落到内置 EQUIP 矩阵**」| **不回落** ⇒ 409 `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND` | 裁决明写：「实施批必须给『无矩阵绑定』的**明确报错**（不是静默放行）」⇒ ⇒ ⇒ 且内置矩阵那条路（`ensure_issuance_matrix`）**也会建项目绑定行** ⇒ ⇒ ⇒ 「回落」≠「放行」⇒ ⇒ ⇒ **回落不解决「项目没配」** ⇒ ⇒ ⇒ 落到 **409** |
+| ③ | 契约：`report_file_id` / `status` / `published_at` **加** `deliverable_id` / `sign_state` | 前三个**移除** | 端点**不再产出发布件**⇒ ⇒ ⇒ 留着它们就是**恒为假字段**⇒ ⇒ ⇒ 前端**零调用方**⇒ ⇒ ⇒ 无破坏 |
+
+**⚠️ 新增的两处实现（计划未列）**
+
+- `app/services/equip_list/issuance.py`（新）：段 A 接线（`resolve_publish_matrix`
+  + `get_or_create_equip_list_deliverable`）—— ⇒ **`scope_type='CUSTOM'` +
+  `scope_value=doc_no`**（`uq_deliverables_scope` = 项目 × 类型 × scope ⇒ ⇒ ⇒
+  `PROJECT_ALL/ALL` 的话**第二张设备一览表插不进去**）· 编号走**模板**
+  `{项目号}-EQUIP_LIST-{序号}`（`doc_no` 全局唯一 ⇒ 必须先取号再建行）。
+- `app/services/numbering_service.py`：新增「设备一览表编号模板」。
+
+**⚠️ 段 B 的闸位（自裁 · 已登记）**：段 B **只核内容闸**
+（零设备 / 待重算 / 非 CHECKED / 来源未知）⇒ ⇒ ⇒ **不核窗口年龄** ——
+段 B 离段 A 已经过去（人要签名）⇒ ⇒ ⇒ 窗口年龄**必然超限** ⇒ ⇒ ⇒ 再核就
+**永远发不出去** ⇒ ⇒ ⇒ 窗口类闸留在段 A。⇒ ⇒ ⇒ 同一份内容判据
+`assert_publish_content_allowed` **两处共用** ⇒ ⇒ ⇒ 「清单说干净、闸拦下」
+结构上不可能。
+
+**⚠️ 已知限制（已登记到 `TODOS.md`）**
+
+1. ~~**每个项目都得有 `(EQUIP_LIST, ISSUED_FOR_USE)` 签发绑定**~~ ⇒ ⇒ ⇒
+   **已补**（2026-12-18 · 见下面「签发绑定怎么来的」）⇒ ⇒ ⇒ ⇒ 不再是限制。
+2. **「已批准 ⇒ 再发布 ⇒ 建一张**新**交付物**（新编号）」⇒ ⇒ ⇒ 旧的
+   APPROVED 单**不再签发**（既有闸 `DELIVERABLE_NOT_REISSUABLE`）⇒ ⇒ ⇒
+   设备台账变了 ⇒ 新发布 = 新的对外文件 ⇒ 语义正确，但**用户会看到两张单**。
+3. **前端发布向导（实施参数 P2）本批未做** ⇒ ⇒ ⇒ 前端**没有**「发起发布」
+   的入口 ⇒ ⇒ ⇒ 需要新 Task（见「尚未解决的问题」）。
+
+#### Task 6 收尾 · 签发绑定怎么来的（2026-12-18）
+
+裁决说「没绑 ⇒ **明确报错**（不静默放行）」⇒ ⇒ ⇒ 那**谁**来把绑定配上？
+⇒ ⇒ ⇒ **两条路**（否则「报错」就变成了「永远发不出去」）：
+
+| 场景 | 路径 | 落点 |
+|---|---|---|
+| **新项目** | `POST /projects` **同批**建绑定（与 `ensure_default_record_matrix` 同一个事务 ⇒ 要么都成、要么都回滚）| `app/api/v1/projects.py::create_project` |
+| **存量项目** | 一次性 seed 脚本（`--project` / `--all` / `--dry-run`）| `pcs-backend/scripts/seed_equip_list_issuance_matrix.py` |
+
+⚠️ **两条路都「不覆盖人工配置」** ⇒ ⇒ ⇒ `ensure_issuance_matrix` 命中已有绑定
+⇒ 原样返回 ⇒ ⇒ ⇒ 「谁该签这一步」的决定权**仍在人手里**（与批准链矩阵
+「默认绑」同口径）。
+
+⚠️ **部署条目** = `docs/deploy-prerequisites.md` §⑧ ⇒ ⇒ ⇒ 存量环境**上线前**
+跑一次 ⇒ ⇒ ⇒ dev 环境**已实测**（`E2E-0001`：新建 → 复跑报「已有」⇒ 幂等）。
 
 ---
 
@@ -1428,3 +1485,9 @@ git commit -m "chore(batch2): 台账留痕 + 批末闸门结论（8 条 A 组落
 13. **计划漏了一处工厂，已补**（Task 0 实测 · 2026-12-18）—— `scripts/seed_project_templates.py:227` 的 `version_purpose="DRAFT"`（**矩阵侧**）⇒ ⇒ ⇒ 计划原先只列 2 处 ⇒ ⇒ ⇒ ⇒ 现为 **5 处**（NOTE §5.1）⇒ ⇒ ⇒ ⇒ **教训**：手抄「工厂清单」⇒ ⇒ ⇒ **必扫全仓**（`grep -rn 'version_purpose="' app/ scripts/`）⇒ ⇒ ⇒ ⇒ **漏改 = 假绿**。
 14. **报告侧的 `DESIGN` 不在归一范围**（Task 0 实测）—— `tests/services/report/test_qr_signature.py:64/:85/:103/:120` 的 `version_purpose="DESIGN"` 是 `build_qr_payload` 的**自由文本**（报告二维码载荷）⇒ ⇒ ⇒ **不是版本目的**⇒ ⇒ ⇒ **不许顺手改**（越界）⇒ ⇒ ⇒ 已在 NOTE §5.4 登记。
 15. **「设备一览表只有发布端点一条路」对**报告定义执行路径**不严格成立**（Task 5 实测）—— `report-builder` 的 execute ⇒ `report_service.store_rendered`（**不是** `generate`）⇒ ⇒ ⇒ 它能产出设备一览表形态的**自定义报表**（标题 `CUSTOM_*` · 带「非发布件」水印）⇒ ⇒ ⇒ 本批**不拦**它（它**不是发布件**）⇒ ⇒ ⇒ 但那句话对它**不成立** ⇒ ⇒ ⇒ **是否要拦 ⇒ 待裁**（拦 ⇒ 自定义报表里就不能引用设备表做数据源；不拦 ⇒ 「一条路」的说法要改成「**普通报表生成**只有发布端点一条路」）。
+16. ~~**每个项目都得有 `(EQUIP_LIST, ISSUED_FOR_USE)` 签发绑定**~~ —— ✅ **已补**（2026-12-18 · Task 6 收尾）—— 裁决明写「无矩阵绑定 ⇒ 明确报错」⇒ ⇒ ⇒ **没绑 ⇒ 发布 409** ⇒ ⇒ ⇒ ⇒ **存量项目全部发不出去** ⇒ ⇒ ⇒ ⇒ **两条路都补上了**：
+    - **新项目** ⇒ `app/api/v1/projects.py::create_project` **同批**建绑定（与 `ensure_default_record_matrix` 同一个事务）⇒ ⇒ ⇒ 用例 `tests/api/v1/test_project_creation.py::test_create_project_binds_equip_list_issuance_matrix`（断言绑定落在**新表** `project_issuance_matrix_bindings` · 维度 `(EQUIP_LIST, ISSUED_FOR_USE)` · 两步签 `DESIGNER → APPROVER`）。
+    - **存量项目** ⇒ 新脚本 `pcs-backend/scripts/seed_equip_list_issuance_matrix.py`（`--project` / `--all` / `--dry-run` · **幂等且不覆盖人工配置** · 口令只走 `DATABASE_URL`）⇒ ⇒ ⇒ 部署条目 = `docs/deploy-prerequisites.md` §⑧。
+    ⇒ ⇒ ⇒ dev 环境**实测**：seed 跑过 ⇒ `E2E-0001` 绑定从「将新建」变「已有」（幂等复跑无害）。
+17. **「已批准 ⇒ 再发布 ⇒ 建一张**新**交付物**（新编号）」（Task 6 实测）** —— 既有闸 `DELIVERABLE_NOT_REISSUABLE`（终态不再签发）⇒ ⇒ ⇒ 设备台账变了要再发 ⇒ 只能**新建一张单** ⇒ ⇒ ⇒ 语义正确（新的对外文件）⇒ ⇒ ⇒ **但用户会看到两张单** ⇒ ⇒ ⇒ **是否要「同单出新 rev」⇒ 待裁**（要 ⇒ 得改既有闸 ⇒ ⇒ ⇒ 那是**契约变更** ⇒ ⇒ ⇒ 另立 TODO）。
+18. **段 B（产出时刻）的闸位是自裁**（Task 6 实测）—— 段 B **只核内容闸**（不核窗口年龄 / 窗口开着）⇒ ⇒ ⇒ 理由：段 B 离段 A 已经过去（人要签名）⇒ ⇒ ⇒ 窗口年龄**必然超限** ⇒ ⇒ ⇒ 再核窗口就**永远发不出去** ⇒ ⇒ ⇒ ⚠️ **但「段 A 声明接受窗口」这件事在段 B 不再被复核** ⇒ ⇒ ⇒ 若项目在签名期间**又**新增了未签审设备 ⇒ ⇒ ⇒ 段 B 的**内容闸**会拦（严）⇒ ⇒ ⇒ 但「窗口超龄」不再拦 ⇒ ⇒ ⇒ ⇒ **是否要在段 B 核「自段 A 起设备台账有没有变」⇒ 待裁**。

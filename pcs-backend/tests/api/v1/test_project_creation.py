@@ -33,6 +33,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import create_access_token
 from app.models.deliverable import (
+    ProjectIssuanceMatrixBinding,
     ProjectSignatureMatrixBinding,
     SignatureMatrix,
 )
@@ -296,6 +297,52 @@ async def test_create_project_binds_default_record_matrix(strict_client, db_sess
     steps = SignatureMatrixService.parse_steps(matrix)
     assert [s.sign_role for s in steps] == ["CHECKER", "REVIEWER", "APPROVER"]
     assert [s.step_order for s in steps] == [1, 2, 3]
+
+
+async def test_create_project_binds_equip_list_issuance_matrix(
+    strict_client, db_session, admin_headers
+):
+    """创建时自动绑「设备一览表 · 签发」矩阵 ⇒ 新项目**当场就能发布**。
+
+    ⚠️ **为什么这条必须存在**（批 2 Task 6 · `TODO-308` · 裁决 2026-12-17 A1③）：
+    设备一览表**走交付物签署矩阵发布** ⇒ ⇒ ⇒ 没绑 ⇒ 409
+    `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND`（裁决明写：明确报错，不静默放行）
+    ⇒ ⇒ ⇒ **存量项目**由 `scripts/seed_equip_list_issuance_matrix.py` 补
+    ⇒ ⇒ ⇒ **新项目**必须**在创建时**就绑好 ⇒ ⇒ ⇒ 否则新项目建出来却
+    **永远发不出去**。
+
+    ⚠️ 签发链矩阵的粒度 = **交付物类型 × 目的**（不是批准链的「项目 × 模块」）
+    ⇒ ⇒ ⇒ 断言落在**新表** `project_issuance_matrix_bindings` 上。
+    """
+    workspace_id = await _make_workspace(db_session)
+    resp = await strict_client.post(
+        "/api/v1/projects", json=_payload(workspace_id), headers=admin_headers
+    )
+    assert resp.status_code == 201, resp.text
+    project_id = uuid.UUID(resp.json()["project_id"])
+
+    binding = (
+        await db_session.execute(
+            select(ProjectIssuanceMatrixBinding).where(
+                ProjectIssuanceMatrixBinding.project_id == project_id,
+                ProjectIssuanceMatrixBinding.doc_type == "EQUIP_LIST",
+                ProjectIssuanceMatrixBinding.version_purpose == "ISSUED_FOR_USE",
+            )
+        )
+    ).scalar_one()
+    matrix = (
+        await db_session.execute(
+            select(SignatureMatrix).where(
+                SignatureMatrix.matrix_id == binding.matrix_id
+            )
+        )
+    ).scalar_one()
+    assert matrix.status == "ACTIVE"
+    assert matrix.doc_type == "EQUIP_LIST"
+    assert matrix.version_purpose == "ISSUED_FOR_USE"
+    # ⚠️ 实施参数 P1：两步签（编制 → 批准）。
+    steps = SignatureMatrixService.parse_steps(matrix)
+    assert [s.sign_role for s in steps] == ["DESIGNER", "APPROVER"]
 
 
 async def test_ensure_default_record_matrix_is_idempotent(db_session):
