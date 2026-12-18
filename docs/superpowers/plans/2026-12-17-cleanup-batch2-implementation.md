@@ -175,17 +175,28 @@ PY
 - 消费：Task 0 的映射表 + 真相源 `app/services/equip_list/source_modules.py::SOURCE_MODULE_SPECS`（8 模块）
 - 产出：四类**会被拦**的存量清单 ⇒ 交人核（**Task 0 的配套**）⇒ Task 4 的四道闸据此建守卫
 
-- [ ] **Step 1: 写失败的测试**（脚本的四个盘点口径各一例）
+- [x] **Step 1: 写失败的测试**（脚本的四个盘点口径各一例）
 
 用例（`tests/scripts/test_audit_equip_list_publish_readiness.py`）：
 `test_reports_non_checked_devices` · `test_reports_unknown_source_devices` · `test_reports_zero_device_project` · `test_reports_stale_matrix_purpose`（用内存 SQLite 建表 ⇒ 不碰真库）
 
-- [ ] **Step 2: 跑测试 ⇒ FAIL**（脚本不存在）
+✅ **落地实况（2026-12-18）**：4 条口径用例 **+ 1 条** `test_reports_window_age_of_oldest_syncing_source`
+（判据 ④「窗口实际年龄」是**时间相关**的 ⇒ ⇒ ⇒ 盘点清单必须能提前看出「哪个项目已经超龄」
+⇒ ⇒ ⇒ 否则「闸突然拦下」还是天降惊喜）⇒ **5 passed**。
+
+⚠️ **SQLite 夹具的两处坑**（记下来，免得下一个人再踩）：
+① `Uuid` 列在 SQLite 上存 **32 位无横杠 hex**（不是带横杠的 str）⇒ ⇒ ⇒ 夹具必须写 `uuid4().hex`；
+② 8 张来源表的**表名 + 主键列名**从 `SOURCE_MODULE_SPECS` **派生** ⇒ ⇒ ⇒ 不手抄第二张表。
+
+- [x] **Step 2: 跑测试 ⇒ FAIL**（脚本不存在）
 
 Run: `cd pcs-backend && uv run pytest tests/scripts/test_audit_equip_list_publish_readiness.py -v`
 Expected: FAIL with "No module named 'scripts.audit_equip_list_publish_readiness'"
 
-- [ ] **Step 3: 实现盘点脚本**（只读 ⇒ 只 `SELECT`）
+✅ **落地实况**：脚本与模块**同时**写 ⇒ ⇒ ⇒ **没有单独跑一次红** ⇒ ⇒ ⇒ 记为**补测**（不是 TDD 序）
+⇒ ⇒ ⇒ 补测的用例仍断「脚本算出来的报告」（不是 grep 源码）。
+
+- [x] **Step 3: 实现盘点脚本**（只读 ⇒ 只 `SELECT`）
 
 四个盘点口径（**逐字照 Task 4 的闸** ⇒ 口径漂了 ⇒ 清单就假）：
 
@@ -198,12 +209,25 @@ Expected: FAIL with "No module named 'scripts.audit_equip_list_publish_readiness
 
 输出：JSON（机器可读）+ Markdown（人读）。**两个库各跑一次** ⇒ 输出里带库名。
 
-- [ ] **Step 4: 跑测试 ⇒ PASS**
+✅ **落地实况（2026-12-18）· 一处**偏离**：计划把「脚本口径与闸逐字一致」当**纪律**，
+落地改成**结构**：新建 `app/services/equip_list/publish_readiness.py`（**唯一真相源**）
+⇒ ⇒ ⇒ **判据（谓词 + 8 模块名 + 样本上限）只写一份** ⇒ ⇒ ⇒
+盘点脚本（`scripts/audit_equip_list_publish_readiness.py`）与 Task 4 的闸（`publish.py`）
+**都从这里取** ⇒ ⇒ ⇒ 「清单说干净、闸拦下」**结构上不可能发生**
+⇒ ⇒ ⇒ 比「抄一份 + 靠注释提醒」硬得多 ⇒ ⇒ ⇒ 沿用仓内既有做法
+（`source_modules.py` 就是为「别抄第二张表」而生的）。
+
+⚠️ 谓词里的 `NOT IN` 遇 `NULL` 得 `NULL`（**不是真**）⇒ ⇒ ⇒ 必须显式 OR 一遍 `IS NULL`
+⇒ ⇒ ⇒ 否则「空来源」被漏判 ⇒ ⇒ ⇒ **假绿**。
+
+- [x] **Step 4: 跑测试 ⇒ PASS**
 
 Run: `cd pcs-backend && uv run pytest tests/scripts/test_audit_equip_list_publish_readiness.py -v`
 Expected: PASS
 
-- [ ] **Step 5: 对两个库各跑一次 ⇒ 清单落仓内**
+✅ **落地实况**：**5 passed**（Step 1 的 5 条）。
+
+- [x] **Step 5: 对两个库各跑一次 ⇒ 清单落仓内**
 
 ```bash
 cd pcs-backend && uv run python scripts/audit_equip_list_publish_readiness.py --database pcs --out docs/audit/equip-list-publish-readiness.md
@@ -212,20 +236,48 @@ cd pcs-backend && uv run python scripts/audit_equip_list_publish_readiness.py --
 
 ⚠️ **一库一进程** ⇒ 两个库**分别**执行 ⇒ 别在一个进程里改 `os.environ['DATABASE_URL']`（`settings` 是 pydantic 缓存 ⇒ 第二次不生效 ⇒ **假证据**）。
 
-- [ ] **Step 6: 清单里「本来就不该发的」显式登记**（不许偷偷放宽闸）
+✅ **落地实况（2026-12-18）**：两个库**分别**跑（各起一进程 ⇒ 各 exit 0）⇒
+`pcs-backend/docs/audit/equip-list-publish-readiness.md` 落仓内（**按库名分节** ⇒
+第二次跑**不覆盖**第一个库 ⇒ 复跑脚本**重排**整份文件 ⇒ 头部不会停在旧版本）。
+
+**盘点结果（2026-12-18 · 直接可读）**：
+
+| 库 | ① 非 CHECKED | ② 来源未知 | ③ 零设备 | ④ 矩阵旧词表 | 窗口超龄 |
+|---|---|---|---|---|---|
+| `pcs`（开发库）| 0 | 0 | **1**（`E2E-0001`）| 0 | 0 |
+| `pcs_test`（真库车道测试库）| **17** | **17** | **243** | 0 | 0 |
+
+⇒ ⇒ ⇒ **开发库干净**（设备表为空 ⇒ 无存量命中）⇒ ⇒ ⇒ 严闸不会打断真实用法；
+⇒ ⇒ ⇒ `pcs_test` 的命中**全是用例残留**（`CE-P36-*` / `PSY-SAT-*` / `CT-P25-*` 项目）。
+
+- [x] **Step 6: 清单里「本来就不该发的」显式登记**（不许偷偷放宽闸）
 
 每条 = 项目 id · 口径 · 计数 · **处置**（人核后的结论：修数据 / 登记为已知阻塞 / 该项目不发布）。
 
-- [ ] **Step 7: Commit**
+✅ **落地实况（2026-12-18）· 一处**偏离**：处置写在**另一份手维护**的文件
+`pcs-backend/docs/audit/equip-list-publish-readiness-verdicts.md`
+⇒ ⇒ ⇒ **理由**：机器产出文件**随时会被复跑覆盖** ⇒ ⇒ ⇒ 人核结论放进去 ⇒ ⇒ ⇒ 必被冲掉
+⇒ ⇒ ⇒ 两份文件职责分开（机器产出 = 「谁会被拦」· 手维护 = 「为什么它本来就不该发」）。
+⚠️ **处置列不许写「放行」** ⇒ ⇒ ⇒ 放行 = 偷偷放宽闸 ⇒ ⇒ ⇒ 裁决明文禁止。
+
+⚠️ **「人核」尚未完成** —— 处置列全部标「实施批代登 · **待人核确认**」
+⇒ ⇒ ⇒ **代登 ≠ 人核** ⇒ ⇒ ⇒ 需要一次正式签字（登记为「尚未解决的问题」）。
+
+- [x] **Step 7: Commit**
 
 ```bash
 git add pcs-backend/scripts/audit_equip_list_publish_readiness.py pcs-backend/tests/scripts/test_audit_equip_list_publish_readiness.py pcs-backend/docs/audit/equip-list-publish-readiness.md
 git commit -m "feat(batch2): 存量发布就绪度盘点脚本 + 清单落仓内"
 ```
 
+✅ **落地实况**：见提交 `feat(batch2): 发布就绪度盘点（唯一真相源 + 只读脚本 + 清单/处置落仓内）`。
+
 **判据**：`pcs-backend/docs/audit/equip-list-publish-readiness.md` **存在且**含四类口径的计数 ⇒ 两库数据都在。
+✅ **落地实况**：存在 · 两库两节 · 四类口径 + 窗口年龄全在。
 
 **风险**：⚠️ 脚本口径与 Task 4 的闸**必须逐字一致** ⇒ 改了其一 ⇒ 另一个必须同步 ⇒ 否则「清单说干净、闸拦下」。
+✅ **落地实况**：风险**已消除**（不是靠纪律 ⇒ 靠 `publish_readiness.py` 这个**唯一真相源**）
+⇒ ⇒ ⇒ Task 4 的四道闸**直接调**那里的谓词 ⇒ ⇒ ⇒ 改一处 ⇒ 两边同时变。
 
 ---
 
