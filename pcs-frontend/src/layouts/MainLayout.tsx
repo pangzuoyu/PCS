@@ -15,6 +15,7 @@ import { RealtimeStatusBanner } from '../components/common/RealtimeStatusBanner'
 import { ProjectSelector } from '../components/common/ProjectSelector';
 import { useDegradation } from '../store/degradation';
 import { useProjectScopeStore } from '../store/projectScope';
+import { canPublish } from '../constants/equipPublish';
 
 const { Header, Content, Sider } = Layout;
 
@@ -29,8 +30,11 @@ function group(label: string, key: string, children: MenuItem[]): MenuItem {
  *
  * ⚠️ 「用户管理」只对 SYSTEM_ADMIN 显示（三个 ADMIN 端点都限 SYSTEM_ADMIN）⇒
  * 普通用户**看不到入口**（而不是点进去吃 403）。
+ *
+ * @param isSystemAdmin 是否 SYSTEM_ADMIN。
+ * @param canPublishList 有没有设备表发布权（**全局角色 或 项目内角色** · B3-1）。
  */
-function buildMenuItems(isSystemAdmin: boolean): MenuItem[] {
+function buildMenuItems(isSystemAdmin: boolean, canPublishList: boolean): MenuItem[] {
   return [
   { key: '/', label: '仪表盘' },
   group('基础配置', 'config', [
@@ -54,6 +58,10 @@ function buildMenuItems(isSystemAdmin: boolean): MenuItem[] {
   //    「设备台账」= 设备主数据（EquipmentList：各模块同步过来的设备）
   group('设备台账', 'equip', [
     { key: '/equipment-list', label: '设备台账' },
+    // ⚠️ **设备表发布向导**（批 3 · TODO-312）—— 发布端点的闸是
+    //    「全局角色 **或** 项目内角色」⇒ ⇒ ⇒ 菜单**按同一口径**隐藏
+    //    ⇒ ⇒ ⇒ 无权的人**看不到入口**（不是点进去吃 403）。
+    ...(canPublishList ? [{ key: '/equipment-list/publish', label: '设备表发布' }] : []),
   ]),
   group('管道等级', 'pipe-class', [
     { key: '/pipe-class', label: '等级一览' },
@@ -158,6 +166,12 @@ export default function MainLayout() {
   const role = useAuth((s) => s.role);
   const clear = useAuth((s) => s.clearSession);
   const resetProjectScope = useProjectScopeStore((s) => s.reset);
+  // ⚠️ **发布权**（B3-1）= 全局角色 **或** **项目内**角色 ⇒ ⇒ ⇒ 菜单要读
+  //    **当前项目**的那条授权（`user_projects.role_in_project`）。
+  const scopeProjects = useProjectScopeStore((s) => s.projects);
+  const currentProjectId = useProjectScopeStore((s) => s.currentProjectId);
+  const roleInProject =
+    scopeProjects.find((p) => p.projectId === currentProjectId)?.roleInProject ?? null;
   const nav = useNavigate();
   const location = useLocation();
   const [notifOpen, setNotifOpen] = useState(false);
@@ -221,7 +235,7 @@ export default function MainLayout() {
       .catch(() => {/* offline */});
   }, []);
 
-  const menuItems = buildMenuItems(role === 'SYSTEM_ADMIN');
+  const menuItems = buildMenuItems(role === 'SYSTEM_ADMIN', canPublish(role, roleInProject));
   const selectedKeys = findSelectedKeys(menuItems, location.pathname);
   const openKeys = selectedKeys.length > 1 ? [selectedKeys[0]] : [];
 

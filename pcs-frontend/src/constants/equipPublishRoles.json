@@ -1,0 +1,4 @@
+{
+  "global": ["DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN"],
+  "project": ["DESIGNER", "PROJECT_LEAD"]
+}

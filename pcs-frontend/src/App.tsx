@@ -28,6 +28,7 @@ import {
   HeatingValueRoute,
   ImportWizardRoute,
   EquipmentListRoute,
+  EquipListPublishRoute,
   PipeClassListRoute,
   PipeLineListRoute,
   PipeNetRoute,
@@ -110,6 +111,10 @@ const router = createBrowserRouter([
       //    前者列 `ConfigAsset`（配置资产：公式/模板/系数表）
       //    本页列 `EquipmentList`（设备台账：各模块同步过来的设备主数据）
       { path: 'equipment-list', element: <EquipmentListRoute /> },
+      // ⚠️ **设备表发布向导**（批 3 · TODO-312 · ADR-0025）—— 权限**在页内自己判**
+      //    （全局角色 **或** 项目内角色 · B3-1）⇒ ⇒ ⇒ 不套 `RequireRole`
+      //    （它只认全局角色 ⇒ 纯项目内 `PROJECT_LEAD` 会被误判成无权）。
+      { path: 'equipment-list/publish', element: <EquipListPublishRoute /> },
 
       // 管道等级
       { path: 'pipe-class', element: <PipeClassListRoute /> },

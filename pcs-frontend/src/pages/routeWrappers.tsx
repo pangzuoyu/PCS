@@ -61,6 +61,7 @@ import { ProjectTemplatePage } from './config/ProjectTemplatePage';
 import { TemplateFilePage } from './config/TemplateFilePage';
 import { FlashComputePage } from './flash/FlashComputePage';
 import { EquipmentListPage } from './equip/EquipmentListPage';
+import { EquipListPublishPage } from './equip/EquipListPublishPage';
 import { PipeComputePage } from './pipe/PipeComputePage';
 import { PipeLineListPage } from './pipe/PipeLineListPage';
 import { CodeFormatDesignerPage } from './pipe_class/CodeFormatDesignerPage';
@@ -390,6 +391,14 @@ export function PipeRoute(): JSX.Element {
 // （配置资产），本页列 `EquipmentList`（设备台账）。
 export function EquipmentListRoute(): JSX.Element {
   return <EquipmentListPage />;
+}
+
+// === 设备表发布向导（批 3 · TODO-312 · ADR-0025）===
+//
+// ⚠️ **权限在页内自己判**（全局角色 **或** 项目内角色 · B3-1）⇒ ⇒ ⇒
+// **不能**套 `RequireRole`（它只认全局角色 ⇒ 纯项目内 `PROJECT_LEAD` 被误判）。
+export function EquipListPublishRoute(): JSX.Element {
+  return <EquipListPublishPage />;
 }
 
 export function PipeLineListRoute(): JSX.Element {

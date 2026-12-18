@@ -23,7 +23,7 @@
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（35 条）⇒ ⇒ **已关闭**的 288 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（36 条）⇒ ⇒ **已关闭**的 288 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -62,6 +62,7 @@
 | `TODO-346` | 🟡 | 共享错误码词表里 `PROJECT_ROLE_FORBIDDEN` 的文案被 AI 的角色集**覆盖** ⇒ 矩阵绑定类拒绝也显示 AI 文案 |
 | `TODO-347` | 🟡 | 前端 `ProjectTemplatePage` RF-6 是**负载型 flake**（全量并行下 `waitFor` 超时） |
 | `TODO-348` | 🟡 | AI 端点的**可观测契约变了**（已认证 + 无项目上下文：501 → 403）⇒ 需确认闸序 |
+| `TODO-350` | 🟡 | 前端设备台账的「来源」筛选下拉**列错了**（6 项 vs 后端 8 个模块 · 多 `MANUAL` · 少 `COOL_TOWER/PSYCHRO/OPEN_CHANNEL`）|
 
 
 
@@ -1689,6 +1690,52 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 ⇒ ⇒ ⇒ **两种排法都合规** ⇒ ⇒ ⇒ ⇒ **交人**。
 
 **关联**：`TODO-150`（已闭 · 本条是它的**对外可见面**）。
+
+## TODO-350: 前端设备台账的「来源」筛选下拉**列错了**（6 项 vs 后端 8 个模块）🟡
+
+**现象**（2026-12-19 · 批 3 Task 4 实施时实测）：
+
+前端设备台账页的「**来源**」筛选下拉**只有 6 项**
+⇒ ⇒ ⇒ 而后端认的来源模块是 **8 个**：
+
+| | 项 |
+|---|---|
+| 前端 `SOURCE_OPTIONS`<br/>（`pcs-frontend/src/pages/equip/EquipmentListPage.tsx:37-45`）| `PUMP` / `VESSEL` / `HEAT` / `PSV` / `CV` / **`MANUAL`** |
+| 后端 `SOURCE_MODULE_SPECS`<br/>（`pcs-backend/app/services/equip_list/source_modules.py:80-124`）| `PUMP` / `VESSEL` / `HEAT` / `PSV` / `CV` / **`COOL_TOWER`** / **`PSYCHRO`** / **`OPEN_CHANNEL`** |
+
+⇒ ⇒ ⇒ `MANUAL` **不是**后端的来源模块 ⇒ ⇒ ⇒ **选了它永远筛不出东西**
+⇒ ⇒ ⇒ 而 `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL` **漏了**
+⇒ ⇒ ⇒ ⇒ 设备台账里有这三个来源的设备时 ⇒ ⇒ ⇒ 筛选下拉**根本选不到那个来源**。
+
+**影响面（两条）**：
+
+1. **筛选下拉本身**（用户可见的错选项 + 选不到的来源）。
+2. ⇒ ⇒ ⇒ **发布向导的「来源未知」客户端算不出来**
+   （前端没有后端那 8 个模块的真值 ⇒ 算不出「`source_module` 不在模块表内」）
+   ⇒ ⇒ ⇒ 批 3 的发布向导预览那一栏只能显示「**—（服务端判定）**」
+   ⇒ ⇒ ⇒ **真相 = 服务端 409 响应里那份窗口快照**（`unknown_source_count` / `unknown_source_equipment_ids`）。
+   ⚠️ 另两个原因也让前端算不出来：`/meta/enums` **不暴露**来源模块 ·
+   契约里 `source_module` 是**自由 `str`**（类型层也派生不出来）。
+
+**证据**：
+
+- 前端清单：`pcs-frontend/src/pages/equip/EquipmentListPage.tsx:37-45`
+- 后端清单：`pcs-backend/app/services/equip_list/source_modules.py:80-124`
+- 后端「来源未知」判据：`pcs-backend/app/services/equip_list/publish_readiness.py::unknown_source_predicate()`
+- 登记：`docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md` §2.3 / §6
+
+**为什么本批不修**：改它要动**筛选语义**（`MANUAL` 是历史脏值还是「人工录入」的合法来源？）
+⇒ ⇒ ⇒ + 既有测试 + 可能的历史数据 ⇒ ⇒ ⇒ 批 3 的范围是**发布向导**
+⇒ ⇒ ⇒ ⇒ 顺手改会让「前端清单 = 后端真值」只靠一条注释维持 ⇒ ⇒ ⇒ **只登记**。
+
+**连带修法建议**（下批）：
+
+1. 前端来源清单落成 **JSON**（如 `src/constants/equipSourceModules.json`）⇒ ⇒ ⇒
+2. 加**跨仓守卫**（照本批 `equipPublishRoles.json` + `tests/architecture/test_equip_publish_roles.py` 的形状 ⇒ **AST** 取后端那份）
+   ⇒ ⇒ ⇒ **两边漂移即红** ⇒ ⇒ ⇒
+3. 筛选下拉**补齐 3 项、去掉 `MANUAL`** ⇒ ⇒ ⇒
+4. ⇒ ⇒ ⇒ 顺带：发布向导的「来源未知」**就能客户端算了** ⇒ ⇒ ⇒ 那时再决定要不要把预览
+   的那一栏从「服务端判定」改成数字（⚠️ 改了就要**两端一致**）。
 
 ---
 

@@ -244,6 +244,45 @@ describe('MainLayout —— 「管理」菜单组（P9B-2 · T7）', () => {
 });
 
 /**
+ * 「设备表发布」菜单项（批 3 · `TODO-312` · B3-1）。
+ *
+ * ⚠️ **按角色隐藏**（同 SPEC §5.1 的口径）：发布端点的闸是
+ * 「全局角色 **或** 项目内角色」⇒ ⇒ ⇒ 菜单**按同一口径**隐藏
+ * ⇒ ⇒ ⇒ 无权的人**看不到入口**（而不是点进去吃 403）。
+ */
+describe('MainLayout —— 「设备表发布」菜单项（批 3 · TODO-312）', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'bypass' }));
+  afterAll(() => server.close());
+  beforeEach(() => {
+    useDegradation.setState({ message: null });
+  });
+
+  it('有发布权的全局角色（DESIGNER）⇒ 菜单里**出现**「设备表发布」', async () => {
+    useAuth.setState({ role: 'DESIGNER', accessToken: 'test-token' });
+    render(
+      <MemoryRouter>
+        <MainLayout />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('notif-badge')).toBeTruthy());
+    expect(screen.getByText('设备表发布')).toBeTruthy();
+  });
+
+  it('⚠️ 无发布权的全局角色（VIEWER）⇒ **不出现**（入口隐藏，不是进去吃 403）', async () => {
+    useAuth.setState({ role: 'VIEWER', accessToken: 'test-token' });
+    render(
+      <MemoryRouter>
+        <MainLayout />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('notif-badge')).toBeTruthy());
+    expect(screen.queryByText('设备表发布')).toBeNull();
+  });
+});
+
+/**
  * 顶栏 **AI 占位**（P10-A · Task T13 · UI-SPEC §顶栏）。
  *
  * ⚠️ **UI-SPEC 是前端 UI 的唯一编码依据**（项目 CLAUDE.md）⇒ UI-SPEC §顶栏
