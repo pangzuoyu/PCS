@@ -7702,3 +7702,112 @@
 | 19:46 | Edited pcs-backend/app/api/v1/equip_list.py | 10→13 lines | ~154 |
 | 19:48 | Edited pcs-backend/tests/api/v1/test_batch_endpoints_404_contract.py | 5→5 lines | ~53 |
 | 19:56 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | modified test_stream_batch_404_declares_both_shapes() | ~666 |
+| 20:00 | Edited pcs-backend/app/services/equip_list/publish.py | modified _lock_project_equipment_stmt() | ~1475 |
+| 20:00 | Edited pcs-backend/app/services/equip_list/publish.py | added 1 import(s) | ~188 |
+| 20:00 | Edited pcs-backend/app/services/equip_list/publish.py | 2→2 lines | ~13 |
+| 20:00 | Edited pcs-backend/app/services/equip_list/publish.py | modified _locked_equipment_rows_stmt() | ~424 |
+| 20:01 | Edited pcs-backend/tests/services/equip_list/test_publish_window.py | modified test_() | ~351 |
+| 20:01 | Edited pcs-backend/tests/services/equip_list/test_publish_window.py | modified _make_pump() | ~176 |
+| 20:02 | Created pcs-backend/tests/services/equip_list/test_publish_window_aggregate_pg.py | — | ~2034 |
+| 20:04 | Created pcs-backend/.tmp/pg_one.sh | — | ~122 |
+| 20:07 | Edited pcs-backend/tests/services/equip_list/test_publish_window_aggregate_pg.py | 2→2 lines | ~23 |
+| 20:11 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | modified perf() | ~918 |
+| 20:12 | Created pcs-backend/tests/workers/test_cron_unique.py | — | ~534 |
+| 20:12 | Edited pcs-backend/app/workers/worker.py | expanded (+13 lines) | ~585 |
+| 20:13 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | modified fix() | ~445 |
+| 20:15 | Created docs/PCS-NOTE-SPEC-source-type-vocab-2026-12-17.md | — | ~956 |
+| 20:15 | Edited docs/PCS-NOTE-SPEC-source-type-vocab-2026-12-17.md | 1→2 lines | ~42 |
+| 20:15 | Edited docs/PCS-NOTE-SPEC-source-type-vocab-2026-12-17.md | expanded (+7 lines) | ~125 |
+| 20:15 | Created docs/PCS-NOTE-SPEC-vessel-typecode-2026-12-17.md | — | ~726 |
+| 20:16 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | modified docs() | ~771 |
+| 20:16 | Created pcs-backend/.tmp/probe_pgvector.py | — | ~275 |
+| 20:20 | Created pcs-backend/app/models/vector_type.py | — | ~692 |
+| 20:21 | Created pcs-backend/.tmp/probe_vec_bind.py | — | ~283 |
+| 20:21 | Edited pcs-backend/app/models/vector_type.py | expanded (+13 lines) | ~248 |
+| 20:21 | Edited pcs-backend/app/models/vector_type.py | modified bind_processor() | ~326 |
+| 20:21 | Edited pcs-backend/app/models/system.py | expanded (+6 lines) | ~116 |
+| 20:22 | Edited pcs-backend/app/models/system.py | added 1 import(s) | ~33 |
+| 20:22 | Created pcs-backend/.tmp/probe_vec_casts.py | — | ~334 |
+| 20:22 | Edited pcs-backend/.tmp/probe_vec_casts.py | inline fix | ~27 |
+| 20:23 | Created pcs-backend/alembic/versions/p10_028_document_chunks_embedding_vector.py | — | ~1310 |
+| 20:23 | Edited docker-compose.yml | 3→5 lines | ~73 |
+| 20:23 | Edited docker-compose.yml | 2→6 lines | ~112 |
+| 20:23 | Created docker/pgvector-init.sql | — | ~221 |
+| 20:23 | Edited docker-compose.yml | expanded (+6 lines) | ~113 |
+| 20:24 | Edited docker-compose.yml | expanded (+6 lines) | ~106 |
+| 20:24 | Edited .github/workflows/check-api-drift.yml | 3→5 lines | ~74 |
+| 20:24 | Edited .github/workflows/check-api-drift.yml | expanded (+18 lines) | ~280 |
+| 20:24 | Created pcs-backend/.tmp/probe_pgtest.py | — | ~296 |
+| 20:24 | Created pcs-backend/.tmp/verify_vec.py | — | ~404 |
+| 20:24 | Created pcs-backend/.tmp/alembic_pcs_test.py | — | ~218 |
+| 20:30 | Edited pcs-backend/alembic/versions/p10_028_document_chunks_embedding_vector.py | modified ARRAY() | ~408 |
+| 20:30 | Edited pcs-backend/alembic/versions/p10_028_document_chunks_embedding_vector.py | modified _vector_schema() | ~129 |
+| 20:30 | Edited pcs-backend/alembic/versions/p10_028_document_chunks_embedding_vector.py | modified _vector_type_exists() | ~254 |
+| 20:30 | Edited pcs-backend/alembic/versions/p10_028_document_chunks_embedding_vector.py | inline fix | ~10 |
+| 20:30 | Edited pcs-backend/alembic/versions/p10_028_document_chunks_embedding_vector.py | modified _column_udt() | ~176 |
+| 20:36 | Created pcs-backend/alembic/versions/p10_028_document_chunks_embedding_vector.py | — | ~1818 |
+| 20:41 | Edited docs/deploy-prerequisites.md | 5→8 lines | ~79 |
+| 20:41 | Edited docs/deploy-prerequisites.md | expanded (+36 lines) | ~425 |
+| 20:41 | Edited docs/RUNBOOK.md | expanded (+6 lines) | ~322 |
+| 20:41 | Edited docs/adr/signatures/dba-pgvector-install-request.md | expanded (+7 lines) | ~350 |
+| 20:41 | Created docs/adr/signatures/dba-pgvector-install-confirmation.md | — | ~702 |
+| 20:52 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | modified get_col_spec() | ~1280 |
+| 20:53 | Edited TODOS.md | expanded (+48 lines) | ~635 |
+| 20:56 | Created pcs-backend/tests/scripts/test_base_image_trixie.py | — | ~917 |
+| 20:57 | Edited pcs-backend/Dockerfile | inline fix | ~32 |
+| 20:57 | Edited pcs-backend/Dockerfile.worker | inline fix | ~32 |
+| 20:58 | Edited pcs-backend/Dockerfile | 4→6 lines | ~50 |
+| 20:58 | Edited pcs-backend/Dockerfile | expanded (+11 lines) | ~141 |
+| 20:58 | Edited pcs-backend/Dockerfile.worker | expanded (+8 lines) | ~240 |
+| 20:58 | Edited pcs-backend/.dockerignore | expanded (+8 lines) | ~122 |
+| 21:05 | Edited pcs-backend/scripts/default_lane_skip_baseline.txt | expanded (+8 lines) | ~299 |
+| 21:07 | Edited pcs-backend/scripts/docker_apt_security_upgrade.sh | expanded (+6 lines) | ~175 |
+| 21:07 | Edited pcs-backend/scripts/docker_apt_security_upgrade.sh | expanded (+8 lines) | ~152 |
+| 21:07 | Created pcs-backend/tests/scripts/test_docker_apt_security_upgrade.py | — | ~585 |
+| 21:24 | Edited TODOS.md | expanded (+12 lines) | ~174 |
+| 21:25 | Edited TODOS.md | 1→2 lines | ~27 |
+| 21:25 | Edited TODOS.md | inline fix | ~31 |
+| 21:25 | Edited TODOS.md | inline fix | ~28 |
+| 21:28 | Edited TODOS.md | expanded (+7 lines) | ~1132 |
+| 21:35 | Created pcs-backend/.tmp/alembic_batch1.py | — | ~677 |
+| 21:38 | Edited pcs-frontend/tests/pages/bedd/BeddPage.test.tsx | getByText() → findByText() | ~125 |
+| 21:42 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch1.md | — | ~1070 |
+| 21:42 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | modified chore() | ~377 |
+| 21:42 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | expanded (+6 lines) | ~181 |
+| 21:45 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch1.md | expanded (+20 lines) | ~730 |
+| 21:49 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 2→5 lines | ~89 |
+| 21:49 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | expanded (+9 lines) | ~445 |
+| 21:49 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | chore() → fix() | ~128 |
+| 21:51 | Created docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | — | ~903 |
+| 22:04 | Created docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | — | ~11320 |
+| 22:05 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | "pcs-backend/tests/api/v1/" → "pcs-backend/tests/api/v1/" | ~19 |
+| 22:05 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~33 |
+| 22:05 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 11→16 lines | ~184 |
+| 22:05 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~14 |
+| 22:05 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 3→4 lines | ~94 |
+| 22:05 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | modified chore() | ~71 |
+| 22:08 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 4→8 lines | ~223 |
+| 22:08 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+12 lines) | ~471 |
+| 22:09 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+7 lines) | ~179 |
+| 22:09 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+21 lines) | ~456 |
+| 22:09 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 1→2 lines | ~83 |
+| 22:09 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | "latest is None ⇒ continue" → "data_lineage" | ~111 |
+| 22:10 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 5→6 lines | ~119 |
+| 22:10 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+23 lines) | ~639 |
+| 22:10 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~88 |
+| 22:10 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | modified feat() | ~122 |
+| 22:10 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | inline fix | ~87 |
+| 22:10 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | 1→2 lines | ~95 |
+| 22:14 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | expanded (+9 lines) | ~243 |
+| 22:14 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch2-implementation.md | modified feat() | ~100 |
+| 22:16 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | expanded (+11 lines) | ~469 |
+| 22:19 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch1.md | 9→11 lines | ~209 |
+| 22:19 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch1.md | 1→2 lines | ~101 |
+| 22:19 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch1.md | 1→2 lines | ~62 |
+| 22:19 | Edited TODOS.md | expanded (+13 lines) | ~274 |
+| 08:44 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch1.md | 6→10 lines | ~251 |
+| 08:44 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch1.md | 5→3 lines | ~29 |
+| 08:44 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch1.md | inline fix | ~30 |
+| 08:44 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | expanded (+6 lines) | ~136 |
+| 08:44 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 10→13 lines | ~239 |
+| 08:45 | Edited docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md | 3→4 lines | ~81 |

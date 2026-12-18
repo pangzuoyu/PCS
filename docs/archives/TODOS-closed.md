@@ -10678,3 +10678,272 @@ AND `status='DRAFT'` · 逐行统计 **8 张子表**的引用数）
 ⇒ ⇒ ⇒ 守卫：`tests/scripts/test_report_config_asset_garbage.py`（4 条：成对删判据 ·
 真引用判据 · 保守口径 · 候选判据**没被放宽**）⇒ ⇒ ⇒ 脚本**只读**（永不 DELETE）。
 
+## TODO-304: SPEC P7 §4.3 C-08 行的 VESSEL **TypeCode=D/V/T** ⇒ 选哪个？ 🟡
+
+**证据**：
+
+- SPEC P7 §4.3 C-08 行：「自动创建设备记录（**TypeCode=D/V/T**），
+  `source_service=two_phase_separator_sizing_service`」；
+- ⇒ ⇒ ⇒ 同一行里 **D / V / T** 三个码并列 ⇒ ⇒ ⇒ 没说按什么选；
+- ⇒ ⇒ ⇒ 实现（`derive_type_code`）取 **`V`**（容器的组默认码）；
+  `source_service` 已按**判别列**（sizing 6 列）派生 ⇒ 那半边已对齐
+  （见 `TODO-238` 闭环记录）。
+
+**要做什么**：产品/SPEC 裁决 ⇒ D/V/T 三选一的**判据**（按容器型式？按设计阶段？）
+⇒ ⇒ ⇒ 或改 SPEC 成单一码。
+
+## TODO-313: 发布期闸的判据读仍**全量加载**本项目设备行 ⇒ 可下推 SQL 聚合 🟢
+
+**证据**（裁决实施批 D 评审 · 2026-12-15 · Standards H-2 / Spec C4）：
+
+- `app/services/equip_list/publish.py::_locked_equipment_stmt` 一次载入本项目
+  **全部**设备行的 **5 列**（`equipment_id` / `source_module` / `source_record_id` /
+  `sign_status` / `actual_data_status`）⇒ ⇒ ⇒ **行数随设备数线性**
+  ⇒ ⇒ ⇒ 内存占用随之线性（查询**条数**不线性 ⇒ 那部分没问题）；
+- 两轴都建议：`NEED_RECALC` 计数与「同步中」计数**下推到 SQL 侧聚合**
+  ⇒ ⇒ ⇒ 只**限量**取样本 id（`SAMPLE_LIMIT = 20`）⇒ ⇒ ⇒ 内存与设备数脱钩；
+- ⚠️ **本批已修的部分**：只取 5 列（不取整行）+ docstring 改成真实口径
+  （「1 + ⌈来源对数/500⌉ 条」· 行数随设备数线性 ⇒ 那是一次扫描，不是 N+1）
+  ⇒ ⇒ ⇒ **剩下的是内存口径**，不是查询口径；
+- ⚠️ **不能直接加 LIMIT**：闸要**全量**判定（漏行 ⇒ 漏判 ⇒ 假绿）
+  ⇒ ⇒ ⇒ 正确改法是**聚合**，不是**截断**。
+
+**归属**：性能批（发布是低频动作 ⇒ 当前**不紧急**）
+
+## TODO-283: spec / SQL 列注释仍用旧名 `record_approval_config` ⇒ 代码键却是 `record_approval` 🟡
+
+**证据**（2026-12-11 · 批 T1 实测 · `TODO-091` 闭合时**遗留**的命名漂移）：
+
+`TODO-091` 已于 2026-12-11 闭合（理由：`ProjectTemplateConfig.record_approval` **已有真实消费方**
+⇒ ⇒ ⇒ 「删掉这个无消费方字段」的处方作废）
+⇒ ⇒ ⇒ 但它治的**误导**只换了形状 —— **名字**还在漂：
+
+| 位置 | 用的名字 |
+|---|---|
+| `pcs-backend/app/schemas/project_template.py::ProjectTemplateConfig` | **`record_approval`**（7 段：`record_approval` / `stream_approval` / `numbering` / `customer_approval` / `signature_matrix` / `version_sequence` / `reversal_role`）—— **代码里的真键** |
+| `pcs-backend/app/models/config_domain.py:218-223`（`default_config_json` 的 `comment=`） | **7 个旧名**：`record_approval_config` / `stream_approval_config` / `signature_matrices` / `numbering_config` / `customer_approval_config` / `doc_no_config` / `equipment_type_codes_config` |
+| `spec/… Web版 P1.md:99,132,177` · `P2.md:421` · `P4.md:102` · `P5.md:92` · `P9.md:37,171,500` | **`record_approval_config`**（旧名） |
+| `spec/两层签署与变更管理增补规格说明书.md:48,69,147` · `spec/校审层级可配置化增补规格说明书.md:11,446` | **`record_approval_config`**（旧名） |
+| `spec/PCS-DICT-005…字典.md:216` · `spec/…——合并数据字典.md:249` | **`record_approval_config`**（旧名） |
+| `docs/adr/0012-configurable-record-approval-depth.md:10,17` | **`record_approval_config`**（旧名） |
+
+⇒ ⇒ ⇒ **spec 全线 + ADR-0012 + 两份数据字典**说的都是 `record_approval_config`
+⇒ ⇒ ⇒ 而**代码里的键是 `record_approval`**（且 `project_template_service.py:268` → `_apply_record_approval`
+⇒ ⇒ ⇒ `:471` 读 `cfg.record_approval.steps` 派生 RECORD 矩阵 ⇒ ⇒ ⇒ **真在用**）
+⇒ ⇒ ⇒ ⇒ **spec 写的那个名字在代码里不存在** ⇒ ⇒ ⇒ 照 spec 写代码的人**会找不到字段**。
+
+⚠️ **为什么 `TODO-091` 闭了却不能就此了事**：`TODO-091` 的处方是「删字段」
+⇒ ⇒ ⇒ 处方作废 ⇒ ⇒ ⇒ **名字漂移就没人跟踪了** ⇒ ⇒ ⇒ 本条是那个**孤儿**。
+
+**待办**（⚠️ **两半的代价差一个数量级**）：
+① **spec / ADR / 数据字典侧**（`record_approval_config` → `record_approval`）
+⇒ ⇒ ⇒ **纯文档改名** ⇒ ⇒ ⇒ 不动 schema ⇒ ⇒ ⇒ **本批不做**（会横跨 10+ 文件且要同步版本号/修订表）
+⇒ ⇒ ⇒ 建议并进下一次 SPEC 修订批；
+② **SQL 列注释侧**（`config_domain.py:223` 的 `comment=`）⇒ ⇒ ⇒ ⚠️ **改注释 = 改 schema**
+⇒ ⇒ ⇒ 要写 alembic 迁移 ⇒ ⇒ ⇒ ⇒ **必须留给迁移批**（且要同步 ORM + `docs/schema_compact_orm.md`
+⇒ ⇒ ⇒ ⇒ **别忘**改完 ORM 要重生成那份文档 ⇒ ⇒ ⇒ **默认车道会红**）
+⇒ ⇒ ⇒ **不做**。
+
+**归属**：① 并进下一次 SPEC 修订批 · ② 留迁移批（与 `TODO-206` 的 `status` 改动同一批最省事）。
+
+**本批登记（2026-12-12 · 批 A2）**：归属**已定** ⇒ ⇒ ⇒ **本批不动**
+⇒ ⇒ ⇒ ① **纯文档改名**（spec 10+ 文件 · ADR-0012 · 两份数据字典 · 要同步版本号 / 修订表）
+⇒ ⇒ ⇒ ⇒ ⇒ **并进下一次 SPEC 修订批**；
+⇒ ⇒ ⇒ ② `config_domain.py:218-223` 的 `comment=` ⇒ ⇒ ⇒ **留迁移批**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **改注释 = 改 schema** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 要 alembic 迁移
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **必须走「两库各跑一次 `alembic check`（独立进程）+ 直查库确认 revision」**
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **别在文档批里顺手改**（默认车道会红）。
+
+✅ **② 已闭**（2026-12-16 · 裁决实施批 H · commit `9d894e44`）
+⇒ ⇒ ⇒ ORM `comment=` 改成**真实 7 键**（`record_approval` / `stream_approval` / `numbering` /
+`customer_approval` / `signature_matrix` / `version_sequence` / `reversal_role`）
+⇒ ⇒ ⇒ 迁移 `p10_025`（`COMMENT ON COLUMN` · dollar-quoted · 天然幂等）
+⇒ ⇒ ⇒ 两库 `alembic check` 各 **exit 0**（**独立进程**）⇒ ⇒ ⇒ **直查库**确认注释真值
+⇒ ⇒ ⇒ ⚠️ **`alembic check` 不比列注释**（comments 插件关着）⇒ ⇒ ⇒ 只能**直查库**验。
+⚠️ **① 半闭**（2026-12-16 · 裁决实施批 I · T2）⇒ ⇒ ⇒ NOTE `docs/PCS-NOTE-SPEC-record-approval-rename-2026-12-16.md`
+（旧名 → 新名**映射表** + 受影响文件与行号清单 + 生效口径「**代码键 `record_approval` 为准**」）+
+ADR-0012 **追加**「修订记录」段（ADR-0002 口径 ⇒ ⇒ ⇒ 不改正文）⇒ ⇒ ⇒
+⚠️ **禁改 `spec/` 原件** ⇒ ⇒ ⇒ `spec/` 里的旧名**仍在** ⇒ ⇒ ⇒ **① 仍开着**
+（并进下一次 SPEC 修订批）。
+
+## TODO-286: RBAC 审计 / 限流现居 **api 层** ⇒ 将来 worker 侧要用 ⇒ 只能下沉 `services` 🟢
+
+**证据**（2026-12-12 · 批 A3-3 · T3-a 实测）：
+
+`core/errors.py` 里的三个函数（车道判据 · 写 `RBAC_DENIED` 审计行 · per-IP 滑动窗口限流）
+**全是 I/O** ⇒ ⇒ ⇒ 按「带行为的留 services · 纯数据下沉 core」那条口径，它们**不属于 `core`**
+⇒ ⇒ ⇒ 批 A3-3 把它们搬到 **`app/api/v1/_rbac_audit.py`**（异常处理器注册处一起搬 ⇒ `app/api/v1/_exception_handlers.py`）
+⇒ ⇒ ⇒ `core` **零向上依赖** ⇒ ⇒ ⇒ `_ALLOWED_CORE_CROSS_LAYER` allowlist **整个删除**。
+
+⚠️ **新形状的代价**：`api` 是**入口层**（与 `workers` 平级）⇒ ⇒ ⇒
+**worker 不能 import api**（层规则：worker → services/schemas/models/db/core）
+⇒ ⇒ ⇒ 若将来 **worker 侧**也要写 RBAC 审计 ⇒ ⇒ ⇒ 唯一去处 = **`services`**
+（**不是** `core` ⇒ core 是零依赖叶子 ⇒ 不做 I/O）。
+
+**待办**：等到**真有** worker 侧 RBAC 审计需求时，再把 `app/api/v1/_rbac_audit.py`
+下沉到 `app/services/rbac_audit.py`（`api → services` **合法** ⇒ 零层图改动）。
+⇒ ⇒ ⇒ **本批不预做**（YAGNI：现在下沉 = 把 api 层的东西搬去一个还没有消费者的层）。
+
+**风险**：⭕ **低** —— 现状**自洽**（api 层自用 ⇒ 不违反任何层规则）；
+只有「worker 侧也要写」这个**假设需求**落地时才会有动作。
+
+⚠️ **本批不做**（2026-12-16 · 裁决实施批 I）⇒ ⇒ ⇒ 理由：**YAGNI** ⇒ ⇒ ⇒
+现在只有 `api` 层消费者 ⇒ ⇒ ⇒ 下沉 = 搬到**还没有消费者**的层 ⇒ ⇒ ⇒
+等真有 worker 侧 RBAC 审计需求时再做（`api → services` 合法 ⇒ 零层图改动）
+⇒ ⇒ ⇒ 本条**仍开着**。
+
+## TODO-288: `spec/` 里 `source_type` 的**词表值域**与代码的 13 值长期不一致 🟡
+
+**现状**（2026-12-12 实测 · 随 TODO-105/106/107 的关闭而**顺带查出**）：
+
+`spec/` 里有 3 处 `source_type` 的**词表行**列的**值**在代码里**根本不存在** ——
+`COMMON_DB`（`PCS-DICT-005:560`）· `CALCULATED` · `ASSUMED` · `EXTERNAL_INPUT`
+（`PCS-DICT-009:23` 的颜色/来源标记表）⇒ ⇒ ⇒ 代码侧的真值是 **13 值**
+（`StreamSourceType`：3 个人工/导入 + 10 个 `*_CALCULATED`）。
+
+⚠️ 这**不是**拼写问题（**拼写**已在 2026-12-12 的 `p10_017` 批统一 ⇒ 见
+`docs/PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md`），
+而是**值域**问题 ⇒ ⇒ ⇒ 属「**同一概念多份定义**」的**另一族**。
+
+**本批做法**：**只统一拼写**，**不动值域** ⇒ 理由：改值域 = 改 SPEC 的**语义**
+（`COMMON_DB` 是不是真的该有？）⇒ 那是**产品/工艺口径**，**不代裁**。
+
+**归属**：交人（工艺口径裁决）；与 `PCS-DICT-005` / `PCS-DICT-009` 的**版本管理**一并处理。
+
+---
+
+## TODO-300: 裁决实施批 B 的**最终评审 4 条 MINOR** 未修（延后登记）🟢
+
+**来源**：裁决实施批 B 的**最终评审**（2026-12-15 · MINOR · #5 … #8）⇒ ⇒ ⇒
+按执行规程 **MINOR 不进修复轮**（只修 Critical / Important）⇒ ⇒ ⇒ 本条即那批
+**延后登记**（⇒ 免得落在 gitignore 的报告里 ⇒ 下一个人看不见）。
+
+**逐条**（编号沿用评审）：
+
+| # | 事实 | 位置 |
+|---|---|---|
+| #5 | 词表的 `http` / `ui_behavior` 仍取「**先扫到的**」⇒ 依赖 `glob` 顺序（**文案**已不受影响 —— 批 B 的 M-4 已把 message 改成确定性选取）| `app/services/meta_service.py` |
+| #6 | `DELIVERABLE_MATRIX_NOT_FOUND` **实际不可达**（矩阵列 NOT NULL + FK 约束）⇒ 且 409 语义偏硬 + 没有用例断言它 | `app/services/deliverable/issue.py` |
+| #7 | 契约的 404 体（`oneOf`）与守卫的**批次结果体**形状**不一致** ⇒ 需通用 `ErrorResponse` schema（⇒ 归 `TODO-096`）| `app/api/v1/stream_batch.py` · `app/api/v1/equip_list.py` |
+| #8 | 导入结果**恒显示成功 Alert**（无论有没有失败条目 · 裁决 §6「下一步做什么」未落地）· 跳过色用 gold 而非计划里的 grey · `color` prop 未验证 | `pcs-frontend/src/pages/sim/ImportWizardPage.tsx` |
+
+**归属**：独立小批（前端 + 契约 + 词表）⇒ ⇒ ⇒ 可与**下一批**前端小批合并。
+
+✅ **本批闭了 #5 / #6 / #8**（2026-12-16 · 裁决实施批 I · T6）⇒ ⇒ ⇒
+#5 词表的 `http` / `ui_behavior` 改**确定性选取**（众数优先 · 同频取最小 ⇒ **与扫描顺序无关**
+· `ui_behavior` 由选中的 status 派生）·
+#6 `DELIVERABLE_MATRIX_NOT_FOUND` 分支**保留**（防御性 · 矩阵列 NOT NULL + FK ⇒ 实际不可达）+
+补**一条用例**断言它（monkeypatch `db.get` 返 None ⇒ 断言 `PcsError.code`）·
+#8 导入结果 Alert 不再**恒** `success`（三项全 0 失败 ⇒ `error` · 有成功但有不可靠 / 跳过 ⇒ `warning`
+· 全成功 ⇒ `success`）+ 跳过 Tag 去掉 `gold`（antd v5 **无 `grey` 预设** ⇒ 用**无色默认**）
+⇒ ⇒ ⇒ ⚠️ **#7 仍未做**（404 体 `oneOf` 与守卫的批次结果体形状不一致 ⇒ ⇒ ⇒
+归 `TODO-096` 通用 `ErrorResponse` schema）⇒ ⇒ ⇒ 本条**部分闭** ⇒ ⇒ ⇒ 仍开着。
+
+**证据**：裁决实施批 B 的 SDD 台账 `.superpowers/sdd/2026-12-14-ruling-implementation-batch2/progress.md`
+（gitignore ⇒ 本条是**仓内**唯一留痕处）。
+
+---
+
+## TODO-318: 裁决实施批 E 评审的 **2 条 LOW 残留** 🟢
+
+**证据**（2026-12-15 · 批 E 终审）：批 E 的评审产出 **4 条 HIGH**（已在本批修完：
+H1 状态机本地闸 · H2 BEDD 摊平 · H3 seed 建资产 · H4 迁移派生主键）
++ 若干 MEDIUM/LOW ⇒ ⇒ ⇒ **MEDIUM 两条已在批内修掉**
+（M1 回滚前归一化越界状态 + 只删被引用的资产 · M2 `from_string` 兜底路径显式
+`autoescape=True` overlay）⇒ ⇒ ⇒ **剩下这 2 条 LOW**：
+
+| # | 问题 | 为什么先不动 |
+|---|---|---|
+| **L1** | `ProjectTemplateGovernance.transition(..., actor: Any)` —— `actor` 的类型是 `Any` | 真类型在 `app/api/v1/config.py::_Actor` ⇒ ⇒ ⇒ **services 引 api = 层图倒挂** ⇒ ⇒ ⇒ 要么把 `_Actor` 下沉到 `services`，要么定义 `Protocol` ⇒ ⇒ ⇒ **都不是一行** ⇒ ⇒ ⇒ 等 `TODO-286`（RBAC 下沉 services）一起做 |
+| **L2** | 治理端点（`create` / 4 个转移）的**类型注解**风格不统一（`Annotated[...]` 与裸形参混用） | 纯风格 ⇒ ⇒ ⇒ **零行为影响** ⇒ ⇒ ⇒ 等下一次动这个文件时顺手统一 |
+
+⚠️ **另记一条「已消解」的**（，免得后人当成 bug 来查）—— 评审提过
+「`to_summary()` 在事务**外**被调用 ⇒ 提交后读 ORM 属性」：
+实测 `app/db/session.py:152` 的 `expire_on_commit=False` ⇒ ⇒ ⇒ 提交后属性**不失效**
+⇒ ⇒ ⇒ `to_summary()` 在 `commit_or_rollback` 块**之后**调用是**安全**的
+⇒ ⇒ ⇒ 不是缺陷 ⇒ ⇒ ⇒ **不登记**。
+
+⇒ 归属：技术债（低优先）· L1 与 `TODO-286` 合并做。
+
+⚠️ **本批不做**（2026-12-16 · 裁决实施批 I）⇒ ⇒ ⇒ 理由：**L1**（`actor: Any`）要下沉
+`_Actor` ⇒ ⇒ ⇒ = `TODO-286`（RBAC 下沉 services）⇒ ⇒ ⇒ 等那条一起做；
+**L2**（`Annotated` 风格统一）纯风格 ⇒ ⇒ ⇒ 零行为影响 ⇒ ⇒ ⇒ 等下次动这个文件时顺手统一
+⇒ ⇒ ⇒ 本条**仍开着**（两条都未动）。
+
+---
+
+## TODO-287: 镜像系统层残余（⚠️ **口径已订正 · 2026-12-14**）+ **定期重建节奏未定** ⇒ ⇒ ⇒ 🟠
+
+**来源**：2026-12-12 · 批 A6（`TODO-221` 处置后的残余）
+
+**证据**：`python3 scripts/scan_image_vulns.py --image pcs-backend:local`
+与 `--image pcs-backend:worker --system-only` ⇒ ⇒ ⇒ 系统层 HIGH/CRITICAL **29 → 6** ⇒ ⇒ ⇒ 残余：
+
+| 包 | 备注 |
+|---|---|
+| `gzip` 1.12-1 | 修复**只在 trixie** |
+| `libtasn1-6` 6.5.3-1+deb12u1 | 修复**只在 trixie** |
+| `libgcrypt20` 1.10.1-3 | 修复**只在 trixie** |
+| `openssl` ×3 | 3.0.22-1~deb12u2 已装 ⇒ 余下 3 条属别的 CVE 组合 |
+
+⚠️ **口径订正（2026-12-14 · `TODO-223` 对账后）**：上表是 **OSV 口径**（6 条）
+⇒ ⇒ ⇒ **trivy 口径下系统层 HIGH/CRITICAL = 71 条发现 / 25 个 CVE / 15 个包**
+（其中 krb5 家族 `libkrb5-3` / `libkrb5support0` / `libk5crypto3` / `libgssapi-krb5-2`
+**共 56 条**在 OSV 的 Debian 数据里**一条都没有** ⇒ ⇒ ⇒ **OSV 不是「全量」口径**）
+⇒ ⇒ ⇒ 对账全文：`docs/PCS-NOTE-镜像漏洞扫描-口径对账-2026-12-14.md`
+⇒ ⇒ ⇒ **本条的「交人」内容不变**（bookworm 内闭不了 ⇒ 换发行版 vs 显式接受），
+**但「残余 6 条」这个数字已被订正** ⇒ ⇒ ⇒ 交人时应按 **trivy 口径**看。
+
+**为什么还开着**：
+
+1. bookworm 内**没有**这些修复 ⇒ ⇒ ⇒ 要么把基础镜像换到 **trixie**（⇒ 是一次**发行版升级**
+   ⇒ ⇒ ⇒ 需回归）⇒ ⇒ ⇒ 要么**显式接受**这 6 条（登记风险）⇒ ⇒ ⇒ ⇒ **交人**。
+2. ⚠️ **「定期重建基础镜像」的节奏仍未定**（`TODO-221` 原文第 2 条）⇒ ⇒ ⇒ 那是**流程**
+   （发布节奏）⇒ ⇒ ⇒ **交人**。
+
+⚠️ **不许**把系统层写成「必须 0」的闸 ⇒ ⇒ ⇒ 会逼人做**假的承诺**（`TODO-221` 的口径仍成立）。
+
+**归属**：**交人**（发行版升级 vs 风险接受 · 发布节奏）
+
+---
+
+## TODO-292: 镜像里 **vendored Rust GUI 的 `Cargo.lock`**（9 条漏洞）⇒ OSV 口径看不见 🟡
+
+**来源**：2026-12-14 · 清理计划 §223（trivy ↔ OSV 对账）
+
+**事实**：trivy 在 `pcs-backend:local` 里扫出 **9 条 Rust 漏洞**，全部来自
+`app/vendor/CoolProp/wrappers/GUI/src-tauri/Cargo.lock`：
+
+| 严重度 | 包 | 公告 |
+|---|---|---|
+| **CRITICAL** | `zip` | CVE-2026-115905（修复 9.0.5） |
+| **HIGH** | `zip` | CVE-2026-115909（修复 9.0.0） |
+| MEDIUM | `zip` / `cookie` / `glib` / `rustls` ×2 | CVE-2026-115906 · GHSA-… |
+
+⚠️ **不是运行面** —— 那是 **vendored 的 CoolProp GUI 包装器**（Rust/Tauri），
+**本仓不构建它** ⇒ ⇒ ⇒ 但它的字节**在镜像里** ⇒ ⇒ ⇒ 只影响「镜像里有什么」，
+不影响「跑起来会怎样」。
+
+**为什么还开着**：处置方向是**镜像瘦身**（构建时排除该目录）或**显式接受**
+⇒ ⇒ ⇒ 属**取舍** ⇒ ⇒ ⇒ 交人。
+
+⚠️ **对账意义**：这 9 条 **OSV 脚本根本看不见**（它只扫 PyPI + Debian）
+⇒ ⇒ ⇒ **OSV 不是「全量」口径** ⇒ ⇒ ⇒ 任何「扫描已过」的断言都不能只看 OSV。
+
+---
+
+## TODO-293: 镜像里 **`pip` 自身 6 条 CVE**（MEDIUM 5 + LOW 1）🟢
+
+**来源**：2026-12-14 · 清理计划 §223（trivy ↔ OSV 对账）
+
+**事实**：trivy 的 `python-pkg` 结果只有 **6 条**，全部是 **`pip` 自己**的公告
+（CVE-2025-8869 / CVE-2026-13346 / CVE-2026-3219 / CVE-2026-6357 / CVE-2026-8643 /
+CVE-2026-1703），修复版本都要求 **pip ≥ 26.x** ⇒ ⇒ ⇒ 而镜像里装的是旧 pip。
+
+⚠️ **应用层 HIGH/CRITICAL = 0** ⇒ ⇒ ⇒ 这一条**不构成风险**，
+只是「镜像里有个该升的工具」⇒ ⇒ ⇒ 处置：**构建时装新版 pip**（或在构建层 `pip install -U pip`）。
+
+**归属**：纯机械（镜像构建层）⇒ ⇒ ⇒ 可在任意批落地。
+
+---
+
