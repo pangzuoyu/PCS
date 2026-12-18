@@ -49,6 +49,7 @@ from app.models.calc import (
     OpenChannelResult,
     PipeNetworkResult,
     PipingResult,
+    PsvResult,
     PsychroResult,
     PumpResult,
     ReliefResult,
@@ -124,6 +125,13 @@ RECORD_TYPE_REGISTRY: dict[str, type] = {
     # P10-H · T2 新增（2026-11-23，TODO-195）：PMS 管道材料规格
     # ⇒ ⇒ 继承 RecordMixin ⇒ ⇒ 直接吃 9 态工作流（送审 / 审批 / 作废）。
     "PmsItem": PmsItem,
+    # 批 2 Task 10 · `TODO-307` M8：PSV 选型结果（8 个来源模块里**唯一**
+    # 此前**没**登记的）⇒ ⇒ ⇒ 缺它 ⇒ ⇒ ⇒ `change-impact` 的 `_load_record`
+    # ⇒ ⇒ ⇒ 按类名找不到模型 ⇒ ⇒ ⇒ PSV 的 STALE 记录在 `confirm` /
+    # ⇒ ⇒ ⇒ `manual-adjust` 两个端点上**根本进不去**。
+    # ⚠️ 其余 7 个来源模块（PUMP / VESSEL / HEAT / CV / COOL_TOWER /
+    #    PSYCHRO / OPEN_CHANNEL）此前**已**在表里 ⇒ ⇒ ⇒ 只补缺的那一个。
+    "PsvResult": PsvResult,
 }
 
 # record_hash 截断长度（16 hex = 64 bit，与 cia_engine._CONTENT_HASH_PREFIX 一致）

@@ -1279,17 +1279,17 @@ git commit -m "feat(batch2): 重算哈希不变 ⇒ 来源与设备自动恢复 
 - 消费：Task 7（8 模块）+ Task 8（同状态联动）
 - 产出：M8 闭 —— `propagate_to_equipment` **不再是死路径**（8 个模块都能走通）
 
-- [ ] **Step 1: 写失败的测试**（**8 个模块各一例**）
+- [x] **Step 1: 写失败的测试**（**8 个模块各一例**）
 
 `test_confirm_recalc_propagates_for_each_source_module`（参数化 8 个模块的类名）·
 `test_confirm_recalc_for_unknown_record_type_is_noop`（不在 8 模块 ⇒ 仍返回 `note="not in CIA scope"` 的 noop，**不** 404）
 
-- [ ] **Step 2: 跑测试 ⇒ FAIL**
+- [x] **Step 2: 跑测试 ⇒ FAIL**
 
 Run: `cd pcs-backend && uv run pytest tests/api/v1/test_change_impact_all_modules.py -v`
 Expected: FAIL（7 个模块红 ⇒ 当前只放行 `PipingResult`）
 
-- [ ] **Step 3: 放开白名单**
+- [x] **Step 3: 放开白名单**
 
 `confirm_recalc`：`if record_type not in {"PipingResult"}` ⇒ 改成「按 `SOURCE_MODULE_SPECS` 的 **类名集合** + `PipingResult`」判断 ⇒
 `_load_record` 的 `RECORD_TYPE_REGISTRY` ⇒ 补 8 个来源类名 ⇒（**真相源派生**，不手抄）。
@@ -1306,12 +1306,12 @@ Expected: FAIL（7 个模块红 ⇒ 当前只放行 `PipingResult`）
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **影响既有行为** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **显式登记**（`TODO-338`）⇒ ⇒ ⇒ **待人核**
 ⇒ ⇒ ⇒ **不许**在本 Task 顺手改（不在裁决范围 ⇒ 不代裁）。
 
-- [ ] **Step 4: 跑测试 ⇒ PASS**
+- [x] **Step 4: 跑测试 ⇒ PASS**
 
 Run: `cd pcs-backend && uv run pytest tests/api/v1/test_change_impact_all_modules.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pcs-backend/app/api/v1/change_impact.py pcs-backend/tests/api/v1/test_change_impact_all_modules.py
@@ -1321,6 +1321,36 @@ git commit -m "feat(batch2): propagate_to_equipment 放行 8 个来源模块（T
 **判据**：8 条用例 PASS · `PipingResult` 的旧行为**逐字未变**。
 
 **风险**：⚠️ 这是**最后一个** Task 才放行 ⇒ ⇒ ⇒ 中途（Task 7/8 已落、Task 10 未落）会有一小段「8 模块已标 STALE · 设备联动按旧口径」的**行为窗口** ⇒ ⇒ ⇒ **本批内闭环** ⇒ ⇒ ⇒ **不许**把 Task 10 推到下一批。
+
+**落地偏离（2026-12-18 · 实测后改口径 · 四处）**
+
+① **白名单按「真相源派生」** ⇒ 计划写「按 `SOURCE_MODULE_SPECS` 的类名集合 +
+`PipingResult`」⇒ ⇒ ⇒ 落地成 `CIA_PROPAGATE_RECORD_TYPES`（**frozenset** · 派生）
+⇒ ⇒ ⇒ **不许**用「`RECORD_TYPE_REGISTRY` 里的一切」（那是**血缘**注册表 ·
+`CostEstResult` 等**不是**设备来源模块 ⇒ 放行它们会让 `propagate_to_equipment`
+走「找不到 spec ⇒ 返回 0」⇒ ⇒ ⇒ **看似成功、实则没联动**）⇒ ⇒ ⇒ 用例钉住
+（`test_confirm_recalc_for_unknown_record_type_is_noop` ⇒ 仍 noop · **不** 404）。
+
+② **取记录改成复用 `_load_record`** ⇒ 计划只写「`RECORD_TYPE_REGISTRY` 补 8 个
+来源类名」⇒ ⇒ ⇒ 实测发现**只缺 1 个**（`PsvResult`）⇒ ⇒ ⇒ 落地：
+`confirm_recalc` 里原先硬编码的 `PipingResult` + `pipe_id` 查询改成
+`_load_record(session, record_type, record_id)`（按 `record_type` 解析模型 +
+PK 列）⇒ ⇒ ⇒ `PipingResult` 的查询**逐字未变**（PK 列 = `pipe_id`）⇒ ⇒ ⇒
+且 404 文案与 `confirm` / `manual-adjust` **同形**（存在性不泄露）。
+
+③ **注册表 22 → 23 类** ⇒ ⇒ ⇒ 连带改 `tests/architecture/test_p5_0_2_heat_extend.py`
+的**计数钉子**（== 22 ⇒ == 23）⇒ ⇒ ⇒ `scripts/check_vocab_consistency.py` C2
+（键 == 类名）仍 exit 0（23 个键）⇒ ⇒ ⇒ **零迁移**。
+
+④ **用例从 2 条（8 参数化 + 1 noop）实际是 9 条** ⇒ ⇒ ⇒ 计划原文说「8 条用例
+PASS」⇒ ⇒ ⇒ 实际 8 个参数化 + 1 noop = **9 条** ⇒ ⇒ ⇒ 全部 PASS
+⇒ ⇒ ⇒ RED 实证：**8 failed / 1 passed** ⇒ ⇒ ⇒ GREEN：**9 passed**。
+
+⚠️ **不在本 Task 顺手改**（登记 ⇒ 待人核）：`confirm_recalc` 调的
+`engine.scan_stale()` 仍是**全局**（**无** `project_id`）⇒ ⇒ ⇒ 跨项目连带标
+STALE ⇒ ⇒ ⇒ 计划明写「**不许**在本 Task 顺手改（不在裁决范围 ⇒ 不代裁）」⇒
+⇒ ⇒ 已登记 `TODO-338`（Task 7 起就在）⇒ ⇒ ⇒ **仍开着**。
+
 
 ---
 
