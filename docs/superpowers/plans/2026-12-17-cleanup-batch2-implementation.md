@@ -1104,6 +1104,9 @@ git commit -m "feat(batch2): CIA 哈希扫描扩到 8 个来源模块（TODO-306
 - Modify: `pcs-backend/app/services/equip_list/linkage.py:67`（来源状态 ⇒ 设备**同状态**映射）
 - Create: `pcs-backend/app/api/v1/equip_list_restore.py`（**人工恢复**端点）或 Modify `app/api/v1/equip_list.py`
 - Test: `pcs-backend/tests/services/equip_list/test_source_state_linkage_same_state.py` + `tests/api/v1/test_equip_list_restore.py`
+- ⚠️ **落地时补上（原清单漏了 · 偏离 D11）**：`pcs-backend/tests/test_state_machine.py`
+  ⇒ ⇒ ⇒ 它**钉** `StateTransition` 的**条目数**（原 13）⇒ ⇒ ⇒ 加 2 个事件 ⇒ ⇒ ⇒ 必红
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「只钉计数、不替人裁 ADR」的处置见 QA 报告 §5.0 · HIGH-2
 
 **Interfaces:**
 - 消费：Task 7 的 8 模块扫描（联动才有意义）
@@ -1362,25 +1365,28 @@ STALE ⇒ ⇒ ⇒ 计划明写「**不许**在本 Task 顺手改（不在裁决�
 - Modify: `pcs-backend/app/schemas/ai.py:50`（`AiKnowledgeSearchRequest` 加 `context: AiContext | None`）
 - Test: `pcs-backend/tests/api/v1/test_ai_project_role_guard.py`
 - Modify: `pcs-backend/tests/api/v1/test_ai_routes.py`（**四处既有函数会被新闸拦成 403** ⇒ 见下方「已知必红」清单 ⇒ **改夹具，不改断言语义**）
+- ⚠️ **落地时补上（原清单漏了 · 偏离 D10）**：`pcs-backend/tests/api/v1/test_ai_audit_middleware.py`
+  ⇒ ⇒ ⇒ **8 条**要走到路由的请求（断 501 / 422）在加闸后全变 **403**
+  ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 「改夹具、不改断言语义」的**同一类**问题 ⇒ ⇒ ⇒ 但**清单里没列** ⇒ ⇒ ⇒ 默认车道首跑 **8 failed**
 
 **Interfaces:**
 - 消费：裁决 **P4**（项目 6 角色里 **`DESIGNER` + `PROJECT_LEAD`** 可调 AI · 其余 **403**）
 - 产出：403 错误码 **`PROJECT_ROLE_FORBIDDEN`**（**复用既有域码** —— `app/api/v1/_guard.py::require_project_role` 已在用它 ⇒ ⇒ ⇒ **不新造近义码**）⇒
   角色集合进**文案** ⇒ ⇒ ⇒ 自动进 `/meta/error-codes` 的 `message` ⇒ ⇒ ⇒ 前端可查。
 
-- [ ] **Step 1: 写失败的测试**（**五个端点各一例** + 两条边界）
+- [x] **Step 1: 写失败的测试**（**五个端点各一例** + 两条边界）
 
 `test_ai_endpoints_allow_designer` / `test_ai_endpoints_allow_project_lead`（参数化 5 个端点 ⇒ 通过 ⇒ **仍是 501**（未实现）⇒ 但**不是** 403）·
 `test_ai_endpoints_forbid_checker_approver_reviewer_viewer`（参数化 4 角色 × 5 端点 ⇒ **403** `PROJECT_ROLE_FORBIDDEN`）·
 `test_ai_without_project_context_is_403`（无 `context.project_id` ⇒ 403）·
 `test_ai_role_set_is_in_meta_error_codes`（`/meta/error-codes` 里 `PROJECT_ROLE_FORBIDDEN` 的 message **含** `DESIGNER` 与 `PROJECT_LEAD`）
 
-- [ ] **Step 2: 跑测试 ⇒ FAIL**
+- [x] **Step 2: 跑测试 ⇒ FAIL**
 
 Run: `cd pcs-backend && uv run pytest tests/api/v1/test_ai_project_role_guard.py -v`
 Expected: FAIL（当前任何已认证用户都能进）
 
-- [ ] **Step 3: 实现项目角色闸**
+- [x] **Step 3: 实现项目角色闸**
 
 `app/api/v1/ai/routes.py` 新增依赖 `_ai_project_role_guard`：
 ① 取 `request.context.project_id` ⇒ **缺 ⇒ 403**（无项目 ⇒ 无项目角色 ⇒ 不可调）⇒
@@ -1392,7 +1398,7 @@ Expected: FAIL（当前任何已认证用户都能进）
 ⚠️ **`project_id` 是 `str` 不是 `UUID`**（`app/schemas/ai.py:36`）⇒ ⇒ ⇒ 解析失败（不是合法 UUID）⇒ ⇒ ⇒ **422 `VALIDATION_ERROR`**（**不是** 403：403 的语义是「你没这个项目的角色」；解析失败 = **请求体坏了**）⇒ ⇒ ⇒ 解析**成功**才进 ② ③。
 ⚠️ **四个请求体已有 `context`**（`AiIntentRequest` / `AiEquipmentRecommendRequest` / `AiExplainRequest` / `AiDocumentExtractRequest`）⇒ ⇒ ⇒ **只有 `AiKnowledgeSearchRequest` 缺** ⇒ ⇒ ⇒ 别把五个都改。
 
-- [ ] **Step 3.5: 既有 4 处 AI 用例改夹具（**不改断言语义**）**
+- [x] **Step 3.5: 既有 4 处 AI 用例改夹具（**不改断言语义**）**
 
 ⚠️ 新闸把「无项目上下文的已认证请求」从 **501** 变成 **403** ⇒ ⇒ ⇒ `tests/api/v1/test_ai_routes.py` 的**四处函数**会红：
 
@@ -1412,21 +1418,21 @@ headers = {"Authorization": f"Bearer {create_access_token(subject='test-designer
 ⚠️ token 的 `sub` 必须是 `"test-designer"`（= `grant_actor_project` 用的用户名 ⇒ ⇒ ⇒ 派生 user_id 一致 ⇒ ⇒ ⇒ `check_project_access_or_404` 才认）。
 ⚠️ `strict_client` **不自动补授权** ⇒ ⇒ ⇒ **必须**显式 `grant_actor_project`（用 `client` fixture 会自动补 ⇒ ⇒ ⇒ 那样测不到守卫 ⇒ ⇒ ⇒ **用 `strict_client`**）。
 
-- [ ] **Step 4: 给 `AiKnowledgeSearchRequest` 加 `context`**
+- [x] **Step 4: 给 `AiKnowledgeSearchRequest` 加 `context`**
 
 ⚠️ 该端点**原本没有** `context` ⇒ ⇒ ⇒ 无法按项目判角色 ⇒ ⇒ ⇒ **加字段**（契约变 ⇒ Task 12 滚基线）。
 
-- [ ] **Step 5: 契约补 403 分支**
+- [x] **Step 5: 契约补 403 分支**
 
 `_AI_501`（`responses=` 字典）⇒ 加 `403: {"model": ErrorResponse, "description": "项目角色不足（DESIGNER / PROJECT_LEAD）"}` ⇒
 ⇒ ⇒ ⇒ 五个端点**各**带 ⇒ ⇒ ⇒ 前端按码分流的分支**有 403 可走**。
 
-- [ ] **Step 6: 跑测试 ⇒ PASS**
+- [x] **Step 6: 跑测试 ⇒ PASS**
 
 Run: `cd pcs-backend && uv run pytest tests/api/v1/test_ai_project_role_guard.py tests/api/v1/test_ai_routes.py -v`
 Expected: PASS（新文件 + 改过夹具的既有文件）
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add pcs-backend/app/api/v1/ai/routes.py pcs-backend/app/schemas/ai.py pcs-backend/tests/api/v1/test_ai_project_role_guard.py pcs-backend/tests/api/v1/test_ai_routes.py
@@ -1450,7 +1456,7 @@ git commit -m "feat(batch2): AI 端点按项目角色分权 + 契约补 403 分�
 - 消费：Task 3~11 的**契约变更**（409 域码进 `/meta/error-codes` · 发布响应体变 · `DeliverableType.EQUIP_LIST` · AI 403 分支 · `AiKnowledgeSearchRequest.context`）
 - 产出：基线与生成物一致 ⇒ 前端三闸 clean
 
-- [ ] **Step 1: 重生成模块依赖图 + ORM 摘要**
+- [x] **Step 1: 重生成模块依赖图 + ORM 摘要**
 
 ```bash
 cd pcs-backend && uv run python scripts/gen_module_dependencies.py
@@ -1458,7 +1464,7 @@ cd pcs-backend && uv run python scripts/gen_module_dependencies.py
 
 ⚠️ 本批**不改 ORM 列** ⇒ ⇒ ⇒ `schema_compact_orm.md` **应无 diff** ⇒ ⇒ ⇒ 有 diff ⇒ **停**（说明有人改了列没登记）。
 
-- [ ] **Step 2: 滚 openapi 基线**（⚠️ **基线 = 当前 spec 的副本** ⇒ 滚法 = `cp`）
+- [x] **Step 2: 滚 openapi 基线**（⚠️ **基线 = 当前 spec 的副本** ⇒ 滚法 = `cp`）
 
 ```bash
 cd pcs-backend && uv run python scripts/export_openapi.py     # 重生成 docs/openapi.json
@@ -1469,13 +1475,13 @@ bash pcs-backend/scripts/gate_08_openapi_contract.sh --check-baseline   # 期望
 ⚠️ `gate_08_openapi_contract.sh` **没有** `--update-baseline` ⇒ ⇒ ⇒ 滚基线的动作就是上面的 `cp`（与批 1 同款）。
 ⚠️ 重生成后 `git diff` 若**空** ⇒ ⇒ ⇒ 无契约漂移 ⇒ ⇒ ⇒ **不滚基线**（省一次无谓的 diff）。
 
-- [ ] **Step 3: 前端 snapshot 与后端 spec 不得漂移**
+- [x] **Step 3: 前端 snapshot 与后端 spec 不得漂移**
 
 ```bash
 bash pcs-frontend/scripts/check-api-drift.sh   # 期望 exit 0
 ```
 
-- [ ] **Step 4: 前端三闸**
+- [x] **Step 4: 前端三闸**
 
 ```bash
 cd pcs-frontend && npm run typecheck    # 期望 clean
@@ -1485,13 +1491,13 @@ cd pcs-frontend && npm run test > .tmp/fe-test.log 2>&1; echo "exit=$?"   # ⚠�
 ⚠️ **判退出码必须绕过管道**（`| tail` ⇒ `$?` 是 `tail` 的 ⇒ **假绿**）。
 ⚠️ `npm run test` ≥ 上批 baseline（批 1：162 文件 / 1383 用例）。
 
-- [ ] **Step 5: 契约体检闸**
+- [x] **Step 5: 契约体检闸**
 
 ```bash
 cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py   # 裸字段 ≤ 71
 ```
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add pcs-backend/docs/openapi.json pcs-backend/docs/openapi-baseline.json pcs-frontend/openapi.snapshot.json pcs-frontend/src/types/api.d.ts pcs-backend/docs/architecture/module-dependencies.md
@@ -1502,6 +1508,26 @@ git commit -m "chore(batch2): 滚 openapi 基线 + 重生成前端类型与生�
 
 **风险**：⚠️ 前端**本批无 UI 改动**（发布向导在批 3 = `TODO-312`）⇒ ⇒ ⇒ 前端只需**类型**跟上 ⇒ ⇒ ⇒ 但契约变 ⇒ ⇒ ⇒ **三闸必重跑**。
 
+#### 落地实况（2026-12-18 · commit `542c7a38`）
+
+| Step | 结果 |
+|---|---|
+| 1 | `gen_module_dependencies.py` ⇒ **无 diff**（Task 10 已在 `583d039c` 滚过）· `gen_compact_orm.py` ⇒ **有 diff**（109 表）|
+| 2 | `export_openapi.py` ⇒ **无 diff**（Task 11 的契约改动已在 `583d039c` 那次重生成里进去了）· 基线落后 3 路径 + 5 schema ⇒ `cp` 滚 ⇒ `gate_08 --check-baseline` **exit 0** |
+| 3 | `check-api-drift.sh` ⇒ **exit 0**（snapshot 与 spec 完全一致）|
+| 4 | `typecheck` **exit 0** · `lint` **exit 0** · `test` **exit 0**（**163 文件 / 1387 用例** ⇒ 比批 1 baseline 162/1383 **+1 文件 +4 用例**）|
+| 5 | `check_openapi_payload_coverage.py` ⇒ **exit 0**（裸字段 **71** = 基线上限 71 · 未涨）|
+
+⚠️ **落地偏离（两处）**：
+1. **Step 1 说「本批不改 ORM 列 ⇒ `schema_compact_orm.md` 应无 diff」⇒ 但有 diff** ⇒
+   **不是**「有人改了列没登记」⇒ 是 **Task 2b 的新表** `project_issuance_matrix_bindings`
+   （`522a85d6` 加了 ORM + `p10_030` 迁移 ⇒ 但当时**没重生成这份摘要**）⇒
+   ⇒ ⇒ 本次补上（108 → **109** 表）⇒ ⇒ ⇒ **计划原文漏了 Task 2b 这条**。
+2. **前端 vitest 首跑 1 红** ⇒ `ProjectTemplatePage.test.tsx` 的 RF-6（`waitFor` 超时）
+   ⇒ ⇒ ⇒ **单跑该文件 ⇒ 9/9 PASS** ⇒ ⇒ ⇒ **全量重跑 ⇒ 163/163 全绿 exit 0**
+   ⇒ ⇒ ⇒ ⇒ 判为**负载型 flake**（非本批引入：该文件最后一次改在 batch-g · 本批前端只动了
+   `openapi.snapshot.json` / `api.d.ts` / mock seed）⇒ ⇒ ⇒ **登记到 `TODOS.md`（MEDIUM）**。
+
 ---
 
 ### Task 13: 批末闸门 + 台账留痕
@@ -1509,13 +1535,13 @@ git commit -m "chore(batch2): 滚 openapi 基线 + 重生成前端类型与生�
 **Files:**
 - Modify: `TODOS.md`（8 条的结论 + 关键结论块）
 - Modify: `docs/archives/TODOS-closed.md`（闭掉的条目搬进归档）
-- Create（本地，不入库）: `.gstack/qa-reports/qa-report-pcs-backend-2026-12-17-cleanup-batch2.md`
+- Create（本地，不入库）: `.gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md`（⚠️ **实际文件名** · 计划原文写的是 `…-2026-12-17-cleanup-batch2.md` ⇒ 与落地不一致 ⇒ **以实际为准**）
 
 **Interfaces:**
 - 消费：本批全部 Task 的产出
 - 产出：QA 报告（本地）+ 台账留痕（**入库**）
 
-- [ ] **Step 1: 五条车道（**逐条列名 + 跑没跑 + 多少 passed + skip 数**）**
+- [x] **Step 1: 五条车道（**逐条列名 + 跑没跑 + 多少 passed + skip 数**）**
 
 ```bash
 cd pcs-backend && bash scripts/pytest_default.sh      # 默认车道（skip ≤ 388）
@@ -1528,7 +1554,7 @@ cd pcs-backend && uv run pytest -m visual            # 视觉车道
 ⚠️ 默认车道的结论**必须写 skip 数** ⇒ ⇒ ⇒ 与上批（388）比 ⇒ ⇒ ⇒ skip **只许减不许涨**（涨了必须解释）。
 ⚠️ `pg` / `e2e` 标记的用例平时被**静默跳过** ⇒ ⇒ ⇒ 默认车道的绿灯**证明不了**它们跑过 ⇒ ⇒ ⇒ 必须走上面两个脚本。
 
-- [ ] **Step 2: 11 条仓内闸门（**逐条退出码**；+ 5 条车道 = 16）**
+- [x] **Step 2: 11 条仓内闸门（**逐条退出码**；+ 5 条车道 = 16）**
 
 ```bash
 bash scripts/check_docs_complete.sh
@@ -1545,22 +1571,22 @@ bash pcs-backend/scripts/gate_08_openapi_contract.sh --check-baseline
 ```
 ⚠️ `check_migration_idempotency.py` 在 **`pcs-backend/scripts/`** ⇒ ⇒ ⇒ **路径要带 `pcs-backend/` 前缀**（仓根裸跑会报 No such file）。
 
-- [ ] **Step 3: 两库 `alembic check`（**独立进程** + **直查库**）**
+- [x] **Step 3: 两库 `alembic check`（**独立进程** + **直查库**）**
 
 按 Task 2 Step 6 的配方 ⇒ `pcs` 一次 · `pcs_test` 一次 ⇒ 各 exit 0 ⇒ 各直查 `alembic_version` = `p10_029`。
 ⚠️ **退出码是 255**（不是 1）⇒ ⇒ ⇒ 判据**只由〔判据=退出码〕承载** ⇒ ⇒ ⇒ 别按 `== 1` 写。
 
-- [ ] **Step 4: 浏览器回归**
+- [x] **Step 4: 浏览器回归**
 
 `npm run dev`（5173）⇒ 登录 200 + 仪表盘渲染 + 各路由可达 + 控制台无 antd/React/TS error + 核心 mock 端点无 404。
 ⚠️ 本批**改了发布响应体** ⇒ ⇒ ⇒ `/equipment-list` 页**若**调发布端点 ⇒ 契约变 ⇒ ⇒ ⇒ 断言按新形状。
 
-- [ ] **Step 5: 台账留痕（**入库**）**
+- [x] **Step 5: 台账留痕（**入库**）**
 
 `TODOS.md`：8 条各写结论（闭 / 部分闭 + 理由）⇒ `docs/archives/TODOS-closed.md` 搬进去 ⇒
 ⇒ ⇒ ⇒ **`scripts/check_todo_ledger.py` exit 0**（还开数 = 20 − 本批闭掉的）⇒ ⇒ ⇒ **不许**手改计数。
 
-- [ ] **Step 6: 偏离登记（**必须写**）**
+- [x] **Step 6: 偏离登记（**必须写**）**
 
 本批**已知偏离**（写进 `TODOS.md` 与 QA 报告）：
 ① `ROLE_FORBIDDEN` ⇒ 复用 `PROJECT_ROLE_FORBIDDEN`（Task 11）·
@@ -1569,7 +1595,7 @@ bash pcs-backend/scripts/gate_08_openapi_contract.sh --check-baseline
 ④ `EquipmentStatus='D'` 的恢复值待人工（Task 8）·
 ⑤ 未核完的矩阵旧值（Task 2 Step 8）。
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add TODOS.md docs/archives/TODOS-closed.md
@@ -1579,6 +1605,56 @@ git commit -m "chore(batch2): 台账留痕 + 批末闸门结论（8 条 A 组落
 **判据**：五条车道逐条有结论（含 skip 数）· 16 闸门逐条 exit 0 · 两库 `alembic check` 各 0（独立进程 + 直查）· 前端三闸 clean · 浏览器回归全绿 · 台账闸 exit 0。
 
 **风险**：⚠️ `.gstack/` 已 gitignore ⇒ ⇒ ⇒ 报告**只落本地** ⇒ ⇒ ⇒ **关键结论必须同步进 `TODOS.md`**（Step 5）。
+
+---
+
+## 落地实况（2026-12-18 · 批末回填）
+
+> **QA 报告**（本地 · `.gstack/` 已 gitignore）：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-18-batch2.md`
+> ⇒ ⇒ ⇒ ⚠️ **文件名与本计划 Task 13 的「Files」段不一致**（计划写 `…-2026-12-17-cleanup-batch2.md`）⇒ ⇒ ⇒ **以实际为准**。
+
+### A · 五条车道（逐条列名 · 跑没跑 · 多少 passed · skip 数）
+
+| # | 车道 | 跑没跑 | 结果 | 退出码 |
+|---|---|---|---|---|
+| 1 | 默认 `pytest_default.sh` | ✅ | **8056 passed** · **392 skipped**（= 预算 392 · 上批 388 ⇒ **+4 skip** ⇒ 逐条定位 = **加覆盖**，见报告 §1.1）· 8 deselected · 1 xfailed · **1314.99s（0:21:54 · 批末干净串行复跑）** | **0** |
+| 2 | PG `pytest_pg.sh` | ✅ | **64 passed** · 8393 deselected · 83.06s | **0** |
+| 3 | E2E `pytest_e2e.sh` | ✅ | **56 passed** · 8401 deselected · 23.89s | **0** |
+| 4 | 真库 `pytest_pcs_test.sh` | ✅ | **104 passed** · 8353 deselected | **0** |
+| 5 | 视觉 `pytest -m visual` | ✅ | **4 passed** · 8453 deselected | **0** |
+
+⇒ ⇒ ⇒ **PG 与 E2E 串行**（同库 ⇒ DDL 等锁）⇒ ⇒ ⇒ 真库串行 ⇒ ⇒ ⇒ 视觉最后。
+
+### B · ⚠️ 「批末 HIGH = 0」是**修出来的**（批内 **5 个 HIGH**）
+
+**三条车道首跑都红** ⇒ ⇒ ⇒ 共 **5 个 HIGH** ⇒ ⇒ ⇒ **全部**「首跑红 ⇒ 定位 ⇒ 批内修 ⇒ 复跑绿」
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **没有一条是「把断言改松 / 放宽闸」**：
+
+| # | 车道 | 失败 | 根因 | 处置 |
+|---|---|---|---|---|
+| HIGH-1 | 默认 | **8** | Task 11 加项目角色闸 ⇒ 「已认证 + 无项目上下文」从 501/422 变 **403** ⇒ 计划文件清单**漏了** `tests/api/v1/test_ai_audit_middleware.py` | 补**放行的项目上下文** ⇒ 断言语义不变 ⇒ **D10** |
+| HIGH-2 | 默认 | **1** | Task 8 加 2 个状态事件 ⇒ 枚举 13 ≠ 15 ⇒ 计划文件清单**漏了** `tests/test_state_machine.py` | 计数钉 **15** ⇒ **D11** |
+| HIGH-3 | E2E | **2** | 同 HIGH-1 ⇒ 两条 E2E 送 `"context": None` ⇒ **403** ⇒ 计划漏了**两个 E2E 文件** | 补 `e2e_seed` 的 `context.projectId` ⇒ 501 / 审计行断言不动 ⇒ **D12** |
+| HIGH-4 | PG | **2** | **PG 测试栈 `pcs_pgtest` 停在 `p10_028`** ⇒ 旧种子行的 `version_purpose='DESIGN'` ⇒ `p10_029` 的残留检查**按设计** `raise RuntimeError` ⇒ `p10_030` 上不去 ⇒ 新表不存在 | **只删测试栈里的过时种子行** ⇒ ⚠️ **没有**给 `DESIGN` 加映射（**M1 未核 ⇒ 不代裁产品口径**）⇒ 登记 **`TODO-349`** ⇒ **D13** |
+| HIGH-5 | PG | **1** | `p10_030` 新增一张表 ⇒ `tests/test_schema.py::test_table_count` 仍钉 **109**（该用例是 `@pytest.mark.pg` ⇒ 默认车道看不见） | 钉 **110** + 注释记来由 |
+
+### C · 偏离（**13 条** · D1~D13）
+
+⇒ ⇒ ⇒ **D12 / D13 是批末新增的**（D12 = 计划 Task 11 文件清单漏两个 E2E 文件 · D13 = 计划 Task 13 车道清单没覆盖「PG 测试栈可能是旧种子状态」）
+⇒ ⇒ ⇒ 完整表见 QA 报告 §6。
+
+### D · 台账
+
+**还开 20 → 37** · **已闭 280 → 286**（`scripts/check_todo_ledger.py` ⇒ exit 0）
+⇒ ⇒ ⇒ **不按计划写的「12」硬凑** ⇒ ⇒ ⇒ 本批 **6 条整闭** + **2 条部分闭**
+⇒ ⇒ ⇒ 落地过程**显式登记 23 条**待裁 / 已知缺口（严闸的代价 · **不许偷偷放宽**）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 含批末新增 **`TODO-349`**（PG 测试栈存量旧值 ⇒ 需要**可脚本化**的清理路径）
+
+### E · ⚠️ 唯一仍欠着的是**人核**
+
+**M1 / M4 / M5 未核字** ⇒ ⇒ ⇒ **M1 补核前 `DESIGN` 一行都不能进库**（进了迁移当场炸 ⇒ **这是设计意图，不是故障**）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⚠️ **实测已证**：PG 测试栈里**真的**有过 `DESIGN` 行（⇒ 不是理论风险）
+⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **M1 的优先级比计划里写的更高**（见 `TODO-330` / `TODO-349`）。
 
 ---
 

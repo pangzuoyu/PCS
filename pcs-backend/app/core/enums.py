@@ -441,9 +441,14 @@ class ActualDataStatus(str, enum.Enum):
 
 
 class StateTransition(str, enum.Enum):
-    """Sprint 2 状态机 13 项事件（ADR-0002 + ADR-0024 锁定）。
+    """Sprint 2 状态机 15 项事件（ADR-0002 + ADR-0024 锁定）。
 
     CONFIRM_CHANGE_PENDING 已合并到 RESOLVE_STALE_CHANGED（同一 STALE→CHANGE_PENDING 路径）。
+
+    ⚠️ **15 ≠ 13**：批 2 Task 8（`TODO-301` ①② · 裁决 A3-①）加了 2 个事件
+    （`MARK_CHANGED` · `RESTORE_FROM_OBSOLETE`）⇒ ⇒ ⇒ **计划外新增**
+    ⇒ ⇒ ⇒ 已登记 `TODO-341`（偏离登记 · 待裁）⇒ ⇒ ⇒ 守卫用例
+    `tests/test_state_machine.py::test_state_transition_enum_has_15_entries` 钉住计数。
     """
 
     SUBMIT_FOR_CHECK = "SUBMIT_FOR_CHECK"

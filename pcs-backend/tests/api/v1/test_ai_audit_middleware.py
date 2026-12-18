@@ -74,6 +74,32 @@ def designer_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+@pytest_asyncio.fixture
+async def ai_project_id(make_granted_project) -> str:
+    """给 `test-designer` 一个**真实项目** + 项目内 `DESIGNER` 角色。
+
+    ## 为什么需要它（批 2 Task 11 · `TODO-150`）
+
+    AI 端点现在有**项目角色闸** ⇒ ⇒ ⇒ 「已认证 + **无项目上下文**」
+    ⇒ **403**（不再是 501 / 422）⇒ ⇒ ⇒ 本文件里那些**要走到路由**的请求
+    （断言 501 / 422 的那几条）**必须**带一个放行的项目上下文
+    ⇒ ⇒ ⇒ 否则断言的 501 / 422 全变 403 ⇒ ⇒ ⇒ **测的东西就变了**。
+
+    ⚠️ **角色闸本身另有专测**（`tests/api/v1/test_ai_project_role_guard.py`）
+    ⇒ ⇒ ⇒ 本文件只管**审计中间件** ⇒ ⇒ ⇒ **不重复测角色闸**。
+
+    ⚠️ `make_granted_project` 授的是**项目内** `DESIGNER`
+    ⇒ ⇒ ⇒ 命中放行角色集（`DESIGNER` / `PROJECT_LEAD`）。
+    """
+    proj = await make_granted_project("test-designer")
+    return str(proj.project_id)
+
+
+def _ctx(project_id: str) -> dict:
+    """请求体的项目上下文（`context.projectId` = 驼峰别名）。"""
+    return {"context": {"projectId": project_id}}
+
+
 @pytest.fixture(autouse=True)
 def recorded_audits(monkeypatch) -> list[dict]:
     """截住中间件的入队（**不真连 Redis**）。
@@ -112,13 +138,15 @@ async def _count(db) -> int:
     return int((await db.execute(select(func.count()).select_from(AiAuditLog))).scalar_one())
 
 
-async def test_ai_request_body_still_reaches_pydantic(ai_client, designer_headers) -> None:
+async def test_ai_request_body_still_reaches_pydantic(
+    ai_client, designer_headers, ai_project_id
+) -> None:
     """⚠️ **Review Focus #2** —— 中间件读 body 后，下游仍能校验 body
     ⇒ 缺字段 ⇒ **422**（不是 501）。
     """
     resp = await ai_client.post(
         "/api/v1/ai/intent",
-        json={"not_text": "x"},
+        json={"not_text": "x", **_ctx(ai_project_id)},
         headers=designer_headers,
     )
 
@@ -137,14 +165,14 @@ async def test_request_id_is_server_generated_uuid(ai_client, designer_headers) 
 
 
 async def test_client_request_id_is_stored_not_generated(
-    ai_client, designer_headers, recorded_audits
+    ai_client, designer_headers, recorded_audits, ai_project_id
 ) -> None:
     """带 X-Request-ID ⇒ 审计里 client_request_id = 该值；不带 ⇒ None
     （**服务端不造**）。
     """
     resp = await ai_client.post(
         "/api/v1/ai/intent",
-        json={"text": "x"},
+        json={"text": "x", **_ctx(ai_project_id)},
         headers={**designer_headers, "X-Request-ID": "client-abc-123"},
     )
 
@@ -175,14 +203,16 @@ async def test_non_ai_paths_are_not_audited(ai_client, designer_headers, recorde
 
 
 async def test_audit_is_enqueued_not_written_inline(
-    ai_client, db_session, designer_headers, recorded_audits
+    ai_client, db_session, designer_headers, recorded_audits, ai_project_id
 ) -> None:
     """审计**异步**（入队）⇒ 端点不因审计写库慢而变慢。
 
     ⇒ 断言：**表里没有行**（写库发生在 worker 侧），但**入队发生了**。
     """
     resp = await ai_client.post(
-        "/api/v1/ai/intent", json={"text": "x"}, headers=designer_headers
+        "/api/v1/ai/intent",
+        json={"text": "x", **_ctx(ai_project_id)},
+        headers=designer_headers,
     )
 
     assert resp.status_code == 501, resp.text
@@ -227,10 +257,14 @@ async def test_large_body_is_not_hashed(
     assert recorded_audits[-1]["sanitized_request_hash"] is None
 
 
-async def test_small_body_is_hashed(ai_client, designer_headers, recorded_audits) -> None:
+async def test_small_body_is_hashed(
+    ai_client, designer_headers, recorded_audits, ai_project_id
+) -> None:
     """body ≤ 1MB ⇒ 有哈希（且是 `sha256:` 前缀）。"""
     resp = await ai_client.post(
-        "/api/v1/ai/intent", json={"text": "x"}, headers=designer_headers
+        "/api/v1/ai/intent",
+        json={"text": "x", **_ctx(ai_project_id)},
+        headers=designer_headers,
     )
 
     assert resp.status_code == 501, resp.text
@@ -239,11 +273,13 @@ async def test_small_body_is_hashed(ai_client, designer_headers, recorded_audits
 
 
 async def test_audit_records_the_endpoint_and_duration(
-    ai_client, designer_headers, recorded_audits
+    ai_client, designer_headers, recorded_audits, ai_project_id
 ) -> None:
     """审计里带**端点路径**与**耗时**。"""
     resp = await ai_client.post(
-        "/api/v1/ai/intent", json={"text": "x"}, headers=designer_headers
+        "/api/v1/ai/intent",
+        json={"text": "x", **_ctx(ai_project_id)},
+        headers=designer_headers,
     )
 
     assert resp.status_code == 501, resp.text
@@ -255,11 +291,13 @@ async def test_audit_records_the_endpoint_and_duration(
 
 
 async def test_audit_records_the_authenticated_user(
-    ai_client, designer_headers, recorded_audits
+    ai_client, designer_headers, recorded_audits, ai_project_id
 ) -> None:
     """认证成功 ⇒ user_id 是**派生值**（与登录路径同口径）。"""
     resp = await ai_client.post(
-        "/api/v1/ai/intent", json={"text": "x"}, headers=designer_headers
+        "/api/v1/ai/intent",
+        json={"text": "x", **_ctx(ai_project_id)},
+        headers=designer_headers,
     )
 
     assert resp.status_code == 501, resp.text
@@ -370,7 +408,7 @@ async def test_deeply_nested_body_still_leaves_an_audit_row(
 
 
 async def test_audit_hash_is_computed_off_the_event_loop(
-    ai_client, designer_headers, recorded_audits, monkeypatch
+    ai_client, designer_headers, recorded_audits, monkeypatch, ai_project_id
 ) -> None:
     """⚠️ **评审 #18** —— 哈希必须**离开事件循环**。
 
@@ -390,7 +428,9 @@ async def test_audit_hash_is_computed_off_the_event_loop(
     monkeypatch.setattr(asyncio, "to_thread", spy)
 
     resp = await ai_client.post(
-        "/api/v1/ai/intent", json={"text": "x"}, headers=designer_headers
+        "/api/v1/ai/intent",
+        json={"text": "x", **_ctx(ai_project_id)},
+        headers=designer_headers,
     )
 
     assert resp.status_code == 501, resp.text
@@ -398,7 +438,7 @@ async def test_audit_hash_is_computed_off_the_event_loop(
 
 
 async def test_audit_row_request_id_matches_the_response(
-    ai_client, designer_headers, recorded_audits
+    ai_client, designer_headers, recorded_audits, ai_project_id
 ) -> None:
     """⚠️ **评审 #2** —— 审计行的 `request_id` 必须**钉住**。
 
@@ -411,7 +451,9 @@ async def test_audit_row_request_id_matches_the_response(
     == 审计行的 `request_id`。
     """
     resp = await ai_client.post(
-        "/api/v1/ai/intent", json={"text": "x"}, headers=designer_headers
+        "/api/v1/ai/intent",
+        json={"text": "x", **_ctx(ai_project_id)},
+        headers=designer_headers,
     )
 
     assert resp.status_code == 501, resp.text

@@ -30,7 +30,7 @@ import pytest
 
 @pytest.mark.e2e
 async def test_e2e_017_ai_endpoint_returns_501_and_the_audit_row_is_persisted(
-    e2e_client, role_headers, monkeypatch
+    e2e_client, role_headers, e2e_seed, monkeypatch
 ):
     """① 端点 501 ② 入队被调且参数对 ③ 直调写库任务 ⇒ 真 PG 里有一行。"""
     import app.services.ai.arq_queue as arq_queue
@@ -47,9 +47,15 @@ async def test_e2e_017_ai_endpoint_returns_501_and_the_audit_row_is_persisted(
     )
 
     # ① 端点：501 + AI_NOT_IMPLEMENTED
+    # ⚠️ **批 2 Task 11（`TODO-150`）**：AI 端点按**项目内角色**分权 ⇒
+    # ⇒ ⇒ 必须带 `context.projectId` ⇒ ⇒ ⇒ 且该用户的项目内角色要在白名单里
+    # ⇒ ⇒ ⇒ （`e2e-designer` 在种子里是 `DESIGNER` ⇒ 过闸）
     resp = await e2e_client.post(
         "/api/v1/ai/intent",
-        json={"text": "E2E 场景的意图", "context": None},
+        json={
+            "text": "E2E 场景的意图",
+            "context": {"projectId": str(e2e_seed["project_id"])},
+        },
         headers=role_headers("DESIGNER"),
     )
     assert resp.status_code == 501, (

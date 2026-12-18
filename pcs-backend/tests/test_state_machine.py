@@ -5,10 +5,22 @@ from __future__ import annotations
 import pytest
 
 
-def test_state_transition_enum_has_13_entries():
+def test_state_transition_enum_has_15_entries():
+    """⚠️ **15 项**（不是 13）—— 批 2 Task 8（`TODO-301` ①②）加了 2 个事件。
+
+    | # | 事件 | 来源 |
+    |---|---|---|
+    | 14 | `MARK_CHANGED` | 批 2 Task 8 · **系统联动**置「已变更」（与人工 `APPLY_CHANGE` 分开）|
+    | 15 | `RESTORE_FROM_OBSOLETE` | 批 2 Task 8 · 人工恢复（`OBSOLETE → CHECKED`）|
+
+    ⚠️ **枚举的 docstring 仍写「13 项」** ⇒ 那句已过时 ⇒ 本用例把**计数**钉在 15
+    ⇒ ⇒ ⇒ 枚举再变 ⇒ ⇒ ⇒ 这条先红 ⇒ ⇒ ⇒ 不会悄悄漂。
+    ⚠️ **ADR-0002 / ADR-0024 说「13 项（锁定）」** ⇒ ⇒ ⇒ 加这 2 个事件是**计划外新增**
+    ⇒ ⇒ ⇒ 已登记 `TODO-341`（偏离登记 · 待裁）⇒ ⇒ ⇒ **本用例只钉计数，不替人裁**。
+    """
     from app.core.enums import StateTransition
 
-    assert len(StateTransition) == 13, sorted(s.value for s in StateTransition)
+    assert len(StateTransition) == 15, sorted(s.value for s in StateTransition)
 
 
 def test_snapshot_status_enum_has_3_entries():
@@ -17,8 +29,8 @@ def test_snapshot_status_enum_has_3_entries():
     assert {s.value for s in SnapshotStatus} == {"ACTIVE", "CONSUMED", "ABANDONED"}
 
 
-def test_allowed_transitions_complete_13_events():
-    """ALLOWED_TRANSITIONS 应覆盖全部 13 个 StateTransition。"""
+def test_allowed_transitions_complete_15_events():
+    """ALLOWED_TRANSITIONS 应覆盖全部 15 个 StateTransition。"""
     from app.core.enums import StateTransition
     from app.services.state_machine import ALLOWED_TRANSITIONS
 

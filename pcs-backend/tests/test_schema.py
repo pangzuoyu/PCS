@@ -98,7 +98,10 @@ def test_table_count(inspector):
     #   （⚠️ `todos` **不建表** —— ADR-0049 §② 裁决待办走实时计算）
     # 2026-11-23 P10-H · T2（TODO-195）: p10_004 新增 pms_items
     #   （PMS 管道材料规格 · 继承 RecordMixin）= 109
-    assert len(tables) == 109, f"expected 109 incl. alembic_version, got {len(tables)}"
+    # 2026-12-18 完全清理批 2 Task 2b: p10_030 新增
+    #   project_issuance_matrix_bindings（签发链矩阵绑定 · 新模型
+    #   「交付物类型 × 目的」粒度）= 110
+    assert len(tables) == 110, f"expected 110 incl. alembic_version, got {len(tables)}"
     # P5-0-1b T1 新增 thermosiphon_circulation_results（SUP-010 §3.5 热虹吸循环
     #   安装高度）= 93 incl. alembic_version。
     #   （2026-10-05 起该值改为 101, 见下方 8 张表的说明。）
