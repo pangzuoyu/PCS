@@ -233,18 +233,31 @@ class PublishWindowSnapshot(BaseModel):
 
 
 class EquipmentListPublishResponse(BaseModel):
-    """发布设备一览表的响应。"""
+    """发布设备一览表的响应（**两段式** · 裁决 2026-12-17 A1③）。
 
-    report_file_id: uuid.UUID = Field(..., description="发布件（设备一览表 XLSX）")
-    status: str = Field(..., description="发布件状态（SUCCEEDED）")
-    published_at: str = Field(
+    ⚠️ **契约变更**（批 2 Task 6）：本端点**不再产出发布件**⇒ ⇒ ⇒
+    `report_file_id` / `status` / `published_at` **不再是必填**⇒ ⇒ ⇒
+    改成「交付物 + 签署状态」⇒ ⇒ ⇒ **发布件**在**签署链最后一步**产出
+    （`app/services/deliverable/artifact_publishers.py`）⇒ ⇒ ⇒
+    交付出去的是**签过字的对外文件**。
+    """
+
+    deliverable_id: uuid.UUID = Field(
+        ..., description="设备一览表交付物 id（走交付物签署矩阵发布）"
+    )
+    deliverable_version_id: uuid.UUID = Field(
+        ..., description="本次签发的交付物版本 id（签署链推进的载体）"
+    )
+    doc_no: str = Field(..., description="交付物编号（{项目号}-EQUIP_LIST-{序号}）")
+    rev: str = Field(..., description="交付物版本号（数字 rev）")
+    sign_state: str = Field(
         ...,
         description=(
-            "**本次发布**的时刻（ISO 8601 · UTC）"
-            "⇒ ⚠️ 不是文件创建时刻（同内容会去重复用同一个文件 ⇒ 那是首次生成时刻）"
+            "签署状态（PENDING = 签署中 ⇒ 发布件**还没产出**）"
+            "⇒ ⚠️ 旧字段 `report_file_id` / `status` / `published_at` 已移除"
         ),
     )
-    window: PublishWindowSnapshot = Field(..., description="发布时刻的窗口快照")
+    window: PublishWindowSnapshot = Field(..., description="发布请求时刻的窗口快照")
     accepted_window: PublishWindowAcceptanceRequest | None = Field(
         default=None, description="本次发布是否显式声明了窗口期"
     )

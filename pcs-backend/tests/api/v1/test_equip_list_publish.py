@@ -5,11 +5,17 @@ ADR-0025：「设备一览表（EQUIP_LIST）发布时**必须等待 CIA 扫描�
 
 ⚠️ 本文件用 `strict_client`（真项目守卫）—— 默认 `client` 把守卫 mock 成永远
 True ⇒ ⇒ ⇒ 「越权被拒」在它上面是**空断言**。
+
+⚠️ **契约已变**（批 2 Task 6 · `TODO-308` · 裁决 2026-12-17 A1③）：
+本端点**不再产出发布件** ⇒ ⇒ ⇒ 它现在只是**签署链的发起口**
+⇒ ⇒ ⇒ 响应是「交付物 + 签署状态」⇒ ⇒ ⇒ 产���件在**签署链最后一步**
+产出（`app/services/deliverable/artifact_publishers.py`）。
+⇒ ⇒ ⇒ **发布件本身的形状在 `tests/services/equip_list/
+test_publish_via_signature_matrix.py` 里测** ⇒ ⇒ ⇒ 本文件只守**闸**。
 """
 
 from __future__ import annotations
 
-import datetime
 import uuid
 
 import pytest
@@ -19,6 +25,9 @@ from app.core.enums import ActualDataStatus, RecordSignStatus9
 from app.core.security import create_access_token
 
 pytestmark = pytest.mark.asyncio
+
+EQUIP_LIST_DOC_TYPE = "EQUIP_LIST"
+EQUIP_LIST_VERSION_PURPOSE = "ISSUED_FOR_USE"
 
 
 def _tok(user_id: uuid.UUID, role: str = "DESIGNER") -> dict[str, str]:
@@ -101,20 +110,41 @@ async def _mk_project(
     return pid, eq.equipment_id
 
 
+async def _bind_matrix(db_session, project_id: uuid.UUID) -> None:
+    """给项目建「设备一览表 · 签发」矩阵绑定（生产那条路）。
+
+    ⚠️ **为什么要它**：发布端点**必须**解析到签发矩阵（裁决硬要求）
+    ⇒ ⇒ ⇒ 没绑 ⇒ 409 `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND`
+    ⇒ ⇒ ⇒ 本文件测的是**闸**，不是矩阵 ⇒ ⇒ ⇒ 先把矩阵备好。
+    """
+    from app.services.signature_matrix_service import SignatureMatrixService
+
+    await SignatureMatrixService.ensure_issuance_matrix(
+        db_session,
+        project_id=project_id,
+        doc_type=EQUIP_LIST_DOC_TYPE,
+        version_purpose=EQUIP_LIST_VERSION_PURPOSE,
+    )
+    await db_session.commit()
+
+
 # ---------------------------------------------------------------------------
 
 
-async def test_窗口干净_发布成功_生成发布件并留审计(
+async def test_窗口干净_发布请求被受理_交付物签署中(
     strict_client, db_session, grant_project
 ):
-    """数据已收敛 ⇒ 200 + 发布件 id + 一条 `EQUIP_LIST_PUBLISHED` 审计。"""
-    from app.models.report import ReportFile
+    """数据已收敛 ⇒ 200 + **交付物在签署中** + 一条「发布请求被受理」审计。
+
+    ⚠️ **不再产出发布件**（批 2 Task 6）⇒ ⇒ ⇒ 断言的是 `sign_state=PENDING`
+    ⇒ ⇒ ⇒ 产出件在**签署链最后一步**（另处测）。
+    """
     from app.models.system import AuditLog
-    from app.services.report.paths import resolve_path
 
     pid, _eqid = await _mk_project(db_session)
     me = uuid.uuid4()
     await grant_project(me, pid)
+    await _bind_matrix(db_session, pid)
 
     r = await strict_client.post(
         "/api/v1/equipment-list/publish",
@@ -125,22 +155,15 @@ async def test_窗口干净_发布成功_生成发布件并留审计(
     body = r.json()
     assert body["window"]["syncing_count"] == 0
     assert body["accepted_window"] is None
-    assert body["report_file_id"]
-    assert body["status"] == "SUCCEEDED"
-
-    # ⚠️ 发布件**真的落盘了**（不是只登记了一行）
-    row = (
-        await db_session.get(ReportFile, uuid.UUID(body["report_file_id"]))
-    )
-    assert row is not None
-    assert row.status == "SUCCEEDED"
-    assert row.file_path.endswith(".xlsx")
-    assert resolve_path(row.file_path).exists()
+    assert body["deliverable_id"]
+    assert body["sign_state"] == "PENDING"
 
     audits = (
         (
             await db_session.execute(
-                select(AuditLog).where(AuditLog.action == "EQUIP_LIST_PUBLISHED")
+                select(AuditLog).where(
+                    AuditLog.action == "EQUIP_LIST_PUBLISH_REQUESTED"
+                )
             )
         )
         .scalars()
@@ -148,7 +171,7 @@ async def test_窗口干净_发布成功_生成发布件并留审计(
     )
     assert len(audits) == 1
     assert audits[0].user_id == me
-    assert audits[0].detail_json["report_file_id"] == body["report_file_id"]
+    assert audits[0].detail_json["deliverable_id"] == body["deliverable_id"]
 
 
 async def test_窗口开着_409_不发布(strict_client, db_session, grant_project):
@@ -166,11 +189,12 @@ async def test_窗口开着_409_不发布(strict_client, db_session, grant_proje
     assert r.json()["code"] == "EQUIP_LIST_PUBLISH_WINDOW_OPEN"
 
 
-async def test_显式声明窗口_发布成功(strict_client, db_session, grant_project):
-    """显式声明接受窗口（≤300 秒 + 理由）⇒ 放行并发布。"""
+async def test_显式声明窗口_发布请求被受理(strict_client, db_session, grant_project):
+    """显式声明接受窗口（≤300 秒 + 理由）⇒ 放行（进入签署链）。"""
     pid, _eqid = await _mk_project(db_session, source_status=RecordSignStatus9.CHANGED)
     me = uuid.uuid4()
     await grant_project(me, pid)
+    await _bind_matrix(db_session, pid)
 
     r = await strict_client.post(
         "/api/v1/equipment-list/publish",
@@ -316,32 +340,15 @@ async def test_窗口开着_409带detail(strict_client, db_session, grant_projec
     assert detail.get("syncing_count") == 1
 
 
-async def test_published_at是本次发布时刻(strict_client, db_session, grant_project):
-    """`published_at` = **本次发布**的时刻（不是文件首次创建时刻 · 评审 C2）。"""
-    pid, _eqid = await _mk_project(db_session)
-    me = uuid.uuid4()
-    await grant_project(me, pid)
-
-    r = await strict_client.post(
-        "/api/v1/equipment-list/publish",
-        json={"project_id": str(pid)},
-        headers=_tok(me),
-    )
-    assert r.status_code == 200, r.text
-    published_at = r.json()["published_at"]
-    assert published_at  # 空串 ⇒ 假时间
-    parsed = datetime.datetime.fromisoformat(published_at)
-    assert parsed.tzinfo is not None
-    delta = abs(
-        (datetime.datetime.now(datetime.UTC) - parsed).total_seconds()
-    )
-    assert delta < 120, published_at
-
-
-async def test_发布件ctx带项目号(strict_client, db_session, grant_project, monkeypatch):
+async def test_发布件ctx带项目号(
+    strict_client, db_session, grant_project, monkeypatch
+):
     """⚠️ **发布件必须可溯源**（评审 C1）：ctx 的 `project_no` 取自项目行。
 
     ⇒ 此前 ctx 三项全空 ⇒ 交付出去的 XLSX **页眉页脚全空**。
+
+    ⚠️ **本批改了产出时机**（批 2 Task 6）：发布件在**签署链最后一步**产出
+    ⇒ ⇒ ⇒ 用例必须走完**两段**才看得到 ctx。
     """
     from app.models.project import Project
     from app.services.equip_list import publish as publish_mod
@@ -349,6 +356,12 @@ async def test_发布件ctx带项目号(strict_client, db_session, grant_project
     pid, _eqid = await _mk_project(db_session)
     me = uuid.uuid4()
     await grant_project(me, pid)
+    designer = uuid.uuid4()
+    approver = uuid.uuid4()
+    await grant_project(designer, pid)
+    await grant_project(approver, pid)
+    await _bind_matrix(db_session, pid)
+
     project = await db_session.get(Project, pid)
     assert project is not None
 
@@ -367,5 +380,19 @@ async def test_发布件ctx带项目号(strict_client, db_session, grant_project
         headers=_tok(me),
     )
     assert r.status_code == 200, r.text
+    body = r.json()
+
+    for step, actor, role in ((1, designer, "DESIGNER"), (2, approver, "APPROVER")):
+        signed = await strict_client.post(
+            f"/api/v1/deliverables/{body['deliverable_id']}/sign-step",
+            headers=_tok(actor, role),
+            json={
+                "version_id": body["deliverable_version_id"],
+                "step_index": step,
+                "decision": "SIGN",
+            },
+        )
+        assert signed.status_code == 200, signed.text
+
     assert captured["ctx"]["project_no"] == project.project_no
     assert captured["ctx"]["doc_no"]

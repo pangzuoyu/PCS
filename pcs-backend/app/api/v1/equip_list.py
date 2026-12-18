@@ -40,11 +40,16 @@ from app.schemas.equip_list import (
     EquipListSyncResponse,
 )
 from app.services.audit_service import AuditService
+from app.services.deliverable_service import DeliverableService
 from app.services.equip_list import persist_service, sync_service
+from app.services.equip_list.issuance import (
+    EQUIP_LIST_VERSION_PURPOSE,
+    get_or_create_equip_list_deliverable,
+    resolve_publish_matrix,
+)
 from app.services.equip_list.publish import (
     WindowAcceptance,
     assert_publish_allowed,
-    build_publish_artifact,
     to_window_snapshot,
 )
 from app.services.user_project_service import (
@@ -571,7 +576,7 @@ async def publish_equipment_list(
     db: Annotated[AsyncSession, Depends(get_db)],
     user: Annotated[_Actor, Depends(current_actor)],
 ) -> EquipmentListPublishResponse:
-    """**发布设备一览表**（ADR-0025 的发布期条款）。
+    """**发布设备一览表**（ADR-0025 的发布期条款 · 裁决 2026-12-17 A1③）。
 
     ADR-0025：「设备一览表（EQUIP_LIST）发布时**必须等待 CIA 扫描完成**
     或**显式声明接受窗口期**」⇒ ⇒ ⇒ 本端点就是那个闸：
@@ -581,10 +586,14 @@ async def publish_equipment_list(
        - 待重算（`NEED_RECALC`）⇒ **409** 硬阻断（声明窗口也救不了）；
        - 「同步中」（来源已变、设备未跟上）⇒ **409**，除非显式声明接受窗口；
        - 声明的窗口 > 300 秒 ⇒ **422**（与 ADR 的「≤ 5 分钟」冲突）；
-    3. **生成发布件**（设备一览表 XLSX）+ 写审计 `EQUIP_LIST_PUBLISHED`。
+    3. **签发矩阵**（批 2 Task 6 · `TODO-308`）：项目没绑 ⇒ **409**；
+       绑了但维度不符 ⇒ **409**（**不静默放行**）；
+    4. **取 / 建交付物 + 签发版本** ⇒ 返回 `deliverable_id` + `sign_state`。
 
-    ⚠️ **发布件 = 报表文件**（`report_service.generate`）：交付物签署发布需要
-    签署矩阵与审批角色（产品裁决 ⇒ 不得编造）⇒ ⇒ ⇒ 本端点先落地「发布 + 闸」。
+    ⚠️ **本端点不再产出发布件**（两段式）⇒ ⇒ ⇒ 发布件在**签署链最后一步**
+    产出（`app/services/deliverable/artifact_publishers.py`）⇒ ⇒ ⇒
+    理由见裁决 A1③：「设备一览表**走交付物签署矩阵发布**（不是『报表形态
+    直接发』）」⇒ ⇒ ⇒ 交付出去的是**签过字的对外文件**。
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     await check_project_access_or_404(
@@ -601,19 +610,38 @@ async def publish_equipment_list(
             reason=body.accept_window.reason,
         )
     window = await assert_publish_allowed(db, body.project_id, acceptance)
-    row = await build_publish_artifact(db, project_id=body.project_id)
 
-    published_at = dt.datetime.now(dt.UTC)
+    # ⚠️ **矩阵解析在闸之后** ⇒ ⇒ ⇒ 数据不合规时拿到的仍是**数据那侧**的
+    # 409（既有码不变 ⇒ 契约零变化）⇒ ⇒ ⇒ 「矩阵没绑」不抢「数据没收敛」。
+    matrix = await resolve_publish_matrix(db, project_id=body.project_id)
+    deliverable = await get_or_create_equip_list_deliverable(
+        db,
+        project_id=body.project_id,
+        matrix_id=matrix.matrix_id,
+    )
+
+    # ⚠️ `issue` **自己 commit**（签发 = 一个用户动作）⇒ ⇒ ⇒ 下面的审计
+    # 与它**不在同一事务** ⇒ ⇒ ⇒ 审计改写「发布请求被受理」这一事实。
+    version = await DeliverableService.issue(
+        db,
+        deliverable_id=deliverable.deliverable_id,
+        version_purpose=EQUIP_LIST_VERSION_PURPOSE,
+        actor_user_id=user.user_id,
+    )
+
     await AuditService(db).write(
-        action=AuditAction.EQUIP_LIST_PUBLISHED,
+        action=AuditAction.EQUIP_LIST_PUBLISH_REQUESTED,
         resource_type="equipment_list",
         resource_id=body.project_id,
         user_id=user.user_id,
         detail={
-            "report_file_id": str(row.report_file_id),
+            "deliverable_id": str(deliverable.deliverable_id),
+            "deliverable_version_id": str(version.version_id),
+            "doc_no": deliverable.doc_no,
+            "rev": version.rev,
+            "matrix_id": str(matrix.matrix_id),
             "window": window.as_dict(),
-            "approved_by": str(user.user_id),
-            "published_at": published_at.isoformat(),
+            "requested_by": str(user.user_id),
             "accepted_window": (
                 None
                 if acceptance is None
@@ -627,9 +655,11 @@ async def publish_equipment_list(
     await db.commit()
 
     return EquipmentListPublishResponse(
-        report_file_id=row.report_file_id,
-        status=to_value(row.status),
-        published_at=published_at.isoformat(),
+        deliverable_id=deliverable.deliverable_id,
+        deliverable_version_id=version.version_id,
+        doc_no=deliverable.doc_no,
+        rev=version.rev,
+        sign_state=to_value(deliverable.sign_status),
         window=to_window_snapshot(window),
         accepted_window=body.accept_window,
     )

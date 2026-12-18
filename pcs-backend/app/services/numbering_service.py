@@ -76,6 +76,15 @@ class NumberingService:
     #: 变更单编号的段：`{项目号}-{文档类型}-{序号}`（P2 计划 §3.5 的段约定）。
     CHANGE_NOTICE_SEGMENTS: list[str] = ["project_no", "-", "doc_type", "-", "seq"]
 
+    #: 内置**设备一览表**编号模板（批 2 Task 6 · `TODO-308`）——
+    #: 设备一览表走**交付物签署矩阵**发布 ⇒ 它是一张**交付物**⇒ ⇒ ⇒
+    #: ⇒ ⇒ 它也有 `deliverables.doc_no`（全局唯一）⇒ ⇒ ⇒ 编号同样要可读
+    #: ⇒ ⇒ ⇒ 走模板 ⇒ `{项目号}-EQUIP_LIST-{序号}`。
+    EQUIP_LIST_TEMPLATE_NAME = "设备一览表编号模板"
+
+    #: 设备一览表编号的段（与变更单同形）。
+    EQUIP_LIST_SEGMENTS: list[str] = ["project_no", "-", "doc_type", "-", "seq"]
+
     def __init__(self, session: AsyncSession):
         """构造 NumberingService（注入 session + AuditService 写取号审计）。"""
         self.session = session
@@ -97,10 +106,35 @@ class NumberingService:
         `signature_matrix_service._ensure_binding` 的同款注释：savepoint 之外
         的 INSERT 撞约束会**中止整个事务** ⇒ 外层一起回滚）。
         """
+        return await self._get_or_create_named_template(
+            self.CHANGE_NOTICE_TEMPLATE_NAME,
+            list(self.CHANGE_NOTICE_SEGMENTS),
+            "CHANGE_NOTICE",
+        )
+
+    async def get_or_create_equip_list_template(self) -> NumberingTemplate:
+        """内置**设备一览表**编号模板（**幂等**：有就用，没有才建）。"""
+        return await self._get_or_create_named_template(
+            self.EQUIP_LIST_TEMPLATE_NAME,
+            list(self.EQUIP_LIST_SEGMENTS),
+            "EQUIP_LIST",
+        )
+
+    async def _get_or_create_named_template(
+        self,
+        template_name: str,
+        segments: list[str],
+        description: str,
+    ) -> NumberingTemplate:
+        """按**模板名**取编号模板（没有就建）—— 并发安全（savepoint + 重读赢家）。
+
+        ⚠️ **SAVEPOINT 必须包住 `db.add`**：savepoint 之外的 INSERT 撞
+        `template_name` 唯一约束会**中止整个事务** ⇒ 外层一起回滚。
+        """
         template = (
             await self.session.execute(
                 select(NumberingTemplate).where(
-                    NumberingTemplate.template_name == self.CHANGE_NOTICE_TEMPLATE_NAME
+                    NumberingTemplate.template_name == template_name
                 )
             )
         ).scalar_one_or_none()
@@ -108,9 +142,9 @@ class NumberingService:
             return template
 
         template = NumberingTemplate(
-            template_name=self.CHANGE_NOTICE_TEMPLATE_NAME,
-            description="CHANGE_NOTICE",
-            segments_json=list(self.CHANGE_NOTICE_SEGMENTS),
+            template_name=template_name,
+            description=description,
+            segments_json=list(segments),
             separator="-",
             status="ACTIVE",
         )
@@ -122,8 +156,7 @@ class NumberingService:
             existing = (
                 await self.session.execute(
                     select(NumberingTemplate).where(
-                        NumberingTemplate.template_name
-                        == self.CHANGE_NOTICE_TEMPLATE_NAME
+                        NumberingTemplate.template_name == template_name
                     )
                 )
             ).scalar_one_or_none()
