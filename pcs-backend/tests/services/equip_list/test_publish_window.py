@@ -396,6 +396,18 @@ class _Replayed:
     def scalars(self):
         return _ReplayedScalars(self._rows)
 
+    def scalar_one(self):
+        """⚠️ **必须自己实现** —— `result.all()` 已经把缓冲消费掉了
+        ⇒ ⇒ ⇒ 委托给原 `Result` 会拿到「已关闭」的结果 ⇒ `NoResultFound`。
+        """
+        from sqlalchemy.exc import MultipleResultsFound, NoResultFound
+
+        if not self._rows:
+            raise NoResultFound("No row was found when one was required")
+        if len(self._rows) > 1:
+            raise MultipleResultsFound("Multiple rows were found when one was required")
+        return self._rows[0][0]
+
     def scalar_one_or_none(self):
         return self._rows[0][0] if self._rows else None
 
@@ -474,8 +486,11 @@ async def test_计数不许被样本上限截断(db_session):
 async def test_内存与设备数脱钩_取回行数有界(db_session):
     """⚠️ **本条是 `TODO-313` 的正身** —— 闸**不许**把设备行搬进 Python。
 
-    ⇒ 30 台设备 ⇒ 取回的行数 **≤ 45**（= 1 行计数 + 两轴各 ≤ 20 行样本）
+    ⇒ 30 台设备 ⇒ 取回的行数 **≤ 82**（= 2 行标量 + 四轴各 ≤ 20 行样本）
     ⇒ ⇒ ⇒ 旧实现取回「30 行设备 + 30 行来源」= 60 ⇒ ⇒ ⇒ 本条会红 ✓。
+
+    ⚠️ **上限随判据数增长**（批 2 Task 4 加了 4 类判据 ⇒ 2 + 4×`SAMPLE_LIMIT`）
+    ⇒ ⇒ ⇒ 仍是**常数** ⇒ ⇒ ⇒ 与设备数**无关** ✓（这才是本条要钉的性质）。
     """
     from app.services.equip_list.publish import SAMPLE_LIMIT
 
@@ -490,7 +505,7 @@ async def test_内存与设备数脱钩_取回行数有界(db_session):
     window = await assess_publish_window(counter, project_id)
 
     assert window.syncing_count == 30, "计数错了 ⇒ 聚合口径与逐条判定不等价"
-    bound = 1 + 2 * SAMPLE_LIMIT
+    bound = 2 + 4 * SAMPLE_LIMIT
     assert counter.rows_fetched <= bound, (
         f"闸取回了 {counter.rows_fetched} 行（上限 {bound}）"
         f" ⇒ 内存与设备数**没**脱钩"
