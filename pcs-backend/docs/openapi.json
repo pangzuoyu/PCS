@@ -10235,7 +10235,7 @@
           "equipment-list"
         ],
         "summary": "Publish Equipment List",
-        "description": "**发布设备一览表**（ADR-0025 的发布期条款）。\n\nADR-0025：「设备一览表（EQUIP_LIST）发布时**必须等待 CIA 扫描完成**\n或**显式声明接受窗口期**」⇒ ⇒ ⇒ 本端点就是那个闸：\n\n1. **项目守卫**（无权 ⇒ **404**，与「项目不存在」同形 ⇒ 枚举不出）；\n2. **闸**（`app/services/equip_list/publish.py`）：\n   - 待重算（`NEED_RECALC`）⇒ **409** 硬阻断（声明窗口也救不了）；\n   - 「同步中」（来源已变、设备未跟上）⇒ **409**，除非显式声明接受窗口；\n   - 声明的窗口 > 300 秒 ⇒ **422**（与 ADR 的「≤ 5 分钟」冲突）；\n3. **生成发布件**（设备一览表 XLSX）+ 写审计 `EQUIP_LIST_PUBLISHED`。\n\n⚠️ **发布件 = 报表文件**（`report_service.generate`）：交付物签署发布需要\n签署矩阵与审批角色（产品裁决 ⇒ 不得编造）⇒ ⇒ ⇒ 本端点先落地「发布 + 闸」。",
+        "description": "**发布设备一览表**（ADR-0025 的发布期条款 · 裁决 2026-12-17 A1③）。\n\nADR-0025：「设备一览表（EQUIP_LIST）发布时**必须等待 CIA 扫描完成**\n或**显式声明接受窗口期**」⇒ ⇒ ⇒ 本端点就是那个闸：\n\n1. **项目守卫**（无权 ⇒ **404**，与「项目不存在」同形 ⇒ 枚举不出）；\n2. **闸**（`app/services/equip_list/publish.py`）：\n   - 待重算（`NEED_RECALC`）⇒ **409** 硬阻断（声明窗口也救不了）；\n   - 「同步中」（来源已变、设备未跟上）⇒ **409**，除非显式声明接受窗口；\n   - 声明的窗口 > 300 秒 ⇒ **422**（与 ADR 的「≤ 5 分钟」冲突）；\n3. **签发矩阵**（批 2 Task 6 · `TODO-308`）：项目没绑 ⇒ **409**；\n   绑了但维度不符 ⇒ **409**（**不静默放行**）；\n4. **取 / 建交付物 + 签发版本** ⇒ 返回 `deliverable_id` + `sign_state`。\n\n⚠️ **本端点不再产出发布件**（两段式）⇒ ⇒ ⇒ 发布件在**签署链最后一步**\n产出（`app/services/deliverable/artifact_publishers.py`）⇒ ⇒ ⇒\n理由见裁决 A1③：「设备一览表**走交付物签署矩阵发布**（不是『报表形态\n直接发』）」⇒ ⇒ ⇒ 交付出去的是**签过字的对外文件**。",
         "operationId": "publish_equipment_list_api_v1_equipment_list_publish_post",
         "parameters": [
           {
@@ -32845,25 +32845,36 @@
       },
       "EquipmentListPublishResponse": {
         "properties": {
-          "report_file_id": {
+          "deliverable_id": {
             "type": "string",
             "format": "uuid",
-            "title": "Report File Id",
-            "description": "发布件（设备一览表 XLSX）"
+            "title": "Deliverable Id",
+            "description": "设备一览表交付物 id（走交付物签署矩阵发布）"
           },
-          "status": {
+          "deliverable_version_id": {
             "type": "string",
-            "title": "Status",
-            "description": "发布件状态（SUCCEEDED）"
+            "format": "uuid",
+            "title": "Deliverable Version Id",
+            "description": "本次签发的交付物版本 id（签署链推进的载体）"
           },
-          "published_at": {
+          "doc_no": {
             "type": "string",
-            "title": "Published At",
-            "description": "**本次发布**的时刻（ISO 8601 · UTC）⇒ ⚠️ 不是文件创建时刻（同内容会去重复用同一个文件 ⇒ 那是首次生成时刻）"
+            "title": "Doc No",
+            "description": "交付物编号（{项目号}-EQUIP_LIST-{序号}）"
+          },
+          "rev": {
+            "type": "string",
+            "title": "Rev",
+            "description": "交付物版本号（数字 rev）"
+          },
+          "sign_state": {
+            "type": "string",
+            "title": "Sign State",
+            "description": "签署状态（PENDING = 签署中 ⇒ 发布件**还没产出**）⇒ ⚠️ 旧字段 `report_file_id` / `status` / `published_at` 已移除"
           },
           "window": {
             "$ref": "#/components/schemas/PublishWindowSnapshot",
-            "description": "发布时刻的窗口快照"
+            "description": "发布请求时刻的窗口快照"
           },
           "accepted_window": {
             "anyOf": [
@@ -32879,13 +32890,15 @@
         },
         "type": "object",
         "required": [
-          "report_file_id",
-          "status",
-          "published_at",
+          "deliverable_id",
+          "deliverable_version_id",
+          "doc_no",
+          "rev",
+          "sign_state",
           "window"
         ],
         "title": "EquipmentListPublishResponse",
-        "description": "发布设备一览表的响应。"
+        "description": "发布设备一览表的响应（**两段式** · 裁决 2026-12-17 A1③）。\n\n⚠️ **契约变更**（批 2 Task 6）：本端点**不再产出发布件**⇒ ⇒ ⇒\n`report_file_id` / `status` / `published_at` **不再是必填**⇒ ⇒ ⇒\n改成「交付物 + 签署状态」⇒ ⇒ ⇒ **发布件**在**签署链最后一步**产出\n（`app/services/deliverable/artifact_publishers.py`）⇒ ⇒ ⇒\n交付出去的是**签过字的对外文件**。"
       },
       "EquipmentStatus": {
         "type": "string",
