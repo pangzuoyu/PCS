@@ -68,7 +68,7 @@ graph LR
 | `api.v1.cv` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.schemas.cv` · `app.services.cv` |
 | `api.v1.deliverables` | `app.api.v1` · `app.core.enums` · `app.db.session` · `app.models.deliverable` · `app.schemas.deliverable` · `app.schemas.deliverable_actions` · `app.schemas.deliverable_progress` · `app.schemas.deliverable_write` · `app.services.deliverable_service` · `app.services.state_machine` · `app.services.todo_service` |
 | `api.v1.equip_lib` | `app.api.v1` · `app.db.session` · `app.models.equipment` · `app.schemas.config` · `app.schemas.equip_lib` · `app.services.equip_lib_service` |
-| `api.v1.equip_list` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.equipment` · `app.models.util` · `app.schemas.equip_list` · `app.services.audit_service` · `app.services.equip_list` · `app.services.user_project_service` |
+| `api.v1.equip_list` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.equipment` · `app.models.util` · `app.schemas.equip_list` · `app.services.audit_service` · `app.services.deliverable_service` · `app.services.equip_list` · `app.services.user_project_service` |
 | `api.v1.filtration` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.filtration` · `app.services.edit_guard` · `app.services.filtration` |
 | `api.v1.flare` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.flare` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.flare` |
 | `api.v1.flash` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.models.system` · `app.services.exceptions` · `app.services.flash` |
@@ -207,15 +207,17 @@ graph LR
 | `services.cv.cv_persist` | `app.models.calc` · `app.services.calc_lineage` · `app.services.cv` · `app.services.outlet_stream` |
 | `services.cv.flashing_correction` | `app.services.exceptions` |
 | `services.data_lineage_query` | `app.models.system` |
+| `services.deliverable.artifact_publishers` | `app.core.enums` · `app.models.deliverable` · `app.models.report` · `app.services.audit_service` · `app.services.equip_list` |
 | `services.deliverable.issue` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.services.audit_service` · `app.services.signature_matrix_service` |
 | `services.deliverable.numbering` | `app.core.errors` · `app.models.config_domain` · `app.models.deliverable` · `app.models.project` · `app.services.deliverable_service` · `app.services.numbering_service` |
 | `services.deliverable.proxy` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.models.project` · `app.models.system` · `app.schemas.deliverable` · `app.schemas.notification` · `app.services.audit_service` · `app.services.deliverable_service` · `app.services.notifications` · `app.services.secondary_auth` · `app.services.workflow_progress_writer` |
 | `services.deliverable.query` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.models.workflow_progress` · `app.schemas.deliverable_progress` · `app.schemas.workflow_progress` |
-| `services.deliverable.sign` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.models.workflow_progress` · `app.schemas.notification` · `app.services.audit_service` · `app.services.change_notice_service` · `app.services.deliverable_service` · `app.services.notifications` · `app.services.signature_matrix_service` · `app.services.workflow_progress_writer` |
+| `services.deliverable.sign` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.models.workflow_progress` · `app.schemas.notification` · `app.services.audit_service` · `app.services.change_notice_service` · `app.services.deliverable` · `app.services.deliverable_service` · `app.services.notifications` · `app.services.signature_matrix_service` · `app.services.workflow_progress_writer` |
 | `services.deliverable_service` | `app.core.enums` · `app.core.errors` · `app.db.locking` · `app.models.deliverable` · `app.models.project` · `app.services.deliverable` · `app.services.report` |
 | `services.edit_guard` | `app.core.enums` · `app.models.system` · `app.schemas.edit_conflict` · `app.services.audit_service` · `app.services.calc_lineage` |
 | `services.edit_lock` | `app.core.config` · `app.services.edit_guard` |
 | `services.equip_lib_service` | `app.core.enums` · `app.models.config_domain` · `app.models.equipment` · `app.schemas.equip_lib` · `app.services.audit_service` · `app.services.equip_lib_similarity` |
+| `services.equip_list.issuance` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.services.deliverable_service` · `app.services.numbering_service` · `app.services.signature_matrix_service` |
 | `services.equip_list.linkage` | `app.core.enums` · `app.models.equipment` · `app.schemas.notification` · `app.services.advisory_lock` · `app.services.cia_engine` · `app.services.equip_list` · `app.services.system_setting_service` |
 | `services.equip_list.persist_service` | `app.models.equipment` · `app.services.equip_list` |
 | `services.equip_list.publish` | `app.core.enums` · `app.core.errors` · `app.db.locking` · `app.models.equipment` · `app.models.project` · `app.models.report` · `app.schemas.equip_list` · `app.schemas.report_style` · `app.services.equip_list` · `app.services.report` |

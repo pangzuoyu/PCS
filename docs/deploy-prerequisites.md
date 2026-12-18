@@ -210,6 +210,34 @@ uv run python scripts/backfill_calc_results_atmosphere_source.py              # 
 
 ---
 
+## ⑧ 设备一览表**签发矩阵绑定**（批 2 Task 6 · TODO-308 · **幂等**）
+
+**为什么必须跑**：裁决 2026-12-17 A1③ ⇒ 设备一览表**走交付物签署矩阵发布**
+⇒ ⇒ ⇒ 发布端点必须能解析到「`(EQUIP_LIST, ISSUED_FOR_USE)`」这张矩阵
+⇒ ⇒ ⇒ **没绑 ⇒ 409 `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND`**（裁决明写：
+**明确报错，不静默放行**）。
+
+⇒ ⇒ **新项目**在 `POST /projects` 里**同批**建绑定（同一个事务里连同记录矩阵
+一起建）⇒ ⇒ ⇒ 新项目**当场就能发布**。
+⇒ ⇒ **存量项目**（建项目于本批之前）**没有** ⇒ ⇒ ⇒ 设备一览表**永远发不出去**
+⇒ ⇒ ⇒ ⇒ 本节就是那条路径。
+
+```bash
+cd pcs-backend
+uv run python scripts/seed_equip_list_issuance_matrix.py --all --dry-run   # 先看要补多少个
+uv run python scripts/seed_equip_list_issuance_matrix.py --all             # 真跑（幂等）
+# 或只补一个项目：
+uv run python scripts/seed_equip_list_issuance_matrix.py --project <项目 UUID>
+```
+
+⚠️ **幂等且不覆盖人工配置**：项目**已经**绑了 ⇒ 原样返回（**不夺走**
+人工改过的矩阵）⇒ ⇒ ⇒ 重复跑**无害** ⇒ ⇒ ⇒ 「谁该签这一步」的决定权
+仍在人手里。
+
+⚠️ 脚本按 **`.env` 的 `DATABASE_URL`** 连库 ⇒ ⇒ ⇒ **不要**把口令写命令行。
+
+---
+
 ## 附 · pgvector 扩展（TODO-147 · **跑 `p10_028` 之前**）
 
 **为什么**：`document_chunks.embedding_vector` 的列类型是 **`vector`**（迁移 `p10_028`）

@@ -10975,3 +10975,86 @@ CVE-2026-1703），修复版本都要求 **pip ≥ 26.x** ⇒ ⇒ ⇒ 而镜像�
 （只比 `doc_type`）· `pcs-backend/tests/api/v1/test_deliverable_matrix_scope_gate.py`
 （`test_matrix_version_purpose_is_descriptive_only`）。
 
+## TODO-308: 设备一览表的**交付物签署发布**未做（需产品定签署矩阵与审批角色） 🟡
+
+**证据**（裁决实施批 D · `TODO-240` · 2026-12-15）：
+
+- SPEC **P7 `:189`**「设备一览表（EQUIP_LIST）… **经交付物机制签署发布**」·
+  SPEC **P8 `:165`**「正式交付文档生成时创建 `deliverables` 记录，**走交付物签署矩阵发布**」；
+- 本批落的是**报表形态**的发布（`POST /api/v1/equipment-list/publish` ⇒ 设备一览表
+  XLSX + 审计 `EQUIP_LIST_PUBLISHED`）⇒ ⇒ ⇒ **交付物那条路没做**；
+- ⇒ ⇒ ⇒ 交付物签署需要**签署矩阵 + 审批角色** ⇒ ⇒ ⇒ 那是**产品口径**
+  ⇒ ⇒ ⇒ **不得由实现代裁** ⇒ ⇒ ⇒ 交人。
+
+**归属**：产品裁决（与 `TODO-206` / `TODO-299` 同类 · **交人**）
+
+↪️ **已关闭**（2026-12-18 · 完全清理批 2 · Task 6 · commits `ec41b232` + `9d365d53`）
+⇒ ⇒ ⇒ 裁决 2026-12-17 **A1③** 落地：设备一览表**走交付物签署矩阵发布**
+（**两段式**：段 A「请求」⇒ 四道闸 + 解析矩阵 + 交付物 DRAFT→PENDING ⇒
+**不产发布件**；段 B「签署链最后一步」⇒ **产出发布件** + 审计
+`EQUIP_LIST_PUBLISHED` ⇒ 与 `sign_status = APPROVED` **同一事务**）
+⇒ ⇒ ⇒ 矩阵口径（实施参数 P1）= `doc_type=EQUIP_LIST` ·
+`version_purpose=ISSUED_FOR_USE` · 两步签 `DESIGNER`（编制）→ `APPROVER`（批准）
+⇒ ⇒ ⇒ **没绑 ⇒ 409 `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND`**（裁决明写：
+「实施批必须给『无矩阵绑定』的**明确报错**（不是静默放行）」）
+⇒ ⇒ ⇒ **绑定从哪来**：**新项目**在 `POST /projects` **同批**建（与
+`ensure_default_record_matrix` 同一个事务）· **存量项目**走
+`pcs-backend/scripts/seed_equip_list_issuance_matrix.py`（幂等 · 不覆盖人工
+配置 · 部署条目 `docs/deploy-prerequisites.md` §⑧）
+⇒ ⇒ ⇒ 用例 **6 条**（`tests/services/equip_list/test_publish_via_signature_matrix.py`）
++ 端点闸 **11 条**（`tests/api/v1/test_equip_list_publish.py`）
+⇒ ⇒ ⇒ **契约变更**：响应改「交付物 + 签署状态」⇒ 移除 `report_file_id` /
+`status` / `published_at`（端点不再产出发布件 ⇒ 留着就是**恒为假字段**）
+⇒ ⇒ ⇒ 前端**零调用方** ⇒ ⇒ ⇒ **零迁移**。
+
+## TODO-309: `POST /report/generate` **仍可**生成 `EQUIPMENT_LIST` ⇒ 发布期闸只约束「发布」路径 🟡
+
+**证据**（裁决实施批 D · 2026-12-15）：
+
+- `app/services/report/report_service.py::generate` 接受 `report_type="EQUIPMENT_LIST"`
+  ⇒ ⇒ ⇒ 那条路**不经过** `app/services/equip_list/publish.py` 的闸；
+- ⇒ ⇒ ⇒ 直接调生成接口仍可拿到**未收敛**的设备一览表（闸只挂在新增的发布端点上）；
+- ⇒ ⇒ ⇒ 本批**刻意**只在**新增发布端点**上挂闸（契约零变化 · 既有端点行为不动）
+  ⇒ ⇒ ⇒ 收口方式（拦生成 / 生成后打标 / 让生成也走闸）**需产品定**。
+
+**归属**：下批（须与 `TODO-240` 的闸口径**保持一致**）
+
+↪️ **已关闭**（2026-12-18 · 完全清理批 2 · Task 5 · commit `4dd73f5d`）
+⇒ ⇒ ⇒ 裁决口径 = **拦生成**：`POST /report/generate` 收 `EQUIPMENT_LIST`
+⇒ 409（`assert_report_type_generatable`）⇒ ⇒ ⇒ 闸挂在 **API 端点 + worker**
+两处入口 ⇒ ⇒ ⇒ ⚠️ **`report_service.generate` 本身没被拦**（那是
+`build_publish_artifact` 的**内层**）⇒ ⇒ ⇒ 产出发布件那条路**不受影响**
+（段 B 走 `build_publish_artifact`）⇒ ⇒ ⇒ 用例
+`tests/api/v1/test_report_equipment_list_blocked.py` +
+`tests/workers/test_report_tasks.py` ⇒ ⇒ ⇒ **零迁移**。
+
+## TODO-311: 发布期闸的**边界口径**未定（设备非 CHECKED / 来源未知 / 空台账 / 窗口年龄） 🟡
+
+**证据**（裁决实施批 D 评审 · 2026-12-15 · Spec 轴 C5/C6/A2）：
+
+闸只有**两级**（计划 D2 裁决）：① `NEED_RECALC` ⇒ 硬阻断 · ② 来源已变而设备
+仍 `CHECKED` ⇒ 窗口阻断 ⇒ ⇒ ⇒ 以下四种**口径未定义**：
+
+| # | 情形 | 现状 | 为什么是问题 |
+|---|---|---|---|
+| 1 | 设备 `sign_status` ∈ {STALE, OBSOLETE, REVERSAL_PENDING …}（**非 CHECKED**）| **放行**（只有 NEED_RECALC 与「同步中」被拦）⇒ 交付出去的一览表里**含未审核的设备** | D2 只裁了两级 ⇒ **超出裁决 ⇒ 须产品定** |
+| 2 | 设备行 `source_module` 为空 / 不在 dispatcher 表内 ⇒ **无法证明收敛** | **放行**（`statuses.get(key) is None` ⇒ 不算同步中）| 未知 ≠ 已收敛 ⇒ 至少应标出来 |
+| 3 | 项目**没有任何设备行** | 放行 ⇒ 产出**空表 XLSX** 并记一条 `EQUIP_LIST_PUBLISHED` | 空台账发布算不算发布？ |
+| 4 | 窗口**已开很久**（如 3 天）| 声明 60 秒即放行 ⇒ 「≤5 分钟」只约束**声明值**，不约束**实际窗口年龄** | ADR 的「≤5 分钟」到底约束哪个量？ |
+
+**归属**：**产品裁决**（与 `TODO-308` 同类 ⇒ **不得由实现代裁**）
+
+↪️ **已关闭**（2026-12-18 · 完全清理批 2 · Task 4 · commit `a569d8e3`）
+⇒ ⇒ ⇒ 上面那张表的**四种情形全部硬阻断**（409 ×4）⇒ ⇒ ⇒
+① 设备非 `CHECKED` ⇒ `EQUIP_LIST_PUBLISH_DEVICE_NOT_CHECKED` ·
+② 来源未知 ⇒ `EQUIP_LIST_PUBLISH_SOURCE_UNKNOWN` ·
+③ 空台账 ⇒ `EQUIP_LIST_PUBLISH_NO_EQUIPMENT` ·
+④ 窗口年龄超限 ⇒ `EQUIP_LIST_PUBLISH_WINDOW_EXPIRED`
+⇒ ⇒ ⇒ 判据**集中在** `assert_publish_content_allowed`（内容闸 1~4 条
+**段 A / 段 B 共用** ⇒ ⇒ ⇒ 「清单说干净、闸拦下」结构上不可能）
+⇒ ⇒ ⇒ ⚠️ **段 B（产出时刻）只核内容闸**（不核窗口年龄 —— 段 B 离段 A
+已经过去（人要签名）⇒ ⇒ ⇒ 窗口年龄**必然超限** ⇒ ⇒ ⇒ 再核就**永远发不出去**）
+⇒ ⇒ ⇒ 该自裁**显式登记**为 `TODO-335`（待裁 · **未代裁**）
+⇒ ⇒ ⇒ 另「已批准 ⇒ 再发布 ⇒ 建一张**新**交付物（新编号）」⇒ 登记
+`TODO-334`（待裁 · **未代裁**）⇒ ⇒ ⇒ **零迁移**。
+

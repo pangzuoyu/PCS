@@ -213,6 +213,20 @@ async def create_project(
         db, project_id=record.project_id
     )
 
+    # ⚠️ **签发链**矩阵绑定（批 2 Task 6 · `TODO-308` · 裁决 2026-12-17 A1③）
+    # ⇒ ⇒ ⇒ 设备一览表**走交付物签署矩阵发布** ⇒ ⇒ ⇒ 发布端点必须能解析到
+    # 「(EQUIP_LIST, ISSUED_FOR_USE)」这张矩阵 ⇒ ⇒ ⇒ **没绑 ⇒ 409
+    # `EQUIP_LIST_PUBLISH_MATRIX_UNBOUND`**（裁决：明确报错，不静默放行）。
+    # ⇒ ⇒ ⇒ **同批**落地（与上面那条 RECORD 矩阵同一个道理）⇒ ⇒ ⇒ 新项目
+    # **当场就能发布** ⇒ ⇒ ⇒ 不会留下「项目建好了但设备一览表永远发不出去」。
+    # ⚠️ **不覆盖人工配置**：`ensure_issuance_matrix` 命中已有绑定 ⇒ 原样返回。
+    await SignatureMatrixService.ensure_issuance_matrix(
+        db,
+        project_id=record.project_id,
+        doc_type="EQUIP_LIST",
+        version_purpose="ISSUED_FOR_USE",
+    )
+
     # ⚠️ **建项目 ⇒ 自动给创建者授权**（P9B-4 紧急批次 T0）。
     #    理由：「我建的项目我当然能进」—— 没有这条，项目就**没有授权行**，
     #    补上物流面项目守卫后**谁都进不去**（含创建者）。
