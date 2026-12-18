@@ -59,7 +59,7 @@ graph LR
 | `api.v1.audit` | `app.api.v1` · `app.db.session` · `app.models.equipment` · `app.models.system` · `app.schemas.audit` |
 | `api.v1.auth` | `app.core.errors` · `app.core.security` · `app.db.session` · `app.services._sliding_window_rate_limit` · `app.services.audit_service` · `app.services.ldap_client` · `app.services.token_issuer` · `app.services.user_status_service` |
 | `api.v1.bedd` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.schemas.bedd` · `app.services.exceptions` |
-| `api.v1.change_impact` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.services.calc_lineage` · `app.services.cia_engine` · `app.services.lineage` · `app.services.state_machine` |
+| `api.v1.change_impact` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.services.calc_lineage` · `app.services.cia_engine` · `app.services.equip_list` · `app.services.lineage` · `app.services.state_machine` |
 | `api.v1.checklist` | `app.api.v1` · `app.db.session` · `app.models.system` · `app.schemas.checklist` · `app.services.checklist_service` |
 | `api.v1.common` | `app.api.v1` · `app.db.session` · `app.schemas.common` · `app.services.common_service` |
 | `api.v1.config` | `app.api.v1` · `app.core.acl` · `app.core.commit_or_rollback` · `app.core.config` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.config_domain` · `app.schemas.config` · `app.services.actors` · `app.services.cia_engine` · `app.services.config_service` · `app.services.config_state_machine` · `app.services.export_service` · `app.services.formula_engine` · `app.services.formula_service` · `app.services.report_service` · `app.services.toe_conversion_service` · `app.services.user_status_service` |
