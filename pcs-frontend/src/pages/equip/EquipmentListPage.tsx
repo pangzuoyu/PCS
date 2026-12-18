@@ -19,14 +19,17 @@
  * ⇒ ⇒ **登记 SPEC 修订**（见本批的 NOTE）。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Empty, Input, Select, Space, Spin, Table, Tag, Typography } from 'antd';
+import { Alert, Button, Empty, Input, Select, Space, Spin, Table, Tag, Typography } from 'antd';
+import { useNavigate } from 'react-router-dom';
 
 import { StateBadge } from '../../components/common/StateBadge';
 import { equipListApi } from '../../api/equipList';
 import type { EquipListItem, EquipmentStatusCode } from '../../api/equipList';
 import { errorText } from '../../api/errors';
 import EQUIPMENT_STATUS_LABELS from '../../constants/equipmentStatus.json';
+import { canPublish } from '../../constants/equipPublish';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import { useAuth } from '../../store/auth';
 import type { RecordSignStatus } from '../../types/records';
 import type { StrictColumns } from '../../types/strictColumns';
 
@@ -116,8 +119,34 @@ function syncTag(
   return <Typography.Text type="secondary">—</Typography.Text>;
 }
 
+/**
+ * 发布入口 —— **按角色隐藏**（批 3 · `TODO-312` · B3-1）。
+ *
+ * ⚠️ **单独一个组件**（本页**不**直接调 `useNavigate`）⇒ ⇒ ⇒ 无权时
+ * **连 Router 上下文都不需要** ⇒ ⇒ ⇒ 本页在**没有 Router** 的地方渲染也不会炸。
+ */
+function PublishEntry(): JSX.Element {
+  const nav = useNavigate();
+  return (
+    <Button
+      data-testid="equipment-list-publish-entry"
+      onClick={() => nav('/equipment-list/publish')}
+    >
+      发布设备表
+    </Button>
+  );
+}
+
 export function EquipmentListPage({ onSelect }: Props = {}): JSX.Element {
-  const { projectId, error: scopeError, loading: scopeLoading } = useProjectScope();
+  const { projectId, projects, error: scopeError, loading: scopeLoading } = useProjectScope();
+  const role = useAuth((s) => s.role);
+  // ⚠️ **项目内角色**（`user_projects.role_in_project`）—— 全局角色表里**没有**
+  //    `PROJECT_LEAD` ⇒ ⇒ ⇒ 只看全局角色 ⇒ 纯项目负责人被误判成无权。
+  const roleInProject = useMemo(
+    () => projects.find((p) => p.projectId === projectId)?.roleInProject ?? null,
+    [projects, projectId],
+  );
+  const allowed = canPublish(role, roleInProject);
   const [typeFilter, setTypeFilter] = useState('');
   const [source, setSource] = useState('');
   // ⚠️ 类型 = **契约派生**的码值并集（不是裸 `string`）⇒ ⇒ ⇒ 非法状态码
@@ -304,6 +333,8 @@ export function EquipmentListPage({ onSelect }: Props = {}): JSX.Element {
         <Tag color="blue" data-testid="equipment-count">
           {filtered.length} / {total}
         </Tag>
+        {/* ⚠️ **按角色隐藏**（B3-1）—— 无权的人**看不到入口**（不是点进去吃 403）。 */}
+        {allowed ? <PublishEntry /> : null}
       </Space>
 
       {error ? (

@@ -313,54 +313,92 @@ git commit -m "feat(batch3): 发布端点认项目角色（B3-1）+ 前端 publi
 - Consumes: Task 3 的 `equipListApi.publish()` + 4 个类型 · `useProjectScope()`（`src/store/projectScope.ts` ⇒ `{projectId, projects, …}`，项目角色 = `projects.find(p => p.projectId === projectId)?.roleInProject`）
 - Produces: 路由 `/equipment-list/publish`（页面组件 `EquipListPublishPage`）
 
-- [ ] **Step 1: 定义角色表（前后端共用口径，写成常量）**
+- [x] **Step 1: 定义角色表（前后端共用口径，写成常量）**
+
+> ⚠️ **实施时改形**（原计划：两个 `as const` 数组 ⇒ **改**成 **JSON + TS 包装 + 跨仓守卫**）
+> ⇒ 理由：角色表要**逐字镜像**后端那组字面量 ⇒ ⇒ ⇒ 两份清单分居两个仓
+> ⇒ ⇒ ⇒ 漂移**没有任何编译器能抓** ⇒ ⇒ ⇒ 而漂移的后果 = 有权的人吃 403 / 无权的人看得到入口
+> ⇒ ⇒ ⇒ 照本仓既有形状（`test_equipment_status_vocabulary.py` / `test_admin_role_vocabulary.py`）
+> ⇒ ⇒ ⇒ 落成 `src/constants/equipPublishRoles.json` + `src/constants/equipPublish.ts`
+> ⇒ ⇒ ⇒ + 守卫 `pcs-backend/tests/architecture/test_equip_publish_roles.py`（**AST** 取后端那组 ⇒ 逐条比对）
+> ⇒ ⇒ ⇒ ⚠️ **必须用 AST**（不能 import 后端常量）—— 全局分支必须保持**字面量调用**
+> ⇒ ⇒ ⇒ （`/meta/permissions` 的 `_scan_permissions` 靠 AST 扫 `require_roles(...)` 出矩阵行）。
 
 ```ts
-export const GLOBAL_PUBLISH_ROLES = ['DESIGNER', 'PROCESS_CONTROLLER', 'SYSTEM_ADMIN'] as const;
-export const PROJECT_PUBLISH_ROLES = ['DESIGNER', 'PROJECT_LEAD'] as const;
-const canPublish =
-  GLOBAL_PUBLISH_ROLES.includes(role as any) ||
-  PROJECT_PUBLISH_ROLES.includes((roleInProject ?? '') as any);
+// src/constants/equipPublish.ts
+import EQUIP_PUBLISH_ROLES from './equipPublishRoles.json';
+
+export const GLOBAL_PUBLISH_ROLES: readonly string[] = EQUIP_PUBLISH_ROLES.global;
+export const PROJECT_PUBLISH_ROLES: readonly string[] = EQUIP_PUBLISH_ROLES.project;
+
+export function canPublish(globalRole: string | null | undefined,
+                           projectRole: string | null | undefined): boolean;
 ```
 ⚠️ 后端口径 = 全局 `{DESIGNER, PROCESS_CONTROLLER, SYSTEM_ADMIN}` ∪ 项目 `{DESIGNER, PROJECT_LEAD}` ⇒ 前端必须**逐字镜像**。
+⚠️ **`RequireRole` 用不了**（它只认全局角色 ⇒ 纯项目内 `PROJECT_LEAD` 会被误判成无权）⇒ ⇒ ⇒ 页面**自己判**。
 
-- [ ] **Step 2: 写页面骨架**
+- [x] **Step 2: 写页面骨架**
 
 `pcs-frontend/src/pages/equip/EquipListPublishPage.tsx`：
 - 标题「设备表发布」
 - **预览**：客户端聚合当前项目设备表（沿用 `EquipmentListPage.tsx` 的 `syncTag` 口径：`source_sign_status ∈ {STALE, CHANGE_PENDING, CHANGED}` ∧ `sign_status === 'CHECKED'` ⇒ 同步中；`actual_data_status === 'NEED_RECALC'` ⇒ 待重算）⇒ **不新增后端端点**
-- **窗口秒数**：`InputNumber`，`min=1` `max=300`（后端 `MAX_WINDOW_SECONDS = 300`）
-- **理由**：`TextArea`，**必填**
-- **提交**：`equipListApi.publish({ project_id, accept_window: { window_seconds, reason } })`
+
+> ⚠️ **实施时改形（表单）**：原计划 = 窗口秒数 + 理由**恒填**、`accept_window` **恒发**
+> ⇒ ⇒ ⇒ **改**成 **声明可选**（`Switch` · 默认**关** ⇒ 请求体**不带** `accept_window`）
+> ⇒ ⇒ ⇒ 理由：ADR-0025 的原文是「**必须等待 CIA 扫描完成 或 显式声明接受窗口期**」
+> ⇒ ⇒ ⇒ ⇒ 「**或**」⇒ ⇒ ⇒ 数据干净时**恒填**声明 = 逼用户填一句**无意义的声明**
+> ⇒ ⇒ ⇒ ⇒ 且那样 MSW mock 的 **409 分支永远走不到** ⇒ ⇒ ⇒ ⇒ 页面就没有「看得见哪几台没跟上」的价值。
+> ⇒ ⇒ ⇒ 改后：**默认路 = 等扫描完成**（不声明 ⇒ 干净就放行 / 不干净就 409 + 窗口快照）
+> ⇒ ⇒ ⇒ ⇒ **声明路 = 勾选后**窗口秒数（1~300）+ 理由**必填** ⇒ ⇒ ⇒ 勾选/取消时清掉旧值。
+
+- **窗口秒数**：`InputNumber`，`min=1` `max=300`（后端 `MAX_WINDOW_SECONDS = 300`）· `precision=0`
+- **理由**：`TextArea`，**必填**（`required` + `whitespace`）· `maxLength=500`
+- **提交**：`equipListApi.publish({ project_id })` 或
+  `equipListApi.publish({ project_id, accept_window: { window_seconds, reason } })`
+  ⚠️ 字段名**逐字 snake_case**（写成 camelCase ⇒ FastAPI **静默忽略** ⇒ 后端拿不到声明 ⇒ 409）
 - **成功**：显示 `doc_no` / `rev` / `sign_state`（=「已发起签署」⇒ **交付物尚未生成**）
 
-- [ ] **Step 3: 写 409 渲染**
+- [x] **Step 3: 写 409 渲染**
 
 后端 9 个 `EQUIP_LIST_PUBLISH_*` 码都带 `detail` = `window.as_dict()` ⇒ 页面必须渲染 4 类计数 + ≤20 个 id 样本：
 同步中（`syncing_count` / `syncing_equipment_ids`）· 待重算（`need_recalc_count` / `need_recalc_equipment_ids`）· 未 CHECKED（`not_checked_count` / `not_checked_equipment_ids`）· 来源未知（`unknown_source_count` / `unknown_source_equipment_ids`）。
 ⚠️ 错误文案用后端 `message` **逐字**（`src/api/errors.ts` 的 `errorText(err, fallback)` ⇒ `${code}：${message}`）。
+⚠️ **「来源未知」预览栏客户端算不出来**（前端没有后端那 8 个来源模块的真值 · 前端清单只有 6 项）
+⇒ ⇒ ⇒ 预览那一栏显示「**—（服务端判定）**」⇒ ⇒ ⇒ **不编数字**（假 0 比不显示更坏）。
+⚠️ 预览一次最多 **500** 行（`GET /equipment-list` 的 `limit` 上限）⇒ ⇒ ⇒ 计数是**下界** ⇒ 页面提示「只覆盖前 N / 共 M 行」。
 
-- [ ] **Step 4: 接路由**
+- [x] **Step 4: 接路由**
 
-`pcs-frontend/src/App.tsx`：新增 `{ path: 'equipment-list/publish', element: <EquipListPublishPage /> }`（放在 `equipment-list` 之后）⇒ 同时补 `routeWrappers` 里的对应项（按现有 wrapper 模式）。
+`pcs-frontend/src/App.tsx`：新增 `{ path: 'equipment-list/publish', element: <EquipListPublishRoute /> }`（放在 `equipment-list` 之后）⇒ 同时补 `routeWrappers` 里的对应项（按现有 wrapper 模式）。
 ⚠️ `scripts/check_route_doc_coverage.py` 会扫 `App.tsx` 的 `path:` ⇒ 手册锚点必须补。
+⇒ **落地**：wrapper `EquipListPublishRoute` 在 `routeWrappers.tsx` ⇒ **不套 `RequireRole`**（它只认全局角色）⇒ 权限**在页内自己判**。
+⇒ `python3 scripts/check_route_doc_coverage.py` ⇒ 57 条路由全有落点 · exit 0。
 
-- [ ] **Step 5: 入口 + 角色显隐**
+- [x] **Step 5: 入口 + 角色显隐**
 
 `EquipmentListPage.tsx` 与 `MainLayout.tsx` 各加一个「发布」入口 ⇒ **按 `canPublish` 显隐**（无权 ⇒ **不渲染** ⇒ 一个请求都不发 ⇒ 判据 = 请求数 0）。
+⚠️ **`EquipmentListPage` 本身不在 Router 里**（既有测试裸渲染它）⇒ ⇒ ⇒ `useNavigate` 必须**隔离在子组件**（`PublishEntry`）⇒ ⇒ ⇒ 否则既有测试会炸。
 
-- [ ] **Step 6: 手册 + SPEC 修订 NOTE**
+- [x] **Step 6: 手册 + SPEC 修订 NOTE**
 
 `docs/manual/user-guide.md`：加 `<a id="route-/equipment-list/publish"></a>` + 一节（前置条件 · 预览 4 类 · 窗口秒数上限 300 · 理由必填 · 成功含义 = 已发起签署 · 409 的 4 类含义）。
 `docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md`：登记 UI-SPEC V2.28 无此页 ⇒ 本页为新增，字段/枚举以 OpenAPI + meta API 为准。
+⇒ **落地**：手册加 §3.10.3（§3.10 表里加一行锚点）；NOTE 另登记 **3 件事**：
+① UI-SPEC 缺这一页（两处待补 + 改法）；② 预览的「来源未知」**客户端算不出来**（前端 6 项 vs 后端 8 模块 · `/meta/enums` 不暴露 · 契约是自由 `str`）⇒ **真相 = 服务端 409 的 detail**；③ 角色词表**跨仓镜像**（JSON + AST 守卫）。
 
-- [ ] **Step 7: 页面单测**
+- [x] **Step 7: 页面单测**
 
 新建 `pcs-frontend/tests/pages/equipListPublish.test.tsx`：
 1. 有权角色（全局 `DESIGNER`）⇒ 入口可见
 2. 无权角色（全局 `VIEWER` + 项目 `REVIEWER`）⇒ **入口不可见 且 请求数 = 0**
 3. 有权角色可见 ⇒ 提交 body 形状正确（`project_id` + `accept_window.window_seconds` + `accept_window.reason`）
 4. 409 ⇒ 渲染 4 类计数（`syncing_count` 等）与 id 样本
+
+⇒ **落地 9 例**（比计划多 5 例）：① 全局 `VIEWER` + 项目 `PROJECT_LEAD` ⇒ **可见**（B3-1 的关键一格）
+② 无权 ⇒ `forbidden` + 请求数 **0** ③ 设备台账页入口 有/无 ④ 预览 4 类口径（含「未签审**不**排除待重算」）
+⑤ 勾选声明 ⇒ body 逐字 ⑥ **不声明 ⇒ body 里没有 `accept_window`**（ADR-0025 的「或」）
+⑦ 成功 ⇒ `doc_no` + `PENDING` ⑧ 409 ⇒ 4 类计数 + id 样本 + 后端 message 原文 ⑨ 无权时**不渲染提交按钮**。
+⇒ 另有 `tests/layouts/MainLayout.test.tsx` +2 例（菜单项按角色显隐）· 后端守卫 `tests/architecture/test_equip_publish_roles.py` 4 例。
 
 - [ ] **Step 8: 前端三闸**
 
@@ -371,8 +409,11 @@ Run: `npm run typecheck` ⇒ 0 · `npm run lint` ⇒ 0 · `npm run test` ⇒ ≥
 ```bash
 git add pcs-frontend/src/pages/equip/EquipListPublishPage.tsx pcs-frontend/src/App.tsx \
         pcs-frontend/src/pages/equip/EquipmentListPage.tsx pcs-frontend/src/layouts/MainLayout.tsx \
+        pcs-frontend/src/constants/equipPublish.ts pcs-frontend/src/constants/equipPublishRoles.json \
+        pcs-frontend/src/pages/routeWrappers.tsx \
+        pcs-backend/tests/architecture/test_equip_publish_roles.py \
         docs/manual/user-guide.md docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md \
-        pcs-frontend/tests/pages/equipListPublish.test.tsx
+        pcs-frontend/tests/pages/equipListPublish.test.tsx pcs-frontend/tests/layouts/MainLayout.test.tsx
 git commit -m "feat(batch3): 设备表发布向导页（TODO-312 · B3-2 审计留痕）"
 ```
 

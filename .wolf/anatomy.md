@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T17:28:45.552Z
-> Files: 2186 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T18:05:30.819Z
+> Files: 2192 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4865 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~53179 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~53260 tok)
 
 ## .claude/rules/
 
@@ -522,6 +522,7 @@
 - `PCS-NOTE-SPEC-cv-气体相态-2026-12-13.md` — PCS-NOTE — `cv/calculate` **支持气体相态**的 **SPEC 修订登记**（2026-12-13 · 清理计划 §1.4） (~818 tok)
 - `PCS-NOTE-SPEC-deliverable-type-vocab-2026-12-14.md` — PCS-NOTE — `deliverables.deliverable_type` 词表统一的 **SPEC 修订登记**（2026-12-14 · 裁决实施批 A） (~675 tok)
 - `PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md` — PCS-NOTE — 设备一览表**发布期闸**（ADR-0025）的 SPEC 修订登记（2026-12-15 · 裁决实施批 D） (~1399 tok)
+- `PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md` — PCS-NOTE — 设备表**发布向导页**（前端）的 SPEC 修订登记（2026-12-19 · 裁决 B3-1 / B3-2） (~1445 tok)
 - `PCS-NOTE-SPEC-record-approval-rename-2026-12-16.md` — SPEC 修订：项目模板配置键改名（`record_approval_config` → `record_approval`） (~854 tok)
 - `PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md` — PCS-NOTE — `record_type` 词表「键 == 类名」归一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.3） (~1029 tok)
 - `PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md` — SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表 (~5493 tok)
@@ -744,7 +745,7 @@
 
 - `admin-guide.md` — PCS 管理员手册 (~2524 tok)
 - `faq.md` — PCS 常见问题（FAQ） (~2101 tok)
-- `user-guide.md` — PCS 用户手册 (~3568 tok)
+- `user-guide.md` — PCS 用户手册 (~3955 tok)
 
 ## docs/p6-gate-reports/
 
@@ -936,7 +937,7 @@
 - `2026-12-17-cleanup-batch2-implementation.md` — 「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17） (~22135 tok)
 - `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3884 tok)
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
-- `2026-12-19-cleanup-batch3-implementation.md` — 完全清理 · 批 3 实施计划（前端入口 + 依赖升级） (~4879 tok)
+- `2026-12-19-cleanup-batch3-implementation.md` — 完全清理 · 批 3 实施计划（前端入口 + 依赖升级） (~5579 tok)
 
 ## docs/superpowers/specs/
 
@@ -2337,6 +2338,7 @@
 - `test_change_request_schema.py` — 变更动作的**入参 schema 名字**必须说得清（TODO-084 第 5 条）。 (~508 tok)
 - `test_deliverable_sign_status_writes.py` — `deliverables.sign_status` 的**写点**架构棘轮（TODO-248 · TODO-249）。 (~2742 tok)
 - `test_edit_conflict_contract.py` — 编辑冲突的 409 契约必须**在 OpenAPI 里**（P9A-5 追加）。 (~962 tok)
+- `test_equip_publish_roles.py` — 前端**发布角色表** ↔ 后端发布闸（批 3 · `TODO-312` · 裁决 B3-1）。 (~1596 tok)
 - `test_equipment_status_vocabulary.py` — 前端设备状态词表 ↔ 后端 `EquipmentStatus` 枚举（TODO-239）。 (~612 tok)
 - `test_frontend_config_contract.py` — 前端治理面契约快照 ↔ 后端真身（裁决实施批 G · `TODO-326`）。 (~920 tok)
 - `test_frontend_state_machine_seed.py` — 前端 MSW 的状态机 seed ↔ 后端真身（P9B-2 · T10 · R-19）。 (~648 tok)
@@ -2694,7 +2696,7 @@
 
 ## pcs-frontend/src/
 
-- `App.tsx` — 治理页的**允许角色**（照后端 `require_roles`）。 (~2148 tok)
+- `App.tsx` — 治理页的**允许角色**（照后端 `require_roles`）。 (~2228 tok)
 - `main.tsx` — Dev 环境挂载 MSW worker；prod 构建时本 if 块被 tree-shake 移除 (~280 tok)
 - `vite-env.d.ts` — 是否挂 MSW（评审 #23 · 2026-11-12）。 (~196 tok)
 
@@ -2761,6 +2763,8 @@
 - `configStateMachine.ts` — 治理面（**配置资产** + **项目模板**）的状态机 / 错误码 —— **唯一真相源**。 (~904 tok)
 - `env.ts` — 前端常量统一来源（P5 frontend 收口 checklist 收口项 #1）。 (~294 tok)
 - `equipmentStatus.json` (~20 tok)
+- `equipPublish.ts` — 设备表发布的**角色口径**（批 3 · `TODO-312` · 裁决 B3-1）。 (~506 tok)
+- `equipPublishRoles.json` (~32 tok)
 
 ## pcs-frontend/src/hooks/
 
@@ -2770,7 +2774,7 @@
 
 ## pcs-frontend/src/layouts/
 
-- `MainLayout.tsx` — 菜单项 —— **按角色**生成（SPEC §5.1「菜单项隐藏」）。 (~3278 tok)
+- `MainLayout.tsx` — 菜单项 —— **按角色**生成（SPEC §5.1「菜单项隐藏」）。 (~3589 tok)
 
 ## pcs-frontend/src/lib/
 
@@ -2822,7 +2826,7 @@
 
 - `DashboardPage.tsx` — DashboardPage (~584 tok)
 - `LoginPage.tsx` — MOCK_ACCOUNTS — renders form (~857 tok)
-- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~5856 tok)
+- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~6064 tok)
 
 ## pcs-frontend/src/pages/admin/
 
@@ -2866,7 +2870,8 @@
 
 ## pcs-frontend/src/pages/equip/
 
-- `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~2897 tok)
+- `EquipListPublishPage.tsx` — EquipListPublishPage —— 设备表发布向导（ADR-0025 · 批 3 · `TODO-312`）。 (~3890 tok)
+- `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~3303 tok)
 
 ## pcs-frontend/src/pages/heat/
 
@@ -3024,7 +3029,7 @@
 
 ## pcs-frontend/tests/layouts/
 
-- `MainLayout.test.tsx` — MainLayout 的通知接线测试（TODO-065 · P9A Z 收口实测发现）。 (~2060 tok)
+- `MainLayout.test.tsx` — MainLayout 的通知接线测试（TODO-065 · P9A Z 收口实测发现）。 (~2854 tok)
 
 ## pcs-frontend/tests/lib/
 
@@ -3054,6 +3059,7 @@
 ## pcs-frontend/tests/pages/
 
 - `DashboardPage.test.tsx` — 仪表盘的**守卫条件**（评审 #24 · P10-F · F2-T2）。 (~1140 tok)
+- `equipListPublish.test.tsx` — EquipListPublishPage 测试（批 3 · `TODO-312` · ADR-0025 · 裁决 B3-1）。 (~2922 tok)
 - `projectScopeRatchet.test.tsx` — **项目 / 工作区作用域**的棘轮（批 A3 · T1-d · TODO-167）。 (~2079 tok)
 - `routeWrappers.fetch.test.tsx` — `useFetch` 的失败态 + **401 与 axios 通道共用一份真相源**（P10-F · 评审 #9）。 (~3576 tok)
 - `routeWrappers.projectScope.test.tsx` — 「项目作用域」路由层测试（P10-C · T2 · TODO-159）。 (~2276 tok)

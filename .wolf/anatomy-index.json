@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T17:28:45.552Z",
-    "fileCount": 2186,
+    "lastScanned": "2026-12-18T18:05:30.819Z",
+    "fileCount": 2192,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "51f05603960a8fe80c30ad6d349d25ed0790139f9eabd9ec75dad2a38f00c1f8",
-    "storeUpdatedAt": "2026-12-18T17:28:45.568Z",
-    "rootHash": "cedb3b24e4eea335"
+    "renderedHash": "a51b5fb16a8f525109543cfe42cf4c06c87360904d1392060340ea60f82b8b2c",
+    "storeUpdatedAt": "2026-12-18T18:05:30.834Z",
+    "rootHash": "16dc96372c1e28af"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12353,11 +12353,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 53179,
-      "hash": "b343d74baccf139f",
-      "size": 342373,
-      "mtimeMs": 1797600823894.0222,
-      "updatedAt": "2026-12-18T13:33:43.956Z",
+      "tokens": 53260,
+      "hash": "a33a5f38189264c7",
+      "size": 343255,
+      "mtimeMs": 1797617130758.0386,
+      "updatedAt": "2026-12-18T18:05:30.819Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -13591,279 +13591,279 @@
     },
     "pcs-frontend/src/pages/routeWrappers.tsx": {
       "description": "路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化）",
-      "tokens": 5856,
-      "hash": "3571a78cc2d0ab3f",
-      "size": 25075,
-      "mtimeMs": 1797026162353.9075,
-      "updatedAt": "2026-12-11T21:56:02.407Z",
+      "tokens": 6064,
+      "hash": "218b9f6edc072a7e",
+      "size": 26137,
+      "mtimeMs": 1797616864136.2527,
+      "updatedAt": "2026-12-18T18:01:04.198Z",
       "source": "hook",
       "symbols": [
         {
           "name": "errorCodeOf",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 94,
+          "startLine": 87,
+          "endLine": 96,
           "tokens": 68
         },
         {
           "name": "FetchState",
           "kind": "section",
-          "startLine": 95,
-          "endLine": 117,
+          "startLine": 97,
+          "endLine": 119,
           "tokens": 174
         },
         {
           "name": "useFetch",
           "kind": "fn",
-          "startLine": 118,
-          "endLine": 208,
+          "startLine": 120,
+          "endLine": 210,
           "tokens": 863
         },
         {
           "name": "ApprovalPanelRoute",
           "kind": "fn",
-          "startLine": 209,
-          "endLine": 211,
+          "startLine": 211,
+          "endLine": 213,
           "tokens": 28
         },
         {
           "name": "AssetListRoute",
           "kind": "fn",
-          "startLine": 212,
-          "endLine": 219,
-          "tokens": 105
+          "startLine": 214,
+          "endLine": 229,
+          "tokens": 177
+        },
+        {
+          "name": "ProjectTemplateRoute",
+          "kind": "fn",
+          "startLine": 230,
+          "endLine": 232,
+          "tokens": 26
         },
         {
           "name": "CoefficientEditorRoute",
           "kind": "fn",
-          "startLine": 220,
-          "endLine": 222,
+          "startLine": 233,
+          "endLine": 235,
           "tokens": 31
         },
         {
           "name": "FormulaEditorRoute",
           "kind": "fn",
-          "startLine": 223,
-          "endLine": 238,
+          "startLine": 236,
+          "endLine": 251,
           "tokens": 135
         },
         {
           "name": "TemplateFileRoute",
           "kind": "fn",
-          "startLine": 239,
-          "endLine": 248,
+          "startLine": 252,
+          "endLine": 261,
           "tokens": 74
         },
         {
           "name": "ProjectScopeGate",
           "kind": "fn",
-          "startLine": 249,
-          "endLine": 282,
+          "startLine": 262,
+          "endLine": 295,
           "tokens": 204
         },
         {
           "name": "StreamManualWizardRoute",
           "kind": "fn",
-          "startLine": 283,
-          "endLine": 289,
+          "startLine": 296,
+          "endLine": 302,
           "tokens": 64
         },
         {
           "name": "StreamListRoute",
           "kind": "fn",
-          "startLine": 290,
-          "endLine": 298,
+          "startLine": 303,
+          "endLine": 311,
           "tokens": 88
         },
         {
           "name": "StreamDetailRoute",
           "kind": "fn",
-          "startLine": 299,
-          "endLine": 324,
+          "startLine": 312,
+          "endLine": 337,
           "tokens": 345
         },
         {
           "name": "ImportWizardRoute",
           "kind": "fn",
-          "startLine": 325,
-          "endLine": 329,
+          "startLine": 338,
+          "endLine": 342,
           "tokens": 29
         },
         {
           "name": "PipeClassListRoute",
           "kind": "fn",
-          "startLine": 330,
-          "endLine": 333,
+          "startLine": 343,
+          "endLine": 346,
           "tokens": 52
         },
         {
           "name": "SymbolTableRoute",
           "kind": "fn",
-          "startLine": 334,
-          "endLine": 336,
+          "startLine": 347,
+          "endLine": 349,
           "tokens": 28
         },
         {
           "name": "CodeFormatRoute",
           "kind": "fn",
-          "startLine": 337,
-          "endLine": 346,
+          "startLine": 350,
+          "endLine": 359,
           "tokens": 93
         },
         {
           "name": "PropertySearchRoute",
           "kind": "fn",
-          "startLine": 347,
-          "endLine": 349,
+          "startLine": 360,
+          "endLine": 362,
           "tokens": 25
         },
         {
           "name": "AllowableStressRoute",
           "kind": "fn",
-          "startLine": 350,
-          "endLine": 352,
+          "startLine": 363,
+          "endLine": 365,
           "tokens": 26
         },
         {
           "name": "ToxicityRoute",
           "kind": "fn",
-          "startLine": 353,
-          "endLine": 357,
+          "startLine": 366,
+          "endLine": 370,
           "tokens": 30
         },
         {
           "name": "FlashRoute",
           "kind": "fn",
-          "startLine": 358,
-          "endLine": 365,
+          "startLine": 371,
+          "endLine": 378,
           "tokens": 54
         },
         {
           "name": "PipeRoute",
           "kind": "fn",
-          "startLine": 366,
-          "endLine": 378,
+          "startLine": 379,
+          "endLine": 391,
           "tokens": 100
         },
         {
           "name": "EquipmentListRoute",
           "kind": "fn",
-          "startLine": 379,
-          "endLine": 382,
-          "tokens": 25
+          "startLine": 392,
+          "endLine": 399,
+          "tokens": 70
+        },
+        {
+          "name": "EquipListPublishRoute",
+          "kind": "fn",
+          "startLine": 400,
+          "endLine": 403,
+          "tokens": 27
         },
         {
           "name": "PipeLineListRoute",
           "kind": "fn",
-          "startLine": 383,
-          "endLine": 420,
+          "startLine": 404,
+          "endLine": 441,
           "tokens": 318
         },
         {
           "name": "PipeNetRoute",
           "kind": "fn",
-          "startLine": 421,
-          "endLine": 424,
+          "startLine": 442,
+          "endLine": 445,
           "tokens": 44
         },
         {
           "name": "PumpRoute",
           "kind": "fn",
-          "startLine": 425,
-          "endLine": 434,
+          "startLine": 446,
+          "endLine": 455,
           "tokens": 60
         },
         {
           "name": "VesselRoute",
           "kind": "fn",
-          "startLine": 435,
-          "endLine": 440,
+          "startLine": 456,
+          "endLine": 461,
           "tokens": 63
         },
         {
           "name": "HeatingValueRoute",
           "kind": "fn",
-          "startLine": 441,
-          "endLine": 443,
+          "startLine": 462,
+          "endLine": 464,
           "tokens": 24
         },
         {
           "name": "SaturationWaterContentRoute",
           "kind": "fn",
-          "startLine": 444,
-          "endLine": 446,
-          "tokens": 30
-        },
-        {
-          "name": "CvRoute",
-          "kind": "fn",
-          "startLine": 447,
-          "endLine": 452,
-          "tokens": 44
-        },
-        {
-          "name": "MerkelRoute",
-          "kind": "fn",
-          "startLine": 453,
-          "endLine": 628,
-          "tokens": 1565
+          "startLine": 465,
+          "endLine": 649,
+          "tokens": 1639
         }
       ]
     },
     "pcs-frontend/src/App.tsx": {
       "description": "治理页的**允许角色**（照后端 `require_roles`）。",
-      "tokens": 2148,
-      "hash": "b2ad55daaf830e08",
-      "size": 8314,
-      "mtimeMs": 1797427162820.9604,
-      "updatedAt": "2026-12-16T13:19:22.877Z",
+      "tokens": 2228,
+      "hash": "2d2649f4f2cb9ad4",
+      "size": 8721,
+      "mtimeMs": 1797616870964.6692,
+      "updatedAt": "2026-12-18T18:01:11.022Z",
       "source": "hook",
       "symbols": [
         {
           "name": "App",
           "kind": "fn",
-          "startLine": 212,
-          "endLine": 218,
+          "startLine": 217,
+          "endLine": 223,
           "tokens": 38
         }
       ]
     },
     "pcs-frontend/src/layouts/MainLayout.tsx": {
       "description": "菜单项 —— **按角色**生成（SPEC §5.1「菜单项隐藏」）。",
-      "tokens": 3278,
-      "hash": "d06a1d4c1b8e90a9",
-      "size": 14116,
-      "mtimeMs": 1796743194806.2937,
-      "updatedAt": "2026-12-08T15:19:54.856Z",
+      "tokens": 3589,
+      "hash": "bdda3f4f99804daa",
+      "size": 15641,
+      "mtimeMs": 1797616890453.8274,
+      "updatedAt": "2026-12-18T18:01:30.510Z",
       "source": "hook",
       "symbols": [
         {
           "name": "group",
           "kind": "fn",
-          "startLine": 23,
-          "endLine": 32,
-          "tokens": 78
+          "startLine": 24,
+          "endLine": 36,
+          "tokens": 108
         },
         {
           "name": "buildMenuItems",
           "kind": "fn",
-          "startLine": 33,
-          "endLine": 137,
-          "tokens": 1134
+          "startLine": 37,
+          "endLine": 150,
+          "tokens": 1286
         },
         {
           "name": "findSelectedKeys",
           "kind": "fn",
-          "startLine": 138,
-          "endLine": 150,
+          "startLine": 151,
+          "endLine": 163,
           "tokens": 103
         },
         {
           "name": "MainLayout",
           "kind": "fn",
-          "startLine": 151,
-          "endLine": 328,
-          "tokens": 1688
+          "startLine": 164,
+          "endLine": 347,
+          "tokens": 1802
         }
       ]
     },
@@ -36189,11 +36189,11 @@
     },
     "pcs-frontend/tests/layouts/MainLayout.test.tsx": {
       "description": "MainLayout 的通知接线测试（TODO-065 · P9A Z 收口实测发现）。",
-      "tokens": 2060,
-      "hash": "c0eb5d01d2aafc25",
-      "size": 9181,
-      "mtimeMs": 1793098206202.6772,
-      "updatedAt": "2026-10-27T10:50:06.253Z",
+      "tokens": 2854,
+      "hash": "4b4c5894866b3647",
+      "size": 12907,
+      "mtimeMs": 1797616953110.269,
+      "updatedAt": "2026-12-18T18:02:33.167Z",
       "source": "hook"
     },
     "pcs-frontend/src/api/notifications.ts": {
@@ -51797,33 +51797,40 @@
     },
     "pcs-frontend/src/pages/equip/EquipmentListPage.tsx": {
       "description": "EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。",
-      "tokens": 2897,
-      "hash": "4c433beea70a80ef",
-      "size": 11934,
-      "mtimeMs": 1797007430820.628,
-      "updatedAt": "2026-12-11T16:43:50.871Z",
+      "tokens": 3303,
+      "hash": "b29da8191928ba76",
+      "size": 13866,
+      "mtimeMs": 1797616880192.223,
+      "updatedAt": "2026-12-18T18:01:20.251Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 63,
-          "endLine": 88,
+          "startLine": 71,
+          "endLine": 96,
           "tokens": 191
         },
         {
           "name": "syncTag",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 113,
-          "tokens": 171
+          "startLine": 97,
+          "endLine": 127,
+          "tokens": 219
+        },
+        {
+          "name": "PublishEntry",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 139,
+          "tokens": 67
         },
         {
           "name": "EquipmentListPage",
           "kind": "fn",
-          "startLine": 114,
-          "endLine": 336,
-          "tokens": 1918
+          "startLine": 140,
+          "endLine": 374,
+          "tokens": 2086
         }
       ]
     },
@@ -56711,11 +56718,11 @@
     },
     "docs/manual/user-guide.md": {
       "description": "PCS 用户手册",
-      "tokens": 3568,
-      "hash": "eefa3e0acd5273b2",
-      "size": 24098,
-      "mtimeMs": 1796744256380.7573,
-      "updatedAt": "2026-12-08T15:37:36.709Z",
+      "tokens": 3955,
+      "hash": "a4cd20262fce755c",
+      "size": 27103,
+      "mtimeMs": 1797617069015.6343,
+      "updatedAt": "2026-12-18T18:04:29.071Z",
       "source": "hook"
     },
     "docs/manual/admin-guide.md": {
@@ -83565,11 +83572,11 @@
     },
     "docs/superpowers/plans/2026-12-19-cleanup-batch3-implementation.md": {
       "description": "完全清理 · 批 3 实施计划（前端入口 + 依赖升级）",
-      "tokens": 4879,
-      "hash": "d7cd9e05f61364b8",
-      "size": 25630,
-      "mtimeMs": 1797614402261.2278,
-      "updatedAt": "2026-12-18T17:20:02.316Z",
+      "tokens": 5579,
+      "hash": "d74d36e4239e15fd",
+      "size": 30174,
+      "mtimeMs": 1797617095956.7185,
+      "updatedAt": "2026-12-18T18:04:56.014Z",
       "source": "hook"
     },
     "pcs-backend/tests/scripts/test_serve_e2e_backend_mock_login_switch.py": {
@@ -83597,6 +83604,187 @@
       "size": 4390,
       "mtimeMs": 1797614925497.551,
       "updatedAt": "2026-12-18T17:28:45.552Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/constants/equipPublishRoles.json": {
+      "description": "",
+      "tokens": 32,
+      "hash": "cf2f5652a1c6a536",
+      "size": 110,
+      "mtimeMs": 1797616844380.0168,
+      "updatedAt": "2026-12-18T18:00:44.436Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/constants/equipPublish.ts": {
+      "description": "设备表发布的**角色口径**（批 3 · `TODO-312` · 裁决 B3-1）。",
+      "tokens": 506,
+      "hash": "a0b89f0a4067784d",
+      "size": 2523,
+      "mtimeMs": 1797616848629.2866,
+      "updatedAt": "2026-12-18T18:00:48.687Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "canPublish",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 47,
+          "tokens": 85
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/equip/EquipListPublishPage.tsx": {
+      "description": "EquipListPublishPage —— 设备表发布向导（ADR-0025 · 批 3 · `TODO-312`）。",
+      "tokens": 3890,
+      "hash": "c619cb74edc1b644",
+      "size": 15870,
+      "mtimeMs": 1797616903017.5515,
+      "updatedAt": "2026-12-18T18:01:43.073Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PublishFormValues",
+          "kind": "section",
+          "startLine": 78,
+          "endLine": 83,
+          "tokens": 28
+        },
+        {
+          "name": "PreviewSummary",
+          "kind": "section",
+          "startLine": 84,
+          "endLine": 97,
+          "tokens": 95
+        },
+        {
+          "name": "summarize",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 122,
+          "tokens": 234
+        },
+        {
+          "name": "asWindowSnapshot",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 130,
+          "tokens": 106
+        },
+        {
+          "name": "windowCategories",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 144,
+          "tokens": 170
+        },
+        {
+          "name": "EquipListPublishPage",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 417,
+          "tokens": 2666
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/equipListPublish.test.tsx": {
+      "description": "EquipListPublishPage 测试（批 3 · `TODO-312` · ADR-0025 · 裁决 B3-1）。",
+      "tokens": 2922,
+      "hash": "8630d621815ad149",
+      "size": 11374,
+      "mtimeMs": 1797616943161.75,
+      "updatedAt": "2026-12-18T18:02:23.220Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "row",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 55,
+          "tokens": 118
+        },
+        {
+          "name": "setScope",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 267,
+          "tokens": 2393
+        }
+      ]
+    },
+    "pcs-backend/tests/architecture/test_equip_publish_roles.py": {
+      "description": "前端**发布角色表** ↔ 后端发布闸（批 3 · `TODO-312` · 裁决 B3-1）。",
+      "tokens": 1596,
+      "hash": "bd58deec8b8b318f",
+      "size": 7448,
+      "mtimeMs": 1797616988217.0225,
+      "updatedAt": "2026-12-18T18:03:08.270Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_roles_path",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 64,
+          "tokens": 82
+        },
+        {
+          "name": "_string_literals",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 75,
+          "tokens": 83
+        },
+        {
+          "name": "_backend_publish_roles",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 126,
+          "tokens": 557
+        },
+        {
+          "name": "_frontend_roles",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 135,
+          "tokens": 92
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 136,
+          "endLine": 147,
+          "tokens": 117
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 159,
+          "tokens": 120
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 160,
+          "endLine": 167,
+          "tokens": 73
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 168,
+          "endLine": 173,
+          "tokens": 63
+        }
+      ]
+    },
+    "docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md": {
+      "description": "PCS-NOTE — 设备表**发布向导页**（前端）的 SPEC 修订登记（2026-12-19 · 裁决 B3-1 / B3-2）",
+      "tokens": 1445,
+      "hash": "4ada4319fbb585ef",
+      "size": 9591,
+      "mtimeMs": 1797617022980.6458,
+      "updatedAt": "2026-12-18T18:03:43.032Z",
       "source": "hook"
     }
   }

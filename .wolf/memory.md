@@ -8219,3 +8219,34 @@
 | 01:27 | Edited pcs-frontend/src/api/equipList.ts | expanded (+35 lines) | ~576 |
 | 01:28 | Edited pcs-frontend/src/mocks/domains/contract.ts | added nullish coalescing | ~781 |
 | 01:28 | Created pcs-frontend/tests/api/equipList.publish.test.ts | — | ~1101 |
+| 02:00 | Created pcs-frontend/src/constants/equipPublishRoles.json | — | ~32 |
+| 02:00 | Created pcs-frontend/src/constants/equipPublish.ts | — | ~506 |
+| 02:01 | Created pcs-frontend/src/pages/equip/EquipListPublishPage.tsx | — | ~3761 |
+| 02:01 | Edited pcs-frontend/src/pages/routeWrappers.tsx | added 1 import(s) | ~38 |
+| 02:01 | Edited pcs-frontend/src/pages/routeWrappers.tsx | modified EquipmentListRoute() | ~96 |
+| 02:01 | Edited pcs-frontend/src/App.tsx | 1→5 lines | ~93 |
+| 02:01 | Edited pcs-frontend/src/App.tsx | 1→2 lines | ~14 |
+| 02:01 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | added 3 import(s) | ~231 |
+| 02:01 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | added optional chaining | ~265 |
+| 02:01 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | 4→6 lines | ~67 |
+| 02:01 | Edited pcs-frontend/src/layouts/MainLayout.tsx | added 1 import(s) | ~50 |
+| 02:01 | Edited pcs-frontend/src/layouts/MainLayout.tsx | CSS: canPublishList | ~95 |
+| 02:01 | Edited pcs-frontend/src/layouts/MainLayout.tsx | 3→7 lines | ~87 |
+| 02:01 | Edited pcs-frontend/src/layouts/MainLayout.tsx | added optional chaining | ~123 |
+| 02:01 | Edited pcs-frontend/src/layouts/MainLayout.tsx | inline fix | ~27 |
+| 02:01 | Edited pcs-frontend/src/pages/equip/EquipListPublishPage.tsx | expanded (+8 lines) | ~284 |
+| 02:01 | Created pcs-frontend/tests/pages/equipListPublish.test.tsx | — | ~2609 |
+| 02:02 | Edited pcs-frontend/tests/pages/equipListPublish.test.tsx | added nullish coalescing | ~105 |
+| 02:02 | Edited pcs-frontend/tests/pages/equipListPublish.test.tsx | expanded (+27 lines) | ~491 |
+| 02:02 | Edited pcs-frontend/tests/pages/equipListPublish.test.tsx | added 2 import(s) | ~116 |
+| 02:02 | Edited pcs-frontend/tests/layouts/MainLayout.test.tsx | expanded (+39 lines) | ~340 |
+| 02:02 | Created pcs-backend/tests/architecture/test_equip_publish_roles.py | — | ~1529 |
+| 02:03 | Edited pcs-backend/tests/architecture/test_equip_publish_roles.py | modified isinstance() | ~188 |
+| 02:03 | Created docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md | — | ~1541 |
+| 02:04 | Edited docs/manual/user-guide.md | 1→2 lines | ~61 |
+| 02:04 | Edited docs/manual/user-guide.md | expanded (+47 lines) | ~396 |
+| 02:04 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch3-implementation.md | modified canPublish() | ~822 |
+| 02:04 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch3-implementation.md | modified feat() | ~742 |
+| 02:05 | Edited TODOS.md | 1→2 lines | ~49 |
+| 02:05 | Edited TODOS.md | expanded (+46 lines) | ~510 |
+| 02:05 | Edited TODOS.md | 35 → 36 | ~33 |
