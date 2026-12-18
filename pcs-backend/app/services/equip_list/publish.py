@@ -324,12 +324,18 @@ async def assess_publish_window(
     )
 
 
-async def assert_publish_allowed(
+async def assert_publish_content_allowed(
     db: AsyncSession,
     project_id: uuid.UUID,
-    acceptance: WindowAcceptance | None,
 ) -> PublishWindow:
-    """发布前的闸。**放行** ⇒ 返回窗口快照；**拒绝** ⇒ 抛 `PcsError`。
+    """**内容闸**（四类硬阻断）—— 与「窗口」无关 ⇒ ⇒ ⇒ 段 A / 段 B 共用。
+
+    ⚠️ **为什么拆出来**（批 2 Task 6 · `TODO-308`）：设备一览表改成
+    **走签署矩阵发布** ⇒ ⇒ ⇒ 发布件在**签署链最后一步**才产出 ⇒ ⇒ ⇒
+    产出那一刻（**段 B**）必须**再核一遍内容闸** ⇒ ⇒ ⇒ 而段 B 离请求那一刻
+    已经过去（人要签名）⇒ ⇒ ⇒ **窗口那两条不能在这里核**（窗口年龄必然
+    超限 ⇒ 否则永远发不出去）⇒ ⇒ ⇒ 只核**内容**（零设备 / 待重算 /
+    非 CHECKED / 来源未知）⇒ ⇒ ⇒ 窗口类闸留在段 A（`assert_publish_allowed`）。
 
     判定顺序（**有意为之**）：
 
@@ -339,14 +345,6 @@ async def assert_publish_allowed(
     3. **设备非 CHECKED ⇒ 硬阻断**（409）—— 交付出去的是**对外的正式文件**
        ⇒ ⇒ ⇒ 「含未签审设备」不能靠标注兜底（`TODO-311` 判据 ①）。
     4. **来源未知 ⇒ 硬阻断**（409）—— 无法证明收敛（`TODO-311` 判据 ②）。
-    5. **窗口实际年龄超限 ⇒ 硬阻断**（409）—— 声明**只**能覆盖「尚未收敛」，
-       **不能**覆盖「已经超龄」（`TODO-311` 判据 ④）。
-    6. **声明本身不合法 ⇒ 422**（窗口超上限 / 没写理由）—— 请求不合法。
-    7. **窗口开着且没有声明 ⇒ 409**。
-
-    ⚠️ 第 5 条排在第 6 条前面 ⇒ ⇒ ⇒ **声明救不了「已经超龄」**（严闸）。
-    ⚠️ 第 1~5 条**全部**在声明校验之前 ⇒ ⇒ ⇒ 严闸的 409 永远先赢
-    ⇒ ⇒ ⇒ 「声明合法但数据不合规」时，调用方拿到的是**数据那侧**的 409。
     """
     window = await assess_publish_window(db, project_id)
 
@@ -395,6 +393,39 @@ async def assert_publish_allowed(
             status=409,
             detail=window.as_dict(),
         )
+
+    return window
+
+
+async def assert_publish_allowed(
+    db: AsyncSession,
+    project_id: uuid.UUID,
+    acceptance: WindowAcceptance | None,
+) -> PublishWindow:
+    """发布前的闸。**放行** ⇒ 返回窗口快照；**拒绝** ⇒ 抛 `PcsError`。
+
+    判定顺序（**有意为之**）：
+
+    1. **零设备 ⇒ 硬阻断**（409）—— 不产出空表（`TODO-311` 判据 ③）。
+    2. **待重算 ⇒ 硬阻断**（409）—— 数据本身待重算 ⇒ 不是窗口问题
+       ⇒ ⇒ ⇒ 声明窗口也救不了。
+    3. **设备非 CHECKED ⇒ 硬阻断**（409）—— 交付出去的是**对外的正式文件**
+       ⇒ ⇒ ⇒ 「含未签审设备」不能靠标注兜底（`TODO-311` 判据 ①）。
+    4. **来源未知 ⇒ 硬阻断**（409）—— 无法证明收敛（`TODO-311` 判据 ②）。
+    5. **窗口实际年龄超限 ⇒ 硬阻断**（409）—— 声明**只**能覆盖「尚未收敛」，
+       **不能**覆盖「已经超龄」（`TODO-311` 判据 ④）。
+    6. **声明本身不合法 ⇒ 422**（窗口超上限 / 没写理由）—— 请求不合法。
+    7. **窗口开着且没有声明 ⇒ 409**。
+
+    ⚠️ 第 5 条排在第 6 条前面 ⇒ ⇒ ⇒ **声明救不了「已经超龄」**（严闸）。
+    ⚠️ 第 1~5 条**全部**在声明校验之前 ⇒ ⇒ ⇒ 严闸的 409 永远先赢
+    ⇒ ⇒ ⇒ 「声明合法但数据不合规」时，调用方拿到的是**数据那侧**的 409。
+
+    ⚠️ **内容闸（1~4 条）委托给 `assert_publish_content_allowed`** ⇒ ⇒ ⇒
+    同一份判据**两处共用**（段 A 请求时 · 段 B 产出时）⇒ ⇒ ⇒ 「清单说干净、
+    闸拦下」结构上不可能发生。
+    """
+    window = await assert_publish_content_allowed(db, project_id)
 
     if (
         window.window_age_seconds is not None

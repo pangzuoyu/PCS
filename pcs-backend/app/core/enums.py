@@ -641,6 +641,14 @@ class AuditAction(str, enum.Enum):
     # 「哪些设备一览表被发布过」只能靠这一条。
     EQUIP_LIST_PUBLISHED = "EQUIP_LIST_PUBLISHED"
 
+    # ⚠️ **发布请求被受理**（批 2 Task 6 · `TODO-308` · 裁决 2026-12-17 A1③）
+    # —— 两段式发布后，「发布」拆成两个事实：
+    # ① **请求受理**（本条）：四道闸过了、矩阵合规、交付物已签发 ⇒ 送进签署链；
+    # ② **真正产出**（`EQUIP_LIST_PUBLISHED`）：签署链最后一步签完 ⇒ 发布件落地。
+    # ⇒ ⇒ ⇒ 两者**必须能分开查**（「谁申请发布的」vs「哪份真的发出去了」）。
+    # ⚠️ `audit_logs.action` 是 String(50) ⇒ ⇒ ⇒ **零 migration 成本**。
+    EQUIP_LIST_PUBLISH_REQUESTED = "EQUIP_LIST_PUBLISH_REQUESTED"
+
 
 class ConfigStatus(str, enum.Enum):
     """配置资产状态（P2 Sprint 1.2 / SUP-001 §2.1 锁定）。

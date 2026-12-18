@@ -452,6 +452,10 @@ PROJECT_SCOPED_RECORD_PARAMS: frozenset[str] = frozenset(
         "class_name",
         "config_id",
         "deliverable_id",
+        # ⚠️ 批 2 Task 2b（签发链矩阵 · 项目 × 类型 × 目的）：这两个是
+        # ⇒ ⇒ ⇒ **项目内**的矩阵维度（不是全局矩阵）⇒ ⇒ ⇒ 归项目域
+        # ⇒ ⇒ ⇒ 用它们的端点**必须**有项目可见性控制。
+        "doc_type",
         "equipment_id",
         "heat_id",
         "import_id",
@@ -469,6 +473,7 @@ PROJECT_SCOPED_RECORD_PARAMS: frozenset[str] = frozenset(
         "stream_id",
         "style_id",
         "util_result_id",
+        "version_purpose",
         "workflow_id",
         "workflow_type",
         "workspace_id",

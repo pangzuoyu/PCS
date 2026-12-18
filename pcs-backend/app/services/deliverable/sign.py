@@ -228,6 +228,18 @@ class DeliverableService:
                     status=409,
                 )
             deliverable.sign_status = DeliverableSignStatus.APPROVED
+            # ⚠️ **产出钩子**（批 2 Task 6 · `TODO-308` · 裁决 2026-12-17 A1③）
+            # —— 设备一览表**走签署矩阵发布** ⇒ ⇒ ⇒ 它的**发布件**在**最后
+            # 一步签完**这一刻才产出（不是签发时）⇒ ⇒ ⇒ 按交付物类型分派。
+            # ⚠️ **只挂 `EQUIP_LIST`** ⇒ ⇒ ⇒ 其余交付物**零行为变化**。
+            # ⚠️ **同事务**：产出件 + 审计 + 交付物状态**一起提交** ⇒ ⇒ ⇒
+            # 「状态 APPROVED 但没有发布件」不可能出现。
+            await cls._publish_artifact_for_deliverable(
+                db,
+                deliverable=deliverable,
+                version=version,
+                actor_user_id=actor_user_id,
+            )
             # ⚠️ **变更单的最后一步 ⇒ 自动关记录**（ADR-0008：「变更单 APPROVED
             # 后**系统自动**将绑定记录 CHANGED → CHECKED 并写入
             # `change_resolved_by`」）。
@@ -333,6 +345,36 @@ class DeliverableService:
             decision=decision,
             state=state,
             signed_at=now,
+        )
+
+    @classmethod
+    async def _publish_artifact_for_deliverable(
+        cls,
+        db: AsyncSession,
+        *,
+        deliverable: Deliverable,
+        version: DeliverableVersion,
+        actor_user_id: uuid.UUID,
+    ) -> None:
+        """按**交付物类型**分派**产出钩子**（批 2 Task 6 · `TODO-308`）。
+
+        ⚠️ **键不在表里 ⇒ 什么都不做**（其余交付物**零行为变化**）。
+        ⚠️ **懒导入** `artifact_publishers` ⇒ ⇒ ⇒ 免成环（它要 import
+        `equip_list.publish` ⇒ 那边要 import 交付物侧 ⇒ 环）。
+        ⚠️ **不 commit**：产出件 / 审计与交付物状态**同一事务**提交
+        （`sign_step` 末尾统一 `commit`）⇒ ⇒ ⇒ 「状态 APPROVED 却没产出件」
+        不可能发生。
+        """
+        from app.services.deliverable.artifact_publishers import PUBLISHERS
+
+        publisher = PUBLISHERS.get(deliverable.deliverable_type)
+        if publisher is None:
+            return
+        await publisher(
+            db,
+            deliverable=deliverable,
+            version=version,
+            actor_user_id=actor_user_id,
         )
 
     @staticmethod

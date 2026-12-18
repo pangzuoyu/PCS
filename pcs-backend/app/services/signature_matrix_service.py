@@ -180,6 +180,12 @@ class SignatureMatrixService:
             {"step_order": 2, "sign_role": "REVIEWER", "required": True},
             {"step_order": 3, "sign_role": "APPROVER", "required": True},
         ),
+        # 设备一览表 2 级（编制 / 批准 —— 批 2 Task 6 · 裁决 2026-12-17 A1③
+        # + 实施参数 P1）⇒ 「谁编制、谁批准」两张全局角色。
+        "EQUIP_LIST_2_LEVEL": (
+            {"step_order": 1, "sign_role": "DESIGNER", "required": True},
+            {"step_order": 2, "sign_role": "APPROVER", "required": True},
+        ),
     }
 
     #: **SPEC §2.4「版本目的 → 默认签署矩阵」映射**（逐字）。
@@ -204,6 +210,26 @@ class SignatureMatrixService:
         "AS_BUILT": "FORMAL_DOC_4_LEVEL_PLUS_CUSTOMER",
         "INFORMATION_ONLY": "STANDARD_CALC_3_LEVEL",
         "VOID": "VOID_1_LEVEL",
+    }
+
+    #: **(交付物类型 × 版本目的) → 内置模板**的**覆盖表**（人裁 2026-12-18 §②
+    #: 「矩阵粒度 = 交付物类型 × 目的」⇒ ⇒ ⇒ 同一目的下**不同交付物类型**
+    #: ⇒ ⇒ ⇒ **可以有不同的签署链** ⇒ ⇒ ⇒ §2.4 的「按目的」映射表管不到
+    #: ⇒ ⇒ ⇒ 需要这一层「按 (类型, 目的)」的覆盖）。
+    #:
+    #: ⚠️ **只收「人裁明写」的组合** —— 每个键都对应一条裁决 ⇒ ⇒ ⇒
+    #: ⇒ ⇒ 不是「我觉得这样更好」。
+    #:
+    #: | (类型, 目的) | 模板 | 依据 |
+    #: |---|---|---|
+    #: | `(EQUIP_LIST, ISSUED_FOR_USE)` | `EQUIP_LIST_2_LEVEL`（编制 → 批准）| 裁决 2026-12-17 A1③ + 实施参数 P1 |
+    #:
+    #: ⚠️ **设备一览表为什么不用 §2.4 的 `FORMAL_DOC_4_LEVEL_PLUS_CUSTOMER`**：
+    #: 那条链是「正式发布文件（校核/审核/审定 + 客户确认）」⇒ ⇒ ⇒ 4 步里
+    #: **3 步是校审 + 1 步是客户** ⇒ ⇒ ⇒ 与设备一览表「编制 → 批准」的业务
+    #: 语义**不是一回事** ⇒ ⇒ ⇒ 照抄会让设备一览表凭空多出「客户确认」一步。
+    BUILTIN_MATRIX_BY_DOC_PURPOSE: dict[tuple[str, str], str] = {
+        ("EQUIP_LIST", "ISSUED_FOR_USE"): "EQUIP_LIST_2_LEVEL",
     }
 
     # ------------------------------------------------------------------
@@ -1290,7 +1316,12 @@ class SignatureMatrixService:
         ).scalars().first()
         if matrix is not None:
             return matrix
-        template = cls.DEFAULT_MATRIX_BY_PURPOSE.get(version_purpose)
+        # ⚠️ **模板查找有两层**（人裁 2026-12-18 §②「矩阵粒度 = 类型 × 目的」）：
+        #   ① `(类型, 目的)` 覆盖表（**人裁明写**的组合 ⇒ 优先）
+        #   ② SPEC §2.4「按目的」映射表（**兜底** ⇒ 其余类型仍按目的取）
+        template = cls.BUILTIN_MATRIX_BY_DOC_PURPOSE.get(
+            (doc_type, version_purpose)
+        ) or cls.DEFAULT_MATRIX_BY_PURPOSE.get(version_purpose)
         if template is None:
             # ⚠️ **防御性分支**：目的不在 SPEC §2.4 映射表里 ⇒ 没有默认模板
             #    ⇒ ⇒ ⇒ 响亮失败（不猜步骤 —— 猜出来的签署链是骗人的）。
