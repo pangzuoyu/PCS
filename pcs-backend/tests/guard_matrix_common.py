@@ -34,6 +34,7 @@ from tests.guard_matrix_s2g_specs import S2G_SPECS
 from tests.guard_matrix_s2h_specs import S2H_SPECS
 from tests.guard_matrix_s2i_specs import S2I_SPECS
 from tests.guard_matrix_s2m_specs import S2M_SPECS
+from tests.guard_matrix_s2n_specs import S2N_SPECS
 from tests.guard_matrix_spec import (
     ROLE_CANDIDATES,
     S2AuxSeed,
@@ -660,6 +661,11 @@ def _supplier_specs() -> list[S2Spec]:
 #: ⇒ ⇒ ⇒ `GET /styles/{style_id}` 改调 `check_project_access_or_404`
 #: ⇒ ⇒ ⇒ ⇒ 也变成 `authz` ⇒ ⇒ ⇒ 三条此前**一条断言都没有**
 #: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 合计 **112**。
+#:
+#: ⚠️ **批 2 加第八段**：**1** 条（`POST /equipment-list/{equipment_id}/restore`
+#: ⇒ ⇒ ⇒ 「完全清理」批 2 Task 8/9 新增的**人工恢复**端点 ⇒ ⇒ ⇒ 请求里
+#: ⇒ ⇒ ⇒ 没有 `project_id` ⇒ ⇒ ⇒ record-scoped ⇒ ⇒ ⇒ 此前**没有**种子
+#: ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 合计 **113**。
 S2_SPECS: list[S2Spec] = (
     _specs()
     + _record_specs()
@@ -674,6 +680,7 @@ S2_SPECS: list[S2Spec] = (
     + S2H_SPECS
     + S2I_SPECS
     + S2M_SPECS
+    + S2N_SPECS
 )
 
 
