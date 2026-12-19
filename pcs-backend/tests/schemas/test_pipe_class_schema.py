@@ -77,6 +77,16 @@ class TestDocstringVocabulary:
             assert "5 态" in doc and len(list(ConfigStatus)) == 5
 
 
+class TestSchSeriesAnnotation:
+    def test_orm_注解与schema一致为dict(self):
+        """TODO-357：ORM 注解与 Pydantic 契约必须同为 `dict[str, str]`。"""
+        from app.models.config_domain import PipeClass
+
+        ann = PipeClass.__annotations__["sch_series_json"]
+        assert get_args(ann) == (dict[str, str],)
+        assert PipeClassResponse.model_fields["sch_series_json"].annotation == dict[str, str]
+
+
 class TestNoLocalDuplicate:
     def test_status没有在别处被重新声明成str(self):
         """防回退：有人图省事把注解改回 `str` 会立刻红。"""

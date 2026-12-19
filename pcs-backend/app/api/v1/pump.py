@@ -25,6 +25,9 @@ from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
+from app.schemas.calc_results import PumpChainResultPayload
+from app.schemas.data_sheet import TurbineDataSheet
+from app.schemas.payload_base import none_is_absent
 from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
 from app.services.pipe.pipe_chain_service import PipeChainInput  # 复用类型
@@ -36,8 +39,6 @@ from app.services.pump.pump_chain_service import (
 from app.services.pump.pump_chain_service import (
     calc_pump_chain as _calc_pump_chain,
 )
-from app.schemas.data_sheet import TurbineDataSheet
-from app.schemas.payload_base import none_is_absent
 
 router = APIRouter(prefix="/pump", tags=["pump"])
 
@@ -120,7 +121,7 @@ class CalcChainResponse(BaseModel):
     pump_result_id: uuid.UUID
     outlet_stream_id: uuid.UUID
     record_hash: str
-    result: dict[str, Any]
+    result: PumpChainResultPayload
 
 
 # ---------------------------------------------------------------------------

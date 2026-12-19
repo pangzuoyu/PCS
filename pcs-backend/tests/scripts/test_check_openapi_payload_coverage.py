@@ -114,3 +114,17 @@ def test_scalar_fields_are_not_counted():
     assert not mod._is_bare({"type": "string"})
     assert not mod._is_bare({"type": "integer"})
     assert not mod._is_bare({"type": "boolean"})
+
+
+def test_typed_maps_are_not_bare_but_untyped_maps_are():
+    """类型化 map 有结构（`additionalProperties` 带 type），不算裸；`true` 仍算裸."""
+    mod = _load_module()
+    assert not mod._is_bare(
+        {"type": "object", "additionalProperties": {"type": "number"}}
+    )
+    assert not mod._is_bare(
+        {"type": "array", "additionalProperties": {"type": "string"}}
+    )
+    assert mod._is_bare({"type": "object", "additionalProperties": True})
+    assert mod._is_bare({"type": "object", "additionalProperties": {}})
+    assert mod._is_bare({"type": "object"})

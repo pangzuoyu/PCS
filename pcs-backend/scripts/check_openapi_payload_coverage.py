@@ -55,15 +55,16 @@ from dataclasses import dataclass, field
 #   A4 换热器类别 `per_exchanger_category`（`ExchangerCategories`）
 #   A5 烟气组分 `flue_gas_composition`（`FlueGasComposition`）
 #   A7 管子系列 `dn_series_json`（`DnSeries`）
-# ⚠️ **A6（6 个 calc-chain `result` 载荷）本批未做** ⇒ 已登记为独立子批
-# （`TODO-039` 的证据表里点了 `POST /pump/calc-chain` / `POST /flash/calculate`
-# ⇒  ⇒ ⇒ **`TODO-039` 本批不闭** ⇒ 残余 50 个裸字段仍属它的债）。
+#   A6 六个计算链 result（`app/schemas/calc_results.py`）
+#      pump / pipe / flash / psv / sep_equip / vessel
 #
-# ⚠️ **闸的盲区（未改闸 · 已登记待人裁）**：本脚本把**带类型的 map**
-# （`dict[str, float]` ⇒ `additionalProperties: {type: number}`）也计成裸
-# ⇒ ⇒ ⇒ 残余 50 里约 18 个是**前端已经能生成**的类型化 map
-# ⇒ ⇒ ⇒ 真债（前端拿不到结构）只到 41 → 23 ⇒ **别把 50 当成 50 笔债**。
-BASELINE_BARE_FIELDS = 50
+# ⚠️ **口径修订**（`TODO-356`）：带类型的 map
+# （`dict[str, float]` ⇒ `additionalProperties: {type: number}`）已能被
+# OpenAPI 工具生成具体类型 ⇒ **不再计成裸字段**；`additionalProperties: true`
+# 与无 `additionalProperties` 的无结构 object 仍算裸。
+# 实测 50 = 12 个类型化 map + 37 个无类型 map + 1 个无结构 object。
+# 修口径后 50 → 38；随后 A6 的 6 个 result 载荷补结构 ⇒ 38 → 32。
+BASELINE_BARE_FIELDS = 32
 
 # 这些键出现任一即视为「已定义」，不计入裸字段
 _TYPED_KEYS = ("$ref", "allOf", "oneOf", "anyOf", "prefixItems")
@@ -83,18 +84,34 @@ class Result:
         return self.bare_fields > BASELINE_BARE_FIELDS
 
 
+def _has_typed_map(prop: dict) -> bool:
+    """`additionalProperties` 是否带结构（类型化 map）。"""
+    ap = prop.get("additionalProperties")
+    if not isinstance(ap, dict):
+        return False
+    return bool(
+        ap.get("type")
+        or ap.get("properties")
+        or ap.get("items")
+        or any(k in ap for k in _TYPED_KEYS)
+    )
+
+
 def _is_bare(prop: dict) -> bool:
     """该字段是否是「声明了 object/array 却没有结构」。
 
-    ⚠️ 只看顶层 type 是 object/array —— `additionalProperties` 的裸 dict、
-    标量字段都不算，那些前端本来就能生成。
+    ⚠️ 只看顶层 type 是 object/array —— 带类型的 `additionalProperties`
+    （`dict[str, float]` ⇒ `{type: number}`）前端**能**生成类型 ⇒ 不算裸；
+    `additionalProperties: true` / 缺省的无结构 object 仍算裸。
     """
     if any(k in prop for k in _TYPED_KEYS):
         return False
     if prop.get("type") not in ("object", "array"):
         return False
     # 有 properties（object）或 items（array）就是有结构
-    return not prop.get("properties") and not prop.get("items")
+    if prop.get("properties") or prop.get("items"):
+        return False
+    return not _has_typed_map(prop)
 
 
 def check() -> Result:

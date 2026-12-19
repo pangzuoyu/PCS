@@ -299,7 +299,9 @@ class PipeClass(TimestampMixin, Base):
         JSONB, comment="引用 COMMON 可覆写"
     )
     dn_series_json: Mapped[dict] = mapped_column(JSONB, comment="{min,max,series?}")
-    sch_series_json: Mapped[list] = mapped_column(JSONB)
+    sch_series_json: Mapped[dict[str, str]] = mapped_column(
+        JSONB, comment="DN → Sch 壁厚系列映射"
+    )
     flange_class: Mapped[str] = mapped_column(String(20))
     fitting_type: Mapped[str | None] = mapped_column(String(50), comment="FittingType")
     branch_table_json: Mapped[dict | None] = mapped_column(JSONB)

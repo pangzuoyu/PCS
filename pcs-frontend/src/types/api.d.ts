@@ -10827,6 +10827,23 @@ export interface components {
              */
             outlet_stream_id: string;
         };
+        /** CycloneResultPayload */
+        CycloneResultPayload: {
+            /** D Cylinder M */
+            D_cylinder_m: number;
+            /** Inlet Width M */
+            inlet_width_m: number;
+            /** Inlet Height M */
+            inlet_height_m: number;
+            /** Pressure Drop Pa */
+            pressure_drop_pa: number;
+            /** Efficiency Pct */
+            efficiency_pct: number | null;
+            /** Method */
+            method: string;
+        } & {
+            [key: string]: unknown;
+        };
         /**
          * DeliverableActionResponse
          * @description 一条动作（= 一条审计记录）。
@@ -13245,6 +13262,30 @@ export interface components {
             standard_profile_code: string;
         };
         /**
+         * FlashCalculateResultPayload
+         * @description PT/PH/PS/SATURATION 四种结果形状的并集（未出现的键不输出）。
+         */
+        FlashCalculateResultPayload: {
+            /** Vapor Fraction */
+            vapor_fraction?: number | null;
+            /** Y Vapor */
+            y_vapor?: number[] | null;
+            /** X Liquid */
+            x_liquid?: number[] | null;
+            /** P Pa */
+            P_Pa?: number | null;
+            /** Other Var */
+            other_var?: number | null;
+            /** H Fg J Per Kg */
+            h_fg_J_per_kg?: number | null;
+            /** T Sat K */
+            T_sat_K?: number | null;
+            /** P Sat Pa */
+            P_sat_Pa?: number | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
          * FlueGasComposition
          * @description 烟气体积分数（各组分摩尔分数；归一化和 = 1）。
          *
@@ -13664,6 +13705,23 @@ export interface components {
              * @description 项目内角色 (DESIGNER/CHECKER/APPROVER/REVIEWER/VIEWER/PROJECT_LEAD)
              */
             role_in_project: string;
+        };
+        /** GravitySeparatorResultPayload */
+        GravitySeparatorResultPayload: {
+            /** Settling Velocity Ms */
+            settling_velocity_ms: number;
+            /** Re Particle */
+            re_particle: number;
+            /** Region */
+            region: string;
+            /** Chamber Length M */
+            chamber_length_m: number;
+            /** Chamber Width M */
+            chamber_width_m: number;
+            /** Separator Type */
+            separator_type: string;
+        } & {
+            [key: string]: unknown;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -15682,6 +15740,21 @@ export interface components {
              */
             formula_ref: string;
         };
+        /** MistEliminatorResultPayload */
+        MistEliminatorResultPayload: {
+            /** Pad Area M2 */
+            pad_area_m2: number;
+            /** Pad Thickness Mm */
+            pad_thickness_mm: number;
+            /** Pressure Drop Pa */
+            pressure_drop_pa: number;
+            /** K Factor Ms */
+            K_factor_ms: number;
+            /** Velocity Check Ok */
+            velocity_check_ok: boolean;
+        } & {
+            [key: string]: unknown;
+        };
         /**
          * MockLoginRequest
          * @description Mock 登录请求体（POST /mock-auth/login，仅开发模式启用）。
@@ -15717,6 +15790,33 @@ export interface components {
             role: string;
             /** Username */
             username: string;
+        };
+        /** NPSHaPayload */
+        NPSHaPayload: {
+            /** Npsha M */
+            npsha_m: number;
+            /** H Friction M */
+            h_friction_m: number;
+            /** H Fittings M */
+            h_fittings_m: number;
+            /** H Elevation M */
+            h_elevation_m: number;
+            /** Suction Confidence */
+            suction_confidence: string;
+            /** Flow Regime Summary */
+            flow_regime_summary: {
+                [key: string]: number;
+            };
+            /** Check Result */
+            check_result: string;
+            /** Check Result Reason */
+            check_result_reason: string | null;
+            /** Margin M */
+            margin_m?: number | null;
+            /** Margin Pct */
+            margin_pct?: number | null;
+        } & {
+            [key: string]: unknown;
         };
         /**
          * NodePressureJson
@@ -16282,6 +16382,41 @@ export interface components {
              * @default 1
              */
             parallel_branches: number;
+        };
+        /** PipeChainResultPayload */
+        PipeChainResultPayload: {
+            /** Total Dp Pa */
+            total_dp_pa: number;
+            /** Total Length M */
+            total_length_m: number;
+            /** Total K */
+            total_K: number;
+            /** Dp Per Segment Pa */
+            dp_per_segment_pa: number[];
+            /** Need Two Phase */
+            need_two_phase: boolean;
+            /** Velocity M S */
+            velocity_m_s: number;
+            /** Reynolds */
+            reynolds: number;
+            /** Friction Factor */
+            friction_factor: number;
+            /** Flow Pattern */
+            flow_pattern: string | null;
+            /** Outlet Pressure Pa */
+            outlet_pressure_pa: number;
+            /** Pressure Gradient Kpa M */
+            pressure_gradient_kpa_m: number;
+            /** Flow Regimes */
+            flow_regimes: string[];
+            /** Check Result */
+            check_result: string;
+            /** Check Result Reason */
+            check_result_reason: string | null;
+            /** Confidence */
+            confidence: string;
+        } & {
+            [key: string]: unknown;
         };
         /**
          * PipeClassCreate
@@ -17511,6 +17646,140 @@ export interface components {
              */
             enable_information_only: boolean;
         };
+        /** PsvAggregatePayload */
+        PsvAggregatePayload: {
+            /** Max Relief Mass Flow Kgs */
+            max_relief_mass_flow_kgs: number;
+            /** Max Relief Volume Flow M3S */
+            max_relief_volume_flow_m3s: number;
+            /** Dominant Scenario */
+            dominant_scenario: string;
+            /** Case Count */
+            case_count: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PsvCalculateResultPayload */
+        PsvCalculateResultPayload: {
+            /** Relief Scenario */
+            relief_scenario: string;
+            relief_case: components["schemas"]["PsvReliefCasePayload"];
+            aggregate: components["schemas"]["PsvAggregatePayload"];
+            relief_area: components["schemas"]["PsvReliefAreaPayload"];
+            orifice: components["schemas"]["PsvOrificePayload"];
+            /** Set Pressure Pa */
+            set_pressure_pa: number;
+            /** Blowdown Fraction */
+            blowdown_fraction: number;
+            /** Inlet Size */
+            inlet_size: string;
+            /** Outlet Size */
+            outlet_size: string;
+            /** Standard Profile Code */
+            standard_profile_code: string;
+            /** Standard Version */
+            standard_version: string;
+            formula_ref_json: components["schemas"]["PsvFormulaRefsPayload"];
+            /** Valve Type */
+            valve_type: string;
+            /** Body Material */
+            body_material: string;
+            /** Bellows Material */
+            bellows_material: string | null;
+            /** Flange Class */
+            flange_class: string;
+            /** Back Pressure Type */
+            back_pressure_type: string;
+            /** Back Pressure Pct */
+            back_pressure_pct: number;
+            /** Overpressure Pct */
+            overpressure_pct: number;
+            /** Kb Factor */
+            kb_factor: number;
+            /** Kb Source */
+            kb_source: string | null;
+            /** Valve Brand */
+            valve_brand: string | null;
+            /** Cdtp Applied */
+            cdtp_applied: boolean;
+            /** Cdtp Set Pressure Pa */
+            cdtp_set_pressure_pa: number | null;
+            /** Rupture Disc Position */
+            rupture_disc_position: string;
+            /** Rupture Disc Kc */
+            rupture_disc_kc: number | null;
+            /** Fire Protection */
+            fire_protection: boolean;
+            /** Candidates */
+            candidates: string[];
+            /** Warnings */
+            warnings: string[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** PsvFormulaRefPayload */
+        PsvFormulaRefPayload: {
+            /** Standard */
+            standard: string;
+            /** Version */
+            version: string;
+            /** Clause */
+            clause: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PsvFormulaRefsPayload */
+        PsvFormulaRefsPayload: {
+            fire_case_or_other: components["schemas"]["PsvFormulaRefPayload"];
+            relief_area: components["schemas"]["PsvFormulaRefPayload"];
+            orifice: components["schemas"]["PsvFormulaRefPayload"];
+            /** Dominant Scenario */
+            dominant_scenario: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PsvOrificePayload */
+        PsvOrificePayload: {
+            /** Selected Size */
+            selected_size: string;
+            /** Actual Area M2 */
+            actual_area_m2: number;
+            /** Required Area M2 */
+            required_area_m2: number;
+            /** Oversize Ratio */
+            oversize_ratio: number;
+            /** Oversize Warning */
+            oversize_warning: string | null;
+            formula_ref: components["schemas"]["PsvFormulaRefPayload"];
+        } & {
+            [key: string]: unknown;
+        };
+        /** PsvReliefAreaPayload */
+        PsvReliefAreaPayload: {
+            /** Area Required M2 */
+            area_required_m2: number;
+            /** Orifice Diameter M */
+            orifice_diameter_m: number;
+            /** Phase */
+            phase: string;
+            /** Orifice Table Status */
+            orifice_table_status: string;
+            formula_ref: components["schemas"]["PsvFormulaRefPayload"];
+        } & {
+            [key: string]: unknown;
+        };
+        /** PsvReliefCasePayload */
+        PsvReliefCasePayload: {
+            /** Scenario */
+            scenario: string;
+            /** Relief Mass Flow Kgs */
+            relief_mass_flow_kgs: number;
+            /** Relief Volume Flow M3S */
+            relief_volume_flow_m3s: number;
+            formula_ref: components["schemas"]["PsvFormulaRefPayload"];
+        } & {
+            [key: string]: unknown;
+        };
         /**
          * PsychroResultCreateRequest
          * @description PsychroResult 创建请求（POST /psychro/results）。
@@ -18008,6 +18277,43 @@ export interface components {
              */
             oldest_change_at?: string | null;
         };
+        /** PumpChainResultPayload */
+        PumpChainResultPayload: {
+            selection: components["schemas"]["PumpSelectionPayload"];
+            npsha: components["schemas"]["NPSHaPayload"];
+            operating_point: components["schemas"]["PumpCurveInterpPayload"];
+            /** Margin M */
+            margin_m: number;
+            /** Margin Pct */
+            margin_pct: number;
+            /** Deviation From Rated Pct */
+            deviation_from_rated_pct: number;
+            /** Overall Confidence */
+            overall_confidence: string;
+            /** Overall Check Result */
+            overall_check_result: string;
+            /** Overall Check Result Reason */
+            overall_check_result_reason: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PumpCurveInterpPayload */
+        PumpCurveInterpPayload: {
+            /** Flow M3 S */
+            flow_m3_s: number;
+            /** Head M */
+            head_m: number;
+            /** Efficiency */
+            efficiency: number;
+            /** Npshr M */
+            npshr_m: number;
+            /** Is Rated Point */
+            is_rated_point: boolean;
+            /** Distance From Rated Pct */
+            distance_from_rated_pct: number;
+        } & {
+            [key: string]: unknown;
+        };
         /**
          * PumpCurveRequest
          * @description 厂家泵曲线请求。
@@ -18043,6 +18349,33 @@ export interface components {
             rated_head_m: number;
             /** Rated Efficiency */
             rated_efficiency: number;
+        };
+        /** PumpSelectionPayload */
+        PumpSelectionPayload: {
+            /** Pump Type */
+            pump_type: string;
+            /** Api610 Type */
+            api610_type: string;
+            /** Specific Speed Ns */
+            specific_speed_ns: number;
+            /** Specific Speed Class */
+            specific_speed_class: string;
+            /** Selected Speed Rpm */
+            selected_speed_rpm: number;
+            /** Estimated Power Kw */
+            estimated_power_kw: number;
+            /** Estimated Efficiency */
+            estimated_efficiency: number;
+            /** Operating Point */
+            operating_point: number[];
+            /** Confidence */
+            confidence: string;
+            /** Check Result */
+            check_result: string;
+            /** Check Result Reason */
+            check_result_reason: string | null;
+        } & {
+            [key: string]: unknown;
         };
         /**
          * QueueStatus
@@ -23526,6 +23859,43 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** TwoPhaseSeparatorSizingPayload */
+        TwoPhaseSeparatorSizingPayload: {
+            /** Oil Vol Rate Bbl D */
+            oil_vol_rate_bbl_d: number;
+            /** Water Vol Rate Bbl D */
+            water_vol_rate_bbl_d: number;
+            /** Gas Vol Rate Mmscfd */
+            gas_vol_rate_mmscfd: number;
+            /** Mixed Density Kg M3 */
+            mixed_density_kg_m3: number;
+            /** Vmax M S */
+            vmax_m_s: number;
+            /** Csa Min M2 */
+            csa_min_m2: number;
+            /** Csa Actual M2 */
+            csa_actual_m2: number;
+            /** Nozzle Inlet Min Id M */
+            nozzle_inlet_min_id_m: number;
+            /** Nozzle Outlet Min Id M */
+            nozzle_outlet_min_id_m: number;
+            /** Control Height M */
+            control_height_m: number;
+            /** Control Volume M3 */
+            control_volume_m3: number;
+            /** Residence Time S */
+            residence_time_s: number;
+            /** Imperial Conversion */
+            imperial_conversion: {
+                [key: string]: number;
+            } | null;
+            /** Formula Ref */
+            formula_ref: {
+                [key: string]: string;
+            };
+        } & {
+            [key: string]: unknown;
+        };
         /**
          * UiSchemaField
          * @description UI 表单 schema 单字段（meta/ui-schemas/{resource} 端点）。
@@ -24976,6 +25346,14 @@ export interface components {
              */
             enable_information_only: boolean;
         };
+        /** VesselCalculateResultPayload */
+        VesselCalculateResultPayload: {
+            sizing: components["schemas"]["VesselSizingPayload"];
+            hydraulics: components["schemas"]["VesselHydraulicsPayload"];
+            sizing_spec: components["schemas"]["TwoPhaseSeparatorSizingPayload"] | null;
+        } & {
+            [key: string]: unknown;
+        };
         /**
          * VesselDataSheet
          * @description `vessel_results.data_sheet_json` —— DICT-007 §2.2（9 顶层键）。
@@ -25042,6 +25420,42 @@ export interface components {
              * @description 图纸引用
              */
             sketch_ref?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** VesselHydraulicsPayload */
+        VesselHydraulicsPayload: {
+            /** Empty Time S */
+            empty_time_s: number;
+            /** Overflow Ok */
+            overflow_ok: boolean;
+            /** Level Volume Curve Json */
+            level_volume_curve_json: string;
+            /** Vent Capacity M3 S */
+            vent_capacity_m3_s: number;
+            /** Applicable Orientation */
+            applicable_orientation: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** VesselSizingPayload */
+        VesselSizingPayload: {
+            /** V Max Ms */
+            V_max_ms: number;
+            /** D Min M */
+            D_min_m: number;
+            /** Liquid Volume M3 */
+            liquid_volume_m3: number;
+            /** Vessel Type */
+            vessel_type: string;
+            /** K Factor Ms */
+            K_factor_ms: number;
+            /** Residence Time Min */
+            residence_time_min: number;
+            /** Check Result */
+            check_result: string;
+            /** Confidence */
+            confidence: string;
         } & {
             [key: string]: unknown;
         };
@@ -25731,13 +26145,8 @@ export interface components {
              * @description DataLineage 行 ID 列表（每 source_stream 一条）
              */
             lineage_ids?: string[];
-            /**
-             * Result
-             * @description 计算结果
-             */
-            result?: {
-                [key: string]: unknown;
-            };
+            /** @description 计算结果（PT/PH/PS/SATURATION 形状并集） */
+            result?: components["schemas"]["FlashCalculateResultPayload"];
             /**
              * Outlet Stream Id
              * @description 出口流 UUID（SATURATION 时为 null）
@@ -25821,13 +26230,8 @@ export interface components {
              * @description 16 hex 数值规范化哈希
              */
             record_hash: string;
-            /**
-             * Result
-             * @description 链计算结果 dict
-             */
-            result?: {
-                [key: string]: unknown;
-            };
+            /** @description 链计算结果 */
+            result?: components["schemas"]["PipeChainResultPayload"];
         };
         /**
          * CalculateRequest
@@ -26042,13 +26446,8 @@ export interface components {
              * @description DataLineage 行 ID 列表
              */
             lineage_ids?: string[];
-            /**
-             * Result
-             * @description 完整 PSV 计算结果（scenario + aggregate + area + orifice + formula_ref）
-             */
-            result?: {
-                [key: string]: unknown;
-            };
+            /** @description 完整 PSV 计算结果（scenario + aggregate + area + orifice + formula_ref） */
+            result?: components["schemas"]["PsvCalculateResultPayload"];
             /**
              * Outlet Stream Id
              * Format: uuid
@@ -26130,10 +26529,7 @@ export interface components {
             outlet_stream_id: string;
             /** Record Hash */
             record_hash: string;
-            /** Result */
-            result: {
-                [key: string]: unknown;
-            };
+            result: components["schemas"]["PumpChainResultPayload"];
         };
         /**
          * CalculateRequest
@@ -26195,11 +26591,9 @@ export interface components {
             lineage_ids?: string[];
             /**
              * Result
-             * @description 设备类型对应 result dict
+             * @description 设备类型对应 result
              */
-            result?: {
-                [key: string]: unknown;
-            };
+            result?: components["schemas"]["CycloneResultPayload"] | components["schemas"]["MistEliminatorResultPayload"] | components["schemas"]["GravitySeparatorResultPayload"];
             /**
              * Outlet Stream Id
              * Format: uuid
@@ -26268,13 +26662,8 @@ export interface components {
              * @description DataLineage 行 ID 列表
              */
             lineage_ids?: string[];
-            /**
-             * Result
-             * @description 合并 sizing + hydraulics + sizing_spec 结果
-             */
-            result?: {
-                [key: string]: unknown;
-            };
+            /** @description 合并 sizing + hydraulics + sizing_spec 结果 */
+            result?: components["schemas"]["VesselCalculateResultPayload"];
             /**
              * Outlet Stream Id
              * Format: uuid

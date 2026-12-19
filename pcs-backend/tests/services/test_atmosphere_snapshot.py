@@ -514,7 +514,7 @@ async def test_pipe_chain_basis_follows_the_source_stream(db, make_project) -> N
             design_temperature=200.0,
             allowable_stress_json={},
             dn_series_json={"min": 15, "max": 600},
-            sch_series_json=["STD", "40", "XS"],
+            sch_series_json={"15": "40", "25": "40", "50": "40"},
             flange_class="PN25",
             source="COMPANY_STD",
             version="v1",
