@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-19T12:40:08.361Z",
-    "fileCount": 2238,
+    "lastScanned": "2026-12-19T12:51:49.808Z",
+    "fileCount": 2239,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "689c76ddd9f94d6439d08e6c269718d8b105347ee77821afccb1369b3161f553",
-    "storeUpdatedAt": "2026-12-19T12:40:08.377Z",
-    "rootHash": "74e9cc17b0c09831"
+    "renderedHash": "34c808f9141cd7e35216cf8f531927215fe331e5d8b9a0477ff9e25620ed3b61",
+    "storeUpdatedAt": "2026-12-19T12:51:49.828Z",
+    "rootHash": "dd2a7e0d82cd9ae7"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -85789,6 +85789,15 @@
       "size": 9852,
       "mtimeMs": 1797684008302.8154,
       "updatedAt": "2026-12-19T12:40:08.361Z",
+      "source": "hook"
+    },
+    "docs/ce-decisions/2026-12-19-open-item-rulings.md": {
+      "description": "裁决记录 · 台账剩余开条目的口径裁决（2026-12-19）",
+      "tokens": 853,
+      "hash": "9f4f1b0fae67d263",
+      "size": 6047,
+      "mtimeMs": 1797684709752.6416,
+      "updatedAt": "2026-12-19T12:51:49.808Z",
       "source": "hook"
     }
   }
