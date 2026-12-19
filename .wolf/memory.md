@@ -8512,3 +8512,4 @@
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 20:40 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch5.md | — | ~1938 |
+| 20:51 | Created docs/ce-decisions/2026-12-19-open-item-rulings.md | — | ~910 |

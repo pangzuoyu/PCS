@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T12:40:08.361Z
-> Files: 2238 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T12:51:49.808Z
+> Files: 2239 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -745,6 +745,7 @@
 - `2026-12-14-open-item-rulings.md` — 裁决记录 · 清理计划收尾后的**开条目**口径裁决（2026-12-14） (~1067 tok)
 - `2026-12-17-open-item-rulings-request.md` — 裁决请求单 · 台账剩余 30 条的**口径裁决**（2026-12-17） (~1744 tok)
 - `2026-12-17-open-item-rulings.md` — 裁决记录 · 台账剩余开条目的**口径裁决**（2026-12-17） (~2014 tok)
+- `2026-12-19-open-item-rulings.md` — 裁决记录 · 台账剩余开条目的口径裁决（2026-12-19） (~853 tok)
 
 ## docs/contracts/
 
