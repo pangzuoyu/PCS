@@ -407,7 +407,7 @@ git add -A && git commit -m "feat(batch4c): 85 个同名手写类型迁契约（
 - 产出：`layout(nodes, edges) ⇒ 坐标` · `detectCycle(nodes, edges) ⇒ 环路径 | null` · `serialize(graph) ⇒ JSON` / `deserialize(json) ⇒ graph`。
 - ⚠️ **现页 V1 是手写 SVG**（`PipeNetTopologyPage.tsx:8` 注释：「不引入 reactflow（依赖 ~200KB，留 PIPE_NET 完整版）」）⇒ ⇒ ⇒ 本子批**就是**来兑现这句话的。
 
-- [ ] **Step 1: 写失败测试（纯函数）**
+- [x] **Step 1: 写失败测试（纯函数）** ✅ **2026-12-19**
 
 `tests/pages/pipeNetTopology.test.tsx`：
 - `detectCycle`：菱形图（无环）⇒ `null`；带环图（a→b→c→a）⇒ 返回**含 3 节点的环路径**；
@@ -416,28 +416,28 @@ git add -A && git commit -m "feat(batch4c): 85 个同名手写类型迁契约（
 
 Run: `npm run test -- tests/pages/pipeNetTopology.test.tsx` ⇒ Expected: **FAIL**（模块不存在）
 
-- [ ] **Step 2: 装依赖**
+- [x] **Step 2: 装依赖** ✅ **2026-12-19**
 
 Run: `cd pcs-frontend && npm i reactflow dagre && npm i -D @types/dagre`
 ⚠️ **版本**：reactflow v11（对应 React 18）⇒ ⇒ ⇒ 落地前**先查** reactflow 与 React 18 / antd 5 的兼容矩阵 ⇒ ⇒ ⇒ 装完**必须**跑 `npm run typecheck` + `npm run lint` + 全量 vitest ⇒ ⇒ ⇒ `npm audit` 条数**不许涨**（现 **21** ⇒ 涨了登记 `TODO-351` 的同款棘轮）。
 
-- [ ] **Step 3: 实现三个纯函数**
+- [x] **Step 3: 实现三个纯函数** ✅ **2026-12-19**
 
 `cycleDetection.ts`：DFS 三色标记 ⇒ 找环 ⇒ 返回路径数组（**不引第三方图算法库** ⇒ 依赖面最小）。
 `layout.ts`：dagre `rankdir: 'LR'` ⇒ 节点坐标。
 `serialize.ts`：`{nodes, edges}` ⇄ JSON（**字段名与后端 `topology_json` 对齐** ⇒ DICT-007 第五部分）。
 
-- [ ] **Step 4: 页面改造**
+- [x] **Step 4: 页面改造** ✅ **2026-12-19**
 
 `PipeNetTopologyPage.tsx`：用 reactflow 渲染 + dagre 布局 + 环路段**高亮** + 序列化导出/导入按钮。
 ⚠️ **保留现有 V1 的业务逻辑**（数据来源 / 现有校验）⇒ ⇒ ⇒ 只换**渲染与拓扑能力** ⇒ ⇒ ⇒ 不要顺手改别的。
 
-- [ ] **Step 5: 前端三闸 + 浏览器回归**
+- [x] **Step 5: 前端三闸 + 浏览器回归** ✅ **2026-12-19**
 
 Run: `npm run typecheck` / `npm run lint` / `npm run test` ⇒ 0 / 0 / ≥165 文件
 浏览器（`CI=1 ~/.claude/skills/gstack/browse/dist/browse`）：`/pipe-line` 路由**渲染出拓扑图**（节点数 ≥ 1）· 控制台**无** error ⇒ ⇒ ⇒ **截图对比**（改前 vs 改后，报告里贴两条路径）。
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit** ✅ **2026-12-19**
 
 ```bash
 git add -A && git commit -m "feat(batch4d): PIPE_NET 完整版（reactflow + dagre + 环路检测 + 序列化）（TODO-040）"
@@ -509,6 +509,18 @@ Task 5 的措辞是「**每个子批跑一遍**」⇒ ⇒ ⇒ 4a 跑完了全部
 | 5 | **commit message** | 实际 `feat(batch4c): 85 个同名手写类型迁契约（TODO-289 · MANUAL 45 → 0）`（与 Step 6 一致）|
 | 6 | **后端子批 − 本子批零后端改动** | 4c 只动 `pcs-frontend/` + `TODOS.md` + 计划 + NOTE（新 verdicts 文档）⇒ 后端五车道 / 两库 `alembic` 与 4b 批末同一后端树（4b 刚全绿）⇒ 本子批**不重复跑** · 只需跑文档/台账闸 + 前端闸 + 浏览器回归（QA 报告记「未跑 + 原因」）|
 | 7 | **`TODO-289` 闭条第 3 步（B4-2 清单）** | 落仓内 `pcs-frontend/docs/handwritten-types-verdicts.md`（45 行 · `类型名 | 文件 | 原因（审计脚本） | 结论 | 依据`）⇒ 另 23 REEXPORT 机械改 + 17 CONTRACT 不动记录在文档头部 |
+
+### ⚠️ Task 5 在**子批 4d** 的实际结论（2026-12-19）
+
+| # | 出入 | 事实 |
+|---|---|---|
+| 1 | **Step 5 浏览器路由写 `/pipe-line`** | 实际路由 = **`/pipe-net`**；且 `routeWrappers.PipeNetRoute` 传**空图** ⇒ 初始态显示 `无节点`（与 V1 一致）⇒ 浏览器里用新加的「导入」贴样例 JSON ⇒ **4 节点 / 3 边**渲染成功 · 环路样例 ⇒ 警告 `检测到环路 1 个：a → b → c` + 3 条环路边红色高亮 · 0 console error |
+| 2 | **Step 3 写「字段名与后端 `topology_json` 对齐 ⇒ DICT-007 第五部分」** | DICT-007 PIPE_NET 在**第四部分**；其 `topology_json` 示例用 `pipes` + `pipe_id/from_node/to_node/length_m` ⇒ 而 V1 `PipeNetGraph` / `PipeNetSolveRequest` 契约用 **`edges`** + `edge_id/from_node_id/to_node_id` ⇒ `serialize` 按 V1/契约形状保持**无损往返**（未硬改字段名）|
+| 3 | **Step 1 测试文件只写纯函数** | 实际纯函数 `tests/pages/pipeNetTopology.test.tsx` **12 例** + 既有页面测试补 **4 例**（环路警告/高亮 · 导出 JSON · 导入合法 · 导入非法）⇒ 共 **30 例** |
+| 4 | **reactflow v11 jsdom 渲染** | jsdom 无布局/ResizeObserver/DOMMatrixReadOnly ⇒ `tests/setup.ts` 加 ResizeObserver stub（节点 160×48 · 容器 800×600 · 手柄 6×6 · **同步**回调）+ DOMMatrixReadOnly stub（`m22=1`）；未放宽任何断言 |
+| 5 | **Step 2 依赖** | `reactflow@^11.11.4` + `dagre@^0.8.5` + `@types/dagre@^0.7.54`；`npm audit` 条数 **21 不变** |
+| 6 | **全量 vitest** | 166 文件 / **1416 passed**（两轮均 exit 0）· `typecheck` 0 · `lint` 0 · `api:check` 0 · `api:audit-types` 0 |
+| 7 | **后端子批 − 本子批零后端改动** | 4d 只动 `pcs-frontend/` + 计划 + 台账 ⇒ 后端树与 4c 批末一致 ⇒ 后端五车道 / 两库 `alembic` 沿用 4c 结论（QA 报告记「未重跑 + 原因」）；批末重跑文档/台账闸与仓内闸 |
 
 ---
 

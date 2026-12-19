@@ -4,6 +4,60 @@ import { cleanup } from '@testing-library/react';
 
 import { resetMockStores } from '../src/mocks/store';
 
+// reactflow v11 挂载画布时 `new ResizeObserver(...)`；jsdom 没有 ⇒ 最小 stub。
+// jsdom 无布局（offsetWidth / getBoundingClientRect 全 0）⇒ reactflow 测不到节点与
+// 手柄尺寸就不渲染边 ⇒ 在 observe 时补一组确定尺寸并异步回调。
+class ResizeObserverStub {
+  private cb: ResizeObserverCallback;
+  constructor(cb: ResizeObserverCallback) {
+    this.cb = cb;
+  }
+  observe(target: Element) {
+    if (target instanceof HTMLElement && !target.dataset.rfStubSized) {
+      target.dataset.rfStubSized = '1';
+      const isNode = target.classList.contains('react-flow__node');
+      const w = isNode ? 160 : 800;
+      const h = isNode ? 48 : 600;
+      if (target.offsetWidth === 0) {
+        Object.defineProperty(target, 'offsetWidth', { configurable: true, value: w });
+      }
+      if (target.offsetHeight === 0) {
+        Object.defineProperty(target, 'offsetHeight', { configurable: true, value: h });
+      }
+      target.getBoundingClientRect = () =>
+        ({ x: 0, y: 0, left: 0, top: 0, right: w, bottom: h, width: w, height: h, toJSON: () => ({}) }) as DOMRect;
+      target.querySelectorAll('.react-flow__handle').forEach((handle) => {
+        const hel = handle as HTMLElement;
+        if (hel.offsetWidth === 0) {
+          Object.defineProperty(hel, 'offsetWidth', { configurable: true, value: 6 });
+        }
+        if (hel.offsetHeight === 0) {
+          Object.defineProperty(hel, 'offsetHeight', { configurable: true, value: 6 });
+        }
+        hel.getBoundingClientRect = () =>
+          ({ x: 0, y: 0, left: 0, top: 0, right: 6, bottom: 6, width: 6, height: 6, toJSON: () => ({}) }) as DOMRect;
+      });
+    }
+    this.cb([{ target } as ResizeObserverEntry], this as unknown as ResizeObserver);
+  }
+  unobserve() {}
+  disconnect() {}
+}
+Object.defineProperty(window, 'ResizeObserver', {
+  writable: true,
+  value: ResizeObserverStub,
+});
+
+// reactflow 用 `new DOMMatrixReadOnly(style.transform).m22` 取缩放比；jsdom 没有。
+class DOMMatrixReadOnlyStub {
+  m22 = 1;
+  constructor(_transform?: string) {}
+}
+Object.defineProperty(window, 'DOMMatrixReadOnly', {
+  writable: true,
+  value: DOMMatrixReadOnlyStub,
+});
+
 // antd Table / Row / Col use matchMedia for responsive breakpoints;
 // jsdom lacks it. Provide a minimal stub.
 Object.defineProperty(window, 'matchMedia', {

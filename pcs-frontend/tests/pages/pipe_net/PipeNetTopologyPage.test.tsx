@@ -2,7 +2,7 @@
  * PipeNetTopologyPage 测试（P45-3-6 / Task 33）。
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import { PipeNetTopologyPage } from '../../../src/pages/pipe_net/PipeNetTopologyPage';
 import type { PipeNetGraph } from '../../../src/types/pipeNet';
@@ -139,5 +139,61 @@ describe('PipeNetTopologyPage — 操作 (P45-3-6)', () => {
     const node = document.querySelector('[data-node-id="n2"]');
     expect(node).toBeTruthy();
     expect(node!.textContent).toContain('E-101');
+  });
+
+  it('环路 → 显示环路警告并高亮环路边', () => {
+    const cyclicGraph: PipeNetGraph = {
+      nodes: [
+        { node_id: 'n1', tag_number: 'A', label: 'A', kind: 'INLET', x: 0, y: 0 },
+        { node_id: 'n2', tag_number: 'B', label: 'B', kind: 'JUNCTION', x: 0, y: 0 },
+        { node_id: 'n3', tag_number: 'C', label: 'C', kind: 'OUTLET', x: 0, y: 0 },
+      ],
+      edges: [
+        { edge_id: 'e1', pipe_no: 'P-1', from_node_id: 'n1', to_node_id: 'n2' },
+        { edge_id: 'e2', pipe_no: 'P-2', from_node_id: 'n2', to_node_id: 'n3' },
+        { edge_id: 'e3', pipe_no: 'P-3', from_node_id: 'n3', to_node_id: 'n1' },
+      ],
+    };
+    render(<PipeNetTopologyPage graph={cyclicGraph} />);
+    expect(screen.getByTestId('pipe-net-warning-cycles').textContent).toContain('n1');
+    const highlighted = document.querySelectorAll('[data-testid="pipe-net-edge"][data-cycle="true"]');
+    expect(highlighted.length).toBe(3);
+  });
+
+  it('导出按钮 → JSON 文本区写入 {nodes, edges}', () => {
+    render(<PipeNetTopologyPage graph={graph} />);
+    fireEvent.click(screen.getByTestId('pipe-net-export'));
+    const textarea = screen.getByTestId('pipe-net-json-input') as HTMLTextAreaElement;
+    const parsed = JSON.parse(textarea.value);
+    expect(parsed.nodes).toHaveLength(5);
+    expect(parsed.edges).toHaveLength(3);
+  });
+
+  it('导入合法 JSON → 画布与表格切换到新图', () => {
+    render(<PipeNetTopologyPage graph={graph} />);
+    const nextGraph: PipeNetGraph = {
+      nodes: [
+        { node_id: 'x1', tag_number: 'NEW-1', label: '新入口', kind: 'INLET', x: 0, y: 0 },
+        { node_id: 'x2', tag_number: 'NEW-2', label: '新出口', kind: 'OUTLET', x: 0, y: 0 },
+      ],
+      edges: [{ edge_id: 'xe1', pipe_no: 'PX-1', from_node_id: 'x1', to_node_id: 'x2' }],
+    };
+    fireEvent.change(screen.getByTestId('pipe-net-json-input'), {
+      target: { value: JSON.stringify(nextGraph) },
+    });
+    fireEvent.click(screen.getByTestId('pipe-net-import'));
+    expect(screen.queryByTestId('pipe-net-import-error')).toBeNull();
+    expect(document.querySelectorAll('[data-testid="pipe-net-node"]').length).toBe(2);
+    expect(document.body.textContent).toContain('NEW-1');
+  });
+
+  it('导入非法 JSON → 显示错误提示且原图不变', () => {
+    render(<PipeNetTopologyPage graph={graph} />);
+    fireEvent.change(screen.getByTestId('pipe-net-json-input'), {
+      target: { value: '{bad json' },
+    });
+    fireEvent.click(screen.getByTestId('pipe-net-import'));
+    expect(screen.getByTestId('pipe-net-import-error')).toBeTruthy();
+    expect(document.querySelectorAll('[data-testid="pipe-net-node"]').length).toBe(5);
   });
 });

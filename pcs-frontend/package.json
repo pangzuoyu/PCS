@@ -22,9 +22,11 @@
   "dependencies": {
     "antd": "^5.20.0",
     "axios": "^1.7.0",
+    "dagre": "^0.8.5",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "react-router-dom": "^7.18.8",
+    "reactflow": "^11.11.4",
     "zustand": "^4.5.0"
   },
   "devDependencies": {
@@ -32,6 +34,7 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
+    "@types/dagre": "^0.7.54",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
