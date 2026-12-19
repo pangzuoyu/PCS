@@ -18,19 +18,18 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 301 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 303 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（30 条）⇒ ⇒ **已关闭**的 301 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（28 条）⇒ ⇒ **已关闭**的 303 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
 | `TODO-301` | 🟡 | SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** |
 | `TODO-342` | 🟡 | 自动恢复的**可达性** —— 「原地重算」路径今天**不存在** |
 | `TODO-343` | 🟡 | 自动恢复的**判据口径** —— 计划口径 ⇒ 「重算改了内容也会恢复」 |
-| `TODO-344` | 🟡 | CIA 标 `STALE` 的血缘行**没有 `hash` 键** ⇒ 遮蔽 CALC 基线 |
 | `TODO-345` | 🟡 | 来源**人工**恢复 ⇒ 设备**不**跟着回 `CHECKED` ⇒ 设备长期停 `STALE` |
 | `TODO-339` | 🟡 | 人工恢复已作废设备后，`equipment_status` 该恢复成什么 —— **待人给口径** |
 | `TODO-340` | 🟡 | 联动「**没有直连转移**」⇒ 设备保持不动 ⇒ 组合态表达不出来 |
@@ -39,7 +38,6 @@
 | `TODO-334` | 🟡 | 「设备一览表**已批准** ⇒ 再发布 ⇒ 建一张**新**交付物（新编号）」⇒ 用户看到**两张单** |
 | `TODO-335` | 🟡 | 段 B（产出时刻）**不复核窗口年龄 / 窗口开着** ⇒ 签名期间设备台账变了怎么办 |
 | `TODO-336` | 🟡 | 4 个来源模块（`CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL`）**没有血缘基线** ⇒ 哈希扫描永远判不出 STALE |
-| `TODO-337` | 🟢 | CIA 扫描扩到 9 张表后仍是「全表 select + 逐行 `tracker.latest()`」⇒ **N+1 查询**（增量 cron 每 1 分钟跑一遍） |
 | `TODO-338` | 🟡 | `confirm-recalc` 端点调的是**全局** `scan_stale()`（**无** `project_id`）⇒ 跨项目连带标 STALE |
 | `TODO-147` | 🟡 | pgvector **扩展与列类型已闭**（2026-12-17）· `document_chunks.embedding_vector` 的**维度仍待裁决**（`P10-OPEN-002`） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
@@ -319,17 +317,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 - **要做什么**：核 (A) / (B) 取哪个。**不代裁**（实现已按计划 (B) 落地并在
   `TODOS.md` 登记）。
 
-## TODO-344: CIA 标 `STALE` 的血缘行**没有 `hash` 键** ⇒ 遮蔽 CALC 基线 🟡
-
-- **证据**（完全清理批 2 · Task 9 · 2026-12-18 · **既有缺陷 · 非本批引入**）：
-  `cia_engine._scan_one_class` 落的那条血缘 `change_diff={"old":…, "new":…}`
-  ⇒ ⇒ ⇒ **没有** `hash` 键 ⇒ ⇒ ⇒ `LineageTracker.latest()` 返回的**最新行**
-  就是它 ⇒ ⇒ ⇒ 它**遮蔽**了 CALC 写的基线 ⇒ ⇒ ⇒ 该记录此后
-  ① **永远不会再被标 `STALE`**（基线取不到 ⇒ `continue`）；
-  ② **永远不会自动恢复**（同上）。
-- **Owner**: 待认领
-- **要做什么**：核要不要让 CIA 行也带 `hash`（或让 `latest` 找**最近一条带基线
-  的**血缘）⇒ ⚠️ 改了会改变「标 STALE」的既有语义 ⇒ 需连带回归。
 
 ## TODO-345: 来源**人工**恢复 ⇒ 设备**不**跟着回 `CHECKED` ⇒ 设备长期停 `STALE` 🟡
 
@@ -498,22 +485,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 
 **归属**：产品 / 架构裁决（**不得由实现代裁**）
 
-## TODO-337: CIA 扫描扩到 9 张表后仍是「全表 select + 逐行 `tracker.latest()`」⇒ **N+1 查询**（增量 cron 每 1 分钟跑一遍） 🟢
-
-**证据**（完全清理批 2 · Task 7 实测 · 2026-12-18）：
-
-- `app/services/cia_engine.py::_scan_one_class` 的形状 = 「**全表** `select(cls)`
-  where `sign_status in (CHECKED, CHANGED)`」+「**逐行** `tracker.latest()`」⇒ ⇒ ⇒
-  **N+1**；
-- ⇒ ⇒ ⇒ 批 2 Task 7 把扫描集从 **1 张表**扩到 **9 张表** ⇒ ⇒ ⇒
-  `scan_stale_incremental`（`app/workers/cia_tasks.py:21`）**每 1 分钟**跑一遍
-  ⇒ ⇒ ⇒ 查询次数 **×9**；
-- ⇒ ⇒ ⇒ **未在本批改**：批量取 baseline 会牵动比对语义（哪条血缘算「最新」
-  的口径）⇒ ⇒ ⇒ 不该顺手改。
-
-**要做什么**：把「逐行 `latest()`」改成「**按 (record_type, record_id) 批量取最新血缘**」
-⇒ ⇒ ⇒ 与 `TODO-306` / `TODO-336` 的基线机制一并设计。
-
 ## TODO-338: `confirm-recalc` 端点调的是**全局** `scan_stale()`（**无** `project_id`）⇒ 跨项目连带标 STALE 🟡
 
 **证据**（完全清理批 2 · Task 7 落地时核出 · 2026-12-18）：
@@ -534,6 +505,51 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 ⇒ ⇒ ⇒ 批 2 **不代裁**（计划 Task 10 里已**显式登记**为待核项）。
 
 **归属**：产品 / 架构裁决（**不得由实现代裁**）
+
+## 仍未解决（本会话结束时的状态）
+
+| 项 | 规模 |
+|---|---|
+| **P9** | `report_verify_base_url` 未配置 ⇒ 二维码默认不印；`assemble` 真分批 |
+| **TODO-026** | ✅ 已闭（2026-12-19 · 批 4 收口）：7 个落地 + 8 个裁决不做（含 HEAT 无透传载体）⇒ 下一候选 = PSV（DICT-009 · 10 键）|
+| **TODO-039** | ✅ 已闭（2026-12-19 · 批 4 收口）：残余 32 → 0 裸字段 · 基线 0 · 契约三件产物同步 |
+| **TODO-032** | 条目写 4 个测试文件，**实测 29 个**用真 PG（`get_async_session_factory`），是全测试目录级别的工程 |
+
+**另有两项本轮明确留作已知边界，不阻塞**：
+- `StrictColumns` 的数组形式只校验「每段都是某层的 key」，不校验「这些段能串成一条路」
+  —— 严格路径要 `as const`，而 `as const` 一旦为了「让闸闭嘴」而加，闸就没了；
+- `ConflictResolver._VALID_PHASES` 等**其它表**的裸串词表（如 `config_domain` 里
+  **4 张**子表用 `default="ACTIVE"` 而 `ConfigAsset` 用 `ConfigStatus`）尚未系统排查。
+
+### 裁决实施批 C（`TODO-238`）· 批末闸门结论（2026-12-15）
+
+**四条车道 + pcs_test 全绿**（逐条列名 · 跑没跑 + 多少 passed）：
+
+| 车道 | 结果 |
+|---|---|
+| 默认（内存 SQLite）| **7759 passed** · 385 skipped · 8 deselected · 1 xfailed · 0:21:17 · **EXIT=0**（基线 7459 ⇒ **+300**）|
+| `pcs_test` | **103 passed** · **EXIT=0**（= 基线）|
+| **PG**（真 PG18）| **63 passed** · 0:01:29 · **EXIT=0**（基线 57 ⇒ **+6**）|
+| **E2E** | **56 passed** · 0:25 · **EXIT=0**（基线 40 ⇒ **+16**）|
+| 视觉 | **4 passed** · **EXIT=0**（= 基线）|
+
+⚠️ **PG 与 E2E 严格串行**（同一套 PG 库 ⇒ DDL 等锁）⇒ ⇒ ⇒ **没有任何一段并发**。
+
+**仓内 12 条闸门全 EXIT=0**（docs-complete / CLAUDE.md 路径+语义 / SAST / 两镜像扫描 /
+base-image-pin / alert-rules / OpenAPI 覆盖 **42 ≤ 基线 71** / G-08 契约门 / 迁移幂等 **0 violations** /
+TODO 台账自洽）⇒ ⇒ ⇒ **两库 `alembic check` 各 EXIT=0**（`pcs` 与 `pcs_test` 均在 `p10_022 (head)`，
+**独立进程**验的 ⇒ 直查库确认）。
+
+**前端**：typecheck / lint / vitest（**150 files · 1308 tests passed**）全 EXIT=0；
+浏览器：login 200 + 仪表盘渲染 + `/equipment-list`、`/sim/streams` 可达 ·
+控制台**无** antd/React/TS error（仅 React Router v7 future-flag warning · `TODO-220` 已知）·
+核心 mock 端点**全 200 无 404**。
+
+⇒ ⇒ ⇒ **CRITICAL 0 / HIGH 0** ⇒ ⇒ ⇒ **可以开下一批**；
+⇒ ⇒ ⇒ 遗留 **7 条**（`TODO-301..307`）登记在本文件 ⇒ ⇒ ⇒ 延后。
+⇒ ⇒ ⇒ 报告：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-15-ruling-batch3.md`（gitignored）。
+
+⚠️ **下一批 = `TODO-240`**（发布端点 + 发布期闸）—— **顺序依赖**：必须排在 `TODO-238` 之后。
 
 ## 仍未解决（本会话结束时的状态）
 
@@ -1442,12 +1458,14 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（301 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（303 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
 | `TODO-350` | 前端设备台账的「来源」筛选下拉**列错了**（6 项 vs 后端 8 个模块） ✅ 已闭（2026-12-19 · 批 5 清理）：前端来源清单落 `src/constants/equipSourceModules.json`（8 模块 · 去 `MANUAL`）· 跨仓 AST 守卫 `tests/architecture/test_equip_source_modules.py`（2 条）· 前端筛选测试钉 8 项 + 无 `MANUAL` | 2026-12-19 |
 | `TODO-352` | 未知路由 ⇒ **React Router 的默认错误页**（开发者文案 + `console.error`） ✅ 已闭（2026-12-19 · 批 5 清理）：新增 `src/pages/NotFoundPage.tsx`（antd `Result status="404"` + 返回首页）· `App.tsx` `/` 子路由补 `path: '*'` catch-all（未登录仍走 `RequireAuth`）· 组件 + 路由层测试 2 条 | 2026-12-19 |
+| `TODO-344` | CIA 标 `STALE` 的血缘行**没有 `hash` 键** ⇒ 遮蔽 CALC 基线 ✅ 已闭（2026-12-19 · 批 5 清理）：`LineageTracker.latest_baseline_many()` 批量取「最近一条带 `hash` 基线的血缘」⇒ CIA 标注行不再遮蔽 CALC 基线（`latest()` 契约不变）· `_scan_one_class` 改批量查询 · 新增遮蔽回归用例 | 2026-12-19 |
+| `TODO-337` | CIA 扫描扩到 9 张表后仍是「全表 select + 逐行 `tracker.latest()`」⇒ **N+1 查询**（增量 cron 每 1 分钟跑一遍） ✅ 已闭（2026-12-19 · 批 5 清理）：新增 `LineageTracker.latest_baseline_many()`（单次查询取整批基线）⇒ `_scan_one_class` 不再逐行 `latest()` · 用例钉死扫描期间 `latest()` 零调用 + 多行扫描 | 2026-12-19 |
 | `TODO-312` | 设备一览表的**发布动作在前端无入口**（只有契约生成的类型） ✅ 已闭（2026-12-19 · 完全清理批 3 · Task 3 + 4 · commits `9249bc12` + `9158be81`）⇒ ⇒ ⇒ **人裁 B3-1 / B3-2** 把「交互口径」定死（发布入口角色 = **全局角色 ∪ 项目内角色** · 声明留痕 = **审计行**）⇒ ⇒ ⇒ 前端新增 **发布向导页** `/equipment-list/publish`（`src/pages/equip/EquipListPublishPage.tsx` · 417 行）+ `src/api/equipList.ts::publish()` + MSW mock（409 `EQUIP_LIST_PUBLISH_WINDOW_OPEN` 带窗口快照）+ **按角色隐藏**的菜单入口 + 设备台账页按钮 ⇒ ⇒ ⇒ 角色词表落 **JSON**（`src/constants/equipPublishRoles.json`）+ **跨仓 AST 守卫**（`pcs-backend/tests/architecture/test_equip_publish_roles.py` ⇒ 两边漂移即红）⇒ ⇒ ⇒ 409 的 `detail`（窗口快照）渲染 **4 类计数 + ≤20 个 id 样本** ⇒ ⇒ ⇒ 文档：NOTE `docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md` + 手册 §3.10.3（`route-/equipment-list/publish` 锚点）⇒ ⇒ ⇒ **零 schema 变更 · 零契约变更**（发布端点早已在契约里）⇒ ⚠️ **残余**：前端「来源」筛选下拉 6 项 vs 后端 8 个来源模块 ⇒ 登记 `TODO-350`；「同步中」判据是**客户端复刻** ⇒ 登记 `TODO-353` | 2026-12-19 |
 | `TODO-290` | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** ✅ 已闭（2026-12-19 · 完全清理批 3 · Task 1 · commit `2f167584`）⇒ ⇒ ⇒ **裁决 A6 把本条收窄成「只加通道开关」**（表单另议）⇒ ⇒ ⇒ `scripts/serve_e2e_backend.sh` 的 `PCS_ENABLE_MOCK_LOGIN` 由**硬编码** `true` 改成 **`${PCS_ENABLE_MOCK_LOGIN:-true}`** ⇒ ⇒ ⇒ 默认仍开（车道既有行为不变）⇒ ⇒ ⇒ **外部能关**（否则 LDAP 那条路**连关都关不掉** ⇒ ⇒ ⇒ 无法演练）⇒ ⇒ ⇒ 守卫 `pcs-backend/tests/scripts/test_serve_e2e_backend_mock_login_switch.py`（**2 条** · 断**可执行部分** ⇒ 注释里写「可覆盖」不算数）⇒ ⇒ ⇒ RUNBOOK §1.1 补「真后端通道 · mock 登录开关」⇒ ⚠️ **口径订正**：mock 关 ⇒ **403 `MOCK_DISABLED`**（**不是 404**）⇒ 已有用例覆盖（`tests/test_mock_auth.py::test_mock_login_double_gate`）⇒ ⇒ ⇒ **零契约变更** ⇒ ⚠️ **残余（裁决 A6 明写「表单待裁」）**：前端 `LoginPage` **仍只有 mock 表单** ⇒ ⇒ ⇒ 真通道下前端**填不了口令** ⇒ 登记 `TODO-354` | 2026-12-19 |
 | `TODO-220` | 前端 `react-router` v6 → v7 的**破坏性升级**（**4 条 advisory · 含 1 条 high**）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** ✅ 已闭（2026-12-19 · 完全清理批 3 · Task 2 · commit `9249bc12`）⇒ ⇒ ⇒ **裁决 A7 = 排期做 v7**（目标 `react-router-dom ≥ 7.18.3`）⇒ ⇒ ⇒ `package.json` `^6.26.0` ⇒ **`^7.18.3`**（实解 **7.18.8**）⇒ ⇒ ⇒ **react-router 簇 4 条 advisory 全部消失**（含 **high** `GHSA-x8j4-g9rr-8j87` = `matchPath`/`matchRoutes` 尾斜杠**多项式时间 ReDoS** ⇒ ⇒ ⇒ 地址栏路径用户可控 ⇒ ⇒ ⇒ 真可达）⇒ ⇒ ⇒ `npm audit` 总数 **23 ⇒ 21** ⇒ ⇒ ⇒ **零代码改动**（`createBrowserRouter` / `RouterProvider` 在 v7 里同名同义 ⇒ ⇒ ⇒ `App.tsx` **未动**）⇒ ⇒ ⇒ **零契约变更 · 零迁移** ⇒ ⇒ ⇒ typecheck 0 / lint 0 / vitest **163 文件 1387 用例**（= 基线 · 零回归）⇒ ⇒ ⇒ 浏览器回归五处逐条验：`RequireAuth`（未登录 ⇒ 跳 `/login`）· 路由守卫（alice 敲 admin 路由 ⇒ **403 页**）· 断线兜底（后端不可达 ⇒ 错误提示不崩）· 404 路由（未知路径 ⇒ **路由器默认 404 页** ⇒ ⇒ ⇒ **无自定义 404 页** ⇒ 登记 `TODO-352`）· 登录后跳转（mock 登录 ⇒ 落 `/`）⇒ ⇒ ⇒ ⚠️ **残余**：其余 **21 条** advisory（vite / vitest / eslint / ws / cross-spawn / tinypool）**不在本批** ⇒ 登记 `TODO-351` | 2026-12-19 |

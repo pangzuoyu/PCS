@@ -11856,3 +11856,52 @@ A5 烟气组分 `flue_gas_composition` · A7 管子系列 `dn_series_json`。
 **证据**：批 3 浏览器回归（2026-12-19 · `browse` 快照）
 · `pcs-frontend/src/App.tsx`（无 catch-all）· `pcs-frontend/src/components/ErrorBoundary.tsx`。
 
+## TODO-344: CIA 标 `STALE` 的血缘行**没有 `hash` 键** ⇒ 遮蔽 CALC 基线 🟡
+
+- **证据**（完全清理批 2 · Task 9 · 2026-12-18 · **既有缺陷 · 非本批引入**）：
+  `cia_engine._scan_one_class` 落的那条血缘 `change_diff={"old":…, "new":…}`
+  ⇒ ⇒ ⇒ **没有** `hash` 键 ⇒ ⇒ ⇒ `LineageTracker.latest()` 返回的**最新行**
+  就是它 ⇒ ⇒ ⇒ 它**遮蔽**了 CALC 写的基线 ⇒ ⇒ ⇒ 该记录此后
+  ① **永远不会再被标 `STALE`**（基线取不到 ⇒ `continue`）；
+  ② **永远不会自动恢复**（同上）。
+- **Owner**: 待认领
+- **要做什么**：核要不要让 CIA 行也带 `hash`（或让 `latest` 找**最近一条带基线
+  的**血缘）⇒ ⚠️ 改了会改变「标 STALE」的既有语义 ⇒ 需连带回归。
+
+## TODO-337: CIA 扫描扩到 9 张表后仍是「全表 select + 逐行 `tracker.latest()`」⇒ **N+1 查询**（增量 cron 每 1 分钟跑一遍） 🟢
+
+**证据**（完全清理批 2 · Task 7 实测 · 2026-12-18）：
+
+- `app/services/cia_engine.py::_scan_one_class` 的形状 = 「**全表** `select(cls)`
+  where `sign_status in (CHECKED, CHANGED)`」+「**逐行** `tracker.latest()`」⇒ ⇒ ⇒
+  **N+1**；
+- ⇒ ⇒ ⇒ 批 2 Task 7 把扫描集从 **1 张表**扩到 **9 张表** ⇒ ⇒ ⇒
+  `scan_stale_incremental`（`app/workers/cia_tasks.py:21`）**每 1 分钟**跑一遍
+  ⇒ ⇒ ⇒ 查询次数 **×9**；
+- ⇒ ⇒ ⇒ **未在本批改**：批量取 baseline 会牵动比对语义（哪条血缘算「最新」
+  的口径）⇒ ⇒ ⇒ 不该顺手改。
+
+**要做什么**：把「逐行 `latest()`」改成「**按 (record_type, record_id) 批量取最新血缘**」
+⇒ ⇒ ⇒ 与 `TODO-306` / `TODO-336` 的基线机制一并设计。
+## TODO-337: CIA 扫描扩到 9 张表后仍是「全表 select + 逐行 `tracker.latest()`」⇒ **N+1 查询**（增量 cron 每 1 分钟跑一遍） 🟢
+
+**证据**（完全清理批 2 · Task 7 实测 · 2026-12-18）：
+
+- `app/services/cia_engine.py::_scan_one_class` 的形状 = 「**全表** `select(cls)`
+  where `sign_status in (CHECKED, CHANGED)`」+「**逐行** `tracker.latest()`」⇒ ⇒ ⇒
+  **N+1**；
+- ⇒ ⇒ ⇒ 批 2 Task 7 把扫描集从 **1 张表**扩到 **9 张表** ⇒ ⇒ ⇒
+  `scan_stale_incremental`（`app/workers/cia_tasks.py:21`）**每 1 分钟**跑一遍
+  ⇒ ⇒ ⇒ 查询次数 **×9**；
+- ⇒ ⇒ ⇒ **未在本批改**：批量取 baseline 会牵动比gResult`）⇒ ⇒ ⇒ 批 2 Task 7 把扫描集
+  从 1 张扩到 **9 张** ⇒ ⇒ ⇒ **放大了 9 倍**（**不是 Task 7 引入的**）;
+- ⚠️ `TODO-128` 曾修过这个端点的**另一个**越权面（「记录不存在 ⇒ 端点 404」
+  ⇒ 守卫不再被条件包住）⇒ ⇒ ⇒ **全局扫描这一面**当时**没动**。
+
+**⚠️ 未代裁**：要不要把扫描**收窄到该记录的 `project_id`**
+（`scan_stale(project_id=…)` **参数本来就有** ⇒ ⇒ ⇒ 是一行改动）
+⇒ ⇒ ⇒ 但那会**改既有行为** ⇒ ⇒ ⇒ 属**契约面** ⇒ ⇒ ⇒ **待人裁**
+⇒ ⇒ ⇒ 批 2 **不代裁**（计划 Task 10 里已**显式登记**为待核项）。
+
+**归属**：产品 / 架构裁决（**不得由实现代裁**）
+
