@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T04:01:14.554Z
-> Files: 2212 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T08:06:21.975Z
+> Files: 2213 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -250,6 +250,7 @@
 - `qa-report-pcs-backend-2026-12-17-ruling-batch10.md` — QA 报告 · PCS 后端 · 裁决实施批 J（2026-12-17） (~1633 tok)
 - `qa-report-pcs-backend-2026-12-18-batch2.md` — QA 报告 —— 「完全清理」批 2（A 组 8 条裁决落地） (~5348 tok)
 - `qa-report-pcs-backend-2026-12-19-batch4a.md` — QA 报告 —— 「完全清理」批 4a（后端载荷 schema · `TODO-039` 第 1 部分） (~2851 tok)
+- `qa-report-pcs-backend-2026-12-19-batch4b.md` — QA 报告 —— 「完全清理」批 4b（`data_sheet_json` 展开 · `TODO-026` 试点 + 铺开） (~2765 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -940,7 +941,7 @@
 - `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3884 tok)
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
 - `2026-12-19-cleanup-batch3-implementation.md` — 完全清理 · 批 3 实施计划（前端入口 + 依赖升级） (~5579 tok)
-- `2026-12-19-cleanup-batch4-implementation.md` — 批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划 (~6429 tok)
+- `2026-12-19-cleanup-batch4-implementation.md` — 批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划 (~7237 tok)
 
 ## docs/superpowers/specs/
 

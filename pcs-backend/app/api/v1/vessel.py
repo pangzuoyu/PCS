@@ -39,7 +39,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
-from app.schemas.data_sheet import VesselDataSheet
+from app.schemas.data_sheet import VesselDataSheetAny
 from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
 from app.services.vessel import vessel_persist
@@ -157,9 +157,13 @@ class CalculateRequest(BaseModel):
         ),
     )
     # 批 4b（TODO-026）：PCS-DICT-007 第二部分 §2.2 数据表子结构（客户端透传容器）
-    data_sheet_json: VesselDataSheet | None = Field(
+    data_sheet_json: VesselDataSheetAny | None = Field(
         None,
-        description="PCS-DICT-007 第二部分 §2.2 vessel_data_sheet_json（客户端透传）",
+        description=(
+            "PCS-DICT-007 第二部分 数据表子结构（客户端透传）："
+            "§2.2 vessel_data_sheet_json / §2.3 tray_column_data_sheet_json / "
+            "§2.4 spherical_tank_data_sheet_json / §2.5 reactor_data_sheet_json"
+        ),
     )
 
 

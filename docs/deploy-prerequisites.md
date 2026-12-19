@@ -238,6 +238,39 @@ uv run python scripts/seed_equip_list_issuance_matrix.py --project <项目 UUID>
 
 ---
 
+## ⑨ 刷 `data_sheet_json` 加列后的存量行哈希（批 4b · TODO-026 · **幂等**）
+
+```bash
+cd pcs-backend
+uv run python scripts/backfill_data_sheet_json_record_hash.py --dry-run   # 先看有多少行
+uv run python scripts/backfill_data_sheet_json_record_hash.py              # 真跑（幂等 ⇒ 可重复）
+```
+
+**为什么必须跑**：迁移 `p10_031`（试点 4 张）+ `p10_032`（铺开 3 张）给 **7 张**
+结果表加了 `data_sheet_json` 列（JSONB · 可空）⇒ ⇒ ⇒ **加列** ⇒ ⇒ ⇒
+`compute_record_hash`（`app/services/calc_lineage.py`）遍历**全部**列
+⇒ ⇒ ⇒ 存量行的哈希载荷多了 `"data_sheet_json": None`
+⇒ ⇒ ⇒ 库里存的 `record_hash` 与重算值不符
+⇒ ⇒ ⇒ 首次 `STALE_RESOLVED` 会**误报** `hash_changed`。
+
+⚠️⚠️ **还会刷 CIA 血缘基线** —— `VesselResult` / `CvResult` / `PumpResult`
+在 CIA 扫描集里（`app/services/cia_engine.py::_CIA_SCAN_CLASSES`）
+⇒ ⇒ ⇒ 比对基准 `data_lineage.change_diff_json["hash"]`（= `_compute_hash(record)`，
+**含全部非 PK 列**）⇒ ⇒ ⇒ 加列 ⇒ ⇒ ⇒ 基准也过期
+⇒ ⇒ ⇒ **不刷 ⇒ 首轮 CIA 扫描把存量行误标 STALE**
+⇒ ⇒ ⇒ 脚本**一并刷** `change_diff_json["hash"]` + `change_diff_json["record_hash"]`
+（后者是 `app/api/v1/change_impact.py` 读的那个键 ⇒ ⇒ ⇒ **两个键都要刷**）。
+
+⚠️ **回填不在迁移里**（迁移**不能** import app 代码 ⇒ ⇒ ⇒ 老库重跑行为会变）
+⇒ ⇒ ⇒ 必须**每个环境各跑一次**（上面 ①②③④⑤⑥⑦⑧ 也是同样口径）。
+
+⚠️ **刷 `record_hash` ⇒ 客户端缓存的旧令牌失效** ⇒ ⇒ ⇒ 刷新前打开的编辑表单
+保存时会拿到 409 `RECORD_EDIT_CONFLICT` ⇒ ⇒ ⇒ **刷新页面再编辑**。
+
+⚠️ 脚本**幂等**（重算哈希排除自身与生命周期列 ⇒ 重复跑同一个值）⇒ ⇒ ⇒ **重复跑无害**。
+
+---
+
 ## 附 · pgvector 扩展（TODO-147 · **跑 `p10_028` 之前**）
 
 **为什么**：`document_chunks.embedding_vector` 的列类型是 **`vector`**（迁移 `p10_028`）

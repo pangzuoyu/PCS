@@ -23,6 +23,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.data_sheet import ValveDataSheet
+from app.schemas.payload_base import none_is_absent
+
 
 class CvCalculateRequest(BaseModel):
     """调节阀 Cv 计算请求体（POST /api/v1/cv/calculate）。
@@ -93,6 +96,13 @@ class CvCalculateRequest(BaseModel):
     # 来源流（1 字段；outlet 链锚点）
     source_stream_id: uuid.UUID = Field(
         ..., description="源流 UUID（outlet.upstream_stream_id 锚点）"
+    )
+
+    # 批 4b（TODO-026）：PCS-DICT-007-SUP-004 §2.1 数据表子结构（客户端透传容器）
+    data_sheet_json: ValveDataSheet | None = Field(
+        default=None,
+        description="PCS-DICT-007-SUP-004 §2.1 valve_data_sheet_json（客户端透传）",
+        exclude_if=none_is_absent,
     )
 
 

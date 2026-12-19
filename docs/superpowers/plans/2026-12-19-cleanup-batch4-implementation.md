@@ -276,13 +276,13 @@ Run: `cd pcs-backend && uv run alembic check` ⇒ exit 0（**在本库**）
 Run: 独立进程再跑 `pcs_test` ⇒ exit 0 + **直查 `alembic_version` 真的变了**
 Run: `cd pcs-backend && bash scripts/check_migration_idempotency.py` ⇒ exit 0
 
-- [ ] **Step 6: Commit（试点）**
+- [x] **Step 6: Commit（试点）** ✅ `41bad92b`
 
 ```bash
 git add -A && git commit -m "feat(batch4b): 4 个结果类试点 data_sheet_json（TODO-026 · B4-3）"
 ```
 
-- [ ] **Step 7: 铺开剩余 3 类 + VESSEL 变体**
+- [x] **Step 7: 铺开剩余 3 类 + VESSEL 变体**
 
 试点绿灯后，把同一模板套到**仍有 DICT 数据表章节**的模块：
 
@@ -290,22 +290,46 @@ git add -A && git commit -m "feat(batch4b): 4 个结果类试点 data_sheet_json
 |---|---|---|---|
 | `RestrictionResult` | SUP-013 §2.1 | `general`/`process_conditions`/`orifice_plate`/`meter_run`/`options`/`purchase`/`notes`（7）| `POST /restriction/calculate` |
 | `CvResult` | SUP-004 §2.1 | 19 键（`item_no`…`data_source`）| `POST /cv/calculate` |
-| `PumpResult` | SUP-006 §12.1 | 17 键 | `POST /pump/calc-chain` |
+| `PumpResult` | **SUP-006 §2.1** | **18 键**（结构名 `turbine_data_sheet_json` · 液力透平）| `POST /pump/calc-chain` |
 
 ⚠️ **`VesselResult` 的 4 个变体**（§2.3 板式塔 / §2.4 球罐 / §2.5 反应器 / 填料塔）⇒ 各自一个具名模型 ⇒ 契约里是**并集**。
 ⚠️ **`PsvResult`**（DICT-009 第三部分 · 10 键）⇒ **不在 TODO-026 的 12 类里** ⇒ 本批不做，NOTE 里登记为「下一批候选」。
 ⚠️ 残留模块（Step 1 的表）⇒ **不硬造** ⇒ NOTE 里逐条写理由。
 
-- [ ] **Step 8: 契约 + SPEC 修订登记**
+- [x] **Step 8: 契约 + SPEC 修订登记**
+
+#### ⚠️ 铺开批（Step 7~8）实际落地与计划草图的差异（2026-12-19）
+
+| # | 计划草图 | 实际落地 | 理由 |
+|---|---|---|---|
+| 1 | `PumpResult` = SUP-006 **§12.1** · **17 键** | **§2.1** · **18 键** · 结构名 `turbine_data_sheet_json`（液力透平）| SUP-006 的数据表章节在 **§2.1**；DICT V3.0 §12.1 指**同一份**（ALL-003 V3.3 §3.1 的映射表：`pcs_pump` 行的 `turbine_data_sheet_json` → `pump_results.data_sheet_json`）⇒ 键数逐个数 = **18** |
+| 2 | `VesselResult` 变体 = §2.3 / §2.4 / §2.5 / 填料塔（**4 个**）| §2.3 板式塔（15）· §2.4 球罐（8）· §2.5 反应器（9）—— **3 个变体 + §2.2 本体 = 4 个并集分支**；**填料塔不建模** | DICT-007 §2.1 的设备类型枚举**有** `PACKED_COLUMN`，但 V2.0/V3.0 **正文没有对应结构章节** ⇒ ⇒ ⇒ **枚举有、结构无** ⇒ 不硬造（登记在 NOTE §2）|
+| 3 | `VesselResult` §2.2 = 8 键 | **9 键** | 逐个核对 DICT-007 第二部分 §2.2 的顶层结构清单 |
+| 4 | 「顶层键 = 7 / 19 / 18」等数字**写在 Step 7 草图里** | **以 DICT 原件逐个数 + 测试钉死** | 计划草图的数字**未经核对** ⇒ ⇒ ⇒ 契约层测试对 10 个模型逐个断言「顶层键集合 == 清单」⇒ ⇒ ⇒ 数字错 ⇒ 测试红 |
+| 5 | 「叶子级建模延后（除 CV）」 | 同上，但 **CV 的 2 个嵌套对象**（`ValveDesignPressureTemp` / `ValveMaterials`）也**精确建模**了 | SUP-004 §2.2 有完整叶子类型表 ⇒ ⇒ ⇒ 顺带把 2 个嵌套对象建成具名模型 |
+| 6 | `VesselDataSheet`（单一模型）| `VesselDataSheetAny`（**4 分支并集**）| 一列可承载 4 个结构 ⇒ ⇒ ⇒ 契约里是 `anyOf[4 个 $ref, null]` ⇒ ⇒ ⇒ **不是裸字段**（棘轮不涨）|
+
+#### 铺开批闸门实测（2026-12-19）
+
+| 项 | 结果 |
+|---|---|
+| `uv run pytest tests/models/test_data_sheet_json.py -q` | **58 passed** |
+| `pcs` 库 `alembic upgrade head` → `current` → `check` | `p10_032 (head)` · **exit 0** |
+| `pcs_test` 库（**独立进程**）→ `current` → `check` | `p10_032 (head)` · **exit 0** |
+| **直查库**（两库各一次）| `alembic_version = p10_032` · **7 张表**的 `data_sheet_json` 均 **JSONB · nullable=YES** · 注释逐字一致 |
+| 契约生成物 | `openapi.json` 462 → **470 schemas**（+8 具名模型）· 裸字段 **50 → 50**（`anyOf` ⇒ 不计裸 ⇒ **棘轮不涨**）|
+
 
 契约：新增**具名** Pydantic 模型（`app/schemas/data_sheet.py` · 每模块一个）⇒ 字段类型 = `XxxDataSheet | None` ⇒ OpenAPI 里是 `$ref` ⇒ ⇒ ⇒ **不是裸字段**。
 ⚠️ **实测（2026-12-19）**：`dict | None` 在 Pydantic v2 出 `anyOf` ⇒ 闸的 `_TYPED_KEYS` 命中 ⇒ **也算非裸** ⇒ ⇒ ⇒ **裸字段棘轮不涨**（50 保持）⇒ ⇒ ⇒ **不需要豁免**、**不改闸**（原草稿写「必须逐条登记豁免（该脚本的豁免机制）」—— **该脚本没有豁免机制**，该句作废）。
 ⚠️ 模型叶子：CV 的 19 个叶子**全是标量**（SUP-004 §2.2 有类型表）⇒ 精确建模；FILTRATION/RESTRICTION/COST_EST/VESSEL 的叶子是**子对象/数组**（DICT 有完整字段表）⇒ 本批只钉**顶层键**，叶子用 `dict[str, Any] | None` / `list[...] | None` ⇒ **叶子级精确建模登记为延后项**。
 SPEC：出 `docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md`（**不改 DICT-007 原件**）⇒ 含：① 逐模块判定表（做了 / 残留 + 理由）② 列名与结构名的对应（`data_sheet_json` 列 ↔ `xxx_data_sheet_json` **结构名**，DICT-007 §2.1 枚举映射证明「一列多结构」）③ 叶子级建模延后说明。
 
-- [ ] **Step 9: 滚基线 + 重生成 + 全量闸门 + Commit**
+- [x] **Step 9: 滚基线 + 重生成 + 全量闸门 + Commit** ✅ **2026-12-19**
 
-同 Task 1 Step 6~8；末了跑批末闸门（见 §批末闸门）。
+结果：五车道全绿（默认 **8160 passed / 394 skipped**）· 11 闸 exit 0 · 两库 `p10_032` 直查一致 ·
+前端 165 文件 / 1400 用例 · 浏览器 56 路由 0 console error · QA 报告
+`.gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4b.md` · `TODO-026` 不闭（7 做 / 8 残留）。
 
 ---
 
@@ -452,6 +476,17 @@ Task 5 的措辞是「**每个子批跑一遍**」⇒ ⇒ ⇒ 4a 跑完了全部
 | 2 | **QA 报告路径** | 实际落 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4a.md`（草图写的是 `pcs-frontend-…` ⇒ **4a 是后端批** ⇒ 改名）|
 | 3 | **commit message** | 实际 `feat(batch4a): 补后端载荷 schema（TODO-039 · 裸字段 71 → 50）` ⇒ **不是**草图的 `chore(batch4): … 闭 4 条`（因为**一条没闭**）|
 | 4 | **前端 vitest 首轮红 1 条** | `ProjectTemplatePage` RF-6 ⇒ ⇒ ⇒ 归因实验（**同一棵树 3 红后 2 绿** + 外部 `bun` 常驻 140% CPU）⇒ ⇒ ⇒ **坐实负载型 flake** ⇒ ⇒ ⇒ **不放宽任何超时** ⇒ ⇒ ⇒ 最终跑**绿** ⇒ 证据回写 `TODO-347` |
+
+### ⚠️ Task 5 在**子批 4b** 的实际结论（2026-12-19）
+
+| # | 出入 | 事实 |
+|---|---|---|
+| 1 | **Step 5 说的「闭 4 条」在 4b 做不到** | `TODO-026` 只做了 **7/12 类** ⇒ **不闭**（8 残留：HEAT 缺载体 · 5 个重复 · 2 个无 DICT 章节）⇒ 台账还开 40 / 已闭 291 |
+| 2 | **QA 报告路径** | `.gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4b.md`（4b 是后端批）|
+| 3 | **commit message** | `feat(batch4b): 铺开 3 类 + VESSEL 变体 data_sheet_json（TODO-026）` ⇒ **不是**草图 `chore(batch4): … 闭 4 条` |
+| 4 | **Step 4 草图写「裸字段棘轮 ≤ 71」** | 实际基线 4a 已降到 **50** ⇒ 4b 保持 **50 ≤ 50**（`anyOf` 不计裸）|
+| 5 | **Test 2 Step 7 写「加豁免」** | 无豁免机制且不需要 ⇒ 见差异表第 6 行 |
+| 6 | **无 API 层 HTTP 测试**断言请求体 → 落库透传 | 往返测试走 service 层（与试点同形）⇒ 登记在 QA 报告 §10 |
 
 ---
 

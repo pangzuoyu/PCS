@@ -69,6 +69,7 @@ async def persist_pump_chain_result(
     inp: PumpChainInput,
     result: PumpChainResult,
     formula_version: str = _DEFAULT_FORMULA_VERSION,
+    data_sheet_json: dict[str, Any] | None = None,
 ) -> tuple[PumpResult, Stream]:
     """PUMP 链结果落 pump_results + outlet_stream 统一收口。
 
@@ -183,6 +184,8 @@ async def persist_pump_chain_result(
         actual_motor_power=result.selection.estimated_power_kw,
         actual_npshr=result.operating_point.npshr_m,
         vendor_model=inp.pump_curve.pump_tag,
+        # 批 4b（TODO-026）：PCS-DICT-007-SUP-006 §2.1 数据表子结构（客户端透传）
+        data_sheet_json=data_sheet_json,
     )
     # PumpResult 走 TaggedRecordMixin（带 project_id / workspace_id 必填）
     row.project_id = inp.project_id

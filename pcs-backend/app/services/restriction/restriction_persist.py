@@ -114,6 +114,7 @@ class RestrictionService:
         *,
         source_stream_id: uuid.UUID,
         request: dict[str, Any],
+        data_sheet_json: dict[str, Any] | None = None,
     ) -> RestrictionResult:
         """调 RestrictionEngine（async）+ 落 restriction_results + outlet stream。
 
@@ -141,7 +142,7 @@ class RestrictionService:
         engine_kwargs = {
             k: v
             for k, v in request.items()
-            if k not in ("project_id", "workspace_id", "tag_number")
+            if k not in ("project_id", "workspace_id", "tag_number", "data_sheet_json")
         }
         payload = await RestrictionEngine().calculate(**engine_kwargs)
 
@@ -176,6 +177,8 @@ class RestrictionService:
             # JSONB 容器
             input_json=_build_input_json(request, payload),
             output_json=_build_output_json(payload),
+            # 批 4b（TODO-026）：PCS-DICT-007-SUP-013 §2.1 数据表子结构（客户端透传）
+            data_sheet_json=data_sheet_json,
         )
         db.add(restriction_result)
         await db.flush()  # orifice_id 分配 + record_hash 计算前置
