@@ -11396,3 +11396,8 @@ DELETE FROM signature_matrices              WHERE matrix_id = '<旧 FLOW_MATRIX_
 - **关联**：`TODO-064`（已闭 · 判据与棘轮）· `pcs-frontend/scripts/audit-handwritten-types.mjs`
   （`--ratchet` 退出码 1）· `pcs-frontend/tests/types/handwritten_types_verdict.test.ts`
 
+### TODO-040: PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化）
+
+- **证据**: `package.json` 无 reactflow/dagre/elkjs 依赖；`PipeNetTopologyPage.tsx` 仍手写 SVG。
+- **Owner**: 待认领
+

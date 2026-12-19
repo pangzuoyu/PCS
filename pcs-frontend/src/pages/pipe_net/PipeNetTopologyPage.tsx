@@ -1,20 +1,34 @@
 /**
- * PipeNetTopologyPage — PIPE_NET 拓扑编辑器（P45-3-6 / Task 33，V1 极简版）。
+ * PipeNetTopologyPage — PIPE_NET 拓扑编辑器（TODO-040 完整版）。
  *
  * SPEC §7.11.3：
  * - 节点：设备 / 连接点 / 入口 / 出口
  * - 边：管道（from_node → to_node）
  * - 校验：孤立点 / 命名重复 / 环路
- * - V1：手写 SVG 渲染节点 + 边；不引入 reactflow（依赖 ~200KB，留 PIPE_NET
- *   完整功能时再装；本任务为骨架）
+ * - 渲染：reactflow 画布 + dagre 自动布局（LR）
+ * - 环路：detectCycle 检出 + 环路段高亮
+ * - 序列化：`{nodes, edges}` JSON 导出 / 导入
  *
  * Props：
  *   graph: PipeNetGraph
  *   onValidate?: (graph: PipeNetGraph) => PipeNetValidation
  *   onExport?: (graph: PipeNetGraph) => void
+ *   onImport?: (graph: PipeNetGraph) => void
  */
-import { useMemo } from 'react';
-import { Alert, Button, Card, Empty, Space, Table, Tag, Typography } from 'antd';
+import { useMemo, useState } from 'react';
+import ReactFlow, {
+  Background,
+  Controls,
+  Handle,
+  Position,
+  getBezierPath,
+  type Edge,
+  type EdgeProps,
+  type Node,
+  type NodeProps,
+} from 'reactflow';
+import 'reactflow/dist/style.css';
+import { Alert, Button, Card, Empty, Input, Space, Table, Tag, Typography } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
 import type {
@@ -24,11 +38,15 @@ import type {
   PipeNetValidation,
 } from '../../types/pipeNet';
 import type { StrictColumns } from '../../types/strictColumns';
+import { detectCycle } from './cycleDetection';
+import { layout } from './layout';
+import { deserialize, serialize } from './serialize';
 
 interface Props {
   graph: PipeNetGraph;
   onValidate?: (graph: PipeNetGraph) => PipeNetValidation;
   onExport?: (graph: PipeNetGraph) => void;
+  onImport?: (graph: PipeNetGraph) => void;
 }
 
 const NODE_KIND_COLOR: Record<PipeNetNode['kind'], string> = {
@@ -45,7 +63,7 @@ const NODE_KIND_LABEL: Record<PipeNetNode['kind'], string> = {
   OUTLET: '出口',
 };
 
-/** V1 mock 校验：找孤立点（无任何边相连）+ 重复 tag */
+/** 默认校验：孤立点 + 重复 tag + 环路（detectCycle） */
 function defaultValidation(graph: PipeNetGraph): PipeNetValidation {
   const connected = new Set<string>();
   for (const e of graph.edges) {
@@ -64,19 +82,157 @@ function defaultValidation(graph: PipeNetGraph): PipeNetValidation {
     if (c > 1) duplicate_tags.push(t);
   }
 
-  return { orphans, duplicate_tags, cycles: [] };
+  const cycle = detectCycle(graph.nodes, graph.edges);
+  return { orphans, duplicate_tags, cycles: cycle ? [cycle] : [] };
 }
 
-export function PipeNetTopologyPage({ graph, onValidate, onExport }: Props): JSX.Element {
+/** 自定义节点：保留 data-testid / data-node-id 供测试与样式定位 */
+function PipeNetNodeView({ data }: NodeProps<PipeNetNode>): JSX.Element {
+  return (
+    <div
+      data-testid="pipe-net-node"
+      data-node-id={data.node_id}
+      style={{
+        width: 160,
+        height: 48,
+        borderRadius: 6,
+        border: '1px solid #D1D5DB',
+        background: '#FFFFFF',
+        padding: '6px 10px',
+        fontSize: 12,
+        lineHeight: '16px',
+      }}
+    >
+      <Handle type="target" position={Position.Left} />
+      <Tag color={NODE_KIND_COLOR[data.kind]} style={{ marginInlineEnd: 4 }}>
+        {NODE_KIND_LABEL[data.kind]}
+      </Tag>
+      <span style={{ fontFamily: 'var(--font-mono, monospace)', fontWeight: 600 }}>
+        {data.tag_number}
+      </span>
+      <div style={{ color: '#6B7280' }}>{data.label}</div>
+      <Handle type="source" position={Position.Right} />
+    </div>
+  );
+}
+
+/** 自定义边：环路高亮（红色加粗） */
+function PipeNetEdgeView({
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  data,
+}: EdgeProps<{ isCycle?: boolean }>): JSX.Element {
+  const [edgePath] = getBezierPath({
+    sourceX,
+    sourceY,
+    sourcePosition,
+    targetX,
+    targetY,
+    targetPosition,
+  });
+  const isCycle = Boolean(data?.isCycle);
+  return (
+    <path
+      data-testid="pipe-net-edge"
+      data-cycle={isCycle ? 'true' : 'false'}
+      d={edgePath}
+      fill="none"
+      stroke={isCycle ? '#DC2626' : '#6B7280'}
+      strokeWidth={isCycle ? 3 : 1.5}
+      className="react-flow__edge-path"
+    />
+  );
+}
+
+const nodeTypes = { pipeNet: PipeNetNodeView };
+const edgeTypes = { pipeNet: PipeNetEdgeView };
+
+/** 找环路上的边 ID（用于高亮）：环路径里相邻节点之间的边（含自环） */
+function cycleEdgeIds(graph: PipeNetGraph, cycles: string[][]): Set<string> {
+  const ids = new Set<string>();
+  if (cycles.length === 0) return ids;
+  for (const cycle of cycles) {
+    if (cycle.length === 0) continue;
+    for (let i = 0; i < cycle.length; i += 1) {
+      const from = cycle[i];
+      const to = cycle[(i + 1) % cycle.length];
+      for (const e of graph.edges) {
+        if (e.from_node_id === from && e.to_node_id === to) ids.add(e.edge_id);
+      }
+    }
+  }
+  return ids;
+}
+
+export function PipeNetTopologyPage({ graph, onValidate, onExport, onImport }: Props): JSX.Element {
+  const [importedGraph, setImportedGraph] = useState<PipeNetGraph | null>(null);
+  const [jsonText, setJsonText] = useState('');
+  const [importError, setImportError] = useState<string | null>(null);
+
+  const currentGraph = importedGraph ?? graph;
+
   const validation = useMemo(
-    () => (onValidate ? onValidate(graph) : defaultValidation(graph)),
-    [graph, onValidate],
+    () => (onValidate ? onValidate(currentGraph) : defaultValidation(currentGraph)),
+    [currentGraph, onValidate],
   );
 
   const nodeById = useMemo(
-    () => new Map(graph.nodes.map((n) => [n.node_id, n])),
-    [graph.nodes],
+    () => new Map(currentGraph.nodes.map((n) => [n.node_id, n])),
+    [currentGraph.nodes],
   );
+
+  const positions = useMemo(
+    () => layout(currentGraph.nodes, currentGraph.edges),
+    [currentGraph.nodes, currentGraph.edges],
+  );
+
+  const highlightedEdges = useMemo(
+    () => cycleEdgeIds(currentGraph, validation.cycles),
+    [currentGraph, validation.cycles],
+  );
+
+  const rfNodes: Node<PipeNetNode>[] = useMemo(
+    () =>
+      currentGraph.nodes.map((n) => ({
+        id: n.node_id,
+        type: 'pipeNet',
+        position: positions.get(n.node_id) ?? { x: n.x, y: n.y },
+        data: n,
+      })),
+    [currentGraph.nodes, positions],
+  );
+
+  const rfEdges: Edge<{ isCycle: boolean }>[] = useMemo(
+    () =>
+      currentGraph.edges
+        .filter((e) => nodeById.has(e.from_node_id) && nodeById.has(e.to_node_id))
+        .map((e) => ({
+          id: e.edge_id,
+          source: e.from_node_id,
+          target: e.to_node_id,
+          type: 'pipeNet',
+          data: { isCycle: highlightedEdges.has(e.edge_id) },
+        })),
+    [currentGraph.edges, nodeById, highlightedEdges],
+  );
+
+  const handleImport = () => {
+    try {
+      const parsed = deserialize(jsonText);
+      setImportError(null);
+      if (onImport) {
+        onImport(parsed);
+      } else {
+        setImportedGraph(parsed);
+      }
+    } catch (err) {
+      setImportError(err instanceof Error ? err.message : '导入失败');
+    }
+  };
 
   const nodeColumns: StrictColumns<PipeNetNode> = [
     {
@@ -134,7 +290,10 @@ export function PipeNetTopologyPage({ graph, onValidate, onExport }: Props): JSX
             <Button
               type="primary"
               data-testid="pipe-net-export"
-              onClick={() => onExport?.(graph)}
+              onClick={() => {
+                onExport?.(currentGraph);
+                setJsonText(serialize(currentGraph));
+              }}
             >
               导出
             </Button>
@@ -143,48 +302,56 @@ export function PipeNetTopologyPage({ graph, onValidate, onExport }: Props): JSX
       />
 
       <Space direction="vertical" size={16} style={{ width: '100%' }}>
-        <Card title="拓扑画布（V1 SVG 占位）" size="small">
-          {graph.nodes.length === 0 ? (
+        <Card title="拓扑画布（reactflow）" size="small">
+          {currentGraph.nodes.length === 0 ? (
             <Empty description="无节点" />
           ) : (
-            <svg
+            <div
               data-testid="pipe-net-canvas"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              style={{ width: '100%', height: 240, background: 'var(--surface-bg-2, #F5F5F5)' }}
+              style={{ width: '100%', height: 360, background: 'var(--surface-bg-2, #F5F5F5)' }}
             >
-              {graph.edges.map((e) => {
-                const from = nodeById.get(e.from_node_id);
-                const to = nodeById.get(e.to_node_id);
-                if (!from || !to) return null;
-                return (
-                  <line
-                    key={e.edge_id}
-                    data-testid="pipe-net-edge"
-                    x1={from.x}
-                    y1={from.y}
-                    x2={to.x}
-                    y2={to.y}
-                    stroke="var(--text-tertiary, #6B7280)"
-                    strokeWidth={0.5}
-                  />
-                );
-              })}
-              {graph.nodes.map((n) => (
-                <g key={n.node_id} data-testid="pipe-net-node" data-node-id={n.node_id}>
-                  <circle cx={n.x} cy={n.y} r={3} fill="var(--state-checked, #10B981)" />
-                  <text
-                    x={n.x + 4}
-                    y={n.y + 1}
-                    fontSize="3"
-                    fill="var(--text-primary, #1F2937)"
-                  >
-                    {n.tag_number}
-                  </text>
-                </g>
-              ))}
-            </svg>
+              <ReactFlow
+                nodes={rfNodes}
+                edges={rfEdges}
+                nodeTypes={nodeTypes}
+                edgeTypes={edgeTypes}
+                fitView
+                nodesDraggable={false}
+                nodesConnectable={false}
+                elementsSelectable={false}
+              >
+                <Background />
+                <Controls showInteractive={false} />
+              </ReactFlow>
+            </div>
           )}
+        </Card>
+
+        <Card title="序列化（JSON）" size="small">
+          <Space direction="vertical" size={8} style={{ width: '100%' }}>
+            <Input.TextArea
+              data-testid="pipe-net-json-input"
+              rows={4}
+              value={jsonText}
+              placeholder="点击「导出」生成 JSON，或粘贴 JSON 后点「导入」"
+              onChange={(e) => setJsonText(e.target.value)}
+            />
+            <Space>
+              <Button size="small" onClick={() => setJsonText(serialize(currentGraph))}>
+                生成 JSON
+              </Button>
+              <Button size="small" data-testid="pipe-net-import" onClick={handleImport}>
+                导入
+              </Button>
+            </Space>
+            {importError && (
+              <Alert
+                type="error"
+                message={`导入失败：${importError}`}
+                data-testid="pipe-net-import-error"
+              />
+            )}
+          </Space>
         </Card>
 
         {validation.orphans.length > 0 && (
@@ -201,29 +368,38 @@ export function PipeNetTopologyPage({ graph, onValidate, onExport }: Props): JSX
             data-testid="pipe-net-warning-dup"
           />
         )}
+        {validation.cycles.length > 0 && (
+          <Alert
+            type="error"
+            message={`检测到环路 ${validation.cycles.length} 个：${validation.cycles
+              .map((c) => c.join(' → '))
+              .join('；')}`}
+            data-testid="pipe-net-warning-cycles"
+          />
+        )}
 
-        <Card title={`节点 (${graph.nodes.length})`} size="small">
+        <Card title={`节点 (${currentGraph.nodes.length})`} size="small">
           <Table<PipeNetNode>
             rowKey="node_id"
             columns={nodeColumns}
-            dataSource={graph.nodes}
+            dataSource={currentGraph.nodes}
             pagination={false}
             size="small"
           />
         </Card>
 
-        <Card title={`管道边 (${graph.edges.length})`} size="small">
+        <Card title={`管道边 (${currentGraph.edges.length})`} size="small">
           <Table<PipeNetEdge>
             rowKey="edge_id"
             columns={edgeColumns}
-            dataSource={graph.edges}
+            dataSource={currentGraph.edges}
             pagination={false}
             size="small"
           />
         </Card>
 
         <Typography.Text type="secondary">
-          V1 极简版：手写 SVG 渲染 + 基础校验；完整功能（reactflow 拖拽 / 自动布局 / 环路检测 / 序列化）留 PIPE_NET 完整版。
+          完整版：reactflow 画布 + dagre 自动布局 + 环路检测高亮 + JSON 序列化导出/导入。
         </Typography.Text>
       </Space>
     </div>

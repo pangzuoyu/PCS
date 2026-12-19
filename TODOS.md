@@ -18,18 +18,17 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 292 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 293 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（39 条）⇒ ⇒ **已关闭**的 292 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（38 条）⇒ ⇒ **已关闭**的 293 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
 | `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（**批 4b 做了 7 个 · 还剩 8 个**） |
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
-| `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
 | `TODO-301` | 🟡 | SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** |
 | `TODO-342` | 🟡 | 自动恢复的**可达性** —— 「原地重算」路径今天**不存在** |
 | `TODO-343` | 🟡 | 自动恢复的**判据口径** —— 计划口径 ⇒ 「重算改了内容也会恢复」 |
@@ -462,11 +461,6 @@ A5 烟气组分 `flue_gas_composition` · A7 管子系列 `dn_series_json`。
 
 **Owner**: 待认领。**建议顺序**：§3.4 约束①（后端载荷模型）→ 本 TODO，
 反过来做会返工。**当前状态**：后端载荷债已做 21 个（71 → 50）· A6 与前端迁移（4c）**未做**。
-
-### TODO-040: PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化）
-
-- **证据**: `package.json` 无 reactflow/dagre/elkjs 依赖；`PipeNetTopologyPage.tsx` 仍手写 SVG。
-- **Owner**: 待认领
 
 ## TODO-301: SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** 🟡
 
@@ -1847,7 +1841,7 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（292 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（293 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2146,3 +2140,4 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 | `TODO-291` | 交付物 issue 面深审的 **7 条 MEDIUM + 2 条 LOW** 遗留 ✅ 已闭（2026-12-16 · 裁决实施批 I · T5 + 前批 A/B）⇒ ⇒ ⇒ #6 `record_edits` 加 `responses=WORKFLOW_ERRORS` · #7 `deliverable_type` 改枚举 ⇒ 非法值 422（⚠️ 枚举校验在**幂等探针之前** ⇒ 合法值的重复请求**仍**返 `DELIVERABLE_ALREADY_ISSUED` · 有测试钉住）· #8 权威词表 · #9 矩阵闸比 `doc_type` · #10 域码进 meta 词表 · #11a 索引 `p10_027`（两库 `alembic check` exit 0 · 直查库确认）· #11b 去掉 `func.lower()` 改**精确匹配**（写入方恰 3 处 · 值逐字全小写 ⇒ 不丢行）· #12/#14 复用 `_authorize` 返回值 · #13 `_READ_ROLES` 加 **CHECKER** | 2026-12-16 |
 | `TODO-297` | 存量 `report_files` 行的 `file_sha256` **永远补不上** ⇒ `verify` 对**存量文件**永久 `match=null` ✅ 已闭（2026-12-16 · 裁决实施批 I · T8）⇒ ⇒ ⇒ 一次性回填脚本 `pcs-backend/scripts/backfill_report_file_sha256.py`（**默认 dry-run** · `--apply` 才写库 · **绝不重写文件** · 文件不在 ⇒ 留 `NULL` · 路径逃逸 ⇒ 当 missing · 幂等）⇒ ⇒ ⇒ 守门 `tests/scripts/test_backfill_report_file_sha256.py`（7 例）⇒ ⇒ ⇒ ⚠️ dev 库 `report_files` **0 行** ⇒ 本批无行可补 ⇒ ⇒ ⇒ ⚠️ 备选路径（去重早退只读磁盘补列）**未做** ⇒ 记为可选后续 | 2026-12-16 |
 | `TODO-289` | **68 个**同名手写类型逐个迁为契约派生（② 23 个 REEXPORT · ③ 45 个 MANUAL） ✅ 已闭（2026-12-19 · 完全清理批 4 · 子批 4c）⇒ ⇒ ⇒ **85 个同名类型全部契约派生**（`DEAD 0` 不变 · `REEXPORT 23 → 0` · `MANUAL 45 → 0` · 审计输出 `{CONTRACT: 85}`）⇒ ⇒ ⇒ 45 条逐条结论落仓内 `pcs-frontend/docs/handwritten-types-verdicts.md`（**MIG 44 · FIX 1 · KEEP 0**；唯一 FIX = `FlareResultCreateRequest` 的 `pass_` → `pass`，无消费方读旧名）⇒ ⇒ ⇒ 10 个 `src/types/*.ts` 改为 `export type X = components['schemas']['X']` + 删 3 个孤儿基类（`CostEstBase` / `OpenChannelBase` / `FiltrationBase`）与 5 个未用 import ⇒ ⇒ ⇒ 消费方小修：`HeatComputePage.tsx`（`WeightSegments` 索引签名 `unknown` 加运行期守卫 · `duty` 可空 `!= null`）· `tests/api/heat_api.test.ts`（`WeightEstimateRequest` 补全 21 字段，`defaultNonNullable` 下缺省字段 TS 必需）· 类型测试同步（`handwritten_types_verdict` 变异目标 `CONTRACT`；`no_handwritten_result_types` `SAME_NAME_BASELINE` 57 → 0、`ALLOWED_EXCEPTIONS` 清空）⇒ ⇒ ⇒ 基线用 `npm run api:audit-types -- --write-baseline` 重生成（85 名全 `CONTRACT`，未手改）⇒ ⇒ ⇒ 闸门：`typecheck` / `lint` / `api:audit-types` / `api:check` 全 exit 0 · `tests/types` 33 passed · 全量 vitest 1399/1400（唯一失败 = 已知负载型 flake `ProjectTemplatePage` RF-6 · `TODO-347` · 单跑 9/9 绿）· 浏览器回归与 QA 报告 `.gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch4c.md` ⇒ ⇒ ⇒ 零契约改动（`api.d.ts` 未重生成） | 2026-12-19 |
+| `TODO-040` | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） ✅ 已闭（2026-12-19 · 完全清理批 4 · 子批 4d）⇒ ⇒ ⇒ 新增 `cycleDetection.ts`（DFS 三色 · 自环/二元环/多节点环 · 悬空边忽略）· `layout.ts`（dagre LR · NODE_WIDTH 160 / NODE_HEIGHT 48）· `serialize.ts`（`{nodes, edges}` 无损往返 + 边界校验）⇒ ⇒ ⇒ `PipeNetTopologyPage.tsx` V1 手写 SVG → reactflow（自定义节点/边 · 环路边红色高亮 · 孤立/重复/环路警告 · JSON 导出/导入 · 空图 Empty）⇒ ⇒ ⇒ 依赖 `reactflow@^11.11.4` + `dagre@^0.8.5`（`npm audit` 21 不变）⇒ ⇒ ⇒ 测试：纯函数 12 例 + 页面 18 例全绿（jsdom 加 ResizeObserver/DOMMatrixReadOnly stub）· 全量 vitest 166 文件 1416 passed · 浏览器 `/pipe-net` 导入样例 4 节点 3 边 + 环路警告/高亮 · 0 console error（QA 报告 `.gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch4d.md`） | 2026-12-19 |

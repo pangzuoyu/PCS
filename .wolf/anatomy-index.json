@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-19T08:52:12.798Z",
-    "fileCount": 2216,
+    "lastScanned": "2026-12-19T09:07:20.806Z",
+    "fileCount": 2223,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "c3fd33d0e2003dd2b3b38f7fb3466601c684596a76228fe73f78640e100f8828",
-    "storeUpdatedAt": "2026-12-19T08:52:12.814Z",
-    "rootHash": "c0391d0105750232"
+    "renderedHash": "2e7b113cff0e8b4c465789fed70702e63b6725c50942b73681d5d2ba581e6edb",
+    "storeUpdatedAt": "2026-12-19T09:07:20.822Z",
+    "rootHash": "ff689ac4a8bcd797"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -69696,13 +69696,29 @@
       ]
     },
     "pcs-frontend/tests/setup.ts": {
-      "description": "antd Table / Row / Col use matchMedia for responsive breakpoints;",
-      "tokens": 416,
-      "hash": "971ee57839d04e17",
-      "size": 1670,
-      "mtimeMs": 1796897348545.561,
-      "updatedAt": "2026-12-10T10:09:08.605Z",
-      "source": "hook"
+      "description": "reactflow v11 挂载画布时 `new ResizeObserver(...)`；jsdom 没有 ⇒ 最小 stub。",
+      "tokens": 1009,
+      "hash": "a9d4fc1072da35b8",
+      "size": 3865,
+      "mtimeMs": 1797670729144.2085,
+      "updatedAt": "2026-12-19T08:58:49.206Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ResizeObserverStub",
+          "kind": "class",
+          "startLine": 10,
+          "endLine": 51,
+          "tokens": 488
+        },
+        {
+          "name": "DOMMatrixReadOnlyStub",
+          "kind": "class",
+          "startLine": 52,
+          "endLine": 98,
+          "tokens": 416
+        }
+      ]
     },
     "pcs-frontend/tests/mocks/coolTowerStore.test.ts": {
       "description": "mock 的**内存 store**（批 S2l · TODO-277）。",
@@ -81361,11 +81377,11 @@
     },
     "docs/superpowers/plans/2026-12-17-full-cleanup-plan.md": {
       "description": "PCS 台账「完全清理」总计划（2026-12-17 · 少批版）",
-      "tokens": 3884,
-      "hash": "df057ce9e6504e0c",
-      "size": 24804,
-      "mtimeMs": 1797504430055.6338,
-      "updatedAt": "2026-12-17T10:47:10.110Z",
+      "tokens": 3902,
+      "hash": "e5bf913a8ba575a4",
+      "size": 24919,
+      "mtimeMs": 1797671102522.6929,
+      "updatedAt": "2026-12-19T09:05:02.578Z",
       "source": "hook"
     },
     "docs/superpowers/plans/2026-12-17-cleanup-batch1-implementation.md": {
@@ -83805,11 +83821,11 @@
     },
     "docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md": {
       "description": "批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划",
-      "tokens": 7887,
-      "hash": "5b02b5be9725574e",
-      "size": 44733,
-      "mtimeMs": 1797668327976.02,
-      "updatedAt": "2026-12-19T08:18:48.040Z",
+      "tokens": 8248,
+      "hash": "34e9ca930fe1393f",
+      "size": 46804,
+      "mtimeMs": 1797671075621.5632,
+      "updatedAt": "2026-12-19T09:04:35.683Z",
       "source": "hook"
     },
     "pcs-backend/tests/api/v1/test_open_channel_payload_schema.py": {
@@ -84983,6 +84999,129 @@
       "size": 12284,
       "mtimeMs": 1797670332748.843,
       "updatedAt": "2026-12-19T08:52:12.798Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/pages/pipeNetTopology.test.tsx": {
+      "description": "PIPE_NET 完整版纯函数测试（TODO-040）：",
+      "tokens": 1176,
+      "hash": "442cf4031f8b2dc8",
+      "size": 4437,
+      "mtimeMs": 1797670402866.4392,
+      "updatedAt": "2026-12-19T08:53:22.927Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "node",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 15,
+          "tokens": 44
+        },
+        {
+          "name": "edge",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 129,
+          "tokens": 1009
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/pipe_net/cycleDetection.ts": {
+      "description": "PIPE_NET 环路检测（TODO-040）。",
+      "tokens": 404,
+      "hash": "f5fab6f0b15a9ed2",
+      "size": 1645,
+      "mtimeMs": 1797670515813.8381,
+      "updatedAt": "2026-12-19T08:55:15.870Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/pages/pipe_net/layout.ts": {
+      "description": "PIPE_NET 自动布局（TODO-040）：dagre，rankdir LR。",
+      "tokens": 366,
+      "hash": "129d7a4e40a2e022",
+      "size": 1379,
+      "mtimeMs": 1797670517786.89,
+      "updatedAt": "2026-12-19T08:55:17.842Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/pages/pipe_net/serialize.ts": {
+      "description": "PIPE_NET 图序列化（TODO-040）：`{nodes, edges}` ⇄ JSON。",
+      "tokens": 452,
+      "hash": "8b656d39a9e6926a",
+      "size": 1764,
+      "mtimeMs": 1797670519816.9429,
+      "updatedAt": "2026-12-19T08:55:19.874Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/pages/pipe_net/PipeNetTopologyPage.tsx": {
+      "description": "PipeNetTopologyPage — PIPE_NET 拓扑编辑器（TODO-040 完整版）。",
+      "tokens": 3356,
+      "hash": "6dba6079a8fdf8cf",
+      "size": 12289,
+      "mtimeMs": 1797670567152.1086,
+      "updatedAt": "2026-12-19T08:56:07.208Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 45,
+          "endLine": 66,
+          "tokens": 148
+        },
+        {
+          "name": "defaultValidation",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 89,
+          "tokens": 228
+        },
+        {
+          "name": "PipeNetNodeView",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 119,
+          "tokens": 249
+        },
+        {
+          "name": "PipeNetEdgeView",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 154,
+          "tokens": 217
+        },
+        {
+          "name": "cycleEdgeIds",
+          "kind": "fn",
+          "startLine": 155,
+          "endLine": 170,
+          "tokens": 142
+        },
+        {
+          "name": "PipeNetTopologyPage",
+          "kind": "fn",
+          "startLine": 171,
+          "endLine": 410,
+          "tokens": 2035
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/pipe_net/PipeNetTopologyPage.test.tsx": {
+      "description": "PipeNetTopologyPage 测试（P45-3-6 / Task 33）。",
+      "tokens": 2353,
+      "hash": "ae54fe643fd64a5e",
+      "size": 8719,
+      "mtimeMs": 1797670764847.734,
+      "updatedAt": "2026-12-19T08:59:24.904Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch4d.md": {
+      "description": "QA 报告 —— 「完全清理」批 4d（PIPE_NET 完整版 · `TODO-040`）",
+      "tokens": 2365,
+      "hash": "f2e65e2fd3c14610",
+      "size": 13399,
+      "mtimeMs": 1797671240747.1482,
+      "updatedAt": "2026-12-19T09:07:20.806Z",
       "source": "hook"
     }
   }

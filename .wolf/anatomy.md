@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T08:52:12.798Z
-> Files: 2216 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T09:07:20.806Z
+> Files: 2223 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -291,6 +291,7 @@
 - `qa-report-pcs-frontend-2026-12-10-batch-s2l.md` — QA 报告 · pcs-frontend · 批 S2l（2026-12-10） (~2329 tok)
 - `qa-report-pcs-frontend-2026-12-19-batch3.md` — QA 报告 —— 「完全清理」批 3（前端入口 + 依赖升级 · 3 条） (~2639 tok)
 - `qa-report-pcs-frontend-2026-12-19-batch4c.md` — QA 报告 —— 「完全清理」批 4c（85 个同名手写类型迁契约 · `TODO-289`） (~2255 tok)
+- `qa-report-pcs-frontend-2026-12-19-batch4d.md` — QA 报告 —— 「完全清理」批 4d（PIPE_NET 完整版 · `TODO-040`） (~2365 tok)
 - `qa-report-pcs-frontend-per-batch-2026-09-16.md` — PCS Frontend Per-Batch QA Report (~1293 tok)
 
 ## .superpowers/sdd/
@@ -939,10 +940,10 @@
 - `2026-12-16-ruling-implementation-batch9.md` — 裁决实施批 I · 计划（2026-12-16） (~3894 tok)
 - `2026-12-17-cleanup-batch1-implementation.md` — 「完全清理」批 1 实施计划 · 基础设施 + 技术债 + 文档口径（2026-12-17） (~9570 tok)
 - `2026-12-17-cleanup-batch2-implementation.md` — 「完全清理」批 2 实施计划 · A 组裁决落地（后端 + 契约 · 严闸）（2026-12-17） (~22135 tok)
-- `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3884 tok)
+- `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3902 tok)
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
 - `2026-12-19-cleanup-batch3-implementation.md` — 完全清理 · 批 3 实施计划（前端入口 + 依赖升级） (~5579 tok)
-- `2026-12-19-cleanup-batch4-implementation.md` — 批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划 (~7887 tok)
+- `2026-12-19-cleanup-batch4-implementation.md` — 批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划 (~8248 tok)
 
 ## docs/superpowers/specs/
 
@@ -2917,6 +2918,13 @@
 
 - `PipeClassListPage.tsx` — PipeClassListPage — PIPE_CLASS 等级列表（P45-3-2 / Task 29）。 (~1592 tok)
 
+## pcs-frontend/src/pages/pipe_net/
+
+- `cycleDetection.ts` — PIPE_NET 环路检测（TODO-040）。 (~404 tok)
+- `layout.ts` — PIPE_NET 自动布局（TODO-040）：dagre，rankdir LR。 (~366 tok)
+- `PipeNetTopologyPage.tsx` — PipeNetTopologyPage — PIPE_NET 拓扑编辑器（TODO-040 完整版）。 (~3356 tok)
+- `serialize.ts` — PIPE_NET 图序列化（TODO-040）：`{nodes, edges}` ⇄ JSON。 (~452 tok)
+
 ## pcs-frontend/src/pages/pms/
 
 - `PmsPage.tsx` — PmsPage — PMS 管道材料规格（P10-H · T2 · TODO-195）。 (~2016 tok)
@@ -3007,7 +3015,7 @@
 
 ## pcs-frontend/tests/
 
-- `setup.ts` — antd Table / Row / Col use matchMedia for responsive breakpoints; (~416 tok)
+- `setup.ts` — reactflow v11 挂载画布时 `new ResizeObserver(...)`；jsdom 没有 ⇒ 最小 stub。 (~1009 tok)
 
 ## pcs-frontend/tests/api/
 
@@ -3093,6 +3101,7 @@
 
 - `DashboardPage.test.tsx` — 仪表盘的**守卫条件**（评审 #24 · P10-F · F2-T2）。 (~1140 tok)
 - `equipListPublish.test.tsx` — EquipListPublishPage 测试（批 3 · `TODO-312` · ADR-0025 · 裁决 B3-1）。 (~2922 tok)
+- `pipeNetTopology.test.tsx` — PIPE_NET 完整版纯函数测试（TODO-040）： (~1176 tok)
 - `projectScopeRatchet.test.tsx` — **项目 / 工作区作用域**的棘轮（批 A3 · T1-d · TODO-167）。 (~2079 tok)
 - `routeWrappers.fetch.test.tsx` — `useFetch` 的失败态 + **401 与 axios 通道共用一份真相源**（P10-F · 评审 #9）。 (~3576 tok)
 - `routeWrappers.projectScope.test.tsx` — 「项目作用域」路由层测试（P10-C · T2 · TODO-159）。 (~2276 tok)
@@ -3153,6 +3162,10 @@
 
 - `PipeClassListPage.test.tsx` — PipeClassListPage 测试（P45-3-2 / Task 29；2026-10-19 按契约重写）。 (~1893 tok)
 - `zz_probe_key.test.tsx` — 探针：PipeClassListPage 的 React key 警告到底来自哪儿？ (~202 tok)
+
+## pcs-frontend/tests/pages/pipe_net/
+
+- `PipeNetTopologyPage.test.tsx` — PipeNetTopologyPage 测试（P45-3-6 / Task 33）。 (~2353 tok)
 
 ## pcs-frontend/tests/pages/pms/
 
