@@ -311,16 +311,22 @@ class CIAEngine:
             .scalars()
             .all()
         )
+        targets = [
+            r
+            for r in rows
+            if project_id is None or getattr(r, "project_id", None) == project_id
+        ]
+        if not targets:
+            return 0
+        baselines = await self.tracker.latest_baseline_many(
+            record_type=cls.__name__,
+            record_ids=[_pk(r) for r in targets],
+        )
         marked = 0
         recovered = 0
-        for r in rows:
-            if project_id is not None and getattr(r, "project_id", None) != project_id:
-                continue
+        for r in targets:
             current_hash = _compute_hash(r)
-            latest = await self.tracker.latest(
-                record_type=cls.__name__,
-                record_id=_pk(r),
-            )
+            latest = baselines.get(_pk(r))
             if latest is None:
                 continue
             latest_diff = latest.change_diff_json or {}

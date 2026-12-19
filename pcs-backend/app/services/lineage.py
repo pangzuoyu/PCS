@@ -16,7 +16,7 @@ from __future__ import annotations
 import hashlib
 import json as _json
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from contextvars import ContextVar, Token
 from datetime import UTC, datetime
 from functools import wraps
@@ -140,6 +140,51 @@ class LineageTracker:
                 .limit(1)
             )
         ).scalar_one_or_none()
+
+    async def latest_baseline_many(
+        self,
+        *,
+        record_type: str,
+        record_ids: Sequence[uuid.UUID],
+    ) -> dict[uuid.UUID, DataLineage]:
+        """批量查每条 record **最近一条带 `hash` 基线**的血缘行。
+
+        ⚠️ 与 `latest()` 的口径不同：CIA 标 `STALE` 时写的标注行
+        `change_diff={"old":…, "new":…}` **没有** `hash` 键 ⇒ ⇒ ⇒ 它不能
+        遮蔽 CALC 写下的基线（TODO-344）⇒ ⇒ ⇒ 这里跳过无基线的行。
+
+        一次查询取回整批（而非逐行 `latest()` ⇒ 消除 N+1 · TODO-337）。
+        """
+        from sqlalchemy import select
+
+        ids = list(record_ids)
+        if not ids:
+            return {}
+        rows = (
+            (
+                await self.session.execute(
+                    select(DataLineage)
+                    .where(
+                        DataLineage.record_type == record_type,
+                        DataLineage.record_id.in_(ids),
+                        DataLineage.change_diff_json.is_not(None),
+                    )
+                    .order_by(
+                        DataLineage.occurred_at.desc(),
+                        DataLineage.lineage_id.desc(),
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        baselines: dict[uuid.UUID, DataLineage] = {}
+        for row in rows:
+            diff = row.change_diff_json
+            if not isinstance(diff, dict) or diff.get("hash") is None:
+                continue
+            baselines.setdefault(row.record_id, row)
+        return baselines
 
     async def by_source_ref(
         self,

@@ -250,3 +250,61 @@ async def test_scan_stale_still_scans_piping_result(db_session):
         await _sign_status_of(db_session, PipingResult, pk)
         == RecordSignStatus9.STALE.value
     )
+
+
+# ---------------------------------------------------------------------------
+# 四 · 批量取基线（`TODO-337` N+1）· CIA 标注行不遮蔽 CALC 基线（`TODO-344`）
+# ---------------------------------------------------------------------------
+
+
+async def test_scan_stale_uses_batch_baseline_lookup(db_session, monkeypatch):
+    """扫描不再逐行调 `tracker.latest()`（N+1 ⇒ 单次批量查询）。"""
+    from app.services.cia_engine import CIAEngine
+    from app.services.lineage import LineageTracker
+
+    async def _boom(*args, **kwargs):
+        raise AssertionError("扫描仍逐行调用 latest()（N+1 未消除）")
+
+    monkeypatch.setattr(LineageTracker, "latest", _boom)
+
+    spec = next(s for s in SOURCE_MODULE_SPECS if s.module == "PUMP")
+    for tag in ("PUMP-batch-a", "PUMP-batch-b"):
+        row = _make_row(spec.orm_cls, db_session, tag=tag)
+        await _write_baseline(db_session, row)
+        await _mutate_data(db_session, row, tag=tag)
+
+    marked = await CIAEngine(db_session).scan_stale()
+    assert marked == 2
+
+
+async def test_cia_mark_stale_row_does_not_shadow_calc_baseline(db_session):
+    """CIA 标 `STALE` 落的那条血缘（无 `hash` 键）不遮蔽 CALC 基线。
+
+    场景：行被标 `STALE` 后恢复为 `CHECKED`，随后数据又变化 ⇒ 仍应再次
+    判出 `STALE`（此前最新血缘是 CIA 标注行 ⇒ 取不到基线 ⇒ 永远漏判）。
+    """
+    from app.services.cia_engine import CIAEngine
+
+    spec = next(s for s in SOURCE_MODULE_SPECS if s.module == "PUMP")
+    row = _make_row(spec.orm_cls, db_session, tag="PUMP-shadow")
+    await _write_baseline(db_session, row)
+    await _mutate_data(db_session, row, tag="PUMP-shadow")
+    pk = _pk_of(row)
+
+    engine = CIAEngine(db_session)
+    assert await engine.scan_stale() == 1
+
+    # 模拟人工恢复为 CHECKED（不走状态机，单测只关心扫描基线查找）
+    fresh = await db_session.get(spec.orm_cls, pk)
+    assert fresh is not None
+    fresh.sign_status = RecordSignStatus9.CHECKED
+    await db_session.flush()
+
+    # 再改一次数据 ⇒ 有基线就应再次标 STALE
+    await _mutate_data(db_session, fresh, tag="PUMP-shadow-again")
+
+    assert await engine.scan_stale() == 1
+    assert (
+        await _sign_status_of(db_session, spec.orm_cls, pk)
+        == RecordSignStatus9.STALE.value
+    )
