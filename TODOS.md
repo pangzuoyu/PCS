@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 303 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 304 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（28 条）⇒ ⇒ **已关闭**的 303 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（27 条）⇒ ⇒ **已关闭**的 304 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -52,7 +52,6 @@
 | `TODO-333` | 🟡 | 前端签署矩阵页的语义变了（按 **类型 × 目的** 展示 + 新增签发绑定区）⇒ 既有用户的**心智模型**要重学 |
 | `TODO-346` | 🟡 | 共享错误码词表里 `PROJECT_ROLE_FORBIDDEN` 的文案被 AI 的角色集**覆盖** ⇒ 矩阵绑定类拒绝也显示 AI 文案 |
 | `TODO-348` | 🟡 | AI 端点的**可观测契约变了**（已认证 + 无项目上下文：501 → 403）⇒ 需确认闸序 |
-| `TODO-351` | 🟡 | `npm audit` 仍剩 **21 条** advisory（vite / vitest / eslint / ws / cross-spawn / tinypool） |
 | `TODO-353` | 🟡 | 前端「**同步中**」判据是后端判据的**客户端复刻** ⇒ ⇒ 两份真相 |
 | `TODO-354` | 🟡 | 真实 LDAP 登录的**前端表单**仍未做（`TODO-290` 的另一半） |
 
@@ -1372,35 +1371,6 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 
 **关联**：`TODO-150`（已闭 · 本条是它的**对外可见面**）。
 
-## TODO-351: `npm audit` 仍剩 **21 条** advisory（vite / vitest / eslint / ws / cross-spawn / tinypool）🟡
-
-**现象**（2026-12-19 · 批 3 Task 2 实测 · `npm audit --json`）：
-
-批 3 只清了 **react-router 簇**（4 条 ⇒ 含 **high** `GHSA-x8j4-g9rr-8j87`）
-⇒ ⇒ ⇒ 总 advisory **23 ⇒ 21**（moderate 15 / high 1 / critical 5）
-⇒ ⇒ ⇒ 剩下的 21 条**全在构建/测试链**上：
-
-| 链 | 说明 |
-|---|---|
-| `vite`（5.4）| critical 5 在此链 ⇒ 需**跨大版本**（动构建链）|
-| `vitest`（2.1.9）| 同上 ⇒ 牵连 `environment` / `setupFiles` 语义 |
-| `eslint`（9/10）| 同上 |
-| `ws` / `cross-spawn` / `tinypool` | 上述三条链的**传递依赖** |
-
-⇒ ⇒ ⇒ ⚠️ 计划里写的「其余 19 条」是**估的** ⇒ ⇒ ⇒ **实测 21**（以 `npm audit --json` 为准）。
-
-**为什么本批不做**：三条链都要**跨大版本** ⇒ ⇒ ⇒ 与「发布向导 + router v7」无关
-⇒ ⇒ ⇒ **不在批 3 范围**。
-
-**⚠️ 残余风险**：`critical 5` 在 **vite**（构建链）⇒ ⇒ ⇒ **不进生产镜像**
-（前端是静态产物）⇒ ⇒ ⇒ 但**开发机**上跑着 ⇒ ⇒ ⇒ 登记为技术债。
-
-**连带修法建议**（单开一批）：vite → vitest → eslint **按序升**
-⇒ ⇒ ⇒ 每次升完跑 `npm run typecheck` / `npm run lint` / `npm run test`
-⇒ ⇒ ⇒ 判据 = advisory 数**只许减不许涨**（棘轮口径）。
-
-**证据**：`pcs-frontend/package.json`（`vite 5.4` / `vitest 2.1.9` / `eslint`）
-· 批 3 Task 2 的 `npm audit --json` 实测输出（见 QA 报告）。
 
 ## TODO-353: 前端「**同步中**」判据是后端判据的**客户端复刻** ⇒ ⇒ 两份真相 🟡
 
@@ -1458,7 +1428,7 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（303 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（304 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1466,6 +1436,7 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 | `TODO-352` | 未知路由 ⇒ **React Router 的默认错误页**（开发者文案 + `console.error`） ✅ 已闭（2026-12-19 · 批 5 清理）：新增 `src/pages/NotFoundPage.tsx`（antd `Result status="404"` + 返回首页）· `App.tsx` `/` 子路由补 `path: '*'` catch-all（未登录仍走 `RequireAuth`）· 组件 + 路由层测试 2 条 | 2026-12-19 |
 | `TODO-344` | CIA 标 `STALE` 的血缘行**没有 `hash` 键** ⇒ 遮蔽 CALC 基线 ✅ 已闭（2026-12-19 · 批 5 清理）：`LineageTracker.latest_baseline_many()` 批量取「最近一条带 `hash` 基线的血缘」⇒ CIA 标注行不再遮蔽 CALC 基线（`latest()` 契约不变）· `_scan_one_class` 改批量查询 · 新增遮蔽回归用例 | 2026-12-19 |
 | `TODO-337` | CIA 扫描扩到 9 张表后仍是「全表 select + 逐行 `tracker.latest()`」⇒ **N+1 查询**（增量 cron 每 1 分钟跑一遍） ✅ 已闭（2026-12-19 · 批 5 清理）：新增 `LineageTracker.latest_baseline_many()`（单次查询取整批基线）⇒ `_scan_one_class` 不再逐行 `latest()` · 用例钉死扫描期间 `latest()` 零调用 + 多行扫描 | 2026-12-19 |
+| `TODO-351` | `npm audit` 仍剩 **21 条** advisory（vite / vitest / eslint / ws / cross-spawn / tinypool） ✅ 已闭（2026-12-19 · 批 5 清理）：升级 `vite` 5→8 · `vitest`/`@vitest/ui` 2→5 · `@vitejs/plugin-react` 4→6 · `eslint` 8→10 · `@typescript-eslint/*` 7→8 · `eslint-plugin-react-hooks` 4→7 · 迁移到 flat config `eslint.config.js`（删 `.eslintrc.cjs`）⇒ `npm audit` **21 → 0**（high/critical 清零）· typecheck/lint clean · vitest 167 文件 1419 用例全绿 · `vite build` 通过 | 2026-12-19 |
 | `TODO-312` | 设备一览表的**发布动作在前端无入口**（只有契约生成的类型） ✅ 已闭（2026-12-19 · 完全清理批 3 · Task 3 + 4 · commits `9249bc12` + `9158be81`）⇒ ⇒ ⇒ **人裁 B3-1 / B3-2** 把「交互口径」定死（发布入口角色 = **全局角色 ∪ 项目内角色** · 声明留痕 = **审计行**）⇒ ⇒ ⇒ 前端新增 **发布向导页** `/equipment-list/publish`（`src/pages/equip/EquipListPublishPage.tsx` · 417 行）+ `src/api/equipList.ts::publish()` + MSW mock（409 `EQUIP_LIST_PUBLISH_WINDOW_OPEN` 带窗口快照）+ **按角色隐藏**的菜单入口 + 设备台账页按钮 ⇒ ⇒ ⇒ 角色词表落 **JSON**（`src/constants/equipPublishRoles.json`）+ **跨仓 AST 守卫**（`pcs-backend/tests/architecture/test_equip_publish_roles.py` ⇒ 两边漂移即红）⇒ ⇒ ⇒ 409 的 `detail`（窗口快照）渲染 **4 类计数 + ≤20 个 id 样本** ⇒ ⇒ ⇒ 文档：NOTE `docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md` + 手册 §3.10.3（`route-/equipment-list/publish` 锚点）⇒ ⇒ ⇒ **零 schema 变更 · 零契约变更**（发布端点早已在契约里）⇒ ⚠️ **残余**：前端「来源」筛选下拉 6 项 vs 后端 8 个来源模块 ⇒ 登记 `TODO-350`；「同步中」判据是**客户端复刻** ⇒ 登记 `TODO-353` | 2026-12-19 |
 | `TODO-290` | 前端 `LoginPage` **只有 mock 登录表单** ⇒ ⇒ ⇒ 真实 LDAP 登录**无前端入口** ✅ 已闭（2026-12-19 · 完全清理批 3 · Task 1 · commit `2f167584`）⇒ ⇒ ⇒ **裁决 A6 把本条收窄成「只加通道开关」**（表单另议）⇒ ⇒ ⇒ `scripts/serve_e2e_backend.sh` 的 `PCS_ENABLE_MOCK_LOGIN` 由**硬编码** `true` 改成 **`${PCS_ENABLE_MOCK_LOGIN:-true}`** ⇒ ⇒ ⇒ 默认仍开（车道既有行为不变）⇒ ⇒ ⇒ **外部能关**（否则 LDAP 那条路**连关都关不掉** ⇒ ⇒ ⇒ 无法演练）⇒ ⇒ ⇒ 守卫 `pcs-backend/tests/scripts/test_serve_e2e_backend_mock_login_switch.py`（**2 条** · 断**可执行部分** ⇒ 注释里写「可覆盖」不算数）⇒ ⇒ ⇒ RUNBOOK §1.1 补「真后端通道 · mock 登录开关」⇒ ⚠️ **口径订正**：mock 关 ⇒ **403 `MOCK_DISABLED`**（**不是 404**）⇒ 已有用例覆盖（`tests/test_mock_auth.py::test_mock_login_double_gate`）⇒ ⇒ ⇒ **零契约变更** ⇒ ⚠️ **残余（裁决 A6 明写「表单待裁」）**：前端 `LoginPage` **仍只有 mock 表单** ⇒ ⇒ ⇒ 真通道下前端**填不了口令** ⇒ 登记 `TODO-354` | 2026-12-19 |
 | `TODO-220` | 前端 `react-router` v6 → v7 的**破坏性升级**（**4 条 advisory · 含 1 条 high**）⇒ ⇒ F4 不做 ⇒ ⇒ **待人裁** ✅ 已闭（2026-12-19 · 完全清理批 3 · Task 2 · commit `9249bc12`）⇒ ⇒ ⇒ **裁决 A7 = 排期做 v7**（目标 `react-router-dom ≥ 7.18.3`）⇒ ⇒ ⇒ `package.json` `^6.26.0` ⇒ **`^7.18.3`**（实解 **7.18.8**）⇒ ⇒ ⇒ **react-router 簇 4 条 advisory 全部消失**（含 **high** `GHSA-x8j4-g9rr-8j87` = `matchPath`/`matchRoutes` 尾斜杠**多项式时间 ReDoS** ⇒ ⇒ ⇒ 地址栏路径用户可控 ⇒ ⇒ ⇒ 真可达）⇒ ⇒ ⇒ `npm audit` 总数 **23 ⇒ 21** ⇒ ⇒ ⇒ **零代码改动**（`createBrowserRouter` / `RouterProvider` 在 v7 里同名同义 ⇒ ⇒ ⇒ `App.tsx` **未动**）⇒ ⇒ ⇒ **零契约变更 · 零迁移** ⇒ ⇒ ⇒ typecheck 0 / lint 0 / vitest **163 文件 1387 用例**（= 基线 · 零回归）⇒ ⇒ ⇒ 浏览器回归五处逐条验：`RequireAuth`（未登录 ⇒ 跳 `/login`）· 路由守卫（alice 敲 admin 路由 ⇒ **403 页**）· 断线兜底（后端不可达 ⇒ 错误提示不崩）· 404 路由（未知路径 ⇒ **路由器默认 404 页** ⇒ ⇒ ⇒ **无自定义 404 页** ⇒ 登记 `TODO-352`）· 登录后跳转（mock 登录 ⇒ 落 `/`）⇒ ⇒ ⇒ ⚠️ **残余**：其余 **21 条** advisory（vite / vitest / eslint / ws / cross-spawn / tinypool）**不在本批** ⇒ 登记 `TODO-351` | 2026-12-19 |

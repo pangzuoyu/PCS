@@ -11905,3 +11905,32 @@ A5 烟气组分 `flue_gas_composition` · A7 管子系列 `dn_series_json`。
 
 **归属**：产品 / 架构裁决（**不得由实现代裁**）
 
+## TODO-351: `npm audit` 仍剩 **21 条** advisory（vite / vitest / eslint / ws / cross-spawn / tinypool）🟡
+
+**现象**（2026-12-19 · 批 3 Task 2 实测 · `npm audit --json`）：
+
+批 3 只清了 **react-router 簇**（4 条 ⇒ 含 **high** `GHSA-x8j4-g9rr-8j87`）
+⇒ ⇒ ⇒ 总 advisory **23 ⇒ 21**（moderate 15 / high 1 / critical 5）
+⇒ ⇒ ⇒ 剩下的 21 条**全在构建/测试链**上：
+
+| 链 | 说明 |
+|---|---|
+| `vite`（5.4）| critical 5 在此链 ⇒ 需**跨大版本**（动构建链）|
+| `vitest`（2.1.9）| 同上 ⇒ 牵连 `environment` / `setupFiles` 语义 |
+| `eslint`（9/10）| 同上 |
+| `ws` / `cross-spawn` / `tinypool` | 上述三条链的**传递依赖** |
+
+⇒ ⇒ ⇒ ⚠️ 计划里写的「其余 19 条」是**估的** ⇒ ⇒ ⇒ **实测 21**（以 `npm audit --json` 为准）。
+
+**为什么本批不做**：三条链都要**跨大版本** ⇒ ⇒ ⇒ 与「发布向导 + router v7」无关
+⇒ ⇒ ⇒ **不在批 3 范围**。
+
+**⚠️ 残余风险**：`critical 5` 在 **vite**（构建链）⇒ ⇒ ⇒ **不进生产镜像**
+（前端是静态产物）⇒ ⇒ ⇒ 但**开发机**上跑着 ⇒ ⇒ ⇒ 登记为技术债。
+
+**连带修法建议**（单开一批）：vite → vitest → eslint **按序升**
+⇒ ⇒ ⇒ 每次升完跑 `npm run typecheck` / `npm run lint` / `npm run test`
+⇒ ⇒ ⇒ 判据 = advisory 数**只许减不许涨**（棘轮口径）。
+
+**证据**：`pcs-frontend/package.json`（`vite 5.4` / `vitest 2.1.9` / `eslint`）
+· 批 3 Task 2 的 `npm audit --json` 实测输出（见 QA 报告）。
