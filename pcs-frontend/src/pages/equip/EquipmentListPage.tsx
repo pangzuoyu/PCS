@@ -27,21 +27,21 @@ import { equipListApi } from '../../api/equipList';
 import type { EquipListItem, EquipmentStatusCode } from '../../api/equipList';
 import { errorText } from '../../api/errors';
 import EQUIPMENT_STATUS_LABELS from '../../constants/equipmentStatus.json';
+import EQUIP_SOURCE_MODULES from '../../constants/equipSourceModules.json';
 import { canPublish } from '../../constants/equipPublish';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { useAuth } from '../../store/auth';
 import type { RecordSignStatus } from '../../types/records';
 import type { StrictColumns } from '../../types/strictColumns';
 
-/** 后端支持的**来源**词表（SPEC §7.13：PUMP/VESSEL/HEAT/PSV/CV/MANUAL）。 */
+/**
+ * 后端支持的**来源**词表 —— 真相源 `app/services/equip_list/source_modules.py`
+ * 的 `SOURCE_MODULE_SPECS` ⇒ 前端清单落 JSON + 跨仓 AST 守卫
+ * `tests/architecture/test_equip_source_modules.py`（TODO-350）。
+ */
 const SOURCE_OPTIONS = [
   { value: '', label: '全部来源' },
-  { value: 'PUMP', label: 'PUMP' },
-  { value: 'VESSEL', label: 'VESSEL' },
-  { value: 'HEAT', label: 'HEAT' },
-  { value: 'PSV', label: 'PSV' },
-  { value: 'CV', label: 'CV' },
-  { value: 'MANUAL', label: 'MANUAL' },
+  ...EQUIP_SOURCE_MODULES.map((value) => ({ value, label: value })),
 ];
 
 /**

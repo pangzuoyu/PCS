@@ -6,6 +6,7 @@ import RequireRole from './components/RequireRole';
 import MainLayout from './layouts/MainLayout';
 import DashboardPage from './pages/DashboardPage';
 import LoginPage from './pages/LoginPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 import {
   AllowableStressRoute,
@@ -210,6 +211,10 @@ const router = createBrowserRouter([
       { path: 'pms', element: <PmsRoute /> },
       { path: 'bedd', element: <BeddRoute /> },
       { path: 'wizard', element: <WizardRoute /> },
+
+      // 未知路由（TODO-352）—— 放在 `/` 子路由内 ⇒ 已登录走布局 + 404 页，
+      // 未登录仍由 RequireAuth 导到 /login（不是 React Router 默认错误页）。
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ]);

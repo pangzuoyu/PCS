@@ -11781,3 +11781,78 @@ A5 烟气组分 `flue_gas_composition` · A7 管子系列 `dn_series_json`。
   `BASELINE_BARE_FIELDS` **32 → 0**；实测 **178/178（100.0%）· 491 schemas · 0 裸**；
   契约三件产物重生成（`gate_08_openapi_contract.sh` exit 0）；逐字段回归测试钉住原 32 字段仍在且已类型化。
 
+## TODO-350: 前端设备台账的「来源」筛选下拉**列错了**（6 项 vs 后端 8 个模块）🟡
+
+**现象**（2026-12-19 · 批 3 Task 4 实施时实测）：
+
+前端设备台账页的「**来源**」筛选下拉**只有 6 项**
+⇒ ⇒ ⇒ 而后端认的来源模块是 **8 个**：
+
+| | 项 |
+|---|---|
+| 前端 `SOURCE_OPTIONS`<br/>（`pcs-frontend/src/pages/equip/EquipmentListPage.tsx:37-45`）| `PUMP` / `VESSEL` / `HEAT` / `PSV` / `CV` / **`MANUAL`** |
+| 后端 `SOURCE_MODULE_SPECS`<br/>（`pcs-backend/app/services/equip_list/source_modules.py:80-124`）| `PUMP` / `VESSEL` / `HEAT` / `PSV` / `CV` / **`COOL_TOWER`** / **`PSYCHRO`** / **`OPEN_CHANNEL`** |
+
+⇒ ⇒ ⇒ `MANUAL` **不是**后端的来源模块 ⇒ ⇒ ⇒ **选了它永远筛不出东西**
+⇒ ⇒ ⇒ 而 `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL` **漏了**
+⇒ ⇒ ⇒ ⇒ 设备台账里有这三个来源的设备时 ⇒ ⇒ ⇒ 筛选下拉**根本选不到那个来源**。
+
+**影响面（两条）**：
+
+1. **筛选下拉本身**（用户可见的错选项 + 选不到的来源）。
+2. ⇒ ⇒ ⇒ **发布向导的「来源未知」客户端算不出来**
+   （前端没有后端那 8 个模块的真值 ⇒ 算不出「`source_module` 不在模块表内」）
+   ⇒ ⇒ ⇒ 批 3 的发布向导预览那一栏只能显示「**—（服务端判定）**」
+   ⇒ ⇒ ⇒ **真相 = 服务端 409 响应里那份窗口快照**（`unknown_source_count` / `unknown_source_equipment_ids`）。
+   ⚠️ 另两个原因也让前端算不出来：`/meta/enums` **不暴露**来源模块 ·
+   契约里 `source_module` 是**自由 `str`**（类型层也派生不出来）。
+
+**证据**：
+
+- 前端清单：`pcs-frontend/src/pages/equip/EquipmentListPage.tsx:37-45`
+- 后端清单：`pcs-backend/app/services/equip_list/source_modules.py:80-124`
+- 后端「来源未知」判据：`pcs-backend/app/services/equip_list/publish_readiness.py::unknown_source_predicate()`
+- 登记：`docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md` §2.3 / §6
+
+**为什么本批不修**：改它要动**筛选语义**（`MANUAL` 是历史脏值还是「人工录入」的合法来源？）
+⇒ ⇒ ⇒ + 既有测试 + 可能的历史数据 ⇒ ⇒ ⇒ 批 3 的范围是**发布向导**
+⇒ ⇒ ⇒ ⇒ 顺手改会让「前端清单 = 后端真值」只靠一条注释维持 ⇒ ⇒ ⇒ **只登记**。
+
+**连带修法建议**（下批）：
+
+1. 前端来源清单落成 **JSON**（如 `src/constants/equipSourceModules.json`）⇒ ⇒ ⇒
+2. 加**跨仓守卫**（照本批 `equipPublishRoles.json` + `tests/architecture/test_equip_publish_roles.py` 的形状 ⇒ **AST** 取后端那份）
+   ⇒ ⇒ ⇒ **两边漂移即红** ⇒ ⇒ ⇒
+3. 筛选下拉**补齐 3 项、去掉 `MANUAL`** ⇒ ⇒ ⇒
+4. ⇒ ⇒ ⇒ 顺带：发布向导的「来源未知」**就能客户端算了** ⇒ ⇒ ⇒ 那时再决定要不要把预览
+   的那一栏从「服务端判定」改成数字（⚠️ 改了就要**两端一致**）。
+
+---
+
+## TODO-352: 未知路由 ⇒ **React Router 的默认错误页**（开发者文案 + `console.error`）🟡
+
+**现象**（2026-12-19 · 批 3 浏览器回归实测 · `browse goto /no-such-route-xyz`）：
+
+页面渲染的是 **React Router 自带的默认错误页**：
+
+> `Unexpected Application Error!` / `404 Not Found` / `💿 Hey developer 👋 … You can provide a way better UX … by providing your own ErrorBoundary or errorElement prop on your route.`
+
+⇒ ⇒ ⇒ **中文应用里蹦出英文开发者文案**（面向终端用户）
+⇒ ⇒ ⇒ 且控制台打出 `Error handled by React Router default ErrorBoundary: ErrorResponseImpl`（**2 条**）
+
+**根因**：`src/App.tsx` **没有** catch-all 路由（`path: '*'`）⇒ ⇒ ⇒ 也**没有** `errorElement`
+⇒ ⇒ ⇒ 路由级 404 落到**路由器默认错误页**
+⇒ ⇒ ⇒ ⚠️ 顶层那个 `<ErrorBoundary>`（`src/components/ErrorBoundary.tsx` · antd `Result`「页面渲染异常」）
+**抓不到它** —— 它抓的是 **React 渲染期 throw**，而路由 404 是**路由器内部**处理的。
+
+**是不是批 3 引入的**：**不是** ⇒ `git show HEAD~2:pcs-frontend/src/App.tsx` 里
+**同样没有** catch-all / `errorElement` ⇒ ⇒ ⇒ **既有缺口**（router v6 时也一样）
+⇒ ⇒ ⇒ 批 3 的 router v7 升级**没有引入**（但把它**暴露**在回归清单里了）。
+
+**修法建议**：在 `src/App.tsx` 的 children 里加一条
+`{ path: '*', element: <NotFoundPage /> }` ⇒ ⇒ ⇒ 页面用 antd `Result status="404"`
+⇒ ⇒ ⇒ **零契约变更**（纯前端页）。
+
+**证据**：批 3 浏览器回归（2026-12-19 · `browse` 快照）
+· `pcs-frontend/src/App.tsx`（无 catch-all）· `pcs-frontend/src/components/ErrorBoundary.tsx`。
+
