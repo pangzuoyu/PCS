@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-19T12:51:49.808Z",
-    "fileCount": 2239,
+    "lastScanned": "2026-12-19T13:53:56.904Z",
+    "fileCount": 2242,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "34c808f9141cd7e35216cf8f531927215fe331e5d8b9a0477ff9e25620ed3b61",
-    "storeUpdatedAt": "2026-12-19T12:51:49.828Z",
-    "rootHash": "dd2a7e0d82cd9ae7"
+    "renderedHash": "0c876cc48855d4496d3918e51ea08fe426272ae42e096c32fdf7650e06dc335d",
+    "storeUpdatedAt": "2026-12-19T13:53:56.920Z",
+    "rootHash": "48c9cb6770da398b"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -20711,11 +20711,11 @@
     },
     "pcs-backend/app/models/equipment.py": {
       "description": "设备/器材库 ORM 模型（P5-2-4 / P5-3 选型库）。",
-      "tokens": 3317,
-      "hash": "e04937a35f1e1dab",
-      "size": 12658,
-      "mtimeMs": 1791302571223.0742,
-      "updatedAt": "2026-10-06T16:02:51.269Z",
+      "tokens": 3384,
+      "hash": "d84616104d50fd7d",
+      "size": 12947,
+      "mtimeMs": 1797685350874.787,
+      "updatedAt": "2026-12-19T13:02:30.933Z",
       "source": "hook",
       "symbols": [
         {
@@ -20729,21 +20729,21 @@
           "name": "EquipmentList",
           "kind": "class",
           "startLine": 62,
-          "endLine": 188,
-          "tokens": 1973
+          "endLine": 196,
+          "tokens": 2041
         },
         {
           "name": "Supplier",
           "kind": "class",
-          "startLine": 189,
-          "endLine": 206,
+          "startLine": 197,
+          "endLine": 214,
           "tokens": 229
         },
         {
           "name": "EquipmentDeletionAudit",
           "kind": "class",
-          "startLine": 207,
-          "endLine": 270,
+          "startLine": 215,
+          "endLine": 278,
           "tokens": 578
         }
       ]
@@ -31229,54 +31229,103 @@
     },
     "pcs-backend/app/services/calc_lineage.py": {
       "description": "P4-0-1 统一计算记录收口（ADR-0031）。",
-      "tokens": 3056,
-      "hash": "2f48e66deb6fb6c4",
-      "size": 13922,
-      "mtimeMs": 1797593818487.6323,
-      "updatedAt": "2026-12-18T11:36:58.539Z",
+      "tokens": 4742,
+      "hash": "37a1aae656c1bad1",
+      "size": 20518,
+      "mtimeMs": 1797686928041.9624,
+      "updatedAt": "2026-12-19T13:28:48.101Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_round_sig",
           "kind": "fn",
-          "startLine": 156,
-          "endLine": 162,
+          "startLine": 157,
+          "endLine": 163,
           "tokens": 58
         },
         {
           "name": "compute_record_hash",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 202,
-          "tokens": 404
+          "startLine": 164,
+          "endLine": 234,
+          "tokens": 627
+        },
+        {
+          "name": "compute_content_hash",
+          "kind": "fn",
+          "startLine": 235,
+          "endLine": 259,
+          "tokens": 248
         },
         {
           "name": "apply_record_hash",
           "kind": "fn",
-          "startLine": 203,
-          "endLine": 220,
+          "startLine": 260,
+          "endLine": 277,
           "tokens": 144
         },
         {
           "name": "backfill_record_hash",
           "kind": "fn",
-          "startLine": 221,
-          "endLine": 233,
+          "startLine": 278,
+          "endLine": 290,
           "tokens": 112
         },
         {
           "name": "_require_record_hash_column",
           "kind": "fn",
-          "startLine": 234,
-          "endLine": 256,
+          "startLine": 291,
+          "endLine": 313,
           "tokens": 233
         },
         {
           "name": "finalize_calc_record",
           "kind": "fn",
-          "startLine": 257,
-          "endLine": 307,
-          "tokens": 479
+          "startLine": 314,
+          "endLine": 373,
+          "tokens": 636
+        },
+        {
+          "name": "_prior_baseline_content_hash",
+          "kind": "fn",
+          "startLine": 374,
+          "endLine": 391,
+          "tokens": 177
+        },
+        {
+          "name": "_external_baseline_content_hash",
+          "kind": "fn",
+          "startLine": 392,
+          "endLine": 401,
+          "tokens": 104
+        },
+        {
+          "name": "_logical_key",
+          "kind": "fn",
+          "startLine": 402,
+          "endLine": 414,
+          "tokens": 128
+        },
+        {
+          "name": "_recover_stale_after_recalc",
+          "kind": "fn",
+          "startLine": 415,
+          "endLine": 468,
+          "tokens": 470
+        },
+        {
+          "name": "_primary_key_name",
+          "kind": "fn",
+          "startLine": 469,
+          "endLine": 473,
+          "tokens": 32
+        },
+        {
+          "name": "_auto_recover_old",
+          "kind": "fn",
+          "startLine": 474,
+          "endLine": 490,
+          "tokens": 134
         }
       ]
     },
@@ -82930,11 +82979,11 @@
     },
     "pcs-backend/tests/services/test_cia_scan_stale_all_modules.py": {
       "description": "CIA 哈希扫描扩到**全部 8 个来源模块**（批 2 Task 7 · `TODO-306`）。",
-      "tokens": 2317,
-      "hash": "2ea2380700dda887",
-      "size": 9831,
-      "mtimeMs": 1797574799058.7195,
-      "updatedAt": "2026-12-18T06:19:59.109Z",
+      "tokens": 3020,
+      "hash": "07b115695752c293",
+      "size": 12603,
+      "mtimeMs": 1797685275246.8335,
+      "updatedAt": "2026-12-19T13:01:15.303Z",
       "source": "hook",
       "symbols": [
         {
@@ -82997,15 +83046,29 @@
           "name": "test_scan_stale_isolates_per_record_savepoint",
           "kind": "fn",
           "startLine": 189,
-          "endLine": 232,
-          "tokens": 420
+          "endLine": 242,
+          "tokens": 537
         },
         {
           "name": "test_scan_stale_still_scans_piping_result",
           "kind": "fn",
-          "startLine": 233,
-          "endLine": 253,
-          "tokens": 197
+          "startLine": 243,
+          "endLine": 269,
+          "tokens": 260
+        },
+        {
+          "name": "test_scan_stale_uses_batch_baseline_lookup",
+          "kind": "fn",
+          "startLine": 270,
+          "endLine": 289,
+          "tokens": 214
+        },
+        {
+          "name": "test_cia_mark_stale_row_does_not_shadow_calc_baseline",
+          "kind": "fn",
+          "startLine": 290,
+          "endLine": 321,
+          "tokens": 310
         }
       ]
     },
@@ -85798,6 +85861,114 @@
       "size": 6047,
       "mtimeMs": 1797684709752.6416,
       "updatedAt": "2026-12-19T12:51:49.808Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/services/equip_list/test_recalc_content_recovery.py": {
+      "description": "追加式重算的内容哈希恢复（批 6 · TODO-342/343 · 裁决 A 口径）。",
+      "tokens": 1662,
+      "hash": "4eabc4d2a3ca823a",
+      "size": 6233,
+      "mtimeMs": 1797685163355.963,
+      "updatedAt": "2026-12-19T12:59:23.413Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_make_pump",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 47,
+          "tokens": 201
+        },
+        {
+          "name": "_make_equipment",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 63,
+          "tokens": 153
+        },
+        {
+          "name": "_finalize",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 75,
+          "tokens": 87
+        },
+        {
+          "name": "_sign_status",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 88,
+          "tokens": 123
+        },
+        {
+          "name": "test_new_row_same_content_recovers_old_stale_and_device",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 119,
+          "tokens": 292
+        },
+        {
+          "name": "test_new_row_changed_content_keeps_old_stale",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 150,
+          "tokens": 289
+        },
+        {
+          "name": "test_in_place_recalc_same_content_recovers",
+          "kind": "fn",
+          "startLine": 151,
+          "endLine": 168,
+          "tokens": 155
+        },
+        {
+          "name": "test_in_place_recalc_changed_content_stays_stale_and_scan_skips",
+          "kind": "fn",
+          "startLine": 169,
+          "endLine": 192,
+          "tokens": 228
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_change_impact_manual_restore_equipment.py": {
+      "description": "显式人工恢复来源 STALE 时联动设备回 CHECKED（批 6 · TODO-345）。",
+      "tokens": 720,
+      "hash": "12e6fa3fd0c8cda7",
+      "size": 2573,
+      "mtimeMs": 1797685169056.9543,
+      "updatedAt": "2026-12-19T12:59:29.112Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_auth_headers",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 81
+        },
+        {
+          "name": "_make_pump",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 44,
+          "tokens": 164
+        },
+        {
+          "name": "test_manual_no_change_restore_propagates_device_checked",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 80,
+          "tokens": 380
+        }
+      ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch6.md": {
+      "description": "QA 报告 —— 「完全清理」批 6（状态联动 / 自动恢复 · 7 条）",
+      "tokens": 1816,
+      "hash": "f24f0512b30d705d",
+      "size": 9906,
+      "mtimeMs": 1797688436848.4126,
+      "updatedAt": "2026-12-19T13:53:56.904Z",
       "source": "hook"
     }
   }

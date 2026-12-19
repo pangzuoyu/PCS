@@ -11934,3 +11934,159 @@ A5 烟气组分 `flue_gas_composition` · A7 管子系列 `dn_series_json`。
 
 **证据**：`pcs-frontend/package.json`（`vite 5.4` / `vitest 2.1.9` / `eslint`）
 · 批 3 Task 2 的 `npm audit --json` 实测输出（见 QA 报告）。
+
+## TODO-301: SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** 🟡
+
+**证据**（裁决实施批 C · 2026-12-15）：
+
+- SPEC P7 §4.3 状态联动行：「来源记录 STALE/CHANGE_PENDING/CHANGED/关闭 ⇒
+  **设备记录自动进入相同状态**」；弃用联动行：「来源 OBSOLETE ⇒ 设备
+  `sign_status` 跟随 + `EquipmentStatus=D`」；联动恢复行：「STALE 重算哈希不变
+  ⇒ 设备联动恢复 CHECKED」；
+- ⇒ ⇒ ⇒ 实现（`app/services/equip_list/linkage.py`）只做**一条**：
+  来源 `STALE`/`CHANGED` ⇒ 设备 `CHECKED` ⇒ 标 **`STALE`**；
+- ⇒ ⇒ ⇒ **三处偏差**：
+  ① 来源 `CHANGED` ⇒ 设备置 `STALE`（**不是** `CHANGED`）；
+  ② 来源 `OBSOLETE` ⇒ **不联动**（FSM 里 `OBSOLETE` 是**终态** ⇒ 自动置位
+  **不可逆** ⇒ 自动改签审状态等于替用户做决定）；
+  ③ **联动不自动恢复**（`STALE → CHECKED` 不走 cron）⇒ 依 ADR-0025「按**正常
+  状态机路径**自然回到」⇒ 需人工处置；
+- ⇒ ⇒ ⇒ 理由：① 与 ADR-0025 的「标 STALE」一致（**同一语义** ⇒ 避免设备行
+  出现来源没有的状态）；② 是**不可逆性**的硬约束；③ 属**产品口径**（自动恢复要
+  判「重算哈希不变」，而哈希扫描目前只覆盖 `PipingResult` ⇒ ⇒ ⇒ 见 `TODO-306`）。
+
+**进展（完全清理批 2 · Task 8 · 2026-12-18 · 裁决 A3-①「按 SPEC 改实现」）**：
+
+- ① 来源 `CHANGED` ⇒ 设备置 **`CHANGED`** ⇒ ⇒ ⇒ ✅ **已闭**
+  （`app/services/equip_list/linkage.py::SOURCE_TO_DEVICE_STATE` 四条映射）；
+- ② 来源 `OBSOLETE` ⇒ 设备 `OBSOLETE` + `equipment_status='D'` ⇒ ⇒ ⇒ ✅ **已闭**
+  ⇒ ⇒ ⇒ **人工恢复路径**同时补上（裁决硬依赖：自动置位不可逆 ⇒ 必须能撤）
+  ⇒ ⇒ ⇒ `POST /equipment-list/{id}/restore` ⇒ `RESTORE_FROM_OBSOLETE` ⇒ `CHECKED`
+  ⇒ ⇒ ⇒ 审计 `EQUIP_LIST_RESTORED`（含 `from`/`to`/`transition`/`equipment_status`）
+  ⇒ ⇒ ⇒ 非 `OBSOLETE` ⇒ 409 `EQUIP_LIST_RESTORE_NOT_OBSOLETE`；
+- ③ **联动不自动恢复**（`STALE → CHECKED` 不走 cron）⇒ ⇒ ⇒ ⏳ **仍开着**
+  ⇒ ⇒ ⇒ 批 2 **Task 9** 做（判据「**重算哈希不变**」⇒ ⇒ ⇒ 依赖 Task 7 的 8 模块
+  扫描已就位 ⇒ ⇒ ⇒ 但 4 个模块仍无血缘基线 ⇒ ⇒ ⇒ 见 `TODO-336`）。
+
+**进展（完全清理批 2 · Task 9 · 2026-12-18）**：③ **已落地（部分）** ——
+
+- 判据 = **当前哈希 == 血缘最新行的基线**（`_compute_hash` · **含** `sign_status`
+  列）⇒ ⇒ ⇒ 不变 ⇒ ⇒ ⇒ `STALE` ⇒ 自动 `RESOLVE_STALE_NO_CHANGE` ⇒ `CHECKED`
+  ⇒ ⇒ ⇒ **不走人工**（`app/services/cia_engine.py::_scan_one_class` 的 `STALE`
+  分支 + `_auto_recover`）；
+- ⚠️ **「扫不到血缘」不许当恢复理由** ⇒ ⇒ ⇒ `latest is None` / 基线缺 `hash`
+  键 ⇒ ⇒ ⇒ **一律不动**（否则刚标 `STALE` 的记录会被立刻拉回来 ⇒ 抖动）；
+- 设备**跟着**恢复 ⇒ ⇒ ⇒ 同一张映射表（`LINK_TRANSITIONS` 加一行
+  `(STALE, CHECKED) → RESOLVE_STALE_NO_CHANGE`）⇒ ⇒ ⇒ 判据两侧一致；
+- ⚠️ **恢复后必须刷新基线** ⇒ ⇒ ⇒ 否则**下一轮扫描**会拿「`STALE` 态的基线」
+  比「`CHECKED` 态的当前值」⇒ ⇒ ⇒ 又标回 `STALE` ⇒ ⇒ ⇒ 抖动；
+- ⚠️ **只**部分：4 个模块无血缘基线 ⇒ ⇒ ⇒ 自动恢复对它们**永不触发**
+  ⇒ ⇒ ⇒ 见 `TODO-336`；且「原地重算」路径今天**不存在** ⇒ ⇒ ⇒ 见 `TODO-342`。
+
+**要做什么**：③ —— 自动恢复（`STALE` + 重算哈希不变 ⇒ 回 `CHECKED`，不经人工）。
+
+**新登记（本次落地带出）**：`TODO-339`（恢复后 `equipment_status` 该是什么态 —— **待人给口径**）·
+`TODO-340`（「**没有直连转移**」的联动缺口）· `TODO-341`（`CHANGE_PENDING → CHANGED`
+这条 FSM 边是**计划外新增** ⇒ 偏离登记）· `TODO-342`（自动恢复的**可达性**：原地重算路径不存在）·
+`TODO-343`（判据口径 = 计划口径 ⇒ **重算改了内容也会恢复** ⇒ 待人核）·
+`TODO-344`（CIA 血缘行**无 `hash` 键** ⇒ 遮蔽 CALC 基线 ⇒ 既有缺陷）·
+`TODO-345`（来源**人工**恢复 ⇒ 设备**不**跟着回 `CHECKED` ⇒ 设备可能长期停在 `STALE`）。
+
+## TODO-342: 自动恢复的**可达性** —— 「原地重算」路径今天**不存在** 🟡
+
+- **证据**（完全清理批 2 · Task 9 · 2026-12-18）：
+  判据「当前哈希 == 血缘最新基线」要求**同一条记录**上出现「`STALE` 期间的重算」
+  ⇒ ⇒ ⇒ 而各持久化服务（`pump_chain_persist` / `cool_tower_persist_service` /
+  `psychro` …）**重算时建的是新行（新 PK）** ⇒ ⇒ ⇒ **原地** `finalize_calc_record`
+  ⇒ ⇒ ⇒ 现有 `STALE` 行上**永远没有**新基线 ⇒ ⇒ ⇒ 自动恢复路径在生产上
+  **几乎不可达**（只有人工改数据 + 手工写血缘才会命中）。
+- **Owner**: 待认领
+- **要做什么**：核「重算」是否应当**原地更新**同一行（⇒ 那才是「重算哈希不变」
+  的自然语义）⇒ 还是自动恢复需要另配触发点。**属产品/架构口径 ⇒ 不代裁**。
+
+## TODO-343: 自动恢复的**判据口径** —— 计划口径 ⇒ 「重算改了内容也会恢复」 🟡
+
+- **证据**（完全清理批 2 · Task 9 · 2026-12-18）：
+  裁决字面「**重算哈希不变**」有两种读法：**(A)** 重算**前后**哈希相同 ⇒
+  内容没变；**(B)** 当前哈希 == 血缘最新基线 ⇒ 与**最近一次计算同步**。
+  实现取 **(B)**（= 实施计划 Task 9 Step 3 的字面：`baseline == current_hash`
+  ⇒ 恢复）⇒ ⇒ ⇒ **(B) 下「重算之后内容变了也会恢复」**（新基线就是新内容 ⇒
+  记录与新计算同步 ⇒ 回 `CHECKED` 合理）⇒ ⇒ ⇒ 与 (A) **不完全等价**。
+- **Owner**: 待认领
+- **要做什么**：核 (A) / (B) 取哪个。**不代裁**（实现已按计划 (B) 落地并在
+  `TODOS.md` 登记）。
+
+## TODO-345: 来源**人工**恢复 ⇒ 设备**不**跟着回 `CHECKED` ⇒ 设备长期停 `STALE` 🟡
+
+- **证据**（完全清理批 2 · Task 9 · 2026-12-18）：
+  设备侧的自动恢复判据与来源**同源**（哈希不变）⇒ ⇒ ⇒ 来源**人工**恢复
+  （`change_impact` 的 `RESOLVE_STALE_*`）时**不会**触发设备恢复 ⇒ ⇒ ⇒
+  设备可能**长期停在 `STALE`**（人工来源处置完 ⇒ 设备侧没跟上）。
+  ⚠️ 反过来做（按「来源状态 = `CHECKED`」恢复）会**绕过人工 `STALE` 处置**
+  ⇒ ⇒ ⇒ 故未做（见
+  `tests/services/equip_list/test_source_state_linkage_same_state.py::test_source_checked_does_not_move_device`）。
+- **Owner**: 待认领
+- **要做什么**：核「人工恢复 ⇒ 设备跟随」要不要补（⇒ 补哪条转移 / 哪个触发点）。
+
+## TODO-339: 人工恢复已作废设备后，`equipment_status` 该恢复成什么 —— **待人给口径** 🟡
+
+**证据**（完全清理批 2 · Task 8 落地时核出 · 2026-12-18）：
+
+- 裁决 A3-①：来源 `OBSOLETE` ⇒ 设备 `sign_status` 跟随 + **`EquipmentStatus=D`**
+  （拆除）⇒ ⇒ ⇒ 而恢复端点把 `sign_status` 拉回 `CHECKED`
+  ⇒ ⇒ ⇒ **`equipment_status` 仍是 `D`**（= 拆除）⇒ ⇒ ⇒ 设备在台账上
+  「签审=已校核」但「生命周期=已拆除」⇒ ⇒ ⇒ 两维**互相打架**；
+- ⇒ ⇒ ⇒ 计划明写「不确定 ⇒ **留 `D` 并登记** ⇒ 不猜」⇒ ⇒ ⇒ 本批**照此执行**
+  ⇒ ⇒ ⇒ 审计行 `EQUIP_LIST_RESTORED` 的 `detail.equipment_status`
+  **记下当时的值**（事后可对账）；
+- ⇒ ⇒ ⇒ 候选恢复值：`N`（新建）/ `E`（已有）/ `M`（修改）⇒ ⇒ ⇒ 取决于
+  「这台设备**当初**是不是项目新增」⇒ ⇒ ⇒ **行里没有这个信息**
+  （`equipment_status` 已被联动覆写成 `D`）⇒ ⇒ ⇒ **不能猜**。
+
+**⚠️ 未代裁**：恢复后该恢复成什么 ⇒ ⇒ ⇒ **待人给口径**（产品 / 架构）
+⇒ ⇒ ⇒ 给了之后改恢复端点一行（并补一条用例）。
+
+**归属**：产品 / 架构裁决（**不得由实现代裁**）
+
+## TODO-340: 联动「**没有直连转移**」⇒ 设备保持不动 ⇒ 组合态表达不出来 🟡
+
+**证据**（完全清理批 2 · Task 8 落地时核出 · 2026-12-18）：
+
+- 同状态联动靠 `app/services/state_machine.py::LINK_TRANSITIONS` 这张**显式表**
+  ⇒ ⇒ ⇒ 组合**不在表里** ⇒ ⇒ ⇒ 联动判为 **NOOP**（不动 + warning 日志）
+  ⇒ ⇒ ⇒ **不算扫描失败**（否则三次 ⇒ 误标 `NEED_RECALC` · 假警报）；
+- ⇒ ⇒ ⇒ 当前**已知**的「不在表里」组合：
+
+| 设备态 | 来源态 | 结果 |
+|---|---|---|
+| `STALE` | `CHANGED` | 不动（9 态机**没有** `STALE → CHANGED` 这条边）|
+| `STALE` | `OBSOLETE` | 不动（清扫只选 `CHECKED` / `CHANGE_PENDING` 两种设备态）|
+| `CHANGE_PENDING` | `STALE` | 不动（表里只有 `CHECKED → STALE`）|
+| `REVERSAL_PENDING` / `DRAFT` / `IN_APPROVAL` | 任意 | 不动（**不在清扫选取集合里**）|
+
+- ⇒ ⇒ ⇒ 后果：来源已作废而设备还停在 `STALE` ⇒ ⇒ ⇒ 台账上「设备还活着」
+  ⇒ ⇒ ⇒ 与 ①（已闭）修掉的偏差**同族**。
+
+**要做什么**：定「**设备态 × 来源态**」的**完整矩阵**（要么补边 · 要么明确
+「这些组合就该人工处置」）⇒ ⇒ ⇒ **属产品口径** ⇒ ⇒ ⇒ **本批不代裁**。
+
+**归属**：产品 / 架构裁决（**不得由实现代裁**）
+
+## TODO-341: `CHANGE_PENDING → CHANGED` 这条 FSM 边是**计划外新增** ⇒ 偏离登记 🟡
+
+**证据**（完全清理批 2 · Task 8 落地时核出 · 2026-12-18）：
+
+- 实施计划 Task 8 的转移表**只列了** `CHECKED --MARK_CHANGED--> CHANGED`
+  ⇒ ⇒ ⇒ 落地时**多加了**一条 `(CHANGE_PENDING, MARK_CHANGED) → CHANGED`
+  （`app/services/state_machine.py::ALLOWED_TRANSITIONS`）；
+- ⇒ ⇒ ⇒ 理由：清扫**只做一跳** ⇒ ⇒ ⇒ 若来源先 `CHANGE_PENDING`
+  （设备随之进 `CHANGE_PENDING`）再进 `CHANGED` ⇒ ⇒ ⇒ 设备会**永远卡在**
+  `CHANGE_PENDING`（`LINK_TRANSITIONS` 里 `CHANGE_PENDING → CHANGED` 无路可走）
+  ⇒ ⇒ ⇒ ⇒ 补这条边；
+- ⇒ ⇒ ⇒ **偏离** = 计划没写这条边 ⇒ ⇒ ⇒ 显式登记（**不偷偷加**）。
+
+**要做什么**：若人裁认为「设备不该被来源拖着进 `CHANGE_PENDING`」
+⇒ ⇒ ⇒ 则改为「来源 `CHANGE_PENDING` ⇒ 设备**不动**」（回到 ①② 之外的第三种口径）
+⇒ ⇒ ⇒ 连带 `LINK_TRANSITIONS` 与清扫选取集合要改。
+
+**归属**：产品 / 架构裁决（**不得由实现代裁**）

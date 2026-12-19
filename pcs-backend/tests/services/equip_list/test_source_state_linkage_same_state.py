@@ -100,19 +100,19 @@ async def test_source_stale_maps_device_stale(db_session):
     assert eq.sign_status == RecordSignStatus9.STALE
 
 
-async def test_source_change_pending_maps_device_change_pending(db_session):
-    """来源 `CHANGE_PENDING` ⇒ 设备 `CHANGE_PENDING`。
+async def test_source_change_pending_does_not_move_device(db_session):
+    """批 6 · TODO-341：来源 `CHANGE_PENDING` ⇒ 设备**不动**。
 
-    ⚠️ **旧口径是「不动」** ⇒ ⇒ ⇒ 设备会一直停在 `CHECKED` ⇒ ⇒ ⇒ 前端
-    「同步中」标记**永远显示不出来** ⇒ ⇒ ⇒ 这条是本 Task 的核心偏差修正。
+    撤销计划外的 `CHANGE_PENDING → CHANGED` FSM 边与联动目标；来源只是
+    进入「获准修改中」，设备侧不跟着进中间态。
     """
     _pump, eq = await _pair(db_session, source_status=RecordSignStatus9.CHANGE_PENDING)
 
     result = await sync_equipment_sources(db_session)
 
-    assert result["marked"] == 1, "来源 CHANGE_PENDING ⇒ 设备没被联动"
+    assert result["marked"] == 0, "来源 CHANGE_PENDING ⇒ 设备不应被联动"
     await db_session.refresh(eq)
-    assert eq.sign_status == RecordSignStatus9.CHANGE_PENDING
+    assert eq.sign_status == RecordSignStatus9.CHECKED
 
 
 async def test_source_changed_maps_device_changed(db_session):
@@ -147,6 +147,9 @@ async def test_source_obsolete_maps_device_obsolete_and_equipment_status_d(db_se
     await db_session.refresh(eq)
     assert eq.sign_status == RecordSignStatus9.OBSOLETE
     assert eq.equipment_status == "D"
+    assert eq.equipment_status_before_obsolete == "N", (
+        "TODO-339：作废联动前必须保存原 equipment_status"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -170,3 +173,78 @@ async def test_source_checked_does_not_move_device(db_session):
     await db_session.refresh(eq)
     assert eq.sign_status == RecordSignStatus9.CHECKED
     assert eq.equipment_status == "N"
+
+
+# ---------------------------------------------------------------------------
+# TODO-340 · 完整同状态矩阵（设备态 × 来源态）
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("device_state", "source_state", "expected"),
+    [
+        # source STALE
+        (RecordSignStatus9.CHECKED, RecordSignStatus9.STALE, RecordSignStatus9.STALE),
+        (RecordSignStatus9.STALE, RecordSignStatus9.STALE, RecordSignStatus9.STALE),
+        (RecordSignStatus9.CHANGE_PENDING, RecordSignStatus9.STALE, RecordSignStatus9.STALE),
+        (RecordSignStatus9.CHANGED, RecordSignStatus9.STALE, RecordSignStatus9.STALE),
+        # source CHANGED
+        (RecordSignStatus9.CHECKED, RecordSignStatus9.CHANGED, RecordSignStatus9.CHANGED),
+        (RecordSignStatus9.STALE, RecordSignStatus9.CHANGED, RecordSignStatus9.CHANGED),
+        (RecordSignStatus9.CHANGED, RecordSignStatus9.CHANGED, RecordSignStatus9.CHANGED),
+        # source OBSOLETE
+        (RecordSignStatus9.CHECKED, RecordSignStatus9.OBSOLETE, RecordSignStatus9.OBSOLETE),
+        (RecordSignStatus9.STALE, RecordSignStatus9.OBSOLETE, RecordSignStatus9.OBSOLETE),
+        (RecordSignStatus9.CHANGE_PENDING, RecordSignStatus9.OBSOLETE, RecordSignStatus9.OBSOLETE),
+        (RecordSignStatus9.CHANGED, RecordSignStatus9.OBSOLETE, RecordSignStatus9.OBSOLETE),
+        # source CHANGE_PENDING ⇒ 设备不动（TODO-341）
+        (RecordSignStatus9.CHECKED, RecordSignStatus9.CHANGE_PENDING, RecordSignStatus9.CHECKED),
+        (RecordSignStatus9.STALE, RecordSignStatus9.CHANGE_PENDING, RecordSignStatus9.STALE),
+        (RecordSignStatus9.CHANGED, RecordSignStatus9.CHANGE_PENDING, RecordSignStatus9.CHANGED),
+        # CHANGE_PENDING 设备 + 来源 CHANGED：计划外边已撤 ⇒ 无直连转移，不动
+        (
+            RecordSignStatus9.CHANGE_PENDING,
+            RecordSignStatus9.CHANGED,
+            RecordSignStatus9.CHANGE_PENDING,
+        ),
+    ],
+)
+async def test_device_source_state_matrix(
+    db_session, device_state, source_state, expected
+):
+    """设备态 × 来源态同状态矩阵（TODO-340 / TODO-341）。"""
+    pump = _make_pump(sign_status=source_state)
+    db_session.add(pump)
+    await db_session.flush()
+    eq = _make_equipment(pump)
+    eq.sign_status = device_state
+    db_session.add(eq)
+    await db_session.flush()
+
+    await sync_equipment_sources(db_session)
+
+    await db_session.refresh(eq)
+    assert eq.sign_status == expected
+    if expected == RecordSignStatus9.OBSOLETE:
+        assert eq.equipment_status == "D"
+        if device_state != RecordSignStatus9.OBSOLETE:
+            assert eq.equipment_status_before_obsolete is not None
+
+
+async def test_change_pending_to_changed_linkage_edge_revoked():
+    """TODO-341：撤销 `CHANGE_PENDING → CHANGED` 的 FSM 边与联动映射。"""
+    from app.core.enums import StateTransition
+    from app.services.state_machine import ALLOWED_TRANSITIONS, LINK_TRANSITIONS
+
+    assert (
+        RecordSignStatus9.CHANGE_PENDING,
+        StateTransition.MARK_CHANGED,
+    ) not in ALLOWED_TRANSITIONS
+    assert (
+        RecordSignStatus9.CHANGE_PENDING,
+        RecordSignStatus9.CHANGED,
+    ) not in LINK_TRANSITIONS
+    assert (
+        RecordSignStatus9.CHECKED,
+        RecordSignStatus9.CHANGE_PENDING,
+    ) not in LINK_TRANSITIONS

@@ -155,7 +155,7 @@
       ]
     },
     {
-      "from": "CHANGE_PENDING",
+      "from": "STALE",
       "action": "MARK_CHANGED",
       "to": "CHANGED",
       "allowed_roles": [
@@ -163,6 +163,38 @@
         "SYSTEM_ADMIN"
       ],
       "preconditions": [],
+      "side_effects": [
+        "AUDIT RECORD_TRANSITION"
+      ]
+    },
+    {
+      "from": "CHANGE_PENDING",
+      "action": "MARK_STALE",
+      "to": "STALE",
+      "allowed_roles": [
+        "CHECKER",
+        "DESIGNER",
+        "SYSTEM_ADMIN"
+      ],
+      "preconditions": [
+        "源快照哈希与下游比对不一致"
+      ],
+      "side_effects": [
+        "AUDIT RECORD_TRANSITION"
+      ]
+    },
+    {
+      "from": "CHANGED",
+      "action": "MARK_STALE",
+      "to": "STALE",
+      "allowed_roles": [
+        "CHECKER",
+        "DESIGNER",
+        "SYSTEM_ADMIN"
+      ],
+      "preconditions": [
+        "源快照哈希与下游比对不一致"
+      ],
       "side_effects": [
         "AUDIT RECORD_TRANSITION"
       ]
@@ -402,6 +434,7 @@
       "SUBMIT_FOR_CHECK"
     ],
     "STALE": [
+      "MARK_CHANGED",
       "OBSOLETE",
       "RESOLVE_STALE_CHANGED",
       "RESOLVE_STALE_NO_CHANGE"
@@ -409,10 +442,11 @@
     "CHANGE_PENDING": [
       "ABANDON_CHANGE",
       "APPLY_CHANGE",
-      "MARK_CHANGED",
+      "MARK_STALE",
       "OBSOLETE"
     ],
     "CHANGED": [
+      "MARK_STALE",
       "OBSOLETE",
       "REQUEST_REVERSAL"
     ],

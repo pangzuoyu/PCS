@@ -43,6 +43,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_record_access_or_404
 from app.api.v1.config import _Actor, current_actor
+from app.core.enums import RecordSignStatus9
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.services.calc_lineage import RECORD_TYPE_REGISTRY
@@ -263,6 +264,14 @@ async def _resolve_stale(
         message = str(exc)
         status = 403 if "role" in message.lower() else 409
         raise CorePcsError(code=code, message=message, status=status) from exc
+    # 批 6 · TODO-345（裁决）：显式人工恢复为 CHECKED 时，补触发同项目设备
+    # 跟随回 CHECKED。仅此处响应显式人工恢复；清扫不按来源 CHECKED 盲恢复。
+    if transition == StateTransition.RESOLVE_STALE_NO_CHANGE:
+        await CIAEngine(session).propagate_to_equipment(
+            record_type=record_type,
+            record_id=record_id,
+            target_state=RecordSignStatus9.CHECKED.value,
+        )
     record.stale_resolution_path = resolution_path
     await session.commit()
     return ImpactConfirmResponse(

@@ -160,6 +160,14 @@ class EquipmentList(TaggedRecordMixin, Base):
         server_default=EquipmentStatus.N.value,
         comment="设备生命周期分类：N=New新建/E=Existing已有/D=Delete删除/M=Modified修改/F=Future预留",
     )
+    equipment_status_before_obsolete: Mapped[str | None] = mapped_column(
+        String(1),
+        nullable=True,
+        comment=(
+            "来源作废联动把 equipment_status 覆写为 D 前保存的原值；"
+            "人工恢复端点回填（TODO-339）"
+        ),
+    )
     calc_status: Mapped[str] = mapped_column(
         Enum(CalcStatus, name="calcstatus", native_enum=True),
         nullable=False,

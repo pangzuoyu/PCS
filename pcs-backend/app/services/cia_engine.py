@@ -335,10 +335,13 @@ class CIAEngine:
                 # ⚠️ **没有可用基线 ⇒ 不动**（既不标 STALE，也不恢复）
                 continue
             if to_value(r.sign_status) == RecordSignStatus9.STALE.value:
-                # ⚠️ **自动恢复**（批 2 Task 9 · 裁决 A3-①）：哈希**没变**
-                # ⇒ ⇒ ⇒ 重算之后与基线一致 ⇒ ⇒ ⇒ 回 `CHECKED`（不走人工）。
+                # 批 6 · TODO-342/343（裁决 A 口径）：带 `content_hash` 的新基线
+                # 不在扫描里推断恢复 —— 恢复只在「重算结果落库」时拿**新计算
+                # 哈希 vs 旧基线**比对；旧 STALE 行内容没变不能当作重算证据。
+                if isinstance(latest_diff, dict) and latest_diff.get("content_hash"):
+                    continue
+                # 存量基线（仅 `hash`）：保持旧口径——哈希没变才恢复。
                 if baseline != current_hash:
-                    # 哈希**变了** ⇒ ⇒ ⇒ 仍 `STALE`（等人工处置）
                     continue
                 if await self._auto_recover(r, cls):
                     recovered += 1
@@ -410,11 +413,17 @@ class CIAEngine:
         # ⚠️ 取回 **DB 真值**再算基线（`updated_at` 这类 `onupdate` 列在内存里
         # ⇒ ⇒ ⇒ 可能还是旧值 ⇒ ⇒ ⇒ 算出来的基线与库里对不上 ⇒ ⇒ ⇒ 抖动）。
         await self.session.refresh(record)
+        from app.services.calc_lineage import compute_content_hash
+
         await self.tracker.track(
             record=record,
             source="CIA",
             change_summary="hash unchanged → auto recover",
-            change_diff={"hash": _compute_hash(record)},
+            change_diff={
+                "hash": _compute_hash(record),
+                "record_hash": getattr(record, "record_hash", None),
+                "content_hash": compute_content_hash(record),
+            },
             actor_user_id=SYSADMIN_ACTOR,
         )
         # ⇒ ⇒ ⇒ 设备跟着恢复（同一张映射表 · `LINK_TRANSITIONS` 加了一行）
@@ -514,6 +523,7 @@ class CIAEngine:
                     select(EquipmentList).where(
                         EquipmentList.source_module == spec.module,
                         EquipmentList.source_record_id == record_id,
+                        EquipmentList.project_id == rec.project_id,
                     )
                 )
             )
@@ -659,6 +669,9 @@ class CIAEngine:
                     # ⇒ ⇒ ⇒ `equipment_status='D'`（Delete/拆除）
                     # ⇒ ⇒ ⇒ 与 `sign_status` **同时**变（两者表达不同维度）
                     if target_state == RecordSignStatus9.OBSOLETE.value:
+                        # TODO-339：保存作废前的生命周期值，人工恢复端点回填
+                        if eq.equipment_status != EquipmentStatus.D.value:
+                            eq.equipment_status_before_obsolete = eq.equipment_status
                         eq.equipment_status = EquipmentStatus.D.value
         except (InvalidTransition, RoleForbidden):
             # 状态机拒绝（不在合法转移集合）⇒ 扫描失败

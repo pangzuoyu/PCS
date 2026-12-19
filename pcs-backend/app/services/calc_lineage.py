@@ -36,6 +36,7 @@ from sqlalchemy import inspect as _inspect
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.base import LoaderCallableStatus
 
+from app.core.enums import RecordSignStatus9
 from app.models.calc import (
     ColumnSizingResult,
     CoolingTowerResult,
@@ -200,6 +201,62 @@ def compute_record_hash(record) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:_HASH_PREFIX]
 
 
+#: 计算内容哈希排除的列：生命周期/审计列 + 工作流/签审列。
+#:
+#: 用于「重算结果是否与旧基线内容相同」（TODO-342/343）：新行与旧行的
+#: 状态、签审、时间戳天然不同，**只有业务数据列**可比。
+_CONTENT_HASH_EXCLUDED_KEYS: frozenset[str] = _EXCLUDED_KEYS | frozenset({
+    "sign_status",
+    "approval_step",
+    "approval_depth",
+    "approval_role",
+    "approval_chain_snapshot",
+    "locked_by_deliverable",
+    "change_pending_since",
+    "change_resolved_by",
+    "change_resolved_at",
+    "change_abandoned_at",
+    "change_abandoned_reason",
+    "obsoleted_reason",
+    "obsoleted_by",
+    "obsoleted_at",
+    "obsoleted_via_deliverable_id",
+    "reversal_requested_at",
+    "reversal_requested_by",
+    "reversal_reason",
+    "reversal_approved_by",
+    "reversal_approved_at",
+    "stale_resolution_path",
+    "hash_changed",
+    "changed_fields",
+})
+
+
+def compute_content_hash(record) -> str:
+    """业务数据内容哈希（排除主键、生命周期列、工作流/签审列）。
+
+    与 `compute_record_hash` 同口径：Float 6 位有效数字规范化；读取顺序
+    state.dict → committed_state（禁 getattr fallback）。用于「重算前后
+    内容是否相同」的自动恢复判据（TODO-343 A 口径）。
+    """
+    state = _inspect(record)
+    committed = state.committed_state or {}
+    payload: dict = {}
+    for col in record.__table__.columns:
+        if col.primary_key or col.key in _CONTENT_HASH_EXCLUDED_KEYS:
+            continue
+        v = state.dict.get(col.key)
+        if v is None:
+            v = committed.get(col.key)
+        if v is LoaderCallableStatus.NO_VALUE:
+            v = None
+        if v is not None and isinstance(col.type, Float):
+            v = _round_sig(v)
+        payload[col.key] = v
+    raw = _json.dumps(payload, default=str, sort_keys=True)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
 def apply_record_hash(records) -> int:
     """按**当前内存内容**重算并写入 record_hash（幂等）。返回处理行数。
 
@@ -278,7 +335,14 @@ async def finalize_calc_record(
     """
     tracker = LineageTracker(db)
     _require_record_hash_column(record)
+    await db.flush()
+    # 旧基线（重算前）必须在写新血缘之前捕获 —— TODO-343 A 口径
+    was_stale = getattr(record, "sign_status", None) == RecordSignStatus9.STALE
+    prior_content_hash = (
+        await _prior_baseline_content_hash(db, record) if was_stale else None
+    )
     record.record_hash = compute_record_hash(record)
+    content_hash = compute_content_hash(record)
     for sid in source_stream_ids:
         entry = await tracker.track(
             record=record,
@@ -287,6 +351,7 @@ async def finalize_calc_record(
             change_diff={
                 "hash": _compute_hash(record),
                 "record_hash": record.record_hash,
+                "content_hash": content_hash,
                 "formula_version": formula_version,
             },
             source_ref_type="Stream",
@@ -295,6 +360,123 @@ async def finalize_calc_record(
         # P4-TASK0 D4/D5 扩展（ADR-0031 残余）：DataLineage 4 列增量写入。
         # 既有契约（hash + 血缘结构）不变；仅在 track 后追加元数据。
         attach_lineage_d45(entry, record=record, formula_version=formula_version)
+    # TODO-342：追加式重算 —— 新行落库时用新内容哈希与旧 STALE 记录的旧基线
+    # 比对；相同则恢复旧记录（不同则保持 STALE）。仅带签审状态的记录参与。
+    if "sign_status" in record.__table__.columns:
+        await _recover_stale_after_recalc(
+            db,
+            record=record,
+            content_hash=content_hash,
+            prior_content_hash=prior_content_hash if was_stale else None,
+        )
+
+
+async def _prior_baseline_content_hash(db: AsyncSession, record) -> str | None:
+    """取某记录重算前最近一条带 hash 基线里的 content_hash（无 ⇒ None）。"""
+    from app.services.lineage import _record_pk
+
+    baselines = await LineageTracker(db).latest_baseline_many(
+        record_type=record.__class__.__name__,
+        record_ids=[_record_pk(record)],
+    )
+    ln = baselines.get(_record_pk(record))
+    if ln is None:
+        return None
+    diff = ln.change_diff_json or {}
+    if not isinstance(diff, dict):
+        return None
+    value = diff.get("content_hash")
+    return value if isinstance(value, str) and value else None
+
+
+def _external_baseline_content_hash(candidate, baseline_row) -> str | None:
+    if baseline_row is not None:
+        diff = baseline_row.change_diff_json or {}
+        if isinstance(diff, dict):
+            value = diff.get("content_hash")
+            if isinstance(value, str) and value:
+                return value
+    return compute_content_hash(candidate)
+
+
+def _logical_key(record) -> tuple[uuid.UUID, str, str] | None:
+    """(project_id, 列名, 值) —— 同一逻辑记录的跨行匹配键（位号 / line_no）。"""
+    project_id = getattr(record, "project_id", None)
+    if project_id is None:
+        return None
+    for col in ("tag_number", "line_no"):
+        if col in record.__table__.columns:
+            value = getattr(record, col, None)
+            if value:
+                return project_id, col, str(value)
+    return None
+
+
+async def _recover_stale_after_recalc(
+    db: AsyncSession,
+    *,
+    record,
+    content_hash: str,
+    prior_content_hash: str | None,
+) -> int:
+    """新计算结果落库后比对旧 STALE 记录旧基线；命中则恢复旧记录（TODO-342/343）。"""
+    from app.services.lineage import _record_pk
+
+    recovered = 0
+    model = record.__class__
+    pk = _record_pk(record)
+
+    if prior_content_hash is not None and prior_content_hash == content_hash:
+        recovered += await _auto_recover_old(db, record)
+    elif prior_content_hash is not None and prior_content_hash != content_hash:
+        # 原地重算且内容变了 ⇒ 保持 STALE 等人工校核
+        pass
+
+    key = _logical_key(record)
+    if key is None:
+        return recovered
+    project_id, col_name, value = key
+    col = getattr(model, col_name)
+    pk_col = getattr(model, _primary_key_name(model))
+    rows = (
+        (
+            await db.execute(
+                select(model).where(
+                    model.project_id == project_id,
+                    col == value,
+                    model.sign_status == RecordSignStatus9.STALE,
+                    pk_col != pk,
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    if not rows:
+        return recovered
+    baselines = await LineageTracker(db).latest_baseline_many(
+        record_type=model.__name__, record_ids=[_record_pk(r) for r in rows]
+    )
+    for candidate in rows:
+        old_hash = _external_baseline_content_hash(
+            candidate, baselines.get(_record_pk(candidate))
+        )
+        if old_hash is not None and old_hash == content_hash:
+            recovered += await _auto_recover_old(db, candidate)
+    return recovered
+
+
+def _primary_key_name(model: type) -> str:
+    mapper = _inspect(model)
+    return mapper.primary_key[0].name
+
+
+async def _auto_recover_old(db: AsyncSession, candidate) -> int:
+    """经 CIAEngine 既有自动恢复路径恢复旧 STALE 记录（含设备联动）。"""
+    from app.services.cia_engine import CIAEngine  # lazy: 防循环 import
+
+    ok = await CIAEngine(db)._auto_recover(candidate, candidate.__class__)
+    return 1 if ok else 0
 
 
 __all__ = [
@@ -302,5 +484,6 @@ __all__ = [
     "apply_record_hash",
     "backfill_record_hash",
     "compute_record_hash",
+    "compute_content_hash",
     "finalize_calc_record",
 ]

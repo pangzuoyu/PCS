@@ -16,7 +16,7 @@ ADR-0025 承诺「**设备联动最终一致性窗口 ≤ 5 分钟**」⇒ ⇒ �
 | 来源状态 | 设备动作 | 理由 |
 |---|---|---|
 | `STALE` | 设备 ⇒ `STALE` | 来源数据已不是当前态 ⇒ 设备数据同样不是 |
-| `CHANGE_PENDING` | 设备 ⇒ `CHANGE_PENDING` | 「同步中」在设备侧**也要看得见**（旧口径「不动」⇒ 永远显示不出来）|
+| `CHANGE_PENDING` | 设备 **不动** | 批 6 · TODO-341：撤销计划外的 `CHANGE_PENDING → CHANGED` 边；见下 |
 | `CHANGED` | 设备 ⇒ `CHANGED` | 「已变更」与「已陈旧」在设备侧**分不开** ⇒ 旧口径的偏差 |
 | `OBSOLETE` | 设备 ⇒ `OBSOLETE` + `equipment_status='D'` | 来源作废了、设备还活着 ⇒ 台账继续对外呈现一台**已作废**的设备 |
 | `CHECKED` | **不动** | 来源状态**不足以**判定「可以恢复」⇒ 恢复的判据是「**重算哈希不变**」（见下）|
@@ -89,24 +89,27 @@ AUTO_SYNC_SETTING_KEY = "equip_list.auto_sync_enabled"
 #: 「状态联动 ⇒ 设备进入**相同状态**」逐条对应。
 SOURCE_TO_DEVICE_STATE: dict[str, str] = {
     RecordSignStatus9.STALE.value: RecordSignStatus9.STALE.value,
-    RecordSignStatus9.CHANGE_PENDING.value: RecordSignStatus9.CHANGE_PENDING.value,
     RecordSignStatus9.CHANGED.value: RecordSignStatus9.CHANGED.value,
     RecordSignStatus9.OBSOLETE.value: RecordSignStatus9.OBSOLETE.value,
 }
 
-#: 清扫只看这些状态的设备行。
+#: 清扫只看这些状态的设备行（批 6 · TODO-340 完整同状态矩阵）。
 #:
 #: | 设备态 | 为什么在集合里 |
 #: |---|---|
 #: | `CHECKED` | 主路径：设备是当前态 ⇒ 来源变了要跟随 |
-#: | `CHANGE_PENDING` | **续段**：来源走过 `CHANGE_PENDING` ⇒ 设备跟着进了 ⇒ ⇒ ⇒ 来源再进 `CHANGED` ⇒ ⇒ ⇒ 设备**不能卡在** `CHANGE_PENDING`（清扫只做**一跳**）⇒ ⇒ ⇒ 必须能被扫到 |
-#:
-#: ⚠️ **`STALE` 不在集合里** ⇒ ⇒ ⇒ 设备被标 `STALE` 后 ⇒ 来源再变
-#: ⇒ ⇒ ⇒ 设备**不动**（人工处置 `RESOLVE_STALE_*` 的地盘）⇒ ⇒ ⇒ 「来源
-#: `CHANGED` 而设备 `STALE`」这类组合**没有直连转移** ⇒ ⇒ ⇒ 登记为
-#: **缺口**（本批不做 · 见 `TODOS.md`）。
+#: | `STALE` | 来源继续变为 `CHANGED` / `OBSOLETE` 时设备要跟随 |
+#: | `CHANGE_PENDING` | 存量行（来源曾走 `CHANGE_PENDING`）⇒ 来源 `STALE` / `OBSOLETE` 时仍要跟随；来源 `CHANGED` 无直连边（TODO-341 撤销）|
+#: | `CHANGED` | 来源回到 `STALE` / 进 `OBSOLETE` 时设备要跟随 |
+#: | `OBSOLETE` | **终态** ⇒ 不在集合里（只能人工 `restore`）|
+#: | `DRAFT` / `IN_APPROVAL` / `CHECK_REJECTED` / `REVERSAL_PENDING` | 人工/签审事务态 ⇒ 不自动联动 |
 DEVICE_LINKABLE_STATES = frozenset(
-    {RecordSignStatus9.CHECKED.value, RecordSignStatus9.CHANGE_PENDING.value}
+    {
+        RecordSignStatus9.CHECKED.value,
+        RecordSignStatus9.STALE.value,
+        RecordSignStatus9.CHANGE_PENDING.value,
+        RecordSignStatus9.CHANGED.value,
+    }
 )
 
 
