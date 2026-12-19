@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T18:58:44.688Z
-> Files: 2193 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T01:55:53.354Z
+> Files: 2194 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -939,6 +939,7 @@
 - `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3884 tok)
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
 - `2026-12-19-cleanup-batch3-implementation.md` — 完全清理 · 批 3 实施计划（前端入口 + 依赖升级） (~5579 tok)
+- `2026-12-19-cleanup-batch4-implementation.md` — 批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划 (~4975 tok)
 
 ## docs/superpowers/specs/
 
