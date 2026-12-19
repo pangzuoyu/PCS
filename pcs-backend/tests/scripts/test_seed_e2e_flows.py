@@ -432,8 +432,10 @@ async def test_seed_pipe_class_row_matches_the_response_contract(db_session):
     一份副本比对（副本会跟契约一起漂）⇒ 依据
     `docs/solutions/testing-issues/guard-test-fooled-by-lying-comment.md` §4。
 
-    ⚠️ 形状事实（2026-11-17 核）：`PipeClassBase.dn_series_json` 是
-    `dict[str, int]` = **{"min","max"}**（`_check_dn` 会校验）·
+    ⚠️ 形状事实（2026-12-19 复核 · 批 4a `TODO-039`）：`PipeClassBase.dn_series_json`
+    是**具名模型** `DnSeries`（键集 = **{"min","max"}** · `_check_dn` 会校验）·
+    ⚠️ **断言要跟模型比**（`model_dump()`）⇒ ⇒ ⇒ 直接 `== {"min":…}` 会红
+    （模型 ≠ dict）·
     `sch_series_json` 是 `dict[str, str]`（DN→Sch 字符串）·
     `source` 是 `Literal["COMPANY_STD","PROJECT"]`。
     """
@@ -450,7 +452,7 @@ async def test_seed_pipe_class_row_matches_the_response_contract(db_session):
     validated = PipeClassResponse.model_validate(
         {c.name: getattr(row, c.name) for c in PipeClass.__table__.columns}
     )  # ← 违反契约时抛 ValidationError
-    assert validated.dn_series_json == {"min": 150, "max": 150}
+    assert validated.dn_series_json.model_dump() == {"min": 150, "max": 150}
     assert validated.sch_series_json == {"150": "40"}
     assert validated.source == "COMPANY_STD"
 

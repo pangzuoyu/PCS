@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-19T01:55:53.354Z",
-    "fileCount": 2194,
+    "lastScanned": "2026-12-19T03:22:52.419Z",
+    "fileCount": 2202,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "0ef6a6f077d76e668a56fb12a9e4ef11470ea236577af83445a4b1816328554f",
-    "storeUpdatedAt": "2026-12-19T01:55:53.370Z",
-    "rootHash": "03eccd8a08aa03b8"
+    "renderedHash": "16a91219b1ad4fb7e7ca5ca892389f345cd5282c846de22aedaeecae924cca3c",
+    "storeUpdatedAt": "2026-12-19T03:22:52.435Z",
+    "rootHash": "b8aa1860ca76a668"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12353,11 +12353,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 54986,
-      "hash": "172d2a5774ef7084",
-      "size": 354056,
-      "mtimeMs": 1797620003655.694,
-      "updatedAt": "2026-12-18T18:53:23.719Z",
+      "tokens": 55251,
+      "hash": "e82ba9c982bb61d2",
+      "size": 354966,
+      "mtimeMs": 1797650523937.322,
+      "updatedAt": "2026-12-19T03:22:03.998Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -22081,46 +22081,46 @@
     },
     "pcs-backend/scripts/check_openapi_payload_coverage.py": {
       "description": "API 载荷结构覆盖率闸 —— 前端类型能不能自动生成，就看这里。",
-      "tokens": 1243,
-      "hash": "0aa89c27e67a5d09",
-      "size": 5836,
-      "mtimeMs": 1792405270232.564,
-      "updatedAt": "2026-10-19T10:21:10.281Z",
+      "tokens": 1509,
+      "hash": "cca8ced81a49a601",
+      "size": 7196,
+      "mtimeMs": 1797646147400.0586,
+      "updatedAt": "2026-12-19T02:09:07.455Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Result",
           "kind": "class",
-          "startLine": 54,
-          "endLine": 66,
+          "startLine": 73,
+          "endLine": 85,
           "tokens": 85
         },
         {
           "name": "_is_bare",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 80,
+          "startLine": 86,
+          "endLine": 99,
           "tokens": 121
         },
         {
           "name": "check",
           "kind": "fn",
-          "startLine": 81,
-          "endLine": 99,
+          "startLine": 100,
+          "endLine": 118,
           "tokens": 194
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 100,
-          "endLine": 135,
+          "startLine": 119,
+          "endLine": 154,
           "tokens": 334
         },
         {
           "name": "_print_top",
           "kind": "fn",
-          "startLine": 136,
-          "endLine": 148,
+          "startLine": 155,
+          "endLine": 167,
           "tokens": 138
         }
       ]
@@ -48241,11 +48241,11 @@
     },
     "pcs-backend/tests/scripts/test_seed_e2e_flows.py": {
       "description": "流程级种子（P10-B · T2）的守卫。",
-      "tokens": 5278,
-      "hash": "ff3e2d3b5100a3a0",
-      "size": 23348,
-      "mtimeMs": 1794959634548.9292,
-      "updatedAt": "2026-11-17T23:53:54.607Z",
+      "tokens": 5750,
+      "hash": "635d979c6df60308",
+      "size": 25542,
+      "mtimeMs": 1797647577332.011,
+      "updatedAt": "2026-12-19T02:32:57.391Z",
       "source": "hook",
       "symbols": [
         {
@@ -48350,29 +48350,43 @@
           "name": "test_seed_pipe_class_row_matches_the_response_contract",
           "kind": "fn",
           "startLine": 428,
-          "endLine": 457,
-          "tokens": 331
+          "endLine": 459,
+          "tokens": 365
         },
         {
           "name": "test_seed_pipe_class_sch_keys_are_bare_dn_numbers",
           "kind": "fn",
-          "startLine": 458,
-          "endLine": 489,
+          "startLine": 460,
+          "endLine": 491,
           "tokens": 316
         },
         {
           "name": "test_seed_corrects_an_existing_legacy_row",
           "kind": "fn",
-          "startLine": 490,
-          "endLine": 530,
+          "startLine": 492,
+          "endLine": 532,
           "tokens": 371
         },
         {
           "name": "test_seed_corrects_a_legacy_workspace_without_owner",
           "kind": "fn",
-          "startLine": 531,
-          "endLine": 581,
-          "tokens": 511
+          "startLine": 533,
+          "endLine": 589,
+          "tokens": 573
+        },
+        {
+          "name": "test_seed_report_definition_body_matches_the_contract",
+          "kind": "fn",
+          "startLine": 590,
+          "endLine": 611,
+          "tokens": 246
+        },
+        {
+          "name": "test_seed_report_definition_output_format_is_renderable",
+          "kind": "fn",
+          "startLine": 612,
+          "endLine": 622,
+          "tokens": 132
         }
       ]
     },
@@ -83798,11 +83812,471 @@
     },
     "docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md": {
       "description": "批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划",
-      "tokens": 4975,
-      "hash": "03540f29fc4d3904",
-      "size": 27691,
-      "mtimeMs": 1797645353303.2817,
-      "updatedAt": "2026-12-19T01:55:53.354Z",
+      "tokens": 5531,
+      "hash": "7619003ac1b2f130",
+      "size": 31039,
+      "mtimeMs": 1797650572365.3213,
+      "updatedAt": "2026-12-19T03:22:52.419Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_open_channel_payload_schema.py": {
+      "description": "OPEN_CHANNEL 载荷结构契约（批 4a · `TODO-039` · A1 簇）。",
+      "tokens": 1676,
+      "hash": "03bdd061feccc4dc",
+      "size": 7081,
+      "mtimeMs": 1797645406304.5293,
+      "updatedAt": "2026-12-19T01:56:46.360Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_schemas",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 31,
+          "tokens": 25
+        },
+        {
+          "name": "_resolve",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 44,
+          "tokens": 113
+        },
+        {
+          "name": "_field_schema",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 52,
+          "tokens": 78
+        },
+        {
+          "name": "_is_bare",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 80,
+          "tokens": 241
+        },
+        {
+          "name": "test_cross_section_json_not_bare",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 89,
+          "tokens": 88
+        },
+        {
+          "name": "test_cross_section_schema_exposes_the_three_geometry_keys",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 97,
+          "tokens": 105
+        },
+        {
+          "name": "test_cross_section_schema_documents_units",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 113,
+          "tokens": 158
+        },
+        {
+          "name": "test_rect_request_still_accepted_and_extra_keys_preserved",
+          "kind": "fn",
+          "startLine": 114,
+          "endLine": 144,
+          "tokens": 319
+        },
+        {
+          "name": "test_trap_and_circ_geometry_keys_survive",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 173,
+          "tokens": 327
+        }
+      ]
+    },
+    "pcs-backend/app/schemas/open_channel.py": {
+      "description": "OPEN_CHANNEL Pydantic 请求/响应模型（SPEC §3.2.6 P6-3 Task 32）。",
+      "tokens": 3706,
+      "hash": "60ae12d484eacf9a",
+      "size": 15433,
+      "mtimeMs": 1797645587890.3735,
+      "updatedAt": "2026-12-19T01:59:47.944Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "OpenChannelCrossSection",
+          "kind": "class",
+          "startLine": 31,
+          "endLine": 82,
+          "tokens": 558
+        },
+        {
+          "name": "OpenChannelCalcBase",
+          "kind": "class",
+          "startLine": 83,
+          "endLine": 122,
+          "tokens": 542
+        },
+        {
+          "name": "ManningCalcRequest",
+          "kind": "class",
+          "startLine": 123,
+          "endLine": 131,
+          "tokens": 80
+        },
+        {
+          "name": "ManningCalcResponse",
+          "kind": "class",
+          "startLine": 132,
+          "endLine": 146,
+          "tokens": 142
+        },
+        {
+          "name": "SectionCalcRequest",
+          "kind": "class",
+          "startLine": 147,
+          "endLine": 154,
+          "tokens": 57
+        },
+        {
+          "name": "SectionCalcResponse",
+          "kind": "class",
+          "startLine": 155,
+          "endLine": 163,
+          "tokens": 109
+        },
+        {
+          "name": "CriticalCalcRequest",
+          "kind": "class",
+          "startLine": 164,
+          "endLine": 170,
+          "tokens": 50
+        },
+        {
+          "name": "CriticalCalcResponse",
+          "kind": "class",
+          "startLine": 171,
+          "endLine": 182,
+          "tokens": 126
+        },
+        {
+          "name": "JumpCalcRequest",
+          "kind": "class",
+          "startLine": 183,
+          "endLine": 190,
+          "tokens": 56
+        },
+        {
+          "name": "JumpCalcResponse",
+          "kind": "class",
+          "startLine": 191,
+          "endLine": 205,
+          "tokens": 145
+        },
+        {
+          "name": "OpenChannelCreateRequest",
+          "kind": "class",
+          "startLine": 206,
+          "endLine": 238,
+          "tokens": 394
+        },
+        {
+          "name": "OpenChannelUpdateRequest",
+          "kind": "class",
+          "startLine": 239,
+          "endLine": 262,
+          "tokens": 297
+        },
+        {
+          "name": "OpenChannelResultResponse",
+          "kind": "class",
+          "startLine": 263,
+          "endLine": 304,
+          "tokens": 440
+        },
+        {
+          "name": "OpenChannelListResponse",
+          "kind": "class",
+          "startLine": 305,
+          "endLine": 323,
+          "tokens": 145
+        },
+        {
+          "name": "OpenChannelDeleteResponse",
+          "kind": "class",
+          "startLine": 324,
+          "endLine": 358,
+          "tokens": 276
+        }
+      ]
+    },
+    "pcs-backend/app/schemas/heat.py": {
+      "description": "HEAT 模块载荷 schema（批 4a · `TODO-039` · A2/A3 簇）。",
+      "tokens": 1820,
+      "hash": "6659bae1e1eecf53",
+      "size": 7941,
+      "mtimeMs": 1797645948818.5525,
+      "updatedAt": "2026-12-19T02:05:48.869Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "HeatResultInput",
+          "kind": "class",
+          "startLine": 37,
+          "endLine": 46,
+          "tokens": 69
+        },
+        {
+          "name": "HeatWeightSegments",
+          "kind": "class",
+          "startLine": 47,
+          "endLine": 81,
+          "tokens": 358
+        },
+        {
+          "name": "WeightFormulaRefs",
+          "kind": "class",
+          "startLine": 82,
+          "endLine": 107,
+          "tokens": 247
+        },
+        {
+          "name": "HeatResultOutput",
+          "kind": "class",
+          "startLine": 108,
+          "endLine": 135,
+          "tokens": 229
+        },
+        {
+          "name": "WeightSegmentResponse",
+          "kind": "class",
+          "startLine": 136,
+          "endLine": 146,
+          "tokens": 84
+        },
+        {
+          "name": "WeightSegments",
+          "kind": "class",
+          "startLine": 147,
+          "endLine": 191,
+          "tokens": 439
+        }
+      ]
+    },
+    "pcs-backend/app/api/v1/heat.py": {
+      "description": "P5-4-5 HEAT API：HTRI 导入 + 详情读 + 重量估算 3 端点契约。",
+      "tokens": 4651,
+      "hash": "f0dd921d1e4a900c",
+      "size": 17946,
+      "mtimeMs": 1797645848595.2188,
+      "updatedAt": "2026-12-19T02:04:08.651Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ImportHtriResponse",
+          "kind": "class",
+          "startLine": 66,
+          "endLine": 97,
+          "tokens": 364
+        },
+        {
+          "name": "HeatResultResponse",
+          "kind": "class",
+          "startLine": 98,
+          "endLine": 123,
+          "tokens": 304
+        },
+        {
+          "name": "WeightEstimateRequest",
+          "kind": "class",
+          "startLine": 124,
+          "endLine": 156,
+          "tokens": 497
+        },
+        {
+          "name": "WeightSegmentResponse",
+          "kind": "class",
+          "startLine": 157,
+          "endLine": 163,
+          "tokens": 57
+        },
+        {
+          "name": "WeightEstimateResponse",
+          "kind": "class",
+          "startLine": 164,
+          "endLine": 197,
+          "tokens": 357
+        },
+        {
+          "name": "_serialize_segment",
+          "kind": "fn",
+          "startLine": 198,
+          "endLine": 202,
+          "tokens": 61
+        },
+        {
+          "name": "_build_segments",
+          "kind": "fn",
+          "startLine": 203,
+          "endLine": 227,
+          "tokens": 278
+        },
+        {
+          "name": "import_htri",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 338,
+          "tokens": 1165
+        },
+        {
+          "name": "get_heat",
+          "kind": "fn",
+          "startLine": 339,
+          "endLine": 386,
+          "tokens": 445
+        },
+        {
+          "name": "estimate_weight_endpoint",
+          "kind": "fn",
+          "startLine": 387,
+          "endLine": 435,
+          "tokens": 498
+        }
+      ]
+    },
+    "pcs-backend/app/schemas/payload_base.py": {
+      "description": "载荷 schema 的公共基座（批 4a · `TODO-039`）。",
+      "tokens": 324,
+      "hash": "29aaedcba1722cc7",
+      "size": 1701,
+      "mtimeMs": 1797645939062.977,
+      "updatedAt": "2026-12-19T02:05:39.120Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/api/v1/test_payload_schema_clusters.py": {
+      "description": "载荷结构契约 · A2/A3/A4/A5/A7 簇（批 4a · `TODO-039`）。",
+      "tokens": 2171,
+      "hash": "892f1967f643d993",
+      "size": 9074,
+      "mtimeMs": 1797646084940.2012,
+      "updatedAt": "2026-12-19T02:08:04.996Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_schemas",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 35,
+          "tokens": 25
+        },
+        {
+          "name": "_resolve",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 69,
+          "tokens": 339
+        },
+        {
+          "name": "_field_schema",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 77,
+          "tokens": 78
+        },
+        {
+          "name": "_is_bare",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 109,
+          "tokens": 331
+        },
+        {
+          "name": "test_payload_field_not_bare",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 121,
+          "tokens": 105
+        },
+        {
+          "name": "test_heat_output_exposes_the_four_known_keys",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 129,
+          "tokens": 107
+        },
+        {
+          "name": "test_heat_weight_segments_exposes_the_nine_components",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 148,
+          "tokens": 171
+        },
+        {
+          "name": "test_weight_estimate_segments_exposes_the_nine_segments",
+          "kind": "fn",
+          "startLine": 149,
+          "endLine": 166,
+          "tokens": 143
+        },
+        {
+          "name": "test_exchanger_categories_exposes_the_three_categories",
+          "kind": "fn",
+          "startLine": 167,
+          "endLine": 174,
+          "tokens": 106
+        },
+        {
+          "name": "test_flue_gas_composition_exposes_the_five_components",
+          "kind": "fn",
+          "startLine": 175,
+          "endLine": 182,
+          "tokens": 98
+        },
+        {
+          "name": "test_dn_series_exposes_min_and_max",
+          "kind": "fn",
+          "startLine": 183,
+          "endLine": 193,
+          "tokens": 101
+        },
+        {
+          "name": "test_none_keys_are_absent_from_the_serialized_payload",
+          "kind": "fn",
+          "startLine": 194,
+          "endLine": 203,
+          "tokens": 120
+        },
+        {
+          "name": "test_unknown_keys_are_preserved",
+          "kind": "fn",
+          "startLine": 204,
+          "endLine": 209,
+          "tokens": 73
+        },
+        {
+          "name": "test_present_values_survive_roundtrip",
+          "kind": "fn",
+          "startLine": 210,
+          "endLine": 220,
+          "tokens": 109
+        }
+      ]
+    },
+    "pcs-backend/uv.lock": {
+      "description": "",
+      "tokens": 177880,
+      "hash": "ca40eae39305657c",
+      "size": 667049,
+      "mtimeMs": 1797646356395.9888,
+      "updatedAt": "2026-12-19T02:12:36.455Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4a.md": {
+      "description": "QA 报告 —— 「完全清理」批 4a（后端载荷 schema · `TODO-039` 第 1 部分）",
+      "tokens": 2843,
+      "hash": "f2d12d899ecad833",
+      "size": 15909,
+      "mtimeMs": 1797650555764.9824,
+      "updatedAt": "2026-12-19T03:22:35.820Z",
       "source": "hook"
     }
   }

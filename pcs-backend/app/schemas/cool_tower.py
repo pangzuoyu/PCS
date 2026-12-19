@@ -25,6 +25,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.schemas.edit_conflict import EditBaselineMixin
+from app.schemas.payload_base import PayloadBase, none_is_absent
 
 # ───────────────────────────── 1. heat-load-aggregator（§3.2.4.5）────
 
@@ -52,6 +53,26 @@ class HeatLoadAggregatorRequest(BaseModel):
     )
 
 
+class ExchangerCategories(PayloadBase):
+    """按换热器类别细分的热负荷（kW）。
+
+    ⚠️ **键集 = `HeatResult.exchanger_category` 的值域**（ORM 注释：
+    `SHELL_TUBE/AIR_COOL/PLATE`，见 `app/models/calc.py:699`）
+    ⇒ ⇒ ⇒ 之前是 `dict[str, float]` ⇒ OpenAPI 里**没有 properties**
+    ⇒ ⇒ ⇒ 前端拿不到「有哪些类别」⇒ ⇒ ⇒ 只能手写索引签名。
+    """
+
+    SHELL_TUBE: float | None = Field(
+        default=None, description="管壳式换热器热负荷（kW）", exclude_if=none_is_absent
+    )
+    AIR_COOL: float | None = Field(
+        default=None, description="空冷换热器热负荷（kW）", exclude_if=none_is_absent
+    )
+    PLATE: float | None = Field(
+        default=None, description="板式换热器热负荷（kW）", exclude_if=none_is_absent
+    )
+
+
 class HeatLoadAggregatorResponse(BaseModel):
     """HEAT 汇总响应（POST /cool-tower/heat-load-aggregator）。
 
@@ -64,7 +85,7 @@ class HeatLoadAggregatorResponse(BaseModel):
 
     h_aggregate_kw: float = Field(..., description="总 kW（汇总后）")
     heat_record_count: int = Field(..., description="命中 HeatResult 行数")
-    per_exchanger_category: dict[str, float] = Field(
+    per_exchanger_category: ExchangerCategories = Field(
         ..., description="按 exchanger_category 细分"
     )
     formula_ref: str = Field(

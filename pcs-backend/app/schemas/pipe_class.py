@@ -22,6 +22,27 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, model_validator
 
 from app.core.enums import ConfigStatus
+from app.schemas.payload_base import PayloadBase, none_is_absent
+
+
+class DnSeries(PayloadBase):
+    """DN 系列范围（mm）—— 键集 = `{min, max}`。
+
+    ⚠️ **为什么从 `dict[str, int]` 变成具名模型**（批 4a · `TODO-039`）：
+    `dict[str, int]` 在 OpenAPI 里**没有 properties** ⇒ ⇒ ⇒ 前端拿不到
+    「有哪些键」⇒ ⇒ ⇒ 只能手写索引签名。
+
+    ⚠️ **`min` / `max` 保持可选**：完整性校验在下面的 `model_validator` 里
+    （业务口径 + 错误文案都在那儿）⇒ ⇒ ⇒ **不许**把它挪成必填字段
+    ⇒ ⇒ ⇒ 否则 422 的错误形状会变（`loc` 从 `body` 变成 `body.dn_series_json.min`）。
+    """
+
+    min: int | None = Field(
+        default=None, description="最小公称直径（mm）", exclude_if=none_is_absent
+    )
+    max: int | None = Field(
+        default=None, description="最大公称直径（mm）", exclude_if=none_is_absent
+    )
 
 
 class PipeClassBase(BaseModel):
@@ -56,7 +77,7 @@ class PipeClassBase(BaseModel):
     allowable_stress_json: dict[str, Any] = Field(
         default_factory=dict, description="许用应力表 {温度(°C): 应力 MPa}"
     )
-    dn_series_json: dict[str, int] = Field(
+    dn_series_json: DnSeries = Field(
         ..., description="DN 系列范围（mm，{min, max}）"
     )
     sch_series_json: dict[str, str] = Field(
@@ -88,7 +109,7 @@ class PipeClassBase(BaseModel):
         业务：dn_series_json 需含 {min, max}；0 < min <= max；
         单口径（min == max）合法；缺失或越界 → ValueError。
         """
-        mn, mx = self.dn_series_json.get("min"), self.dn_series_json.get("max")
+        mn, mx = self.dn_series_json.min, self.dn_series_json.max
         if mn is None or mx is None or not (0 < mn <= mx):
             raise ValueError("dn_series_json 需 {min,max} 且 0<min<=max（单口径 min==max 合法）")
         return self

@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
+from app.schemas.payload_base import PayloadBase, none_is_absent
+
 
 class MaterialSearchResult(BaseModel):
     """材料搜索结果（chemicals 库 + 公式/CAS 命中）。"""
@@ -94,6 +96,31 @@ class HeatingValueCalcRequest(BaseModel):
     )
 
 
+class FlueGasComposition(PayloadBase):
+    """烟气体积分数（各组分摩尔分数；归一化和 = 1）。
+
+    ⚠️ **键集 = `app/services/common_service.py:402` 实际构造的 5 个键**
+    ⇒ ⇒ ⇒ 之前是 `dict[str, float]` ⇒ OpenAPI 里**没有 properties**
+    ⇒ ⇒ ⇒ 前端拿不到「有哪些组分」⇒ ⇒ ⇒ 只能手写索引签名。
+    """
+
+    CO2: float | None = Field(
+        default=None, description="二氧化碳摩尔分数", exclude_if=none_is_absent
+    )
+    H2O: float | None = Field(
+        default=None, description="水蒸气摩尔分数", exclude_if=none_is_absent
+    )
+    SO2: float | None = Field(
+        default=None, description="二氧化硫摩尔分数", exclude_if=none_is_absent
+    )
+    N2: float | None = Field(
+        default=None, description="氮气摩尔分数", exclude_if=none_is_absent
+    )
+    O2: float | None = Field(
+        default=None, description="氧气摩尔分数", exclude_if=none_is_absent
+    )
+
+
 class HeatingValueCalcResponse(BaseModel):
     """气体热值计算响应（C-06 / spec §3.2.3.6）。
 
@@ -138,9 +165,9 @@ class HeatingValueCalcResponse(BaseModel):
         ...,
         description="完全燃烧烟气体积（sm³ 烟气 / sm³ 燃料）",
     )
-    flue_gas_composition: dict[str, float] = Field(
+    flue_gas_composition: FlueGasComposition = Field(
         ...,
-        description="烟气体积分数 dict（CO2 / H2O / SO2 / N2 / O2；归一化和=1）",
+        description="烟气体积分数（CO2 / H2O / SO2 / N2 / O2；归一化和=1）",
     )
     flue_gas_mw_kg_per_kmol: float = Field(
         ...,

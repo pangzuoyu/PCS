@@ -26,6 +26,55 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.schemas.edit_conflict import EditBaselineMixin
+from app.schemas.payload_base import PayloadBase, none_is_absent
+
+
+class OpenChannelCrossSection(PayloadBase):
+    """明渠断面几何（PCS-DICT-007 第八部分 · 3 种断面 RECT / TRAP / CIRC）。
+
+    ⚠️ **为什么从裸 `dict` 变成具名模型**（批 4a · `TODO-039`）：
+    之前是 `dict[str, Any]` ⇒ ⇒ ⇒ OpenAPI 里就是**裸 object**（无 properties）
+    ⇒ ⇒ ⇒ 前端拿不到任何结构 ⇒ ⇒ ⇒ 只能继续手写类型（`TODO-289` 的源头）。
+
+    ⚠️ **字段集 = 服务层真正在用的 3 个键**（`app/services/open_channel/manning.py`）：
+    `bottom_width`（RECT/TRAP 必填）· `side_slope`（TRAP 必填）· `diameter`（CIRC 必填）。
+    ⚠️ **不加数值约束**（`gt=0` / `ge=0`）⇒ ⇒ ⇒ 范围校验**留在服务层**
+    （`ManningInputError` 等 ⇒ 422 业务码）⇒ ⇒ ⇒ 改 schema **不改变错误码**。
+
+    ⚠️ **`extra="allow"`（不许 "ignore"）**：这个 dict **原样落库**
+    ⇒ ⇒ ⇒ "ignore" 会把客户端多传的键**悄悄丢掉** ⇒ 落库内容变 ⇒
+    ⇒ ⇒ **`record_hash` 变**（哈希覆盖断面）⇒ ⇒ ⇒ 必须保留未知键。
+
+    ⚠️ **序列化丢 None**：本模型用 `Field(exclude_if=...)` 把 None 字段剔掉
+    ⇒ ⇒ ⇒ 落库 dict 与**改 schema 之前逐字同形**（RECT 只存 `bottom_width`）
+    ⇒ ⇒ ⇒ **响应 JSON 形状零变化**（不会多出 `side_slope: null`）
+    ⇒ ⇒ ⇒ 也让 `record_hash` / `changed_fields` 的diff **不被 null 噪声污染**。
+
+    ⚠️ **为什么不用 `@model_serializer`**（实测踩过）：`model_serializer(mode="wrap")`
+    的返回值注解 `dict[str, Any]` 会**顶掉序列化 schema**
+    ⇒ ⇒ ⇒ 响应模型在 OpenAPI 里退化成**裸 object**（`additionalProperties: true`、
+    无 `properties`）⇒ ⇒ ⇒ 恰好把本批要消灭的东西又造回来。
+    ⇒ ⇒ ⇒ `exclude_if` 只影响**序列化输出**、**不动 schema** ⇒ ⇒ ⇒ 两者兼得。
+    ⚠️ `exclude_if` 需要 **Pydantic ≥ 2.13** ⇒ `pyproject.toml` 的下限已同步抬高
+    （`uv.lock` 钉的 2.13.5 ⇒ `uv sync --frozen` 不受影响）。
+    """
+
+    bottom_width: float | None = Field(
+        default=None,
+        description="底宽 b（m）· RECT / TRAP 必填",
+        exclude_if=none_is_absent,
+    )
+    side_slope: float | None = Field(
+        default=None,
+        description="边坡 m（m/m，水平:垂直）· TRAP 必填",
+        exclude_if=none_is_absent,
+    )
+    diameter: float | None = Field(
+        default=None,
+        description="直径 d（m）· CIRC 必填",
+        exclude_if=none_is_absent,
+    )
+
 
 # ───────────────────────────── 公共 base ─────────────────────────────
 
@@ -50,8 +99,8 @@ class OpenChannelCalcBase(BaseModel):
     channel_type: str = Field(
         ..., description="断面类型（RECT / TRAP / CIRC）"
     )
-    cross_section_json: dict[str, Any] = Field(
-        ..., description="断面几何 {bottom_width, side_slope, diameter}"
+    cross_section_json: OpenChannelCrossSection = Field(
+        ..., description="断面几何（bottom_width / side_slope / diameter）"
     )
     flow_rate: float = Field(..., ge=0, description="流量 Q（m³/s）")
     depth: float = Field(..., ge=0, description="水深 h（m）")
@@ -169,7 +218,9 @@ class OpenChannelCreateRequest(BaseModel):
     channel_type: str = Field(
         ..., description="断面类型（RECT / TRAP / CIRC）"
     )
-    cross_section_json: dict[str, Any] = Field(..., description="断面几何")
+    cross_section_json: OpenChannelCrossSection = Field(
+        ..., description="断面几何（bottom_width / side_slope / diameter）"
+    )
     flow_rate: float = Field(..., ge=0, description="流量 Q（m³/s）")
     depth: float = Field(..., ge=0, description="水深 h（m）")
     velocity: float = Field(..., ge=0, description="流速 v（m/s）")
@@ -194,7 +245,7 @@ class OpenChannelUpdateRequest(EditBaselineMixin):
     model_config = ConfigDict(extra="forbid")
 
     channel_type: str | None = Field(default=None)
-    cross_section_json: dict[str, Any] | None = Field(default=None)
+    cross_section_json: OpenChannelCrossSection | None = Field(default=None)
     flow_rate: float | None = Field(default=None, ge=0)
     depth: float | None = Field(default=None, ge=0)
     velocity: float | None = Field(default=None, ge=0)
@@ -287,6 +338,7 @@ class OpenChannelDeleteResponse(BaseModel):
 
 
 __all__ = [
+    "OpenChannelCrossSection",
     "OpenChannelCalcBase",
     # 4 calc
     "ManningCalcRequest",
