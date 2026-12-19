@@ -24,6 +24,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.data_sheet import FiltrationDataSheet
 from app.schemas.edit_conflict import EditBaselineMixin
 
 # ───────────────────────────── 公共 base ─────────────────────────────
@@ -161,6 +162,10 @@ class FiltrationCreateRequest(BaseModel):
     permeability_k: float | None = Field(default=None, gt=0)
     porosity_eps: float | None = Field(default=None, gt=0, lt=1)
     filter_velocity: float | None = Field(default=None, ge=0)
+    # 批 4b（TODO-026）：PCS-DICT-007 §9.1 数据表子结构（客户端透传容器）
+    data_sheet_json: FiltrationDataSheet | None = Field(
+        default=None, description="PCS-DICT-007 §9.1 filtration_data_sheet_json（客户端透传）"
+    )
 
 
 class FiltrationUpdateRequest(EditBaselineMixin):
@@ -182,6 +187,10 @@ class FiltrationUpdateRequest(EditBaselineMixin):
     permeability_k: float | None = Field(default=None, gt=0)
     porosity_eps: float | None = Field(default=None, gt=0, lt=1)
     filter_velocity: float | None = Field(default=None, ge=0)
+    # 批 4b（TODO-026）：PCS-DICT-007 §9.1 数据表子结构（客户端透传容器）
+    data_sheet_json: FiltrationDataSheet | None = Field(
+        default=None, description="PCS-DICT-007 §9.1 filtration_data_sheet_json（客户端透传）"
+    )
 
 
 class FiltrationResultResponse(FiltrationCalcBase):
@@ -199,6 +208,10 @@ class FiltrationResultResponse(FiltrationCalcBase):
     )
     created_at: datetime = Field(..., description="创建时间")
     updated_at: datetime | None = Field(default=None, description="更新时间")
+    # 批 4b（TODO-026）：PCS-DICT-007 §9.1 数据表子结构（客户端透传容器）
+    data_sheet_json: FiltrationDataSheet | None = Field(
+        default=None, description="PCS-DICT-007 §9.1 filtration_data_sheet_json（客户端透传）"
+    )
 
     model_config = ConfigDict(
         extra="ignore", populate_by_name=True, from_attributes=True

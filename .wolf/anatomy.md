@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T03:22:52.419Z
-> Files: 2202 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T04:01:14.554Z
+> Files: 2212 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -249,7 +249,7 @@
 - `qa-report-pcs-backend-2026-12-17-cleanup-batch1.md` — QA 报告 · PCS 后端「完全清理」批 1（2026-12-17） (~1976 tok)
 - `qa-report-pcs-backend-2026-12-17-ruling-batch10.md` — QA 报告 · PCS 后端 · 裁决实施批 J（2026-12-17） (~1633 tok)
 - `qa-report-pcs-backend-2026-12-18-batch2.md` — QA 报告 —— 「完全清理」批 2（A 组 8 条裁决落地） (~5348 tok)
-- `qa-report-pcs-backend-2026-12-19-batch4a.md` — QA 报告 —— 「完全清理」批 4a（后端载荷 schema · `TODO-039` 第 1 部分） (~2843 tok)
+- `qa-report-pcs-backend-2026-12-19-batch4a.md` — QA 报告 —— 「完全清理」批 4a（后端载荷 schema · `TODO-039` 第 1 部分） (~2851 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -940,7 +940,7 @@
 - `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3884 tok)
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
 - `2026-12-19-cleanup-batch3-implementation.md` — 完全清理 · 批 3 实施计划（前端入口 + 依赖升级） (~5579 tok)
-- `2026-12-19-cleanup-batch4-implementation.md` — 批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划 (~5531 tok)
+- `2026-12-19-cleanup-batch4-implementation.md` — 批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划 (~6429 tok)
 
 ## docs/superpowers/specs/
 
@@ -1676,6 +1676,7 @@
 - `p10_028_document_chunks_embedding_vector.py` — p10_028：`document_chunks.embedding_vector` 由 **JSONB ⇒ `vector`**（TODO-147）。 (~1818 tok)
 - `p10_029_normalize_matrix_version_purpose.py` — P10 · 批 2 Task 2：`version_purpose` **归一到 13 值版本目的词表**（**数据迁移**）。 (~1265 tok)
 - `p10_030_project_issuance_matrix_bindings.py` — P10 · 批 2：新增 `project_issuance_matrix_bindings`（**签发链**矩阵绑定）。 (~1323 tok)
+- `p10_031_add_data_sheet_json.py` — p10_031：批 4b —— 4 张结果表加 `data_sheet_json` 列（TODO-026 · B4-3 试点） (~912 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1768,7 +1769,7 @@
 - `report_builder.py` — `/api/v1/report-builder` 路由（Phase 2，REPORT_BUILDER）。 (~7058 tok)
 - `report.py` — `/api/v1/report` 路由。 (~6722 tok)
 - `restriction.py` — P6-1 Task 14 + P6-2 S-01 限制装置计算 API + (~2328 tok)
-- `sep_equip.py` — P5-2-4 SEP_EQUIP API：POST /calculate 端点契约。 (~1773 tok)
+- `sep_equip.py` — P5-2-4 SEP_EQUIP API：POST /calculate 端点契约。 (~1746 tok)
 - `signature_matrices.py` — 签署矩阵管理端点（TODO-070 · P9A-DLV-011 T3）。 (~4527 tok)
 - `sim_imports_query.py` — P3.x SIM-27：sim_imports 9 类查询端点（spec §5.5）。 (~4812 tok)
 - `status.py` — `GET /status` —— **系统状态页**的数据源（P10-C · T1b · SPEC §7.22）。 (~3202 tok)
@@ -1779,6 +1780,7 @@
 - `system_settings.py` — 系统参数端点（§7.20.1）。 (~586 tok)
 - `user_projects.py` — UserProject 管理 API（P7-7+ BLOCKER-3 admin 端点）。 (~1358 tok)
 - `util.py` — S1-5b UTIL API endpoints。 (~11049 tok)
+- `vessel.py` — P5-1-4 VESSEL API：POST /calculate 端点契约。 (~3054 tok)
 - `workspaces.py` — Workspace API（Sprint 1）。 (~2234 tok)
 - `ws.py` — WebSocket 实时推送端点（ADR-0049 §⑤ / P9-OPEN-006 关键路径）。 (~2689 tok)
 
@@ -1816,7 +1818,7 @@
 ## pcs-backend/app/models/
 
 - `__init__.py` — 全部 ORM 模型。alembic/env.py 依赖本包导入即注册全部表。 (~334 tok)
-- `calc.py` — 计算结果 ORM 模型（P5-3 计算引擎持久化）。 (~17674 tok)
+- `calc.py` — 计算结果 ORM 模型（P5-3 计算引擎持久化）。 (~17907 tok)
 - `config_domain.py` — 配置域 ORM 模型（公司/工程级共享配置）。 (~5272 tok)
 - `config.py` — 成本指数 / 元数据型 CONFIG 表（与 config_domain 的业务配置域区分）。 (~11754 tok)
 - `deliverable.py` — 交付物 ORM 模型（P5-3 报告/文档输出）。 (~4426 tok)
@@ -1843,12 +1845,15 @@
 - `bedd.py` — BEDD 文档结构（P10-H · T2 · TODO-195 · SPEC §7.5）。 (~2043 tok)
 - `config.py` — Config API request/response schemas（Pydantic v2；Task 2.8）。 (~1168 tok)
 - `cool_tower.py` — COOL_TOWER Pydantic 请求/响应模型。 (~4669 tok)
+- `cost_est.py` — COST_EST Pydantic 请求/响应模型（SPEC §3.2.8 P6-3 Task 36）。 (~3384 tok)
 - `cv.py` — 调节阀 Cv 计算 Pydantic schema（P6-1 Task 10 / SPEC §3.2.1 / P6-1.5 C-07）。 (~1751 tok)
+- `data_sheet.py` — PCS-DICT-007 数据表子结构（批 4b · `TODO-026`）。 (~1963 tok)
 - `deliverable_progress.py` — 交付物工作流进度聚合响应（TODO-065 · P9B-2 · T0）。 (~552 tok)
 - `deliverable_write.py` — 交付物写面 schema（P9A B1 `issue` 端点）。 (~1573 tok)
 - `deliverable.py` — 交付物 API schema（P1-7+ D 模块 / P8 前置）。 (~1611 tok)
 - `edit_conflict.py` — 编辑冲突的请求/响应契约（ADR-0048 §⑥ §⑦ · SPEC §6.21 P9A-LCK-005）。 (~775 tok)
 - `equip_list.py` — S1-4b EQUIP_LIST API schemas。 (~2494 tok)
+- `filtration.py` — FILTRATION Pydantic 请求/响应模型（SPEC §3.2.7 P6-3 Task 34）。 (~2963 tok)
 - `heat.py` — HEAT 模块载荷 schema（批 4a · `TODO-039` · A2/A3 簇）。 (~1820 tok)
 - `lineage.py` — 血缘图的契约（**具名 schema**）—— P9B-4 T0-D（TODO-136 · TODO-111 的一半）。 (~831 tok)
 - `lock.py` — 编辑锁 API 的响应 schema（ADR-0048 §①⑤ · SPEC §6.21）。 (~404 tok)
@@ -1948,7 +1953,7 @@
 
 ## pcs-backend/app/services/cost_est/
 
-- `cost_est_persist_service.py` — COST_EST 计算结果持久化服务（SPEC §3.2.8，P6-3 Task 36）。 (~5989 tok)
+- `cost_est_persist_service.py` — COST_EST 计算结果持久化服务（SPEC §3.2.8，P6-3 Task 36）。 (~6023 tok)
 
 ## pcs-backend/app/services/cv/
 
@@ -1975,7 +1980,7 @@
 
 ## pcs-backend/app/services/filtration/
 
-- `filtration_persist_service.py` — FILTRATION 计算结果持久化服务（SPEC §3.2.7）。 (~4123 tok)
+- `filtration_persist_service.py` — FILTRATION 计算结果持久化服务（SPEC §3.2.7）。 (~4147 tok)
 
 ## pcs-backend/app/services/flare/
 
@@ -2031,6 +2036,10 @@
 - `style.py` — 报表样式的**行为**部分 —— ADR-P8-001：样式驱动生成，替代 .dotx/.xltx 模板。 (~1130 tok)
 - `watermark.py` — 导出水印与格式分发（P8b b8）。 (~1326 tok)
 
+## pcs-backend/app/services/sep_equip/
+
+- `sep_equip_persist.py` — P5-2-4 sep_equip 计算落库 + outlet 流（service 层）。 (~1838 tok)
+
 ## pcs-backend/app/services/supplier/
 
 - `deviation_report.py` — 偏差报告组装 + 确认门禁 + 导出 (P7 Sprint 4 S4-2 / SPEC V1.4 §3.2.4). (~3949 tok)
@@ -2040,6 +2049,10 @@
 - `persist_service.py` — S1-5b UTIL persist service。 (~1373 tok)
 - `source_aggregator.py` — S1-5b SourceModule → 13 类公用工程 consumption_json 聚合。 (~1848 tok)
 - `utility_energy_summary_service.py` — P7 Sprint 2 T5: 综合能耗汇总 service (utility_energy_summary). (~10715 tok)
+
+## pcs-backend/app/services/vessel/
+
+- `vessel_persist.py` — P5-1-4 vessel 计算落库 + outlet 流（service 层）。 (~2670 tok)
 
 ## pcs-backend/app/workers/
 
@@ -2072,6 +2085,7 @@
 - `backfill_atmosphere_pa.py` — 把**存量行**的基准大气压**冻结**（批 M · TODO-264 · 幂等）。 (~977 tok)
 - `backfill_calc_results_atmosphere_pa.py` — 把**存量计算结果行**的基准大气压**冻结**（批 Q · TODO-269 · 幂等）。 (~1175 tok)
 - `backfill_calc_results_atmosphere_source.py` — 把**存量计算结果行**的**基准来源**补齐（批 S2j · TODO-271 · 幂等）。 (~1413 tok)
+- `backfill_data_sheet_json_record_hash.py` — 把批 4b（`TODO-026`）加列后的**存量行**并发令牌 + CIA 基线刷回来（幂等）。 (~1817 tok)
 - `backfill_report_file_sha256.py` — 回填存量 `report_files.file_sha256`（`TODO-297` · 裁决实施批 I · T8）。 (~1369 tok)
 - `backup_restore_drill.py` — 备份**演练**：把库 dump 出来 ⇒ 再恢复到一个临时库 ⇒ ⇒ **验证恢复出来的库能用**。 (~3350 tok)
 - `build_report_font.py` — 从 OFL 可变字体派生 reportlab 能用的静态 CJK 字体。 (~995 tok)
@@ -2420,6 +2434,7 @@
 ## pcs-backend/tests/models/
 
 - `test_alembic_roundtrip.py` — P3.x SIM-39 / TODO-040: Alembic migration round-trip 单测（可逆段）。 (~1484 tok)
+- `test_data_sheet_json.py` — 批 4b（`TODO-026`）· `data_sheet_json` 透传容器 —— **试点 4 类**。 (~5509 tok)
 - `test_nulls_not_distinct_pg.py` — `postgresql_nulls_not_distinct` 的**真库**守卫（PG 车道 · TODO-207）。 (~1049 tok)
 - `test_report_models.py` — P8 报表 4 张表的 ORM 契约。 (~439 tok)
 - `test_required_indexes_pg.py` — **两处缺索引的聚合查询**（TODO-143）—— 真库守卫（PG 车道）。 (~1422 tok)
@@ -2442,6 +2457,7 @@
 - `test_audit_equip_list_publish_readiness.py` — **发布就绪度盘点脚本**的四个盘点口径（批 2 · Task 1）。 (~2035 tok)
 - `test_audit_guard_candidates.py` — TODO-129 后半 —— **候选 ⇄ 判定表**的对账闸的**棘轮测试**。 (~1853 tok)
 - `test_audit_list_endpoints.py` — 守卫覆盖审计的端点枚举脚本（P10-F · F3）的守卫。 (~9797 tok)
+- `test_backfill_data_sheet_json_record_hash.py` — 批 4b 回填脚本（`TODO-026`）· 加列后把过期的哈希 / 血缘基线刷回来。 (~1486 tok)
 - `test_backfill_report_file_sha256.py` — `scripts/backfill_report_file_sha256.py` 的单测（`TODO-297` · 裁决实施批 I · T8）。 (~1285 tok)
 - `test_backup_restore_drill.py` — 备份演练脚本的守卫（P10-C · T1 · 评审 #18 / #21 / #27）。 (~2297 tok)
 - `test_base_image_trixie.py` — 基础镜像必须钉在 **trixie** 发行版（TODO-287 / TODO-293）。 (~917 tok)

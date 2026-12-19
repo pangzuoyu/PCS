@@ -32,6 +32,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.data_sheet import CostEstDataSheet
 from app.schemas.edit_conflict import EditBaselineMixin
 
 # ───────────────────────────── 公共 base ─────────────────────────────
@@ -188,6 +189,11 @@ class CostEstCreateRequest(BaseModel):
     cepci_index_target: float | None = Field(default=None, gt=0)
     correlation_source: str | None = Field(default=None, max_length=64)
     scaling_exponent: float | None = Field(default=None, gt=0, le=1.5)
+    # 批 4b（TODO-026）：SUP-014 §2.1 数据表子结构（客户端透传容器）
+    data_sheet_json: CostEstDataSheet | None = Field(
+        default=None,
+        description="PCS-DICT-007-SUP-014 §2.1 cost_estimate_json（客户端透传）",
+    )
 
 
 class CostEstUpdateRequest(EditBaselineMixin):
@@ -204,6 +210,11 @@ class CostEstUpdateRequest(EditBaselineMixin):
     cepci_index_target: float | None = Field(default=None, gt=0)
     correlation_source: str | None = Field(default=None, max_length=64)
     scaling_exponent: float | None = Field(default=None, gt=0, le=1.5)
+    # 批 4b（TODO-026）：SUP-014 §2.1 数据表子结构（客户端透传容器）
+    data_sheet_json: CostEstDataSheet | None = Field(
+        default=None,
+        description="PCS-DICT-007-SUP-014 §2.1 cost_estimate_json（客户端透传）",
+    )
 
 
 class CostEstResultResponse(BaseModel):
@@ -233,6 +244,11 @@ class CostEstResultResponse(BaseModel):
         ..., description="项目 ID（前端按它过滤列表；与 equipment 同项目）"
     )
     created_at: datetime = Field(..., description="创建时间")
+    # 批 4b（TODO-026）：SUP-014 §2.1 数据表子结构（客户端透传容器）
+    data_sheet_json: CostEstDataSheet | None = Field(
+        default=None,
+        description="PCS-DICT-007-SUP-014 §2.1 cost_estimate_json（客户端透传）",
+    )
 
     @model_validator(mode="before")
     @classmethod

@@ -108,6 +108,7 @@ async def persist_sep_equip_calculate(
     source_stream_id: uuid.UUID,
     device_type: DeviceType,
     params: dict[str, Any],
+    data_sheet_json: dict[str, Any] | None = None,
     actor: uuid.UUID | None = None,
 ) -> dict[str, Any]:
     """sep_equip 计算落库：5 类型分发 + 双轨 input_json + outlet 流。
@@ -117,6 +118,8 @@ async def persist_sep_equip_calculate(
         source_stream_id: 源流 UUID
         device_type: CYCLONE / MIST_ELIMINATOR / GRAVITY / VANE / FIBER
         params: 设备类型对应参数（key 名匹配对应 Input dataclass 字段名）
+        data_sheet_json: PCS-DICT-007 第八部分 数据表子结构（批 4b · TODO-026）
+            —— **客户端透传容器**（服务端不解释、不组装）⇒ None = 该行不带数据表
 
     Returns:
         {
@@ -161,6 +164,8 @@ async def persist_sep_equip_calculate(
             "device_type": device_type,
             "result": _dataclass_to_dict(result_dc),
         },
+        # 批 4b（TODO-026）：数据表子结构逐字落库（None = 该行不带数据表）
+        data_sheet_json=data_sheet_json,
     )
     db.add(record)
     await db.flush()  # 让 sep_equip_id 落库

@@ -8281,3 +8281,46 @@
 | 11:22 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4a.md | — | ~3032 |
 | 11:22 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | modified feat() | ~214 |
 | 11:25 | 批 4a 收口：补 6 簇载荷 schema（裸字段 71→50）· 五车道/11 闸门/两库 alembic/前端三闸/浏览器回归全绿 · 台账 +3 条（TODO-355/356/357）· QA 报告落 .gstack | app/schemas/{payload_base,heat}.py · app/schemas/{open_channel,common,cool_tower,pipe_class}.py · tests/api/v1/test_*payload*.py · TODOS.md · plan · .wolf/STATUS.md | 裸字段 71→50；默认车道 8100/394skip；TODO-039 保持开着 | ~6000 |
+| 11:26 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4a.md | "TODO_FILL" → "a37d19cd" | ~22 |
+| 11:36 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | expanded (+21 lines) | ~696 |
+| 11:36 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | 9→10 lines | ~131 |
+| 11:37 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | 16→18 lines | ~268 |
+| 11:37 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | expanded (+10 lines) | ~383 |
+| 11:37 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | 7→8 lines | ~97 |
+| 11:46 | Created pcs-backend/app/schemas/data_sheet.py | — | ~1963 |
+| 11:47 | Edited pcs-backend/app/models/calc.py | modified ReliefResult() | ~74 |
+| 11:47 | Edited pcs-backend/app/models/calc.py | modified HeatResult() | ~101 |
+| 11:47 | Edited pcs-backend/app/models/calc.py | 1→6 lines | ~73 |
+| 11:47 | Edited pcs-backend/app/models/calc.py | modified CostEstResult() | ~97 |
+| 11:47 | Created pcs-backend/alembic/versions/p10_031_add_data_sheet_json.py | — | ~912 |
+| 11:48 | Edited pcs-backend/app/schemas/filtration.py | added 1 import(s) | ~51 |
+| 11:48 | Edited pcs-backend/app/schemas/filtration.py | modified FiltrationUpdateRequest() | ~110 |
+| 11:48 | Edited pcs-backend/app/schemas/filtration.py | modified FiltrationResultResponse() | ~111 |
+| 11:48 | Edited pcs-backend/app/schemas/filtration.py | 2→6 lines | ~97 |
+| 11:48 | Edited pcs-backend/app/schemas/cost_est.py | added 1 import(s) | ~50 |
+| 11:48 | Edited pcs-backend/app/schemas/cost_est.py | modified CostEstUpdateRequest() | ~114 |
+| 11:48 | Edited pcs-backend/app/schemas/cost_est.py | modified CostEstResultResponse() | ~112 |
+| 11:48 | Edited pcs-backend/app/schemas/cost_est.py | 3→8 lines | ~86 |
+| 11:48 | Edited pcs-backend/app/services/filtration/filtration_persist_service.py | 4→6 lines | ~42 |
+| 11:48 | Edited pcs-backend/app/services/cost_est/cost_est_persist_service.py | 4→6 lines | ~42 |
+| 11:48 | Edited pcs-backend/app/api/v1/vessel.py | 5→10 lines | ~104 |
+| 11:48 | Edited pcs-backend/app/api/v1/vessel.py | added 1 import(s) | ~40 |
+| 11:48 | Edited pcs-backend/app/api/v1/vessel.py | 9→14 lines | ~142 |
+| 11:49 | Edited pcs-backend/app/services/vessel/vessel_persist.py | 3→4 lines | ~50 |
+| 11:49 | Edited pcs-backend/app/services/vessel/vessel_persist.py | 1→3 lines | ~59 |
+| 11:49 | Edited pcs-backend/app/services/vessel/vessel_persist.py | 7→9 lines | ~103 |
+| 11:49 | Edited pcs-backend/app/api/v1/sep_equip.py | 4→9 lines | ~90 |
+| 11:49 | Edited pcs-backend/app/api/v1/sep_equip.py | added 1 import(s) | ~42 |
+| 11:49 | Edited pcs-backend/app/api/v1/sep_equip.py | 7→12 lines | ~128 |
+| 11:49 | Edited pcs-backend/app/services/sep_equip/sep_equip_persist.py | 4→5 lines | ~47 |
+| 11:49 | Edited pcs-backend/app/services/sep_equip/sep_equip_persist.py | 1→3 lines | ~51 |
+| 11:49 | Edited pcs-backend/app/services/sep_equip/sep_equip_persist.py | 5→7 lines | ~64 |
+| 11:57 | Created pcs-backend/tests/models/test_data_sheet_json.py | — | ~5512 |
+| 11:57 | Edited pcs-backend/tests/models/test_data_sheet_json.py | 14→14 lines | ~111 |
+| 11:57 | Edited pcs-backend/tests/models/test_data_sheet_json.py | 14→14 lines | ~111 |
+| 11:58 | Created pcs-backend/scripts/backfill_data_sheet_json_record_hash.py | — | ~1817 |
+| 12:00 | Created pcs-backend/tests/scripts/test_backfill_data_sheet_json_record_hash.py | — | ~1486 |
+| 12:01 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | inline fix | ~58 |
+| 12:01 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | 6→8 lines | ~106 |
+| 12:01 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | expanded (+13 lines) | ~235 |
+| 12:01 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | modified feat() | ~35 |

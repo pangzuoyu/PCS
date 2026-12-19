@@ -29439,6 +29439,17 @@
               }
             ],
             "title": "Scaling Exponent"
+          },
+          "data_sheet_json": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CostEstDataSheet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PCS-DICT-007-SUP-014 §2.1 cost_estimate_json（客户端透传）"
           }
         },
         "type": "object",
@@ -29448,6 +29459,105 @@
         ],
         "title": "CostEstCreateRequest",
         "description": "POST /cost-est/results 直接创建请求（不走 calc）。\n\n必填：equipment_id + estimated_cost；其余字段 optional。"
+      },
+      "CostEstDataSheet": {
+        "properties": {
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata",
+            "description": "元数据（项目 / 版本 / 币种 / 汇率 / AACE 等级 / 数据来源 / 页签列表）"
+          },
+          "cost_summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Summary",
+            "description": "成本汇总（A/B/C/D 四类合计 + 应急费前总计）"
+          },
+          "cost_categories": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Categories",
+            "description": "成本分类（A 直接成本 10 专业 / B 间接成本 / C 税费 / D 业主成本；含 items / elements / risk_mapping）"
+          },
+          "risk_factors": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Factors",
+            "description": "风险因子（三角分布 min/mode/max）"
+          },
+          "monte_carlo_results": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monte Carlo Results",
+            "description": "蒙特卡洛模拟结果（迭代统计 + P10~P95 百分位）"
+          },
+          "contingency_recommendation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contingency Recommendation",
+            "description": "应急费建议（激进 / 推荐 / 保守三方案）"
+          },
+          "validation_checks": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation Checks",
+            "description": "验证检查（自检逻辑）"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "CostEstDataSheet",
+        "description": "`cost_est_results.data_sheet_json` —— SUP-014 §2.1（7 顶层键）。"
       },
       "CostEstDeleteResponse": {
         "properties": {
@@ -29633,6 +29743,17 @@
             "format": "date-time",
             "title": "Created At",
             "description": "创建时间"
+          },
+          "data_sheet_json": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CostEstDataSheet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PCS-DICT-007-SUP-014 §2.1 cost_estimate_json（客户端透传）"
           }
         },
         "type": "object",
@@ -29785,6 +29906,17 @@
               }
             ],
             "title": "Scaling Exponent"
+          },
+          "data_sheet_json": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CostEstDataSheet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PCS-DICT-007-SUP-014 §2.1 cost_estimate_json（客户端透传）"
           }
         },
         "additionalProperties": false,
@@ -33659,6 +33791,17 @@
               }
             ],
             "title": "Filter Velocity"
+          },
+          "data_sheet_json": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiltrationDataSheet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PCS-DICT-007 §9.1 filtration_data_sheet_json（客户端透传）"
           }
         },
         "type": "object",
@@ -33674,6 +33817,105 @@
         ],
         "title": "FiltrationCreateRequest",
         "description": "POST /filtration/results 直接创建请求（不走 calc）。\n\n业务字段子集（PATCH-style）：所有 10 业务字段均可填；filter_type /\nmedia_type + 3 平铺（area / cycle_time / pressure_drop）必填。"
+      },
+      "FiltrationDataSheet": {
+        "properties": {
+          "general": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "General",
+            "description": "总述（item_number / service / quantity_total / quantity_operating / quantity_spare / filter_type）"
+          },
+          "process_conditions": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process Conditions",
+            "description": "工况（流体名/状态/毒性/爆炸性/反冲洗介质/温压/密度/粘度/压降许可/设计流量等 14 键）"
+          },
+          "construction": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Construction",
+            "description": "构造（设计温压 / 壳体 OD 与长度 / 过滤精度 / 视镜 / 差压表 / 液位计）"
+          },
+          "screen_mesh_table": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Screen Mesh Table",
+            "description": "筛网规格表（每行：网宽 / 丝径 / 目数 / 每平方英寸孔数 / 开孔率）"
+          },
+          "nozzles": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nozzles",
+            "description": "接管表（每行：标记 / 用途 / 数量 / 压力等级 / DN / 法兰标准 / 配对法兰型式）"
+          },
+          "materials": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Materials",
+            "description": "材质（壳体 / 内件 / 接管管 / 法兰 / 垫片 / 紧固件）"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes",
+            "description": "备注条目"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "FiltrationDataSheet",
+        "description": "`filtration_results.data_sheet_json` —— DICT-007 §9.1（7 顶层键）。"
       },
       "FiltrationDeleteResponse": {
         "properties": {
@@ -33902,6 +34144,17 @@
             ],
             "title": "Updated At",
             "description": "更新时间"
+          },
+          "data_sheet_json": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiltrationDataSheet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PCS-DICT-007 §9.1 filtration_data_sheet_json（客户端透传）"
           }
         },
         "type": "object",
@@ -34066,6 +34319,17 @@
               }
             ],
             "title": "Filter Velocity"
+          },
+          "data_sheet_json": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiltrationDataSheet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PCS-DICT-007 §9.1 filtration_data_sheet_json（客户端透传）"
           }
         },
         "additionalProperties": false,
@@ -46275,6 +46539,87 @@
         "title": "SegmentRequest",
         "description": "单管段请求。"
       },
+      "SepEquipDataSheet": {
+        "properties": {
+          "equip_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equip Type",
+            "description": "设备类型（如 CYCLONE / MIST_ELIMINATOR / GRAVITY_SEPARATOR）"
+          },
+          "dimensions": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dimensions",
+            "description": "外形尺寸（diameter_mm / height_mm / inlet_w_mm / inlet_h_mm）"
+          },
+          "efficiency_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Efficiency Pct",
+            "description": "分离效率（%）"
+          },
+          "pressure_drop_kpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pressure Drop Kpa",
+            "description": "压降（kPa）"
+          },
+          "cut_diameter_micron": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cut Diameter Micron",
+            "description": "切割粒径（μm）"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method",
+            "description": "计算方法（如 Lapple）"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "SepEquipDataSheet",
+        "description": "`sep_equip_results.data_sheet_json` —— DICT-007 第八部分（6 顶层键）。\n\n⚠️ 这一节的 6 个键**全是标量 / 单层对象** ⇒ ⇒ ⇒ 顶层就**精确建模**\n（不属「叶子延后」那一档）。"
+      },
       "SignStepRequest": {
         "properties": {
           "version_id": {
@@ -54234,6 +54579,130 @@
         "title": "VersionSequenceConfig",
         "description": "版本序列配置（项目模板内嵌段，控制 A/B/C 版本号生成）。\n\n业务：skip_alpha_versions 控制是否跳过 A/B/C 字母版本（默认 False）；\nallowed_purposes 限定允许的版本目的（**13 值 `VersionPurpose`** · 空 = 不限制）；\nspecial_suffixes 特殊后缀（如 `[\"R\"]` = Demolition P&IDs）。\n\n⚠️ **批 I 换了词表**：旧版是 `[\"DRAFT\",\"PUBLISHED\",\"CHANGE_NOTICE\"]`\n⇒ ⇒ ⇒ 那三个值**不在** 13 值 `VersionPurpose` 里 ⇒ ⇒ ⇒ 迁移 `p10_012`\n把存量值**置 NULL**（= 不限制）⇒ ⇒ ⇒ 否则模板一落库就把签发全拒。"
       },
+      "VesselDataSheet": {
+        "properties": {
+          "general": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "General",
+            "description": "总述（item_number / service / specification / quantity / pid_no / position / operating_mode）"
+          },
+          "process_design": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process Design",
+            "description": "工艺设计（介质 / 流体特性 / 各相流量 / 温压 / 密度 / 停留时间 / 液位 / 保温类型 / 泄放设定压力）"
+          },
+          "mechanical_design": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mechanical Design",
+            "description": "机械设计（规范 / 容器等级 / 设计温压 / 腐蚀裕量 / 封头 / 支撑 / 抗震 / 规范清单）"
+          },
+          "materials": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Materials",
+            "description": "材质（壳体 / 封头 / 夹套 / 接管 / 法兰 / 垫片 / 紧固件 / 鞍座 / 支撑圈 等）"
+          },
+          "fabrication_inspection": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fabrication Inspection",
+            "description": "制造与检验（焊接规范 / 试块 / NDE / 焊后热处理 / 水压试验 / 气密试验 / 防腐 / 名牌）"
+          },
+          "weights": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights",
+            "description": "重量（金属 / 内件 / 平台爬梯 / 充水 / 发运 / 保温 / 非金属衬里 / 防火）"
+          },
+          "nozzles": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nozzles",
+            "description": "接管表"
+          },
+          "remarks": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remarks",
+            "description": "备注条目"
+          },
+          "sketch_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sketch Ref",
+            "description": "图纸引用"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "VesselDataSheet",
+        "description": "`vessel_results.data_sheet_json` —— DICT-007 §2.2（9 顶层键）。\n\n⚠️ **只覆盖卧式 / 立式容器**（HORIZONTAL_VESSEL / VERTICAL_VESSEL）。\n板式塔（§2.3）/ 填料塔 / 球罐 / 反应器的顶层键集**不同**\n⇒ ⇒ ⇒ 不在此模型里（铺开批另立）。"
+      },
       "WaterBalanceRequest": {
         "properties": {
           "q_w_m3_s": {
@@ -56002,6 +56471,17 @@
             "type": "object",
             "title": "Params",
             "description": "设备类型对应参数（字段名匹配对应 Input dataclass）"
+          },
+          "data_sheet_json": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SepEquipDataSheet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PCS-DICT-007 第八部分 sep_equip_data_sheet_json（客户端透传）"
           }
         },
         "type": "object",
@@ -56102,6 +56582,17 @@
               }
             ],
             "description": "P6-4 T2 两相分离器尺寸（C-08 V1.2）；None = V1.0 兼容不计算"
+          },
+          "data_sheet_json": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VesselDataSheet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PCS-DICT-007 第二部分 §2.2 vessel_data_sheet_json（客户端透传）"
           }
         },
         "type": "object",

@@ -100,7 +100,7 @@ graph LR
 | `api.v1.report` | `app.api.v1` · `app.core.config` · `app.core.task_names` · `app.db.session` · `app.models.report` · `app.schemas.report` · `app.services._sliding_window_rate_limit` · `app.services.audit_service` · `app.services.exceptions` · `app.services.report` |
 | `api.v1.report_builder` | `app.api.v1` · `app.core.acl` · `app.core.limits` · `app.db.session` · `app.models.report` · `app.schemas.report_builder` · `app.services.exceptions` · `app.services.notifications` · `app.services.report` · `app.services.user_project_service` |
 | `api.v1.restriction` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.schemas.restriction` · `app.services.restriction` |
-| `api.v1.sep_equip` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.models.system` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.sep_equip` |
+| `api.v1.sep_equip` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.models.system` · `app.schemas.data_sheet` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.sep_equip` |
 | `api.v1.signature_matrices` | `app.api.v1` · `app.db.session` · `app.models.deliverable` · `app.schemas.signature_matrix` · `app.services.signature_matrix_service` |
 | `api.v1.sim_imports_query` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.sim_import` |
 | `api.v1.status` | `app.api.v1` · `app.core.config` · `app.db.session` |
@@ -112,7 +112,7 @@ graph LR
 | `api.v1.thermosiphon` | `app.api.v1` · `app.schemas.thermosiphon` · `app.services.heat` |
 | `api.v1.user_projects` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.services.user_project_service` |
 | `api.v1.util` | `app.api.v1` · `app.db.session` · `app.models.util` · `app.schemas.util` · `app.services._sliding_window_rate_limit` · `app.services.exceptions` · `app.services.util` |
-| `api.v1.vessel` | `app.api.v1` · `app.db.session` · `app.models.system` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.vessel` |
+| `api.v1.vessel` | `app.api.v1` · `app.db.session` · `app.models.system` · `app.schemas.data_sheet` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.vessel` |
 | `api.v1.workflow_progress` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.schemas.workflow_progress` · `app.services.workflow_progress_service` |
 | `api.v1.workspaces` | `app.api.v1` · `app.core.enums` · `app.db.session` · `app.models.project` · `app.schemas.workspace` · `app.services.advisory_lock` · `app.services.exceptions` · `app.services.workspace_service` |
 | `api.v1.ws` | `app.api.v1` · `app.core.config` · `app.core.errors` · `app.db.session` · `app.services.broadcaster` · `app.services.user_status_service` |
@@ -149,13 +149,14 @@ graph LR
 | `schemas.common` | `app.schemas.payload_base` |
 | `schemas.config` | `app.core.enums` |
 | `schemas.cool_tower` | `app.schemas.edit_conflict` · `app.schemas.payload_base` |
-| `schemas.cost_est` | `app.schemas.edit_conflict` |
+| `schemas.cost_est` | `app.schemas.data_sheet` · `app.schemas.edit_conflict` |
+| `schemas.data_sheet` | `app.schemas.payload_base` |
 | `schemas.deliverable` | `app.core.enums` |
 | `schemas.deliverable_progress` | `app.schemas.workflow_progress` |
 | `schemas.deliverable_write` | `app.core.enums` |
 | `schemas.equip_lib` | `app.schemas.config` |
 | `schemas.equip_list` | `app.core.enums` |
-| `schemas.filtration` | `app.schemas.edit_conflict` |
+| `schemas.filtration` | `app.schemas.data_sheet` · `app.schemas.edit_conflict` |
 | `schemas.flare` | `app.schemas.edit_conflict` |
 | `schemas.heat` | `app.schemas.payload_base` |
 | `schemas.notification` | `app.core.enums` |

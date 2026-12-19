@@ -75,6 +75,8 @@ _FILTRATION_UPDATE_FIELDS: frozenset[str] = frozenset(
         "permeability_k",
         "porosity_eps",
         "filter_velocity",
+        # 批 4b（TODO-026）：PCS-DICT-007 §9.1 数据表子结构（客户端透传容器）
+        "data_sheet_json",
     }
 )
 
