@@ -8487,3 +8487,16 @@
 | 19:11 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | inline fix | ~23 |
 | 19:11 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | inline fix | ~35 |
 | 19:40 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4-todo039.md | — | ~1940 |
+| 19:47 | Created pcs-frontend/src/constants/equipSourceModules.json | — | ~29 |
+| 19:47 | Created pcs-backend/tests/architecture/test_equip_source_modules.py | — | ~776 |
+| 19:47 | Created pcs-frontend/src/pages/NotFoundPage.tsx | — | ~150 |
+| 19:47 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | added 1 import(s) | ~60 |
+| 19:47 | Edited pcs-frontend/src/pages/equip/EquipmentListPage.tsx | 10→9 lines | ~92 |
+| 19:47 | Edited pcs-frontend/src/App.tsx | added 1 import(s) | ~41 |
+| 19:47 | Edited pcs-frontend/src/App.tsx | 7→11 lines | ~99 |
+| 19:47 | Edited pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx | expanded (+25 lines) | ~491 |
+| 19:47 | Created pcs-frontend/tests/pages/NotFoundPage.test.tsx | — | ~513 |
+| 19:48 | Edited TODOS.md | inline fix | ~39 |
+| 19:48 | Edited TODOS.md | inline fix | ~33 |
+| 19:48 | Edited TODOS.md | 4→2 lines | ~45 |
+| 19:48 | Edited TODOS.md | 5→7 lines | ~197 |

@@ -109,6 +109,31 @@ describe('EquipmentListPage — 筛选', () => {
       expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ source_module: 'HEAT' }));
     });
   });
+
+  it('来源下拉 = 后端 8 个模块（含 COOL_TOWER / PSYCHRO / OPEN_CHANNEL，无 MANUAL）', async () => {
+    render(<EquipmentListPage />);
+    await waitFor(() => expect(list).toHaveBeenCalled());
+    const box = screen.getByTestId('equipment-filter-source');
+    const selector = box.querySelector('.ant-select-selector') as HTMLElement;
+    fireEvent.mouseDown(selector);
+    await waitFor(() => expect(document.querySelector('.ant-select-dropdown')).toBeTruthy());
+    const dropdown = document.querySelector('.ant-select-dropdown') as HTMLElement;
+    const labels = Array.from(dropdown.querySelectorAll('.ant-select-item')).map(
+      (el) => el.textContent,
+    );
+    expect(labels).toEqual([
+      '全部来源',
+      'PUMP',
+      'VESSEL',
+      'HEAT',
+      'PSV',
+      'CV',
+      'COOL_TOWER',
+      'PSYCHRO',
+      'OPEN_CHANNEL',
+    ]);
+    expect(labels).not.toContain('MANUAL');
+  });
 });
 
 describe('EquipmentListPage — 设备状态词表（TODO-239）', () => {

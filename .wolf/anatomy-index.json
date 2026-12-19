@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-19T11:40:09.597Z",
-    "fileCount": 2233,
+    "lastScanned": "2026-12-19T11:48:41.666Z",
+    "fileCount": 2237,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "9a628780397bd0152a6f6663d4910ab933cf5bb3da601326bbe34e799aac4ca4",
-    "storeUpdatedAt": "2026-12-19T11:40:09.614Z",
-    "rootHash": "3d5be9aecc61b7ea"
+    "renderedHash": "91662b325dcb42a00e8c4df1286f1813867c06c89badc9782dc9f1f149a928b3",
+    "storeUpdatedAt": "2026-12-19T11:48:41.680Z",
+    "rootHash": "4eb35e7ffdb48c80"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12353,11 +12353,11 @@
     },
     "TODOS.md": {
       "description": "TODOS.md — PCS 延后工作清单",
-      "tokens": 54731,
-      "hash": "46158dfceb4aa618",
-      "size": 350379,
-      "mtimeMs": 1797678699938.1765,
-      "updatedAt": "2026-12-19T11:11:39.998Z",
+      "tokens": 52888,
+      "hash": "9c03dcbcf638b184",
+      "size": 339138,
+      "mtimeMs": 1797680921605.9045,
+      "updatedAt": "2026-12-19T11:48:41.666Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/util/EnergySummaryAggregatePage.tsx": {
@@ -13812,18 +13812,18 @@
     },
     "pcs-frontend/src/App.tsx": {
       "description": "治理页的**允许角色**（照后端 `require_roles`）。",
-      "tokens": 2228,
-      "hash": "2d2649f4f2cb9ad4",
-      "size": 8721,
-      "mtimeMs": 1797616870964.6692,
-      "updatedAt": "2026-12-18T18:01:11.022Z",
+      "tokens": 2290,
+      "hash": "c75d3af87f0a51cb",
+      "size": 9016,
+      "mtimeMs": 1797680869890.965,
+      "updatedAt": "2026-12-19T11:47:49.952Z",
       "source": "hook",
       "symbols": [
         {
           "name": "App",
           "kind": "fn",
-          "startLine": 217,
-          "endLine": 223,
+          "startLine": 222,
+          "endLine": 228,
           "tokens": 38
         }
       ]
@@ -51860,11 +51860,11 @@
     },
     "pcs-frontend/src/pages/equip/EquipmentListPage.tsx": {
       "description": "EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。",
-      "tokens": 3303,
-      "hash": "b29da8191928ba76",
-      "size": 13866,
-      "mtimeMs": 1797616880192.223,
-      "updatedAt": "2026-12-18T18:01:20.251Z",
+      "tokens": 3318,
+      "hash": "94c7f8a1d37cf2b7",
+      "size": 13949,
+      "mtimeMs": 1797680868460.9946,
+      "updatedAt": "2026-12-19T11:47:48.526Z",
       "source": "hook",
       "symbols": [
         {
@@ -51908,11 +51908,11 @@
     },
     "pcs-frontend/tests/pages/equip/EquipmentListPage.test.tsx": {
       "description": "EquipmentListPage 测试（P10-C · T3 · TODO-157）。",
-      "tokens": 2602,
-      "hash": "6da5e860c194ca14",
-      "size": 10365,
-      "mtimeMs": 1797007457462.5842,
-      "updatedAt": "2026-12-11T16:44:17.515Z",
+      "tokens": 2898,
+      "hash": "5ce6ad7b6dc24df5",
+      "size": 11436,
+      "mtimeMs": 1797680876348.8315,
+      "updatedAt": "2026-12-19T11:47:56.413Z",
       "source": "hook"
     },
     "pcs-backend/app/api/v1/equip_list.py": {
@@ -85714,6 +85714,72 @@
       "size": 8849,
       "mtimeMs": 1797680409544.5964,
       "updatedAt": "2026-12-19T11:40:09.597Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/constants/equipSourceModules.json": {
+      "description": "",
+      "tokens": 29,
+      "hash": "9eff8ea56f3cc2a3",
+      "size": 99,
+      "mtimeMs": 1797680859978.1707,
+      "updatedAt": "2026-12-19T11:47:40.034Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/architecture/test_equip_source_modules.py": {
+      "description": "前端设备台账来源词表 ↔ 后端 `SOURCE_MODULE_SPECS`（批 5 · `TODO-350`）。",
+      "tokens": 776,
+      "hash": "f051d23b59af2c95",
+      "size": 3379,
+      "mtimeMs": 1797680864027.0867,
+      "updatedAt": "2026-12-19T11:47:44.082Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_frontend_modules",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 48,
+          "tokens": 93
+        },
+        {
+          "name": "_backend_modules",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 75,
+          "tokens": 286
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 84,
+          "tokens": 66
+        },
+        {
+          "name": "test_",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 90,
+          "tokens": 72
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/NotFoundPage.tsx": {
+      "description": "未知路由的 404 页（TODO-352）—— 替换 React Router 的默认开发者错误页。",
+      "tokens": 150,
+      "hash": "0854d4a37519b3a9",
+      "size": 595,
+      "mtimeMs": 1797680864784.0708,
+      "updatedAt": "2026-12-19T11:47:44.837Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/pages/NotFoundPage.test.tsx": {
+      "description": "未知路由 404 页（TODO-352）。",
+      "tokens": 513,
+      "hash": "a7b2da2d0b1889dc",
+      "size": 2019,
+      "mtimeMs": 1797680878684.7834,
+      "updatedAt": "2026-12-19T11:47:58.741Z",
       "source": "hook"
     }
   }

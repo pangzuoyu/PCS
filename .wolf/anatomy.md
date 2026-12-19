@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T11:40:09.597Z
-> Files: 2233 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T11:48:41.666Z
+> Files: 2237 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4865 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
 - `README.md` — Project documentation (~3346 tok)
-- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~54731 tok)
+- `TODOS.md` — TODOS.md — PCS 延后工作清单 (~52888 tok)
 
 ## .claude/rules/
 
@@ -2374,6 +2374,7 @@
 - `test_deliverable_sign_status_writes.py` — `deliverables.sign_status` 的**写点**架构棘轮（TODO-248 · TODO-249）。 (~2742 tok)
 - `test_edit_conflict_contract.py` — 编辑冲突的 409 契约必须**在 OpenAPI 里**（P9A-5 追加）。 (~962 tok)
 - `test_equip_publish_roles.py` — 前端**发布角色表** ↔ 后端发布闸（批 3 · `TODO-312` · 裁决 B3-1）。 (~1596 tok)
+- `test_equip_source_modules.py` — 前端设备台账来源词表 ↔ 后端 `SOURCE_MODULE_SPECS`（批 5 · `TODO-350`）。 (~776 tok)
 - `test_equipment_status_vocabulary.py` — 前端设备状态词表 ↔ 后端 `EquipmentStatus` 枚举（TODO-239）。 (~612 tok)
 - `test_frontend_config_contract.py` — 前端治理面契约快照 ↔ 后端真身（裁决实施批 G · `TODO-326`）。 (~920 tok)
 - `test_frontend_state_machine_seed.py` — 前端 MSW 的状态机 seed ↔ 后端真身（P9B-2 · T10 · R-19）。 (~648 tok)
@@ -2738,7 +2739,7 @@
 
 ## pcs-frontend/src/
 
-- `App.tsx` — 治理页的**允许角色**（照后端 `require_roles`）。 (~2228 tok)
+- `App.tsx` — 治理页的**允许角色**（照后端 `require_roles`）。 (~2290 tok)
 - `main.tsx` — Dev 环境挂载 MSW worker；prod 构建时本 if 块被 tree-shake 移除 (~280 tok)
 - `vite-env.d.ts` — 是否挂 MSW（评审 #23 · 2026-11-12）。 (~196 tok)
 
@@ -2807,6 +2808,7 @@
 - `equipmentStatus.json` (~20 tok)
 - `equipPublish.ts` — 设备表发布的**角色口径**（批 3 · `TODO-312` · 裁决 B3-1）。 (~506 tok)
 - `equipPublishRoles.json` (~32 tok)
+- `equipSourceModules.json` (~29 tok)
 
 ## pcs-frontend/src/hooks/
 
@@ -2869,6 +2871,7 @@
 
 - `DashboardPage.tsx` — DashboardPage (~584 tok)
 - `LoginPage.tsx` — MOCK_ACCOUNTS — renders form (~857 tok)
+- `NotFoundPage.tsx` — 未知路由的 404 页（TODO-352）—— 替换 React Router 的默认开发者错误页。 (~150 tok)
 - `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~6064 tok)
 
 ## pcs-frontend/src/pages/admin/
@@ -2914,7 +2917,7 @@
 ## pcs-frontend/src/pages/equip/
 
 - `EquipListPublishPage.tsx` — EquipListPublishPage —— 设备表发布向导（ADR-0025 · 批 3 · `TODO-312`）。 (~3890 tok)
-- `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~3303 tok)
+- `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~3318 tok)
 
 ## pcs-frontend/src/pages/heat/
 
@@ -3111,6 +3114,7 @@
 
 - `DashboardPage.test.tsx` — 仪表盘的**守卫条件**（评审 #24 · P10-F · F2-T2）。 (~1140 tok)
 - `equipListPublish.test.tsx` — EquipListPublishPage 测试（批 3 · `TODO-312` · ADR-0025 · 裁决 B3-1）。 (~2922 tok)
+- `NotFoundPage.test.tsx` — 未知路由 404 页（TODO-352）。 (~513 tok)
 - `pipeNetTopology.test.tsx` — PIPE_NET 完整版纯函数测试（TODO-040）： (~1176 tok)
 - `projectScopeRatchet.test.tsx` — **项目 / 工作区作用域**的棘轮（批 A3 · T1-d · TODO-167）。 (~2079 tok)
 - `routeWrappers.fetch.test.tsx` — `useFetch` 的失败态 + **401 与 axios 通道共用一份真相源**（P10-F · 评审 #9）。 (~3576 tok)
@@ -3162,7 +3166,7 @@
 
 ## pcs-frontend/tests/pages/equip/
 
-- `EquipmentListPage.test.tsx` — EquipmentListPage 测试（P10-C · T3 · TODO-157）。 (~2602 tok)
+- `EquipmentListPage.test.tsx` — EquipmentListPage 测试（P10-C · T3 · TODO-157）。 (~2898 tok)
 
 ## pcs-frontend/tests/pages/pipe/
 
