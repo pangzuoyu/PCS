@@ -64,7 +64,23 @@ from dataclasses import dataclass, field
 # 与无 `additionalProperties` 的无结构 object 仍算裸。
 # 实测 50 = 12 个类型化 map + 37 个无类型 map + 1 个无结构 object。
 # 修口径后 50 → 38；随后 A6 的 6 个 result 载荷补结构 ⇒ 38 → 32。
-BASELINE_BARE_FIELDS = 32
+#
+# ⚠️ **32 → 0 的下调说明**（批 4 收尾 · `TODO-039`）：
+# 残余 32 个裸字段全部落成类型化 map（`TODO-356` 口径）：
+# - 27 个 `dict[str, JsonValue]`（JSON 任意值 map）：
+#   config `content_json` ×2 / `DiffResponse.added|removed|changed` ·
+#   deliverable `record_snapshot_json` / `signature_summary_json` ·
+#   pipe_codes `format_definition_json` ×3 · pipe_classes
+#   `data|override|override_json|effective` · stream_symbols `override` ·
+#   psv_standard_profiles `standard_refs_json` ×2 · imports `preview` ·
+#   streams `UpdateStreamRequest.payload` · equip_lib `key_dimensions` ·
+#   pipe_class `allowable_stress_json` ×3 · psv `scenario_params|sizing_params` ·
+#   sep_equip `params` · `ValidationError.ctx`（OpenAPI 后处理）
+# - 5 个具体值类型 map：util `consumption_json: dict[str,float]` ·
+#   audit `orphan_records: dict[str,list[str]]` · stream
+#   `composition_json: dict[str,float]` · pipe_codes
+#   `input_segments|segments: dict[str,str]`
+BASELINE_BARE_FIELDS = 0
 
 # 这些键出现任一即视为「已定义」，不计入裸字段
 _TYPED_KEYS = ("$ref", "allOf", "oneOf", "anyOf", "prefixItems")

@@ -29962,7 +29962,9 @@
             "title": "Config Name"
           },
           "format_definition_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Format Definition Json"
           }
@@ -30139,7 +30141,9 @@
             "title": "Description"
           },
           "format_definition_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Format Definition Json"
           },
@@ -30167,7 +30171,9 @@
       "CreateVersionRequest": {
         "properties": {
           "content_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Content Json",
             "description": "版本内容 JSON（任意非语义行 schema）"
@@ -31629,12 +31635,16 @@
             "$ref": "#/components/schemas/DeliverableSignStatus"
           },
           "record_snapshot_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Record Snapshot Json"
           },
           "signature_summary_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Signature Summary Json"
           },
@@ -31953,19 +31963,25 @@
       "DiffResponse": {
         "properties": {
           "added": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Added",
             "description": "新增字段 {path: value}"
           },
           "removed": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Removed",
             "description": "删除字段 {path: value}"
           },
           "changed": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Changed",
             "description": "修改字段 {path: {from, to}}"
@@ -32651,7 +32667,9 @@
             "description": "重量 kg"
           },
           "key_dimensions": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Key Dimensions",
             "description": "关键尺寸，必填（至少一键）"
@@ -33150,7 +33168,12 @@
             "description": "删除操作者 user_id"
           },
           "orphan_records": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
             "type": "object",
             "title": "Orphan Records",
             "description": "被 SET NULL 的 utility_* 记录"
@@ -35618,7 +35641,9 @@
             "title": "Project Id"
           },
           "input_segments": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "type": "string"
+            },
             "type": "object",
             "title": "Input Segments",
             "default": {}
@@ -37322,6 +37347,7 @@
         "title": "IssuanceMatrixUnbindResponse",
         "description": "解绑结果（**签发链**）。"
       },
+      "JsonValue": {},
       "JumpCalcRequest": {
         "properties": {
           "project_id": {
@@ -40558,7 +40584,9 @@
             "description": "流体服务（工艺介质类别）"
           },
           "allowable_stress_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Allowable Stress Json",
             "description": "许用应力表 {温度(°C): 应力 MPa}"
@@ -40708,7 +40736,9 @@
             "description": "流体服务（工艺介质类别）"
           },
           "allowable_stress_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Allowable Stress Json",
             "description": "许用应力表 {温度(°C): 应力 MPa}"
@@ -40864,7 +40894,9 @@
             "description": "流体服务（工艺介质类别）"
           },
           "allowable_stress_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Allowable Stress Json",
             "description": "许用应力表 {温度(°C): 应力 MPa}"
@@ -41949,7 +41981,9 @@
             "description": "项目级管号等级名"
           },
           "data": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Data",
             "description": "项目级覆盖字段字典"
@@ -41974,7 +42008,9 @@
             "title": "Class Name"
           },
           "effective": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Effective"
           }
@@ -42035,7 +42071,9 @@
           "snapshot_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
                 "type": "object"
               },
               {
@@ -42045,7 +42083,9 @@
             "title": "Snapshot Json"
           },
           "override_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Override Json"
           },
@@ -42070,7 +42110,9 @@
       "ProjectPipeClassOverrideRequest": {
         "properties": {
           "override": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Override",
             "description": "覆盖字段字典（与公司级同名字段覆盖）"
@@ -42136,7 +42178,9 @@
       "ProjectSymbolUpdateRequest": {
         "properties": {
           "override": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Override",
             "default": {}
@@ -49468,7 +49512,9 @@
             "description": "标准集代号：API / GB / CUSTOM 自定义"
           },
           "standard_refs_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Standard Refs Json",
             "description": "各子标准、版本、条款映射"
@@ -49675,7 +49721,9 @@
             "description": "sim_imports PK；commit 阶段传入"
           },
           "preview": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Preview",
             "description": "预览内容（与原 stateless preview 同结构）"
@@ -50311,7 +50359,9 @@
           "composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -50324,7 +50374,9 @@
           "vapor_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -50337,7 +50389,9 @@
           "liquid_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -51769,7 +51823,9 @@
           "composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -51782,7 +51838,9 @@
           "vapor_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -51795,7 +51853,9 @@
           "liquid_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -52346,7 +52406,9 @@
             "description": "质量流量 kg/h"
           },
           "composition_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "type": "number"
+            },
             "type": "object",
             "title": "Composition Json",
             "description": "组成 CAS→摩尔分率"
@@ -52354,7 +52416,9 @@
           "vapor_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -52367,7 +52431,9 @@
           "liquid_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -52519,7 +52585,9 @@
           "composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -52532,7 +52600,9 @@
           "vapor_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -52545,7 +52615,9 @@
           "liquid_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -54211,7 +54283,9 @@
       "UpdateProjectConfigRequest": {
         "properties": {
           "format_definition_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Format Definition Json"
           }
@@ -54226,7 +54300,9 @@
       "UpdateStreamRequest": {
         "properties": {
           "payload": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Payload",
             "description": "StreamUpdate 字段子集"
@@ -54284,7 +54360,9 @@
           "format_definition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
                 "type": "object"
               },
               {
@@ -54322,7 +54400,9 @@
             "description": "标准集代号：API / GB / CUSTOM 自定义"
           },
           "standard_refs_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Standard Refs Json",
             "description": "子标准引用（fire_case/relief_area/orifice 等子项）"
@@ -55988,7 +56068,9 @@
             "title": "Business Date"
           },
           "consumption_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "type": "number"
+            },
             "type": "object",
             "title": "Consumption Json"
           },
@@ -56191,7 +56273,9 @@
             "default": []
           },
           "segments": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "type": "string"
+            },
             "type": "object",
             "title": "Segments",
             "default": {}
@@ -56283,7 +56367,10 @@
           },
           "ctx": {
             "type": "object",
-            "title": "Context"
+            "title": "Context",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            }
           }
         },
         "type": "object",
@@ -56665,7 +56752,9 @@
             "description": "版本状态"
           },
           "content_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Content Json",
             "description": "版本内容 JSON"
@@ -58243,13 +58332,17 @@
             "description": "泄放场景：FIRE 火灾 / CLOSED_VALVE 出口阀关断 / REACTION_RUNAWAY 反应失控 / THERMAL_EXPANSION 热膨胀"
           },
           "scenario_params": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Scenario Params",
             "description": "工况参数：按 relief_scenario 路由 FireCaseInput / ClosedValveInput / ReactionRunawayInput / ThermalExpansionInput 对应字段"
           },
           "sizing_params": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Sizing Params",
             "description": "ReliefAreaInput 字段（phase + P_back + P_set + ...）"
@@ -58772,7 +58865,9 @@
             "description": "分离设备类型：CYCLONE 旋风 / MIST_ELIMINATOR 除雾器 / GRAVITY 重力 / VANE 折流板 / FIBER 纤维"
           },
           "params": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Params",
             "description": "设备类型对应参数（字段名匹配对应 Input dataclass）"

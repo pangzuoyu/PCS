@@ -31,7 +31,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -66,7 +66,7 @@ class StandardProfileResponse(BaseModel):
     profile_code: str = Field(
         ..., description="标准集代号：API / GB / CUSTOM 自定义"
     )
-    standard_refs_json: dict[str, Any] = Field(
+    standard_refs_json: dict[str, JsonValue] = Field(
         ..., description="各子标准、版本、条款映射"
     )
     approval_json: dict[str, Any] | None = Field(
@@ -91,7 +91,7 @@ class UpsertStandardProfileRequest(BaseModel):
     profile_code: StandardProfileCodeLit = Field(
         ..., description="标准集代号：API / GB / CUSTOM 自定义"
     )
-    standard_refs_json: dict[str, Any] = Field(
+    standard_refs_json: dict[str, JsonValue] = Field(
         ...,
         description="子标准引用（fire_case/relief_area/orifice 等子项）",
     )

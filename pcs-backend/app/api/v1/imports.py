@@ -30,7 +30,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
@@ -67,7 +67,9 @@ class StatefulPreviewResponse(BaseModel):
     """stateful preview 响应：import_id + 预览内容。"""
 
     import_id: uuid.UUID = Field(..., description="sim_imports PK；commit 阶段传入")
-    preview: dict = Field(..., description="预览内容（与原 stateless preview 同结构）")
+    preview: dict[str, JsonValue] = Field(
+        ..., description="预览内容（与原 stateless preview 同结构）"
+    )
 
 
 # ---------------------------------------------------------------------------

@@ -25,10 +25,10 @@
 from __future__ import annotations
 
 import uuid
-from typing import Annotated, Any, Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._errors import to_http_error as _to_http
@@ -83,14 +83,14 @@ class CalculateRequest(BaseModel):
         description="泄放场景：FIRE 火灾 / CLOSED_VALVE 出口阀关断 / "
         "REACTION_RUNAWAY 反应失控 / THERMAL_EXPANSION 热膨胀",
     )
-    scenario_params: dict[str, Any] = Field(
+    scenario_params: dict[str, JsonValue] = Field(
         ...,
         description=(
             "工况参数：按 relief_scenario 路由 FireCaseInput / ClosedValveInput / "
             "ReactionRunawayInput / ThermalExpansionInput 对应字段"
         ),
     )
-    sizing_params: dict[str, Any] = Field(
+    sizing_params: dict[str, JsonValue] = Field(
         ...,
         description="ReliefAreaInput 字段（phase + P_back + P_set + ...）",
     )

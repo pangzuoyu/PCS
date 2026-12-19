@@ -14,7 +14,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 from app.core.enums import DeliverableSignStatus, DeliverableType
 
@@ -143,8 +143,8 @@ class DeliverableSnapshotResponse(BaseModel):
     doc_no: str
     # ⚠️ 同 `DeliverableResponse.sign_status`：声明成枚举 ⇒ 契约带词表（评审 #6）。
     sign_status: DeliverableSignStatus
-    record_snapshot_json: dict[str, Any] = Field(default_factory=dict)
-    signature_summary_json: dict[str, Any] = Field(default_factory=dict)
+    record_snapshot_json: dict[str, JsonValue] = Field(default_factory=dict)
+    signature_summary_json: dict[str, JsonValue] = Field(default_factory=dict)
     bindings: list[RecordBindingResponse]
 
 class DeliverableActionRow(BaseModel):

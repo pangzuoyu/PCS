@@ -5,7 +5,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, JsonValue
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
@@ -58,7 +58,7 @@ class ProjectSymbolUpdateRequest(BaseModel):
     payload.model_dump(exclude_none=True) 排除 None 避免无意清空。
     """
 
-    override: dict = {}
+    override: dict[str, JsonValue] = {}
     name: str | None = None
     category: str | None = None
     is_active: bool | None = None

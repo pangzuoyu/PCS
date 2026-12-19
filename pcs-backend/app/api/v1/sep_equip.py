@@ -25,10 +25,10 @@
 from __future__ import annotations
 
 import uuid
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -60,7 +60,7 @@ class CalculateRequest(BaseModel):
         description="分离设备类型：CYCLONE 旋风 / MIST_ELIMINATOR 除雾器 / "
         "GRAVITY 重力 / VANE 折流板 / FIBER 纤维",
     )
-    params: dict[str, Any] = Field(
+    params: dict[str, JsonValue] = Field(
         ...,
         description="设备类型对应参数（字段名匹配对应 Input dataclass）",
     )

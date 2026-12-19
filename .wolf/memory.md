@@ -8422,3 +8422,68 @@
 | 19:00 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | expanded (+8 lines) | ~188 |
 | 19:00 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | 5→7 lines | ~168 |
 | 19:00 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4-cleanup.md | — | ~2258 |
+| 19:08 | Edited pcs-backend/app/schemas/config.py | 4→4 lines | ~28 |
+| 19:08 | Edited pcs-backend/app/schemas/config.py | inline fix | ~26 |
+| 19:08 | Edited pcs-backend/app/schemas/config.py | 2→2 lines | ~44 |
+| 19:08 | Edited pcs-backend/app/schemas/config.py | 3→3 lines | ~85 |
+| 19:08 | Edited pcs-backend/app/schemas/deliverable.py | inline fix | ~18 |
+| 19:08 | Edited pcs-backend/app/schemas/deliverable.py | 2→2 lines | ~45 |
+| 19:08 | Edited pcs-backend/app/schemas/util.py | 2→2 lines | ~19 |
+| 19:08 | Edited pcs-backend/app/schemas/audit.py | 1→3 lines | ~31 |
+| 19:08 | Edited pcs-backend/app/schemas/equip_lib.py | inline fix | ~19 |
+| 19:08 | Edited pcs-backend/app/schemas/equip_lib.py | 1→3 lines | ~28 |
+| 19:08 | Edited pcs-backend/app/schemas/equip_lib.py | inline fix | ~24 |
+| 19:08 | Edited pcs-backend/app/schemas/pipe_class.py | inline fix | ~19 |
+| 19:08 | Edited pcs-backend/app/schemas/pipe_class.py | modified Field() | ~37 |
+| 19:08 | Edited pcs-backend/app/schemas/stream.py | 7→9 lines | ~91 |
+| 19:08 | Edited pcs-backend/app/schemas/stream.py | 3→3 lines | ~72 |
+| 19:08 | Edited pcs-backend/app/schemas/stream.py | 3→3 lines | ~36 |
+| 19:08 | Edited pcs-backend/app/api/v1/pipe_codes.py | inline fix | ~12 |
+| 19:08 | Edited pcs-backend/app/api/v1/pipe_codes.py | 4→4 lines | ~39 |
+| 19:08 | Edited pcs-backend/app/api/v1/pipe_codes.py | 3→3 lines | ~37 |
+| 19:08 | Edited pcs-backend/app/api/v1/pipe_codes.py | modified UpdateProjectConfigRequest() | ~85 |
+| 19:08 | Edited pcs-backend/app/api/v1/pipe_codes.py | 2→2 lines | ~18 |
+| 19:08 | Edited pcs-backend/app/api/v1/pipe_codes.py | 3→3 lines | ~22 |
+| 19:08 | Edited pcs-backend/app/api/v1/pipe_classes.py | inline fix | ~14 |
+| 19:08 | Edited pcs-backend/app/api/v1/pipe_classes.py | 3→3 lines | ~29 |
+| 19:08 | Edited pcs-backend/app/api/v1/pipe_classes.py | 3→3 lines | ~32 |
+| 19:08 | Edited pcs-backend/app/api/v1/pipe_classes.py | 3→3 lines | ~30 |
+| 19:08 | Edited pcs-backend/app/api/v1/pipe_classes.py | 3→3 lines | ~22 |
+| 19:08 | Edited pcs-backend/app/api/v1/stream_symbols.py | inline fix | ~12 |
+| 19:08 | Edited pcs-backend/app/api/v1/stream_symbols.py | inline fix | ~12 |
+| 19:08 | Edited pcs-backend/app/api/v1/psv_standard_profiles.py | inline fix | ~14 |
+| 19:08 | Edited pcs-backend/app/api/v1/psv_standard_profiles.py | 3→3 lines | ~29 |
+| 19:08 | Edited pcs-backend/app/api/v1/psv_standard_profiles.py | 4→4 lines | ~39 |
+| 19:08 | Edited pcs-backend/app/api/v1/psv.py | 4→4 lines | ~40 |
+| 19:08 | Edited pcs-backend/app/api/v1/psv.py | inline fix | ~15 |
+| 19:08 | Edited pcs-backend/app/api/v1/psv.py | inline fix | ~14 |
+| 19:08 | Edited pcs-backend/app/api/v1/sep_equip.py | 3→3 lines | ~20 |
+| 19:08 | Edited pcs-backend/app/api/v1/sep_equip.py | inline fix | ~12 |
+| 19:08 | Edited pcs-backend/app/api/v1/imports.py | inline fix | ~14 |
+| 19:08 | Edited pcs-backend/app/api/v1/imports.py | 1→3 lines | ~31 |
+| 19:08 | Edited pcs-backend/app/api/v1/streams.py | inline fix | ~14 |
+| 19:08 | Edited pcs-backend/app/api/v1/streams.py | inline fix | ~23 |
+| 19:08 | Edited pcs-backend/app/api/v1/sep_equip.py | inline fix | ~14 |
+| 19:08 | Edited pcs-backend/app/core/openapi_envelope.py | modified rewrite_validation_responses() | ~669 |
+| 19:08 | Edited pcs-backend/app/core/openapi_envelope.py | 4→5 lines | ~56 |
+| 19:08 | Edited pcs-backend/tests/api/v1/test_openapi_error_envelope.py | 6→7 lines | ~54 |
+| 19:08 | Edited pcs-backend/tests/api/v1/test_openapi_error_envelope.py | modified _strip_422() | ~194 |
+| 19:08 | Edited pcs-backend/tests/api/v1/test_openapi_error_envelope.py | 7→10 lines | ~114 |
+| 19:09 | Edited pcs-backend/app/schemas/config.py | 1→3 lines | ~30 |
+| 19:09 | Edited pcs-backend/app/schemas/config.py | expanded (+6 lines) | ~97 |
+| 19:09 | Edited pcs-backend/scripts/check_openapi_payload_coverage.py | expanded (+16 lines) | ~296 |
+| 19:09 | Edited pcs-backend/tests/scripts/test_check_openapi_payload_coverage.py | modified test_debt_reporting_is_consistent_with_baseline() | ~759 |
+| 19:09 | Edited pcs-backend/tests/api/v1/test_payload_schema_clusters.py | 3→8 lines | ~82 |
+| 19:11 | Edited TODOS.md | 298 → 299 | ~4 |
+| 19:11 | Edited TODOS.md | 33 → 32 | ~7 |
+| 19:11 | Edited TODOS.md | — | ~0 |
+| 19:11 | Edited TODOS.md | inline fix | ~19 |
+| 19:11 | Edited TODOS.md | expanded (+11 lines) | ~237 |
+| 19:11 | Edited TODOS.md | inline fix | ~21 |
+| 19:11 | Edited TODOS.md | 1→2 lines | ~216 |
+| 19:11 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | 2→2 lines | ~79 |
+| 19:11 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | inline fix | ~18 |
+| 19:11 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | 3→3 lines | ~102 |
+| 19:11 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | inline fix | ~23 |
+| 19:11 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | inline fix | ~35 |
+| 19:40 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4-todo039.md | — | ~1940 |

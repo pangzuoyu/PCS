@@ -10141,7 +10141,7 @@ export interface components {
             config_name: string;
             /** Format Definition Json */
             format_definition_json: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
         };
         /**
@@ -10235,7 +10235,7 @@ export interface components {
             description?: string | null;
             /** Format Definition Json */
             format_definition_json: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /**
              * Version
@@ -10253,7 +10253,7 @@ export interface components {
              * @description 版本内容 JSON（任意非语义行 schema）
              */
             content_json: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
         };
         /**
@@ -11075,11 +11075,11 @@ export interface components {
             sign_status: components["schemas"]["DeliverableSignStatus"];
             /** Record Snapshot Json */
             record_snapshot_json?: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /** Signature Summary Json */
             signature_summary_json?: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /** Bindings */
             bindings: components["schemas"]["RecordBindingResponse"][];
@@ -11288,21 +11288,21 @@ export interface components {
              * @description 新增字段 {path: value}
              */
             added?: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /**
              * Removed
              * @description 删除字段 {path: value}
              */
             removed?: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /**
              * Changed
              * @description 修改字段 {path: {from, to}}
              */
             changed?: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
         };
         /**
@@ -11708,7 +11708,7 @@ export interface components {
              * @description 关键尺寸，必填（至少一键）
              */
             key_dimensions: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /**
              * Original Tag
@@ -11969,7 +11969,7 @@ export interface components {
              * @description 被 SET NULL 的 utility_* 记录
              */
             orphan_records: {
-                [key: string]: unknown;
+                [key: string]: string[];
             };
             /**
              * Occurred At
@@ -13403,7 +13403,7 @@ export interface components {
              * @default {}
              */
             input_segments: {
-                [key: string]: unknown;
+                [key: string]: string;
             };
         };
         /**
@@ -14559,6 +14559,7 @@ export interface components {
              */
             unbound: boolean;
         };
+        JsonValue: unknown;
         /**
          * JumpCalcRequest
          * @description POST /open-channel/jump/calculate 请求。
@@ -16470,7 +16471,7 @@ export interface components {
              * @description 许用应力表 {温度(°C): 应力 MPa}
              */
             allowable_stress_json?: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /** @description DN 系列范围（mm，{min, max}） */
             dn_series_json: components["schemas"]["DnSeries"];
@@ -16563,7 +16564,7 @@ export interface components {
              * @description 许用应力表 {温度(°C): 应力 MPa}
              */
             allowable_stress_json?: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /** @description DN 系列范围（mm，{min, max}） */
             dn_series_json: components["schemas"]["DnSeries"];
@@ -16663,7 +16664,7 @@ export interface components {
              * @description 许用应力表 {温度(°C): 应力 MPa}
              */
             allowable_stress_json?: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /** @description DN 系列范围（mm，{min, max}） */
             dn_series_json: components["schemas"]["DnSeries"];
@@ -17331,7 +17332,7 @@ export interface components {
              * @description 项目级覆盖字段字典
              */
             data?: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
         };
         /**
@@ -17351,7 +17352,7 @@ export interface components {
             class_name: string;
             /** Effective */
             effective: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
         };
         /**
@@ -17392,11 +17393,11 @@ export interface components {
             class_name: string;
             /** Snapshot Json */
             snapshot_json: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             } | null;
             /** Override Json */
             override_json: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /** Status */
             status: string;
@@ -17413,7 +17414,7 @@ export interface components {
              * @description 覆盖字段字典（与公司级同名字段覆盖）
              */
             override?: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
         };
         /**
@@ -17473,7 +17474,7 @@ export interface components {
              * @default {}
              */
             override: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /** Name */
             name?: string | null;
@@ -21610,7 +21611,7 @@ export interface components {
              * @description 各子标准、版本、条款映射
              */
             standard_refs_json: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /**
              * Approval Json
@@ -21732,7 +21733,7 @@ export interface components {
              * @description 预览内容（与原 stateless preview 同结构）
              */
             preview: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
         };
         /**
@@ -22012,21 +22013,21 @@ export interface components {
              * @description 总组成 CAS→摩尔分率
              */
             composition_json?: {
-                [key: string]: unknown;
+                [key: string]: number;
             } | null;
             /**
              * Vapor Composition Json
              * @description 气相组成（两相流必填）
              */
             vapor_composition_json?: {
-                [key: string]: unknown;
+                [key: string]: number;
             } | null;
             /**
              * Liquid Composition Json
              * @description 液相组成（两相流必填）
              */
             liquid_composition_json?: {
-                [key: string]: unknown;
+                [key: string]: number;
             } | null;
             /**
              * Distillation Json
@@ -22701,21 +22702,21 @@ export interface components {
              * @description 总组成 CAS→摩尔分率
              */
             composition_json?: {
-                [key: string]: unknown;
+                [key: string]: number;
             } | null;
             /**
              * Vapor Composition Json
              * @description 气相组成（两相流必填）
              */
             vapor_composition_json?: {
-                [key: string]: unknown;
+                [key: string]: number;
             } | null;
             /**
              * Liquid Composition Json
              * @description 液相组成（两相流必填）
              */
             liquid_composition_json?: {
-                [key: string]: unknown;
+                [key: string]: number;
             } | null;
             /**
              * Distillation Json
@@ -23020,21 +23021,21 @@ export interface components {
              * @description 组成 CAS→摩尔分率
              */
             composition_json: {
-                [key: string]: unknown;
+                [key: string]: number;
             };
             /**
              * Vapor Composition Json
              * @description 气相组成
              */
             vapor_composition_json?: {
-                [key: string]: unknown;
+                [key: string]: number;
             } | null;
             /**
              * Liquid Composition Json
              * @description 液相组成
              */
             liquid_composition_json?: {
-                [key: string]: unknown;
+                [key: string]: number;
             } | null;
             /**
              * Density
@@ -23122,21 +23123,21 @@ export interface components {
              * @description 组成 CAS→摩尔分率（DB NOT NULL ⇒ 实际不为 null）
              */
             composition_json?: {
-                [key: string]: unknown;
+                [key: string]: number;
             } | null;
             /**
              * Vapor Composition Json
              * @description 气相组成
              */
             vapor_composition_json?: {
-                [key: string]: unknown;
+                [key: string]: number;
             } | null;
             /**
              * Liquid Composition Json
              * @description 液相组成
              */
             liquid_composition_json?: {
-                [key: string]: unknown;
+                [key: string]: number;
             } | null;
             /**
              * Density
@@ -24030,7 +24031,7 @@ export interface components {
         UpdateProjectConfigRequest: {
             /** Format Definition Json */
             format_definition_json: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
         };
         /**
@@ -24043,7 +24044,7 @@ export interface components {
              * @description StreamUpdate 字段子集
              */
             payload: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
         };
         /**
@@ -24070,7 +24071,7 @@ export interface components {
             description?: string | null;
             /** Format Definition Json */
             format_definition_json?: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             } | null;
             /** Version */
             version?: string | null;
@@ -24091,7 +24092,7 @@ export interface components {
              * @description 子标准引用（fire_case/relief_area/orifice 等子项）
              */
             standard_refs_json: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /**
              * Approval Json
@@ -24931,7 +24932,7 @@ export interface components {
             business_date?: string | null;
             /** Consumption Json */
             consumption_json: {
-                [key: string]: unknown;
+                [key: string]: number;
             };
             /** Jsonb Deprecated */
             jsonb_deprecated: boolean;
@@ -25039,7 +25040,7 @@ export interface components {
              * @default {}
              */
             segments: {
-                [key: string]: unknown;
+                [key: string]: string;
             };
         };
         /**
@@ -25092,7 +25093,9 @@ export interface components {
             /** Input */
             input?: unknown;
             /** Context */
-            ctx?: Record<string, never>;
+            ctx?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
         };
         /**
          * ValveDataSheet
@@ -25285,7 +25288,7 @@ export interface components {
              * @description 版本内容 JSON
              */
             content_json: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /**
              * Parent Version Id
@@ -26257,14 +26260,14 @@ export interface components {
              * @description 工况参数：按 relief_scenario 路由 FireCaseInput / ClosedValveInput / ReactionRunawayInput / ThermalExpansionInput 对应字段
              */
             scenario_params: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /**
              * Sizing Params
              * @description ReliefAreaInput 字段（phase + P_back + P_set + ...）
              */
             sizing_params: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /**
              * Standard Code
@@ -26552,7 +26555,7 @@ export interface components {
              * @description 设备类型对应参数（字段名匹配对应 Input dataclass）
              */
             params: {
-                [key: string]: unknown;
+                [key: string]: components["schemas"]["JsonValue"];
             };
             /** @description PCS-DICT-007 第八部分 sep_equip_data_sheet_json（客户端透传） */
             data_sheet_json?: components["schemas"]["SepEquipDataSheet"] | null;
