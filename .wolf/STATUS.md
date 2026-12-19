@@ -47,7 +47,7 @@
 
 ## Context
 
-- 分支 `main` · 本轮提交待落（`fix(batch4): 残余 32 裸字段归零（TODO-039 闭）`）· **未 push**。
+- 分支 `main` · `TODO-039` 闭合提交 `0c5aaa76` · **未 push**。
 - ⚠️ **默认车道 skip 预算 = 394**（`pcs-backend/scripts/default_lane_skip_baseline.txt`）⇒ **只许减不许涨**。
 - ⚠️ **PG 与 E2E 互斥**（同一 `pcs_pgtest`）⇒ **严格串行**；入口**只有** `scripts/pytest_pg.sh` / `pytest_e2e.sh` / `pytest_pcs_test.sh`。
 - ⚠️ **一库一个进程**（alembic `settings` 是 pydantic 缓存）⇒ 退出码 **255** 不是 1 · 「无输出」≠「一致」⇒ **直查库** · 永不用 `Config.set_main_option('sqlalchemy.url', …)` · `.env` 口令**不上命令行**。
