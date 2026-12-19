@@ -8328,3 +8328,19 @@
 | 16:06 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4b.md | — | ~2949 |
 | 16:06 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | 3→5 lines | ~78 |
 | 16:06 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | modified feat() | ~224 |
+| 16:11 | Edited pcs-frontend/tests/api/heat_api.test.ts | added 1 import(s) | ~45 |
+| 16:11 | Edited pcs-frontend/tests/api/heat_api.test.ts | expanded (+14 lines) | ~264 |
+| 16:11 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | modified filter() | ~92 |
+| 16:11 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | inline fix | ~22 |
+| 16:11 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | 10→14 lines | ~100 |
+| 16:11 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | flatMap() → push() | ~88 |
+| 16:11 | Edited pcs-frontend/src/pages/heat/HeatComputePage.tsx | modified if() | ~147 |
+| 16:13 | Edited pcs-frontend/tests/types/handwritten_types_verdict.test.ts | 3→3 lines | ~38 |
+| 16:13 | Edited pcs-frontend/tests/types/no_handwritten_result_types.test.ts | 7→5 lines | ~54 |
+| 16:13 | Edited pcs-frontend/tests/types/handwritten_types_verdict.test.ts | 57 → 0 | ~14 |
+| 16:15 | Created pcs-frontend/docs/handwritten-types-verdicts.md | — | ~1642 |
+| 16:18 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | 11→13 lines | ~168 |
+| 16:18 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | modified feat() | ~443 |
+| 16:18 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | inline fix | ~31 |
+| 16:18 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | modified feat() | ~382 |
+| 16:52 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch4c.md | — | ~2406 |

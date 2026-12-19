@@ -30,7 +30,8 @@
  *         P6-3 frontend type 闭环需要手写类型过渡，待 V1.4 regen 替换。
  */
 
-import type { RecordSignStatus } from './records';
+import type { components } from './api';
+
 
 // ---------------------------------------------------------------------------
 // 枚举 / 字面量
@@ -39,114 +40,53 @@ import type { RecordSignStatus } from './records';
 /** OPEN_CHANNEL 断面类型：RECT 矩形 / TRAP 梯形 / CIRC 圆形（与 OpenAPI 描述对齐）。 */
 export type ChannelType = 'RECT' | 'TRAP' | 'CIRC';
 
-/** OPEN_CHANNEL 公共基础（15 字段 + 8 optional 业务字段）。 */
-export interface OpenChannelBase {
-  /** 断面类型（RECT / TRAP / CIRC）。 */
-  channel_type: ChannelType;
-  /** 断面几何 {bottom_width, side_slope, diameter}（additionalProperties: true 自由键）。 */
-  cross_section_json: Record<string, number>;
-  /** 流量 Q（m³/s）。 */
-  flow_rate: number;
-  /** 水深 h（m）。 */
-  depth: number;
-  /** 流速 v（m/s）。 */
-  velocity: number;
-  /** 坡度 S（m/m）。 */
-  slope: number;
-  /** 临界水深 h_c（m，可空）。 */
-  critical_depth?: number | null;
-  /** Froude 数 Fr（可空）。 */
-  froude_number?: number | null;
-  /** Manning 糙率 n（可空，>0）。 */
-  manning_n?: number | null;
-  /** 水力半径 R（m，可空）。 */
-  hydraulic_radius?: number | null;
-  /** 水跃类型 WAVY/WEAK/OSCILLATING/STEADY/STRONG（可空）。 */
-  jump_type?: string | null;
-  /** 水跃共轭水深（m，可空）。 */
-  conjugate_depth?: number | null;
-  /** 水跃能量损失 ΔE（m，可空）。 */
-  energy_loss?: number | null;
-}
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/open-channel/manning/calculate
 // ---------------------------------------------------------------------------
 
 /** POST /open-channel/manning/calculate 请求：Manning 公式（Q = A/n × R^(2/3) × S^(1/2)）— OpenChannelBase + 隔离 + 位号。 */
-export interface ManningCalcRequest extends OpenChannelBase {
-  /** 项目 ID（UUID；isolation key）。 */
-  project_id: string;
-  /** 工作区 ID（UUID）。 */
-  workspace_id: string;
-  /** 位号（per-project 唯一；TaggedRecordMixin NOT NULL）。 */
-  tag_number: string;
-}
+export type ManningCalcRequest = components['schemas']['ManningCalcRequest'];
 
 /** POST /open-channel/manning/calculate 响应：ManningCalcRequest + result_id + record_hash + sign_status + created_at。 */
-export interface ManningCalcResponse extends ManningCalcRequest {
-  /** 计算结果 ID（open_channel_id；ORM PK 重命名为 schema result_id）。 */
-  result_id: string;
-  /** record_hash（ADR-0028 §决策 4 reflection；16 hex）。 */
-  record_hash: string | null;
-  /** 签审状态 9 态。 */
-  sign_status: RecordSignStatus;
-  /** 创建时间（ISO 8601）。 */
-  created_at: string;
-}
+export type ManningCalcResponse = components['schemas']['ManningCalcResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/open-channel/section/calculate
 // ---------------------------------------------------------------------------
 
 /** POST /open-channel/section/calculate 请求：断面水力要素计算（v=Q/A, R=A/P）— 与 ManningCalcRequest 同 OpenChannelBase。 */
-export type SectionCalcRequest = ManningCalcRequest;
+export type SectionCalcRequest = components['schemas']['SectionCalcRequest'];
 
 /** POST /open-channel/section/calculate 响应：断面水力要素计算产物。 */
-export type SectionCalcResponse = ManningCalcResponse;
+export type SectionCalcResponse = components['schemas']['SectionCalcResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/open-channel/critical/calculate
 // ---------------------------------------------------------------------------
 
 /** POST /open-channel/critical/calculate 请求：临界水深/Froude 数计算（Fr=1 时 h_c）。 */
-export type CriticalCalcRequest = ManningCalcRequest;
+export type CriticalCalcRequest = components['schemas']['CriticalCalcRequest'];
 
 /** POST /open-channel/critical/calculate 响应：临界水深 h_c + Froude 数。 */
-export type CriticalCalcResponse = ManningCalcResponse;
+export type CriticalCalcResponse = components['schemas']['CriticalCalcResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/open-channel/jump/calculate
 // ---------------------------------------------------------------------------
 
 /** POST /open-channel/jump/calculate 请求：水跃共轭水深/能量损失计算（Bélanger 方程）。 */
-export type JumpCalcRequest = ManningCalcRequest;
+export type JumpCalcRequest = components['schemas']['JumpCalcRequest'];
 
 /** POST /open-channel/jump/calculate 响应：水跃计算产物（conjugate_depth + energy_loss + jump_type）。 */
-export type JumpCalcResponse = ManningCalcResponse;
+export type JumpCalcResponse = components['schemas']['JumpCalcResponse'];
 
 // ---------------------------------------------------------------------------
 // CRUD /api/v1/open-channel/results
 // ---------------------------------------------------------------------------
 
 /** POST /open-channel/results 请求体：OpenChannelBase 字段子集 + 隔离 + 位号（所有 8 optional 业务字段可填）。 */
-export interface OpenChannelCreateRequest extends OpenChannelBase {
-  /** 项目 ID（UUID）。 */
-  project_id: string;
-  /** 工作区 ID（UUID）。 */
-  workspace_id: string;
-  /** 位号（per-project 唯一；maxLength=64, minLength=1）。 */
-  tag_number: string;
-}
+export type OpenChannelCreateRequest = components['schemas']['OpenChannelCreateRequest'];
 
 /** DELETE /open-channel/results/{result_id} 响应：result_id + tag_number（含 __OBSOLETE_<ts> 后缀）+ sign_status（OBSOLETE）+ deleted_at。 */
-export interface OpenChannelDeleteResponse {
-  /** 结果 ID（open_channel_id；PK）。 */
-  result_id: string;
-  /** 位号（含 `__OBSOLETE_<ts>` 后缀）。 */
-  tag_number: string;
-  /** 签审状态（已改为 OBSOLETE）。 */
-  sign_status: RecordSignStatus;
-  /** 删除时间（updated_at）。 */
-  deleted_at: string;
-}
+export type OpenChannelDeleteResponse = components['schemas']['OpenChannelDeleteResponse'];

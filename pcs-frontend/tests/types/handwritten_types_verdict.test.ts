@@ -3,7 +3,7 @@
  *
  * ## 为什么还要这道闸（`no_handwritten_result_types.test.ts` 之外）
  *
- * 那道闸钉的是**数量**（同名手写 interface ≤ 57）+「零消费方 ⇒ 判死」⇒
+ * 那道闸钉的是**数量**（同名手写 interface ≤ 0）+「零消费方 ⇒ 判死」⇒
  * 但它**不知道**每个类型属于哪一档 ⇒ ⇒ ⇒ 「这 85 个里哪些能机械改成
  * re-export、哪些必须人工核」**全凭人记** ⇒ ⇒ ⇒ 迁移与否没有抓手。
  *
@@ -78,7 +78,7 @@ describe('同名手写类型 · 三档判据与棘轮（D7-A）', () => {
   });
 
   it('变异验证：伪造一条「档位退化」⇒ 棘轮必须报红', () => {
-    const target = rows.find((r) => r.tier === 'REEXPORT');
+    const target = rows.find((r) => r.tier === 'CONTRACT');
     expect(target).toBeDefined();
     const degraded = rows.map((r) =>
       r.name === target!.name

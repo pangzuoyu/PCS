@@ -18,16 +18,16 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 291 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 292 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（40 条）⇒ ⇒ **已关闭**的 291 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（39 条）⇒ ⇒ **已关闭**的 292 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
-| `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（**除冷却塔外都未做**） |
+| `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（**批 4b 做了 7 个 · 还剩 8 个**） |
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-040` |  | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） |
 | `TODO-301` | 🟡 | SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** |
@@ -44,7 +44,6 @@
 | `TODO-336` | 🟡 | 4 个来源模块（`CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL`）**没有血缘基线** ⇒ 哈希扫描永远判不出 STALE |
 | `TODO-337` | 🟢 | CIA 扫描扩到 9 张表后仍是「全表 select + 逐行 `tracker.latest()`」⇒ **N+1 查询**（增量 cron 每 1 分钟跑一遍） |
 | `TODO-338` | 🟡 | `confirm-recalc` 端点调的是**全局** `scan_stale()`（**无** `project_id`）⇒ 跨项目连带标 STALE |
-| `TODO-289` | 🟡 | **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） |
 | `TODO-147` | 🟡 | pgvector **扩展与列类型已闭**（2026-12-17）· `document_chunks.embedding_vector` 的**维度仍待裁决**（`P10-OPEN-002`） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
 | `TODO-224` | 🔴 | **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** |
@@ -1037,44 +1036,6 @@ OpenAPI 裸字段 **71 = 基线** / TODO 台账自洽）
 （`mock-jwt-token:<用户名>`）⇒ ⇒ ⇒ 未知 token 落到最低权限 ⇒ ⇒ ⇒ 不提权；
 ③ **`alembic check` 不比列注释** ⇒ ⇒ ⇒ 改列注释**必须直查库**验。
 
-## TODO-289: **68 个**同名手写类型**逐个迁为契约派生**（② 23 个可机械改 · ③ 45 个需人工核） 🟡
-
-**证据**（2026-12-13 · 清理计划 §1.5 · D7-A 实测）：
-
-`TODO-064` 已于 2026-12-13 闭合（**判据 + 棘轮**已落地）⇒ ⇒ ⇒ 但它治的是
-「**看不清**」⇒ ⇒ ⇒ 债本身（同一契约两份手抄）**还在**⇒ ⇒ ⇒ **本条是那个债本身**。
-
-三档判据（`pcs-frontend/scripts/handwritten-types-inventory.mjs` · 基线
-`pcs-frontend/scripts/handwritten-types-baseline.json`）跑出来的**当前分布**：
-
-| 档 | 数量 | 含义 | 动作 |
-|---|---|---|---|
-| ① `DEAD` | **0** | 零消费方 | 删（当前无） |
-| ② `REEXPORT` | **23** | 字段名 / 粗分类 / 必填集与契约**一致** | **机械改成** `export type X = components['schemas']['X']` ⇒ 消费者零改动 |
-| ②b `CONTRACT` | **17** | **已经**是契约派生 | 不用动 |
-| ③ `MANUAL` | **45** | 字段不在契约里 / 类型不符 / 必填集不同 / 别名比不了 | **人工核清单**（脚本已列出**逐条原因**） |
-
-⇒ ⇒ ⇒ **本条 = ② 23 个 + ③ 45 个 = 68 个**（②b 那 17 个已完成）。
-
-**Why 还不做**：
-- ② 的 23 个虽然判据机械 ⇒ ⇒ ⇒ 但**改完仍要 `tsc` 说话**（判据只到
-  「字段名 + 粗分类 + 必填集」这一层 ⇒ 不覆盖嵌套结构 / 可空性）⇒ ⇒ ⇒
-  要**逐个模块**改 + 跑 vitest ⇒ ⇒ ⇒ 属**独立批次**（一次一个模块：
-  先 grep 消费方 → 改 import → `npm run typecheck` + `npm run test`）。
-- ③ 的 45 个**大多卡在「必填集不同」**（`required-set-differs`）⇒ ⇒ ⇒
-  那不是改名 ⇒ ⇒ ⇒ 是**契约与手写的必填口径本来就不同** ⇒ ⇒ ⇒
-  要逐个问「哪边对」⇒ ⇒ ⇒ **可能牵出业务口径问题**（⇒ 交人）。
-
-**归属**：独立批次（② 23 个可先做 · ③ 45 个按模块逐个核）。
-
-**为什么不用 `TODO-064` 继续挂**：`064` 的闭环定义是「**三档机械判据 + 纳入
-`api:audit-types` 棘轮**」（D7-A）⇒ ⇒ ⇒ 那已经做完 ⇒ ⇒ ⇒ 继续挂在 `064`
-名下 = 「判据做了但没人看清单」⇒ ⇒ ⇒ **拆条**（编号是追溯索引 ⇒ 拆得动）。
-
-- **严重度**：MEDIUM（当前无功能故障；③ 的那些少字段时**静默**）
-- **关联**：`TODO-064`（已闭 · 判据与棘轮）· `pcs-frontend/scripts/audit-handwritten-types.mjs`
-  （`--ratchet` 退出码 1）· `pcs-frontend/tests/types/handwritten_types_verdict.test.ts`
-
 ## TODO-147: pgvector **扩展与列类型已闭**（2026-12-17）· `document_chunks.embedding_vector` 的**维度仍待裁决**（`P10-OPEN-002`） 🟡
 
 **现状**（2026-11-12 · P10-A · SPEC 偏离登记 **D3 / D6**）：
@@ -1886,7 +1847,7 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（291 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（292 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2184,3 +2145,4 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 | `TODO-284` | `data_lineage.source` 的**列注释词表失真** + 该列无 Enum 无 CHECK ✅ 已闭（2026-12-16 · 裁决实施批 I）⇒ ⇒ ⇒ ① 列注释改**实际在写的值**（批 H · commit `9d894e44`）② 加 **CHECK 约束**（本批 T1 · 裁决 R1 = `CALC`/`CIA`/`USER`/`AI` · 迁移 `p10_026` · ORM `CheckConstraint` **同名** ⇒ `alembic check` 才认）⇒ ⇒ ⇒ 两库 `alembic check` 各 exit 0（**独立进程**）+ **直查库**确认约束名与定义 + 守门 `pg` 用例 ⇒ ⇒ ⇒ ⚠️ 词表**已焊死** ⇒ 将来加值先 DROP 再 ADD | 2026-12-16 |
 | `TODO-291` | 交付物 issue 面深审的 **7 条 MEDIUM + 2 条 LOW** 遗留 ✅ 已闭（2026-12-16 · 裁决实施批 I · T5 + 前批 A/B）⇒ ⇒ ⇒ #6 `record_edits` 加 `responses=WORKFLOW_ERRORS` · #7 `deliverable_type` 改枚举 ⇒ 非法值 422（⚠️ 枚举校验在**幂等探针之前** ⇒ 合法值的重复请求**仍**返 `DELIVERABLE_ALREADY_ISSUED` · 有测试钉住）· #8 权威词表 · #9 矩阵闸比 `doc_type` · #10 域码进 meta 词表 · #11a 索引 `p10_027`（两库 `alembic check` exit 0 · 直查库确认）· #11b 去掉 `func.lower()` 改**精确匹配**（写入方恰 3 处 · 值逐字全小写 ⇒ 不丢行）· #12/#14 复用 `_authorize` 返回值 · #13 `_READ_ROLES` 加 **CHECKER** | 2026-12-16 |
 | `TODO-297` | 存量 `report_files` 行的 `file_sha256` **永远补不上** ⇒ `verify` 对**存量文件**永久 `match=null` ✅ 已闭（2026-12-16 · 裁决实施批 I · T8）⇒ ⇒ ⇒ 一次性回填脚本 `pcs-backend/scripts/backfill_report_file_sha256.py`（**默认 dry-run** · `--apply` 才写库 · **绝不重写文件** · 文件不在 ⇒ 留 `NULL` · 路径逃逸 ⇒ 当 missing · 幂等）⇒ ⇒ ⇒ 守门 `tests/scripts/test_backfill_report_file_sha256.py`（7 例）⇒ ⇒ ⇒ ⚠️ dev 库 `report_files` **0 行** ⇒ 本批无行可补 ⇒ ⇒ ⇒ ⚠️ 备选路径（去重早退只读磁盘补列）**未做** ⇒ 记为可选后续 | 2026-12-16 |
+| `TODO-289` | **68 个**同名手写类型逐个迁为契约派生（② 23 个 REEXPORT · ③ 45 个 MANUAL） ✅ 已闭（2026-12-19 · 完全清理批 4 · 子批 4c）⇒ ⇒ ⇒ **85 个同名类型全部契约派生**（`DEAD 0` 不变 · `REEXPORT 23 → 0` · `MANUAL 45 → 0` · 审计输出 `{CONTRACT: 85}`）⇒ ⇒ ⇒ 45 条逐条结论落仓内 `pcs-frontend/docs/handwritten-types-verdicts.md`（**MIG 44 · FIX 1 · KEEP 0**；唯一 FIX = `FlareResultCreateRequest` 的 `pass_` → `pass`，无消费方读旧名）⇒ ⇒ ⇒ 10 个 `src/types/*.ts` 改为 `export type X = components['schemas']['X']` + 删 3 个孤儿基类（`CostEstBase` / `OpenChannelBase` / `FiltrationBase`）与 5 个未用 import ⇒ ⇒ ⇒ 消费方小修：`HeatComputePage.tsx`（`WeightSegments` 索引签名 `unknown` 加运行期守卫 · `duty` 可空 `!= null`）· `tests/api/heat_api.test.ts`（`WeightEstimateRequest` 补全 21 字段，`defaultNonNullable` 下缺省字段 TS 必需）· 类型测试同步（`handwritten_types_verdict` 变异目标 `CONTRACT`；`no_handwritten_result_types` `SAME_NAME_BASELINE` 57 → 0、`ALLOWED_EXCEPTIONS` 清空）⇒ ⇒ ⇒ 基线用 `npm run api:audit-types -- --write-baseline` 重生成（85 名全 `CONTRACT`，未手改）⇒ ⇒ ⇒ 闸门：`typecheck` / `lint` / `api:audit-types` / `api:check` 全 exit 0 · `tests/types` 33 passed · 全量 vitest 1399/1400（唯一失败 = 已知负载型 flake `ProjectTemplatePage` RF-6 · `TODO-347` · 单跑 9/9 绿）· 浏览器回归与 QA 报告 `.gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch4c.md` ⇒ ⇒ ⇒ 零契约改动（`api.d.ts` 未重生成） | 2026-12-19 |

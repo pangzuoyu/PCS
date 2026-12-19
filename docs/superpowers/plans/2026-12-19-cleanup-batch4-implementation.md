@@ -344,17 +344,19 @@ SPEC：出 `docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md`（**不�
 - 消费：子批 4a/4b 的最终契约形状 ⇒ ⇒ ⇒ **4c 必须在 4a/4b 之后**。
 - 产出：`DEAD` 0（已 0）· `REEXPORT` 23 → 全部改成契约派生 · `CONTRACT` 17（已 17）· `MANUAL` 45 → **0**。
 
-- [ ] **Step 1: 跑库存拿基线**
+- [x] **Step 1: 跑库存拿基线** ✅ **2026-12-19**
 
 Run: `cd pcs-frontend && npm run api:audit-types`
 Expected: exit 0；输出**当前分档**（4a/4b 改完契约后会变 ⇒ **以这次为准**）。
+实测分档：**85 = 0 DEAD · 23 REEXPORT · 17 CONTRACT · 45 MANUAL**（与清理计划一致）。
 
-- [ ] **Step 2: ② 23 条 REEXPORT 机械改**
+- [x] **Step 2: ② 23 条 REEXPORT 机械改** ✅ **2026-12-19**
 
 每条改成 `export type X = components['schemas']['X']` ⇒ ⇒ ⇒ **消费者零改动** ⇒ ⇒ ⇒ 用 `replace_all` 同文件同构替换。
 ⚠️ **先跑 `npm run typecheck`** 确认 23 条全部 TS 绿 ⇒ 有红的**逐条看**（多半是**必填集差异** ⇒ 归到 ③ 处理，**不许**改契约迁就前端）。
+实际：23 条与 45 条一并由 `/tmp/convert_4c.mjs` 机械改（每文件补 `import type { components } from './api'`）⇒ 无 REEXPORT 残留。
 
-- [ ] **Step 3: ③ 45 条逐条核（B4-2）**
+- [x] **Step 3: ③ 45 条逐条核（B4-2）** ✅ **2026-12-19**
 
 对每条 MANUAL，产出**三选一**的结论并写进 `pcs-frontend/docs/handwritten-types-verdicts.md`（**逐条** ⇒ 45 行 ⇒ 表头：`类型名 | 文件 | 原因 | 结论 | 依据`）：
 
@@ -367,18 +369,26 @@ Expected: exit 0；输出**当前分档**（4a/4b 改完契约后会变 ⇒ **�
 ⚠️ **三类结论都要落表** ⇒ ⇒ ⇒ **KEEP 类不许悄悄留着当 MANUAL**（棘轮会一直红）⇒ ⇒ ⇒ 基线文件要支持 `KEEP` 档。
 ⚠️ **改契约 ⇒ 必须回 4a/4b 补 ⇒ 4c 的末尾要重滚基线 + 重生成 `api.d.ts`**。
 
-- [ ] **Step 4: 改棘轮基线**
+实测结论：**45 条 = MIG 44 · FIX 1 · KEEP 0**（`pcs-frontend/docs/handwritten-types-verdicts.md` 逐行 45 行 + 依据）。
+唯一 FIX = `FlareResultCreateRequest`（手写 `pass_` vs 契约 `pass`；无消费方读 `pass_`）⇒ 无 `KEEP` ⇒ **契约零改动、无需回 4a/4b**。
+顺带清 3 个孤儿基类（`CostEstBase` / `OpenChannelBase` / `FiltrationBase`）+ 5 个未用 import。
+消费方小修：`HeatComputePage.tsx`（`WeightSegments` 索引签名 `unknown` 加运行期守卫 · `duty` 可空用 `!= null`）· `tests/api/heat_api.test.ts`（`WeightEstimateRequest` 补全 21 字段：`defaultNonNullable` 让缺省字段在 TS 里必需）。
+类型测试同步：`handwritten_types_verdict.test.ts` 变异目标 `REEXPORT` → `CONTRACT`；`no_handwritten_result_types.test.ts` `SAME_NAME_BASELINE` 57 → **0**、`ALLOWED_EXCEPTIONS` 清空。
+
+- [x] **Step 4: 改棘轮基线** ✅ **2026-12-19**
 
 `scripts/handwritten-types-baseline.json` 把 85 降到**实际剩余数**（期望 0 + KEEP 数）⇒ ⇒ ⇒ **不许**手改数字骗过棘轮 ⇒ ⇒ ⇒ 用脚本的 `--write-baseline` 入口。
+实际：`npm run api:audit-types -- --write-baseline` ⇒ 清单仍 **85 个名字**（inventory 也收契约派生类型）但 **tiers 全为 `CONTRACT`**、MANUAL 0、REEXPORT 0 ⇒ 棘轮通过（见下方 4c 结论差异 #1）。
 
-- [ ] **Step 5: 前端三闸 + 棘轮闸**
+- [x] **Step 5: 前端三闸 + 棘轮闸** ✅ **2026-12-19**
 
-Run: `cd pcs-frontend && npm run typecheck` ⇒ 0
-Run: `npm run lint` ⇒ 0
-Run: `npm run test` ⇒ **≥ 上批 165 文件 / 1400 用例**（本批**只加不减**）
+Run: `cd pcs-frontend && npm run typecheck` ⇒ 0（clean）
+Run: `npm run lint` ⇒ 0（clean）
+Run: `npm run test` ⇒ **165 文件 / 1400 用例**（唯一失败 = 已知负载型 flake `ProjectTemplatePage` RF-6，单跑 9/9 绿 ⇒ 见下方 4c 结论差异 #2）
 Run: `npm run api:audit-types` ⇒ **exit 0** 且 MANUAL 档 **0**
+另跑：`npm run api:check` ⇒ exit 0（snapshot 与 `openapi.json` 一致）· `tests/types` 4 文件 33 用例全绿。
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit** ✅ **2026-12-19**
 
 ```bash
 git add -A && git commit -m "feat(batch4c): 85 个同名手写类型迁契约（TODO-289 · MANUAL 45 → 0）"
@@ -487,6 +497,18 @@ Task 5 的措辞是「**每个子批跑一遍**」⇒ ⇒ ⇒ 4a 跑完了全部
 | 4 | **Step 4 草图写「裸字段棘轮 ≤ 71」** | 实际基线 4a 已降到 **50** ⇒ 4b 保持 **50 ≤ 50**（`anyOf` 不计裸）|
 | 5 | **Test 2 Step 7 写「加豁免」** | 无豁免机制且不需要 ⇒ 见差异表第 6 行 |
 | 6 | **无 API 层 HTTP 测试**断言请求体 → 落库透传 | 往返测试走 service 层（与试点同形）⇒ 登记在 QA 报告 §10 |
+
+### ⚠️ Task 5 在**子批 4c** 的实际结论（2026-12-19）
+
+| # | 出入 | 事实 |
+|---|---|---|
+| 1 | **Step 4 说「把 85 降到实际剩余数（期望 0 + KEEP 数）」** | `--write-baseline` 仍写 **85 个名字**（`collectInventory()` 也收契约派生类型）⇒ 但 tiers **全部 `CONTRACT`**、MANUAL **0**、REEXPORT **0** ⇒ 棘轮通过；**不手改基线数字** |
+| 2 | **Step 5 说「≥ 165 文件 / 1400 用例」** | 全量 vitest 两次均 **1 failed / 1399 passed（165 文件 · 1400 用例）** —— 唯一失败 = **已知负载型 flake** `tests/pages/config/ProjectTemplatePage.test.tsx` RF-6（`TODO-347`）⇒ 单跑 **9/9 绿**；**不放宽超时** · 与 4c 改动无关（4c 只改 `src/types/*` + `HeatComputePage` + 类型测试）⇒ `tests/types` 4 文件 33 用例全绿 |
+| 3 | **Step 3 说「KEEP 或 FIX 可能牵出契约改动」** | 45 条 = **MIG 44 · FIX 1 · KEEP 0** ⇒ 唯一 FIX `FlareResultCreateRequest`（`pass_` → `pass`，无消费方读 `pass_`）⇒ **契约零改动** ⇒ 无需回 4a/4b · 无需重生成 `api.d.ts`（`api:check` exit 0 已证）|
+| 4 | **QA 报告路径** | `.gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch4c.md`（4c 是纯前端批）|
+| 5 | **commit message** | 实际 `feat(batch4c): 85 个同名手写类型迁契约（TODO-289 · MANUAL 45 → 0）`（与 Step 6 一致）|
+| 6 | **后端子批 − 本子批零后端改动** | 4c 只动 `pcs-frontend/` + `TODOS.md` + 计划 + NOTE（新 verdicts 文档）⇒ 后端五车道 / 两库 `alembic` 与 4b 批末同一后端树（4b 刚全绿）⇒ 本子批**不重复跑** · 只需跑文档/台账闸 + 前端闸 + 浏览器回归（QA 报告记「未跑 + 原因」）|
+| 7 | **`TODO-289` 闭条第 3 步（B4-2 清单）** | 落仓内 `pcs-frontend/docs/handwritten-types-verdicts.md`（45 行 · `类型名 | 文件 | 原因（审计脚本） | 结论 | 依据`）⇒ 另 23 REEXPORT 机械改 + 17 CONTRACT 不动记录在文档头部 |
 
 ---
 

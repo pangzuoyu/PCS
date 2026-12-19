@@ -25,6 +25,7 @@ vi.mock('../../src/api/client', async () => {
 
 import { api } from '../../src/api/client';
 import { heatApi } from '../../src/api/heat';
+import type { WeightEstimateRequest } from '../../src/types/heat';
 
 describe('heatApi.importHtri (multipart upload)', () => {
   beforeEach(() => {
@@ -91,20 +92,34 @@ describe('heatApi.get / heatApi.estimateWeight', () => {
   });
 
   it('heatApi.estimateWeight posts to correct path with payload', async () => {
-    await heatApi.estimateWeight('heat-uuid-2', {
+    // 契约派生类型把带默认值的字段也标为必填（openapi-typescript defaultNonNullable）
+    const payload: WeightEstimateRequest = {
       tema_type: 'BEM',
       shell_id_m: 1.0,
       shell_length_m: 5.0,
       shell_thickness_m: 0.012,
-    });
+      material: 'carbon_steel',
+      head_count: 2,
+      head_straight_m: 0.025,
+      flange_count: 2,
+      flange_class: '300#',
+      flange_size_dn: 600,
+      nozzle_count: 4,
+      nozzle_size_dn: 100,
+      saddle_count: 2,
+      saddle_size_dn: 600,
+      tube_count: 0,
+      tube_od_m: 0.019,
+      tube_thickness_m: 0.002,
+      tube_length_m: 5.0,
+      baffle_count: 0,
+      baffle_diameter_m: 1.0,
+      baffle_thickness_m: 0.006,
+    };
+    await heatApi.estimateWeight('heat-uuid-2', payload);
     expect(api.post).toHaveBeenCalledWith(
       '/heat/heat-uuid-2/weight-estimate',
-      {
-        tema_type: 'BEM',
-        shell_id_m: 1.0,
-        shell_length_m: 5.0,
-        shell_thickness_m: 0.012,
-      },
+      payload,
     );
   });
 });

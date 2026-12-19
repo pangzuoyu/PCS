@@ -261,14 +261,20 @@ export function HeatComputePage(): JSX.Element {
     }
   };
 
-  const segmentRows = weightResult
-    ? Object.entries(weightResult.segments).map(([k, v]) => ({
-        key: k,
-        segment: k,
-        weight_kg: v.weight_kg,
-        formula_ref: v.formula_ref,
-      }))
-    : [];
+  const segmentRows: { key: string; segment: string; weight_kg: number; formula_ref: string }[] = [];
+  if (weightResult) {
+    for (const [k, v] of Object.entries(weightResult.segments)) {
+      if (
+        typeof v === 'object' &&
+        v !== null &&
+        'weight_kg' in v &&
+        'formula_ref' in v
+      ) {
+        const seg = v as { weight_kg: number; formula_ref: string };
+        segmentRows.push({ key: k, segment: k, weight_kg: seg.weight_kg, formula_ref: seg.formula_ref });
+      }
+    }
+  }
 
   // ⚠️ **没有作用域 ⇒ 不渲染业务区**（拿不到就**不发**请求，不是发占位 id）
   if (scopeError || !projectId) {
@@ -384,7 +390,7 @@ export function HeatComputePage(): JSX.Element {
             <Descriptions.Item label="业务 tag">{heatDetail.tag_number}</Descriptions.Item>
             <Descriptions.Item label="类型">{heatDetail.exchanger_category}</Descriptions.Item>
             <Descriptions.Item label="热负荷 duty (W)">
-              {heatDetail.duty !== null ? heatDetail.duty.toFixed(0) : '—'}
+              {heatDetail.duty != null ? heatDetail.duty.toFixed(0) : '—'}
             </Descriptions.Item>
           </Descriptions>
 
