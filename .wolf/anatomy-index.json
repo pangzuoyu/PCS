@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-19T08:06:21.975Z",
-    "fileCount": 2213,
+    "lastScanned": "2026-12-19T08:52:12.798Z",
+    "fileCount": 2216,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "62fbad42b674e3a78dd76f91eaa5c21658ba1129dd1865f2cb9755478e3e8e92",
-    "storeUpdatedAt": "2026-12-19T08:06:21.991Z",
-    "rootHash": "fd1c348f983e82c2"
+    "renderedHash": "c3fd33d0e2003dd2b3b38f7fb3466601c684596a76228fe73f78640e100f8828",
+    "storeUpdatedAt": "2026-12-19T08:52:12.814Z",
+    "rootHash": "c0391d0105750232"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -36104,39 +36104,39 @@
     },
     "pcs-frontend/tests/types/no_handwritten_result_types.test.ts": {
       "description": "防漂移：`src/types/` 的手写类型 vs 生成的契约（P9B-1 Task F0）。",
-      "tokens": 1488,
-      "hash": "c5793d23d25af2c9",
-      "size": 6372,
-      "mtimeMs": 1792510822030.78,
-      "updatedAt": "2026-10-20T15:40:22.081Z",
+      "tokens": 1470,
+      "hash": "0a1dbba9ed87867a",
+      "size": 6289,
+      "mtimeMs": 1797668014426.6619,
+      "updatedAt": "2026-12-19T08:13:34.486Z",
       "source": "hook",
       "symbols": [
         {
           "name": "walk",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 79,
+          "startLine": 65,
+          "endLine": 77,
           "tokens": 132
         },
         {
           "name": "generatedSchemaNames",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 85,
+          "startLine": 78,
+          "endLine": 83,
           "tokens": 68
         },
         {
           "name": "handwrittenInterfaces",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 97,
+          "startLine": 84,
+          "endLine": 95,
           "tokens": 101
         },
         {
           "name": "consumerCount",
           "kind": "fn",
-          "startLine": 98,
-          "endLine": 162,
+          "startLine": 96,
+          "endLine": 160,
           "tokens": 591
         }
       ]
@@ -70806,11 +70806,11 @@
     },
     "pcs-frontend/src/pages/heat/HeatComputePage.tsx": {
       "description": "HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。",
-      "tokens": 4872,
-      "hash": "79201228cd4006f5",
-      "size": 18502,
-      "mtimeMs": 1797150577589.6843,
-      "updatedAt": "2026-12-13T08:29:37.642Z",
+      "tokens": 4955,
+      "hash": "29067f60cb998f89",
+      "size": 18793,
+      "mtimeMs": 1797667916334.493,
+      "updatedAt": "2026-12-19T08:11:56.399Z",
       "source": "hook",
       "symbols": [
         {
@@ -70838,8 +70838,8 @@
           "name": "HeatComputePage",
           "kind": "fn",
           "startLine": 105,
-          "endLine": 512,
-          "tokens": 3978
+          "endLine": 518,
+          "tokens": 4061
         }
       ]
     },
@@ -73563,10 +73563,10 @@
     "pcs-frontend/tests/types/handwritten_types_verdict.test.ts": {
       "description": "同名手写类型的**三档判据**与**棘轮**（TODO-064 · 清理计划 §1.5 · D7-A）。",
       "tokens": 876,
-      "hash": "f750d31387dede36",
-      "size": 3926,
-      "mtimeMs": 1797126326126.929,
-      "updatedAt": "2026-12-13T01:45:26.183Z",
+      "hash": "ed6b91d36e9a6f4f",
+      "size": 3925,
+      "mtimeMs": 1797668019537.1418,
+      "updatedAt": "2026-12-19T08:13:39.591Z",
       "source": "hook"
     },
     "pcs-backend/tests/test_batch1_guard_mutation.py": {
@@ -83805,11 +83805,11 @@
     },
     "docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md": {
       "description": "批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划",
-      "tokens": 7237,
-      "hash": "3b7e50ee4d5dbc37",
-      "size": 41012,
-      "mtimeMs": 1797667581913.7908,
-      "updatedAt": "2026-12-19T08:06:21.975Z",
+      "tokens": 7887,
+      "hash": "5b02b5be9725574e",
+      "size": 44733,
+      "mtimeMs": 1797668327976.02,
+      "updatedAt": "2026-12-19T08:18:48.040Z",
       "source": "hook"
     },
     "pcs-backend/tests/api/v1/test_open_channel_payload_schema.py": {
@@ -84956,6 +84956,33 @@
       "size": 15049,
       "mtimeMs": 1797667576740.7666,
       "updatedAt": "2026-12-19T08:06:16.795Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/api/heat_api.test.ts": {
+      "description": "HEAT API 客户端测试（P5-4 frontend / Task 2）。",
+      "tokens": 1197,
+      "hash": "07423366b077ce38",
+      "size": 4485,
+      "mtimeMs": 1797667874450.6587,
+      "updatedAt": "2026-12-19T08:11:14.509Z",
+      "source": "hook"
+    },
+    "pcs-frontend/docs/handwritten-types-verdicts.md": {
+      "description": "同名手写类型逐条裁决（批 4c · TODO-289 · B4-2）",
+      "tokens": 1540,
+      "hash": "9315eab226908225",
+      "size": 7668,
+      "mtimeMs": 1797668132975.5796,
+      "updatedAt": "2026-12-19T08:15:33.034Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch4c.md": {
+      "description": "QA 报告 —— 「完全清理」批 4c（85 个同名手写类型迁契约 · `TODO-289`）",
+      "tokens": 2255,
+      "hash": "d6f2f6d853ad8f93",
+      "size": 12284,
+      "mtimeMs": 1797670332748.843,
+      "updatedAt": "2026-12-19T08:52:12.798Z",
       "source": "hook"
     }
   }

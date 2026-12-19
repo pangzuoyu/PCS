@@ -12,6 +12,8 @@
  * RESOLVE_STALE_NO_CHANGE / RESOLVE_STALE_CHANGED / OBSOLETE
  */
 
+import type { components } from './api';
+
 /** 记录签收状态（9 态机）：DRAFT / IN_APPROVAL / CHECKED / CHECK_REJECTED / STALE / CHANGE_PENDING / CHANGED / REVERSAL_PENDING / OBSOLETE。 */
 export type RecordSignStatus =
   | 'DRAFT'
@@ -41,10 +43,7 @@ export type StateTransitionName =
   | 'OBSOLETE';
 
 /** 记录状态转移请求：转移名 + 可选原因。 */
-export interface RecordTransitionRequest {
-  transition: StateTransitionName;
-  reason?: string | null;
-}
+export type RecordTransitionRequest = components['schemas']['RecordTransitionRequest'];
 
 /** 记录响应：业务 ID（pipe_id 或 record_id，按记录类型区分）+ 当前签收状态 + 当前审批步 + 是否被可交付件锁定。 */
 export interface RecordResponse {

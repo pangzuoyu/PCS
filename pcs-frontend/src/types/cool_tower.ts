@@ -35,7 +35,6 @@
  */
 
 import type { components } from './api';
-import type { RecordSignStatus } from './records';
 
 // ---------------------------------------------------------------------------
 // 枚举 / 字面量
@@ -65,60 +64,30 @@ export type HeatExchangerCategoryFilter =
 // ---------------------------------------------------------------------------
 
 /** POST /cool-tower/water-balance 请求：循环水量 + 温差 + 浓缩倍数 + 风吹损失系数 + 蒸发潜热（默认 2400）+ 水比热（默认 4.187）。 */
-export interface WaterBalanceRequest {
-  q_w_m3_s: number;                                // 循环水量 m³/s（>0）
-  delta_t_c: number;                               // 温差 °C（>=0；与 Kelvin 等价差值）
-  cycle_ratio?: number;                            // 浓缩倍数 C_cycle（典型 3~5，默认 4，>1）
-  drift_fraction?: number;                         // 风吹损失系数（∈ [0, 0.1]；典型 0.001~0.002）
-  h_vap_kj_kg?: number;                            // 蒸发潜热 kJ/kg（默认 2400，>0）
-  c_water_kj_kg_k?: number;                        // 水比热 kJ/kg·K（默认 4.187，>0）
-}
+export type WaterBalanceRequest = components['schemas']['WaterBalanceRequest'];
 
 /** POST /cool-tower/water-balance 响应：蒸发/风吹/排污损失 + 总补充水 + 公式溯源（API_521_§3.2.4.4）。 */
-export interface WaterBalanceResponse {
-  evaporation_m3_s: number;                        // 蒸发损失 E m³/s
-  drift_m3_s: number;                              // 风吹损失 D m³/s
-  blowdown_m3_s: number;                           // 排污损失 B m³/s（工程下限 clamp 0）
-  makeup_m3_s: number;                             // 总补充水 M m³/s
-  formula_ref: string;                             // 公式溯源标记（API_521_§3.2.4.4）
-}
+export type WaterBalanceResponse = components['schemas']['WaterBalanceResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/cool-tower/fan-power（§3.2.4.6 CTI 1492）
 // ---------------------------------------------------------------------------
 
 /** POST /cool-tower/fan-power 请求：风机风量 + 全压 + 风机效率（轴流式 typ. 0.7，离心式 typ. 0.65）+ 电机效率（typ. 0.85~0.95）。 */
-export interface FanPowerRequest {
-  q_air_m3_s: number;                              // 风机风量 m³/s（>0）
-  delta_p_total_pa: number;                        // 全压 Pa（>0）
-  fan_efficiency: number;                          // 风机效率（0 < η_fan < 1）
-  motor_efficiency: number;                        // 电机效率（0 < η_motor < 1）
-}
+export type FanPowerRequest = components['schemas']['FanPowerRequest'];
 
 /** POST /cool-tower/fan-power 响应：风机功率 kW + 公式溯源（API_521_§3.2.4.6）。 */
-export interface FanPowerResponse {
-  p_fan_kw: number;                                // 风机功率 kW
-  formula_ref: string;                             // 公式溯源标记（API_521_§3.2.4.6）
-}
+export type FanPowerResponse = components['schemas']['FanPowerResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/cool-tower/heat-load-aggregator（§3.2.4.5）
 // ---------------------------------------------------------------------------
 
 /** POST /cool-tower/heat-load-aggregator 请求：项目 ID + exchanger_category 过滤项（默认 SHELL_TUBE/PLATE）+ sign_status 白名单（默认 DRAFT/CHECKED）。 */
-export interface HeatLoadAggregatorRequest {
-  project_id: string;                              // UUID（isolation key）
-  exchanger_categories_filter?: HeatExchangerCategoryFilter[] | null;  // 默认 ['SHELL_TUBE', 'PLATE']；排除 'AIR_COOL'
-  sign_status_filter?: RecordSignStatus[] | null;  // sign_status 白名单（默认 ['DRAFT', 'CHECKED']）
-}
+export type HeatLoadAggregatorRequest = components['schemas']['HeatLoadAggregatorRequest'];
 
 /** POST /cool-tower/heat-load-aggregator 响应：总 kW + 命中 HeatResult 行数 + 按 exchanger_category 细分 + 公式溯源（API_521_§3.2.4.5）。 */
-export interface HeatLoadAggregatorResponse {
-  h_aggregate_kw: number;                          // 总 kW（各 exchanger_category 求和）
-  heat_record_count: number;                       // 命中 HeatResult 行数
-  per_exchanger_category: Record<string, number>;  // 按 exchanger_category 细分
-  formula_ref: string;                             // 公式溯源标记（API_521_§3.2.4.5）
-}
+export type HeatLoadAggregatorResponse = components['schemas']['HeatLoadAggregatorResponse'];
 
 // ---------------------------------------------------------------------------
 // CRUD /api/v1/cool-tower/results

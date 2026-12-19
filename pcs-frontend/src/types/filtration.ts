@@ -31,7 +31,8 @@
  *         P6-3 frontend type 闭环需要手写类型过渡，待 V1.4 regen 替换。
  */
 
-import type { RecordSignStatus } from './records';
+import type { components } from './api';
+
 
 // ---------------------------------------------------------------------------
 // 枚举 / 字面量
@@ -40,98 +41,43 @@ import type { RecordSignStatus } from './records';
 /** FILTRATION 计算类型：RUTH_CONST_PRESSURE / RUTH_CONST_RATE / ERGUN_DEEP_BED（与 OpenAPI 描述对齐）。 */
 export type FilterType = 'RUTH_CONST_PRESSURE' | 'RUTH_CONST_RATE' | 'ERGUN_DEEP_BED';
 
-/** FILTRATION 公共基础（4 必填 + 5 optional）。 */
-export interface FiltrationBase {
-  /** 介质代码（SAND/ANTHRACITE/CARBON/RUTH_FILTER_CLOTH/ERGUN_PACKING）。 */
-  media_type: string;
-  /** 过滤面积 A（m²）。 */
-  area: number;
-  /** 过滤周期（h）。 */
-  cycle_time: number;
-  /** 压降（Pa）。 */
-  pressure_drop: number;
-  /** 滤饼比阻 α（m/kg，可空）。 */
-  cake_resistance_alpha?: number | null;
-  /** 介质单位阻力 R₀（1/m，可空）。 */
-  specific_resistance_r0?: number | null;
-  /** 渗透率 k（m²，可空，>0）。 */
-  permeability_k?: number | null;
-  /** 床层空隙率 ε（无量纲，0~1，可空）。 */
-  porosity_eps?: number | null;
-  /** 过滤速率 v（m/s，可空）。 */
-  filter_velocity?: number | null;
-}
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/filtration/ruth-constant-pressure/calculate
 // ---------------------------------------------------------------------------
 
 /** POST /filtration/ruth-constant-pressure/calculate 请求：Ruth 恒压过滤方程（t/V = (μαc/2A²ΔP)V + μRm/AΔP）。 */
-export interface RuthConstantPressureCalcRequest extends FiltrationBase {
-  /** 项目 ID（UUID；isolation key）。 */
-  project_id: string;
-  /** 工作区 ID（UUID）。 */
-  workspace_id: string;
-  /** 位号（per-project 唯一；TaggedRecordMixin NOT NULL）。 */
-  tag_number: string;
-}
+export type RuthConstantPressureCalcRequest = components['schemas']['RuthConstantPressureCalcRequest'];
 
 /** POST /filtration/ruth-constant-pressure/calculate 响应：RuthConstantPressureCalcRequest + result_id + record_hash + sign_status + created_at。 */
-export interface RuthConstantPressureCalcResponse extends RuthConstantPressureCalcRequest {
-  /** 计算结果 ID（filter_id；ORM PK 重命名为 schema result_id）。 */
-  result_id: string;
-  /** record_hash（ADR-0028 §决策 4 reflection；16 hex）。 */
-  record_hash: string | null;
-  /** 签审状态 9 态。 */
-  sign_status: RecordSignStatus;
-  /** 创建时间（ISO 8601）。 */
-  created_at: string;
-}
+export type RuthConstantPressureCalcResponse = components['schemas']['RuthConstantPressureCalcResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/filtration/ruth-constant-rate/calculate
 // ---------------------------------------------------------------------------
 
 /** POST /filtration/ruth-constant-rate/calculate 请求：Ruth 恒速过滤方程（t/V = ...）。 */
-export type RuthConstantRateCalcRequest = RuthConstantPressureCalcRequest;
+export type RuthConstantRateCalcRequest = components['schemas']['RuthConstantRateCalcRequest'];
 
 /** POST /filtration/ruth-constant-rate/calculate 响应：恒速过滤计算产物。 */
-export type RuthConstantRateCalcResponse = RuthConstantPressureCalcResponse;
+export type RuthConstantRateCalcResponse = components['schemas']['RuthConstantRateCalcResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/filtration/ergun/calculate
 // ---------------------------------------------------------------------------
 
 /** POST /filtration/ergun/calculate 请求：Ergun 方程（−ΔP/L = 150μ(1−ε)²/(dp²ε³) × ρv + 1.75(1−ε)/(dpε³) × ρv²）。 */
-export type ErgunCalcRequest = RuthConstantPressureCalcRequest;
+export type ErgunCalcRequest = components['schemas']['ErgunCalcRequest'];
 
 /** POST /filtration/ergun/calculate 响应：深床过滤计算产物。 */
-export type ErgunCalcResponse = RuthConstantPressureCalcResponse;
+export type ErgunCalcResponse = components['schemas']['ErgunCalcResponse'];
 
 // ---------------------------------------------------------------------------
 // CRUD /api/v1/filtration/results
 // ---------------------------------------------------------------------------
 
 /** POST /filtration/results 请求体：FiltrationBase + 隔离 + 位号 + filter_type（必填）。 */
-export interface FiltrationCreateRequest extends FiltrationBase {
-  /** 项目 ID（UUID）。 */
-  project_id: string;
-  /** 工作区 ID（UUID）。 */
-  workspace_id: string;
-  /** 位号（per-project 唯一；maxLength=64, minLength=1）。 */
-  tag_number: string;
-  /** 过滤类型（RUTH_CONST_PRESSURE/RUTH_CONST_RATE/ERGUN_DEEP_BED；必填）。 */
-  filter_type: FilterType;
-}
+export type FiltrationCreateRequest = components['schemas']['FiltrationCreateRequest'];
 
 /** DELETE /filtration/results/{result_id} 响应：result_id + tag_number（含 __OBSOLETE_<ts> 后缀）+ sign_status（OBSOLETE）+ deleted_at。 */
-export interface FiltrationDeleteResponse {
-  /** 结果 ID（filter_id；PK）。 */
-  result_id: string;
-  /** 位号（含 `__OBSOLETE_<ts>` 后缀）。 */
-  tag_number: string;
-  /** 签审状态（已改为 OBSOLETE）。 */
-  sign_status: RecordSignStatus;
-  /** 删除时间（updated_at）。 */
-  deleted_at: string;
-}
+export type FiltrationDeleteResponse = components['schemas']['FiltrationDeleteResponse'];

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T08:06:21.975Z
-> Files: 2213 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T08:52:12.798Z
+> Files: 2216 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -290,6 +290,7 @@
 - `qa-report-pcs-frontend-2026-12-10-batch-s2k.md` — QA 报告 · pcs-frontend（+ 后端 D5 补丁）· 批 S2k（2026-12-10） (~1578 tok)
 - `qa-report-pcs-frontend-2026-12-10-batch-s2l.md` — QA 报告 · pcs-frontend · 批 S2l（2026-12-10） (~2329 tok)
 - `qa-report-pcs-frontend-2026-12-19-batch3.md` — QA 报告 —— 「完全清理」批 3（前端入口 + 依赖升级 · 3 条） (~2639 tok)
+- `qa-report-pcs-frontend-2026-12-19-batch4c.md` — QA 报告 —— 「完全清理」批 4c（85 个同名手写类型迁契约 · `TODO-289`） (~2255 tok)
 - `qa-report-pcs-frontend-per-batch-2026-09-16.md` — PCS Frontend Per-Batch QA Report (~1293 tok)
 
 ## .superpowers/sdd/
@@ -941,7 +942,7 @@
 - `2026-12-17-full-cleanup-plan.md` — PCS 台账「完全清理」总计划（2026-12-17 · 少批版） (~3884 tok)
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
 - `2026-12-19-cleanup-batch3-implementation.md` — 完全清理 · 批 3 实施计划（前端入口 + 依赖升级） (~5579 tok)
-- `2026-12-19-cleanup-batch4-implementation.md` — 批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划 (~7237 tok)
+- `2026-12-19-cleanup-batch4-implementation.md` — 批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划 (~7887 tok)
 
 ## docs/superpowers/specs/
 
@@ -2697,6 +2698,10 @@
 
 - `qa-report-pcs-frontend-2026-10-03-sprint3-batch2.md` — PCS Frontend QA Report — Sprint 3 Batch 2 (2026-10-03) (~1424 tok)
 
+## pcs-frontend/docs/
+
+- `handwritten-types-verdicts.md` — 同名手写类型逐条裁决（批 4c · TODO-289 · B4-2） (~1540 tok)
+
 ## pcs-frontend/e2e/
 
 - `audit_log.spec.ts` — AuditLogPage e2e (F-P2-009 Sprint 3 / Issue 7). (~864 tok)
@@ -2902,7 +2907,7 @@
 
 ## pcs-frontend/src/pages/heat/
 
-- `HeatComputePage.tsx` — HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。 (~4872 tok)
+- `HeatComputePage.tsx` — HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。 (~4955 tok)
 
 ## pcs-frontend/src/pages/pipe/
 
@@ -3014,6 +3019,7 @@
 - `edit_lock_api.test.ts` — 编辑锁 / 编辑冲突的**请求契约**（P9B-1 Task F0）。 (~1274 tok)
 - `equipList.publish.test.ts` — `equipListApi.publish` 的**端点形状**（完全清理批 3 · `TODO-312`）。 (~1101 tok)
 - `errors.test.ts` — api/errors —— 共享错误格式化器（评审 #7：errorText 统一到 api 层后需直测）。 (~291 tok)
+- `heat_api.test.ts` — HEAT API 客户端测试（P5-4 frontend / Task 2）。 (~1197 tok)
 - `notifications.test.ts` — 通知 `kind` 的**呈现映射**（ADR-0055 · `TODO-305` · 裁决实施批 J · T3）。 (~393 tok)
 - `project_templates_api.test.ts` — 项目模板治理客户端的**方法与路径**（裁决实施批 F · TODO-314）。 (~979 tok)
 - `record_actions_api.test.ts` — 记录级写面客户端的**请求契约**（P9B-2 · T3 · SPEC §6.3 / §7.19.1）。 (~1631 tok)
@@ -3212,7 +3218,7 @@
 
 - `configAsset.test.ts` — CONFIG 资产的**两张词表**必须与契约**逐字一致**（bug-190 · 2026-12-02）。 (~879 tok)
 - `handwritten_types_verdict.test.ts` — 同名手写类型的**三档判据**与**棘轮**（TODO-064 · 清理计划 §1.5 · D7-A）。 (~876 tok)
-- `no_handwritten_result_types.test.ts` — 防漂移：`src/types/` 的手写类型 vs 生成的契约（P9B-1 Task F0）。 (~1488 tok)
+- `no_handwritten_result_types.test.ts` — 防漂移：`src/types/` 的手写类型 vs 生成的契约（P9B-1 Task F0）。 (~1470 tok)
 - `strictColumns.test.ts` — `dataIndex` 闸的自检（2026-10-19，TODO-041）。 (~851 tok)
 
 ## pcs-frontend/tests/utils/

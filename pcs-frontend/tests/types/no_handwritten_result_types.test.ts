@@ -56,13 +56,11 @@ const REMOVED_IN_F0 = [
   'PsychroResultResponse',
 ];
 
-/** 已知例外：**有消费方**的手写同名类型（TODO-064 逐个迁）。 */
-const ALLOWED_EXCEPTIONS: Record<string, string> = {
-  HeatResultResponse: 'TODO-064：heat 模块仍用手写同名类型（src/api/heat.ts + mocks 在 import）',
-};
+/** 已知例外：**有消费方**的手写同名类型（TODO-064 逐个迁）。批 4c 后清零。 */
+const ALLOWED_EXCEPTIONS: Record<string, string> = {};
 
-/** 2026-10-20 实测的同名手写类型数量（棘轮基线）。 */
-const SAME_NAME_BASELINE = 57;
+/** 2026-12-19 批 4c 实测的同名手写 interface 数量（棘轮基线）。 */
+const SAME_NAME_BASELINE = 0;
 
 function walk(dir: string, filter: (f: string) => boolean): string[] {
   const out: string[] = [];

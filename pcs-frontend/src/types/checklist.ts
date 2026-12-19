@@ -7,6 +7,8 @@
  * - ChecklistCompleteness：项目级完整度汇总（required_total / required_verified / required_assumed / required_blocked）
  */
 
+import type { components } from './api';
+
 /** Checklist 条目状态：未开始 NOT_STARTED / 进行中 IN_PROGRESS / 已校核 VERIFIED / 已假设 ASSUMED / 不适用 NOT_APPLICABLE。 */
 export type ChecklistStatus =
   | 'NOT_STARTED'
@@ -37,30 +39,10 @@ export interface ChecklistItem {
 }
 
 /** Checklist 更新请求：状态 + 可选输入值/来源/假设原因。 */
-export interface ChecklistItemPut {
-  status: ChecklistStatus;
-  input_value_json?: Record<string, unknown> | null;
-  source_type?: string | null;
-  assumption_reason?: string | null;
-}
+export type ChecklistItemPut = components['schemas']['ChecklistItemPut'];
 
 /** Checklist 新建请求：key + label + 可选 module/类别/必填/备注。 */
-export interface ChecklistItemCreate {
-  item_key: string;
-  item_label: string;
-  module?: string | null;
-  input_category?: ChecklistCategory;
-  required?: boolean;
-  note?: string | null;
-}
+export type ChecklistItemCreate = components['schemas']['ChecklistItemCreate'];
 
 /** 项目 Checklist 完整度汇总：总数 + 必填总数/已校核/已假设/阻塞数 + 完整度百分比。 */
-export interface ChecklistCompleteness {
-  project_id: string;
-  total: number;
-  required_total: number;
-  required_verified: number;
-  required_assumed: number;
-  required_blocked: number;
-  completeness_pct: number;
-}
+export type ChecklistCompleteness = components['schemas']['ChecklistCompleteness'];

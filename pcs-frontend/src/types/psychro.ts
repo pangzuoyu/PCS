@@ -45,7 +45,6 @@
  *         P6-2 frontend type 闭环需要手写类型过渡，待 V1.4 regen 替换。
  */
 
-import type { RecordSignStatus } from './records';
 
 // ---------------------------------------------------------------------------
 // 枚举 / 字面量
@@ -65,132 +64,67 @@ export type PsychroCalcType =
 // ---------------------------------------------------------------------------
 
 /** POST /psychro/humidity-ratio 请求：干球温度 °C + 相对湿度 0~1 + 大气压力 Pa（默认 101325 海平面）。 */
-export interface HumidityRatioRequest {
-  t_c: number;                                     // 干球温度 °C（>-273.15；华氏参考 0~50°C）
-  rh: number;                                      // 相对湿度（无量纲，0~1）
-  p_pa?: number;                                   // 大气压力 Pa（默认海平面 101325，>0）
-}
+export type HumidityRatioRequest = components['schemas']['HumidityRatioRequest'];
 
 /** POST /psychro/humidity-ratio 响应：湿度比 kg/kg dry air + 公式溯源（ASHRAE_RP-1845_CoolProp）。 */
-export interface HumidityRatioResponse {
-  humidity_ratio_kg_kg: number;                    // 湿度比 W（kg 水 / kg 干空气）
-  formula_ref: string;                             // 公式溯源标记（ASHRAE_RP-1845_CoolProp）
-}
+export type HumidityRatioResponse = components['schemas']['HumidityRatioResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/psychro/dew-point
 // ---------------------------------------------------------------------------
 
 /** POST /psychro/dew-point 请求：干球温度 °C + 相对湿度 0~1 + 大气压力 Pa（默认 101325）。 */
-export interface DewPointRequest {
-  t_c: number;                                     // 干球温度 °C（>-273.15）
-  rh: number;                                      // 相对湿度 0~1
-  p_pa?: number;                                   // 大气压力 Pa（默认 101325，>0）
-}
+export type DewPointRequest = components['schemas']['DewPointRequest'];
 
 /** POST /psychro/dew-point 响应：露点温度 °C（chedl_wrapper 返回 K，本响应减 273.15）+ 公式溯源。 */
-export interface DewPointResponse {
-  dew_point_c: number;                             // 露点温度 °C
-  formula_ref: string;                             // 公式溯源标记（ASHRAE_RP-1845_CoolProp）
-}
+export type DewPointResponse = components['schemas']['DewPointResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/psychro/wet-bulb
 // ---------------------------------------------------------------------------
 
 /** POST /psychro/wet-bulb 请求：干球温度 °C + 相对湿度 0~1 + 大气压力 Pa（默认 101325）。 */
-export interface WetBulbRequest {
-  t_c: number;                                     // 干球温度 °C（>-273.15）
-  rh: number;                                      // 相对湿度 0~1
-  p_pa?: number;                                   // 大气压力 Pa（默认 101325，>0）
-}
+export type WetBulbRequest = components['schemas']['WetBulbRequest'];
 
 /** POST /psychro/wet-bulb 响应：湿球温度 °C（等焓饱和温度近似）+ 公式溯源。 */
-export interface WetBulbResponse {
-  wet_bulb_c: number;                              // 湿球温度 °C
-  formula_ref: string;                             // 公式溯源标记（ASHRAE_RP-1845_CoolProp）
-}
+export type WetBulbResponse = components['schemas']['WetBulbResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/psychro/enthalpy
 // ---------------------------------------------------------------------------
 
 /** POST /psychro/enthalpy 请求：干球温度 °C + 相对湿度 0~1 + 大气压力 Pa（默认 101325）。 */
-export interface EnthalpyRequest {
-  t_c: number;                                     // 干球温度 °C（>-273.15）
-  rh: number;                                      // 相对湿度 0~1
-  p_pa?: number;                                   // 大气压力 Pa（默认 101325，>0）
-}
+export type EnthalpyRequest = components['schemas']['EnthalpyRequest'];
 
 /** POST /psychro/enthalpy 响应：比焓 kJ/kg dry air（chedl_wrapper 返回 J/kg，本响应 ÷1000）+ 公式溯源。 */
-export interface EnthalpyResponse {
-  enthalpy_kj_kg: number;                          // 比焓 kJ/kg dry air
-  formula_ref: string;                             // 公式溯源标记（ASHRAE_RP-1845_CoolProp）
-}
+export type EnthalpyResponse = components['schemas']['EnthalpyResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/psychro/specific-volume
 // ---------------------------------------------------------------------------
 
 /** POST /psychro/specific-volume 请求：干球温度 °C + 相对湿度 0~1 + 大气压力 Pa（默认 101325）。 */
-export interface SpecificVolumeRequest {
-  t_c: number;                                     // 干球温度 °C（>-273.15）
-  rh: number;                                      // 相对湿度 0~1
-  p_pa?: number;                                   // 大气压力 Pa（默认 101325，>0）
-}
+export type SpecificVolumeRequest = components['schemas']['SpecificVolumeRequest'];
 
 /** POST /psychro/specific-volume 响应：比容 m³/kg dry air + 公式溯源。 */
-export interface SpecificVolumeResponse {
-  specific_volume_m3_kg: number;                   // 比容 m³/kg dry air
-  formula_ref: string;                             // 公式溯源标记（ASHRAE_RP-1845_CoolProp）
-}
+export type SpecificVolumeResponse = components['schemas']['SpecificVolumeResponse'];
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/psychro/cooling-coil（ASHRAE Handbook Fundamentals 2021 §1.2）
 // ---------------------------------------------------------------------------
 
 /** POST /psychro/cooling-coil 请求：进/出口干球温度 + 进/出口相对湿度 + 大气压力 Pa + 体积风量 m³/s（双状态点拆分显热/潜热）。 */
-export interface CoolingCoilRequest {
-  t1_c: number;                                    // 入口干球温度 °C（>-273.15）
-  rh1: number;                                     // 入口相对湿度 0~1
-  t2_c: number;                                    // 出口干球温度 °C（>-273.15）
-  rh2: number;                                     // 出口相对湿度 0~1
-  p_pa?: number;                                   // 大气压力 Pa（默认 101325，>0）
-  q_air_m3_s: number;                              // 体积风量 m³/s（>0）
-}
+export type CoolingCoilRequest = components['schemas']['CoolingCoilRequest'];
 
 /** POST /psychro/cooling-coil 响应：显热 kW（m_dot × Q_sensible / 1000）+ 潜热 kW（m_dot × Q_latent / 1000）+ 公式溯源（ASHRAE_HF2021_§1.2）。 */
-export interface CoolingCoilResponse {
-  sensible_heat_kw: number;                        // 显热 kW
-  latent_heat_kw: number;                          // 潜热 kW
-  formula_ref: string;                             // 公式溯源标记（ASHRAE_HF2021_§1.2）
-}
+export type CoolingCoilResponse = components['schemas']['CoolingCoilResponse'];
 
 // ---------------------------------------------------------------------------
 // CRUD /api/v1/psychro/results
 // ---------------------------------------------------------------------------
 
 /** POST /psychro/results 请求体：溯源 + 隔离（mixin 必填）+ calc_type + sign_status + 12 业务字段（按 PsychroResult ORM 列名平铺；service ``**payload`` 喂给 ORM）。 */
-export interface PsychroResultCreateRequest {
-  // 溯源 + 隔离（mixin 必填）
-  project_id: string;                              // UUID（FK → projects）
-  workspace_id: string;                            // UUID（业务隔离）
-  tag_number: string;                              // 位号（TaggedRecordMixin NOT NULL）
-  standard_profile_code?: string;                  // 默认 'ASHRAE_FUND_2021'
-  calc_type: PsychroCalcType;                      // 计算类型（C-07 String(32)）
-  sign_status?: RecordSignStatus;                  // 默认 'DRAFT'
-  // 12 业务字段
-  coolprop_version?: string | null;                // CoolProp 版本（如 '6.6.0'）；payload 缺时 service 自动从 get_coolprop_version() 写入（SPEC §3.2.5 溯源）
-  humidity_ratio_kg_kg?: number | null;             // 湿度比 kg/kg dry air
-  dew_point_c?: number | null;                     // 露点温度 °C
-  wet_bulb_c?: number | null;                      // 湿球温度 °C
-  enthalpy_kj_kg?: number | null;                  // 比焓 kJ/kg dry air
-  specific_volume_m3_kg?: number | null;           // 比容 m³/kg dry air
-  sensible_heat_kw?: number | null;                // 显热 kW（cooling_coil 专用）
-  latent_heat_kw?: number | null;                  // 潜热 kW（cooling_coil 专用）
-  input_json?: Record<string, unknown> | null;     // 入参（业务子结构）
-  output_json?: Record<string, unknown> | null;    // 出参（业务子结构）
-}
+export type PsychroResultCreateRequest = components['schemas']['PsychroResultCreateRequest'];
 
 // ---------------------------------------------------------------------------
 // 饱和水含量（C-17 / P6-4 T4；POST /psychro/saturation-water-content/calculate）
