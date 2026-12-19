@@ -42,8 +42,10 @@ def _compute_hash(record: Any) -> str:
     """
     from sqlalchemy import inspect as _inspect
 
+    # hash_snapshot 是扫描基线列（TODO-336）⇒ 排除，否则加列会让既有基线哈希漂移
     mapper_cols = [
-        c.key for c in record.__table__.columns if not c.primary_key
+        c.key for c in record.__table__.columns
+        if not c.primary_key and c.key != "hash_snapshot"
     ]
     state = _inspect(record)
     committed = state.committed_state or {}

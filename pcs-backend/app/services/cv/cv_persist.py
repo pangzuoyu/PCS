@@ -29,7 +29,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.calc import CvResult
-from app.services.calc_lineage import compute_record_hash
+from app.services.calc_lineage import compute_record_hash, stamp_hash_snapshot
 from app.services.cv.cv_engine import CvEngine
 from app.services.outlet_stream import create_outlet_stream
 
@@ -188,8 +188,9 @@ class CvService:
         db.add(cv_result)
         await db.flush()  # cv_id 分配 + record_hash 计算前置
 
-        # 4. record_hash（cv_id 落库后）
+        # 4. record_hash（cv_id 落库后）+ CIA 扫描基线快照（TODO-336）
         cv_result.record_hash = compute_record_hash(cv_result)
+        stamp_hash_snapshot(cv_result)
 
         # 5. outlet stream（ADR-0022 DEVICE_CALCULATED + FRICTION_PRESSURE_DROP）
         await create_outlet_stream(

@@ -18,19 +18,17 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 311 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 313 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（20 条）⇒ ⇒ **已关闭**的 311 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（18 条）⇒ ⇒ **已关闭**的 313 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
-| `TODO-306` | 🟡 | 哈希扫描**已扩到 8 个来源模块**（批 2 Task 7）⇒ 但 **4 个模块无血缘基线** ⇒ 仍判不出 STALE |
 | `TODO-334` | 🟡 | 「设备一览表**已批准** ⇒ 再发布 ⇒ 建一张**新**交付物（新编号）」⇒ 用户看到**两张单** |
 | `TODO-335` | 🟡 | 段 B（产出时刻）**不复核窗口年龄 / 窗口开着** ⇒ 签名期间设备台账变了怎么办 |
-| `TODO-336` | 🟡 | 4 个来源模块（`CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL`）**没有血缘基线** ⇒ 哈希扫描永远判不出 STALE |
 | `TODO-338` | 🟡 | `confirm-recalc` 端点调的是**全局** `scan_stale()`（**无** `project_id`）⇒ 跨项目连带标 STALE |
 | `TODO-147` | 🟡 | pgvector **扩展与列类型已闭**（2026-12-17）· `document_chunks.embedding_vector` 的**维度仍待裁决**（`P10-OPEN-002`） |
 | `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
@@ -227,39 +225,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 
 ## 🟡 开放技术债
 
-## TODO-306: 哈希扫描**已扩到 8 个来源模块**（批 2 Task 7）⇒ 但 **4 个模块无血缘基线** ⇒ 仍判不出 STALE 🟡
-
-**证据**（原条目 · 2026-10-06 核销）：
-
-- `app/services/cia_engine.py::_load_record` 只 dispatch `PipingResult`
-  ⇒ ⇒ ⇒ `scan_stale`（哈希变化检测）**只扫管道**；
-- ⇒ ⇒ ⇒ 设备联动的现实触发源只有 **API 变更生命周期**
-  （`INITIATE_CHANGE → APPLY_CHANGE → CHANGED`）。
-
-**进展（完全清理批 2 · Task 7 · 2026-12-18）**：
-
-- `scan_stale` **已扩到 `PipingResult` ∪ 8 个来源模块**
-  （`app/services/cia_engine.py::_CIA_SCAN_CLASSES` · 真相源 =
-  `SOURCE_MODULE_SPECS`）⇒ ⇒ ⇒ 8 个模块**各有一例**守卫
-  （`tests/services/test_cia_scan_stale_all_modules.py`）⇒ ⇒ ⇒
-  变异自证：退回只扫 `PipingResult` ⇒ **9 例红**；
-- ⚠️ **但只能「部分闭」** —— 基线来自 **`data_lineage` 血缘行** ⇒ ⇒ ⇒
-  **没有血缘行的模块永远走 `latest is None ⇒ continue`**：
-
-| 模块 | 血缘行 | 扫描能判 STALE？ |
-|---|---|---|
-| `PUMP` / `VESSEL` / `PSV` | ✅ | ✅ |
-| `HEAT` | ⚠️ 一支有（`heat_persist.py:128`）· 一支 `[]`（`:213`） | ⚠️ 半数 |
-| `CV` | ❌（`cv_persist.py` 不调 `finalize_calc_record`） | ❌ |
-| `COOL_TOWER` | ❌（`source_stream_ids=[]`） | ❌ |
-| `PSYCHRO` | ❌（**无源流是设计如此**） | ❌ |
-| `OPEN_CHANNEL` | ❌（五处全 `[]`） | ❌ |
-
-⇒ ⇒ ⇒ **缺口另立 `TODO-336`**（另一种基线机制 ⇒ **新设计 ⇒ 待裁**）。
-
-**要做什么**：见 `TODO-336`（补基线机制）；本条**保留开着**直到 8 个模块
-都能判出 STALE。
-
 ## TODO-334: 「设备一览表**已批准** ⇒ 再发布 ⇒ 建一张**新**交付物（新编号）」⇒ 用户看到**两张单** 🟡
 
 **证据**（完全清理批 2 · Task 6 实测 · 2026-12-18）：
@@ -295,27 +260,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
   ⇒ ⇒ ⇒ **是否要在段 B 核「自段 A 起设备台账有没有变」** ⇒ 待裁。
 
 **归属**：产品裁决（**不得由实现代裁**）
-
-## TODO-336: 4 个来源模块（`CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL`）**没有血缘基线** ⇒ 哈希扫描永远判不出 STALE 🟡
-
-**证据**（完全清理批 2 · Task 7 实测 · 2026-12-18）：
-
-- `scan_stale` 已扩到 8 个来源模块（批 2 Task 7）⇒ ⇒ ⇒ 但基线取自
-  **`data_lineage` 血缘行**（`cia_engine.py::_scan_one_class` 的
-  `latest is None ⇒ continue`）⇒ ⇒ ⇒ **没写过血缘的模块永远判不出来**；
-- ⇒ ⇒ ⇒ 逐模块核过 `finalize_calc_record` 的 `source_stream_ids`：
-  `CV`（`cv/cv_persist.py` 只写 `record_hash` · **不调** `finalize_calc_record`）·
-  `COOL_TOWER`（`cool_tower_persist_service.py:422` 传 `[]`）·
-  `PSYCHRO`（`psychro_persist_service.py:197` 传 `[]` · **且注释明写
-  「类计算，无源流」**）· `OPEN_CHANNEL`（五处全 `[]`）⇒ ⇒ ⇒ **零血缘行**；
-- ⇒ ⇒ ⇒ `PSYCHRO` / `COOL_TOWER` / `OPEN_CHANNEL` **补血缘这条路走不通**
-  （没有源流 id 可挂）⇒ ⇒ ⇒ 要让它们也能判 STALE，得换**另一种基线机制**
-  （例如「上次扫描时的 hash」快照列）⇒ ⇒ ⇒ **那是新设计 ⇒ 不在批 2**。
-
-**⚠️ 未代裁**：基线机制换成什么形态（快照列？自建血缘？改成「算完即比对」？）
-⇒ ⇒ ⇒ 影响**迁移 + 存储 + 比对语义** ⇒ ⇒ ⇒ **待人裁**。
-
-**归属**：产品 / 架构裁决（**不得由实现代裁**）
 
 ## TODO-338: `confirm-recalc` 端点调的是**全局** `scan_stale()`（**无** `project_id`）⇒ 跨项目连带标 STALE 🟡
 
@@ -1264,6 +1208,8 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
+| `TODO-306` | 哈希扫描**已扩到 8 个来源模块**（批 2 Task 7）⇒ 但 **4 个模块无血缘基线** ⇒ 仍判不出 STALE ✅ 已闭（2026-12-19 · 批 7 清理）：为无血缘模块落 `hash_snapshot` 扫描基线列（`compute_content_hash`）· 迁移 `p10_034`（5 表：`cv_results` / `cooling_tower_results` / `psychro_results` / `open_channel_results` / `heat_results`）· CIA 扫描无血缘基线时回退快照比对（存量 NULL 首扫懒填充、STALE 行不自动恢复）· 8 个来源模块均可判 STALE | 2026-12-19 |
+| `TODO-336` | 4 个来源模块（`CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL`）**没有血缘基线** ⇒ 哈希扫描永远判不出 STALE ✅ 已闭（2026-12-19 · 批 7 清理）：新增 `hash_snapshot` 列作为无血缘模块扫描基线（含 `HEAT` 无源流路径）· 写入侧统一定版（`finalize_calc_record` / `CvService.persist_calculate` / 三模块 PATCH 更新）· 快照哈希用 `compute_content_hash`（排除生命周期/工作流，不因状态流转误标 STALE）· 标记 STALE 后推进快照避免人工恢复后立刻再标 · 新增 `tests/services/test_cia_scan_hash_snapshot.py`（38 用例） | 2026-12-19 |
 | `TODO-301` | SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** ✅ 已闭（2026-12-19 · 批 6 清理）：按裁决 A 组全部落地 —— ③ 自动恢复按「重算前后内容哈希相同」口径（`compute_content_hash`）· 追加式重算在新行落库时比对旧 STALE 基线（`TODO-342/343`）· 人工恢复联动设备（`TODO-345`）· 作废前原值回填（`TODO-339`）· 完整同状态矩阵（`TODO-340`）· 撤销计划外边（`TODO-341`）；⚠️ 4 个无血缘基线模块仍见 `TODO-336` | 2026-12-19 |
 | `TODO-342` | 自动恢复的**可达性** —— 「原地重算」路径今天**不存在** ✅ 已闭（2026-12-19 · 批 6 清理）：`finalize_calc_record` 落库后 `_recover_stale_after_recalc` 按 project + 逻辑键（位号 / line_no）找旧 `STALE` 行，以新内容哈希对比旧基线；命中恢复旧记录及设备，不同保持 `STALE`；原地重算同口径；新增 `tests/services/equip_list/test_recalc_content_recovery.py`（4 用例） | 2026-12-19 |
 | `TODO-343` | 自动恢复的**判据口径** —— 计划口径 ⇒ 「重算改了内容也会恢复」 ✅ 已闭（2026-12-19 · 批 6 清理）：新增 `compute_content_hash`（排除 PK / 生命周期 / 工作流列，Float 6 位规范化）；内容变化保持 `STALE`；带 `content_hash` 基线不再由 `_scan_one_class` 推断恢复；`_auto_recover` 写入基线含 `content_hash`；新增内容变 / 原地重算回归用例 | 2026-12-19 |

@@ -30,7 +30,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.enums import RecordSignStatus9
 from app.models.calc import CoolingTowerResult
 from app.services.atmosphere import resolve_atmosphere_basis
-from app.services.calc_lineage import compute_record_hash, finalize_calc_record
+from app.services.calc_lineage import (
+    compute_record_hash,
+    finalize_calc_record,
+    stamp_hash_snapshot,
+)
 from app.services.cool_tower.merkel import (
     MerkelInput,
     MerkelInputError,
@@ -579,6 +583,7 @@ async def update_cool_tower_result(
     record.updated_at = datetime.now(UTC)
     # 并发令牌随内容重算（ADR-0048 §⑥ 的 record_hash 分支靠它才有意义）
     record.record_hash = compute_record_hash(record)
+    stamp_hash_snapshot(record)
     await session.commit()
     await session.refresh(record)
     return record

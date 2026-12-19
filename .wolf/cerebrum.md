@@ -1395,6 +1395,16 @@ ADR 记录**历史** ⇒ ⇒ ⇒ 决策正文一旦写就**不改** ⇒ ⇒ ⇒ 
   ⇒ ⇒ ⇒ 否则基线与真实形状不符（用例钉住一个现实中不成立的口径）。
 - **`compute_record_hash` 排除 `record_hash` + 生命周期列**，`_compute_hash` **不排除**
   ⇒ ⇒ ⇒ 两者**不是**同一个值 ⇒ ⇒ ⇒ 别混用。
+- **无血缘模块的扫描基线 = `hash_snapshot` 列**（2026-12-19 · 批 7 · `TODO-336`/`TODO-306` 已闭）：
+  `CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL` / `HEAT`（无源流路径）5 表
+  各加可空 `hash_snapshot`（迁移 `p10_034`）。
+  ⇒ 存 **`compute_content_hash`**（不是 `_compute_hash`；后者含 `sign_status` ⇒ 状态流转会假 STALE）
+  ⇒ 列必须同时排除出 `record_hash` / `content_hash` / `_compute_hash`（否则加列即漂移既有基线）
+  ⇒ CIA 扫描：无血缘基线时回退快照比对；`NULL`（存量）⇒ 非 STALE 行首扫播种当前内容哈希并跳过
+  ⇒ STALE 行不自动恢复（与 `content_hash` 基线同口径）；标记 STALE 后把快照推进到当前哈希
+  ⇒ 否则人工恢复成 `CHECKED` 后下一扫立刻又标 STALE。
+  ⇒ 写入侧 `finalize_calc_record` 统一盖快照（含 HEAT）· CV 在 `CvService.persist_calculate` ·
+  三模块 PATCH 更新在重算 `record_hash` 后盖（`stamp_hash_snapshot`）。
 
 ### contextvars.reset(token) 模块级陷阱（bug-098, 2026-09-18）
 

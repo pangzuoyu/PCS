@@ -8522,3 +8522,32 @@
 | 21:02 | Edited pcs-backend/app/models/equipment.py | 1→4 lines | ~33 |
 | 21:28 | Edited pcs-backend/app/services/calc_lineage.py | 8→9 lines | ~101 |
 | 21:53 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch6.md | — | ~1938 |
+| 22:08 | Edited pcs-backend/app/models/calc.py | 2→6 lines | ~85 |
+| 22:08 | Edited pcs-backend/app/models/calc.py | 2→6 lines | ~92 |
+| 22:08 | Edited pcs-backend/app/models/calc.py | 2→6 lines | ~88 |
+| 22:08 | Edited pcs-backend/app/models/calc.py | 2→6 lines | ~91 |
+| 22:08 | Edited pcs-backend/app/services/lineage.py | 3→5 lines | ~54 |
+| 22:08 | Edited pcs-backend/app/services/calc_lineage.py | 7→8 lines | ~46 |
+| 22:08 | Edited pcs-backend/app/services/calc_lineage.py | modified stamp_hash_snapshot() | ~99 |
+| 22:08 | Edited pcs-backend/app/services/calc_lineage.py | 3→6 lines | ~85 |
+| 22:08 | Edited pcs-backend/app/services/calc_lineage.py | 3→4 lines | ~24 |
+| 22:08 | Edited pcs-backend/app/services/cv/cv_persist.py | inline fix | ~23 |
+| 22:08 | Edited pcs-backend/app/services/cv/cv_persist.py | 2→3 lines | ~46 |
+| 22:08 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | 1→5 lines | ~34 |
+| 22:08 | Edited pcs-backend/app/services/cool_tower/cool_tower_persist_service.py | 1→2 lines | ~24 |
+| 22:08 | Edited pcs-backend/app/services/psychro/psychro_persist_service.py | 1→5 lines | ~34 |
+| 22:08 | Edited pcs-backend/app/services/psychro/psychro_persist_service.py | 1→2 lines | ~24 |
+| 22:08 | Edited pcs-backend/app/services/open_channel/open_channel_persist_service.py | 1→5 lines | ~34 |
+| 22:08 | Edited pcs-backend/app/services/open_channel/open_channel_persist_service.py | 1→2 lines | ~24 |
+| 22:08 | Edited pcs-backend/app/services/cia_engine.py | added 1 import(s) | ~39 |
+| 22:08 | Edited pcs-backend/app/services/cia_engine.py | modified get() | ~948 |
+| 22:08 | Created pcs-backend/alembic/versions/p10_034_hash_snapshot.py | — | ~376 |
+| 22:09 | Created pcs-backend/tests/services/test_cia_scan_hash_snapshot.py | — | ~3317 |
+| 22:09 | Edited pcs-backend/tests/services/test_cia_scan_hash_snapshot.py | added 1 condition(s) | ~292 |
+| 22:11 | Edited pcs-backend/app/models/calc.py | 2→6 lines | ~88 |
+| 22:11 | Edited pcs-backend/alembic/versions/p10_034_hash_snapshot.py | 6→7 lines | ~38 |
+| 22:11 | Edited pcs-backend/alembic/versions/p10_034_hash_snapshot.py | 6→7 lines | ~66 |
+| 22:11 | Edited pcs-backend/tests/services/test_cia_scan_hash_snapshot.py | 4→4 lines | ~40 |
+| 22:45 | Edited pcs-backend/alembic/versions/p10_034_hash_snapshot.py | "4 张结果表加可空 String(64) 快照列 " → "5 张结果表加可空 String(64) 快照列 " | ~12 |
+| 22:46 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch7.md | — | ~1906 |
+| 22:46 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch7.md | inline fix | ~32 |

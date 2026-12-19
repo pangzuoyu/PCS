@@ -711,6 +711,10 @@ class HeatResult(TaggedRecordMixin, Base):
     """
     __tablename__ = "heat_results"
     heat_exchanger_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    # 批 7 · TODO-336：无血缘路径（HTRI 无源流 / 重量估算）的 CIA 扫描基线快照
+    hash_snapshot: Mapped[str | None] = mapped_column(
+        String(64), comment="CIA 扫描基线快照（内容哈希；无血缘模块用）"
+    )
     exchanger_category: Mapped[str] = mapped_column(String(30), comment="SHELL_TUBE/AIR_COOL/PLATE")
     air_side_json: Mapped[dict | None] = mapped_column(JSONB)
     design_conditions_json: Mapped[dict] = mapped_column(JSONB)
@@ -838,6 +842,10 @@ class CvResult(TaggedRecordMixin, Base):
 
     __tablename__ = "cv_results"
     cv_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    # 批 7 · TODO-336：无血缘模块的 CIA 扫描基线快照（compute_content_hash）
+    hash_snapshot: Mapped[str | None] = mapped_column(
+        String(64), comment="CIA 扫描基线快照（内容哈希；无血缘模块用）"
+    )
     # 既有 v3_1 stub 列（保留；不被 cv_engine 写入）
     cv_value: Mapped[float] = mapped_column(Float)
     flow_rate: Mapped[float] = mapped_column(Float)
@@ -1039,6 +1047,10 @@ class CoolingTowerResult(TaggedRecordMixin, RecordMixin, Base):
 
     __tablename__ = "cooling_tower_results"
     cooling_tower_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    # 批 7 · TODO-336：无血缘模块的 CIA 扫描基线快照（compute_content_hash）
+    hash_snapshot: Mapped[str | None] = mapped_column(
+        String(64), comment="CIA 扫描基线快照（内容哈希；无血缘模块用）"
+    )
     # 溯源
     standard_profile_code: Mapped[str] = mapped_column(
         String(16), nullable=False, default="CTI_ATC_105",
@@ -1122,6 +1134,10 @@ class PsychroResult(TaggedRecordMixin, RecordMixin, Base):
 
     __tablename__ = "psychro_results"
     psychro_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    # 批 7 · TODO-336：无血缘模块的 CIA 扫描基线快照（compute_content_hash）
+    hash_snapshot: Mapped[str | None] = mapped_column(
+        String(64), comment="CIA 扫描基线快照（内容哈希；无血缘模块用）"
+    )
     # 溯源
     standard_profile_code: Mapped[str] = mapped_column(
         String(16), nullable=False, default="ASHRAE_FUND_2021",
@@ -1198,6 +1214,10 @@ class OpenChannelResult(TaggedRecordMixin, Base):
 
     __tablename__ = "open_channel_results"
     open_channel_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    # 批 7 · TODO-336：无血缘模块的 CIA 扫描基线快照（compute_content_hash）
+    hash_snapshot: Mapped[str | None] = mapped_column(
+        String(64), comment="CIA 扫描基线快照（内容哈希；无血缘模块用）"
+    )
     # 既有 7 业务字段（v3.1 stub，P6-3 Task 30 不漂移）
     channel_type: Mapped[str] = mapped_column(String(30), comment="RECT/TRAP/CIRC（SPEC §3.2.6）")
     cross_section_json: Mapped[dict] = mapped_column(

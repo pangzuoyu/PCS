@@ -12090,3 +12090,59 @@ A5 烟气组分 `flue_gas_composition` · A7 管子系列 `dn_series_json`。
 ⇒ ⇒ ⇒ 连带 `LINK_TRANSITIONS` 与清扫选取集合要改。
 
 **归属**：产品 / 架构裁决（**不得由实现代裁**）
+
+## TODO-306: 哈希扫描**已扩到 8 个来源模块**（批 2 Task 7）⇒ 但 **4 个模块无血缘基线** ⇒ 仍判不出 STALE 🟡
+
+**证据**（原条目 · 2026-10-06 核销）：
+
+- `app/services/cia_engine.py::_load_record` 只 dispatch `PipingResult`
+  ⇒ ⇒ ⇒ `scan_stale`（哈希变化检测）**只扫管道**；
+- ⇒ ⇒ ⇒ 设备联动的现实触发源只有 **API 变更生命周期**
+  （`INITIATE_CHANGE → APPLY_CHANGE → CHANGED`）。
+
+**进展（完全清理批 2 · Task 7 · 2026-12-18）**：
+
+- `scan_stale` **已扩到 `PipingResult` ∪ 8 个来源模块**
+  （`app/services/cia_engine.py::_CIA_SCAN_CLASSES` · 真相源 =
+  `SOURCE_MODULE_SPECS`）⇒ ⇒ ⇒ 8 个模块**各有一例**守卫
+  （`tests/services/test_cia_scan_stale_all_modules.py`）⇒ ⇒ ⇒
+  变异自证：退回只扫 `PipingResult` ⇒ **9 例红**；
+- ⚠️ **但只能「部分闭」** —— 基线来自 **`data_lineage` 血缘行** ⇒ ⇒ ⇒
+  **没有血缘行的模块永远走 `latest is None ⇒ continue`**：
+
+| 模块 | 血缘行 | 扫描能判 STALE？ |
+|---|---|---|
+| `PUMP` / `VESSEL` / `PSV` | ✅ | ✅ |
+| `HEAT` | ⚠️ 一支有（`heat_persist.py:128`）· 一支 `[]`（`:213`） | ⚠️ 半数 |
+| `CV` | ❌（`cv_persist.py` 不调 `finalize_calc_record`） | ❌ |
+| `COOL_TOWER` | ❌（`source_stream_ids=[]`） | ❌ |
+| `PSYCHRO` | ❌（**无源流是设计如此**） | ❌ |
+| `OPEN_CHANNEL` | ❌（五处全 `[]`） | ❌ |
+
+⇒ ⇒ ⇒ **缺口另立 `TODO-336`**（另一种基线机制 ⇒ **新设计 ⇒ 待裁**）。
+
+**要做什么**：见 `TODO-336`（补基线机制）；本条**保留开着**直到 8 个模块
+都能判出 STALE。
+
+## TODO-336: 4 个来源模块（`CV` / `COOL_TOWER` / `PSYCHRO` / `OPEN_CHANNEL`）**没有血缘基线** ⇒ 哈希扫描永远判不出 STALE 🟡
+
+**证据**（完全清理批 2 · Task 7 实测 · 2026-12-18）：
+
+- `scan_stale` 已扩到 8 个来源模块（批 2 Task 7）⇒ ⇒ ⇒ 但基线取自
+  **`data_lineage` 血缘行**（`cia_engine.py::_scan_one_class` 的
+  `latest is None ⇒ continue`）⇒ ⇒ ⇒ **没写过血缘的模块永远判不出来**；
+- ⇒ ⇒ ⇒ 逐模块核过 `finalize_calc_record` 的 `source_stream_ids`：
+  `CV`（`cv/cv_persist.py` 只写 `record_hash` · **不调** `finalize_calc_record`）·
+  `COOL_TOWER`（`cool_tower_persist_service.py:422` 传 `[]`）·
+  `PSYCHRO`（`psychro_persist_service.py:197` 传 `[]` · **且注释明写
+  「类计算，无源流」**）· `OPEN_CHANNEL`（五处全 `[]`）⇒ ⇒ ⇒ **零血缘行**；
+- ⇒ ⇒ ⇒ `PSYCHRO` / `COOL_TOWER` / `OPEN_CHANNEL` **补血缘这条路走不通**
+  （没有源流 id 可挂）⇒ ⇒ ⇒ 要让它们也能判 STALE，得换**另一种基线机制**
+  （例如「上次扫描时的 hash」快照列）⇒ ⇒ ⇒ **那是新设计 ⇒ 不在批 2**。
+
+**⚠️ 未代裁**：基线机制换成什么形态（快照列？自建血缘？改成「算完即比对」？）
+⇒ ⇒ ⇒ 影响**迁移 + 存储 + 比对语义** ⇒ ⇒ ⇒ **待人裁**。
+
+**归属**：产品 / 架构裁决（**不得由实现代裁**）
+
+> ✅ **2026-12-19 · 批 7 清理已闭**：无血缘模块落 `hash_snapshot` 扫描基线列（迁移 `p10_034` · 5 表）· CIA 扫描回退快照比对 · 8 个来源模块均可判 STALE。

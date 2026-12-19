@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T13:53:56.904Z
-> Files: 2242 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T14:46:46.078Z
+> Files: 2246 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -254,6 +254,7 @@
 - `qa-report-pcs-backend-2026-12-19-batch4a.md` — QA 报告 —— 「完全清理」批 4a（后端载荷 schema · `TODO-039` 第 1 部分） (~2851 tok)
 - `qa-report-pcs-backend-2026-12-19-batch4b.md` — QA 报告 —— 「完全清理」批 4b（`data_sheet_json` 展开 · `TODO-026` 试点 + 铺开） (~2765 tok)
 - `qa-report-pcs-backend-2026-12-19-batch6.md` — QA 报告 —— 「完全清理」批 6（状态联动 / 自动恢复 · 7 条） (~1816 tok)
+- `qa-report-pcs-backend-2026-12-19-batch7.md` — QA 报告 —— 「完全清理」批 7（无血缘模块 hash 快照基线 · 2 条） (~1786 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -1686,6 +1687,7 @@
 - `p10_029_normalize_matrix_version_purpose.py` — P10 · 批 2 Task 2：`version_purpose` **归一到 13 值版本目的词表**（**数据迁移**）。 (~1265 tok)
 - `p10_030_project_issuance_matrix_bindings.py` — P10 · 批 2：新增 `project_issuance_matrix_bindings`（**签发链**矩阵绑定）。 (~1323 tok)
 - `p10_031_add_data_sheet_json.py` — p10_031：批 4b —— 4 张结果表加 `data_sheet_json` 列（TODO-026 · B4-3 试点） (~912 tok)
+- `p10_034_hash_snapshot.py` — p10_034：无血缘来源模块加 `hash_snapshot` 扫描基线列（`TODO-336`）. (~391 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1830,7 +1832,7 @@
 ## pcs-backend/app/models/
 
 - `__init__.py` — 全部 ORM 模型。alembic/env.py 依赖本包导入即注册全部表。 (~334 tok)
-- `calc.py` — 计算结果 ORM 模型（P5-3 计算引擎持久化）。 (~17907 tok)
+- `calc.py` — 计算结果 ORM 模型（P5-3 计算引擎持久化）。 (~18347 tok)
 - `config_domain.py` — 配置域 ORM 模型（公司/工程级共享配置）。 (~5286 tok)
 - `config.py` — 成本指数 / 元数据型 CONFIG 表（与 config_domain 的业务配置域区分）。 (~11754 tok)
 - `deliverable.py` — 交付物 ORM 模型（P5-3 报告/文档输出）。 (~4426 tok)
@@ -1904,9 +1906,9 @@
 - `atmosphere.py` — 项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。 (~4345 tok)
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
-- `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~4742 tok)
+- `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~4891 tok)
 - `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12830 tok)
-- `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~10289 tok)
+- `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~10827 tok)
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1376 tok)
 - `config_contract.py` — 配置 / 模板治理面 —— **跨语言契约快照**（裁决实施批 G · `TODO-326`）。 (~1390 tok)
 - `conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务（spec V1.6 §3.4）。 (~7579 tok)
@@ -1920,7 +1922,7 @@
 - `import_service.py` — P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。 (~11093 tok)
 - `ldap_client.py` — LDAP 简易封装。Task 9 用，Task 10 引入 mock 旁路。 (~1910 tok)
 - `lineage_registry.py` — 血缘守卫的记录类型注册表（**派生**，不手抄）—— P9B-4 T0-D（TODO-136）。 (~778 tok)
-- `lineage.py` — 血缘追踪（Sprint 3）。 (~3315 tok)
+- `lineage.py` — 血缘追踪（Sprint 3）。 (~3760 tok)
 - `meta_service.py` — Meta API 服务层 — 枚举字典 + 状态机 + 权限码 + 错误码（P4.5 V1.1）。 (~6369 tok)
 - `notification_query_service.py` — 通知读 / 标已读（ADR-0049 §① + §⑤ 约束 1）。 (~938 tok)
 - `notification_recipients.py` — 角色 → 收件人解析（通知接线 C1b 与待办实时计算 C4 的**共用** helper）。 (~808 tok)
@@ -1963,7 +1965,7 @@
 
 ## pcs-backend/app/services/cool_tower/
 
-- `cool_tower_persist_service.py` — COOL_TOWER CoolingTowerResult ORM 落库 service。 (~5796 tok)
+- `cool_tower_persist_service.py` — COOL_TOWER CoolingTowerResult ORM 落库 service。 (~5816 tok)
 
 ## pcs-backend/app/services/cost_est/
 
@@ -1972,6 +1974,7 @@
 ## pcs-backend/app/services/cv/
 
 - `cv_engine.py` — cv_engine IEC 60534-2-1 控制阀 Cv 计算核心（P6-1 Task 8）。 (~6624 tok)
+- `cv_persist.py` — cv_persist 调节阀 Cv 计算结果落库 + 出口物流（P6-1 Task 9 / ADR-0022 / P6-1.5 C-07）。 (~2508 tok)
 - `cv_phase_rules.py` — Cv 计算的**按相态必填参数**规则（TODO-274 · 清理计划 §1.4 · D8-A）。 (~582 tok)
 
 ## pcs-backend/app/services/deliverable/
@@ -2019,7 +2022,7 @@
 
 ## pcs-backend/app/services/open_channel/
 
-- `open_channel_persist_service.py` — OPEN_CHANNEL 计算结果持久化服务（SPEC §3.2.6 P6-OPEN-001）。 (~4929 tok)
+- `open_channel_persist_service.py` — OPEN_CHANNEL 计算结果持久化服务（SPEC §3.2.6 P6-OPEN-001）。 (~4949 tok)
 
 ## pcs-backend/app/services/pipe/
 
@@ -2028,7 +2031,7 @@
 
 ## pcs-backend/app/services/psychro/
 
-- `psychro_persist_service.py` — PSYCHRO PsychroResult ORM 落库 service（P6-2 Task 26）。 (~3438 tok)
+- `psychro_persist_service.py` — PSYCHRO PsychroResult ORM 落库 service（P6-2 Task 26）。 (~3458 tok)
 
 ## pcs-backend/app/services/report/
 
@@ -2553,6 +2556,7 @@
 - `test_cia_equipment_propagation.py` — CIA → 设备联动传播（ADR-0025 · 裁决实施批 C · `TODO-238` Task 2）。 (~2714 tok)
 - `test_cia_propagation_pg.py` — CIA 路由在**真 PG** 上：三类 `record_type` 的**行数 + 下游规模** + **标记范围**。 (~2771 tok)
 - `test_cia_propagation.py` — CIAEngine 反向传播测试（P2 Sprint 3 Task 4.1）。 (~2924 tok)
+- `test_cia_scan_hash_snapshot.py` — 无血缘来源模块的 hash 快照扫描基线（批 7 · TODO-336 / TODO-306）. (~3403 tok)
 - `test_cia_scan_stale_all_modules.py` — CIA 哈希扫描扩到**全部 8 个来源模块**（批 2 Task 7 · `TODO-306`）。 (~3020 tok)
 - `test_close_on_approved_record_lock.py` — `close_on_approved` 的**记录行持锁读** + **绑定定序**（TODO-253）。 (~2614 tok)
 - `test_component_cas.py` — `CAS_BY_COMPONENT` 的**离线棘轮** —— 每个 CAS 号都必须站得住。 (~1105 tok)

@@ -147,6 +147,7 @@ _SIG_DIGITS = 6
 #   副作用写入，不参与业务内容指纹
 _EXCLUDED_KEYS: frozenset[str] = frozenset({
     "record_hash",
+    "hash_snapshot",
     "created_at",
     "created_by",
     "updated_at",
@@ -257,6 +258,16 @@ def compute_content_hash(record) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+def stamp_hash_snapshot(record) -> None:
+    """把当前内容哈希写入 `hash_snapshot`（无血缘模块的 CIA 扫描基线 · TODO-336）.
+
+    只对带 `hash_snapshot` 列的表生效（其余表静默跳过）。内容哈希已排除
+    `hash_snapshot` 自身 ⇒ 重复调用结果一致。
+    """
+    if "hash_snapshot" in record.__table__.columns:
+        record.hash_snapshot = compute_content_hash(record)
+
+
 def apply_record_hash(records) -> int:
     """按**当前内存内容**重算并写入 record_hash（幂等）。返回处理行数。
 
@@ -343,6 +354,9 @@ async def finalize_calc_record(
     )
     record.record_hash = compute_record_hash(record)
     content_hash = compute_content_hash(record)
+    if "hash_snapshot" in record.__table__.columns:
+        # TODO-336：无血缘模块（COOL_TOWER / PSYCHRO / OPEN_CHANNEL）的扫描基线
+        record.hash_snapshot = content_hash
     for sid in source_stream_ids:
         entry = await tracker.track(
             record=record,
@@ -485,5 +499,6 @@ __all__ = [
     "backfill_record_hash",
     "compute_record_hash",
     "compute_content_hash",
+    "stamp_hash_snapshot",
     "finalize_calc_record",
 ]

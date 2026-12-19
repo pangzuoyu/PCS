@@ -46,6 +46,7 @@ from app.services.equip_list.source_modules import (
     SOURCE_MODULE_SPECS,
     find_spec_by_record_type,
 )
+from app.services.calc_lineage import compute_content_hash
 from app.services.events import emit_event, has_listener, register_listener
 from app.services.lineage import LineageTracker, _compute_hash
 from app.services.notifications.notify import notify_role
@@ -327,14 +328,32 @@ class CIAEngine:
         for r in targets:
             current_hash = _compute_hash(r)
             latest = baselines.get(_pk(r))
-            if latest is None:
-                continue
-            latest_diff = latest.change_diff_json or {}
-            baseline = latest_diff.get("hash") if isinstance(latest_diff, dict) else None
+            latest_diff = latest.change_diff_json if latest is not None else None
+            baseline = (
+                latest_diff.get("hash")
+                if isinstance(latest_diff, dict)
+                else None
+            )
+            use_snapshot = False
+            status = to_value(r.sign_status)
             if baseline is None:
-                # ⚠️ **没有可用基线 ⇒ 不动**（既不标 STALE，也不恢复）
-                continue
-            if to_value(r.sign_status) == RecordSignStatus9.STALE.value:
+                # 批 7 · TODO-336：无血缘模块回落到 `hash_snapshot` 列基线
+                # （内容哈希 compute_content_hash —— 排除 sign_status/时间戳，
+                # 状态流转不会造成假 STALE）。
+                has_snapshot = "hash_snapshot" in r.__table__.columns
+                snapshot = getattr(r, "hash_snapshot", None) if has_snapshot else None
+                if snapshot is None:
+                    # 无血缘且快照为空：存量/首扫 ⇒ 播种当前内容哈希，不判 STALE
+                    if has_snapshot and status != RecordSignStatus9.STALE.value:
+                        r.hash_snapshot = compute_content_hash(r)
+                    continue
+                baseline = snapshot
+                current_hash = compute_content_hash(r)
+                use_snapshot = True
+            if status == RecordSignStatus9.STALE.value:
+                # 快照基线不在扫描里自动恢复（与带 content_hash 的新基线同口径）
+                if use_snapshot:
+                    continue
                 # 批 6 · TODO-342/343（裁决 A 口径）：带 `content_hash` 的新基线
                 # 不在扫描里推断恢复 —— 恢复只在「重算结果落库」时拿**新计算
                 # 哈希 vs 旧基线**比对；旧 STALE 行内容没变不能当作重算证据。
@@ -375,6 +394,9 @@ class CIAEngine:
                 change_diff={"old": baseline, "new": current_hash},
                 actor_user_id=SYSADMIN_ACTOR,
             )
+            if use_snapshot:
+                # 标 STALE 后把快照推进到当前内容 ⇒ 人工恢复 CHECKED 后不立刻再标
+                r.hash_snapshot = current_hash
             marked += 1
         if recovered:
             logger.info(
