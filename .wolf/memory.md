@@ -8257,3 +8257,27 @@
 | 09:55 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | expanded (+8 lines) | ~158 |
 | 09:55 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | inline fix | ~51 |
 | 09:55 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | 1→2 lines | ~54 |
+| 09:56 | Created pcs-backend/tests/api/v1/test_open_channel_payload_schema.py | — | ~1676 |
+| 09:57 | Edited pcs-backend/app/schemas/open_channel.py | modified _drop_none() | ~502 |
+| 09:57 | Edited pcs-backend/app/schemas/open_channel.py | 3→3 lines | ~38 |
+| 09:57 | Edited pcs-backend/app/schemas/open_channel.py | 1→3 lines | ~38 |
+| 09:57 | Edited pcs-backend/app/schemas/open_channel.py | inline fix | ~22 |
+| 09:59 | Edited pcs-backend/app/schemas/open_channel.py | expanded (+9 lines) | ~336 |
+| 10:03 | Created pcs-backend/app/schemas/heat.py | — | ~2002 |
+| 10:04 | Edited pcs-backend/app/api/v1/heat.py | expanded (+7 lines) | ~68 |
+| 10:05 | Created pcs-backend/app/schemas/payload_base.py | — | ~324 |
+| 10:05 | Edited pcs-backend/app/schemas/heat.py | modified WeightSegmentResponse() | ~83 |
+| 10:07 | Created pcs-backend/tests/api/v1/test_payload_schema_clusters.py | — | ~1941 |
+| 10:08 | Edited pcs-backend/tests/api/v1/test_payload_schema_clusters.py | modified _resolve() | ~339 |
+| 10:09 | Edited pcs-backend/scripts/check_openapi_payload_coverage.py | expanded (+19 lines) | ~284 |
+| 10:12 | Edited pcs-backend/uv.lock | 2.7 → 2.13 | ~13 |
+| 10:32 | Edited pcs-backend/tests/scripts/test_seed_e2e_flows.py | 5→7 lines | ~96 |
+| 10:32 | Edited pcs-backend/tests/scripts/test_seed_e2e_flows.py | inline fix | ~22 |
+| 10:33 | Edited TODOS.md | expanded (+49 lines) | ~751 |
+| 10:33 | Edited TODOS.md | 1→4 lines | ~89 |
+| 10:33 | Edited TODOS.md | expanded (+18 lines) | ~296 |
+| 11:01 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4a.md | — | ~1200 |
+| 11:22 | Edited TODOS.md | expanded (+30 lines) | ~355 |
+| 11:22 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4a.md | — | ~3032 |
+| 11:22 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | modified feat() | ~214 |
+| 11:25 | 批 4a 收口：补 6 簇载荷 schema（裸字段 71→50）· 五车道/11 闸门/两库 alembic/前端三闸/浏览器回归全绿 · 台账 +3 条（TODO-355/356/357）· QA 报告落 .gstack | app/schemas/{payload_base,heat}.py · app/schemas/{open_channel,common,cool_tower,pipe_class}.py · tests/api/v1/test_*payload*.py · TODOS.md · plan · .wolf/STATUS.md | 裸字段 71→50；默认车道 8100/394skip；TODO-039 保持开着 | ~6000 |

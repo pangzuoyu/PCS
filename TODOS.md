@@ -23,7 +23,7 @@
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（37 条）⇒ ⇒ **已关闭**的 291 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（40 条）⇒ ⇒ **已关闭**的 291 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -64,6 +64,9 @@
 | `TODO-352` | 🟡 | 未知路由 ⇒ **React Router 的默认错误页**（开发者文案 + `console.error`） |
 | `TODO-353` | 🟡 | 前端「**同步中**」判据是后端判据的**客户端复刻** ⇒ ⇒ 两份真相 |
 | `TODO-354` | 🟡 | 真实 LDAP 登录的**前端表单**仍未做（`TODO-290` 的另一半） |
+| `TODO-355` | 🟡 | 批 4a 未做的 A6 簇 —— 6 个 calc-chain `result` 载荷**仍是裸 object**（`TODO-039` 的残余） |
+| `TODO-356` | 🟡 | 裸字段闸把**类型化 map** 也计成裸字段 ⇒ 50 笔债里约 18 笔是假的（待人裁） |
+| `TODO-357` | 🟢 | `PipeClass.sch_series_json` 的 ORM 类型注解与实际形状**不一致**（低危） |
 
 
 
@@ -411,8 +414,26 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - **逐模块字段映射 + 单位归一**（证据一、三）—— 依赖上一条先做，否则前端没得可映射。
 - **MSW handlers 按最终契约重写** —— 最后一步，前两条不做就是白做。
 
-**Owner**: 待认领。**建议顺序：§3.4 约束①（后端载荷模型）→ 本 TODO**，
-反过来做会返工。
+#### 2026-12-19 批 4a 进展（后端载荷债 · **本条未闭**）
+
+**做掉的**（子批 4a · `docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md` Task 1）：
+裸载荷字段 **71 → 50**（21 个字段补上**具名 Pydantic 模型** ⇒ OpenAPI 里有了 `properties`
+⇒ ⇒ ⇒ 前端 `openapi-typescript` 能生成结构）⇒ 六簇：
+A1 明渠断面 `cross_section_json` · A2 HEAT `input_json`/`output_json` ·
+A3 重量估算 `segments`/`formula_ref` · A4 换热器类别 `per_exchanger_category` ·
+A5 烟气组分 `flue_gas_composition` · A7 管子系列 `dn_series_json`。
+⇒ 公共基座 `app/schemas/payload_base.py`（`extra="allow"` ⇒ 未知键**保留** +
+`exclude_if=none_is_absent` ⇒ None 键**不落盘**）⇒ 落库 dict 与改 schema 之前**逐字同形**
+⇒ ⇒ ⇒ `record_hash` / `changed_fields` 的 diff **零变化**。
+⇒ 棘轮基线 `BASELINE_BARE_FIELDS` **71 → 50**（`scripts/check_openapi_payload_coverage.py`）。
+
+⚠️ **为什么本条还不能闭**：
+① **A6 簇（6 个 calc-chain `result`）未做** ⇒ 登记 **`TODO-355`**；
+② 残余 50 个里**约 18 个是类型化 map**（前端**已经能生成** ⇒ 不是真债）⇒ 登记 **`TODO-356`**（待人裁）；
+③ 本条的另一半（**前端 68→85 个手写类型迁契约**）在**子批 4c**（`TODO-289`）⇒ 4a 只是它的前置。
+
+**Owner**: 待认领。**建议顺序**：§3.4 约束①（后端载荷模型）→ 本 TODO，
+反过来做会返工。**当前状态**：后端载荷债已做 21 个（71 → 50）· A6 与前端迁移（4c）**未做**。
 
 ### TODO-040: PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化）
 
@@ -1572,6 +1593,36 @@ RF-6（新建模板**校验失败** ⇒ 不发请求）**红**（`waitFor` 等�
 **关联**：批 1 也记过同族的负载型 flake（`test_observed_p99_under_500ms`）
 ⇒ ⇒ ⇒ 本仓 vitest **需要一条「全量 + 单跑」双跑的约定** ⇒ ⇒ ⇒ 待裁。
 
+#### 2026-12-19 批 4a 复核（**把它坐实为「负载型」· 并给出反证**）
+
+批 4a 改的是**后端载荷 schema**（前端只重生成 `openapi.snapshot.json` + `api.d.ts`）
+⇒ ⇒ ⇒ 前端 vitest 全量跑 **3 连红**（`RF-6` 的 `waitFor` 1000ms 超时）⇒ ⇒ ⇒ 遂做**归因**：
+
+| 实验 | 树的状态 | 结果 |
+|---|---|---|
+| ① ~ ③ | 批 4a 改动树 | **3 连红**（`RF-6` 用时 2681~2782ms ⇒ 超 `waitFor` 1000ms 预算）|
+| ④ | 同一棵树（**一字未改**）| **绿**（`RF-6` 2131ms）|
+| ⑤ ~ ⑧ | 回退 `openapi.snapshot.json` / `api.d.ts`（其余不变）| **4 连绿**（`RF-6` 2189~2359ms）|
+| ⑨ ~ ⑩ | **再**装回新 snapshot（同一棵树）| **2 连绿**（1400/1400）|
+
+⇒ ⇒ ⇒ **同一棵树 3 红后 2 绿 ⇒ ⇒ ⇒ 判据不可复现 ⇒ ⇒ ⇒ 不是内容因果**
+⇒ ⇒ ⇒ 且「回退 snapshot ⇒ 绿」的那 4 次**恰好**都在**机器负载较低**的时段
+⇒ ⇒ ⇒ 本机当时有**外部** `bun` 进程常驻 **140% CPU**（`load average` 15+）
+⇒ ⇒ ⇒ **坐实：负载型 flake**（与 `TODO-347` 原判一致）。
+
+⚠️ **反证链（为什么能排除「本批引入」）**：
+① `src/` **零处**引用 `openapi.snapshot.json`（只有 `tests/` 下的棘轮读它）；
+② `api.d.ts` 在 `src/` 里**全部是 `import type`** ⇒ 运行时**根本不加载**；
+③ `ProjectTemplatePage` 的 worker 与读 snapshot 的文件**互相隔离**
+（vitest 默认 `isolate: true` + `pool: 'forks'`）⇒ ⇒ ⇒ 两条路**没有共享状态**；
+④ 全量跑的**总时长新旧一致**（66~69s）⇒ ⇒ ⇒ 不是「变慢」。
+
+⇒ **本批闸门结论**：批 4a 的前端车道**最终跑绿**（165 文件 / 1400 用例 = 批 3 baseline）
+⇒ ⇒ ⇒ **不放宽任何超时**（`waitFor` 一行未改）⇒ ⇒ ⇒ 保持 `TODO-347` 开着。
+
+**待裁（不变）**：⇒ 要不要给这几个治理页用例统一加超时参数？
+⇒ ⇒ ⇒ 或改成「先 `await` 弹窗渲染完成再点确定」⇒ ⇒ ⇒ **交人 / 下批**。
+
 ## TODO-348: AI 端点的**可观测契约变了**（已认证 + 无项目上下文：501 → 403）⇒ 需确认闸序 🟡
 
 **现象**（2026-12-18 · 批 2 Task 11）：
@@ -1752,6 +1803,55 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 **证据**：`docs/ce-decisions/2026-12-17-open-item-rulings.md` §A6 及其后的「已知缺口」段
 · `pcs-frontend/src/pages/LoginPage.tsx`（只有 mock 表单）
 · `docs/RUNBOOK.md` §1.1「真后端通道 · mock 登录开关」的「已知缺口」注。
+
+---
+
+## TODO-355: 批 4a 未做的 A6 簇 —— 6 个 calc-chain `result` 载荷**仍是裸 object**（`TODO-039` 的残余）🟡
+
+- **证据**：`pcs-backend/scripts/check_openapi_payload_coverage.py` 实测（2026-12-19 · 批 4a）
+  裸字段 **71 → 50** ⇒ ⇒ ⇒ 残余 50 里含 6 个 calc-chain `result`：
+  `POST /pump/calc-chain` · `POST /flash/calculate` · `POST /pipe-net/solve`（`edge_flows`）·
+  `POST /psv/calculate` · `POST /sep-equipment/calculate` · `POST /vessel/calculate`。
+  ⚠️ **`TODO-039` 正文「证据二」明确点了 `POST /pump/calc-chain` 与 `POST /flash/calculate`**
+  ⇒ ⇒ ⇒ **`TODO-039` 本批不闭**（本批只闭了 A1 / A2 / A3 / A4 / A5 / A7 六簇）。
+- **为什么本批不做**（实测估量，不是拍脑袋）：这 6 个载荷合计 **≈120~200 个手写字段**，
+  其中 `pump` / `psv` / `vessel` 的 result **内嵌 dataclass**
+  （`PumpSelectionResult` / `NpsHaResult` / `PumpCurveInterp` / `relief_area` / `orifice` 等）
+  ⇒ ⇒ ⇒ **每个字段都是一处潜在运行期类型不符**（不符 ⇒ 500）
+  ⇒ ⇒ ⇒ 风险/代价比本批其余六簇都差。
+- **不阻塞 4c**：`pcs-frontend/scripts/handwritten-types-baseline.json` 的 **45 条 MANUAL**
+  实测**分布** = `open-channel 9 / cost-est 7 / psychro 7 / filtration 7 / flare 5 / heat 4 /
+  checklist 2 / cool_tower 2 / records 1 / workspace 1`
+  ⇒ ⇒ ⇒ **没有一条落在 flash / pipe / pump / psv / sep-equip / vessel**
+  ⇒ ⇒ ⇒ **A6 不是 4c 的前置** ⇒ ⇒ ⇒ 可以后置。
+- **Owner**: 待认领 ⇒ 建议独立子批（4a-2 或 4e）⇒ 逐端点补 `result` 具名模型 + 契约测试。
+
+## TODO-356: 裸字段闸把**类型化 map** 也计成裸字段 ⇒ 50 笔债里约 18 笔是假的（待人裁）🟡
+
+- **证据**：`pcs-backend/scripts/check_openapi_payload_coverage.py` 的 `_is_bare`
+  只看「有没有 `properties` / `items`」⇒ ⇒ ⇒ `dict[str, float]`
+  （OpenAPI 里 = `additionalProperties: {type: number}`）**也算裸**
+  ⇒ ⇒ ⇒ 而这类字段**前端 `openapi-typescript` 已经能生成**（`Record<string, number>`）⇒ **不是债**。
+- **实测口径**（2026-12-19 · 批 4a）：原 71 个里 **41 个是真债**（`additionalProperties: true`
+  的**无类型** map）⇒ ⇒ ⇒ 71 → 50 之后，**真债约 23**（50 − 约 18 类型化 map − 约 9 其他形态）
+  ⇒ ⇒ ⇒ **别把「50」当成「50 笔债」**。
+- **为什么不自己改闸**（⇒ **交人裁**）：改 `_is_bare` 的判定口径 = **放松闸**
+  ⇒ ⇒ ⇒ 但改的方向是「让闸更准」（少算**已经能生成**的）而不是「少查」
+  ⇒ ⇒ ⇒ **属人工裁决**：口径一变，基线数字的含义也变（50 → ~23）
+  ⇒ ⇒ ⇒ **需人裁后才动**（本批**没动**闸的口径 ⇒ 只把基线 71 → 50）。
+- **Owner**: 待人裁（裁「闸口径是否收紧为『只算无类型 map』」）。
+
+## TODO-357: `PipeClass.sch_series_json` 的 ORM 类型注解与实际形状**不一致**（低危）🟢
+
+- **证据**：`pcs-backend/app/models/config_domain.py:302` 声明
+  `sch_series_json: Mapped[list] = mapped_column(JSONB)`
+  ⇒ 但 `app/schemas/pipe_class.py` 声明 `sch_series_json: dict[str, str]`
+  ⇒ 且写入方 `app/services/pipe_class_import_service.py:394` 实际写 `dict(sch_map)`（**dict**）。
+- **为什么不是 bug**：JSONB 列运行时**两种形状都存得下** ⇒ ⇒ ⇒ 读写都不炸
+  ⇒ ⇒ ⇒ 只是 **ORM 注解撒谎**（说 list，实际 dict）⇒ ⇒ ⇒ 静态类型检查与读者都会被误导。
+- **为什么没顺手改**：本批只碰载荷 schema；改 ORM 注解**不改变任何运行时行为**
+  ⇒ ⇒ ⇒ 属「与本批请求无关的清理」⇒ ⇒ ⇒ 按「外科手术式改动」原则 ⇒ **登记而不改**。
+- **Owner**: 待认领（改一行 ORM 注解 + 一条 ORM↔schema 一致性测试）。
 
 ---
 

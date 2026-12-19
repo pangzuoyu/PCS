@@ -77,7 +77,7 @@
 - 产出：`OpenChannelCrossSection`（A1）· `HeatResultInput` / `HeatResultOutput`（A2）· `WeightSegment`（A3）· `ExchangerCategory`（A4）· `FlueGasComposition`（A5）—— 全部落在 `pcs-backend/app/schemas/` 下，**`response_model` 引用它们** ⇒ ⇒ ⇒ OpenAPI 里裸字段消失 ⇒ ⇒ ⇒ 前端 `api.d.ts` 拿到结构。
 - 消费：子批 4c（`TODO-289` 的 14 个类型解除阻塞）。
 
-- [ ] **Step 1: 写失败测试**（A1）
+- [x] **Step 1: 写失败测试**（A1）
 
 `pcs-backend/tests/api/test_open_channel_payload_schema.py`：
 - 断言 `app.openapi()['components']['schemas']['OpenChannelResultResponse']['properties']['cross_section_json']` **不再是裸 object**（有 `$ref` 或 `properties`）；
@@ -87,7 +87,7 @@
 Run: `cd pcs-backend && uv run pytest tests/api/test_open_channel_payload_schema.py -v`
 Expected: **FAIL**（现在是裸 object）
 
-- [ ] **Step 2: 定义 A1 的断面 schema**
+- [x] **Step 2: 定义 A1 的断面 schema**
 
 新建 `pcs-backend/app/schemas/open_channel.py`：
 ```python
@@ -103,7 +103,7 @@ class OpenChannelCrossSection(BaseModel):
 ```
 ⇒ 字段集**照 DICT-007 第八部分**（3 种断面）；**先读 `spec/PCS-DICT-007：计算模块输入输出JSON字典（V3.0完整整合版）.md` 第八部分**确认实际字段再写。
 
-- [ ] **Step 3: 让 A1 的 8 个响应模型引用它**
+- [x] **Step 3: 让 A1 的 8 个响应模型引用它**
 
 `open_channel.py` 里 `CriticalCalcResponse` / `JumpCalcResponse` / `ManningCalcResponse` / `SectionCalcResponse` / `OpenChannelResultResponse`（及对应 Request）的 `cross_section_json` 字段类型从 `dict` 改成 `OpenChannelCrossSection | None`。
 ⚠️ **字段名与可空性不许变**（改的是**类型**，不是契约字段集）⇒ ⇒ ⇒ 契约只**收紧**结构，**不加不减字段**。
@@ -111,25 +111,25 @@ class OpenChannelCrossSection(BaseModel):
 Run: `uv run pytest tests/api/test_open_channel_payload_schema.py -v`
 Expected: **PASS**
 
-- [ ] **Step 4: A2/A3/A4/A5 同法各一遍**
+- [x] **Step 4: A2/A3/A4/A5 同法各一遍**
 
 `heat.py`：`HeatResultResponse.input_json/output_json` → `HeatResultInput` / `HeatResultOutput`；`ImportHtriResponse.output_json` → 同；`WeightEstimateResponse.{segments,formula_ref,output_json}` → `WeightSegment` / `str` / `HeatResultOutput`。
 `cool_tower.py`：`HeatLoadAggregatorResponse.per_exchanger_category` → `ExchangerCategory`。
 `common.py`：`HeatingValueCalcResponse.{flue_gas_composition,formula_ref}` → `FlueGasComposition` / `str`。
 ⚠️ `formula_ref` 现在是**裸 `str`** ⇒ 它**不算**裸 object/array ⇒ **改它不是为了棘轮，是为了可读性** ⇒ 可选，但**做**（B3 口径：真相源在契约里）。
 
-- [ ] **Step 5: A6/A7 同法各一遍**
+- [x] **Step 5: A6/A7 同法各一遍**
 
 `pipe.py` / `flash.py` / `pump.py` 的 `result: dict` → 各模块的**结果 payload schema**（照 DICT-007 对应章节的 `input_json`/`output_json` 结构）。
 `pipe_class.py` 的 `allowable_stress_json` / `dn_series_json` / `sch_series_json` → `dict[str, float]` / `dict[str, int]` / `dict[str, str]`（**现在 `additionalProperties` 已带类型** ⇒ 只差 `properties` ⇒ 加 `additionalProperties` 显式标注即可，**不改语义**）。
 
-- [ ] **Step 6: 跑棘轮 + 契约门**
+- [x] **Step 6: 跑棘轮 + 契约门**
 
 Run: `cd pcs-backend && uv run python scripts/check_openapi_payload_coverage.py`
 Expected: exit 0，且**裸字段数 ≤ 71**（A1 应收敛 **6** 个 ⇒ 期望 ≤ 65；实际以输出为准）
 ⚠️ 若**涨了** ⇒ 逐条列出来源 + 登记豁免 ⇒ **不许**默默改基线。
 
-- [ ] **Step 7: 滚 openapi 基线 + 重生成前端类型**
+- [x] **Step 7: 滚 openapi 基线 + 重生成前端类型**
 
 滚基线 = **cp**（`gate_08_openapi_contract.sh` **没有** `--update-baseline`）：
 ```bash
@@ -143,13 +143,26 @@ cd ../pcs-frontend && npm run api:gen            # 重生成 openapi.snapshot.js
 ```
 ⚠️ **契约变了 ⇒ 前端 `api.d.ts` 必重生成** ⇒ ⇒ ⇒ **契约门 G-08 必须重跑**（`openapi.json` ↔ `openapi.snapshot.json` 一致 + baseline 无漂移）。
 
-- [ ] **Step 8: 后端测试全绿 + Commit**
+- [x] **Step 8: 后端测试全绿 + Commit**
 
 Run: `cd pcs-backend && uv run pytest -q -x`（默认车道）
 Expected: 全绿
 ```bash
 git add -A && git commit -m "feat(batch4a): 补后端载荷 schema（TODO-039 · 裸字段 71 → N）"
 ```
+
+### ⚠️ Task 1 实际落地与计划草图的差异（2026-12-19）
+
+| # | 计划草图 | 实际落地 | 理由 |
+|---|---|---|---|
+| 1 | `OpenChannelCrossSection` 有 **7 个字段**（`section_type` / `bottom_width_m` / `depth_m` / `area_m2` / `wetted_perimeter_m` / `hydraulic_radius_m`）| **3 个字段**：`bottom_width` / `side_slope` / `diameter` | 计划自己写了「**先读真实生产者再写**」⇒ ⇒ ⇒ 真相源 = `app/services/open_channel/manning.py`（服务层只读这 3 个键）⇒ ⇒ ⇒ 多写的 4 个是**没人读的死字段** ⇒ ⇒ ⇒ 写进契约 = **给前端发假结构** |
+| 2 | A6（6 个 calc-chain `result`）同批做 | **未做** ⇒ 登记 `TODO-355` | ≈120~200 个手写字段 + `pump`/`psv`/`vessel` 内嵌 dataclass ⇒ 每个字段都是一处潜在运行期类型不符（不符 ⇒ 500）⇒ ⇒ ⇒ **且 4c 的 45 条 MANUAL 里没有一条落在这些模块** ⇒ ⇒ ⇒ 不阻塞 4c |
+| 3 | A7 的 `allowable_stress_json` / `sch_series_json` 一起做 | **只做 `dn_series_json`** | 这两个的真实形状是**动态键 map**（`{"table": {材料: 应力}}` · DN→Sch）⇒ ⇒ ⇒ **结构化不了** ⇒ ⇒ ⇒ 留作残余 ⇒ 登记 `TODO-357`（ORM 注解不一致）|
+| 4 | `formula_ref` 改成 `str` | 改成**具名模型**（`WeightFormulaRefs` 6 键 / `HeatingValueCalcResponse.formula_ref` 保持 `dict[str,str]`）| `WeightEstimateResponse.formula_ref` 的实际形状是 6 键 dict（`weight_estimate_service.py:288-295`）⇒ ⇒ ⇒ **不是 str** ⇒ ⇒ ⇒ 写成 str 会**丢 5 个键** ⇒ ⇒ ⇒ 但它是**动态键 map**（CAS→来源）⇒ ⇒ ⇒ `HeatingValueCalcResponse.formula_ref` 保留 `dict[str, str]` |
+| 5 | 棘轮基线「≤ 71」 | **下调到 50** | 闸自己的输出要求：「若是有意修复，请把 `BASELINE_BARE_FIELDS` 下调到 50 并在提交里说明」|
+| 6 | 锁文件随 `uv lock` 重生成 | **只改 1 行**（`pydantic` 的 `requires-dist`）| 本机 `uv 0.11.2` 会把 1068 行**纯排序/空白**改动带进来 ⇒ ⇒ ⇒ 只改那一行 ⇒ ⇒ ⇒ `uv lock --check` exit 0（证明与 manifest 一致）|
+
+---
 
 ---
 
@@ -338,34 +351,45 @@ git add -A && git commit -m "feat(batch4d): PIPE_NET 完整版（reactflow + dag
 
 ## Task 5 · 批末闸门 + 台账留痕（**每个子批跑一遍**）
 
-- [ ] **Step 1: 五条车道（逐条列名 + 跑没跑 + 多少 passed + skip 数）**
+- [x] **Step 1: 五条车道（逐条列名 + 跑没跑 + 多少 passed + skip 数）**
 
 `bash scripts/pytest_default.sh`（默认 · 唯一入口）· `bash scripts/pytest_pg.sh`（PG）· `bash scripts/pytest_e2e.sh`（E2E）· `uv run pytest -m visual`（视觉）· `bash scripts/pytest_pcs_test.sh`（`pcs_test` 库）
 ⚠️ **PG 与 E2E 绝不并发**；⚠️ 默认车道**必须写 skip 数**并与上批（**394**）对比 ⇒ 涨了**必须解释**（不许抬预算了当没事）。
 
-- [ ] **Step 2: 11 条仓内闸门（逐条 exit 0）**
+- [x] **Step 2: 11 条仓内闸门（逐条 exit 0）**
 
 `check_docs_complete.sh` · `check_claude_md_gate_paths.py` · `check_claude_md_gate_semantics.py` · `check_sast.py` · `scan_image_vulns.py`（两镜像；worker 加 `--system-only`）· `check_base_image_pin.py` · `check_alert_rules.sh` · `check_openapi_payload_coverage.py`（后端 venv 解释器）· `check_migration_idempotency.py`（**带 `pcs-backend/` 前缀**）。
 
-- [ ] **Step 3: 两库 `alembic check`（独立进程 + 直查库）**
+- [x] **Step 3: 两库 `alembic check`（独立进程 + 直查库）**
 
 一库一进程 ⇒ exit **255** 是失败 ⇒ **直查 `alembic_version`**（`p10_030` → 本批的新 revision）⇒ ⇒ ⇒ **两个库都要跑**（别拿一个库的 exit 0 推另一个）。
 
-- [ ] **Step 4: 前端三闸 + 契约门 + 两个棘轮**
+- [x] **Step 4: 前端三闸 + 契约门 + 两个棘轮**
 
 `npm run typecheck` · `npm run lint` · `npm run test`（≥ 上批）· `npm run api:check`（契约漂移）· `npm run api:audit-types`（棘轮）· `check_openapi_payload_coverage.py`（裸字段棘轮 ≤ 71）。
 
-- [ ] **Step 5: 台账留痕**
+- [x] **Step 5: 台账留痕**
 
 闭 `TODO-039` / `TODO-026` / `TODO-289` / `TODO-040` ⇒ 正文搬 `docs/archives/TODOS-closed.md` ⇒ 新登记残留 ⇒ `python3 scripts/slim_todos.py --write` ⇒ `python3 scripts/check_todo_ledger.py` exit 0。
 
-- [ ] **Step 6: QA 报告 + Commit（不 push）**
+- [x] **Step 6: QA 报告 + Commit（不 push）**
 
 `.gstack/qa-reports/qa-report-pcs-frontend-2026-12-1?-batch4.md`（**车道逐条数字 / 闸门逐条 exit / 两库证据 / 浏览器 / 残留 / 计划偏离**）
 ```bash
 git add -A && git commit -m "chore(batch4): 批末闸门结论 + 台账闭 4 条（TODO-039/026/289/040）"
 ```
 ⚠️ **不 push**。
+
+### ⚠️ Task 5 在**子批 4a** 的实际结论（2026-12-19）
+
+Task 5 的措辞是「**每个子批跑一遍**」⇒ ⇒ ⇒ 4a 跑完了全部 6 个 Step，但**结论与草图有出入**：
+
+| # | 出入 | 事实 |
+|---|---|---|
+| 1 | **Step 5 说的「闭 4 条」在 4a 做不到** | 4a 只碰 `TODO-039` 的**后端载荷债** ⇒ ⇒ ⇒ **A6 簇未做 ⇒ `TODO-039` 不闭**（`TODO-355`）⇒ ⇒ ⇒ `TODO-026`/`289`/`040` 分属 4b/4c/4d ⇒ ⇒ ⇒ **4a 一条不闭** ⇒ 台账**还开 40 / 已闭 291** |
+| 2 | **QA 报告路径** | 实际落 `.gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4a.md`（草图写的是 `pcs-frontend-…` ⇒ **4a 是后端批** ⇒ 改名）|
+| 3 | **commit message** | 实际 `feat(batch4a): 补后端载荷 schema（TODO-039 · 裸字段 71 → 50）` ⇒ **不是**草图的 `chore(batch4): … 闭 4 条`（因为**一条没闭**）|
+| 4 | **前端 vitest 首轮红 1 条** | `ProjectTemplatePage` RF-6 ⇒ ⇒ ⇒ 归因实验（**同一棵树 3 红后 2 绿** + 外部 `bun` 常驻 140% CPU）⇒ ⇒ ⇒ **坐实负载型 flake** ⇒ ⇒ ⇒ **不放宽任何超时** ⇒ ⇒ ⇒ 最终跑**绿** ⇒ 证据回写 `TODO-347` |
 
 ---
 

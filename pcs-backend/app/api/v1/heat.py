@@ -26,7 +26,7 @@ from __future__ import annotations
 import tempfile
 import uuid
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from pydantic import BaseModel, Field
@@ -37,6 +37,13 @@ from app.api.v1._guard import check_project_access_or_404, check_record_access_o
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
+from app.schemas.heat import (
+    HeatResultInput,
+    HeatResultOutput,
+    WeightFormulaRefs,
+    WeightSegmentResponse,
+    WeightSegments,
+)
 from app.services.exceptions import PcsError
 from app.services.heat.heat_persist import (
     estimate_heat_weight,
@@ -76,8 +83,8 @@ class ImportHtriResponse(BaseModel):
     duty_w: float | None = Field(None, description="热负荷 W（HTRI）")
     # OPEN-7：HTRI output_json 摘录（total_weight_kg/weight_segments 等），
     # 前端 import() 后免调 get() 即可拿重量估值（P7 UTIL 消费）
-    output_json: dict[str, Any] = Field(
-        default_factory=dict,
+    output_json: HeatResultOutput = Field(
+        default_factory=HeatResultOutput,
         description="HeatResult.output_json 摘录（OPEN-7 串行优化）",
     )
     outlet_stream_id: uuid.UUID | None = Field(
@@ -105,11 +112,11 @@ class HeatResultResponse(BaseModel):
     )
     duty: float | None = Field(None, description="热负荷 W（P7 UTIL 消费）")
     record_hash: str | None = Field(None, description="16 hex 数值规范化哈希")
-    input_json: dict[str, Any] = Field(
-        default_factory=dict, description="原始 HTRI 字段（input_json 双轨）"
+    input_json: HeatResultInput = Field(
+        default_factory=HeatResultInput, description="原始 HTRI 字段（input_json 双轨）"
     )
-    output_json: dict[str, Any] = Field(
-        default_factory=dict,
+    output_json: HeatResultOutput = Field(
+        default_factory=HeatResultOutput,
         description="计算输出 + total_weight_kg（P7 UTIL 消费）",
     )
 
@@ -147,13 +154,6 @@ class WeightEstimateRequest(BaseModel):
     baffle_thickness_m: float = Field(default=0.0, ge=0, description="折流板厚度 m")
 
 
-class WeightSegmentResponse(BaseModel):
-    """单段重量 + 公式来源标注。"""
-
-    weight_kg: float = Field(..., description="该段重量 kg")
-    formula_ref: str = Field(..., description="公式来源标注（如 TEMA 9th §4.3）")
-
-
 class WeightEstimateResponse(BaseModel):
     """POST /heat/{heat_id}/weight-estimate 响应。"""
 
@@ -164,21 +164,21 @@ class WeightEstimateResponse(BaseModel):
         ..., description="总重 kg（TEMA 9th 5 段 + tube/baffle/channels）"
     )
     shell_total_kg: float = Field(..., description="壳体 5 段累加 kg")
-    segments: dict[str, WeightSegmentResponse] = Field(
+    segments: WeightSegments = Field(
         ...,
         description=(
             "9 段：cylinder/heads/flanges/nozzles/saddles/tube/baffle/"
             "channels/shell_total"
         ),
     )
-    formula_ref: dict[str, str] = Field(
+    formula_ref: WeightFormulaRefs = Field(
         ..., description="顶层 formula_ref（含 TEMA 版本 + 各段标准 + clause）"
     )
     record_hash: str = Field(..., description="刷新后的 record_hash（output_json 变更）")
     # OPEN-7 闭环：透传刷新后的 output_json（含 total_weight_kg / weight_segments），
     # 前端 import / weight-estimate 后免去 get() roundtrip 即可直接消费 P7 UTIL 总重。
-    output_json: dict[str, Any] = Field(
-        default_factory=dict,
+    output_json: HeatResultOutput = Field(
+        default_factory=HeatResultOutput,
         description="HeatResult.output_json 摘录（OPEN-7 串行优化）",
     )
 
@@ -193,19 +193,19 @@ def _serialize_segment(seg) -> WeightSegmentResponse:
     return WeightSegmentResponse(weight_kg=seg.weight_kg, formula_ref=seg.formula_ref)
 
 
-def _build_segments(wres: WeightEstimateResult) -> dict[str, WeightSegmentResponse]:
-    """重量估算 9 段结果 → 段名→响应 dict（壳 6 段 + tube/baffle/channels）。"""
-    return {
-        "shell_cylinder": _serialize_segment(wres.shell_cylinder),
-        "shell_heads": _serialize_segment(wres.shell_heads),
-        "shell_flanges": _serialize_segment(wres.shell_flanges),
-        "shell_nozzles": _serialize_segment(wres.shell_nozzles),
-        "shell_saddles": _serialize_segment(wres.shell_saddles),
-        "shell_total": _serialize_segment(wres.shell_total),
-        "tube": _serialize_segment(wres.tube),
-        "baffle": _serialize_segment(wres.baffle),
-        "channels": _serialize_segment(wres.channels),
-    }
+def _build_segments(wres: WeightEstimateResult) -> WeightSegments:
+    """重量估算 9 段结果 → 段名→响应模型（壳 6 段 + tube/baffle/channels）。"""
+    return WeightSegments(
+        shell_cylinder=_serialize_segment(wres.shell_cylinder),
+        shell_heads=_serialize_segment(wres.shell_heads),
+        shell_flanges=_serialize_segment(wres.shell_flanges),
+        shell_nozzles=_serialize_segment(wres.shell_nozzles),
+        shell_saddles=_serialize_segment(wres.shell_saddles),
+        shell_total=_serialize_segment(wres.shell_total),
+        tube=_serialize_segment(wres.tube),
+        baffle=_serialize_segment(wres.baffle),
+        channels=_serialize_segment(wres.channels),
+    )
 
 
 # ---------------------------------------------------------------------------

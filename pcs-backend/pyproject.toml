@@ -13,7 +13,7 @@ dependencies = [
     "greenlet>=3.0",
     "arq>=0.25",
     "redis>=5.0",
-    "pydantic>=2.7",
+    "pydantic>=2.13",
     "pydantic-settings>=2.2",
     # ⚠️ **authlib 已删**（P10-F · F4-T2 · 2026-12-01）—— 全仓**零 import**
     # ⇒ ⇒ ⇒ 它带来的 14 条 CVE（含 JWS/JWT 签名伪造）是**纯负债**

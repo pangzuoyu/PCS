@@ -73,7 +73,7 @@ graph LR
 | `api.v1.flare` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.flare` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.flare` |
 | `api.v1.flash` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.models.system` · `app.services.exceptions` · `app.services.flash` |
 | `api.v1.health` | `app.core.ai_cidr` · `app.core.config` · `app.db.session` · `app.services.broadcaster` · `app.services.system_setting_service` |
-| `api.v1.heat` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.services.exceptions` · `app.services.heat` |
+| `api.v1.heat` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.heat` · `app.services.exceptions` · `app.services.heat` |
 | `api.v1.imports` | `app.api.v1` · `app.core.errors` · `app.core.upload_size_limit` · `app.db.session` · `app.schemas.stream` · `app.services.exceptions` · `app.services.import_service` |
 | `api.v1.lineage` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.schemas.lineage` · `app.services.lineage` · `app.services.lineage_registry` · `app.services.user_project_service` |
 | `api.v1.locks` | `app.api.v1` · `app.core.enums` · `app.db.session` · `app.schemas.lock` · `app.services.audit_service` · `app.services.edit_guard` · `app.services.edit_lock` |
@@ -146,8 +146,9 @@ graph LR
 | `models.system` | `app.db.base` · `app.models.mixins` · `app.models.vector_type` |
 | `models.util` | `app.db.base` · `app.models.mixins` |
 | `models.workflow_progress` | `app.core.enums` · `app.db.base` · `app.models.mixins` |
+| `schemas.common` | `app.schemas.payload_base` |
 | `schemas.config` | `app.core.enums` |
-| `schemas.cool_tower` | `app.schemas.edit_conflict` |
+| `schemas.cool_tower` | `app.schemas.edit_conflict` · `app.schemas.payload_base` |
 | `schemas.cost_est` | `app.schemas.edit_conflict` |
 | `schemas.deliverable` | `app.core.enums` |
 | `schemas.deliverable_progress` | `app.schemas.workflow_progress` |
@@ -156,9 +157,10 @@ graph LR
 | `schemas.equip_list` | `app.core.enums` |
 | `schemas.filtration` | `app.schemas.edit_conflict` |
 | `schemas.flare` | `app.schemas.edit_conflict` |
+| `schemas.heat` | `app.schemas.payload_base` |
 | `schemas.notification` | `app.core.enums` |
-| `schemas.open_channel` | `app.schemas.edit_conflict` |
-| `schemas.pipe_class` | `app.core.enums` |
+| `schemas.open_channel` | `app.schemas.edit_conflict` · `app.schemas.payload_base` |
+| `schemas.pipe_class` | `app.core.enums` · `app.schemas.payload_base` |
 | `schemas.project` | `app.core.enums` |
 | `schemas.project_template` | `app.schemas.bedd` · `app.schemas.deliverable_write` |
 | `schemas.property` | `app.core.property_fields` |

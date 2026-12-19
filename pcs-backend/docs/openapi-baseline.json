@@ -30075,10 +30075,8 @@
             "description": "断面类型（RECT / TRAP / CIRC）"
           },
           "cross_section_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Cross Section Json",
-            "description": "断面几何 {bottom_width, side_slope, diameter}"
+            "$ref": "#/components/schemas/OpenChannelCrossSection",
+            "description": "断面几何（bottom_width / side_slope / diameter）"
           },
           "flow_rate": {
             "type": "number",
@@ -30237,10 +30235,8 @@
             "description": "断面类型（RECT / TRAP / CIRC）"
           },
           "cross_section_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Cross Section Json",
-            "description": "断面几何 {bottom_width, side_slope, diameter}"
+            "$ref": "#/components/schemas/OpenChannelCrossSection",
+            "description": "断面几何（bottom_width / side_slope / diameter）"
           },
           "flow_rate": {
             "type": "number",
@@ -31789,6 +31785,38 @@
         "type": "object",
         "title": "DiffResponse",
         "description": "GET /assets/{id}/diff 返回结构（深 diff 的三段式）。"
+      },
+      "DnSeries": {
+        "properties": {
+          "min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min",
+            "description": "最小公称直径（mm）"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max",
+            "description": "最大公称直径（mm）"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "DnSeries",
+        "description": "DN 系列范围（mm）—— 键集 = `{min, max}`。\n\n⚠️ **为什么从 `dict[str, int]` 变成具名模型**（批 4a · `TODO-039`）：\n`dict[str, int]` 在 OpenAPI 里**没有 properties** ⇒ ⇒ ⇒ 前端拿不到\n「有哪些键」⇒ ⇒ ⇒ 只能手写索引签名。\n\n⚠️ **`min` / `max` 保持可选**：完整性校验在下面的 `model_validator` 里\n（业务口径 + 错误文案都在那儿）⇒ ⇒ ⇒ **不许**把它挪成必填字段\n⇒ ⇒ ⇒ 否则 422 的错误形状会变（`loc` 从 `body` 变成 `body.dn_series_json.min`）。"
       },
       "DrainOrificeSizeRequest": {
         "properties": {
@@ -33418,6 +33446,50 @@
         "title": "EstimatePropertiesRequest",
         "description": "POST /streams/{id}/properties/estimate 请求：CAS 列表（必填，可空）。"
       },
+      "ExchangerCategories": {
+        "properties": {
+          "SHELL_TUBE": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shell Tube",
+            "description": "管壳式换热器热负荷（kW）"
+          },
+          "AIR_COOL": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Air Cool",
+            "description": "空冷换热器热负荷（kW）"
+          },
+          "PLATE": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plate",
+            "description": "板式换热器热负荷（kW）"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "ExchangerCategories",
+        "description": "按换热器类别细分的热负荷（kW）。\n\n⚠️ **键集 = `HeatResult.exchanger_category` 的值域**（ORM 注释：\n`SHELL_TUBE/AIR_COOL/PLATE`，见 `app/models/calc.py:699`）\n⇒ ⇒ ⇒ 之前是 `dict[str, float]` ⇒ OpenAPI 里**没有 properties**\n⇒ ⇒ ⇒ 前端拿不到「有哪些类别」⇒ ⇒ ⇒ 只能手写索引签名。"
+      },
       "FanPowerRequest": {
         "properties": {
           "q_air_m3_s": {
@@ -34976,6 +35048,74 @@
         "title": "FlareTipResponse",
         "description": "FLARE_SYS flare_tip 响应（API 521 §5.15.6）。\n\n字段（按 API 521 §5.15.6 输出）：\n- tip_diameter_m: 尖端直径 m（与 header 同径；单点 tip 假设）\n- tip_area_m2: 尖端流通面积 m²\n- tip_velocity_m_s: 尖端目标速度 m/s（= M_target × a）\n- actual_mach: 实际 Mach 数（恒等于 target_mach）\n- sound_speed_m_s: 等温声速 m/s\n- gas_density_kg_m3: 管内气体密度 kg/m³\n- mass_flux_kgs_m2: 质量流速 G kg/(s·m²)\n- formula_ref: 公式溯源标记 \"API_521_§5.15.6\"\n- project_id: 回显请求 project_id（前端 audit）\n- standard_profile_code: 回显请求 standard_profile_code"
       },
+      "FlueGasComposition": {
+        "properties": {
+          "CO2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Co2",
+            "description": "二氧化碳摩尔分数"
+          },
+          "H2O": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H2O",
+            "description": "水蒸气摩尔分数"
+          },
+          "SO2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "So2",
+            "description": "二氧化硫摩尔分数"
+          },
+          "N2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N2",
+            "description": "氮气摩尔分数"
+          },
+          "O2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "O2",
+            "description": "氧气摩尔分数"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "FlueGasComposition",
+        "description": "烟气体积分数（各组分摩尔分数；归一化和 = 1）。\n\n⚠️ **键集 = `app/services/common_service.py:402` 实际构造的 5 个键**\n⇒ ⇒ ⇒ 之前是 `dict[str, float]` ⇒ OpenAPI 里**没有 properties**\n⇒ ⇒ ⇒ 前端拿不到「有哪些组分」⇒ ⇒ ⇒ 只能手写索引签名。"
+      },
       "ForkProjectConfigRequest": {
         "properties": {
           "template_id": {
@@ -35829,11 +35969,7 @@
             "description": "命中 HeatResult 行数"
           },
           "per_exchanger_category": {
-            "additionalProperties": {
-              "type": "number"
-            },
-            "type": "object",
-            "title": "Per Exchanger Category",
+            "$ref": "#/components/schemas/ExchangerCategories",
             "description": "按 exchanger_category 细分"
           },
           "formula_ref": {
@@ -35851,6 +35987,80 @@
         ],
         "title": "HeatLoadAggregatorResponse",
         "description": "HEAT 汇总响应（POST /cool-tower/heat-load-aggregator）。\n\n字段：\n- h_aggregate_kw: 总 kW（各 exchanger_category 求和）\n- heat_record_count: 命中的 HeatResult 行数\n- per_exchanger_category: 按类别细分\n- formula_ref: 公式溯源标记 \"API_521_§3.2.4.5\""
+      },
+      "HeatResultInput": {
+        "properties": {
+          "src": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Src",
+            "description": "来源标记（HTRI 导入写 `htri_<version>`）"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "HeatResultInput",
+        "description": "`HeatResult.input_json` —— 计算入参载荷（HTRI 导入双轨）。"
+      },
+      "HeatResultOutput": {
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status",
+            "description": "导入状态（HTRI 导入写 `OK`）"
+          },
+          "total_weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Weight Kg",
+            "description": "设备总重量（kg）· weight-estimate 写"
+          },
+          "weight_segments": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeatWeightSegments"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "重量分量明细（kg）· weight-estimate 写"
+          },
+          "weight_formula_ref": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeightFormulaRefs"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "重量估算公式溯源标记（TEMA 版本 + 各段出处）"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "HeatResultOutput",
+        "description": "`HeatResult.output_json` —— 计算输出载荷。"
       },
       "HeatResultResponse": {
         "properties": {
@@ -35937,15 +36147,11 @@
             "description": "16 hex 数值规范化哈希"
           },
           "input_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Input Json",
+            "$ref": "#/components/schemas/HeatResultInput",
             "description": "原始 HTRI 字段（input_json 双轨）"
           },
           "output_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Output Json",
+            "$ref": "#/components/schemas/HeatResultOutput",
             "description": "计算输出 + total_weight_kg（P7 UTIL 消费）"
           }
         },
@@ -35959,6 +36165,122 @@
         ],
         "title": "HeatResultResponse",
         "description": "GET /heat/{heat_id} 响应。"
+      },
+      "HeatWeightSegments": {
+        "properties": {
+          "shell_cylinder_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shell Cylinder Kg",
+            "description": "壳体筒段重量（kg）"
+          },
+          "shell_heads_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shell Heads Kg",
+            "description": "封头重量（kg）"
+          },
+          "shell_flanges_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shell Flanges Kg",
+            "description": "法兰重量（kg）"
+          },
+          "shell_nozzles_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shell Nozzles Kg",
+            "description": "接管重量（kg）"
+          },
+          "shell_saddles_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shell Saddles Kg",
+            "description": "鞍座重量（kg）"
+          },
+          "shell_total_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shell Total Kg",
+            "description": "壳体合计重量（kg）"
+          },
+          "tube_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tube Kg",
+            "description": "管束重量（kg）"
+          },
+          "baffle_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baffle Kg",
+            "description": "折流板重量（kg）"
+          },
+          "channels_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channels Kg",
+            "description": "流道重量（kg）"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "HeatWeightSegments",
+        "description": "`output_json.weight_segments` —— 9 个重量分量（kg）。\n\n⚠️ 键集 = `app/services/heat/heat_persist.py:194-205` 实际写入的 9 个键。"
       },
       "HeatingValueCalcRequest": {
         "properties": {
@@ -36026,12 +36348,8 @@
             "description": "完全燃烧烟气体积（sm³ 烟气 / sm³ 燃料）"
           },
           "flue_gas_composition": {
-            "additionalProperties": {
-              "type": "number"
-            },
-            "type": "object",
-            "title": "Flue Gas Composition",
-            "description": "烟气体积分数 dict（CO2 / H2O / SO2 / N2 / O2；归一化和=1）"
+            "$ref": "#/components/schemas/FlueGasComposition",
+            "description": "烟气体积分数（CO2 / H2O / SO2 / N2 / O2；归一化和=1）"
           },
           "flue_gas_mw_kg_per_kmol": {
             "type": "number",
@@ -36358,9 +36676,7 @@
             "description": "热负荷 W（HTRI）"
           },
           "output_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Output Json",
+            "$ref": "#/components/schemas/HeatResultOutput",
             "description": "HeatResult.output_json 摘录（OPEN-7 串行优化）"
           },
           "outlet_stream_id": {
@@ -36571,10 +36887,8 @@
             "description": "断面类型（RECT / TRAP / CIRC）"
           },
           "cross_section_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Cross Section Json",
-            "description": "断面几何 {bottom_width, side_slope, diameter}"
+            "$ref": "#/components/schemas/OpenChannelCrossSection",
+            "description": "断面几何（bottom_width / side_slope / diameter）"
           },
           "flow_rate": {
             "type": "number",
@@ -36733,10 +37047,8 @@
             "description": "断面类型（RECT / TRAP / CIRC）"
           },
           "cross_section_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Cross Section Json",
-            "description": "断面几何 {bottom_width, side_slope, diameter}"
+            "$ref": "#/components/schemas/OpenChannelCrossSection",
+            "description": "断面几何（bottom_width / side_slope / diameter）"
           },
           "flow_rate": {
             "type": "number",
@@ -37546,10 +37858,8 @@
             "description": "断面类型（RECT / TRAP / CIRC）"
           },
           "cross_section_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Cross Section Json",
-            "description": "断面几何 {bottom_width, side_slope, diameter}"
+            "$ref": "#/components/schemas/OpenChannelCrossSection",
+            "description": "断面几何（bottom_width / side_slope / diameter）"
           },
           "flow_rate": {
             "type": "number",
@@ -37708,10 +38018,8 @@
             "description": "断面类型（RECT / TRAP / CIRC）"
           },
           "cross_section_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Cross Section Json",
-            "description": "断面几何 {bottom_width, side_slope, diameter}"
+            "$ref": "#/components/schemas/OpenChannelCrossSection",
+            "description": "断面几何（bottom_width / side_slope / diameter）"
           },
           "flow_rate": {
             "type": "number",
@@ -38788,10 +39096,8 @@
             "description": "断面类型（RECT / TRAP / CIRC）"
           },
           "cross_section_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Cross Section Json",
-            "description": "断面几何"
+            "$ref": "#/components/schemas/OpenChannelCrossSection",
+            "description": "断面几何（bottom_width / side_slope / diameter）"
           },
           "flow_rate": {
             "type": "number",
@@ -38916,6 +39222,50 @@
         "title": "OpenChannelCreateRequest",
         "description": "POST /open-channel/results 直接创建请求（不走 calc）。\n\n业务字段子集（PATCH-style）：所有 13 字段均可填；channel_type /\ncross_section_json + 4 平铺（flow_rate / depth / velocity / slope）\n必填。"
       },
+      "OpenChannelCrossSection": {
+        "properties": {
+          "bottom_width": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bottom Width",
+            "description": "底宽 b（m）· RECT / TRAP 必填"
+          },
+          "side_slope": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Side Slope",
+            "description": "边坡 m（m/m，水平:垂直）· TRAP 必填"
+          },
+          "diameter": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diameter",
+            "description": "直径 d（m）· CIRC 必填"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "OpenChannelCrossSection",
+        "description": "明渠断面几何（PCS-DICT-007 第八部分 · 3 种断面 RECT / TRAP / CIRC）。\n\n⚠️ **为什么从裸 `dict` 变成具名模型**（批 4a · `TODO-039`）：\n之前是 `dict[str, Any]` ⇒ ⇒ ⇒ OpenAPI 里就是**裸 object**（无 properties）\n⇒ ⇒ ⇒ 前端拿不到任何结构 ⇒ ⇒ ⇒ 只能继续手写类型（`TODO-289` 的源头）。\n\n⚠️ **字段集 = 服务层真正在用的 3 个键**（`app/services/open_channel/manning.py`）：\n`bottom_width`（RECT/TRAP 必填）· `side_slope`（TRAP 必填）· `diameter`（CIRC 必填）。\n⚠️ **不加数值约束**（`gt=0` / `ge=0`）⇒ ⇒ ⇒ 范围校验**留在服务层**\n（`ManningInputError` 等 ⇒ 422 业务码）⇒ ⇒ ⇒ 改 schema **不改变错误码**。\n\n⚠️ **`extra=\"allow\"`（不许 \"ignore\"）**：这个 dict **原样落库**\n⇒ ⇒ ⇒ \"ignore\" 会把客户端多传的键**悄悄丢掉** ⇒ 落库内容变 ⇒\n⇒ ⇒ **`record_hash` 变**（哈希覆盖断面）⇒ ⇒ ⇒ 必须保留未知键。\n\n⚠️ **序列化丢 None**：本模型用 `Field(exclude_if=...)` 把 None 字段剔掉\n⇒ ⇒ ⇒ 落库 dict 与**改 schema 之前逐字同形**（RECT 只存 `bottom_width`）\n⇒ ⇒ ⇒ **响应 JSON 形状零变化**（不会多出 `side_slope: null`）\n⇒ ⇒ ⇒ 也让 `record_hash` / `changed_fields` 的diff **不被 null 噪声污染**。\n\n⚠️ **为什么不用 `@model_serializer`**（实测踩过）：`model_serializer(mode=\"wrap\")`\n的返回值注解 `dict[str, Any]` 会**顶掉序列化 schema**\n⇒ ⇒ ⇒ 响应模型在 OpenAPI 里退化成**裸 object**（`additionalProperties: true`、\n无 `properties`）⇒ ⇒ ⇒ 恰好把本批要消灭的东西又造回来。\n⇒ ⇒ ⇒ `exclude_if` 只影响**序列化输出**、**不动 schema** ⇒ ⇒ ⇒ 两者兼得。\n⚠️ `exclude_if` 需要 **Pydantic ≥ 2.13** ⇒ `pyproject.toml` 的下限已同步抬高\n（`uv.lock` 钉的 2.13.5 ⇒ `uv sync --frozen` 不受影响）。"
+      },
       "OpenChannelDeleteResponse": {
         "properties": {
           "result_id": {
@@ -39014,10 +39364,8 @@
             "description": "断面类型（RECT / TRAP / CIRC）"
           },
           "cross_section_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Cross Section Json",
-            "description": "断面几何 {bottom_width, side_slope, diameter}"
+            "$ref": "#/components/schemas/OpenChannelCrossSection",
+            "description": "断面几何（bottom_width / side_slope / diameter）"
           },
           "flow_rate": {
             "type": "number",
@@ -39235,14 +39583,12 @@
           "cross_section_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/OpenChannelCrossSection"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Cross Section Json"
+            ]
           },
           "flow_rate": {
             "anyOf": [
@@ -39537,11 +39883,7 @@
             "description": "许用应力表 {温度(°C): 应力 MPa}"
           },
           "dn_series_json": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "type": "object",
-            "title": "Dn Series Json",
+            "$ref": "#/components/schemas/DnSeries",
             "description": "DN 系列范围（mm，{min, max}）"
           },
           "sch_series_json": {
@@ -39691,11 +40033,7 @@
             "description": "许用应力表 {温度(°C): 应力 MPa}"
           },
           "dn_series_json": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "type": "object",
-            "title": "Dn Series Json",
+            "$ref": "#/components/schemas/DnSeries",
             "description": "DN 系列范围（mm，{min, max}）"
           },
           "sch_series_json": {
@@ -39851,11 +40189,7 @@
             "description": "许用应力表 {温度(°C): 应力 MPa}"
           },
           "dn_series_json": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "type": "object",
-            "title": "Dn Series Json",
+            "$ref": "#/components/schemas/DnSeries",
             "description": "DN 系列范围（mm，{min, max}）"
           },
           "sch_series_json": {
@@ -45316,10 +45650,8 @@
             "description": "断面类型（RECT / TRAP / CIRC）"
           },
           "cross_section_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Cross Section Json",
-            "description": "断面几何 {bottom_width, side_slope, diameter}"
+            "$ref": "#/components/schemas/OpenChannelCrossSection",
+            "description": "断面几何（bottom_width / side_slope / diameter）"
           },
           "flow_rate": {
             "type": "number",
@@ -45478,10 +45810,8 @@
             "description": "断面类型（RECT / TRAP / CIRC）"
           },
           "cross_section_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Cross Section Json",
-            "description": "断面几何 {bottom_width, side_slope, diameter}"
+            "$ref": "#/components/schemas/OpenChannelCrossSection",
+            "description": "断面几何（bottom_width / side_slope / diameter）"
           },
           "flow_rate": {
             "type": "number",
@@ -54200,19 +54530,11 @@
             "description": "壳体 5 段累加 kg"
           },
           "segments": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/WeightSegmentResponse"
-            },
-            "type": "object",
-            "title": "Segments",
+            "$ref": "#/components/schemas/WeightSegments",
             "description": "9 段：cylinder/heads/flanges/nozzles/saddles/tube/baffle/channels/shell_total"
           },
           "formula_ref": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "type": "object",
-            "title": "Formula Ref",
+            "$ref": "#/components/schemas/WeightFormulaRefs",
             "description": "顶层 formula_ref（含 TEMA 版本 + 各段标准 + clause）"
           },
           "record_hash": {
@@ -54221,9 +54543,7 @@
             "description": "刷新后的 record_hash（output_json 变更）"
           },
           "output_json": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Output Json",
+            "$ref": "#/components/schemas/HeatResultOutput",
             "description": "HeatResult.output_json 摘录（OPEN-7 串行优化）"
           }
         },
@@ -54238,6 +54558,86 @@
         ],
         "title": "WeightEstimateResponse",
         "description": "POST /heat/{heat_id}/weight-estimate 响应。"
+      },
+      "WeightFormulaRefs": {
+        "properties": {
+          "tema_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tema Version",
+            "description": "TEMA 版本（如 `TEMA 9th Ed.`）"
+          },
+          "cylinder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cylinder",
+            "description": "筒段公式出处"
+          },
+          "heads": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heads",
+            "description": "封头公式出处"
+          },
+          "flanges": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flanges",
+            "description": "法兰公式出处"
+          },
+          "nozzles": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nozzles",
+            "description": "接管公式出处"
+          },
+          "saddles": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saddles",
+            "description": "鞍座公式出处"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "WeightFormulaRefs",
+        "description": "`formula_ref` —— 顶层公式溯源（TEMA 版本 + 各段标准 + clause）。\n\n⚠️ 键集 = `app/services/heat/weight_estimate_service.py:288-295` 实际构造的 6 个键。"
       },
       "WeightSegmentResponse": {
         "properties": {
@@ -54258,7 +54658,114 @@
           "formula_ref"
         ],
         "title": "WeightSegmentResponse",
-        "description": "单段重量 + 公式来源标注。"
+        "description": "单段重量 + 公式来源标注。\n\n⚠️ **字段保持必填**（与改 schema 之前一致）⇒ ⇒ ⇒ 段缺字段时**仍然报错**\n⇒ ⇒ ⇒ 不因为「放宽成可选」而把数据缺字段的问题悄悄吞掉。"
+      },
+      "WeightSegments": {
+        "properties": {
+          "shell_cylinder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeightSegmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "壳体筒段"
+          },
+          "shell_heads": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeightSegmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "封头"
+          },
+          "shell_flanges": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeightSegmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "法兰"
+          },
+          "shell_nozzles": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeightSegmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "接管"
+          },
+          "shell_saddles": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeightSegmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "鞍座"
+          },
+          "shell_total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeightSegmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "壳体合计"
+          },
+          "tube": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeightSegmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "管束"
+          },
+          "baffle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeightSegmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "折流板"
+          },
+          "channels": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeightSegmentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "流道"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "WeightSegments",
+        "description": "`segments` —— 9 段重量明细（壳 6 段 + tube / baffle / channels）。\n\n⚠️ 键集 = `app/api/v1/heat.py::_build_segments` 实际构造的 9 个键\n（之前是 `dict[str, WeightSegmentResponse]` ⇒ 前端只能手写索引签名）。"
       },
       "WetBulbRequest": {
         "properties": {

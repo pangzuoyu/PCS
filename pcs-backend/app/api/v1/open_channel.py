@@ -108,9 +108,9 @@ async def calculate_manning(
         # 1. 调 calc（ManningInput）
         inp = ManningInput(
             channel_type=req.channel_type,
-            bottom_width=req.cross_section_json.get("bottom_width") or 0.0,
-            side_slope=req.cross_section_json.get("side_slope"),
-            diameter=req.cross_section_json.get("diameter"),
+            bottom_width=req.cross_section_json.bottom_width or 0.0,
+            side_slope=req.cross_section_json.side_slope,
+            diameter=req.cross_section_json.diameter,
             depth=req.depth,
             manning_n=req.manning_n or 0.013,
             slope=req.slope,
@@ -128,7 +128,7 @@ async def calculate_manning(
             workspace_id=req.workspace_id,
             tag_number=req.tag_number,
             channel_type=req.channel_type,
-            cross_section_json=req.cross_section_json,
+            cross_section_json=req.cross_section_json.model_dump(),
             flow_rate=calc_r.flow_rate,
             depth=req.depth,
             velocity=calc_r.velocity,
@@ -186,8 +186,8 @@ async def calculate_section(
             flow_rate=req.flow_rate,
             slope=req.slope,
             manning_n=req.manning_n or 0.013,
-            side_slope=req.cross_section_json.get("side_slope"),
-            diameter=req.cross_section_json.get("diameter"),
+            side_slope=req.cross_section_json.side_slope,
+            diameter=req.cross_section_json.diameter,
         )
         calc_r = calc_optimal_section(inp)
     except SectionInputError as e:
@@ -201,7 +201,7 @@ async def calculate_section(
             workspace_id=req.workspace_id,
             tag_number=req.tag_number,
             channel_type=req.channel_type,
-            cross_section_json=req.cross_section_json,
+            cross_section_json=req.cross_section_json.model_dump(),
             flow_rate=calc_r.flow_rate_check,
             depth=calc_r.depth,
             velocity=(
@@ -255,7 +255,7 @@ async def calculate_critical(
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=req.project_id, actor_roles=user.roles,
     )
-    bottom_width = req.cross_section_json.get("bottom_width") or 0.0
+    bottom_width = req.cross_section_json.bottom_width or 0.0
     try:
         h_c = calc_critical_depth(req.flow_rate, bottom_width)
         fr, v_calc, _regime = calc_froude_number(
@@ -272,7 +272,7 @@ async def calculate_critical(
             workspace_id=req.workspace_id,
             tag_number=req.tag_number,
             channel_type=req.channel_type,
-            cross_section_json=req.cross_section_json,
+            cross_section_json=req.cross_section_json.model_dump(),
             flow_rate=req.flow_rate,
             depth=req.depth,
             velocity=v_calc,
@@ -342,7 +342,7 @@ async def calculate_jump(
             workspace_id=req.workspace_id,
             tag_number=req.tag_number,
             channel_type=req.channel_type,
-            cross_section_json=req.cross_section_json,
+            cross_section_json=req.cross_section_json.model_dump(),
             flow_rate=req.flow_rate,
             depth=req.depth,
             velocity=req.velocity,

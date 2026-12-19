@@ -44,7 +44,26 @@ import sys
 from dataclasses import dataclass, field
 
 # 裸载荷字段数上限。只允许往下调（修好了就下调），涨了即视为倒退。
-BASELINE_BARE_FIELDS = 71
+#
+# ⚠️ **71 → 50 的下调说明**（批 4a · `TODO-039`）：
+# 21 个裸字段补上了**具名 Pydantic 模型** ⇒ OpenAPI 里有了 `properties`
+# ⇒ ⇒ ⇒ 前端 `openapi-typescript` 能生成结构（不再是 `object` / `any[]`）。
+# 补的簇：
+#   A1 明渠断面 `cross_section_json`（11 个 schema 共用 1 个模型）
+#   A2 HEAT `input_json` / `output_json`（`HeatResultInput` / `HeatResultOutput`）
+#   A3 重量估算 `segments` / `formula_ref`（`WeightSegments` / `WeightFormulaRefs`）
+#   A4 换热器类别 `per_exchanger_category`（`ExchangerCategories`）
+#   A5 烟气组分 `flue_gas_composition`（`FlueGasComposition`）
+#   A7 管子系列 `dn_series_json`（`DnSeries`）
+# ⚠️ **A6（6 个 calc-chain `result` 载荷）本批未做** ⇒ 已登记为独立子批
+# （`TODO-039` 的证据表里点了 `POST /pump/calc-chain` / `POST /flash/calculate`
+# ⇒  ⇒ ⇒ **`TODO-039` 本批不闭** ⇒ 残余 50 个裸字段仍属它的债）。
+#
+# ⚠️ **闸的盲区（未改闸 · 已登记待人裁）**：本脚本把**带类型的 map**
+# （`dict[str, float]` ⇒ `additionalProperties: {type: number}`）也计成裸
+# ⇒ ⇒ ⇒ 残余 50 里约 18 个是**前端已经能生成**的类型化 map
+# ⇒ ⇒ ⇒ 真债（前端拿不到结构）只到 41 → 23 ⇒ **别把 50 当成 50 笔债**。
+BASELINE_BARE_FIELDS = 50
 
 # 这些键出现任一即视为「已定义」，不计入裸字段
 _TYPED_KEYS = ("$ref", "allOf", "oneOf", "anyOf", "prefixItems")
