@@ -200,6 +200,7 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 | **毒性爆炸** | <a id="route-/common/toxicity"></a>`/common/toxicity` | 毒性 / 爆炸极限 |
 | **BEDD** | <a id="route-/bedd"></a>`/bedd` | 基本设计数据（页顶可切单位制）|
 | **状态页** | <a id="route-/status"></a>`/status` | 系统状态（DB / Redis / 队列 / worker）|
+| **未知路由** | <a id="route-/*"></a>`/*` | 兜底 404 页面：给出返回首页 / 登录入口 |
 | **结果列表** | <a id="route-/results/cool-tower"></a>`/results/cool-tower` · <a id="route-/results/filtration"></a>`/results/filtration` · <a id="route-/results/flare"></a>`/results/flare` · <a id="route-/results/open-channel"></a>`/results/open-channel` · <a id="route-/results/psychro"></a>`/results/psychro` · <a id="route-/results/cost-est"></a>`/results/cost-est` | 各模块的计算结果（按模块分 tab）|
 
 #### 3.10.1 饱和水含量的**基准大气压**（批 O · TODO-268）

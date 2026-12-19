@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-19T11:48:41.666Z",
-    "fileCount": 2237,
+    "lastScanned": "2026-12-19T12:40:08.361Z",
+    "fileCount": 2238,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "91662b325dcb42a00e8c4df1286f1813867c06c89badc9782dc9f1f149a928b3",
-    "storeUpdatedAt": "2026-12-19T11:48:41.680Z",
-    "rootHash": "4eb35e7ffdb48c80"
+    "renderedHash": "689c76ddd9f94d6439d08e6c269718d8b105347ee77821afccb1369b3161f553",
+    "storeUpdatedAt": "2026-12-19T12:40:08.377Z",
+    "rootHash": "74e9cc17b0c09831"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -56781,11 +56781,11 @@
     },
     "docs/manual/user-guide.md": {
       "description": "PCS 用户手册",
-      "tokens": 3955,
-      "hash": "a4cd20262fce755c",
-      "size": 27103,
-      "mtimeMs": 1797617069015.6343,
-      "updatedAt": "2026-12-18T18:04:29.071Z",
+      "tokens": 3972,
+      "hash": "5b78332d6758e4cf",
+      "size": 27208,
+      "mtimeMs": 1797682221282.0698,
+      "updatedAt": "2026-12-19T12:10:21.339Z",
       "source": "hook"
     },
     "docs/manual/admin-guide.md": {
@@ -85780,6 +85780,15 @@
       "size": 2019,
       "mtimeMs": 1797680878684.7834,
       "updatedAt": "2026-12-19T11:47:58.741Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch5.md": {
+      "description": "QA 报告 —— 「完全清理」批 5（批 2/3 遗留清理 · 5 条）",
+      "tokens": 1817,
+      "hash": "10ee29976b51967c",
+      "size": 9852,
+      "mtimeMs": 1797684008302.8154,
+      "updatedAt": "2026-12-19T12:40:08.361Z",
       "source": "hook"
     }
   }

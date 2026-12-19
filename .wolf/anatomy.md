@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T11:48:41.666Z
-> Files: 2237 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T12:40:08.361Z
+> Files: 2238 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -294,6 +294,7 @@
 - `qa-report-pcs-frontend-2026-12-19-batch3.md` — QA 报告 —— 「完全清理」批 3（前端入口 + 依赖升级 · 3 条） (~2639 tok)
 - `qa-report-pcs-frontend-2026-12-19-batch4c.md` — QA 报告 —— 「完全清理」批 4c（85 个同名手写类型迁契约 · `TODO-289`） (~2255 tok)
 - `qa-report-pcs-frontend-2026-12-19-batch4d.md` — QA 报告 —— 「完全清理」批 4d（PIPE_NET 完整版 · `TODO-040`） (~2365 tok)
+- `qa-report-pcs-frontend-2026-12-19-batch5.md` — QA 报告 —— 「完全清理」批 5（批 2/3 遗留清理 · 5 条） (~1817 tok)
 - `qa-report-pcs-frontend-per-batch-2026-09-16.md` — PCS Frontend Per-Batch QA Report (~1293 tok)
 
 ## .superpowers/sdd/
@@ -753,7 +754,7 @@
 
 - `admin-guide.md` — PCS 管理员手册 (~2524 tok)
 - `faq.md` — PCS 常见问题（FAQ） (~2101 tok)
-- `user-guide.md` — PCS 用户手册 (~3955 tok)
+- `user-guide.md` — PCS 用户手册 (~3972 tok)
 
 ## docs/p6-gate-reports/
 
