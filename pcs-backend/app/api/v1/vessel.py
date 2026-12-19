@@ -30,7 +30,7 @@ residence_time_s）。sizing_spec=None 时保持 V1.0 兼容（不写 6 列）�
 from __future__ import annotations
 
 import uuid
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
@@ -39,6 +39,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
+from app.schemas.calc_results import VesselCalculateResultPayload
 from app.schemas.data_sheet import VesselDataSheetAny
 from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
@@ -179,7 +180,7 @@ class CalculateResponse(BaseModel):
     lineage_ids: list[uuid.UUID] = Field(
         default_factory=list, description="DataLineage 行 ID 列表"
     )
-    result: dict[str, Any] = Field(
+    result: VesselCalculateResultPayload = Field(
         default_factory=dict, description="合并 sizing + hydraulics + sizing_spec 结果"
     )
     outlet_stream_id: uuid.UUID = Field(..., description="出口流 UUID")

@@ -34,6 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
+from app.schemas.calc_results import PsvCalculateResultPayload
 from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
 from app.services.psv import persist_psv_calculate
@@ -211,7 +212,7 @@ class CalculateResponse(BaseModel):
     lineage_ids: list[uuid.UUID] = Field(
         default_factory=list, description="DataLineage 行 ID 列表"
     )
-    result: dict[str, Any] = Field(
+    result: PsvCalculateResultPayload = Field(
         default_factory=dict,
         description="完整 PSV 计算结果（scenario + aggregate + area + orifice + formula_ref）",
     )

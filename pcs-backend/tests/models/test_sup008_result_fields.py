@@ -538,7 +538,7 @@ async def test_piping_results_pipe_chain_roundtrip_all_columns() -> None:
                 design_temperature=200.0,
                 allowable_stress_json={},
                 dn_series_json={"min": 15, "max": 600},
-                sch_series_json=["STD", "40", "XS"],
+                sch_series_json={"15": "40", "25": "40", "50": "40"},
                 flange_class="PN25",
                 source="COMPANY_STD",
                 version="v1",

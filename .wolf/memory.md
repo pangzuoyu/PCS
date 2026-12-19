@@ -8361,3 +8361,64 @@
 | 17:05 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | inline fix | ~14 |
 | 17:05 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | inline fix | ~26 |
 | 17:07 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch4d.md | — | ~2522 |
+| 18:16 | Edited pcs-backend/scripts/check_openapi_payload_coverage.py | 5→7 lines | ~97 |
+| 18:17 | Edited pcs-backend/scripts/check_openapi_payload_coverage.py | modified _has_typed_map() | ~255 |
+| 18:17 | Edited pcs-backend/tests/scripts/test_check_openapi_payload_coverage.py | modified test_scalar_fields_are_not_counted() | ~228 |
+| 18:17 | Edited pcs-frontend/tests/pages/config/ProjectTemplatePage.test.tsx | expanded (+6 lines) | ~113 |
+| 18:17 | Edited pcs-backend/app/models/config_domain.py | 1→3 lines | ~31 |
+| 18:17 | Edited pcs-backend/tests/models/test_sup008_result_fields.py | "STD" → "15" | ~20 |
+| 18:17 | Edited pcs-backend/tests/services/pipe/test_pipe_chain.py | "STD" → "15" | ~19 |
+| 18:17 | Edited pcs-backend/tests/services/test_atmosphere_snapshot.py | "STD" → "15" | ~19 |
+| 18:17 | Edited pcs-backend/tests/schemas/test_pipe_class_schema.py | modified test_orm_() | ~122 |
+| 18:18 | Created pcs-backend/app/schemas/calc_results.py | — | ~1967 |
+| 18:18 | Edited pcs-backend/app/api/v1/pump.py | added 1 import(s) | ~47 |
+| 18:18 | Edited pcs-backend/app/api/v1/pump.py | inline fix | ~10 |
+| 18:18 | Edited pcs-backend/app/api/v1/flash.py | added 1 import(s) | ~41 |
+| 18:18 | Edited pcs-backend/app/api/v1/flash.py | 1→3 lines | ~37 |
+| 18:18 | Edited pcs-backend/app/api/v1/pipe.py | added 1 import(s) | ~50 |
+| 18:18 | Edited pcs-backend/app/api/v1/pipe.py | 1→3 lines | ~29 |
+| 18:18 | Edited pcs-backend/app/api/v1/psv.py | added 1 import(s) | ~43 |
+| 18:18 | Edited pcs-backend/app/api/v1/psv.py | 4→4 lines | ~49 |
+| 18:18 | Edited pcs-backend/app/api/v1/sep_equip.py | added 1 import(s) | ~48 |
+| 18:18 | Edited pcs-backend/app/api/v1/sep_equip.py | 3→3 lines | ~31 |
+| 18:18 | Edited pcs-backend/app/api/v1/vessel.py | added 1 import(s) | ~50 |
+| 18:18 | Edited pcs-backend/app/api/v1/vessel.py | 3→3 lines | ~40 |
+| 18:19 | Edited pcs-backend/scripts/check_openapi_payload_coverage.py | 11→10 lines | ~128 |
+| 18:19 | Edited pcs-backend/tests/api/v1/test_payload_schema_clusters.py | "载荷结构契约 · A2/A3/A4/A5/A7 簇" → "载荷结构契约 · A2/A3/A4/A5/A7 簇" | ~18 |
+| 18:19 | Edited pcs-backend/tests/api/v1/test_payload_schema_clusters.py | modified _is_bare() | ~465 |
+| 18:19 | Edited pcs-backend/tests/api/v1/test_payload_schema_clusters.py | modified test_dn_series_exposes_min_and_max() | ~595 |
+| 18:21 | Edited pcs-backend/tests/api/v1/test_open_channel_payload_schema.py | modified _is_bare() | ~148 |
+| 18:21 | Edited pcs-backend/tests/scripts/test_gate_08_openapi_contract.py | inline fix | ~18 |
+| 18:21 | Edited docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md | expanded (+8 lines) | ~189 |
+| 18:22 | Edited pcs-frontend/src/mocks/domains/calc.ts | expanded (+22 lines) | ~179 |
+| 18:22 | Edited pcs-frontend/src/mocks/domains/calc.ts | expanded (+10 lines) | ~88 |
+| 18:22 | Edited pcs-frontend/src/mocks/fixtures.ts | expanded (+19 lines) | ~471 |
+| 18:22 | Edited pcs-frontend/src/mocks/fixtures.ts | expanded (+20 lines) | ~345 |
+| 18:49 | Edited pcs-backend/app/api/v1/flash.py | inline fix | ~8 |
+| 18:49 | Edited pcs-backend/app/api/v1/pipe.py | inline fix | ~8 |
+| 18:49 | Edited pcs-backend/app/api/v1/vessel.py | inline fix | ~8 |
+| 18:55 | Edited pcs-backend/app/api/v1/pump.py | added 3 import(s) | ~72 |
+| 18:55 | Edited pcs-backend/app/api/v1/pump.py | 8→5 lines | ~29 |
+| 18:57 | Edited docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md | inline fix | ~48 |
+| 18:57 | Edited docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md | 2→4 lines | ~65 |
+| 18:58 | Edited TODOS.md | 6→5 lines | ~64 |
+| 18:58 | Edited TODOS.md | 2→1 lines | ~19 |
+| 18:58 | Edited TODOS.md | 4→1 lines | ~17 |
+| 18:58 | Edited TODOS.md | inline fix | ~39 |
+| 18:58 | Edited TODOS.md | inline fix | ~18 |
+| 18:59 | Edited TODOS.md | expanded (+13 lines) | ~209 |
+| 18:59 | Edited TODOS.md | inline fix | ~10 |
+| 18:59 | Edited TODOS.md | 7→12 lines | ~165 |
+| 18:59 | Edited TODOS.md | inline fix | ~25 |
+| 18:59 | Edited TODOS.md | expanded (+8 lines) | ~107 |
+| 18:59 | Edited TODOS.md | inline fix | ~28 |
+| 18:59 | Edited TODOS.md | expanded (+11 lines) | ~197 |
+| 18:59 | Edited TODOS.md | expanded (+11 lines) | ~175 |
+| 18:59 | Edited TODOS.md | expanded (+7 lines) | ~111 |
+| 18:59 | Edited TODOS.md | 293 → 298 | ~15 |
+| 18:59 | Edited TODOS.md | 1→2 lines | ~48 |
+| 18:59 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | expanded (+21 lines) | ~489 |
+| 18:59 | Edited docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md | 7→7 lines | ~136 |
+| 19:00 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | expanded (+8 lines) | ~188 |
+| 19:00 | Edited docs/superpowers/plans/2026-12-17-full-cleanup-plan.md | 5→7 lines | ~168 |
+| 19:00 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4-cleanup.md | — | ~2258 |

@@ -37,6 +37,7 @@ from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
 from app.models.project import Stream
+from app.schemas.calc_results import SepEquipCalculateResult
 from app.schemas.data_sheet import SepEquipDataSheet
 from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
@@ -82,8 +83,8 @@ class CalculateResponse(BaseModel):
     lineage_ids: list[uuid.UUID] = Field(
         default_factory=list, description="DataLineage 行 ID 列表"
     )
-    result: dict[str, Any] = Field(
-        default_factory=dict, description="设备类型对应 result dict"
+    result: SepEquipCalculateResult = Field(
+        default_factory=dict, description="设备类型对应 result"
     )
     outlet_stream_id: uuid.UUID = Field(..., description="出口流 UUID")
     outlet_stream_name: str = Field(..., description="出口流名称")

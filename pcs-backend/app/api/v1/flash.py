@@ -17,7 +17,7 @@
 from __future__ import annotations
 
 import uuid
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
@@ -27,6 +27,7 @@ from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
+from app.schemas.calc_results import FlashCalculateResultPayload
 from app.services.exceptions import PcsError
 from app.services.flash import flash_persist
 
@@ -80,7 +81,9 @@ class CalculateResponse(BaseModel):
     lineage_ids: list[uuid.UUID] = Field(
         default_factory=list, description="DataLineage 行 ID 列表（每 source_stream 一条）"
     )
-    result: dict[str, Any] = Field(default_factory=dict, description="计算结果")
+    result: FlashCalculateResultPayload = Field(
+        default_factory=dict, description="计算结果（PT/PH/PS/SATURATION 形状并集）"
+    )
     outlet_stream_id: uuid.UUID | None = Field(
         None, description="出口流 UUID（SATURATION 时为 null）"
     )

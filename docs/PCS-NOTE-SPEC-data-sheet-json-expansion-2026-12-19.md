@@ -34,7 +34,7 @@
 | CV `cv_results` | ✅ | `valve_data_sheet_json`（SUP-004 §2.1）| 19 | `POST /cv/calculate` | SUP-004 有完整键集 + **叶子全是标量** ⇒ 可精确建模 |
 | PUMP `pump_results` | ✅ | `turbine_data_sheet_json`（SUP-006 §2.1）| 18 | `POST /pump/calc-chain` | ALL-003 V3.3 §3.1 把**液力透平**数据表映射到 `pump_results` 这一列（DICT V3.0 §12.1 指同一份）|
 | VESSEL 填料塔 `PACKED_COLUMN` | ❌ | （`packed_column_data_sheet_json`）| — | — | ⚠️ **§2.1 枚举里有，但 V2.0/V3.0 正文没有对应结构章节** ⇒ **枚举有、结构无** ⇒ 不硬造 ⇒ 下一批候选 |
-| HEAT `heat_results` | ❌ | `ache_data_sheet_json`（DICT-005-SUP-002）| 12 / 13 | ❌ 无 | 结构**有**（DICT-007 §3.1 列 **12** 键 · SUP-002 §2.1 的完整 JSON **13** 键 —— 多一个 `sketch_ref` ⇒ 两处口径差 1 ⇒ 登记），但 heat **没有结果行写入端点**（只有 `POST /import-htri` 与 `POST /{heat_id}/weight-estimate`）⇒ **没有载体把字段送进契约** ⇒ 下一批候选 |
+| HEAT `heat_results` | ❌ | `ache_data_sheet_json`（DICT-005-SUP-002）| 12 / 13 | ❌ 无 | 结构**有**（DICT-007 §3.1 列 **12** 键 · SUP-002 §2.1 的完整 JSON **13** 键 —— 多一个 `sketch_ref` ⇒ 两处口径差 1 ⇒ 登记），但 heat **没有透传载体**：结果行写入只有 `POST /import-htri`（HTRI 文件 → 39 标量 + 3 JSONB 平铺列）与 `POST /{heat_id}/weight-estimate`（只写重量），**均不接收 `ache_data_sheet_json` 嵌套结构** ⇒ 加列前无载体把该结构送进契约 ⇒ 下一批候选 |
 | FLASH `flash_results` | ❌ | — | — | — | DICT 第四部分 = 8 种 `calc_type` 的 `input_json`/`output_json`（**已在列**）⇒ 非数据表 |
 | PIPE_NET `pipe_network_results` | ❌ | — | — | — | DICT 第五部分 = `topology_json` / `convergence_log_json` / `flow_distribution_json`（**已在列**）|
 | FLARE_SYS `flare_system_results` | ❌ | — | — | — | DICT 第六部分 = `radiation_check_json`（**已在列**）|
@@ -110,9 +110,19 @@
 
 ---
 
-## 7. 与 `TODO-026` 的关系（**本批不闭**）
+## 7. 与 `TODO-026` 的关系（**批 4 收口 · 2026-12-19 关闭**）
 
 `TODO-026` 原文 = **12 个**结果类仍是 `input_json`/`output_json` 纯容器
 ⇒ ⇒ ⇒ 本批做完 **7 个**（FILTRATION · COST_EST · SEP_EQUIP · VESSEL · RESTRICTION · CV · PUMP）
-⇒ ⇒ ⇒ **8 个残留**（见 §2：HEAT · FLASH · PIPE_NET · FLARE_SYS · PSYCHRO · OPEN_CHANNEL · TWO_PHASE · THERMOSIPHON）
-⇒ ⇒ ⇒ **`TODO-026` 不闭** ⇒ 残留逐条登记 ⇒ 下一批候选 = **HEAT**（结构有 · 缺载体）+ **PSV**（结构有 · 不在本批 12 类）
+⇒ ⇒ ⇒ 其余 **8 个**逐条裁决：
+- **5 个不做（已有等价列，重复造列无收益）**：FLASH · PIPE_NET · FLARE_SYS · PSYCHRO · OPEN_CHANNEL
+  —— DICT 对应章节的数据表即其已在列的 `input_json`/`output_json`/`cross_section_json` 等。
+- **2 个不做（无 DICT 章节 ⇒ 无键清单，不硬造）**：TWO_PHASE · THERMOSIPHON。
+- **1 个不做（结构有但无透传载体）**：HEAT（`heat_results` 只由 `import-htri` 新建 /
+  `weight-estimate` 更新现有列，两者均不接收 `ache_data_sheet_json` 结构；现有 `GET /heat/{id}`
+  与报表数据源 `HEAT_RESULTS` 走的是 39 标量 + 3 JSONB 平铺列 ⇒ 换热器数据表可输出，
+  但**不是** `data_sheet_json` 客户端透传容器）。
+
+⇒ ⇒ ⇒ **`TODO-026` 关闭**（7 落地 + 8 裁决不做；将来若新增 HEAT 结果行写入端点，
+再按 §2 的 `ache_data_sheet_json` 结构评估）。
+⇒ ⇒ ⇒ 下一批候选 = **PSV**（结构有 · 不在原 12 类 · `DICT-009` 第三部分 · 10 键）。

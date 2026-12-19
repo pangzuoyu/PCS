@@ -522,6 +522,27 @@ Task 5 的措辞是「**每个子批跑一遍**」⇒ ⇒ ⇒ 4a 跑完了全部
 | 6 | **全量 vitest** | 166 文件 / **1416 passed**（两轮均 exit 0）· `typecheck` 0 · `lint` 0 · `api:check` 0 · `api:audit-types` 0 |
 | 7 | **后端子批 − 本子批零后端改动** | 4d 只动 `pcs-frontend/` + 计划 + 台账 ⇒ 后端树与 4c 批末一致 ⇒ 后端五车道 / 两库 `alembic` 沿用 4c 结论（QA 报告记「未重跑 + 原因」）；批末重跑文档/台账闸与仓内闸 |
 
+### ⚠️ Task 6 · 批 4 残余清理（2026-12-19 · 收口）
+
+用户裁决范围 = **批 4 全部残余**（不含批 2/3 遗留）；**无新增 TODO**。
+
+| 项 | 结论 | 证据 |
+|---|---|---|
+| **A6 簇**（`TODO-355`） | ✅ 闭：新增 `app/schemas/calc_results.py` ⇒ 6 个 `result` 具名模型接入 pump / pipe / flash / psv / sep_equip / vessel ⇒ 裸字段 **50 → 38** | 契约测试纳入 A6 六 schema；`gate_08_openapi_contract.sh` exit 0；OpenAPI 三件产物重生成 |
+| **路径订正** | 真正裸字段 = `POST /pipe/calc-chain` 的 `result`；`POST /pipe-net/solve` 的 `edge_flows` 早已类型化 | 已写入 `TODO-355` 归档正文与 `TODO-039` 进展 |
+| **裸字段闸口径**（`TODO-356`） | ✅ 闭：`_has_typed_map`（具名 `additionalProperties` 不算裸）⇒ **38 → 32**；基线 `BASELINE_BARE_FIELDS = 32` | 实测 146/178（82.0%）· 490 schemas · 32 裸；单测覆盖类型化/无类型 map |
+| **ORM 注解**（`TODO-357`） | ✅ 闭：`PipeClass.sch_series_json: Mapped[dict[str, str]]` + `TestSchSeriesAnnotation` | 三处 fixture list → dict |
+| **RF-6 flake**（`TODO-347`） | ✅ 闭：先 `waitFor` footer 的「确定」按钮挂载再点击（**不放宽超时**） | 全量 vitest **166 文件 / 1416 passed** 两轮 exit 0 |
+| **`TODO-026`** | ✅ 闭：7 落地 + 8 裁决不做（5 等价列 · 2 无 DICT 章节 · 1 HEAT 无透传载体） | NOTE §2/§7；HEAT 口径订正为「有结果行写入但无 `ache_data_sheet_json` 透传载体；`GET /heat/{id}` 与报表 `HEAT_RESULTS` 仍可输出数据表」 |
+| **`TODO-039`** | **保持开着**：残余 **32** 裸字段 | 台账 |
+| **台账** | 还开 **33** / 已闭 **298** / 归档正文 **273** | `slim_todos.py --write` + `check_todo_ledger.py` exit 0 |
+
+**验证摘要**：后端五车道逐条绿（默认 8169 passed / skip 394 = 预算 · PG 66 · E2E 56 · pcs_test 104 · visual 4）；
+11 条仓内闸门 exit 0；两库 `alembic check` 独立进程各 exit 0 + 直查 `alembic_version = p10_032`；
+前端 typecheck / lint / vitest（166 文件 1416 用例）/ `api:check` / `api:audit-types`（MANUAL 0）全 exit 0；
+浏览器 login 200 + mock 登录 → dashboard + 8 个相关路由可达 + 0 console error。
+QA 报告：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4-cleanup.md`。
+
 ---
 
 ## Review Focus（**规格暗示、但没有一条测试覆盖** ⇒ 逐条落到所属 Task）
@@ -539,8 +560,8 @@ Task 5 的措辞是「**每个子批跑一遍**」⇒ ⇒ ⇒ 4a 跑完了全部
 
 ## 尚未解决的问题
 
-1. **`TODO-289` ③ 45 条的逐条结论依赖 4a/4b 的最终契约** ⇒ ⇒ ⇒ **4c 不能提前**（否则核两遍）。
-2. **`TwoPhaseResult` / `ThermosiphonResult` 在 DICT-007 里没有对应章节** ⇒ ⇒ ⇒ **登记残留，不硬造**（Step 7）。
-3. **4b 的 `data_sheet_json` 具名 schema vs 豁免** ⇒ ⇒ ⇒ 本计划给的是「登记豁免 + NOTE」⇒ ⇒ ⇒ **若审阅觉得该上具名 schema**，那是 4b Step 8 的一个改动点。
-4. **批 3 遗留**（`TODO-350`~`354`）与批 2 遗留（`TODO-306` / `301`③ / `341` / `338` / `346` / `348` / `347`）**都不在本批** ⇒ ⇒ ⇒ 仍在台账里。
-5. **总纲的「8 个端点」「68 个同名类型」两个数已过期**（实测 52 端点 / 85 类型）⇒ ⇒ ⇒ 本批收口时**订正总纲**（改总纲文件里的数字 ⇒ 不改 `spec/`）。
+1. **`TODO-039` 仍开**：残余 **32 个裸 object/array 字段**（与 `TODO-041` 同属前端类型来源债）⇒ 后续批次处理。
+2. **下一候选 `PsvResult`**：DICT-009 第三部分 · 10 键 · 有 `data_sheet_json` 规格（不在原 `TODO-026` 12 类里）。
+3. **HEAT `ache_data_sheet_json`**：当前可经 `GET /heat/{id}` 与报表 `HEAT_RESULTS` 输出换热器数据表；若将来要 `data_sheet_json` 透传容器，需新增接收该结构的端点或给 `import-htri` 加可选字段后再评估。
+4. **批 3 遗留**（`TODO-350`~`354`）与批 2 遗留（`TODO-306` / `301`③ / `341` / `338` / `346` / `348` 等）**都不在本批** ⇒ 仍在台账里（`TODO-347` 已闭）。
+5. **总纲的两个过期数字已订正**：52 端点 / 85 类型（见总纲文件）。

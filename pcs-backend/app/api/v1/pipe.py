@@ -15,7 +15,7 @@
 from __future__ import annotations
 
 import uuid
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
@@ -27,6 +27,7 @@ from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
 from app.models.project import Stream
+from app.schemas.calc_results import PipeChainResultPayload
 from app.services.atmosphere import resolve_atmosphere_pa, row_atmosphere_pa
 from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
@@ -102,7 +103,9 @@ class CalcChainResponse(BaseModel):
     )
     outlet_stream_id: uuid.UUID = Field(..., description="出口流 UUID")
     record_hash: str = Field(..., description="16 hex 数值规范化哈希")
-    result: dict[str, Any] = Field(default_factory=dict, description="链计算结果 dict")
+    result: PipeChainResultPayload = Field(
+        default_factory=dict, description="链计算结果"
+    )
 
 
 # ---------------------------------------------------------------------------

@@ -18,16 +18,15 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 293 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 298 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（38 条）⇒ ⇒ **已关闭**的 293 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（33 条）⇒ ⇒ **已关闭**的 298 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
-| `TODO-026` |  | P5 模块平铺字段 / data_sheet_json 展开（**批 4b 做了 7 个 · 还剩 8 个**） |
 | `TODO-039` | 🔴 | + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**） |
 | `TODO-301` | 🟡 | SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** |
 | `TODO-342` | 🟡 | 自动恢复的**可达性** —— 「原地重算」路径今天**不存在** |
@@ -55,16 +54,12 @@
 | `TODO-332` | 🟡 | 批准链矩阵的 `version_purpose` 在新模型下**无业务含义**（不参与判定）⇒ 但 11 值守卫**仍查它** |
 | `TODO-333` | 🟡 | 前端签署矩阵页的语义变了（按 **类型 × 目的** 展示 + 新增签发绑定区）⇒ 既有用户的**心智模型**要重学 |
 | `TODO-346` | 🟡 | 共享错误码词表里 `PROJECT_ROLE_FORBIDDEN` 的文案被 AI 的角色集**覆盖** ⇒ 矩阵绑定类拒绝也显示 AI 文案 |
-| `TODO-347` | 🟡 | 前端 `ProjectTemplatePage` RF-6 是**负载型 flake**（全量并行下 `waitFor` 超时） |
 | `TODO-348` | 🟡 | AI 端点的**可观测契约变了**（已认证 + 无项目上下文：501 → 403）⇒ 需确认闸序 |
 | `TODO-350` | 🟡 | 前端设备台账的「来源」筛选下拉**列错了**（6 项 vs 后端 8 个模块） |
 | `TODO-351` | 🟡 | `npm audit` 仍剩 **21 条** advisory（vite / vitest / eslint / ws / cross-spawn / tinypool） |
 | `TODO-352` | 🟡 | 未知路由 ⇒ **React Router 的默认错误页**（开发者文案 + `console.error`） |
 | `TODO-353` | 🟡 | 前端「**同步中**」判据是后端判据的**客户端复刻** ⇒ ⇒ 两份真相 |
 | `TODO-354` | 🟡 | 真实 LDAP 登录的**前端表单**仍未做（`TODO-290` 的另一半） |
-| `TODO-355` | 🟡 | 批 4a 未做的 A6 簇 —— 6 个 calc-chain `result` 载荷**仍是裸 object**（`TODO-039` 的残余） |
-| `TODO-356` | 🟡 | 裸字段闸把**类型化 map** 也计成裸字段 ⇒ 50 笔债里约 18 笔是假的（待人裁） |
-| `TODO-357` | 🟢 | `PipeClass.sch_series_json` 的 ORM 类型注解与实际形状**不一致**（低危） |
 
 
 
@@ -246,48 +241,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 
 ## 🟡 开放技术债
 
-### TODO-026: P5 模块平铺字段 / data_sheet_json 展开（**批 4b 做了 7 个 · 还剩 8 个**）
-
-- **What**: `app/models/calc.py` 里 **13 个结果类**带 `input_json`/`output_json` 容器
-  ⇒ ⇒ ⇒ **只有 `CoolingTowerResult` 额外有 `data_sheet_json`**（`:1064` · DICT-007 §SUP-012 的 14 子结构）
-  ⇒ ⇒ ⇒ **其余 12 个仍是纯容器**。
-  ⚠️ 原文写「10 张结果表里 9 张」—— 那是 2026-10 的旧数（已过期）。
-- **证据**（**列定义行** · 2026-12-11 复核）: `app/models/calc.py` — Vessel:424 · SepEquip:677 · Heat:703 ·
-  Cv:831 · Restriction:943 · Flare:400 · PipeNetwork:139（另 Flash:54 · Pump:184 · TwoPhase:643 ·
-  Psychro:1148 · Thermosiphon:1309）。
-  **现成模板**: `CoolingTowerResult` 已按 DICT-007 §SUP-012 加了 14 子结构
-  （`calc.py:1000-1080` · `data_sheet_json` 在 `:1064`），照它做剩下 12 个。
-- **Owner**: 待认领
-
-#### ⚡ 批 4b 进展（2026-12-19 · `TODO-026` **不闭**）
-
-**已做 7 个**（试点 4 + 铺开 3）—— 模板 = **可空 JSONB 列 + 契约字段 + 透传**
-（⚠️ **服务端不组装**：客户端送什么就逐字落什么 ⇒ 与 `CoolingTowerResult` 同形）：
-
-| 结果表 | DICT 出处 | 顶层键 | 契约模型 | 迁移 |
-|---|---|---|---|---|
-| `filtration_results` | 第九部分 §9.1 | 7 | `FiltrationDataSheet` | `p10_031` |
-| `cost_est_results` | SUP-014 §2.1 | 7 | `CostEstDataSheet` | `p10_031` |
-| `sep_equip_results` | 第八部分 | 6 | `SepEquipDataSheet` | `p10_031` |
-| `vessel_results` | 第二部分 §2.2/2.3/2.4/2.5 | 9 / 15 / 8 / 9（**并集**）| `VesselDataSheet` + `VesselDataSheetAny` | `p10_031` |
-| `restriction_results` | SUP-013 §2.1 | 7 | `RestrictionDataSheet` | `p10_032` |
-| `cv_results` | SUP-004 §2.1 | 19 | `ValveDataSheet` | `p10_032` |
-| `pump_results` | SUP-006 §2.1（液力透平）| 18 | `TurbineDataSheet` | `p10_032` |
-
-**还剩 8 个残留**（**不硬造** · 逐条理由落
-`docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md` §2）：
-`HeatResult`（结构有 · **缺载体端点**）· `FlashResult` / `PipeNetworkResult` /
-`FlareSystemResult` / `PsychroResult` / `OpenChannelResult`
-（DICT 对应章节 = **已在列的** `input_json`/`output_json`/`cross_section_json` 等
-⇒ **重复造列**）· `TwoPhaseResult` / `ThermosiphonCirculationResult`
-（DICT-007 **无对应章节** ⇒ 无键清单）。
-
-⚠️ **下一批候选（结构有 + 载体有，但不在原 12 类里）**：
-`PsvResult`（DICT-009 第三部分 · 10 键 · `psv_results` 有 `data_sheet_json` 规格）。
-
-⚠️ **叶子级建模延后** —— 本批**只钉顶层键**（FILTRATION §9.1 一张表就有 40+ 叶子）
-⇒ ⇒ ⇒ 唯一例外 = CV（SUP-004 §2.2 有**完整叶子类型表** ⇒ 已精确建模）。
-
 ### TODO-039 + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**）
 
 - **原 What（错的）**: 7 个 mock type 文件（pipeClass/flash/pipe/pump/pipeNet/pms/common）改 import 自 `./api`；
@@ -441,7 +394,7 @@ exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 �
 - **逐模块字段映射 + 单位归一**（证据一、三）—— 依赖上一条先做，否则前端没得可映射。
 - **MSW handlers 按最终契约重写** —— 最后一步，前两条不做就是白做。
 
-#### 2026-12-19 批 4a 进展（后端载荷债 · **本条未闭**）
+#### 2026-12-19 批 4a 进展（后端载荷债 · 历史记录）
 
 **做掉的**（子批 4a · `docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md` Task 1）：
 裸载荷字段 **71 → 50**（21 个字段补上**具名 Pydantic 模型** ⇒ OpenAPI 里有了 `properties`
@@ -454,13 +407,18 @@ A5 烟气组分 `flue_gas_composition` · A7 管子系列 `dn_series_json`。
 ⇒ ⇒ ⇒ `record_hash` / `changed_fields` 的 diff **零变化**。
 ⇒ 棘轮基线 `BASELINE_BARE_FIELDS` **71 → 50**（`scripts/check_openapi_payload_coverage.py`）。
 
-⚠️ **为什么本条还不能闭**：
-① **A6 簇（6 个 calc-chain `result`）未做** ⇒ 登记 **`TODO-355`**；
-② 残余 50 个里**约 18 个是类型化 map**（前端**已经能生成** ⇒ 不是真债）⇒ 登记 **`TODO-356`**（待人裁）；
-③ 本条的另一半（**前端 68→85 个手写类型迁契约**）在**子批 4c**（`TODO-289`）⇒ 4a 只是它的前置。
+#### 2026-12-19 批 4 收口进展（**仍开 · 残余 32**）
 
-**Owner**: 待认领。**建议顺序**：§3.4 约束①（后端载荷模型）→ 本 TODO，
-反过来做会返工。**当前状态**：后端载荷债已做 21 个（71 → 50）· A6 与前端迁移（4c）**未做**。
+- **A6 簇已做**（批 4 收口 · `TODO-355` 闭）：6 个 calc-chain `result` 补具名模型
+  （`app/schemas/calc_results.py`：PUMP / FLASH / PIPE / PSV / SEP_EQUIP / VESSEL）
+  ⇒ 裸字段 **50 → 38**。
+  ⚠️ 路径订正：本条「证据二」写的 `POST /pipe-net/solve` 的 `edge_flows` 早已是类型化数组；
+  真正的裸字段是 `POST /pipe/calc-chain` 的 `result`。
+- **类型化 map 口径已收紧**（`TODO-356` 闭）：`additionalProperties` 为**具名类型**的 map
+  不再计为裸字段 ⇒ 裸字段 **38 → 32**（基线 `BASELINE_BARE_FIELDS = 32`）。
+- **前端手写类型迁移已完成**（子批 4c · `TODO-289` 闭）：`REEXPORT 0` · `MANUAL 0` ·
+  `CONTRACT 85`。
+- **仍未解决**：残余 **32 个裸 object/array 字段**（与 `TODO-041` 同属前端类型来源债）⇒ 本条**保持开着**。
 
 ## TODO-301: SPEC P7 §4.3「状态联动 ⇒ 设备进入**相同状态**」与实现的**偏差** 🟡
 
@@ -764,7 +722,8 @@ A5 烟气组分 `flue_gas_composition` · A7 管子系列 `dn_series_json`。
 | 项 | 规模 |
 |---|---|
 | **P9** | `report_verify_base_url` 未配置 ⇒ 二维码默认不印；`assemble` 真分批 |
-| **TODO-026** | 批 4b 做了 **7 个**（FILTRATION · COST_EST · SEP_EQUIP · VESSEL · RESTRICTION · CV · PUMP）⇒ **还剩 8 个残留**（HEAT / FLASH / PIPE_NET / FLARE_SYS / PSYCHRO / OPEN_CHANNEL / TWO_PHASE / THERMOSIPHON）⇒ 下一批候选 = **HEAT**（缺载体）+ **PSV**（不在原 12 类）|
+| **TODO-026** | ✅ 已闭（2026-12-19 · 批 4 收口）：7 个落地 + 8 个裁决不做（含 HEAT 无透传载体）⇒ 下一候选 = PSV（DICT-009 · 10 键）|
+| **TODO-039** | 仍开：残余 **32 个裸字段**（A6 已做 · 类型化 map 口径已收紧 · 前端手写类型迁移 4c 已闭）|
 | **TODO-032** | 条目写 4 个测试文件，**实测 29 个**用真 PG（`get_async_session_factory`），是全测试目录级别的工程 |
 
 **另有两项本轮明确留作已知边界，不阻塞**：
@@ -1556,57 +1515,6 @@ NOTE §9.1
 
 **关联**：`TODO-150`（本条是它的副作用）。
 
-## TODO-347: 前端 `ProjectTemplatePage` RF-6 是**负载型 flake**（全量并行下 `waitFor` 超时）🟡
-
-**现象**（2026-12-18 · 批 2 Task 12 实测）：
-
-前端 vitest 全量跑 ⇒ `tests/pages/config/ProjectTemplatePage.test.tsx` 的
-RF-6（新建模板**校验失败** ⇒ 不发请求）**红**（`waitFor` 等「请填模板名称」超时）
-⇒ ⇒ ⇒ **单跑该文件 ⇒ 9/9 PASS** ⇒ ⇒ ⇒ **全量重跑 ⇒ 163/163 全绿 exit 0**
-⇒ ⇒ ⇒ ⇒ 判为**负载型 flake**（并行度下 antd 弹窗渲染慢于 `waitFor` 默认超时）。
-
-⚠️ **不是本批引入**：该文件最后一次改在 **batch-g**（`a11b006e`）⇒ ⇒ ⇒ 本批前端只动了
-`openapi.snapshot.json` / `src/types/api.d.ts` / 一份 mock seed ⇒ ⇒ ⇒ **与本批无关**。
-
-**为什么本批不修**：最直接的改法是给该用例的 `waitFor` 放宽超时 ⇒ ⇒ ⇒
-**那是「把闸放宽」** ⇒ ⇒ ⇒ **不许偷偷放宽** ⇒ ⇒ ⇒ 显式登记。
-
-**待裁**：⇒ 要不要给这几个治理页用例统一加超时参数？
-⇒ ⇒ ⇒ 或改成「先 `await` 弹窗渲染完成再点确定」⇒ ⇒ ⇒ **交人 / 下批**。
-
-**关联**：批 1 也记过同族的负载型 flake（`test_observed_p99_under_500ms`）
-⇒ ⇒ ⇒ 本仓 vitest **需要一条「全量 + 单跑」双跑的约定** ⇒ ⇒ ⇒ 待裁。
-
-#### 2026-12-19 批 4a 复核（**把它坐实为「负载型」· 并给出反证**）
-
-批 4a 改的是**后端载荷 schema**（前端只重生成 `openapi.snapshot.json` + `api.d.ts`）
-⇒ ⇒ ⇒ 前端 vitest 全量跑 **3 连红**（`RF-6` 的 `waitFor` 1000ms 超时）⇒ ⇒ ⇒ 遂做**归因**：
-
-| 实验 | 树的状态 | 结果 |
-|---|---|---|
-| ① ~ ③ | 批 4a 改动树 | **3 连红**（`RF-6` 用时 2681~2782ms ⇒ 超 `waitFor` 1000ms 预算）|
-| ④ | 同一棵树（**一字未改**）| **绿**（`RF-6` 2131ms）|
-| ⑤ ~ ⑧ | 回退 `openapi.snapshot.json` / `api.d.ts`（其余不变）| **4 连绿**（`RF-6` 2189~2359ms）|
-| ⑨ ~ ⑩ | **再**装回新 snapshot（同一棵树）| **2 连绿**（1400/1400）|
-
-⇒ ⇒ ⇒ **同一棵树 3 红后 2 绿 ⇒ ⇒ ⇒ 判据不可复现 ⇒ ⇒ ⇒ 不是内容因果**
-⇒ ⇒ ⇒ 且「回退 snapshot ⇒ 绿」的那 4 次**恰好**都在**机器负载较低**的时段
-⇒ ⇒ ⇒ 本机当时有**外部** `bun` 进程常驻 **140% CPU**（`load average` 15+）
-⇒ ⇒ ⇒ **坐实：负载型 flake**（与 `TODO-347` 原判一致）。
-
-⚠️ **反证链（为什么能排除「本批引入」）**：
-① `src/` **零处**引用 `openapi.snapshot.json`（只有 `tests/` 下的棘轮读它）；
-② `api.d.ts` 在 `src/` 里**全部是 `import type`** ⇒ 运行时**根本不加载**；
-③ `ProjectTemplatePage` 的 worker 与读 snapshot 的文件**互相隔离**
-（vitest 默认 `isolate: true` + `pool: 'forks'`）⇒ ⇒ ⇒ 两条路**没有共享状态**；
-④ 全量跑的**总时长新旧一致**（66~69s）⇒ ⇒ ⇒ 不是「变慢」。
-
-⇒ **本批闸门结论**：批 4a 的前端车道**最终跑绿**（165 文件 / 1400 用例 = 批 3 baseline）
-⇒ ⇒ ⇒ **不放宽任何超时**（`waitFor` 一行未改）⇒ ⇒ ⇒ 保持 `TODO-347` 开着。
-
-**待裁（不变）**：⇒ 要不要给这几个治理页用例统一加超时参数？
-⇒ ⇒ ⇒ 或改成「先 `await` 弹窗渲染完成再点确定」⇒ ⇒ ⇒ **交人 / 下批**。
-
 ## TODO-348: AI 端点的**可观测契约变了**（已认证 + 无项目上下文：501 → 403）⇒ 需确认闸序 🟡
 
 **现象**（2026-12-18 · 批 2 Task 11）：
@@ -1790,58 +1698,12 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 
 ---
 
-## TODO-355: 批 4a 未做的 A6 簇 —— 6 个 calc-chain `result` 载荷**仍是裸 object**（`TODO-039` 的残余）🟡
-
-- **证据**：`pcs-backend/scripts/check_openapi_payload_coverage.py` 实测（2026-12-19 · 批 4a）
-  裸字段 **71 → 50** ⇒ ⇒ ⇒ 残余 50 里含 6 个 calc-chain `result`：
-  `POST /pump/calc-chain` · `POST /flash/calculate` · `POST /pipe-net/solve`（`edge_flows`）·
-  `POST /psv/calculate` · `POST /sep-equipment/calculate` · `POST /vessel/calculate`。
-  ⚠️ **`TODO-039` 正文「证据二」明确点了 `POST /pump/calc-chain` 与 `POST /flash/calculate`**
-  ⇒ ⇒ ⇒ **`TODO-039` 本批不闭**（本批只闭了 A1 / A2 / A3 / A4 / A5 / A7 六簇）。
-- **为什么本批不做**（实测估量，不是拍脑袋）：这 6 个载荷合计 **≈120~200 个手写字段**，
-  其中 `pump` / `psv` / `vessel` 的 result **内嵌 dataclass**
-  （`PumpSelectionResult` / `NpsHaResult` / `PumpCurveInterp` / `relief_area` / `orifice` 等）
-  ⇒ ⇒ ⇒ **每个字段都是一处潜在运行期类型不符**（不符 ⇒ 500）
-  ⇒ ⇒ ⇒ 风险/代价比本批其余六簇都差。
-- **不阻塞 4c**：`pcs-frontend/scripts/handwritten-types-baseline.json` 的 **45 条 MANUAL**
-  实测**分布** = `open-channel 9 / cost-est 7 / psychro 7 / filtration 7 / flare 5 / heat 4 /
-  checklist 2 / cool_tower 2 / records 1 / workspace 1`
-  ⇒ ⇒ ⇒ **没有一条落在 flash / pipe / pump / psv / sep-equip / vessel**
-  ⇒ ⇒ ⇒ **A6 不是 4c 的前置** ⇒ ⇒ ⇒ 可以后置。
-- **Owner**: 待认领 ⇒ 建议独立子批（4a-2 或 4e）⇒ 逐端点补 `result` 具名模型 + 契约测试。
-
-## TODO-356: 裸字段闸把**类型化 map** 也计成裸字段 ⇒ 50 笔债里约 18 笔是假的（待人裁）🟡
-
-- **证据**：`pcs-backend/scripts/check_openapi_payload_coverage.py` 的 `_is_bare`
-  只看「有没有 `properties` / `items`」⇒ ⇒ ⇒ `dict[str, float]`
-  （OpenAPI 里 = `additionalProperties: {type: number}`）**也算裸**
-  ⇒ ⇒ ⇒ 而这类字段**前端 `openapi-typescript` 已经能生成**（`Record<string, number>`）⇒ **不是债**。
-- **实测口径**（2026-12-19 · 批 4a）：原 71 个里 **41 个是真债**（`additionalProperties: true`
-  的**无类型** map）⇒ ⇒ ⇒ 71 → 50 之后，**真债约 23**（50 − 约 18 类型化 map − 约 9 其他形态）
-  ⇒ ⇒ ⇒ **别把「50」当成「50 笔债」**。
-- **为什么不自己改闸**（⇒ **交人裁**）：改 `_is_bare` 的判定口径 = **放松闸**
-  ⇒ ⇒ ⇒ 但改的方向是「让闸更准」（少算**已经能生成**的）而不是「少查」
-  ⇒ ⇒ ⇒ **属人工裁决**：口径一变，基线数字的含义也变（50 → ~23）
-  ⇒ ⇒ ⇒ **需人裁后才动**（本批**没动**闸的口径 ⇒ 只把基线 71 → 50）。
-- **Owner**: 待人裁（裁「闸口径是否收紧为『只算无类型 map』」）。
-
-## TODO-357: `PipeClass.sch_series_json` 的 ORM 类型注解与实际形状**不一致**（低危）🟢
-
-- **证据**：`pcs-backend/app/models/config_domain.py:302` 声明
-  `sch_series_json: Mapped[list] = mapped_column(JSONB)`
-  ⇒ 但 `app/schemas/pipe_class.py` 声明 `sch_series_json: dict[str, str]`
-  ⇒ 且写入方 `app/services/pipe_class_import_service.py:394` 实际写 `dict(sch_map)`（**dict**）。
-- **为什么不是 bug**：JSONB 列运行时**两种形状都存得下** ⇒ ⇒ ⇒ 读写都不炸
-  ⇒ ⇒ ⇒ 只是 **ORM 注解撒谎**（说 list，实际 dict）⇒ ⇒ ⇒ 静态类型检查与读者都会被误导。
-- **为什么没顺手改**：本批只碰载荷 schema；改 ORM 注解**不改变任何运行时行为**
-  ⇒ ⇒ ⇒ 属「与本批请求无关的清理」⇒ ⇒ ⇒ 按「外科手术式改动」原则 ⇒ **登记而不改**。
-- **Owner**: 待认领（改一行 ORM 注解 + 一条 ORM↔schema 一致性测试）。
 
 ---
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（293 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（298 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -2141,3 +2003,8 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 | `TODO-297` | 存量 `report_files` 行的 `file_sha256` **永远补不上** ⇒ `verify` 对**存量文件**永久 `match=null` ✅ 已闭（2026-12-16 · 裁决实施批 I · T8）⇒ ⇒ ⇒ 一次性回填脚本 `pcs-backend/scripts/backfill_report_file_sha256.py`（**默认 dry-run** · `--apply` 才写库 · **绝不重写文件** · 文件不在 ⇒ 留 `NULL` · 路径逃逸 ⇒ 当 missing · 幂等）⇒ ⇒ ⇒ 守门 `tests/scripts/test_backfill_report_file_sha256.py`（7 例）⇒ ⇒ ⇒ ⚠️ dev 库 `report_files` **0 行** ⇒ 本批无行可补 ⇒ ⇒ ⇒ ⚠️ 备选路径（去重早退只读磁盘补列）**未做** ⇒ 记为可选后续 | 2026-12-16 |
 | `TODO-289` | **68 个**同名手写类型逐个迁为契约派生（② 23 个 REEXPORT · ③ 45 个 MANUAL） ✅ 已闭（2026-12-19 · 完全清理批 4 · 子批 4c）⇒ ⇒ ⇒ **85 个同名类型全部契约派生**（`DEAD 0` 不变 · `REEXPORT 23 → 0` · `MANUAL 45 → 0` · 审计输出 `{CONTRACT: 85}`）⇒ ⇒ ⇒ 45 条逐条结论落仓内 `pcs-frontend/docs/handwritten-types-verdicts.md`（**MIG 44 · FIX 1 · KEEP 0**；唯一 FIX = `FlareResultCreateRequest` 的 `pass_` → `pass`，无消费方读旧名）⇒ ⇒ ⇒ 10 个 `src/types/*.ts` 改为 `export type X = components['schemas']['X']` + 删 3 个孤儿基类（`CostEstBase` / `OpenChannelBase` / `FiltrationBase`）与 5 个未用 import ⇒ ⇒ ⇒ 消费方小修：`HeatComputePage.tsx`（`WeightSegments` 索引签名 `unknown` 加运行期守卫 · `duty` 可空 `!= null`）· `tests/api/heat_api.test.ts`（`WeightEstimateRequest` 补全 21 字段，`defaultNonNullable` 下缺省字段 TS 必需）· 类型测试同步（`handwritten_types_verdict` 变异目标 `CONTRACT`；`no_handwritten_result_types` `SAME_NAME_BASELINE` 57 → 0、`ALLOWED_EXCEPTIONS` 清空）⇒ ⇒ ⇒ 基线用 `npm run api:audit-types -- --write-baseline` 重生成（85 名全 `CONTRACT`，未手改）⇒ ⇒ ⇒ 闸门：`typecheck` / `lint` / `api:audit-types` / `api:check` 全 exit 0 · `tests/types` 33 passed · 全量 vitest 1399/1400（唯一失败 = 已知负载型 flake `ProjectTemplatePage` RF-6 · `TODO-347` · 单跑 9/9 绿）· 浏览器回归与 QA 报告 `.gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch4c.md` ⇒ ⇒ ⇒ 零契约改动（`api.d.ts` 未重生成） | 2026-12-19 |
 | `TODO-040` | PIPE_NET 完整版（reactflow / 布局 / 环路检测 / 序列化） ✅ 已闭（2026-12-19 · 完全清理批 4 · 子批 4d）⇒ ⇒ ⇒ 新增 `cycleDetection.ts`（DFS 三色 · 自环/二元环/多节点环 · 悬空边忽略）· `layout.ts`（dagre LR · NODE_WIDTH 160 / NODE_HEIGHT 48）· `serialize.ts`（`{nodes, edges}` 无损往返 + 边界校验）⇒ ⇒ ⇒ `PipeNetTopologyPage.tsx` V1 手写 SVG → reactflow（自定义节点/边 · 环路边红色高亮 · 孤立/重复/环路警告 · JSON 导出/导入 · 空图 Empty）⇒ ⇒ ⇒ 依赖 `reactflow@^11.11.4` + `dagre@^0.8.5`（`npm audit` 21 不变）⇒ ⇒ ⇒ 测试：纯函数 12 例 + 页面 18 例全绿（jsdom 加 ResizeObserver/DOMMatrixReadOnly stub）· 全量 vitest 166 文件 1416 passed · 浏览器 `/pipe-net` 导入样例 4 节点 3 边 + 环路警告/高亮 · 0 console error（QA 报告 `.gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch4d.md`） | 2026-12-19 |
+| `TODO-026` | P5 模块平铺字段 / data_sheet_json 展开 ✅ 已闭（2026-12-19 · 完全清理批 4 收口）⇒ ⇒ ⇒ 7 个已落地（FILTRATION · COST_EST · SEP_EQUIP · VESSEL · RESTRICTION · CV · PUMP：可空 JSONB 列 + 契约字段 + 客户端逐字透传 · 迁移 `p10_031`/`p10_032`）⇒ ⇒ ⇒ 8 个裁决不做（5 个已有等价列：FLASH/PIPE_NET/FLARE_SYS/PSYCHRO/OPEN_CHANNEL · 2 个无 DICT 章节：TWO_PHASE/THERMOSIPHON · 1 个无透传载体：HEAT——`import-htri`/`weight-estimate` 均不接收 `ache_data_sheet_json`，但 `GET /heat/{id}` 与报表 `HEAT_RESULTS` 仍可输出换热器数据表）⇒ ⇒ ⇒ 逐条判定落 `docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md` §2/§7 ⇒ ⇒ ⇒ 下一候选 = PSV（DICT-009 · 10 键） | 2026-12-19 |
+| `TODO-347` | 前端 `ProjectTemplatePage` RF-6 负载型 flake ✅ 已闭（2026-12-19 · 完全清理批 4 收口）⇒ ⇒ ⇒ 修法为在点「确定」前先 `waitFor` 等 `.ant-modal-footer .ant-btn-primary` 挂载（标题出现 ≠ footer 已渲染），**未放宽任何超时** ⇒ ⇒ ⇒ RF-6 单跑 9/9 · 全量 vitest 166 文件 / 1416 用例两轮 exit 0 | 2026-12-19 |
+| `TODO-355` | 批 4a 未做的 A6 簇 —— 6 个 calc-chain `result` 仍是裸 object ✅ 已闭（2026-12-19 · 完全清理批 4 收口）⇒ ⇒ ⇒ 新增 `app/schemas/calc_results.py` 并接入 pump/pipe `CalcChainResponse.result` 与 flash/psv/sep_equip/vessel `CalculateResponse.result` ⇒ 裸字段 **50 → 38** ⇒ ⚠️ 路径订正：真正裸的是 `POST /pipe/calc-chain` 的 `result`，不是 `/pipe-net/solve` 的 `edge_flows`（后者早已类型化）⇒ ⇒ ⇒ 契约测试纳入 A6 六 schema · 前端生成类型后补齐旧 mock 形状 · `gate_08_openapi_contract.sh` exit 0 | 2026-12-19 |
+| `TODO-356` | 裸字段闸把类型化 map 也计成裸字段 ✅ 已闭（2026-12-19 · 完全清理批 4 收口）⇒ ⇒ ⇒ 口径收紧为「只算无类型 map」：`additionalProperties` 为具名类型（如 `dict[str, float]`）不算裸，`true`/`{}`/缺失仍算裸 ⇒ ⇒ ⇒ `check_openapi_payload_coverage.py` 新增 `_has_typed_map` · 镜像口径同步到 cluster/open_channel 测试并新增单测 ⇒ ⇒ ⇒ 裸字段 **50 → 38 → 32** · 基线 `BASELINE_BARE_FIELDS = 32` · 实测 146/178（82.0%）· 490 schemas | 2026-12-19 |
+| `TODO-357` | `PipeClass.sch_series_json` ORM 类型注解与形状不一致 ✅ 已闭（2026-12-19 · 完全清理批 4 收口）⇒ ⇒ ⇒ `app/models/config_domain.py` 改为 `Mapped[dict[str, str]]` ⇒ ⇒ ⇒ 新增 `tests/schemas/test_pipe_class_schema.py::TestSchSeriesAnnotation` 钉住 ORM↔schema 一致 · 三处 fixture 从 list 改 dict | 2026-12-19 |

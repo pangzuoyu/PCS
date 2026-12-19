@@ -1,4 +1,4 @@
-"""载荷结构契约 · A2/A3/A4/A5/A7 簇（批 4a · `TODO-039`）。
+"""载荷结构契约 · A2/A3/A4/A5/A7 簇（批 4a）与 A6 簇（批 4 收口 · `TODO-039`）。
 
 ⚠️ **与 A1 的关系**：`tests/api/v1/test_open_channel_payload_schema.py` 钉的是
 明渠断面那 11 个 schema；本文件钉**其余**已补结构的簇。
@@ -77,14 +77,18 @@ def _field_schema(schema_name: str, field: str) -> dict[str, Any]:
 
 def _is_bare(node: dict[str, Any]) -> bool:
     """裸 object/array 判定（与 `check_openapi_payload_coverage.py` 同口径）。"""
-    if "$ref" in node:
+    if any(k in node for k in ("$ref", "allOf", "oneOf", "anyOf", "prefixItems")):
         return False
     if node.get("type") not in ("object", "array"):
         return False
-    return not node.get("properties") and not node.get("items")
+    if node.get("properties") or node.get("items"):
+        return False
+    ap = node.get("additionalProperties")
+    typed_map = isinstance(ap, dict) and bool(ap.get("type") or ap.get("properties"))
+    return not typed_map
 
 
-# ── A2/A3/A4/A5/A7 的「不再是裸 object」 ───────────────────────────────────
+# ── A2/A3/A4/A5/A7 与 A6 的「不再是裸 object」 ─────────────────────────────
 
 _CLUSTERS: list[tuple[str, str, str]] = [
     # (簇, schema, 字段)
@@ -99,6 +103,12 @@ _CLUSTERS: list[tuple[str, str, str]] = [
     ("A7", "PipeClassCreate", "dn_series_json"),
     ("A7", "PipeClassResponse", "dn_series_json"),
     ("A7", "PipeClassUpdate", "dn_series_json"),
+    ("A6", "app__api__v1__pump__CalcChainResponse", "result"),
+    ("A6", "app__api__v1__pipe__CalcChainResponse", "result"),
+    ("A6", "app__api__v1__flash__CalculateResponse", "result"),
+    ("A6", "app__api__v1__psv__CalculateResponse", "result"),
+    ("A6", "app__api__v1__sep_equip__CalculateResponse", "result"),
+    ("A6", "app__api__v1__vessel__CalculateResponse", "result"),
 ]
 
 
@@ -186,6 +196,59 @@ def test_dn_series_exposes_min_and_max() -> None:
     props = node.get("properties") or {}
     for key in ("min", "max"):
         assert key in props, f"dn_series_json 缺 {key}"
+
+
+def test_a6_result_shapes_expose_known_keys() -> None:
+    """A6 六个 result 的关键键必须在契约里（键集来自服务层实际输出）。"""
+    cases = {
+        ("app__api__v1__pump__CalcChainResponse", "result"): (
+            "selection",
+            "npsha",
+            "operating_point",
+            "overall_check_result",
+        ),
+        ("app__api__v1__pipe__CalcChainResponse", "result"): (
+            "total_dp_pa",
+            "dp_per_segment_pa",
+            "flow_regimes",
+            "check_result",
+        ),
+        ("app__api__v1__flash__CalculateResponse", "result"): (
+            "vapor_fraction",
+            "y_vapor",
+            "x_liquid",
+            "T_sat_K",
+            "P_sat_Pa",
+        ),
+        ("app__api__v1__psv__CalculateResponse", "result"): (
+            "relief_case",
+            "aggregate",
+            "relief_area",
+            "orifice",
+            "formula_ref_json",
+            "valve_type",
+        ),
+        ("app__api__v1__sep_equip__CalculateResponse", "result"): (
+            "D_cylinder_m",
+            "pad_area_m2",
+            "settling_velocity_ms",
+        ),
+        ("app__api__v1__vessel__CalculateResponse", "result"): (
+            "sizing",
+            "hydraulics",
+            "sizing_spec",
+        ),
+    }
+    for (schema_name, field), keys in cases.items():
+        props = _field_schema(schema_name, field).get("properties") or {}
+        if schema_name.endswith("sep_equip__CalculateResponse"):
+            # 三个分支的键并集（anyOf 中每支各有一组）
+            branches = _schemas()[schema_name]["properties"][field]["anyOf"]
+            props = {}
+            for branch in branches:
+                props.update(_resolve(branch, _schemas()).get("properties") or {})
+        for key in keys:
+            assert key in props, f"{schema_name}.{field} 缺 {key}"
 
 
 # ── 行为断言：形状与「改 schema 之前」逐字同形 ─────────────────────────────

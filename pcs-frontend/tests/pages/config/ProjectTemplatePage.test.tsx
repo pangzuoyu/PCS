@@ -249,10 +249,16 @@ describe('ProjectTemplatePage —— 项目模板治理页', () => {
     fireEvent.click(screen.getByTestId('template-create-btn'));
     await waitFor(() => expect(screen.getByText('新建项目模板')).toBeTruthy());
 
+    // ⚠️ 标题出现 ≠ footer 已挂载（antd 弹窗分步渲染）⇒ 必须等「确定」按钮真的出现在 DOM 里
+    // 再点，否则负载高时 querySelector 拿到 null ⇒ 偶发失败（TODO-347）。
+    const okBtn = await waitFor(() => {
+      const btn = document.querySelector('.ant-modal-footer .ant-btn-primary');
+      expect(btn, '弹窗的「确定」按钮').toBeTruthy();
+      return btn as Element;
+    });
+
     // ⚠️ **不填模板名** ⇒ antd 校验必失败 ⇒ 不该发出创建请求
-    const okBtn = document.querySelector('.ant-modal-footer .ant-btn-primary');
-    expect(okBtn, '弹窗的「确定」按钮').toBeTruthy();
-    fireEvent.click(okBtn as Element);
+    fireEvent.click(okBtn);
 
     await waitFor(() => expect(screen.getByText('请填模板名称')).toBeTruthy());
     expect(createCalls, '校验失败 ⇒ 不该发请求').toBe(0);

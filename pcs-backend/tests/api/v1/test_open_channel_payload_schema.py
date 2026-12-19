@@ -52,11 +52,15 @@ def _field_schema(schema_name: str, field: str) -> dict[str, Any]:
 
 def _is_bare(node: dict[str, Any]) -> bool:
     """裸 object/array 判定（与 `check_openapi_payload_coverage.py` 同口径）。"""
-    if "$ref" in node:
+    if any(k in node for k in ("$ref", "allOf", "oneOf", "anyOf", "prefixItems")):
         return False
     if node.get("type") not in ("object", "array"):
         return False
-    return not node.get("properties") and not node.get("items")
+    if node.get("properties") or node.get("items"):
+        return False
+    ap = node.get("additionalProperties")
+    typed_map = isinstance(ap, dict) and bool(ap.get("type") or ap.get("properties"))
+    return not typed_map
 
 
 # ── 契约断言 ────────────────────────────────────────────────────────────────
