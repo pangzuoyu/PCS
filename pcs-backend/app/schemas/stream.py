@@ -207,11 +207,13 @@ class StreamBase(BaseModel):
     )
 
     # === 组成（JSONB） ===
-    composition_json: dict[str, Any] | None = Field(None, description="总组成 CAS→摩尔分率")
-    vapor_composition_json: dict[str, Any] | None = Field(
+    composition_json: dict[str, float] | None = Field(
+        None, description="总组成 CAS→摩尔分率"
+    )
+    vapor_composition_json: dict[str, float] | None = Field(
         None, description="气相组成（两相流必填）"
     )
-    liquid_composition_json: dict[str, Any] | None = Field(
+    liquid_composition_json: dict[str, float] | None = Field(
         None, description="液相组成（两相流必填）"
     )
 
@@ -394,9 +396,9 @@ class StreamStatePointBase(BaseModel):
     phase: StreamPhase = Field(..., description="相态（与 Stream.phase 同一词表）")
     vapor_fraction: float | None = Field(None, ge=0.0, le=1.0, description="气相分率")
     mass_flow: float = Field(..., description="质量流量 kg/h")
-    composition_json: dict[str, Any] = Field(..., description="组成 CAS→摩尔分率")
-    vapor_composition_json: dict[str, Any] | None = Field(None, description="气相组成")
-    liquid_composition_json: dict[str, Any] | None = Field(None, description="液相组成")
+    composition_json: dict[str, float] = Field(..., description="组成 CAS→摩尔分率")
+    vapor_composition_json: dict[str, float] | None = Field(None, description="气相组成")
+    liquid_composition_json: dict[str, float] | None = Field(None, description="液相组成")
     density: float | None = Field(None, description="密度 kg/m³")
     viscosity_dynamic: float | None = Field(None, description="动力粘度 Pa·s")
     enthalpy: float | None = Field(None, description="焓 kJ/kg")
@@ -449,7 +451,7 @@ class StreamStatePointResponse(StreamStatePointBase):
     **不是行为变化**（响应里的值仍来自那一行）。
     """
 
-    composition_json: dict[str, Any] | None = Field(
+    composition_json: dict[str, float] | None = Field(
         None, description="组成 CAS→摩尔分率（DB NOT NULL ⇒ 实际不为 null）"
     )
     state_point_id: uuid.UUID = Field(..., description="状态点 ID")

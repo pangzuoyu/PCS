@@ -21,8 +21,8 @@ from typing import Any
 import pytest
 
 from app.main import app
-from app.schemas.cool_tower import ExchangerCategories
 from app.schemas.common import FlueGasComposition
+from app.schemas.cool_tower import ExchangerCategories
 from app.schemas.heat import HeatResultInput, HeatResultOutput, WeightSegments
 from app.schemas.pipe_class import DnSeries
 
@@ -84,7 +84,12 @@ def _is_bare(node: dict[str, Any]) -> bool:
     if node.get("properties") or node.get("items"):
         return False
     ap = node.get("additionalProperties")
-    typed_map = isinstance(ap, dict) and bool(ap.get("type") or ap.get("properties"))
+    typed_map = isinstance(ap, dict) and bool(
+        ap.get("type")
+        or ap.get("properties")
+        or ap.get("items")
+        or any(k in ap for k in ("$ref", "allOf", "oneOf", "anyOf", "prefixItems"))
+    )
     return not typed_map
 
 

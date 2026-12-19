@@ -534,8 +534,8 @@ Task 5 的措辞是「**每个子批跑一遍**」⇒ ⇒ ⇒ 4a 跑完了全部
 | **ORM 注解**（`TODO-357`） | ✅ 闭：`PipeClass.sch_series_json: Mapped[dict[str, str]]` + `TestSchSeriesAnnotation` | 三处 fixture list → dict |
 | **RF-6 flake**（`TODO-347`） | ✅ 闭：先 `waitFor` footer 的「确定」按钮挂载再点击（**不放宽超时**） | 全量 vitest **166 文件 / 1416 passed** 两轮 exit 0 |
 | **`TODO-026`** | ✅ 闭：7 落地 + 8 裁决不做（5 等价列 · 2 无 DICT 章节 · 1 HEAT 无透传载体） | NOTE §2/§7；HEAT 口径订正为「有结果行写入但无 `ache_data_sheet_json` 透传载体；`GET /heat/{id}` 与报表 `HEAT_RESULTS` 仍可输出数据表」 |
-| **`TODO-039`** | **保持开着**：残余 **32** 裸字段 | 台账 |
-| **台账** | 还开 **33** / 已闭 **298** / 归档正文 **273** | `slim_todos.py --write` + `check_todo_ledger.py` exit 0 |
+| **`TODO-039`** | ✅ 闭：残余 32 → 0 裸字段（27 个 `dict[str, JsonValue]` + 5 个具体值 map + `ValidationError.ctx` 后处理）；基线 **32 → 0**；实测 178/178（100.0%）· 491 schemas · 0 裸 | 逐字段回归测试；契约三件产物重生成；台账归档 |
+| **台账** | 还开 **32** / 已闭 **299** / 归档正文 **274** | `slim_todos.py --write` + `check_todo_ledger.py` exit 0 |
 
 **验证摘要**：后端五车道逐条绿（默认 8169 passed / skip 394 = 预算 · PG 66 · E2E 56 · pcs_test 104 · visual 4）；
 11 条仓内闸门 exit 0；两库 `alembic check` 独立进程各 exit 0 + 直查 `alembic_version = p10_032`；
@@ -560,7 +560,7 @@ QA 报告：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4-cleanup.
 
 ## 尚未解决的问题
 
-1. **`TODO-039` 仍开**：残余 **32 个裸 object/array 字段**（与 `TODO-041` 同属前端类型来源债）⇒ 后续批次处理。
+1. ~~**`TODO-039` 仍开**~~ ⇒ ✅ **已闭**（2026-12-19 · 残余 32 → 0；基线 0）。
 2. **下一候选 `PsvResult`**：DICT-009 第三部分 · 10 键 · 有 `data_sheet_json` 规格（不在原 `TODO-026` 12 类里）。
 3. **HEAT `ache_data_sheet_json`**：当前可经 `GET /heat/{id}` 与报表 `HEAT_RESULTS` 输出换热器数据表；若将来要 `data_sheet_json` 透传容器，需新增接收该结构的端点或给 `import-htri` 加可选字段后再评估。
 4. **批 3 遗留**（`TODO-350`~`354`）与批 2 遗留（`TODO-306` / `301`③ / `341` / `338` / `346` / `348` 等）**都不在本批** ⇒ 仍在台账里（`TODO-347` 已闭）。

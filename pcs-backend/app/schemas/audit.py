@@ -57,7 +57,9 @@ class EquipmentDeletionAuditResponse(BaseModel):
     workspace_id: uuid.UUID = Field(..., description="workspace ID")
     equipment_tag: str = Field(..., description="设备位号快照")
     deleted_by: uuid.UUID = Field(..., description="删除操作者 user_id")
-    orphan_records: dict = Field(..., description="被 SET NULL 的 utility_* 记录")
+    orphan_records: dict[str, list[str]] = Field(
+        ..., description="被 SET NULL 的 utility_* 记录"
+    )
     occurred_at: datetime = Field(..., description="删除时间 (UTC)")
     reason: str | None = Field(None, description="删除原因 (可选)")
 

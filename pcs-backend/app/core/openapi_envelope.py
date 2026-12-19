@@ -143,6 +143,19 @@ def rewrite_validation_responses(spec: dict[str, Any]) -> int:
     return changed
 
 
+def type_framework_validation_error_ctx(spec: dict[str, Any]) -> None:
+    """给框架残留的 `ValidationError.ctx` 补上类型化 map（TODO-039）。
+
+    FastAPI 无条件把 `ValidationError` 塞进 `components.schemas`（422 已改引用
+    `ErrorResponse`，它其实**无人引用**）。它的 `ctx` 是裸 object
+    ⇒ ⇒ ⇒ 被载荷覆盖闸记成欠账 ⇒ ⇒ ⇒ 补成 `dict[str, JsonValue]`（JSON 任意值）。
+    """
+    schemas = spec.get("components", {}).get("schemas", {})
+    ctx = (schemas.get("ValidationError", {}).get("properties") or {}).get("ctx")
+    if isinstance(ctx, dict) and "JsonValue" in schemas:
+        ctx["additionalProperties"] = {"$ref": "#/components/schemas/JsonValue"}
+
+
 def assert_error_response_registered(spec: dict[str, Any]) -> None:
     """契约里**必须**有 `ErrorResponse` 这个 schema（否则 `$ref` 会悬空）。
 
@@ -172,6 +185,7 @@ def install_error_envelope_openapi(app: FastAPI) -> None:
     def openapi_with_error_envelope() -> dict[str, Any]:
         spec = original_openapi()
         rewrite_validation_responses(spec)
+        type_framework_validation_error_ctx(spec)
         assert_error_response_registered(spec)
         return spec
 

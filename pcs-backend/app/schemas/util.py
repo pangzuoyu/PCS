@@ -62,7 +62,7 @@ class UtilResultsResponse(BaseModel):
     project_id: uuid.UUID
     workspace_id: uuid.UUID
     business_date: date | None = None
-    consumption_json: dict
+    consumption_json: dict[str, float]
     jsonb_deprecated: bool
     source: str | None = None
     created_at: str | None = None

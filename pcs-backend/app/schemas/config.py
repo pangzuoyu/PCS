@@ -7,10 +7,10 @@ ForkVersionRequest / VersionResponse / DiffResponse。Pydantic v2 的
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 
 from app.core.enums import ConfigStatus
 
@@ -86,7 +86,9 @@ class AssetResponse(BaseModel):
 class CreateVersionRequest(BaseModel):
     """POST /assets/{id}/versions 请求体。"""
 
-    content_json: dict[str, Any] = Field(..., description="版本内容 JSON（任意非语义行 schema）")
+    content_json: dict[str, JsonValue] = Field(
+        ..., description="版本内容 JSON（任意非语义行 schema）"
+    )
 
 
 class ForkVersionRequest(BaseModel):
@@ -102,7 +104,7 @@ class VersionResponse(BaseModel):
     asset_id: UUID = Field(..., description="所属资产 ID")
     version_code: str = Field(..., description="版本号（如 1.0、A1）")
     status: str = Field(..., description="版本状态")
-    content_json: dict[str, Any] = Field(..., description="版本内容 JSON")
+    content_json: dict[str, JsonValue] = Field(..., description="版本内容 JSON")
     parent_version_id: UUID | None = Field(None, description="父版本 ID（分叉时记录）")
     change_note: str | None = Field(None, description="变更说明")
 
@@ -112,6 +114,12 @@ class VersionResponse(BaseModel):
 class DiffResponse(BaseModel):
     """GET /assets/{id}/diff 返回结构（深 diff 的三段式）。"""
 
-    added: dict[str, Any] = Field(default_factory=dict, description="新增字段 {path: value}")
-    removed: dict[str, Any] = Field(default_factory=dict, description="删除字段 {path: value}")
-    changed: dict[str, Any] = Field(default_factory=dict, description="修改字段 {path: {from, to}}")
+    added: dict[str, JsonValue] = Field(
+        default_factory=dict, description="新增字段 {path: value}"
+    )
+    removed: dict[str, JsonValue] = Field(
+        default_factory=dict, description="删除字段 {path: value}"
+    )
+    changed: dict[str, JsonValue] = Field(
+        default_factory=dict, description="修改字段 {path: {from, to}}"
+    )

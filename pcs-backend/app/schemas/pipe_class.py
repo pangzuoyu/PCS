@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from app.core.enums import ConfigStatus
 from app.schemas.payload_base import PayloadBase, none_is_absent
@@ -74,7 +74,7 @@ class PipeClassBase(BaseModel):
     fluid_service: str | None = Field(
         None, max_length=100, description="流体服务（工艺介质类别）"
     )
-    allowable_stress_json: dict[str, Any] = Field(
+    allowable_stress_json: dict[str, JsonValue] = Field(
         default_factory=dict, description="许用应力表 {温度(°C): 应力 MPa}"
     )
     dn_series_json: DnSeries = Field(

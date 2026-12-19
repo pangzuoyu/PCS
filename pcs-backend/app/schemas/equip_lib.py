@@ -1,7 +1,7 @@
 """equip-lib 沉淀 schemas（Task 1.9.5 / P2-EQL-001 + P7 §3.2.3(4) 标准化要求）。"""
 from __future__ import annotations
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, JsonValue, field_validator
 
 from app.schemas.config import AssetResponse
 
@@ -42,7 +42,9 @@ class EquipLibSettleRequest(BaseModel):
         ..., min_length=1, max_length=200, description="主体材质（如 SS316、20#）"
     )
     weight_kg: float | None = Field(None, gt=0, description="重量 kg")
-    key_dimensions: dict = Field(..., description="关键尺寸，必填（至少一键）")
+    key_dimensions: dict[str, JsonValue] = Field(
+        ..., description="关键尺寸，必填（至少一键）"
+    )
     original_tag: str = Field(..., min_length=1, max_length=50, description="原项目位号")
     commissioning_date: str = Field(..., description="投用日期 YYYY-MM-DD")
     source_equipment_id: str | None = Field(None, description="源设备 ID（项目内）")
@@ -59,7 +61,7 @@ class EquipLibSettleRequest(BaseModel):
 
     @field_validator("key_dimensions")
     @classmethod
-    def require_any_dimension(cls, v: dict) -> dict:
+    def require_any_dimension(cls, v: dict[str, JsonValue]) -> dict[str, JsonValue]:
         """key_dimensions 非空校验（Pydantic v2 field_validator）。
 
         业务：器材库条目至少绑定 1 个关键尺寸维度（DN/PN/材质等）；

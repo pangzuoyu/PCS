@@ -17,7 +17,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
@@ -60,7 +60,7 @@ class ProjectPipeClassCreateRequest(BaseModel):
     class_name: str = Field(
         ..., min_length=1, max_length=100, description="项目级管号等级名"
     )
-    data: dict = Field(
+    data: dict[str, JsonValue] = Field(
         default_factory=dict, description="项目级覆盖字段字典"
     )
 
@@ -71,7 +71,7 @@ class ProjectPipeClassOverrideRequest(BaseModel):
     业务：override 仅覆盖同名字段（与公司级 fork 后合并）；不影响 snapshot_json。
     """
 
-    override: dict = Field(
+    override: dict[str, JsonValue] = Field(
         default_factory=dict, description="覆盖字段字典（与公司级同名字段覆盖）"
     )
 
@@ -87,8 +87,8 @@ class ProjectPipeClassFullResponse(BaseModel):
     project_id: UUID
     source_class_id: str | None
     class_name: str
-    snapshot_json: dict | None
-    override_json: dict
+    snapshot_json: dict[str, JsonValue] | None
+    override_json: dict[str, JsonValue]
     status: str
     model_config = {"from_attributes": True}
 
@@ -102,7 +102,7 @@ class ProjectPipeClassEffectiveResponse(BaseModel):
 
     project_id: UUID
     class_name: str
-    effective: dict
+    effective: dict[str, JsonValue]
 
 
 @router.get("/pipe-classes", response_model=list[PipeClassResponse])

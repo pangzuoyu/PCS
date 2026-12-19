@@ -34,6 +34,7 @@ from app.core.openapi_envelope import (
     HTTP_METHODS,
     HTTP_VALIDATION_ERROR_REF,
     rewrite_validation_responses,
+    type_framework_validation_error_ctx,
 )
 
 #: 契约里那个信封的 schema 名
@@ -62,6 +63,21 @@ def _strip_422(spec: dict[str, Any]) -> dict[str, Any]:
     out = copy.deepcopy(spec)
     for _path, _method, operation in _operations(out):
         operation.get("responses", {}).pop("422", None)
+    return out
+
+
+def _strip_ctx_typing(spec: dict[str, Any]) -> dict[str, Any]:
+    """摘掉 `ValidationError.ctx` 的类型化 map（TODO-039 的另一处有意改写）。"""
+    out = copy.deepcopy(spec)
+    ctx = (
+        out.get("components", {})
+        .get("schemas", {})
+        .get("ValidationError", {})
+        .get("properties", {})
+        .get("ctx")
+    )
+    if isinstance(ctx, dict):
+        ctx.pop("additionalProperties", None)
     return out
 
 
@@ -143,11 +159,14 @@ def test_published_spec_is_the_framework_spec_plus_only_the_422_rewrite() -> Non
 
     expected = copy.deepcopy(raw)
     rewrite_validation_responses(expected)
+    type_framework_validation_error_ctx(expected)
     assert ours == expected, (
         "发布出去的 spec ≠ 框架原始 spec + 我们的改写 ⇒ 有别的东西被改了"
     )
     assert ours != raw, "改写**没生效**（空转）"
-    assert _strip_422(ours) == _strip_422(raw), "除了 422 之外还有别的改动"
+    assert _strip_ctx_typing(_strip_422(ours)) == _strip_ctx_typing(
+        _strip_422(raw)
+    ), "除了 422 和 ValidationError.ctx 的类型化之外还有别的改动"
 
 
 # ---------------------------------------------------------------------------

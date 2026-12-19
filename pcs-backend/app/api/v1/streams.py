@@ -32,7 +32,7 @@ from collections.abc import Awaitable, Callable
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._errors import to_http_error as _to_http
@@ -142,7 +142,7 @@ class CreateStreamRequest(BaseModel):
 class UpdateStreamRequest(BaseModel):
     """精简更新请求：StreamUpdate 字段的可选子集。"""
 
-    payload: dict[str, Any] = Field(..., description="StreamUpdate 字段子集")
+    payload: dict[str, JsonValue] = Field(..., description="StreamUpdate 字段子集")
 
 
 class TransitionRequest(BaseModel):

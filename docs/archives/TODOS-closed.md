@@ -11591,3 +11591,193 @@ RF-6（新建模板**校验失败** ⇒ 不发请求）**红**（`waitFor` 等�
   `PipeClassResponse` schema 字段均为 `dict[str, str]`）；相关 fixture 从 list 改 dict
   （`test_sup008_result_fields.py` / `test_pipe_chain.py` / `test_atmosphere_snapshot.py`）。
 
+### TODO-039 + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（✅ 已闭 2026-12-19 · 批 4 收口）
+
+- **原 What（错的）**: 7 个 mock type 文件（pipeClass/flash/pipe/pump/pipeNet/pms/common）改 import 自 `./api`；
+  MSW handlers 按 OpenAPI 重写。
+- **⚠️ 重定范围结论（2026-10-08 实证）**：**这不是前端任务**，是**后端载荷债的下游**。
+  原表述把「改 import」说成机械替换，会让下一个人白跑。
+
+#### 证据一：前后端是同一份数据、两套命名，且**单位不一致**
+
+flash 的 `FlashInput` vs 后端 `CalculateRequest`：
+
+| 前端 | 后端 | 备注 |
+|---|---|---|
+| `h_kj_kg` | `H_target` | 焓 |
+| `p_mpa` | `P_Pa` | **单位都不同**（MPa vs Pa） |
+| `s_kj_kg_k` | `S_target` | |
+| `t_k` | `T_K` | |
+| `calc_type` / `stream_id` | 同名 | 仅这 2 个对得上 |
+
+换 import 会全线崩，且 **`p_mpa` 传成 Pa 值的数字，TS 一样绿** —— 单位错不会被类型系统发现。
+
+#### 证据二：**载荷在后端根本没定义**，这才是真堵点
+
+8 个相关端点现在**全部**有 `response_model`（本次补齐了 pipe-codes 那 2 个），
+但载荷字段是**裸类型**：
+
+| 端点 | 响应 schema | 问题字段 |
+|---|---|---|
+| `POST /pump/calc-chain` | `pump.CalcChainResponse` | `result: object`（无 properties） |
+| `POST /flash/calculate` | `flash.CalculateResponse` | `result: object`（无 properties） |
+| `POST /pipe-net/solve` | `PipeNetSolveResponse` | `edge_flows: array`（**无 items**）、`check_result: string` |
+
+**全 OpenAPI 量化（2026-12-11 复核）：421 个 schema 中，186 个 object/array 字段里有 71 个是裸类型
+（无 `properties` / 无 `items`）—— 结构化载荷在 API 契约里仍大面积没有定义。
+⚠️ 原文写「259 个 schema / 141 个 object/array 字段」—— 那是 2026-10 的旧数
+⇒ ⇒ ⇒ **契约本身长大了**（259 → 421 · 141 → 186）⇒ ⇒ ⇒ **裸字段数仍是 71**（未增减）
+⇒ ⇒ ⇒ ⇒ **债的规模没缩小**，只是分母变大了。**
+前端对这些载荷**只能继续手写类型**，而那正是本 TODO 想消灭的东西。
+
+> 这与 §3.4 约束①（载荷模型 0/25 表）是**同一笔债的两个观测面**：
+> 一个在 ORM 侧（JSONB 列无嵌套模型），一个在 API 侧（响应字段是裸 object）。
+> **做完 §3.4 约束①，这边自然解锁；反过来不成立。**
+
+复现命令：
+```bash
+cd pcs-backend && uv run python -c "
+from app.main import app
+S = app.openapi()['components']['schemas']
+n = sum(1 for s in S.values() for f, p in (s.get('properties') or {}).items()
+        if '\$ref' not in p and p.get('type') in ('object','array')
+        and not p.get('properties') and not p.get('items'))
+print(n, '个裸载荷字段')"
+```
+
+#### 证据三：原 TODO 里「字段名已对齐」的说法是假的
+
+`pipeClass.ts` 注释称「`PipeClassResponse` 字段名 `code`/`material`/`schedule` 已对齐」。
+实测 `PipeClassResponse` 是 `class_id` / `class_name` / `material_standard` / `base_material` …，
+**`code`、`material`、`schedule` 三个字段一个都不存在**。
+且不是简单改名：前端 `size_range_json`（1 个字段）对应后端
+`dn_series_json` + `sch_series_json`（2 个字段）—— **结构不同**。
+
+⚠️ **2026-12-11 复核**：上面这段**已被 bug-180 修掉**（`09a2a88` · 2026-10-19）
+⇒ ⇒ ⇒ `src/types/pipeClass.ts` 现在**直接 re-export** 契约类型
+（`components['schemas']['PipeClassResponse']`）⇒ ⇒ ⇒ 那句谎称「已对齐」的注释**不复存在**
+⇒ ⇒ ⇒ 本段保留为**历史取证**（它证明「注释比代码乐观」这个坑在本仓反复出现）。
+
+#### 证据四：目前没有任何东西真的坏
+
+7 个模块前端**全部走 MSW**（`pcs-frontend/src/api/` 里 0 引用 pipe/flash/pump/pipeNet/pms/pipeClass），
+36 个 handler 兜着。漂移是**潜在的** —— 等有人接真实 client 那一刻才爆。
+
+⚠️ **2026-12-11 复核 —— 本段两处过期**：
+- **「全部走 MSW」已不成立** —— `src/api/pms.ts` 已存在并被 `PmsPage` / `BeddPage` 使用
+  （`api.get('/projects/{project_id}/pms')` 等）⇒ ⇒ ⇒ **pms 已接真 client**；
+  `PipeClassListRoute` 也用 `useFetch<PipeClass[]>('/api/v1/pipe-classes')`
+  ⇒ ⇒ ⇒ **pipeClass 也已接真 client** ⇒ ⇒ ⇒ 余下仍纯 mock 的是 pipe/flash/pump/pipeNet。
+- **「36 个 handler」已过期** —— `src/mocks/handlers.ts` 现有 **77** 个 handler；
+  `src/mocks/` **全目录**合计 **126** 个。
+
+#### 本次已做（2026-10-08）
+
+- **补齐 pipe-codes 两个响应 schema**：`GenerateResponse{code}`、
+  `ValidateResponse{valid, errors, segments}`。这两个是 8 个端点里**唯一**
+  完全没有响应 schema 的，补完前端可生成对应类型。
+- **加 OpenAPI 响应契约测试**（`tests/test_schema.py`）：锁住「这些端点必须有响应 schema」。
+  行为测试抓不到这件事 —— 端点照样返回正确数据、端到端照样绿，只有前端接 client 时才发现没有类型可用。
+  ⚠️ 该测试断言的是**有效契约**（OpenAPI 里有没有 schema），不是某一种写法：
+  FastAPI 从 `response_model=` 装饰器**或**返回类型注解都能推出，只撤装饰器它仍绿（正确的，契约没破），
+  两个都撤才转红。已实测验证两种撤法。
+
+#### 2026-10-08 已加覆盖率闸
+
+`pcs-backend/scripts/check_openapi_payload_coverage.py` —— 把「71」从一次性数字
+变成**可回归**的数字：
+
+```
+API 载荷结构覆盖: 115/186 (61.8%)，基线要求裸字段 <= 71
+当前: 71 个裸 object/array（421 个 schema 全体扫描）
+欠账明细（71 个，不阻断；修 §3.4 约束① 时自然下降）:
+  DiffResponse: 3  [added, removed, changed]
+  PipeClassCreate/Response/Update: 各 3  [allowable_stress_json, dn_series_json, sch_series_json]
+  WeightEstimateResponse: 3  [segments, formula_ref, output_json]
+  ...
+```
+
+⚠️ **2026-12-11 复核**：上块是**旧输出**（`70/141` = 2026-10 的数）⇒ ⇒ ⇒ 现为
+`115/186 (61.8%)` · **裸字段仍是 71**（基线未动）⇒ ⇒ ⇒ **覆盖率百分比升了，但欠账条数没少**
+⇒ ⇒ ⇒ 因为**分母（186）比旧数（141）大了 45** ⇒ ⇒ ⇒ 别把「61.8%」当成「债缩小了」。
+
+- **退出码**：裸字段 ≤ 71 → 0；> 71 → 1。修好了就把 `BASELINE_BARE_FIELDS` 下调。
+- **已端到端验证不是假绿**：往 `GenerateResponse` 塞一个裸 `dict` 字段 → 72 → exit 1；
+  撤掉 → exit 0。另有单元测试把基线压到实际值以下验证闸会红。
+- **这个闸不需要登记表**（与 §3.4 那个不同）：「载荷有没有定义」是 OpenAPI 自身的
+  属性，不是人工映射判断，全部推导、零维护。§3.4 那个需要登记表是因为它比对的两端
+  都要人工声明对应关系。
+- ⚠️ 已知局限：闸只比总数，**说不出是哪几个新增的**。输出里已如实标注，定位靠
+  `git stash` 对比或看 diff。
+
+#### ⚠️ 2026-10-08 用户裁决：这条债已升级为 **P9B 阻塞项**
+
+71 个裸字段不只是 §3.4 的下游 —— 它会**污染 P9 自身**：
+
+P9B 需要的端点 | 响应 schema 现状
+---|---
+`POST /deliverables/{id}/issue` | P9A 待建
+`POST /deliverables/{id}/sign-step` | P9A 待建
+`POST /deliverables/{id}/customer-approval/proxy` | P9A 待建
+`GET /deliverables/{id}/actions` | P9A 待建
+`workflow_progress` 读 API | P9A 待建
+`notifications` / `todos` | P9A 待建
+
+**如果 P9A 沿用现有习惯（响应 `object` 裸类型），P9B 的 type 生成会得到一堆
+`any` / `unknown`，P9B「前端 type 从 `./api` 生成」这条纪律在 P9 内部第一天
+就废掉 —— 不是偿还本 TODO 的债，是把债复制进 P9。**
+
+**已落地的硬约束**（写进 P9 SPEC 三处）：
+
+1. **P9A 验收标准**：交付的每个新端点，响应 schema 不得含裸 object/array。
+2. **新增任务 P9A-DLV-010**（与 P9A-DLV-0XX 区分：0XX 是修既有 71 个，
+   DLV-010 是**新增的不许欠**）。两者都做，P9A 才不会一边修旧账一边欠新账。
+3. **P9B 开工前提**：契约冻结的验收含「裸字段数仍为 71」。**只「冻结」不够
+   —— 冻结一份满是 `object` 的契约等于把 unknown 合法化。**
+
+执行闸：`pcs-backend/scripts/check_openapi_payload_coverage.py`（裸字段上涨即
+exit 1）。P9A 收口时基线应**仍为 71**，不是下调到 0 —— 71 是既有欠账。
+
+#### 仍然未解决
+
+- **71 个裸载荷字段**（证据二）—— 主体工作，现已可测量、可回归。
+- **逐模块字段映射 + 单位归一**（证据一、三）—— 依赖上一条先做，否则前端没得可映射。
+- **MSW handlers 按最终契约重写** —— 最后一步，前两条不做就是白做。
+
+#### 2026-12-19 批 4a 进展（后端载荷债 · 历史记录）
+
+**做掉的**（子批 4a · `docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md` Task 1）：
+裸载荷字段 **71 → 50**（21 个字段补上**具名 Pydantic 模型** ⇒ OpenAPI 里有了 `properties`
+⇒ ⇒ ⇒ 前端 `openapi-typescript` 能生成结构）⇒ 六簇：
+A1 明渠断面 `cross_section_json` · A2 HEAT `input_json`/`output_json` ·
+A3 重量估算 `segments`/`formula_ref` · A4 换热器类别 `per_exchanger_category` ·
+A5 烟气组分 `flue_gas_composition` · A7 管子系列 `dn_series_json`。
+⇒ 公共基座 `app/schemas/payload_base.py`（`extra="allow"` ⇒ 未知键**保留** +
+`exclude_if=none_is_absent` ⇒ None 键**不落盘**）⇒ 落库 dict 与改 schema 之前**逐字同形**
+⇒ ⇒ ⇒ `record_hash` / `changed_fields` 的 diff **零变化**。
+⇒ 棘轮基线 `BASELINE_BARE_FIELDS` **71 → 50**（`scripts/check_openapi_payload_coverage.py`）。
+
+#### 2026-12-19 批 4 收口进展（**仍开 · 残余 32**）
+
+- **A6 簇已做**（批 4 收口 · `TODO-355` 闭）：6 个 calc-chain `result` 补具名模型
+  （`app/schemas/calc_results.py`：PUMP / FLASH / PIPE / PSV / SEP_EQUIP / VESSEL）
+  ⇒ 裸字段 **50 → 38**。
+  ⚠️ 路径订正：本条「证据二」写的 `POST /pipe-net/solve` 的 `edge_flows` 早已是类型化数组；
+  真正的裸字段是 `POST /pipe/calc-chain` 的 `result`。
+- **类型化 map 口径已收紧**（`TODO-356` 闭）：`additionalProperties` 为**具名类型**的 map
+  不再计为裸字段 ⇒ 裸字段 **38 → 32**（基线 `BASELINE_BARE_FIELDS = 32`）。
+- **前端手写类型迁移已完成**（子批 4c · `TODO-289` 闭）：`REEXPORT 0` · `MANUAL 0` ·
+  `CONTRACT 85`。
+- **残余 32 → 0**（2026-12-19 · 批 4 收口 · `TODO-039` 闭）：
+  27 个改 `dict[str, JsonValue]`（`config` content/diff · `deliverable` snapshot/signature ·
+  `pipe_codes` format_definition ×3 · `pipe_classes` data/override/override_json/effective ·
+  `stream_symbols` override · `psv_standard_profiles` standard_refs ×2 · `imports` preview ·
+  `streams` UpdateStreamRequest.payload · `equip_lib` key_dimensions · `pipe_class`
+  allowable_stress ×3 · `psv` scenario/sizing_params · `sep_equip` params ·
+  `ValidationError.ctx` OpenAPI 后处理）；
+  5 个具体类型 map（`util.consumption_json: dict[str,float]` · `audit.orphan_records:
+  dict[str,list[str]]` · `stream.composition_json: dict[str,float]` ·
+  `pipe_codes.input_segments/segments: dict[str,str]`）。
+  `BASELINE_BARE_FIELDS` **32 → 0**；实测 **178/178（100.0%）· 491 schemas · 0 裸**；
+  契约三件产物重生成（`gate_08_openapi_contract.sh` exit 0）；逐字段回归测试钉住原 32 字段仍在且已类型化。
+

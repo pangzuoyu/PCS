@@ -11,7 +11,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, JsonValue
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1._guard import check_project_access_or_404
@@ -35,7 +35,7 @@ class CreateTemplateRequest(BaseModel):
 
     template_name: str
     description: str | None = None
-    format_definition_json: dict
+    format_definition_json: dict[str, JsonValue]
     version: str | None = "1"
 
 
@@ -47,7 +47,7 @@ class UpdateTemplateRequest(BaseModel):
     """
 
     description: str | None = None
-    format_definition_json: dict | None = None
+    format_definition_json: dict[str, JsonValue] | None = None
     version: str | None = None
 
 
@@ -70,7 +70,7 @@ class CreateProjectConfigRequest(BaseModel):
     """
 
     config_name: str
-    format_definition_json: dict
+    format_definition_json: dict[str, JsonValue]
 
 
 class UpdateProjectConfigRequest(BaseModel):
@@ -79,7 +79,7 @@ class UpdateProjectConfigRequest(BaseModel):
     业务：仅 format_definition_json 可改；config_name 不允许改（防外键断链）。
     """
 
-    format_definition_json: dict
+    format_definition_json: dict[str, JsonValue]
 
 
 class GenerateRequest(BaseModel):
@@ -90,7 +90,7 @@ class GenerateRequest(BaseModel):
     """
 
     project_id: UUID
-    input_segments: dict = {}
+    input_segments: dict[str, str] = {}
 
 
 class ValidateRequest(BaseModel):
@@ -122,7 +122,7 @@ class ValidateResponse(BaseModel):
 
     valid: bool
     errors: list[str] = []
-    segments: dict = {}
+    segments: dict[str, str] = {}
 
 
 # ---------- 公司级模板 ----------
