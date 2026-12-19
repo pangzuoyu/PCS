@@ -11039,6 +11039,17 @@ export interface components {
             customer_approval_date?: string | null;
             /** Customer Approver Name */
             customer_approver_name?: string | null;
+            /**
+             * Superseded
+             * @description 是否已被同一项目更新的同类型交付物取代（TODO-334：设备一览表重发会新建交付物）⇒ 前端列表标注「已被取代 / 现行版」
+             * @default false
+             */
+            superseded: boolean;
+            /**
+             * Superseded By Deliverable Id
+             * @description 现行版（取代本单的那张交付物）id；未取代时为 null
+             */
+            superseded_by_deliverable_id?: string | null;
             /** Created At */
             created_at?: string | null;
         };
@@ -26783,7 +26794,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description 项目角色不足（DESIGNER / PROJECT_LEAD） */
+            /** @description 项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD） */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -26845,7 +26856,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description 项目角色不足（DESIGNER / PROJECT_LEAD） */
+            /** @description 项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD） */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -26907,7 +26918,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description 项目角色不足（DESIGNER / PROJECT_LEAD） */
+            /** @description 项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD） */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -26969,7 +26980,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description 项目角色不足（DESIGNER / PROJECT_LEAD） */
+            /** @description 项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD） */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -27031,7 +27042,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description 项目角色不足（DESIGNER / PROJECT_LEAD） */
+            /** @description 项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD） */
             403: {
                 headers: {
                     [name: string]: unknown;

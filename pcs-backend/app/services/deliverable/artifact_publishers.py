@@ -50,13 +50,40 @@ async def publish_equip_list_artifact(
     ⚠️ **懒导入** `app.services.equip_list.publish` ⇒ ⇒ ⇒ 免成环
     （`publish` → 本仓的 `deliverable` 侧 → …）。
     """
+    from app.core.errors import PcsError
     from app.services.equip_list.publish import (
         assert_publish_content_allowed,
         build_publish_artifact,
+        equipment_ledger_fingerprint,
     )
 
     # ⚠️ **段 B 的内容闸**（严闸）—— 交付那一刻再核一遍。
     window = await assert_publish_content_allowed(db, deliverable.project_id)
+
+    # ⚠️ **段 B 台账复核**（人裁 2026-12-19 · TODO-335）：段 A 到段 B 之间
+    #    台账变了 ⇒ 409（签出去的文件内容与段 A 核过的不是一份台账）。
+    #    不再复核窗口年龄（签名期间必然超龄）。
+    expected_hash = (version.record_snapshot_json or {}).get("equipment_ledger_hash")
+    if expected_hash:
+        current_hash = await equipment_ledger_fingerprint(
+            db, project_id=deliverable.project_id
+        )
+        if current_hash != expected_hash:
+            raise PcsError(
+                code="EQUIP_LIST_LEDGER_CHANGED",
+                message=(
+                    "自发布请求（段 A）以来设备台账已变更 ⇒ 不能产出发布件"
+                    "⇒ 请重新发布"
+                ),
+                status=409,
+                detail={
+                    "deliverable_id": str(deliverable.deliverable_id),
+                    "deliverable_version_id": str(version.version_id),
+                    "expected_equipment_ledger_hash": expected_hash,
+                    "current_equipment_ledger_hash": current_hash,
+                },
+            )
+
     row = await build_publish_artifact(db, project_id=deliverable.project_id)
 
     published_at = dt.datetime.now(dt.UTC)
@@ -72,6 +99,9 @@ async def publish_equip_list_artifact(
             "doc_no": deliverable.doc_no,
             "rev": version.rev,
             "window": window.as_dict(),
+            "equipment_ledger_hash": (
+                (version.record_snapshot_json or {}).get("equipment_ledger_hash")
+            ),
             "approved_by": str(actor_user_id),
             "published_at": published_at.isoformat(),
         },

@@ -233,9 +233,11 @@ class TestCurrentVersionIdOverHttp:
     async def test_list_endpoint_is_not_n_plus_one(
         self, strict_client, grant_actor_project, auth, db_engine, db_session: AsyncSession, project_id: uuid.UUID
     ):
-        """100 个交付物 ⇒ **业务**查询数 ≤ 3（交付物 + 版本 + 计数）。
+        """100 个交付物 ⇒ **业务**查询数 ≤ 4（计数 + 交付物 + 版本 + 被取代映射）。
 
         ⚠️ 这是「禁 N+1」的**验收**：序列化时逐行查版本会让查询数随行数线性增长。
+        ⚠️ 批 8 · TODO-334 新增的 `superseded_by_map` 是**每请求一次**的常量
+        （按项目 × 类型整体查最新一张，不随 100 行增长）⇒ 预算 3 → 4。
 
         ⚠️ **P9B-4 T0-B 后多了一条 `users.status` 查询**（actor 层判账号状态
         · TODO-132）⇒ 它是**每请求一次**的常量（不随行数增长）⇒ **不计入**
@@ -313,6 +315,6 @@ class TestCurrentVersionIdOverHttp:
         business_selects = [
             s for s in selects if s not in auth_selects and s not in status_queries
         ]
-        assert len(business_selects) <= 3, (
-            f"查询数 {len(business_selects)} > 3 ⇒ N+1：\n" + "\n".join(business_selects)
+        assert len(business_selects) <= 4, (
+            f"查询数 {len(business_selects)} > 4 ⇒ N+1：\n" + "\n".join(business_selects)
         )

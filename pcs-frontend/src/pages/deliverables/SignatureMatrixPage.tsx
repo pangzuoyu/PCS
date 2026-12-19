@@ -32,6 +32,7 @@ import {
   Space,
   Switch,
   Table,
+  Tabs,
   Tag,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -188,6 +189,7 @@ export function SignatureMatrixPage(): JSX.Element {
     try {
       const body = {
         ...values,
+        version_purpose: values.version_purpose ?? EMPTY_FORM.version_purpose,
         steps: values.steps as MatrixStepInput[],
       };
       if (editing) {
@@ -282,6 +284,9 @@ export function SignatureMatrixPage(): JSX.Element {
   //    ⇒ ⇒ ⇒ 前端只列**能绑上**的矩阵 ⇒ ⇒ ⇒ 少一次无意义的 422。
   const watchedDocType = Form.useWatch('doc_type', issuanceForm);
   const watchedPurpose = Form.useWatch('version_purpose', issuanceForm);
+  // 批准链矩阵（doc_type === 'RECORD'）不参与签发 ⇒ 隐藏版本目的字段（TODO-332）
+  const formDocType = Form.useWatch('doc_type', form);
+  const isApprovalMatrix = formDocType === 'RECORD';
   const issuanceMatrixOptions = items
     .filter((m) => m.status === 'ACTIVE')
     .filter((m) => watchedDocType === undefined || m.doc_type === '*' || m.doc_type === watchedDocType)
@@ -400,21 +405,30 @@ export function SignatureMatrixPage(): JSX.Element {
             >
               <Input placeholder="例：CALCULATION_BOOK" style={{ width: 220 }} />
             </Form.Item>
-            <Form.Item
-              name="version_purpose"
-              label="版本目的"
-              rules={[{ required: true, message: '请选版本目的' }]}
-            >
-              {/* ⚠️ **下拉**而不是自由文本 —— 矩阵侧允许集 = **11 值**
-                  （内部审查 2 值不属于签署）⇒ ⇒ ⇒ 后端写入侧 422
-                  `SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED` ⇒ ⇒ ⇒ 前端只给
-                  能写的选项（人裁 2026-12-18 §③）。 */}
-              <Select
-                style={{ width: 240 }}
-                placeholder="选择版本目的"
-                options={MATRIX_VERSION_PURPOSES.map((p) => ({ value: p, label: p }))}
-              />
-            </Form.Item>
+            {!isApprovalMatrix && (
+              <Form.Item
+                name="version_purpose"
+                label="版本目的"
+                rules={[{ required: true, message: '请选版本目的' }]}
+              >
+                {/* ⚠️ **下拉**而不是自由文本 —— 矩阵侧允许集 = **11 值**
+                    （内部审查 2 值不属于签署）⇒ ⇒ ⇒ 后端写入侧 422
+                    `SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED` ⇒ ⇒ ⇒ 前端只给
+                    能写的选项（人裁 2026-12-18 §③）。 */}
+                <Select
+                  style={{ width: 240 }}
+                  placeholder="选择版本目的"
+                  options={MATRIX_VERSION_PURPOSES.map((p) => ({ value: p, label: p }))}
+                />
+              </Form.Item>
+            )}
+            {isApprovalMatrix && (
+              <Form.Item label="版本目的">
+                <span style={{ color: 'rgba(0,0,0,0.45)' }}>
+                  批准链矩阵不参与交付物签发 ⇒ 不需要版本目的（后端已豁免 11 值校验）
+                </span>
+              </Form.Item>
+            )}
             <Form.Item name="status" label="状态">
               <Select
                 style={{ width: 160 }}
@@ -505,8 +519,16 @@ export function SignatureMatrixPage(): JSX.Element {
         </Form>
       </Modal>
 
-      <div style={{ marginTop: 24 }}>
-        <h3>绑定到当前项目</h3>
+      <Tabs
+        defaultActiveKey="approval"
+        style={{ marginTop: 24 }}
+        items={[
+          {
+            key: 'approval',
+            label: '批准链绑定（项目 × 模块 · 记录送审）',
+            children: (
+              <div data-testid="approval-matrix-section">
+                <h3>绑定到当前项目</h3>
         <p style={{ color: 'rgba(0,0,0,0.45)' }}>
           绑定决定「本项目该模块谁该签」⇒ 只有**项目负责人**能绑（后端 403
           `PROJECT_ROLE_FORBIDDEN`）。同一项目同一模块只保留一行绑定（换绑 = 改同一行）。
@@ -539,18 +561,23 @@ export function SignatureMatrixPage(): JSX.Element {
               绑定
             </Button>
           </Form.Item>
-        </Form>
-      </div>
+                </Form>
+              </div>
+            ),
+          },
+          {
+            key: 'issuance',
+            label: '签发绑定（交付物类型 × 目的 · 交付物签发）',
+            children: (
+              <div data-testid="issuance-matrix-section">
+                {/* ----------------------------------------------------------------
+                    ⚠️ **签发链**绑定（批 2 · Task 2b · 人裁 §②）
 
-      {/* ----------------------------------------------------------------
-          ⚠️ **签发链**绑定（批 2 · Task 2b · 人裁 §②）
-
-          上面那块是**批准链**（项目 × **模块** · 记录送审）⇒ ⇒ ⇒ 这一块是
-          **签发链**（项目 × (**交付物类型** × **目的**) · 交付物签发）
-          ⇒ ⇒ ⇒ **两件事** ⇒ ⇒ ⇒ 分开展示，不混在一张表里。
-          ---------------------------------------------------------------- */}
-      <div style={{ marginTop: 24 }} data-testid="issuance-matrix-section">
-        <h3>签发链绑定（交付物类型 × 目的）</h3>
+                    上面那块是**批准链**（项目 × **模块** · 记录送审）⇒ ⇒ ⇒ 这一块是
+                    **签发链**（项目 × (**交付物类型** × **目的**) · 交付物签发）
+                    ⇒ ⇒ ⇒ **两件事** ⇒ ⇒ ⇒ 分开展示，不混在一张表里。
+                    ---------------------------------------------------------------- */}
+                <h3>签发链绑定（交付物类型 × 目的）</h3>
         <p style={{ color: 'rgba(0,0,0,0.45)' }}>
           签发链决定「本项目这个类型的交付物，在**这个版本目的**下谁该签」
           ⇒ ⇒ ⇒ 同一个计算书先发 IFD 用 IFD 的矩阵、再发 IFC 用 IFC 的矩阵
@@ -648,7 +675,11 @@ export function SignatureMatrixPage(): JSX.Element {
             },
           ]}
         />
-      </div>
+              </div>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

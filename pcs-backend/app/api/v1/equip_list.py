@@ -51,6 +51,7 @@ from app.services.equip_list.issuance import (
 from app.services.equip_list.publish import (
     WindowAcceptance,
     assert_publish_allowed,
+    equipment_ledger_fingerprint,
     to_window_snapshot,
 )
 from app.services.user_project_service import (
@@ -777,6 +778,9 @@ async def publish_equipment_list(
             reason=body.accept_window.reason,
         )
     window = await assert_publish_allowed(db, body.project_id, acceptance)
+    # ⚠️ **段 A 台账指纹**（TODO-335）：写进新版本快照 ⇒ 段 B 签完时复核
+    #    台账是否变过 ⇒ 变了 409 `EQUIP_LIST_LEDGER_CHANGED`。
+    ledger_hash = await equipment_ledger_fingerprint(db, project_id=body.project_id)
 
     # ⚠️ **矩阵解析在闸之后** ⇒ ⇒ ⇒ 数据不合规时拿到的仍是**数据那侧**的
     # 409（既有码不变 ⇒ 契约零变化）⇒ ⇒ ⇒ 「矩阵没绑」不抢「数据没收敛」。
@@ -794,6 +798,10 @@ async def publish_equipment_list(
         deliverable_id=deliverable.deliverable_id,
         version_purpose=EQUIP_LIST_VERSION_PURPOSE,
         actor_user_id=user.user_id,
+        record_snapshot={
+            "record_count": 0,
+            "equipment_ledger_hash": ledger_hash,
+        },
     )
 
     await AuditService(db).write(
@@ -808,6 +816,7 @@ async def publish_equipment_list(
             "rev": version.rev,
             "matrix_id": str(matrix.matrix_id),
             "window": window.as_dict(),
+            "equipment_ledger_hash": ledger_hash,
             "requested_by": str(user.user_id),
             "accepted_window": (
                 None

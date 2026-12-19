@@ -11,7 +11,7 @@
  * | RF-4 | 拉列表失败时页面**崩**（未捕获的 promise） | 显示错误条 + 空表 |
  */
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 
@@ -86,6 +86,35 @@ describe('SignatureMatrixPage —— 签署矩阵管理面', () => {
     render(<SignatureMatrixPage />);
     await waitFor(() => expect(screen.getByText('变更单 3 级矩阵')).toBeTruthy());
     expect(screen.getByText('新建矩阵')).toBeTruthy();
+    expect(screen.getByTestId('approval-matrix-section')).toBeTruthy();
     expect(screen.getByText('绑定到当前项目')).toBeTruthy();
+  });
+
+  it('TODO-333：批准链 / 签发绑定拆成两个页签，页签标题说明差异', async () => {
+    render(<SignatureMatrixPage />);
+    await waitFor(() => expect(screen.getByText('变更单 3 级矩阵')).toBeTruthy());
+    expect(screen.getByText('批准链绑定（项目 × 模块 · 记录送审）')).toBeTruthy();
+    expect(screen.getByText('签发绑定（交付物类型 × 目的 · 交付物签发）')).toBeTruthy();
+    expect(screen.getByTestId('approval-matrix-section')).toBeTruthy();
+    expect(screen.queryByTestId('issuance-matrix-section')).toBeNull();
+  });
+
+  it('TODO-332：批准链矩阵（doc_type=RECORD）隐藏版本目的字段；签发矩阵仍需选择', async () => {
+    render(<SignatureMatrixPage />);
+    await waitFor(() => expect(screen.getByText('变更单 3 级矩阵')).toBeTruthy());
+    fireEvent.click(screen.getByText('新建矩阵'));
+
+    const docTypeInput = await screen.findByPlaceholderText('例：CALCULATION_BOOK');
+    // 默认非 RECORD ⇒ 版本目的下拉可见（按 Form.Item 给 Select 的 id 判定）
+    expect(document.querySelector('#version_purpose')).toBeTruthy();
+
+    fireEvent.change(docTypeInput, { target: { value: 'RECORD' } });
+    await waitFor(() => expect(document.querySelector('#version_purpose')).toBeNull());
+    expect(
+      screen.getByText('批准链矩阵不参与交付物签发 ⇒ 不需要版本目的（后端已豁免 11 值校验）'),
+    ).toBeTruthy();
+
+    fireEvent.change(docTypeInput, { target: { value: 'CALCULATION_BOOK' } });
+    await waitFor(() => expect(document.querySelector('#version_purpose')).toBeTruthy());
   });
 });

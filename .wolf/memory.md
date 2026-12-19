@@ -8551,3 +8551,21 @@
 | 22:45 | Edited pcs-backend/alembic/versions/p10_034_hash_snapshot.py | "4 张结果表加可空 String(64) 快照列 " → "5 张结果表加可空 String(64) 快照列 " | ~12 |
 | 22:46 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch7.md | — | ~1906 |
 | 22:46 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch7.md | inline fix | ~32 |
+| 01:37 | Created docs/superpowers/plans/2026-12-20-cleanup-batch8-implementation.md | — | ~806 |
+| 01:38 | Edited pcs-backend/app/api/v1/ai/routes.py | 4→7 lines | ~52 |
+| 01:38 | Edited pcs-backend/app/api/v1/ai/routes.py | modified isinstance() | ~54 |
+| 01:38 | Edited pcs-backend/app/api/v1/ai/routes.py | 5→5 lines | ~50 |
+| 01:38 | Edited pcs-backend/tests/api/v1/test_ai_project_role_guard.py | inline fix | ~28 |
+| 01:38 | Edited pcs-backend/tests/api/v1/test_ai_project_role_guard.py | 10→10 lines | ~103 |
+| 01:38 | Edited pcs-backend/tests/api/v1/test_ai_project_role_guard.py | 2→2 lines | ~35 |
+| 01:38 | Edited pcs-backend/tests/api/v1/test_ai_project_role_guard.py | 13→17 lines | ~212 |
+| 01:39 | Edited docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md | 1→4 lines | ~73 |
+| 02:02 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch8.md | — | ~1842 |
+| 02:09 | Edited pcs-backend/tests/api/v1/test_deliverables_current_version.py | 3→5 lines | ~64 |
+| 02:09 | Edited pcs-backend/tests/api/v1/test_deliverables_current_version.py | 3→3 lines | ~40 |
+| 02:15 | Edited pcs-frontend/tests/pages/deliverables/signature_matrix_page.test.tsx | 18→18 lines | ~236 |
+| 02:15 | Edited pcs-frontend/tests/pages/deliverables/signature_matrix_page.test.tsx | queryByText() → querySelector() | ~182 |
+| 02:40 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch8.md | 20→20 lines | ~338 |
+| 02:40 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch8.md | 3→4 lines | ~104 |
+| 02:40 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch8.md | inline fix | ~22 |
+| 02:40 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch8.md | 1→3 lines | ~75 |

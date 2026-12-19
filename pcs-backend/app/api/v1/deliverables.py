@@ -161,11 +161,18 @@ async def list_deliverables(
     current_versions = await DeliverableService.current_version_ids(
         db, deliverables=items
     )
+    superseded_by = await DeliverableService.superseded_by_map(
+        db, project_ids=[project_id]
+    )
     return DeliverableListResponse(
         items=[
             DeliverableResponse.model_validate(i).model_copy(
                 update={
-                    "current_version_id": current_versions.get(i.deliverable_id)
+                    "current_version_id": current_versions.get(i.deliverable_id),
+                    "superseded": i.deliverable_id in superseded_by,
+                    "superseded_by_deliverable_id": superseded_by.get(
+                        i.deliverable_id
+                    ),
                 }
             )
             for i in items
@@ -193,9 +200,16 @@ async def get_deliverable(
     current_versions = await DeliverableService.current_version_ids(
         db, deliverables=[deliverable]
     )
+    superseded_by = await DeliverableService.superseded_by_map(
+        db, project_ids=[deliverable.project_id]
+    )
     return DeliverableResponse.model_validate(deliverable).model_copy(
         update={
-            "current_version_id": current_versions.get(deliverable.deliverable_id)
+            "current_version_id": current_versions.get(deliverable.deliverable_id),
+            "superseded": deliverable.deliverable_id in superseded_by,
+            "superseded_by_deliverable_id": superseded_by.get(
+                deliverable.deliverable_id
+            ),
         }
     )
 

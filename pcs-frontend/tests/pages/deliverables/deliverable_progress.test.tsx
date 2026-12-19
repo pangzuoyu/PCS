@@ -34,7 +34,7 @@ const DELIVERABLES = [
   {
     deliverable_id: DRAFT_ID,
     project_id: '00000000-0000-0000-0000-000000000001',
-    deliverable_type: 'CALCULATION_BOOK',
+    deliverable_type: 'EQUIP_LIST',
     scope_type: 'PROJECT_ALL',
     scope_value: null,
     doc_no: 'CB-001',
@@ -47,12 +47,14 @@ const DELIVERABLES = [
     matrix_id: null,
     customer_approval_date: null,
     customer_approver_name: null,
+    superseded: true,
+    superseded_by_deliverable_id: VERSIONED_ID,
     created_at: '2026-10-20T10:00:00Z',
   },
   {
     deliverable_id: VERSIONED_ID,
     project_id: '00000000-0000-0000-0000-000000000001',
-    deliverable_type: 'CALCULATION_BOOK',
+    deliverable_type: 'EQUIP_LIST',
     scope_type: 'PROJECT_ALL',
     scope_value: 'PUMP',
     doc_no: 'CB-002',
@@ -65,6 +67,8 @@ const DELIVERABLES = [
     matrix_id: null,
     customer_approval_date: null,
     customer_approver_name: null,
+    superseded: false,
+    superseded_by_deliverable_id: null,
     created_at: '2026-10-20T10:00:00Z',
   },
 ];
@@ -287,6 +291,17 @@ describe('DeliverableProgressPage —— 交付物进度（SPEC §6.24）', () =
     await waitFor(() => expect(screen.getByText('CB-001')).toBeTruthy());
     expect(screen.getByText('泵计算书')).toBeTruthy();
     expect(screen.getByText('CB-002')).toBeTruthy();
+  });
+
+  it('设备一览表重发：旧单标「已被取代」，新单标「现行版」（TODO-334）', async () => {
+    render(<DeliverableProgressPage />);
+    await waitFor(() => expect(screen.getByText('CB-001')).toBeTruthy());
+    expect(screen.getByTestId(`deliverable-superseded-${DRAFT_ID}`).textContent).toContain(
+      '已被取代',
+    );
+    expect(screen.getByTestId(`deliverable-current-${VERSIONED_ID}`).textContent).toContain(
+      '现行版',
+    );
   });
 
   it('⚠️ 交付物状态用 **DELIVERABLE 模块**渲染（TODO-101）', async () => {

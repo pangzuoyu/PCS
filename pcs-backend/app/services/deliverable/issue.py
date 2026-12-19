@@ -54,6 +54,7 @@ class DeliverableService:
         actor_user_id: uuid.UUID,
         version_description: str = "",
         rev: str | None = None,
+        record_snapshot: dict | None = None,
     ) -> DeliverableVersion:
         """签发一个新版本（SPEC P9A-DLV-001/002/003）。
 
@@ -266,6 +267,7 @@ class DeliverableService:
             version_description=version_description,
             requested_rev=rev,
             matrix=issue_matrix,
+            record_snapshot=record_snapshot,
         )
         deliverable.doc_no = doc_no
 
@@ -296,6 +298,7 @@ class DeliverableService:
         version_description: str = "",
         requested_rev: str | None = None,
         matrix: SignatureMatrix | None = None,
+        record_snapshot: dict | None = None,
     ) -> DeliverableVersion:
         """建版本行 + 把交付物推进到签署中（PENDING）。**不 commit。**
 
@@ -372,7 +375,12 @@ class DeliverableService:
                 version_description or f"签发版本 rev={rev}（{version_purpose}）"
             ),
             # 记录绑定在 B4 的 submit-approval / 快照固化里补；签发时只有矩阵步骤。
-            record_snapshot_json={"record_count": 0},
+            # ⚠️ 设备一览表发布把段 A 台账指纹带进来（TODO-335）；缺省保持旧形状。
+            record_snapshot_json=(
+                record_snapshot
+                if record_snapshot is not None
+                else {"record_count": 0}
+            ),
             signature_summary_json={
                 # ⚠️ **记的是「这次签发实际用的那张矩阵」**（签发链按
                 #    (类型 × 目的) 解析出来的）⇒ ⇒ ⇒ 「哪一版谁签的」可追

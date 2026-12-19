@@ -42,6 +42,7 @@ const DRAFT_NO_VERSION = {
   sign_status: 'DRAFT',
   current_version_id: null,
   matrix_id: 'm-1',
+  superseded: false,
 } satisfies Deliverable;
 
 const PENDING_WITH_VERSION = {

@@ -213,7 +213,7 @@ graph LR
 | `services.cv.cv_persist` | `app.models.calc` · `app.services.calc_lineage` · `app.services.cv` · `app.services.outlet_stream` |
 | `services.cv.flashing_correction` | `app.services.exceptions` |
 | `services.data_lineage_query` | `app.models.system` |
-| `services.deliverable.artifact_publishers` | `app.core.enums` · `app.models.deliverable` · `app.models.report` · `app.services.audit_service` · `app.services.equip_list` |
+| `services.deliverable.artifact_publishers` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.models.report` · `app.services.audit_service` · `app.services.equip_list` |
 | `services.deliverable.issue` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.services.audit_service` · `app.services.signature_matrix_service` |
 | `services.deliverable.numbering` | `app.core.errors` · `app.models.config_domain` · `app.models.deliverable` · `app.models.project` · `app.services.deliverable_service` · `app.services.numbering_service` |
 | `services.deliverable.proxy` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.models.project` · `app.models.system` · `app.schemas.deliverable` · `app.schemas.notification` · `app.services.audit_service` · `app.services.deliverable_service` · `app.services.notifications` · `app.services.secondary_auth` · `app.services.workflow_progress_writer` |

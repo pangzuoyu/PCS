@@ -235,6 +235,9 @@ describe("meta seed fixture 形状 ↔ OpenAPI", () => {
     // ⚠️ 后端词表新登记的两个码（评审 I-3 / I-4）⇒ 前端 mock 也要认
     expect(codes.has("SOURCE_RECORD_NOT_FOUND")).toBe(true);
     expect(codes.has("HTTP_429")).toBe(true);
+    // AI 端点角色不足独立码 + 通用项目角色码（TODO-346）
+    expect(codes.has("AI_PROJECT_ROLE_FORBIDDEN")).toBe(true);
+    expect(codes.has("PROJECT_ROLE_FORBIDDEN")).toBe(true);
   });
 
   it("permissions — 7 角色 + VALIDATE", () => {

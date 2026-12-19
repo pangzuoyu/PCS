@@ -42,10 +42,12 @@ ADR-0025 的两条发布期条款：
 
 from __future__ import annotations
 
+import hashlib
+import json
 import uuid
 from dataclasses import dataclass, field
 
-from sqlalchemy import Select, exists, func, literal, select, union_all
+from sqlalchemy import Select, exists, func, inspect as sa_inspect, literal, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.expression import Exists
 
@@ -324,6 +326,35 @@ async def assess_publish_window(
     )
 
 
+async def equipment_ledger_fingerprint(
+    db: AsyncSession, *, project_id: uuid.UUID
+) -> str:
+    """设备台账指纹（段 A 快照 · 段 B 复核 · 人裁 2026-12-19 · TODO-335）。
+
+    对项目下**全部设备行**按 `equipment_id` 排序、全部映射列规范化后做
+    sha256 ⇒ ⇒ ⇒ 段 A（发布请求）与段 B（签完产出）比对同一指纹
+    ⇒ ⇒ ⇒ 台账在签署期间被改 ⇒ 409 `EQUIP_LIST_LEDGER_CHANGED`。
+
+    ⚠️ **用列级 select**（不走 ORM 实体）⇒ ⇒ ⇒ 避开 identity map 里的旧值。
+    """
+    props = list(sa_inspect(EquipmentList).column_attrs)
+    cols = [getattr(EquipmentList, prop.key) for prop in props]
+    rows = (
+        await db.execute(
+            select(*cols)
+            .where(EquipmentList.project_id == project_id)
+            .order_by(EquipmentList.equipment_id)
+        )
+    ).all()
+    canonical = [
+        {prop.key: row[idx] for idx, prop in enumerate(props)} for row in rows
+    ]
+    payload = json.dumps(
+        canonical, sort_keys=True, separators=(",", ":"), default=str
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 async def assert_publish_content_allowed(
     db: AsyncSession,
     project_id: uuid.UUID,
@@ -545,6 +576,7 @@ __all__ = [
     "PublishWindow",
     "WindowAcceptance",
     "assert_publish_allowed",
+    "equipment_ledger_fingerprint",
     "assess_publish_window",
     "build_publish_artifact",
     "to_window_snapshot",

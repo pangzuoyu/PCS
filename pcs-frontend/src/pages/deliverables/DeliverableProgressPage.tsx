@@ -378,6 +378,31 @@ export function DeliverableProgressPage(): JSX.Element {
       ),
     },
     {
+      title: '现行状态',
+      key: 'superseded',
+      // ⚠️ 设备一览表重发会新建交付物（TODO-334）⇒ 列表标注「已被取代 / 现行版」，
+      //    否则用户分不清哪张是当前有效文件。
+      render: (_v: unknown, row: Deliverable) => {
+        if (row.deliverable_type !== 'EQUIP_LIST') return '—';
+        if (row.superseded) {
+          return (
+            <Tooltip
+              title={`现行版交付物：${row.superseded_by_deliverable_id ?? '—'}`}
+            >
+              <Tag color="default" data-testid={`deliverable-superseded-${row.deliverable_id}`}>
+                已被取代
+              </Tag>
+            </Tooltip>
+          );
+        }
+        return (
+          <Tag color="green" data-testid={`deliverable-current-${row.deliverable_id}`}>
+            现行版
+          </Tag>
+        );
+      },
+    },
+    {
       title: '操作',
       key: 'actions',
       render: (_v: unknown, row: Deliverable) => {

@@ -14,7 +14,7 @@
  * ⇒ ⇒ ⇒ 测试也分开钉（混在一起 ⇒ 两边互相污染 ⇒ 测不出来）。
  */
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -107,6 +107,14 @@ function section(): HTMLElement {
   return screen.getByTestId('issuance-matrix-section');
 }
 
+/** 打开「签发绑定」页签并等待签发区渲染（TODO-333：批准链/签发链拆成两个页签）。 */
+async function openIssuanceTab() {
+  render(<SignatureMatrixPage />);
+  fireEvent.click(screen.getByRole('tab', { name: /签发绑定/ }));
+  await waitFor(() => expect(section()).toBeTruthy());
+  return userEvent.setup();
+}
+
 describe('SignatureMatrixPage —— 签发链绑定（交付物类型 × 目的）', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
@@ -123,7 +131,7 @@ describe('SignatureMatrixPage —— 签发链绑定（交付物类型 × 目的
   });
 
   it('RF-1：渲染签发链绑定行（类型 · 目的 · 谁该签几步）', async () => {
-    render(<SignatureMatrixPage />);
+    await openIssuanceTab();
     await waitFor(() =>
       expect(within(section()).getByText('计算书 IFD 3 级矩阵')).toBeTruthy(),
     );
@@ -133,8 +141,7 @@ describe('SignatureMatrixPage —— 签发链绑定（交付物类型 × 目的
   });
 
   it('RF-2：绑定请求体带**目的维度**（不只是一张矩阵）', async () => {
-    const user = userEvent.setup();
-    render(<SignatureMatrixPage />);
+    const user = await openIssuanceTab();
     await waitFor(() =>
       expect(within(section()).getByText('计算书 IFD 3 级矩阵')).toBeTruthy(),
     );
@@ -159,7 +166,7 @@ describe('SignatureMatrixPage —— 签发链绑定（交付物类型 × 目的
   });
 
   it('RF-3：「版本目的」是**下拉**（combobox）而不是自由文本', async () => {
-    render(<SignatureMatrixPage />);
+    await openIssuanceTab();
     await waitFor(() =>
       expect(within(section()).getByText('计算书 IFD 3 级矩阵')).toBeTruthy(),
     );
@@ -172,8 +179,7 @@ describe('SignatureMatrixPage —— 签发链绑定（交付物类型 × 目的
   });
 
   it('RF-4：解绑打到**签发链**那个路径', async () => {
-    const user = userEvent.setup();
-    render(<SignatureMatrixPage />);
+    const user = await openIssuanceTab();
     await waitFor(() =>
       expect(within(section()).getByText('计算书 IFD 3 级矩阵')).toBeTruthy(),
     );

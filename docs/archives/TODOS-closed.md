@@ -12146,3 +12146,128 @@ A5 烟气组分 `flue_gas_composition` · A7 管子系列 `dn_series_json`。
 **归属**：产品 / 架构裁决（**不得由实现代裁**）
 
 > ✅ **2026-12-19 · 批 7 清理已闭**：无血缘模块落 `hash_snapshot` 扫描基线列（迁移 `p10_034` · 5 表）· CIA 扫描回退快照比对 · 8 个来源模块均可判 STALE。
+## TODO-334: 「设备一览表**已批准** ⇒ 再发布 ⇒ 建一张**新**交付物（新编号）」⇒ 用户看到**两张单** 🟡
+
+**证据**（完全清理批 2 · Task 6 实测 · 2026-12-18）：
+
+- 设备一览表改成**走交付物签署矩阵发布**（`TODO-308`）⇒ ⇒ ⇒ 交付物走既有
+  `issue()` / `sign_step()` 流程 ⇒ ⇒ ⇒ 既有闸 `DELIVERABLE_NOT_REISSUABLE`
+  （终态不再签发）**照旧生效**；
+- ⇒ ⇒ ⇒ 于是「设备台账变了要再发一份」⇒ **只能新建一张单**
+  （`scope_type='CUSTOM'` + `scope_value=doc_no` ⇒ 编号模板
+  `{项目号}-EQUIP_LIST-{序号}`）⇒ ⇒ ⇒ 语义**正确**（新的对外文件 = 新编号）；
+- ⇒ ⇒ ⇒ **但**：旧的 APPROVED 单**仍在单据列表里** ⇒ ⇒ ⇒ 用户看到**两张单**
+  ⇒ ⇒ ⇒ 「哪一张是现行的」靠人眼分辨。
+
+**⚠️ 未代裁**：是否要「**同单出新 rev**」（旧单不出列表、只留历史）
+⇒ ⇒ ⇒ 那要改**既有闸** `DELIVERABLE_NOT_REISSUABLE` ⇒ ⇒ ⇒
+⇒ ⇒ ⇒ 那是**契约变更** ⇒ ⇒ ⇒ **另立 TODO · 不在本批**。
+
+**归属**：产品裁决（**不得由实现代裁**）
+
+## TODO-335: 段 B（产出时刻）**不复核窗口年龄 / 窗口开着** ⇒ 签名期间设备台账变了怎么办 🟡
+
+**证据**（完全清理批 2 · Task 6 实测 · 2026-12-18）：
+
+- 两段式发布（`TODO-308`）⇒ ⇒ ⇒ 段 A「请求」跑**全套**闸
+  （内容闸 1~4 + 窗口年龄 + 声明合法性 + 窗口开着）⇒ ⇒ ⇒ 段 B「签署链最后
+  一步产出发布件」**只跑内容闸**（零设备 / 待重算 / 非 CHECKED / 来源未知）
+  ⇒ ⇒ ⇒ **不跑**窗口年龄 / 窗口开着；
+- **理由**（自裁 · 已显式登记）：段 B 离段 A 已经过去（人要签名）⇒ ⇒ ⇒
+  窗口年龄**必然超限** ⇒ ⇒ ⇒ 再核 ⇒ ⇒ ⇒ **永远发不出去**；
+- ⇒ ⇒ ⇒ **残留缺口**：段 A 声明的接受窗口**在段 B 不再被复核** ⇒ ⇒ ⇒
+  若项目在**签名期间**又新增了未签审设备 ⇒ ⇒ ⇒ 段 B 的**内容闸**会拦
+  （非 CHECKED ⇒ 409）⇒ ⇒ ⇒ 但「窗口超龄」不再拦 ⇒ ⇒ ⇒
+  ⇒ ⇒ ⇒ **是否要在段 B 核「自段 A 起设备台账有没有变」** ⇒ 待裁。
+
+**归属**：产品裁决（**不得由实现代裁**）
+
+## TODO-327: 全局默认签署矩阵的 `doc_type='RECORD'` **不在 `DeliverableType` 词表里** ⇒ **签不出任何交付物** 🟡
+
+**来源**：批 2 · Task 0 人核 M2（`DEFAULT_RECORD_3_LEVEL` 的 `version_purpose` 取值）时的实测。
+
+**事实**：
+
+- 全局内置矩阵 `DEFAULT_RECORD_3_LEVEL` 的 `doc_type='RECORD'`（`app/services/signature_matrix_service.py:873`）；
+- `DeliverableType` 枚举（`app/core/enums.py:183-216`）里**没有 `RECORD`**
+  （有 `CALCULATION_BOOK` / `CHANGE_NOTICE` / `EQUIP_LIST` / `PUMP_DATASHEET` … **12 个值，无 `RECORD`**）；
+- ⇒ ⇒ ⇒ 签发闸第一道 `_assert_matrix_scope`（`issue.py:429`）比 `matrix.doc_type` vs
+  `deliverable.deliverable_type` ⇒ ⇒ ⇒ **任何走这张矩阵的签发都会 409 `DELIVERABLE_MATRIX_TYPE_MISMATCH`**
+  ⇒ ⇒ ⇒ ⇒ **这张矩阵今天签不出任何东西** ⇒ ⇒ ⇒ ⇒ **它的 `version_purpose` 取值对签发路径零行为差异**；
+- **附带观察**（人判第二条触发）：**正式段 6 个版本目的在实现上完全等价** ——
+  `ISSUED_FOR_DESIGN` / `_PURCHASE` / `_CONSTRUCTION` / `_USE` / `_BID` / `_CHANGE`
+  ⇒ rev 形状同（`next_rev` 落同一条正式分支 · `revision_sequence.py:249-263`）·
+  签署要求同（SPEC `:165-178`）· 手动 rev 校验同（`validate_manual_rev` 同一条 `else` 分支）·
+  `issue.py` 无专属闸 ⇒ ⇒ ⇒ **唯一差别 = 幂等探针按 purpose 区分**（`issue.py:123`）
+  ⇒ ⇒ ⇒ ⇒ **「选哪个正式值」纯属标签**。
+
+**人裁（2026-12-18）**：M2 · Q3「`doc_type` **不需要**对齐」
+⇒ ⇒ ⇒ ⇒ **本批只归一 `version_purpose` · `doc_type` 不动** ⇒ ⇒ ⇒ ⇒ **本条登记为缺口**。
+
+**归属**：**待产品裁决**（改 `doc_type` 语义 = 改矩阵「签哪类文件」的契约 ⇒ 影响面超出批 2）。
+
+**证据**：`app/services/signature_matrix_service.py:870-877` · `app/core/enums.py:183-216`
+· `app/services/deliverable/issue.py:429` · `app/services/revision_sequence.py:249-263` / `:340-352`
+
+## TODO-332: 批准链矩阵的 `version_purpose` 在新模型下**无业务含义**（不参与判定）⇒ 但 11 值守卫**仍查它** 🟡
+
+**来源**：人裁 2026-12-18 §②（两条链分表）+ §③（11 值守卫）⇒ ⇒ ⇒ 两条规则的交点。
+
+**事实**：
+
+- 批准链矩阵（`module=RECORD` / `doc_type=RECORD`）**不参与签发判定**（签发走签发链解析）
+  ⇒ ⇒ ⇒ 它的 `version_purpose` **不决定任何事**；
+- ⇒ ⇒ ⇒ 但 11 值守卫（`create_matrix` / `update_matrix`）**照样查它**
+  ⇒ ⇒ ⇒ ⇒ **那么它的值该从哪来？**（今天两个工厂分别写 `ISSUED_FOR_USE` / `INFORMATION_ONLY`
+  ⇒ ⇒ ⇒ ⇒ **纯属占位**）
+- ⇒ ⇒ ⇒ 人若填了个 11 值里的别的值 ⇒ ⇒ ⇒ **系统不报错**（因为它不参与判定）
+  ⇒ ⇒ ⇒ ⇒ **静默的假数据**。
+
+**归属**：**待产品裁决**（要不要让批准链矩阵**免检**？或**允许自由文本**？或**废弃这一列**？）
+⇒ ⇒ ⇒ **本批维持现状**（守卫统一查 ⇒ 口径简单）⇒ ⇒ ⇒ **缺口登记**。
+
+**证据**：`app/core/enums.py::MATRIX_VERSION_PURPOSES` ·
+`app/services/signature_matrix_service.py::create_matrix` / `update_matrix` ·
+NOTE §9.1
+
+## TODO-333: 前端签署矩阵页的语义变了（按 **类型 × 目的** 展示 + 新增签发绑定区）⇒ 既有用户的**心智模型**要重学 🟡
+
+**来源**：人裁 2026-12-18 §② 落地（前端 `SignatureMatrixPage.tsx`）。
+
+**事实**：
+
+- 矩阵表单的「版本目的」由**自由文本**改**下拉**（11 值）⇒ ⇒ ⇒ 既有用户不能再随手填
+  `PUBLISHED` / `DRAFT`（后端 422）；
+- 页面新增「**签发链绑定**」区（按 交付物类型 × 目的 绑定矩阵 + 解绑）
+  ⇒ ⇒ ⇒ 与既有的「批准链绑定」（项目 × 模块）**是两个概念**、两套端点、两张表；
+- ⇒ ⇒ ⇒ **用户很容易把两者搞混**（页面同屏 ⇒ ⇒ ⇒ **同屏两个「绑定」**）。
+
+**归属**：**MEDIUM · 产品/体验项** ⇒ ⇒ ⇒ 本批**不做**交互重构 ⇒ ⇒ ⇒ 登记。
+
+**证据**：`pcs-frontend/src/pages/deliverables/SignatureMatrixPage.tsx`（`data-testid="issuance-matrix-section"`）·
+`pcs-frontend/src/api/signatureMatrices.ts` · NOTE §9
+
+---
+
+## TODO-346: 共享错误码词表里 `PROJECT_ROLE_FORBIDDEN` 的文案被 AI 的角色集**覆盖** ⇒ 矩阵绑定类拒绝也显示 AI 文案 🟡
+
+**现象**（2026-12-18 · 批 2 Task 11 实测）：
+
+`/api/v1/meta/error-codes` 的文案是 **AST 派生**（`app/services/meta_service.py::_scan_error_codes`）
+⇒ ⇒ ⇒ **同一个 code 只留一条文案** ⇒ ⇒ ⇒ 选取口径 = 非空 → **最长** → 众数 → 字典序最小
+⇒ ⇒ ⇒ AI 模块新加的 403 文案（43 字 · 含 `DESIGNER` / `PROJECT_LEAD`）
+**比** `app/api/v1/_guard.py` 的 f-string 文案（29 字）**长** ⇒ ⇒ ⇒ **AI 那条胜出**
+⇒ ⇒ ⇒ 矩阵绑定被拒（`require_project_role` 的 403）现在也会显示
+「AI 调用需要项目内角色 DESIGNER 或 PROJECT_LEAD」⇒ ⇒ ⇒ **文案张冠李戴**。
+
+**为什么本批不修**：改法有两条 ⇒
+① 把 AI 文案**缩短**到 ≤ 29 字 ⇒ ⇒ ⇒ 但那样 `/meta/error-codes` 里
+**查不到 AI 的角色集合**（Task 11 的判据之一）⇒ ⇒ ⇒ 判据掉一半；
+② 给词表加**按调用点分文案**的能力 ⇒ ⇒ ⇒ 那是**词表机制变更**
+⇒ ⇒ ⇒ 超出本批范围 ⇒ ⇒ ⇒ **显式登记**（**不许偷偷放宽**）。
+
+**待裁**：⇒ 词表机制支持「同码多文案」？还是 AI 单独一个码？
+⇒ ⇒ ⇒ 两种都要动前端按码分流的分支 ⇒ ⇒ ⇒ **交人**。
+
+**关联**：`TODO-150`（本条是它的副作用）。
+

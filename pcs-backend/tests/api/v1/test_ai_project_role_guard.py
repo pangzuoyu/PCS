@@ -15,7 +15,7 @@ JWT 的全局 `role` claim 只用于 `SYSTEM_ADMIN` bypass。
 | 用例 | 钉住什么 |
 |---|---|
 | `..._allow_designer` / `..._allow_project_lead` | 放行角色 ⇒ **仍是 501** ⇒ **不是** 403 |
-| `..._forbid_checker_approver_reviewer_viewer` | 其余 4 角色 ⇒ **403** `PROJECT_ROLE_FORBIDDEN` |
+| `..._forbid_checker_approver_reviewer_viewer` | 其余 4 角色 ⇒ **403** `AI_PROJECT_ROLE_FORBIDDEN` |
 | `..._without_project_context_is_403` | **没有项目上下文** ⇒ 403（无项目 ⇒ 无项目角色）|
 | `..._cross_project_user_is_404` | 跨项目 ⇒ **404**（与「不存在」逐字同形）|
 | `..._invalid_project_id_is_422` | `projectId` **不是 UUID** ⇒ **422**（不是 403）|
@@ -136,7 +136,7 @@ async def test_ai_endpoints_allow_project_lead(
 async def test_ai_endpoints_forbid_checker_approver_reviewer_viewer(
     strict_client, actor_headers, ai_project, path, base, role_in_project
 ) -> None:
-    """其余 4 个项目内角色 ⇒ **403** `PROJECT_ROLE_FORBIDDEN`。"""
+    """其余 4 个项目内角色 ⇒ **403** `AI_PROJECT_ROLE_FORBIDDEN`。"""
     proj = await ai_project(role_in_project)
 
     resp = await strict_client.post(
@@ -145,7 +145,7 @@ async def test_ai_endpoints_forbid_checker_approver_reviewer_viewer(
 
     assert resp.status_code == 403, resp.text
     body = resp.json()
-    assert body["code"] == "PROJECT_ROLE_FORBIDDEN", body
+    assert body["code"] == "AI_PROJECT_ROLE_FORBIDDEN", body
     # ⚠️ 文案里**逐字**有允许角色 ⇒ 前端不用猜「AI 允许谁调」。
     assert "DESIGNER" in body["message"], body
     assert "PROJECT_LEAD" in body["message"], body
@@ -167,7 +167,7 @@ async def test_ai_without_project_context_is_403(
     resp = await strict_client.post(path, json=dict(base), headers=actor_headers)
 
     assert resp.status_code == 403, resp.text
-    assert resp.json()["code"] == "PROJECT_ROLE_FORBIDDEN", resp.json()
+    assert resp.json()["code"] == "AI_PROJECT_ROLE_FORBIDDEN", resp.json()
 
 
 async def test_ai_cross_project_user_is_404(
@@ -216,16 +216,20 @@ async def test_ai_invalid_project_id_is_422(
 async def test_ai_role_set_is_in_meta_error_codes(
     strict_client, actor_headers
 ) -> None:
-    """⚠️ `/meta/error-codes` 里 `PROJECT_ROLE_FORBIDDEN` 的文案**含**两个放行角色。
+    """⚠️ AI 用独立码 `AI_PROJECT_ROLE_FORBIDDEN`，文案**含**两个放行角色。
 
-    ⇒ ⇒ ⇒ 前端**按 code 查**就知道「AI 允许谁调」⇒ ⇒ ⇒ 不用硬编码在前端。
+    ⇒ ⇒ ⇒ 前端**按 code 查**就知道「AI 允许谁调」⇒ ⇒ ⇒ 通用
+    `PROJECT_ROLE_FORBIDDEN`（矩阵绑定等）文案不被 AI 覆盖。
     """
     resp = await strict_client.get("/api/v1/meta/error-codes", headers=actor_headers)
 
     assert resp.status_code == 200, resp.text
-    entry = next(
-        (i for i in resp.json() if i["code"] == "PROJECT_ROLE_FORBIDDEN"), None
-    )
-    assert entry is not None, "词表里没有 PROJECT_ROLE_FORBIDDEN"
-    assert "DESIGNER" in entry["message"], entry
-    assert "PROJECT_LEAD" in entry["message"], entry
+    codes = {i["code"]: i for i in resp.json()}
+    ai = codes.get("AI_PROJECT_ROLE_FORBIDDEN")
+    assert ai is not None, "词表里没有 AI_PROJECT_ROLE_FORBIDDEN"
+    assert ai["http"] == 403, ai
+    assert "DESIGNER" in ai["message"], ai
+    assert "PROJECT_LEAD" in ai["message"], ai
+    generic = codes.get("PROJECT_ROLE_FORBIDDEN")
+    assert generic is not None, "词表里没有 PROJECT_ROLE_FORBIDDEN"
+    assert "AI 调用" not in generic["message"], generic

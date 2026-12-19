@@ -47,6 +47,22 @@ export function extractPcsError(err: unknown): PcsErrorEnvelope | null {
   return data as PcsErrorEnvelope;
 }
 
+/** AI 端点角色不足（项目内需 DESIGNER / PROJECT_LEAD）—— 独立错误码（TODO-346）。 */
+export const AI_PROJECT_ROLE_FORBIDDEN = 'AI_PROJECT_ROLE_FORBIDDEN';
+
+/** 通用项目角色不足（矩阵绑定等）—— 与 AI 码分流，勿混用。 */
+export const PROJECT_ROLE_FORBIDDEN = 'PROJECT_ROLE_FORBIDDEN';
+
+/**
+ * 是否是 AI 端点的**项目角色不足** 403（独立码 `AI_PROJECT_ROLE_FORBIDDEN`）。
+ *
+ * ⚠️ 通用 `PROJECT_ROLE_FORBIDDEN`（矩阵绑定等）**不算** —— 按码分流，
+ * 不要按 HTTP 403 一刀切（TODO-346）。
+ */
+export function isAiProjectRoleForbidden(err: unknown): boolean {
+  return extractPcsError(err)?.code === AI_PROJECT_ROLE_FORBIDDEN;
+}
+
 /**
  * 是否是**权限**错误（HTTP 403）。
  *

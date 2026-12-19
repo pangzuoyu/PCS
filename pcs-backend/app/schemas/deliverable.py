@@ -79,6 +79,17 @@ class DeliverableResponse(BaseModel):
     #    不存在「父交付物」这层关系。
     customer_approval_date: date | None = None
     customer_approver_name: str | None = None
+    superseded: bool = Field(
+        default=False,
+        description=(
+            "是否已被同一项目更新的同类型交付物取代（TODO-334：设备一览表"
+            "重发会新建交付物）⇒ 前端列表标注「已被取代 / 现行版」"
+        ),
+    )
+    superseded_by_deliverable_id: uuid.UUID | None = Field(
+        default=None,
+        description="现行版（取代本单的那张交付物）id；未取代时为 null",
+    )
     created_at: datetime | None = None
 
 

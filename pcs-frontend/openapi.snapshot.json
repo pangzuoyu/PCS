@@ -167,7 +167,7 @@
             }
           },
           "403": {
-            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "description": "项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -258,7 +258,7 @@
             }
           },
           "403": {
-            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "description": "项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -349,7 +349,7 @@
             }
           },
           "403": {
-            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "description": "项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -440,7 +440,7 @@
             }
           },
           "403": {
-            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "description": "项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -531,7 +531,7 @@
             }
           },
           "403": {
-            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "description": "项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -31567,6 +31567,25 @@
               }
             ],
             "title": "Customer Approver Name"
+          },
+          "superseded": {
+            "type": "boolean",
+            "title": "Superseded",
+            "description": "是否已被同一项目更新的同类型交付物取代（TODO-334：设备一览表重发会新建交付物）⇒ 前端列表标注「已被取代 / 现行版」",
+            "default": false
+          },
+          "superseded_by_deliverable_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded By Deliverable Id",
+            "description": "现行版（取代本单的那张交付物）id；未取代时为 null"
           },
           "created_at": {
             "anyOf": [

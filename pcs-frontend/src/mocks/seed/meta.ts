@@ -159,6 +159,9 @@ export const metaSeed: {
     { code: "SIM_STREAM_ROLE_FORBIDDEN", http: 403, message: "角色 ... 无权执行 ...", ui_behavior: "disable_with_tooltip" },
     // 域码：require_roles 抛的 403（后端 TODO-291 #10）⇒ 前端可按 code 分流
     { code: "ROLE_FORBIDDEN", http: 403, message: "需要角色 ...", ui_behavior: "disable_with_tooltip" },
+    // AI 端点项目角色不足（TODO-346）：独立码，与通用 PROJECT_ROLE_FORBIDDEN 分流
+    { code: "AI_PROJECT_ROLE_FORBIDDEN", http: 403, message: "AI 调用需要项目内角色 DESIGNER 或 PROJECT_LEAD（项目内角色不足）", ui_behavior: "disable_with_tooltip" },
+    { code: "PROJECT_ROLE_FORBIDDEN", http: 403, message: "需要项目内角色 ...", ui_behavior: "disable_with_tooltip" },
     // 全局 handler 的信封码（后端词表**派生**出来的 ⇒ 前端也得认）
     { code: "HTTP_403", http: 403, message: "需要角色 ...", ui_behavior: "disable_with_tooltip" },
     { code: "VALIDATION_ERROR", http: 422, message: "request validation failed", ui_behavior: "inline_field_error" },

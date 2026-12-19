@@ -418,3 +418,181 @@ async def test_sign_step_role_must_match_matrix_step(
     assert wrong.status_code == 403, wrong.text
     assert wrong.json()["code"] == "SIGN_STEP_ROLE_MISMATCH"
     assert await _report_files(db_session) == []
+
+
+# ---------------------------------------------------------------------------
+# 五 · 段 B 台账复核（人裁 2026-12-19 · TODO-335）
+# ---------------------------------------------------------------------------
+
+
+async def test_publish_records_ledger_fingerprint_in_version_snapshot(
+    strict_client, db_session, grant_project
+):
+    """段 A 把台账指纹写进版本快照 ⇒ 段 B 产出审计也带同一指纹。"""
+    from app.models.deliverable import DeliverableVersion
+    from app.services.equip_list.publish import equipment_ledger_fingerprint
+
+    pid = await _mk_project(db_session)
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+    designer = uuid.uuid4()
+    approver = uuid.uuid4()
+    await grant_project(designer, pid)
+    await grant_project(approver, pid)
+    await _bind_builtin_matrix(db_session, pid)
+
+    r = await _publish(strict_client, project_id=pid, actor=me)
+    assert r.status_code == 200, r.text
+    body = r.json()
+
+    version = await db_session.get(
+        DeliverableVersion, uuid.UUID(body["deliverable_version_id"])
+    )
+    assert version is not None
+    stored = version.record_snapshot_json["equipment_ledger_hash"]
+    assert stored == await equipment_ledger_fingerprint(db_session, project_id=pid)
+
+    await _sign(
+        strict_client,
+        deliverable_id=body["deliverable_id"],
+        version_id=body["deliverable_version_id"],
+        actor=designer,
+        role="DESIGNER",
+        step_index=1,
+    )
+    second = await _sign(
+        strict_client,
+        deliverable_id=body["deliverable_id"],
+        version_id=body["deliverable_version_id"],
+        actor=approver,
+        role="APPROVER",
+        step_index=2,
+    )
+    assert second.status_code == 200, second.text
+    audits = await _audits(db_session, "EQUIP_LIST_PUBLISHED")
+    assert audits[0].detail_json["equipment_ledger_hash"] == stored
+
+
+async def test_stage_b_rejects_when_equipment_ledger_changed_since_stage_a(
+    strict_client, db_session, grant_project
+):
+    """段 A 后台账变更 ⇒ 段 B 409 `EQUIP_LIST_LEDGER_CHANGED`，不产出发布件。"""
+    from app.models.deliverable import Deliverable
+    from app.models.equipment import EquipmentList
+
+    pid = await _mk_project(db_session)
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+    designer = uuid.uuid4()
+    approver = uuid.uuid4()
+    await grant_project(designer, pid)
+    await grant_project(approver, pid)
+    await _bind_builtin_matrix(db_session, pid)
+
+    r = await _publish(strict_client, project_id=pid, actor=me)
+    assert r.status_code == 200, r.text
+    body = r.json()
+
+    await _sign(
+        strict_client,
+        deliverable_id=body["deliverable_id"],
+        version_id=body["deliverable_version_id"],
+        actor=designer,
+        role="DESIGNER",
+        step_index=1,
+    )
+
+    eq = (
+        await db_session.execute(
+            select(EquipmentList).where(EquipmentList.project_id == pid)
+        )
+    ).scalars().one()
+    eq.vendor = "段A之后改的厂商"
+    await db_session.commit()
+
+    second = await _sign(
+        strict_client,
+        deliverable_id=body["deliverable_id"],
+        version_id=body["deliverable_version_id"],
+        actor=approver,
+        role="APPROVER",
+        step_index=2,
+    )
+    assert second.status_code == 409, second.text
+    assert second.json()["code"] == "EQUIP_LIST_LEDGER_CHANGED"
+    assert await _report_files(db_session) == []
+    assert await _audits(db_session, "EQUIP_LIST_PUBLISHED") == []
+
+    db_session.expire_all()
+    deliverable = await db_session.get(
+        Deliverable, uuid.UUID(body["deliverable_id"])
+    )
+    assert deliverable.sign_status.value == "PENDING"
+
+
+# ---------------------------------------------------------------------------
+# 六 · 重发新建交付物 + 列表标注取代（人裁 2026-12-19 · TODO-334）
+# ---------------------------------------------------------------------------
+
+
+async def test_republish_creates_new_deliverable_and_list_marks_superseded(
+    strict_client, db_session, grant_project
+):
+    """先核过的旧单标「已被取代」并指向现行版；新单为现行版。"""
+    pid = await _mk_project(db_session)
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+    designer = uuid.uuid4()
+    approver = uuid.uuid4()
+    await grant_project(designer, pid)
+    await grant_project(approver, pid)
+    await _bind_builtin_matrix(db_session, pid)
+
+    first_publish = await _publish(strict_client, project_id=pid, actor=me)
+    assert first_publish.status_code == 200, first_publish.text
+    first_body = first_publish.json()
+    await _sign(
+        strict_client,
+        deliverable_id=first_body["deliverable_id"],
+        version_id=first_body["deliverable_version_id"],
+        actor=designer,
+        role="DESIGNER",
+        step_index=1,
+    )
+    approved = await _sign(
+        strict_client,
+        deliverable_id=first_body["deliverable_id"],
+        version_id=first_body["deliverable_version_id"],
+        actor=approver,
+        role="APPROVER",
+        step_index=2,
+    )
+    assert approved.status_code == 200, approved.text
+
+    second_publish = await _publish(strict_client, project_id=pid, actor=me)
+    assert second_publish.status_code == 200, second_publish.text
+    second_body = second_publish.json()
+    assert second_body["deliverable_id"] != first_body["deliverable_id"]
+
+    listed = await strict_client.get(
+        "/api/v1/deliverables",
+        params={"project_id": str(pid)},
+        headers=_tok(me),
+    )
+    assert listed.status_code == 200, listed.text
+    by_id = {item["deliverable_id"]: item for item in listed.json()["items"]}
+    assert by_id[first_body["deliverable_id"]]["superseded"] is True
+    assert (
+        by_id[first_body["deliverable_id"]]["superseded_by_deliverable_id"]
+        == second_body["deliverable_id"]
+    )
+    assert by_id[second_body["deliverable_id"]]["superseded"] is False
+    assert by_id[second_body["deliverable_id"]]["superseded_by_deliverable_id"] is None
+
+    detail = await strict_client.get(
+        f"/api/v1/deliverables/{first_body['deliverable_id']}",
+        headers=_tok(me),
+    )
+    assert detail.status_code == 200, detail.text
+    assert detail.json()["superseded"] is True
+    assert detail.json()["superseded_by_deliverable_id"] == second_body["deliverable_id"]

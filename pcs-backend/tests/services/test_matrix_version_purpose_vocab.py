@@ -32,6 +32,7 @@ import sqlalchemy as sa
 from sqlalchemy import select
 
 from app.core.enums import MATRIX_VERSION_PURPOSES, VERSION_PURPOSE_VALUES
+from app.core.errors import PcsError
 from app.models.deliverable import SignatureMatrix
 from app.models.project import Project
 from app.schemas.project_template import ProjectTemplateConfig, RecordApprovalConfig
@@ -278,3 +279,93 @@ def test_migration_downgrade_is_a_documented_noop():
     src = MIGRATION.read_text(encoding="utf-8")
     body = src.split("def downgrade()", 1)[1]
     assert "UPDATE" not in body, "downgrade() 里出现了 UPDATE ⇒ ⇒ ⇒ 逆向映射不唯一 ⇒ 不许做"
+
+
+# ---------------------------------------------------------------------------
+# ⑥ 批准链豁免 / 签发链严格（人裁 2026-12-19 · TODO-332）
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_approval_chain_matrix_is_exempt_from_11_value_purpose_guard(
+    db_session,
+):
+    """批准链矩阵（`doc_type=RECORD`）豁免 11 值守卫 —— 内部审查值也允许。"""
+    matrix = await SignatureMatrixService.create_matrix(
+        db_session,
+        matrix_name="审批链-豁免",
+        module="RECORD",
+        doc_type="RECORD",
+        version_purpose="INTERNAL_REVIEW",
+        steps=[{"step_order": 1, "sign_role": "CHECKER", "required": True}],
+    )
+    assert matrix.version_purpose == "INTERNAL_REVIEW"
+
+    updated = await SignatureMatrixService.update_matrix(
+        db_session,
+        matrix_id=matrix.matrix_id,
+        version_purpose="INTER_DISCIPLINE_CHECK",
+    )
+    assert updated.version_purpose == "INTER_DISCIPLINE_CHECK"
+
+
+@pytest.mark.asyncio
+async def test_issuance_chain_matrix_still_rejects_internal_purposes(db_session):
+    """签发链矩阵（`doc_type != RECORD`）仍严格 11 值 ⇒ 内部审查值 422。"""
+    with pytest.raises(PcsError) as exc:
+        await SignatureMatrixService.create_matrix(
+            db_session,
+            matrix_name="签发链-严格",
+            module="*",
+            doc_type="CALCULATION_BOOK",
+            version_purpose="INTERNAL_REVIEW",
+            steps=[{"step_order": 1, "sign_role": "CHECKER", "required": True}],
+        )
+    assert exc.value.code == "SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED"
+    assert exc.value.status == 422
+
+    matrix = await SignatureMatrixService.create_matrix(
+        db_session,
+        matrix_name="签发链-正常",
+        module="*",
+        doc_type="CALCULATION_BOOK",
+        version_purpose="ISSUED_FOR_DESIGN",
+        steps=[{"step_order": 1, "sign_role": "CHECKER", "required": True}],
+    )
+    with pytest.raises(PcsError) as exc:
+        await SignatureMatrixService.update_matrix(
+            db_session,
+            matrix_id=matrix.matrix_id,
+            version_purpose="INTERNAL_REVIEW",
+        )
+    assert exc.value.code == "SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED"
+
+
+@pytest.mark.asyncio
+async def test_switching_approval_matrix_to_issuance_revalidates_purpose(db_session):
+    """批准链矩阵改成签发链（未改目的）时，存量目的也要过 11 值守卫。"""
+    matrix = await SignatureMatrixService.create_matrix(
+        db_session,
+        matrix_name="审批链-转签发",
+        module="RECORD",
+        doc_type="RECORD",
+        version_purpose="INTERNAL_REVIEW",
+        steps=[{"step_order": 1, "sign_role": "CHECKER", "required": True}],
+    )
+    with pytest.raises(PcsError) as exc:
+        await SignatureMatrixService.update_matrix(
+            db_session,
+            matrix_id=matrix.matrix_id,
+            doc_type="CALCULATION_BOOK",
+        )
+    assert exc.value.code == "SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED"
+
+    # 连同目的一起改成合法值 ⇒ 允许
+    updated = await SignatureMatrixService.update_matrix(
+        db_session,
+        matrix_id=matrix.matrix_id,
+        doc_type="CALCULATION_BOOK",
+        version_purpose="ISSUED_FOR_DESIGN",
+    )
+    assert updated.doc_type == "CALCULATION_BOOK"
+    assert updated.version_purpose == "ISSUED_FOR_DESIGN"

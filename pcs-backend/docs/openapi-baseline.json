@@ -167,7 +167,7 @@
             }
           },
           "403": {
-            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "description": "项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -258,7 +258,7 @@
             }
           },
           "403": {
-            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "description": "项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -349,7 +349,7 @@
             }
           },
           "403": {
-            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "description": "项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -440,7 +440,7 @@
             }
           },
           "403": {
-            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "description": "项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -531,7 +531,7 @@
             }
           },
           "403": {
-            "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+            "description": "项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · DESIGNER / PROJECT_LEAD）",
             "content": {
               "application/json": {
                 "schema": {
@@ -29962,7 +29962,9 @@
             "title": "Config Name"
           },
           "format_definition_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Format Definition Json"
           }
@@ -30139,7 +30141,9 @@
             "title": "Description"
           },
           "format_definition_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Format Definition Json"
           },
@@ -30167,7 +30171,9 @@
       "CreateVersionRequest": {
         "properties": {
           "content_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Content Json",
             "description": "版本内容 JSON（任意非语义行 schema）"
@@ -31138,6 +31144,52 @@
         "title": "CvCalculateResponse",
         "description": "调节阀 Cv 计算响应（POST /api/v1/cv/calculate 201）。\n\n回填 CvResult 主键 + 关键结果字段 + outlet stream 锚点。\n\nP6-4 Task 5（C-24 Masonelian fl）：V1.2 D3 严格 — fl / flash_steam_rate_kg_s\n走 JSONB 容器（output_json），masonelian_model 走 ORM 列。响应层 3 字段全部\nOptional（默认 None），保持 V1.0 兼容：仅 LIQUID 路径填充；GAS/VAPOR 路径\n闪蒸修正无强物理意义，保持 None。"
       },
+      "CycloneResultPayload": {
+        "properties": {
+          "D_cylinder_m": {
+            "type": "number",
+            "title": "D Cylinder M"
+          },
+          "inlet_width_m": {
+            "type": "number",
+            "title": "Inlet Width M"
+          },
+          "inlet_height_m": {
+            "type": "number",
+            "title": "Inlet Height M"
+          },
+          "pressure_drop_pa": {
+            "type": "number",
+            "title": "Pressure Drop Pa"
+          },
+          "efficiency_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Efficiency Pct"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "D_cylinder_m",
+          "inlet_width_m",
+          "inlet_height_m",
+          "pressure_drop_pa",
+          "efficiency_pct",
+          "method"
+        ],
+        "title": "CycloneResultPayload"
+      },
       "DeliverableActionResponse": {
         "properties": {
           "action": {
@@ -31516,6 +31568,25 @@
             ],
             "title": "Customer Approver Name"
           },
+          "superseded": {
+            "type": "boolean",
+            "title": "Superseded",
+            "description": "是否已被同一项目更新的同类型交付物取代（TODO-334：设备一览表重发会新建交付物）⇒ 前端列表标注「已被取代 / 现行版」",
+            "default": false
+          },
+          "superseded_by_deliverable_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded By Deliverable Id",
+            "description": "现行版（取代本单的那张交付物）id；未取代时为 null"
+          },
           "created_at": {
             "anyOf": [
               {
@@ -31583,12 +31654,16 @@
             "$ref": "#/components/schemas/DeliverableSignStatus"
           },
           "record_snapshot_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Record Snapshot Json"
           },
           "signature_summary_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Signature Summary Json"
           },
@@ -31907,19 +31982,25 @@
       "DiffResponse": {
         "properties": {
           "added": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Added",
             "description": "新增字段 {path: value}"
           },
           "removed": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Removed",
             "description": "删除字段 {path: value}"
           },
           "changed": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Changed",
             "description": "修改字段 {path: {from, to}}"
@@ -32605,7 +32686,9 @@
             "description": "重量 kg"
           },
           "key_dimensions": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Key Dimensions",
             "description": "关键尺寸，必填（至少一键）"
@@ -33104,7 +33187,12 @@
             "description": "删除操作者 user_id"
           },
           "orphan_records": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
             "type": "object",
             "title": "Orphan Records",
             "description": "被 SET NULL 的 utility_* 记录"
@@ -35323,6 +35411,108 @@
         "title": "FlareTipResponse",
         "description": "FLARE_SYS flare_tip 响应（API 521 §5.15.6）。\n\n字段（按 API 521 §5.15.6 输出）：\n- tip_diameter_m: 尖端直径 m（与 header 同径；单点 tip 假设）\n- tip_area_m2: 尖端流通面积 m²\n- tip_velocity_m_s: 尖端目标速度 m/s（= M_target × a）\n- actual_mach: 实际 Mach 数（恒等于 target_mach）\n- sound_speed_m_s: 等温声速 m/s\n- gas_density_kg_m3: 管内气体密度 kg/m³\n- mass_flux_kgs_m2: 质量流速 G kg/(s·m²)\n- formula_ref: 公式溯源标记 \"API_521_§5.15.6\"\n- project_id: 回显请求 project_id（前端 audit）\n- standard_profile_code: 回显请求 standard_profile_code"
       },
+      "FlashCalculateResultPayload": {
+        "properties": {
+          "vapor_fraction": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vapor Fraction"
+          },
+          "y_vapor": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y Vapor"
+          },
+          "x_liquid": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X Liquid"
+          },
+          "P_Pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Pa"
+          },
+          "other_var": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Var"
+          },
+          "h_fg_J_per_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Fg J Per Kg"
+          },
+          "T_sat_K": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T Sat K"
+          },
+          "P_sat_Pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Sat Pa"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "FlashCalculateResultPayload",
+        "description": "PT/PH/PS/SATURATION 四种结果形状的并集（未出现的键不输出）。"
+      },
       "FlueGasComposition": {
         "properties": {
           "CO2": {
@@ -35470,7 +35660,9 @@
             "title": "Project Id"
           },
           "input_segments": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "type": "string"
+            },
             "type": "object",
             "title": "Input Segments",
             "default": {}
@@ -35938,6 +36130,45 @@
         ],
         "title": "GrantRequest",
         "description": "grant 请求 body."
+      },
+      "GravitySeparatorResultPayload": {
+        "properties": {
+          "settling_velocity_ms": {
+            "type": "number",
+            "title": "Settling Velocity Ms"
+          },
+          "re_particle": {
+            "type": "number",
+            "title": "Re Particle"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "chamber_length_m": {
+            "type": "number",
+            "title": "Chamber Length M"
+          },
+          "chamber_width_m": {
+            "type": "number",
+            "title": "Chamber Width M"
+          },
+          "separator_type": {
+            "type": "string",
+            "title": "Separator Type"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "settling_velocity_ms",
+          "re_particle",
+          "region",
+          "chamber_length_m",
+          "chamber_width_m",
+          "separator_type"
+        ],
+        "title": "GravitySeparatorResultPayload"
       },
       "HTTPValidationError": {
         "properties": {
@@ -37135,6 +37366,7 @@
         "title": "IssuanceMatrixUnbindResponse",
         "description": "解绑结果（**签发链**）。"
       },
+      "JsonValue": {},
       "JumpCalcRequest": {
         "properties": {
           "project_id": {
@@ -38933,6 +39165,40 @@
         "title": "MerkelResponse",
         "description": "Merkel 冷却数响应（POST /cool-tower/merkel）。\n\n字段：\n- kav_l: 冷却数 KaV/L（无量纲）\n- atmosphere_pa: 本次计算**实际用**的基准大气压 Pa（项目 BEDD ⇒\n  回落到标准大气压 101325）⇒ ⇒ ⇒ **可审计**（算的是哪个基准一目了然）\n- atmosphere_source: 基准**来源**（\"PROJECT_BEDD\" / \"STANDARD\"）⇒ ⇒ ⇒\n  「这个 Pa 是项目填的还是回落的」**用户看得见**（批 R）\n- formula_ref: 公式溯源标记 \"API_CTI_ATC-105_§3.2.4.1\""
       },
+      "MistEliminatorResultPayload": {
+        "properties": {
+          "pad_area_m2": {
+            "type": "number",
+            "title": "Pad Area M2"
+          },
+          "pad_thickness_mm": {
+            "type": "number",
+            "title": "Pad Thickness Mm"
+          },
+          "pressure_drop_pa": {
+            "type": "number",
+            "title": "Pressure Drop Pa"
+          },
+          "K_factor_ms": {
+            "type": "number",
+            "title": "K Factor Ms"
+          },
+          "velocity_check_ok": {
+            "type": "boolean",
+            "title": "Velocity Check Ok"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "pad_area_m2",
+          "pad_thickness_mm",
+          "pressure_drop_pa",
+          "K_factor_ms",
+          "velocity_check_ok"
+        ],
+        "title": "MistEliminatorResultPayload"
+      },
       "MockLoginRequest": {
         "properties": {
           "username": {
@@ -38983,6 +39249,87 @@
         ],
         "title": "MockLoginResponse",
         "description": "Mock 登录响应（POST /mock-auth/login）。\n\n业务：与 TokenResponse 同构（access + refresh + bearer + role + username）；\n仅 mock 模式返回；生产模式由 LDAP Login 端点替代。"
+      },
+      "NPSHaPayload": {
+        "properties": {
+          "npsha_m": {
+            "type": "number",
+            "title": "Npsha M"
+          },
+          "h_friction_m": {
+            "type": "number",
+            "title": "H Friction M"
+          },
+          "h_fittings_m": {
+            "type": "number",
+            "title": "H Fittings M"
+          },
+          "h_elevation_m": {
+            "type": "number",
+            "title": "H Elevation M"
+          },
+          "suction_confidence": {
+            "type": "string",
+            "title": "Suction Confidence"
+          },
+          "flow_regime_summary": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Flow Regime Summary"
+          },
+          "check_result": {
+            "type": "string",
+            "title": "Check Result"
+          },
+          "check_result_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Result Reason"
+          },
+          "margin_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin M"
+          },
+          "margin_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Pct"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "npsha_m",
+          "h_friction_m",
+          "h_fittings_m",
+          "h_elevation_m",
+          "suction_confidence",
+          "flow_regime_summary",
+          "check_result",
+          "check_result_reason"
+        ],
+        "title": "NPSHaPayload"
       },
       "NodePressureJson": {
         "properties": {
@@ -40085,6 +40432,110 @@
         "title": "PipeChainRef",
         "description": "管段链引用（API 层弱类型：完整 dict 透传给 service；此处复用最小入口）。"
       },
+      "PipeChainResultPayload": {
+        "properties": {
+          "total_dp_pa": {
+            "type": "number",
+            "title": "Total Dp Pa"
+          },
+          "total_length_m": {
+            "type": "number",
+            "title": "Total Length M"
+          },
+          "total_K": {
+            "type": "number",
+            "title": "Total K"
+          },
+          "dp_per_segment_pa": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Dp Per Segment Pa"
+          },
+          "need_two_phase": {
+            "type": "boolean",
+            "title": "Need Two Phase"
+          },
+          "velocity_m_s": {
+            "type": "number",
+            "title": "Velocity M S"
+          },
+          "reynolds": {
+            "type": "number",
+            "title": "Reynolds"
+          },
+          "friction_factor": {
+            "type": "number",
+            "title": "Friction Factor"
+          },
+          "flow_pattern": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Pattern"
+          },
+          "outlet_pressure_pa": {
+            "type": "number",
+            "title": "Outlet Pressure Pa"
+          },
+          "pressure_gradient_kpa_m": {
+            "type": "number",
+            "title": "Pressure Gradient Kpa M"
+          },
+          "flow_regimes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flow Regimes"
+          },
+          "check_result": {
+            "type": "string",
+            "title": "Check Result"
+          },
+          "check_result_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Result Reason"
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "total_dp_pa",
+          "total_length_m",
+          "total_K",
+          "dp_per_segment_pa",
+          "need_two_phase",
+          "velocity_m_s",
+          "reynolds",
+          "friction_factor",
+          "flow_pattern",
+          "outlet_pressure_pa",
+          "pressure_gradient_kpa_m",
+          "flow_regimes",
+          "check_result",
+          "check_result_reason",
+          "confidence"
+        ],
+        "title": "PipeChainResultPayload"
+      },
       "PipeClassCreate": {
         "properties": {
           "class_id": {
@@ -40152,7 +40603,9 @@
             "description": "流体服务（工艺介质类别）"
           },
           "allowable_stress_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Allowable Stress Json",
             "description": "许用应力表 {温度(°C): 应力 MPa}"
@@ -40302,7 +40755,9 @@
             "description": "流体服务（工艺介质类别）"
           },
           "allowable_stress_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Allowable Stress Json",
             "description": "许用应力表 {温度(°C): 应力 MPa}"
@@ -40458,7 +40913,9 @@
             "description": "流体服务（工艺介质类别）"
           },
           "allowable_stress_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Allowable Stress Json",
             "description": "许用应力表 {温度(°C): 应力 MPa}"
@@ -41543,7 +42000,9 @@
             "description": "项目级管号等级名"
           },
           "data": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Data",
             "description": "项目级覆盖字段字典"
@@ -41568,7 +42027,9 @@
             "title": "Class Name"
           },
           "effective": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Effective"
           }
@@ -41629,7 +42090,9 @@
           "snapshot_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
                 "type": "object"
               },
               {
@@ -41639,7 +42102,9 @@
             "title": "Snapshot Json"
           },
           "override_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Override Json"
           },
@@ -41664,7 +42129,9 @@
       "ProjectPipeClassOverrideRequest": {
         "properties": {
           "override": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Override",
             "description": "覆盖字段字典（与公司级同名字段覆盖）"
@@ -41730,7 +42197,9 @@
       "ProjectSymbolUpdateRequest": {
         "properties": {
           "override": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Override",
             "default": {}
@@ -42043,6 +42512,381 @@
         ],
         "title": "ProjectVersionSequenceOut",
         "description": "项目级版本序列配置的**回显**（SUP-004 §3.5 · 批 J）。\n\n⚠️ **为什么要有这个端点**（批 I 的教训）：\n批 I 清过一次「写而不读」的死配置（`projects.version_sequence_*`）⇒\n⇒ ⇒ 批 J 新加的 `sequence_name` 若**只写不读** ⇒ ⇒ ⇒ 又是死配置\n⇒ ⇒ ⇒ 所以必须给它一个**真的读点** ⇒ ⇒ ⇒ 就是这个响应模型。\n\n⚠️ **`allowed_purposes` 空 = 不限制**（不是「什么都不允许」）——\n与 DB 侧的 NULL 语义一致。"
+      },
+      "PsvAggregatePayload": {
+        "properties": {
+          "max_relief_mass_flow_kgs": {
+            "type": "number",
+            "title": "Max Relief Mass Flow Kgs"
+          },
+          "max_relief_volume_flow_m3s": {
+            "type": "number",
+            "title": "Max Relief Volume Flow M3S"
+          },
+          "dominant_scenario": {
+            "type": "string",
+            "title": "Dominant Scenario"
+          },
+          "case_count": {
+            "type": "integer",
+            "title": "Case Count"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "max_relief_mass_flow_kgs",
+          "max_relief_volume_flow_m3s",
+          "dominant_scenario",
+          "case_count"
+        ],
+        "title": "PsvAggregatePayload"
+      },
+      "PsvCalculateResultPayload": {
+        "properties": {
+          "relief_scenario": {
+            "type": "string",
+            "title": "Relief Scenario"
+          },
+          "relief_case": {
+            "$ref": "#/components/schemas/PsvReliefCasePayload"
+          },
+          "aggregate": {
+            "$ref": "#/components/schemas/PsvAggregatePayload"
+          },
+          "relief_area": {
+            "$ref": "#/components/schemas/PsvReliefAreaPayload"
+          },
+          "orifice": {
+            "$ref": "#/components/schemas/PsvOrificePayload"
+          },
+          "set_pressure_pa": {
+            "type": "number",
+            "title": "Set Pressure Pa"
+          },
+          "blowdown_fraction": {
+            "type": "number",
+            "title": "Blowdown Fraction"
+          },
+          "inlet_size": {
+            "type": "string",
+            "title": "Inlet Size"
+          },
+          "outlet_size": {
+            "type": "string",
+            "title": "Outlet Size"
+          },
+          "standard_profile_code": {
+            "type": "string",
+            "title": "Standard Profile Code"
+          },
+          "standard_version": {
+            "type": "string",
+            "title": "Standard Version"
+          },
+          "formula_ref_json": {
+            "$ref": "#/components/schemas/PsvFormulaRefsPayload"
+          },
+          "valve_type": {
+            "type": "string",
+            "title": "Valve Type"
+          },
+          "body_material": {
+            "type": "string",
+            "title": "Body Material"
+          },
+          "bellows_material": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bellows Material"
+          },
+          "flange_class": {
+            "type": "string",
+            "title": "Flange Class"
+          },
+          "back_pressure_type": {
+            "type": "string",
+            "title": "Back Pressure Type"
+          },
+          "back_pressure_pct": {
+            "type": "number",
+            "title": "Back Pressure Pct"
+          },
+          "overpressure_pct": {
+            "type": "number",
+            "title": "Overpressure Pct"
+          },
+          "kb_factor": {
+            "type": "number",
+            "title": "Kb Factor"
+          },
+          "kb_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kb Source"
+          },
+          "valve_brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valve Brand"
+          },
+          "cdtp_applied": {
+            "type": "boolean",
+            "title": "Cdtp Applied"
+          },
+          "cdtp_set_pressure_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cdtp Set Pressure Pa"
+          },
+          "rupture_disc_position": {
+            "type": "string",
+            "title": "Rupture Disc Position"
+          },
+          "rupture_disc_kc": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rupture Disc Kc"
+          },
+          "fire_protection": {
+            "type": "boolean",
+            "title": "Fire Protection"
+          },
+          "candidates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "relief_scenario",
+          "relief_case",
+          "aggregate",
+          "relief_area",
+          "orifice",
+          "set_pressure_pa",
+          "blowdown_fraction",
+          "inlet_size",
+          "outlet_size",
+          "standard_profile_code",
+          "standard_version",
+          "formula_ref_json",
+          "valve_type",
+          "body_material",
+          "bellows_material",
+          "flange_class",
+          "back_pressure_type",
+          "back_pressure_pct",
+          "overpressure_pct",
+          "kb_factor",
+          "kb_source",
+          "valve_brand",
+          "cdtp_applied",
+          "cdtp_set_pressure_pa",
+          "rupture_disc_position",
+          "rupture_disc_kc",
+          "fire_protection",
+          "candidates",
+          "warnings"
+        ],
+        "title": "PsvCalculateResultPayload"
+      },
+      "PsvFormulaRefPayload": {
+        "properties": {
+          "standard": {
+            "type": "string",
+            "title": "Standard"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "clause": {
+            "type": "string",
+            "title": "Clause"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "standard",
+          "version",
+          "clause"
+        ],
+        "title": "PsvFormulaRefPayload"
+      },
+      "PsvFormulaRefsPayload": {
+        "properties": {
+          "fire_case_or_other": {
+            "$ref": "#/components/schemas/PsvFormulaRefPayload"
+          },
+          "relief_area": {
+            "$ref": "#/components/schemas/PsvFormulaRefPayload"
+          },
+          "orifice": {
+            "$ref": "#/components/schemas/PsvFormulaRefPayload"
+          },
+          "dominant_scenario": {
+            "type": "string",
+            "title": "Dominant Scenario"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "fire_case_or_other",
+          "relief_area",
+          "orifice",
+          "dominant_scenario"
+        ],
+        "title": "PsvFormulaRefsPayload"
+      },
+      "PsvOrificePayload": {
+        "properties": {
+          "selected_size": {
+            "type": "string",
+            "title": "Selected Size"
+          },
+          "actual_area_m2": {
+            "type": "number",
+            "title": "Actual Area M2"
+          },
+          "required_area_m2": {
+            "type": "number",
+            "title": "Required Area M2"
+          },
+          "oversize_ratio": {
+            "type": "number",
+            "title": "Oversize Ratio"
+          },
+          "oversize_warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oversize Warning"
+          },
+          "formula_ref": {
+            "$ref": "#/components/schemas/PsvFormulaRefPayload"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "selected_size",
+          "actual_area_m2",
+          "required_area_m2",
+          "oversize_ratio",
+          "oversize_warning",
+          "formula_ref"
+        ],
+        "title": "PsvOrificePayload"
+      },
+      "PsvReliefAreaPayload": {
+        "properties": {
+          "area_required_m2": {
+            "type": "number",
+            "title": "Area Required M2"
+          },
+          "orifice_diameter_m": {
+            "type": "number",
+            "title": "Orifice Diameter M"
+          },
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "orifice_table_status": {
+            "type": "string",
+            "title": "Orifice Table Status"
+          },
+          "formula_ref": {
+            "$ref": "#/components/schemas/PsvFormulaRefPayload"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "area_required_m2",
+          "orifice_diameter_m",
+          "phase",
+          "orifice_table_status",
+          "formula_ref"
+        ],
+        "title": "PsvReliefAreaPayload"
+      },
+      "PsvReliefCasePayload": {
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "title": "Scenario"
+          },
+          "relief_mass_flow_kgs": {
+            "type": "number",
+            "title": "Relief Mass Flow Kgs"
+          },
+          "relief_volume_flow_m3s": {
+            "type": "number",
+            "title": "Relief Volume Flow M3S"
+          },
+          "formula_ref": {
+            "$ref": "#/components/schemas/PsvFormulaRefPayload"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "scenario",
+          "relief_mass_flow_kgs",
+          "relief_volume_flow_m3s",
+          "formula_ref"
+        ],
+        "title": "PsvReliefCasePayload"
       },
       "PsychroResultCreateRequest": {
         "properties": {
@@ -42892,6 +43736,103 @@
         "title": "PublishWindowSnapshot",
         "description": "发布时刻的**窗口快照**。"
       },
+      "PumpChainResultPayload": {
+        "properties": {
+          "selection": {
+            "$ref": "#/components/schemas/PumpSelectionPayload"
+          },
+          "npsha": {
+            "$ref": "#/components/schemas/NPSHaPayload"
+          },
+          "operating_point": {
+            "$ref": "#/components/schemas/PumpCurveInterpPayload"
+          },
+          "margin_m": {
+            "type": "number",
+            "title": "Margin M"
+          },
+          "margin_pct": {
+            "type": "number",
+            "title": "Margin Pct"
+          },
+          "deviation_from_rated_pct": {
+            "type": "number",
+            "title": "Deviation From Rated Pct"
+          },
+          "overall_confidence": {
+            "type": "string",
+            "title": "Overall Confidence"
+          },
+          "overall_check_result": {
+            "type": "string",
+            "title": "Overall Check Result"
+          },
+          "overall_check_result_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overall Check Result Reason"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "selection",
+          "npsha",
+          "operating_point",
+          "margin_m",
+          "margin_pct",
+          "deviation_from_rated_pct",
+          "overall_confidence",
+          "overall_check_result",
+          "overall_check_result_reason"
+        ],
+        "title": "PumpChainResultPayload"
+      },
+      "PumpCurveInterpPayload": {
+        "properties": {
+          "flow_m3_s": {
+            "type": "number",
+            "title": "Flow M3 S"
+          },
+          "head_m": {
+            "type": "number",
+            "title": "Head M"
+          },
+          "efficiency": {
+            "type": "number",
+            "title": "Efficiency"
+          },
+          "npshr_m": {
+            "type": "number",
+            "title": "Npshr M"
+          },
+          "is_rated_point": {
+            "type": "boolean",
+            "title": "Is Rated Point"
+          },
+          "distance_from_rated_pct": {
+            "type": "number",
+            "title": "Distance From Rated Pct"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "flow_m3_s",
+          "head_m",
+          "efficiency",
+          "npshr_m",
+          "is_rated_point",
+          "distance_from_rated_pct"
+        ],
+        "title": "PumpCurveInterpPayload"
+      },
       "PumpCurveRequest": {
         "properties": {
           "pump_tag": {
@@ -42947,6 +43888,80 @@
         ],
         "title": "PumpCurveRequest",
         "description": "厂家泵曲线请求。"
+      },
+      "PumpSelectionPayload": {
+        "properties": {
+          "pump_type": {
+            "type": "string",
+            "title": "Pump Type"
+          },
+          "api610_type": {
+            "type": "string",
+            "title": "Api610 Type"
+          },
+          "specific_speed_ns": {
+            "type": "number",
+            "title": "Specific Speed Ns"
+          },
+          "specific_speed_class": {
+            "type": "string",
+            "title": "Specific Speed Class"
+          },
+          "selected_speed_rpm": {
+            "type": "number",
+            "title": "Selected Speed Rpm"
+          },
+          "estimated_power_kw": {
+            "type": "number",
+            "title": "Estimated Power Kw"
+          },
+          "estimated_efficiency": {
+            "type": "number",
+            "title": "Estimated Efficiency"
+          },
+          "operating_point": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Operating Point"
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence"
+          },
+          "check_result": {
+            "type": "string",
+            "title": "Check Result"
+          },
+          "check_result_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Result Reason"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "pump_type",
+          "api610_type",
+          "specific_speed_ns",
+          "specific_speed_class",
+          "selected_speed_rpm",
+          "estimated_power_kw",
+          "estimated_efficiency",
+          "operating_point",
+          "confidence",
+          "check_result",
+          "check_result_reason"
+        ],
+        "title": "PumpSelectionPayload"
       },
       "QueueStatus": {
         "properties": {
@@ -48516,7 +49531,9 @@
             "description": "标准集代号：API / GB / CUSTOM 自定义"
           },
           "standard_refs_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Standard Refs Json",
             "description": "各子标准、版本、条款映射"
@@ -48723,7 +49740,9 @@
             "description": "sim_imports PK；commit 阶段传入"
           },
           "preview": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Preview",
             "description": "预览内容（与原 stateless preview 同结构）"
@@ -49359,7 +50378,9 @@
           "composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -49372,7 +50393,9 @@
           "vapor_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -49385,7 +50408,9 @@
           "liquid_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -50817,7 +51842,9 @@
           "composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -50830,7 +51857,9 @@
           "vapor_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -50843,7 +51872,9 @@
           "liquid_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -51394,7 +52425,9 @@
             "description": "质量流量 kg/h"
           },
           "composition_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "type": "number"
+            },
             "type": "object",
             "title": "Composition Json",
             "description": "组成 CAS→摩尔分率"
@@ -51402,7 +52435,9 @@
           "vapor_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -51415,7 +52450,9 @@
           "liquid_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -51567,7 +52604,9 @@
           "composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -51580,7 +52619,9 @@
           "vapor_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -51593,7 +52634,9 @@
           "liquid_composition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "type": "number"
+                },
                 "type": "object"
               },
               {
@@ -52932,6 +53975,98 @@
         "title": "TurbineDataSheet",
         "description": "`pump_results.data_sheet_json` —— SUP-006 §2.1（18 顶层键）。\n\n⚠️ **结构名 = `turbine_data_sheet_json`**：DICT-007 V3.0 §12.1 与\nALL-003 V3.3 §3.1 都把**液力透平**的数据表映射到 `pump_results` 这一列\n⇒ ⇒ ⇒ 列名 `data_sheet_json`、结构名 `turbine_data_sheet_json`。"
       },
+      "TwoPhaseSeparatorSizingPayload": {
+        "properties": {
+          "oil_vol_rate_bbl_d": {
+            "type": "number",
+            "title": "Oil Vol Rate Bbl D"
+          },
+          "water_vol_rate_bbl_d": {
+            "type": "number",
+            "title": "Water Vol Rate Bbl D"
+          },
+          "gas_vol_rate_mmscfd": {
+            "type": "number",
+            "title": "Gas Vol Rate Mmscfd"
+          },
+          "mixed_density_kg_m3": {
+            "type": "number",
+            "title": "Mixed Density Kg M3"
+          },
+          "vmax_m_s": {
+            "type": "number",
+            "title": "Vmax M S"
+          },
+          "csa_min_m2": {
+            "type": "number",
+            "title": "Csa Min M2"
+          },
+          "csa_actual_m2": {
+            "type": "number",
+            "title": "Csa Actual M2"
+          },
+          "nozzle_inlet_min_id_m": {
+            "type": "number",
+            "title": "Nozzle Inlet Min Id M"
+          },
+          "nozzle_outlet_min_id_m": {
+            "type": "number",
+            "title": "Nozzle Outlet Min Id M"
+          },
+          "control_height_m": {
+            "type": "number",
+            "title": "Control Height M"
+          },
+          "control_volume_m3": {
+            "type": "number",
+            "title": "Control Volume M3"
+          },
+          "residence_time_s": {
+            "type": "number",
+            "title": "Residence Time S"
+          },
+          "imperial_conversion": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imperial Conversion"
+          },
+          "formula_ref": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Formula Ref"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "oil_vol_rate_bbl_d",
+          "water_vol_rate_bbl_d",
+          "gas_vol_rate_mmscfd",
+          "mixed_density_kg_m3",
+          "vmax_m_s",
+          "csa_min_m2",
+          "csa_actual_m2",
+          "nozzle_inlet_min_id_m",
+          "nozzle_outlet_min_id_m",
+          "control_height_m",
+          "control_volume_m3",
+          "residence_time_s",
+          "imperial_conversion",
+          "formula_ref"
+        ],
+        "title": "TwoPhaseSeparatorSizingPayload"
+      },
       "UiSchemaField": {
         "properties": {
           "path": {
@@ -53167,7 +54302,9 @@
       "UpdateProjectConfigRequest": {
         "properties": {
           "format_definition_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Format Definition Json"
           }
@@ -53182,7 +54319,9 @@
       "UpdateStreamRequest": {
         "properties": {
           "payload": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Payload",
             "description": "StreamUpdate 字段子集"
@@ -53240,7 +54379,9 @@
           "format_definition_json": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
                 "type": "object"
               },
               {
@@ -53278,7 +54419,9 @@
             "description": "标准集代号：API / GB / CUSTOM 自定义"
           },
           "standard_refs_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Standard Refs Json",
             "description": "子标准引用（fire_case/relief_area/orifice 等子项）"
@@ -54944,7 +56087,9 @@
             "title": "Business Date"
           },
           "consumption_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "type": "number"
+            },
             "type": "object",
             "title": "Consumption Json"
           },
@@ -55147,7 +56292,9 @@
             "default": []
           },
           "segments": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "type": "string"
+            },
             "type": "object",
             "title": "Segments",
             "default": {}
@@ -55239,7 +56386,10 @@
           },
           "ctx": {
             "type": "object",
-            "title": "Context"
+            "title": "Context",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            }
           }
         },
         "type": "object",
@@ -55621,7 +56771,9 @@
             "description": "版本状态"
           },
           "content_json": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Content Json",
             "description": "版本内容 JSON"
@@ -55725,6 +56877,34 @@
         "type": "object",
         "title": "VersionSequenceConfig",
         "description": "版本序列配置（项目模板内嵌段，控制 A/B/C 版本号生成）。\n\n业务：skip_alpha_versions 控制是否跳过 A/B/C 字母版本（默认 False）；\nallowed_purposes 限定允许的版本目的（**13 值 `VersionPurpose`** · 空 = 不限制）；\nspecial_suffixes 特殊后缀（如 `[\"R\"]` = Demolition P&IDs）。\n\n⚠️ **批 I 换了词表**：旧版是 `[\"DRAFT\",\"PUBLISHED\",\"CHANGE_NOTICE\"]`\n⇒ ⇒ ⇒ 那三个值**不在** 13 值 `VersionPurpose` 里 ⇒ ⇒ ⇒ 迁移 `p10_012`\n把存量值**置 NULL**（= 不限制）⇒ ⇒ ⇒ 否则模板一落库就把签发全拒。"
+      },
+      "VesselCalculateResultPayload": {
+        "properties": {
+          "sizing": {
+            "$ref": "#/components/schemas/VesselSizingPayload"
+          },
+          "hydraulics": {
+            "$ref": "#/components/schemas/VesselHydraulicsPayload"
+          },
+          "sizing_spec": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TwoPhaseSeparatorSizingPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "sizing",
+          "hydraulics",
+          "sizing_spec"
+        ],
+        "title": "VesselCalculateResultPayload"
       },
       "VesselDataSheet": {
         "properties": {
@@ -55849,6 +57029,89 @@
         "type": "object",
         "title": "VesselDataSheet",
         "description": "`vessel_results.data_sheet_json` —— DICT-007 §2.2（9 顶层键）。\n\n⚠️ **只覆盖卧式 / 立式容器**（HORIZONTAL_VESSEL / VERTICAL_VESSEL）。\n板式塔（§2.3）/ 球罐（§2.4）/ 反应器（§2.5）的顶层键集**不同**\n⇒ ⇒ ⇒ 契约里用并集 `VesselDataSheetAny`（4 个变体）。"
+      },
+      "VesselHydraulicsPayload": {
+        "properties": {
+          "empty_time_s": {
+            "type": "number",
+            "title": "Empty Time S"
+          },
+          "overflow_ok": {
+            "type": "boolean",
+            "title": "Overflow Ok"
+          },
+          "level_volume_curve_json": {
+            "type": "string",
+            "title": "Level Volume Curve Json"
+          },
+          "vent_capacity_m3_s": {
+            "type": "number",
+            "title": "Vent Capacity M3 S"
+          },
+          "applicable_orientation": {
+            "type": "string",
+            "title": "Applicable Orientation"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "empty_time_s",
+          "overflow_ok",
+          "level_volume_curve_json",
+          "vent_capacity_m3_s",
+          "applicable_orientation"
+        ],
+        "title": "VesselHydraulicsPayload"
+      },
+      "VesselSizingPayload": {
+        "properties": {
+          "V_max_ms": {
+            "type": "number",
+            "title": "V Max Ms"
+          },
+          "D_min_m": {
+            "type": "number",
+            "title": "D Min M"
+          },
+          "liquid_volume_m3": {
+            "type": "number",
+            "title": "Liquid Volume M3"
+          },
+          "vessel_type": {
+            "type": "string",
+            "title": "Vessel Type"
+          },
+          "K_factor_ms": {
+            "type": "number",
+            "title": "K Factor Ms"
+          },
+          "residence_time_min": {
+            "type": "number",
+            "title": "Residence Time Min"
+          },
+          "check_result": {
+            "type": "string",
+            "title": "Check Result"
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "V_max_ms",
+          "D_min_m",
+          "liquid_volume_m3",
+          "vessel_type",
+          "K_factor_ms",
+          "residence_time_min",
+          "check_result",
+          "confidence"
+        ],
+        "title": "VesselSizingPayload"
       },
       "WaterBalanceRequest": {
         "properties": {
@@ -56921,10 +58184,8 @@
             "description": "DataLineage 行 ID 列表（每 source_stream 一条）"
           },
           "result": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Result",
-            "description": "计算结果"
+            "$ref": "#/components/schemas/FlashCalculateResultPayload",
+            "description": "计算结果（PT/PH/PS/SATURATION 形状并集）"
           },
           "outlet_stream_id": {
             "anyOf": [
@@ -57057,10 +58318,8 @@
             "description": "16 hex 数值规范化哈希"
           },
           "result": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Result",
-            "description": "链计算结果 dict"
+            "$ref": "#/components/schemas/PipeChainResultPayload",
+            "description": "链计算结果"
           }
         },
         "type": "object",
@@ -57092,13 +58351,17 @@
             "description": "泄放场景：FIRE 火灾 / CLOSED_VALVE 出口阀关断 / REACTION_RUNAWAY 反应失控 / THERMAL_EXPANSION 热膨胀"
           },
           "scenario_params": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Scenario Params",
             "description": "工况参数：按 relief_scenario 路由 FireCaseInput / ClosedValveInput / ReactionRunawayInput / ThermalExpansionInput 对应字段"
           },
           "sizing_params": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Sizing Params",
             "description": "ReliefAreaInput 字段（phase + P_back + P_set + ...）"
@@ -57439,9 +58702,7 @@
             "description": "DataLineage 行 ID 列表"
           },
           "result": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Result",
+            "$ref": "#/components/schemas/PsvCalculateResultPayload",
             "description": "完整 PSV 计算结果（scenario + aggregate + area + orifice + formula_ref）"
           },
           "outlet_stream_id": {
@@ -57596,9 +58857,7 @@
             "title": "Record Hash"
           },
           "result": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Result"
+            "$ref": "#/components/schemas/PumpChainResultPayload"
           }
         },
         "type": "object",
@@ -57625,7 +58884,9 @@
             "description": "分离设备类型：CYCLONE 旋风 / MIST_ELIMINATOR 除雾器 / GRAVITY 重力 / VANE 折流板 / FIBER 纤维"
           },
           "params": {
-            "additionalProperties": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
             "type": "object",
             "title": "Params",
             "description": "设备类型对应参数（字段名匹配对应 Input dataclass）"
@@ -57685,10 +58946,19 @@
             "description": "DataLineage 行 ID 列表"
           },
           "result": {
-            "additionalProperties": true,
-            "type": "object",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CycloneResultPayload"
+              },
+              {
+                "$ref": "#/components/schemas/MistEliminatorResultPayload"
+              },
+              {
+                "$ref": "#/components/schemas/GravitySeparatorResultPayload"
+              }
+            ],
             "title": "Result",
-            "description": "设备类型对应 result dict"
+            "description": "设备类型对应 result"
           },
           "outlet_stream_id": {
             "type": "string",
@@ -57807,9 +59077,7 @@
             "description": "DataLineage 行 ID 列表"
           },
           "result": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Result",
+            "$ref": "#/components/schemas/VesselCalculateResultPayload",
             "description": "合并 sizing + hydraulics + sizing_spec 结果"
           },
           "outlet_stream_id": {

@@ -44,6 +44,7 @@ export const seedDeliverables: Deliverable[] = [
     matrix_id: MATRIX_2,
     customer_approval_date: null,
     customer_approver_name: null,
+    superseded: false,
     created_at: '2026-10-20T10:00:00Z',
   },
   {
@@ -67,6 +68,7 @@ export const seedDeliverables: Deliverable[] = [
     matrix_id: MATRIX_2,
     customer_approval_date: null,
     customer_approver_name: null,
+    superseded: false,
     created_at: '2026-10-20T10:00:00Z',
   },
 ];

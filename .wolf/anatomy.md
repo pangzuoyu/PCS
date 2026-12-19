@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T14:46:46.078Z
-> Files: 2246 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T18:40:55.737Z
+> Files: 2248 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -255,6 +255,7 @@
 - `qa-report-pcs-backend-2026-12-19-batch4b.md` — QA 报告 —— 「完全清理」批 4b（`data_sheet_json` 展开 · `TODO-026` 试点 + 铺开） (~2765 tok)
 - `qa-report-pcs-backend-2026-12-19-batch6.md` — QA 报告 —— 「完全清理」批 6（状态联动 / 自动恢复 · 7 条） (~1816 tok)
 - `qa-report-pcs-backend-2026-12-19-batch7.md` — QA 报告 —— 「完全清理」批 7（无血缘模块 hash 快照基线 · 2 条） (~1786 tok)
+- `qa-report-pcs-backend-2026-12-20-batch8.md` — QA 报告 —— 「完全清理」批 8（发布与签署矩阵 · 6 条） (~1919 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -536,7 +537,7 @@
 - `PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md` — PCS-NOTE — 设备表**发布向导页**（前端）的 SPEC 修订登记（2026-12-19 · 裁决 B3-1 / B3-2） (~1445 tok)
 - `PCS-NOTE-SPEC-record-approval-rename-2026-12-16.md` — SPEC 修订：项目模板配置键改名（`record_approval_config` → `record_approval`） (~854 tok)
 - `PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md` — PCS-NOTE — `record_type` 词表「键 == 类名」归一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.3） (~1029 tok)
-- `PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md` — SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表 (~5493 tok)
+- `PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md` — SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表 (~5546 tok)
 - `PCS-NOTE-SPEC-source-type-vocab-2026-12-17.md` — PCS-NOTE — `streams.source_type` 的**值域**以代码为准（13 值）（2026-12-17 · 裁决 A4） (~1011 tok)
 - `PCS-NOTE-SPEC-source-type-vocab-rename-2026-12-12.md` — PCS-NOTE — `streams.source_type` 词表拼写统一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.1） (~758 tok)
 - `PCS-NOTE-SPEC-SUP-004-版本序列口径-2026-12-07.md` — PCS-NOTE — SUP-004 §3.1/§3.2/§3.5 版本序列的 **PCS 口径**（批 I · 2026-12-07 · **批 J 修订 2026-12-08**） (~3025 tok)
@@ -951,6 +952,7 @@
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
 - `2026-12-19-cleanup-batch3-implementation.md` — 完全清理 · 批 3 实施计划（前端入口 + 依赖升级） (~5579 tok)
 - `2026-12-19-cleanup-batch4-implementation.md` — 批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划 (~8700 tok)
+- `2026-12-20-cleanup-batch8-implementation.md` — 清理批 8 · 发布与签署矩阵实施计划（TODO-327/332/333/334/335/346） (~756 tok)
 
 ## docs/superpowers/specs/
 
@@ -1801,7 +1803,7 @@
 ## pcs-backend/app/api/v1/ai/
 
 - `__init__.py` — AI 预留路由组（P10-A · Task T9）。 (~84 tok)
-- `routes.py` — AI 预留路由（P10-A · Task T9）—— **一律 501**。 (~2776 tok)
+- `routes.py` — AI 预留路由（P10-A · Task T9）—— **一律 501**。 (~2895 tok)
 
 ## pcs-backend/app/core/
 
@@ -2226,7 +2228,7 @@
 - `test_admin_user_roles.py` — ADMIN「角色分配」端点（TODO-092 · 批 A1）。 (~2709 tok)
 - `test_admin_users.py` — ADMIN 用户端点（SPEC P9A-ADM-001/002，ADR-0046 §⑤）。 (~1181 tok)
 - `test_ai_audit_middleware.py` — AI 审计中间件（P10-A · Task T11 · Review Focus #1 #2）。 (~4139 tok)
-- `test_ai_project_role_guard.py` — AI 端点的**项目角色闸**（批 2 Task 11 · `TODO-150`）。 (~2244 tok)
+- `test_ai_project_role_guard.py` — AI 端点的**项目角色闸**（批 2 Task 11 · `TODO-150`）。 (~2307 tok)
 - `test_ai_routes.py` — AI 路由骨架（P10-A · Task T9）。 (~2950 tok)
 - `test_batch_endpoints_404_contract.py` — 两个批量端点的 **404 响应体必须在契约里有形状**（评审 MINOR · M-7）。 (~757 tok)
 - `test_calc_outlet_lookup.py` — 同一源流**算两次** ⇒ 计算端点必须仍然成功（2026-12-13 · 清理计划 §1.7 收口时发现）。 (~1674 tok)
@@ -2255,7 +2257,7 @@
 - `test_deliverable_sign_status_vocabulary.py` — 交付物 `sign_status` 的**词表必须在契约产物里** —— P9B-2F（评审 #6）。 (~674 tok)
 - `test_deliverable_sign_step.py` — 交付物 sign-step 端点测试（P9A B2 / SPEC P9A-DLV-007）。 (~9106 tok)
 - `test_deliverable_type_enum.py` — `GET /deliverables?deliverable_type=` 的**词表校验**（TODO-291 #7）。 (~1574 tok)
-- `test_deliverables_current_version.py` — 交付物「当前版本 id」（P9B-1 Task T0）。 (~3067 tok)
+- `test_deliverables_current_version.py` — 交付物「当前版本 id」（P9B-1 Task T0）。 (~3212 tok)
 - `test_deliverables_progress_aggregate.py` — TODO-065 聚合进度端点（`GET /deliverables/{id}/progress`）—— P9B-2 · T0。 (~4505 tok)
 - `test_disabled_user_endpoints.py` — **停用覆盖面**：`current_user` 背后的 7 个端点（P9B-4 评审 #16）。 (~1044 tok)
 - `test_edit_acl_order.py` — 编辑端点的**鉴权顺序**守卫 —— P9A-4 D2 修的既有越权洞。 (~1157 tok)
@@ -3171,7 +3173,7 @@
 - `deliverable_progress.test.tsx` — 交付物进度页的守卫（P9B-1 Task T6 · SPEC §6.24 · **P9B-2 改为聚合端点**）。 (~4850 tok)
 - `deliverable_sign.test.tsx` — 交付物级签署**写面**（P9B-2 · T8 · SPEC §7.19）。 (~3295 tok)
 - `signature_matrix_issuance_page.test.tsx` — **签发链**矩阵绑定的前端守卫（批 2 · Task 2b · 人裁 2026-12-18 §②③④）。 (~1776 tok)
-- `signature_matrix_page.test.tsx` — 签署矩阵管理页的守卫（TODO-079 · P9A-DLV-011 T3 的前端）。 (~881 tok)
+- `signature_matrix_page.test.tsx` — 签署矩阵管理页的守卫（TODO-079 · P9A-DLV-011 T3 的前端）。 (~1308 tok)
 
 ## pcs-frontend/tests/pages/equip/
 

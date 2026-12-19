@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-19T14:46:46.078Z",
-    "fileCount": 2246,
+    "lastScanned": "2026-12-19T18:40:55.737Z",
+    "fileCount": 2248,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "660f350be27c651415ace90757ba20d9e8cda8f50e26727994e4ada583bad140",
-    "storeUpdatedAt": "2026-12-19T14:46:46.095Z",
-    "rootHash": "ba8a648f9fed50a0"
+    "renderedHash": "b4a0257246a4a942eecd609cde0e1a202fe01eb903c1eeb8b2c95f96970db347",
+    "storeUpdatedAt": "2026-12-19T18:40:55.753Z",
+    "rootHash": "d41d6fb195d79424"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -36382,11 +36382,11 @@
     },
     "pcs-backend/tests/api/v1/test_deliverables_current_version.py": {
       "description": "交付物「当前版本 id」（P9B-1 Task T0）。",
-      "tokens": 3067,
-      "hash": "13db8967d61f2bce",
-      "size": 12628,
-      "mtimeMs": 1796953723984.1118,
-      "updatedAt": "2026-12-11T01:48:44.033Z",
+      "tokens": 3212,
+      "hash": "b13b6b468b7756b5",
+      "size": 13229,
+      "mtimeMs": 1797703750710.471,
+      "updatedAt": "2026-12-19T18:09:10.772Z",
       "source": "hook",
       "symbols": [
         {
@@ -36428,8 +36428,8 @@
           "name": "TestCurrentVersionIdOverHttp",
           "kind": "class",
           "startLine": 179,
-          "endLine": 300,
-          "tokens": 1439
+          "endLine": 321,
+          "tokens": 1585
         }
       ]
     },
@@ -38693,11 +38693,11 @@
     },
     "pcs-frontend/tests/pages/deliverables/signature_matrix_page.test.tsx": {
       "description": "签署矩阵管理页的守卫（TODO-079 · P9A-DLV-011 T3 的前端）。",
-      "tokens": 881,
-      "hash": "f90bae9f5cc02d8e",
-      "size": 3573,
-      "mtimeMs": 1793012752059.9504,
-      "updatedAt": "2026-10-26T11:05:52.105Z",
+      "tokens": 1308,
+      "hash": "a0db05a5b76e1cad",
+      "size": 5410,
+      "mtimeMs": 1797704129984.1165,
+      "updatedAt": "2026-12-19T18:15:30.039Z",
       "source": "hook"
     },
     "pcs-frontend/tests/pages/results/change_notice_action.test.tsx": {
@@ -46828,75 +46828,75 @@
     },
     "pcs-backend/app/api/v1/ai/routes.py": {
       "description": "AI 预留路由（P10-A · Task T9）—— **一律 501**。",
-      "tokens": 2776,
-      "hash": "7dd434d025084d04",
-      "size": 12619,
-      "mtimeMs": 1797594720089.082,
-      "updatedAt": "2026-12-18T11:52:00.150Z",
+      "tokens": 2895,
+      "hash": "3bd75c7281a0ee3d",
+      "size": 13035,
+      "mtimeMs": 1797701881495.536,
+      "updatedAt": "2026-12-19T17:38:01.553Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_ai_egress_guard",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 145,
+          "startLine": 93,
+          "endLine": 148,
           "tokens": 515
         },
         {
           "name": "_ai_body",
           "kind": "fn",
-          "startLine": 146,
-          "endLine": 156,
+          "startLine": 149,
+          "endLine": 159,
           "tokens": 80
         },
         {
           "name": "_ai_project_id",
           "kind": "fn",
-          "startLine": 157,
-          "endLine": 171,
+          "startLine": 160,
+          "endLine": 174,
           "tokens": 148
         },
         {
           "name": "_ai_project_role_guard",
           "kind": "fn",
-          "startLine": 172,
-          "endLine": 252,
-          "tokens": 727
+          "startLine": 175,
+          "endLine": 255,
+          "tokens": 729
         },
         {
           "name": "ai_intent",
           "kind": "fn",
-          "startLine": 253,
-          "endLine": 268,
-          "tokens": 114
+          "startLine": 256,
+          "endLine": 272,
+          "tokens": 134
         },
         {
           "name": "ai_knowledge_search",
           "kind": "fn",
-          "startLine": 269,
-          "endLine": 284,
-          "tokens": 122
+          "startLine": 273,
+          "endLine": 289,
+          "tokens": 141
         },
         {
           "name": "ai_equipment_recommend",
           "kind": "fn",
-          "startLine": 285,
-          "endLine": 300,
-          "tokens": 118
+          "startLine": 290,
+          "endLine": 306,
+          "tokens": 137
         },
         {
           "name": "ai_explain",
           "kind": "fn",
-          "startLine": 301,
-          "endLine": 316,
-          "tokens": 114
+          "startLine": 307,
+          "endLine": 323,
+          "tokens": 133
         },
         {
           "name": "ai_document_extract",
           "kind": "fn",
-          "startLine": 317,
-          "endLine": 327,
-          "tokens": 86
+          "startLine": 324,
+          "endLine": 335,
+          "tokens": 105
         }
       ]
     },
@@ -81980,11 +81980,11 @@
     },
     "docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md": {
       "description": "SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表",
-      "tokens": 5493,
-      "hash": "68390d655e84b92c",
-      "size": 34353,
-      "mtimeMs": 1797603568562.02,
-      "updatedAt": "2026-12-18T14:19:28.619Z",
+      "tokens": 5546,
+      "hash": "3e90a20d5450434e",
+      "size": 34722,
+      "mtimeMs": 1797701982297.3625,
+      "updatedAt": "2026-12-19T17:39:42.359Z",
       "source": "hook"
     },
     "pcs-backend/alembic/versions/p10_030_project_issuance_matrix_bindings.py": {
@@ -83567,11 +83567,11 @@
     },
     "pcs-backend/tests/api/v1/test_ai_project_role_guard.py": {
       "description": "AI 端点的**项目角色闸**（批 2 Task 11 · `TODO-150`）。",
-      "tokens": 2244,
-      "hash": "06366ad6a079cbd7",
-      "size": 9422,
-      "mtimeMs": 1797594974141.1445,
-      "updatedAt": "2026-12-18T11:56:14.195Z",
+      "tokens": 2307,
+      "hash": "22a46990516036a7",
+      "size": 9676,
+      "mtimeMs": 1797701885953.5266,
+      "updatedAt": "2026-12-19T17:38:06.018Z",
       "source": "hook",
       "symbols": [
         {
@@ -83614,14 +83614,14 @@
           "kind": "fn",
           "startLine": 136,
           "endLine": 159,
-          "tokens": 249
+          "tokens": 251
         },
         {
           "name": "test_ai_without_project_context_is_403",
           "kind": "fn",
           "startLine": 160,
           "endLine": 172,
-          "tokens": 118
+          "tokens": 119
         },
         {
           "name": "test_ai_cross_project_user_is_404",
@@ -83641,8 +83641,8 @@
           "name": "test_ai_role_set_is_in_meta_error_codes",
           "kind": "fn",
           "startLine": 216,
-          "endLine": 232,
-          "tokens": 180
+          "endLine": 236,
+          "tokens": 240
         }
       ]
     },
@@ -86163,6 +86163,24 @@
       "size": 9712,
       "mtimeMs": 1797691606023.7869,
       "updatedAt": "2026-12-19T14:46:46.078Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-20-cleanup-batch8-implementation.md": {
+      "description": "清理批 8 · 发布与签署矩阵实施计划（TODO-327/332/333/334/335/346）",
+      "tokens": 756,
+      "hash": "a5db774d6d91284a",
+      "size": 4437,
+      "mtimeMs": 1797701876248.5466,
+      "updatedAt": "2026-12-19T17:37:56.300Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch8.md": {
+      "description": "QA 报告 —— 「完全清理」批 8（发布与签署矩阵 · 6 条）",
+      "tokens": 1919,
+      "hash": "2000f31498485ce4",
+      "size": 10475,
+      "mtimeMs": 1797705655676.1091,
+      "updatedAt": "2026-12-19T18:40:55.737Z",
       "source": "hook"
     }
   }

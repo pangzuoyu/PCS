@@ -75,7 +75,10 @@ _AI_501 = {
     # ⇒ ⇒ ⇒ 这是**会发生**的响应 ⇒ ⇒ ⇒ 契约必须如实描述。
     403: {
         "model": ErrorResponse,
-        "description": "项目角色不足（DESIGNER / PROJECT_LEAD）",
+        "description": (
+            "项目角色不足（`code=AI_PROJECT_ROLE_FORBIDDEN` · "
+            "DESIGNER / PROJECT_LEAD）"
+        ),
     },
 }
 
@@ -211,7 +214,7 @@ async def _ai_project_role_guard(
     if not isinstance(context, dict):
         raise PcsError(
             "AI 调用必须带项目上下文（context.projectId）",
-            code="PROJECT_ROLE_FORBIDDEN",
+            code="AI_PROJECT_ROLE_FORBIDDEN",
             status=403,
         )
     project_id = _ai_project_id(context)
@@ -238,7 +241,7 @@ async def _ai_project_role_guard(
         # ⇒ ⇒ ⇒ ⇒ 故此处逐字写（与 `_AI_PROJECT_ROLES` 同处一个模块）。
         raise PcsError(
             "AI 调用需要项目内角色 DESIGNER 或 PROJECT_LEAD（项目内角色不足）",
-            code="PROJECT_ROLE_FORBIDDEN",
+            code="AI_PROJECT_ROLE_FORBIDDEN",
             status=403,
         ) from exc
 

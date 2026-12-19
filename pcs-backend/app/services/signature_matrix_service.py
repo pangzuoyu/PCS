@@ -240,6 +240,11 @@ class SignatureMatrixService:
     #:
     #: ⚠️ **全局单例**（与 `CHANGE_NOTICE_3_LEVEL` 同形）：固定名 + ACTIVE
     #: ⇒ 多个项目共用**同一份** ⇒ 「谁该签这一步」只有一个答案。
+    #:
+    #: ⚠️ **仅批准链默认模板，不是签发矩阵**（人裁 2026-12-19 · TODO-327）：
+    #: 它 `doc_type == "RECORD"` ⇒ 不参与交付物签发（11 值目的守卫亦豁免，
+    #: TODO-332）⇒ 用它签交付物签不出来是**预期行为**，不是缺陷；
+    #: 不改 `doc_type` 词表。
     DEFAULT_RECORD_MATRIX_NAME = "DEFAULT_RECORD_3_LEVEL"
 
     #: 记录级矩阵的模块标识（`ProjectSignatureMatrixBinding.module`）
@@ -439,6 +444,15 @@ class SignatureMatrixService:
         )
 
     @classmethod
+    def is_approval_chain_matrix(cls, doc_type: str) -> bool:
+        """批准链矩阵（项目 × 模块）⇒ 豁免 11 值守卫（人裁 2026-12-19 · TODO-332）。
+
+        批准链矩阵不参与签发 ⇒ 它的 `version_purpose` 只是历史占位字段
+        （内置记录级矩阵写 `ISSUED_FOR_USE`）⇒ ⇒ ⇒ 不要求 ∈ 11 值。
+        签发链矩阵（其他 `doc_type`）仍严格校验 11 值。
+        """
+        return doc_type == cls.RECORD_MODULE
+
     @classmethod
     def _assert_matrix_purpose_allowed(cls, version_purpose: str) -> None:
         """矩阵的 `version_purpose` 必须 ∈ **矩阵侧允许集 11 值**。
@@ -453,6 +467,10 @@ class SignatureMatrixService:
         ⇒ 版本侧 **13 值不动**（代码 / 合并数据字典 / SPEC 全不动）⇒ ⇒ ⇒
         矩阵侧**允许集** = 13 − 2 = 11 ⇒ ⇒ ⇒ **零 schema 变更**
         （词表在 `app/core/enums.py`：`MATRIX_VERSION_PURPOSES`）。
+
+        ⚠️ **批准链矩阵豁免**（人裁 2026-12-19 · TODO-332）：批准链矩阵
+        （`doc_type == "RECORD"`）不参与签发 ⇒ 不走本守卫；
+        签发链矩阵严格 11 值。
 
         ⚠️ **422 而不是 400/409**：请求本身合法（是个字符串），但**取值**
         不在这张矩阵能承担的语义范围内 ⇒ ⇒ ⇒ 与「步骤不合法」同类
@@ -483,8 +501,10 @@ class SignatureMatrixService:
         ⚠️ **矩阵侧允许集 = 11 值**（人裁 2026-12-18 §③）：内部审查 2 值
         （`INTER_DISCIPLINE_CHECK` / `INTERNAL_REVIEW`）**不属于签署**
         ⇒ ⇒ ⇒ 矩阵上不许写它们 ⇒ ⇒ ⇒ 422（不静默接受）。
+        ⚠️ 批准链矩阵（`doc_type == "RECORD"`）豁免（人裁 2026-12-19 · TODO-332）。
         """
-        cls._assert_matrix_purpose_allowed(version_purpose)
+        if not cls.is_approval_chain_matrix(doc_type):
+            cls._assert_matrix_purpose_allowed(version_purpose)
         validated = cls.validate_steps(steps)
         await cls._assert_name_free(db, matrix_name=matrix_name, status=status)
         matrix = SignatureMatrix(
@@ -595,10 +615,16 @@ class SignatureMatrixService:
                     db, matrix=matrix, new_doc_type=doc_type
                 )
             matrix.doc_type = doc_type
-        if version_purpose is not None:
+        effective_doc_type = doc_type if doc_type is not None else matrix.doc_type
+        effective_purpose = (
+            version_purpose if version_purpose is not None else matrix.version_purpose
+        )
+        if not cls.is_approval_chain_matrix(effective_doc_type):
             # ⚠️ **矩阵侧允许集 = 11 值**（人裁 2026-12-18 §③）⇒ 改目的
-            #    也在**写入侧**拦 ⇒ 不给「改出一个不属于签署的矩阵」留口子。
-            cls._assert_matrix_purpose_allowed(version_purpose)
+            #    也在**写入侧**拦；批准链矩阵豁免（TODO-332）。
+            #    从批准链改成签发链且未显式改目的时，也要校验存量目的。
+            cls._assert_matrix_purpose_allowed(effective_purpose)
+        if version_purpose is not None:
             matrix.version_purpose = version_purpose
         if status is not None:
             matrix.status = status

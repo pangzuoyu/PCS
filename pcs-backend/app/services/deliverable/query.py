@@ -130,6 +130,59 @@ class DeliverableService:
                 out[deliverable_id] = version_id
         return out
 
+    #: 发布即新建交付物的类型（TODO-334：重发不覆盖旧单，靠列表标注取代关系）
+    SUPERSEDED_TRACKED_TYPES: tuple[str, ...] = ("EQUIP_LIST",)
+
+    @classmethod
+    async def superseded_by_map(
+        cls,
+        db: AsyncSession,
+        *,
+        project_ids: Sequence[uuid.UUID],
+    ) -> dict[uuid.UUID, uuid.UUID]:
+        """返回 `{被取代的 deliverable_id: 现行版 deliverable_id}`。
+
+        人裁 2026-12-19 · TODO-334：发布仍建新交付物 ⇒ 列表/详情需要能分辨
+        「已被取代 / 现行版」。对每个项目、每个受管类型，按
+        `(created_at desc, doc_no desc, deliverable_id desc)` 取最新一张为现行版，
+        其余都指向它。非受管类型不在返回字典里（`superseded=False`）。
+        """
+        pids = list(dict.fromkeys(project_ids))
+        if not pids:
+            return {}
+        rows = (
+            await db.execute(
+                select(
+                    Deliverable.deliverable_id,
+                    Deliverable.project_id,
+                    Deliverable.deliverable_type,
+                )
+                .where(
+                    Deliverable.project_id.in_(pids),
+                    Deliverable.deliverable_type.in_(cls.SUPERSEDED_TRACKED_TYPES),
+                )
+                .order_by(
+                    Deliverable.project_id,
+                    Deliverable.deliverable_type,
+                    Deliverable.created_at.desc(),
+                    Deliverable.doc_no.desc(),
+                    Deliverable.deliverable_id.desc(),
+                )
+            )
+        ).all()
+        latest: dict[tuple[uuid.UUID, str], uuid.UUID] = {}
+        ordered: list[tuple[uuid.UUID, uuid.UUID, str]] = []
+        for deliverable_id, project_id, doc_type in rows:
+            key = (project_id, doc_type)
+            ordered.append((deliverable_id, project_id, doc_type))
+            latest.setdefault(key, deliverable_id)
+        out: dict[uuid.UUID, uuid.UUID] = {}
+        for deliverable_id, project_id, doc_type in ordered:
+            current = latest[(project_id, doc_type)]
+            if deliverable_id != current:
+                out[deliverable_id] = current
+        return out
+
     @classmethod
     async def get_or_404(
         cls, db: AsyncSession, *, deliverable_id: uuid.UUID
