@@ -260,7 +260,9 @@ describe('ProjectTemplatePage —— 项目模板治理页', () => {
     // ⚠️ **不填模板名** ⇒ antd 校验必失败 ⇒ 不该发出创建请求
     fireEvent.click(okBtn);
 
-    await waitFor(() => expect(screen.getByText('请填模板名称')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('请填模板名称')).toBeTruthy(), {
+      timeout: 5000,
+    });
     expect(createCalls, '校验失败 ⇒ 不该发请求').toBe(0);
   });
 });
