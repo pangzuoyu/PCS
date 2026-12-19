@@ -90,6 +90,8 @@ _COST_EST_UPDATE_FIELDS: frozenset[str] = frozenset(
         "cepci_index_target",
         "correlation_source",
         "scaling_exponent",
+        # 批 4b（TODO-026）：SUP-014 §2.1 数据表子结构（客户端透传容器）
+        "data_sheet_json",
     }
 )
 

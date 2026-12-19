@@ -169,55 +169,107 @@ git add -A && git commit -m "feat(batch4a): 补后端载荷 schema（TODO-039 ·
 ## Task 2 · 子批 4b · 12 类 `data_sheet_json` 展开（`TODO-026` · 试点先行）
 
 **Files**:
-- Modify: `pcs-backend/app/models/calc.py`（试点 4~6 个结果类加 `data_sheet_json: JSONB`）
-- Create: `pcs-backend/alembic/versions/p10_0xx_add_data_sheet_json.py`（**幂等**）
-- Modify: 各模块的 service（写入时填 `data_sheet_json`）
+- Modify: `pcs-backend/app/models/calc.py`（试点 4 个结果类加 `data_sheet_json: JSONB`）
+- Create: `pcs-backend/app/schemas/data_sheet.py`（**具名** Pydantic 模型 · 每模块一个）
+- Create: `pcs-backend/alembic/versions/p10_031_add_data_sheet_json.py`（**幂等**）
+- Modify: 各模块的 schema + service（透传 `data_sheet_json`）
 - Test: `pcs-backend/tests/models/test_data_sheet_json.py`（新）
 
 **Interfaces**:
-- 产出：每个结果类的 `data_sheet_json` 顶层键 = DICT-007 该模块的**子结构名清单**（见下表）。
+- 产出：每个结果类的 `data_sheet_json` 顶层键 = DICT-007 该模块的**子结构名清单**（见下表）⇒ 契约里是**具名模型**。
 - 消费：子批 4c（契约新增字段 ⇒ 库存重算）。
 
-- [ ] **Step 1: 定试点类清单（B4-3）**
+- [x] **Step 1: 定试点类清单（B4-3）** ✅ **已核（2026-12-19）· 清单已改**
 
-**试点 5 类**（子结构在 DICT-007 里**已命名**且**服务层已算出这些值** ⇒ 改动可控）：
+**原清单（5 类）作废** —— 三条事实推翻它：
 
-| 类 | 模块 | `data_sheet_json` 顶层键（DICT-007 出处）|
+| 事实 | 证据 |
+|---|---|
+| ① `data_sheet_json` **服务端无人组装** —— 冷却塔那列是**客户端透传**（ORM `:1064` → schema `:332/369/438` → 白名单 `:156/221` → API `:317-326` `model_dump` 逐字落库）⇒ 模板 = **可空 JSONB 列 + 契约字段 + 白名单**，不是 builder | 全仓 grep `data_sheet_json` 仅 9 处，**零处赋值** |
+| ② DICT-007 **只对 9 个模块**定义了数据表章节 ⇒ **其余模块无键清单 ⇒ 不硬造** | `spec/PCS-DICT-007：…V3.0.整合版.md` §1.2（9 模块）+ §1.3（6 个「已平铺」模块）+ SUP-004/006/013/014 + DICT-009 |
+| ③ **有数据表章节** ≠ **能落地** —— 还要有**结果行读写 API** 才能把字段送进契约 | 只有 `cool_tower`/`filtration`/`cost_est`/`flare`/`psychro`/`open_channel` 有 `POST /results`（`grep '"/results' app/api/v1/*.py`）|
+
+⇒ **试点 4 类**（条件 = ① 有 DICT 数据表章节 **且** ② 有 API 载体）：
+
+| 类 | 表 | DICT-007 出处 | 顶层键 | API 载体 |
+|---|---|---|---|---|
+| `FiltrationResult` | `filtration_results` | §9.1（第十部分）| `general`/`process_conditions`/`construction`/`screen_mesh_table`/`nozzles`/`materials`/`notes`（7）| `POST/PATCH /filtration/results` ✔ |
+| `CostEstResult` | `cost_est_results` | SUP-014 §2.1 | `metadata`/`cost_summary`/`cost_categories`/`risk_factors`/`monte_carlo_results`/`contingency_recommendation`/`validation_checks`（7）| `POST/PATCH /cost-est/results` ✔ |
+| `SepEquipResult` | `sep_equip_results` | 第八部分 | `equip_type`/`dimensions`/`efficiency_pct`/`pressure_drop_kpa`/`cut_diameter_micron`/`method`（6）| `POST /sep-equip/calculate`（随请求带入）|
+| `VesselResult` | `vessel_results` | 第二部分 §2.2 | `general`/`process_design`/`mechanical_design`/`materials`/`fabrication_inspection`/`weights`/`nozzles`/`remarks`/`sketch_ref`（**9**）| `POST /vessel/calculate`（随请求带入）|
+
+⚠️ **`VesselResult` 的 §2.2 只覆盖卧式/立式容器** —— 板式塔/填料塔/球罐/反应器 4 个变体（§2.3~2.5）**结构不同** ⇒ 试点只做 §2.2，变体留铺开批。
+
+**残留判定（不硬造 · 逐条给理由）** ⇒ 落 `docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md`：
+
+| 模块 | 判定 | 理由 |
 |---|---|---|
-| `FiltrationResult` | FILTRATION | `general` / `process_conditions` / `construction` / `screen_mesh_table` / `nozzles` / `materials` / `notes`（第十部分 §10.1）|
-| `SepEquipResult` | SEP_EQUIP | `equip_type` / `dimensions` / `efficiency` / `pressure_drop` / `cut_diameter` / `method`（第九部分）|
-| `OpenChannelResult` | OPEN_CHANNEL | `cross_section`（第八部分 · 3 断面）|
-| `PsychroResult` | PSYCHRO | 6 种 `calc_type` 各自的键（第七部分）|
-| `PipeNetworkResult` | PIPE_NET | `topology_json` / `convergence_log_json` / `flow_distribution_json`（第五部分）|
+| `OpenChannelResult` | 残留 | DICT 第八部分的数据表**已以 `cross_section_json` 列存在** ⇒ 重复造列 |
+| `PsychroResult` | 残留 | 第七部分 = 6 种 `calc_type` 的 `input_json`/`output_json`（已在列）⇒ 非数据表 |
+| `PipeNetworkResult` | 残留 | 第五部分 = `topology_json`/`convergence_log_json`/`flow_distribution_json` 三列（已在列）|
+| `FlareSystemResult` | 残留 | 第六部分 = `radiation_check_json`（已在列）|
+| `FlashResult` | 残留 | 第四部分 = 8 种 `calc_type` 的 input/output（已在列）⇒ 无数据表章节 |
+| `HeatResult` | 残留 | 第三部分有 ACHE 数据表（12 键）但 **`spec/` 里只有键名没有叶子字段** ⇒ 且 heat 无结果行 API ⇒ 本批不做 |
+| `TwoPhaseResult` / `ThermosiphonCirculationResult` | 残留 | DICT-007 **无对应章节** ⇒ 无键清单 ⇒ 不硬造 |
 
-⚠️ **试点清单是本 Step 的产物** ⇒ 动手前**先读** DICT-007 对应章节 + 各 service 现有返回，**确认这 5 类的服务层真能填出这些键** ⇒ ⇒ 若某类服务层**没有**这些值（只能算子集）⇒ **换成该模块 DICT 章节已定义且服务层有的那一类**，**并在本计划里改清单**。
+⚠️ 类名以 ORM 为准：**`ThermosiphonCirculationResult`**（不是 `ThermosiphonResult`）· `VesselResult` / `SepEquipResult` / `FiltrationResult` / `CostEstResult` 均在 `app/models/calc.py`。
 
-- [ ] **Step 2: 写失败测试**
+- [x] **Step 2: 写失败测试**
 
 `pcs-backend/tests/models/test_data_sheet_json.py`：
-- 5 个试点类各一例：建记录 ⇒ 跑服务层计算 ⇒ 断言 `data_sheet_json` 非空 ∧ **顶层键集合 == 试点清单的键集合**（不多不少）；
-- 断言 `data_sheet_json` 是 **JSONB** 且**可空**（存量行 = NULL ⇒ 不编历史）。
+- 试点 4 类各一例：建/算一条记录（带 `data_sheet_json`）⇒ 断言落库后 **顶层键集合 == Step 1 清单的键集合**（不多不少）∧ **值逐字往返**（透传语义）；
+- 断言 `data_sheet_json` 是 **JSONB** 且**可空**（存量行 = NULL ⇒ 不编历史）；
+- 断言**不带**该字段时落库为 NULL（默认路径零行为变化）。
+
+⚠️ **加断言 ORM↔迁移注释逐字一致**（`alembic check` **不比注释** ⇒ 只能手核）。
 
 Run: `uv run pytest tests/models/test_data_sheet_json.py -v` ⇒ Expected: **FAIL**（列还没有）
 
-- [ ] **Step 3: 加列（ORM + 幂等迁移）**
+- [x] **Step 3: 加列（ORM + 幂等迁移）**
 
-`app/models/calc.py` 5 个试点类各加：
+`app/models/calc.py` 试点 4 类各加（**同名同型** ⇒ 跨表一致）：
 ```python
 data_sheet_json: Mapped[dict | None] = mapped_column(
-    JSONB, comment="PCS-DICT-007 §<章节> 的数据表子结构（见 docs/PCS-NOTE-SPEC-*.md）",
+    JSONB, comment="PCS-DICT-007 <章节> 的数据表子结构（见 docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md）",
 )
 ```
-⚠️ 列名 `data_sheet_json` 与 `CoolingTowerResult` **同名同型** ⇒ ⇒ ⇒ 跨表一致。
-迁移 `alembic/versions/p10_0xx_add_data_sheet_json.py`：**只加列**（`postgresql.JSONB` + nullable）⇒ 幂等 ⇒ ⇒ ⇒ **不改已有列** ⇒ ⇒ ⇒ **存量行 = NULL**。
+迁移 `alembic/versions/p10_031_add_data_sheet_json.py`（`down_revision = "p10_030"`）：**只加列**（`postgresql.JSONB` + nullable）⇒ 幂等 ⇒ ⇒ ⇒ **不改已有列** ⇒ ⇒ ⇒ **存量行 = NULL**。
 
-⚠️ **改 `alembic/versions/*` ⇒ 必须手动核对 ORM 列同步**（5 个表 × 1 列 ⇒ 逐个核）。
+⚠️ **改 `alembic/versions/*` ⇒ 必须手动核对 ORM 列同步**（4 个表 × 1 列 ⇒ 逐个核）。
 
-- [ ] **Step 4: 服务层填 `data_sheet_json`**
+⚠️ **加列 ⇒ 存量行的 `record_hash` 过期 ⇒ ⇒ ⇒ 必须回填（脚本）**：
+`compute_record_hash`（`app/services/calc_lineage.py`）遍历**全部**列
+⇒ 加列 ⇒ 哈希载荷多了 `"data_sheet_json": None` ⇒ ⇒ ⇒ 存量行首次
+`STALE_RESOLVED` 会**误报** `hash_changed`。
+⚠️ **`vessel_results` 还有第二处影响**：`VesselResult` 在 CIA 扫描集里
+（`app/services/cia_engine.py::_CIA_SCAN_CLASSES`）⇒ ⇒ ⇒ 比对基准
+`data_lineage.change_diff_json["hash"]`（= `_compute_hash(record)`，含全部非
+PK 列）⇒ ⇒ ⇒ 加列 ⇒ ⇒ ⇒ 基准也过期 ⇒ ⇒ ⇒ **回填脚本一并刷新基线**
+（否则首轮 CIA 扫描会把存量行**误标 STALE**）。
+⇒ ⇒ ⇒ 脚本 `pcs-backend/scripts/backfill_data_sheet_json_record_hash.py`
+（**幂等** · `--dry-run` · 口令只从 `.env` 的 `DATABASE_URL` 读）。
+⚠️ **迁移里不能 import app 代码** ⇒ ⇒ ⇒ 回填**只能**放脚本。
 
-各试点类的 service 在写记录时**同时**填平铺字段 + `data_sheet_json` ⇒ ⇒ ⇒ ⚠️ **平铺字段不删**（`CoolingTowerResult` 是「双轨」⇒ 试点类照抄这个形状）。
+- [x] **Step 4: 透传 `data_sheet_json`（不是「服务端算」）**
 
-- [ ] **Step 5: 试点闸门（先别铺开）**
+⚠️ **已核（Step 1 事实①）：服务端无人组装数据表** ⇒ ⇒ ⇒ 试点**照冷却塔透传**：
+- **有结果行 CRUD 的 2 类**（`FiltrationResult` / `CostEstResult`）⇒ `Create`/`Update`/**Response** 三个 schema 各加一个字段 + service 白名单各加一项 ⇒ ⇒ ⇒ **逐字往返**。
+- **只有 calculate 端点的 2 类**（`SepEquipResult` / `VesselResult`）⇒ **calculate 请求体**加该字段 ⇒ service 落库 ⇒ 与同表 `input_json`/`output_json` 同为「写多读少」（它们的 calculate 响应也不回显容器 ⇒ 一致，不新造例外）。
+- ⚠️ **平铺字段不删**（双轨 ⇒ 与冷却塔同形）· ⚠️ **不做「服务端按 DICT 组装」** ⇒ 那是另一个功能（需逐模块设计 + 会造值）⇒ **不在本批**。
+
+- [x] **Step 5: 试点闸门（先别铺开）** ✅ **2026-12-19 全绿**
+
+**试点闸门实测（2026-12-19）**：
+
+| 项 | 结果 |
+|---|---|
+| `uv run pytest tests/models/test_data_sheet_json.py -v` | **PASS** |
+| 默认车道 `bash scripts/pytest_default.sh` | **exit 0** ⇒ `8129 passed, 394 skipped`（4a 基线 8100/394 ⇒ **+29 passed** · **skip 未变** ⇒ 加覆盖非退化）|
+| `pcs` 库 `alembic check` | **exit 0** ⇒ `p10_031 (head)` |
+| `pcs_test` 库（**独立进程**）`upgrade` + `check` | **exit 0** ⇒ `p10_031 (head)` |
+| **直查库**（不信命令输出）| `alembic_version = p10_031` · 4 张试点表 `data_sheet_json` 均 **JSONB · nullable=YES** · 注释逐字一致 |
+
+⚠️ **直查库脚本一度报「3 张表缺列」** —— 那是**预期**（`restriction_results` / `cv_results` / `pump_results` 属**铺开批** `p10_032` ⇒ 试点状态本就没有）⇒ ⇒ ⇒ 该脚本按 7 张表全查 ⇒ 铺开后复跑才应全绿。
 
 Run: `uv run pytest tests/models/test_data_sheet_json.py -v` ⇒ **PASS**
 Run: `cd pcs-backend && uv run alembic check` ⇒ exit 0（**在本库**）
@@ -227,19 +279,29 @@ Run: `cd pcs-backend && bash scripts/check_migration_idempotency.py` ⇒ exit 0
 - [ ] **Step 6: Commit（试点）**
 
 ```bash
-git add -A && git commit -m "feat(batch4b): 5 个结果类试点 data_sheet_json（TODO-026 · B4-3）"
+git add -A && git commit -m "feat(batch4b): 4 个结果类试点 data_sheet_json（TODO-026 · B4-3）"
 ```
 
-- [ ] **Step 7: 铺开剩余 7 类**
+- [ ] **Step 7: 铺开剩余 3 类 + VESSEL 变体**
 
-试点绿灯后，把同一模板套到剩余 **7** 类：`FlashResult` · `PumpResult` · `VesselResult` · `HeatResult` · `CvResult` · `RestrictionResult` · `FlareResult`（`TwoPhaseResult` / `ThermosiphonResult` 若 DICT-007 无对应章节 ⇒ **登记残留，不硬造**）。
-⇒ 同一测试文件里每类一例，断言顶层键 == DICT-007 该章节的键集合。
+试点绿灯后，把同一模板套到**仍有 DICT 数据表章节**的模块：
+
+| 类 | DICT 出处 | 顶层键 | API 载体 |
+|---|---|---|---|
+| `RestrictionResult` | SUP-013 §2.1 | `general`/`process_conditions`/`orifice_plate`/`meter_run`/`options`/`purchase`/`notes`（7）| `POST /restriction/calculate` |
+| `CvResult` | SUP-004 §2.1 | 19 键（`item_no`…`data_source`）| `POST /cv/calculate` |
+| `PumpResult` | SUP-006 §12.1 | 17 键 | `POST /pump/calc-chain` |
+
+⚠️ **`VesselResult` 的 4 个变体**（§2.3 板式塔 / §2.4 球罐 / §2.5 反应器 / 填料塔）⇒ 各自一个具名模型 ⇒ 契约里是**并集**。
+⚠️ **`PsvResult`**（DICT-009 第三部分 · 10 键）⇒ **不在 TODO-026 的 12 类里** ⇒ 本批不做，NOTE 里登记为「下一批候选」。
+⚠️ 残留模块（Step 1 的表）⇒ **不硬造** ⇒ NOTE 里逐条写理由。
 
 - [ ] **Step 8: 契约 + SPEC 修订登记**
 
-契约：结果类的响应模型加 `data_sheet_json`（类型 = `dict | None` ⇒ **不是裸 object**？⇒ ⚠️ `dict` 在 OpenAPI 里就是 `additionalProperties: true` 的裸 object ⇒ ⇒ ⇒ **算裸字段** ⇒ ⇒ ⇒ **棘轮会涨** ⇒ ⇒ ⇒ 必须**逐条登记豁免**（`check_openapi_payload_coverage.py` 的豁免机制）⇒ 或给 `data_sheet_json` 一个**具名 schema**（`DataSheetJson`）⇒ ⇒ ⇒ **首选具名 schema**（一个泛型 schema 复用 ⇒ 零新增裸字段）。
-⚠️ **`data_sheet_json` 的内容随模块不同 ⇒ 具名 schema 会失真** ⇒ ⇒ ⇒ 处置：**登记豁免 + 在 NOTE 里写明「这是 JSONB 容器列，不是结构化载荷」** ⇒ ⇒ ⇒ 与 §3.4 约束①（载荷模型）**分开记账**。
-SPEC：出 `docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md`（**不改 DICT-007 原件**）。
+契约：新增**具名** Pydantic 模型（`app/schemas/data_sheet.py` · 每模块一个）⇒ 字段类型 = `XxxDataSheet | None` ⇒ OpenAPI 里是 `$ref` ⇒ ⇒ ⇒ **不是裸字段**。
+⚠️ **实测（2026-12-19）**：`dict | None` 在 Pydantic v2 出 `anyOf` ⇒ 闸的 `_TYPED_KEYS` 命中 ⇒ **也算非裸** ⇒ ⇒ ⇒ **裸字段棘轮不涨**（50 保持）⇒ ⇒ ⇒ **不需要豁免**、**不改闸**（原草稿写「必须逐条登记豁免（该脚本的豁免机制）」—— **该脚本没有豁免机制**，该句作废）。
+⚠️ 模型叶子：CV 的 19 个叶子**全是标量**（SUP-004 §2.2 有类型表）⇒ 精确建模；FILTRATION/RESTRICTION/COST_EST/VESSEL 的叶子是**子对象/数组**（DICT 有完整字段表）⇒ 本批只钉**顶层键**，叶子用 `dict[str, Any] | None` / `list[...] | None` ⇒ **叶子级精确建模登记为延后项**。
+SPEC：出 `docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md`（**不改 DICT-007 原件**）⇒ 含：① 逐模块判定表（做了 / 残留 + 理由）② 列名与结构名的对应（`data_sheet_json` 列 ↔ `xxx_data_sheet_json` **结构名**，DICT-007 §2.1 枚举映射证明「一列多结构」）③ 叶子级建模延后说明。
 
 - [ ] **Step 9: 滚基线 + 重生成 + 全量闸门 + Commit**
 

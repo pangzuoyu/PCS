@@ -96,6 +96,7 @@ async def persist_vessel_calculate(
     sizing_input: VesselSizingInput,
     hydraulics_input: VesselHydraulicsInput,
     sizing_spec_input: TwoPhaseSeparatorSizingInput | None = None,
+    data_sheet_json: dict[str, Any] | None = None,
     actor: uuid.UUID | None = None,
 ) -> dict[str, Any]:
     """vessel 计算落库：sizing + hydraulics + 可选 sizing_spec（C-08 V1.2）。
@@ -106,6 +107,8 @@ async def persist_vessel_calculate(
         sizing_input: VesselSizingInput dataclass
         hydraulics_input: VesselHydraulicsInput dataclass
         sizing_spec_input: P6-4 T2 TwoPhaseSeparatorSizingInput（None = V1.0 兼容）
+        data_sheet_json: PCS-DICT-007 第二部分 §2.2 数据表子结构（批 4b · TODO-026）
+            —— **客户端透传容器**（服务端不解释、不组装）⇒ None = 该行不带数据表
 
     Returns:
         {
@@ -162,6 +165,8 @@ async def persist_vessel_calculate(
         "workspace_id": stream.workspace_id,
         "input_json": input_json,
         "output_json": output_json,
+        # 批 4b（TODO-026）：数据表子结构逐字落库（None = 该行不带数据表）
+        "data_sheet_json": data_sheet_json,
     }
     if sizing_spec_input is not None:
         input_json["sizing_spec"] = _dataclass_to_dict(sizing_spec_input)

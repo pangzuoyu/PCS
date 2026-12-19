@@ -449,6 +449,11 @@ class VesselResult(TaggedRecordMixin, Base):
     residence_time_s: Mapped[float | None] = mapped_column(
         Float, comment="实际停留时间 V_total / Q_per_vessel_m3_s [WS-CA-PR-010 §5]",
     )
+    # 批 4b（TODO-026）：PCS-DICT-007 第二部分 §2.2 数据表子结构（客户端透传容器）
+    data_sheet_json: Mapped[dict | None] = mapped_column(
+        JSONB,
+        comment="PCS-DICT-007 第二部分 §2.2 vessel_data_sheet_json（客户端透传）",
+    )
 
 
 class ReliefResult(RecordMixin, Base):
@@ -676,6 +681,11 @@ class SepEquipResult(TaggedRecordMixin, Base):
     sep_equip_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     input_json: Mapped[dict] = mapped_column(JSONB)
     output_json: Mapped[dict] = mapped_column(JSONB)
+    # 批 4b（TODO-026）：PCS-DICT-007 第八部分 数据表子结构（客户端透传容器）
+    data_sheet_json: Mapped[dict | None] = mapped_column(
+        JSONB,
+        comment="PCS-DICT-007 第八部分 sep_equip_data_sheet_json（客户端透传）",
+    )
 
 
 class HeatResult(TaggedRecordMixin, Base):
@@ -1230,6 +1240,11 @@ class FiltrationResult(TaggedRecordMixin, Base):
     filter_velocity: Mapped[float | None] = mapped_column(
         Float, comment="m/s 过滤速率"
     )
+    # 批 4b（TODO-026）：PCS-DICT-007 §9.1 数据表子结构（客户端透传容器）
+    data_sheet_json: Mapped[dict | None] = mapped_column(
+        JSONB,
+        comment="PCS-DICT-007 第九部分 §9.1 filtration_data_sheet_json（客户端透传）",
+    )
 
 
 class CostEstResult(Base):
@@ -1287,6 +1302,11 @@ class CostEstResult(Base):
         nullable=False,
         default="",
         comment="SHA-256，数值规范化舍入 6 位有效数字，仅设计参数参与；未计算时空串",
+    )
+    # 批 4b（TODO-026）：SUP-014 §2.1 数据表子结构（客户端透传容器）
+    data_sheet_json: Mapped[dict | None] = mapped_column(
+        JSONB,
+        comment="PCS-DICT-007-SUP-014 §2.1 cost_estimate_json（客户端透传）",
     )
     created_at = mapped_column(DateTime(timezone=True))
 

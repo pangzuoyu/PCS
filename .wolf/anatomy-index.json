@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-19T03:22:52.419Z",
-    "fileCount": 2202,
+    "lastScanned": "2026-12-19T04:01:14.554Z",
+    "fileCount": 2212,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "16a91219b1ad4fb7e7ca5ca892389f345cd5282c846de22aedaeecae924cca3c",
-    "storeUpdatedAt": "2026-12-19T03:22:52.435Z",
-    "rootHash": "b8aa1860ca76a668"
+    "renderedHash": "399545e9332ab237aa4f0d6ef4149e6255094e4c2e514ed17d9674a7080ceeea",
+    "storeUpdatedAt": "2026-12-19T04:01:14.571Z",
+    "rootHash": "cdbbe3cdc5dbed86"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -14119,47 +14119,40 @@
     },
     "pcs-backend/app/api/v1/sep_equip.py": {
       "description": "P5-2-4 SEP_EQUIP API：POST /calculate 端点契约。",
-      "tokens": 1773,
-      "hash": "65b4a2669e8fc8de",
-      "size": 6690,
-      "mtimeMs": 1790987306658.8308,
-      "updatedAt": "2026-10-03T00:28:26.705Z",
+      "tokens": 1746,
+      "hash": "c2585243cd20cc38",
+      "size": 6595,
+      "mtimeMs": 1797652160004.9585,
+      "updatedAt": "2026-12-19T03:49:20.056Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CalculateRequest",
           "kind": "class",
-          "startLine": 52,
-          "endLine": 66,
-          "tokens": 123
+          "startLine": 53,
+          "endLine": 72,
+          "tokens": 181
         },
         {
           "name": "CalculateResponse",
           "kind": "class",
-          "startLine": 67,
-          "endLine": 90,
+          "startLine": 73,
+          "endLine": 96,
           "tokens": 257
-        },
-        {
-          "name": "_to_http",
-          "kind": "fn",
-          "startLine": 91,
-          "endLine": 106,
-          "tokens": 130
         },
         {
           "name": "_lineage_ids",
           "kind": "fn",
-          "startLine": 107,
-          "endLine": 135,
+          "startLine": 97,
+          "endLine": 125,
           "tokens": 211
         },
         {
           "name": "calculate_sep_equip",
           "kind": "fn",
-          "startLine": 136,
-          "endLine": 188,
-          "tokens": 522
+          "startLine": 126,
+          "endLine": 181,
+          "tokens": 550
         }
       ]
     },
@@ -20923,11 +20916,11 @@
     },
     "pcs-backend/app/models/calc.py": {
       "description": "计算结果 ORM 模型（P5-3 计算引擎持久化）。",
-      "tokens": 17674,
-      "hash": "e64ed091651abc9e",
-      "size": 71393,
-      "mtimeMs": 1796861929559.2073,
-      "updatedAt": "2026-12-10T00:18:49.610Z",
+      "tokens": 17907,
+      "hash": "c901088bbfb9a941",
+      "size": 72463,
+      "mtimeMs": 1797652044227.3513,
+      "updatedAt": "2026-12-19T03:47:24.281Z",
       "source": "hook",
       "symbols": [
         {
@@ -20970,111 +20963,111 @@
           "kind": "class",
           "startLine": 355,
           "endLine": 411,
-          "tokens": 801
+          "tokens": 800
         },
         {
           "name": "VesselResult",
           "kind": "class",
           "startLine": 412,
-          "endLine": 453,
-          "tokens": 489
+          "endLine": 458,
+          "tokens": 550
         },
         {
           "name": "ReliefResult",
           "kind": "class",
-          "startLine": 454,
-          "endLine": 550,
+          "startLine": 459,
+          "endLine": 555,
           "tokens": 1099
         },
         {
           "name": "ColumnSizingResult",
           "kind": "class",
-          "startLine": 551,
-          "endLine": 601,
+          "startLine": 556,
+          "endLine": 606,
           "tokens": 672
         },
         {
           "name": "MixerResult",
           "kind": "class",
-          "startLine": 602,
-          "endLine": 630,
+          "startLine": 607,
+          "endLine": 635,
           "tokens": 359
         },
         {
           "name": "TwoPhaseResult",
           "kind": "class",
-          "startLine": 631,
-          "endLine": 667,
+          "startLine": 636,
+          "endLine": 672,
           "tokens": 485
         },
         {
           "name": "SepEquipResult",
           "kind": "class",
-          "startLine": 668,
-          "endLine": 680,
-          "tokens": 134
+          "startLine": 673,
+          "endLine": 690,
+          "tokens": 193
         },
         {
           "name": "HeatResult",
           "kind": "class",
-          "startLine": 681,
-          "endLine": 809,
+          "startLine": 691,
+          "endLine": 819,
           "tokens": 2080
         },
         {
           "name": "CvResult",
           "kind": "class",
-          "startLine": 810,
-          "endLine": 924,
-          "tokens": 1292
+          "startLine": 820,
+          "endLine": 934,
+          "tokens": 1291
         },
         {
           "name": "RestrictionResult",
           "kind": "class",
-          "startLine": 925,
-          "endLine": 999,
+          "startLine": 935,
+          "endLine": 1009,
           "tokens": 780
         },
         {
           "name": "CoolingTowerResult",
           "kind": "class",
-          "startLine": 1000,
-          "endLine": 1078,
+          "startLine": 1010,
+          "endLine": 1088,
           "tokens": 984
         },
         {
           "name": "PsychroResult",
           "kind": "class",
-          "startLine": 1079,
-          "endLine": 1159,
+          "startLine": 1089,
+          "endLine": 1169,
           "tokens": 1052
         },
         {
           "name": "OpenChannelResult",
           "kind": "class",
-          "startLine": 1160,
-          "endLine": 1195,
+          "startLine": 1170,
+          "endLine": 1205,
           "tokens": 520
         },
         {
           "name": "FiltrationResult",
           "kind": "class",
-          "startLine": 1196,
-          "endLine": 1234,
-          "tokens": 444
+          "startLine": 1206,
+          "endLine": 1249,
+          "tokens": 504
         },
         {
           "name": "CostEstResult",
           "kind": "class",
-          "startLine": 1235,
-          "endLine": 1293,
-          "tokens": 726
+          "startLine": 1250,
+          "endLine": 1313,
+          "tokens": 784
         },
         {
           "name": "ThermosiphonCirculationResult",
           "kind": "class",
-          "startLine": 1294,
-          "endLine": 1420,
+          "startLine": 1314,
+          "endLine": 1440,
           "tokens": 1353
         }
       ]
@@ -33265,74 +33258,74 @@
     },
     "pcs-backend/app/services/filtration/filtration_persist_service.py": {
       "description": "FILTRATION 计算结果持久化服务（SPEC §3.2.7）。",
-      "tokens": 4123,
-      "hash": "c30ff8659a8015a9",
-      "size": 15945,
-      "mtimeMs": 1792486106595.9749,
-      "updatedAt": "2026-10-20T08:48:26.646Z",
+      "tokens": 4147,
+      "hash": "22bd01abb41b0530",
+      "size": 16068,
+      "mtimeMs": 1797652119692.7263,
+      "updatedAt": "2026-12-19T03:48:39.746Z",
       "source": "hook",
       "symbols": [
         {
           "name": "FiltrationPersistInputError",
           "kind": "class",
           "startLine": 41,
-          "endLine": 86,
-          "tokens": 354
+          "endLine": 88,
+          "tokens": 379
         },
         {
           "name": "save_ruth_constant_pressure_result",
           "kind": "fn",
-          "startLine": 87,
-          "endLine": 162,
+          "startLine": 89,
+          "endLine": 164,
           "tokens": 699
         },
         {
           "name": "save_ruth_constant_rate_result",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 218,
+          "startLine": 165,
+          "endLine": 220,
           "tokens": 478
         },
         {
           "name": "save_ergun_result",
           "kind": "fn",
-          "startLine": 219,
-          "endLine": 284,
+          "startLine": 221,
+          "endLine": 286,
           "tokens": 576
         },
         {
           "name": "list_filtration_results_service",
           "kind": "fn",
-          "startLine": 285,
-          "endLine": 323,
+          "startLine": 287,
+          "endLine": 325,
           "tokens": 304
         },
         {
           "name": "get_filtration_result_service",
           "kind": "fn",
-          "startLine": 324,
-          "endLine": 345,
+          "startLine": 326,
+          "endLine": 347,
           "tokens": 158
         },
         {
           "name": "update_filtration_result_service",
           "kind": "fn",
-          "startLine": 346,
-          "endLine": 392,
+          "startLine": 348,
+          "endLine": 394,
           "tokens": 404
         },
         {
           "name": "soft_delete_filtration_result_service",
           "kind": "fn",
-          "startLine": 393,
-          "endLine": 423,
+          "startLine": 395,
+          "endLine": 425,
           "tokens": 260
         },
         {
           "name": "create_filtration_result_direct",
           "kind": "fn",
-          "startLine": 424,
-          "endLine": 488,
+          "startLine": 426,
+          "endLine": 490,
           "tokens": 507
         }
       ]
@@ -33420,123 +33413,123 @@
     },
     "pcs-backend/app/services/cost_est/cost_est_persist_service.py": {
       "description": "COST_EST 计算结果持久化服务（SPEC §3.2.8，P6-3 Task 36）。",
-      "tokens": 5989,
-      "hash": "ecc06fd5ae22bb4e",
-      "size": 23991,
-      "mtimeMs": 1792507001486.092,
-      "updatedAt": "2026-10-20T14:36:41.539Z",
+      "tokens": 6023,
+      "hash": "1ffd54eef531c874",
+      "size": 24149,
+      "mtimeMs": 1797652123292.655,
+      "updatedAt": "2026-12-19T03:48:43.348Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CostEstPersistInputError",
           "kind": "class",
           "startLine": 57,
-          "endLine": 98,
-          "tokens": 289
+          "endLine": 100,
+          "tokens": 312
         },
         {
           "name": "_ensure_equipment_exists",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 133,
+          "startLine": 101,
+          "endLine": 135,
           "tokens": 359
         },
         {
           "name": "_ensure_created_at",
           "kind": "fn",
-          "startLine": 134,
-          "endLine": 147,
+          "startLine": 136,
+          "endLine": 149,
           "tokens": 138
         },
         {
           "name": "_ensure_no_existing_cost_est",
           "kind": "fn",
-          "startLine": 148,
-          "endLine": 166,
+          "startLine": 150,
+          "endLine": 168,
           "tokens": 172
         },
         {
           "name": "_validate_common_inputs",
           "kind": "fn",
-          "startLine": 167,
-          "endLine": 183,
+          "startLine": 169,
+          "endLine": 185,
           "tokens": 174
         },
         {
           "name": "_validate_cepci_pair",
           "kind": "fn",
-          "startLine": 184,
-          "endLine": 195,
+          "startLine": 186,
+          "endLine": 197,
           "tokens": 118
         },
         {
           "name": "_validate_scaling_exponent",
           "kind": "fn",
-          "startLine": 196,
-          "endLine": 200,
+          "startLine": 198,
+          "endLine": 202,
           "tokens": 55
         },
         {
           "name": "_validate_base_cost",
           "kind": "fn",
-          "startLine": 201,
-          "endLine": 210,
+          "startLine": 203,
+          "endLine": 212,
           "tokens": 103
         },
         {
           "name": "save_six_tenths_rule_result",
           "kind": "fn",
-          "startLine": 211,
-          "endLine": 290,
+          "startLine": 213,
+          "endLine": 292,
           "tokens": 699
         },
         {
           "name": "save_cepci_adjustment_result",
           "kind": "fn",
-          "startLine": 291,
-          "endLine": 351,
+          "startLine": 293,
+          "endLine": 353,
           "tokens": 509
         },
         {
           "name": "save_cost_correlation_result",
           "kind": "fn",
-          "startLine": 352,
-          "endLine": 425,
+          "startLine": 354,
+          "endLine": 427,
           "tokens": 744
         },
         {
           "name": "list_cost_est_results_service",
           "kind": "fn",
-          "startLine": 426,
-          "endLine": 461,
+          "startLine": 428,
+          "endLine": 463,
           "tokens": 304
         },
         {
           "name": "get_cost_est_result_service",
           "kind": "fn",
-          "startLine": 462,
-          "endLine": 483,
+          "startLine": 464,
+          "endLine": 485,
           "tokens": 151
         },
         {
           "name": "update_cost_est_result_service",
           "kind": "fn",
-          "startLine": 484,
-          "endLine": 536,
+          "startLine": 486,
+          "endLine": 538,
           "tokens": 488
         },
         {
           "name": "soft_delete_cost_est_result_service",
           "kind": "fn",
-          "startLine": 537,
-          "endLine": 574,
-          "tokens": 354
+          "startLine": 539,
+          "endLine": 577,
+          "tokens": 365
         },
         {
           "name": "create_cost_est_result_direct",
           "kind": "fn",
-          "startLine": 575,
-          "endLine": 652,
+          "startLine": 578,
+          "endLine": 655,
           "tokens": 710
         }
       ]
@@ -83812,11 +83805,11 @@
     },
     "docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md": {
       "description": "批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划",
-      "tokens": 5531,
-      "hash": "7619003ac1b2f130",
-      "size": 31039,
-      "mtimeMs": 1797650572365.3213,
-      "updatedAt": "2026-12-19T03:22:52.419Z",
+      "tokens": 6429,
+      "hash": "a07db40e865c82bc",
+      "size": 36288,
+      "mtimeMs": 1797652874494.4556,
+      "updatedAt": "2026-12-19T04:01:14.554Z",
       "source": "hook"
     },
     "pcs-backend/tests/api/v1/test_open_channel_payload_schema.py": {
@@ -84272,12 +84265,689 @@
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4a.md": {
       "description": "QA 报告 —— 「完全清理」批 4a（后端载荷 schema · `TODO-039` 第 1 部分）",
-      "tokens": 2843,
-      "hash": "f2d12d899ecad833",
-      "size": 15909,
-      "mtimeMs": 1797650555764.9824,
-      "updatedAt": "2026-12-19T03:22:35.820Z",
+      "tokens": 2851,
+      "hash": "1c301cb1432c6374",
+      "size": 15949,
+      "mtimeMs": 1797650788608.4202,
+      "updatedAt": "2026-12-19T03:26:28.662Z",
       "source": "hook"
+    },
+    "pcs-backend/app/schemas/data_sheet.py": {
+      "description": "PCS-DICT-007 数据表子结构（批 4b · `TODO-026`）。",
+      "tokens": 1963,
+      "hash": "75c0acbd5c8423cc",
+      "size": 9126,
+      "mtimeMs": 1797651989511.7004,
+      "updatedAt": "2026-12-19T03:46:29.569Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "FiltrationDataSheet",
+          "kind": "class",
+          "startLine": 37,
+          "endLine": 77,
+          "tokens": 406
+        },
+        {
+          "name": "CostEstDataSheet",
+          "kind": "class",
+          "startLine": 78,
+          "endLine": 118,
+          "tokens": 394
+        },
+        {
+          "name": "SepEquipDataSheet",
+          "kind": "class",
+          "startLine": 119,
+          "endLine": 152,
+          "tokens": 318
+        },
+        {
+          "name": "VesselDataSheet",
+          "kind": "class",
+          "startLine": 153,
+          "endLine": 208,
+          "tokens": 532
+        }
+      ]
+    },
+    "pcs-backend/alembic/versions/p10_031_add_data_sheet_json.py": {
+      "description": "p10_031：批 4b —— 4 张结果表加 `data_sheet_json` 列（TODO-026 · B4-3 试点）",
+      "tokens": 912,
+      "hash": "e724227efaaa1de3",
+      "size": 4751,
+      "mtimeMs": 1797652072253.7175,
+      "updatedAt": "2026-12-19T03:47:52.306Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 103,
+          "tokens": 167
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 108,
+          "tokens": 43
+        }
+      ]
+    },
+    "pcs-backend/app/schemas/filtration.py": {
+      "description": "FILTRATION Pydantic 请求/响应模型（SPEC §3.2.7 P6-3 Task 34）。",
+      "tokens": 2963,
+      "hash": "0559cc4475915cc3",
+      "size": 12076,
+      "mtimeMs": 1797652094785.2344,
+      "updatedAt": "2026-12-19T03:48:14.839Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "FiltrationCalcBase",
+          "kind": "class",
+          "startLine": 33,
+          "endLine": 76,
+          "tokens": 466
+        },
+        {
+          "name": "RuthConstantPressureCalcRequest",
+          "kind": "class",
+          "startLine": 77,
+          "endLine": 84,
+          "tokens": 68
+        },
+        {
+          "name": "RuthConstantPressureCalcResponse",
+          "kind": "class",
+          "startLine": 85,
+          "endLine": 99,
+          "tokens": 147
+        },
+        {
+          "name": "RuthConstantRateCalcRequest",
+          "kind": "class",
+          "startLine": 100,
+          "endLine": 106,
+          "tokens": 50
+        },
+        {
+          "name": "RuthConstantRateCalcResponse",
+          "kind": "class",
+          "startLine": 107,
+          "endLine": 115,
+          "tokens": 112
+        },
+        {
+          "name": "ErgunCalcRequest",
+          "kind": "class",
+          "startLine": 116,
+          "endLine": 124,
+          "tokens": 56
+        },
+        {
+          "name": "ErgunCalcResponse",
+          "kind": "class",
+          "startLine": 125,
+          "endLine": 139,
+          "tokens": 142
+        },
+        {
+          "name": "FiltrationCreateRequest",
+          "kind": "class",
+          "startLine": 140,
+          "endLine": 170,
+          "tokens": 391
+        },
+        {
+          "name": "FiltrationUpdateRequest",
+          "kind": "class",
+          "startLine": 171,
+          "endLine": 195,
+          "tokens": 309
+        },
+        {
+          "name": "FiltrationResultResponse",
+          "kind": "class",
+          "startLine": 196,
+          "endLine": 242,
+          "tokens": 500
+        },
+        {
+          "name": "FiltrationListResponse",
+          "kind": "class",
+          "startLine": 243,
+          "endLine": 261,
+          "tokens": 143
+        },
+        {
+          "name": "FiltrationDeleteResponse",
+          "kind": "class",
+          "startLine": 262,
+          "endLine": 294,
+          "tokens": 269
+        }
+      ]
+    },
+    "pcs-backend/app/schemas/cost_est.py": {
+      "description": "COST_EST Pydantic 请求/响应模型（SPEC §3.2.8 P6-3 Task 36）。",
+      "tokens": 3384,
+      "hash": "d5735f707b394656",
+      "size": 13244,
+      "mtimeMs": 1797652116277.7944,
+      "updatedAt": "2026-12-19T03:48:36.332Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CostEstCalcBase",
+          "kind": "class",
+          "startLine": 41,
+          "endLine": 66,
+          "tokens": 324
+        },
+        {
+          "name": "CostCorrelationCalcBase",
+          "kind": "class",
+          "startLine": 67,
+          "endLine": 82,
+          "tokens": 169
+        },
+        {
+          "name": "SixTenthsRuleCalcRequest",
+          "kind": "class",
+          "startLine": 83,
+          "endLine": 103,
+          "tokens": 278
+        },
+        {
+          "name": "SixTenthsRuleCalcResponse",
+          "kind": "class",
+          "startLine": 104,
+          "endLine": 116,
+          "tokens": 142
+        },
+        {
+          "name": "CepciAdjustmentCalcRequest",
+          "kind": "class",
+          "startLine": 117,
+          "endLine": 132,
+          "tokens": 175
+        },
+        {
+          "name": "CepciAdjustmentCalcResponse",
+          "kind": "class",
+          "startLine": 133,
+          "endLine": 144,
+          "tokens": 86
+        },
+        {
+          "name": "CostCorrelationCalcRequest",
+          "kind": "class",
+          "startLine": 145,
+          "endLine": 162,
+          "tokens": 200
+        },
+        {
+          "name": "CostCorrelationCalcResponse",
+          "kind": "class",
+          "startLine": 163,
+          "endLine": 173,
+          "tokens": 79
+        },
+        {
+          "name": "CostEstCreateRequest",
+          "kind": "class",
+          "startLine": 174,
+          "endLine": 198,
+          "tokens": 283
+        },
+        {
+          "name": "CostEstUpdateRequest",
+          "kind": "class",
+          "startLine": 199,
+          "endLine": 219,
+          "tokens": 272
+        },
+        {
+          "name": "CostEstResultResponse",
+          "kind": "class",
+          "startLine": 220,
+          "endLine": 276,
+          "tokens": 663
+        },
+        {
+          "name": "CostEstListResponse",
+          "kind": "class",
+          "startLine": 277,
+          "endLine": 287,
+          "tokens": 101
+        },
+        {
+          "name": "CostEstDeleteResponse",
+          "kind": "class",
+          "startLine": 288,
+          "endLine": 314,
+          "tokens": 222
+        }
+      ]
+    },
+    "pcs-backend/app/api/v1/vessel.py": {
+      "description": "P5-1-4 VESSEL API：POST /calculate 端点契约。",
+      "tokens": 3054,
+      "hash": "deef009fe36ac9a9",
+      "size": 11945,
+      "mtimeMs": 1797652137218.3845,
+      "updatedAt": "2026-12-19T03:48:57.275Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "SizingInputSchema",
+          "kind": "class",
+          "startLine": 62,
+          "endLine": 77,
+          "tokens": 195
+        },
+        {
+          "name": "HydraulicsInputSchema",
+          "kind": "class",
+          "startLine": 78,
+          "endLine": 98,
+          "tokens": 268
+        },
+        {
+          "name": "SizingSpecSchema",
+          "kind": "class",
+          "startLine": 99,
+          "endLine": 147,
+          "tokens": 629
+        },
+        {
+          "name": "CalculateRequest",
+          "kind": "class",
+          "startLine": 148,
+          "endLine": 165,
+          "tokens": 193
+        },
+        {
+          "name": "CalculateResponse",
+          "kind": "class",
+          "startLine": 166,
+          "endLine": 189,
+          "tokens": 274
+        },
+        {
+          "name": "_lineage_ids",
+          "kind": "fn",
+          "startLine": 190,
+          "endLine": 216,
+          "tokens": 216
+        },
+        {
+          "name": "calculate_vessel",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 276,
+          "tokens": 606
+        }
+      ]
+    },
+    "pcs-backend/app/services/vessel/vessel_persist.py": {
+      "description": "P5-1-4 vessel 计算落库 + outlet 流（service 层）。",
+      "tokens": 2670,
+      "hash": "5a0bcd394031c1fb",
+      "size": 10277,
+      "mtimeMs": 1797652148096.1787,
+      "updatedAt": "2026-12-19T03:49:08.152Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_generate_tag_number",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 78,
+          "tokens": 87
+        },
+        {
+          "name": "_dataclass_to_dict",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 91,
+          "tokens": 105
+        },
+        {
+          "name": "persist_vessel_calculate",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 253,
+          "tokens": 1770
+        }
+      ]
+    },
+    "pcs-backend/app/services/sep_equip/sep_equip_persist.py": {
+      "description": "P5-2-4 sep_equip 计算落库 + outlet 流（service 层）。",
+      "tokens": 1838,
+      "hash": "849a0fdd4f71b40b",
+      "size": 7049,
+      "mtimeMs": 1797652168873.7983,
+      "updatedAt": "2026-12-19T03:49:28.930Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_generate_tag_number",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 68,
+          "tokens": 63
+        },
+        {
+          "name": "_dataclass_to_dict",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 73,
+          "tokens": 40
+        },
+        {
+          "name": "_dispatch_calc",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 104,
+          "tokens": 280
+        },
+        {
+          "name": "persist_sep_equip_calculate",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 212,
+          "tokens": 944
+        }
+      ]
+    },
+    "pcs-backend/tests/models/test_data_sheet_json.py": {
+      "description": "批 4b（`TODO-026`）· `data_sheet_json` 透传容器 —— **试点 4 类**。",
+      "tokens": 5509,
+      "hash": "41f88bc6aaa55992",
+      "size": 20765,
+      "mtimeMs": 1797652676049.331,
+      "updatedAt": "2026-12-19T03:57:56.105Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_filtration_payload",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 131,
+          "tokens": 168
+        },
+        {
+          "name": "_cost_est_payload",
+          "kind": "fn",
+          "startLine": 132,
+          "endLine": 147,
+          "tokens": 183
+        },
+        {
+          "name": "_sep_equip_payload",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 158,
+          "tokens": 84
+        },
+        {
+          "name": "_vessel_payload",
+          "kind": "fn",
+          "startLine": 159,
+          "endLine": 187,
+          "tokens": 326
+        },
+        {
+          "name": "_load_migration",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 209,
+          "tokens": 201
+        },
+        {
+          "name": "test_schema_top_level_keys_match_dict_checklist",
+          "kind": "fn",
+          "startLine": 210,
+          "endLine": 227,
+          "tokens": 202
+        },
+        {
+          "name": "test_schema_dump_keeps_client_keys_verbatim",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 234,
+          "tokens": 74
+        },
+        {
+          "name": "test_schema_keeps_unknown_client_keys",
+          "kind": "fn",
+          "startLine": 235,
+          "endLine": 246,
+          "tokens": 106
+        },
+        {
+          "name": "test_schema_absent_keys_stay_absent",
+          "kind": "fn",
+          "startLine": 247,
+          "endLine": 262,
+          "tokens": 160
+        },
+        {
+          "name": "test_orm_has_nullable_jsonb_column",
+          "kind": "fn",
+          "startLine": 263,
+          "endLine": 270,
+          "tokens": 103
+        },
+        {
+          "name": "test_migration_covers_exactly_the_pilot_tables",
+          "kind": "fn",
+          "startLine": 271,
+          "endLine": 277,
+          "tokens": 66
+        },
+        {
+          "name": "test_orm_comment_matches_migration_comment",
+          "kind": "fn",
+          "startLine": 278,
+          "endLine": 294,
+          "tokens": 182
+        },
+        {
+          "name": "test_filtration_data_sheet_round_trip",
+          "kind": "fn",
+          "startLine": 295,
+          "endLine": 324,
+          "tokens": 264
+        },
+        {
+          "name": "test_filtration_without_data_sheet_stores_null",
+          "kind": "fn",
+          "startLine": 325,
+          "endLine": 350,
+          "tokens": 215
+        },
+        {
+          "name": "equipment",
+          "kind": "fn",
+          "startLine": 351,
+          "endLine": 377,
+          "tokens": 217
+        },
+        {
+          "name": "test_cost_est_data_sheet_round_trip",
+          "kind": "fn",
+          "startLine": 378,
+          "endLine": 401,
+          "tokens": 208
+        },
+        {
+          "name": "test_cost_est_without_data_sheet_stores_null",
+          "kind": "fn",
+          "startLine": 402,
+          "endLine": 447,
+          "tokens": 392
+        },
+        {
+          "name": "checked_stream",
+          "kind": "fn",
+          "startLine": 448,
+          "endLine": 490,
+          "tokens": 353
+        },
+        {
+          "name": "_sizing_input",
+          "kind": "fn",
+          "startLine": 491,
+          "endLine": 502,
+          "tokens": 81
+        },
+        {
+          "name": "_hydraulics_input",
+          "kind": "fn",
+          "startLine": 503,
+          "endLine": 518,
+          "tokens": 107
+        },
+        {
+          "name": "_cyclone_params",
+          "kind": "fn",
+          "startLine": 519,
+          "endLine": 534,
+          "tokens": 99
+        },
+        {
+          "name": "test_vessel_data_sheet_round_trip",
+          "kind": "fn",
+          "startLine": 535,
+          "endLine": 558,
+          "tokens": 219
+        },
+        {
+          "name": "test_vessel_without_data_sheet_stores_null",
+          "kind": "fn",
+          "startLine": 559,
+          "endLine": 578,
+          "tokens": 173
+        },
+        {
+          "name": "test_sep_equip_data_sheet_round_trip",
+          "kind": "fn",
+          "startLine": 579,
+          "endLine": 604,
+          "tokens": 230
+        },
+        {
+          "name": "test_sep_equip_without_data_sheet_stores_null",
+          "kind": "fn",
+          "startLine": 605,
+          "endLine": 624,
+          "tokens": 175
+        }
+      ]
+    },
+    "pcs-backend/scripts/backfill_data_sheet_json_record_hash.py": {
+      "description": "把批 4b（`TODO-026`）加列后的**存量行**并发令牌 + CIA 基线刷回来（幂等）。",
+      "tokens": 1817,
+      "hash": "4a142d1d129ed64f",
+      "size": 8160,
+      "mtimeMs": 1797652737310.0105,
+      "updatedAt": "2026-12-19T03:58:57.361Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_pk_of",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 108,
+          "tokens": 80
+        },
+        {
+          "name": "_refresh_lineage_baselines",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 132,
+          "tokens": 224
+        },
+        {
+          "name": "_run",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 180,
+          "tokens": 476
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 181,
+          "endLine": 204,
+          "tokens": 168
+        }
+      ]
+    },
+    "pcs-backend/tests/scripts/test_backfill_data_sheet_json_record_hash.py": {
+      "description": "批 4b 回填脚本（`TODO-026`）· 加列后把过期的哈希 / 血缘基线刷回来。",
+      "tokens": 1486,
+      "hash": "15b863bb6174d30f",
+      "size": 5555,
+      "mtimeMs": 1797652845293.557,
+      "updatedAt": "2026-12-19T04:00:45.348Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "checked_stream",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 78,
+          "tokens": 343
+        },
+        {
+          "name": "_sizing_input",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 90,
+          "tokens": 81
+        },
+        {
+          "name": "_hydraulics_input",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 106,
+          "tokens": 107
+        },
+        {
+          "name": "_make_result",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 122,
+          "tokens": 131
+        },
+        {
+          "name": "_latest_lineage",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 129,
+          "tokens": 53
+        },
+        {
+          "name": "test_backfill_refreshes_record_hash_and_baseline",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 158,
+          "tokens": 262
+        },
+        {
+          "name": "test_backfill_is_idempotent",
+          "kind": "fn",
+          "startLine": 159,
+          "endLine": 181,
+          "tokens": 226
+        }
+      ]
     }
   }
 }

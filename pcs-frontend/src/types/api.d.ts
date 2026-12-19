@@ -9904,6 +9904,63 @@ export interface components {
             correlation_source?: string | null;
             /** Scaling Exponent */
             scaling_exponent?: number | null;
+            /** @description PCS-DICT-007-SUP-014 §2.1 cost_estimate_json（客户端透传） */
+            data_sheet_json?: components["schemas"]["CostEstDataSheet"] | null;
+        };
+        /**
+         * CostEstDataSheet
+         * @description `cost_est_results.data_sheet_json` —— SUP-014 §2.1（7 顶层键）。
+         */
+        CostEstDataSheet: {
+            /**
+             * Metadata
+             * @description 元数据（项目 / 版本 / 币种 / 汇率 / AACE 等级 / 数据来源 / 页签列表）
+             */
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Cost Summary
+             * @description 成本汇总（A/B/C/D 四类合计 + 应急费前总计）
+             */
+            cost_summary?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Cost Categories
+             * @description 成本分类（A 直接成本 10 专业 / B 间接成本 / C 税费 / D 业主成本；含 items / elements / risk_mapping）
+             */
+            cost_categories?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Risk Factors
+             * @description 风险因子（三角分布 min/mode/max）
+             */
+            risk_factors?: unknown[] | null;
+            /**
+             * Monte Carlo Results
+             * @description 蒙特卡洛模拟结果（迭代统计 + P10~P95 百分位）
+             */
+            monte_carlo_results?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Contingency Recommendation
+             * @description 应急费建议（激进 / 推荐 / 保守三方案）
+             */
+            contingency_recommendation?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Validation Checks
+             * @description 验证检查（自检逻辑）
+             */
+            validation_checks?: {
+                [key: string]: unknown;
+            } | null;
+        } & {
+            [key: string]: unknown;
         };
         /**
          * CostEstDeleteResponse
@@ -10016,6 +10073,8 @@ export interface components {
              * @description 创建时间
              */
             created_at: string;
+            /** @description PCS-DICT-007-SUP-014 §2.1 cost_estimate_json（客户端透传） */
+            data_sheet_json?: components["schemas"]["CostEstDataSheet"] | null;
         };
         /**
          * CostEstUpdateRequest
@@ -10050,6 +10109,8 @@ export interface components {
             correlation_source?: string | null;
             /** Scaling Exponent */
             scaling_exponent?: number | null;
+            /** @description PCS-DICT-007-SUP-014 §2.1 cost_estimate_json（客户端透传） */
+            data_sheet_json?: components["schemas"]["CostEstDataSheet"] | null;
         };
         /**
          * CreateAssetRequest
@@ -12325,6 +12386,59 @@ export interface components {
             porosity_eps?: number | null;
             /** Filter Velocity */
             filter_velocity?: number | null;
+            /** @description PCS-DICT-007 §9.1 filtration_data_sheet_json（客户端透传） */
+            data_sheet_json?: components["schemas"]["FiltrationDataSheet"] | null;
+        };
+        /**
+         * FiltrationDataSheet
+         * @description `filtration_results.data_sheet_json` —— DICT-007 §9.1（7 顶层键）。
+         */
+        FiltrationDataSheet: {
+            /**
+             * General
+             * @description 总述（item_number / service / quantity_total / quantity_operating / quantity_spare / filter_type）
+             */
+            general?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Process Conditions
+             * @description 工况（流体名/状态/毒性/爆炸性/反冲洗介质/温压/密度/粘度/压降许可/设计流量等 14 键）
+             */
+            process_conditions?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Construction
+             * @description 构造（设计温压 / 壳体 OD 与长度 / 过滤精度 / 视镜 / 差压表 / 液位计）
+             */
+            construction?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Screen Mesh Table
+             * @description 筛网规格表（每行：网宽 / 丝径 / 目数 / 每平方英寸孔数 / 开孔率）
+             */
+            screen_mesh_table?: unknown[] | null;
+            /**
+             * Nozzles
+             * @description 接管表（每行：标记 / 用途 / 数量 / 压力等级 / DN / 法兰标准 / 配对法兰型式）
+             */
+            nozzles?: unknown[] | null;
+            /**
+             * Materials
+             * @description 材质（壳体 / 内件 / 接管管 / 法兰 / 垫片 / 紧固件）
+             */
+            materials?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Notes
+             * @description 备注条目
+             */
+            notes?: unknown[] | null;
+        } & {
+            [key: string]: unknown;
         };
         /**
          * FiltrationDeleteResponse
@@ -12490,6 +12604,8 @@ export interface components {
              * @description 更新时间
              */
             updated_at?: string | null;
+            /** @description PCS-DICT-007 §9.1 filtration_data_sheet_json（客户端透传） */
+            data_sheet_json?: components["schemas"]["FiltrationDataSheet"] | null;
         };
         /**
          * FiltrationUpdateRequest
@@ -12529,6 +12645,8 @@ export interface components {
             porosity_eps?: number | null;
             /** Filter Velocity */
             filter_velocity?: number | null;
+            /** @description PCS-DICT-007 §9.1 filtration_data_sheet_json（客户端透传） */
+            data_sheet_json?: components["schemas"]["FiltrationDataSheet"] | null;
         };
         /**
          * Fitting
@@ -19974,6 +20092,49 @@ export interface components {
             fittings?: components["schemas"]["Fitting"][];
         };
         /**
+         * SepEquipDataSheet
+         * @description `sep_equip_results.data_sheet_json` —— DICT-007 第八部分（6 顶层键）。
+         *
+         *     ⚠️ 这一节的 6 个键**全是标量 / 单层对象** ⇒ ⇒ ⇒ 顶层就**精确建模**
+         *     （不属「叶子延后」那一档）。
+         */
+        SepEquipDataSheet: {
+            /**
+             * Equip Type
+             * @description 设备类型（如 CYCLONE / MIST_ELIMINATOR / GRAVITY_SEPARATOR）
+             */
+            equip_type?: string | null;
+            /**
+             * Dimensions
+             * @description 外形尺寸（diameter_mm / height_mm / inlet_w_mm / inlet_h_mm）
+             */
+            dimensions?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Efficiency Pct
+             * @description 分离效率（%）
+             */
+            efficiency_pct?: number | null;
+            /**
+             * Pressure Drop Kpa
+             * @description 压降（kPa）
+             */
+            pressure_drop_kpa?: number | null;
+            /**
+             * Cut Diameter Micron
+             * @description 切割粒径（μm）
+             */
+            cut_diameter_micron?: number | null;
+            /**
+             * Method
+             * @description 计算方法（如 Lapple）
+             */
+            method?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
          * SignStepRequest
          * @description 推进签署矩阵某一步的请求体。
          *
@@ -24227,6 +24388,75 @@ export interface components {
             enable_information_only: boolean;
         };
         /**
+         * VesselDataSheet
+         * @description `vessel_results.data_sheet_json` —— DICT-007 §2.2（9 顶层键）。
+         *
+         *     ⚠️ **只覆盖卧式 / 立式容器**（HORIZONTAL_VESSEL / VERTICAL_VESSEL）。
+         *     板式塔（§2.3）/ 填料塔 / 球罐 / 反应器的顶层键集**不同**
+         *     ⇒ ⇒ ⇒ 不在此模型里（铺开批另立）。
+         */
+        VesselDataSheet: {
+            /**
+             * General
+             * @description 总述（item_number / service / specification / quantity / pid_no / position / operating_mode）
+             */
+            general?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Process Design
+             * @description 工艺设计（介质 / 流体特性 / 各相流量 / 温压 / 密度 / 停留时间 / 液位 / 保温类型 / 泄放设定压力）
+             */
+            process_design?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Mechanical Design
+             * @description 机械设计（规范 / 容器等级 / 设计温压 / 腐蚀裕量 / 封头 / 支撑 / 抗震 / 规范清单）
+             */
+            mechanical_design?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Materials
+             * @description 材质（壳体 / 封头 / 夹套 / 接管 / 法兰 / 垫片 / 紧固件 / 鞍座 / 支撑圈 等）
+             */
+            materials?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Fabrication Inspection
+             * @description 制造与检验（焊接规范 / 试块 / NDE / 焊后热处理 / 水压试验 / 气密试验 / 防腐 / 名牌）
+             */
+            fabrication_inspection?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Weights
+             * @description 重量（金属 / 内件 / 平台爬梯 / 充水 / 发运 / 保温 / 非金属衬里 / 防火）
+             */
+            weights?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Nozzles
+             * @description 接管表
+             */
+            nozzles?: unknown[] | null;
+            /**
+             * Remarks
+             * @description 备注条目
+             */
+            remarks?: unknown[] | null;
+            /**
+             * Sketch Ref
+             * @description 图纸引用
+             */
+            sketch_ref?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
          * WaterBalanceRequest
          * @description 补充水量请求（POST /cool-tower/water-balance）。
          *
@@ -25337,6 +25567,8 @@ export interface components {
             params: {
                 [key: string]: unknown;
             };
+            /** @description PCS-DICT-007 第八部分 sep_equip_data_sheet_json（客户端透传） */
+            data_sheet_json?: components["schemas"]["SepEquipDataSheet"] | null;
         };
         /**
          * CalculateResponse
@@ -25406,6 +25638,8 @@ export interface components {
             hydraulics: components["schemas"]["HydraulicsInputSchema"];
             /** @description P6-4 T2 两相分离器尺寸（C-08 V1.2）；None = V1.0 兼容不计算 */
             sizing_spec?: components["schemas"]["SizingSpecSchema"] | null;
+            /** @description PCS-DICT-007 第二部分 §2.2 vessel_data_sheet_json（客户端透传） */
+            data_sheet_json?: components["schemas"]["VesselDataSheet"] | null;
         };
         /**
          * CalculateResponse

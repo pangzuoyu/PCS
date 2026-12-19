@@ -39,6 +39,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1._errors import to_http_error as _to_http
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
+from app.schemas.data_sheet import VesselDataSheet
 from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
 from app.services.vessel import vessel_persist
@@ -155,6 +156,11 @@ class CalculateRequest(BaseModel):
             "P6-4 T2 两相分离器尺寸（C-08 V1.2）；None = V1.0 兼容不计算"
         ),
     )
+    # 批 4b（TODO-026）：PCS-DICT-007 第二部分 §2.2 数据表子结构（客户端透传容器）
+    data_sheet_json: VesselDataSheet | None = Field(
+        None,
+        description="PCS-DICT-007 第二部分 §2.2 vessel_data_sheet_json（客户端透传）",
+    )
 
 
 class CalculateResponse(BaseModel):
@@ -243,6 +249,11 @@ async def calculate_vessel(
             sizing_input=sizing_inp,
             hydraulics_input=hydraulics_inp,
             sizing_spec_input=sizing_spec_inp,
+            data_sheet_json=(
+                req.data_sheet_json.model_dump()
+                if req.data_sheet_json is not None
+                else None
+            ),
             actor=user.user_id,
         )
     except PcsError as e:

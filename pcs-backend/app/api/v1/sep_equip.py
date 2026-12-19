@@ -37,6 +37,7 @@ from app.api.v1._guard import check_project_access_or_404
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.db.session import get_db
 from app.models.project import Stream
+from app.schemas.data_sheet import SepEquipDataSheet
 from app.services.calc_entry import check_calc_inputs
 from app.services.exceptions import PcsError
 from app.services.sep_equip import sep_equip_persist
@@ -61,6 +62,11 @@ class CalculateRequest(BaseModel):
     params: dict[str, Any] = Field(
         ...,
         description="设备类型对应参数（字段名匹配对应 Input dataclass）",
+    )
+    # 批 4b（TODO-026）：PCS-DICT-007 第八部分 数据表子结构（客户端透传容器）
+    data_sheet_json: SepEquipDataSheet | None = Field(
+        None,
+        description="PCS-DICT-007 第八部分 sep_equip_data_sheet_json（客户端透传）",
     )
 
 
@@ -149,6 +155,11 @@ async def calculate_sep_equip(
             source_stream_id=req.source_stream_id,
             device_type=req.device_type,  # type: ignore[arg-type]
             params=req.params,
+            data_sheet_json=(
+                req.data_sheet_json.model_dump()
+                if req.data_sheet_json is not None
+                else None
+            ),
             actor=user.user_id,
         )
     except PcsError as e:
