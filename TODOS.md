@@ -248,7 +248,7 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 
 ## 🟡 开放技术债
 
-### TODO-026: P5 模块平铺字段 / data_sheet_json 展开（**除冷却塔外都未做**）
+### TODO-026: P5 模块平铺字段 / data_sheet_json 展开（**批 4b 做了 7 个 · 还剩 8 个**）
 
 - **What**: `app/models/calc.py` 里 **13 个结果类**带 `input_json`/`output_json` 容器
   ⇒ ⇒ ⇒ **只有 `CoolingTowerResult` 额外有 `data_sheet_json`**（`:1064` · DICT-007 §SUP-012 的 14 子结构）
@@ -260,6 +260,35 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
   **现成模板**: `CoolingTowerResult` 已按 DICT-007 §SUP-012 加了 14 子结构
   （`calc.py:1000-1080` · `data_sheet_json` 在 `:1064`），照它做剩下 12 个。
 - **Owner**: 待认领
+
+#### ⚡ 批 4b 进展（2026-12-19 · `TODO-026` **不闭**）
+
+**已做 7 个**（试点 4 + 铺开 3）—— 模板 = **可空 JSONB 列 + 契约字段 + 透传**
+（⚠️ **服务端不组装**：客户端送什么就逐字落什么 ⇒ 与 `CoolingTowerResult` 同形）：
+
+| 结果表 | DICT 出处 | 顶层键 | 契约模型 | 迁移 |
+|---|---|---|---|---|
+| `filtration_results` | 第九部分 §9.1 | 7 | `FiltrationDataSheet` | `p10_031` |
+| `cost_est_results` | SUP-014 §2.1 | 7 | `CostEstDataSheet` | `p10_031` |
+| `sep_equip_results` | 第八部分 | 6 | `SepEquipDataSheet` | `p10_031` |
+| `vessel_results` | 第二部分 §2.2/2.3/2.4/2.5 | 9 / 15 / 8 / 9（**并集**）| `VesselDataSheet` + `VesselDataSheetAny` | `p10_031` |
+| `restriction_results` | SUP-013 §2.1 | 7 | `RestrictionDataSheet` | `p10_032` |
+| `cv_results` | SUP-004 §2.1 | 19 | `ValveDataSheet` | `p10_032` |
+| `pump_results` | SUP-006 §2.1（液力透平）| 18 | `TurbineDataSheet` | `p10_032` |
+
+**还剩 8 个残留**（**不硬造** · 逐条理由落
+`docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md` §2）：
+`HeatResult`（结构有 · **缺载体端点**）· `FlashResult` / `PipeNetworkResult` /
+`FlareSystemResult` / `PsychroResult` / `OpenChannelResult`
+（DICT 对应章节 = **已在列的** `input_json`/`output_json`/`cross_section_json` 等
+⇒ **重复造列**）· `TwoPhaseResult` / `ThermosiphonCirculationResult`
+（DICT-007 **无对应章节** ⇒ 无键清单）。
+
+⚠️ **下一批候选（结构有 + 载体有，但不在原 12 类里）**：
+`PsvResult`（DICT-009 第三部分 · 10 键 · `psv_results` 有 `data_sheet_json` 规格）。
+
+⚠️ **叶子级建模延后** —— 本批**只钉顶层键**（FILTRATION §9.1 一张表就有 40+ 叶子）
+⇒ ⇒ ⇒ 唯一例外 = CV（SUP-004 §2.2 有**完整叶子类型表** ⇒ 已精确建模）。
 
 ### TODO-039 + TODO-041: 前端类型来源唯一性 + MSW 契约冻结（🔴 逾期 ~20 天，**2026-10-08 已重定范围**）
 
@@ -742,7 +771,7 @@ A5 烟气组分 `flue_gas_composition` · A7 管子系列 `dn_series_json`。
 | 项 | 规模 |
 |---|---|
 | **P9** | `report_verify_base_url` 未配置 ⇒ 二维码默认不印；`assemble` 真分批 |
-| **TODO-026** | **12 个**结果类仍是 `input_json`/`output_json` 纯容器（只有冷却塔有 `data_sheet_json`）。照 `CoolingTowerResult` 的 14 子结构铺开 ≈ **100+ 个子结构** + 迁移 + 契约 + 测试 |
+| **TODO-026** | 批 4b 做了 **7 个**（FILTRATION · COST_EST · SEP_EQUIP · VESSEL · RESTRICTION · CV · PUMP）⇒ **还剩 8 个残留**（HEAT / FLASH / PIPE_NET / FLARE_SYS / PSYCHRO / OPEN_CHANNEL / TWO_PHASE / THERMOSIPHON）⇒ 下一批候选 = **HEAT**（缺载体）+ **PSV**（不在原 12 类）|
 | **TODO-032** | 条目写 4 个测试文件，**实测 29 个**用真 PG（`get_async_session_factory`），是全测试目录级别的工程 |
 
 **另有两项本轮明确留作已知边界，不阻塞**：

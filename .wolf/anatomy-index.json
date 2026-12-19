@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-19T04:01:14.554Z",
-    "fileCount": 2212,
+    "lastScanned": "2026-12-19T08:06:21.975Z",
+    "fileCount": 2213,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "399545e9332ab237aa4f0d6ef4149e6255094e4c2e514ed17d9674a7080ceeea",
-    "storeUpdatedAt": "2026-12-19T04:01:14.571Z",
-    "rootHash": "cdbbe3cdc5dbed86"
+    "renderedHash": "62fbad42b674e3a78dd76f91eaa5c21658ba1129dd1865f2cb9755478e3e8e92",
+    "storeUpdatedAt": "2026-12-19T08:06:21.991Z",
+    "rootHash": "fd1c348f983e82c2"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -83805,11 +83805,11 @@
     },
     "docs/superpowers/plans/2026-12-19-cleanup-batch4-implementation.md": {
       "description": "批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划",
-      "tokens": 6429,
-      "hash": "a07db40e865c82bc",
-      "size": 36288,
-      "mtimeMs": 1797652874494.4556,
-      "updatedAt": "2026-12-19T04:01:14.554Z",
+      "tokens": 7237,
+      "hash": "3b7e50ee4d5dbc37",
+      "size": 41012,
+      "mtimeMs": 1797667581913.7908,
+      "updatedAt": "2026-12-19T08:06:21.975Z",
       "source": "hook"
     },
     "pcs-backend/tests/api/v1/test_open_channel_payload_schema.py": {
@@ -84948,6 +84948,15 @@
           "tokens": 226
         }
       ]
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4b.md": {
+      "description": "QA 报告 —— 「完全清理」批 4b（`data_sheet_json` 展开 · `TODO-026` 试点 + 铺开）",
+      "tokens": 2765,
+      "hash": "230a0dc67fef75f4",
+      "size": 15049,
+      "mtimeMs": 1797667576740.7666,
+      "updatedAt": "2026-12-19T08:06:16.795Z",
+      "source": "hook"
     }
   }
 }

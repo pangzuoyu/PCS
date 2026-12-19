@@ -2,19 +2,21 @@
 
 ## 为什么需要这个脚本
 
-迁移 `p10_031` 给 4 张结果表加了 `data_sheet_json` 列（JSONB · 可空）
-⇒ ⇒ ⇒ **加列**带来**两处**存量行的过期值：
+迁移 `p10_031`（试点 4 张）+ `p10_032`（铺开 3 张）给 **7 张**结果表加了
+`data_sheet_json` 列（JSONB · 可空）⇒ ⇒ ⇒ **加列**带来**两处**存量行的过期值：
 
 1. **存量行的 `record_hash` 过期** ——
    `compute_record_hash`（`app/services/calc_lineage.py`）遍历**全部**列
    （除 PK 与生命周期列）⇒ 加列 ⇒ 哈希载荷多了 `"data_sheet_json": None`
    ⇒ ⇒ ⇒ 库里存的 `record_hash` 与重算值不符 ⇒ ⇒ ⇒ 首次 `STALE_RESOLVED`
    会**误报** `hash_changed`。
-2. **`vessel_results` 的基线也过期** —— `VesselResult` 在 CIA 扫描集里
-   （`app/services/cia_engine.py::_CIA_SCAN_CLASSES`）⇒ ⇒ ⇒ 比对基准是
+2. **CIA 扫描集里那 3 张表的基线也过期** —— `VesselResult` / `CvResult` /
+   `PumpResult` 在 CIA 扫描集里（`app/services/cia_engine.py::_CIA_SCAN_CLASSES`
+   = `SOURCE_MODULE_SPECS` 的 8 个来源模块 + `PipingResult`）⇒ ⇒ ⇒ 比对基准是
    `data_lineage.change_diff_json["hash"]`（= `_compute_hash(record)`，
    **含全部非 PK 列**）⇒ ⇒ ⇒ 加列 ⇒ ⇒ ⇒ 基准哈希也变 ⇒ ⇒ ⇒ 首轮 CIA
    扫描会把存量行**误标 STALE**。
+   （其余 4 张表**不在**扫描集 ⇒ ⇒ ⇒ 它们的血缘基线没人读 ⇒ ⇒ ⇒ 不刷。）
    ⚠️ 同一行的 `change_diff_json["record_hash"]` 同样过期 ——
    `app/api/v1/change_impact.py` 拿它跟记录当前的 `record_hash` 比
    ⇒ ⇒ ⇒ **两个键都要刷**。
@@ -78,24 +80,40 @@ from sqlalchemy import func, inspect as sa_inspect, select  # noqa: E402
 from app.db.session import get_async_session_factory  # noqa: E402
 from app.models.calc import (  # noqa: E402
     CostEstResult,
+    CvResult,
     FiltrationResult,
+    PumpResult,
+    RestrictionResult,
     SepEquipResult,
     VesselResult,
 )
 from app.services.calc_lineage import backfill_record_hash  # noqa: E402
 from app.services.lineage import LineageTracker, _compute_hash  # noqa: E402
 
-#: 试点 4 张表（与迁移 `p10_031` 的 4 张表**逐字对应**）
-_TABLES: tuple[tuple[type, str], ...] = (
+#: 试点 4 张表（迁移 `p10_031`）
+_PILOT_TABLES: tuple[tuple[type, str], ...] = (
     (FiltrationResult, "filtration_results"),
     (CostEstResult, "cost_est_results"),
     (SepEquipResult, "sep_equip_results"),
     (VesselResult, "vessel_results"),
 )
 
-#: 需要刷新血缘基线的表 —— `VesselResult` 在 `_CIA_SCAN_CLASSES` 里
-#: （其余 3 类不在 ⇒ ⇒ ⇒ 它们的血缘基线没人读 ⇒ ⇒ ⇒ 不动）
-_CIA_BASELINE_TABLES: tuple[type, ...] = (VesselResult,)
+#: 铺开 3 张表（迁移 `p10_032`）—— 与该迁移的 3 张表**逐字对应**
+_ROLLOUT_TABLES: tuple[tuple[type, str], ...] = (
+    (RestrictionResult, "restriction_results"),
+    (CvResult, "cv_results"),
+    (PumpResult, "pump_results"),
+)
+
+#: 全部 7 张表（两个迁移合起来）
+_TABLES: tuple[tuple[type, str], ...] = _PILOT_TABLES + _ROLLOUT_TABLES
+
+#: 需要刷新血缘基线的表 —— `VesselResult` / `CvResult` / `PumpResult` 在
+#: `_CIA_SCAN_CLASSES` 里（`SOURCE_MODULE_SPECS` 的 8 个来源模块 + `PipingResult`）
+#: ⇒ ⇒ ⇒ 它们的血缘基线**有人读**（CIA 扫描 + `change_impact`）
+#: ⇒ ⇒ ⇒ 加列后基线也过期 ⇒ ⇒ ⇒ 必须一起刷
+#: （其余 4 类不在扫描集 ⇒ ⇒ ⇒ 它们的血缘基线没人读 ⇒ ⇒ ⇒ 不动）
+_CIA_BASELINE_TABLES: tuple[type, ...] = (VesselResult, CvResult, PumpResult)
 
 
 def _pk_of(record: Any) -> uuid.UUID:

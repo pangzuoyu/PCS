@@ -30962,6 +30962,17 @@
             "format": "uuid",
             "title": "Source Stream Id",
             "description": "源流 UUID（outlet.upstream_stream_id 锚点）"
+          },
+          "data_sheet_json": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValveDataSheet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PCS-DICT-007-SUP-004 §2.1 valve_data_sheet_json（客户端透传）"
           }
         },
         "additionalProperties": false,
@@ -43044,6 +43055,131 @@
         "title": "RadiationCheckInfo",
         "description": "Radiation Check 子结果（API 521 §7.4.2.3 + BEDD）。"
       },
+      "ReactorDataSheet": {
+        "properties": {
+          "general": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "General",
+            "description": "总述"
+          },
+          "process_operating": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process Operating",
+            "description": "工艺操作"
+          },
+          "catalyst_beds": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalyst Beds",
+            "description": "催化剂床层"
+          },
+          "construction": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Construction",
+            "description": "构造"
+          },
+          "safety_valve": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safety Valve",
+            "description": "安全阀"
+          },
+          "mechanical_design": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mechanical Design",
+            "description": "机械设计"
+          },
+          "insulation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insulation",
+            "description": "保温"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform",
+            "description": "平台（layers / total_area_m2）"
+          },
+          "remarks": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remarks",
+            "description": "备注条目"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "ReactorDataSheet",
+        "description": "`vessel_results.data_sheet_json`（反应器变体）—— DICT-007 §2.5（9 顶层键）。\n\n⚠️ **反应器没有 `sketch_ref`**（其余 3 档都有）⇒ 键集与 §2.2~2.4 不同。"
+      },
       "RecordActionResponse": {
         "properties": {
           "record_type": {
@@ -44868,6 +45004,17 @@
             "title": "X Vapor Outlet",
             "description": "节流后工况气相分率（0~1；P6-2 S-01 HEM 模型需要；缺省 0 = 调用 check_flashing 内部估算）",
             "default": 0.0
+          },
+          "data_sheet_json": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RestrictionDataSheet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PCS-DICT-007-SUP-013 §2.1 restriction_orifice_datasheet_json（客户端透传）"
           }
         },
         "additionalProperties": false,
@@ -45011,6 +45158,105 @@
         ],
         "title": "RestrictionCalculateResponse",
         "description": "限制装置计算响应（POST /api/v1/restriction/calculate 201）。\n\n回填 RestrictionResult 主键 orifice_id + 关键结果字段 + flash 元数据 +\noutlet stream 锚点。"
+      },
+      "RestrictionDataSheet": {
+        "properties": {
+          "general": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "General",
+            "description": "概要（tag_number / service / pid_no / location / line_no / line_size_dn / pipe_material / pipe_schedule / area_classification）"
+          },
+          "process_conditions": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process Conditions",
+            "description": "操作条件（介质 / 相态 / 三工况流量 / 压力 / 温度 / 粘度 / 密度 / 压缩系数 / 比热 / 允许压降 / 可结晶 / 导电率）"
+          },
+          "orifice_plate": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orifice Plate",
+            "description": "孔板规格（元件类型 / 公称直径 / 计算标准 / 材质 / 厚度 / 孔径@20°C / β值 / 排污放空口 / 流量刻度 / 满量程差压 / 过程连接 / 法兰标准等级）"
+          },
+          "meter_run": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meter Run",
+            "description": "测量直管段（直管段材质 / 上游直管段 / 下游直管段 / 过程连接）"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options",
+            "description": "选项"
+          },
+          "purchase": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchase",
+            "description": "采购（制造商 / 型号 / 请购单号 / 采购编号 / 项目号）"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes",
+            "description": "备注条目"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "RestrictionDataSheet",
+        "description": "`restriction_results.data_sheet_json` —— SUP-013 §2.1（7 顶层键）。\n\n⚠️ 结构名 = `restriction_orifice_datasheet_json`（DICT-007 §2.1 枚举），\n**列名仍是 `data_sheet_json`**（ALL-003 V3.3 §3.1 的映射）⇒ 列名 ≠ 结构名。"
       },
       "ReversalDecisionRequest": {
         "properties": {
@@ -46618,7 +46864,7 @@
         "additionalProperties": true,
         "type": "object",
         "title": "SepEquipDataSheet",
-        "description": "`sep_equip_results.data_sheet_json` —— DICT-007 第八部分（6 顶层键）。\n\n⚠️ 这一节的 6 个键**全是标量 / 单层对象** ⇒ ⇒ ⇒ 顶层就**精确建模**\n（不属「叶子延后」那一档）。"
+        "description": "`sep_equip_results.data_sheet_json` —— DICT-007 第八部分（6 顶层键）。\n\n⚠️ 这一节的 6 个键**全是标量 / 单层对象** ⇒ ⇒ ⇒ 顶层就**精确建模**\n（不属「叶子延后」那一档）。\n⚠️ ALL-003 V3.3 §3.1 说 `sep_equip_results.data_sheet_json` 承载的是\n`venturi_scrubber_data_sheet_json`（SUP-013 §3.1 · 11 键）⇒ ⇒ ⇒ **两版\n键集不同** ⇒ ⇒ ⇒ 登记在\n`docs/PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md` §3。"
       },
       "SignStepRequest": {
         "properties": {
@@ -47962,6 +48208,117 @@
         ],
         "title": "SpecificVolumeResponse",
         "description": "比容响应（POST /psychro/specific-volume）。\n\n字段：\n- specific_volume_m3_kg: 比容 m³/kg dry air\n- formula_ref: 公式溯源标记"
+      },
+      "SphericalTankDataSheet": {
+        "properties": {
+          "general": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "General",
+            "description": "总述"
+          },
+          "process_design": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process Design",
+            "description": "工艺设计"
+          },
+          "fire_protection": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fire Protection",
+            "description": "消防"
+          },
+          "mechanical_design": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mechanical Design",
+            "description": "机械设计"
+          },
+          "materials": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Materials",
+            "description": "材质"
+          },
+          "nozzles": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nozzles",
+            "description": "接管表"
+          },
+          "remarks": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remarks",
+            "description": "备注条目"
+          },
+          "sketch_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sketch Ref",
+            "description": "图纸引用"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "SphericalTankDataSheet",
+        "description": "`vessel_results.data_sheet_json`（球罐变体）—— DICT-007 §2.4（8 顶层键）。"
       },
       "StackDesignRequest": {
         "properties": {
@@ -52131,6 +52488,450 @@
         "title": "TransitionRequest",
         "description": "SIM-13 状态机转移请求体（reason 可选）。"
       },
+      "TrayColumnDataSheet": {
+        "properties": {
+          "general": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "General",
+            "description": "总述"
+          },
+          "process_operating": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process Operating",
+            "description": "工艺操作"
+          },
+          "tray_operating": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tray Operating",
+            "description": "塔板操作数据表"
+          },
+          "tray_efficiency": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tray Efficiency",
+            "description": "塔板效率"
+          },
+          "hydraulics": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hydraulics",
+            "description": "水力学数据表"
+          },
+          "tray_structure": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tray Structure",
+            "description": "塔板结构数据表"
+          },
+          "tray_layout": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tray Layout",
+            "description": "塔板布置"
+          },
+          "internals_specs": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Internals Specs",
+            "description": "内件规格"
+          },
+          "mechanical_design": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mechanical Design",
+            "description": "机械设计"
+          },
+          "materials": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Materials",
+            "description": "材质"
+          },
+          "fabrication_inspection": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fabrication Inspection",
+            "description": "制造与检验"
+          },
+          "weights": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights",
+            "description": "重量"
+          },
+          "nozzles": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nozzles",
+            "description": "接管表"
+          },
+          "remarks": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remarks",
+            "description": "备注条目"
+          },
+          "sketch_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sketch Ref",
+            "description": "图纸引用"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "TrayColumnDataSheet",
+        "description": "`vessel_results.data_sheet_json`（板式塔变体）—— DICT-007 §2.3（15 顶层键）。"
+      },
+      "TurbineDataSheet": {
+        "properties": {
+          "general": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "General",
+            "description": "概况（设备编号 / 服务 / 型号 / 数量 / PID / 管道号 / 操作方式 / 并联串联 / 泵位号 / 齿轮与电机与汽轮机位号 / 各数据表编号）"
+          },
+          "operating_conditions": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operating Conditions",
+            "description": "操作条件（SOR / EOR / MAX 三工况：流量 / 扬程 / 介质 / 温压 / 转速 / NPSH）"
+          },
+          "site_utility": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Utility",
+            "description": "现场及公用工程条件（海拔 / 气压 / 风压 / 环境温湿度 / 防爆三级 / 电气区域）"
+          },
+          "construction": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Construction",
+            "description": "结构（API 610 BB5 / 外形 / 管口 / 法兰 / 支撑）"
+          },
+          "impeller_shaft": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impeller Shaft",
+            "description": "叶轮/轴（叶轮 / 轴径 / 跨距 / 材质）"
+          },
+          "coupling": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coupling",
+            "description": "联轴器（API 671）"
+          },
+          "bearings_lubrication": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bearings Lubrication",
+            "description": "轴承及润滑（API 610 压力润滑）"
+          },
+          "mechanical_seal": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mechanical Seal",
+            "description": "机械密封（API 682 + Plan 23/53B 冲洗方案）"
+          },
+          "instrumentation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrumentation",
+            "description": "仪表（API 670 振动监测 / 温度 / 压力）"
+          },
+          "cooling_steam_piping": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cooling Steam Piping",
+            "description": "冷却水和蒸汽管路（Plan / 冷却水 / 蒸汽）"
+          },
+          "driver": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver",
+            "description": "驱动机（电机 / 汽轮机：型号 / 功率 / 防护等级）"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance",
+            "description": "性能（NPSHr / 优先工作区 / 效率曲线）"
+          },
+          "test_inspection": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Inspection",
+            "description": "试验和检验（6 项试验 + 4 类 NDE + 锻铸件检查）"
+          },
+          "materials": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Materials",
+            "description": "材料（A-7 级材质等级）"
+          },
+          "scope_of_supply": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope Of Supply",
+            "description": "供货范围（15 项清单）"
+          },
+          "weight_contour": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Contour",
+            "description": "质量及外形"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes",
+            "description": "备注条目"
+          },
+          "field_annotations": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field Annotations",
+            "description": "字段来源标记"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "TurbineDataSheet",
+        "description": "`pump_results.data_sheet_json` —— SUP-006 §2.1（18 顶层键）。\n\n⚠️ **结构名 = `turbine_data_sheet_json`**：DICT-007 V3.0 §12.1 与\nALL-003 V3.3 §3.1 都把**液力透平**的数据表映射到 `pump_results` 这一列\n⇒ ⇒ ⇒ 列名 `data_sheet_json`、结构名 `turbine_data_sheet_json`。"
+      },
       "UiSchemaField": {
         "properties": {
           "path": {
@@ -54449,6 +55250,352 @@
         ],
         "title": "ValidationError"
       },
+      "ValveDataSheet": {
+        "properties": {
+          "item_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item No",
+            "description": "序号"
+          },
+          "tag_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag No",
+            "description": "阀门位号"
+          },
+          "application": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application",
+            "description": "应用说明"
+          },
+          "valve_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valve Type",
+            "description": "阀门类型（GLOBE / BALL / BUTTERFLY / GATE / CHECK / PLUG / DIAPHRAGM / NEEDLE）"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity",
+            "description": "数量"
+          },
+          "fluid_media": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fluid Media",
+            "description": "流体介质"
+          },
+          "design_pressure_temp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValveDesignPressureTemp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "设计压力/温度（pressure_mpag / temp_c）"
+          },
+          "flow_rating": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Rating",
+            "description": "流量特性（EQUAL_PERCENT / LINEAR / QUICK_OPEN）"
+          },
+          "end_connection": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Connection",
+            "description": "连接方式（FLANGE / WAFER / WELD / THREAD）"
+          },
+          "design_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Design Code",
+            "description": "设计标准（ASME B16.34 / API 6D / GB/T 12224 等）"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size",
+            "description": "公称尺寸（DN80 / NPS 3\"）"
+          },
+          "figure_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Figure No",
+            "description": "阀门编号（制造商图号）"
+          },
+          "ansi_rating": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ansi Rating",
+            "description": "压力等级（150# / 300# / 600# / 900#）"
+          },
+          "seat_leakage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seat Leakage",
+            "description": "泄漏等级（CLASS_I ~ CLASS_VI）"
+          },
+          "materials": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValveMaterials"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "材料（body / bonnet / disc / stem / seat / packing）"
+          },
+          "constructure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constructure",
+            "description": "结构形式（直通 / 角式 / 三通等）—— ⚠️ 键名沿用 DICT-007 原件拼写"
+          },
+          "operation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation",
+            "description": "操作方式（手动 / 电动 / 气动 / 液动）"
+          },
+          "remarks": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remarks",
+            "description": "备注"
+          },
+          "data_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Source",
+            "description": "数据来源标记"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "ValveDataSheet",
+        "description": "`cv_results.data_sheet_json` —— SUP-004 §2.1（19 顶层键）。\n\n⚠️ **本模型精确建模叶子**（SUP-004 §2.2 有完整类型表）⇒ 与 FILTRATION /\nVESSEL 那几档（叶子留 dict/list）不同档。\n⚠️ **枚举字段用 `str` 而非 `Literal`** —— 这是**客户端透传容器**\n⇒ ⇒ ⇒ 严格枚举会把客户端的合法新值挡在 422 门外\n⇒ ⇒ ⇒ 允许值写进 `description`（SUP-004 §3.1~3.4）。"
+      },
+      "ValveDesignPressureTemp": {
+        "properties": {
+          "pressure_mpag": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pressure Mpag",
+            "description": "设计压力 MPaG"
+          },
+          "temp_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp C",
+            "description": "设计温度 °C"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "ValveDesignPressureTemp",
+        "description": "阀门设计压力/温度（SUP-004 §2.1 `design_pressure_temp`）。"
+      },
+      "ValveMaterials": {
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body",
+            "description": "阀体材质"
+          },
+          "bonnet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonnet",
+            "description": "阀盖材质"
+          },
+          "disc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disc",
+            "description": "阀瓣/阀芯材质"
+          },
+          "stem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stem",
+            "description": "阀杆材质"
+          },
+          "seat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seat",
+            "description": "阀座材质"
+          },
+          "packing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packing",
+            "description": "盘根/填料材质"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "ValveMaterials",
+        "description": "阀门 6 部件材质（SUP-004 §2.1 `materials`）。"
+      },
       "VersionResponse": {
         "properties": {
           "version_id": {
@@ -54701,7 +55848,7 @@
         "additionalProperties": true,
         "type": "object",
         "title": "VesselDataSheet",
-        "description": "`vessel_results.data_sheet_json` —— DICT-007 §2.2（9 顶层键）。\n\n⚠️ **只覆盖卧式 / 立式容器**（HORIZONTAL_VESSEL / VERTICAL_VESSEL）。\n板式塔（§2.3）/ 填料塔 / 球罐 / 反应器的顶层键集**不同**\n⇒ ⇒ ⇒ 不在此模型里（铺开批另立）。"
+        "description": "`vessel_results.data_sheet_json` —— DICT-007 §2.2（9 顶层键）。\n\n⚠️ **只覆盖卧式 / 立式容器**（HORIZONTAL_VESSEL / VERTICAL_VESSEL）。\n板式塔（§2.3）/ 球罐（§2.4）/ 反应器（§2.5）的顶层键集**不同**\n⇒ ⇒ ⇒ 契约里用并集 `VesselDataSheetAny`（4 个变体）。"
       },
       "WaterBalanceRequest": {
         "properties": {
@@ -56401,6 +57548,17 @@
               }
             ],
             "title": "Efficiency Target"
+          },
+          "data_sheet_json": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TurbineDataSheet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PCS-DICT-007-SUP-006 §2.1 turbine_data_sheet_json（客户端透传）"
           }
         },
         "type": "object",
@@ -56589,10 +57747,20 @@
                 "$ref": "#/components/schemas/VesselDataSheet"
               },
               {
+                "$ref": "#/components/schemas/TrayColumnDataSheet"
+              },
+              {
+                "$ref": "#/components/schemas/SphericalTankDataSheet"
+              },
+              {
+                "$ref": "#/components/schemas/ReactorDataSheet"
+              },
+              {
                 "type": "null"
               }
             ],
-            "description": "PCS-DICT-007 第二部分 §2.2 vessel_data_sheet_json（客户端透传）"
+            "title": "Data Sheet Json",
+            "description": "PCS-DICT-007 第二部分 数据表子结构（客户端透传）：§2.2 vessel_data_sheet_json / §2.3 tray_column_data_sheet_json / §2.4 spherical_tank_data_sheet_json / §2.5 reactor_data_sheet_json"
           }
         },
         "type": "object",

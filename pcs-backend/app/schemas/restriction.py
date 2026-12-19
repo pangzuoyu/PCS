@@ -32,6 +32,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.data_sheet import RestrictionDataSheet
+from app.schemas.payload_base import none_is_absent
+
 # ---------------------------------------------------------------------------
 # P6-6A-7 / OPEN-P6-6A-7：drain orifice sizing（inverse problem；SPEC §3.7.2）
 # ---------------------------------------------------------------------------
@@ -181,6 +184,15 @@ class RestrictionCalculateRequest(BaseModel):
             "节流后工况气相分率（0~1；P6-2 S-01 HEM 模型需要；"
             "缺省 0 = 调用 check_flashing 内部估算）"
         ),
+    )
+
+    # 批 4b（TODO-026）：PCS-DICT-007-SUP-013 §2.1 数据表子结构（客户端透传容器）
+    data_sheet_json: RestrictionDataSheet | None = Field(
+        default=None,
+        description=(
+            "PCS-DICT-007-SUP-013 §2.1 restriction_orifice_datasheet_json（客户端透传）"
+        ),
+        exclude_if=none_is_absent,
     )
 
 

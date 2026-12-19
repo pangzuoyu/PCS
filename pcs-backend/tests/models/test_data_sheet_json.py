@@ -1,7 +1,9 @@
-"""批 4b（`TODO-026`）· `data_sheet_json` 透传容器 —— **试点 4 类**。
+"""批 4b（`TODO-026`）· `data_sheet_json` 透传容器 —— **7 类 + VESSEL 4 变体**。
 
-B4-3 人裁：先做 4~6 类试点验证模板，再铺开剩余 ⇒ 本文件钉住 4 类
-（FILTRATION / COST_EST / SEP_EQUIP / VESSEL）的三层不变量：
+B4-3 人裁：先做 4~6 类试点验证模板，再铺开剩余 ⇒ 本文件钉住 **7 类**
+（FILTRATION / COST_EST / SEP_EQUIP / VESSEL / RESTRICTION / CV / PUMP）
+**外加 VESSEL 的 4 个变体**（§2.2 卧立 / §2.3 板式塔 / §2.4 球罐 / §2.5 反应器）
+的三层不变量：
 
 1. **契约层** —— 4 个 Pydantic 数据表模型的**顶层键集合 == DICT 清单**
    （不多不少）。真相源 = `spec/PCS-DICT-007*.md`
@@ -33,7 +35,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.enums import RecordSignStatus9, StreamSignStatus
 from app.models.calc import (
     CostEstResult,
+    CvResult,
     FiltrationResult,
+    PumpResult,
+    RestrictionResult,
     SepEquipResult,
     VesselResult,
 )
@@ -42,16 +47,31 @@ from app.models.project import Project, Stream, Workspace
 from app.schemas.data_sheet import (
     CostEstDataSheet,
     FiltrationDataSheet,
+    ReactorDataSheet,
+    RestrictionDataSheet,
     SepEquipDataSheet,
+    SphericalTankDataSheet,
+    TrayColumnDataSheet,
+    TurbineDataSheet,
+    ValveDataSheet,
     VesselDataSheet,
+    VesselDataSheetAny,
 )
 from app.schemas.stream import StreamCreate
 from app.services.cost_est.cost_est_persist_service import (
     create_cost_est_result_direct,
 )
+from app.services.cv.cv_persist import CvService
 from app.services.filtration.filtration_persist_service import (
     create_filtration_result_direct,
 )
+from app.services.pump.pump_chain_persist import persist_pump_chain_result
+from app.services.pump.pump_chain_service import (
+    PumpChainInput,
+    PumpChainResult,
+    calc_pump_chain,
+)
+from app.services.restriction.restriction_persist import RestrictionService
 from app.services.sep_equip import sep_equip_persist
 from app.services.vessel import vessel_persist
 from app.services.vessel.vessel_service import (
@@ -101,12 +121,108 @@ _VESSEL_KEYS = (
     "sketch_ref",
 )
 
+_RESTRICTION_KEYS = (
+    "general",
+    "process_conditions",
+    "orifice_plate",
+    "meter_run",
+    "options",
+    "purchase",
+    "notes",
+)
+_VALVE_KEYS = (
+    "item_no",
+    "tag_no",
+    "application",
+    "valve_type",
+    "quantity",
+    "fluid_media",
+    "design_pressure_temp",
+    "flow_rating",
+    "end_connection",
+    "design_code",
+    "size",
+    "figure_no",
+    "ansi_rating",
+    "seat_leakage",
+    "materials",
+    "constructure",
+    "operation",
+    "remarks",
+    "data_source",
+)
+_TURBINE_KEYS = (
+    "general",
+    "operating_conditions",
+    "site_utility",
+    "construction",
+    "impeller_shaft",
+    "coupling",
+    "bearings_lubrication",
+    "mechanical_seal",
+    "instrumentation",
+    "cooling_steam_piping",
+    "driver",
+    "performance",
+    "test_inspection",
+    "materials",
+    "scope_of_supply",
+    "weight_contour",
+    "notes",
+    "field_annotations",
+)
+_TRAY_KEYS = (
+    "general",
+    "process_operating",
+    "tray_operating",
+    "tray_efficiency",
+    "hydraulics",
+    "tray_structure",
+    "tray_layout",
+    "internals_specs",
+    "mechanical_design",
+    "materials",
+    "fabrication_inspection",
+    "weights",
+    "nozzles",
+    "remarks",
+    "sketch_ref",
+)
+_SPHERE_KEYS = (
+    "general",
+    "process_design",
+    "fire_protection",
+    "mechanical_design",
+    "materials",
+    "nozzles",
+    "remarks",
+    "sketch_ref",
+)
+_REACTOR_KEYS = (
+    "general",
+    "process_operating",
+    "catalyst_beds",
+    "construction",
+    "safety_valve",
+    "mechanical_design",
+    "insulation",
+    "platform",
+    "remarks",
+)
+
 #: 表名 ⇒ (ORM 类, DICT 出处)
 _PILOT_TABLES: dict[str, tuple[type, str]] = {
     "filtration_results": (FiltrationResult, "PCS-DICT-007 §9.1"),
     "cost_est_results": (CostEstResult, "PCS-DICT-007-SUP-014 §2.1"),
     "sep_equip_results": (SepEquipResult, "PCS-DICT-007 第八部分"),
     "vessel_results": (VesselResult, "PCS-DICT-007 第二部分 §2.2"),
+}
+
+#: 铺开批 3 张表（迁移 `p10_032`）
+_ROLLOUT_TABLES: dict[str, tuple[type, str]] = {
+    "restriction_results": (RestrictionResult, "PCS-DICT-007-SUP-013 §2.1"),
+    "cv_results": (CvResult, "PCS-DICT-007-SUP-004 §2.1"),
+    "pump_results": (PumpResult, "PCS-DICT-007-SUP-006 §2.1"),
 }
 
 
@@ -156,6 +272,119 @@ def _sep_equip_payload() -> dict[str, Any]:
     }
 
 
+def _restriction_payload() -> dict[str, Any]:
+    return {
+        "general": {"tag_number": "RES-101", "service": "限流", "line_size_dn": 80},
+        "process_conditions": {"medium": "水", "phase": "LIQUID", "P1_kpa": 400.0},
+        "orifice_plate": {"element_type": "方形孔", "bore_mm": 30.0, "beta": 0.375},
+        "meter_run": {"upstream_length_d": 25.0, "downstream_length_d": 8.0},
+        "options": {"straightening_vane": True},
+        "purchase": {"manufacturer": "ACME", "model": "OR-30"},
+        "notes": ["备注 1"],
+    }
+
+
+def _valve_payload() -> dict[str, Any]:
+    return {
+        "item_no": 1,
+        "tag_no": "FCV-101",
+        "application": "调节流量",
+        "valve_type": "GLOBE",
+        "quantity": 2,
+        "fluid_media": "水",
+        "design_pressure_temp": {"pressure_mpag": 1.6, "temp_c": 200.0},
+        "flow_rating": "EQUAL_PERCENT",
+        "end_connection": "FLANGE",
+        "design_code": "ASME B16.34",
+        "size": "DN80",
+        "figure_no": "V-101",
+        "ansi_rating": "150#",
+        "seat_leakage": "CLASS_VI",
+        "materials": {
+            "body": "CF8M",
+            "bonnet": "CF8M",
+            "disc": "CF8M",
+            "stem": "316",
+            "seat": "PTFE",
+            "packing": "GRAPHITE",
+        },
+        "constructure": "直通",
+        "operation": "电动",
+        "remarks": "备注",
+        "data_source": "VENDOR",
+    }
+
+
+def _turbine_payload() -> dict[str, Any]:
+    return {
+        "general": {"equipment_no": "T-101", "service": "透平回收", "quantity": 1},
+        "operating_conditions": {"sor_flow_m3_h": 100.0, "eor_flow_m3_h": 120.0},
+        "site_utility": {"altitude_m": 10.0, "ambient_temp_c": 30.0},
+        "construction": {"api610_type": "BB5"},
+        "impeller_shaft": {"impeller": "闭式", "shaft_dia_mm": 120.0},
+        "coupling": {"api671": "GCU"},
+        "bearings_lubrication": {"api610": "压力润滑"},
+        "mechanical_seal": {"api682": "Plan 23"},
+        "instrumentation": {"api670": "振动监测"},
+        "cooling_steam_piping": {"plan": "32"},
+        "driver": {"motor_kw": 800.0},
+        "performance": {"npshr_m": 3.0},
+        "test_inspection": {"hydro_test": True},
+        "materials": {"shell": "S30408"},
+        "scope_of_supply": {"items": 15},
+        "weight_contour": {"weight_kg": 4200.0},
+        "notes": ["备注"],
+        "field_annotations": {"source": "VENDOR"},
+    }
+
+
+def _tray_payload() -> dict[str, Any]:
+    return {
+        "general": {"item_number": "T-101", "service": "精馏"},
+        "process_operating": {"design_pressure_kpa": 200.0, "design_temp_c": 180.0},
+        "tray_operating": [{"tray_no": 1, "pressure_kpa": 150.0}],
+        "tray_efficiency": {"overall": 0.72},
+        "hydraulics": [{"tray_no": 1, "weeping": 0.05}],
+        "tray_structure": [{"tray_no": 1, "type": "筛板"}],
+        "tray_layout": {"tray_spacing_mm": 450.0},
+        "internals_specs": [{"tag": "D-1", "type": "丝网除沫"}],
+        "mechanical_design": {"code": "GB150"},
+        "materials": {"shell": "Q245R"},
+        "fabrication_inspection": {"nde": "RT 100%"},
+        "weights": {"metal_kg": 1800.0},
+        "nozzles": [{"mark": "N1", "dn": 80}],
+        "remarks": ["备注"],
+        "sketch_ref": "DWG-T-101",
+    }
+
+
+def _sphere_payload() -> dict[str, Any]:
+    return {
+        "general": {"item_number": "S-101", "service": "液氨储存"},
+        "process_design": {"medium": "液氨", "design_pressure_kpa": 2500.0},
+        "fire_protection": {"foam_system": True},
+        "mechanical_design": {"code": "GB150"},
+        "materials": {"shell": "S30408"},
+        "nozzles": [{"mark": "N1", "dn": 100}],
+        "remarks": ["备注"],
+        "sketch_ref": "DWG-S-101",
+    }
+
+
+def _reactor_payload() -> dict[str, Any]:
+    return {
+        "general": {"item_number": "R-101", "service": "转化"},
+        "process_operating": {"design_temp_c": 400.0, "design_pressure_kpa": 1800.0},
+        "catalyst_beds": {"volume_m3": 12.0, "layers": 3},
+        "construction": {"type": "固定床"},
+        "safety_valve": {"set_pressure_mpag": 1.8},
+        "mechanical_design": {"code": "GB150"},
+        "insulation": {"type": "陶质纤维", "thickness_mm": 100.0},
+        "platform": {"layers": 2, "total_area_m2": 36.0},
+        "remarks": ["备注"],
+    }
+
+
 def _vessel_payload() -> dict[str, Any]:
     return {
         "general": {"item_number": "V-101", "service": "分离", "quantity": 1},
@@ -193,6 +422,21 @@ def _load_migration():
     return mod
 
 
+_MIGRATION_ROLLOUT_PATH = (
+    _BACKEND_DIR / "alembic" / "versions" / "p10_032_add_data_sheet_json_batch4b.py"
+)
+
+
+def _load_rollout_migration():
+    spec = importlib.util.spec_from_file_location(
+        "p10_032_migration", _MIGRATION_ROLLOUT_PATH
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 # ---------------------------------------------------------------------------
 # 1. 契约层：顶层键集合 == DICT 清单
 # ---------------------------------------------------------------------------
@@ -205,6 +449,12 @@ def _load_migration():
         (CostEstDataSheet, _COST_EST_KEYS),
         (SepEquipDataSheet, _SEP_EQUIP_KEYS),
         (VesselDataSheet, _VESSEL_KEYS),
+        (TrayColumnDataSheet, _TRAY_KEYS),
+        (SphericalTankDataSheet, _SPHERE_KEYS),
+        (ReactorDataSheet, _REACTOR_KEYS),
+        (RestrictionDataSheet, _RESTRICTION_KEYS),
+        (ValveDataSheet, _VALVE_KEYS),
+        (TurbineDataSheet, _TURBINE_KEYS),
     ],
 )
 def test_schema_top_level_keys_match_dict_checklist(model, expected_keys) -> None:
@@ -223,6 +473,12 @@ def test_schema_top_level_keys_match_dict_checklist(model, expected_keys) -> Non
         (CostEstDataSheet, _cost_est_payload(), _COST_EST_KEYS),
         (SepEquipDataSheet, _sep_equip_payload(), _SEP_EQUIP_KEYS),
         (VesselDataSheet, _vessel_payload(), _VESSEL_KEYS),
+        (TrayColumnDataSheet, _tray_payload(), _TRAY_KEYS),
+        (SphericalTankDataSheet, _sphere_payload(), _SPHERE_KEYS),
+        (ReactorDataSheet, _reactor_payload(), _REACTOR_KEYS),
+        (RestrictionDataSheet, _restriction_payload(), _RESTRICTION_KEYS),
+        (ValveDataSheet, _valve_payload(), _VALVE_KEYS),
+        (TurbineDataSheet, _turbine_payload(), _TURBINE_KEYS),
     ],
 )
 def test_schema_dump_keeps_client_keys_verbatim(model, payload, expected_keys) -> None:
@@ -259,26 +515,36 @@ def test_schema_absent_keys_stay_absent() -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("table", sorted(_PILOT_TABLES))
+#: 全部 7 张表（试点 4 + 铺开 3）
+_ALL_TABLES: dict[str, tuple[type, str]] = {**_PILOT_TABLES, **_ROLLOUT_TABLES}
+
+
+@pytest.mark.parametrize("table", sorted(_ALL_TABLES))
 def test_orm_has_nullable_jsonb_column(table: str) -> None:
-    """4 张表都有 `data_sheet_json` 列：**JSONB** ∧ **可空**（存量行 = NULL）。"""
-    model = _PILOT_TABLES[table][0]
+    """7 张表都有 `data_sheet_json` 列：**JSONB** ∧ **可空**（存量行 = NULL）。"""
+    model = _ALL_TABLES[table][0]
     col = inspect(model).columns["data_sheet_json"]
     assert isinstance(col.type, JSONB), f"{table}.data_sheet_json 不是 JSONB"
     assert col.nullable is True, f"{table}.data_sheet_json 必须可空"
 
 
 def test_migration_covers_exactly_the_pilot_tables() -> None:
-    """迁移只动这 4 张表（不多不少）。"""
+    """迁移 `p10_031` 只动试点这 4 张表（不多不少）。"""
     mod = _load_migration()
     assert set(mod._COMMENTS) == set(_PILOT_TABLES)
 
 
-@pytest.mark.parametrize("table", sorted(_PILOT_TABLES))
+def test_rollout_migration_covers_exactly_the_rollout_tables() -> None:
+    """迁移 `p10_032` 只动铺开这 3 张表（不多不少）。"""
+    mod = _load_rollout_migration()
+    assert set(mod._COMMENTS) == set(_ROLLOUT_TABLES)
+
+
+@pytest.mark.parametrize("table", sorted(_ALL_TABLES))
 def test_orm_comment_matches_migration_comment(table: str) -> None:
     """ORM 注释 == 迁移注释（**逐字**）—— `alembic check` **不比注释** ⇒ 只能手核。"""
-    mod = _load_migration()
-    model = _PILOT_TABLES[table][0]
+    mod = _load_migration() if table in _PILOT_TABLES else _load_rollout_migration()
+    model = _ALL_TABLES[table][0]
     orm_comment = inspect(model).columns["data_sheet_json"].comment
     assert orm_comment == mod._COMMENTS[table], (
         f"{table}.data_sheet_json 的 ORM 注释与迁移注释不一致："
@@ -621,3 +887,334 @@ async def test_sep_equip_without_data_sheet_stores_null(
         )
     ).scalar_one()
     assert row.data_sheet_json is None
+
+
+# ---------------------------------------------------------------------------
+# 4. 铺开批（Step 7）：restriction / cv / pump + vessel 3 变体
+# ---------------------------------------------------------------------------
+
+
+@pytest_asyncio.fixture
+async def checked_stream_for(
+    db: AsyncSession, project_id: uuid.UUID, workspace_id: uuid.UUID
+) -> Stream:
+    """CHECKED 状态 Stream（挂在 `project_id` / `workspace_id` 名下）。
+
+    ⚠️ 与 `checked_stream` 的区别：后者自建 Project/Workspace ⇒ ⇒ ⇒ 与
+    `project_id` / `workspace_id` fixture **不是同一个项目** ⇒ ⇒ ⇒
+    restriction / cv / pump 的落库行要用本 fixture（源流与结果行同项目）。
+    """
+    from app.services.stream_service import StreamService
+
+    sp, _ = await StreamService.create(
+        db,
+        StreamCreate(
+            project_id=project_id,
+            workspace_id=workspace_id,
+            stream_name="S-DS-201",
+            case_type="NORMAL",
+            data_mode="CHEMICAL",
+            source_type="MANUAL",
+            temp=80.0,
+            press=0.2,
+            phase="LIQUID",
+            mass_flow=1000.0,
+            composition_json={"74-98-6": 0.3, "106-97-8": 0.7},
+        ),
+        actor=uuid.uuid4(),
+    )
+    sp.sign_status = StreamSignStatus.CHECKED
+    await db.commit()
+    await db.refresh(sp)
+    return sp
+
+
+def _restriction_request(
+    project_id: uuid.UUID, workspace_id: uuid.UUID, source_stream_id: uuid.UUID
+) -> dict[str, Any]:
+    """最小孔板工况请求体（SPEC §3.2.2.1；UUID 保持 UUID 对象 ⇒ 服务层直接取用）。"""
+    return {
+        "project_id": project_id,
+        "workspace_id": workspace_id,
+        "source_stream_id": source_stream_id,
+        "device_type": "ORIFICE",
+        "fluid_phase": "LIQUID",
+        "D_pipe_m": 0.1,
+        "d_solved_m": 0.05,
+        "Re_D": 1.0e6,
+        "P1_pa": 200_000.0,
+        "dP_pa": 10_000.0,
+        "rho1": 1000.0,
+        "stages": 1,
+    }
+
+
+def _cv_request(
+    project_id: uuid.UUID, workspace_id: uuid.UUID, source_stream_id: uuid.UUID
+) -> dict[str, Any]:
+    """最小液体工况请求体（SPEC §3.2.1.1）。"""
+    return {
+        "project_id": project_id,
+        "workspace_id": workspace_id,
+        "source_stream_id": source_stream_id,
+        "fluid_phase": "LIQUID",
+        "Q_m3h": 100.0,
+        "P1_pa": 300_000.0,
+        "P2_pa": 200_000.0,
+        "T1_k": 300.0,
+        "SG": 1.0,
+        "dP_bar": 1.0,
+        "FL": 0.9,
+        "FF": 0.96,
+        "Pv": 2000.0,
+        "Pc": 22.0e6,
+    }
+
+
+_CENTRIFUGAL_POINTS = (
+    (0.005, 36.0, 0.60, 1.5),
+    (0.010, 35.0, 0.68, 2.0),
+    (0.020, 33.0, 0.78, 2.5),
+    (0.030, 30.0, 0.80, 3.2),
+    (0.040, 26.0, 0.78, 4.0),
+    (0.050, 21.0, 0.70, 5.0),
+)
+
+
+def _pump_chain_input(
+    project_id: uuid.UUID, workspace_id: uuid.UUID, source_stream_id: uuid.UUID
+):
+    """最小 PUMP 链入参（吸入侧单段水平管 + 裕度充足系统压力）。"""
+    from app.services.pipe.pipe_chain_service import (
+        PipeChainInput,
+        PipeSegmentInput,
+    )
+    from app.services.pump.curve_service import PumpCurve, PumpCurvePoint
+    from app.services.pump.pump_chain_service import PumpChainInput
+
+    curve = PumpCurve(
+        pump_tag="P-DS-1001",
+        pump_type="CENTRIFUGAL",
+        api610_type="OH2",
+        speed_rpm=2950.0,
+        points=tuple(PumpCurvePoint(*p) for p in _CENTRIFUGAL_POINTS),
+        rated_flow_m3_s=0.030,
+        rated_head_m=30.0,
+        rated_efficiency=0.80,
+    )
+    suction = PipeChainInput(
+        project_id=project_id,
+        workspace_id=workspace_id,
+        source_stream_id=source_stream_id,
+        tag_number="P-DS-SUC",
+        segments=[
+            PipeSegmentInput(
+                fluid_phase="LIQUID",
+                mass_flow_kg_s=30.0,
+                density_kg_m3=1000.0,
+                viscosity_pa_s=1.0e-3,
+                pipe_diameter_m=0.10,
+                pipe_roughness_m=4.6e-5,
+                length_m=5.0,
+                inclination_deg=0.0,
+                elevation_change_m=0.0,
+            )
+        ],
+        inlet_pressure_pa=150_000.0,
+        inlet_temperature_K=298.15,
+        parallel_branches=1,
+    )
+    return PumpChainInput(
+        project_id=project_id,
+        workspace_id=workspace_id,
+        source_stream_id=source_stream_id,
+        tag_number="P-DS-1001",
+        flow_m3_s=0.030,
+        head_m=30.0,
+        fluid_density_kg_m3=1000.0,
+        fluid_viscosity_pa_s=1.0e-3,
+        pump_curve=curve,
+        vapor_pressure_pa=5_000.0,
+        system_pressure_pa=150_000.0,
+        suction_pipe_chain=suction,
+    )
+
+
+@pytest.mark.asyncio
+async def test_restriction_data_sheet_round_trip(
+    db: AsyncSession,
+    project_id: uuid.UUID,
+    workspace_id: uuid.UUID,
+    checked_stream_for: Stream,
+) -> None:
+    """RESTRICTION：顶层键集合 == 清单 ∧ 值逐字往返。"""
+    payload = _restriction_payload()
+    dumped = RestrictionDataSheet(**payload).model_dump()
+    row = await RestrictionService.persist_calculate(
+        db,
+        source_stream_id=checked_stream_for.stream_id,
+        request=_restriction_request(
+            project_id, workspace_id, checked_stream_for.stream_id
+        ),
+        data_sheet_json=dumped,
+    )
+    assert set(row.data_sheet_json) == set(_RESTRICTION_KEYS)
+    assert row.data_sheet_json == payload
+
+
+@pytest.mark.asyncio
+async def test_restriction_without_data_sheet_stores_null(
+    db: AsyncSession,
+    project_id: uuid.UUID,
+    workspace_id: uuid.UUID,
+    checked_stream_for: Stream,
+) -> None:
+    """RESTRICTION：不带该字段 ⇒ 落库 NULL（默认路径零行为变化）。"""
+    row = await RestrictionService.persist_calculate(
+        db,
+        source_stream_id=checked_stream_for.stream_id,
+        request=_restriction_request(
+            project_id, workspace_id, checked_stream_for.stream_id
+        ),
+    )
+    assert row.data_sheet_json is None
+
+
+@pytest.mark.asyncio
+async def test_cv_data_sheet_round_trip(
+    db: AsyncSession,
+    project_id: uuid.UUID,
+    workspace_id: uuid.UUID,
+    checked_stream_for: Stream,
+) -> None:
+    """CV：顶层键集合 == 清单 ∧ 值逐字往返（**叶子精确建模**档）。"""
+    payload = _valve_payload()
+    dumped = ValveDataSheet(**payload).model_dump()
+    row = await CvService.persist_calculate(
+        db,
+        source_stream_id=checked_stream_for.stream_id,
+        request=_cv_request(project_id, workspace_id, checked_stream_for.stream_id),
+        data_sheet_json=dumped,
+    )
+    assert set(row.data_sheet_json) == set(_VALVE_KEYS)
+    assert row.data_sheet_json == payload
+
+
+@pytest.mark.asyncio
+async def test_cv_without_data_sheet_stores_null(
+    db: AsyncSession,
+    project_id: uuid.UUID,
+    workspace_id: uuid.UUID,
+    checked_stream_for: Stream,
+) -> None:
+    """CV：不带该字段 ⇒ 落库 NULL（默认路径零行为变化）。"""
+    row = await CvService.persist_calculate(
+        db,
+        source_stream_id=checked_stream_for.stream_id,
+        request=_cv_request(project_id, workspace_id, checked_stream_for.stream_id),
+    )
+    assert row.data_sheet_json is None
+
+
+@pytest.mark.asyncio
+async def test_pump_data_sheet_round_trip(
+    db: AsyncSession,
+    project_id: uuid.UUID,
+    workspace_id: uuid.UUID,
+    checked_stream_for: Stream,
+) -> None:
+    """PUMP：顶层键集合 == 清单 ∧ 值逐字往返（液力透平数据表）。"""
+    from app.services.pump.pump_chain_service import calc_pump_chain
+
+    payload = _turbine_payload()
+    dumped = TurbineDataSheet(**payload).model_dump()
+    chain_inp = _pump_chain_input(
+        project_id, workspace_id, checked_stream_for.stream_id
+    )
+    chain_res = calc_pump_chain(chain_inp)
+    row, _ = await persist_pump_chain_result(
+        db,
+        chain_inp,
+        chain_res,
+        data_sheet_json=dumped,
+    )
+    assert set(row.data_sheet_json) == set(_TURBINE_KEYS)
+    assert row.data_sheet_json == payload
+
+
+@pytest.mark.asyncio
+async def test_pump_without_data_sheet_stores_null(
+    db: AsyncSession,
+    project_id: uuid.UUID,
+    workspace_id: uuid.UUID,
+    checked_stream_for: Stream,
+) -> None:
+    """PUMP：不带该字段 ⇒ 落库 NULL（默认路径零行为变化）。"""
+    from app.services.pump.pump_chain_service import calc_pump_chain
+
+    chain_inp = _pump_chain_input(
+        project_id, workspace_id, checked_stream_for.stream_id
+    )
+    chain_res = calc_pump_chain(chain_inp)
+    row, _ = await persist_pump_chain_result(db, chain_inp, chain_res)
+    assert row.data_sheet_json is None
+
+
+# ---------------------------------------------------------------------------
+# 5. VESSEL 4 变体（并集契约）
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("model", "payload", "expected_keys"),
+    [
+        (TrayColumnDataSheet, _tray_payload(), _TRAY_KEYS),
+        (SphericalTankDataSheet, _sphere_payload(), _SPHERE_KEYS),
+        (ReactorDataSheet, _reactor_payload(), _REACTOR_KEYS),
+    ],
+)
+def test_vessel_variant_union_picks_own_branch(
+    model, payload, expected_keys
+) -> None:
+    """并集 `VesselDataSheetAny` **smart union 选中最匹配的分支**且逐字保留。
+
+    ⚠️ 选错分支也**不丢键**（`extra="allow"`）⇒ ⇒ ⇒ 落库内容逐字不变。
+    """
+    from pydantic import TypeAdapter
+
+    adapter = TypeAdapter(VesselDataSheetAny)
+    dumped = adapter.validate_python(payload).model_dump()
+    assert type(adapter.validate_python(payload)).__name__ == model.__name__
+    assert set(dumped) == set(expected_keys)
+    assert dumped == payload
+
+
+@pytest.mark.parametrize(
+    ("model", "payload", "expected_keys"),
+    [
+        (TrayColumnDataSheet, _tray_payload(), _TRAY_KEYS),
+        (SphericalTankDataSheet, _sphere_payload(), _SPHERE_KEYS),
+        (ReactorDataSheet, _reactor_payload(), _REACTOR_KEYS),
+    ],
+)
+@pytest.mark.asyncio
+async def test_vessel_variant_round_trip(
+    db: AsyncSession, checked_stream: Stream, model, payload, expected_keys
+) -> None:
+    """VESSEL 变体：落库后顶层键集合 == 清单 ∧ 值逐字往返。"""
+    dumped = model(**payload).model_dump()
+    data = await vessel_persist.persist_vessel_calculate(
+        db,
+        source_stream_id=checked_stream.stream_id,
+        sizing_input=_sizing_input(),
+        hydraulics_input=_hydraulics_input(),
+        data_sheet_json=dumped,
+        actor=uuid.uuid4(),
+    )
+    row = (
+        await db.execute(
+            select(VesselResult).where(VesselResult.vessel_id == data["calc_id"])
+        )
+    ).scalar_one()
+    assert set(row.data_sheet_json) == set(expected_keys)
+    assert row.data_sheet_json == payload

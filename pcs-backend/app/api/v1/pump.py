@@ -36,6 +36,8 @@ from app.services.pump.pump_chain_service import (
 from app.services.pump.pump_chain_service import (
     calc_pump_chain as _calc_pump_chain,
 )
+from app.schemas.data_sheet import TurbineDataSheet
+from app.schemas.payload_base import none_is_absent
 
 router = APIRouter(prefix="/pump", tags=["pump"])
 
@@ -104,6 +106,12 @@ class CalcChainRequest(BaseModel):
     speed_rpm: float = 2950.0
     elevation_change_m: float = 0.0
     efficiency_target: float | None = None
+    # 批 4b（TODO-026）：PCS-DICT-007-SUP-006 §2.1 数据表子结构（客户端透传容器）
+    data_sheet_json: TurbineDataSheet | None = Field(
+        default=None,
+        description="PCS-DICT-007-SUP-006 §2.1 turbine_data_sheet_json（客户端透传）",
+        exclude_if=none_is_absent,
+    )
 
 
 class CalcChainResponse(BaseModel):
@@ -261,7 +269,17 @@ async def calc_pump_chain(
 
     # 4. 落库 + outlet
     try:
-        row, outlet = await persist_pump_chain_result(db, chain_inp, chain_res)
+        row, outlet = await persist_pump_chain_result(
+            db,
+            chain_inp,
+            chain_res,
+            # 批 4b（TODO-026）：客户端透传的数据表子结构
+            data_sheet_json=(
+                req.data_sheet_json.model_dump()
+                if req.data_sheet_json is not None
+                else None
+            ),
+        )
     except PcsError as e:
         raise _to_http(e) from e
 

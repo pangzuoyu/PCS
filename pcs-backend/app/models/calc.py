@@ -183,6 +183,11 @@ class PumpResult(TaggedRecordMixin, Base):
     # P4-4-4 PUMP 链：链完整入出参 JSON（与 PIPE/PIPE_NET 同语义）
     input_json: Mapped[dict | None] = mapped_column(JSONB, comment="PUMP 链入参（P4-4-4）")
     output_json: Mapped[dict | None] = mapped_column(JSONB, comment="PUMP 链出参（P4-4-4）")
+    # 批 4b（TODO-026）：PCS-DICT-007-SUP-006 §2.1 数据表子结构（客户端透传容器）
+    data_sheet_json: Mapped[dict | None] = mapped_column(
+        JSONB,
+        comment="PCS-DICT-007-SUP-006 §2.1 turbine_data_sheet_json（客户端透传）",
+    )
 
 
 class PsvResult(TaggedRecordMixin, Base):
@@ -926,6 +931,12 @@ class CvResult(TaggedRecordMixin, Base):
         ),
     )
 
+    # 批 4b（TODO-026）：PCS-DICT-007-SUP-004 §2.1 数据表子结构（客户端透传容器）
+    data_sheet_json: Mapped[dict | None] = mapped_column(
+        JSONB,
+        comment="PCS-DICT-007-SUP-004 §2.1 valve_data_sheet_json（客户端透传）",
+    )
+
     __table_args__ = (
         Index("ix_cv_results_record_hash", "record_hash"),
         Index("ix_cv_results_standard_profile_code", "standard_profile_code"),
@@ -1000,6 +1011,12 @@ class RestrictionResult(TaggedRecordMixin, Base):
         nullable=False,
         default=DesignStage.BASIC,
         comment="设计阶段 BASIC/DETAIL（OPEN-009）",
+    )
+
+    # 批 4b（TODO-026）：PCS-DICT-007-SUP-013 §2.1 数据表子结构（客户端透传容器）
+    data_sheet_json: Mapped[dict | None] = mapped_column(
+        JSONB,
+        comment="PCS-DICT-007-SUP-013 §2.1 restriction_orifice_datasheet_json（客户端透传）",
     )
 
     __table_args__ = (

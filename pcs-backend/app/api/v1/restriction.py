@@ -104,6 +104,12 @@ async def restriction_calculate(
             db,
             source_stream_id=req.source_stream_id,
             request=req.model_dump(),
+            # 批 4b（TODO-026）：客户端透传的数据表子结构（不进 engine_kwargs）
+            data_sheet_json=(
+                req.data_sheet_json.model_dump()
+                if req.data_sheet_json is not None
+                else None
+            ),
         )
     except ValueError as e:
         # RestrictionEngine 参数异常（D<=0 / d>=D / Re_D<=0 / stages<1 等）→ 422 envelope

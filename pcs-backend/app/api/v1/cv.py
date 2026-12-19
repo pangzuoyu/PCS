@@ -87,6 +87,12 @@ async def cv_calculate(
             db,
             source_stream_id=req.source_stream_id,
             request=payload_in,
+            # 批 4b（TODO-026）：客户端透传的数据表子结构（不进 engine_kwargs）
+            data_sheet_json=(
+                req.data_sheet_json.model_dump()
+                if req.data_sheet_json is not None
+                else None
+            ),
         )
     except ValueError as e:
         # CvEngine 参数异常（SG<=0 / Pc<=Pv / Q<=0 等）→ 422 envelope

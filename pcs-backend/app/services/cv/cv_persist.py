@@ -109,6 +109,7 @@ class CvService:
         *,
         source_stream_id: uuid.UUID,
         request: dict[str, Any],
+        data_sheet_json: dict[str, Any] | None = None,
     ) -> CvResult:
         """调 CvEngine + 落 cv_results + record_hash + outlet stream。
 
@@ -133,7 +134,7 @@ class CvService:
         engine_kwargs = {
             k: v
             for k, v in request.items()
-            if k not in ("project_id", "workspace_id", "tag_number")
+            if k not in ("project_id", "workspace_id", "tag_number", "data_sheet_json")
         }
         payload = CvEngine().calculate(**engine_kwargs)
 
@@ -181,6 +182,8 @@ class CvService:
             # JSONB 容器
             input_json=_build_input_json(request, payload),
             output_json=_build_output_json(payload),
+            # 批 4b（TODO-026）：PCS-DICT-007-SUP-004 §2.1 数据表子结构（客户端透传）
+            data_sheet_json=data_sheet_json,
         )
         db.add(cv_result)
         await db.flush()  # cv_id 分配 + record_hash 计算前置

@@ -93,7 +93,7 @@ graph LR
 | `api.v1.psv` | `app.api.v1` · `app.db.session` · `app.models.system` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.psv` |
 | `api.v1.psv_standard_profiles` | `app.api.v1` · `app.db.session` · `app.models.psv_standards` · `app.services.exceptions` |
 | `api.v1.psychro` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.psychro` · `app.services.atmosphere` · `app.services.chedl_wrapper` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.pressure_unit` · `app.services.psychro` |
-| `api.v1.pump` | `app.api.v1` · `app.db.session` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pump` |
+| `api.v1.pump` | `app.api.v1` · `app.db.session` · `app.schemas.data_sheet` · `app.schemas.payload_base` · `app.services.calc_entry` · `app.services.exceptions` · `app.services.pipe` · `app.services.pump` |
 | `api.v1.record_edits` | `app.api.v1` · `app.core.enums` · `app.db.session` · `app.models.system` · `app.schemas.record_edits` |
 | `api.v1.records` | `app.api.deps` · `app.api.v1` · `app.core.enums` · `app.db.session` · `app.models.calc` · `app.models.deliverable` · `app.models.project` · `app.schemas.records` · `app.services.state_machine` · `app.services.workspace_service` |
 | `api.v1.records_actions` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.locking` · `app.db.session` · `app.models.record_comment` · `app.models.system` · `app.schemas.records_actions` · `app.services.audit_service` · `app.services.calc_lineage` · `app.services.change_notice_service` · `app.services.record_cancellation_service` · `app.services.record_capabilities` · `app.services.reversal_approval_service` · `app.services.signature_matrix_service` · `app.services.state_machine` |
@@ -150,6 +150,7 @@ graph LR
 | `schemas.config` | `app.core.enums` |
 | `schemas.cool_tower` | `app.schemas.edit_conflict` · `app.schemas.payload_base` |
 | `schemas.cost_est` | `app.schemas.data_sheet` · `app.schemas.edit_conflict` |
+| `schemas.cv` | `app.schemas.data_sheet` · `app.schemas.payload_base` |
 | `schemas.data_sheet` | `app.schemas.payload_base` |
 | `schemas.deliverable` | `app.core.enums` |
 | `schemas.deliverable_progress` | `app.schemas.workflow_progress` |
@@ -170,6 +171,7 @@ graph LR
 | `schemas.report` | `app.core.formats` · `app.schemas.report_style` |
 | `schemas.report_builder` | `app.core.limits` |
 | `schemas.report_style` | `app.core.config` |
+| `schemas.restriction` | `app.schemas.data_sheet` · `app.schemas.payload_base` |
 | `schemas.stream` | `app.core.enums` |
 | `schemas.util` | `app.core.enums` |
 | `services._compound_config_cache` | `app.core.config` · `app.models.config` |
