@@ -59,7 +59,7 @@ graph LR
 | `api.v1.audit` | `app.api.v1` · `app.db.session` · `app.models.equipment` · `app.models.system` · `app.schemas.audit` |
 | `api.v1.auth` | `app.core.errors` · `app.core.security` · `app.db.session` · `app.services._sliding_window_rate_limit` · `app.services.audit_service` · `app.services.ldap_client` · `app.services.token_issuer` · `app.services.user_status_service` |
 | `api.v1.bedd` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.schemas.bedd` · `app.services.exceptions` |
-| `api.v1.change_impact` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.services.calc_lineage` · `app.services.cia_engine` · `app.services.equip_list` · `app.services.lineage` · `app.services.state_machine` |
+| `api.v1.change_impact` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.services.calc_lineage` · `app.services.cia_engine` · `app.services.equip_list` · `app.services.lineage` · `app.services.state_machine` |
 | `api.v1.checklist` | `app.api.v1` · `app.db.session` · `app.models.system` · `app.schemas.checklist` · `app.services.checklist_service` |
 | `api.v1.common` | `app.api.v1` · `app.db.session` · `app.schemas.common` · `app.services.common_service` |
 | `api.v1.config` | `app.api.v1` · `app.core.acl` · `app.core.commit_or_rollback` · `app.core.config` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.config_domain` · `app.schemas.config` · `app.services.actors` · `app.services.cia_engine` · `app.services.config_service` · `app.services.config_state_machine` · `app.services.export_service` · `app.services.formula_engine` · `app.services.formula_service` · `app.services.report_service` · `app.services.toe_conversion_service` · `app.services.user_status_service` |
@@ -183,11 +183,11 @@ graph LR
 | `services.audit_service` | `app.core.enums` · `app.models.system` |
 | `services.broadcaster` | `app.core.config` |
 | `services.calc_entry` | `app.core.enums` · `app.models.project` · `app.services.exceptions` · `app.services.unreliable_stream_guard` |
-| `services.calc_lineage` | `app.models.calc` · `app.models.pms` · `app.models.psv_standards` · `app.services.lineage` · `app.services.lineage_extension` |
+| `services.calc_lineage` | `app.core.enums` · `app.models.calc` · `app.models.pms` · `app.models.psv_standards` · `app.services.cia_engine` · `app.services.lineage` · `app.services.lineage_extension` |
 | `services.change_notice_service` | `app.core.enums` · `app.db.locking` · `app.models.deliverable` · `app.schemas.notification` · `app.services.audit_service` · `app.services.calc_lineage` · `app.services.deliverable_service` · `app.services.exceptions` · `app.services.notifications` · `app.services.numbering_service` · `app.services.signature_matrix_service` · `app.services.workflow_progress_writer` |
 | `services.checklist_service` | `app.core.enums` · `app.models.system` · `app.schemas.checklist` · `app.services.audit_service` |
 | `services.chedl_wrapper` | `app.services.chedl_provenance` · `app.services.exceptions` |
-| `services.cia_engine` | `app.core.enums` · `app.models.calc` · `app.models.config_domain` · `app.models.equipment` · `app.models.pipe_code_template` · `app.models.system` · `app.schemas.notification` · `app.services.audit_service` · `app.services.equip_list` · `app.services.events` · `app.services.lineage` · `app.services.notifications` · `app.services.state_machine` |
+| `services.cia_engine` | `app.core.enums` · `app.models.calc` · `app.models.config_domain` · `app.models.equipment` · `app.models.pipe_code_template` · `app.models.system` · `app.schemas.notification` · `app.services.audit_service` · `app.services.calc_lineage` · `app.services.equip_list` · `app.services.events` · `app.services.lineage` · `app.services.notifications` · `app.services.state_machine` |
 | `services.coefficient_service` | `app.core.enums` · `app.models.config_domain` · `app.services.audit_service` |
 | `services.common_service` | `app.services.exceptions` |
 | `services.config_contract` | `app.services.config_state_machine` |

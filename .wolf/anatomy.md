@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T12:51:49.808Z
-> Files: 2239 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T13:53:56.904Z
+> Files: 2242 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -253,6 +253,7 @@
 - `qa-report-pcs-backend-2026-12-19-batch4-todo039.md` — QA 报告 —— 批 4 收口 · `TODO-039` 残余 32 裸字段清零 (~1819 tok)
 - `qa-report-pcs-backend-2026-12-19-batch4a.md` — QA 报告 —— 「完全清理」批 4a（后端载荷 schema · `TODO-039` 第 1 部分） (~2851 tok)
 - `qa-report-pcs-backend-2026-12-19-batch4b.md` — QA 报告 —— 「完全清理」批 4b（`data_sheet_json` 展开 · `TODO-026` 试点 + 铺开） (~2765 tok)
+- `qa-report-pcs-backend-2026-12-19-batch6.md` — QA 报告 —— 「完全清理」批 6（状态联动 / 自动恢复 · 7 条） (~1816 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -1834,7 +1835,7 @@
 - `config.py` — 成本指数 / 元数据型 CONFIG 表（与 config_domain 的业务配置域区分）。 (~11754 tok)
 - `deliverable.py` — 交付物 ORM 模型（P5-3 报告/文档输出）。 (~4426 tok)
 - `enums.py` — 业务枚举（项目/角色/状态等数据库可空字符串字段的 Python 枚举映射）。 (~6202 tok)
-- `equipment.py` — 设备/器材库 ORM 模型（P5-2-4 / P5-3 选型库）。 (~3317 tok)
+- `equipment.py` — 设备/器材库 ORM 模型（P5-2-4 / P5-3 选型库）。 (~3384 tok)
 - `mixins.py` — ORM mixin 集合（公用字段 + 状态机 hook）。 (~1453 tok)
 - `notification.py` — notifications ORM（ADR-0049 §① 通知建表）。 (~896 tok)
 - `pms.py` — PMS 管道材料规格（PMS = Pipe Material Specification）· P10-H · T2 · TODO-195。 (~584 tok)
@@ -1903,7 +1904,7 @@
 - `atmosphere.py` — 项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。 (~4345 tok)
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
-- `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~3056 tok)
+- `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~4742 tok)
 - `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12830 tok)
 - `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~10289 tok)
 - `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1376 tok)
@@ -2228,6 +2229,7 @@
 - `test_calc_outlet_lookup.py` — 同一源流**算两次** ⇒ 计算端点必须仍然成功（2026-12-13 · 清理计划 §1.7 收口时发现）。 (~1674 tok)
 - `test_change_impact_all_modules.py` — `confirm-recalc` 放行 8 个来源模块（批 2 Task 10 · `TODO-307` **仅 M8**）。 (~1466 tok)
 - `test_change_impact_confirm.py` — CIA 哈希判定分流 + manual-adjust 的端到端测试 —— P9A-4 D3（P9A-CIA-001/002）。 (~2805 tok)
+- `test_change_impact_manual_restore_equipment.py` — 显式人工恢复来源 STALE 时联动设备回 CHECKED（批 6 · TODO-345）。 (~720 tok)
 - `test_change_notice_api.py` — 变更单闭环端点测试（TODO-068 · P9A-DLV-011 T4 · ADR-0002 / ADR-0008）。 (~10097 tok)
 - `test_client_auto_grant.py` — 批 S2m · T4 —— **路线 D 的规格测试**：默认 `client` 的「自动补授权」语义。 (~1927 tok)
 - `test_client_fixture_usage_guard.py` — ` ⇒ ⇒ ⇒ `tests/services/**` · `tests/test_*.py` (~2818 tok)
@@ -2551,7 +2553,7 @@
 - `test_cia_equipment_propagation.py` — CIA → 设备联动传播（ADR-0025 · 裁决实施批 C · `TODO-238` Task 2）。 (~2714 tok)
 - `test_cia_propagation_pg.py` — CIA 路由在**真 PG** 上：三类 `record_type` 的**行数 + 下游规模** + **标记范围**。 (~2771 tok)
 - `test_cia_propagation.py` — CIAEngine 反向传播测试（P2 Sprint 3 Task 4.1）。 (~2924 tok)
-- `test_cia_scan_stale_all_modules.py` — CIA 哈希扫描扩到**全部 8 个来源模块**（批 2 Task 7 · `TODO-306`）。 (~2317 tok)
+- `test_cia_scan_stale_all_modules.py` — CIA 哈希扫描扩到**全部 8 个来源模块**（批 2 Task 7 · `TODO-306`）。 (~3020 tok)
 - `test_close_on_approved_record_lock.py` — `close_on_approved` 的**记录行持锁读** + **绑定定序**（TODO-253）。 (~2614 tok)
 - `test_component_cas.py` — `CAS_BY_COMPONENT` 的**离线棘轮** —— 每个 CAS 号都必须站得住。 (~1105 tok)
 - `test_conflict_contract_debts.py` — TODO-246（批 J）：冲突契约三处债的收口。 (~2220 tok)
@@ -2635,6 +2637,7 @@
 - `test_publish_window_aggregate_pg.py` — **真库专属**：发布期闸的**行锁**在**真 PG** 上还生效（`TODO-313`）。 (~2035 tok)
 - `test_publish_window_hard_blocks.py` — 发布期**四类边界硬阻断**（批 2 Task 4 · `TODO-311` · 裁决 A1 ① · 严闸）。 (~2935 tok)
 - `test_publish_window.py` — 发布期闸（ADR-0025 · 裁决实施批 D · `TODO-240` Task 1）。 (~4670 tok)
+- `test_recalc_content_recovery.py` — 追加式重算的内容哈希恢复（批 6 · TODO-342/343 · 裁决 A 口径）。 (~1662 tok)
 - `test_source_modules.py` — 共享真相源 `source_modules` 的守卫（2026-12-15 · 裁决实施批 C · `TODO-238`）。 (~1312 tok)
 - `test_source_sign_statuses_pg.py` — **真库专属**：`get_source_sign_statuses` 在**真 PG** 上的枚举语义。 (~1623 tok)
 - `test_source_state_linkage_same_state.py` — **来源状态 ⇒ 设备同状态**联动（批 2 Task 8 · `TODO-301` ①② · 裁决 A3-①）。 (~1594 tok)

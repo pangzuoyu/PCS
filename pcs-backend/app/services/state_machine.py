@@ -78,11 +78,16 @@ ALLOWED_TRANSITIONS: dict[
     # ⇒ ⇒ ⇒ 所以要有**独立的** `MARK_CHANGED`。
     (RecordSignStatus9.CHECKED, StateTransition.MARK_CHANGED):
         RecordSignStatus9.CHANGED,
-    # ⚠️ 同一路径的**续段**：设备已在 `CHANGE_PENDING`（来源先走过
-    # `CHANGE_PENDING`）而来源已 `CHANGED` ⇒ ⇒ ⇒ 也要落到 `CHANGED`
-    # ⇒ ⇒ ⇒ 否则设备**永远卡在** `CHANGE_PENDING`（清扫只做**一跳**）。
-    (RecordSignStatus9.CHANGE_PENDING, StateTransition.MARK_CHANGED):
+    # 批 6 · TODO-341：撤销计划外的 `CHANGE_PENDING → CHANGED` 系统联动边
+    # （来源 `CHANGE_PENDING` ⇒ 设备不动）。
+    #
+    # 批 6 · TODO-340：同状态联动矩阵补齐直连边（系统联动专用 `MARK_CHANGED`）。
+    (RecordSignStatus9.STALE, StateTransition.MARK_CHANGED):
         RecordSignStatus9.CHANGED,
+    (RecordSignStatus9.CHANGE_PENDING, StateTransition.MARK_STALE):
+        RecordSignStatus9.STALE,
+    (RecordSignStatus9.CHANGED, StateTransition.MARK_STALE):
+        RecordSignStatus9.STALE,
     (RecordSignStatus9.CHANGE_PENDING, StateTransition.APPLY_CHANGE):
         RecordSignStatus9.CHANGED,
     (RecordSignStatus9.CHANGE_PENDING, StateTransition.ABANDON_CHANGE):
@@ -133,19 +138,25 @@ LINK_TRANSITIONS: dict[
 ] = {
     (RecordSignStatus9.CHECKED, RecordSignStatus9.STALE):
         StateTransition.MARK_STALE,
-    (RecordSignStatus9.CHECKED, RecordSignStatus9.CHANGE_PENDING):
-        StateTransition.INITIATE_CHANGE,
     (RecordSignStatus9.CHECKED, RecordSignStatus9.CHANGED):
         StateTransition.MARK_CHANGED,
     (RecordSignStatus9.CHECKED, RecordSignStatus9.OBSOLETE):
         StateTransition.OBSOLETE,
-    (RecordSignStatus9.CHANGE_PENDING, RecordSignStatus9.CHANGED):
+    # TODO-340：完整同状态矩阵（设备态 × 来源态）
+    (RecordSignStatus9.STALE, RecordSignStatus9.CHANGED):
         StateTransition.MARK_CHANGED,
+    (RecordSignStatus9.STALE, RecordSignStatus9.OBSOLETE):
+        StateTransition.OBSOLETE,
+    (RecordSignStatus9.CHANGE_PENDING, RecordSignStatus9.STALE):
+        StateTransition.MARK_STALE,
     (RecordSignStatus9.CHANGE_PENDING, RecordSignStatus9.OBSOLETE):
         StateTransition.OBSOLETE,
-    # 设备已 `STALE` 而来源进了变更 ⇒ 跟随（人工确认过的那条路径）
-    (RecordSignStatus9.STALE, RecordSignStatus9.CHANGE_PENDING):
-        StateTransition.RESOLVE_STALE_CHANGED,
+    (RecordSignStatus9.CHANGED, RecordSignStatus9.STALE):
+        StateTransition.MARK_STALE,
+    (RecordSignStatus9.CHANGED, RecordSignStatus9.OBSOLETE):
+        StateTransition.OBSOLETE,
+    # TODO-341：来源 `CHANGE_PENDING` ⇒ 设备不动；不再有
+    # `CHECKED/CHANGE_PENDING/STALE → CHANGE_PENDING` 的联动边。
     # 批 2 Task 9 · `TODO-301` ③（裁决 A3-①「自动恢复」）：来源「**重算哈希
     # 不变**」⇒ 自动回 `CHECKED` ⇒ 设备（`STALE`）跟着回 `CHECKED`
     # ⇒ ⇒ ⇒ **不**走人工复核 ⇒ ⇒ ⇒ 只在**哈希不变**时才会走这条边。

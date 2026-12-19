@@ -8513,3 +8513,12 @@
 |------|--------|---------|---------|--------|
 | 20:40 | Created .gstack/qa-reports/qa-report-pcs-frontend-2026-12-19-batch5.md | — | ~1938 |
 | 20:51 | Created docs/ce-decisions/2026-12-19-open-item-rulings.md | — | ~910 |
+| 20:59 | Created pcs-backend/tests/services/equip_list/test_recalc_content_recovery.py | — | ~1737 |
+| 20:59 | Edited pcs-backend/tests/services/equip_list/test_recalc_content_recovery.py | removed 12 lines | ~15 |
+| 20:59 | Created pcs-backend/tests/api/v1/test_change_impact_manual_restore_equipment.py | — | ~720 |
+| 21:00 | Edited pcs-backend/tests/services/test_cia_scan_stale_all_modules.py | modified test_scan_stale_isolates_per_record_savepoint() | ~230 |
+| 21:01 | Edited pcs-backend/tests/services/test_cia_scan_stale_all_modules.py | inline fix | ~20 |
+| 21:01 | Edited pcs-backend/tests/services/test_cia_scan_stale_all_modules.py | "simulated rejection" → "CHANGED" | ~19 |
+| 21:02 | Edited pcs-backend/app/models/equipment.py | 1→4 lines | ~33 |
+| 21:28 | Edited pcs-backend/app/services/calc_lineage.py | 8→9 lines | ~101 |
+| 21:53 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch6.md | — | ~1938 |

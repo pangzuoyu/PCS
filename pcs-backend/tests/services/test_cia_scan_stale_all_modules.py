@@ -186,14 +186,24 @@ async def test_scan_stale_marks_each_source_module(db_session, spec):
 # ---------------------------------------------------------------------------
 
 
-async def test_scan_stale_isolates_per_record_savepoint(db_session):
-    """同一模块两行：`CHANGED` 那条**转移不被允许** ⇒ 跳过 ⇒ **另一条照标**。
+async def test_scan_stale_isolates_per_record_savepoint(db_session, monkeypatch):
+    """同一模块两行：一条被状态机拒 ⇒ 跳过 ⇒ **另一条照标**。
 
-    ⚠️ `MARK_STALE` 只允许从 `CHECKED` 出发（`ALLOWED_TRANSITIONS`）⇒ ⇒ ⇒
-    `CHANGED` 的行必被状态机拒（`InvalidTransition`）⇒ ⇒ ⇒ 用例守的是
-    「**被拒的那条不炸掉整轮**」（savepoint 逐条隔离）。
+    ⚠️ 批 6 · TODO-340 补齐同状态矩阵后 `CHANGED → STALE` 变为合法边 ⇒
+    用例用 monkeypatch 模拟状态机对 `PUMP-bad` 抛 `InvalidTransition`，
+    守的仍是「**被拒的那条不炸掉整轮**」（savepoint 逐条隔离）。
     """
     from app.services.cia_engine import CIAEngine
+    from app.services.state_machine import InvalidTransition
+
+    original = CIAEngine._mark_stale
+
+    async def fake_mark_stale(self, record, reason):
+        if getattr(record, "tag_number", "").startswith("PUMP-bad"):
+            raise InvalidTransition("CHANGED", "simulated-reject")
+        return await original(self, record, reason)
+
+    monkeypatch.setattr(CIAEngine, "_mark_stale", fake_mark_stale)
 
     spec = next(s for s in SOURCE_MODULE_SPECS if s.module == "PUMP")
 

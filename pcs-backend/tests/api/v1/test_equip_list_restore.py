@@ -33,7 +33,13 @@ def _tok(user_id: uuid.UUID, role: str = "DESIGNER") -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-async def _mk_device(db_session, *, sign_status: RecordSignStatus9):
+async def _mk_device(
+    db_session,
+    *,
+    sign_status: RecordSignStatus9,
+    equipment_status: str = "D",
+    equipment_status_before_obsolete: str | None = None,
+):
     """建 工作区 → 项目 → 一台设备（**不建来源** ⇒ 纯设备行场景）。"""
     from app.models.equipment import EquipmentList
     from app.models.project import Project, Workspace
@@ -71,7 +77,8 @@ async def _mk_device(db_session, *, sign_status: RecordSignStatus9):
         type_code="PUMP",
         equipment_name="恢复测试泵",
         tag_number=f"T-{pid.hex[:4]}",
-        equipment_status="D",
+        equipment_status=equipment_status,
+        equipment_status_before_obsolete=equipment_status_before_obsolete,
         sign_status=sign_status,
     )
     db_session.add(eq)
@@ -158,3 +165,34 @@ async def test_restore_endpoint_cross_project_is_404(strict_client, db_session, 
         f"/api/v1/equipment-list/{eqid}/restore", headers=_tok(me)
     )
     assert r.status_code == 404, r.text
+
+
+# ---------------------------------------------------------------------------
+# 四 · TODO-339：恢复作废前的 equipment_status 原值
+# ---------------------------------------------------------------------------
+
+
+async def test_restore_backfills_original_equipment_status(
+    strict_client, db_session, grant_project
+):
+    """作废前 `equipment_status=M` ⇒ 恢复端点回填 `M` 并清空原值列。"""
+    from app.models.equipment import EquipmentList
+
+    pid, eqid = await _mk_device(
+        db_session,
+        sign_status=RecordSignStatus9.OBSOLETE,
+        equipment_status="D",
+        equipment_status_before_obsolete="M",
+    )
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+
+    r = await strict_client.post(
+        f"/api/v1/equipment-list/{eqid}/restore", headers=_tok(me)
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["item"]["equipment_status"] == "M"
+    row = await db_session.get(EquipmentList, eqid)
+    assert row is not None
+    assert row.equipment_status == "M"
+    assert row.equipment_status_before_obsolete is None

@@ -550,9 +550,11 @@ async def restore_equipment(
             status=409,
         )
 
-    # ⚠️ `equipment_status` 的恢复值**待人工给口径**（本批留 `D` 并登记）
-    # ⇒ ⇒ ⇒ 审计行**必须**记下当时的值（否则事后无从对账）
+    # TODO-339：联动作废前保存了原值 ⇒ 恢复端点回填；存量行无原值则保持 D
     equipment_status_before = record.equipment_status
+    restored_equipment_status = (
+        record.equipment_status_before_obsolete or equipment_status_before
+    )
 
     try:
         await StateMachineService(db).transition(
@@ -561,7 +563,10 @@ async def restore_equipment(
             actor_user_id=user.user_id,
             actor_role=user.role,
             reason="人工恢复已作废设备（TODO-301 ② · 裁决 A3-①）",
-            audit_extra={"equipment_status": equipment_status_before},
+            audit_extra={
+                "equipment_status": equipment_status_before,
+                "equipment_status_restored": restored_equipment_status,
+            },
         )
     except RoleForbidden as e:
         raise PcsError(
@@ -576,6 +581,8 @@ async def restore_equipment(
             status=409,
         ) from e
 
+    record.equipment_status = restored_equipment_status
+    record.equipment_status_before_obsolete = None
     await db.commit()
     await db.refresh(record)
     source_statuses = await _source_status_map(db, [record])
