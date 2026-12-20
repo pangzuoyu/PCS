@@ -87,7 +87,10 @@ from app.models.calc import (  # noqa: E402
     SepEquipResult,
     VesselResult,
 )
-from app.services.calc_lineage import backfill_record_hash  # noqa: E402
+from app.services.calc_lineage import (  # noqa: E402
+    backfill_record_hash,
+    compute_content_hash,
+)
 from app.services.lineage import LineageTracker, _compute_hash  # noqa: E402
 
 #: 试点 4 张表（迁移 `p10_031`）
@@ -108,12 +111,9 @@ _ROLLOUT_TABLES: tuple[tuple[type, str], ...] = (
 #: 全部 7 张表（两个迁移合起来）
 _TABLES: tuple[tuple[type, str], ...] = _PILOT_TABLES + _ROLLOUT_TABLES
 
-#: 需要刷新血缘基线的表 —— `VesselResult` / `CvResult` / `PumpResult` 在
-#: `_CIA_SCAN_CLASSES` 里（`SOURCE_MODULE_SPECS` 的 8 个来源模块 + `PipingResult`）
-#: ⇒ ⇒ ⇒ 它们的血缘基线**有人读**（CIA 扫描 + `change_impact`）
-#: ⇒ ⇒ ⇒ 加列后基线也过期 ⇒ ⇒ ⇒ 必须一起刷
-#: （其余 4 类不在扫描集 ⇒ ⇒ ⇒ 它们的血缘基线没人读 ⇒ ⇒ ⇒ 不动）
-_CIA_BASELINE_TABLES: tuple[type, ...] = (VesselResult, CvResult, PumpResult)
+#: 需要刷新血缘基线的表 —— 全部 7 张结果表（加列后基线均可能被
+#: CIA 扫描 / `change_impact` 读取 ⇒ 一律刷新；不再只限 3 张扫描表）。
+_BASELINE_TABLES: tuple[type, ...] = tuple(model for model, _table in _TABLES)
 
 
 def _pk_of(record: Any) -> uuid.UUID:
@@ -125,25 +125,39 @@ def _pk_of(record: Any) -> uuid.UUID:
 
 
 async def _refresh_lineage_baselines(session, model: type) -> int:
-    """刷新 model 各行**最新一条**血缘行的基线（`hash` + `record_hash`）。
+    """刷新 model 各行**最新真实 CALC 基线**（`hash` + `record_hash` + 条件 `content_hash`）。
 
-    ⚠️ 只刷**最新**一条 —— 那正是 CIA（`_scan_one_class`）与
-    `change_impact` 读的那条 ⇒ ⇒ ⇒ 更早的血缘行保持原样。
+    ⚠️ 只刷 `latest_baseline_many` 命中的 `source == "CALC"` 基线 ——
+    CIA 的 STALE 标注行（`source == "CIA"`、无 `content_hash`）不碰。
+    ⚠️ STALE 记录的**旧 hash-only 基线**跳过（刷了会让旧扫描口径自动恢复）；
+    带 `content_hash` 的基线刷新内容哈希 ⇒ 同内容重算可正常自动恢复。
     """
     tracker = LineageTracker(session)
     rows = (await session.execute(select(model))).scalars().all()
     touched = 0
-    for record in rows:
-        latest = await tracker.latest(
-            record_type=model.__name__, record_id=_pk_of(record)
+    for start in range(0, len(rows), 500):
+        chunk = rows[start : start + 500]
+        baselines = await tracker.latest_baseline_many(
+            record_type=model.__name__,
+            record_ids=[_pk_of(record) for record in chunk],
         )
-        if latest is None:
-            continue
-        diff = dict(latest.change_diff_json or {})
-        diff["hash"] = _compute_hash(record)
-        diff["record_hash"] = record.record_hash
-        latest.change_diff_json = diff
-        touched += 1
+        for record in chunk:
+            baseline = baselines.get(_pk_of(record))
+            if baseline is None or baseline.source != "CALC":
+                continue
+            diff = dict(baseline.change_diff_json or {})
+            status = getattr(record, "sign_status", None)
+            if hasattr(status, "value"):
+                status = status.value
+            has_content_hash = bool(diff.get("content_hash"))
+            if status == "STALE" and not has_content_hash:
+                continue
+            diff["hash"] = _compute_hash(record)
+            diff["record_hash"] = getattr(record, "record_hash", None)
+            if has_content_hash:
+                diff["content_hash"] = compute_content_hash(record)
+            baseline.change_diff_json = diff
+            touched += 1
     await session.flush()
     return touched
 
@@ -162,8 +176,8 @@ async def _run(args: argparse.Namespace) -> int:
             print("[DRY-RUN] 将重算 record_hash：")
             for _model, table in _TABLES:
                 print(f"  · {table} {counts[table]} 行")
-            print("[DRY-RUN] 将刷新血缘基线（hash + record_hash）：")
-            for model in _CIA_BASELINE_TABLES:
+            print("[DRY-RUN] 将刷新血缘基线（仅 CALC 基线：hash + record_hash + content_hash）：")
+            for model in _BASELINE_TABLES:
                 print(f"  · {model.__tablename__} {counts[model.__tablename__]} 行")
             return 0
 
@@ -172,7 +186,7 @@ async def _run(args: argparse.Namespace) -> int:
             hashes[table] = await backfill_record_hash(session, model)
 
         baselines: dict[str, int] = {}
-        for model in _CIA_BASELINE_TABLES:
+        for model in _BASELINE_TABLES:
             baselines[model.__tablename__] = await _refresh_lineage_baselines(
                 session, model
             )
@@ -182,8 +196,8 @@ async def _run(args: argparse.Namespace) -> int:
         print("已重算 record_hash：")
         for _model, table in _TABLES:
             print(f"  · {table} {hashes[table]} 行")
-        print("已刷新血缘基线（hash + record_hash）：")
-        for model in _CIA_BASELINE_TABLES:
+        print("已刷新血缘基线（hash + record_hash + content_hash）：")
+        for model in _BASELINE_TABLES:
             table = model.__tablename__
             print(f"  · {table} {baselines[table]} 行")
         print(

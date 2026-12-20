@@ -46,7 +46,7 @@ from app.api.v1.config import _Actor, current_actor
 from app.core.enums import RecordSignStatus9
 from app.core.errors import PcsError as CorePcsError
 from app.db.session import get_db
-from app.services.calc_lineage import RECORD_TYPE_REGISTRY
+from app.services.calc_lineage import RECORD_TYPE_REGISTRY, compute_content_hash
 from app.services.cia_engine import (
     CIAEngine,
     mark_stale_then_propagate,
@@ -273,6 +273,21 @@ async def _resolve_stale(
             target_state=RecordSignStatus9.CHECKED.value,
         )
     record.stale_resolution_path = resolution_path
+    if transition == StateTransition.RESOLVE_STALE_NO_CHANGE:
+        # 批 R1 · #1：人工以 NO_CHANGE 结掉 STALE 后，写一条刷新后的基线
+        # （content_hash 基线会被 CIA 扫描跳过自动恢复；不刷新会反复 STALE）。
+        await session.flush()
+        await LineageTracker(session).track(
+            record=record,
+            source="USER",
+            change_summary="manual stale resolve (NO_CHANGE) baseline refresh",
+            change_diff={
+                "hash": _compute_hash(record),
+                "record_hash": getattr(record, "record_hash", None),
+                "content_hash": compute_content_hash(record),
+            },
+            actor_user_id=user.user_id,
+        )
     await session.commit()
     return ImpactConfirmResponse(
         record_type=record_type,

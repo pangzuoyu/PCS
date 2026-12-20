@@ -77,3 +77,15 @@ async def test_manual_no_change_restore_propagates_device_checked(
     assert pump.sign_status == RecordSignStatus9.CHECKED
     assert eq.sign_status == RecordSignStatus9.CHECKED
     assert eq.equipment_status == "N"
+
+    # 批 R1 · #1：人工 NO_CHANGE 结掉 STALE 后写入 content_hash 基线；
+    # 连续两轮扫描不得把它重新标回 STALE。
+    from app.services.cia_engine import CIAEngine
+
+    for _ in range(2):
+        assert await CIAEngine(db_session).scan_stale() == 0
+        await db_session.flush()
+        await db_session.refresh(pump)
+        await db_session.refresh(eq)
+        assert pump.sign_status == RecordSignStatus9.CHECKED
+        assert eq.sign_status == RecordSignStatus9.CHECKED

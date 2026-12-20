@@ -26,12 +26,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json as _json
+import logging
 import math
 import uuid
 
-from sqlalchemy import Float, select
+from sqlalchemy import Float, event, select
 from sqlalchemy import inspect as _inspect
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.base import LoaderCallableStatus
@@ -64,6 +66,49 @@ from app.models.pms import PmsItem
 from app.models.psv_standards import ProjectCalculationStandardProfile
 from app.services.lineage import LineageTracker, _compute_hash
 from app.services.lineage_extension import attach_lineage_d45
+
+logger = logging.getLogger(__name__)
+
+_PUBLISH_QUEUE_KEY = "calc_lineage_pending_notifications"
+_PUBLISH_HOOK_KEY = "calc_lineage_publish_hook_installed"
+
+
+async def _publish_queued_notifications(payloads: list) -> None:
+    """提交后推送收口；推送失败只记日志，不影响已提交业务。"""
+    from app.services.notifications.notify import publish
+
+    try:
+        await publish(payloads)
+    except Exception:  # noqa: BLE001 - ADR-0055：推送失败不得回滚业务
+        logger.exception("finalize_calc_record 提交后推送通知失败")
+
+
+def _queue_publish_after_commit(db: AsyncSession, payloads: list) -> None:
+    """批 R1 · #26：把自动恢复产生的通知挂到当前 session 的 after_commit。"""
+    if not payloads:
+        return
+    sync = db.sync_session
+    queued = sync.info.setdefault(_PUBLISH_QUEUE_KEY, [])
+    queued.extend(payloads)
+    if sync.info.get(_PUBLISH_HOOK_KEY):
+        return
+    sync.info[_PUBLISH_HOOK_KEY] = True
+
+    @event.listens_for(sync, "after_commit")
+    def _after_commit(session) -> None:  # pragma: no cover - 事件回调
+        pending = session.info.pop(_PUBLISH_QUEUE_KEY, [])
+        if not pending:
+            return
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            logger.warning("无运行中的事件循环，丢弃 %d 条待推送通知", len(pending))
+            return
+        loop.create_task(_publish_queued_notifications(pending))
+
+    @event.listens_for(sync, "after_rollback")
+    def _after_rollback(session) -> None:  # pragma: no cover - 事件回调
+        session.info.pop(_PUBLISH_QUEUE_KEY, None)
 
 # P4-TASK0 RECORD_TYPE_REGISTRY 完整化（ADR-0031 残余）：
 # P4 批 0 占位 4 类 + TwoPhaseResult（P4-2-4 新增两相结果表）。
@@ -328,7 +373,8 @@ async def finalize_calc_record(
     *,
     source_stream_ids: list[uuid.UUID],
     formula_version: str,
-) -> None:
+    pending_notifications: list | None = None,
+) -> list:
     """计算记录统一收口（P4 批 0 唯一入口，ADR-0031）。
 
     做三件事：
@@ -376,13 +422,19 @@ async def finalize_calc_record(
         attach_lineage_d45(entry, record=record, formula_version=formula_version)
     # TODO-342：追加式重算 —— 新行落库时用新内容哈希与旧 STALE 记录的旧基线
     # 比对；相同则恢复旧记录（不同则保持 STALE）。仅带签审状态的记录参与。
+    auto_publish = pending_notifications is None
+    pending: list = [] if pending_notifications is None else pending_notifications
     if "sign_status" in record.__table__.columns:
         await _recover_stale_after_recalc(
             db,
             record=record,
             content_hash=content_hash,
             prior_content_hash=prior_content_hash if was_stale else None,
+            pending_notifications=pending,
         )
+    if auto_publish and pending:
+        _queue_publish_after_commit(db, pending)
+    return pending
 
 
 async def _prior_baseline_content_hash(db: AsyncSession, record) -> str | None:
@@ -432,6 +484,7 @@ async def _recover_stale_after_recalc(
     record,
     content_hash: str,
     prior_content_hash: str | None,
+    pending_notifications: list | None = None,
 ) -> int:
     """新计算结果落库后比对旧 STALE 记录旧基线；命中则恢复旧记录（TODO-342/343）。"""
     from app.services.lineage import _record_pk
@@ -439,9 +492,10 @@ async def _recover_stale_after_recalc(
     recovered = 0
     model = record.__class__
     pk = _record_pk(record)
+    pending = pending_notifications if pending_notifications is not None else []
 
     if prior_content_hash is not None and prior_content_hash == content_hash:
-        recovered += await _auto_recover_old(db, record)
+        recovered += await _auto_recover_old(db, record, pending)
     elif prior_content_hash is not None and prior_content_hash != content_hash:
         # 原地重算且内容变了 ⇒ 保持 STALE 等人工校核
         pass
@@ -476,7 +530,7 @@ async def _recover_stale_after_recalc(
             candidate, baselines.get(_record_pk(candidate))
         )
         if old_hash is not None and old_hash == content_hash:
-            recovered += await _auto_recover_old(db, candidate)
+            recovered += await _auto_recover_old(db, candidate, pending)
     return recovered
 
 
@@ -485,11 +539,16 @@ def _primary_key_name(model: type) -> str:
     return mapper.primary_key[0].name
 
 
-async def _auto_recover_old(db: AsyncSession, candidate) -> int:
+async def _auto_recover_old(
+    db: AsyncSession, candidate, pending_notifications: list | None = None
+) -> int:
     """经 CIAEngine 既有自动恢复路径恢复旧 STALE 记录（含设备联动）。"""
     from app.services.cia_engine import CIAEngine  # lazy: 防循环 import
 
-    ok = await CIAEngine(db)._auto_recover(candidate, candidate.__class__)
+    engine = CIAEngine(
+        db, pending=pending_notifications if pending_notifications is not None else []
+    )
+    ok = await engine._auto_recover(candidate, candidate.__class__)
     return 1 if ok else 0
 
 

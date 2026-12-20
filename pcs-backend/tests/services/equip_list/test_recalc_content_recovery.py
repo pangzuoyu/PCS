@@ -189,3 +189,67 @@ async def test_in_place_recalc_changed_content_stays_stale_and_scan_skips(
 
     await CIAEngine(db_session).scan_stale()
     assert await _sign_status(db_session, pump) == RecordSignStatus9.STALE.value
+
+
+async def test_auto_recover_publishes_notifications_after_commit(
+    db_session, monkeypatch
+) -> None:
+    """自动恢复产生的 NEED_RECALC 通知经 pending 透传，提交后才 publish（#26）。"""
+    import asyncio
+
+    from app.core.enums import NotificationKind
+    from app.schemas.notification import NotificationPayload
+    from app.services.calc_lineage import finalize_calc_record
+    from app.services.cia_engine import CIAEngine
+
+    payload = NotificationPayload.from_detail(
+        recipient_id=uuid.uuid4(),
+        kind=NotificationKind.EQUIPMENT_NEED_RECALC,
+        title="需要重算",
+        body="设备连续失败",
+    )
+
+    async def fake_auto_recover(self, record, cls):
+        self._pending_notifications.append(payload)
+        return True
+
+    published: list = []
+
+    async def fake_publish(pending):
+        published.append(list(pending))
+
+    import app.services.notifications.notify as notify_mod
+
+    monkeypatch.setattr(CIAEngine, "_auto_recover", fake_auto_recover)
+    monkeypatch.setattr(notify_mod, "publish", fake_publish)
+
+    pump = _make_pump(
+        project_id=uuid.uuid4(),
+        workspace_id=uuid.uuid4(),
+        tag_number="P-500",
+        sign_status=RecordSignStatus9.CHECKED,
+    )
+    db_session.add(pump)
+    await finalize_calc_record(
+        db_session,
+        pump,
+        source_stream_ids=[uuid.uuid4()],
+        formula_version="test-v1",
+    )
+    await db_session.flush()
+    pump.sign_status = RecordSignStatus9.STALE
+    await db_session.flush()
+
+    pending = await finalize_calc_record(
+        db_session,
+        pump,
+        source_stream_ids=[uuid.uuid4()],
+        formula_version="test-v1",
+    )
+    assert pending == [payload]
+    assert published == []
+
+    await db_session.commit()
+    for _ in range(5):
+        await asyncio.sleep(0)
+    assert published == [[payload]]

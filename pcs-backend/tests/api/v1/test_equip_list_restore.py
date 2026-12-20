@@ -39,8 +39,10 @@ async def _mk_device(
     sign_status: RecordSignStatus9,
     equipment_status: str = "D",
     equipment_status_before_obsolete: str | None = None,
+    source_status: RecordSignStatus9 | None = None,
 ):
-    """建 工作区 → 项目 → 一台设备（**不建来源** ⇒ 纯设备行场景）。"""
+    """建 工作区 → 项目 → 一台设备；可选建关联来源（PumpResult）。"""
+    from app.models.calc import PumpResult
     from app.models.equipment import EquipmentList
     from app.models.project import Project, Workspace
 
@@ -69,6 +71,27 @@ async def _mk_device(
             workspace_id=ws_id,
         )
     )
+    source_record_id = None
+    if source_status is not None:
+        pump = PumpResult(
+            pump_id=uuid.uuid4(),
+            project_id=pid,
+            workspace_id=ws_id,
+            tag_number=f"P-{pid.hex[:4]}",
+            sign_status=source_status,
+            approval_depth=2,
+            basic_info_json={},
+            fluid_properties_json={},
+            flow_rates_json={},
+            suction_calculation_json={},
+            discharge_calculation_json={},
+            differential_pressure_json={},
+            design_pressure_json={},
+            power_consumption_json={},
+        )
+        db_session.add(pump)
+        await db_session.flush()
+        source_record_id = pump.pump_id
     eq = EquipmentList(
         equipment_id=uuid.uuid4(),
         project_id=pid,
@@ -77,6 +100,8 @@ async def _mk_device(
         type_code="PUMP",
         equipment_name="恢复测试泵",
         tag_number=f"T-{pid.hex[:4]}",
+        source_module="PUMP" if source_status is not None else None,
+        source_record_id=source_record_id,
         equipment_status=equipment_status,
         equipment_status_before_obsolete=equipment_status_before_obsolete,
         sign_status=sign_status,
@@ -196,3 +221,61 @@ async def test_restore_backfills_original_equipment_status(
     assert row is not None
     assert row.equipment_status == "M"
     assert row.equipment_status_before_obsolete is None
+
+
+# ---------------------------------------------------------------------------
+# 五 · 源记录仍 OBSOLETE / 正常恢复后清扫不回退（批 R1 · #2）
+# ---------------------------------------------------------------------------
+
+
+async def test_restore_rejects_when_source_still_obsolete(
+    strict_client, db_session, grant_project
+):
+    """关联源记录仍 OBSOLETE ⇒ 409 `EQUIP_LIST_RESTORE_SOURCE_OBSOLETE`。"""
+    from app.models.equipment import EquipmentList
+
+    pid, eqid = await _mk_device(
+        db_session,
+        sign_status=RecordSignStatus9.OBSOLETE,
+        source_status=RecordSignStatus9.OBSOLETE,
+    )
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+
+    r = await strict_client.post(
+        f"/api/v1/equipment-list/{eqid}/restore", headers=_tok(me)
+    )
+    assert r.status_code == 409, r.text
+    assert r.json()["code"] == "EQUIP_LIST_RESTORE_SOURCE_OBSOLETE"
+    row = await db_session.get(EquipmentList, eqid)
+    assert row is not None
+    assert row.sign_status == RecordSignStatus9.OBSOLETE
+
+
+async def test_restore_then_sync_sweep_keeps_checked(
+    strict_client, db_session, grant_project
+):
+    """源记录 CHECKED 时正常恢复；随后清扫不得把设备回退 OBSOLETE。"""
+    from app.models.equipment import EquipmentList
+    from app.services.equip_list.linkage import sync_equipment_sources
+
+    pid, eqid = await _mk_device(
+        db_session,
+        sign_status=RecordSignStatus9.OBSOLETE,
+        equipment_status="D",
+        equipment_status_before_obsolete="N",
+        source_status=RecordSignStatus9.CHECKED,
+    )
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+
+    r = await strict_client.post(
+        f"/api/v1/equipment-list/{eqid}/restore", headers=_tok(me)
+    )
+    assert r.status_code == 200, r.text
+
+    await sync_equipment_sources(db_session)
+    await db_session.commit()
+    row = await db_session.get(EquipmentList, eqid)
+    assert row is not None
+    assert row.sign_status == RecordSignStatus9.CHECKED

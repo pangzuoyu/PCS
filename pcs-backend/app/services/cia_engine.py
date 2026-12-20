@@ -326,16 +326,29 @@ class CIAEngine:
         marked = 0
         recovered = 0
         for r in targets:
-            current_hash = _compute_hash(r)
             latest = baselines.get(_pk(r))
             latest_diff = latest.change_diff_json if latest is not None else None
-            baseline = (
-                latest_diff.get("hash")
+            hash_baseline = (
+                latest_diff.get("hash") if isinstance(latest_diff, dict) else None
+            )
+            content_baseline = (
+                latest_diff.get("content_hash")
                 if isinstance(latest_diff, dict)
                 else None
             )
             use_snapshot = False
             status = to_value(r.sign_status)
+            # 批 R1 · #3：有 `content_hash` 基线时按内容哈希比较（排除审批/签名等
+            # 工作流列）；旧 `hash` 基线保持旧口径（含全部非 PK 列）。
+            if isinstance(content_baseline, str) and content_baseline:
+                baseline = content_baseline
+                current_hash = compute_content_hash(r)
+            elif hash_baseline is not None:
+                baseline = hash_baseline
+                current_hash = _compute_hash(r)
+            else:
+                baseline = None
+                current_hash = _compute_hash(r)
             if baseline is None:
                 # 批 7 · TODO-336：无血缘模块回落到 `hash_snapshot` 列基线
                 # （内容哈希 compute_content_hash —— 排除 sign_status/时间戳，
@@ -357,7 +370,7 @@ class CIAEngine:
                 # 批 6 · TODO-342/343（裁决 A 口径）：带 `content_hash` 的新基线
                 # 不在扫描里推断恢复 —— 恢复只在「重算结果落库」时拿**新计算
                 # 哈希 vs 旧基线**比对；旧 STALE 行内容没变不能当作重算证据。
-                if isinstance(latest_diff, dict) and latest_diff.get("content_hash"):
+                if isinstance(content_baseline, str) and content_baseline:
                     continue
                 # 存量基线（仅 `hash`）：保持旧口径——哈希没变才恢复。
                 if baseline != current_hash:

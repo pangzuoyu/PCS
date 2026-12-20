@@ -552,6 +552,21 @@ async def restore_equipment(
             ),
             status=409,
         )
+    # 批 R1 · #2：关联源记录仍 OBSOLETE ⇒ 拒绝恢复（否则下次清扫立刻回退 OBSOLETE）。
+    if record.source_module and record.source_record_id is not None:
+        source_statuses = await _source_status_map(db, [record])
+        source_status = source_statuses.get(
+            (record.source_module, record.source_record_id)
+        )
+        if source_status == RecordSignStatus9.OBSOLETE.value:
+            raise PcsError(
+                code="EQUIP_LIST_RESTORE_SOURCE_OBSOLETE",
+                message=(
+                    f"关联源记录（{record.source_module}）仍处于 OBSOLETE ⇒ "
+                    "不能恢复设备"
+                ),
+                status=409,
+            )
 
     # TODO-339：联动作废前保存了原值 ⇒ 恢复端点回填；存量行无原值则保持 D
     equipment_status_before = record.equipment_status

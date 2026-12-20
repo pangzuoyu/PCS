@@ -44,6 +44,40 @@ def _record_table_name(record: RecordMixin) -> str:
     return mapper.local_table.name
 
 
+async def _refresh_cia_baseline_for_transition(
+    session: AsyncSession,
+    *,
+    record: RecordMixin,
+    transition: StateTransition,
+    actor_user_id: uuid.UUID,
+) -> None:
+    """批 R1 · #3：审批/工作流流转后为 CIA 跟踪记录写刷新后的基线行。
+
+    只对 CIA 扫描集内类型、且非 STALE/作废类转移生效。`content_hash`
+    排除审批/签名列 ⇒ 审批流转本身不会触发假 STALE。
+    """
+    if transition not in _CIA_BASELINE_REFRESH_TRANSITIONS:
+        return
+    from app.services.calc_lineage import compute_content_hash
+    from app.services.cia_engine import CIA_TRACKED_TYPES
+    from app.services.lineage import LineageTracker, _compute_hash
+
+    if record.__class__.__name__ not in CIA_TRACKED_TYPES:
+        return
+    await session.flush()
+    await LineageTracker(session).track(
+        record=record,
+        source="USER",
+        change_summary=f"workflow transition baseline refresh ({transition.value})",
+        change_diff={
+            "hash": _compute_hash(record),
+            "record_hash": getattr(record, "record_hash", None),
+            "content_hash": compute_content_hash(record),
+        },
+        actor_user_id=actor_user_id,
+    )
+
+
 ALLOWED_TRANSITIONS: dict[
     tuple[RecordSignStatus9, StateTransition], RecordSignStatus9
 ] = {
@@ -233,6 +267,18 @@ SNAPSHOT_TRIGGERS: set[StateTransition] = {
 SNAPSHOT_RESTORERS: set[StateTransition] = {
     StateTransition.ABANDON_CHANGE,  # 撤销变更 → 恢复 → CHECKED
     StateTransition.APPROVE_REVERSAL,  # 批准撤销 → 恢复 → CHECKED
+}
+
+# 批 R1 · #3：审批/工作流流转后刷新 CIA 基线（排除 STALE 相关与作废转移
+# —— 那些由 CIA/人工恢复自己写基线或不在扫描集）。
+_CIA_BASELINE_REFRESH_TRANSITIONS: set[StateTransition] = set(
+    StateTransition
+) - {
+    StateTransition.MARK_STALE,
+    StateTransition.RESOLVE_STALE_NO_CHANGE,
+    StateTransition.RESOLVE_STALE_CHANGED,
+    StateTransition.OBSOLETE,
+    StateTransition.RESTORE_FROM_OBSOLETE,
 }
 
 
@@ -594,5 +640,11 @@ class StateMachineService:
                 ),
             },
             extra=extra,
+        )
+        await _refresh_cia_baseline_for_transition(
+            self.session,
+            record=record,
+            transition=transition,
+            actor_user_id=actor_user_id,
         )
         return record
