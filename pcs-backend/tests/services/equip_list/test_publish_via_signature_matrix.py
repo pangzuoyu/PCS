@@ -596,3 +596,76 @@ async def test_republish_creates_new_deliverable_and_list_marks_superseded(
     assert detail.status_code == 200, detail.text
     assert detail.json()["superseded"] is True
     assert detail.json()["superseded_by_deliverable_id"] == second_body["deliverable_id"]
+
+
+async def test_stage_b_content_gate_rejects_non_checked_equipment_added_since_stage_a(
+    strict_client, db_session, grant_project
+):
+    """段 A 后新增非 CHECKED 设备 ⇒ 段 B 先报内容闸 409（不是台账指纹）。"""
+    from app.models.deliverable import Deliverable
+    from app.models.equipment import EquipmentList
+
+    pid = await _mk_project(db_session)
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+    designer = uuid.uuid4()
+    approver = uuid.uuid4()
+    await grant_project(designer, pid)
+    await grant_project(approver, pid)
+    await _bind_builtin_matrix(db_session, pid)
+
+    r = await _publish(strict_client, project_id=pid, actor=me)
+    assert r.status_code == 200, r.text
+    body = r.json()
+
+    first = await _sign(
+        strict_client,
+        deliverable_id=body["deliverable_id"],
+        version_id=body["deliverable_version_id"],
+        actor=designer,
+        role="DESIGNER",
+        step_index=1,
+    )
+    assert first.status_code == 200, first.text
+
+    eq = (
+        await db_session.execute(
+            select(EquipmentList).where(EquipmentList.project_id == pid)
+        )
+    ).scalars().one()
+    db_session.add(
+        EquipmentList(
+            equipment_id=uuid.uuid4(),
+            project_id=pid,
+            workspace_id=eq.workspace_id,
+            equipment_type_project_id=pid,
+            type_code="PUMP",
+            equipment_name="段A后新增未签审泵",
+            tag_number=f"NEW-{pid.hex[:4]}",
+            source_module="PUMP",
+            source_record_id=uuid.uuid4(),
+            sign_status=RecordSignStatus9.DRAFT,
+            actual_data_status=ActualDataStatus.NOT_ENTERED,
+            equipment_status="A",
+        )
+    )
+    await db_session.commit()
+
+    second = await _sign(
+        strict_client,
+        deliverable_id=body["deliverable_id"],
+        version_id=body["deliverable_version_id"],
+        actor=approver,
+        role="APPROVER",
+        step_index=2,
+    )
+    assert second.status_code == 409, second.text
+    assert second.json()["code"] == "EQUIP_LIST_PUBLISH_DEVICE_NOT_CHECKED"
+    assert await _report_files(db_session) == []
+    assert await _audits(db_session, "EQUIP_LIST_PUBLISHED") == []
+
+    db_session.expire_all()
+    deliverable = await db_session.get(
+        Deliverable, uuid.UUID(body["deliverable_id"])
+    )
+    assert deliverable.sign_status.value == "PENDING"

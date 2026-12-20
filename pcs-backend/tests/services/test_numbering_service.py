@@ -201,3 +201,56 @@ async def test_reset_clears_counter(db, sample_sequence, actor):
     )
     v = await svc.next_value(sample_sequence.project_id, sample_sequence.template_id, "scope_A")
     assert v == 1
+
+async def test_named_template_savepoint_fallback_returns_existing_winner(db, monkeypatch):
+    """并发首建同名模板：唯一约束冲突后 savepoint 回滚并重读赢家。"""
+    from sqlalchemy import select
+
+    from app.models.config_domain import NumberingTemplate
+
+    winner = NumberingTemplate(
+        template_name="race-named-template",
+        description="CHANGE_NOTICE",
+        segments_json=["A"],
+        separator="-",
+        status="ACTIVE",
+    )
+    db.add(winner)
+    await db.commit()
+
+    real_execute = db.execute
+    calls = {"n": 0}
+
+    class _Miss:
+        def scalar_one_or_none(self):
+            return None
+
+    async def _first_miss(*args, **kwargs):
+        stmt = args[0] if args else None
+        if (
+            calls["n"] == 0
+            and stmt is not None
+            and getattr(stmt, "column_descriptions", None)
+            and getattr(stmt.column_descriptions[0].get("entity"), "__name__", "")
+            == "NumberingTemplate"
+        ):
+            calls["n"] += 1
+            return _Miss()
+        return await real_execute(*args, **kwargs)
+
+    monkeypatch.setattr(db, "execute", _first_miss)
+
+    got = await NumberingService(db)._get_or_create_named_template(
+        "race-named-template", ["A"], "CHANGE_NOTICE"
+    )
+    assert calls["n"] == 1
+    assert got.template_id == winner.template_id
+
+    rows = (
+        await db.execute(
+            select(NumberingTemplate).where(
+                NumberingTemplate.template_name == "race-named-template"
+            )
+        )
+    ).scalars().all()
+    assert len(rows) == 1

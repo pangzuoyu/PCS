@@ -24,9 +24,11 @@ import type { components } from '../../../src/types/api';
 type SignatureMatrix = components['schemas']['SignatureMatrixResponse'];
 type IssuanceMatrixBinding = components['schemas']['IssuanceMatrixBindingOut'];
 
+let mockProjectId: string | null = 'p-1';
+
 vi.mock('../../../src/hooks/useProjectScope', () => ({
   useProjectScope: () => ({
-    projectId: 'p-1',
+    projectId: mockProjectId,
     projects: [],
     workspaceId: 'w-1',
     workspaces: [],
@@ -119,6 +121,7 @@ describe('SignatureMatrixPage —— 签发链绑定（交付物类型 × 目的
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
   beforeEach(() => {
+    mockProjectId = 'p-1';
     postBody = null;
     deletePath = null;
     useAuth.getState().setSession({
@@ -188,5 +191,84 @@ describe('SignatureMatrixPage —— 签发链绑定（交付物类型 × 目的
     await user.click(await screen.findByRole('button', { name: /^(OK|确\s*定)$/ }));
 
     await waitFor(() => expect(deletePath).toBe('CALCULATION_BOOK:ISSUED_FOR_DESIGN'));
+  });
+
+
+  it('绑定 API 失败时显示后端错误消息', async () => {
+    server.use(
+      http.post('/api/v1/projects/:project_id/issuance-matrix-bindings', () =>
+        HttpResponse.json(
+          {
+            code: 'DELIVERABLE_MATRIX_PURPOSE_MISMATCH',
+            message: '矩阵目的不一致',
+            detail: null,
+            trace_id: 't-1',
+          },
+          { status: 409 },
+        ),
+      ),
+    );
+    const user = await openIssuanceTab();
+    await waitFor(() =>
+      expect(within(section()).getByText('计算书 IFD 3 级矩阵')).toBeTruthy(),
+    );
+    const combos = within(section()).getAllByRole('combobox');
+    await user.click(combos[combos.length - 1]);
+    await user.click(
+      await screen.findByText('计算书 IFD 3 级矩阵（CALCULATION_BOOK · ISSUED_FOR_DESIGN）'),
+    );
+    await user.click(within(section()).getByRole('button', { name: /绑\s*定/ }));
+    await waitFor(() =>
+      expect(screen.getByTestId('signature-matrix-error').textContent).toContain(
+        '矩阵目的不一致',
+      ),
+    );
+  });
+
+  it('解绑 API 失败时显示后端错误消息', async () => {
+    server.use(
+      http.delete(
+        '/api/v1/projects/:project_id/issuance-matrix-bindings/:doc_type/:version_purpose',
+        () =>
+          HttpResponse.json(
+            {
+              code: 'PROJECT_ROLE_FORBIDDEN',
+              message: '无权限解绑',
+              detail: null,
+              trace_id: 't-2',
+            },
+            { status: 403 },
+          ),
+      ),
+    );
+    const user = await openIssuanceTab();
+    await waitFor(() =>
+      expect(within(section()).getByText('计算书 IFD 3 级矩阵')).toBeTruthy(),
+    );
+    await user.click(within(section()).getByRole('button', { name: /解\s*绑/ }));
+    await user.click(await screen.findByRole('button', { name: /^(OK|确\s*定)$/ }));
+    await waitFor(() =>
+      expect(screen.getByTestId('signature-matrix-error').textContent).toContain(
+        '无权限解绑',
+      ),
+    );
+  });
+
+  it('缺少项目作用域时绑定额外不发请求并提示', async () => {
+    mockProjectId = null;
+    const user = await openIssuanceTab();
+    await waitFor(() => expect(within(section()).getAllByRole('combobox').length).toBeGreaterThanOrEqual(2));
+    const combos = within(section()).getAllByRole('combobox');
+    await user.click(combos[combos.length - 1]);
+    await user.click(
+      await screen.findByText('计算书 IFD 3 级矩阵（CALCULATION_BOOK · ISSUED_FOR_DESIGN）'),
+    );
+    await user.click(within(section()).getByRole('button', { name: /绑\s*定/ }));
+    await waitFor(() =>
+      expect(screen.getByTestId('signature-matrix-error').textContent).toContain(
+        '没有可用的项目作用域，无法绑定',
+      ),
+    );
+    expect(postBody).toBeNull();
   });
 });

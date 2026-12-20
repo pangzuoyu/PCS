@@ -62,13 +62,20 @@ def test_debt_reporting_is_consistent_with_baseline():
         assert mod.BASELINE_BARE_FIELDS == 0
 
 
-def test_residual_todo_039_fields_are_typed_maps():
-    """原 32 个裸字段逐字段钉住：字段仍在，且是类型化 map（不是靠删字段清零）."""
+def test_residual_todo_039_concrete_maps_are_typed_and_jsonvalue_are_baselined():
+    """原 32 个字段逐字段钉住：5 个具体 map 仍类型化，27 个 JsonValue 计入基线."""
     mod = _load_module()
     from app.main import app
 
     schemas = app.openapi()["components"]["schemas"]
-    expected = {
+    typed_expected = {
+        "EquipmentDeletionAuditResponse": ["orphan_records"],
+        "GenerateRequest": ["input_segments"],
+        "StreamStatePointBase": ["composition_json"],
+        "UtilResultsResponse": ["consumption_json"],
+        "ValidateResponse": ["segments"],
+    }
+    arbitrary_json_expected = {
         "CreateProjectConfigRequest": ["format_definition_json"],
         "CreateTemplateRequest": ["format_definition_json"],
         "CreateVersionRequest": ["content_json"],
@@ -78,8 +85,6 @@ def test_residual_todo_039_fields_are_typed_maps():
         ],
         "DiffResponse": ["added", "removed", "changed"],
         "EquipLibSettleRequest": ["key_dimensions"],
-        "EquipmentDeletionAuditResponse": ["orphan_records"],
-        "GenerateRequest": ["input_segments"],
         "PipeClassCreate": ["allowable_stress_json"],
         "PipeClassResponse": ["allowable_stress_json"],
         "PipeClassUpdate": ["allowable_stress_json"],
@@ -90,12 +95,9 @@ def test_residual_todo_039_fields_are_typed_maps():
         "ProjectSymbolUpdateRequest": ["override"],
         "StandardProfileResponse": ["standard_refs_json"],
         "StatefulPreviewResponse": ["preview"],
-        "StreamStatePointBase": ["composition_json"],
         "UpdateProjectConfigRequest": ["format_definition_json"],
         "UpdateStreamRequest": ["payload"],
         "UpsertStandardProfileRequest": ["standard_refs_json"],
-        "UtilResultsResponse": ["consumption_json"],
-        "ValidateResponse": ["segments"],
         "ValidationError": ["ctx"],
         "VersionResponse": ["content_json"],
         "app__api__v1__psv__CalculateRequest": [
@@ -104,14 +106,53 @@ def test_residual_todo_039_fields_are_typed_maps():
         ],
         "app__api__v1__sep_equip__CalculateRequest": ["params"],
     }
-    for schema_name, fields in expected.items():
+    for schema_name, fields in typed_expected.items():
         props = schemas[schema_name]["properties"]
         for field in fields:
             prop = props[field]
-            assert mod._is_bare(prop) is False, f"{schema_name}.{field} 仍是裸字段"
+            assert mod._is_bare(prop, schemas) is False, f"{schema_name}.{field} 仍是裸字段"
             assert isinstance(prop.get("additionalProperties"), dict), (
                 f"{schema_name}.{field} 没有 additionalProperties"
             )
+
+    bare_fields = []
+    for schema_name, fields in arbitrary_json_expected.items():
+        props = schemas[schema_name]["properties"]
+        for field in fields:
+            prop = props[field]
+            assert mod._is_bare(prop, schemas) is True, (
+                f"{schema_name}.{field} 应识别为任意 JSON 裸字段"
+            )
+            assert prop["additionalProperties"] == {
+                "$ref": "#/components/schemas/JsonValue"
+            }
+            bare_fields.append(f"{schema_name}.{field}")
+    assert len(bare_fields) == 27 == mod.BASELINE_BARE_FIELDS
+
+
+def test_ref_resolution_distinguishes_concrete_schema_from_jsonvalue():
+    """#10：additionalProperties.$ref 指向 JsonValue {} ⇒ 裸；指向具体 schema ⇒ 类型化."""
+    mod = _load_module()
+    schemas = {
+        "JsonValue": {},
+        "StressMap": {"type": "object", "additionalProperties": {"type": "number"}},
+        "RefMap": {
+            "type": "object",
+            "additionalProperties": {"$ref": "#/components/schemas/StressMap"},
+        },
+    }
+    assert mod._is_bare(
+        {"type": "object", "additionalProperties": {"$ref": "#/components/schemas/JsonValue"}},
+        schemas,
+    )
+    assert not mod._is_bare(
+        {"type": "object", "additionalProperties": {"$ref": "#/components/schemas/StressMap"}},
+        schemas,
+    )
+    assert not mod._is_bare(
+        {"type": "object", "additionalProperties": {"$ref": "#/components/schemas/RefMap"}},
+        schemas,
+    )
 
 
 def test_gate_goes_red_when_baseline_is_lowered():

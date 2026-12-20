@@ -216,3 +216,25 @@ async def test_runtime_422_body_is_the_contract_envelope(strict_client) -> None:
     assert set(body) <= declared, (
         f"运行时字段 {sorted(set(body) - declared)} 不在契约的 {ERROR_RESPONSE_SCHEMA} 里"
     )
+
+
+def test_equip_list_workflow_operations_declare_reachable_4xx_responses() -> None:
+    """设备一览表发布/恢复/预览：契约须声明实际可达的 403/404/409。"""
+    spec = _spec()
+    paths = spec["paths"]
+    publish = paths["/api/v1/equipment-list/publish"]["post"]
+    preview = paths["/api/v1/equipment-list/publish/preview"]["get"]
+    restore = paths["/api/v1/equipment-list/{equipment_id}/restore"]["post"]
+    for op in (publish, preview, restore):
+        responses = op["responses"]
+        assert {"403", "404", "409"} <= set(responses), sorted(responses)
+        for code in ("403", "404", "409"):
+            assert _response_ref(responses[code]) is not None
+    assert _response_ref(publish["responses"]["409"]) == (
+        "#/components/schemas/EquipmentListPublishErrorResponse"
+    )
+    schemas = spec["components"]["schemas"]
+    detail = schemas["EquipmentListPublishErrorResponse"]["properties"]["detail"]
+    assert detail.get("anyOf") or detail.get("$ref"), detail
+    serialized = json.dumps(detail, ensure_ascii=False)
+    assert "PublishWindowSnapshot" in serialized

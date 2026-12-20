@@ -1,7 +1,28 @@
 # 部署前置清单（每个环境各跑一次 · P10-C · T0-5）
 
-> 面向**运维动作**（不是开发步骤）。**六步**（⓪ + ①~⑤），**按顺序**做 ⇒ ⇒ 顺序错会白做。
+> 面向**运维动作**（不是开发步骤）。完整清单为 ⓪~⑨，**按文末「有序部署命令序列」执行** ⇒ ⇒ 顺序错会白做。
 > ⚠️ **口令不要写命令行** ⇒ ⇒ 下面所有脚本都从 `.env` 的 `DATABASE_URL` 读。
+
+## 📋 有序部署命令序列（概要）
+
+1. **冻结写库**：停 API + worker，记录关键表行数基线。
+2. **留恢复点**：`backup_restore_drill.py --keep-dump`（见 ⓪）⇒ 确认 dump 留存。
+3. **阻断预检（不过就停）**：
+   - `alembic current` / `alembic heads` 无漂移（升级前应为 `p10_027` → 单 head `p10_035`）；
+   - 每个目标库 pgvector 扩展可用：`SELECT 'v'::vector;` 成功（见「附 · pgvector 扩展」）；
+   - `document_chunks` 坏 embedding 行 = 0（`embedding_vector` 非 NULL 且不是数组 ⇒ 停）；
+   - `version_purpose` 预检（三张表）词表外值 = 0（见 ③ 前预检）；
+   - 备份 dump 留存、镜像/闸门证据齐全。
+4. **迁移**：`cd pcs-backend && uv run alembic upgrade head`（单 PG 事务）。
+5. **迁移后验证**：revision、`embedding_vector` 类型、`version_purpose` 词表、新列存在（见「部署后验证」）。
+6. **数据回填 / seed（顺序依赖迁移先完成）**：
+   `backfill_atmosphere_pa.py` → `backfill_calc_results_atmosphere_pa.py` →
+   `backfill_calc_results_atmosphere_source.py` → `seed_equip_list_issuance_matrix.py --all` →
+   `backfill_data_sheet_json_record_hash.py`（先 `--dry-run` 再真跑）。
+7. **启动新 API + worker 镜像**。
+8. **部署后 5 分钟内复核**：`/api/v1/health`、`/metrics`、日志与就绪审计（见「部署后验证」）。
+
+---
 
 ---
 
@@ -25,6 +46,45 @@ uv run python scripts/backup_restore_drill.py \
 ⇒ ⇒ ⇒ ⚠️ 迁移脚本另外把 `旧 id → 新 id` 的映射落盘
 ⇒ ⇒ ⇒ ⇒ （`pcs-backend/.tmp/legacy_user_id_mapping.tsv`）⇒ ⇒ ⇒ 万一漏改一列
 ⇒ ⇒ ⇒ ⇒ ⇒ 映射还在 ⇒ ⇒ ⇒ ⇒ 可事后修。
+
+---
+
+## ③ 前预检 · `version_purpose` 与 embedding 阻断项（不通过就停）
+
+**版本目的词表**：`signature_matrices` / `deliverables` / `deliverable_versions`
+三列的 `version_purpose` 只允许 13 值词表（`INTER_DISCIPLINE_CHECK` /
+`INTERNAL_REVIEW` / `CUSTOMER_REVIEW` / `RE_CUSTOMER_REVIEW` /
+`ISSUED_FOR_DESIGN` / `ISSUED_FOR_PURCHASE` / `ISSUED_FOR_CONSTRUCTION` /
+`ISSUED_FOR_USE` / `ISSUED_FOR_BID` / `ISSUED_FOR_CHANGE` / `AS_BUILT` /
+`INFORMATION_ONLY` / `VOID`）以及迁移 `p10_029` 可归一的旧值
+`DESIGN` / `PUBLISHED` / `DRAFT`；**其余值出现任意一条 ⇒ 停止部署**。
+
+```sql
+-- 每个目标库各跑一次：以下三类查询都必须返回 0 行
+SELECT 'signature_matrices' AS tbl, matrix_id AS id, version_purpose
+  FROM signature_matrices
+ WHERE version_purpose IS NOT NULL
+   AND version_purpose NOT IN ('INTER_DISCIPLINE_CHECK','INTERNAL_REVIEW','CUSTOMER_REVIEW',
+     'RE_CUSTOMER_REVIEW','ISSUED_FOR_DESIGN','ISSUED_FOR_PURCHASE','ISSUED_FOR_CONSTRUCTION',
+     'ISSUED_FOR_USE','ISSUED_FOR_BID','ISSUED_FOR_CHANGE','AS_BUILT','INFORMATION_ONLY','VOID',
+     'DESIGN','PUBLISHED','DRAFT')
+UNION ALL
+SELECT 'deliverables', deliverable_id, version_purpose
+  FROM deliverables
+ WHERE version_purpose IS NOT NULL
+   AND version_purpose NOT IN (/* 同上 16 值 */)
+UNION ALL
+SELECT 'deliverable_versions', version_id, version_purpose
+  FROM deliverable_versions
+ WHERE version_purpose IS NOT NULL
+   AND version_purpose NOT IN (/* 同上 16 值 */);
+
+-- p10_028 之前：非 NULL 且非 JSON 数组的 embedding 行必须为 0；>0 ⇒ 停并人工清理
+SELECT count(*) FROM document_chunks
+ WHERE embedding_vector IS NOT NULL AND jsonb_typeof(embedding_vector) <> 'array';
+```
+
+⚠️ 迁移 `p10_029` 的 `downgrade()` 是空操作（旧 `DESIGN`/`PUBLISHED`/`DRAFT` 无法靠 alembic 恢复）。
 
 ---
 
@@ -222,6 +282,8 @@ uv run python scripts/backfill_calc_results_atmosphere_source.py              # 
 ⇒ ⇒ **存量项目**（建项目于本批之前）**没有** ⇒ ⇒ ⇒ 设备一览表**永远发不出去**
 ⇒ ⇒ ⇒ ⇒ 本节就是那条路径。
 
+⚠️ **前置**：先完成 ③ 的 `alembic upgrade head`（至少到 `p10_030`，绑定表才存在）。
+
 ```bash
 cd pcs-backend
 uv run python scripts/seed_equip_list_issuance_matrix.py --all --dry-run   # 先看要补多少个
@@ -239,6 +301,10 @@ uv run python scripts/seed_equip_list_issuance_matrix.py --project <项目 UUID>
 ---
 
 ## ⑨ 刷 `data_sheet_json` 加列后的存量行哈希（批 4b · TODO-026 · **幂等**）
+
+⚠️ **前置**：先完成 ③ 的 `alembic upgrade head`（至少到 `p10_032`，7 张表的 `data_sheet_json` 列才齐全）。
+⚠️ **运维特征**：回填一次性把全部行读入内存、对最新血缘逐行查询（N+1）、**整个回填在单个事务内** ⇒
+⇒ ⇒ **必须在停写窗口（API + worker 已停）内跑**，否则可能与并发编辑互相覆盖；大库先评估内存与锁时长。
 
 ```bash
 cd pcs-backend
@@ -268,6 +334,59 @@ uv run python scripts/backfill_data_sheet_json_record_hash.py              # 真
 保存时会拿到 409 `RECORD_EDIT_CONFLICT` ⇒ ⇒ ⇒ **刷新页面再编辑**。
 
 ⚠️ 脚本**幂等**（重算哈希排除自身与生命周期列 ⇒ 重复跑同一个值）⇒ ⇒ ⇒ **重复跑无害**。
+
+---
+
+## 🔎 部署后验证（`p10_028` .. `p10_035`）
+
+每个目标库、**独立进程**执行：
+
+```bash
+cd pcs-backend
+uv run alembic current     # 必须 = p10_035 (head)
+uv run alembic heads       # 单 head p10_035
+uv run alembic check       # exit 0（255 = 真漂移）
+```
+
+直查库（每个库各跑一次）：
+
+```sql
+-- 1) p10_028：embedding_vector 已是 vector，临时列已清理
+SELECT data_type, udt_name FROM information_schema.columns
+ WHERE table_name = 'document_chunks' AND column_name = 'embedding_vector';  -- udt_name = vector
+SELECT count(*) FROM information_schema.columns
+ WHERE table_name = 'document_chunks' AND column_name = 'embedding_vector_tmp';  -- 0
+
+-- 2) p10_029：三列只含 13 值词表，旧 DESIGN/PUBLISHED/DRAFT = 0
+--    （把上面预检 SQL 的词表裁到 13 值后应返回 0 行）
+SELECT 'signature_matrices' t, count(*) FROM signature_matrices
+ WHERE version_purpose IN ('DESIGN','PUBLISHED','DRAFT')
+UNION ALL SELECT 'deliverables', count(*) FROM deliverables
+ WHERE version_purpose IN ('DESIGN','PUBLISHED','DRAFT')
+UNION ALL SELECT 'deliverable_versions', count(*) FROM deliverable_versions
+ WHERE version_purpose IN ('DESIGN','PUBLISHED','DRAFT');
+
+-- 3) p10_030..034：13 个新列存在（7 data_sheet_json + 5 hash_snapshot + 1 equipment_status_before_obsolete）
+SELECT count(*) FROM information_schema.columns
+ WHERE column_name IN ('data_sheet_json','hash_snapshot','equipment_status_before_obsolete')
+   AND table_schema = current_schema();  -- 应为 13（若已有同名列以逐表清单核对）
+
+-- 4) p10_030：每个项目都有 (EQUIP_LIST, ISSUED_FOR_USE) 绑定（返回 0 行）
+SELECT p.project_id, p.project_no FROM projects p
+ LEFT JOIN project_issuance_matrix_bindings b
+   ON b.project_id = p.project_id AND b.doc_type = 'EQUIP_LIST'
+  AND b.version_purpose = 'ISSUED_FOR_USE'
+ WHERE b.project_id IS NULL;
+
+-- 5) p10_035：CIA 最新基线索引存在
+SELECT indexname FROM pg_indexes WHERE indexname = 'ix_data_lineage_record_latest';  -- 1 行
+```
+
+再复核：`seed_equip_list_issuance_matrix.py --all --dry-run` 全部显示「已有」；
+`backfill_data_sheet_json_record_hash.py --dry-run` 重跑幂等；7 张表及
+`VesselResult` / `CvResult` / `PumpResult` 的最新血缘基线无哈希失配；
+`/api/v1/health` 返回 `status=ok`、`database=up`；日志无 `UndefinedColumn` /
+`type "vector" does not exist` / superuser 错误；就绪审计干净。
 
 ---
 

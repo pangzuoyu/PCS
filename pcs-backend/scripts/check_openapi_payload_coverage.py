@@ -65,9 +65,15 @@ from dataclasses import dataclass, field
 # 实测 50 = 12 个类型化 map + 37 个无类型 map + 1 个无结构 object。
 # 修口径后 50 → 38；随后 A6 的 6 个 result 载荷补结构 ⇒ 38 → 32。
 #
-# ⚠️ **32 → 0 的下调说明**（批 4 收尾 · `TODO-039`）：
-# 残余 32 个裸字段全部落成类型化 map（`TODO-356` 口径）：
-# - 27 个 `dict[str, JsonValue]`（JSON 任意值 map）：
+# ⚠️ **口径修订（ce-code-review #10）**：`additionalProperties.$ref` 必须解析。
+# 旧口径把 `$ref` 当成「有类型」⇒ `dict[str, JsonValue]`（`JsonValue: {}`）被误算为
+# 类型化 map ⇒ 裸字段假性归零。修正后：
+# - 5 个具体值类型 map 仍是类型化 map：util `consumption_json: dict[str,float]` ·
+#   audit `orphan_records: dict[str,list[str]]` · stream
+#   `composition_json: dict[str,float]` · pipe_codes
+#   `input_segments|segments: dict[str,str]`
+# - 27 个 `dict[str, JsonValue]` 是**真正的任意 JSON map**（值可为任意 JSON）；
+#   无法给具体 schema ⇒ 显式登记为基线欠账（只许降不许涨）：
 #   config `content_json` ×2 / `DiffResponse.added|removed|changed` ·
 #   deliverable `record_snapshot_json` / `signature_summary_json` ·
 #   pipe_codes `format_definition_json` ×3 · pipe_classes
@@ -76,11 +82,7 @@ from dataclasses import dataclass, field
 #   streams `UpdateStreamRequest.payload` · equip_lib `key_dimensions` ·
 #   pipe_class `allowable_stress_json` ×3 · psv `scenario_params|sizing_params` ·
 #   sep_equip `params` · `ValidationError.ctx`（OpenAPI 后处理）
-# - 5 个具体值类型 map：util `consumption_json: dict[str,float]` ·
-#   audit `orphan_records: dict[str,list[str]]` · stream
-#   `composition_json: dict[str,float]` · pipe_codes
-#   `input_segments|segments: dict[str,str]`
-BASELINE_BARE_FIELDS = 0
+BASELINE_BARE_FIELDS = 27
 
 # 这些键出现任一即视为「已定义」，不计入裸字段
 _TYPED_KEYS = ("$ref", "allOf", "oneOf", "anyOf", "prefixItems")
@@ -100,25 +102,52 @@ class Result:
         return self.bare_fields > BASELINE_BARE_FIELDS
 
 
-def _has_typed_map(prop: dict) -> bool:
-    """`additionalProperties` 是否带结构（类型化 map）。"""
+def _resolve_ref(schema: dict, schemas: dict | None) -> dict:
+    """解析本地 `$ref`（只解析 components.schemas）⇒ 空 schema 仍是空。"""
+    seen: set[str] = set()
+    current = schema
+    while isinstance(current, dict) and schemas is not None:
+        ref = current.get("$ref")
+        if not isinstance(ref, str) or ref in seen:
+            break
+        if not ref.startswith("#/components/schemas/"):
+            break
+        seen.add(ref)
+        name = ref.rsplit("/", 1)[-1]
+        target = schemas.get(name)
+        if not isinstance(target, dict):
+            break
+        current = target
+    return current if isinstance(current, dict) else {}
+
+
+def _has_typed_map(prop: dict, schemas: dict | None = None) -> bool:
+    """`additionalProperties` 是否带结构（类型化 map）。
+
+    ⚠️ `$ref` 必须**解析到目标 schema** 再判断 —— `JsonValue: {}` 是空 schema
+    ⇒ 任意 JSON ⇒ 不算类型化（ce-code-review #10）。
+    """
     ap = prop.get("additionalProperties")
     if not isinstance(ap, dict):
         return False
+    resolved = _resolve_ref(ap, schemas)
+    if not resolved:
+        return False
     return bool(
-        ap.get("type")
-        or ap.get("properties")
-        or ap.get("items")
-        or any(k in ap for k in _TYPED_KEYS)
+        resolved.get("type")
+        or resolved.get("properties")
+        or resolved.get("items")
+        or any(k in resolved for k in _TYPED_KEYS)
     )
 
 
-def _is_bare(prop: dict) -> bool:
+def _is_bare(prop: dict, schemas: dict | None = None) -> bool:
     """该字段是否是「声明了 object/array 却没有结构」。
 
     ⚠️ 只看顶层 type 是 object/array —— 带类型的 `additionalProperties`
     （`dict[str, float]` ⇒ `{type: number}`）前端**能**生成类型 ⇒ 不算裸；
     `additionalProperties: true` / 缺省的无结构 object 仍算裸。
+    传 `schemas` 时会解析 `additionalProperties.$ref`。
     """
     if any(k in prop for k in _TYPED_KEYS):
         return False
@@ -127,7 +156,7 @@ def _is_bare(prop: dict) -> bool:
     # 有 properties（object）或 items（array）就是有结构
     if prop.get("properties") or prop.get("items"):
         return False
-    return not _has_typed_map(prop)
+    return not _has_typed_map(prop, schemas)
 
 
 def check() -> Result:
@@ -143,7 +172,7 @@ def check() -> Result:
             if prop.get("type") not in ("object", "array"):
                 continue
             result.total_payload_fields += 1
-            if _is_bare(prop):
+            if _is_bare(prop, schemas):
                 result.bare_fields += 1
                 result.bare_by_schema.setdefault(name, []).append(field_name)
     return result

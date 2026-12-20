@@ -158,10 +158,10 @@ uv run python scripts/backup_restore_drill.py \
 ```bash
 cd pcs-backend
 docker compose -f docker-compose.yml ps          # ✅ 已验（2026-11-30）
-uv run alembic current                            # ✅ 已验（2026-11-30 · 本机 = p10_007 (head)）
+uv run alembic current                            # ✅ 已验（2026-12-20 · 本机 = p10_035 (head)；2026-11-30 旧记录为 p10_007）
 ```
 
-⇒ ⇒ ⇒ 本机实测 revision = **`p10_007 (head)`** ⇒ ⇒ ⇒ 与 code 侧一致
+⇒ ⇒ ⇒ 本机实测 revision = **`p10_035 (head)`** ⇒ ⇒ ⇒ 与 code 侧一致
 ⇒ ⇒ ⇒ 若你的环境**落后** ⇒ ⇒ ⇒ 先 [§2.5](#25-迁移失败或怀疑-schema-漂移)。
 
 ### 2.2 登录失败或登录后处处 404
@@ -221,7 +221,7 @@ uv run alembic current                            # ✅ 已验（2026-11-30 · �
 
 ```bash
 cd pcs-backend
-uv run alembic current     # DB 当前 revision   ✅ 已验（2026-11-30 · 本机 p10_007 (head)）
+uv run alembic current     # DB 当前 revision   ✅ 已验（2026-12-20 · 本机 p10_035 (head)）
 uv run alembic heads       # code 侧 head       ✅ 已验（2026-11-30 · p10_007）
 uv run alembic check       # ORM ↔ 迁移漂移检查 ⚠️ 未验
 ```
@@ -440,6 +440,13 @@ git revert <commit>                   # ✅ 实测可用（推荐：revert 而�
 ⚠️ **不要 `git reset --hard`**（丢未提交的工作）⇒ ⇒ ⇒ ⇒ 用 `revert` 生成反向提交
 ⇒ ⇒ ⇒ ⇒ ⇒ 历史可追溯 ⇒ ⇒ ⇒ ⇒ ⇒ 这在有 CI 闸门的仓里是硬要求。
 
+⚠️⚠️ **哈希回填后不能只回滚代码**：`backfill_data_sheet_json_record_hash.py`
+把 `record_hash` / 血缘 `change_diff_json.hash` / `content_hash` 刷成了
+**含 `data_sheet_json` 列**的新载荷 ⇒ 只 `git revert` 代码而不退 schema/不恢复备份
+⇒ 旧代码重算哈希时缺列 ⇒ **误报 `hash_changed` / STALE / 409 `RECORD_EDIT_CONFLICT`**。
+⇒ ⇒ ⇒ 要么**代码 + schema 一致回退**（逐版本 `alembic downgrade`），要么**恢复部署前 dump**。
+`p10_029` 的 `downgrade()` 是空操作（旧 `DESIGN`/`PUBLISHED`/`DRAFT` 无法恢复）。
+
 ⚠️ **本仓的纪律**：**不在 agent 会话里 `git checkout <commit> --detach`**
 ⇒ ⇒ ⇒ 历史上切 HEAD 把会话卡死过 ⇒ ⇒ ⇒ ⇒ 要验某个 commit ⇒ ⇒ ⇒ ⇒ ⇒ **用 worktree 或新克隆**。
 
@@ -491,7 +498,7 @@ uv run alembic downgrade -1                         # 退一版   ✅ 实测可�
   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **回滚只能逐版本退**（`downgrade -1` 循环）⇒ ⇒ ⇒ ⇒ ⇒ ⇒
   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 退到哪一版**由人定**，别指望一条命令回到原点。
 - ✅ **好消息**：PostgreSQL 是**事务性 DDL** + alembic 一次 `downgrade` 跑**一个事务**
-  ⇒ ⇒ ⇒ ⇒ 上面那次失败**整个回滚**（实测：revision 仍是 `p10_007`、109 张表原样在）
+  ⇒ ⇒ ⇒ ⇒ 上面那次失败**整个回滚**（实测当时：revision 仍是 `p10_007`、109 张表原样在；当前 head 为 `p10_035`）
   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不会留下「半截 schema」** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 这是安全网。
 
 #### 回滚**镜像**（换部署物）
@@ -513,18 +520,40 @@ curl -s http://127.0.0.1:8011/api/v1/health     # ⇒ {"status":"ok","database":
 
 ⚠️ 完整清单在 [`deploy-prerequisites.md`](deploy-prerequisites.md)（**每个环境各跑一次**）。
 
+**有序序列**：冻结写库（停 API + worker）→ 留恢复点 → 阻断预检（`version_purpose`
+零容忍、pgvector 可用、`document_chunks` 坏 embedding=0、alembic 无漂移）→
+`alembic upgrade head` → 迁移后验证 → 回填 / seed → 启动新镜像 → 5 分钟内复核。
+⚠️ **脚本顺序依赖迁移**：`seed_equip_list_issuance_matrix.py` 需 `p10_030`；
+`backfill_data_sheet_json_record_hash.py` 需 `p10_031` + `p10_032` 已升级。
+
 ```bash
-# ① 留恢复点
-uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date +%F).dump
-# ② 遗留账号迁移
+cd pcs-backend
+# ① 冻结写库后留恢复点（演练会校验无并发写）
+uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date +%F-%H%M%S).dump
+# ② 阻断预检（详见 deploy-prerequisites.md「③ 前预检」；不通过就停）
+uv run alembic current && uv run alembic heads          # 单 head p10_035
+# ③ 迁移（单 PG 事务）
+uv run alembic upgrade head
+# ④ 迁移后验证（每个库独立进程）：current / heads / check exit 0 + 直查列/词表
+uv run alembic current && uv run alembic check
+# ⑤ 遗留账号迁移 + 无遗留账号行
 uv run python scripts/migrate_legacy_user_ids.py --dry-run && uv run python scripts/migrate_legacy_user_ids.py
-# ③ seed 授权行
+uv run python scripts/migrate_legacy_user_ids.py --dry-run
+# ⑥ seed 授权行（每个实际使用者）
 uv run python scripts/seed_user_project_access.py --username alice --project <UUID>
-# ④ 两库各跑一次（独立进程！）
-uv run alembic current && uv run alembic heads && uv run alembic check
-# ⑤ 无遗留账号行
-uv run python scripts/migrate_legacy_user_ids.py --dry-run     # ⇒ 「没有遗留账号」
+# ⑦ 存量数据回填 / 绑定 seed（先 dry-run 再真跑；顺序：大气压三件 → 签发绑定 → data_sheet_json 哈希）
+uv run python scripts/backfill_atmosphere_pa.py --dry-run
+uv run python scripts/backfill_calc_results_atmosphere_pa.py --dry-run
+uv run python scripts/backfill_calc_results_atmosphere_source.py --dry-run
+uv run python scripts/seed_equip_list_issuance_matrix.py --all --dry-run
+uv run python scripts/backfill_data_sheet_json_record_hash.py --dry-run
+# ⑧ 启动新 API + worker 镜像；5 分钟内按 deploy-prerequisites「部署后验证」复核
 ```
+
+⚠️ **`backfill_data_sheet_json_record_hash.py` 运维特征**：一次性把全部行读入内存、
+对最新血缘逐行查询（N+1）、**整个回填在单个事务内** ⇒ ⇒ ⇒ **必须在停写窗口内跑**；
+大库先评估内存与锁时长。⚠️ **哈希回填后只回滚代码会导致假 `hash_changed` / STALE /
+409 `RECORD_EDIT_CONFLICT`** ⇒ 回滚要么代码+schema 一致退版，要么恢复部署前 dump。
 
 ⚠️ **第 ④ 条必须两库各跑一次**（`pcs` / `pcs_test`）⇒ ⇒ ⇒
 **一库一个进程** ⇒ ⇒ ⇒ ⇒ 且**直查库**确认 revision 真的变了

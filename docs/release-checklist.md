@@ -66,6 +66,13 @@ bash pcs-backend/scripts/check_alert_rules.sh
 cd pcs-backend && uv run python scripts/backup_restore_drill.py \
     --keep-dump ../backups/pcs-$(date +%F-%H%M%S).dump
 # ⑥ 浏览器回归报告 ⇒ 落 .gstack/qa-reports/（gitignored ⇒ **关键结论进 TODOS/STATUS**）
+# ⑦ 本环境部署（按 docs/deploy-prerequisites.md「有序部署命令序列」）
+#    - 预检：alembic current/heads 无漂移、每库 pgvector 可用、document_chunks 坏 embedding=0、
+#      version_purpose 三表词表外（含旧值 DESIGN/PUBLISHED/DRAFT 之外）= 0（不通过就停）
+#    - 迁移后：current=p10_035、check exit 0（每库独立进程 + 直查）、新列/索引存在、
+#      每项目有 (EQUIP_LIST, ISSUED_FOR_USE) 绑定、回填幂等
+#    - ⚠️ 哈希回填后只回滚代码会产生假 hash_changed/STALE/409 ⇒ 回滚须代码+schema 一致退版或恢复 dump；
+#      p10_029 downgrade 空操作（旧标签不可恢复）
 ```
 
 ⚠️ **两条车道互斥** ⇒ ⇒ ⇒ ⇒ **不许并发跑**（同一个库 ⇒ DDL 等锁 ⇒「偶发卡住」）

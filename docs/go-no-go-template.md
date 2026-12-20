@@ -87,6 +87,12 @@
 # ② 若涉及 schema ⇒ ⇒ ⇒ alembic downgrade -1（**逐版本** ⇒ ⇒ ⇒ 整链 downgrade base 走不到底）
 ```
 
+⚠️ **哈希回填 / 新列批次回退约束**：`backfill_data_sheet_json_record_hash.py` 刷过的
+哈希含 `data_sheet_json` 列 ⇒ **只换回镜像而不退 schema 会产生假 hash_changed / STALE /
+409 RECORD_EDIT_CONFLICT** ⇒ 回退须「代码 + schema 一致退版」或**恢复部署前 dump**；
+`p10_029` downgrade 为空操作（旧 `DESIGN`/`PUBLISHED`/`DRAFT` 无法靠 alembic 恢复）。
+部署后验证（`p10_028..p10_035`）见 `docs/deploy-prerequisites.md`「部署后验证」。
+
 **回退决策人**（**具体到人** ⇒ ⇒ ⇒ 见 `docs/release-checklist.md` §四）：
 
 ---
