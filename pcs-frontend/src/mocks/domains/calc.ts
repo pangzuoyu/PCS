@@ -148,7 +148,7 @@ export const calcHandlers = [
       lhv_btu_per_scf: 1006,
       stoichiometric_air_sm3_per_sm3: 9.85,
       flue_gas_sm3_per_sm3: 10.6,
-      flue_gas_composition: { CO2: 0.087, H2O: 0.173, N2: 0.73, O2: 0.0 },
+      flue_gas_composition: { CO2: 0.087, H2O: 0.173, SO2: 0.0, N2: 0.73, O2: 0.0 },
       flue_gas_mw_kg_per_kmol: 27.6,
       // ⚠️ formula_ref 契约是 {[key: string]: string} —— 原来塞的 mock: true
       // 是 boolean，真后端下同一个键是字符串。

@@ -24,12 +24,14 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1._errors import WORKFLOW_ERRORS
 from app.api.v1._guard import check_project_access_or_404, require_project_role
 from app.api.v1.config import _Actor, current_actor, require_roles
 from app.core.enums import AuditAction, EquipmentStatus, RecordSignStatus9, to_value
 from app.core.errors import ErrorResponse, PcsError
 from app.db.session import get_db
 from app.schemas.equip_list import (
+    EquipmentListPublishErrorResponse,
     EquipmentListPublishRequest,
     EquipmentListPublishResponse,
     EquipListBulkSyncRequest,
@@ -484,6 +486,16 @@ async def sync_equipment(
     "/{equipment_id}/restore",
     response_model=EquipListRestoreResponse,
     summary="人工恢复已作废的设备（OBSOLETE ⇒ CHECKED）",
+    responses={
+        **WORKFLOW_ERRORS,
+        409: {
+            "model": ErrorResponse,
+            "description": (
+                "状态冲突：`EQUIP_LIST_RESTORE_NOT_OBSOLETE`（设备不是 OBSOLETE）"
+                " / `EQUIP_LIST_RESTORE_SOURCE_OBSOLETE`（关联源记录仍 OBSOLETE）"
+            ),
+        },
+    },
 )
 async def restore_equipment(
     equipment_id: uuid.UUID,
@@ -720,6 +732,7 @@ _PUBLISH_PROJECT_ROLES: tuple[str, ...] = ("DESIGNER", "PROJECT_LEAD")
     "/publish/preview",
     response_model=PublishWindowSnapshot,
     responses={
+        **WORKFLOW_ERRORS,
         403: {
             "model": ErrorResponse,
             "description": (
@@ -727,6 +740,10 @@ _PUBLISH_PROJECT_ROLES: tuple[str, ...] = ("DESIGNER", "PROJECT_LEAD")
                 " **且** 项目内角色不在 {DESIGNER, PROJECT_LEAD}"
                 "（`code=PROJECT_ROLE_FORBIDDEN`）"
             ),
+        },
+        404: {
+            "model": ErrorResponse,
+            "description": "项目不存在或无权访问（`PROJECT_NOT_FOUND`）—— 与「无权」同形",
         },
     },
 )
@@ -762,6 +779,7 @@ async def preview_equipment_list_publish(
     "/publish",
     response_model=EquipmentListPublishResponse,
     responses={
+        **WORKFLOW_ERRORS,
         # ⚠️ **403 必须进契约**（B3-1）—— 闸是「全局角色 **或** 项目内角色」
         # ⇒ ⇒ ⇒ 不满足**两侧**时**真的会** 403（`code=PROJECT_ROLE_FORBIDDEN`）
         # ⇒ ⇒ ⇒ 这是**会发生**的响应 ⇒ ⇒ ⇒ 契约必须如实描述。
@@ -771,6 +789,20 @@ async def preview_equipment_list_publish(
                 "角色不足：全局角色不在 {DESIGNER, PROCESS_CONTROLLER, SYSTEM_ADMIN}"
                 " **且** 项目内角色不在 {DESIGNER, PROJECT_LEAD}"
                 "（`code=PROJECT_ROLE_FORBIDDEN`）"
+            ),
+        },
+        409: {
+            "model": EquipmentListPublishErrorResponse,
+            "description": (
+                "发布闸拒绝：`EQUIP_LIST_PUBLISH_*`（窗口类 `detail` = 窗口快照）"
+                "；或矩阵未绑 / 交付物冲突（`detail=null`）"
+            ),
+        },
+        422: {
+            "model": EquipmentListPublishErrorResponse,
+            "description": (
+                "声明窗口不合法（`ACCEPTANCE_INVALID` / `WINDOW_TOO_LONG`，"
+                "`detail` = 窗口快照）或请求校验失败"
             ),
         },
     },
@@ -889,12 +921,18 @@ async def publish_equipment_list(
     )
     await db.commit()
 
+    sign_state = to_value(deliverable.sign_status)
     return EquipmentListPublishResponse(
         deliverable_id=deliverable.deliverable_id,
         deliverable_version_id=version.version_id,
         doc_no=deliverable.doc_no,
         rev=version.rev,
-        sign_state=to_value(deliverable.sign_status),
+        sign_state=sign_state,
         window=to_window_snapshot(window),
         accepted_window=body.accept_window,
+        report_file_id=None,
+        status=sign_state,
+        published_at=(
+            version.created_at.isoformat() if version.created_at is not None else None
+        ),
     )

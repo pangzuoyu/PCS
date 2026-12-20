@@ -63,6 +63,7 @@ from app.services.equip_list.publish_readiness import (
     SAMPLE_LIMIT,
     SYNCING_SOURCE_STATES,
     as_utc,
+    need_recalc_stmt,
     non_checked_stmt,
     unknown_source_stmt,
     window_age_seconds,
@@ -185,27 +186,6 @@ def _lock_project_equipment_stmt(project_id: uuid.UUID) -> Select[tuple]:
     return select(func.count()).select_from(locked)
 
 
-def _need_recalc_stmt(project_id: uuid.UUID) -> Select[tuple]:
-    """待重算设备：**全量计数** + **限量**样本 id（`TODO-313`）。
-
-    ⚠️ **计数不许被 `LIMIT` 截断** —— `count(*) OVER ()` 是**窗口函数**
-    ⇒ ⇒ ⇒ 在 `LIMIT` **之前**求值 ⇒ ⇒ ⇒ 拿到的是**全量计数**
-    ⇒ ⇒ ⇒ 而样本 id 只取前 `SAMPLE_LIMIT` 条 ⇒ ⇒ ⇒ 内存与设备数脱钩 ✓。
-    """
-    return (
-        select(
-            EquipmentList.equipment_id,
-            func.count().over().label("total"),
-        )
-        .where(
-            EquipmentList.project_id == project_id,
-            EquipmentList.actual_data_status == ActualDataStatus.NEED_RECALC,
-        )
-        .order_by(EquipmentList.equipment_id)
-        .limit(SAMPLE_LIMIT)
-    )
-
-
 def _syncing_source_exists() -> Exists:
     """「来源已变」的**存在性**子查询 —— **在 SQL 里判**（`TODO-313`）。
 
@@ -311,7 +291,7 @@ async def assess_publish_window(
     total = (await db.execute(total_stmt)).scalar_one()
 
     need_recalc_count, need_recalc_ids = await _count_and_sample(
-        db, _need_recalc_stmt(project_id)
+        db, need_recalc_stmt(project_id)
     )
     syncing_count, syncing_ids = await _count_and_sample(
         db, _syncing_stmt(project_id)

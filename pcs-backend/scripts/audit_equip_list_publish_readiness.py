@@ -60,6 +60,7 @@ from app.models.project import Project  # noqa: E402
 from app.services.equip_list.publish_readiness import (  # noqa: E402
     SAMPLE_LIMIT,
     SOURCE_MODULE_NAMES,
+    need_recalc_predicate,
     non_checked_predicate,
     stale_matrix_purpose_stmt,
     unknown_source_predicate,
@@ -115,6 +116,8 @@ def audit_database(engine: Engine, *, database_name: str) -> dict:
 
         non_checked_counts = _per_project_counts(conn, non_checked_predicate())
         non_checked_samples = _per_project_samples(conn, non_checked_predicate())
+        need_recalc_counts = _per_project_counts(conn, need_recalc_predicate())
+        need_recalc_samples = _per_project_samples(conn, need_recalc_predicate())
         unknown_counts = _per_project_counts(conn, unknown_source_predicate())
         unknown_samples = _per_project_samples(conn, unknown_source_predicate())
 
@@ -161,6 +164,7 @@ def audit_database(engine: Engine, *, database_name: str) -> dict:
         "source_modules": list(SOURCE_MODULE_NAMES),
         "sample_limit": SAMPLE_LIMIT,
         "criteria": {
+            "need_recalc": _rows(need_recalc_counts, need_recalc_samples),
             "non_checked": _rows(non_checked_counts, non_checked_samples),
             "unknown_source": _rows(unknown_counts, unknown_samples),
             "zero_device": zero_device,
@@ -227,6 +231,25 @@ def render_section(report: dict) -> str:
                     " ".join(f"`{i}`" for i in r["equipment_ids"]) or "—",
                 ]
                 for r in crit["non_checked"]
+            ],
+        )
+    )
+
+    lines.append("### 口径 ⑤ 设备 `actual_data_status == NEED_RECALC`")
+    lines.append("")
+    lines.append("⇒ 闸：`EQUIP_LIST_PUBLISH_RECALC_REQUIRED`（409）")
+    lines.append("")
+    lines.extend(
+        _md_table(
+            ["项目号", "项目 id", "计数", "id 样本"],
+            [
+                [
+                    r["project_no"],
+                    f"`{r['project_id']}`",
+                    str(r["count"]),
+                    " ".join(f"`{i}`" for i in r["equipment_ids"]) or "—",
+                ]
+                for r in crit["need_recalc"]
             ],
         )
     )

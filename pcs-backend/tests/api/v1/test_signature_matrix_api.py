@@ -116,6 +116,31 @@ async def test_create_with_bad_steps_rejected_and_not_stored(strict_client, db):
     assert rows == [], "校验没过 ⇒ 一行都不许落库"
 
 
+async def test_wildcard_doc_type_is_rejected_on_create_and_update(strict_client, db):
+    """#7：`doc_type="*"` 在创建/更新都 422；绑定严格要求逐字相等。"""
+    resp = await strict_client.post(
+        "/api/v1/signature-matrices",
+        json=_payload(doc_type="*"),
+        headers=_token(role="SYSTEM_ADMIN"),
+    )
+    assert resp.status_code == 422, resp.text
+    assert resp.json()["code"] == "SIGNATURE_MATRIX_DOC_TYPE_INVALID"
+
+    created = await strict_client.post(
+        "/api/v1/signature-matrices",
+        json=_payload(),
+        headers=_token(role="SYSTEM_ADMIN"),
+    )
+    assert created.status_code == 200, created.text
+    updated = await strict_client.put(
+        f"/api/v1/signature-matrices/{created.json()['matrix_id']}",
+        json={"doc_type": "*"},
+        headers=_token(role="SYSTEM_ADMIN"),
+    )
+    assert updated.status_code == 422, updated.text
+    assert updated.json()["code"] == "SIGNATURE_MATRIX_DOC_TYPE_INVALID"
+
+
 async def test_create_matrix_with_a_duplicate_name_is_rejected(strict_client, db):
     """⚠️ TODO-074：**同名**矩阵（同一状态）不许存在两份。
 

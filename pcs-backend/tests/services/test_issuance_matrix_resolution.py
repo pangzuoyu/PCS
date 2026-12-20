@@ -193,6 +193,70 @@ async def test_bind_rejects_a_doc_type_mismatch(
     assert ei.value.status == 422
 
 
+async def test_bind_rejects_a_wildcard_doc_type_matrix(
+    db_session: AsyncSession, project_id: uuid.UUID
+):
+    """存量通配矩阵（`doc_type="*"`）也**不许**绑成签发矩阵（严格逐字相等）。"""
+    matrix = SignatureMatrix(
+        matrix_name=f"通配矩阵-{uuid.uuid4().hex[:8]}",
+        module="*",
+        doc_type="*",
+        version_purpose="ISSUED_FOR_DESIGN",
+        steps_json=[
+            {"step_order": 1, "sign_role": "CHECKER", "required": True,
+             "can_self_check": False, "can_skip": False},
+        ],
+        status="ACTIVE",
+    )
+    db_session.add(matrix)
+    await db_session.commit()
+
+    with pytest.raises(PcsError) as ei:
+        await SignatureMatrixService.bind_issuance_matrix(
+            db_session,
+            project_id=project_id,
+            doc_type="CALCULATION_BOOK",
+            version_purpose="ISSUED_FOR_DESIGN",
+            matrix_id=matrix.matrix_id,
+        )
+
+    assert ei.value.code == "SIGNATURE_MATRIX_DOC_TYPE_MISMATCH"
+    assert ei.value.status == 422
+
+
+async def test_create_rejects_wildcard_doc_type(db_session: AsyncSession):
+    """建矩阵时 `doc_type="*"` ⇒ 422 `SIGNATURE_MATRIX_DOC_TYPE_INVALID`。"""
+    with pytest.raises(PcsError) as ei:
+        await SignatureMatrixService.create_matrix(
+            db_session,
+            matrix_name=f"通配矩阵-{uuid.uuid4().hex[:8]}",
+            module="*",
+            doc_type="*",
+            version_purpose="ISSUED_FOR_DESIGN",
+            steps=[{"step_order": 1, "sign_role": "CHECKER", "required": True}],
+        )
+
+    assert ei.value.code == "SIGNATURE_MATRIX_DOC_TYPE_INVALID"
+    assert ei.value.status == 422
+
+
+async def test_update_rejects_wildcard_doc_type(
+    db_session: AsyncSession, project_id: uuid.UUID
+):
+    """改矩阵时把 `doc_type` 改成 `*` ⇒ 同样 422 且原值不变。"""
+    matrix = await _matrix(db_session)
+
+    with pytest.raises(PcsError) as ei:
+        await SignatureMatrixService.update_matrix(
+            db_session, matrix_id=matrix.matrix_id, doc_type="*"
+        )
+
+    assert ei.value.code == "SIGNATURE_MATRIX_DOC_TYPE_INVALID"
+    assert ei.value.status == 422
+    await db_session.refresh(matrix)
+    assert matrix.doc_type == "CALCULATION_BOOK"
+
+
 async def test_bind_rejects_a_purpose_mismatch(
     db_session: AsyncSession, project_id: uuid.UUID
 ):
@@ -481,6 +545,7 @@ async def test_the_new_error_codes_are_in_the_error_code_vocabulary():
     codes = {c["code"]: c for c in get_error_codes()}
 
     assert "SIGNATURE_MATRIX_PURPOSE_NOT_ALLOWED" in codes
+    assert "SIGNATURE_MATRIX_DOC_TYPE_INVALID" in codes
     assert "SIGNATURE_MATRIX_DOC_TYPE_MISMATCH" in codes
     assert "SIGNATURE_MATRIX_PURPOSE_MISMATCH" in codes
     assert "DELIVERABLE_MATRIX_PURPOSE_MISMATCH" in codes

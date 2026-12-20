@@ -271,10 +271,41 @@ class EquipmentListPublishResponse(BaseModel):
         ...,
         description=(
             "签署状态（PENDING = 签署中 ⇒ 发布件**还没产出**）"
-            "⇒ ⚠️ 旧字段 `report_file_id` / `status` / `published_at` 已移除"
+            "⇒ 旧字段 `report_file_id` / `status` / `published_at` 保留为弃用别名"
         ),
     )
     window: PublishWindowSnapshot = Field(..., description="发布请求时刻的窗口快照")
     accepted_window: PublishWindowAcceptanceRequest | None = Field(
         default=None, description="本次发布是否显式声明了窗口期"
     )
+    report_file_id: uuid.UUID | None = Field(
+        default=None,
+        deprecated=True,
+        description=(
+            "已弃用别名（保留一个版本）：发布件在签署链最后一步才产出"
+            " ⇒ 请求受理时为 null ⇒ 请用 deliverable_id / deliverable_version_id"
+        ),
+    )
+    status: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="已弃用别名：等于 sign_state（旧 `status` 字段）",
+    )
+    published_at: str | None = Field(
+        default=None,
+        deprecated=True,
+        description="已弃用别名：本次签发版本的创建时刻（ISO 8601 · UTC）",
+    )
+
+
+class EquipmentListPublishErrorResponse(BaseModel):
+    """发布端点的错误信封（`detail` 定型为 `PublishWindowSnapshot`）。
+
+    窗口类发布闸（409/422）的 `detail` 是窗口快照；矩阵未绑 / 交付物冲突等
+    其他 409 的 `detail` 为 `null` ⇒ ⇒ ⇒ 联合同步进 OpenAPI 与前端类型。
+    """
+
+    code: str
+    message: str
+    detail: PublishWindowSnapshot | None = None
+    trace_id: str

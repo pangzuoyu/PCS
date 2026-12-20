@@ -228,9 +228,10 @@ def test_预览端点复用发布闸判据且只读不加锁() -> None:
     names = {n.id for n in ast.walk(fn) if isinstance(n, ast.Name)}
     assert not names & {
         "_syncing_stmt",
-        "_need_recalc_stmt",
+        "need_recalc_stmt",
         "non_checked_stmt",
         "unknown_source_stmt",
+        "need_recalc_predicate",
         "non_checked_predicate",
         "unknown_source_predicate",
     }, "预览端点直接引用了上游 SQL 判据 ⇒ 应统一经 assess_publish_window"

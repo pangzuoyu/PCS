@@ -12,7 +12,7 @@
 （`scripts/audit_equip_list_publish_readiness.py`）**都从这里取**
 ⇒ ⇒ ⇒ 漂移无处可生。
 
-## 四类判据（与裁决 A1 ① 逐条对应）
+## 判据（与裁决 A1 ① 逐条对应）
 
 | # | 判据 | 谓词 | 闸的错误码 |
 |---|---|---|---|
@@ -20,6 +20,7 @@
 | ② | 来源未知（模块为空 / 不在 8 模块内）| `unknown_source_predicate()` | `…SOURCE_UNKNOWN` |
 | ③ | 项目零设备行 | `zero_device_projects_stmt()` | `…NO_EQUIPMENT` |
 | ④ | 窗口实际年龄超限 | `window_age_stmt()` | `…WINDOW_EXPIRED` |
+| ⑤ | 设备 `actual_data_status == NEED_RECALC` | `need_recalc_predicate()` | `…RECALC_REQUIRED` |
 
 （错误码全名前缀 = `EQUIP_LIST_PUBLISH_`）
 
@@ -39,7 +40,7 @@ from datetime import UTC, datetime
 from sqlalchemy import Select, func, or_, select, union_all
 from sqlalchemy.sql.expression import ColumnElement
 
-from app.core.enums import VERSION_PURPOSE_VALUES, RecordSignStatus9
+from app.core.enums import VERSION_PURPOSE_VALUES, ActualDataStatus, RecordSignStatus9
 from app.models.deliverable import SignatureMatrix
 from app.models.equipment import EquipmentList
 from app.models.project import Project
@@ -75,6 +76,11 @@ def non_checked_predicate() -> ColumnElement[bool]:
     ⇒ ⇒ ⇒ **待重算那条先报**（判定顺序见 `publish.py`）。
     """
     return EquipmentList.sign_status != RecordSignStatus9.CHECKED
+
+
+def need_recalc_predicate() -> ColumnElement[bool]:
+    """判据 ⑤：设备 `actual_data_status == NEED_RECALC` ⇒ **待重算硬阻断**。"""
+    return EquipmentList.actual_data_status == ActualDataStatus.NEED_RECALC
 
 
 def unknown_source_predicate() -> ColumnElement[bool]:
@@ -120,6 +126,11 @@ def non_checked_stmt(project_id: uuid.UUID) -> Select[tuple]:
 def unknown_source_stmt(project_id: uuid.UUID) -> Select[tuple]:
     """判据 ② 的取数（闸用）⇒ `(equipment_id, 该项目内全量计数)`。"""
     return _count_and_sample_stmt(project_id, unknown_source_predicate())
+
+
+def need_recalc_stmt(project_id: uuid.UUID) -> Select[tuple]:
+    """判据 ⑤ 的取数（闸用）⇒ `(equipment_id, 该项目内全量计数)`。"""
+    return _count_and_sample_stmt(project_id, need_recalc_predicate())
 
 
 def zero_device_projects_stmt() -> Select[tuple]:
@@ -232,6 +243,8 @@ __all__ = [
     "SOURCE_MODULE_NAMES",
     "SYNCING_SOURCE_STATES",
     "as_utc",
+    "need_recalc_predicate",
+    "need_recalc_stmt",
     "non_checked_predicate",
     "non_checked_stmt",
     "stale_matrix_purpose_stmt",

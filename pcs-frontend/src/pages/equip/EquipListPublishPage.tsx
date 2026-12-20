@@ -72,6 +72,30 @@ function asWindowSnapshot(detail: unknown): PublishWindowSnapshot | null {
   return d as PublishWindowSnapshot;
 }
 
+/** 发布失败时按错误码给指引（硬阻断的窗口快照不能被误读成「声明可绕过」）。 */
+function failureGuidance(code: string | null): string | undefined {
+  switch (code) {
+    case 'EQUIP_LIST_PUBLISH_WINDOW_OPEN':
+      return '窗口开着（来源已变、设备未跟上）⇒ 如需带窗口发布，请勾选「声明接受窗口期」并填写窗口秒数与理由。';
+    case 'EQUIP_LIST_PUBLISH_NO_EQUIPMENT':
+      return '项目没有任何设备行 ⇒ 不许发布空表。';
+    case 'EQUIP_LIST_PUBLISH_RECALC_REQUIRED':
+      return '存在待重算设备（CIA 连续扫描失败 3 次）⇒ 声明窗口无法绕过，请先完成重算。';
+    case 'EQUIP_LIST_PUBLISH_DEVICE_NOT_CHECKED':
+      return '存在非 CHECKED 设备 ⇒ 硬阻断，声明窗口无法绕过，请先完成签审。';
+    case 'EQUIP_LIST_PUBLISH_SOURCE_UNKNOWN':
+      return '存在来源未知设备 ⇒ 硬阻断，声明窗口无法绕过，请先补齐来源。';
+    case 'EQUIP_LIST_PUBLISH_WINDOW_EXPIRED':
+      return '未收敛窗口实际年龄已超过 300 秒上限 ⇒ 硬阻断，声明窗口也无法覆盖，请先收敛。';
+    case 'EQUIP_LIST_PUBLISH_ACCEPTANCE_INVALID':
+      return '声明的窗口期不合法（须 1–300 秒并填写理由）⇒ 请修正声明后重试。';
+    case 'EQUIP_LIST_PUBLISH_WINDOW_TOO_LONG':
+      return '声明的窗口期超过 300 秒上限 ⇒ 请缩短后重试。';
+    default:
+      return undefined;
+  }
+}
+
 /** 窗口快照的 4 类（**分类与字段名都逐字照后端**）。 */
 function windowCategories(w: PublishWindowSnapshot): {
   key: string;
@@ -106,6 +130,7 @@ export function EquipListPublishPage(): JSX.Element {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<EquipmentListPublishResponse | null>(null);
   const [failure, setFailure] = useState<{
+    code: string | null;
     message: string;
     window: PublishWindowSnapshot | null;
   } | null>(null);
@@ -160,9 +185,11 @@ export function EquipListPublishPage(): JSX.Element {
       setSuccess(res);
     } catch (err: unknown) {
       // ⚠️ **文案取后端 message 原文**（前端不拼接、不自造）。
+      const envelope = extractPcsError(err);
       setFailure({
+        code: envelope?.code ?? null,
         message: errorText(err, '设备表发布失败'),
-        window: asWindowSnapshot(extractPcsError(err)?.detail),
+        window: asWindowSnapshot(envelope?.detail),
       });
     } finally {
       setSubmitting(false);
@@ -321,11 +348,7 @@ export function EquipListPublishPage(): JSX.Element {
             type="error"
             showIcon
             message={failure.message}
-            description={
-              failure.window
-                ? '窗口开着（来源已变、设备未跟上）⇒ 如需带窗口发布，请勾选「声明接受窗口期」并填写窗口秒数与理由。'
-                : undefined
-            }
+            description={failureGuidance(failure.code)}
           />
           {failure.window ? (
             <Descriptions

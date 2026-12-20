@@ -10248,8 +10248,58 @@
               }
             }
           },
+          "400": {
+            "description": "请求语义错误（如附件缺失 / 编号模板非法）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证（令牌缺失或无效）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形**",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态冲突：`EQUIP_LIST_RESTORE_NOT_OBSOLETE`（设备不是 OBSOLETE） / `EQUIP_LIST_RESTORE_SOURCE_OBSOLETE`（关联源记录仍 OBSOLETE）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
-            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "description": "校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10388,6 +10438,26 @@
               }
             }
           },
+          "400": {
+            "description": "请求语义错误（如附件缺失 / 编号模板非法）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证（令牌缺失或无效）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "403": {
             "description": "角色不足：全局角色不在 {DESIGNER, PROCESS_CONTROLLER, SYSTEM_ADMIN} **且** 项目内角色不在 {DESIGNER, PROJECT_LEAD}（`code=PROJECT_ROLE_FORBIDDEN`）",
             "content": {
@@ -10398,8 +10468,28 @@
               }
             }
           },
+          "404": {
+            "description": "项目不存在或无权访问（`PROJECT_NOT_FOUND`）—— 与「无权」同形",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
-            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "description": "校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等）",
             "content": {
               "application/json": {
                 "schema": {
@@ -10458,6 +10548,26 @@
               }
             }
           },
+          "400": {
+            "description": "请求语义错误（如附件缺失 / 编号模板非法）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证（令牌缺失或无效）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "403": {
             "description": "角色不足：全局角色不在 {DESIGNER, PROCESS_CONTROLLER, SYSTEM_ADMIN} **且** 项目内角色不在 {DESIGNER, PROJECT_LEAD}（`code=PROJECT_ROLE_FORBIDDEN`）",
             "content": {
@@ -10468,12 +10578,32 @@
               }
             }
           },
-          "422": {
-            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+          "404": {
+            "description": "对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形**",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "发布闸拒绝：`EQUIP_LIST_PUBLISH_*`（窗口类 `detail` = 窗口快照）；或矩阵未绑 / 交付物冲突（`detail=null`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentListPublishErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "声明窗口不合法（`ACCEPTANCE_INVALID` / `WINDOW_TOO_LONG`，`detail` = 窗口快照）或请求校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentListPublishErrorResponse"
                 }
               }
             }
@@ -33302,6 +33432,40 @@
         "title": "EquipmentDeletionAuditResponse",
         "description": "equipment_deletion_audit 表单行响应.\n\nsource-verify (2026-10-03): EquipmentDeletionAudit 9 列\naudit_id / equipment_id / project_id / workspace_id /\nequipment_tag / deleted_by / orphan_records / occurred_at / reason."
       },
+      "EquipmentListPublishErrorResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublishWindowSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "trace_id"
+        ],
+        "title": "EquipmentListPublishErrorResponse",
+        "description": "发布端点的错误信封（`detail` 定型为 `PublishWindowSnapshot`）。\n\n窗口类发布闸（409/422）的 `detail` 是窗口快照；矩阵未绑 / 交付物冲突等\n其他 409 的 `detail` 为 `null` ⇒ ⇒ ⇒ 联合同步进 OpenAPI 与前端类型。"
+      },
       "EquipmentListPublishRequest": {
         "properties": {
           "project_id": {
@@ -33356,7 +33520,7 @@
           "sign_state": {
             "type": "string",
             "title": "Sign State",
-            "description": "签署状态（PENDING = 签署中 ⇒ 发布件**还没产出**）⇒ ⚠️ 旧字段 `report_file_id` / `status` / `published_at` 已移除"
+            "description": "签署状态（PENDING = 签署中 ⇒ 发布件**还没产出**）⇒ 旧字段 `report_file_id` / `status` / `published_at` 保留为弃用别名"
           },
           "window": {
             "$ref": "#/components/schemas/PublishWindowSnapshot",
@@ -33372,6 +33536,46 @@
               }
             ],
             "description": "本次发布是否显式声明了窗口期"
+          },
+          "report_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report File Id",
+            "description": "已弃用别名（保留一个版本）：发布件在签署链最后一步才产出 ⇒ 请求受理时为 null ⇒ 请用 deliverable_id / deliverable_version_id",
+            "deprecated": true
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status",
+            "description": "已弃用别名：等于 sign_state（旧 `status` 字段）",
+            "deprecated": true
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At",
+            "description": "已弃用别名：本次签发版本的创建时刻（ISO 8601 · UTC）",
+            "deprecated": true
           }
         },
         "type": "object",
@@ -35588,68 +35792,50 @@
       "FlueGasComposition": {
         "properties": {
           "CO2": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "Co2",
             "description": "二氧化碳摩尔分数"
           },
           "H2O": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "H2O",
             "description": "水蒸气摩尔分数"
           },
           "SO2": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "So2",
             "description": "二氧化硫摩尔分数"
           },
           "N2": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "N2",
             "description": "氮气摩尔分数"
           },
           "O2": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "O2",
             "description": "氧气摩尔分数"
           }
         },
         "additionalProperties": true,
         "type": "object",
+        "required": [
+          "CO2",
+          "H2O",
+          "SO2",
+          "N2",
+          "O2"
+        ],
         "title": "FlueGasComposition",
         "description": "烟气体积分数（各组分摩尔分数；归一化和 = 1）。\n\n⚠️ **键集 = `app/services/common_service.py:402` 实际构造的 5 个键**\n⇒ ⇒ ⇒ 之前是 `dict[str, float]` ⇒ OpenAPI 里**没有 properties**\n⇒ ⇒ ⇒ 前端拿不到「有哪些组分」⇒ ⇒ ⇒ 只能手写索引签名。"
       },
@@ -48129,7 +48315,8 @@
             "type": "string",
             "maxLength": 30,
             "minLength": 1,
-            "title": "Doc Type"
+            "title": "Doc Type",
+            "description": "文件类型（非 '*'；签发链逐字匹配交付物类型）"
           },
           "version_purpose": {
             "type": "string",
@@ -48286,7 +48473,8 @@
                 "type": "null"
               }
             ],
-            "title": "Doc Type"
+            "title": "Doc Type",
+            "description": "文件类型（非 '*'；签发链逐字匹配交付物类型）"
           },
           "version_purpose": {
             "anyOf": [

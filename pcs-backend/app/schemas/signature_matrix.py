@@ -61,7 +61,11 @@ class SignatureMatrixRequest(BaseModel):
 
     matrix_name: str = Field(min_length=1, max_length=200)
     module: MatrixModule = Field(description="模块；`*` = 全部模块")
-    doc_type: str = Field(min_length=1, max_length=30)
+    doc_type: str = Field(
+        min_length=1,
+        max_length=30,
+        description="文件类型（非 '*'；签发链逐字匹配交付物类型）",
+    )
     version_purpose: str = Field(
         min_length=1, max_length=40, description="版本目的（如 ISSUED_FOR_CHANGE）"
     )
@@ -74,7 +78,12 @@ class SignatureMatrixUpdateRequest(BaseModel):
 
     matrix_name: str | None = Field(default=None, min_length=1, max_length=200)
     module: MatrixModule | None = None
-    doc_type: str | None = Field(default=None, min_length=1, max_length=30)
+    doc_type: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=30,
+        description="文件类型（非 '*'；签发链逐字匹配交付物类型）",
+    )
     version_purpose: str | None = Field(default=None, min_length=1, max_length=40)
     steps: list[MatrixStepInput] | None = Field(default=None, min_length=1)
     status: MatrixStatus | None = None

@@ -40,7 +40,8 @@ def engine():
             sa.text(
                 "CREATE TABLE equipment_list ("
                 "equipment_id TEXT PRIMARY KEY, project_id TEXT, "
-                "source_record_id TEXT, source_module TEXT, sign_status VARCHAR)"
+                "source_record_id TEXT, source_module TEXT, sign_status VARCHAR, "
+                "actual_data_status VARCHAR)"
             )
         )
         conn.execute(
@@ -75,16 +76,20 @@ def _add_equipment(
     sign_status: str = "CHECKED",
     source_module: str | None = "PUMP",
     source_record_id: uuid.UUID | None = None,
+    actual_data_status: str = "CONFIRMED",
 ) -> uuid.UUID:
     eid = uuid.uuid4()
     conn.execute(
-        sa.text("INSERT INTO equipment_list VALUES (:e, :p, :srid, :smod, :st)"),
+        sa.text(
+            "INSERT INTO equipment_list VALUES (:e, :p, :srid, :smod, :st, :ads)"
+        ),
         {
             "e": eid.hex,
             "p": project_id.hex,
             "srid": source_record_id.hex if source_record_id else None,
             "smod": source_module,
             "st": sign_status,
+            "ads": actual_data_status,
         },
     )
     return eid
@@ -118,6 +123,33 @@ def test_reports_non_checked_devices(engine):
     assert len(rows) == 1
     assert rows[0]["count"] == 2, "CHECKED 的那条不该被算进来"
     assert len(rows[0]["equipment_ids"]) == 2
+
+
+# ---------------------------------------------------------------------------
+# ⑤ 待重算
+# ---------------------------------------------------------------------------
+
+
+def test_reports_need_recalc_devices(engine):
+    """`actual_data_status == NEED_RECALC` 的设备 ⇒ 按项目计入口径 ⑤。"""
+    with engine.connect() as conn:
+        pid = _add_project(conn, "PRJ-RECALC")
+        _add_equipment(conn, pid, actual_data_status="CONFIRMED")
+        _add_equipment(conn, pid, actual_data_status="NEED_RECALC")
+        conn.commit()
+
+    report = audit_database(engine, database_name="t")
+    rows = report["criteria"]["need_recalc"]
+    assert len(rows) == 1
+    assert rows[0]["count"] == 1
+
+
+def test_publish_gate_shares_need_recalc_stmt():
+    """盘点口径与发布闸共用同一个 `need_recalc_stmt`（不得各写一份）。"""
+    from app.services.equip_list import publish, publish_readiness
+
+    assert publish.need_recalc_stmt is publish_readiness.need_recalc_stmt
+    assert not hasattr(publish, "_need_recalc_stmt")
 
 
 # ---------------------------------------------------------------------------

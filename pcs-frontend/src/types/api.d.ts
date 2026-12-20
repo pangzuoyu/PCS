@@ -12015,6 +12015,22 @@ export interface components {
             reason?: string | null;
         };
         /**
+         * EquipmentListPublishErrorResponse
+         * @description 发布端点的错误信封（`detail` 定型为 `PublishWindowSnapshot`）。
+         *
+         *     窗口类发布闸（409/422）的 `detail` 是窗口快照；矩阵未绑 / 交付物冲突等
+         *     其他 409 的 `detail` 为 `null` ⇒ ⇒ ⇒ 联合同步进 OpenAPI 与前端类型。
+         */
+        EquipmentListPublishErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            detail?: components["schemas"]["PublishWindowSnapshot"] | null;
+            /** Trace Id */
+            trace_id: string;
+        };
+        /**
          * EquipmentListPublishRequest
          * @description 发布设备一览表的请求体。
          */
@@ -12063,13 +12079,31 @@ export interface components {
             rev: string;
             /**
              * Sign State
-             * @description 签署状态（PENDING = 签署中 ⇒ 发布件**还没产出**）⇒ ⚠️ 旧字段 `report_file_id` / `status` / `published_at` 已移除
+             * @description 签署状态（PENDING = 签署中 ⇒ 发布件**还没产出**）⇒ 旧字段 `report_file_id` / `status` / `published_at` 保留为弃用别名
              */
             sign_state: string;
             /** @description 发布请求时刻的窗口快照 */
             window: components["schemas"]["PublishWindowSnapshot"];
             /** @description 本次发布是否显式声明了窗口期 */
             accepted_window?: components["schemas"]["PublishWindowAcceptanceRequest"] | null;
+            /**
+             * Report File Id
+             * @deprecated
+             * @description 已弃用别名（保留一个版本）：发布件在签署链最后一步才产出 ⇒ 请求受理时为 null ⇒ 请用 deliverable_id / deliverable_version_id
+             */
+            report_file_id?: string | null;
+            /**
+             * Status
+             * @deprecated
+             * @description 已弃用别名：等于 sign_state（旧 `status` 字段）
+             */
+            status?: string | null;
+            /**
+             * Published At
+             * @deprecated
+             * @description 已弃用别名：本次签发版本的创建时刻（ISO 8601 · UTC）
+             */
+            published_at?: string | null;
         };
         /**
          * EquipmentStatus
@@ -13329,27 +13363,27 @@ export interface components {
              * Co2
              * @description 二氧化碳摩尔分数
              */
-            CO2?: number | null;
+            CO2: number;
             /**
              * H2O
              * @description 水蒸气摩尔分数
              */
-            H2O?: number | null;
+            H2O: number;
             /**
              * So2
              * @description 二氧化硫摩尔分数
              */
-            SO2?: number | null;
+            SO2: number;
             /**
              * N2
              * @description 氮气摩尔分数
              */
-            N2?: number | null;
+            N2: number;
             /**
              * O2
              * @description 氧气摩尔分数
              */
-            O2?: number | null;
+            O2: number;
         } & {
             [key: string]: unknown;
         };
@@ -20755,7 +20789,10 @@ export interface components {
              * @enum {string}
              */
             module: "*" | "RECORD" | "STREAM" | "EQUIP" | "CHANGE_NOTICE";
-            /** Doc Type */
+            /**
+             * Doc Type
+             * @description 文件类型（非 '*'；签发链逐字匹配交付物类型）
+             */
             doc_type: string;
             /**
              * Version Purpose
@@ -20810,7 +20847,10 @@ export interface components {
             matrix_name?: string | null;
             /** Module */
             module?: ("*" | "RECORD" | "STREAM" | "EQUIP" | "CHANGE_NOTICE") | null;
-            /** Doc Type */
+            /**
+             * Doc Type
+             * @description 文件类型（非 '*'；签发链逐字匹配交付物类型）
+             */
             doc_type?: string | null;
             /** Version Purpose */
             version_purpose?: string | null;
@@ -32375,7 +32415,52 @@ export interface operations {
                     "application/json": components["schemas"]["EquipListRestoreResponse"];
                 };
             };
-            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 角色无权 / 自审禁止（`SIGN_STEP_SELF_CHECK_FORBIDDEN` 等） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突：`EQUIP_LIST_RESTORE_NOT_OBSOLETE`（设备不是 OBSOLETE） / `EQUIP_LIST_RESTORE_SOURCE_OBSOLETE`（关联源记录仍 OBSOLETE） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -32453,6 +32538,24 @@ export interface operations {
                     "application/json": components["schemas"]["PublishWindowSnapshot"];
                 };
             };
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description 角色不足：全局角色不在 {DESIGNER, PROCESS_CONTROLLER, SYSTEM_ADMIN} **且** 项目内角色不在 {DESIGNER, PROJECT_LEAD}（`code=PROJECT_ROLE_FORBIDDEN`） */
             403: {
                 headers: {
@@ -32462,7 +32565,25 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            /** @description 项目不存在或无权访问（`PROJECT_NOT_FOUND`）—— 与「无权」同形 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 状态冲突（签署顺序错 / 矩阵名称冲突 / 非法状态转移） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 校验失败或业务前置条件不满足（`VALIDATION_ERROR` 等） */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -32497,6 +32618,24 @@ export interface operations {
                     "application/json": components["schemas"]["EquipmentListPublishResponse"];
                 };
             };
+            /** @description 请求语义错误（如附件缺失 / 编号模板非法） */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未认证（令牌缺失或无效） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description 角色不足：全局角色不在 {DESIGNER, PROCESS_CONTROLLER, SYSTEM_ADMIN} **且** 项目内角色不在 {DESIGNER, PROJECT_LEAD}（`code=PROJECT_ROLE_FORBIDDEN`） */
             403: {
                 headers: {
@@ -32506,13 +32645,31 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
-            422: {
+            /** @description 对象不存在（交付物 / 签署矩阵 / 步骤）—— 与「无权」**同形** */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 发布闸拒绝：`EQUIP_LIST_PUBLISH_*`（窗口类 `detail` = 窗口快照）；或矩阵未绑 / 交付物冲突（`detail=null`） */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentListPublishErrorResponse"];
+                };
+            };
+            /** @description 声明窗口不合法（`ACCEPTANCE_INVALID` / `WINDOW_TOO_LONG`，`detail` = 窗口快照）或请求校验失败 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentListPublishErrorResponse"];
                 };
             };
         };

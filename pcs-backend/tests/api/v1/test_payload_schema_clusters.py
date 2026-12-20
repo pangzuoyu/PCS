@@ -195,6 +195,26 @@ def test_flue_gas_composition_exposes_the_five_components() -> None:
         assert key in props, f"flue_gas_composition 缺 {key}"
 
 
+def test_flue_gas_composition_fields_are_required_numeric_fractions() -> None:
+    """五字段必填 `number`（0..1），不是可选 nullable。"""
+    import pytest
+    from pydantic import ValidationError
+
+    node = _field_schema("HeatingValueCalcResponse", "flue_gas_composition")
+    props = node.get("properties") or {}
+    assert set(node.get("required") or []) == {"CO2", "H2O", "SO2", "N2", "O2"}
+    for key in ("CO2", "H2O", "SO2", "N2", "O2"):
+        assert props[key].get("type") == "number"
+    with pytest.raises(ValidationError):
+        FlueGasComposition(CO2=0.1, H2O=0.1, SO2=0.0, N2=0.8)
+    with pytest.raises(ValidationError):
+        FlueGasComposition(CO2=1.1, H2O=0.0, SO2=0.0, N2=0.0, O2=0.0)
+    composed = FlueGasComposition(CO2=0.1, H2O=0.1, SO2=0.0, N2=0.75, O2=0.05)
+    assert composed.model_dump() == {
+        "CO2": 0.1, "H2O": 0.1, "SO2": 0.0, "N2": 0.75, "O2": 0.05,
+    }
+
+
 def test_dn_series_exposes_min_and_max() -> None:
     """`dn_series_json` 的键集 = `{min, max}`。"""
     node = _field_schema("PipeClassResponse", "dn_series_json")
@@ -265,7 +285,6 @@ def test_none_keys_are_absent_from_the_serialized_payload() -> None:
     assert HeatResultInput().model_dump() == {}
     assert WeightSegments().model_dump() == {}
     assert ExchangerCategories().model_dump() == {}
-    assert FlueGasComposition().model_dump() == {}
     assert DnSeries().model_dump() == {}
 
 

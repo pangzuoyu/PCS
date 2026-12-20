@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from app.schemas.payload_base import PayloadBase, none_is_absent
+from app.schemas.payload_base import PayloadBase
 
 
 class MaterialSearchResult(BaseModel):
@@ -104,21 +104,11 @@ class FlueGasComposition(PayloadBase):
     ⇒ ⇒ ⇒ 前端拿不到「有哪些组分」⇒ ⇒ ⇒ 只能手写索引签名。
     """
 
-    CO2: float | None = Field(
-        default=None, description="二氧化碳摩尔分数", exclude_if=none_is_absent
-    )
-    H2O: float | None = Field(
-        default=None, description="水蒸气摩尔分数", exclude_if=none_is_absent
-    )
-    SO2: float | None = Field(
-        default=None, description="二氧化硫摩尔分数", exclude_if=none_is_absent
-    )
-    N2: float | None = Field(
-        default=None, description="氮气摩尔分数", exclude_if=none_is_absent
-    )
-    O2: float | None = Field(
-        default=None, description="氧气摩尔分数", exclude_if=none_is_absent
-    )
+    CO2: float = Field(..., ge=0, le=1, description="二氧化碳摩尔分数")
+    H2O: float = Field(..., ge=0, le=1, description="水蒸气摩尔分数")
+    SO2: float = Field(..., ge=0, le=1, description="二氧化硫摩尔分数")
+    N2: float = Field(..., ge=0, le=1, description="氮气摩尔分数")
+    O2: float = Field(..., ge=0, le=1, description="氧气摩尔分数")
 
 
 class HeatingValueCalcResponse(BaseModel):

@@ -485,6 +485,22 @@ class SignatureMatrixService:
             )
 
     @classmethod
+    def _assert_doc_type_not_wildcard(cls, doc_type: str) -> None:
+        """签发矩阵拒绝通配 `doc_type == "*"`（422）。
+
+        ⚠️ 签发解析（`issue.py` / `equip_list/issuance.py`）逐字比较
+        `matrix.doc_type == deliverable.deliverable_type` ⇒ 通配矩阵
+        绑上去也永远签不出去 ⇒ 在写入侧就拦。
+        """
+        if doc_type == "*":
+            raise PcsError(
+                "签署矩阵的 doc_type 不能是 '*'（签发解析逐字比较文件类型，"
+                "通配矩阵绑上去也永远签不出去）",
+                code="SIGNATURE_MATRIX_DOC_TYPE_INVALID",
+                status=422,
+            )
+
+    @classmethod
     async def create_matrix(
         cls,
         db: AsyncSession,
@@ -502,7 +518,10 @@ class SignatureMatrixService:
         （`INTER_DISCIPLINE_CHECK` / `INTERNAL_REVIEW`）**不属于签署**
         ⇒ ⇒ ⇒ 矩阵上不许写它们 ⇒ ⇒ ⇒ 422（不静默接受）。
         ⚠️ 批准链矩阵（`doc_type == "RECORD"`）豁免（人裁 2026-12-19 · TODO-332）。
+        ⚠️ `doc_type == "*"` **拒绝**（`SIGNATURE_MATRIX_DOC_TYPE_INVALID` · 422）——
+        签发解析逐字比较 `doc_type` ⇒ 通配矩阵绑上去也永远签不出去。
         """
+        cls._assert_doc_type_not_wildcard(doc_type)
         if not cls.is_approval_chain_matrix(doc_type):
             cls._assert_matrix_purpose_allowed(version_purpose)
         validated = cls.validate_steps(steps)
@@ -598,6 +617,8 @@ class SignatureMatrixService:
         都**永久签不出去** ⇒ ⇒ ⇒ 而**唯一**的恢复办法是把矩阵改回去
         ⇒ ⇒ ⇒ 必须在**写入时**就拦住。
         """
+        if doc_type is not None:
+            cls._assert_doc_type_not_wildcard(doc_type)
         matrix = await cls.get_matrix(db, matrix_id=matrix_id)
         if matrix_name is not None:
             await cls._assert_name_free(
@@ -1102,7 +1123,7 @@ class SignatureMatrixService:
         1. 目的必须在**矩阵侧允许集 11 值**内（人裁 2026-12-18 §③）
            —— 内部审查 2 值**不属于签署** ⇒ ⇒ ⇒ 矩阵侧不许有。
         2. 矩阵必须 **ACTIVE** —— DRAFT/PENDING/OBSOLETE 的模板不许接管生产签署。
-        3. 矩阵的 `doc_type` 必须与绑定的 `doc_type` 一致（或 `*` = 全部）
+        3. 矩阵的 `doc_type` 必须与绑定的 `doc_type` **逐字相等**（不允许 `*`）
            —— 否则一张为设备表建的矩阵被绑成计算书的签发矩阵 ⇒ 用**错误的角色集**
            去签正式版。
         4. 矩阵的 `version_purpose` 必须与绑定的 `version_purpose` **逐字相等**
@@ -1129,7 +1150,7 @@ class SignatureMatrixService:
                 code="SIGNATURE_MATRIX_NOT_ACTIVE",
                 status=422,
             )
-        if matrix.doc_type not in ("*", doc_type):
+        if matrix.doc_type != doc_type:
             raise PcsError(
                 f"签署矩阵 {matrix.matrix_name!r} 的文件类型是 {matrix.doc_type!r}，"
                 f"不能绑成 {doc_type!r}",

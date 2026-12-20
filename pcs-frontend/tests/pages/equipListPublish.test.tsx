@@ -257,5 +257,70 @@ describe('EquipListPublishPage —— 409（窗口快照 = 真相源）', () => 
     const unknown = screen.getByTestId('equip-list-publish-window-unknown-source').textContent ?? '';
     expect(unknown).toContain('4 台');
     expect(unknown).toContain('eq-us-1');
+
+    expect(failureText).toContain('如需带窗口发布');
+  });
+
+  it('硬阻断 DEVICE_NOT_CHECKED ⇒ 不显示「窗口开着」指引，但保留计数表', async () => {
+    useAuth.setState({ role: 'DESIGNER', accessToken: 't' });
+    publish.mockRejectedValue({
+      response: {
+        status: 409,
+        data: {
+          code: 'EQUIP_LIST_PUBLISH_DEVICE_NOT_CHECKED',
+          message: '存在未签审设备 ⇒ 不许发布',
+          detail: {
+            syncing_count: 0,
+            need_recalc_count: 0,
+            not_checked_count: 2,
+            not_checked_equipment_ids: ['eq-nc-1', 'eq-nc-2'],
+            unknown_source_count: 0,
+            total_equipment_count: 5,
+          },
+        },
+      },
+    });
+    render(<EquipListPublishPage />);
+    await waitFor(() => expect(screen.getByTestId('equip-list-publish-submit')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('equip-list-publish-submit'));
+
+    await waitFor(() => expect(screen.getByTestId('equip-list-publish-failure')).toBeTruthy());
+    const failureText = screen.getByTestId('equip-list-publish-failure').textContent ?? '';
+    expect(failureText).toContain('EQUIP_LIST_PUBLISH_DEVICE_NOT_CHECKED');
+    expect(failureText).toContain('硬阻断');
+    expect(failureText).not.toContain('如需带窗口发布');
+    expect(screen.getByTestId('equip-list-publish-window-not-checked').textContent).toContain('2 台');
+  });
+
+  it('窗口超龄 WINDOW_EXPIRED ⇒ 不显示「窗口开着」指引，但保留计数表', async () => {
+    useAuth.setState({ role: 'DESIGNER', accessToken: 't' });
+    publish.mockRejectedValue({
+      response: {
+        status: 409,
+        data: {
+          code: 'EQUIP_LIST_PUBLISH_WINDOW_EXPIRED',
+          message: '窗口已经超龄 ⇒ 不许发布',
+          detail: {
+            syncing_count: 1,
+            syncing_equipment_ids: ['eq-syncing'],
+            need_recalc_count: 0,
+            not_checked_count: 0,
+            unknown_source_count: 0,
+            total_equipment_count: 1,
+            window_age_seconds: 512,
+          },
+        },
+      },
+    });
+    render(<EquipListPublishPage />);
+    await waitFor(() => expect(screen.getByTestId('equip-list-publish-submit')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('equip-list-publish-submit'));
+
+    await waitFor(() => expect(screen.getByTestId('equip-list-publish-failure')).toBeTruthy());
+    const failureText = screen.getByTestId('equip-list-publish-failure').textContent ?? '';
+    expect(failureText).toContain('EQUIP_LIST_PUBLISH_WINDOW_EXPIRED');
+    expect(failureText).toContain('超过 300 秒');
+    expect(failureText).not.toContain('如需带窗口发布');
+    expect(screen.getByTestId('equip-list-publish-window-syncing').textContent).toContain('1 台');
   });
 });

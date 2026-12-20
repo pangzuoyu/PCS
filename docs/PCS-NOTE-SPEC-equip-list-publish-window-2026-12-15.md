@@ -66,8 +66,13 @@ ADR-0025 写「设备一览表发布的 **SPEC-P1 V1.3 §3.2.5** 需声明窗口
 - `accept_window` **缺省** ⇒ 必须等 CIA 扫描完成（窗口开着 ⇒ 409）；
 - `accept_window` **给了** ⇒ 显式声明接受窗口（≤ 300 秒 + 必填理由）。
 
-响应：`{ report_file_id, status, published_at, window, accepted_window }`
-⇒ `report_file_id` = **发布件**（设备一览表 XLSX，`report_files` 行 + 落盘文件）。
+响应：`{ deliverable_id, deliverable_version_id, doc_no, rev, sign_state, window, accepted_window }`
+⇒ 发布改走交付物签署矩阵（两段式）：本请求只签发交付物版本（`sign_state=PENDING`），
+**发布件**在签署链最后一步才产出（`artifact_publishers.py`）。
+
+⚠️ 旧字段 `report_file_id` / `status` / `published_at` 保留为**可选弃用别名**（保留一个版本）：
+`report_file_id=null`（请求受理时尚无发布件）、`status=sign_state`、
+`published_at`=本次签发版本的创建时刻（ISO 8601 · UTC）。
 
 ### 2.2 闸的两级判据（与前端「同步中」**同一份事实**）
 

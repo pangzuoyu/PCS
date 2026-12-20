@@ -157,6 +157,10 @@ async def test_窗口干净_发布请求被受理_交付物签署中(
     assert body["accepted_window"] is None
     assert body["deliverable_id"]
     assert body["sign_state"] == "PENDING"
+    # #14：旧字段保留为可选弃用别名（请求受理时尚无发布件 ⇒ report_file_id=None）
+    assert body["report_file_id"] is None
+    assert body["status"] == "PENDING"
+    assert body["published_at"]
 
     audits = (
         (
@@ -396,6 +400,14 @@ async def test_窗口开着_409带detail(strict_client, db_session, grant_projec
     assert body["code"] == "EQUIP_LIST_PUBLISH_WINDOW_OPEN"
     detail = body.get("detail") or {}
     assert detail.get("syncing_count") == 1
+    from app.schemas.equip_list import (
+        EquipmentListPublishErrorResponse,
+        PublishWindowSnapshot,
+    )
+
+    parsed = EquipmentListPublishErrorResponse.model_validate(body)
+    assert isinstance(parsed.detail, PublishWindowSnapshot)
+    assert parsed.detail.syncing_count == 1
 
 
 async def test_发布件ctx带项目号(

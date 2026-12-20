@@ -16,11 +16,14 @@
 ⇒ ⇒ ⇒ **无 typmod** ⇒ ⇒ ⇒ PG 侧任意维度都能存
 ⇒ ⇒ ⇒ 将来定维度时，只要**数据本身是那个维度**就能直接加 typmod（`ALTER … TYPE vector(1536)`）。
 
-## ⚠️ **扩展必须先由 DBA 建好**
+## ⚠️ **扩展由迁移尝试建，失败响亮报错**
 
-`CREATE EXTENSION vector` 要 **superuser** ⇒ ⇒ ⇒ 应用账号（`pcs`）**建不了**
-⇒ ⇒ ⇒ 本模块**不建扩展**（也不在迁移里建）⇒ ⇒ ⇒ 缺扩展时迁移会**明确报错**
-（`type "vector" does not exist`）⇒ ⇒ ⇒ **不静默跳过** ✓
+`CREATE EXTENSION vector` 要 **superuser** ⇒ ⇒ ⇒ 应用账号（`pcs`）通常**建不了**
+⇒ ⇒ ⇒ 本模块**不建扩展**；迁移 `p10_028` 会按库执行
+`CREATE EXTENSION IF NOT EXISTS vector`（已装 ⇒ 幂等空操作）⇒ ⇒ ⇒
+未装且权限不足时**不静默跳过**，而是抛 `RuntimeError` 指去
+`docs/adr/signatures/dba-pgvector-install-request.md` 的 DBA 清单
+⇒ ⇒ ⇒ 且按 `pg_extension.extnamespace` 解析扩展所在 schema（不硬编码 `public`）。
 ⇒ ⇒ ⇒ 前置清单见 `docs/deploy-prerequisites.md`。
 
 ## Python 侧的取值形状
