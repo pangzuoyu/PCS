@@ -305,7 +305,7 @@ def test_real_dmc_inp_reactions():
     """sample/dmc.inp 含 2 反应（DMC+/DMC-），全部 spec §3.3.3 字段可提取。"""
     from pathlib import Path
 
-    sample = Path("$REPO_ROOT/sample/dmc.inp")
+    sample = Path(__file__).resolve().parents[3] / "sample" / "dmc.inp"
     if not sample.exists():
         pytest.skip("sample/dmc.inp 不存在（仓库级 fixture）")
     text = sample.read_text(encoding="utf-8", errors="replace")

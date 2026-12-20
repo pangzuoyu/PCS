@@ -2,7 +2,7 @@
 
 背景（P6-6A 对账批计划 Task 0）：
 
-- 源目录：``sample/Process caculation from Reference/16.3 Standard Calculation/``
+- 源目录：``sample/reference_calculations/16.3 Standard Calculation/``
   下 24 个 ``REF-CA-PR-*.xls``（gitignored，只读）。OLE2 旧格式，openpyxl
   不支持，用 ``xlrd>=2.0``（2.x 专读 .xls）。
 - 文件名容错：两个文件含尾随空格（``REF-CA-PR-010 .xls`` /
@@ -41,9 +41,11 @@ if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
 # 源目录默认指向主仓库 sample/（gitignored 只读；worktree 内无副本）。
-DEFAULT_SRC = Path(
-    "$REPO_ROOT/sample/"
-    "Process caculation from Reference/16.3 Standard Calculation"
+DEFAULT_SRC = (
+    _BACKEND_ROOT.parent
+    / "sample"
+    / "reference_calculations"
+    / "16.3 Standard Calculation"
 )
 # 输出默认落 worktree 的 .superpowers/sdd 工作区（gitignored）。
 DEFAULT_OUT = (

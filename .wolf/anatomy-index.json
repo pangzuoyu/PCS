@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-20T03:25:44.278Z",
-    "fileCount": 2252,
+    "lastScanned": "2026-12-20T14:00:44.617Z",
+    "fileCount": 2261,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d29183d4aa5d03aa902c26150441f8571e5bc161bd14c50fbf5fcf6ad9fb542e",
-    "storeUpdatedAt": "2026-12-20T03:25:44.295Z",
-    "rootHash": "3ad4f18006e2e912"
+    "renderedHash": "aa66908697d70a33a68d2d53fa94884bee51b95ca8ac48f982ff75008e071db6",
+    "storeUpdatedAt": "2026-12-20T14:00:44.634Z",
+    "rootHash": "641ba2378af78722"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -13222,11 +13222,11 @@
     },
     "pcs-backend/app/services/advisory_lock.py": {
       "description": "Postgres advisory lock（事务级）防止并发状态转移。",
-      "tokens": 1000,
-      "hash": "5c9052edd37a738d",
-      "size": 3979,
-      "mtimeMs": 1796130595508.245,
-      "updatedAt": "2026-12-01T13:09:55.556Z",
+      "tokens": 1294,
+      "hash": "d6396daa0537c4d9",
+      "size": 5078,
+      "mtimeMs": 1797765392388.2314,
+      "updatedAt": "2026-12-20T11:16:32.449Z",
       "source": "hook",
       "symbols": [
         {
@@ -13244,10 +13244,17 @@
           "tokens": 338
         },
         {
-          "name": "acquire_equip_list_lock",
+          "name": "try_acquire_record_lock",
           "kind": "fn",
           "startLine": 64,
-          "endLine": 99,
+          "endLine": 93,
+          "tokens": 295
+        },
+        {
+          "name": "acquire_equip_list_lock",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 129,
           "tokens": 425
         }
       ]
@@ -20768,67 +20775,67 @@
     },
     "pcs-backend/app/models/system.py": {
       "description": "系统支撑 ORM 模型（审计/血缘/导入历史）。",
-      "tokens": 4251,
-      "hash": "f287e948544d4869",
-      "size": 18395,
-      "mtimeMs": 1797510121408.0298,
-      "updatedAt": "2026-12-17T12:22:01.464Z",
+      "tokens": 4301,
+      "hash": "ee2a59e06227a709",
+      "size": 18571,
+      "mtimeMs": 1797765418764.939,
+      "updatedAt": "2026-12-20T11:16:58.822Z",
       "source": "hook",
       "symbols": [
         {
           "name": "DataLineage",
           "kind": "class",
           "startLine": 33,
-          "endLine": 115,
-          "tokens": 1109
+          "endLine": 122,
+          "tokens": 1159
         },
         {
           "name": "ProjectInputChecklist",
           "kind": "class",
-          "startLine": 116,
-          "endLine": 150,
+          "startLine": 123,
+          "endLine": 157,
           "tokens": 424
         },
         {
           "name": "AuditLog",
           "kind": "class",
-          "startLine": 151,
-          "endLine": 190,
+          "startLine": 158,
+          "endLine": 197,
           "tokens": 471
         },
         {
           "name": "SystemSetting",
           "kind": "class",
-          "startLine": 191,
-          "endLine": 210,
+          "startLine": 198,
+          "endLine": 217,
           "tokens": 217
         },
         {
           "name": "DocumentChunk",
           "kind": "class",
-          "startLine": 211,
-          "endLine": 238,
+          "startLine": 218,
+          "endLine": 245,
           "tokens": 304
         },
         {
           "name": "AiAuditLog",
           "kind": "class",
-          "startLine": 239,
-          "endLine": 311,
+          "startLine": 246,
+          "endLine": 318,
           "tokens": 870
         },
         {
           "name": "LicenseConfig",
           "kind": "class",
-          "startLine": 312,
-          "endLine": 335,
+          "startLine": 319,
+          "endLine": 342,
           "tokens": 269
         },
         {
           "name": "EventIdempotency",
           "kind": "class",
-          "startLine": 336,
-          "endLine": 379,
+          "startLine": 343,
+          "endLine": 386,
           "tokens": 418
         }
       ]
@@ -31229,110 +31236,124 @@
     },
     "pcs-backend/app/services/calc_lineage.py": {
       "description": "P4-0-1 统一计算记录收口（ADR-0031）。",
-      "tokens": 4891,
-      "hash": "343ab71693d67f18",
-      "size": 21180,
-      "mtimeMs": 1797689310302.4731,
-      "updatedAt": "2026-12-19T14:08:30.356Z",
+      "tokens": 5504,
+      "hash": "a448d96b34071bf5",
+      "size": 23508,
+      "mtimeMs": 1797763274080.5364,
+      "updatedAt": "2026-12-20T10:41:14.138Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "_publish_queued_notifications",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 85,
+          "tokens": 92
+        },
+        {
+          "name": "_queue_publish_after_commit",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 202,
+          "tokens": 1398
+        },
+        {
           "name": "_round_sig",
           "kind": "fn",
-          "startLine": 158,
-          "endLine": 164,
+          "startLine": 203,
+          "endLine": 209,
           "tokens": 58
         },
         {
           "name": "compute_record_hash",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 235,
+          "startLine": 210,
+          "endLine": 280,
           "tokens": 627
         },
         {
           "name": "compute_content_hash",
           "kind": "fn",
-          "startLine": 236,
-          "endLine": 260,
+          "startLine": 281,
+          "endLine": 305,
           "tokens": 248
         },
         {
           "name": "stamp_hash_snapshot",
           "kind": "fn",
-          "startLine": 261,
-          "endLine": 270,
+          "startLine": 306,
+          "endLine": 315,
           "tokens": 88
         },
         {
           "name": "apply_record_hash",
           "kind": "fn",
-          "startLine": 271,
-          "endLine": 288,
+          "startLine": 316,
+          "endLine": 333,
           "tokens": 144
         },
         {
           "name": "backfill_record_hash",
           "kind": "fn",
-          "startLine": 289,
-          "endLine": 301,
+          "startLine": 334,
+          "endLine": 346,
           "tokens": 112
         },
         {
           "name": "_require_record_hash_column",
           "kind": "fn",
-          "startLine": 302,
-          "endLine": 324,
+          "startLine": 347,
+          "endLine": 369,
           "tokens": 233
         },
         {
           "name": "finalize_calc_record",
           "kind": "fn",
-          "startLine": 325,
-          "endLine": 387,
-          "tokens": 683
+          "startLine": 370,
+          "endLine": 439,
+          "tokens": 775
         },
         {
           "name": "_prior_baseline_content_hash",
           "kind": "fn",
-          "startLine": 388,
-          "endLine": 405,
+          "startLine": 440,
+          "endLine": 457,
           "tokens": 177
         },
         {
           "name": "_external_baseline_content_hash",
           "kind": "fn",
-          "startLine": 406,
-          "endLine": 415,
+          "startLine": 458,
+          "endLine": 467,
           "tokens": 104
         },
         {
           "name": "_logical_key",
           "kind": "fn",
-          "startLine": 416,
-          "endLine": 428,
+          "startLine": 468,
+          "endLine": 480,
           "tokens": 128
         },
         {
           "name": "_recover_stale_after_recalc",
           "kind": "fn",
-          "startLine": 429,
-          "endLine": 482,
-          "tokens": 470
+          "startLine": 481,
+          "endLine": 536,
+          "tokens": 512
         },
         {
           "name": "_primary_key_name",
           "kind": "fn",
-          "startLine": 483,
-          "endLine": 487,
+          "startLine": 537,
+          "endLine": 541,
           "tokens": 32
         },
         {
           "name": "_auto_recover_old",
           "kind": "fn",
-          "startLine": 488,
-          "endLine": 505,
-          "tokens": 142
+          "startLine": 542,
+          "endLine": 564,
+          "tokens": 187
         }
       ]
     },
@@ -35452,88 +35473,88 @@
     },
     "pcs-backend/app/api/v1/change_impact.py": {
       "description": "Change Impact API（Sprint 3 + P9A-4 D3）。",
-      "tokens": 4349,
-      "hash": "67549281bda0b76c",
-      "size": 18369,
-      "mtimeMs": 1797593800508.0093,
-      "updatedAt": "2026-12-18T11:36:40.561Z",
+      "tokens": 4657,
+      "hash": "9bff502f6093900a",
+      "size": 19627,
+      "mtimeMs": 1797763228448.4163,
+      "updatedAt": "2026-12-20T10:40:28.509Z",
       "source": "hook",
       "symbols": [
         {
           "name": "LatestLineageResponse",
           "kind": "class",
-          "startLine": 79,
-          "endLine": 86,
+          "startLine": 80,
+          "endLine": 87,
           "tokens": 76
         },
         {
           "name": "ConfirmRecalcResponse",
           "kind": "class",
-          "startLine": 87,
-          "endLine": 103,
+          "startLine": 88,
+          "endLine": 104,
           "tokens": 180
         },
         {
           "name": "ImpactConfirmResponse",
           "kind": "class",
-          "startLine": 104,
-          "endLine": 129,
+          "startLine": 105,
+          "endLine": 130,
           "tokens": 281
         },
         {
           "name": "ManualAdjustRequest",
           "kind": "class",
-          "startLine": 130,
-          "endLine": 146,
+          "startLine": 131,
+          "endLine": 147,
           "tokens": 135
         },
         {
           "name": "_resolve_model",
           "kind": "fn",
-          "startLine": 147,
-          "endLine": 156,
+          "startLine": 148,
+          "endLine": 157,
           "tokens": 89
         },
         {
           "name": "_load_record",
           "kind": "fn",
-          "startLine": 157,
-          "endLine": 172,
+          "startLine": 158,
+          "endLine": 173,
           "tokens": 153
         },
         {
           "name": "_classify_change",
           "kind": "fn",
-          "startLine": 173,
-          "endLine": 217,
+          "startLine": 174,
+          "endLine": 218,
           "tokens": 423
         },
         {
           "name": "_resolve_stale",
           "kind": "fn",
-          "startLine": 218,
-          "endLine": 295,
-          "tokens": 754
+          "startLine": 219,
+          "endLine": 319,
+          "tokens": 1042
         },
         {
           "name": "confirm_recalc",
           "kind": "fn",
-          "startLine": 296,
-          "endLine": 378,
+          "startLine": 320,
+          "endLine": 402,
           "tokens": 892
         },
         {
           "name": "confirm_impact",
           "kind": "fn",
-          "startLine": 379,
-          "endLine": 413,
+          "startLine": 403,
+          "endLine": 437,
           "tokens": 308
         },
         {
           "name": "manual_adjust_impact",
           "kind": "fn",
-          "startLine": 414,
-          "endLine": 446,
+          "startLine": 438,
+          "endLine": 470,
           "tokens": 243
         }
       ]
@@ -39038,11 +39059,11 @@
     },
     "pcs-backend/app/services/state_machine.py": {
       "description": "状态机（Sprint 2 核心）。",
-      "tokens": 6926,
-      "hash": "490eb009db2cd7ee",
-      "size": 28777,
-      "mtimeMs": 1797593140817.3206,
-      "updatedAt": "2026-12-18T11:25:40.878Z",
+      "tokens": 7523,
+      "hash": "4e2415c7fee6743e",
+      "size": 31098,
+      "mtimeMs": 1797763223088.5208,
+      "updatedAt": "2026-12-20T10:40:23.145Z",
       "source": "hook",
       "symbols": [
         {
@@ -39056,36 +39077,43 @@
           "name": "_record_table_name",
           "kind": "fn",
           "startLine": 39,
-          "endLine": 227,
-          "tokens": 2632
+          "endLine": 46,
+          "tokens": 91
+        },
+        {
+          "name": "_refresh_cia_baseline_for_transition",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 284,
+          "tokens": 3084
         },
         {
           "name": "InvalidTransition",
           "kind": "class",
-          "startLine": 228,
-          "endLine": 237,
+          "startLine": 285,
+          "endLine": 294,
           "tokens": 102
         },
         {
           "name": "RoleForbidden",
           "kind": "class",
-          "startLine": 238,
-          "endLine": 241,
+          "startLine": 295,
+          "endLine": 298,
           "tokens": 16
         },
         {
           "name": "NoModification",
           "kind": "class",
-          "startLine": 242,
-          "endLine": 259,
+          "startLine": 299,
+          "endLine": 316,
           "tokens": 146
         },
         {
           "name": "StateMachineService",
           "kind": "class",
-          "startLine": 260,
-          "endLine": 587,
-          "tokens": 3766
+          "startLine": 317,
+          "endLine": 650,
+          "tokens": 3820
         }
       ]
     },
@@ -44985,11 +45013,11 @@
     },
     "pcs-backend/app/services/lineage.py": {
       "description": "血缘追踪（Sprint 3）。",
-      "tokens": 3760,
-      "hash": "0c3a99cb925e95e6",
-      "size": 14885,
-      "mtimeMs": 1797689305018.48,
-      "updatedAt": "2026-12-19T14:08:25.080Z",
+      "tokens": 3864,
+      "hash": "a271f5fadb46783b",
+      "size": 15286,
+      "mtimeMs": 1797765410914.0261,
+      "updatedAt": "2026-12-20T11:16:50.971Z",
       "source": "hook",
       "symbols": [
         {
@@ -45010,42 +45038,42 @@
           "name": "LineageTracker",
           "kind": "class",
           "startLine": 90,
-          "endLine": 289,
-          "tokens": 1811
+          "endLine": 301,
+          "tokens": 1915
         },
         {
           "name": "lineage",
           "kind": "fn",
-          "startLine": 290,
-          "endLine": 333,
+          "startLine": 302,
+          "endLine": 345,
           "tokens": 494
         },
         {
           "name": "lineage_ctx",
           "kind": "class",
-          "startLine": 334,
-          "endLine": 388,
+          "startLine": 346,
+          "endLine": 400,
           "tokens": 475
         },
         {
           "name": "_resolve_session",
           "kind": "fn",
-          "startLine": 389,
-          "endLine": 396,
+          "startLine": 401,
+          "endLine": 408,
           "tokens": 75
         },
         {
           "name": "_resolve_actor",
           "kind": "fn",
-          "startLine": 397,
-          "endLine": 404,
+          "startLine": 409,
+          "endLine": 416,
           "tokens": 64
         },
         {
           "name": "_iter_records",
           "kind": "fn",
-          "startLine": 405,
-          "endLine": 420,
+          "startLine": 417,
+          "endLine": 432,
           "tokens": 85
         }
       ]
@@ -51973,96 +52001,96 @@
     },
     "pcs-backend/app/api/v1/equip_list.py": {
       "description": "S1-4b EQUIP_LIST API endpoints。",
-      "tokens": 8874,
-      "hash": "10d45ce3e8e4333e",
-      "size": 36713,
-      "mtimeMs": 1797728291807.9153,
-      "updatedAt": "2026-12-20T00:58:11.867Z",
+      "tokens": 9531,
+      "hash": "89992aaaab938496",
+      "size": 39358,
+      "mtimeMs": 1797765465792.4148,
+      "updatedAt": "2026-12-20T11:17:45.848Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_source_project_allowed",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 101,
+          "startLine": 71,
+          "endLine": 105,
           "tokens": 306
         },
         {
           "name": "_guard_source_project",
           "kind": "fn",
-          "startLine": 102,
-          "endLine": 125,
+          "startLine": 106,
+          "endLine": 129,
           "tokens": 174
         },
         {
           "name": "_to_response",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 161,
+          "startLine": 130,
+          "endLine": 165,
           "tokens": 436
         },
         {
           "name": "_source_status_map",
           "kind": "fn",
-          "startLine": 162,
-          "endLine": 182,
+          "startLine": 166,
+          "endLine": 186,
           "tokens": 183
         },
         {
           "name": "list_equipment",
           "kind": "fn",
-          "startLine": 183,
-          "endLine": 262,
+          "startLine": 187,
+          "endLine": 266,
           "tokens": 862
         },
         {
           "name": "get_equipment",
           "kind": "fn",
-          "startLine": 263,
-          "endLine": 305,
+          "startLine": 267,
+          "endLine": 309,
           "tokens": 435
         },
         {
           "name": "delete_equipment",
           "kind": "fn",
-          "startLine": 306,
-          "endLine": 399,
+          "startLine": 310,
+          "endLine": 403,
           "tokens": 896
         },
         {
           "name": "sync_equipment",
           "kind": "fn",
-          "startLine": 400,
-          "endLine": 487,
-          "tokens": 873
+          "startLine": 404,
+          "endLine": 501,
+          "tokens": 960
         },
         {
           "name": "restore_equipment",
           "kind": "fn",
-          "startLine": 488,
-          "endLine": 621,
-          "tokens": 1285
+          "startLine": 502,
+          "endLine": 650,
+          "tokens": 1469
         },
         {
           "name": "bulk_sync_equipment",
           "kind": "fn",
-          "startLine": 622,
-          "endLine": 717,
-          "tokens": 989
+          "startLine": 651,
+          "endLine": 751,
+          "tokens": 1035
         },
         {
           "name": "preview_equipment_list_publish",
           "kind": "fn",
-          "startLine": 718,
-          "endLine": 762,
-          "tokens": 439
+          "startLine": 752,
+          "endLine": 811,
+          "tokens": 584
         },
         {
           "name": "publish_equipment_list",
           "kind": "fn",
-          "startLine": 763,
-          "endLine": 886,
-          "tokens": 1346
+          "startLine": 812,
+          "endLine": 949,
+          "tokens": 1489
         }
       ]
     },
@@ -73267,53 +73295,53 @@
     },
     "pcs-backend/app/services/cia_engine.py": {
       "description": "CIA 变更影响分析引擎（Sprint 3）。",
-      "tokens": 10827,
-      "hash": "5fd7fd1ca4427295",
-      "size": 46327,
-      "mtimeMs": 1797689330529.4458,
-      "updatedAt": "2026-12-19T14:08:50.591Z",
+      "tokens": 11216,
+      "hash": "1c729b382c05f663",
+      "size": 47858,
+      "mtimeMs": 1797765407919.0593,
+      "updatedAt": "2026-12-20T11:16:47.973Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_content_hash",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 152,
+          "startLine": 127,
+          "endLine": 153,
           "tokens": 253
         },
         {
           "name": "_mark_stale_via_fsm",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 167,
+          "startLine": 154,
+          "endLine": 168,
           "tokens": 140
         },
         {
           "name": "_link_state_via_fsm",
           "kind": "fn",
-          "startLine": 168,
-          "endLine": 191,
+          "startLine": 169,
+          "endLine": 192,
           "tokens": 216
         },
         {
           "name": "CIAEngine",
           "kind": "class",
-          "startLine": 192,
-          "endLine": 1013,
-          "tokens": 8736
+          "startLine": 193,
+          "endLine": 1049,
+          "tokens": 9113
         },
         {
           "name": "_pk",
           "kind": "fn",
-          "startLine": 1014,
-          "endLine": 1031,
+          "startLine": 1050,
+          "endLine": 1067,
           "tokens": 164
         },
         {
           "name": "mark_stale_then_propagate",
           "kind": "fn",
-          "startLine": 1032,
-          "endLine": 1060,
+          "startLine": 1068,
+          "endLine": 1096,
           "tokens": 187
         }
       ]
@@ -76664,26 +76692,26 @@
     },
     "pcs-backend/app/workers/cia_tasks.py": {
       "description": "ARQ CIA 定时任务（Sprint 3）。",
-      "tokens": 736,
-      "hash": "4ca4b9d9b1b9fe95",
-      "size": 3300,
-      "mtimeMs": 1797472188034.8337,
-      "updatedAt": "2026-12-17T01:49:48.089Z",
+      "tokens": 943,
+      "hash": "51117cdfc3cf4995",
+      "size": 4117,
+      "mtimeMs": 1797765524755.7527,
+      "updatedAt": "2026-12-20T11:18:44.815Z",
       "source": "hook",
       "symbols": [
         {
           "name": "scan_stale_incremental",
           "kind": "fn",
-          "startLine": 21,
-          "endLine": 36,
-          "tokens": 172
+          "startLine": 26,
+          "endLine": 47,
+          "tokens": 255
         },
         {
           "name": "scan_stale_full",
           "kind": "fn",
-          "startLine": 37,
-          "endLine": 74,
-          "tokens": 411
+          "startLine": 48,
+          "endLine": 90,
+          "tokens": 476
         }
       ]
     },
@@ -82858,25 +82886,39 @@
     },
     "pcs-backend/app/services/equip_list/issuance.py": {
       "description": "设备一览表的**签发链接线**（批 2 Task 6 · `TODO-308` · 裁决 2026-12-17 A1③）。",
-      "tokens": 1720,
-      "hash": "58588f972d8fa132",
-      "size": 7892,
-      "mtimeMs": 1797573336898.5083,
-      "updatedAt": "2026-12-18T05:55:36.953Z",
+      "tokens": 1960,
+      "hash": "b5f79840dce52e60",
+      "size": 8830,
+      "mtimeMs": 1797765463409.4414,
+      "updatedAt": "2026-12-20T11:17:43.474Z",
       "source": "hook",
       "symbols": [
         {
           "name": "resolve_publish_matrix",
           "kind": "fn",
-          "startLine": 56,
-          "endLine": 104,
+          "startLine": 57,
+          "endLine": 105,
           "tokens": 484
+        },
+        {
+          "name": "build_latest_equip_list_deliverable_for_update_stmt",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 123,
+          "tokens": 137
+        },
+        {
+          "name": "lock_latest_equip_list_deliverable",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 134,
+          "tokens": 91
         },
         {
           "name": "get_or_create_equip_list_deliverable",
           "kind": "fn",
-          "startLine": 105,
-          "endLine": 180,
+          "startLine": 135,
+          "endLine": 210,
           "tokens": 768
         }
       ]
@@ -83204,11 +83246,11 @@
     },
     "pcs-backend/tests/api/v1/test_equip_list_restore.py": {
       "description": "**人工恢复**已作废设备（批 2 Task 8 · `TODO-301` ② · 裁决 A3-①）。",
-      "tokens": 1461,
-      "hash": "ecb3127129ef0c70",
-      "size": 5803,
-      "mtimeMs": 1797591806049.374,
-      "updatedAt": "2026-12-18T11:03:26.106Z",
+      "tokens": 2624,
+      "hash": "60c452642bb34171",
+      "size": 10017,
+      "mtimeMs": 1797763358550.9553,
+      "updatedAt": "2026-12-20T10:42:38.606Z",
       "source": "hook",
       "symbols": [
         {
@@ -83222,29 +83264,50 @@
           "name": "_mk_device",
           "kind": "fn",
           "startLine": 36,
-          "endLine": 86,
-          "tokens": 416
+          "endLine": 118,
+          "tokens": 734
         },
         {
           "name": "test_restore_endpoint_reverts_obsolete_device",
           "kind": "fn",
-          "startLine": 87,
-          "endLine": 130,
+          "startLine": 119,
+          "endLine": 162,
           "tokens": 440
         },
         {
           "name": "test_restore_endpoint_rejects_non_obsolete_device",
           "kind": "fn",
-          "startLine": 131,
-          "endLine": 150,
+          "startLine": 163,
+          "endLine": 182,
           "tokens": 208
         },
         {
           "name": "test_restore_endpoint_cross_project_is_404",
           "kind": "fn",
-          "startLine": 151,
-          "endLine": 161,
-          "tokens": 132
+          "startLine": 183,
+          "endLine": 199,
+          "tokens": 189
+        },
+        {
+          "name": "test_restore_backfills_original_equipment_status",
+          "kind": "fn",
+          "startLine": 200,
+          "endLine": 230,
+          "tokens": 296
+        },
+        {
+          "name": "test_restore_rejects_when_source_still_obsolete",
+          "kind": "fn",
+          "startLine": 231,
+          "endLine": 254,
+          "tokens": 228
+        },
+        {
+          "name": "test_restore_then_sync_sweep_keeps_checked",
+          "kind": "fn",
+          "startLine": 255,
+          "endLine": 282,
+          "tokens": 264
         }
       ]
     },
@@ -85122,100 +85185,142 @@
     },
     "pcs-backend/scripts/backfill_data_sheet_json_record_hash.py": {
       "description": "把批 4b（`TODO-026`）加列后的**存量行**并发令牌 + CIA 基线刷回来（幂等）。",
-      "tokens": 1817,
-      "hash": "4a142d1d129ed64f",
-      "size": 8160,
-      "mtimeMs": 1797652737310.0105,
-      "updatedAt": "2026-12-19T03:58:57.361Z",
+      "tokens": 2215,
+      "hash": "a5a758a3bf769b28",
+      "size": 9809,
+      "mtimeMs": 1797763413098.9634,
+      "updatedAt": "2026-12-20T10:43:33.159Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_pk_of",
           "kind": "fn",
-          "startLine": 101,
-          "endLine": 108,
+          "startLine": 119,
+          "endLine": 126,
           "tokens": 80
         },
         {
           "name": "_refresh_lineage_baselines",
           "kind": "fn",
-          "startLine": 109,
-          "endLine": 132,
-          "tokens": 224
+          "startLine": 127,
+          "endLine": 164,
+          "tokens": 456
         },
         {
           "name": "_run",
           "kind": "fn",
-          "startLine": 133,
-          "endLine": 180,
-          "tokens": 476
+          "startLine": 165,
+          "endLine": 212,
+          "tokens": 484
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 181,
-          "endLine": 204,
+          "startLine": 213,
+          "endLine": 236,
           "tokens": 168
         }
       ]
     },
     "pcs-backend/tests/scripts/test_backfill_data_sheet_json_record_hash.py": {
       "description": "批 4b 回填脚本（`TODO-026`）· 加列后把过期的哈希 / 血缘基线刷回来。",
-      "tokens": 1486,
-      "hash": "15b863bb6174d30f",
-      "size": 5555,
-      "mtimeMs": 1797652845293.557,
-      "updatedAt": "2026-12-19T04:00:45.348Z",
+      "tokens": 3388,
+      "hash": "caedb5f23f34d564",
+      "size": 12414,
+      "mtimeMs": 1797763389223.3948,
+      "updatedAt": "2026-12-20T10:43:09.277Z",
       "source": "hook",
       "symbols": [
         {
           "name": "checked_stream",
           "kind": "fn",
-          "startLine": 36,
-          "endLine": 78,
+          "startLine": 48,
+          "endLine": 90,
           "tokens": 343
         },
         {
           "name": "_sizing_input",
           "kind": "fn",
-          "startLine": 79,
-          "endLine": 90,
+          "startLine": 91,
+          "endLine": 102,
           "tokens": 81
         },
         {
           "name": "_hydraulics_input",
           "kind": "fn",
-          "startLine": 91,
-          "endLine": 106,
+          "startLine": 103,
+          "endLine": 118,
           "tokens": 107
         },
         {
           "name": "_make_result",
           "kind": "fn",
-          "startLine": 107,
-          "endLine": 122,
+          "startLine": 119,
+          "endLine": 134,
           "tokens": 131
         },
         {
           "name": "_latest_lineage",
           "kind": "fn",
-          "startLine": 123,
-          "endLine": 129,
+          "startLine": 135,
+          "endLine": 141,
           "tokens": 53
         },
         {
           "name": "test_backfill_refreshes_record_hash_and_baseline",
           "kind": "fn",
-          "startLine": 130,
-          "endLine": 158,
-          "tokens": 262
+          "startLine": 142,
+          "endLine": 171,
+          "tokens": 280
         },
         {
           "name": "test_backfill_is_idempotent",
           "kind": "fn",
-          "startLine": 159,
-          "endLine": 181,
-          "tokens": 226
+          "startLine": 172,
+          "endLine": 200,
+          "tokens": 288
+        },
+        {
+          "name": "_calc_baseline",
+          "kind": "fn",
+          "startLine": 201,
+          "endLine": 210,
+          "tokens": 83
+        },
+        {
+          "name": "test_backfill_leaves_stale_annotation_untouched_and_record_stale",
+          "kind": "fn",
+          "startLine": 211,
+          "endLine": 256,
+          "tokens": 415
+        },
+        {
+          "name": "_minimal_row",
+          "kind": "fn",
+          "startLine": 257,
+          "endLine": 286,
+          "tokens": 255
+        },
+        {
+          "name": "test_backfill_makes_non_scan_tables_confirm_no_change",
+          "kind": "fn",
+          "startLine": 287,
+          "endLine": 322,
+          "tokens": 318
+        },
+        {
+          "name": "test_backfill_content_hash_allows_identical_recalc_to_recover",
+          "kind": "fn",
+          "startLine": 323,
+          "endLine": 379,
+          "tokens": 504
+        },
+        {
+          "name": "test_backfill_does_not_add_content_hash_to_legacy_baseline",
+          "kind": "fn",
+          "startLine": 380,
+          "endLine": 397,
+          "tokens": 192
         }
       ]
     },
@@ -85762,11 +85867,11 @@
     },
     "pcs-frontend/src/mocks/domains/calc.ts": {
       "description": "MSW mock —— **计算类端点**（dev-only）。",
-      "tokens": 2781,
-      "hash": "0702e0ade23d0703",
-      "size": 10642,
-      "mtimeMs": 1797675728109.3008,
-      "updatedAt": "2026-12-19T10:22:08.174Z",
+      "tokens": 2784,
+      "hash": "800984ddccacf95b",
+      "size": 10652,
+      "mtimeMs": 1797764151613.1814,
+      "updatedAt": "2026-12-20T10:55:51.673Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-19-batch4-cleanup.md": {
@@ -85951,11 +86056,11 @@
     },
     "pcs-backend/tests/services/equip_list/test_recalc_content_recovery.py": {
       "description": "追加式重算的内容哈希恢复（批 6 · TODO-342/343 · 裁决 A 口径）。",
-      "tokens": 1662,
-      "hash": "4eabc4d2a3ca823a",
-      "size": 6233,
-      "mtimeMs": 1797685163355.963,
-      "updatedAt": "2026-12-19T12:59:23.413Z",
+      "tokens": 2181,
+      "hash": "66b27c0c74524c14",
+      "size": 8107,
+      "mtimeMs": 1797763413470.9565,
+      "updatedAt": "2026-12-20T10:43:33.529Z",
       "source": "hook",
       "symbols": [
         {
@@ -86011,18 +86116,25 @@
           "name": "test_in_place_recalc_changed_content_stays_stale_and_scan_skips",
           "kind": "fn",
           "startLine": 169,
-          "endLine": 192,
+          "endLine": 193,
           "tokens": 228
+        },
+        {
+          "name": "test_auto_recover_publishes_notifications_after_commit",
+          "kind": "fn",
+          "startLine": 194,
+          "endLine": 256,
+          "tokens": 518
         }
       ]
     },
     "pcs-backend/tests/api/v1/test_change_impact_manual_restore_equipment.py": {
       "description": "显式人工恢复来源 STALE 时联动设备回 CHECKED（批 6 · TODO-345）。",
-      "tokens": 720,
-      "hash": "12e6fa3fd0c8cda7",
-      "size": 2573,
-      "mtimeMs": 1797685169056.9543,
-      "updatedAt": "2026-12-19T12:59:29.112Z",
+      "tokens": 849,
+      "hash": "414c914058d3ac26",
+      "size": 3080,
+      "mtimeMs": 1797763353388.0503,
+      "updatedAt": "2026-12-20T10:42:33.443Z",
       "source": "hook",
       "symbols": [
         {
@@ -86043,8 +86155,8 @@
           "name": "test_manual_no_change_restore_propagates_device_checked",
           "kind": "fn",
           "startLine": 45,
-          "endLine": 80,
-          "tokens": 380
+          "endLine": 92,
+          "tokens": 509
         }
       ]
     },
@@ -86297,6 +86409,491 @@
       "mtimeMs": 1797737144222.602,
       "updatedAt": "2026-12-20T03:25:44.278Z",
       "source": "hook"
+    },
+    "pcs-backend/tests/services/test_cia_workflow_baseline.py": {
+      "description": "CIA 扫描按 content_hash 比较 + 审批流转刷新基线（批 R1 · #3）。",
+      "tokens": 628,
+      "hash": "a9a52e5095be5fe7",
+      "size": 2233,
+      "mtimeMs": 1797763351612.083,
+      "updatedAt": "2026-12-20T10:42:31.666Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_make_pump",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 33,
+          "tokens": 164
+        },
+        {
+          "name": "test_approved_record_stays_checked_and_business_change_marks_stale",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 77,
+          "tokens": 396
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/common/HeatingValuePage.test.tsx": {
+      "description": "HeatingValuePage 测试（P6-5 前端补课 / 3 计算页之一）。",
+      "tokens": 857,
+      "hash": "e0476f72814f20a0",
+      "size": 3271,
+      "mtimeMs": 1797764152291.1804,
+      "updatedAt": "2026-12-20T10:55:52.351Z",
+      "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_035_cia_scan_indexes.py": {
+      "description": "p10_035：CIA 扫描 / 最新基线查询索引（批 R3 · #15/#16）.",
+      "tokens": 282,
+      "hash": "48ca173efaf704d7",
+      "size": 1146,
+      "mtimeMs": 1797765421348.9104,
+      "updatedAt": "2026-12-20T11:17:01.408Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/services/test_cia_incremental_scan.py": {
+      "description": "CIA 增量扫描（since）与 latest_baseline_many SQL 一致性（批 R3 · #15/#16）。",
+      "tokens": 1320,
+      "hash": "f4e10976ec584a38",
+      "size": 4649,
+      "mtimeMs": 1797765569509.247,
+      "updatedAt": "2026-12-20T11:19:29.568Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_make_pump",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 36,
+          "tokens": 167
+        },
+        {
+          "name": "_seed_pump_with_baseline",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 63,
+          "tokens": 232
+        },
+        {
+          "name": "test_since_skips_old_record_and_scans_recent_one",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 81,
+          "tokens": 173
+        },
+        {
+          "name": "test_project_id_filter_pushes_into_sql",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 103,
+          "tokens": 199
+        },
+        {
+          "name": "test_latest_baseline_many_picks_latest_hash_row_in_sql",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 143,
+          "tokens": 443
+        }
+      ]
+    },
+    "pcs-backend/tests/alembic/test_p10_035_cia_scan_indexes.py": {
+      "description": "p10_035：CIA 扫描 / 最新基线查询索引（批 R3 · #15/#16）。",
+      "tokens": 378,
+      "hash": "5b2d361704eaf03a",
+      "size": 1351,
+      "mtimeMs": 1797765584072.0818,
+      "updatedAt": "2026-12-20T11:19:44.138Z",
+      "source": "hook"
+    },
+    "pcs-backend/tests/services/equip_list/test_publish_lock_order_pg.py": {
+      "description": "真 PG 车道：发布段 A 与最终签署的锁序无死锁（批 R3 · #13）。",
+      "tokens": 3466,
+      "hash": "dbc1b6444d6f9838",
+      "size": 12624,
+      "mtimeMs": 1797766317264.7356,
+      "updatedAt": "2026-12-20T11:31:57.320Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_pg_url",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 38,
+          "tokens": 97
+        },
+        {
+          "name": "test_publish_and_final_sign_do_not_deadlock",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 64,
+          "tokens": 296
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 285,
+          "tokens": 2057
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 286,
+          "endLine": 359,
+          "tokens": 704
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 360,
+          "endLine": 377,
+          "tokens": 171
+        }
+      ]
+    },
+    "pcs-backend/scripts/p6_6_extract_reference.py": {
+      "description": "P6-6A Task 0：Reference 24 XLS（OLE2 .xls）全量提取 → JSON dump。",
+      "tokens": 1729,
+      "hash": "517d3bce3e892333",
+      "size": 6928,
+      "mtimeMs": 1797775244199.201,
+      "updatedAt": "2026-12-20T14:00:44.256Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "normalize_xls_filename",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 83,
+          "tokens": 113
+        },
+        {
+          "name": "excel_ref",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 95,
+          "tokens": 86
+        },
+        {
+          "name": "cell_entry",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 106,
+          "tokens": 104
+        },
+        {
+          "name": "sheet_to_dict",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 118,
+          "tokens": 138
+        },
+        {
+          "name": "extract_xls",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 129,
+          "tokens": 97
+        },
+        {
+          "name": "dump_json_name",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 134,
+          "tokens": 46
+        },
+        {
+          "name": "summarize",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 149,
+          "tokens": 137
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 192,
+          "tokens": 458
+        }
+      ]
+    },
+    "pcs-backend/tests/e2e/test_sim_three_entry_consistency.py": {
+      "description": "P3.2 SIM-11：三入口（PRO/II + Excel + 手工 API）E2E 集成测试。",
+      "tokens": 4973,
+      "hash": "60c7b43af9bdf780",
+      "size": 18701,
+      "mtimeMs": 1797775244381.1995,
+      "updatedAt": "2026-12-20T14:00:44.438Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "make_project",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 63,
+          "tokens": 184
+        },
+        {
+          "name": "designer_headers",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 68,
+          "tokens": 48
+        },
+        {
+          "name": "_proii_pair",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 73,
+          "tokens": 38
+        },
+        {
+          "name": "_build_xlsx",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 86,
+          "tokens": 94
+        },
+        {
+          "name": "_sheet1_headers",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 93,
+          "tokens": 55
+        },
+        {
+          "name": "_sheet2_headers",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 97,
+          "tokens": 33
+        },
+        {
+          "name": "_manual_payload",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 118,
+          "tokens": 159
+        },
+        {
+          "name": "test_three_entry_consistency_same_project",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 200,
+          "tokens": 839
+        },
+        {
+          "name": "test_three_entry_isolated_projects",
+          "kind": "fn",
+          "startLine": 201,
+          "endLine": 233,
+          "tokens": 318
+        },
+        {
+          "name": "test_convergence_layer_converged_is_unreliable_false",
+          "kind": "fn",
+          "startLine": 234,
+          "endLine": 252,
+          "tokens": 195
+        },
+        {
+          "name": "test_convergence_layer_not_converged_is_unreliable_true",
+          "kind": "fn",
+          "startLine": 253,
+          "endLine": 277,
+          "tokens": 272
+        },
+        {
+          "name": "test_block_rejects_commit_via_sim_v02",
+          "kind": "fn",
+          "startLine": 278,
+          "endLine": 307,
+          "tokens": 290
+        },
+        {
+          "name": "test_block_rejects_commit_via_sim_v01_mixed",
+          "kind": "fn",
+          "startLine": 308,
+          "endLine": 336,
+          "tokens": 277
+        },
+        {
+          "name": "test_excel_block_visible_in_preview",
+          "kind": "fn",
+          "startLine": 337,
+          "endLine": 356,
+          "tokens": 252
+        },
+        {
+          "name": "test_block_then_fix_loop_via_service",
+          "kind": "fn",
+          "startLine": 357,
+          "endLine": 420,
+          "tokens": 544
+        },
+        {
+          "name": "test_property_completion_partial_failure_aggregation",
+          "kind": "fn",
+          "startLine": 421,
+          "endLine": 446,
+          "tokens": 244
+        },
+        {
+          "name": "test_property_completion_not_found_warns_but_persists",
+          "kind": "fn",
+          "startLine": 447,
+          "endLine": 477,
+          "tokens": 309
+        },
+        {
+          "name": "test_migration_idempotent_alembic_current",
+          "kind": "fn",
+          "startLine": 478,
+          "endLine": 506,
+          "tokens": 285
+        },
+        {
+          "name": "test_migration_head_chain_includes_sim10",
+          "kind": "fn",
+          "startLine": 507,
+          "endLine": 529,
+          "tokens": 212
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_proii_reaction_kinetics.py": {
+      "description": "P3.2 SIM-36: PRO/II reaction kinetics 提取（spec V1.6 §3.3.3）。",
+      "tokens": 3021,
+      "hash": "61c7166eb5e466d5",
+      "size": 11198,
+      "mtimeMs": 1797775244564.1978,
+      "updatedAt": "2026-12-20T14:00:44.617Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_legacy_single_line_horx_back_compat",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 50,
+          "tokens": 179
+        },
+        {
+          "name": "test_legacy_horx_value_also_populates_horx_heat",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 66,
+          "tokens": 163
+        },
+        {
+          "name": "test_multi_line_reaction_full_structure",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 88,
+          "tokens": 246
+        },
+        {
+          "name": "test_multi_line_stoichiometry_parsed",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 105,
+          "tokens": 139
+        },
+        {
+          "name": "test_multi_line_horx_all_ref_fields",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 121,
+          "tokens": 149
+        },
+        {
+          "name": "test_multi_line_kinetics_dict",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 139,
+          "tokens": 195
+        },
+        {
+          "name": "test_multi_line_kinetics_scientific_notation",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 153,
+          "tokens": 136
+        },
+        {
+          "name": "test_multi_line_korder_dict",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 172,
+          "tokens": 154
+        },
+        {
+          "name": "test_no_rxdata_no_reactions",
+          "kind": "fn",
+          "startLine": 173,
+          "endLine": 178,
+          "tokens": 45
+        },
+        {
+          "name": "test_rxset_without_reactions_emits_none",
+          "kind": "fn",
+          "startLine": 179,
+          "endLine": 184,
+          "tokens": 47
+        },
+        {
+          "name": "test_horx_heat_only_minimal",
+          "kind": "fn",
+          "startLine": 185,
+          "endLine": 201,
+          "tokens": 141
+        },
+        {
+          "name": "test_horx_without_heat_keyword_skips",
+          "kind": "fn",
+          "startLine": 202,
+          "endLine": 213,
+          "tokens": 84
+        },
+        {
+          "name": "test_multiple_rxsets_grouped_correctly",
+          "kind": "fn",
+          "startLine": 214,
+          "endLine": 234,
+          "tokens": 186
+        },
+        {
+          "name": "test_kinetics_with_non_numeric_value_stored_as_string",
+          "kind": "fn",
+          "startLine": 235,
+          "endLine": 253,
+          "tokens": 170
+        },
+        {
+          "name": "test_reaction_dataclass_has_required_spec_v1_6_3_3_3_fields",
+          "kind": "fn",
+          "startLine": 254,
+          "endLine": 281,
+          "tokens": 223
+        },
+        {
+          "name": "test_reaction_minimal_construction_defaults_none",
+          "kind": "fn",
+          "startLine": 282,
+          "endLine": 303,
+          "tokens": 189
+        },
+        {
+          "name": "test_real_dmc_inp_reactions",
+          "kind": "fn",
+          "startLine": 304,
+          "endLine": 327,
+          "tokens": 306
+        }
+      ]
     }
   }
 }

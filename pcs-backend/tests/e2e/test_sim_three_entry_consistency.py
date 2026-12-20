@@ -487,7 +487,7 @@ async def test_migration_idempotent_alembic_current():
         ["uv", "run", "alembic", "current"],
         capture_output=True,
         text=True,
-        cwd="$REPO_ROOT/pcs-backend",
+        cwd=str(Path(__file__).resolve().parents[2]),
     )
     # 即使 DB 没连上，alembic current 也应返回 0/非 0 但 stdout 应有 revision 字符串
     # 我们只验证可执行 + stdout 含 revision id 格式
@@ -498,7 +498,7 @@ async def test_migration_idempotent_alembic_current():
         ["uv", "run", "alembic", "current"],
         capture_output=True,
         text=True,
-        cwd="$REPO_ROOT/pcs-backend",
+        cwd=str(Path(__file__).resolve().parents[2]),
     )
     assert result2.returncode == result.returncode  # 幂等：两次结果一致
 

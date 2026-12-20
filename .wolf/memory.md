@@ -8627,3 +8627,62 @@
 | 10:42 | Edited docs/go-no-go-template.md | 3→3 lines | ~36 |
 | 10:42 | Edited docs/production-readiness-F5-evidence.md | 5→5 lines | ~121 |
 | 11:25 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch10.md | — | ~1643 |
+| 18:39 | Edited pcs-backend/app/services/cia_engine.py | modified _auto_recover() | ~708 |
+| 18:40 | Edited pcs-backend/app/services/state_machine.py | expanded (+12 lines) | ~163 |
+| 18:40 | Edited pcs-backend/app/services/state_machine.py | modified _record_table_name() | ~404 |
+| 18:40 | Edited pcs-backend/app/services/state_machine.py | expanded (+6 lines) | ~302 |
+| 18:40 | Edited pcs-backend/app/api/v1/change_impact.py | inline fix | ~23 |
+| 18:40 | Edited pcs-backend/app/api/v1/change_impact.py | expanded (+15 lines) | ~209 |
+| 18:40 | Edited pcs-backend/app/api/v1/equip_list.py | expanded (+15 lines) | ~274 |
+| 18:40 | Edited pcs-backend/scripts/backfill_data_sheet_json_record_hash.py | 2→5 lines | ~53 |
+| 18:40 | Edited pcs-backend/scripts/backfill_data_sheet_json_record_hash.py | modified _pk_of() | ~578 |
+| 18:40 | Edited pcs-backend/scripts/backfill_data_sheet_json_record_hash.py | 24→24 lines | ~267 |
+| 18:41 | Edited pcs-backend/app/services/calc_lineage.py | added 2 import(s) | ~39 |
+| 18:41 | Edited pcs-backend/app/services/calc_lineage.py | added error handling | ~459 |
+| 18:41 | Edited pcs-backend/app/services/calc_lineage.py | modified finalize_calc_record() | ~56 |
+| 18:41 | Edited pcs-backend/app/services/calc_lineage.py | expanded (+6 lines) | ~180 |
+| 18:41 | Edited pcs-backend/app/services/calc_lineage.py | modified _recover_stale_after_recalc() | ~210 |
+| 18:41 | Edited pcs-backend/app/services/calc_lineage.py | modified _primary_key_name() | ~205 |
+| 18:42 | Created pcs-backend/tests/services/test_cia_workflow_baseline.py | — | ~628 |
+| 18:42 | Edited pcs-backend/tests/api/v1/test_change_impact_manual_restore_equipment.py | modified range() | ~192 |
+| 18:42 | Edited pcs-backend/tests/api/v1/test_equip_list_restore.py | modified _mk_device() | ~685 |
+| 18:42 | Edited pcs-backend/tests/api/v1/test_equip_list_restore.py | modified test_restore_rejects_when_source_still_obsolete() | ~599 |
+| 18:43 | Edited pcs-backend/tests/scripts/test_backfill_data_sheet_json_record_hash.py | expanded (+12 lines) | ~216 |
+| 18:43 | Edited pcs-backend/tests/scripts/test_backfill_data_sheet_json_record_hash.py | 4→5 lines | ~69 |
+| 18:43 | Edited pcs-backend/tests/scripts/test_backfill_data_sheet_json_record_hash.py | modified _calc_baseline() | ~1866 |
+| 18:43 | Edited pcs-backend/tests/services/equip_list/test_recalc_content_recovery.py | modified test_auto_recover_publishes_notifications_after_commit() | ~552 |
+| 18:43 | Edited pcs-backend/scripts/backfill_data_sheet_json_record_hash.py | inline fix | ~17 |
+| 18:43 | Edited pcs-backend/tests/services/equip_list/test_recalc_content_recovery.py | inline fix | ~15 |
+| 18:55 | Edited pcs-frontend/src/mocks/domains/calc.ts | inline fix | ~23 |
+| 18:55 | Edited pcs-frontend/tests/pages/common/HeatingValuePage.test.tsx | inline fix | ~22 |
+| 19:16 | Edited pcs-backend/app/services/advisory_lock.py | added error handling | ~305 |
+| 19:16 | Edited pcs-backend/app/workers/cia_tasks.py | modified scan_stale_incremental() | ~455 |
+| 19:16 | Edited pcs-backend/app/workers/cia_tasks.py | modified try_acquire_record_lock() | ~155 |
+| 19:16 | Edited pcs-backend/app/services/cia_engine.py | added 1 import(s) | ~59 |
+| 19:16 | Edited pcs-backend/app/services/cia_engine.py | modified scan_stale() | ~299 |
+| 19:16 | Edited pcs-backend/app/services/cia_engine.py | expanded (+11 lines) | ~345 |
+| 19:16 | Edited pcs-backend/app/services/lineage.py | expanded (+12 lines) | ~410 |
+| 19:16 | Edited pcs-backend/app/models/system.py | expanded (+7 lines) | ~80 |
+| 19:17 | Created pcs-backend/alembic/versions/p10_035_cia_scan_indexes.py | — | ~282 |
+| 19:17 | Edited pcs-backend/app/services/equip_list/issuance.py | added 1 import(s) | ~98 |
+| 19:17 | Edited pcs-backend/app/services/equip_list/issuance.py | modified build_latest_equip_list_deliverable_for_update_stmt() | ~242 |
+| 19:17 | Edited pcs-backend/app/api/v1/equip_list.py | added 1 import(s) | ~124 |
+| 19:17 | Edited pcs-backend/app/api/v1/equip_list.py | expanded (+8 lines) | ~169 |
+| 19:18 | Edited pcs-backend/app/workers/cia_tasks.py | 4→4 lines | ~41 |
+| 19:19 | Created pcs-backend/tests/services/test_cia_incremental_scan.py | — | ~1320 |
+| 19:19 | Created pcs-backend/tests/alembic/test_p10_035_cia_scan_indexes.py | — | ~378 |
+| 19:24 | Created pcs-backend/tests/services/equip_list/test_publish_lock_order_pg.py | — | ~3322 |
+| 19:25 | Edited pcs-backend/tests/services/equip_list/test_publish_lock_order_pg.py | 2→1 lines | ~18 |
+| 19:25 | Edited pcs-backend/tests/services/equip_list/test_publish_lock_order_pg.py | 4→3 lines | ~38 |
+| 19:30 | Edited pcs-backend/tests/services/equip_list/test_publish_lock_order_pg.py | 2→2 lines | ~42 |
+| 19:30 | Edited pcs-backend/tests/services/equip_list/test_publish_lock_order_pg.py | 2→2 lines | ~41 |
+| 19:31 | Edited pcs-backend/tests/services/equip_list/test_publish_lock_order_pg.py | added 1 import(s) | ~21 |
+| 19:31 | Edited pcs-backend/tests/services/equip_list/test_publish_lock_order_pg.py | expanded (+14 lines) | ~194 |
+| 19:31 | Edited pcs-backend/tests/services/equip_list/test_publish_lock_order_pg.py | 3→3 lines | ~29 |
+| 19:31 | Edited pcs-backend/tests/services/equip_list/test_publish_lock_order_pg.py | 2→2 lines | ~21 |
+| 19:31 | Edited pcs-backend/tests/services/equip_list/test_publish_lock_order_pg.py | 2→2 lines | ~26 |
+| 19:31 | Edited pcs-backend/tests/services/equip_list/test_publish_lock_order_pg.py | 3→2 lines | ~28 |
+| 22:00 | Edited pcs-backend/scripts/p6_6_extract_reference.py | 2→2 lines | ~37 |
+| 22:00 | Edited pcs-backend/scripts/p6_6_extract_reference.py | 4→6 lines | ~35 |
+| 22:00 | Edited pcs-backend/tests/e2e/test_sim_three_entry_consistency.py | inline fix | ~16 |
+| 22:00 | Edited pcs-backend/tests/services/test_proii_reaction_kinetics.py | "$REPO_ROOT/sample/dmc.inp" → "sample" | ~21 |
