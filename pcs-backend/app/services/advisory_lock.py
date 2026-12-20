@@ -61,6 +61,36 @@ async def acquire_record_lock(
         return
 
 
+async def try_acquire_record_lock(
+    session: AsyncSession, *, record_table: str, record_id: str
+) -> bool:
+    """非阻塞事务级 advisory lock：拿到 ⇒ True，已被占用 ⇒ False。
+
+    SQLite / 无方言环境按 no-op 处理（返回 True）；PostgreSQL 出错则 re-raise。
+    """
+    try:
+        result = await session.execute(
+            text("SELECT pg_try_advisory_xact_lock(hashtext(:key))"),
+            {"key": _record_lock_key(record_table, record_id)},
+        )
+        return bool(result.scalar_one())
+    except OperationalError as e:
+        dialect = session.bind.dialect.name if session.bind else "unknown"
+        if dialect == "postgresql":
+            logger.error(
+                "try_acquire_record_lock failed on postgresql: "
+                "table=%s id=%s err=%s",
+                record_table, record_id, e,
+            )
+            raise
+        logger.warning(
+            "try_acquire_record_lock skipped (SQLite, no pg_try_advisory_xact_lock): "
+            "table=%s id=%s",
+            record_table, record_id,
+        )
+        return True
+
+
 async def acquire_equip_list_lock(
     session: AsyncSession, *, project_id: UUID, tag_number: str
 ) -> None:

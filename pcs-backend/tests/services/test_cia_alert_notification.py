@@ -254,6 +254,13 @@ async def test_commit_失败_不推送(db_session):
         async def __aexit__(self, *exc):
             return None
 
+        async def execute(self, *args, **kwargs):
+            class _Result:
+                def scalar_one(self):
+                    return True
+
+            return _Result()
+
         async def commit(self):
             raise RuntimeError("提交失败")
 

@@ -68,7 +68,7 @@ graph LR
 | `api.v1.cv` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.schemas.cv` · `app.services.cv` |
 | `api.v1.deliverables` | `app.api.v1` · `app.core.enums` · `app.db.session` · `app.models.deliverable` · `app.schemas.deliverable` · `app.schemas.deliverable_actions` · `app.schemas.deliverable_progress` · `app.schemas.deliverable_write` · `app.services.deliverable_service` · `app.services.state_machine` · `app.services.todo_service` |
 | `api.v1.equip_lib` | `app.api.v1` · `app.db.session` · `app.models.equipment` · `app.schemas.config` · `app.schemas.equip_lib` · `app.services.equip_lib_service` |
-| `api.v1.equip_list` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.equipment` · `app.models.util` · `app.schemas.equip_list` · `app.services.audit_service` · `app.services.deliverable_service` · `app.services.equip_list` · `app.services.state_machine` · `app.services.user_project_service` |
+| `api.v1.equip_list` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.equipment` · `app.models.util` · `app.schemas.equip_list` · `app.services.advisory_lock` · `app.services.audit_service` · `app.services.deliverable_service` · `app.services.equip_list` · `app.services.state_machine` · `app.services.user_project_service` |
 | `api.v1.filtration` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.filtration` · `app.services.edit_guard` · `app.services.filtration` |
 | `api.v1.flare` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.calc` · `app.schemas.edit_conflict` · `app.schemas.flare` · `app.services.edit_guard` · `app.services.exceptions` · `app.services.flare` |
 | `api.v1.flash` | `app.api.v1` · `app.db.session` · `app.models.project` · `app.models.system` · `app.schemas.calc_results` · `app.services.exceptions` · `app.services.flash` |
@@ -223,7 +223,7 @@ graph LR
 | `services.edit_guard` | `app.core.enums` · `app.models.system` · `app.schemas.edit_conflict` · `app.services.audit_service` · `app.services.calc_lineage` |
 | `services.edit_lock` | `app.core.config` · `app.services.edit_guard` |
 | `services.equip_lib_service` | `app.core.enums` · `app.models.config_domain` · `app.models.equipment` · `app.schemas.equip_lib` · `app.services.audit_service` · `app.services.equip_lib_similarity` |
-| `services.equip_list.issuance` | `app.core.enums` · `app.core.errors` · `app.models.deliverable` · `app.services.deliverable_service` · `app.services.numbering_service` · `app.services.signature_matrix_service` |
+| `services.equip_list.issuance` | `app.core.enums` · `app.core.errors` · `app.db.locking` · `app.models.deliverable` · `app.services.deliverable_service` · `app.services.numbering_service` · `app.services.signature_matrix_service` |
 | `services.equip_list.linkage` | `app.core.enums` · `app.models.equipment` · `app.schemas.notification` · `app.services.advisory_lock` · `app.services.cia_engine` · `app.services.equip_list` · `app.services.system_setting_service` |
 | `services.equip_list.persist_service` | `app.models.equipment` · `app.services.equip_list` |
 | `services.equip_list.publish` | `app.core.enums` · `app.core.errors` · `app.db.locking` · `app.models.equipment` · `app.models.project` · `app.models.report` · `app.schemas.equip_list` · `app.schemas.report_style` · `app.services.equip_list` · `app.services.report` |
@@ -408,7 +408,7 @@ graph LR
 | `services.workspace_service` | `app.core.enums` · `app.core.errors` · `app.models.project` · `app.services.audit_service` · `app.services.exceptions` · `app.services.user_project_service` |
 | `workers.ad_sync_tasks` | `app.services.ad_sync` |
 | `workers.ai_audit_tasks` | `app.models.system` · `app.workers.worker` |
-| `workers.cia_tasks` | `app.db.session` · `app.schemas.notification` · `app.services.cia_engine` · `app.services.equip_list` · `app.services.notifications` |
+| `workers.cia_tasks` | `app.db.session` · `app.schemas.notification` · `app.services.advisory_lock` · `app.services.cia_engine` · `app.services.equip_list` · `app.services.notifications` |
 | `workers.edit_guard_tasks` | `app.services.edit_guard` |
 | `workers.notification_tasks` | `app.models.notification` |
 | `workers.report_builder_tasks` | `app.core.enums` · `app.models.report` · `app.services.audit_service` · `app.services.report` · `app.workers.worker` |

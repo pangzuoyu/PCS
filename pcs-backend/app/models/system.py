@@ -40,6 +40,13 @@ class DataLineage(Base):
     #: ⇒ ⇒ ⇒ 而这张表**只增不删** ⇒ ⇒ ⇒ ⇒ 补**复合**索引（迁移 `p10_008`）。
     __table_args__ = (
         Index("ix_data_lineage_source_ref", "source_ref_type", "source_ref_id"),
+        Index(
+            "ix_data_lineage_record_latest",
+            "record_type",
+            "record_id",
+            "occurred_at",
+            "lineage_id",
+        ),
         # ✅ **CHECK 约束已加**（2026-12-16 · 裁决实施批 I · `TODO-284` ② · 裁决 R1）
         # ⇒ ⇒ ⇒ 词表 = **`CALC` / `CIA` / `USER` / `AI`**
         # ⇒ ⇒ ⇒ 前两个是**真写入方**（`app/services/calc_lineage.py` /

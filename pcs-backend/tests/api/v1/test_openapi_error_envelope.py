@@ -40,6 +40,13 @@ from app.core.openapi_envelope import (
 #: 契约里那个信封的 schema 名
 ERROR_RESPONSE_SCHEMA = "ErrorResponse"
 
+#: 显式声明了更具体 422 信封的端点（批 R2 裁决 #12/#27）。
+#: 设备一览表发布：窗口类 422 的 `detail` 定型为 `PublishWindowSnapshot`。
+EXPLICIT_422_SCHEMA_OVERRIDES: dict[tuple[str, str], str] = {
+    ("POST", "/api/v1/equipment-list/publish"):
+        "#/components/schemas/EquipmentListPublishErrorResponse",
+}
+
 
 def _operations(spec: dict[str, Any]):
     """spec 里的全部操作 ⇒ `(path, method, operation)`。"""
@@ -108,9 +115,12 @@ def test_every_input_operation_declares_the_envelope_422() -> None:
         checked += 1
         response_422 = responses.get("422")
         assert response_422 is not None, f"{method.upper()} {path} 有输入却没有 422"
-        assert _response_ref(response_422) == ERROR_RESPONSE_REF, (
+        expected_ref = EXPLICIT_422_SCHEMA_OVERRIDES.get(
+            (method.upper(), path), ERROR_RESPONSE_REF
+        )
+        assert _response_ref(response_422) == expected_ref, (
             f"{method.upper()} {path} 的 422 引用 "
-            f"{_response_ref(response_422)}（应为 {ERROR_RESPONSE_REF}）"
+            f"{_response_ref(response_422)}（应为 {expected_ref}）"
         )
     # ⚠️ **判据不能空跑** ⇒ ⇒ ⇒ 钉一个下限（实测 300+）
     assert checked >= 300, f"判据可能失效：只检查了 {checked} 个操作"
@@ -134,6 +144,9 @@ def test_error_response_schema_is_registered() -> None:
     assert ERROR_RESPONSE_SCHEMA in schemas, (
         "契约里没有 ErrorResponse schema ⇒ 422 的 $ref 会悬空"
     )
+    for ref in EXPLICIT_422_SCHEMA_OVERRIDES.values():
+        schema_name = ref.rsplit("/", 1)[-1]
+        assert schema_name in schemas, f"显式 422 覆盖引用的 schema 不存在：{ref}"
 
 
 # ---------------------------------------------------------------------------

@@ -45,6 +45,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import DeliverableSignStatus
 from app.core.errors import PcsError
+from app.db.locking import apply_row_lock
 from app.models.deliverable import Deliverable, SignatureMatrix
 from app.services.signature_matrix_service import SignatureMatrixService
 
@@ -100,6 +101,35 @@ async def resolve_publish_matrix(
             status=409,
         )
     return matrix
+
+
+def build_latest_equip_list_deliverable_for_update_stmt(
+    project_id: uuid.UUID,
+):
+    """锁项目**最新**设备一览表交付物（锁序：Deliverable → 设备行）。"""
+    return apply_row_lock(
+        select(Deliverable)
+        .where(
+            Deliverable.project_id == project_id,
+            Deliverable.deliverable_type == EQUIP_LIST_DOC_TYPE,
+        )
+        .order_by(
+            Deliverable.created_at.desc(),
+            Deliverable.deliverable_id.desc(),
+        )
+        .limit(1)
+    )
+
+
+async def lock_latest_equip_list_deliverable(
+    db: AsyncSession, *, project_id: uuid.UUID
+) -> Deliverable | None:
+    """段 A 在锁设备行**之前**先锁最新交付物（避免与段 B 签署成环）。"""
+    return (
+        await db.execute(
+            build_latest_equip_list_deliverable_for_update_stmt(project_id)
+        )
+    ).scalar_one_or_none()
 
 
 async def get_or_create_equip_list_deliverable(

@@ -124,3 +124,64 @@ class TestRecordLockSql:
         )
         # 不抛 ⇒ ⇒ ⇒ SQLite 路径是 no-op（测试路径 OK）
         assert text is not None
+
+
+class TestTryAcquireRecordLock:
+    @pytest.mark.asyncio
+    async def test_returns_true_when_lock_acquired(self) -> None:
+        from app.services.advisory_lock import try_acquire_record_lock
+
+        class _Result:
+            def scalar_one(self):
+                return True
+
+        class _Session(_SpySession):
+            async def execute(self, stmt, params=None):  # noqa: ANN001
+                self.executed.append((str(stmt), dict(params or {})))
+                return _Result()
+
+        session = _Session()
+        assert (
+            await try_acquire_record_lock(
+                session, record_table="cia_scan", record_id="global"
+            )
+            is True
+        )
+        assert "pg_try_advisory_xact_lock(" in session.executed[0][0]
+        assert session.executed[0][1] == {"key": "cia_scan::global"}
+
+    @pytest.mark.asyncio
+    async def test_returns_false_when_lock_busy(self) -> None:
+        from app.services.advisory_lock import try_acquire_record_lock
+
+        class _Result:
+            def scalar_one(self):
+                return False
+
+        class _Session(_SpySession):
+            async def execute(self, stmt, params=None):  # noqa: ANN001
+                return _Result()
+
+        assert (
+            await try_acquire_record_lock(
+                _Session(), record_table="cia_scan", record_id="global"
+            )
+            is False
+        )
+
+    @pytest.mark.asyncio
+    async def test_sqlite_is_noop_true(self) -> None:
+        from sqlalchemy.exc import OperationalError
+
+        from app.services.advisory_lock import try_acquire_record_lock
+
+        class _FailingSession(_SpySession):
+            async def execute(self, stmt, params=None):  # noqa: ANN001
+                raise OperationalError("no pg lock", {}, None)
+
+        assert (
+            await try_acquire_record_lock(
+                _FailingSession(), record_table="cia_scan", record_id="global"
+            )
+            is True
+        )

@@ -156,37 +156,49 @@ class LineageTracker:
         遮蔽 CALC 写下的基线（TODO-344）⇒ ⇒ ⇒ 这里跳过无基线的行。
 
         一次查询取回整批（而非逐行 `latest()` ⇒ 消除 N+1 · TODO-337）。
+        过滤「含 hash」与「取最新」都在 SQL 侧（`row_number()`）完成。
         """
-        from sqlalchemy import select
+        from sqlalchemy import func, select
 
         ids = list(record_ids)
         if not ids:
             return {}
+        ranked = (
+            select(
+                DataLineage.lineage_id.label("lineage_id"),
+                func.row_number()
+                .over(
+                    partition_by=DataLineage.record_id,
+                    order_by=(
+                        DataLineage.occurred_at.desc(),
+                        DataLineage.lineage_id.desc(),
+                    ),
+                )
+                .label("rn"),
+            )
+            .where(
+                DataLineage.record_type == record_type,
+                DataLineage.record_id.in_(ids),
+                DataLineage.change_diff_json.is_not(None),
+                DataLineage.change_diff_json["hash"].as_string().is_not(None),
+            )
+            .subquery()
+        )
         rows = (
             (
                 await self.session.execute(
                     select(DataLineage)
-                    .where(
-                        DataLineage.record_type == record_type,
-                        DataLineage.record_id.in_(ids),
-                        DataLineage.change_diff_json.is_not(None),
+                    .join(
+                        ranked,
+                        DataLineage.lineage_id == ranked.c.lineage_id,
                     )
-                    .order_by(
-                        DataLineage.occurred_at.desc(),
-                        DataLineage.lineage_id.desc(),
-                    )
+                    .where(ranked.c.rn == 1)
                 )
             )
             .scalars()
             .all()
         )
-        baselines: dict[uuid.UUID, DataLineage] = {}
-        for row in rows:
-            diff = row.change_diff_json
-            if not isinstance(diff, dict) or diff.get("hash") is None:
-                continue
-            baselines.setdefault(row.record_id, row)
-        return baselines
+        return {row.record_id: row for row in rows}
 
     async def by_source_ref(
         self,

@@ -43,12 +43,14 @@ from app.schemas.equip_list import (
     EquipListSyncRequest,
     EquipListSyncResponse,
 )
+from app.services.advisory_lock import acquire_record_lock
 from app.services.audit_service import AuditService
 from app.services.deliverable_service import DeliverableService
 from app.services.equip_list import persist_service, sync_service
 from app.services.equip_list.issuance import (
     EQUIP_LIST_VERSION_PURPOSE,
     get_or_create_equip_list_deliverable,
+    lock_latest_equip_list_deliverable,
     resolve_publish_matrix,
 )
 from app.services.equip_list.publish import (
@@ -868,6 +870,14 @@ async def publish_equipment_list(
             window_seconds=body.accept_window.window_seconds,
             reason=body.accept_window.reason,
         )
+    # 段 A 串行化：先 advisory lock 串行同项目发布请求，再按
+    # Deliverable → 设备行 的锁序预锁交付物，避免与段 B 签署成环。
+    await acquire_record_lock(
+        db,
+        record_table="equip_list_publish",
+        record_id=str(body.project_id),
+    )
+    await lock_latest_equip_list_deliverable(db, project_id=body.project_id)
     window = await assert_publish_allowed(db, body.project_id, acceptance)
     # ⚠️ **段 A 台账指纹**（TODO-335）：写进新版本快照 ⇒ 段 B 签完时复核
     #    台账是否变过 ⇒ 变了 409 `EQUIP_LIST_LEDGER_CHANGED`。

@@ -22,9 +22,10 @@ import json as _json
 import logging
 import uuid
 from collections.abc import Iterable, Sequence
+from datetime import datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import exists, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import (
@@ -255,12 +256,20 @@ class CIAEngine:
             _session=self.session,
         )
 
-    async def scan_stale(self, *, project_id: uuid.UUID | None = None) -> int:
+    async def scan_stale(
+        self,
+        *,
+        project_id: uuid.UUID | None = None,
+        since: datetime | None = None,
+    ) -> int:
         """扫描 + 标记 STALE；返回影响行数。
 
         ⚠️ **覆盖范围（批 2 Task 7 · `TODO-306`）** = `PipingResult` ∪
         8 个设备来源模块（`_CIA_SCAN_CLASSES`）⇒ ⇒ ⇒ 设备来源行的
         「算完数据又变了」**现在会被自动标 STALE**（此前只扫管网结果 ⇒ 设备侧全漏）。
+
+        `since` 非空时只扫「记录更新时间 ≥ since」或「存在 since 之后的血缘行」
+        的记录（增量任务用）；`project_id` 直接下推 SQL。
 
         ⚠️ **返回值的口径**（批 2 Task 9 补）= **新被标 `STALE`** 的行数 ⇒ ⇒ ⇒
         「自动恢复 `CHECKED`」的行**不计入** ⇒ ⇒ ⇒ 调用方拿到的「标了多少条
@@ -268,7 +277,9 @@ class CIAEngine:
         """
         stale_count = 0
         for cls in _CIA_SCAN_CLASSES:
-            stale_count += await self._scan_one_class(cls, project_id=project_id)
+            stale_count += await self._scan_one_class(
+                cls, project_id=project_id, since=since
+            )
         await self.session.flush()
         return stale_count
 
@@ -277,6 +288,7 @@ class CIAEngine:
         cls: type[Any],
         *,
         project_id: uuid.UUID | None,
+        since: datetime | None = None,
     ) -> int:
         """扫描一个 record 表：current hash vs latest lineage hash。
 
@@ -295,28 +307,39 @@ class CIAEngine:
             **新被标 `STALE`** 的记录数（自动恢复的**不计入** —— 它不是
             「陈旧」，计入会让调用方的「标了多少条陈旧」失真）。
         """
-        rows: Sequence[Any] = (
-            (
-                await self.session.execute(
-                    select(cls).where(
-                        cls.sign_status.in_(
-                            [
-                                RecordSignStatus9.CHECKED,
-                                RecordSignStatus9.CHANGED,
-                                RecordSignStatus9.STALE,
-                            ]
+        conditions = [
+            cls.sign_status.in_(
+                [
+                    RecordSignStatus9.CHECKED,
+                    RecordSignStatus9.CHANGED,
+                    RecordSignStatus9.STALE,
+                ]
+            )
+        ]
+        if project_id is not None:
+            conditions.append(cls.project_id == project_id)
+        if since is not None:
+            pk_attr = getattr(cls, cls.__mapper__.primary_key[0].key)
+            conditions.append(
+                or_(
+                    cls.updated_at >= since,
+                    exists(
+                        select(DataLineage.lineage_id)
+                        .where(
+                            DataLineage.record_type == cls.__name__,
+                            DataLineage.record_id == pk_attr,
+                            DataLineage.occurred_at >= since,
                         )
-                    )
+                        .correlate(cls)
+                    ),
                 )
             )
+        rows: Sequence[Any] = (
+            (await self.session.execute(select(cls).where(*conditions)))
             .scalars()
             .all()
         )
-        targets = [
-            r
-            for r in rows
-            if project_id is None or getattr(r, "project_id", None) == project_id
-        ]
+        targets = list(rows)
         if not targets:
             return 0
         baselines = await self.tracker.latest_baseline_many(

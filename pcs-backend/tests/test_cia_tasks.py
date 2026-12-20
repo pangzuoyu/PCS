@@ -108,6 +108,8 @@ async def test_incremental_no_records_is_ok():
         ) as factory:
             # 最小 mock：返回一个无 DB session — 直接走 scan_stale 返回 0
             class _FakeSession:
+                bind = None
+
                 async def __aenter__(self):
                     return self
 
@@ -116,6 +118,11 @@ async def test_incremental_no_records_is_ok():
 
                 async def commit(self):
                     pass
+
+                async def execute(self, *args, **kwargs):
+                    from sqlalchemy.exc import OperationalError
+
+                    raise OperationalError("lock", {}, Exception("no pg lock"))
 
             factory.return_value = lambda: _FakeSession()
 
@@ -159,6 +166,8 @@ async def test_full_logs_scan_count():
             "app.workers.cia_tasks.get_async_session_factory"
         ) as factory:
             class _FakeSession:
+                bind = None
+
                 async def __aenter__(self):
                     return self
 
@@ -167,6 +176,11 @@ async def test_full_logs_scan_count():
 
                 async def commit(self):
                     pass
+
+                async def execute(self, *args, **kwargs):
+                    from sqlalchemy.exc import OperationalError
+
+                    raise OperationalError("lock", {}, Exception("no pg lock"))
 
             factory.return_value = lambda: _FakeSession()
 
@@ -246,3 +260,84 @@ async def test_tasks_accept_ctx_argument():
     sig_f = inspect.signature(scan_stale_full)
     assert "ctx" in sig_i.parameters
     assert "ctx" in sig_f.parameters
+
+async def test_incremental_acquires_global_scan_lock_and_passes_since(db_session):
+    """增量任务先取全局 advisory lock，并向 scan_stale 传 since 回看窗口。"""
+    from app.workers.cia_tasks import scan_stale_incremental
+
+    captured: list[tuple] = []
+
+    async def fake_lock(session, *, record_table, record_id):
+        captured.append((record_table, record_id))
+        return True
+
+    async def fake_scan(self, **kwargs):
+        captured.append(kwargs)
+        return 0
+
+    with (
+        patch(
+            "app.workers.cia_tasks.try_acquire_record_lock",
+            side_effect=fake_lock,
+        ),
+        patch(
+            "app.services.cia_engine.CIAEngine.scan_stale",
+            new=fake_scan,
+        ),
+        patch("app.workers.cia_tasks.get_async_session_factory") as factory,
+    ):
+        factory.return_value = lambda: db_session
+        await scan_stale_incremental(ctx={})
+
+    assert captured[0] == ("cia_scan", "global")
+    assert "since" in captured[1] and captured[1]["since"] is not None
+
+
+async def test_incremental_skips_when_scan_lock_busy(db_session):
+    """锁被占用：不调用 scan_stale、不提交。"""
+    from app.workers.cia_tasks import scan_stale_incremental
+
+    async def busy_lock(*args, **kwargs):
+        return False
+
+    with (
+        patch(
+            "app.workers.cia_tasks.try_acquire_record_lock",
+            side_effect=busy_lock,
+        ),
+        patch(
+            "app.services.cia_engine.CIAEngine.scan_stale"
+        ) as mock_scan,
+        patch("app.workers.cia_tasks.get_async_session_factory") as factory,
+    ):
+        factory.return_value = lambda: db_session
+        await scan_stale_incremental(ctx={})
+
+    assert not mock_scan.called
+
+
+async def test_full_skips_when_scan_lock_busy_and_returns_none(db_session):
+    """全量任务锁冲突：跳过并返回 None（与 DB 不可用同形）。"""
+    from app.workers.cia_tasks import scan_stale_full
+
+    async def busy_lock(*args, **kwargs):
+        return False
+
+    with (
+        patch(
+            "app.workers.cia_tasks.try_acquire_record_lock",
+            side_effect=busy_lock,
+        ),
+        patch(
+            "app.services.cia_engine.CIAEngine.scan_stale"
+        ) as mock_scan,
+        patch(
+            "app.workers.cia_tasks.sync_equipment_sources"
+        ) as mock_linkage,
+        patch("app.workers.cia_tasks.get_async_session_factory") as factory,
+    ):
+        factory.return_value = lambda: db_session
+        assert await scan_stale_full(ctx={}) is None
+
+    assert not mock_scan.called
+    assert not mock_linkage.called
