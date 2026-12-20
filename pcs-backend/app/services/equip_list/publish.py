@@ -159,6 +159,13 @@ def _locked_equipment_rows_stmt(project_id: uuid.UUID) -> Select[tuple]:
     )
 
 
+def _project_equipment_count_stmt(project_id: uuid.UUID) -> Select[tuple]:
+    """只读预览用的设备总数（**不加行锁** ⇒ 不阻塞发布 / 写入）。"""
+    return select(func.count()).select_from(EquipmentList).where(
+        EquipmentList.project_id == project_id
+    )
+
+
 def _lock_project_equipment_stmt(project_id: uuid.UUID) -> Select[tuple]:
     """锁住本项目**全部**设备行 —— 但**不把行取回 Python**（`TODO-313`）。
 
@@ -270,9 +277,12 @@ async def _count_and_sample(
 
 
 async def assess_publish_window(
-    db: AsyncSession, project_id: uuid.UUID
+    db: AsyncSession, project_id: uuid.UUID, *, lock: bool = True
 ) -> PublishWindow:
     """算这个项目此刻的**发布窗口**。
+
+    ⚠️ `lock=False` 用于**只读预览端点**：判据与闸完全共用，但设备总数走
+    不加锁的计数语句（GET 不得锁设备行 ⇒ 不阻塞发布 / 写入）。
 
     ⚠️ **判据全部在 SQL 侧算**（`TODO-313`）⇒ ⇒ ⇒
     **6 条查询** · **取回的行数 ≤ 2 + 4 × `SAMPLE_LIMIT`**（与设备数**无关**）：
@@ -293,7 +303,12 @@ async def assess_publish_window(
     ⚠️ **设备总数不额外查** —— 第 1 条那条 `count(*)` 本来就在数本项目的设备行
     ⇒ ⇒ ⇒ **零设备**判据直接用它 ⇒ ⇒ ⇒ 少一条查询。
     """
-    total = (await db.execute(_lock_project_equipment_stmt(project_id))).scalar_one()
+    total_stmt = (
+        _lock_project_equipment_stmt(project_id)
+        if lock
+        else _project_equipment_count_stmt(project_id)
+    )
+    total = (await db.execute(total_stmt)).scalar_one()
 
     need_recalc_count, need_recalc_ids = await _count_and_sample(
         db, _need_recalc_stmt(project_id)

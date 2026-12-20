@@ -7,7 +7,7 @@
  * 2. **有权 ⇒ 提交体逐字**（`accept_window.window_seconds` / `.reason` · 不是 camelCase）
  * 3. **不声明 ⇒ 请求体里没有 `accept_window`**（ADR-0025 的「**或**」）
  * 4. **409 ⇒ 渲染 4 类计数与 id 样本**（窗口快照 = **真相源**）
- * 5. **预览口径与后端逐字一致**（同步中 / 待重算 / 未签审）
+ * 5. **预览计数来自后端端点**（4 类含来源未知 · 前端不复刻判据）
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
@@ -18,12 +18,9 @@ import { EquipmentListPage } from '../../src/pages/equip/EquipmentListPage';
 import { equipListApi } from '../../src/api/equipList';
 import { useProjectScope } from '../../src/hooks/useProjectScope';
 import { useAuth } from '../../src/store/auth';
-import type { components } from '../../src/types/api';
-
-type EquipListResponse = components['schemas']['EquipListResponse'];
 
 vi.mock('../../src/api/equipList', () => ({
-  equipListApi: { list: vi.fn(), publish: vi.fn() },
+  equipListApi: { list: vi.fn(), preview: vi.fn(), publish: vi.fn() },
 }));
 
 vi.mock('../../src/hooks/useProjectScope', () => ({
@@ -31,26 +28,11 @@ vi.mock('../../src/hooks/useProjectScope', () => ({
 }));
 
 const list = vi.mocked(equipListApi.list);
+const previewApi = vi.mocked(equipListApi.preview);
 const publish = vi.mocked(equipListApi.publish);
 const scope = vi.mocked(useProjectScope);
 
 const PROJECT_ID = '00000000-0000-0000-0000-000000000001';
-
-/** 一行设备（只填必填字段 · 其余按用例覆盖）。 */
-function row(overrides: Partial<EquipListResponse>): EquipListResponse {
-  return {
-    equipment_id: 'eq-1',
-    equipment_type_project_id: PROJECT_ID,
-    type_code: 'PUMP',
-    equipment_name: '泵',
-    equipment_status: 'A',
-    sign_status: 'CHECKED',
-    actual_data_status: 'CONFIRMED',
-    project_id: PROJECT_ID,
-    workspace_id: 'w1',
-    ...overrides,
-  };
-}
 
 /** 设项目作用域（`roleInProject` = 当前项目里的角色）。 */
 function setScope(roleInProject: string | null): void {
@@ -68,11 +50,25 @@ function setScope(roleInProject: string | null): void {
 
 beforeEach(() => {
   list.mockReset();
+  previewApi.mockReset();
   publish.mockReset();
   scope.mockReset();
   useAuth.setState({ role: null, accessToken: null });
   setScope('PROJECT_LEAD');
   list.mockResolvedValue({ items: [], total: 0, limit: 500, offset: 0 });
+  previewApi.mockResolvedValue({
+    syncing_count: 0,
+    need_recalc_count: 0,
+    syncing_equipment_ids: [],
+    need_recalc_equipment_ids: [],
+    total_equipment_count: 0,
+    not_checked_count: 0,
+    not_checked_equipment_ids: [],
+    unknown_source_count: 0,
+    unknown_source_equipment_ids: [],
+    window_age_seconds: null,
+    oldest_change_at: null,
+  });
   publish.mockResolvedValue({
     deliverable_id: 'd-1',
     deliverable_version_id: 'v-1',
@@ -108,6 +104,7 @@ describe('EquipListPublishPage —— 权限（B3-1）', () => {
     expect(screen.queryByTestId('equip-list-publish-submit')).toBeNull();
     // ⚠️ **判据 = 请求数 0**（预览也不发 ⇒ 无权的人连读都不触发）
     expect(list).not.toHaveBeenCalled();
+    expect(previewApi).not.toHaveBeenCalled();
     expect(publish).not.toHaveBeenCalled();
   });
 });
@@ -139,34 +136,32 @@ describe('设备台账页的发布入口 —— 同样按角色隐藏（B3-1）'
   });
 });
 
-describe('EquipListPublishPage —— 预览口径（与后端逐字一致）', () => {
-  it('同步中 / 待重算 / 未签审 三个计数与后端判据一致', async () => {
+describe('EquipListPublishPage —— 预览计数来自后端端点（TODO-353）', () => {
+  it('4 类计数（含来源未知）直接显示后端快照，不读设备行', async () => {
     useAuth.setState({ role: 'DESIGNER', accessToken: 't' });
-    list.mockResolvedValue({
-      items: [
-        // 同步中：来源 CHANGED + 设备 CHECKED + 非 NEED_RECALC
-        row({ equipment_id: 'eq-sync', source_sign_status: 'CHANGED' }),
-        // 待重算（**同时**也是未签审？—— 不，这行是 CHECKED）
-        row({ equipment_id: 'eq-recalc', actual_data_status: 'NEED_RECALC' }),
-        // 未签审：DRAFT
-        row({ equipment_id: 'eq-draft', sign_status: 'DRAFT' }),
-        // 来源已变但设备仍 CHECKED **且** 是 NEED_RECALC ⇒ 只算待重算
-        row({ equipment_id: 'eq-both', actual_data_status: 'NEED_RECALC', source_sign_status: 'STALE' }),
-      ],
-      total: 4,
-      limit: 500,
-      offset: 0,
+    previewApi.mockResolvedValue({
+      syncing_count: 1,
+      need_recalc_count: 2,
+      syncing_equipment_ids: ['eq-sync'],
+      need_recalc_equipment_ids: ['eq-recalc'],
+      total_equipment_count: 4,
+      not_checked_count: 1,
+      not_checked_equipment_ids: ['eq-draft'],
+      unknown_source_count: 3,
+      unknown_source_equipment_ids: ['eq-unknown'],
+      window_age_seconds: 42,
+      oldest_change_at: '2026-12-19T01:00:00Z',
     });
     render(<EquipListPublishPage />);
     await waitFor(() =>
       expect(screen.getByTestId('equip-list-publish-preview-total').textContent).toBe('4'),
     );
+    expect(previewApi).toHaveBeenCalledWith(PROJECT_ID);
+    expect(list).not.toHaveBeenCalled();
     expect(screen.getByTestId('equip-list-publish-preview-syncing').textContent).toBe('1');
     expect(screen.getByTestId('equip-list-publish-preview-need-recalc').textContent).toBe('2');
-    // ⚠️ 后端 `non_checked_predicate()` **不**排除 NEED_RECALC ⇒ 未签审 = 1（只有 DRAFT 那行）
     expect(screen.getByTestId('equip-list-publish-preview-not-checked').textContent).toBe('1');
-    // ⚠️ 「来源未知」客户端**算不出来** ⇒ 不编数字
-    expect(screen.getByTestId('equip-list-publish-preview-unknown-source').textContent).toContain('服务端判定');
+    expect(screen.getByTestId('equip-list-publish-preview-unknown-source').textContent).toBe('3');
   });
 });
 

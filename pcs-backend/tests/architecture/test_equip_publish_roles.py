@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -41,6 +42,9 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 _ROLES_REL = Path("pcs-frontend") / "src" / "constants" / "equipPublishRoles.json"
 #: 后端发布端点源码
 _ENDPOINT_REL = Path("pcs-backend") / "app" / "api" / "v1" / "equip_list.py"
+#: 前端发布向导页 / API 客户端（判据来源守卫 · TODO-353）
+_PAGE_REL = Path("pcs-frontend") / "src" / "pages" / "equip" / "EquipListPublishPage.tsx"
+_API_REL = Path("pcs-frontend") / "src" / "api" / "equipList.ts"
 
 #: 前端**包**目录（相对仓库根）
 _FRONTEND_DIR = _REPO_ROOT / "pcs-frontend"
@@ -73,8 +77,8 @@ def _string_literals(node: ast.AST | None) -> list[str]:
     ]
 
 
-def _backend_publish_roles() -> tuple[list[str], list[str]]:
-    """从后端**源码**里取发布端点的两组角色（AST ⇒ 不 import、不执行）。
+def _backend_endpoint_roles(func_name: str) -> tuple[list[str], list[str]]:
+    """从后端**源码**里取某端点函数的两组角色（AST ⇒ 不 import、不执行）。
 
     返回 `(全局角色, 项目内角色)`。
     """
@@ -99,7 +103,7 @@ def _backend_publish_roles() -> tuple[list[str], list[str]]:
     for node in ast.walk(tree):
         if not (
             isinstance(node, ast.AsyncFunctionDef)
-            and node.name == "publish_equipment_list"
+            and node.name == func_name
         ):
             continue
         global_roles: list[str] = []
@@ -119,9 +123,13 @@ def _backend_publish_roles() -> tuple[list[str], list[str]]:
         return global_roles, project_roles
 
     raise AssertionError(
-        "后端找不到 `publish_equipment_list` 端点 ⇒ 守卫失效"
+        f"后端找不到 `{func_name}` 端点 ⇒ 守卫失效"
         "（端点被改名 / 挪走 ⇒ 请同步改这条守卫）"
     )
+
+
+def _backend_publish_roles() -> tuple[list[str], list[str]]:
+    return _backend_endpoint_roles("publish_equipment_list")
 
 
 def _frontend_roles() -> dict[str, list[str]]:
@@ -170,3 +178,89 @@ def test_两组角色都不为空() -> None:
     frontend = _frontend_roles()
     assert frontend["global"], "全局发布角色空了 ⇒ 没有人能发布"
     assert frontend["project"], "项目内发布角色空了 ⇒ 纯项目负责人永远发不了"
+
+
+# ---------------------------------------------------------------------------
+# 判据来源守卫（TODO-353 · 批 9）：预览计数必须来自后端同一判据源
+# ---------------------------------------------------------------------------
+
+
+def _endpoint_function(name: str) -> ast.AsyncFunctionDef:
+    tree = ast.parse((_REPO_ROOT / _ENDPOINT_REL).read_text(encoding="utf-8"))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == name:
+            return node
+    raise AssertionError(f"后端找不到 `{name}` 端点 ⇒ 守卫失效")
+
+
+def test_预览端点与发布端点角色口径一致() -> None:
+    """预览是只读入口，但角色口径必须与发布闸逐字一致（不得放宽）。"""
+    assert sorted(_backend_endpoint_roles("preview_equipment_list_publish")) == sorted(
+        _backend_endpoint_roles("publish_equipment_list")
+    ), "预览端点与发布端点的角色口径漂移"
+
+
+def test_预览端点复用发布闸判据且只读不加锁() -> None:
+    """预览端点必须调 `assess_publish_window(..., lock=False)` + `to_window_snapshot`，
+    不得自己写 SQL 判据（否则会与发布闸形成第二份真相）。"""
+    fn = _endpoint_function("preview_equipment_list_publish")
+    calls = [
+        n for n in ast.walk(fn) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+    ]
+    call_names = {c.func.id for c in calls}
+    assert "assess_publish_window" in call_names, "预览端点没有复用发布窗口评估"
+    assert "to_window_snapshot" in call_names, "预览端点必须经统一序列化出口返回"
+    assert "select" not in call_names and "exists" not in call_names, (
+        "预览端点不许自己写 SQL 判据"
+    )
+
+    assess_calls = [c for c in calls if c.func.id == "assess_publish_window"]
+    assert any(
+        any(
+            kw.arg == "lock"
+            and isinstance(kw.value, ast.Constant)
+            and kw.value.value is False
+            for kw in c.keywords
+        )
+        for c in assess_calls
+    ), "GET 预览必须显式 lock=False（不得锁设备行）"
+
+    names = {n.id for n in ast.walk(fn) if isinstance(n, ast.Name)}
+    assert not names & {
+        "_syncing_stmt",
+        "_need_recalc_stmt",
+        "non_checked_stmt",
+        "unknown_source_stmt",
+        "non_checked_predicate",
+        "unknown_source_predicate",
+    }, "预览端点直接引用了上游 SQL 判据 ⇒ 应统一经 assess_publish_window"
+
+
+def test_前端发布向导不复刻判据并调用后端预览端点() -> None:
+    """前端 `EquipListPublishPage` 只消费后端计数，不许再自己判设备行字段。"""
+    page_path = _REPO_ROOT / _PAGE_REL
+    api_path = _REPO_ROOT / _API_REL
+    assert page_path.is_file(), f"前端发布向导页不见了：{_PAGE_REL}"
+    assert api_path.is_file(), f"前端设备台账 API 客户端不见了：{_API_REL}"
+
+    page = page_path.read_text(encoding="utf-8")
+    assert re.search(r"equipListApi\s*\.\s*preview\s*\(", page), (
+        "发布向导必须调后端预览端点取计数"
+    )
+    for token in (
+        "actual_data_status",
+        "source_sign_status",
+        "SYNCING_SOURCE_STATES",
+        "summarize(",
+        "NEED_RECALC",
+        "PREVIEW_LIMIT",
+        "sign_status === 'CHECKED'",
+    ):
+        assert token not in page, (
+            f"发布向导里出现客户端判据 token `{token}` ⇒ 两份真相会静默漂移"
+        )
+
+    api_src = api_path.read_text(encoding="utf-8")
+    assert "/equipment-list/publish/preview" in api_src, (
+        "前端 API 客户端缺少发布预览端点路径"
+    )

@@ -454,3 +454,113 @@ async def test_发布件ctx带项目号(
 
     assert captured["ctx"]["project_no"] == project.project_no
     assert captured["ctx"]["doc_no"]
+
+
+# ---------------------------------------------------------------------------
+# 发布前预览（TODO-353 · 批 9）
+# ---------------------------------------------------------------------------
+
+
+async def _add_equipment(db_session, project_id: uuid.UUID, **overrides):
+    """给项目补一条设备行（用已有设备行的 workspace_id / 项目工作区）。"""
+    from app.models.equipment import EquipmentList
+
+    base = (
+        await db_session.execute(
+            select(EquipmentList).where(EquipmentList.project_id == project_id).limit(1)
+        )
+    ).scalar_one()
+    defaults = {
+        "equipment_id": uuid.uuid4(),
+        "project_id": project_id,
+        "workspace_id": base.workspace_id,
+        "equipment_type_project_id": project_id,
+        "type_code": "PUMP",
+        "equipment_name": "附加设备",
+        "tag_number": f"T-{uuid.uuid4().hex[:6]}",
+        "source_module": "PUMP",
+        "source_record_id": None,
+        "sign_status": RecordSignStatus9.CHECKED,
+        "actual_data_status": ActualDataStatus.NOT_ENTERED,
+        "equipment_status": "A",
+    }
+    defaults.update(overrides)
+    row = EquipmentList(**defaults)
+    db_session.add(row)
+    await db_session.commit()
+    return row.equipment_id
+
+
+async def test_预览返回四类计数_与发布409的detail一致(
+    strict_client, db_session, grant_project
+):
+    """预览 200 直接给 4 类计数（含来源未知），且与发布闸 409 的 detail 同源。"""
+    pid, _eqid = await _mk_project(db_session, source_status=RecordSignStatus9.STALE)
+    await _add_equipment(
+        db_session,
+        pid,
+        actual_data_status=ActualDataStatus.NEED_RECALC,
+    )
+    await _add_equipment(
+        db_session,
+        pid,
+        sign_status=RecordSignStatus9.DRAFT,
+        source_module=None,
+    )
+    me = uuid.uuid4()
+    await grant_project(me, pid)
+
+    preview = await strict_client.get(
+        "/api/v1/equipment-list/publish/preview",
+        params={"project_id": str(pid)},
+        headers=_tok(me),
+    )
+    assert preview.status_code == 200, preview.text
+    p = preview.json()
+    assert p["total_equipment_count"] == 3
+    assert p["syncing_count"] == 1
+    assert p["need_recalc_count"] == 1
+    assert p["not_checked_count"] == 1
+    assert p["unknown_source_count"] == 1
+
+    blocked = await strict_client.post(
+        "/api/v1/equipment-list/publish",
+        json={"project_id": str(pid)},
+        headers=_tok(me),
+    )
+    assert blocked.status_code == 409, blocked.text
+    detail = blocked.json()["detail"]
+    for key in (
+        "syncing_count",
+        "need_recalc_count",
+        "not_checked_count",
+        "unknown_source_count",
+        "total_equipment_count",
+    ):
+        assert p[key] == detail[key], f"{key} 预览与发布闸漂移"
+
+
+async def test_预览_无项目授权404(strict_client, db_session):
+    pid, _eqid = await _mk_project(db_session)
+    me = uuid.uuid4()
+
+    r = await strict_client.get(
+        "/api/v1/equipment-list/publish/preview",
+        params={"project_id": str(pid)},
+        headers=_tok(me),
+    )
+    assert r.status_code == 404, r.text
+
+
+async def test_预览_角色不足403(strict_client, db_session, grant_project):
+    pid, _eqid = await _mk_project(db_session)
+    me = uuid.uuid4()
+    await grant_project(me, pid, role_in_project="REVIEWER")
+
+    r = await strict_client.get(
+        "/api/v1/equipment-list/publish/preview",
+        params={"project_id": str(pid)},
+        headers=_tok(me, role="VIEWER"),
+    )
+    assert r.status_code == 403, r.text
+

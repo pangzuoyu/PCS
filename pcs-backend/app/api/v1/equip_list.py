@@ -33,6 +33,7 @@ from app.schemas.equip_list import (
     EquipmentListPublishRequest,
     EquipmentListPublishResponse,
     EquipListBulkSyncRequest,
+    PublishWindowSnapshot,
     EquipListBulkSyncResponse,
     EquipListListResponse,
     EquipListResponse,
@@ -50,6 +51,7 @@ from app.services.equip_list.issuance import (
 )
 from app.services.equip_list.publish import (
     WindowAcceptance,
+    assess_publish_window,
     assert_publish_allowed,
     equipment_ledger_fingerprint,
     to_window_snapshot,
@@ -697,6 +699,48 @@ async def bulk_sync_equipment(
 #: ⇒ 触发事实：全局角色表里**没有** `PROJECT_LEAD`（它只在项目侧）
 #: ⇒ ⇒ ⇒ 只看全局闸 ⇒ 纯项目负责人**必然 403** ⇒ ⇒ ⇒ 与 P2 字面冲突。
 _PUBLISH_PROJECT_ROLES: tuple[str, ...] = ("DESIGNER", "PROJECT_LEAD")
+
+
+@router.get(
+    "/publish/preview",
+    response_model=PublishWindowSnapshot,
+    responses={
+        403: {
+            "model": ErrorResponse,
+            "description": (
+                "角色不足：全局角色不在 {DESIGNER, PROCESS_CONTROLLER, SYSTEM_ADMIN}"
+                " **且** 项目内角色不在 {DESIGNER, PROJECT_LEAD}"
+                "（`code=PROJECT_ROLE_FORBIDDEN`）"
+            ),
+        },
+    },
+)
+async def preview_equipment_list_publish(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    user: Annotated[_Actor, Depends(current_actor)],
+    project_id: uuid.UUID = Query(..., description="要预览发布窗口的项目"),
+) -> PublishWindowSnapshot:
+    """发布前预览的 **4 类计数**（只读 · 与发布闸同一判据源 · TODO-353）。"""
+    try:
+        require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    except PcsError as exc:
+        if getattr(exc, "code", None) != "ROLE_FORBIDDEN":
+            raise
+        await require_project_role(
+            db,
+            user_id=user.user_id,
+            project_id=project_id,
+            allowed_roles=_PUBLISH_PROJECT_ROLES,
+            actor_roles=list(user.roles),
+        )
+    await check_project_access_or_404(
+        db,
+        user_id=user.user_id,
+        project_id=project_id,
+        actor_roles=list(user.roles),
+    )
+    window = await assess_publish_window(db, project_id, lock=False)
+    return to_window_snapshot(window)
 
 
 @router.post(

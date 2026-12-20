@@ -22,6 +22,32 @@ import {
 } from "../seed/projects";
 import { isAuthed } from "../fixtures";
 
+function buildPublishWindow(items: typeof seedEquipmentList) {
+  const syncing = items.filter(
+    (e) =>
+      e.sign_status === "CHECKED" &&
+      (e.source_sign_status === "STALE" ||
+        e.source_sign_status === "CHANGE_PENDING" ||
+        e.source_sign_status === "CHANGED"),
+  );
+  const needRecalc = items.filter((e) => e.actual_data_status === "NEED_RECALC");
+  const notChecked = items.filter((e) => e.sign_status !== "CHECKED");
+  const unknownSource = items.filter((e) => !e.source_module);
+  return {
+    syncing_count: syncing.length,
+    need_recalc_count: needRecalc.length,
+    syncing_equipment_ids: syncing.map((e) => e.equipment_id),
+    need_recalc_equipment_ids: needRecalc.map((e) => e.equipment_id),
+    total_equipment_count: items.length,
+    not_checked_count: notChecked.length,
+    not_checked_equipment_ids: notChecked.map((e) => e.equipment_id),
+    unknown_source_count: unknownSource.length,
+    unknown_source_equipment_ids: unknownSource.map((e) => e.equipment_id),
+    window_age_seconds: 42,
+    oldest_change_at: "2026-12-19T01:00:00Z",
+  };
+}
+
 export const contractGroupHandlers = [
   // === 健康检查（SPEC §6.23 / P9A-NOT-006）===
   // ⚠️ 此前**没有 mock** ⇒ 每个页面都报一次 404（控制台红）⇒ `MainLayout`
@@ -100,6 +126,13 @@ export const contractGroupHandlers = [
   // ⇒ ⇒ ⇒ 前端靠它渲染「哪几台在窗口里」（4 类计数 + ≤20 个 id 样本）。
   // ⚠️ **刻意不复刻 `NEED_RECALC` 硬阻断**：种子设备里恒有 1 台待重算
   // ⇒ ⇒ ⇒ 复刻的话 mock **永远 409** ⇒ ⇒ ⇒ 成功路径在 dev 里演不出来。
+  // ⚠️ 预览端点（TODO-353 · 批 9）直接返回同一个窗口快照。
+  http.get("/api/v1/equipment-list/publish/preview", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const projectId = new URL(request.url).searchParams.get("project_id");
+    const items = seedEquipmentList.filter((e) => !projectId || e.project_id === projectId);
+    return HttpResponse.json(buildPublishWindow(items));
+  }),
   http.post("/api/v1/equipment-list/publish", async ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
     const body = (await request.json()) as {
@@ -109,29 +142,7 @@ export const contractGroupHandlers = [
     const items = seedEquipmentList.filter(
       (e) => !body.project_id || e.project_id === body.project_id,
     );
-    const syncing = items.filter(
-      (e) =>
-        e.sign_status === "CHECKED" &&
-        (e.source_sign_status === "STALE" ||
-          e.source_sign_status === "CHANGE_PENDING" ||
-          e.source_sign_status === "CHANGED"),
-    );
-    const needRecalc = items.filter((e) => e.actual_data_status === "NEED_RECALC");
-    const notChecked = items.filter((e) => e.sign_status !== "CHECKED");
-    const unknownSource = items.filter((e) => !e.source_module);
-    const window = {
-      syncing_count: syncing.length,
-      need_recalc_count: needRecalc.length,
-      syncing_equipment_ids: syncing.map((e) => e.equipment_id),
-      need_recalc_equipment_ids: needRecalc.map((e) => e.equipment_id),
-      total_equipment_count: items.length,
-      not_checked_count: notChecked.length,
-      not_checked_equipment_ids: notChecked.map((e) => e.equipment_id),
-      unknown_source_count: unknownSource.length,
-      unknown_source_equipment_ids: unknownSource.map((e) => e.equipment_id),
-      window_age_seconds: 42,
-      oldest_change_at: "2026-12-19T01:00:00Z",
-    };
+    const window = buildPublishWindow(items);
     const accepted = body.accept_window ?? null;
     if (!accepted) {
       return HttpResponse.json(

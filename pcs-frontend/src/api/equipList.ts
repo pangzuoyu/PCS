@@ -56,7 +56,8 @@ export type EquipmentListPublishResponse = components['schemas']['EquipmentListP
  * 发布窗口快照（契约 `PublishWindowSnapshot`）。
  *
  * ⚠️ **409 的 `detail` 就是它**（`EQUIP_LIST_PUBLISH_*` 九个码都带）
- * ⇒ ⇒ ⇒ 前端靠它渲染「哪几台在窗口里」（4 类计数 + ≤20 个 id 样本）。
+ * ⇒ ⇒ ⇒ 前端靠它渲染「哪几台在窗口里」（4 类计数 + ≤20 个 id 样本）；
+ * 预览端点 `GET /equipment-list/publish/preview` 也返回同一形状。
  */
 export type PublishWindowSnapshot = components['schemas']['PublishWindowSnapshot'];
 
@@ -71,6 +72,14 @@ export const equipListApi = {
   /** GET /api/v1/equipment-list/{equipment_id}（单条）。 */
   get: (equipmentId: string): Promise<EquipListItem> =>
     api.get<EquipListItem>(`/equipment-list/${equipmentId}`).then((r) => r.data),
+
+  /** GET /api/v1/equipment-list/publish/preview（发布前 4 类计数 · 服务端判据）。 */
+  preview: (projectId: string): Promise<PublishWindowSnapshot> =>
+    api
+      .get<PublishWindowSnapshot>('/equipment-list/publish/preview', {
+        params: { project_id: projectId },
+      })
+      .then((r) => r.data),
 
   /**
    * POST /api/v1/equipment-list/publish（发布设备一览表）。

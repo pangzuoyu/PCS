@@ -42,6 +42,11 @@ const MOCK_WINDOW = {
 };
 
 const server = setupServer(
+  http.get('/api/v1/equipment-list/publish/preview', ({ request }) => {
+    lastUrl = request.url;
+    lastMethod = request.method;
+    return HttpResponse.json(MOCK_WINDOW);
+  }),
   http.post('/api/v1/equipment-list/publish', async ({ request }) => {
     lastUrl = request.url;
     lastMethod = request.method;
@@ -114,5 +119,25 @@ describe('equipListApi.publish —— 端点形状 + 请求体逐字', () => {
       unknown_source_count: 0,
     });
     expect((detail as { syncing_equipment_ids: string[] }).syncing_equipment_ids).toHaveLength(1);
+  });
+});
+
+describe('equipListApi.preview —— 预览端点形状（TODO-353）', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterAll(() => server.close());
+  beforeEach(() => {
+    lastUrl = '';
+    lastMethod = '';
+    lastBody = null;
+  });
+
+  it('preview ⇒ GET /equipment-list/publish/preview?project_id=…', async () => {
+    const res = await equipListApi.preview(PROJECT_ID);
+
+    expect(lastMethod).toBe('GET');
+    expect(lastUrl).toContain('/api/v1/equipment-list/publish/preview');
+    expect(new URL(lastUrl).searchParams.get('project_id')).toBe(PROJECT_ID);
+    expect(res.unknown_source_count).toBe(0);
+    expect(res.total_equipment_count).toBe(3);
   });
 });

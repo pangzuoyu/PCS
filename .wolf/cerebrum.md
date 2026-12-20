@@ -822,6 +822,15 @@ record-scoped 端点上，守卫抛的 404 与端点自己抛的 404 **状态码
 ⇒ ⇒ ⇒ 改基线**必须写明理由**（`scripts/default_lane_skip_baseline.txt` 内的注释）
 ⇒ ⇒ ⇒ ⚠️ **别把「基线 +1」当成例行** ⇒ ⇒ ⇒ 每次都要给出上面那条反证。
 
+#### **新增带项目守卫的端点 ⇒ 先加进 `POSITIVE_CASES`，否则默认车道 skip +1 判红**（2026-12-20 · 批 9）
+
+`tests/api/v1/test_guard_matrix_strict.py` 的 `S1_CASES` 由审计脚本**自动生成** ⇒
+新增带项目守卫端点后，`test_granted_caller_is_not_guard_404` 会因「未登记」**按设计 skip**
+⇒ 默认车道 skip 394 → **395** ⇒ 超预算 EXIT=1 ⇒ 看着像退化。
+⇒ ⇒ ⇒ 正解（批 9 实测）：把 `(method, path)` 加进 `POSITIVE_CASES`（不是抬预算）
+⇒ 有权时预览返回 200 快照 ⇒ skip 回到 394。⚠️ 只有真正缺领域种子、有权也 404 的端点
+才进 `DEFERRED_POSITIVE` 并写明原因（棘轮只许减不许增）。
+
 #### **ORM `CheckConstraint` 在**内存 SQLite** 单测里**也**生效 ⇒ ⇒ ⇒ 「DB 不可能」的用例要改写成断言**（2026-12-16 · 裁决实施批 I）
 
 单测**从 ORM metadata 建表** ⇒ ⇒ ⇒ ORM 上的 `CheckConstraint` 在 SQLite 里**同样**

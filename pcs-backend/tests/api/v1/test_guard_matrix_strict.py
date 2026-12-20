@@ -90,6 +90,8 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/deliverables"),
         ("GET", "/equipment-deletion-audit"),
         ("GET", "/equipment-list"),
+        # 批 9（TODO-353）：只读预览端点（项目守卫 + 发布角色闸）⇒ 有权时返回 200 快照。
+        ("GET", "/equipment-list/publish/preview"),
         ("GET", "/filtration/results"),
         ("GET", "/flare/results"),
         ("GET", "/open-channel/results"),

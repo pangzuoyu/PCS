@@ -10339,6 +10339,78 @@
         }
       }
     },
+    "/api/v1/equipment-list/publish/preview": {
+      "get": {
+        "tags": [
+          "equipment-list"
+        ],
+        "summary": "Preview Equipment List Publish",
+        "description": "发布前预览的 **4 类计数**（只读 · 与发布闸同一判据源 · TODO-353）。",
+        "operationId": "preview_equipment_list_publish_api_v1_equipment_list_publish_preview_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "要预览发布窗口的项目",
+              "title": "Project Id"
+            },
+            "description": "要预览发布窗口的项目"
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishWindowSnapshot"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色不足：全局角色不在 {DESIGNER, PROCESS_CONTROLLER, SYSTEM_ADMIN} **且** 项目内角色不在 {DESIGNER, PROJECT_LEAD}（`code=PROJECT_ROLE_FORBIDDEN`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/equipment-list/publish": {
       "post": {
         "tags": [

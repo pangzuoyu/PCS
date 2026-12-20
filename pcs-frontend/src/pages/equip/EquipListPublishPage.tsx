@@ -16,12 +16,11 @@
  * ⚠️ **硬阻断声明也救不了**（后端闸的顺序：内容闸在窗口闸**之前**）：
  * 待重算 / 未签审 / 来源未知 ⇒ 一律 409 ⇒ ⇒ ⇒ 声明窗口**过不去**。
  *
- * ## 预览是**咨询性**的（**不是**真相源）
+ * ## 预览计数由**后端**返回（TODO-353 · 批 9）
  *
- * 预览由**客户端**聚合当前项目的设备行 ⇒ 「同步中 / 待重算 / 未签审」三类
- * 与后端 `publish.py` **逐字一致** ⇒ ⇒ ⇒ 但「**来源未知**」客户端**算不出来**
- * （前端没有后端那 8 个来源模块的真值 ⇒ 前端的来源清单只有 6 项）
- * ⇒ ⇒ ⇒ **服务端 409 的 `detail` 才是真相**（详见本批 NOTE）。
+ * `GET /api/v1/equipment-list/publish/preview` 复用发布闸同一判据源
+ * ⇒ ⇒ ⇒ 4 类计数（同步中 / 待重算 / 未签审 / 来源未知）与 409 `detail` 同源
+ * ⇒ ⇒ ⇒ 前端不再复刻判据；409 的 `detail` 仍是发布被拒时的权威快照。
  *
  * ## 权限（B3-1）
  *
@@ -49,74 +48,20 @@ import { equipListApi } from '../../api/equipList';
 import type {
   EquipmentListPublishRequest,
   EquipmentListPublishResponse,
-  EquipListItem,
   PublishWindowSnapshot,
 } from '../../api/equipList';
 import { errorText, extractPcsError } from '../../api/errors';
 import { canPublish } from '../../constants/equipPublish';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { useAuth } from '../../store/auth';
-import type { RecordSignStatus } from '../../types/records';
 
 /** 窗口上限（后端 `app/services/equip_list/publish.py::MAX_WINDOW_SECONDS`）。 */
 const MAX_WINDOW_SECONDS = 300;
-
-/** 预览一次最多取的行数（后端 `GET /equipment-list` 的 `limit` 上限 500）。 */
-const PREVIEW_LIMIT = 500;
-
-/**
- * 「同步中」的来源状态 —— 与后端
- * `publish_readiness.py::SYNCING_SOURCE_STATES` **逐字一致**。
- */
-const SYNCING_SOURCE_STATES: readonly RecordSignStatus[] = [
-  'STALE',
-  'CHANGE_PENDING',
-  'CHANGED',
-];
 
 /** 表单值（两个字段**只在勾了「声明」时**才存在）。 */
 interface PublishFormValues {
   window_seconds?: number;
   reason?: string;
-}
-
-/** 客户端预览的聚合结果。 */
-interface PreviewSummary {
-  total: number;
-  syncing: number;
-  needRecalc: number;
-  notChecked: number;
-}
-
-/**
- * 客户端聚合 —— 口径**逐字照后端**（`publish.py` / `publish_readiness.py`）。
- *
- * ⚠️ 「未签审」这一类**不**排除「待重算」（后端 `non_checked_predicate()` 就是
- * `sign_status != CHECKED`）⇒ ⇒ ⇒ 一行可以同时落进两类 ⇒ ⇒ ⇒ 这里也**不**排除
- * ⇒ ⇒ ⇒ 两边的计数**逐字对得上**。
- */
-function summarize(rows: EquipListItem[]): PreviewSummary {
-  let syncing = 0;
-  let needRecalc = 0;
-  let notChecked = 0;
-  for (const row of rows) {
-    const isNeedRecalc = row.actual_data_status === 'NEED_RECALC';
-    const isChecked = row.sign_status === 'CHECKED';
-    const source = row.source_sign_status;
-    // ⚠️ 后端 `_syncing_stmt` = `sign_status == CHECKED` ∧ `actual_data_status != NEED_RECALC`
-    //    ∧ **来源**已变（`source_sign_status`）⇒ ⇒ ⇒ 三个条件缺一不可。
-    if (
-      !isNeedRecalc &&
-      isChecked &&
-      source != null &&
-      SYNCING_SOURCE_STATES.includes(source)
-    ) {
-      syncing += 1;
-    }
-    if (isNeedRecalc) needRecalc += 1;
-    if (!isChecked) notChecked += 1;
-  }
-  return { total: rows.length, syncing, needRecalc, notChecked };
 }
 
 /** 从 409 的 `detail` 里取窗口快照（形状不对 ⇒ `null`，不编）。 */
@@ -155,8 +100,7 @@ export function EquipListPublishPage(): JSX.Element {
 
   const [form] = Form.useForm<PublishFormValues>();
   const [declare, setDeclare] = useState(false);
-  const [rows, setRows] = useState<EquipListItem[]>([]);
-  const [total, setTotal] = useState(0);
+  const [preview, setPreview] = useState<PublishWindowSnapshot | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -172,17 +116,16 @@ export function EquipListPublishPage(): JSX.Element {
     let cancelled = false;
     setPreviewLoading(true);
     equipListApi
-      .list({ project_id: projectId, limit: PREVIEW_LIMIT })
+      .preview(projectId)
       .then((res) => {
         if (cancelled) return;
-        setRows(res.items ?? []);
-        setTotal(res.total ?? 0);
+        setPreview(res);
         setPreviewError(null);
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setRows([]);
-        setPreviewError(errorText(err, '设备台账预览加载失败'));
+        setPreview(null);
+        setPreviewError(errorText(err, '发布预览加载失败'));
       })
       .finally(() => {
         if (!cancelled) setPreviewLoading(false);
@@ -191,8 +134,6 @@ export function EquipListPublishPage(): JSX.Element {
       cancelled = true;
     };
   }, [allowed, projectId]);
-
-  const preview = useMemo(() => summarize(rows), [rows]);
 
   function onToggleDeclare(next: boolean): void {
     setDeclare(next);
@@ -257,8 +198,6 @@ export function EquipListPublishPage(): JSX.Element {
     );
   }
 
-  const truncated = total > rows.length;
-
   return (
     <div data-testid="equip-list-publish-page">
       <Typography.Title level={3} style={{ marginTop: 0 }}>
@@ -271,33 +210,36 @@ export function EquipListPublishPage(): JSX.Element {
       <Card title="发布前预览" size="small" style={{ marginBottom: 16 }}>
         {previewError ? (
           <Alert type="error" showIcon message={previewError} data-testid="equip-list-publish-preview-error" />
-        ) : previewLoading ? (
+        ) : previewLoading || !preview ? (
           <Spin data-testid="equip-list-publish-preview-loading" />
         ) : (
-          <>
-            <Descriptions bordered size="small" column={2}>
-              <Descriptions.Item label="设备总数">
-                <span data-testid="equip-list-publish-preview-total">{preview.total}</span>
-              </Descriptions.Item>
-              <Descriptions.Item label="同步中">
-                <span data-testid="equip-list-publish-preview-syncing">{preview.syncing}</span>
-              </Descriptions.Item>
-              <Descriptions.Item label="待重算">
-                <span data-testid="equip-list-publish-preview-need-recalc">{preview.needRecalc}</span>
-              </Descriptions.Item>
-              <Descriptions.Item label="未签审">
-                <span data-testid="equip-list-publish-preview-not-checked">{preview.notChecked}</span>
-              </Descriptions.Item>
-              <Descriptions.Item label="来源未知" span={2}>
-                <span data-testid="equip-list-publish-preview-unknown-source">—（服务端判定）</span>
-              </Descriptions.Item>
-            </Descriptions>
-            {truncated ? (
-              <Typography.Paragraph type="warning" style={{ marginTop: 8, marginBottom: 0 }}>
-                预览只覆盖前 {rows.length} / 共 {total} 行 ⇒ 上述计数是下界（最终以服务端判定为准）。
-              </Typography.Paragraph>
-            ) : null}
-          </>
+          <Descriptions bordered size="small" column={2}>
+            <Descriptions.Item label="设备总数">
+              <span data-testid="equip-list-publish-preview-total">
+                {preview.total_equipment_count}
+              </span>
+            </Descriptions.Item>
+            <Descriptions.Item label="同步中">
+              <span data-testid="equip-list-publish-preview-syncing">
+                {preview.syncing_count}
+              </span>
+            </Descriptions.Item>
+            <Descriptions.Item label="待重算">
+              <span data-testid="equip-list-publish-preview-need-recalc">
+                {preview.need_recalc_count}
+              </span>
+            </Descriptions.Item>
+            <Descriptions.Item label="未签审">
+              <span data-testid="equip-list-publish-preview-not-checked">
+                {preview.not_checked_count}
+              </span>
+            </Descriptions.Item>
+            <Descriptions.Item label="来源未知" span={2}>
+              <span data-testid="equip-list-publish-preview-unknown-source">
+                {preview.unknown_source_count}
+              </span>
+            </Descriptions.Item>
+          </Descriptions>
         )}
       </Card>
 

@@ -18,12 +18,12 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 319 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 320 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（12 条）⇒ ⇒ **已关闭**的 319 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（11 条）⇒ ⇒ **已关闭**的 320 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
@@ -37,7 +37,6 @@
 | `TODO-329` | 🟡 | `deliverables.matrix_id` 语义**降级**为「默认矩阵」（仍 NOT NULL）⇒ 将来 nullable / 删除 ⇒ **待裁** |
 | `TODO-331` | 🟡 | 签发闸「矩阵已绑」被**放宽**为「两张绑定表任一命中即算已绑」⇒ **偏离登记** |
 | `TODO-348` | 🟡 | AI 端点的**可观测契约变了**（已认证 + 无项目上下文：501 → 403）⇒ 需确认闸序 |
-| `TODO-353` | 🟡 | 前端「**同步中**」判据是后端判据的**客户端复刻** ⇒ ⇒ 两份真相 |
 | `TODO-354` | 🟡 | 真实 LDAP 登录的**前端表单**仍未做（`TODO-290` 的另一半） |
 
 
@@ -1018,35 +1017,6 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 **关联**：`TODO-150`（已闭 · 本条是它的**对外可见面**）。
 
 
-## TODO-353: 前端「**同步中**」判据是后端判据的**客户端复刻** ⇒ ⇒ 两份真相 🟡
-
-**现象**（2026-12-19 · 批 3 Task 4 实施时登记 · 见 NOTE §2.2 / §6）：
-
-发布向导页的「发布前预览」里有 **4 类计数**，其中 **3 类**客户端**逐字复刻**了后端判据：
-
-| 类别 | 客户端判据 | 后端 |
-|---|---|---|
-| 同步中 | `sign_status=='CHECKED'` ∧ `actual_data_status!=='NEED_RECALC'` ∧ `source_sign_status ∈ {STALE, CHANGE_PENDING, CHANGED}` | `publish.py::_syncing_stmt` |
-| 待重算 | `actual_data_status=='NEED_RECALC'` | `publish.py::_need_recalc_stmt` |
-| 未签审 | `sign_status!=='CHECKED'`（**不**排除 `NEED_RECALC` ⇒ 一行可落两类）| `publish_readiness.py::non_checked_predicate()` |
-
-⚠️ **第 4 类「来源未知」客户端算不出来**（前端没有后端那 8 个来源模块的真值 ⇒ 登记 `TODO-350`）
-⇒ ⇒ ⇒ 那一栏显示「**—（服务端判定）**」⇒ ⇒ ⇒ 真相 = 服务端 409 的窗口快照。
-
-**风险**：后端**改**判据 ⇒ ⇒ ⇒ 前端**不会**跟着改
-⇒ ⇒ ⇒ 而跨仓守卫（`pcs-backend/tests/architecture/test_equip_publish_roles.py`）**只盯角色表**
-⇒ ⇒ ⇒ **不盯判据** ⇒ ⇒ ⇒ 两份判据会静默漂移。
-
-**为什么本批不做**：判据**后端化**（服务端直接给计数）要改**契约**
-⇒ ⇒ ⇒ 那是**独立一批**（契约变更 ⇒ 基线滚动 ⇒ 前端三闸）。
-⇒ ⇒ ⇒ 本批的缓解 = 页面**明写「预览仅供参考」**（NOTE §4② / 手册 §3.10.3）
-⇒ ⇒ ⇒ 且 **409 的窗口快照是真相源**。
-
-**连带修法建议**：① 后端给一个**计数端点**（或让预览端点直接给 4 类计数）
-⇒ ⇒ ⇒ ② 前端**删掉复刻判据** ⇒ ⇒ ⇒ ③ 守卫从「盯角色表」扩到「盯判据来源」。
-
-**证据**：`docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md` §2.2 / §6（末条）。
-
 ## TODO-354: 真实 LDAP 登录的**前端表单**仍未做（`TODO-290` 的另一半）🟡
 
 **现象**（2026-12-19 · 批 3 Task 1 收口时登记）：
@@ -1074,7 +1044,7 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（319 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（320 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1400,3 +1370,4 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 | `TODO-356` | 裸字段闸把类型化 map 也计成裸字段 ✅ 已闭（2026-12-19 · 完全清理批 4 收口）⇒ ⇒ ⇒ 口径收紧为「只算无类型 map」：`additionalProperties` 为具名类型（如 `dict[str, float]`）不算裸，`true`/`{}`/缺失仍算裸 ⇒ ⇒ ⇒ `check_openapi_payload_coverage.py` 新增 `_has_typed_map` · 镜像口径同步到 cluster/open_channel 测试并新增单测 ⇒ ⇒ ⇒ 裸字段 **50 → 38 → 32** · 基线 `BASELINE_BARE_FIELDS = 32` · 实测 146/178（82.0%）· 490 schemas | 2026-12-19 |
 | `TODO-357` | `PipeClass.sch_series_json` ORM 类型注解与形状不一致 ✅ 已闭（2026-12-19 · 完全清理批 4 收口）⇒ ⇒ ⇒ `app/models/config_domain.py` 改为 `Mapped[dict[str, str]]` ⇒ ⇒ ⇒ 新增 `tests/schemas/test_pipe_class_schema.py::TestSchSeriesAnnotation` 钉住 ORM↔schema 一致 · 三处 fixture 从 list 改 dict | 2026-12-19 |
 | `TODO-039` | 前端类型来源唯一性 + MSW 契约冻结（实为后端载荷债）✅ 已闭（2026-12-19 · 完全清理批 4 收口）⇒ ⇒ ⇒ 残余 32 个裸字段全部类型化：27 个 `dict[str, JsonValue]` + 5 个具体值类型 map（`consumption_json` / `orphan_records` / `composition_json` / `input_segments` / `segments`）+ `ValidationError.ctx` OpenAPI 后处理 ⇒ ⇒ ⇒ `BASELINE_BARE_FIELDS` **32 → 0** · 实测 **178/178（100.0%）· 491 schemas · 0 裸** · 新增 `test_residual_todo_039_fields_are_typed_maps` 逐字段钉住原 32 字段仍在且类型化 ⇒ ⇒ ⇒ 契约三件产物重生成（`gate_08_openapi_contract.sh` exit 0）· 前端手写类型迁移已由 `TODO-289` 闭合（MANUAL 0） | 2026-12-19 |
+| `TODO-353` | 前端「**同步中**」判据是后端判据的**客户端复刻** ⇒ ⇒ 两份真相 ✅ 已闭（2026-12-20 · 批 9 清理）：新增只读预览端点 `GET /api/v1/equipment-list/publish/preview?project_id=...`，复用发布闸判据（`assess_publish_window(lock=False)` 不加行锁）返回 `PublishWindowSnapshot` 四类精确计数（含来源未知）；前端删除 `summarize`/判据常量改调后端预览；跨仓守卫扩至角色、判据来源与前端不得复刻判据 | 2026-12-20 |

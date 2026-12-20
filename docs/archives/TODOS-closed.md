@@ -12271,3 +12271,33 @@ NOTE §9.1
 
 **关联**：`TODO-150`（本条是它的副作用）。
 
+---
+
+## TODO-353: 前端「**同步中**」判据是后端判据的**客户端复刻** ⇒ ⇒ 两份真相 🟡
+
+**现象**（2026-12-19 · 批 3 Task 4 实施时登记 · 见 NOTE §2.2 / §6）：
+
+发布向导页的「发布前预览」里有 **4 类计数**，其中 **3 类**客户端**逐字复刻**了后端判据：
+
+| 类别 | 客户端判据 | 后端 |
+|---|---|---|
+| 同步中 | `sign_status=='CHECKED'` ∧ `actual_data_status!=='NEED_RECALC'` ∧ `source_sign_status ∈ {STALE, CHANGE_PENDING, CHANGED}` | `publish.py::_syncing_stmt` |
+| 待重算 | `actual_data_status=='NEED_RECALC'` | `publish.py::_need_recalc_stmt` |
+| 未签审 | `sign_status!=='CHECKED'`（**不**排除 `NEED_RECALC` ⇒ 一行可落两类）| `publish_readiness.py::non_checked_predicate()` |
+
+⚠️ **第 4 类「来源未知」客户端算不出来**（前端没有后端那 8 个来源模块的真值 ⇒ 登记 `TODO-350`）
+⇒ ⇒ ⇒ 那一栏显示「**—（服务端判定）**」⇒ ⇒ ⇒ 真相 = 服务端 409 的窗口快照。
+
+**风险**：后端**改**判据 ⇒ ⇒ ⇒ 前端**不会**跟着改
+⇒ ⇒ ⇒ 而跨仓守卫（`pcs-backend/tests/architecture/test_equip_publish_roles.py`）**只盯角色表**
+⇒ ⇒ ⇒ **不盯判据** ⇒ ⇒ ⇒ 两份判据会静默漂移。
+
+**为什么本批不做**：判据**后端化**（服务端直接给计数）要改**契约**
+⇒ ⇒ ⇒ 那是**独立一批**（契约变更 ⇒ 基线滚动 ⇒ 前端三闸）。
+⇒ ⇒ ⇒ 本批的缓解 = 页面**明写「预览仅供参考」**（NOTE §4② / 手册 §3.10.3）
+⇒ ⇒ ⇒ 且 **409 的窗口快照是真相源**。
+
+**连带修法建议**：① 后端给一个**计数端点**（或让预览端点直接给 4 类计数）
+⇒ ⇒ ⇒ ② 前端**删掉复刻判据** ⇒ ⇒ ⇒ ③ 守卫从「盯角色表」扩到「盯判据来源」。
+
+**证据**：`docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md` §2.2 / §6（末条）。

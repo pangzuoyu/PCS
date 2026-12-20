@@ -7,7 +7,7 @@
 > **代码载体**: `pcs-frontend/src/pages/equip/EquipListPublishPage.tsx` ·
 > `pcs-frontend/src/constants/equipPublishRoles.json`（+ `equipPublish.ts`）
 > **影响范围**: 前端**新增一个页面**（`/equipment-list/publish`）+ 两个**按角色隐藏**的入口
-> · **零后端行为变化** · **零 schema 变化** · **零契约变化**
+> · **零 schema 变化** · 契约**新增**只读预览端点（2026-12-20 · 批 9 · TODO-353）
 > **状态**: ✅ SPEC 修订**登记**完成（`docs/PCS-UI-SPEC.md`（V1.0 冻结）**未改** ⇒ 改法见 §4
 > ⇒ ⇒ ⇒ 留待 SPEC 修订批机械应用）
 
@@ -18,10 +18,9 @@
 
 ## 0. 一句话
 
-UI-SPEC V1.0 里**没有**「设备表发布」这一页 ⇒ ⇒ ⇒ 本批**新增**一个
-⇒ ⇒ ⇒ 但**前端算不出「来源未知」**（前端没有后端那 8 个来源模块的真值）
-⇒ ⇒ ⇒ 页面上的「发布前预览」**只能是咨询性的** ⇒ ⇒ ⇒ **真相源 = 服务端 409 的 `detail`**
-⇒ ⇒ ⇒ 这条口径必须写进 SPEC（否则下一个人会拿预览当判据 ⇒ 拿一份**下界**当真相）。
+UI-SPEC V1.0 里**没有**「设备表发布」这一页 ⇒ ⇒ ⇒ 新增一个
+⇒ ⇒ ⇒ 批 9 起「发布前预览」由**后端只读预览端点**返回四类精确计数（与发布闸同判据 · 不加行锁）
+⇒ ⇒ ⇒ 前端**不再复刻判据**；预览为咨询性展示，**提交时以服务端 409 的 `detail` 为最终真相**。
 
 ## 1. SPEC 原件说（**待改处 · 精确到行**）
 
@@ -56,56 +55,52 @@ UI-SPEC V1.0 里**没有**「设备表发布」这一页 ⇒ ⇒ ⇒ 本批**新
 ⇒ ⇒ ⇒ 它只在项目侧（`user_projects.role_in_project` · 6 值）
 ⇒ ⇒ ⇒ 只看全局闸 ⇒ **纯项目负责人必然 403** ⇒ ⇒ ⇒ 这就是 B3-1。
 
-### 2.2 预览的三类 —— 与后端**逐字一致**
+### 2.2 预览的四类计数 —— 由后端只读端点直接返回（批 9 · TODO-353）
 
-| 类别 | 客户端判据 | 后端对应 |
-|---|---|---|
-| 同步中 | `sign_status == 'CHECKED'` ∧ `actual_data_status != 'NEED_RECALC'` ∧ `source_sign_status ∈ {STALE, CHANGE_PENDING, CHANGED}` | `publish.py::_syncing_stmt` |
-| 待重算 | `actual_data_status == 'NEED_RECALC'` | `publish.py::_need_recalc_stmt` |
-| 未签审 | `sign_status != 'CHECKED'`（**不**排除 `NEED_RECALC`）| `publish_readiness.py::non_checked_predicate()` |
+`GET /api/v1/equipment-list/publish/preview?project_id=...`（`preview_equipment_list_publish`）
+返回契约 `PublishWindowSnapshot`（与发布 409 的 `detail` 同一结构）：
 
-⚠️ 「未签审」**不**排除「待重算」⇒ ⇒ ⇒ 一行可同时落进两类 ⇒ ⇒ ⇒ 客户端也**不**排除
-⇒ ⇒ ⇒ 两边计数**对得上**。
+| 类别 | 判据来源（仅后端） |
+|---|---|
+| 同步中 | `publish.py::_syncing_stmt` |
+| 待重算 | `publish.py::_need_recalc_stmt` |
+| 未签审 | `publish_readiness.py::non_checked_predicate()`（**不**排除 `NEED_RECALC`） |
+| 来源未知 | `publish_readiness.py::unknown_source_predicate()` |
 
-### 2.3 「来源未知」—— 客户端**算不出来**（三重原因）
+- 权限与发布端点一致（全局角色回落项目角色再项目守卫 404）；
+- 调 `assess_publish_window(db, project_id, lock=False)` ⇒ 与发布闸**同判据**、**不加行锁**、不写库；
+- ⚠️ 「未签审」**不**排除「待重算」⇒ 一行可同时落进两类；
+- 前端页面直接渲染快照字段 ⇒ **不再复刻任何判据**。
+
+### 2.3 「来源未知」—— 服务端判定，页面显示真实数字
 
 后端判据（`publish_readiness.py::unknown_source_predicate()`）：
 `source_module IS NULL` **或** `source_module NOT IN (8 个来源模块)`；
 8 个模块来自 `app/services/equip_list/source_modules.py::SOURCE_MODULE_SPECS`
 = **PUMP / VESSEL / HEAT / PSV / CV / COOL_TOWER / PSYCHRO / OPEN_CHANNEL**。
 
-⚠️ 前端算不出来的**三个**原因：
+由于前端没有这 8 个来源模块的真值，批 3 时该栏只能显示「服务端判定」；
+批 9 起后端预览直接返回 `unknown_source_count`，页面显示**真实数字**。
 
-1. 前端**没有**这 8 个模块的真值 —— `src/pages/equip/EquipmentListPage.tsx::SOURCE_OPTIONS`
-   只有 **6 项**（`PUMP/VESSEL/HEAT/PSV/CV/**MANUAL**`）⇒ ⇒ ⇒ `MANUAL` **不是**后端模块，
-   `COOL_TOWER/PSYCHRO/OPEN_CHANNEL` **漏了**；
-2. `/meta/enums` **不暴露**来源模块（20 个枚举里没有它）；
-3. 契约里 `source_module` 是**自由 `str`** ⇒ ⇒ ⇒ **类型层**也派生不出来。
-
-⇒ ⇒ ⇒ 页面上的「来源未知」一栏**显示「服务端判定」而不是数字**
-⇒ ⇒ ⇒ **不编**（编一个假 0 比不显示更坏）。
-
-### 2.4 409 的 `detail` = **窗口快照**（真相源）
+### 2.4 409 的 `detail` = **窗口快照**（提交时的最终真相）
 
 `EQUIP_LIST_PUBLISH_*` 九个码的 `detail` 都是契约 `PublishWindowSnapshot`：
 4 类计数（`syncing_count` / `need_recalc_count` / `not_checked_count` / `unknown_source_count`）
 + 每类 **≤20 个 id 样本** + `total_equipment_count` + `window_age_seconds` + `oldest_change_at`
-⇒ ⇒ ⇒ 页面照它渲染 ⇒ ⇒ ⇒ **这是唯一的「来源未知」真相**。
+⇒ ⇒ ⇒ 页面照它渲染；预览端点与发布闸同判据 ⇒ 正常情况下计数一致，
+提交时仍以 409 的 `detail` 为最终真相。
 
-### 2.5 预览是**下界**（分页上限）
+### 2.5 预览计数是精确值（不再有分页下界）
 
-`GET /equipment-list` 的 `limit` 上限 **500** ⇒ ⇒ ⇒ 项目设备超过 500 行时
-客户端预览**拿不全** ⇒ ⇒ ⇒ 页面必须显示「只覆盖前 N / 共 M 行 ⇒ 计数是下界」
-⇒ ⇒ ⇒ 本批**已实现**（`equip-list-publish-preview` 那张卡下方）。
+预览不走 `GET /equipment-list` 的分页列表（`limit` 上限 500），而是后端直接计数
+⇒ ⇒ ⇒ 项目设备超过 500 行时计数仍完整；页面不再显示「只覆盖前 N / 共 M 行」的下界提示。
 
-## 3. 差异原因（**为什么不能顺手把前端来源清单改对**）
+## 3. 差异原因（**为什么前端来源筛选清单维持现状**）
 
 - 前端来源清单**确实**列错了（6 项 vs 后端 8 项）⇒ ⇒ ⇒ 但那是 **TODO-157 那一页**的
   **筛选下拉**问题 ⇒ ⇒ ⇒ 改它要动**筛选语义 + 既有测试 + 可能的历史数据**
-  ⇒ ⇒ ⇒ **不在本批范围** ⇒ ⇒ ⇒ 本批**只登记**（§6）⇒ ⇒ ⇒ **不改**。
-- ⚠️ 若本批顺手把前端清单改成 8 项 ⇒ ⇒ ⇒ 「来源未知」就能客户端算了
-  ⇒ ⇒ ⇒ **但那会让「前端清单 = 后端真值」这件事只靠一条注释维持**
-  ⇒ ⇒ ⇒ 仍需跨仓守卫 ⇒ ⇒ ⇒ 与其半改，不如**先登记、后单独批**（连带把筛选下拉一起修对）。
+  ⇒ ⇒ ⇒ 仍由既有 TODO-350 跟踪，不改。
+- 预览「来源未知」已由后端端点解决 ⇒ ⇒ ⇒ 不再依赖前端清单是否列对。
 
 ## 4. 生效范围 + **待改处的确切改法**（SPEC 修订批机械应用）
 
@@ -114,7 +109,7 @@ UI-SPEC V1.0 里**没有**「设备表发布」这一页 ⇒ ⇒ ⇒ 本批**新
 | # | 改成 |
 |---|---|
 | ① | 页面清单补一行：**设备表发布** · `/equipment-list/publish` · 入口（菜单 + 设备台账页按钮）**按角色隐藏** · 角色集合 = 全局 {DESIGNER, PROCESS_CONTROLLER, SYSTEM_ADMIN} ∪ 项目 {DESIGNER, PROJECT_LEAD} |
-| ② | 设备台账节补「发布向导」小节，措辞建议：**「发布前预览仅供参考（客户端聚合，计数为下界；『来源未知』由服务端判定）⇒ 真相源 = 服务端 409 响应里的窗口快照」**；两条路：**不声明**（窗口开着 ⇒ 409 ⇒ 页面列出 4 类计数与 id 样本）/ **声明**（≤300 秒 + 理由必填 ⇒ 放行）⇒ ⚠️ **待重算 / 未签审 / 来源未知是硬阻断，声明也救不了** |
+| ② | 设备台账节补「发布向导」小节，措辞建议：**「发布前预览由服务端只读端点返回四类精确计数（与发布闸同判据）；预览仅供参考，提交时以服务端 409 响应里的窗口快照为最终真相」**；两条路：**不声明**（窗口开着 ⇒ 409 ⇒ 页面列出 4 类计数与 id 样本）/ **声明**（≤300 秒 + 理由必填 ⇒ 放行）⇒ ⚠️ **待重算 / 未签审 / 来源未知是硬阻断，声明也救不了** |
 
 ⇒ ⇒ ⇒ 届时 `docs/PCS-UI-SPEC.md` 走**版本 bump**（版本历史行加一条，注明本 NOTE）。
 
@@ -127,8 +122,10 @@ UI-SPEC V1.0 里**没有**「设备表发布」这一页 ⇒ ⇒ ⇒ 本批**新
   ⇒ ⇒ ⇒ 前端**不落本地副本**（声明只随请求走 ⇒ 服务端落审计）。
 - ⚠️ **全局分支必须保持字面量调用**（`/meta/permissions` 的 AST 扫描靠它）
   ⇒ ⇒ ⇒ 前端那侧靠**跨仓守卫**（§2.1）⇒ ⇒ ⇒ **两边都别动成变量**。
-- **零契约变化**（`equipment-list/publish` 的请求/响应**早已**在契约里）⇒ ⇒ ⇒
-  本批**不需要**重跑 `api:gen` / `api:check`（除非别处改了契约）。
+- 批 9 **新增契约**：`GET /api/v1/equipment-list/publish/preview`（响应 `PublishWindowSnapshot`）
+  ⇒ ⇒ ⇒ 已同步 `openapi.json` / baseline / 前端 `openapi.snapshot.json` / `api.d.ts` 并重跑三闸。
+- 批 9 **不许**让前端复刻判据 ⇒ ⇒ ⇒ 跨仓守卫已扩到：角色表、预览端点复用 `assess_publish_window(lock=False)`、
+  前端页面不得出现判据 token 且必须调用 `equipListApi.preview`。
 
 ## 6. 残留（登记 ⇒ 不在本批闭）
 
@@ -136,6 +133,5 @@ UI-SPEC V1.0 里**没有**「设备表发布」这一页 ⇒ ⇒ ⇒ 本批**新
   ⇒ ⇒ ⇒ 登记为**新条目**（**不进本批**）⇒ ⇒ ⇒ 连带修法：前端清单落成 JSON +
   跨仓守卫 + 筛选下拉补齐 `COOL_TOWER/PSYCHRO/OPEN_CHANNEL`、去掉 `MANUAL`。
 - **UI-SPEC 的两处补写**（§4①②）⇒ ⇒ ⇒ 属 **SPEC 修订批**（V1.0 冻结 ⇒ 需版本 bump）。
-- **前端「同步中」判据的后端化**（本批是**客户端复刻**后端口径 ⇒ 两份判据）
-  ⇒ ⇒ ⇒ 若后端改判据 ⇒ 前端**必须跟着改**（守卫现在**只**盯角色表，不盯判据）
-  ⇒ ⇒ ⇒ 登记（属 MEDIUM）。
+- ~~前端「同步中」判据的后端化~~ ⇒ **已闭（2026-12-20 · 批 9 · TODO-353）**：
+  后端新增只读预览端点，前端删除复刻判据，跨仓守卫扩到判据来源。

@@ -510,3 +510,25 @@ async def test_内存与设备数脱钩_取回行数有界(db_session):
         f"闸取回了 {counter.rows_fetched} 行（上限 {bound}）"
         f" ⇒ 内存与设备数**没**脱钩"
     )
+
+
+async def test_只读预览不调用加锁语句(db_session, monkeypatch):
+    """`lock=False`（GET 预览）不得走行锁；发布闸默认仍加锁。"""
+    from app.services.equip_list import publish as publish_mod
+
+    calls: list[uuid.UUID] = []
+    original = publish_mod._lock_project_equipment_stmt
+
+    def spy(project_id: uuid.UUID):
+        calls.append(project_id)
+        return original(project_id)
+
+    monkeypatch.setattr(publish_mod, "_lock_project_equipment_stmt", spy)
+    project_id = uuid.uuid4()
+
+    await assess_publish_window(db_session, project_id, lock=False)
+    assert calls == [], "只读预览不应加行锁"
+
+    await assess_publish_window(db_session, project_id)
+    assert calls == [project_id], "发布闸必须继续加行锁"
+

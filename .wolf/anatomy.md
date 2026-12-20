@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T18:40:55.737Z
-> Files: 2248 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-20T02:00:47.553Z
+> Files: 2250 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -256,6 +256,7 @@
 - `qa-report-pcs-backend-2026-12-19-batch6.md` — QA 报告 —— 「完全清理」批 6（状态联动 / 自动恢复 · 7 条） (~1816 tok)
 - `qa-report-pcs-backend-2026-12-19-batch7.md` — QA 报告 —— 「完全清理」批 7（无血缘模块 hash 快照基线 · 2 条） (~1786 tok)
 - `qa-report-pcs-backend-2026-12-20-batch8.md` — QA 报告 —— 「完全清理」批 8（发布与签署矩阵 · 6 条） (~1919 tok)
+- `qa-report-pcs-backend-2026-12-20-batch9.md` — QA 报告 · 后端 · 2026-12-20 · 完全清理批 9（TODO-353 预览计数后端化） (~1799 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
 - `qa-report-pcs-frontend-2026-09-17-p5-4-frontend.md` — QA Report — pcs-frontend — P5-4 HEAT frontend UI 闭环 (~2385 tok)
 - `qa-report-pcs-frontend-2026-09-25-p6-2-batch.md` — QA Report — pcs-frontend — P6-2 batch 批末 (~2123 tok)
@@ -534,7 +535,7 @@
 - `PCS-NOTE-SPEC-data-sheet-json-expansion-2026-12-19.md` — PCS-NOTE-SPEC · `data_sheet_json` 展开（批 4b · `TODO-026`） (~2015 tok)
 - `PCS-NOTE-SPEC-deliverable-type-vocab-2026-12-14.md` — PCS-NOTE — `deliverables.deliverable_type` 词表统一的 **SPEC 修订登记**（2026-12-14 · 裁决实施批 A） (~675 tok)
 - `PCS-NOTE-SPEC-equip-list-publish-window-2026-12-15.md` — PCS-NOTE — 设备一览表**发布期闸**（ADR-0025）的 SPEC 修订登记（2026-12-15 · 裁决实施批 D） (~1399 tok)
-- `PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md` — PCS-NOTE — 设备表**发布向导页**（前端）的 SPEC 修订登记（2026-12-19 · 裁决 B3-1 / B3-2） (~1445 tok)
+- `PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md` — PCS-NOTE — 设备表**发布向导页**（前端）的 SPEC 修订登记（2026-12-19 · 裁决 B3-1 / B3-2） (~1406 tok)
 - `PCS-NOTE-SPEC-record-approval-rename-2026-12-16.md` — SPEC 修订：项目模板配置键改名（`record_approval_config` → `record_approval`） (~854 tok)
 - `PCS-NOTE-SPEC-record-type-vocab-unification-2026-12-12.md` — PCS-NOTE — `record_type` 词表「键 == 类名」归一的 **SPEC 修订登记**（2026-12-12 · 清理计划 §1.3） (~1029 tok)
 - `PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md` — SPEC 修订说明 · 签署矩阵 `version_purpose` 归一到 13 值版本目的词表 (~5546 tok)
@@ -953,6 +954,7 @@
 - `2026-12-19-cleanup-batch3-implementation.md` — 完全清理 · 批 3 实施计划（前端入口 + 依赖升级） (~5579 tok)
 - `2026-12-19-cleanup-batch4-implementation.md` — 批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划 (~8700 tok)
 - `2026-12-20-cleanup-batch8-implementation.md` — 清理批 8 · 发布与签署矩阵实施计划（TODO-327/332/333/334/335/346） (~756 tok)
+- `2026-12-20-cleanup-batch9-implementation.md` — 完全清理批 9 · TODO-353 预览计数后端化实施计划 (~413 tok)
 
 ## docs/superpowers/specs/
 
@@ -1754,7 +1756,7 @@
 - `cv.py` — P6-1 Task 10 调节阀 Cv 计算 API：POST /api/v1/cv/calculate 端点契约。 (~1788 tok)
 - `deliverables.py` — 交付物读端点（P1-7+ D 模块 / P8 前置 / P9A B4d 动作时间线）。 (~5386 tok)
 - `equip_lib.py` — equip-lib 端点（Task 1.9.5 / P2-EQL-001）。 (~1654 tok)
-- `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~8276 tok)
+- `equip_list.py` — S1-4b EQUIP_LIST API endpoints。 (~8874 tok)
 - `filtration.py` — P6-3 FILTRATION API（SPEC §3.2.7 + Task 34）。 (~5529 tok)
 - `flare.py` — P6-2 FLARE_SYS API：Task 20 header_sizing + Task 21 kod_sizing + (~5836 tok)
 - `flash.py` — P4-1-3 FLASH API：3 端点契约。 (~2995 tok)
@@ -1992,7 +1994,7 @@
 - `linkage.py` — 设备联动清扫（ADR-0025 · 裁决实施批 C · `TODO-238` Task 3）。 (~3579 tok)
 - `persist_service.py` — S1-4b EQUIP_LIST persist service（bulk_sync + update + list helper）。 (~1900 tok)
 - `publish_readiness.py` — **发布就绪度口径**（唯一真相源）—— 批 2 Task 1（盘点脚本）与 Task 4（发布闸）**共用**。 (~2247 tok)
-- `publish.py` — 设备一览表的**发布期闸**（ADR-0025 · 裁决实施批 D · `TODO-240` · 批 2 `TODO-311`）。 (~5363 tok)
+- `publish.py` — 设备一览表的**发布期闸**（ADR-0025 · 裁决实施批 D · `TODO-240` · 批 2 `TODO-311`）。 (~5795 tok)
 - `source_modules.py` — **来源模块共享真相源**（2026-12-15 · 裁决实施批 C · `TODO-238`）。 (~1250 tok)
 - `source_resolver.py` — S1-4 R3: SourceModule → ORM class dispatcher。 (~1102 tok)
 - `sync_service.py` — S1-4 EQUIP_LIST 同步服务（sync_from_source）。 (~1903 tok)
@@ -2265,7 +2267,7 @@
 - `test_edit_lock_api.py` — 编辑锁 API 测试 —— P9A-4 D1（ADR-0048 §①⑤ · SPEC §6.21）。 (~2885 tok)
 - `test_equip_lib.py` — test_settle_creates_category6_draft, test_settle_validation_missing_material, test_search_returns_on (~3212 tok)
 - `test_equip_list_access.py` — **设备台账的项目授权**（P10-C · T3 · 2026-11-19）。 (~4442 tok)
-- `test_equip_list_publish.py` — **发布端点**（ADR-0025 · 裁决实施批 D · `TODO-240` Task 2）。 (~4043 tok)
+- `test_equip_list_publish.py` — **发布端点**（ADR-0025 · 裁决实施批 D · `TODO-240` Task 2）。 (~5009 tok)
 - `test_equip_list_query_params.py` — `GET /api/v1/equipment-list` 的查询参数 —— **唯一真相是活端点**（TODO-281）。 (~840 tok)
 - `test_equip_list_restore.py` — **人工恢复**已作废设备（批 2 Task 8 · `TODO-301` ② · 裁决 A3-①）。 (~1461 tok)
 - `test_equip_list_status_vocab.py` — `GET /api/v1/equipment-list` 的 `equipment_status` **词表校验**（TODO-239②）。 (~1414 tok)
@@ -2279,7 +2281,7 @@
 - `test_guard_code_unification.py` — **守卫码统一**（TODO-192 #9）+ **守卫参数形状修复**（D12-C） (~1812 tok)
 - `test_guard_gaps_s2h.py` — 批 S2h —— TODO-129 后半：**4 条真缺口**的手写守卫断言（`strict_client`）。 (~3994 tok)
 - `test_guard_matrix_s2.py` — 批 S2 —— **记录级**（record-scoped）守卫矩阵。 (~4589 tok)
-- `test_guard_matrix_strict.py` — **泛型守卫矩阵**（批 S1 · TODO-128）。 (~10890 tok)
+- `test_guard_matrix_strict.py` — **泛型守卫矩阵**（批 S1 · TODO-128）。 (~10922 tok)
 - `test_health_ai.py` — `GET /api/v1/health/ai`（P10-A · Task T12）。 (~1282 tok)
 - `test_heat_import_excel.py` — `POST /heat/import-htri` 接受 HTRI 的 **Excel 版**报表。 (~1281 tok)
 - `test_imports_api.py` — P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API 测试。 (~6248 tok)
@@ -2382,7 +2384,7 @@
 - `test_change_request_schema.py` — 变更动作的**入参 schema 名字**必须说得清（TODO-084 第 5 条）。 (~508 tok)
 - `test_deliverable_sign_status_writes.py` — `deliverables.sign_status` 的**写点**架构棘轮（TODO-248 · TODO-249）。 (~2742 tok)
 - `test_edit_conflict_contract.py` — 编辑冲突的 409 契约必须**在 OpenAPI 里**（P9A-5 追加）。 (~962 tok)
-- `test_equip_publish_roles.py` — 前端**发布角色表** ↔ 后端发布闸（批 3 · `TODO-312` · 裁决 B3-1）。 (~1596 tok)
+- `test_equip_publish_roles.py` — 前端**发布角色表** ↔ 后端发布闸（批 3 · `TODO-312` · 裁决 B3-1）。 (~2540 tok)
 - `test_equip_source_modules.py` — 前端设备台账来源词表 ↔ 后端 `SOURCE_MODULE_SPECS`（批 5 · `TODO-350`）。 (~776 tok)
 - `test_equipment_status_vocabulary.py` — 前端设备状态词表 ↔ 后端 `EquipmentStatus` 枚举（TODO-239）。 (~612 tok)
 - `test_frontend_config_contract.py` — 前端治理面契约快照 ↔ 后端真身（裁决实施批 G · `TODO-326`）。 (~920 tok)
@@ -2642,7 +2644,7 @@
 - `test_publish_via_signature_matrix.py` — 设备一览表**走交付物签署矩阵发布**（批 2 Task 6 · `TODO-308` · 裁决 2026-12-17 A1③）。 (~3618 tok)
 - `test_publish_window_aggregate_pg.py` — **真库专属**：发布期闸的**行锁**在**真 PG** 上还生效（`TODO-313`）。 (~2035 tok)
 - `test_publish_window_hard_blocks.py` — 发布期**四类边界硬阻断**（批 2 Task 4 · `TODO-311` · 裁决 A1 ① · 严闸）。 (~2935 tok)
-- `test_publish_window.py` — 发布期闸（ADR-0025 · 裁决实施批 D · `TODO-240` Task 1）。 (~4670 tok)
+- `test_publish_window.py` — 发布期闸（ADR-0025 · 裁决实施批 D · `TODO-240` Task 1）。 (~4862 tok)
 - `test_recalc_content_recovery.py` — 追加式重算的内容哈希恢复（批 6 · TODO-342/343 · 裁决 A 口径）。 (~1662 tok)
 - `test_source_modules.py` — 共享真相源 `source_modules` 的守卫（2026-12-15 · 裁决实施批 C · `TODO-238`）。 (~1312 tok)
 - `test_source_sign_statuses_pg.py` — **真库专属**：`get_source_sign_statuses` 在**真 PG** 上的枚举语义。 (~1623 tok)
@@ -2765,7 +2767,7 @@
 - `configAssets.ts` — 配置资产（`config_assets`）的动作客户端（裁决实施批 F · Task 4）。 (~310 tok)
 - `coolTower.ts` — COOL_TOWER 计算 API 客户端（批 R · TODO-270 · 批 S2k「存为结果」）。 (~487 tok)
 - `deliverables.ts` — 交付物读面客户端 —— P9B-2 · SPEC §6.24 / §7.19。 (~1437 tok)
-- `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~882 tok)
+- `equipList.ts` — 设备台账 API 客户端（EQUIP_LIST · SPEC §7.13 · P10-C · T3）。 (~983 tok)
 - `errors.ts` — 统一错误信封的解析（P9B-1 · SPEC §6.21 P9A-LCK-006）。 (~1318 tok)
 - `health.ts` — 健康检查客户端（P9B-1 · SPEC §6.23 / P9A-NOT-006）。 (~189 tok)
 - `imports.ts` — SIM 导入 API 客户端（Excel 模板下载 / 预览 / 提交）· TODO-243。 (~592 tok)
@@ -2860,7 +2862,7 @@
 - `auth.ts` — MSW mock —— **认证**（dev-only）。 (~509 tok)
 - `calc.ts` — MSW mock —— **计算类端点**（dev-only）。 (~2781 tok)
 - `config.ts` — MSW mock —— **配置域**（dev-only）。 (~2530 tok)
-- `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~4348 tok)
+- `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~4492 tok)
 - `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2567 tok)
 
 ## pcs-frontend/src/mocks/seed/
@@ -2927,7 +2929,7 @@
 
 ## pcs-frontend/src/pages/equip/
 
-- `EquipListPublishPage.tsx` — EquipListPublishPage —— 设备表发布向导（ADR-0025 · 批 3 · `TODO-312`）。 (~3890 tok)
+- `EquipListPublishPage.tsx` — EquipListPublishPage —— 设备表发布向导（ADR-0025 · 批 3 · `TODO-312`）。 (~3378 tok)
 - `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~3318 tok)
 
 ## pcs-frontend/src/pages/heat/
@@ -3049,7 +3051,7 @@
 - `coolTower.test.ts` — COOL_TOWER API 客户端测试（批 R · TODO-270 · 批 S2k「存为结果」）。 (~1284 tok)
 - `deliverables_api.test.ts` — 交付物读面客户端的**端点形状**（P9B-2 · T3）。 (~1991 tok)
 - `edit_lock_api.test.ts` — 编辑锁 / 编辑冲突的**请求契约**（P9B-1 Task F0）。 (~1274 tok)
-- `equipList.publish.test.ts` — `equipListApi.publish` 的**端点形状**（完全清理批 3 · `TODO-312`）。 (~1101 tok)
+- `equipList.publish.test.ts` — `equipListApi.publish` 的**端点形状**（完全清理批 3 · `TODO-312`）。 (~1347 tok)
 - `errors.test.ts` — api/errors —— 共享错误格式化器（评审 #7：errorText 统一到 api 层后需直测）。 (~291 tok)
 - `heat_api.test.ts` — HEAT API 客户端测试（P5-4 frontend / Task 2）。 (~1197 tok)
 - `notifications.test.ts` — 通知 `kind` 的**呈现映射**（ADR-0055 · `TODO-305` · 裁决实施批 J · T3）。 (~393 tok)
@@ -3124,7 +3126,7 @@
 ## pcs-frontend/tests/pages/
 
 - `DashboardPage.test.tsx` — 仪表盘的**守卫条件**（评审 #24 · P10-F · F2-T2）。 (~1140 tok)
-- `equipListPublish.test.tsx` — EquipListPublishPage 测试（批 3 · `TODO-312` · ADR-0025 · 裁决 B3-1）。 (~2922 tok)
+- `equipListPublish.test.tsx` — EquipListPublishPage 测试（批 3 · `TODO-312` · ADR-0025 · 裁决 B3-1）。 (~2867 tok)
 - `NotFoundPage.test.tsx` — 未知路由 404 页（TODO-352）。 (~513 tok)
 - `pipeNetTopology.test.tsx` — PIPE_NET 完整版纯函数测试（TODO-040）： (~1176 tok)
 - `projectScopeRatchet.test.tsx` — **项目 / 工作区作用域**的棘轮（批 A3 · T1-d · TODO-167）。 (~2079 tok)

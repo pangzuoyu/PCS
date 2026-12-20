@@ -8569,3 +8569,38 @@
 | 02:40 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch8.md | 3→4 lines | ~104 |
 | 02:40 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch8.md | inline fix | ~22 |
 | 02:40 | Edited .gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch8.md | 1→3 lines | ~75 |
+| 08:57 | Edited pcs-backend/app/services/equip_list/publish.py | modified _project_equipment_count_stmt() | ~90 |
+| 08:57 | Edited pcs-backend/app/services/equip_list/publish.py | modified assess_publish_window() | ~67 |
+| 08:58 | Edited pcs-backend/app/services/equip_list/publish.py | 1→6 lines | ~58 |
+| 08:58 | Edited pcs-backend/app/api/v1/equip_list.py | 4→5 lines | ~46 |
+| 08:58 | Edited pcs-backend/app/api/v1/equip_list.py | 6→7 lines | ~52 |
+| 08:58 | Edited pcs-backend/app/api/v1/equip_list.py | added error handling | ~399 |
+| 08:59 | Edited pcs-backend/tests/api/v1/test_equip_list_publish.py | modified _add_equipment() | ~994 |
+| 08:59 | Edited pcs-backend/tests/services/equip_list/test_publish_window.py | modified test_() | ~240 |
+| 08:59 | Edited pcs-frontend/src/api/equipList.ts | 7→8 lines | ~84 |
+| 08:59 | Edited pcs-frontend/src/api/equipList.ts | expanded (+8 lines) | ~141 |
+| 08:59 | Edited pcs-frontend/src/pages/equip/EquipListPublishPage.tsx | 6→5 lines | ~58 |
+| 08:59 | Edited pcs-frontend/src/pages/equip/EquipListPublishPage.tsx | reduced (-54 lines) | ~166 |
+| 08:59 | Edited pcs-frontend/src/pages/equip/EquipListPublishPage.tsx | 40→36 lines | ~349 |
+| 08:59 | Edited pcs-frontend/src/pages/equip/EquipListPublishPage.tsx | modified return() | ~520 |
+| 09:00 | Edited pcs-frontend/src/mocks/domains/contract.ts | modified buildPublishWindow() | ~321 |
+| 09:00 | Edited pcs-frontend/src/mocks/domains/contract.ts | added 1 condition(s) | ~494 |
+| 09:00 | Edited pcs-frontend/tests/pages/equipListPublish.test.tsx | modified setScope() | ~700 |
+| 09:00 | Edited pcs-frontend/tests/pages/equipListPublish.test.tsx | 3→4 lines | ~51 |
+| 09:00 | Edited pcs-frontend/tests/pages/equipListPublish.test.tsx | 30→28 lines | ~366 |
+| 09:00 | Edited pcs-frontend/tests/api/equipList.publish.test.ts | 2→7 lines | ~80 |
+| 09:00 | Edited pcs-frontend/tests/api/equipList.publish.test.ts | expanded (+20 lines) | ~225 |
+| 09:00 | Edited pcs-backend/tests/architecture/test_equip_publish_roles.py | 2→5 lines | ~81 |
+| 09:01 | Edited pcs-backend/tests/architecture/test_equip_publish_roles.py | modified _backend_endpoint_roles() | ~589 |
+| 09:01 | Edited pcs-backend/tests/architecture/test_equip_publish_roles.py | modified test_() | ~904 |
+| 09:01 | Edited pcs-backend/tests/architecture/test_equip_publish_roles.py | added 1 import(s) | ~17 |
+| 09:01 | Edited pcs-backend/tests/architecture/test_equip_publish_roles.py | 2→4 lines | ~43 |
+| 09:02 | Edited docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md | 3→3 lines | ~44 |
+| 09:02 | Edited docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md | 4→3 lines | ~43 |
+| 09:02 | Edited docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md | 50→46 lines | ~466 |
+| 09:02 | Edited docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md | inline fix | ~55 |
+| 09:02 | Edited docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md | 2→4 lines | ~82 |
+| 09:02 | Edited docs/PCS-NOTE-SPEC-equip-list-publish-wizard-2026-12-19.md | 3→2 lines | ~25 |
+| 09:17 | Created docs/superpowers/plans/2026-12-20-cleanup-batch9-implementation.md | — | ~441 |
+| 09:31 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 2→4 lines | ~56 |
+| 10:00 | Created .gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch9.md | — | ~1919 |
