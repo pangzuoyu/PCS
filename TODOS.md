@@ -18,26 +18,15 @@
 **维护规则**：新增条目必须带 `证据` 字段；关闭条目移到文末归档表，不要删（编号是追溯索引）。
 最后全量核销：2026-10-06。
 
-> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 320 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
+> **2026-11-23 瘦身**：本文件曾到 **5653 行 / 210 KB** ⇒ ⇒ **已关闭**的 331 条整体搬进 **`docs/archives/TODOS-closed.md`**（正文逐字保留 · **编号可追溯**）⇒ ⇒ 本文件只留**还开着**的条目。
 > ⇒ ⇒ 搬运由 `scripts/slim_todos.py` 完成（可复跑 · 判定口径写在脚本 docstring 里）。
 
 ## 📋 还开着的条目（**一眼看完**）
 
-⚠️ **正文里只有还开着的条目**（11 条）⇒ ⇒ **已关闭**的 320 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
+⚠️ **正文里只有还开着的条目**（0 条）⇒ ⇒ **已关闭**的 331 条在 `docs/archives/TODOS-closed.md`（编号可追溯 ⇒ ⇒ **本文件**文末有「已关闭」索引表 ⇒ ⇒ ⇒ **唯一真相源**）。
 
 | 编号 | 严重度 | 条目 |
 |---|---|---|
-| `TODO-338` | 🟡 | `confirm-recalc` 端点调的是**全局** `scan_stale()`（**无** `project_id`）⇒ 跨项目连带标 STALE |
-| `TODO-147` | 🟡 | pgvector **扩展与列类型已闭**（2026-12-17）· `document_chunks.embedding_vector` 的**维度仍待裁决**（`P10-OPEN-002`） |
-| `TODO-148` | 🟢 | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） |
-| `TODO-224` | 🔴 | **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** |
-| `TODO-225` | 🟠 | 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** |
-| `TODO-226` | 🟠 | **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 |
-| `TODO-328` | 🟡 | 项目级 `version_sequence_allowed_purposes` 会被**矩阵的版本目的闸架空** |
-| `TODO-329` | 🟡 | `deliverables.matrix_id` 语义**降级**为「默认矩阵」（仍 NOT NULL）⇒ 将来 nullable / 删除 ⇒ **待裁** |
-| `TODO-331` | 🟡 | 签发闸「矩阵已绑」被**放宽**为「两张绑定表任一命中即算已绑」⇒ **偏离登记** |
-| `TODO-348` | 🟡 | AI 端点的**可观测契约变了**（已认证 + 无项目上下文：501 → 403）⇒ 需确认闸序 |
-| `TODO-354` | 🟡 | 真实 LDAP 登录的**前端表单**仍未做（`TODO-290` 的另一半） |
 
 
 
@@ -218,27 +207,6 @@ access/refresh token」，并把 token_version 列为该条的实现手段。
 - **Owner**：随 P9-ADM-001 交付（**本轮不做**）
 
 ## 🟡 开放技术债
-
-## TODO-338: `confirm-recalc` 端点调的是**全局** `scan_stale()`（**无** `project_id`）⇒ 跨项目连带标 STALE 🟡
-
-**证据**（完全清理批 2 · Task 7 落地时核出 · 2026-12-18）：
-
-- `app/api/v1/change_impact.py:333` ⇒ `marked = await engine.scan_stale()` ⇒ ⇒ ⇒
-  **没有传 `project_id`** ⇒ ⇒ ⇒ `CIAEngine.scan_stale` 的 `project_id` 参数
-  （`cia_engine.py:201`）**存在但这里不用** ⇒ ⇒ ⇒ 扫描**跨项目**；
-- ⇒ ⇒ ⇒ 端点先对**记录 X** 做访问权守卫（`check_record_access_or_404`）⇒ ⇒ ⇒
-  但守卫只管 X ⇒ ⇒ ⇒ 扫描本身会把**别的项目**的陈旧记录一并标 STALE；
-- ⇒ ⇒ ⇒ **既有**行为（此前扫 1 张表 `PipingResult`）⇒ ⇒ ⇒ 批 2 Task 7 把扫描集
-  从 1 张扩到 **9 张** ⇒ ⇒ ⇒ **放大了 9 倍**（**不是 Task 7 引入的**）;
-- ⚠️ `TODO-128` 曾修过这个端点的**另一个**越权面（「记录不存在 ⇒ 端点 404」
-  ⇒ 守卫不再被条件包住）⇒ ⇒ ⇒ **全局扫描这一面**当时**没动**。
-
-**⚠️ 未代裁**：要不要把扫描**收窄到该记录的 `project_id`**
-（`scan_stale(project_id=…)` **参数本来就有** ⇒ ⇒ ⇒ 是一行改动）
-⇒ ⇒ ⇒ 但那会**改既有行为** ⇒ ⇒ ⇒ 属**契约面** ⇒ ⇒ ⇒ **待人裁**
-⇒ ⇒ ⇒ 批 2 **不代裁**（计划 Task 10 里已**显式登记**为待核项）。
-
-**归属**：产品 / 架构裁决（**不得由实现代裁**）
 
 ## 仍未解决（本会话结束时的状态）
 
@@ -557,110 +525,6 @@ OpenAPI 裸字段 **71 = 基线** / TODO 台账自洽）
 （`mock-jwt-token:<用户名>`）⇒ ⇒ ⇒ 未知 token 落到最低权限 ⇒ ⇒ ⇒ 不提权；
 ③ **`alembic check` 不比列注释** ⇒ ⇒ ⇒ 改列注释**必须直查库**验。
 
-## TODO-147: pgvector **扩展与列类型已闭**（2026-12-17）· `document_chunks.embedding_vector` 的**维度仍待裁决**（`P10-OPEN-002`） 🟡
-
-**现状**（2026-11-12 · P10-A · SPEC 偏离登记 **D3 / D6**）：
-
-- SPEC §3.2.1(2) 要求 `CREATE EXTENSION IF NOT EXISTS vector`；
-  但 `postgres:18-alpine` **不带** vector 扩展，且仓里
-  `document_chunks.embedding_vector` 是 **JSONB**（不是 vector）
-  ⇒ 扩展建了**无处可用** ⇒ **本批不建**、compose / CI **不换镜像**。
-- SPEC §4.1 的 `document_chunks` 字段（`document_id` / `content` /
-  `source`）与仓里既有的 7 字段**完全不同** ⇒ 本批**不动这张表**。
-
-**待裁决**：向量维度（SPEC P10-OPEN-002；OpenAI Embedding 是 1536，本地模型
-未必相同）⇒ 裁决后一并做「建扩展 + 改列类型 + 迁移」。
-
-⚠️ **订正（2026-12-11 · 批 A1 实测）—— 本条引的 spec 已过时**：
-
-- **引的 spec 版本错了** —— 原文说「OpenAI Embedding 是 1536」⇒ ⇒ ⇒
-  那是 **V1.0 的说法** ⇒ ⇒ ⇒ **权威版是 V1.3.1**（`spec/PCS-SPEC-P10 V1.3.1 …md`
-  **明确禁止写死 1536**：V1.1 修订里就写了「pgvector 不写死 1536」）
-  ⇒ ⇒ ⇒ ⇒ 现在按 1536 裁决会与权威版**直接冲突**。
-- ⚠️ **全仓零 embedding 调用** —— `app/` 下**没有任何一处**真的调 embedding
-  ⇒ ⇒ ⇒ 且架构守卫 `pcs-backend/tests/architecture/test_no_direct_ai_sdk.py`
-  **禁止** import `openai` / `ollama` / `vllm` / `langchain`
-  ⇒ ⇒ ⇒ ⇒ 「维度」这件事今天**零下游影响** ⇒ ⇒ ⇒ 拖到真要用时再裁不迟。
-- ⚠️ 维度裁决**仍归 `P10-OPEN-002`** ⇒ ⇒ ⇒ 本条**保持开启**。
-
-⚠️ **裁决（2026-12-11 · 用户）**：**维持现状**（不建扩展、不改列类型）
-⇒ ⇒ ⇒ 本条**保持开启** ⇒ ⇒ ⇒ 只做事实订正。
-
-### ✅ **机制已闭**（2026-12-17 · 裁决 A8「只落机制 · 维度后定」· 批 1 Task 6）
-
-⇒ ⇒ ⇒ **维度仍然开着**（归 `P10-OPEN-002` ⇒ ⇒ ⇒ 真要用 embedding 时再裁）
-⇒ ⇒ ⇒ **本条 = 部分闭**：**机制闭 · 维度留待**。
-
-**落地清单**：
-
-- **迁移 `p10_028`**（父 `p10_027`）⇒ `document_chunks.embedding_vector` 由
-  **JSONB ⇒ `vector`** ⇒ ⚠️ **不加 typmod** ⇒ ⇒ ⇒ **维度不在 DDL 里** ⇒ ⇒ ⇒
-  「维度后定」成立 ✓（将来加 typmod = `ALTER … TYPE vector(N)`）
-  ⇒ ⇒ ⇒ ⚠️ **不静默丢数据**：走「临时列三步走」（`real[]` 中转 ⇒ PG 的**赋值 cast**
-  `double precision[] → vector`）⇒ ⇒ ⇒ JSONB 里的老值也保得住
-  ⇒ ⇒ ⇒ ⚠️ **类型名动态带 schema**（`pg_extension.extnamespace`）⇒ ⇒ ⇒
-  PG 车道的**隔离 schema**（`search_path` 里没有 `public`）也能跑 ✓
-  ⇒ ⇒ ⇒ ⚠️ **迁移自己试一次建扩展**（`CREATE EXTENSION IF NOT EXISTS vector`）
-  ⇒ ⇒ ⇒ **PG 扩展是 per-database 的** ⇒ ⇒ ⇒ scratch 库也要有 ⇒ ⇒ ⇒
-  宿主机两库（`pcs` 非 superuser · **已装** ⇒ 那条是空操作 ✓）·
-  车道实例（`pcs` 是 superuser ⇒ 建得了 ✓）
-- **ORM**：`app/models/system.py` 的列 ⇒ `mapped_column(Vector, ...)`
-  ⇒ ⇒ ⇒ `Vector` = **自实现** `UserDefinedType`（`app/models/vector_type.py`）
-  ⇒ ⇒ ⇒ **不引入 `pgvector` 包** ⇒ ⇒ ⇒ 不动 `uv.lock` ✓
-  ⇒ ⇒ ⇒ ⚠️ **绑定形状**：psycopg3 把 `str` 发成 `text`（oid 25）⇒ ⇒ ⇒ 而 pgvector
-  **没有** `text → vector` 的 cast ⇒ ⇒ ⇒ `bind_processor` **返回 `list[float]`**
-  ⇒ ⇒ ⇒ psycopg 适配成 `float8[]` ⇒ ⇒ ⇒ 由 PG 的赋值 cast 收下 ✓
-  ⇒ ⇒ ⇒ 代价：`WHERE embedding_vector = $1` **不可用**（赋值 cast 不在表达式上下文）
-  ⇒ ⇒ ⇒ ⇒ **本批不落检索**（机制只到「能存能取」）⇒ ⇒ ⇒ 检索绑定方式**留待将来**
-- **镜像**：compose 两处（`postgres` / `postgres-pgtest`）+ CI 一处 ⇒ 全部
-  `pgvector/pgvector:pg18@sha256:63e9cea0…`（**同 digest**）⇒ ⇒ ⇒
-  ⚠️ compose 侧**首次初始化**自动建扩展（`docker/pgvector-init.sql`）
-  ⇒ ⇒ ⇒ **已有卷**要手工补建（命令在部署前置里）
-  ⇒ ⇒ ⇒ CI 加一步「建扩展」（CI 的 `pcs` 是 superuser ✓）
-- **文档**：`docs/deploy-prerequisites.md`「附 · pgvector 扩展」·
-  `docs/RUNBOOK.md` §3.3（**事实反转**：本仓现在**有** pgvector 依赖了）·
-  `docs/adr/signatures/dba-pgvector-install-request.md` + `-confirmation.md`（执行确认档）
-
-**证据**（2026-12-17 实测）：
-
-| 检查 | 结果 |
-|---|---|
-| `alembic check`（`pcs` / `pcs_test` · **各独立进程**） | ✅ exit **0**（两库）|
-| 直查 `alembic_version` / `udt_name`（两库） | ✅ `p10_028` / `vector`（临时列残留 0）|
-| `downgrade p10_027` → `upgrade head` 环（`pcs`） | ✅ 通过 |
-| PG 车道 / E2E 车道 / pcs_test 车道 | ✅ **64 / 56 / 104 passed**（串行）|
-| `check_schema_parity.py` · `check_docs_complete.sh` · `check_base_image_pin.py` | ✅ exit **0** |
-
-⚠️ **两个实例的扩展版本不同**（宿主机 apt **0.8.1** / 车道镜像 **1.0.0**）
-⇒ ⇒ ⇒ 本仓**用不到版本特性**（列不加 typmod）⇒ ⇒ ⇒ **不阻塞**，登记在案。
-
----
-
-## TODO-148: 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制） 🟢
-
-**现状**（2026-11-12 · P10-A · SPEC P10-OPEN-010）：
-
-本批只做**机制**：`INTERNAL_CIDRS` 可配 · 非法即启动报错 · 启动时校验
-（AI 开着时 endpoint 必须解析到内网）。**清单本身不影响本批交付**。
-
-**何时要**：真开 AI 之前 ⇒ IT 给出内网网段 ⇒ 写进部署 env。
-
-⚠️ **订正（2026-12-11 · 批 A1）—— 机制其实已经 100% 落地**（比本条写的更完整）：
-
-- **不只启动时校验** —— 还有**每次 AI 请求时**的出口守卫
-  （`app/api/v1/ai/routes.py::_ai_egress_guard`）⇒ ⇒ ⇒ 因为 `ai_enabled` 是
-  **运行时**开关（管理员可翻）⇒ ⇒ ⇒ 「启动时校验」在 AI 默认关时是**空转**。
-- ⚠️ **两处配置项此前在仓里没有落点** ⇒ ⇒ ⇒ 2026-12-11 已补：
-  `pcs-backend/.env.example` 加了 `AI_ENDPOINT` + `INTERNAL_CIDRS`；
-  `docs/deploy-prerequisites.md` 加了「附 · AI 内网出口配置」一节。
-- ⚠️ 顺手修了 `.env.example` 里 `ADMIN_GROUP:SYSADMIN` ⇒ ⇒ ⇒ **`SYSADMIN`
-  不在 `ALLOWED_ROLES`**（历史双写早已收敛成 `SYSTEM_ADMIN`）⇒ ⇒ ⇒ 示例照抄
-  ⇒ ⇒ ⇒ 配出来的人**登录就 403 `INVALID_ROLE`** ⇒ ⇒ ⇒ 已改为 `SYSTEM_ADMIN`。
-
-⇒ ⇒ ⇒ 剩下的**只有清单本身**（要 IT 给真实内网网段）⇒ ⇒ ⇒ **本条保持开启**。
-
----
-
 # app/services/report/definition_service.py::visible_clause
 (ReportDefinition.created_by == user_id) | (status == "PUBLISHED" & shared_with == "ALL_USERS")
 ```
@@ -754,137 +618,6 @@ ARQ / 索引 / 文档 frontmatter …）⇒ ⇒ 不逐条开 TODO。
 > **来源**：`/plan-eng-review` 审 P10-J-T1（`docs/superpowers/plans/2026-11-24-p10-j-t1-company-template-execute.md`）
 > 与 P10-K（`docs/superpowers/plans/2026-11-24-p10-k-spec75-project-wizard.md`）⇒ ⇒ 人裁「**4 条全登记**」。
 
-## TODO-224: **没有周期性备份** ⇒ ⇒ ⇒ RPO 无界（备份只有手动一条命令）⇒ ⇒ ⇒ **交人** 🔴
-
-**来源**：2026-12-01 · P10-F · F5-T2（备份恢复演练）
-
-**现状**：`docs/RUNBOOK.md` §1.4 的备份**只有一条手动命令**：
-
-```bash
-uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date +%F-%H%M%S).dump
-```
-
-⇒ ⇒ ⇒ 全仓**没有任何周期性备份机制**（无 cron · 无 systemd timer · 无 compose 里的备份服务）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **RPO 无界**（最坏情况 = 「上次**有人手动**备份」到「现在」）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 而 SPEC §3.2.7 的验收标准要求 **RPO ≤ 30 min** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **不满足**。
-
-✅ **好消息**：**恢复**这一侧是好的 —— F5-T2 实测**跑通**（7 秒 ⇒ 远低于 RTO ≤ 2h）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **缺的只有「多久备一次」** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-
-**要做的**（**交人** —— 三件事都是运营决策）：
-
-1. **装什么**：cron（宿主）？ systemd timer？还是 compose 里加一个 `backup` 服务？
-   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-2. **周期**：≤ 30 min（SPEC 的 RPO 要求）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-3. **保留策略 + 存哪**：留几份？⇒ ⇒ ⇒ 存本机（**同机 = 同一次故障就没了**）？
-   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-   ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **异机 / 对象存储**（真正的「恢复点」）
-
-**归属**：**交人**（运营决策）· 与 F5-T4 的上线检查清单同批处理
-
-⚠️ **订正（2026-12-11 · 批 A1 实测）**：
-
-- **脚本路径写错了** —— 上面那条命令里的 `scripts/backup_restore_drill.py` 是
-  **相对 `pcs-backend/` 的路径** ⇒ ⇒ ⇒ **仓根 `scripts/` 下没有这个文件**
-  ⇒ ⇒ ⇒ 真路径是 **`pcs-backend/scripts/backup_restore_drill.py`**。
-- ⚠️ **worker 镜像里没有 `pg_dump`** ⇒ ⇒ ⇒ **不能**把这条命令塞进
-  ARQ worker 的 cron 里 ⇒ ⇒ ⇒ 备份必须**在宿主机或专用备份容器**里跑
-  （worker 镜像只装了 Python 运行时 + 业务依赖）。
-
-⚠️ **裁决（2026-12-11 · 用户）**：**暂不考虑周期备份** ⇒ ⇒ ⇒ 本条**保持开启**
-⇒ ⇒ ⇒ 只做事实订正，**不落机制**。
-
----
-
-## TODO-225: 告警的**静默**与**升级**两条路径**不存在** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人** 🟠
-
-**来源**：2026-12-01 · P10-F · F5-T1（告警演练）
-
-**现状**（实测 · 运行中的 `pcs-prometheus-1`）：
-
-| 路径 | 实测结果 |
-|---|---|
-| **触发** | ✅ **已验** —— 六条规则都有**可执行断言**（`deploy/prometheus/rules.test.yml` · `promtool test rules` ⇒ SUCCESS）· 运行中的栈里 `BackendDown` **真的在 firing** |
-| **恢复** | ✅ **已验** —— 断言里 `up` 回 1 ⇒ 告警**消失**（合成输入）|
-| **静默** | ❌ **路径不存在** —— `web.enable-admin-api = false` ⇒ ⇒ ⇒ `POST /api/v1/silences` ⇒ ⇒ ⇒ **404** ⇒ ⇒ ⇒ 运维**没法在 Prometheus 上静默告警** |
-| **升级** | ❌ **路径不存在** —— **没有 Alertmanager**（人裁 2026-11-24 裁决 ⑤）⇒ ⇒ ⇒ 告警只落在 Prometheus 的 `/alerts` 面板 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **没人会被通知** |
-
-⚠️ 顺带：**`web.enable-lifecycle = false`** ⇒ ⇒ ⇒ 改规则**不能热重载**
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 只能**重建容器** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-
-⇒ ⇒ ⇒ **SPEC §3.2.7 的验收标准第 6 条**（「监控告警演练成功，**静默与升级验证**」）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **当前不可能达成** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-
-**⚖️ 两条路 + 各自代价**（**交人裁**）：
-
-| 选项 | 做法 | 代价 / 风险 |
-|---|---|---|
-| **A（推荐）** | **装 Alertmanager** | 它**天生**有 silence + 路由 + 接收器（邮件 / webhook）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 一次解决「静默」+「升级」两条路 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 代价 = 多一个容器 + 接收器配置 |
-| B | 只开 `--web.enable-admin-api` | 能静默了 ⇒ ⇒ ⇒ 但 `/api/v1/admin/tsdb/*` **也能删 TSDB** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **安全面变大** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 且**仍没有「升级」**（没人被通知）|
-| C | 维持现状 | ⇒ ⇒ ⇒ 「告警只落在面板上」⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **人得盯着面板** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ |
-
-**归属**：**交人**（架构 + 运营决策）· 与 TODO-224 同批（都在「上线前必须落地」的清单上）
-
-⚠️ **订正（2026-12-11 · 批 A1）**：
-
-- **「裁决 ④」→「裁决 ⑤」** —— 原文把「无 Alertmanager」记在**人裁 2026-11-24
-  裁决 ④**（= 备份演练）⇒ ⇒ ⇒ 那是**错编号** ⇒ ⇒ ⇒ 正确是**裁决 ⑤**
-  （= 告警出口 · `docs/superpowers/plans/2026-11-23-p10-c-deploy-observability.md:88`
-  明确 ④=备份演练、⑤=告警出口）⇒ ⇒ ⇒ 全仓 **5 处**（本条 · F5 evidence ·
-  SPEC D48 · `deploy/prometheus/prometheus.yml` · `rules.yml`）**已订正**。
-- ⚠️ **运行中的 prometheus 现场证据已不可复现** —— 上面那张表是 **2026-12-01**
-  在**当时那个运行的栈**（`pcs-prometheus-1`）上的实测 ⇒ ⇒ ⇒ 那套栈**已不存在**
-  ⇒ ⇒ ⇒ 「`BackendDown` 真的在 firing」这句话**现在无法复现** ⇒ ⇒ ⇒
-  「触发/恢复」两行的**可复现证据**只剩 `promtool test rules`（合成输入）
-  ⇒ ⇒ ⇒ 重新演练时**必须重跑一遍**再更新本表。
-
-⚠️ **裁决（2026-12-11 · 用户）**：**暂不落**（不装 Alertmanager）⇒ ⇒ ⇒ 本条
-**保持开启** ⇒ ⇒ ⇒ 只做事实订正。
-
----
-
-## TODO-226: **应急联系人**未明确（涉及真实人员）⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **交人填**，不代填 🟠
-
-**来源**：2026-12-01 · P10-F · F5-T3
-
-**现状**：SPEC §3.2.7 的验收标准第 8 条 = 「**应急联系人明确**」
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 而「明确到人」= **真实人员信息** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **代填 = 编造** ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ 本批只交**模板**（`docs/release-checklist.md` 的「应急联系人」段）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒
-
-**要做的**（**人填** ⇒ ⇒ ⇒ 表格已在清单里 ⇒ ⇒ ⇒ 填完即可关）：
-
-① 值班角色（**按角色**即可 ⇒ ⇒ ⇒ 名字可后补）② 升级路径（第二联系人 → 负责人）
-③ 各角色的联系方式（电话 / IM）④ 备份与告警的**接收人**
-⑤ 「谁有权批准上线」（Go/No-Go 的签字人）
-
-**归属**：**交人**（本批**不代填** · 模板已就位）
-
-⚠️ **订正（2026-12-11 · 批 A1）—— ④ 这一格仍被 TODO-225 阻塞**：
-④ 「备份与告警的**接收人**」⇒ ⇒ ⇒ 告警侧**没有外发出口**（无 Alertmanager
-⇒ 告警只落在 Prometheus 面板 ⇒ **没人会被通知** ⇒ 「接收人」填了也收不到）
-⇒ ⇒ ⇒ ⇒ 且备份侧**周期机制尚未落**（TODO-224 · 裁决「暂不考虑」）
-⇒ ⇒ ⇒ ⇒ ⇒ ⇒ **④ 这一格现在填了也是空的** ⇒ ⇒ ⇒ ⇒ 要等 **225 + 224** 落地。
-⚠️ ①②③⑤ **不依赖**这两条 ⇒ ⇒ ⇒ 可以**先填**。
-
----
-
 ## 🟡 批 K（2026-12-08）落地后的残余
 
 > 批 K = 解决批 J 的 7 条残余（`docs/superpowers/plans/2026-12-08-batch-k-residuals.md`）
@@ -906,32 +639,6 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 > ⚠️ 人裁时**明确否掉了**其中一条的修法（M2 · Q3「`doc_type` **不需要**对齐」）⇒ ⇒ ⇒
 > ⇒ ⇒ ⇒ **登记的是「缺口 + 为什么本批不做」** ⇒ ⇒ ⇒ **不是「已同意修」**。
 
-## TODO-328: 项目级 `version_sequence_allowed_purposes` 会被**矩阵的版本目的闸架空** 🟡
-
-**来源**：批 2 · Task 0 人核 M2 · Q2「**接受**一模块一目的」的**连带代价**。
-
-**事实**：
-
-- 项目级闸已经存在：`projects.version_sequence_allowed_purposes`
-  ⇒ 签发时 `issue.py:197` 判「本项目允许的版本目的」（**空 = 不限制** ⇒ 错误码 `VERSION_PURPOSE_NOT_ALLOWED`）；
-- 批 2 Task 3 要加的**第二道比对**（矩阵目的 vs 请求目的 ⇒ 409 `DELIVERABLE_MATRIX_PURPOSE_MISMATCH`）
-  ⇒ ⇒ ⇒ **比项目级闸更严**（矩阵只给**一个** purpose）；
-- ⇒ ⇒ ⇒ 项目想放开某个目的 ⇒ **改项目配置也没用**（矩阵是**全局单例** + `UniqueConstraint(project_id, module)`
-  ⇒ **一项目一矩阵** ⇒ 换矩阵须先解绑）；
-- ⇒ ⇒ ⇒ 且加了矩阵闸后 ⇒ ⇒ ⇒ 同一交付物的 `deliverable_versions.version_purpose`
-  ⇒ ⇒ ⇒ **再也不可能有两个不同值** ⇒ ⇒ ⇒ ⇒ **幂等探针的「purpose」维度就此退化**。
-
-**人裁（2026-12-18）**：M2 · Q2「**接受**一模块一目的」⇒ ⇒ ⇒ ⇒ **连带代价人已确认**
-⇒ ⇒ ⇒ ⇒ **本条不是「待人裁」** ⇒ ⇒ ⇒ ⇒ 是「**已接受的代价**」⇒ ⇒ ⇒ ⇒
-⇒ ⇒ ⇒ ⇒ **但要留痕**：将来若有人抱怨「项目级配置不生效」⇒ ⇒ ⇒ ⇒ **指向本条**。
-
-**归属**：**已接受**（2026-12-18 · 人裁）⇒ ⇒ ⇒ 登记以便回溯 ⇒ ⇒ ⇒ **不排实施批**。
-
-**证据**：`app/services/deliverable/issue.py:197`（项目级闸）· `app/models/project.py:109`
-· `app/services/deliverable/issue.py:429`（矩阵闸 · 批 2 Task 3 新增第二道比对）· `app/services/deliverable/issue.py:123`
-
----
-
 # 2026-12-15 · 裁决实施批 E（配置面批）新登记（4 条）
 
 > **来源**：裁决实施批 E（`docs/superpowers/plans/2026-12-15-ruling-implementation-batch5.md`）
@@ -952,99 +659,11 @@ uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date 
 > ⇒ ⇒ ⇒ **登记**（不是「已同意修」⇒ ⇒ ⇒ 归属一律写清）。
 > ⚠️ **M1 / M4 / M5 三条人核未完** ⇒ ⇒ ⇒ **迁移只映射已核字** ⇒ ⇒ ⇒ 遇未核旧值 ⇒ **响亮失败**。
 
-## TODO-329: `deliverables.matrix_id` 语义**降级**为「默认矩阵」（仍 NOT NULL）⇒ 将来 nullable / 删除 ⇒ **待裁** 🟡
-
-**来源**：人裁 2026-12-18 §②（矩阵粒度 = 交付物类型 × 目的）落地 ⇒ ⇒ ⇒ 签发链不再按
-`deliverables.matrix_id` 解析矩阵。
-
-**事实**：
-
-- `deliverables.matrix_id` 是 **NOT NULL**（`app/models/deliverable.py` · bug-145：它是哑雷，
-  所以**不许**在本批改成可空 ⇒ 改 schema 会牵动 `create_version_row` 的历史行为）；
-- 新模型下签发走 `_resolve_issue_matrix` 三级解析（项目签发绑定 → 交付物自带矩阵（目的相等）
-  → 惰性建内置模板）⇒ ⇒ ⇒ **`matrix_id` 不再参与签发判定**；
-- ⇒ ⇒ ⇒ 它现在的实际语义 = 「**这个交付物默认用哪张矩阵**」（创建时的默认值）。
-
-**归属**：**待产品裁决**（改 schema = 改契约 ⇒ 超出批 2）⇒ ⇒ ⇒ **不排实施批**。
-
-**证据**：`app/services/deliverable/issue.py::_resolve_issue_matrix` ·
-`app/models/deliverable.py`（`Deliverable.matrix_id`）· NOTE `docs/PCS-NOTE-SPEC-signature-matrix-purpose-vocab-2026-12-17.md` §9.1
-
-
-## TODO-331: 签发闸「矩阵已绑」被**放宽**为「两张绑定表任一命中即算已绑」⇒ **偏离登记** 🟡
-
-**来源**：批 2 · Task 2b（人裁 §② · 批准链 / 签发链**分表**）⇒ ⇒ ⇒ 签发链的矩阵来源换表。
-
-**事实**：
-
-- 计划原文：`_assert_matrix_bound` 改为「按**解析出的矩阵**判」；
-- 实测：既有绿测**钉住** 409 `DELIVERABLE_MATRIX_UNBOUND`（按 `deliverables.matrix_id`
-  查 `project_signature_matrix_bindings`）⇒ ⇒ ⇒ 直接改口径 ⇒ ⇒ ⇒ **老码不再被触发**
-  ⇒ ⇒ ⇒ 契约会变；
-- ⇒ ⇒ ⇒ **保守处置**：闸**放宽**为「`project_signature_matrix_bindings`（批准链）**
-  或** `project_issuance_matrix_bindings`（签发链）**任一命中即算已绑」
-  ⇒ ⇒ ⇒ **两表皆无 ⇒ 仍 409 老码** ⇒ ⇒ ⇒ 契约零变化。
-
-**归属**：**已实施 · 显式登记**（规矩：「不许偷偷放宽闸」⇒ ⇒ ⇒ 放宽必须留痕 + 交人复核）
-⇒ ⇒ ⇒ **人若不认可这个口径 ⇒ 改回按解析出的矩阵判**（⇒ ⇒ ⇒ 老码要另立或改口径）。
-
-**证据**：`pcs-backend/app/services/deliverable/issue.py::_assert_matrix_bound` ·
-NOTE §8 #7 · `tests/api/v1/test_issuance_matrix_bindings_api.py`
-
 # 2026-12-18 · 完全清理批 2 · Task 11 / 12 落地带出（3 条）
-
-## TODO-348: AI 端点的**可观测契约变了**（已认证 + 无项目上下文：501 → 403）⇒ 需确认闸序 🟡
-
-**现象**（2026-12-18 · 批 2 Task 11）：
-
-AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
-
-| 请求 | 改前 | 改后 |
-|---|---|---|
-| 已认证 · **无项目上下文** | **501** `AI_NOT_IMPLEMENTED` | **403** `PROJECT_ROLE_FORBIDDEN` |
-| 已认证 · 有上下文 · 角色不足 | 501 | **403** |
-| 已认证 · 有上下文 · 角色够 | 501 | 501（**不变**）|
-| 未认证 | 401 | 401（**不变**）|
-| 出口闸不通过（外网调用）| 503 | 503（**不变**）|
-
-⇒ ⇒ ⇒ 前端**零调用方**（只有生成的类型里有这 5 条路径）⇒ ⇒ ⇒
-**实际影响面 = 外部脚本 / 联调方** ⇒ ⇒ ⇒ ⇒ **需登记**。
-
-**待裁**：⇒ 「先 503（出口）后 403（角色）」这个闸序是**人要的吗**？
-⇒ ⇒ ⇒ 另一种排法是「先 403 后 503」（内部调用者先看角色 ⇒ 外部调用者看到 503）
-⇒ ⇒ ⇒ **两种排法都合规** ⇒ ⇒ ⇒ ⇒ **交人**。
-
-**关联**：`TODO-150`（已闭 · 本条是它的**对外可见面**）。
-
-
-## TODO-354: 真实 LDAP 登录的**前端表单**仍未做（`TODO-290` 的另一半）🟡
-
-**现象**（2026-12-19 · 批 3 Task 1 收口时登记）：
-
-裁决 A6（`docs/ce-decisions/2026-12-17-open-item-rulings.md` §A6）把 `TODO-290`
-**收窄成「只加通道开关」** ⇒ ⇒ ⇒ 批 3 落了**通道开关**（`PCS_ENABLE_MOCK_LOGIN` 可覆盖）
-⇒ ⇒ ⇒ **表单那一半明写「另议」**（裁决原文：「用户名/口令表单**另议**」）。
-
-⇒ ⇒ ⇒ 前端 `src/pages/LoginPage.tsx` **仍然只有 mock 登录表单**
-（选 mock 账号 + 密码框 disabled）⇒ ⇒ ⇒
-**真后端通道下前端填不了 LDAP 口令** ⇒ ⇒ ⇒ 那条路**走不通**。
-
-**为什么本批不做**：裁决**刻意**只解通道那一半 ⇒ ⇒ ⇒ 「真上线前」再定交互
-⇒ ⇒ ⇒ **不代裁**（登录交互 = 产品口径）。
-
-**连带修法建议**：真后端通道下渲染**用户名 / 口令**表单 ⇒ ⇒ ⇒
-打 **`POST /api/v1/auth/login`**（真 LDAP bind · 后端端点**已有** · E2E 也**已覆盖**
-`tests/e2e_flows/test_e2e_ldap_login.py`）⇒ ⇒ ⇒ 前端**零契约变更**。
-
-**证据**：`docs/ce-decisions/2026-12-17-open-item-rulings.md` §A6 及其后的「已知缺口」段
-· `pcs-frontend/src/pages/LoginPage.tsx`（只有 mock 表单）
-· `docs/RUNBOOK.md` §1.1「真后端通道 · mock 登录开关」的「已知缺口」注。
-
----
 
 ## ✅ 已关闭（**正文已搬进归档**）
 
-⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（320 条）。
+⚠️ **为什么搬走**：这些条目**已经闭合**（正文里带着完整的取证过程 / 裁决叙事 / 变异自证）⇒ ⇒ 它们**不再需要被逐字读**⇒ ⇒ 但**编号是追溯索引** ⇒ ⇒ 原文逐字保留在 **`docs/archives/TODOS-closed.md`**（331 条）。
 
 | 编号 | 条目 | 关闭日期 |
 |---|---|---|
@@ -1371,3 +990,14 @@ AI 五个端点的**对外可见行为**变了 ⇒ ⇒ ⇒
 | `TODO-357` | `PipeClass.sch_series_json` ORM 类型注解与形状不一致 ✅ 已闭（2026-12-19 · 完全清理批 4 收口）⇒ ⇒ ⇒ `app/models/config_domain.py` 改为 `Mapped[dict[str, str]]` ⇒ ⇒ ⇒ 新增 `tests/schemas/test_pipe_class_schema.py::TestSchSeriesAnnotation` 钉住 ORM↔schema 一致 · 三处 fixture 从 list 改 dict | 2026-12-19 |
 | `TODO-039` | 前端类型来源唯一性 + MSW 契约冻结（实为后端载荷债）✅ 已闭（2026-12-19 · 完全清理批 4 收口）⇒ ⇒ ⇒ 残余 32 个裸字段全部类型化：27 个 `dict[str, JsonValue]` + 5 个具体值类型 map（`consumption_json` / `orphan_records` / `composition_json` / `input_segments` / `segments`）+ `ValidationError.ctx` OpenAPI 后处理 ⇒ ⇒ ⇒ `BASELINE_BARE_FIELDS` **32 → 0** · 实测 **178/178（100.0%）· 491 schemas · 0 裸** · 新增 `test_residual_todo_039_fields_are_typed_maps` 逐字段钉住原 32 字段仍在且类型化 ⇒ ⇒ ⇒ 契约三件产物重生成（`gate_08_openapi_contract.sh` exit 0）· 前端手写类型迁移已由 `TODO-289` 闭合（MANUAL 0） | 2026-12-19 |
 | `TODO-353` | 前端「**同步中**」判据是后端判据的**客户端复刻** ⇒ ⇒ 两份真相 ✅ 已闭（2026-12-20 · 批 9 清理）：新增只读预览端点 `GET /api/v1/equipment-list/publish/preview?project_id=...`，复用发布闸判据（`assess_publish_window(lock=False)` 不加行锁）返回 `PublishWindowSnapshot` 四类精确计数（含来源未知）；前端删除 `summarize`/判据常量改调后端预览；跨仓守卫扩至角色、判据来源与前端不得复刻判据 | 2026-12-20 |
+| `TODO-338` | `confirm-recalc` 端点调的是**全局** `scan_stale()`（**无** `project_id`）⇒ 跨项目连带标 STALE ✅ 已闭（2026-12-20 · 批 10 清理）：按 2026-12-19 裁决维持全局扫描（不收窄到当前项目），登记为已知行为；无代码改动 | 2026-12-20 |
+| `TODO-147` | pgvector **扩展与列类型已闭**（2026-12-17）· `document_chunks.embedding_vector` 的**维度仍待裁决** ✅ 已闭（2026-12-20 · 批 10 清理）：按裁决延后到真正接入 embedding；扩展 / `vector` 列 / 迁移 `p10_028` 已闭且列不锁维度，向量维度留待接入所选模型确定；已迁移至 README §2.7 / Runbook §1.5 | 2026-12-20 |
+| `TODO-148` | 内网 CIDR 清单待 IT 提供（只影响真实启用，不影响机制）✅ 已闭（2026-12-20 · 批 10 清理）：按裁决等 IT 提供真实内网网段后写入 `INTERNAL_CIDRS`；校验机制已完整；已迁移至 README §2.7 / Runbook §1.5 / deploy-prerequisites | 2026-12-20 |
+| `TODO-224` | **没有周期性备份** ⇒ RPO 无界（备份只有手动一条命令）✅ 已闭（2026-12-20 · 批 10 清理）：按裁决维持暂不做周期备份（手动命令 + 恢复演练实测 7 秒），RPO 无界作为已知风险；已迁移至 README §2.7 / Runbook §1.4·1.5 / release-checklist | 2026-12-20 |
+| `TODO-225` | 告警的**静默**与**升级**两条路径**不存在** ✅ 已闭（2026-12-20 · 批 10 清理）：按裁决维持不装 Alertmanager，无 silence / 升级路径，告警仅在 Prometheus 面板；已迁移至 README §2.7 / Runbook §1.5·2.6 / release-checklist | 2026-12-20 |
+| `TODO-226` | **应急联系人**未明确（涉及真实人员）✅ 已闭（2026-12-20 · 批 10 清理）：涉及真实人员不代填；上线前由实际负责人填 `docs/release-checklist.md` §四；已迁移至 README §2.7 / Runbook §1.5 | 2026-12-20 |
+| `TODO-328` | 项目级 `version_sequence_allowed_purposes` 会被**矩阵的版本目的闸架空** ✅ 已闭（2026-12-20 · 批 10 清理）：人裁 2026-12-18 确认接受「一模块一目的」的连带代价，不重新裁决；无代码改动 | 2026-12-20 |
+| `TODO-329` | `deliverables.matrix_id` 语义**降级**为「默认矩阵」（仍 NOT NULL）⇒ 将来 nullable / 删除 ⇒ **待裁** ✅ 已闭（2026-12-20 · 批 10 清理）：按 2026-12-19 裁决保持 NOT NULL，语义固定为默认矩阵，不排 schema 变更；无代码改动 | 2026-12-20 |
+| `TODO-331` | 签发闸「矩阵已绑」被**放宽**为「两张绑定表任一命中即算已绑」⇒ **偏离登记** ✅ 已闭（2026-12-20 · 批 10 清理）：按裁决接受放宽口径（批准链 / 签发链任一绑定表命中即算已绑），保持老 409 码与既有契约；无代码改动 | 2026-12-20 |
+| `TODO-348` | AI 端点的**可观测契约变了**（已认证 + 无项目上下文：501 → 403）⇒ 需确认闸序 ✅ 已闭（2026-12-20 · 批 10 清理）：按裁决维持「先 503（出口闸）后 403（角色闸）」闸序，登记为已确认口径；无代码改动 | 2026-12-20 |
+| `TODO-354` | 真实 LDAP 登录的**前端表单**仍未做（`TODO-290` 的另一半）✅ 已闭（2026-12-20 · 批 10 清理）：按裁决推迟到上线前确定真实 LDAP 用户名/口令交互并补前端表单；已迁移至 README §2.7 / Runbook §1.1·1.5 | 2026-12-20 |

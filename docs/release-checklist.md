@@ -14,15 +14,15 @@
 
 ## ⓪ 当前状态：**❌ 未满足上线条件**
 
-⚠️ SPEC §3.2.7 说「**全部通过后才允许上线**」⇒ ⇒ ⇒ 而现在**有 3 项未达成**：
+⚠️ SPEC §3.2.7 说「**全部通过后才允许上线**」⇒ ⇒ ⇒ 而现在**有 3 项需上线前处理/签认**：
 
-| # | 未达成项 | 证据 | 归属 |
+| # | 未达成项 | 证据 | 上线前处置 |
 |---|---|---|---|
-| 1 | **告警的「静默」与「升级」两条路径不存在**（验收标准第 6 条）| `web.enable-admin-api=false` ⇒ `/api/v1/silences` **404** · **无 Alertmanager** | **TODO-225**（交人裁）|
-| 2 | **没有周期性备份** ⇒ ⇒ ⇒ **RPO 无界**（要求 ≤ 30 min）| 全仓**无** cron / timer / 备份服务 | **TODO-224**（交人）|
-| 3 | **应急联系人未明确**（验收标准第 8 条）| §四 的表格**空着** ⇒ ⇒ ⇒ **本批不代填**（涉及真实人员）| **TODO-226** |
+| 1 | **告警的「静默」与「升级」两条路径不存在**（验收标准第 6 条）| `web.enable-admin-api=false` ⇒ `/api/v1/silences` **404** · **无 Alertmanager** | 已裁决**不装 Alertmanager**（维持现状）⇒ 上线前由发布负责人签认，并以人工巡检/接收兜底（README §2.7 / Runbook §1.5）|
+| 2 | **没有周期性备份** ⇒ ⇒ ⇒ **RPO 无界**（要求 ≤ 30 min）| 全仓**无** cron / timer / 备份服务 | 已裁决**暂不做周期备份**（维持现状）⇒ 上线前签认风险；运营按需外挂调度（README §2.7 / Runbook §1.4）|
+| 3 | **应急联系人未明确**（验收标准第 8 条）| §四 的表格**空着** ⇒ ⇒ ⇒ **本批不代填**（涉及真实人员）| 上线前由实际负责人填写 §四 |
 
-⇒ ⇒ ⇒ **⇒ 这三项落地之前，不要上线**（⇒ ⇒ ⇒ 不是「风险可控」，是**验收标准没达成**）。
+⇒ ⇒ ⇒ **⇒ 前两项须上线前签字接受已知风险，第三项须填实；未完成前不要上线**（⇒ ⇒ ⇒ 不是「风险可控」，是**验收标准没达成**）。
 
 ---
 
@@ -35,9 +35,9 @@
 | 3 | 容器镜像扫描通过 | `python3 scripts/scan_image_vulns.py --image <tag>` | 应用层 **HIGH/CRITICAL 未处置 = 0**（处置前 44 → 0）· 系统层 **29 → 6**（2026-12-12 批 A6 · 钉 digest + 构建时装安全更新）⇒ 残余 6 条 ⇒ **TODO-287** | ⚠️ **有条件通过**（见 §三）|
 | 4 | 回滚演练成功 | 见 `docs/production-readiness-F4-evidence.md` §F4-T4 | 代码 `git revert` + 镜像 **v2→v1→v2** 真跑（每次 `/api/v1/health` 200 + `database:up`）| ✅ |
 | 5 | 数据迁移演练成功 | 见同档 §F4-T5 | 隔离 schema 上 `upgrade→downgrade→upgrade` · **直查 revision 真变** | ✅ |
-| 6 | 监控告警演练成功，**静默与升级验证** | `bash pcs-backend/scripts/check_alert_rules.sh` | **触发/恢复 ✅**（`promtool test rules` SUCCESS · 6 条规则全覆盖）· **静默/升级 ❌ 路径不存在** | ❌ **TODO-225** |
-| 7 | 备份恢复演练成功，记录模板完整 | `cd pcs-backend && uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date +%F-%H%M%S).dump` | 实测 **7 秒** · 恢复库 revision == code head · 5 张关键表行数一致 · `alembic check` exit 0 · 恢复点已留存 | ✅（**但 RPO 无界 ⇒ TODO-224**）|
-| 8 | 应急联系人明确 | —— | §四 的表格**空着** | ❌ **TODO-226** |
+| 6 | 监控告警演练成功，**静默与升级验证** | `bash pcs-backend/scripts/check_alert_rules.sh` | **触发/恢复 ✅**（`promtool test rules` SUCCESS · 6 条规则全覆盖）· **静默/升级按裁决维持不存在** | ⚠️ 上线前签认（人工巡检/接收兜底）|
+| 7 | 备份恢复演练成功，记录模板完整 | `cd pcs-backend && uv run python scripts/backup_restore_drill.py --keep-dump ../backups/pcs-$(date +%F-%H%M%S).dump` | 实测 **7 秒** · 恢复库 revision == code head · 5 张关键表行数一致 · `alembic check` exit 0 · 恢复点已留存 | ✅（**RPO 无界按裁决维持 ⇒ 上线前签认**）|
+| 8 | 应急联系人明确 | —— | §四 的表格**空着** | ❌ 上线前负责人填 |
 | 9 | 上线检查清单 + Go/No-Go 模板输出 | —— | **本文件** + [`go-no-go-template.md`](go-no-go-template.md) | ✅ |
 
 ---
@@ -146,7 +146,7 @@ uv run python scripts/clean_e2e_residue.py --apply    # 真删
 
 ## 四 · 应急联系人（**模板 · 待人填** ⇒ ⇒ ⇒ 本批**不代填**）
 
-⚠️ **涉及真实人员** ⇒ ⇒ ⇒ **代填 = 编造** ⇒ ⇒ ⇒ ⇒ ⇒ **TODO-226**。
+⚠️ **涉及真实人员** ⇒ ⇒ ⇒ **代填 = 编造** ⇒ ⇒ ⇒ ⇒ ⇒ **上线前由实际负责人填写**（见 README §2.7）。
 
 | 角色 | 姓名 | 联系方式（电话 / IM） | 响应时限 | 备注 |
 |---|---|---|---|---|
@@ -155,8 +155,8 @@ uv run python scripts/clean_e2e_residue.py --apply    # 真删
 | 研发负责人（三线）| | | | ≤ 60 min | |
 | DBA（库 / 迁移）| | | | | |
 | 运维（部署 / 镜像）| | | | | |
-| **备份接收人** | | | | ⚠️ **周期性备份缺失 ⇒ TODO-224** ⇒ ⇒ ⇒ 备份**没人收** |
-| **告警接收人** | | | | ⚠️ **无 Alertmanager ⇒ 告警只在面板上 ⇒ TODO-225** |
+| **备份接收人** | | | | ⚠️ **无周期备份（已裁决维持）** ⇒ 手动备份需有人接收 |
+| **告警接收人** | | | | ⚠️ **无 Alertmanager** ⇒ 告警只在面板上，需人工巡检接收 |
 | **上线批准人**（Go/No-Go 签字）| | | | 见 [`go-no-go-template.md`](go-no-go-template.md) |
 
 ⇒ ⇒ ⇒ **「按角色」先定下来**（名字可后补）⇒ ⇒ ⇒ 但**接收人不能空**

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-20T02:00:47.553Z",
-    "fileCount": 2250,
+    "lastScanned": "2026-12-20T03:25:44.278Z",
+    "fileCount": 2252,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "aba1b89a2cf907cb95de0f448b7557ccfb5325a73b2d00246c5ab72607235d1a",
-    "storeUpdatedAt": "2026-12-20T02:00:47.569Z",
-    "rootHash": "98622de6e0ffb6d7"
+    "renderedHash": "d29183d4aa5d03aa902c26150441f8571e5bc161bd14c50fbf5fcf6ad9fb542e",
+    "storeUpdatedAt": "2026-12-20T03:25:44.295Z",
+    "rootHash": "3ad4f18006e2e912"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12344,11 +12344,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 3346,
-      "hash": "52489a7db2803f45",
-      "size": 20464,
-      "mtimeMs": 1797161426707.8423,
-      "updatedAt": "2026-12-13T11:30:26.763Z",
+      "tokens": 3823,
+      "hash": "ebe787b046909f71",
+      "size": 23887,
+      "mtimeMs": 1797734526131.282,
+      "updatedAt": "2026-12-20T02:42:06.185Z",
       "source": "hook"
     },
     "TODOS.md": {
@@ -54604,11 +54604,11 @@
     },
     "docs/deploy-prerequisites.md": {
       "description": "部署前置清单（每个环境各跑一次 · P10-C · T0-5）",
-      "tokens": 4963,
-      "hash": "52aa0915f5dcc508",
-      "size": 33207,
-      "mtimeMs": 1797574205333.035,
-      "updatedAt": "2026-12-18T06:10:05.391Z",
+      "tokens": 5295,
+      "hash": "2f469f1b424c6e00",
+      "size": 35313,
+      "mtimeMs": 1797734553409.0503,
+      "updatedAt": "2026-12-20T02:42:33.469Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-11-24-p10c-t0.md": {
@@ -56835,11 +56835,11 @@
     },
     "docs/RUNBOOK.md": {
       "description": "PCS Runbook（运维手册）",
-      "tokens": 4506,
-      "hash": "62fb12b062a7e992",
-      "size": 27891,
-      "mtimeMs": 1797614533066.6729,
-      "updatedAt": "2026-12-18T17:22:13.124Z",
+      "tokens": 4824,
+      "hash": "438806c78f17921b",
+      "size": 30314,
+      "mtimeMs": 1797734542435.7437,
+      "updatedAt": "2026-12-20T02:42:22.492Z",
       "source": "hook"
     },
     "docs/manual/user-guide.md": {
@@ -58159,29 +58159,29 @@
     },
     "docs/release-checklist.md": {
       "description": "上线检查清单（**每个环境各跑一次** · P10-F · F5-T4）",
-      "tokens": 2061,
-      "hash": "a9280c951eb5d553",
-      "size": 12606,
-      "mtimeMs": 1797078154321.5989,
-      "updatedAt": "2026-12-12T12:22:34.373Z",
+      "tokens": 2098,
+      "hash": "cd09f75233ac9d90",
+      "size": 13084,
+      "mtimeMs": 1797734561098.2634,
+      "updatedAt": "2026-12-20T02:42:41.153Z",
       "source": "hook"
     },
     "docs/go-no-go-template.md": {
       "description": "Go/No-Go 会议纪要模板（P10-F · F5-T5）",
-      "tokens": 798,
-      "hash": "6ee4b67e7337e660",
-      "size": 5896,
-      "mtimeMs": 1796120974263.8594,
-      "updatedAt": "2026-12-01T10:29:34.314Z",
+      "tokens": 811,
+      "hash": "58bcdeaf6ef4cd29",
+      "size": 6023,
+      "mtimeMs": 1797734561274.2683,
+      "updatedAt": "2026-12-20T02:42:41.335Z",
       "source": "hook"
     },
     "docs/production-readiness-F5-evidence.md": {
       "description": "P10-F · F5 证据档（生产就绪 · **运维项**）· 2026-12-01",
-      "tokens": 967,
-      "hash": "fc390dff9e7cd807",
-      "size": 6357,
-      "mtimeMs": 1796121448433.8027,
-      "updatedAt": "2026-12-01T10:37:28.481Z",
+      "tokens": 1154,
+      "hash": "6dc5083e183fb4b6",
+      "size": 7403,
+      "mtimeMs": 1797734562280.2961,
+      "updatedAt": "2026-12-20T02:42:42.336Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-backend-2026-12-01-p10f-f5.md": {
@@ -86278,6 +86278,24 @@
       "size": 9571,
       "mtimeMs": 1797732047501.072,
       "updatedAt": "2026-12-20T02:00:47.553Z",
+      "source": "hook"
+    },
+    "docs/superpowers/plans/2026-12-20-cleanup-batch10-implementation.md": {
+      "description": "批 10 · 剩余 TODO 清理（生产前事项迁移到 README / Runbook）",
+      "tokens": 249,
+      "hash": "c96ca60d628736fc",
+      "size": 1614,
+      "mtimeMs": 1797734505421.6853,
+      "updatedAt": "2026-12-20T02:41:45.479Z",
+      "source": "hook"
+    },
+    ".gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch10.md": {
+      "description": "QA 报告 · 后端 · 2026-12-20 · 完全清理批 10（剩余 TODO 清零 · 上线前事项迁移）",
+      "tokens": 1540,
+      "hash": "9a790da395ca91c1",
+      "size": 8482,
+      "mtimeMs": 1797737144222.602,
+      "updatedAt": "2026-12-20T03:25:44.278Z",
       "source": "hook"
     }
   }

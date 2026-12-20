@@ -1,48 +1,46 @@
 # STATUS — PCS
 
-> Read this FIRST when starting a session. Last updated: 2026-12-20（第 **140** 轮 ·
-> **批 9 / TODO-353 预览计数后端化** · 闭 **1** 条：`TODO-353` ·
-> 台账 **还开 11 / 已闭 320 / 归档 295** · **无新增 TODO** ·
+> Read this FIRST when starting a session. Last updated: 2026-12-20（第 **141** 轮 ·
+> **批 10 / 剩余 TODO 清零 · 上线前事项迁移** · 闭 **11** 条：`TODO-147/148/224/225/226/328/329/331/338/348/354` ·
+> 台账 **还开 0 / 已闭 331 / 归档 306** · **无新增 TODO** · 纯文档/台账，无代码/迁移改动 ·
 > 五车道逐条绿（默认 **8249 / 394 skipped = 预算** · PG **66** · E2E **56** · `pcs_test` **104** · 视觉 **4**）·
 > 9 条仓内闸门 + G-08 exit 0 · 两库 `alembic check` 独立进程各 0（直查均 `p10_034`）·
-> 前端 typecheck/lint 0 · vitest **167 / 1425** · `api:check` 0 · `api:audit-types` 0（MANUAL 0）·
-> 浏览器 login 200 → 8 路由 200（含发布向导、404 页）· 0 console error · **未 push**。
+> 前端 typecheck/lint 0 · vitest **167 / 1425**（`--maxWorkers=4` 全绿；默认并行有既有 20s 超时抖动）·
+> 浏览器 login 200 → 核心路由可达 · 0 console error · **未 push**。
 > ⇒ 规则类知识在 `.wolf/cerebrum.md`（按主题查，别通读）。
 
 ---
 
 ## 🚀 Next quest
 
-⭕ **批 9 已收口 · 剩余 11 条还开 Todo 待用户指定下一批**
+⭕ **TODO 台账已清零 · 等待用户指定上线前准备 / 发布动作**
 
-- 批 9 改动：新增只读 `GET /api/v1/equipment-list/publish/preview?project_id=...`（`PublishWindowSnapshot` · 与发布闸同判据 · `assess_publish_window(lock=False)` 不加行锁）· 前端删除 `summarize`/判据常量改调后端预览 · 四类计数含「来源未知」显示真实数字 · 跨仓守卫扩到角色/判据来源/前端不得复刻 · OpenAPI 283 paths / 491 schemas 已同步。
-- 尚未解决：其余 11 条维持既有裁决/待裁状态（TODO-350 来源筛选 6 vs 8 仍开）；`util-linux` 3 HIGH 为已知上游残余。
-- 报告：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch9.md`（本机）。
+- 批 10 改动：剩余 11 条 TODO 全部结案归档；其中 6 条上线前事项迁入 `README.md §2.7` 与 `docs/RUNBOOK.md §1.5`（应急联系人、周期备份/RPO、告警静默/升级、内网 CIDR、pgvector 维度、真实 LDAP 前端表单）；同步 `release-checklist` / `go-no-go-template` / `deploy-prerequisites` / `F5` / `F6`。
+- 尚未解决：上线前由 IT/运营/发布负责人签认或填写的事项见 `README.md §2.7` / `RUNBOOK.md §1.5`（不挂开发 TODO）；`util-linux` 3 HIGH 为已知上游残余；前端慢测在 20 核默认并行下偶发超 20s（`--maxWorkers=4` 全绿）。
+- 报告：`.gstack/qa-reports/qa-report-pcs-backend-2026-12-20-batch10.md`（本机）。
 
 ### 待人裁 / 约束
 
 - **未 push**（按用户指令）。
-- 批 7 提交：`3d5f1c95` · 批 8 提交：`0f68b6d0`；批 9 改动本地提交，待 push 指令。
+- 批 7 提交：`3d5f1c95` · 批 8 提交：`0f68b6d0` · 批 9 提交：`42ef93a6`；批 10 待本地提交。
 
 ---
 
-## ✅ Done（第 140 轮 · **批 9 / TODO-353** · 2026-12-20）
+## ✅ Done（第 141 轮 · **批 10 / 剩余 TODO 清理** · 2026-12-20）
 
 | 段 | 落地 |
 |---|---|
-| **后端只读预览** | `publish.py::assess_publish_window(..., lock=False)` + `equip_list.py::preview_equipment_list_publish`：权限与发布一致（全局角色回落项目角色 → 项目守卫 404），复用发布闸判据不加锁 |
-| **前端删复刻** | `equipListApi.preview()`；页面直接渲染快照四类计数（来源未知真实数字），删除 `summarize` 与判据常量、下界提示；mock 复用 `buildPublishWindow` |
-| **跨仓守卫** | 发布/预览角色一致 · 预览 AST 复用 `assess_publish_window(lock=False)` + `to_window_snapshot` · 前端不得含判据 token 且须调 `equipListApi.preview` |
-| **守卫矩阵** | 新预览端点加入 `test_guard_matrix_strict.py::POSITIVE_CASES`（首轮 skip 395 ⇒ 修后 394，**未抬预算**）|
-| **契约/文档** | 导出 OpenAPI 并同步 baseline/snapshot/`api.d.ts`；更新 publish wizard NOTE；关 TODO-353 并归档；新增批 9 计划文档 |
-| **验证** | 默认 8249 / skip 394（= 预算）· PG 66 · E2E 56 · pcs_test 104 · 视觉 4 · 前端 167/1425 · 各闸/G-08 exit 0 · 两库 alembic check 0（`p10_034`）|
-| **台账** | 闭 1 条（353）· 还开 11 / 已闭 320 / 归档 295 · `check_todo_ledger.py` exit 0 · 无新增 TODO |
+| **上线前事项迁移** | `README.md §2.7` + `RUNBOOK.md §1.5` 承载 6 项上线前待定/已知运营缺口；运维/上线文档同步去 TODO 指代 |
+| **纯结案 5 条** | TODO-328/329/331/338/348 维持既有裁决与口径，`TODOS.md` 结案归档 |
+| **台账** | open 11 行移除（保留空表头）→ **0 OPEN**；已关闭 320 → **331**；11 条正文移入 `docs/archives/TODOS-closed.md`；`check_todo_ledger.py` exit 0 · 无新增 TODO |
+| **验证** | 默认 8249 / skip 394（= 预算）· PG 66 · E2E 56 · pcs_test 104 · 视觉 4 · 各闸/G-08 exit 0 · 两库 alembic check 0（`p10_034`）· 前端 167/1425（降并行）· 浏览器 0 error |
+| **文档/报告** | 批 10 计划文档 + QA 报告（本机 gitignored） |
 
 ---
 
 ## Context
 
-- 分支 `main` · 本批改动已本地提交 / **未 push**（等用户指令）。
+- 分支 `main` · 批 10 改动待本地提交 / **未 push**（等用户指令）。
 - ⚠️ **默认车道 skip 预算 = 394**（`pcs-backend/scripts/default_lane_skip_baseline.txt`）⇒ **只许减不许涨**；新增带项目守卫端点先进 `POSITIVE_CASES`（见 cerebrum 批 9 教训）。
 - ⚠️ **PG 与 E2E 互斥**（同一 `pcs_pgtest`）⇒ **严格串行**；入口**只有** `scripts/pytest_pg.sh` / `pytest_e2e.sh` / `scripts/pytest_pcs_test.sh`。
 - ⚠️ **一库一个进程**（alembic `settings` 是 pydantic 缓存）⇒ 退出码 **255** 不是 1 · 「无输出」≠「一致」⇒ **直查库** · 永不用 `Config.set_main_option('sqlalchemy.url', …)` · `.env` 口令**不上命令行**。

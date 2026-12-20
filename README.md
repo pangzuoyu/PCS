@@ -111,7 +111,7 @@ docker compose -f docker-compose.yml run --rm openldap-seed
 | `REPORT_VERIFY_BASE_URL` | 空 | 扫码后跳转的基址 |
 | `REPORT_DEMO_MODE` | `false` | 演示版模式 |
 | `PCS_ENABLE_MOCK_LOGIN` | `false` | mock 登录开关（**双闸**之一）|
-| `INTERNAL_CIDRS` | 空 | 内网 CIDR 串（逗号分隔）⇒ AI endpoint 必须落在里面 |
+| `INTERNAL_CIDRS` | 空 | 内网 CIDR 串（逗号分隔）⇒ AI endpoint 必须落在里面 ⇒ **真实网段由 IT 提供**（见 §2.7）|
 | `AI_ENDPOINT` | 无 | AI 服务端点（回退值）|
 | `AI_MASK_PERSON_NAME` | `false` | 人名脱敏（默认关 ⇒ 开了会把几乎每个中文词都遮掉）|
 
@@ -170,6 +170,19 @@ uv run alembic check             # ORM ↔ 迁移 漂移检查（退出码 **255
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ② **分域** ⇒ ⇒ ⇒ ⇒ ⇒ 必须把前端域名写进 `CORS_ALLOW_ORIGINS`
 ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒（漏了 ⇒ 全站 403）。
 
+### 2.7 上线前待定事项与已知运营缺口
+
+⚠️ 以下事项**已裁决，不挂开发 TODO**：属于**上线前**由 IT / 运营 / 发布负责人确定或签认的内容 ✅
+
+| 事项 | 当前状态 / 裁决 | 上线前动作 | 运维落点 |
+|---|---|---|---|
+| **应急联系人 / 上线批准人** | 模板已备，涉及真实人员**不代填** | 由实际负责人填 `release-checklist.md` §四（值班、升级、备份/告警接收人、Go/No-Go 签字人）| [上线检查清单](docs/release-checklist.md) |
+| **周期备份 / RPO** | 裁决暂不做周期备份：仅手动备份命令，**RPO 无界**作为已知风险保留 | 运营决定是否外挂 cron/timer、保留期与异地存放；上线前签认风险；**恢复演练**已有命令且实测 7 秒 | [Runbook §1.4](docs/RUNBOOK.md#14-备份手动--无周期机制) · [§3.5](docs/RUNBOOK.md#35-备份恢复) |
+| **告警静默 / 升级** | 裁决不装 Alertmanager；`enable-admin-api=false` ⇒ 无 silence；告警仅在 Prometheus 面板 | 运营落实人工巡检/告警接收人；上线前签认无自动外发路径 | [Runbook §1.5](docs/RUNBOOK.md#15-上线前待定--已知运营缺口) · [§2.6](docs/RUNBOOK.md#26-监控栈prometheus--grafana不可用) |
+| **内网 CIDR 清单（AI 真启用前）** | 校验机制已完整（启动 + 每次请求出口守卫）；**网段清单待 IT 提供** | IT 给出真实内网网段 ⇒ 写入 `INTERNAL_CIDRS`（只填 AI 服务真实网段）| [部署前置 · AI 配置](docs/deploy-prerequisites.md) · [Runbook §3.2](docs/RUNBOOK.md#32-cidr-校验失败) |
+| **pgvector / embedding 维度** | 扩展、`vector` 列类型与迁移 `p10_028` 已闭；列**不锁维度**；当前零 embedding 调用 | 真正接入 embedding 时按所选模型确定维度再裁决（无需为本阶段阻塞）| [部署前置 · pgvector](docs/deploy-prerequisites.md) · [Runbook §3.3](docs/RUNBOOK.md#33-pgvector-迁移失败) |
+| **真实 LDAP 前端登录表单** | 后端 `POST /api/v1/auth/login` 与 E2E 已有；**前端 `LoginPage` 仍只有 mock 表单** | 真上线前确定用户名/口令交互并补表单（当前真通道只能接口层登录）| [Runbook §1.1](docs/RUNBOOK.md#11-起停) · [§1.5](docs/RUNBOOK.md#15-上线前待定--已知运营缺口) |
+
 ---
 
 ## 三、运行与运维
@@ -200,6 +213,8 @@ PCS_BACKEND_TARGET=host.docker.internal:8010 docker compose -f docker-compose.ym
   ⇒ ⇒ ⇒ 「后端不可达」那条是**兜底** ⇒ ⇒ ⇒ ⇒ 没有它 ⇒ ⇒ ⇒ 后端整体挂掉时**其余五条全静默**。
 - ⚠️ **队列深度是 scrape 时现读 Redis** ⇒ ⇒ ⇒ 读不到 ⇒ ⇒ ⇒ **序列不产出**（不是报 0）
   ⇒ ⇒ ⇒ ⇒ 「测不到」与「真的是 0」**可区分**。
+- ⚠️ **无 Alertmanager / 无静默接口**（已裁决维持现状）⇒ ⇒ ⇒ 告警只落在 Prometheus `/alerts` 面板
+  ⇒ ⇒ ⇒ **不会自动外发通知**；上线前由运营落实人工巡检与接收人（见 §2.7 / Runbook §1.5）。
 
 ### 3.3 备份恢复
 
@@ -214,6 +229,9 @@ uv run python scripts/backup_restore_drill.py \
 ⇒ ⇒ ⇒ ⇒ 再比 revision（恢复后的必须**等于** code head **且等于**源库 revision）。
 
 ⇒ ⇒ ⇒ **恢复流程与应急处置见 [Runbook §3.5 / §3.6](docs/RUNBOOK.md)**。
+
+⚠️ **无周期性备份**（已裁决暂不做）⇒ ⇒ ⇒ 只有手动命令 ⇒ ⇒ ⇒ **RPO 无界**为已知风险；
+上线前由运营决定是否外挂定时调度并签认（见 §2.7 / Runbook §1.4）。
 
 ### 3.4 车道互斥（同一时刻只有一条能建 schema）
 
@@ -242,7 +260,7 @@ uv run python scripts/backup_restore_drill.py \
 
 | 机制 | 说明 |
 |---|---|
-| **LDAP / AD 登录** | 终端用户身份 bind ⇒ 签发 JWT（access 30 min + refresh 7 天）|
+| **LDAP / AD 登录** | 终端用户身份 bind ⇒ 签发 JWT（access 30 min + refresh 7 天）⇒ ⚠️ 前端真 LDAP 表单待上线前补（见 §2.7）|
 | **AD 同步** | 每日 **02:17** cron：建/更用户 · **离职 ⇒ 停用** · 全部写 `USER_SYNC` 审计 |
 | **组 ⇒ 角色** | `LDAP_GROUP_ROLE_MAP` ⇒ **全项目**生效 ⇒ ⇒ ⇒ **按最小权限配** |
 | **项目内角色** | `user_projects` 授权行上的角色（6 值：`DESIGNER` / `CHECKER` / `APPROVER` / `REVIEWER` / `VIEWER` / `PROJECT_LEAD`）|
@@ -291,10 +309,13 @@ uv run python scripts/backup_restore_drill.py \
 | 1 | **前端没有生产镜像 / 没有 nginx 编排** | 静态托管由运营侧决定 ⇒ ⇒ ⇒ CORS 要按「分域 or 同源」配 |
 | 2 | **PgBouncer 未落地**（SPEC 定了 `edoburu/pgbouncer:1.22.1` · transaction 池）| 当前直连 PG ⇒ ⇒ ⇒ 池参数直接打到 PG 的 `max_connections` |
 | 3 | **AI 是「预留」** | 5 个端点**一律 501** ⇒ ⇒ ⇒ 开关打开也不会让 AI 真的工作 |
-| 4 | **pgvector 未使用** | `embedding_vector` 列是 **JSONB** ⇒ ⇒ ⇒ 迁移**不会**因 pgvector 失败 |
+| 4 | **pgvector 暂无 embedding 调用** | 扩展与 `vector` 列已落（不锁维度）；真正接入 embedding 时按模型定维度（见 §2.7）|
 | 5 | **报表过滤器第一批只开放 `EQ`** | 其余 14 个操作符未接（**有意分批**，不是 bug）|
 | 6 | **PRO/II 解析器不抽组成** | 导入的物流 `composition_json is None` ⇒ ⇒ ⇒ 进不了计算链（TODO-156）|
-| 7 | 若干**工艺对账项**待工艺室确认 | 见 `TODOS.md` 的 OPEN 队列 |
+| 7 | **无周期性备份（RPO 无界）** | 仅有手动备份命令；已裁决暂不做周期机制，上线前由运营决定并签认（见 §2.7）|
+| 8 | **告警无静默 / 无升级通道** | 不装 Alertmanager，告警仅在 Prometheus 面板，不会自动通知（见 §2.7）|
+| 9 | **真实 LDAP 前端表单未做** | 前端本阶段只有 mock 登录表单；真后端通道只能接口层登录，上线前补（见 §2.7）|
+| 10 | 若干**工艺对账项**待工艺室确认 | 见 `TODOS.md` 的 OPEN 队列 |
 
 ---
 
@@ -310,7 +331,7 @@ uv run python scripts/backup_restore_drill.py \
 | P10-E | 用户文档 + 知识转移 | **CLOSED 2026-11-30** |
 
 ⇒ ⇒ ⇒ **逐批收口报告**见 `docs/PCS-P*-CLOSE-REPORT.md`
-⇒ ⇒ ⇒ **还开着的**工作项见 [`TODOS.md`](./TODOS.md)（只留还开着的 · 编号是追溯索引）。
+⇒ ⇒ ⇒ **还开着的**工作项见 [`TODOS.md`](./TODOS.md)（当前 0 条 OPEN · 编号是追溯索引）；上线前待定事项见 §2.7。
 
 ---
 

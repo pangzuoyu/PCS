@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-20T02:00:47.553Z
-> Files: 2250 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-20T03:25:44.278Z
+> Files: 2252 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -13,7 +13,7 @@
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4865 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
-- `README.md` — Project documentation (~3346 tok)
+- `README.md` — Project documentation (~3823 tok)
 - `TODOS.md` — TODOS.md — PCS 延后工作清单 (~52888 tok)
 
 ## .claude/rules/
@@ -255,6 +255,7 @@
 - `qa-report-pcs-backend-2026-12-19-batch4b.md` — QA 报告 —— 「完全清理」批 4b（`data_sheet_json` 展开 · `TODO-026` 试点 + 铺开） (~2765 tok)
 - `qa-report-pcs-backend-2026-12-19-batch6.md` — QA 报告 —— 「完全清理」批 6（状态联动 / 自动恢复 · 7 条） (~1816 tok)
 - `qa-report-pcs-backend-2026-12-19-batch7.md` — QA 报告 —— 「完全清理」批 7（无血缘模块 hash 快照基线 · 2 条） (~1786 tok)
+- `qa-report-pcs-backend-2026-12-20-batch10.md` — QA 报告 · 后端 · 2026-12-20 · 完全清理批 10（剩余 TODO 清零 · 上线前事项迁移） (~1540 tok)
 - `qa-report-pcs-backend-2026-12-20-batch8.md` — QA 报告 —— 「完全清理」批 8（发布与签署矩阵 · 6 条） (~1919 tok)
 - `qa-report-pcs-backend-2026-12-20-batch9.md` — QA 报告 · 后端 · 2026-12-20 · 完全清理批 9（TODO-353 预览计数后端化） (~1799 tok)
 - `qa-report-pcs-frontend-2026-09-16.md` — PCS Frontend QA Report (~1153 tok)
@@ -508,8 +509,8 @@
 
 - `ARCHITECTURE.md` — PCS 架构文档 (~2644 tok)
 - `ce-code-review-p5-p6-summary.md` — ce-code-review P5+P6 全范围 Summary (~1831 tok)
-- `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~4963 tok)
-- `go-no-go-template.md` — Go/No-Go 会议纪要模板（P10-F · F5-T5） (~798 tok)
+- `deploy-prerequisites.md` — 部署前置清单（每个环境各跑一次 · P10-C · T0-5） (~5295 tok)
+- `go-no-go-template.md` — Go/No-Go 会议纪要模板（P10-F · F5-T5） (~811 tok)
 - `P45-BATCH3-TYPE-MIGRATION.md` — P45 BATCH3 前端类型手动迁移登记 (~248 tok)
 - `P6-9-PICKUP-4.md` — P6-9-PICKUP-4 — ce-code-review P5+P6 残留 debt 闭环 (~2054 tok)
 - `P6-9-PICKUP-6.md` — P6-9-PICKUP-5 工艺债务批 archive (~2281 tok)
@@ -576,11 +577,11 @@
 - `PCS-UI-SPEC.md` (~25643 tok)
 - `PROD-CHECKLIST-F-P3-001-2026-10-02.md` — F-P3-001 Production 前置 Checklist (~1321 tok)
 - `production-readiness-F4-evidence.md` — P10-F · F4 证据档（生产就绪 · **技术项**）· 2026-12-01 (~5043 tok)
-- `production-readiness-F5-evidence.md` — P10-F · F5 证据档（生产就绪 · **运维项**）· 2026-12-01 (~967 tok)
+- `production-readiness-F5-evidence.md` — P10-F · F5 证据档（生产就绪 · **运维项**）· 2026-12-01 (~1154 tok)
 - `production-readiness-F6-closeout.md` — P10-F · F6 收口（生产就绪 · **收口批**）· 2026-12-01 (~1150 tok)
-- `release-checklist.md` — 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4） (~2061 tok)
+- `release-checklist.md` — 上线检查清单（**每个环境各跑一次** · P10-F · F5-T4） (~2098 tok)
 - `revision-sequence-gap-analysis.md` — 版本序列三方对照 —— REF-STD-0038 ↔ SUP-004 ↔ PCS 实现 (~2794 tok)
-- `RUNBOOK.md` — PCS Runbook（运维手册） (~4506 tok)
+- `RUNBOOK.md` — PCS Runbook（运维手册） (~4824 tok)
 - `sprint3-plan-2026-10-02.md` — Sprint 3 计划: Production 前置 + Audit 可观测性 (~5668 tok)
 - `sprint4-plan-2026-10-05.md` — Sprint 4 计划：供应商数据闭环 + 事件骨架 + 真实算例验收 (2026-10-05) (~2408 tok)
 - `tasks.md` — tasks.md — PCS 工艺计算 + 代码债务分类跟踪 (~4357 tok)
@@ -953,6 +954,7 @@
 - `2026-12-17-ruling-implementation-batch10.md` — 裁决实施批 J —— TODO-305 站内信通道 + TODO-316 判定口径 (~1233 tok)
 - `2026-12-19-cleanup-batch3-implementation.md` — 完全清理 · 批 3 实施计划（前端入口 + 依赖升级） (~5579 tok)
 - `2026-12-19-cleanup-batch4-implementation.md` — 批 4（载荷债 + 数据展开 + 类型迁移 + 图形层）· 实施计划 (~8700 tok)
+- `2026-12-20-cleanup-batch10-implementation.md` — 批 10 · 剩余 TODO 清理（生产前事项迁移到 README / Runbook） (~249 tok)
 - `2026-12-20-cleanup-batch8-implementation.md` — 清理批 8 · 发布与签署矩阵实施计划（TODO-327/332/333/334/335/346） (~756 tok)
 - `2026-12-20-cleanup-batch9-implementation.md` — 完全清理批 9 · TODO-353 预览计数后端化实施计划 (~413 tok)
 

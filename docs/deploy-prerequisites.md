@@ -271,7 +271,7 @@ uv run python scripts/backfill_data_sheet_json_record_hash.py              # 真
 
 ---
 
-## 附 · pgvector 扩展（TODO-147 · **跑 `p10_028` 之前**）
+## 附 · pgvector 扩展（**跑 `p10_028` 之前**）
 
 **为什么**：`document_chunks.embedding_vector` 的列类型是 **`vector`**（迁移 `p10_028`）
 ⇒ ⇒ ⇒ 库里必须有 `vector` 类型 ⇒ ⇒ ⇒ 而 **PG 的扩展是 per-database 的**
@@ -295,6 +295,7 @@ psql -U pcs -h localhost -d pcs_test -c "SELECT extversion FROM pg_extension WHE
 ⚠️ **两处版本号可能不同**（2026-12-17 实测）：宿主机 apt 集群 = **0.8.1** ·
 compose 的 `pgvector/pgvector:pg18` 镜像 = **1.0.0** ⇒ ⇒ ⇒ **本仓用不到版本特性**
 （列**不加 typmod** ⇒ ⇒ ⇒ 两版的 `vector` 行为一致）⇒ ⇒ ⇒ 差异登记在案，**不阻塞**。
+⚠️ 向量维度暂未定（当前零 embedding 调用）⇒ ⇒ ⇒ 真正接入 embedding 时按所选模型再定（见 README §2.7）。
 
 ⚠️ **compose 侧**：`postgres` / `postgres-pgtest` 两个服务已换成 pgvector 镜像
 ⇒ ⇒ ⇒ 首次初始化时自动建扩展（`docker/pgvector-init.sql`）
@@ -307,7 +308,7 @@ docker compose exec postgres-pgtest psql -U pcs -d pcs_test   -c "CREATE EXTENSI
 
 ---
 
-## 附 · AI 内网出口配置（TODO-148 · **真开 AI 前**才需要）
+## 附 · AI 内网出口配置（**真开 AI 前**才需要 · 网段清单由 IT 提供）
 
 **为什么**：AI 端点（`/api/v1/ai/*`）有一道**出口守卫**
 （`app/api/v1/ai/routes.py::_ai_egress_guard`）⇒ ⇒ **每次 AI 请求**都重查：
@@ -316,7 +317,7 @@ docker compose exec postgres-pgtest psql -U pcs -d pcs_test   -c "CREATE EXTENSI
 - endpoint 解析到的 IP **不在** `INTERNAL_CIDRS` 内 ⇒ **503 `AI_ENDPOINT_NOT_INTERNAL`**；
 - `INTERNAL_CIDRS` **本身非法**（如 `10.0.0.0/33`）⇒ **503 `AI_INTERNAL_CIDRS_INVALID`**。
 
-⇒ ⇒ ⇒ **内网网段清单本身还没定**（要 IT 给）⇒ ⇒ ⇒ **这一步在 AI 还没启用时
+⇒ ⇒ ⇒ **内网网段清单待 IT 提供**（见 README §2.7）⇒ ⇒ ⇒ **这一步在 AI 还没启用时
 可以先不做** ⇒ ⇒ ⇒ 但**启用之前必须做完**。
 
 **配置片段**（`pcs-backend/.env`）：
