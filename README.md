@@ -46,6 +46,56 @@
 | **报表** | 定义 → 发布 → 异步执行 → 下载 · 样式版本链 · 二维码验签 | ADR-P8-001 |
 | **协作** | 通知与待办（WebSocket）· 编辑锁 · 审计流水 · 数据血缘 | ADR-0048 / ADR-0047 / ADR-0049 |
 
+### 1.2 界面预览
+
+> 截图由本地开发环境（MSW mock 数据 · alice / DESIGNER 账号）在 1440×900 视口下采集，仅用于展示界面结构；实际数据与按钮可用性随项目、角色和记录状态变化。完整操作说明见 [用户手册](docs/manual/user-guide.md)。
+
+| 登录 | 仪表盘 / 项目工作区 |
+|:---:|:---:|
+| ![登录页](docs/images/screenshots/login.png) | ![仪表盘](docs/images/screenshots/dashboard.png) |
+| **物流列表（SIM）** | **物流导入向导（SIM）** |
+| ![物流列表](docs/images/screenshots/streams.png) | ![物流导入向导](docs/images/screenshots/sim-import.png) |
+| **设备台账** | **设备表发布** |
+| ![设备台账](docs/images/screenshots/equipment-list.png) | ![设备表发布](docs/images/screenshots/equipment-publish.png) |
+| **管道计算（PIPE）** | **管道等级** |
+| ![管道计算](docs/images/screenshots/pipe.png) | ![管道等级](docs/images/screenshots/pipe-class.png) |
+| **安全阀（PSV）** | **容器（VESSEL）** |
+| ![安全阀](docs/images/screenshots/psv.png) | ![容器](docs/images/screenshots/vessel.png) |
+| **泵（PUMP）** | **控制阀（CV）** |
+| ![泵计算](docs/images/screenshots/pump.png) | ![控制阀](docs/images/screenshots/cv.png) |
+| **换热器（HEAT）** | **闪蒸（FLASH）** |
+| ![换热器](docs/images/screenshots/heat.png) | ![闪蒸](docs/images/screenshots/flash.png) |
+| **公用工程 · 冷却水** | **湿空气 · 饱和水含量** |
+| ![冷却水](docs/images/screenshots/cooling-water.png) | ![饱和水含量](docs/images/screenshots/psychro.png) |
+| **报表定义** | **交付物签署进度** |
+| ![报表定义](docs/images/screenshots/report-definitions.png) | ![交付物签署进度](docs/images/screenshots/deliverables-progress.png) |
+| **配置资产（设备一览）** | **BEDD 文档** |
+| ![配置资产](docs/images/screenshots/config-asset-list.png) | ![BEDD 文档](docs/images/screenshots/bedd.png) |
+
+### 1.3 模块功能说明
+
+| 模块 | 页面 | 详细功能 |
+|---|---|---|
+| **登录与工作区** | `/login` · `/` | Mock 账号（开发）或 LDAP 账号登录；顶栏选择项目与工作区（FORMAL / PERSONAL / TEMPORARY）。仪表盘展示项目输入清单完成率、各状态计数、假设数据清单和缺失/阻塞项；未选工作区时显示引导提示。 |
+| **基础配置与资产** | `/config/*` | 设备一览（ConfigAsset：公式、模板、系数表、管道等级等资产的版本/状态/审批/发布/下架）；审批面板；公式编辑器；模板文件；系数表编辑器；项目模板（仅 SYSTEM_ADMIN）。配置资产按版本管理，发布后才能被业务引用。 |
+| **物流 SIM** | `/sim/streams` · `/sim/streams/new` · `/sim/streams/:id` · `/sim/import` | 物流列表支持按工况、相态、状态、来源筛选，展示温度、压力（MPaG）、基准 kPa、流量、状态和引用数；支持导入、新建向导、导出、批量提交校对、查看、校对、发起变更、查看血缘/引用。导入向导为“上传 → 字段映射 → 预览 → 确认”四步，先校验后落库；手动向导按步骤录入物性与工况。 |
+| **设备台账与发布** | `/equipment-list` · `/equipment-list/publish` | 设备台账汇总各模块同步的设备主数据（位号、类型、厂家、型号、来源、采购/安装/设备/签署状态、同步状态），可按来源与状态筛选；发布前检查扫描窗口，支持“等待来源扫描完成”或“显式声明接受窗口期（≤300 秒）”，并展示发布前分类预览与 409 窗口快照。 |
+| **管道等级与管道** | `/pipe-class/*` · `/pipe` · `/pipe/line-list` · `/pipe-net` | 管道等级维护等级号、材料标准、壁厚、DN 范围、设计压力/温度、腐蚀余量及发布状态；符号表维护介质/服务/相态/毒性映射；代码格式设计器按段配置编号规则并实时预览。管道计算输入 CHECKED 物流、管道号、起终点、P&ID 参考、几何、设计条件、绝热/伴热，输出管径、壁厚、流速、压降、流型/两相流参数并支持写回。管道一览表提供 BASIC（12 列）/DETAIL（45 列）两种列集及筛选；管网拓扑支持节点/管道边、自动布局、环路检测高亮和 JSON 导入/导出。 |
+| **工艺计算 · 闪蒸** | `/flash` | 基于 CHECKED 物流进行闪蒸/相平衡：支持 PR、SRK、NRTL、IAPWS-IF97 热力学方法，计算类型含 PT / PH / PS 闪蒸、泡点、露点，输入温度、压力及组成，输出相态与平衡结果。 |
+| **工艺计算 · 泵** | `/pump` | 分吸入口、排出口、流量/效率等输入块：选择 CHECKED 物流，填写容器压力、液位、管径、设计流量与泵/电机效率；输出扬程、NPSH、功率、设计压力、控制阀 Kv 和压降分段明细，并可在计算后创建出口物流。 |
+| **工艺计算 · 容器** | `/vessel` | 包含 Sizing（立式/卧式/带除沫器，气液密度与流量、停留时间、K 因子）与 Hydraulics（直径、长度、液位、孔口/溢流参数、朝向）两组计算；输出尺寸、容积/壁厚/重量及 orientation_warning 等校核提示。 |
+| **工艺计算 · 分离设备** | `/sep-equip` | 支持旋风分离器、丝网除沫器、重力沉降器、叶片分离器、纤维分离器等设备类型，输入几何、入口/出口尺寸、流速、密度、黏度、颗粒密度、圈数及 Lapple/Swift/Barth 方法，输出分离性能与尺寸结果。 |
+| **工艺计算 · 安全阀** | `/psv` · `/psv/standard-profile` | 多工况泄放计算（可多选工况并并行提交，取最大所需孔口为主导工况）：阀体型式（弹簧载荷式/平衡波纹管式/先导式/爆破膜式）、阀体材料、介质、进出口尺寸、法兰等级、孔口候选/自动选型、背压类型与百分比、超压/回座/Blowdown、Kb 修正、爆破膜位置、防火保护和特殊介质校验；支持火灾工况容器/充液/潜热/所需泄放量等输入。标准廓线页维护项目级 PSV 标准配置与标准引用。 |
+| **工艺计算 · 换热器** | `/heat` | 导入 HTRI `.txt` 文件，填写设备位号、业务 tag、换热器类型（管壳式/空冷/板式）及可选源流；输出热负荷、出口流（HEAT_CALCULATED）和 9 段重量估算。重量估算输入 TEMA 类型、材料、壳体直径/长度/壁厚，结果含总重、壳体总重与 record_hash。 |
+| **工艺计算 · 控制阀** | `/cv` | 按 IEC 60534-2-1 计算液体/气体控制阀：输入源物流、相态、流量、阀前后绝压、温度及相态参数（液体：SG、dP、Pv、Pc、FL；气体：M、Z、γ、dP、xT）；输出计算 Cv、标准系列选定 Cv、噪音 dB(A)、阻塞流/空化/闪蒸判定、Masonelian fl 修正和闪蒸蒸汽量。 |
+| **湿空气与冷却塔** | `/psychro/saturation-water-content` · `/cool-tower/merkel` | 饱和水含量：按干球温度、压力（可选手工气压或项目 BEDD 基准）、CO₂/H₂S 摩尔分率和单位制计算，支持酸性气校正；冷却塔 Merkel 冷却数：输入进出水温度、空气焓、水气比，基准大气压由项目 BEDD 解析并回显来源。 |
+| **物性查询** | `/common/properties` · `/common/stress` · `/common/toxicity` · `/common/heating-value` | 组分物性查询（name/formula/CAS）；材料许用应力按牌号与温度查询；毒性/爆炸分类按 CAS 查询；气体热值按组分、CAS、摩尔分数和过量空气百分比计算，结果用于燃烧与安全评估。 |
+| **公用工程** | `/util/cooling-water` · `/util/energy-summary` | 冷却水子表按 9 类水维护设备位号、小时消耗、年操作小时，汇总年消耗/折标油/折标煤；综合能耗聚合按压力等级蒸汽、燃料气来源、水类型分类聚合，输出总能耗 MJ、折标油、折标煤及容差校验。 |
+| **报表** | `/report/definitions` · `/report/definitions/:defId` · `/report/execute/:defId` · `/report/review` · `/report/styles` | 报表定义支持数据源、字段、连接/过滤（首批 EQ）、排版与版本/审核/共享范围；发布后异步执行并轮询任务、下载结果；待我审核队列提供发布/打回/忽略；报表样式支持版本历史、生效/取代、修订与回滚，二维码与字体等版式参数可配置。 |
+| **交付物与签署** | `/deliverables/progress` · `/deliverables/signature-matrices` | 交付物页按 STANDARD 版本序列展示编号、当前 Rev、状态，支持签发、签署、客户代录；签署矩阵页维护矩阵步骤、项目×模块记录绑定及交付物类型×目的签发绑定，绑定决定批准链。 |
+| **结果记录** | `/results/*` | 各计算模块的结果列表（冷却塔/过滤/火炬/明渠/湿空气/成本估算等），展示位号、状态、记录哈希、核心结果字段，支持查看详情、编辑、复制、发起变更与查看记录时间线。 |
+| **系统与项目文档** | `/status` · `/audit/logs` · `/admin/*` · `/wizard` · `/pms` · `/bedd` | 系统状态页探测数据库、Redis、任务队列、LDAP、Worker 心跳；审计日志；用户/项目/系统参数管理；项目向导按建项目→人员→模板→确认四步完成初始化；PMS 管道材料规格维护代号、描述、等级与危害等级；BEDD 维护气象/水文/地质/地震/公用工程/排放/设计准则/安全消防/火炬/界面条件并支持单位制切换。 |
+
 ---
 
 ## 二、部署

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-21T03:12:54.455Z",
+    "lastScanned": "2026-12-21T03:31:12.484Z",
     "fileCount": 2263,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "5474b9e8947e4f0ed66f53d245f5cc41f87e47969b129cb18c981604f2e17a09",
-    "storeUpdatedAt": "2026-12-21T03:12:54.483Z",
-    "rootHash": "b6bae94935ae6aa2"
+    "renderedHash": "1e229d71d5c762c5138d5b6612cc0f73f0dca2df8bad692396ae61ff4d8b3bd9",
+    "storeUpdatedAt": "2026-12-21T03:31:12.513Z",
+    "rootHash": "ee8e7f5e56275ba2"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12344,11 +12344,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 5044,
-      "hash": "f314d4f8d2117451",
-      "size": 31511,
-      "mtimeMs": 1797822564644.0889,
-      "updatedAt": "2026-12-21T03:09:24.750Z",
+      "tokens": 6308,
+      "hash": "ec074b1290dc1508",
+      "size": 41038,
+      "mtimeMs": 1797823710946.717,
+      "updatedAt": "2026-12-21T03:28:31.059Z",
       "source": "hook"
     },
     "TODOS.md": {
@@ -56872,11 +56872,11 @@
     },
     "docs/manual/user-guide.md": {
       "description": "PCS 用户手册",
-      "tokens": 3972,
-      "hash": "5b78332d6758e4cf",
-      "size": 27208,
-      "mtimeMs": 1797682221282.0698,
-      "updatedAt": "2026-12-19T12:10:21.339Z",
+      "tokens": 6047,
+      "hash": "7b882901fb120cf5",
+      "size": 44081,
+      "mtimeMs": 1797823872377.8018,
+      "updatedAt": "2026-12-21T03:31:12.484Z",
       "source": "hook"
     },
     "docs/manual/admin-guide.md": {

@@ -8694,3 +8694,15 @@
 | 11:09 | Created THIRD_PARTY_NOTICES.md | — | ~885 |
 | 11:09 | Edited README.md | 5→5 lines | ~182 |
 | 11:12 | Edited NOTICE | inline fix | ~7 |
+| 11:28 | Edited README.md | expanded (+50 lines) | ~1372 |
+| 11:29 | Edited docs/manual/user-guide.md | expanded (+22 lines) | ~596 |
+| 11:29 | Edited docs/manual/user-guide.md | expanded (+57 lines) | ~1583 |
+| 11:29 | Edited docs/manual/user-guide.md | expanded (+7 lines) | ~799 |
+| 11:30 | Edited docs/manual/user-guide.md | 3→5 lines | ~33 |
+| 11:30 | Edited docs/manual/user-guide.md | expanded (+6 lines) | ~107 |
+| 11:30 | Edited docs/manual/user-guide.md | expanded (+13 lines) | ~228 |
+| 11:30 | Edited docs/manual/user-guide.md | 3→7 lines | ~47 |
+| 11:30 | Edited docs/manual/user-guide.md | 3→7 lines | ~53 |
+| 11:30 | Edited docs/manual/user-guide.md | 3→5 lines | ~24 |
+| 11:30 | Edited docs/manual/user-guide.md | 3→6 lines | ~75 |
+| 11:31 | Edited docs/manual/user-guide.md | 3→5 lines | ~37 |

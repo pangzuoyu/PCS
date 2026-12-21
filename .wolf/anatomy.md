@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T03:12:54.455Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T03:31:12.484Z
 > Files: 2263 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
@@ -14,7 +14,7 @@
 - `docker-compose.yml` — Docker Compose services (~4865 tok)
 - `NOTICE` (~156 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
-- `README.md` — Project documentation (~5044 tok)
+- `README.md` — Project documentation (~6308 tok)
 - `THIRD_PARTY_NOTICES.md` — 第三方依赖声明 (~829 tok)
 - `TODOS.md` — TODOS.md — PCS 延后工作清单 (~52888 tok)
 
@@ -762,7 +762,7 @@
 
 - `admin-guide.md` — PCS 管理员手册 (~2524 tok)
 - `faq.md` — PCS 常见问题（FAQ） (~2101 tok)
-- `user-guide.md` — PCS 用户手册 (~3972 tok)
+- `user-guide.md` — PCS 用户手册 (~6047 tok)
 
 ## docs/p6-gate-reports/
 

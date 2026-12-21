@@ -35,6 +35,8 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 
 ### 2.1 登录（<a id="route-/login"></a>）
 
+![登录页](../images/screenshots/login.png)
+
 1. 浏览器打开系统地址（开发环境 `http://localhost:5173`）。
 2. 输账号密码 → 登录。
 3. ⚠️ **登录后「什么都点不动」= 你没有这个项目的授权** ⇒ ⇒ ⇒
@@ -57,7 +59,15 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 | **结果** | 各模块的计算结果列表 | `/results/*` |
 | **系统** | 状态页 · 审计日志 · 用户 · 项目 · 系统参数 | `/status` `/audit/logs` `/admin/*` |
 
+![仪表盘与工作区](../images/screenshots/dashboard.png)
+
+- **顶栏**：左侧为系统名称与菜单；中部可选择项目与工作区（FORMAL 正式 / PERSONAL 个人草稿 / TEMPORARY 临时）；右侧为通知铃铛（待办/通知数）、当前用户与角色、AI 预留入口（当前不可用）和「登出」。
+- **仪表盘**：选择工作区后显示**项目输入清单**（完成率、REQUIRED/条件/可选分类、当前值、来源、状态、核验人）以及假设数据清单；可按状态、模块、分类筛选并查看输入项详情。
+- **菜单按角色显示**：无权限的入口直接隐藏（例如非管理员看不到「用户管理」、无发布权看不到「设备表发布」）。
+
 ### 2.3 第一个项目（推荐走向导）
+
+![新建项目向导](../images/screenshots/wizard.png)
 
 <a id="route-/wizard"></a>`/wizard`（**项目向导**）会按步骤带你建项目、选模板、绑定签署矩阵、授权用户。
 ⇒ ⇒ ⇒ **第一次做项目请走向导**，不要手工拼步骤。
@@ -76,6 +86,8 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 
 ## 三、各模块操作（**9 个**）
 
+> **阅读约定**：每个模块按「功能 → 输入 → 输出/结果 → 操作流程 → 注意事项」说明。截图来自本地 mock 数据开发环境，仅展示布局与字段，不代表你们项目的实际数据。
+>
 > ⚠️ **共同点**（每个模块都一样）：
 > 1. **算完不自动变有效** ⇒ ⇒ ⇒ 要走**签署**才有法律效力（见 §四）。
 > 2. **改动已签署的记录 ⇒ ⇒ ⇒ 记录会变 `STALE`（失效）** ⇒ ⇒ ⇒ 需要**变更单**流程。
@@ -83,20 +95,40 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 
 ### 3.1 PMS 管道材料规格（<a id="route-/pms"></a>`/pms`）
 
+![PMS 管道材料规格](../images/screenshots/pms.png)
+
 - **是什么**：PMS = **P**ipe **M**aterial **S**pecification ⇒ ⇒ ⇒ 管子 / 管件 / 阀门的**材质与规格**清单。
-- **典型操作**：新建一条材料规格 → 填代号、材质、规格 → 提交签署。
-- ⚠️ 本模块**只**负责「建 / 改 / 列」⇒ ⇒ ⇒ **不碰签署状态**
+- **详细功能**：
+  - **列表**：展示 `pms_no`（PMS 编号）、`description`（描述）、`pms_class`（材料规格分类）、`hazard`（危险等级）与当前状态；按项目作用域加载。
+  - **新建 / 编辑**：弹窗填写 PMS 编号、描述、`pms_class`、危险等级（如 `LOW` / `MEDIUM` / `HIGH` 等，以页面下拉为准）。
+  - **提交审核**：草稿条目可直接提交，进入通用记录工作流（§四）；提交后由项目绑定的签署矩阵决定审核人。
+  - **状态与权限**：按钮可用性随记录状态变化（例如已核验后不能直接编辑），操作失败时页面顶部显示错误详情。
+- **典型操作**：新建一条材料规格 → 填代号、材质、规格、危险等级 → 保存 → 提交审核 → 走通用记录签署。
+- **输出**：项目级 PMS 规格主数据，可供管道等级、管线清单及后续导出/报表引用。
+- ⚠️ 本模块**只**负责「建 / 改 / 列 / 提交」⇒ ⇒ ⇒ **不单独实现状态机**
   ⇒ ⇒ ⇒ 状态迁移一律走通用记录工作流（§四）⇒ ⇒ ⇒ ⇒ **不会有两处真相源**。
 
 ### 3.2 SIM 物流（<a id="route-/sim/streams"></a>`/sim/streams`）
 
+![SIM 物流列表](../images/screenshots/streams.png)
+
+![SIM 物流导入向导](../images/screenshots/sim-import.png)
+
 - **是什么**：物流（**Stream**）= 物料从某设备到某设备的**一条流** ⇒ ⇒ ⇒ 系统的**数据骨架**。
 - **页面**：列表 `/sim/streams` · 新建向导 <a id="route-/sim/streams/new"></a>`/sim/streams/new` · 导入向导 <a id="route-/sim/import"></a>`/sim/import` · 详情 <a id="route-/sim/streams/:id"></a>`/sim/streams/:id`。
+- **详细功能**：
+  - **列表与筛选**：显示名称、工况、相态、温度（°C）、压力（MPaG）、基准（kPa）、流量（kg/h）、状态、来源、引用数；支持按工况、相态、状态、来源筛选和分页；支持导出当前列表。
+  - **新建物流向导**：分步录入名称、工况/相态、温度、压力（手填单位 **MPaG 表压**）、流量、组成等参数；分步校验，降低漏填和单位填错。
+  - **Excel / CSV 导入向导**：四步——① 上传文件（可下载模板）→ ② 字段映射（映射到 SIM 字段）→ ③ 预览待导入数据与错误行 → ④ 确认导入。**先校验再落库**，错误按行列出，不会静默丢弃。
+  - **批量提交校对**：勾选多行后逐条提交，**部分失败不影响其他条目**；每条失败项给出 `reason`。
+  - **单行操作**：查看详情、校对/提交、发起变更、查看引用与血缘；详情页显示该物流被哪些计算记录/交付物引用。
+  - **项目级访问守卫**：物流列表、详情、导入、批量操作都受项目授权约束；无权项目返回 404。
+- **输入 / 输出**：输入为手填或 Excel 的物流物性、相态、温度、压力、流量与组成；输出为项目内可被各计算模块选用的 `CHECKED` 物流，以及引用/血缘关系。
 - **典型操作**：
   1. **手工建一条** ⇒ 走新建向导（分步 ⇒ ⇒ ⇒ 比表单省错）。
   2. **批量建** ⇒ 走导入向导（Excel 模板）⇒ ⇒ ⇒ ⚠️ 导入**先校验再落库**，报错的行会单独列出。
-  3. **批量提交校对** ⇒ ⇒ ⇒ 列表页的批量提交会**逐条**给结果
-     ⇒ ⇒ ⇒ ⇒ **部分失败不影响其他条目** ⇒ ⇒ ⇒ ⇒ 失败项的 `reason` 会写清楚为什么。
+  3. **批量提交校对** ⇒ ⇒ ⇒ 列表页的批量提交会**逐条**给结果。
+  4. **改已签物流** ⇒ 用「变更」发起变更单，不要直接覆盖已签结果。
 - ⚠️ **物流面有项目级守卫** ⇒ ⇒ ⇒ 没授权 ⇒ ⇒ ⇒ 列表页也是空的（404）。
 
 #### 3.2.1 手填「压力」的单位（**MPaG 表压**）
@@ -140,6 +172,12 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
 
 ### 3.3 PIPE 管道（<a id="route-/pipe"></a>`/pipe` <a id="route-/pipe/line-list"></a>`/pipe/line-list` <a id="route-/pipe-net"></a>`/pipe-net`）
 
+![PIPE 管道计算](../images/screenshots/pipe.png)
+
+![管道等级](../images/screenshots/pipe-class.png)
+
+![管道一览表](../images/screenshots/pipe-line-list.png)
+
 - **三个页面，别搞混**：
 
   | 页面 | 管什么 |
@@ -148,60 +186,118 @@ PCS = **工艺专用综合计算软件**。它把一条工艺装置的**数据**
   | `/pipe/line-list` | **管线清单**（Line List）= 一条条具体的管线 |
   | `/pipe-net` | **管网**（Pipe Network）= 管线的连接关系 |
 
+- **详细功能**：
+  - **管道计算 `/pipe`**：选择 `CHECKED` 物流，填写管道号（必填）、起点、终点、P&ID 参考；几何条件含长度、粗糙度、许用压降；设计条件含设计压力/温度、腐蚀余量、管道等级；绝热/伴热含绝热代号与厚度。结果卡展示管径（mm）、壁厚（mm）、流速（m/s）、压降（kPa）、流型；两相流时额外给出两相流型、持液率等参数，并支持「写回」到记录。
+  - **管道等级 `/pipe-class`**：维护等级号、材料标准、壁厚（如 Sch 40 / 按 DN 分档 / Sch 160）、DN 范围、设计压力（MPa）、设计温度（°C）、腐蚀余量（mm）及发布/审批状态；支持新建、编辑、导入、导出。
+  - **管线清单 `/pipe/line-list`**：提供 **BASIC（12 列）**与 **DETAIL（45 列）**两种列集，按流体名、管道级别筛选；展示管道号、尺寸、材料等级、介质代号/名称、相态、流体分类、毒性级别、管道级别、设计压力/温度等。
+  - **管网拓扑 `/pipe-net`**：以节点（tag/名称/类型/坐标）和管道边（pipe_no/from/to）描述连接关系；支持校验、导出/导入 JSON、后续接入 React Flow 画布 + dagre 自动布局 + 环路检测高亮。
+  - **符号表 `/pipe-class/symbols`**：按介质、服务、相态、毒性四类维护符号映射；**代码格式设计器 `/pipe-class/code-format`**：按段配置管道编号规则并实时预览。
+- **输入 / 输出**：输入为 CHECKED 物流、几何/设计条件、管道等级与拓扑；输出为管径/壁厚/流速/压降/流型计算结果、管线清单和管网拓扑 JSON。
 - **关联页面**：<a id="route-/pipe-class/symbols"></a>`/pipe-class/symbols`（符号表）· <a id="route-/pipe-class/code-format"></a>`/pipe-class/code-format`（**编号格式**）
   ⇒ ⇒ ⇒ 编号是**自动生成**的 ⇒ ⇒ ⇒ **不要手工改编号**。
 
 ### 3.4 PUMP 泵（<a id="route-/pump"></a>`/pump`）
 
+![PUMP 泵计算](../images/screenshots/pump.png)
+
+- **是什么**：离心泵/流程泵选型与水力计算，覆盖吸入口、排出口、流量、效率及出口物流创建。
+- **详细功能**：
+  - **输入**：选择 `CHECKED` 物流；吸入口填写容器压力（MPa）、液位（m）、管径 DN；排出口填写容器压力（MPa）、静扬程/管径等；流量/效率页填写正常/最小/设计流量与泵效率、电机效率、控制阀压降。
+  - **结果**：展示扬程、NPSH、轴功率、设计压力、控制阀 Kv、当量长度与压降分段明细（吸入管路、控制阀、排出管路、设备内件等）。
+  - **创建出口物流**：计算成功后可创建泵出口物流（进入物流链，供下游设备继续计算）。
 - **典型操作**：填流量、扬程、介质 → 选曲线/效率 → 算 → 落结果记录 → 签署。
 - ⚠️ **泵与电机的匹配**要看**曲线交点**（不是单独看任一条曲线）⇒ ⇒ ⇒
   页面上会给交点结果 ⇒ ⇒ ⇒ 若没有交点 ⇒ ⇒ ⇒ 说明选型不成立。
 
 ### 3.5 PSV 安全阀（<a id="route-/psv"></a>`/psv` <a id="route-/psv/standard-profile"></a>`/psv/standard-profile`）
 
+![PSV 安全阀计算](../images/screenshots/psv.png)
+
 - **是什么**：安全阀泄放能力计算 ⇒ ⇒ ⇒ 直接关系**合规**。
+- **详细功能**：
+  - **多工况计算**：选择 `CHECKED` 物流，可多选泄放工况（如火灾工况等）；提交时对每个勾选工况并行计算，取所需孔口面积 `orifice.actual_area_m2` 最大者为主导工况，结果区展示主导详情 + 多工况对比表。
+  - **阀体与选型**：支持弹簧载荷式、平衡波纹管式、先导式（P5+）、爆破膜式（P6+）；填写阀体材料（如 SS316）、介质、入口/出口尺寸、法兰等级；孔口可自动选型（API 526 圆整向上）或手动 override（L/M/N 等候选）；填写背压类型（Built-up / Superimposed）、背压百分比（弹簧载荷式 built-up ≤10%、superimposed ≤50%）、Blowdown（5%~10%）、超压百分比（API 521 默认 10%）、Kb 修正系数、爆破膜位置、防火保护、服务备注（特殊介质条件）、流体温度、分子量等校验参数。
+  - **火灾工况输入**：容器直径 D、高度 H、充液分率、环境因子 F、汽化潜热 h_fg、所需泄放量 W、背压 P_back、整定压力 P_set、温度 T、分子量 M、压缩因子 Z、比热容比 k_cp 等。
+  - **结果与追溯**：按项目标准（API / AS 等）计算泄放面积与选型；页面顶部可切换标准与 BASIC（≤25 列）/DETAIL（完整）结果视图；可保存为计算记录并走签署。
+  - **标准廓线 `/psv/standard-profile`**：维护项目级 PSV 标准配置（profile_code、discipline、is_default、生效时间、`standard_refs_json`、`approval_json`）；按标准规格查泄放能力表。
 - **两个页面**：计算页 `/psv` · **标准廓线** `/psv/standard-profile`（标准规格的泄放能力表）。
 - ⚠️ **标准廓线**是查表（不是算）⇒ ⇒ ⇒ 标准外的口径要选**自定义** ⇒ ⇒ ⇒ ⚠️ 别把两者混用。
 
 ### 3.6 VESSEL 容器（<a id="route-/vessel"></a>`/vessel`）
 
+![VESSEL 容器计算](../images/screenshots/vessel.png)
+
+- **是什么**：立式/卧式/带除沫器容器的尺寸与水力学校核（气液分离/停留时间/溢流等）。
+- **详细功能**：
+  - **Sizing（容器尺寸）**：选择 `CHECKED` 物流，填写容器类型（立式/卧式/带除沫器）、液相/气相密度 ρ_L、ρ_V、液相/气相体积流量 Q_L、Q_V、停留时间（min，0=默认）、K 因子（m/s）；用于计算分离所需直径/尺寸等。
+  - **Hydraulics（流体力学）**：填写直径 D、长度 L、液位 h0、孔口直径 d_orifice 与流量系数 Cd_orifice、入口流量 Q_in、溢流口直径 d_overflow、溢流高度 h_overflow、Cd_overflow、朝向（vertical / horizontal，horizontal 会触发 `orientation_warning`）。
+  - **结果**：输出容器尺寸/容积、壁厚、重量及水力学校核结果，写入计算记录后可签署。
 - **典型操作**：填直径/高度/材质/设计参数 → 算容积与壁厚 → 落结果 → 签署。
 - ⚠️ 容器与**安全阀**的结果要**一起看** ⇒ ⇒ ⇒ 泄放量与容器存量对不上 ⇒ ⇒ ⇒
   设计上不成立（这是审图时的常见驳回点）。
 
 ### 3.7 HEAT 换热（<a id="route-/heat"></a>`/heat`）
 
-- **是什么**：换热器（管壳式 / 板式）选型与负荷计算。
+![HEAT 换热器计算](../images/screenshots/heat.png)
+
+- **是什么**：换热器（管壳式 / 空冷 / 板式）导入与负荷计算、重量估算。
+- **详细功能**：
+  - **HTRI 文件导入**：选择 `.txt` 文件（multipart 上传），填写设备位号、业务 tag、换热器类型（`SHELL_TUBE` 管壳式 / `AIR_COOL` 空冷 / `PLATE` 板式）；可选选择源流（提供则创建 `HEAT_EXCHANGE` outlet，不选则不创建）。
+  - **计算结果**：展示 `calc_id`、`record_hash`、设备位号、业务 tag、类型、热负荷 `duty (W)` 及 `output_json` 中的换热面积/性能数据；源流存在时显示出口流信息。
+  - **重量估算**：在结果上继续填写 TEMA 类型（BEM/AEM/AEL/NEN/BEM_FIXED/AEM_U_TUBE）、材料（carbon_steel/SS304/SS316/SS316L）、壳体内径、壳体长度、壳体壁厚；输出 9 段重量明细（5 段壳体 + tube/baffle/channels + shell_total）、总重与新的 `record_hash`。
+  - **错误处理**：页面区分 `HEAT_INPUT_ERROR`（解析失败）、`SIM_STREAM_NOT_FOUND`（源流不存在）、`HEAT_PROJECT_MISMATCH`（源流与项目不一致）等错误并给出提示。
+- ⚠️ 项目/工作区作用域必须存在，否则页面不发送导入请求（避免写入占位 ID）。
 
 ### 3.8 CV 调节阀（<a id="route-/cv"></a>`/cv`）
 
+![CV 控制阀计算](../images/screenshots/cv.png)
+
 - **是什么**：控制阀口径计算（**IEC 60534-2-1**）⇒ ⇒ ⇒ 含**液体 / 气体 / 噪音 SIL**。
+- **详细功能**：
+  - **输入**：选择源物流（`outlet.upstream_stream_id` 锚点）和流体相态；公共参数为体积流量 Q（m³/h）或标况体积流量 Q（N·m³/h）、阀前绝压 P1（Pa）、阀后绝压 P2（Pa）、入口温度 T1（K）。
+  - **液体分支**：相对密度 SG、压差 dP（bar）、蒸汽压 Pv（Pa，阻塞判定）、临界压力 Pc（Pa，阻塞判定）、压力恢复系数 FL（默认 0.9）、入口压力恢复系数等（按页面展示）。
+  - **气体分支**：分子量 M（kg/kmol）、压缩因子 Z、绝热指数 γ、压差 dP（Pa）、临界压差比 xT（典型 0.4~0.8）、上游压力/温度等。
+  - **输出**：计算 Cv、标准系列选定 Cv、噪音 dB(A)（IEC 60534-8-3）、阻塞流/空化/闪蒸判定、Masonelian fl 修正系数、闪蒸蒸汽量（kg/s）及近似/适用性说明。
 - ⚠️ **闪蒸修正**（Masonelian fl）会改口径 ⇒ ⇒ ⇒
   ⇒ ⇒ ⇒ 页面上给的**修正后**结果才是最终值。
 
 ### 3.9 UTIL 公用工程（<a id="route-/util/cooling-water"></a>`/util/cooling-water` <a id="route-/util/energy-summary"></a>`/util/energy-summary`）
 
+![冷却水子表](../images/screenshots/cooling-water.png)
+
+![综合能耗聚合](../images/screenshots/energy-summary.png)
+
 - **两个页面**：冷却水计算 `/util/cooling-water` · 能量汇总 `/util/energy-summary`。
+- **详细功能**：
+  - **冷却水子表 `/util/cooling-water`**：复用 `utility_heat_exchange.medium_type` 的 9 类水分类；按设备位号、水类、小时消耗（t/h）、年操作（h）新增记录；列表按水类展示小时/年消耗、年折标油、年折标煤并给出合计；顶部卡展示水类覆盖（如 1 类 / 9 类）和项目汇总。
+  - **综合能耗聚合 `/util/energy-summary`**：选择业务年度与数据来源（如 `CALCULATION`），按 R1 §7 分类聚合——蒸汽按压力等级（9 档）、燃料气按来源（3 类）、水按类型（9 类，结合冷却水子表）；输出总能耗 MJ、折标油、折标煤、电当量值与容差（≤2%）结果；支持「清空结果」和触发聚合。
 - ⚠️ 公用工程的结果**挂在项目上**（不按单个设备）⇒ ⇒ ⇒ ⇒ 做能量汇总前先确认项目范围。
 
 ### 3.10 其它你会遇到的模块（不在 SPEC 的 9 个里，但很常用）
 
+![FLASH 闪蒸计算](../images/screenshots/flash.png)
+
+![湿空气饱和水含量](../images/screenshots/psychro.png)
+
+![冷却塔冷却数](../images/screenshots/cool-tower.png)
+
 | 模块 | 页面 | 说明 |
 |---|---|---|
-| **闪蒸** | <a id="route-/flash"></a>`/flash` | 单点闪蒸 / 汽液平衡 |
-| **湿空气** | <a id="route-/psychro/saturation-water-content"></a>`/psychro/saturation-water-content` | 饱和含水量（⚠️ **基准大气压**可选项目基准 ⇒ 见 §3.10.1）|
-| **冷却塔** | <a id="route-/cool-tower/merkel"></a>`/cool-tower/merkel` | Merkel 冷却数 KaV/L（⚠️ **基准大气压**由项目决定 ⇒ 见 §3.10.2）|
-| **设备表** | <a id="route-/equipment-list"></a>`/equipment-list` | 全项目设备清单（`CHECKED` 后会**自动同步**）|
-| **设备表发布** | <a id="route-/equipment-list/publish"></a>`/equipment-list/publish` | 发布设备一览表（**等扫描完成** 或 **显式声明接受窗口期** ⇒ 见 §3.10.3）|
-| **分离设备** | <a id="route-/sep-equip"></a>`/sep-equip` | 分离设备计算 |
-| **物性** | <a id="route-/common/properties"></a>`/common/properties` | 物性检索 |
-| **许用应力** | <a id="route-/common/stress"></a>`/common/stress` | 材料许用应力 |
-| **热值** | <a id="route-/common/heating-value"></a>`/common/heating-value` | 燃料热值 |
-| **毒性爆炸** | <a id="route-/common/toxicity"></a>`/common/toxicity` | 毒性 / 爆炸极限 |
-| **BEDD** | <a id="route-/bedd"></a>`/bedd` | 基本设计数据（页顶可切单位制）|
-| **状态页** | <a id="route-/status"></a>`/status` | 系统状态（DB / Redis / 队列 / worker）|
-| **未知路由** | <a id="route-/*"></a>`/*` | 兜底 404 页面：给出返回首页 / 登录入口 |
-| **结果列表** | <a id="route-/results/cool-tower"></a>`/results/cool-tower` · <a id="route-/results/filtration"></a>`/results/filtration` · <a id="route-/results/flare"></a>`/results/flare` · <a id="route-/results/open-channel"></a>`/results/open-channel` · <a id="route-/results/psychro"></a>`/results/psychro` · <a id="route-/results/cost-est"></a>`/results/cost-est` | 各模块的计算结果（按模块分 tab）|
+| **闪蒸** | <a id="route-/flash"></a>`/flash` | 基于 `CHECKED` 物流做单点闪蒸/汽液平衡：热力学方法可选 PR（Peng-Robinson）、SRK（Soave-Redlich-Kwong）、NRTL、IAPWS-IF97（水/蒸汽）；计算类型含 PT 闪蒸、PH 闪蒸、PS 闪蒸、泡点、露点；输入温度/压力及相关变量，输出相态、气相/液相分率与平衡结果。 |
+| **湿空气** | <a id="route-/psychro/saturation-water-content"></a>`/psychro/saturation-water-content` | 按 ASHRAE RP-1845（CoolProp）计算饱和水含量：输入干球温度（°C）、大气压力（kPa）、CO₂/H₂S 摩尔分率（>40 mol% 自动触发 ISO 18453 酸性气校正）、单位制；可选择使用项目 BEDD 基准气压（⚠️ **基准大气压** ⇒ 见 §3.10.1）。输出饱和含湿量、饱和温度等，结果卡显示生效基准大气压和来源。 |
+| **冷却塔** | <a id="route-/cool-tower/merkel"></a>`/cool-tower/merkel` | Merkel 冷却数 KaV/L 计算（Chebyshev 4 点法）：输入进水温度 t1、出水温度 t2（须 < t1）、空气焓 ia、水气比 L/G；基准大气压由项目 BEDD 解析（⚠️ **基准大气压**由项目决定 ⇒ 见 §3.10.2），输出 KaV/L 与生效基准大气压及来源标签。 |
+| **设备表** | <a id="route-/equipment-list"></a>`/equipment-list` | 全项目设备台账：按来源、状态筛选，展示位号、类型、名称、描述、厂家、型号、来源、采购状态、安装位置、设备状态、签署状态、同步状态；支持查看/编辑设备、导出、进入发布；`CHECKED` 后来源变更会**自动同步**到设备台账，待重算/未签审状态会在发布前被拦截。 |
+| **设备表发布** | <a id="route-/equipment-list/publish"></a>`/equipment-list/publish` | 发布设备一览表（**等扫描完成** 或 **显式声明接受窗口期** ⇒ 见 §3.10.3）；页面展示发布前预览计数（设备总数、同步中、待重算、未签审、来源未知）和声明表单；发布后生成交付物编号/版本/签署状态。 |
+| **分离设备** | <a id="route-/sep-equip"></a>`/sep-equip` | 分离设备计算：选择 `CHECKED` 物流和设备类型（旋风分离器、丝网除沫器、重力沉降器、叶片分离器、纤维分离器），输入几何参数与入口流量、密度、黏度、颗粒密度、圈数、计算方法（Lapple (GPSA) / Swift / Barth），输出分离效率/尺寸等结果。 |
+| **物性** | <a id="route-/common/properties"></a>`/common/properties` | 组分物性检索：输入关键字按 name / formula / CAS 查询物性数据。 |
+| **许用应力** | <a id="route-/common/stress"></a>`/common/stress` | 材料许用应力查询：输入材料牌号与温度，返回许用应力。 |
+| **热值** | <a id="route-/common/heating-value"></a>`/common/heating-value` | 气体热值计算（C-06 / GPSA FIG. 23-2 + API 5B6）：添加组分（CAS、名称、摩尔分数）及过量空气百分比（0=化学计量）；摩尔分数不要求和为 1（service 自动归一化）；输出热值结果。 |
+| **毒性爆炸** | <a id="route-/common/toxicity"></a>`/common/toxicity` | 输入 CAS 查询毒性分类与爆炸极限。 |
+| **BEDD** | <a id="route-/bedd"></a>`/bedd` | 基本设计数据：页顶可切换单位制（SI，kPa·℃·m）；分组维护气象、水文、地质、地震、公用工程、排放限值、设计准则、安全消防、火炬、界面条件等；气象·气压同时为湿空气/冷却塔等提供项目基准。 |
+| **配置资产** | <a id="route-/config/asset-list"></a>`/config/asset-list` | 项目/模板/公式/系数表/模板文件/管道等级/符号复用/设备库等配置资产的统一入口：按类型筛选，展示名称、当前版本、子类、状态，支持查看、提交审批、发布、下架、版本历史、新建。 |
+| **状态页** | <a id="route-/status"></a>`/status` | 系统状态（DB / Redis / 队列 / worker/LDAP）：展示总体状态、探测时刻、各组件状态与耗时、待处理任务数、Worker 存活与最近心跳。 |
+| **未知路由** | <a id="route-/*"></a>`/*` | 兜底 404 页面：给出返回首页 / 登录入口。 |
+| **结果列表** | <a id="route-/results/cool-tower"></a>`/results/cool-tower` · <a id="route-/results/filtration"></a>`/results/filtration` · <a id="route-/results/flare"></a>`/results/flare` · <a id="route-/results/open-channel"></a>`/results/open-channel` · <a id="route-/results/psychro"></a>`/results/psychro` · <a id="route-/results/cost-est"></a>`/results/cost-est` | 各模块计算结果列表：展示位号、状态、记录哈希与各模块核心结果字段；支持查看详情、编辑、复制、发起变更；详见 §3.10.4。 |
 
 #### 3.10.1 饱和水含量的**基准大气压**（批 O · TODO-268）
 
@@ -240,6 +336,10 @@ Merkel 冷却数（KaV/L）的公式里，含湿量 `ws(T)` 的**分母**是当�
 - 公式溯源标记：`API_CTI_ATC-105_§3.2.4.1`（SPEC §3.2.4.1 P6-CT-001）。
 
 #### 3.10.3 设备表的**发布向导**（批 3 · TODO-312 · ADR-0025）
+
+![设备台账](../images/screenshots/equipment-list.png)
+
+![设备表发布](../images/screenshots/equipment-publish.png)
 
 设备一览表**不是**保存完就能发 —— 后端有道闸（`ADR-0025`）：
 **「要么等来源扫描全部跟上，要么显式声明接受窗口期」**。
@@ -285,6 +385,19 @@ Merkel 冷却数（KaV/L）的公式里，含湿量 `ws(T)` 的**分母**是当�
   意思是「**已发起签署**」⇒ ⇒ ⇒ **交付物文件还没产出**（产出在签署链最后一步）。
 - ⚠️ **无权访问的项目** ⇒ 接口返回 **404「Project not found」**
   （与「不存在」逐字同形 ⇒ 枚举不出别人的项目）。
+
+#### 3.10.4 结果记录、配置资产与系统状态
+
+![结果列表（湿空气）](../images/screenshots/results.png)
+
+![配置资产](../images/screenshots/config-asset-list.png)
+
+![系统状态](../images/screenshots/status.png)
+
+- **结果列表 `/results/*`**：按模块分开（冷却塔、过滤、火炬系统、明渠、湿空气、成本估算等）；列表展示位号、状态、记录哈希（如 `4d69…e79a`，可复制）和各模块核心结果字段；支持「详情」「编辑」、复制、发起变更等操作。进入详情可查看输入/输出、记录时间线、血缘图和审批步骤。
+- **配置资产 `/config/asset-list`**：汇总项目模板、公式、系数表、模板文件、管道等级/符号复用、设备库等资产；按类型筛选，显示名称、当前版本、子类、状态；支持查看、提交审批、发布、下架、版本历史和新建。配置资产同样是版本化对象，审批/发布动作受角色与状态约束。
+- **系统状态 `/status`**：展示总体状态与探测时刻，逐项列出数据库、Redis、任务队列、LDAP 的状态与耗时，以及待处理任务数、Worker 是否存活与最近心跳；用于判断「是页面问题还是服务/队列问题」。
+- **审计与追溯**：`/audit/logs` 查询关键操作审计流水；各业务页面的「变更」「血缘」「时间线」提供对象级追溯；管理员在 `/admin/users`、`/admin/projects`、`/admin/system-settings` 维护用户、项目与系统参数（仅 SYSTEM_ADMIN）。
 
 ---
 
@@ -342,6 +455,10 @@ DRAFT ──提交──→ IN_APPROVAL ──通过──→ CHECKED
 
 ### 4.2 交付物 Rev 层 4 步
 
+![交付物签署进度](../images/screenshots/deliverables-progress.png)
+
+![签署矩阵](../images/screenshots/signature-matrices.png)
+
 1. **签发（issue）** ⇒ 建版本行 + 定 `doc_no` ⇒ `DRAFT → PENDING`。
    ⇒ ⇒ ⇒ 选**版本目的**（13 个值：内部校核 / 内部审查 / 客户审查 / 发设计 / 发采购 / 发施工 …）。
 2. **签署步（sign-step）** ⇒ 推进签署矩阵的一步（**签 / 退 / 跳**）。
@@ -363,6 +480,8 @@ DRAFT ──提交──→ IN_APPROVAL ──通过──→ CHECKED
 
 ### 5.1 三步（定义 → 执行 → 下载）
 
+![报表定义列表](../images/screenshots/report-definitions.png)
+
 ```text
 ① 定义（/report/definitions）      —— 选数据源 + 字段 + 过滤 + 排版
       ↓ 发布
@@ -380,6 +499,9 @@ DRAFT ──提交──→ IN_APPROVAL ──通过──→ CHECKED
 
 ### 5.2 「待我审核」队列（<a id="route-/report/review"></a>`/report/review`）
 
+![待我审核队列](../images/screenshots/report-review.png)
+
+- **详细功能**：列表显示待审定义的名称、分类、创建人、作用域、创建时间；可按「显示已忽略」切换；每行可执行**发布 / 打回 / 忽略**。打回只标记 `rejected_at` 与原因，定义仍保持 `DRAFT`，由创建人修改后重新提交；审核者不进入编辑器。
 - ⚠️ **队列 ≠ 列表页** ⇒ ⇒ ⇒
   - 列表页 = 「**我能看**的定义」（草稿**只有创建人可见**）
   - 队列页 = 「**别人交给我审**的草稿」
