@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T03:31:12.484Z
-> Files: 2263 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T14:03:45.495Z
+> Files: 2272 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1697,6 +1697,7 @@
 - `p10_031_add_data_sheet_json.py` — p10_031：批 4b —— 4 张结果表加 `data_sheet_json` 列（TODO-026 · B4-3 试点） (~912 tok)
 - `p10_034_hash_snapshot.py` — p10_034：无血缘来源模块加 `hash_snapshot` 扫描基线列（`TODO-336`）. (~391 tok)
 - `p10_035_cia_scan_indexes.py` — p10_035：CIA 扫描 / 最新基线查询索引（批 R3 · #15/#16）. (~282 tok)
+- `p10_036_stream_energy_density_fields.py` — p10_036：streams 增补能流 / 焓流率 / 摩尔密度列. (~368 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1767,7 +1768,7 @@
 - `flash.py` — P4-1-3 FLASH API：3 端点契约。 (~2995 tok)
 - `health.py` — Health endpoint（async via check_database_async，Sprint 1）。 (~1932 tok)
 - `heat.py` — P5-4-5 HEAT API：HTRI 导入 + 详情读 + 重量估算 3 端点契约。 (~4651 tok)
-- `imports.py` — P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API。 (~3148 tok)
+- `imports.py` — P3.2 SIM-10 + P3.x SIM-14：PRO/II + Excel 导入 stateful preview/commit API。 (~3256 tok)
 - `lineage.py` — Lineage API（Sprint 3）。 (~3731 tok)
 - `locks.py` — 编辑锁 API（ADR-0048 §①⑤ · SPEC §6.21 EditLockIndicator）。 (~2924 tok)
 - `meta.py` — Meta API 路由 — 4 端点 + 1 CSV 导出（enums / permissions / error-codes / (~2075 tok)
@@ -1850,7 +1851,7 @@
 - `mixins.py` — ORM mixin 集合（公用字段 + 状态机 hook）。 (~1453 tok)
 - `notification.py` — notifications ORM（ADR-0049 §① 通知建表）。 (~896 tok)
 - `pms.py` — PMS 管道材料规格（PMS = Pipe Material Specification）· P10-H · T2 · TODO-195。 (~584 tok)
-- `project.py` — 项目/工作区/成员 ORM 模型（核心租户隔离维度）。 (~9394 tok)
+- `project.py` — 项目/工作区/成员 ORM 模型（核心租户隔离维度）。 (~9481 tok)
 - `psv_standards.py` — PSV 多标准配置 ORM（P5-0-5 Task 24a，SUP-P5-PSV-001 §3.1 + ADR-0028 V1.1）。 (~1824 tok)
 - `record_comment.py` — record_comments ORM（P9A B4c）。 (~631 tok)
 - `report.py` — P8 报表与输出 ORM（ADR-P8-001 全直接生成路线）。 (~3942 tok)
@@ -1900,7 +1901,7 @@
 - `signature_matrix.py` — 签署矩阵管理面的 schema（TODO-070 · P9A-DLV-011 T3）。 (~1556 tok)
 - `stream_batch.py` — 批量「提交校对」的请求/响应契约（P9B-3b · D1~D6）。 (~814 tok)
 - `stream_review_log.py` — 物流「校核记录」的响应契约（TODO-112 · P9B-4 紧急批次 T6）。 (~194 tok)
-- `stream.py` — P3.2 SIM Stream / StreamStatePoint Pydantic v2 Schema（spec V1.6 §3.2 + §5.3）。 (~5664 tok)
+- `stream.py` — P3.2 SIM Stream / StreamStatePoint Pydantic v2 Schema（spec V1.6 §3.2 + §5.3）。 (~5821 tok)
 - `system_settings.py` — 系统参数（§7.20.1）。 (~428 tok)
 - `util.py` — S1-5b UTIL API schemas。 (~4466 tok)
 - `workspace.py` — Workspace Pydantic schemas（Sprint 1）。 (~711 tok)
@@ -1911,24 +1912,26 @@
 - `ad_sync.py` — AD 同步（SPEC P9A-USR-001/002/003，ADR-0046 §⑤）。 (~1791 tok)
 - `admin_user_service.py` — ADMIN 用户管理的**写入层**（SPEC P9A-ADM-002，ADR-0046 §⑤）。 (~681 tok)
 - `advisory_lock.py` — Postgres advisory lock（事务级）防止并发状态转移。 (~1294 tok)
-- `alias_registry.py` — P3.x SIM-30：组分别名注册表（spec §8.3：≥50 项常见别名）。 (~2844 tok)
+- `alias_registry.py` — P3.x SIM-30：组分别名注册表（spec §8.3：≥50 项常见别名）。 (~2899 tok)
 - `atmosphere.py` — 项目**基准大气压**（批 L · TODO-260 · 裁决 L-D1「接项目 BEDD 气压」）。 (~4345 tok)
 - `audit_service.py` — AuditService：审计统一入口（Issue 6 锁定）。 (~610 tok)
 - `broadcaster.py` — Redis pub/sub 实时推送（ADR-0049 §⑤）。 (~3013 tok)
 - `calc_lineage.py` — P4-0-1 统一计算记录收口（ADR-0031）。 (~5504 tok)
 - `change_notice_service.py` — ChangeNoticeService — 变更单（RECORD_CHANGE）闭环（ADR-0008）。 (~12830 tok)
 - `cia_engine.py` — CIA 变更影响分析引擎（Sprint 3）。 (~11216 tok)
-- `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1376 tok)
+- `component_cas.py` — 组分别名 → CAS 号（**域数据**）—— P10-C · T4（TODO-156）。 (~1393 tok)
+- `component_name_resolver.py` — 组分名 → 规范名 + CAS（Excel / .out 导入共用）。 (~620 tok)
 - `config_contract.py` — 配置 / 模板治理面 —— **跨语言契约快照**（裁决实施批 G · `TODO-326`）。 (~1390 tok)
-- `conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务（spec V1.6 §3.4）。 (~7579 tok)
+- `conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务（spec V1.6 §3.4）。 (~7813 tok)
 - `conflict_types.py` — 冲突检测的**公共类型**（Conflict / ConflictLevel / ConflictReport）。 (~686 tok)
 - `deliverable_service.py` — 交付物读服务（P1-7+ D 模块 / P8 前置）。 (~2630 tok)
 - `edit_guard.py` — 编辑冲突 guard：**能力声明 + 阶梯判定 + 编辑审计**（ADR-0048 §⑥ §⑦）。 (~3357 tok)
 - `edit_lock.py` — 编辑锁：Redis 层的**悲观**互斥（ADR-0048 §①~⑤）。 (~2813 tok)
 - `equip_lib_similarity.py` — 设备库相似度计算（UI-SPEC §7.16 / P7 S3-2）。 (~1485 tok)
 - `excel_parser.py` — P3.2 SIM-5：Excel 批量导入解析器（spec 第二部分）。 (~4464 tok)
+- `excel_transposed_parser.py` — SIM Excel 单工作表转置格式解析器（样品 ``stream test.xlsx`` 口径）。 (~7277 tok)
 - `exceptions.py` — PCS service 层统一异常。 (~1750 tok)
-- `import_service.py` — P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。 (~11093 tok)
+- `import_service.py` — P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。 (~13075 tok)
 - `ldap_client.py` — LDAP 简易封装。Task 9 用，Task 10 引入 mock 旁路。 (~1910 tok)
 - `lineage_registry.py` — 血缘守卫的记录类型注册表（**派生**，不手抄）—— P9B-4 T0-D（TODO-136）。 (~778 tok)
 - `lineage.py` — 血缘追踪（Sprint 3）。 (~3864 tok)
@@ -1942,7 +1945,8 @@
 - `pms_service.py` — PMS 管道材料规格的数据访问（P10-H · T2 · TODO-195）。 (~1300 tok)
 - `pressure_unit.py` — 压力单位口径（**单一真源** · 批 K · K-1）。 (~724 tok)
 - `proii_composition.py` — PRO/II 组成 → **摩尔分率**（P10-C · T4 · TODO-156）。 (~958 tok)
-- `proii_parser.py` — P3.2 SIM-2：PRO/II .inp + .out 双文件解析器（spec V1.6 §3.2 + §3.3.2）。 (~34287 tok)
+- `proii_out_import.py` — PRO/II ``.out`` 单文件导入解析（无 ``.inp`` 时的尽力解析）。 (~4100 tok)
+- `proii_parser.py` — P3.2 SIM-2：PRO/II .inp + .out 双文件解析器（spec V1.6 §3.2 + §3.3.2）。 (~34451 tok)
 - `proii_rules.py` — TODO-035：PRO/II 导入校验规则（spec §4.3 PR-V01~V14 + §4.4 PRX-V01~V08 · 共 22 条）。 (~8681 tok)
 - `project_template_service.py` — import: validate_config, load, get_default_pipe_class_ids, get_pipe_code_template_id + 4 more (~10811 tok)
 - `property_auto_complete.py` — P3.2 SIM-21：物性自动补全（spec V1.6 §5.6 + §5.3）。 (~3108 tok)
@@ -1955,7 +1959,7 @@
 - `state_machine.py` — 状态机（Sprint 2 核心）。 (~7523 tok)
 - `stream_batch_service.py` — 批量「提交校对」（P9B-3b · 委员会裁决 5 的 D1~D6）。 (~5771 tok)
 - `stream_review_log_service.py` — 读物流的「校核记录」（TODO-112 · P9B-4 紧急批次 T6）。 (~966 tok)
-- `stream_service.py` — P3.2 SIM-4 + SIM-8 + SIM-13：StreamService 物流 / 状态点 CRUD + 状态机（spec V1.6 §3.2.3）。 (~9404 tok)
+- `stream_service.py` — P3.2 SIM-4 + SIM-8 + SIM-13：StreamService 物流 / 状态点 CRUD + 状态机（spec V1.6 §3.2.3）。 (~9445 tok)
 - `system_setting_service.py` — 系统参数读写（§7.20.1 · T4）。 (~1799 tok)
 - `template_service.py` — TemplateService — 模板文件上传 + sha256 + Jinja2 渲染（Task 2.6）。 (~2353 tok)
 - `todo_service.py` — 待办**实时计算**（ADR-0049 §② / SPEC P9A-NOT-002）。 (~2476 tok)
@@ -2014,6 +2018,7 @@
 
 ## pcs-backend/app/services/flash/
 
+- `flash_persist.py` — P4-1-3 FLASH 计算落库 + 状态点联动 + 出口物流（service 层）。 (~7828 tok)
 - `saturation_helper.py` — P6-4 Task 4 (C-17) flash 端 saturation 交叉对账 stub（最小实现 / SPEC §3.2.5 §3.9.2）。 (~1402 tok)
 
 ## pcs-backend/app/services/heat/
@@ -2218,6 +2223,7 @@
 - `test_p10_020_report_files_dup_of.py` — `p10_020`（`report_files.dup_of` 复用指针列）的结构与引擎级自检。 (~2195 tok)
 - `test_p10_026_data_lineage_source_check.py` — `p10_026`（`data_lineage.source` 的 CHECK 约束）的结构与引擎级自检。 (~2247 tok)
 - `test_p10_035_cia_scan_indexes.py` — p10_035：CIA 扫描 / 最新基线查询索引（批 R3 · #15/#16）。 (~378 tok)
+- `test_p10_036_stream_energy_density_fields.py` — p10_036：streams 能流 / 焓流率 / 摩尔密度列。 (~365 tok)
 - `test_p8_011_streams_vocab.py` — `streams` 词表 CHECK 的迁移（p8_011）的结构自检。 (~2876 tok)
 - `test_p9_001_users_token_version.py` — P9A 迁移基座的 schema 断言 —— 防「ORM 写了但没迁移」与「迁移写了但 ORM 没跟上」。 (~389 tok)
 - `test_p9_002_workflow_progress.py` — P9A 迁移基座的 schema 断言 —— workflow_progress（SPEC P9A-OBS-001 + ADR-0047）。 (~1500 tok)
@@ -2578,7 +2584,7 @@
 - `test_close_on_approved_record_lock.py` — `close_on_approved` 的**记录行持锁读** + **绑定定序**（TODO-253）。 (~2614 tok)
 - `test_component_cas.py` — `CAS_BY_COMPONENT` 的**离线棘轮** —— 每个 CAS 号都必须站得住。 (~1105 tok)
 - `test_conflict_contract_debts.py` — TODO-246（批 J）：冲突契约三处债的收口。 (~2220 tok)
-- `test_conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务契约测试（spec V1.6 §3.4）。 (~2324 tok)
+- `test_conflict_resolver.py` — P3.2 SIM-7：三级冲突检测服务契约测试（spec V1.6 §3.4）。 (~2410 tok)
 - `test_deliverable_create_version_row.py` — `DeliverableService.create_version_row` 的守卫（P9A-DLV-011 · T1）。 (~1196 tok)
 - `test_deliverable_matrix_guard.py` — 交付物**矩阵闸**的防御性分支（TODO-300 #6）。 (~573 tok)
 - `test_deliverable_reissue_state_gate.py` — `issue` 的**状态闸** —— 已批准 / 已作废的交付物**不再签发新版本** (~2606 tok)
@@ -2596,6 +2602,8 @@
 - `test_excel_extra_columns.py` — Excel 导入的**多余列**必须**显式点名**（TODO-244）。 (~1103 tok)
 - `test_excel_phase_normalization.py` — 批 K（K-3 的连带缺陷）：Excel `Phase` 列的**相态归一**。 (~1536 tok)
 - `test_excel_template_version.py` — TODO-034：Excel 模板版本管理（parser + 模板 + service 三层）。 (~2886 tok)
+- `test_excel_transposed_parser.py` — SIM Excel 单 Sheet 转置格式解析（sample/stream test.xlsx 口径）。 (~2212 tok)
+- `test_import_service.py` — P3.2 SIM-10：ImportService PRO/II + Excel 导入契约测试（spec V1.6 §5.5）。 (~4733 tok)
 - `test_issuance_matrix_resolution.py` — **签发链**矩阵解析（批 2 · Task 2b · 人裁 2026-12-18 §②③④）。 (~4279 tok)
 - `test_matrix_version_purpose_vocab.py` — `version_purpose` **词表守卫**（批 2 · Task 2 · 人裁 2026-12-18 §①③）。 (~2812 tok)
 - `test_meta_error_code_message_quality.py` — 词表的 **message 质量**（评审 MINOR · M-3 / M-4）。 (~1298 tok)
@@ -2611,6 +2619,7 @@
 - `test_pressure_unit_hint.py` — 批 L · TODO-261：**压力单位提示**（用户裁决 L-D3「加单位提示」）。 (~1154 tok)
 - `test_proii_commit_blocked.py` — TODO-245（批 J · 用户裁决 D-5）：PRO/II 的 **commit 拒 BLOCK**。 (~1604 tok)
 - `test_proii_composition_mole.py` — PRO/II 组成 → **摩尔分率**（P10-C · T4 · TODO-156）。 (~1367 tok)
+- `test_proii_out_import.py` — PRO/II `.out` 单文件导入解析（仅 .out，无 .inp）。 (~1734 tok)
 - `test_proii_pressure_unit.py` — TODO-247（批 J）：`.inp` **压力单位**从 `DIMENSION … STDPRES=` 推导。 (~2323 tok)
 - `test_proii_reaction_kinetics.py` — P3.2 SIM-36: PRO/II reaction kinetics 提取（spec V1.6 §3.3.3）。 (~3021 tok)
 - `test_project_template_attachment_required.py` — `customer_approval.attachment_required=false` ⇒ **422 TEMPLATE_CONFIG_INVALID**。 (~1042 tok)

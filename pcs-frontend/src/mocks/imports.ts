@@ -1,5 +1,5 @@
 /**
- * SIM 导入 MSW handlers（Excel 模板 / 预览 / 提交）· TODO-243。
+ * SIM 导入 MSW handlers（Excel 模板 / 预览 / 提交 + PRO/II .out 预览 / 提交）· TODO-243。
  *
  * ## 为什么单独一个文件
  *
@@ -39,6 +39,22 @@ export const mockImportPreview: StatefulPreviewResponse = {
   },
 };
 
+/** PRO/II mock 的 `import_id`。 */
+export const MOCK_PROII_IMPORT_ID = "00000000-0000-0000-0000-000000000091";
+
+/** PRO/II 预览 fixture（`.out` 解析结果 · 无 `template_version`）。 */
+export const mockProiiPreview: StatefulPreviewResponse = {
+  import_id: MOCK_PROII_IMPORT_ID,
+  preview: {
+    convergence_status: "CONVERGED",
+    unreliable_stream_names: [],
+    warnings: [],
+    preview_streams: [
+      { tag: "S1", temperature_k: 298.15, phase: "LIQUID" },
+    ],
+  },
+};
+
 /** commit fixture（`StreamImportResult`）。 */
 export const mockImportCommit: StreamImportResult = {
   committed_count: 2,
@@ -60,6 +76,18 @@ export const importHandlers = [
   /** Excel 提交（stateful）⇒ 落库结果。 */
   http.post(
     "/api/v1/projects/:project_id/imports/excel/commit",
+    async () => HttpResponse.json(mockImportCommit),
+  ),
+
+  /** PRO/II 预览（stateful）⇒ 返回 `import_id` + 预览内容。 */
+  http.post(
+    "/api/v1/projects/:project_id/imports/proii/preview",
+    async () => HttpResponse.json(mockProiiPreview),
+  ),
+
+  /** PRO/II 提交（stateful）⇒ 落库结果。 */
+  http.post(
+    "/api/v1/projects/:project_id/imports/proii/commit",
     async () => HttpResponse.json(mockImportCommit),
   ),
 

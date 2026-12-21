@@ -114,6 +114,8 @@ CAS_BY_COMPONENT: dict[str, str] = {
     "O_XYLENE": "95-47-6",               # OXYLENE 邻二甲苯
     "METHOXYPROPANOL": "107-98-2",       # MOXYPROH 甲氧基丙醇
     "PROPIONALDEHYDE": "123-38-6",       # PROPALD 丙醛
+    # —— 脱硫/脱碳溶剂 N-甲基二乙醇胺（MDEAmine）——
+    "MDEA": "105-59-9",
 }
 
 

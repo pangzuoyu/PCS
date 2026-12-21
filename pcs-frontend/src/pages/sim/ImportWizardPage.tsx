@@ -20,7 +20,7 @@
  * （中间那步对用户没有可做的事）⇒ ⇒ ⇒ 步骤条会从「上传」跳到「预览」。
  */
 import { useState } from 'react';
-import { Alert, Button, Empty, Space, Steps, Tag, Typography, Upload } from 'antd';
+import { Alert, Button, Empty, Radio, Space, Steps, Tag, Typography, Upload } from 'antd';
 import { InboxOutlined } from '@ant-design/icons';
 
 import { importApi, type StreamImportResult } from '../../api/imports';
@@ -39,8 +39,10 @@ interface Props {
   onConfirm?: () => void;
 }
 
+type SourceKind = 'excel' | 'proii';
+
 const STEP_ITEMS = [
-  { title: '上传', description: '上传 Excel / CSV' },
+  { title: '上传', description: '上传 Excel / CSV 或 PRO/II 文件' },
   { title: '字段映射', description: '映射到 SIM 字段' },
   { title: '预览', description: '预览待导入数据' },
   { title: '确认', description: '确认导入' },
@@ -76,6 +78,8 @@ function resultAlertType(result: StreamImportResult): 'success' | 'warning' | 'e
 interface PreviewSummary {
   /** 模板版本（`null` = 文件**没标**版本 ⇒ 显示「未标注」，**不猜**）。 */
   templateVersion: string | null;
+  /** PRO/II 收敛状态（Excel 无此概念 ⇒ `null`）。 */
+  convergenceStatus: string | null;
   /** 解析/冲突告警（含 TODO-244 的**多余列点名**）。 */
   warnings: string[];
   /** 待导入物流条数。 */
@@ -86,11 +90,16 @@ function summarizePreview(preview: Record<string, unknown> | undefined): Preview
   const rawVersion = preview?.template_version;
   const version =
     typeof rawVersion === 'string' && rawVersion.trim() !== '' ? rawVersion.trim() : null;
+  const rawConvergence = preview?.convergence_status;
+  const convergence =
+    typeof rawConvergence === 'string' && rawConvergence.trim() !== '' && rawConvergence !== 'N/A'
+      ? rawConvergence.trim()
+      : null;
   const rawWarnings = preview?.warnings;
   const warnings = Array.isArray(rawWarnings) ? rawWarnings.map((w) => String(w)) : [];
   const rawStreams = preview?.preview_streams;
   const streamCount = Array.isArray(rawStreams) ? rawStreams.length : 0;
-  return { templateVersion: version, warnings, streamCount };
+  return { templateVersion: version, convergenceStatus: convergence, warnings, streamCount };
 }
 
 /**
@@ -107,11 +116,26 @@ function summarizePreview(preview: Record<string, unknown> | undefined): Preview
 export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
   const { projectId } = useProjectScope();
   const [step, setStep] = useState(0);
+  const [sourceKind, setSourceKind] = useState<SourceKind>('excel');
+  const [outFile, setOutFile] = useState<File | null>(null);
+  const [inpFile, setInpFile] = useState<File | null>(null);
   const [importId, setImportId] = useState<string | null>(null);
   const [summary, setSummary] = useState<PreviewSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<StreamImportResult | null>(null);
+
+  /** 切换导入来源 ⇒ 清空上一来源的预览状态。 */
+  const handleSourceChange = (kind: SourceKind): void => {
+    setSourceKind(kind);
+    setOutFile(null);
+    setInpFile(null);
+    setImportId(null);
+    setSummary(null);
+    setResult(null);
+    setError(null);
+    setStep(0);
+  };
 
   /** 上传 ⇒ 预览（stateful）⇒ 落 `sim_imports` ⇒ 拿到 `import_id`。 */
   const handleUpload = async (file: File): Promise<void> => {
@@ -134,7 +158,31 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
     }
   };
 
-  /** 下载 Excel 模板（后端生成 4 个 sheet，含「模板信息」）。 */
+  /** PRO/II 预览：`.out` 必选、`.inp` 可选。 */
+  const handleProiiPreview = async (): Promise<void> => {
+    if (!projectId) {
+      setError('没有可用的项目作用域（先在顶栏选一个项目）');
+      return;
+    }
+    if (!outFile) {
+      setError('请先选择 PRO/II .out 输出文件');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await importApi.previewProii(projectId, outFile, inpFile);
+      setImportId(res.import_id);
+      setSummary(summarizePreview(res.preview));
+      setStep(2);
+    } catch (e) {
+      setError(errorText(e, '上传失败'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** 下载 Excel 模板（后端生成 v2 单工作表转置模板）。 */
   const handleDownload = async (): Promise<void> => {
     if (!projectId) {
       setError('没有可用的项目作用域（先在顶栏选一个项目）');
@@ -163,7 +211,10 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
     setBusy(true);
     setError(null);
     try {
-      const res = await importApi.commitExcel(projectId, importId);
+      const res =
+        sourceKind === 'proii'
+          ? await importApi.commitProii(projectId, importId)
+          : await importApi.commitExcel(projectId, importId);
       setResult(res);
     } catch (e) {
       setError(errorText(e, '导入失败'));
@@ -200,26 +251,94 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
         {step === 0 && (
           <div data-testid="import-wizard-step-upload">
             <Space direction="vertical" style={{ width: '100%' }}>
-              <Button
-                data-testid="import-wizard-download-template"
-                onClick={() => void handleDownload()}
-                disabled={!projectId}
+              <Radio.Group
+                data-testid="import-wizard-source"
+                value={sourceKind}
+                onChange={(e) => handleSourceChange(e.target.value as SourceKind)}
               >
-                下载 Excel 模板
-              </Button>
-              <Dragger
-                multiple={false}
-                disabled={busy}
-                beforeUpload={(file) => {
-                  void handleUpload(file as unknown as File);
-                  return false;
-                }}
-              >
-                <p className="ant-upload-drag-icon">
-                  <InboxOutlined />
-                </p>
-                <p>点击或拖拽文件到此区域上传（仅 Excel / CSV）</p>
-              </Dragger>
+                <Radio value="excel" data-testid="import-wizard-source-excel">
+                  Excel 模板（.xlsx）
+                </Radio>
+                <Radio value="proii" data-testid="import-wizard-source-proii">
+                  PRO/II 输出文件（.out / .inp）
+                </Radio>
+              </Radio.Group>
+
+              {sourceKind === 'excel' ? (
+                <>
+                  <Button
+                    data-testid="import-wizard-download-template"
+                    onClick={() => void handleDownload()}
+                    disabled={!projectId}
+                  >
+                    下载 Excel 模板
+                  </Button>
+                  <Dragger
+                    multiple={false}
+                    disabled={busy}
+                    accept=".xlsx,.csv"
+                    beforeUpload={(file) => {
+                      void handleUpload(file as unknown as File);
+                      return false;
+                    }}
+                  >
+                    <p className="ant-upload-drag-icon">
+                      <InboxOutlined />
+                    </p>
+                    <p>点击或拖拽文件到此区域上传（仅 Excel / CSV）</p>
+                  </Dragger>
+                </>
+              ) : (
+                <div data-testid="import-wizard-proii-upload">
+                  <Space direction="vertical" style={{ width: '100%' }}>
+                    <Dragger
+                      data-testid="import-wizard-out-upload"
+                      multiple={false}
+                      disabled={busy}
+                      accept=".out"
+                      fileList={outFile ? [{ uid: '-out', name: outFile.name }] : []}
+                      beforeUpload={(file) => {
+                        setOutFile(file as unknown as File);
+                        return false;
+                      }}
+                    >
+                      <p className="ant-upload-drag-icon">
+                        <InboxOutlined />
+                      </p>
+                      <p>
+                        上传 PRO/II <strong>.out</strong> 输出文件（必选）
+                      </p>
+                    </Dragger>
+                    <Dragger
+                      data-testid="import-wizard-inp-upload"
+                      multiple={false}
+                      disabled={busy}
+                      accept=".inp"
+                      fileList={inpFile ? [{ uid: '-inp', name: inpFile.name }] : []}
+                      beforeUpload={(file) => {
+                        setInpFile(file as unknown as File);
+                        return false;
+                      }}
+                    >
+                      <p className="ant-upload-drag-icon">
+                        <InboxOutlined />
+                      </p>
+                      <p>
+                        上传 PRO/II <strong>.inp</strong> 输入文件（可选；仅 .out 也可解析）
+                      </p>
+                    </Dragger>
+                    <Button
+                      type="primary"
+                      data-testid="import-wizard-proii-preview"
+                      loading={busy}
+                      disabled={!outFile || !projectId}
+                      onClick={() => void handleProiiPreview()}
+                    >
+                      解析并预览
+                    </Button>
+                  </Space>
+                </div>
+              )}
             </Space>
           </div>
         )}
@@ -232,12 +351,21 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
           <div data-testid="import-wizard-step-preview">
             {summary ? (
               <Space direction="vertical" style={{ width: '100%' }}>
-                <div data-testid="import-wizard-template-version">
-                  模板版本：
-                  <Typography.Text strong>
-                    {summary.templateVersion ?? '未标注'}
-                  </Typography.Text>
-                </div>
+                {sourceKind === 'excel' ? (
+                  <div data-testid="import-wizard-template-version">
+                    模板版本：
+                    <Typography.Text strong>
+                      {summary.templateVersion ?? '未标注'}
+                    </Typography.Text>
+                  </div>
+                ) : (
+                  <div data-testid="import-wizard-convergence">
+                    收敛状态：
+                    <Typography.Text strong>
+                      {summary.convergenceStatus ?? '未标注'}
+                    </Typography.Text>
+                  </div>
+                )}
                 <div data-testid="import-wizard-stream-count">
                   待导入物流：<strong>{summary.streamCount}</strong> 条
                 </div>

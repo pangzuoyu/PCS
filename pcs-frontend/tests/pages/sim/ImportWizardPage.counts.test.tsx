@@ -21,6 +21,8 @@ vi.mock('../../../src/api/imports', () => ({
   importApi: {
     previewExcel: vi.fn(),
     commitExcel: vi.fn(),
+    previewProii: vi.fn(),
+    commitProii: vi.fn(),
     downloadTemplate: vi.fn(),
   },
 }));

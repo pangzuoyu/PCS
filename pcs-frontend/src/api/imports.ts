@@ -1,5 +1,5 @@
 /**
- * SIM 导入 API 客户端（Excel 模板下载 / 预览 / 提交）· TODO-243。
+ * SIM 导入 API 客户端（Excel 模板下载 / 预览 / 提交 + PRO/II .out 预览 / 提交）· TODO-243。
  *
  * ## 为什么此前没有这个文件
  *
@@ -15,6 +15,8 @@
  * | `POST /projects/{id}/imports/excel/preview` | `StatefulPreviewResponse` |
  * | `POST /projects/{id}/imports/excel/commit` | `StreamImportResult` |
  * | `GET  /projects/{id}/imports/excel/template` | 二进制（`.xlsx`）|
+ * | `POST /projects/{id}/imports/proii/preview` | `StatefulPreviewResponse` |
+ * | `POST /projects/{id}/imports/proii/commit` | `StreamImportResult` |
  *
  * ⚠️ **类型一律契约派生** —— 手写副本缺字段就静默丢（TODO-064 / TODO-109
  * 两条债的同一个根因）。
@@ -52,6 +54,30 @@ export const importApi = {
   commitExcel: (projectId: string, importId: string): Promise<StreamImportResult> =>
     api
       .post<StreamImportResult>(`/projects/${projectId}/imports/excel/commit`, {
+        import_id: importId,
+      })
+      .then((r) => r.data),
+
+  /**
+   * PRO/II 预览（**stateful**）：`.out` 必选，`.inp` 可选；解析后返回 `import_id` + 预览。
+   */
+  previewProii: (
+    projectId: string,
+    outFile: File,
+    inpFile?: File | null,
+  ): Promise<StatefulPreviewResponse> => {
+    const form = new FormData();
+    form.append('file_out', outFile);
+    if (inpFile) form.append('file_inp', inpFile);
+    return api
+      .post<StatefulPreviewResponse>(`/projects/${projectId}/imports/proii/preview`, form)
+      .then((r) => r.data);
+  },
+
+  /** PRO/II 提交（**stateful**）：用 preview 返回的 `import_id` 落库。 */
+  commitProii: (projectId: string, importId: string): Promise<StreamImportResult> =>
+    api
+      .post<StreamImportResult>(`/projects/${projectId}/imports/proii/commit`, {
         import_id: importId,
       })
       .then((r) => r.data),

@@ -202,6 +202,15 @@ class StreamBase(BaseModel):
     critical_press: float | None = Field(None, description="临界压力 Pa")
     enthalpy: float | None = Field(None, description="焓 kJ/kg")
     entropy: float | None = Field(None, description="熵 kJ/(kg·K)")
+    energy_flow_mw: float | None = Field(
+        None, description="物流能流（总焓流率）MW（Excel ENERGY / PRO/II ENTHALPY）"
+    )
+    enthalpy_flow_kw: float | None = Field(
+        None, description="物流焓流率 kW（Excel Enthalpy(kW)）"
+    )
+    molar_density: float | None = Field(
+        None, description="摩尔密度 kmol/m³（Excel Molar Density）"
+    )
     viscosity_temperature_curve: dict[str, Any] | None = Field(
         None, description="粘度-温度曲线 [{temp_k, viscosity_cp}, ...]"
     )
@@ -320,6 +329,9 @@ class StreamUpdate(BaseModel):
     mass_flow: float | None = Field(None, description="质量流量 kg/h")
     molar_flow: float | None = Field(None, description="摩尔流量 kmol/h")
     actual_vol_flow: float | None = Field(None, description="工况体积流量 m³/h")
+    energy_flow_mw: float | None = Field(None, description="能流 MW")
+    enthalpy_flow_kw: float | None = Field(None, description="焓流率 kW")
+    molar_density: float | None = Field(None, description="摩尔密度 kmol/m³")
     source_type: StreamSourceType | None = Field(None, description="来源类型")
 
 

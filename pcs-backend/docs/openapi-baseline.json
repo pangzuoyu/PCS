@@ -24051,7 +24051,7 @@
           "imports"
         ],
         "summary": "Preview Proii",
-        "description": "PRO/II 双文件导入预览（stateful）：解析 → 持久化到 sim_imports（status=PREVIEW）。",
+        "description": "PRO/II 导入预览（stateful）：仅 .out 或 .inp + .out；解析 → 持久化到 sim_imports。",
         "operationId": "preview_proii_api_v1_projects__project_id__imports_proii_preview_post",
         "parameters": [
           {
@@ -24191,7 +24191,7 @@
           "imports"
         ],
         "summary": "Preview Excel",
-        "description": "Excel 双 Sheet 导入预览（stateful）：解析 → 持久化到 sim_imports（status=PREVIEW）。",
+        "description": "Excel 导入预览（stateful）：v2 单工作表或旧版双 Sheet → 持久化到 sim_imports。",
         "operationId": "preview_excel_api_v1_projects__project_id__imports_excel_preview_post",
         "parameters": [
           {
@@ -24331,7 +24331,7 @@
           "imports"
         ],
         "summary": "Get Excel Template",
-        "description": "Excel 导入模板下载（SIM-25；spec 附录 A）。\n\n返回 3 sheet 的 .xlsx：\n1. 物流列表（spec §附录 A 8 列）\n2. 组分组成（4 列）\n3. 别名表（Group / Alias / Standard；当前 17 条 COMPONENT_NAME，SIM-30 扩 50+）\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN / VIEWER（只读模板）。\n\n⚠️ **项目守卫**（批 S2h · TODO-129 后半）：此前**只有角色闸**\n⇒ ⇒ ⇒ 任何登录用户都能下**任意项目**的模板\n⇒ ⇒ ⇒ 与同 router 的 `proii/preview` · `excel/preview` · `excel/commit`\n口径**不一致** ⇒ ⇒ ⇒ 补 `check_project_access_or_404`\n⇒ ⇒ ⇒ 404 与「项目不存在」**逐字同形** ⇒ ⇒ ⇒ 枚举不出项目是否存在。",
+        "description": "Excel 导入模板下载（SIM-25；v2 单工作表转置格式）。\n\n返回单工作表 ``streams`` 的 .xlsx（参考 ``sample/stream test.xlsx``）：\nA 列 = 性质名，B 列 = 单位，C 列起每列一条物流；含全部已映射性质行与\n``COMPONENT MOL%`` / ``COMPONENT WT %`` 组成块（百分数，含虚拟组分占位行）。\n\nACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN / VIEWER（只读模板）。\n\n⚠️ **项目守卫**（批 S2h · TODO-129 后半）：此前**只有角色闸**\n⇒ ⇒ ⇒ 任何登录用户都能下**任意项目**的模板\n⇒ ⇒ ⇒ 与同 router 的 `proii/preview` · `excel/preview` · `excel/commit`\n口径**不一致** ⇒ ⇒ ⇒ 补 `check_project_access_or_404`\n⇒ ⇒ ⇒ 404 与「项目不存在」**逐字同形** ⇒ ⇒ ⇒ 枚举不出项目是否存在。",
         "operationId": "get_excel_template_api_v1_projects__project_id__imports_excel_template_get",
         "parameters": [
           {
@@ -27195,7 +27195,7 @@
             "type": "string",
             "contentMediaType": "application/octet-stream",
             "title": "File Xlsx",
-            "description": "Excel .xlsx 双 Sheet"
+            "description": "Excel .xlsx（v2 单工作表转置模板；兼容旧版双 Sheet）"
           }
         },
         "type": "object",
@@ -27207,10 +27207,17 @@
       "Body_preview_proii_api_v1_projects__project_id__imports_proii_preview_post": {
         "properties": {
           "file_inp": {
-            "type": "string",
-            "contentMediaType": "application/octet-stream",
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "File Inp",
-            "description": "PRO/II .inp 输入文件"
+            "description": "可选：PRO/II .inp 输入文件"
           },
           "file_out": {
             "type": "string",
@@ -27221,7 +27228,6 @@
         },
         "type": "object",
         "required": [
-          "file_inp",
           "file_out"
         ],
         "title": "Body_preview_proii_api_v1_projects__project_id__imports_proii_preview_post"
@@ -50622,6 +50628,42 @@
             "title": "Entropy",
             "description": "熵 kJ/(kg·K)"
           },
+          "energy_flow_mw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Flow Mw",
+            "description": "物流能流（总焓流率）MW（Excel ENERGY / PRO/II ENTHALPY）"
+          },
+          "enthalpy_flow_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enthalpy Flow Kw",
+            "description": "物流焓流率 kW（Excel Enthalpy(kW)）"
+          },
+          "molar_density": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Molar Density",
+            "description": "摩尔密度 kmol/m³（Excel Molar Density）"
+          },
           "viscosity_temperature_curve": {
             "anyOf": [
               {
@@ -52085,6 +52127,42 @@
             ],
             "title": "Entropy",
             "description": "熵 kJ/(kg·K)"
+          },
+          "energy_flow_mw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Flow Mw",
+            "description": "物流能流（总焓流率）MW（Excel ENERGY / PRO/II ENTHALPY）"
+          },
+          "enthalpy_flow_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enthalpy Flow Kw",
+            "description": "物流焓流率 kW（Excel Enthalpy(kW)）"
+          },
+          "molar_density": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Molar Density",
+            "description": "摩尔密度 kmol/m³（Excel Molar Density）"
           },
           "viscosity_temperature_curve": {
             "anyOf": [

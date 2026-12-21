@@ -13,11 +13,15 @@
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from openpyxl import load_workbook
 
+from app.services.excel_transposed_parser import (
+    is_transposed_rows,
+    parse_transposed_rows,
+)
 from app.services.phase_vocab import normalize_phase
 from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA, kpa_gauge_to_pa_abs
 from app.services.property_completion import ParsedStream
@@ -199,17 +203,56 @@ def _read_template_version(wb) -> str | None:
         （**不猜、不默认成 1** ⇒ 否则旧文件会被当成新版 ⇒ 反而更危险）。
     """
     sheet = _find_sheet(wb, TEMPLATE_VERSION_SHEET_NAMES)
-    if sheet is None:
+    if sheet is not None:
+        for row in wb[sheet].iter_rows(values_only=True):
+            if not row:
+                continue
+            key = _norm_header(row[0]).lower()
+            if key != TEMPLATE_VERSION_KEY:
+                continue
+            if len(row) < 2 or row[1] in (None, ""):
+                return None
+            return str(row[1]).strip()
         return None
-    for row in wb[sheet].iter_rows(values_only=True):
-        if not row:
+    # 单工作表转置模板：元信息行写在任意 sheet 的 A/B 列（A=key, B=value）
+    for ws in wb.worksheets:
+        for idx, row in enumerate(ws.iter_rows(values_only=True)):
+            if idx >= 500:
+                break
+            if not row:
+                continue
+            if _norm_header(row[0]).lower() != TEMPLATE_VERSION_KEY:
+                continue
+            if len(row) < 2 or row[1] in (None, ""):
+                return None
+            return str(row[1]).strip()
+    return None
+
+
+def _try_parse_transposed(
+    wb, *, path: Path, atmosphere_pa: float
+) -> ExcelParseResult | None:
+    """若工作簿是单表转置格式则由新解析器接管；否则返回 None。"""
+    for ws in wb.worksheets:
+        rows = list(ws.iter_rows(values_only=True))
+        if not is_transposed_rows(rows):
             continue
-        key = _norm_header(row[0]).lower()
-        if key != TEMPLATE_VERSION_KEY:
-            continue
-        if len(row) < 2 or row[1] in (None, ""):
-            return None
-        return str(row[1]).strip()
+        version = _read_template_version(wb)
+        outcome = parse_transposed_rows(
+            rows, atmosphere_pa=atmosphere_pa, template_version=version
+        )
+        result = ExcelParseResult(
+            streams=outcome.streams,
+            warnings=outcome.warnings,
+            errors=outcome.errors,
+            template_version=version,
+        )
+        for s in outcome.streams:
+            if s.composition is None and not s.pseudo_components:
+                result.warnings.append(
+                    f"stream '{s.tag}' 无组分（MOL%/WT% 块缺该物流），需手工补"
+                )
+        return result
     return None
 
 
@@ -293,6 +336,12 @@ def parse_excel_file(
     try:
         sheet1 = _find_sheet(wb, SHEET1_NAMES)
         sheet2 = _find_sheet(wb, SHEET2_NAMES)
+        if sheet1 is None or sheet2 is None:
+            transposed = _try_parse_transposed(
+                wb, path=path, atmosphere_pa=atmosphere_pa
+            )
+            if transposed is not None:
+                return transposed
         if sheet1 is None:
             raise ValueError(
                 f"Excel 缺 Sheet 1（{SHEET1_NAMES} 任一）: {path}"
@@ -395,20 +444,7 @@ def parse_excel_file(
                 continue
             stream = tag_to_stream[tag]
             if stream.composition is None:
-                stream = ParsedStream(
-                    tag=stream.tag,
-                    cas=stream.cas,
-                    temperature_k=stream.temperature_k,
-                    pressure_pa=stream.pressure_pa,
-                    phase=stream.phase,
-                    mass_flow_kg_h=stream.mass_flow_kg_h,
-                    molar_flow_kmol_h=stream.molar_flow_kmol_h,
-                    molecular_weight=stream.molecular_weight,
-                    composition={name: value},
-                    vapor_composition=stream.vapor_composition,
-                    liquid_composition=stream.liquid_composition,
-                )
-                tag_to_stream[tag] = stream
+                tag_to_stream[tag] = replace(stream, composition={name: value})
             else:
                 # dataclass(frozen=True) → 重建
                 new_comp = dict(stream.composition)
@@ -418,19 +454,7 @@ def parse_excel_file(
                         "后者覆盖前者"
                     )
                 new_comp[name] = value
-                tag_to_stream[tag] = ParsedStream(
-                    tag=stream.tag,
-                    cas=stream.cas,
-                    temperature_k=stream.temperature_k,
-                    pressure_pa=stream.pressure_pa,
-                    phase=stream.phase,
-                    mass_flow_kg_h=stream.mass_flow_kg_h,
-                    molar_flow_kmol_h=stream.molar_flow_kmol_h,
-                    molecular_weight=stream.molecular_weight,
-                    composition=new_comp,
-                    vapor_composition=stream.vapor_composition,
-                    liquid_composition=stream.liquid_composition,
-                )
+                tag_to_stream[tag] = replace(stream, composition=new_comp)
 
         result.streams = list(tag_to_stream.values())
         # 缺组分的 stream WARN
@@ -449,6 +473,7 @@ def parse_excel_file(
 __all__ = [
     "ExcelParseResult",
     "parse_excel_file",
+    "_read_template_version",
     "COLUMN_ALIASES",
     "COMPONENT_ALIASES",
     "REQUIRED_STREAM_COLS",

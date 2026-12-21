@@ -218,6 +218,15 @@ def test_resolve_batch_keeps_blocks_in_report_without_raising():
     # 无异常抛出
 
 
+def test_resolver_skips_synthetic_composition_keys_in_cas_check():
+    s = ParsedStream(
+        tag="S-PSEUDO",
+        composition={"7732-18-5": 0.5, "PSEUDO:NBP 100° - 200°C": 0.5},
+    )
+    r = ConflictResolver().resolve_batch([s])
+    assert not any(c.code == "SIM-V07" for c in r.warnings)
+
+
 def test_resolver_uses_property_completion_results():
     """SIM-7 必须 import SIM-3 物性补全结果（PR-V01 类规则）。
 

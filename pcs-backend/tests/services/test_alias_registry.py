@@ -423,38 +423,12 @@ def test_excel_component_aliases_migrated():
 
 
 # ---------------------------------------------------------------------------
-# Excel 模板 Sheet3 自动消费新组
+# Excel v2 单 Sheet 模板 ↔ 别名注册表
 # ---------------------------------------------------------------------------
 
 
-def test_excel_template_includes_aliases_from_registry():
-    """generate_excel_template Sheet3 输出 ≥50 行（来自 registry 的 ALIAS 组）。"""
-    from io import BytesIO
-
-    from openpyxl import load_workbook
-
-    from app.services.import_service import generate_excel_template
-
-    buf = generate_excel_template()
-    wb = load_workbook(filename=BytesIO(buf))
-    ws3 = wb["别名表"]
-    rows = list(ws3.iter_rows(min_row=2, values_only=True))  # 跳过表头
-    # Sheet3 行数 ≥ 50 + 至少 4 个不同 Group 列
-    assert len(rows) >= 50, f"Sheet3 行数 {len(rows)} < 50"
-    groups = {r[0] for r in rows if r[0]}
-    assert "COMPONENT_NAME" in groups
-    assert "UNIT_CONVERSION" in groups
-    assert "EXCEL_COLUMN" in groups
-    assert "VALIDATOR_FIELD" in groups
-
-
-# ---------------------------------------------------------------------------
-# Sheet3 列结构契约（SIM-30 决议：4 列）
-# ---------------------------------------------------------------------------
-
-
-def test_excel_template_sheet3_columns():
-    """Sheet3 表头 = [Group, Alias, Standard, Factor]。"""
+def test_excel_template_is_single_sheet_with_component_aliases():
+    """v2 模板单 Sheet：组成块使用可被 registry 解析的组分名（含非石油组分与虚拟组分）。"""
     from io import BytesIO
 
     from openpyxl import load_workbook
@@ -462,39 +436,40 @@ def test_excel_template_sheet3_columns():
     from app.services.import_service import generate_excel_template
 
     wb = load_workbook(filename=BytesIO(generate_excel_template()))
-    ws3 = wb["别名表"]
-    header = [c.value for c in ws3[1]]
-    assert header == ["Group", "Alias", "Standard", "Factor"]
+    assert wb.sheetnames == ["streams"]
+    rows = list(wb["streams"].iter_rows(values_only=True))
+    labels = {str(r[0]).strip() for r in rows if r and r[0] is not None}
+    for label in (
+        "Water MOL%", "Methane MOL%", "Carbon Dioxide WT %",
+        "NBP 100° - 200°C MOL%", "C5+ WT %",
+    ):
+        assert label in labels
 
 
-def test_excel_template_sheet3_unit_conversion_has_factors():
-    """Sheet3 UNIT_CONVERSION 行的 Factor 列应有数值（ALIAS_WITH_FACTOR）。"""
+def test_excel_template_metadata_rows_carry_version_and_units():
+    """版本 / 压力单位 / 相态词表写在单 Sheet 底部，供 parser 读取。"""
     from io import BytesIO
 
     from openpyxl import load_workbook
 
-    from app.services.import_service import generate_excel_template
+    from app.services.import_service import STREAM_TEMPLATE_VERSION, generate_excel_template
 
     wb = load_workbook(filename=BytesIO(generate_excel_template()))
-    ws3 = wb["别名表"]
-    # 找到 UNIT_CONVERSION 行
-    uc_rows = [r for r in ws3.iter_rows(min_row=2, values_only=True) if r[0] == "UNIT_CONVERSION"]
-    assert len(uc_rows) >= 12
-    for row in uc_rows:
-        assert row[3] not in (None, ""), f"UNIT_CONVERSION row 缺 Factor: {row}"
+    meta = {
+        str(r[0]).strip(): r[1]
+        for r in wb["streams"].iter_rows(values_only=True)
+        if r and r[0] in ("template_version", "pressure_unit", "phase_vocabulary")
+    }
+    assert str(meta["template_version"]) == STREAM_TEMPLATE_VERSION
+    assert "MPa(g)" in str(meta["pressure_unit"])
+    assert "LIQUID" in str(meta["phase_vocabulary"])
 
 
-def test_excel_template_sheet3_component_name_factor_empty():
-    """Sheet3 COMPONENT_NAME 行的 Factor 列为空（纯 ALIAS）。"""
-    from io import BytesIO
+def test_alias_registry_resolves_template_component_names():
+    """模板里的组分行名可经 registry 解析到标准名（含 H2S / Water / Methane）。"""
+    from app.services.alias_registry import resolve_alias
 
-    from openpyxl import load_workbook
-
-    from app.services.import_service import generate_excel_template
-
-    wb = load_workbook(filename=BytesIO(generate_excel_template()))
-    ws3 = wb["别名表"]
-    cn_rows = [r for r in ws3.iter_rows(min_row=2, values_only=True) if r[0] == "COMPONENT_NAME"]
-    assert len(cn_rows) >= 25
-    for row in cn_rows:
-        assert row[3] in (None, ""), f"COMPONENT_NAME row Factor 应空: {row}"
+    assert resolve_alias("COMPONENT_NAME", "H2O") == "WATER"
+    assert resolve_alias("COMPONENT_NAME", "Water") == "WATER"
+    assert resolve_alias("COMPONENT_NAME", "Methane") == "METHANE"
+    assert resolve_alias("COMPONENT_NAME", "H2S") == "HYDROGEN_SULFIDE"

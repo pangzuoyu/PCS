@@ -13,7 +13,7 @@
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from app.services.common_service import CommonService
@@ -48,6 +48,13 @@ class ParsedStream:
     vapor_composition: dict[str, float] | None = None
     liquid_composition: dict[str, float] | None = None
     zero_flow: bool = False  # PRO/II parser 标记零流量保留
+    description: str | None = None
+    #: 已映射到 StreamBase 的扩展性质（键为 StreamCreate 字段名，已换算 SI）
+    properties: dict[str, Any] = field(default_factory=dict)
+    #: 未识别/石油虚拟组分（如 NBP 馏程、C5+）；结构由各解析器约定
+    pseudo_components: list[dict[str, Any]] | None = None
+    #: Excel 等非 PRO/II 来源的混相标记（避免 phase=MIXED 触发 SIM-V01）
+    is_mixed_phase: bool = False
 
 
 # 状态点级 case_type 合法值（spec V1.6 §3.2.2）

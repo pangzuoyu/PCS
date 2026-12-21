@@ -1738,11 +1738,23 @@ def _parse_stream_summary_rows(text: str) -> tuple[list[dict], dict[str, str], d
 
     def parse_component_line(line: str) -> None:
         """组分数据行：'    1  H2O          0.0361   9.1951E-14   ...'"""
-        m = re.match(r"^\s*(\d+)\s+([A-Za-z0-9]+)\s+(.*)$", line)
+        nonlocal id_positions
+        m = re.match(r"^\s*(\d+)\s+(\S+)\s+(.*)$", line)
         if not m or current_mode not in ("mol", "rate", "wt"):
             return
         comp_name = m.group(2)
-        values = extract_values_by_positions(line)
+        # 详细组分表（STREAM MOLAR/WEIGHT COMPONENT PERCENTS）的数值列右对齐，
+        # 而 STREAM ID 行左对齐 ⇒ 首个完整组分行先校准列起点，再按列取值。
+        tokens = list(re.finditer(r"\S+", m.group(3)))
+        parsed_tokens = [_parse_numeric_or_none(t.group(0)) for t in tokens]
+        if len(tokens) == len(current_ids) and all(
+            t.group(0).upper() == "N/A" or val is not None
+            for t, val in zip(tokens, parsed_tokens, strict=True)
+        ):
+            id_positions = [m.start(3) + t.start() for t in tokens]
+            values = parsed_tokens
+        else:
+            values = extract_values_by_positions(line)
         for sid, val in zip(current_ids, values, strict=False):
             target = get_or_init(sid)
             if val is None:

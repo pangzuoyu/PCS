@@ -446,7 +446,11 @@ class ConflictResolver:
         except ImportError:
             return
         bad: list[str] = []
+        from app.services.component_name_resolver import is_synthetic_composition_key
+
         for cas in s.composition:
+            if is_synthetic_composition_key(cas):
+                continue  # 虚拟/未识别组分无 CAS，不参与 CAS 可解析性校验
             try:
                 info = complete_properties(
                     ParsedStream(

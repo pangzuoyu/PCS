@@ -7404,7 +7404,7 @@ export interface paths {
         put?: never;
         /**
          * Preview Proii
-         * @description PRO/II 双文件导入预览（stateful）：解析 → 持久化到 sim_imports（status=PREVIEW）。
+         * @description PRO/II 导入预览（stateful）：仅 .out 或 .inp + .out；解析 → 持久化到 sim_imports。
          */
         post: operations["preview_proii_api_v1_projects__project_id__imports_proii_preview_post"];
         delete?: never;
@@ -7444,7 +7444,7 @@ export interface paths {
         put?: never;
         /**
          * Preview Excel
-         * @description Excel 双 Sheet 导入预览（stateful）：解析 → 持久化到 sim_imports（status=PREVIEW）。
+         * @description Excel 导入预览（stateful）：v2 单工作表或旧版双 Sheet → 持久化到 sim_imports。
          */
         post: operations["preview_excel_api_v1_projects__project_id__imports_excel_preview_post"];
         delete?: never;
@@ -7482,12 +7482,11 @@ export interface paths {
         };
         /**
          * Get Excel Template
-         * @description Excel 导入模板下载（SIM-25；spec 附录 A）。
+         * @description Excel 导入模板下载（SIM-25；v2 单工作表转置格式）。
          *
-         *     返回 3 sheet 的 .xlsx：
-         *     1. 物流列表（spec §附录 A 8 列）
-         *     2. 组分组成（4 列）
-         *     3. 别名表（Group / Alias / Standard；当前 17 条 COMPONENT_NAME，SIM-30 扩 50+）
+         *     返回单工作表 ``streams`` 的 .xlsx（参考 ``sample/stream test.xlsx``）：
+         *     A 列 = 性质名，B 列 = 单位，C 列起每列一条物流；含全部已映射性质行与
+         *     ``COMPONENT MOL%`` / ``COMPONENT WT %`` 组成块（百分数，含虚拟组分占位行）。
          *
          *     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN / VIEWER（只读模板）。
          *
@@ -8527,7 +8526,7 @@ export interface components {
         Body_preview_excel_api_v1_projects__project_id__imports_excel_preview_post: {
             /**
              * File Xlsx
-             * @description Excel .xlsx 双 Sheet
+             * @description Excel .xlsx（v2 单工作表转置模板；兼容旧版双 Sheet）
              */
             file_xlsx: string;
         };
@@ -8535,9 +8534,9 @@ export interface components {
         Body_preview_proii_api_v1_projects__project_id__imports_proii_preview_post: {
             /**
              * File Inp
-             * @description PRO/II .inp 输入文件
+             * @description 可选：PRO/II .inp 输入文件
              */
-            file_inp: string;
+            file_inp?: string | null;
             /**
              * File Out
              * @description PRO/II .out 输出文件
@@ -22073,6 +22072,21 @@ export interface components {
              */
             entropy?: number | null;
             /**
+             * Energy Flow Mw
+             * @description 物流能流（总焓流率）MW（Excel ENERGY / PRO/II ENTHALPY）
+             */
+            energy_flow_mw?: number | null;
+            /**
+             * Enthalpy Flow Kw
+             * @description 物流焓流率 kW（Excel Enthalpy(kW)）
+             */
+            enthalpy_flow_kw?: number | null;
+            /**
+             * Molar Density
+             * @description 摩尔密度 kmol/m³（Excel Molar Density）
+             */
+            molar_density?: number | null;
+            /**
              * Viscosity Temperature Curve
              * @description 粘度-温度曲线 [{temp_k, viscosity_cp}, ...]
              */
@@ -22761,6 +22775,21 @@ export interface components {
              * @description 熵 kJ/(kg·K)
              */
             entropy?: number | null;
+            /**
+             * Energy Flow Mw
+             * @description 物流能流（总焓流率）MW（Excel ENERGY / PRO/II ENTHALPY）
+             */
+            energy_flow_mw?: number | null;
+            /**
+             * Enthalpy Flow Kw
+             * @description 物流焓流率 kW（Excel Enthalpy(kW)）
+             */
+            enthalpy_flow_kw?: number | null;
+            /**
+             * Molar Density
+             * @description 摩尔密度 kmol/m³（Excel Molar Density）
+             */
+            molar_density?: number | null;
             /**
              * Viscosity Temperature Curve
              * @description 粘度-温度曲线 [{temp_k, viscosity_cp}, ...]

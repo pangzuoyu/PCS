@@ -93,6 +93,18 @@ def _extract_composition(stream: Stream) -> tuple[list[float], list[str]]:
         raise ValueError(
             f"stream {stream.stream_id} 缺少 composition_json；无法进行 flash 计算"
         )
+    from app.services.component_name_resolver import is_synthetic_composition_key
+    from app.services.exceptions import PcsError
+
+    synthetic = [k for k in comp if is_synthetic_composition_key(k)]
+    if synthetic:
+        preview = "、".join(sorted(synthetic)[:5])
+        raise PcsError(
+            f"物流 {stream.stream_id} 含虚拟/未识别组分（{preview}），"
+            "当前闪蒸计算不支持该类组成",
+            code="SIM_FLASH_UNSUPPORTED_PSEUDO_COMPONENT",
+            status=422,
+        )
     cass = sorted(comp.keys())
     zs = [float(comp[c]) for c in cass]
     return zs, cass

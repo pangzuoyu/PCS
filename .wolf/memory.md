@@ -8706,3 +8706,56 @@
 | 11:30 | Edited docs/manual/user-guide.md | 3→5 lines | ~24 |
 | 11:30 | Edited docs/manual/user-guide.md | 3→6 lines | ~75 |
 | 11:31 | Edited docs/manual/user-guide.md | 3→5 lines | ~37 |
+| 19:18 | Created pcs-backend/app/services/component_name_resolver.py | — | ~434 |
+| 19:19 | Created pcs-backend/app/services/excel_transposed_parser.py | — | ~6637 |
+| 19:22 | Created pcs-backend/app/services/proii_out_import.py | — | ~3326 |
+| 19:25 | Edited pcs-backend/app/api/v1/imports.py | 2→2 lines | ~37 |
+| 19:25 | Edited pcs-backend/app/api/v1/imports.py | expanded (+8 lines) | ~511 |
+| 19:27 | Created pcs-backend/tests/services/test_excel_transposed_parser.py | — | ~1520 |
+| 19:30 | Created pcs-backend/tests/services/test_proii_out_import.py | — | ~1372 |
+| 21:50 | Edited pcs-backend/app/services/proii_parser.py | modified parse_component_line() | ~264 |
+| 21:54 | Edited pcs-backend/app/services/component_name_resolver.py | modified is_pseudo_component_name() | ~267 |
+| 21:54 | Edited pcs-backend/app/services/alias_registry.py | 4→7 lines | ~53 |
+| 21:54 | Edited pcs-backend/app/services/component_cas.py | 3→5 lines | ~50 |
+| 21:55 | Edited pcs-backend/app/services/proii_out_import.py | 4→5 lines | ~39 |
+| 21:55 | Edited pcs-backend/app/services/proii_out_import.py | 11→12 lines | ~128 |
+| 21:55 | Edited pcs-backend/app/services/proii_out_import.py | expanded (+13 lines) | ~417 |
+| 21:55 | Edited pcs-backend/app/services/proii_out_import.py | modified _map_properties() | ~348 |
+| 21:55 | Edited pcs-backend/app/services/proii_out_import.py | 6→8 lines | ~83 |
+| 21:55 | Edited pcs-backend/app/services/proii_out_import.py | 7→11 lines | ~121 |
+| 21:55 | Edited pcs-backend/app/services/proii_out_import.py | expanded (+12 lines) | ~275 |
+| 21:55 | Edited pcs-backend/app/services/excel_transposed_parser.py | 3→5 lines | ~76 |
+| 21:55 | Edited pcs-backend/app/services/excel_transposed_parser.py | 4→5 lines | ~39 |
+| 21:55 | Edited pcs-backend/app/services/excel_transposed_parser.py | 5→5 lines | ~83 |
+| 21:55 | Edited pcs-backend/app/services/excel_transposed_parser.py | expanded (+20 lines) | ~275 |
+| 21:55 | Edited pcs-backend/app/services/excel_transposed_parser.py | 16→17 lines | ~196 |
+| 21:55 | Edited pcs-backend/app/services/excel_transposed_parser.py | expanded (+15 lines) | ~200 |
+| 21:56 | Edited pcs-backend/app/services/excel_transposed_parser.py | modified enumerate() | ~219 |
+| 21:56 | Edited pcs-backend/app/services/excel_transposed_parser.py | expanded (+10 lines) | ~241 |
+| 21:56 | Edited pcs-backend/app/services/import_service.py | added 1 import(s) | ~23 |
+| 21:56 | Edited pcs-backend/app/services/import_service.py | 2→2 lines | ~29 |
+| 21:56 | Edited pcs-backend/app/services/import_service.py | inline fix | ~18 |
+| 21:56 | Edited pcs-backend/app/services/import_service.py | modified in() | ~944 |
+| 21:56 | Edited pcs-backend/app/services/import_service.py | 1→5 lines | ~62 |
+| 21:56 | Edited pcs-backend/app/services/import_service.py | 2→5 lines | ~38 |
+| 21:57 | Edited pcs-backend/app/schemas/stream.py | 4→7 lines | ~143 |
+| 21:57 | Edited pcs-backend/app/services/conflict_resolver.py | modified is_synthetic_composition_key() | ~78 |
+| 21:57 | Edited pcs-backend/app/services/stream_service.py | iter() → is_synthetic_composition_key() | ~76 |
+| 21:57 | Edited pcs-backend/app/services/flash/flash_persist.py | expanded (+12 lines) | ~193 |
+| 21:57 | Created pcs-backend/alembic/versions/p10_036_stream_energy_density_fields.py | — | ~354 |
+| 21:57 | Edited pcs-backend/app/schemas/stream.py | expanded (+9 lines) | ~152 |
+| 21:57 | Edited pcs-backend/app/models/project.py | expanded (+9 lines) | ~138 |
+| 21:58 | Edited pcs-backend/tests/services/test_excel_transposed_parser.py | expanded (+7 lines) | ~248 |
+| 21:58 | Edited pcs-backend/tests/services/test_excel_transposed_parser.py | 5→6 lines | ~88 |
+| 21:58 | Edited pcs-backend/tests/services/test_excel_transposed_parser.py | modified in() | ~473 |
+| 21:58 | Edited pcs-backend/tests/services/test_excel_transposed_parser.py | 3→8 lines | ~127 |
+| 21:58 | Edited pcs-backend/tests/services/test_proii_out_import.py | expanded (+9 lines) | ~158 |
+| 21:58 | Edited pcs-backend/tests/services/test_excel_transposed_parser.py | modified test_parse_synthetic_transposed_unknown_property_warns() | ~422 |
+| 21:59 | Edited pcs-backend/tests/services/test_excel_transposed_parser.py | 4→6 lines | ~80 |
+| 21:59 | Edited pcs-backend/tests/services/test_proii_out_import.py | modified test_out_only_mdea_alias_and_energy_density_mapping() | ~318 |
+| 21:59 | Edited pcs-backend/tests/services/test_proii_out_import.py | added 1 import(s) | ~32 |
+| 21:59 | Edited pcs-backend/tests/services/test_import_service.py | modified test_preview_proii_banner_v4_17_import_version_string() | ~628 |
+| 22:02 | Edited pcs-backend/tests/services/test_conflict_resolver.py | modified test_resolver_skips_synthetic_composition_keys_in_cas_check() | ~101 |
+| 22:02 | Edited pcs-backend/alembic/versions/p10_036_stream_energy_density_fields.py | modified upgrade() | ~21 |
+| 22:02 | Edited pcs-backend/alembic/versions/p10_036_stream_energy_density_fields.py | modified downgrade() | ~26 |
+| 22:03 | Created pcs-backend/tests/alembic/test_p10_036_stream_energy_density_fields.py | — | ~365 |

@@ -43,6 +43,7 @@ _COMPONENT_NAME_ENTRIES: dict[str, str] = {
     "H2O": "WATER",
     "CO2": "CARBON_DIOXIDE",
     "H2S": "HYDROGEN_SULFIDE",
+    "HYDROGEN SULFIDE": "HYDROGEN_SULFIDE",
     "N2": "NITROGEN",
     "O2": "OXYGEN",
     "H2": "HYDROGEN",
@@ -55,7 +56,9 @@ _COMPONENT_NAME_ENTRIES: dict[str, str] = {
     "HCL": "HYDROGEN_CHLORIDE",
     "CL2": "CHLORINE",
     "NC4": "N_BUTANE",
+    "N-BUTANE": "N_BUTANE",
     "IC4": "ISO_BUTANE",
+    "I-BUTANE": "ISO_BUTANE",
     "NC5": "N_PENTANE",
     # spec §5.2 narrative 提及的扩展（NC6~NC10 + ISOOCTAN + PXYLENE）
     "NC6": "N_HEXANE",
@@ -103,6 +106,9 @@ _COMPONENT_NAME_ENTRIES: dict[str, str] = {
     # —— DMC 的甲醇（PRO/II 里常写 MEOH / CH3OH）——
     "MEOH": "METHANOL",
     "CH3OH": "METHANOL",
+    # —— 脱硫/脱碳溶剂 MDEA（样品 Excel 中写作 MDEAmine）——
+    "MDEA": "MDEA",
+    "MDEAMINE": "MDEA",
 }
 
 # ---------------------------------------------------------------------------

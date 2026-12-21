@@ -862,3 +862,19 @@ async def test_writeback_estimated_marker_present(
     # calc 写入的字段至少包含 vfrac + enthalpy
     assert "vapor_fraction" in spj
     assert "enthalpy" in spj
+
+
+def test_extract_composition_rejects_synthetic_pseudo_key():
+    from types import SimpleNamespace
+
+    from app.services.exceptions import PcsError
+    from app.services.flash.flash_persist import _extract_composition
+
+    stream = SimpleNamespace(
+        stream_id=uuid.uuid4(),
+        composition_json={"7732-18-5": 0.5, "PSEUDO:NBP 100° - 200°C": 0.5},
+    )
+    with pytest.raises(PcsError) as exc:
+        _extract_composition(stream)
+    assert exc.value.code == "SIM_FLASH_UNSUPPORTED_PSEUDO_COMPONENT"
+    assert exc.value.status == 422

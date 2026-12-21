@@ -104,24 +104,29 @@ async def make_project(db: AsyncSession):
 # ---------------------------------------------------------------------------
 
 
-def test_generated_template_headers_cover_parser_required_cols(tmp_path):
-    """模板表头 **必须** 覆盖 parser 的必填列（否则模板导不进去）。"""
+def test_generated_template_single_sheet_covers_all_properties(tmp_path):
+    """v2 单 Sheet 转置模板：A 列性质名 + B 列单位 + C 列起物流，覆盖全部性质与组成块。"""
     p = tmp_path / "tpl.xlsx"
     p.write_bytes(generate_excel_template())
     wb = load_workbook(p, read_only=True, data_only=True)
     try:
-        s1 = {_norm(h) for h in next(wb["物流列表"].iter_rows(values_only=True))}
-        s2 = {_norm(h) for h in next(wb["组分组成"].iter_rows(values_only=True))}
+        assert wb.sheetnames == ["streams"]
+        rows = [list(r) for r in wb["streams"].iter_rows(values_only=True)]
     finally:
         wb.close()
-    missing1 = [c for c in REQUIRED_STREAM_COLS if c not in s1]
-    missing2 = [
-        c
-        for c in (COMPONENT_COL_STREAM, COMPONENT_COL_NAME, COMPONENT_COL_MOLE, COMPONENT_COL_MASS)
-        if c not in s2
-    ]
-    assert not missing1, f"模板 Sheet 1 缺 parser 必填列：{missing1}"
-    assert not missing2, f"模板 Sheet 2 缺 parser 必填列：{missing2}"
+    assert rows[0][0] == "Stream Name"
+    assert rows[0][2] == "Stream-001"
+    labels = {_norm(r[0]) for r in rows if r and r[0] is not None}
+    for required in (
+        "Phase", "Temperature", "Pressure", "Pressure（g）", "Total Molar Flow",
+        "Total Mass Flow", "Vapor Frac", "Average MW", "Description",
+        "COMPONENT   MOL%", "COMPONENT   WT %", "Total",
+    ):
+        assert required in labels, f"模板缺 {required}"
+    # 虚拟组分与已知组分都提供行
+    assert "Water MOL%" in labels and "Water WT %" in labels
+    assert "NBP 100° - 200°C MOL%" in labels
+    assert "C5+ WT %" in labels
 
 
 def _norm(h: object) -> str:
@@ -129,38 +134,48 @@ def _norm(h: object) -> str:
 
 
 def test_generated_template_round_trips_through_parser(tmp_path):
-    """**往返**：模板 → 填一行数据 → parser ⇒ ⇒ ⇒ 能解析出物流 + 组分。
-
-    ⚠️ 这一条**在缺陷修复前是红的**：模板表头对不上 ⇒ ⇒ ⇒
-    parser 直接抛 `Sheet 1 missing required column(s)`。
-    """
+    """**往返**：模板 → C 列填数据 → parser ⇒ ⇒ ⇒ 能解析出物流 + 性质 + 组分。"""
     p = tmp_path / "roundtrip.xlsx"
     p.write_bytes(generate_excel_template())
     wb = load_workbook(p)
-    wb["物流列表"].append(["S-101", "P-1", 80.0, 200.0, "L", 1000.0, 50.0, "test"])
-    wb["组分组成"].append(["S-101", "H2O", 1.0, ""])
+    ws = wb["streams"]
+    labels = {_norm(ws.cell(row=r, column=1).value): r for r in range(1, ws.max_row + 1)}
+    ws.cell(row=labels["Phase"], column=3, value="LIQUID")
+    ws.cell(row=labels["Total Molar Flow"], column=3, value=50.0)
+    ws.cell(row=labels["Total Mass Flow"], column=3, value=1000.0)
+    ws.cell(row=labels["Pressure"], column=3, value=200.0)
+    ws.cell(row=labels["Temperature"], column=3, value=80.0)
+    ws.cell(row=labels["Description"], column=3, value="test")
+    ws.cell(row=labels["Water MOL%"], column=3, value=100.0)
+    ws.cell(row=labels["Total"], column=3, value=100.0)
     wb.save(p)
 
     r = parse_excel_file(p)
     assert len(r.streams) == 1
-    assert r.streams[0].tag == "S-101"
-    assert r.streams[0].composition == {"WATER": 1.0}
-    # 温度 °C → K
-    assert r.streams[0].temperature_k == pytest.approx(353.15)
+    s = r.streams[0]
+    assert s.tag == "Stream-001"
+    assert s.phase == "LIQUID"
+    assert s.description == "test"
+    assert s.temperature_k == pytest.approx(353.15)
+    assert s.pressure_pa == pytest.approx(200.0 * 1e5)
+    assert s.mass_flow_kg_h == pytest.approx(1000.0)
+    assert s.molar_flow_kmol_h == pytest.approx(50.0)
+    assert s.composition == {"7732-18-5": pytest.approx(1.0)}
 
 
-def test_generated_template_carries_version_sheet(tmp_path):
-    """模板带「模板信息」sheet ⇒ 版本 = 当前常量。"""
+def test_generated_template_carries_version_metadata(tmp_path):
+    """v2 单 Sheet 在底部元数据行写 template_version = 当前常量。"""
     p = tmp_path / "tpl2.xlsx"
     p.write_bytes(generate_excel_template())
     wb = load_workbook(p, read_only=True, data_only=True)
     try:
-        assert "模板信息" in wb.sheetnames
-        rows = list(wb["模板信息"].iter_rows(values_only=True))
+        rows = list(wb["streams"].iter_rows(values_only=True))
     finally:
         wb.close()
-    assert rows[0][0] == "template_version"
-    assert str(rows[0][1]) == STREAM_TEMPLATE_VERSION
+    version_rows = [r for r in rows if r and _norm(r[0]) == "template_version"]
+    assert len(version_rows) == 1
+    assert str(version_rows[0][1]) == STREAM_TEMPLATE_VERSION
+    assert STREAM_TEMPLATE_VERSION == "2"
 
 
 # ---------------------------------------------------------------------------

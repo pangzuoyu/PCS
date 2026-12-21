@@ -494,6 +494,15 @@ class Stream(TimestampMixin, Base):
     )
     enthalpy: Mapped[float | None] = mapped_column(Float)
     entropy: Mapped[float | None] = mapped_column(Float)
+    energy_flow_mw: Mapped[float | None] = mapped_column(
+        Float, comment="物流能流（总焓流率）MW"
+    )
+    enthalpy_flow_kw: Mapped[float | None] = mapped_column(
+        Float, comment="物流焓流率 kW"
+    )
+    molar_density: Mapped[float | None] = mapped_column(
+        Float, comment="摩尔密度 kmol/m³"
+    )
     bulk_density_min: Mapped[float | None] = mapped_column(Float)
     bulk_density_max: Mapped[float | None] = mapped_column(Float)
     true_density: Mapped[float | None] = mapped_column(Float)

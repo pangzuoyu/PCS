@@ -182,7 +182,11 @@ def _to_parsed_stream(
     ⇒ ⇒ ⇒ 缺省 = 标准大气压（向后兼容）。
     """
     composition = payload.get("composition_json") or {}
-    cas = next(iter(composition), None) if composition else None
+    from app.services.component_name_resolver import is_synthetic_composition_key
+
+    cas = next(
+        (k for k in composition if not is_synthetic_composition_key(k)), None
+    ) if composition else None
     return ParsedStream(
         tag=tag,
         cas=cas,

@@ -190,6 +190,7 @@ graph LR
 | `services.cia_engine` | `app.core.enums` · `app.models.calc` · `app.models.config_domain` · `app.models.equipment` · `app.models.pipe_code_template` · `app.models.system` · `app.schemas.notification` · `app.services.audit_service` · `app.services.calc_lineage` · `app.services.equip_list` · `app.services.events` · `app.services.lineage` · `app.services.notifications` · `app.services.state_machine` |
 | `services.coefficient_service` | `app.core.enums` · `app.models.config_domain` · `app.services.audit_service` |
 | `services.common_service` | `app.services.exceptions` |
+| `services.component_name_resolver` | `app.services.alias_registry` · `app.services.component_cas` |
 | `services.config_contract` | `app.services.config_state_machine` |
 | `services.config_service` | `app.core.enums` · `app.models.config_domain` · `app.services.audit_service` |
 | `services.config_state_machine` | `app.core.enums` · `app.models.config_domain` · `app.services.audit_service` |
@@ -235,7 +236,8 @@ graph LR
 | `services.equip_list.type_code_map` | `app.services.equip_list` |
 | `services.equipment_type_code_service` | `app.models.equipment` |
 | `services.events` | `app.core.errors` · `app.models.system` |
-| `services.excel_parser` | `app.services.phase_vocab` · `app.services.pressure_unit` · `app.services.property_completion` |
+| `services.excel_parser` | `app.services.excel_transposed_parser` · `app.services.phase_vocab` · `app.services.pressure_unit` · `app.services.property_completion` |
+| `services.excel_transposed_parser` | `app.services.component_cas` · `app.services.component_name_resolver` · `app.services.composition_normalizer` · `app.services.phase_vocab` · `app.services.pressure_unit` · `app.services.property_completion` |
 | `services.exceptions` | `app.core.errors` |
 | `services.filtration` | `app.services.filtration` |
 | `services.filtration.ergun` | `app.services.exceptions` |
@@ -264,7 +266,7 @@ graph LR
 | `services.heat.htri_excel_parser` | `app.services.exceptions` · `app.services.heat` |
 | `services.heat.thermosiphon_persist_service` | `app.models.calc` · `app.services.calc_lineage` · `app.services.heat` |
 | `services.heat.thermosiphon_service` | `app.services.exceptions` |
-| `services.import_service` | `app.models.sim_import` · `app.models.sim_tower` · `app.schemas.stream` · `app.services.alias_registry` · `app.services.atmosphere` · `app.services.conflict_resolver` · `app.services.excel_parser` · `app.services.exceptions` · `app.services.phase_vocab` · `app.services.pressure_unit` · `app.services.proii_composition` · `app.services.proii_parser` · `app.services.property_completion` · `app.services.stream_service` |
+| `services.import_service` | `app.models.sim_import` · `app.models.sim_tower` · `app.schemas.stream` · `app.services.atmosphere` · `app.services.conflict_resolver` · `app.services.excel_parser` · `app.services.excel_transposed_parser` · `app.services.exceptions` · `app.services.phase_vocab` · `app.services.pressure_unit` · `app.services.proii_composition` · `app.services.proii_out_import` · `app.services.proii_parser` · `app.services.property_completion` · `app.services.stream_service` |
 | `services.ldap_client` | `app.core.config` · `app.core.errors` |
 | `services.lineage` | `app.models.mixins` · `app.models.system` |
 | `services.lineage_registry` | `app.models.calc` · `app.models.project` · `app.services.calc_lineage` |
@@ -308,6 +310,7 @@ graph LR
 | `services.pipe_net.topology_service` | `app.services.exceptions` · `app.services.pipe` |
 | `services.pms_service` | `app.core.enums` · `app.models.pms` · `app.models.project` · `app.schemas.pms` · `app.services.calc_lineage` · `app.services.exceptions` |
 | `services.proii_composition` | `app.services.component_cas` · `app.services.composition_normalizer` · `app.services.proii_parser` |
+| `services.proii_out_import` | `app.services.component_cas` · `app.services.component_name_resolver` · `app.services.composition_normalizer` · `app.services.proii_parser` · `app.services.property_completion` |
 | `services.proii_parser` | `app.services.alias_registry` |
 | `services.proii_refstream_tray_sizing_parser` | `app.services.proii_assay_d86_parser` |
 | `services.proii_rules` | `app.services.conflict_types` · `app.services.proii_parser` |

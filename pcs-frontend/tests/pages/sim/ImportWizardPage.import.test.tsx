@@ -21,6 +21,8 @@ vi.mock('../../../src/api/imports', () => ({
   importApi: {
     previewExcel: vi.fn(),
     commitExcel: vi.fn(),
+    previewProii: vi.fn(),
+    commitProii: vi.fn(),
     downloadTemplate: vi.fn(),
   },
 }));
@@ -76,6 +78,19 @@ describe('ImportWizardPage — 导入链路 (TODO-243)', () => {
       skipped_count: 0,
     });
     mockedImportApi.downloadTemplate.mockResolvedValue(new Blob(['xlsx']));
+    mockedImportApi.previewProii.mockResolvedValue({
+      import_id: 'proii-imp-1',
+      preview: {
+        convergence_status: 'CONVERGED',
+        warnings: ['物流 S2 缺组成'],
+        preview_streams: [{ tag: 'S1' }, { tag: 'S2' }],
+      },
+    });
+    mockedImportApi.commitProii.mockResolvedValue({
+      committed_count: 2,
+      unreliable_count: 0,
+      skipped_count: 0,
+    });
   });
 
   it('上传后**预览步骤**显示**模板版本**', async () => {
@@ -183,5 +198,65 @@ describe('ImportWizardPage — 导入链路 (TODO-243)', () => {
     expect(screen.getByTestId('import-wizard-error').textContent).not.toContain(
       'Request failed with status code 422',
     );
+  });
+
+  it('PRO/II 模式：仅上传 .out ⇒ 调 previewProii ⇒ 显示收敛状态与告警', async () => {
+    const { container } = render(<ImportWizardPage />);
+    fireEvent.click(screen.getByLabelText(/PRO\/II 输出文件/));
+    await waitFor(() => {
+      expect(screen.getByTestId('import-wizard-proii-upload')).toBeTruthy();
+    });
+    const inputs = container.querySelectorAll('input[type="file"]');
+    expect(inputs.length).toBe(2);
+    fireEvent.change(inputs[0], {
+      target: { files: [new File(['out'], 'run.out', { type: 'text/plain' })] },
+    });
+    fireEvent.click(screen.getByTestId('import-wizard-proii-preview'));
+
+    await waitFor(() => {
+      expect(mockedImportApi.previewProii).toHaveBeenCalledTimes(1);
+    });
+    const [projectId, outFile, inpFile] = mockedImportApi.previewProii.mock.calls[0];
+    expect(projectId).toBe('00000000-0000-0000-0000-000000000001');
+    expect((outFile as File).name).toBe('run.out');
+    expect(inpFile).toBeNull();
+    await waitFor(() => {
+      expect(screen.getByTestId('import-wizard-convergence').textContent).toContain('CONVERGED');
+    });
+    expect(screen.getByTestId('import-wizard-stream-count').textContent).toContain('2');
+    expect(screen.getByTestId('import-wizard-warnings').textContent).toContain('物流 S2 缺组成');
+  });
+
+  it('PRO/II 模式：可选 .inp 一并提交，commit 走 commitProii', async () => {
+    const { container } = render(<ImportWizardPage />);
+    fireEvent.click(screen.getByLabelText(/PRO\/II 输出文件/));
+    await waitFor(() => {
+      expect(screen.getByTestId('import-wizard-proii-upload')).toBeTruthy();
+    });
+    const inputs = container.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[0], {
+      target: { files: [new File(['out'], 'run.out', { type: 'text/plain' })] },
+    });
+    fireEvent.change(inputs[1], {
+      target: { files: [new File(['inp'], 'run.inp', { type: 'text/plain' })] },
+    });
+    fireEvent.click(screen.getByTestId('import-wizard-proii-preview'));
+    await waitFor(() => {
+      expect(mockedImportApi.previewProii).toHaveBeenCalledTimes(1);
+    });
+    const [, , inpFile] = mockedImportApi.previewProii.mock.calls[0];
+    expect((inpFile as File).name).toBe('run.inp');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('import-wizard-step-preview')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId('import-wizard-next'));
+    fireEvent.click(screen.getByTestId('import-wizard-confirm'));
+    await waitFor(() => {
+      expect(mockedImportApi.commitProii).toHaveBeenCalledWith(
+        '00000000-0000-0000-0000-000000000001',
+        'proii-imp-1',
+      );
+    });
   });
 });

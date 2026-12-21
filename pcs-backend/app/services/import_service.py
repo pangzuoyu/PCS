@@ -16,6 +16,7 @@ from __future__ import annotations
 import logging
 import tempfile
 import uuid
+from dataclasses import replace
 from datetime import UTC
 from io import BytesIO
 from pathlib import Path
@@ -24,15 +25,22 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.services.atmosphere import resolve_atmosphere_pa
-from app.services.conflict_resolver import ConflictLevel, ConflictResolver
+from app.services.conflict_resolver import (
+    Conflict,
+    ConflictLevel,
+    ConflictReport,
+    ConflictResolver,
+)
 from app.services.excel_parser import (
     TEMPLATE_VERSION_SHEET_NAMES,
     parse_excel_file,
 )
+from app.services.excel_transposed_parser import PROPERTY_ROWS
 from app.services.exceptions import PcsError
 from app.services.phase_vocab import OUT_OF_VOCABULARY_KNOWN, normalize_phase
 from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA, pa_abs_to_mpag_gauge
 from app.services.proii_composition import to_mole_fractions
+from app.services.proii_out_import import parse_proii_out_for_import
 from app.services.proii_parser import (
     ConvergenceStatus,
     parse_proii_files,
@@ -171,6 +179,61 @@ def _proii_lite_to_parsed(
     )
 
 
+#: preview 条目允许携带的扩展物性字段（StreamBase 已声明字段）。
+_PREVIEW_PROPERTY_FIELDS = frozenset(
+    {
+        "actual_vol_flow",
+        "liquid_actual_m3hr",
+        "volumetric_flow",
+        "vapor_normal_m3hr",
+        "liquid_mass_rate",
+        "liquid_fraction",
+        "enthalpy",
+        "energy_flow_mw",
+        "enthalpy_flow_kw",
+        "molar_density",
+        "liquid_specific_heat",
+        "vapor_cp",
+        "liquid_density",
+        "vapor_density",
+        "liquid_std_density",
+        "critical_temp",
+        "critical_press",
+        "api_gravity",
+        "specific_gravity",
+        "watson_k",
+        "liquid_viscosity_dynamic",
+        "vapor_viscosity",
+        "liquid_surface_tension",
+        "liquid_thermal_conductivity",
+        "vapor_thermal_cond",
+        "tvp",
+        "vapor_mw",
+    }
+)
+
+
+def _filtered_properties(s: ParsedStream) -> dict[str, Any]:
+    return {
+        k: v
+        for k, v in (s.properties or {}).items()
+        if k in _PREVIEW_PROPERTY_FIELDS and v is not None
+    }
+
+
+def _attach_parsed_extras(entry: dict[str, Any], s: ParsedStream) -> dict[str, Any]:
+    """把 ParsedStream 的通用扩展字段挂到 preview 条目。"""
+    entry["molar_flow"] = s.molar_flow_kmol_h
+    entry["molecular_weight"] = s.molecular_weight
+    entry["vapor_fraction"] = s.vapor_fraction
+    if s.description is not None:
+        entry["description"] = s.description
+    if s.pseudo_components:
+        entry["pseudo_components_json"] = s.pseudo_components
+    entry.update(_filtered_properties(s))
+    return entry
+
+
 def _proii_preview_entry(
     s: ParsedStream,
     *,
@@ -184,7 +247,7 @@ def _proii_preview_entry(
 
     ⚠️ `atmosphere_pa`（批 L · TODO-260）：绝对 Pa ⇒ 表压 MPaG 的基准。
     """
-    return {
+    entry = {
         "stream_name": s.tag,
         "case_type": "NORMAL",  # PRO/II 默认设计工况
         "data_mode": "CHEMICAL",
@@ -209,8 +272,9 @@ def _proii_preview_entry(
         "import_source_version": f"V{banner_version}",
         "import_original_row": None,
         "is_unreliable": s.tag in unreliable_set,
-        "is_mixed_phase": s.tag in mixed_set,
+        "is_mixed_phase": s.tag in mixed_set or s.is_mixed_phase,
     }
+    return _attach_parsed_extras(entry, s)
 
 
 def _excel_preview_entry(
@@ -222,7 +286,8 @@ def _excel_preview_entry(
     commit 阶段才转 CAS）。is_unreliable 显式 False（Excel 无收敛概念）。
     is_mixed_phase 显式 False（Excel sheet phase 列显式 L/V/S，无 MIXED）。
     """
-    return {
+    phase, raw_phase = _phase_and_raw(s.phase)
+    entry = {
         "stream_name": s.tag,
         "case_type": "NORMAL",
         "data_mode": "CHEMICAL",
@@ -232,8 +297,8 @@ def _excel_preview_entry(
         #    词表里没有 EXCEL，本批**不扩**它（已登记为未解决问题）。
         "source": "EXCEL",
         # L/V → LIQUID/VAPOR；词表外 → None 且原值留 raw_phase
-        "phase": _phase_and_raw(s.phase)[0],
-        "raw_phase": _phase_and_raw(s.phase)[1],
+        "phase": phase,
+        "raw_phase": raw_phase,
         "temp": _k_to_c(s.temperature_k),
         "press": _pa_abs_to_mpag_gauge(s.pressure_pa, atmosphere_pa=atmosphere_pa),
         # ⚠️ **批 M · TODO-264**：同 PRO/II —— 基准随条目走（提交按预览基准落库）。
@@ -243,8 +308,9 @@ def _excel_preview_entry(
         "import_source_version": None,
         "import_original_row": None,
         "is_unreliable": False,
-        "is_mixed_phase": False,
+        "is_mixed_phase": s.is_mixed_phase or _is_mixed_phase_raw(s.phase),
     }
+    return _attach_parsed_extras(entry, s)
 
 
 def _serialize_report(report: Any) -> dict[str, Any]:
@@ -291,6 +357,31 @@ def _merge_reports(*reports: dict[str, Any]) -> dict[str, Any]:
     return merged
 
 
+def _downgrade_blocks_to_warnings(report: ConflictReport) -> tuple[ConflictReport, int]:
+    """仅 .out 尽力解析：blocks 降级 WARN 并返回新报告 + 降级条数。"""
+    if not report.blocks:
+        return report, 0
+    downgraded = [
+        Conflict(
+            level=ConflictLevel.WARN,
+            code=c.code,
+            message=c.message,
+            stream_name=c.stream_name,
+            unit_id=c.unit_id,
+            field=c.field,
+        )
+        for c in report.blocks
+    ]
+    return (
+        ConflictReport(
+            blocks=[],
+            warnings=[*report.warnings, *downgraded],
+            infos=list(report.infos),
+        ),
+        len(downgraded),
+    )
+
+
 class ImportService:
     """PRO/II + Excel 导入预览与落库（无状态：classmethod 直调）。"""
 
@@ -301,12 +392,15 @@ class ImportService:
     @classmethod
     def preview_proii(
         cls,
-        inp_path: Path | str,
+        inp_path: Path | str | None,
         out_path: Path | str,
         *,
         atmosphere_pa: float = STANDARD_ATMOSPHERE_PA,
     ) -> dict[str, Any]:
-        """PRO/II .inp+.out 解析 → 冲突检测 → 预览 dict。
+        """PRO/II .inp+.out（或仅 .out）解析 → 冲突检测 → 预览 dict。
+
+        用户裁决（2026-12-21）：「仅 .out 也支持」——``inp_path is None`` 时走
+        ``parse_proii_out_sections`` 尽力解析，缺组成/组成不可用只告警不阻断。
 
         ⚠️ `atmosphere_pa`（批 L · TODO-260）：绝对 Pa ⇒ 表压 MPaG 的**基准**
         ⇒ ⇒ ⇒ 缺省 = 标准大气压（向后兼容）。
@@ -314,22 +408,87 @@ class ImportService:
         返回 dict 而非 StreamImportPreview 是为了 commit 阶段 round-trip 友好
         （含 `unreliable` 标记等扩展字段，不进 Pydantic schema）。
         """
+        if inp_path is None:
+            out_result = parse_proii_out_for_import(out_path)
+            unreliable_set = set(out_result.unreliable_streams)
+            mixed_set = {s.tag for s in out_result.streams if s.is_mixed_phase}
+            warnings = list(out_result.warnings)
+            report = ConflictResolver().resolve_batch(out_result.streams)
+            # 仅 .out 属于「尽力解析」：数据质量类 BLOCK（如缺一次侧数据导致
+            # 流量/MW 对账偏差）降级为告警，不阻断整单；真落库时 StreamService
+            # 仍会逐流校验并跳过不合格流。
+            report, downgraded = _downgrade_blocks_to_warnings(report)
+            if downgraded:
+                warnings.append(
+                    f"{downgraded} 条仅 .out 数据冲突已降级为告警（不阻断整单导入；"
+                    "落库时逐流再校验）"
+                )
+            preview_streams = [
+                _proii_preview_entry(
+                    p,
+                    banner_version=out_result.banner_version,
+                    unreliable_set=unreliable_set,
+                    mixed_set=mixed_set,
+                    warnings=warnings,
+                    atmosphere_pa=atmosphere_pa,
+                )
+                for p in out_result.streams
+            ]
+            if out_result.convergence_status in (
+                ConvergenceStatus.NOT_CONVERGED,
+                ConvergenceStatus.ABORTED,
+            ):
+                warnings.append(
+                    f"PRO/II 收敛状态 {out_result.convergence_status.value}，"
+                    f"unreliable 流将入库但需人工复核"
+                )
+            return {
+                "convergence_status": out_result.convergence_status.value,
+                "unreliable_stream_names": sorted(unreliable_set),
+                "warnings": warnings,
+                "preview_streams": preview_streams,
+                "preview_towers": (
+                    [out_result.column_summary] if out_result.column_summary else []
+                ),
+                "conflict_report": _serialize_report(report),
+            }
         result = parse_proii_files(inp_path, out_path)
-        unreliable_set = set(result.unreliable_streams)
+        # `.inp` 只声明了部分物流（`PROPERTY STREAM` 列表）；`.out` 含运行后的
+        # 全量物流摘要与物性/组成。双文件时取并集：`.out` 优先，`.inp` 补齐
+        # 缺字段/仅 `.inp` 声明的物流。
+        out_result = parse_proii_out_for_import(out_path)
+        out_by_tag = {s.tag: s for s in out_result.streams}
+        unreliable_set = set(result.unreliable_streams) | set(
+            out_result.unreliable_streams
+        )
         # SIM-10.2：捕获 MIXED 原始相态（在 _phase_norm 置 None 之前）
         mixed_set = {
             tag
             for tag, lite in result.streams.items()
             if _is_mixed_phase_raw(lite.phase)
-        }
-        # zero_flow 流也标记（保留流名，不阻塞保存）
-        warnings: list[str] = list(result.warnings)
+        } | {s.tag for s in out_result.streams if s.is_mixed_phase}
+        warnings: list[str] = []
+        for w in (*result.warnings, *out_result.warnings):
+            if w not in warnings:
+                warnings.append(w)
         # ⚠️ **组成换算**（2026-11-19 · P10-C · T4）：`.inp` 的 COMPOSITION(M|W)
         #    是**百分数** + **基准** ⇒ ⇒ 要换成 `{CAS: 摩尔分率}` 才能落库
         #    ⇒ ⇒ 换算失败（**有组分没认出来**）⇒ ⇒ **该流的组成为空**
         #    ⇒ ⇒ 并把没认出来的组分名写进 warnings（用户看得见）。
+        # `.out` 已有组成/虚拟组分元数据时不再用 `.inp` 组成覆盖。
+        needed_inp_comp = {
+            tag
+            for tag in (result.compositions or {})
+            if tag not in out_by_tag
+            or (
+                out_by_tag[tag].composition is None
+                and not out_by_tag[tag].pseudo_components
+            )
+        }
         mole_by_tag: dict[str, dict[str, float]] = {}
         for tag, comp in (result.compositions or {}).items():
+            if tag not in needed_inp_comp:
+                continue
             mole, unresolved = to_mole_fractions(comp)
             if mole is None:
                 warnings.append(
@@ -339,10 +498,34 @@ class ImportService:
                 continue
             mole_by_tag[tag] = mole
         # 物性补全 + 冲突检测（复用 SIM-4 链路）
-        parsed = [
-            _proii_lite_to_parsed(s, composition=mole_by_tag.get(tag))
-            for tag, s in result.streams.items()
-        ]
+        parsed: list[ParsedStream] = []
+        for s in out_result.streams:
+            lite = result.streams.get(s.tag)
+            updates: dict[str, Any] = {}
+            if s.composition is None and not s.pseudo_components:
+                comp = mole_by_tag.get(s.tag)
+                if comp is not None:
+                    updates["composition"] = comp
+            if lite is not None:
+                if s.temperature_k is None:
+                    updates["temperature_k"] = lite.temperature_k
+                if s.pressure_pa is None:
+                    updates["pressure_pa"] = lite.pressure_pa
+                if s.phase is None:
+                    updates["phase"] = _phase_norm(lite.phase)
+                if s.mass_flow_kg_h is None:
+                    updates["mass_flow_kg_h"] = lite.mass_flow_kg_h
+                if not s.zero_flow and lite.zero_flow:
+                    updates["zero_flow"] = True
+                if lite.tag in mixed_set:
+                    updates["is_mixed_phase"] = True
+            parsed.append(replace(s, **updates) if updates else s)
+        for tag, lite in result.streams.items():
+            if tag in out_by_tag:
+                continue
+            parsed.append(
+                _proii_lite_to_parsed(lite, composition=mole_by_tag.get(tag))
+            )
         report = ConflictResolver().resolve_batch(parsed)
         # ⚠️ 2026-12-06（TODO-035 批 C）：PRO/II 专属的 22 条规则（PR-V01~V14 +
         # PRX-V01~V08）**并入同一份 conflict_report** ⇒ 桶是 dict[str, Any]
@@ -377,7 +560,11 @@ class ImportService:
             "unreliable_stream_names": sorted(unreliable_set),
             "warnings": warnings,
             "preview_streams": preview_streams,
-            "preview_towers": [result.column_summary] if result.column_summary else [],
+            "preview_towers": (
+                [result.column_summary]
+                if result.column_summary
+                else ([out_result.column_summary] if out_result.column_summary else [])
+            ),
             "conflict_report": _merge_reports(
                 _serialize_report(report), proii_conflicts
             ),
@@ -605,7 +792,7 @@ class ImportService:
         *,
         project_id: uuid.UUID,
         workspace_id: uuid.UUID,
-        inp_path: Path | str,
+        inp_path: Path | str | None,
         out_path: Path | str,
         source_file_name: str,
         actor: uuid.UUID,
@@ -776,12 +963,16 @@ class ImportService:
         #   ② 无版本 ⇒ **警告但接受**（存量文件没有版本 sheet）
         # ⚠️ **必须字面量 `raise PcsError(...)`** ⇒ `meta_service._scan_error_codes()`
         #    只认 `ast.Name id == "PcsError"` ⇒ 用别名/工厂函数会**静默漏注册**。
-        if template_version and template_version != STREAM_TEMPLATE_VERSION:
+        if (
+            template_version
+            and template_version not in SUPPORTED_STREAM_TEMPLATE_VERSIONS
+        ):
             raise PcsError(
                 code="SIM_TEMPLATE_VERSION_MISMATCH",
                 message=(
                     f"模板版本不兼容：文件版本 {template_version}，"
                     f"当前支持 {STREAM_TEMPLATE_VERSION}"
+                    f"（兼容 {', '.join(sorted(SUPPORTED_STREAM_TEMPLATE_VERSIONS))}）"
                 ),
                 status=422,
             )
@@ -969,7 +1160,10 @@ def write_temp_upload(content: bytes, suffix: str) -> Path:
 #: （parser 已经对**缺必填列硬失败** ⇒ ⇒ ⇒ 真正的静默风险只剩
 #: 「**多余列被丢弃**」（⇒ 本批**未处理** ⇒ 登记 TODO-244）
 #: 与「**可选列空着**」（⇒ parser 按「无值」处理 · 不算错））。
-STREAM_TEMPLATE_VERSION: str = "1"
+STREAM_TEMPLATE_VERSION: str = "2"
+
+#: 可导入的模板版本（v1 为旧双 Sheet，v2 为单 Sheet 转置）
+SUPPORTED_STREAM_TEMPLATE_VERSIONS = frozenset({"1", "2"})
 
 #: 模板版本 sheet 名 + 单元格布局（A1 = key，B1 = 值）
 #: ⚠️ **单一真相源**在 `excel_parser.TEMPLATE_VERSION_SHEET_NAMES`
@@ -1002,64 +1196,80 @@ _COMPONENT_COLUMNS: list[str] = [
 ]
 
 
-def _component_alias_rows() -> list[tuple[str, str, str, float | None]]:
-    """别名表 sheet 数据行（Group / Alias / Standard / Factor）。
-
-    Sheet3 4 列契约（SIM-30 决议）：Factor 对纯 ALIAS 组留空；
-    ALIAS_WITH_FACTOR 组填换算因子。展示全部 4 组（COMPONENT_NAME /
-    UNIT_CONVERSION / EXCEL_COLUMN / VALIDATOR_FIELD），用户可直接编辑
-    组分别名列。
-    """
-    from app.services.alias_registry import get_group_items, list_groups
-
-    rows: list[tuple[str, str, str, float | None]] = []
-    for group in list_groups():
-        for alias, canonical, factor in get_group_items(group):
-            rows.append((group, alias, canonical, factor))
-    return rows
+#: 模板组成块默认列出的组分（真实组分 + 石油虚拟组分示例；非石油组分也支持）
+_TEMPLATE_COMPONENTS: tuple[str, ...] = (
+    "Hydrogen",
+    "Methane",
+    "Ethane",
+    "Propane",
+    "n-Butane",
+    "i-Butane",
+    "C5+",
+    "Nitrogen",
+    "Oxygen",
+    "Carbon Dioxide",
+    "Hydrogen Sulfide",
+    "Water",
+    "Ammonia",
+    "Methanol",
+    "Ethanol",
+    "NBP 100° - 200°C",
+    "NBP 200° - 250°C",
+    "NBP 250° - 275°C",
+    "NBP 275° - 300°C",
+    "NBP 300° - 350°C",
+    "NBP 350° - 380°C",
+)
 
 
 def generate_excel_template() -> bytes:
-    """Excel 导入模板生成（SIM-25）→ 返回 .xlsx 字节流。
+    """Excel 导入模板生成（SIM-25 · v2 单工作表转置格式）。
 
-    4 个 sheet：
-    1. 物流列表 — _STREAM_COLUMNS（**spec §2.2**）
-    2. 组分组成 — _COMPONENT_COLUMNS（**spec §2.2**）
-    3. 别名表 — Group / Alias / Standard（当前 17 条 COMPONENT_NAME，SIM-30 扩 50+）
-    4. **模板信息** — `template_version`（TODO-034）⇒ ⇒ ⇒ 导入时可校验版本
+    参照 ``sample/stream test.xlsx``：
+    - 单工作表 ``streams``（A=性质名，B=单位，C 列起每列一条物流）
+    - 性质行覆盖 ``StreamBase`` 全部可映射字段（未映射的样例行也保留，导入时告警）
+    - ``COMPONENT MOL%`` / ``COMPONENT WT %`` 两个百分数组成块
+    - 底部元信息行：``template_version`` / ``pressure_unit`` / ``phase_vocabulary``
     """
     from openpyxl import Workbook
 
     wb = Workbook()
+    ws = wb.active
+    ws.title = "streams"
 
-    # Sheet 1: 物流列表
-    ws1 = wb.active
-    ws1.title = "物流列表"
-    ws1.append(_STREAM_COLUMNS)
-
-    # Sheet 2: 组分组成
-    ws2 = wb.create_sheet("组分组成")
-    ws2.append(_COMPONENT_COLUMNS)
-
-    # Sheet 3: 别名表（SIM-30：4 列 Group / Alias / Standard / Factor）
-    ws3 = wb.create_sheet("别名表")
-    ws3.append(["Group", "Alias", "Standard", "Factor"])
-    for group, alias, standard, factor in _component_alias_rows():
-        ws3.append([group, alias, standard, factor if factor is not None else ""])
-
-    # Sheet 4: 模板信息（TODO-034）—— A1 = key，B1 = 值
-    # ⚠️ **空 sheet 也会让用户以为「填了表头就行」** ⇒ ⇒ ⇒ 写一行真实的版本号。
-    ws4 = wb.create_sheet(TEMPLATE_VERSION_SHEET)
-    ws4.append(["template_version", STREAM_TEMPLATE_VERSION])
-    # ⚠️ **批 K（K-1）**：压力列的**口径**写进模板 ⇒ 用户看得见
-    #   （`Pressure (kPa)` = **绝对压力**；表压请把列名改成 `Pressure (kPaG)`）。
-    ws4.append(["pressure_unit", "kPa(abs)"])
-    # ⚠️ **批 L（TODO-263）**：**相态词表**写进模板 ⇒ 用户**看得见**自己
-    #   能填什么 ⇒ ⇒ ⇒ 不用「填错了才知道」。
-    #   ⚠️ `MIXED`（混相）**不在词表内** —— Excel 没有两相组成列 ⇒ 无法表达。
-    ws4.append(
-        ["phase_vocabulary", "L=液相 / V=气相 / S=固相（或 LIQUID / VAPOR / SOLID）"]
+    # 第 1 行表头：A=Stream Name，B=单位列标题（可空），C 起物流列
+    ws.append(["Stream Name", "", "Stream-001"])
+    ws.append(["Name", "", ""])
+    ws.append(["Source", "", ""])
+    ws.append(["Phase", "", ""])
+    ws.append([])
+    for row in PROPERTY_ROWS:
+        ws.append([row.label, row.unit, None])
+    ws.append([])
+    ws.append(
+        [
+            "说明：C 列起每列一条物流；A=性质名，B=单位；"
+            "相态填 LIQUID / VAPOR / MIXED / SOLID（或 L / V / M / S）；"
+            "组成按 MOL%/WT% 填百分数（和约 100）；虚拟组分可填入自定义行名"
+        ]
     )
+    ws.append([])
+    ws.append(["COMPONENT   MOL%"])
+    for comp in _TEMPLATE_COMPONENTS:
+        ws.append([f"{comp} MOL%"])
+    ws.append(["Total"])
+    ws.append([])
+    ws.append(["COMPONENT   WT %"])
+    for comp in _TEMPLATE_COMPONENTS:
+        ws.append([f"{comp} WT %"])
+    ws.append(["Total"])
+    ws.append([])
+    ws.append(["template_version", STREAM_TEMPLATE_VERSION])
+    ws.append(["pressure_unit", "MPa(g) 表压 / bar 绝压 / MPa(a) 绝压（按 B 列单位）"])
+    ws.append([
+        "phase_vocabulary",
+        "L=液相 / V=气相 / S=固相 / M=混相（或 LIQUID / VAPOR / SOLID / MIXED）",
+    ])
 
     buf = BytesIO()
     wb.save(buf)

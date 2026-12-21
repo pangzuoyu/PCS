@@ -6,7 +6,7 @@ P3.x SIM-14 D-4 等价闭环（用户 2026-09-09 裁决）：
 
 端点（4 个）：
 - POST /api/v1/projects/{project_id}/imports/proii/preview
-    multipart/form-data: file_inp + file_out → {import_id, preview}
+    multipart/form-data: file_out（+ 可选 file_inp）→ {import_id, preview}
 - POST /api/v1/projects/{project_id}/imports/proii/commit
     application/json: {import_id} → StreamImportResult
 - POST /api/v1/projects/{project_id}/imports/excel/preview
@@ -85,10 +85,10 @@ async def preview_proii(
     project_id: uuid.UUID,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
-    file_inp: UploadFile = File(..., description="PRO/II .inp 输入文件"),
+    file_inp: UploadFile | None = File(None, description="可选：PRO/II .inp 输入文件"),
     file_out: UploadFile = File(..., description="PRO/II .out 输出文件"),
 ) -> StatefulPreviewResponse:
-    """PRO/II 双文件导入预览（stateful）：解析 → 持久化到 sim_imports（status=PREVIEW）。"""
+    """PRO/II 导入预览（stateful）：仅 .out 或 .inp + .out；解析 → 持久化到 sim_imports。"""
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=project_id, actor_roles=user.roles,
@@ -98,14 +98,18 @@ async def preview_proii(
     inp_path: Path | None = None
     out_path: Path | None = None
     try:
-        inp_bytes = await file_inp.read()
+        inp_bytes = await file_inp.read() if file_inp is not None else None
         out_bytes = await file_out.read()
         # SIM-13 D-2 闭环：单文件 10MB 上限
-        enforce_upload_size(len(inp_bytes), label=".inp")
+        if inp_bytes is not None:
+            enforce_upload_size(len(inp_bytes), label=".inp")
+            if not inp_bytes:
+                raise HTTPException(status_code=400, detail="空文件")
         enforce_upload_size(len(out_bytes), label=".out")
-        if not inp_bytes or not out_bytes:
+        if not out_bytes:
             raise HTTPException(status_code=400, detail="空文件")
-        inp_path = write_temp_upload(inp_bytes, suffix=".inp")
+        if inp_bytes is not None:
+            inp_path = write_temp_upload(inp_bytes, suffix=".inp")
         out_path = write_temp_upload(out_bytes, suffix=".out")
         try:
             result = await ImportService.preview_proii_stateful(
@@ -114,7 +118,11 @@ async def preview_proii(
                 workspace_id=project.workspace_id,
                 inp_path=inp_path,
                 out_path=out_path,
-                source_file_name=file_inp.filename or "proii.inp",
+                source_file_name=(
+                    file_inp.filename if file_inp is not None and file_inp.filename else None
+                )
+                or file_out.filename
+                or "proii.out",
                 actor=user.user_id,
             )
         except ValueError as e:
@@ -180,9 +188,11 @@ async def preview_excel(
     project_id: uuid.UUID,
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
-    file_xlsx: UploadFile = File(..., description="Excel .xlsx 双 Sheet"),
+    file_xlsx: UploadFile = File(
+        ..., description="Excel .xlsx（v2 单工作表转置模板；兼容旧版双 Sheet）"
+    ),
 ) -> StatefulPreviewResponse:
-    """Excel 双 Sheet 导入预览（stateful）：解析 → 持久化到 sim_imports（status=PREVIEW）。"""
+    """Excel 导入预览（stateful）：v2 单工作表或旧版双 Sheet → 持久化到 sim_imports。"""
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=project_id, actor_roles=user.roles,
@@ -270,12 +280,11 @@ async def get_excel_template(
     user: Annotated[_Actor, Depends(current_actor)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> StreamingResponse:
-    """Excel 导入模板下载（SIM-25；spec 附录 A）。
+    """Excel 导入模板下载（SIM-25；v2 单工作表转置格式）。
 
-    返回 3 sheet 的 .xlsx：
-    1. 物流列表（spec §附录 A 8 列）
-    2. 组分组成（4 列）
-    3. 别名表（Group / Alias / Standard；当前 17 条 COMPONENT_NAME，SIM-30 扩 50+）
+    返回单工作表 ``streams`` 的 .xlsx（参考 ``sample/stream test.xlsx``）：
+    A 列 = 性质名，B 列 = 单位，C 列起每列一条物流；含全部已映射性质行与
+    ``COMPONENT MOL%`` / ``COMPONENT WT %`` 组成块（百分数，含虚拟组分占位行）。
 
     ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN / VIEWER（只读模板）。
 

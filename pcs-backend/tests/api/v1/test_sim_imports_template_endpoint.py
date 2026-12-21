@@ -4,10 +4,9 @@
 - 路径：GET /api/v1/projects/{project_id}/imports/excel/template
 - 响应：application/vnd.openpyxformats-officedocument.spreadsheetml.sheet
 - 文件名：pcs_stream_import_template.xlsx
-- 3 个 sheet：
-  1. 物流列表（按 spec 附录 A 列名）
-  2. 组分组成
-  3. 别名表（Group / Alias / Standard）
+- 1 个 sheet（v2 单 Sheet 转置格式，参考 sample/stream test.xlsx）：
+  streams：A 列性质名、B 列单位、C 列起每列一条物流；
+  含全部性质行 + COMPONENT MOL% / WT % 两组组成块 + 底部版本元数据。
 - ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN / VIEWER（只读模板）
 """
 from __future__ import annotations
@@ -150,17 +149,10 @@ async def test_get_excel_template_unknown_project_404(strict_client, designer_he
 
 
 @pytest.mark.asyncio
-async def test_get_excel_template_has_three_sheets(
+async def test_get_excel_template_has_single_transposed_sheet(
     grant_actor_project, strict_client, make_project, designer_headers
 ):
     proj = await make_project()
-
-
-
-
-
-
-
     await grant_actor_project("test-designer", proj.project_id)
 
     r = await strict_client.get(
@@ -169,31 +161,17 @@ async def test_get_excel_template_has_three_sheets(
     )
     assert r.status_code == 200
     sheets = _parse_template(r.content)
-    assert "物流列表" in sheets
-    assert "组分组成" in sheets
-    assert "别名表" in sheets
+    assert list(sheets) == ["streams"]
+    assert sheets["streams"][0][0] == "Stream Name"
+    assert sheets["streams"][0][2] == "Stream-001"
 
 
 @pytest.mark.asyncio
-async def test_get_excel_template_sheet1_headers(
+async def test_get_excel_template_property_and_composition_rows(
     grant_actor_project, strict_client, make_project, designer_headers
 ):
-    """物流列表 sheet 至少包含 7 列名（按 **spec §2.2**）。
-
-    ⚠️ **2026-12-06 改**（TODO-034）：原来钉的是 `Temperature`（**附录 A** 口径）
-    ⇒ ⇒ ⇒ 而 parser 实现的是 **§2.2** 的 `Temp (°C)` ⇒ ⇒ ⇒ **模板导不进去**
-    ⇒ ⇒ ⇒ 本断言改为钉 `Temp (°C)`（**与 parser 一致**）。
-    ⚠️ 存量文件（`Temperature (°C)`）由 `excel_parser.COLUMN_ALIASES` 继续认
-    ⇒ ⇒ ⇒ **兼容性不靠这个断言**（另有专门用例）。
-    """
+    """单 Sheet 至少覆盖全部物流性质行与两组组成块。"""
     proj = await make_project()
-
-
-
-
-
-
-
     await grant_actor_project("test-designer", proj.project_id)
 
     r = await strict_client.get(
@@ -201,26 +179,22 @@ async def test_get_excel_template_sheet1_headers(
         headers=designer_headers,
     )
     sheets = _parse_template(r.content)
-    header_row = sheets["物流列表"][0]
-    # 中文/英文兼容：列名至少包含一个常见的关键字段
-    joined = " | ".join(str(c) for c in header_row if c)
-    for needle in ["Stream", "Temp (°C)", "Pressure", "Phase"]:
-        assert needle in joined, f"缺关键列 {needle}：{header_row}"
+    rows = sheets["streams"]
+    labels = {str(row[0]).strip() for row in rows if row and row[0] is not None}
+    for needle in [
+        "Phase", "Temperature", "Pressure（g）", "Pressure", "Total Molar Flow",
+        "Total Mass Flow", "SPECIFIC HEAT", "LIQUID DENSITY", "VAP. DENSITY @ 0°C",
+        "COMPONENT   MOL%", "COMPONENT   WT %", "Total", "template_version",
+    ]:
+        assert needle in labels, f"缺关键行 {needle}"
 
 
 @pytest.mark.asyncio
-async def test_get_excel_template_alias_sheet_has_at_least_17(
+async def test_get_excel_template_component_block_has_known_and_pseudo(
     grant_actor_project, strict_client, make_project, designer_headers
 ):
-    """别名表至少 17 条（PRO/II 已知 LIBID→CAS）。"""
+    """组成块包含非石油已知组分（Water/H2S 等）与石油虚拟组分（NBP 段/C5+）。"""
     proj = await make_project()
-
-
-
-
-
-
-
     await grant_actor_project("test-designer", proj.project_id)
 
     r = await strict_client.get(
@@ -228,37 +202,11 @@ async def test_get_excel_template_alias_sheet_has_at_least_17(
         headers=designer_headers,
     )
     sheets = _parse_template(r.content)
-    rows = sheets["别名表"]
-    # 去掉表头
-    data_rows = [r for r in rows if any(c not in (None, "") for c in r)]
-    assert len(data_rows) >= 1 + 17, (
-        f"别名表条数不足 17：实有 {len(data_rows) - 1}"
-    )
-
-
-@pytest.mark.asyncio
-async def test_get_excel_template_alias_includes_h2o_and_ch4(
-    grant_actor_project, strict_client, make_project, designer_headers
-):
-    proj = await make_project()
-
-
-
-
-
-
-
-    await grant_actor_project("test-designer", proj.project_id)
-
-    r = await strict_client.get(
-        f"/api/v1/projects/{proj.project_id}/imports/excel/template",
-        headers=designer_headers,
-    )
-    sheets = _parse_template(r.content)
-    rows = sheets["别名表"]
     flat = " ".join(
-        str(c) for row in rows for c in row if c is not None
+        str(c) for row in sheets["streams"] for c in row if c is not None
     )
-    assert "H2O" in flat
-    assert "C1" in flat  # PRO/II LIBID
-    assert "METHANE" in flat
+    assert "Water MOL%" in flat
+    assert "Methane MOL%" in flat
+    assert "C5+ MOL%" in flat
+    assert "NBP 100° - 200°C MOL%" in flat
+    assert "template_version" in flat
