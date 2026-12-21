@@ -1,0 +1,14 @@
+PCS — 工艺专用综合计算软件
+Copyright 2026 Pang Zuoyu
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file in the root directory for the full license text.
+
+This product includes third-party software developed by third parties.
+Third-party component notices are provided in THIRD_PARTY_NOTICES.md.
+The complete locked dependency inventory is provided in
+docs/third-party-dependency-licenses.md.
+
+All third-party components remain under their respective licenses and
+copyright notices; see THIRD_PARTY_NOTICES.md and the dependency licenses
+inventory for details.

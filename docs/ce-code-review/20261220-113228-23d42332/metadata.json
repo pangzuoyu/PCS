@@ -1,0 +1,74 @@
+{
+  "branch": "main",
+  "completed_at": "2026-12-20T09:52:00Z",
+  "cost": {
+    "host": "claude",
+    "scope": {
+      "changed_lines": 64833,
+      "depth": "full",
+      "exec_nontest_lines": 13164,
+      "size_band": "large",
+      "unclassified_lines": 41520
+    },
+    "stages": [
+      {
+        "elapsed_seconds": 158.072,
+        "ended_at": "2026-12-20T03:35:06.996404+00:00",
+        "facts": {
+          "changed_lines": 64833,
+          "depth": "full",
+          "exec_nontest_lines": 13164,
+          "size_band": "large",
+          "unclassified_lines": 41520
+        },
+        "stage": "scope",
+        "started_at": "2026-12-20T03:32:28.924454+00:00"
+      },
+      {
+        "elapsed_seconds": 0.027,
+        "ended_at": "2026-12-20T03:35:07.023684+00:00",
+        "reviewers": 12,
+        "stage": "select",
+        "started_at": "2026-12-20T03:35:06.996404+00:00"
+      },
+      {
+        "candidates": 29,
+        "elapsed_seconds": 917.69,
+        "ended_at": "2026-12-20T03:50:24.713205+00:00",
+        "stage": "dispatch",
+        "started_at": "2026-12-20T03:35:07.023684+00:00"
+      },
+      {
+        "candidates": 21,
+        "elapsed_seconds": 20787.835,
+        "ended_at": "2026-12-20T09:39:06.168783+00:00",
+        "stage": "merge",
+        "started_at": "2026-12-20T03:52:38.333522+00:00"
+      },
+      {
+        "elapsed_seconds": 496.687,
+        "ended_at": "2026-12-20T09:48:03.091937+00:00",
+        "stage": "validate",
+        "started_at": "2026-12-20T09:39:46.405176+00:00"
+      },
+      {
+        "candidates": 21,
+        "elapsed_seconds": 236.446,
+        "ended_at": "2026-12-20T09:52:48.652400+00:00",
+        "stage": "report",
+        "started_at": "2026-12-20T09:48:52.205992+00:00"
+      }
+    ],
+    "status": "complete",
+    "totals": {
+      "artifact_bytes": 8778947,
+      "candidates": 29,
+      "elapsed_seconds": 22596.757,
+      "reviewers": 12
+    },
+    "truncated_events": 0
+  },
+  "head_sha": "85692ed369b1c6bd996685c7b232615ebbd250fc",
+  "run_id": "20261220-113228-23d42332",
+  "verdict": "Ready with fixes"
+}

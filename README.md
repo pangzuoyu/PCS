@@ -376,6 +376,83 @@ cd pcs-backend && uv run python scripts/check_docstring_coverage.py
 
 ---
 
-## 十、许可证
+## 十、第三方依赖与许可证
 
-仓库代码仅供学习与个人研究使用。PRO/II 工程实例位于 `sample/`（**不入 git**）。
+> 完整依赖树以 `pcs-backend/uv.lock` 与 `pcs-frontend/package-lock.json` 为准；本节登记**直接依赖**及其用途，并提示需要注意的传递依赖许可。升级依赖时同步更新本节。
+>
+> 第三方库按各自许可证使用，未将第三方源码复制进本仓库（ChEDL 三库与 CoolProp 均从 PyPI 安装并锁定版本，见 [ADR-0030](docs/adr/0030-chedl-version-lock.md)）。再分发源码或镜像时，保留各包附带的版权声明与许可证文本。
+
+### 10.1 工艺计算与物性核心（后端）
+
+| 依赖 | 声明版本 | 许可证 | 在 PCS 中的用途 / 上游 |
+|---|---|---|---|
+| **chemicals** | `1.5.2` | MIT | Caleb Bell 维护的 ChEDL 化学品物性库。用于 CAS/名称检索与 CAS 校验、分子量、临界性质（Tc/Pc）、偏心因子、Rackett 液体摩尔体积、气体粘度/导热系数估算、Wagner 蒸气压、IAPWS-95、Clapeyron 相变及闪蒸内循环等；调用点如 `common_service.py`、`property_auto_complete.py`、`flash/thermo_factory.py`、`flash_service.py`、`petroleum_service.py`。上游：<https://github.com/CalebBell/chemicals> |
+| **fluids** | `1.3.1` | MIT | Caleb Bell 的流体与设备关联式库。用于分离器尺寸（Souders-Brown / Watkins / York）、颗粒终端速度、API 520 安全阀尺寸圆整等；统一经 `app/services/chedl_wrapper.py` 包装调用。上游：<https://github.com/CalebBell/fluids> |
+| **thermo** | `0.6.1` | MIT | ChEDL 锁定依赖（当前业务计算主要直接使用 `chemicals`，`thermo` 由安装环境与版本/冒烟测试校验）。包内 ChemSep 交互参数带 Artistic-2.0 许可文件，分发时保留其许可与版权声明。上游：<https://github.com/CalebBell/thermo> |
+| **CoolProp** | `6.6.0` | MIT | 湿空气物性 `HumidAirProp.HAPropsSI`（PSYCHRO 模块）及后备 `PropsSI`；版本经 `app/services/psychro/coolprop_version.py` 核验。上游：<http://www.coolprop.org/> |
+
+### 10.2 后端 Web / 数据 / 基础设施
+
+| 依赖 | 声明版本 | 许可证 | 用途 |
+|---|---|---|---|
+| FastAPI | `>=0.115` | MIT | HTTP API 框架 |
+| Uvicorn | `>=0.30` | BSD-3-Clause | ASGI 服务器 |
+| SQLAlchemy | `>=2.0.30` | MIT | ORM / 数据库访问 |
+| Alembic | `>=1.13` | MIT | 数据库迁移 |
+| Pydantic · pydantic-settings | `>=2.13` · `>=2.2` | MIT | 请求/响应模型与配置 |
+| psycopg[binary] | `>=3.1` | **LGPL-3.0-only** | PostgreSQL 驱动（含 `psycopg-binary`，见 10.5） |
+| asyncpg | `>=0.29` | Apache-2.0 | PostgreSQL 异步驱动 |
+| greenlet | `>=3.0` | MIT AND PSF-2.0 | SQLAlchemy 异步调度依赖 |
+| arq · redis | `>=0.25` · `>=5.0` | MIT | 异步任务队列与 Redis 客户端 |
+| ldap3 | `>=2.9` | **LGPL-3.0-or-later** | LDAP / AD 认证（见 10.5） |
+| PyJWT | `>=2.8` | MIT | JWT 认证 |
+| python-multipart | `>=0.0.32` | Apache-2.0 | 文件上传表单解析 |
+| Jinja2 | `>=3.1` | BSD-3-Clause | 模板渲染 |
+| prometheus-client | `>=0.26.0` | Apache-2.0 AND BSD-2-Clause | 指标暴露 |
+
+### 10.3 文档 / Excel / 报表
+
+| 依赖 | 声明版本 | 许可证 | 用途 |
+|---|---|---|---|
+| openpyxl | `>=3.1.5` | MIT | `.xlsx` 读写 |
+| xlrd | `>=2.0` | BSD-3-Clause | `.xls` 读取 |
+| xlsxwriter | `>=3.2` | BSD-2-Clause | Excel 写出 |
+| reportlab | `>=4.0` | BSD-3-Clause（ReportLab） | PDF 报表生成 |
+| python-docx | `>=1.1` | MIT | `.docx` 文档生成 |
+
+⚠️ **报表字体**：PDF 使用的中文字体由 `scripts/build_report_font.py` 从 **SIL OFL 1.1** 授权的 Noto Sans SC / Source Han Sans 派生，产物不入 Git、部署时生成；分发该字体文件时保留 OFL 许可文本。`reportlab` 包内自带的字体按其各自许可证保留声明。
+
+### 10.4 前端
+
+| 依赖 | 声明版本 | 许可证 | 用途 |
+|---|---|---|---|
+| react · react-dom | `^18.3.0` | MIT | UI 运行时 |
+| react-router-dom | `^7.18.8` | MIT | 路由 |
+| antd | `^5.20.0` | MIT | 组件库 |
+| reactflow | `^11.11.4` | MIT | 流程/拓扑图编辑 |
+| zustand | `^4.5.0` | MIT | 前端状态管理 |
+| axios | `^1.7.0` | MIT | HTTP 客户端 |
+| dagre | `^0.8.5` | MIT | 图布局算法 |
+
+开发/构建依赖主要包括 Vite、Vitest、ESLint、MSW、Testing Library（MIT），TypeScript、Playwright（Apache-2.0），`openapi-typescript`（MIT）等。前端锁文件中的传递依赖另含 MPL-2.0（如构建工具 `lightningcss`）、CC-BY-4.0（`caniuse-lite` 数据）及 ISC/BSD 等；这些工具通常不进入生产 bundle，但分发源码/构建环境时应保留相应声明。
+
+### 10.5 关键传递依赖与分发注意事项
+
+- **LGPL（弱 copyleft）**：`psycopg` / `psycopg-binary`（LGPL-3.0-only）与 `ldap3`（LGPL-3.0-or-later）。本项目按**未修改的独立依赖包**使用，不将其源码复制或改写进项目代码；分发源码、镜像或二进制交付物时，保留许可证与版权声明，并按要求提供对应库的源码获取方式（或随附源码副本）。修改这些库本身会触发 LGPL 源码义务。
+- **MPL-2.0**：后端 `certifi`（传递依赖）、开发用 `hypothesis` / `pathspec`，前端构建用 `lightningcss`。MPL 为**文件级** copyleft：保留声明；修改其文件时需公开该修改文件源码。
+- **CC-BY-4.0**：前端 `caniuse-lite` 数据（构建期）。再分发时保留署名。
+- **Artistic-2.0 / OFL**：`thermo` 包内 ChemSep 交互参数（Artistic-2.0）与上报字体（OFL 1.1）按上游声明保留许可文本。
+- **当前许可结论**：后端默认安装依赖与前端运行时依赖中**未发现 GPL/AGPL**；主要科学计算依赖（`chemicals` / `fluids` / `thermo` / `CoolProp`）均为 MIT。存在上述 LGPL/MPL 传递依赖，只要保持独立包使用并履行声明义务，不要求本项目整体采用 copyleft 许可证。
+- **不在仓库/不属依赖的内容**：`sample/` 为 PRO/II 工程实例（**不入 git**，不随项目分发）；根目录的 `rdkit/`、`neqsim/` 为本地参考副本（已在 `.gitignore` 中忽略，未列入 `pyproject.toml` / `package.json`，不是运行依赖）。若将来引入，需分别按其许可证补充登记（RDKit 为 BSD-3-Clause，NeqSim 为 Apache-2.0）。
+
+### 10.6 本项目许可证
+
+本项目原创代码及随仓库分发的文档采用 **Apache License 2.0**，完整条款见根目录 [`LICENSE`](./LICENSE)。
+
+- 许可覆盖本项目原创内容；第三方依赖仍按其各自许可证分发，版权归各自作者所有（见 10.1–10.5）。完整依赖清单见 [`docs/third-party-dependency-licenses.md`](docs/third-party-dependency-licenses.md)。
+- `sample/` 中的 PRO/II 工程实例（**不入 git**）、本地参考目录 `rdkit/` / `neqsim/`、第三方数据/字体不属于本项目原创内容，不因本项目采用 Apache-2.0 而改变其原有许可或权利状态。
+- Apache-2.0 与当前依赖栈兼容：核心科学计算库为 MIT，其余主要为 MIT / BSD / Apache-2.0，未发现 GPL/AGPL 运行时依赖；`psycopg` / `ldap3` 的 LGPL 依赖按独立、未修改的依赖包使用并保留其许可声明。
+- 再分发本项目或其镜像时，请保留 [`LICENSE`](./LICENSE)、[`NOTICE`](./NOTICE)、[`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)、[`docs/third-party-dependency-licenses.md`](docs/third-party-dependency-licenses.md) 以及第三方依赖的版权与许可证文本。
+- Apache-2.0 包含明确专利授权与专利诉讼终止条款，但不授予商标权；项目名称与标识的使用不随代码许可自动授权。
+
+> 以上为基于当前仓库依赖清单的说明，不构成法律意见。PRO/II 工程实例位于 `sample/`（**不入 git**），不属本项目许可范围。

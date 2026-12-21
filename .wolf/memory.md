@@ -8686,3 +8686,11 @@
 | 22:00 | Edited pcs-backend/scripts/p6_6_extract_reference.py | 4→6 lines | ~35 |
 | 22:00 | Edited pcs-backend/tests/e2e/test_sim_three_entry_consistency.py | inline fix | ~16 |
 | 22:00 | Edited pcs-backend/tests/services/test_proii_reaction_kinetics.py | "$REPO_ROOT/sample/dmc.inp" → "sample" | ~21 |
+| 11:00 | Edited README.md | expanded (+80 lines) | ~1347 |
+| 11:04 | Edited README.md | 14→11 lines | ~166 |
+| 11:04 | Edited pcs-backend/pyproject.toml | 2→3 lines | ~23 |
+| 11:04 | Edited pcs-frontend/package.json | 3→4 lines | ~25 |
+| 11:09 | Created NOTICE | — | ~158 |
+| 11:09 | Created THIRD_PARTY_NOTICES.md | — | ~885 |
+| 11:09 | Edited README.md | 5→5 lines | ~182 |
+| 11:12 | Edited NOTICE | inline fix | ~7 |

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-20T14:00:44.617Z",
-    "fileCount": 2261,
+    "lastScanned": "2026-12-21T03:12:54.455Z",
+    "fileCount": 2263,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "aa66908697d70a33a68d2d53fa94884bee51b95ca8ac48f982ff75008e071db6",
-    "storeUpdatedAt": "2026-12-20T14:00:44.634Z",
-    "rootHash": "641ba2378af78722"
+    "renderedHash": "5474b9e8947e4f0ed66f53d245f5cc41f87e47969b129cb18c981604f2e17a09",
+    "storeUpdatedAt": "2026-12-21T03:12:54.483Z",
+    "rootHash": "b6bae94935ae6aa2"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12344,11 +12344,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 3823,
-      "hash": "ebe787b046909f71",
-      "size": 23887,
-      "mtimeMs": 1797734526131.282,
-      "updatedAt": "2026-12-20T02:42:06.185Z",
+      "tokens": 5044,
+      "hash": "f314d4f8d2117451",
+      "size": 31511,
+      "mtimeMs": 1797822564644.0889,
+      "updatedAt": "2026-12-21T03:09:24.750Z",
       "source": "hook"
     },
     "TODOS.md": {
@@ -41719,11 +41719,11 @@
     },
     "pcs-backend/pyproject.toml": {
       "description": "\", \"**/migrations/**\"]",
-      "tokens": 1519,
-      "hash": "613663038c6f472b",
-      "size": 7755,
-      "mtimeMs": 1797045520856.986,
-      "updatedAt": "2026-12-12T03:18:40.909Z",
+      "tokens": 1683,
+      "hash": "289e02f38d7c9e12",
+      "size": 8719,
+      "mtimeMs": 1797822289014.8726,
+      "updatedAt": "2026-12-21T03:04:49.126Z",
       "source": "hook"
     },
     "pcs-frontend/tests/components/common/StateBadge.test.tsx": {
@@ -49283,11 +49283,11 @@
     },
     "pcs-frontend/package.json": {
       "description": "Node.js package manifest",
-      "tokens": 492,
-      "hash": "84e8384390a0efb4",
-      "size": 1721,
-      "mtimeMs": 1797126377464.7844,
-      "updatedAt": "2026-12-13T01:46:17.518Z",
+      "tokens": 536,
+      "hash": "7fbcdd3416ac7ade",
+      "size": 1875,
+      "mtimeMs": 1797822294332.0815,
+      "updatedAt": "2026-12-21T03:04:54.452Z",
       "source": "hook"
     },
     "pcs-frontend/src/pages/LoginPage.tsx": {
@@ -86894,6 +86894,24 @@
           "tokens": 306
         }
       ]
+    },
+    "NOTICE": {
+      "description": "",
+      "tokens": 156,
+      "hash": "c15a32b4ed5e0460",
+      "size": 607,
+      "mtimeMs": 1797822774348.6943,
+      "updatedAt": "2026-12-21T03:12:54.455Z",
+      "source": "hook"
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "description": "第三方依赖声明",
+      "tokens": 829,
+      "hash": "fdc3490e2531a51f",
+      "size": 5228,
+      "mtimeMs": 1797822559338.9731,
+      "updatedAt": "2026-12-21T03:09:19.466Z",
+      "source": "hook"
     }
   }
 }

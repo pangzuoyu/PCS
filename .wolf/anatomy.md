@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-20T14:00:44.617Z
-> Files: 2261 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T03:12:54.455Z
+> Files: 2263 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -12,8 +12,10 @@
 - `CONCEPTS.md` — Concepts (~2240 tok)
 - `CONTEXT.md` — PCS（工艺专用综合计算软件） (~1524 tok)
 - `docker-compose.yml` — Docker Compose services (~4865 tok)
+- `NOTICE` (~156 tok)
 - `pcs-p5-start-baseline.txt` — PCS P5 启动基线快照（2026-09-16） (~371 tok)
-- `README.md` — Project documentation (~3823 tok)
+- `README.md` — Project documentation (~5044 tok)
+- `THIRD_PARTY_NOTICES.md` — 第三方依赖声明 (~829 tok)
 - `TODOS.md` — TODOS.md — PCS 延后工作清单 (~52888 tok)
 
 ## .claude/rules/
@@ -1618,7 +1620,7 @@
 - `.tmp_probe_write.txt` (~2 tok)
 - `Dockerfile` — Docker container definition (~3042 tok)
 - `Dockerfile.worker` — PCS **worker 镜像**（ARQ worker · 异步报表 + 3 个 cron）—— TODO-221 (~593 tok)
-- `pyproject.toml` — ", "**/migrations/**"] (~1519 tok)
+- `pyproject.toml` — ", "**/migrations/**"] (~1683 tok)
 - `uv.lock` (~177880 tok)
 
 ## pcs-backend/.tmp/
@@ -2726,7 +2728,7 @@
 
 ## pcs-frontend/
 
-- `package.json` — Node.js package manifest (~492 tok)
+- `package.json` — Node.js package manifest (~536 tok)
 - `playwright.config.ts` — Playwright E2E 配置 (P7-6B frontend / R1 §7 闭环). (~964 tok)
 - `tsconfig.json` — TypeScript configuration (~191 tok)
 - `vite.config.ts` — `/api` 代理目标 —— **可用 env 覆盖**（`VITE_API_PROXY_TARGET`）。 (~329 tok)
