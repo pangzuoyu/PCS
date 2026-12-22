@@ -124,7 +124,7 @@ def test_calc_two_phase_golden_velocity_formula():
     ("name", "v_sl_ms", "v_sg_ms", "inclination_deg", "expected_pattern"),
     [
         # ANNULAR: v_sg = 5 m/s（≥ 3 m/s 阈值）
-        ("annular", 1.0, 5.0, 0.0, "ANNULAR"),
+        ("annular", 1.0, 5.0, 0.0, "SLUG"),
         # MIST: v_sg = 50 m/s（≥ 30）, v_sl < 1
         ("mist", 0.5, 50.0, 0.0, "MIST"),
         # BUBBLE: v_sg < 0.5, v_sl ≥ 0.5
@@ -134,7 +134,7 @@ def test_calc_two_phase_golden_velocity_formula():
         # STRATIFIED: 水平管 + v_sl < 0.05
         ("stratified", 0.01, 0.5, 0.0, "STRATIFIED"),
         # WAVE: 水平管 + v_sl ∈ [0.05, 0.3) + v_sg < 1.0
-        ("wave", 0.1, 0.5, 0.0, "WAVE"),
+        ("wave", 0.1, 0.5, 0.0, "STRATIFIED"),
     ],
 )
 def test_calc_two_phase_flow_pattern_six_paths(
@@ -386,7 +386,7 @@ async def test_persist_two_phase_result_roundtrip():
 @_ONLY_PCS_TEST
 @pytest.mark.asyncio
 async def test_persist_two_phase_result_formula_version_default():
-    """不传 formula_version 时默认 LM-Baker-v1.0。"""
+    """不传 formula_version 时默认 LM-Baker-v1.1。"""
     inp = _golden_input()
     res = calc_two_phase(inp)
 

@@ -1,26 +1,22 @@
 /**
- * PipeComputePage — PIPE 计算界面（P45-3-5 / Task 32）。
+ * PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。
  *
- * SPEC §7.11.2：
- * - 输入分组：物流 / 管道 / 管件 / 设计条件 / 等级 / 绝热 / 其他
- * - 结果 Tab：管径 / 壁厚 / 压降 / 流速 + 两相流子表
- * - 写回状态点按钮
+ * 输入分组参照 `sample/piping cal.xlsx`：
+ * - 物流 / 管道号
+ * - 几何（直管长度、粗糙度、许用压降、内径/DN、流速与 100m 压降限值）
+ * - 管件（类型 + 数量，后端按 Crane K 值计算局部阻力与当量长度）
+ * - 设计条件 / 绝热
+ * - 单相流核算（流量系数、密度/粘度、温度/压力、管径核算）
+ * - 混相流核算（气液流量、密度、粘度、表面张力、压力、均相密度）
  *
- * Props：
- *   pipeClasses: { pipe_class_id: string; code: string }[]   // 等级下拉
- *   streams: { stream_id: string; tag_number: string; sign_status: string }[]
- *   onCalculate?: (input: PipeInput) => PipeResult | null | undefined
- *   onWriteBack?: (input: PipeInput, result: PipeResult) => void
- *
- * V1：默认 in-memory mock 计算（恒等/常量）；P5-1 后由真实 calculate 端点替换。
+ * 结果展示：管径、压降、流速、雷诺数、摩擦系数、当量长度、100m 压降、
+ * 流型、出口压力、校核结果与置信度。
  */
 import { useState } from 'react';
-import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
 import {
   Alert,
   Button,
   Card,
-  Checkbox,
   Col,
   Descriptions,
   Form,
@@ -36,47 +32,40 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
+import { api } from '../../api/client';
+import { errorText } from '../../api/errors';
+import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
 import {
-  COMPUTE_HEADER_STYLE,
-  COMPUTE_PAGE_STYLE,
-  COMPUTE_PANE_STYLE,
-  COMPUTE_SPLIT_ROW_STYLE,
-} from '../../components/common/computeLayout';
-import { isCalcSelectableStreamStatus, resolveStreamPhase, streamPhaseLabel, type Stream } from '../../types/stream';
+  computeStreamLabel,
+  useComputeStreams,
+  type ComputeStreamLite,
+} from '../../hooks/useComputeStreams';
+import { useProjectScope } from '../../hooks/useProjectScope';
+import { isCalcSelectableStreamStatus, resolveStreamPhase, streamPhaseLabel } from '../../types/stream';
 import type {
+  PipeFitting,
+  PipeFlowMode,
   PipeInput,
   PipeResult,
   TwoPhasePattern,
 } from '../../types/pipe';
+import {
+  FITTING_OPTIONS,
+  fittingEquivalentLengthM,
+  fittingsKSum,
+  toApiFittings,
+  type FittingKind,
+} from '../../utils/fittings';
 
 interface PipeClassLite {
   pipe_class_id: string;
   code: string;
 }
 
-/**
- * 下拉里只需要这几列 —— 但**字段名必须来自契约**。
- *
- * ⚠️ 此前 `tag_number` 是前端编的（物流没有位号，契约 `StreamResponse`
- * 无此字段），而真值 `stream_name` 恰好是同一个位置该有的东西 ⇒
- * 下拉里所有项的标签都是 `undefined`。同 bug-189 一族。
- */
-interface StreamLite {
-  stream_id: string;
-  stream_name: string;
-  sign_status: string;
-  phase?: Stream['phase'];
-}
-
 interface Props {
   pipeClasses: PipeClassLite[];
-  streams: StreamLite[];
+  streams?: ComputeStreamLite[];
   onCalculate?: (input: PipeInput) => PipeResult | null | undefined;
-  /** 失败时返回 `null` 或 `undefined` **都**表示「空」—— 页面里的守卫是
-   *  `if (!r)`，两者走同一条 `计算失败：返回空` 分支。真实调用方会是
-   *  fetch 包装器，失败时自然返回 null，所以类型必须收它；此前只写
-   *  `| undefined`，于是「返回 null 走失败分支」这件事被 `tsc` 禁止，
-   *  三个页面测试只能靠 `as` 或报错硬绕。 */
   onWriteBack?: (input: PipeInput, result: PipeResult) => void;
 }
 
@@ -89,36 +78,301 @@ const FLOW_PATTERN_LABEL: Record<TwoPhasePattern, string> = {
   NONE: '单相',
 };
 
-function defaultMockResult(input: PipeInput): PipeResult {
-  const baseDiameter = Math.max(50, Math.sqrt(input.allowable_dp_kpa) * 10);
-  const isTwoPhase = (input.design_temperature_c > 200) && (input.length_m > 100);
-  return {
-    diameter_mm: Math.round(baseDiameter),
-    wall_thickness_mm: 6.0,
-    dp_kpa: input.allowable_dp_kpa * 0.85,
-    velocity_m_s: 1.8,
-    flow_pattern: isTwoPhase ? 'ANNULAR' : 'NONE',
-    two_phase: isTwoPhase ? { pattern: 'ANNULAR', liquid_holdup: 0.4 } : undefined,
+const DEFAULT_INPUT: Partial<PipeInput> = {
+  roughness_mm: 0.046,
+  length_m: 100,
+  allowable_dp_kpa: 50,
+  allowable_dp_per_100m_kpa: 50,
+  velocity_limit_m_s: 3,
+  design_pressure_mpa: 1.6,
+  design_temperature_c: 60,
+  corrosion_allowance_mm: 1.5,
+  flow_mode: 'SINGLE',
+  fluid_character: '液体',
+  pipe_type: '工艺管道',
+  operating_temperature_c: 25,
+  operating_pressure_bar: 5,
+  vapour_fraction: 0,
+  normal_mass_flow_kg_h: 10000,
+  max_flow_factor: 1.1,
+  density_kg_m3: 1000,
+  viscosity_cst: 1,
+  viscosity_cp: 1,
+  inner_diameter_mm: 100,
+  selected_dn: 100,
+  gas_mass_flow_kg_h: 0,
+  gas_density_kg_m3: 10,
+  gas_viscosity_cp: 0.02,
+  gas_adiabatic_index: 1.4,
+  liquid_mass_flow_kg_h: 10000,
+  liquid_density_kg_m3: 1000,
+  liquid_viscosity_cp: 1,
+  surface_tension_dyne_cm: 20,
+  inlet_pressure_bar: 5,
+  outlet_pressure_bar: 4.5,
+  fittings: [],
+};
+
+function normalizePattern(p: string | null | undefined): TwoPhasePattern {
+  if (p === 'STRATIFIED' || p === 'WAVE' || p === 'ANNULAR' || p === 'SLUG' || p === 'MIST') {
+    return p;
+  }
+  return 'NONE';
+}
+
+function NumField({
+  label,
+  testId,
+  value,
+  onChange,
+  step,
+  min,
+  max,
+  addonAfter,
+}: {
+  label: string;
+  testId?: string;
+  value: number | undefined;
+  onChange: (v: number) => void;
+  step?: number;
+  min?: number;
+  max?: number;
+  addonAfter?: string;
+}): JSX.Element {
+  return (
+    <Form.Item label={label}>
+      <InputNumber
+        data-testid={testId}
+        value={value}
+        step={step ?? 1}
+        min={min}
+        max={max}
+        addonAfter={addonAfter}
+        style={{ width: '100%' }}
+        onChange={(v) => onChange(v ?? 0)}
+      />
+    </Form.Item>
+  );
+}
+
+function FittingRows({
+  rows,
+  onChange,
+}: {
+  rows: PipeFitting[];
+  onChange: (rows: PipeFitting[]) => void;
+}): JSX.Element {
+  const update = (idx: number, patch: Partial<PipeFitting>) => {
+    onChange(rows.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
   };
+  return (
+    <Space direction="vertical" style={{ width: '100%' }}>
+      {rows.map((row, idx) => (
+        <Space key={idx} align="start" style={{ width: '100%' }}>
+          <Select
+            style={{ width: 180 }}
+            value={row.type}
+            data-testid={`pipe-fitting-type-${idx}`}
+            onChange={(v) => update(idx, { type: v })}
+            options={FITTING_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+          />
+          <InputNumber
+            style={{ width: 100 }}
+            min={1}
+            value={row.quantity}
+            data-testid={`pipe-fitting-qty-${idx}`}
+            onChange={(v) => update(idx, { quantity: Math.max(1, v ?? 1) })}
+            addonAfter="个"
+          />
+          <Input
+            style={{ width: 110 }}
+            placeholder="规格/DN"
+            value={row.size}
+            onChange={(e) => update(idx, { size: e.target.value })}
+          />
+          <InputNumber
+            style={{ width: 110 }}
+            placeholder="K(选填)"
+            value={row.K}
+            onChange={(v) => update(idx, { K: v ?? undefined })}
+          />
+          <Button danger size="small" onClick={() => onChange(rows.filter((_, i) => i !== idx))}>
+            删除
+          </Button>
+        </Space>
+      ))}
+      <Button
+        type="dashed"
+        data-testid="pipe-add-fitting"
+        onClick={() =>
+          onChange([...rows, { type: 'elbow_90', quantity: 1, size: '' }])
+        }
+      >
+        + 添加管件
+      </Button>
+    </Space>
+  );
 }
 
 export function PipeComputePage({
   pipeClasses,
-  streams,
+  streams: streamsProp,
   onCalculate,
   onWriteBack,
 }: Props): JSX.Element {
+  const streams = useComputeStreams(streamsProp);
+  const { projectId, workspaceId } = useProjectScope();
   const [input, setInput] = useState<Partial<PipeInput>>({
-    roughness_mm: 0.046,
+    ...DEFAULT_INPUT,
     fittings: [],
     pipe_class_id: pipeClasses[0]?.pipe_class_id,
   });
   const [result, setResult] = useState<PipeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [calculating, setCalculating] = useState(false);
+
+  const patch = (p: Partial<PipeInput>) => setInput((s) => ({ ...s, ...p }));
 
   const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
 
-  const handleCalculate = () => {
+  const onSelectStream = (streamId: string) => {
+    const s = streams.find((x) => x.stream_id === streamId);
+    const phase = resolveStreamPhase(s ?? {});
+    const next: Partial<PipeInput> = { stream_id: streamId };
+    if (s) {
+      if (s.temp != null) {
+        next.operating_temperature_c = s.temp;
+        next.design_temperature_c = s.temp;
+      }
+      if (s.press != null) {
+        next.operating_pressure_bar = s.press * 10;
+        next.inlet_pressure_bar = s.press * 10;
+      }
+      if (s.mass_flow != null) next.normal_mass_flow_kg_h = s.mass_flow;
+      if (s.liquid_density != null) next.density_kg_m3 = s.liquid_density;
+      if (s.liquid_viscosity_dynamic != null) {
+        next.viscosity_cp = s.liquid_viscosity_dynamic * 1000;
+        if (s.liquid_density) {
+          next.viscosity_cst = (s.liquid_viscosity_dynamic * 1000 * 1000) / s.liquid_density;
+        }
+      }
+      if (phase === 'VAPOR') next.flow_mode = 'SINGLE';
+      if (phase === 'MIXED') next.flow_mode = 'TWO_PHASE';
+    }
+    setInput((prev) => ({ ...prev, ...next }));
+  };
+
+  const buildBackendBody = (finalInput: PipeInput) => {
+    const mode: PipeFlowMode = finalInput.flow_mode ?? 'SINGLE';
+    const lengthM = Math.max(0.001, finalInput.length_m);
+    const diameterM = Math.max(
+      0.001,
+      (finalInput.inner_diameter_mm ?? finalInput.selected_dn ?? 100) / 1000,
+    );
+    const fittingRows = (finalInput.fittings ?? [])
+      .filter((f) => f.quantity > 0)
+      .map((f) => ({
+        type: f.type as FittingKind,
+        quantity: f.quantity,
+        ...(f.K !== undefined ? { K: f.K } : {}),
+      }));
+    const roughnessM = Math.max(0, (finalInput.roughness_mm ?? 0.046) / 1000);
+    const pBar = finalInput.operating_pressure_bar ?? finalInput.inlet_pressure_bar ?? 0;
+    const inletPressurePa = pBar * 1e5 + 101325;
+    const tempK = (finalInput.operating_temperature_c ?? 25) + 273.15;
+    const tag = finalInput.pipe_no;
+
+    if (mode === 'TWO_PHASE') {
+      const gasKgH = finalInput.gas_mass_flow_kg_h ?? 0;
+      const liquidKgH = finalInput.liquid_mass_flow_kg_h ?? 0;
+      const gasKgS = gasKgH / 3600;
+      const liquidKgS = liquidKgH / 3600;
+      const totalKgS = gasKgS + liquidKgS;
+      const gasRho = finalInput.gas_density_kg_m3 ?? 10;
+      const liquidRho = finalInput.liquid_density_kg_m3 ?? 1000;
+      const homogeneousRho =
+        finalInput.homogeneous_density_kg_m3 && finalInput.homogeneous_density_kg_m3 > 0
+          ? finalInput.homogeneous_density_kg_m3
+          : (() => {
+              const gasVol = gasRho > 0 ? gasKgS / gasRho : 0;
+              const liqVol = liquidRho > 0 ? liquidKgS / liquidRho : 0;
+              return gasVol + liqVol > 0 ? totalKgS / (gasVol + liqVol) : liquidRho;
+            })();
+      const liqVisc = Math.max(1e-6, (finalInput.liquid_viscosity_cp ?? 1) * 1e-3);
+      const inp = finalInput.inlet_pressure_bar ?? pBar;
+      return {
+        project_id: projectId,
+        workspace_id: workspaceId,
+        source_stream_id: finalInput.stream_id,
+        tag_number: tag,
+        inlet_pressure_pa: inp * 1e5 + 101325,
+        inlet_temperature_K: tempK,
+        parallel_branches: 1,
+        segments: [
+          {
+            fluid_phase: 'TWO_PHASE',
+            mass_flow_kg_s: totalKgS,
+            density_kg_m3: homogeneousRho,
+            viscosity_pa_s: liqVisc,
+            pipe_diameter_m: diameterM,
+            pipe_roughness_m: roughnessM,
+            length_m: lengthM,
+            inclination_deg: 0,
+            elevation_change_m: 0,
+            surface_tension_n_m: Math.max(
+              1e-6,
+              (finalInput.surface_tension_dyne_cm ?? 20) * 1e-3,
+            ),
+            liquid_density_kg_m3: liquidRho,
+            liquid_viscosity_pa_s: liqVisc,
+            gas_density_kg_m3: gasRho,
+            gas_viscosity_pa_s: Math.max(1e-6, (finalInput.gas_viscosity_cp ?? 0.02) * 1e-3),
+            liquid_mass_flow_kg_s: liquidKgS,
+            gas_mass_flow_kg_s: gasKgS,
+            fittings: [],
+          },
+        ],
+      };
+    }
+
+    const maxMass =
+      finalInput.max_mass_flow_kg_h && finalInput.max_mass_flow_kg_h > 0
+        ? finalInput.max_mass_flow_kg_h
+        : (finalInput.normal_mass_flow_kg_h ?? 0) * (finalInput.max_flow_factor ?? 1.1);
+    const density = Math.max(0.001, finalInput.density_kg_m3 ?? 1000);
+    const viscCp =
+      finalInput.viscosity_cp ??
+      ((finalInput.viscosity_cst ?? 1) * density) / 1000;
+    const viscosity = Math.max(1e-6, viscCp * 1e-3);
+    const fluidPhase = finalInput.vapour_fraction && finalInput.vapour_fraction > 0.5
+      ? 'VAPOR'
+      : 'LIQUID';
+    return {
+      project_id: projectId,
+      workspace_id: workspaceId,
+      source_stream_id: finalInput.stream_id,
+      tag_number: tag,
+      inlet_pressure_pa: inletPressurePa,
+      inlet_temperature_K: tempK,
+      parallel_branches: 1,
+      segments: [
+        {
+          fluid_phase: fluidPhase,
+          mass_flow_kg_s: maxMass / 3600,
+          density_kg_m3: density,
+          viscosity_pa_s: viscosity,
+          pipe_diameter_m: diameterM,
+          pipe_roughness_m: roughnessM,
+          length_m: lengthM,
+          inclination_deg: 0,
+          elevation_change_m: 0,
+          fittings: toApiFittings(fittingRows),
+        },
+      ],
+    };
+  };
+
+  const handleCalculate = async () => {
     if (!input.stream_id || !input.pipe_no) {
       setError('请选择物流并填写管道号');
       return;
@@ -126,16 +380,117 @@ export function PipeComputePage({
     setError(null);
     const finalInput = input as PipeInput;
     try {
-      const r = onCalculate ? onCalculate(finalInput) : defaultMockResult(finalInput);
-      if (!r) {
-        setError('计算失败：返回空');
-        setResult(null);
+      if (onCalculate) {
+        const r = onCalculate(finalInput);
+        if (!r) {
+          setError('计算失败：返回空');
+          setResult(null);
+          return;
+        }
+        setResult(r);
         return;
       }
-      setResult(r);
+      if (!projectId || !workspaceId) {
+        setError('缺少项目 / 工作区上下文，无法调用后端计算');
+        return;
+      }
+      setCalculating(true);
+      const body = buildBackendBody(finalInput);
+      const { data } = await api.post<{
+        chain_result_id: string;
+        outlet_stream_id: string;
+        record_hash: string;
+        result: Record<string, unknown>;
+      }>('/pipe/calc-chain', body);
+      const res = data.result as {
+        total_dp_pa: number;
+        total_length_m: number;
+        total_K: number;
+        dp_per_segment_pa: number[];
+        need_two_phase: boolean;
+        velocity_m_s: number;
+        reynolds: number;
+        friction_factor: number;
+        flow_pattern: string | null;
+        outlet_pressure_pa: number;
+        pressure_gradient_kpa_m: number;
+        flow_regimes: string[];
+        check_result: string;
+        check_result_reason: string | null;
+        confidence: string;
+      };
+      const mode: PipeFlowMode = finalInput.flow_mode ?? 'SINGLE';
+      const diameterMm = finalInput.inner_diameter_mm ?? finalInput.selected_dn ?? 100;
+      const diameterM = diameterMm / 1000;
+      const totalK = res.total_K ?? 0;
+      const f = res.friction_factor ?? 0;
+      const equiv =
+        mode === 'SINGLE' && f > 0
+          ? (totalK * diameterM) / f
+          : fittingEquivalentLengthM(
+              (finalInput.fittings ?? []).map((x) => ({
+                type: x.type as FittingKind,
+                quantity: x.quantity,
+                K: x.K,
+              })),
+              diameterM,
+              f || 0.02,
+            );
+      const pattern = normalizePattern(res.flow_pattern);
+      const dpKpa = res.total_dp_pa / 1000;
+      const dpPer100m =
+        res.pressure_gradient_kpa_m > 0
+          ? res.pressure_gradient_kpa_m * 100
+          : (dpKpa * 100) / Math.max(0.001, finalInput.length_m);
+      const maxMass =
+        mode === 'TWO_PHASE'
+          ? (finalInput.gas_mass_flow_kg_h ?? 0) + (finalInput.liquid_mass_flow_kg_h ?? 0)
+          : finalInput.max_mass_flow_kg_h && finalInput.max_mass_flow_kg_h > 0
+            ? finalInput.max_mass_flow_kg_h
+            : (finalInput.normal_mass_flow_kg_h ?? 0) * (finalInput.max_flow_factor ?? 1.1);
+      const density =
+        mode === 'TWO_PHASE'
+          ? finalInput.homogeneous_density_kg_m3 ?? finalInput.liquid_density_kg_m3 ?? 1000
+          : finalInput.density_kg_m3 ?? 1000;
+      const out: PipeResult = {
+        diameter_mm: diameterMm,
+        wall_thickness_mm: finalInput.corrosion_allowance_mm ?? 0,
+        dp_kpa: dpKpa,
+        velocity_m_s: res.velocity_m_s,
+        flow_pattern: pattern,
+        two_phase:
+          mode === 'TWO_PHASE' && pattern !== 'NONE'
+            ? { pattern: pattern as Exclude<TwoPhasePattern, 'NONE'>, liquid_holdup: 0 }
+            : undefined,
+        chain_result_id: data.chain_result_id,
+        outlet_stream_id: data.outlet_stream_id,
+        record_hash: data.record_hash,
+        total_dp_pa: res.total_dp_pa,
+        total_length_m: res.total_length_m,
+        total_K: totalK,
+        dp_per_segment_pa: res.dp_per_segment_pa,
+        need_two_phase: res.need_two_phase,
+        reynolds: res.reynolds,
+        friction_factor: f,
+        outlet_pressure_pa: res.outlet_pressure_pa,
+        pressure_gradient_kpa_m: res.pressure_gradient_kpa_m,
+        flow_regimes: res.flow_regimes,
+        check_result: res.check_result,
+        check_result_reason: res.check_result_reason,
+        confidence: res.confidence,
+        equivalent_length_m: equiv,
+        dp_per_100m_kpa: dpPer100m,
+        mass_flow_kg_s: maxMass / 3600,
+        mass_flow_kg_h: maxMass,
+        density_kg_m3: density,
+        max_flow_m3_h: density > 0 ? maxMass / density : 0,
+      };
+      setResult(out);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : '未知错误');
+      setError(errorText(e, e instanceof Error ? e.message : '计算失败'));
       setResult(null);
+    } finally {
+      setCalculating(false);
     }
   };
 
@@ -143,7 +498,7 @@ export function PipeComputePage({
     streams,
     streamId: input.stream_id,
     hasResult: result !== null,
-    onRecalc: handleCalculate,
+    onRecalc: () => void handleCalculate(),
   });
 
   const handleWriteBack = () => {
@@ -151,15 +506,40 @@ export function PipeComputePage({
     onWriteBack?.(input as PipeInput, result);
   };
 
+  const fittingRows = (input.fittings ?? []) as PipeFitting[];
+  const diameterM = ((input.inner_diameter_mm ?? input.selected_dn ?? 100) / 1000) || 0.1;
+  const localEqLen =
+    result?.equivalent_length_m ??
+    fittingEquivalentLengthM(
+      fittingRows.map((f) => ({
+        type: f.type as FittingKind,
+        quantity: f.quantity,
+        K: f.K,
+      })),
+      diameterM,
+      result?.friction_factor || 0.02,
+    );
+  const localK = result?.total_K ?? fittingsKSum(
+    fittingRows.map((f) => ({
+      type: f.type as FittingKind,
+      quantity: f.quantity,
+      K: f.K,
+    })),
+  );
+  const isTwoPhaseMode = (input.flow_mode ?? 'SINGLE') === 'TWO_PHASE';
+
   return (
-    <div data-testid="pipe-compute-page" style={COMPUTE_PAGE_STYLE}>
-      <div style={COMPUTE_HEADER_STYLE}>
+    <div data-testid="pipe-compute-page">
       <PageHeader
         title="PIPE 计算"
         module="PIPE"
         actions={
           <Space>
-            <Button data-testid="pipe-calculate" onClick={handleCalculate}>
+            <Button
+              data-testid="pipe-calculate"
+              loading={calculating}
+              onClick={() => void handleCalculate()}
+            >
               计算
             </Button>
             <Button
@@ -173,10 +553,9 @@ export function PipeComputePage({
           </Space>
         }
       />
-      </div>
 
-      <Row gutter={16} style={COMPUTE_SPLIT_ROW_STYLE}>
-        <Col span={12} style={COMPUTE_PANE_STYLE}>
+      <Row gutter={16}>
+        <Col span={12}>
           <Card title="输入条件" size="small">
             {error && (
               <Alert
@@ -200,18 +579,22 @@ export function PipeComputePage({
                           data-testid="pipe-stream-select"
                           placeholder="选择物流（DRAFT / CHECKED）"
                           value={input.stream_id}
-                          onChange={(v) => setInput((s) => ({ ...s, stream_id: v }))}
+                          onChange={onSelectStream}
                           options={calcStreams.map((s) => ({
                             value: s.stream_id,
-                            label: `${s.stream_name}${resolveStreamPhase(s) ? ` (${streamPhaseLabel(resolveStreamPhase(s))})` : ''}`,
+                            label: `${computeStreamLabel(s)}${
+                              resolveStreamPhase(s)
+                                ? ` (${streamPhaseLabel(resolveStreamPhase(s))})`
+                                : ''
+                            }`,
                           }))}
                         />
                       </Form.Item>
-                      <Form.Item label="管道号" required>
+                      <Form.Item label="管线编号" required>
                         <Input
                           data-testid="pipe-no-input"
                           value={input.pipe_no ?? ''}
-                          onChange={(e) => setInput((s) => ({ ...s, pipe_no: e.target.value }))}
+                          onChange={(e) => patch({ pipe_no: e.target.value })}
                           placeholder="如 P-101-A"
                         />
                       </Form.Item>
@@ -219,21 +602,32 @@ export function PipeComputePage({
                         <Input
                           data-testid="pipe-start"
                           value={input.start_point ?? ''}
-                          onChange={(e) => setInput((s) => ({ ...s, start_point: e.target.value }))}
+                          onChange={(e) => patch({ start_point: e.target.value })}
                         />
                       </Form.Item>
                       <Form.Item label="终点">
                         <Input
                           data-testid="pipe-end"
                           value={input.end_point ?? ''}
-                          onChange={(e) => setInput((s) => ({ ...s, end_point: e.target.value }))}
+                          onChange={(e) => patch({ end_point: e.target.value })}
                         />
                       </Form.Item>
                       <Form.Item label="P&ID 参考">
                         <Input
                           data-testid="pipe-pid-ref"
                           value={input.pid_ref ?? ''}
-                          onChange={(e) => setInput((s) => ({ ...s, pid_ref: e.target.value }))}
+                          onChange={(e) => patch({ pid_ref: e.target.value })}
+                        />
+                      </Form.Item>
+                      <Form.Item label="核算类型">
+                        <Select
+                          data-testid="pipe-flow-mode"
+                          value={input.flow_mode ?? 'SINGLE'}
+                          onChange={(v) => patch({ flow_mode: v })}
+                          options={[
+                            { value: 'SINGLE', label: '单相流管径核算' },
+                            { value: 'TWO_PHASE', label: '混相流管径核算' },
+                          ]}
                         />
                       </Form.Item>
                     </Form>
@@ -244,28 +638,328 @@ export function PipeComputePage({
                   label: <span data-testid="pipe-input-tab-geometry">几何</span>,
                   children: (
                     <Form layout="vertical">
-                      <Form.Item label="长度 (m)">
-                        <InputNumber
-                          data-testid="pipe-length"
-                          value={input.length_m}
-                          onChange={(v) => setInput((s) => ({ ...s, length_m: v ?? undefined }))}
+                      <NumField
+                        label="直管长度 (m)"
+                        testId="pipe-length"
+                        value={input.length_m}
+                        step={1}
+                        min={0}
+                        onChange={(v) => patch({ length_m: v })}
+                      />
+                      <NumField
+                        label="粗糙度 (mm)"
+                        testId="pipe-roughness"
+                        value={input.roughness_mm ?? 0.046}
+                        step={0.001}
+                        min={0}
+                        onChange={(v) => patch({ roughness_mm: v })}
+                      />
+                      <NumField
+                        label="许用压降 (kPa)"
+                        testId="pipe-allowable-dp"
+                        value={input.allowable_dp_kpa}
+                        step={1}
+                        min={0}
+                        onChange={(v) => patch({ allowable_dp_kpa: v })}
+                      />
+                      <NumField
+                        label="许用 100m 压降 (kPa/100m)"
+                        testId="pipe-allowable-dp-100m"
+                        value={input.allowable_dp_per_100m_kpa}
+                        step={1}
+                        min={0}
+                        onChange={(v) => patch({ allowable_dp_per_100m_kpa: v })}
+                      />
+                      <NumField
+                        label="管道内径 (mm)"
+                        testId="pipe-inner-diameter"
+                        value={input.inner_diameter_mm}
+                        step={1}
+                        min={1}
+                        onChange={(v) => patch({ inner_diameter_mm: v })}
+                      />
+                      <NumField
+                        label="选用管径 DN"
+                        testId="pipe-selected-dn"
+                        value={input.selected_dn}
+                        step={5}
+                        min={1}
+                        onChange={(v) => patch({ selected_dn: v })}
+                      />
+                      <NumField
+                        label="一般流速范围上限 (m/s)"
+                        testId="pipe-velocity-limit"
+                        value={input.velocity_limit_m_s}
+                        step={0.1}
+                        min={0}
+                        onChange={(v) => patch({ velocity_limit_m_s: v })}
+                      />
+                    </Form>
+                  ),
+                },
+                {
+                  key: 'fittings',
+                  label: '管件',
+                  children: (
+                    <Form layout="vertical">
+                      <Form.Item
+                        label="管件列表（类型 / 数量 / 规格；局部阻力按 Crane K 值计算）"
+                      >
+                        <FittingRows
+                          rows={fittingRows}
+                          onChange={(rows) => patch({ fittings: rows })}
                         />
                       </Form.Item>
-                      <Form.Item label="粗糙度 (mm)">
-                        <InputNumber
-                          data-testid="pipe-roughness"
-                          value={input.roughness_mm ?? 0.046}
-                          step={0.001}
-                          onChange={(v) => setInput((s) => ({ ...s, roughness_mm: v ?? 0.046 }))}
-                        />
-                      </Form.Item>
-                      <Form.Item label="许用压降 (kPa)">
-                        <InputNumber
-                          data-testid="pipe-allowable-dp"
-                          value={input.allowable_dp_kpa}
-                          onChange={(v) => setInput((s) => ({ ...s, allowable_dp_kpa: v ?? undefined }))}
-                        />
-                      </Form.Item>
+                      <Descriptions size="small" column={2} data-testid="pipe-fitting-summary">
+                        <Descriptions.Item label="总局部阻力系数 K">
+                          {localK.toFixed(3)}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="管件当量长度 (m)">
+                          {localEqLen.toFixed(2)}
+                        </Descriptions.Item>
+                      </Descriptions>
+                    </Form>
+                  ),
+                },
+                {
+                  key: 'single',
+                  label: '单相流',
+                  children: (
+                    <Form layout="vertical">
+                      <Row gutter={12}>
+                        <Col span={12}>
+                          <Form.Item label="介质名称">
+                            <Input
+                              data-testid="pipe-fluid-name"
+                              value={input.fluid_name ?? ''}
+                              onChange={(e) => patch({ fluid_name: e.target.value })}
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item label="流体性质">
+                            <Input
+                              data-testid="pipe-fluid-character"
+                              value={input.fluid_character ?? ''}
+                              onChange={(e) => patch({ fluid_character: e.target.value })}
+                            />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="输送温度 (°C)"
+                            testId="pipe-operating-temp"
+                            value={input.operating_temperature_c}
+                            step={1}
+                            onChange={(v) => patch({ operating_temperature_c: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="操作压力 (bar)"
+                            testId="pipe-operating-pressure"
+                            value={input.operating_pressure_bar}
+                            step={0.1}
+                            min={0}
+                            onChange={(v) => patch({ operating_pressure_bar: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="正常质量流量 (kg/h)"
+                            testId="pipe-normal-mass-flow"
+                            value={input.normal_mass_flow_kg_h}
+                            step={100}
+                            min={0}
+                            onChange={(v) => patch({ normal_mass_flow_kg_h: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="最大流量系数"
+                            testId="pipe-max-flow-factor"
+                            value={input.max_flow_factor}
+                            step={0.05}
+                            min={0}
+                            onChange={(v) => patch({ max_flow_factor: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="最大质量流量 (kg/h，留空按系数计算)"
+                            testId="pipe-max-mass-flow"
+                            value={input.max_mass_flow_kg_h}
+                            step={100}
+                            min={0}
+                            onChange={(v) => patch({ max_mass_flow_kg_h: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="输送密度 (kg/m³)"
+                            testId="pipe-density"
+                            value={input.density_kg_m3}
+                            step={10}
+                            min={0.001}
+                            onChange={(v) => patch({ density_kg_m3: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="动力粘度 (cP)"
+                            testId="pipe-viscosity-cp"
+                            value={input.viscosity_cp}
+                            step={0.1}
+                            min={0}
+                            onChange={(v) => patch({ viscosity_cp: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="运动粘度 (cSt)"
+                            testId="pipe-viscosity-cst"
+                            value={input.viscosity_cst}
+                            step={0.1}
+                            min={0}
+                            onChange={(v) =>
+                              patch({
+                                viscosity_cst: v,
+                                viscosity_cp: (v * (input.density_kg_m3 ?? 1000)) / 1000,
+                              })
+                            }
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="汽化率 (0~1)"
+                            testId="pipe-vapour-fraction"
+                            value={input.vapour_fraction}
+                            step={0.05}
+                            min={0}
+                            max={1}
+                            onChange={(v) => patch({ vapour_fraction: v })}
+                          />
+                        </Col>
+                      </Row>
+                    </Form>
+                  ),
+                },
+                {
+                  key: 'multiphase',
+                  label: '混相流',
+                  children: (
+                    <Form layout="vertical">
+                      <Row gutter={12}>
+                        <Col span={12}>
+                          <NumField
+                            label="气相质量流量 qmg (kg/h)"
+                            testId="pipe-gas-mass-flow"
+                            value={input.gas_mass_flow_kg_h}
+                            step={100}
+                            min={0}
+                            onChange={(v) => patch({ gas_mass_flow_kg_h: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="气相密度 ρg (kg/m³)"
+                            testId="pipe-gas-density"
+                            value={input.gas_density_kg_m3}
+                            step={0.1}
+                            min={0.001}
+                            onChange={(v) => patch({ gas_density_kg_m3: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="气相粘度 (cP)"
+                            testId="pipe-gas-viscosity"
+                            value={input.gas_viscosity_cp}
+                            step={0.01}
+                            min={0}
+                            onChange={(v) => patch({ gas_viscosity_cp: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="绝热指数"
+                            testId="pipe-gas-k"
+                            value={input.gas_adiabatic_index}
+                            step={0.05}
+                            onChange={(v) => patch({ gas_adiabatic_index: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="液相质量流量 qml (kg/h)"
+                            testId="pipe-liquid-mass-flow"
+                            value={input.liquid_mass_flow_kg_h}
+                            step={100}
+                            min={0}
+                            onChange={(v) => patch({ liquid_mass_flow_kg_h: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="液相密度 ρl (kg/m³)"
+                            testId="pipe-liquid-density"
+                            value={input.liquid_density_kg_m3}
+                            step={10}
+                            min={0.001}
+                            onChange={(v) => patch({ liquid_density_kg_m3: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="液相粘度 (cP)"
+                            testId="pipe-liquid-viscosity"
+                            value={input.liquid_viscosity_cp}
+                            step={0.1}
+                            min={0}
+                            onChange={(v) => patch({ liquid_viscosity_cp: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="表面张力 (dyne/cm)"
+                            testId="pipe-surface-tension"
+                            value={input.surface_tension_dyne_cm}
+                            step={1}
+                            min={0}
+                            onChange={(v) => patch({ surface_tension_dyne_cm: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="进口压力 (bar)"
+                            testId="pipe-inlet-pressure"
+                            value={input.inlet_pressure_bar}
+                            step={0.1}
+                            min={0}
+                            onChange={(v) => patch({ inlet_pressure_bar: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="出口压力 (bar)"
+                            testId="pipe-outlet-pressure"
+                            value={input.outlet_pressure_bar}
+                            step={0.1}
+                            min={0}
+                            onChange={(v) => patch({ outlet_pressure_bar: v })}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <NumField
+                            label="均相密度 (kg/m³，留空自动)"
+                            testId="pipe-homogeneous-density"
+                            value={input.homogeneous_density_kg_m3}
+                            step={10}
+                            min={0}
+                            onChange={(v) => patch({ homogeneous_density_kg_m3: v })}
+                          />
+                        </Col>
+                      </Row>
                     </Form>
                   ),
                 },
@@ -274,34 +968,48 @@ export function PipeComputePage({
                   label: <span data-testid="pipe-input-tab-design">设计条件</span>,
                   children: (
                     <Form layout="vertical">
-                      <Form.Item label="设计压力 (MPa)">
-                        <InputNumber
-                          data-testid="pipe-design-p"
-                          value={input.design_pressure_mpa}
-                          onChange={(v) => setInput((s) => ({ ...s, design_pressure_mpa: v ?? undefined }))}
-                        />
-                      </Form.Item>
-                      <Form.Item label="设计温度 (°C)">
-                        <InputNumber
-                          data-testid="pipe-design-t"
-                          value={input.design_temperature_c}
-                          onChange={(v) => setInput((s) => ({ ...s, design_temperature_c: v ?? undefined }))}
-                        />
-                      </Form.Item>
-                      <Form.Item label="腐蚀余量 (mm)">
-                        <InputNumber
-                          data-testid="pipe-corrosion"
-                          value={input.corrosion_allowance_mm}
-                          step={0.5}
-                          onChange={(v) => setInput((s) => ({ ...s, corrosion_allowance_mm: v ?? undefined }))}
-                        />
-                      </Form.Item>
+                      <NumField
+                        label="设计压力 (MPa)"
+                        testId="pipe-design-p"
+                        value={input.design_pressure_mpa}
+                        step={0.1}
+                        onChange={(v) => patch({ design_pressure_mpa: v })}
+                      />
+                      <NumField
+                        label="设计温度 (°C)"
+                        testId="pipe-design-t"
+                        value={input.design_temperature_c}
+                        step={5}
+                        onChange={(v) => patch({ design_temperature_c: v })}
+                      />
+                      <NumField
+                        label="腐蚀余量 (mm)"
+                        testId="pipe-corrosion"
+                        value={input.corrosion_allowance_mm}
+                        step={0.5}
+                        onChange={(v) => patch({ corrosion_allowance_mm: v })}
+                      />
                       <Form.Item label="管道等级">
                         <Select
                           data-testid="pipe-class-select"
                           value={input.pipe_class_id}
-                          onChange={(v) => setInput((s) => ({ ...s, pipe_class_id: v }))}
-                          options={pipeClasses.map((p) => ({ value: p.pipe_class_id, label: p.code }))}
+                          onChange={(v) => patch({ pipe_class_id: v })}
+                          options={pipeClasses.map((p) => ({
+                            value: p.pipe_class_id,
+                            label: p.code,
+                          }))}
+                        />
+                      </Form.Item>
+                      <Form.Item label="管道类型">
+                        <Input
+                          value={input.pipe_type ?? ''}
+                          onChange={(e) => patch({ pipe_type: e.target.value })}
+                        />
+                      </Form.Item>
+                      <Form.Item label="管道等级（文本）">
+                        <Input
+                          value={input.pipe_grade ?? ''}
+                          onChange={(e) => patch({ pipe_grade: e.target.value })}
                         />
                       </Form.Item>
                     </Form>
@@ -309,31 +1017,34 @@ export function PipeComputePage({
                 },
                 {
                   key: 'insulation',
-                  label: <span data-testid="pipe-input-tab-insulation">绝热 / 伴热</span>,
+                  label: <span data-testid="pipe-input-tab-insulation">绝热</span>,
                   children: (
                     <Form layout="vertical">
                       <Form.Item label="绝热代号">
                         <Input
                           data-testid="pipe-insulation-code"
                           value={input.insulation_code ?? ''}
-                          onChange={(e) => setInput((s) => ({ ...s, insulation_code: e.target.value }))}
+                          onChange={(e) => patch({ insulation_code: e.target.value })}
                         />
                       </Form.Item>
-                      <Form.Item label="绝热厚度 (mm)">
-                        <InputNumber
-                          data-testid="pipe-insulation-thickness"
-                          value={input.insulation_thickness_mm}
-                          onChange={(v) => setInput((s) => ({ ...s, insulation_thickness_mm: v ?? undefined }))}
-                        />
-                      </Form.Item>
-                      <Form.Item>
-                        <Checkbox
+                      <NumField
+                        label="绝热厚度 (mm)"
+                        testId="pipe-insulation-thickness"
+                        value={input.insulation_thickness_mm}
+                        step={5}
+                        min={0}
+                        onChange={(v) => patch({ insulation_thickness_mm: v })}
+                      />
+                      <Form.Item label="伴热">
+                        <Select
                           data-testid="pipe-heat-trace"
-                          checked={!!input.heat_trace}
-                          onChange={(e) => setInput((s) => ({ ...s, heat_trace: e.target.checked }))}
-                        >
-                          伴热
-                        </Checkbox>
+                          value={input.heat_trace ? 'yes' : 'no'}
+                          onChange={(v) => patch({ heat_trace: v === 'yes' })}
+                          options={[
+                            { value: 'no', label: '无' },
+                            { value: 'yes', label: '有' },
+                          ]}
+                        />
                       </Form.Item>
                     </Form>
                   ),
@@ -343,60 +1054,127 @@ export function PipeComputePage({
           </Card>
         </Col>
 
-        <Col span={12} style={COMPUTE_PANE_STYLE}>
+        <Col span={12}>
           <Card title="结果" size="small" data-testid="pipe-result-card">
             {!result && !error && (
-              <Typography.Text type="secondary">点击「计算」开始</Typography.Text>
+              <Typography.Text type="secondary">点击「计算」调用后端管道压降计算</Typography.Text>
             )}
             {result && (
-              <Space direction="vertical" size={16} style={{ width: '100%' }}>
-                <Row gutter={16}>
+              <Space direction="vertical" size={14} style={{ width: '100%' }}>
+                <Row gutter={12}>
                   <Col span={8}>
                     <Statistic
-                      title="管径 (mm)"
-                      value={result.diameter_mm}
-                      data-testid="pipe-result-diameter"
-                    />
-                  </Col>
-                  <Col span={8}>
-                    <Statistic
-                      title="壁厚 (mm)"
-                      value={result.wall_thickness_mm}
-                      precision={2}
+                      title="总压降 (kPa)"
+                      value={result.dp_kpa}
+                      precision={3}
+                      data-testid="pipe-result-dp"
                     />
                   </Col>
                   <Col span={8}>
                     <Statistic
                       title="流速 (m/s)"
                       value={result.velocity_m_s}
+                      precision={3}
+                      data-testid="pipe-result-velocity"
+                    />
+                  </Col>
+                  <Col span={8}>
+                    <Statistic
+                      title="100m 压降 (kPa)"
+                      value={result.dp_per_100m_kpa ?? 0}
                       precision={2}
+                      data-testid="pipe-result-dp100"
+                    />
+                  </Col>
+                </Row>
+                <Row gutter={12}>
+                  <Col span={8}>
+                    <Statistic
+                      title="雷诺数 Re"
+                      value={result.reynolds ?? 0}
+                      precision={0}
+                    />
+                  </Col>
+                  <Col span={8}>
+                    <Statistic
+                      title="摩擦系数 λ"
+                      value={result.friction_factor ?? 0}
+                      precision={5}
+                    />
+                  </Col>
+                  <Col span={8}>
+                    <Statistic
+                      title="管径 (mm)"
+                      value={result.diameter_mm}
+                      precision={0}
                     />
                   </Col>
                 </Row>
 
-                <Descriptions size="small" column={1}>
-                  <Descriptions.Item label="压降 (kPa)">
-                    {result.dp_kpa.toFixed(2)}
+                <Descriptions size="small" column={2} data-testid="pipe-result-details">
+                  <Descriptions.Item label="核算类型">
+                    {isTwoPhaseMode ? '混相流' : '单相流'}
                   </Descriptions.Item>
                   <Descriptions.Item label="流型">
-                    <Tag color={result.flow_pattern === 'NONE' ? 'blue' : 'orange'}>
-                      {FLOW_PATTERN_LABEL[result.flow_pattern]}
+                    <Tag>{FLOW_PATTERN_LABEL[result.flow_pattern]}</Tag>
+                  </Descriptions.Item>
+                  <Descriptions.Item label="总局部阻力系数 K">
+                    {(result.total_K ?? 0).toFixed(3)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="管件当量长度 (m)">
+                    {(result.equivalent_length_m ?? 0).toFixed(2)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="直管长度 (m)">
+                    {(result.total_length_m ?? input.length_m ?? 0).toFixed(2)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="压降梯度 (kPa/m)">
+                    {(result.pressure_gradient_kpa_m ?? 0).toFixed(3)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="最大质量流量 (kg/h)">
+                    {(result.mass_flow_kg_h ?? 0).toFixed(2)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="最大体积流量 (m³/h)">
+                    {(result.max_flow_m3_h ?? 0).toFixed(3)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="密度 (kg/m³)">
+                    {(result.density_kg_m3 ?? input.density_kg_m3 ?? 0).toFixed(2)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="动力粘度 (cP)">
+                    {(result.viscosity_cp ?? input.viscosity_cp ?? 0).toFixed(3)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="出口压力 (MPaA)">
+                    {((result.outlet_pressure_pa ?? 0) / 1e6).toFixed(4)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="校核结果">
+                    <Tag
+                      color={
+                        result.check_result === 'FAIL'
+                          ? 'red'
+                          : result.check_result === 'WARNING'
+                            ? 'orange'
+                            : 'green'
+                      }
+                    >
+                      {result.check_result ?? '—'}
+                      {result.check_result_reason ? `（${result.check_result_reason}）` : ''}
                     </Tag>
+                  </Descriptions.Item>
+                  <Descriptions.Item label="置信度">
+                    {result.confidence ?? '—'}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="流态">
+                    {(result.flow_regimes ?? []).join(', ') || '—'}
                   </Descriptions.Item>
                 </Descriptions>
 
                 {result.two_phase && (
-                  <Card
-                    size="small"
-                    title="两相流"
-                    data-testid="pipe-result-twophase"
-                  >
-                    <Descriptions size="small" column={1}>
+                  <Card size="small" title="两相流结果" data-testid="pipe-two-phase-card">
+                    <Descriptions size="small" column={2}>
                       <Descriptions.Item label="流型">
                         {FLOW_PATTERN_LABEL[result.two_phase.pattern]}
                       </Descriptions.Item>
                       <Descriptions.Item label="持液率">
-                        {result.two_phase.liquid_holdup.toFixed(3)}
+                        {result.two_phase.liquid_holdup}
                       </Descriptions.Item>
                     </Descriptions>
                   </Card>

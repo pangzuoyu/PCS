@@ -5,6 +5,7 @@
 - 壳体 5 段拆分：cylinder + heads + flanges + nozzles + saddles（formula_ref 子字段各自标注）
 - 总重 = shell_total + tube + baffle + channels
 - **V1.8 F-13-2**：fluids.chemicals 无对应函数，全部自研，不引 ChEDL 包装
+- **2026-12-22 复核**：`ht` 未安装且未声明依赖；`ht.hx` 无重量估算对应入口，本服务保持自研
 
 公式简版（生产应查 ASME / GB / NB 表，本 task 简化版供 MVP + 公式自洽）：
 - **cylinder**：薄壁圆筒展开面积 × 壁厚 × 密度

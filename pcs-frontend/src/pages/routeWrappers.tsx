@@ -26,7 +26,6 @@ import type { PipeNetGraph } from '../types/pipeNet';
 import type { ConfigAsset } from '../types/configAsset';
 import type { PipeInput, PipeLineListRow, PipeResult } from '../types/pipe';
 import type { FlashInput, FlashResult } from '../types/flash';
-import type { PumpInput, PumpResult } from '../types/pump';
 import { DEV_BEARER } from '../constants/env';
 import { STREAM_101 } from '../mocks/seed/ids';
 
@@ -327,6 +326,12 @@ export function StreamDetailRoute(): JSX.Element {
   // 与 `/state-points` 两个子资源），所以 props 全部留空 —— 页面用
   // 自己的 DEFAULT_* 兜底。要显示真实数据得先补端点，见 TODOS.md。
   const { id } = useParams<{ id: string }>();
+  const role = useAuth((s) => s.role);
+  const readOnly =
+    role !== null && !['DESIGNER', 'PROCESS_CONTROLLER', 'SYSTEM_ADMIN'].includes(role);
+  const canReview =
+    role !== null &&
+    ['CHECKER', 'REVIEWER', 'APPROVER', 'SYSTEM_ADMIN', 'PROCESS_CONTROLLER'].includes(role);
   // ⚠️ 兜底 id 走**常量**（批 S2l）—— 物流 id 是 uuid ⇒ ⇒ ⇒ 字面量会违约。
   const streamId = id ?? STREAM_101;
   // initial 传 null（而不是一个空 Stream）—— 缺失的值要显式失败/显示加载态，
@@ -339,6 +344,36 @@ export function StreamDetailRoute(): JSX.Element {
   const [obsoleteReason, setObsoleteReason] = useState('');
   const [obsoleting, setObsoleting] = useState(false);
   const [obsoleteError, setObsoleteError] = useState<string | null>(null);
+  const [reviewAction, setReviewAction] = useState<'approve' | 'reject' | null>(null);
+  const [reviewReason, setReviewReason] = useState('');
+  const [reviewing, setReviewing] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+
+  async function confirmReview(): Promise<void> {
+    if (!reviewAction || !stream) return;
+    if (reviewAction === 'reject' && reviewReason.trim().length === 0) return;
+    setReviewing(true);
+    setReviewError(null);
+    try {
+      if (reviewAction === 'approve') {
+        await streamApi.approve(stream.stream_id);
+      } else {
+        await streamApi.reject(stream.stream_id, reviewReason.trim());
+      }
+      setReviewAction(null);
+      setReviewReason('');
+      reload();
+    } catch (err) {
+      setReviewError(
+        describePcsError(
+          err,
+          reviewAction === 'approve' ? '批准物流失败' : '拒绝物流失败',
+        ),
+      );
+    } finally {
+      setReviewing(false);
+    }
+  }
 
   async function confirmObsolete(): Promise<void> {
     const reason = obsoleteReason.trim();
@@ -364,10 +399,28 @@ export function StreamDetailRoute(): JSX.Element {
     <>
       <StreamDetailPage
         stream={stream}
+        readOnly={readOnly}
         onObsolete={() => {
           setObsoleteError(null);
           setObsoleteOpen(true);
         }}
+        onApprove={
+          canReview
+            ? () => {
+                setReviewError(null);
+                setReviewAction('approve');
+              }
+            : undefined
+        }
+        onReject={
+          canReview
+            ? () => {
+                setReviewError(null);
+                setReviewReason('');
+                setReviewAction('reject');
+              }
+            : undefined
+        }
       />
       <Modal
         open={obsoleteOpen}
@@ -404,6 +457,54 @@ export function StreamDetailRoute(): JSX.Element {
             showIcon
             message={obsoleteError}
             data-testid="stream-detail-obsolete-error"
+            style={{ marginTop: 12 }}
+          />
+        )}
+      </Modal>
+      <Modal
+        open={reviewAction !== null}
+        destroyOnHidden
+        title={reviewAction === 'approve' ? '批准物流' : '拒绝物流'}
+        okText={reviewAction === 'approve' ? '确认批准' : '确认拒绝'}
+        okButtonProps={{
+          danger: reviewAction === 'reject',
+          disabled: reviewAction === 'reject' && reviewReason.trim().length === 0,
+          loading: reviewing,
+          'data-testid': 'stream-detail-review-confirm',
+        }}
+        cancelButtonProps={{ 'data-testid': 'stream-detail-review-cancel' }}
+        onOk={() => void confirmReview()}
+        onCancel={() => {
+          setReviewAction(null);
+          setReviewReason('');
+          setReviewError(null);
+        }}
+      >
+        {reviewAction === 'approve' ? (
+          <Typography.Paragraph>
+            确认批准物流「{stream.stream_name}」？批准后状态变为已校审。
+          </Typography.Paragraph>
+        ) : (
+          <>
+            <Typography.Paragraph>
+              确认拒绝物流「{stream.stream_name}」？请填写拒绝原因。
+            </Typography.Paragraph>
+            <Input.TextArea
+              data-testid="stream-detail-reject-reason"
+              value={reviewReason}
+              onChange={(e) => setReviewReason(e.target.value)}
+              placeholder="拒绝原因（必填）"
+              maxLength={500}
+              rows={3}
+            />
+          </>
+        )}
+        {reviewError && (
+          <Alert
+            type="error"
+            showIcon
+            message={reviewError}
+            data-testid="stream-detail-review-error"
             style={{ marginTop: 12 }}
           />
         )}
@@ -447,19 +548,12 @@ export function ToxicityRoute(): JSX.Element {
 export function FlashRoute(): JSX.Element {
   return (
     <FlashComputePage
-      streams={[]}
       onCalculate={(_input: FlashInput): FlashResult | undefined => undefined}
     />
   );
 }
 export function PipeRoute(): JSX.Element {
-  return (
-    <PipeComputePage
-      pipeClasses={[]}
-      streams={[]}
-      onCalculate={(_input: PipeInput): PipeResult | undefined => undefined}
-    />
-  );
+  return <PipeComputePage pipeClasses={[]} />;
 }
 // === 设备台账（P10-C · T3 · TODO-157）===
 //
@@ -520,12 +614,7 @@ export function PipeNetRoute(): JSX.Element {
   return <PipeNetTopologyPage graph={empty} />;
 }
 export function PumpRoute(): JSX.Element {
-  return (
-    <PumpComputePage
-      streams={[]}
-      onCalculate={(_input: PumpInput): PumpResult | undefined => undefined}
-    />
-  );
+  return <PumpComputePage />;
 }
 
 // === P5-1 VESSEL ===
@@ -559,7 +648,7 @@ export function SepEquipRoute(): JSX.Element {
 
 // === P5-3 PSV ===
 export function PsvRoute(): JSX.Element {
-  return <PsvComputePage streams={[]} projectStandard="API" />;
+  return <PsvComputePage projectStandard="API" />;
 }
 
 // === P5-4 HEAT ===

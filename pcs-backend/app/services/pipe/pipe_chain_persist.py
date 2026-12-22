@@ -85,7 +85,7 @@ def _json_safe(obj: Any) -> Any:
 
 # 默认 formula_version（占位标注；与 calc_method 字段独立；本表无 calc_method
 # 列，formula_version 仅作 finalize_calc_record 的 change_summary 元数据）
-_DEFAULT_FORMULA_VERSION: Final[str] = "DW+LM-Baker-v1.0"
+_DEFAULT_FORMULA_VERSION: Final[str] = "DW+LM-Baker-v1.1"
 
 # source_type（Stream.source_type 字符串列无 enum；与 P4-1-3 outlet_stream
 # 约定一致）

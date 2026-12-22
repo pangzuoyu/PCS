@@ -31,7 +31,7 @@ from app.models.calc import TwoPhaseResult as TwoPhaseResultRow
 from app.services.pipe.two_phase_service import TwoPhaseInput, TwoPhaseResult
 
 # 默认 formula_version（占位标注；与 calc_method 字段独立）
-_DEFAULT_FORMULA_VERSION: Final[str] = "LM-Baker-v1.0"
+_DEFAULT_FORMULA_VERSION: Final[str] = "LM-Baker-v1.1"
 
 
 async def persist_two_phase_result(

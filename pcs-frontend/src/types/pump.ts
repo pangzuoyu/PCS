@@ -1,28 +1,158 @@
 /**
- * PUMP 模块类型（P45-3-7 / Task 34）。
+ * PUMP 模块类型（P45-3-7 / Task 34，按详细计算表补充输入项）。
  *
- * SPEC §7.11.4：
- * - 输入：吸入口（容器压力/液位/管径/管件）+ 排出口（容器压力/静扬程/管径/管件）
- *       + 流量（normal/min/design）+ 效率（泵/电机）+ 控制阀压降
- * - 输出：扬程 / NPSH / 功率 / 设计压力 / 控制阀 Kv / 当量长度 / 压降分段
- *
- * TODO(api-migration): V1 极简版前端 mock props shape；P5-1 PumpCalculate
- * 端点冻结后由 src/types/api.d.ts 替换。
+ * 输入：基础信息（设备位号/用途/介质/Duty/物性/设计流量裕量）
+ *     + 泵规格（泵类型/中心线标高/转速/吸入叶轮形式/NPSH 裕量/扬程裕量）
+ *     + 吸入口（容器压力/液位/管径/管道长度/管件当量长度/可选管道号）
+ *     + 排出口（容器压力/静扬程/液位标高/管径/管道长度/管件/设备与流量元件压降）
+ *     + 流量（normal/min/design）+ 效率（泵/电机）+ 控制阀压降
+ * 输出：流量 / 吸入口与排出口压力扬程 / NPSH / 扬程 / 功率 / 设计压力 /
+ *     控制阀 Kv / 当量长度 / 压降分段。
  */
+
+export interface PumpGeneral {
+  equipment_number: string;
+  service: string;
+  fluid_pumped: string;
+  duty: string;
+  fluid_temperature_c: number;
+  max_temperature_c: number;
+  viscosity_cp: number;
+  density_kg_m3: number;
+  vapour_pressure_kpa: number;
+  normal_mass_flow_kg_h: number;
+  design_margin_flow_pct: number;
+  /** 额定流量系数（额定流量 / 正常流量，样本默认 1.1） */
+  rated_flow_factor?: number;
+  /** 最小流量系数（最小流量 / 正常流量，样本默认 0.5） */
+  min_flow_factor?: number;
+  /** 动粘度修正系数（高粘度修正用） */
+  viscosity_correction_factor?: number;
+}
+
+export interface PumpSpecs {
+  pump_type: 'CENTRIFUGAL' | 'MIXED_FLOW' | 'AXIAL' | 'RECIPROCATING' | 'POSITIVE_DISPLACEMENT';
+  centre_line_elevation_m: number;
+  speed_rpm: number;
+  suction_impeller_type: 'SINGLE_SUCTION' | 'DOUBLE_SUCTION';
+  npsh_design_margin_m: number;
+  required_npsh_m: number;
+  design_margin_head_pct: number;
+  api610_type?: string;
+  max_allowable_installation_height_m?: number;
+  motor_model?: string;
+  motor_rated_power_kw?: number;
+  motor_voltage_v?: number;
+  annual_operating_hours?: number;
+  working_standby?: string;
+  design_pressure_mpa?: number;
+}
 
 export interface PumpSuction {
   vessel_pressure_mpa: number;
+  /** 吸入液位标高（m，相对基准）；与泵中心线标高相减得静吸入高度。 */
   liquid_level_m: number;
   pipe_dn: number;
   fittings_json: Record<string, number>;
+  /** 可选：从管道计算模块（管道一览）选取的管道号。 */
+  pipe_no?: string;
+  pipe_length_m?: number;
+  fittings_equivalent_length_m?: number;
+  equipment_dp_kpa?: number;
+  /** 管件规格/类型/数量（后端按 K 计算局部阻力） */
+  fittings?: import('../utils/fittings').FittingRow[];
+  roughness_mm?: number;
+  /** 入口过滤器/设备分项压降 (kPa) */
+  strainer_dp_kpa?: number;
 }
 
-/** 泵排出口条件：排出容器压力 + 静扬程 + 管径 + 管件当量长度 JSON。 */
+/** 泵排出口条件：排出容器压力 + 静扬程 + 管径 + 管道/管件压降输入。 */
 export interface PumpDischarge {
   vessel_pressure_mpa: number;
   static_head_m: number;
   pipe_dn: number;
   fittings_json: Record<string, number>;
+  /** 可选：从管道计算模块（管道一览）选取的管道号。 */
+  pipe_no?: string;
+  /** 排出液位标高（m）；提供时优先于 static_head_m 参与静扬程计算。 */
+  liquid_level_elevation_m?: number;
+  pipe_length_m?: number;
+  fittings_equivalent_length_m?: number;
+  equipment_dp_kpa?: number;
+  flow_element_dp_kpa?: number;
+  fittings?: import('../utils/fittings').FittingRow[];
+  roughness_mm?: number;
+  /** 样本分项压降：加热炉/容器/换热器/空冷器/蒸汽发生器/混合设备/过滤设备/孔板/流量计/调节阀 (kPa) */
+  equipment_dp_items?: Record<string, number>;
+}
+
+/** 泵厂家性能曲线输入（对应样本曲线压头/效率/NPSHr 段）。 */
+export interface PumpCurveInput {
+  rated_flow_m3_h: number;
+  rated_head_m: number;
+  rated_efficiency: number;
+  npshr_m: number;
+  shutoff_head_m: number;
+}
+
+/** 后端 PumpChainResult 关键字段（透明展示）。 */
+export interface PumpBackendResult {
+  selection?: {
+    pump_type?: string;
+    api610_type?: string;
+    specific_speed_ns?: number;
+    specific_speed_class?: string;
+    selected_speed_rpm?: number;
+    estimated_power_kw?: number;
+    estimated_efficiency?: number;
+    operating_point?: [number, number] | number[];
+    confidence?: string;
+    check_result?: string;
+    check_result_reason?: string | null;
+  };
+  npsha?: {
+    npsha_m?: number;
+    h_friction_m?: number;
+    h_fittings_m?: number;
+    h_elevation_m?: number;
+    margin_m?: number;
+    margin_pct?: number;
+    check_result?: string;
+    check_result_reason?: string | null;
+  };
+  operating_point?: {
+    flow_m3_s?: number;
+    head_m?: number;
+    efficiency?: number;
+    npshr_m?: number;
+    distance_from_rated_pct?: number;
+  };
+  margin_m?: number;
+  margin_pct?: number;
+  deviation_from_rated_pct?: number;
+  overall_confidence?: string;
+  overall_check_result?: string;
+  overall_check_result_reason?: string | null;
+  suction_chain?: PumpChainLite;
+  discharge_chain?: PumpChainLite;
+}
+
+export interface PumpChainLite {
+  total_dp_pa?: number;
+  total_length_m?: number;
+  total_K?: number;
+  dp_per_segment_pa?: number[];
+  need_two_phase?: boolean;
+  velocity_m_s?: number;
+  reynolds?: number;
+  friction_factor?: number;
+  flow_pattern?: string | null;
+  outlet_pressure_pa?: number;
+  pressure_gradient_kpa_m?: number;
+  flow_regimes?: string[];
+  check_result?: string;
+  check_result_reason?: string | null;
+  confidence?: string;
 }
 
 /** 泵流量三档：normal 正常工况 / min 最小工况 / design 设计工况（m³/h）。 */
@@ -38,14 +168,17 @@ export interface PumpEfficiency {
   motor: number;
 }
 
-/** 泵计算入参：源流 ID + 吸入口/排出口条件 + 三档流量 + 双效率 + 控制阀压降。 */
+/** 泵计算入参：源流 ID + 基础信息/泵规格 + 吸入口/排出口 + 流量/效率。 */
 export interface PumpInput {
   stream_id: string;
+  general?: PumpGeneral;
+  specs?: PumpSpecs;
   suction: PumpSuction;
   discharge: PumpDischarge;
   flow: PumpFlow;
   efficiency: PumpEfficiency;
   control_valve_dp_kpa: number;
+  curve?: PumpCurveInput;
 }
 
 /** 压降段：段名 + 压降值 kPa（用于 pump_result.dp_breakdown 数组元素）。 */
@@ -54,7 +187,7 @@ export interface PumpDpSegment {
   dp_kpa: number;
 }
 
-/** 泵计算结果：扬程 + NPSH + 轴功率 + 设计压力 + 控制阀 Kv + 当量长度 + 压降分段。 */
+/** 泵计算结果：扬程 + NPSH + 功率 + 设计压力 + 控制阀 Kv + 压降明细。 */
 export interface PumpResult {
   head_m: number;
   npsh_m: number;
@@ -63,4 +196,45 @@ export interface PumpResult {
   control_valve_kv: number;
   equivalent_length_m: number;
   dp_breakdown: PumpDpSegment[];
+  design_flow_m3_h: number;
+  suction_pressure_mpa: number;
+  suction_head_m: number;
+  npsh_available_m: number;
+  npsh_required_m: number;
+  npsh_design_margin_m: number;
+  discharge_pressure_mpa: number;
+  discharge_head_m: number;
+  differential_pressure_kpa: number;
+  differential_head_m: number;
+  hydraulic_power_kw: number;
+  estimated_power_kw: number;
+  /** 后端 calc-chain 原始结果（有则为真实后端计算） */
+  backend?: PumpBackendResult;
+  pump_result_id?: string;
+  outlet_stream_id?: string;
+  record_hash?: string;
+  suction_equivalent_length_m?: number;
+  discharge_equivalent_length_m?: number;
+  suction_dp_kpa?: number;
+  discharge_dp_kpa?: number;
+  suction_velocity_m_s?: number;
+  discharge_velocity_m_s?: number;
+  suction_reynolds?: number;
+  discharge_reynolds?: number;
+  suction_friction_factor?: number;
+  discharge_friction_factor?: number;
+  shaft_power_kw?: number;
+  motor_power_kw?: number;
+  motor_selected_power_kw?: number;
+  overall_check_result?: string;
+  overall_check_result_reason?: string | null;
+  overall_confidence?: string;
+  curve_points?: PumpCurvePointResult[];
+}
+
+export interface PumpCurvePointResult {
+  flow_m3_h: number;
+  head_m: number;
+  efficiency: number;
+  npshr_m: number;
 }

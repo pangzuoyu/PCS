@@ -22,16 +22,16 @@ P6-9 PICKUP-2 T3（OPEN-P6-4-4 partial closure）补完：
 - 显式 x 参数（架构组裁决 a — 修复 x_p 推断 bug）；
 - _validate_flash_consistency(x, T_c, P1_kpa, P2_kpa, Pv_kpa) 入口强制校验。
 
-与 Task 3 chedl_wrapper.control_valve_* 的关系：
-- control_valve_C_liquid / control_valve_kv_liquid / control_valve_cv_gas：
-  SPEC §3.2.1 简化公式自研（Path A 裁决），不调 fluids 完整 API；
-  本 cv_engine 在其上层加完整判定逻辑（阻塞/cavitation/闪蒸 + 噪音），
+与 chedl_wrapper 的关系：
+- 液体/气体 Cv 主路径经 chedl_wrapper.control_valve_size_*_fluids 调用
+  fluids.control_valve 的 IEC 60534-2-1 完整 sizing（US Cv）；
+  缺 P1/P2 合法边界的退化工况保留简化公式兜底。
+- cavitation/flashing/闪蒸修正/噪音等 PCS 判定逻辑仍在本层组装，
   最终落库字段对齐 CvResult ORM（Task 7 schema 21 字段）。
 - 调用模式：cv_persist（Task 9）→ CvEngine.calculate() → 写 CvResult 表。
 
 设计约束：
-- 不调 fluids.*（依 ADR-0030 V1.1 决策 6：业务代码不直调 ChEDL）；
-  基础公式参照 chedl_wrapper.control_valve_cv_gas（Cv 与 Y 一致性）。
+- 业务代码不直调 fluids.*，全部经 chedl_wrapper。
 - 不引入 Pydantic schema（Task 10 才接 CvCalculateRequest 完整 21 字段）；
   本任务 CvEngine.calculate() 接收 **kwargs 最小必要字段 + 返回 dict。
 - 噪音 SIL 仅简化法（ISA-75.01 经验式）；详细法（IEC 60534-8-3 完整 8 项
@@ -42,6 +42,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from app.services import chedl_wrapper
 from app.services.exceptions import (
     InvalidFlashConsistencyError,
     PcsError,
@@ -117,6 +118,7 @@ def _compute_Cv_liquid(
     Pv: float,
     Pc: float,
     P1_pa: float | None = None,
+    mu: float = 1.0e-3,
 ) -> tuple[float, bool, bool, bool]:
     """液体 Cv 计算 + cavitation/flashing/choked 判定（SPEC §3.2.1.1）。
 
@@ -175,17 +177,38 @@ def _compute_Cv_liquid(
 
     # 基本 Cv（湍流非阻塞工况）
     Cv_base = Q_m3h * math.sqrt(SG / dP_bar)
-
-    # 阻塞流判定：dP ≥ FL²·(Pc - Pv) / FF²
-    # 单位换算：dP_bar → Pa
     dP_pa = dP_bar * 1.0e5
-    Pc_term_pa = (FL**2) * (Pc - Pv) / (FF**2)
-    Pc_term_bar = Pc_term_pa / 1.0e5
-    choked = dP_pa >= Pc_term_pa
+
+    # 优先使用 fluids.control_valve（IEC 60534-2-1）完整 sizing。
+    # P1_pa 缺失或 P2 非正时无法给出合法绝压边界，保留既有简化公式兜底。
+    P2_pa = P1_pa - dP_pa if P1_pa is not None and P1_pa > 0 else None
+    Cv_calculated = Cv_base
+    choked = False
+    use_fallback = P2_pa is None or P2_pa <= 0
+    if not use_fallback:
+        try:
+            sized = chedl_wrapper.control_valve_size_liquid_fluids(
+                rho=SG * 1000.0,
+                Psat=Pv,
+                Pc=Pc,
+                mu=mu,
+                P1=P1_pa,
+                P2=P2_pa,
+                Q_m3_s=Q_m3h / 3600.0,
+                FL=FL,
+            )
+            Cv_calculated = float(sized["Cv"])
+            choked = bool(sized["choked"])
+        except (ValueError, ZeroDivisionError):
+            use_fallback = True
+    if use_fallback:
+        Pc_term_pa = (FL**2) * (Pc - Pv) / (FF**2)
+        Pc_term_bar = Pc_term_pa / 1.0e5
+        choked = dP_pa >= Pc_term_pa
+        if choked:
+            Cv_calculated = Q_m3h * math.sqrt(SG / Pc_term_bar)
 
     if choked:
-        # 阻塞工况：Cv 基于 Pc_term 而非 dP（流量受限于临界压差）
-        Cv_calculated = Q_m3h * math.sqrt(SG / Pc_term_bar)
         return Cv_calculated, True, False, False
 
     # 非阻塞：cavitation / flashing 判定（需 P1）
@@ -202,7 +225,7 @@ def _compute_Cv_liquid(
             if dP_P1_ratio >= FL_over_FF_sq:
                 cavitation = True
 
-    return Cv_base, False, cavitation, flashing
+    return Cv_calculated, False, cavitation, flashing
 
 
 # ============================================================================
@@ -219,6 +242,7 @@ def _compute_Cv_gas(
     dP_pa: float,
     gamma: float,
     xT: float,
+    mu: float = 1.0e-5,
 ) -> tuple[float, bool]:
     """气体 Cv 计算 + Y 修正 + 阻塞流 clamp（SPEC §3.2.1.2/3）。
 
@@ -272,6 +296,26 @@ def _compute_Cv_gas(
         raise ValueError(
             f"_compute_Cv_gas 参数必须为正数：" + "、".join(offenders)
         )
+
+    # 优先使用 fluids.control_valve（IEC 60534-2-1）完整 sizing；
+    # P2 非正时退回下方简化公式。
+    P2_pa = P1_pa - dP_pa
+    if P2_pa > 0:
+        try:
+            sized = chedl_wrapper.control_valve_size_gas_fluids(
+                T=T1_k,
+                MW=M,
+                mu=mu,
+                gamma=gamma,
+                Z=Z,
+                P1=P1_pa,
+                P2=P2_pa,
+                Q_m3_s=Q_Nm3h / 3600.0,
+                xT=xT,
+            )
+            return float(sized["Cv"]), bool(sized["choked"])
+        except (ValueError, ZeroDivisionError):
+            pass
 
     # 单位换算：Pa → bar（SI IEC 60534 N9 单位制）
     P1_bar = P1_pa / 1.0e5

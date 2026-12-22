@@ -62,5 +62,29 @@
     "reynolds_applicable": "> 10000",
     "k_factor_confidence": "HIGH",
     "source": "Crane TP-410"
+  },
+  "valve_check": {
+    "k": 2.5,
+    "reynolds_applicable": "> 10000",
+    "k_factor_confidence": "MEDIUM",
+    "source": "Crane TP-410"
+  },
+  "valve_globe": {
+    "k": 10.0,
+    "reynolds_applicable": "> 10000",
+    "k_factor_confidence": "MEDIUM",
+    "source": "Crane TP-410"
+  },
+  "valve_butterfly": {
+    "k": 0.3,
+    "reynolds_applicable": "> 10000",
+    "k_factor_confidence": "MEDIUM",
+    "source": "Crane TP-410"
+  },
+  "strainer": {
+    "k": 2.0,
+    "reynolds_applicable": "> 10000",
+    "k_factor_confidence": "MEDIUM",
+    "source": "Crane TP-410"
   }
 }

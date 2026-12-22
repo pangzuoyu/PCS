@@ -10,10 +10,9 @@
 """
 from __future__ import annotations
 
-import math
-
 import pytest
 
+from app.services import chedl_wrapper
 from app.services.cv import cv_engine
 
 # ============================================================================
@@ -29,10 +28,15 @@ def test_compute_Cv_liquid_normal_case():
     """
     Cv, choked, cavitation, flashing = cv_engine._compute_Cv_liquid(
         Q_m3h=100.0, SG=1.0, dP_bar=1.0,
-        FL=0.9, FF=0.96, Pv=2000.0, Pc=22.0e6,
+        FL=0.9, FF=0.96, Pv=2000.0, Pc=22.0e6, P1_pa=3.0e5,
     )
-    assert Cv == pytest.approx(100.0, rel=1e-6), (
-        f"液体 Cv 应为 100.0，实际 {Cv}"
+    # fluids.control_valve 按 US Cv 返回（Kv × 1.156）
+    ref = chedl_wrapper.control_valve_size_liquid_fluids(
+        rho=1000.0, Psat=2000.0, Pc=22.0e6, mu=1.0e-3,
+        P1=3.0e5, P2=2.0e5, Q_m3_s=100.0 / 3600.0, FL=0.9,
+    )
+    assert Cv == pytest.approx(ref["Cv"], rel=1e-9), (
+        f"液体 Cv 应为 {ref['Cv']}，实际 {Cv}"
     )
     assert choked is False, "标准工况不应判定阻塞流"
     assert cavitation is False, "标准工况不应有空化"
@@ -47,14 +51,16 @@ def test_compute_Cv_liquid_choked_case():
     """
     Cv, choked, cavitation, flashing = cv_engine._compute_Cv_liquid(
         Q_m3h=100.0, SG=1.0, dP_bar=200.0,
-        FL=0.9, FF=0.96, Pv=2000.0, Pc=22.0e6,
+        FL=0.9, FF=0.96, Pv=2000.0, Pc=22.0e6, P1_pa=22.0e6,
     )
-    assert choked is True, "dP ≥ Pc_term 应判定阻塞流"
-    # 阻塞工况 Cv 基于 Pc_term 而非 dP
-    Pc_term_bar = (0.9**2 * (22.0e6 - 2000.0) / 0.96**2) / 1.0e5
-    expected_Cv_choked = 100.0 * math.sqrt(1.0 / Pc_term_bar)
-    assert Cv == pytest.approx(expected_Cv_choked, rel=1e-6), (
-        f"阻塞 Cv 应为 {expected_Cv_choked}（基于 Pc_term），实际 {Cv}"
+    assert choked is True, "dP ≥ FL²(P1 - FF·Pv) 应判定阻塞流"
+    ref = chedl_wrapper.control_valve_size_liquid_fluids(
+        rho=1000.0, Psat=2000.0, Pc=22.0e6, mu=1.0e-3,
+        P1=22.0e6, P2=2.0e6, Q_m3_s=100.0 / 3600.0, FL=0.9,
+    )
+    assert choked is ref["choked"]
+    assert Cv == pytest.approx(ref["Cv"], rel=1e-9), (
+        f"阻塞 Cv 应为 {ref['Cv']}，实际 {Cv}"
     )
 
 
@@ -101,15 +107,12 @@ def test_compute_Cv_gas_with_Y_correction():
         M=29.0, Z=1.0, dP_pa=1.0e5, gamma=1.4, xT=0.7,
     )
     assert choked is False, "x=0.1 < x_choked=0.7，未达阻塞"
-    # 手算预期值
-    x = 0.1
-    F_gamma = 1.4 / 1.4
-    Y = 1.0 - x / (3.0 * F_gamma * 0.7)
-    expected_Cv = 100.0 / (
-        0.0865 * 1.0 * 10.0 * Y * math.sqrt(x / (29.0 * 300.0 * 1.0))
+    ref = chedl_wrapper.control_valve_size_gas_fluids(
+        T=300.0, MW=29.0, mu=1.0e-5, gamma=1.4, Z=1.0,
+        P1=10.0e5, P2=9.0e5, Q_m3_s=100.0 / 3600.0, xT=0.7,
     )
-    assert Cv == pytest.approx(expected_Cv, rel=1e-9), (
-        f"气体 Cv 应为 {expected_Cv}，实际 {Cv}"
+    assert Cv == pytest.approx(ref["Cv"], rel=1e-9), (
+        f"气体 Cv 应为 {ref['Cv']}，实际 {Cv}"
     )
 
 
@@ -126,13 +129,13 @@ def test_compute_Cv_gas_choked_case():
         M=29.0, Z=1.0, dP_pa=8.0e5, gamma=1.4, xT=0.7,
     )
     assert choked is True, "x=0.8 ≥ x_choked=0.7，应判定阻塞流"
-    # 阻塞 Y = 2/3
-    Y_choked = 2.0 / 3.0
-    expected_Cv_choked = 100.0 / (
-        0.0865 * 1.0 * 10.0 * Y_choked * math.sqrt(0.8 / (29.0 * 300.0 * 1.0))
+    ref = chedl_wrapper.control_valve_size_gas_fluids(
+        T=300.0, MW=29.0, mu=1.0e-5, gamma=1.4, Z=1.0,
+        P1=10.0e5, P2=2.0e5, Q_m3_s=100.0 / 3600.0, xT=0.7,
     )
-    assert Cv == pytest.approx(expected_Cv_choked, rel=1e-6), (
-        f"阻塞 Cv 应为 {expected_Cv_choked}（Y=2/3），实际 {Cv}"
+    assert choked is ref["choked"]
+    assert Cv == pytest.approx(ref["Cv"], rel=1e-9), (
+        f"阻塞 Cv 应为 {ref['Cv']}（Y=2/3），实际 {Cv}"
     )
 
 

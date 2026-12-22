@@ -130,7 +130,7 @@ def test_tank_level_to_volume_fallback_path():
 
 
 def test_get_chedl_provenance_returns_23_entries():
-    """get_chedl_provenance() 必须返回 23 项。
+    """get_chedl_provenance() 必须返回 36 项。
 
     计数：5 fluids 直调 + 2 fallback + 6 Task 3（CV/RESTRICTION）
        + 4 Task 4（OPEN_CHANNEL）+ 6 Task 5（PSYCHRO CoolProp 直调）。
@@ -141,13 +141,13 @@ def test_get_chedl_provenance_returns_23_entries():
     """
     prov = chedl_wrapper.get_chedl_provenance()
     assert isinstance(prov, dict)
-    assert len(prov) == 23, (
-        f"provenance 应有 23 项，实际 {len(prov)}: {list(prov.keys())}"
+    assert len(prov) == 36, (
+        f"provenance 应有 36 项，实际 {len(prov)}: {list(prov.keys())}"
     )
 
 
 def test_get_chedl_provenance_contains_all_functions():
-    """provenance 字典键必须含全部 23 包装函数名。"""
+    """provenance 字典键必须含全部 36 包装函数名。"""
     prov = chedl_wrapper.get_chedl_provenance()
     expected = {
         # 既有 7 项
@@ -177,6 +177,20 @@ def test_get_chedl_provenance_contains_all_functions():
         "humid_air_enthalpy",
         "humid_air_specific_volume",
         "humid_air_coil_delta_h",
+        # V1 计算内核扩展 13 项
+        "reynolds_fluids",
+        "friction_factor_fluids",
+        "one_phase_dP_fluids",
+        "two_phase_dP_fluids",
+        "two_phase_regime_fluids",
+        "pump_specific_speed_fluids",
+        "pump_efficiency_corripio_fluids",
+        "motor_round_size_fluids",
+        "api520_area_gas_fluids",
+        "api520_area_liquid_fluids",
+        "api520_area_steam_fluids",
+        "control_valve_size_liquid_fluids",
+        "control_valve_size_gas_fluids",
     }
     assert set(prov.keys()) == expected, (
         f"provenance 键不匹配。缺失: {expected - set(prov.keys())}，"

@@ -17,7 +17,8 @@
 - DELETE /api/v1/state-points/{state_point_id}          # 删除（204）
 
 设计要点：
-- ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
+- ACL：写/状态机端点 DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN（部分另含 APPROVER）；
+  读端点另放行 CHECKER（可读不可写）
 - Stream BLOCK → 422 SIM_STREAM_BLOCKED；StatePoint BLOCK → 422 SIM_STATEPOINT_BLOCKED
 - 同 (project, stream_name) 重复 → 422 SIM_STREAM_DUPLICATE_NAME
 - 单查/更新/删除 → 404 SIM_STREAM_NOT_FOUND / SIM_STATEPOINT_NOT_FOUND
@@ -77,6 +78,33 @@ from app.services.stream_service import (
 from app.services.user_project_service import has_project_access
 
 router = APIRouter(tags=["streams"])
+
+# 物流读权限：设计/校审角色可读，但校审角色只能看到处于待校审状态的物流。
+_READ_ROLES: tuple[str, ...] = (
+    "DESIGNER",
+    "PROCESS_CONTROLLER",
+    "CHECKER",
+    "REVIEWER",
+    "APPROVER",
+    "SYSTEM_ADMIN",
+)
+_AUTHOR_ROLES = frozenset({"DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN"})
+_REVIEWER_ROLES = frozenset({"CHECKER", "REVIEWER", "APPROVER"})
+
+
+def _is_reviewer_only(user: _Actor) -> bool:
+    roles = set(user.roles)
+    return bool(roles & _REVIEWER_ROLES) and not bool(roles & _AUTHOR_ROLES)
+
+
+def _assert_reviewer_stream_readable(user: _Actor, stream: Stream) -> None:
+    """校审角色只能查看待校审（IN_APPROVAL）物流；其余按「不存在」处理。"""
+    if _is_reviewer_only(user) and stream.sign_status != "IN_APPROVAL":
+        raise PcsError(
+            f"Stream {stream.stream_id} 不存在",
+            code="SIM_STREAM_NOT_FOUND",
+            status=404,
+        )
 
 
 class ValidateStreamResponse(BaseModel):
@@ -464,13 +492,17 @@ async def list_project_streams(
     ),
 ) -> list[StreamResponse]:
     """项目下物流列表（工况 / 相态 / 状态 / 来源 四项筛选，AND 组合）。"""
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *_READ_ROLES)
     # BLOCKER-3 P7-7+: project_id 守卫（SYSTEM_ADMIN bypass via actor_roles 双写兼容）
     actor_roles_list = list(user.roles)
     await check_project_access_or_404(
         db, user_id=user.user_id, project_id=project_id,
         actor_roles=actor_roles_list,
     )
+    if _is_reviewer_only(user):
+        if sign_status is not None and sign_status != "IN_APPROVAL":
+            return []
+        sign_status = "IN_APPROVAL"
     streams = await StreamService.list_by_project(
         db,
         project_id,
@@ -500,8 +532,9 @@ async def get_stream(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> StreamResponse:
     """单条物流查询。"""
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *_READ_ROLES)
     stream = await _load_stream_guarded(db, stream_id, user)
+    _assert_reviewer_stream_readable(user, stream)
     return _to_response_dict(stream)
 
 
@@ -608,8 +641,9 @@ async def list_state_points(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> list[dict[str, Any]]:
     """某物流下状态点列表（按 case_type 排序）。"""
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
-    await _load_stream_guarded(db, stream_id, user)
+    require_roles(user, *_READ_ROLES)
+    stream = await _load_stream_guarded(db, stream_id, user)
+    _assert_reviewer_stream_readable(user, stream)
     try:
         sps = await StreamService.list_state_points(db, stream_id)
     except PcsError as e:
@@ -628,9 +662,10 @@ async def get_state_point(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> dict[str, Any]:
     """单条状态点查询。"""
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *_READ_ROLES)
     # ⚠ 状态点**没有** `project_id` ⇒ 守卫**经物流解析**项目归属。
     sp, _stream = await _load_state_point_guarded(db, state_point_id, user)
+    _assert_reviewer_stream_readable(user, _stream)
     return _state_point_to_response(sp)
 
 
@@ -814,7 +849,9 @@ async def approve_stream(
 
     ACL：PROCESS_CONTROLLER / SYSTEM_ADMIN（StateMachineService 强制 CHECKER/SYSTEM_ADMIN）
     """
-    require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(
+        user, "PROCESS_CONTROLLER", "CHECKER", "REVIEWER", "APPROVER", "SYSTEM_ADMIN"
+    )
     return await _transition_endpoint(
         stream_id, StateTransition.PASS_CHECK, user, db, reason=None
     )
@@ -832,7 +869,9 @@ async def reject_stream(
     body.reason 必填（驳回理由写入 audit）。
     ACL：PROCESS_CONTROLLER / SYSTEM_ADMIN
     """
-    require_roles(user, "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(
+        user, "PROCESS_CONTROLLER", "CHECKER", "REVIEWER", "APPROVER", "SYSTEM_ADMIN"
+    )
     return await _transition_endpoint(
         stream_id, StateTransition.REJECT_CHECK, user, db, reason=req.reason
     )
@@ -996,8 +1035,9 @@ async def get_stream_properties(
     - effective：实际生效（user_provided > calculated > default）
     - conflict_resolutions：PropertyConflictResolver 输出
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *_READ_ROLES)
     stream = await _load_stream_guarded(db, stream_id, user)
+    _assert_reviewer_stream_readable(user, stream)
     # 导入路径把物性写在 Stream 标量列（而非 4 个 JSON 袋）⇒ 袋为空时从标量列派生，
     # 避免详情页「物性」Tab 对已导入物流显示（无数据）。
     user_provided = stream.user_provided_properties_json or _derive_stream_properties(stream) or None
@@ -1065,8 +1105,9 @@ async def get_stream_review_log(
 
     ⚠️ **无记录 ⇒ 200 + `[]`**（不是 404）—— 端点存在，只是没记录。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
-    await _load_stream_guarded(db, stream_id, user)   # 404
+    require_roles(user, *_READ_ROLES)
+    stream = await _load_stream_guarded(db, stream_id, user)   # 404
+    _assert_reviewer_stream_readable(user, stream)
     return await list_review_log(db, stream_id=stream_id)
 
 

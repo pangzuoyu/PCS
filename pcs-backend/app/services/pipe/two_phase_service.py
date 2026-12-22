@@ -40,6 +40,7 @@ import math
 from dataclasses import dataclass
 from typing import Final, Literal
 
+from app.services import chedl_wrapper
 from app.services.exceptions import PcsError
 from app.services.pipe.sizing_service import _colebrook_f
 
@@ -228,6 +229,42 @@ def _classify_two_phase_check(Bx: float, flow_pattern: FlowPattern) -> TwoPhaseC
     return "PASS"
 
 
+_REGIME_MAP: Final[dict[str, FlowPattern]] = {
+    "stratified": "STRATIFIED",
+    "wave": "WAVE",
+    "slug": "SLUG",
+    "elongated bubble": "BUBBLE",
+    "dispersed bubble": "BUBBLE",
+}
+
+
+def _classify_flow_pattern_fluids(
+    inp: TwoPhaseInput, v_sl: float, v_sg: float
+) -> FlowPattern:
+    """水平管优先用 fluids Mandhane 流型；垂直/倾斜与越界回退自研分类。"""
+    if abs(inp.inclination_deg) > _HORIZONTAL_INCL_TOL:
+        return _classify_flow_pattern(v_sl, v_sg, inp.inclination_deg)
+    total_m = inp.liquid_mass_flow + inp.gas_mass_flow
+    if total_m <= 0.0:
+        return _classify_flow_pattern(v_sl, v_sg, inp.inclination_deg)
+    try:
+        raw = chedl_wrapper.two_phase_regime_fluids(
+            m=total_m,
+            x=inp.gas_mass_flow / total_m,
+            rhol=inp.liquid_density,
+            rhog=inp.gas_density,
+            mul=inp.liquid_viscosity,
+            mug=inp.gas_viscosity,
+            sigma=inp.surface_tension,
+            D=inp.pipe_diameter_m,
+        )
+    except Exception:  # noqa: BLE001 - vendor 域外回退自研
+        return _classify_flow_pattern(v_sl, v_sg, inp.inclination_deg)
+    if raw == "annular mist":
+        return "MIST" if v_sg >= _MIST_VSG_MIN and v_sl < _MIST_VSL_MAX else "ANNULAR"
+    return _REGIME_MAP.get(raw, _classify_flow_pattern(v_sl, v_sg, inp.inclination_deg))
+
+
 def _void_fraction_chisholm(Bx: float, rho_l: float, rho_g: float) -> float:
     """Chisholm 简化空泡率：ε_g = 1 / (1 + (1/X)^(2/3) × (ρ_g/ρ_l)^(1/3))。
 
@@ -362,14 +399,36 @@ def calc_two_phase(inp: TwoPhaseInput) -> TwoPhaseResult:
             By = 1.0 + _BAKER_C * 1.0e12
 
     # --- 二相压降梯度（kPa/m）---
-    dpdz_tp = dpdz_l * By  # Pa/m
-    pressure_gradient_kpa_m = dpdz_tp / 1000.0
+    # 主路径：fluids.two_phase.two_phase_dP（Lockhart-Martinelli）
+    total_m = inp.liquid_mass_flow + inp.gas_mass_flow
+    if total_m > 0.0 and inp.gas_mass_flow > 0.0:
+        try:
+            dp_pa = chedl_wrapper.two_phase_dP_fluids(
+                m=total_m,
+                x=inp.gas_mass_flow / total_m,
+                rhol=inp.liquid_density,
+                rhog=inp.gas_density,
+                mul=inp.liquid_viscosity,
+                mug=inp.gas_viscosity,
+                D=inp.pipe_diameter_m,
+                L=inp.L_m,
+                roughness=inp.pipe_roughness_m,
+                sigma=inp.surface_tension,
+                Method="Lockhart_Martinelli",
+            )
+            pressure_gradient_kpa_m = dp_pa / inp.L_m / 1000.0
+        except Exception:  # noqa: BLE001 - vendor 域外回退自研 LM-Baker
+            dpdz_tp = dpdz_l * By
+            pressure_gradient_kpa_m = dpdz_tp / 1000.0
+    else:
+        dpdz_tp = dpdz_l * By
+        pressure_gradient_kpa_m = dpdz_tp / 1000.0
 
     # --- 空泡率 ---
     void_fraction = _void_fraction_chisholm(Bx, inp.liquid_density, inp.gas_density)
 
     # --- 流型 + 校核 ---
-    flow_pattern = _classify_flow_pattern(v_sl, v_sg, inp.inclination_deg)
+    flow_pattern = _classify_flow_pattern_fluids(inp, v_sl, v_sg)
     two_phase_check = _classify_two_phase_check(Bx, flow_pattern)
 
     return TwoPhaseResult(

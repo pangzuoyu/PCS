@@ -8800,28 +8800,96 @@
 | 09:32 | Edited pcs-backend/app/services/proii_parser.py | modified len() | ~305 |
 | 09:32 | Edited pcs-backend/app/services/proii_parser.py | modified zip() | ~64 |
 | 09:32 | Edited pcs-backend/tests/services/test_proii_out_import.py | expanded (+6 lines) | ~140 |
-| 12:26 | Created pcs-frontend/src/components/common/computeLayout.ts | — | ~157 |
-| 12:26 | Edited pcs-frontend/src/pages/flash/FlashComputePage.tsx | expanded (+6 lines) | ~62 |
-| 12:26 | Edited pcs-frontend/src/pages/flash/FlashComputePage.tsx | 2→3 lines | ~37 |
-| 12:26 | Edited pcs-frontend/src/pages/flash/FlashComputePage.tsx | 4→5 lines | ~37 |
-| 12:26 | Edited pcs-frontend/src/pages/flash/FlashComputePage.tsx | 2→2 lines | ~36 |
-| 12:26 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | expanded (+6 lines) | ~62 |
-| 12:26 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 2→3 lines | ~37 |
-| 12:26 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 4→5 lines | ~37 |
-| 12:26 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 2→2 lines | ~35 |
-| 12:26 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | expanded (+6 lines) | ~62 |
-| 12:26 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 2→3 lines | ~37 |
-| 12:26 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 4→5 lines | ~37 |
-| 12:26 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 2→2 lines | ~35 |
-| 12:26 | Edited pcs-frontend/src/pages/vessel/VesselComputePage.tsx | expanded (+6 lines) | ~62 |
-| 12:26 | Edited pcs-frontend/src/pages/vessel/VesselComputePage.tsx | 5→6 lines | ~57 |
-| 12:26 | Edited pcs-frontend/src/pages/vessel/VesselComputePage.tsx | 4→5 lines | ~37 |
-| 12:26 | Edited pcs-frontend/src/pages/vessel/VesselComputePage.tsx | 2→2 lines | ~36 |
-| 12:26 | Edited pcs-frontend/src/pages/sep_equip/SepEquipComputePage.tsx | expanded (+6 lines) | ~62 |
-| 12:26 | Edited pcs-frontend/src/pages/sep_equip/SepEquipComputePage.tsx | 5→6 lines | ~60 |
-| 12:26 | Edited pcs-frontend/src/pages/sep_equip/SepEquipComputePage.tsx | 4→5 lines | ~37 |
-| 12:26 | Edited pcs-frontend/src/pages/sep_equip/SepEquipComputePage.tsx | 2→2 lines | ~37 |
-| 12:26 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | expanded (+6 lines) | ~62 |
-| 12:26 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 4→5 lines | ~46 |
-| 12:26 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 4→5 lines | ~37 |
-| 12:26 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 2→2 lines | ~35 |
+| 12:36 | Edited pcs-frontend/src/layouts/MainLayout.tsx | CSS: height, overflow, flexShrink | ~43 |
+| 12:36 | Edited pcs-frontend/src/layouts/MainLayout.tsx | 2→2 lines | ~41 |
+| 12:36 | Edited pcs-frontend/src/layouts/MainLayout.tsx | inline fix | ~22 |
+| 13:03 | Edited pcs-frontend/src/layouts/MainLayout.tsx | CSS: STREAM_READ_ROLES, REVIEW_ROLES | ~142 |
+| 13:04 | Edited pcs-frontend/src/layouts/MainLayout.tsx | modified buildMenuItems() | ~461 |
+| 13:04 | Edited pcs-frontend/src/layouts/MainLayout.tsx | 7→7 lines | ~88 |
+| 13:04 | Edited pcs-backend/app/api/v1/streams.py | 2→3 lines | ~30 |
+| 13:04 | Edited pcs-backend/app/api/v1/streams.py | 2→2 lines | ~39 |
+| 13:04 | Edited pcs-backend/app/api/v1/streams.py | 2→2 lines | ~30 |
+| 13:04 | Edited pcs-backend/app/api/v1/streams.py | 2→2 lines | ~35 |
+| 13:04 | Edited pcs-backend/app/api/v1/streams.py | 2→2 lines | ~30 |
+| 13:04 | Edited pcs-backend/app/api/v1/streams.py | 3→3 lines | ~58 |
+| 13:04 | Edited pcs-backend/app/api/v1/streams.py | 3→3 lines | ~41 |
+| 13:04 | Edited pcs-backend/app/api/v1/lineage.py | 1→4 lines | ~52 |
+| 13:04 | Edited pcs-backend/app/api/v1/lineage.py | 5→5 lines | ~77 |
+| 13:04 | Edited pcs-backend/app/api/v1/lineage.py | 6→6 lines | ~58 |
+| 13:04 | Edited pcs-backend/app/api/v1/lineage.py | 6→6 lines | ~56 |
+| 13:04 | Edited pcs-backend/app/api/v1/lineage.py | 4→4 lines | ~66 |
+| 13:04 | Edited pcs-backend/app/api/v1/lineage.py | 4→4 lines | ~38 |
+| 13:04 | Edited pcs-backend/app/api/v1/lineage.py | 4→4 lines | ~62 |
+| 13:05 | Created pcs-backend/tests/api/v1/test_stream_checker_read.py | — | ~1620 |
+| 13:05 | Edited pcs-backend/tests/api/v1/test_lineage_review_fixes.py | modified test_lineage_endpoints_use_the_streams_role_whitelist() | ~414 |
+| 13:05 | Edited pcs-frontend/tests/layouts/MainLayout.test.tsx | 36→38 lines | ~391 |
+| 13:05 | Edited pcs-frontend/tests/layouts/MainLayout.test.tsx | CSS: onUnhandledRequest, message | ~429 |
+| 13:05 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | added 1 import(s) | ~52 |
+| 13:05 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | modified StreamListPage() | ~83 |
+| 13:05 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 48→52 lines | ~513 |
+| 13:05 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | expanded (+6 lines) | ~210 |
+| 13:05 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 5→9 lines | ~72 |
+| 13:06 | Edited pcs-frontend/src/pages/sim/StreamDetailPage.tsx | 4→6 lines | ~38 |
+| 13:06 | Edited pcs-frontend/src/pages/sim/StreamDetailPage.tsx | 4→5 lines | ~23 |
+| 13:06 | Edited pcs-frontend/src/pages/sim/StreamDetailPage.tsx | 19→23 lines | ~210 |
+| 13:06 | Edited pcs-frontend/src/pages/routeWrappers.tsx | 3→6 lines | ~82 |
+| 13:06 | Edited pcs-frontend/src/pages/routeWrappers.tsx | 3→4 lines | ~30 |
+| 13:06 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | CSS: role, accessToken | ~34 |
+| 13:07 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | added 1 import(s) | ~35 |
+| 13:07 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | CSS: role, accessToken | ~305 |
+| 13:07 | Edited pcs-frontend/tests/pages/sim/StreamDetailPage.test.tsx | expanded (+7 lines) | ~113 |
+| 13:09 | Edited pcs-backend/app/api/v1/lineage.py | 5→5 lines | ~77 |
+| 13:09 | Edited pcs-backend/app/api/v1/lineage.py | 5→5 lines | ~81 |
+| 17:45 | Created pcs-frontend/src/hooks/useComputeStreams.ts | — | ~497 |
+| 18:23 | Edited pcs-backend/app/services/pipe/pressure_drop_service.py | 7→11 lines | ~50 |
+| 18:23 | Edited pcs-backend/app/services/pipe/pressure_drop_service.py | 2→3 lines | ~20 |
+| 18:23 | Edited pcs-backend/app/services/pipe/pressure_drop_service.py | 3→7 lines | ~45 |
+| 18:23 | Edited pcs-backend/app/services/pipe/pressure_drop_service.py | 8→13 lines | ~143 |
+| 18:23 | Edited pcs-backend/app/services/pipe/pipe_chain_service.py | 6→9 lines | ~96 |
+| 18:23 | Edited pcs-backend/app/api/v1/pump.py | expanded (+18 lines) | ~455 |
+| 18:23 | Edited pcs-backend/app/services/pipe/pipe_chain_service.py | 3→4 lines | ~30 |
+| 18:23 | Edited pcs-backend/app/services/pump/pump_chain_service.py | 2→2 lines | ~30 |
+| 18:23 | Edited pcs-backend/app/services/pump/pump_chain_service.py | 3→5 lines | ~62 |
+| 18:23 | Edited pcs-backend/app/services/pump/pump_chain_service.py | expanded (+11 lines) | ~212 |
+| 18:23 | Edited pcs-backend/app/schemas/calc_results.py | 3→5 lines | ~62 |
+| 18:24 | Created pcs-frontend/src/utils/fittings.ts | — | ~643 |
+| 18:24 | Created pcs-frontend/src/utils/computeApi.ts | — | ~233 |
+| 18:24 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | expanded (+7 lines) | ~124 |
+| 18:24 | Edited pcs-frontend/src/hooks/useComputeStreams.ts | expanded (+6 lines) | ~132 |
+| 18:24 | Edited pcs-frontend/src/types/pump.ts | expanded (+81 lines) | ~1046 |
+| 18:24 | Edited pcs-frontend/src/types/pump.ts | 3→4 lines | ~26 |
+| 18:24 | Edited pcs-frontend/src/types/pump.ts | expanded (+29 lines) | ~262 |
+| 18:24 | Edited pcs-frontend/src/types/pipe.ts | 5→8 lines | ~43 |
+| 18:24 | Edited pcs-frontend/src/types/pipe.ts | expanded (+36 lines) | ~313 |
+| 18:24 | Edited pcs-frontend/src/types/pipe.ts | expanded (+29 lines) | ~288 |
+| 18:25 | Created pcs-frontend/src/pages/pipe/PipeComputePage.tsx | — | ~12904 |
+| 18:26 | Edited pcs-frontend/src/types/pump.ts | 9→14 lines | ~120 |
+| 18:26 | Edited pcs-frontend/src/types/pump.ts | expanded (+6 lines) | ~73 |
+| 18:28 | Edited pcs-frontend/src/utils/fittings.ts | 6→8 lines | ~49 |
+| 18:29 | Created pcs-frontend/src/pages/pump/PumpComputePage.tsx | — | ~20979 |
+| 18:29 | Edited pcs-frontend/src/pages/routeWrappers.tsx | modified PipeRoute() | ~26 |
+| 18:29 | Edited pcs-frontend/src/pages/routeWrappers.tsx | modified PumpRoute() | ~22 |
+| 18:29 | Edited pcs-frontend/src/pages/routeWrappers.tsx | 3→2 lines | ~32 |
+| 18:29 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | inline fix | ~10 |
+| 18:30 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 4→5 lines | ~54 |
+| 18:30 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 3→2 lines | ~6 |
+| 18:30 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | removed 14 lines | ~22 |
+| 18:30 | Edited pcs-backend/tests/api/v1/test_pump.py | modified test_api_calc_pump_chain_passes_fittings_and_discharge_chain() | ~486 |
+| 18:30 | Edited pcs-frontend/tests/pages/pump/PumpComputePage.test.tsx | expanded (+25 lines) | ~495 |
+| 18:32 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 3→5 lines | ~68 |
+| 18:33 | Created pcs-frontend/tests/pages/pump/PumpComputePage.backend.test.tsx | — | ~1639 |
+| 18:33 | Edited pcs-frontend/tests/pages/pump/PumpComputePage.backend.test.tsx | 24→29 lines | ~177 |
+| 18:33 | Edited pcs-frontend/tests/pages/pump/PumpComputePage.backend.test.tsx | reduced (-12 lines) | ~284 |
+| 21:01 | Edited pcs-backend/app/services/chedl_wrapper.py | added 6 import(s) | ~82 |
+| 21:01 | Edited pcs-backend/app/services/chedl_wrapper.py | modified reynolds_fluids() | ~1972 |
+| 21:01 | Edited pcs-backend/app/services/chedl_wrapper.py | expanded (+35 lines) | ~320 |
+| 21:01 | Edited pcs-backend/app/services/chedl_wrapper.py | expanded (+13 lines) | ~135 |
+| 21:06 | Edited pcs-backend/tests/services/psv/test_relief_area.py | 6 → 4 | ~21 |
+| 21:07 | Edited pcs-backend/app/services/cv/cv_engine.py | added 1 import(s) | ~36 |
+| 21:07 | Edited pcs-backend/app/services/cv/cv_engine.py | modified _compute_Cv_liquid() | ~66 |
+| 21:07 | Edited pcs-backend/app/services/cv/cv_engine.py | added error handling | ~462 |
+| 21:07 | Edited pcs-backend/app/services/cv/cv_engine.py | modified _compute_Cv_gas() | ~58 |
+| 21:07 | Edited pcs-backend/app/services/cv/cv_engine.py | added error handling | ~199 |
+| 21:10 | Edited docs/ARCHITECTURE.md | expanded (+16 lines) | ~279 |
+| 21:20 | Edited pcs-backend/app/services/cv/cv_engine.py | modified except() | ~307 |
+| 21:21 | Edited pcs-backend/tests/services/cv/test_cv_engine.py | 7→5 lines | ~26 |

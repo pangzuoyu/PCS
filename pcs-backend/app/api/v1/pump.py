@@ -164,9 +164,19 @@ def _pipe_chain_ref_to_dc(
     from app.services.pipe.pipe_chain_service import (
         PipeSegmentInput,
     )
+    from app.services.pipe.pressure_drop_service import Fitting
 
     segments: list[PipeSegmentInput] = []
     for seg in ref.segments:
+        raw_fittings = seg.get("fittings") or []
+        fittings = [
+            Fitting(
+                type=f["type"],
+                K=f.get("K"),
+                quantity=int(f.get("quantity", 1)),
+            )
+            for f in raw_fittings
+        ]
         segments.append(
             PipeSegmentInput(
                 fluid_phase=seg.get("fluid_phase", "LIQUID"),
@@ -178,6 +188,14 @@ def _pipe_chain_ref_to_dc(
                 length_m=seg["length_m"],
                 inclination_deg=seg.get("inclination_deg", 0.0),
                 elevation_change_m=seg.get("elevation_change_m", 0.0),
+                surface_tension_n_m=seg.get("surface_tension_n_m"),
+                liquid_density_kg_m3=seg.get("liquid_density_kg_m3"),
+                liquid_viscosity_pa_s=seg.get("liquid_viscosity_pa_s"),
+                gas_density_kg_m3=seg.get("gas_density_kg_m3"),
+                gas_viscosity_pa_s=seg.get("gas_viscosity_pa_s"),
+                liquid_mass_flow_kg_s=seg.get("liquid_mass_flow_kg_s"),
+                gas_mass_flow_kg_s=seg.get("gas_mass_flow_kg_s"),
+                fittings=fittings,
             )
         )
     inlet_p = ref.inlet_pressure_pa

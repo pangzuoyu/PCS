@@ -166,6 +166,48 @@ async def test_api_calc_pump_chain_happy_path(
     assert data["result"]["margin_m"] > 0.0
 
 
+@pytest.mark.asyncio
+async def test_api_calc_pump_chain_passes_fittings_and_discharge_chain(
+    strict_client, db_session, sample_designer_token, grant_actor_project
+):
+    """API 透传管件（类型/数量/K）并返回吸入侧/排出侧管段链结果。"""
+    project_id = uuid.uuid4()
+    workspace_id = uuid.uuid4()
+    source_stream_id = uuid.uuid4()
+    await _make_full_pws(db_session, project_id, workspace_id, source_stream_id)
+    await grant_actor_project("test-designer", project_id)
+
+    body = _happy_body(project_id, workspace_id, source_stream_id)
+    body["suction_pipe_chain"]["segments"][0]["fittings"] = [
+        {"type": "elbow_90", "quantity": 2},
+        {"type": "valve_gate", "quantity": 1},
+    ]
+    body["discharge_pipe_chain"] = {
+        "segments": [
+            {
+                **_suction_seg(),
+                "fittings": [
+                    {"type": "elbow_90", "quantity": 2},
+                    {"type": "valve_check", "quantity": 1},
+                ],
+            }
+        ],
+        "inlet_pressure_pa": 1_150_000.0,
+        "inlet_temperature_K": 298.15,
+        "parallel_branches": 1,
+    }
+    r = await strict_client.post(
+        "/api/v1/pump/calc-chain",
+        json=body,
+        headers={"Authorization": f"Bearer {sample_designer_token}"},
+    )
+    assert r.status_code == 201, r.text
+    result = r.json()["result"]
+    assert result["suction_chain"]["total_K"] == pytest.approx(0.9 * 2 + 0.15)
+    assert result["discharge_chain"]["total_K"] == pytest.approx(0.9 * 2 + 2.5)
+    assert result["discharge_chain"]["total_dp_pa"] > result["suction_chain"]["total_dp_pa"]
+
+
 # ---------------------------------------------------------------------------
 # 2) DRAFT source → 403
 # ---------------------------------------------------------------------------

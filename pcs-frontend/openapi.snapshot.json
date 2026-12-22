@@ -3852,7 +3852,7 @@
           "lineage"
         ],
         "summary": "Upstream",
-        "description": "GET 上游血缘链（沿计算记录向上回溯）。\n\n步骤：\n0. **角色门**（P9B-4 评审 #3 · 用户 2026-11-12 裁决「沿用 streams 白名单」）\n   —— 与 `app/api/v1/streams.py` 的每个端点**同一条**白名单\n   （DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN）⇒ 否则 VIEWER /\n   REVIEWER / CHECKER 从 `GET /streams/{id}` 拿 403、却能从血缘端点读到\n   物流自己的字段与下游计算血缘行。\n   ⚠️ **角色门在项目守卫之前**（与 `streams.py` 的既有顺序一致）：\n   角色判定**不看 id** ⇒ 任何 id 都得同一个 403 ⇒ 不泄漏存在性；\n   反过来（先查项目）则 403 会泄漏「这个 id 在你有权限的项目里」。\n0a. BLOCKER-3 P7-7+: actor 必须有 record.project_id 访问权 (读血缘也算访问数据)\n0b. **记录不存在 ⇒ 404**（`no lineage for record`）—— 与「无权」**逐字同形**\n    ⇒ 枚举不出某个 UUID 是否存在（bug-2147；`/graph` 与 `/downstream`\n    本来就是这个形状，只有本端点原先漏了）\n1. LineageTracker.upstream 按 record_type + record_id 直接递归回溯\n   （不走 latest()，因为上游追溯用最近一次就行）\n2. max_depth 限 1..50（防止极深递归触发 N+1 风暴）\n3. 返回 `list[LineageNode]`（**具名 schema** · P9B-4 评审 #4 ⇒ 与\n   `/graph` 的 `downstream` / `upstream` **逐字同形** —— 同一行不再\n   有「`Z` 与 `+00:00` 两种时间戳字符串」）\n\n与 downstream 区别：upstream 直接按 (record_type, record_id) 递归；\ndownstream 需 latest() 解析（跨多次重算取最近一次）。",
+        "description": "GET 上游血缘链（沿计算记录向上回溯）。\n\n步骤：\n0. **角色门**（P9B-4 评审 #3 · 用户 2026-11-12 裁决「沿用 streams 白名单」）\n   —— 与 `app/api/v1/streams.py` 的读端点**同一条**白名单\n   （DESIGNER / PROCESS_CONTROLLER / CHECKER / SYSTEM_ADMIN）⇒ 否则\n   VIEWER / REVIEWER 从 `GET /streams/{id}` 拿 403、却能从血缘端点读到\n   物流自己的字段与下游计算血缘行。\n   ⚠️ **角色门在项目守卫之前**（与 `streams.py` 的既有顺序一致）：\n   角色判定**不看 id** ⇒ 任何 id 都得同一个 403 ⇒ 不泄漏存在性；\n   反过来（先查项目）则 403 会泄漏「这个 id 在你有权限的项目里」。\n0a. BLOCKER-3 P7-7+: actor 必须有 record.project_id 访问权 (读血缘也算访问数据)\n0b. **记录不存在 ⇒ 404**（`no lineage for record`）—— 与「无权」**逐字同形**\n    ⇒ 枚举不出某个 UUID 是否存在（bug-2147；`/graph` 与 `/downstream`\n    本来就是这个形状，只有本端点原先漏了）\n1. LineageTracker.upstream 按 record_type + record_id 直接递归回溯\n   （不走 latest()，因为上游追溯用最近一次就行）\n2. max_depth 限 1..50（防止极深递归触发 N+1 风暴）\n3. 返回 `list[LineageNode]`（**具名 schema** · P9B-4 评审 #4 ⇒ 与\n   `/graph` 的 `downstream` / `upstream` **逐字同形** —— 同一行不再\n   有「`Z` 与 `+00:00` 两种时间戳字符串」）\n\n与 downstream 区别：upstream 直接按 (record_type, record_id) 递归；\ndownstream 需 latest() 解析（跨多次重算取最近一次）。",
         "operationId": "upstream_api_v1_lineage__record_type___record_id__upstream_get",
         "parameters": [
           {
@@ -34799,6 +34799,10 @@
               "tee_through",
               "valve_gate",
               "valve_ball",
+              "valve_check",
+              "valve_globe",
+              "valve_butterfly",
+              "strainer",
               "reducer",
               "expander",
               "entrance",
@@ -34816,6 +34820,11 @@
               }
             ],
             "title": "K"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity",
+            "default": 1
           }
         },
         "type": "object",
@@ -44128,6 +44137,26 @@
               }
             ],
             "title": "Overall Check Result Reason"
+          },
+          "suction_chain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PipeChainResultPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "discharge_chain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PipeChainResultPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": true,

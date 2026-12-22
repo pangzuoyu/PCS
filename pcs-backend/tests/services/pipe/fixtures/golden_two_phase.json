@@ -1,7 +1,7 @@
 {
   "_comment": "P4-2-4 TwoPhaseService golden fixture。固化时间：2026-09-14。",
   "_source": "Lockhart-Martinelli-Baker + Chisholm void fraction + Colebrook-White 单相摩阻（Crane TP-410 / Perry's 8th ed.）。",
-  "_method": "φ_l² = 1 + C/X + 1/X²，C = 21（turbulent-turbulent，Baker 默认）；X = √[(dp/dz)_l / (dp/dz)_g]；ε_g = 1 / (1 + (1/X)^(2/3) × (ρ_g/ρ_l)^(1/3))（Chisholm 简化）。",
+  "_method": "压降主路径：fluids.two_phase.two_phase_dP(Method=Lockhart_Martinelli)；流型：fluids Mandhane_Gregory_Aziz_regime（水平管）。Bx/By 保留旧式诊断量。φ_l² = 1 + C/X + 1/X²，C = 21（turbulent-turbulent，Baker 默认）；X = √[(dp/dz)_l / (dp/dz)_g]；ε_g = 1 / (1 + (1/X)^(2/3) × (ρ_g/ρ_l)^(1/3))（Chisholm 简化）。",
   "_comment_calc": "水平管气液：m_l=1 kg/s, m_g=0.05 kg/s, ρ_l=1000, ρ_g=1.2, μ_l=1e-3, μ_g=1.8e-5, σ=0.072, D=0.05 m, ε=4.5e-5 m, L=10 m, 水平。",
   "horizontal_air_water": {
     "liquid_mass_flow_kg_s": 1.0,
@@ -21,9 +21,9 @@
     "By": 30.82,
     "liquid_velocity": 0.5093,
     "gas_velocity": 21.221,
-    "pressure_gradient_kpa_m": 2.119,
+    "pressure_gradient_kpa_m": 1.8046,
     "void_fraction": 0.8832,
-    "flow_pattern": "ANNULAR",
+    "flow_pattern": "SLUG",
     "two_phase_check": "PASS",
     "calc_method": "LOCKHART_MARTINELLI_BAKER",
     "tolerance": 0.05

@@ -25,97 +25,155 @@ function group(label: string, key: string, children: MenuItem[]): MenuItem {
   return { type: 'group', label, key, children };
 }
 
+/** 设计/计算模块的后端 ACL 白名单（各计算 / 配置端点同口径）。 */
+const DESIGN_ROLES: readonly string[] = ['DESIGNER', 'PROCESS_CONTROLLER', 'SYSTEM_ADMIN'];
+
+/** 可读物流的角色（与后端 `streams` 读端点 ACL 同口径；CHECKER 可读不可写）。 */
+const STREAM_READ_ROLES: readonly string[] = [
+  'DESIGNER',
+  'PROCESS_CONTROLLER',
+  'CHECKER',
+  'REVIEWER',
+  'APPROVER',
+  'SYSTEM_ADMIN',
+];
+
+/** 可查看报表待审队列的角色（与后端 `REVIEW_ROLES` 同口径）。 */
+const REVIEW_ROLES: readonly string[] = ['REVIEWER', 'APPROVER', 'SYSTEM_ADMIN'];
+
+/** 可读交付物/签署矩阵的角色（与后端 `deliverables._READ_ROLES` 同口径）。 */
+const DELIVERABLE_READ_ROLES: readonly string[] = [
+  'DESIGNER',
+  'PROCESS_CONTROLLER',
+  'REVIEWER',
+  'APPROVER',
+  'CHECKER',
+  'SYSTEM_ADMIN',
+];
+
 /**
  * 菜单项 —— **按角色**生成（SPEC §5.1「菜单项隐藏」）。
  *
- * ⚠️ 「用户管理」只对 SYSTEM_ADMIN 显示（三个 ADMIN 端点都限 SYSTEM_ADMIN）⇒
- * 普通用户**看不到入口**（而不是点进去吃 403）。
+ * ⚠️ 各模块的入口与后端 `require_roles` 同口径：无权限的人**看不到入口**
+ * （而不是点进去吃 403）—— 例如 CHECKER 可读物流但不能设计/计算，
+ * 就只能看到物流一览、交付物等可读入口。
  *
- * @param isSystemAdmin 是否 SYSTEM_ADMIN。
+ * @param role 当前全局角色（`useAuth` 的 `role`）。
  * @param canPublishList 有没有设备表发布权（**全局角色 或 项目内角色** · B3-1）。
  */
-function buildMenuItems(isSystemAdmin: boolean, canPublishList: boolean): MenuItem[] {
+function buildMenuItems(role: string | null, canPublishList: boolean): MenuItem[] {
+  const isSystemAdmin = role === 'SYSTEM_ADMIN';
+  const canDesign = role !== null && DESIGN_ROLES.includes(role);
+  const canReadStreams = role !== null && STREAM_READ_ROLES.includes(role);
+  const canReview = role !== null && REVIEW_ROLES.includes(role);
+  const canReadDeliverables = role !== null && DELIVERABLE_READ_ROLES.includes(role);
   return [
   { key: '/', label: '仪表盘' },
-  group('基础配置', 'config', [
-    { key: '/config/asset-list', label: '设备一览' },
-    { key: '/config/approval-panel', label: '审批面板' },
-    { key: '/config/formula-editor', label: '公式编辑器' },
-    { key: '/config/template-file', label: '模板文件' },
-    { key: '/config/coefficient-editor', label: '系数表编辑器' },
-    // ⚠️ 「项目模板」治理页（裁决实施批 F · TODO-314）—— 6 个端点
-    //    （列全量 + 建 + 4 个动作）**全限 SYSTEM_ADMIN**（裁决 E3）
-    //    ⇒ ⇒ ⇒ 普通用户**看不到入口**（而不是点进去吃 403）。
-    //    ⚠️ SPEC §5.1 导航组「配置 (CONFIG)」列的就是「项目模板」。
-    ...(isSystemAdmin ? [{ key: '/config/project-templates', label: '项目模板' }] : []),
-  ]),
-  group('物流', 'sim', [
-    { key: '/sim/streams', label: '物流一览' },
-    { key: '/sim/import', label: '导入向导' },
-  ]),
+  ...(canDesign
+    ? [
+        group('基础配置', 'config', [
+          { key: '/config/asset-list', label: '设备一览' },
+          { key: '/config/approval-panel', label: '审批面板' },
+          { key: '/config/formula-editor', label: '公式编辑器' },
+          { key: '/config/template-file', label: '模板文件' },
+          { key: '/config/coefficient-editor', label: '系数表编辑器' },
+          // ⚠️ 「项目模板」治理页（裁决实施批 F · TODO-314）—— 6 个端点
+          //    （列全量 + 建 + 4 个动作）**全限 SYSTEM_ADMIN**（裁决 E3）
+          //    ⇒ ⇒ ⇒ 普通用户**看不到入口**（而不是点进去吃 403）。
+          //    ⚠️ SPEC §5.1 导航组「配置 (CONFIG)」列的就是「项目模板」。
+          ...(isSystemAdmin ? [{ key: '/config/project-templates', label: '项目模板' }] : []),
+        ]),
+      ]
+    : []),
+  ...(canReadStreams
+    ? [
+        group('物流', 'sim', [
+          { key: '/sim/streams', label: '物流一览' },
+          ...(canDesign ? [{ key: '/sim/import', label: '导入向导' }] : []),
+        ]),
+      ]
+    : []),
   // ⚠️ **「设备台账」与「设备一览」是两件事**（P10-C · T3 · TODO-157）：
   //    「设备一览」= 配置资产（ConfigAsset：公式/模板/系数表）
   //    「设备台账」= 设备主数据（EquipmentList：各模块同步过来的设备）
-  group('设备台账', 'equip', [
-    { key: '/equipment-list', label: '设备台账' },
-    // ⚠️ **设备表发布向导**（批 3 · TODO-312）—— 发布端点的闸是
-    //    「全局角色 **或** 项目内角色」⇒ ⇒ ⇒ 菜单**按同一口径**隐藏
-    //    ⇒ ⇒ ⇒ 无权的人**看不到入口**（不是点进去吃 403）。
-    ...(canPublishList ? [{ key: '/equipment-list/publish', label: '设备表发布' }] : []),
-  ]),
-  group('管道等级', 'pipe-class', [
-    { key: '/pipe-class', label: '等级一览' },
-    { key: '/pipe-class/symbols', label: '符号表' },
-    { key: '/pipe-class/code-format', label: '代码格式设计器' },
-  ]),
-  group('物性', 'common', [
-    { key: '/common/properties', label: '物性查询' },
-    { key: '/common/stress', label: '许用应力' },
-    { key: '/common/toxicity', label: '毒性爆炸' },
-    { key: '/common/heating-value', label: '气体热值' },
-  ]),
-  group('工艺计算', 'calc', [
-    { key: '/flash', label: '闪蒸' },
-    { key: '/pipe', label: '管道计算' },
-    { key: '/pipe/line-list', label: '管道一览表' },
-    { key: '/pipe-net', label: '管网拓扑' },
-    { key: '/pump', label: '泵计算' },
-    { key: '/vessel', label: '容器计算' },
-    { key: '/sep-equip', label: '分离设备' },
-    { key: '/psv', label: '安全阀' },
-    { key: '/heat', label: '换热器' },
-    { key: '/cv', label: '控制阀' },
-    { key: '/psychro/saturation-water-content', label: '饱和水含量' },
-    // 批 R · TODO-270：冷却塔 Merkel 冷却数（独立新页面）
-    { key: '/cool-tower/merkel', label: '冷却塔冷却数' },
-  ]),
-  group('公用工程', 'util', [
-    { key: '/util/cooling-water', label: '冷却水子表' },
-    { key: '/util/energy-summary', label: '综合能耗聚合' },
-  ]),
+  //    ⚠️ 发布权可能来自项目内角色（如全局 VIEWER + 项目 PROJECT_LEAD）
+  //    ⇒ 此时即使没有设计角色，也要保留发布入口。
+  ...(canDesign || canPublishList
+    ? [
+        group('设备台账', 'equip', [
+          ...(canDesign ? [{ key: '/equipment-list', label: '设备台账' }] : []),
+          // ⚠️ **设备表发布向导**（批 3 · TODO-312）—— 发布端点的闸是
+          //    「全局角色 **或** 项目内角色」⇒ ⇒ ⇒ 菜单**按同一口径**隐藏
+          //    ⇒ ⇒ ⇒ 无权的人**看不到入口**（不是点进去吃 403）。
+          ...(canPublishList ? [{ key: '/equipment-list/publish', label: '设备表发布' }] : []),
+        ]),
+      ]
+    : []),
+  ...(canDesign
+    ? [
+        group('管道等级', 'pipe-class', [
+          { key: '/pipe-class', label: '等级一览' },
+          { key: '/pipe-class/symbols', label: '符号表' },
+          { key: '/pipe-class/code-format', label: '代码格式设计器' },
+        ]),
+        group('物性', 'common', [
+          { key: '/common/properties', label: '物性查询' },
+          { key: '/common/stress', label: '许用应力' },
+          { key: '/common/toxicity', label: '毒性爆炸' },
+          { key: '/common/heating-value', label: '气体热值' },
+        ]),
+        group('工艺计算', 'calc', [
+          { key: '/flash', label: '闪蒸' },
+          { key: '/pipe', label: '管道计算' },
+          { key: '/pipe/line-list', label: '管道一览表' },
+          { key: '/pipe-net', label: '管网拓扑' },
+          { key: '/pump', label: '泵计算' },
+          { key: '/vessel', label: '容器计算' },
+          { key: '/sep-equip', label: '分离设备' },
+          { key: '/psv', label: '安全阀' },
+          { key: '/heat', label: '换热器' },
+          { key: '/cv', label: '控制阀' },
+          { key: '/psychro/saturation-water-content', label: '饱和水含量' },
+          // 批 R · TODO-270：冷却塔 Merkel 冷却数（独立新页面）
+          { key: '/cool-tower/merkel', label: '冷却塔冷却数' },
+        ]),
+        group('公用工程', 'util', [
+          { key: '/util/cooling-water', label: '冷却水子表' },
+          { key: '/util/energy-summary', label: '综合能耗聚合' },
+        ]),
+      ]
+    : []),
   group('运维', 'ops', [
     // P10-C · T1b：系统状态（**只读** · 不含敏感值）
     { key: '/status', label: '系统状态' },
   ]),
   group('报表', 'report', [
     { key: '/report/definitions', label: '报表定义' },
-    // P10-I · T1：「待我审核」（审核者视角）—— 非审核角色点进来会看到
-    // 「需要审核角色」的提示（**不是**空表 ⇒ 空表会被读成「没有待审的」）。
-    { key: '/report/review', label: '待我审核' },
+    // P10-I · T1：「待我审核」（审核者视角）—— 仅审核角色可见
+    // （后端 `REVIEW_ROLES = REVIEWER / APPROVER / SYSTEM_ADMIN`）。
+    ...(canReview ? [{ key: '/report/review', label: '待我审核' }] : []),
     { key: '/report/styles', label: '报表样式' },
   ]),
-  group('结果记录', 'results', [
-    { key: '/results/cool-tower', label: '冷却塔结果' },
-    { key: '/results/filtration', label: '过滤结果' },
-    { key: '/results/flare', label: '火炬系统结果' },
-    { key: '/results/open-channel', label: '明渠结果' },
-    { key: '/results/psychro', label: '湿空气结果' },
-    { key: '/results/cost-est', label: '成本估算结果' },
-  ]),
-  group('交付物', 'deliverables', [
-    { key: '/deliverables/progress', label: '签署进度' },
-    { key: '/deliverables/signature-matrices', label: '签署矩阵' },
-  ]),
+  ...(canDesign
+    ? [
+        group('结果记录', 'results', [
+          { key: '/results/cool-tower', label: '冷却塔结果' },
+          { key: '/results/filtration', label: '过滤结果' },
+          { key: '/results/flare', label: '火炬系统结果' },
+          { key: '/results/open-channel', label: '明渠结果' },
+          { key: '/results/psychro', label: '湿空气结果' },
+          { key: '/results/cost-est', label: '成本估算结果' },
+        ]),
+      ]
+    : []),
+  ...(canReadDeliverables
+    ? [
+        group('交付物', 'deliverables', [
+          { key: '/deliverables/progress', label: '签署进度' },
+          { key: '/deliverables/signature-matrices', label: '签署矩阵' },
+        ]),
+      ]
+    : []),
   // ⚠️ 组名从「审计」改成「**管理**」（R-8 · SPEC §7.20 的 ADMIN 项）——
   //    「用户管理」是 ADMIN 项 ⇒ 与审计日志同组。
   group('管理', 'admin', [
@@ -138,12 +196,16 @@ function buildMenuItems(isSystemAdmin: boolean, canPublishList: boolean): MenuIt
       : []),
     { key: '/audit/logs', label: '审计日志' },
   ]),
-  group('项目文档', 'docs', [
-    { key: '/pms', label: 'PMS 规格' },
-    { key: '/bedd', label: 'BEDD 文档' },
-    // ⚠️ 「项目向导」**已挪进 admin 组**（2026-11-25 人裁）⇒ ⇒ ⇒
-    //   向导第 1/2/3 步全是 SYSTEM_ADMIN 闸 ⇒ ⇒ ⇒ ⇒ 非管理员看不到入口。
-  ]),
+  ...(canDesign
+    ? [
+        group('项目文档', 'docs', [
+          { key: '/pms', label: 'PMS 规格' },
+          { key: '/bedd', label: 'BEDD 文档' },
+          // ⚠️ 「项目向导」**已挪进 admin 组**（2026-11-25 人裁）⇒ ⇒ ⇒
+          //   向导第 1/2/3 步全是 SYSTEM_ADMIN 闸 ⇒ ⇒ ⇒ ⇒ 非管理员看不到入口。
+        ]),
+      ]
+    : []),
   ];
 }
 
@@ -235,7 +297,7 @@ export default function MainLayout() {
       .catch(() => {/* offline */});
   }, []);
 
-  const menuItems = buildMenuItems(role === 'SYSTEM_ADMIN', canPublish(role, roleInProject));
+  const menuItems = buildMenuItems(role, canPublish(role, roleInProject));
   const selectedKeys = findSelectedKeys(menuItems, location.pathname);
   const openKeys = selectedKeys.length > 1 ? [selectedKeys[0]] : [];
 
@@ -249,8 +311,8 @@ export default function MainLayout() {
   }
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Header style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+    <Layout style={{ height: '100vh', overflow: 'hidden' }}>
+      <Header style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
         <Typography.Title level={4} style={{ color: '#fff', margin: 0 }}>
           PCS
         </Typography.Title>
@@ -306,8 +368,8 @@ export default function MainLayout() {
       <div style={{ margin: '8px 24px 0' }}>
         <RealtimeStatusBanner realtime={realtime.status} reason={realtime.reason} />
       </div>
-      <Layout>
-        <Sider width={220} style={{ overflow: 'auto' }}>
+      <Layout style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+        <Sider width={220} style={{ overflowY: 'auto', height: '100%' }}>
           <Menu
             mode="inline"
             selectedKeys={selectedKeys}
@@ -318,7 +380,7 @@ export default function MainLayout() {
             }}
           />
         </Sider>
-        <Content style={{ padding: 24 }}>
+        <Content style={{ padding: 24, overflowY: 'auto', height: '100%' }}>
           <Outlet />
         </Content>
       </Layout>

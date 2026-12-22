@@ -187,4 +187,28 @@ describe('StreamDetailPage — 可空字段不得崩页', () => {
     );
     expect(document.body.textContent).toContain('未知相态: SUPERCRITICAL');
   });
+
+  it('readOnly 只读模式隐藏提交批准与弃用按钮', () => {
+    render(<StreamDetailPage stream={stream} readOnly />);
+    expect(screen.getByTestId('stream-detail-back')).toBeTruthy();
+    expect(screen.queryByTestId('stream-detail-submit')).toBeNull();
+    expect(screen.queryByTestId('stream-detail-obsolete')).toBeNull();
+  });
+
+  it('待校审物流对校审角色显示批准 / 拒绝按钮', () => {
+    const onApprove = vi.fn();
+    const onReject = vi.fn();
+    render(
+      <StreamDetailPage
+        stream={{ ...stream, sign_status: 'IN_APPROVAL' }}
+        readOnly
+        onApprove={onApprove}
+        onReject={onReject}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('stream-detail-approve'));
+    fireEvent.click(screen.getByTestId('stream-detail-reject'));
+    expect(onApprove).toHaveBeenCalledTimes(1);
+    expect(onReject).toHaveBeenCalledTimes(1);
+  });
 });

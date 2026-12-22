@@ -202,6 +202,14 @@ export const streamApi = {
         }
         return data;
       }),
+  /** 批准待校审物流（IN_APPROVAL → CHECKED）。 */
+  approve: (streamId: string): Promise<unknown> =>
+    api.post(`/streams/${streamId}/approve`).then((r) => r.data),
+
+  /** 拒绝待校审物流（IN_APPROVAL → CHECK_REJECTED；reason 必填）。 */
+  reject: (streamId: string, reason: string): Promise<unknown> =>
+    api.post(`/streams/${streamId}/reject`, { reason }).then((r) => r.data),
+
   /** 发起变更（CHECKED → CHANGE_PENDING，ADR-0002）。 */
   initiateChange: (streamId: string, reason?: string): Promise<unknown> =>
     api

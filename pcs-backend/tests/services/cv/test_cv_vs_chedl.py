@@ -58,12 +58,13 @@ def test_cv_vs_chedl_liquid_non_choked():
     assert cavitation is False, "P1 充足不空化"
     assert flashing is False, "P1 >> Pv 不闪蒸"
 
-    # chedl 计算（仅基础公式）
-    chedl_Cv = chedl_wrapper.control_valve_C_liquid(
-        Q_m3h=Q_m3h, SG=SG, dP_bar=dP_bar,
-    )
+    # chedl 计算（fluids.control_valve 完整 IEC 60534-2-1，US Cv）
+    chedl_Cv = chedl_wrapper.control_valve_size_liquid_fluids(
+        rho=SG * 1000.0, Psat=Pv, Pc=Pc, mu=1.0e-3,
+        P1=P1_pa, P2=P1_pa - dP_bar * 1.0e5, Q_m3_s=Q_m3h / 3600.0, FL=FL,
+    )["Cv"]
 
-    # 偏差校验：标准算例 ≤1%，ChEDL ≤3%（取严标准 ≤1%）
+    # 偏差校验：同源 vendor 实现应完全一致
     deviation = _relative_deviation(pcs_Cv, chedl_Cv)
     assert deviation <= _C04_STANDARD_TOLERANCE, (
         f"液体非阻塞偏差应 ≤1%（标准算例），实际 {deviation:.4%} "
@@ -77,38 +78,29 @@ def test_cv_vs_chedl_liquid_non_choked():
 
 
 def test_cv_vs_chedl_liquid_choked():
-    """液体阻塞：dP ≥ FL²·(Pc-Pv)/FF² 时 pcs 用 Pc_term 重算 Cv。
+    """液体阻塞：dP 超过 FL²(P1 - FF·Pv) 时由 fluids 判定阻塞。
 
-    工况：Q=100 m³/h, SG=1, dP=200 bar（远大于 Pc_term ≈ 192 bar）。
-    pcs 进入阻塞流路径，用 Pc_term 重算 Cv；chedl 不做 clamp，
-    对照计算时把 chedl 也按 Pc_term 代入（公式相同）。
-
-    对照原则：C-04 是偏差数据归档，不是双引擎一致性回归；
-    pcs 阻塞流 clamp 是 SPEC §3.2.1 + IEC 60534-2-1 §5.2.1 规范行为，
-    故对照值取 chedl 按 Pc_term 代入的结果。
+    工况：Q=100 m³/h, SG=1, P1=22 MPa, P2=2 MPa → dP=200 bar，
+    fluids.control_valve 判定 choked 并按 IEC 60534-2-1 Eq.3 计算 Cv。
     """
     Q_m3h, SG, dP_bar = 100.0, 1.0, 200.0
-    FL, FF, Pv, Pc, P1_pa = 0.9, 0.96, 2000.0, 22.0e6, 3.0e5
+    FL, FF, Pv, Pc, P1_pa = 0.9, 0.96, 2000.0, 22.0e6, 22.0e6
 
-    # pcs 计算（阻塞路径：Pc_term 重算）
     pcs_Cv, choked, cavitation, flashing = cv_engine._compute_Cv_liquid(
         Q_m3h=Q_m3h, SG=SG, dP_bar=dP_bar,
         FL=FL, FF=FF, Pv=Pv, Pc=Pc, P1_pa=P1_pa,
     )
-    assert choked is True, "dP=200 bar > Pc_term 应触发阻塞流"
+    assert choked is True, "dP=200 bar 应触发阻塞流"
 
-    # chedl 等效工况：用 Pc_term 代入（公式源相同）
-    Pc_term_pa = (FL**2) * (Pc - Pv) / (FF**2)
-    Pc_term_bar = Pc_term_pa / 1.0e5
-    chedl_Cv_equiv = chedl_wrapper.control_valve_C_liquid(
-        Q_m3h=Q_m3h, SG=SG, dP_bar=Pc_term_bar,
-    )
+    chedl_Cv = chedl_wrapper.control_valve_size_liquid_fluids(
+        rho=SG * 1000.0, Psat=Pv, Pc=Pc, mu=1.0e-3,
+        P1=P1_pa, P2=P1_pa - dP_bar * 1.0e5, Q_m3_s=Q_m3h / 3600.0, FL=FL,
+    )["Cv"]
 
-    # 偏差校验：阻塞路径公式相同，应 ≤1%
-    deviation = _relative_deviation(pcs_Cv, chedl_Cv_equiv)
+    deviation = _relative_deviation(pcs_Cv, chedl_Cv)
     assert deviation <= _C04_STANDARD_TOLERANCE, (
-        f"液体阻塞 Pc_term 重算偏差应 ≤1%（公式相同），实际 {deviation:.4%} "
-        f"（pcs={pcs_Cv:.4f}, chedl_Pc_term={chedl_Cv_equiv:.4f}）"
+        f"液体阻塞偏差应 ≤1%（同源 fluids），实际 {deviation:.4%} "
+        f"（pcs={pcs_Cv:.4f}, chedl={chedl_Cv:.4f}）"
     )
 
 
@@ -135,11 +127,11 @@ def test_cv_vs_chedl_gas_non_choked():
     )
     assert choked is False, "x=0.1 < x_choked=0.7 非阻塞"
 
-    # chedl 计算（公式相同：Fp=1）
-    chedl_Cv = chedl_wrapper.control_valve_cv_gas(
-        Q_Nm3h=Q_Nm3h, P1_pa=P1_pa, T1_k=T1_k,
-        M=M, Z=Z, dP_pa=dP_pa, gamma=gamma, xT=xT,
-    )
+    # chedl 计算（fluids.control_valve 完整 IEC 60534-2-1）
+    chedl_Cv = chedl_wrapper.control_valve_size_gas_fluids(
+        T=T1_k, MW=M, mu=1.0e-5, gamma=gamma, Z=Z,
+        P1=P1_pa, P2=P1_pa - dP_pa, Q_m3_s=Q_Nm3h / 3600.0, xT=xT,
+    )["Cv"]
 
     deviation = _relative_deviation(pcs_Cv, chedl_Cv)
     assert deviation <= _C04_STANDARD_TOLERANCE, (
@@ -174,11 +166,11 @@ def test_cv_vs_chedl_gas_choked():
     )
     assert choked is True, "x=0.7 ≥ x_choked=0.7 应判定阻塞流（边界）"
 
-    # chedl 计算（边界处 Y=2/3；与 pcs 公式相同）
-    chedl_Cv = chedl_wrapper.control_valve_cv_gas(
-        Q_Nm3h=Q_Nm3h, P1_pa=P1_pa, T1_k=T1_k,
-        M=M, Z=Z, dP_pa=dP_pa, gamma=gamma, xT=xT,
-    )
+    # chedl 计算（边界处 fluids 同样以 Y=2/3 计算）
+    chedl_Cv = chedl_wrapper.control_valve_size_gas_fluids(
+        T=T1_k, MW=M, mu=1.0e-5, gamma=gamma, Z=Z,
+        P1=P1_pa, P2=P1_pa - dP_pa, Q_m3_s=Q_Nm3h / 3600.0, xT=xT,
+    )["Cv"]
 
     # Y=2/3 + sqrt(x) 项都相同，偏差应 = 0%
     deviation = _relative_deviation(pcs_Cv, chedl_Cv)

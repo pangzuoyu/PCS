@@ -96,6 +96,22 @@ graph LR
   ⇒ ⇒ ⇒ 由 `pcs-backend/scripts/gen_module_dependencies.py` 从代码扫出
   ⇒ ⇒ ⇒ ⇒ `uv run python scripts/gen_module_dependencies.py --check` 守着它不过期。
 
+### 1.4 计算内核覆盖（2026-12-22）
+
+业务代码不直接 `import fluids.*`，统一经 `app/services/chedl_wrapper.py` 调用
+PyPI 钉住版本（`fluids==1.3.1` 等）的现成函数；`vendor/` 为参考源码，不入 `sys.path`。
+
+| 模块 | 现成库内核（chedl_wrapper） | PCS 保留逻辑 |
+|---|---|---|
+| Pipe 单相 | `fluids.friction`（Re、Colebrook f、one_phase_dP） | 分段/管网聚合、K 表、流态/置信度/校核 |
+| Pipe 两相 | `fluids.two_phase`（two_phase_dP、Mandhane 流型） | 输入物性、落库、置信度、错误映射 |
+| Pump | `fluids.pump`（比转速、Corripio 效率） | 曲线、NPSHa、功率、选型/API610 |
+| PSV | `fluids.safety_valve`（API520 gas/liquid/steam、round_size） | GB12241/两相/火灾/候选/档案 |
+| CV | `fluids.control_valve`（IEC 60534-2-1 liquid/gas sizing） | 口径选型、汽蚀/闪蒸/噪声/厂商型号 |
+| Heat | 无对应评级入口（`ht` 未引入） | HTRI 解析、重量估算、热虹吸 |
+| Vessel/分离/闪蒸/物性 | `chedl_wrapper` 的 fluids 函数 / chemicals | 选型聚合、校核、落库 |
+| 明渠/过滤/节流 | vendor 无对应子模块 | 现有自研公式 |
+
 ---
 
 ## 二、组件交互

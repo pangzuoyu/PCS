@@ -43,6 +43,7 @@ import math
 from dataclasses import dataclass
 from typing import Final, Literal
 
+from app.services import chedl_wrapper
 from app.services.exceptions import PcsError
 
 # ---------- 类型别名 ----------
@@ -192,24 +193,22 @@ def _gas_area_api520(
     if k <= 1.0:
         raise PsvReliefAreaInputError(f"k_cp_ratio={k} 必须 > 1.0（理想气体比热比下限）")
 
-    # bug-089 fix: M 单位 kg/mol → R 必须 J/(mol·K)（不是 J/(kmol·K)）。
-    # 原 a3757ed R=8314 J/(kmol·K) 配 M kg/mol → 偏差 √1000
-    R_universal = 8.314462618  # J/(mol·K)
-    # bug-089 fix: 等熵指数组合应为 √[k × ((2/(k+1))^((k+1)/(k-1)))]
-    # (k/(k-1)) 因子是 subcritical flow F_2 系数的一部分，
-    # 不能直接套用于 §5.6.3 critical flow（9th Ed. Eq (9)）。
-    isentropic_factor = math.sqrt(
-        k * ((2.0 / (k + 1.0)) ** ((k + 1.0) / (k - 1.0)))
-    )
-    # 临界质量通量 kg/(s·m²)
-    G_c = (
-        _API520_GAS_C_D_DEFAULT
-        * _API520_GAS_K_B_DEFAULT
-        * P_back
-        * math.sqrt(M / (Z * R_universal * T_k))
-        * isentropic_factor
-    )
-    return W / G_c
+    # fluids.safety_valve.API520_A_g 主路径（MW 单位 g/mol；P2≈0 对应临界流）
+    try:
+        return chedl_wrapper.api520_area_gas_fluids(
+            m=W,
+            T=T_k,
+            Z=Z,
+            MW=M * 1000.0,
+            k=k,
+            P1=P_back,
+            P2=1.0,
+            Kd=_API520_GAS_C_D_DEFAULT,
+            Kb=_API520_GAS_K_B_DEFAULT,
+            Kc=1.0,
+        )
+    except ValueError as exc:  # noqa: BLE001 - vendor 域外转业务 422
+        raise PsvReliefAreaInputError(f"API 520 气体面积计算失败: {exc}") from exc
 
 
 def calc_relief_area_api520_gas(inp: ReliefAreaInput) -> ReliefAreaResult:
@@ -253,10 +252,21 @@ def calc_relief_area_api520_liquid(inp: ReliefAreaInput) -> ReliefAreaResult:
     if inp.rho_L_kg_m3 <= 0:
         raise PsvReliefAreaInputError(f"rho_L_kg_m3={inp.rho_L_kg_m3} 必须 > 0")
 
-    delta_P = inp.P_set_pa - inp.P_back_pa
-    area = inp.relief_mass_flow_kgs / (
-        _API520_LIQUID_K_V_DEFAULT * math.sqrt(2.0 * inp.rho_L_kg_m3 * delta_P)
-    )
+    # fluids.safety_valve.API520_A_l 主路径（Kd=0.975, Kw=Kv=1）
+    try:
+        area = chedl_wrapper.api520_area_liquid_fluids(
+            m=inp.relief_mass_flow_kgs,
+            rho=inp.rho_L_kg_m3,
+            P1=inp.P_set_pa,
+            P2=inp.P_back_pa,
+            overpressure=0.1,
+            Kd=_API520_LIQUID_K_V_DEFAULT,
+            Kc=1.0,
+            Kw=1.0,
+            Kv=1.0,
+        )
+    except (ValueError, TypeError) as exc:  # noqa: BLE001 - vendor 域外转业务 422
+        raise PsvReliefAreaInputError(f"API 520 液体面积计算失败: {exc}") from exc
 
     return _build_area_result(area, inp, "API_520", "9th", "§5.6.4")
 

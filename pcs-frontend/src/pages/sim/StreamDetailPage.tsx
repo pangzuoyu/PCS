@@ -45,6 +45,11 @@ interface Props {
   onBack?: () => void;
   onSubmit?: () => void;
   onObsolete?: () => void;
+  /** 校审角色：批准 / 拒绝待校审物流（仅 IN_APPROVAL 显示）。 */
+  onApprove?: () => void;
+  onReject?: () => void;
+  /** 只读角色（如 CHECKER）隐藏写操作按钮。 */
+  readOnly?: boolean;
 }
 
 export function StreamDetailPage({
@@ -59,6 +64,9 @@ export function StreamDetailPage({
   onBack,
   onSubmit,
   onObsolete,
+  onApprove,
+  onReject,
+  readOnly = false,
 }: Props): JSX.Element {
   return (
     <div data-testid="stream-detail-page">
@@ -76,22 +84,40 @@ export function StreamDetailPage({
             <Button data-testid="stream-detail-back" onClick={onBack}>
               返回
             </Button>
-            <Button
-              type="primary"
-              data-testid="stream-detail-submit"
-              disabled={stream.sign_status !== 'DRAFT'}
-              onClick={onSubmit}
-            >
-              提交批准
-            </Button>
-            <Button
-              danger
-              data-testid="stream-detail-obsolete"
-              disabled={stream.sign_status === 'OBSOLETE'}
-              onClick={onObsolete}
-            >
-              弃用
-            </Button>
+            {stream.sign_status === 'IN_APPROVAL' && onApprove && (
+              <Button
+                type="primary"
+                data-testid="stream-detail-approve"
+                onClick={onApprove}
+              >
+                批准
+              </Button>
+            )}
+            {stream.sign_status === 'IN_APPROVAL' && onReject && (
+              <Button danger data-testid="stream-detail-reject" onClick={onReject}>
+                拒绝
+              </Button>
+            )}
+            {!readOnly && (
+              <>
+                <Button
+                  type="primary"
+                  data-testid="stream-detail-submit"
+                  disabled={stream.sign_status !== 'DRAFT'}
+                  onClick={onSubmit}
+                >
+                  提交批准
+                </Button>
+                <Button
+                  danger
+                  data-testid="stream-detail-obsolete"
+                  disabled={stream.sign_status === 'OBSOLETE'}
+                  onClick={onObsolete}
+                >
+                  弃用
+                </Button>
+              </>
+            )}
           </Space>
         }
       />

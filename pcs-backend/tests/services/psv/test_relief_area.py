@@ -69,9 +69,10 @@ def test_api520_gas_basic():
     isentropic = math.sqrt(1.4 * ((2.0 / 2.4) ** 6))  # bug-089 fix: √[k×...] 而非 √[(k/(k-1))×...]
     G_c = 0.975 * 100_000.0 * math.sqrt(0.029 / (1.0 * R * 350.0)) * isentropic
     expected = 5.0 / G_c
-    assert math.isclose(r.area_required_m2, expected, rel_tol=1e-6)
+    # fluids.API520_A_g 与手算常数差 <1e-4（10E 常数舍入）
+    assert math.isclose(r.area_required_m2, expected, rel_tol=1e-4)
     expected_d = math.sqrt(4.0 * expected / math.pi)
-    assert math.isclose(r.orifice_diameter_m, expected_d, rel_tol=1e-6)
+    assert math.isclose(r.orifice_diameter_m, expected_d, rel_tol=1e-4)
     assert r.orifice_table_status == "exact"
     assert r.formula_ref.standard == "API_520"
     assert r.formula_ref.version == "9th"
@@ -152,7 +153,8 @@ def test_api520_liquid_basic():
 
     delta_P = 200_000.0
     expected = 10.0 / (0.975 * math.sqrt(2.0 * 850.0 * delta_P))
-    assert math.isclose(r.area_required_m2, expected, rel_tol=1e-6)
+    # fluids.API520_A_l 与手算常数差 <1e-4
+    assert math.isclose(r.area_required_m2, expected, rel_tol=1e-4)
     assert r.formula_ref.clause == "§5.6.4"
     assert r.orifice_table_status == "exact"
 

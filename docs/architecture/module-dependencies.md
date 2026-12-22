@@ -266,7 +266,7 @@ graph LR
 | `services.heat.htri_excel_parser` | `app.services.exceptions` · `app.services.heat` |
 | `services.heat.thermosiphon_persist_service` | `app.models.calc` · `app.services.calc_lineage` · `app.services.heat` |
 | `services.heat.thermosiphon_service` | `app.services.exceptions` |
-| `services.import_service` | `app.models.sim_import` · `app.models.sim_tower` · `app.schemas.stream` · `app.services.atmosphere` · `app.services.conflict_resolver` · `app.services.excel_parser` · `app.services.excel_transposed_parser` · `app.services.exceptions` · `app.services.phase_vocab` · `app.services.pressure_unit` · `app.services.proii_composition` · `app.services.proii_out_import` · `app.services.proii_parser` · `app.services.property_completion` · `app.services.stream_service` |
+| `services.import_service` | `app.models.project` · `app.models.sim_import` · `app.models.sim_tower` · `app.schemas.stream` · `app.services.atmosphere` · `app.services.conflict_resolver` · `app.services.excel_parser` · `app.services.excel_transposed_parser` · `app.services.exceptions` · `app.services.phase_vocab` · `app.services.pressure_unit` · `app.services.proii_composition` · `app.services.proii_out_import` · `app.services.proii_parser` · `app.services.property_completion` · `app.services.stream_service` |
 | `services.ldap_client` | `app.core.config` · `app.core.errors` |
 | `services.lineage` | `app.models.mixins` · `app.models.system` |
 | `services.lineage_registry` | `app.models.calc` · `app.models.project` · `app.services.calc_lineage` |

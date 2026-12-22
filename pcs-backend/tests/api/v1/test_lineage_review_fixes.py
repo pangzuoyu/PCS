@@ -258,7 +258,7 @@ async def test_psv_result_lineage_is_queryable(
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("role", ["VIEWER", "REVIEWER", "CHECKER"])
+@pytest.mark.parametrize("role", ["VIEWER", "REVIEWER"])
 async def test_lineage_endpoints_use_the_streams_role_whitelist(
     strict_client,
     make_project,
@@ -266,13 +266,15 @@ async def test_lineage_endpoints_use_the_streams_role_whitelist(
     grant_project,
     role,
 ):
-    """⚠️ 血缘端点必须与**物流端点**同一条角色白名单。
+    """⚠️ 血缘端点必须与**物流读端点**同一条角色白名单。
 
-    否则：`VIEWER` / `REVIEWER` / `CHECKER`（都在 `current_actor` 的
+    否则：`VIEWER` / `REVIEWER`（都在 `current_actor` 的
     `_ALLOWED_ROLES` 里 ⇒ 能进 actor 层）从 `GET /streams/{id}` 拿 **403**，
     却从 `GET /lineage/streams/{id}/graph` 拿 **200**（还带上了物流自己的
     `source` / `created_by` / `created_at` 与下游计算血缘行）⇒
     **绕过物流面的角色门读到了物流面读不到的东西**。
+    CHECKER 已加入物流读端点白名单（见 `test_stream_checker_read.py`），
+    因此血缘读端点同步放行 CHECKER。
 
     ⚠️ **角色门在项目守卫之前**（与 `streams.py` 的既有顺序一致）：
     角色判定**不看 id** ⇒ 任何 id 都得同一个 403 ⇒ 不泄漏存在性；

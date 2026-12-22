@@ -20,7 +20,10 @@ export interface PipeFitting {
   type: string;
   quantity: number;
   size: string;
+  K?: number;
 }
+
+export type PipeFlowMode = 'SINGLE' | 'TWO_PHASE';
 
 /** 管段计算入参：源流 + 管段号 + 长度 + 起终点 + PID 参考 + 管件列表 + 设计条件 + 管子等级 + 绝热/粗糙度 + 许用压降。 */
 export interface PipeInput {
@@ -40,6 +43,42 @@ export interface PipeInput {
   heat_trace?: boolean;
   roughness_mm: number;
   allowable_dp_kpa: number;
+  /** 核算流程：单相 / 混相 */
+  flow_mode?: PipeFlowMode;
+  /** 样本单相流核算输入 */
+  fluid_name?: string;
+  fluid_character?: string;
+  pipe_type?: string;
+  pipe_grade?: string;
+  operating_temperature_c?: number;
+  operating_pressure_bar?: number;
+  vapour_fraction?: number;
+  normal_mass_flow_kg_h?: number;
+  max_flow_factor?: number;
+  max_mass_flow_kg_h?: number;
+  density_kg_m3?: number;
+  viscosity_cst?: number;
+  viscosity_cp?: number;
+  max_flow_m3_h?: number;
+  normal_flow_m3_h?: number;
+  inner_diameter_mm?: number;
+  selected_dn?: number;
+  velocity_limit_m_s?: number;
+  allowable_dp_per_100m_kpa?: number;
+  /** 混相流核算输入 */
+  gas_mass_flow_kg_h?: number;
+  gas_density_kg_m3?: number;
+  gas_viscosity_cp?: number;
+  gas_adiabatic_index?: number;
+  liquid_mass_flow_kg_h?: number;
+  liquid_density_kg_m3?: number;
+  liquid_viscosity_cp?: number;
+  surface_tension_dyne_cm?: number;
+  inlet_pressure_bar?: number;
+  outlet_pressure_bar?: number;
+  homogeneous_density_kg_m3?: number;
+  /** 流型核算附加显示 */
+  max_allow_velocity_m_s?: number;
 }
 
 /** 两相流流型（6 种）：分层 STRATIFIED / 波状 WAVE / 环状 ANNULAR / 弹状 SLUG / 雾状 MIST / 无 NONE。 */
@@ -60,6 +99,35 @@ export interface PipeResult {
   velocity_m_s: number;
   flow_pattern: TwoPhasePattern;
   two_phase?: TwoPhaseResult;
+  /** 后端 /pipe/calc-chain 原始结果字段 */
+  chain_result_id?: string;
+  outlet_stream_id?: string;
+  record_hash?: string;
+  total_dp_pa?: number;
+  total_length_m?: number;
+  total_K?: number;
+  dp_per_segment_pa?: number[];
+  need_two_phase?: boolean;
+  reynolds?: number;
+  friction_factor?: number;
+  outlet_pressure_pa?: number;
+  pressure_gradient_kpa_m?: number;
+  flow_regimes?: string[];
+  check_result?: string;
+  check_result_reason?: string | null;
+  confidence?: string;
+  equivalent_length_m?: number;
+  dp_per_100m_kpa?: number;
+  mass_flow_kg_s?: number;
+  mass_flow_kg_h?: number;
+  density_kg_m3?: number;
+  viscosity_cp?: number;
+  friction_factor_raw?: number;
+  reynolds_raw?: number;
+  max_flow_m3_h?: number;
+  liquid_velocity_m_s?: number;
+  gas_velocity_m_s?: number;
+  erosion_velocity_m_s?: number;
 }
 
 /** 管道一览表行（V1 极简：BASIC 15 列 / DETAIL 扩展至 25 列）。 */

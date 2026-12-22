@@ -33,6 +33,7 @@ import { Alert, Button, Input, Modal, Select, Space, Table, Tag, Typography } fr
 import { NumericCell } from '../../components/common/NumericCell';
 import { StateBadgeBoundary } from '../../components/common/StateBadgeBoundary';
 import { streamApi, type StreamListFilters } from '../../api/stream';
+import { useAuth } from '../../store/auth';
 import { useStreamBatchSubmit } from './hooks/useStreamBatchSubmit';
 import { describePcsError } from '../../api/errors';
 import { downloadCsv, toCsv } from '../../lib/csv';
@@ -60,6 +61,13 @@ interface Props {
 
 export function StreamListPage({ projectId }: Props): JSX.Element {
   const navigate = useNavigate();
+  const role = useAuth((s) => s.role);
+  // CHECKER 等只读角色可查看物流，但不能使用写操作（与后端 ACL 同口径）。
+  const canWrite = role !== null && ['DESIGNER', 'PROCESS_CONTROLLER', 'SYSTEM_ADMIN'].includes(role);
+  // 校审角色可对 IN_APPROVAL 物流执行批准 / 拒绝（与后端 approve/reject ACL 同口径）。
+  const canReview =
+    role !== null &&
+    ['CHECKER', 'REVIEWER', 'APPROVER', 'SYSTEM_ADMIN', 'PROCESS_CONTROLLER'].includes(role);
   const [streams, setStreams] = useState<Stream[]>([]);
   const [filters, setFilters] = useState<StreamListFilters>({});
   const [loading, setLoading] = useState(false);
@@ -74,6 +82,12 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
   /** 待作废（非 DRAFT）的物流及其原因。 */
   const [obsoleteTarget, setObsoleteTarget] = useState<Stream | null>(null);
   const [obsoleteReason, setObsoleteReason] = useState('');
+  /** 待批准（action='approve'）或待拒绝（action='reject'）的物流。 */
+  const [reviewTarget, setReviewTarget] = useState<{
+    stream: Stream;
+    action: 'approve' | 'reject';
+  } | null>(null);
+  const [reviewReason, setReviewReason] = useState('');
   /** 行多选（批量提交校对的输入）。 */
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   /** 批量提交**本身**失败（网络/超限/403）⇒ 顶部错误条。 */
@@ -170,6 +184,36 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
       await load();
     } catch (err) {
       setRowError({ id, text: describePcsError(err, '发起变更失败') });
+    } finally {
+      setSubmittingId(null);
+    }
+  }
+
+  /** 行操作：批准 / 拒绝待校审物流。 */
+  async function confirmReview(): Promise<void> {
+    if (!reviewTarget) return;
+    const { stream, action } = reviewTarget;
+    const id = stream.stream_id;
+    setRowError(null);
+    setSubmittingId(id);
+    try {
+      if (action === 'approve') {
+        await streamApi.approve(id);
+      } else {
+        await streamApi.reject(id, reviewReason.trim());
+      }
+      setReviewTarget(null);
+      setReviewReason('');
+      await load();
+    } catch (err) {
+      setReviewTarget(null);
+      setRowError({
+        id,
+        text: describePcsError(
+          err,
+          action === 'approve' ? '批准物流失败' : '拒绝物流失败',
+        ),
+      });
     } finally {
       setSubmittingId(null);
     }
@@ -342,9 +386,9 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
       {
         title: '操作',
         key: 'actions',
-        width: 280,
+        width: 360,
         render: (_: unknown, row: Stream) => (
-          <Space size={4}>
+          <Space size={4} wrap>
             <Button
               size="small"
               data-testid={`stream-view-${row.stream_id}`}
@@ -356,53 +400,86 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
             >
               查看
             </Button>
-            <Button
-              size="small"
-              data-testid={`stream-submit-${row.stream_id}`}
-              loading={submittingId === row.stream_id}
-              onClick={(e) => {
-                e.stopPropagation();
-                void submitForReview(row.stream_id);
-              }}
-            >
-              校对
-            </Button>
-            <Button
-              size="small"
-              data-testid={`stream-change-${row.stream_id}`}
-              loading={submittingId === row.stream_id}
-              onClick={(e) => {
-                e.stopPropagation();
-                void initiateChange(row.stream_id);
-              }}
-            >
-              变更
-            </Button>
-            {row.sign_status === 'DRAFT' && (
-              <Button
-                size="small"
-                danger
-                data-testid={`stream-delete-${row.stream_id}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDeleteTarget(row);
-                }}
-              >
-                删除
-              </Button>
+            {canReview && row.sign_status === 'IN_APPROVAL' && (
+              <>
+                <Button
+                  size="small"
+                  type="primary"
+                  data-testid={`stream-approve-${row.stream_id}`}
+                  loading={submittingId === row.stream_id}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setReviewTarget({ stream: row, action: 'approve' });
+                  }}
+                >
+                  批准
+                </Button>
+                <Button
+                  size="small"
+                  danger
+                  data-testid={`stream-reject-${row.stream_id}`}
+                  loading={submittingId === row.stream_id}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setReviewReason('');
+                    setReviewTarget({ stream: row, action: 'reject' });
+                  }}
+                >
+                  拒绝
+                </Button>
+              </>
             )}
-            {row.sign_status !== 'DRAFT' && row.sign_status !== 'OBSOLETE' && (
-              <Button
-                size="small"
-                danger
-                data-testid={`stream-obsolete-${row.stream_id}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setObsoleteTarget(row);
-                }}
-              >
-                作废
-              </Button>
+            {canWrite && (
+              <>
+                <Button
+                  size="small"
+                  data-testid={`stream-submit-${row.stream_id}`}
+                  loading={submittingId === row.stream_id}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void submitForReview(row.stream_id);
+                  }}
+                >
+                  校对
+                </Button>
+                <Button
+                  size="small"
+                  data-testid={`stream-change-${row.stream_id}`}
+                  loading={submittingId === row.stream_id}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void initiateChange(row.stream_id);
+                  }}
+                >
+                  变更
+                </Button>
+                {row.sign_status === 'DRAFT' && (
+                  <Button
+                    size="small"
+                    danger
+                    data-testid={`stream-delete-${row.stream_id}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDeleteTarget(row);
+                    }}
+                  >
+                    删除
+                  </Button>
+                )}
+                {row.sign_status !== 'DRAFT' && row.sign_status !== 'OBSOLETE' && (
+                  <Button
+                    size="small"
+                    danger
+                    data-testid={`stream-obsolete-${row.stream_id}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setObsoleteTarget(row);
+                    }}
+                  >
+                    作废
+                  </Button>
+                )}
+              </>
             )}
           </Space>
         ),
@@ -416,22 +493,28 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
       {/* 工具栏：导入 / 新建物流 / 导出 / **批量提交校对**（P9B-3b 已落地，
           SPEC §7.7.1 该项 ⏳ → ✅）*/}
       <Space style={{ marginBottom: 12 }} wrap>
-        <Button data-testid="stream-import" onClick={() => navigate('/sim/import')}>
-          导入
-        </Button>
-        <Button data-testid="stream-create" onClick={() => navigate('/sim/streams/new')}>
-          新建物流
-        </Button>
+        {canWrite && (
+          <>
+            <Button data-testid="stream-import" onClick={() => navigate('/sim/import')}>
+              导入
+            </Button>
+            <Button data-testid="stream-create" onClick={() => navigate('/sim/streams/new')}>
+              新建物流
+            </Button>
+          </>
+        )}
         <Button data-testid="stream-export" onClick={exportCsv}>
           导出
         </Button>
-        <Button
-          data-testid="stream-batch-submit"
-          onClick={submitBatch}
-          disabled={selectedIds.length === 0 || batch.submitting}
-        >
-          批量提交校对
-        </Button>
+        {canWrite && (
+          <Button
+            data-testid="stream-batch-submit"
+            onClick={submitBatch}
+            disabled={selectedIds.length === 0 || batch.submitting}
+          >
+            批量提交校对
+          </Button>
+        )}
       </Space>
 
       {/* ⚠️ **失败清单条**（P9B-4 · TODO-116）：工具栏**下方**、摘要弹窗**之外**
@@ -535,10 +618,14 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
 
       <Table<Stream>
         rowKey="stream_id"
-        rowSelection={{
-          selectedRowKeys: selectedIds,
-          onChange: (keys) => setSelectedIds(keys.map(String)),
-        }}
+        rowSelection={
+          canWrite
+            ? {
+                selectedRowKeys: selectedIds,
+                onChange: (keys) => setSelectedIds(keys.map(String)),
+              }
+            : undefined
+        }
         columns={columns}
         dataSource={listFailed ? [] : streams}
         loading={loading}
@@ -658,6 +745,47 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
         <Typography.Paragraph>
           确认删除物流「{deleteTarget?.stream_name}」？此操作不可恢复。
         </Typography.Paragraph>
+      </Modal>
+
+      <Modal
+        open={reviewTarget !== null}
+        destroyOnHidden
+        title={reviewTarget?.action === 'approve' ? '批准物流' : '拒绝物流'}
+        okText={reviewTarget?.action === 'approve' ? '确认批准' : '确认拒绝'}
+        okButtonProps={{
+          danger: reviewTarget?.action === 'reject',
+          disabled:
+            reviewTarget?.action === 'reject' && reviewReason.trim().length === 0,
+          loading:
+            reviewTarget !== null && submittingId === reviewTarget.stream.stream_id,
+          'data-testid': 'stream-review-confirm',
+        }}
+        cancelButtonProps={{ 'data-testid': 'stream-review-cancel' }}
+        onOk={() => void confirmReview()}
+        onCancel={() => {
+          setReviewTarget(null);
+          setReviewReason('');
+        }}
+      >
+        {reviewTarget?.action === 'approve' ? (
+          <Typography.Paragraph>
+            确认批准物流「{reviewTarget?.stream.stream_name}」？批准后状态变为已校审。
+          </Typography.Paragraph>
+        ) : (
+          <>
+            <Typography.Paragraph>
+              确认拒绝物流「{reviewTarget?.stream.stream_name}」？请填写拒绝原因。
+            </Typography.Paragraph>
+            <Input.TextArea
+              data-testid="stream-reject-reason"
+              value={reviewReason}
+              onChange={(e) => setReviewReason(e.target.value)}
+              placeholder="拒绝原因（必填）"
+              maxLength={500}
+              rows={3}
+            />
+          </>
+        )}
       </Modal>
 
       <Modal

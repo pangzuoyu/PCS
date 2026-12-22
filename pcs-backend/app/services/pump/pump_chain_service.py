@@ -41,7 +41,7 @@ from app.services.pump.pump_service import (
 )
 
 if TYPE_CHECKING:
-    from app.services.pipe.pipe_chain_service import PipeChainInput
+    from app.services.pipe.pipe_chain_service import PipeChainInput, PipeChainResult
 
 Confidence = Literal["HIGH", "MEDIUM", "LOW"]
 CheckResult = Literal["PASS", "WARNING", "FAIL"]
@@ -136,6 +136,8 @@ class PumpChainResult:
     overall_confidence: Confidence
     overall_check_result: CheckResult
     overall_check_result_reason: str | None
+    suction_chain: PipeChainResult | None = None
+    discharge_chain: PipeChainResult | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -268,6 +270,15 @@ def calc_pump_chain(inp: PumpChainInput) -> PumpChainResult:
         selection.confidence, npsha.suction_confidence
     )
 
+    from app.services.pipe.pipe_chain_service import calc_chain
+
+    suction_chain = calc_chain(inp.suction_pipe_chain)
+    discharge_chain = (
+        calc_chain(inp.discharge_pipe_chain)
+        if inp.discharge_pipe_chain is not None
+        else None
+    )
+
     return PumpChainResult(
         selection=selection,
         npsha=npsha,
@@ -278,6 +289,8 @@ def calc_pump_chain(inp: PumpChainInput) -> PumpChainResult:
         overall_confidence=overall_confidence,
         overall_check_result=overall_check,
         overall_check_result_reason=overall_reason,
+        suction_chain=suction_chain,
+        discharge_chain=discharge_chain,
     )
 
 

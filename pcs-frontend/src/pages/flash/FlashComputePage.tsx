@@ -17,6 +17,7 @@
  */
 import { useState } from 'react';
 import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
+import { computeStreamLabel, useComputeStreams, type ComputeStreamLite } from '../../hooks/useComputeStreams';
 import { isCalcSelectableStreamStatus } from '../../types/stream';
 import {
   Alert,
@@ -37,12 +38,6 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
-import {
-  COMPUTE_HEADER_STYLE,
-  COMPUTE_PAGE_STYLE,
-  COMPUTE_PANE_STYLE,
-  COMPUTE_SPLIT_ROW_STYLE,
-} from '../../components/common/computeLayout';
 import type {
   FlashCalcType,
   FlashInput,
@@ -50,14 +45,9 @@ import type {
   ThermoMethod,
 } from '../../types/flash';
 
-interface StreamLite {
-  stream_id: string;
-  tag_number: string;
-  sign_status: string;
-}
-
 interface Props {
-  streams: StreamLite[];
+  /**可选：未注入时按项目作用域自取。*/
+  streams?: ComputeStreamLite[];
   onCalculate?: (input: FlashInput) => FlashResult | null | undefined;
   /** 失败时返回 `null` 或 `undefined` **都**表示「空」—— 页面里的守卫是
    *  `if (!r)`，两者走同一条 `计算失败：返回空` 分支。真实调用方会是
@@ -97,7 +87,8 @@ function defaultMockResult(input: FlashInput): FlashResult {
   };
 }
 
-export function FlashComputePage({ streams, onCalculate }: Props): JSX.Element {
+export function FlashComputePage({ streams: streamsProp, onCalculate }: Props): JSX.Element {
+  const streams = useComputeStreams(streamsProp);
   const [input, setInput] = useState<Partial<FlashInput>>({
     thermo_method: 'PR',
     calc_type: 'PT',
@@ -169,8 +160,7 @@ export function FlashComputePage({ streams, onCalculate }: Props): JSX.Element {
     : [];
 
   return (
-    <div data-testid="flash-compute-page" style={COMPUTE_PAGE_STYLE}>
-      <div style={COMPUTE_HEADER_STYLE}>
+    <div data-testid="flash-compute-page">
       <PageHeader
         title="FLASH 计算"
         module="FLASH"
@@ -184,10 +174,9 @@ export function FlashComputePage({ streams, onCalculate }: Props): JSX.Element {
           </Button>
         }
       />
-      </div>
 
-      <Row gutter={16} style={COMPUTE_SPLIT_ROW_STYLE}>
-        <Col span={10} style={COMPUTE_PANE_STYLE}>
+      <Row gutter={16}>
+        <Col span={10}>
           <Card title="输入条件" size="small">
             <Form layout="vertical">
               <Form.Item label="物流" required>
@@ -198,7 +187,7 @@ export function FlashComputePage({ streams, onCalculate }: Props): JSX.Element {
                   onChange={(v) => setInput((s) => ({ ...s, stream_id: v }))}
                   options={calcStreams.map((s) => ({
                     value: s.stream_id,
-                    label: s.tag_number,
+                    label: computeStreamLabel(s),
                   }))}
                 />
               </Form.Item>
@@ -279,7 +268,7 @@ export function FlashComputePage({ streams, onCalculate }: Props): JSX.Element {
           </Card>
         </Col>
 
-        <Col span={14} style={COMPUTE_PANE_STYLE}>
+        <Col span={14}>
           <Card title="结果" size="small" data-testid="flash-result-card">
             {error && (
               <Alert

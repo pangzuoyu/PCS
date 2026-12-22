@@ -59,7 +59,7 @@ def _json_safe(obj: Any) -> Any:
     return obj
 
 
-_DEFAULT_FORMULA_VERSION: Final[str] = "PUMP-chain-v1.0"
+_DEFAULT_FORMULA_VERSION: Final[str] = "PUMP-chain-v1.1"
 _PUMP_SOURCE_TYPE: Final[str] = "PUMP_CALCULATED"
 _PUMP_CHAIN_CALC_TYPE: Final[str] = "PUMP_CHAIN"
 

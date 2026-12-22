@@ -47,6 +47,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final, Literal
 
+from app.services import chedl_wrapper
 from app.services.exceptions import PcsError
 from app.services.pipe.sizing_service import _colebrook_f
 
@@ -95,6 +96,10 @@ FittingType = Literal[
     "tee_through",
     "valve_gate",
     "valve_ball",
+    "valve_check",
+    "valve_globe",
+    "valve_butterfly",
+    "strainer",
     "reducer",
     "expander",
     "entrance",
@@ -122,6 +127,7 @@ class Fitting:
 
     type: FittingType
     K: float | None = None
+    quantity: int = 1
 
 
 @dataclass(frozen=True)
@@ -328,12 +334,8 @@ def _transition_friction_factor(
         Darcy 摩擦系数 f
     """
     f_lam = 64.0 / reynolds
-    f_turb = _colebrook_f(
-        D_m=D_m,
-        v_ms=v_ms,
-        rho=rho,
-        mu=mu,
-        eps_m=eps_m,
+    f_turb = chedl_wrapper.friction_factor_fluids(
+        Re=reynolds, eD=eps_m / D_m
     )
     alpha = (reynolds - _RE_TRANSITION_LO) / (_RE_TRANSITION_HI - _RE_TRANSITION_LO)
     return f_lam + alpha * (f_turb - f_lam)
@@ -379,6 +381,10 @@ def load_fittings_k_default() -> dict[FittingType, FittingKMeta]:
         "tee_through",
         "valve_gate",
         "valve_ball",
+        "valve_check",
+        "valve_globe",
+        "valve_butterfly",
+        "strainer",
         "reducer",
         "expander",
         "entrance",
@@ -582,7 +588,9 @@ def calc_pressure_drop(
     # 计算速度 + 雷诺数
     A = math.pi * seg.D_m ** 2 / 4.0
     v = seg.flow_rate_m3s / A
-    Re = seg.fluid_density * v * seg.D_m / seg.fluid_viscosity
+    Re = chedl_wrapper.reynolds_fluids(
+        rho=seg.fluid_density, v=v, D=seg.D_m, mu=seg.fluid_viscosity
+    )
 
     # Re 越界检查
     if Re < _RE_LO:
@@ -614,28 +622,41 @@ def calc_pressure_drop(
             eps_m=seg.roughness_m,
         )
     else:
-        # TURBULENT：Colebrook 隐式 brentq 求解（复用 sizing_service）
-        f = _colebrook_f(
-            D_m=seg.D_m,
-            v_ms=v,
-            rho=seg.fluid_density,
-            mu=seg.fluid_viscosity,
-            eps_m=seg.roughness_m,
+        # TURBULENT：fluids.friction.friction_factor（Colebrook）
+        f = chedl_wrapper.friction_factor_fluids(
+            Re=Re, eD=seg.roughness_m / seg.D_m
         )
 
-    # Darcy-Weisbach 直管摩阻
-    dp_friction = f * (seg.L_m / seg.D_m) * (seg.fluid_density * v ** 2 / 2.0)
+    # 直管摩阻：湍流优先走 fluids.friction.one_phase_dP；层流/过渡保留公式
+    if flow_regime == "TURBULENT":
+        dp_friction = chedl_wrapper.one_phase_dP_fluids(
+            m=seg.fluid_density * seg.flow_rate_m3s,
+            rho=seg.fluid_density,
+            mu=seg.fluid_viscosity,
+            D=seg.D_m,
+            roughness=seg.roughness_m,
+            L=seg.L_m,
+        )
+    else:
+        dp_friction = (
+            f * (seg.L_m / seg.D_m) * (seg.fluid_density * v ** 2 / 2.0)
+        )
 
     # fittings 局部阻力累加（get_fitting_k 签名预留 Re；当前按 Crane 固定 K）
     K_sum = 0.0
     for fit in seg.fittings:
+        if fit.quantity < 1:
+            raise PressureDropInputError(
+                f"fitting {fit.type!r} quantity={fit.quantity} 必须 ≥ 1",
+                details={"type": fit.type, "quantity": fit.quantity},
+            )
         if fit.K is not None:
-            K_sum += fit.K
+            K_sum += fit.K * fit.quantity
         else:
             k_val, _k_conf = get_fitting_k(
                 fit.type, diameter_m=seg.D_m, reynolds=Re
             )
-            K_sum += k_val
+            K_sum += k_val * fit.quantity
     dp_fittings = K_sum * seg.fluid_density * v ** 2 / 2.0
 
     dp_total = dp_friction + dp_fittings

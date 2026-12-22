@@ -10,7 +10,7 @@ ADR-0030 V1.1 决策 6 + V1.8 F-13-2：所有 ChEDL 调用必须经本包装层�
 3. **provenance**：get_chedl_provenance() 返回 7 项元数据，支撑运维可观测性
    与升级决策（ADR-0030 决策 8）
 
-包装函数清单（8 项）：
+包装函数清单（36 项；新增 13 项 V1 计算内核见文件末尾 prov_calc_kernels）：
 - 6 直调 fluids 1.3.1 顶层函数（V1.9 GSTACK P0 时序修正后确认存在）：
   v_Souders_Brown / K_separator_Watkins / K_separator_demister_York /
   K_Souders_Brown_theoretical（P5-1-1 新增，PCS-PLAN §129）/ v_terminal /
@@ -36,6 +36,12 @@ from __future__ import annotations
 import math
 
 import fluids
+from fluids import control_valve as _control_valve
+from fluids import fittings as _fittings
+from fluids import friction as _friction
+from fluids import pump as _pump
+from fluids import safety_valve as _safety_valve
+from fluids import two_phase as _two_phase
 
 from app.services.chedl_provenance import ChEDLProvenance
 from app.services.exceptions import PcsError
@@ -964,12 +970,273 @@ def humid_air_coil_delta_h(
 
 
 # ============================================================================
+# 计算内核扩展（V1：Pipe / Pump / PSV / CV 使用 fluids 现成函数）
+# ============================================================================
+
+
+def reynolds_fluids(rho: float, v: float, D: float, mu: float) -> float:
+    """雷诺数 Re = rho*v*D/mu（fluids.friction.Reynolds）。"""
+    return float(_friction.Reynolds(v, D, rho=rho, mu=mu))
+
+
+def friction_factor_fluids(Re: float, eD: float = 0.0) -> float:
+    """Darcy 摩擦因子（fluids.friction.friction_factor，Colebrook 法）。"""
+    return float(_friction.friction_factor(Re, eD=eD, Method="Colebrook"))
+
+
+def one_phase_dP_fluids(
+    m: float,
+    rho: float,
+    mu: float,
+    D: float,
+    roughness: float = 0.0,
+    L: float = 1.0,
+) -> float:
+    """单相直管压降 Pa（fluids.friction.one_phase_dP，Colebrook 法）。"""
+    return float(
+        _friction.one_phase_dP(
+            m, rho, mu, D, roughness=roughness, L=L, Method="Colebrook"
+        )
+    )
+
+
+def two_phase_dP_fluids(
+    m: float,
+    x: float,
+    rhol: float,
+    rhog: float,
+    mul: float,
+    mug: float,
+    D: float,
+    L: float = 1.0,
+    roughness: float = 0.0,
+    sigma: float | None = None,
+    P: float | None = None,
+    Pc: float | None = None,
+    Method: str | None = None,
+) -> float:
+    """两相压降 Pa（fluids.two_phase.two_phase_dP）。"""
+    kwargs: dict[str, float | str | None] = {
+        "rhog": rhog,
+        "mul": mul,
+        "mug": mug,
+        "sigma": sigma,
+        "P": P,
+        "Pc": Pc,
+    }
+    if Method is not None:
+        kwargs["Method"] = Method
+    return float(
+        _two_phase.two_phase_dP(
+            m=m,
+            x=x,
+            rhol=rhol,
+            D=D,
+            L=L,
+            roughness=roughness,
+            **kwargs,
+        )
+    )
+
+
+def two_phase_regime_fluids(
+    m: float,
+    x: float,
+    rhol: float,
+    rhog: float,
+    mul: float,
+    mug: float,
+    sigma: float,
+    D: float,
+) -> str:
+    """两相流型（fluids.two_phase.Mandhane_Gregory_Aziz_regime 首项）。"""
+    regime = _two_phase.Mandhane_Gregory_Aziz_regime(
+        m=m, x=x, rhol=rhol, rhog=rhog, mul=mul, mug=mug, sigma=sigma, D=D
+    )
+    return str(regime[0])
+
+
+def pump_specific_speed_fluids(Q_m3_s: float, H_m: float, N_rpm: float) -> float:
+    """泵比转速（fluids.pump.specific_speed）。"""
+    return float(_pump.specific_speed(Q=Q_m3_s, H=H_m, n=N_rpm))
+
+
+def pump_efficiency_corripio_fluids(Q_m3_s: float) -> float:
+    """Corripio 离心泵效率估算（fluids.pump.Corripio_pump_efficiency）。"""
+    return float(_pump.Corripio_pump_efficiency(Q=Q_m3_s))
+
+
+def motor_round_size_fluids(P_w: float) -> float:
+    """NEMA 标准电机功率圆整（fluids.pump.motor_round_size，输入 W）。"""
+    return float(_pump.motor_round_size(P=P_w))
+
+
+def api520_area_gas_fluids(
+    m: float,
+    T: float,
+    Z: float,
+    MW: float,
+    k: float,
+    P1: float,
+    P2: float = 101325.0,
+    Kd: float = 0.975,
+    Kb: float = 1.0,
+    Kc: float = 1.0,
+) -> float:
+    """API 520 气体安全阀所需面积 m²（fluids.safety_valve.API520_A_g）。"""
+    return float(
+        _safety_valve.API520_A_g(
+            m=m, T=T, Z=Z, MW=MW, k=k, P1=P1, P2=P2, Kd=Kd, Kb=Kb, Kc=Kc
+        )
+    )
+
+
+def api520_area_liquid_fluids(
+    m: float,
+    rho: float,
+    P1: float,
+    P2: float,
+    overpressure: float,
+    Kd: float = 0.65,
+    Kc: float = 1.0,
+    Kw: float | None = None,
+    Kv: float | None = None,
+    edition: str = "10E",
+    mu: float | None = None,
+) -> float:
+    """API 520 液体安全阀所需面积 m²（fluids.safety_valve.API520_A_l）。"""
+    return float(
+        _safety_valve.API520_A_l(
+            m=m,
+            rho=rho,
+            P1=P1,
+            P2=P2,
+            overpressure=overpressure,
+            Kd=Kd,
+            Kc=Kc,
+            Kw=Kw,
+            Kv=Kv,
+            edition=edition,
+            mu=mu,
+        )
+    )
+
+
+def api520_area_steam_fluids(
+    m: float,
+    T: float,
+    P1: float,
+    Kd: float = 0.975,
+    Kb: float = 1.0,
+    Kc: float = 1.0,
+    edition: str = "10E",
+) -> float:
+    """API 520 蒸汽安全阀所需面积 m²（fluids.safety_valve.API520_A_steam）。"""
+    return float(
+        _safety_valve.API520_A_steam(
+            m=m, T=T, P1=P1, Kd=Kd, Kb=Kb, Kc=Kc, edition=edition
+        )
+    )
+
+
+def control_valve_size_liquid_fluids(
+    rho: float,
+    Psat: float,
+    Pc: float,
+    mu: float,
+    P1: float,
+    P2: float,
+    Q_m3_s: float,
+    *,
+    FL: float = 0.9,
+    Fd: float = 1.0,
+    allow_choked: bool = True,
+    allow_laminar: bool = True,
+) -> dict[str, float | bool | None]:
+    """IEC 60534 液体控制阀 sizing（fluids.control_valve.size_control_valve_l）。"""
+    out = _control_valve.size_control_valve_l(
+        rho=rho,
+        Psat=Psat,
+        Pc=Pc,
+        mu=mu,
+        P1=P1,
+        P2=P2,
+        Q=Q_m3_s,
+        FL=FL,
+        Fd=Fd,
+        allow_choked=allow_choked,
+        allow_laminar=allow_laminar,
+        full_output=True,
+    )
+    assert isinstance(out, dict)
+    kv = float(out["Kv"])
+    return {
+        "Kv": kv,
+        "Cv": float(_control_valve.Kv_to_Cv(kv)),
+        "choked": bool(out.get("choked", False)),
+        "FL": float(out["FL"]) if out.get("FL") is not None else None,
+        "FP": float(out["FP"]) if out.get("FP") is not None else None,
+        "FR": float(out["FR"]) if out.get("FR") is not None else None,
+        "Rev": float(out["Rev"]) if out.get("Rev") is not None else None,
+        "laminar": bool(out.get("laminar", False)),
+    }
+
+
+def control_valve_size_gas_fluids(
+    T: float,
+    MW: float,
+    mu: float,
+    gamma: float,
+    Z: float,
+    P1: float,
+    P2: float,
+    Q_m3_s: float,
+    *,
+    FL: float = 0.9,
+    Fd: float = 1.0,
+    xT: float = 0.7,
+    allow_choked: bool = True,
+    allow_laminar: bool = True,
+) -> dict[str, float | bool | None]:
+    """IEC 60534 气体控制阀 sizing（fluids.control_valve.size_control_valve_g）。"""
+    out = _control_valve.size_control_valve_g(
+        T=T,
+        MW=MW,
+        mu=mu,
+        gamma=gamma,
+        Z=Z,
+        P1=P1,
+        P2=P2,
+        Q=Q_m3_s,
+        FL=FL,
+        Fd=Fd,
+        xT=xT,
+        allow_choked=allow_choked,
+        allow_laminar=allow_laminar,
+        full_output=True,
+    )
+    assert isinstance(out, dict)
+    kv = float(out["Kv"])
+    return {
+        "Kv": kv,
+        "Cv": float(_control_valve.Kv_to_Cv(kv)),
+        "choked": bool(out.get("choked", False)),
+        "Y": float(out["Y"]) if out.get("Y") is not None else None,
+        "xTP": float(out["xTP"]) if out.get("xTP") is not None else None,
+        "FP": float(out["FP"]) if out.get("FP") is not None else None,
+        "FR": float(out["FR"]) if out.get("FR") is not None else None,
+        "Rev": float(out["Rev"]) if out.get("Rev") is not None else None,
+        "laminar": bool(out.get("laminar", False)),
+    }
+
+
+# ============================================================================
 # provenance 接口（运维可观测 + 升级决策依据）
 # ============================================================================
 
 
 def get_chedl_provenance() -> dict[str, ChEDLProvenance]:
-    """返回 23 包装函数的 provenance 字典（7 既有 + 6 Task 3 + 4 Task 4 + 6 Task 5）。
+    """返回 36 包装函数的 provenance 字典（含 fluids 计算内核 13 项）。
 
     用于：
     1. 运维可观测（metrics / health endpoint）
@@ -1264,7 +1531,42 @@ def get_chedl_provenance() -> dict[str, ChEDLProvenance]:
             fallback_formula_ref=None,
         ),
     }
-    return {**prov_direct, **prov_fallback, **prov_p6_0, **prov_p6_0_t4, **prov_p6_0_t5}
+    _calc_kernel_names = (
+        "reynolds_fluids",
+        "friction_factor_fluids",
+        "one_phase_dP_fluids",
+        "two_phase_dP_fluids",
+        "two_phase_regime_fluids",
+        "pump_specific_speed_fluids",
+        "pump_efficiency_corripio_fluids",
+        "motor_round_size_fluids",
+        "api520_area_gas_fluids",
+        "api520_area_liquid_fluids",
+        "api520_area_steam_fluids",
+        "control_valve_size_liquid_fluids",
+        "control_valve_size_gas_fluids",
+    )
+    prov_calc_kernels = {
+        name: ChEDLProvenance(
+            chEDL_function=f"fluids.{name.removesuffix('_fluids')}",
+            chEDL_version=_CHEDL_VERSION,
+            known_limitations=[
+                "V1 计算内核迁移：通过 fluids 1.3.1 现成函数计算",
+                "输入输出单位由 chedl_wrapper 统一为 PCS SI 口径",
+            ],
+            fallback_available=False,
+            fallback_formula_ref=None,
+        )
+        for name in _calc_kernel_names
+    }
+    return {
+        **prov_direct,
+        **prov_fallback,
+        **prov_p6_0,
+        **prov_p6_0_t4,
+        **prov_p6_0_t5,
+        **prov_calc_kernels,
+    }
 
 
 __all__ = [
@@ -1292,5 +1594,18 @@ __all__ = [
     "humid_air_enthalpy",
     "humid_air_specific_volume",
     "humid_air_coil_delta_h",
+    "reynolds_fluids",
+    "friction_factor_fluids",
+    "one_phase_dP_fluids",
+    "two_phase_dP_fluids",
+    "two_phase_regime_fluids",
+    "pump_specific_speed_fluids",
+    "pump_efficiency_corripio_fluids",
+    "motor_round_size_fluids",
+    "api520_area_gas_fluids",
+    "api520_area_liquid_fluids",
+    "api520_area_steam_fluids",
+    "control_valve_size_liquid_fluids",
+    "control_valve_size_gas_fluids",
     "get_chedl_provenance",
 ]

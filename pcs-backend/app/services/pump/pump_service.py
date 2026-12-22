@@ -30,6 +30,7 @@ import uuid
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
+from app.services import chedl_wrapper
 from app.services.exceptions import PcsError
 
 if TYPE_CHECKING:
@@ -179,13 +180,16 @@ def _map_api610(pump_type: PumpType) -> API610Type:
     return "VS1"
 
 
-def _estimate_efficiency(ns: float) -> float:
-    """经验效率（Pump Handbook 4th 表 6.1 简化拟合）。
+def _estimate_efficiency(ns: float, flow_m3_s: float) -> float:
+    """估算泵效率。
 
-    η 随 ns 单调递增，在 [0.55, 0.88] 区间裁剪。
+    主路径：fluids.pump.Corripio_pump_efficiency（适用 50~5000 GPM）；
+    超出适用流量范围时回退 Pump Handbook 4th 表 6.1 的 ns 简化拟合。
     """
-    # ns=0 → 0.55；ns=3000 → 0.85；ns=5000 → 0.88（封顶）
-    raw = 0.55 + 0.00012 * ns  # 0.55 + 0.00012*3000 = 0.91 → 裁剪
+    if 0.00315 <= flow_m3_s <= 0.3155:
+        eta = chedl_wrapper.pump_efficiency_corripio_fluids(flow_m3_s)
+        return max(0.05, min(0.95, eta))
+    raw = 0.55 + 0.00012 * ns
     return max(0.55, min(0.88, raw))
 
 
@@ -245,8 +249,10 @@ def select_pump(inp: PumpInput) -> PumpSelectionResult:
     """
     _validate_input(inp)
 
-    # 1) 比转速
-    ns = inp.speed_rpm * math.sqrt(inp.flow_m3_s) / (inp.head_m ** 0.75)
+    # 1) 比转速（fluids.pump.specific_speed）
+    ns = chedl_wrapper.pump_specific_speed_fluids(
+        Q_m3_s=inp.flow_m3_s, H_m=inp.head_m, N_rpm=inp.speed_rpm
+    )
 
     # 2) 分类
     ns_class = _classify_ns(ns)
@@ -261,8 +267,8 @@ def select_pump(inp: PumpInput) -> PumpSelectionResult:
     power_eta = (
         inp.efficiency_target if inp.efficiency_target is not None else _DEFAULT_ETA
     )
-    # estimated_efficiency 始终按 ns 经验公式上报（设计目标 vs 经验估计分离）
-    eta = _estimate_efficiency(ns)
+    # estimated_efficiency：vendor Corripio 为主，超范围回退 ns 拟合
+    eta = _estimate_efficiency(ns, inp.flow_m3_s)
 
     # 4) 功率 P = ρgQH / η（W → kW）
     power_w = inp.fluid_density_kg_m3 * _G * inp.flow_m3_s * inp.head_m / power_eta

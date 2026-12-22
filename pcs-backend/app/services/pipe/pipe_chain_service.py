@@ -45,6 +45,7 @@ from app.services.pipe.pressure_drop_service import (
     PipeSegment,
     PressureDropCheck,
     PressureDropConfidence,
+    PressureDropInputError,
     calc_pressure_drop,
 )
 from app.services.pipe.two_phase_service import (
@@ -213,10 +214,13 @@ def _fittings_k_sum(seg: PipeSegmentInput) -> float:
 
     total = 0.0
     for f in seg.fittings:
-        if f.K is not None:
-            total += f.K
-        else:
-            total += _K_TABLE[f.type].k
+        qty = f.quantity
+        if qty < 1:
+            raise PressureDropInputError(
+                f"fitting {f.type!r} quantity={qty} 必须 ≥ 1",
+                details={"type": f.type, "quantity": qty},
+            )
+        total += (f.K if f.K is not None else _K_TABLE[f.type].k) * qty
     return total
 
 

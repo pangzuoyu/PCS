@@ -70,7 +70,7 @@ from app.services.psv.relief_area_service import (
 )
 
 # P5-3-6 formula_version：固定锚点（CIA 引擎版本对齐时一并 bump）
-_FORMULA_VERSION = "PSv1.0-p5-3-6"
+_FORMULA_VERSION = "PSv1.1-p5-3-6"
 
 # 默认 PSV 几何（V1 锁定；P5-3-7 端点可覆盖）
 _DEFAULT_INLET_SIZE: Final[str] = "4 inch"

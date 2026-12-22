@@ -20,6 +20,7 @@ import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router-dom';
 
 import { StreamListPage } from '../../../src/pages/sim/StreamListPage';
+import { useAuth } from '../../../src/store/auth';
 import type { components } from '../../../src/types/api';
 
 type Stream = components['schemas']['StreamResponse'];
@@ -66,6 +67,9 @@ let batchStatus = 207;
 /** 删除 / 作废请求记录。 */
 let deleteCalls: string[] = [];
 let obsoleteCalls: { id: string; reason: string }[] = [];
+/** 批准 / 拒绝请求记录。 */
+let approveCalls: string[] = [];
+let rejectCalls: { id: string; reason: string }[] = [];
 
 const server = setupServer(
   http.get('/api/v1/projects/:project_id/streams', ({ request }) => {
@@ -86,6 +90,23 @@ const server = setupServer(
       r.stream_id === id ? { ...r, sign_status: 'OBSOLETE' } : r,
     );
     return HttpResponse.json({ stream_id: id, sign_status: 'OBSOLETE' });
+  }),
+  http.post('/api/v1/streams/:stream_id/approve', ({ params }) => {
+    const id = String(params['stream_id']);
+    approveCalls.push(id);
+    rows = rows.map((r) =>
+      r.stream_id === id ? { ...r, sign_status: 'CHECKED' } : r,
+    );
+    return HttpResponse.json({ stream_id: id, sign_status: 'CHECKED' });
+  }),
+  http.post('/api/v1/streams/:stream_id/reject', async ({ request, params }) => {
+    const id = String(params['stream_id']);
+    const body = (await request.json()) as { reason: string };
+    rejectCalls.push({ id, reason: body.reason });
+    rows = rows.map((r) =>
+      r.stream_id === id ? { ...r, sign_status: 'CHECK_REJECTED' } : r,
+    );
+    return HttpResponse.json({ stream_id: id, sign_status: 'CHECK_REJECTED' });
   }),
   http.post('/api/v1/streams/:stream_id/submit', ({ params }) => {
     if (submitStatus !== 200) {
@@ -172,6 +193,7 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
   beforeEach(() => {
+    useAuth.setState({ role: 'DESIGNER', accessToken: 'test-token' });
     rows = [makeStream()];
     listUrls = [];
     submitStatus = 200;
@@ -180,6 +202,8 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
     batchStatus = 207;
     deleteCalls = [];
     obsoleteCalls = [];
+    approveCalls = [];
+    rejectCalls = [];
     // ⚠️ 必须 resetHandlers() —— 下面「部分失败」那条用 server.use() 临时
     //    覆盖了批量端点 ⇒ 不重置的话它会**泄漏**到后面的用例
     //    （下一条要测 422，不重置就会拿到 207 ⇒ 假红）。
@@ -928,5 +952,58 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
     const tag = screen.getByTestId('stream-phase');
     expect(tag.textContent).toContain('混合');
     expect(tag.getAttribute('data-phase')).toBe('MIXED');
+  });
+
+  it('CHECKER 只读：可见物流列表，但隐藏写操作按钮', async () => {
+    useAuth.setState({ role: 'CHECKER', accessToken: 'test-token' });
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('stream-row')).toBeTruthy());
+    expect(screen.getByTestId('stream-export')).toBeTruthy();
+    expect(screen.queryByTestId('stream-import')).toBeNull();
+    expect(screen.queryByTestId('stream-create')).toBeNull();
+    expect(screen.queryByTestId('stream-batch-submit')).toBeNull();
+    expect(screen.queryByTestId('stream-submit-s-1')).toBeNull();
+    expect(screen.queryByTestId('stream-change-s-1')).toBeNull();
+    expect(screen.queryByTestId('stream-delete-s-1')).toBeNull();
+  });
+
+  it('APPROVER 可见待审批物流，点批准经确认弹窗后调用 approve', async () => {
+    useAuth.setState({ role: 'APPROVER', accessToken: 'test-token' });
+    rows = [makeStream({ sign_status: 'IN_APPROVAL' })];
+    renderPage();
+    await waitFor(() =>
+      expect(screen.getByTestId('stream-approve-s-1')).toBeTruthy(),
+    );
+    expect(screen.getByTestId('stream-reject-s-1')).toBeTruthy();
+    expect(screen.queryByTestId('stream-submit-s-1')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('stream-approve-s-1'));
+    await waitFor(() =>
+      expect(screen.getByTestId('stream-review-confirm')).toBeTruthy(),
+    );
+    fireEvent.click(screen.getByTestId('stream-review-confirm'));
+    await waitFor(() => expect(approveCalls).toEqual(['s-1']));
+  });
+
+  it('CHECKER 拒绝待校审物流：弹窗必填原因，确认后调用 reject', async () => {
+    useAuth.setState({ role: 'CHECKER', accessToken: 'test-token' });
+    rows = [makeStream({ sign_status: 'IN_APPROVAL' })];
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('stream-reject-s-1')).toBeTruthy());
+
+    fireEvent.click(screen.getByTestId('stream-reject-s-1'));
+    await waitFor(() =>
+      expect(screen.getByTestId('stream-reject-reason')).toBeTruthy(),
+    );
+    const confirm = screen.getByTestId('stream-review-confirm') as HTMLButtonElement;
+    expect(confirm.disabled).toBe(true);
+    fireEvent.change(screen.getByTestId('stream-reject-reason'), {
+      target: { value: '数据不完整' },
+    });
+    await waitFor(() => expect(confirm.disabled).toBe(false));
+    fireEvent.click(confirm);
+    await waitFor(() =>
+      expect(rejectCalls).toEqual([{ id: 's-1', reason: '数据不完整' }]),
+    );
   });
 });

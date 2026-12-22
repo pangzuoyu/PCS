@@ -35,7 +35,7 @@ from app.services.outlet_stream import create_outlet_stream
 
 # P6-1.5 C-07 公式版本：默认 standard_profile_code 由 API-60534 改为 IEC_60534
 # 公式不变；仅溯源字段口径调整（GB/T 4213 等同采用 IEC 60534-2-1:2011）
-_FORMULA_VERSION = "CVv1.1-c07-iec-60534"
+_FORMULA_VERSION = "CVv1.2-c07-iec-60534"
 
 
 def _generate_tag_number(project_id: uuid.UUID) -> str:

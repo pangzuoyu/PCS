@@ -28,6 +28,9 @@ from app.services.user_project_service import has_project_access
 
 router = APIRouter(prefix="/lineage", tags=["lineage"])
 
+#: 血缘读端点角色白名单（与 streams 读端点同口径；CHECKER 可读不可写）。
+_READ_ROLES = ("DESIGNER", "PROCESS_CONTROLLER", "CHECKER", "SYSTEM_ADMIN")
+
 
 #: 需要项目守卫的记录类型 → (ORM 模型, 主键列名)。
 #:
@@ -54,9 +57,9 @@ async def upstream(
 
     步骤：
     0. **角色门**（P9B-4 评审 #3 · 用户 2026-11-12 裁决「沿用 streams 白名单」）
-       —— 与 `app/api/v1/streams.py` 的每个端点**同一条**白名单
-       （DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN）⇒ 否则 VIEWER /
-       REVIEWER / CHECKER 从 `GET /streams/{id}` 拿 403、却能从血缘端点读到
+       —— 与 `app/api/v1/streams.py` 的读端点**同一条**白名单
+       （DESIGNER / PROCESS_CONTROLLER / CHECKER / SYSTEM_ADMIN）⇒ 否则
+       VIEWER / REVIEWER 从 `GET /streams/{id}` 拿 403、却能从血缘端点读到
        物流自己的字段与下游计算血缘行。
        ⚠️ **角色门在项目守卫之前**（与 `streams.py` 的既有顺序一致）：
        角色判定**不看 id** ⇒ 任何 id 都得同一个 403 ⇒ 不泄漏存在性；
@@ -75,7 +78,7 @@ async def upstream(
     与 downstream 区别：upstream 直接按 (record_type, record_id) 递归；
     downstream 需 latest() 解析（跨多次重算取最近一次）。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *_READ_ROLES)
     await _guard_record_access(
         session, user, record_type, record_id
     )
@@ -127,7 +130,7 @@ async def downstream(
     ⚠️ 与 `/graph` **同口径**（否则两个端点对同一份数据给出不同的上限 ⇒
     「两个端点互相打脸」）。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *_READ_ROLES)
     await _guard_record_access(
         session, user, record_type, record_id
     )
@@ -180,7 +183,7 @@ async def graph(
     —— 本入口**没有遍历可限** ⇒ 用它当条数上限 ⇒ `data_lineage` 只增不删
     ⇒ 不限则响应随重算次数**无界增长**。**最新的在前**（`occurred_at DESC`）。
     """
-    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
+    require_roles(user, *_READ_ROLES)
     stream = await _guard_record_access(
         session, user, record_type, record_id
     )

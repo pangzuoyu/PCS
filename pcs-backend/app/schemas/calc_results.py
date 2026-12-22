@@ -61,6 +61,8 @@ class PumpChainResultPayload(PayloadBase):
     overall_confidence: str
     overall_check_result: str
     overall_check_result_reason: str | None
+    suction_chain: PipeChainResultPayload | None = None
+    discharge_chain: PipeChainResultPayload | None = None
 
 
 # ───────────────────────────── PIPE · /pipe/calc-chain ─────────────────────────────

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-22T04:26:30.636Z",
-    "fileCount": 2278,
+    "lastScanned": "2026-12-22T13:21:16.270Z",
+    "fileCount": 2289,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "022e7f76cc657eaa1734dc5e6d83103b2b0647cfe9521ca80aa44cfdc16b898e",
-    "storeUpdatedAt": "2026-12-22T04:26:30.654Z",
-    "rootHash": "ab1f6487becea3e2"
+    "renderedHash": "176f51fd3b20967afd2f1eaac3d41748eb6525bd2b66da5aa2dc82dc18bd7b89",
+    "storeUpdatedAt": "2026-12-22T13:21:16.299Z",
+    "rootHash": "d25e98a1f4226237"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -13598,222 +13598,222 @@
     },
     "pcs-frontend/src/pages/routeWrappers.tsx": {
       "description": "路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化）",
-      "tokens": 6740,
-      "hash": "1f0e20ed0ad0b6b2",
-      "size": 28632,
-      "mtimeMs": 1797902621697.9265,
-      "updatedAt": "2026-12-22T01:23:41.807Z",
+      "tokens": 7589,
+      "hash": "aabd69516dc7f10a",
+      "size": 31749,
+      "mtimeMs": 1797935389223.452,
+      "updatedAt": "2026-12-22T10:29:49.284Z",
       "source": "hook",
       "symbols": [
         {
           "name": "errorCodeOf",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 98,
+          "startLine": 88,
+          "endLine": 97,
           "tokens": 68
         },
         {
           "name": "FetchState",
           "kind": "section",
-          "startLine": 99,
-          "endLine": 121,
+          "startLine": 98,
+          "endLine": 120,
           "tokens": 174
         },
         {
           "name": "useFetch",
           "kind": "fn",
-          "startLine": 122,
-          "endLine": 215,
+          "startLine": 121,
+          "endLine": 214,
           "tokens": 918
         },
         {
           "name": "ApprovalPanelRoute",
           "kind": "fn",
-          "startLine": 216,
-          "endLine": 218,
+          "startLine": 215,
+          "endLine": 217,
           "tokens": 28
         },
         {
           "name": "AssetListRoute",
           "kind": "fn",
-          "startLine": 219,
-          "endLine": 234,
+          "startLine": 218,
+          "endLine": 233,
           "tokens": 177
         },
         {
           "name": "ProjectTemplateRoute",
           "kind": "fn",
-          "startLine": 235,
-          "endLine": 237,
+          "startLine": 234,
+          "endLine": 236,
           "tokens": 26
         },
         {
           "name": "CoefficientEditorRoute",
           "kind": "fn",
-          "startLine": 238,
-          "endLine": 240,
+          "startLine": 237,
+          "endLine": 239,
           "tokens": 31
         },
         {
           "name": "FormulaEditorRoute",
           "kind": "fn",
-          "startLine": 241,
-          "endLine": 256,
+          "startLine": 240,
+          "endLine": 255,
           "tokens": 135
         },
         {
           "name": "TemplateFileRoute",
           "kind": "fn",
-          "startLine": 257,
-          "endLine": 266,
+          "startLine": 256,
+          "endLine": 265,
           "tokens": 74
         },
         {
           "name": "ProjectScopeGate",
           "kind": "fn",
-          "startLine": 267,
-          "endLine": 300,
+          "startLine": 266,
+          "endLine": 299,
           "tokens": 204
         },
         {
           "name": "StreamManualWizardRoute",
           "kind": "fn",
-          "startLine": 301,
-          "endLine": 307,
+          "startLine": 300,
+          "endLine": 306,
           "tokens": 64
         },
         {
           "name": "StreamListRoute",
           "kind": "fn",
-          "startLine": 308,
-          "endLine": 316,
+          "startLine": 307,
+          "endLine": 315,
           "tokens": 88
         },
         {
           "name": "StreamDetailRoute",
           "kind": "fn",
-          "startLine": 317,
-          "endLine": 413,
-          "tokens": 931
+          "startLine": 316,
+          "endLine": 514,
+          "tokens": 1871
         },
         {
           "name": "ImportWizardRoute",
           "kind": "fn",
-          "startLine": 414,
-          "endLine": 418,
+          "startLine": 515,
+          "endLine": 519,
           "tokens": 29
         },
         {
           "name": "PipeClassListRoute",
           "kind": "fn",
-          "startLine": 419,
-          "endLine": 422,
+          "startLine": 520,
+          "endLine": 523,
           "tokens": 52
         },
         {
           "name": "SymbolTableRoute",
           "kind": "fn",
-          "startLine": 423,
-          "endLine": 425,
+          "startLine": 524,
+          "endLine": 526,
           "tokens": 28
         },
         {
           "name": "CodeFormatRoute",
           "kind": "fn",
-          "startLine": 426,
-          "endLine": 435,
+          "startLine": 527,
+          "endLine": 536,
           "tokens": 93
         },
         {
           "name": "PropertySearchRoute",
           "kind": "fn",
-          "startLine": 436,
-          "endLine": 438,
+          "startLine": 537,
+          "endLine": 539,
           "tokens": 25
         },
         {
           "name": "AllowableStressRoute",
           "kind": "fn",
-          "startLine": 439,
-          "endLine": 441,
+          "startLine": 540,
+          "endLine": 542,
           "tokens": 26
         },
         {
           "name": "ToxicityRoute",
           "kind": "fn",
-          "startLine": 442,
-          "endLine": 446,
+          "startLine": 543,
+          "endLine": 547,
           "tokens": 30
         },
         {
           "name": "FlashRoute",
           "kind": "fn",
-          "startLine": 447,
-          "endLine": 454,
-          "tokens": 54
+          "startLine": 548,
+          "endLine": 554,
+          "tokens": 49
         },
         {
           "name": "PipeRoute",
           "kind": "fn",
-          "startLine": 455,
-          "endLine": 467,
-          "tokens": 100
+          "startLine": 555,
+          "endLine": 561,
+          "tokens": 67
         },
         {
           "name": "EquipmentListRoute",
           "kind": "fn",
-          "startLine": 468,
-          "endLine": 475,
+          "startLine": 562,
+          "endLine": 569,
           "tokens": 70
         },
         {
           "name": "EquipListPublishRoute",
           "kind": "fn",
-          "startLine": 476,
-          "endLine": 479,
+          "startLine": 570,
+          "endLine": 573,
           "tokens": 27
         },
         {
           "name": "PipeLineListRoute",
           "kind": "fn",
-          "startLine": 480,
-          "endLine": 517,
+          "startLine": 574,
+          "endLine": 611,
           "tokens": 318
         },
         {
           "name": "PipeNetRoute",
           "kind": "fn",
-          "startLine": 518,
-          "endLine": 521,
+          "startLine": 612,
+          "endLine": 615,
           "tokens": 44
         },
         {
           "name": "PumpRoute",
           "kind": "fn",
-          "startLine": 522,
-          "endLine": 531,
-          "tokens": 60
+          "startLine": 616,
+          "endLine": 620,
+          "tokens": 28
         },
         {
           "name": "VesselRoute",
           "kind": "fn",
-          "startLine": 532,
-          "endLine": 537,
+          "startLine": 621,
+          "endLine": 626,
           "tokens": 63
         },
         {
           "name": "HeatingValueRoute",
           "kind": "fn",
-          "startLine": 538,
-          "endLine": 540,
+          "startLine": 627,
+          "endLine": 629,
           "tokens": 24
         },
         {
           "name": "SaturationWaterContentRoute",
           "kind": "fn",
-          "startLine": 541,
-          "endLine": 725,
-          "tokens": 1639
+          "startLine": 630,
+          "endLine": 814,
+          "tokens": 1635
         }
       ]
     },
@@ -13836,41 +13836,41 @@
       ]
     },
     "pcs-frontend/src/layouts/MainLayout.tsx": {
-      "description": "菜单项 —— **按角色**生成（SPEC §5.1「菜单项隐藏」）。",
-      "tokens": 3589,
-      "hash": "bdda3f4f99804daa",
-      "size": 15641,
-      "mtimeMs": 1797616890453.8274,
-      "updatedAt": "2026-12-18T18:01:30.510Z",
+      "description": "设计/计算模块的后端 ACL 白名单（各计算 / 配置端点同口径）。",
+      "tokens": 4180,
+      "hash": "18cb378cd2e80ef3",
+      "size": 17990,
+      "mtimeMs": 1797915841653.0396,
+      "updatedAt": "2026-12-22T05:04:01.736Z",
       "source": "hook",
       "symbols": [
         {
           "name": "group",
           "kind": "fn",
           "startLine": 24,
-          "endLine": 36,
-          "tokens": 108
+          "endLine": 61,
+          "tokens": 302
         },
         {
           "name": "buildMenuItems",
           "kind": "fn",
-          "startLine": 37,
-          "endLine": 150,
-          "tokens": 1286
+          "startLine": 62,
+          "endLine": 210,
+          "tokens": 1649
         },
         {
           "name": "findSelectedKeys",
           "kind": "fn",
-          "startLine": 151,
-          "endLine": 163,
+          "startLine": 211,
+          "endLine": 223,
           "tokens": 103
         },
         {
           "name": "MainLayout",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 347,
-          "tokens": 1802
+          "startLine": 224,
+          "endLine": 407,
+          "tokens": 1836
         }
       ]
     },
@@ -14052,11 +14052,11 @@
     },
     "pcs-backend/app/api/v1/pump.py": {
       "description": "P4-4-4 PUMP 链 API。",
-      "tokens": 2657,
-      "hash": "f7cf406fd6e10d6c",
-      "size": 9791,
-      "mtimeMs": 1797677757553.421,
-      "updatedAt": "2026-12-19T10:55:57.605Z",
+      "tokens": 2900,
+      "hash": "8ef6e8941ed0e1cf",
+      "size": 10643,
+      "mtimeMs": 1797935008601.292,
+      "updatedAt": "2026-12-22T10:23:28.658Z",
       "source": "hook",
       "symbols": [
         {
@@ -14105,14 +14105,14 @@
           "name": "_pipe_chain_ref_to_dc",
           "kind": "fn",
           "startLine": 155,
-          "endLine": 207,
-          "tokens": 496
+          "endLine": 225,
+          "tokens": 736
         },
         {
           "name": "calc_pump_chain",
           "kind": "fn",
-          "startLine": 208,
-          "endLine": 301,
+          "startLine": 226,
+          "endLine": 319,
           "tokens": 826
         }
       ]
@@ -15219,222 +15219,222 @@
     },
     "pcs-backend/app/api/v1/streams.py": {
       "description": "P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。",
-      "tokens": 9898,
-      "hash": "c6527936b3eab2e2",
-      "size": 40757,
-      "mtimeMs": 1797869009494.3872,
-      "updatedAt": "2026-12-21T16:03:29.550Z",
+      "tokens": 10643,
+      "hash": "dff087f7efc0eb94",
+      "size": 43681,
+      "mtimeMs": 1797915860688.3032,
+      "updatedAt": "2026-12-22T05:04:20.755Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ValidateStreamResponse",
           "kind": "class",
-          "startLine": 80,
-          "endLine": 104,
+          "startLine": 83,
+          "endLine": 107,
           "tokens": 206
         },
         {
           "name": "_conflict_to_dict",
           "kind": "fn",
-          "startLine": 105,
-          "endLine": 121,
+          "startLine": 108,
+          "endLine": 124,
           "tokens": 144
         },
         {
           "name": "CreateStreamRequest",
           "kind": "class",
-          "startLine": 122,
-          "endLine": 142,
+          "startLine": 125,
+          "endLine": 145,
           "tokens": 210
         },
         {
           "name": "UpdateStreamRequest",
           "kind": "class",
-          "startLine": 143,
-          "endLine": 148,
+          "startLine": 146,
+          "endLine": 151,
           "tokens": 46
         },
         {
           "name": "TransitionRequest",
           "kind": "class",
-          "startLine": 149,
-          "endLine": 156,
+          "startLine": 152,
+          "endLine": 159,
           "tokens": 52
         },
         {
           "name": "ObsoleteStreamRequest",
           "kind": "class",
-          "startLine": 157,
-          "endLine": 169,
+          "startLine": 160,
+          "endLine": 172,
           "tokens": 99
         },
         {
           "name": "_load_project",
           "kind": "fn",
-          "startLine": 170,
-          "endLine": 187,
+          "startLine": 173,
+          "endLine": 190,
           "tokens": 156
         },
         {
           "name": "_to_response_dict",
           "kind": "fn",
-          "startLine": 188,
-          "endLine": 245,
-          "tokens": 574
+          "startLine": 191,
+          "endLine": 258,
+          "tokens": 676
         },
         {
           "name": "_load_stream_guarded",
           "kind": "fn",
-          "startLine": 246,
-          "endLine": 283,
+          "startLine": 259,
+          "endLine": 296,
           "tokens": 310
         },
         {
           "name": "_guard_state_point_dep",
           "kind": "fn",
-          "startLine": 284,
-          "endLine": 311,
+          "startLine": 297,
+          "endLine": 324,
           "tokens": 278
         },
         {
           "name": "_load_state_point_guarded",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 348,
+          "startLine": 325,
+          "endLine": 361,
           "tokens": 317
         },
         {
           "name": "create_stream",
           "kind": "fn",
-          "startLine": 349,
-          "endLine": 391,
+          "startLine": 362,
+          "endLine": 404,
           "tokens": 449
         },
         {
           "name": "validate_stream",
           "kind": "fn",
-          "startLine": 392,
-          "endLine": 442,
+          "startLine": 405,
+          "endLine": 455,
           "tokens": 560
         },
         {
           "name": "list_project_streams",
           "kind": "fn",
-          "startLine": 443,
-          "endLine": 484,
-          "tokens": 482
+          "startLine": 456,
+          "endLine": 497,
+          "tokens": 485
         },
         {
           "name": "get_stream",
           "kind": "fn",
-          "startLine": 485,
-          "endLine": 496,
-          "tokens": 124
+          "startLine": 498,
+          "endLine": 509,
+          "tokens": 127
         },
         {
           "name": "update_stream",
           "kind": "fn",
-          "startLine": 497,
-          "endLine": 523,
+          "startLine": 510,
+          "endLine": 536,
           "tokens": 285
         },
         {
           "name": "delete_stream",
           "kind": "fn",
-          "startLine": 524,
-          "endLine": 544,
+          "startLine": 537,
+          "endLine": 557,
           "tokens": 202
         },
         {
           "name": "_state_point_to_response",
           "kind": "fn",
-          "startLine": 545,
-          "endLine": 560,
+          "startLine": 558,
+          "endLine": 573,
           "tokens": 165
         },
         {
           "name": "create_state_point",
           "kind": "fn",
-          "startLine": 561,
-          "endLine": 592,
+          "startLine": 574,
+          "endLine": 605,
           "tokens": 364
         },
         {
           "name": "list_state_points",
           "kind": "fn",
-          "startLine": 593,
-          "endLine": 612,
-          "tokens": 200
+          "startLine": 606,
+          "endLine": 625,
+          "tokens": 203
         },
         {
           "name": "get_state_point",
           "kind": "fn",
-          "startLine": 613,
-          "endLine": 629,
-          "tokens": 172
+          "startLine": 626,
+          "endLine": 642,
+          "tokens": 175
         },
         {
           "name": "update_state_point",
           "kind": "fn",
-          "startLine": 630,
-          "endLine": 654,
+          "startLine": 643,
+          "endLine": 667,
           "tokens": 285
         },
         {
           "name": "delete_state_point",
           "kind": "fn",
-          "startLine": 655,
-          "endLine": 677,
+          "startLine": 668,
+          "endLine": 690,
           "tokens": 224
         },
         {
           "name": "_transition_endpoint",
           "kind": "fn",
-          "startLine": 678,
-          "endLine": 741,
+          "startLine": 691,
+          "endLine": 754,
           "tokens": 532
         },
         {
           "name": "submit_stream",
           "kind": "fn",
-          "startLine": 742,
-          "endLine": 770,
+          "startLine": 755,
+          "endLine": 783,
           "tokens": 255
         },
         {
           "name": "_composition_gate",
           "kind": "fn",
-          "startLine": 771,
-          "endLine": 795,
+          "startLine": 784,
+          "endLine": 808,
           "tokens": 223
         },
         {
           "name": "approve_stream",
           "kind": "fn",
-          "startLine": 796,
-          "endLine": 811,
+          "startLine": 809,
+          "endLine": 824,
           "tokens": 152
         },
         {
           "name": "reject_stream",
           "kind": "fn",
-          "startLine": 812,
-          "endLine": 829,
+          "startLine": 825,
+          "endLine": 842,
           "tokens": 163
         },
         {
           "name": "initiate_change_stream",
           "kind": "fn",
-          "startLine": 830,
-          "endLine": 847,
+          "startLine": 843,
+          "endLine": 860,
           "tokens": 161
         },
         {
           "name": "pass_change_stream",
           "kind": "fn",
-          "startLine": 848,
-          "endLine": 1009,
-          "tokens": 1605
+          "startLine": 861,
+          "endLine": 1074,
+          "tokens": 2185
         }
       ]
     },
@@ -28261,94 +28261,103 @@
     },
     "pcs-frontend/src/pages/sim/StreamListPage.tsx": {
       "description": "SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。",
-      "tokens": 6359,
-      "hash": "e4d92d39433f4369",
-      "size": 26292,
-      "mtimeMs": 1797869569082.9968,
-      "updatedAt": "2026-12-21T16:12:49.141Z",
+      "tokens": 6608,
+      "hash": "0bcf319568d73a48",
+      "size": 27218,
+      "mtimeMs": 1797915950817.4983,
+      "updatedAt": "2026-12-22T05:05:50.883Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 49,
-          "endLine": 59,
+          "startLine": 51,
+          "endLine": 61,
           "tokens": 63
         },
         {
           "name": "StreamListPage",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 694,
-          "tokens": 5822
+          "startLine": 62,
+          "endLine": 716,
+          "tokens": 6052
         }
       ]
     },
     "pcs-frontend/src/pages/sim/StreamDetailPage.tsx": {
       "description": "StreamDetailPage — SIM 物流详情（SPEC §7.7.2 · P9B-3 · T8）。",
-      "tokens": 1527,
-      "hash": "c38e491be70fad4c",
-      "size": 5728,
-      "mtimeMs": 1797902622360.931,
-      "updatedAt": "2026-12-22T01:23:42.459Z",
+      "tokens": 1589,
+      "hash": "b75b57ba2f7647ac",
+      "size": 5975,
+      "mtimeMs": 1797916014911.3003,
+      "updatedAt": "2026-12-22T05:06:54.968Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
           "startLine": 36,
-          "endLine": 49,
-          "tokens": 108
+          "endLine": 51,
+          "tokens": 123
         },
         {
           "name": "StreamDetailPage",
           "kind": "fn",
-          "startLine": 50,
-          "endLine": 173,
-          "tokens": 989
+          "startLine": 52,
+          "endLine": 180,
+          "tokens": 1035
         }
       ]
     },
     "pcs-frontend/tests/pages/sim/StreamListPage.test.tsx": {
       "description": "SIM 物流列表页测试（SPEC §7.7.1 · P9B-3 · T6）。",
-      "tokens": 9667,
-      "hash": "dd6b72dc6dbe8a46",
-      "size": 38566,
-      "mtimeMs": 1797869586210.5044,
-      "updatedAt": "2026-12-21T16:13:06.274Z",
+      "tokens": 10006,
+      "hash": "f3a9e5916852eb26",
+      "size": 39822,
+      "mtimeMs": 1797916031485.502,
+      "updatedAt": "2026-12-22T05:07:11.544Z",
       "source": "hook",
       "symbols": [
         {
           "name": "makeStream",
           "kind": "fn",
-          "startLine": 27,
-          "endLine": 158,
+          "startLine": 28,
+          "endLine": 159,
           "tokens": 1124
         },
         {
           "name": "btnText",
           "kind": "fn",
-          "startLine": 159,
-          "endLine": 162,
+          "startLine": 160,
+          "endLine": 163,
           "tokens": 35
         },
         {
           "name": "renderPage",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 924,
-          "tokens": 8237
+          "startLine": 164,
+          "endLine": 948,
+          "tokens": 8561
         }
       ]
     },
     "pcs-frontend/tests/pages/sim/StreamDetailPage.test.tsx": {
       "description": "StreamDetailPage 测试（P45-3-1 / Task 28 下半）。",
-      "tokens": 804,
-      "hash": "2a24e0972c64f9a0",
-      "size": 3071,
-      "mtimeMs": 1792375218349.5254,
-      "updatedAt": "2026-10-19T02:00:18.412Z",
-      "source": "hook"
+      "tokens": 1900,
+      "hash": "0ae600fe2041dc12",
+      "size": 7945,
+      "mtimeMs": 1797916032208.5107,
+      "updatedAt": "2026-12-22T05:07:12.267Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "clickCompositionTab",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 198,
+          "tokens": 1732
+        }
+      ]
     },
     "pcs-frontend/tsconfig.json": {
       "description": "TypeScript configuration",
@@ -36315,11 +36324,11 @@
     },
     "pcs-frontend/tests/layouts/MainLayout.test.tsx": {
       "description": "MainLayout 的通知接线测试（TODO-065 · P9A Z 收口实测发现）。",
-      "tokens": 2854,
-      "hash": "4b4c5894866b3647",
-      "size": 12907,
-      "mtimeMs": 1797616953110.269,
-      "updatedAt": "2026-12-18T18:02:33.167Z",
+      "tokens": 3674,
+      "hash": "ecb256078bf89271",
+      "size": 16318,
+      "mtimeMs": 1797915931068.2434,
+      "updatedAt": "2026-12-22T05:05:31.132Z",
       "source": "hook"
     },
     "pcs-frontend/src/api/notifications.ts": {
@@ -44166,60 +44175,60 @@
     },
     "pcs-backend/app/api/v1/lineage.py": {
       "description": "Lineage API（Sprint 3）。",
-      "tokens": 3731,
-      "hash": "82eb10a7c75f3322",
-      "size": 17379,
-      "mtimeMs": 1794440260777.7258,
-      "updatedAt": "2026-11-11T23:37:40.828Z",
+      "tokens": 3735,
+      "hash": "c27c60a62f8a4897",
+      "size": 17444,
+      "mtimeMs": 1797916183376.2546,
+      "updatedAt": "2026-12-22T05:09:43.436Z",
       "source": "hook",
       "symbols": [
         {
           "name": "upstream",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 93,
-          "tokens": 540
+          "startLine": 49,
+          "endLine": 96,
+          "tokens": 529
         },
         {
           "name": "downstream",
           "kind": "fn",
-          "startLine": 94,
-          "endLine": 148,
-          "tokens": 632
+          "startLine": 97,
+          "endLine": 151,
+          "tokens": 622
         },
         {
           "name": "graph",
           "kind": "fn",
-          "startLine": 149,
-          "endLine": 206,
-          "tokens": 664
+          "startLine": 152,
+          "endLine": 209,
+          "tokens": 653
         },
         {
           "name": "_serialize",
           "kind": "fn",
-          "startLine": 207,
-          "endLine": 224,
+          "startLine": 210,
+          "endLine": 227,
           "tokens": 229
         },
         {
           "name": "_guard_record_access",
           "kind": "fn",
-          "startLine": 225,
-          "endLine": 296,
+          "startLine": 228,
+          "endLine": 299,
           "tokens": 691
         },
         {
           "name": "_stream_graph",
           "kind": "fn",
-          "startLine": 297,
-          "endLine": 325,
+          "startLine": 300,
+          "endLine": 328,
           "tokens": 278
         },
         {
           "name": "_synthetic_stream_root",
           "kind": "fn",
-          "startLine": 326,
-          "endLine": 351,
+          "startLine": 329,
+          "endLine": 354,
           "tokens": 291
         }
       ]
@@ -45645,11 +45654,11 @@
     },
     "pcs-backend/tests/api/v1/test_lineage_review_fixes.py": {
       "description": "P9B-4 评审的**血缘面**修复（#3 / #4 / #9 / #11）。",
-      "tokens": 3948,
-      "hash": "b9e1428bf2877933",
-      "size": 16288,
-      "mtimeMs": 1794440275396.8604,
-      "updatedAt": "2026-11-11T23:37:55.465Z",
+      "tokens": 3964,
+      "hash": "7aaed26a51b82546",
+      "size": 16399,
+      "mtimeMs": 1797915923198.1409,
+      "updatedAt": "2026-12-22T05:05:23.259Z",
       "source": "hook",
       "symbols": [
         {
@@ -45678,7 +45687,7 @@
           "kind": "fn",
           "startLine": 89,
           "endLine": 109,
-          "tokens": 179
+          "tokens": 177
         },
         {
           "name": "_make_calc_row",
@@ -45713,41 +45722,41 @@
           "kind": "fn",
           "startLine": 230,
           "endLine": 261,
-          "tokens": 299
+          "tokens": 296
         },
         {
           "name": "test_lineage_endpoints_use_the_streams_role_whitelist",
           "kind": "fn",
           "startLine": 262,
-          "endLine": 303,
-          "tokens": 426
+          "endLine": 305,
+          "tokens": 447
         },
         {
           "name": "test_same_lineage_row_has_one_representation_across_endpoints",
           "kind": "fn",
-          "startLine": 304,
-          "endLine": 357,
+          "startLine": 306,
+          "endLine": 359,
           "tokens": 533
         },
         {
           "name": "test_unknown_record_type_404_is_byte_identical_to_not_found",
           "kind": "fn",
-          "startLine": 358,
-          "endLine": 381,
+          "startLine": 360,
+          "endLine": 383,
           "tokens": 232
         },
         {
           "name": "test_unknown_record_type_404_on_siblings_is_identical",
           "kind": "fn",
-          "startLine": 382,
-          "endLine": 401,
+          "startLine": 384,
+          "endLine": 403,
           "tokens": 203
         },
         {
           "name": "test_upstream_for_streams_returns_empty_list",
           "kind": "fn",
-          "startLine": 402,
-          "endLine": 424,
+          "startLine": 404,
+          "endLine": 426,
           "tokens": 192
         }
       ]
@@ -51701,40 +51710,40 @@
     },
     "pcs-frontend/src/types/pipe.ts": {
       "description": "PIPE 模块类型（P45-3-5 / Task 32）。",
-      "tokens": 617,
-      "hash": "864a7be99b2ea28b",
-      "size": 2866,
-      "mtimeMs": 1795043185259.5383,
-      "updatedAt": "2026-11-18T23:06:25.306Z",
+      "tokens": 1168,
+      "hash": "c0b959cd59c863b8",
+      "size": 4874,
+      "mtimeMs": 1797935097997.1768,
+      "updatedAt": "2026-12-22T10:24:58.053Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PipeFitting",
           "kind": "section",
           "startLine": 19,
-          "endLine": 25,
-          "tokens": 48
+          "endLine": 28,
+          "tokens": 67
         },
         {
           "name": "PipeInput",
           "kind": "section",
-          "startLine": 26,
-          "endLine": 49,
-          "tokens": 192
+          "startLine": 29,
+          "endLine": 88,
+          "tokens": 489
         },
         {
           "name": "TwoPhaseResult",
           "kind": "section",
-          "startLine": 50,
-          "endLine": 55,
+          "startLine": 89,
+          "endLine": 94,
           "tokens": 42
         },
         {
           "name": "PipeResult",
           "kind": "section",
-          "startLine": 56,
-          "endLine": 77,
-          "tokens": 202
+          "startLine": 95,
+          "endLine": 145,
+          "tokens": 436
         }
       ]
     },
@@ -56868,11 +56877,11 @@
     },
     "docs/ARCHITECTURE.md": {
       "description": "PCS 架构文档",
-      "tokens": 2644,
-      "hash": "c4f26371e9017856",
-      "size": 14292,
-      "mtimeMs": 1797077419621.7068,
-      "updatedAt": "2026-12-12T12:10:19.672Z",
+      "tokens": 2839,
+      "hash": "43b08b4fcfd5000b",
+      "size": 15485,
+      "mtimeMs": 1797945032037.1528,
+      "updatedAt": "2026-12-22T13:10:32.151Z",
       "source": "hook"
     },
     "docs/RUNBOOK.md": {
@@ -68734,60 +68743,60 @@
     },
     "pcs-backend/app/services/cv/cv_engine.py": {
       "description": "cv_engine IEC 60534-2-1 控制阀 Cv 计算核心（P6-1 Task 8）。",
-      "tokens": 6624,
-      "hash": "245b090a6b4ad1ef",
-      "size": 28760,
-      "mtimeMs": 1797122977002.7485,
-      "updatedAt": "2026-12-13T00:49:37.057Z",
+      "tokens": 7001,
+      "hash": "c37d37b08e7293b8",
+      "size": 30122,
+      "mtimeMs": 1797945650569.9644,
+      "updatedAt": "2026-12-22T13:20:50.662Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_num",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 110,
+          "startLine": 65,
+          "endLine": 111,
           "tokens": 389
         },
         {
           "name": "_compute_Cv_liquid",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 212,
-          "tokens": 878
+          "startLine": 112,
+          "endLine": 235,
+          "tokens": 1094
         },
         {
           "name": "_compute_Cv_gas",
           "kind": "fn",
-          "startLine": 213,
-          "endLine": 311,
-          "tokens": 806
+          "startLine": 236,
+          "endLine": 355,
+          "tokens": 977
         },
         {
           "name": "_compute_noise_sil",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 347,
+          "startLine": 356,
+          "endLine": 391,
           "tokens": 298
         },
         {
           "name": "_water_saturation_pressure_kpa",
           "kind": "fn",
-          "startLine": 348,
-          "endLine": 384,
+          "startLine": 392,
+          "endLine": 428,
           "tokens": 295
         },
         {
           "name": "_validate_flash_consistency",
           "kind": "fn",
-          "startLine": 385,
-          "endLine": 437,
+          "startLine": 429,
+          "endLine": 481,
           "tokens": 429
         },
         {
           "name": "CvEngine",
           "kind": "class",
-          "startLine": 438,
-          "endLine": 683,
+          "startLine": 482,
+          "endLine": 727,
           "tokens": 2917
         }
       ]
@@ -71071,223 +71080,223 @@
     },
     "pcs-frontend/src/pages/vessel/VesselComputePage.tsx": {
       "description": "VesselComputePage — VESSEL 容器计算界面（P5-1-4 / Task 5）。",
-      "tokens": 5360,
-      "hash": "f1ea1880609a26b5",
-      "size": 19798,
-      "mtimeMs": 1797913586595.203,
-      "updatedAt": "2026-12-22T04:26:26.662Z",
+      "tokens": 5084,
+      "hash": "6955775d4019ac7f",
+      "size": 18717,
+      "mtimeMs": 1797036478913.389,
+      "updatedAt": "2026-12-12T00:47:58.973Z",
       "source": "hook",
       "symbols": [
         {
           "name": "StreamLite",
           "kind": "section",
-          "startLine": 55,
-          "endLine": 68,
-          "tokens": 89
+          "startLine": 47,
+          "endLine": 53,
+          "tokens": 40
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 69,
-          "endLine": 78,
+          "startLine": 54,
+          "endLine": 63,
           "tokens": 85
         },
         {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 79,
-          "endLine": 82,
+          "startLine": 64,
+          "endLine": 67,
           "tokens": 20
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 94,
+          "startLine": 68,
+          "endLine": 79,
           "tokens": 128
         },
         {
           "name": "coerceNum",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 129,
+          "startLine": 80,
+          "endLine": 114,
           "tokens": 246
         },
         {
           "name": "VesselComputePage",
           "kind": "fn",
-          "startLine": 130,
-          "endLine": 533,
-          "tokens": 4140
+          "startLine": 115,
+          "endLine": 505,
+          "tokens": 3993
         },
         {
           "name": "NumberRowProps",
           "kind": "section",
-          "startLine": 534,
-          "endLine": 541,
+          "startLine": 506,
+          "endLine": 513,
           "tokens": 40
         },
         {
           "name": "NumberRow",
           "kind": "fn",
-          "startLine": 542,
-          "endLine": 561,
+          "startLine": 514,
+          "endLine": 533,
           "tokens": 102
         },
         {
           "name": "renderCheckTag",
           "kind": "fn",
-          "startLine": 562,
-          "endLine": 569,
+          "startLine": 534,
+          "endLine": 541,
           "tokens": 91
         }
       ]
     },
     "pcs-frontend/src/pages/sep_equip/SepEquipComputePage.tsx": {
       "description": "SepEquipComputePage — SEP_EQUIP 分离设备计算界面（P5-2-4 / Task 12）。",
-      "tokens": 4669,
-      "hash": "7c6271d73e79424b",
-      "size": 17256,
-      "mtimeMs": 1797913588640.1438,
-      "updatedAt": "2026-12-22T04:26:28.704Z",
+      "tokens": 4406,
+      "hash": "d50ec04dbe4011c9",
+      "size": 16264,
+      "mtimeMs": 1797036491818.1753,
+      "updatedAt": "2026-12-12T00:48:11.870Z",
       "source": "hook",
       "symbols": [
         {
           "name": "StreamLite",
           "kind": "section",
-          "startLine": 53,
-          "endLine": 65,
-          "tokens": 89
+          "startLine": 45,
+          "endLine": 51,
+          "tokens": 40
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 66,
-          "endLine": 76,
+          "startLine": 52,
+          "endLine": 62,
           "tokens": 113
         },
         {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 77,
-          "endLine": 80,
+          "startLine": 63,
+          "endLine": 66,
           "tokens": 20
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 81,
-          "endLine": 127,
+          "startLine": 67,
+          "endLine": 113,
           "tokens": 346
         },
         {
           "name": "SepEquipComputePage",
           "kind": "fn",
-          "startLine": 128,
-          "endLine": 344,
-          "tokens": 1916
+          "startLine": 114,
+          "endLine": 318,
+          "tokens": 1788
         },
         {
           "name": "DeviceParamsFieldsProps",
           "kind": "section",
-          "startLine": 345,
-          "endLine": 352,
+          "startLine": 319,
+          "endLine": 326,
           "tokens": 68
         },
         {
           "name": "DeviceParamsFields",
           "kind": "fn",
-          "startLine": 353,
-          "endLine": 509,
+          "startLine": 327,
+          "endLine": 483,
           "tokens": 1414
         },
         {
           "name": "NumberFieldProps",
           "kind": "section",
-          "startLine": 510,
-          "endLine": 516,
+          "startLine": 484,
+          "endLine": 490,
           "tokens": 35
         },
         {
           "name": "NumberField",
           "kind": "fn",
-          "startLine": 517,
-          "endLine": 534,
+          "startLine": 491,
+          "endLine": 508,
           "tokens": 92
         },
         {
           "name": "renderResultValue",
           "kind": "fn",
-          "startLine": 535,
-          "endLine": 556,
+          "startLine": 509,
+          "endLine": 530,
           "tokens": 168
         }
       ]
     },
     "pcs-frontend/src/pages/cv/CvComputePage.tsx": {
       "description": "CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。",
-      "tokens": 4479,
-      "hash": "b928536e7f5d8c43",
-      "size": 17337,
-      "mtimeMs": 1797913590575.0881,
-      "updatedAt": "2026-12-22T04:26:30.636Z",
+      "tokens": 4185,
+      "hash": "33f0b0ee754714c3",
+      "size": 16281,
+      "mtimeMs": 1797150569956.847,
+      "updatedAt": "2026-12-13T08:29:30.009Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 50,
-          "endLine": 53,
+          "startLine": 42,
+          "endLine": 45,
           "tokens": 20
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 54,
-          "endLine": 62,
+          "startLine": 46,
+          "endLine": 54,
           "tokens": 96
         },
         {
           "name": "coerceNum",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 67,
+          "startLine": 55,
+          "endLine": 59,
           "tokens": 49
         },
         {
           "name": "StreamLite",
           "kind": "section",
-          "startLine": 68,
-          "endLine": 79,
-          "tokens": 78
+          "startLine": 60,
+          "endLine": 70,
+          "tokens": 69
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 80,
-          "endLine": 92,
+          "startLine": 71,
+          "endLine": 83,
           "tokens": 111
         },
         {
           "name": "NumberField",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 121,
+          "startLine": 84,
+          "endLine": 112,
           "tokens": 146
         },
         {
           "name": "BoolTag",
           "kind": "fn",
-          "startLine": 122,
-          "endLine": 125,
+          "startLine": 113,
+          "endLine": 116,
           "tokens": 46
         },
         {
           "name": "CvComputePage",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 453,
-          "tokens": 3499
+          "startLine": 117,
+          "endLine": 423,
+          "tokens": 3301
         }
       ]
     },
@@ -77946,11 +77955,11 @@
     },
     "pcs-backend/tests/api/v1/test_pump.py": {
       "description": "P4-4-4 PUMP 链 API 测试（in-memory SQLite + httpx async client）。",
-      "tokens": 2487,
-      "hash": "a35795dd94117d2c",
-      "size": 8989,
-      "mtimeMs": 1797346440997.7397,
-      "updatedAt": "2026-12-15T14:54:01.052Z",
+      "tokens": 2944,
+      "hash": "26790b4a55cc607f",
+      "size": 10638,
+      "mtimeMs": 1797935435091.746,
+      "updatedAt": "2026-12-22T10:30:35.151Z",
       "source": "hook",
       "symbols": [
         {
@@ -77978,28 +77987,35 @@
           "name": "test_api_calc_pump_chain_happy_path",
           "kind": "fn",
           "startLine": 145,
-          "endLine": 174,
-          "tokens": 328
+          "endLine": 169,
+          "tokens": 276
         },
         {
-          "name": "test_api_calc_pump_chain_draft_source_403",
+          "name": "test_api_calc_pump_chain_passes_fittings_and_discharge_chain",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 201,
-          "tokens": 267
+          "startLine": 170,
+          "endLine": 216,
+          "tokens": 506
+        },
+        {
+          "name": "test_api_calc_pump_chain_in_approval_source_403",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 243,
+          "tokens": 270
         },
         {
           "name": "test_api_calc_pump_chain_invalid_input_422",
           "kind": "fn",
-          "startLine": 202,
-          "endLine": 230,
+          "startLine": 244,
+          "endLine": 272,
           "tokens": 303
         },
         {
           "name": "test_api_calc_pump_chain_negative_margin_422",
           "kind": "fn",
-          "startLine": 231,
-          "endLine": 261,
+          "startLine": 273,
+          "endLine": 303,
           "tokens": 387
         }
       ]
@@ -85622,11 +85638,11 @@
     },
     "pcs-backend/app/schemas/calc_results.py": {
       "description": "A6 计算链结果载荷 schema（`TODO-039` / `TODO-355`）。",
-      "tokens": 1967,
-      "hash": "69050bf2a9a57982",
-      "size": 7800,
-      "mtimeMs": 1797675502953.9978,
-      "updatedAt": "2026-12-19T10:18:23.010Z",
+      "tokens": 2000,
+      "hash": "1722010b5ab3e4c8",
+      "size": 7914,
+      "mtimeMs": 1797935025265.4653,
+      "updatedAt": "2026-12-22T10:23:45.321Z",
       "source": "hook",
       "symbols": [
         {
@@ -85654,119 +85670,119 @@
           "name": "PumpChainResultPayload",
           "kind": "class",
           "startLine": 54,
-          "endLine": 68,
-          "tokens": 119
+          "endLine": 70,
+          "tokens": 152
         },
         {
           "name": "PipeChainResultPayload",
           "kind": "class",
-          "startLine": 69,
-          "endLine": 89,
+          "startLine": 71,
+          "endLine": 91,
           "tokens": 152
         },
         {
           "name": "FlashCalculateResultPayload",
           "kind": "class",
-          "startLine": 90,
-          "endLine": 105,
+          "startLine": 92,
+          "endLine": 107,
           "tokens": 232
         },
         {
           "name": "PsvFormulaRefPayload",
           "kind": "class",
-          "startLine": 106,
-          "endLine": 111,
+          "startLine": 108,
+          "endLine": 113,
           "tokens": 27
         },
         {
           "name": "PsvReliefCasePayload",
           "kind": "class",
-          "startLine": 112,
-          "endLine": 118,
+          "startLine": 114,
+          "endLine": 120,
           "tokens": 47
         },
         {
           "name": "PsvAggregatePayload",
           "kind": "class",
-          "startLine": 119,
-          "endLine": 125,
+          "startLine": 121,
+          "endLine": 127,
           "tokens": 47
         },
         {
           "name": "PsvReliefAreaPayload",
           "kind": "class",
-          "startLine": 126,
-          "endLine": 133,
+          "startLine": 128,
+          "endLine": 135,
           "tokens": 53
         },
         {
           "name": "PsvOrificePayload",
           "kind": "class",
-          "startLine": 134,
-          "endLine": 142,
+          "startLine": 136,
+          "endLine": 144,
           "tokens": 61
         },
         {
           "name": "PsvFormulaRefsPayload",
           "kind": "class",
-          "startLine": 143,
-          "endLine": 149,
+          "startLine": 145,
+          "endLine": 151,
           "tokens": 54
         },
         {
           "name": "PsvCalculateResultPayload",
           "kind": "class",
-          "startLine": 150,
-          "endLine": 184,
+          "startLine": 152,
+          "endLine": 186,
           "tokens": 278
         },
         {
           "name": "CycloneResultPayload",
           "kind": "class",
-          "startLine": 185,
-          "endLine": 193,
+          "startLine": 187,
+          "endLine": 195,
           "tokens": 56
         },
         {
           "name": "MistEliminatorResultPayload",
           "kind": "class",
-          "startLine": 194,
-          "endLine": 201,
+          "startLine": 196,
+          "endLine": 203,
           "tokens": 52
         },
         {
           "name": "GravitySeparatorResultPayload",
           "kind": "class",
-          "startLine": 202,
-          "endLine": 218,
+          "startLine": 204,
+          "endLine": 220,
           "tokens": 118
         },
         {
           "name": "VesselSizingPayload",
           "kind": "class",
-          "startLine": 219,
-          "endLine": 229,
+          "startLine": 221,
+          "endLine": 231,
           "tokens": 64
         },
         {
           "name": "VesselHydraulicsPayload",
           "kind": "class",
-          "startLine": 230,
-          "endLine": 237,
+          "startLine": 232,
+          "endLine": 239,
           "tokens": 54
         },
         {
           "name": "TwoPhaseSeparatorSizingPayload",
           "kind": "class",
-          "startLine": 238,
-          "endLine": 254,
+          "startLine": 240,
+          "endLine": 256,
           "tokens": 136
         },
         {
           "name": "VesselCalculateResultPayload",
           "kind": "class",
-          "startLine": 255,
-          "endLine": 259,
+          "startLine": 257,
+          "endLine": 261,
           "tokens": 51
         }
       ]
@@ -87604,136 +87620,1135 @@
         }
       ]
     },
-    "pcs-frontend/src/components/common/computeLayout.ts": {
-      "description": "计算模块两栏布局共用样式：",
-      "tokens": 157,
-      "hash": "57d5c06576361e3d",
-      "size": 633,
-      "mtimeMs": 1797913565576.8142,
-      "updatedAt": "2026-12-22T04:26:05.634Z",
-      "source": "hook"
-    },
-    "pcs-frontend/src/pages/flash/FlashComputePage.tsx": {
-      "description": "FlashComputePage — FLASH 计算界面（P45-3-4 / Task 31）。",
-      "tokens": 3048,
-      "hash": "8026a1c580fa225c",
-      "size": 11323,
-      "mtimeMs": 1797913575139.5352,
-      "updatedAt": "2026-12-22T04:26:15.195Z",
+    "pcs-backend/tests/api/v1/test_stream_checker_read.py": {
+      "description": "CHECKER 可读已提交校对的物流（只读）。",
+      "tokens": 1620,
+      "hash": "76d1885776608398",
+      "size": 5849,
+      "mtimeMs": 1797915917626.0679,
+      "updatedAt": "2026-12-22T05:05:17.683Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "StreamLite",
-          "kind": "section",
-          "startLine": 53,
-          "endLine": 58,
-          "tokens": 26
-        },
-        {
-          "name": "Props",
-          "kind": "section",
-          "startLine": 59,
-          "endLine": 83,
-          "tokens": 249
-        },
-        {
-          "name": "defaultMockResult",
+          "name": "checker_headers",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 99,
-          "tokens": 131
+          "startLine": 22,
+          "endLine": 27,
+          "tokens": 54
         },
         {
-          "name": "FlashComputePage",
+          "name": "make_project",
           "kind": "fn",
-          "startLine": 100,
-          "endLine": 351,
-          "tokens": 2294
+          "startLine": 28,
+          "endLine": 51,
+          "tokens": 194
+        },
+        {
+          "name": "make_stream",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 71,
+          "tokens": 156
+        },
+        {
+          "name": "make_state_point",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 92,
+          "tokens": 156
+        },
+        {
+          "name": "test_checker_can_read_stream_and_detail_subresources",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 145,
+          "tokens": 507
+        },
+        {
+          "name": "test_checker_still_cannot_write_stream",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 169,
+          "tokens": 191
+        },
+        {
+          "name": "test_checker_stream_read_still_project_guarded",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 196,
+          "tokens": 232
+        }
+      ]
+    },
+    "pcs-frontend/src/hooks/useComputeStreams.ts": {
+      "description": "契约字段（管段物流号）；旧测试 fixture 可能只带 tag_number。",
+      "tokens": 636,
+      "hash": "0b773c4b624cb927",
+      "size": 2432,
+      "mtimeMs": 1797935079055.9983,
+      "updatedAt": "2026-12-22T10:24:39.113Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ComputeStreamLite",
+          "kind": "section",
+          "startLine": 6,
+          "endLine": 27,
+          "tokens": 169
+        },
+        {
+          "name": "useComputeStreams",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 71,
+          "tokens": 378
+        },
+        {
+          "name": "computeStreamLabel",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 75,
+          "tokens": 36
+        }
+      ]
+    },
+    "pcs-backend/app/services/pipe/pressure_drop_service.py": {
+      "description": "P4-2-3：单相压降服务（Darcy-Weisbach + Colebrook + fittings K 值表 + 路由）。",
+      "tokens": 6227,
+      "hash": "45533aaa5252139b",
+      "size": 26037,
+      "mtimeMs": 1797935005327.2576,
+      "updatedAt": "2026-12-22T10:23:25.388Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PressureDropInputError",
+          "kind": "class",
+          "startLine": 58,
+          "endLine": 73,
+          "tokens": 96
+        },
+        {
+          "name": "PressureDropRangeError",
+          "kind": "class",
+          "startLine": 74,
+          "endLine": 118,
+          "tokens": 286
+        },
+        {
+          "name": "Fitting",
+          "kind": "class",
+          "startLine": 119,
+          "endLine": 132,
+          "tokens": 67
+        },
+        {
+          "name": "PipeSegment",
+          "kind": "class",
+          "startLine": 133,
+          "endLine": 155,
+          "tokens": 155
+        },
+        {
+          "name": "FittingKMeta",
+          "kind": "class",
+          "startLine": 156,
+          "endLine": 172,
+          "tokens": 125
+        },
+        {
+          "name": "PressureDropResult",
+          "kind": "class",
+          "startLine": 173,
+          "endLine": 272,
+          "tokens": 1057
+        },
+        {
+          "name": "_classify_flow_regime",
+          "kind": "fn",
+          "startLine": 273,
+          "endLine": 281,
+          "tokens": 64
+        },
+        {
+          "name": "_classify_confidence",
+          "kind": "fn",
+          "startLine": 282,
+          "endLine": 300,
+          "tokens": 157
+        },
+        {
+          "name": "_transition_friction_factor",
+          "kind": "fn",
+          "startLine": 301,
+          "endLine": 346,
+          "tokens": 321
+        },
+        {
+          "name": "_classify_check",
+          "kind": "fn",
+          "startLine": 347,
+          "endLine": 362,
+          "tokens": 151
+        },
+        {
+          "name": "load_fittings_k_default",
+          "kind": "fn",
+          "startLine": 363,
+          "endLine": 432,
+          "tokens": 722
+        },
+        {
+          "name": "get_fitting_k",
+          "kind": "fn",
+          "startLine": 433,
+          "endLine": 482,
+          "tokens": 453
+        },
+        {
+          "name": "calc_pressure_drop",
+          "kind": "fn",
+          "startLine": 483,
+          "endLine": 697,
+          "tokens": 1957
+        }
+      ]
+    },
+    "pcs-backend/app/services/pipe/pipe_chain_service.py": {
+      "description": "P4-2-5：链式管道压降服务（串/并联管段汇总 + 高程修正 + 单/两相路由）。",
+      "tokens": 4545,
+      "hash": "e22c66bc05977518",
+      "size": 18587,
+      "mtimeMs": 1797935016058.37,
+      "updatedAt": "2026-12-22T10:23:36.118Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PipeChainInputError",
+          "kind": "class",
+          "startLine": 69,
+          "endLine": 88,
+          "tokens": 128
+        },
+        {
+          "name": "PipeSegmentInput",
+          "kind": "class",
+          "startLine": 89,
+          "endLine": 133,
+          "tokens": 450
+        },
+        {
+          "name": "PipeChainInput",
+          "kind": "class",
+          "startLine": 134,
+          "endLine": 158,
+          "tokens": 191
+        },
+        {
+          "name": "PipeChainResult",
+          "kind": "class",
+          "startLine": 159,
+          "endLine": 206,
+          "tokens": 473
+        },
+        {
+          "name": "_fittings_k_sum",
+          "kind": "fn",
+          "startLine": 207,
+          "endLine": 234,
+          "tokens": 232
+        },
+        {
+          "name": "_aggregate_confidence",
+          "kind": "fn",
+          "startLine": 235,
+          "endLine": 255,
+          "tokens": 180
+        },
+        {
+          "name": "_require_two_phase_props",
+          "kind": "fn",
+          "startLine": 256,
+          "endLine": 284,
+          "tokens": 312
+        },
+        {
+          "name": "calc_chain",
+          "kind": "fn",
+          "startLine": 285,
+          "endLine": 465,
+          "tokens": 1977
+        }
+      ]
+    },
+    "pcs-backend/app/services/pump/pump_chain_service.py": {
+      "description": "P4-4-4：PUMP 链核心算法（select_pump + calc_npsha + interpolate_curve 串联）。",
+      "tokens": 2677,
+      "hash": "3828ee5e89ce7103",
+      "size": 10293,
+      "mtimeMs": 1797935018837.399,
+      "updatedAt": "2026-12-22T10:23:38.905Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PumpChainInputError",
+          "kind": "class",
+          "startLine": 61,
+          "endLine": 73,
+          "tokens": 88
+        },
+        {
+          "name": "PumpChainInput",
+          "kind": "class",
+          "startLine": 74,
+          "endLine": 114,
+          "tokens": 340
+        },
+        {
+          "name": "PumpChainResult",
+          "kind": "class",
+          "startLine": 115,
+          "endLine": 147,
+          "tokens": 278
+        },
+        {
+          "name": "_worst_confidence",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 152,
+          "tokens": 50
+        },
+        {
+          "name": "_validate_input",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 185,
+          "tokens": 354
+        },
+        {
+          "name": "calc_pump_chain",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 303,
+          "tokens": 1080
+        }
+      ]
+    },
+    "pcs-frontend/src/utils/fittings.ts": {
+      "description": "管件默认 K 值（与后端 data/fittings_k_default.json 对齐；Crane TP-410）。",
+      "tokens": 659,
+      "hash": "23118fba1a035872",
+      "size": 2561,
+      "mtimeMs": 1797935309372.9038,
+      "updatedAt": "2026-12-22T10:28:29.437Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "FittingRow",
+          "kind": "section",
+          "startLine": 18,
+          "endLine": 47,
+          "tokens": 315
+        },
+        {
+          "name": "fittingK",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 51,
+          "tokens": 28
+        },
+        {
+          "name": "fittingsKSum",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 56,
+          "tokens": 63
+        },
+        {
+          "name": "fittingEquivalentLengthM",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 66,
+          "tokens": 84
+        },
+        {
+          "name": "toApiFittings",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 76,
+          "tokens": 77
+        }
+      ]
+    },
+    "pcs-frontend/src/utils/computeApi.ts": {
+      "description": "计算页共用：从 axios 错误里取后端业务错误码/消息。",
+      "tokens": 233,
+      "hash": "24ff0ae3dc7f77f0",
+      "size": 863,
+      "mtimeMs": 1797935076999.9785,
+      "updatedAt": "2026-12-22T10:24:37.057Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/types/pump.ts": {
+      "description": "PUMP 模块类型（P45-3-7 / Task 34，按详细计算表补充输入项）。",
+      "tokens": 1882,
+      "hash": "86d3728dada9c0f5",
+      "size": 7775,
+      "mtimeMs": 1797935191375.9958,
+      "updatedAt": "2026-12-22T10:26:31.432Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PumpGeneral",
+          "kind": "section",
+          "startLine": 13,
+          "endLine": 32,
+          "tokens": 151
+        },
+        {
+          "name": "PumpSpecs",
+          "kind": "section",
+          "startLine": 33,
+          "endLine": 50,
+          "tokens": 169
+        },
+        {
+          "name": "PumpSuction",
+          "kind": "section",
+          "startLine": 51,
+          "endLine": 69,
+          "tokens": 159
+        },
+        {
+          "name": "PumpDischarge",
+          "kind": "section",
+          "startLine": 70,
+          "endLine": 89,
+          "tokens": 186
+        },
+        {
+          "name": "PumpCurveInput",
+          "kind": "section",
+          "startLine": 90,
+          "endLine": 98,
+          "tokens": 57
+        },
+        {
+          "name": "PumpBackendResult",
+          "kind": "section",
+          "startLine": 99,
+          "endLine": 139,
+          "tokens": 308
+        },
+        {
+          "name": "PumpChainLite",
+          "kind": "section",
+          "startLine": 140,
+          "endLine": 158,
+          "tokens": 146
+        },
+        {
+          "name": "PumpFlow",
+          "kind": "section",
+          "startLine": 159,
+          "endLine": 165,
+          "tokens": 36
+        },
+        {
+          "name": "PumpEfficiency",
+          "kind": "section",
+          "startLine": 166,
+          "endLine": 171,
+          "tokens": 34
+        },
+        {
+          "name": "PumpInput",
+          "kind": "section",
+          "startLine": 172,
+          "endLine": 184,
+          "tokens": 90
+        },
+        {
+          "name": "PumpDpSegment",
+          "kind": "section",
+          "startLine": 185,
+          "endLine": 190,
+          "tokens": 36
+        },
+        {
+          "name": "PumpResult",
+          "kind": "section",
+          "startLine": 191,
+          "endLine": 234,
+          "tokens": 374
+        },
+        {
+          "name": "PumpCurvePointResult",
+          "kind": "section",
+          "startLine": 235,
+          "endLine": 241,
+          "tokens": 35
         }
       ]
     },
     "pcs-frontend/src/pages/pipe/PipeComputePage.tsx": {
-      "description": "PipeComputePage — PIPE 计算界面（P45-3-5 / Task 32）。",
-      "tokens": 4224,
-      "hash": "5f232c23609d8329",
-      "size": 15603,
-      "mtimeMs": 1797913580055.3923,
-      "updatedAt": "2026-12-22T04:26:20.114Z",
+      "description": "PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。",
+      "tokens": 12754,
+      "hash": "326fd354b333951b",
+      "size": 45963,
+      "mtimeMs": 1797935403671.5461,
+      "updatedAt": "2026-12-22T10:30:03.725Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PipeClassLite",
           "kind": "section",
-          "startLine": 52,
-          "endLine": 63,
-          "tokens": 72
-        },
-        {
-          "name": "StreamLite",
-          "kind": "section",
-          "startLine": 64,
-          "endLine": 70,
-          "tokens": 34
+          "startLine": 60,
+          "endLine": 64,
+          "tokens": 20
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 71,
-          "endLine": 91,
-          "tokens": 172
+          "startLine": 65,
+          "endLine": 115,
+          "tokens": 356
         },
         {
-          "name": "defaultMockResult",
+          "name": "normalizePattern",
           "kind": "fn",
-          "startLine": 92,
-          "endLine": 104,
-          "tokens": 146
+          "startLine": 116,
+          "endLine": 122,
+          "tokens": 60
+        },
+        {
+          "name": "NumField",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 157,
+          "tokens": 173
+        },
+        {
+          "name": "FittingRows",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 216,
+          "tokens": 515
         },
         {
           "name": "PipeComputePage",
           "kind": "fn",
-          "startLine": 105,
-          "endLine": 413,
-          "tokens": 3437
+          "startLine": 217,
+          "endLine": 1192,
+          "tokens": 11246
         }
       ]
     },
     "pcs-frontend/src/pages/pump/PumpComputePage.tsx": {
-      "description": "PumpComputePage — PUMP 计算界面（P45-3-7 / Task 34）。",
-      "tokens": 4312,
-      "hash": "bf2545ff3fc3b814",
-      "size": 15674,
-      "mtimeMs": 1797913581762.3428,
-      "updatedAt": "2026-12-22T04:26:21.819Z",
+      "description": "PumpComputePage — PUMP 计算界面（接入后端 /pump/calc-chain）。",
+      "tokens": 21017,
+      "hash": "4c75827b2b640725",
+      "size": 75459,
+      "mtimeMs": 1797935546476.407,
+      "updatedAt": "2026-12-22T10:32:26.535Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "StreamLite",
-          "kind": "section",
-          "startLine": 45,
-          "endLine": 50,
-          "tokens": 26
-        },
-        {
           "name": "Props",
           "kind": "section",
-          "startLine": 51,
-          "endLine": 69,
-          "tokens": 220
+          "startLine": 65,
+          "endLine": 163,
+          "tokens": 756
         },
         {
-          "name": "defaultMockResult",
+          "name": "calcPipeDpKpa",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 91,
-          "tokens": 258
+          "startLine": 164,
+          "endLine": 183,
+          "tokens": 187
+        },
+        {
+          "name": "parsePipeDn",
+          "kind": "fn",
+          "startLine": 184,
+          "endLine": 190,
+          "tokens": 74
+        },
+        {
+          "name": "curvePointsFor",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 213,
+          "tokens": 275
+        },
+        {
+          "name": "LocalEstimate",
+          "kind": "section",
+          "startLine": 214,
+          "endLine": 242,
+          "tokens": 187
+        },
+        {
+          "name": "estimateLocal",
+          "kind": "fn",
+          "startLine": 243,
+          "endLine": 343,
+          "tokens": 913
+        },
+        {
+          "name": "localResult",
+          "kind": "fn",
+          "startLine": 344,
+          "endLine": 395,
+          "tokens": 608
+        },
+        {
+          "name": "NumField",
+          "kind": "fn",
+          "startLine": 396,
+          "endLine": 427,
+          "tokens": 153
+        },
+        {
+          "name": "FittingRowsEditor",
+          "kind": "fn",
+          "startLine": 428,
+          "endLine": 493,
+          "tokens": 553
+        },
+        {
+          "name": "eqLengthFromChain",
+          "kind": "fn",
+          "startLine": 494,
+          "endLine": 504,
+          "tokens": 77
         },
         {
           "name": "PumpComputePage",
           "kind": "fn",
-          "startLine": 92,
-          "endLine": 408,
-          "tokens": 3479
+          "startLine": 505,
+          "endLine": 1869,
+          "tokens": 16826
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/pump/PumpComputePage.test.tsx": {
+      "description": "PumpComputePage 测试（P45-3-7 / Task 34）。",
+      "tokens": 2489,
+      "hash": "22fc2b816cdb1544",
+      "size": 9421,
+      "mtimeMs": 1797935441246.7847,
+      "updatedAt": "2026-12-22T10:30:41.303Z",
+      "source": "hook"
+    },
+    "pcs-frontend/tests/pages/pump/PumpComputePage.backend.test.tsx": {
+      "description": "PumpComputePage — 接入后端 /pump/calc-chain 回归测试。",
+      "tokens": 1583,
+      "hash": "6195565c92cc6c12",
+      "size": 5662,
+      "mtimeMs": 1797935627914.8489,
+      "updatedAt": "2026-12-22T10:33:47.968Z",
+      "source": "hook"
+    },
+    "pcs-backend/app/services/chedl_wrapper.py": {
+      "description": "ChEDL 包装层（F-13-2 落地 + V1.9 GSTACK P0 修正）。",
+      "tokens": 14227,
+      "hash": "7ab8e9046fe0fb36",
+      "size": 61032,
+      "mtimeMs": 1797944479007.3203,
+      "updatedAt": "2026-12-22T13:01:19.122Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "v_Souders_Brown",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 90,
+          "tokens": 111
+        },
+        {
+          "name": "K_separator_Watkins",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 111,
+          "tokens": 133
+        },
+        {
+          "name": "K_separator_demister_York",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 121,
+          "tokens": 74
+        },
+        {
+          "name": "K_Souders_Brown_theoretical",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 146,
+          "tokens": 172
+        },
+        {
+          "name": "v_terminal",
+          "kind": "fn",
+          "startLine": 147,
+          "endLine": 167,
+          "tokens": 125
+        },
+        {
+          "name": "API520_round_size",
+          "kind": "fn",
+          "startLine": 168,
+          "endLine": 183,
+          "tokens": 112
+        },
+        {
+          "name": "time_to_empty",
+          "kind": "fn",
+          "startLine": 184,
+          "endLine": 222,
+          "tokens": 299
+        },
+        {
+          "name": "tank_level_to_volume",
+          "kind": "fn",
+          "startLine": 223,
+          "endLine": 288,
+          "tokens": 635
+        },
+        {
+          "name": "control_valve_C_liquid",
+          "kind": "fn",
+          "startLine": 289,
+          "endLine": 315,
+          "tokens": 218
+        },
+        {
+          "name": "control_valve_kv_liquid",
+          "kind": "fn",
+          "startLine": 316,
+          "endLine": 340,
+          "tokens": 199
+        },
+        {
+          "name": "control_valve_cv_gas",
+          "kind": "fn",
+          "startLine": 341,
+          "endLine": 411,
+          "tokens": 509
+        },
+        {
+          "name": "flow_meter_orifice",
+          "kind": "fn",
+          "startLine": 412,
+          "endLine": 469,
+          "tokens": 498
+        },
+        {
+          "name": "flow_meter_venturi",
+          "kind": "fn",
+          "startLine": 470,
+          "endLine": 520,
+          "tokens": 379
+        },
+        {
+          "name": "flow_meter_nozzle",
+          "kind": "fn",
+          "startLine": 521,
+          "endLine": 600,
+          "tokens": 729
+        },
+        {
+          "name": "manning_Q",
+          "kind": "fn",
+          "startLine": 601,
+          "endLine": 646,
+          "tokens": 349
+        },
+        {
+          "name": "manning_V",
+          "kind": "fn",
+          "startLine": 647,
+          "endLine": 670,
+          "tokens": 176
+        },
+        {
+          "name": "critical_depth_rectangular",
+          "kind": "fn",
+          "startLine": 671,
+          "endLine": 708,
+          "tokens": 268
+        },
+        {
+          "name": "hydraulic_jump_y2",
+          "kind": "fn",
+          "startLine": 709,
+          "endLine": 775,
+          "tokens": 630
+        },
+        {
+          "name": "humid_air_humidity_ratio",
+          "kind": "fn",
+          "startLine": 776,
+          "endLine": 805,
+          "tokens": 235
+        },
+        {
+          "name": "humid_air_dew_point",
+          "kind": "fn",
+          "startLine": 806,
+          "endLine": 834,
+          "tokens": 206
+        },
+        {
+          "name": "humid_air_wet_bulb",
+          "kind": "fn",
+          "startLine": 835,
+          "endLine": 863,
+          "tokens": 199
+        },
+        {
+          "name": "humid_air_enthalpy",
+          "kind": "fn",
+          "startLine": 864,
+          "endLine": 892,
+          "tokens": 216
+        },
+        {
+          "name": "humid_air_specific_volume",
+          "kind": "fn",
+          "startLine": 893,
+          "endLine": 921,
+          "tokens": 218
+        },
+        {
+          "name": "humid_air_coil_delta_h",
+          "kind": "fn",
+          "startLine": 922,
+          "endLine": 976,
+          "tokens": 493
+        },
+        {
+          "name": "reynolds_fluids",
+          "kind": "fn",
+          "startLine": 977,
+          "endLine": 981,
+          "tokens": 55
+        },
+        {
+          "name": "friction_factor_fluids",
+          "kind": "fn",
+          "startLine": 982,
+          "endLine": 986,
+          "tokens": 60
+        },
+        {
+          "name": "one_phase_dP_fluids",
+          "kind": "fn",
+          "startLine": 987,
+          "endLine": 1002,
+          "tokens": 99
+        },
+        {
+          "name": "two_phase_dP_fluids",
+          "kind": "fn",
+          "startLine": 1003,
+          "endLine": 1041,
+          "tokens": 232
+        },
+        {
+          "name": "two_phase_regime_fluids",
+          "kind": "fn",
+          "startLine": 1042,
+          "endLine": 1058,
+          "tokens": 113
+        },
+        {
+          "name": "pump_specific_speed_fluids",
+          "kind": "fn",
+          "startLine": 1059,
+          "endLine": 1611,
+          "tokens": 5725
+        }
+      ]
+    },
+    "pcs-backend/tests/services/psv/test_relief_area.py": {
+      "description": "P5-3-4 PSV 泄放面积（API 520 + GB/T 12241 + ω 法两相流）测试。",
+      "tokens": 5412,
+      "hash": "a02f35f5551b4d3d",
+      "size": 20438,
+      "mtimeMs": 1797944777015.6555,
+      "updatedAt": "2026-12-22T13:06:17.126Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_api520_gas_basic",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 81,
+          "tokens": 345
+        },
+        {
+          "name": "test_api520_gas_W_proportional",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 95,
+          "tokens": 145
+        },
+        {
+          "name": "test_api520_gas_P_back_inverse",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 109,
+          "tokens": 146
+        },
+        {
+          "name": "test_api520_gas_wrong_phase_raises",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 115,
+          "tokens": 60
+        },
+        {
+          "name": "test_api520_gas_T_zero_raises",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 126,
+          "tokens": 92
+        },
+        {
+          "name": "test_api520_gas_k_le_one_raises",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 142,
+          "tokens": 150
+        },
+        {
+          "name": "test_api520_liquid_basic",
+          "kind": "fn",
+          "startLine": 143,
+          "endLine": 161,
+          "tokens": 178
+        },
+        {
+          "name": "test_api520_liquid_P_set_le_P_back_raises",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 172,
+          "tokens": 106
+        },
+        {
+          "name": "test_api520_liquid_rho_zero_raises",
+          "kind": "fn",
+          "startLine": 173,
+          "endLine": 188,
+          "tokens": 149
+        },
+        {
+          "name": "test_api520_two_phase_omega_zero",
+          "kind": "fn",
+          "startLine": 189,
+          "endLine": 210,
+          "tokens": 218
+        },
+        {
+          "name": "test_api520_two_phase_omega_one",
+          "kind": "fn",
+          "startLine": 211,
+          "endLine": 230,
+          "tokens": 220
+        },
+        {
+          "name": "test_api520_two_phase_omega_half",
+          "kind": "fn",
+          "startLine": 231,
+          "endLine": 251,
+          "tokens": 235
+        },
+        {
+          "name": "test_api520_two_phase_omega_out_of_range_raises",
+          "kind": "fn",
+          "startLine": 252,
+          "endLine": 262,
+          "tokens": 112
+        },
+        {
+          "name": "test_api520_two_phase_leung_ideal_gas_fallback_rho_g",
+          "kind": "fn",
+          "startLine": 263,
+          "endLine": 286,
+          "tokens": 307
+        },
+        {
+          "name": "test_api520_two_phase_leung_water_steam_conservative",
+          "kind": "fn",
+          "startLine": 287,
+          "endLine": 314,
+          "tokens": 321
+        },
+        {
+          "name": "test_gb12241_fallback_marker",
+          "kind": "fn",
+          "startLine": 315,
+          "endLine": 328,
+          "tokens": 134
+        },
+        {
+          "name": "test_gb12241_more_conservative_than_api",
+          "kind": "fn",
+          "startLine": 329,
+          "endLine": 341,
+          "tokens": 118
+        },
+        {
+          "name": "test_gb12241_P_back_zero_raises",
+          "kind": "fn",
+          "startLine": 342,
+          "endLine": 356,
+          "tokens": 141
+        },
+        {
+          "name": "test_dispatch_api_gas",
+          "kind": "fn",
+          "startLine": 357,
+          "endLine": 363,
+          "tokens": 70
+        },
+        {
+          "name": "test_dispatch_api_liquid",
+          "kind": "fn",
+          "startLine": 364,
+          "endLine": 369,
+          "tokens": 59
+        },
+        {
+          "name": "test_dispatch_api_two_phase",
+          "kind": "fn",
+          "startLine": 370,
+          "endLine": 380,
+          "tokens": 116
+        },
+        {
+          "name": "test_dispatch_gb_unified",
+          "kind": "fn",
+          "startLine": 381,
+          "endLine": 387,
+          "tokens": 75
+        },
+        {
+          "name": "test_dispatch_W_zero_raises",
+          "kind": "fn",
+          "startLine": 388,
+          "endLine": 402,
+          "tokens": 147
+        },
+        {
+          "name": "test_gb12241_bug089_regression",
+          "kind": "fn",
+          "startLine": 403,
+          "endLine": 430,
+          "tokens": 274
+        },
+        {
+          "name": "test_api_gb_calculation_independence",
+          "kind": "fn",
+          "startLine": 431,
+          "endLine": 454,
+          "tokens": 267
+        },
+        {
+          "name": "test_api_formula_ref_structured",
+          "kind": "fn",
+          "startLine": 455,
+          "endLine": 484,
+          "tokens": 320
+        },
+        {
+          "name": "test_api520_gas_strict_M_dependence",
+          "kind": "fn",
+          "startLine": 485,
+          "endLine": 510,
+          "tokens": 284
+        },
+        {
+          "name": "test_api520_gas_strict_T_dependence",
+          "kind": "fn",
+          "startLine": 511,
+          "endLine": 533,
+          "tokens": 242
+        }
+      ]
+    },
+    "pcs-backend/tests/services/cv/test_cv_engine.py": {
+      "description": "P6-1 Task 8: cv_engine IEC 60534-2-1 Cv 计算核心测试。",
+      "tokens": 2348,
+      "hash": "91a02ece657e5739",
+      "size": 9334,
+      "mtimeMs": 1797945676169.164,
+      "updatedAt": "2026-12-22T13:21:16.269Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_compute_Cv_liquid_normal_case",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 45,
+          "tokens": 237
+        },
+        {
+          "name": "test_compute_Cv_liquid_choked_case",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 66,
+          "tokens": 212
+        },
+        {
+          "name": "test_compute_Cv_liquid_cavitation_case",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 93,
+          "tokens": 327
+        },
+        {
+          "name": "test_compute_Cv_gas_with_Y_correction",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 118,
+          "tokens": 246
+        },
+        {
+          "name": "test_compute_Cv_gas_choked_case",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 146,
+          "tokens": 302
+        },
+        {
+          "name": "test_compute_noise_sil_basic",
+          "kind": "fn",
+          "startLine": 147,
+          "endLine": 161,
+          "tokens": 140
+        },
+        {
+          "name": "test_CvEngine_calculate_liquid",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 179,
+          "tokens": 170
+        },
+        {
+          "name": "test_CvEngine_calculate_gas",
+          "kind": "fn",
+          "startLine": 180,
+          "endLine": 192,
+          "tokens": 122
+        },
+        {
+          "name": "test_calculate_default_standard_profile_code_iec_60534",
+          "kind": "fn",
+          "startLine": 193,
+          "endLine": 231,
+          "tokens": 420
         }
       ]
     }

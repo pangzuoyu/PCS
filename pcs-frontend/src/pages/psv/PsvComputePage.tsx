@@ -67,15 +67,11 @@ import type {
 } from '../../types/psv';
 import { path, type StrictColumns } from '../../types/strictColumns';
 import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
-
-interface StreamLite {
-  stream_id: string;
-  tag_number: string;
-  sign_status: string;
-}
+import { computeStreamLabel, useComputeStreams, type ComputeStreamLite } from '../../hooks/useComputeStreams';
 
 interface Props {
-  streams: StreamLite[];
+  /**可选：未注入时按项目作用域自取。*/
+  streams?: ComputeStreamLite[];
   projectStandard?: PsvStandardProfileCode;
 }
 
@@ -265,9 +261,10 @@ function extractScenarioValues(
 }
 
 export function PsvComputePage({
-  streams,
+  streams: streamsProp,
   projectStandard = 'API',
 }: Props): JSX.Element {
+  const streams = useComputeStreams(streamsProp);
   const [streamId, setStreamId] = useState<string | undefined>();
   const [scenarios, setScenarios] = useState<ReliefScenario[]>(['FIRE']);
   const [phase, setPhase] = useState<ReliefPhase>('GAS');
@@ -649,7 +646,7 @@ interface InputPanelProps {
   setScenarios: (v: ReliefScenario[]) => void;
   phase: ReliefPhase;
   setPhase: (v: ReliefPhase) => void;
-  calcStreams: StreamLite[];
+  calcStreams: ComputeStreamLite[];
   loading: boolean;
   onCalculate: (values: Record<string, number | undefined>) => Promise<void>;
   error: string | null;
@@ -792,7 +789,7 @@ function InputPanel({
                 onChange={setStreamId}
                 options={calcStreams.map((s) => ({
                   value: s.stream_id,
-                  label: s.tag_number,
+                  label: computeStreamLabel(s),
                 }))}
               />
             </Form.Item>

@@ -319,3 +319,111 @@ describe('MainLayout —— 顶栏 AI 占位（P10-A · UI-SPEC §顶栏）', ()
     expect(btn.getAttribute('aria-label')).toContain('预留');
   });
 });
+
+/**
+ * 非设计角色（如 CHECKER）的菜单隐藏（SPEC §3.3 / §5.1「菜单项隐藏」）。
+ *
+ * ⚠️ 物流读端点放行 CHECKER ⇒ CHECKER 可见「物流一览」（只读），但导入/计算/
+ * 配置/项目文档仍限 DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN。
+ * 但 CHECKER 是签署流程角色，必须能看到交付物相关入口。
+ */
+describe('MainLayout —— 非设计角色菜单隐藏', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'bypass' }));
+  afterAll(() => server.close());
+  beforeEach(() => {
+    useDegradation.setState({ message: null });
+  });
+
+  it('CHECKER ⇒ 可读物流一览，隐藏导入/计算/配置/项目文档入口，保留交付物入口', async () => {
+    useAuth.setState({ role: 'CHECKER', accessToken: 'test-token' });
+    render(
+      <MemoryRouter>
+        <MainLayout />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('notif-badge')).toBeTruthy());
+    // 可读入口保留（物流只读 + 交付物）
+    expect(screen.getByText('物流一览')).toBeTruthy();
+    expect(screen.getByText('签署进度')).toBeTruthy();
+    expect(screen.getByText('签署矩阵')).toBeTruthy();
+    expect(screen.getByText('报表定义')).toBeTruthy();
+    // 无权模块入口隐藏
+    expect(screen.queryByText('导入向导')).toBeNull();
+    expect(screen.queryByText('设备台账')).toBeNull();
+    expect(screen.queryByText('闪蒸')).toBeNull();
+    expect(screen.queryByText('设备一览')).toBeNull();
+    expect(screen.queryByText('PMS 规格')).toBeNull();
+    expect(screen.queryByText('BEDD 文档')).toBeNull();
+    // 非审核角色不显示「待我审核」
+    expect(screen.queryByText('待我审核')).toBeNull();
+  });
+
+  it.each(['REVIEWER', 'APPROVER'])(
+    '%s ⇒ 可见物流一览（待审批物流入口）',
+    async (role) => {
+      useAuth.setState({ role, accessToken: 'test-token' });
+      render(
+        <MemoryRouter>
+          <MainLayout />
+        </MemoryRouter>,
+      );
+
+      await waitFor(() => expect(screen.getByTestId('notif-badge')).toBeTruthy());
+      expect(screen.getByText('物流一览')).toBeTruthy();
+      expect(screen.queryByText('导入向导')).toBeNull();
+    },
+  );
+
+  it('VIEWER ⇒ 无设计/交付物权限时对应分组整体隐藏', async () => {
+    useAuth.setState({ role: 'VIEWER', accessToken: 'test-token' });
+    render(
+      <MemoryRouter>
+        <MainLayout />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('notif-badge')).toBeTruthy());
+    expect(screen.queryByText('物流一览')).toBeNull();
+    expect(screen.queryByText('签署进度')).toBeNull();
+    expect(screen.queryByText('设备台账')).toBeNull();
+  });
+});
+
+describe('MainLayout —— 「待我审核」按审核角色显示', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'bypass' }));
+  afterAll(() => server.close());
+  beforeEach(() => {
+    useDegradation.setState({ message: null });
+  });
+
+  it.each(['REVIEWER', 'APPROVER', 'SYSTEM_ADMIN'])(
+    '%s ⇒ 显示「待我审核」',
+    async (role) => {
+      useAuth.setState({ role, accessToken: 'test-token' });
+      render(
+        <MemoryRouter>
+          <MainLayout />
+        </MemoryRouter>,
+      );
+
+      await waitFor(() => expect(screen.getByTestId('notif-badge')).toBeTruthy());
+      expect(screen.getByText('待我审核')).toBeTruthy();
+    },
+  );
+
+  it.each(['DESIGNER', 'PROCESS_CONTROLLER', 'CHECKER', 'VIEWER'])(
+    '%s ⇒ 隐藏「待我审核」',
+    async (role) => {
+      useAuth.setState({ role, accessToken: 'test-token' });
+      render(
+        <MemoryRouter>
+          <MainLayout />
+        </MemoryRouter>,
+      );
+
+      await waitFor(() => expect(screen.getByTestId('notif-badge')).toBeTruthy());
+      expect(screen.queryByText('待我审核')).toBeNull();
+    },
+  );
+});

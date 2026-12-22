@@ -45,6 +45,74 @@ describe('PumpComputePage — 渲染 (P45-3-7)', () => {
     expect(screen.getByTestId('pump-eff-pump')).toBeTruthy();
     expect(screen.getByTestId('pump-eff-motor')).toBeTruthy();
     expect(screen.getByTestId('pump-cv-dp')).toBeTruthy();
+    expect(screen.getByTestId('pump-flow-margin')).toBeTruthy();
+  });
+
+  it('吸入口 Tab：含入口管道号 + 管道长度 + 管件当量长度 + 设备压降', () => {
+    render(<PumpComputePage streams={streams} />);
+    expect(screen.getByTestId('pump-suction-pipe-no')).toBeTruthy();
+    expect(screen.getByTestId('pump-suction-pipe-length')).toBeTruthy();
+    expect(screen.getByTestId('pump-suction-fittings-length')).toBeTruthy();
+    expect(screen.getByTestId('pump-suction-equipment-dp')).toBeTruthy();
+  });
+
+  it('排出口 Tab：含出口管道号 + 管道长度 + 管件 + 设备/流量元件压降 + 液位标高', () => {
+    render(<PumpComputePage streams={streams} />);
+    fireEvent.click(screen.getByTestId('pump-tab-discharge'));
+    expect(screen.getByTestId('pump-discharge-pipe-no')).toBeTruthy();
+    expect(screen.getByTestId('pump-discharge-pipe-length')).toBeTruthy();
+    expect(screen.getByTestId('pump-discharge-fittings-length')).toBeTruthy();
+    expect(screen.getByTestId('pump-discharge-equipment-dp')).toBeTruthy();
+    expect(screen.getByTestId('pump-discharge-flow-element-dp')).toBeTruthy();
+    expect(screen.getByTestId('pump-discharge-level')).toBeTruthy();
+  });
+
+  it('基础信息 Tab：含 Equipment Number / Service / Fluid Pumped / Duty 与物性', () => {
+    render(<PumpComputePage streams={streams} />);
+    fireEvent.click(screen.getByTestId('pump-tab-general'));
+    expect(screen.getByTestId('pump-equipment-no')).toBeTruthy();
+    expect(screen.getByTestId('pump-service')).toBeTruthy();
+    expect(screen.getByTestId('pump-fluid-pumped')).toBeTruthy();
+    expect(screen.getByTestId('pump-duty')).toBeTruthy();
+    expect(screen.getByTestId('pump-density')).toBeTruthy();
+    expect(screen.getByTestId('pump-viscosity')).toBeTruthy();
+    expect(screen.getByTestId('pump-vapour-pressure')).toBeTruthy();
+  });
+
+  it('泵规格 Tab：含 Pump Type / Centre Line Elevation / Speed / Impeller Type / NPSH Margin', () => {
+    render(<PumpComputePage streams={streams} />);
+    fireEvent.click(screen.getByTestId('pump-tab-specs'));
+    expect(screen.getByTestId('pump-type')).toBeTruthy();
+    expect(screen.getByTestId('pump-centre-elevation')).toBeTruthy();
+    expect(screen.getByTestId('pump-speed')).toBeTruthy();
+    expect(screen.getByTestId('pump-impeller-type')).toBeTruthy();
+    expect(screen.getByTestId('pump-npsh-margin')).toBeTruthy();
+    expect(screen.getByTestId('pump-npsh-required')).toBeTruthy();
+  });
+
+  it('吸入口管件当量长度由管件类型/数量按 K·D/f 自动计算（只读）', () => {
+    render(<PumpComputePage streams={streams} />);
+    const el = screen.getByTestId('pump-suction-fittings-length') as HTMLInputElement;
+    expect(el.disabled).toBe(true);
+    expect(Number(el.value)).toBeCloseTo(9.75, 2);
+  });
+
+  it('排出口管件当量长度由管件类型/数量自动计算（只读）', () => {
+    render(<PumpComputePage streams={streams} />);
+    fireEvent.click(screen.getByTestId('pump-tab-discharge'));
+    const el = screen.getByTestId('pump-discharge-fittings-length') as HTMLInputElement;
+    expect(el.disabled).toBe(true);
+    expect(Number(el.value)).toBeCloseTo(21.4, 2);
+  });
+
+  it('泵曲线 Tab：显示额定流量/扬程/效率/NPSHr/关死点扬程', () => {
+    render(<PumpComputePage streams={streams} />);
+    fireEvent.click(screen.getByTestId('pump-tab-curve'));
+    expect(screen.getByTestId('pump-curve-rated-flow')).toBeTruthy();
+    expect(screen.getByTestId('pump-curve-rated-head')).toBeTruthy();
+    expect(screen.getByTestId('pump-curve-rated-eff')).toBeTruthy();
+    expect(screen.getByTestId('pump-curve-npshr')).toBeTruthy();
+    expect(screen.getByTestId('pump-curve-shutoff')).toBeTruthy();
   });
 });
 

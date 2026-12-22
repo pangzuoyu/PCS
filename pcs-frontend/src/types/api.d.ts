@@ -1229,9 +1229,9 @@ export interface paths {
          *
          *     步骤：
          *     0. **角色门**（P9B-4 评审 #3 · 用户 2026-11-12 裁决「沿用 streams 白名单」）
-         *        —— 与 `app/api/v1/streams.py` 的每个端点**同一条**白名单
-         *        （DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN）⇒ 否则 VIEWER /
-         *        REVIEWER / CHECKER 从 `GET /streams/{id}` 拿 403、却能从血缘端点读到
+         *        —— 与 `app/api/v1/streams.py` 的读端点**同一条**白名单
+         *        （DESIGNER / PROCESS_CONTROLLER / CHECKER / SYSTEM_ADMIN）⇒ 否则
+         *        VIEWER / REVIEWER 从 `GET /streams/{id}` 拿 403、却能从血缘端点读到
          *        物流自己的字段与下游计算血缘行。
          *        ⚠️ **角色门在项目守卫之前**（与 `streams.py` 的既有顺序一致）：
          *        角色判定**不看 id** ⇒ 任何 id 都得同一个 403 ⇒ 不泄漏存在性；
@@ -12768,9 +12768,14 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "elbow_90" | "elbow_45" | "tee_branch" | "tee_through" | "valve_gate" | "valve_ball" | "reducer" | "expander" | "entrance" | "exit";
+            type: "elbow_90" | "elbow_45" | "tee_branch" | "tee_through" | "valve_gate" | "valve_ball" | "valve_check" | "valve_globe" | "valve_butterfly" | "strainer" | "reducer" | "expander" | "entrance" | "exit";
             /** K */
             K?: number | null;
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
         };
         /**
          * FlareResultCreateRequest
@@ -18394,6 +18399,8 @@ export interface components {
             overall_check_result: string;
             /** Overall Check Result Reason */
             overall_check_result_reason: string | null;
+            suction_chain?: components["schemas"]["PipeChainResultPayload"] | null;
+            discharge_chain?: components["schemas"]["PipeChainResultPayload"] | null;
         } & {
             [key: string]: unknown;
         };
