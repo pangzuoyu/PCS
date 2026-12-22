@@ -11,6 +11,7 @@ import { Alert, Card, Table } from 'antd';
 
 import { streamApi, type StreamStatePoint } from '../../../api/stream';
 import { describePcsError } from '../../../api/errors';
+import { resolveStreamPhase, streamPhaseLabel } from '../../../types/stream';
 
 function num(v: number | null | undefined): string {
   return v === null || v === undefined ? '—' : String(v);
@@ -86,7 +87,10 @@ export function StreamStatePointsTab({ streamId }: { streamId: string }): JSX.El
               title: '相态',
               dataIndex: 'phase',
               width: 90,
-              render: (v: string | null | undefined) => v ?? '—',
+              render: (_v: unknown, r: StatePointRow) => {
+                const p = resolveStreamPhase(r);
+                return p ? streamPhaseLabel(p) : '—';
+              },
             },
             {
               title: '汽化分率',

@@ -601,6 +601,129 @@ class ImportService:
         return _serialize_report(proii_report)
 
     @classmethod
+    async def _commit_preview_streams(
+        cls,
+        db: AsyncSession,
+        *,
+        project_id: uuid.UUID,
+        workspace_id: uuid.UUID,
+        preview_streams: list[dict[str, Any]],
+        actor: uuid.UUID,
+    ) -> tuple[list[uuid.UUID], int, int, list[str]]:
+        """逐条落库预览物流：同名可编辑流覆盖更新，锁定/BLOCK/重名竞态跳过。"""
+        from sqlalchemy import select
+        from sqlalchemy.orm import selectinload
+
+        from app.models.project import Stream
+
+        committed: list[uuid.UUID] = []
+        skipped = 0
+        unreliable_count = 0
+        warnings: list[str] = []
+        # ⚠️ **批 L · TODO-260**：基准大气压**解析一次**（循环外）⇒ ⇒ ⇒
+        # 批量落库**不产生 N+1 查询**（每条流都解析 = 每条流一次查询）。
+        atmosphere_pa = await resolve_atmosphere_pa(db, project_id)
+
+        names = {entry["stream_name"] for entry in preview_streams}
+        existing_rows = (
+            (
+                await db.execute(
+                    select(Stream)
+                    .where(
+                        Stream.project_id == project_id,
+                        Stream.stream_name.in_(names),
+                    )
+                    .options(selectinload(Stream.state_points))
+                )
+            )
+            .scalars()
+            .all()
+            if names
+            else []
+        )
+        existing_by_name = {row.stream_name: row for row in existing_rows}
+        default_sp_by_stream = {}
+        for row in existing_rows:
+            sp = next(
+                (
+                    p
+                    for p in row.state_points
+                    if p.case_type == "NORMAL" and p.state_label == "设计工况"
+                ),
+                None,
+            )
+            if sp is not None:
+                default_sp_by_stream[row.stream_id] = sp
+
+        def _sync_default_state_point(stream: Stream) -> bool:
+            desired = StreamService.build_default_state_point(stream)
+            if desired is None:
+                return False
+            existing_sp = default_sp_by_stream.get(stream.stream_id)
+            if existing_sp is None:
+                db.add(desired)
+                default_sp_by_stream[stream.stream_id] = desired
+            else:
+                for attr in (
+                    "temp",
+                    "press",
+                    "atmosphere_pa",
+                    "phase",
+                    "vapor_fraction",
+                    "mass_flow",
+                    "composition_json",
+                    "source_type",
+                ):
+                    setattr(existing_sp, attr, getattr(desired, attr))
+            return True
+
+        for entry in preview_streams:
+            if entry.get("is_unreliable"):
+                unreliable_count += 1
+            stream_name = entry["stream_name"]
+            try:
+                payload = _entry_to_stream_create(
+                    entry,
+                    project_id=project_id,
+                    workspace_id=workspace_id,
+                )
+                # ⚠️ **批 M · TODO-264**：用**条目自带**的基准（= 预览时
+                # 换算用的那个）⇒ ⇒ ⇒ 预览↔提交之间改了 BEDD 气压
+                # ⇒ ⇒ ⇒ 也不会让落库值的绝对含义偏移。
+                entry_atmosphere_pa = _entry_atmosphere_pa(entry, atmosphere_pa)
+                existing = existing_by_name.get(stream_name)
+                if existing is not None:
+                    stream, _report = await StreamService.update_imported(
+                        db,
+                        existing,
+                        payload,
+                        fields=set(entry),
+                        atmosphere_pa=entry_atmosphere_pa,
+                    )
+                else:
+                    stream, _report = await StreamService.create(
+                        db,
+                        payload,
+                        actor=actor,
+                        atmosphere_pa=entry_atmosphere_pa,
+                    )
+                    existing_by_name[stream_name] = stream
+                committed.append(stream.stream_id)
+                if _sync_default_state_point(stream):
+                    await db.commit()
+            except PcsError as e:
+                if e.code in {
+                    "SIM_STREAM_BLOCKED",
+                    "SIM_STREAM_DUPLICATE_NAME",
+                    "SIM_STREAM_LOCKED",
+                }:
+                    skipped += 1
+                    warnings.append(f"{stream_name}: {str(e)}")
+                else:
+                    raise
+        return committed, skipped, unreliable_count, warnings
+
+    @classmethod
     async def commit_proii(
         cls,
         db: AsyncSession,
@@ -615,7 +738,8 @@ class ImportService:
         """PRO/II 预览条目落库。
 
         - BLOCK 冲突（已在 preview 中识别）→ 跳过该流（preview 阶段已拦）
-        - duplicate_name → 跳过（不影响其他流）
+        - 同名已存在且可编辑（DRAFT/IN_APPROVAL）→ 覆盖更新导入字段
+        - 同名已锁定 → 跳过（不影响其他流），warning 说明原因
         - 成功 → StreamService.create 写入
         - unreliable 流：依旧落库，但 StreamResponse.phase 标 *UNRELIABLE* 不在
           schema 内，preview 已告知用户。本期实现：unreliable 流正常入库，
@@ -623,42 +747,15 @@ class ImportService:
         - P4 #4：preview_towers 非空时，逐条写入 sim_tower_results（SIM-16）。
           tower_uid/tower_name/num_stages/condenser/reboiler + 4 JSONB 段。
         """
-        committed: list[uuid.UUID] = []
-        skipped = 0
-        unreliable_count = 0
-        warnings: list[str] = []
-        # ⚠️ **批 L · TODO-260**：基准大气压**解析一次**（循环外）⇒ ⇒ ⇒
-        # 批量落库**不产生 N+1 查询**（每条流都解析 = 每条流一次查询）。
-        atmosphere_pa = await resolve_atmosphere_pa(db, project_id)
-        for entry in preview_streams:
-            if entry.get("is_unreliable"):
-                unreliable_count += 1
-            stream_name = entry["stream_name"]
-            try:
-                stream, _report = await StreamService.create(
-                    db,
-                    _entry_to_stream_create(
-                        entry,
-                        project_id=project_id,
-                        workspace_id=workspace_id,
-                    ),
-                    actor=actor,
-                    # ⚠️ **批 M · TODO-264**：用**条目自带**的基准（= 预览时
-                    # 换算用的那个）⇒ ⇒ ⇒ 预览↔提交之间改了 BEDD 气压
-                    # ⇒ ⇒ ⇒ 也不会让落库值的绝对含义偏移。
-                    atmosphere_pa=_entry_atmosphere_pa(entry, atmosphere_pa),
-                )
-                committed.append(stream.stream_id)
-                default_sp = StreamService.build_default_state_point(stream)
-                if default_sp is not None:
-                    db.add(default_sp)
-                    await db.commit()
-            except PcsError as e:
-                if e.code in {"SIM_STREAM_BLOCKED", "SIM_STREAM_DUPLICATE_NAME"}:
-                    skipped += 1
-                    warnings.append(f"{stream_name}: {str(e)}")
-                else:
-                    raise
+        committed, skipped, unreliable_count, warnings = (
+            await cls._commit_preview_streams(
+                db,
+                project_id=project_id,
+                workspace_id=workspace_id,
+                preview_streams=preview_streams,
+                actor=actor,
+            )
+        )
 
         # P4 #4：sim_tower_results 落库（SIM-16 COLUMN SUMMARY）
         tower_ids: list[uuid.UUID] = []
@@ -741,42 +838,15 @@ class ImportService:
         actor: uuid.UUID,
     ) -> dict[str, Any]:
         """Excel 预览条目落库。逻辑与 commit_proii 同。"""
-        committed: list[uuid.UUID] = []
-        skipped = 0
-        unreliable_count = 0
-        warnings: list[str] = []
-        # ⚠️ **批 L · TODO-260**：基准大气压**解析一次**（循环外）⇒ ⇒ ⇒
-        # 批量落库**不产生 N+1 查询**（每条流都解析 = 每条流一次查询）。
-        atmosphere_pa = await resolve_atmosphere_pa(db, project_id)
-        for entry in preview_streams:
-            if entry.get("is_unreliable"):
-                unreliable_count += 1
-            stream_name = entry["stream_name"]
-            try:
-                stream, _report = await StreamService.create(
-                    db,
-                    _entry_to_stream_create(
-                        entry,
-                        project_id=project_id,
-                        workspace_id=workspace_id,
-                    ),
-                    actor=actor,
-                    # ⚠️ **批 M · TODO-264**：用**条目自带**的基准（= 预览时
-                    # 换算用的那个）⇒ ⇒ ⇒ 预览↔提交之间改了 BEDD 气压
-                    # ⇒ ⇒ ⇒ 也不会让落库值的绝对含义偏移。
-                    atmosphere_pa=_entry_atmosphere_pa(entry, atmosphere_pa),
-                )
-                committed.append(stream.stream_id)
-                default_sp = StreamService.build_default_state_point(stream)
-                if default_sp is not None:
-                    db.add(default_sp)
-                    await db.commit()
-            except PcsError as e:
-                if e.code in {"SIM_STREAM_BLOCKED", "SIM_STREAM_DUPLICATE_NAME"}:
-                    skipped += 1
-                    warnings.append(f"{stream_name}: {str(e)}")
-                else:
-                    raise
+        committed, skipped, unreliable_count, warnings = (
+            await cls._commit_preview_streams(
+                db,
+                project_id=project_id,
+                workspace_id=workspace_id,
+                preview_streams=preview_streams,
+                actor=actor,
+            )
+        )
         return {
             "committed_count": len(committed),
             "unreliable_count": unreliable_count,

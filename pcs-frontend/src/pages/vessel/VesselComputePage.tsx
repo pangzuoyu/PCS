@@ -2,7 +2,7 @@
  * VesselComputePage — VESSEL 容器计算界面（P5-1-4 / Task 5）。
  *
  * SPEC §7.11.3（V1.0 仅列模块名，详细字段以 plan + 后端 OpenAPI 为准）：
- * - 物流选择（仅 CHECKED 状态可计算；DRAFT → 后端 403 STREAM_NOT_CHECKED）
+ * - 物流选择（DRAFT 可预览计算，CHECKED 可正式计算）
  * - 容器类型 VERTICAL / HORIZONTAL / WITH_DEMISTER
  * - sizing：ρ_L / ρ_V / Q_L / Q_V / 停留时间（0=默认）/ K 因子
  * - hydraulics：D/L/h0/d_orifice/Cd_orifice/Q_in/d_overflow/h_overflow/Cd_overflow/orientation
@@ -11,6 +11,8 @@
  * V1：单 Page 渲染 sizing + hydraulics 两个 Card。
  */
 import { useEffect, useState } from 'react';
+import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
+import { isCalcSelectableStreamStatus } from '../../types/stream';
 import type { JSX } from 'react';
 import {
   Alert,
@@ -141,36 +143,38 @@ export function VesselComputePage({
     // ⚠️ **拿不到作用域 ⇒ 零请求**（不是发占位 id ⇒ 那是生产上的 404）
     if (!projectId) return;
     let cancelled = false;
+    const load = () =>
+      streamApi
+        .list(projectId)
+        .then((list) => {
+          if (cancelled) return;
+          // 仅展示 DRAFT / CHECKED；其他状态由后端 /vessel/calculate 403 兜底。
+          setFetchedStreams(
+            list.map((s) => ({
+              stream_id: s.stream_id,
+              stream_name: s.stream_name,
+              sign_status: s.sign_status,
+            })),
+          );
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setFetchedStreams([]);
+        });
     setStreamsLoading(true);
-    streamApi
-      .list(projectId)
-      .then((list) => {
-        if (cancelled) return;
-        // ⚠️ **不伪造 CHECKED**，也不在前端过滤 ⇒ ⇒ ⇒ 真实 ACL/状态由后端
-        // /vessel/calculate STREAM_NOT_CHECKED 403 兜底
-        // （TODO-109：`list` 是契约派生 ⇒ `sign_status` **现在真的有**了）。
-        setFetchedStreams(
-          list.map((s) => ({
-            stream_id: s.stream_id,
-            stream_name: s.stream_name,
-            sign_status: s.sign_status,
-          })),
-        );
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setFetchedStreams([]);
-      })
-      .finally(() => {
-        if (!cancelled) setStreamsLoading(false);
-      });
+    void load().finally(() => {
+      if (!cancelled) setStreamsLoading(false);
+    });
+    // 轮询以感知 DRAFT → CHECKED，联动自动重算
+    const timer = window.setInterval(() => void load(), 5000);
     return () => {
       cancelled = true;
+      window.clearInterval(timer);
     };
   }, [streamsProp, projectId]);
 
   const streams = streamsProp ?? fetchedStreams ?? [];
-  const checkedStreams = streams; // sign_status 过滤在 streamApi/mock 阶段由调用方控制
+  const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
 
   const handleCalculate = async () => {
     if (!streamId) {
@@ -201,7 +205,7 @@ export function VesselComputePage({
       const env = extractPcsError(err);
       const code = env.code ?? '';
       if (code === 'STREAM_NOT_CHECKED') {
-        setError('所选流未签出（仅 CHECKED 可计算）');
+        setError('所选物流状态不可用于计算（仅 DRAFT/CHECKED 可计算）');
       } else {
         setError(env.message ?? '计算失败');
       }
@@ -210,6 +214,13 @@ export function VesselComputePage({
       setCalculating(false);
     }
   };
+
+  useAutoRecalcOnStreamChecked({
+    streams,
+    streamId,
+    hasResult: result !== null,
+    onRecalc: handleCalculate,
+  });
 
   // ⚠️ **没有作用域 ⇒ 不渲染业务区**（拿不到就**不发**请求，不是发占位 id）
   if (scopeError || !projectId) {
@@ -245,12 +256,12 @@ export function VesselComputePage({
               <Form.Item label="物流" required>
                 <Select
                   data-testid="vessel-stream-select"
-                  placeholder={streamsLoading ? '加载物流中…' : '选择 CHECKED 物流'}
+                  placeholder={streamsLoading ? '加载物流中…' : '选择物流（DRAFT / CHECKED）'}
                   value={streamId}
                   onChange={setStreamId}
                   loading={streamsLoading}
                   disabled={streamsLoading}
-                  options={checkedStreams.map((s) => ({
+                  options={calcStreams.map((s) => ({
                     value: s.stream_id,
                     label: s.stream_name,
                   }))}

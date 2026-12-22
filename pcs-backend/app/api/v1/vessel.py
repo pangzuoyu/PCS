@@ -149,7 +149,7 @@ class SizingSpecSchema(BaseModel):
 class CalculateRequest(BaseModel):
     """POST /vessel/calculate 请求体。"""
 
-    source_stream_id: uuid.UUID = Field(..., description="输入流 UUID（必须 CHECKED）")
+    source_stream_id: uuid.UUID = Field(..., description="输入流 UUID（必须 DRAFT/CHECKED）")
     sizing: SizingInputSchema = Field(..., description="vessel 尺寸计算输入")
     hydraulics: HydraulicsInputSchema = Field(..., description="vessel 流体力学校核输入")
     sizing_spec: SizingSpecSchema | None = Field(

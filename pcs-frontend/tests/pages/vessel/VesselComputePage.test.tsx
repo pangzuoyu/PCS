@@ -40,7 +40,7 @@ vi.mock('../../../src/api/stream', () => ({
   streamApi: {
     list: vi.fn().mockResolvedValue([
       // ⚠️ `stream_name` = 契约里的「**管段物流号**」⇒ ⇒ ⇒ 这就是标签
-      { stream_id: 's-1', stream_name: 'FEED-101' },
+      { stream_id: 's-1', stream_name: 'FEED-101', sign_status: 'CHECKED' },
     ]),
   },
 }));
@@ -131,5 +131,62 @@ describe('VesselComputePage — OPEN-4-1: 无 Props 时自取 streams + vesselAp
     await waitFor(() => {
       expect(screen.getByTestId('vessel-v-max')).toBeTruthy();
     });
+  });
+});
+
+describe('VesselComputePage — DRAFT 可选与签审后自动重算', () => {
+  const response = {
+    calc_id: 'v-1',
+    calc_type: 'VESSEL',
+    record_hash: 'rh-1',
+    stream_id: 's-2',
+    lineage_ids: [],
+    result: {
+      V_max_ms: 0.45,
+      D_min_m: 1.2,
+      liquid_volume_m3: 0.5,
+      check_result: 'PASS',
+      confidence: 'HIGH',
+      Q_orifice_m3_s: 0.04,
+      Q_overflow_m3_s: 0.02,
+      t_drainage_min: 0.5,
+    },
+    outlet_stream_id: 'out-v',
+    outlet_stream_name: 'OUT-VESSEL-201',
+  } as never;
+
+  function selectOption(label: string): void {
+    const selector = document.querySelector('.ant-select-selector') as HTMLElement;
+    fireEvent.mouseDown(selector);
+    const dropdown = document.querySelector('.ant-select-dropdown') as HTMLElement;
+    const option = within(dropdown).getByText(label).closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(option);
+  }
+
+  it('DRAFT 物流出现在可选项中', async () => {
+    render(<VesselComputePage streams={streams} />);
+    const selector = document.querySelector('.ant-select-selector') as HTMLElement;
+    fireEvent.mouseDown(selector);
+    await waitFor(() => {
+      expect(document.querySelector('.ant-select-dropdown')).toBeTruthy();
+    });
+    const dropdown = document.querySelector('.ant-select-dropdown') as HTMLElement;
+    expect(within(dropdown).getByText('PROD-201')).toBeTruthy();
+  });
+
+  it('所选 DRAFT 物流变为 CHECKED 后自动重算', async () => {
+    const onCalculate = vi.fn().mockReturnValue(response);
+    const { rerender } = render(
+      <VesselComputePage streams={streams} onCalculate={onCalculate} />,
+    );
+    selectOption('PROD-201');
+    fireEvent.click(screen.getByTestId('vessel-calculate'));
+    await waitFor(() => expect(onCalculate).toHaveBeenCalledTimes(1));
+
+    const checkedStreams = streams.map((s) =>
+      s.stream_id === 's-2' ? { ...s, sign_status: 'CHECKED' } : s,
+    );
+    rerender(<VesselComputePage streams={checkedStreams} onCalculate={onCalculate} />);
+    await waitFor(() => expect(onCalculate).toHaveBeenCalledTimes(2));
   });
 });

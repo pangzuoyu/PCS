@@ -1,7 +1,7 @@
 """P5-1-4 vessel 计算落库 + outlet 流（service 层）。
 
 设计要点（ADR-0032 V1.1 决策 6 + P5-1-4 plan §180-197）：
-1. check_calc_inputs 三步守卫：DRAFT → 403 / 不可靠 → 422 / 不存在 → 404
+1. check_calc_inputs 三步守卫：非 DRAFT/CHECKED → 403 / 不可靠 → 422 / 不存在 → 404
 2. 读源流（vessel 计算输入是物理量；源流提供 project_id/workspace_id + 可选物性）
 3. 调 calc_vessel_sizing + calc_vessel_hydraulics 两次计算
 4. 构造 VesselResult（input_json + output_json）+ 落库

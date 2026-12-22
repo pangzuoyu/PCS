@@ -172,7 +172,7 @@ async def test_api_calc_pump_chain_happy_path(
 
 
 @pytest.mark.asyncio
-async def test_api_calc_pump_chain_draft_source_403(
+async def test_api_calc_pump_chain_in_approval_source_403(
     strict_client, db_session, sample_designer_token, grant_actor_project
 ):
     project_id = uuid.uuid4()
@@ -180,7 +180,7 @@ async def test_api_calc_pump_chain_draft_source_403(
     source_stream_id = uuid.uuid4()
     await _make_full_pws(
         db_session, project_id, workspace_id, source_stream_id,
-        sign_status=StreamSignStatus.DRAFT,
+        sign_status=StreamSignStatus.IN_APPROVAL,
     )
     await grant_actor_project("test-designer", project_id)
 

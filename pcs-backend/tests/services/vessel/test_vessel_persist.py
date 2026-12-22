@@ -6,7 +6,7 @@
 - output_json 合并（sizing + hydraulics 结果）
 - record_hash 16 hex + lineage 记录
 - create_outlet_stream(source_type=VESSEL_CALCULATED)
-- check_calc_inputs 三步守卫（DRAFT → 403 / 不可靠 → 422 / 不存在 → 404）
+- check_calc_inputs 三步守卫（非 DRAFT/CHECKED → 403 / 不可靠 → 422 / 不存在 → 404）
 - project_id 一致性（OutletStreamProjectMismatchError → 422）
 """
 from __future__ import annotations
@@ -237,20 +237,18 @@ async def test_persist_vessel_outlet_stream_vessel_calculated(db, checked_stream
 
 
 @pytest.mark.asyncio
-async def test_persist_vessel_draft_stream_rejected(db, make_project):
-    """DRAFT 状态源流 → 三步守卫拒绝（403 STREAM_NOT_CHECKED）。"""
+async def test_persist_vessel_draft_stream_allowed(db, make_project):
+    """DRAFT 状态源流允许进入计算。"""
     proj = await make_project()
     sp, _ = await StreamService_create(db, proj)
-    # 默认 DRAFT 状态，不动
-
-    with pytest.raises(PcsError) as exc_info:
-        await vessel_persist.persist_vessel_calculate(
-            db,
-            source_stream_id=sp.stream_id,
-            sizing_input=_sizing_input(),
-            hydraulics_input=_hydraulics_input(),
-        )
-    assert exc_info.value.status == 403
+    data = await vessel_persist.persist_vessel_calculate(
+        db,
+        source_stream_id=sp.stream_id,
+        sizing_input=_sizing_input(),
+        hydraulics_input=_hydraulics_input(),
+    )
+    assert data["calc_type"] == "VESSEL"
+    assert data["stream_id"] == sp.stream_id
 
 
 @pytest.mark.asyncio

@@ -13,6 +13,8 @@
  *   onCreateOutletStream?: (input: PumpInput, result: PumpResult) => void
  */
 import { useState } from 'react';
+import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
+import { isCalcSelectableStreamStatus } from '../../types/stream';
 import {
   Alert,
   Button,
@@ -86,7 +88,7 @@ export function PumpComputePage({ streams, onCalculate, onCreateOutletStream }: 
   const [result, setResult] = useState<PumpResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const checkedStreams = streams.filter((s) => s.sign_status === 'CHECKED');
+  const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
 
   const handleCalculate = () => {
     if (!input.stream_id) {
@@ -108,6 +110,13 @@ export function PumpComputePage({ streams, onCalculate, onCreateOutletStream }: 
       setResult(null);
     }
   };
+
+  useAutoRecalcOnStreamChecked({
+    streams,
+    streamId: input.stream_id,
+    hasResult: result !== null,
+    onRecalc: handleCalculate,
+  });
 
   const dpColumns: StrictColumns<PumpDpSegment> = [
     { title: '段', dataIndex: 'segment' },
@@ -155,10 +164,10 @@ export function PumpComputePage({ streams, onCalculate, onCreateOutletStream }: 
                       <Form.Item label="物流" required>
                         <Select
                           data-testid="pump-stream-select"
-                          placeholder="选择 CHECKED 物流"
+                          placeholder="选择物流（DRAFT / CHECKED）"
                           value={input.stream_id}
                           onChange={(v) => setInput((s) => ({ ...s, stream_id: v }))}
-                          options={checkedStreams.map((s) => ({
+                          options={calcStreams.map((s) => ({
                             value: s.stream_id,
                             label: s.tag_number,
                           }))}

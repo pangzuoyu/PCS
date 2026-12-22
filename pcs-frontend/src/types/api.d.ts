@@ -8575,7 +8575,7 @@ export interface components {
             /**
              * Stream Id
              * Format: uuid
-             * @description 输入流 UUID（必须 CHECKED）
+             * @description 输入流 UUID（必须 DRAFT/CHECKED）
              */
             stream_id: string;
             /**
@@ -17059,7 +17059,7 @@ export interface components {
             /**
              * Source Stream Id
              * Format: uuid
-             * @description 入口流 UUID（必须 CHECKED）
+             * @description 入口流 UUID（必须 DRAFT/CHECKED）
              */
             source_stream_id: string;
             /**
@@ -26229,7 +26229,7 @@ export interface components {
             /**
              * Stream Id
              * Format: uuid
-             * @description 输入流 UUID（必须 CHECKED）
+             * @description 输入流 UUID（必须 DRAFT/CHECKED）
              */
             stream_id: string;
             /**
@@ -26323,7 +26323,7 @@ export interface components {
             /**
              * Source Stream Id
              * Format: uuid
-             * @description 入口流 UUID（必须 CHECKED）
+             * @description 入口流 UUID（必须 DRAFT/CHECKED）
              */
             source_stream_id: string;
             /**
@@ -26388,7 +26388,7 @@ export interface components {
             /**
              * Source Stream Id
              * Format: uuid
-             * @description 输入流 UUID（必须 CHECKED）
+             * @description 输入流 UUID（必须 DRAFT/CHECKED）
              */
             source_stream_id: string;
             /**
@@ -26684,7 +26684,7 @@ export interface components {
             /**
              * Source Stream Id
              * Format: uuid
-             * @description 输入流 UUID（必须 CHECKED）
+             * @description 输入流 UUID（必须 DRAFT/CHECKED）
              */
             source_stream_id: string;
             /**
@@ -26759,7 +26759,7 @@ export interface components {
             /**
              * Source Stream Id
              * Format: uuid
-             * @description 输入流 UUID（必须 CHECKED）
+             * @description 输入流 UUID（必须 DRAFT/CHECKED）
              */
             source_stream_id: string;
             /** @description vessel 尺寸计算输入 */

@@ -27308,7 +27308,7 @@
             "type": "string",
             "format": "uuid",
             "title": "Stream Id",
-            "description": "输入流 UUID（必须 CHECKED）"
+            "description": "输入流 UUID（必须 DRAFT/CHECKED）"
           },
           "mode": {
             "type": "string",
@@ -41794,7 +41794,7 @@
             "type": "string",
             "format": "uuid",
             "title": "Source Stream Id",
-            "description": "入口流 UUID（必须 CHECKED）"
+            "description": "入口流 UUID（必须 DRAFT/CHECKED）"
           },
           "tag_number": {
             "type": "string",
@@ -58512,7 +58512,7 @@
             "type": "string",
             "format": "uuid",
             "title": "Stream Id",
-            "description": "输入流 UUID（必须 CHECKED）"
+            "description": "输入流 UUID（必须 DRAFT/CHECKED）"
           },
           "T_K": {
             "anyOf": [
@@ -58674,7 +58674,7 @@
             "type": "string",
             "format": "uuid",
             "title": "Source Stream Id",
-            "description": "入口流 UUID（必须 CHECKED）"
+            "description": "入口流 UUID（必须 DRAFT/CHECKED）"
           },
           "tag_number": {
             "type": "string",
@@ -58770,7 +58770,7 @@
             "type": "string",
             "format": "uuid",
             "title": "Source Stream Id",
-            "description": "输入流 UUID（必须 CHECKED）"
+            "description": "输入流 UUID（必须 DRAFT/CHECKED）"
           },
           "relief_scenario": {
             "type": "string",
@@ -59309,7 +59309,7 @@
             "type": "string",
             "format": "uuid",
             "title": "Source Stream Id",
-            "description": "输入流 UUID（必须 CHECKED）"
+            "description": "输入流 UUID（必须 DRAFT/CHECKED）"
           },
           "device_type": {
             "type": "string",
@@ -59423,7 +59423,7 @@
             "type": "string",
             "format": "uuid",
             "title": "Source Stream Id",
-            "description": "输入流 UUID（必须 CHECKED）"
+            "description": "输入流 UUID（必须 DRAFT/CHECKED）"
           },
           "sizing": {
             "$ref": "#/components/schemas/SizingInputSchema",

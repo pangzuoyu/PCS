@@ -49,7 +49,7 @@ class CalculateRequest(BaseModel):
             "PS_FLASH 等熵 / SATURATION 泡露点"
         ),
     )
-    stream_id: uuid.UUID = Field(..., description="输入流 UUID（必须 CHECKED）")
+    stream_id: uuid.UUID = Field(..., description="输入流 UUID（必须 DRAFT/CHECKED）")
     T_K: float | None = Field(None, description="温度 K（PT/PH/PS_FLASH + SATURATION 用）")
     P_Pa: float | None = Field(None, description="压力 Pa（PT_FLASH + SATURATION 用）")
     H_target: float | None = Field(None, description="目标焓 J/mol（PH_FLASH）")
@@ -63,7 +63,7 @@ class CalculateRequest(BaseModel):
 class BubbleDewRequest(BaseModel):
     """POST /flash/bubble 与 POST /flash/dew 请求体。"""
 
-    stream_id: uuid.UUID = Field(..., description="输入流 UUID（必须 CHECKED）")
+    stream_id: uuid.UUID = Field(..., description="输入流 UUID（必须 DRAFT/CHECKED）")
     mode: str = Field(
         ...,
         description='给定变量："T" 给 T 算 P_bubble/dew；"P" 给 P 算 T_bubble/dew',

@@ -2,7 +2,7 @@
  * FlashComputePage — FLASH 计算界面（P45-3-4 / Task 31）。
  *
  * SPEC §7.11.1：
- * - 物流选择（仅 CHECKED 状态可计算）
+ * - 物流选择（DRAFT 可预览计算，CHECKED 可正式计算）
  * - 热力学方法（PR / SRK / NRTL / IAPWS_IF97）
  * - 计算类型（PT / PH / PS / BUBBLE_POINT / DEW_POINT）
  * - 条件输入：T/P 或 H/S
@@ -16,6 +16,8 @@
  * V1：默认 in-memory 计算函数 mock（PR 简单分率恒等 / 其他留接口）。
  */
 import { useState } from 'react';
+import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
+import { isCalcSelectableStreamStatus } from '../../types/stream';
 import {
   Alert,
   Button,
@@ -97,7 +99,7 @@ export function FlashComputePage({ streams, onCalculate }: Props): JSX.Element {
   const [result, setResult] = useState<FlashResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const checkedStreams = streams.filter((s) => s.sign_status === 'CHECKED');
+  const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
 
   const handleCalculate = () => {
     if (!input.stream_id) {
@@ -119,6 +121,13 @@ export function FlashComputePage({ streams, onCalculate }: Props): JSX.Element {
       setResult(null);
     }
   };
+
+  useAutoRecalcOnStreamChecked({
+    streams,
+    streamId: input.stream_id,
+    hasResult: result !== null,
+    onRecalc: handleCalculate,
+  });
 
   const compColumns = [
     {
@@ -176,10 +185,10 @@ export function FlashComputePage({ streams, onCalculate }: Props): JSX.Element {
               <Form.Item label="物流" required>
                 <Select
                   data-testid="flash-stream-select"
-                  placeholder="选择 CHECKED 物流"
+                  placeholder="选择物流（DRAFT / CHECKED）"
                   value={input.stream_id}
                   onChange={(v) => setInput((s) => ({ ...s, stream_id: v }))}
-                  options={checkedStreams.map((s) => ({
+                  options={calcStreams.map((s) => ({
                     value: s.stream_id,
                     label: s.tag_number,
                   }))}

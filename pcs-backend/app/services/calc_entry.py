@@ -3,8 +3,9 @@
 三步顺序硬拒绝（P4 工艺计算入口前置守卫）：
 1. **物流存在**：SELECT streams WHERE stream_id IN (...) — 任一不存在
    → StreamNotFoundError（404 SIM_STREAM_NOT_FOUND，消息含具体缺失 ID）。
-2. **CHECKED 校验**：每条 stream 的 sign_status == CHECKED — 否则
+2. **状态校验**：每条 stream 的 sign_status 须为 DRAFT 或 CHECKED — 否则
    → StreamNotCheckedError（403 STREAM_NOT_CHECKED，消息含流名与状态）。
+   DRAFT 允许进入计算（供方案阶段预览）；物流转为 CHECKED 后由计算页自动重算。
 3. **不可靠流守卫**：调 UnreliableStreamGuard.check（既有 SIM-39 守卫）——
    命中 → StreamUnreliableError（422 STREAM_UNRELIABLE_BLOCKED，消息含流名清单）。
 
@@ -38,7 +39,7 @@ class StreamNotFoundError(PcsError):
 
 
 class StreamNotCheckedError(PcsError):
-    """物流未达 CHECKED 状态（403 STREAM_NOT_CHECKED，P4-0-3 引入）。"""
+    """物流状态不可用于计算（仅 DRAFT/CHECKED；403 STREAM_NOT_CHECKED）。"""
 
     code = "STREAM_NOT_CHECKED"
     status = 403
@@ -58,7 +59,7 @@ async def check_calc_inputs(
     db: AsyncSession,
     stream_ids: list[uuid.UUID],
 ) -> None:
-    """统一入口：物流存在 → CHECKED 校验(403) → UnreliableStreamGuard.check(422)。
+    """统一入口：物流存在 → 状态校验(403，仅 DRAFT/CHECKED) → UnreliableStreamGuard.check(422)。
 
     P4 工艺计算入口（POST /api/v1/calculate/...）前置守卫。
     任一步失败即抛异常，由 FastAPI exception handler 翻译为 4xx 响应。
@@ -69,7 +70,7 @@ async def check_calc_inputs(
 
     Raises:
         StreamNotFoundError: 任一 stream_id 不存在（404 SIM_STREAM_NOT_FOUND）
-        StreamNotCheckedError: 任一 stream 未达 CHECKED 状态（403 STREAM_NOT_CHECKED）
+        StreamNotCheckedError: 任一 stream 非 DRAFT/CHECKED（403 STREAM_NOT_CHECKED）
         StreamUnreliableError: 任一 stream 触发 UnreliableStreamGuard
             （422 STREAM_UNRELIABLE_BLOCKED）
     """
@@ -91,17 +92,18 @@ async def check_calc_inputs(
             status=StreamNotFoundError.status,
         )
 
-    # Step 2：CHECKED 校验
+    # Step 2：状态校验（DRAFT 允许预览计算，CHECKED 允许正式计算）
+    allowed_statuses = {StreamSignStatus.DRAFT, StreamSignStatus.CHECKED}
     for stream in found:
-        if stream.sign_status != StreamSignStatus.CHECKED:
+        if stream.sign_status not in allowed_statuses:
             status_name = (
                 stream.sign_status.value
                 if hasattr(stream.sign_status, "value")
                 else str(stream.sign_status)
             )
             raise StreamNotCheckedError(
-                f"物流 {stream.stream_name} 未达 CHECKED 状态（{status_name}），"
-                f"无法进入计算",
+                f"物流 {stream.stream_name} 状态为 {status_name}，"
+                f"仅 DRAFT/CHECKED 可进入计算",
                 code=StreamNotCheckedError.code,
                 status=StreamNotCheckedError.status,
             )

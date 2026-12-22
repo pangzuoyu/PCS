@@ -110,7 +110,10 @@ async def draft_stream(db: AsyncSession, make_project) -> Stream:
         ),
         actor=uuid.uuid4(),
     )
-    # 默认 DRAFT，不动
+    from app.core.enums import StreamSignStatus
+    sp.sign_status = StreamSignStatus.IN_APPROVAL
+    await db.commit()
+    await db.refresh(sp)
     return sp
 
 
@@ -334,10 +337,10 @@ async def test_calculate_psv_4_scenarios(
 
 
 @pytest.mark.asyncio
-async def test_calculate_psv_draft_stream_403(
+async def test_calculate_psv_in_approval_stream_403(
     strict_client, draft_stream, designer_headers
 ):
-    """DRAFT 流 → 403 STREAM_NOT_CHECKED。"""
+    """IN_APPROVAL 流 → 403 STREAM_NOT_CHECKED。"""
     r = await strict_client.post(
         "/api/v1/psv/calculate",
         json=_fire_body(draft_stream.stream_id),

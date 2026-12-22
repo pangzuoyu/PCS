@@ -920,4 +920,13 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
       URL.revokeObjectURL = origRevoke;
     }
   });
+
+  it('phase 缺失但 vapor_fraction 存在 → 列表按物性推断相态', async () => {
+    rows = [makeStream({ phase: null, vapor_fraction: 0.0211 })];
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('stream-row')).toBeTruthy());
+    const tag = screen.getByTestId('stream-phase');
+    expect(tag.textContent).toContain('混合');
+    expect(tag.getAttribute('data-phase')).toBe('MIXED');
+  });
 });

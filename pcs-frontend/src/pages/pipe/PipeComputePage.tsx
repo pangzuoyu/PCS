@@ -15,6 +15,7 @@
  * V1：默认 in-memory mock 计算（恒等/常量）；P5-1 后由真实 calculate 端点替换。
  */
 import { useState } from 'react';
+import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
 import {
   Alert,
   Button,
@@ -35,7 +36,7 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
-import { streamPhaseLabel, type Stream } from '../../types/stream';
+import { isCalcSelectableStreamStatus, resolveStreamPhase, streamPhaseLabel, type Stream } from '../../types/stream';
 import type {
   PipeInput,
   PipeResult,
@@ -109,7 +110,7 @@ export function PipeComputePage({
   const [result, setResult] = useState<PipeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const checkedStreams = streams.filter((s) => s.sign_status === 'CHECKED');
+  const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
 
   const handleCalculate = () => {
     if (!input.stream_id || !input.pipe_no) {
@@ -131,6 +132,13 @@ export function PipeComputePage({
       setResult(null);
     }
   };
+
+  useAutoRecalcOnStreamChecked({
+    streams,
+    streamId: input.stream_id,
+    hasResult: result !== null,
+    onRecalc: handleCalculate,
+  });
 
   const handleWriteBack = () => {
     if (!result) return;
@@ -182,12 +190,12 @@ export function PipeComputePage({
                       <Form.Item label="物流" required>
                         <Select
                           data-testid="pipe-stream-select"
-                          placeholder="选择 CHECKED 物流"
+                          placeholder="选择物流（DRAFT / CHECKED）"
                           value={input.stream_id}
                           onChange={(v) => setInput((s) => ({ ...s, stream_id: v }))}
-                          options={checkedStreams.map((s) => ({
+                          options={calcStreams.map((s) => ({
                             value: s.stream_id,
-                            label: `${s.stream_name}${s.phase ? ` (${streamPhaseLabel(s.phase)})` : ''}`,
+                            label: `${s.stream_name}${resolveStreamPhase(s) ? ` (${streamPhaseLabel(resolveStreamPhase(s))})` : ''}`,
                           }))}
                         />
                       </Form.Item>

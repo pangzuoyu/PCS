@@ -165,6 +165,16 @@ describe('StreamDetailPage — 可空字段不得崩页', () => {
     expect(tag).toBeTruthy();
   });
 
+  it('phase 为 null 但物性已有 vapor_fraction → 推断为混合相', () => {
+    render(
+      <StreamDetailPage
+        stream={{ ...stream, phase: null, vapor_fraction: 0.0211 }}
+      />,
+    );
+    expect(document.body.textContent).toContain('混合');
+    expect(document.body.textContent).not.toContain('未标注相态');
+  });
+
   it('phase 是词表外的值 → 明示「未知相态: X」，不静默空标签', () => {
     // ⚠️ 必须 `as`：契约里 phase 已是四值枚举，写别的编译期就红。
     // 但**兜底分支不能删** —— `streams.phase` 在 DB 上没有 CHECK 约束，

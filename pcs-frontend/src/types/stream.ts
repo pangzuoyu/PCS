@@ -173,6 +173,45 @@ export function streamPhaseLabel(phase: Stream['phase']): string {
   return label ?? `未知相态: ${phase}`;
 }
 
+/**
+ * 解析物流相态：优先 `phase`；为空时按分率字段推断。
+ *
+ * PRO/II 等导入路径会把原始 MIXED 置 `phase=NULL` 并用 `vapor_fraction`
+ * 记录真实气液分率。物性已经给出分率时，界面不应再显示「未标注相态」。
+ * 0 < vapor_fraction < 1 ⇒ MIXED；0 ⇒ LIQUID；1 ⇒ VAPOR。
+ */
+/** 计算入口可选物流状态：DRAFT 可预览计算，CHECKED 可正式计算。 */
+export function isCalcSelectableStreamStatus(
+  status?: string | null,
+): boolean {
+  return status === 'CHECKED' || status === 'DRAFT';
+}
+
+export function resolveStreamPhase(
+  stream: {
+    phase?: Stream['phase'];
+    vapor_fraction?: number | null;
+    liquid_fraction?: number | null;
+    is_mixed_phase?: boolean | null;
+  },
+): StreamPhase | null {
+  if (stream.phase != null) return stream.phase;
+  const vf = stream.vapor_fraction;
+  if (vf != null && Number.isFinite(vf)) {
+    if (vf >= 1) return 'VAPOR';
+    if (vf <= 0) return 'LIQUID';
+    return 'MIXED';
+  }
+  const lf = stream.liquid_fraction;
+  if (lf != null && Number.isFinite(lf)) {
+    if (lf >= 1) return 'LIQUID';
+    if (lf <= 0) return 'VAPOR';
+    return 'MIXED';
+  }
+  if (stream.is_mixed_phase === true) return 'MIXED';
+  return null;
+}
+
 /** 同上，附带颜色。未知值给灰色，且**不吞掉原值**（调用方可自行展示）。 */
 export function streamPhaseColor(phase: Stream['phase']): string {
   switch (phase) {

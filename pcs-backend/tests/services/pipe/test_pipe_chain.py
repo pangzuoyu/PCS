@@ -12,7 +12,7 @@
 7. 落库 roundtrip（P4-2-5）：calc → persist → SELECT → 11 字段 + outlet_stream
 8. outlet_stream 复用 P4-1-3 helper：source_type=PIPE_CALCULATED →
    upstream_equipment_type="PIPE" + sign_status=DRAFT
-9. 守卫：DRAFT → 403 / 不存在 → 404 / 不可靠 → 422
+9. 守卫：非 DRAFT/CHECKED → 403 / 不存在 → 404 / 不可靠 → 422
 10. API 端点：POST /api/v1/pipe/calc-chain 端到端（strict_client fixture）
 
 Golden 溯源：
@@ -895,10 +895,10 @@ async def test_api_calc_chain_stream_not_found_404(
 
 
 @pytest.mark.asyncio
-async def test_api_calc_chain_stream_draft_403(
+async def test_api_calc_chain_stream_in_approval_403(
     strict_client, db_session, sample_designer_token, grant_actor_project
 ):
-    """源流 sign_status=DRAFT → 403 STREAM_NOT_CHECKED。"""
+    """源流 sign_status=IN_APPROVAL → 403 STREAM_NOT_CHECKED。"""
     from app.core.enums import StreamSignStatus
     from app.models.project import Project, Stream, Workspace
 
@@ -934,7 +934,7 @@ async def test_api_calc_chain_stream_draft_403(
         case_type="NORMAL",
         data_mode="CHEMICAL",
         source_type="MANUAL",
-        sign_status=StreamSignStatus.DRAFT,  # DRAFT → 守卫拒
+        sign_status=StreamSignStatus.IN_APPROVAL,  # IN_APPROVAL → 守卫拒
         approval_depth=1,
         press=0.2,  # ⚠️ MPaG 表压（契约见 DICT-007-SUP-011 §4.4）
         composition_json={"C1": 1.0},

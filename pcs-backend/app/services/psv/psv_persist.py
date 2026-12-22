@@ -3,7 +3,7 @@
 按 PCS-PLAN-P5-DEVICE-EQUIPMENT.md §395-417 + SUP-P5-PSV-001 + ADR-0028 V1.1：
 
 设计要点：
-1. check_calc_inputs 三步守卫（DRAFT → 403 / 不可靠 → 422 / 不存在 → 404）
+1. check_calc_inputs 三步守卫（非 DRAFT/CHECKED → 403 / 不可靠 → 422 / 不存在 → 404）
 2. 读取源流（提供 project_id / workspace_id）+ 项目默认 standard profile
 3. 按 relief_scenario dispatcher 调对应 service（fire_case / other_cases）
 4. 构造 ReliefCase + 调 calc_relief_aggregate（取 max W_mass）

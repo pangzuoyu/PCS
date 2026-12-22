@@ -41,6 +41,7 @@ import {
   STREAM_PHASE_LABEL,
   STREAM_SIGN_STATUS_VALUES,
   STREAM_SOURCE_LABEL,
+  resolveStreamPhase,
   streamPhaseColor,
   streamPhaseLabel,
   type Stream,
@@ -224,7 +225,7 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
     const rows = streams.map((s) => [
       s.stream_name,
       s.case_type ? STREAM_CASE_TYPE_LABEL[s.case_type] : '',
-      s.phase ? streamPhaseLabel(s.phase) : '',
+      resolveStreamPhase(s) ? streamPhaseLabel(resolveStreamPhase(s)) : '',
       s.temp ?? '',
       s.press ?? '',
       // ⚠️ 「基准」列**必须导出**（批 N · TODO-265）—— 表上渲染了 ⇒
@@ -261,15 +262,18 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
         title: '相态',
         dataIndex: 'phase',
         width: 90,
-        render: (p: Stream['phase']) => (
-          <Tag
-            color={streamPhaseColor(p)}
-            data-testid="stream-phase"
-            data-phase={p ?? ''}
-          >
-            {streamPhaseLabel(p)}
-          </Tag>
-        ),
+        render: (_: Stream['phase'], s: Stream) => {
+          const p = resolveStreamPhase(s);
+          return (
+            <Tag
+              color={streamPhaseColor(p)}
+              data-testid="stream-phase"
+              data-phase={p ?? ''}
+            >
+              {streamPhaseLabel(p)}
+            </Tag>
+          );
+        },
       },
       {
         title: '温度 (°C)',

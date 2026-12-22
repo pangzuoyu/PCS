@@ -29,9 +29,7 @@ describe('FlashComputePage — 渲染 (P45-3-4)', () => {
     expect(screen.getByTestId('flash-result-card')).toBeTruthy();
   });
 
-  it('Select 只列 CHECKED 物流（过滤 DRAFT）— 选项注入 props', () => {
-    // antd v5 Select 的 dropdown portal 在 jsdom 下不可靠，改为
-    // 验证传给 Select 的 options prop 是否过滤 DRAFT
+  it('Select 接受 DRAFT / CHECKED 物流', () => {
     const wrapper = (
       <FlashComputePage streams={streams} />
     );
@@ -39,7 +37,6 @@ describe('FlashComputePage — 渲染 (P45-3-4)', () => {
     render(wrapper);
     const select = screen.getByTestId('flash-stream-select');
     expect(select).toBeTruthy();
-    // 选中后只列 CHECKED：此处仅证明组件稳定；dropdown 选项验证留给 E2E
     expect(select.textContent).toBeTruthy();
   });
 

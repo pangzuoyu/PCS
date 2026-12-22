@@ -233,10 +233,10 @@ async def test_calculate_vessel_lineage_in_db(
 
 
 @pytest.mark.asyncio
-async def test_calculate_vessel_draft_stream_403(
+async def test_calculate_vessel_in_approval_stream_403(
     strict_client, db: AsyncSession, make_project, designer_headers
 ):
-    """DRAFT 状态源流 → 403 STREAM_NOT_CHECKED（三步守卫）。"""
+    """IN_APPROVAL 状态源流 → 403 STREAM_NOT_CHECKED（三步守卫）。"""
     proj = await make_project()
     sp, _ = await StreamService.create(
         db,
@@ -255,7 +255,10 @@ async def test_calculate_vessel_draft_stream_403(
         ),
         actor=uuid.uuid4(),
     )
-    # 默认 DRAFT，不动
+    from app.core.enums import StreamSignStatus
+    sp.sign_status = StreamSignStatus.IN_APPROVAL
+    await db.commit()
+    await db.refresh(sp)
 
     r = await strict_client.post(
         "/api/v1/vessel/calculate",

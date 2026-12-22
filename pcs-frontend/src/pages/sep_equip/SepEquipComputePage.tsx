@@ -12,6 +12,8 @@
  * 自取 + sepEquipApi.calculate 真接 API + Spin loading + STREAM_NOT_CHECKED 错误处理。
  */
 import { useEffect, useState } from 'react';
+import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
+import { isCalcSelectableStreamStatus } from '../../types/stream';
 import type { JSX } from 'react';
 import {
   Alert,
@@ -51,7 +53,7 @@ interface StreamLite {
    * ⇒ ⇒ ⇒ 标签**恒为 `undefined`** ⇒ ⇒ ⇒ TODO-109 改成 `stream_name`。
    */
   stream_name: string;
-  /**可选：父组件注入时携带；streamApi 自取路径不返（后端 403 兜底）。*/
+  /**物流签审状态；用于计算入口筛选及 DRAFT → CHECKED 自动重算。*/
   sign_status?: string;
 }
 
@@ -141,34 +143,37 @@ export function SepEquipComputePage({
     // ⚠️ **拿不到作用域 ⇒ 零请求**（不是发占位 id ⇒ 那是生产上的 404）
     if (!projectId) return;
     let cancelled = false;
+    const load = () =>
+      streamApi
+        .list(projectId)
+        .then((list) => {
+          if (cancelled) return;
+          setFetchedStreams(
+            list.map((s) => ({
+              stream_id: s.stream_id,
+              stream_name: s.stream_name,
+              sign_status: s.sign_status,
+            })),
+          );
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setFetchedStreams([]);
+        });
     setStreamsLoading(true);
-    streamApi
-      .list(projectId)
-      .then((list) => {
-        if (cancelled) return;
-        // ⚠️ **不伪造 CHECKED**，也不在前端过滤 ⇒ ⇒ ⇒ 真实 ACL/状态由后端
-        // /sep-equip/calculate STREAM_NOT_CHECKED 403 兜底
-        setFetchedStreams(
-          list.map((s) => ({
-            stream_id: s.stream_id,
-            stream_name: s.stream_name,
-          })),
-        );
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setFetchedStreams([]);
-      })
-      .finally(() => {
-        if (!cancelled) setStreamsLoading(false);
-      });
+    void load().finally(() => {
+      if (!cancelled) setStreamsLoading(false);
+    });
+    // 轮询以感知 DRAFT → CHECKED，联动自动重算
+    const timer = window.setInterval(() => void load(), 5000);
     return () => {
       cancelled = true;
+      window.clearInterval(timer);
     };
   }, [streamsProp, projectId]);
 
   const streams = streamsProp ?? fetchedStreams ?? [];
-  const checkedStreams = streams; // sign_status 过滤在 streamApi/mock 阶段由调用方控制
+  const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
 
   const onDeviceChange = (v: SepEquipDeviceType): void => {
     setDevice(v);
@@ -206,7 +211,7 @@ export function SepEquipComputePage({
       const env = extractPcsError(err);
       const code = env.code ?? '';
       if (code === 'STREAM_NOT_CHECKED') {
-        setError('所选流未签出（仅 CHECKED 可计算）');
+        setError('所选物流状态不可用于计算（仅 DRAFT/CHECKED 可计算）');
       } else {
         setError(env.message ?? '计算失败');
       }
@@ -215,6 +220,13 @@ export function SepEquipComputePage({
       setCalculating(false);
     }
   };
+
+  useAutoRecalcOnStreamChecked({
+    streams,
+    streamId,
+    hasResult: result !== null,
+    onRecalc: handleCalculate,
+  });
 
   // ⚠️ **没有作用域 ⇒ 不渲染业务区**（拿不到就**不发**请求，不是发占位 id）
   if (scopeError || !projectId) {
@@ -250,12 +262,12 @@ export function SepEquipComputePage({
               <Form.Item label="物流" required>
                 <Select
                   data-testid="sep-equip-stream-select"
-                  placeholder={streamsLoading ? '加载物流中…' : '选择 CHECKED 物流'}
+                  placeholder={streamsLoading ? '加载物流中…' : '选择物流（DRAFT / CHECKED）'}
                   value={streamId}
                   onChange={setStreamId}
                   loading={streamsLoading}
                   disabled={streamsLoading}
-                  options={checkedStreams.map((s) => ({
+                  options={calcStreams.map((s) => ({
                     value: s.stream_id,
                     label: s.stream_name,
                   }))}

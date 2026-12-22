@@ -7,7 +7,7 @@
 
 设计要点：
 - ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-- 三步守卫复用 P4-0-3 ``check_calc_inputs``：DRAFT → 403 / 不可靠 → 422 /
+- 三步守卫复用 P4-0-3 ``check_calc_inputs``：非 DRAFT/CHECKED → 403 / 不可靠 → 422 /
   不存在 → 404
 - 落库走 ``persist_pump_chain_result``：pump_results + outlet_stream
 - 业务异常 → 走 core.errors.PcsError envelope

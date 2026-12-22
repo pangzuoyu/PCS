@@ -15,7 +15,8 @@
  * 注：本版本为纯前端多工况聚合，不动后端契约。后端单 scenario API 已被前端
  * 循环调用 + Promise.all 聚合，等价于"前端层多工况 max"。
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { isCalcSelectableStreamStatus } from '../../types/stream';
 import type { JSX } from 'react';
 import {
   Alert,
@@ -65,6 +66,7 @@ import type {
   ScenarioParams,
 } from '../../types/psv';
 import { path, type StrictColumns } from '../../types/strictColumns';
+import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
 
 interface StreamLite {
   stream_id: string;
@@ -294,6 +296,7 @@ export function PsvComputePage({
   const [result, setResult] = useState<PsvCalculateResponse | null>(null);
   const [allResults, setAllResults] = useState<PsvCalculateResponse[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const lastFormValuesRef = useRef<Record<string, number | undefined> | null>(null);
 
   // SUP-P5-PSV-002 V1.14 §5.2：先导式 / 爆破膜式 → 禁用提交 + 黄色提示
   const isUnsupportedValveType =
@@ -327,11 +330,11 @@ export function PsvComputePage({
   const tOrificeLowClassWarn =
     flangeClass === '150#' && orificeOverride === 'T';
 
-  const checkedStreams = streams.filter((s) => s.sign_status === 'CHECKED');
+  const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
 
   const onCalculate = async (formValues: Record<string, number | undefined>) => {
     if (!streamId) {
-      message.error('请先选择 CHECKED 物流');
+      message.error('请先选择物流');
       return;
     }
     if (scenarios.length === 0) {
@@ -378,6 +381,7 @@ export function PsvComputePage({
       );
       return;
     }
+    lastFormValuesRef.current = formValues;
     setLoading(true);
     setError(null);
     try {
@@ -464,7 +468,7 @@ export function PsvComputePage({
       const msg = env.message ?? 'PSV 计算失败';
       // SUP-P5-PSV-002 V1.14 §6 错误码 G7-G25 全部分支
       if (code === 'STREAM_NOT_CHECKED') {
-        message.error('源流未签收，请先在物流一览完成 CHECKED 流程');
+        message.error('所选物流状态不可用于计算（仅 DRAFT/CHECKED 可计算）');
       } else if (code === 'SIM_STREAM_NOT_FOUND') {
         message.error('源流不存在，请重新选择');
       } else if (code === 'PSV_INPUT_ERROR') {
@@ -516,6 +520,16 @@ export function PsvComputePage({
     }
   };
 
+  useAutoRecalcOnStreamChecked({
+    streams,
+    streamId,
+    hasResult: result !== null,
+    onRecalc: () => {
+      const values = lastFormValuesRef.current;
+      if (values) void onCalculate(values);
+    },
+  });
+
   return (
     <div data-testid="psv-compute-page">
       <PageHeader
@@ -553,7 +567,7 @@ export function PsvComputePage({
                 setScenarios={setScenarios}
                 phase={phase}
                 setPhase={setPhase}
-                checkedStreams={checkedStreams}
+                calcStreams={calcStreams}
                 loading={loading}
                 onCalculate={onCalculate}
                 error={error}
@@ -635,7 +649,7 @@ interface InputPanelProps {
   setScenarios: (v: ReliefScenario[]) => void;
   phase: ReliefPhase;
   setPhase: (v: ReliefPhase) => void;
-  checkedStreams: StreamLite[];
+  calcStreams: StreamLite[];
   loading: boolean;
   onCalculate: (values: Record<string, number | undefined>) => Promise<void>;
   error: string | null;
@@ -697,7 +711,7 @@ function InputPanel({
   setScenarios,
   phase,
   setPhase,
-  checkedStreams,
+  calcStreams,
   loading,
   onCalculate,
   error,
@@ -773,10 +787,10 @@ function InputPanel({
             <Form.Item label="物流" required>
               <Select
                 data-testid="psv-stream-select"
-                placeholder="选择 CHECKED 物流"
+                placeholder="选择物流（DRAFT / CHECKED）"
                 value={streamId}
                 onChange={setStreamId}
-                options={checkedStreams.map((s) => ({
+                options={calcStreams.map((s) => ({
                   value: s.stream_id,
                   label: s.tag_number,
                 }))}

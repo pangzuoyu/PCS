@@ -7,10 +7,10 @@ E2E 测的是**编排**（端点契约 · 结果落库 · 下游可见），**�
 **不重复**单测里的数值断言（不写「管径 = 57.15 mm」这种）
 ⇒ 避免两套数值断言漂移，也避免把 E2E 写成第二个单测。
 
-## ⚠️ 源物流必须是 `CHECKED`
+## ⚠️ 源物流须为 `DRAFT` 或 `CHECKED`
 
-`app/services/calc_entry.py::check_calc_inputs` ⇒ 输入物流不是 `CHECKED`
-⇒ **403 `STREAM_NOT_CHECKED`** ⇒ 种子的源物流因此是 `CHECKED`。
+`app/services/calc_entry.py::check_calc_inputs` ⇒ 输入物流不是 `DRAFT`/`CHECKED`
+⇒ **403 `STREAM_NOT_CHECKED`** ⇒ 种子的源物流使用 `CHECKED`。
 """
 from __future__ import annotations
 

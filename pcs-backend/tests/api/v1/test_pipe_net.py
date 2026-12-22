@@ -213,10 +213,10 @@ async def test_api_solve_pipe_net_happy_path(
 
 
 @pytest.mark.asyncio
-async def test_api_solve_pipe_net_draft_source_403(
+async def test_api_solve_pipe_net_in_approval_source_403(
     strict_client, db_session, sample_designer_token
 , grant_actor_project):
-    """源流 sign_status=DRAFT → 403 STREAM_NOT_CHECKED。"""
+    """源流 sign_status=IN_APPROVAL → 403 STREAM_NOT_CHECKED。"""
     project_id = uuid.uuid4()
     # ⚠️ **TODO-141 · 迁到 `strict_client` 后必须显式授权** ——
     #   `client` 会自动补 `UserProject` 行 ⇒ ⇒ ⇒ 迁过来后不补 = 守卫真跑
@@ -226,7 +226,7 @@ async def test_api_solve_pipe_net_draft_source_403(
     source_stream_id = uuid.uuid4()
     await _make_full_pws(
         db_session, project_id, workspace_id, source_stream_id,
-        sign_status=StreamSignStatus.DRAFT,
+        sign_status=StreamSignStatus.IN_APPROVAL,
     )
 
     body = _two_loop_body(project_id, workspace_id, source_stream_id)

@@ -215,29 +215,107 @@ async def test_commit_proii_creates_streams_in_project(db, make_project):
 
 
 @pytest.mark.asyncio
-async def test_commit_proii_duplicate_name_skipped(db, make_project):
-    """同名已存在 → commit 跳过该流，不抛错。"""
+async def test_commit_proii_same_name_updates_editable_streams(db, make_project):
+    """同名已存在且可编辑（DRAFT/IN_APPROVAL）→ 重导入覆盖更新，而非全部跳过。"""
+    from sqlalchemy import select
+
+    from app.models.project import Stream, StreamStatePoint
+
     proj = await make_project()
     inp, out = _proii_pair("sample1_34comp")
-    # 第一次 commit：建流
     preview = ImportService.preview_proii(inp, out)
-    await ImportService.commit_proii(
+    entry = dict(preview["preview_streams"][0])
+    entry.update(
+        {
+            "stream_name": "REIMPORT-UPD",
+            "temp": 25.0,
+            "press": 0.2,
+            "phase": "LIQUID",
+            "mass_flow": 100.0,
+            "vapor_fraction": 0.0,
+            "composition_json": {"7732-18-5": 1.0},
+        }
+    )
+    first = await ImportService.commit_proii(
         db,
         project_id=proj.project_id,
         workspace_id=proj.workspace_id,
-        preview_streams=preview["preview_streams"],
+        preview_streams=[entry],
         actor=uuid.uuid4(),
     )
-    # 第二次 commit：全部 SKIP
-    result = await ImportService.commit_proii(
+    modified = [dict(entry, temp=42.5, description="reimport updated")]
+
+    second = await ImportService.commit_proii(
         db,
         project_id=proj.project_id,
         workspace_id=proj.workspace_id,
-        preview_streams=preview["preview_streams"],
+        preview_streams=modified,
         actor=uuid.uuid4(),
     )
-    assert result["committed_count"] == 0
-    assert result["skipped_count"] == len(preview["preview_streams"])
+
+    assert second["committed_count"] == len(modified)
+    assert second["skipped_count"] == 0
+    assert second["stream_ids"] == first["stream_ids"]
+    stream = await db.get(Stream, first["stream_ids"][0])
+    assert stream is not None
+    assert stream.temp == 42.5
+    assert stream.description == "reimport updated"
+    sps = (
+        await db.execute(
+            select(StreamStatePoint).where(
+                StreamStatePoint.stream_id == stream.stream_id,
+                StreamStatePoint.case_type == "NORMAL",
+                StreamStatePoint.state_label == "设计工况",
+            )
+        )
+    ).scalars().all()
+    assert len(sps) == 1
+    assert sps[0].temp == 42.5
+
+
+@pytest.mark.asyncio
+async def test_commit_proii_same_name_skips_locked_stream(db, make_project):
+    """同名流已锁定（如 CHECKED）→ 跳过且返回可读 warning。"""
+    from sqlalchemy import select
+
+    from app.core.enums import StreamSignStatus
+    from app.models.project import Stream
+
+    proj = await make_project()
+    inp, out = _proii_pair("sample1_34comp")
+    preview = ImportService.preview_proii(inp, out)
+    entries = [dict(preview["preview_streams"][0])]
+    first = await ImportService.commit_proii(
+        db,
+        project_id=proj.project_id,
+        workspace_id=proj.workspace_id,
+        preview_streams=entries,
+        actor=uuid.uuid4(),
+    )
+    stream_id = first["stream_ids"][0]
+    stream = await db.get(Stream, stream_id)
+    assert stream is not None
+    stream.sign_status = StreamSignStatus.CHECKED
+    await db.commit()
+    old_temp = stream.temp
+
+    modified = [dict(entries[0], temp=42.5)]
+    second = await ImportService.commit_proii(
+        db,
+        project_id=proj.project_id,
+        workspace_id=proj.workspace_id,
+        preview_streams=modified,
+        actor=uuid.uuid4(),
+    )
+
+    assert second["committed_count"] == 0
+    assert second["skipped_count"] == 1
+    assert any(entries[0]["stream_name"] in w for w in second["warnings"])
+    row = (
+        await db.execute(select(Stream).where(Stream.stream_id == stream_id))
+    ).scalar_one()
+    assert row.temp == old_temp
+    assert row.sign_status == StreamSignStatus.CHECKED
 
 
 @pytest.mark.asyncio

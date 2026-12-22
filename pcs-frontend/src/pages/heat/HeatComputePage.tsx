@@ -50,6 +50,7 @@ import type {
 } from '../../types/heat';
 import { streamApi } from '../../api/stream';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import { isCalcSelectableStreamStatus, resolveStreamPhase, type StreamPhase } from '../../types/stream';
 import { ScopeNotice } from '../../components/common/ScopeNotice';
 
 /**
@@ -62,7 +63,11 @@ import { ScopeNotice } from '../../components/common/ScopeNotice';
 interface StreamListItem {
   stream_id: string;
   stream_name: string;
-  phase?: string;
+  phase?: StreamPhase | null;
+  vapor_fraction?: number | null;
+  liquid_fraction?: number | null;
+  is_mixed_phase?: boolean | null;
+  sign_status?: string | null;
 }
 
 interface PcsErrorEnvelope {
@@ -127,15 +132,20 @@ export function HeatComputePage(): JSX.Element {
       .list(projectId)
       .then((streams) => {
         if (cancelled) return;
-        const opts = (streams as StreamListItem[]).map((s) => ({
-          value: s.stream_id,
-          label: (
-            <span>
-              <code>{s.stream_id}</code> {s.stream_name}
-              {s.phase ? ` (${s.phase})` : ''}
-            </span>
-          ),
-        }));
+        const opts = (streams as StreamListItem[])
+          .filter((s) => isCalcSelectableStreamStatus(s.sign_status))
+          .map((s) => {
+            const resolvedPhase = resolveStreamPhase(s);
+            return {
+              value: s.stream_id,
+              label: (
+                <span>
+                  <code>{s.stream_id}</code> {s.stream_name}
+                  {resolvedPhase ? ` (${resolvedPhase})` : ''}
+                </span>
+              ),
+            };
+          });
         setStreamOptions(opts);
       })
       .catch(() => {

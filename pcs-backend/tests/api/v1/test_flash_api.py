@@ -303,10 +303,10 @@ async def test_calculate_dew_T_matches_step2(
 
 
 @pytest.mark.asyncio
-async def test_calculate_using_draft_outlet_stream_403(
+async def test_calculate_using_in_approval_outlet_stream_403(
     grant_actor_project, strict_client, db: AsyncSession, seeded_stream, designer_headers
 ):
-    """outlet stream 创建时是 DRAFT；用它做下游 calc 输入 → 403 STREAM_NOT_CHECKED。"""
+    """outlet stream 改为 IN_APPROVAL 后做下游 calc 输入 → 403 STREAM_NOT_CHECKED。"""
 
     # ⚠️ `strict_client` 不补项目授权 ⇒ 计算端点带项目守卫 ⇒ 必须显式授权
     await grant_actor_project("test-designer", seeded_stream.project_id)
@@ -325,8 +325,11 @@ async def test_calculate_using_draft_outlet_stream_403(
         workspace_id=seeded_stream.workspace_id,
     )
     assert outlet.sign_status == StreamSignStatus.DRAFT
+    outlet.sign_status = StreamSignStatus.IN_APPROVAL
+    await db.commit()
+    await db.refresh(outlet)
 
-    # 2. 用 DRAFT outlet 做下游 PT_FLASH 计算 → 403 STREAM_NOT_CHECKED
+    # 2. 用 IN_APPROVAL outlet 做下游 PT_FLASH 计算 → 403 STREAM_NOT_CHECKED
     r = await strict_client.post(
         "/api/v1/flash/calculate",
         json=_calc_pt_body(outlet.stream_id),

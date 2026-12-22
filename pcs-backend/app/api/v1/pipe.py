@@ -7,7 +7,7 @@
 
 设计要点：
 - ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-- 三步守卫复用 P4-0-3 ``check_calc_inputs``：DRAFT → 403 / 不可靠 → 422 /
+- 三步守卫复用 P4-0-3 ``check_calc_inputs``：非 DRAFT/CHECKED → 403 / 不可靠 → 422 /
   不存在 → 404
 - 落库走 ``persist_pipe_chain_result``：piping_results + outlet_stream
 - 业务异常 → 走 core.errors.PcsError envelope
@@ -82,7 +82,7 @@ class CalcChainRequest(BaseModel):
 
     project_id: uuid.UUID = Field(..., description="项目 UUID")
     workspace_id: uuid.UUID = Field(..., description="工作区 UUID")
-    source_stream_id: uuid.UUID = Field(..., description="入口流 UUID（必须 CHECKED）")
+    source_stream_id: uuid.UUID = Field(..., description="入口流 UUID（必须 DRAFT/CHECKED）")
     tag_number: str = Field(..., description="链位号（写入 piping_results.line_no）")
     inlet_pressure_pa: float | None = Field(
         None,

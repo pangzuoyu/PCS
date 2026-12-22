@@ -54,7 +54,7 @@ router = APIRouter(prefix="/sep-equip", tags=["sep-equip"])
 class CalculateRequest(BaseModel):
     """POST /sep-equip/calculate 请求体。"""
 
-    source_stream_id: uuid.UUID = Field(..., description="输入流 UUID（必须 CHECKED）")
+    source_stream_id: uuid.UUID = Field(..., description="输入流 UUID（必须 DRAFT/CHECKED）")
     device_type: str = Field(
         ...,
         description="分离设备类型：CYCLONE 旋风 / MIST_ELIMINATOR 除雾器 / "

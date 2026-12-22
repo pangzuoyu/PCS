@@ -31,7 +31,7 @@ vi.mock('../../../src/api/stream', () => ({
   streamApi: {
     list: vi.fn().mockResolvedValue([
       // ⚠️ `stream_name` = 契约里的「**管段物流号**」⇒ ⇒ ⇒ 这就是标签
-      { stream_id: 's-1', stream_name: 'FEED-101' },
+      { stream_id: 's-1', stream_name: 'FEED-101', sign_status: 'CHECKED' },
     ]),
   },
 }));

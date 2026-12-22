@@ -270,8 +270,8 @@ async def advance_stream_to_checked(
 ) -> dict[str, Any]:
     """把一条物流从 DRAFT 推进到 **CHECKED**（走**真实端点**）。
 
-    ⚠️ 为什么需要它：计算链的入口守卫要求输入物流 `CHECKED`
-    ⇒ 而 PRO/II 导入出来的物流是 **DRAFT** ⇒ 不推进就 403。
+    ⚠️ 把物流推进到 `CHECKED`（正式状态）；入口守卫也允许 `DRAFT`
+    预览计算。
 
     ⚠️ **两个角色的分工**（端点各自的 ACL）：
     - `POST /streams/{id}/submit` ⇒ DESIGNER/PROCESS_CONTROLLER/SYSTEM_ADMIN

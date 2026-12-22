@@ -251,8 +251,8 @@ async def test_persist_outlet_stream_sep_equip_calculated(db, checked_stream):
 
 
 @pytest.mark.asyncio
-async def test_persist_draft_stream_rejected(db, make_project):
-    """DRAFT 状态源流 → 403 STREAM_NOT_CHECKED。"""
+async def test_persist_in_approval_stream_rejected(db, make_project):
+    """IN_APPROVAL 状态源流 → 403 STREAM_NOT_CHECKED。"""
     proj = await make_project()
     sp, _ = await StreamService.create(
         db,
@@ -269,6 +269,10 @@ async def test_persist_draft_stream_rejected(db, make_project):
         ),
         actor=uuid.uuid4(),
     )
+    from app.core.enums import StreamSignStatus
+    sp.sign_status = StreamSignStatus.IN_APPROVAL
+    await db.commit()
+    await db.refresh(sp)
     with pytest.raises(PcsError) as exc_info:
         await sep_equip_persist.persist_sep_equip_calculate(
             db,

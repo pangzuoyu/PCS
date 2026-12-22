@@ -31,6 +31,8 @@ import { PageHeader } from '../../components/common/PageHeader';
 import { cvApi } from '../../api/cv';
 import { streamApi } from '../../api/stream';
 import { useProjectScope } from '../../hooks/useProjectScope';
+import { useAutoRecalcOnStreamChecked } from '../../hooks/useAutoRecalcOnStreamChecked';
+import { isCalcSelectableStreamStatus } from '../../types/stream';
 import { ScopeNotice } from '../../components/common/ScopeNotice';
 import type {
   CvCalculateRequest,
@@ -66,6 +68,7 @@ interface StreamLite {
    * ⇒ ⇒ ⇒ 标签**恒为 `undefined`** ⇒ ⇒ ⇒ TODO-109 改成 `stream_name`。
    */
   stream_name: string;
+  sign_status?: string | null;
 }
 
 interface Props {
@@ -154,21 +157,33 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
     // ⚠️ **拿不到作用域 ⇒ 零请求**（不是发占位 id ⇒ 那是生产上的 404）
     if (!projectId) return;
     let cancelled = false;
-    streamApi
-      .list(projectId)
-      .then((list) => {
-        if (cancelled) return;
-        setFetchedStreams(list.map((s) => ({ stream_id: s.stream_id, stream_name: s.stream_name })));
-      })
-      .catch(() => {
-        if (!cancelled) setFetchedStreams([]);
-      });
+    const load = () =>
+      streamApi
+        .list(projectId)
+        .then((list) => {
+          if (cancelled) return;
+          setFetchedStreams(
+            list.map((s) => ({
+              stream_id: s.stream_id,
+              stream_name: s.stream_name,
+              sign_status: s.sign_status,
+            })),
+          );
+        })
+        .catch(() => {
+          if (!cancelled) setFetchedStreams([]);
+        });
+    void load();
+    // 轮询以感知 DRAFT → CHECKED，联动自动重算
+    const timer = window.setInterval(() => void load(), 5000);
     return () => {
       cancelled = true;
+      window.clearInterval(timer);
     };
   }, [streamsProp, projectId]);
 
   const streams = streamsProp ?? fetchedStreams ?? [];
+  const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
 
   const handleCalculate = async () => {
     if (!streamId) {
@@ -233,6 +248,13 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
     }
   };
 
+  useAutoRecalcOnStreamChecked({
+    streams,
+    streamId,
+    hasResult: result !== null,
+    onRecalc: handleCalculate,
+  });
+
   // ⚠️ **没有作用域 ⇒ 不渲染业务区**（拿不到就**不发**请求，不是发占位 id）
   if (scopeError || !projectId) {
     return (
@@ -269,7 +291,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
                   placeholder="选择物流"
                   value={streamId}
                   onChange={setStreamId}
-                  options={streams.map((s) => ({
+                  options={calcStreams.map((s) => ({
                     value: s.stream_id,
                     label: s.stream_name,
                   }))}

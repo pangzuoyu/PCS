@@ -1,7 +1,7 @@
 """P5-2-4 sep_equip 计算落库 + outlet 流（service 层）。
 
 设计要点：
-1. check_calc_inputs 三步守卫（DRAFT → 403 / 不可靠 → 422 / 不存在 → 404）
+1. check_calc_inputs 三步守卫（非 DRAFT/CHECKED → 403 / 不可靠 → 422 / 不存在 → 404）
 2. 5 类型分发（CYCLONE / MIST_ELIMINATOR / GRAVITY / VANE / FIBER）
 3. 调 calc_cyclone / calc_mist_eliminator / calc_gravity_separator
 4. 构造 SepEquipResult（input_json + output_json）+ 落库

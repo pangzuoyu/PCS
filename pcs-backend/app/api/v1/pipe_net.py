@@ -12,7 +12,7 @@
 
 设计要点：
 - ACL：DESIGNER / PROCESS_CONTROLLER / SYSTEM_ADMIN
-- 三步守卫复用 P4-0-3 ``check_calc_inputs``：DRAFT → 403 / 不可靠 → 422 /
+- 三步守卫复用 P4-0-3 ``check_calc_inputs``：非 DRAFT/CHECKED → 403 / 不可靠 → 422 /
   不存在 → 404
 - 拓扑校验复用 P4-3-1 ``validate_topology``：非法 → 422
 - 求解复用 P4-3-2 ``solve_network``：不收敛 → 422
@@ -133,7 +133,7 @@ class PipeNetSolveRequest(BaseModel):
 
     project_id: uuid.UUID = Field(..., description="项目 UUID")
     workspace_id: uuid.UUID = Field(..., description="工作区 UUID")
-    source_stream_id: uuid.UUID = Field(..., description="入口流 UUID（必须 CHECKED）")
+    source_stream_id: uuid.UUID = Field(..., description="入口流 UUID（必须 DRAFT/CHECKED）")
     tag_number: str = Field(..., description="管网位号（pipe-net-001）")
     nodes: list[NodeReq] = Field(..., description="节点列表（≥ 1 SOURCE + ≥ 1 SINK）")
     edges: list[EdgeReq] = Field(..., description="边列表")

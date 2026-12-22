@@ -24,6 +24,7 @@ import { SignatureMatrix, type SignatureRecord, type SignatureStep } from '../..
 import {
   STREAM_CASE_TYPE_LABEL,
   STREAM_SOURCE_LABEL,
+  resolveStreamPhase,
   streamPhaseColor,
   streamPhaseLabel,
   type Stream,
@@ -60,12 +61,19 @@ export function StreamBasicTab({
           <Descriptions.Item label="名称">{stream.stream_name}</Descriptions.Item>
           <Descriptions.Item label="描述">{stream.description ?? '—'}</Descriptions.Item>
           <Descriptions.Item label="相态">
-            <Tag color={streamPhaseColor(stream.phase)} data-testid="stream-phase-tag">
-              {streamPhaseLabel(stream.phase)}
-            </Tag>
-            <Typography.Text type="secondary" style={{ marginLeft: 8 }}>
-              {stream.phase ?? '—'}
-            </Typography.Text>
+            {(() => {
+              const phase = resolveStreamPhase(stream);
+              return (
+                <>
+                  <Tag color={streamPhaseColor(phase)} data-testid="stream-phase-tag">
+                    {streamPhaseLabel(phase)}
+                  </Tag>
+                  <Typography.Text type="secondary" style={{ marginLeft: 8 }}>
+                    {phase ?? '—'}
+                  </Typography.Text>
+                </>
+              );
+            })()}
           </Descriptions.Item>
           <Descriptions.Item label="工况">
             {stream.case_type ? STREAM_CASE_TYPE_LABEL[stream.case_type] : '—'}

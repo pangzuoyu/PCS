@@ -528,6 +528,63 @@ class StreamService:
         return stream, report
 
     @staticmethod
+    async def update_imported(
+        db: AsyncSession,
+        stream: Stream,
+        payload: StreamCreate,
+        *,
+        fields: set[str] | None = None,
+        atmosphere_pa: float | None = None,
+    ) -> tuple[Stream, ConflictReport]:
+        """重导入同名可编辑物流（DRAFT/IN_APPROVAL），覆盖导入字段。
+
+        - `fields` 限定本次要覆盖的列（默认全部 StreamBase 字段）⇒ 保留导入
+          条目未包含的手工字段（如上下游关系、变更信息）。
+        - 锁定状态与 update() 一致：409 SIM_STREAM_LOCKED。
+        - `press` 按本次预览基准（`atmosphere_pa`）解释并重钉到物流行。
+        """
+        current_status = stream.sign_status
+        if current_status is not None and current_status not in _EDITABLE_STATUSES:
+            status_name = (
+                current_status.value
+                if hasattr(current_status, "value")
+                else str(current_status)
+            )
+            raise PcsError(
+                f"物流 {stream.stream_name} 处于 {status_name} 状态，不可编辑；"
+                f"重导入已跳过，请通过状态机流转后重试",
+                code="SIM_STREAM_LOCKED",
+                status=409,
+            )
+
+        data = payload.model_dump(exclude={"project_id", "workspace_id"})
+        if fields is not None:
+            data = {k: v for k, v in data.items() if k in fields}
+        merged = {**StreamService._to_dict(stream), **data}
+        if atmosphere_pa is None:
+            atmosphere_pa = await resolve_atmosphere_pa(db, stream.project_id)
+        parsed = _to_parsed_stream(
+            merged,
+            tag=merged.get("stream_name", stream.stream_name),
+            atmosphere_pa=atmosphere_pa,
+        )
+        report = ConflictResolver().resolve_batch([parsed])
+        if report.has_blocks:
+            first = report.blocks[0]
+            raise PcsError(
+                f"物流 {stream.stream_name} 触发 BLOCK 冲突 [{first.code}]: {first.message}",
+                code="SIM_STREAM_BLOCKED",
+                status=422,
+            )
+        for k, v in data.items():
+            setattr(stream, k, v)
+        if "press" in data:
+            stream.atmosphere_pa = atmosphere_pa
+        await db.commit()
+        await db.refresh(stream)
+        return stream, report
+
+    @staticmethod
     async def delete(db: AsyncSession, stream_id: uuid.UUID, *, actor: uuid.UUID) -> None:
         """删除物流（hard delete — Stream 无软删字段；状态点通过 FK 联动）。
 

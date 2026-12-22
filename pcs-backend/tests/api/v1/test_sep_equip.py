@@ -241,10 +241,10 @@ async def test_calculate_sep_equip_lineage_in_db(
 
 
 @pytest.mark.asyncio
-async def test_calculate_sep_equip_draft_stream_403(
+async def test_calculate_sep_equip_in_approval_stream_403(
     grant_actor_project, strict_client, db: AsyncSession, make_project, designer_headers
 ):
-    """DRAFT 状态源流 → 403 STREAM_NOT_CHECKED。"""
+    """IN_APPROVAL 状态源流 → 403 STREAM_NOT_CHECKED。"""
     proj = await make_project()
     # ⚠️ **strict_client**（真实项目守卫）⇒ ⇒ ⇒ 无授权 ⇒ ⇒ ⇒ 404 ⇒ ⇒ ⇒
     # ⇒ ⇒ ⇒ 而这条断的是**状态语义**（DRAFT 不许算）⇒ ⇒ ⇒ 所以**要**授权
@@ -272,6 +272,10 @@ async def test_calculate_sep_equip_draft_stream_403(
         ),
         actor=uuid.uuid4(),
     )
+    from app.core.enums import StreamSignStatus
+    sp.sign_status = StreamSignStatus.IN_APPROVAL
+    await db.commit()
+    await db.refresh(sp)
     r = await strict_client.post(
         "/api/v1/sep-equip/calculate",
         json=_calc_body(sp.stream_id, "CYCLONE"),

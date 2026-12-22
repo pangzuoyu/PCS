@@ -409,6 +409,7 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
                     **一直都有**，此前页面**只显示**第一个 ⇒ ⇒ ⇒ 「有 3 条不可靠」
                     用户看不到 ⇒ ⇒ ⇒ **零值也显示**（隐藏「跳过 0 条」= 用户
                     不知道还有这一档）⇒ ⇒ ⇒ **非零高亮**。 */
+                  <>
                   <Space data-testid="import-result-counts" size="small" wrap>
                     <Tag
                       color={result.committed_count > 0 ? 'green' : undefined}
@@ -436,6 +437,14 @@ export function ImportWizardPage({ onConfirm }: Props): JSX.Element {
                       跳过 {result.skipped_count}
                     </Tag>
                   </Space>
+                  {result.warnings && result.warnings.length > 0 && (
+                    <ul data-testid="import-result-warnings">
+                      {result.warnings.map((w) => (
+                        <li key={w}>{w}</li>
+                      ))}
+                    </ul>
+                  )}
+                  </>
                 }
               />
             )}

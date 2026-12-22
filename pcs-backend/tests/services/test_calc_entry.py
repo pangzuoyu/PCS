@@ -2,7 +2,7 @@
 
 三步顺序：
 1. 物流存在（Stream SELECT WHERE stream_id IN）— 任一不存在 → StreamNotFoundError
-2. CHECKED 校验（sign_status == CHECKED）— 否则 → StreamNotCheckedError（403）
+2. 状态校验（sign_status ∈ {DRAFT, CHECKED}）— 否则 → StreamNotCheckedError（403）
 3. 不可靠流守卫（UnreliableStreamGuard.check）— 命中 → StreamUnreliableError（422）
 
 契约与既有对齐：
@@ -124,21 +124,31 @@ async def test_missing_stream_raises_not_found() -> None:
 
 
 @pytest.mark.asyncio
-async def test_draft_stream_raises_not_checked() -> None:
-    """1 条 DRAFT → raise StreamNotCheckedError（403 STREAM_NOT_CHECKED）。"""
-    from app.services.calc_entry import StreamNotCheckedError, check_calc_inputs
+async def test_draft_stream_allowed() -> None:
+    """DRAFT 物流允许进入计算（预览计算）。"""
+    from app.services.calc_entry import check_calc_inputs
 
     sid = uuid.uuid4()
     streams = [_FakeStream(sid, stream_name="S-DRAFT", sign_status=StreamSignStatus.DRAFT)]
+    db = _FakeSession(streams)
+    await check_calc_inputs(db, [sid])
+
+
+@pytest.mark.asyncio
+async def test_non_draft_unchecked_stream_raises_not_checked() -> None:
+    """非 DRAFT/CHECKED（如 IN_APPROVAL）→ 403 STREAM_NOT_CHECKED。"""
+    from app.services.calc_entry import StreamNotCheckedError, check_calc_inputs
+
+    sid = uuid.uuid4()
+    streams = [_FakeStream(sid, stream_name="S-APPROVAL", sign_status=StreamSignStatus.IN_APPROVAL)]
     db = _FakeSession(streams)
     with pytest.raises(StreamNotCheckedError) as exc_info:
         await check_calc_inputs(db, [sid])
     assert exc_info.value.status == 403
     assert exc_info.value.code == "STREAM_NOT_CHECKED"
-    # 错误消息含流名与状态
     msg = str(exc_info.value)
-    assert "S-DRAFT" in msg
-    assert "DRAFT" in msg
+    assert "S-APPROVAL" in msg
+    assert "IN_APPROVAL" in msg
 
 
 # ============================================================================
@@ -185,8 +195,8 @@ async def test_multiple_streams_one_missing_raises_not_found_first() -> None:
 
 
 @pytest.mark.asyncio
-async def test_multiple_streams_one_draft_raises_not_checked() -> None:
-    """3 条 stream：全存在但 1 条 DRAFT → 抛 StreamNotCheckedError。"""
+async def test_multiple_streams_one_in_approval_raises_not_checked() -> None:
+    """3 条 stream：全存在但 1 条 IN_APPROVAL → 抛 StreamNotCheckedError。"""
     from app.services.calc_entry import StreamNotCheckedError, check_calc_inputs
 
     sid_a = uuid.uuid4()
@@ -195,7 +205,7 @@ async def test_multiple_streams_one_draft_raises_not_checked() -> None:
     streams = [
         _FakeStream(sid_a, stream_name="A", sign_status=StreamSignStatus.CHECKED),
         _FakeStream(sid_b, stream_name="B", sign_status=StreamSignStatus.CHECKED),
-        _FakeStream(sid_draft, stream_name="D", sign_status=StreamSignStatus.DRAFT),
+        _FakeStream(sid_draft, stream_name="D", sign_status=StreamSignStatus.IN_APPROVAL),
     ]
     db = _FakeSession(streams)
     with pytest.raises(StreamNotCheckedError):

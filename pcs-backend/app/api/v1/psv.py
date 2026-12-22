@@ -77,7 +77,7 @@ class CalculateRequest(BaseModel):
     # forward-compat：未识别字段静默丢弃；后端 Pydantic v2 不阻断老客户端
     model_config = ConfigDict(extra="ignore", protected_namespaces=())
 
-    source_stream_id: uuid.UUID = Field(..., description="输入流 UUID（必须 CHECKED）")
+    source_stream_id: uuid.UUID = Field(..., description="输入流 UUID（必须 DRAFT/CHECKED）")
     relief_scenario: ReliefScenarioLit = Field(
         ...,
         description="泄放场景：FIRE 火灾 / CLOSED_VALVE 出口阀关断 / "
