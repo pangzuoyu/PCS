@@ -119,11 +119,82 @@ CAS_BY_COMPONENT: dict[str, str] = {
 }
 
 
+#: 规范名 → 中文显示名（组成 Tab 展示用；与 CAS_BY_COMPONENT 同键集合）。
+DISPLAY_NAME_BY_COMPONENT: dict[str, str] = {
+    "WATER": "水",
+    "CARBON_DIOXIDE": "二氧化碳",
+    "HYDROGEN_SULFIDE": "硫化氢",
+    "NITROGEN": "氮气",
+    "OXYGEN": "氧气",
+    "HYDROGEN": "氢气",
+    "AMMONIA": "氨",
+    "METHANE": "甲烷",
+    "ETHANE": "乙烷",
+    "PROPANE": "丙烷",
+    "CARBON_MONOXIDE": "一氧化碳",
+    "SULFUR_DIOXIDE": "二氧化硫",
+    "HYDROGEN_CHLORIDE": "氯化氢",
+    "CHLORINE": "氯气",
+    "N_BUTANE": "正丁烷",
+    "ISO_BUTANE": "异丁烷",
+    "N_PENTANE": "正戊烷",
+    "N_HEXANE": "正己烷",
+    "N_HEPTANE": "正庚烷",
+    "N_OCTANE": "正辛烷",
+    "N_NONANE": "正壬烷",
+    "N_DECANE": "正癸烷",
+    "ISOOCTANE": "异辛烷",
+    "P_XYLENE": "对二甲苯",
+    "ETHANOL": "乙醇",
+    "METHANOL": "甲醇",
+    "BENZENE": "苯",
+    "ARGON": "氩气",
+    "HELIUM": "氦气",
+    "NEON": "氖气",
+    "KRYPTON": "氪气",
+    "XENON": "氙气",
+    "PROPYLENE_OXIDE": "环氧丙烷",
+    "PROPYLENE_CARBONATE": "碳酸丙烯酯",
+    "DIMETHYL_CARBONATE": "碳酸二甲酯",
+    "PROPYLENE_GLYCOL": "丙二醇",
+    "DIPROPYLENE_GLYCOL": "二丙二醇",
+    "TRIPROPYLENE_GLYCOL": "三丙二醇",
+    "ACRYLIC_ACID": "丙烯酸",
+    "O_XYLENE": "邻二甲苯",
+    "METHOXYPROPANOL": "甲氧基丙醇",
+    "PROPIONALDEHYDE": "丙醛",
+    "MDEA": "N-甲基二乙醇胺",
+}
+
+#: CAS → 中文显示名（由上面两张表派生）。
+NAME_BY_CAS: dict[str, str] = {
+    cas: DISPLAY_NAME_BY_COMPONENT[component]
+    for component, cas in CAS_BY_COMPONENT.items()
+    if component in DISPLAY_NAME_BY_COMPONENT
+}
+
+
 def cas_for_component(canonical_name: str) -> str | None:
     """规范名 → CAS 号（查不到 ⇒ `None` ⇒ **不许编**）。"""
     if not canonical_name:
         return None
     return CAS_BY_COMPONENT.get(canonical_name.strip().upper())
+
+
+@lru_cache(maxsize=512)
+def name_for_cas(cas: str) -> str | None:
+    """CAS → 化学显示名；未知 CAS 回落 ``chemicals`` 库的 common_name。"""
+    if not cas:
+        return None
+    if cas in NAME_BY_CAS:
+        return NAME_BY_CAS[cas]
+    try:
+        from chemicals import search_chemical
+
+        meta = search_chemical(cas)
+    except Exception:  # noqa: BLE001 —— chemicals 对未知 CAS 会抛多种异常
+        return None
+    return getattr(meta, "common_name", None) or getattr(meta, "name", None)
 
 
 @lru_cache(maxsize=512)

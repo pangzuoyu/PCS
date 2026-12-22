@@ -84,7 +84,12 @@ export function StreamDetailPage({
             >
               提交批准
             </Button>
-            <Button danger data-testid="stream-detail-obsolete" onClick={onObsolete}>
+            <Button
+              danger
+              data-testid="stream-detail-obsolete"
+              disabled={stream.sign_status === 'OBSOLETE'}
+              onClick={onObsolete}
+            >
               弃用
             </Button>
           </Space>

@@ -1718,23 +1718,34 @@ def _parse_stream_summary_rows(text: str) -> tuple[list[dict], dict[str, str], d
         if not matched:
             return
         properties_units[matched] = unit
-        # 按列位置取值
+        # 真实 PRO/II 表格数值按列右对齐、宽度随数值位数变化 ⇒ 用首个 RATE 行
+        # 数字起点做切片会把更宽数值的首位截掉（如 130.0000 → 30.0000）。
+        # 优先按整行数值 token 顺序取值；列数不齐（空格/N/A 缺失）再回落列切片。
+        value_token_re = re.compile(
+            r"^(?:N/A|NA|\*+|-|[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?)$"
+        )
+        tokens = [tok for tok in stripped_left.split() if value_token_re.match(tok)]
         result: list[float | None] = []
-        for idx in range(len(current_ids)):
-            start = id_positions[idx]
-            end = (
-                id_positions[idx + 1]
-                if idx + 1 < len(id_positions)
-                else len(line)
-            )
-            slice_ = line[start:end].strip() if start < len(line) else ""
-            val = _parse_numeric_or_none(slice_)
-            result.append(val)
+        if len(tokens) == len(current_ids):
+            result = [_parse_numeric_or_none(tok) for tok in tokens]
+        else:
+            # 按列位置取值
+            for idx in range(len(current_ids)):
+                start = id_positions[idx]
+                end = (
+                    id_positions[idx + 1]
+                    if idx + 1 < len(id_positions)
+                    else len(line)
+                )
+                slice_ = line[start:end].strip() if start < len(line) else ""
+                val = _parse_numeric_or_none(slice_)
+                result.append(val)
         # 用 _normalize_property_key 归一化键（含单位后缀）
         norm_key = _normalize_property_key(full_label)
         for sid, val in zip(current_ids, result, strict=False):
             if val is not None:
-                get_or_init(sid)["properties"][norm_key] = val
+                # 详细报表页（4 位小数）先于汇总页（3 位小数）输出 ⇒ 首次值精度最高
+                get_or_init(sid)["properties"].setdefault(norm_key, val)
 
     def parse_component_line(line: str) -> None:
         """组分数据行：'    1  H2O          0.0361   9.1951E-14   ...'"""

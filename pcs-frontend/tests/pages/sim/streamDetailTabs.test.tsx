@@ -189,4 +189,32 @@ describe('StreamDetailPage —— 7 Tab（T8）', () => {
     expect(total.getAttribute('data-ok')).toBe('false');
     expect(total.textContent).toContain('98.70%');
   });
+
+  it('组成 Tab ⇒ 显示化学名称列（未知组分显示 —）', async () => {
+    render(
+      <StreamDetailPage
+        stream={{
+          ...stream,
+          composition_json: { '57-55-6': 0.7, '67-56-1': 0.3 },
+          component_names: { '57-55-6': '丙二醇', '67-56-1': '甲醇' },
+        }}
+      />,
+    );
+    clickTab('组成');
+
+    await waitFor(() => expect(screen.getAllByTestId('stream-composition-name').length).toBe(2));
+    const names = screen.getAllByTestId('stream-composition-name').map((el) => el.textContent);
+    expect(names).toEqual(['丙二醇', '甲醇']);
+    expect(document.body.textContent).toContain('化学名称');
+  });
+
+  it('组成 Tab ⇒ 缺失 component_names 时化学名称显示 —', async () => {
+    render(<StreamDetailPage stream={stream} />);
+    clickTab('组成');
+
+    await waitFor(() => expect(screen.getAllByTestId('stream-composition-name').length).toBe(3));
+    for (const el of screen.getAllByTestId('stream-composition-name')) {
+      expect(el.textContent).toBe('—');
+    }
+  });
 });

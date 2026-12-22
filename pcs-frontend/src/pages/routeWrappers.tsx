@@ -9,12 +9,14 @@
  * 后续 P5-1 接真接口后由 data loader 替换；当前阶段 MSW devOnlyMockHandlers
  * 已覆盖 13 个端点（QA 11 组件实例化 P1）。
  */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
-import { Alert, Typography } from 'antd';
+import { Alert, Input, Modal, Typography } from 'antd';
 import { useParams } from 'react-router-dom';
 
 import { handleSessionOver } from '../api/client';
+import { describePcsError } from '../api/errors';
+import { streamApi } from '../api/stream';
 import { useProjectScope } from '../hooks/useProjectScope';
 
 import type { AllowableStress, ComponentProperty, ToxicityClass } from '../types/common';
@@ -117,10 +119,12 @@ interface FetchState<T> {
  * （如「先解析项目 id ⇒ 再按项目取管道一览表」）⇒ ⇒ 在 id 还没拿到时
  * 发请求 ⇒ 只会拿到 404（占位 id）或空路径 ⇒ ⇒ 不如**不发**。
  */
-function useFetch<T>(path: string, initial: T, enabled = true): FetchState<T> {
+function useFetch<T>(path: string, initial: T, enabled = true): FetchState<T> & { reload: () => void } {
   const [data, setData] = useState<T>(initial);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  /** 递增触发重新请求（写操作后刷新用）。 */
+  const [reloadTick, setReloadTick] = useState(0);
   // ⚠️ **`initial` 不进依赖** —— 它多半是内联字面量（`[]` / `null`）
   // ⇒ ⇒ 每次渲染都是新引用 ⇒ ⇒ 进依赖 ⇒ effect 每次渲染都重跑 ⇒ ⇒ 无限请求。
   // ⇒ ⇒ 用 ref 留住**第一次**的那份（重置时也用它）。
@@ -203,8 +207,9 @@ function useFetch<T>(path: string, initial: T, enabled = true): FetchState<T> {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [path, enabled]);
-  return { data, error, loading };
+  }, [path, enabled, reloadTick]);
+  const reload = useCallback(() => setReloadTick((n) => n + 1), []);
+  return { data, error, loading, reload };
 }
 
 // === 基础配置 ===
@@ -326,14 +331,85 @@ export function StreamDetailRoute(): JSX.Element {
   const streamId = id ?? STREAM_101;
   // initial 传 null（而不是一个空 Stream）—— 缺失的值要显式失败/显示加载态，
   // 不要塞个形状完整的空对象：那会让「还没加载」和「加载完是空」长得一样。
-  const { data: stream, loading, error } = useFetch<Stream | null>(
+  const { data: stream, loading, error, reload } = useFetch<Stream | null>(
     `/api/v1/streams/${streamId}`,
     null,
   );
+  const [obsoleteOpen, setObsoleteOpen] = useState(false);
+  const [obsoleteReason, setObsoleteReason] = useState('');
+  const [obsoleting, setObsoleting] = useState(false);
+  const [obsoleteError, setObsoleteError] = useState<string | null>(null);
+
+  async function confirmObsolete(): Promise<void> {
+    const reason = obsoleteReason.trim();
+    if (!reason || !stream) return;
+    setObsoleting(true);
+    setObsoleteError(null);
+    try {
+      await streamApi.obsolete(stream.stream_id, reason);
+      setObsoleteOpen(false);
+      setObsoleteReason('');
+      reload();
+    } catch (err) {
+      setObsoleteError(describePcsError(err, '作废物流失败'));
+    } finally {
+      setObsoleting(false);
+    }
+  }
+
   if (loading) return <Typography.Text>加载中…</Typography.Text>;
   if (error) return <Alert type="error" message={`加载失败：${error}`} />;
   if (!stream) return <Alert type="warning" message="该物流不存在或返回为空" />;
-  return <StreamDetailPage stream={stream} />;
+  return (
+    <>
+      <StreamDetailPage
+        stream={stream}
+        onObsolete={() => {
+          setObsoleteError(null);
+          setObsoleteOpen(true);
+        }}
+      />
+      <Modal
+        open={obsoleteOpen}
+        destroyOnHidden
+        title="作废物流"
+        okText="确认作废"
+        okButtonProps={{
+          danger: true,
+          disabled: obsoleteReason.trim().length === 0,
+          loading: obsoleting,
+          'data-testid': 'stream-detail-obsolete-confirm',
+        }}
+        cancelButtonProps={{ 'data-testid': 'stream-detail-obsolete-cancel' }}
+        onOk={() => void confirmObsolete()}
+        onCancel={() => {
+          setObsoleteOpen(false);
+          setObsoleteReason('');
+        }}
+      >
+        <Typography.Paragraph>
+          确认作废物流「{stream.stream_name}」？作废后不可恢复，请填写作废原因。
+        </Typography.Paragraph>
+        <Input.TextArea
+          data-testid="stream-detail-obsolete-reason"
+          value={obsoleteReason}
+          onChange={(e) => setObsoleteReason(e.target.value)}
+          placeholder="作废原因（必填）"
+          maxLength={500}
+          rows={3}
+        />
+        {obsoleteError && (
+          <Alert
+            type="error"
+            showIcon
+            message={obsoleteError}
+            data-testid="stream-detail-obsolete-error"
+            style={{ marginTop: 12 }}
+          />
+        )}
+      </Modal>
+    </>
+  );
 }
 export function ImportWizardRoute(): JSX.Element {
   return <ImportWizardPage />;

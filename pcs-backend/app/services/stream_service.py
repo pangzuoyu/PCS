@@ -44,7 +44,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.enums import StateTransition, StreamSignStatus
+from app.core.enums import StateTransition, StreamSignStatus, StreamSourceType
 from app.db.locking import apply_row_lock
 from app.models.project import Stream, StreamStatePoint
 from app.schemas.stream import (
@@ -531,12 +531,24 @@ class StreamService:
     async def delete(db: AsyncSession, stream_id: uuid.UUID, *, actor: uuid.UUID) -> None:
         """删除物流（hard delete — Stream 无软删字段；状态点通过 FK 联动）。
 
+        仅 DRAFT 状态允许删除（409 SIM_STREAM_DELETE_REQUIRES_DRAFT）；
+        已提交/签署的物流走变更或作废流程。
+
         SIM-35：被引用时拒绝删除（409 SIM_STREAM_REFERENCED），错误信息含
         引用表名 + 引用条数。引用表清单：
         1. stream_state_points（项目内状态点）
         2. flash_results（flash 计算结果）
         """
         stream = await StreamService.get(db, stream_id)
+
+        # 仅 DRAFT 可硬删；已提交/签署的物流必须走变更或作废流程。
+        if stream.sign_status != StreamSignStatus.DRAFT:
+            raise PcsError(
+                f"物流 {stream.stream_name} 当前状态 {stream.sign_status.value}，"
+                f"仅 DRAFT（草稿）状态可直接删除；已提交/签署的物流请走变更或作废流程",
+                code="SIM_STREAM_DELETE_REQUIRES_DRAFT",
+                status=409,
+            )
 
         # SIM-35：引用检查（先于 db.delete 给出清晰错误信息）
         references = await StreamService._collect_references(db, stream_id)
@@ -829,6 +841,42 @@ class StreamService:
             raise
         await db.refresh(sp)
         return sp, report
+
+    @staticmethod
+    def build_default_state_point(
+        stream: Stream, *, atmosphere_pa: float | None = None
+    ) -> StreamStatePoint | None:
+        """导入物流 → 默认「设计工况」状态点（由物流设计值派生）。
+
+        缺任一必填字段（temp/press/phase/mass_flow/composition_json）⇒ None。
+        """
+        if (
+            stream.temp is None
+            or stream.press is None
+            or stream.phase is None
+            or stream.mass_flow is None
+            or not stream.composition_json
+        ):
+            return None
+        try:
+            source_type = StreamSourceType(stream.source_type).value
+        except ValueError:
+            source_type = StreamSourceType.SIM_IMPORT.value
+        return StreamStatePoint(
+            stream_id=stream.stream_id,
+            state_label="设计工况",
+            case_type="NORMAL",
+            temp=stream.temp,
+            press=stream.press,
+            atmosphere_pa=(
+                atmosphere_pa if atmosphere_pa is not None else stream.atmosphere_pa
+            ),
+            phase=stream.phase,
+            vapor_fraction=stream.vapor_fraction,
+            mass_flow=stream.mass_flow,
+            composition_json=stream.composition_json,
+            source_type=source_type,
+        )
 
     @staticmethod
     async def list_state_points(

@@ -158,6 +158,21 @@ export const streamHandlers = [
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
     return HttpResponse.json({ stream_id: NEW_STREAM_ID, sign_status: "IN_APPROVAL" });
   }),
+  http.post("/api/v1/streams/:stream_id/obsolete", async ({ request, params }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json()) as { reason?: string };
+    if (!body.reason || body.reason.trim().length === 0) {
+      return HttpResponse.json(
+        { code: "VALIDATION_ERROR", message: "作废原因必填" },
+        { status: 422 },
+      );
+    }
+    return HttpResponse.json({ stream_id: String(params["stream_id"]), sign_status: "OBSOLETE" });
+  }),
+  http.delete("/api/v1/streams/:stream_id", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return new HttpResponse(null, { status: 204 });
+  }),
   // === 批量提交校对（P9B-3b · 207 Multi-Status）===
   // ⚠️ 路径是**两段** ⇒ 不会与 `/streams/:stream_id/submit`（三段）抢路由。
   // ⚠️⚠️ **404 也是契约的一部分**（人裁 2026-12-14 §5）：批次里有

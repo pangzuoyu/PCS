@@ -651,6 +651,16 @@ class Stream(TimestampMixin, Base):
     change_resolved_by: Mapped[str | None] = mapped_column(
         String(64), comment="APPLY_CHANGE 审批人 ID（str(uuid) 形式）"
     )
+    # === 作废元数据（OBSOLETE，StateMachineService.transition() 写）===
+    obsoleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), comment="作废时间"
+    )
+    obsoleted_by: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, comment="作废操作人 ID"
+    )
+    obsoleted_reason: Mapped[str | None] = mapped_column(
+        String(500), comment="作废原因"
+    )
 
     # === P3.x SIM-17: streams 4 字段 ===
     # simulation_status / tear_stream / estimated / stream_properties_json

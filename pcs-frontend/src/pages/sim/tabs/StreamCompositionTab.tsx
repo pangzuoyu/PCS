@@ -31,13 +31,23 @@ export function StreamCompositionTab({ stream }: { stream: Stream }): JSX.Elemen
   const hasComposition = stream.composition_json !== null && stream.composition_json !== undefined;
   const ok = !hasComposition || Math.abs(total - 1) <= 0.005;
 
+  const names = stream.component_names ?? {};
+
   return (
     <div data-testid="stream-tab-composition">
       <Card title="组成（摩尔分率）" size="small">
         <Table<CompositionRow>
           rowKey="component"
           columns={[
-            { title: '组分', dataIndex: 'component', width: 160 },
+            {
+              title: '化学名称',
+              dataIndex: 'component',
+              width: 160,
+              render: (c: string) => (
+                <span data-testid="stream-composition-name">{names[c] ?? '—'}</span>
+              ),
+            },
+            { title: '组分 (CAS)', dataIndex: 'component', width: 160 },
             {
               title: '摩尔分率',
               dataIndex: 'mole_fraction',

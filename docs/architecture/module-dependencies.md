@@ -106,7 +106,7 @@ graph LR
 | `api.v1.status` | `app.api.v1` · `app.core.config` · `app.db.session` |
 | `api.v1.stream_batch` | `app.api.v1` · `app.core.errors` · `app.db.session` · `app.schemas.stream_batch` · `app.services.stream_batch_service` |
 | `api.v1.stream_symbols` | `app.api.v1` · `app.db.session` · `app.services.stream_symbol_service` |
-| `api.v1.streams` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.schemas.property` · `app.schemas.stream` · `app.schemas.stream_review_log` · `app.services.atmosphere` · `app.services.conflict_resolver` · `app.services.exceptions` · `app.services.property_auto_complete` · `app.services.stream_review_log_service` · `app.services.stream_service` · `app.services.user_project_service` |
+| `api.v1.streams` | `app.api.v1` · `app.core.enums` · `app.core.errors` · `app.db.session` · `app.models.project` · `app.schemas.property` · `app.schemas.stream` · `app.schemas.stream_review_log` · `app.services.atmosphere` · `app.services.component_cas` · `app.services.component_name_resolver` · `app.services.conflict_resolver` · `app.services.exceptions` · `app.services.property_auto_complete` · `app.services.stream_review_log_service` · `app.services.stream_service` · `app.services.user_project_service` |
 | `api.v1.supplier` | `app.api.v1` · `app.db.session` · `app.models.equipment` · `app.schemas.supplier` · `app.services.supplier` |
 | `api.v1.system_settings` | `app.api.v1` · `app.core.commit_or_rollback` · `app.db.session` · `app.schemas.system_settings` · `app.services.system_setting_service` |
 | `api.v1.thermosiphon` | `app.api.v1` · `app.schemas.thermosiphon` · `app.services.heat` |
@@ -194,7 +194,7 @@ graph LR
 | `services.config_contract` | `app.services.config_state_machine` |
 | `services.config_service` | `app.core.enums` · `app.models.config_domain` · `app.services.audit_service` |
 | `services.config_state_machine` | `app.core.enums` · `app.models.config_domain` · `app.services.audit_service` |
-| `services.conflict_resolver` | `app.core.enums` · `app.services.conflict_types` · `app.services.proii_parser` · `app.services.proii_rules` · `app.services.property_completion` |
+| `services.conflict_resolver` | `app.core.enums` · `app.services.component_name_resolver` · `app.services.conflict_types` · `app.services.proii_parser` · `app.services.proii_rules` · `app.services.property_completion` |
 | `services.cool_tower` | `app.services.cool_tower` |
 | `services.cool_tower.cool_tower_persist_service` | `app.core.enums` · `app.models.calc` · `app.services.atmosphere` · `app.services.calc_lineage` · `app.services.cool_tower` |
 | `services.cool_tower.fan_power` | `app.services.exceptions` |
@@ -255,7 +255,7 @@ graph LR
 | `services.flare.relief_aggregator` | `app.models.calc` · `app.services.exceptions` |
 | `services.flare.stack_design` | `app.services.exceptions` |
 | `services.flash` | `app.services.flash` |
-| `services.flash.flash_persist` | `app.models.calc` · `app.models.project` · `app.services.calc_entry` · `app.services.calc_lineage` · `app.services.exceptions` · `app.services.flash` · `app.services.outlet_stream` |
+| `services.flash.flash_persist` | `app.models.calc` · `app.models.project` · `app.services.calc_entry` · `app.services.calc_lineage` · `app.services.component_name_resolver` · `app.services.exceptions` · `app.services.flash` · `app.services.outlet_stream` |
 | `services.flash.flash_service` | `app.services.exceptions` · `app.services.flash` |
 | `services.flash.saturation_helper` | `app.services.chedl_wrapper` |
 | `services.flash.thermo_factory` | `app.services.exceptions` |
@@ -384,7 +384,7 @@ graph LR
 | `services.state_machine` | `app.core.enums` · `app.core.metrics` · `app.models.deliverable` · `app.models.mixins` · `app.services.audit_service` · `app.services.calc_lineage` · `app.services.cia_engine` · `app.services.lineage` · `app.services.record_snapshot_codec` |
 | `services.stream_batch_service` | `app.core.enums` · `app.core.errors` · `app.models.project` · `app.schemas.stream_batch` · `app.services.audit_service` · `app.services.stream_service` · `app.services.system_setting_service` · `app.services.user_project_service` |
 | `services.stream_review_log_service` | `app.core.enums` · `app.models.system` · `app.schemas.stream_review_log` |
-| `services.stream_service` | `app.core.enums` · `app.db.locking` · `app.models.calc` · `app.models.project` · `app.schemas.stream` · `app.services.atmosphere` · `app.services.conflict_resolver` · `app.services.exceptions` · `app.services.pressure_unit` · `app.services.property_completion` · `app.services.state_machine` |
+| `services.stream_service` | `app.core.enums` · `app.db.locking` · `app.models.calc` · `app.models.project` · `app.schemas.stream` · `app.services.atmosphere` · `app.services.component_name_resolver` · `app.services.conflict_resolver` · `app.services.exceptions` · `app.services.pressure_unit` · `app.services.property_completion` · `app.services.state_machine` |
 | `services.stream_symbol_service` | `app.core.enums` · `app.models.config_domain` · `app.models.stream_symbol` · `app.services.audit_service` · `app.services.config_state_machine` · `app.services.exceptions` |
 | `services.supplier.actual_data_service` | `app.core.enums` · `app.core.errors` · `app.models.equipment` |
 | `services.supplier.confirmation_service` | `app.core.enums` · `app.core.errors` · `app.services.events` · `app.services.supplier` |

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T14:03:45.495Z
-> Files: 2272 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T01:32:51.945Z
+> Files: 2274 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1698,6 +1698,7 @@
 - `p10_034_hash_snapshot.py` — p10_034：无血缘来源模块加 `hash_snapshot` 扫描基线列（`TODO-336`）. (~391 tok)
 - `p10_035_cia_scan_indexes.py` — p10_035：CIA 扫描 / 最新基线查询索引（批 R3 · #15/#16）. (~282 tok)
 - `p10_036_stream_energy_density_fields.py` — p10_036：streams 增补能流 / 焓流率 / 摩尔密度列. (~368 tok)
+- `p10_037_stream_obsolete_fields.py` — p10_037：streams 增补作废元数据列. (~676 tok)
 - `p7_s3_001_workspace_status.py` — F-P3-003 Sprint 3: workspaces.status 列 + 索引 (2-state ACTIVE/ARCHIVED). (~394 tok)
 - `p7_s3_002_project_product_category.py` — p7_s3_002: projects.product_category — GB 30251-2024 §6.1.5 电折标口径判据. (~526 tok)
 - `p7_s3_003_energy_config_classification_cols.py` — p7_s3_003: config_energy_conversion_factors 补 R1 分类列 (从未迁移的 schema drift). (~1788 tok)
@@ -1799,7 +1800,7 @@
 - `status.py` — `GET /status` —— **系统状态页**的数据源（P10-C · T1b · SPEC §7.22）。 (~3202 tok)
 - `stream_batch.py` — 批量「提交校对」的端点（P9B-3b）。 (~1082 tok)
 - `stream_symbols.py` — 物流符号表端点（SYM-3 / SUP-002 §8）。 (~4106 tok)
-- `streams.py` — P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。 (~9602 tok)
+- `streams.py` — P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。 (~9898 tok)
 - `supplier.py` — 供应商实际数据录入 API (P7 Sprint 4 S4-1 / ADR-0025). (~2527 tok)
 - `system_settings.py` — 系统参数端点（§7.20.1）。 (~586 tok)
 - `user_projects.py` — UserProject 管理 API（P7-7+ BLOCKER-3 admin 端点）。 (~1358 tok)
@@ -1851,7 +1852,7 @@
 - `mixins.py` — ORM mixin 集合（公用字段 + 状态机 hook）。 (~1453 tok)
 - `notification.py` — notifications ORM（ADR-0049 §① 通知建表）。 (~896 tok)
 - `pms.py` — PMS 管道材料规格（PMS = Pipe Material Specification）· P10-H · T2 · TODO-195。 (~584 tok)
-- `project.py` — 项目/工作区/成员 ORM 模型（核心租户隔离维度）。 (~9481 tok)
+- `project.py` — 项目/工作区/成员 ORM 模型（核心租户隔离维度）。 (~9588 tok)
 - `psv_standards.py` — PSV 多标准配置 ORM（P5-0-5 Task 24a，SUP-P5-PSV-001 §3.1 + ADR-0028 V1.1）。 (~1824 tok)
 - `record_comment.py` — record_comments ORM（P9A B4c）。 (~631 tok)
 - `report.py` — P8 报表与输出 ORM（ADR-P8-001 全直接生成路线）。 (~3942 tok)
@@ -1931,7 +1932,7 @@
 - `excel_parser.py` — P3.2 SIM-5：Excel 批量导入解析器（spec 第二部分）。 (~4464 tok)
 - `excel_transposed_parser.py` — SIM Excel 单工作表转置格式解析器（样品 ``stream test.xlsx`` 口径）。 (~7277 tok)
 - `exceptions.py` — PCS service 层统一异常。 (~1750 tok)
-- `import_service.py` — P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。 (~13075 tok)
+- `import_service.py` — P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。 (~13187 tok)
 - `ldap_client.py` — LDAP 简易封装。Task 9 用，Task 10 引入 mock 旁路。 (~1910 tok)
 - `lineage_registry.py` — 血缘守卫的记录类型注册表（**派生**，不手抄）—— P9B-4 T0-D（TODO-136）。 (~778 tok)
 - `lineage.py` — 血缘追踪（Sprint 3）。 (~3864 tok)
@@ -1946,7 +1947,7 @@
 - `pressure_unit.py` — 压力单位口径（**单一真源** · 批 K · K-1）。 (~724 tok)
 - `proii_composition.py` — PRO/II 组成 → **摩尔分率**（P10-C · T4 · TODO-156）。 (~958 tok)
 - `proii_out_import.py` — PRO/II ``.out`` 单文件导入解析（无 ``.inp`` 时的尽力解析）。 (~4100 tok)
-- `proii_parser.py` — P3.2 SIM-2：PRO/II .inp + .out 双文件解析器（spec V1.6 §3.2 + §3.3.2）。 (~34451 tok)
+- `proii_parser.py` — P3.2 SIM-2：PRO/II .inp + .out 双文件解析器（spec V1.6 §3.2 + §3.3.2）。 (~34624 tok)
 - `proii_rules.py` — TODO-035：PRO/II 导入校验规则（spec §4.3 PR-V01~V14 + §4.4 PRX-V01~V08 · 共 22 条）。 (~8681 tok)
 - `project_template_service.py` — import: validate_config, load, get_default_pipe_class_ids, get_pipe_code_template_id + 4 more (~10811 tok)
 - `property_auto_complete.py` — P3.2 SIM-21：物性自动补全（spec V1.6 §5.6 + §5.3）。 (~3108 tok)
@@ -1959,7 +1960,7 @@
 - `state_machine.py` — 状态机（Sprint 2 核心）。 (~7523 tok)
 - `stream_batch_service.py` — 批量「提交校对」（P9B-3b · 委员会裁决 5 的 D1~D6）。 (~5771 tok)
 - `stream_review_log_service.py` — 读物流的「校核记录」（TODO-112 · P9B-4 紧急批次 T6）。 (~966 tok)
-- `stream_service.py` — P3.2 SIM-4 + SIM-8 + SIM-13：StreamService 物流 / 状态点 CRUD + 状态机（spec V1.6 §3.2.3）。 (~9445 tok)
+- `stream_service.py` — P3.2 SIM-4 + SIM-8 + SIM-13：StreamService 物流 / 状态点 CRUD + 状态机（spec V1.6 §3.2.3）。 (~9929 tok)
 - `system_setting_service.py` — 系统参数读写（§7.20.1 · T4）。 (~1799 tok)
 - `template_service.py` — TemplateService — 模板文件上传 + sha256 + Jinja2 渲染（Task 2.6）。 (~2353 tok)
 - `todo_service.py` — 待办**实时计算**（ADR-0049 §② / SPEC P9A-NOT-002）。 (~2476 tok)
@@ -2619,7 +2620,7 @@
 - `test_pressure_unit_hint.py` — 批 L · TODO-261：**压力单位提示**（用户裁决 L-D3「加单位提示」）。 (~1154 tok)
 - `test_proii_commit_blocked.py` — TODO-245（批 J · 用户裁决 D-5）：PRO/II 的 **commit 拒 BLOCK**。 (~1604 tok)
 - `test_proii_composition_mole.py` — PRO/II 组成 → **摩尔分率**（P10-C · T4 · TODO-156）。 (~1367 tok)
-- `test_proii_out_import.py` — PRO/II `.out` 单文件导入解析（仅 .out，无 .inp）。 (~1734 tok)
+- `test_proii_out_import.py` — PRO/II `.out` 单文件导入解析（仅 .out，无 .inp）。 (~2122 tok)
 - `test_proii_pressure_unit.py` — TODO-247（批 J）：`.inp` **压力单位**从 `DIMENSION … STDPRES=` 推导。 (~2323 tok)
 - `test_proii_reaction_kinetics.py` — P3.2 SIM-36: PRO/II reaction kinetics 提取（spec V1.6 §3.3.3）。 (~3021 tok)
 - `test_project_template_attachment_required.py` — `customer_approval.attachment_required=false` ⇒ **422 TEMPLATE_CONFIG_INVALID**。 (~1042 tok)
@@ -2806,7 +2807,7 @@
 - `reportBuilder.ts` — REPORT_BUILDER 前端客户端（b10–b12 + c6）。 (~2374 tok)
 - `signatureMatrices.ts` — 签署矩阵管理 API 客户端（TODO-070 · P9A-DLV-011 T3 的前端面）。 (~1648 tok)
 - `status.ts` — 系统状态客户端（P10-C · T1b · SPEC §10.4）。 (~356 tok)
-- `stream.ts` — SIM 物流 API 客户端（P9B-3 · T6/T7/T8 扩展）。 (~2656 tok)
+- `stream.ts` — SIM 物流 API 客户端（P9B-3 · T6/T7/T8 扩展）。 (~2756 tok)
 - `systemSettings.ts` — 系统参数客户端（§7.20.1 · P9B-3）。 (~263 tok)
 - `todos.ts` — 待办 API 客户端（P9A Z 收口 · SPEC §6.22 · ADR-0049 §②）。 (~182 tok)
 
@@ -2887,7 +2888,7 @@
 - `calc.ts` — MSW mock —— **计算类端点**（dev-only）。 (~2784 tok)
 - `config.ts` — MSW mock —— **配置域**（dev-only）。 (~2530 tok)
 - `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~4492 tok)
-- `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2567 tok)
+- `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2784 tok)
 
 ## pcs-frontend/src/mocks/seed/
 
@@ -2909,7 +2910,7 @@
 - `DashboardPage.tsx` — DashboardPage (~584 tok)
 - `LoginPage.tsx` — MOCK_ACCOUNTS — renders form (~857 tok)
 - `NotFoundPage.tsx` — 未知路由的 404 页（TODO-352）—— 替换 React Router 的默认开发者错误页。 (~150 tok)
-- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~6064 tok)
+- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~6740 tok)
 
 ## pcs-frontend/src/pages/admin/
 
@@ -3010,8 +3011,8 @@
 ## pcs-frontend/src/pages/sim/
 
 - `ImportWizardPage.tsx` — ImportWizardPage — SIM 物流导入向导（P45-3-1 / Task 28 极简版 · **TODO-243 接上真链路**）。 (~3302 tok)
-- `StreamDetailPage.tsx` — StreamDetailPage — SIM 物流详情（SPEC §7.7.2 · P9B-3 · T8）。 (~1514 tok)
-- `StreamListPage.tsx` — SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。 (~5262 tok)
+- `StreamDetailPage.tsx` — StreamDetailPage — SIM 物流详情（SPEC §7.7.2 · P9B-3 · T8）。 (~1527 tok)
+- `StreamListPage.tsx` — SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。 (~6359 tok)
 - `StreamManualWizardPage.tsx` — 物流手动创建向导（SPEC §7.7.3「手工」分支 · P9B-3 · T7）。 (~5784 tok)
 
 ## pcs-frontend/src/pages/sim/hooks/
@@ -3021,7 +3022,7 @@
 ## pcs-frontend/src/pages/sim/tabs/
 
 - `StreamBasicTab.tsx` — 物流详情 —— 「基本信息」Tab（SPEC §7.7.2 · P9B-3 · T8）。 (~1518 tok)
-- `StreamCompositionTab.tsx` — 物流详情 —— 「组成」Tab（SPEC §7.7.2 · P9B-3 · T8）。 (~716 tok)
+- `StreamCompositionTab.tsx` — 物流详情 —— 「组成」Tab（SPEC §7.7.2 · P9B-3 · T8）。 (~806 tok)
 - `StreamConnectionsTab.tsx` — 物流详情 —— 「设备连接」Tab（SPEC §7.7.2 · P9B-3 · T8）。 (~334 tok)
 - `StreamLineageTab.tsx` — 物流详情 —— 「血缘」Tab（SPEC §7.7.2 · P9B-3 · T8）。 (~1376 tok)
 - `StreamPropertiesTab.tsx` — 物流详情 —— 「物性」Tab（SPEC §7.7.2 · P9B-3 · T8）。 (~944 tok)
@@ -3135,10 +3136,10 @@
 - `change_notice_cancel.test.ts` — MSW 变更单 mock 的**作废报错口径**（批 F · 用户裁决「统一成 409」）。 (~998 tok)
 - `configAssetTransitions.test.ts` — MSW mock —— 配置资产**流转四端点**（裁决实施批 F · TODO-312）。 (~1650 tok)
 - `configSeedSemantics.test.ts` — mock 种子的**类别 / 子类语义**（裁决实施批 G · `TODO-323`）。 (~679 tok)
-- `contract_debt_193.test.ts` — **14 条 mock ↔ 契约欠账已还**（TODO-193 · P10-H · T3）。 (~2616 tok)
+- `contract_debt_193.test.ts` — **14 条 mock ↔ 契约欠账已还**（TODO-193 · P10-H · T3）。 (~2874 tok)
 - `contract_uuid_fields_s2l.test.ts` — 契约声明 `format: uuid` 的字段 —— **批末审计补漏**（批 S2l · TODO-276）。 (~1183 tok)
 - `coolTowerStore.test.ts` — mock 的**内存 store**（批 S2l · TODO-277）。 (~1098 tok)
-- `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~12092 tok)
+- `handlers.test.ts` — MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5) (~12185 tok)
 - `import_handlers.test.ts` — SIM 导入 MSW handlers 真跑测试（TODO-243）。 (~909 tok)
 - `mockRoleGuard.test.ts` — MSW mock —— **角色判定**（`TODO-325` · 裁决实施批 H · Task 3）。 (~777 tok)
 - `projectTemplateTransitions.test.ts` — MSW mock —— 项目模板**治理**面的状态流转（裁决实施批 F · TODO-314）。 (~1341 tok)
@@ -3250,9 +3251,10 @@
 - `ImportWizardPage.counts.test.tsx` — ImportWizardPage 的**导入结果三个计数**（`TODO-296`）。 (~1172 tok)
 - `ImportWizardPage.import.test.tsx` — ImportWizardPage 的**导入链路**（TODO-243）。 (~1716 tok)
 - `ImportWizardPage.test.tsx` — ImportWizardPage 测试（P45-3-1 / Task 28 下半）。 (~675 tok)
+- `StreamDetailObsolete.test.tsx` — 物流详情页「弃用」按钮 ⇒ 作废流程（POST /streams/{id}/obsolete）。 (~936 tok)
 - `StreamDetailPage.test.tsx` — StreamDetailPage 测试（P45-3-1 / Task 28 下半）。 (~804 tok)
-- `streamDetailTabs.test.tsx` — 物流详情页 7 Tab 测试（SPEC §7.7.2 · P9B-3 · T8）。 (~1641 tok)
-- `StreamListPage.test.tsx` — SIM 物流列表页测试（SPEC §7.7.1 · P9B-3 · T6）。 (~8737 tok)
+- `streamDetailTabs.test.tsx` — 物流详情页 7 Tab 测试（SPEC §7.7.2 · P9B-3 · T8）。 (~1956 tok)
+- `StreamListPage.test.tsx` — SIM 物流列表页测试（SPEC §7.7.1 · P9B-3 · T6）。 (~9667 tok)
 - `streamManualWizard.test.tsx` — 物流手动创建向导测试（SPEC §7.7.3「手工」分支 · P9B-3 · T7）。 (~2214 tok)
 - `useStreamBatchSubmit.test.ts` — 批次「提交校对」hook 的失败清单语义（P9B-4 · TODO-116）。 (~2399 tok)
 

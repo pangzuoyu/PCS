@@ -232,3 +232,91 @@ async def test_api_transition_without_auth_returns_401(strict_client, make_strea
     resp = await strict_client.post(f"/api/v1/streams/{stream.stream_id}/submit")
     # 注：mock-auth 模式下可能允许匿名；本测试仅验证不会 500
     assert resp.status_code in (401, 403, 200)
+
+
+# ---------------------------------------------------------------------------
+# POST /streams/{id}/obsolete（作废）
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_api_obsolete_checked_stream_writes_metadata(
+    strict_client, db, make_stream, pc_headers, designer_headers
+):
+    """CHECKED → OBSOLETE，写 obsoleted_at/by/reason。"""
+    from sqlalchemy import select
+
+    stream = await make_stream("OBS")
+    await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/submit", headers=designer_headers
+    )
+    await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/approve", headers=pc_headers
+    )
+    resp = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/obsolete",
+        json={"reason": "工艺方案取消"},
+        headers=designer_headers,
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["sign_status"] == "OBSOLETE"
+
+    await db.refresh(stream)
+    row = (
+        await db.execute(select(Stream).where(Stream.stream_id == stream.stream_id))
+    ).scalar_one()
+    assert row.sign_status == StreamSignStatus.OBSOLETE
+    assert row.obsoleted_at is not None
+    assert row.obsoleted_by is not None
+    assert row.obsoleted_reason == "工艺方案取消"
+
+
+@pytest.mark.asyncio
+async def test_api_obsolete_requires_reason(strict_client, make_stream, designer_headers):
+    """缺 reason / 空 reason → 422。"""
+    stream = await make_stream("OBS-NR")
+    r1 = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/obsolete",
+        json={},
+        headers=designer_headers,
+    )
+    assert r1.status_code == 422
+    r2 = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/obsolete",
+        json={"reason": ""},
+        headers=designer_headers,
+    )
+    assert r2.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_api_obsolete_already_obsolete_returns_422(
+    strict_client, make_stream, designer_headers
+):
+    stream = await make_stream("OBS-TWICE")
+    r1 = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/obsolete",
+        json={"reason": "第一次"},
+        headers=designer_headers,
+    )
+    assert r1.status_code == 200
+    r2 = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/obsolete",
+        json={"reason": "第二次"},
+        headers=designer_headers,
+    )
+    assert r2.status_code == 422
+    assert r2.json()["code"] == "SIM_STREAM_INVALID_TRANSITION"
+
+
+@pytest.mark.asyncio
+async def test_api_obsolete_viewer_forbidden(strict_client, make_stream, grant_actor_project):
+    stream = await make_stream("OBS-V")
+    await grant_actor_project("viewer", stream.project_id)
+    headers = {"Authorization": f"Bearer {create_access_token(subject='viewer', role='VIEWER')}"}
+    resp = await strict_client.post(
+        f"/api/v1/streams/{stream.stream_id}/obsolete",
+        json={"reason": "无权"},
+        headers=headers,
+    )
+    assert resp.status_code == 403

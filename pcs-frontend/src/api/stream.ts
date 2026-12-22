@@ -208,6 +208,14 @@ export const streamApi = {
       .post(`/streams/${streamId}/initiate-change`, { reason: reason ?? null })
       .then((r) => r.data),
 
+  /** 删除物流（仅 DRAFT ⇒ 硬删除；204 No Content）。 */
+  delete: (streamId: string): Promise<void> =>
+    api.delete(`/streams/${streamId}`).then(() => undefined),
+
+  /** 作废物流（非 DRAFT ⇒ OBSOLETE；reason 必填）。 */
+  obsolete: (streamId: string, reason: string): Promise<unknown> =>
+    api.post(`/streams/${streamId}/obsolete`, { reason }).then((r) => r.data),
+
   /**
    * 校验（POST /projects/{id}/streams/validate）—— **写入前**的门禁。
    *

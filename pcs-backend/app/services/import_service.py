@@ -649,6 +649,10 @@ class ImportService:
                     atmosphere_pa=_entry_atmosphere_pa(entry, atmosphere_pa),
                 )
                 committed.append(stream.stream_id)
+                default_sp = StreamService.build_default_state_point(stream)
+                if default_sp is not None:
+                    db.add(default_sp)
+                    await db.commit()
             except PcsError as e:
                 if e.code in {"SIM_STREAM_BLOCKED", "SIM_STREAM_DUPLICATE_NAME"}:
                     skipped += 1
@@ -763,6 +767,10 @@ class ImportService:
                     atmosphere_pa=_entry_atmosphere_pa(entry, atmosphere_pa),
                 )
                 committed.append(stream.stream_id)
+                default_sp = StreamService.build_default_state_point(stream)
+                if default_sp is not None:
+                    db.add(default_sp)
+                    await db.commit()
             except PcsError as e:
                 if e.code in {"SIM_STREAM_BLOCKED", "SIM_STREAM_DUPLICATE_NAME"}:
                     skipped += 1

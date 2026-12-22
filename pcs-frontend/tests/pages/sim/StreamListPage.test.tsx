@@ -63,11 +63,29 @@ let submitMutates = true;
 let batchRequests: { ids: string[]; dryRun: boolean }[] = [];
 /** 批量端点的 HTTP 状态（207 = 正常；422 = 超限）。 */
 let batchStatus = 207;
+/** 删除 / 作废请求记录。 */
+let deleteCalls: string[] = [];
+let obsoleteCalls: { id: string; reason: string }[] = [];
 
 const server = setupServer(
   http.get('/api/v1/projects/:project_id/streams', ({ request }) => {
     listUrls.push(request.url);
     return HttpResponse.json(rows);
+  }),
+  http.delete('/api/v1/streams/:stream_id', ({ params }) => {
+    const id = String(params['stream_id']);
+    deleteCalls.push(id);
+    rows = rows.filter((r) => r.stream_id !== id);
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.post('/api/v1/streams/:stream_id/obsolete', async ({ request, params }) => {
+    const id = String(params['stream_id']);
+    const body = (await request.json()) as { reason: string };
+    obsoleteCalls.push({ id, reason: body.reason });
+    rows = rows.map((r) =>
+      r.stream_id === id ? { ...r, sign_status: 'OBSOLETE' } : r,
+    );
+    return HttpResponse.json({ stream_id: id, sign_status: 'OBSOLETE' });
   }),
   http.post('/api/v1/streams/:stream_id/submit', ({ params }) => {
     if (submitStatus !== 200) {
@@ -160,6 +178,8 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
     submitMutates = true;
     batchRequests = [];
     batchStatus = 207;
+    deleteCalls = [];
+    obsoleteCalls = [];
     // ⚠️ 必须 resetHandlers() —— 下面「部分失败」那条用 server.use() 临时
     //    覆盖了批量端点 ⇒ 不重置的话它会**泄漏**到后面的用例
     //    （下一条要测 422，不重置就会拿到 207 ⇒ 假红）。
@@ -271,6 +291,59 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
     expect(btnText('stream-view-s-1')).toBe('查看');
     expect(btnText('stream-submit-s-1')).toBe('校对');
     expect(btnText('stream-change-s-1')).toBe('变更');
+  });
+
+  it('DRAFT 行显示「删除」、非 DRAFT 行显示「作废」、OBSOLETE 行不显示二者', async () => {
+    rows = [
+      makeStream({ stream_id: 's-draft', sign_status: 'DRAFT' }),
+      makeStream({ stream_id: 's-checked', sign_status: 'CHECKED' }),
+      makeStream({ stream_id: 's-obsolete', sign_status: 'OBSOLETE' }),
+    ];
+    renderPage();
+    await waitFor(() => expect(screen.getAllByTestId('stream-row').length).toBe(3));
+
+    expect(screen.getByTestId('stream-delete-s-draft')).toBeTruthy();
+    expect(screen.queryByTestId('stream-obsolete-s-draft')).toBeNull();
+    expect(screen.getByTestId('stream-obsolete-s-checked')).toBeTruthy();
+    expect(screen.queryByTestId('stream-delete-s-checked')).toBeNull();
+    expect(screen.queryByTestId('stream-delete-s-obsolete')).toBeNull();
+    expect(screen.queryByTestId('stream-obsolete-s-obsolete')).toBeNull();
+  });
+
+  it('⚠️ DRAFT 行点「删除」⇒ 确认后 DELETE ⇒ 行消失', async () => {
+    rows = [makeStream({ stream_id: 's-draft' })];
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('stream-row')).toBeTruthy());
+
+    fireEvent.click(screen.getByTestId('stream-delete-s-draft'));
+    await waitFor(() => expect(screen.getByTestId('stream-delete-confirm')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('stream-delete-confirm'));
+
+    await waitFor(() => expect(deleteCalls).toEqual(['s-draft']));
+    await waitFor(() => expect(screen.queryByTestId('stream-row')).toBeNull());
+  });
+
+  it('⚠️ 非 DRAFT 行点「作废」⇒ 原因必填 ⇒ POST reason ⇒ 状态变 OBSOLETE', async () => {
+    rows = [makeStream({ stream_id: 's-checked', sign_status: 'CHECKED' })];
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('stream-row')).toBeTruthy());
+
+    fireEvent.click(screen.getByTestId('stream-obsolete-s-checked'));
+    await waitFor(() => expect(screen.getByTestId('stream-obsolete-reason')).toBeTruthy());
+    expect(screen.getByTestId('stream-obsolete-confirm')).toBeDisabled();
+
+    fireEvent.change(screen.getByTestId('stream-obsolete-reason'), {
+      target: { value: '数据录入错误' },
+    });
+    await waitFor(() => expect(screen.getByTestId('stream-obsolete-confirm')).not.toBeDisabled());
+    fireEvent.click(screen.getByTestId('stream-obsolete-confirm'));
+
+    await waitFor(() =>
+      expect(obsoleteCalls).toEqual([{ id: 's-checked', reason: '数据录入错误' }]),
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('stream-row').getAttribute('data-status')).toBe('OBSOLETE'),
+    );
   });
 
   it('⚠️ 点「校对」⇒ 提交校对 ⇒ 该行状态徽章变 IN_APPROVAL', async () => {

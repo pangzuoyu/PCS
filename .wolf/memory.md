@@ -8759,3 +8759,44 @@
 | 22:02 | Edited pcs-backend/alembic/versions/p10_036_stream_energy_density_fields.py | modified upgrade() | ~21 |
 | 22:02 | Edited pcs-backend/alembic/versions/p10_036_stream_energy_density_fields.py | modified downgrade() | ~26 |
 | 22:03 | Created pcs-backend/tests/alembic/test_p10_036_stream_energy_density_fields.py | — | ~365 |
+| 00:03 | Edited pcs-backend/app/models/project.py | expanded (+10 lines) | ~145 |
+| 00:03 | Created pcs-backend/alembic/versions/p10_037_stream_obsolete_fields.py | — | ~360 |
+| 00:03 | Edited pcs-backend/app/services/stream_service.py | expanded (+9 lines) | ~133 |
+| 00:03 | Edited pcs-backend/app/services/stream_service.py | 4→7 lines | ~66 |
+| 00:03 | Edited pcs-backend/app/api/v1/streams.py | modified TransitionRequest() | ~102 |
+| 00:03 | Edited pcs-backend/app/api/v1/streams.py | modified obsolete_stream() | ~277 |
+| 00:03 | Edited pcs-backend/app/api/v1/streams.py | 2→3 lines | ~60 |
+| 00:09 | Edited pcs-backend/app/services/stream_service.py | inline fix | ~23 |
+| 00:09 | Edited pcs-backend/app/services/stream_service.py | added error handling | ~388 |
+| 00:09 | Edited pcs-backend/app/services/import_service.py | 9→13 lines | ~163 |
+| 00:09 | Edited pcs-backend/app/services/import_service.py | 9→13 lines | ~164 |
+| 00:09 | Edited pcs-backend/alembic/versions/p10_037_stream_obsolete_fields.py | modified downgrade() | ~426 |
+| 00:12 | Edited pcs-frontend/src/api/stream.ts | expanded (+8 lines) | ~168 |
+| 00:12 | Edited pcs-frontend/src/pages/sim/tabs/StreamCompositionTab.tsx | added nullish coalescing | ~161 |
+| 00:12 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | inline fix | ~26 |
+| 00:12 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 2→7 lines | ~105 |
+| 00:12 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | added error handling | ~335 |
+| 00:12 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | expanded (+26 lines) | ~592 |
+| 00:12 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | added optional chaining | ~621 |
+| 00:12 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 6→6 lines | ~76 |
+| 00:12 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 7→7 lines | ~94 |
+| 00:12 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 3→4 lines | ~27 |
+| 00:12 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 3→4 lines | ~28 |
+| 00:12 | Edited pcs-frontend/src/mocks/domains/streams.ts | added 3 condition(s) | ~292 |
+| 00:13 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | expanded (+18 lines) | ~289 |
+| 00:13 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | 2→4 lines | ~27 |
+| 00:13 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | expanded (+53 lines) | ~784 |
+| 00:13 | Edited pcs-frontend/tests/pages/sim/streamDetailTabs.test.tsx | CSS: component_names | ~406 |
+| 00:16 | Edited pcs-frontend/tests/mocks/handlers.test.ts | 2→4 lines | ~48 |
+| 00:16 | Edited pcs-frontend/tests/mocks/contract_debt_193.test.ts | expanded (+7 lines) | ~128 |
+| 09:23 | Edited pcs-frontend/src/pages/routeWrappers.tsx | CSS: reload | ~97 |
+| 09:23 | Edited pcs-frontend/src/pages/routeWrappers.tsx | 3→4 lines | ~43 |
+| 09:23 | Edited pcs-frontend/src/pages/routeWrappers.tsx | added 2 import(s) | ~116 |
+| 09:23 | Edited pcs-frontend/src/pages/routeWrappers.tsx | added error handling | ~692 |
+| 09:23 | Edited pcs-frontend/src/pages/sim/StreamDetailPage.tsx | 3→8 lines | ~68 |
+| 09:23 | Created pcs-frontend/tests/pages/sim/StreamDetailObsolete.test.tsx | — | ~936 |
+| 09:31 | Edited pcs-backend/tests/services/test_proii_out_import.py | modified _row() | ~92 |
+| 09:31 | Edited pcs-backend/tests/services/test_proii_out_import.py | modified test_out_only_right_aligned_columns_keep_leading_digits() | ~284 |
+| 09:32 | Edited pcs-backend/app/services/proii_parser.py | modified len() | ~305 |
+| 09:32 | Edited pcs-backend/app/services/proii_parser.py | modified zip() | ~64 |
+| 09:32 | Edited pcs-backend/tests/services/test_proii_out_import.py | expanded (+6 lines) | ~140 |

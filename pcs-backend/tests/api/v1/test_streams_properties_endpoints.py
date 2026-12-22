@@ -267,3 +267,71 @@ async def test_post_properties_estimate_missing_bearer_401(
         json={"cas_list": ["71-43-2"]},
     )
     assert r.status_code == 401
+
+# ---------------------------------------------------------------------------
+# 导入物流：标量列派生 + 组成化学名
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_get_stream_properties_derives_from_scalar_columns(
+    strict_client, make_project, designer_headers, db, grant_actor_project
+):
+    """4 个 JSON 袋为空时，从 Stream 标量列派生 user_provided/effective。"""
+    from sqlalchemy import select
+
+    from app.models.project import Stream
+
+    proj = await make_project()
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
+
+    stream = (
+        await db.execute(select(Stream).where(Stream.stream_id == uuid.UUID(sid)))
+    ).scalar_one()
+    stream.molecular_weight = 18.015
+    stream.critical_temp = 647.1
+    stream.critical_press = 2.2064e7
+    stream.liquid_density = 998.2
+    await db.commit()
+
+    r = await strict_client.get(
+        f"/api/v1/streams/{sid}/properties", headers=designer_headers
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["user_provided"] == {
+        "mw": 18.015,
+        "tc_k": 647.1,
+        "pc_pa": 2.2064e7,
+        "liquid_density": 998.2,
+    }
+    assert body["effective"] == body["user_provided"]
+    assert body["calculated"] is None
+
+
+@pytest.mark.asyncio
+async def test_stream_response_component_names(
+    strict_client, make_project, designer_headers, grant_actor_project
+):
+    """组成键 → 化学显示名：CAS → 中文名；合成键去前缀；未知 CAS 不出现。"""
+    proj = await make_project()
+    await grant_actor_project("test-designer", proj.project_id)
+    payload = _stream_payload(
+        composition_json={
+            "57-55-6": 0.5,
+            "67-56-1": 0.3,
+            "PSEUDO:C20_PSEUDO": 0.2,
+        }
+    )
+    r = await strict_client.post(
+        f"/api/v1/projects/{proj.project_id}/streams",
+        json={"payload": payload},
+        headers=designer_headers,
+    )
+    assert r.status_code == 201, r.text
+    names = r.json()["component_names"]
+    assert names["57-55-6"] == "丙二醇"
+    assert names["67-56-1"] == "甲醇"
+    assert "C20_PSEUDO" in names.values()
+    assert "1-1-1" not in names

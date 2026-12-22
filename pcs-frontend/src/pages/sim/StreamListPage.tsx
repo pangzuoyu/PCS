@@ -28,7 +28,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Modal, Select, Space, Table, Tag, Typography } from 'antd';
+import { Alert, Button, Input, Modal, Select, Space, Table, Tag, Typography } from 'antd';
 
 import { NumericCell } from '../../components/common/NumericCell';
 import { StateBadgeBoundary } from '../../components/common/StateBadgeBoundary';
@@ -68,6 +68,11 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
   const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null);
   /** 正在提交校对的行（禁用该行的按钮）。 */
   const [submittingId, setSubmittingId] = useState<string | null>(null);
+  /** 待删除（仅 DRAFT）的物流。 */
+  const [deleteTarget, setDeleteTarget] = useState<Stream | null>(null);
+  /** 待作废（非 DRAFT）的物流及其原因。 */
+  const [obsoleteTarget, setObsoleteTarget] = useState<Stream | null>(null);
+  const [obsoleteReason, setObsoleteReason] = useState('');
   /** 行多选（批量提交校对的输入）。 */
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   /** 批量提交**本身**失败（网络/超限/403）⇒ 顶部错误条。 */
@@ -164,6 +169,47 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
       await load();
     } catch (err) {
       setRowError({ id, text: describePcsError(err, '发起变更失败') });
+    } finally {
+      setSubmittingId(null);
+    }
+  }
+
+  /** 行操作：删除物流（仅 DRAFT ⇒ 硬删除）。 */
+  async function confirmDelete(): Promise<void> {
+    if (!deleteTarget) return;
+    const id = deleteTarget.stream_id;
+    setRowError(null);
+    setSubmittingId(id);
+    try {
+      await streamApi.delete(id);
+      setDeleteTarget(null);
+      setSelectedIds((ids) => ids.filter((x) => x !== id));
+      await load();
+    } catch (err) {
+      setDeleteTarget(null);
+      setRowError({ id, text: describePcsError(err, '删除物流失败') });
+    } finally {
+      setSubmittingId(null);
+    }
+  }
+
+  /** 行操作：作废物流（非 DRAFT ⇒ OBSOLETE）。 */
+  async function confirmObsolete(): Promise<void> {
+    if (!obsoleteTarget) return;
+    const reason = obsoleteReason.trim();
+    if (!reason) return;
+    const id = obsoleteTarget.stream_id;
+    setRowError(null);
+    setSubmittingId(id);
+    try {
+      await streamApi.obsolete(id, reason);
+      setObsoleteTarget(null);
+      setObsoleteReason('');
+      await load();
+    } catch (err) {
+      setObsoleteTarget(null);
+      setObsoleteReason('');
+      setRowError({ id, text: describePcsError(err, '作废物流失败') });
     } finally {
       setSubmittingId(null);
     }
@@ -292,7 +338,7 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
       {
         title: '操作',
         key: 'actions',
-        width: 220,
+        width: 280,
         render: (_: unknown, row: Stream) => (
           <Space size={4}>
             <Button
@@ -328,6 +374,32 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
             >
               变更
             </Button>
+            {row.sign_status === 'DRAFT' && (
+              <Button
+                size="small"
+                danger
+                data-testid={`stream-delete-${row.stream_id}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDeleteTarget(row);
+                }}
+              >
+                删除
+              </Button>
+            )}
+            {row.sign_status !== 'DRAFT' && row.sign_status !== 'OBSOLETE' && (
+              <Button
+                size="small"
+                danger
+                data-testid={`stream-obsolete-${row.stream_id}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setObsoleteTarget(row);
+                }}
+              >
+                作废
+              </Button>
+            )}
           </Space>
         ),
       },
@@ -564,6 +636,56 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
           onClose={() => setBatchError(null)}
         />
       )}
+
+      <Modal
+        open={deleteTarget !== null}
+        destroyOnHidden
+        title="删除物流"
+        okText="确认删除"
+        okButtonProps={{
+          danger: true,
+          loading: deleteTarget !== null && submittingId === deleteTarget.stream_id,
+          'data-testid': 'stream-delete-confirm',
+        }}
+        cancelButtonProps={{ 'data-testid': 'stream-delete-cancel' }}
+        onOk={() => void confirmDelete()}
+        onCancel={() => setDeleteTarget(null)}
+      >
+        <Typography.Paragraph>
+          确认删除物流「{deleteTarget?.stream_name}」？此操作不可恢复。
+        </Typography.Paragraph>
+      </Modal>
+
+      <Modal
+        open={obsoleteTarget !== null}
+        destroyOnHidden
+        title="作废物流"
+        okText="确认作废"
+        okButtonProps={{
+          danger: true,
+          disabled: obsoleteReason.trim().length === 0,
+          loading: obsoleteTarget !== null && submittingId === obsoleteTarget.stream_id,
+          'data-testid': 'stream-obsolete-confirm',
+        }}
+        cancelButtonProps={{ 'data-testid': 'stream-obsolete-cancel' }}
+        onOk={() => void confirmObsolete()}
+        onCancel={() => {
+          setObsoleteTarget(null);
+          setObsoleteReason('');
+        }}
+      >
+        <Typography.Paragraph>
+          确认作废物流「{obsoleteTarget?.stream_name}」？作废后不可恢复，请填写作废原因。
+        </Typography.Paragraph>
+        <Input.TextArea
+          data-testid="stream-obsolete-reason"
+          value={obsoleteReason}
+          onChange={(e) => setObsoleteReason(e.target.value)}
+          placeholder="作废原因（必填）"
+          maxLength={500}
+          rows={3}
+        />
+      </Modal>
     </div>
   );
 }

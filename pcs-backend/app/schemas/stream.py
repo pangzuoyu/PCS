@@ -379,6 +379,10 @@ class StreamResponse(StreamBase):
             "NULL = 未钉死（回落项目当前 BEDD 基准）"
         ),
     )
+    component_names: dict[str, str] = Field(
+        default_factory=dict,
+        description="组成键（CAS / 合成键）→ 化学显示名（只读派生）",
+    )
 
     model_config = {"from_attributes": True}
 

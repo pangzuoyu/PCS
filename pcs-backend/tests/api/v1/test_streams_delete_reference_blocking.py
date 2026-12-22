@@ -304,3 +304,31 @@ async def test_delete_viewer_role_forbidden(
     headers = {"Authorization": f"Bearer {viewer_token}"}
     r = await strict_client.delete(f"/api/v1/streams/{sid}", headers=headers)
     assert r.status_code == 403
+
+
+# ---------------------------------------------------------------------------
+# 非 DRAFT：DELETE 拒绝（必须走变更或作废流程）
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_delete_non_draft_stream_returns_409(
+    strict_client, db, make_project, designer_headers, grant_actor_project
+):
+    from sqlalchemy import select
+
+    from app.core.enums import StreamSignStatus
+
+    proj = await make_project()
+    await grant_actor_project("test-designer", proj.project_id)
+    sid = await _create_stream(strict_client, proj.project_id, designer_headers)
+
+    stream = (
+        await db.execute(select(Stream).where(Stream.stream_id == uuid.UUID(sid)))
+    ).scalar_one()
+    stream.sign_status = StreamSignStatus.IN_APPROVAL
+    await db.commit()
+
+    r = await strict_client.delete(f"/api/v1/streams/{sid}", headers=designer_headers)
+    assert r.status_code == 409, r.text
+    assert r.json()["code"] == "SIM_STREAM_DELETE_REQUIRES_DRAFT"

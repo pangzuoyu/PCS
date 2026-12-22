@@ -623,6 +623,8 @@ describe("通知 / 待办 mock 形状 ↔ OpenAPI（TODO-065）", () => {
       "/api/v1/projects/{project_id}/streams",
       "/api/v1/projects/{project_id}/streams/validate",
       "/api/v1/streams/{stream_id}",
+      // 物流作废端点（2026-12-22 新增 ⇒ 棘轮同步）
+      "/api/v1/streams/{stream_id}/obsolete",
       "/api/v1/streams/{stream_id}/properties",
       "/api/v1/streams/{stream_id}/properties/estimate",
       "/api/v1/streams/{stream_id}/review-log",

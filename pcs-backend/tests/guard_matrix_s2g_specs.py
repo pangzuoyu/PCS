@@ -108,7 +108,9 @@ def _streams_specs() -> list[S2Spec]:
             method="DELETE",
             path="/streams/{stream_id}",
             param="stream_id",
-            prepare=prepare_stream(status="CHECKED"),
+            # ⚠️ **只有 `DRAFT` 可删除**（`CHECKED` ⇒ 409
+            # `SIM_STREAM_DELETE_REQUIRES_DRAFT`）⇒ ⇒ ⇒ 源态错了正向对照会假红。
+            prepare=prepare_stream(status="DRAFT"),
             positive_status=204,
             # ⚠️ 断**行数**（不是快照）—— 被拒却删了行 ⇒ 快照那条路会炸。
             zero_write="count",
@@ -209,6 +211,15 @@ def _streams_specs() -> list[S2Spec]:
             path="/streams/{stream_id}/properties/estimate",
             param="stream_id",
             body={"cas_list": ["74-98-6"]},
+            prepare=prepare_stream(status="CHECKED"),
+            positive_status=200,
+            **common,
+        ),
+        S2Spec(
+            method="POST",
+            path="/streams/{stream_id}/obsolete",
+            param="stream_id",
+            body={"reason": "S2G 作废"},
             prepare=prepare_stream(status="CHECKED"),
             positive_status=200,
             **common,

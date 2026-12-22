@@ -9358,6 +9358,76 @@
         }
       }
     },
+    "/api/v1/streams/{stream_id}/obsolete": {
+      "post": {
+        "tags": [
+          "streams"
+        ],
+        "summary": "Obsolete Stream",
+        "description": "任意非 OBSOLETE 态 → OBSOLETE（作废）。\n\nbody.reason 必填（作废原因写入 audit 与 obsoleted_reason）。\nDRAFT 物流应直接 DELETE；已提交/签署的物流走本端点。\nACL：DESIGNER / PROCESS_CONTROLLER / APPROVER / SYSTEM_ADMIN",
+        "operationId": "obsolete_stream_api_v1_streams__stream_id__obsolete_post",
+        "parameters": [
+          {
+            "name": "stream_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stream Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObsoleteStreamRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamTransitionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/streams/{stream_id}/properties": {
       "get": {
         "tags": [
@@ -39955,6 +40025,23 @@
         "title": "ObsoleteRequest",
         "description": "弃用记录（ADR-0009）。理由必填 —— 空理由的弃用事后无从追溯为什么作废。"
       },
+      "ObsoleteStreamRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "description": "作废原因（必填，写入 audit）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ObsoleteStreamRequest",
+        "description": "物流作废请求体（reason 必填）。"
+      },
       "OpenChannelCreateRequest": {
         "properties": {
           "project_id": {
@@ -52653,6 +52740,14 @@
             ],
             "title": "Atmosphere Pa",
             "description": "该行 press（MPaG）的基准大气压 Pa（写入时钉死）；NULL = 未钉死（回落项目当前 BEDD 基准）"
+          },
+          "component_names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Component Names",
+            "description": "组成键（CAS / 合成键）→ 化学显示名（只读派生）"
           }
         },
         "type": "object",

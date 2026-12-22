@@ -465,3 +465,50 @@ async def test_commit_excel_creates_stream(db, make_project, tmp_path):
     )
     assert result["committed_count"] == 1
     assert result["skipped_count"] == 0
+
+@pytest.mark.asyncio
+async def test_commit_proii_creates_default_state_point(db, make_project):
+    """导入落库同时派生默认「设计工况」状态点（含设计值）。"""
+    from sqlalchemy import select
+
+    from app.models.project import StreamStatePoint
+
+    inp, out = _proii_pair("sample1_34comp")
+    proj = await make_project()
+    preview = ImportService.preview_proii(inp, out)
+    entry = dict(preview["preview_streams"][0])
+    entry.update(
+        {
+            "stream_name": "SP-DEFAULT",
+            "temp": 25.0,
+            "press": 0.2,
+            "phase": "LIQUID",
+            "mass_flow": 100.0,
+            "vapor_fraction": 0.0,
+            "composition_json": {"7732-18-5": 1.0},
+        }
+    )
+    result = await ImportService.commit_proii(
+        db,
+        project_id=proj.project_id,
+        workspace_id=proj.workspace_id,
+        preview_streams=[entry],
+        actor=uuid.uuid4(),
+    )
+    assert result["committed_count"] == 1
+    sid = result["stream_ids"][0]
+    sps = (
+        await db.execute(
+            select(StreamStatePoint).where(StreamStatePoint.stream_id == sid)
+        )
+    ).scalars().all()
+    assert len(sps) == 1
+    sp = sps[0]
+    assert sp.state_label == "设计工况"
+    assert sp.case_type == "NORMAL"
+    assert sp.temp == 25.0
+    assert sp.press == 0.2
+    assert sp.phase == "LIQUID"
+    assert sp.mass_flow == 100.0
+    assert sp.composition_json == {"7732-18-5": 1.0}
+    assert sp.source_type == "SIM_IMPORT"

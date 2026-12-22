@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-21T14:03:45.495Z",
-    "fileCount": 2272,
+    "lastScanned": "2026-12-22T01:32:51.945Z",
+    "fileCount": 2274,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "acc1e64ad2cd14e004988884f2adffc1f009370de847fa75873bc0568b585215",
-    "storeUpdatedAt": "2026-12-21T14:03:45.511Z",
-    "rootHash": "c50ed63492cbcdcc"
+    "renderedHash": "937cc9a864c8c8f8cecc30ef49a1892839109a9c7c6c85c4faa90c65748631f3",
+    "storeUpdatedAt": "2026-12-22T01:32:51.961Z",
+    "rootHash": "9a74fbc57f600511"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -12980,11 +12980,11 @@
     },
     "pcs-backend/app/models/project.py": {
       "description": "项目/工作区/成员 ORM 模型（核心租户隔离维度）。",
-      "tokens": 9481,
-      "hash": "4ef0bca3308c7fd4",
-      "size": 38636,
-      "mtimeMs": 1797861436675.8394,
-      "updatedAt": "2026-12-21T13:57:16.739Z",
+      "tokens": 9588,
+      "hash": "540bf36a5d1e62a2",
+      "size": 39056,
+      "mtimeMs": 1797868993850.371,
+      "updatedAt": "2026-12-21T16:03:13.907Z",
       "source": "hook",
       "symbols": [
         {
@@ -13019,14 +13019,14 @@
           "name": "Stream",
           "kind": "class",
           "startLine": 296,
-          "endLine": 714,
-          "tokens": 5272
+          "endLine": 724,
+          "tokens": 5380
         },
         {
           "name": "StreamStatePoint",
           "kind": "class",
-          "startLine": 715,
-          "endLine": 795,
+          "startLine": 725,
+          "endLine": 805,
           "tokens": 970
         }
       ]
@@ -13598,221 +13598,221 @@
     },
     "pcs-frontend/src/pages/routeWrappers.tsx": {
       "description": "路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化）",
-      "tokens": 6064,
-      "hash": "218b9f6edc072a7e",
-      "size": 26137,
-      "mtimeMs": 1797616864136.2527,
-      "updatedAt": "2026-12-18T18:01:04.198Z",
+      "tokens": 6740,
+      "hash": "1f0e20ed0ad0b6b2",
+      "size": 28632,
+      "mtimeMs": 1797902621697.9265,
+      "updatedAt": "2026-12-22T01:23:41.807Z",
       "source": "hook",
       "symbols": [
         {
           "name": "errorCodeOf",
           "kind": "fn",
-          "startLine": 87,
-          "endLine": 96,
+          "startLine": 89,
+          "endLine": 98,
           "tokens": 68
         },
         {
           "name": "FetchState",
           "kind": "section",
-          "startLine": 97,
-          "endLine": 119,
+          "startLine": 99,
+          "endLine": 121,
           "tokens": 174
         },
         {
           "name": "useFetch",
           "kind": "fn",
-          "startLine": 120,
-          "endLine": 210,
-          "tokens": 863
+          "startLine": 122,
+          "endLine": 215,
+          "tokens": 918
         },
         {
           "name": "ApprovalPanelRoute",
           "kind": "fn",
-          "startLine": 211,
-          "endLine": 213,
+          "startLine": 216,
+          "endLine": 218,
           "tokens": 28
         },
         {
           "name": "AssetListRoute",
           "kind": "fn",
-          "startLine": 214,
-          "endLine": 229,
+          "startLine": 219,
+          "endLine": 234,
           "tokens": 177
         },
         {
           "name": "ProjectTemplateRoute",
           "kind": "fn",
-          "startLine": 230,
-          "endLine": 232,
+          "startLine": 235,
+          "endLine": 237,
           "tokens": 26
         },
         {
           "name": "CoefficientEditorRoute",
           "kind": "fn",
-          "startLine": 233,
-          "endLine": 235,
+          "startLine": 238,
+          "endLine": 240,
           "tokens": 31
         },
         {
           "name": "FormulaEditorRoute",
           "kind": "fn",
-          "startLine": 236,
-          "endLine": 251,
+          "startLine": 241,
+          "endLine": 256,
           "tokens": 135
         },
         {
           "name": "TemplateFileRoute",
           "kind": "fn",
-          "startLine": 252,
-          "endLine": 261,
+          "startLine": 257,
+          "endLine": 266,
           "tokens": 74
         },
         {
           "name": "ProjectScopeGate",
           "kind": "fn",
-          "startLine": 262,
-          "endLine": 295,
+          "startLine": 267,
+          "endLine": 300,
           "tokens": 204
         },
         {
           "name": "StreamManualWizardRoute",
           "kind": "fn",
-          "startLine": 296,
-          "endLine": 302,
+          "startLine": 301,
+          "endLine": 307,
           "tokens": 64
         },
         {
           "name": "StreamListRoute",
           "kind": "fn",
-          "startLine": 303,
-          "endLine": 311,
+          "startLine": 308,
+          "endLine": 316,
           "tokens": 88
         },
         {
           "name": "StreamDetailRoute",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 337,
-          "tokens": 345
+          "startLine": 317,
+          "endLine": 413,
+          "tokens": 931
         },
         {
           "name": "ImportWizardRoute",
           "kind": "fn",
-          "startLine": 338,
-          "endLine": 342,
+          "startLine": 414,
+          "endLine": 418,
           "tokens": 29
         },
         {
           "name": "PipeClassListRoute",
           "kind": "fn",
-          "startLine": 343,
-          "endLine": 346,
+          "startLine": 419,
+          "endLine": 422,
           "tokens": 52
         },
         {
           "name": "SymbolTableRoute",
           "kind": "fn",
-          "startLine": 347,
-          "endLine": 349,
+          "startLine": 423,
+          "endLine": 425,
           "tokens": 28
         },
         {
           "name": "CodeFormatRoute",
           "kind": "fn",
-          "startLine": 350,
-          "endLine": 359,
+          "startLine": 426,
+          "endLine": 435,
           "tokens": 93
         },
         {
           "name": "PropertySearchRoute",
           "kind": "fn",
-          "startLine": 360,
-          "endLine": 362,
+          "startLine": 436,
+          "endLine": 438,
           "tokens": 25
         },
         {
           "name": "AllowableStressRoute",
           "kind": "fn",
-          "startLine": 363,
-          "endLine": 365,
+          "startLine": 439,
+          "endLine": 441,
           "tokens": 26
         },
         {
           "name": "ToxicityRoute",
           "kind": "fn",
-          "startLine": 366,
-          "endLine": 370,
+          "startLine": 442,
+          "endLine": 446,
           "tokens": 30
         },
         {
           "name": "FlashRoute",
           "kind": "fn",
-          "startLine": 371,
-          "endLine": 378,
+          "startLine": 447,
+          "endLine": 454,
           "tokens": 54
         },
         {
           "name": "PipeRoute",
           "kind": "fn",
-          "startLine": 379,
-          "endLine": 391,
+          "startLine": 455,
+          "endLine": 467,
           "tokens": 100
         },
         {
           "name": "EquipmentListRoute",
           "kind": "fn",
-          "startLine": 392,
-          "endLine": 399,
+          "startLine": 468,
+          "endLine": 475,
           "tokens": 70
         },
         {
           "name": "EquipListPublishRoute",
           "kind": "fn",
-          "startLine": 400,
-          "endLine": 403,
+          "startLine": 476,
+          "endLine": 479,
           "tokens": 27
         },
         {
           "name": "PipeLineListRoute",
           "kind": "fn",
-          "startLine": 404,
-          "endLine": 441,
+          "startLine": 480,
+          "endLine": 517,
           "tokens": 318
         },
         {
           "name": "PipeNetRoute",
           "kind": "fn",
-          "startLine": 442,
-          "endLine": 445,
+          "startLine": 518,
+          "endLine": 521,
           "tokens": 44
         },
         {
           "name": "PumpRoute",
           "kind": "fn",
-          "startLine": 446,
-          "endLine": 455,
+          "startLine": 522,
+          "endLine": 531,
           "tokens": 60
         },
         {
           "name": "VesselRoute",
           "kind": "fn",
-          "startLine": 456,
-          "endLine": 461,
+          "startLine": 532,
+          "endLine": 537,
           "tokens": 63
         },
         {
           "name": "HeatingValueRoute",
           "kind": "fn",
-          "startLine": 462,
-          "endLine": 464,
+          "startLine": 538,
+          "endLine": 540,
           "tokens": 24
         },
         {
           "name": "SaturationWaterContentRoute",
           "kind": "fn",
-          "startLine": 465,
-          "endLine": 649,
+          "startLine": 541,
+          "endLine": 725,
           "tokens": 1639
         }
       ]
@@ -15219,222 +15219,222 @@
     },
     "pcs-backend/app/api/v1/streams.py": {
       "description": "P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。",
-      "tokens": 9602,
-      "hash": "0b72622ef71863aa",
-      "size": 39577,
-      "mtimeMs": 1797678511172.4658,
-      "updatedAt": "2026-12-19T11:08:31.237Z",
+      "tokens": 9898,
+      "hash": "c6527936b3eab2e2",
+      "size": 40757,
+      "mtimeMs": 1797869009494.3872,
+      "updatedAt": "2026-12-21T16:03:29.550Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ValidateStreamResponse",
           "kind": "class",
-          "startLine": 79,
-          "endLine": 103,
+          "startLine": 80,
+          "endLine": 104,
           "tokens": 206
         },
         {
           "name": "_conflict_to_dict",
           "kind": "fn",
-          "startLine": 104,
-          "endLine": 120,
+          "startLine": 105,
+          "endLine": 121,
           "tokens": 144
         },
         {
           "name": "CreateStreamRequest",
           "kind": "class",
-          "startLine": 121,
-          "endLine": 141,
+          "startLine": 122,
+          "endLine": 142,
           "tokens": 210
         },
         {
           "name": "UpdateStreamRequest",
           "kind": "class",
-          "startLine": 142,
-          "endLine": 147,
+          "startLine": 143,
+          "endLine": 148,
           "tokens": 46
         },
         {
           "name": "TransitionRequest",
           "kind": "class",
-          "startLine": 148,
-          "endLine": 160,
-          "tokens": 100
+          "startLine": 149,
+          "endLine": 156,
+          "tokens": 52
+        },
+        {
+          "name": "ObsoleteStreamRequest",
+          "kind": "class",
+          "startLine": 157,
+          "endLine": 169,
+          "tokens": 99
         },
         {
           "name": "_load_project",
           "kind": "fn",
-          "startLine": 161,
-          "endLine": 178,
+          "startLine": 170,
+          "endLine": 187,
           "tokens": 156
         },
         {
           "name": "_to_response_dict",
           "kind": "fn",
-          "startLine": 179,
-          "endLine": 236,
+          "startLine": 188,
+          "endLine": 245,
           "tokens": 574
         },
         {
           "name": "_load_stream_guarded",
           "kind": "fn",
-          "startLine": 237,
-          "endLine": 274,
+          "startLine": 246,
+          "endLine": 283,
           "tokens": 310
         },
         {
           "name": "_guard_state_point_dep",
           "kind": "fn",
-          "startLine": 275,
-          "endLine": 302,
+          "startLine": 284,
+          "endLine": 311,
           "tokens": 278
         },
         {
           "name": "_load_state_point_guarded",
           "kind": "fn",
-          "startLine": 303,
-          "endLine": 339,
+          "startLine": 312,
+          "endLine": 348,
           "tokens": 317
         },
         {
           "name": "create_stream",
           "kind": "fn",
-          "startLine": 340,
-          "endLine": 382,
+          "startLine": 349,
+          "endLine": 391,
           "tokens": 449
         },
         {
           "name": "validate_stream",
           "kind": "fn",
-          "startLine": 383,
-          "endLine": 433,
+          "startLine": 392,
+          "endLine": 442,
           "tokens": 560
         },
         {
           "name": "list_project_streams",
           "kind": "fn",
-          "startLine": 434,
-          "endLine": 475,
+          "startLine": 443,
+          "endLine": 484,
           "tokens": 482
         },
         {
           "name": "get_stream",
           "kind": "fn",
-          "startLine": 476,
-          "endLine": 487,
+          "startLine": 485,
+          "endLine": 496,
           "tokens": 124
         },
         {
           "name": "update_stream",
           "kind": "fn",
-          "startLine": 488,
-          "endLine": 514,
+          "startLine": 497,
+          "endLine": 523,
           "tokens": 285
         },
         {
           "name": "delete_stream",
           "kind": "fn",
-          "startLine": 515,
-          "endLine": 535,
+          "startLine": 524,
+          "endLine": 544,
           "tokens": 202
         },
         {
           "name": "_state_point_to_response",
           "kind": "fn",
-          "startLine": 536,
-          "endLine": 551,
+          "startLine": 545,
+          "endLine": 560,
           "tokens": 165
         },
         {
           "name": "create_state_point",
           "kind": "fn",
-          "startLine": 552,
-          "endLine": 583,
+          "startLine": 561,
+          "endLine": 592,
           "tokens": 364
         },
         {
           "name": "list_state_points",
           "kind": "fn",
-          "startLine": 584,
-          "endLine": 603,
+          "startLine": 593,
+          "endLine": 612,
           "tokens": 200
         },
         {
           "name": "get_state_point",
           "kind": "fn",
-          "startLine": 604,
-          "endLine": 620,
+          "startLine": 613,
+          "endLine": 629,
           "tokens": 172
         },
         {
           "name": "update_state_point",
           "kind": "fn",
-          "startLine": 621,
-          "endLine": 645,
+          "startLine": 630,
+          "endLine": 654,
           "tokens": 285
         },
         {
           "name": "delete_state_point",
           "kind": "fn",
-          "startLine": 646,
-          "endLine": 668,
+          "startLine": 655,
+          "endLine": 677,
           "tokens": 224
         },
         {
           "name": "_transition_endpoint",
           "kind": "fn",
-          "startLine": 669,
-          "endLine": 732,
+          "startLine": 678,
+          "endLine": 741,
           "tokens": 532
         },
         {
           "name": "submit_stream",
           "kind": "fn",
-          "startLine": 733,
-          "endLine": 761,
+          "startLine": 742,
+          "endLine": 770,
           "tokens": 255
         },
         {
           "name": "_composition_gate",
           "kind": "fn",
-          "startLine": 762,
-          "endLine": 786,
+          "startLine": 771,
+          "endLine": 795,
           "tokens": 223
         },
         {
           "name": "approve_stream",
           "kind": "fn",
-          "startLine": 787,
-          "endLine": 802,
+          "startLine": 796,
+          "endLine": 811,
           "tokens": 152
         },
         {
           "name": "reject_stream",
           "kind": "fn",
-          "startLine": 803,
-          "endLine": 820,
+          "startLine": 812,
+          "endLine": 829,
           "tokens": 163
         },
         {
           "name": "initiate_change_stream",
           "kind": "fn",
-          "startLine": 821,
-          "endLine": 838,
+          "startLine": 830,
+          "endLine": 847,
           "tokens": 161
         },
         {
           "name": "pass_change_stream",
           "kind": "fn",
-          "startLine": 839,
-          "endLine": 855,
-          "tokens": 163
-        },
-        {
-          "name": "mark_stale_stream",
-          "kind": "fn",
-          "startLine": 856,
-          "endLine": 977,
-          "tokens": 1222
+          "startLine": 848,
+          "endLine": 1009,
+          "tokens": 1605
         }
       ]
     },
@@ -16218,11 +16218,11 @@
     },
     "pcs-backend/app/services/stream_service.py": {
       "description": "P3.2 SIM-4 + SIM-8 + SIM-13：StreamService 物流 / 状态点 CRUD + 状态机（spec V1.6 §3.2.3）。",
-      "tokens": 9445,
-      "hash": "89da7a30d2ced8c2",
-      "size": 39637,
-      "mtimeMs": 1797861429503.9172,
-      "updatedAt": "2026-12-21T13:57:09.563Z",
+      "tokens": 9929,
+      "hash": "ce542746d688d65d",
+      "size": 41593,
+      "mtimeMs": 1797869348425.4424,
+      "updatedAt": "2026-12-21T16:09:08.486Z",
       "source": "hook",
       "symbols": [
         {
@@ -16271,8 +16271,8 @@
           "name": "StreamService",
           "kind": "class",
           "startLine": 253,
-          "endLine": 935,
-          "tokens": 6956
+          "endLine": 983,
+          "tokens": 7436
         }
       ]
     },
@@ -16602,68 +16602,68 @@
     },
     "pcs-frontend/tests/mocks/handlers.test.ts": {
       "description": "MSW seed + handler shape 验证 — 防 MSW ↔ OpenAPI drift (P45-0-5)",
-      "tokens": 12092,
-      "hash": "9bd0b6e0f1e29ff8",
-      "size": 51032,
-      "mtimeMs": 1797396145397.2024,
-      "updatedAt": "2026-12-16T04:42:25.456Z",
+      "tokens": 12185,
+      "hash": "99b2c67ee8b94e4c",
+      "size": 51421,
+      "mtimeMs": 1797869798017.0818,
+      "updatedAt": "2026-12-21T16:16:38.077Z",
       "source": "hook",
       "symbols": [
         {
           "name": "stripComments",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 81,
+          "startLine": 71,
+          "endLine": 82,
           "tokens": 101
         },
         {
           "name": "listMockSourceFiles",
           "kind": "fn",
-          "startLine": 82,
-          "endLine": 92,
+          "startLine": 83,
+          "endLine": 93,
           "tokens": 112
         },
         {
           "name": "findSyntheticStreamDetail",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 102,
+          "startLine": 94,
+          "endLine": 103,
           "tokens": 76
         },
         {
           "name": "resolveRef",
           "kind": "fn",
-          "startLine": 103,
-          "endLine": 118,
+          "startLine": 104,
+          "endLine": 119,
           "tokens": 143
         },
         {
           "name": "inlineRefs",
           "kind": "fn",
-          "startLine": 119,
-          "endLine": 135,
+          "startLine": 120,
+          "endLine": 136,
           "tokens": 185
         },
         {
           "name": "validateAgainstPath",
           "kind": "fn",
-          "startLine": 136,
-          "endLine": 147,
+          "startLine": 137,
+          "endLine": 148,
           "tokens": 168
         },
         {
           "name": "validateAgainst",
           "kind": "fn",
-          "startLine": 148,
-          "endLine": 354,
-          "tokens": 2411
+          "startLine": 149,
+          "endLine": 358,
+          "tokens": 2458
         },
         {
           "name": "schemaFor",
           "kind": "fn",
-          "startLine": 355,
-          "endLine": 1069,
-          "tokens": 8102
+          "startLine": 359,
+          "endLine": 1075,
+          "tokens": 8126
         }
       ]
     },
@@ -28261,11 +28261,11 @@
     },
     "pcs-frontend/src/pages/sim/StreamListPage.tsx": {
       "description": "SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。",
-      "tokens": 5262,
-      "hash": "0d9768c30e69497a",
-      "size": 22173,
-      "mtimeMs": 1797026171796.9856,
-      "updatedAt": "2026-12-11T21:56:11.849Z",
+      "tokens": 6359,
+      "hash": "e4d92d39433f4369",
+      "size": 26292,
+      "mtimeMs": 1797869569082.9968,
+      "updatedAt": "2026-12-21T16:12:49.141Z",
       "source": "hook",
       "symbols": [
         {
@@ -28273,24 +28273,24 @@
           "kind": "section",
           "startLine": 49,
           "endLine": 59,
-          "tokens": 65
+          "tokens": 63
         },
         {
           "name": "StreamListPage",
           "kind": "fn",
           "startLine": 60,
-          "endLine": 572,
-          "tokens": 4725
+          "endLine": 694,
+          "tokens": 5822
         }
       ]
     },
     "pcs-frontend/src/pages/sim/StreamDetailPage.tsx": {
       "description": "StreamDetailPage — SIM 物流详情（SPEC §7.7.2 · P9B-3 · T8）。",
-      "tokens": 1514,
-      "hash": "6821a83fc16a3f9a",
-      "size": 5683,
-      "mtimeMs": 1793641346147.7605,
-      "updatedAt": "2026-11-02T17:42:26.196Z",
+      "tokens": 1527,
+      "hash": "c38e491be70fad4c",
+      "size": 5728,
+      "mtimeMs": 1797902622360.931,
+      "updatedAt": "2026-12-22T01:23:42.459Z",
       "source": "hook",
       "symbols": [
         {
@@ -28304,40 +28304,40 @@
           "name": "StreamDetailPage",
           "kind": "fn",
           "startLine": 50,
-          "endLine": 168,
-          "tokens": 956
+          "endLine": 173,
+          "tokens": 989
         }
       ]
     },
     "pcs-frontend/tests/pages/sim/StreamListPage.test.tsx": {
       "description": "SIM 物流列表页测试（SPEC §7.7.1 · P9B-3 · T6）。",
-      "tokens": 8737,
-      "hash": "41e3916d404f8fec",
-      "size": 35152,
-      "mtimeMs": 1797245192458.5017,
-      "updatedAt": "2026-12-14T10:46:32.521Z",
+      "tokens": 9667,
+      "hash": "dd6b72dc6dbe8a46",
+      "size": 38566,
+      "mtimeMs": 1797869586210.5044,
+      "updatedAt": "2026-12-21T16:13:06.274Z",
       "source": "hook",
       "symbols": [
         {
           "name": "makeStream",
           "kind": "fn",
           "startLine": 27,
-          "endLine": 140,
-          "tokens": 903
+          "endLine": 158,
+          "tokens": 1124
         },
         {
           "name": "btnText",
           "kind": "fn",
-          "startLine": 141,
-          "endLine": 144,
+          "startLine": 159,
+          "endLine": 162,
           "tokens": 35
         },
         {
           "name": "renderPage",
           "kind": "fn",
-          "startLine": 145,
-          "endLine": 851,
-          "tokens": 7528
+          "startLine": 163,
+          "endLine": 924,
+          "tokens": 8237
         }
       ]
     },
@@ -42042,11 +42042,11 @@
     },
     "pcs-backend/app/services/import_service.py": {
       "description": "P3.2 SIM-10：PRO/II + Excel 导入预览与落库服务（spec V1.6 §3.2 + §5.5）。",
-      "tokens": 13075,
-      "hash": "091a914656040b82",
-      "size": 53708,
-      "mtimeMs": 1797861404351.1978,
-      "updatedAt": "2026-12-21T13:56:44.409Z",
+      "tokens": 13187,
+      "hash": "e904c7b35b94914b",
+      "size": 54102,
+      "mtimeMs": 1797869352554.6038,
+      "updatedAt": "2026-12-21T16:09:12.610Z",
       "source": "hook",
       "symbols": [
         {
@@ -42144,42 +42144,42 @@
           "name": "ImportService",
           "kind": "class",
           "startLine": 385,
-          "endLine": 1089,
-          "tokens": 7939
+          "endLine": 1097,
+          "tokens": 8052
         },
         {
           "name": "_SimImportModel",
           "kind": "fn",
-          "startLine": 1090,
-          "endLine": 1096,
+          "startLine": 1098,
+          "endLine": 1104,
           "tokens": 35
         },
         {
           "name": "_entry_to_stream_create",
           "kind": "fn",
-          "startLine": 1097,
-          "endLine": 1118,
+          "startLine": 1105,
+          "endLine": 1126,
           "tokens": 195
         },
         {
           "name": "_entry_atmosphere_pa",
           "kind": "fn",
-          "startLine": 1119,
-          "endLine": 1140,
+          "startLine": 1127,
+          "endLine": 1148,
           "tokens": 202
         },
         {
           "name": "write_temp_upload",
           "kind": "fn",
-          "startLine": 1141,
-          "endLine": 1224,
+          "startLine": 1149,
+          "endLine": 1232,
           "tokens": 672
         },
         {
           "name": "generate_excel_template",
           "kind": "fn",
-          "startLine": 1225,
-          "endLine": 1283,
+          "startLine": 1233,
+          "endLine": 1291,
           "tokens": 488
         }
       ]
@@ -42551,19 +42551,19 @@
     },
     "pcs-frontend/src/api/stream.ts": {
       "description": "SIM 物流 API 客户端（P9B-3 · T6/T7/T8 扩展）。",
-      "tokens": 2656,
-      "hash": "c1faf5ff9b8fed96",
-      "size": 12304,
-      "mtimeMs": 1797269254862.2134,
-      "updatedAt": "2026-12-14T17:27:34.913Z",
+      "tokens": 2756,
+      "hash": "ccbf2f566d5d7ce8",
+      "size": 12702,
+      "mtimeMs": 1797869547942.3567,
+      "updatedAt": "2026-12-21T16:12:28.000Z",
       "source": "hook",
       "symbols": [
         {
           "name": "StreamListFilters",
           "kind": "section",
           "startLine": 52,
-          "endLine": 266,
-          "tokens": 2134
+          "endLine": 274,
+          "tokens": 2233
         }
       ]
     },
@@ -42679,11 +42679,11 @@
     },
     "pcs-frontend/src/pages/sim/tabs/StreamCompositionTab.tsx": {
       "description": "物流详情 —— 「组成」Tab（SPEC §7.7.2 · P9B-3 · T8）。",
-      "tokens": 716,
-      "hash": "f0a8cf2dea92395c",
-      "size": 3002,
-      "mtimeMs": 1793641310105.1125,
-      "updatedAt": "2026-11-02T17:41:50.154Z",
+      "tokens": 806,
+      "hash": "564c7cfcea3ac966",
+      "size": 3326,
+      "mtimeMs": 1797869548999.389,
+      "updatedAt": "2026-12-21T16:12:29.058Z",
       "source": "hook",
       "symbols": [
         {
@@ -42697,8 +42697,8 @@
           "name": "StreamCompositionTab",
           "kind": "fn",
           "startLine": 21,
-          "endLine": 74,
-          "tokens": 568
+          "endLine": 84,
+          "tokens": 658
         }
       ]
     },
@@ -42834,19 +42834,19 @@
     },
     "pcs-frontend/tests/pages/sim/streamDetailTabs.test.tsx": {
       "description": "物流详情页 7 Tab 测试（SPEC §7.7.2 · P9B-3 · T8）。",
-      "tokens": 1641,
-      "hash": "ef16ad70c92aa00f",
-      "size": 6367,
-      "mtimeMs": 1793641366416.5652,
-      "updatedAt": "2026-11-02T17:42:46.459Z",
+      "tokens": 1956,
+      "hash": "7ac3cabb682b852f",
+      "size": 7967,
+      "mtimeMs": 1797869595739.7827,
+      "updatedAt": "2026-12-21T16:13:15.795Z",
       "source": "hook",
       "symbols": [
         {
           "name": "clickTab",
           "kind": "fn",
-          "startLine": 122,
-          "endLine": 192,
-          "tokens": 685
+          "startLine": 105,
+          "endLine": 221,
+          "tokens": 1134
         }
       ]
     },
@@ -61402,11 +61402,11 @@
     },
     "pcs-backend/app/services/proii_parser.py": {
       "description": "P3.2 SIM-2：PRO/II .inp + .out 双文件解析器（spec V1.6 §3.2 + §3.3.2）。",
-      "tokens": 34451,
-      "hash": "33c148c58764d6ed",
-      "size": 132758,
-      "mtimeMs": 1797861057004.5974,
-      "updatedAt": "2026-12-21T13:50:57.067Z",
+      "tokens": 34624,
+      "hash": "3c0bc73eac9ec4de",
+      "size": 133579,
+      "mtimeMs": 1797903169300.513,
+      "updatedAt": "2026-12-22T01:32:49.362Z",
       "source": "hook",
       "symbols": [
         {
@@ -61616,8 +61616,8 @@
           "name": "_parse_compositions_text",
           "kind": "fn",
           "startLine": 1258,
-          "endLine": 3330,
-          "tokens": 21622
+          "endLine": 3341,
+          "tokens": 21795
         }
       ]
     },
@@ -69941,11 +69941,11 @@
     },
     "pcs-frontend/tests/mocks/contract_debt_193.test.ts": {
       "description": "**14 条 mock ↔ 契约欠账已还**（TODO-193 · P10-H · T3）。",
-      "tokens": 2616,
-      "hash": "37cd7875b7677424",
-      "size": 10226,
-      "mtimeMs": 1796900156300.898,
-      "updatedAt": "2026-12-10T10:55:56.360Z",
+      "tokens": 2874,
+      "hash": "e289df2cc8613e3f",
+      "size": 11291,
+      "mtimeMs": 1797869802463.187,
+      "updatedAt": "2026-12-21T16:16:42.521Z",
       "source": "hook",
       "symbols": [
         {
@@ -69973,8 +69973,8 @@
           "name": "expectContract",
           "kind": "fn",
           "startLine": 82,
-          "endLine": 252,
-          "tokens": 1796
+          "endLine": 276,
+          "tokens": 2049
         }
       ]
     },
@@ -75705,11 +75705,11 @@
     },
     "pcs-frontend/src/mocks/domains/streams.ts": {
       "description": "MSW mock —— **物流（SIM）**（dev-only）。",
-      "tokens": 2567,
-      "hash": "d19ca01fd54637ff",
-      "size": 10606,
-      "mtimeMs": 1797269209920.951,
-      "updatedAt": "2026-12-14T17:26:49.973Z",
+      "tokens": 2784,
+      "hash": "54c24a5ae721711b",
+      "size": 11378,
+      "mtimeMs": 1797869570576.0415,
+      "updatedAt": "2026-12-21T16:12:50.627Z",
       "source": "hook"
     },
     "docs/PCS-NOTE-SPEC-batch-endpoint-404-2026-12-14.md": {
@@ -87211,11 +87211,11 @@
     },
     "pcs-backend/tests/services/test_proii_out_import.py": {
       "description": "PRO/II `.out` 单文件导入解析（仅 .out，无 .inp）。",
-      "tokens": 1734,
-      "hash": "d5f81322d9a254d2",
-      "size": 6184,
-      "mtimeMs": 1797861544797.769,
-      "updatedAt": "2026-12-21T13:59:04.854Z",
+      "tokens": 2122,
+      "hash": "a7fb576a760215b0",
+      "size": 7649,
+      "mtimeMs": 1797903171874.4976,
+      "updatedAt": "2026-12-22T01:32:51.945Z",
       "source": "hook",
       "symbols": [
         {
@@ -87226,46 +87226,60 @@
           "tokens": 47
         },
         {
-          "name": "_write_out",
+          "name": "_right_row",
           "kind": "fn",
           "startLine": 16,
-          "endLine": 24,
+          "endLine": 20,
+          "tokens": 46
+        },
+        {
+          "name": "_write_out",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 29,
           "tokens": 73
         },
         {
           "name": "test_out_only_known_non_petroleum_composition_and_properties",
           "kind": "fn",
-          "startLine": 25,
-          "endLine": 67,
+          "startLine": 30,
+          "endLine": 72,
           "tokens": 468
         },
         {
           "name": "test_out_only_pseudo_component_preserved_with_warning",
           "kind": "fn",
-          "startLine": 68,
-          "endLine": 101,
+          "startLine": 73,
+          "endLine": 106,
           "tokens": 308
         },
         {
           "name": "test_out_only_mdea_alias_and_energy_density_mapping",
           "kind": "fn",
-          "startLine": 102,
-          "endLine": 128,
+          "startLine": 107,
+          "endLine": 133,
           "tokens": 298
         },
         {
           "name": "test_out_only_missing_and_invalid_composition_warn",
           "kind": "fn",
-          "startLine": 129,
-          "endLine": 152,
+          "startLine": 134,
+          "endLine": 157,
           "tokens": 291
         },
         {
           "name": "test_out_only_skips_non_stream_rows",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 170,
+          "startLine": 158,
+          "endLine": 176,
           "tokens": 195
+        },
+        {
+          "name": "test_out_only_right_aligned_columns_keep_leading_digits",
+          "kind": "fn",
+          "startLine": 177,
+          "endLine": 203,
+          "tokens": 343
         }
       ]
     },
@@ -87539,6 +87553,56 @@
       "mtimeMs": 1797861825439.698,
       "updatedAt": "2026-12-21T14:03:45.495Z",
       "source": "hook"
+    },
+    "pcs-backend/alembic/versions/p10_037_stream_obsolete_fields.py": {
+      "description": "p10_037：streams 增补作废元数据列.",
+      "tokens": 676,
+      "hash": "bfafdebd8e2789d5",
+      "size": 2610,
+      "mtimeMs": 1797869356841.7705,
+      "updatedAt": "2026-12-21T16:09:16.896Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 83,
+          "tokens": 492
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 89,
+          "tokens": 58
+        }
+      ]
+    },
+    "pcs-frontend/tests/pages/sim/StreamDetailObsolete.test.tsx": {
+      "description": "物流详情页「弃用」按钮 ⇒ 作废流程（POST /streams/{id}/obsolete）。",
+      "tokens": 936,
+      "hash": "4937bc30403fbf78",
+      "size": 3415,
+      "mtimeMs": 1797902637703.0286,
+      "updatedAt": "2026-12-22T01:23:57.800Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "makeStream",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 56,
+          "tokens": 384
+        },
+        {
+          "name": "renderDetail",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 101,
+          "tokens": 411
+        }
+      ]
     }
   }
 }

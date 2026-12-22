@@ -3037,6 +3037,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/streams/{stream_id}/obsolete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Obsolete Stream
+         * @description 任意非 OBSOLETE 态 → OBSOLETE（作废）。
+         *
+         *     body.reason 必填（作废原因写入 audit 与 obsoleted_reason）。
+         *     DRAFT 物流应直接 DELETE；已提交/签署的物流走本端点。
+         *     ACL：DESIGNER / PROCESS_CONTROLLER / APPROVER / SYSTEM_ADMIN
+         */
+        post: operations["obsolete_stream_api_v1_streams__stream_id__obsolete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/streams/{stream_id}/properties": {
         parameters: {
             query?: never;
@@ -16063,6 +16087,17 @@ export interface components {
             reason: string;
         };
         /**
+         * ObsoleteStreamRequest
+         * @description 物流作废请求体（reason 必填）。
+         */
+        ObsoleteStreamRequest: {
+            /**
+             * Reason
+             * @description 作废原因（必填，写入 audit）
+             */
+            reason: string;
+        };
+        /**
          * OpenChannelCreateRequest
          * @description POST /open-channel/results 直接创建请求（不走 calc）。
          *
@@ -23025,6 +23060,13 @@ export interface components {
              * @description 该行 press（MPaG）的基准大气压 Pa（写入时钉死）；NULL = 未钉死（回落项目当前 BEDD 基准）
              */
             atmosphere_pa?: number | null;
+            /**
+             * Component Names
+             * @description 组成键（CAS / 合成键）→ 化学显示名（只读派生）
+             */
+            component_names?: {
+                [key: string]: string;
+            };
         };
         /**
          * StreamSignStatus
@@ -32036,6 +32078,43 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    obsolete_stream_api_v1_streams__stream_id__obsolete_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                stream_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObsoleteStreamRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamTransitionResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

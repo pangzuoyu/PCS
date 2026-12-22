@@ -6,7 +6,8 @@
 - GET    /api/v1/projects/{project_id}/streams          # 列表（按 case_type 可选过滤）
 - GET    /api/v1/streams/{stream_id}                    # 单条
 - PATCH  /api/v1/streams/{stream_id}                    # 部分更新
-- DELETE /api/v1/streams/{stream_id}                    # 删除（204）
+- DELETE /api/v1/streams/{stream_id}                    # 删除（仅 DRAFT，204）
+- POST   /api/v1/streams/{stream_id}/obsolete           # 作废（reason 必填）
 
 状态点端点（SIM-8）：
 - POST   /api/v1/streams/{stream_id}/state-points       # 创建（201 + StreamStatePointResponse）
@@ -62,6 +63,8 @@ from app.schemas.stream import (
 )
 from app.schemas.stream_review_log import ReviewLogItem
 from app.services.atmosphere import resolve_atmosphere_pa
+from app.services.component_cas import name_for_cas
+from app.services.component_name_resolver import is_synthetic_composition_key
 from app.services.conflict_resolver import ConflictResolver
 from app.services.exceptions import PcsError
 from app.services.property_auto_complete import PropertyAutoCompleter
@@ -153,6 +156,14 @@ class TransitionRequest(BaseModel):
     )
 
 
+class ObsoleteStreamRequest(BaseModel):
+    """物流作废请求体（reason 必填）。"""
+
+    reason: str = Field(
+        ..., min_length=1, max_length=500, description="作废原因（必填，写入 audit）"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -213,6 +224,16 @@ def _to_response_dict(stream: Stream) -> dict[str, Any]:
     data["last_changed_at"] = (
         stream.last_changed_at.isoformat() if stream.last_changed_at else None
     )
+    # 组成化学名（CAS / 合成键 → 显示名；未知键不出现，前端显示 —）
+    names: dict[str, str] = {}
+    for key in (stream.composition_json or {}):
+        if is_synthetic_composition_key(key):
+            names[key] = key.split(":", 1)[1]
+        else:
+            name = name_for_cas(key)
+            if name:
+                names[key] = name
+    data["component_names"] = names
     return data
 
 
@@ -869,6 +890,29 @@ async def mark_stale_stream(
     )
 
 
+@router.post(
+    "/streams/{stream_id}/obsolete",
+    response_model=StreamTransitionResponse,  # P10-H · TODO-199
+    response_model_exclude_unset=True,
+)
+async def obsolete_stream(
+    stream_id: uuid.UUID,
+    req: ObsoleteStreamRequest,
+    user: Annotated[_Actor, Depends(current_actor)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> dict[str, Any]:
+    """任意非 OBSOLETE 态 → OBSOLETE（作废）。
+
+    body.reason 必填（作废原因写入 audit 与 obsoleted_reason）。
+    DRAFT 物流应直接 DELETE；已提交/签署的物流走本端点。
+    ACL：DESIGNER / PROCESS_CONTROLLER / APPROVER / SYSTEM_ADMIN
+    """
+    require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "APPROVER", "SYSTEM_ADMIN")
+    return await _transition_endpoint(
+        stream_id, StateTransition.OBSOLETE, user, db, reason=req.reason
+    )
+
+
 # ---------------------------------------------------------------------------
 # SIM-26：物性 JSON 字段查询 + 物性补全估算（不入库）
 # ---------------------------------------------------------------------------
@@ -881,6 +925,54 @@ class EstimatePropertiesRequest(BaseModel):
         default_factory=list,
         description="CAS 号列表（每条调用 PropertyAutoCompleter.complete）",
     )
+
+
+#: Stream 标量物性列 → 物性袋键（未列出的列不进物性页：组成/流量/工况另页显示）。
+_STREAM_PROPERTY_COLUMNS: tuple[tuple[str, str], ...] = (
+    ("molecular_weight", "mw"),
+    ("critical_temp", "tc_k"),
+    ("critical_press", "pc_pa"),
+    ("vapor_fraction", "vapor_fraction"),
+    ("liquid_fraction", "liquid_fraction"),
+    ("liquid_density", "liquid_density"),
+    ("liquid_viscosity_dynamic", "liquid_viscosity_dynamic"),
+    ("liquid_viscosity_kinematic", "liquid_viscosity_kinematic"),
+    ("liquid_thermal_conductivity", "liquid_thermal_conductivity"),
+    ("liquid_specific_heat", "liquid_specific_heat"),
+    ("liquid_surface_tension", "liquid_surface_tension"),
+    ("liquid_compressibility_factor", "liquid_compressibility_factor"),
+    ("liquid_std_density", "liquid_std_density"),
+    ("vapor_mw", "vapor_mw"),
+    ("vapor_density", "vapor_density"),
+    ("vapor_z", "vapor_z"),
+    ("vapor_cp", "vapor_cp"),
+    ("vapor_viscosity", "vapor_viscosity"),
+    ("vapor_thermal_cond", "vapor_thermal_cond"),
+    ("enthalpy", "enthalpy"),
+    ("entropy", "entropy"),
+    ("energy_flow_mw", "energy_flow_mw"),
+    ("enthalpy_flow_kw", "enthalpy_flow_kw"),
+    ("molar_density", "molar_density"),
+    ("api_gravity", "api_gravity"),
+    ("specific_gravity", "specific_gravity"),
+    ("watson_k", "watson_k"),
+    ("rvp", "rvp"),
+    ("tvp", "tvp"),
+    ("flash_point", "flash_point"),
+    ("bulk_density_min", "bulk_density_min"),
+    ("bulk_density_max", "bulk_density_max"),
+    ("true_density", "true_density"),
+)
+
+
+def _derive_stream_properties(stream: Stream) -> dict[str, float]:
+    """从 Stream 标量物性列派生物性袋（仅非空值）。"""
+    out: dict[str, float] = {}
+    for column, key in _STREAM_PROPERTY_COLUMNS:
+        value = getattr(stream, column, None)
+        if value is not None:
+            out[key] = value
+    return out
 
 
 @router.get(
@@ -906,11 +998,15 @@ async def get_stream_properties(
     """
     require_roles(user, "DESIGNER", "PROCESS_CONTROLLER", "SYSTEM_ADMIN")
     stream = await _load_stream_guarded(db, stream_id, user)
+    # 导入路径把物性写在 Stream 标量列（而非 4 个 JSON 袋）⇒ 袋为空时从标量列派生，
+    # 避免详情页「物性」Tab 对已导入物流显示（无数据）。
+    user_provided = stream.user_provided_properties_json or _derive_stream_properties(stream) or None
+    effective = stream.effective_properties_json or user_provided
     return {
         "stream_id": str(stream.stream_id),
-        "user_provided": stream.user_provided_properties_json,
+        "user_provided": user_provided,
         "calculated": stream.calculated_properties_json,
-        "effective": stream.effective_properties_json,
+        "effective": effective,
         "conflict_resolutions": stream.conflict_resolutions_json,
     }
 
