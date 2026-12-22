@@ -33,6 +33,12 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
+import {
+  COMPUTE_HEADER_STYLE,
+  COMPUTE_PAGE_STYLE,
+  COMPUTE_PANE_STYLE,
+  COMPUTE_SPLIT_ROW_STYLE,
+} from '../../components/common/computeLayout';
 import { vesselApi } from '../../api/vessel';
 import { streamApi } from '../../api/stream';
 import { useProjectScope } from '../../hooks/useProjectScope';
@@ -233,7 +239,8 @@ export function VesselComputePage({
   }
 
   return (
-    <div data-testid="vessel-compute-page">
+    <div data-testid="vessel-compute-page" style={COMPUTE_PAGE_STYLE}>
+      <div style={COMPUTE_HEADER_STYLE}>
       <PageHeader
         title="VESSEL 容器计算"
         module="VESSEL"
@@ -248,9 +255,10 @@ export function VesselComputePage({
           </Button>
         }
       />
+      </div>
 
-      <Row gutter={16}>
-        <Col span={10}>
+      <Row gutter={16} style={COMPUTE_SPLIT_ROW_STYLE}>
+        <Col span={10} style={COMPUTE_PANE_STYLE}>
           <Card title="输入条件" size="small">
             <Form layout="vertical">
               <Form.Item label="物流" required>
@@ -444,7 +452,7 @@ export function VesselComputePage({
           </Card>
         </Col>
 
-        <Col span={14}>
+        <Col span={14} style={COMPUTE_PANE_STYLE}>
           <Card title="结果" size="small" data-testid="vessel-result-card">
             <Spin spinning={calculating}>
             {error && (

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-22T01:32:51.945Z",
-    "fileCount": 2274,
+    "lastScanned": "2026-12-22T04:26:30.636Z",
+    "fileCount": 2278,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "937cc9a864c8c8f8cecc30ef49a1892839109a9c7c6c85c4faa90c65748631f3",
-    "storeUpdatedAt": "2026-12-22T01:32:51.961Z",
-    "rootHash": "9a74fbc57f600511"
+    "renderedHash": "022e7f76cc657eaa1734dc5e6d83103b2b0647cfe9521ca80aa44cfdc16b898e",
+    "storeUpdatedAt": "2026-12-22T04:26:30.654Z",
+    "rootHash": "ab1f6487becea3e2"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -71071,223 +71071,223 @@
     },
     "pcs-frontend/src/pages/vessel/VesselComputePage.tsx": {
       "description": "VesselComputePage — VESSEL 容器计算界面（P5-1-4 / Task 5）。",
-      "tokens": 5084,
-      "hash": "6955775d4019ac7f",
-      "size": 18717,
-      "mtimeMs": 1797036478913.389,
-      "updatedAt": "2026-12-12T00:47:58.973Z",
+      "tokens": 5360,
+      "hash": "f1ea1880609a26b5",
+      "size": 19798,
+      "mtimeMs": 1797913586595.203,
+      "updatedAt": "2026-12-22T04:26:26.662Z",
       "source": "hook",
       "symbols": [
         {
           "name": "StreamLite",
           "kind": "section",
-          "startLine": 47,
-          "endLine": 53,
-          "tokens": 40
+          "startLine": 55,
+          "endLine": 68,
+          "tokens": 89
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 54,
-          "endLine": 63,
+          "startLine": 69,
+          "endLine": 78,
           "tokens": 85
         },
         {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 64,
-          "endLine": 67,
+          "startLine": 79,
+          "endLine": 82,
           "tokens": 20
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 68,
-          "endLine": 79,
+          "startLine": 83,
+          "endLine": 94,
           "tokens": 128
         },
         {
           "name": "coerceNum",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 114,
+          "startLine": 95,
+          "endLine": 129,
           "tokens": 246
         },
         {
           "name": "VesselComputePage",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 505,
-          "tokens": 3993
+          "startLine": 130,
+          "endLine": 533,
+          "tokens": 4140
         },
         {
           "name": "NumberRowProps",
           "kind": "section",
-          "startLine": 506,
-          "endLine": 513,
+          "startLine": 534,
+          "endLine": 541,
           "tokens": 40
         },
         {
           "name": "NumberRow",
           "kind": "fn",
-          "startLine": 514,
-          "endLine": 533,
+          "startLine": 542,
+          "endLine": 561,
           "tokens": 102
         },
         {
           "name": "renderCheckTag",
           "kind": "fn",
-          "startLine": 534,
-          "endLine": 541,
+          "startLine": 562,
+          "endLine": 569,
           "tokens": 91
         }
       ]
     },
     "pcs-frontend/src/pages/sep_equip/SepEquipComputePage.tsx": {
       "description": "SepEquipComputePage — SEP_EQUIP 分离设备计算界面（P5-2-4 / Task 12）。",
-      "tokens": 4406,
-      "hash": "d50ec04dbe4011c9",
-      "size": 16264,
-      "mtimeMs": 1797036491818.1753,
-      "updatedAt": "2026-12-12T00:48:11.870Z",
+      "tokens": 4669,
+      "hash": "7c6271d73e79424b",
+      "size": 17256,
+      "mtimeMs": 1797913588640.1438,
+      "updatedAt": "2026-12-22T04:26:28.704Z",
       "source": "hook",
       "symbols": [
         {
           "name": "StreamLite",
           "kind": "section",
-          "startLine": 45,
-          "endLine": 51,
-          "tokens": 40
+          "startLine": 53,
+          "endLine": 65,
+          "tokens": 89
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 52,
-          "endLine": 62,
+          "startLine": 66,
+          "endLine": 76,
           "tokens": 113
         },
         {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 63,
-          "endLine": 66,
+          "startLine": 77,
+          "endLine": 80,
           "tokens": 20
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 113,
+          "startLine": 81,
+          "endLine": 127,
           "tokens": 346
         },
         {
           "name": "SepEquipComputePage",
           "kind": "fn",
-          "startLine": 114,
-          "endLine": 318,
-          "tokens": 1788
+          "startLine": 128,
+          "endLine": 344,
+          "tokens": 1916
         },
         {
           "name": "DeviceParamsFieldsProps",
           "kind": "section",
-          "startLine": 319,
-          "endLine": 326,
+          "startLine": 345,
+          "endLine": 352,
           "tokens": 68
         },
         {
           "name": "DeviceParamsFields",
           "kind": "fn",
-          "startLine": 327,
-          "endLine": 483,
+          "startLine": 353,
+          "endLine": 509,
           "tokens": 1414
         },
         {
           "name": "NumberFieldProps",
           "kind": "section",
-          "startLine": 484,
-          "endLine": 490,
+          "startLine": 510,
+          "endLine": 516,
           "tokens": 35
         },
         {
           "name": "NumberField",
           "kind": "fn",
-          "startLine": 491,
-          "endLine": 508,
+          "startLine": 517,
+          "endLine": 534,
           "tokens": 92
         },
         {
           "name": "renderResultValue",
           "kind": "fn",
-          "startLine": 509,
-          "endLine": 530,
+          "startLine": 535,
+          "endLine": 556,
           "tokens": 168
         }
       ]
     },
     "pcs-frontend/src/pages/cv/CvComputePage.tsx": {
       "description": "CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。",
-      "tokens": 4185,
-      "hash": "33f0b0ee754714c3",
-      "size": 16281,
-      "mtimeMs": 1797150569956.847,
-      "updatedAt": "2026-12-13T08:29:30.009Z",
+      "tokens": 4479,
+      "hash": "b928536e7f5d8c43",
+      "size": 17337,
+      "mtimeMs": 1797913590575.0881,
+      "updatedAt": "2026-12-22T04:26:30.636Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PcsErrorEnvelope",
           "kind": "section",
-          "startLine": 42,
-          "endLine": 45,
+          "startLine": 50,
+          "endLine": 53,
           "tokens": 20
         },
         {
           "name": "extractPcsError",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 54,
+          "startLine": 54,
+          "endLine": 62,
           "tokens": 96
         },
         {
           "name": "coerceNum",
           "kind": "fn",
-          "startLine": 55,
-          "endLine": 59,
+          "startLine": 63,
+          "endLine": 67,
           "tokens": 49
         },
         {
           "name": "StreamLite",
           "kind": "section",
-          "startLine": 60,
-          "endLine": 70,
-          "tokens": 69
+          "startLine": 68,
+          "endLine": 79,
+          "tokens": 78
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 71,
-          "endLine": 83,
+          "startLine": 80,
+          "endLine": 92,
           "tokens": 111
         },
         {
           "name": "NumberField",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 112,
+          "startLine": 93,
+          "endLine": 121,
           "tokens": 146
         },
         {
           "name": "BoolTag",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 116,
+          "startLine": 122,
+          "endLine": 125,
           "tokens": 46
         },
         {
           "name": "CvComputePage",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 423,
-          "tokens": 3301
+          "startLine": 126,
+          "endLine": 453,
+          "tokens": 3499
         }
       ]
     },
@@ -87601,6 +87601,139 @@
           "startLine": 57,
           "endLine": 101,
           "tokens": 411
+        }
+      ]
+    },
+    "pcs-frontend/src/components/common/computeLayout.ts": {
+      "description": "计算模块两栏布局共用样式：",
+      "tokens": 157,
+      "hash": "57d5c06576361e3d",
+      "size": 633,
+      "mtimeMs": 1797913565576.8142,
+      "updatedAt": "2026-12-22T04:26:05.634Z",
+      "source": "hook"
+    },
+    "pcs-frontend/src/pages/flash/FlashComputePage.tsx": {
+      "description": "FlashComputePage — FLASH 计算界面（P45-3-4 / Task 31）。",
+      "tokens": 3048,
+      "hash": "8026a1c580fa225c",
+      "size": 11323,
+      "mtimeMs": 1797913575139.5352,
+      "updatedAt": "2026-12-22T04:26:15.195Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "StreamLite",
+          "kind": "section",
+          "startLine": 53,
+          "endLine": 58,
+          "tokens": 26
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 59,
+          "endLine": 83,
+          "tokens": 249
+        },
+        {
+          "name": "defaultMockResult",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 99,
+          "tokens": 131
+        },
+        {
+          "name": "FlashComputePage",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 351,
+          "tokens": 2294
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/pipe/PipeComputePage.tsx": {
+      "description": "PipeComputePage — PIPE 计算界面（P45-3-5 / Task 32）。",
+      "tokens": 4224,
+      "hash": "5f232c23609d8329",
+      "size": 15603,
+      "mtimeMs": 1797913580055.3923,
+      "updatedAt": "2026-12-22T04:26:20.114Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PipeClassLite",
+          "kind": "section",
+          "startLine": 52,
+          "endLine": 63,
+          "tokens": 72
+        },
+        {
+          "name": "StreamLite",
+          "kind": "section",
+          "startLine": 64,
+          "endLine": 70,
+          "tokens": 34
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 71,
+          "endLine": 91,
+          "tokens": 172
+        },
+        {
+          "name": "defaultMockResult",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 104,
+          "tokens": 146
+        },
+        {
+          "name": "PipeComputePage",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 413,
+          "tokens": 3437
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/pump/PumpComputePage.tsx": {
+      "description": "PumpComputePage — PUMP 计算界面（P45-3-7 / Task 34）。",
+      "tokens": 4312,
+      "hash": "bf2545ff3fc3b814",
+      "size": 15674,
+      "mtimeMs": 1797913581762.3428,
+      "updatedAt": "2026-12-22T04:26:21.819Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "StreamLite",
+          "kind": "section",
+          "startLine": 45,
+          "endLine": 50,
+          "tokens": 26
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 51,
+          "endLine": 69,
+          "tokens": 220
+        },
+        {
+          "name": "defaultMockResult",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 91,
+          "tokens": 258
+        },
+        {
+          "name": "PumpComputePage",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 408,
+          "tokens": 3479
         }
       ]
     }

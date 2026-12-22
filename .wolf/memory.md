@@ -8800,3 +8800,28 @@
 | 09:32 | Edited pcs-backend/app/services/proii_parser.py | modified len() | ~305 |
 | 09:32 | Edited pcs-backend/app/services/proii_parser.py | modified zip() | ~64 |
 | 09:32 | Edited pcs-backend/tests/services/test_proii_out_import.py | expanded (+6 lines) | ~140 |
+| 12:26 | Created pcs-frontend/src/components/common/computeLayout.ts | — | ~157 |
+| 12:26 | Edited pcs-frontend/src/pages/flash/FlashComputePage.tsx | expanded (+6 lines) | ~62 |
+| 12:26 | Edited pcs-frontend/src/pages/flash/FlashComputePage.tsx | 2→3 lines | ~37 |
+| 12:26 | Edited pcs-frontend/src/pages/flash/FlashComputePage.tsx | 4→5 lines | ~37 |
+| 12:26 | Edited pcs-frontend/src/pages/flash/FlashComputePage.tsx | 2→2 lines | ~36 |
+| 12:26 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | expanded (+6 lines) | ~62 |
+| 12:26 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 2→3 lines | ~37 |
+| 12:26 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 4→5 lines | ~37 |
+| 12:26 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | 2→2 lines | ~35 |
+| 12:26 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | expanded (+6 lines) | ~62 |
+| 12:26 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 2→3 lines | ~37 |
+| 12:26 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 4→5 lines | ~37 |
+| 12:26 | Edited pcs-frontend/src/pages/pump/PumpComputePage.tsx | 2→2 lines | ~35 |
+| 12:26 | Edited pcs-frontend/src/pages/vessel/VesselComputePage.tsx | expanded (+6 lines) | ~62 |
+| 12:26 | Edited pcs-frontend/src/pages/vessel/VesselComputePage.tsx | 5→6 lines | ~57 |
+| 12:26 | Edited pcs-frontend/src/pages/vessel/VesselComputePage.tsx | 4→5 lines | ~37 |
+| 12:26 | Edited pcs-frontend/src/pages/vessel/VesselComputePage.tsx | 2→2 lines | ~36 |
+| 12:26 | Edited pcs-frontend/src/pages/sep_equip/SepEquipComputePage.tsx | expanded (+6 lines) | ~62 |
+| 12:26 | Edited pcs-frontend/src/pages/sep_equip/SepEquipComputePage.tsx | 5→6 lines | ~60 |
+| 12:26 | Edited pcs-frontend/src/pages/sep_equip/SepEquipComputePage.tsx | 4→5 lines | ~37 |
+| 12:26 | Edited pcs-frontend/src/pages/sep_equip/SepEquipComputePage.tsx | 2→2 lines | ~37 |
+| 12:26 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | expanded (+6 lines) | ~62 |
+| 12:26 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 4→5 lines | ~46 |
+| 12:26 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 4→5 lines | ~37 |
+| 12:26 | Edited pcs-frontend/src/pages/cv/CvComputePage.tsx | 2→2 lines | ~35 |

@@ -33,6 +33,12 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
+import {
+  COMPUTE_HEADER_STYLE,
+  COMPUTE_PAGE_STYLE,
+  COMPUTE_PANE_STYLE,
+  COMPUTE_SPLIT_ROW_STYLE,
+} from '../../components/common/computeLayout';
 import type { PumpDpSegment, PumpInput, PumpResult } from '../../types/pump';
 import type { StrictColumns } from '../../types/strictColumns';
 
@@ -128,7 +134,8 @@ export function PumpComputePage({ streams, onCalculate, onCreateOutletStream }: 
   ];
 
   return (
-    <div data-testid="pump-compute-page">
+    <div data-testid="pump-compute-page" style={COMPUTE_PAGE_STYLE}>
+      <div style={COMPUTE_HEADER_STYLE}>
       <PageHeader
         title="PUMP 计算"
         module="PUMP"
@@ -148,9 +155,10 @@ export function PumpComputePage({ streams, onCalculate, onCreateOutletStream }: 
           </Space>
         }
       />
+      </div>
 
-      <Row gutter={16}>
-        <Col span={10}>
+      <Row gutter={16} style={COMPUTE_SPLIT_ROW_STYLE}>
+        <Col span={10} style={COMPUTE_PANE_STYLE}>
           <Card title="输入条件" size="small">
             <Tabs
               data-testid="pump-input-tabs"
@@ -331,7 +339,7 @@ export function PumpComputePage({ streams, onCalculate, onCreateOutletStream }: 
           </Card>
         </Col>
 
-        <Col span={14}>
+        <Col span={14} style={COMPUTE_PANE_STYLE}>
           <Card title="结果" size="small" data-testid="pump-result-card">
             {error && (
               <Alert type="error" message={error} data-testid="pump-error" style={{ marginBottom: 12 }} />

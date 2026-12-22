@@ -33,6 +33,12 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
+import {
+  COMPUTE_HEADER_STYLE,
+  COMPUTE_PAGE_STYLE,
+  COMPUTE_PANE_STYLE,
+  COMPUTE_SPLIT_ROW_STYLE,
+} from '../../components/common/computeLayout';
 import { sepEquipApi, type SepEquipCalculateResponse } from '../../api/sepEquip';
 import { streamApi } from '../../api/stream';
 import { useProjectScope } from '../../hooks/useProjectScope';
@@ -239,7 +245,8 @@ export function SepEquipComputePage({
   }
 
   return (
-    <div data-testid="sep-equip-compute-page">
+    <div data-testid="sep-equip-compute-page" style={COMPUTE_PAGE_STYLE}>
+      <div style={COMPUTE_HEADER_STYLE}>
       <PageHeader
         title="SEP_EQUIP 分离设备计算"
         module="SEP_EQUIP"
@@ -254,9 +261,10 @@ export function SepEquipComputePage({
           </Button>
         }
       />
+      </div>
 
-      <Row gutter={16}>
-        <Col span={10}>
+      <Row gutter={16} style={COMPUTE_SPLIT_ROW_STYLE}>
+        <Col span={10} style={COMPUTE_PANE_STYLE}>
           <Card title="输入条件" size="small">
             <Form layout="vertical">
               <Form.Item label="物流" required>
@@ -299,7 +307,7 @@ export function SepEquipComputePage({
           </Card>
         </Col>
 
-        <Col span={14}>
+        <Col span={14} style={COMPUTE_PANE_STYLE}>
           <Card title="结果" size="small" data-testid="sep-equip-result-card">
             <Spin spinning={calculating}>
               {error && (

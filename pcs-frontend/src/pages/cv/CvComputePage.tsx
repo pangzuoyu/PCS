@@ -28,6 +28,12 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
+import {
+  COMPUTE_HEADER_STYLE,
+  COMPUTE_PAGE_STYLE,
+  COMPUTE_PANE_STYLE,
+  COMPUTE_SPLIT_ROW_STYLE,
+} from '../../components/common/computeLayout';
 import { cvApi } from '../../api/cv';
 import { streamApi } from '../../api/stream';
 import { useProjectScope } from '../../hooks/useProjectScope';
@@ -266,7 +272,8 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
   }
 
   return (
-    <div data-testid="cv-compute-page">
+    <div data-testid="cv-compute-page" style={COMPUTE_PAGE_STYLE}>
+      <div style={COMPUTE_HEADER_STYLE}>
       <PageHeader
         title="CV 控制阀计算"
         actions={
@@ -280,9 +287,10 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
           </Button>
         }
       />
+      </div>
 
-      <Row gutter={16}>
-        <Col span={10}>
+      <Row gutter={16} style={COMPUTE_SPLIT_ROW_STYLE}>
+        <Col span={10} style={COMPUTE_PANE_STYLE}>
           <Card title="输入条件（IEC 60534-2-1 + C-24 Masonelian fl）" size="small">
             <Form layout="vertical">
               <Form.Item label="源物流（outlet.upstream_stream_id 锚点）" required>
@@ -343,7 +351,7 @@ export function CvComputePage({ onCalculate: onCalculateProp, streams: streamsPr
           </Card>
         </Col>
 
-        <Col span={14}>
+        <Col span={14} style={COMPUTE_PANE_STYLE}>
           <Card title="结果" size="small" data-testid="cv-result-card">
             {error && (
               <Typography.Text type="danger" data-testid="cv-error">

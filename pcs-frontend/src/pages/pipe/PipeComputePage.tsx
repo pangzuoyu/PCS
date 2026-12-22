@@ -36,6 +36,12 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
+import {
+  COMPUTE_HEADER_STYLE,
+  COMPUTE_PAGE_STYLE,
+  COMPUTE_PANE_STYLE,
+  COMPUTE_SPLIT_ROW_STYLE,
+} from '../../components/common/computeLayout';
 import { isCalcSelectableStreamStatus, resolveStreamPhase, streamPhaseLabel, type Stream } from '../../types/stream';
 import type {
   PipeInput,
@@ -146,7 +152,8 @@ export function PipeComputePage({
   };
 
   return (
-    <div data-testid="pipe-compute-page">
+    <div data-testid="pipe-compute-page" style={COMPUTE_PAGE_STYLE}>
+      <div style={COMPUTE_HEADER_STYLE}>
       <PageHeader
         title="PIPE 计算"
         module="PIPE"
@@ -166,9 +173,10 @@ export function PipeComputePage({
           </Space>
         }
       />
+      </div>
 
-      <Row gutter={16}>
-        <Col span={12}>
+      <Row gutter={16} style={COMPUTE_SPLIT_ROW_STYLE}>
+        <Col span={12} style={COMPUTE_PANE_STYLE}>
           <Card title="输入条件" size="small">
             {error && (
               <Alert
@@ -335,7 +343,7 @@ export function PipeComputePage({
           </Card>
         </Col>
 
-        <Col span={12}>
+        <Col span={12} style={COMPUTE_PANE_STYLE}>
           <Card title="结果" size="small" data-testid="pipe-result-card">
             {!result && !error && (
               <Typography.Text type="secondary">点击「计算」开始</Typography.Text>

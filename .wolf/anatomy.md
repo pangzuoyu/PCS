@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T01:32:51.945Z
-> Files: 2274 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T04:26:30.636Z
+> Files: 2278 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -2821,6 +2821,7 @@
 
 - `ChangeImpactPanel.tsx` — ChangeImpactPanel — 变更影响分析面板（P45-1-8 / Task 13）。 (~3965 tok)
 - `CommentPanel.tsx` — 批注面板（P9B-2 · T5 · SPEC §7.19.1「批注面板：右侧抽屉」）。 (~1391 tok)
+- `computeLayout.ts` — 计算模块两栏布局共用样式： (~157 tok)
 - `EditConflictModal.tsx` — EditConflictModal —— 409 保存冲突弹窗（P9B-1 · SPEC §6.21 P9A-LCK-005）。 (~1222 tok)
 - `EditLockIndicator.tsx` — EditLockIndicator —— 编辑锁状态提示（P9B-1 · SPEC §6.21 P9A-LCK-003）。 (~527 tok)
 - `NotificationCenter.tsx` — NotificationCenter — 通知中心（P45-1-13 建 · P9A Z 收口按契约重绑）。 (~1844 tok)
@@ -2945,7 +2946,7 @@
 
 ## pcs-frontend/src/pages/cv/
 
-- `CvComputePage.tsx` — CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。 (~4185 tok)
+- `CvComputePage.tsx` — CV 控制阀 Cv 计算页（P6-5 前端补课 / 3 计算页之三）。 (~4479 tok)
 
 ## pcs-frontend/src/pages/deliverables/
 
@@ -2957,12 +2958,17 @@
 - `EquipListPublishPage.tsx` — EquipListPublishPage —— 设备表发布向导（ADR-0025 · 批 3 · `TODO-312`）。 (~3378 tok)
 - `EquipmentListPage.tsx` — EquipmentListPage — 设备台账（SPEC §7.13 · **P10-C · T3 新建**）。 (~3318 tok)
 
+## pcs-frontend/src/pages/flash/
+
+- `FlashComputePage.tsx` — FlashComputePage — FLASH 计算界面（P45-3-4 / Task 31）。 (~3048 tok)
+
 ## pcs-frontend/src/pages/heat/
 
 - `HeatComputePage.tsx` — HeatComputePage — 换热器计算界面（V1.3 SPEC §7.11.6）。 (~4955 tok)
 
 ## pcs-frontend/src/pages/pipe/
 
+- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（P45-3-5 / Task 32）。 (~4224 tok)
 - `PipeLineListPage.tsx` — PipeLineListPage — 管道一览表（P45-3-5 / Task 32 · **P10-C · T2 改：列清单对齐 SPEC**）。 (~2121 tok)
 
 ## pcs-frontend/src/pages/pipe_class/
@@ -2983,6 +2989,10 @@
 ## pcs-frontend/src/pages/psychro/
 
 - `SaturationWaterContentPage.tsx` — PSYCHRO 饱和水含量计算页（P6-5 前端补课 / 3 计算页之二）。 (~3314 tok)
+
+## pcs-frontend/src/pages/pump/
+
+- `PumpComputePage.tsx` — PumpComputePage — PUMP 计算界面（P45-3-7 / Task 34）。 (~4312 tok)
 
 ## pcs-frontend/src/pages/report/
 
@@ -3006,7 +3016,7 @@
 
 ## pcs-frontend/src/pages/sep_equip/
 
-- `SepEquipComputePage.tsx` — SepEquipComputePage — SEP_EQUIP 分离设备计算界面（P5-2-4 / Task 12）。 (~4406 tok)
+- `SepEquipComputePage.tsx` — SepEquipComputePage — SEP_EQUIP 分离设备计算界面（P5-2-4 / Task 12）。 (~4669 tok)
 
 ## pcs-frontend/src/pages/sim/
 
@@ -3040,7 +3050,7 @@
 
 ## pcs-frontend/src/pages/vessel/
 
-- `VesselComputePage.tsx` — VesselComputePage — VESSEL 容器计算界面（P5-1-4 / Task 5）。 (~5084 tok)
+- `VesselComputePage.tsx` — VesselComputePage — VESSEL 容器计算界面（P5-1-4 / Task 5）。 (~5360 tok)
 
 ## pcs-frontend/src/pages/wizard/
 

@@ -37,6 +37,12 @@ import {
 } from 'antd';
 
 import { PageHeader } from '../../components/common/PageHeader';
+import {
+  COMPUTE_HEADER_STYLE,
+  COMPUTE_PAGE_STYLE,
+  COMPUTE_PANE_STYLE,
+  COMPUTE_SPLIT_ROW_STYLE,
+} from '../../components/common/computeLayout';
 import type {
   FlashCalcType,
   FlashInput,
@@ -163,7 +169,8 @@ export function FlashComputePage({ streams, onCalculate }: Props): JSX.Element {
     : [];
 
   return (
-    <div data-testid="flash-compute-page">
+    <div data-testid="flash-compute-page" style={COMPUTE_PAGE_STYLE}>
+      <div style={COMPUTE_HEADER_STYLE}>
       <PageHeader
         title="FLASH 计算"
         module="FLASH"
@@ -177,9 +184,10 @@ export function FlashComputePage({ streams, onCalculate }: Props): JSX.Element {
           </Button>
         }
       />
+      </div>
 
-      <Row gutter={16}>
-        <Col span={10}>
+      <Row gutter={16} style={COMPUTE_SPLIT_ROW_STYLE}>
+        <Col span={10} style={COMPUTE_PANE_STYLE}>
           <Card title="输入条件" size="small">
             <Form layout="vertical">
               <Form.Item label="物流" required>
@@ -271,7 +279,7 @@ export function FlashComputePage({ streams, onCalculate }: Props): JSX.Element {
           </Card>
         </Col>
 
-        <Col span={14}>
+        <Col span={14} style={COMPUTE_PANE_STYLE}>
           <Card title="结果" size="small" data-testid="flash-result-card">
             {error && (
               <Alert
