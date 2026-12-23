@@ -12,7 +12,7 @@
  * 结果展示：管径、压降、流速、雷诺数、摩擦系数、当量长度、100m 压降、
  * 流型、出口压力、校核结果与置信度。
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Button,
@@ -40,6 +40,13 @@ import {
   useComputeStreams,
   type ComputeStreamLite,
 } from '../../hooks/useComputeStreams';
+import { buildPipeStreamPatch } from '../../utils/pipeStreamPrefill';
+import {
+  allowedDnsForPipeClass,
+  pickDnForClass,
+  resolvePipeSize,
+  type PipeClassSizingInfo,
+} from '../../utils/pipeSizes';
 import { useProjectScope } from '../../hooks/useProjectScope';
 import { isCalcSelectableStreamStatus, resolveStreamPhase, streamPhaseLabel } from '../../types/stream';
 import type {
@@ -57,9 +64,29 @@ import {
   type FittingKind,
 } from '../../utils/fittings';
 
-interface PipeClassLite {
+interface PipeClassLite extends PipeClassSizingInfo {
   pipe_class_id: string;
   code: string;
+}
+
+/** 按所选管道等级与 DN 推导内径（等级壁厚 → 标准 STD 回退）。 */
+function applyPipeSize(
+  prev: Partial<PipeInput>,
+  pipeClasses: PipeClassLite[],
+  classId: string | undefined,
+  requestedDn?: number,
+): Partial<PipeInput> {
+  const cls = pipeClasses.find((p) => p.pipe_class_id === classId);
+  const allowed = allowedDnsForPipeClass(cls);
+  const dn = pickDnForClass(requestedDn ?? prev.selected_dn ?? 100, allowed);
+  const schedule = cls?.sch_series_json?.[String(dn)] ?? null;
+  const size = resolvePipeSize(dn, schedule);
+  return {
+    ...prev,
+    pipe_class_id: cls?.pipe_class_id,
+    selected_dn: dn,
+    inner_diameter_mm: size.innerDiameterMm ?? prev.inner_diameter_mm,
+  };
 }
 
 interface Props {
@@ -222,43 +249,50 @@ export function PipeComputePage({
 }: Props): JSX.Element {
   const streams = useComputeStreams(streamsProp);
   const { projectId, workspaceId } = useProjectScope();
-  const [input, setInput] = useState<Partial<PipeInput>>({
+  const [input, setInput] = useState<Partial<PipeInput>>(() => ({
     ...DEFAULT_INPUT,
     fittings: [],
-    pipe_class_id: pipeClasses[0]?.pipe_class_id,
-  });
+    ...applyPipeSize(
+      { selected_dn: DEFAULT_INPUT.selected_dn },
+      pipeClasses,
+      pipeClasses[0]?.pipe_class_id,
+      DEFAULT_INPUT.selected_dn,
+    ),
+  }));
   const [result, setResult] = useState<PipeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
 
   const patch = (p: Partial<PipeInput>) => setInput((s) => ({ ...s, ...p }));
 
+  useEffect(() => {
+    setInput((prev) => {
+      const classId = prev.pipe_class_id ?? pipeClasses[0]?.pipe_class_id;
+      const next = applyPipeSize(prev, pipeClasses, classId, prev.selected_dn);
+      if (
+        next.pipe_class_id === prev.pipe_class_id &&
+        next.selected_dn === prev.selected_dn &&
+        next.inner_diameter_mm === prev.inner_diameter_mm
+      ) {
+        return prev;
+      }
+      return next;
+    });
+  }, [pipeClasses]);
+
+  const handlePipeClassChange = (classId: string | undefined) => {
+    setInput((prev) => applyPipeSize(prev, pipeClasses, classId, prev.selected_dn));
+  };
+
+  const handleDnChange = (dn: number) => {
+    setInput((prev) => applyPipeSize(prev, pipeClasses, prev.pipe_class_id, dn));
+  };
+
   const calcStreams = streams.filter((s) => isCalcSelectableStreamStatus(s.sign_status));
 
   const onSelectStream = (streamId: string) => {
     const s = streams.find((x) => x.stream_id === streamId);
-    const phase = resolveStreamPhase(s ?? {});
-    const next: Partial<PipeInput> = { stream_id: streamId };
-    if (s) {
-      if (s.temp != null) {
-        next.operating_temperature_c = s.temp;
-        next.design_temperature_c = s.temp;
-      }
-      if (s.press != null) {
-        next.operating_pressure_bar = s.press * 10;
-        next.inlet_pressure_bar = s.press * 10;
-      }
-      if (s.mass_flow != null) next.normal_mass_flow_kg_h = s.mass_flow;
-      if (s.liquid_density != null) next.density_kg_m3 = s.liquid_density;
-      if (s.liquid_viscosity_dynamic != null) {
-        next.viscosity_cp = s.liquid_viscosity_dynamic * 1000;
-        if (s.liquid_density) {
-          next.viscosity_cst = (s.liquid_viscosity_dynamic * 1000 * 1000) / s.liquid_density;
-        }
-      }
-      if (phase === 'VAPOR') next.flow_mode = 'SINGLE';
-      if (phase === 'MIXED') next.flow_mode = 'TWO_PHASE';
-    }
+    const next = s ? buildPipeStreamPatch(s) : { stream_id: streamId };
     setInput((prev) => ({ ...prev, ...next }));
   };
 
@@ -452,9 +486,19 @@ export function PipeComputePage({
         mode === 'TWO_PHASE'
           ? finalInput.homogeneous_density_kg_m3 ?? finalInput.liquid_density_kg_m3 ?? 1000
           : finalInput.density_kg_m3 ?? 1000;
+      const selectedClass = pipeClasses.find(
+        (p) => p.pipe_class_id === finalInput.pipe_class_id,
+      );
+      const resolvedSize = finalInput.selected_dn
+        ? resolvePipeSize(
+            finalInput.selected_dn,
+            selectedClass?.sch_series_json?.[String(finalInput.selected_dn)] ?? null,
+          )
+        : null;
       const out: PipeResult = {
         diameter_mm: diameterMm,
-        wall_thickness_mm: finalInput.corrosion_allowance_mm ?? 0,
+        wall_thickness_mm:
+          resolvedSize?.wallThicknessMm ?? finalInput.corrosion_allowance_mm ?? 0,
         dp_kpa: dpKpa,
         velocity_m_s: res.velocity_m_s,
         flow_pattern: pattern,
@@ -527,6 +571,19 @@ export function PipeComputePage({
     })),
   );
   const isTwoPhaseMode = (input.flow_mode ?? 'SINGLE') === 'TWO_PHASE';
+  const selectedClass = pipeClasses.find((p) => p.pipe_class_id === input.pipe_class_id);
+  const allowedDns = allowedDnsForPipeClass(selectedClass);
+  const selectedSchedule =
+    input.selected_dn != null
+      ? selectedClass?.sch_series_json?.[String(input.selected_dn)] ?? null
+      : null;
+  const selectedSize =
+    input.selected_dn != null ? resolvePipeSize(input.selected_dn, selectedSchedule) : null;
+  const sizeHint = selectedSize
+    ? selectedSize.wallThicknessMm != null
+      ? `外径 ${selectedSize.odMm?.toFixed(1) ?? '-'} mm − 2 × 壁厚 ${selectedSize.wallThicknessMm.toFixed(2)} mm（${selectedSize.scheduleLabel ?? 'STD'}，${selectedSize.wallSource === 'pipe_class' ? '等级表' : selectedSize.wallSource === 'explicit_mm' ? '等级表显式壁厚' : '标准 STD'}）`
+      : '未找到标准壁厚，无法推导内径'
+    : null;
 
   return (
     <div data-testid="pipe-compute-page">
@@ -670,22 +727,30 @@ export function PipeComputePage({
                         min={0}
                         onChange={(v) => patch({ allowable_dp_per_100m_kpa: v })}
                       />
-                      <NumField
-                        label="管道内径 (mm)"
-                        testId="pipe-inner-diameter"
-                        value={input.inner_diameter_mm}
-                        step={1}
-                        min={1}
-                        onChange={(v) => patch({ inner_diameter_mm: v })}
-                      />
-                      <NumField
+                      <Form.Item
                         label="选用管径 DN"
-                        testId="pipe-selected-dn"
-                        value={input.selected_dn}
-                        step={5}
-                        min={1}
-                        onChange={(v) => patch({ selected_dn: v })}
-                      />
+                        extra={sizeHint}
+                      >
+                        <Select
+                          data-testid="pipe-selected-dn"
+                          value={input.selected_dn}
+                          onChange={handleDnChange}
+                          virtual={false}
+                          options={allowedDns.map((dn) => ({
+                            value: dn,
+                            label: `DN${dn}`,
+                          }))}
+                        />
+                      </Form.Item>
+                      <Form.Item label="管道内径 (mm)（按等级表壁厚自动选取）">
+                        <InputNumber
+                          data-testid="pipe-inner-diameter"
+                          value={input.inner_diameter_mm}
+                          readOnly
+                          controls={false}
+                          style={{ width: '100%' }}
+                        />
+                      </Form.Item>
                       <NumField
                         label="一般流速范围上限 (m/s)"
                         testId="pipe-velocity-limit"
@@ -993,7 +1058,9 @@ export function PipeComputePage({
                         <Select
                           data-testid="pipe-class-select"
                           value={input.pipe_class_id}
-                          onChange={(v) => patch({ pipe_class_id: v })}
+                          onChange={handlePipeClassChange}
+                          allowClear
+                          placeholder="不使用管道等级（标准工程管径体系）"
                           options={pipeClasses.map((p) => ({
                             value: p.pipe_class_id,
                             label: p.code,

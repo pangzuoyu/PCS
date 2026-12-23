@@ -9,7 +9,7 @@
  * 后续 P5-1 接真接口后由 data loader 替换；当前阶段 MSW devOnlyMockHandlers
  * 已覆盖 13 个端点（QA 11 组件实例化 P1）。
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { Alert, Input, Modal, Typography } from 'antd';
 import { useParams } from 'react-router-dom';
@@ -553,7 +553,18 @@ export function FlashRoute(): JSX.Element {
   );
 }
 export function PipeRoute(): JSX.Element {
-  return <PipeComputePage pipeClasses={[]} />;
+  const { data: classes } = useFetch<PipeClass[]>('/api/v1/pipe-classes', []);
+  const pipeClasses = useMemo(
+    () =>
+      classes.map((c) => ({
+        pipe_class_id: c.class_id,
+        code: c.class_name || c.class_id,
+        sch_series_json: c.sch_series_json,
+        dn_series_json: c.dn_series_json,
+      })),
+    [classes],
+  );
+  return <PipeComputePage pipeClasses={pipeClasses} />;
 }
 // === 设备台账（P10-C · T3 · TODO-157）===
 //

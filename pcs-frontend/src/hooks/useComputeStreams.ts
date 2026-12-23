@@ -16,7 +16,18 @@ export interface ComputeStreamLite {
   actual_vol_flow?: number | null;
   liquid_density?: number | null;
   liquid_viscosity_dynamic?: number | null;
+  liquid_viscosity_kinematic?: number | null;
+  liquid_surface_tension?: number | null;
+  liquid_mass_rate?: number | null;
+  liquid_actual_m3hr?: number | null;
   vapor_pressure?: number | null;
+  vapor_fraction?: number | null;
+  liquid_fraction?: number | null;
+  is_mixed_phase?: boolean | null;
+  vapor_density?: number | null;
+  vapor_viscosity?: number | null;
+  vapor_mass_rate?: number | null;
+  vapor_actual_m3hr?: number | null;
 }
 
 /**
@@ -51,6 +62,17 @@ export function useComputeStreams(
               actual_vol_flow: s.actual_vol_flow,
               liquid_density: s.liquid_density,
               liquid_viscosity_dynamic: s.liquid_viscosity_dynamic,
+              liquid_viscosity_kinematic: s.liquid_viscosity_kinematic,
+              liquid_surface_tension: s.liquid_surface_tension,
+              liquid_mass_rate: s.liquid_mass_rate,
+              liquid_actual_m3hr: s.liquid_actual_m3hr,
+              vapor_fraction: s.vapor_fraction,
+              liquid_fraction: s.liquid_fraction,
+              is_mixed_phase: s.is_mixed_phase,
+              vapor_density: s.vapor_density,
+              vapor_viscosity: s.vapor_viscosity,
+              vapor_mass_rate: s.vapor_mass_rate,
+              vapor_actual_m3hr: s.vapor_actual_m3hr,
             })),
           );
         })

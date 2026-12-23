@@ -2,7 +2,7 @@
  * PipeComputePage 测试（P45-3-5 / Task 32）。
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 
 import { PipeComputePage } from '../../../src/pages/pipe/PipeComputePage';
 import type { PipeInput, PipeResult } from '../../../src/types/pipe';
@@ -137,5 +137,126 @@ describe('PipeComputePage — 结果展示 + 写回 (P45-3-5)', () => {
     // 计算需要 stream_id + pipe_no，这里未填，走错误分支
     fireEvent.click(screen.getByTestId('pipe-calculate'));
     expect(screen.getByTestId('pipe-error')).toBeTruthy();
+  });
+});
+describe('PipeComputePage — 选择物流自动识别单相/混相并回填', () => {
+  const richStreams = [
+    {
+      stream_id: 's-mixed',
+      stream_name: '两相进料',
+      sign_status: 'CHECKED',
+      phase: 'MIXED' as const,
+      temp: 80,
+      press: 0.5,
+      mass_flow: 10000,
+      vapor_fraction: 0.25,
+      vapor_mass_rate: 2500,
+      liquid_mass_rate: 7500,
+      vapor_density: 5,
+      liquid_density: 900,
+      vapor_viscosity: 0.000012,
+      liquid_viscosity_dynamic: 0.0008,
+      liquid_surface_tension: 0.02,
+    },
+  ];
+
+  it('选择混相物流 → 核算类型自动切到混相流，并回填混相表单', async () => {
+    render(<PipeComputePage pipeClasses={pipeClasses} streams={richStreams} />);
+    const selector = document.querySelector('.ant-select-selector') as HTMLElement;
+    fireEvent.mouseDown(selector);
+    await waitFor(() => {
+      expect(document.querySelector('.ant-select-dropdown')).toBeTruthy();
+    });
+    const dropdown = document.querySelector('.ant-select-dropdown') as HTMLElement;
+    const option = within(dropdown).getByText(/两相进料/).closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(option);
+
+    expect(screen.getByTestId('pipe-flow-mode').textContent).toContain('混相流管径核算');
+
+    fireEvent.click(screen.getByRole('tab', { name: '混相流' }));
+    const gasMass = screen.getByTestId('pipe-gas-mass-flow') as HTMLInputElement;
+    expect(gasMass.value).toBe('2500');
+    const liquidMass = screen.getByTestId('pipe-liquid-mass-flow') as HTMLInputElement;
+    expect(liquidMass.value).toBe('7500');
+    const gasDensity = screen.getByTestId('pipe-gas-density') as HTMLInputElement;
+    expect(Number(gasDensity.value)).toBe(5);
+  });
+});
+
+describe('PipeComputePage — DN 下拉与内径自动推导', () => {
+  const sizedClasses = [
+    {
+      pipe_class_id: 'pc-sch40',
+      code: 'ASME B31.3 / Sch 40',
+      sch_series_json: { '50': 'SCH 40', '100': 'SCH 40' },
+    },
+    {
+      pipe_class_id: 'pc-sch80',
+      code: 'ASME B31.3 / Sch 80',
+      sch_series_json: { '50': 'SCH 80', '100': 'SCH 80' },
+    },
+  ];
+
+  function openDnDropdown() {
+    const root = screen.getByTestId('pipe-selected-dn');
+    const selector = root.querySelector('.ant-select-selector') ?? root;
+    fireEvent.mouseDown(selector);
+    const dropdowns = document.querySelectorAll('.ant-select-dropdown');
+    expect(dropdowns.length).toBeGreaterThan(0);
+    return dropdowns[dropdowns.length - 1] as HTMLElement;
+  }
+
+  it('DN 下拉只列出当前管道等级允许的管径', () => {
+    render(<PipeComputePage pipeClasses={sizedClasses} streams={streams} />);
+    fireEvent.click(screen.getByTestId('pipe-input-tab-geometry'));
+    const dropdown = openDnDropdown();
+    expect(within(dropdown).queryByText('DN50')).toBeTruthy();
+    expect(within(dropdown).queryByText('DN100')).toBeTruthy();
+    expect(within(dropdown).queryByText('DN150')).toBeNull();
+  });
+
+  it('选择 DN 后按等级表壁厚自动更新内径', () => {
+    render(<PipeComputePage pipeClasses={sizedClasses} streams={streams} />);
+    fireEvent.click(screen.getByTestId('pipe-input-tab-geometry'));
+    const idInput = screen.getByTestId('pipe-inner-diameter') as HTMLInputElement;
+    expect(Number(idInput.value)).toBeCloseTo(102.26, 2);
+
+    const dropdown = openDnDropdown();
+    const option = within(dropdown).getByText('DN50').closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(option);
+
+    expect(Number(idInput.value)).toBeCloseTo(52.48, 2);
+  });
+
+  it('切换管道等级后按新等级壁厚更新内径', () => {
+    render(<PipeComputePage pipeClasses={sizedClasses} streams={streams} />);
+    fireEvent.click(screen.getByTestId('pipe-input-tab-design'));
+    const classRoot = screen.getByTestId('pipe-class-select');
+    const classSelector = classRoot.querySelector('.ant-select-selector') ?? classRoot;
+    fireEvent.mouseDown(classSelector);
+    const dropdowns = document.querySelectorAll('.ant-select-dropdown');
+    const dropdown = dropdowns[dropdowns.length - 1] as HTMLElement;
+    const option = within(dropdown).getByText(/Sch 80/).closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(option);
+
+    fireEvent.click(screen.getByTestId('pipe-input-tab-geometry'));
+    const idInput = screen.getByTestId('pipe-inner-diameter') as HTMLInputElement;
+    expect(Number(idInput.value)).toBeCloseTo(97.18, 2);
+  });
+
+  it('无管道等级表时使用标准工程管径体系并回退 STD 壁厚', () => {
+    render(<PipeComputePage pipeClasses={[]} streams={streams} />);
+    fireEvent.click(screen.getByTestId('pipe-input-tab-geometry'));
+    const idInput = screen.getByTestId('pipe-inner-diameter') as HTMLInputElement;
+    expect(Number(idInput.value)).toBeCloseTo(102.26, 2);
+
+    const dropdown = openDnDropdown();
+    expect(within(dropdown).queryByText('DN15')).toBeTruthy();
+    expect(within(dropdown).queryByText('DN150')).toBeTruthy();
+    expect(within(dropdown).queryByText('DN1200')).toBeTruthy();
+
+    const option = within(dropdown).getByText('DN150').closest('.ant-select-item') as HTMLElement;
+    fireEvent.click(option);
+    expect(Number(idInput.value)).toBeCloseTo(154.08, 2);
   });
 });
