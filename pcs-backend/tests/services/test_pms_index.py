@@ -48,7 +48,7 @@ def test_build_index_from_full_spec():
     row = build_pms_index(_item(spec, description="ignored"))
     assert row.piping_class == "U6"
     assert row.service == "Steam, Condensate"
-    assert row.fluid == "Steam, Condensate"
+    assert row.fluid == ["Steam", "Condensate"]
     # 最高温 250 对应压力 1.21
     assert row.design_temperature == "250"
     assert row.design_pressure == "1.21"
@@ -56,6 +56,13 @@ def test_build_index_from_full_spec():
     assert row.corrosion_allowance == "1.6"
     assert row.basic_material == "A106 Gr.B"
     assert row.nps == "2–12 / 1/2 – 1 1/2"
+
+
+def test_fluid_splits_alternatives_and_dedupes():
+    spec = PmsSpec(service="Cooling water, Chilled water，Nitrogen、Nitrogen, ")
+    row = build_pms_index(_item(spec))
+    assert row.fluid == ["Cooling water", "Chilled water", "Nitrogen"]
+    assert row.service == "Cooling water, Chilled water，Nitrogen、Nitrogen, "
 
 
 def test_index_changes_when_spec_edited():
@@ -85,7 +92,7 @@ def test_manual_four_field_item_falls_back():
     row = build_pms_index(_item(spec, description="手工描述", pms_class="CS-A", pms_no="PMS-1"))
     assert row.piping_class == "PMS-1"
     assert row.service == "手工描述"
-    assert row.fluid == ""
+    assert row.fluid == []
     assert row.basic_material == "CS-A"
     assert row.design_pressure == ""
     assert row.design_temperature == ""

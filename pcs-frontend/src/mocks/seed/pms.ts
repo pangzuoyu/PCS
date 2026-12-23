@@ -40,7 +40,7 @@ export const seedPmsList: PmsItemListResponse = {
       index_row: {
         piping_class: 'PMS-CS-001',
         service: '碳钢管道一般工况',
-        fluid: '工艺水',
+        fluid: ['工艺水'],
         design_pressure: '1.96',
         design_temperature: '38',
         flange_rating: '150LB RF',
@@ -64,7 +64,7 @@ export const seedPmsList: PmsItemListResponse = {
       index_row: {
         piping_class: 'PMS-SS-002',
         service: '不锈钢管道腐蚀性工况',
-        fluid: '含酸废水',
+        fluid: ['含酸废水'],
         design_pressure: '1.58',
         design_temperature: '150',
         flange_rating: '150LB RF',
@@ -150,6 +150,19 @@ export function buildPmsDetail(
   return { ...item, spec_json: spec };
 }
 
+function splitFluids(service: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of service.split(/[,，;；、\n]+/)) {
+    const v = part.trim();
+    if (v && !seen.has(v)) {
+      seen.add(v);
+      out.push(v);
+    }
+  }
+  return out;
+}
+
 /** mock 侧的实时索引推导（与后端 `pms_index.build_pms_index` 同口径）。 */
 export function buildPmsIndex(
   item: NonNullable<PmsItemListResponse['items']>[number],
@@ -165,7 +178,7 @@ export function buildPmsIndex(
   return {
     piping_class: item.pms_no,
     service: spec.service || item.description,
-    fluid: spec.service,
+    fluid: splitFluids(spec.service),
     design_pressure: top?.pressure ?? '',
     design_temperature: top?.temp ?? '',
     flange_rating: distinct(

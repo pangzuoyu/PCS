@@ -493,7 +493,7 @@ async def test_pms_import_full_detail_and_live_index(
     idx = u6["index_row"]
     assert idx["piping_class"] == "U6"
     assert idx["service"] == "Steam, Condensate"
-    assert idx["fluid"] == "Steam, Condensate"
+    assert idx["fluid"] == ["Steam", "Condensate"]
     assert (idx["design_temperature"], idx["design_pressure"]) == ("250", "1.21")
     assert idx["flange_rating"] == "150LB WN RF"
     assert idx["corrosion_allowance"] == "1.6"

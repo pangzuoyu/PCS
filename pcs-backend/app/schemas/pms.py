@@ -63,7 +63,9 @@ class PmsIndexRow(BaseModel):
 
     piping_class: str = Field(default="")
     service: str = Field(default="")
-    fluid: str = Field(default="")
+    fluid: list[str] = Field(
+        default_factory=list, description="适用流体（可选项列表，任选其一即可）"
+    )
     design_pressure: str = Field(default="")
     design_temperature: str = Field(default="")
     flange_rating: str = Field(default="")

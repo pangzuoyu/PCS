@@ -51,7 +51,7 @@ const ITEMS = [
     index_row: {
       piping_class: 'PMS-001',
       service: '工艺蒸汽',
-      fluid: 'Steam, Condensate',
+      fluid: ['Steam', 'Condensate'],
       design_pressure: '1.21',
       design_temperature: '250',
       flange_rating: '150LB RF',
@@ -75,7 +75,7 @@ const ITEMS = [
     index_row: {
       piping_class: 'PMS-002',
       service: '含酸废水',
-      fluid: '含酸废水',
+      fluid: ['含酸废水'],
       design_pressure: '1.58',
       design_temperature: '150',
       flange_rating: '150LB RF',
@@ -159,7 +159,7 @@ describe('PmsPage — 取数与渲染', () => {
 
   it('渲染后端实时生成的索引列（SERVICE / FLUID / 设计温度压力 / 材质）', async () => {
     render(<PmsPage />);
-    await waitFor(() => expect(screen.getByText('Steam, Condensate')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Steam 或 Condensate')).toBeTruthy());
     expect(screen.getByText('工艺蒸汽')).toBeTruthy();
     expect(screen.getByText('1.21')).toBeTruthy();
     expect(screen.getByText('250')).toBeTruthy();

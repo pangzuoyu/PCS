@@ -17285,9 +17285,9 @@ export interface components {
             service: string;
             /**
              * Fluid
-             * @default
+             * @description 适用流体（可选项列表，任选其一即可）
              */
-            fluid: string;
+            fluid?: string[];
             /**
              * Design Pressure
              * @default

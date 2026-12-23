@@ -246,7 +246,8 @@ export function PmsPage(): JSX.Element {
       title: 'FLUID',
       key: 'fluid',
       width: 180,
-      render: (_v: unknown, row: PmsItem) => row.index_row?.fluid || '—',
+      render: (_v: unknown, row: PmsItem) =>
+        (row.index_row?.fluid ?? []).join(' 或 ') || '—',
     },
     {
       title: 'Design PRESS (MPa)',

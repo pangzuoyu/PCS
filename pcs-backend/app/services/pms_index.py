@@ -27,6 +27,13 @@ def _distinct(values: list[str]) -> list[str]:
     return out
 
 
+def _split_fluids(service: str) -> list[str]:
+    """SERVICE 行里的多个流体是「或」关系（如 Steam, Condensate）⇒ 拆成列表。"""
+    if not service:
+        return []
+    return _distinct([part for part in re.split(r"[,，;；、\n]+", service)])
+
+
 def _temp_max(temp: str) -> float | None:
     nums = [float(x) for x in _NUM_RE.findall(temp)]
     return max(nums) if nums else None
@@ -79,7 +86,7 @@ def build_pms_index(item: Any) -> PmsIndexRow:
     return PmsIndexRow(
         piping_class=item.pms_no,
         service=service,
-        fluid=spec.service,
+        fluid=_split_fluids(spec.service),
         design_pressure=design_pressure,
         design_temperature=design_temperature,
         flange_rating=flange_rating,

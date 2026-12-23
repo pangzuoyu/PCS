@@ -42250,9 +42250,12 @@
             "default": ""
           },
           "fluid": {
-            "type": "string",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
             "title": "Fluid",
-            "default": ""
+            "description": "适用流体（可选项列表，任选其一即可）"
           },
           "design_pressure": {
             "type": "string",
