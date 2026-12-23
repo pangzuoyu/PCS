@@ -13,7 +13,24 @@ import { http, HttpResponse } from "msw";
 import { MOCK_PROJECT_ID } from "../seed/ids";
 import { metaSeed } from "../seed/meta";
 import { seedEquipmentList } from "../seed/equipment";
-import { seedBedd, seedBeddUiSchema, seedPmsList, seedProjectTemplates } from "../seed/pms";
+import {
+  buildPmsDetail,
+  buildPmsIndex,
+  seedBedd,
+  seedBeddUiSchema,
+  seedPmsList,
+  seedPmsSpecs,
+  seedProjectTemplates,
+} from "../seed/pms";
+import type { components } from "../../types/api";
+
+type PmsItem = components["schemas"]["PmsItemResponse"];
+type PmsSpec = components["schemas"]["PmsSpec"];
+
+const pmsStore: { items: PmsItem[]; specs: Record<string, PmsSpec> } = {
+  items: (seedPmsList.items ?? []).map((item) => ({ ...item })),
+  specs: { ...seedPmsSpecs },
+};
 import {
   createdProjects,
   seedProjects,
@@ -219,7 +236,83 @@ export const contractGroupHandlers = [
   // ⇒ ⇒ 形状必须照抄契约 ⇒ ⇒ 否则 mock 与契约漂移。
   http.get("/api/v1/projects/:project_id/pms", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json(seedPmsList);
+    return HttpResponse.json({
+      ...seedPmsList,
+      items: pmsStore.items,
+      total: pmsStore.items.length,
+    });
+  }),
+  http.post("/api/v1/projects/:project_id/pms/import", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json({ imported: [], imported_count: 0, skipped: [], skipped_count: 0 });
+  }),
+  http.get("/api/v1/projects/:project_id/pms/:item_id", ({ request, params }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const item = pmsStore.items.find((i) => i.item_id === params.item_id);
+    if (!item) {
+      return HttpResponse.json({ code: "PMS_ITEM_NOT_FOUND", message: "PMS 条目不存在" }, { status: 404 });
+    }
+    const spec: PmsSpec = pmsStore.specs[item.item_id] ?? {
+      source_file: "",
+      class_no: item.pms_no,
+      service: "",
+      corrosion_allowance: "",
+      pwht: "",
+      branch_table: "",
+      pt_rating: [],
+      components: [],
+      notes: [],
+    };
+    return HttpResponse.json(buildPmsDetail(item, spec));
+  }),
+  http.patch("/api/v1/projects/:project_id/pms/:item_id", async ({ request, params }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const idx = pmsStore.items.findIndex((i) => i.item_id === params.item_id);
+    if (idx < 0) {
+      return HttpResponse.json({ code: "PMS_ITEM_NOT_FOUND", message: "PMS 条目不存在" }, { status: 404 });
+    }
+    const existing = pmsStore.items[idx];
+    if (existing.sign_status !== "DRAFT") {
+      return HttpResponse.json(
+        { code: "PMS_ITEM_NOT_EDITABLE", message: "只有 DRAFT 等级可以编辑" },
+        { status: 409 },
+      );
+    }
+    const body = (await request.json()) as {
+      pms_no?: string;
+      description?: string;
+      pms_class?: string;
+      hazard_level?: string;
+      spec?: PmsSpec;
+    };
+    const next: PmsItem = {
+      ...existing,
+      pms_no: body.pms_no ?? existing.pms_no,
+      description: body.description ?? existing.description,
+      pms_class: body.pms_class ?? existing.pms_class,
+      hazard_level: body.hazard_level ?? existing.hazard_level,
+    };
+    if (body.spec !== undefined) {
+      pmsStore.specs[next.item_id] = body.spec;
+      next.index_row = buildPmsIndex(next, body.spec);
+    }
+    pmsStore.items[idx] = next;
+    return HttpResponse.json(next);
+  }),
+  http.delete("/api/v1/projects/:project_id/pms/:item_id", ({ request, params }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const idx = pmsStore.items.findIndex((i) => i.item_id === params.item_id);
+    if (idx < 0) {
+      return HttpResponse.json({ code: "PMS_ITEM_NOT_FOUND", message: "PMS 条目不存在" }, { status: 404 });
+    }
+    if (pmsStore.items[idx].sign_status !== "DRAFT") {
+      return HttpResponse.json(
+        { code: "PMS_ITEM_NOT_EDITABLE", message: "只有 DRAFT 等级可以删除" },
+        { status: 409 },
+      );
+    }
+    pmsStore.items.splice(idx, 1);
+    return new HttpResponse(null, { status: 204 });
   }),
   http.get("/api/v1/projects/:project_id/bedd", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });

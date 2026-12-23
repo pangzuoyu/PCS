@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.enums import RecordSignStatus9
 from app.models.pms import PmsItem
 from app.models.project import Project
-from app.schemas.pms import PmsItemCreate, PmsItemUpdate
+from app.schemas.pms import PmsItemCreate, PmsItemUpdate, PmsSpec
 from app.services.calc_lineage import compute_record_hash
 from app.services.exceptions import PcsError
 
@@ -109,6 +109,7 @@ async def create_pms_item(
         description=payload.description,
         pms_class=payload.pms_class,
         hazard_level=payload.hazard_level,
+        spec_json=payload.spec.model_dump() if payload.spec else {},
         sign_status=RecordSignStatus9.DRAFT,
         created_by=created_by,
     )
@@ -155,7 +156,85 @@ async def update_pms_item(
     item.description = payload.description
     item.pms_class = payload.pms_class
     item.hazard_level = payload.hazard_level
+    if payload.spec is not None:
+        item.spec_json = payload.spec.model_dump()
     await session.flush()
     item.record_hash = compute_record_hash(item)
     await session.flush()
     return item
+
+
+def _truncate(value: str, limit: int) -> str:
+    if len(value) <= limit:
+        return value
+    return value[: limit - 1] + "…"
+
+
+def _spec_basic_material(spec: PmsSpec) -> str:
+    seen: set[str] = set()
+    parts: list[str] = []
+    for c in spec.components:
+        if c.group == "PIPE" and c.material and c.material not in seen:
+            seen.add(c.material)
+            parts.append(c.material)
+    return " / ".join(parts)
+
+
+async def import_pms_items(
+    session: AsyncSession,
+    *,
+    project: Project,
+    parsed_specs: list[PmsSpec],
+    created_by: uuid.UUID | None,
+) -> tuple[list[PmsItem], list[dict[str, str]]]:
+    """批量导入解析出的管道材料等级（DRAFT）；已存在编号跳过。"""
+    if project.workspace_id is None:
+        raise PcsError(
+            code="PROJECT_WITHOUT_WORKSPACE",
+            status=422,
+            message=f"项目 {project.project_id} 没有绑定工作区 ⇒ ⇒ 无法导入 PMS 等级",
+        )
+    existing_rows = await session.execute(
+        select(PmsItem.pms_no).where(PmsItem.project_id == project.project_id)
+    )
+    existing = set(existing_rows.scalars().all())
+    created: list[PmsItem] = []
+    skipped: list[dict[str, str]] = []
+    for spec in parsed_specs:
+        no = spec.class_no
+        if no in existing:
+            skipped.append({"pms_no": no, "reason": "本项目已存在同编号等级，已跳过"})
+            continue
+        item = PmsItem(
+            project_id=project.project_id,
+            workspace_id=project.workspace_id,
+            pms_no=no,
+            pms_class=_truncate(_spec_basic_material(spec), 40),
+            description=_truncate(spec.service or no, 300),
+            hazard_level="LOW",
+            spec_json=spec.model_dump(),
+            sign_status=RecordSignStatus9.DRAFT,
+            created_by=created_by,
+        )
+        session.add(item)
+        await session.flush()
+        item.record_hash = compute_record_hash(item)
+        await session.flush()
+        existing.add(no)
+        created.append(item)
+    return created, skipped
+
+
+async def delete_pms_item(session: AsyncSession, *, item: PmsItem) -> None:
+    """删除一条 PMS 条目（仅 DRAFT；非 DRAFT 409）。"""
+    if item.sign_status != RecordSignStatus9.DRAFT:
+        raise PcsError(
+            code="PMS_ITEM_NOT_EDITABLE",
+            status=409,
+            message=(
+                f"PMS 条目 {item.item_id} 当前状态 {item.sign_status} 不可删除"
+                "（只有 DRAFT 可删除；已送审的请走作废流程）"
+            ),
+        )
+    await session.delete(item)
+    await session.flush()

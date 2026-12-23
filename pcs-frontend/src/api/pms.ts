@@ -20,6 +20,18 @@ import type { components } from '../types/api';
 export type PmsItem = components['schemas']['PmsItemResponse'];
 /** PMS 列表响应（契约 `PmsItemListResponse`）。 */
 export type PmsItemListResponse = components['schemas']['PmsItemListResponse'];
+/** PMS 条目详情（契约 `PmsItemDetailResponse`，带完整等级明细）。 */
+export type PmsItemDetail = components['schemas']['PmsItemDetailResponse'];
+/** 等级明细（组件 + P-T 组合）。 */
+export type PmsSpec = components['schemas']['PmsSpec'];
+/** 组件明细行。 */
+export type PmsComponent = components['schemas']['PmsComponent'];
+/** P-T 组合点。 */
+export type PmsPTRating = components['schemas']['PmsPTRating'];
+/** 实时生成的等级索引行。 */
+export type PmsIndexRow = components['schemas']['PmsIndexRow'];
+/** 导入响应（契约 `PmsImportResponse`）。 */
+export type PmsImportResponse = components['schemas']['PmsImportResponse'];
 /** 新建 PMS 条目的请求体（契约 `PmsItemCreate`）。 */
 export type PmsItemCreate = components['schemas']['PmsItemCreate'];
 /** 修改 PMS 条目的请求体（契约 `PmsItemUpdate`）。 */
@@ -38,11 +50,30 @@ export const pmsApi = {
   create: (projectId: string, body: PmsItemCreate): Promise<PmsItem> =>
     api.post<PmsItem>(`/projects/${projectId}/pms`, body).then((r) => r.data),
 
+  /** `GET /projects/{project_id}/pms/{item_id}`（详情，带完整组件明细）。 */
+  get: (projectId: string, itemId: string): Promise<PmsItemDetail> =>
+    api
+      .get<PmsItemDetail>(`/projects/${projectId}/pms/${itemId}`)
+      .then((r) => r.data),
+
   /** `PATCH /projects/{project_id}/pms/{item_id}`（**仅 DRAFT**）。 */
   update: (projectId: string, itemId: string, body: PmsItemUpdate): Promise<PmsItem> =>
     api
       .patch<PmsItem>(`/projects/${projectId}/pms/${itemId}`, body)
       .then((r) => r.data),
+
+  /** `DELETE /projects/{project_id}/pms/{item_id}`（仅 DRAFT）。 */
+  remove: (projectId: string, itemId: string): Promise<void> =>
+    api.delete<void>(`/projects/${projectId}/pms/${itemId}`).then((r) => r.data),
+
+  /** `POST /projects/{project_id}/pms/import`（上传 Word 模板）。 */
+  importFile: (projectId: string, file: File): Promise<PmsImportResponse> => {
+    const form = new FormData();
+    form.append('file', file);
+    return api
+      .post<PmsImportResponse>(`/projects/${projectId}/pms/import`, form)
+      .then((r) => r.data);
+  },
 };
 
 export const beddApi = {

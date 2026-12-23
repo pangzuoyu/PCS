@@ -16087,6 +16087,76 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/pms/import": {
+      "post": {
+        "tags": [
+          "pms"
+        ],
+        "summary": "Import Pms",
+        "description": "导入管道材料等级 Word 模板（完整组件明细；索引实时生成）。",
+        "operationId": "import_pms_api_v1_projects__project_id__pms_import_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_pms_api_v1_projects__project_id__pms_import_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PmsImportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/pms/{item_id}": {
       "get": {
         "tags": [
@@ -16139,7 +16209,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PmsItemResponse"
+                  "$ref": "#/components/schemas/PmsItemDetailResponse"
                 }
               }
             }
@@ -16221,6 +16291,67 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "pms"
+        ],
+        "summary": "Delete Pms",
+        "description": "删除一条 PMS 条目（仅 DRAFT；删除后索引随列表自动更新）。",
+        "operationId": "delete_pms_api_v1_projects__project_id__pms__item_id__delete",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
@@ -27258,6 +27389,20 @@
           "file"
         ],
         "title": "Body_import_pipe_classes_api_v1_pipe_classes_import_post"
+      },
+      "Body_import_pms_api_v1_projects__project_id__pms_import_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_pms_api_v1_projects__project_id__pms_import_post"
       },
       "Body_preview_excel_api_v1_projects__project_id__imports_excel_preview_post": {
         "properties": {
@@ -41948,6 +42093,202 @@
         "title": "PipeNetSolveResponse",
         "description": "POST /pipe-net/solve 响应。"
       },
+      "PmsComponent": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "PIPE",
+              "FITTING",
+              "FLANGE",
+              "GASKET",
+              "BOLT",
+              "VALVE",
+              "OTHER"
+            ],
+            "title": "Group",
+            "default": "OTHER"
+          },
+          "item": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Item",
+            "default": ""
+          },
+          "nom_size": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Nom Size",
+            "default": ""
+          },
+          "material": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Material",
+            "default": ""
+          },
+          "grade": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Grade",
+            "default": ""
+          },
+          "end_type": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "End Type",
+            "default": ""
+          },
+          "type_or_thk": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Type Or Thk",
+            "default": ""
+          },
+          "face": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Face",
+            "default": ""
+          },
+          "body_trim": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Body Trim",
+            "default": ""
+          },
+          "valve_no": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Valve No",
+            "default": ""
+          },
+          "produce": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Produce",
+            "default": ""
+          },
+          "standard": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Standard",
+            "default": ""
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PmsComponent",
+        "description": "逐等级组件明细的一行（不同组件组使用各自列）。"
+      },
+      "PmsImportResponse": {
+        "properties": {
+          "imported": {
+            "items": {
+              "$ref": "#/components/schemas/PmsItemResponse"
+            },
+            "type": "array",
+            "title": "Imported"
+          },
+          "imported_count": {
+            "type": "integer",
+            "title": "Imported Count",
+            "default": 0
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/PmsImportSkipped"
+            },
+            "type": "array",
+            "title": "Skipped"
+          },
+          "skipped_count": {
+            "type": "integer",
+            "title": "Skipped Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "PmsImportResponse",
+        "description": "`POST /projects/{project_id}/pms/import` 响应。"
+      },
+      "PmsImportSkipped": {
+        "properties": {
+          "pms_no": {
+            "type": "string",
+            "title": "Pms No"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pms_no",
+          "reason"
+        ],
+        "title": "PmsImportSkipped",
+        "description": "导入时跳过的等级（已存在同编号）。"
+      },
+      "PmsIndexRow": {
+        "properties": {
+          "piping_class": {
+            "type": "string",
+            "title": "Piping Class",
+            "default": ""
+          },
+          "service": {
+            "type": "string",
+            "title": "Service",
+            "default": ""
+          },
+          "fluid": {
+            "type": "string",
+            "title": "Fluid",
+            "default": ""
+          },
+          "design_pressure": {
+            "type": "string",
+            "title": "Design Pressure",
+            "default": ""
+          },
+          "design_temperature": {
+            "type": "string",
+            "title": "Design Temperature",
+            "default": ""
+          },
+          "flange_rating": {
+            "type": "string",
+            "title": "Flange Rating",
+            "default": ""
+          },
+          "corrosion_allowance": {
+            "type": "string",
+            "title": "Corrosion Allowance",
+            "default": ""
+          },
+          "basic_material": {
+            "type": "string",
+            "title": "Basic Material",
+            "default": ""
+          },
+          "nps": {
+            "type": "string",
+            "title": "Nps",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "PmsIndexRow",
+        "description": "管道材料等级索引行（每次由明细实时生成，不落库）。"
+      },
       "PmsItemCreate": {
         "properties": {
           "pms_no": {
@@ -41981,6 +42322,17 @@
             "title": "Hazard Level",
             "description": "危险等级（驱动审批层级）",
             "default": "LOW"
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PmsSpec"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "等级明细（不传则不改/为空）"
           }
         },
         "additionalProperties": false,
@@ -41990,6 +42342,102 @@
         ],
         "title": "PmsItemCreate",
         "description": "`POST /projects/{project_id}/pms` 请求体。"
+      },
+      "PmsItemDetailResponse": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Item Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "pms_no": {
+            "type": "string",
+            "title": "Pms No"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "pms_class": {
+            "type": "string",
+            "title": "Pms Class"
+          },
+          "hazard_level": {
+            "type": "string",
+            "title": "Hazard Level"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status",
+            "description": "记录门禁 9 态（RecordSignStatus9）"
+          },
+          "record_hash": {
+            "type": "string",
+            "title": "Record Hash",
+            "description": "内容哈希（16 hex）",
+            "default": ""
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "index_row": {
+            "$ref": "#/components/schemas/PmsIndexRow",
+            "description": "实时生成的管道材料等级索引行"
+          },
+          "spec_json": {
+            "$ref": "#/components/schemas/PmsSpec"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "project_id",
+          "pms_no",
+          "description",
+          "pms_class",
+          "hazard_level",
+          "sign_status"
+        ],
+        "title": "PmsItemDetailResponse",
+        "description": "详情响应：附带完整等级明细。"
       },
       "PmsItemListResponse": {
         "properties": {
@@ -42094,6 +42542,10 @@
               }
             ],
             "title": "Updated At"
+          },
+          "index_row": {
+            "$ref": "#/components/schemas/PmsIndexRow",
+            "description": "实时生成的管道材料等级索引行"
           }
         },
         "type": "object",
@@ -42142,6 +42594,17 @@
             "title": "Hazard Level",
             "description": "危险等级（驱动审批层级）",
             "default": "LOW"
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PmsSpec"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "等级明细（不传则不改/为空）"
           }
         },
         "additionalProperties": false,
@@ -42151,6 +42614,91 @@
         ],
         "title": "PmsItemUpdate",
         "description": "`PATCH /projects/{project_id}/pms/{item_id}` 请求体。"
+      },
+      "PmsPTRating": {
+        "properties": {
+          "temp": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Temp",
+            "default": ""
+          },
+          "pressure": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Pressure",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PmsPTRating",
+        "description": "P-T 组合点（模板中 TEMP.°C / PRESS. MPa 对应列）。"
+      },
+      "PmsSpec": {
+        "properties": {
+          "source_file": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Source File",
+            "default": ""
+          },
+          "class_no": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Class No",
+            "default": ""
+          },
+          "service": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Service",
+            "default": ""
+          },
+          "corrosion_allowance": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Corrosion Allowance",
+            "default": ""
+          },
+          "pwht": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Pwht",
+            "default": ""
+          },
+          "branch_table": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Branch Table",
+            "default": ""
+          },
+          "pt_rating": {
+            "items": {
+              "$ref": "#/components/schemas/PmsPTRating"
+            },
+            "type": "array",
+            "title": "Pt Rating"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/PmsComponent"
+            },
+            "type": "array",
+            "title": "Components"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PmsSpec",
+        "description": "等级明细载荷（`pms_items.spec_json`）。"
       },
       "ProductCategory": {
         "type": "string",

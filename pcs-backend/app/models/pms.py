@@ -21,6 +21,7 @@ from __future__ import annotations
 import uuid
 
 from sqlalchemy import CheckConstraint, Index, String, UniqueConstraint, Uuid
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -59,6 +60,12 @@ class PmsItem(RecordMixin, Base):
         nullable=False,
         default="LOW",
         comment="危险等级 LOW / MEDIUM / HIGH（驱动审批层级）",
+    )
+    spec_json: Mapped[dict] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=dict,
+        comment="等级明细（组件/PT 等；索引由明细实时生成）",
     )
 
     __table_args__ = (

@@ -5136,6 +5136,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/pms/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Pms
+         * @description 导入管道材料等级 Word 模板（完整组件明细；索引实时生成）。
+         */
+        post: operations["import_pms_api_v1_projects__project_id__pms_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/pms/{item_id}": {
         parameters: {
             query?: never;
@@ -5150,7 +5170,11 @@ export interface paths {
         get: operations["get_pms_api_v1_projects__project_id__pms__item_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Pms
+         * @description 删除一条 PMS 条目（仅 DRAFT；删除后索引随列表自动更新）。
+         */
+        delete: operations["delete_pms_api_v1_projects__project_id__pms__item_id__delete"];
         options?: never;
         head?: never;
         /**
@@ -8543,6 +8567,11 @@ export interface components {
         };
         /** Body_import_pipe_classes_api_v1_pipe_classes_import_post */
         Body_import_pipe_classes_api_v1_pipe_classes_import_post: {
+            /** File */
+            file: string;
+        };
+        /** Body_import_pms_api_v1_projects__project_id__pms_import_post */
+        Body_import_pms_api_v1_projects__project_id__pms_import_post: {
             /** File */
             file: string;
         };
@@ -17138,6 +17167,159 @@ export interface components {
             check_result_reason: string | null;
         };
         /**
+         * PmsComponent
+         * @description 逐等级组件明细的一行（不同组件组使用各自列）。
+         */
+        PmsComponent: {
+            /**
+             * Group
+             * @default OTHER
+             * @enum {string}
+             */
+            group: "PIPE" | "FITTING" | "FLANGE" | "GASKET" | "BOLT" | "VALVE" | "OTHER";
+            /**
+             * Item
+             * @default
+             */
+            item: string;
+            /**
+             * Nom Size
+             * @default
+             */
+            nom_size: string;
+            /**
+             * Material
+             * @default
+             */
+            material: string;
+            /**
+             * Grade
+             * @default
+             */
+            grade: string;
+            /**
+             * End Type
+             * @default
+             */
+            end_type: string;
+            /**
+             * Type Or Thk
+             * @default
+             */
+            type_or_thk: string;
+            /**
+             * Face
+             * @default
+             */
+            face: string;
+            /**
+             * Body Trim
+             * @default
+             */
+            body_trim: string;
+            /**
+             * Valve No
+             * @default
+             */
+            valve_no: string;
+            /**
+             * Produce
+             * @default
+             */
+            produce: string;
+            /**
+             * Standard
+             * @default
+             */
+            standard: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /**
+         * PmsImportResponse
+         * @description `POST /projects/{project_id}/pms/import` 响应。
+         */
+        PmsImportResponse: {
+            /** Imported */
+            imported?: components["schemas"]["PmsItemResponse"][];
+            /**
+             * Imported Count
+             * @default 0
+             */
+            imported_count: number;
+            /** Skipped */
+            skipped?: components["schemas"]["PmsImportSkipped"][];
+            /**
+             * Skipped Count
+             * @default 0
+             */
+            skipped_count: number;
+        };
+        /**
+         * PmsImportSkipped
+         * @description 导入时跳过的等级（已存在同编号）。
+         */
+        PmsImportSkipped: {
+            /** Pms No */
+            pms_no: string;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * PmsIndexRow
+         * @description 管道材料等级索引行（每次由明细实时生成，不落库）。
+         */
+        PmsIndexRow: {
+            /**
+             * Piping Class
+             * @default
+             */
+            piping_class: string;
+            /**
+             * Service
+             * @default
+             */
+            service: string;
+            /**
+             * Fluid
+             * @default
+             */
+            fluid: string;
+            /**
+             * Design Pressure
+             * @default
+             */
+            design_pressure: string;
+            /**
+             * Design Temperature
+             * @default
+             */
+            design_temperature: string;
+            /**
+             * Flange Rating
+             * @default
+             */
+            flange_rating: string;
+            /**
+             * Corrosion Allowance
+             * @default
+             */
+            corrosion_allowance: string;
+            /**
+             * Basic Material
+             * @default
+             */
+            basic_material: string;
+            /**
+             * Nps
+             * @default
+             */
+            nps: string;
+        };
+        /**
          * PmsItemCreate
          * @description `POST /projects/{project_id}/pms` 请求体。
          */
@@ -17166,6 +17348,52 @@ export interface components {
              * @enum {string}
              */
             hazard_level: "LOW" | "MEDIUM" | "HIGH";
+            /** @description 等级明细（不传则不改/为空） */
+            spec?: components["schemas"]["PmsSpec"] | null;
+        };
+        /**
+         * PmsItemDetailResponse
+         * @description 详情响应：附带完整等级明细。
+         */
+        PmsItemDetailResponse: {
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Pms No */
+            pms_no: string;
+            /** Description */
+            description: string;
+            /** Pms Class */
+            pms_class: string;
+            /** Hazard Level */
+            hazard_level: string;
+            /**
+             * Sign Status
+             * @description 记录门禁 9 态（RecordSignStatus9）
+             */
+            sign_status: string;
+            /**
+             * Record Hash
+             * @description 内容哈希（16 hex）
+             * @default
+             */
+            record_hash: string;
+            /** Created By */
+            created_by?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+            /** @description 实时生成的管道材料等级索引行 */
+            index_row?: components["schemas"]["PmsIndexRow"];
+            spec_json?: components["schemas"]["PmsSpec"];
         };
         /**
          * PmsItemListResponse
@@ -17230,6 +17458,8 @@ export interface components {
             created_at?: string | null;
             /** Updated At */
             updated_at?: string | null;
+            /** @description 实时生成的管道材料等级索引行 */
+            index_row?: components["schemas"]["PmsIndexRow"];
         };
         /**
          * PmsItemUpdate
@@ -17260,6 +17490,66 @@ export interface components {
              * @enum {string}
              */
             hazard_level: "LOW" | "MEDIUM" | "HIGH";
+            /** @description 等级明细（不传则不改/为空） */
+            spec?: components["schemas"]["PmsSpec"] | null;
+        };
+        /**
+         * PmsPTRating
+         * @description P-T 组合点（模板中 TEMP.°C / PRESS. MPa 对应列）。
+         */
+        PmsPTRating: {
+            /**
+             * Temp
+             * @default
+             */
+            temp: string;
+            /**
+             * Pressure
+             * @default
+             */
+            pressure: string;
+        };
+        /**
+         * PmsSpec
+         * @description 等级明细载荷（`pms_items.spec_json`）。
+         */
+        PmsSpec: {
+            /**
+             * Source File
+             * @default
+             */
+            source_file: string;
+            /**
+             * Class No
+             * @default
+             */
+            class_no: string;
+            /**
+             * Service
+             * @default
+             */
+            service: string;
+            /**
+             * Corrosion Allowance
+             * @default
+             */
+            corrosion_allowance: string;
+            /**
+             * Pwht
+             * @default
+             */
+            pwht: string;
+            /**
+             * Branch Table
+             * @default
+             */
+            branch_table: string;
+            /** Pt Rating */
+            pt_rating?: components["schemas"]["PmsPTRating"][];
+            /** Components */
+            components?: components["schemas"]["PmsComponent"][];
+            /** Notes */
+            notes?: string[];
         };
         /**
          * ProductCategory
@@ -35671,6 +35961,43 @@ export interface operations {
             };
         };
     };
+    import_pms_api_v1_projects__project_id__pms_import_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_pms_api_v1_projects__project_id__pms_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PmsImportResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_pms_api_v1_projects__project_id__pms__item_id__get: {
         parameters: {
             query?: never;
@@ -35691,8 +36018,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PmsItemResponse"];
+                    "application/json": components["schemas"]["PmsItemDetailResponse"];
                 };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_pms_api_v1_projects__project_id__pms__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
             422: {

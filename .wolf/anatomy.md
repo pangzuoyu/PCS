@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-23T10:10:34.332Z
-> Files: 2294 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-23T12:35:02.585Z
+> Files: 2298 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -2185,6 +2185,7 @@
 - `merkel_inputs.py` — Merkel 的 4 个入参 + 服务端重算值（批 S2j · TODO-271）。 (~217 tok)
 - `migration_chain.py` — 迁移链解析 —— 「head 链上最后一次动某条 CHECK 的迁移是哪一条」的机械答案。 (~1162 tok)
 - `mutation.py` — 变异测试的元断言工具（用户 2026-10-09 审查引入；2026-10-13 扩充）。 (~1499 tok)
+- `pms_doc_fixtures.py` — 测试用迷你 PMS Word 模板生成器（不使用 sample/ 下的真实文档）。 (~888 tok)
 - `test_audit_guard.py` — P7-7+ BLOCKER-3 guard 集成测试 — /equipment-deletion-audit 端点. (~1038 tok)
 - `test_audit_query.py` — F-P2-009 Sprint 3: Audit Query 后端测试 (Issue 5 错误路径 + Issue 7 混合 RBAC). (~4099 tok)
 - `test_batch1_guard_mutation.py` — 批 1 新守卫的**变异自证**（清理计划 §1.6 ⑨ · 2026-12-13）。 (~3671 tok)
@@ -2624,6 +2625,8 @@
 - `test_numbering_lock_guard.py` — `NumberingService` 的**行锁守卫**（TODO-119 · 站点 4）。 (~1977 tok)
 - `test_numbering_service.py` — NumberingService tests (Task 2.7). (~1930 tok)
 - `test_phase_vocab.py` — 批 L · TODO-263：**相态词表单一真源**（用户裁决 L-D2「额外允许中文」）。 (~2220 tok)
+- `test_pms_doc_parser.py` — PMS Word 模板解析测试（python-docx 生成迷你模板）。 (~1127 tok)
+- `test_pms_index.py` — PMS 实时索引推导测试（不落库）。 (~905 tok)
 - `test_pr_v_and_prx_v_rules.py` — TODO-035：PR-V01~V14 + PRX-V01~V08 共 22 条 PRO/II 校验规则。 (~4243 tok)
 - `test_pressure_unit_contract.py` — 批 K（K-1 · 用户裁决 K-D3）：压力单位契约 —— 落库 / 读入口一律 **MPaG 表压**。 (~2796 tok)
 - `test_pressure_unit_hint.py` — 批 L · TODO-261：**压力单位提示**（用户裁决 L-D3「加单位提示」）。 (~1154 tok)
@@ -2904,7 +2907,7 @@
 - `auth.ts` — MSW mock —— **认证**（dev-only）。 (~509 tok)
 - `calc.ts` — MSW mock —— **计算类端点**（dev-only）。 (~2784 tok)
 - `config.ts` — MSW mock —— **配置域**（dev-only）。 (~2530 tok)
-- `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~4492 tok)
+- `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~5478 tok)
 - `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2796 tok)
 
 ## pcs-frontend/src/mocks/seed/
@@ -2915,7 +2918,7 @@
 - `meta.ts` — Meta seed fixture — 与 pcs-backend Task 4.5 V1.1 一致（P45-0-5） (~3260 tok)
 - `pipe-classes.ts` — PipeClass seed — 4 条（QA 11 组件实例化 P1） (~1043 tok)
 - `pipe-line.ts` — PipeLineList seed — 5 行（QA 11 组件实例化 P1 · **P10-C · T2 重塑**） (~1872 tok)
-- `pms.ts` — PMS / BEDD seed（P10-H · T2 · TODO-195）。 (~1811 tok)
+- `pms.ts` — PMS / BEDD seed（P10-H · T2 · TODO-195）。 (~3607 tok)
 - `projects.ts` — 项目 + 我的授权 seed（P10-H · T1 · TODO-194 · 项目选择器的数据源）。 (~518 tok)
 - `results.ts` — 6 类可编辑结果记录的 seed（P9B-1 · SPEC §6.21）。 (~2332 tok)
 - `signFlow.ts` — 签署流程 + ADMIN 的 seed（P9B-2 · T10）。 (~1309 tok)
@@ -2996,7 +2999,8 @@
 
 ## pcs-frontend/src/pages/pms/
 
-- `PmsPage.tsx` — PmsPage — PMS 管道材料规格（P10-H · T2 · TODO-195）。 (~2016 tok)
+- `PmsDetailDrawer.tsx` — PMS 等级明细 Drawer：查看 / 编辑等级头（SERVICE/C.A./PWHT/BRANCH TABLE）、 (~3098 tok)
+- `PmsPage.tsx` — PmsPage — PMS 管道材料规格（P10-H · T2 · TODO-195）。 (~4261 tok)
 
 ## pcs-frontend/src/pages/psychro/
 
@@ -3248,7 +3252,7 @@
 
 ## pcs-frontend/tests/pages/pms/
 
-- `PmsPage.test.tsx` — `PmsPage` 测试（P10-H · T2 · TODO-195）。 (~1158 tok)
+- `PmsPage.test.tsx` — `PmsPage` 测试（P10-H · T2 · TODO-195）。 (~3600 tok)
 
 ## pcs-frontend/tests/pages/psychro/
 

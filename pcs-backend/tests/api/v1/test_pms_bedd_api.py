@@ -428,3 +428,284 @@ async def test_bedd_write_requires_write_role(strict_client, db_session, grant_p
         headers=_tok(me, role="REVIEWER"),
     )
     assert r.status_code == 403, r.text
+
+
+# ---------------------------------------------------------------------------
+# PMS 完整导入 / 明细 / 删除 / 实时索引
+# ---------------------------------------------------------------------------
+
+
+def _pms_file(data: bytes, filename: str = "pms.docx") -> dict:
+    from tests.pms_doc_fixtures import build_pms_docx  # noqa: F401
+
+    return {
+        "file": (
+            filename,
+            data,
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+    }
+
+
+async def test_pms_import_requires_auth_and_grant(strict_client, db_session):
+    from tests.pms_doc_fixtures import build_pms_docx
+
+    _ws, pid = await _mk_project(db_session, uuid.uuid4())
+    data = build_pms_docx()
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/pms/import", files=_pms_file(data)
+    )
+    assert r.status_code == 401, r.text
+
+    me = uuid.uuid4()
+    _ws2, pid2 = await _mk_project(db_session, me)
+    r2 = await strict_client.post(
+        f"/api/v1/projects/{pid2}/pms/import",
+        files=_pms_file(data),
+        headers=_tok(me),
+    )
+    assert r2.status_code == 404, r2.text
+
+
+async def test_pms_import_full_detail_and_live_index(
+    strict_client, db_session, grant_project
+):
+    from tests.pms_doc_fixtures import build_pms_docx
+
+    me = uuid.uuid4()
+    _ws, pid = await _mk_project(db_session, me)
+    await grant_project(me, pid)
+    data = build_pms_docx()
+    r = await strict_client.post(
+        f"/api/v1/projects/{pid}/pms/import",
+        files=_pms_file(data),
+        headers=_tok(me),
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["imported_count"] == 2
+    assert body["skipped_count"] == 0
+    assert [i["pms_no"] for i in body["imported"]] == ["U6", "U7"]
+    u6 = body["imported"][0]
+    assert u6["sign_status"] == "DRAFT"
+    assert u6["pms_class"] == "A106 Gr.B"
+    assert u6["description"] == "Steam, Condensate"
+    idx = u6["index_row"]
+    assert idx["piping_class"] == "U6"
+    assert idx["service"] == "Steam, Condensate"
+    assert idx["fluid"] == "Steam, Condensate"
+    assert (idx["design_temperature"], idx["design_pressure"]) == ("250", "1.21")
+    assert idx["flange_rating"] == "150LB WN RF"
+    assert idx["corrosion_allowance"] == "1.6"
+    assert idx["basic_material"] == "A106 Gr.B"
+    assert idx["nps"] == "1/2 – 2"
+
+    # 详情带完整组件明细 + P-T 组合
+    detail = await strict_client.get(
+        f"/api/v1/projects/{pid}/pms/{u6['item_id']}", headers=_tok(me)
+    )
+    assert detail.status_code == 200, detail.text
+    spec = detail.json()["spec_json"]
+    assert spec["class_no"] == "U6"
+    assert len(spec["pt_rating"]) == 6
+    assert spec["pwht"] == "No"
+    assert spec["branch_table"] == "1"
+    assert any(c["group"] == "VALVE" for c in spec["components"])
+    assert spec["notes"][-1] == "1. 焊后接头应补涂锌粉漆"
+
+    # 列表也带实时索引
+    listed = await strict_client.get(
+        f"/api/v1/projects/{pid}/pms", headers=_tok(me)
+    )
+    assert listed.status_code == 200, listed.text
+    assert {i["pms_no"] for i in listed.json()["items"]} == {"U6", "U7"}
+    assert all(i["index_row"]["basic_material"] == "A106 Gr.B" for i in listed.json()["items"])
+
+
+async def test_pms_import_duplicate_skips_and_other_project_not_skips(
+    strict_client, db_session, grant_project
+):
+    from tests.pms_doc_fixtures import build_pms_docx
+
+    me = uuid.uuid4()
+    _ws, pid = await _mk_project(db_session, me)
+    await grant_project(me, pid)
+    other_ws, pid2 = await _mk_project(db_session, me)
+    await grant_project(me, pid2)
+    data = build_pms_docx()
+
+    first = await strict_client.post(
+        f"/api/v1/projects/{pid}/pms/import",
+        files=_pms_file(data),
+        headers=_tok(me),
+    )
+    assert first.status_code == 200, first.text
+    assert first.json()["imported_count"] == 2
+
+    second = await strict_client.post(
+        f"/api/v1/projects/{pid}/pms/import",
+        files=_pms_file(data),
+        headers=_tok(me),
+    )
+    assert second.status_code == 200, second.text
+    assert second.json()["imported_count"] == 0
+    assert second.json()["skipped_count"] == 2
+    assert {s["pms_no"] for s in second.json()["skipped"]} == {"U6", "U7"}
+
+    # 另一个项目同编号不冲突
+    third = await strict_client.post(
+        f"/api/v1/projects/{pid2}/pms/import",
+        files=_pms_file(data),
+        headers=_tok(me),
+    )
+    assert third.status_code == 200, third.text
+    assert third.json()["imported_count"] == 2
+    assert third.json()["skipped_count"] == 0
+
+
+async def test_pms_import_bad_file_is_422(strict_client, db_session, grant_project):
+    me = uuid.uuid4()
+    _ws, pid = await _mk_project(db_session, me)
+    await grant_project(me, pid)
+    r1 = await strict_client.post(
+        f"/api/v1/projects/{pid}/pms/import",
+        files=_pms_file(b"not a word file", "pms.txt"),
+        headers=_tok(me),
+    )
+    assert r1.status_code == 422, r1.text
+    assert r1.json()["code"] == "PMS_IMPORT_UNSUPPORTED_FILE"
+
+    r2 = await strict_client.post(
+        f"/api/v1/projects/{pid}/pms/import",
+        files=_pms_file(b"not a zip", "pms.docx"),
+        headers=_tok(me),
+    )
+    assert r2.status_code == 422, r2.text
+    assert r2.json()["code"] == "PMS_IMPORT_TEMPLATE_INVALID"
+
+
+async def test_pms_patch_spec_updates_index_and_omitted_spec_preserves(
+    strict_client, db_session, grant_project
+):
+    from tests.pms_doc_fixtures import build_pms_docx
+
+    me = uuid.uuid4()
+    _ws, pid = await _mk_project(db_session, me)
+    await grant_project(me, pid)
+    imported = (
+        await strict_client.post(
+            f"/api/v1/projects/{pid}/pms/import",
+            files=_pms_file(build_pms_docx()),
+            headers=_tok(me),
+        )
+    ).json()
+    item_id = imported["imported"][0]["item_id"]
+    detail = (
+        await strict_client.get(
+            f"/api/v1/projects/{pid}/pms/{item_id}", headers=_tok(me)
+        )
+    ).json()
+    spec = detail["spec_json"]
+    # 改管道材料 / 口径 / P-T 最高温 / 法兰等级
+    for comp in spec["components"]:
+        if comp["group"] == "PIPE":
+            comp["material"] = "A312 TP316L"
+            comp["nom_size"] = "6"
+        if comp["group"] == "FLANGE":
+            comp["grade"] = "300LB"
+    spec["pt_rating"] = [{"temp": "400", "pressure": "3.47"}]
+
+    patched = await strict_client.patch(
+        f"/api/v1/projects/{pid}/pms/{item_id}",
+        json={"pms_no": "U6", "spec": spec},
+        headers=_tok(me),
+    )
+    assert patched.status_code == 200, patched.text
+    idx = patched.json()["index_row"]
+    assert idx["basic_material"] == "A312 TP316L"
+    assert idx["nps"] == "6"
+    assert idx["flange_rating"] == "300LB WN RF"
+    assert (idx["design_temperature"], idx["design_pressure"]) == ("400", "3.47")
+
+    # 不传 spec 时保留原明细
+    patched2 = await strict_client.patch(
+        f"/api/v1/projects/{pid}/pms/{item_id}",
+        json={"pms_no": "U6", "description": "只改描述"},
+        headers=_tok(me),
+    )
+    assert patched2.status_code == 200, patched2.text
+    detail2 = (
+        await strict_client.get(
+            f"/api/v1/projects/{pid}/pms/{item_id}", headers=_tok(me)
+        )
+    ).json()
+    assert detail2["spec_json"]["pt_rating"] == [{"temp": "400", "pressure": "3.47"}]
+    assert any(
+        c["material"] == "A312 TP316L" for c in detail2["spec_json"]["components"]
+    )
+
+
+async def test_pms_delete_draft_and_non_draft_409(
+    strict_client, db_session, grant_project
+):
+    from app.models.pms import PmsItem
+
+    me = uuid.uuid4()
+    _ws, pid = await _mk_project(db_session, me)
+    await grant_project(me, pid)
+    created = (
+        await strict_client.post(
+            f"/api/v1/projects/{pid}/pms",
+            json={"pms_no": "PMS-DEL-001"},
+            headers=_tok(me),
+        )
+    ).json()
+    r = await strict_client.delete(
+        f"/api/v1/projects/{pid}/pms/{created['item_id']}", headers=_tok(me)
+    )
+    assert r.status_code == 204, r.text
+    listed = await strict_client.get(
+        f"/api/v1/projects/{pid}/pms", headers=_tok(me)
+    )
+    assert listed.json()["total"] == 0
+    missing = await strict_client.get(
+        f"/api/v1/projects/{pid}/pms/{created['item_id']}", headers=_tok(me)
+    )
+    assert missing.status_code == 404, missing.text
+
+    created2 = (
+        await strict_client.post(
+            f"/api/v1/projects/{pid}/pms",
+            json={"pms_no": "PMS-DEL-002"},
+            headers=_tok(me),
+        )
+    ).json()
+    row = await db_session.get(PmsItem, uuid.UUID(created2["item_id"]))
+    row.sign_status = "IN_APPROVAL"
+    await db_session.commit()
+    r2 = await strict_client.delete(
+        f"/api/v1/projects/{pid}/pms/{created2['item_id']}", headers=_tok(me)
+    )
+    assert r2.status_code == 409, r2.text
+    assert r2.json()["code"] == "PMS_ITEM_NOT_EDITABLE"
+
+
+async def test_pms_delete_other_project_item_is_404(
+    strict_client, db_session, grant_project
+):
+    me = uuid.uuid4()
+    _ws, pid = await _mk_project(db_session, me)
+    _ws2, pid2 = await _mk_project(db_session, me)
+    await grant_project(me, pid)
+    await grant_project(me, pid2)
+    created = (
+        await strict_client.post(
+            f"/api/v1/projects/{pid}/pms",
+            json={"pms_no": "PMS-DEL-X"},
+            headers=_tok(me),
+        )
+    ).json()
+    r = await strict_client.delete(
+        f"/api/v1/projects/{pid2}/pms/{created['item_id']}", headers=_tok(me)
+    )
+    assert r.status_code == 404, r.text

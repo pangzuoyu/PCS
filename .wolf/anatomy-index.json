@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-23T10:10:34.332Z",
-    "fileCount": 2294,
+    "lastScanned": "2026-12-23T12:35:02.585Z",
+    "fileCount": 2298,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "cc37c2464c9c80db031da048979fa889e8f33845a4c33a2f2ac864fab0ef20a1",
-    "storeUpdatedAt": "2026-12-23T10:10:34.348Z",
-    "rootHash": "979a43d27e3e6a2c"
+    "renderedHash": "29697a9b8f07f944e635bd36fda44f926e14f9aadb91f7f70a72b89041a4274e",
+    "storeUpdatedAt": "2026-12-23T12:35:02.601Z",
+    "rootHash": "2c9773de306abbfa"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -51827,19 +51827,26 @@
     },
     "pcs-frontend/src/pages/pms/PmsPage.tsx": {
       "description": "PmsPage — PMS 管道材料规格（P10-H · T2 · TODO-195）。",
-      "tokens": 2016,
-      "hash": "914a4da8376ad024",
-      "size": 7545,
-      "mtimeMs": 1795391639672.7266,
-      "updatedAt": "2026-11-22T23:53:59.727Z",
+      "tokens": 4261,
+      "hash": "0b3dc332ca9cc64f",
+      "size": 15801,
+      "mtimeMs": 1798029262042.6658,
+      "updatedAt": "2026-12-23T12:34:22.102Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "isAcceptedFile",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 69,
+          "tokens": 27
+        },
+        {
           "name": "PmsPage",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 267,
-          "tokens": 1670
+          "startLine": 70,
+          "endLine": 538,
+          "tokens": 3813
         }
       ]
     },
@@ -53028,20 +53035,36 @@
     },
     "pcs-frontend/src/mocks/seed/pms.ts": {
       "description": "PMS / BEDD seed（P10-H · T2 · TODO-195）。",
-      "tokens": 1811,
-      "hash": "83b69a230767cfcb",
-      "size": 7116,
-      "mtimeMs": 1795391672492.898,
-      "updatedAt": "2026-11-22T23:54:32.542Z",
-      "source": "hook"
+      "tokens": 3607,
+      "hash": "e1b3fdc5de394a62",
+      "size": 14389,
+      "mtimeMs": 1798029280955.4546,
+      "updatedAt": "2026-12-23T12:34:41.014Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "buildPmsDetail",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 153,
+          "tokens": 64
+        },
+        {
+          "name": "buildPmsIndex",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 377,
+          "tokens": 2399
+        }
+      ]
     },
     "pcs-frontend/tests/pages/pms/PmsPage.test.tsx": {
       "description": "`PmsPage` 测试（P10-H · T2 · TODO-195）。",
-      "tokens": 1158,
-      "hash": "281a3471d3930119",
-      "size": 4447,
-      "mtimeMs": 1795391710921.0913,
-      "updatedAt": "2026-11-22T23:55:10.974Z",
+      "tokens": 3600,
+      "hash": "437d9cd42a90da0a",
+      "size": 13651,
+      "mtimeMs": 1798029302523.2124,
+      "updatedAt": "2026-12-23T12:35:02.585Z",
       "source": "hook"
     },
     "pcs-frontend/tests/pages/bedd/BeddPage.test.tsx": {
@@ -83979,19 +84002,19 @@
     },
     "pcs-frontend/src/mocks/domains/contract.ts": {
       "description": "MSW mock —— **OpenAPI 契约端点组**（`handlers`）。",
-      "tokens": 4492,
-      "hash": "776d08e81c78ed43",
-      "size": 18502,
-      "mtimeMs": 1797728410860.4219,
-      "updatedAt": "2026-12-20T01:00:10.924Z",
+      "tokens": 5478,
+      "hash": "e01432d35e2961c3",
+      "size": 22017,
+      "mtimeMs": 1798029285107.408,
+      "updatedAt": "2026-12-23T12:34:45.166Z",
       "source": "hook",
       "symbols": [
         {
           "name": "buildPublishWindow",
           "kind": "fn",
-          "startLine": 25,
-          "endLine": 380,
-          "tokens": 4241
+          "startLine": 42,
+          "endLine": 473,
+          "tokens": 5116
         }
       ]
     },
@@ -89089,6 +89112,176 @@
           "startLine": 49,
           "endLine": 111,
           "tokens": 460
+        }
+      ]
+    },
+    "pcs-backend/tests/pms_doc_fixtures.py": {
+      "description": "测试用迷你 PMS Word 模板生成器（不使用 sample/ 下的真实文档）。",
+      "tokens": 888,
+      "hash": "3a0d7ea4f56dc820",
+      "size": 3388,
+      "mtimeMs": 1798029045152.9905,
+      "updatedAt": "2026-12-23T12:30:45.209Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "build_pms_docx",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 75,
+          "tokens": 728
+        },
+        {
+          "name": "_add_table",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 82,
+          "tokens": 82
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_pms_index.py": {
+      "description": "PMS 实时索引推导测试（不落库）。",
+      "tokens": 905,
+      "hash": "e7eeee35909f4ad5",
+      "size": 3244,
+      "mtimeMs": 1798029053638.9033,
+      "updatedAt": "2026-12-23T12:30:53.704Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_item",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 20,
+          "tokens": 78
+        },
+        {
+          "name": "test_build_index_from_full_spec",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 60,
+          "tokens": 379
+        },
+        {
+          "name": "test_index_changes_when_spec_edited",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 82,
+          "tokens": 256
+        },
+        {
+          "name": "test_manual_four_field_item_falls_back",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 94,
+          "tokens": 132
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_pms_doc_parser.py": {
+      "description": "PMS Word 模板解析测试（python-docx 生成迷你模板）。",
+      "tokens": 1127,
+      "hash": "4f5b024b263e6c2f",
+      "size": 4087,
+      "mtimeMs": 1798029058951.8486,
+      "updatedAt": "2026-12-23T12:30:59.007Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "test_parse_complete_template",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 51,
+          "tokens": 363
+        },
+        {
+          "name": "test_doc_suffix_uses_libreoffice_conversion",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 65,
+          "tokens": 139
+        },
+        {
+          "name": "test_doc_suffix_convert_error_is_422",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 76,
+          "tokens": 128
+        },
+        {
+          "name": "test_unsupported_suffix_is_422",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 83,
+          "tokens": 63
+        },
+        {
+          "name": "test_too_large_is_422",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 89,
+          "tokens": 61
+        },
+        {
+          "name": "test_missing_class_is_422",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 100,
+          "tokens": 94
+        },
+        {
+          "name": "test_duplicate_class_is_422",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 108,
+          "tokens": 78
+        },
+        {
+          "name": "test_class_without_components_is_422",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 119,
+          "tokens": 109
+        }
+      ]
+    },
+    "pcs-frontend/src/pages/pms/PmsDetailDrawer.tsx": {
+      "description": "PMS 等级明细 Drawer：查看 / 编辑等级头（SERVICE/C.A./PWHT/BRANCH TABLE）、",
+      "tokens": 3098,
+      "hash": "ca2598bf99560a46",
+      "size": 11127,
+      "mtimeMs": 1798029192933.4268,
+      "updatedAt": "2026-12-23T12:33:12.996Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "emptyPmsSpec",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 77,
+          "tokens": 68
+        },
+        {
+          "name": "emptyComponent",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 95,
+          "tokens": 85
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 96,
+          "endLine": 105,
+          "tokens": 54
+        },
+        {
+          "name": "PmsDetailDrawer",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 391,
+          "tokens": 2344
         }
       ]
     }

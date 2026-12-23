@@ -8930,3 +8930,15 @@
 | 18:10 | Edited pcs-frontend/src/mocks/seed/streams.ts | 2→3 lines | ~27 |
 | 18:10 | Edited pcs-frontend/tests/components/common/StateBadge.test.tsx | CSS: cases | ~367 |
 | 18:10 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | expanded (+23 lines) | ~382 |
+| 20:30 | Created pcs-backend/tests/pms_doc_fixtures.py | — | ~888 |
+| 20:30 | Created pcs-backend/tests/services/test_pms_index.py | — | ~905 |
+| 20:30 | Created pcs-backend/tests/services/test_pms_doc_parser.py | — | ~1127 |
+| 20:33 | Created pcs-frontend/src/pages/pms/PmsDetailDrawer.tsx | — | ~3098 |
+| 20:34 | Created pcs-frontend/src/pages/pms/PmsPage.tsx | — | ~4261 |
+| 20:34 | Edited pcs-frontend/src/mocks/seed/pms.ts | 2→4 lines | ~74 |
+| 20:34 | Edited pcs-frontend/src/mocks/seed/pms.ts | expanded (+11 lines) | ~129 |
+| 20:34 | Edited pcs-frontend/src/mocks/seed/pms.ts | modified buildPmsDetail() | ~628 |
+| 20:34 | Edited pcs-frontend/src/mocks/seed/pms.ts | added optional chaining | ~402 |
+| 20:34 | Edited pcs-frontend/src/mocks/domains/contract.ts | added nullish coalescing | ~138 |
+| 20:34 | Edited pcs-frontend/src/mocks/domains/contract.ts | added nullish coalescing | ~936 |
+| 20:35 | Created pcs-frontend/tests/pages/pms/PmsPage.test.tsx | — | ~3600 |

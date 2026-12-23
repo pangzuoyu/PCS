@@ -13,6 +13,8 @@ import type { components } from '../../types/api';
 import type { UiSchemaField } from '../../components/common/SchemaForm';
 
 type PmsItemListResponse = components['schemas']['PmsItemListResponse'];
+type PmsItemDetailResponse = components['schemas']['PmsItemDetailResponse'];
+type PmsSpec = components['schemas']['PmsSpec'];
 type BeddResponse = components['schemas']['BeddResponse'];
 
 // ⚠️ mock 通道的项目 id **只有一份定义**（`seed/ids.ts`）⇒ ⇒ ⇒
@@ -35,6 +37,17 @@ export const seedPmsList: PmsItemListResponse = {
       created_by: null,
       created_at: '2026-09-10T10:00:00Z',
       updated_at: null,
+      index_row: {
+        piping_class: 'PMS-CS-001',
+        service: '碳钢管道一般工况',
+        fluid: '工艺水',
+        design_pressure: '1.96',
+        design_temperature: '38',
+        flange_rating: '150LB RF',
+        corrosion_allowance: '1.6',
+        basic_material: 'A106 Gr.B',
+        nps: '1/2 – 12',
+      },
     },
     {
       item_id: '11111111-1111-1111-1111-111111111102',
@@ -48,12 +61,123 @@ export const seedPmsList: PmsItemListResponse = {
       created_by: null,
       created_at: '2026-09-11T10:00:00Z',
       updated_at: null,
+      index_row: {
+        piping_class: 'PMS-SS-002',
+        service: '不锈钢管道腐蚀性工况',
+        fluid: '含酸废水',
+        design_pressure: '1.58',
+        design_temperature: '150',
+        flange_rating: '150LB RF',
+        corrosion_allowance: '0',
+        basic_material: 'A312 TP304',
+        nps: '1/2 – 6',
+      },
     },
   ],
   total: 2,
   limit: 100,
   offset: 0,
 };
+
+/** 等级明细（`pms_items.spec_json`）的 mock 初始值。 */
+export const seedPmsSpecs: Record<string, PmsSpec> = {
+  '11111111-1111-1111-1111-111111111101': {
+    source_file: 'PMS-CS-001.doc',
+    class_no: 'PMS-CS-001',
+    service: '工艺水',
+    corrosion_allowance: '1.6',
+    pwht: 'No',
+    branch_table: '2',
+    pt_rating: [
+      { temp: '-29/38', pressure: '1.96' },
+      { temp: '100', pressure: '1.77' },
+    ],
+    components: [
+      {
+        group: 'PIPE',
+        item: '管子 PIPE',
+        nom_size: '1/2 – 12',
+        material: 'A106 Gr.B',
+        grade: '',
+        end_type: 'BW',
+        type_or_thk: 'SCH40',
+        face: '',
+        body_trim: '',
+        valve_no: '',
+        produce: 'SMLS',
+        standard: 'ASME B36.10',
+        note: '',
+      },
+      {
+        group: 'FLANGE',
+        item: '法兰 FLANGE',
+        nom_size: '1/2 – 12',
+        material: 'A105',
+        grade: '150LB',
+        end_type: '',
+        type_or_thk: 'WN',
+        face: 'RF',
+        body_trim: '',
+        valve_no: '',
+        produce: '',
+        standard: 'ASME B16.5',
+        note: '',
+      },
+    ],
+    notes: ['NOTE: 一般碳钢管道。'],
+  },
+  '11111111-1111-1111-1111-111111111102': {
+    source_file: 'PMS-SS-002.doc',
+    class_no: 'PMS-SS-002',
+    service: '含酸废水',
+    corrosion_allowance: '0',
+    pwht: 'No',
+    branch_table: '3',
+    pt_rating: [
+      { temp: '-29/38', pressure: '1.96' },
+      { temp: '150', pressure: '1.58' },
+    ],
+    components: [],
+    notes: [],
+  },
+};
+
+/** 组装详情响应（契约 `PmsItemDetailResponse`）。 */
+export function buildPmsDetail(
+  item: NonNullable<PmsItemListResponse['items']>[number],
+  spec: PmsSpec,
+): PmsItemDetailResponse {
+  return { ...item, spec_json: spec };
+}
+
+/** mock 侧的实时索引推导（与后端 `pms_index.build_pms_index` 同口径）。 */
+export function buildPmsIndex(
+  item: NonNullable<PmsItemListResponse['items']>[number],
+  spec: PmsSpec,
+): components['schemas']['PmsIndexRow'] {
+  const nums = (row: { temp: string; pressure: string }): number =>
+    Number.isFinite(Number(row.temp)) ? Number(row.temp) : Number.NEGATIVE_INFINITY;
+  const top = [...(spec.pt_rating ?? [])].sort((a, b) => nums(b) - nums(a))[0];
+  const distinct = (values: string[]): string =>
+    [...new Set(values.filter(Boolean))].join(' / ');
+  const pipe = (spec.components ?? []).filter((c) => c.group === 'PIPE');
+  const flange = (spec.components ?? []).filter((c) => c.group === 'FLANGE');
+  return {
+    piping_class: item.pms_no,
+    service: spec.service || item.description,
+    fluid: spec.service,
+    design_pressure: top?.pressure ?? '',
+    design_temperature: top?.temp ?? '',
+    flange_rating: distinct(
+      flange.map((c) =>
+        [c.grade, c.type_or_thk, c.face].filter(Boolean).join(' '),
+      ),
+    ),
+    corrosion_allowance: spec.corrosion_allowance,
+    basic_material: distinct(pipe.map((c) => c.material)) || item.pms_class,
+    nps: distinct(pipe.map((c) => c.nom_size)),
+  };
+}
 
 export const seedBedd: BeddResponse = {
   project_id: MOCK_PROJECT_ID,
