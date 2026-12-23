@@ -40,6 +40,18 @@ export type PmsItemUpdate = components['schemas']['PmsItemUpdate'];
 export type BeddDocument = components['schemas']['BeddDocument'];
 /** BEDD 读取响应（契约 `BeddResponse`）。 */
 export type BeddResponse = components['schemas']['BeddResponse'];
+/** BEDD 字段变化项。 */
+export type BeddChangeItem = components['schemas']['BeddChangeItem'];
+/** BEDD 版本摘要。 */
+export type BeddRevisionSummary = components['schemas']['BeddRevisionSummary'];
+/** BEDD 版本详情（含文档与差异）。 */
+export type BeddRevisionResponse = components['schemas']['BeddRevisionResponse'];
+/** BEDD 版本列表。 */
+export type BeddRevisionListResponse = components['schemas']['BeddRevisionListResponse'];
+/** BEDD 导入预览响应。 */
+export type BeddImportPreviewResponse = components['schemas']['BeddImportPreviewResponse'];
+/** 创建 BEDD 新版本的请求体。 */
+export type BeddRevisionCreateRequest = components['schemas']['BeddRevisionCreateRequest'];
 
 export const pmsApi = {
   /** `GET /projects/{project_id}/pms`（列表）。 */
@@ -81,7 +93,39 @@ export const beddApi = {
   get: (projectId: string): Promise<BeddResponse> =>
     api.get<BeddResponse>(`/projects/${projectId}/bedd`).then((r) => r.data),
 
-  /** `PUT /projects/{project_id}/bedd`（**整份替换**）。 */
-  put: (projectId: string, document: BeddDocument): Promise<BeddResponse> =>
-    api.put<BeddResponse>(`/projects/${projectId}/bedd`, document).then((r) => r.data),
+  /** `PUT /projects/{project_id}/bedd`（手工保存 ⇒ 创建新版本送审）。 */
+  put: (projectId: string, document: BeddDocument): Promise<BeddRevisionResponse> =>
+    api
+      .put<BeddRevisionResponse>(`/projects/${projectId}/bedd`, document)
+      .then((r) => r.data),
+
+  /** `POST /projects/{project_id}/bedd/import/preview`（解析并预览差异，不落库）。 */
+  importPreview: (projectId: string, file: File): Promise<BeddImportPreviewResponse> => {
+    const form = new FormData();
+    form.append('file', file);
+    return api
+      .post<BeddImportPreviewResponse>(`/projects/${projectId}/bedd/import/preview`, form)
+      .then((r) => r.data);
+  },
+
+  /** `POST /projects/{project_id}/bedd/revisions`（确认导入 ⇒ 新版本送审）。 */
+  createRevision: (
+    projectId: string,
+    body: BeddRevisionCreateRequest,
+  ): Promise<BeddRevisionResponse> =>
+    api
+      .post<BeddRevisionResponse>(`/projects/${projectId}/bedd/revisions`, body)
+      .then((r) => r.data),
+
+  /** `GET /projects/{project_id}/bedd/revisions`（版本历史）。 */
+  listRevisions: (projectId: string): Promise<BeddRevisionListResponse> =>
+    api
+      .get<BeddRevisionListResponse>(`/projects/${projectId}/bedd/revisions`)
+      .then((r) => r.data),
+
+  /** `GET /projects/{project_id}/bedd/revisions/{revision_id}`（版本详情）。 */
+  getRevision: (projectId: string, revisionId: string): Promise<BeddRevisionResponse> =>
+    api
+      .get<BeddRevisionResponse>(`/projects/${projectId}/bedd/revisions/${revisionId}`)
+      .then((r) => r.data),
 };

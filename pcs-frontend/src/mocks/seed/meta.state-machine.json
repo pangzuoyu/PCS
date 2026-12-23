@@ -8,6 +8,7 @@
         "APPROVER",
         "CHECKER",
         "DESIGNER",
+        "PROCESS_CONTROLLER",
         "SYSTEM_ADMIN"
       ],
       "preconditions": [],
@@ -23,6 +24,7 @@
         "APPROVER",
         "CHECKER",
         "DESIGNER",
+        "PROCESS_CONTROLLER",
         "SYSTEM_ADMIN"
       ],
       "preconditions": [],

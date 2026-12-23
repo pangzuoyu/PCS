@@ -26,6 +26,10 @@ import type { components } from "../../types/api";
 
 type PmsItem = components["schemas"]["PmsItemResponse"];
 type PmsSpec = components["schemas"]["PmsSpec"];
+type BeddDocument = components["schemas"]["BeddDocument"];
+type BeddChangeItem = components["schemas"]["BeddChangeItem"];
+type BeddRevisionResponse = components["schemas"]["BeddRevisionResponse"];
+type BeddRevisionSummary = components["schemas"]["BeddRevisionSummary"];
 
 const pmsStore: { items: PmsItem[]; specs: Record<string, PmsSpec> } = {
   items: (seedPmsList.items ?? []).map((item) => ({ ...item })),
@@ -63,6 +67,236 @@ function buildPublishWindow(items: typeof seedEquipmentList) {
     window_age_seconds: 42,
     oldest_change_at: "2026-12-19T01:00:00Z",
   };
+}
+
+type BeddRevisionInput = {
+  document: BeddDocument;
+  source_type: "MANUAL" | "IMPORT";
+  source_filename: string | null;
+  source_format: string | null;
+  source_extract: Record<string, unknown> | null;
+};
+
+const BEDD_GROUP_LABELS: Record<string, string> = {
+  meteorology: "气象",
+  hydrology_geology: "水文地质",
+  seismic: "地震",
+  utilities: "公用工程",
+  emission_limits: "排放限值",
+  design_criteria: "设计准则",
+  safety_fire: "安全消防",
+  flare: "火炬",
+  interface_conditions: "界面条件",
+};
+
+const beddStore: {
+  document: BeddDocument;
+  activeVersionNo: number | null;
+  activeAppliedAt: string | null;
+  updatedAt: string | null;
+  revisions: BeddRevisionResponse[];
+  nextVersion: number;
+} = {
+  document: (seedBedd.document ?? {}) as BeddDocument,
+  activeVersionNo: seedBedd.active_version_no ?? null,
+  activeAppliedAt: seedBedd.active_applied_at ?? null,
+  updatedAt: seedBedd.updated_at ?? null,
+  revisions: [],
+  nextVersion: 1,
+};
+
+function isBlankBeddValue(value: unknown): boolean {
+  return value === null || value === undefined || value === "";
+}
+
+function beddDiff(oldDoc: BeddDocument, newDoc: BeddDocument): BeddChangeItem[] {
+  const oldRecord = oldDoc as Record<string, Record<string, unknown> | null | undefined>;
+  const newRecord = newDoc as Record<string, Record<string, unknown> | null | undefined>;
+  const items: BeddChangeItem[] = [];
+  for (const field of seedBeddUiSchema.fields) {
+    const [group, key] = field.path.split(".");
+    const oldValue = oldRecord[group]?.[key];
+    const newValue = newRecord[group]?.[key];
+    const oldBlank = isBlankBeddValue(oldValue);
+    const newBlank = isBlankBeddValue(newValue);
+    if (oldBlank && newBlank) continue;
+    if (!oldBlank && !newBlank && JSON.stringify(oldValue) === JSON.stringify(newValue)) continue;
+    items.push({
+      group,
+      group_label: BEDD_GROUP_LABELS[group] ?? group,
+      field: key,
+      label: field.label,
+      old_value: oldValue ?? null,
+      new_value: newValue ?? null,
+      change_type: oldBlank ? "added" : newBlank ? "removed" : "changed",
+    });
+  }
+  return items;
+}
+
+function pendingBeddRevision(): BeddRevisionResponse | null {
+  const latest = [...beddStore.revisions].sort((a, b) => b.version_no - a.version_no)[0];
+  if (!latest) return null;
+  return ["DRAFT", "IN_APPROVAL", "CHECK_REJECTED"].includes(latest.sign_status)
+    ? latest
+    : null;
+}
+
+function blockingBeddRevision(): BeddRevisionResponse | null {
+  return (
+    beddStore.revisions.find((r) =>
+      ["DRAFT", "IN_APPROVAL"].includes(r.sign_status),
+    ) ?? null
+  );
+}
+
+function toBeddSummary(rev: BeddRevisionResponse): BeddRevisionSummary {
+  return {
+    revision_id: rev.revision_id,
+    project_id: rev.project_id,
+    version_no: rev.version_no,
+    base_version_no: rev.base_version_no ?? null,
+    sign_status: rev.sign_status,
+    source_type: rev.source_type,
+    source_filename: rev.source_filename ?? null,
+    source_format: rev.source_format ?? null,
+    change_count: rev.change_count,
+    created_at: rev.created_at ?? null,
+    applied_at: rev.applied_at ?? null,
+    approval_step: rev.approval_step ?? null,
+    approval_depth: rev.approval_depth,
+    approval_role: rev.approval_role ?? null,
+  };
+}
+
+function beddResponse() {
+  const pending = pendingBeddRevision();
+  return {
+    ...seedBedd,
+    project_id: MOCK_PROJECT_ID,
+    document: beddStore.document,
+    updated_at: beddStore.updatedAt,
+    active_version_no: beddStore.activeVersionNo,
+    active_applied_at: beddStore.activeAppliedAt,
+    pending_revision: pending ? toBeddSummary(pending) : null,
+  };
+}
+
+let beddRevisionSeq = 0;
+function createBeddRevision(
+  input: BeddRevisionInput,
+): { revision: BeddRevisionResponse } | { error: ReturnType<typeof HttpResponse.json> } {
+  const pending = blockingBeddRevision();
+  if (pending) {
+    return {
+      error: HttpResponse.json(
+        {
+          code: "BEDD_PENDING_REVISION",
+          message: `已有待处理版本 v${pending.version_no}，请先审批或退回`,
+        },
+        { status: 409 },
+      ) as ReturnType<typeof HttpResponse.json>,
+    };
+  }
+  const diff = beddDiff(beddStore.document, input.document);
+  if (diff.length === 0) {
+    return {
+      error: HttpResponse.json(
+        { code: "BEDD_NO_CHANGES", message: "文档内容没有变化" },
+        { status: 409 },
+      ) as ReturnType<typeof HttpResponse.json>,
+    };
+  }
+  beddRevisionSeq += 1;
+  const now = new Date().toISOString();
+  const revision: BeddRevisionResponse = {
+    revision_id: `00000000-0000-0000-0000-${String(0xb0000 + beddRevisionSeq).padStart(12, "0")}`,
+    project_id: MOCK_PROJECT_ID,
+    version_no: beddStore.nextVersion,
+    base_version_no: beddStore.activeVersionNo,
+    sign_status: "IN_APPROVAL",
+    source_type: input.source_type,
+    source_filename: input.source_filename,
+    source_format: input.source_format,
+    change_count: diff.length,
+    created_at: now,
+    applied_at: null,
+    approval_step: 1,
+    approval_depth: 1,
+    approval_role: "CHECKER",
+    document: input.document,
+    diff,
+    source_extract: input.source_extract,
+    record_hash: "0000000000000000",
+  };
+  beddStore.nextVersion += 1;
+  beddStore.revisions.unshift(revision);
+  return { revision };
+}
+
+/** 供通用 `/records/:module/...` mock 处理 `BeddRevision` 的送审（未命中 ⇒ null）。 */
+export function beddSubmitApproval(recordId: string) {
+  const rev = beddStore.revisions.find((r) => r.revision_id === recordId);
+  if (!rev) return null;
+  const from = rev.sign_status;
+  rev.sign_status = "IN_APPROVAL";
+  rev.approval_step = 1;
+  return {
+    record_type: "BeddRevision",
+    record_id: rev.revision_id,
+    from_status: from,
+    to_status: "IN_APPROVAL",
+    approval_step: 1,
+    approval_depth: 1,
+    approval_role: "CHECKER",
+  };
+}
+
+/** 供通用 `/records/:module/.../approval-step` mock 处理 `BeddRevision`（未命中 ⇒ null）。 */
+export function beddApprovalStep(recordId: string, decision?: string) {
+  const rev = beddStore.revisions.find((r) => r.revision_id === recordId);
+  if (!rev) return null;
+  const from = rev.sign_status;
+  if (decision === "REJECT") {
+    rev.sign_status = "CHECK_REJECTED";
+    rev.approval_step = 1;
+    return {
+      record_type: "BeddRevision",
+      record_id: rev.revision_id,
+      from_status: from,
+      to_status: "CHECK_REJECTED",
+      approval_step: 1,
+      approval_depth: 1,
+    };
+  }
+  rev.sign_status = "CHECKED";
+  rev.applied_at = new Date().toISOString();
+  beddStore.document = rev.document ?? {};
+  beddStore.activeVersionNo = rev.version_no;
+  beddStore.activeAppliedAt = rev.applied_at;
+  beddStore.updatedAt = rev.applied_at;
+  return {
+    record_type: "BeddRevision",
+    record_id: rev.revision_id,
+    from_status: from,
+    to_status: "CHECKED",
+    approval_step: 1,
+    approval_depth: 1,
+  };
+}
+
+function buildMockImportedDocument(filename: string): BeddDocument {
+  const base = JSON.parse(JSON.stringify(beddStore.document ?? {})) as Record<
+    string,
+    Record<string, unknown>
+  >;
+  base.meteorology = { ...(base.meteorology ?? {}), temperature: 28.6, pressure: 100.8 };
+  base.hydrology_geology = { ...(base.hydrology_geology ?? {}), groundwater_depth: 4.5 };
+  base.utilities = {
+    ...(base.utilities ?? {}),
+    process_water: `mock 导入自 ${filename}：循环水 1200 m³/h`,
+  };
+  return base as BeddDocument;
 }
 
 export const contractGroupHandlers = [
@@ -314,22 +548,96 @@ export const contractGroupHandlers = [
     pmsStore.items.splice(idx, 1);
     return new HttpResponse(null, { status: 204 });
   }),
+  // === BEDD 文档 + 版本审批（P10-H · 导入/版本）===
+  // ⚠️ **有状态**：手工保存/导入不直接改写生效文档 ⇒ ⇒ ⇒ 生成待审批版本；
+  //    审批 PASS 后才发布进 `beddStore.document`（与后端语义一致）。
   http.get("/api/v1/projects/:project_id/bedd", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json(seedBedd);
+    return HttpResponse.json(beddResponse());
   }),
-  // ⚠️ **`PUT` handler 此前是零**（P10-K · W-13）⇒ ⇒ ⇒ BEDD 页在 dev/mock
-  //   通道**保存不了** ⇒ ⇒ ⇒ 页面上「保存」永远报错 ⇒ ⇒ ⇒ 而**没人发现**
-  //   ⇒ ⇒ ⇒ ⇒ 因为「读」是好的 ⇒ ⇒ ⇒ ⇒ 只在真保存那一刻才炸。
-  // ⇒ ⇒ ⇒ 现在补上（**整份替换**，与真端点同语义）。
   http.put("/api/v1/projects/:project_id/bedd", async ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    const body = (await request.json()) as { document?: Record<string, unknown> };
-    return HttpResponse.json({
-      ...seedBedd,
-      document: body?.document ?? {},
-      updated_at: new Date().toISOString(),
+    const body = (await request.json()) as BeddDocument;
+    const created = createBeddRevision({
+      document: body ?? {},
+      source_type: "MANUAL",
+      source_filename: null,
+      source_format: null,
+      source_extract: null,
     });
+    if ("error" in created) return created.error;
+    return HttpResponse.json(created.revision, { status: 202 });
+  }),
+  http.post("/api/v1/projects/:project_id/bedd/import/preview", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const form = await request.formData().catch(() => null);
+    const file = form?.get("file");
+    if (!(file instanceof File)) {
+      return HttpResponse.json(
+        { code: "VALIDATION_ERROR", message: "缺少上传文件 file" },
+        { status: 422 },
+      );
+    }
+    const proposed = buildMockImportedDocument(file.name);
+    const diff = beddDiff(beddStore.document, proposed);
+    return HttpResponse.json({
+      source_filename: file.name,
+      format: file.name.toLowerCase().slice(file.name.lastIndexOf(".") + 1) || "unknown",
+      proposed_document: proposed,
+      diff,
+      warnings: [
+        {
+          label: "Mock 环境",
+          message: "mock 通道不解析真实文件内容，仅按示例值演示变化对比与审批流程",
+        },
+      ],
+      source_extract: { mock_preview: true, source_filename: file.name },
+    });
+  }),
+  http.post("/api/v1/projects/:project_id/bedd/revisions", async ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const body = (await request.json()) as {
+      document?: BeddDocument;
+      source_type?: "IMPORT" | "MANUAL";
+      source_filename?: string | null;
+      source_format?: string | null;
+      source_extract?: Record<string, unknown> | null;
+      warnings?: Array<Record<string, string>> | null;
+    };
+    if (!body?.document) {
+      return HttpResponse.json(
+        { code: "VALIDATION_ERROR", message: "缺少 document" },
+        { status: 422 },
+      );
+    }
+    const created = createBeddRevision({
+      document: body.document,
+      source_type: body.source_type === "MANUAL" ? "MANUAL" : "IMPORT",
+      source_filename: body.source_filename ?? null,
+      source_format: body.source_format ?? null,
+      source_extract: body.source_extract ?? null,
+    });
+    if ("error" in created) return created.error;
+    return HttpResponse.json(created.revision, { status: 201 });
+  }),
+  http.get("/api/v1/projects/:project_id/bedd/revisions", ({ request }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    return HttpResponse.json({
+      project_id: MOCK_PROJECT_ID,
+      total: beddStore.revisions.length,
+      items: beddStore.revisions.map(toBeddSummary),
+    });
+  }),
+  http.get("/api/v1/projects/:project_id/bedd/revisions/:revision_id", ({ request, params }) => {
+    if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
+    const rev = beddStore.revisions.find((r) => r.revision_id === params.revision_id);
+    if (!rev) {
+      return HttpResponse.json(
+        { code: "BEDD_REVISION_NOT_FOUND", message: "BEDD 版本不存在" },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json(rev);
   }),
   // === 项目模板的**写路径**（P10-K · W-13）===
   // ⚠️ **零 handler ⇒ 请求会打到真后端** ⇒ ⇒ ⇒ dev 里点「应用模板」⇒ ⇒ ⇒

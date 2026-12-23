@@ -201,7 +201,16 @@ LINK_TRANSITIONS: dict[
 
 # 角色权限：transition → 允许的角色集合
 TRANSITION_ROLES: dict[StateTransition, set[str]] = {
-    StateTransition.SUBMIT_FOR_CHECK: {"DESIGNER", "CHECKER", "APPROVER", "SYSTEM_ADMIN"},
+    # ⚠️ **PROCESS_CONTROLLER 可送审**：PMS / BEDD 的写入角色包含工艺负责人
+    #    （公用工程 / 排放限值等数据源由工艺填写）；所有保存均走「新版本待审批」
+    #    ⇒ 不能写入却送不了审（否则工艺角色保存必 403）。
+    StateTransition.SUBMIT_FOR_CHECK: {
+        "DESIGNER",
+        "PROCESS_CONTROLLER",
+        "CHECKER",
+        "APPROVER",
+        "SYSTEM_ADMIN",
+    },
     # ⚠️ **REVIEWER 也要能批**（P9B-2 · T2 · R-17）：批准链的定义源改成
     #    项目绑定的 `module='RECORD'` 签署矩阵，而**内置记录级矩阵的第 2 步
     #    就是 REVIEWER**（CHECKER→REVIEWER→APPROVER）⇒ 不把它放进这两个

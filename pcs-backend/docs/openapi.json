@@ -16372,7 +16372,7 @@
           "bedd"
         ],
         "summary": "Get Bedd",
-        "description": "读项目的 BEDD 文档（**没有 ⇒ 空文档**，不是 404）。",
+        "description": "读项目的生效 BEDD 文档（没有 ⇒ 空文档，不是 404）。",
         "operationId": "get_bedd_api_v1_projects__project_id__bedd_get",
         "parameters": [
           {
@@ -16429,8 +16429,8 @@
         "tags": [
           "bedd"
         ],
-        "summary": "Put Bedd",
-        "description": "整份写入 BEDD 文档（**未知分组 / 未知字段 ⇒ 422**）。",
+        "summary": "手工保存 BEDD ⇒ 创建新版本并送审",
+        "description": "手工保存不直接改写生效文档，而是创建新版本送审（待批准后生效）。",
         "operationId": "put_bedd_api_v1_projects__project_id__bedd_put",
         "parameters": [
           {
@@ -16471,12 +16471,278 @@
           }
         },
         "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeddRevisionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/bedd/import/preview": {
+      "post": {
+        "tags": [
+          "bedd"
+        ],
+        "summary": "解析 BEDD/BOD 文件并预览变化（不落库）",
+        "description": "上传 .xlsx / .docx / .pdf ⇒ 返回合并后的建议文档与逐字段差异。",
+        "operationId": "preview_bedd_import_api_v1_projects__project_id__bedd_import_preview_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_bedd_import_api_v1_projects__project_id__bedd_import_preview_post"
+              }
+            }
+          }
+        },
+        "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BeddResponse"
+                  "$ref": "#/components/schemas/BeddImportPreviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/bedd/revisions": {
+      "post": {
+        "tags": [
+          "bedd"
+        ],
+        "summary": "确认导入 ⇒ 创建新版本并送审",
+        "description": "按预览结果创建版本并送审；导入按「非空字段覆盖」再次合并当前生效文档。",
+        "operationId": "create_bedd_revision_api_v1_projects__project_id__bedd_revisions_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeddRevisionCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeddRevisionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "bedd"
+        ],
+        "summary": "BEDD 版本历史",
+        "operationId": "list_bedd_revisions_api_v1_projects__project_id__bedd_revisions_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeddRevisionListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/bedd/revisions/{revision_id}": {
+      "get": {
+        "tags": [
+          "bedd"
+        ],
+        "summary": "BEDD 版本详情",
+        "operationId": "get_bedd_revision_api_v1_projects__project_id__bedd_revisions__revision_id__get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeddRevisionResponse"
                 }
               }
             }
@@ -26525,6 +26791,51 @@
         "title": "BatchSucceededItem",
         "description": "一条成功的物流。\n\n⚠️ `status` 是**判别字段**（discriminator）—— 成功与失败是**两个类型**的\nunion ⇒ 前端与调用方都靠 `status` 分流，不必靠「在哪个数组里」判断\n（委员会 2026-11-03 · D5 裁决）。"
       },
+      "BeddChangeItem": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "group_label": {
+            "type": "string",
+            "title": "Group Label"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "old_value": {
+            "title": "Old Value"
+          },
+          "new_value": {
+            "title": "New Value"
+          },
+          "change_type": {
+            "type": "string",
+            "enum": [
+              "added",
+              "changed",
+              "removed"
+            ],
+            "title": "Change Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group",
+          "group_label",
+          "field",
+          "label",
+          "change_type"
+        ],
+        "title": "BeddChangeItem",
+        "description": "BEDD 文档变化项（diff / 审批预览用）。"
+      },
       "BeddDesignCriteria": {
         "properties": {
           "design_life": {
@@ -26570,6 +26881,94 @@
               }
             ],
             "title": "Noise"
+          },
+          "codes_standards": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codes Standards"
+          },
+          "production_profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Production Profile"
+          },
+          "operability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operability"
+          },
+          "maintainability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maintainability"
+          },
+          "sparing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sparing"
+          },
+          "instrumentation_control": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrumentation Control"
+          },
+          "telecommunication": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telecommunication"
+          },
+          "discipline_criteria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discipline Criteria"
           }
         },
         "additionalProperties": false,
@@ -26724,7 +27123,7 @@
           "noise": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -26742,6 +27141,17 @@
               }
             ],
             "title": "Workplace Air"
+          },
+          "solid_waste": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solid Waste"
           }
         },
         "additionalProperties": false,
@@ -26813,12 +27223,74 @@
               }
             ],
             "title": "Geology"
+          },
+          "groundwater_depth": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groundwater Depth"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "BeddHydrologyGeology",
         "description": "BEDD 分组「水文地质」（SPEC §7.5）。"
+      },
+      "BeddImportPreviewResponse": {
+        "properties": {
+          "source_filename": {
+            "type": "string",
+            "title": "Source Filename"
+          },
+          "format": {
+            "type": "string",
+            "title": "Format"
+          },
+          "proposed_document": {
+            "$ref": "#/components/schemas/BeddDocument"
+          },
+          "diff": {
+            "items": {
+              "$ref": "#/components/schemas/BeddChangeItem"
+            },
+            "type": "array",
+            "title": "Diff"
+          },
+          "warnings": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "source_extract": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Extract"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_filename",
+          "format"
+        ],
+        "title": "BeddImportPreviewResponse",
+        "description": "`POST /projects/{project_id}/bedd/import/preview` 响应（不落库）。"
       },
       "BeddInterfaceConditions": {
         "properties": {
@@ -27005,6 +27477,171 @@
               }
             ],
             "title": "Altitude"
+          },
+          "temperature_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Max"
+          },
+          "temperature_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Min"
+          },
+          "temperature_coldest_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Coldest Month"
+          },
+          "temperature_hottest_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Hottest Month"
+          },
+          "humidity_hottest_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Hottest Month"
+          },
+          "pressure_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pressure Max"
+          },
+          "pressure_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pressure Min"
+          },
+          "rainfall_24h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rainfall 24H"
+          },
+          "rainfall_1h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rainfall 1H"
+          },
+          "snow_pressure": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snow Pressure"
+          },
+          "snow_depth_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snow Depth Max"
+          },
+          "wind_instant_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind Instant Max"
+          },
+          "wind_pressure": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind Pressure"
+          },
+          "wind_direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind Direction"
+          },
+          "frost_depth": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frost Depth"
           }
         },
         "additionalProperties": false,
@@ -27033,6 +27670,41 @@
             ],
             "title": "Updated At",
             "description": "项目行的更新时间（bedd_json 的写入时刻）"
+          },
+          "active_version_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Version No",
+            "description": "当前生效版本号（未走版本流程的旧数据为 None）"
+          },
+          "active_applied_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Applied At",
+            "description": "当前生效版本的批准发布时间"
+          },
+          "pending_revision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeddRevisionSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "待处理版本（DRAFT / IN_APPROVAL / CHECK_REJECTED）"
           }
         },
         "type": "object",
@@ -27042,8 +27714,390 @@
         "title": "BeddResponse",
         "description": "`GET /projects/{project_id}/bedd` 响应。"
       },
+      "BeddRevisionCreateRequest": {
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/BeddDocument"
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "IMPORT",
+              "MANUAL"
+            ],
+            "title": "Source Type",
+            "default": "IMPORT"
+          },
+          "source_filename": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Filename"
+          },
+          "source_format": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Format"
+          },
+          "source_extract": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Extract"
+          },
+          "warnings": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document"
+        ],
+        "title": "BeddRevisionCreateRequest",
+        "description": "`POST /projects/{project_id}/bedd/revisions` 请求体。"
+      },
+      "BeddRevisionListResponse": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BeddRevisionSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id",
+          "total"
+        ],
+        "title": "BeddRevisionListResponse",
+        "description": "`GET /projects/{project_id}/bedd/revisions` 响应。"
+      },
+      "BeddRevisionResponse": {
+        "properties": {
+          "revision_id": {
+            "type": "string",
+            "title": "Revision Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "version_no": {
+            "type": "integer",
+            "title": "Version No"
+          },
+          "base_version_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version No"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status"
+          },
+          "source_type": {
+            "type": "string",
+            "title": "Source Type"
+          },
+          "source_filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Filename"
+          },
+          "source_format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Format"
+          },
+          "change_count": {
+            "type": "integer",
+            "title": "Change Count",
+            "default": 0
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "applied_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied At"
+          },
+          "approval_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Step"
+          },
+          "approval_depth": {
+            "type": "integer",
+            "title": "Approval Depth",
+            "default": 1
+          },
+          "approval_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Role"
+          },
+          "document": {
+            "$ref": "#/components/schemas/BeddDocument"
+          },
+          "diff": {
+            "items": {
+              "$ref": "#/components/schemas/BeddChangeItem"
+            },
+            "type": "array",
+            "title": "Diff"
+          },
+          "source_extract": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Extract"
+          },
+          "record_hash": {
+            "type": "string",
+            "title": "Record Hash",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision_id",
+          "project_id",
+          "version_no",
+          "sign_status",
+          "source_type"
+        ],
+        "title": "BeddRevisionResponse",
+        "description": "BEDD 版本详情（含文档快照与变化项）。"
+      },
+      "BeddRevisionSummary": {
+        "properties": {
+          "revision_id": {
+            "type": "string",
+            "title": "Revision Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "version_no": {
+            "type": "integer",
+            "title": "Version No"
+          },
+          "base_version_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version No"
+          },
+          "sign_status": {
+            "type": "string",
+            "title": "Sign Status"
+          },
+          "source_type": {
+            "type": "string",
+            "title": "Source Type"
+          },
+          "source_filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Filename"
+          },
+          "source_format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Format"
+          },
+          "change_count": {
+            "type": "integer",
+            "title": "Change Count",
+            "default": 0
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "applied_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied At"
+          },
+          "approval_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Step"
+          },
+          "approval_depth": {
+            "type": "integer",
+            "title": "Approval Depth",
+            "default": 1
+          },
+          "approval_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision_id",
+          "project_id",
+          "version_no",
+          "sign_status",
+          "source_type"
+        ],
+        "title": "BeddRevisionSummary",
+        "description": "BEDD 版本摘要（列表 / 待批横幅）。"
+      },
       "BeddSafetyFire": {
         "properties": {
+          "fire_fighting": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fire Fighting"
+          },
           "fire_pump": {
             "anyOf": [
               {
@@ -27120,6 +28174,50 @@
               }
             ],
             "title": "Safety Shower"
+          },
+          "fire_proofing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fire Proofing"
+          },
+          "pressure_relieving": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pressure Relieving"
+          },
+          "anti_seep": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anti Seep"
+          },
+          "greening": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Greening"
           }
         },
         "additionalProperties": false,
@@ -27301,6 +28399,138 @@
               }
             ],
             "title": "Electrical"
+          },
+          "raw_water": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Water"
+          },
+          "process_water": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process Water"
+          },
+          "cooling_water": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cooling Water"
+          },
+          "potable_water": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Potable Water"
+          },
+          "fire_water": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fire Water"
+          },
+          "demineralized_water": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demineralized Water"
+          },
+          "deaerated_water": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deaerated Water"
+          },
+          "natural_gas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Natural Gas"
+          },
+          "caustic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caustic"
+          },
+          "mdea": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mdea"
+          },
+          "instrument_air": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrument Air"
+          },
+          "process_fluids": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process Fluids"
           }
         },
         "additionalProperties": false,
@@ -27403,6 +28633,20 @@
           "file"
         ],
         "title": "Body_import_pms_api_v1_projects__project_id__pms_import_post"
+      },
+      "Body_preview_bedd_import_api_v1_projects__project_id__bedd_import_preview_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_preview_bedd_import_api_v1_projects__project_id__bedd_import_preview_post"
       },
       "Body_preview_excel_api_v1_projects__project_id__imports_excel_preview_post": {
         "properties": {

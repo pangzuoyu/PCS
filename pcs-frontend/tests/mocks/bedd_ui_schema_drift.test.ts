@@ -35,7 +35,7 @@ function backendFieldPaths(): string[] {
   );
   // ⇒ ⇒ **按分组切块**（否则字段正则会扫到别的分组去）
   const groupStarts: Array<{ group: string; start: number }> = [];
-  const groupRe = /^\s{4}"([a-z_]+)": \($/gm;
+  const groupRe = /^\s{4}"([a-z0-9_]+)": \($/gm;
   let groupMatch: RegExpExecArray | null;
   while ((groupMatch = groupRe.exec(block)) !== null) {
     groupStarts.push({ group: groupMatch[1], start: groupMatch.index });
@@ -52,7 +52,7 @@ function backendFieldPaths(): string[] {
       // ⚠️ 第 5 个元素在**后端源文件**里是 **Python 的 `None`**（不是 TS 的 `null`）
       //   ⇒ ⇒ ⇒ 两种都要容忍 ⇒ ⇒ ⇒ 否则「无单位」的那 35 条**一条都匹配不到**
       //   ⇒ ⇒ ⇒ ⇒ 守卫就只测到有单位的字段 ⇒ ⇒ ⇒ **半失效**。
-      /\("([a-z_]+)",\s*"[^"]*",\s*"[A-Za-z]+",\s*"(number|text)"(?:,\s*(None|null|"[^"]*"))?\)/g;
+      /\("([a-z0-9_]+)",\s*"[^"]*",\s*"[A-Za-z]+",\s*"(number|text)"(?:,\s*(None|null|"[^"]*"))?\)/g;
     let fieldMatch: RegExpExecArray | null;
     while ((fieldMatch = fieldRe.exec(groupBlock)) !== null) {
       paths.push(`${group}.${fieldMatch[1]}`);
@@ -78,7 +78,7 @@ describe('BEDD uiSchema · 前端 mock ↔ 后端字段表', () => {
       src.indexOf('BEDD_FIELDS: dict'),
       src.indexOf('#: 分组 key → 中文 Tab 名'),
     );
-    const groupRe = /^\s{4}"([a-z_]+)": \($/gm;
+    const groupRe = /^\s{4}"([a-z0-9_]+)": \($/gm;
     const groupStarts: Array<{ group: string; start: number }> = [];
     let gm: RegExpExecArray | null;
     while ((gm = groupRe.exec(block)) !== null) {
@@ -89,7 +89,7 @@ describe('BEDD uiSchema · 前端 mock ↔ 后端字段表', () => {
       const end = i + 1 < groupStarts.length ? groupStarts[i + 1].start : block.length;
       const groupBlock = block.slice(start, end);
       const fieldRe =
-        /\("([a-z_]+)",\s*"[^"]*",\s*"[A-Za-z]+",\s*"(number|text)",\s*(None|null|"[^"]*")\)/g;
+        /\("([a-z0-9_]+)",\s*"[^"]*",\s*"[A-Za-z]+",\s*"(number|text)",\s*(None|null|"[^"]*")\)/g;
       let fm: RegExpExecArray | null;
       while ((fm = fieldRe.exec(groupBlock)) !== null) {
         backendUnits.set(

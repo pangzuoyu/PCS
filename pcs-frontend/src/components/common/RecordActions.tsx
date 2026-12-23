@@ -34,10 +34,10 @@ import { recordActionsApi } from '../../api/recordActions';
 import { signatureMatricesApi } from '../../api/signatureMatrices';
 import { extractPcsError } from '../../api/errors';
 import { useAuth } from '../../store/auth';
-import type { EditableRecordType } from '../../api/records';
+import type { RecordActionModule } from '../../api/records';
 
 export interface RecordActionsProps {
-  module: EditableRecordType;
+  module: RecordActionModule;
   recordId: string;
   /** `null` = 该模块**没有 9 态列** ⇒ 不渲染操作栏（RF-4）。 */
   signStatus: string | null;
@@ -56,7 +56,7 @@ interface ActionSpec {
 }
 
 function buildSpecs(
-  module: EditableRecordType,
+  module: RecordActionModule,
   recordId: string,
 ): Record<string, ActionSpec> {
   return {

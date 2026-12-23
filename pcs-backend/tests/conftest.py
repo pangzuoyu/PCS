@@ -445,7 +445,7 @@ AUDITED_PROJECT_SCOPED_ENDPOINTS_MIN = 24
 #: ⇒ ⇒ ⇒ ⇒ 逼着人**先想清楚**「它属不属于某个项目」⇒ ⇒ ⇒ 再写端点。
 #:
 #: ⚠️ 实测依据（批 S2m · 2026-12-10 · `docs/openapi.json` × 审计工具交叉）
-#: ⇒ ⇒ ⇒ 这 24 个名字的端点**今天 100% 有可见性控制** ⇒ ⇒ ⇒ 才能当基线。
+#: ⇒ ⇒ ⇒ 这 25 个名字的端点**今天 100% 有可见性控制** ⇒ ⇒ ⇒ 才能当基线。
 PROJECT_SCOPED_RECORD_PARAMS: frozenset[str] = frozenset(
     {
         "checklist_id",
@@ -469,6 +469,7 @@ PROJECT_SCOPED_RECORD_PARAMS: frozenset[str] = frozenset(
         "record_type",
         "result_id",
         "rev",
+        "revision_id",
         "state_point_id",
         "stream_id",
         "style_id",

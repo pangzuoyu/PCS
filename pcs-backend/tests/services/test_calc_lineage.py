@@ -81,6 +81,7 @@ def test_registry_contains_all_calc_record_types() -> None:
     批 2 Task 10（TODO-307 M8）扩展为 23 类（+PsvResult —— PSV 选型结果；
     8 个来源模块里唯一此前没登记的 ⇒ ⇒ ⇒ 缺它 ⇒ ⇒ ⇒ `change-impact`
     的 `_load_record` 按类名找不到模型 ⇒ ⇒ ⇒ PSV 记录进不去）。
+    BEDD 导入批扩展为 24 类（+BeddRevision —— BEDD / BOD 版本审批）。
     """
     assert set(RECORD_TYPE_REGISTRY) == {
         "PipingResult",
@@ -117,6 +118,8 @@ def test_registry_contains_all_calc_record_types() -> None:
         "PmsItem",
         # 批 2 Task 10 新增（2026-12-18，TODO-307 M8）：PSV 选型结果
         "PsvResult",
+        # BEDD 导入批新增：BEDD / BOD 版本审批
+        "BeddRevision",
     }
 
 

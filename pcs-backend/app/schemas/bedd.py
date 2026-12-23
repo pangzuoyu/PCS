@@ -76,14 +76,30 @@ BEDD_FIELDS: dict[str, tuple[tuple[str, str, str, BeddFieldKind, BeddFieldUnit],
         ("fog", "雾", "NumberInput", "number", "d/a"),
         ("sunshine", "日照", "NumberInput", "number", "h/a"),
         ("solar_radiation", "太阳辐射", "NumberInput", "number", "W/m2"),
-        ("soil", "土壤", "Input", "text", None),
+        ("soil", "土壤", "TextArea", "text", None),
         ("dust", "粉尘", "Input", "text", None),
         ("altitude", "海拔", "NumberInput", "number", "m"),
+        ("temperature_max", "极端最高气温", "NumberInput", "number", "degC"),
+        ("temperature_min", "极端最低气温", "NumberInput", "number", "degC"),
+        ("temperature_coldest_month", "最冷月平均气温", "NumberInput", "number", "degC"),
+        ("temperature_hottest_month", "最热月平均气温", "NumberInput", "number", "degC"),
+        ("humidity_hottest_month", "最热月平均湿度", "NumberInput", "number", "%"),
+        ("pressure_max", "极端最高气压", "NumberInput", "number", "kPa"),
+        ("pressure_min", "极端最低气压", "NumberInput", "number", "kPa"),
+        ("rainfall_24h", "24小时最大降雨", "NumberInput", "number", "mm"),
+        ("rainfall_1h", "1小时最大降雨", "NumberInput", "number", "mm"),
+        ("snow_pressure", "基本雪压", "NumberInput", "number", "kPa"),
+        ("snow_depth_max", "最大积雪深度", "NumberInput", "number", "mm"),
+        ("wind_instant_max", "瞬时最大风速", "NumberInput", "number", "m/s"),
+        ("wind_pressure", "基本风压", "NumberInput", "number", "kPa"),
+        ("wind_direction", "主导风向", "Input", "text", None),
+        ("frost_depth", "冻土深度", "NumberInput", "number", "m"),
     ),
     "hydrology_geology": (
-        ("tidal", "潮汐", "Input", "text", None),
-        ("river", "河流", "Input", "text", None),
-        ("geology", "地质", "Input", "text", None),
+        ("tidal", "潮汐", "TextArea", "text", None),
+        ("river", "河流", "TextArea", "text", None),
+        ("geology", "地质", "TextArea", "text", None),
+        ("groundwater_depth", "地下水深度", "NumberInput", "number", "m"),
     ),
     "seismic": (
         ("intensity", "设防烈度", "Input", "text", None),
@@ -92,48 +108,74 @@ BEDD_FIELDS: dict[str, tuple[tuple[str, str, str, BeddFieldKind, BeddFieldUnit],
         ("site_category", "场地类别", "Input", "text", None),
     ),
     "utilities": (
-        ("steam", "蒸汽", "Input", "text", None),
-        ("water", "水", "Input", "text", None),
-        ("air", "空气", "Input", "text", None),
-        ("nitrogen", "氮气", "Input", "text", None),
-        ("fuel_gas", "燃料气", "Input", "text", None),
-        ("fuel_oil", "燃料油", "Input", "text", None),
-        ("hydrogen", "氢气", "Input", "text", None),
-        ("chemicals", "化学品", "Input", "text", None),
-        ("heat_transfer_oil", "导热油", "Input", "text", None),
-        ("condensate", "凝液", "Input", "text", None),
-        ("electrical", "电气", "Input", "text", None),
+        ("steam", "蒸汽", "TextArea", "text", None),
+        ("water", "水", "TextArea", "text", None),
+        ("air", "空气", "TextArea", "text", None),
+        ("nitrogen", "氮气", "TextArea", "text", None),
+        ("fuel_gas", "燃料气", "TextArea", "text", None),
+        ("fuel_oil", "燃料油", "TextArea", "text", None),
+        ("hydrogen", "氢气", "TextArea", "text", None),
+        ("chemicals", "化学品", "TextArea", "text", None),
+        ("heat_transfer_oil", "导热油", "TextArea", "text", None),
+        ("condensate", "凝液", "TextArea", "text", None),
+        ("electrical", "电气", "TextArea", "text", None),
+        ("raw_water", "原水", "TextArea", "text", None),
+        ("process_water", "生产给水", "TextArea", "text", None),
+        ("cooling_water", "循环冷却水", "TextArea", "text", None),
+        ("potable_water", "生活给水", "TextArea", "text", None),
+        ("fire_water", "消防给水", "TextArea", "text", None),
+        ("demineralized_water", "除盐水", "TextArea", "text", None),
+        ("deaerated_water", "除氧水", "TextArea", "text", None),
+        ("natural_gas", "天然气", "TextArea", "text", None),
+        ("caustic", "碱液", "TextArea", "text", None),
+        ("mdea", "MDEA", "TextArea", "text", None),
+        ("instrument_air", "净化压缩空气", "TextArea", "text", None),
+        ("process_fluids", "工艺流体", "TextArea", "text", None),
     ),
     "emission_limits": (
-        ("gas", "气体", "Input", "text", None),
-        ("incineration", "焚烧", "Input", "text", None),
-        ("dust", "粉尘", "Input", "text", None),
-        ("wastewater", "废水", "Input", "text", None),
-        ("noise", "噪声", "NumberInput", "number", "dB"),
-        ("workplace_air", "工作区空气", "Input", "text", None),
+        ("gas", "气体", "TextArea", "text", None),
+        ("incineration", "焚烧", "TextArea", "text", None),
+        ("dust", "粉尘", "TextArea", "text", None),
+        ("wastewater", "废水", "TextArea", "text", None),
+        ("noise", "噪声", "TextArea", "text", None),
+        ("workplace_air", "工作区空气", "TextArea", "text", None),
+        ("solid_waste", "固体废物", "TextArea", "text", None),
     ),
     "design_criteria": (
         ("design_life", "设计寿命", "NumberInput", "number", "a"),
-        ("operation", "操作", "Input", "text", None),
-        ("transportation", "运输", "Input", "text", None),
+        ("operation", "操作", "TextArea", "text", None),
+        ("transportation", "运输", "TextArea", "text", None),
         ("noise", "噪声", "NumberInput", "number", "dB"),
+        ("codes_standards", "标准规范", "TextArea", "text", None),
+        ("production_profile", "生产概况", "TextArea", "text", None),
+        ("operability", "可操作性要求", "TextArea", "text", None),
+        ("maintainability", "可维护性", "TextArea", "text", None),
+        ("sparing", "备品备件", "TextArea", "text", None),
+        ("instrumentation_control", "仪表控制", "TextArea", "text", None),
+        ("telecommunication", "通信", "TextArea", "text", None),
+        ("discipline_criteria", "专业设计准则", "TextArea", "text", None),
     ),
     "safety_fire": (
-        ("fire_pump", "消防泵", "Input", "text", None),
-        ("fire_truck", "消防车", "Input", "text", None),
-        ("foam", "泡沫", "Input", "text", None),
-        ("sprinkler", "喷淋", "Input", "text", None),
-        ("detection", "探测", "Input", "text", None),
-        ("isolation_valve", "隔离阀", "Input", "text", None),
-        ("safety_shower", "安全淋浴", "Input", "text", None),
+        ("fire_fighting", "消防系统", "TextArea", "text", None),
+        ("fire_pump", "消防泵", "TextArea", "text", None),
+        ("fire_truck", "消防车", "TextArea", "text", None),
+        ("foam", "泡沫", "TextArea", "text", None),
+        ("sprinkler", "喷淋", "TextArea", "text", None),
+        ("detection", "探测", "TextArea", "text", None),
+        ("isolation_valve", "隔离阀", "TextArea", "text", None),
+        ("safety_shower", "安全淋浴", "TextArea", "text", None),
+        ("fire_proofing", "防火", "TextArea", "text", None),
+        ("pressure_relieving", "泄压排放", "TextArea", "text", None),
+        ("anti_seep", "防渗", "TextArea", "text", None),
+        ("greening", "绿化", "TextArea", "text", None),
     ),
     "flare": (
         ("back_pressure", "背压", "NumberInput", "number", "kPa"),
         ("radiation", "辐射", "NumberInput", "number", "kW/m2"),
     ),
     "interface_conditions": (
-        ("inlet", "进界区条件表", "Input", "text", None),
-        ("outlet", "出界区条件表", "Input", "text", None),
+        ("inlet", "进界区条件表", "TextArea", "text", None),
+        ("outlet", "出界区条件表", "TextArea", "text", None),
     ),
 }
 
@@ -209,3 +251,86 @@ class BeddResponse(BaseModel):
     updated_at: str | None = Field(
         default=None, description="项目行的更新时间（bedd_json 的写入时刻）"
     )
+    active_version_no: int | None = Field(
+        default=None, description="当前生效版本号（未走版本流程的旧数据为 None）"
+    )
+    active_applied_at: str | None = Field(
+        default=None, description="当前生效版本的批准发布时间"
+    )
+    pending_revision: BeddRevisionSummary | None = Field(
+        default=None, description="待处理版本（DRAFT / IN_APPROVAL / CHECK_REJECTED）"
+    )
+
+
+class BeddChangeItem(BaseModel):
+    """BEDD 文档变化项（diff / 审批预览用）。"""
+
+    group: str
+    group_label: str
+    field: str
+    label: str
+    old_value: Any = None
+    new_value: Any = None
+    change_type: Literal["added", "changed", "removed"]
+
+
+class BeddRevisionCreateRequest(BaseModel):
+    """`POST /projects/{project_id}/bedd/revisions` 请求体。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    document: BeddDocument
+    source_type: Literal["IMPORT", "MANUAL"] = "IMPORT"
+    source_filename: str | None = Field(default=None, max_length=255)
+    source_format: str | None = Field(default=None, max_length=10)
+    source_extract: dict[str, Any] | None = None
+    warnings: list[dict[str, str]] | None = None
+
+
+class BeddRevisionSummary(BaseModel):
+    """BEDD 版本摘要（列表 / 待批横幅）。"""
+
+    revision_id: str
+    project_id: str
+    version_no: int
+    base_version_no: int | None = None
+    sign_status: str
+    source_type: str
+    source_filename: str | None = None
+    source_format: str | None = None
+    change_count: int = 0
+    created_at: str | None = None
+    applied_at: str | None = None
+    approval_step: int | None = None
+    approval_depth: int = 1
+    approval_role: str | None = None
+
+
+class BeddRevisionResponse(BeddRevisionSummary):
+    """BEDD 版本详情（含文档快照与变化项）。"""
+
+    document: BeddDocument = Field(default_factory=BeddDocument)
+    diff: list[BeddChangeItem] = Field(default_factory=list)
+    source_extract: dict[str, Any] | None = None
+    record_hash: str = ""
+
+
+class BeddRevisionListResponse(BaseModel):
+    """`GET /projects/{project_id}/bedd/revisions` 响应。"""
+
+    project_id: str
+    total: int
+    items: list[BeddRevisionSummary] = Field(default_factory=list)
+
+
+class BeddImportPreviewResponse(BaseModel):
+    """`POST /projects/{project_id}/bedd/import/preview` 响应（不落库）。"""
+
+    source_filename: str
+    format: str
+    proposed_document: BeddDocument = Field(default_factory=BeddDocument)
+    diff: list[BeddChangeItem] = Field(default_factory=list)
+    warnings: list[dict[str, str]] = Field(default_factory=list)
+    source_extract: dict[str, Any] | None = None
+
+BeddResponse.model_rebuild()

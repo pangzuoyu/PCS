@@ -39,6 +39,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.base import LoaderCallableStatus
 
 from app.core.enums import RecordSignStatus9
+from app.models.bedd import BeddRevision
 from app.models.calc import (
     ColumnSizingResult,
     CoolingTowerResult,
@@ -171,6 +172,7 @@ RECORD_TYPE_REGISTRY: dict[str, type] = {
     # P10-H · T2 新增（2026-11-23，TODO-195）：PMS 管道材料规格
     # ⇒ ⇒ 继承 RecordMixin ⇒ ⇒ 直接吃 9 态工作流（送审 / 审批 / 作废）。
     "PmsItem": PmsItem,
+    "BeddRevision": BeddRevision,
     # 批 2 Task 10 · `TODO-307` M8：PSV 选型结果（8 个来源模块里**唯一**
     # 此前**没**登记的）⇒ ⇒ ⇒ 缺它 ⇒ ⇒ ⇒ `change-impact` 的 `_load_record`
     # ⇒ ⇒ ⇒ 按类名找不到模型 ⇒ ⇒ ⇒ PSV 的 STALE 记录在 `confirm` /

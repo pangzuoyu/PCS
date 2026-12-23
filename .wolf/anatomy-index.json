@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-23T12:35:02.585Z",
-    "fileCount": 2298,
+    "lastScanned": "2026-12-23T16:52:35.714Z",
+    "fileCount": 2306,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "29697a9b8f07f944e635bd36fda44f926e14f9aadb91f7f70a72b89041a4274e",
-    "storeUpdatedAt": "2026-12-23T12:35:02.601Z",
-    "rootHash": "2c9773de306abbfa"
+    "renderedHash": "97a4e44f66a055817dcad4be8cd76f2aa8d0f89edde9f75c7416d53868054791",
+    "storeUpdatedAt": "2026-12-23T16:52:35.729Z",
+    "rootHash": "7377ff9629e8171e"
   },
   "files": {
     ".code-review-graph/.gitignore": {
@@ -15943,11 +15943,11 @@
     },
     "pcs-backend/tests/conftest.py": {
       "description": "Sprint 1 + P2 共享测试 fixtures。",
-      "tokens": 13231,
-      "hash": "d713fb805491891e",
-      "size": 60041,
-      "mtimeMs": 1797573496058.8135,
-      "updatedAt": "2026-12-18T05:58:16.116Z",
+      "tokens": 13238,
+      "hash": "5b7f05311b2e5181",
+      "size": 60064,
+      "mtimeMs": 1798044670124.1938,
+      "updatedAt": "2026-12-23T16:51:10.180Z",
       "source": "hook",
       "symbols": [
         {
@@ -16038,126 +16038,126 @@
           "name": "client",
           "kind": "fn",
           "startLine": 273,
-          "endLine": 579,
-          "tokens": 3276
+          "endLine": 580,
+          "tokens": 3283
         },
         {
           "name": "_auto_grant_project_access",
           "kind": "fn",
-          "startLine": 580,
-          "endLine": 657,
+          "startLine": 581,
+          "endLine": 658,
           "tokens": 770
         },
         {
           "name": "_ensure_project_row",
           "kind": "fn",
-          "startLine": 658,
-          "endLine": 698,
+          "startLine": 659,
+          "endLine": 699,
           "tokens": 361
         },
         {
           "name": "no_auto_grant",
           "kind": "fn",
-          "startLine": 699,
-          "endLine": 709,
+          "startLine": 700,
+          "endLine": 710,
           "tokens": 76
         },
         {
           "name": "_restore_real_project_guard",
           "kind": "fn",
-          "startLine": 710,
-          "endLine": 714,
+          "startLine": 711,
+          "endLine": 715,
           "tokens": 50
         },
         {
           "name": "_StrictAsyncClient",
           "kind": "class",
-          "startLine": 715,
-          "endLine": 737,
+          "startLine": 716,
+          "endLine": 738,
           "tokens": 202
         },
         {
           "name": "strict_client",
           "kind": "fn",
-          "startLine": 738,
-          "endLine": 772,
+          "startLine": 739,
+          "endLine": 773,
           "tokens": 316
         },
         {
           "name": "grant_project",
           "kind": "fn",
-          "startLine": 773,
-          "endLine": 806,
+          "startLine": 774,
+          "endLine": 807,
           "tokens": 288
         },
         {
           "name": "grant_actor_project",
           "kind": "fn",
-          "startLine": 807,
-          "endLine": 833,
+          "startLine": 808,
+          "endLine": 834,
           "tokens": 227
         },
         {
           "name": "make_granted_project",
           "kind": "fn",
-          "startLine": 834,
-          "endLine": 882,
+          "startLine": 835,
+          "endLine": 883,
           "tokens": 464
         },
         {
           "name": "_avoid_real_db_probe",
           "kind": "fn",
-          "startLine": 883,
-          "endLine": 923,
+          "startLine": 884,
+          "endLine": 924,
           "tokens": 451
         },
         {
           "name": "lane_is_active",
           "kind": "fn",
-          "startLine": 924,
-          "endLine": 938,
+          "startLine": 925,
+          "endLine": 939,
           "tokens": 145
         },
         {
           "name": "pytest_collection_modifyitems",
           "kind": "fn",
-          "startLine": 939,
-          "endLine": 976,
+          "startLine": 940,
+          "endLine": 977,
           "tokens": 390
         },
         {
           "name": "apply_default_lane_isolation",
           "kind": "fn",
-          "startLine": 977,
-          "endLine": 1002,
+          "startLine": 978,
+          "endLine": 1003,
           "tokens": 233
         },
         {
           "name": "_isolate_default_lane",
           "kind": "fn",
-          "startLine": 1003,
-          "endLine": 1036,
+          "startLine": 1004,
+          "endLine": 1037,
           "tokens": 348
         },
         {
           "name": "_clear_rbac_rate_limits",
           "kind": "fn",
-          "startLine": 1037,
-          "endLine": 1051,
+          "startLine": 1038,
+          "endLine": 1052,
           "tokens": 129
         },
         {
           "name": "db",
           "kind": "fn",
-          "startLine": 1052,
-          "endLine": 1057,
+          "startLine": 1053,
+          "endLine": 1058,
           "tokens": 42
         },
         {
           "name": "actor",
           "kind": "fn",
-          "startLine": 1058,
-          "endLine": 1376,
+          "startLine": 1059,
+          "endLine": 1377,
           "tokens": 2837
         }
       ]
@@ -30733,165 +30733,165 @@
     },
     "pcs-backend/app/api/v1/records_actions.py": {
       "description": "records 写端点（P9A B4）—— `/records/{module}/{id}/<action>`。",
-      "tokens": 11377,
-      "hash": "613026fe079f0ce6",
-      "size": 50967,
-      "mtimeMs": 1797086386055.2761,
-      "updatedAt": "2026-12-12T14:39:46.109Z",
+      "tokens": 10934,
+      "hash": "5284317a0a8e6a2a",
+      "size": 49006,
+      "mtimeMs": 1798041275565.9524,
+      "updatedAt": "2026-12-23T15:54:35.626Z",
       "source": "hook",
       "symbols": [
         {
           "name": "resolve_record_model",
           "kind": "fn",
-          "startLine": 98,
-          "endLine": 144,
+          "startLine": 99,
+          "endLine": 145,
           "tokens": 469
         },
         {
           "name": "_locked_select",
           "kind": "fn",
-          "startLine": 145,
-          "endLine": 168,
+          "startLine": 146,
+          "endLine": 169,
           "tokens": 232
         },
         {
           "name": "load_record",
           "kind": "fn",
-          "startLine": 169,
-          "endLine": 214,
+          "startLine": 170,
+          "endLine": 215,
           "tokens": 432
         },
         {
           "name": "_roles_for",
           "kind": "fn",
-          "startLine": 215,
-          "endLine": 222,
+          "startLine": 216,
+          "endLine": 223,
           "tokens": 74
         },
         {
           "name": "_transition",
           "kind": "fn",
-          "startLine": 223,
-          "endLine": 271,
+          "startLine": 224,
+          "endLine": 272,
           "tokens": 414
         },
         {
           "name": "_response",
           "kind": "fn",
-          "startLine": 272,
-          "endLine": 286,
+          "startLine": 273,
+          "endLine": 287,
           "tokens": 130
         },
         {
           "name": "obsolete_record",
           "kind": "fn",
-          "startLine": 287,
-          "endLine": 320,
+          "startLine": 288,
+          "endLine": 321,
           "tokens": 308
         },
         {
           "name": "request_reversal",
           "kind": "fn",
-          "startLine": 321,
-          "endLine": 351,
+          "startLine": 322,
+          "endLine": 352,
           "tokens": 273
         },
         {
           "name": "reversal_decision",
           "kind": "fn",
-          "startLine": 352,
-          "endLine": 385,
+          "startLine": 353,
+          "endLine": 386,
           "tokens": 311
         },
         {
           "name": "_next_approval_role",
           "kind": "fn",
-          "startLine": 386,
-          "endLine": 428,
+          "startLine": 387,
+          "endLine": 429,
           "tokens": 415
         },
         {
           "name": "_submitter_from_audit",
           "kind": "fn",
-          "startLine": 429,
-          "endLine": 478,
+          "startLine": 430,
+          "endLine": 479,
           "tokens": 533
         },
         {
           "name": "_legacy_chain_snapshot",
           "kind": "fn",
-          "startLine": 479,
-          "endLine": 538,
+          "startLine": 480,
+          "endLine": 539,
           "tokens": 606
         },
         {
           "name": "submit_approval",
           "kind": "fn",
-          "startLine": 539,
-          "endLine": 663,
-          "tokens": 1233
+          "startLine": 540,
+          "endLine": 615,
+          "tokens": 701
         },
         {
           "name": "approval_step",
           "kind": "fn",
-          "startLine": 664,
-          "endLine": 827,
-          "tokens": 1670
+          "startLine": 616,
+          "endLine": 784,
+          "tokens": 1740
         },
         {
           "name": "abandon_change",
           "kind": "fn",
-          "startLine": 828,
-          "endLine": 869,
+          "startLine": 785,
+          "endLine": 826,
           "tokens": 422
         },
         {
           "name": "create_comment",
           "kind": "fn",
-          "startLine": 870,
-          "endLine": 908,
+          "startLine": 827,
+          "endLine": 865,
           "tokens": 335
         },
         {
           "name": "list_comments",
           "kind": "fn",
-          "startLine": 909,
-          "endLine": 973,
+          "startLine": 866,
+          "endLine": 930,
           "tokens": 625
         },
         {
           "name": "initiate_change",
           "kind": "fn",
-          "startLine": 974,
-          "endLine": 1010,
+          "startLine": 931,
+          "endLine": 967,
           "tokens": 325
         },
         {
           "name": "apply_change",
           "kind": "fn",
-          "startLine": 1011,
-          "endLine": 1056,
+          "startLine": 968,
+          "endLine": 1013,
           "tokens": 418
         },
         {
           "name": "read_open_change_notice",
           "kind": "fn",
-          "startLine": 1057,
-          "endLine": 1089,
+          "startLine": 1014,
+          "endLine": 1046,
           "tokens": 297
         },
         {
           "name": "cancel_change_notice",
           "kind": "fn",
-          "startLine": 1090,
-          "endLine": 1130,
+          "startLine": 1047,
+          "endLine": 1087,
           "tokens": 382
         },
         {
           "name": "create_change_notice",
           "kind": "fn",
-          "startLine": 1131,
-          "endLine": 1191,
+          "startLine": 1088,
+          "endLine": 1148,
           "tokens": 618
         }
       ]
@@ -33139,81 +33139,81 @@
     },
     "pcs-backend/tests/alembic/test_p9_006_cost_est_record_hash.py": {
       "description": "P9A-4 D0 迁移基座的 schema 断言 —— cost_est_results.record_hash（ADR-0048 §⑥）。",
-      "tokens": 1558,
-      "hash": "0f177e1561dfc7df",
-      "size": 6635,
-      "mtimeMs": 1792486200899.4805,
-      "updatedAt": "2026-10-20T08:50:00.953Z",
+      "tokens": 1608,
+      "hash": "e35b7f1c7ff12168",
+      "size": 6894,
+      "mtimeMs": 1798044679456.1248,
+      "updatedAt": "2026-12-23T16:51:19.518Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_col",
           "kind": "fn",
-          "startLine": 40,
-          "endLine": 43,
+          "startLine": 38,
+          "endLine": 41,
           "tokens": 21
         },
         {
           "name": "test_cost_est_has_record_hash_column",
           "kind": "fn",
-          "startLine": 44,
-          "endLine": 48,
+          "startLine": 42,
+          "endLine": 46,
           "tokens": 43
         },
         {
           "name": "test_record_hash_shape_matches_the_other_tables",
           "kind": "fn",
-          "startLine": 49,
-          "endLine": 58,
+          "startLine": 47,
+          "endLine": 56,
           "tokens": 108
         },
         {
           "name": "test_record_hash_declaration_matches_the_record_mixin_tables",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 74,
+          "startLine": 57,
+          "endLine": 72,
           "tokens": 172
         },
         {
           "name": "test_every_record_hash_column_in_the_repo_has_the_same_shape",
           "kind": "fn",
-          "startLine": 75,
-          "endLine": 91,
-          "tokens": 200
+          "startLine": 73,
+          "endLine": 92,
+          "tokens": 255
         },
         {
           "name": "test_cost_est_still_has_no_updated_at",
           "kind": "fn",
-          "startLine": 92,
-          "endLine": 105,
+          "startLine": 93,
+          "endLine": 106,
           "tokens": 126
         },
         {
           "name": "_migration_tree",
           "kind": "fn",
-          "startLine": 106,
-          "endLine": 110,
+          "startLine": 107,
+          "endLine": 111,
           "tokens": 51
         },
         {
           "name": "test_migration_revision_chain",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 125,
+          "startLine": 112,
+          "endLine": 126,
           "tokens": 150
         },
         {
           "name": "test_migration_adds_a_single_string64_not_null_column",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 149,
+          "startLine": 127,
+          "endLine": 150,
           "tokens": 272
         },
         {
           "name": "test_migration_backfills_using_the_single_hash_implementation",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 158,
+          "startLine": 151,
+          "endLine": 159,
           "tokens": 102
         }
       ]
@@ -39082,11 +39082,11 @@
     },
     "pcs-backend/app/services/state_machine.py": {
       "description": "状态机（Sprint 2 核心）。",
-      "tokens": 7523,
-      "hash": "4e2415c7fee6743e",
-      "size": 31098,
-      "mtimeMs": 1797763223088.5208,
-      "updatedAt": "2026-12-20T10:40:23.145Z",
+      "tokens": 7584,
+      "hash": "7a7f65070aba3b0c",
+      "size": 31459,
+      "mtimeMs": 1798043080537.851,
+      "updatedAt": "2026-12-23T16:24:40.595Z",
       "source": "hook",
       "symbols": [
         {
@@ -39107,35 +39107,35 @@
           "name": "_refresh_cia_baseline_for_transition",
           "kind": "fn",
           "startLine": 47,
-          "endLine": 284,
-          "tokens": 3084
+          "endLine": 293,
+          "tokens": 3145
         },
         {
           "name": "InvalidTransition",
           "kind": "class",
-          "startLine": 285,
-          "endLine": 294,
+          "startLine": 294,
+          "endLine": 303,
           "tokens": 102
         },
         {
           "name": "RoleForbidden",
           "kind": "class",
-          "startLine": 295,
-          "endLine": 298,
+          "startLine": 304,
+          "endLine": 307,
           "tokens": 16
         },
         {
           "name": "NoModification",
           "kind": "class",
-          "startLine": 299,
-          "endLine": 316,
+          "startLine": 308,
+          "endLine": 325,
           "tokens": 146
         },
         {
           "name": "StateMachineService",
           "kind": "class",
-          "startLine": 317,
-          "endLine": 650,
+          "startLine": 326,
+          "endLine": 659,
           "tokens": 3820
         }
       ]
@@ -51852,19 +51852,40 @@
     },
     "pcs-frontend/src/pages/bedd/BeddPage.tsx": {
       "description": "BeddPage — BEDD 文档（P10-H · T2 · TODO-195 · SPEC §7.5）。",
-      "tokens": 1573,
-      "hash": "ebcc349e72903b85",
-      "size": 6042,
-      "mtimeMs": 1795391645792.759,
-      "updatedAt": "2026-11-22T23:54:05.849Z",
+      "tokens": 5692,
+      "hash": "d21282b8744c172a",
+      "size": 21084,
+      "mtimeMs": 1798042967430.6199,
+      "updatedAt": "2026-12-23T16:22:47.487Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "formatValue",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 78,
+          "tokens": 55
+        },
+        {
+          "name": "DiffTableProps",
+          "kind": "section",
+          "startLine": 79,
+          "endLine": 83,
+          "tokens": 22
+        },
+        {
+          "name": "DiffTable",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 148,
+          "tokens": 489
+        },
+        {
           "name": "BeddPage",
           "kind": "fn",
-          "startLine": 40,
-          "endLine": 185,
-          "tokens": 1212
+          "startLine": 149,
+          "endLine": 638,
+          "tokens": 4573
         }
       ]
     },
@@ -52681,33 +52702,75 @@
     },
     "pcs-backend/app/schemas/bedd.py": {
       "description": "BEDD 文档结构（P10-H · T2 · TODO-195 · SPEC §7.5）。",
-      "tokens": 2043,
-      "hash": "0ab50648ca174bd2",
-      "size": 9228,
-      "mtimeMs": 1795567807029.3188,
-      "updatedAt": "2026-11-25T00:50:07.082Z",
+      "tokens": 3544,
+      "hash": "25a1f0bf6396cc69",
+      "size": 15037,
+      "mtimeMs": 1798041285624.1992,
+      "updatedAt": "2026-12-23T15:54:45.688Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_group_model",
           "kind": "fn",
-          "startLine": 157,
-          "endLine": 171,
+          "startLine": 199,
+          "endLine": 213,
           "tokens": 167
         },
         {
           "name": "_camel",
           "kind": "fn",
-          "startLine": 172,
-          "endLine": 199,
+          "startLine": 214,
+          "endLine": 241,
           "tokens": 216
         },
         {
           "name": "BeddResponse",
           "kind": "class",
-          "startLine": 200,
-          "endLine": 212,
-          "tokens": 105
+          "startLine": 242,
+          "endLine": 264,
+          "tokens": 207
+        },
+        {
+          "name": "BeddChangeItem",
+          "kind": "class",
+          "startLine": 265,
+          "endLine": 276,
+          "tokens": 70
+        },
+        {
+          "name": "BeddRevisionCreateRequest",
+          "kind": "class",
+          "startLine": 277,
+          "endLine": 289,
+          "tokens": 135
+        },
+        {
+          "name": "BeddRevisionSummary",
+          "kind": "class",
+          "startLine": 290,
+          "endLine": 308,
+          "tokens": 139
+        },
+        {
+          "name": "BeddRevisionResponse",
+          "kind": "class",
+          "startLine": 309,
+          "endLine": 317,
+          "tokens": 82
+        },
+        {
+          "name": "BeddRevisionListResponse",
+          "kind": "class",
+          "startLine": 318,
+          "endLine": 325,
+          "tokens": 59
+        },
+        {
+          "name": "BeddImportPreviewResponse",
+          "kind": "class",
+          "startLine": 326,
+          "endLine": 335,
+          "tokens": 116
         }
       ]
     },
@@ -52831,34 +52894,90 @@
       ]
     },
     "pcs-backend/app/api/v1/bedd.py": {
-      "description": "BEDD 文档 API（P10-H · T2 · TODO-195 · SPEC §7.5）。",
-      "tokens": 863,
-      "hash": "5347ba6fbd91513b",
-      "size": 3529,
-      "mtimeMs": 1795391118545.8535,
-      "updatedAt": "2026-11-22T23:45:18.595Z",
+      "description": "BEDD 文档 API（导入 / 版本 / 审批 · SPEC §7.5）。",
+      "tokens": 2946,
+      "hash": "da4a2aa62c455324",
+      "size": 11088,
+      "mtimeMs": 1798043180641.4924,
+      "updatedAt": "2026-12-23T16:26:20.694Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_get_project",
           "kind": "fn",
-          "startLine": 42,
-          "endLine": 62,
-          "tokens": 171
+          "startLine": 67,
+          "endLine": 86,
+          "tokens": 153
+        },
+        {
+          "name": "_iso",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 90,
+          "tokens": 28
+        },
+        {
+          "name": "_status_value",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 94,
+          "tokens": 25
+        },
+        {
+          "name": "_summary",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 113,
+          "tokens": 222
+        },
+        {
+          "name": "_revision_response",
+          "kind": "fn",
+          "startLine": 114,
+          "endLine": 128,
+          "tokens": 158
         },
         {
           "name": "get_bedd",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 79,
-          "tokens": 164
+          "startLine": 129,
+          "endLine": 158,
+          "tokens": 316
         },
         {
           "name": "put_bedd",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 97,
-          "tokens": 179
+          "startLine": 159,
+          "endLine": 185,
+          "tokens": 238
+        },
+        {
+          "name": "preview_bedd_import",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 218,
+          "tokens": 378
+        },
+        {
+          "name": "create_bedd_revision",
+          "kind": "fn",
+          "startLine": 219,
+          "endLine": 254,
+          "tokens": 360
+        },
+        {
+          "name": "list_bedd_revisions",
+          "kind": "fn",
+          "startLine": 255,
+          "endLine": 279,
+          "tokens": 225
+        },
+        {
+          "name": "get_bedd_revision",
+          "kind": "fn",
+          "startLine": 280,
+          "endLine": 303,
+          "tokens": 218
         }
       ]
     },
@@ -53035,26 +53154,33 @@
     },
     "pcs-frontend/src/mocks/seed/pms.ts": {
       "description": "PMS / BEDD seed（P10-H · T2 · TODO-195）。",
-      "tokens": 3607,
-      "hash": "e1b3fdc5de394a62",
-      "size": 14389,
-      "mtimeMs": 1798029280955.4546,
-      "updatedAt": "2026-12-23T12:34:41.014Z",
+      "tokens": 4432,
+      "hash": "71324b6e99877ee1",
+      "size": 17648,
+      "mtimeMs": 1798041770241.734,
+      "updatedAt": "2026-12-23T16:02:50.327Z",
       "source": "hook",
       "symbols": [
         {
           "name": "buildPmsDetail",
           "kind": "fn",
           "startLine": 146,
-          "endLine": 153,
-          "tokens": 64
+          "endLine": 152,
+          "tokens": 51
+        },
+        {
+          "name": "splitFluids",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 166,
+          "tokens": 98
         },
         {
           "name": "buildPmsIndex",
           "kind": "fn",
-          "startLine": 154,
-          "endLine": 377,
-          "tokens": 2399
+          "startLine": 167,
+          "endLine": 432,
+          "tokens": 3138
         }
       ]
     },
@@ -53069,11 +53195,11 @@
     },
     "pcs-frontend/tests/pages/bedd/BeddPage.test.tsx": {
       "description": "`BeddPage` 测试（P10-H · T2 · TODO-195 · SPEC §7.5）。",
-      "tokens": 1260,
-      "hash": "9fceb7f994b4b494",
-      "size": 5092,
-      "mtimeMs": 1797514720759.634,
-      "updatedAt": "2026-12-17T13:38:40.812Z",
+      "tokens": 3138,
+      "hash": "1dc81f3ea8ab6936",
+      "size": 11958,
+      "mtimeMs": 1798042970770.4622,
+      "updatedAt": "2026-12-23T16:22:50.826Z",
       "source": "hook"
     },
     ".gstack/qa-reports/qa-report-pcs-frontend-2026-11-23-p10h.md": {
@@ -58499,11 +58625,11 @@
     },
     "pcs-backend/tests/services/test_calc_lineage.py": {
       "description": "P4-0-1 calc_lineage 收口单测（fake session，无 DB）。",
-      "tokens": 2704,
-      "hash": "9beaf254cd0ebc6d",
-      "size": 11165,
-      "mtimeMs": 1797595267029.1755,
-      "updatedAt": "2026-12-18T12:01:07.085Z",
+      "tokens": 2738,
+      "hash": "ce7e195420be3087",
+      "size": 11334,
+      "mtimeMs": 1798044676673.1453,
+      "updatedAt": "2026-12-23T16:51:16.736Z",
       "source": "hook",
       "symbols": [
         {
@@ -58524,42 +58650,42 @@
           "name": "test_registry_contains_all_calc_record_types",
           "kind": "fn",
           "startLine": 64,
-          "endLine": 128,
-          "tokens": 773
+          "endLine": 131,
+          "tokens": 806
         },
         {
           "name": "test_finalize_writes_record_hash_and_lineage",
           "kind": "fn",
-          "startLine": 129,
-          "endLine": 155,
+          "startLine": 132,
+          "endLine": 158,
           "tokens": 313
         },
         {
           "name": "test_finalize_idempotent_same_hash",
           "kind": "fn",
-          "startLine": 156,
-          "endLine": 179,
+          "startLine": 159,
+          "endLine": 182,
           "tokens": 228
         },
         {
           "name": "test_hash_deterministic_same_input",
           "kind": "fn",
-          "startLine": 180,
-          "endLine": 193,
+          "startLine": 183,
+          "endLine": 196,
           "tokens": 115
         },
         {
           "name": "test_hash_stable_at_7th_significant_digit",
           "kind": "fn",
-          "startLine": 194,
-          "endLine": 228,
+          "startLine": 197,
+          "endLine": 231,
           "tokens": 365
         },
         {
           "name": "TestFinalizeRejectsModelsWithoutRecordHash",
           "kind": "class",
-          "startLine": 229,
-          "endLine": 270,
+          "startLine": 232,
+          "endLine": 273,
           "tokens": 467
         }
       ]
@@ -67960,222 +68086,222 @@
     },
     "pcs-backend/tests/api/v1/test_guard_matrix_strict.py": {
       "description": "**泛型守卫矩阵**（批 S1 · TODO-128）。",
-      "tokens": 10922,
-      "hash": "8741cfcf3ddc888e",
-      "size": 49304,
-      "mtimeMs": 1797730300068.9558,
-      "updatedAt": "2026-12-20T01:31:40.128Z",
+      "tokens": 11485,
+      "hash": "f4f07301b351f03b",
+      "size": 51303,
+      "mtimeMs": 1798044755654.613,
+      "updatedAt": "2026-12-23T16:52:35.714Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_schema_of",
           "kind": "fn",
-          "startLine": 292,
-          "endLine": 318,
+          "startLine": 289,
+          "endLine": 315,
           "tokens": 304
         },
         {
           "name": "_props_of",
           "kind": "fn",
-          "startLine": 319,
-          "endLine": 326,
+          "startLine": 316,
+          "endLine": 323,
           "tokens": 85
+        },
+        {
+          "name": "_is_file_prop",
+          "kind": "fn",
+          "startLine": 324,
+          "endLine": 337,
+          "tokens": 169
         },
         {
           "name": "_lower_bound",
           "kind": "fn",
-          "startLine": 327,
-          "endLine": 342,
+          "startLine": 338,
+          "endLine": 353,
           "tokens": 173
         },
         {
           "name": "_pattern_alternative",
           "kind": "fn",
-          "startLine": 343,
-          "endLine": 355,
+          "startLine": 354,
+          "endLine": 366,
           "tokens": 106
         },
         {
           "name": "_sample",
           "kind": "fn",
-          "startLine": 356,
-          "endLine": 403,
+          "startLine": 367,
+          "endLine": 414,
           "tokens": 454
         },
         {
           "name": "_build_body",
           "kind": "fn",
-          "startLine": 404,
-          "endLine": 424,
+          "startLine": 415,
+          "endLine": 435,
           "tokens": 191
         },
         {
           "name": "Case",
           "kind": "class",
-          "startLine": 425,
-          "endLine": 446,
-          "tokens": 170
+          "startLine": 436,
+          "endLine": 461,
+          "tokens": 218
         },
         {
           "name": "_init_path_param_overrides",
           "kind": "fn",
-          "startLine": 447,
-          "endLine": 464,
+          "startLine": 462,
+          "endLine": 479,
           "tokens": 192
         },
         {
           "name": "_build_cases",
           "kind": "fn",
-          "startLine": 465,
-          "endLine": 563,
-          "tokens": 1094
+          "startLine": 480,
+          "endLine": 589,
+          "tokens": 1224
         },
         {
           "name": "_case_id",
           "kind": "fn",
-          "startLine": 564,
-          "endLine": 567,
+          "startLine": 590,
+          "endLine": 593,
           "tokens": 22
         },
         {
           "name": "_url",
           "kind": "fn",
-          "startLine": 568,
-          "endLine": 574,
+          "startLine": 594,
+          "endLine": 600,
           "tokens": 47
         },
         {
           "name": "_subject",
           "kind": "fn",
-          "startLine": 575,
-          "endLine": 579,
+          "startLine": 601,
+          "endLine": 605,
           "tokens": 40
         },
         {
           "name": "_user_id",
           "kind": "fn",
-          "startLine": 580,
-          "endLine": 588,
+          "startLine": 606,
+          "endLine": 614,
           "tokens": 75
         },
         {
           "name": "_seed_project",
           "kind": "fn",
-          "startLine": 589,
-          "endLine": 631,
+          "startLine": 615,
+          "endLine": 657,
           "tokens": 349
         },
         {
           "name": "_send",
           "kind": "fn",
-          "startLine": 632,
-          "endLine": 648,
-          "tokens": 155
+          "startLine": 658,
+          "endLine": 694,
+          "tokens": 344
         },
         {
           "name": "_is_role_gate",
           "kind": "fn",
-          "startLine": 649,
-          "endLine": 660,
+          "startLine": 695,
+          "endLine": 706,
           "tokens": 110
         },
         {
           "name": "test_ungranted_caller_gets_404",
           "kind": "fn",
-          "startLine": 661,
-          "endLine": 688,
+          "startLine": 707,
+          "endLine": 734,
           "tokens": 257
         },
         {
           "name": "test_granted_caller_is_not_guard_404",
           "kind": "fn",
-          "startLine": 689,
-          "endLine": 724,
+          "startLine": 735,
+          "endLine": 770,
           "tokens": 347
         },
         {
           "name": "test_guard_default_branch_code_is_project_not_found",
           "kind": "fn",
-          "startLine": 725,
-          "endLine": 748,
+          "startLine": 771,
+          "endLine": 794,
           "tokens": 250
         },
         {
           "name": "test_no_guard_call_site_passes_a_dict_not_found_message",
           "kind": "fn",
-          "startLine": 749,
-          "endLine": 787,
+          "startLine": 795,
+          "endLine": 833,
           "tokens": 412
         },
         {
           "name": "test_deferred_cases_never_grow",
           "kind": "fn",
-          "startLine": 788,
-          "endLine": 801,
-          "tokens": 129
+          "startLine": 834,
+          "endLine": 848,
+          "tokens": 146
         },
         {
           "name": "test_deferred_positive_never_grow",
           "kind": "fn",
-          "startLine": 802,
-          "endLine": 818,
+          "startLine": 849,
+          "endLine": 865,
           "tokens": 174
         },
         {
           "name": "test_positive_cases_never_shrink",
           "kind": "fn",
-          "startLine": 819,
-          "endLine": 867,
+          "startLine": 866,
+          "endLine": 914,
           "tokens": 536
         },
         {
           "name": "test_every_guard_exemption_has_a_reason",
           "kind": "fn",
-          "startLine": 868,
-          "endLine": 873,
+          "startLine": 915,
+          "endLine": 920,
           "tokens": 57
         },
         {
           "name": "test_no_guarded_endpoint_is_silently_dropped",
           "kind": "fn",
-          "startLine": 874,
-          "endLine": 932,
+          "startLine": 921,
+          "endLine": 979,
           "tokens": 628
         },
         {
           "name": "_ledger_only_paths",
           "kind": "fn",
-          "startLine": 933,
-          "endLine": 937,
+          "startLine": 980,
+          "endLine": 984,
           "tokens": 44
         },
         {
           "name": "test_every_ledger_only_endpoint_has_a_reason",
           "kind": "fn",
-          "startLine": 938,
-          "endLine": 943,
+          "startLine": 985,
+          "endLine": 990,
           "tokens": 61
         },
         {
           "name": "test_ledger_only_endpoints_really_have_no_endpoint_level_guard",
           "kind": "fn",
-          "startLine": 944,
-          "endLine": 974,
+          "startLine": 991,
+          "endLine": 1021,
           "tokens": 289
         },
         {
           "name": "test_the_audited_ledger_is_covered_by_the_matrix",
           "kind": "fn",
-          "startLine": 975,
-          "endLine": 996,
-          "tokens": 192
-        },
-        {
-          "name": "test_matrix_covers_every_request_pid_endpoint",
-          "kind": "fn",
-          "startLine": 997,
-          "endLine": 1063,
-          "tokens": 796
+          "startLine": 1022,
+          "endLine": 1110,
+          "tokens": 989
         }
       ]
     },
@@ -83658,11 +83784,11 @@
     },
     "pcs-backend/tests/architecture/test_p5_0_2_heat_extend.py": {
       "description": "P5-0-2 Task 2: heat_results 双轨字段扩展 + REGISTRY 10 类 contract 测试。",
-      "tokens": 2784,
-      "hash": "082dc064e6f3028c",
-      "size": 11183,
-      "mtimeMs": 1797593838264.2202,
-      "updatedAt": "2026-12-18T11:37:18.316Z",
+      "tokens": 2800,
+      "hash": "81285afaf711a385",
+      "size": 11275,
+      "mtimeMs": 1798044678237.1338,
+      "updatedAt": "2026-12-23T16:51:18.294Z",
       "source": "hook",
       "symbols": [
         {
@@ -83718,70 +83844,70 @@
           "name": "test_record_type_registry_count_is_10",
           "kind": "fn",
           "startLine": 149,
-          "endLine": 174,
-          "tokens": 335
+          "endLine": 175,
+          "tokens": 352
         },
         {
           "name": "test_record_type_registry_contains_heat_result",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 181,
+          "startLine": 176,
+          "endLine": 182,
           "tokens": 68
         },
         {
           "name": "test_record_type_registry_contains_vessel_result",
           "kind": "fn",
-          "startLine": 182,
-          "endLine": 188,
+          "startLine": 183,
+          "endLine": 189,
           "tokens": 67
         },
         {
           "name": "test_record_type_registry_contains_sep_equip_result",
           "kind": "fn",
-          "startLine": 189,
-          "endLine": 195,
+          "startLine": 190,
+          "endLine": 196,
           "tokens": 76
         },
         {
           "name": "test_record_type_registry_preserves_p5_0_5_9_classes",
           "kind": "fn",
-          "startLine": 196,
-          "endLine": 214,
+          "startLine": 197,
+          "endLine": 215,
           "tokens": 236
         },
         {
           "name": "test_alembic_migration_file_exists",
           "kind": "fn",
-          "startLine": 215,
-          "endLine": 219,
+          "startLine": 216,
+          "endLine": 220,
           "tokens": 38
         },
         {
           "name": "test_alembic_revision_and_down_revision",
           "kind": "fn",
-          "startLine": 220,
-          "endLine": 229,
+          "startLine": 221,
+          "endLine": 230,
           "tokens": 121
         },
         {
           "name": "test_alembic_migration_adds_51_columns",
           "kind": "fn",
-          "startLine": 230,
-          "endLine": 250,
+          "startLine": 231,
+          "endLine": 251,
           "tokens": 177
         },
         {
           "name": "test_alembic_migration_preserves_5_existing_jsonb",
           "kind": "fn",
-          "startLine": 251,
-          "endLine": 260,
+          "startLine": 252,
+          "endLine": 261,
           "tokens": 104
         },
         {
           "name": "test_alembic_migration_keeps_duty_single_column",
           "kind": "fn",
-          "startLine": 261,
-          "endLine": 278,
+          "startLine": 262,
+          "endLine": 279,
           "tokens": 188
         }
       ]
@@ -84002,19 +84128,89 @@
     },
     "pcs-frontend/src/mocks/domains/contract.ts": {
       "description": "MSW mock —— **OpenAPI 契约端点组**（`handlers`）。",
-      "tokens": 5478,
-      "hash": "e01432d35e2961c3",
-      "size": 22017,
-      "mtimeMs": 1798029285107.408,
-      "updatedAt": "2026-12-23T12:34:45.166Z",
+      "tokens": 8484,
+      "hash": "548f8e7700cdf6a4",
+      "size": 32740,
+      "mtimeMs": 1798043021453.1997,
+      "updatedAt": "2026-12-23T16:23:41.507Z",
       "source": "hook",
       "symbols": [
         {
           "name": "buildPublishWindow",
           "kind": "fn",
-          "startLine": 42,
-          "endLine": 473,
-          "tokens": 5116
+          "startLine": 46,
+          "endLine": 107,
+          "tokens": 576
+        },
+        {
+          "name": "isBlankBeddValue",
+          "kind": "fn",
+          "startLine": 108,
+          "endLine": 111,
+          "tokens": 34
+        },
+        {
+          "name": "beddDiff",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 136,
+          "tokens": 294
+        },
+        {
+          "name": "pendingBeddRevision",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 144,
+          "tokens": 83
+        },
+        {
+          "name": "blockingBeddRevision",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 152,
+          "tokens": 54
+        },
+        {
+          "name": "toBeddSummary",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 171,
+          "tokens": 186
+        },
+        {
+          "name": "beddResponse",
+          "kind": "fn",
+          "startLine": 172,
+          "endLine": 185,
+          "tokens": 113
+        },
+        {
+          "name": "createBeddRevision",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 237,
+          "tokens": 474
+        },
+        {
+          "name": "beddSubmitApproval",
+          "kind": "fn",
+          "startLine": 238,
+          "endLine": 255,
+          "tokens": 155
+        },
+        {
+          "name": "beddApprovalStep",
+          "kind": "fn",
+          "startLine": 256,
+          "endLine": 287,
+          "tokens": 267
+        },
+        {
+          "name": "buildMockImportedDocument",
+          "kind": "fn",
+          "startLine": 288,
+          "endLine": 781,
+          "tokens": 5810
         }
       ]
     },
@@ -89284,6 +89480,456 @@
           "tokens": 2344
         }
       ]
+    },
+    "pcs-backend/app/models/bedd.py": {
+      "description": "BEDD 版本记录（导入/手工保存 → 审批 → 生效）。",
+      "tokens": 550,
+      "hash": "0dc6e61f91adb1e7",
+      "size": 2169,
+      "mtimeMs": 1798040354072.9568,
+      "updatedAt": "2026-12-23T15:39:14.125Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "BeddRevision",
+          "kind": "class",
+          "startLine": 15,
+          "endLine": 57,
+          "tokens": 445
+        }
+      ]
+    },
+    "pcs-backend/alembic/versions/p10_039_bedd_revisions.py": {
+      "description": "p10_039: create bedd_revisions table (BEDD import/manual revision approval).",
+      "tokens": 1648,
+      "hash": "d6d6510af7ff5fbb",
+      "size": 5890,
+      "mtimeMs": 1798043075789.029,
+      "updatedAt": "2026-12-23T16:24:35.841Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "upgrade",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 106,
+          "tokens": 1337
+        },
+        {
+          "name": "downgrade",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 114,
+          "tokens": 146
+        }
+      ]
+    },
+    "pcs-backend/app/services/record_submission.py": {
+      "description": "记录送审（DRAFT / CHECK_REJECTED → IN_APPROVAL）的共用 service。",
+      "tokens": 1033,
+      "hash": "429ad10012d03ab9",
+      "size": 4163,
+      "mtimeMs": 1798041268570.7803,
+      "updatedAt": "2026-12-23T15:54:28.626Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "submit_record_for_check",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 116,
+          "tokens": 846
+        }
+      ]
+    },
+    "pcs-backend/app/services/bedd_version_service.py": {
+      "description": "BEDD 版本：展平 / 差异 / 导入合并 / 创建送审 / 批准发布。",
+      "tokens": 2945,
+      "hash": "19949f12bc6078ad",
+      "size": 10923,
+      "mtimeMs": 1798043016587.4065,
+      "updatedAt": "2026-12-23T16:23:36.649Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "BeddRevisionSource",
+          "kind": "class",
+          "startLine": 28,
+          "endLine": 37,
+          "tokens": 76
+        },
+        {
+          "name": "_is_empty",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 41,
+          "tokens": 32
+        },
+        {
+          "name": "_clean_value",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 47,
+          "tokens": 33
+        },
+        {
+          "name": "_drop_blank_raw",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 62,
+          "tokens": 130
+        },
+        {
+          "name": "sparse_document",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 84,
+          "tokens": 217
+        },
+        {
+          "name": "flatten_document",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 95,
+          "tokens": 121
+        },
+        {
+          "name": "diff_document",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 132,
+          "tokens": 366
+        },
+        {
+          "name": "merge_import_document",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 145,
+          "tokens": 130
+        },
+        {
+          "name": "_latest_applied_revision",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 161,
+          "tokens": 125
+        },
+        {
+          "name": "get_active_revision",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 167,
+          "tokens": 46
+        },
+        {
+          "name": "get_pending_revision",
+          "kind": "fn",
+          "startLine": 168,
+          "endLine": 195,
+          "tokens": 227
+        },
+        {
+          "name": "_blocking_revision",
+          "kind": "fn",
+          "startLine": 196,
+          "endLine": 213,
+          "tokens": 148
+        },
+        {
+          "name": "create_revision_and_submit",
+          "kind": "fn",
+          "startLine": 214,
+          "endLine": 311,
+          "tokens": 930
+        },
+        {
+          "name": "publish_approved_bedd_revision",
+          "kind": "fn",
+          "startLine": 312,
+          "endLine": 326,
+          "tokens": 147
+        }
+      ]
+    },
+    "pcs-backend/app/services/bedd_import.py": {
+      "description": "BEDD / Basis of Design 多格式导入解析。",
+      "tokens": 7068,
+      "hash": "f2ebf724bfd251c4",
+      "size": 25885,
+      "mtimeMs": 1798041596777.6702,
+      "updatedAt": "2026-12-23T15:59:56.834Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "BeddImportResult",
+          "kind": "class",
+          "startLine": 51,
+          "endLine": 58,
+          "tokens": 46
+        },
+        {
+          "name": "_ExtractionState",
+          "kind": "class",
+          "startLine": 59,
+          "endLine": 308,
+          "tokens": 2819
+        },
+        {
+          "name": "_cell_text",
+          "kind": "fn",
+          "startLine": 309,
+          "endLine": 322,
+          "tokens": 107
+        },
+        {
+          "name": "_compact_cells",
+          "kind": "fn",
+          "startLine": 323,
+          "endLine": 334,
+          "tokens": 79
+        },
+        {
+          "name": "_looks_like_heading",
+          "kind": "fn",
+          "startLine": 335,
+          "endLine": 346,
+          "tokens": 100
+        },
+        {
+          "name": "_select_bedd_sheet",
+          "kind": "fn",
+          "startLine": 347,
+          "endLine": 358,
+          "tokens": 139
+        },
+        {
+          "name": "_extract_xlsx",
+          "kind": "fn",
+          "startLine": 359,
+          "endLine": 434,
+          "tokens": 777
+        },
+        {
+          "name": "_docx_table_lines",
+          "kind": "fn",
+          "startLine": 435,
+          "endLine": 443,
+          "tokens": 71
+        },
+        {
+          "name": "_extract_docx",
+          "kind": "fn",
+          "startLine": 444,
+          "endLine": 500,
+          "tokens": 587
+        },
+        {
+          "name": "_process_pdf_lines",
+          "kind": "fn",
+          "startLine": 501,
+          "endLine": 511,
+          "tokens": 97
+        },
+        {
+          "name": "_pdf_text_layer",
+          "kind": "fn",
+          "startLine": 512,
+          "endLine": 538,
+          "tokens": 222
+        },
+        {
+          "name": "_resolve_ocr_python",
+          "kind": "fn",
+          "startLine": 539,
+          "endLine": 570,
+          "tokens": 314
+        },
+        {
+          "name": "_ocr_pdf",
+          "kind": "fn",
+          "startLine": 571,
+          "endLine": 640,
+          "tokens": 761
+        },
+        {
+          "name": "_ocr_error",
+          "kind": "fn",
+          "startLine": 641,
+          "endLine": 648,
+          "tokens": 46
+        },
+        {
+          "name": "_extract_pdf",
+          "kind": "fn",
+          "startLine": 649,
+          "endLine": 667,
+          "tokens": 168
+        },
+        {
+          "name": "parse_bedd_file",
+          "kind": "fn",
+          "startLine": 668,
+          "endLine": 707,
+          "tokens": 351
+        }
+      ]
+    },
+    "pcs-backend/tests/services/test_bedd_import.py": {
+      "description": "BEDD/BOD 多格式导入解析测试（xlsx / docx / pdf 文本层 / OCR 回退）。",
+      "tokens": 1700,
+      "hash": "7db9afb6c4ab5557",
+      "size": 6143,
+      "mtimeMs": 1798041442494.0015,
+      "updatedAt": "2026-12-23T15:57:22.548Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_xlsx_bytes",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 29,
+          "tokens": 66
+        },
+        {
+          "name": "_docx_bytes",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 44,
+          "tokens": 138
+        },
+        {
+          "name": "_pdf_bytes",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 55,
+          "tokens": 66
+        },
+        {
+          "name": "TestParseXlsx",
+          "kind": "class",
+          "startLine": 56,
+          "endLine": 99,
+          "tokens": 461
+        },
+        {
+          "name": "TestParseDocx",
+          "kind": "class",
+          "startLine": 100,
+          "endLine": 121,
+          "tokens": 236
+        },
+        {
+          "name": "TestParsePdf",
+          "kind": "class",
+          "startLine": 122,
+          "endLine": 162,
+          "tokens": 415
+        },
+        {
+          "name": "TestValidation",
+          "kind": "class",
+          "startLine": 163,
+          "endLine": 179,
+          "tokens": 194
+        }
+      ]
+    },
+    "pcs-backend/tests/api/v1/test_bedd_api.py": {
+      "description": "BEDD 版本 / 导入 / 审批 API 测试。",
+      "tokens": 3889,
+      "hash": "4397e222aff00d7f",
+      "size": 13765,
+      "mtimeMs": 1798043184655.3723,
+      "updatedAt": "2026-12-23T16:26:24.713Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_tok",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 21,
+          "tokens": 67
+        },
+        {
+          "name": "_mk_project",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 52,
+          "tokens": 229
+        },
+        {
+          "name": "_bind_matrix",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 73,
+          "tokens": 207
+        },
+        {
+          "name": "_xlsx_file",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 90,
+          "tokens": 117
+        },
+        {
+          "name": "test_preview_does_not_write_and_confirm_creates_pending",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 165,
+          "tokens": 752
+        },
+        {
+          "name": "test_manual_put_without_changes_is_409",
+          "kind": "fn",
+          "startLine": 166,
+          "endLine": 187,
+          "tokens": 191
+        },
+        {
+          "name": "test_unbound_matrix_is_422_and_writes_nothing",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 207,
+          "tokens": 177
+        },
+        {
+          "name": "test_unauthorized_and_cross_project_404",
+          "kind": "fn",
+          "startLine": 208,
+          "endLine": 254,
+          "tokens": 448
+        },
+        {
+          "name": "test_reject_keeps_active_and_allows_resubmit_or_new_version",
+          "kind": "fn",
+          "startLine": 255,
+          "endLine": 308,
+          "tokens": 566
+        },
+        {
+          "name": "test_old_rejected_revision_is_not_pending_after_new_version_approved",
+          "kind": "fn",
+          "startLine": 309,
+          "endLine": 366,
+          "tokens": 603
+        },
+        {
+          "name": "test_import_validation_errors",
+          "kind": "fn",
+          "startLine": 367,
+          "endLine": 412,
+          "tokens": 471
+        }
+      ]
+    },
+    "pcs-frontend/tests/mocks/bedd_revision_flow.test.ts": {
+      "description": "BEDD 版本 MSW handlers 状态流转测试。",
+      "tokens": 1107,
+      "hash": "b60f88cd0da087a8",
+      "size": 4096,
+      "mtimeMs": 1798043127052.2,
+      "updatedAt": "2026-12-23T16:25:27.106Z",
+      "source": "hook"
     }
   }
 }

@@ -5193,14 +5193,72 @@ export interface paths {
         };
         /**
          * Get Bedd
-         * @description 读项目的 BEDD 文档（**没有 ⇒ 空文档**，不是 404）。
+         * @description 读项目的生效 BEDD 文档（没有 ⇒ 空文档，不是 404）。
          */
         get: operations["get_bedd_api_v1_projects__project_id__bedd_get"];
         /**
-         * Put Bedd
-         * @description 整份写入 BEDD 文档（**未知分组 / 未知字段 ⇒ 422**）。
+         * 手工保存 BEDD ⇒ 创建新版本并送审
+         * @description 手工保存不直接改写生效文档，而是创建新版本送审（待批准后生效）。
          */
         put: operations["put_bedd_api_v1_projects__project_id__bedd_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/bedd/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 解析 BEDD/BOD 文件并预览变化（不落库）
+         * @description 上传 .xlsx / .docx / .pdf ⇒ 返回合并后的建议文档与逐字段差异。
+         */
+        post: operations["preview_bedd_import_api_v1_projects__project_id__bedd_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/bedd/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BEDD 版本历史 */
+        get: operations["list_bedd_revisions_api_v1_projects__project_id__bedd_revisions_get"];
+        put?: never;
+        /**
+         * 确认导入 ⇒ 创建新版本并送审
+         * @description 按预览结果创建版本并送审；导入按「非空字段覆盖」再次合并当前生效文档。
+         */
+        post: operations["create_bedd_revision_api_v1_projects__project_id__bedd_revisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/bedd/revisions/{revision_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BEDD 版本详情 */
+        get: operations["get_bedd_revision_api_v1_projects__project_id__bedd_revisions__revision_id__get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -8339,6 +8397,29 @@ export interface components {
             note?: string | null;
         };
         /**
+         * BeddChangeItem
+         * @description BEDD 文档变化项（diff / 审批预览用）。
+         */
+        BeddChangeItem: {
+            /** Group */
+            group: string;
+            /** Group Label */
+            group_label: string;
+            /** Field */
+            field: string;
+            /** Label */
+            label: string;
+            /** Old Value */
+            old_value?: unknown;
+            /** New Value */
+            new_value?: unknown;
+            /**
+             * Change Type
+             * @enum {string}
+             */
+            change_type: "added" | "changed" | "removed";
+        };
+        /**
          * BeddDesignCriteria
          * @description BEDD 分组「设计准则」（SPEC §7.5）。
          */
@@ -8351,6 +8432,22 @@ export interface components {
             transportation?: string | null;
             /** Noise */
             noise?: number | null;
+            /** Codes Standards */
+            codes_standards?: string | null;
+            /** Production Profile */
+            production_profile?: string | null;
+            /** Operability */
+            operability?: string | null;
+            /** Maintainability */
+            maintainability?: string | null;
+            /** Sparing */
+            sparing?: string | null;
+            /** Instrumentation Control */
+            instrumentation_control?: string | null;
+            /** Telecommunication */
+            telecommunication?: string | null;
+            /** Discipline Criteria */
+            discipline_criteria?: string | null;
         };
         /**
          * BeddDocument
@@ -8381,9 +8478,11 @@ export interface components {
             /** Wastewater */
             wastewater?: string | null;
             /** Noise */
-            noise?: number | null;
+            noise?: string | null;
             /** Workplace Air */
             workplace_air?: string | null;
+            /** Solid Waste */
+            solid_waste?: string | null;
         };
         /**
          * BeddFlare
@@ -8406,6 +8505,29 @@ export interface components {
             river?: string | null;
             /** Geology */
             geology?: string | null;
+            /** Groundwater Depth */
+            groundwater_depth?: number | null;
+        };
+        /**
+         * BeddImportPreviewResponse
+         * @description `POST /projects/{project_id}/bedd/import/preview` 响应（不落库）。
+         */
+        BeddImportPreviewResponse: {
+            /** Source Filename */
+            source_filename: string;
+            /** Format */
+            format: string;
+            proposed_document?: components["schemas"]["BeddDocument"];
+            /** Diff */
+            diff?: components["schemas"]["BeddChangeItem"][];
+            /** Warnings */
+            warnings?: {
+                [key: string]: string;
+            }[];
+            /** Source Extract */
+            source_extract?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * BeddInterfaceConditions
@@ -8450,6 +8572,36 @@ export interface components {
             dust?: string | null;
             /** Altitude */
             altitude?: number | null;
+            /** Temperature Max */
+            temperature_max?: number | null;
+            /** Temperature Min */
+            temperature_min?: number | null;
+            /** Temperature Coldest Month */
+            temperature_coldest_month?: number | null;
+            /** Temperature Hottest Month */
+            temperature_hottest_month?: number | null;
+            /** Humidity Hottest Month */
+            humidity_hottest_month?: number | null;
+            /** Pressure Max */
+            pressure_max?: number | null;
+            /** Pressure Min */
+            pressure_min?: number | null;
+            /** Rainfall 24H */
+            rainfall_24h?: number | null;
+            /** Rainfall 1H */
+            rainfall_1h?: number | null;
+            /** Snow Pressure */
+            snow_pressure?: number | null;
+            /** Snow Depth Max */
+            snow_depth_max?: number | null;
+            /** Wind Instant Max */
+            wind_instant_max?: number | null;
+            /** Wind Pressure */
+            wind_pressure?: number | null;
+            /** Wind Direction */
+            wind_direction?: string | null;
+            /** Frost Depth */
+            frost_depth?: number | null;
         };
         /**
          * BeddResponse
@@ -8465,12 +8617,155 @@ export interface components {
              * @description 项目行的更新时间（bedd_json 的写入时刻）
              */
             updated_at?: string | null;
+            /**
+             * Active Version No
+             * @description 当前生效版本号（未走版本流程的旧数据为 None）
+             */
+            active_version_no?: number | null;
+            /**
+             * Active Applied At
+             * @description 当前生效版本的批准发布时间
+             */
+            active_applied_at?: string | null;
+            /** @description 待处理版本（DRAFT / IN_APPROVAL / CHECK_REJECTED） */
+            pending_revision?: components["schemas"]["BeddRevisionSummary"] | null;
+        };
+        /**
+         * BeddRevisionCreateRequest
+         * @description `POST /projects/{project_id}/bedd/revisions` 请求体。
+         */
+        BeddRevisionCreateRequest: {
+            document: components["schemas"]["BeddDocument"];
+            /**
+             * Source Type
+             * @default IMPORT
+             * @enum {string}
+             */
+            source_type: "IMPORT" | "MANUAL";
+            /** Source Filename */
+            source_filename?: string | null;
+            /** Source Format */
+            source_format?: string | null;
+            /** Source Extract */
+            source_extract?: {
+                [key: string]: unknown;
+            } | null;
+            /** Warnings */
+            warnings?: {
+                [key: string]: string;
+            }[] | null;
+        };
+        /**
+         * BeddRevisionListResponse
+         * @description `GET /projects/{project_id}/bedd/revisions` 响应。
+         */
+        BeddRevisionListResponse: {
+            /** Project Id */
+            project_id: string;
+            /** Total */
+            total: number;
+            /** Items */
+            items?: components["schemas"]["BeddRevisionSummary"][];
+        };
+        /**
+         * BeddRevisionResponse
+         * @description BEDD 版本详情（含文档快照与变化项）。
+         */
+        BeddRevisionResponse: {
+            /** Revision Id */
+            revision_id: string;
+            /** Project Id */
+            project_id: string;
+            /** Version No */
+            version_no: number;
+            /** Base Version No */
+            base_version_no?: number | null;
+            /** Sign Status */
+            sign_status: string;
+            /** Source Type */
+            source_type: string;
+            /** Source Filename */
+            source_filename?: string | null;
+            /** Source Format */
+            source_format?: string | null;
+            /**
+             * Change Count
+             * @default 0
+             */
+            change_count: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Applied At */
+            applied_at?: string | null;
+            /** Approval Step */
+            approval_step?: number | null;
+            /**
+             * Approval Depth
+             * @default 1
+             */
+            approval_depth: number;
+            /** Approval Role */
+            approval_role?: string | null;
+            document?: components["schemas"]["BeddDocument"];
+            /** Diff */
+            diff?: components["schemas"]["BeddChangeItem"][];
+            /** Source Extract */
+            source_extract?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Record Hash
+             * @default
+             */
+            record_hash: string;
+        };
+        /**
+         * BeddRevisionSummary
+         * @description BEDD 版本摘要（列表 / 待批横幅）。
+         */
+        BeddRevisionSummary: {
+            /** Revision Id */
+            revision_id: string;
+            /** Project Id */
+            project_id: string;
+            /** Version No */
+            version_no: number;
+            /** Base Version No */
+            base_version_no?: number | null;
+            /** Sign Status */
+            sign_status: string;
+            /** Source Type */
+            source_type: string;
+            /** Source Filename */
+            source_filename?: string | null;
+            /** Source Format */
+            source_format?: string | null;
+            /**
+             * Change Count
+             * @default 0
+             */
+            change_count: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Applied At */
+            applied_at?: string | null;
+            /** Approval Step */
+            approval_step?: number | null;
+            /**
+             * Approval Depth
+             * @default 1
+             */
+            approval_depth: number;
+            /** Approval Role */
+            approval_role?: string | null;
         };
         /**
          * BeddSafetyFire
          * @description BEDD 分组「安全消防」（SPEC §7.5）。
          */
         BeddSafetyFire: {
+            /** Fire Fighting */
+            fire_fighting?: string | null;
             /** Fire Pump */
             fire_pump?: string | null;
             /** Fire Truck */
@@ -8485,6 +8780,14 @@ export interface components {
             isolation_valve?: string | null;
             /** Safety Shower */
             safety_shower?: string | null;
+            /** Fire Proofing */
+            fire_proofing?: string | null;
+            /** Pressure Relieving */
+            pressure_relieving?: string | null;
+            /** Anti Seep */
+            anti_seep?: string | null;
+            /** Greening */
+            greening?: string | null;
         };
         /**
          * BeddSeismic
@@ -8527,6 +8830,30 @@ export interface components {
             condensate?: string | null;
             /** Electrical */
             electrical?: string | null;
+            /** Raw Water */
+            raw_water?: string | null;
+            /** Process Water */
+            process_water?: string | null;
+            /** Cooling Water */
+            cooling_water?: string | null;
+            /** Potable Water */
+            potable_water?: string | null;
+            /** Fire Water */
+            fire_water?: string | null;
+            /** Demineralized Water */
+            demineralized_water?: string | null;
+            /** Deaerated Water */
+            deaerated_water?: string | null;
+            /** Natural Gas */
+            natural_gas?: string | null;
+            /** Caustic */
+            caustic?: string | null;
+            /** Mdea */
+            mdea?: string | null;
+            /** Instrument Air */
+            instrument_air?: string | null;
+            /** Process Fluids */
+            process_fluids?: string | null;
         };
         /** Body_import_htri_api_v1_heat_import_htri_post */
         Body_import_htri_api_v1_heat_import_htri_post: {
@@ -8572,6 +8899,11 @@ export interface components {
         };
         /** Body_import_pms_api_v1_projects__project_id__pms_import_post */
         Body_import_pms_api_v1_projects__project_id__pms_import_post: {
+            /** File */
+            file: string;
+        };
+        /** Body_preview_bedd_import_api_v1_projects__project_id__bedd_import_preview_post */
+        Body_preview_bedd_import_api_v1_projects__project_id__bedd_import_preview_post: {
             /** File */
             file: string;
         };
@@ -36153,12 +36485,153 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeddRevisionResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_bedd_import_api_v1_projects__project_id__bedd_import_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_bedd_import_api_v1_projects__project_id__bedd_import_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BeddResponse"];
+                    "application/json": components["schemas"]["BeddImportPreviewResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_bedd_revisions_api_v1_projects__project_id__bedd_revisions_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeddRevisionListResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_bedd_revision_api_v1_projects__project_id__bedd_revisions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BeddRevisionCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeddRevisionResponse"];
+                };
+            };
+            /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_bedd_revision_api_v1_projects__project_id__bedd_revisions__revision_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                revision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeddRevisionResponse"];
                 };
             };
             /** @description 请求校验失败（统一错误信封 `ErrorResponse` · `code=VALIDATION_ERROR`） */

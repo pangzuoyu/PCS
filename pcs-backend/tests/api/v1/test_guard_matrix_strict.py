@@ -97,6 +97,7 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/open-channel/results"),
         ("GET", "/projects/{project_id}"),
         ("GET", "/projects/{project_id}/bedd"),
+        ("GET", "/projects/{project_id}/bedd/revisions"),
         # ⚠️ 批 S2h（TODO-129 后半）：端点补了项目守卫 ⇒ ⇒ ⇒ 「有权 ⇒ 非 404」
         # ⇒ ⇒ ⇒ 矩阵的**通用**正向对照跑得通（模板下载不需要领域种子）
         # ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ 进 `POSITIVE_CASES`（棘轮只许增不减）。
@@ -131,6 +132,8 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
         ("POST", "/flare/results"),
         ("POST", "/flare/stack-design"),
         ("POST", "/flare/tip"),
+        # multipart 端点 ⇒ 矩阵发真 multipart（`_send`）⇒ ⇒ ⇒ 可纳入正向对照。
+        ("POST", "/heat/import-htri"),
         ("POST", "/open-channel/critical/calculate"),
         ("POST", "/open-channel/jump/calculate"),
         ("POST", "/open-channel/manning/calculate"),
@@ -138,9 +141,14 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
         ("POST", "/open-channel/section/calculate"),
         ("POST", "/pipe-codes/generate"),
         ("POST", "/pipe-codes/validate"),
+        ("POST", "/projects/{project_id}/bedd/import/preview"),
+        ("POST", "/projects/{project_id}/bedd/revisions"),
+        ("POST", "/projects/{project_id}/imports/excel/preview"),
+        ("POST", "/projects/{project_id}/imports/proii/preview"),
         ("POST", "/projects/{project_id}/pipe-classes/new"),
         ("POST", "/projects/{project_id}/pipe-code-configs"),
         ("POST", "/projects/{project_id}/pms"),
+        ("POST", "/projects/{project_id}/pms/import"),
         ("POST", "/projects/{project_id}/psv/standard-profile"),
         ("POST", "/projects/{project_id}/signature-matrices"),
         ("POST", "/projects/{project_id}/stream-symbols"),
@@ -167,17 +175,6 @@ POSITIVE_CASES: frozenset[tuple[str, str]] = frozenset(
 #:
 #: ⚠️ **只允许减少**（棘轮 `test_deferred_cases_never_grow`）。
 DEFERRED_DENIED: dict[tuple[str, str], str] = {
-    # —— multipart（**不是 JSON**）⇒ ⇒ ⇒ 框架层 422 早于项目守卫 ⇒ ⇒ ⇒
-    #    ⇒ ⇒ 要断就得发真 multipart（`files=`）⇒ ⇒ ⇒ 单独做（批 S1 附项）。
-    ("POST", "/heat/import-htri"): "multipart 上传端点 · 需真 multipart 请求",
-    (
-        "POST",
-        "/projects/{project_id}/imports/proii/preview",
-    ): "multipart 上传端点 · 需真 multipart 请求",
-    (
-        "POST",
-        "/projects/{project_id}/imports/excel/preview",
-    ): "multipart 上传端点 · 需真 multipart 请求",
     # —— **角色闸只放行 SYSTEM_ADMIN** ⇒ ⇒ ⇒ 项目守卫被 **bypass**
     #    ⇒ ⇒ ⇒ 本端点的授权边界是**角色**而不是**项目** ⇒ ⇒ ⇒
     #    ⇒ ⇒ ⇒ 矩阵对它**测不出东西**（用 SYSTEM_ADMIN 请求永远过守卫）。
@@ -324,6 +321,20 @@ def _props_of(spec: dict[str, Any], comps: dict[str, Any], depth: int = 0) -> di
     return out
 
 
+def _is_file_prop(prop: dict[str, Any], comps: dict[str, Any], depth: int = 0) -> bool:
+    """OpenAPI 里 multipart 的文件字段（`contentMediaType` 标二进制）。"""
+    if depth > 8 or not isinstance(prop, dict):
+        return False
+    if "$ref" in prop:
+        return _is_file_prop(comps.get(prop["$ref"].split("/")[-1], {}), comps, depth + 1)
+    if prop.get("contentMediaType") == "application/octet-stream":
+        return True
+    for key in ("anyOf", "oneOf", "allOf"):
+        if any(_is_file_prop(sub, comps, depth + 1) for sub in prop.get(key, [])):
+            return True
+    return False
+
+
 def _lower_bound(s: dict[str, Any], typ: str) -> float | None:
     """取数值**下限**（含 `minimum` / `exclusiveMinimum` / `gt`）。"""
     lo: float | None = None
@@ -434,6 +445,10 @@ class Case:
     body: dict[str, Any] | None = None
     #: 该端点是否**需要** multipart / 特殊处理（⇒ 进 `DEFERRED`）。
     note: str = ""
+    #: 该端点的请求体是 `multipart/form-data` ⇒ `_send` 发真 multipart。
+    multipart: bool = False
+    #: multipart 里的文件字段名（其余字段按普通表单字段发送）。
+    file_fields: tuple[str, ...] = ()
 
 
 #: **路径参数**的合法值覆盖（**不是** schema 能表达的 ⇒ ⇒ 手写）。
@@ -516,11 +531,20 @@ def _build_cases() -> tuple[list[Case], list[tuple[str, str]]]:
             if v is not None:
                 query[prm["name"]] = str(v)
         body: dict[str, Any] | None = None
+        multipart = False
+        file_fields: tuple[str, ...] = ()
         rb = op.get("requestBody")
         if rb:
-            for ct in rb.get("content", {}).values():
+            for ct_name, ct in rb.get("content", {}).items():
                 body = _build_body(ct.get("schema", {}), comps)
                 props = _props_of(ct.get("schema", {}), comps)
+                if ct_name.startswith("multipart/form-data"):
+                    multipart = True
+                    file_fields = tuple(
+                        name
+                        for name, prop in props.items()
+                        if _is_file_prop(prop, comps)
+                    )
                 if "project_id" in props:
                     body = dict(body or {})
                     body["project_id"] = project_id
@@ -550,6 +574,8 @@ def _build_cases() -> tuple[list[Case], list[tuple[str, str]]]:
                 path_params=path_params,
                 query=query,
                 body=body,
+                multipart=multipart,
+                file_fields=file_fields,
             )
         )
     # ⚠️ **减去「S2 已覆盖」** ⇒ ⇒ ⇒ 台账只留**还没造种子**的那些
@@ -637,6 +663,26 @@ async def _send(client, case: Case, role: str) -> Any:
     token = create_access_token(subject=_subject(case), role=role)
     headers = {"Authorization": f"Bearer {token}"}
     clear_all_rate_limits()
+    if case.multipart:
+        files: dict[str, Any] = {}
+        data: dict[str, Any] = {}
+        for name, value in (case.body or {}).items():
+            if name in case.file_fields:
+                files[name] = (
+                    f"probe-{name}.bin",
+                    b"probe",
+                    "application/octet-stream",
+                )
+            elif value is not None:
+                data[name] = str(value)
+        return await client.request(
+            case.method,
+            _url(case),
+            params=case.query or None,
+            data=data or None,
+            files=files or None,
+            headers=headers,
+        )
     return await client.request(
         case.method,
         _url(case),
@@ -788,11 +834,12 @@ def test_no_guard_call_site_passes_a_dict_not_found_message() -> None:
 def test_deferred_cases_never_grow() -> None:
     """⚠️ **「无权 ⇒ 404」跑不了的暂缓清单只许减不许增**（「不许静默跳过」）。
 
-    ⚠️ 基线 **7**（2026-12-09 · 批 S1）：multipart 3 + 仅 SYSTEM_ADMIN 4。
+    ⚠️ 基线 **4**（2026-12-24 · BEDD 导入批）：3 条 multipart 已由 `_send`
+    改发真 multipart 并移入 `POSITIVE_CASES` ⇒ 只剩仅 SYSTEM_ADMIN 4。
     ⇒ ⇒ 每减少一条就把基线往下调一格 ⇒ ⇒ ⇒ 「以后再说」不能变成「永远不说」。
     """
-    assert len(DEFERRED_DENIED) <= 7, (
-        f"暂缓清单从 7 条变成了 {len(DEFERRED_DENIED)} 条 ⇒ ⇒ 要么把端点补上，"
+    assert len(DEFERRED_DENIED) <= 4, (
+        f"暂缓清单从 4 条变成了 {len(DEFERRED_DENIED)} 条 ⇒ ⇒ 要么把端点补上，"
         f"要么写清原因并更新棘轮基线"
     )
     for key, reason in DEFERRED_DENIED.items():

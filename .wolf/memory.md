@@ -8942,3 +8942,50 @@
 | 20:34 | Edited pcs-frontend/src/mocks/domains/contract.ts | added nullish coalescing | ~138 |
 | 20:34 | Edited pcs-frontend/src/mocks/domains/contract.ts | added nullish coalescing | ~936 |
 | 20:35 | Created pcs-frontend/tests/pages/pms/PmsPage.test.tsx | — | ~3600 |
+| 23:39 | Created pcs-backend/app/models/bedd.py | — | ~550 |
+| 23:39 | Created pcs-backend/alembic/versions/p10_039_bedd_revisions.py | — | ~1609 |
+| 23:41 | Edited pcs-backend/app/schemas/bedd.py | 5→7 lines | ~100 |
+| 23:54 | Created pcs-backend/app/services/record_submission.py | — | ~1033 |
+| 23:54 | Edited pcs-backend/app/api/v1/records_actions.py | reduced (-49 lines) | ~191 |
+| 23:54 | Edited pcs-backend/app/api/v1/records_actions.py | added 1 import(s) | ~58 |
+| 23:54 | Edited pcs-backend/app/api/v1/records_actions.py | 5→10 lines | ~116 |
+| 23:54 | Edited pcs-backend/app/services/state_machine.py | 1→4 lines | ~74 |
+| 23:54 | Edited pcs-backend/app/schemas/bedd.py | modified BeddResponse() | ~807 |
+| 23:55 | Created pcs-backend/app/services/bedd_version_service.py | — | ~2782 |
+| 23:55 | Created pcs-backend/app/api/v1/bedd.py | — | ~2919 |
+| 23:56 | Edited pcs-backend/app/services/bedd_import.py | added error handling | ~115 |
+| 23:57 | Edited pcs-backend/tests/services/test_bedd_import.py | "label" → "单位不支持" | ~20 |
+| 23:57 | Edited pcs-backend/app/services/bedd_version_service.py | modified _drop_blank_raw() | ~213 |
+| 23:59 | Edited pcs-backend/app/services/bedd_import.py | 3→3 lines | ~42 |
+| 23:59 | Edited pcs-backend/app/services/bedd_import.py | added error handling | ~326 |
+| 00:02 | Edited pcs-frontend/src/mocks/seed/pms.ts | 2→2 lines | ~16 |
+| 00:22 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | added optional chaining | ~39 |
+| 00:22 | Edited pcs-frontend/src/pages/bedd/BeddPage.tsx | 18→22 lines | ~248 |
+| 00:22 | Edited pcs-frontend/tests/pages/bedd/BeddPage.test.tsx | added 2 condition(s) | ~397 |
+| 00:23 | Edited pcs-backend/app/services/bedd_version_service.py | in_() → getattr() | ~226 |
+| 00:23 | Edited pcs-frontend/src/mocks/domains/contract.ts | added 1 condition(s) | ~136 |
+| 00:23 | Edited pcs-frontend/src/mocks/domains/contract.ts | pendingBeddRevision() → blockingBeddRevision() | ~17 |
+| 00:23 | Edited pcs-backend/tests/api/v1/test_bedd_api.py | modified test_old_rejected_revision_is_not_pending_after_new_version_approved() | ~634 |
+| 00:24 | Edited pcs-backend/alembic/versions/p10_039_bedd_revisions.py | "p10_039：bedd_revisions 表（" → "p10_039: create bedd_revi" | ~24 |
+| 00:24 | Edited pcs-backend/alembic/versions/p10_039_bedd_revisions.py | modified upgrade() | ~27 |
+| 00:24 | Edited pcs-backend/alembic/versions/p10_039_bedd_revisions.py | modified downgrade() | ~48 |
+| 00:24 | Edited pcs-backend/app/services/state_machine.py | expanded (+6 lines) | ~46 |
+| 00:25 | Created pcs-frontend/tests/mocks/bedd_revision_flow.test.ts | — | ~1107 |
+| 00:26 | Edited pcs-backend/app/api/v1/bedd.py | inline fix | ~20 |
+| 00:26 | Edited pcs-backend/app/api/v1/bedd.py | 2→3 lines | ~42 |
+| 00:26 | Edited pcs-backend/tests/api/v1/test_bedd_api.py | expanded (+14 lines) | ~175 |
+| 00:51 | Edited pcs-backend/tests/conftest.py | 24 → 25 | ~15 |
+| 00:51 | Edited pcs-backend/tests/conftest.py | 3→4 lines | ~24 |
+| 00:51 | Edited pcs-backend/tests/services/test_calc_lineage.py | 6→7 lines | ~91 |
+| 00:51 | Edited pcs-backend/tests/services/test_calc_lineage.py | 3→5 lines | ~42 |
+| 00:51 | Edited pcs-backend/tests/architecture/test_p5_0_2_heat_extend.py | 8→9 lines | ~117 |
+| 00:51 | Edited pcs-backend/tests/alembic/test_p9_006_cost_est_record_hash.py | 3→4 lines | ~81 |
+| 00:51 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified _props_of() | ~253 |
+| 00:51 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 3→7 lines | ~80 |
+| 00:51 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified items() | ~549 |
+| 00:51 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified items() | ~277 |
+| 00:52 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 2→3 lines | ~48 |
+| 00:52 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 2→4 lines | ~54 |
+| 00:52 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | 5→10 lines | ~168 |
+| 00:52 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | removed 13 lines | ~30 |
+| 00:52 | Edited pcs-backend/tests/api/v1/test_guard_matrix_strict.py | modified test_deferred_cases_never_grow() | ~117 |

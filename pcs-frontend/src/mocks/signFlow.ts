@@ -14,6 +14,7 @@ import type { components } from '../types/api';
 
 import { requireMockRole } from './auth';
 import { bindRecordMatrix } from './signatureMatrices';
+import { beddApprovalStep, beddSubmitApproval } from './domains/contract';
 import { USER_ALICE, VERSION_2, newMockUuid } from './seed/ids';
 import { createdProjects } from './seed/projects';
 
@@ -435,6 +436,14 @@ export const signFlowHandlers = [
     if (!isAuthed(request)) {
       return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
     }
+    if (String(params['module']) === 'BeddRevision') {
+      const bedd = beddSubmitApproval(String(params['record_id']));
+      if (bedd) return HttpResponse.json(bedd);
+      return HttpResponse.json(
+        { code: 'RECORD_NOT_FOUND', message: '记录不存在' },
+        { status: 404 },
+      );
+    }
     const body: SubmitApprovalResponse = {
       record_type: String(params['module']),
       record_id: String(params['record_id']),
@@ -448,9 +457,18 @@ export const signFlowHandlers = [
   }),
 
   // === 记录：推进批准链的一步 ===
-  http.post('/api/v1/records/:module/:record_id/approval-step', ({ request, params }) => {
+  http.post('/api/v1/records/:module/:record_id/approval-step', async ({ request, params }) => {
     if (!isAuthed(request)) {
       return HttpResponse.json({ code: 'MISSING_BEARER' }, { status: 401 });
+    }
+    if (String(params['module']) === 'BeddRevision') {
+      const payload = (await request.json().catch(() => ({}))) as { decision?: string };
+      const bedd = beddApprovalStep(String(params['record_id']), payload?.decision);
+      if (bedd) return HttpResponse.json(bedd);
+      return HttpResponse.json(
+        { code: 'RECORD_NOT_FOUND', message: '记录不存在' },
+        { status: 404 },
+      );
     }
     const body: ApprovalStepResponse = {
       record_type: String(params['module']),

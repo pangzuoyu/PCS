@@ -77,6 +77,7 @@ from app.services.record_capabilities import (
     missing_workflow_columns,
     supports_state_workflow,
 )
+from app.services.record_submission import submit_record_for_check
 from app.services.reversal_approval_service import ReversalApprovalService
 from app.services.signature_matrix_service import SignatureMatrixService
 from app.services.state_machine import (
@@ -586,61 +587,12 @@ async def submit_approval(
     # ⚠️ **工作区门禁**（UI-SPEC §5.3「提交批准」）：个人草稿区里的送审没有
     #    工程效力，却会占用签署流程 ⇒ 403（TODO-076）。
     await require_formal_project_workspace(db, project_id=record.project_id)
-    matrix = await SignatureMatrixService.resolve_project_matrix(
-        db, project_id=record.project_id, module=SignatureMatrixService.RECORD_MODULE
-    )
-    if matrix is None:
-        raise PcsError(
-            code="RECORD_APPROVAL_MATRIX_NOT_BOUND",
-            message=(
-                f"项目 {record.project_id} 没有绑定记录级签署矩阵（module='RECORD'）"
-                "⇒ 无法推导批准链 ⇒ 请先在矩阵管理面绑定一份 ACTIVE 的 RECORD 矩阵"
-            ),
-            status=422,
-        )
-    steps = SignatureMatrixService.parse_steps(matrix)
-    if not steps:
-        # ⚠️ 评审 #17（纵深防御）：API 建矩阵时拦 min 1 步，但直插 DB / 存量
-        #    脏数据可达空链 ⇒ 不挡的话下面 `steps[0]` 是 IndexError ⇒ 500。
-        raise PcsError(
-            code="SIGNATURE_MATRIX_EMPTY_CHAIN",
-            message=(
-                f"项目 {record.project_id} 绑定的签署矩阵 {matrix.matrix_name!r} "
-                "步骤为空 ⇒ 无法推导批准链（请修复矩阵定义）"
-            ),
-            status=422,
-        )
-    if actor.role in {s.sign_role for s in steps}:
-        raise PcsError(
-            code="APPROVAL_SELF_REVIEW_FORBIDDEN",
-            message=(
-                f"提交人自己的角色（{actor.role}）出现在批准链 "
-                f"{[s.sign_role for s in steps]} 里 ⇒ 不允许自审"
-            ),
-            status=403,
-        )
     from_status = record.sign_status
-    record.approval_role = steps[0].sign_role
-    record.approval_depth = len(steps)
-    record.approval_step = 1
-    # ⚠️ **冻结批准链**（评审 #1 · 委员会裁决：快照）：此后中间步骤只读
-    #    `approval_chain_snapshot`，实时矩阵只管「新提交」—— 中途重绑 /
-    #    禁用矩阵都动不了已提交记录的链。`submitted_by` 是自审二次断言
-    #    的依据（approval-step 每步都比一次，submit 时的一次检查不再是唯一防线）。
-    record.approval_chain_snapshot = {
-        "matrix_id": str(matrix.matrix_id),
-        "matrix_name": matrix.matrix_name,
-        "steps": [
-            {"step_order": s.step_order, "sign_role": s.sign_role} for s in steps
-        ],
-        "submitted_by": str(actor.user_id),
-        "submitted_by_role": actor.role,
-    }
-    await _transition(
+    await submit_record_for_check(
         db,
         record=record,
-        transition=StateTransition.SUBMIT_FOR_CHECK,
-        actor=actor,
+        actor_user_id=actor.user_id,
+        actor_role=actor.role,
         reason=body.reason,
     )
     await db.commit()
@@ -776,6 +728,11 @@ async def approval_step(
             db, record=record, transition=StateTransition.PASS_CHECK,
             actor=actor, reason=body.reason,
         )
+        # BEDD 新版本：最后一步审批通过后才发布到 projects.bedd_json（同事务）
+        if module == "BeddRevision":
+            from app.services.bedd_version_service import publish_approved_bedd_revision
+
+            await publish_approved_bedd_revision(db, record)
     else:
         # 中间步骤：只推进计数器，不改 sign_status（仍是 IN_APPROVAL）。
         # 这里**不发状态机事件** —— 9 态里没有「审批中→审批中」这个转移，

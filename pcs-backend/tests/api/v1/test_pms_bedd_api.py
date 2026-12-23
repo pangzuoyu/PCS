@@ -85,6 +85,26 @@ async def _mk_project(db_session, owner_id: uuid.UUID) -> tuple[object, uuid.UUI
     return ws, pid
 
 
+async def _bind_record_matrix(
+    db_session, project_id: uuid.UUID, steps: list[dict]
+) -> None:
+    from app.services.signature_matrix_service import SignatureMatrixService
+
+    matrix = await SignatureMatrixService.create_matrix(
+        db_session,
+        matrix_name=f"矩阵-{uuid.uuid4().hex[:8]}",
+        module="*",
+        doc_type="RECORD",
+        version_purpose="ISSUED_FOR_USE",
+        steps=steps,
+        status="ACTIVE",
+    )
+    await SignatureMatrixService.bind_to_project(
+        db_session, project_id=project_id, module="RECORD", matrix_id=matrix.matrix_id
+    )
+    await db_session.commit()
+
+
 # ---------------------------------------------------------------------------
 # PMS
 # ---------------------------------------------------------------------------
@@ -356,10 +376,21 @@ async def test_bedd_empty_document_when_never_written(strict_client, db_session,
 
 
 async def test_bedd_write_then_read_round_trip(strict_client, db_session, grant_project):
-    """⚠️ **写入路径存在**（此前 `bedd_json` **没有任何写入路径**）⇒ ⇒ 往返一致。"""
+    """手工保存 ⇒ 新版本送审；最后一步审批通过才写入生效文档。"""
     me = uuid.uuid4()
+    checker = uuid.uuid4()
+    approver = uuid.uuid4()
     _ws, pid = await _mk_project(db_session, me)
-    await grant_project(me, pid)
+    for uid in (me, checker, approver):
+        await grant_project(uid, pid)
+    await _bind_record_matrix(
+        db_session,
+        pid,
+        [
+            {"step_order": 1, "sign_role": "CHECKER"},
+            {"step_order": 2, "sign_role": "APPROVER"},
+        ],
+    )
     payload = {
         "meteorology": {"temperature": 25.5, "altitude": 10},
         "flare": {"back_pressure": 101.3},
@@ -367,15 +398,46 @@ async def test_bedd_write_then_read_round_trip(strict_client, db_session, grant_
     r = await strict_client.put(
         f"/api/v1/projects/{pid}/bedd", json=payload, headers=_tok(me)
     )
-    assert r.status_code == 200, r.text
-    assert r.json()["document"]["meteorology"]["temperature"] == 25.5
-    assert r.json()["document"]["flare"]["back_pressure"] == 101.3
+    assert r.status_code == 202, r.text
+    body = r.json()
+    assert body["sign_status"] == "IN_APPROVAL"
+    assert body["version_no"] == 1
+    assert body["change_count"] == 3
+    assert body["record_hash"]
+    revision_id = body["revision_id"]
 
+    # 待批期间生效文档不变
     r2 = await strict_client.get(f"/api/v1/projects/{pid}/bedd", headers=_tok(me))
     assert r2.status_code == 200, r2.text
-    assert r2.json()["document"]["meteorology"]["temperature"] == 25.5
-    assert r2.json()["document"]["meteorology"]["altitude"] == 10
-    assert r2.json()["document"]["flare"]["back_pressure"] == 101.3
+    assert all(v is None for v in r2.json()["document"].values())
+    assert r2.json()["pending_revision"]["revision_id"] == revision_id
+
+    step_url = f"/api/v1/records/BeddRevision/{revision_id}/approval-step"
+    r3 = await strict_client.post(
+        step_url,
+        json={"decision": "PASS", "reason": "校核通过"},
+        headers=_tok(checker, role="CHECKER"),
+    )
+    assert r3.status_code == 200, r3.text
+    r4 = await strict_client.get(f"/api/v1/projects/{pid}/bedd", headers=_tok(me))
+    assert all(v is None for v in r4.json()["document"].values())
+
+    r5 = await strict_client.post(
+        step_url,
+        json={"decision": "PASS", "reason": "批准"},
+        headers=_tok(approver, role="APPROVER"),
+    )
+    assert r5.status_code == 200, r5.text
+
+    r6 = await strict_client.get(f"/api/v1/projects/{pid}/bedd", headers=_tok(me))
+    assert r6.status_code == 200, r6.text
+    data = r6.json()
+    assert data["document"]["meteorology"]["temperature"] == 25.5
+    assert data["document"]["meteorology"]["altitude"] == 10
+    assert data["document"]["flare"]["back_pressure"] == 101.3
+    assert data["active_version_no"] == 1
+    assert data["active_applied_at"] is not None
+    assert data["pending_revision"] is None
 
 
 async def test_bedd_unknown_group_is_422(strict_client, db_session, grant_project):
@@ -409,12 +471,16 @@ async def test_bedd_write_by_process_controller(strict_client, db_session, grant
     me = uuid.uuid4()
     _ws, pid = await _mk_project(db_session, me)
     await grant_project(me, pid)
+    await _bind_record_matrix(
+        db_session, pid, [{"step_order": 1, "sign_role": "CHECKER"}]
+    )
     r = await strict_client.put(
         f"/api/v1/projects/{pid}/bedd",
         json={"utilities": {"steam": "自产"}},
         headers=_tok(me, role="PROCESS_CONTROLLER"),
     )
-    assert r.status_code == 200, r.text
+    assert r.status_code == 202, r.text
+    assert r.json()["sign_status"] == "IN_APPROVAL"
 
 
 async def test_bedd_write_requires_write_role(strict_client, db_session, grant_project):

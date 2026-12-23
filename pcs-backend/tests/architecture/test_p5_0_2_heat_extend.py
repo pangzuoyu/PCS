@@ -165,9 +165,10 @@ def test_record_type_registry_count_is_10():
     **批 2 Task 10 修订**（`TODO-307` 仅 M8）：+PsvResult → 23 类
     （8 个来源模块里**唯一**此前没登记的 ⇒ 缺它 ⇒ `change-impact` 的
     `_load_record` 按类名找不到模型 ⇒ PSV 的 STALE 记录进不去）。
+    **BEDD 导入批修订**：+BeddRevision → 24 类（BEDD / BOD 版本审批）。
     """
-    assert len(RECORD_TYPE_REGISTRY) == 23, (
-        f"REGISTRY 应 23 类（批 2 Task 10 +PsvResult），"
+    assert len(RECORD_TYPE_REGISTRY) == 24, (
+        f"REGISTRY 应 24 类（BEDD 导入批 +BeddRevision），"
         f"实际 {len(RECORD_TYPE_REGISTRY)}: {list(RECORD_TYPE_REGISTRY.keys())}"
     )
 
