@@ -10862,6 +10862,25 @@
       "fix_commit": "d445c34b",
       "occurrences": 1,
       "last_seen": "2026-12-18"
+    },
+    {
+      "id": "bug-2415",
+      "timestamp": "2026-12-24T01:30:00+08:00",
+      "error_message": "BEDD 旧版本为 CHECK_REJECTED、随后新建版本并批准后，get_pending_revision 仍把已退回的旧版本当成待审批版本；前端与 mock 同样显示旧版本占位并禁用保存/导入",
+      "file": "pcs-backend/app/services/bedd_version_service.py + pcs-frontend/src/pages/bedd/BeddPage.tsx + pcs-frontend/src/mocks/domains/contract.ts",
+      "root_cause": "查询 pending 版本时按 status IN (DRAFT, IN_APPROVAL, CHECK_REJECTED) 取最新一条，未限制只看项目的「最新版本」⇒ 新版本批准后旧 CHECK_REJECTED 行仍是唯一匹配行，被错误当作 pending；前端与 mock 也按同一错误条件判断",
+      "fix": "统一改为只检查项目的 latest revision：仅当最新版本状态为 DRAFT/IN_APPROVAL/CHECK_REJECTED 时才视为待处理版本；阻断新建仅限 DRAFT/IN_APPROVAL；补充后端/前端/mock 回归测试",
+      "tags": [
+        "bedd",
+        "approval",
+        "revision",
+        "state-machine",
+        "regression"
+      ],
+      "related_bugs": [],
+      "fix_commit": "a9d3e300",
+      "occurrences": 1,
+      "last_seen": "2026-12-24"
     }
   ]
 }
