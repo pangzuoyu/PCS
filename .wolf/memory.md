@@ -8893,3 +8893,40 @@
 | 21:10 | Edited docs/ARCHITECTURE.md | expanded (+16 lines) | ~279 |
 | 21:20 | Edited pcs-backend/app/services/cv/cv_engine.py | modified except() | ~307 |
 | 21:21 | Edited pcs-backend/tests/services/cv/test_cv_engine.py | 7→5 lines | ~26 |
+| 22:21 | Created pcs-frontend/src/utils/pipeSizes.ts | — | ~2168 |
+| 22:21 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | inline fix | ~13 |
+| 22:21 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | expanded (+6 lines) | ~58 |
+| 22:21 | Edited pcs-frontend/src/pages/pipe/PipeComputePage.tsx | added optional chaining | ~220 |
+| 22:23 | Created pcs-frontend/tests/utils/pipeSizes.test.ts | — | ~614 |
+| 10:41 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 4→3 lines | ~36 |
+| 18:06 | Edited pcs-backend/app/services/stream_service.py | added 1 import(s) | ~130 |
+| 18:06 | Edited pcs-backend/app/services/stream_service.py | modified _resolve_role() | ~308 |
+| 18:06 | Edited pcs-backend/app/services/stream_service.py | 9→10 lines | ~120 |
+| 18:06 | Edited pcs-backend/app/services/stream_service.py | added 1 condition(s) | ~1774 |
+| 18:07 | Edited pcs-backend/app/api/v1/streams.py | added error handling | ~582 |
+| 18:07 | Edited pcs-backend/app/schemas/project_template.py | modified StreamApprovalConfig() | ~82 |
+| 18:07 | Edited pcs-backend/tests/schemas/test_project_template_schema.py | test_stream_approval_config_levels_1_to_2() → test_stream_approval_config_levels_1_to_3() | ~91 |
+| 18:07 | Edited pcs-backend/tests/api/v1/test_streams_state_machine_api.py | 2→4 lines | ~46 |
+| 18:07 | Edited pcs-backend/tests/api/v1/test_stream_project_guard.py | 2→4 lines | ~45 |
+| 18:08 | Edited pcs-backend/tests/services/test_stream_service.py | 1 → 2 | ~11 |
+| 18:08 | Edited pcs-backend/tests/e2e_flows/helpers.py | modified range() | ~177 |
+| 18:08 | Created pcs-backend/tests/api/v1/test_stream_approval_chain.py | — | ~2034 |
+| 18:09 | Edited pcs-backend/app/services/stream_service.py | 12→16 lines | ~183 |
+| 18:09 | Edited pcs-frontend/src/components/common/StateBadge.tsx | expanded (+7 lines) | ~47 |
+| 18:09 | Edited pcs-frontend/src/components/common/StateBadge.tsx | added 3 condition(s) | ~186 |
+| 18:09 | Edited pcs-frontend/src/components/common/StateBadge.tsx | CSS: depth | ~64 |
+| 18:09 | Edited pcs-frontend/src/components/common/StateBadge.tsx | 4→4 lines | ~28 |
+| 18:09 | Edited pcs-frontend/src/components/common/StateBadgeBoundary.tsx | 5→8 lines | ~47 |
+| 18:09 | Edited pcs-frontend/src/components/common/StateBadgeBoundary.tsx | 4→7 lines | ~66 |
+| 18:09 | Edited pcs-frontend/src/components/common/PageHeader.tsx | 5→8 lines | ~43 |
+| 18:09 | Edited pcs-frontend/src/components/common/PageHeader.tsx | 5→8 lines | ~30 |
+| 18:09 | Edited pcs-frontend/src/components/common/PageHeader.tsx | expanded (+6 lines) | ~56 |
+| 18:09 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | added nullish coalescing | ~72 |
+| 18:09 | Edited pcs-frontend/src/pages/sim/StreamListPage.tsx | 3→7 lines | ~94 |
+| 18:09 | Edited pcs-frontend/src/pages/sim/StreamDetailPage.tsx | added nullish coalescing | ~41 |
+| 18:09 | Edited pcs-frontend/src/pages/routeWrappers.tsx | 3→7 lines | ~79 |
+| 18:10 | Edited pcs-frontend/src/mocks/domains/streams.ts | 2→2 lines | ~15 |
+| 18:10 | Edited pcs-frontend/src/mocks/domains/streams.ts | 1→5 lines | ~37 |
+| 18:10 | Edited pcs-frontend/src/mocks/seed/streams.ts | 2→3 lines | ~27 |
+| 18:10 | Edited pcs-frontend/tests/components/common/StateBadge.test.tsx | CSS: cases | ~367 |
+| 18:10 | Edited pcs-frontend/tests/pages/sim/StreamListPage.test.tsx | expanded (+23 lines) | ~382 |

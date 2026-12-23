@@ -985,6 +985,29 @@ describe('StreamListPage —— SPEC §7.7.1 物流列表（T6）', () => {
     await waitFor(() => expect(approveCalls).toEqual(['s-1']));
   });
 
+  it('状态列按审批步骤显示待审核，最终显示已审核', async () => {
+    useAuth.setState({ role: 'APPROVER', accessToken: 'test-token' });
+    rows = [
+      makeStream({
+        stream_id: 's-1',
+        sign_status: 'IN_APPROVAL',
+        approval_step: 2,
+        approval_depth: 2,
+      }),
+      makeStream({
+        stream_id: 's-2',
+        sign_status: 'CHECKED',
+        approval_step: null,
+        approval_depth: 2,
+      }),
+    ];
+    renderPage();
+    await waitFor(() =>
+      expect(screen.getAllByTestId('state-badge-label').map((el) => el.textContent))
+        .toEqual(['待审核', '已审核']),
+    );
+  });
+
   it('CHECKER 拒绝待校审物流：弹窗必填原因，确认后调用 reject', async () => {
     useAuth.setState({ role: 'CHECKER', accessToken: 'test-token' });
     rows = [makeStream({ sign_status: 'IN_APPROVAL' })];

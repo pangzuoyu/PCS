@@ -289,12 +289,20 @@ async def advance_stream_to_checked(
     assert submitted.status_code == 200, (
         f"物流送审失败：{submitted.status_code} {submitted.text[:300]}"
     )
-    approved = await client.post(
-        f"/api/v1/streams/{stream_id}/approve",
-        headers=role_headers("SYSTEM_ADMIN"),
-    )
-    assert approved.status_code == 200, (
-        f"物流批准失败：{approved.status_code} {approved.text[:300]}"
+    approved = None
+    # 默认三级校审（可能四级）：逐级批准直到最终 CHECKED。
+    for _ in range(3):
+        approved = await client.post(
+            f"/api/v1/streams/{stream_id}/approve",
+            headers=role_headers("SYSTEM_ADMIN"),
+        )
+        assert approved.status_code == 200, (
+            f"物流批准失败：{approved.status_code} {approved.text[:300]}"
+        )
+        if approved.json().get("sign_status") == "CHECKED":
+            break
+    assert approved is not None and approved.json().get("sign_status") == "CHECKED", (
+        f"物流未在预期步数内批准完成：{approved.text[:300] if approved else ''}"
     )
     return approved.json()
 

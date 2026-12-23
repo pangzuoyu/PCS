@@ -38,6 +38,9 @@ interface Props {
    * 在自己的表格列里用 StateBadge，不过 PageHeader。
    */
   module?: SignModule;
+  step?: number;
+  depth?: number;
+  showStep?: boolean;
   version?: VersionSlot;
   actions: ReactNode;
   extra?: ReactNode;
@@ -47,6 +50,9 @@ export function PageHeader({
   title,
   status,
   module = 'CONFIG',
+  step,
+  depth,
+  showStep,
   version,
   actions,
   extra,
@@ -76,7 +82,13 @@ export function PageHeader({
           >
             {/* ⚠️ 局部错误边界：未知状态**只降级这一格**（不整页崩）——
                 后端新增一个状态时，详情页照常可读（P9B-3 评审 C-2）。*/}
-            <StateBadgeBoundary status={status} module={module} />
+            <StateBadgeBoundary
+              status={status}
+              module={module}
+              step={step}
+              depth={depth}
+              showStep={showStep}
+            />
           </span>
         )}
         {version && (

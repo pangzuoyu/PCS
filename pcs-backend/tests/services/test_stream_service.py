@@ -83,7 +83,7 @@ async def test_create_stream_minimal(db, make_project):
     assert stream.stream_id is not None
     assert stream.stream_name == "S-101"
     assert stream.sign_status == "DRAFT"
-    assert stream.approval_depth == 1
+    assert stream.approval_depth == 2
     # 最小 payload 无冲突
     assert conflicts.has_blocks is False
 

@@ -126,7 +126,7 @@ export const streamHandlers = [
       source_type: "MANUAL",
       source: "MANUAL",
       sign_status: "DRAFT",
-      approval_depth: 1,
+      approval_depth: 2,
       // ⚠️ **被引用数**（P9B-4 · TODO-108）：契约带默认值 ⇒ 生成类型必填
       reference_count: 0,
       record_hash: "mockrecordhash0001",
@@ -156,7 +156,11 @@ export const streamHandlers = [
   }),
   http.post("/api/v1/streams/:stream_id/submit", ({ request }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });
-    return HttpResponse.json({ stream_id: NEW_STREAM_ID, sign_status: "IN_APPROVAL" });
+    return HttpResponse.json({
+      stream_id: NEW_STREAM_ID,
+      sign_status: "IN_APPROVAL",
+      approval_step: 1,
+    });
   }),
   http.post("/api/v1/streams/:stream_id/obsolete", async ({ request, params }) => {
     if (!isAuthed(request)) return HttpResponse.json({ code: "MISSING_BEARER" }, { status: 401 });

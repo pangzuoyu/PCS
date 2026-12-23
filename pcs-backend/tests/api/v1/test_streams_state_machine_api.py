@@ -34,6 +34,8 @@ async def make_project(db: AsyncSession):
             design_phase="FEED",
             unit_system="SI",
             workspace_id=ws.workspace_id,
+            # 本文件验证状态机通用路径：显式配置两级校审（提交 → 校核）。
+            stream_approval_max_depth=1,
         )
         db.add(proj)
         await db.flush()

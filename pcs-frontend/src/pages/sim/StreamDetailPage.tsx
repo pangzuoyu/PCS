@@ -74,6 +74,8 @@ export function StreamDetailPage({
         title={stream.stream_name}
         status={stream.sign_status}
         module="SIM"
+        step={stream.approval_step ?? undefined}
+        depth={stream.approval_depth}
         version={
           stream.record_hash
             ? { hash: stream.record_hash, label: stream.stream_name }

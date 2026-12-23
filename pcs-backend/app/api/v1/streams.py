@@ -852,9 +852,20 @@ async def approve_stream(
     require_roles(
         user, "PROCESS_CONTROLLER", "CHECKER", "REVIEWER", "APPROVER", "SYSTEM_ADMIN"
     )
-    return await _transition_endpoint(
-        stream_id, StateTransition.PASS_CHECK, user, db, reason=None
-    )
+    # 先项目守卫（404），再按审批链逐级批准。
+    await _load_stream_guarded(db, stream_id, user)
+    try:
+        stream = await StreamService.review(
+            db,
+            stream_id,
+            approve=True,
+            actor_user_id=user.user_id,
+            actor_role=user.role,
+            reason=None,
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return _review_response(stream)
 
 
 @router.post("/streams/{stream_id}/reject")
@@ -872,9 +883,40 @@ async def reject_stream(
     require_roles(
         user, "PROCESS_CONTROLLER", "CHECKER", "REVIEWER", "APPROVER", "SYSTEM_ADMIN"
     )
-    return await _transition_endpoint(
-        stream_id, StateTransition.REJECT_CHECK, user, db, reason=req.reason
-    )
+    await _load_stream_guarded(db, stream_id, user)
+    try:
+        stream = await StreamService.review(
+            db,
+            stream_id,
+            approve=False,
+            actor_user_id=user.user_id,
+            actor_role=user.role,
+            reason=req.reason,
+        )
+    except PcsError as e:
+        raise _to_http(e) from e
+    return _review_response(stream)
+
+
+def _review_response(stream: Stream) -> dict[str, Any]:
+    """批准/驳回端点响应，字段与状态转移端点一致。"""
+    return {
+        "stream_id": str(stream.stream_id),
+        "sign_status": stream.sign_status.value
+        if hasattr(stream.sign_status, "value")
+        else str(stream.sign_status),
+        "approval_step": stream.approval_step,
+        "change_pending_since": (
+            stream.change_pending_since.isoformat()
+            if stream.change_pending_since
+            else None
+        ),
+        "change_resolved_at": (
+            stream.change_resolved_at.isoformat()
+            if stream.change_resolved_at
+            else None
+        ),
+    }
 
 
 @router.post("/streams/{stream_id}/initiate-change")

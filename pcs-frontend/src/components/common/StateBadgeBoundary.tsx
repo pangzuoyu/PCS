@@ -32,6 +32,9 @@ interface Props {
   /** 运行时状态值（**可能**在词表之外 ⇒ 这里收 `string`）。 */
   status: string;
   module?: SignModule;
+  step?: number;
+  depth?: number;
+  showStep?: boolean;
 }
 
 interface State {
@@ -65,6 +68,9 @@ export class StateBadgeBoundary extends Component<Props, State> {
       <StateBadge
         status={this.props.status as RecordSignStatus}
         module={this.props.module ?? 'CONFIG'}
+        step={this.props.step}
+        depth={this.props.depth}
+        showStep={this.props.showStep}
       />
     );
   }

@@ -44,9 +44,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.enums import StateTransition, StreamSignStatus, StreamSourceType
+from app.core.enums import AuditAction, StateTransition, StreamSignStatus, StreamSourceType
 from app.db.locking import apply_row_lock
-from app.models.project import Stream, StreamStatePoint
+from app.models.project import Project, Stream, StreamStatePoint
 from app.schemas.stream import (
     StreamCreate,
     StreamStatePointCreate,
@@ -54,6 +54,7 @@ from app.schemas.stream import (
     StreamUpdate,
 )
 from app.services.atmosphere import resolve_atmosphere_pa, row_atmosphere_pa
+from app.services.audit_service import AuditService
 from app.services.conflict_resolver import ConflictReport, ConflictResolver
 from app.services.exceptions import PcsError
 from app.services.pressure_unit import STANDARD_ATMOSPHERE_PA, mpag_gauge_to_pa_abs
@@ -159,6 +160,35 @@ def _resolve_role(role: str) -> str:
     找不到别名时原样返回（让 StateMachineService 抛 RoleForbidden）。
     """
     return _ROLE_ALIAS.get(role, role)
+
+
+# 物流审批链固定角色顺序（与项目级签署职责一致）：
+# - depth=1（两级：设计提交 → 校核）
+# - depth=2（三级：设计提交 → 校核 → 审核）
+# - depth=3（四级：设计提交 → 校核 → 审核 → 审定）
+STREAM_APPROVAL_ROLES: tuple[str, ...] = ("CHECKER", "REVIEWER", "APPROVER")
+DEFAULT_STREAM_APPROVAL_DEPTH = 2
+MAX_STREAM_APPROVAL_DEPTH = len(STREAM_APPROVAL_ROLES)
+
+
+def _normalize_stream_approval_depth(value: int | None) -> int:
+    if value is None:
+        return DEFAULT_STREAM_APPROVAL_DEPTH
+    return max(1, min(int(value), MAX_STREAM_APPROVAL_DEPTH))
+
+
+async def resolve_stream_approval_depth(
+    db: AsyncSession, project_id: uuid.UUID
+) -> int:
+    """读取项目配置的物流审批深度；未配置 ⇒ 默认三级校审（depth=2）。"""
+    value = (
+        await db.execute(
+            select(Project.stream_approval_max_depth).where(
+                Project.project_id == project_id
+            )
+        )
+    ).scalar_one_or_none()
+    return _normalize_stream_approval_depth(value)
 
 
 def _to_parsed_stream(
@@ -299,10 +329,11 @@ class StreamService:
                 code="SIM_STREAM_BLOCKED",
                 status=422,
             )
+        approval_depth = await resolve_stream_approval_depth(db, payload.project_id)
         stream = Stream(
             project_id=payload.project_id,
             workspace_id=payload.workspace_id,
-            approval_depth=1,  # spec V1.6 §3.2.1 默认 1 步校对
+            approval_depth=approval_depth,
             # ⚠️ **批 M · TODO-264**：**写入时钉死基准** ⇒ ⇒ ⇒ 事后改项目
             # BEDD 气压 ⇒ ⇒ ⇒ 这行的 MPaG 含义**不变**。
             atmosphere_pa=atmosphere_pa,
@@ -769,6 +800,12 @@ class StreamService:
         sm = StateMachineService(db)
         # 预取 stream_name：rollback 后属性过期会触发 sync lazy-load（async 上下文崩溃）
         stream_name = stream.stream_name
+        if transition == StateTransition.SUBMIT_FOR_CHECK:
+            # 送审时按项目配置初始化审批链：默认三级校审（校对 → 审核）。
+            stream.approval_depth = await resolve_stream_approval_depth(
+                db, stream.project_id
+            )
+            stream.approval_step = 1
         try:
             result = await sm.transition(
                 record=stream,
@@ -777,6 +814,138 @@ class StreamService:
                 actor_role=resolved_role,
                 reason=reason,
             )
+        except RoleForbidden as e:
+            await db.rollback()
+            raise PcsError(
+                f"角色 {actor_role} 无权执行 {transition.value}",
+                code="SIM_STREAM_ROLE_FORBIDDEN",
+                status=403,
+            ) from e
+        except InvalidTransition as e:
+            await db.rollback()
+            raise PcsError(
+                f"物流 {stream_name} 当前状态 {e.from_status} "
+                f"无法执行 {e.transition}",
+                code="SIM_STREAM_INVALID_TRANSITION",
+                status=422,
+            ) from e
+        await db.commit()
+        await db.refresh(result)
+        return result
+
+    @staticmethod
+    async def review(
+        db: AsyncSession,
+        stream_id: uuid.UUID,
+        *,
+        approve: bool,
+        actor_user_id: uuid.UUID,
+        actor_role: str,
+        reason: str | None = None,
+    ) -> Stream:
+        """按审批链处理物流批准/驳回。
+
+        - 新送审物流（``approval_step`` 非空）按 ``CHECKER → REVIEWER → APPROVER``
+          顺序审批：中间步骤保持 ``IN_APPROVAL`` 并推进 ``approval_step``，
+          只有最后一步才转为 ``CHECKED``；
+        - 历史在途数据（``approval_step is None``）保留旧的单步审批语义；
+        - ``SYSTEM_ADMIN`` 可跨步骤执行，其余角色必须匹配当前步骤角色。
+        """
+        stream = await select_stream_for_update(db, stream_id)
+        if stream is None:
+            raise PcsError(
+                f"Stream {stream_id} 不存在",
+                code="SIM_STREAM_NOT_FOUND",
+                status=404,
+            )
+
+        transition = (
+            StateTransition.PASS_CHECK if approve else StateTransition.REJECT_CHECK
+        )
+        stream_name = stream.stream_name
+        raw_status = stream.sign_status
+        current_status = (
+            raw_status.value if hasattr(raw_status, "value") else str(raw_status)
+        )
+        if current_status != StreamSignStatus.IN_APPROVAL.value:
+            await db.rollback()
+            raise PcsError(
+                f"物流 {stream_name} 当前状态 {current_status} "
+                f"无法执行 {transition.value}",
+                code="SIM_STREAM_INVALID_TRANSITION",
+                status=422,
+            )
+
+        resolved_role = _resolve_role(actor_role)
+        if resolved_role not in {"CHECKER", "REVIEWER", "APPROVER", "SYSTEM_ADMIN"}:
+            await db.rollback()
+            raise PcsError(
+                f"角色 {actor_role} 无权执行 {transition.value}",
+                code="SIM_STREAM_ROLE_FORBIDDEN",
+                status=403,
+            )
+
+        step_value = stream.approval_step
+        depth = max(
+            1,
+            min(int(stream.approval_depth or 1), MAX_STREAM_APPROVAL_DEPTH),
+        )
+        if step_value is None:
+            # 兼容旧在途数据：没有 step 时按原单步审批直接走最终批准/驳回。
+            current_step = depth
+        else:
+            current_step = max(1, min(int(step_value), depth))
+            expected_role = STREAM_APPROVAL_ROLES[current_step - 1]
+            if (
+                resolved_role != "SYSTEM_ADMIN"
+                and resolved_role != expected_role
+            ):
+                await db.rollback()
+                raise PcsError(
+                    f"当前步骤 {current_step}/{depth} 需由 {expected_role} 审批，"
+                    f"角色 {actor_role} 无权执行 {transition.value}",
+                    code="SIM_STREAM_ROLE_FORBIDDEN",
+                    status=403,
+                )
+
+        sm = StateMachineService(db)
+        try:
+            if approve and step_value is not None and current_step < depth:
+                next_step = current_step + 1
+                stream.approval_step = next_step
+                await db.flush()
+                await AuditService(db).write(
+                    action=AuditAction.APPROVAL_STEP_PASSED,
+                    resource_type="streams",
+                    resource_id=stream.stream_id,
+                    user_id=actor_user_id,
+                    detail={
+                        "from": StreamSignStatus.IN_APPROVAL.value,
+                        "to": StreamSignStatus.IN_APPROVAL.value,
+                        "transition": transition.value,
+                        "reason": reason,
+                        "role": resolved_role,
+                        "approval_step": next_step,
+                        "approval_depth": depth,
+                        "passed_step": current_step,
+                        "next_role": STREAM_APPROVAL_ROLES[next_step - 1],
+                    },
+                )
+                result = stream
+            else:
+                if not approve:
+                    stream.approval_step = None
+                result = await sm.transition(
+                    record=stream,
+                    transition=transition,
+                    actor_user_id=actor_user_id,
+                    actor_role=resolved_role,
+                    reason=reason,
+                    audit_extra={
+                        "approval_step": current_step,
+                        "approval_depth": depth,
+                    },
+                )
         except RoleForbidden as e:
             await db.rollback()
             raise PcsError(

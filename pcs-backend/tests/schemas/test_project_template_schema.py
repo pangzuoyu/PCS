@@ -22,11 +22,12 @@ def test_record_approval_config_valid():
     cfg = RecordApprovalConfig(steps=[{"role": "审核", "level": 1}, {"role": "审定", "level": 2}])
     assert cfg.steps[1].level == 2
 
-def test_stream_approval_config_levels_1_to_2():
-    cfg = StreamApprovalConfig(max_depth=2)
-    assert cfg.max_depth == 2
+def test_stream_approval_config_levels_1_to_3():
+    assert StreamApprovalConfig(max_depth=1).max_depth == 1
+    assert StreamApprovalConfig(max_depth=2).max_depth == 2
+    assert StreamApprovalConfig(max_depth=3).max_depth == 3
     with pytest.raises(ValidationError):
-        StreamApprovalConfig(max_depth=3)  # 越界
+        StreamApprovalConfig(max_depth=4)  # 越界
 
 def test_numbering_config_segments():
     cfg = NumberingConfig(

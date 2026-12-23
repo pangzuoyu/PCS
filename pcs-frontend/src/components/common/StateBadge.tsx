@@ -214,6 +214,13 @@ const MODULE_ACTIVATED: Record<StateBadgeModule, ReadonlySet<AnyKnownStatus>> = 
 
 const TOTAL_STEPS_DEFAULT = 3;
 
+/** SIM 物流按审批链步骤显示待办环节（1=校对，2=审核，3=审定）。 */
+const SIM_STEP_LABEL: Record<number, string> = {
+  1: '待校对',
+  2: '待审核',
+  3: '待审定',
+};
+
 /** 把 DRAFT / IN_APPROVAL 等转成 tokens.css 里的 kebab-case。 */
 function toKebab(status: string | null | undefined): string {
   if (!status) return 'unknown';
@@ -287,6 +294,15 @@ export function StateBadge({
   const isActive = MODULE_ACTIVATED[module].has(safeStatus);
   const kebab = toKebab(status);
 
+  let label = meta.label;
+  if (module === 'SIM') {
+    if (safeStatus === 'CHECKED') {
+      label = '已审核';
+    } else if (safeStatus === 'IN_APPROVAL' && step && SIM_STEP_LABEL[step]) {
+      label = SIM_STEP_LABEL[step];
+    }
+  }
+
   const style: CSSProperties = {
     color: `var(--${meta.token})`,
     background: `var(--state-badge-bg-${safeStatus}, transparent)`,
@@ -314,7 +330,8 @@ export function StateBadge({
   let stepSuffix = '';
   if (showStep && safeStatus === 'IN_APPROVAL') {
     const current = step ?? 1;
-    stepSuffix = ` · Step ${current}/${TOTAL_STEPS_DEFAULT}`;
+    const total = depth && depth > 0 ? depth : TOTAL_STEPS_DEFAULT;
+    stepSuffix = ` · Step ${current}/${total}`;
   }
 
   return (
@@ -329,7 +346,7 @@ export function StateBadge({
     >
       {iconNode}
       <span data-testid="state-badge-label">
-        {meta.label}
+        {label}
         {stepSuffix}
       </span>
     </span>

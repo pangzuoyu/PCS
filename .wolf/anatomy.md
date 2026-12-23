@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T13:21:16.270Z
-> Files: 2289 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-23T10:10:34.332Z
+> Files: 2294 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1800,7 +1800,7 @@
 - `status.py` — `GET /status` —— **系统状态页**的数据源（P10-C · T1b · SPEC §7.22）。 (~3202 tok)
 - `stream_batch.py` — 批量「提交校对」的端点（P9B-3b）。 (~1082 tok)
 - `stream_symbols.py` — 物流符号表端点（SYM-3 / SUP-002 §8）。 (~4106 tok)
-- `streams.py` — P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。 (~10643 tok)
+- `streams.py` — P3.2 SIM-6 + SIM-8 + SIM-24：物流 / 状态点手工表单 API（spec V1.6 §3.2）。 (~11292 tok)
 - `supplier.py` — 供应商实际数据录入 API (P7 Sprint 4 S4-1 / ADR-0025). (~2527 tok)
 - `system_settings.py` — 系统参数端点（§7.20.1）。 (~586 tok)
 - `user_projects.py` — UserProject 管理 API（P7-7+ BLOCKER-3 admin 端点）。 (~1358 tok)
@@ -1890,7 +1890,7 @@
 - `pipe_class.py` — PipeClass API schemas（Pydantic v2；Task 1.9.1 / P2-STD-001）。 (~1561 tok)
 - `pipe_line_list.py` — 管道一览表响应 schema（P10-C · T2 · TODO-159）。 (~1068 tok)
 - `pms.py` — PMS 管道材料规格的请求/响应契约（P10-H · T2 · TODO-195）。 (~491 tok)
-- `project_template.py` — Pydantic: ApprovalStep (~2920 tok)
+- `project_template.py` — Pydantic: ApprovalStep (~2934 tok)
 - `project.py` — 项目 schema —— product_category 口径判据 + **项目创建**（P9B-2 · T-1）。 (~1513 tok)
 - `property.py` — 物性相关的**具名**契约（P10-H · TODO-199）。 (~1124 tok)
 - `psychro.py` — PSYCHRO Pydantic 请求/响应模型（P6-2 Task 26）。 (~9270 tok)
@@ -1961,7 +1961,7 @@
 - `state_machine.py` — 状态机（Sprint 2 核心）。 (~7523 tok)
 - `stream_batch_service.py` — 批量「提交校对」（P9B-3b · 委员会裁决 5 的 D1~D6）。 (~5771 tok)
 - `stream_review_log_service.py` — 读物流的「校核记录」（TODO-112 · P9B-4 紧急批次 T6）。 (~966 tok)
-- `stream_service.py` — P3.2 SIM-4 + SIM-8 + SIM-13：StreamService 物流 / 状态点 CRUD + 状态机（spec V1.6 §3.2.3）。 (~9929 tok)
+- `stream_service.py` — P3.2 SIM-4 + SIM-8 + SIM-13：StreamService 物流 / 状态点 CRUD + 状态机（spec V1.6 §3.2.3）。 (~12312 tok)
 - `system_setting_service.py` — 系统参数读写（§7.20.1 · T4）。 (~1799 tok)
 - `template_service.py` — TemplateService — 模板文件上传 + sha256 + Jinja2 渲染（Task 2.6）。 (~2353 tok)
 - `todo_service.py` — 待办**实时计算**（ADR-0049 §② / SPEC P9A-NOT-002）。 (~2476 tok)
@@ -2359,6 +2359,7 @@
 - `test_sim_imports_template_endpoint.py` — P3.x SIM-25：GET /imports/excel/template 模板下载端点测试。 (~1818 tok)
 - `test_state_points_api.py` — P3.2 SIM-8：状态点 API 集成测试。 (~3134 tok)
 - `test_status_endpoint.py` — `GET /status` 的守卫（P10-C · T1b · SPEC §7.22）。 (~1183 tok)
+- `test_stream_approval_chain.py` — 物流多级校审链：提交 → 校核 → 审核（→ 审定）。 (~2034 tok)
 - `test_stream_atmosphere_exposure.py` — 基准大气压快照列**暴露到 API**（批 N · TODO-265）。 (~1754 tok)
 - `test_stream_batch_concurrency_pg.py` — 批量/单条「提交校对」的**真并发**（PG 车道 · P9B-3b · T4）。 (~3466 tok)
 - `test_stream_batch_submit.py` — 批量「提交校对」的 HTTP 面（P9B-3b · T3）。 (~3316 tok)
@@ -2367,14 +2368,14 @@
 - `test_stream_list_filters.py` — 物流列表的四项筛选（SPEC §7.7.1 · P9B-3 · 评审 I-4）。 (~1346 tok)
 - `test_stream_list_reference_count.py` — 物流列表的「引用 📎×N」字段（P9B-4 · TODO-108）。 (~1524 tok)
 - `test_stream_payload_named_models.py` — 物流写入载荷的**具名模型**（TODO-110 · 清理计划 §1.4）。 (~1698 tok)
-- `test_stream_project_guard.py` — 物流面**项目守卫** —— P9B-4 紧急批次 T2（10 个端点）。 (~7426 tok)
+- `test_stream_project_guard.py` — 物流面**项目守卫** —— P9B-4 紧急批次 T2（10 个端点）。 (~7510 tok)
 - `test_stream_review_log.py` — `GET /streams/{id}/review-log` —— P9B-4 紧急批次 T6（TODO-112）。 (~3795 tok)
 - `test_stream_source.py` — `streams.source` 列（用户裁决 1a · P9B-3 · T2.5）。 (~2312 tok)
 - `test_stream_typed_responses.py` — 4 条端点的**具名**响应契约（P10-H · TODO-199）。 (~1783 tok)
 - `test_stream_workspace_ownership.py` — 物流创建的 **workspace 归属** —— P9B-4 T0-C（TODO-133）。 (~2016 tok)
 - `test_streams_api.py` — P3.2 SIM-6：物流手工表单 API 集成测试。 (~4674 tok)
 - `test_streams_delete_reference_blocking.py` — P3.x SIM-35：DELETE /streams/{id} 被引用时不可删除。 (~2641 tok)
-- `test_streams_state_machine_api.py` — P3.2 SIM-13：物流状态机 6 端点 API 测试（闭环审计 D-1）。 (~2465 tok)
+- `test_streams_state_machine_api.py` — P3.2 SIM-13：物流状态机 6 端点 API 测试（闭环审计 D-1）。 (~3345 tok)
 - `test_streams_update_status_restriction.py` — P3.x SIM-32：PATCH /streams/{id} 端点状态限制。 (~2175 tok)
 - `test_strict_client_fixture.py` — `strict_client` fixture 本身的测试 —— P9B-4 紧急批次 T1。 (~1215 tok)
 - `test_subtable_duplicate_conflict.py` — 既有子表 POST 端点的 UNIQUE 冲突处理 (2026-10-05). (~1608 tok)
@@ -2449,7 +2450,7 @@
 ## pcs-backend/tests/e2e_flows/
 
 - `conftest.py` — E2E 车道（隔离 schema · 真 PG）的 fixture —— P10-B · T1。 (~4904 tok)
-- `helpers.py` — E2E 场景共用的调用 helper —— P10-B（T3）。 (~5326 tok)
+- `helpers.py` — E2E 场景共用的调用 helper —— P10-B（T3）。 (~5417 tok)
 - `test_e2e_ai_audit.py` — E2E-017：AI 端点 501 + 审计行落库（P10-B · T6）。 (~961 tok)
 - `test_e2e_arq_worker.py` — TODO-155：**真 Redis + 真 ARQ worker** 的端到端覆盖（AI 审计 + 报表生成）。 (~2683 tok)
 - `test_e2e_calc_chains.py` — E2E-003~006：计算链（管道 / 泵 / 安全阀 / 容器）—— P10-B · T3。 (~1115 tok)
@@ -2498,7 +2499,7 @@
 - `test_config_asset_schema.py` — AssetResponse.status 的词表（2026-10-19，bug-188）。 (~376 tok)
 - `test_deliverable_progress_schema.py` — 交付物聚合进度段的 schema 契约（P9B-2 · 延后的 minor · Batch E）。 (~450 tok)
 - `test_pipe_class_schema.py` — PipeClass schema 的 status 词表（2026-10-19，bug-187）。 (~892 tok)
-- `test_project_template_schema.py` — 项目模板 Pydantic schema 验证测试（app/schemas/project_template.py）。 (~1405 tok)
+- `test_project_template_schema.py` — 项目模板 Pydantic schema 验证测试（app/schemas/project_template.py）。 (~1435 tok)
 - `test_stream_vocabulary.py` — `Stream` 四个词表字段必须在契约里（2026-10-19，TODO-042 / bug-191）。 (~1362 tok)
 
 ## pcs-backend/tests/scripts/
@@ -2641,6 +2642,7 @@
 - `test_signature_matrix_service.py` — 签署矩阵服务的守卫（P9A-DLV-007 · SUP-005 · ADR-0008）。 (~5024 tok)
 - `test_stream_batch_service.py` — 批次「提交校对」的地基能力（P9B-3b · T1）。 (~11176 tok)
 - `test_stream_reference_count.py` — 物流「被引用数」的口径（P9B-4 · TODO-108）。 (~2544 tok)
+- `test_stream_service.py` — P3.2 SIM-4：StreamService 物流 CRUD 契约测试（spec V1.6 §3.2.3）。 (~2619 tok)
 - `test_stream_transition.py` — P3.2 SIM-13：StreamService.transition() 状态机集成测试（闭环审计 D-1）。 (~2982 tok)
 - `test_template_service.py` — TemplateService tests (Task 2.6). (~1287 tok)
 - `test_user_status_service.py` — **账号停用判定**的单一判定点（P9B-4 评审 #10）。 (~2760 tok)
@@ -2837,13 +2839,14 @@
 - `EditConflictModal.tsx` — EditConflictModal —— 409 保存冲突弹窗（P9B-1 · SPEC §6.21 P9A-LCK-005）。 (~1222 tok)
 - `EditLockIndicator.tsx` — EditLockIndicator —— 编辑锁状态提示（P9B-1 · SPEC §6.21 P9A-LCK-003）。 (~527 tok)
 - `NotificationCenter.tsx` — NotificationCenter — 通知中心（P45-1-13 建 · P9A Z 收口按契约重绑）。 (~1844 tok)
+- `PageHeader.tsx` — PageHeader — 统一页面头部（P45-3-0 / Task 27）。 (~793 tok)
 - `ProjectSelector.tsx` — `ProjectSelector` —— 顶栏的**项目切换**（P10-H · T1 · TODO-194） (~1000 tok)
 - `RealtimeStatusBanner.tsx` — RealtimeStatusBanner —— 通知实时推送的状态与降级（P9B-1 · SPEC §6.23）。 (~381 tok)
 - `RecordActions.tsx` — RecordActions —— 记录操作按钮组（P9B-2 · T4 · SPEC §6.3）。 (~3443 tok)
 - `RecordTimeline.tsx` — 记录状态时间线（P9B-2 · T5 · SPEC §7.19.1「状态时间线」）。 (~750 tok)
 - `ScopeNotice.tsx` — `ScopeNotice` —— 「**没有项目作用域**」的提示（批 A3 · T1-c · TODO-167）。 (~228 tok)
-- `StateBadge.tsx` — StateBadge — 9 态工程状态徽章组件（P45-1-1 / Task 6）。 (~3141 tok)
-- `StateBadgeBoundary.tsx` — 状态徽章的**局部**错误边界 —— 一个未知状态**不能打挂整页**。 (~530 tok)
+- `StateBadge.tsx` — StateBadge — 9 态工程状态徽章组件（P45-1-1 / Task 6）。 (~3260 tok)
+- `StateBadgeBoundary.tsx` — 状态徽章的**局部**错误边界 —— 一个未知状态**不能打挂整页**。 (~576 tok)
 - `TodoPanel.tsx` — TodoPanel —— 我的待办（P9B-1 · SPEC §6.22 · ADR-0049 §②）。 (~787 tok)
 - `WorkflowProgressPanel.tsx` — WorkflowProgressPanel —— 一条工作流的步骤进度（P9B-1 · SPEC §6.24）。 (~2176 tok)
 - `workflowTabs.ts` — 工作流类型 tab 的**词表**（P9B-1 · SPEC §6.24）。 (~506 tok)
@@ -2902,7 +2905,7 @@
 - `calc.ts` — MSW mock —— **计算类端点**（dev-only）。 (~2784 tok)
 - `config.ts` — MSW mock —— **配置域**（dev-only）。 (~2530 tok)
 - `contract.ts` — MSW mock —— **OpenAPI 契约端点组**（`handlers`）。 (~4492 tok)
-- `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2784 tok)
+- `streams.ts` — MSW mock —— **物流（SIM）**（dev-only）。 (~2796 tok)
 
 ## pcs-frontend/src/mocks/seed/
 
@@ -2916,7 +2919,7 @@
 - `projects.ts` — 项目 + 我的授权 seed（P10-H · T1 · TODO-194 · 项目选择器的数据源）。 (~518 tok)
 - `results.ts` — 6 类可编辑结果记录的 seed（P9B-1 · SPEC §6.21）。 (~2332 tok)
 - `signFlow.ts` — 签署流程 + ADMIN 的 seed（P9B-2 · T10）。 (~1309 tok)
-- `streams.ts` — Stream seed — 5 条 SIM 物流（QA 11 组件实例化 P1） (~2339 tok)
+- `streams.ts` — Stream seed — 5 条 SIM 物流（QA 11 组件实例化 P1） (~2380 tok)
 - `workspaces.ts` — 工作区 + 清单 seed — 3 + 10 条（QA 11 组件实例化 P1） (~1957 tok)
 
 ## pcs-frontend/src/pages/
@@ -2924,7 +2927,7 @@
 - `DashboardPage.tsx` — DashboardPage (~584 tok)
 - `LoginPage.tsx` — MOCK_ACCOUNTS — renders form (~857 tok)
 - `NotFoundPage.tsx` — 未知路由的 404 页（TODO-352）—— 替换 React Router 的默认开发者错误页。 (~150 tok)
-- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~7589 tok)
+- `routeWrappers.tsx` — 路由层默认 fixtures 包装器（QA fix / ISSUE-002 + 11 组件实例化） (~7736 tok)
 
 ## pcs-frontend/src/pages/admin/
 
@@ -2977,7 +2980,7 @@
 
 ## pcs-frontend/src/pages/pipe/
 
-- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。 (~12754 tok)
+- `PipeComputePage.tsx` — PipeComputePage — PIPE 计算界面（接入后端 /pipe/calc-chain）。 (~12775 tok)
 - `PipeLineListPage.tsx` — PipeLineListPage — 管道一览表（P45-3-5 / Task 32 · **P10-C · T2 改：列清单对齐 SPEC**）。 (~2121 tok)
 
 ## pcs-frontend/src/pages/pipe_class/
@@ -3030,8 +3033,8 @@
 ## pcs-frontend/src/pages/sim/
 
 - `ImportWizardPage.tsx` — ImportWizardPage — SIM 物流导入向导（P45-3-1 / Task 28 极简版 · **TODO-243 接上真链路**）。 (~3302 tok)
-- `StreamDetailPage.tsx` — StreamDetailPage — SIM 物流详情（SPEC §7.7.2 · P9B-3 · T8）。 (~1589 tok)
-- `StreamListPage.tsx` — SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。 (~6608 tok)
+- `StreamDetailPage.tsx` — StreamDetailPage — SIM 物流详情（SPEC §7.7.2 · P9B-3 · T8）。 (~1789 tok)
+- `StreamListPage.tsx` — SIM 物流列表页（SPEC §7.7.1 · P9B-3 · T6）。 (~7748 tok)
 - `StreamManualWizardPage.tsx` — 物流手动创建向导（SPEC §7.7.3「手工」分支 · P9B-3 · T7）。 (~5784 tok)
 
 ## pcs-frontend/src/pages/sim/hooks/
@@ -3084,6 +3087,7 @@
 
 - `computeApi.ts` — 计算页共用：从 axios 错误里取后端业务错误码/消息。 (~233 tok)
 - `fittings.ts` — 管件默认 K 值（与后端 data/fittings_k_default.json 对齐；Crane TP-410）。 (~659 tok)
+- `pipeSizes.ts` — 管道公称直径 / 标准壁厚 / 内径推导。 (~2168 tok)
 - `units.ts` — 单位制换算（P10-K · W-5 / W-19 · SPEC §7.5 单位制切换）。 (~1175 tok)
 
 ## pcs-frontend/tests/
@@ -3126,7 +3130,7 @@
 - `RealtimeStatusBanner.test.tsx` — RealtimeStatusBanner 的守卫（P9B-1 Task T5 · SPEC §6.23）。 (~499 tok)
 - `RecordActions.test.tsx` — RecordActions —— 记录操作按钮组（P9B-2 · T4 · SPEC §6.3）。 (~4828 tok)
 - `RecordTimeline.test.tsx` — 记录状态时间线（P9B-2 · T5 · SPEC §7.19.1）。 (~811 tok)
-- `StateBadge.test.tsx` — StateBadge 测试（P45-1-1 / Task 6）。 (~2854 tok)
+- `StateBadge.test.tsx` — StateBadge 测试（P45-1-1 / Task 6）。 (~3158 tok)
 - `TodoPanel.test.tsx` — TodoPanel 的守卫（P9B-1 Task T5 · SPEC §6.22）。 (~575 tok)
 - `WorkflowProgressPanel.test.tsx` — WorkflowProgressPanel 的守卫（P9B-1 Task T5 · SPEC §6.24）。 (~2850 tok)
 - `workspaceSelector.test.tsx` — **工作区选择器**测试（批 A3 · T1-b · TODO-167 · SPEC §3.2 TopBar）。 (~1787 tok)
@@ -3281,7 +3285,7 @@
 - `StreamDetailObsolete.test.tsx` — 物流详情页「弃用」按钮 ⇒ 作废流程（POST /streams/{id}/obsolete）。 (~936 tok)
 - `StreamDetailPage.test.tsx` — StreamDetailPage 测试（P45-3-1 / Task 28 下半）。 (~1900 tok)
 - `streamDetailTabs.test.tsx` — 物流详情页 7 Tab 测试（SPEC §7.7.2 · P9B-3 · T8）。 (~1956 tok)
-- `StreamListPage.test.tsx` — SIM 物流列表页测试（SPEC §7.7.1 · P9B-3 · T6）。 (~10006 tok)
+- `StreamListPage.test.tsx` — SIM 物流列表页测试（SPEC §7.7.1 · P9B-3 · T6）。 (~10901 tok)
 - `streamManualWizard.test.tsx` — 物流手动创建向导测试（SPEC §7.7.3「手工」分支 · P9B-3 · T7）。 (~2214 tok)
 - `useStreamBatchSubmit.test.ts` — 批次「提交校对」hook 的失败清单语义（P9B-4 · TODO-116）。 (~2399 tok)
 
@@ -3317,6 +3321,7 @@
 
 ## pcs-frontend/tests/utils/
 
+- `pipeSizes.test.ts` — Declares list (~614 tok)
 - `units.test.ts` — 单位制换算（`src/utils/units.ts`）—— P10-K · W-5 / W-19。 (~948 tok)
 
 ## scripts/

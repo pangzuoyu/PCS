@@ -482,7 +482,11 @@ export function StreamDetailRoute(): JSX.Element {
       >
         {reviewAction === 'approve' ? (
           <Typography.Paragraph>
-            确认批准物流「{stream.stream_name}」？批准后状态变为已校审。
+            确认批准物流「{stream.stream_name}」？
+            {stream.approval_step != null
+              && stream.approval_step < stream.approval_depth
+              ? '批准后将进入下一审批环节。'
+              : '批准后状态变为已审核。'}
           </Typography.Paragraph>
         ) : (
           <>

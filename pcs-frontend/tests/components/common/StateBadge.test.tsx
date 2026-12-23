@@ -142,6 +142,38 @@ describe('StateBadge — showStep', () => {
     render(<StateBadge status="CHECKED" showStep step={2} />);
     expect(screen.getByTestId('state-badge-label').textContent).not.toContain('Step');
   });
+
+  it('IN_APPROVAL + showStep + depth=2 显示 "Step 1/2"', () => {
+    render(<StateBadge status="IN_APPROVAL" showStep step={1} depth={2} />);
+    expect(screen.getByTestId('state-badge-label').textContent).toContain('Step 1/2');
+  });
+});
+
+describe('StateBadge — SIM 物流审批环节标签', () => {
+  it('CHECKED 在 SIM 模块显示「已审核」', () => {
+    render(<StateBadge status="CHECKED" module="SIM" />);
+    expect(screen.getByTestId('state-badge-label').textContent).toBe('已审核');
+  });
+
+  it('IN_APPROVAL 按步骤显示待校对/待审核/待审定', () => {
+    const cases: Array<[number, string]> = [
+      [1, '待校对'],
+      [2, '待审核'],
+      [3, '待审定'],
+    ];
+    for (const [step, label] of cases) {
+      const { unmount } = render(
+        <StateBadge status="IN_APPROVAL" module="SIM" step={step} depth={3} />,
+      );
+      expect(screen.getByTestId('state-badge-label').textContent).toBe(label);
+      unmount();
+    }
+  });
+
+  it('非 SIM 模块保持通用标签', () => {
+    render(<StateBadge status="CHECKED" module="PIPE" />);
+    expect(screen.getByTestId('state-badge-label').textContent).toBe('已核验');
+  });
 });
 
 describe('StateBadge — size / icon / depth', () => {

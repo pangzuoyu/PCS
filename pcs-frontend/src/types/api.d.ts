@@ -21871,19 +21871,21 @@ export interface components {
         };
         /**
          * StreamApprovalConfig
-         * @description 物流审批深度配置（项目模板内嵌段，锁定 1/2 步）。
+         * @description 物流审批深度配置（项目模板内嵌段，1~3 步）。
          *
-         *     业务：max_depth=1 表示仅 1 级审批（自校），max_depth=2 表示 2 级审批
-         *     （校核 + 审核）；默认 2 是较严的项目标准。
+         *     业务（均含设计提交）：
+         *     - max_depth=1：两级校审（提交 → 校核）；
+         *     - max_depth=2：三级校审（提交 → 校核 → 审核，默认）；
+         *     - max_depth=3：四级校审（提交 → 校核 → 审核 → 审定）。
          */
         StreamApprovalConfig: {
             /**
              * Max Depth
-             * @description 物流审批最大深度 1 或 2 步
+             * @description 物流审批最大深度 1/2/3
              * @default 2
              * @enum {integer}
              */
-            max_depth: 1 | 2;
+            max_depth: 1 | 2 | 3;
         };
         /**
          * StreamBase

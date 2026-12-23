@@ -363,7 +363,14 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
         dataIndex: 'sign_status',
         width: 110,
         // ⚠️ 未知状态由 `StateBadgeBoundary` 兜底（**不**打挂整表）。
-        render: (s: Stream['sign_status']) => <StateBadgeBoundary status={s} module="SIM" />,
+        render: (s: Stream['sign_status'], row: Stream) => (
+          <StateBadgeBoundary
+            status={s}
+            module="SIM"
+            step={row.approval_step ?? undefined}
+            depth={row.approval_depth}
+          />
+        ),
       },
       {
         // ⚠️ 只显示 `source`（4 值 · 录入通道）—— 不是 `source_type`（13 值）。
@@ -456,7 +463,6 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
                 {row.sign_status === 'DRAFT' && (
                   <Button
                     size="small"
-                    danger
                     data-testid={`stream-delete-${row.stream_id}`}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -769,7 +775,11 @@ export function StreamListPage({ projectId }: Props): JSX.Element {
       >
         {reviewTarget?.action === 'approve' ? (
           <Typography.Paragraph>
-            确认批准物流「{reviewTarget?.stream.stream_name}」？批准后状态变为已校审。
+            确认批准物流「{reviewTarget?.stream.stream_name}」？
+            {reviewTarget?.stream.approval_step != null
+              && reviewTarget.stream.approval_step < reviewTarget.stream.approval_depth
+              ? '批准后将进入下一审批环节。'
+              : '批准后状态变为已审核。'}
           </Typography.Paragraph>
         ) : (
           <>

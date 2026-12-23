@@ -70,6 +70,7 @@ export const seedStreams: Stream[] = [
     molar_flow: 22.7,
     composition_json: { ETHANOL: 0.95, WATER: 0.05 },
     sign_status: 'IN_APPROVAL',
+    approval_step: 2,
     updated_at: '2026-09-16T03:15:00Z',
   },
   {
